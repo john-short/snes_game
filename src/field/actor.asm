@@ -20,6 +20,7 @@ MT_CHEST  = 5               ; treasure chest: cond flag = opened (shows 'up' fra
 ActorsClear:
  php
  AI16
+ stz spr_pal_n           ; sprite palette slots are handed out again
  ldx #0
 -
  stz actor_flags,x
@@ -68,21 +69,132 @@ ActorSpawn:
  sta actor_mtimer,x
  lda #AF_ACTIVE | AF_VISIBLE | AF_SOLID
  sta actor_flags,x
- ; palette from sheet table (entry = 4 bytes)
+ jsr ActorPickPalette
+ jsr ActorSetFrame
+ ply
+ plp
+ rtl
+
+; actor_pal,x = OAM attribute (high byte) for the sheet's palette: each sheet
+; names a palette id; ids are given OBJ palette slots in spawn order per map.
+ActorPickPalette:
+ .ai16
  lda actor_gfx,x
  asl a
  asl a
  phx
  tax
- lda SpriteSheetTable+3,x
+ lda.l SpriteSheetTable+3,x
  plx
- and #$0007
+ and #$00FF
+ jsl SprPalSlot
  asl a                 ; palette bits 1-3 of attribute byte
  ora #$20              ; priority 2
  xba
  sta actor_pal,x       ; attribute in high byte
- jsr ActorSetFrame
+ rts
+
+; A = palette id -> A = OBJ palette slot (0-7), uploading it if new.
+SprPalSlot:
+ php
+ AI16
+ phx
+ phy
+ sta spr_pal_tmp
+ ldx #0
+-
+ cpx spr_pal_n
+ bcs @new
+ lda spr_pal_ids,x
+ cmp spr_pal_tmp
+ beq @found
+ inx
+ inx
+ bra -
+@new:
+ cpx #16
+ bcc +
+ ldx #14                 ; more than 8 palettes on a map: share the last slot
+ bra @found
++
+ lda spr_pal_tmp
+ sta spr_pal_ids,x
+ inx
+ inx
+ stx spr_pal_n
+ dex
+ dex
+ jsr SprPalUpload
+@found:
+ txa
+ lsr a
  ply
+ plx
+ plp
+ rtl
+
+; Copy palette spr_pal_ids,x into OBJ palette slot x/2 (keeps t0 and ptr0).
+SprPalUpload:
+ .ai16
+ lda t0
+ pha
+ lda ptr0
+ pha
+ lda ptr0+2
+ pha
+ phx
+ lda spr_pal_ids,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a                   ; *32
+ clc
+ adc #SpritePalettes & $FFFF
+ sta ptr0
+ lda #^SpritePalettes
+ sta ptr0+2
+ lda #32
+ sta t0
+ txa
+ asl a
+ asl a
+ asl a                   ; slot*16
+ clc
+ adc #128
+ jsl PaletteLoad
+ plx
+ pla
+ sta ptr0+2
+ pla
+ sta ptr0
+ pla
+ sta t0
+ rts
+
+; Re-upload every allocated sprite palette (after a battle or the menu).
+SprPalRefresh:
+ php
+ AI16
+ phx
+ ldx #0
+-
+ cpx spr_pal_n
+ bcs +
+ jsr SprPalUpload
+ inx
+ inx
+ bra -
++
+ plx
+ plp
+ rtl
+
+; Re-pick actor X's palette (after its sheet changed). jsl entry.
+ActorRepalette:
+ php
+ AI16
+ jsr ActorPickPalette
  plp
  rtl
 

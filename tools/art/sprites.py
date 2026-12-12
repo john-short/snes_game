@@ -15,7 +15,9 @@ import gfx  # noqa: E402
 import chars  # noqa: E402
 from pixel import Canvas  # noqa: E402
 
-# 8 sprite palettes
+# Sprite palettes (ids). The field engine gives each id an OBJ palette slot when
+# an actor using it spawns (8 slots per map); ids 0-3 are the heroes (the menu
+# shows them in slots 0-3).
 PALETTES = [
     # 0 Mira: auburn hair, sea-blue coat, dark trousers, brass accent
     chars.palette('#f4cca4', '#b4442c', '#3c6cb4', '#4c3c34', '#e0b040'),
@@ -33,30 +35,42 @@ PALETTES = [
     chars.palette('#e4b088', '#3c2c24', '#34446c', '#2c2c3c', '#d4b048'),
     # 7 tidewives / mystics: purple robes, pale
     chars.palette('#dcc0b0', '#e0e0e8', '#6c3c7c', '#4c2c5c', '#40c0b0'),
+    # 8 Hob: grizzled ginger beard, keeper's navy coat, brass buttons
+    chars.palette('#e8b48c', '#c87848', '#28406c', '#3a3a44', '#e8c050', boots='#2a1c18'),
+    # 9 Rhee: grey bun, plum dress, cream apron, rust shawl
+    chars.palette('#f0c8a4', '#b8b0b0', '#7a3c5c', '#5a2c44', '#c8643c'),
+    # 10 Corvane: black hair, long admiralty coat, gold braid
+    chars.palette('#e0b49c', '#18161e', '#1c2448', '#14141c', '#f0c848', boots='#0c0c10'),
+    # 11 elders: white hair, faded brown, walking stick
+    chars.palette('#e4b494', '#e8e8e4', '#7c6448', '#5c5048', '#a08a64', boots='#6a4a2a'),
+    # 12 sailors / fishers: weathered skin, oilskin teal, knit cap red
+    chars.palette('#d49c74', '#5c4434', '#3c7470', '#3c3c48', '#b84030'),
+    # 13 children: bright yellow tunic, chestnut hair
+    chars.palette('#f8d0ac', '#8c5430', '#e0b830', '#5c6c8c', '#d05c3c'),
 ]
 
-# sheets: name -> (palette, hair, dress)
+# sheets: name -> (palette id, body spec)
 SHEETS = [
-    ('mira', 0, 'long', False),
-    ('osk', 1, 'short', False),
-    ('pell', 2, 'spiky', False),
-    ('tamsin', 3, 'bun', False),
-    ('hob', 4, 'bald', False),        # Mira's father
-    ('rhee', 5, 'bun', True),         # aunt Rhee
-    ('villager_m', 4, 'short', False),
-    ('villager_f', 4, 'long', True),
-    ('villager_m2', 5, 'cap', False),
-    ('villager_f2', 5, 'bun', True),
-    ('child', 4, 'spiky', False),
-    ('elder', 5, 'bald', False),
-    ('sailor', 5, 'cap', False),
-    ('soldier', 6, 'cap', False),
-    ('officer', 6, 'short', False),
-    ('corvane', 6, 'short', False),
-    ('tidewife', 7, 'long', True),
-    ('scholar', 2, 'short', False),
-    ('proctor', 7, 'cap', False),
-    ('solenne', 7, 'bun', True),
+    ('mira', 0, dict(hair='long')),
+    ('osk', 1, dict(hair='short', body='broad')),
+    ('pell', 2, dict(hair='spiky')),
+    ('tamsin', 3, dict(hair='bun')),
+    ('hob', 8, dict(hair='bald', extras=('beard', 'coat', 'buttons'))),     # Mira's father
+    ('rhee', 9, dict(hair='bun', dress=True, extras=('apron', 'shawl'))),    # aunt Rhee
+    ('villager_m', 4, dict(hair='short')),
+    ('villager_f', 4, dict(hair='long', dress=True)),
+    ('villager_m2', 5, dict(hair='cap', body='broad')),
+    ('villager_f2', 5, dict(hair='bun', dress=True, extras=('shawl',))),
+    ('child', 13, dict(hair='spiky', body='child')),
+    ('elder', 11, dict(hair='bald', body='stooped', extras=('beard', 'cane'))),
+    ('sailor', 12, dict(hair='cap', body='broad', extras=('beard',))),
+    ('soldier', 6, dict(hair='cap')),
+    ('officer', 6, dict(hair='short', extras=('epaulettes',))),
+    ('corvane', 10, dict(hair='bicorne', extras=('coat', 'epaulettes', 'buttons'))),
+    ('tidewife', 7, dict(hair='hood', dress=True)),
+    ('scholar', 2, dict(hair='short', extras=('coat',))),
+    ('proctor', 7, dict(hair='cap', extras=('coat',))),
+    ('solenne', 7, dict(hair='bun', dress=True, extras=('shawl',))),
 ]
 
 FRAMES_PER_SHEET = 9
@@ -190,8 +204,8 @@ def build(outdir):
     os.makedirs(outdir, exist_ok=True)
     data = bytearray()
     table = []
-    for name, pal, hair, dress in SHEETS:
-        frames = chars.character_frames(hair, dress)
+    for name, pal, spec in SHEETS:
+        frames = chars.body_frames(spec)
         table.append((name, pal, len(data)))
         for f in frames:
             data += frame_bytes(f)
@@ -215,7 +229,7 @@ def build(outdir):
         f.write('SpriteSheetTable:\n')
         # pointer to frame 0 of each sheet + palette (sheets never straddle banks)
         layout = []
-        bank_used = 256 + 4 * len(table)
+        bank_used = 32 * len(PALETTES) + 4 * len(table)
         bank = 0xA8
         chunks = []
         cur = bytearray()
@@ -239,7 +253,7 @@ def build(outdir):
             fn = f'sprites_{i}.chr'
             open(os.path.join(outdir, fn), 'wb').write(chunk)
             if i == 0:
-                f.write(f'.org ${bank:02X}{0x8000 + 256 + 4 * len(table):04X}\n')
+                f.write(f".org ${bank:02X}{0x8000 + 32 * len(PALETTES) + 4 * len(table):04X}\n")
             else:
                 f.write(f'.org ${bank:02X}8000\n')
             f.write(f' .incbin "gfx/{fn}"\n')

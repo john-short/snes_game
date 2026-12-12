@@ -80,6 +80,10 @@ warp_x:        .res 2
 warp_y:        .res 2
 warp_dir:      .res 2
 spawn_left:    .res 2
+; ---- field sprite palettes: OBJ slot -> sheet palette id (field/actor.asm) ----
+spr_pal_ids:   .res 16
+spr_pal_n:     .res 2      ; slots in use * 2
+spr_pal_tmp:   .res 2
 script_ram_end:
 .endv
 .assert script_ram_end <= $1000, "script RAM overflows into save RAM"

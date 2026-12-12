@@ -438,3 +438,218 @@ def palette(skin, hair, clothes, pants, accent, boots='#3a2a20', eyes='#20203a',
     pal[13] = hexcol(accent)
     pal[14] = shade(accent, 0.72)
     return pal
+
+
+# ---------------------------------------------------------------------------
+# Body types and costume pieces (graphics review: child / adult / heavy bodies,
+# unique silhouettes for named characters, a ground shadow under everyone).
+# ---------------------------------------------------------------------------
+HAIR['hood'] = {           # tidewife hood framing the face (clothes colours)
+    'down': [
+        "....oooooooo....",
+        "...occccccccco..",
+        "..occcccccccco..",
+        ".occcccccccccco.",
+        ".occCssssssCcco.",
+        ".occCs.....Ccco.",
+        ".occo......occo.",
+        ".occo......occo.",
+        ".oCCo......oCCo.",
+        ".oCCCo....oCCCo.",
+        "..oCCo....oCCo..",
+    ],
+    'up': [
+        "....oooooooo....",
+        "...occccccccco..",
+        "..occcccccccco..",
+        ".occcccccccccco.",
+        ".occcccccccccco.",
+        ".occcccccccccco.",
+        ".occcCccccCccco.",
+        ".occcCccccCccco.",
+        ".oCCcCccccCcCCo.",
+        ".oCCCCccccCCCCo.",
+        "..oCCCCCCCCCCo..",
+    ],
+    'left': [
+        ".....oooooooo...",
+        "....occcccccco..",
+        "...occcccccccco.",
+        "..oCcccccccccco.",
+        "..oCsscccccccco.",
+        "..o.sssCcccccco.",
+        "..o...oCcccccco.",
+        "......oCCccccco.",
+        "......oCCCcccco.",
+        ".......oCCCcCco.",
+        "........oCCCCo..",
+    ],
+}
+HAIR['bicorne'] = {        # Corvane's admiralty hat (pants = black felt, accent = braid)
+    'down': [
+        "................",
+        "..oo........oo..",
+        ".opPoooooooooPpo",
+        ".oppppppappppppo",
+        "..oPPPPPPPPPPPo.",
+        "..ohhsssssshho..",
+    ],
+    'up': [
+        "................",
+        "..oo........oo..",
+        ".opPoooooooooPpo",
+        ".oppppppppppppo.",
+        "..oPPPPPPPPPPPo.",
+        "..ohhhhhhhhhho..",
+        "..ohhhhhhhhhho..",
+        "..oHhhhhhhhhHo..",
+    ],
+    'left': [
+        "......oooo......",
+        "....oopppPoo....",
+        "...opppppppPo...",
+        "..oppapppppppo..",
+        "..oPPPPPPPPPPo..",
+        "..ohsshhhhhhho..",
+        "..o..sshhhHHo...",
+    ],
+}
+BEARD = {
+    'down': [(4, 8, "..hhhhhhh"), (3, 9, "ohhhhhhhhho"), (4, 10, "ohhhhhhho"), (5, 11, "ohhhhho")],
+    'left': [(2, 8, "ohhhh"), (2, 9, "ohhhhh"), (3, 10, "ohhhh"), (4, 11, "ooo")],
+    'up': [],
+}
+COAT = {                   # long coat skirts replacing the legs (rows 19-23)
+    'down': [
+        "...occcCcccco...",
+        "...occcCcccco...",
+        "..occccCccccco..",
+        "..oCCCoooCCCCo..",
+        "...obbo..obbo...",
+    ],
+    'left': [
+        "....occcccco....",
+        "....occcccCco...",
+        "...occcccccCco..",
+        "...oCCCCooCCCo..",
+        "....obbo.obbo...",
+    ],
+}
+
+
+def _overlay_rows(c, rows, x0, y0, slotmap):
+    for (dx, dy, txt) in rows:
+        for i, ch in enumerate(txt):
+            if ch != '.':
+                c.set(x0 + dx + i, y0 + dy, slotmap[ch])
+
+
+def _widen(rows):
+    out = []
+    for s in rows:
+        l, r = s[:8], s[8:]
+        out.append(l[1:] + l[-1] + r[0] + r[:-1])
+    return out
+
+
+def _shadow(c, cx=8, w=6, y=23, col=1):
+    """Dithered oval under the feet."""
+    for x in range(cx - w, cx + w):
+        if c.px[y][x] == 0 and (x + y) % 2 == 0:
+            c.px[y][x] = col
+    for x in range(cx - w + 2, cx + w - 2):
+        if c.px[y - 1][x] == 0 and (x + y) % 2 == 1:
+            c.px[y - 1][x] = col
+
+
+def make_body_frame(direction, step, spec, slotmap=None):
+    """spec keys: hair, dress, body ('adult', 'child', 'broad', 'stooped'),
+    extras (set of 'beard', 'coat', 'epaulettes', 'apron', 'shawl', 'cane')."""
+    slotmap = slotmap or SLOT
+    d = direction
+    body = spec.get('body', 'adult')
+    hair = spec.get('hair', 'short')
+    extras = set(spec.get('extras', ()))
+    c = Canvas(16, 24)
+    hy, ty, ly = 0, 12, 19
+    head_dx = 0
+    torso = (TORSO_WALK if step else TORSO)[d]
+    legs = LEGS[(d, step)]
+    if body == 'child':
+        hy, ty, ly = 5, 17, 20
+        torso = [torso[i] for i in (0, 3, 5)]
+        legs = [legs[i] for i in (0, 3, 4)]
+    elif body == 'broad':
+        torso = _widen(torso)
+        legs = _widen(legs) if d != 'left' else legs
+    elif body == 'stooped':
+        hy, ty, ly = 2, 12, 19
+        head_dx = -1 if d == 'left' else 0
+        legs = legs[:4] + [legs[4]]
+    # head and hair
+    def paint_shift(rows, y0, dx):
+        for y, r in enumerate(rows):
+            for x, ch in enumerate(r):
+                if ch == '.':
+                    continue
+                if ch == 'x':
+                    c.set(x + dx, y0 + y, 0)
+                    continue
+                c.set(x + dx, y0 + y, slotmap[ch])
+    paint_shift(HEAD[d], hy, head_dx)
+    if 'beard' in extras and BEARD[d]:
+        _overlay_rows(c, BEARD[d], head_dx, hy, slotmap)
+    paint_shift(HAIR[hair][d], hy, head_dx)
+    paint_shift(torso, ty, 0)
+    if 'shawl' in extras:
+        sh = {'down': [(3, 0, "oaaaaaaaaao"), (2, 1, "oaAaaaaaaAao"), (2, 2, "oA........Ao")],
+              'up': [(3, 0, "oaaaaaaaaao"), (2, 1, "oaaaaaaaaaao"), (2, 2, "oAaaaaaaaaAo"), (4, 3, "oAAAAAAo")],
+              'left': [(4, 0, "oaaaaaao"), (3, 1, "oaaaaaaAo"), (3, 2, "oA....Ao")]}[d]
+        _overlay_rows(c, sh, 0, ty, slotmap)
+    if 'epaulettes' in extras:
+        ep = {'down': [(2, 1, "aa"), (12, 1, "aa")], 'up': [(2, 1, "aa"), (12, 1, "aa")],
+              'left': [(4, 1, "aa")]}[d]
+        _overlay_rows(c, ep, 0, ty, slotmap)
+    if 'buttons' in extras and d != 'up':
+        x = 8 if d == 'down' else 7
+        for y in (1, 3):
+            c.set(x, ty + y, slotmap['a'])
+    if 'apron' in extras and d != 'up':
+        ap = {'down': [(5, 2, "wwwwww"), (5, 3, "wwwwww"), (5, 4, "wwwwww")],
+              'left': [(4, 2, "www"), (4, 3, "www"), (4, 4, "www")]}[d]
+        _overlay_rows(c, ap, 0, ty, slotmap)
+    # lower body
+    dd = 'down' if d == 'up' else d
+    if 'coat' in extras or spec.get('dress'):
+        rows = (COAT if 'coat' in extras else DRESS)[dd]
+        if step:
+            last = rows[4]
+            rows = rows[:4] + [last.replace('obbo..obbo', '.obbooobbo').replace('obbo...obbo', '.obbo.obbo.')
+                               if dd == 'down' else last.replace('obbo.obbo', 'obbbobbbo')]
+        if body == 'broad':
+            rows = _widen(rows)
+        paint_shift(rows, ly, 0)
+        if 'apron' in extras and d != 'up':
+            ap = [(5, 0, "wwwwww"), (5, 1, "wwwwww"), (5, 2, "wwwwww")] if d == 'down' else \
+                 [(4, 0, "www"), (4, 1, "www"), (4, 2, "www")]
+            _overlay_rows(c, ap, 0, ly, slotmap)
+    else:
+        paint_shift(legs, ly, 0)
+    if 'cane' in extras:
+        x = {'down': 13, 'up': 2, 'left': 2}[d]
+        for y in range(ty + 1, 23):
+            c.set(x, y, slotmap['b'])
+        c.set(x, ty, slotmap['o']); c.set(x + (1 if d == 'down' else -1), ty, slotmap['b'])
+    # nothing may stick out below row 22; then the shadow
+    for x in range(16):
+        c.px[23][x] = 0 if c.px[23][x] == slotmap['o'] and body != 'adult' else c.px[23][x]
+    _shadow(c, w=5 if body == 'child' else 6)
+    return c
+
+
+def body_frames(spec):
+    frames = []
+    for d in ('down', 'up', 'left'):
+        for step in (0, 1, 2):
+            frames.append(make_body_frame(d, step, spec))
+    return frames

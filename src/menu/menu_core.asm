@@ -24,6 +24,11 @@ MnBegin:
  sta t0
  lda #0
  jsl PaletteLoad
+ LPTR SpritePalettes, ptr0   ; heroes' palettes in OBJ slots 0-3 for portraits
+ lda #128
+ sta t0
+ lda #128
+ jsl PaletteLoad
  jsl Bg3Clear
  jsr MnPortraitsClear
  stz m_mcur
@@ -60,6 +65,9 @@ MnEnd:
  lda PartyFieldSprite,x
  and #$00FF
  sta actor_gfx
+ jsl SprPalRefresh
+ ldx #0
+ jsl ActorRepalette
  jsl WaitFrame
  A8
  lda #$09

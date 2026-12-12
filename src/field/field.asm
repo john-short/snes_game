@@ -697,14 +697,7 @@ BattleExitToField:
  sta bg3_vofs
  stz bg3_hofs
  jsl LoadTileset
- lda #SpritePalettes & $FFFF
- sta ptr0
- lda #^SpritePalettes
- sta ptr0+2
- lda #256
- sta t0
- lda #128
- jsl PaletteLoad
+ jsl SprPalRefresh
  jsl Bg3Clear
  ldx #0
  lda #$FFFF
