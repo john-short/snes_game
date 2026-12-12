@@ -198,8 +198,7 @@ sprites 5, UI/Text 3, Effects 2.
   lawn.
   - Add a base plinth and a keeper's annex.
   - Add a 2-px shadow cast to the right.
-  - Light the lantern room via palette cycle (it's dead in Chapter 1 until relit,
-    which is a great before/after moment).
+  - Light the lantern room via palette cycle, and show it dark before it is relit.
 - **Inside (image 05, middle row):** the three floors are square stone boxes.
   - Make them round or octagonal, using diagonal wall pieces.
   - Put a spiral stair against the wall, and draw window slits as light shafts
