@@ -383,6 +383,8 @@ OpMove:                ; actor, dirs..., $FF
  jsr ScrFetch
  cmp #$FF
  beq @done
+ cmp #$20
+ bcs @aside             ; $20-$23 = step that way, or the opposite way if blocked
  cmp #$10
  bcs @face              ; $10-$13 = turn without moving
  tay
@@ -407,6 +409,24 @@ OpMove:                ; actor, dirs..., $FF
  sta actor_dir,x
  jsr ActorSetFrame
  bra @next
+@aside:
+ and #$0003
+ pha
+ lda 3,s
+ tax
+ lda 1,s
+ jsl ActorTryMove
+ bcc @aside_ok
+ lda 3,s
+ tax
+ pla
+ eor #$0001              ; down<->up, left<->right
+ jsl ActorTryMove
+ bcs @next
+ bra @walk
+@aside_ok:
+ pla
+ bra @walk
 @done:
  plx
  clc

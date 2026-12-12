@@ -223,6 +223,8 @@ class Compiler:
                 for d in a[1:]:
                     if d.startswith('face_'):
                         b(0x10 + DIRS[d[5:]])
+                    elif d.startswith('aside_'):          # that way, or the opposite if blocked
+                        b(0x20 + DIRS[d[6:]])
                     else:
                         n = 1
                         m = re.match(r'^(\w+?)(\d+)?$', d)

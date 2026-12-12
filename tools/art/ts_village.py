@@ -766,9 +766,9 @@ def build_village(outdir=None):
 
     # ---- beach, wet sand, sea (palette 5) ----
     wet = wet_tex(1)
-    ts.add('wet', wet)
-    ts.add('wet_b', wet_tex(4))
-    ts.add('wet_c', wet_tex(8, ripples=False))
+    ts.add('wet', wet, attr=ENCOUNT)            # the drained seabed: stranded beasts
+    ts.add('wet_b', wet_tex(4), attr=ENCOUNT)
+    ts.add('wet_c', wet_tex(8, ripples=False), attr=ENCOUNT)
     # tide line: dry sand (palette 1) above meets wet sand: the wet piece's top
     # rows use its lightest tone, dithered down
     tide = wet_tex(12, ripples=False)

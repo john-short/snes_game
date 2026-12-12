@@ -64,7 +64,7 @@ def road(m, pts, t='path', width=2):
 def brindle():
     rnd = random.Random(11)
     m = Map('brindle', 'village', 48, 40, 'grass', music='SONG_VILLAGE', title='Brindle',
-            flags='save')
+            flags='save', encounters='brindle')    # fights only on the drained seabed (ENCOUNT tiles)
     grass_field(m, 7)
     isgrass = GRASSES + ('tuft_a', 'tuft_b')
 
@@ -176,10 +176,10 @@ def brindle():
                 m.set(x, y, 'wet_b')
             elif v < 0.25:
                 m.set(x, y, 'wet_c')
-    # the sea, far out now
-    for x in range(48):
-        top = 35 + (1 if (x * 7) % 5 < 2 else 0) + (1 if 12 < x < 30 else 0)
-        m.rect(x, top, 1, 40 - top, 'sea')
+    # the sea has drained to the horizon: only puddles out past the boats
+    for (x, y, w, h) in ((2, 36, 4, 2), (9, 37, 3, 2), (17, 36, 5, 3), (26, 37, 3, 2), (33, 36, 4, 2),
+                         (40, 37, 5, 2), (46, 35, 2, 3)):
+        m.rect(x, y, w, h, 'pool')
     # tide pools where fish were stranded
     for (x, y, w, h) in ((4, 31, 3, 2), (5, 30, 2, 1), (11, 27, 2, 2), (12, 26, 2, 1), (25, 27, 3, 2),
                          (27, 28, 2, 2), (35, 32, 2, 2), (43, 29, 3, 3), (42, 31, 2, 2), (16, 33, 3, 1)):
@@ -221,7 +221,8 @@ def brindle():
     m.npc(10, 20, 'child', 'right', 'pace_h', 'b_child')
     m.npc(14, 8, 'elder', 'down', 'still', 'b_elder')
     m.npc(32, 27, 'villager_m2', 'up', 'wander', 'b_boatman')
-    m.npc(38, 11, 'villager_m', 'down', 'still', 'b_guard_path')
+    m.npc(38, 11, 'villager_m', 'down', 'still', 'b_guard_path', 'unless NOTE')
+    m.npc(39, 12, 'villager_m', 'left', 'still', 'b_guard_path', 'if NOTE')   # stands aside once Mira has the note
     m.npc(25, 19, 'villager_f2', 'down', 'wander', 'b_gossip')
     m.chest(44, 8, 'tonic', 2)
     m.chest(1, 23, 'gold', 30)
@@ -453,7 +454,7 @@ def cave_dress(m, rnd, props):
 def gull_cave():
     rnd = random.Random(5)
     # 1: entrance from the lighthouse crack, tide pools
-    m = Map('gull_1', 'cave', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark',
+    m = Map('gull_1', 'cave', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave1', flags='encall dark',
             title='Gull Cave')
     blob(m, rnd, 5, 5, 3, 2)
     carve(m, rnd, [(5, 6), (10, 10), (18, 9), (24, 14), (30, 12), (34, 18), (33, 25)])

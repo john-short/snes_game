@@ -2,8 +2,8 @@
 """Reachability check for every map: from where the player lands, can they
 walk to every warp and trigger, and stand next to every chest, sign and NPC?
 
-A chest, sign or NPC counts as reachable from an adjacent walkable cell, or
-across one counter cell (shopkeepers). Run by tools/build.py after mapc;
+A chest counts as reachable only from an adjacent walkable cell; a sign or
+NPC also across one cell (shopkeepers behind counters, signs on walls). Run by tools/build.py after mapc;
 exits non-zero listing what is cut off.
 
 Maps can opt out of single points with  '# reach: skip x y'  comments.
@@ -90,7 +90,9 @@ def main():
         for key, x, y in objs:
             if (x, y) in skip:
                 continue
-            ok = any((x + dx, y + dy) in seen or (x + 2 * dx, y + 2 * dy) in seen for dx, dy in N4)
+            far = 1 if key == 'chests' else 2      # chests can't be opened across a wall
+            ok = any((x + dx, y + dy) in seen or (far == 2 and (x + 2 * dx, y + 2 * dy) in seen)
+                     for dx, dy in N4)
             if not ok:
                 bad.append(f'{n}: {key[:-1]} at ({x},{y}) unreachable from ({lx},{ly}) [from {frm}]')
     for b in bad:

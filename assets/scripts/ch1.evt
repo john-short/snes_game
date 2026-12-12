@@ -86,7 +86,6 @@ script b_guard_path
   end
 letpass:
   text "Wynn: A note, eh? Go on, then. Mind the steps, they're slick."
-  move self left face_right
   end
 
 script b_fisher

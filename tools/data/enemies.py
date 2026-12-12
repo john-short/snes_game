@@ -292,6 +292,7 @@ ENCOUNTER_GROUPS = {
     'none':      ('beach', []),
     'brindle':   ('beach', ['crab1', 'gull1', 'crab1', 'crab_gull', 'slime1', 'crab2', 'gull2']),
     'cave_quiet': ('den', []),                # boss rooms: cave backdrop, no random fights
+    'gullcave1': ('cave', ['bat3', 'bat_slime', 'slime_crab', 'bat_slime', 'crab2']),   # floor 1: no jellies/eels
     'gullcave':  ('cave', ['bat3', 'bat_slime', 'jelly2', 'eel1', 'eel_bat', 'slime_crab']),
     'flats':     ('flats', ['flats1', 'flats2', 'flats3', 'flats4', 'flats5', 'flats6', 'flats7']),
     'abbey':     ('abbey', ['abbey1', 'abbey2', 'abbey3', 'abbey4', 'abbey5', 'abbey6', 'abbey7']),
