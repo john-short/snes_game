@@ -522,7 +522,9 @@ BtSelectTarget:
  pla
  jsr BtSelectTarget2
  php
+ pha                     ; MsgHide clobbers A (the chosen target)
  jsr MsgHide
+ pla
  plp
  rts
 
