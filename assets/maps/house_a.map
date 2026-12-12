@@ -40,6 +40,6 @@ map:
 npcs:
   8 7 villager_m2 left still a_fisher_wife
 warps:
-  6 11 brindle 6 16 down
+  6 11 brindle 5 17 down
 chests:
   4 4 lamp_oil 1

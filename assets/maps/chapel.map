@@ -39,6 +39,6 @@ npcs:
   8 5 tidewife down still c_keeper
   4 9 villager_f up still c_mourner
 warps:
-  7 13 brindle 16 7 down
+  7 13 brindle 15 7 down
 signs:
   7 4 c_altar

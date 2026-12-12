@@ -1,0 +1,145 @@
+"""Shared helpers for hand-tuned procedural tile art: dithered terrain edges,
+lit shapes, textures and picture utilities. Colour indices are global
+(palette * 16 + slot) as in pixel.Canvas."""
+
+import math
+import random
+
+from pixel import Canvas, value_noise, BAYER4
+from tileset import CASES, boundary_distance
+
+
+def bayer(x, y):
+    return (BAYER4[y % 4][x % 4] + 0.5) / 16.0
+
+
+def soft_quadrants(inner, outer, depth=3, radius=5, soft=2.0, edge=None, edge2=None, seed=0):
+    """Auto-tile pieces like tileset.terrain_quadrants, but the boundary is
+    wobbly (noise) and dithered over `soft` pixels instead of a hard line.
+    edge/edge2: optional colours drawn on the outermost terrain pixels."""
+    out = {}
+    n = value_noise(16, 16, 4, seed + 7)
+    for case in CASES:
+        c = Canvas(16, 16)
+        for qy in range(2):
+            for qx in range(2):
+                for y in range(8):
+                    for x in range(8):
+                        lx = x if qx == 0 else 7 - x
+                        ly = y if qy == 0 else 7 - y
+                        gx, gy = qx * 8 + x, qy * 8 + y
+                        d = boundary_distance(case, lx, ly, depth, radius)
+                        d += (n[gy][gx] - 0.5) * 1.6
+                        if d < 0:
+                            col = outer.px[gy][gx]
+                        elif d < soft and bayer(gx, gy) > d / soft:
+                            col = outer.px[gy][gx]
+                        elif edge is not None and d < soft + 1:
+                            col = edge
+                        elif edge2 is not None and d < soft + 2:
+                            col = edge2
+                        else:
+                            col = inner.px[gy][gx]
+                        c.px[gy][gx] = col
+        out[case] = c
+    return out
+
+
+def tex(w, h, cols, scale=4, seed=0, bias=0.0, contrast=1.0, dither=True):
+    """Noise texture through an ordered colour list (dark -> light)."""
+    c = Canvas(w, h)
+    n = value_noise(w, h, scale, seed)
+    k = len(cols)
+    for y in range(h):
+        for x in range(w):
+            t = (n[y][x] - 0.5) * contrast + 0.5 + bias
+            t = min(0.999, max(0.0, t))
+            if dither:
+                v = t * (k - 1)
+                b = int(v)
+                f = v - b
+                i = b + (1 if f > bayer(x, y) else 0)
+            else:
+                i = int(t * k)
+            c.px[y][x] = cols[min(k - 1, i)]
+    return c
+
+
+def speckle(c, col, n, seed=0, on=None, region=None):
+    r = random.Random(seed)
+    x0, y0, w, h = region or (0, 0, c.w, c.h)
+    for _ in range(n):
+        x, y = x0 + r.randrange(w), y0 + r.randrange(h)
+        if on is None or c.get(x, y) in on:
+            c.set(x, y, col)
+    return c
+
+
+def lit_ellipse(c, cx, cy, rx, ry, ramp, light=(-0.6, -0.8), bumps=0.0, seed=0, outline=None):
+    """Filled ellipse shaded with a light from `light` (dx, dy); ramp dark->light."""
+    r = random.Random(seed)
+    ph = r.random() * 6.28
+    k = len(ramp)
+    for y in range(int(cy - ry - 1), int(cy + ry + 2)):
+        for x in range(int(cx - rx - 1), int(cx + rx + 2)):
+            dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+            d = dx * dx + dy * dy
+            if d > 1.0:
+                continue
+            nz = math.sqrt(max(0.0, 1 - d))
+            v = -(dx * light[0] + dy * light[1]) * 0.7 + nz * 0.5
+            if bumps:
+                v += (math.sin(x * 1.3 + ph) * math.sin(y * 1.1 - ph)) * bumps
+            t = min(0.999, max(0.0, v * 0.6 + 0.35))
+            vv = t * (k - 1)
+            b = int(vv)
+            i = b + (1 if vv - b > bayer(x, y) else 0)
+            c.set(x, y, ramp[min(k - 1, i)])
+    if outline is not None:
+        c.outline(outline)
+    return c
+
+
+def clump_mass(c, x0, y0, w, h, ramp, outline, seed=0, density=1.0, r_min=3.0, r_max=5.5, light=(-0.6, -0.8)):
+    """Foliage mass: overlapping lit leaf clumps filling a rectangle."""
+    r = random.Random(seed)
+    pts = []
+    n = int(w * h / 18 * density) + 2
+    for _ in range(n):
+        pts.append((x0 + r.uniform(0, w), y0 + r.uniform(0, h), r.uniform(r_min, r_max)))
+    pts.sort(key=lambda p: p[1])
+    for (px, py, rad) in pts:
+        lit_ellipse(c, px, py, rad, rad * 0.85, ramp, light=light, bumps=0.15, seed=int(px * 7 + py))
+    return c
+
+
+def outline_inside(c, col, region_cols):
+    """Draw col on pixels of region_cols that touch a pixel outside the region."""
+    src = c.copy()
+    for y in range(c.h):
+        for x in range(c.w):
+            if src.px[y][x] not in region_cols:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                v = src.get(x + dx, y + dy)
+                if v not in region_cols:
+                    c.px[y][x] = col
+                    break
+    return c
+
+
+def stamp(c, other, x, y):
+    c.blit(other, x, y)
+    return c
+
+
+def drop_shadow(c, region, col, dx=1, dy=1):
+    """Shadow colour one pixel right/down of non-transparent pixels, onto
+    transparent ones (for overlay pictures that carry their own shadow)."""
+    src = c.copy()
+    for y in range(c.h):
+        for x in range(c.w):
+            if src.px[y][x] % 16 == 0 and src.get(x - dx, y - dy) % 16 != 0:
+                if region is None or src.get(x - dx, y - dy) in region:
+                    c.px[y][x] = col
+    return c

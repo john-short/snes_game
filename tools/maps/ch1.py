@@ -8,13 +8,18 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, house, lighthouse, boat, room  # noqa: E402
+from mapkit import Map, pic, door_of, room  # noqa: E402
 
 
-def forest(m, x, y, w, h):
-    """Dense trees: canopy rows alternate with trunk rows (h should be even)."""
-    for r in range(h):
-        m.hline(x, y + r, w, 'tree_top' if r % 2 == 0 else 'tree_bot')
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
+from pixel import value_noise  # noqa: E402
+
+DOORS = {}          # interior name -> door cell on the overworld (exit lands one below)
+
+
+def out(name):
+    x, y = DOORS[name]
+    return ('brindle', x, y + 1)
 
 
 def scatter(m, rnd, tiles, n, x, y, w, h, on=('grass',)):
@@ -24,6 +29,35 @@ def scatter(m, rnd, tiles, n, x, y, w, h, on=('grass',)):
             m.set(xx, yy, rnd.choice(tiles))
 
 
+GRASSES = ('grass', 'grass_b', 'grass_c', 'grass_d')
+
+
+def grass_field(m, seed):
+    """Macro-varied grass: clusters of the four grass textures, sparse tufts."""
+    rnd = random.Random(seed)
+    nz = value_noise(m.w, m.h, 5, seed=seed, wrap=False)
+    for y in range(m.h):
+        for x in range(m.w):
+            v = nz[y][x]
+            t = 'grass' if v < 0.38 else 'grass_b' if v < 0.55 else 'grass_c' if v < 0.72 else 'grass_d'
+            if rnd.random() < 0.05:
+                t = rnd.choice(('tuft_a', 'tuft_b'))
+            m.set(x, y, t)
+
+
+def mass(m, rnd, x, y, w, h, t='forest', ragged=1):
+    """Rectangle of terrain t with a ragged outline."""
+    for yy in range(y, y + h):
+        for xx in range(x, x + w):
+            edge = min(xx - x, x + w - 1 - xx, yy - y, y + h - 1 - yy)
+            if edge >= ragged or rnd.random() < 0.55:
+                m.set(xx, yy, t)
+
+
+def road(m, pts, t='path', width=2):
+    m.path(pts, t, width)
+
+
 # ---------------------------------------------------------------------------
 # Brindle
 # ---------------------------------------------------------------------------
@@ -31,102 +65,172 @@ def brindle():
     rnd = random.Random(11)
     m = Map('brindle', 'village', 48, 40, 'grass', music='SONG_VILLAGE', title='Brindle',
             flags='save')
-    # ground variety
-    for y in range(40):
-        for x in range(48):
-            if rnd.random() < 0.3:
-                m.set(x, y, 'grass2')
-    # forests
-    forest(m, 0, 0, 2, 26)
-    forest(m, 2, 0, 31, 2)
-    forest(m, 46, 10, 2, 16)
-    forest(m, 44, 10, 2, 4)
-    forest(m, 31, 0, 2, 10)
-    # lighthouse plateau (north-east)
-    m.rect(33, 0, 15, 10, 'cliff')
-    lx, ly = 40, 1
-    lighthouse(m, lx, ly)
-    m.path([(40, 8), (37, 8)], 'pave')
-    m.set(41, 8, 'pave')
-    m.set(37, 9, 'steps')
-    m.set(36, 8, 'stone_marker')
-    m.set(45, 6, 'bush'); m.set(34, 2, 'bush'); m.set(44, 2, 'rock')
-    # houses
-    tolle = house(m, 4, 4, 7, 3, windows=(1, 5), chimney=5)          # Mira's home
-    chapel = house(m, 13, 3, 6, 3, windows=(1, 4))
-    inn = house(m, 22, 4, 8, 4, windows=(1, 6), chimney=2)
-    shop = house(m, 29, 12, 6, 2, windows=(4,))
-    ha = house(m, 4, 12, 6, 2, windows=(4,), chimney=1)
-    hb = house(m, 13, 12, 6, 3, windows=(1, 5))
-    m.set(20, 6, 'bell')
-    # roads
-    m.path([(3, 10), (44, 10)], 'path')
-    for (dx, dy) in (tolle, chapel, inn):
-        m.path([(dx, dy + 1), (dx, 10)], 'path')
-    m.path([(37, 10), (37, 10)], 'path')
-    m.path([(3, 17), (40, 17)], 'path')
-    m.path([(20, 10), (20, 22)], 'path')
-    for (dx, dy) in (shop, ha, hb):
-        m.path([(dx, dy + 1), (dx, 17)], 'path')
-    # village dressing
-    m.set(22, 13, 'well')
-    for p in ((19, 11), (28, 11), (19, 18), (33, 9)):
-        m.set(*p, 'lamppost')
-    m.set(25, 8, 'sign')                     # inn sign
-    m.set(33, 16, 'sign')                    # shop sign
-    m.set(30, 16, 'barrel'); m.set(34, 15, 'crate'); m.set(35, 15, 'barrel')
-    # Tolle garden
-    m.frame(2, 11, 1, 1, 'grass')
-    for x in range(11, 13):
-        m.set(x, 8, 'fence')
-    scatter(m, rnd, ['flowers_r', 'flowers_y'], 40, 2, 2, 44, 20, on=('grass', 'grass2'))
-    scatter(m, rnd, ['bush'], 6, 2, 18, 40, 4, on=('grass', 'grass2'))
-    # beach and the drained harbour
-    m.rect(0, 22, 48, 4, 'sand')
-    m.rect(0, 26, 48, 14, 'mud')
-    m.rect(0, 36, 48, 4, 'sea')
-    for x in range(3, 45):
-        if rnd.random() < 0.15:
-            m.set(x, 36, 'mud')
-    # quay and pier
-    m.hline(14, 22, 13, 'pave')
-    m.path([(20, 23), (20, 33)], 'pier')
-    m.set(19, 33, 'pier_post'); m.set(21, 33, 'pier_post')
-    m.set(19, 26, 'pier_post'); m.set(21, 26, 'pier_post')
-    # stranded boats and debris
-    boat(m, 7, 28); boat(m, 31, 29); boat(m, 39, 26)
-    m.set(14, 32, 'rowboat'); m.set(27, 34, 'rowboat')
-    m.set(24, 30, 'anchor')
-    for t, n in (('puddle', 14), ('mud_fish', 6), ('mud_debris', 8), ('mud2', 30), ('mud3', 20)):
-        scatter(m, rnd, [t], n, 1, 27, 46, 9, on=('mud',))
-    m.set(26, 23, 'bell')                    # harbour bell
-    m.set(12, 23, 'crate'); m.set(13, 23, 'barrel'); m.set(28, 23, 'barrel')
+    grass_field(m, 7)
+    isgrass = GRASSES + ('tuft_a', 'tuft_b')
 
-    # warps (door cells -> interiors) and entities
-    m.warp(*tolle, 'tolle_1f', 7, 11, 'up')
-    m.warp(*chapel, 'chapel', 7, 12, 'up')
-    m.warp(*inn, 'inn', 7, 11, 'up')
-    m.warp(*shop, 'shop', 6, 10, 'up')
-    m.warp(*ha, 'house_a', 6, 10, 'up')
-    m.warp(*hb, 'house_b', 6, 10, 'up')
-    m.warp(lx, ly + 6, 'lh_base', 7, 11, 'up')
-    m.warp(lx + 1, ly + 6, 'lh_base', 7, 11, 'up')
-    m.sign(25, 8, 'b_sign_inn')
-    m.sign(33, 16, 'b_sign_shop')
-    m.sign(36, 8, 'b_marker')
-    m.sign(26, 23, 'b_harbour_bell')
-    m.npc(18, 23, 'sailor', 'down', 'still', 'b_fisher')
-    m.npc(23, 13, 'villager_f', 'left', 'still', 'b_well_woman')
-    m.npc(10, 18, 'child', 'right', 'pace_h', 'b_child')
+    # ---- woods: the island's wooded spine wraps the village (north and west) ----
+    mass(m, rnd, 0, 0, 33, 3, ragged=1)
+    mass(m, rnd, 0, 0, 3, 24, ragged=1)
+    mass(m, rnd, 3, 0, 6, 4)
+    mass(m, rnd, 19, 0, 4, 4)
+    mass(m, rnd, 29, 0, 5, 9)
+    mass(m, rnd, 45, 13, 3, 10)
+    mass(m, rnd, 42, 17, 4, 5)
+    m.rect(0, 0, 33, 2, 'forest'); m.rect(0, 0, 2, 22, 'forest')
+
+    # ---- headland: raised plateau with a two-tile cliff, lighthouse on top ----
+    m.rect(34, 0, 14, 11, 'hill')
+    m.rect(34, 9, 2, 2, 'grass')            # stepped west shoulder
+    m.rect(34, 0, 1, 3, 'forest')
+    for (x, y) in ((36, 2), (45, 4), (46, 8), (44, 2)):
+        m.set(x, y, 'hill_b')
+    lx, ly = 40, 0
+    pic(m, 'lh', lx, ly)
+    DOORS['lh_base'] = door_of(m, 'lh', lx, ly)
+    m.hline(38, 8, 5, 'pave')                # walk from the door to the steps
+    m.set(38, 9, 'steps2'); m.set(38, 10, 'steps')
+    m.set(36, 7, 'stone_marker')
+    m.set(46, 3, 'rock'); m.set(35, 5, 'bush'); m.set(47, 6, 'bush')
+
+    # ---- houses: staggered, each its own kit ----
+    houses = (
+        ('tolle_1f', 'h_tolle', 5, 5),
+        ('chapel', 'h_chapel', 13, 3),
+        ('inn', 'h_inn', 22, 4),
+        ('house_a', 'h_a', 4, 14),
+        ('house_b', 'h_b', 11, 15),
+        ('shop', 'h_shop', 28, 14),
+        (None, 'h_net', 35, 15),
+    )
+    for dest, nm, x, y in houses:
+        w, h = pic(m, nm, x, y)
+        d = door_of(m, nm, x, y)
+        if dest:
+            DOORS[dest] = d
+        # shade on the east side (light comes from the north-west)
+        for yy in range(y + 1, y + h):
+            if m.get(x + w, yy) in isgrass:
+                m.set(x + w, yy, 'grass_sh')
+        m.set(d[0], d[1] + 1, 'path')
+    net_door = door_of(m, 'h_net', 35, 15)
+
+    # ---- roads: a bent main street, the cobbled square, lanes to each door ----
+    road(m, [(2, 11), (15, 11)])
+    road(m, [(24, 11), (33, 11)])
+    road(m, [(33, 11), (33, 12), (44, 12)], width=1)
+    m.hline(33, 13, 12, 'path')
+    road(m, [(37, 11), (37, 11)])
+    m.rect(38, 11, 1, 2, 'path')            # foot of the steps
+    m.rect(17, 9, 7, 5, 'cobble')           # square
+    m.rect(16, 10, 1, 3, 'cobble'); m.rect(24, 10, 1, 2, 'cobble')
+    m.rect(15, 8, 2, 1, 'cobble'); m.set(15, 7, 'cobble')
+    for dest in ('tolle_1f', 'inn'):
+        dx, dy = DOORS[dest]
+        m.vline(dx, dy + 1, 11 - dy - 1, 'path')
+    road(m, [(19, 15), (19, 21)])           # lane down to the harbour
+    road(m, [(4, 19), (44, 19)], width=1)
+    m.hline(9, 20, 12, 'path')
+    for dest in ('house_a', 'house_b', 'shop'):
+        dx, dy = DOORS[dest]
+        m.vline(dx, dy + 1, 19 - dy - 1, 'path')
+    m.vline(net_door[0], net_door[1] + 1, 19 - net_door[1] - 1, 'path')
+    for x in range(2, 47):                  # trim the lane where the woods are
+        if m.get(x, 19) == 'path' and m.get(x, 18) == 'forest':
+            m.set(x, 19, 'grass')
+
+    # ---- square dressing ----
+    m.set(20, 11, 'well')
+    m.set(17, 13, 'bell')
+    for (x, y) in ((11, 9), (25, 9), (18, 17), (33, 9), (27, 17)):
+        pic(m, 'lamp', x, y)
+    # Tolle garden: fence and flowers
+    for x in range(4, 12):
+        m.set(x, 9, 'fence')
+    m.set(7, 9, 'path')
+    scatter(m, rnd, ['flowers_r', 'flowers_y', 'flowers_w'], 8, 4, 10, 8, 1, on=isgrass)
+    m.set(2, 12, 'tallgrass')
+    # trees: oaks in the clearings, pines along the wood edges
+    for (x, y) in ((9, 3), (27, 6), (41, 14), (7, 17), (24, 15)):
+        pic(m, 'oak', x, y)
+    for (x, y) in ((3, 6), (12, 6), (19, 4), (34, 7), (3, 13), (32, 15), (40, 16), (17, 15)):
+        pic(m, 'pine', x, y)
+    scatter(m, rnd, ['flowers_r', 'flowers_y', 'flowers_w'], 30, 3, 3, 42, 18, on=isgrass)
+    scatter(m, rnd, ['bush'], 5, 3, 16, 42, 5, on=isgrass)
+    scatter(m, rnd, ['tallgrass'], 14, 3, 3, 42, 18, on=isgrass)
+    # shop and inn clutter
+    m.set(33, 15, 'barrel'); m.set(33, 16, 'crate'); m.set(27, 15, 'barrel')
+    m.set(29, 7, 'barrel')
+
+    # ---- beach and the drained harbour ----
+    m.rect(0, 21, 48, 3, 'sand')
+    for x in range(48):                     # ragged grass/sand line
+        if rnd.random() < 0.4 and m.get(x, 20) in isgrass:
+            m.set(x, 20, 'sand')
+    m.hline(0, 24, 48, 'tideline')
+    m.rect(0, 25, 48, 15, 'wet')
+    nz = value_noise(48, 15, 4, seed=3, wrap=False)
+    for y in range(25, 40):
+        for x in range(48):
+            v = nz[y - 25][x]
+            if v > 0.68:
+                m.set(x, y, 'wet_b')
+            elif v < 0.25:
+                m.set(x, y, 'wet_c')
+    # the sea, far out now
+    for x in range(48):
+        top = 35 + (1 if (x * 7) % 5 < 2 else 0) + (1 if 12 < x < 30 else 0)
+        m.rect(x, top, 1, 40 - top, 'sea')
+    # tide pools where fish were stranded
+    for (x, y, w, h) in ((4, 31, 3, 2), (5, 30, 2, 1), (11, 27, 2, 2), (12, 26, 2, 1), (25, 27, 3, 2),
+                         (27, 28, 2, 2), (35, 32, 2, 2), (43, 29, 3, 3), (42, 31, 2, 2), (16, 33, 3, 1)):
+        m.rect(x, y, w, h, 'pool')
+    # quay and pier
+    m.hline(13, 22, 15, 'pave')
+    m.hline(13, 23, 15, 'pave')
+    m.rect(20, 24, 1, 10, 'pier')
+    m.set(19, 26, 'post'); m.set(21, 26, 'post'); m.set(19, 31, 'post'); m.set(21, 31, 'post')
+    m.set(26, 22, 'bell')                    # harbour bell
+    m.set(13, 22, 'crate'); m.set(14, 22, 'barrel'); m.set(27, 22, 'barrel')
+    m.set(24, 23, 'lobster_pot')
+    # net yard by the net-maker's shed
+    pic(m, 'netframe', 37, 21); pic(m, 'fishline', 41, 21)
+    m.set(40, 22, 'lobster_pot')
+    # stranded boats and debris
+    pic(m, 'hull', 7, 28); pic(m, 'hull', 30, 29); pic(m, 'hull', 39, 26)
+    m.set(14, 31, 'rowboat'); m.set(27, 33, 'rowboat')
+    m.set(24, 30, 'anchor')
+    wets = ('wet', 'wet_b', 'wet_c')
+    for t, n in (('fish', 7), ('kelp', 10), ('mussels', 8), ('bottle', 2), ('barrel_w', 2),
+                 ('crate_w', 2)):
+        scatter(m, rnd, [t], n, 1, 26, 46, 8, on=wets)
+
+    # ---- warps and entities ----
+    for dest in ('tolle_1f', 'chapel', 'inn', 'shop', 'house_a', 'house_b'):
+        entry = {'tolle_1f': (7, 11), 'chapel': (7, 12), 'inn': (7, 11)}.get(dest, (6, 10))
+        m.warp(*DOORS[dest], dest, *entry, 'up')
+    m.warp(*DOORS['lh_base'], 'lh_base', 7, 11, 'up')
+    m.sign(*net_door, 'b_net_door')
+    ix, iy = DOORS['inn']
+    m.sign(ix + 2, iy, 'b_sign_inn')
+    sx, sy = DOORS['shop']
+    m.sign(sx + 1, sy, 'b_sign_shop')
+    m.sign(36, 7, 'b_marker')
+    m.sign(26, 22, 'b_harbour_bell')
+    m.npc(18, 24, 'sailor', 'down', 'still', 'b_fisher')
+    m.npc(21, 12, 'villager_f', 'left', 'still', 'b_well_woman')
+    m.npc(10, 20, 'child', 'right', 'pace_h', 'b_child')
     m.npc(14, 8, 'elder', 'down', 'still', 'b_elder')
-    m.npc(30, 27, 'villager_m2', 'up', 'wander', 'b_boatman')
-    m.npc(37, 10, 'villager_m', 'down', 'still', 'b_guard_path')
-    m.npc(26, 18, 'villager_f2', 'down', 'wander', 'b_gossip')
+    m.npc(32, 27, 'villager_m2', 'up', 'wander', 'b_boatman')
+    m.npc(38, 11, 'villager_m', 'down', 'still', 'b_guard_path')
+    m.npc(25, 19, 'villager_f2', 'down', 'wander', 'b_gossip')
     m.chest(44, 8, 'tonic', 2)
-    m.chest(2, 24, 'gold', 30)
+    m.chest(1, 23, 'gold', 30)
     # the mud is too soft past the boats
     for x in range(48):
-        m.trigger(x, 35, 'b_deep_mud')
+        y = 34
+        while m.get(x, y) == 'sea' or str(m.get(x, y)).startswith('pool'):
+            y -= 1
+        m.trigger(x, y, 'b_deep_mud')
     m.write()
 
 
@@ -152,7 +256,7 @@ def interior(name, w, h, title, music='SONG_HOME', exit_to=None, door_x=None, rw
 
 def tolle_house():
     # ground floor: kitchen and hearth
-    m, dx = interior('tolle_1f', 15, 13, "Tolle House", exit_to=('brindle', 7, 8), door_x=7)
+    m, dx = interior('tolle_1f', 15, 13, "Tolle House", exit_to=out('tolle_1f'), door_x=7)
     m.set(3, 2, 'wall_win'); m.set(11, 2, 'wall_win')
     m.set(5, 2, 'wall_shelf'); m.set(8, 2, 'wall_pic')
     m.set(3, 4, 'fire_l'); m.set(4, 4, 'fire_r')
@@ -188,7 +292,7 @@ def tolle_house():
 
 def small_interiors():
     # inn (Aunt Rhee)
-    m, dx = interior('inn', 15, 13, 'Brindle Inn', exit_to=('brindle', 26, 8), door_x=7)
+    m, dx = interior('inn', 15, 13, 'Brindle Inn', exit_to=out('inn'), door_x=7)
     m.set(3, 2, 'wall_win'); m.set(11, 2, 'wall_win'); m.set(7, 2, 'wall_pic')
     m.block(3, 5, [['counter_l', 'counter', 'counter_r']])
     m.set(3, 4, 'shelf_top'); m.set(5, 4, 'pot')
@@ -201,7 +305,7 @@ def small_interiors():
     m.npc(10, 9, 'sailor', 'left', 'still', 'i_sailor')
     m.write()
     # Bram's general store
-    m, dx = interior('shop', 13, 12, "Bram's Store", exit_to=('brindle', 31, 16), door_x=6, music='SONG_HOME')
+    m, dx = interior('shop', 13, 12, "Bram's Store", exit_to=out('shop'), door_x=6, music='SONG_HOME')
     m.set(3, 2, 'wall_shelf'); m.set(5, 2, 'wall_shelf'); m.set(9, 2, 'wall_win')
     m.block(3, 6, [['counter_l', 'counter_goods', 'counter_goods', 'counter_r']])
     m.set(3, 4, 'shelf_top'); m.set(4, 4, 'shelf_top'); m.set(3, 5, 'shelf_bot'); m.set(4, 5, 'shelf_bot')
@@ -210,7 +314,7 @@ def small_interiors():
     m.npc(5, 5, 'villager_m', 'down', 'still', 's_bram')
     m.write()
     # chapel
-    m, dx = interior('chapel', 15, 14, 'Chapel of the Tides', exit_to=('brindle', 16, 7), door_x=7,
+    m, dx = interior('chapel', 15, 14, 'Chapel of the Tides', exit_to=out('chapel'), door_x=7,
                      wall='swall', floor='stone', music='SONG_HOME')
     m.set(4, 2, 'swall_win'); m.set(10, 2, 'swall_win'); m.set(7, 2, 'swall_pic')
     m.set(7, 4, 'altar')
@@ -224,7 +328,7 @@ def small_interiors():
     m.sign(7, 4, 'c_altar')
     m.write()
     # two villager houses
-    m, dx = interior('house_a', 13, 12, 'Fisher House', exit_to=('brindle', 6, 16), door_x=6)
+    m, dx = interior('house_a', 13, 12, 'Fisher House', exit_to=out('house_a'), door_x=6)
     m.set(3, 2, 'wall_nets'); m.set(9, 2, 'wall_win')
     m.set(3, 4, 'bed_top'); m.set(3, 5, 'bed_bot')
     m.block(7, 5, [['table_l', 'table_r']]); m.set(9, 5, 'chair')
@@ -232,7 +336,7 @@ def small_interiors():
     m.npc(8, 7, 'villager_m2', 'left', 'still', 'a_fisher_wife')
     m.chest(4, 4, 'lamp_oil', 1)
     m.write()
-    m, dx = interior('house_b', 13, 12, 'Weaver House', exit_to=('brindle', 16, 16), door_x=6)
+    m, dx = interior('house_b', 13, 12, 'Weaver House', exit_to=out('house_b'), door_x=6)
     m.set(5, 2, 'wall_pic'); m.set(9, 2, 'wall_win')
     m.set(9, 4, 'bed_top'); m.set(9, 5, 'bed_bot'); m.set(10, 4, 'bed_top'); m.set(10, 5, 'bed_bot')
     m.set(3, 4, 'dresser'); m.set(4, 4, 'shelf_top'); m.set(4, 5, 'shelf_bot')
@@ -245,7 +349,7 @@ def small_interiors():
 
 def lighthouse_maps():
     # base: storeroom, stair up; a crack opens to the cave after the lamp-room scene
-    m, dx = interior('lh_base', 15, 13, 'Lighthouse', exit_to=('brindle', 40, 8), door_x=7,
+    m, dx = interior('lh_base', 15, 13, 'Lighthouse', exit_to=out('lh_base'), door_x=7,
                      wall='swall', floor='stone', music='SONG_LIGHTHOUSE')
     m.set(4, 2, 'swall_win'); m.set(10, 2, 'swall_shelf')
     m.set(12, 4, 'stairs_up')

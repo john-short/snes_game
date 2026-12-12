@@ -5,185 +5,322 @@ encounters: ENC_NONE
 name: Brindle
 flags: save
 legend:
-  . tree_top
-  , cliff
-  : tree_bot
-  ; lh_00
-  ! lh_01
-  = grass2
-  + grass
-  * flowers_r
-  % bush
-  & lh_10
-  @ lh_11
-  $ rock
-  ? roof_top_l
-  / roof_top
-  \ roof_top_r
-  | flowers_y
-  - lh_20
-  _ lh_21
-  ~ roof_l
-  ^ roof
-  < roof_r
-  > lh_30
-  ( lh_31
-  ) chimney
-  [ eave_l
-  ] eave
-  { eave_r
-  } lh_40
-  0 lh_41
-  1 wall_l
-  2 window
-  3 wall
-  4 door
-  5 wall_r
-  6 bell
-  7 lh_50
-  8 lh_51
-  9 path
-  a lh_60
-  b lh_61
-  c fence
-  d sign
-  e stone_marker
-  f pave
-  g lamppost
-  h steps
-  i well
-  j crate
-  k barrel
-  l sand
-  m pier
-  n mud
-  o pier_post
-  p boat_00
-  q boat_01
-  r boat_02
-  s mud2
-  t mud3
-  u puddle
-  v boat_10
-  w boat_11
-  x boat_12
-  y mud_debris
-  z mud_fish
-  A anchor
-  B rowboat
-  C sea
+  . forest
+  , grass
+  : hill
+  ; lh_0_0
+  ! lh_1_0
+  = lh_2_0
+  + lh_0_1
+  * lh_1_1
+  % lh_2_1
+  & tuft_a
+  @ grass_b
+  $ hill_b
+  ? lh_0_2
+  / lh_1_2
+  \ lh_2_2
+  | oak_0_0
+  - oak_1_0
+  _ h_chapel_0_0
+  ~ h_chapel_1_0
+  ^ h_chapel_2_0
+  < h_chapel_3_0
+  > h_chapel_4_0
+  ( grass_c
+  ) lh_0_3
+  [ lh_1_3
+  ] lh_2_3
+  { rock
+  } tallgrass
+  0 oak_0_1
+  1 oak_1_1
+  2 h_chapel_0_1
+  3 h_chapel_1_1
+  4 h_chapel_2_1
+  5 h_chapel_3_1
+  6 h_chapel_4_1
+  7 grass_sh
+  8 pine_0_0
+  9 grass_d
+  a h_inn_0_0
+  b h_inn_1_0
+  c h_inn_2_0
+  d h_inn_3_0
+  e h_inn_4_0
+  f h_inn_5_0
+  g h_inn_6_0
+  h lh_0_4
+  i lh_1_4
+  j lh_2_4
+  k tuft_b
+  l h_tolle_0_0
+  m h_tolle_1_0
+  n h_tolle_2_0
+  o h_tolle_3_0
+  p oak_0_2
+  q oak_1_2
+  r h_chapel_0_2
+  s h_chapel_1_2
+  t h_chapel_2_2
+  u h_chapel_3_2
+  v h_chapel_4_2
+  w pine_0_1
+  x h_inn_0_1
+  y h_inn_1_1
+  z h_inn_2_1
+  A h_inn_3_1
+  B h_inn_4_1
+  C h_inn_5_1
+  D h_inn_6_1
+  E bush
+  F lh_0_5
+  G lh_1_5
+  H lh_2_5
+  I h_tolle_0_1
+  J h_tolle_1_1
+  K h_tolle_2_1
+  L h_tolle_3_1
+  M h_tolle_4_1
+  N h_tolle_5_1
+  O h_chapel_0_3
+  P h_chapel_1_3
+  Q h_chapel_2_3
+  R h_chapel_3_3
+  S h_chapel_4_3
+  T h_inn_0_2
+  U h_inn_1_2
+  V h_inn_2_2
+  W h_inn_3_2
+  X h_inn_4_2
+  Y lh_0_6
+  Z lh_1_6
+  ¡ lh_2_6
+  ¢ h_tolle_0_2
+  £ h_tolle_1_2
+  ¤ h_tolle_2_2
+  ¥ h_tolle_3_2
+  ¦ h_tolle_4_2
+  § h_tolle_5_2
+  ¨ cobble
+  © flowers_r
+  ª h_inn_0_3
+  « h_inn_1_3
+  ¬ h_inn_2_3
+  ® h_inn_3_3
+  ¯ h_inn_4_3
+  ° barrel
+  ± stone_marker
+  ² lh_0_7
+  ³ lh_1_7
+  ´ lh_2_7
+  µ path
+  ¶ flowers_w
+  · pave
+  ¸ fence
+  ¹ flowers_y
+  º lamp_0_0
+  » steps2
+  ¼ lamp_0_1
+  ½ steps
+  ¾ well
+  ¿ bell
+  À h_a_0_0
+  Á h_a_1_0
+  Â h_a_2_0
+  Ã h_a_3_0
+  Ä h_a_4_0
+  Å h_shop_0_0
+  Æ h_shop_1_0
+  Ç h_shop_2_0
+  È h_shop_3_0
+  É h_shop_4_0
+  Ê h_a_0_1
+  Ë h_a_1_1
+  Ì h_a_2_1
+  Í h_a_3_1
+  Î h_a_4_1
+  Ï h_b_0_0
+  Ð h_b_1_0
+  Ñ h_b_2_0
+  Ò h_b_3_0
+  Ó h_b_4_0
+  Ô h_shop_0_1
+  Õ h_shop_1_1
+  Ö h_shop_2_1
+  × h_shop_3_1
+  Ø h_net_0_0
+  Ù h_net_1_0
+  Ú h_net_2_0
+  Û h_net_3_0
+  Ü h_a_0_2
+  Ý h_a_1_2
+  Α h_a_2_2
+  Β h_a_3_2
+  Γ h_a_4_2
+  Δ h_b_0_1
+  Ε h_b_1_1
+  Ζ h_b_2_1
+  Η h_b_3_1
+  Θ h_b_4_1
+  Ι h_shop_0_2
+  Κ h_shop_1_2
+  Λ h_shop_2_2
+  Μ h_shop_3_2
+  Ν crate
+  Ξ h_net_0_1
+  Ο h_net_1_1
+  Π h_net_2_1
+  Ρ h_net_3_1
+  Σ h_b_0_2
+  Τ h_b_1_2
+  Υ h_b_2_2
+  Φ h_b_3_2
+  Χ h_b_4_2
+  Ψ h_net_0_2
+  Ω h_net_1_2
+  α h_net_2_2
+  β h_net_3_2
+  γ sand
+  δ netframe_0_0
+  ε netframe_1_0
+  ζ fishline_0_0
+  η fishline_1_0
+  θ lobster_pot
+  ι tideline
+  κ pier
+  λ wet_c
+  μ wet
+  ν wet_b
+  ξ bottle
+  ο pool
+  π fish
+  ρ post
+  ς hull_0_0
+  σ hull_1_0
+  τ hull_2_0
+  υ crate_w
+  φ hull_0_1
+  χ hull_1_1
+  ψ hull_2_1
+  ω mussels
+  А barrel_w
+  Б kelp
+  В anchor
+  Г rowboat
+  Д sea
 map:
-  .................................,,,,,,,,,,,,,,,
-  :::::::::::::::::::::::::::::::::,,,,,,,;!,,,,,,
-  ..=+++++++==++==++=++++*=+=+=++..,%,,,,,&@,,$,,,
-  ::++++++===++?////\+=++|++++|++::,,,,,,,-_,,,,,,
-  ..=+?/////\+=~^^^^<+++?//////\+..,,,,,,,>(,,,,,,
-  ::==~^^^^)<=+[]]]]{+++~^)^^^^<+::,,,,,,,}0,,,,,,
-  ..++[]]]]]{|=123425+6+[]]]]]]{|..,,,,,,,78,,,%,,
-  ::++1234325++=++9=++++12334325=::,,,,,,,ab,,,,,,
-  ..=+=+=9+++cc==+9++++*+++d9+=++..,,,efffff,,,,,,
-  ::++===9+++===++9==+++++++9=++=::g,,,h,,,,,,,,,,
-  ..+999999999999999999999999999999999999999999...
-  ::+=++=+=+=++=+++++g9+=+====g++++=++=++++=+*::::
-  ..++?////\+=+?////\=9++++=++*?////\+===++=+=....
-  ::=+~)^^^<+=+~^^^^<+9+i+=+==+~^^^^<*=++*==++::::
-  ..++[]]]]{=++[]]]]{+9+=++==++[]]]]{+==++=+=++=..
-  ::++134325+++123432+9++++=+++13432jk=++==+++==::
-  ..+===9++|++=+++9++=9+++++=++=k9+d++==+=++++=+..
-  ::+99999999999999999999999999999999999999=++=|::
-  ..++=+++==++++%++==g9+=+++====+=+++++++++=++++..
-  ::++=+++++=+++++=+++9*=+*===++++++=+=%+*+=++++::
-  ..=++=+===++%+++++|=9+=++=+=+++=+=++++++++++++..
-  ::+++++=+++++++==+++9++=+|=*++++++%+++%%=++===::
-  llllllllllllllffffffffffffflllllllllllllllllllll
-  lllllllllllljkllllllmlllll6lklllllllllllllllllll
-  llllllllllllllllllllmlllllllllllllllllllllllllll
-  llllllllllllllllllllmlllllllllllllllllllllllllll
-  nnnnnnnnnnnnnnnnnnnomonnnnnnnnnnnnnnnnnpqrnnnnnn
-  nnnnnnnnnnnsnntnnnunmnnnnnnnsnnttnnnnsnvwxnnnnnn
-  nynnntnpqrtnnnnnnnnnmnnnnnnnnnnnnnntnznnunnynnsn
-  nnusnnnvwxnnnnnnnnnnmnsynunnnnnpqrnnnnnnnnnnnnnn
-  nsnnnnnnunnusnnnnnnnmnszAnnnnnnvwxnnnnnnnnsnnnnn
-  nnnnntnussnnnnsnnnnnmnnnntnnnnnnnnnunnnnnnnusnnn
-  nsnnsnnnnnnnnyBsnnnnmtnnunnsnnnnnnsnnzsnnnnnnntn
-  nnytutnnntnnnnsnnnnomonnnnnnnnnnnnnnnnnnnnnnnnnn
-  nnnnnnsnnsntnnnntunnnnnnnnnBnnnznnnnnnnnsnnnnnnn
-  nnnnnzynnnsnnnnnnuunnnnnnnnnynnnnnnnsnnnnnznysnn
-  CCCCnCCnCCCCnCCCCCCnCCCCnCCCCCCCCCCCCCCCCCCCCCCC
-  CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-  CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
-  CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC
+  .................................,.:::::;!=:::::
+  ...................................:::::+*%:::::
+  ...&.....@.@.,,..,.....@...,,......:$:::?/\:$:::
+  ....,..,,|-,,_~^<>(..(.@,,,,,,...@::::::)[]:::{:
+  ...,,,,,}01,,234567899abcdefg,....::::::hij::$::
+  ..,,klmnopq,,rstuv7w&9xyzABCD7....:E::::FGH:::::
+  ...8,IJKLMN78OPQRS799kTUVWX|-7....::::::YZ¡::::E
+  ...w,¢£¤¥¦§7w,,¨©@©999ª«¬®¯01°....8:±:::²³´:::::
+  ..@,,©,µ@(((@,,¨¨@(¶99(@,µ,pq.,,,,w:::·····:::$:
+  ...@¸¸¸µ¸¸¸¸(&,¹,¨¨¨¨¨¨¨,º,,,,,,,º,,::»:::::::::
+  ...@@@@µ¶¹©¼(,,,¨¨¨¨¨¨¨¨¨¼,,©,,,,¼,,::½:::::::::
+  ..µµµµµµµµµµµµµµ¨¨¨¨¾¨¨¨¨µµµµµµµµµ,,,µµ,,,@@(((@
+  ..}µµµµµµµµµµµµµ¨¨¨¨¨¨¨¨µµµµµµµµµµµµµµµµµµµµµ((@
+  ...8,,,@((&((@@@@¿¨¨¨¨¨¨@@k,,,,,,µµµµµµµµµµµµ9(.
+  ...wÀÁÂÃÄ((((((((@@@¹@@@@@@,ÅÆÇÈÉ,©,k,,,,|-(©9.(
+  ...@ÊËÌÍÎ7(ÏÐÑÒÓ(8@µµ@@@|-@°ÔÕÖ×8°,ØÙÚÛ,,01k99..
+  ..(@ÜÝΑΒΓ7(ΔΕΖΗΘ7w@µµ@@@01@@ΙΚΛΜwΝ,ΞΟΠΡ78pq(9&.(
+  ..k@,µ,|-@@ΣΤΥΦΧ7@ºµµ@@kpq@º©µ,,E,,ΨΩαβ7w,.(.9.(
+  ...¶&µ,01@@}@@µ((@¼µµ@@@@@@¼@µ@¹E@@@µ@,,,,.....(
+  ..(@µµµpqµµµµµµµµµµµµµµµµµµµµµµµµµµµµµµµµµ,,,...
+  ...@@@@@,µµµµµµµµµµµµγ},},,Eγγ9γ99(γγγ@,,,@....(
+  γγγγγγγγγγγγγγγγγγγγγγγγγγγγγγγγγγγγγδεγγζηγγγγγ
+  γγγγγγγγγγγγγΝ°···········¿°γγγγγγγγγγγγθγγγγγγγ
+  γγγγγγγγγγγγγ···········θ···γγγγγγγγγγγγγγγγγγγγ
+  ιιιιιιιιιιιιιιιιιιιικιιιιιιιιιιιιιιιιιιιιιιιιιιι
+  λμμμμμμμμμμμμμμμμμμλκλλλλλμνννμμμμλλλμμννννμμμμμ
+  μμξμμμμμμμμμοομπμμμρκρλλλλμνννμμμμμλλμμςστνμμμμμ
+  μμμμμμμμμμμοομμμμμμυκμμμμοοοννμμμμμλλμμφχψνμμμμμ
+  ννμμμμμςστμοομμμωπννκνμμμοοοοννμμμμλλλμννννμμμμν
+  ννμπμμμφχψАλλБμμμμννκννμμμμοονςστμББλλμμννμοοονν
+  ννμμμοομμμμμλμμμμνννκννμВμμνννφχψБμλλμμμννμοοονν
+  μμμμοοομωνμμμμГБμννρκρνμμμνννννπμμμμμωμμμμοοοομμ
+  μμλλοοονννμμμπμμνωννκννννБννωνμμμμμοομμμμμοονБμμ
+  μμλλλξμБννμμμμμνοοονκννννννГννμμμμμοονμμμμννννμμ
+  μμλλλλμνννμμμμμμννννννμμμμννννμμμμμμννμμμμννννμμ
+  μДДμДμДДμДμДДμμμμμμμμμμμμμμνννμДДμДμДДμДνДДνДμДД
+  ДДДДДДДДДДДДДμДμДДμДλДДλДλДДνДДДДДДДДДДДДДДДДДДД
+  ДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДД
+  ДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДД
+  ДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДДД
 npcs:
-  18 23 sailor down still b_fisher
-  23 13 villager_f left still b_well_woman
-  10 18 child right pace_h b_child
+  18 24 sailor down still b_fisher
+  21 12 villager_f left still b_well_woman
+  10 20 child right pace_h b_child
   14 8 elder down still b_elder
-  30 27 villager_m2 up wander b_boatman
-  37 10 villager_m down still b_guard_path
-  26 18 villager_f2 down wander b_gossip
+  32 27 villager_m2 up wander b_boatman
+  38 11 villager_m down still b_guard_path
+  25 19 villager_f2 down wander b_gossip
 warps:
   7 7 tolle_1f 7 11 up
-  16 6 chapel 7 12 up
-  26 7 inn 7 11 up
-  31 15 shop 6 10 up
-  6 15 house_a 6 10 up
-  16 15 house_b 6 10 up
-  40 7 lh_base 7 11 up
+  15 6 chapel 7 12 up
+  25 7 inn 7 11 up
+  29 16 shop 6 10 up
+  5 16 house_a 6 10 up
+  14 17 house_b 6 10 up
   41 7 lh_base 7 11 up
 triggers:
-  0 35 b_deep_mud
-  1 35 b_deep_mud
-  2 35 b_deep_mud
-  3 35 b_deep_mud
-  4 35 b_deep_mud
-  5 35 b_deep_mud
-  6 35 b_deep_mud
-  7 35 b_deep_mud
-  8 35 b_deep_mud
-  9 35 b_deep_mud
-  10 35 b_deep_mud
-  11 35 b_deep_mud
-  12 35 b_deep_mud
-  13 35 b_deep_mud
-  14 35 b_deep_mud
-  15 35 b_deep_mud
-  16 35 b_deep_mud
-  17 35 b_deep_mud
-  18 35 b_deep_mud
-  19 35 b_deep_mud
-  20 35 b_deep_mud
-  21 35 b_deep_mud
-  22 35 b_deep_mud
-  23 35 b_deep_mud
-  24 35 b_deep_mud
-  25 35 b_deep_mud
-  26 35 b_deep_mud
-  27 35 b_deep_mud
-  28 35 b_deep_mud
-  29 35 b_deep_mud
-  30 35 b_deep_mud
-  31 35 b_deep_mud
-  32 35 b_deep_mud
-  33 35 b_deep_mud
-  34 35 b_deep_mud
-  35 35 b_deep_mud
-  36 35 b_deep_mud
-  37 35 b_deep_mud
-  38 35 b_deep_mud
-  39 35 b_deep_mud
-  40 35 b_deep_mud
-  41 35 b_deep_mud
-  42 35 b_deep_mud
-  43 35 b_deep_mud
-  44 35 b_deep_mud
-  45 35 b_deep_mud
-  46 35 b_deep_mud
-  47 35 b_deep_mud
+  0 34 b_deep_mud
+  1 34 b_deep_mud
+  2 34 b_deep_mud
+  3 34 b_deep_mud
+  4 34 b_deep_mud
+  5 34 b_deep_mud
+  6 34 b_deep_mud
+  7 34 b_deep_mud
+  8 34 b_deep_mud
+  9 34 b_deep_mud
+  10 34 b_deep_mud
+  11 34 b_deep_mud
+  12 34 b_deep_mud
+  13 34 b_deep_mud
+  14 34 b_deep_mud
+  15 34 b_deep_mud
+  16 34 b_deep_mud
+  17 34 b_deep_mud
+  18 34 b_deep_mud
+  19 34 b_deep_mud
+  20 34 b_deep_mud
+  21 34 b_deep_mud
+  22 34 b_deep_mud
+  23 34 b_deep_mud
+  24 34 b_deep_mud
+  25 34 b_deep_mud
+  26 34 b_deep_mud
+  27 34 b_deep_mud
+  28 34 b_deep_mud
+  29 34 b_deep_mud
+  30 34 b_deep_mud
+  31 34 b_deep_mud
+  32 34 b_deep_mud
+  33 34 b_deep_mud
+  34 34 b_deep_mud
+  35 34 b_deep_mud
+  36 34 b_deep_mud
+  37 34 b_deep_mud
+  38 34 b_deep_mud
+  39 34 b_deep_mud
+  40 34 b_deep_mud
+  41 34 b_deep_mud
+  42 34 b_deep_mud
+  43 34 b_deep_mud
+  44 34 b_deep_mud
+  45 34 b_deep_mud
+  46 34 b_deep_mud
+  47 34 b_deep_mud
 signs:
-  25 8 b_sign_inn
-  33 16 b_sign_shop
-  36 8 b_marker
-  26 23 b_harbour_bell
+  36 17 b_net_door
+  27 7 b_sign_inn
+  30 16 b_sign_shop
+  36 7 b_marker
+  26 22 b_harbour_bell
 chests:
   44 8 tonic 2
-  2 24 gold 30
+  1 23 gold 30

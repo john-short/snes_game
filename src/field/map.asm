@@ -134,7 +134,9 @@ RleDecodeMap:
  nop
  A16
  lda RDMPYL
- sta t1               ; total bytes
+ sta t3               ; cells
+ asl a
+ sta t1               ; total bytes: low plane then high plane
  ldx #$0000           ; dest index
  ldy #$0000           ; src index
 @loop:
@@ -173,6 +175,14 @@ RleDecodeMap:
  A16
  bra @loop
 @done:
+ ; move the high plane from MAP_BUF+cells to MAP_HI
+ phb
+ lda t3
+ tax                  ; source offset
+ dec a                ; count - 1
+ ldy #MAP_HI & $FFFF
+ mvn $7F,$7F
+ plb
  plp
  rtl
 
@@ -219,10 +229,6 @@ LoadMapMetatiles:
  sta ptr2+1
  ldy #MH_MTCOUNT
  lda [ptr2],y
- and #$00FF
- bne +
- lda #256
-+
  sta t3
  ldy #MH_MT
  lda [ptr2],y
@@ -268,8 +274,11 @@ MapGet:
  cmp map_h
  bcs @oob
  jsr MapIndex
+ A8
+ lda MAP_HI,x
+ xba
  lda MAP_BUF,x
- and #$00FF
+ A16
  plp
  rtl
 @oob:
@@ -304,6 +313,8 @@ MapSet:
  pla
  A8
  sta MAP_BUF,x
+ xba
+ sta MAP_HI,x
  A16
  jsl DrawMetatileNow
  plp

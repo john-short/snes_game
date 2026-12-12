@@ -134,31 +134,51 @@ def cond(tokens, where):
 # terrain joins: a terrain treats these legend names as 'same' when auto-tiling
 JOINS = {
     'water': {'water', 'sea', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h'},
-    'sea': {'sea', 'water', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h'},
-    'path': {'path', 'door', 'porch', 'stairs'},
+    'sea': {'sea', 'water', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h',
+            'pier', 'pier_h'},
+    'path': {'path', 'door', 'porch', 'stairs', 'cobble', 'sand', 'pave', 'steps'},
+    'cobble': {'cobble', 'path', 'pave'},
+    'sand': {'sand', 'tideline', 'wet', 'wet_b', 'wet_c', 'pave', 'pier', 'pier_h', 'path'},
+    'hill': {'hill', 'hill_b', 'steps', 'steps2', 'pave'},
     'mud': {'mud', 'mud2', 'mud3', 'pier', 'pier_h'},
 }
+
+MAX_MT = 512
 
 QUADS = ((0, -1, -1, 0), (1, -1, 1, 0), (2, 1, -1, 0), (3, 1, 1, 0))  # (index, dy, dx)
 
 
 def apply_faces(grid, ts_data):
     """Terrains with a '<name>_face' metatile get cliff faces on cells whose
-    southern neighbour is open ground ('_l'/'_r'/'_lr' when the sides are open)."""
+    southern neighbour is open ground ('_l'/'_r'/'_lr' when the sides are open).
+    With a '<name>_face2' metatile the face is two cells tall: the cell above
+    the face becomes its upper half. Ground cells right below a face become
+    their shadowed variant (tileset 'shadows': ground -> shaded ground)."""
     mtd = ts_data['metatiles']
+    shadows = ts_data.get('shadows', {})
     h, w = len(grid), len(grid[0])
     out = [row[:] for row in grid]
     for t in ts_data['terrains']:
         if t + '_face' not in mtd:
             continue
         joins = JOINS.get(t, {t})
+        tall = t + '_face2' in mtd
+
+        def sides(x, y):
+            le = x > 0 and grid[y][x - 1] not in joins
+            re_ = x < w - 1 and grid[y][x + 1] not in joins
+            return '_lr' if le and re_ else '_l' if le else '_r' if re_ else ''
+
         for y in range(h - 1):
             for x in range(w):
                 if grid[y][x] != t or grid[y + 1][x] in joins:
                     continue
-                le = x > 0 and grid[y][x - 1] not in joins
-                re_ = x < w - 1 and grid[y][x + 1] not in joins
-                out[y][x] = t + '_face' + ('_lr' if le and re_ else '_l' if le else '_r' if re_ else '')
+                out[y][x] = t + '_face' + sides(x, y)
+                if tall and y > 0 and grid[y - 1][x] == t:
+                    out[y - 1][x] = t + '_face2' + sides(x, y - 1)
+                g = grid[y + 1][x]
+                if g in shadows:
+                    out[y + 1][x] = shadows[g]
     return out
 
 
@@ -178,8 +198,12 @@ def resolve_overlays(grid, ts_data):
         for x in range(w):
             if grid[y][x] in bases:
                 objects[(x, y)] = grid[y][x]
+                if grid[y][x] in terr:          # upper terrain: always its own base
+                    ground[y][x] = bases[grid[y][x]]
+                    continue
                 ground[y][x] = None
                 todo.append((x, y))
+    canon = ts_data.get('canon', {})
 
     def is_ground(nm):
         if nm is None:
@@ -196,7 +220,7 @@ def resolve_overlays(grid, ts_data):
             for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
                 nx, ny = x + dx, y + dy
                 if 0 <= nx < w and 0 <= ny < h and is_ground(ground[ny][nx]):
-                    g = ground[ny][nx]
+                    g = canon.get(ground[ny][nx], ground[ny][nx])
                     votes[g] = votes.get(g, 0) + (2 if g in terr else 1)
             if votes:
                 own = bases[objects[(x, y)]]
@@ -225,6 +249,11 @@ def cell_grid(name, grid, ts_data):
             return True
         return ground[y][x] in JOINS.get(t, {t})
 
+    def same_orig(t, x, y):
+        if not (0 <= x < w and 0 <= y < h):
+            return True
+        return grid[y][x] in JOINS.get(t, {t})
+
     out = []
     for y in range(h):
         row = []
@@ -252,7 +281,25 @@ def cell_grid(name, grid, ts_data):
             else:
                 raise MapError(f'{name}: unknown metatile {nm!r}')
             ob = objects.get((x, y))
-            if ob:
+            if ob and ob in terr:
+                # upper terrain: auto-tile on BG1 against the original grid
+                t = terr[ob]
+                up = []
+                for qi, dy, dx, _ in QUADS:
+                    v = same_orig(ob, x, y + dy)
+                    hz = same_orig(ob, x + dx, y)
+                    dg = same_orig(ob, x + dx, y + dy)
+                    if v and hz:
+                        case = 'full' if dg else 'inner'
+                    elif v:
+                        case = 'vedge'
+                    elif hz:
+                        case = 'hedge'
+                    else:
+                        case = 'outer'
+                    up.append(t[case][qi])
+                at = t['attr'] | (at & ~0x1F & 0xFF)
+            elif ob:
                 _, up, oat = mtd[ob]
                 at = oat | (at & ~0x1F & 0xFF)
             row.append((tuple(lo), tuple(up), at))
@@ -263,16 +310,17 @@ def cell_grid(name, grid, ts_data):
 def build_cells(name, grid, ts_data):
     table = []
     index = {}
-    data = bytearray()
+    data = []
     for row in cell_grid(name, grid, ts_data):
         for key in row:
             if key not in index:
                 index[key] = len(table)
                 table.append((list(key[0]), list(key[1]), key[2]))
             data.append(index[key])
-    if len(table) > 256:
-        raise MapError(f'{name}: {len(table)} unique metatiles (max 256)')
-    return data, table
+    if len(table) > MAX_MT:
+        raise MapError(f'{name}: {len(table)} unique metatiles (max {MAX_MT})')
+    # two planes: low bytes, then high bytes (the engine keeps them $8000 apart)
+    return bytes(v & 0xFF for v in data) + bytes(v >> 8 for v in data), table
 
 
 def compile_map(path, autotile=None):
@@ -302,7 +350,8 @@ def compile_map(path, autotile=None):
                 raise MapError(f'{name}: no legend for {ch!r} at {x},{y}')
     data, mts = build_cells(name, grid, ts_data)
     packed = rle(bytes(data))
-    assert unrle(packed, w * h) == bytes(data)
+    assert w * h <= 0x4000, f'{name}: map too large'
+    assert unrle(packed, 2 * w * h) == bytes(data)
 
     a = []
     lab = f'Map_{name}'
@@ -315,7 +364,7 @@ def compile_map(path, autotile=None):
     init = s.get('init', [None])[0]
     a.append(f' .dw {("SCR_" + init) if init else 0}')
     a.append(f' .dl {lab}_mt, {lab}_attr')
-    a.append(f' .db {len(mts)}')
+    a.append(f' .dw {len(mts)}')
     # npcs (chests become NPCs using the chest sprite; their flag means "opened")
     npcs = list(s.get('npcs', []))
     for i, ch in enumerate(s.get('chests', [])):

@@ -41,4 +41,4 @@ npcs:
   6 7 villager_f2 down wander b_weaver
   8 8 child up still b_weaver_kid
 warps:
-  6 11 brindle 16 16 down
+  6 11 brindle 14 18 down

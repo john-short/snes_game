@@ -62,6 +62,10 @@ script b_sign_shop
   text "BRAM'S GENERAL STORE\nRope, oil, tonics and good advice."
   end
 
+script b_net_door
+  text "The net shed is barred from outside. A slate on the door reads: \"Out mending at the Flats. Back by the tide.\""
+  end
+
 script b_marker
   text "A weathered stone: \"For those the sea kept, and the light that brought the rest home.\""
   end

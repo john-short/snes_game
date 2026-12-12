@@ -33,6 +33,7 @@ class Tileset:
         self.terrains = {}
         self.bases = {}
         self.cycles = []          # (palette, first colour, count, period frames)
+        self.pictures = {}        # name -> [cells wide, cells high] (add_picture)
         self.anims = []           # (first tile, [frame chr bytes], period frames)
         self.lookup = {tuple([0] * 64): 0}
         self.chr = bytearray(32)
@@ -76,6 +77,35 @@ class Tileset:
         self.order.append((name, lower, upper))
         return name
 
+    def add_picture(self, name, canvas, attrs=None, pri=None, base='grass', ground=None):
+        """Slice a picture (multiple of 16 px) into metatiles name_<cx>_<cy>
+        drawn on BG1 over the surrounding ground (transparent pixels show it).
+        attrs: rows of chars per cell ('#' solid, '.' walkable, 'D' door,
+        'w' water, 'c' counter); pri: rows of '1'/'0' (BG1 priority: '1' =
+        over sprites, e.g. tree canopies). ground: optional canvas drawn on
+        BG2 instead (for opaque pictures that need no overlay ground)."""
+        cw, ch = canvas.w // 16, canvas.h // 16
+        amap = {'#': SOLID, '.': 0, 'D': DOOR, 'w': SOLID | WATER, 'c': SOLID | COUNTER, 'e': ENCOUNT}
+        names = []
+        for cy in range(ch):
+            for cx in range(cw):
+                a = amap[attrs[cy][cx]] if attrs else SOLID
+                p = (pri[cy][cx] == '1') if pri else False
+                cell = canvas.sub(cx * 16, cy * 16, 16, 16)
+                nm = f'{name}_{cx}_{cy}'
+                if ground is not None:
+                    lo = self._entries(ground.sub(cx * 16, cy * 16, 16, 16))
+                else:
+                    lo = [0, 0, 0, 0]
+                up = self._entries(cell, p) if any(v % 16 for row in cell.px for v in row) else [0, 0, 0, 0]
+                self.metatiles[nm] = [lo, up, a]
+                if ground is None:
+                    self.bases[nm] = base
+                self.order.append((nm, cell, None))
+                names.append(nm)
+        self.pictures[name] = [cw, ch]
+        return names
+
     def cycle(self, pal, first, count, period):
         """Rotate colours first..first+count-1 of sub-palette pal by one step
         every `period` frames (water shimmer, foam, flames, lamps)."""
@@ -109,15 +139,24 @@ class Tileset:
         self.anims.append((first, chrs, period))
         return name
 
-    def add_terrain(self, name, quadrants, attr=0):
+    def add_terrain(self, name, quadrants, attr=0, upper=False, pri=False, base='grass'):
         """quadrants: dict case -> 16x16 canvas whose 4 quadrants are the TL/TR/BL/BR
-        pieces for that case."""
+        pieces for that case. upper=True: the pieces go on BG1 (transparent
+        where the terrain ends) over the ground of the surrounding cells
+        (`base` when nothing surrounds them); pri = BG1 priority (over sprites)."""
         t = {'attr': attr}
         for case in CASES:
-            t[case] = self._entries(quadrants[case])
+            t[case] = self._entries(quadrants[case], pri if upper else False)
+        if upper:
+            t['upper'] = True
+            t['base'] = base
         self.terrains[name] = t
         # also expose the interior as a plain metatile
-        self.metatiles[name] = [t['full'], [0, 0, 0, 0], attr]
+        if upper:
+            self.metatiles[name] = [[0, 0, 0, 0], t['full'], attr]
+            self.bases[name] = base
+        else:
+            self.metatiles[name] = [t['full'], [0, 0, 0, 0], attr]
         self.order.append((name, quadrants['full'], None))
         for case in CASES[1:]:
             self.order.append((f'{name}:{case}', quadrants[case], None))
@@ -139,7 +178,9 @@ class Tileset:
         open(base + '.anim', 'wb').write(b''.join(f for (_, frs, _) in self.anims for f in frs))
         self.anim_header = (len(self.anims), [(len(frs), period, first, len(frs[0])) for (first, frs, period) in self.anims],
                             [(p, f, c, per) for (p, f, c, per) in self.cycles])
-        json.dump({'metatiles': self.metatiles, 'terrains': self.terrains, 'bases': self.bases},
+        json.dump({'metatiles': self.metatiles, 'terrains': self.terrains, 'bases': self.bases,
+                   'pictures': self.pictures, 'shadows': getattr(self, 'shadows', {}),
+                   'canon': getattr(self, 'canon', {})},
                   open(base + '.json', 'w'))
         return ntiles
 
@@ -156,6 +197,46 @@ class Tileset:
             img.paste(tile.to_image(pal), ((i % cols) * 17, (i // cols) * 17))
         img = img.resize((img.width * scale, img.height * scale), Image.NEAREST)
         img.save(path)
+
+
+def template_quadrants(tpl, inner=None):
+    """Cut auto-tile pieces from a 48x48 template picture: a 3x3-cell blob of
+    the terrain whose ring cells show its edges and corners (the centre cell is
+    the plain interior). inner: optional 32x32 picture of the terrain with a
+    one-cell notch at its top-left (cell (0,0) empty), used for concave
+    corners; without it they are cut from the interior."""
+    out = {}
+    for case in CASES:
+        c = Canvas(16, 16)
+        for qy in range(2):
+            for qx in range(2):
+                if case == 'full':
+                    cx, cy = 1, 1
+                elif case == 'hedge':
+                    cx, cy = 1, (0 if qy == 0 else 2)
+                elif case == 'vedge':
+                    cx, cy = (0 if qx == 0 else 2), 1
+                elif case == 'outer':
+                    cx, cy = (0 if qx == 0 else 2), (0 if qy == 0 else 2)
+                else:
+                    cx = cy = None
+                if cx is not None:
+                    piece = tpl.sub(cx * 16 + qx * 8, cy * 16 + qy * 8, 8, 8)
+                elif inner is not None:
+                    # concave corner pointing at quadrant (qx, qy): the notch is
+                    # at the template's top-left; flip it into place
+                    src = inner
+                    if qx == 1:
+                        src = src.flip_h()
+                    if qy == 1:
+                        src = src.flip_v()
+                    # the quadrant of cell (1,1) touching the notch corner
+                    piece = src.sub(16 if qx == 0 else 8, 16 if qy == 0 else 8, 8, 8)
+                else:
+                    piece = tpl.sub(16 + qx * 8, 16 + qy * 8, 8, 8)
+                c.blit(piece, qx * 8, qy * 8, transparent=False)
+        out[case] = c
+    return out
 
 
 def terrain_quadrants(inner_tex, outer_tex, edge_col=None, edge2_col=None, depth=3, radius=5):

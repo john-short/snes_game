@@ -11,7 +11,10 @@ CHARS = ('.,:;!=+*%&@$?/\\|-_~^<>()[]{}0123456789'
          '¡¢£¤¥¦§¨©ª«¬®¯°'
          '±²³´µ¶·¸¹º»¼½¾¿'
          'ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎ'
-         'ÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝ')
+         'ÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝ'
+         + ''.join(chr(c) for c in range(0x391, 0x3AA) if c != 0x3A2)
+         + ''.join(chr(c) for c in range(0x3B1, 0x3CA))
+         + ''.join(chr(c) for c in range(0x410, 0x450)))
 
 
 class Map:
@@ -128,41 +131,36 @@ class Map:
 
 
 # ---------------------------------------------------------------------------
-# Village pieces
+# Pictures (multi-cell objects sliced by the tileset: <name>_<cx>_<cy>)
 # ---------------------------------------------------------------------------
-def house(m, x, y, w, door, windows=(), chimney=None, roof_rows=3):
-    """House with its wall row at y + roof_rows; door at column x+door."""
-    m.set(x, y, 'roof_top_l'); m.set(x + w - 1, y, 'roof_top_r')
-    m.hline(x + 1, y, w - 2, 'roof_top')
-    for r in range(1, roof_rows - 1):
-        m.set(x, y + r, 'roof_l'); m.set(x + w - 1, y + r, 'roof_r')
-        m.hline(x + 1, y + r, w - 2, 'roof')
-    if chimney is not None:
-        m.set(x + chimney, y + 1, 'chimney')
-    ey = y + roof_rows - 1
-    m.set(x, ey, 'eave_l'); m.set(x + w - 1, ey, 'eave_r')
-    m.hline(x + 1, ey, w - 2, 'eave')
-    wy = y + roof_rows
-    m.set(x, wy, 'wall_l'); m.set(x + w - 1, wy, 'wall_r')
-    m.hline(x + 1, wy, w - 2, 'wall')
-    for wx in windows:
-        m.set(x + wx, wy, 'window')
-    m.set(x + door, wy, 'door')
-    return (x + door, wy)
+_TS = {}
 
 
-def lighthouse(m, x, y, lit=False):
-    p = 'lhl' if lit else 'lh'
-    for r in range(7):
-        for c in range(2):
-            m.set(x + c, y + r, f'{p}_{r}{c}')
-    return (x, y + 6)
+def tileset_data(name):
+    if name not in _TS:
+        import json
+        _TS[name] = json.load(open(os.path.join(ROOT, 'build', 'gfx', f'ts_{name}.json')))
+    return _TS[name]
 
 
-def boat(m, x, y):
-    for r in range(2):
-        for c in range(3):
-            m.set(x + c, y + r, f'boat_{r}{c}')
+def pic(m, name, x, y):
+    """Stamp picture `name` with its top-left cell at (x, y). Returns (w, h)."""
+    w, h = tileset_data(m.tileset)['pictures'][name]
+    for cy in range(h):
+        for cx in range(w):
+            m.set(x + cx, y + cy, f'{name}_{cx}_{cy}')
+    return w, h
+
+
+def door_of(m, name, x, y):
+    """Cell of the 'D' attribute in a stamped picture (attr bit from the json)."""
+    d = tileset_data(m.tileset)
+    w, h = d['pictures'][name]
+    for cy in range(h):
+        for cx in range(w):
+            if d['metatiles'][f'{name}_{cx}_{cy}'][2] & 0x10:
+                return (x + cx, y + cy)
+    raise ValueError(f'{name} has no door')
 
 
 # ---------------------------------------------------------------------------

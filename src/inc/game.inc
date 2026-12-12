@@ -105,11 +105,12 @@ save_end:
 
 ; tables loaded with the tileset ($7E4000+)
 .virtual $7E4000
-mt_attr:       .res 256           ; metatile attributes
-mt_tiles:      .res 256*16        ; metatile tilemap entries: bg2 TL TR BL BR, bg1 TL TR BL BR
+mt_attr:       .res 512           ; metatile attributes
+mt_tiles:      .res 512*16        ; metatile tilemap entries: bg2 TL TR BL BR, bg1 TL TR BL BR
 .endv
 
-MAP_BUF = $7F0000                 ; decompressed map (w*h bytes)
+MAP_BUF = $7F0000                 ; decompressed map, metatile index low bytes (w*h)
+MAP_HI  = $7F8000                 ; ... and high bytes (maps up to $4000 cells)
 
 ; metatile attribute bits
 MT_SOLID   = $01
