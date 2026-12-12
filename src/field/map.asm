@@ -14,6 +14,7 @@ MH_H = 1
 MH_TILESET = 2
 MH_MUSIC = 3
 MH_ENC = 4
+MH_FLAGS = 5
 MH_RLE = 6
 MH_NPCS = 9
 MH_WARPS = 12
@@ -53,6 +54,18 @@ LoadMap:
  lda [ptr1],y
  and #$00FF
  sta enc_table
+ ; backdrop of the encounter group
+ asl a
+ tax
+ lda.l EncGroupTable,x
+ tax
+ lda.l EncGroupTable & $FF0000,x
+ and #$00FF
+ sta battle_bg
+ ldy #MH_FLAGS
+ lda [ptr1],y
+ and #$00FF
+ sta map_flags
  ldy #MH_MUSIC
  lda [ptr1],y
  and #$00FF

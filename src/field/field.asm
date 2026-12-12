@@ -78,8 +78,7 @@ FieldEnterMap:
  beq +
  jsl SpcPlaySong
 +
- lda #$0000
- sta enc_counter
+ jsr EncResetCounter
  ; init script
  lda map_hdr
  sta ptr1
@@ -699,3 +698,65 @@ BattleExitToField:
  jsl FadeIn
  plp
  rtl
+
+; After each step: count down to a random encounter from the map's group.
+CheckEncounter:
+ php
+ AI16
+ lda enc_table
+ beq @no
+ lda map_flags
+ and #$0001
+ bne @count
+ ; only on tiles marked ENCOUNT
+ lda actor_tx
+ sta t0
+ lda actor_ty
+ sta t1
+ jsl MapGet
+ tax
+ lda mt_attr,x
+ and #MT_ENCOUNT
+ beq @no
+@count:
+ lda enc_counter
+ beq +
+ dec enc_counter
+ bne @no
++
+ jsr EncResetCounter
+ ; formation = group list [rand(count)]
+ lda enc_table
+ asl a
+ tax
+ lda.l EncGroupTable,x
+ sta ptr0
+ lda #^EncGroupTable
+ sta ptr0+2
+ ldy #1
+ lda [ptr0],y
+ and #$00FF
+ beq @no
+ jsl RandRange
+ clc
+ adc #2
+ tay
+ lda [ptr0],y
+ and #$00FF
+ jsl StartBattle
+ cmp #1
+ bne @no
+ jml GameOver
+@no:
+ plp
+ rtl
+
+; enc_counter = 12 + rand(20) steps
+EncResetCounter:
+ .ai16
+ lda #20
+ jsl RandRange
+ clc
+ adc #12
+ sta enc_counter
+ rts

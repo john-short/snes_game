@@ -105,7 +105,11 @@ BtCommandMenu:
  asl a
  tax
  jsr (@cmds,x)
- bcs @loop               ; sub-menu cancelled: stay in the command menu
+ bcc +
+ jsr BtDrawCommands      ; sub-menu cancelled: back to the command menu
+ stz bt_mcur
+ jmp @loop
++
  clc
  rts
 @cmds:
@@ -238,6 +242,7 @@ BtCmdArts:
  rts
 +
  lda bt_sel
+ sta bt_choice
  asl a
  asl a
  asl a
@@ -251,7 +256,7 @@ BtCmdArts:
  bcs +
  ldx bt_member
  sta b_target,x
- lda bt_sel
+ lda bt_choice
  sta b_arg,x
  lda #CMD_ART
  sta b_cmd,x
@@ -295,7 +300,7 @@ BtCmdItem:
  sec
  rts
 +
- sta bt_sel
+ sta bt_choice
  asl a
  asl a
  asl a
@@ -309,7 +314,7 @@ BtCmdItem:
  bcs +
  ldx bt_member
  sta b_target,x
- lda bt_sel
+ lda bt_choice
  sta b_arg,x
  lda #CMD_ITEM
  sta b_cmd,x
@@ -404,9 +409,9 @@ BtDrawList:
  lda #8
  sta t3
  jsl DrawWindow
- stz t4                  ; row 0..5
+ stz bt_temp+4           ; row 0..5
 @row:
- lda t4
+ lda bt_temp+4
  clc
  adc bt_top
  cmp bt_list_n
@@ -416,8 +421,8 @@ BtDrawList:
  asl a
  tax
  lda bt_list,x
- sta t5                  ; id
- lda t4
+ sta bt_temp+2           ; id
+ lda bt_temp+4
  inc a
  sta t1
  lda #4
@@ -425,7 +430,7 @@ BtDrawList:
  lda bt_temp
  bne @item
  ; art: name + LP cost
- lda t5
+ lda bt_temp+2
  asl a
  asl a
  asl a
@@ -438,12 +443,12 @@ BtDrawList:
  jsl PrintStr
  lda #24
  sta t0
- lda t4
+ lda bt_temp+4
  inc a
  sta t1
  LPTR StrLP, ptr0
  jsl PrintStr
- lda t5
+ lda bt_temp+2
  asl a
  asl a
  asl a
@@ -454,7 +459,7 @@ BtDrawList:
  jsl PrintNum
  bra @next
 @item:
- lda t5
+ lda bt_temp+2
  asl a
  asl a
  asl a
@@ -467,19 +472,19 @@ BtDrawList:
  jsl PrintStr
  lda #26
  sta t0
- lda t4
+ lda bt_temp+4
  inc a
  sta t1
  lda #'x'
  jsl PrintChar
- ldx t5
+ ldx bt_temp+2
  lda inventory,x
  and #$00FF
  ldx #2
  jsl PrintNum
 @next:
- inc t4
- lda t4
+ inc bt_temp+4
+ lda bt_temp+4
  cmp #6
  bcs +
  jmp @row
@@ -692,7 +697,7 @@ BtPrevFoe:
 BtNextAlly:
  .ai16
  ldx bt_sel
- ldy #3
+ ldy #NB_PARTY
 -
  inx
  inx
@@ -711,7 +716,7 @@ BtNextAlly:
 BtPrevAlly:
  .ai16
  ldx bt_sel
- ldy #3
+ ldy #NB_PARTY
 -
  dex
  dex

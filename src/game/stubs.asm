@@ -3,7 +3,6 @@ ShopMenu:
 InnOffer:
 SaveMenu:
 OpenFieldMenu:
-CheckEncounter:
  rtl
 GameOver:
 EndingSequence:

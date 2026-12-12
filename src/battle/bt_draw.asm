@@ -555,8 +555,8 @@ BtEnemyPalPtr:
  plx
  txa
  lsr a
- dec a
- dec a                   ; palette 1-4
+ sec
+ sbc #SLOT_ENEMY-1                   ; palette 1-4
  xba
  lsr a
  lsr a
@@ -692,8 +692,8 @@ BtEraseEnemy:
  ; only clear entries using this enemy's palette (others may overlap)
  txa
  lsr a
- dec a
- dec a
+ sec
+ sbc #SLOT_ENEMY-1
  xba
  asl a
  asl a
@@ -761,8 +761,9 @@ BtDrawStatus:
  bne +
  jmp @next
 +
- ; row = 21 + slot*2
+ ; row = 21 + slot
  txa
+ lsr a
  clc
  adc #21
  sta t1

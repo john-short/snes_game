@@ -447,8 +447,8 @@ BtPlaceEnemyGfx:
  tax
  txa
  lsr a
- dec a
- dec a
+ sec
+ sbc #SLOT_ENEMY-1
  sta t6                  ; palette number 1-4
  asl a
  asl a
@@ -635,9 +635,13 @@ BtLoadParty:
  sta b_upl,x
  txa
  asl a
- asl a                   ; slot*8
+ asl a
+ sta t0
+ txa
  clc
- adc #208
+ adc t0                  ; slot*10 (x = slot*2)
+ clc
+ adc #198
  sta b_x,x
  txa
  asl a
@@ -645,10 +649,9 @@ BtLoadParty:
  asl a
  sta t0
  txa
- asl a
- asl a
+ lsr a
  clc
- adc t0                  ; slot*24 (x = slot*2)
+ adc t0                  ; slot*17
  clc
  adc #80
  sta b_y,x

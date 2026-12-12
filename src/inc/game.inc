@@ -22,6 +22,7 @@ step_count:    .res 2
 enc_counter:   .res 2
 enc_table:     .res 2      ; encounter group for current map (0 = none)
 battle_bg:     .res 2      ; backdrop for battles on this map
+map_flags:     .res 2      ; bit 0: encounters on every tile
 ; ---- actors (word arrays, index = actor*2) ----
 actor_flags:   .res NUM_ACTORS*2   ; bit0 active, bit1 visible, bit2 solid, bit3 fixed dir
 actor_x:       .res NUM_ACTORS*2   ; pixel position (top-left of 16x16 footprint)

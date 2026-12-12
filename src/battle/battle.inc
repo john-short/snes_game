@@ -1,11 +1,11 @@
 ; ---------------------------------------------------------------------------
 ; Battle system RAM and constants. Battlers are stored as parallel word arrays
-; indexed by slot*2: slots 0-2 party, 3-6 enemies.
+; indexed by slot*2: slots 0-3 party, 4-7 enemies.
 ; ---------------------------------------------------------------------------
-NB = 7
+NB = 8
 MAX_LEVEL = 50
-NB_PARTY = 3
-SLOT_ENEMY = 3
+NB_PARTY = 4
+SLOT_ENEMY = 4
 
 ; b_flags
 BF_PRESENT = $0001
@@ -151,6 +151,7 @@ bt_top:      .res 2
 bt_list:     .res 64     ; ids of list entries (words)
 bt_list_n:   .res 2
 bt_sel:      .res 2      ; generic selection result
+bt_choice:   .res 2      ; art / item chosen in a sub-menu
 bt_msg:      .res 64     ; message buffer (zero terminated)
 bt_msg_len:  .res 2
 bt_xp_sum:   .res 4

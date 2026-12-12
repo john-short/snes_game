@@ -97,7 +97,7 @@ BtRandomPartyTarget:
  .ai16
  phx
 -
- lda #3
+ lda #NB_PARTY
  jsl RandRange
  asl a
  tax
