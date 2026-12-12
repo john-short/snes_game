@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.join(HERE, '..', 'data'))
 
 import gfx  # noqa: E402
 import enemy_art  # noqa: E402
+import painted  # noqa: E402
 from enemies import ENEMIES  # noqa: E402
 
 FIRST_BANK = 0x91
@@ -39,8 +40,12 @@ def art_list():
 
 
 def convert(art):
-    sc = enemy_art.build(art)
-    c = sc.render()
+    if art in painted.PAINTED:
+        c, palette = painted.PAINTED[art]()
+    else:
+        sc = enemy_art.build(art)
+        c = sc.render()
+        palette = sc.palette
     # crop to bounding box, padded to 8x8 tiles (keep bottom edge, centre horizontally)
     xs = [x for y in range(c.h) for x in range(c.w) if c.px[y][x]]
     ys = [y for y in range(c.h) for x in range(c.w) if c.px[y][x]]
@@ -73,7 +78,7 @@ def convert(art):
             found = (len(tiles) - 1, 0)
         idx, fl = found
         entries.append(idx | (0x4000 if fl & 1 else 0) | (0x8000 if fl & 2 else 0))
-    pal = sc.palette + [(0, 0, 0)] * (16 - len(sc.palette))
+    pal = palette + [(0, 0, 0)] * (16 - len(palette))
     return dict(tiles=b''.join(tiles), map=entries, w=w // 8, h=h // 8,
                 pal=gfx.palette_bytes(pal), ntiles=len(tiles))
 

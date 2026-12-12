@@ -21,7 +21,7 @@ from pixel import Canvas, hexcol, BAYER4  # noqa: E402
 W, H = 256, 160
 MAX_TILES = 383
 ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
-         'glass', 'seabed', 'clock']
+         'glass', 'seabed', 'clock', 'den']
 
 
 def grad(c, y0, y1, cols, period=4):
@@ -124,27 +124,182 @@ def bd_beach():
     return pal, c
 
 
-def bd_cave():
-    pal = ['#000000', '#100c18', '#1c1828', '#2a2438', '#3c3448', '#504860', '#686078', '#40c8b8',
-           '#a0f8e8', '#28303c', '#384450', '#4c5c68', '#607080', '#806848', '#ffffff']
-    c = Canvas(W, H)
-    grad(c, 0, H, [1, 2, 3, 2])
-    # back wall columns
-    f = profile(64, 30, 120, 5)
-    fill_below(c, f, 110, 3, edge=4)
-    # stalactites (period 48)
+def _blob(c, cx, cy, rx, ry, col, wob=0.0, seed=0, mask=None):
+    r = random.Random(seed)
+    ph = r.uniform(0, 6.28)
+    for y in range(int(cy - ry - 3), int(cy + ry + 4)):
+        for x in range(int(cx - rx - 3), int(cx + rx + 4)):
+            a = math.atan2(y - cy, x - cx)
+            k = 1 + wob * math.sin(a * 5 + ph) * 0.5 + wob * math.sin(a * 9 + ph * 2) * 0.25
+            if ((x - cx) / (rx * k)) ** 2 + ((y - cy) / (ry * k)) ** 2 <= 1 and (mask is None or mask(x, y)):
+                c.set(x, y, col)
+
+
+def _dith(c, x, y, a, b, t):
+    c.set(x, y, a if (BAYER4[y % 4][x % 4] + 0.5) / 16 > t else b)
+
+
+def _sea_cave_base(c, opening=True, pools=(11, 12, 13)):
+    """Shared sea-cave composition: ceiling, layered teal walls, a sea opening at
+    the back right with daylight, wet sand floor with reflections."""
+    grad(c, 0, H, [1, 1, 2, 3])
+    # the far opening: daylight sea and sky seen through the back of the cave
+    ox, oy = 176, 62
+    def hole(x, y):
+        # a tall arch, a little ragged, widening toward the floor
+        if y > oy + 22 or y < oy - 34:
+            return False
+        if y < oy - 10:
+            q = (oy - 10 - y) / 24.0
+            hw = 22 * math.sqrt(max(0.0, 1 - q * q))
+        else:
+            hw = 22 + (y - (oy - 10)) * 0.3
+        hw += 1.6 * math.sin(y / 2.7) + 1.2 * math.sin(y / 5.3 + 1)
+        return abs(x - ox) < hw
+    if opening:
+        for y in range(oy - 36, oy + 24):
+            for x in range(ox - 44, ox + 44):
+                if hole(x, y):
+                    if y < oy + 4:
+                        t = (y - (oy - 36)) / 40
+                        _dith(c, x, y, 14, 13, t)
+                    else:
+                        c.set(x, y, 12 if (x + y * 3) % 11 else 13)
+    # back wall (mid teal), with the opening cut out
+    f = profile(96, 18, 120, 11, 4)
     for x in range(W):
-        p = x % 48
-        ln = [22, 30, 14, 8, 26, 34, 18][p // 7] if p < 49 else 0
-        ln = int(ln * (1 - abs((p % 7) - 3) / 4.0))
+        top = int(f(x)) - 60
+        for y in range(max(0, top), 112):
+            if opening and hole(x, y):
+                continue
+            c.set(x, y, 4 if (x // 3 + y // 7) % 5 else 5)
+    # vertical folds on the back wall
+    r = random.Random(3)
+    for x0 in range(0, W, 11):
+        xx = x0 + r.randrange(5)
+        for y in range(20, 110):
+            if c.get(xx, y) in (4, 5):
+                c.set(xx, y, 3)
+                if c.get(xx + 1, y) in (4, 5):
+                    c.set(xx + 1, y, 6 if y % 3 else 5)
+    # near walls left and right (darker, closer)
+    for x in range(0, 70):
+        top = int(10 + 18 * math.sin(x / 22.0) + x * 0.4)
+        edge = int(70 - (x * 0.9) + 8 * math.sin(x / 9.0))
+        for y in range(0, 116):
+            if x < edge + (y - 40) * 0.25 + 18:
+                c.set(x, y, 2 if x < edge + (y - 40) * 0.25 + 15 else 4)
+    for x in range(222, W):
+        for y in range(0, 116):
+            e = 222 + int(8 * math.sin(y / 11.0)) + max(0, (y - 70) // 4)
+            if x > e:
+                c.set(x, y, 2 if x > e + 2 else 5)
+    # stalactites from the ceiling (irregular)
+    r = random.Random(8)
+    x = 4
+    while x < W:
+        ln = r.choice((6, 10, 16, 22, 30))
+        wd = r.choice((3, 4, 5, 7))
         for y in range(0, ln):
-            c.set(x, y, 4 if (p % 7) < 3 else 3)
-    # crystals glow
-    for x0 in range(20, W, 64):
-        for k in range(8):
-            c.set(x0 + k // 2, 96 - k, 7)
-            c.set(x0 + k // 2 + 1, 96 - k, 8 if k > 5 else 7)
-    floor(c, 112, [11, 10, 9, 9], seed=3, period=32, specks=[12, 10, 4])
+            hw = wd * (1 - y / ln) * 0.5
+            for xx in range(int(x - hw), int(x + hw) + 1):
+                c.set(xx, y, 3 if xx < x else 2)
+        c.set(x, ln, 6)
+        x += r.randrange(7, 19)
+    # wet sand floor with tide pools reflecting the opening
+    grad(c, 112, H, [7, 8, 8, 9])
+    for x in range(W):
+        y = 112 + int(1.5 * math.sin(x / 13.0) + 1.2 * math.sin(x / 5.0))
+        c.set(x, y, 3); c.set(x, y + 1, 7)
+    for (px, py, rx, ry) in ((60, 132, 26, 5), (150, 146, 34, 6), (220, 128, 16, 3)):
+        _blob(c, px, py, rx, ry, pools[0], wob=0.2, seed=px)
+        _blob(c, px, py, rx * 0.75, ry * 0.6, pools[1], wob=0.2, seed=px + 1)
+        for k in range(0, int(rx), 3):
+            c.set(px - int(rx / 2) + k, py - 1, pools[2])
+    return ox, oy
+
+
+def bd_cave():
+    pal = ['#000000', '#05090c', '#0d171c', '#18282e', '#28424a', '#36565e', '#4e7478',
+           '#2a3a36', '#3a4c46', '#4e6258', '#a8c8c0', '#1c4a58', '#3a7c8c', '#b8e4ec', '#f4f8e8']
+    c = Canvas(W, H)
+    ox, oy = _sea_cave_base(c)
+    # the light shaft falling from the opening onto the sand
+    for y in range(oy, H):
+        t = (y - oy) / (H - oy)
+        cxs = ox - 30 * t
+        hw = 18 + 20 * t
+        for x in range(int(cxs - hw), int(cxs + hw)):
+            v = c.get(x, y)
+            if v in (7, 8) and (BAYER4[y % 4][x % 4] + 0.5) / 16 < 0.35 * (1 - t) + 0.1:
+                c.set(x, y, v + 1)
+    # barnacled rocks and kelp in the foreground
+    for (bx, by, rx, ry) in ((24, 150, 22, 10), (238, 148, 20, 12)):
+        _blob(c, bx, by, rx, ry, 3, wob=0.35, seed=bx)
+        _blob(c, bx - 4, by - 3, rx * 0.7, ry * 0.5, 5, wob=0.3, seed=bx + 3)
+        for k in range(6):
+            c.set(bx - rx // 2 + k * 5, by - ry // 2 + (k % 3), 10)
+    return pal, c
+
+
+def bd_den():
+    """The Hermit King's den: a hoard of glinting junk heaped against the back
+    wall, daylight slanting in from a crack, puddles on the floor."""
+    pal = ['#000000', '#05090c', '#0d171c', '#18282e', '#28424a', '#36565e', '#4e7478',
+           '#2a3a36', '#3a4c46', '#4e6258', '#6a4a1e', '#b08a3a', '#f0d070', '#5aa070', '#f4f8e8']
+    c = Canvas(W, H)
+    _sea_cave_base(c, opening=False, pools=(4, 5, 14))
+    # the hoard: a heap of brass, bottles and lanterns against the back wall
+    r = random.Random(21)
+    hx, hy = 112, 112
+    from pixel import value_noise
+    nz = value_noise(W, H, 6, 5)
+    for x in range(14, 216):
+        h = 44 * math.exp(-((x - hx) / 58.0) ** 2) + 5 * math.sin(x / 6.0) + 3 * math.sin(x / 2.7)
+        for y in range(int(hy - h), hy + 4):
+            v = nz[y][x] + (hy - y) / 120.0 - (x - hx) / 400.0
+            c.set(x, y, 10 if v < 0.55 else 11)
+    # lumps: round objects (pots, floats, helmets) catching the light on the left
+    for _ in range(26):
+        x, y = r.randrange(30, 200), r.randrange(76, 112)
+        if c.get(x, y) in (10, 11):
+            rr = r.choice((2, 3, 4))
+            for yy in range(y - rr, y + rr + 1):
+                for xx in range(x - rr, x + rr + 1):
+                    d = (xx - x) ** 2 + (yy - y) ** 2
+                    if d <= rr * rr:
+                        c.set(xx, yy, 12 if (xx - x) + (yy - y) < -rr * 0.6 else (11 if xx < x + 1 else 10))
+    for _ in range(170):
+        x, y = r.randrange(30, 200), r.randrange(70, 114)
+        if c.get(x, y) in (10, 11):
+            k = r.random()
+            if k < 0.35:
+                c.set(x, y, 12); c.set(x + 1, y, 11)
+            elif k < 0.55:
+                c.set(x, y, 13); c.set(x, y - 1, 13); c.set(x, y - 2, 14)
+            elif k < 0.7:
+                c.set(x, y, 3)
+            else:
+                c.set(x, y, 11)
+    for (lx, ly) in ((84, 82), (132, 74), (160, 92), (64, 98)):      # lanterns in the pile
+        for y in range(ly, ly + 11):
+            for x in range(lx, lx + 7):
+                edge = x in (lx, lx + 6) or y in (ly, ly + 10)
+                c.set(x, y, 10 if edge else (12 if (x + y) % 3 else 14))
+        c.set(lx + 3, ly - 1, 11); c.set(lx + 3, ly - 2, 11)
+    # a bell at the crown of the heap
+    for y in range(60, 72):
+        hw = 3 + (y - 60) * 0.5
+        for x in range(int(hx - hw), int(hx + hw) + 1):
+            c.set(x, y, 12 if x < hx - hw * 0.3 else 11)
+    # daylight slanting in from a crack high on the right
+    for y in range(0, 116):
+        cx = 212 - y * 0.75
+        hw = 4 + y * 0.12
+        for x in range(int(cx - hw), int(cx + hw)):
+            v = c.get(x, y)
+            if v and (BAYER4[y % 4][x % 4] + 0.5) / 16 < 0.32:
+                c.set(x, y, 14 if v in (10, 11, 12) else (6 if v < 6 else v))
     return pal, c
 
 

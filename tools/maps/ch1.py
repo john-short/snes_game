@@ -530,7 +530,7 @@ def gull_cave():
     carve(m, rnd, [(10, 17), (10, 21)])
     m.rect(9, 21, 3, 3, 'floor')
     m.set(10, 23, 'mouth')
-    pic(m, 'hoard', 13, 13)
+    pic(m, 'hoard', 9, 9)                         # the heap the Hermit King sleeps in
     cave_dress(m, rnd, (('shells', 24), ('pebbles', 8), ('junk', 8), ('bottle', 5)))
     m.warp(10, 2, 'gull_3', 19, 28, 'up')
     m.set(10, 2, 'floor')
