@@ -53,6 +53,8 @@ class Track:
         self.cur_dur = None
         self.loop_stack = []
         self.loop_point = None
+        self.time = 0          # ticks played (loops expanded)
+        self.time_at_loop = 0
 
     def err(self, msg):
         line = self.text.count('\n', 0, self.pos) + 1
@@ -86,6 +88,7 @@ class Track:
         return ticks
 
     def emit_timed(self, code, ticks, tie_code=0xE1):
+        self.time += ticks
         first = True
         while ticks > 0:
             d = min(ticks, 127)
@@ -165,20 +168,22 @@ class Track:
                     self.out += [0xEB, d, self.number()]
             elif c == '[':
                 self.out += [0xE6, None]
-                self.loop_stack.append((len(self.out) - 1, self.cur_dur))
+                self.loop_stack.append((len(self.out) - 1, self.cur_dur, self.time))
                 if len(self.loop_stack) > 2:
                     self.err('loops nest at most 2 deep')
             elif c == ']':
                 if not self.loop_stack:
                     self.err('] without [')
-                idx, dur_at_start = self.loop_stack.pop()
+                idx, dur_at_start, t0 = self.loop_stack.pop()
                 n = self.number(required=False) or 2
+                self.time = t0 + (self.time - t0) * n
                 self.out[idx] = n
                 self.out.append(0xE7)
                 # duration state after a loop is ambiguous; force re-emit
                 self.cur_dur = None
             elif c == 'L':
                 self.loop_point = len(self.out)
+                self.time_at_loop = self.time
                 self.cur_dur = None
             else:
                 self.err(f'unexpected {c!r}')
@@ -238,10 +243,13 @@ def compile_song(text, inst_names, base, name='song'):
     header[2] = fb & 0xFF
     header[3] = vol & 0xFF
     body = bytearray()
+    loops = {}
     for ch in range(1, 9):
         if ch not in chans:
             continue
         tr = Track(chans[ch], inst_names, f'{name} ch{ch}').compile()
+        if tr.loop_point is not None:
+            loops[ch] = (tr.time_at_loop, tr.time - tr.time_at_loop)
         start = base + len(header) + len(body)
         data = [0x00 if v is None else v for v in tr.out]
         if tr.loop_point is not None:
@@ -251,6 +259,10 @@ def compile_song(text, inst_names, base, name='song'):
         body += bytes(data)
         header[6 + (ch - 1) * 2] = start & 0xFF
         header[7 + (ch - 1) * 2] = start >> 8
+    if len({v for v in loops.values()}) > 1:
+        detail = ', '.join(f'ch{c}: intro {a / WHOLE:g} + loop {b / WHOLE:g} bars' for c, (a, b) in loops.items())
+        raise MMLError(f'{name}: channels drift apart ({detail})')
+    meta['loop_bars'] = next(iter(loops.values()))[1] / WHOLE if loops else 0
     return bytes(header + body), meta
 
 
