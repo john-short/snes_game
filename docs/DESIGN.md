@@ -21,13 +21,13 @@ Tone: warm, melancholy, adventurous. Small-town people, big strange machines.
 
 * Top-down exploration (towns, dungeons, world map of drained seabed and islands).
 * Random encounters in dungeons and on the world map; turn-based side-view battles.
-* Party of up to 3 active members out of 4 recruitable characters.
+* Party of up to 4 active members (all four recruitable characters fight together).
 * Progression: levels, equipment (weapon / armour / charm), learned **Arts**
   (skills costing LP, "lantern points"), consumable items, shops, inns.
 * Story told through NPC dialogue and scripted events.
 * Save anywhere on the world map and at lantern shrines inside dungeons (SRAM, 3 slots).
 
-Target length: 4–6 hours for a first playthrough.
+Target length: 8–15 hours for a first playthrough.
 
 ## 3. Characters
 
