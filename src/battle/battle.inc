@@ -88,11 +88,22 @@ IT_USERS = 7
 BT_ENEMY_TILE0 = 384                 ; first BG tile for enemy pictures
 OBJ_DIGIT0 = 128                     ; battle OBJ tiles (see tools/art/battle_obj.py)
 OBJ_MISS = 138
-OBJ_CURSOR = 144
-OBJ_SPARK = 146
-OBJ_SLASH = 154
-OBJ_KO = 140
+OBJ_CURSOR = 160
+OBJ_SPARK = 162
+OBJ_SLASH = 170
+OBJ_MARK = 204
 PAL_UI = 7                           ; sprite palette for cursor / white digits
+POSE_IDLE = 0
+POSE_READY = 1
+POSE_WINDUP = 2
+POSE_STRIKE = 3
+POSE_CAST = 4
+POSE_HURT = 5
+POSE_KO = 6
+POSE_VICTORY = 7
+POSE_GUARD = 8
+POSE_WEAK = 9
+PAL_HURT = 5                         ; sprite palette: party member flashing red
 PAL_FX = 6                           ; sprite palette for green digits / effects
 
 .virtual $1800
@@ -132,6 +143,7 @@ b_gfx:     .res 16
 b_pose:    .res 16       ; party: sprite frame
 b_offx:    .res 16       ; party: x offset (step forward / shake)
 b_blink:   .res 16       ; frames left blinking
+b_hit:     .res 16       ; party: hit reaction timer (shake, red tint, hurt pose)
 b_upl:     .res 16       ; party: frame in VRAM
 b_charm:   .res 16       ; party: charm effect id
 b_tick:    .res 16       ; turns asleep etc.
@@ -188,6 +200,10 @@ fx_n:        .res 2
 cursor_x:    .res 2
 cursor_y:    .res 2
 cursor_on:   .res 2
+bt_canlose:  .res 2      ; bit 15: losing returns to the script
+bt_tname:    .res 2      ; target shown in the message bar (+1)
+bt_gain:     .res 10     ; level-up gains: hp, lp, str, def, mag
+bt_active:   .res 2      ; member highlighted in the status box ($FFFF none)
 bt_mcur:     .res 2      ; menu cursor position (col | row << 8), 0 = none      ; 0 off, 1 pointing left (enemy), 2 pointing right (party)
 bt_ram_end:
 .endv

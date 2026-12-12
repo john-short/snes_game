@@ -253,8 +253,7 @@ OpBattle:
  jsr ScrFetch16
  pha
  jsl TextClose
- lda 1,s
- and #$7FFF
+ lda 1,s                ; bit 15 = 'canlose'
  jsl StartBattle        ; result in A
  sta scr_result
  pla
@@ -715,9 +714,10 @@ TextWaitConfirm:
 @wait:
  inc t5
  lda t5
- and #$0010
+ and #$0018
+ cmp #$0018
  beq +
- lda #TILE_ARROW
+ lda #TILE_ARROW         ; visible 3/4 of the time, from the first frame
  bra @draw
 +
  lda #TILE_WIN_C

@@ -24,7 +24,7 @@ ShopMenu:
  adc t0                  ; *6 -> columns 1, 7, 13
  inc a
  sta t0
- lda #5
+ lda #6
  sta t1
  jsr MnCursor
  jsr MnFrame
@@ -86,12 +86,14 @@ MnShopScreen:
  jsl Bg3Clear
  stz m_mcur
  jsr MnPortraitsClear
- jsr MnDescWin
- MWIN 0, 4, 22, 3
- MPRINT MStrShopModes, 2, 5
- MWIN 22, 4, 10, 3
+ MWIN 0, 0, 32, 5
+ lda #3
+ sta m_desch
+ MWIN 0, 5, 22, 3
+ MPRINT MStrShopModes, 2, 6
+ MWIN 22, 5, 10, 3
  jsr MnShopGold
- MWIN 0, 7, 32, 21
+ MWIN 0, 8, 32, 20
  LPTR MStrWelcome, ptr0
  jsr MnDescPrint
  rts
@@ -104,7 +106,7 @@ MnShopGold:
  sta m_total+2
  lda #23
  sta t0
- lda #5
+ lda #6
  sta t1
  jsr MnNum32
  MATTR PAL_GOLD
@@ -129,12 +131,14 @@ MnShopList:
  .ai16
  lda #1
  sta m_lx
- lda #8
+ lda #9
  sta m_ly
  lda #30
  sta m_lw
- lda #19
+ lda #9
  sta m_vis
+ lda #2
+ sta m_pitch
  rts
 
 MnShopBuy:
@@ -273,7 +277,7 @@ MnShopMoved:
  jsr MnDescPrint
  lda #2
  sta t0
- lda #2
+ lda #3
  sta t1
  MATTR PAL_GOLD
  LPTR MStrOwned, ptr0
@@ -344,6 +348,8 @@ MnShopSell:
  cpy #256
  bne -
  jsr MnShopList
+ lda #MStrNothingSell & $FFFF
+ sta m_empty
  lda #MnSellRow & $FFFF
  sta m_draw
  lda #MnShopMoved & $FFFF
@@ -590,6 +596,17 @@ InnOffer:
  beq @loop
  lda m_max
  bne @no
+ ; nothing to heal: don't charge
+ jsl PartyIsRested
+ bcc +
+ jsr MnSfxCancel
+ jsr MnInnClear
+ MWIN 2, 19, 28, 3
+ MPRINT MStrInnRested, 4, 20
+ lda #90
+ jsr MnInnWaitA
+ bra @close
++
  ; enough gold?
  lda gold+2
  bne @pay
@@ -598,10 +615,10 @@ InnOffer:
  bcs @pay
  jsr MnSfxCancel
  jsr MnInnClear
- MWIN 4, 19, 24, 3
- MPRINT MStrInnPoor, 6, 20
- lda #80
- jsr MnInnWait
+ MWIN 2, 19, 28, 3
+ MPRINT MStrInnPoor, 4, 20
+ lda #90
+ jsr MnInnWaitA
  bra @close
 @pay:
  jsr MnSfxConfirm
@@ -617,9 +634,13 @@ InnOffer:
  jsl PartyHealAll
  lda #SFX_HEAL
  jsr MnSfx
- lda #90
+ lda #60
  jsr MnInnWait
  jsl FadeIn
+ MWIN 2, 19, 28, 3
+ MPRINT MStrInnDone, 4, 20
+ lda #120
+ jsr MnInnWaitA
  bra @close
 @no:
  jsr MnSfxCancel
@@ -638,6 +659,30 @@ MnInnClear:
  .ai16
  jsl Bg3Clear
  stz m_mcur
+ rts
+
+; Wait A frames or until A/B is pressed (after releasing held buttons).
+MnInnWaitA:
+ .ai16
+ pha
+-
+ jsl WaitFrame
+ lda pad_held
+ and #PAD_A | PAD_B
+ bne -
+ pla
+-
+ pha
+ jsl WaitFrame
+ lda pad_pressed
+ and #PAD_A | PAD_B
+ bne +
+ pla
+ dec a
+ bne -
+ rts
++
+ pla
  rts
 
 MnInnWait:
@@ -659,3 +704,7 @@ MStrInn1: .db "A night's rest: ", 0
 MStrInn2: .db "G.", 0
 MStrInnChoice: .db "Stay    Leave", 0
 MStrInnPoor: .db "You can't afford a room.", 0
+MStrInnRested: .db "Everyone is well rested.", 0
+MStrInnDone: .db "HP and LP fully restored.", 0
+
+MStrNothingSell: .db "You have nothing to sell.", 0

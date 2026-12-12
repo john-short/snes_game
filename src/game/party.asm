@@ -239,6 +239,35 @@ PartyHealAll:
  plp
  rtl
 
+; Carry set if every character is at full HP and LP with no status.
+PartyIsRested:
+ php
+ AI16
+ ldx #0
+-
+ lda chars+CHR_HP,x
+ cmp chars+CHR_MHP,x
+ bne @no
+ lda chars+CHR_LP,x
+ cmp chars+CHR_MLP,x
+ bne @no
+ lda chars+CHR_STATUS,x
+ and #$00FF
+ bne @no
+ txa
+ clc
+ adc #CHR_SIZE
+ tax
+ cpx #CHR_SIZE*4
+ bne -
+ plp
+ sec
+ rtl
+@no:
+ plp
+ clc
+ rtl
+
 ; Teach art A to member X (0-3).
 LearnArt:
  php

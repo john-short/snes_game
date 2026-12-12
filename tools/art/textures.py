@@ -7,6 +7,9 @@ import random
 from pixel import Canvas, value_noise, dither_pick
 
 
+from pixel import BAYER4  # noqa: E402
+
+
 def grass(cols, seed=0, tufts=True):
     """cols: [dark, mid, light]"""
     c = Canvas(16, 16)
@@ -15,11 +18,14 @@ def grass(cols, seed=0, tufts=True):
     for y in range(16):
         for x in range(16):
             t = n[y][x]
-            c.px[y][x] = cols[1] if t < 0.62 else cols[2]
-            if t < 0.22:
+            # mostly mid tone; light and dark only at the extremes, dithered at
+            # the edges so the 16px repeat doesn't read as blobs
+            d = (BAYER4[y % 4][x % 4] + 0.5) / 16.0 * 0.1
+            c.px[y][x] = cols[2] if t + d > 0.76 else cols[1]
+            if t - d < 0.16:
                 c.px[y][x] = cols[0]
     if tufts:
-        for _ in range(3):
+        for _ in range(2):
             x, y = r.randrange(1, 15), r.randrange(2, 15)
             c.set(x, y, cols[0])
             c.set(x - 1, y - 1, cols[0])

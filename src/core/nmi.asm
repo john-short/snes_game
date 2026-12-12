@@ -117,6 +117,10 @@ Nmi:
  sta CGADSUB
  lda coldata_shadow
  sta COLDATA
+ lda hdmaen_shadow
+ sta HDMAEN
+ lda mosaic_shadow
+ sta MOSAIC
  lda inidisp_shadow
  sta INIDISP
  stz nmi_ready

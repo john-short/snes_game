@@ -1,6 +1,6 @@
 tileset: village
 music: SONG_TEST
-encounters: 0
+encounters: brindle
 name: Test Village
 flags: save
 legend:
@@ -39,6 +39,7 @@ legend:
   d dock
   p dock_post
   l lamppost
+  g tallgrass
 map:
   TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
   FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
@@ -52,8 +53,8 @@ map:
   TT......,=.......=...=......==.....,..TT
   tt.......=...U...=...=.......=........tt
   TT..r....=.......=====.......=..fffff.TT
-  tt.......=...................=..f..yf.TT
-  TT..b....=....,.....,....S...=..f...f.tt
+  tt.......=.gggggg............=..f..yf.TT
+  TT..b....=.gggggg...,....S...=..f...f.tt
   tt.......===========================..TT
   TT.y.............=..............,.....tt
   tt...~~~~........=......,......sssss..TT
@@ -70,6 +71,7 @@ npcs:
   14 9 villager_f down wander test_lady
   22 12 elder down still test_elder
   7 15 child left pace_h test_child
+  21 11 villager_m down still test_spar
 warps:
 signs:
   25 13 test_sign

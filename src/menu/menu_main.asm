@@ -350,7 +350,7 @@ MnPrintGauge:
  lda #'/'
  jsl PrintChar
  lda m_tmp+14
- ldx #4
+ ldx #0
  jsl PrintNum
  rts
 
@@ -427,6 +427,8 @@ MnPickMember:
 ; ---------------------------------------------------------------------------
 MnDescWin:
  .ai16
+ lda #2
+ sta m_desch
  MWIN 0, 0, 32, 4
  rts
 
@@ -438,7 +440,7 @@ MnDescClear:
  sta t1
  lda #30
  sta t2
- lda #2
+ lda m_desch
  sta t3
  jsl Bg3FillRect
  rts
@@ -519,8 +521,12 @@ MnItems:
  sta m_ly
  lda #30
  sta m_lw
- lda #20
+ lda #10
  sta m_vis
+ lda #2
+ sta m_pitch
+ lda #MStrNoItems & $FFFF
+ sta m_empty
  lda #MnItemRow & $FFFF
  sta m_draw
  lda #MnItemMoved & $FFFF
@@ -973,8 +979,12 @@ MnArts:
  sta m_ly
  lda #30
  sta m_lw
- lda #17
+ lda #8
  sta m_vis
+ lda #2
+ sta m_pitch
+ lda #MStrNoArts & $FFFF
+ sta m_empty
  lda #MnArtRow & $FFFF
  sta m_draw
  lda #MnArtMoved & $FFFF
@@ -1029,7 +1039,7 @@ MnArtsHeaderLp:
  lda #'/'
  jsl PrintChar
  pla
- ldx #4
+ ldx #0
  jsl PrintNum
  rts
 
@@ -1479,8 +1489,12 @@ MnEquip:
  sta m_ly
  lda #30
  sta m_lw
- lda #10
+ lda #5
  sta m_vis
+ lda #2
+ sta m_pitch
+ lda #MStrNoEquip & $FFFF
+ sta m_empty
  lda #MnEquipRow & $FFFF
  sta m_draw
  lda #MnEquipMoved & $FFFF
@@ -1903,7 +1917,7 @@ MnStatusScreen:
  lda #'/'
  jsl PrintChar
  pla
- ldx #4
+ ldx #0
  jsl PrintNum
  lda #8
  sta t0
@@ -1918,7 +1932,7 @@ MnStatusScreen:
  lda #'/'
  jsl PrintChar
  pla
- ldx #4
+ ldx #0
  jsl PrintNum
  ; XP and next
  ldx m_tmp+14
@@ -2083,3 +2097,7 @@ TitleMira: .db "Keeper's daughter", 0
 TitleOsk: .db "Salvage diver", 0
 TitlePell: .db "Runaway scholar", 0
 TitleTamsin: .db "Admiralty officer", 0
+
+MStrNoItems: .db "No items.", 0
+MStrNoArts:  .db "No Arts learned yet.", 0
+MStrNoEquip: .db "Nothing to equip here.", 0

@@ -10,6 +10,15 @@ MnBegin:
  .ai16
  lda #PAL_WHITE
  sta m_curattr
+ lda #1
+ sta m_pitch
+ A8
+ lda #$F0
+ sta hdmaen_shadow       ; window gradient
+ A16
+ stz m_empty
+ lda #2
+ sta m_desch
  LPTR TextPal, ptr0
  lda #32
  sta t0
@@ -387,6 +396,7 @@ MnList:
  lda m_cur
  sec
  sbc m_top
+ jsr MnPitch
  clc
  adc m_ly
  sta t1
@@ -458,6 +468,18 @@ MnList:
  jsr MnListMoved
  jmp @loop
 
+; A = A * m_pitch (pitch 1 or 2).
+MnPitch:
+ .ai16
+ pha
+ lda m_pitch
+ cmp #2
+ pla
+ bcc +
+ asl a
++
+ rts
+
 ; Keep m_cur inside the list and visible.
 MnListClamp:
  .ai16
@@ -524,8 +546,28 @@ MnListDraw:
  lda m_lw
  sta t2
  lda m_vis
+ jsr MnPitch
  sta t3
  jsl Bg3FillRect
+ ; empty list: show its message in grey
+ lda m_count
+ bne +
+ lda m_empty
+ beq +
+ sta ptr0
+ lda #$0083
+ sta ptr0+2
+ lda m_lx
+ inc a
+ inc a
+ sta t0
+ lda m_ly
+ sta t1
+ MATTR PAL_GREY
+ jsl PrintStr
+ MATTR PAL_WHITE
+ rts
++
  stz m_tmp+12
 @row:
  lda m_tmp+12
@@ -537,6 +579,7 @@ MnListDraw:
  bcs @arrows
  pha
  lda m_tmp+12
+ jsr MnPitch
  clc
  adc m_ly
  sta t1
@@ -565,10 +608,11 @@ MnListDraw:
  adc m_lw
  dec a
  sta t0
- lda m_ly
- clc
- adc m_vis
+ lda m_vis
  dec a
+ jsr MnPitch
+ clc
+ adc m_ly
  sta t1
  lda m_top
  clc

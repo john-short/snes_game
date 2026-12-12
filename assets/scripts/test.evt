@@ -30,3 +30,8 @@ script test_sign
   text "BRINDLE HARBOUR\nMind the tide."
   save
   end
+
+script test_spar
+  text "Sparring partner: Want a practice fight? The crabs are restless today."
+  battle crab_gull
+  end

@@ -19,12 +19,21 @@ BtCommandPhase:
  lda b_status,x
  and #ST_SLEEP
  bne @skip
- lda #-12
- sta b_offx,x
+ lda #POSE_READY
+ sta b_pose,x
+ stx bt_active
+ jsr BtDrawStatus
  jsr BtCommandMenu
  ldx bt_member
- stz b_offx,x
- bcc @skip
+ stz b_pose,x
+ lda #$FFFF
+ sta bt_active
+ bcs +
+ lda b_cmd,x
+ cmp #CMD_RUN
+ beq @done               ; party-wide escape attempt: no more commands
+ bra @skip
++
  ; cancelled: back to the previous member who can act
 -
  dex
@@ -45,7 +54,8 @@ BtCommandPhase:
  inx
  bra @member
 @done:
- jsr BtDrawCommandBox
+ jsr BtDrawStatus
+ jsr BtHideCommandBox
  stz cursor_on
  rts
 
@@ -151,6 +161,15 @@ BtCmdRun:
  sec
  rts
 +
+ ; the whole party tries to flee together: one attempt on this member's turn
+ ldx #0
+-
+ lda #CMD_NONE
+ sta b_cmd,x
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
  ldx bt_member
  lda #CMD_RUN
  sta b_cmd,x
@@ -497,6 +516,18 @@ StrLP: .db "LP", 0
 ; 4 self). Returns carry clear + A = target, or carry set if cancelled.
 BtSelectTarget:
  .ai16
+ pha
+ jsr BtMenuCursorHide
+ stz bt_tname
+ pla
+ jsr BtSelectTarget2
+ php
+ jsr MsgHide
+ plp
+ rts
+
+BtSelectTarget2:
+ .ai16
  cmp #1
  bne +
  lda #TGT_ALL_ENEMIES
@@ -529,11 +560,9 @@ BtSelectTarget:
  asl a
  asl a
  sta cursor_x
- lda b_ty,x
- clc
- adc b_h,x
+ lda b_h,x
  asl a
- asl a                   ; middle: (ty + h/2)*8
+ asl a                   ; h*4: half the picture height
  sta t0
  lda b_ty,x
  asl a
@@ -542,13 +571,11 @@ BtSelectTarget:
  clc
  adc t0
  sec
- sbc b_h,x
- sbc b_h,x
- sec
- sbc #8
+ sbc #8                  ; cursor centred on the enemy's middle
  sta cursor_y
  lda #1
  sta cursor_on
+ jsr BtTargetName
  jsr BtFrame
  lda pad_repeat
  bit #PAD_DOWN | PAD_RIGHT
@@ -594,6 +621,7 @@ BtSelectTarget:
  sta cursor_y
  lda #2
  sta cursor_on
+ jsr BtTargetName
  jsr BtFrame
  lda pad_repeat
  bit #PAD_DOWN | PAD_RIGHT
@@ -627,6 +655,15 @@ BtSelectTarget:
 @confirm_all:
  ; all targets: confirm with A, cancel with B (cursor hidden)
  pha
+ jsr MsgClear
+ LPTR StrAllFoes, ptr0
+ lda 1,s
+ cmp #TGT_ALL_ENEMIES
+ beq +
+ LPTR StrAllAllies, ptr0
++
+ jsr MsgStr
+ jsr MsgShow
 -
  jsr BtFrame
  lda pad_pressed
@@ -643,6 +680,41 @@ BtSelectTarget:
  pla
  clc
  rts
+
+; Show the name of target bt_sel in the message bar (only when it changes).
+BtTargetName:
+ .ai16
+ lda bt_sel
+ inc a
+ cmp bt_tname
+ beq +
+ sta bt_tname
+ jsr MsgClear
+ lda bt_sel
+ jsr MsgName
+ jsr MsgShow
++
+ rts
+
+; Erase the command cursor while another selection is active.
+BtMenuCursorHide:
+ .ai16
+ lda bt_mcur
+ beq +
+ and #$00FF
+ sta t0
+ lda bt_mcur
+ xba
+ and #$00FF
+ sta t1
+ lda #' '
+ jsl PrintChar
+ stz bt_mcur
++
+ rts
+
+StrAllFoes: .db "All enemies", 0
+StrAllAllies: .db "All allies", 0
 
 ; bt_sel = first living enemy at or after bt_sel (wrapping)
 BtNextFoe0:

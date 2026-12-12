@@ -29,7 +29,7 @@ TitleScreen:
  and #$0020
  beq +
  MATTR PAL_WHITE | FONT_CLEAR
- MPRINT MStrPress, 10, TITLE_TEXT_ROW
+ MPRINT MStrPress, 11, TITLE_TEXT_ROW
  MATTR PAL_WHITE
  bra ++
 +
@@ -51,16 +51,16 @@ TitleScreen:
  sta m_curattr
  jsr TitleClearText
  MATTR PAL_WHITE | FONT_CLEAR
- MPRINT MStrNewGame, 11, TITLE_TEXT_ROW
+ MPRINT MStrNewGame, 14, TITLE_TEXT_ROW
  lda m_tmp+10
  bne +
  MATTR PAL_GREY | FONT_CLEAR
 +
- MPRINT MStrContinue, 11, TITLE_TEXT_ROW+2
+ MPRINT MStrContinue, 14, TITLE_TEXT_ROW+2
  MATTR PAL_WHITE
  stz m_mcur
 @mloop:
- lda #9
+ lda #12
  sta t0
  lda m_main
  asl a
@@ -110,6 +110,7 @@ TitleScreen:
  jsl Bg3Clear
  jsl WaitFrame
  A8
+ stz hdmaen_shadow
  lda #$09
  sta BGMODE
  lda #$17
@@ -174,6 +175,7 @@ TitleSetup:
  lda #$80
  sta INIDISP
  stz HDMAEN
+ stz hdmaen_shadow
  lda #$09
  sta BGMODE
  lda #((VRAM_BG1_MAP >> 8) & $FC)
@@ -395,14 +397,17 @@ GameOver:
  lda #$80
  sta INIDISP
  stz HDMAEN
+ stz hdmaen_shadow
  lda #$09
  sta BGMODE
  lda #(VRAM_BG3_MAP >> 8) & $FC
  sta BG3SC
  lda #VRAM_BG3_TILES >> 12
  sta BG34NBA
- lda #$04                ; BG3 only
+ lda #$14                ; BG3 + OBJ (lantern)
  sta tm_shadow
+ lda #VRAM_OBJ_TILES >> 13
+ sta OBSEL
  stz cgwsel_shadow
  stz cgadsub_shadow
  A16
@@ -416,9 +421,9 @@ GameOver:
  lda #0
  jsl PaletteLoad
  stz pal_buf             ; black backdrop
- jsl OamClear
+ jsr GoLantern
  MATTR PAL_GOLD | FONT_CLEAR
- MPRINT MStrGameOver1, 4, 10
+ MPRINT MStrGameOver1, 4, 11
  MATTR PAL_GREY | FONT_CLEAR
  MPRINT MStrGameOver2, 2, 13
  MATTR PAL_WHITE
@@ -428,7 +433,7 @@ GameOver:
  lda #120
 -
  pha
- jsl WaitFrame
+ jsr GoFrame
  pla
  dec a
  bne -
@@ -459,7 +464,7 @@ GameOver:
  adc #18
  sta t1
  jsr MnCursor
- jsl WaitFrame
+ jsr GoFrame
  lda pad_repeat
  bit #PAD_UP | PAD_DOWN
  beq +
@@ -501,7 +506,95 @@ GameOver:
  lda save_map
  jml EnterFieldFresh
 
-MStrPress: .db "Press  Start", 0
+; Lantern sprite for the game-over screen (OBJ tiles 0-63, palette 0).
+GoLantern:
+ .ai16
+ jsl OamClear
+ LPTR LanternChr, ptr0
+ ldx #0
+-
+ phx
+ lda #128
+ sta t0
+ txa
+ xba                     ; row * 256 words
+ clc
+ adc #VRAM_OBJ_TILES
+ jsl VramUploadNow
+ lda ptr0
+ clc
+ adc #128
+ sta ptr0
+ plx
+ inx
+ cpx #4
+ bne -
+ LPTR LanternPal, ptr0
+ lda #32
+ sta t0
+ lda #128
+ jsl PaletteLoad
+ stz m_tmp+6
+ rts
+
+; One game-over frame: lantern sprites, ember flicker.
+GoFrame:
+ .ai16
+ jsl OamClear
+ lda #112
+ sta t0
+ lda #36
+ sta t1
+ lda #$3000
+ sta t2
+ lda #1
+ jsl OamPut
+ lda #128
+ sta t0
+ lda #$3002
+ sta t2
+ lda #1
+ jsl OamPut
+ lda #112
+ sta t0
+ lda #52
+ sta t1
+ lda #$3020
+ sta t2
+ lda #1
+ jsl OamPut
+ lda #128
+ sta t0
+ lda #$3022
+ sta t2
+ lda #1
+ jsl OamPut
+ ; ember: random dim flicker every 6 frames, fading out over time
+ inc m_tmp+6
+ lda m_tmp+6
+ cmp #6
+ bcc +
+ stz m_tmp+6
+ lda #4
+ jsl RandRange
+ asl a
+ tax
+ lda.l GoEmber,x
+ sta pal_buf+256+16
+ lda.l GoEmber+8,x
+ sta pal_buf+256+18
+ A8
+ lda #1
+ sta pal_dirty
+ A16
++
+ jsl WaitFrame
+ rts
+GoEmber:
+ .dw $213E, $14D8, $10B4, $0C6E   ; bright core variants (E1)
+ .dw $0C98, $0852, $082E, $040C   ; glow (E2)
+
+MStrPress: .db "Press Start", 0
 MStrNewGame: .db "New Game", 0
 MStrContinue: .db "Continue", 0
 MStrTryAgain: .db "To Title", 0

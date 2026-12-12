@@ -152,7 +152,7 @@ MnFileScreen:
  jsl Bg3Clear
  stz m_mcur
  jsr MnPortraitsClear
- MWIN 0, 0, 32, 3
+ MWIN 0, 0, 32, 4
  lda m_mode
  bne +
  MPRINT MStrSaveWhich, 2, 1
@@ -253,7 +253,7 @@ MnFileRow:
  asl a
  asl a
  clc
- adc #3
+ adc #4
  rts
 
 ; Draw file m_slot's window.

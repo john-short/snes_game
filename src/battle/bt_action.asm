@@ -285,9 +285,21 @@ BtActFight:
  bne +
  rts
 +
+ ldx bt_cur
+ cpx #SLOT_ENEMY*2
+ bcc +
+ ; enemies announce their attack
+ jsr MsgClear
+ lda bt_cur
+ jsr MsgName
+ LPTR StrAttacks, ptr0
+ jsr MsgStr
+ jsr MsgShow
++
  jsr BtAttackAnim
  jsr BtResolveAll
  jmp BtActionEnd
+StrAttacks: .db " attacks!", 0
 
 ; ---- Art ----
 BtActArt:
@@ -552,13 +564,24 @@ BtAttackAnim:
  ldx bt_cur
  cpx #SLOT_ENEMY*2
  bcs @enemy
- lda #7                  ; walking frame
+ lda #POSE_WINDUP
  sta b_pose,x
- ldy #8
+ ldy #6
 -
  lda b_offx,x
  sec
- sbc #2
+ sbc #1
+ sta b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ lda #POSE_STRIKE
+ sta b_pose,x
+ ldy #5
+-
+ lda b_offx,x
+ sec
+ sbc #3
  sta b_offx,x
  jsr BtFrame
  dey
@@ -573,7 +596,7 @@ BtAttackAnim:
  lda #12
  jsr BtWait
  ldx bt_cur
- lda #6
+ lda #POSE_IDLE
  sta b_pose,x
  stz b_offx,x
  rts
@@ -597,7 +620,7 @@ BtCastAnim:
  ldx bt_cur
  cpx #SLOT_ENEMY*2
  bcs +
- lda #8
+ lda #POSE_CAST
  sta b_pose,x
  bra ++
 +
@@ -616,7 +639,7 @@ BtCastAnim:
  ldx bt_cur
  cpx #SLOT_ENEMY*2
  bcs +
- lda #6
+ lda #POSE_IDLE
  sta b_pose,x
 +
  rts
@@ -988,8 +1011,8 @@ BtDealDamage:
  ldx bt_temp+2
  cpx #SLOT_ENEMY*2
  bcs +
- lda #12
- sta b_blink,x
+ lda #16
+ sta b_hit,x
  bra ++
 +
  lda #8
@@ -997,6 +1020,7 @@ BtDealDamage:
 ++
  lda bt_dmg
  jsr BtApplyDamageTo
+ jsr BtDrawStatus
  ; secondary status (enemy arts with damage + status)
  lda bt_stat
  beq +

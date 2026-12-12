@@ -22,6 +22,7 @@
 .include "core/util.asm"
 .include "core/text.asm"
 .include "core/tables.asm"
+.include "gfx/wingrad.asm"
 .include "audio/spc.asm"
 .include "game/main.asm"
 .include "game/party.asm"
@@ -68,6 +69,11 @@ BattleObjPal:
 .include "gfx/tilesets.asm"
 .include "audio/audio_data.asm"
 .include "gfx/sprites.asm"
+.include "gfx/battle_party.asm"
+LanternChr:
+.incbin "gfx/lantern.chr"
+LanternPal:
+.incbin "gfx/lantern.pal"
 .include "maps/maps.asm"
 .include "scripts/scripts.asm"
 

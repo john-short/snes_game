@@ -196,8 +196,24 @@ def build_village(outdir=None):
     crate.outline(O)
     ts.add('crate', grass, upper=crate, attr=SOLID, upper_pri=False)
     well = Canvas(16, 16)
-    well.ellipse(7.5, 9, 7, 5.5, P(3, 14)); well.ellipse(7.5, 8.5, 4.5, 3, P(3, 11))
-    well.ellipse(7.5, 8, 3, 1.5, P(3, 12)); well.outline(O)
+    # stone drum with brick courses
+    well.rect(2, 8, 12, 7, P(3, 14))
+    for yy in (10, 12):
+        well.hline(2, yy, 12, P(3, 13))
+    for yy, xs in ((8, (5, 10)), (10, (3, 8, 12)), (12, (5, 10))):
+        for xx in xs:
+            well.vline(xx, yy + 1, 1, P(3, 13))
+    well.vline(2, 8, 7, P(3, 13))
+    # rim and dark water
+    well.ellipse(7.5, 7.5, 6, 2.6, P(3, 15))
+    well.ellipse(7.5, 7.5, 4, 1.4, P(3, 11))
+    well.set(6, 7, P(3, 12))
+    # wooden frame: two posts, crossbeam, rope and bucket
+    well.vline(2, 1, 7, P(3, 6)); well.vline(13, 1, 7, P(3, 6))
+    well.hline(1, 1, 14, P(3, 5)); well.hline(2, 2, 12, P(3, 7))
+    well.vline(8, 3, 2, P(3, 2))
+    well.rect(7, 5, 3, 2, P(3, 5))
+    well.outline(O)
     ts.add('well', grass, upper=well, attr=SOLID, upper_pri=False)
 
     # ---- docks (palette 4 includes water colours) ----

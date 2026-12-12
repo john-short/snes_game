@@ -2,8 +2,9 @@
 """Battle sprite graphics: damage digits, MISS, target cursor, sparkle and slash.
 
 Tile layout (OBJ tile numbers, 16 per row; the file starts at tile 128):
-  128-137 digits 0-9 | 138-140 M I S | 144 cursor (16x16)
-  146/148/150/152 sparkle frames (16x16) | 154/156/158 slash frames (16x16)
+  128-140 tops of digits 0-9, M I S | 144-156 their bottom halves (8x12 glyphs)
+  160 cursor (16x16) | 162/164/166/168 sparkle | 170/172/174 slash
+  204 active-member marker (16x16, row 4)
 Palettes: 6 = green numbers (healing), 7 = white numbers / UI. Same effect colours.
 Output: build/gfx/battle_obj.chr, build/gfx/battle_obj.pal (64 bytes)
 """
@@ -17,37 +18,47 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 import gfx  # noqa: E402
 from pixel import Canvas, hexcol  # noqa: E402
 
-DIGITS = {
-    '0': [' ### ', '#   #', '#  ##', '# # #', '##  #', '#   #', ' ### '],
-    '1': ['  #  ', ' ##  ', '  #  ', '  #  ', '  #  ', '  #  ', ' ### '],
-    '2': [' ### ', '#   #', '    #', '   # ', '  #  ', ' #   ', '#####'],
-    '3': ['#### ', '    #', '    #', ' ### ', '    #', '    #', '#### '],
-    '4': ['   # ', '  ## ', ' # # ', '#  # ', '#####', '   # ', '   # '],
-    '5': ['#####', '#    ', '#### ', '    #', '    #', '#   #', ' ### '],
-    '6': [' ### ', '#    ', '#    ', '#### ', '#   #', '#   #', ' ### '],
-    '7': ['#####', '    #', '   # ', '  #  ', '  #  ', '  #  ', '  #  '],
-    '8': [' ### ', '#   #', '#   #', ' ### ', '#   #', '#   #', ' ### '],
-    '9': [' ### ', '#   #', '#   #', ' ####', '    #', '    #', ' ### '],
-    'M': ['#   #', '## ##', '# # #', '# # #', '#   #', '#   #', '#   #'],
-    'I': [' ### ', '  #  ', '  #  ', '  #  ', '  #  ', '  #  ', ' ### '],
-    'S': [' ####', '#    ', '#    ', ' ### ', '    #', '    #', '#### '],
+DIGITS = {   # 6x10 bold glyphs (outlined to 8x12)
+    '0': ['.####.', '##..##', '##..##', '##.###', '##.###', '###.##', '###.##', '##..##', '##..##', '.####.'],
+    '1': ['..##..', '.###..', '####..', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..', '######'],
+    '2': ['.####.', '##..##', '....##', '....##', '...##.', '..##..', '.##...', '##....', '##....', '######'],
+    '3': ['.####.', '##..##', '....##', '....##', '..###.', '....##', '....##', '....##', '##..##', '.####.'],
+    '4': ['...##.', '..###.', '.####.', '##.##.', '##.##.', '######', '...##.', '...##.', '...##.', '...##.'],
+    '5': ['######', '##....', '##....', '#####.', '....##', '....##', '....##', '....##', '##..##', '.####.'],
+    '6': ['.####.', '##..##', '##....', '##....', '#####.', '##..##', '##..##', '##..##', '##..##', '.####.'],
+    '7': ['######', '....##', '....##', '...##.', '...##.', '..##..', '..##..', '..##..', '..##..', '..##..'],
+    '8': ['.####.', '##..##', '##..##', '##..##', '.####.', '##..##', '##..##', '##..##', '##..##', '.####.'],
+    '9': ['.####.', '##..##', '##..##', '##..##', '##..##', '.#####', '....##', '....##', '##..##', '.####.'],
+    'M': ['##..##', '######', '######', '##.###', '##..##', '##..##', '##..##', '##..##', '##..##', '##..##'],
+    'I': ['######', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..', '..##..', '######'],
+    'S': ['.#####', '##....', '##....', '##....', '.####.', '....##', '....##', '....##', '....##', '#####.'],
 }
 
 OUTLINE, MAIN, SHADE, Y1, Y2, Y3, C1, C2 = 1, 2, 3, 4, 5, 6, 7, 8
 
 
-def glyph(c, ch, ox, oy):
-    rows = DIGITS[ch]
-    for y, r in enumerate(rows):
+def glyph(ch, heal=False):
+    """8x16 cell: glyph at (1,1), outlined; top tile row 0-7, bottom 8-15."""
+    g = Canvas(8, 16)
+    for y, r in enumerate(DIGITS[ch]):
         for x, p in enumerate(r):
             if p == '#':
-                c.set(ox + 1 + x, oy + y, SHADE if y >= 5 else MAIN)
+                g.set(1 + x, 1 + y, MAIN if y < 5 else SHADE)
+    g.outline(OUTLINE)
+    # second outline pass on the bottom/right for a drop shadow
+    for y in range(15, 0, -1):
+        for x in range(7, 0, -1):
+            if g.get(x, y) == 0 and g.get(x - 1, y - 1) == OUTLINE:
+                g.set(x, y, OUTLINE)
+    return g
 
 
 def main():
-    c = Canvas(128, 24)
+    c = Canvas(128, 32)
     for i, ch in enumerate('0123456789MIS'):
-        glyph(c, ch, i * 8, 0)
+        g = glyph(ch)
+        c.blit(g.sub(0, 0, 8, 8), i * 8, 0)
+        c.blit(g.sub(0, 8, 8, 8), i * 8, 8)
     # cursor: a pointing hand / arrow 16x16 at tile 144 (x=16*8%128 -> col 0 row 1)
     cur = Canvas(16, 16)
     pts = ['................', '................', '....##..........', '....###.........',
@@ -59,7 +70,7 @@ def main():
             if p == '#':
                 cur.set(15 - x, y, Y1 if y < 8 else Y2)   # points left
     cur.outline(OUTLINE)
-    c.blit(cur, 0, 8)
+    c.blit(cur, 0, 16)
     # sparkle frames: 4-point stars growing then fading
     for f in range(4):
         sp = Canvas(16, 16)
@@ -75,7 +86,7 @@ def main():
         if f == 3:
             for sx, sy in ((5, 2), (-4, -5), (3, -6), (-6, 4)):
                 sp.set(8 + sx, 8 + sy, Y1)
-        c.blit(sp, 16 + f * 16, 8)
+        c.blit(sp, 16 + f * 16, 16)
     # slash frames: diagonal arc
     for f in range(3):
         sl = Canvas(16, 16)
@@ -87,11 +98,17 @@ def main():
             if t / 39 <= (f + 1) / 3:
                 sl.set(int(x), int(y), MAIN if f < 2 else C1)
                 sl.set(int(x) - 1, int(y) + 1, C2)
-        c.blit(sl, 80 + f * 16, 8)
-    # outline digits
-    digits = c.sub(0, 0, 128, 8)
-    digits.outline(OUTLINE)
-    c.blit(digits, 0, 0, transparent=False)
+        c.blit(sl, 80 + f * 16, 16)
+    # active-member marker: small bouncing down arrow (16x16 at tile 176)
+    mk = Canvas(16, 16)
+    for y, w in enumerate([7, 5, 3, 1]):
+        for x in range(w):
+            mk.set(8 - w // 2 + x - 1 + 1, 4 + y, Y1 if y < 2 else Y2)
+    mk.outline(OUTLINE)
+    c2 = Canvas(128, 48)
+    c2.blit(c, 0, 0)
+    c2.blit(mk, 96, 32)
+    c = c2
     data = gfx.convert_tiles(c.px, 4)
     out = os.path.join(HERE, '..', '..', 'build', 'gfx')
     os.makedirs(out, exist_ok=True)

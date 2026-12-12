@@ -27,12 +27,48 @@ that reviewers should look at. It is a work in progress, not a final report.
   Only a test village exists (it has temporary test hooks: shop, inn, save, battle).
 - Ending and credits.
 
+## Testing hooks (test village only, removed when Brindle replaces it)
+- Random encounters: the tall-grass patch west of the start (rows 12-13) uses the
+  `brindle` encounter group; a battle starts every 12-31 steps on it. To force one
+  from a script, write `enc_counter` = 1 before a step.
+- Scripted battle: the sparring partner one tile south-east of the start (21,11)
+  starts the crab + gull fight. The elder (shop), child (inn + battle) and sign
+  (save) are the other hooks.
+- Party poses can be checked in `build/battle_party_preview.png` (all 4 x 10 frames).
+
+## Review round 1 fixes (docs/reviews/round1-core.md)
+- C1: target cursor now points at the enemy's middle (and at allies), the command
+  cursor is hidden while choosing, and the target's name shows in the message bar.
+- M1: losing goes straight from the battle fade to the game-over screen.
+- M2: new 32x32 battle sprites for the four heroes (idle, ready, wind-up, strike,
+  cast, hurt, KO, victory, guard, kneeling at low HP), formation moved onto the
+  sand with wider spacing; the active member shows the ready pose and a marker.
+- M3: gold HP/LP headers, active member's name in gold with an arrow, "48/48"
+  without the gap, left box hidden outside command input (ground shows through).
+- M4: "<enemy> attacks!" for normal attacks, 8x12 outlined digits that bounce,
+  hit members shake and flash red, HP updates on the hit, enemies flash white and
+  dissolve top-down when defeated.
+- M5: HDMA window gradient (all BG3 windows), 16 px rows in item/arts/equip/shop
+  lists, brighter grey for unavailable entries, "No items." style empty lists,
+  blank row between shop description and owned count.
+- M6: continue arrow shows from the first frame (3/4 duty blink). The leading
+  space after a page break was not reproducible in the current build (the string
+  data has no leading space); story scripts break pages by hand with `\p`.
+- Minors: inn messages fit, "Everyone is well rested." (no charge) and
+  "HP and LP fully restored." after a rest; title menu moved off the moon's
+  reflection, "Press Start" single-spaced, brighter grey; intro text "X appears!",
+  "X and Y appear!" or "Enemies appear!"; mosaic battle transition; level-up shows
+  stat gains; Run is one party-wide attempt; game-over screen has a guttering
+  lantern; calmer grass and a real well; no band under the file-select windows.
+
 ## Known weaknesses
-- Village grass tile repeats in an obvious pattern.
 - Many enemies face the viewer instead of the party; humanoid enemies (soldiers,
   proctors) have flat, featureless faces; the Hermit King's shell reads poorly.
-- Party battle sprites reuse the field walk frames (no attack, hurt or KO poses yet).
 - Balance has not been simulated yet.
-- Menu text rows are dense (8x8 font, rows adjacent in places).
+- Status box rows in battle are still 8 px apart (the box has room for a header
+  plus 4 rows only).
+- Window gradient is screen-wide (top windows lighter than bottom ones), not per
+  window.
+- Enemies don't lunge when attacking (they are on BG1); they flash instead.
 - The title screen's lighthouse beam is faint.
 - Play time does not count during battles.

@@ -9,19 +9,77 @@
 StartBattle:
  php
  AI16
+ pha
+ and #$7FFF
  sta bt_form
- jsl FadeOut
+ jsr BtTransition
  jsr BtInit
+ pla
+ and #$8000
+ sta bt_canlose          ; (battle RAM was cleared by BtInit)
  jsl FadeIn
  jsr BtLoop
  jsl FadeOut
  jsr BtWriteBack
+ ; defeat without 'canlose': straight to the game over screen
+ lda bt_result
+ cmp #1
+ bne +
+ lda bt_canlose
+ bne +
+ jml GameOver
++
  lda #0
  sta cursor_on
  jsl BattleExitToField
  lda bt_result
  plp
  rtl
+
+; Field -> battle: the map breaks into growing mosaic blocks and fades out.
+BtTransition:
+ .ai16
+ lda #SFX_MAGIC
+ phx
+ ldx #1
+ jsl SpcSfx
+ plx
+ ldx #0
+-
+ txa
+ lsr a
+ asl a
+ asl a
+ asl a
+ asl a
+ ora #$0003              ; BG1 + BG2
+ A8
+ sta mosaic_shadow
+ A16
+ txa
+ cmp #8
+ bcc +
+ ; brightness 15 -> 0 over frames 8-23
+ eor #$FFFF
+ sec
+ adc #23
+ A8
+ sta inidisp_shadow
+ A16
++
+ jsl WaitFrame
+ inx
+ cpx #24
+ bne -
+ A8
+ lda #$80
+ sta inidisp_shadow
+ A16
+ jsl WaitFrame
+ A8
+ stz mosaic_shadow
+ A16
+ rts
 
 ; ---------------------------------------------------------------------------
 ; setup (screen is off)
@@ -44,7 +102,8 @@ BtInit:
  lda #$80
  sta INIDISP
  sta inidisp_shadow
- stz HDMAEN
+ lda #$F0
+ sta hdmaen_shadow       ; window gradient on
  lda #$09
  sta BGMODE
  lda #(VRAM_BG1_MAP >> 8) & $FC          ; 32x32
@@ -88,8 +147,9 @@ BtInit:
  jsr BtLoadObj
  jsl OamClear
  jsl Bg3Clear
+ lda #$FFFF
+ sta bt_active
  jsr BtDrawStatus
- jsr BtDrawCommandBox
  jsr BtDrawSprites
  ; music
  lda bt_bflags
@@ -159,6 +219,15 @@ BtLoadBackdrop:
  sta t0
  phx
  lda #VRAM_BG2_MAP
+ jsl VramUploadNow
+ ; ground continues under the windows: rows 12-19 again into rows 20-27
+ lda ptr0
+ clc
+ adc #12*64
+ sta ptr0
+ lda #512
+ sta t0
+ lda #VRAM_BG2_MAP + 20*32
  jsl VramUploadNow
  plx
  ; palettes 5-7
@@ -623,31 +692,34 @@ BtLoadParty:
  plx
  and #$00FF
  sta b_tile,x
- lda #6                  ; facing left
+ lda #POSE_IDLE
  sta b_pose,x
+ stz b_hit,x
  lda #$FFFF
  sta b_upl,x
+ ; formation: diagonal from the back row (x = 186 + slot*16, feet = 118 + slot*13)
  txa
  asl a
  asl a
- sta t0
+ asl a
+ sta t0                  ; slot*16
  txa
+ asl a
+ sta t1                  ; slot*4
+ lda t0
+ sec
+ sbc t1                  ; slot*12... (x = slot*2: 16*s - 4*s = 12*s... in slot*2 units: 8s*2-2s*2)
+ sta t1
+ lda t0                  ; slot*16
  clc
- adc t0                  ; slot*10 (x = slot*2)
- clc
- adc #198
+ adc #186
  sta b_x,x
- txa
- asl a
- asl a
- asl a
- sta t0
  txa
  lsr a
  clc
- adc t0                  ; slot*17
+ adc t1                  ; slot*13
  clc
- adc #80
+ adc #95                 ; top = feet - 23
  sta b_y,x
 @next:
  inx
@@ -782,13 +854,17 @@ BtLoadObj:
  sta t0
  lda #128 + PAL_FX * 16
  jsl PaletteLoad
- ; BG3 palette 1: grey text for knocked-out members
- lda #$4210
- sta pal_buf+10
- lda #$0C63
- sta pal_buf+12
- lda #$5149
- sta pal_buf+14
+ LPTR BattleHurtPal, ptr0
+ lda #32
+ sta t0
+ lda #128 + PAL_HURT * 16
+ jsl PaletteLoad
+ ; BG3 text palettes 0-3 (white, grey, gold, blue)
+ LPTR TextPal, ptr0
+ lda #32
+ sta t0
+ lda #0
+ jsl PaletteLoad
  rts
 
 ; ---------------------------------------------------------------------------
@@ -835,23 +911,71 @@ BtLoop:
 ; "<Enemy> appears!" / "Enemies appear!"
 BtIntroMessage:
  .ai16
- jsr MsgClear
- lda #SLOT_ENEMY*2
- jsr MsgName
- lda b_flags+(SLOT_ENEMY+1)*2
+ ; count enemies, remember the first two
+ stz t4
+ lda #$FFFF
+ sta bt_temp+2
+ sta bt_temp+4
+ ldx #SLOT_ENEMY*2
+-
+ lda b_flags,x
  and #BF_PRESENT
  beq +
- LPTR StrAndCo, ptr0
- bra ++
-+
- LPTR StrAppears, ptr0
+ lda t4
+ bne ++
+ stx bt_temp+2
 ++
+ cmp #1
+ bne ++
+ stx bt_temp+4
+++
+ inc t4
++
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ jsr MsgClear
+ lda t4
+ cmp #1
+ bne @two
+ lda bt_temp+2
+ jsr MsgName
+ LPTR StrAppears, ptr0
  jsr MsgStr
+ bra @show
+@two:
+ cmp #2
+ bne @many
+ ldx bt_temp+2
+ ldy bt_temp+4
+ lda b_id,x
+ cmp b_id,y
+ beq @many
+ txa
+ jsr MsgName
+ LPTR StrAnd, ptr0
+ jsr MsgStr
+ lda bt_temp+4
+ jsr MsgName
+ LPTR StrAppear, ptr0
+ jsr MsgStr
+ lda bt_msg_len
+ cmp #31
+ bcc @show
+@many:
+ jsr MsgClear
+ LPTR StrEnemies, ptr0
+ jsr MsgStr
+@show:
  jsr MsgShow
  lda #60
  jsr BtWait
  jsr MsgHide
  rts
+StrAnd:     .db " and ", 0
+StrAppear:  .db " appear!", 0
+StrEnemies: .db "Enemies appear!", 0
 
 ; Carry set when the battle is over (bt_result set).
 BtCheckEnd:
@@ -1040,6 +1164,14 @@ BtVictory:
  .ai16
  lda #SONG_VICTORY
  jsl SpcPlaySong
+ ldx #0
+-
+ lda #POSE_VICTORY
+ sta b_pose,x
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
  ; totals
  stz bt_xp_sum
  stz bt_xp_sum+2
@@ -1143,6 +1275,58 @@ BtVictory:
  jsr MsgHide
  rts
 
+; Second line of the level-up message: "HP+11 LP+2 Str+2 Def+1 Mag+1"
+; (zero gains left out).
+BtShowGains:
+ .ai16
+ phx
+ phy
+ lda #2
+ sta t0
+ lda #2
+ sta t1
+ ldy #0
+-
+ lda bt_gain,y
+ beq +
+ phy
+ lda #TEXT_ATTR | $0800
+ sta text_attr
+ tya
+ asl a
+ tax
+ lda.l GainLabels,x
+ sta ptr0
+ lda #^GainLabels
+ sta ptr0+2
+ jsl PrintStr
+ lda #TEXT_ATTR
+ sta text_attr
+ lda #'+'
+ jsl PrintChar
+ ply
+ lda bt_gain,y
+ phy
+ ldx #0
+ jsl PrintNum
+ inc t0
+ ply
++
+ iny
+ iny
+ cpy #10
+ bne -
+ ply
+ plx
+ rts
+GainLabels:
+ .dw StrGHp, 0, StrGLp, 0, StrGStr, 0, StrGDef, 0, StrGMag, 0
+StrGHp:  .db "HP", 0
+StrGLp:  .db "LP", 0
+StrGStr: .db "Str", 0
+StrGDef: .db "Def", 0
+StrGMag: .db "Mag", 0
+
 ; Battler X (party) gains bt_xp_sum; handles level-ups and new arts.
 BtGainXp:
  .ai16
@@ -1178,9 +1362,41 @@ BtGainXp:
  lda chars+CHR_LEVEL,y
  inc a
  sta chars+CHR_LEVEL,y
+ ; remember stats before the level-up
+ lda chars+CHR_MHP,y
+ sta bt_gain
+ lda chars+CHR_MLP,y
+ sta bt_gain+2
+ lda chars+CHR_STR,y
+ sta bt_gain+4
+ lda chars+CHR_DEF,y
+ sta bt_gain+6
+ lda chars+CHR_MAG,y
+ sta bt_gain+8
  phy
  jsr BtApplyLevelStats
  ply
+ ; gains = new - old
+ lda chars+CHR_MHP,y
+ sec
+ sbc bt_gain
+ sta bt_gain
+ lda chars+CHR_MLP,y
+ sec
+ sbc bt_gain+2
+ sta bt_gain+2
+ lda chars+CHR_STR,y
+ sec
+ sbc bt_gain+4
+ sta bt_gain+4
+ lda chars+CHR_DEF,y
+ sec
+ sbc bt_gain+6
+ sta bt_gain+6
+ lda chars+CHR_MAG,y
+ sec
+ sbc bt_gain+8
+ sta bt_gain+8
  ; message
  jsr MsgClear
  lda bt_cur
@@ -1192,6 +1408,7 @@ BtGainXp:
  LPTR StrBang, ptr0
  jsr MsgStr
  jsr MsgShow
+ jsr BtShowGains
  lda #SFX_HEAL
  ldx #0
  jsl SpcSfx
@@ -1376,8 +1593,7 @@ BtWriteBack:
 ; ---------------------------------------------------------------------------
 ; strings
 ; ---------------------------------------------------------------------------
-StrAppears:  .db " attacks!", 0
-StrAndCo:    .db " and friends attack!", 0
+StrAppears:  .db " appears!", 0
 StrVictory:  .db "Victory!", 0
 StrGot:      .db "Got ", 0
 StrXpAnd:    .db " XP and ", 0

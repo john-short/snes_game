@@ -11,6 +11,9 @@ m_lx:        .res 2      ; list cursor column
 m_ly:        .res 2      ; list first row
 m_lw:        .res 2      ; list width (for clearing)
 m_vis:       .res 2      ; visible rows
+m_pitch:     .res 2      ; list row pitch in tiles (1 or 2)
+m_desch:     .res 2      ; rows cleared in the description window
+m_empty:     .res 2      ; message shown by an empty list (bank $83 string, 0 = none)
 m_draw:      .res 2      ; row draw callback (bank $83): A = index, t1 = row
 m_moved:     .res 2      ; cursor moved callback (0 none)
 m_mcur:      .res 2      ; BG3 cursor position col | row<<8 (0 none)

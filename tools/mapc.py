@@ -47,6 +47,13 @@ class MapError(Exception):
     pass
 
 
+def enc_sym(v):
+    """encounter group: number, ENC_ symbol or bare group name"""
+    if v.isdigit() or v.startswith('ENC_'):
+        return v
+    return 'ENC_' + v.upper()
+
+
 def rle(data):
     out = bytearray()
     i = 0
@@ -234,7 +241,7 @@ def compile_map(path, autotile=None):
     fl = 0
     for f in ' '.join(s.get('flags', [''])).split():
         fl |= {'encall': 1, 'save': 2}[f]
-    a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {s.get("encounters", ["0"])[0]}, {fl}')
+    a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {enc_sym(s.get("encounters", ["0"])[0])}, {fl}')
     a.append(f' .dl {lab}_rle, {lab}_npcs, {lab}_warps, {lab}_trigs, {lab}_signs')
     init = s.get('init', [None])[0]
     a.append(f' .dw {("SCR_" + init) if init else 0}')

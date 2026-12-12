@@ -80,23 +80,49 @@ BtDrawSprites:
  lda #1
  jsl OamPut
 @nocursor:
+ ; marker over the member choosing a command
+ ldx bt_active
+ bmi @nomark
+ lda b_x,x
+ sec
+ sbc #8
+ sta t0
+ lda bt_frame
+ lsr a
+ lsr a
+ lsr a
+ and #$0003
+ cmp #3
+ bne +
+ lda #1
++
+ clc
+ adc b_y,x
+ sec
+ sbc #26
+ sta t1
+ lda #OBJ_MARK | (PAL_UI << 9) | $3000
+ sta t2
+ lda #1
+ jsl OamPut
+@nomark:
  jsr BtDrawPopups
  jsr BtDrawFx
- ; party
- ldx #0
+ ; party, front row (last slot) first so it overlaps the row behind
+ ldx #NB_PARTY*2-2
 -
  lda b_flags,x
  and #BF_PRESENT
  beq +
  jsr BtDrawMember
 +
- inx
- inx
- cpx #NB_PARTY*2
- bne -
+ dex
+ dex
+ bpl -
  rts
 
-; Draw party member X (16x24 from its field sheet).
+; Draw party member X: 32x32 battle sprite as four 16x16 OBJ tiles
+; (slot tiles slot*4 + {0, 2, 32, 34}). Feet at b_y + 23.
 BtDrawMember:
  .ai16
  lda b_blink,x
@@ -106,23 +132,38 @@ BtDrawMember:
  beq +
  rts
 +
- lda b_pose,x
+ jsr BtMemberPose
  cmp b_upl,x
  beq +
  sta b_upl,x
  jsr BtUploadMemberFrame
 +
+ stz t5                  ; shake offset
+ lda b_hit,x
+ beq +
+ dec b_hit,x
+ and #$0002
+ beq ++
+ lda #2
+ sta t5
+ bra +
+++
+ lda #-2
+ sta t5
++
  lda b_x,x
  sec
- sbc #8
+ sbc #16
  clc
  adc b_offx,x
+ clc
+ adc t5
  sta t0
  lda b_y,x
- sta t4
- dec a
+ sec
+ sbc #9
  sta t1
- ; palette from the sprite sheet table (entry +3)
+ ; palette from the sprite sheet table (entry +3); red flash uses PAL_HURT
  phx
  lda b_tile,x
  asl a
@@ -130,66 +171,116 @@ BtDrawMember:
  tax
  lda.l SpriteSheetTable+3,x
  and #$0007
+ plx
+ pha
+ lda b_hit,x
+ cmp #8
+ bcc +
+ pla
+ lda #PAL_HURT
+ pha
++
+ pla
  xba
  asl a
  ora #$2000              ; priority 2
  sta t3
- plx
- ; KO: show the sheet's "down" stand frame lying low and dark? Simply tint by palette 6? keep palette
- txa                     ; slot tile = slot*2
+ txa                     ; slot tile = slot*4
+ asl a
  ora t3
  sta t2
  lda #1
  jsl OamPut
- lda t4
- clc
- adc #15
- sta t1
- txa
- clc
- adc #32
- ora t3
- sta t2
- lda #0
- jsl OamPut
  lda t0
  clc
- adc #8
+ adc #16
  sta t0
  inc t2
- lda #0
+ inc t2
+ lda #1
+ jsl OamPut
+ lda t1
+ clc
+ adc #16
+ sta t1
+ lda t2
+ clc
+ adc #32
+ sta t2
+ lda #1
+ jsl OamPut
+ lda t0
+ sec
+ sbc #16
+ sta t0
+ dec t2
+ dec t2
+ lda #1
  jsl OamPut
  rts
 
-; Queue party member X's current frame (3 rows of 2 tiles) into OBJ slot X/2.
+; A = frame to show for member X: hurt while reacting to a hit, lying when
+; knocked out, kneeling when below 1/4 HP and idle, else b_pose.
+BtMemberPose:
+ .ai16
+ lda b_hit,x
+ beq +
+ lda #POSE_HURT
+ rts
++
+ lda b_flags,x
+ and #BF_ALIVE
+ bne +
+ lda #POSE_KO
+ rts
++
+ lda b_pose,x
+ bne +
+ lda b_buff,x
+ and #BU_GUARD
+ beq ++
+ lda #POSE_GUARD
+ rts
+++
+ lda b_mhp,x
+ lsr a
+ lsr a
+ cmp b_hp,x
+ bcc +
+ beq +
+ lda #POSE_WEAK
+ rts
++
+ lda b_pose,x
+ rts
+
+; Queue party member X's current battle frame (4 rows of 4 tiles) into its
+; OBJ slot (tile slot*4).
 BtUploadMemberFrame:
  .ai16
  phx
- lda b_tile,x
- asl a
- asl a
- tax
- lda.l SpriteSheetTable,x
- sta t2
- lda.l SpriteSheetTable+1,x
- sta t2+1
- lda 1,s
- tax
- lda b_pose,x
- asl a
- asl a
- asl a
- asl a
- asl a
- asl a
- sta t6
- asl a
+ lda b_id,x
+ and #$0003
+ tay
+ lda #BattlePartyChr & $FFFF
+-
+ dey
+ bmi +
  clc
- adc t6                  ; *192
+ adc #BP_CHAR_SIZE
+ bra -
++
+ sta t2
+ lda b_upl,x
+ xba
+ asl a                   ; *512
  clc
  adc t2
  sta t2
- txa                     ; slot*2 = first tile
+ lda #^BattlePartyChr
+ sta t3
+ txa                     ; slot*2 -> tile slot*4 -> word addr *16
+ asl a
  asl a
  asl a
  asl a
@@ -197,7 +288,7 @@ BtUploadMemberFrame:
  clc
  adc #VRAM_OBJ_TILES
  sta t6
- ldx #3
+ ldx #4
 @row:
  lda t6
  sta dmaq_arg_vaddr
@@ -207,12 +298,12 @@ BtUploadMemberFrame:
  lda t3
  sta dmaq_arg_src+2
  A16
- lda #64
+ lda #128
  sta dmaq_arg_len
  jsl DmaQueueVram
  lda t2
  clc
- adc #64
+ adc #128
  sta t2
  lda t6
  clc
@@ -266,7 +357,7 @@ BtShowNumberOn:
  sta pop_x,x
  lda t1
  clc
- adc #8
+ adc #4
  sta pop_y,x
  lda bt_dmg
  sta pop_val,x
@@ -291,20 +382,31 @@ BtDrawPopups:
  jmp @next
 +
  dec pop_t,x
- ; rise for the first frames
- cmp #42
+ ; bounce: offset from a table for the first 16 frames
+ eor #$FFFF
+ sec
+ adc #50                 ; age = 50 - t
+ cmp #16
  bcc +
- dec pop_y,x
+ lda #15
 +
- lda pop_y,x
+ phx
+ tax
+ lda.l PopBounce,x
+ plx
+ and #$00FF
+ eor #$FFFF
+ sec
+ adc pop_y,x             ; y = pop_y - bounce
  sta t1
+ sta t4
  lda pop_val,x
  cmp #$FFFF
  bne @digits
- ; MISS: 3 tiles M I S S
+ ; MISS: M I S S
  lda pop_x,x
  sec
- sbc #14
+ sbc #16
  sta t0
  lda #OBJ_MISS
  jsr @tile
@@ -336,20 +438,13 @@ BtDrawPopups:
  sec
  sbc t6
  sta t0
- lda pop_y,x
+ lda t4
  sta t1
 -
  pla
  clc
  adc #OBJ_DIGIT0
- ora pop_pal,x
- sta t2
- lda #0
- jsl OamPut
- lda t0
- clc
- adc #8
- sta t0
+ jsr @tile
  dec t5
  bne -
 @next:
@@ -360,18 +455,34 @@ BtDrawPopups:
  jmp @p
 +
  rts
+; tile A (top) and A+16 (bottom) at (t0, t4); t0 += 8
 @tile:
  ora pop_pal,x
  sta t2
  phx
+ lda t4
+ sta t1
+ lda #0
+ jsl OamPut
+ lda t2
+ clc
+ adc #16
+ sta t2
+ lda t4
+ clc
+ adc #8
+ sta t1
  lda #0
  jsl OamPut
  plx
  lda t0
  clc
- adc #7
+ adc #8
  sta t0
  rts
+
+PopBounce:
+ .db 0, 5, 9, 12, 13, 13, 12, 9, 5, 0, 3, 4, 4, 3, 0, 0
 
 ; Clear all popups.
 BtClearPopups:
@@ -509,12 +620,33 @@ BtUpdateEnemyPals:
  jsr BtEraseEnemy
  bra @next
 +
- ; fade level = (24 - t) clamp
+ ; death: white flash (t 32-25), then darken while rows vanish from the top
+ lda b_fade,x
+ cmp #25
+ bcc +
+ eor #$FFFF
+ sec
+ adc #32                 ; 32 - t
+ asl a
+ asl a
+ sta t5
+ jsr BtWhitenEnemyPal
+ bra @next
++
+ eor #$FFFF
+ sec
+ adc #24                 ; 24 - t (0..23)
+ sta t5
+ jsr BtFadeEnemyPal
+ lda b_fade,x
+ and #$0003
+ bne @next
  lda #24
  sec
  sbc b_fade,x
- sta t5
- jsr BtFadeEnemyPal
+ lsr a
+ lsr a                   ; row (0..5)
+ jsr BtEraseEnemyRow
  bra @next
 @noflash_fade:
  lda b_flash,x
@@ -725,10 +857,55 @@ BtEraseEnemy:
  plx
  rts
 
+; Erase tilemap row A of enemy X (its own palette entries only).
+BtEraseEnemyRow:
+ .ai16
+ cmp b_h,x
+ bcc +
+ rts
++
+ phx
+ clc
+ adc b_ty,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc b_tx,x
+ asl a
+ sta t3
+ txa
+ lsr a
+ sec
+ sbc #SLOT_ENEMY-1
+ xba
+ asl a
+ asl a
+ sta t6
+ ldy b_w,x
+ ldx t3
+-
+ lda.l BT_BG1MAP,x
+ and #$1C00
+ cmp t6
+ bne +
+ lda #0
+ sta.l BT_BG1MAP,x
++
+ inx
+ inx
+ dey
+ bne -
+ jsr BtQueueBg1
+ plx
+ rts
+
 ; Start the death fade of enemy X.
 BtKillEnemy:
  .ai16
- lda #24
+ lda #32
  sta b_fade,x
  stz b_flash,x
  lda #SFX_HIT
@@ -754,6 +931,23 @@ BtDrawStatus:
  lda #8
  sta t3
  jsl DrawWindow
+ ; gold column headers
+ lda #TEXT_ATTR | $0800
+ sta text_attr
+ lda #21
+ sta t1
+ lda #17
+ sta t0
+ lda #'H'
+ jsl PrintChar
+ lda #'P'
+ jsl PrintChar
+ lda #25
+ sta t0
+ lda #'L'
+ jsl PrintChar
+ lda #'P'
+ jsl PrintChar
  ldx #0
 @m:
  lda b_flags,x
@@ -761,17 +955,26 @@ BtDrawStatus:
  bne +
  jmp @next
 +
- ; row = 21 + slot
+ ; row = 22 + slot
  txa
  lsr a
  clc
- adc #21
+ adc #22
  sta t1
- lda #9
- sta t0
- ; highlight the member choosing a command
+ ; active member: gold marker + gold name
  lda #TEXT_ATTR
  sta text_attr
+ cpx bt_active
+ bne +
+ lda #9
+ sta t0
+ lda #TEXT_ATTR | $0800
+ sta text_attr
+ lda #TILE_RARROW + $20     ; PrintChar subtracts $20
+ jsl PrintChar
++
+ lda #10
+ sta t0
  lda b_flags,x
  and #BF_ALIVE
  bne +
@@ -783,23 +986,29 @@ BtDrawStatus:
  jsr BtCharNamePtr
  jsl PrintStr
  plx
- ; HP cur/max
- lda #15
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ lda #TEXT_ATTR
+ sta text_attr
++
+ ; HP cur/max ("cur" right-aligned, "max" left-aligned)
+ lda #16
  sta t0
  lda b_hp,x
  phx
- ldx #4
+ ldx #3
  jsl PrintNum
  plx
  lda #'/'
  jsl PrintChar
  lda b_mhp,x
  phx
- ldx #4
+ ldx #0
  jsl PrintNum
  plx
  ; LP
- lda #26
+ lda #24
  sta t0
  lda b_lp,x
  phx
@@ -807,7 +1016,7 @@ BtDrawStatus:
  jsl PrintNum
  plx
  ; status marker
- lda #30
+ lda #29
  sta t0
  lda #' '
  sta t6
@@ -863,6 +1072,18 @@ CharNames:
  .db "Osk", 0, 0, 0, 0, 0
  .db "Pell", 0, 0, 0, 0
  .db "Tamsin", 0, 0
+
+; Clear the command box area (outside command input).
+BtHideCommandBox:
+ .ai16
+ stz t0
+ lda #20
+ sta t1
+ lda #8
+ sta t2
+ sta t3
+ jsl Bg3ClearRect
+ rts
 
 BtDrawCommandBox:
  .ai16
