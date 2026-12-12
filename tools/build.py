@@ -18,6 +18,10 @@ def run(*args):
 def main():
     os.makedirs(os.path.join(B, 'gfx'), exist_ok=True)
     run(PY, 'tools/art/font.py', 'build/gfx/font.chr')
+    os.makedirs(os.path.join(B, 'audio'), exist_ok=True)
+    run(PY, 'tools/asm/asm.py', 'src/audio/driver.asm', '-o', 'build/audio/driver.bin',
+        '--map', 'raw', '--base', '0x400', '--sym', 'build/audio/driver.sym')
+    run(PY, 'tools/audio/soundbank.py')
     run(PY, 'tools/asm/asm.py', 'src/main.asm', '-o', 'build/lantern.sfc', '--size', '2M',
         '--fix-checksum', '--sym', 'build/lantern.sym', '--list', 'build/lantern.lst',
         '-I', 'build', '-I', 'src')

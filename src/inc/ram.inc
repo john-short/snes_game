@@ -88,3 +88,8 @@ num_buf:       .res 6
 num_len:       .res 2
 div_save:      .res 6
 .endv
+
+.virtual $0110
+spc_seq:       .res 2
+spc_song:      .res 2
+.endv

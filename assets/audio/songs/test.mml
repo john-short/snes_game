@@ -1,0 +1,12 @@
+#title Test
+#tempo 120
+#echo 2 40 30
+#ch 1
+@piano v110 p10 o4 l4 E1
+L c d e f g a b > c <
+#ch 2
+@bass v100 o2 l2
+L c c g g
+#ch 3
+@strings v60 p6 o4 l1
+L e g

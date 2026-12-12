@@ -55,6 +55,9 @@ GameMain:
  lda #12345
  ldx #6
  jsl PrintNum
+ jsl SpcBoot
+ lda #SONG_TEST
+ jsl SpcPlaySong
  jsl FadeIn
 @loop:
  jsl WaitFrame

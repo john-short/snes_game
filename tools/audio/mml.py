@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""MML music compiler for the LANTERN SEA sound driver.
+
+Song file syntax
+  ; comment
+  #title Name            #tempo 120 (bpm)        #echo delay feedback volume
+  #def NAME text         (text macro, used as {NAME})
+  #ch N                  start channel N (1-8)
+Channel commands
+  c d e f g a b [+|#|-][len][.]   note        r[len]  rest     ^[len]  tie
+  o4 > <  octave       l8 default length       q7 gate (1-8)
+  @name   instrument   v100 volume (0-127)     p10 pan (0 left .. 20 right)
+  t120    tempo        k-2 transpose            y4 detune
+  V20,12  vibrato depth,rate    V0 off          E1/E0 echo on/off
+  [ ... ]3  loop        L  song loop point
+Lengths: 1 2 4 8 16 32 (whole = 192 ticks), 3/6/12/24 triplets, dots allowed.
+"""
+
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+WHOLE = 192
+NOTE_BASE = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
+
+
+class MMLError(Exception):
+    pass
+
+
+def tempo_byte(bpm):
+    v = round(bpm * 48 / 60 / 200 * 256)
+    if not 1 <= v <= 255:
+        raise MMLError(f'tempo {bpm} out of range')
+    return v
+
+
+class Track:
+    """Compiles one channel's MML into a list of byte values and label refs."""
+
+    def __init__(self, text, inst_names, name='?'):
+        self.text = text
+        self.inst = {n: i for i, n in enumerate(inst_names)}
+        self.name = name
+        self.out = []          # ints or ('ref', label)
+        self.labels = {}
+        self.pos = 0
+        self.octave = 4
+        self.deflen = WHOLE // 8
+        self.cur_dur = None
+        self.loop_stack = []
+        self.loop_point = None
+
+    def err(self, msg):
+        line = self.text.count('\n', 0, self.pos) + 1
+        raise MMLError(f'{self.name} line {line}: {msg}')
+
+    def peek(self):
+        return self.text[self.pos] if self.pos < len(self.text) else ''
+
+    def number(self, signed=False, required=True):
+        m = re.compile(r'-?\d+' if signed else r'\d+').match(self.text, self.pos)
+        if not m:
+            if required:
+                self.err('number expected')
+            return None
+        self.pos = m.end()
+        return int(m.group())
+
+    def length(self):
+        n = self.number(required=False)
+        if n is None:
+            ticks = self.deflen
+        else:
+            if WHOLE % n:
+                self.err(f'bad length {n}')
+            ticks = WHOLE // n
+        add = ticks
+        while self.peek() == '.':
+            self.pos += 1
+            add //= 2
+            ticks += add
+        return ticks
+
+    def emit_timed(self, code, ticks, tie_code=0xE1):
+        first = True
+        while ticks > 0:
+            d = min(ticks, 127)
+            if d != self.cur_dur:
+                self.out.append(d)
+                self.cur_dur = d
+            self.out.append(code if first else tie_code)
+            first = False
+            ticks -= d
+
+    def compile(self):
+        t = self.text
+        while self.pos < len(t):
+            c = t[self.pos]
+            if c.isspace() or c == '|':
+                self.pos += 1
+                continue
+            if c == ';':
+                while self.pos < len(t) and t[self.pos] != '\n':
+                    self.pos += 1
+                continue
+            self.pos += 1
+            lc = c.lower() if c not in 'EVL' else c
+            if lc in NOTE_BASE:
+                n = NOTE_BASE[lc]
+                while self.peek() in ('+', '#', '-'):
+                    n += -1 if self.peek() == '-' else 1
+                    self.pos += 1
+                note = self.octave * 12 + n
+                if not 0 <= note < 96:
+                    self.err('note out of range')
+                self.emit_timed(0x80 + note, self.length())
+            elif lc == 'r':
+                self.emit_timed(0xE0, self.length(), 0xE0)
+            elif lc == '^':
+                self.emit_timed(0xE1, self.length())
+            elif lc == 'o':
+                self.octave = self.number()
+            elif c == '>':
+                self.octave += 1
+            elif c == '<':
+                self.octave -= 1
+            elif lc == 'l':
+                self.deflen = self.length()
+            elif lc == 'q':
+                self.out += [0xEE, self.number()]
+            elif c == '@':
+                m = re.compile(r'[A-Za-z_]\w*|\d+').match(t, self.pos)
+                if not m:
+                    self.err('instrument name expected')
+                self.pos = m.end()
+                name = m.group()
+                idx = int(name) if name.isdigit() else self.inst.get(name)
+                if idx is None:
+                    self.err(f'unknown instrument {name}')
+                self.out += [0xE2, idx]
+            elif lc == 'v':
+                self.out += [0xE3, min(127, self.number())]
+            elif lc == 'p':
+                self.out += [0xE4, max(0, min(20, self.number()))]
+            elif lc == 't':
+                self.out += [0xE5, tempo_byte(self.number())]
+            elif lc == 'k':
+                self.out += [0xED, self.number(signed=True) & 0xFF]
+            elif lc == 'y':
+                self.out += [0xF1, self.number(signed=True) & 0xFF]
+            elif c == 'E':
+                self.out += [0xEF, self.number()]
+            elif c == 'V':
+                d = self.number()
+                if d == 0:
+                    self.out.append(0xEC)
+                else:
+                    if self.peek() != ',':
+                        self.err('V depth,rate')
+                    self.pos += 1
+                    self.out += [0xEB, d, self.number()]
+            elif c == '[':
+                self.out += [0xE6, None]
+                self.loop_stack.append((len(self.out) - 1, self.cur_dur))
+                if len(self.loop_stack) > 2:
+                    self.err('loops nest at most 2 deep')
+            elif c == ']':
+                if not self.loop_stack:
+                    self.err('] without [')
+                idx, dur_at_start = self.loop_stack.pop()
+                n = self.number(required=False) or 2
+                self.out[idx] = n
+                self.out.append(0xE7)
+                # duration state after a loop is ambiguous; force re-emit
+                self.cur_dur = None
+            elif c == 'L':
+                self.loop_point = len(self.out)
+                self.cur_dur = None
+            else:
+                self.err(f'unexpected {c!r}')
+        if self.loop_stack:
+            self.err('unclosed [')
+        return self
+
+
+def parse_song(text, inst_names, name='song'):
+    defs = {}
+    meta = {'tempo': 120, 'echo': (0, 0, 0), 'title': name}
+    channels = {}
+    cur = None
+    for raw in text.split('\n'):
+        line = raw.split(';', 1)[0].rstrip() if not raw.lstrip().startswith('#def') else raw.rstrip()
+        s = line.strip()
+        if s.startswith('#'):
+            parts = s[1:].split(None, 1)
+            key = parts[0].lower()
+            arg = parts[1] if len(parts) > 1 else ''
+            if key == 'def':
+                k, v = arg.split(None, 1)
+                defs[k] = v
+            elif key == 'tempo':
+                meta['tempo'] = int(arg)
+            elif key == 'echo':
+                meta['echo'] = tuple(int(x) for x in arg.split())
+            elif key == 'title':
+                meta['title'] = arg
+            elif key == 'ch':
+                cur = int(arg)
+                channels.setdefault(cur, [])
+            else:
+                raise MMLError(f'unknown directive #{key}')
+            continue
+        if cur is not None:
+            channels[cur].append(line)
+    # expand macros (repeat until stable)
+    out = {}
+    for ch, lines in channels.items():
+        body = '\n'.join(lines)
+        for _ in range(10):
+            new = re.sub(r'\{(\w+)\}', lambda m: defs[m.group(1)], body)
+            if new == body:
+                break
+            body = new
+        out[ch] = body
+    return meta, out
+
+
+def compile_song(text, inst_names, base, name='song'):
+    meta, chans = parse_song(text, inst_names, name)
+    header = bytearray(6 + 16)
+    header[0] = tempo_byte(meta['tempo'])
+    d, fb, vol = meta['echo']
+    header[1] = d
+    header[2] = fb & 0xFF
+    header[3] = vol & 0xFF
+    body = bytearray()
+    for ch in range(1, 9):
+        if ch not in chans:
+            continue
+        tr = Track(chans[ch], inst_names, f'{name} ch{ch}').compile()
+        start = base + len(header) + len(body)
+        data = [0x00 if v is None else v for v in tr.out]
+        if tr.loop_point is not None:
+            data += [0xE8, (start + tr.loop_point) & 0xFF, (start + tr.loop_point) >> 8]
+        else:
+            data.append(0x00)
+        body += bytes(data)
+        header[6 + (ch - 1) * 2] = start & 0xFF
+        header[7 + (ch - 1) * 2] = start >> 8
+    return bytes(header + body), meta
+
+
+def compile_sfx_file(text, inst_names):
+    """Returns list of (name, track bytes) from '#sfx name' sections."""
+    sfx = []
+    cur = None
+    buf = []
+    for raw in text.split('\n') + ['#sfx __end']:
+        s = raw.split(';', 1)[0].strip()
+        if s.startswith('#sfx'):
+            if cur is not None:
+                tr = Track('\n'.join(buf), inst_names, cur).compile()
+                if tr.loop_point is not None:
+                    raise MMLError('sfx cannot loop')
+                sfx.append((cur, bytes([0 if v is None else v for v in tr.out] + [0x00])))
+            cur = s.split(None, 1)[1]
+            buf = []
+        elif cur is not None:
+            buf.append(s)
+    return sfx

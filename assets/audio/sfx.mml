@@ -1,0 +1,21 @@
+; sound effects (played on voices 7/8 at fixed tempo)
+#sfx cursor
+@square v70 o6 l32 q8 c g
+#sfx confirm
+@square v80 o6 l32 q8 e g > c
+#sfx cancel
+@square v70 o5 l32 q8 g e c
+#sfx step
+@hihat v40 o4 l32 c
+#sfx hit
+@snare v110 o4 l16 c
+#sfx miss
+@hihat v80 o5 l16 c
+#sfx heal
+@bell v80 o5 l32 c e g > c e g
+#sfx door
+@tom v90 o3 l16 c < g
+#sfx chest
+@marimba v90 o5 l32 c e g > c4
+#sfx magic
+@bell v90 o6 l32 c < a f d c < a f

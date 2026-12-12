@@ -6,6 +6,7 @@
 .include "inc/macros.inc"
 .include "inc/ram.inc"
 .include "inc/vram.inc"
+.include "audio/audio.inc"
 
 ; ---------------- bank $80: core engine ----------------
 .org $808000
@@ -14,12 +15,15 @@
 .include "core/util.asm"
 .include "core/text.asm"
 .include "game/main.asm"
+.include "audio/spc.asm"
 
 ; ---------------- data banks ----------------
 .org $908000
 FontChr:
 .incbin "gfx/font.chr"
 FontChrEnd:
+
+.include "audio/audio_data.asm"
 
 ; ---------------- header + vectors ----------------
 .org $80FFC0
