@@ -306,10 +306,11 @@ OpSfx:
  rts
 OpWait:
  jsr ScrFetch
- sta t5
 -
+ pha                    ; (ScriptFrame clobbers the temporaries)
  jsl ScriptFrame
- dec t5
+ pla
+ dec a
  bne -
  clc
  rts
@@ -377,29 +378,37 @@ ScrActor:
  rts
 OpMove:                ; actor, dirs..., $FF
  jsr ScrActor
- stx t6
+ phx                    ; actor index (ScriptFrame clobbers the temporaries)
 @next:
  jsr ScrFetch
  cmp #$FF
  beq @done
  cmp #$10
  bcs @face              ; $10-$13 = turn without moving
- ldx t6
+ tay
+ lda 1,s
+ tax
+ tya
  jsl ActorTryMove
  bcs @next              ; blocked: skip the step
 @walk:
  jsl ScriptFrame
- ldx t6
+ lda 1,s
+ tax
  jsl ActorStep
  bcc @walk
  bra @next
 @face:
  and #$0003
- ldx t6
+ tay
+ lda 1,s
+ tax
+ tya
  sta actor_dir,x
  jsr ActorSetFrame
  bra @next
 @done:
+ plx
  clc
  rts
 OpFace:
@@ -723,7 +732,7 @@ TextWaitConfirm:
  lda #TILE_WIN_C
 @draw:
  ora #TEXT_ATTR
- ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-3)*2
+ ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-2)*2
  sta bg3_buf,x
  A8
  lda #1
@@ -734,7 +743,7 @@ TextWaitConfirm:
  and #PAD_A | PAD_B
  beq @wait
  lda #TILE_WIN_C | TEXT_ATTR
- ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-3)*2
+ ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-2)*2
  sta bg3_buf,x
  A8
  lda #1

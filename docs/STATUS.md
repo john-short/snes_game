@@ -21,13 +21,32 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Shops (buy/sell with quantity), inns.
 - Title screen (dusk lighthouse art, logo, animated palette), New Game / Continue,
   game over screen with Continue.
+- Chapter 1, Brindle Isle (about 45-75 min): prologue, Mira's house, the village
+  (48x40, inn, shop, chapel, two houses, harbour), the dead lighthouse (3 floors),
+  Gull Cave (3 floors, lantern shrine with heal + save, random encounters) and the
+  Hermit King's den (boss, Hob's Journal). Songs: village, home, lighthouse, cave.
+  Played start to the cave mouth in snes9x with tools/emu/nav.py; the boss was
+  checked with a test build (LS_LEVEL) and balanced with tools/data/balance.py.
 
 ## Not started
-- Story content: 8 chapters of maps, tilesets, scripts and music (8-15 h target).
-  Only a test village exists (it has temporary test hooks: shop, inn, save, battle).
+- Chapters 2-8 (maps, tilesets, scripts and music). Leaving Gull Cave shows a
+  temporary "End of Chapter 1" line until the world map exists.
 - Ending and credits.
 
-## Testing hooks (test village only, removed when Brindle replaces it)
+## Testing tools
+- `LS_START=map,x,y,dir python3 tools/build.py` starts a new game anywhere;
+  `LS_LEVEL=n` starts every character at level n. Both are for test builds only:
+  a plain build starts at the prologue at level 1.
+- `tools/maps/reach.py` (run by the build) fails the build when a warp, trigger,
+  chest, sign or NPC cannot be reached from where the player enters a map.
+- `tools/data/balance.py` simulates battles with the ROM's formulas (win rate, HP
+  left, rounds, tonics) per encounter group and level; `--attack-only` matches
+  A-mashing. Chapter 1 targets: Brindle at L1-3, Gull Cave at L3-5 (each fight
+  costs a solo Mira 25-50% HP), Hermit King at L4-5 (97-100% with Mend/tonics,
+  about 12-14 rounds; A-mashing without healing loses).
+- `tools/emu/nav.py`: BFS walker for scripted playtests (goto, talk, finish).
+
+## Testing hooks (test village; no longer reachable from New Game)
 - Random encounters: the tall-grass patch west of the start (rows 12-13) uses the
   `brindle` encounter group; a battle starts every 12-31 steps on it. To force one
   from a script, write `enc_counter` = 1 before a step.
@@ -64,7 +83,11 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Known weaknesses
 - Many enemies face the viewer instead of the party; humanoid enemies (soldiers,
   proctors) have flat, featureless faces; the Hermit King's shell reads poorly.
-- Balance has not been simulated yet.
+- Balance is simulated for Chapter 1 only. Mira is solo for the whole chapter,
+  so cave fights hurt; reviewers should judge whether it feels too punishing.
+- Gull Cave floors are plain (flat floor, scattered shells and pebbles); the boss
+  is shown on the map as a small shell-heap sprite, not a large set piece.
+- Chapter 1 songs have only been checked by compile metrics, not by ear.
 - Status box rows in battle are still 8 px apart (the box has room for a header
   plus 4 rows only).
 - Window gradient is screen-wide (top windows lighter than bottom ones), not per

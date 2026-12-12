@@ -56,16 +56,18 @@ def char_stats(ci, lv):
 
 def char_init(ci):
     name, base, growth, weapon, armour = G.CHARACTERS[ci]
-    hp, lp, st, df, mg, rs, ag, lk = base
+    # test builds only: LS_LEVEL=n starts every character at level n
+    lv = int(os.environ.get('LS_LEVEL') or 1)
+    hp, lp, st, df, mg, rs, ag, lk = char_stats(ci, lv)
     rec = bytearray(64)
-    struct.pack_into('<H', rec, 0, 1)
-    struct.pack_into('<I', rec, 2, 0)
+    struct.pack_into('<H', rec, 0, lv)
+    struct.pack_into('<I', rec, 2, G.xp_for_level(lv))
     struct.pack_into('<HHHHHHHHHHH', rec, 6, hp, hp, lp, lp, st, df, mg, rs, ag, lk, 0)
     rec[26] = G.item_id(weapon)
     rec[27] = G.item_id(armour)
     mask = 0
     for i, a in enumerate(G.ARTS):
-        if a[6] == ci and a[7] <= 1:
+        if a[6] == ci and a[7] <= lv:
             mask |= 1 << i
     struct.pack_into('<I', rec, 30, mask)
     return bytes(rec)

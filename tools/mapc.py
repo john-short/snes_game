@@ -123,9 +123,12 @@ def cond(tokens, where):
         return '0'
     if len(tokens) != 2 or tokens[0] not in ('if', 'unless'):
         raise MapError(f'{where}: bad condition {tokens}')
+    flag = tokens[1]
+    if not (flag.startswith('F_') or flag[0].isdigit()):
+        flag = 'F_' + flag                 # script flag symbols are F_<NAME>
     if tokens[0] == 'if':
-        return f'{tokens[1]}'
-    return f'{tokens[1]} | $8000'
+        return flag
+    return f'{flag} | $8000'
 
 
 # terrain joins: a terrain treats these legend names as 'same' when auto-tiling

@@ -236,6 +236,12 @@ MemCopyLong:
 FadeIn:
  php
  A8
+ lda inidisp_shadow
+ cmp #$0F
+ bne +
+ plp                     ; already fully lit (a script faded in early)
+ rtl
++
  lda #$00
 -
  sta inidisp_shadow

@@ -1,0 +1,39 @@
+#title Brindle
+; Brindle village. G major, 6/8. Flute tune over guitar arpeggios and pizzicato bass.
+#tempo 100
+#echo 2 30 28
+#def GG < g > d g b g d
+#def GC c g > c e c < g
+#def GD < a > d f+ a f+ d
+#def GE < b > e g b g e
+#def GA < a > c e a e c
+#ch 1
+@flute v92 p9 o5 l8 E1 V14,6
+r2.
+L
+d4 g b4 a | g4 d e4 d | c4 e g4 f+ | e4. d4. |
+d4 g b4 > d < | > c4 < b a4 g | a4 b g4 e | f+4. g4. |
+b4 > d e4 d < | b4 g a4. | > c4 < a b4 g | e4. f+4. |
+g4 b > d4 c < | b4 a g4 e | d4 g f+4 a | g2. |
+#ch 2
+@guitar v64 p13 o4 l8 E1
+{GG}
+L
+{GG} {GG} {GC} {GD} {GG} {GC} {GA} {GD}
+{GE} {GG} {GA} {GD} {GG} {GE} {GD} {GG}
+#ch 3
+@pizz v86 p8 o3 l4.
+g d
+L
+g d g d c g d a | g d c g < a > e d a |
+e b g d < a > e d a | g d e b d a g d
+#ch 4
+@strings v36 p5 o4 l2. E1
+r
+L
+b b > c < a b > c < a a | g b a f+ b g a b
+#ch 5
+@hihat v34 p12 o4 l8
+r2.
+L
+[ r c c r c c ]16

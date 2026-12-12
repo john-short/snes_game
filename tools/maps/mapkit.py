@@ -6,7 +6,7 @@ assigned automatically when the file is written."""
 import os
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-CHARS = ('.,:;!=+*#%&@$?/\\|-_~^<>()[]{}0123456789'
+CHARS = ('.,:;!=+*%&@$?/\\|-_~^<>()[]{}0123456789'
          'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
          '¡¢£¤¥¦§¨©ª«¬®¯°'
          '±²³´µ¶·¸¹º»¼½¾¿'

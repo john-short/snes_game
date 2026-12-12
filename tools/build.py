@@ -32,9 +32,15 @@ def main():
     run(PY, 'tools/art/lantern.py')
     run(PY, 'tools/art/battle_party.py')
     run(PY, 'tools/data/datac.py')
+    run(PY, 'tools/maps/ch1.py')
     run(PY, 'tools/mapc.py', '--evt')
+    # new-game start position (override for testing: LS_START=map,x,y,dir)
+    smap, sx, sy, sd = (os.environ.get('LS_START') or 'prologue,7,7,0').split(',')
+    with open(os.path.join(B, 'start.inc'), 'w') as f:
+        f.write(f'START_MAP = MAP_{smap.upper()}\nSTART_X = {sx}\nSTART_Y = {sy}\nSTART_DIR = {sd}\n')
     run(PY, 'tools/scriptc.py')
     run(PY, 'tools/mapc.py')
+    run(PY, 'tools/maps/reach.py')
     run(PY, 'tools/asm/asm.py', 'src/main.asm', '-o', 'build/lantern.sfc', '--size', '2M',
         '--fix-checksum', '--sym', 'build/lantern.sym', '--list', 'build/lantern.lst',
         '-I', 'build', '-I', 'src')

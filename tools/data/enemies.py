@@ -80,8 +80,8 @@ ENEMIES = [
     E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 40)),
     E('Tide Eel',     4, 'eel:teal',      (1.2, 1.1, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50)),
     # boss 1
-    E('Hermit King',  5, 'crab_boss:gold', (9.0, 1.2, 1.6, 1.0, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
-      ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(2, 'attack'), (2, 'Pinch'), (2, 'Tidal Rush')], drop=('Shell Charm', 256)),
+    E('Hermit King',  5, 'crab_boss:gold', (2.0, 1.0, 1.1, 0.8, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
+      ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(3, 'attack'), (3, 'Pinch'), (1, 'Bubble Jet'), (1, 'Rally Cry')], drop=('Shell Charm', 256)),
 
     # ---- chapter 2: Dry Flats (lv 4-7) ----
     E('Mudskipper',   5, 'fish:mud',      (1.0, 1.0, 0.9, 0.6, 0.8, 1.2), weak='frost', ai=[(1, 'attack')], drop=('Tonic', 40)),
@@ -210,13 +210,16 @@ FORMATIONS = [
     F('crab1', ['Shore Crab']),
     F('crab2', ['Shore Crab', 'Shore Crab']),
     F('gull2', ['Gull Raider', 'Gull Raider']),
+    F('gull1', ['Gull Raider']),
     F('crab_gull', ['Shore Crab', 'Gull Raider']),
     F('slime_crab', ['Brine Slime', 'Shore Crab']),
-    F('bat3', ['Cave Bat', 'Cave Bat', 'Cave Bat']),
-    F('bat_slime', ['Cave Bat', 'Brine Slime', 'Cave Bat']),
+    F('bat3', ['Cave Bat', 'Cave Bat']),
+    F('bat_slime', ['Cave Bat', 'Brine Slime']),
     F('jelly2', ['Glow Jelly', 'Glow Jelly']),
     F('eel_jelly', ['Tide Eel', 'Glow Jelly']),
-    F('eel_bat', ['Cave Bat', 'Tide Eel', 'Cave Bat']),
+    F('eel_bat', ['Tide Eel', 'Cave Bat']),
+    F('slime1', ['Brine Slime']),
+    F('eel1', ['Tide Eel']),
     F('hermit_king', ['Hermit King'], boss=True),
     F('flats1', ['Mudskipper', 'Mudskipper']),
     F('flats2', ['Flats Crab', 'Mudskipper']),
@@ -287,8 +290,9 @@ FORMATIONS = [
 # Encounter groups: name -> (backdrop, [formation names]); maps reference a group.
 ENCOUNTER_GROUPS = {
     'none':      ('beach', []),
-    'brindle':   ('beach', ['crab1', 'crab2', 'gull2', 'crab_gull', 'slime_crab']),
-    'gullcave':  ('cave', ['bat3', 'bat_slime', 'jelly2', 'eel_jelly', 'eel_bat', 'slime_crab']),
+    'brindle':   ('beach', ['crab1', 'gull1', 'crab1', 'crab_gull', 'slime1', 'crab2', 'gull2']),
+    'cave_quiet': ('cave', []),               # boss rooms: cave backdrop, no random fights
+    'gullcave':  ('cave', ['bat3', 'bat_slime', 'jelly2', 'eel1', 'eel_bat', 'slime_crab']),
     'flats':     ('flats', ['flats1', 'flats2', 'flats3', 'flats4', 'flats5', 'flats6', 'flats7']),
     'abbey':     ('abbey', ['abbey1', 'abbey2', 'abbey3', 'abbey4', 'abbey5', 'abbey6', 'abbey7']),
     'archive':   ('archive', ['arch1', 'arch2', 'arch3', 'arch4', 'arch5', 'arch6']),

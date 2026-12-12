@@ -1,0 +1,280 @@
+# ---------------------------------------------------------------------------
+# Chapter 1: Brindle Isle
+# Flags: WOKE NOTE RHEE_GIFT LAMP_SEEN TRAPDOOR HERMIT_DEAD JOURNAL
+# ---------------------------------------------------------------------------
+
+# ---- prologue (black map, player hidden) ----
+script p_prologue
+  hide player
+  fadein
+  wait 40
+  text "Every island in the Lantern Sea keeps a light.\pAnd every light, the old songs say, keeps the tide."
+  text "On Brindle Isle, the keeper was Hob Tolle.\pHe trimmed the wick at dusk and sang to the lamp, as his mother had."
+  text "Then came the night of the storm.\pThe wind screamed. The tower shook. And at the height of it..."
+  shake 30
+  text "...the lamp went out.\pAll across the sea, at the same moment, every light went dark."
+  wait 30
+  fadeout
+  warp tolle_2f 4 5 down
+  end
+
+# ---- Tolle House ----
+script h_wake
+  if WOKE -> done
+  setflag WOKE
+  fadein
+  wait 20
+  text "Mira: Mm... the storm's over? It's so quiet.\pNo waves at all."
+  text "Mira: Father? He'd usually be singing by now. Maybe he's still up at the lamp."
+done:
+  end
+
+script h_dresser
+  text "Mira's things. A shell comb, a lantern pin from her mother, and a stack of Father's old sea charts."
+  end
+
+script h_father_desk
+  if NOTE -> again
+  setflag NOTE
+  sfx confirm
+  text "A note in Father's square hand:"
+  text "\"Mira - the lamp died in the night and I fear it is not the only one. Gone up to look. Don't follow. - H\""
+  text "Mira: \"Don't follow.\" He knows me better than that."
+  end
+again:
+  text "\"Gone up to look. Don't follow. - H\"\pThe ink is smudged, as if written in a hurry."
+  end
+
+script h_shelf
+  text "Jars of lamp oil, wick thread and a tin of Father's peppermints."
+  end
+
+script h_hearth
+  text "The hearth is cold. Father didn't light it this morning."
+  end
+
+# ---- Brindle: signs ----
+script b_sign_inn
+  text "BRINDLE INN\nRest for the weary.\nAunt Rhee, keeper."
+  end
+
+script b_sign_shop
+  text "BRAM'S GENERAL STORE\nRope, oil, tonics and good advice."
+  end
+
+script b_marker
+  text "A weathered stone: \"For those the sea kept, and the light that brought the rest home.\""
+  end
+
+script b_harbour_bell
+  text "The harbour bell. Mira gives the rope a tug.\pThe clang rolls out over the mud and nothing answers."
+  end
+
+script b_deep_mud
+  text "The mud swallows Mira's boots to the ankle. It gets deeper further out. Not on foot."
+  move player up
+  end
+
+# ---- Brindle: people ----
+script b_guard_path
+  if NOTE -> letpass
+  text "Wynn: Morning, Mira. Your da went up the lighthouse path before first light.\pDidn't say a word. Best check at home before you go chasing him."
+  end
+letpass:
+  text "Wynn: A note, eh? Go on, then. Mind the steps, they're slick."
+  move self left face_right
+  end
+
+script b_fisher
+  if LAMP_SEEN -> later
+  text "Fisher Tam: Forty years I've fished this harbour. The tide went out last night...\pand it never turned. It just kept going."
+  text "Fisher Tam: Look at my boat. Lying in the mud like a beached seal."
+  end
+later:
+  text "Fisher Tam: Gull Cave, under the lighthouse? It's been underwater since my grandda's day.\pIf the sea's left it dry, take a light. Crabs nest down there."
+  end
+
+script b_well_woman
+  text "Marra: The well's still sweet, at least. I keep thinking the water will go too."
+  text "Marra: Rhee's handing out tonics at the inn. She always does when there's trouble."
+  end
+
+script b_child
+  text "Pip: I saw it! I saw the light go out!\pIt went blue first, then pfft. Like a candle."
+  end
+
+script b_elder
+  if LAMP_SEEN -> later
+  text "Old Ennis: When I was a boy, my gran said the sea was wound like a clock.\pThe lanterns turn the key, and the tides tick in and out."
+  text "Old Ennis: Silly story. But look out there, Mira. Something has stopped."
+  end
+later:
+  text "Old Ennis: The Abbey bells? Hah. The Sunken Abbey's been under the sea three hundred years.\pThough I suppose... it isn't, any more."
+  end
+
+script b_boatman
+  text "Corin: There are fish flapping in the puddles out here. I've been throwing them back into the deep ones."
+  text "Corin: Doesn't feel right, letting them die. Doesn't feel right any of this."
+  end
+
+script b_gossip
+  text "Della: The chapel's full of folk praying for the tide. Except Sister Wren.\pShe's praying it stays away!"
+  end
+
+script b_weaver
+  text "Nell: Ten years I've woven nets for this village. What good are nets with no sea?"
+  end
+
+script b_weaver_kid
+  text "Bo: Mum says I can't go on the mud. But there's a whole ship's anchor out there!"
+  end
+
+script a_fisher_wife
+  text "Ada: My Jory was out in the storm. He came home on foot this morning. Walked across the seabed!\pHe said he could see lights moving out there, far off."
+  end
+
+# ---- inn ----
+script i_rhee
+  if RHEE_GIFT -> inn
+  setflag RHEE_GIFT
+  text "Rhee: Mira, love! Are you all right? What a night."
+  text "Rhee: Hob was here before dawn asking for lamp oil, white as a sheet. Then off up the hill."
+  text "Rhee: If you're going after him, take these. And come back for a hot meal, you hear?"
+  give tonic 3
+  sfx chest
+  text "Mira received 3 Tonics."
+  end
+inn:
+  text "Rhee: A bed and supper's yours, love. I'll only charge what the others pay."
+  inn 20
+  end
+
+script i_sailor
+  text "Sailor: I was moored in Port Gallow when the lights went. Rowed home in the dark.\pHalfway across, the oars started scraping bottom."
+  end
+
+# ---- shop ----
+script s_bram
+  text "Bram: No boats, no catch, no trade. But I've still got stock. Have a look."
+  shop brindle
+  text "Bram: Watch yourself, Mira."
+  end
+
+# ---- chapel ----
+script c_keeper
+  text "Sister Wren: Don't grieve for the tide, child. The sea has gone home to rest.\pThe Tidewives teach that the lights kept it chained."
+  text "Sister Wren: Now it is free."
+  end
+
+script c_mourner
+  text "Liss: I'm praying for the tide. Wren can say what she likes."
+  end
+
+script c_altar
+  text "A lantern of green glass burns on the altar. Mira says a short prayer for Father."
+  heal
+  sfx heal
+  text "Mira feels rested."
+  end
+
+# ---- lighthouse ----
+script l_logbook
+  text "Father's logbook. The last entries are in a shaky hand:"
+  text "\"3rd night. The flame burns blue, not gold. Oil is fine. Wick is fine.\""
+  text "\"5th night. A hum under the floor, like a great clock.\pThe Abbey bells answer the Clock. I am sure of it now.\""
+  end
+
+script l_lens
+  text "The great lens is cracked clean through, from crown to base."
+  end
+
+script l_lamp_scene
+  if LAMP_SEEN -> done
+  setflag LAMP_SEEN
+  text "Mira: Father? ...He's not here."
+  text "Mira: The lens... it's split in two. What could do that?"
+  shake 12
+  sfx hit
+  text "A deep thrum rises through the floor, like something huge turning over far below."
+  text "Mira: There's a draught coming up the stairs. From underneath the tower?\pThe storeroom! Under all those crates."
+done:
+  end
+
+script l_crates
+  if LAMP_SEEN -> shove
+  text "Stacked crates of lamp oil and spare wicks. Father's storeroom."
+  end
+shove:
+  text "Cold air whistles between the crates. Mira braces her shoulder against them..."
+  sfx hit
+  hide self
+  setflag TRAPDOOR
+  text "A trapdoor! Rusted hinges, and wet stone steps leading down into the dark."
+  text "Mira: Father took the lamp oil. He went down there."
+  end
+
+# ---- Gull Cave ----
+script g_shrine
+  text "A lantern shrine. Its little flame still burns, though every other light has died."
+  heal
+  sfx heal
+  text "Mira's wounds close in the warm light."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+script g_boss
+  if HERMIT_DEAD -> done
+  music none
+  shake 20
+  text "The shell heap at the back of the den shifts. And rises."
+  text "A crab the size of a rowboat unfolds its legs, its shell crusted with bottles, bells and broken lanterns."
+  text "Mira: You've been hoarding lights. Is that what you are? A thief?"
+  battle hermit_king
+  setflag HERMIT_DEAD
+  hide 2
+  show 1
+  music cave
+  text "The Hermit King's shell cracks open. Inside, among the junk, something glints: a leather journal."
+done:
+  end
+
+script g_den_init
+  if JOURNAL -> gone
+  if HERMIT_DEAD -> done
+gone:
+  hide 1
+done:
+  end
+
+script g_heap
+  text "A heap of shells, bottles and broken lanterns. Two stalks rise from it, very slowly, and turn toward Mira."
+  end
+
+script g_journal
+  if JOURNAL -> done
+  setflag JOURNAL
+  give hobs_journal 1
+  sfx chest
+  hide self
+  text "Mira found Hob's Journal!"
+  text "Mira: Father's! The last page..."
+  text "\"The lamp did not fail. It was smothered. Something under the sea is pulling at the lights.\""
+  text "\"If the light fails, go below. The Sunken Abbey lies east of Port Gallow. The bells will know.\""
+  text "Mira: He's gone to the Abbey. Across the seabed, on foot. Of course he has."
+done:
+  end
+
+script g_exit
+  if JOURNAL -> out
+  text "Mira: Daylight! ...But Father came this way for a reason. I should search the den first."
+  move player up
+  end
+out:
+  text "The cave mouth opens onto the floor of the sea.\pWet sand and drowned rocks stretch to the horizon under a pale sky."
+  text "Mira: Port Gallow is east. Hold on, Father. I'm coming."
+  text "End of Chapter 1. The journey continues in the next build."
+  move player up
+  end

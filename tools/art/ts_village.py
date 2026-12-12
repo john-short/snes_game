@@ -290,9 +290,9 @@ def add_harbour(ts, grass):
     for r_ in range(7):
         for c_ in range(2):
             ts.add(f'lh_{r_}{c_}', grass, upper=lh.sub(c_ * 16, r_ * 16, 16, 16),
-                   attr=SOLID if r_ >= 2 else 0, upper_pri=True)
+                   attr=(DOOR if r_ == 6 else SOLID) if r_ >= 2 else 0, upper_pri=True)
             ts.add(f'lhl_{r_}{c_}', grass, upper=lit.sub(c_ * 16, r_ * 16, 16, 16),
-                   attr=SOLID if r_ >= 2 else 0, upper_pri=True)
+                   attr=(DOOR if r_ == 6 else SOLID) if r_ >= 2 else 0, upper_pri=True)
     # lighthouse door cell: a door attribute on the bottom middle
     door = grass.copy()
     ts.add('lh_door', grass, upper=Canvas(16, 16), attr=DOOR)

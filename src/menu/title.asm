@@ -91,13 +91,13 @@ TitleScreen:
  jsl SpcPlaySong
  jsl FadeOut
  jsl NewGameState
- lda #0
+ lda #START_DIR
  sta t2
- lda #20
+ lda #START_X
  sta t0
- lda #10
+ lda #START_Y
  sta t1
- lda #MAP_TESTVILLAGE
+ lda #START_MAP
  jml EnterFieldFresh
 @continue:
  jsr MnSfxConfirm

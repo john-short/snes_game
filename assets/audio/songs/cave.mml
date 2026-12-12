@@ -1,0 +1,38 @@
+#title Cave
+; Gull Cave. D minor, 4/4. Marimba ostinato, deep bass, pad and dripping bells.
+#tempo 92
+#echo 3 50 36
+#def OS d a > d < a f a > d < a
+#def OB < a+ > f a+ f d f a+ f
+#def OC c g > c < g e g > c < g
+#def OA < a > e a e c+ e a e
+#ch 1
+@marimba v76 p12 o4 l8 E1
+{OS} {OS}
+L
+{OS} {OS} {OB} {OC} {OS} {OS} {OB} {OA}
+{OS} {OB} {OC} {OA} {OS} {OB} {OA} {OA}
+#ch 2
+@bass v100 p9 o2 l2
+d d d d
+L
+d d d d < a+ a+ > c c d d d d < a+ a+ a a >
+d d < a+ a+ > c c < a a > d d < a+ a+ a a a a >
+#ch 3
+@pad v44 p6 o4 l1 E1
+r r
+L
+f f f e f f f e | f f e e f f e e
+#ch 4
+@flute v70 p8 o5 l4 E1 V16,5
+r1 r1
+L
+r1 r1 r1 r1 r1 r1 r1 r1
+a2 g f | e2. d | f2 e d | c+1 |
+d2 e f | g2. f | e2 d c+ | d1 |
+#ch 5
+@bell v36 p16 o6 l8 E1
+r1 r1
+L
+r2 a r r4 r1 r4 d r r2 r1 r2 f r r4 r1 r4 e r r2 r1
+r2 a r r4 r1 r4 d r r2 r1 r2 f r r4 r1 r4 c+ r r2 r1

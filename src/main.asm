@@ -13,6 +13,7 @@
 .include "audio/audio.inc"
 .include "maps/map_ids.inc"
 .include "data/data_ids.inc"
+.include "start.inc"
 .dbank $80
 
 ; ---------------- bank $80: core engine ----------------

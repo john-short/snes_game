@@ -147,6 +147,42 @@ def extra_sheets():
         "................",
     ], chars.SLOT)
     sheets.append(('lantern', 0, [glow] * 9))
+    # stacked cargo crates (palette 1 browns): block a trapdoor until moved
+    def crates():
+        c = Canvas(16, 24)
+        for (x0, y0, w, h) in ((1, 13, 14, 10), (3, 4, 10, 9)):
+            c.rect(x0, y0, w, h, WD)
+            c.hline(x0, y0, w, BD)
+            c.hline(x0, y0 + h - 1, w, WDD)
+            c.line(x0, y0 + 1, x0 + w - 1, y0 + h - 2, WDD)
+            c.vline(x0, y0, h, WDD)
+            c.vline(x0 + w - 1, y0, h, WDD)
+        c.set(4, 14, WH)
+        c.outline(O)
+        return c
+    cr = crates()
+    sheets.append(('crates', 1, [cr] * 9))
+
+    # the Hermit King asleep under its hoard: a mound of shells, a bottle and
+    # a lantern, with two eyestalks peeking out (palette 1)
+    def shell_heap():
+        c = Canvas(16, 24)
+        c.ellipse(8, 19, 7, 5, WDD)
+        c.ellipse(8, 18, 6, 4, WD)
+        for (x, y, r) in ((4, 18, 2), (11, 19, 2), (8, 16, 2), (6, 21, 1), (12, 16, 1)):
+            c.ellipse(x, y, r, r, BD)
+            c.set(x - 1, y - 1, WH)
+            c.set(x, y, BDD)
+        c.rect(9, 11, 2, 4, IN)           # bottle neck poking out
+        c.set(9, 11, WH)
+        c.vline(5, 10, 4, BDD)            # eyestalks
+        c.vline(7, 9, 5, BDD)
+        c.set(5, 9, IN); c.set(7, 8, IN)
+        c.set(5, 10, WH); c.set(7, 9, WH)
+        c.outline(O)
+        return c
+    hp_ = shell_heap()
+    sheets.append(('shell_heap', 1, [hp_] * 9))
     return sheets
 
 
