@@ -9,9 +9,13 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 OUT = os.path.join(ROOT, 'build', 'gfx')
 
 import ts_village  # noqa: E402
+import ts_interior  # noqa: E402
+import ts_cave  # noqa: E402
 
 TILESETS = [
     ('village', ts_village.build_village),
+    ('interior', ts_interior.build_interior),
+    ('cave', lambda out: ts_cave.build_cave('cave', 'sea', out)),
 ]
 FIRST_BANK = 0x98
 

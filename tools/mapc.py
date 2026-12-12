@@ -131,6 +131,26 @@ JOINS = {
 QUADS = ((0, -1, -1, 0), (1, -1, 1, 0), (2, 1, -1, 0), (3, 1, 1, 0))  # (index, dy, dx)
 
 
+def apply_faces(grid, ts_data):
+    """Terrains with a '<name>_face' metatile get cliff faces on cells whose
+    southern neighbour is open ground ('_l'/'_r'/'_lr' when the sides are open)."""
+    mtd = ts_data['metatiles']
+    h, w = len(grid), len(grid[0])
+    out = [row[:] for row in grid]
+    for t in ts_data['terrains']:
+        if t + '_face' not in mtd:
+            continue
+        joins = JOINS.get(t, {t})
+        for y in range(h - 1):
+            for x in range(w):
+                if grid[y][x] != t or grid[y + 1][x] in joins:
+                    continue
+                le = x > 0 and grid[y][x - 1] not in joins
+                re_ = x < w - 1 and grid[y][x + 1] not in joins
+                out[y][x] = t + '_face' + ('_lr' if le and re_ else '_l' if le else '_r' if re_ else '')
+    return out
+
+
 def build_cells(name, grid, ts_data):
     mtd = ts_data['metatiles']
     terr = ts_data['terrains']
@@ -191,11 +211,19 @@ def compile_map(path, autotile=None):
     w = max(len(r) for r in rows)
     h = len(rows)
     grid = [[legend.get(r[x] if x < len(r) else ' ', None) for x in range(w)] for r in rows]
+    # 'a|b|c' legend entries pick a variant per cell (stable pseudo-random)
+    for y in range(h):
+        for x in range(w):
+            v = grid[y][x]
+            if v and '|' in v:
+                opts = v.split('|')
+                grid[y][x] = opts[((x * 73856093) ^ (y * 19349663)) % 97 % len(opts)]
     for y in range(h):
         for x in range(w):
             if grid[y][x] is None:
                 ch = rows[y][x] if x < len(rows[y]) else ' '
                 raise MapError(f'{name}: no legend for {ch!r} at {x},{y}')
+    grid = apply_faces(grid, ts_data)
     data, mts = build_cells(name, grid, ts_data)
     packed = rle(bytes(data))
     assert unrle(packed, w * h) == bytes(data)

@@ -23,6 +23,10 @@ TREES = H('#1c2c1c', '#2c5a2c', '#3e7c34', '#5ea040', '#8cc858', '#5a3a22', '#7c
           '#4a7a3a', '#62983e', '#84b44c', '#c04040', '#5a5a64', '#8a8a94', '#b4b4bc', '#f0f0f0')
 BUILD = H('#24181c', '#b49c84', '#dccab0', '#f4ead8', '#5c3c24', '#8c6038', '#b48450',
           '#7c2c2c', '#a8443c', '#cc6c54', '#3c5c7c', '#8cc0e0', '#6c6470', '#948c98', '#c0b8c4')
+LIGHT = H('#141420', '#e8e6ee', '#b8bcd0', '#7c809c', '#c8424c', '#943038', '#5c2030', '#3a3e5a',
+          '#5a5e7c', '#8a8eaa', '#ffd870', '#fff6c8', '#6c7084', '#9498ac', '#c4c8d8')
+MUD = H('#1a1410', '#4a3a2a', '#5e4a34', '#76603e', '#8e7850', '#3a2e22', '#2a3a4a', '#e0cc90',
+        '#7a5a38', '#a07848', '#c8a060', '#5a7a3c', '#c87c8c', '#e8d0b0', '#90a0b0')
 DOCKS = H('#1c1c28', '#2c4c74', '#3c6ca0', '#64a0cc', '#4c3420', '#7c5c38', '#a4804c',
           '#2a5a9c', '#3a78c0', '#64a0dc', '#d8ecf8', '#d4b47c', '#f8d860', '#e08c30', '#f8f8f8')
 
@@ -212,9 +216,212 @@ def build_village(outdir=None):
     lamp.rect(7, 6, 2, 10, P(4, 1))
     lamp.rect(5, 1, 6, 6, P(4, 13)); lamp.rect(6, 2, 4, 3, P(4, 15)); lamp.outline(P(4, 1))
     ts.add('lamppost', grass, upper=lamp, attr=SOLID, upper_pri=False)
+    add_harbour(ts, grass)
     if outdir:
         ts.build(outdir)
     return ts
+
+
+def add_harbour(ts, grass):
+    """Lighthouse, cliffs, the drained harbour (mud, stranded boats), chapel bits."""
+    import math
+    import random
+    from tileset import terrain_quadrants as TQ
+    ts.palette(5, LIGHT)
+    ts.palette(6, MUD)
+    LO = P(5, 1)
+    WHT = [P(5, 2), P(5, 3), P(5, 4)]
+    RED = [P(5, 5), P(5, 6), P(5, 7)]
+    IRN = [P(5, 8), P(5, 9), P(5, 10)]
+    LMP = [P(5, 11), P(5, 12)]
+    STN = [P(5, 13), P(5, 14), P(5, 15)]
+
+    # ---- lighthouse: 32 x 112 picture -> 2 x 7 metatiles (upper layer over grass) ----
+    lh = Canvas(32, 112)
+    cx = 15.5
+    for y in range(30, 108):
+        u = (y - 30) / 78
+        hw = 9 + 4 * u
+        band = ((y - 30) // 16) % 2
+        for x in range(int(cx - hw), int(cx + hw) + 1):
+            s_ = (x - (cx - hw)) / (2 * hw)
+            k = 0 if s_ < 0.3 else (1 if s_ < 0.68 else 2)
+            lh.set(x, y, (WHT if band == 0 else RED)[k])
+    # door and windows
+    lh.rect(12, 94, 8, 14, LO); lh.rect(13, 95, 6, 13, IRN[1]); lh.vline(15, 95, 13, IRN[0])
+    lh.set(17, 101, LMP[0])
+    for wy in (52, 76):
+        lh.rect(14, wy, 3, 5, IRN[0]); lh.set(14, wy, IRN[2])
+    # gallery
+    lh.rect(3, 24, 26, 6, IRN[1]); lh.hline(3, 24, 26, IRN[2]); lh.hline(3, 29, 26, LO)
+    for x in range(3, 29, 3):
+        lh.vline(x, 18, 6, IRN[0])
+    lh.hline(3, 18, 26, IRN[2])
+    # lantern room (dark: the light has died) and roof
+    lh.rect(9, 8, 14, 16, IRN[0])
+    for x in (9, 14, 18, 22):
+        lh.vline(x, 8, 16, LO)
+    lh.rect(10, 10, 4, 12, P(5, 8)); lh.rect(15, 10, 3, 12, P(5, 9)); lh.rect(19, 10, 3, 12, P(5, 8))
+    for y in range(0, 9):
+        hw = y * 1.1
+        for x in range(int(cx - hw), int(cx + hw) + 1):
+            lh.set(x, y, RED[0] if x < cx - 1 else RED[1])
+    lh.set(15, 0, IRN[2]); lh.set(16, 0, IRN[2])
+    lh.outline(LO)
+    # a lit version for the ending
+    lit = lh.copy()
+    lit.rect(10, 10, 12, 12, LMP[0]); lit.rect(13, 12, 6, 8, LMP[1])
+    for r_ in range(7):
+        for c_ in range(2):
+            ts.add(f'lh_{r_}{c_}', grass, upper=lh.sub(c_ * 16, r_ * 16, 16, 16),
+                   attr=SOLID if r_ >= 2 else 0, upper_pri=True)
+            ts.add(f'lhl_{r_}{c_}', grass, upper=lit.sub(c_ * 16, r_ * 16, 16, 16),
+                   attr=SOLID if r_ >= 2 else 0, upper_pri=True)
+    # lighthouse door cell: a door attribute on the bottom middle
+    door = grass.copy()
+    ts.add('lh_door', grass, upper=Canvas(16, 16), attr=DOOR)
+
+    # ---- stone ground / paving (palette 5 greys) ----
+    pave = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            ly, lx = y % 8, (x + (4 if (y // 8) % 2 else 0)) % 8
+            pave.px[y][x] = STN[0] if (ly == 7 or lx == 7) else (STN[2] if (ly == 0 or lx == 0) else STN[1])
+    ts.add('pave', pave)
+
+    # ---- cliffs: raised grass with rock faces (palette 2 has greys and greens) ----
+    TG = [P(2, 8), P(2, 9), P(2, 10)]
+    RK = [P(2, 12), P(2, 13), P(2, 14)]
+    top = T.grass(TG, seed=11)
+    ts.add_terrain('cliff', TQ(top, T.grass(TG, seed=1), edge_col=P(2, 1), edge2_col=RK[1], depth=1, radius=3),
+                   attr=SOLID)
+
+    def cliff_face(le, re_):
+        c = Canvas(16, 16)
+        r = random.Random(3 + le + 2 * re_)
+        for y in range(16):
+            for x in range(16):
+                band = (y + (x * 3) % 5) // 5
+                c.px[y][x] = [RK[2], RK[1], RK[1], RK[0]][band % 4]
+                if (x * 7 + y * 5) % 19 == 0:
+                    c.px[y][x] = P(2, 1)
+        for x in range(16):
+            c.set(x, 0, TG[2]); c.set(x, 1, TG[1] if x % 3 else TG[0])
+            if r.random() < 0.4:
+                c.set(x, 2, TG[0])
+        c.hline(0, 15, 16, P(2, 1))
+        if le:
+            for y in range(16):
+                for x in range(2):
+                    c.set(x, y, TG[1])
+                c.set(2, y, P(2, 1))
+        if re_:
+            for y in range(16):
+                for x in range(14, 16):
+                    c.set(x, y, TG[1])
+                c.set(13, y, P(2, 1))
+        return c
+    ts.add('cliff_face', cliff_face(0, 0), attr=SOLID)
+    ts.add('cliff_face_l', cliff_face(1, 0), attr=SOLID)
+    ts.add('cliff_face_r', cliff_face(0, 1), attr=SOLID)
+    ts.add('cliff_face_lr', cliff_face(1, 1), attr=SOLID)
+    # stone steps cut into a cliff
+    steps = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            steps.px[y][x] = RK[2] if y % 4 == 0 else (RK[1] if y % 4 < 3 else RK[0])
+    steps.vline(0, 0, 16, P(2, 1)); steps.vline(15, 0, 16, P(2, 1))
+    ts.add('steps', steps)
+
+    # ---- the drained harbour: cracked mud ----
+    M = [P(6, 2), P(6, 3), P(6, 4), P(6, 5)]
+    WET = P(6, 6)
+    def mud_tex(seed, wet=False):
+        c = Canvas(16, 16)
+        r = random.Random(seed)
+        for y in range(16):
+            for x in range(16):
+                c.px[y][x] = M[1] if r.random() < 0.75 else M[2]
+        # crack polygons
+        for _ in range(3):
+            x, y = r.randrange(16), r.randrange(16)
+            for k in range(r.randrange(5, 10)):
+                c.set(x, y, M[0] if not wet else WET)
+                x += r.choice((-1, 0, 1)); y += r.choice((0, 1))
+        for _ in range(4):
+            c.set(r.randrange(16), r.randrange(16), M[3])
+        return c
+    mud = mud_tex(1)
+    msand = T.sand([M[3], P(6, 7), P(6, 13)], seed=2)
+    ts.add('msand', msand)
+    ts.add_terrain('mud', TQ(mud, msand, edge_col=M[0], depth=1, radius=3))
+    ts.add('mud2', mud_tex(5))
+    ts.add('mud3', mud_tex(9))
+    puddle = mud_tex(13)
+    puddle.ellipse(8, 9, 5, 3, P(6, 6)); puddle.ellipse(7, 8, 2, 1, P(6, 15))
+    ts.add('puddle', puddle)
+    debris = mud_tex(17)
+    for (x, y) in ((4, 4), (11, 10)):
+        debris.ellipse(x, y, 1.6, 1.1, P(6, 13)); debris.set(x, y - 1, P(6, 14))
+    for y in range(6, 14):
+        debris.set(6 + (y % 3 == 0), y, P(6, 12))
+    ts.add('mud_debris', debris)
+    # stranded fish (flavour)
+    fish = mud_tex(21)
+    fish.ellipse(8, 9, 3.5, 1.5, P(6, 15)); fish.set(4, 8, P(6, 15)); fish.set(4, 10, P(6, 15))
+    fish.set(10, 9, P(6, 1))
+    ts.add('mud_fish', fish)
+
+    # ---- beached boats: 48 x 32 picture -> 3 x 2 metatiles over mud ----
+    WD = [P(6, 8), P(6, 9), P(6, 10), P(6, 11)]
+    boat = Canvas(48, 32)
+    for y in range(4, 30):
+        for x in range(2, 46):
+            # tilted hull: ellipse-ish, deck lighter
+            dx, dy = (x - 24) / 22, (y - 18) / 11
+            if dx * dx + dy * dy <= 1:
+                k = 3 if y < 12 else (2 if y < 18 else (1 if y < 24 else 0))
+                boat.px[y][x] = WD[k]
+    for x in range(6, 42, 5):
+        for y in range(9, 27):
+            if boat.get(x, y) % 16:
+                boat.set(x, y, WD[0])
+    boat.rect(22, 0, 2, 14, WD[0]); boat.hline(14, 3, 20, WD[1])   # broken mast and yard
+    boat.outline(P(6, 1))
+    for r_ in range(2):
+        for c_ in range(3):
+            ts.add(f'boat_{r_}{c_}', mud, upper=boat.sub(c_ * 16, r_ * 16, 16, 16), attr=SOLID, upper_pri=False)
+    # rowboat (single tile)
+    row = Canvas(16, 16)
+    row.ellipse(7.5, 9, 7, 4.5, WD[1]); row.ellipse(7.5, 8, 5.5, 2.8, WD[3]); row.hline(3, 8, 10, WD[0])
+    row.outline(P(6, 1))
+    ts.add('rowboat', mud, upper=row, attr=SOLID, upper_pri=False)
+    # mooring rope post on mud and an anchor
+    anc = Canvas(16, 16)
+    anc.vline(7, 2, 11, P(6, 14)); anc.vline(8, 2, 11, P(6, 15)); anc.hline(4, 5, 8, P(6, 14))
+    for x in range(3, 13):
+        anc.set(x, 12 - int(2 * math.sin((x - 3) / 9 * math.pi)), P(6, 14))
+    anc.outline(P(6, 1))
+    ts.add('anchor', mud, upper=anc, attr=SOLID, upper_pri=False)
+    # dock planks over mud (the harbour piers now stand on dry ground)
+    dk = T.planks([P(6, 8), P(6, 9), P(6, 10)], vertical=True, seed=5)
+    ts.add('pier', dk)
+    dkh = T.planks([P(6, 8), P(6, 9), P(6, 10)], vertical=False, seed=6)
+    ts.add('pier_h', dkh)
+    pst = mud.copy()
+    pz = Canvas(16, 16)
+    pz.ellipse(7.5, 8, 3.5, 3.5, P(6, 9)); pz.ellipse(7, 7, 2, 2, P(6, 10)); pz.outline(P(6, 1))
+    pst.blit(pz, 0, 0)
+    ts.add('pier_post', pst, attr=SOLID)
+    # chapel bell (upper over roof) and a stone cross marker
+    bell = Canvas(16, 16)
+    bell.rect(3, 1, 10, 2, P(5, 9)); bell.ellipse(7.5, 8, 4, 5, P(5, 11)); bell.ellipse(6.5, 7, 1.5, 3, P(5, 12))
+    bell.rect(3, 12, 10, 2, P(5, 11)); bell.outline(LO)
+    ts.add('bell', grass, upper=bell, attr=SOLID, upper_pri=False)
+    grave = Canvas(16, 16)
+    grave.rect(5, 3, 6, 11, STN[1]); grave.rect(5, 3, 6, 1, STN[2]); grave.rect(3, 13, 10, 2, STN[0])
+    grave.rect(7, 6, 2, 5, STN[0]); grave.hline(6, 7, 4, STN[0]); grave.outline(LO)
+    ts.add('stone_marker', grass, upper=grave, attr=SOLID, upper_pri=False)
 
 
 if __name__ == '__main__':
