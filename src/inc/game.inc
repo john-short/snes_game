@@ -21,6 +21,7 @@ field_mode:    .res 2      ; 0 normal, 1 event running
 step_count:    .res 2
 enc_counter:   .res 2
 enc_table:     .res 2      ; encounter group for current map (0 = none)
+battle_bg:     .res 2      ; backdrop for battles on this map
 ; ---- actors (word arrays, index = actor*2) ----
 actor_flags:   .res NUM_ACTORS*2   ; bit0 active, bit1 visible, bit2 solid, bit3 fixed dir
 actor_x:       .res NUM_ACTORS*2   ; pixel position (top-left of 16x16 footprint)
@@ -82,7 +83,7 @@ flags:         .res 128    ; 1024 event flags
 gold:          .res 4
 play_frames:   .res 4
 party:         .res 4      ; party member ids (0-3), $FF empty; party[0] leads
-inventory:     .res 64     ; item counts (by item id)
+inventory:     .res 256    ; item counts indexed by item id
 save_map:      .res 2
 save_x:        .res 2
 save_y:        .res 2

@@ -21,11 +21,6 @@ CHR_STATUS = 29
 CHR_ARTS   = 30     ; 4 bytes: bitmask of learned arts
 CHR_SIZE   = 64
 
-ST_POISON  = $01
-ST_SLEEP   = $02
-ST_SILENCE = $04
-ST_WEAK    = $08
-ST_KO      = $80
 
 ; X = member*64 offset for member A (16-bit)
 CharOffset:
@@ -299,5 +294,25 @@ NewGameState:
  bne -
  lda #50
  sta gold
+ plp
+ rtl
+
+; After a battle the story lets you lose: knocked-out members get 1 HP.
+PartyReviveAfterLoss:
+ php
+ AI16
+ ldx #0
+-
+ lda chars+CHR_HP,x
+ bne +
+ lda #1
+ sta chars+CHR_HP,x
++
+ txa
+ clc
+ adc #CHR_SIZE
+ tax
+ cpx #4*CHR_SIZE
+ bne -
  plp
  rtl

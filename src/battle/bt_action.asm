@@ -1,0 +1,1287 @@
+; ---------------------------------------------------------------------------
+; Battle actions: enemy AI, turn execution, damage and healing.
+; ---------------------------------------------------------------------------
+
+; Enemy X picks an action from its AI table (ai2 below half HP).
+BtEnemyChoose:
+ .ai16
+ phx
+ lda b_ai,x
+ sta ptr0
+ lda b_ai2,x
+ beq +
+ lda b_mhp,x
+ lsr a
+ cmp b_hp,x
+ bcc +
+ lda b_ai2,x
+ sta ptr0
++
+ lda #$0088
+ sta ptr0+2
+ ; total weight
+ ldy #0
+ stz t0
+-
+ lda [ptr0],y
+ and #$00FF
+ beq +
+ clc
+ adc t0
+ sta t0
+ iny
+ iny
+ bra -
++
+ lda t0
+ jsl RandRange
+ sta t1
+ ldy #0
+-
+ lda [ptr0],y
+ and #$00FF
+ sta t0
+ lda t1
+ sec
+ sbc t0
+ bmi +
+ sta t1
+ iny
+ iny
+ bra -
++
+ iny
+ lda [ptr0],y
+ and #$00FF
+ plx
+ cmp #0
+ bne @art
+ lda #CMD_FIGHT
+ sta b_cmd,x
+ jsr BtRandomPartyTarget
+ sta b_target,x
+ rts
+@art:
+ dec a
+ sta b_arg,x
+ lda #CMD_ART
+ sta b_cmd,x
+ lda b_arg,x
+ asl a
+ asl a
+ asl a
+ phx
+ tax
+ lda.l ArtTable+AR_TARGET,x
+ and #$00FF
+ plx
+ cmp #1
+ bne +
+ lda #TGT_ALL_PARTY
+ sta b_target,x
+ rts
++
+ cmp #4
+ bne +
+ txa
+ lsr a
+ sta b_target,x
+ rts
++
+ jsr BtRandomPartyTarget
+ sta b_target,x
+ rts
+
+; A = random living party slot (0-2).
+BtRandomPartyTarget:
+ .ai16
+ phx
+-
+ lda #3
+ jsl RandRange
+ asl a
+ tax
+ lda b_flags,x
+ and #BF_ALIVE
+ beq -
+ txa
+ lsr a
+ plx
+ rts
+
+; A = random living enemy slot.
+BtRandomEnemyTarget:
+ .ai16
+ phx
+-
+ lda #4
+ jsl RandRange
+ clc
+ adc #SLOT_ENEMY
+ asl a
+ tax
+ lda b_flags,x
+ and #BF_ALIVE
+ beq -
+ txa
+ lsr a
+ plx
+ rts
+
+; Execute the turn of battler bt_cur.
+BtDoTurn:
+ .ai16
+ ldx bt_cur
+ lda b_flags,x
+ and #BF_ALIVE
+ bne +
+ rts
++
+ lda b_cmd,x
+ cmp #CMD_NONE
+ bne +
+ lda b_status,x
+ and #ST_SLEEP
+ bne @asleep
+ rts
++
+ lda b_status,x
+ and #ST_SLEEP
+ beq @awake
+@asleep:
+ ; 1 in 3 chance to wake each turn
+ lda #3
+ jsl RandRange
+ ldx bt_cur
+ cmp #0
+ bne +
+ lda b_status,x
+ and #~ST_SLEEP
+ sta b_status,x
+ jsr MsgClear
+ txa
+ jsr MsgName
+ LPTR StrWakes, ptr0
+ jsr MsgStr
+ bra @say
++
+ jsr MsgClear
+ txa
+ jsr MsgName
+ LPTR StrAsleep, ptr0
+ jsr MsgStr
+@say:
+ jsr MsgShow
+ lda #40
+ jsr BtWait
+ jsr MsgHide
+ jsr BtDrawStatus
+ rts
+@awake:
+ lda b_buff,x
+ and #~BU_GUARD
+ sta b_buff,x
+ lda b_cmd,x
+ asl a
+ tax
+ jmp (@cmds,x)
+@cmds:
+ .dw BtActFight, BtActArt, BtActItem, BtActGuard, BtActRun
+
+StrWakes:  .db " wakes up!", 0
+StrAsleep: .db " is fast asleep.", 0
+
+; Target list from b_target of bt_cur; retargets dead single targets.
+; bt_tgtrevive nonzero allows KO targets (revive).
+BtBuildTargets:
+ .ai16
+ stz bt_ntargets
+ ldx bt_cur
+ lda b_target,x
+ cmp #TGT_ALL_ENEMIES
+ bne +
+ ldx #SLOT_ENEMY*2
+ ldy #NB*2
+ bra @all
++
+ cmp #TGT_ALL_PARTY
+ bne @single
+ ldx #0
+ ldy #NB_PARTY*2
+@all:
+ sty t0
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ jsr @add
++
+ inx
+ inx
+ cpx t0
+ bcc -
+ rts
+@single:
+ asl a
+ tax
+ lda bt_kind
+ cmp #AK_REVIVE
+ bne +
+ lda b_flags,x
+ and #BF_PRESENT
+ beq @none
+ bra @add
++
+ lda b_flags,x
+ and #BF_ALIVE
+ bne @add
+ ; retarget: same side, random living
+ cpx #SLOT_ENEMY*2
+ bcs +
+ jsr BtRandomPartyTarget
+ bra ++
++
+ jsr BtRandomEnemyTarget
+++
+ asl a
+ tax
+@add:
+ ldy bt_ntargets
+ tya
+ asl a
+ tay
+ txa
+ sta bt_targets,y
+ inc bt_ntargets
+@none:
+ rts
+
+; Announce "<name>: <text>" where A = art id (or $FFFF for none)
+BtAnnounceArt:
+ .ai16
+ pha
+ jsr MsgClear
+ lda bt_cur
+ jsr MsgName
+ LPTR StrColon, ptr0
+ jsr MsgStr
+ pla
+ jsr MsgArtName
+ jsr MsgShow
+ rts
+StrColon: .db ": ", 0
+
+; ---- Fight ----
+BtActFight:
+ .ai16
+ lda #AK_PHYS
+ sta bt_kind
+ lda #100
+ sta bt_power
+ stz bt_elem
+ stz bt_stat
+ jsr BtBuildTargets
+ lda bt_ntargets
+ bne +
+ rts
++
+ jsr BtAttackAnim
+ jsr BtResolveAll
+ jmp BtActionEnd
+
+; ---- Art ----
+BtActArt:
+ .ai16
+ ldx bt_cur
+ lda b_arg,x
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_KIND,x
+ and #$00FF
+ sta bt_kind
+ lda.l ArtTable+AR_POWER,x
+ sta bt_power
+ lda.l ArtTable+AR_ELEM,x
+ and #$00FF
+ sta bt_elem
+ lda.l ArtTable+AR_STATUS,x
+ and #$00FF
+ sta bt_stat
+ lda.l ArtTable+AR_LP,x
+ and #$00FF
+ ldx bt_cur
+ cpx #SLOT_ENEMY*2
+ bcs @paid
+ ; party pays LP (re-check: may have dropped since choosing)
+ cmp b_lp,x
+ beq +
+ bcc +
+ jsr MsgClear
+ LPTR StrNoLP, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #40
+ jsr BtWait
+ jmp BtActionEnd
++
+ sta t0
+ lda b_lp,x
+ sec
+ sbc t0
+ sta b_lp,x
+ lda b_status,x
+ and #ST_SILENCE
+ beq @paid
+ jsr MsgClear
+ txa
+ jsr MsgName
+ LPTR StrCantCast, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #40
+ jsr BtWait
+ jmp BtActionEnd
+@paid:
+ ldx bt_cur
+ lda b_arg,x
+ jsr BtAnnounceArt
+ jsr BtBuildTargets
+ lda bt_ntargets
+ bne +
+ lda #30
+ jsr BtWait
+ jmp BtActionEnd
++
+ lda bt_kind
+ cmp #AK_PHYS
+ bne +
+ jsr BtAttackAnim
+ bra @go
++
+ jsr BtCastAnim
+@go:
+ jsr BtResolveAll
+ jmp BtActionEnd
+
+StrNoLP:     .db "Not enough LP!", 0
+StrCantCast: .db " can't use Arts!", 0
+
+; ---- Item ----
+BtActItem:
+ .ai16
+ ldx bt_cur
+ lda b_arg,x
+ tay
+ lda inventory,y
+ and #$00FF
+ bne +
+ jsr MsgClear
+ LPTR StrNoItem, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #40
+ jsr BtWait
+ jmp BtActionEnd
++
+ tya
+ ldx #1
+ jsl RemoveItem
+ ; announce
+ jsr MsgClear
+ lda bt_cur
+ jsr MsgName
+ LPTR StrUses, ptr0
+ jsr MsgStr
+ ldx bt_cur
+ lda b_arg,x
+ jsr MsgItemName
+ jsr MsgShow
+ ; map item kind to an effect
+ ldx bt_cur
+ lda b_arg,x
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ItemTable+IT_POWER,x
+ sta bt_power
+ stz bt_elem
+ stz bt_stat
+ lda.l ItemTable+IT_KIND,x
+ and #$00FF
+ asl a
+ tax
+ jmp (@kinds,x)
+@kinds:
+ .dw @hp, @lp, @revive, @cure, @escape, @damage, @full
+@hp:
+ lda #AK_HEAL
+ sta bt_kind
+ lda #$8000              ; fixed amount (no stat scaling)
+ tsb bt_power
+ bra @go
+@lp:
+ lda #8                  ; special kind: restore LP
+ sta bt_kind
+ bra @go
+@revive:
+ lda #AK_REVIVE
+ sta bt_kind
+ bra @go
+@cure:
+ lda #9                  ; special: cure status
+ sta bt_kind
+ bra @go
+@escape:
+ ldx bt_cur
+ lda #CMD_RUN
+ sta b_cmd,x
+ lda bt_bflags
+ and #$0001
+ bne +
+ lda #2
+ sta bt_result
++
+ jmp BtActionEnd
+@damage:
+ lda #AK_MAGIC
+ sta bt_kind
+ lda #$8000
+ tsb bt_power
+ lda #2                  ; fire
+ sta bt_elem
+ bra @go
+@full:
+ lda #10                 ; special: full restore
+ sta bt_kind
+@go:
+ jsr BtBuildTargets
+ lda bt_ntargets
+ bne +
+ jmp BtActionEnd
++
+ jsr BtCastAnim
+ jsr BtResolveAll
+ jmp BtActionEnd
+
+StrNoItem: .db "None left!", 0
+StrUses:   .db " uses ", 0
+
+; ---- Guard ----
+BtActGuard:
+ .ai16
+ ldx bt_cur
+ lda b_buff,x
+ ora #BU_GUARD
+ sta b_buff,x
+ jsr MsgClear
+ txa
+ jsr MsgName
+ LPTR StrGuards, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #30
+ jsr BtWait
+ jmp BtActionEnd
+StrGuards: .db " stands guard.", 0
+
+; ---- Run ----
+BtActRun:
+ .ai16
+ inc bt_runs
+ lda bt_bflags
+ and #$0001
+ bne @fail
+ ; chance = 96 + 48 * attempts (of 256)
+ lda bt_runs
+ asl a
+ clc
+ adc bt_runs
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #96
+ sta t0
+ jsl Rand
+ and #$00FF
+ cmp t0
+ bcs @fail
+ jsr MsgClear
+ LPTR StrFled, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #SFX_STEP
+ ldx #0
+ jsl SpcSfx
+ lda #40
+ jsr BtWait
+ lda #2
+ sta bt_result
+ rts
+@fail:
+ jsr MsgClear
+ LPTR StrNoRun, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #40
+ jsr BtWait
+ jmp BtActionEnd
+StrFled:  .db "Got away safely!", 0
+StrNoRun: .db "Couldn't get away!", 0
+
+; Finish an action: let numbers play out, hide the message, refresh status.
+BtActionEnd:
+ .ai16
+ lda #36
+ jsr BtWait
+ jsr MsgHide
+ jsr BtClearPopups
+ jsr BtDrawStatus
+ rts
+
+; ---------------------------------------------------------------------------
+; animations
+; ---------------------------------------------------------------------------
+; Physical attack: party steps forward; enemies flash. Then slash effect.
+BtAttackAnim:
+ .ai16
+ ldx bt_cur
+ cpx #SLOT_ENEMY*2
+ bcs @enemy
+ lda #7                  ; walking frame
+ sta b_pose,x
+ ldy #8
+-
+ lda b_offx,x
+ sec
+ sbc #2
+ sta b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ lda #SFX_HIT
+ phx
+ ldx #1
+ jsl SpcSfx
+ plx
+ lda #1
+ jsr BtStartFx
+ lda #12
+ jsr BtWait
+ ldx bt_cur
+ lda #6
+ sta b_pose,x
+ stz b_offx,x
+ rts
+@enemy:
+ lda #12
+ sta b_flash,x
+ lda #14
+ jsr BtWait
+ lda #SFX_HIT
+ ldx #1
+ jsl SpcSfx
+ lda #1
+ jsr BtStartFx
+ lda #10
+ jsr BtWait
+ rts
+
+; Arts / items: sparkle over the targets with a coloured screen tint.
+BtCastAnim:
+ .ai16
+ ldx bt_cur
+ cpx #SLOT_ENEMY*2
+ bcs +
+ lda #8
+ sta b_pose,x
+ bra ++
++
+ lda #12
+ sta b_flash,x
+++
+ lda #SFX_MAGIC
+ ldx #1
+ jsl SpcSfx
+ jsr BtTint
+ lda #2
+ jsr BtStartFx
+ lda #16
+ jsr BtWait
+ jsr BtUntint
+ ldx bt_cur
+ cpx #SLOT_ENEMY*2
+ bcs +
+ lda #6
+ sta b_pose,x
++
+ rts
+
+; Colour-math tint by element (fixed colour added to backdrop + enemies).
+BtTint:
+ .ai16
+ lda bt_elem
+ asl a
+ tax
+ lda.l ElemTint,x
+ A8
+ sta coldata_shadow      ; low byte = first channel write
+ xba
+ sta bt_temp+7
+ lda #$23                ; add to BG1 BG2 backdrop, half? no
+ sta cgadsub_shadow
+ A16
+ rts
+BtUntint:
+ .ai16
+ A8
+ stz cgadsub_shadow
+ lda #$E0
+ sta coldata_shadow
+ A16
+ rts
+
+; fixed colour value per element (COLDATA byte: channel bits | intensity)
+ElemTint:
+ .dw $E4, $E6, $26, $86, $C6, $86, $E2
+
+; ---------------------------------------------------------------------------
+; resolve the action on every target
+; ---------------------------------------------------------------------------
+BtResolveAll:
+ .ai16
+ stz bt_temp+4
+@t:
+ lda bt_temp+4
+ cmp bt_ntargets
+ bcc +
+ rts
++
+ asl a
+ tay
+ lda bt_targets,y
+ tay                     ; Y = target slot*2
+ jsr BtResolveOne
+ inc bt_temp+4
+ bra @t
+
+; Apply bt_kind/bt_power/bt_elem/bt_stat from bt_cur to target Y.
+BtResolveOne:
+ .ai16
+ sty bt_temp+2
+ stz bt_heal
+ lda bt_kind
+ cmp #AK_PHYS
+ bne +
+ jmp BtHitPhys
++
+ cmp #AK_MAGIC
+ bne +
+ jmp BtHitMagic
++
+ cmp #AK_DRAIN
+ bne +
+ jmp BtHitDrain
++
+ cmp #AK_HEAL
+ bne +
+ jmp BtHeal
++
+ cmp #AK_REVIVE
+ bne +
+ jmp BtRevive
++
+ cmp #AK_STATUS
+ bne +
+ jmp BtInflict
++
+ cmp #AK_BUFF
+ bne +
+ jmp BtBuff
++
+ cmp #AK_DEBUFF
+ bne +
+ jmp BtDebuff
++
+ cmp #8
+ bne +
+ jmp BtRestoreLp
++
+ cmp #9
+ bne +
+ jmp BtCure
++
+ jmp BtFullRestore
+
+; Physical hit. Damage = (atk - def/2) * power / 100, randomised, crits.
+BtHitPhys:
+ .ai16
+ ldx bt_cur
+ ; miss: 1/32, or 1/2 when blind
+ lda #32
+ jsl RandRange
+ cmp #0
+ beq @miss
+ lda b_status,x
+ and #ST_BLIND
+ beq +
+ jsl Rand
+ and #$0001
+ bne @miss
++
+ jsr BtAttackValue       ; A = attacker atk
+ sta t0
+ ldy bt_temp+2
+ jsr BtDefenseValue      ; A = target def
+ lsr a
+ sta t1
+ lda t0
+ sec
+ sbc t1
+ bpl +
+ lda #0
++
+ clc
+ adc #2
+ jsr BtScalePower
+ jsr BtRandomise
+ ; critical: (2 + luck/8) in 64
+ ldx bt_cur
+ lda b_luck,x
+ lsr a
+ lsr a
+ lsr a
+ clc
+ adc #2
+ sta t1
+ lda #64
+ jsl RandRange
+ cmp t1
+ bcs +
+ lda bt_dmg
+ lsr a
+ clc
+ adc bt_dmg
+ sta bt_dmg
++
+ jsr BtElemScale
+ jmp BtDealDamage
+@miss:
+ lda #$FFFF
+ sta bt_dmg
+ lda bt_temp+2
+ lsr a
+ jsr BtShowNumberOn
+ lda #SFX_MISS
+ ldx #1
+ jsl SpcSfx
+ rts
+
+; Magic hit. Damage = power * (mag + 24) / 32 - res / 2.
+BtHitMagic:
+ .ai16
+ jsr BtMagicBase
+ jsr BtRandomise
+ jsr BtElemScale
+ jmp BtDealDamage
+
+BtHitDrain:
+ .ai16
+ jsr BtMagicBase
+ jsr BtRandomise
+ jsr BtElemScale
+ jsr BtDealDamage
+ ; heal the caster by the damage dealt
+ lda bt_dmg
+ cmp #$FFFF
+ beq +
+ ldx bt_cur
+ clc
+ adc b_hp,x
+ cmp b_mhp,x
+ bcc ++
+ lda b_mhp,x
+++
+ sta b_hp,x
++
+ rts
+
+; bt_dmg = magic base before randomising (fixed power when bit 15 set)
+BtMagicBase:
+ .ai16
+ lda bt_power
+ bpl +
+ and #$7FFF
+ sta bt_dmg
+ rts
++
+ sta t0
+ ldx bt_cur
+ lda b_mag,x
+ clc
+ adc #24
+ sta t1
+ jsl Mul16
+ lda t2
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ sta t0
+ ldy bt_temp+2
+ lda b_res,y
+ lsr a
+ sta t1
+ lda t0
+ sec
+ sbc t1
+ bpl +
+ lda #1
++
+ bne +
+ lda #1
++
+ sta bt_dmg
+ rts
+
+; attacker (bt_cur) attack with buffs/weakness
+BtAttackValue:
+ .ai16
+ ldx bt_cur
+ lda b_atk,x
+ sta t3
+ lda b_buff,x
+ and #BU_ATK
+ beq +
+ lda t3
+ lsr a
+ clc
+ adc t3
+ sta t3
++
+ lda b_status,x
+ and #ST_WEAK
+ beq +
+ lsr t3
++
+ lda t3
+ rts
+
+; target Y defence with buffs
+BtDefenseValue:
+ .ai16
+ lda b_def,y
+ sta t3
+ lda b_buff,y
+ and #BU_DEF
+ beq +
+ lda t3
+ lsr a
+ clc
+ adc t3
+ sta t3
++
+ lda b_buff,y
+ and #BU_DOWN
+ beq +
+ lda t3
+ lsr a
+ lsr a
+ eor #$FFFF
+ sec
+ adc t3
+ sta t3
++
+ lda t3
+ rts
+
+; bt_dmg = A * bt_power / 100
+BtScalePower:
+ .ai16
+ sta t0
+ lda bt_power
+ and #$7FFF
+ sta t1
+ jsl Mul16
+ lda t2
+ sta t0
+ lda #100
+ sta t1
+ jsl Div16
+ lda t0
+ bne +
+ inc a
++
+ sta bt_dmg
+ rts
+
+; bt_dmg -= rand(bt_dmg/8 + 1)
+BtRandomise:
+ .ai16
+ lda bt_dmg
+ lsr a
+ lsr a
+ lsr a
+ inc a
+ cmp #256
+ bcc +
+ lda #255
++
+ jsl RandRange
+ eor #$FFFF
+ sec
+ adc bt_dmg
+ bne +
+ inc a
++
+ sta bt_dmg
+ rts
+
+; Elemental weakness x2 / resistance x1/2 on target bt_temp+2; guard halves.
+BtElemScale:
+ .ai16
+ ldy bt_temp+2
+ lda bt_elem
+ beq @guard
+ dec a
+ tax
+ lda.l BitMask8,x
+ and #$00FF
+ sta t0
+ and b_weak,y
+ beq +
+ asl bt_dmg
++
+ lda t0
+ and b_resist,y
+ beq @guard
+ lsr bt_dmg
+ bne @guard
+ inc bt_dmg
+@guard:
+ lda b_buff,y
+ and #BU_GUARD
+ beq +
+ lsr bt_dmg
+ bne +
+ inc bt_dmg
++
+ lda bt_dmg
+ cmp #10000
+ bcc +
+ lda #9999
+ sta bt_dmg
++
+ rts
+
+; Show and apply bt_dmg to target bt_temp+2; statuses from bt_stat.
+BtDealDamage:
+ .ai16
+ lda bt_temp+2
+ lsr a
+ jsr BtShowNumberOn
+ ldx bt_temp+2
+ cpx #SLOT_ENEMY*2
+ bcs +
+ lda #12
+ sta b_blink,x
+ bra ++
++
+ lda #8
+ sta b_flash,x
+++
+ lda bt_dmg
+ jsr BtApplyDamageTo
+ ; secondary status (enemy arts with damage + status)
+ lda bt_stat
+ beq +
+ lda bt_kind
+ cmp #AK_PHYS
+ beq @maybe
+ cmp #AK_MAGIC
+ bne +
+@maybe:
+ ldx bt_temp+2
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ lda #3
+ jsl RandRange
+ cmp #0
+ bne +
+ jsr BtSetStatus
++
+ rts
+
+; Subtract A from battler X's HP (X preserved); handles KO.
+BtApplyDamageTo:
+ .ai16
+ sta t0
+ lda b_hp,x
+ sec
+ sbc t0
+ beq +
+ bcs ++
++
+ lda #0
+++
+ sta b_hp,x
+ bne +
+ lda b_flags,x
+ and #~BF_ALIVE
+ sta b_flags,x
+ stz b_status,x
+ stz b_buff,x
+ cpx #SLOT_ENEMY*2
+ bcc +
+ jsr BtKillEnemy
++
+ ; damage wakes sleepers
+ lda b_status,x
+ and #~ST_SLEEP
+ sta b_status,x
+ rts
+
+; Healing: power * (mag + 24) / 32 (fixed when bit 15 set).
+BtHeal:
+ .ai16
+ ldy bt_temp+2
+ lda b_flags,y
+ and #BF_ALIVE
+ bne +
+ rts
++
+ lda bt_power
+ bmi +
+ sta t0
+ ldx bt_cur
+ lda b_mag,x
+ clc
+ adc #24
+ sta t1
+ jsl Mul16
+ lda t2
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ bra ++
++
+ and #$7FFF
+++
+ sta bt_dmg
+ ; undead take healing as damage
+ lda b_flags,y
+ and #BF_UNDEAD
+ beq +
+ jmp BtDealDamage
++
+ jsr BtAddHp
+ rts
+
+; add bt_dmg to target bt_temp+2 HP (cap), show green number
+BtAddHp:
+ .ai16
+ ldx bt_temp+2
+ lda b_hp,x
+ clc
+ adc bt_dmg
+ bcs +
+ cmp b_mhp,x
+ bcc ++
++
+ lda b_mhp,x
+++
+ sta b_hp,x
+ lda #1
+ sta bt_heal
+ txa
+ lsr a
+ jsr BtShowNumberOn
+ lda #SFX_HEAL
+ ldx #0
+ jsl SpcSfx
+ rts
+
+BtRevive:
+ .ai16
+ ldx bt_temp+2
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ rts
++
+ ; HP = power% of max
+ lda b_mhp,x
+ sta t0
+ lda bt_power
+ and #$7FFF
+ sta t1
+ jsl Mul16
+ lda t2
+ sta t0
+ lda #100
+ sta t1
+ jsl Div16
+ ldx bt_temp+2
+ lda t0
+ bne +
+ inc a
++
+ sta b_hp,x
+ sta bt_dmg
+ lda b_flags,x
+ ora #BF_ALIVE
+ sta b_flags,x
+ lda #1
+ sta bt_heal
+ txa
+ lsr a
+ jsr BtShowNumberOn
+ rts
+
+BtRestoreLp:
+ .ai16
+ ldx bt_temp+2
+ lda bt_power
+ and #$7FFF
+ sta bt_dmg
+ clc
+ adc b_lp,x
+ cmp b_mlp,x
+ bcc +
+ lda b_mlp,x
++
+ sta b_lp,x
+ lda #1
+ sta bt_heal
+ txa
+ lsr a
+ jsr BtShowNumberOn
+ rts
+
+BtCure:
+ .ai16
+ ldx bt_temp+2
+ stz b_status,x
+ rts
+
+BtFullRestore:
+ .ai16
+ ldx bt_temp+2
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ lda b_mhp,x
+ sta b_hp,x
+ sta bt_dmg
+ lda b_mlp,x
+ sta b_lp,x
+ stz b_status,x
+ lda #1
+ sta bt_heal
+ txa
+ lsr a
+ jsr BtShowNumberOn
++
+ rts
+
+; Status arts: chance 60% + (luck diff)/2, bosses resist sleep.
+BtInflict:
+ .ai16
+ ldx bt_temp+2
+ lda b_flags,x
+ and #BF_BOSS
+ beq +
+ lda bt_stat
+ cmp #2
+ beq @fail
++
+ lda #100
+ jsl RandRange
+ cmp #60
+ bcs @fail
+ jsr BtSetStatus
+ rts
+@fail:
+ lda #$FFFF
+ sta bt_dmg
+ lda bt_temp+2
+ lsr a
+ jsr BtShowNumberOn
+ rts
+
+; Set status bt_stat (1 poison 2 sleep 3 blind 4 silence 5 weak) on target,
+; unless a charm protects it.
+BtSetStatus:
+ .ai16
+ ldx bt_temp+2
+ lda bt_stat
+ cmp #1
+ bne +
+ lda b_charm,x
+ cmp #5
+ beq @immune
+ lda #ST_POISON
+ bra @set
++
+ cmp #2
+ bne +
+ lda b_charm,x
+ cmp #6
+ beq @immune
+ lda #ST_SLEEP
+ bra @set
++
+ cmp #3
+ bne +
+ lda #ST_BLIND
+ bra @set
++
+ cmp #4
+ bne +
+ lda #ST_SILENCE
+ bra @set
++
+ lda #ST_WEAK
+@set:
+ ora b_status,x
+ sta b_status,x
+@immune:
+ rts
+
+; Buff (status byte: 1 atk, 2 def, 3 both) on target.
+BtBuff:
+ .ai16
+ ldx bt_temp+2
+ lda bt_stat
+ and #$0003
+ ora b_buff,x
+ sta b_buff,x
+ lda #SFX_HEAL
+ ldx #0
+ jsl SpcSfx
+ rts
+
+; Debuff: weakens (1), lowers def (2) or agi+def (3).
+BtDebuff:
+ .ai16
+ ldx bt_temp+2
+ lda bt_stat
+ cmp #1
+ bne +
+ lda b_status,x
+ ora #ST_WEAK
+ sta b_status,x
+ rts
++
+ lda b_buff,x
+ ora #BU_DOWN
+ sta b_buff,x
+ rts

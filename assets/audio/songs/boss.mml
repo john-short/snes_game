@@ -1,0 +1,40 @@
+#title Boss
+; C minor, heavy: organ riff, timpani, choir.
+#tempo 132
+#echo 3 40 30
+#def RIFF c c > c < c d+ c f c g c a+ c g f d+ d
+#ch 1
+@organ v96 p10 o3 l16 q6 E1
+L
+[{RIFF}]4
+[< g+ g+ > g+ < g+ > c < g+ > d+ < g+ g+ g+ > g+ < g+ > c < g+ > d+ < g+ > ]1
+[< a+ a+ > a+ < a+ > d < a+ > f < a+ a+ a+ > a+ < a+ > d < a+ > f < a+ > ]1
+[{RIFF}]2
+#ch 2
+@bass v118 p10 o2 l8 q7
+L
+[c c c c c c c c]4 [< g+ g+ g+ g+ g+ g+ g+ g+ >]1 [< a+ a+ a+ a+ a+ a+ a+ a+ >]1 [c c c c c c c c]2
+#ch 3
+@choir v80 p8 o4 l1 E1
+L
+c c c c < g+ a+ > c c
+#ch 7
+@brass v100 p12 o4 l4 E1 V12,40
+L
+r1 r1 g2 f2 d+2. d4 | c2 d2 d+2 f2 | g1 g2 f2
+#ch 4
+@timpani v120 p10 o2 l8
+L
+[c4 c8 c8 c4 < g4 >]8
+#ch 5
+@snare v96 p11 o4 l8
+L
+[r4 c4 r4 c c]7 c16 c16 c16 c16 c c c c c c
+#ch 6
+@hihat v54 p8 o5 l8
+L
+[c c c c c c c c]8
+#ch 8
+@bell v60 p16 o5 l2 E1
+L
+r1 r1 c < g > d+ < g+ | g+ g a+ a+ | > c < g > c < b

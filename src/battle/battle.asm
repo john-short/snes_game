@@ -1,0 +1,1392 @@
+; ---------------------------------------------------------------------------
+; Battle system: entry, setup, round loop, victory / defeat, write-back.
+; Bank $82. Internal routines use jsr and assume AI16 unless noted.
+; ---------------------------------------------------------------------------
+
+; Load a 24-bit label into a 4-byte direct page pointer.
+.macro LPTR label, ptr
+ lda #(\label) & $FFFF
+ sta \ptr
+ lda #^(\label)
+ sta \ptr+2
+.endm
+
+; StartBattle: A = formation id. Returns A = result (0 won, 1 lost, 2 fled).
+StartBattle:
+ php
+ AI16
+ sta bt_form
+ jsl FadeOut
+ jsr BtInit
+ jsl FadeIn
+ jsr BtLoop
+ jsl FadeOut
+ jsr BtWriteBack
+ lda #0
+ sta cursor_on
+ jsl BattleExitToField
+ lda bt_result
+ plp
+ rtl
+
+; ---------------------------------------------------------------------------
+; setup (screen is off)
+; ---------------------------------------------------------------------------
+BtInit:
+ .ai16
+ ; clear battle RAM (keeping the formation number)
+ lda bt_form
+ pha
+ ldx #b_flags
+-
+ stz $0000,x
+ inx
+ inx
+ cpx #bt_ram_end
+ bcc -
+ pla
+ sta bt_form
+ A8
+ lda #$80
+ sta INIDISP
+ sta inidisp_shadow
+ stz HDMAEN
+ lda #$09
+ sta BGMODE
+ lda #(VRAM_BG1_MAP >> 8) & $FC          ; 32x32
+ sta BG1SC
+ lda #(VRAM_BG2_MAP >> 8) & $FC
+ sta BG2SC
+ lda #$17
+ sta tm_shadow
+ stz ts_shadow
+ stz cgwsel_shadow
+ stz cgadsub_shadow
+ lda #$E0
+ sta coldata_shadow
+ A16
+ stz bg1_hofs
+ stz bg2_hofs
+ stz bg3_hofs
+ lda #$FFFF
+ sta bg1_vofs
+ sta bg2_vofs
+ sta bg3_vofs
+ ; clear BG1 shadow map
+ ldx #0
+ lda #0
+-
+ sta.l BT_BG1MAP,x
+ inx
+ inx
+ cpx #2048
+ bne -
+ lda #VRAM_BG2_MAP
+ ldx #2048
+ jsr BtVramClear
+ lda #VRAM_BG12_TILES
+ ldx #32
+ jsr BtVramClear
+ jsr BtLoadBackdrop
+ jsr BtLoadEnemies
+ jsr BtUploadBg1
+ jsr BtLoadParty
+ jsr BtLoadObj
+ jsl OamClear
+ jsl Bg3Clear
+ jsr BtDrawStatus
+ jsr BtDrawCommandBox
+ jsr BtDrawSprites
+ ; music
+ lda bt_bflags
+ and #$0001
+ beq +
+ lda #SONG_BOSS
+ bra ++
++
+ lda #SONG_BATTLE
+++
+ jsl SpcPlaySong
+ rts
+
+; Clear X bytes of VRAM at word address A (screen off), using a fixed-source DMA.
+BtVramClear:
+ .ai16
+ sta VMADDL
+ stx DAS0L
+ A8
+ lda #$80
+ sta VMAIN
+ lda #$09                ; fixed source, 2 registers
+ sta DMAP0
+ lda #<VMDATAL
+ sta BBAD0
+ A16
+ lda #ZeroByte & $FFFF
+ sta A1T0L
+ A8
+ lda #^ZeroByte
+ sta A1B0
+ lda #$01
+ sta MDMAEN
+ A16
+ rts
+
+; Backdrop: BackdropTable entry (12 bytes): chr ptr (3), chr bytes (2), map ptr (3), pal ptr (3), 0
+BtLoadBackdrop:
+ .ai16
+ lda battle_bg
+ sta bt_backdrop
+ asl a
+ asl a
+ sta t0
+ asl a
+ clc
+ adc t0                  ; *12
+ tax
+ lda.l BackdropTable,x
+ sta ptr0
+ lda.l BackdropTable+2,x
+ and #$00FF
+ sta ptr0+2
+ lda.l BackdropTable+3,x
+ sta t0
+ phx
+ lda #VRAM_BG12_TILES + 16     ; tile 0 is kept transparent for empty BG1 cells
+ jsl VramUploadNow
+ plx
+ ; map: 32x20 words into BG2 rows 0-19
+ lda.l BackdropTable+5,x
+ sta ptr0
+ lda.l BackdropTable+7,x
+ and #$00FF
+ sta ptr0+2
+ lda #1280
+ sta t0
+ phx
+ lda #VRAM_BG2_MAP
+ jsl VramUploadNow
+ plx
+ ; palettes 5-7
+ lda.l BackdropTable+8,x
+ sta ptr0
+ lda.l BackdropTable+10,x
+ and #$00FF
+ sta ptr0+2
+ lda #96
+ sta t0
+ lda #80
+ jsl PaletteLoad
+ rts
+
+; Enemies from the formation into slots 3-6, pictures into VRAM / BG1 shadow.
+BtLoadEnemies:
+ .ai16
+ lda bt_form
+ asl a
+ asl a
+ asl a
+ asl a
+ tax                     ; formation record
+ lda.l FormationTable+1,x
+ and #$00FF
+ sta bt_bflags
+ lda.l FormationTable,x
+ and #$00FF
+ sta bt_temp             ; count
+ lda #BT_ENEMY_TILE0
+ sta bt_temp+2           ; next free VRAM tile
+ stz bt_temp+4           ; k*2
+@enemy:
+ lda bt_temp+4
+ lsr a
+ cmp bt_temp
+ bcc +
+ rts
++
+ ; record entry: 4 + k*3
+ sta t0
+ asl a
+ clc
+ adc t0
+ clc
+ adc #4
+ sta t0
+ lda bt_form
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc t0
+ tax
+ lda.l FormationTable,x
+ and #$00FF
+ pha                     ; enemy id
+ lda.l FormationTable+1,x
+ and #$00FF
+ pha                     ; x
+ lda.l FormationTable+2,x
+ and #$00FF
+ pha                     ; y
+ lda bt_temp+4
+ clc
+ adc #SLOT_ENEMY*2
+ tay                     ; Y = slot*2
+ pla
+ sta b_ty,y
+ pla
+ sta b_tx,y
+ pla
+ sta b_id,y
+ tyx
+ jsr BtSetupEnemy
+ jsr BtPlaceEnemyGfx
+ lda bt_temp+4
+ inc a
+ inc a
+ sta bt_temp+4
+ bra @enemy
+
+; X = slot*2, b_id set: copy stats from EnemyTable.
+BtSetupEnemy:
+ .ai16
+ phx
+ lda b_id,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a                   ; *32
+ tay
+ tyx
+ lda.l EnemyTable+EN_HP,x
+ pha
+ lda.l EnemyTable+EN_ATK,x
+ pha
+ lda.l EnemyTable+EN_DEF,x
+ pha
+ lda.l EnemyTable+EN_MAG,x
+ pha
+ lda.l EnemyTable+EN_RES,x
+ pha
+ lda.l EnemyTable+EN_AGI,x
+ pha
+ lda.l EnemyTable+EN_XP,x
+ pha
+ lda.l EnemyTable+EN_GOLD,x
+ pha
+ lda.l EnemyTable+EN_DROP,x
+ pha
+ lda.l EnemyTable+EN_WEAK,x
+ pha
+ lda.l EnemyTable+EN_GFX,x
+ pha
+ lda.l EnemyTable+EN_AI,x
+ pha
+ lda.l EnemyTable+EN_AI2,x
+ pha
+ lda.l EnemyTable+EN_LEVEL,x
+ sta t1
+ lda 27,s                ; restore slot*2 (13 words pushed = 26 bytes)
+ tax
+ lda t1
+ and #$00FF
+ sta b_luck,x
+ pla
+ sta b_ai2,x
+ pla
+ sta b_ai,x
+ pla                     ; gfx (lo) flags (hi)
+ pha
+ and #$00FF
+ sta b_gfx,x
+ pla
+ xba
+ and #$00FF
+ sta t0                  ; enemy flags: 1 boss 2 undead
+ lda #BF_PRESENT | BF_ALIVE | BF_ENEMY
+ sta b_flags,x
+ lda t0
+ and #$0001
+ beq +
+ lda b_flags,x
+ ora #BF_BOSS
+ sta b_flags,x
++
+ lda t0
+ and #$0002
+ beq +
+ lda b_flags,x
+ ora #BF_UNDEAD
+ sta b_flags,x
++
+ pla                     ; weak (lo) resist (hi)
+ pha
+ and #$00FF
+ sta b_weak,x
+ pla
+ xba
+ and #$00FF
+ sta b_resist,x
+ pla
+ sta b_drop,x
+ pla
+ sta b_gold,x
+ pla
+ sta b_xp,x
+ pla
+ sta b_agi,x
+ pla
+ sta b_res,x
+ pla
+ sta b_mag,x
+ pla
+ sta b_def,x
+ pla
+ sta b_atk,x
+ pla
+ sta b_hp,x
+ sta b_mhp,x
+ stz b_status,x
+ stz b_buff,x
+ plx
+ rts
+
+; X = slot*2: upload the enemy's picture (shared if already loaded) and
+; write it into the BG1 shadow map with palette (slot-2).
+BtPlaceEnemyGfx:
+ .ai16
+ phx
+ ; reuse tiles from an earlier slot with the same picture
+ ldy #SLOT_ENEMY*2
+-
+ sty t0
+ cpx t0
+ beq @new
+ lda b_gfx,y
+ cmp b_gfx,x
+ bne +
+ lda b_tile,y
+ sta b_tile,x
+ bra @have
++
+ iny
+ iny
+ bra -
+@new:
+ lda bt_temp+2
+ sta b_tile,x
+@have:
+ ; gfx table entry (16 bytes) in bank $91
+ lda b_gfx,x
+ asl a
+ asl a
+ asl a
+ asl a
+ tay
+ tyx
+ lda.l EnemyGfxTable+5,x
+ and #$00FF
+ sta t4                  ; w
+ lda.l EnemyGfxTable+6,x
+ and #$00FF
+ sta t5                  ; h
+ lda 1,s
+ tax
+ lda t4
+ sta b_w,x
+ lda t5
+ sta b_h,x
+ ; upload tiles if new
+ lda b_tile,x
+ cmp bt_temp+2
+ bne @noupload
+ tyx
+ lda.l EnemyGfxTable,x
+ sta ptr0
+ lda.l EnemyGfxTable+2,x
+ and #$00FF
+ sta ptr0+2
+ lda.l EnemyGfxTable+3,x
+ sta t0
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a                   ; tiles
+ clc
+ adc bt_temp+2
+ sta bt_temp+6
+ lda bt_temp+2
+ asl a
+ asl a
+ asl a
+ asl a                   ; *16 words
+ clc
+ adc #VRAM_BG12_TILES
+ phy
+ jsl VramUploadNow
+ ply
+ lda bt_temp+6
+ sta bt_temp+2
+@noupload:
+ ; palette into BG palette (slot-2) = 1..4
+ tyx
+ lda.l EnemyGfxTable+7,x
+ sta ptr0
+ lda.l EnemyGfxTable+9,x
+ and #$00FF
+ sta ptr0+2
+ lda.l EnemyGfxTable+10,x
+ sta ptr1
+ lda.l EnemyGfxTable+12,x
+ and #$00FF
+ sta ptr1+2
+ lda 1,s
+ tax
+ txa
+ lsr a
+ dec a
+ dec a
+ sta t6                  ; palette number 1-4
+ asl a
+ asl a
+ asl a
+ asl a
+ pha
+ lda #32
+ sta t0
+ pla
+ jsl PaletteLoad
+ ; screen position for effects
+ lda 1,s
+ tax
+ lda b_w,x
+ asl a
+ asl a                   ; w*8/2
+ sta t0
+ lda b_tx,x
+ asl a
+ asl a
+ asl a
+ clc
+ adc t0
+ sta b_x,x
+ lda b_ty,x
+ asl a
+ asl a
+ asl a
+ sta b_y,x
+ ; tilemap: for row r, col c: shadow[(ty+r)*32 + tx+c] = entry
+ lda t6
+ xba
+ asl a
+ asl a                   ; palette << 10
+ ora b_tile,x
+ sta t7                  ; base entry
+ lda b_ty,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc b_tx,x
+ asl a
+ sta t3                  ; shadow offset of row start
+ ldy #0                  ; map index (bytes)
+ lda b_h,x
+ sta t5
+@row:
+ ldx t3
+ lda t4
+ sta t2
+@col:
+ lda [ptr1],y
+ cmp #$FFFF
+ beq +
+ clc
+ adc t7
+ sta.l BT_BG1MAP,x
++
+ iny
+ iny
+ inx
+ inx
+ dec t2
+ bne @col
+ lda t3
+ clc
+ adc #64
+ sta t3
+ dec t5
+ bne @row
+ plx
+ rts
+
+; Upload the BG1 shadow (screen off).
+BtUploadBg1:
+ .ai16
+ LPTR BT_BG1MAP, ptr0
+ lda #2048
+ sta t0
+ lda #VRAM_BG1_MAP
+ jsl VramUploadNow
+ rts
+
+; Queue the BG1 shadow for upload in the next vblank.
+BtQueueBg1:
+ .ai16
+ lda #VRAM_BG1_MAP
+ sta dmaq_arg_vaddr
+ lda #BT_BG1MAP & $FFFF
+ sta dmaq_arg_src
+ A8
+ lda #^BT_BG1MAP
+ sta dmaq_arg_src+2
+ A16
+ lda #2048
+ sta dmaq_arg_len
+ jsl DmaQueueVram
+ rts
+
+; Party: slots 0-2 from party[0..2].
+BtLoadParty:
+ .ai16
+ ldx #0
+@slot:
+ txa
+ lsr a
+ tay
+ lda party,y
+ and #$00FF
+ cmp #$00FF
+ bne +
+ stz b_flags,x
+ jmp @next
++
+ sta b_id,x
+ phx
+ jsl CharOffset          ; A = member -> X = record offset (preserves A)
+ txy
+ plx
+ lda chars+CHR_HP,y
+ sta b_hp,x
+ lda chars+CHR_MHP,y
+ sta b_mhp,x
+ lda chars+CHR_LP,y
+ sta b_lp,x
+ lda chars+CHR_MLP,y
+ sta b_mlp,x
+ lda chars+CHR_STR,y
+ sta b_atk,x
+ lda chars+CHR_DEF,y
+ sta b_def,x
+ lda chars+CHR_MAG,y
+ sta b_mag,x
+ lda chars+CHR_RES,y
+ sta b_res,x
+ lda chars+CHR_AGI,y
+ sta b_agi,x
+ lda chars+CHR_LUCK,y
+ sta b_luck,x
+ lda chars+CHR_STATUS,y
+ and #ST_POISON
+ sta b_status,x
+ stz b_buff,x
+ ; equipment
+ lda chars+CHR_WEAPON,y
+ jsr BtItemPower
+ clc
+ adc b_atk,x
+ sta b_atk,x
+ lda chars+CHR_ARMOR,y
+ jsr BtItemPower
+ clc
+ adc b_def,x
+ sta b_def,x
+ lda chars+CHR_ARMOR,y
+ jsr BtItemP2
+ clc
+ adc b_res,x
+ sta b_res,x
+ lda chars+CHR_CHARM,y
+ jsr BtApplyCharm
+ ; flags
+ lda #BF_PRESENT
+ sta b_flags,x
+ lda b_hp,x
+ beq +
+ lda #BF_PRESENT | BF_ALIVE
+ sta b_flags,x
++
+ ; sprite
+ phx
+ lda b_id,x
+ tax
+ lda.l PartyFieldSprite,x
+ plx
+ and #$00FF
+ sta b_tile,x
+ lda #6                  ; facing left
+ sta b_pose,x
+ lda #$FFFF
+ sta b_upl,x
+ txa
+ asl a
+ asl a                   ; slot*8
+ clc
+ adc #208
+ sta b_x,x
+ txa
+ asl a
+ asl a
+ asl a
+ sta t0
+ txa
+ asl a
+ asl a
+ clc
+ adc t0                  ; slot*24 (x = slot*2)
+ clc
+ adc #80
+ sta b_y,x
+@next:
+ inx
+ inx
+ cpx #NB_PARTY*2
+ beq +
+ jmp @slot
++
+ rts
+
+; A = item id -> A = power (word); 0 for none. Preserves X, Y.
+BtItemPower:
+ .ai16
+ phx
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ItemTable+IT_POWER,x
+ plx
+ rts
+BtItemP2:
+ .ai16
+ phx
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ItemTable+IT_P2,x
+ and #$00FF
+ plx
+ rts
+
+; A = charm item id; apply to battler X. Effects: 1 def 2 agi 3 mag 4 str
+; 5 no poison 6 no sleep 7 luck 8 all stats.
+BtApplyCharm:
+ .ai16
+ and #$00FF
+ bne +
+ rts
++
+ phx
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ItemTable+IT_KIND,x
+ and #$00FF
+ sta t0
+ lda.l ItemTable+IT_POWER,x
+ sta t1
+ plx
+ lda t0
+ sta b_charm,x
+ cmp #1
+ bne +
+ lda b_def,x
+ clc
+ adc t1
+ sta b_def,x
++
+ lda t0
+ cmp #2
+ bne +
+ lda b_agi,x
+ clc
+ adc t1
+ sta b_agi,x
++
+ lda t0
+ cmp #3
+ bne +
+ lda b_mag,x
+ clc
+ adc t1
+ sta b_mag,x
++
+ lda t0
+ cmp #4
+ bne +
+ lda b_atk,x
+ clc
+ adc t1
+ sta b_atk,x
++
+ lda t0
+ cmp #7
+ bne +
+ lda b_luck,x
+ clc
+ adc t1
+ sta b_luck,x
++
+ lda t0
+ cmp #8
+ bne +
+ lda b_atk,x
+ clc
+ adc t1
+ sta b_atk,x
+ lda b_def,x
+ clc
+ adc t1
+ sta b_def,x
+ lda b_mag,x
+ clc
+ adc t1
+ sta b_mag,x
+ lda b_res,x
+ clc
+ adc t1
+ sta b_res,x
+ lda b_agi,x
+ clc
+ adc t1
+ sta b_agi,x
++
+ rts
+
+; Battle sprite graphics and palettes 6-7.
+BtLoadObj:
+ .ai16
+ LPTR BattleObjChr, ptr0
+ lda #BattleObjChrEnd - BattleObjChr
+ sta t0
+ lda #VRAM_OBJ_TILES + OBJ_DIGIT0 * 16
+ jsl VramUploadNow
+ LPTR BattleObjPal, ptr0
+ lda #64
+ sta t0
+ lda #128 + PAL_FX * 16
+ jsl PaletteLoad
+ ; BG3 palette 1: grey text for knocked-out members
+ lda #$4210
+ sta pal_buf+10
+ lda #$0C63
+ sta pal_buf+12
+ lda #$5149
+ sta pal_buf+14
+ rts
+
+; ---------------------------------------------------------------------------
+; round loop
+; ---------------------------------------------------------------------------
+BtLoop:
+ .ai16
+ jsr BtIntroMessage
+@round:
+ jsr BtCommandPhase
+ jsr BtEnemyPhase
+ jsr BtOrderPhase
+ stz bt_temp+6
+@act:
+ lda bt_temp+6
+ cmp bt_norder
+ bcs @endround
+ asl a
+ tax
+ lda bt_order,x
+ sta bt_cur
+ jsr BtDoTurn
+ jsr BtCheckEnd
+ bcs @over
+ inc bt_temp+6
+ bra @act
+@endround:
+ jsr BtEndRound
+ jsr BtCheckEnd
+ bcs @over
+ bra @round
+@over:
+ lda bt_result
+ bne +
+ jsr BtVictory
+ rts
++
+ cmp #1
+ bne +
+ jsr BtDefeat
++
+ rts
+
+; "<Enemy> appears!" / "Enemies appear!"
+BtIntroMessage:
+ .ai16
+ jsr MsgClear
+ lda #SLOT_ENEMY*2
+ jsr MsgName
+ lda b_flags+(SLOT_ENEMY+1)*2
+ and #BF_PRESENT
+ beq +
+ LPTR StrAndCo, ptr0
+ bra ++
++
+ LPTR StrAppears, ptr0
+++
+ jsr MsgStr
+ jsr MsgShow
+ lda #60
+ jsr BtWait
+ jsr MsgHide
+ rts
+
+; Carry set when the battle is over (bt_result set).
+BtCheckEnd:
+ .ai16
+ lda bt_result
+ cmp #2
+ beq @yes
+ ; any enemy alive?
+ ldx #SLOT_ENEMY*2
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ bne @enemies
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ stz bt_result
+ sec
+ rts
+@enemies:
+ ldx #0
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ bne @party
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
+ lda #1
+ sta bt_result
+@yes:
+ sec
+ rts
+@party:
+ clc
+ rts
+
+; Enemies choose actions.
+BtEnemyPhase:
+ .ai16
+ ldx #SLOT_ENEMY*2
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ jsr BtEnemyChoose
++
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ rts
+
+; Turn order: speed = agi + rand(agi/4 + 1); sort descending.
+BtOrderPhase:
+ .ai16
+ stz bt_norder
+ ldx #0
+@collect:
+ lda b_flags,x
+ and #BF_ALIVE
+ beq @skip
+ lda b_agi,x
+ sta t0
+ lda b_buff,x
+ and #BU_DOWN
+ beq +
+ lsr t0
++
+ lda t0
+ lsr a
+ lsr a
+ inc a
+ jsl RandRange
+ clc
+ adc t0
+ sta b_speed,x
+ lda bt_norder
+ asl a
+ tay
+ txa
+ sta bt_order,y
+ inc bt_norder
+@skip:
+ inx
+ inx
+ cpx #NB*2
+ bne @collect
+ ; selection sort
+ stz t0                  ; i*2
+@outer:
+ lda t0
+ lsr a
+ inc a
+ cmp bt_norder
+ bcs @sorted
+ lda t0
+ sta t1                  ; best position
+ inc a
+ inc a
+ sta t2                  ; j*2
+@inner:
+ lda t2
+ lsr a
+ cmp bt_norder
+ bcs @swap
+ ldy t2
+ ldx bt_order,y
+ lda b_speed,x
+ ldy t1
+ ldx bt_order,y
+ cmp b_speed,x
+ bcc +
+ beq +
+ lda t2
+ sta t1
++
+ inc t2
+ inc t2
+ bra @inner
+@swap:
+ ldy t0
+ ldx t1
+ lda bt_order,y
+ pha
+ lda bt_order,x
+ sta bt_order,y
+ pla
+ sta bt_order,x
+ inc t0
+ inc t0
+ bra @outer
+@sorted:
+ rts
+
+; End of round: poison damage (1/12 max HP), guard ends.
+BtEndRound:
+ .ai16
+ ldx #0
+@b:
+ lda b_flags,x
+ and #BF_ALIVE
+ beq @next
+ lda b_buff,x
+ and #~BU_GUARD
+ sta b_buff,x
+ lda b_status,x
+ and #ST_POISON
+ beq @next
+ lda b_mhp,x
+ sta t0
+ lda #12
+ sta t1
+ jsl Div16
+ lda t0
+ bne +
+ inc a
++
+ stx bt_cur
+ sta bt_dmg
+ stz bt_heal
+ txa
+ lsr a
+ jsr BtShowNumberOn
+ lda bt_dmg
+ jsr BtApplyDamageTo
+ jsr BtDrawStatus
+ lda #30
+ jsr BtWait
+ jsr BtCheckEnd
+ bcc @next
+ rts
+@next:
+ inx
+ inx
+ cpx #NB*2
+ bne @b
+ rts
+
+; ---------------------------------------------------------------------------
+; victory / defeat
+; ---------------------------------------------------------------------------
+BtVictory:
+ .ai16
+ lda #SONG_VICTORY
+ jsl SpcPlaySong
+ ; totals
+ stz bt_xp_sum
+ stz bt_xp_sum+2
+ stz bt_gold_sum
+ stz bt_drop_item
+ ldx #SLOT_ENEMY*2
+@e:
+ lda b_flags,x
+ and #BF_PRESENT
+ beq @nexte
+ lda b_xp,x
+ clc
+ adc bt_xp_sum
+ sta bt_xp_sum
+ lda bt_xp_sum+2
+ adc #0
+ sta bt_xp_sum+2
+ lda b_gold,x
+ clc
+ adc bt_gold_sum
+ sta bt_gold_sum
+ ; drop
+ lda bt_drop_item
+ bne @nexte
+ lda b_drop,x
+ and #$00FF
+ beq @nexte
+ lda b_drop,x
+ xba
+ and #$00FF
+ sta t0
+ cmp #255
+ beq +
+ jsl Rand
+ and #$00FF
+ cmp t0
+ bcs @nexte
++
+ lda b_drop,x
+ and #$00FF
+ sta bt_drop_item
+@nexte:
+ inx
+ inx
+ cpx #NB*2
+ bne @e
+ ; "Victory!"
+ jsr MsgClear
+ LPTR StrVictory, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #50
+ jsr BtWaitOrButton
+ ; "Got N XP and N gold."
+ jsr MsgClear
+ LPTR StrGot, ptr0
+ jsr MsgStr
+ lda bt_xp_sum
+ jsr MsgNum
+ LPTR StrXpAnd, ptr0
+ jsr MsgStr
+ lda bt_gold_sum
+ jsr MsgNum
+ LPTR StrGold, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda bt_gold_sum
+ jsl AddGold
+ lda #90
+ jsr BtWaitOrButton
+ ; drop
+ lda bt_drop_item
+ beq +
+ ldx #1
+ jsl AddItem
+ jsr MsgClear
+ LPTR StrFound, ptr0
+ jsr MsgStr
+ lda bt_drop_item
+ jsr MsgItemName
+ LPTR StrBang, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #90
+ jsr BtWaitOrButton
++
+ ; experience for living members
+ ldx #0
+@p:
+ lda b_flags,x
+ and #BF_ALIVE
+ beq @nextp
+ stx bt_cur
+ jsr BtGainXp
+ ldx bt_cur
+@nextp:
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne @p
+ jsr MsgHide
+ rts
+
+; Battler X (party) gains bt_xp_sum; handles level-ups and new arts.
+BtGainXp:
+ .ai16
+ lda b_id,x
+ jsl CharOffset
+ txy                     ; Y = record offset
+ lda chars+CHR_XP,y
+ clc
+ adc bt_xp_sum
+ sta chars+CHR_XP,y
+ lda chars+CHR_XP+2,y
+ adc bt_xp_sum+2
+ sta chars+CHR_XP+2,y
+@check:
+ lda chars+CHR_LEVEL,y
+ cmp #MAX_LEVEL
+ bcc +
+ rts
++
+ ; need = XpTable[level+1]
+ inc a
+ asl a
+ asl a
+ tax
+ lda chars+CHR_XP+2,y
+ cmp.l XpTable+2,x
+ bcc @done
+ bne @up
+ lda chars+CHR_XP,y
+ cmp.l XpTable,x
+ bcc @done
+@up:
+ lda chars+CHR_LEVEL,y
+ inc a
+ sta chars+CHR_LEVEL,y
+ phy
+ jsr BtApplyLevelStats
+ ply
+ ; message
+ jsr MsgClear
+ lda bt_cur
+ jsr MsgName
+ LPTR StrReached, ptr0
+ jsr MsgStr
+ lda chars+CHR_LEVEL,y
+ jsr MsgNum
+ LPTR StrBang, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #SFX_HEAL
+ ldx #0
+ jsl SpcSfx
+ lda #90
+ jsr BtWaitOrButton
+ phy
+ jsr BtLearnArts
+ ply
+ bra @check
+@done:
+ rts
+
+; Y = record offset (level already raised): set new max stats, raise HP/LP.
+BtApplyLevelStats:
+ .ai16
+ ; CharStatTable + (member*50 + level-1)*16
+ ldx bt_cur
+ lda b_id,x
+ sta t0
+ lda #50
+ sta t1
+ jsl Mul16
+ lda chars+CHR_LEVEL,y
+ dec a
+ clc
+ adc t2
+ asl a
+ asl a
+ asl a
+ asl a
+ tax
+ ; hp
+ lda.l CharStatTable,x
+ sec
+ sbc chars+CHR_MHP,y
+ sta t5                  ; hp gain
+ lda.l CharStatTable,x
+ sta chars+CHR_MHP,y
+ lda.l CharStatTable+2,x
+ sec
+ sbc chars+CHR_MLP,y
+ sta t6                  ; lp gain
+ lda.l CharStatTable+2,x
+ sta chars+CHR_MLP,y
+ lda.l CharStatTable+4,x
+ sta chars+CHR_STR,y
+ lda.l CharStatTable+6,x
+ sta chars+CHR_DEF,y
+ lda.l CharStatTable+8,x
+ sta chars+CHR_MAG,y
+ lda.l CharStatTable+10,x
+ sta chars+CHR_RES,y
+ lda.l CharStatTable+12,x
+ sta chars+CHR_AGI,y
+ lda.l CharStatTable+14,x
+ sta chars+CHR_LUCK,y
+ ; battler hp/lp follow
+ ldx bt_cur
+ lda b_hp,x
+ clc
+ adc t5
+ sta b_hp,x
+ lda b_mhp,x
+ clc
+ adc t5
+ sta b_mhp,x
+ lda b_lp,x
+ clc
+ adc t6
+ sta b_lp,x
+ lda b_mlp,x
+ clc
+ adc t6
+ sta b_mlp,x
+ rts
+
+; Teach arts whose learn level equals the member's new level.
+BtLearnArts:
+ .ai16
+ ldx bt_cur
+ lda b_id,x
+ jsl CharOffset
+ stx t6                  ; record offset
+ stz t5                  ; art index
+@art:
+ lda t5
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_USER,x
+ and #$00FF
+ ldx bt_cur
+ cmp b_id,x
+ bne @next
+ ldx t5
+ lda.l ArtLevel,x
+ and #$00FF
+ ldy t6
+ cmp chars+CHR_LEVEL,y
+ bne @next
+ lda t5
+ pha
+ ldx bt_cur
+ lda b_id,x
+ tax
+ pla
+ jsl LearnArt            ; A = art, X = member (clobbers t6/t7)
+ lda t5
+ pha
+ jsr MsgClear
+ lda bt_cur
+ jsr MsgName
+ LPTR StrLearned, ptr0
+ jsr MsgStr
+ lda 1,s
+ jsr MsgArtName
+ LPTR StrBang, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #SFX_MAGIC
+ ldx #0
+ jsl SpcSfx
+ lda #90
+ jsr BtWaitOrButton
+ pla
+ sta t5
+ ldx bt_cur
+ lda b_id,x
+ jsl CharOffset
+ stx t6
+@next:
+ inc t5
+ lda t5
+ cmp #NUM_PARTY_ARTS
+ bcc @art
+ rts
+
+BtDefeat:
+ .ai16
+ jsr MsgClear
+ LPTR StrDefeat, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #SONG_NONE
+ jsl SpcPlaySong
+ lda #120
+ jsr BtWait
+ rts
+
+; Write HP/LP/status back to the character records.
+BtWriteBack:
+ .ai16
+ ldx #0
+@p:
+ lda b_flags,x
+ and #BF_PRESENT
+ beq @next
+ phx
+ lda b_id,x
+ jsl CharOffset
+ txy
+ plx
+ lda b_hp,x
+ sta chars+CHR_HP,y
+ lda b_lp,x
+ sta chars+CHR_LP,y
+ lda b_status,x
+ and #ST_POISON
+ sta t0
+ A8
+ lda t0
+ sta chars+CHR_STATUS,y
+ A16
+@next:
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne @p
+ rts
+
+; ---------------------------------------------------------------------------
+; strings
+; ---------------------------------------------------------------------------
+StrAppears:  .db " attacks!", 0
+StrAndCo:    .db " and friends attack!", 0
+StrVictory:  .db "Victory!", 0
+StrGot:      .db "Got ", 0
+StrXpAnd:    .db " XP and ", 0
+StrGold:     .db " gold.", 0
+StrFound:    .db "Found ", 0
+StrBang:     .db "!", 0
+StrReached:  .db " reached level ", 0
+StrLearned:  .db " learned ", 0
+StrDefeat:   .db "The lights go out...", 0

@@ -1,10 +1,4 @@
 ; Temporary stubs for systems not written yet.
-StartBattle:
- php
- AI16
- lda #0
- plp
- rtl
 ShopMenu:
 InnOffer:
 SaveMenu:

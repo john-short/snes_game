@@ -1,0 +1,795 @@
+; ---------------------------------------------------------------------------
+; Battle command input: command box, arts / item lists, target selection.
+; ---------------------------------------------------------------------------
+
+BtCommandPhase:
+ .ai16
+ ldx #0
+@member:
+ cpx #NB_PARTY*2
+ bcc +
+ jmp @done
++
+ stx bt_member
+ lda #CMD_NONE
+ sta b_cmd,x
+ lda b_flags,x
+ and #BF_ALIVE
+ beq @skip
+ lda b_status,x
+ and #ST_SLEEP
+ bne @skip
+ lda #-12
+ sta b_offx,x
+ jsr BtCommandMenu
+ ldx bt_member
+ stz b_offx,x
+ bcc @skip
+ ; cancelled: back to the previous member who can act
+-
+ dex
+ dex
+ bmi @restart
+ lda b_flags,x
+ and #BF_ALIVE
+ beq -
+ lda b_status,x
+ and #ST_SLEEP
+ bne -
+ bra @member
+@restart:
+ ldx #0
+ bra @member
+@skip:
+ inx
+ inx
+ bra @member
+@done:
+ jsr BtDrawCommandBox
+ stz cursor_on
+ rts
+
+; Command menu for bt_member. Carry set = cancelled (B on the first menu).
+BtCommandMenu:
+ .ai16
+ jsr BtDrawCommands
+ stz bt_mcur
+ stz bt_cursor
+@loop:
+ lda #1
+ sta t0
+ lda bt_cursor
+ clc
+ adc #21
+ sta t1
+ jsr BtMenuCursor
+ jsr BtFrame
+ lda pad_repeat
+ bit #PAD_DOWN
+ beq +
+ lda bt_cursor
+ inc a
+ cmp #5
+ bcc ++
+ lda #0
+++
+ sta bt_cursor
+ jsr BtSfxCursor
+ bra @loop
++
+ bit #PAD_UP
+ beq +
+ lda bt_cursor
+ dec a
+ bpl ++
+ lda #4
+++
+ sta bt_cursor
+ jsr BtSfxCursor
+ bra @loop
++
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ ldx bt_member
+ beq @loop               ; first member: nothing to go back to
+ jsr BtSfxCancel
+ stz cursor_on
+ sec
+ rts
++
+ bit #PAD_A
+ beq @loop
+ jsr BtSfxConfirm
+ lda bt_cursor
+ asl a
+ tax
+ jsr (@cmds,x)
+ bcs @loop               ; sub-menu cancelled: stay in the command menu
+ clc
+ rts
+@cmds:
+ .dw BtCmdFight, BtCmdArts, BtCmdItem, BtCmdGuard, BtCmdRun
+
+BtCmdFight:
+ .ai16
+ lda #0                  ; one foe
+ jsr BtSelectTarget
+ bcs +
+ ldx bt_member
+ sta b_target,x
+ lda #CMD_FIGHT
+ sta b_cmd,x
+ clc
++
+ rts
+
+BtCmdGuard:
+ .ai16
+ ldx bt_member
+ lda #CMD_GUARD
+ sta b_cmd,x
+ clc
+ rts
+
+BtCmdRun:
+ .ai16
+ lda bt_bflags
+ and #$0001
+ beq +
+ jsr MsgClear
+ LPTR StrNoEscape, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #40
+ jsr BtWait
+ jsr MsgHide
+ sec
+ rts
++
+ ldx bt_member
+ lda #CMD_RUN
+ sta b_cmd,x
+ clc
+ rts
+
+StrNoEscape: .db "There is no escape!", 0
+
+; --- arts ---
+BtCmdArts:
+ .ai16
+ ldx bt_member
+ lda b_status,x
+ and #ST_SILENCE
+ beq +
+ jsr MsgClear
+ LPTR StrSilenced, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #40
+ jsr BtWait
+ jsr MsgHide
+ sec
+ rts
++
+ ; build the list of learned arts
+ lda b_id,x
+ jsl CharOffset
+ stx t6
+ stz bt_list_n
+ ldy #0                  ; art index
+@scan:
+ cpy #NUM_PARTY_ARTS
+ bcs @built
+ tya
+ lsr a
+ lsr a
+ lsr a
+ clc
+ adc t6
+ tax
+ lda chars+CHR_ARTS,x
+ sta t0
+ tya
+ and #$0007
+ tax
+ lda.l BitMask8,x
+ and t0
+ and #$00FF
+ beq +
+ lda bt_list_n
+ asl a
+ tax
+ tya
+ sta bt_list,x
+ inc bt_list_n
++
+ iny
+ bra @scan
+@built:
+ lda bt_list_n
+ bne +
+ sec
+ rts
++
+ lda #0
+ sta bt_temp
+ jsr BtListMenu
+ bcc +
+ jsr BtCloseList
+ sec
+ rts
++
+ ; A = art index; check LP
+ sta bt_sel
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_LP,x
+ and #$00FF
+ ldx bt_member
+ cmp b_lp,x
+ beq +
+ bcc +
+ jsr BtSfxCancel
+ jsr BtCloseList
+ sec
+ rts
++
+ lda bt_sel
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_TARGET,x
+ and #$00FF
+ pha
+ jsr BtCloseList
+ pla
+ jsr BtSelectTarget
+ bcs +
+ ldx bt_member
+ sta b_target,x
+ lda bt_sel
+ sta b_arg,x
+ lda #CMD_ART
+ sta b_cmd,x
+ clc
++
+ rts
+
+StrSilenced: .db "Silenced!", 0
+
+; --- items: consumables with count > 0 ---
+BtCmdItem:
+ .ai16
+ stz bt_list_n
+ ldy #1
+@scan:
+ cpy #50
+ bcs @built
+ lda inventory,y
+ and #$00FF
+ beq +
+ lda bt_list_n
+ asl a
+ tax
+ tya
+ sta bt_list,x
+ inc bt_list_n
++
+ iny
+ bra @scan
+@built:
+ lda bt_list_n
+ bne +
+ sec
+ rts
++
+ lda #1
+ sta bt_temp
+ jsr BtListMenu
+ bcc +
+ jsr BtCloseList
+ sec
+ rts
++
+ sta bt_sel
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ItemTable+IT_USERS,x
+ and #$00FF
+ pha
+ jsr BtCloseList
+ pla
+ jsr BtSelectTarget
+ bcs +
+ ldx bt_member
+ sta b_target,x
+ lda bt_sel
+ sta b_arg,x
+ lda #CMD_ITEM
+ sta b_cmd,x
+ clc
++
+ rts
+
+BtCloseList:
+ .ai16
+ jsr MsgHide
+ stz t0
+ lda #4
+ sta t1
+ lda #32
+ sta t2
+ lda #4
+ sta t3
+ jsl Bg3ClearRect
+ rts
+
+; Scrolling list in the top window (rows 0-7): bt_list / bt_list_n entries.
+; bt_temp = 0 arts (shows LP cost), 1 items (shows count).
+; Returns carry clear and A = selected id, or carry set when cancelled.
+BtListMenu:
+ .ai16
+ stz bt_cursor
+ stz bt_top
+@redraw:
+ jsr BtDrawList
+@loop:
+ lda #2
+ sta t0
+ lda bt_cursor
+ sec
+ sbc bt_top
+ inc a
+ sta t1
+ jsr BtMenuCursor
+ jsr BtFrame
+ lda pad_repeat
+ bit #PAD_DOWN
+ beq +
+ lda bt_cursor
+ inc a
+ cmp bt_list_n
+ bcs @loop
+ sta bt_cursor
+ jsr BtSfxCursor
+ sec
+ sbc bt_top
+ cmp #6
+ bcc @loop
+ inc bt_top
+ bra @redraw
++
+ bit #PAD_UP
+ beq +
+ lda bt_cursor
+ beq @loop
+ dec a
+ sta bt_cursor
+ jsr BtSfxCursor
+ cmp bt_top
+ bcs @loop
+ sta bt_top
+ bra @redraw
++
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ jsr BtSfxCancel
+ sec
+ rts
++
+ bit #PAD_A
+ beq @loop
+ jsr BtSfxConfirm
+ lda bt_cursor
+ asl a
+ tax
+ lda bt_list,x
+ clc
+ rts
+
+BtDrawList:
+ .ai16
+ stz bt_mcur              ; window redraw erases the old cursor
+ stz t0
+ stz t1
+ lda #32
+ sta t2
+ lda #8
+ sta t3
+ jsl DrawWindow
+ stz t4                  ; row 0..5
+@row:
+ lda t4
+ clc
+ adc bt_top
+ cmp bt_list_n
+ bcc +
+ rts
++
+ asl a
+ tax
+ lda bt_list,x
+ sta t5                  ; id
+ lda t4
+ inc a
+ sta t1
+ lda #4
+ sta t0
+ lda bt_temp
+ bne @item
+ ; art: name + LP cost
+ lda t5
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #ArtNames & $FFFF
+ sta ptr0
+ lda #^ArtNames
+ sta ptr0+2
+ jsl PrintStr
+ lda #24
+ sta t0
+ lda t4
+ inc a
+ sta t1
+ LPTR StrLP, ptr0
+ jsl PrintStr
+ lda t5
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_LP,x
+ and #$00FF
+ ldx #3
+ jsl PrintNum
+ bra @next
+@item:
+ lda t5
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #ItemNames & $FFFF
+ sta ptr0
+ lda #^ItemNames
+ sta ptr0+2
+ jsl PrintStr
+ lda #26
+ sta t0
+ lda t4
+ inc a
+ sta t1
+ lda #'x'
+ jsl PrintChar
+ ldx t5
+ lda inventory,x
+ and #$00FF
+ ldx #2
+ jsl PrintNum
+@next:
+ inc t4
+ lda t4
+ cmp #6
+ bcs +
+ jmp @row
++
+ rts
+
+StrLP: .db "LP", 0
+
+; Target selection. A = mode (0 one foe, 1 all foes, 2 one ally, 3 all allies,
+; 4 self). Returns carry clear + A = target, or carry set if cancelled.
+BtSelectTarget:
+ .ai16
+ cmp #1
+ bne +
+ lda #TGT_ALL_ENEMIES
+ jmp @confirm_all
++
+ cmp #3
+ bne +
+ lda #TGT_ALL_PARTY
+ jmp @confirm_all
++
+ cmp #4
+ bne +
+ lda bt_member
+ lsr a
+ clc
+ rts
++
+ cmp #2
+ beq @ally
+ ; one foe: start at the first living enemy
+ ldx #SLOT_ENEMY*2
+ stx bt_sel
+ jsr BtNextFoe0
+@foe_loop:
+ ldx bt_sel
+ lda b_tx,x
+ clc
+ adc b_w,x
+ asl a
+ asl a
+ asl a
+ sta cursor_x
+ lda b_ty,x
+ clc
+ adc b_h,x
+ asl a
+ asl a                   ; middle: (ty + h/2)*8
+ sta t0
+ lda b_ty,x
+ asl a
+ asl a
+ asl a
+ clc
+ adc t0
+ sec
+ sbc b_h,x
+ sbc b_h,x
+ sec
+ sbc #8
+ sta cursor_y
+ lda #1
+ sta cursor_on
+ jsr BtFrame
+ lda pad_repeat
+ bit #PAD_DOWN | PAD_RIGHT
+ beq +
+ jsr BtNextFoe
+ jsr BtSfxCursor
+ bra @foe_loop
++
+ bit #PAD_UP | PAD_LEFT
+ beq +
+ jsr BtPrevFoe
+ jsr BtSfxCursor
+ bra @foe_loop
++
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ jsr BtSfxCancel
+ stz cursor_on
+ sec
+ rts
++
+ bit #PAD_A
+ beq @foe_loop
+ jsr BtSfxConfirm
+ stz cursor_on
+ lda bt_sel
+ lsr a
+ clc
+ rts
+@ally:
+ lda bt_member
+ sta bt_sel
+@ally_loop:
+ ldx bt_sel
+ lda b_x,x
+ sec
+ sbc #30
+ sta cursor_x
+ lda b_y,x
+ clc
+ adc #4
+ sta cursor_y
+ lda #2
+ sta cursor_on
+ jsr BtFrame
+ lda pad_repeat
+ bit #PAD_DOWN | PAD_RIGHT
+ beq +
+ jsr BtNextAlly
+ jsr BtSfxCursor
+ bra @ally_loop
++
+ bit #PAD_UP | PAD_LEFT
+ beq +
+ jsr BtPrevAlly
+ jsr BtSfxCursor
+ bra @ally_loop
++
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ jsr BtSfxCancel
+ stz cursor_on
+ sec
+ rts
++
+ bit #PAD_A
+ beq @ally_loop
+ jsr BtSfxConfirm
+ stz cursor_on
+ lda bt_sel
+ lsr a
+ clc
+ rts
+@confirm_all:
+ ; all targets: confirm with A, cancel with B (cursor hidden)
+ pha
+-
+ jsr BtFrame
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ pla
+ jsr BtSfxCancel
+ sec
+ rts
++
+ bit #PAD_A
+ beq -
+ jsr BtSfxConfirm
+ pla
+ clc
+ rts
+
+; bt_sel = first living enemy at or after bt_sel (wrapping)
+BtNextFoe0:
+ .ai16
+ ldx bt_sel
+ ldy #NB
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ bne +
+ inx
+ inx
+ cpx #NB*2
+ bcc ++
+ ldx #SLOT_ENEMY*2
+++
+ dey
+ bne -
++
+ stx bt_sel
+ rts
+BtNextFoe:
+ .ai16
+ ldx bt_sel
+ inx
+ inx
+ cpx #NB*2
+ bcc +
+ ldx #SLOT_ENEMY*2
++
+ stx bt_sel
+ jmp BtNextFoe0
+BtPrevFoe:
+ .ai16
+ ldx bt_sel
+ ldy #NB
+-
+ dex
+ dex
+ cpx #SLOT_ENEMY*2
+ bcs +
+ ldx #(NB-1)*2
++
+ lda b_flags,x
+ and #BF_ALIVE
+ bne +
+ dey
+ bne -
++
+ stx bt_sel
+ rts
+BtNextAlly:
+ .ai16
+ ldx bt_sel
+ ldy #3
+-
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bcc +
+ ldx #0
++
+ lda b_flags,x
+ and #BF_PRESENT
+ bne +
+ dey
+ bne -
++
+ stx bt_sel
+ rts
+BtPrevAlly:
+ .ai16
+ ldx bt_sel
+ ldy #3
+-
+ dex
+ dex
+ bpl +
+ ldx #(NB_PARTY-1)*2
++
+ lda b_flags,x
+ and #BF_PRESENT
+ bne +
+ dey
+ bne -
++
+ stx bt_sel
+ rts
+
+BtSfxCursor:
+ .ai16
+ pha
+ phx
+ lda #SFX_CURSOR
+ ldx #0
+ jsl SpcSfx
+ plx
+ pla
+ rts
+BtSfxConfirm:
+ .ai16
+ pha
+ phx
+ lda #SFX_CONFIRM
+ ldx #0
+ jsl SpcSfx
+ plx
+ pla
+ rts
+BtSfxCancel:
+ .ai16
+ pha
+ phx
+ lda #SFX_CANCEL
+ ldx #0
+ jsl SpcSfx
+ plx
+ pla
+ rts
+
+; Draw the menu cursor (BG3 tile) at (t0, t1), erasing the previous one.
+BtMenuCursor:
+ .ai16
+ lda t0
+ pha
+ lda t1
+ pha
+ lda bt_mcur
+ beq +
+ and #$00FF
+ sta t0
+ lda bt_mcur
+ xba
+ and #$00FF
+ sta t1
+ lda #' '
+ jsl PrintChar
++
+ pla
+ sta t1
+ pla
+ sta t0
+ xba
+ ora t1
+ xba
+ sta bt_mcur              ; col | row << 8
+ lda #TILE_CURSOR + $20
+ jsl PrintChar
+ rts
+
+; Forget the menu cursor (its window was redrawn or cleared).
+BtMenuCursorOff:
+ .ai16
+ stz bt_mcur
+ rts

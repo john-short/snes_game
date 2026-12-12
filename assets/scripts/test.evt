@@ -8,6 +8,7 @@ again:
   end
 
 script test_elder
+  battle crab_gull
   ask "Elder: Shall I tell you about the old lighthouse?"
   choice -> no
   text "Elder: They say its lamp was lit from a fallen star, long before the tides were kept.\pElder: When it goes dark, the sea forgets its way home."
@@ -17,7 +18,9 @@ no:
   end
 
 script test_child
-  text "Kid: Race you to the docks!"
+  text "Kid: Watch out, crabs!"
+  battle crab_gull
+  text "Kid: Wow!"
   end
 
 script test_sign

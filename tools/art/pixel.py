@@ -148,14 +148,14 @@ class Canvas:
                     raise ValueError(f'unmapped pixel char {ch!r}')
         return c
 
-    def to_image(self, palette, scale=1):
+    def to_image(self, palette, scale=1, bg=(255, 0, 255)):
         """palette: list of (r,g,b) indexed globally."""
         from PIL import Image
         img = Image.new('RGB', (self.w, self.h))
         for y in range(self.h):
             for x in range(self.w):
                 v = self.px[y][x]
-                col = palette[v] if v % 16 else (255, 0, 255)
+                col = palette[v] if v % 16 else bg
                 img.putpixel((x, y), col)
         if scale != 1:
             img = img.resize((self.w * scale, self.h * scale), Image.NEAREST)

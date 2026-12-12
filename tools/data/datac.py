@@ -1,5 +1,28 @@
 #!/usr/bin/env python3
-"""Compile tools/data/gamedata.py into build/data/gamedata.asm."""
+"""Compile the game database (gamedata.py + enemies.py) into assembly tables.
+
+Output: build/data/gamedata.asm (bank $88-), build/data/data_ids.inc
+
+Table formats (all little-endian):
+  CharInitTable   4 x 64-byte character records (level 1)
+  CharStatTable   [char][level 1..50] 8 words: mhp mlp str def mag res agi luck
+  XpTable         51 dwords: total xp needed to reach level n
+  ItemTable       256 x 8: price.w, type.b, kind.b, power.w, p2.b, users/target.b
+                  type: 0 none 1 consumable 2 key 3 weapon 4 armour 5 charm
+  ItemNames       256 x 16 (zero padded)
+  ArtTable        n x 8: lp, kind, power.w, element, target, status, user
+                  kind: 0 magic 1 heal 2 buff 3 debuff 4 status 5 revive 6 phys 7 drain
+                  target: 0 one foe 1 all foes 2 one ally 3 all allies 4 self
+                  element: 0 none 1 light 2 fire 3 frost 4 storm 5 water 6 dark
+                  status: 0 none 1 poison 2 sleep 3 blind 4 silence 5 weak
+                         (buff/debuff: 1 atk 2 def 3 agi+def)
+                  user: 0-3 party member, $FF enemy; learn level in ArtLevel
+  ArtNames        n x 16
+  EnemyTable      n x 32 (see ENEMY_* offsets in src/battle/battle.inc)
+  EnemyNames      n x 16
+  FormationTable  n x 16: count, flags(1 boss), song, 0, 4 x (enemy, x, y)
+  EncGroupTable   word pointers (bank $88) to: backdrop, count, formation ids...
+"""
 import os
 import struct
 import sys
@@ -7,7 +30,28 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..', 'art'))
 import gamedata as G  # noqa: E402
+import enemies as EN  # noqa: E402
+
+ELEM = {'none': 0, 'light': 1, 'fire': 2, 'frost': 3, 'storm': 4, 'water': 5, 'dark': 6}
+STATUS = {'-': 0, 'none': 0, 'poison': 1, 'sleep': 2, 'blind': 3, 'silence': 4, 'weak': 5}
+ART_KIND = {'dmg': 0, 'heal': 1, 'buff': 2, 'debuff': 3, 'status': 4, 'revive': 5, 'phys': 6, 'drain': 7}
+PARTY_TARGET = {'enemy': 0, 'enemies': 1, 'ally': 2, 'party': 3, 'self': 4}
+ENEMY_TARGET = {'one': 0, 'all': 1, 'self': 4}
+CONS_KIND = {'heal_hp': 0, 'heal_lp': 1, 'revive': 2, 'cure': 3, 'escape': 4, 'damage': 5, 'full': 6}
+ITEM_TARGET = {'ally': 2, 'party': 3, 'enemies': 1, 'none': 4}
+BACKDROPS = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
+             'glass', 'seabed', 'clock']
+CHARM_EFFECT = {'def': 1, 'agi': 2, 'mag': 3, 'str': 4, 'nopoison': 5, 'nosleep': 6, 'luck': 7, 'all': 8}
+
+# special party art effects (status byte for buffs/debuffs/status arts)
+PARTY_ART_STATUS = {'Beacon': 2, 'Brace': 2, 'Rally': 1, 'Hamstring': 3, 'Lull': 2, 'Smoke Shot': 3}
+
+
+def char_stats(ci, lv):
+    _, base, growth, _, _ = G.CHARACTERS[ci]
+    return [int(base[k] + growth[k] * (lv - 1)) for k in range(8)]
 
 
 def char_init(ci):
@@ -19,8 +63,6 @@ def char_init(ci):
     struct.pack_into('<HHHHHHHHHHH', rec, 6, hp, hp, lp, lp, st, df, mg, rs, ag, lk, 0)
     rec[26] = G.item_id(weapon)
     rec[27] = G.item_id(armour)
-    rec[28] = 0
-    rec[29] = 0
     mask = 0
     for i, a in enumerate(G.ARTS):
         if a[6] == ci and a[7] <= 1:
@@ -29,22 +71,194 @@ def char_init(ci):
     return bytes(rec)
 
 
+def name16(s):
+    b = s.encode('ascii')[:15]
+    return b + bytes(16 - len(b))
+
+
 def db(data, per=16):
+    return '\n'.join(' .db ' + ', '.join(str(b) for b in data[i:i + per])
+                     for i in range(0, len(data), per))
+
+
+def all_arts():
+    """Party arts then enemy arts as uniform tuples."""
     out = []
-    for i in range(0, len(data), per):
-        out.append(' .db ' + ', '.join(str(b) for b in data[i:i + per]))
-    return '\n'.join(out)
+    for a in G.ARTS:
+        name, lp, kind, power, elem, target, user, level = a
+        out.append(dict(name=name, lp=lp, kind=ART_KIND[kind], power=power, elem=ELEM[elem],
+                        target=PARTY_TARGET[target], status=PARTY_ART_STATUS.get(name, 0),
+                        user=user, level=level))
+    for a in EN.ENEMY_ARTS:
+        name, kind, power, elem, target, status = a
+        st = STATUS[status]
+        if kind == 'buff':
+            st = 3
+        out.append(dict(name=name, lp=0, kind=ART_KIND[kind], power=power, elem=ELEM[elem],
+                        target=ENEMY_TARGET[target], status=st, user=0xFF, level=0))
+    return out
+
+
+ARTS = all_arts()
+ART_INDEX = {a['name']: i for i, a in enumerate(ARTS)}
+assert len(G.ARTS) <= 32, 'party arts must fit the 32-bit learned mask'
+
+
+def item_table():
+    tab = bytearray(256 * 8)
+    names = bytearray(256 * 16)
+
+    def put(i, price, typ, kind, power, p2, ut, name):
+        struct.pack_into('<HBBHBB', tab, i * 8, price, typ, kind, power, p2, ut)
+        names[i * 16:(i + 1) * 16] = name16(name)
+    for i, it in enumerate(G.CONSUMABLES):
+        name, price, kind, power, target = it
+        put(1 + i, price, 1, CONS_KIND[kind], power, 0, ITEM_TARGET[target], name)
+    for i, n in enumerate(G.KEY_ITEMS):
+        put(50 + i, 0, 2, 0, 0, 0, 0, n)
+    for i, it in enumerate(G.WEAPONS):
+        name, price, atk, users = it
+        put(80 + i, price, 3, 0, atk, 0, users, name)
+    for i, it in enumerate(G.ARMOUR):
+        name, price, df, rs, users = it
+        put(160 + i, price, 4, 0, df, rs, users, name)
+    for i, it in enumerate(G.CHARMS):
+        name, price, eff, val = it
+        put(220 + i, price, 5, CHARM_EFFECT[eff], val, 0, 15, name)
+    return tab, names
+
+
+def ai_bytes(ai):
+    out = bytearray()
+    for wgt, act in ai:
+        out.append(wgt)
+        out.append(0 if act == 'attack' else 1 + ART_INDEX[act])
+    out.append(0)
+    return out
+
+
+def layout(fm, arts_info):
+    """Place up to 4 enemies on the 22x19-tile battlefield; returns [(x, y)]."""
+    names = fm['enemies']
+    sizes = [arts_info[EN.ENEMIES[EN.ENEMY_IDS[n]]['art']] for n in names]
+    field_w, ground = 21, 18
+    total = sum(w for w, h in sizes)
+    n = len(sizes)
+    pos = []
+    if total + (n - 1) <= field_w:
+        gap = (field_w - total) // (n + 1)
+        x = (field_w - total - gap * (n - 1)) // 2 + 1
+        for i, (w, h) in enumerate(sizes):
+            stagger = 1 if (n == 3 and i == 1) else 0
+            pos.append((x, ground - h + stagger))
+            x += w + gap
+    else:
+        # overlap horizontally, stagger vertically (front row lower)
+        step = (field_w - sizes[-1][0]) // max(1, n - 1)
+        x = 1
+        for i, (w, h) in enumerate(sizes):
+            y = ground - h - (3 if i % 2 == 0 else 0) + (1 if i % 2 else 0)
+            pos.append((x, max(1, y)))
+            x += step
+    return pos
 
 
 def main():
     out = os.path.join(ROOT, 'build', 'data')
     os.makedirs(out, exist_ok=True)
+    import enemy_gfx
+    arts_order = enemy_gfx.art_list()
+    arts_info = {}
+    for a in arts_order:
+        cv = enemy_gfx.convert(a)
+        arts_info[a] = (cv['w'], cv['h'])
+
     L = ['; generated by tools/data/datac.py', '.org $888000']
+    I = ['; generated by tools/data/datac.py']
     L.append('CharInitTable:')
     for ci in range(4):
         L.append(db(char_init(ci)))
+    L.append('CharStatTable:')
+    for ci in range(4):
+        for lv in range(1, G.MAX_LEVEL + 1):
+            L.append(' .dw ' + ', '.join(str(v) for v in char_stats(ci, lv)))
+    L.append('XpTable:')
+    L.append(' .dd ' + ', '.join(str(G.xp_for_level(lv)) for lv in range(0, G.MAX_LEVEL + 2)))
+    tab, names = item_table()
+    L.append('ItemTable:')
+    L.append(db(tab))
+    L.append('ItemNames:')
+    L.append(db(names))
+    L.append('ArtTable:')
+    for a in ARTS:
+        L.append(f' .db {a["lp"]}, {a["kind"]}\n .dw {a["power"]}\n .db {a["elem"]}, {a["target"]}, {a["status"]}, {a["user"]}')
+    L.append('ArtLevel:')
+    L.append(db(bytes(a['level'] for a in ARTS)))
+    L.append('ArtNames:')
+    L.append(db(b''.join(name16(a['name']) for a in ARTS)))
+    I.append(f'NUM_PARTY_ARTS = {len(G.ARTS)}')
+    I.append(f'NUM_ARTS = {len(ARTS)}')
+
+    # enemies
+    L.append('EnemyTable:')
+    ai_blobs = []
+    for i, e in enumerate(EN.ENEMIES):
+        st = EN.stats(e)
+        drop_item, drop_rate = (G.item_id(e['drop'][0]), min(255, e['drop'][1])) if e['drop'] else (0, 0)
+        if e['drop'] and e['drop'][1] >= 256:
+            drop_rate = 255
+        flags = (1 if e['boss'] else 0) | (2 if e['undead'] else 0)
+        weak = EN.emask(e['weak']) if e['weak'] else 0
+        resist = EN.emask(e['resist']) if e['resist'] else 0
+        gfx_id = arts_order.index(e['art'])
+        ai2 = f'EnemyAi{i}b' if e['ai2'] else '0'
+        L.append(f' .dw {st["hp"]}, 0, {st["atk"]}, {st["df"]}, {st["mag"]}, {st["res"]}, {st["agi"]}, {st["xp"]}, {st["gold"]}')
+        L.append(f' .db {drop_item}, {drop_rate}, {weak}, {resist}, {gfx_id}, {flags}')
+        L.append(f' .dw EnemyAi{i} & $FFFF\n .db {e["level"]}, 0\n .dw 0\n .dw {ai2} & $FFFF')
+        ai_blobs.append((f'EnemyAi{i}', ai_bytes(e['ai'])))
+        if e['ai2']:
+            ai_blobs.append((f'EnemyAi{i}b', ai_bytes(e['ai2'])))
+        I.append(f'ENEMY_{G.norm(e["name"]).upper()} = {i}')
+    for lab, blob in ai_blobs:
+        L.append(f'{lab}:')
+        L.append(db(blob))
+    L.append('EnemyNames:')
+    L.append(db(b''.join(name16(e['name']) for e in EN.ENEMIES)))
+
+    # formations
+    L.append('FormationTable:')
+    for i, fm in enumerate(EN.FORMATIONS):
+        pos = layout(fm, arts_info)
+        rec = bytearray(16)
+        rec[0] = len(fm['enemies'])
+        rec[1] = 1 if fm['boss'] else 0
+        rec[2] = 0
+        for k, nm in enumerate(fm['enemies']):
+            rec[4 + k * 3] = EN.ENEMY_IDS[nm]
+            rec[5 + k * 3] = pos[k][0]
+            rec[6 + k * 3] = pos[k][1]
+        L.append(db(rec))
+        I.append(f'FORM_{fm["name"].upper()} = {i}')
+
+    # encounter groups
+    L.append('EncGroupTable:')
+    groups = list(EN.ENCOUNTER_GROUPS.items())
+    for gi, (name, _) in enumerate(groups):
+        L.append(f' .dw EncGroup{gi} & $FFFF')
+        I.append(f'ENC_{name.upper()} = {gi}')
+    for gi, (name, (bd, forms)) in enumerate(groups):
+        ids = [G.formation_id(f) for f in forms]
+        L.append(f'EncGroup{gi}:')
+        L.append(db(bytes([BACKDROPS.index(bd), len(ids)] + ids)))
+    for i, b in enumerate(BACKDROPS):
+        I.append(f'BG_{b.upper()} = {i}')
+    for i, n in enumerate(G.ITEM_IDS):
+        pass
+    for n, v in G.ITEM_IDS.items():
+        I.append(f'ITEM_{G.norm(n).upper()} = {v}')
     open(os.path.join(out, 'gamedata.asm'), 'w').write('\n'.join(L) + '\n')
-    print('data: ok')
+    open(os.path.join(out, 'data_ids.inc'), 'w').write('\n'.join(I) + '\n')
+    print(f'data: {len(EN.ENEMIES)} enemies, {len(EN.FORMATIONS)} formations, {len(ARTS)} arts')
 
 
 if __name__ == '__main__':

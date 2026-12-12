@@ -178,7 +178,9 @@ class Compiler:
                 sym16('MAP_' + a[0].upper())
                 b(int(a[1])); b(int(a[2])); b(DIRS[a[3]])
             elif c == 'battle':
-                w(gamedata.formation_id(a[0]))
+                # 'battle <formation> [canlose]': losing a battle is a game over
+                # unless canlose is given (the script then checks ifresult lose)
+                w(gamedata.formation_id(a[0]) | (0x8000 if 'canlose' in a[1:] else 0))
             elif c == 'ifresult':
                 b({'win': 0, 'lose': 1, 'fled': 2}.get(a[0], None) if not a[0].isdigit() else int(a[0]))
                 out.append(self.target(a, 1, where))

@@ -658,3 +658,44 @@ DoWarp:
 ; Party member -> field sprite id
 PartyFieldSprite:
  .db SPR_MIRA, SPR_OSK, SPR_PELL, SPR_TAMSIN
+
+; Rebuild the field display after a battle (screen is off): PPU setup,
+; tileset, palettes, tilemaps, sprites, music. Fades in.
+BattleExitToField:
+ php
+ AI16
+ jsl FieldSetupPPU
+ lda #$FFFF
+ sta bg3_vofs
+ stz bg3_hofs
+ jsl LoadTileset
+ lda #SpritePalettes & $FFFF
+ sta ptr0
+ lda #^SpritePalettes
+ sta ptr0+2
+ lda #256
+ sta t0
+ lda #128
+ jsl PaletteLoad
+ jsl Bg3Clear
+ ldx #0
+ lda #$FFFF
+-
+ sta actor_upl,x
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne -
+ jsl CameraFollow
+ jsl DrawFullScreen
+ jsl OamClear
+ jsl DrawActors
+ lda #0
+ sta spc_song            ; force the map song to restart
+ lda map_music
+ beq +
+ jsl SpcPlaySong
++
+ jsl FadeIn
+ plp
+ rtl

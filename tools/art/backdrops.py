@@ -1,0 +1,518 @@
+#!/usr/bin/env python3
+"""Battle backdrops: 256x160 pictures (32x20 tiles) for BG2, palette 5.
+
+Each backdrop is composed from horizontally periodic layers (sky gradient,
+silhouettes, walls, floor) so that tiles repeat and the whole picture fits the
+384-tile budget. Output: build/gfx/backdrops.asm with BackdropTable
+(12 bytes per entry: chr ptr, chr bytes, map ptr, palette ptr, 0).
+"""
+import math
+import os
+import random
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..'))
+import gfx  # noqa: E402
+from pixel import Canvas, hexcol, BAYER4  # noqa: E402
+
+W, H = 256, 160
+MAX_TILES = 383
+ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
+         'glass', 'seabed', 'clock']
+
+
+def grad(c, y0, y1, cols, period=4):
+    """Vertical dithered gradient through colour indices cols."""
+    n = len(cols)
+    for y in range(y0, y1):
+        t = (y - y0) / max(1, (y1 - y0 - 1))
+        v = t * (n - 1)
+        base = int(v)
+        frac = v - base
+        for x in range(W):
+            th = (BAYER4[y % 4][x % 4] + 0.5) / 16
+            i = min(n - 1, base + (1 if frac > th else 0))
+            c.px[y][x] = cols[i]
+
+
+def profile(period, amp, base, seed, harmonics=3):
+    r = random.Random(seed)
+    ph = [r.uniform(0, 6.28) for _ in range(harmonics)]
+    def f(x):
+        v = 0
+        for k in range(harmonics):
+            v += math.sin((x / period) * 2 * math.pi * (k + 1) + ph[k]) / (k + 1)
+        return base - amp * (v * 0.5 + 0.5)
+    return f
+
+
+def fill_below(c, f, y_end, col, edge=None, shade=None):
+    for x in range(W):
+        top = int(f(x))
+        for y in range(max(0, top), y_end):
+            c.px[y][x] = col
+        if edge is not None and 0 <= top < y_end:
+            c.px[top][x] = edge
+        if shade is not None and 0 <= top + 1 < y_end:
+            c.px[top + 1][x] = shade
+
+
+def fill_above(c, f, y_start, col, edge=None):
+    for x in range(W):
+        bot = int(f(x))
+        for y in range(y_start, min(H, bot)):
+            c.px[y][x] = col
+        if edge is not None and 0 <= bot - 1 < H:
+            c.px[bot - 1][x] = edge
+
+
+def floor(c, y0, cols, stripe_cols=None, seed=0, period=32, specks=None):
+    grad(c, y0, H, cols)
+    r = random.Random(seed)
+    if specks:
+        # periodic specks (period in x keeps tiles shared)
+        pts = [(r.randrange(period), r.randrange(y0, H)) for _ in range(int((H - y0) * period / 40))]
+        for x0, y in pts:
+            for x in range(x0, W, period):
+                c.set(x, y, r.choice(specks))
+    if stripe_cols:
+        for k, y in enumerate(range(y0 + 4, H, 9 + (H - y0) // 12)):
+            for x in range(W):
+                if (x + k * 5) % period < period // 2:
+                    c.set(x, y, stripe_cols[k % len(stripe_cols)])
+
+
+def tile_pattern(c, x0, y0, w, h, pat, period_x):
+    """Repeat a small pattern canvas across x with the given period."""
+    for x in range(x0, W, period_x):
+        c.blit(pat, x, y0)
+
+
+def bd_beach():
+    pal = ['#000000', '#58a8e8', '#78c0f0', '#a0d8f8', '#d0f0ff', '#2868b0', '#3880c8', '#f0f8ff',
+           '#e8d098', '#d8b878', '#c09858', '#987040', '#ffffff', '#506878', '#f8e8c0']
+    c = Canvas(W, H)
+    grad(c, 0, 80, [4, 3, 2, 1])
+    # clouds (period 128)
+    for cx, cy, rx in ((30, 24, 18), (90, 14, 12), (60, 40, 10)):
+        for x0 in range(0, W, 128):
+            for y in range(cy - 6, cy + 6):
+                for x in range(cx - rx, cx + rx):
+                    if ((x - cx) / rx) ** 2 + ((y - cy) / 6) ** 2 <= 1:
+                        c.set(x0 + x, y, 12 if y < cy else 4)
+    # sea band
+    grad(c, 80, 104, [6, 5, 5, 6])
+    for y in range(82, 104, 4):
+        for x in range(W):
+            if (x + y * 3) % 16 < 3:
+                c.set(x, y, 7)
+    # distant island silhouette
+    f = profile(256, 10, 80, 3)
+    for x in range(140, 230):
+        top = int(f(x) + abs(x - 185) / 4)
+        for y in range(top, 80):
+            c.set(x, y, 13)
+    floor(c, 104, [14, 8, 9, 10], seed=1, period=32, specks=[9, 10, 11])
+    # foam line
+    for x in range(W):
+        y = 104 + int(1.5 * math.sin(x / 8))
+        c.set(x, y, 12)
+        c.set(x, y + 1, 7)
+    return pal, c
+
+
+def bd_cave():
+    pal = ['#000000', '#100c18', '#1c1828', '#2a2438', '#3c3448', '#504860', '#686078', '#40c8b8',
+           '#a0f8e8', '#28303c', '#384450', '#4c5c68', '#607080', '#806848', '#ffffff']
+    c = Canvas(W, H)
+    grad(c, 0, H, [1, 2, 3, 2])
+    # back wall columns
+    f = profile(64, 30, 120, 5)
+    fill_below(c, f, 110, 3, edge=4)
+    # stalactites (period 48)
+    for x in range(W):
+        p = x % 48
+        ln = [22, 30, 14, 8, 26, 34, 18][p // 7] if p < 49 else 0
+        ln = int(ln * (1 - abs((p % 7) - 3) / 4.0))
+        for y in range(0, ln):
+            c.set(x, y, 4 if (p % 7) < 3 else 3)
+    # crystals glow
+    for x0 in range(20, W, 64):
+        for k in range(8):
+            c.set(x0 + k // 2, 96 - k, 7)
+            c.set(x0 + k // 2 + 1, 96 - k, 8 if k > 5 else 7)
+    floor(c, 112, [11, 10, 9, 9], seed=3, period=32, specks=[12, 10, 4])
+    return pal, c
+
+
+def bd_flats():
+    pal = ['#000000', '#e8e0c8', '#d8d0b0', '#c8c098', '#b8b088', '#a09068', '#887858', '#706048',
+           '#5a4c38', '#f8f0e0', '#9a8a70', '#c0b090', '#6a8088', '#485860', '#382c24']
+    c = Canvas(W, H)
+    grad(c, 0, 90, [9, 1, 2, 3])
+    # beached ship hull silhouettes far away
+    for x0 in (40, 168):
+        for x in range(60):
+            top = 70 + int(abs(x - 30) ** 1.3 / 4)
+            for y in range(top, 88):
+                c.set(x0 + x, y, 13)
+        for y in range(40, 72):
+            c.set(x0 + 26, y, 13)
+            c.set(x0 + 38, y + 6, 13)
+    grad(c, 88, 96, [5, 6])
+    floor(c, 96, [4, 5, 6, 7], seed=5, period=32, specks=[8, 6])
+    # mud cracks (period 64)
+    r = random.Random(9)
+    for k in range(20):
+        x, y = r.randrange(64), r.randrange(100, H)
+        for s in range(8):
+            for xx in range(x, W, 64):
+                c.set(xx + s, y + (s // 3) * (1 if k % 2 else -1), 8)
+    return pal, c
+
+
+def bd_abbey():
+    pal = ['#000000', '#141c24', '#1e2a34', '#2a3a44', '#3a4c54', '#506468', '#687e80', '#88a0a0',
+           '#2c5a50', '#3c7464', '#58907c', '#a0c8b0', '#c8b070', '#f0e0a0', '#0c1218']
+    c = Canvas(W, H)
+    grad(c, 0, 110, [1, 2, 3])
+    # arches and pillars (period 64)
+    for x0 in range(0, W, 64):
+        for x in range(x0, x0 + 14):
+            for y in range(10, 112):
+                shade = 6 if x - x0 < 4 else (5 if x - x0 < 10 else 4)
+                c.set(x, y, shade)
+        for x in range(x0 + 14, x0 + 64):
+            t = (x - x0 - 14) / 50
+            top = 10 + int(28 * (1 - math.sin(t * math.pi)))
+            for y in range(10, top):
+                c.set(x, y, 4)
+            c.set(x, top, 6)
+        # window glow
+        for y in range(46, 76):
+            for x in range(x0 + 34, x0 + 44):
+                if (y - 46) > abs(x - x0 - 39) - 6:
+                    c.set(x, y, 13 if (x + y) % 3 else 12)
+    # water floor
+    floor(c, 112, [10, 9, 8, 8], seed=7, period=32)
+    for y in range(114, H, 5):
+        for x in range(W):
+            if (x + y * 2) % 32 < 6:
+                c.set(x, y, 11)
+    return pal, c
+
+
+def bd_archive():
+    pal = ['#000000', '#1c1410', '#2c2018', '#3c2c20', '#5a4028', '#785434', '#986c40', '#b88a50',
+           '#802828', '#284880', '#2c6c40', '#c8a848', '#e8d8b0', '#4a3424', '#f8f0d8']
+    c = Canvas(W, H)
+    grad(c, 0, 112, [1, 2])
+    # shelves (period 64): frames and book spines
+    r = random.Random(4)
+    spines = [r.choice([8, 9, 10, 11, 5, 13]) for _ in range(64)]
+    heights = [r.randint(9, 13) for _ in range(64)]
+    for x0 in range(0, W, 64):
+        for x in range(x0, x0 + 64):
+            for y in range(4, 108):
+                c.set(x, y, 2)
+            for shelf in range(4):
+                ys = 8 + shelf * 25
+                for y in range(ys, ys + 2):
+                    c.set(x, ys + 22, 6)
+                    c.set(x, ys + 23, 4)
+                p = x - x0
+                if p % 2 == 0 or True:
+                    hgt = heights[(p // 3 + shelf * 7) % 64]
+                    col = spines[(p // 3 + shelf * 11) % 64]
+                    for y in range(ys + 22 - hgt, ys + 22):
+                        c.set(x, y, col if p % 3 else 1)
+        for y in range(4, 108):
+            for x in range(x0, x0 + 3):
+                c.set(x, y, 5 if x == x0 + 1 else 4)
+    floor(c, 108, [6, 5, 4, 3], seed=2, period=32)
+    for y in range(110, H, 6):
+        for x in range(0, W):
+            if x % 32 == (y * 3) % 32:
+                for yy in range(y, min(H, y + 6)):
+                    c.set(x, yy, 3)
+    return pal, c
+
+
+def bd_fort():
+    pal = ['#000000', '#283048', '#38405a', '#4a5470', '#606a84', '#7a849c', '#949cb0', '#b0b8c8',
+           '#801c20', '#b03030', '#e0c060', '#3a3a3a', '#585858', '#787878', '#202430']
+    c = Canvas(W, H)
+    grad(c, 0, 40, [1, 2])
+    # stone wall bricks (period 32)
+    for y in range(40, 108):
+        for x in range(W):
+            row = (y - 40) // 8
+            bx = (x + (row % 2) * 16) % 32
+            col = 4 if (y - 40) % 8 and bx else 2
+            if col == 4 and ((x * 7 + y * 13) % 11 == 0):
+                col = 5
+            c.set(x, y, col)
+    # battlements
+    for x in range(W):
+        if x % 32 < 18:
+            for y in range(30, 40):
+                c.set(x, y, 4 if y > 31 else 6)
+    # banners (period 128)
+    for x0 in range(40, W, 128):
+        for y in range(46, 90):
+            for x in range(x0, x0 + 16):
+                if y < 84 or abs(x - x0 - 8) > (y - 84):
+                    c.set(x, y, 9 if x - x0 > 3 else 8)
+        for y in range(58, 70):
+            for x in range(x0 + 5, x0 + 11):
+                c.set(x, y, 10)
+    floor(c, 108, [13, 12, 11, 11], seed=6, period=32)
+    for y in range(108, H, 10):
+        for x in range(W):
+            c.set(x, y, 11)
+    for y in range(108, H):
+        for x in range(0, W, 32):
+            c.set(x + ((y - 108) // 10) * 8 % 32, y, 11)
+    return pal, c
+
+
+def bd_ember():
+    pal = ['#000000', '#200808', '#401010', '#601818', '#882018', '#b03018', '#e05820', '#f8a030',
+           '#fff0a0', '#e06878', '#a03850', '#3a1c1c', '#5a2c24', '#783c2c', '#f8d070']
+    c = Canvas(W, H)
+    grad(c, 0, 100, [2, 3, 4, 5])
+    # coral spires silhouettes (period 64)
+    f = profile(64, 40, 104, 8)
+    fill_below(c, f, 104, 11, edge=10)
+    for x0 in range(10, W, 64):
+        for k in range(30):
+            c.set(x0 + int(4 * math.sin(k / 4)), 100 - k, 9)
+            c.set(x0 + 20 + int(3 * math.cos(k / 5)), 98 - k, 10)
+    floor(c, 104, [13, 12, 11, 11], seed=8, period=32)
+    for y in range(108, H, 7):
+        for x in range(W):
+            v = math.sin(x / 10 + y) + math.sin(x / 23)
+            if v > 1.2:
+                c.set(x, y, 6)
+                c.set(x, y + 1, 7 if v > 1.6 else 5)
+    return pal, c
+
+
+def bd_frost():
+    pal = ['#000000', '#d8f0ff', '#b8e0f8', '#98c8f0', '#78a8e0', '#5888c8', '#3868a8', '#ffffff',
+           '#e8f8ff', '#a8c0d8', '#88a0c0', '#6880a0', '#c8d8e8', '#284870', '#f0f8ff']
+    c = Canvas(W, H)
+    grad(c, 0, 90, [6, 5, 4, 3])
+    # ice spires (period 64)
+    for x0 in range(0, W, 64):
+        for (ox, hgt, wd) in ((8, 60, 10), (30, 80, 14), (50, 44, 8)):
+            for y in range(100 - hgt, 100):
+                half = int(wd * (y - (100 - hgt)) / hgt)
+                for x in range(x0 + ox - half, x0 + ox + half + 1):
+                    col = 12 if x < x0 + ox else 10
+                    if x == x0 + ox - half:
+                        col = 7
+                    c.set(x, y, col)
+    # snowflakes (period 32)
+    r = random.Random(12)
+    for _ in range(14):
+        x, y = r.randrange(32), r.randrange(0, 90)
+        for xx in range(x, W, 32):
+            c.set(xx, y, 7)
+    floor(c, 100, [7, 8, 1, 2, 9], seed=10, period=32, specks=[12, 9])
+    return pal, c
+
+
+def bd_gale():
+    pal = ['#000000', '#202838', '#2c3850', '#3c4a68', '#506080', '#687898', '#8090b0', '#a8b8d0',
+           '#f8f8b0', '#405838', '#587048', '#708858', '#5a5048', '#787068', '#988e84']
+    c = Canvas(W, H)
+    grad(c, 0, 96, [2, 3, 4, 5, 4])
+    # cloud bands (period 64)
+    for band, (y0, col) in enumerate(((16, 6), (34, 5), (58, 6))):
+        for x in range(W):
+            hh = int(5 + 4 * math.sin((x + band * 20) / 64 * 2 * math.pi) + 2 * math.sin(x / 16 * 2 * math.pi))
+            for y in range(y0 - hh // 2, y0 + hh // 2):
+                c.set(x, y, col if y > y0 - hh // 2 + 1 else 7)
+    # lightning bolt (period 128)
+    x = 70
+    for y in range(4, 60):
+        x += (1 if (y // 6) % 2 else -1)
+        for x0 in range(0, W, 128):
+            c.set(x0 + x, y, 8)
+    # cliff top
+    f = profile(64, 8, 104, 9)
+    fill_below(c, f, H, 12, edge=14, shade=13)
+    floor(c, 112, [11, 10, 9, 9], seed=11, period=32, specks=[11, 9])
+    return pal, c
+
+
+def bd_mire():
+    pal = ['#000000', '#182018', '#243024', '#304030', '#405040', '#58685a', '#788a74', '#98a890',
+           '#2a2818', '#3c3820', '#4e4a2c', '#68643c', '#a0d060', '#d8f8a0', '#141810']
+    c = Canvas(W, H)
+    grad(c, 0, 100, [6, 5, 4, 3])
+    # dead trees (period 128)
+    for x0 in range(30, W, 128):
+        for y in range(20, 104):
+            for x in range(x0, x0 + 6 - (104 - y) // 30):
+                c.set(x, y, 14)
+        for k in range(30):
+            c.set(x0 + 4 + k, 50 - k // 2, 14)
+            c.set(x0 - k // 1, 40 - k // 3, 14)
+    # mist band
+    for y in range(80, 100):
+        for x in range(W):
+            if (BAYER4[y % 4][x % 4] + 0.5) / 16 < 0.5 - abs(y - 90) / 22:
+                c.set(x, y, 7)
+    floor(c, 100, [10, 9, 8, 8], seed=13, period=32, specks=[11, 2])
+    # glowing bubbles
+    for x0 in range(12, W, 48):
+        c.set(x0, 120, 12)
+        c.set(x0 + 20, 140, 13)
+    return pal, c
+
+
+def bd_glass():
+    pal = ['#000000', '#181830', '#282848', '#383868', '#504888', '#7060a8', '#9888c8', '#c8b8f0',
+           '#f0e8ff', '#60c0d8', '#a0e8f0', '#e0a0e0', '#c060c0', '#ffffff', '#405070']
+    c = Canvas(W, H)
+    grad(c, 0, 108, [1, 2, 3, 4])
+    # crystal facets (period 64)
+    for x0 in range(0, W, 64):
+        for (ox, top, wd, cA, cB) in ((4, 20, 16, 5, 6), (26, 6, 20, 9, 10), (48, 30, 12, 11, 12)):
+            for y in range(top, 108):
+                for x in range(x0 + ox, x0 + ox + wd):
+                    if y - top > abs(x - x0 - ox - wd // 2) * 2:
+                        c.set(x, y, cA if x < x0 + ox + wd // 2 else cB)
+            for y in range(top + 4, top + 20):
+                c.set(x0 + ox + wd // 2 - 1, y, 13)
+    floor(c, 108, [7, 6, 5, 4], seed=14, period=32)
+    # reflections
+    for y in range(110, H, 4):
+        for x in range(W):
+            if (x + y) % 32 < 2:
+                c.set(x, y, 8)
+    return pal, c
+
+
+def bd_seabed():
+    pal = ['#000000', '#081428', '#0c2040', '#123058', '#1a4070', '#24508a', '#3468a0', '#80c8e8',
+           '#2a6a40', '#3a8a50', '#58a868', '#c8b080', '#a89060', '#806c48', '#e8f8ff']
+    c = Canvas(W, H)
+    grad(c, 0, 110, [5, 4, 3, 2, 1])
+    # light rays (period 64)
+    for x0 in range(0, W, 64):
+        for y in range(0, 90):
+            for k in range(4):
+                c.set(x0 + 10 + y // 3 + k, y, 6 if (y + k) % 2 else c.px[y][min(W - 1, x0 + 10 + y // 3 + k)])
+    # kelp (period 48)
+    for x0 in range(8, W, 48):
+        for y in range(40, 112):
+            x = x0 + int(3 * math.sin(y / 7))
+            c.set(x, y, 9)
+            c.set(x + 1, y, 8)
+            if y % 9 == 0:
+                c.set(x + 2, y, 10)
+                c.set(x - 1, y + 1, 10)
+    # bubbles
+    for x0 in range(30, W, 64):
+        for k, y in enumerate((80, 64, 46)):
+            c.set(x0 + k, y, 14)
+            c.set(x0 + k + 1, y, 7)
+    floor(c, 110, [11, 12, 13, 13], seed=15, period=32, specks=[12, 13, 11])
+    return pal, c
+
+
+def bd_clock():
+    pal = ['#000000', '#0c0c18', '#181828', '#242438', '#343050', '#4a4060', '#5a4a30', '#806838',
+           '#a88848', '#d0b060', '#f0e090', '#80f0ff', '#283048', '#3c4460', '#ffffff']
+    c = Canvas(W, H)
+    grad(c, 0, H, [1, 2, 3, 2])
+    # gear silhouettes (period 128)
+    for (gx, gy, r, col) in ((40, 50, 34, 4), (100, 24, 20, 5), (96, 84, 16, 4)):
+        for x0 in range(0, W, 128):
+            for y in range(gy - r - 4, gy + r + 5):
+                for x in range(gx - r - 4, gx + r + 5):
+                    dx, dy = x - gx, y - gy
+                    d = math.hypot(dx, dy)
+                    a = math.atan2(dy, dx)
+                    rr = r + (4 if math.cos(a * 10) > 0.3 else 0)
+                    if r * 0.35 < d <= rr:
+                        c.set(x0 + x, y, col)
+    # glowing seam
+    for x in range(W):
+        c.set(x, 104, 11 if x % 8 < 4 else 10)
+    floor(c, 105, [8, 7, 6, 6], seed=16, period=32)
+    for y in range(110, H, 8):
+        for x in range(W):
+            if x % 16 == 0:
+                for yy in range(y, min(H, y + 8)):
+                    c.set(x, yy, 6)
+    return pal, c
+
+
+BUILDERS = {n: globals()['bd_' + n] for n in ORDER}
+
+
+def convert(name):
+    pal, c = BUILDERS[name]()
+    for y in range(1, H):            # fill any gaps left between layers
+        for x in range(W):
+            if c.px[y][x] == 0:
+                c.px[y][x] = c.px[y - 1][x]
+    # colour indices are local (1-15) -> palette 5
+    grid = [[(v + 80) if v else 0 for v in row] for row in c.px]
+    tiles, entries, _ = gfx.convert_map(grid, 4, tile_base=1, pal_base=0, flips=True)  # tile 0 stays empty
+    if len(tiles) // 32 > MAX_TILES:
+        raise SystemExit(f'backdrop {name}: {len(tiles) // 32} tiles > {MAX_TILES}')
+    cols = [hexcol(p) for p in pal] + [(0, 0, 0)] * (16 - len(pal))
+    # palettes 5, 6, 7: only 5 used; 6 and 7 copy it
+    palb = gfx.palette_bytes(cols) * 3
+    return tiles, entries, palb, c, cols
+
+
+def db(data, per=32):
+    return '\n'.join(' .db ' + ', '.join(f'${b:02X}' for b in data[i:i + per])
+                     for i in range(0, len(data), per))
+
+
+def main():
+    out = os.path.join(ROOT, 'build', 'gfx')
+    os.makedirs(out, exist_ok=True)
+    L = ['; generated by tools/art/backdrops.py', '.org $948000', 'BackdropTable:']
+    for i, n in enumerate(ORDER):
+        L.append(f' .dl Bd{i}_c\n .dw Bd{i}_ce - Bd{i}_c\n .dl Bd{i}_m, Bd{i}_p\n .db 0')
+    bank, used = 0x94, 12 * len(ORDER)
+    previews = []
+    for i, n in enumerate(ORDER):
+        tiles, entries, palb, c, cols = convert(n)
+        size = len(tiles) + 1280 + len(palb)
+        if used + size > 0x8000:
+            bank += 1
+            L.append(f'.org ${bank:02X}8000')
+            used = 0
+        used += size
+        L.append(f'Bd{i}_c:')
+        L.append(db(tiles))
+        L.append(f'Bd{i}_ce:')
+        L.append(f'Bd{i}_m:')
+        L.append(db(gfx.words_bytes(entries)))
+        L.append(f'Bd{i}_p:')
+        L.append(db(palb))
+        previews.append((n, c.to_image([(0, 0, 0)] + cols[1:] + [(0, 0, 0)] * 0), len(tiles) // 32))
+    open(os.path.join(out, 'backdrops.asm'), 'w').write('\n'.join(L) + '\n')
+    if '--preview' in sys.argv:
+        from PIL import Image
+        sheet = Image.new('RGB', (W * 4, H * 4))
+        for k, (n, im, nt) in enumerate(previews):
+            sheet.paste(im, ((k % 4) * W, (k // 4) * H))
+        sheet.save(os.path.join(out, '..', 'backdrops_preview.png'))
+    print('backdrops:', ', '.join(f'{n} {nt}' for n, _, nt in previews), f'(banks to ${bank:02X})')
+
+
+if __name__ == '__main__':
+    main()

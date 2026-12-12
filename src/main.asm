@@ -8,8 +8,10 @@
 .include "inc/ram.inc"
 .include "inc/game.inc"
 .include "inc/vram.inc"
+.include "battle/battle.inc"
 .include "audio/audio.inc"
 .include "maps/map_ids.inc"
+.include "data/data_ids.inc"
 .dbank $80
 
 ; ---------------- bank $80: core engine ----------------
@@ -31,6 +33,13 @@
 .include "field/field.asm"
 .include "field/script.asm"
 
+; ---------------- bank $82: battle ----------------
+.org $828000
+.include "battle/battle.asm"
+.include "battle/bt_draw.asm"
+.include "battle/bt_menu.asm"
+.include "battle/bt_action.asm"
+
 ; ---------------- data ----------------
 .include "data/gamedata.asm"
 
@@ -38,7 +47,14 @@
 FontChr:
 .incbin "gfx/font.chr"
 FontChrEnd:
+BattleObjChr:
+.incbin "gfx/battle_obj.chr"
+BattleObjChrEnd:
+BattleObjPal:
+.incbin "gfx/battle_obj.pal"
 
+.include "gfx/enemies.asm"
+.include "gfx/backdrops.asm"
 .include "gfx/tilesets.asm"
 .include "audio/audio_data.asm"
 .include "gfx/sprites.asm"

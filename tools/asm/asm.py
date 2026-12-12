@@ -138,13 +138,15 @@ class Assembler:
         return self.pc
 
     def anon(self, tok):
-        # '-' and '+' labels form separate pools: '-' refers back to the
-        # n-th preceding '-' label, '+' forward to the n-th following '+'.
-        n = len(tok)
-        if tok[0] == '-':
-            key = f'__anonm{self.anon_minus - n}'
+        # Anonymous labels (asar style): each run of '-' or '+' is its own label
+        # family. A '-'-family reference names the nearest preceding label of
+        # that family, a '+'-family reference the nearest following one.
+        fam = 'm' if tok[0] == '-' else 'p'
+        cnt = self.anon_counts.get(tok, 0)
+        if fam == 'm':
+            key = f'__anon{fam}{len(tok)}_{cnt - 1}'
         else:
-            key = f'__anonp{self.anon_plus + n - 1}'
+            key = f'__anon{fam}{len(tok)}_{cnt}'
         if key in self.cur:
             return self.cur[key]
         if key in self.prev:
@@ -268,8 +270,7 @@ class Assembler:
             self.virtual_saved = None
             self.struct = None
             self.struct_saved = None
-            self.anon_minus = 0
-            self.anon_plus = 0
+            self.anon_counts = {}
             self.site = 0
             self.macros = {}
             self.macro_counter = 0
@@ -413,12 +414,11 @@ class Assembler:
             if m:
                 if self.pc is None:
                     raise AsmError("label before .org")
-                if m.group(1)[0] == '-':
-                    self.cur[f'__anonm{self.anon_minus}'] = self.pc
-                    self.anon_minus += 1
-                else:
-                    self.cur[f'__anonp{self.anon_plus}'] = self.pc
-                    self.anon_plus += 1
+                tok = m.group(1)
+                fam = 'm' if tok[0] == '-' else 'p'
+                cnt = self.anon_counts.get(tok, 0)
+                self.cur[f'__anon{fam}{len(tok)}_{cnt}'] = self.pc
+                self.anon_counts[tok] = cnt + 1
                 text = text[m.end():]
                 continue
             break

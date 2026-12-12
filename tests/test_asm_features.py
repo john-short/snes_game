@@ -74,15 +74,22 @@ other:
         # - at 8000; dex; bne -(8000); bra +(8006); nop; + at 8006: bra -- -> two back? only one '-' exists
         self.assertEqual(out[:6], bytes([0xCA, 0xD0, 0xFD, 0x80, 0x01, 0xEA]))
 
-    def test_anonymous_nested(self):
+    def test_anonymous_families(self):
+        # '--' and '++' are label families of their own (asar style)
         out, _ = asm(""".org $8000
--
+--
  nop
 -
  bra --
  bra -
+ beq ++
+ bne +
+ nop
++
+ nop
+++
 """)
-        self.assertEqual(out, bytes([0xEA, 0x80, 0xFD, 0x80, 0xFC]))
+        self.assertEqual(out, bytes([0xEA, 0x80, 0xFD, 0x80, 0xFC, 0xF0, 0x04, 0xD0, 0x01, 0xEA, 0xEA]))
 
     def test_anonymous_mixed(self):
         # '-' must skip over intervening '+' labels
@@ -162,10 +169,14 @@ zp = $10
                                      0xE2, 0x20, 0xA9, 3, 0xA2, 4, 0, 0xA9, 5, 0,
                                      0xE2, 0x10, 0xA0, 6]))
 
-    def test_branch_range(self):
-        with self.assertRaises(AsmError) as cm:
-            asm(".org $8000\n bra far\n .fill 200\nfar:\n")
-        self.assertIn('range', str(cm.exception))
+    def test_branch_relaxation(self):
+        # out-of-range BRA becomes BRL; conditional becomes inverted branch + JMP
+        out, _ = asm(".org $8000\n bra far\n .fill 200\nfar:\n")
+        self.assertEqual(out[:3], bytes([0x82, 200, 0]))
+        out, _ = asm(".org $8000\n beq far\n .fill 200\nfar:\n")
+        self.assertEqual(out[:5], bytes([0xD0, 3, 0x4C, 0xCD, 0x80]))
+        out, _ = asm(".org $8000\n beq near\n nop\nnear:\n")
+        self.assertEqual(out, bytes([0xF0, 1, 0xEA]))
 
     def test_jsr_cross_bank_error(self):
         with self.assertRaises(AsmError):

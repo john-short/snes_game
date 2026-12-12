@@ -1,0 +1,40 @@
+#title Victory
+; C major fanfare (4 bars), then a calm vamp that loops.
+#tempo 140
+#echo 2 30 24
+#def HC c e g > c e c < g e
+#def HF c f a > c f c < a f
+#def HG < b > d g b > d < b g d
+#def HD d f a > d f d < a f
+#ch 1
+@brass v110 p10 o4 l8 E1
+c c c c4. r4 | < g+4. a+4. > c4 | r < a+ > c2. | r1
+L
+o4 e4 g4 a4 g4 | f4 a4 g2 | e4 g4 > c4 < b4 | a2 g2 |
+f4 a4 > c4 < a4 | g4 e4 c2 | d4 f4 a4 g4 | g1
+#ch 2
+@bass v110 p10 o2 l8
+c c c c4. r4 | < g+4. a+4. > c4 | r < a+ > c2. | r1
+L
+l4 c g c g | f a g d | c g c e | f f g g |
+f c f a | c g c c | d a g b | g d g g
+#ch 3
+@strings v56 p6 o4 l2 E1
+e e d+ f e1 r1
+L
+e e f f e e f e | c f e e c e f d
+#ch 7
+@strings v50 p14 o4 l2 E1
+g g g+ a+ g1 r1
+L
+g g a b g g a g | a a g g a+ b a b
+#ch 4
+@timpani v110 p10 o2 l8
+c c c c4. r4 | < g+4. a+4. > c4 | r < a+ > c2. | r1
+L
+r1 r1 r1 r1 r1 r1 r1 r1
+#ch 8
+@harp v60 p16 o4 l16 E1
+r1 r1 r1 r1
+L
+{HC}{HC} {HF}{HG} {HC}{HC} {HF}{HG} {HF}{HF} {HC}{HC} {HD}{HG} {HG}{HG}

@@ -1,0 +1,195 @@
+; ---------------------------------------------------------------------------
+; Battle system RAM and constants. Battlers are stored as parallel word arrays
+; indexed by slot*2: slots 0-2 party, 3-6 enemies.
+; ---------------------------------------------------------------------------
+NB = 7
+MAX_LEVEL = 50
+NB_PARTY = 3
+SLOT_ENEMY = 3
+
+; b_flags
+BF_PRESENT = $0001
+BF_ALIVE   = $0002
+BF_ENEMY   = $0004
+BF_BOSS    = $0008
+BF_UNDEAD  = $0010
+BF_GONE    = $0020      ; enemy picture erased
+
+; b_status
+ST_POISON  = $0001
+ST_SLEEP   = $0002
+ST_BLIND   = $0004
+ST_SILENCE = $0008
+ST_WEAK    = $0010
+
+; b_buff
+BU_ATK     = $0001
+BU_DEF     = $0002
+BU_DOWN    = $0004      ; agi + def down
+BU_GUARD   = $0008
+
+; commands
+CMD_FIGHT = 0
+CMD_ART   = 1
+CMD_ITEM  = 2
+CMD_GUARD = 3
+CMD_RUN   = 4
+CMD_NONE  = $FF
+
+; targets: 0-6 slot, or one of these
+TGT_ALL_ENEMIES = $10
+TGT_ALL_PARTY   = $11
+
+; enemy record offsets (EnemyTable, 32 bytes)
+EN_HP = 0
+EN_ATK = 4
+EN_DEF = 6
+EN_MAG = 8
+EN_RES = 10
+EN_AGI = 12
+EN_XP = 14
+EN_GOLD = 16
+EN_DROP = 18
+EN_RATE = 19
+EN_WEAK = 20
+EN_RESIST = 21
+EN_GFX = 22
+EN_FLAGS = 23
+EN_AI = 24
+EN_LEVEL = 26
+EN_AI2 = 30
+
+; art record offsets (ArtTable, 8 bytes)
+AR_LP = 0
+AR_KIND = 1
+AR_POWER = 2
+AR_ELEM = 4
+AR_TARGET = 5
+AR_STATUS = 6
+AR_USER = 7
+AK_MAGIC = 0
+AK_HEAL = 1
+AK_BUFF = 2
+AK_DEBUFF = 3
+AK_STATUS = 4
+AK_REVIVE = 5
+AK_PHYS = 6
+AK_DRAIN = 7
+
+; item record offsets (ItemTable, 8 bytes)
+IT_PRICE = 0
+IT_TYPE = 2
+IT_KIND = 3
+IT_POWER = 4
+IT_P2 = 6
+IT_USERS = 7
+
+; VRAM in battle
+BT_ENEMY_TILE0 = 384                 ; first BG tile for enemy pictures
+OBJ_DIGIT0 = 128                     ; battle OBJ tiles (see tools/art/battle_obj.py)
+OBJ_MISS = 138
+OBJ_CURSOR = 144
+OBJ_SPARK = 146
+OBJ_SLASH = 154
+OBJ_KO = 140
+PAL_UI = 7                           ; sprite palette for cursor / white digits
+PAL_FX = 6                           ; sprite palette for green digits / effects
+
+.virtual $1800
+b_flags:   .res 16
+b_id:      .res 16
+b_hp:      .res 16
+b_mhp:     .res 16
+b_lp:      .res 16
+b_mlp:     .res 16
+b_atk:     .res 16
+b_def:     .res 16
+b_mag:     .res 16
+b_res:     .res 16
+b_agi:     .res 16
+b_luck:    .res 16
+b_status:  .res 16
+b_buff:    .res 16
+b_weak:    .res 16
+b_resist:  .res 16
+b_cmd:     .res 16
+b_arg:     .res 16
+b_target:  .res 16
+b_x:       .res 16       ; centre x (pixels) for effects
+b_y:       .res 16       ; top y (pixels) for numbers
+b_tile:    .res 16       ; enemy: first VRAM tile; party: sprite sheet id
+b_w:       .res 16       ; enemy picture size (tiles)
+b_h:       .res 16
+b_tx:      .res 16       ; enemy picture position (tiles)
+b_ty:      .res 16
+b_ai:      .res 16
+b_ai2:     .res 16
+b_speed:   .res 16
+b_xp:      .res 16
+b_gold:    .res 16
+b_drop:    .res 16       ; item | rate << 8
+b_gfx:     .res 16
+b_pose:    .res 16       ; party: sprite frame
+b_offx:    .res 16       ; party: x offset (step forward / shake)
+b_blink:   .res 16       ; frames left blinking
+b_upl:     .res 16       ; party: frame in VRAM
+b_charm:   .res 16       ; party: charm effect id
+b_tick:    .res 16       ; turns asleep etc.
+b_fade:    .res 16       ; enemy death fade timer
+b_flash:   .res 16       ; enemy hit flash timer
+b_end:
+
+bt_form:     .res 2
+bt_bflags:   .res 2
+bt_result:   .res 2
+bt_order:    .res 16
+bt_norder:   .res 2
+bt_cur:      .res 2      ; acting battler * 2
+bt_member:   .res 2      ; party member choosing a command * 2
+bt_cursor:   .res 2
+bt_top:      .res 2
+bt_list:     .res 64     ; ids of list entries (words)
+bt_list_n:   .res 2
+bt_sel:      .res 2      ; generic selection result
+bt_msg:      .res 64     ; message buffer (zero terminated)
+bt_msg_len:  .res 2
+bt_xp_sum:   .res 4
+bt_gold_sum: .res 2
+bt_drop_item: .res 2
+bt_drop_list: .res 8
+bt_frame:    .res 2
+bt_backdrop: .res 2
+bt_kind:     .res 2      ; action being resolved: art kind
+bt_power:    .res 2
+bt_elem:     .res 2
+bt_tgtmode:  .res 2
+bt_stat:     .res 2
+bt_dmg:      .res 2
+bt_ntargets: .res 2
+bt_targets:  .res 16
+bt_heal:     .res 2      ; nonzero: numbers shown as healing (green)
+bt_flash_slot: .res 2
+bt_flash_t:  .res 2
+bt_fade_slot: .res 2
+bt_fade_t:   .res 2
+bt_runs:     .res 2
+bt_temp:     .res 8
+pop_x:       .res 16     ; damage number popups (8)
+pop_y:       .res 16
+pop_val:     .res 16
+pop_t:       .res 16
+pop_pal:     .res 16
+fx_kind:     .res 2      ; 0 none, 1 slash, 2 sparkle
+fx_t:        .res 2
+fx_x:        .res 16
+fx_y:        .res 16
+fx_n:        .res 2
+cursor_x:    .res 2
+cursor_y:    .res 2
+cursor_on:   .res 2
+bt_mcur:     .res 2      ; menu cursor position (col | row << 8), 0 = none      ; 0 off, 1 pointing left (enemy), 2 pointing right (party)
+bt_ram_end:
+.endv
+.assert bt_ram_end <= $1E00, "battle RAM overflows into stack"
+
+BT_BG1MAP = $7E6000                  ; 32x32 BG1 tilemap shadow (2 KB)

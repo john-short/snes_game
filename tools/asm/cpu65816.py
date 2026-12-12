@@ -214,10 +214,22 @@ def encode(asm, mn, suffix, operand):
             raise AsmError(f"bad operand for branch {mn}")
         target = val(expr)
         if 'rel' in modes:
+            # Branch relaxation: a branch whose target is out of reach becomes
+            # BRL (for BRA) or an inverted branch over a JMP. Once relaxed in a
+            # pass it stays long, so the passes converge.
+            op = modes['rel']
+            long_size = 3 if op == 0x80 else 5
             off = target - (asm.pc + 2)
-            if asm.value_known and not -128 <= off <= 127:
-                asm.error(f"branch out of range ({off})")
-            return bytes([modes['rel'], off & 0xFF])
+            relax = asm.size_guess() == long_size or \
+                (asm.value_known and not -128 <= off <= 127)
+            if not relax:
+                asm.record_size(2)
+                return bytes([op, off & 0xFF])
+            asm.record_size(long_size)
+            if op == 0x80:
+                off = target - (asm.pc + 3)
+                return bytes([0x82, off & 0xFF, (off >> 8) & 0xFF])
+            return bytes([op ^ 0x20, 3, 0x4C, target & 0xFF, (target >> 8) & 0xFF])
         off = target - (asm.pc + 3)
         if asm.value_known and not -32768 <= off <= 32767:
             asm.error(f"long branch out of range ({off})")

@@ -251,9 +251,24 @@ OpWarp:
  rts
 OpBattle:
  jsr ScrFetch16
+ pha
  jsl TextClose
+ lda 1,s
+ and #$7FFF
  jsl StartBattle        ; result in A
  sta scr_result
+ pla
+ bmi +                  ; 'canlose': the script handles defeat
+ lda scr_result
+ cmp #1
+ bne +
+ jml GameOver
++
+ lda scr_result
+ cmp #1
+ bne +
+ jsl PartyReviveAfterLoss
++
  clc
  rts
 OpIfResult:

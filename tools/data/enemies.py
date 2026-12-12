@@ -1,0 +1,303 @@
+"""Enemy roster, enemy arts, formations and encounter groups.
+
+Stats derive from a level and per-enemy multipliers so the whole game can be
+rebalanced from the curves below (see tools/data/balance.py for the simulator).
+"""
+
+ELEMENTS = ['light', 'fire', 'frost', 'storm', 'water', 'dark']
+
+
+def emask(names):
+    m = 0
+    for n in names.split():
+        m |= 1 << ELEMENTS.index(n)
+    return m
+
+
+# ---------------------------------------------------------------------------
+# Enemy-only arts. Appended after the party ARTS in the art table.
+# name, kind, power, element, target, status
+# kind: phys / dmg / heal / status / drain / buff
+# status: poison sleep blind silence weak (or '-')
+# ---------------------------------------------------------------------------
+ENEMY_ARTS = [
+    ('Pinch',        'phys', 130, 'none',  'one',  '-'),
+    ('Peck',         'phys', 110, 'none',  'one',  '-'),
+    ('Bubble Jet',   'dmg',   30, 'water', 'one',  '-'),
+    ('Sting',        'phys', 100, 'none',  'one',  'poison'),
+    ('Screech',      'status', 0, 'none',  'all',  'sleep'),
+    ('Ink Spray',    'status', 0, 'dark',  'one',  'blind'),
+    ('Toll',         'dmg',   40, 'dark',  'all',  '-'),
+    ('Dirge',        'status', 0, 'dark',  'all',  'silence'),
+    ('Drain',        'drain', 45, 'dark',  'one',  '-'),
+    ('Tidal Rush',   'dmg',   60, 'water', 'all',  '-'),
+    ('Volley',       'phys',  90, 'none',  'all',  '-'),
+    ('Ember Spit',   'dmg',   50, 'fire',  'one',  '-'),
+    ('Flame Wave',   'dmg',   70, 'fire',  'all',  '-'),
+    ('Frost Breath', 'dmg',   70, 'frost', 'all',  '-'),
+    ('Icicle',       'dmg',   65, 'frost', 'one',  '-'),
+    ('Thunderclap',  'dmg',   80, 'storm', 'all',  '-'),
+    ('Gale',         'dmg',   55, 'storm', 'all',  '-'),
+    ('Bog Spit',     'phys',  90, 'water', 'one',  'poison'),
+    ('Glare',        'dmg',   75, 'light', 'one',  '-'),
+    ('Prism Ray',    'dmg',   90, 'light', 'all',  '-'),
+    ('Crush',        'phys', 170, 'none',  'one',  '-'),
+    ('Cannon',       'phys', 140, 'fire',  'all',  '-'),
+    ('Regrow',       'heal',  80, 'none',  'self', '-'),
+    ('Rally Cry',    'buff',   0, 'none',  'self', '-'),
+    ('Gnaw',         'phys', 115, 'none',  'one',  'weak'),
+    ('Lure',         'status', 0, 'light', 'one',  'sleep'),
+    ('Abyss Gaze',   'dmg',  110, 'dark',  'all',  '-'),
+    ('Tick',         'dmg',   60, 'dark',  'one',  '-'),
+    ('Rewind',       'heal', 200, 'none',  'self', '-'),
+    ('Starve Light', 'drain', 90, 'dark',  'all',  '-'),
+    ('Pendulum',     'phys', 200, 'none',  'one',  '-'),
+    ('Broadside',    'phys', 150, 'fire',  'all',  '-'),
+    ('Command',      'buff',   0, 'none',  'self', '-'),
+    ('Last Light',   'dmg',  160, 'dark',  'all',  '-'),
+]
+
+
+# ---------------------------------------------------------------------------
+# Enemies.
+#   name, level, art (archetype:variant), mults (hp atk def mag res agi),
+#   weak, resist, ai [(weight, action)], drop (item, chance/256), flags
+# action: 'attack' or an enemy art name. ai2 (optional) is used below 50% HP.
+# ---------------------------------------------------------------------------
+def E(name, level, art, mult=(1, 1, 1, 1, 1, 1), weak='', resist='', ai=None, drop=None,
+      ai2=None, boss=False, xp=1.0, gold=1.0, undead=False):
+    return dict(name=name, level=level, art=art, mult=mult, weak=weak, resist=resist,
+                ai=ai or [(1, 'attack')], ai2=ai2, drop=drop, boss=boss, xp=xp, gold=gold,
+                undead=undead)
+
+
+ENEMIES = [
+    # ---- chapter 1: Brindle Isle and Gull Cave (lv 1-4) ----
+    E('Shore Crab',   1, 'crab:red',      (1.0, 0.9, 1.4, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40)),
+    E('Gull Raider',  1, 'gull:white',    (0.8, 1.0, 0.7, 0.5, 0.8, 1.4), weak='storm', ai=[(3, 'attack'), (1, 'Peck')], drop=('Tonic', 30)),
+    E('Brine Slime',  2, 'slime:green',   (1.2, 0.9, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 30)),
+    E('Cave Bat',     3, 'bat:brown',     (0.8, 1.0, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(4, 'attack'), (1, 'Screech')], drop=('Remedy', 30)),
+    E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 40)),
+    E('Tide Eel',     4, 'eel:teal',      (1.2, 1.1, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50)),
+    # boss 1
+    E('Hermit King',  5, 'crab_boss:gold', (9.0, 1.2, 1.6, 1.0, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
+      ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(2, 'attack'), (2, 'Pinch'), (2, 'Tidal Rush')], drop=('Shell Charm', 256)),
+
+    # ---- chapter 2: Dry Flats (lv 4-7) ----
+    E('Mudskipper',   5, 'fish:mud',      (1.0, 1.0, 0.9, 0.6, 0.8, 1.2), weak='frost', ai=[(1, 'attack')], drop=('Tonic', 40)),
+    E('Flats Crab',   5, 'crab:sand',     (1.0, 1.0, 1.5, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40)),
+    E('Skua',         6, 'gull:brown',    (0.9, 1.1, 0.8, 0.5, 0.8, 1.5), weak='storm', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Screech')], drop=('Remedy', 40)),
+    E('Sand Ray',     6, 'ray:sand',      (1.1, 1.0, 1.0, 1.0, 1.0, 1.0), weak='frost', ai=[(2, 'attack'), (1, 'Sting')], drop=('Lamp Oil', 40)),
+    E('Stranded Eel', 7, 'eel:grey',      (1.3, 1.1, 0.9, 0.9, 0.8, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Strong Tonic', 20)),
+    E('Dune Slime',   7, 'slime:sand',    (1.4, 1.0, 0.8, 0.8, 1.0, 0.6), weak='frost', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
+
+    # ---- chapter 3: Sunken Abbey (lv 7-11) ----
+    E('Acolyte',      8, 'robed:tide',    (1.0, 0.9, 0.9, 1.2, 1.2, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 50)),
+    E('Abbey Rat',    8, 'rat:grey',      (0.8, 1.0, 0.8, 0.5, 0.7, 1.4), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
+    E('Bell Imp',     9, 'imp:bronze',    (0.9, 0.9, 1.2, 1.2, 1.2, 1.2), weak='storm', ai=[(2, 'attack'), (2, 'Toll')], drop=('Lamp Oil', 50)),
+    E('Drowned Monk', 9, 'ghost:sea',     (1.1, 0.9, 0.8, 1.3, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
+    E('Barnacle Knight', 10, 'knight:barnacle', (1.4, 1.2, 1.5, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
+    E('Abbey Jelly',  10, 'jelly:violet', (1.0, 0.8, 0.8, 1.3, 1.3, 0.8), weak='storm', resist='water dark', ai=[(2, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
+    # boss 2
+    E('Bellwraith',   12, 'wraith_boss:bell', (9.0, 1.1, 1.2, 1.4, 1.3, 0.9), weak='light', resist='dark water', boss=True, undead=True, xp=6, gold=5,
+      ai=[(2, 'attack'), (2, 'Toll'), (1, 'Dirge')], ai2=[(1, 'attack'), (2, 'Toll'), (1, 'Drain'), (1, 'Dirge')], drop=('Night Lamp', 256)),
+
+    # ---- chapter 4: Veil Academy / Archive Tower (lv 11-15) ----
+    E('Inkling',      12, 'slime:ink',    (1.1, 0.9, 0.8, 1.2, 1.1, 0.9), weak='light', resist='dark', ai=[(2, 'attack'), (1, 'Ink Spray')], drop=('Remedy', 60)),
+    E('Book Moth',    12, 'moth:paper',   (0.9, 0.9, 0.7, 1.2, 1.0, 1.5), weak='fire', ai=[(2, 'attack'), (1, 'Screech'), (1, 'Gale')], drop=('Lamp Oil', 60)),
+    E('Proctor',      13, 'robed:proctor', (1.2, 1.1, 1.1, 1.2, 1.2, 1.0), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare'), (1, 'Rally Cry')], drop=('Strong Tonic', 50)),
+    E('Brass Owl',    14, 'owl:brass',    (1.1, 1.0, 1.4, 1.0, 1.0, 1.2), weak='storm water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Screech')], drop=('Gull Feather', 12)),
+    E('Folio Golem',  15, 'golem:paper',  (1.6, 1.2, 1.3, 0.6, 0.8, 0.6), weak='fire', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60)),
+    # boss 3
+    E('Index Engine', 16, 'engine_boss:brass', (9.5, 1.1, 1.5, 1.3, 1.3, 1.0), weak='storm water', resist='light', boss=True, xp=6, gold=5,
+      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(1, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
+
+    # ---- chapter 5: Fort Corvane (lv 15-18) ----
+    E('Marine',       16, 'soldier:navy', (1.2, 1.1, 1.2, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50)),
+    E('Watch Hound',  16, 'hound:black',  (1.0, 1.2, 0.9, 0.5, 0.8, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 60)),
+    E('Gun Drone',    17, 'drone:iron',   (1.0, 1.0, 1.5, 1.0, 1.0, 1.2), weak='storm water', ai=[(2, 'attack'), (1, 'Cannon')], drop=('Firecracker', 60)),
+    E('Marine Captain', 18, 'soldier:red', (1.5, 1.2, 1.2, 1.0, 1.0, 1.1), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 40)),
+    # boss 4
+    E('Commodore Vash', 19, 'soldier_boss:gold', (9.0, 1.2, 1.3, 1.1, 1.1, 1.1), weak='storm', boss=True, xp=6, gold=5,
+      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Command')], drop=('Anchor Pin', 256)),
+
+    # ---- chapter 6: the five towers (lv 18-28) ----
+    # Ember Reef
+    E('Magma Crab',   19, 'crab:magma',   (1.1, 1.1, 1.5, 0.8, 0.9, 0.7), weak='frost water', resist='fire', ai=[(3, 'attack'), (1, 'Ember Spit')], drop=('Strong Tonic', 60)),
+    E('Salamander',   20, 'lizard:fire',  (1.1, 1.1, 1.0, 1.2, 1.0, 1.2), weak='frost water', resist='fire', ai=[(2, 'attack'), (2, 'Ember Spit')], drop=('Firecracker', 60)),
+    E('Coral Golem',  21, 'golem:coral',  (1.7, 1.2, 1.4, 0.6, 0.9, 0.5), weak='storm', resist='fire water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Kelp Wrap', 40)),
+    E('Cinder Matron', 22, 'matron_boss:fire', (9.0, 1.1, 1.2, 1.4, 1.3, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(1, 'attack'), (2, 'Flame Wave'), (1, 'Regrow')], drop=('Coral Mail', 256)),
+    # Frost Spire
+    E('Ice Wisp',     20, 'wisp:ice',     (0.8, 0.8, 1.0, 1.4, 1.4, 1.4), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
+    E('Rime Seal',    21, 'seal:white',   (1.4, 1.1, 1.1, 1.0, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(3, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
+    E('Rime Walker',  22, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Strong Tonic', 60)),
+    E('Hoarfrost Colossus', 23, 'golem_boss:ice', (10.0, 1.3, 1.5, 1.1, 1.2, 0.7), weak='fire', resist='frost water', boss=True, xp=5, gold=5,
+      ai=[(3, 'attack'), (1, 'Icicle'), (1, 'Crush')], ai2=[(2, 'attack'), (2, 'Frost Breath'), (1, 'Crush')], drop=('Lumen Robe', 256)),
+    # Gale Rock
+    E('Storm Gull',   22, 'gull:storm',   (0.9, 1.1, 0.8, 1.0, 1.0, 1.6), resist='storm', weak='frost', ai=[(2, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Gull Feather', 20)),
+    E('Volt Jelly',   23, 'jelly:yellow', (1.1, 0.8, 0.9, 1.4, 1.3, 0.9), weak='frost', resist='storm water', ai=[(2, 'Sting'), (1, 'Thunderclap')], drop=('Storm Jar', 30)),
+    E('Gale Harpy',   24, 'harpy:storm',  (1.2, 1.2, 1.0, 1.1, 1.0, 1.4), weak='frost', resist='storm', ai=[(2, 'attack'), (1, 'Gale'), (1, 'Screech')], drop=('Oil Cask', 40)),
+    E('Tempest Roc',  25, 'roc_boss:storm', (9.5, 1.2, 1.2, 1.3, 1.2, 1.3), weak='frost', resist='storm', boss=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Gale'), (1, 'Peck')], ai2=[(1, 'attack'), (2, 'Thunderclap'), (1, 'Gale')], drop=('Rifled Pistol', 256)),
+    # Mire Light
+    E('Bog Toad',     24, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 80)),
+    E('Mire Leech',   25, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Kelp Wrap', 40)),
+    E('Peat Shambler', 26, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Strong Tonic', 70)),
+    E('Mire Mother',  27, 'toad_boss:mire', (10.0, 1.2, 1.2, 1.3, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Drain')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (1, 'Regrow')], drop=('Leviathan Tine', 256)),
+    # Glass Tower
+    E('Prism Wisp',   26, 'wisp:prism',   (0.9, 0.8, 1.0, 1.4, 1.5, 1.4), weak='dark', resist='light', ai=[(1, 'attack'), (2, 'Glare')], drop=('Oil Cask', 50)),
+    E('Glass Golem',  27, 'golem:glass',  (1.6, 1.2, 1.6, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 70)),
+    E('Mirror Knight', 28, 'knight:mirror', (1.4, 1.2, 1.3, 1.1, 1.4, 1.0), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
+    E('The Faceted',  29, 'crystal_boss:glass', (10.0, 1.2, 1.3, 1.4, 1.4, 1.0), weak='dark', resist='light', boss=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(1, 'Glare'), (2, 'Prism Ray'), (1, 'Regrow')], drop=('Archivist Rod', 256)),
+
+    # ---- chapter 7: Seabed Gate (lv 28-32) ----
+    E('Abyss Angler', 29, 'angler:abyss', (1.3, 1.2, 1.0, 1.2, 1.1, 1.0), weak='light', resist='water dark', ai=[(2, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
+    E('Trench Crab',  30, 'crab:abyss',   (1.3, 1.2, 1.6, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 25)),
+    E('Drowned Marine', 30, 'soldier:drowned', (1.3, 1.2, 1.1, 1.0, 1.2, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
+    E('Deep Eel',     31, 'eel:abyss',    (1.3, 1.2, 1.0, 1.1, 1.0, 1.2), weak='storm', resist='water', ai=[(2, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
+    E('Admiral Corvane', 33, 'admiral_boss:navy', (11.0, 1.3, 1.3, 1.3, 1.3, 1.2), boss=True, xp=6, gold=6,
+      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Corvane Arms', 256)),
+
+    # ---- chapter 8: the Deep Clock (lv 32-40) ----
+    E('Gear Sentinel', 34, 'golem:gear',  (1.7, 1.3, 1.6, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40)),
+    E('Clock Wisp',   34, 'wisp:clock',   (1.0, 0.9, 1.1, 1.5, 1.5, 1.5), weak='light', resist='dark', ai=[(1, 'attack'), (2, 'Tick'), (1, 'Dirge')], drop=('Oil Cask', 70)),
+    E('Pendulum',     35, 'pendulum:brass', (1.4, 1.4, 1.4, 0.8, 1.0, 0.8), weak='storm', ai=[(2, 'attack'), (2, 'Pendulum')], drop=('Tide Draught', 40)),
+    E('Hollow Keeper', 36, 'robed:hollow', (1.4, 1.2, 1.2, 1.4, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Abyss Gaze')], drop=('Starwater', 15)),
+    E('Light Eater',  37, 'slime:void',   (1.6, 1.2, 1.1, 1.4, 1.4, 0.9), weak='light', resist='dark water', ai=[(2, 'attack'), (2, 'Starve Light')], drop=('Tide Draught', 50)),
+    E('The Warden',   40, 'warden_boss:clock', (14.0, 1.3, 1.4, 1.5, 1.5, 1.2), weak='light', resist='dark', boss=True, xp=0, gold=0,
+      ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(1, 'Starve Light'), (1, 'Last Light'), (1, 'Rewind'), (1, 'Abyss Gaze')]),
+]
+
+ENEMY_IDS = {e['name']: i for i, e in enumerate(ENEMIES)}
+
+
+def curve(level):
+    """Base stats for a normal enemy of a level."""
+    L = level
+    return dict(
+        hp=18 + 9 * L + 0.35 * L * L,
+        atk=8 + 2.5 * L,
+        df=3 + 1.6 * L,
+        mag=8 + 2.0 * L,
+        res=3 + 1.5 * L,
+        agi=6 + 1.5 * L,
+        xp=6 + 3 * L + 0.25 * L * L,
+        gold=5 + 3 * L,
+    )
+
+
+def stats(e):
+    c = curve(e['level'])
+    m = e['mult']
+    return dict(hp=int(c['hp'] * m[0]), atk=int(c['atk'] * m[1]), df=int(c['df'] * m[2]),
+                mag=int(c['mag'] * m[3]), res=int(c['res'] * m[4]), agi=int(c['agi'] * m[5]),
+                xp=int(c['xp'] * e['xp']), gold=int(c['gold'] * e['gold']))
+
+
+# ---------------------------------------------------------------------------
+# Formations: name, [(enemy, x, y) in tiles of the 32x20 battlefield], flags
+# x,y = top-left tile of the enemy picture. Flags: boss (no escape), noflee.
+# If x is None the compiler lays the enemies out automatically.
+# ---------------------------------------------------------------------------
+def F(name, enemies, boss=False, song=None):
+    return dict(name=name, enemies=enemies, boss=boss, song=song)
+
+
+FORMATIONS = [
+    F('crab1', ['Shore Crab']),
+    F('crab2', ['Shore Crab', 'Shore Crab']),
+    F('gull2', ['Gull Raider', 'Gull Raider']),
+    F('crab_gull', ['Shore Crab', 'Gull Raider']),
+    F('slime_crab', ['Brine Slime', 'Shore Crab']),
+    F('bat3', ['Cave Bat', 'Cave Bat', 'Cave Bat']),
+    F('bat_slime', ['Cave Bat', 'Brine Slime', 'Cave Bat']),
+    F('jelly2', ['Glow Jelly', 'Glow Jelly']),
+    F('eel_jelly', ['Tide Eel', 'Glow Jelly']),
+    F('eel_bat', ['Cave Bat', 'Tide Eel', 'Cave Bat']),
+    F('hermit_king', ['Hermit King'], boss=True),
+    F('flats1', ['Mudskipper', 'Mudskipper']),
+    F('flats2', ['Flats Crab', 'Mudskipper']),
+    F('flats3', ['Skua', 'Skua', 'Skua']),
+    F('flats4', ['Sand Ray', 'Flats Crab']),
+    F('flats5', ['Stranded Eel', 'Mudskipper', 'Skua']),
+    F('flats6', ['Dune Slime', 'Dune Slime']),
+    F('flats7', ['Sand Ray', 'Sand Ray']),
+    F('abbey1', ['Acolyte', 'Acolyte']),
+    F('abbey2', ['Abbey Rat', 'Abbey Rat', 'Abbey Rat']),
+    F('abbey3', ['Bell Imp', 'Acolyte', 'Bell Imp']),
+    F('abbey4', ['Drowned Monk', 'Abbey Rat']),
+    F('abbey5', ['Barnacle Knight']),
+    F('abbey6', ['Abbey Jelly', 'Drowned Monk', 'Abbey Jelly']),
+    F('abbey7', ['Barnacle Knight', 'Acolyte']),
+    F('bellwraith', ['Bellwraith'], boss=True),
+    F('arch1', ['Inkling', 'Inkling', 'Inkling']),
+    F('arch2', ['Book Moth', 'Book Moth']),
+    F('arch3', ['Proctor', 'Proctor']),
+    F('arch4', ['Brass Owl', 'Book Moth', 'Brass Owl']),
+    F('arch5', ['Folio Golem']),
+    F('arch6', ['Inkling', 'Folio Golem', 'Inkling']),
+    F('index_engine', ['Index Engine'], boss=True),
+    F('fort1', ['Marine', 'Marine']),
+    F('fort2', ['Watch Hound', 'Watch Hound', 'Watch Hound']),
+    F('fort3', ['Gun Drone', 'Marine']),
+    F('fort4', ['Marine', 'Marine Captain', 'Marine']),
+    F('fort5', ['Watch Hound', 'Gun Drone', 'Watch Hound']),
+    F('vash', ['Commodore Vash'], boss=True),
+    F('ember1', ['Magma Crab', 'Magma Crab']),
+    F('ember2', ['Salamander', 'Salamander']),
+    F('ember3', ['Coral Golem']),
+    F('ember4', ['Salamander', 'Magma Crab', 'Salamander']),
+    F('cinder_matron', ['Cinder Matron'], boss=True),
+    F('frost1', ['Ice Wisp', 'Ice Wisp', 'Ice Wisp']),
+    F('frost2', ['Rime Seal', 'Rime Seal']),
+    F('frost3', ['Rime Walker', 'Ice Wisp']),
+    F('frost4', ['Ice Wisp', 'Rime Seal', 'Ice Wisp']),
+    F('hoarfrost', ['Hoarfrost Colossus'], boss=True),
+    F('gale1', ['Storm Gull', 'Storm Gull', 'Storm Gull']),
+    F('gale2', ['Volt Jelly', 'Volt Jelly']),
+    F('gale3', ['Gale Harpy', 'Storm Gull']),
+    F('gale4', ['Volt Jelly', 'Gale Harpy', 'Volt Jelly']),
+    F('tempest_roc', ['Tempest Roc'], boss=True),
+    F('mire1', ['Bog Toad', 'Bog Toad']),
+    F('mire2', ['Mire Leech', 'Mire Leech', 'Mire Leech']),
+    F('mire3', ['Peat Shambler']),
+    F('mire4', ['Bog Toad', 'Peat Shambler', 'Mire Leech']),
+    F('mire_mother', ['Mire Mother'], boss=True),
+    F('glass1', ['Prism Wisp', 'Prism Wisp', 'Prism Wisp']),
+    F('glass2', ['Glass Golem']),
+    F('glass3', ['Mirror Knight', 'Prism Wisp']),
+    F('glass4', ['Glass Golem', 'Mirror Knight']),
+    F('faceted', ['The Faceted'], boss=True),
+    F('gate1', ['Abyss Angler', 'Abyss Angler']),
+    F('gate2', ['Trench Crab', 'Deep Eel']),
+    F('gate3', ['Drowned Marine', 'Drowned Marine', 'Drowned Marine']),
+    F('gate4', ['Deep Eel', 'Abyss Angler', 'Deep Eel']),
+    F('corvane', ['Admiral Corvane'], boss=True),
+    F('clock1', ['Gear Sentinel', 'Clock Wisp']),
+    F('clock2', ['Clock Wisp', 'Clock Wisp', 'Clock Wisp']),
+    F('clock3', ['Pendulum', 'Pendulum']),
+    F('clock4', ['Hollow Keeper', 'Light Eater']),
+    F('clock5', ['Light Eater', 'Gear Sentinel', 'Clock Wisp']),
+    F('warden', ['The Warden'], boss=True),
+]
+
+# Encounter groups: name -> (backdrop, [formation names]); maps reference a group.
+ENCOUNTER_GROUPS = {
+    'none':      ('beach', []),
+    'brindle':   ('beach', ['crab1', 'crab2', 'gull2', 'crab_gull', 'slime_crab']),
+    'gullcave':  ('cave', ['bat3', 'bat_slime', 'jelly2', 'eel_jelly', 'eel_bat', 'slime_crab']),
+    'flats':     ('flats', ['flats1', 'flats2', 'flats3', 'flats4', 'flats5', 'flats6', 'flats7']),
+    'abbey':     ('abbey', ['abbey1', 'abbey2', 'abbey3', 'abbey4', 'abbey5', 'abbey6', 'abbey7']),
+    'archive':   ('archive', ['arch1', 'arch2', 'arch3', 'arch4', 'arch5', 'arch6']),
+    'fort':      ('fort', ['fort1', 'fort2', 'fort3', 'fort4', 'fort5']),
+    'ember':     ('ember', ['ember1', 'ember2', 'ember3', 'ember4']),
+    'frost':     ('frost', ['frost1', 'frost2', 'frost3', 'frost4']),
+    'gale':      ('gale', ['gale1', 'gale2', 'gale3', 'gale4']),
+    'mire':      ('mire', ['mire1', 'mire2', 'mire3', 'mire4']),
+    'glass':     ('glass', ['glass1', 'glass2', 'glass3', 'glass4']),
+    'seabed':    ('seabed', ['gate1', 'gate2', 'gate3', 'gate4']),
+    'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5']),
+}

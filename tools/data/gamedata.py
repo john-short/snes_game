@@ -150,17 +150,14 @@ def xp_for_level(lv):
 # ---------------------------------------------------------------------------
 # Enemies and formations are defined in enemies.py (larger) and imported here.
 # ---------------------------------------------------------------------------
-try:
-    from enemies import ENEMIES, FORMATIONS, ENCOUNTER_GROUPS
-except ImportError:
-    ENEMIES, FORMATIONS, ENCOUNTER_GROUPS = [], [], []
+from enemies import ENEMIES, FORMATIONS, ENCOUNTER_GROUPS, ENEMY_ARTS  # noqa: E402,F401
 
 FORMATION_IDS = {}
 
 
 def formation_id(name):
     for i, f in enumerate(FORMATIONS):
-        if norm(f[0]) == norm(name):
+        if norm(f['name']) == norm(name):
             return i
     raise KeyError(f'unknown formation {name}')
 
