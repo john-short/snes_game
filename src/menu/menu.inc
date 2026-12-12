@@ -51,7 +51,7 @@ menu_ram_end:
 PAL_WHITE = TEXT_ATTR
 PAL_GREY  = TEXT_ATTR | $0400
 PAL_GOLD  = TEXT_ATTR | $0800
-PAL_BLUE  = TEXT_ATTR | $0C00
+PAL_BLUE  = TEXT_ATTR | $0800      ; (palette 3 is the window frame now)
 FONT_CLEAR = $0080          ; add to an attribute: glyphs without the window background
 
 ; print a string label at (col,row) with 16-bit A

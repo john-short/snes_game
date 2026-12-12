@@ -1365,17 +1365,28 @@ MsgShow:
  lda #4
  sta t3
  jsl DrawWindow
- lda #32
- sec
- sbc bt_msg_len
- lsr a
- sta t0
+ ; variable-width text on a canvas over the interior, centred
  lda #1
+ sta t0
  sta t1
+ lda #30
+ sta t2
+ lda #2
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
  LPTR bt_msg, ptr0
  lda #$7E
  sta ptr0+2
- jsl PrintStr
+ jsl VwfStrWidth
+ eor #$FFFF
+ sec
+ adc #240                ; canvas width - text width
+ lsr a
+ sta vwf_x
+ lda #4
+ sta vwf_y
+ jsl VwfPrintStr
  ply
  plx
  rts

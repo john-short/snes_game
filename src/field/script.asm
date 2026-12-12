@@ -653,21 +653,22 @@ TextClearInterior:
  plp
  rtl
 
-; Show string at [ptr0] in the dialogue box with a typewriter effect.
-; $0A = new line (lines are 2 rows apart), $0C = new page (wait + clear).
+; Show string at [ptr0] in the dialogue box with a typewriter effect, in the
+; variable-width font. $0A = new line, $0C = new page (wait + clear),
+; $0E name $0F at a page start = speaker name in gold on its own line.
+TEXT_CW = TEXT_W - 2            ; canvas: the window interior
+TEXT_CH = TEXT_H - 2
+TEXT_ARROW_TILE = VWF_TILE0 + (TEXT_CH - 1) * TEXT_CW + TEXT_CW - 1
 TextShow:
  php
  AI16
  jsl TextOpen
- jsl TextClearInterior
  lda ptr0
  sta text_ptr
  lda ptr0+1
  sta text_ptr+1
- lda #TEXT_X+2
- sta text_col
- lda #TEXT_Y+1
- sta text_row
+ jsr TextCanvas
+ jsr TextPageStart
 @loop:
  lda [text_ptr]
  and #$00FF
@@ -677,14 +678,7 @@ TextShow:
  beq @nl
  cmp #$0C
  beq @page
- pha
- lda text_col
- sta t0
- lda text_row
- sta t1
- pla
- jsl PrintChar
- inc text_col
+ jsl VwfPutChar
  ; typewriter: one char per frame unless A/B held
  lda pad_held
  and #PAD_A | PAD_B
@@ -692,24 +686,87 @@ TextShow:
  jsl ScriptFrame
  bra @loop
 @nl:
- lda #TEXT_X+2
- sta text_col
- inc text_row
- inc text_row
+ lda vwf_x0
+ sta vwf_x
+ lda vwf_y
+ clc
+ adc vwf_pitch
+ sta vwf_y
  bra @loop
 @page:
  jsl TextWaitConfirm
- jsl TextClearInterior
- lda #TEXT_X+2
- sta text_col
- lda #TEXT_Y+1
- sta text_row
+ jsl VwfClear
+ jsl VwfSync
+ jsr TextPageStart
  bra @loop
 @done:
  plp
  rtl
 
-; Show a blinking arrow and wait for A (or B).
+; Point the dialogue window interior at a fresh canvas.
+TextCanvas:
+ .ai16
+ lda #TEXT_X+1
+ sta t0
+ lda #TEXT_Y+1
+ sta t1
+ lda #TEXT_CW
+ sta t2
+ lda #TEXT_CH
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ rts
+
+; New page: speaker header if the page starts with $0E, then the pen at the
+; first text line.
+TextPageStart:
+ .ai16
+ lda #4
+ sta vwf_x0
+ sta vwf_x
+ lda #TEXT_X+1
+ sta t0
+ lda #TEXT_Y+1
+ sta t1
+ lda [text_ptr]
+ and #$00FF
+ cmp #$0E
+ beq @speaker
+ lda #0
+ ldx #TEXT_ATTR
+ jsl VwfRowAttr
+ lda #4
+ sta vwf_y
+ lda #13
+ sta vwf_pitch
+ rts
+@speaker:
+ inc text_ptr
+ stz vwf_y
+-
+ lda [text_ptr]
+ and #$00FF
+ inc text_ptr
+ cmp #$0F
+ beq +
+ jsl VwfPutChar
+ bra -
++
+ lda #TEXT_Y+1
+ sta t1
+ lda #0
+ ldx #TEXT_ATTR | $0800  ; gold
+ jsl VwfRowAttr
+ lda vwf_x0
+ sta vwf_x
+ lda #11
+ sta vwf_y
+ lda #12
+ sta vwf_pitch
+ rts
+
+; Show a bobbing gold arrow and wait for A (or B).
 TextWaitConfirm:
  php
  AI16
@@ -723,15 +780,13 @@ TextWaitConfirm:
 @wait:
  inc t5
  lda t5
- and #$0018
- cmp #$0018
+ and #$0010
  beq +
- lda #TILE_ARROW         ; visible 3/4 of the time, from the first frame
+ lda #TILE_ARROW2 | TEXT_ATTR | $0800
  bra @draw
 +
- lda #TILE_WIN_C
+ lda #TILE_ARROW | TEXT_ATTR | $0800
 @draw:
- ora #TEXT_ATTR
  ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-2)*2
  sta bg3_buf,x
  A8
@@ -742,7 +797,7 @@ TextWaitConfirm:
  lda pad_pressed
  and #PAD_A | PAD_B
  beq @wait
- lda #TILE_WIN_C | TEXT_ATTR
+ lda #TEXT_ARROW_TILE | TEXT_ATTR
  ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-2)*2
  sta bg3_buf,x
  A8

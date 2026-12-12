@@ -20,4 +20,5 @@ TILE_WIN_BR  = $68
 TILE_CURSOR  = $69
 TILE_ARROW   = $6A
 TILE_RARROW  = $6C
+TILE_ARROW2  = $6D        ; continue arrow, 1 px lower (bob frame)
 TEXT_ATTR    = $2000      ; priority bit, palette 0

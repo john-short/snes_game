@@ -53,9 +53,11 @@ WinGradSetup:
 WinGradPtrs:
  .dw WinGrad0, WinGrad1, WinGrad2, WinGrad3
 
-; BG3 text palettes 0-3: white, grey, gold, blue (shared shadow + window colours)
+; BG3 text palettes 0-3: white, grey, gold text; 3 = window frame (cream,
+; navy). Colour 2 is the near-black navy text shadow; colour 3 the window
+; gradient (rewritten per line by HDMA).
 TextPal:
- .dw $0000, $7FFF, $0C63, $5149
- .dw $0000, $5AD6, $0C63, $5149
- .dw $0000, $2B7F, $0C63, $5149
- .dw $0000, $7EF0, $0C63, $5149
+ .dw $0000, $7FFF, $1842, $5149
+ .dw $0000, $5AD6, $1842, $5149
+ .dw $0000, $2B7F, $1842, $5149
+ .dw $0000, $679E, $1842, $5149

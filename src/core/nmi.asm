@@ -78,6 +78,7 @@ Nmi:
  lda #$01
  sta MDMAEN
 @nobg3:
+ jsr VwfNmiUpload
 
  ; ---- general DMA queue ----
  jsr DmaQueueFlush

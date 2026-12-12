@@ -22,6 +22,7 @@
 .include "core/nmi.asm"
 .include "core/util.asm"
 .include "core/text.asm"
+.include "core/vwf.asm"
 .include "core/tables.asm"
 .include "gfx/wingrad.asm"
 .include "audio/spc.asm"
@@ -58,6 +59,8 @@
 FontChr:
 .incbin "gfx/font.chr"
 FontChrEnd:
+VwfFont:
+.incbin "gfx/vwf.bin"
 BattleObjChr:
 .incbin "gfx/battle_obj.chr"
 BattleObjChrEnd:

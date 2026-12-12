@@ -114,24 +114,41 @@ glyph('~', '', '', '.#..#', '#.##.', '')
 glyph('\x7f', '')
 
 # Extra UI tiles (raw, using colours 1-3 directly; no auto shadow).
-# 3 = window fill colour, 1 = border light, 2 = border dark
-UI = {
-    'win_tl': ['........', '..111111', '.1222222', '.1233333', '.1233333', '.1233333', '.1233333', '.1233333'],
-    'win_t':  ['........', '11111111', '22222222', '33333333', '33333333', '33333333', '33333333', '33333333'],
-    'win_tr': ['........', '111111..', '2222221.', '3333321.', '3333321.', '3333321.', '3333321.', '3333321.'],
-    'win_l':  ['.1233333'] * 8,
-    'win_c':  ['33333333'] * 8,
-    'win_r':  ['3333321.'] * 8,
-    'win_bl': ['.1233333', '.1233333', '.1233333', '.1233333', '.1233333', '.1222222', '..111111', '........'],
-    'win_b':  ['33333333', '33333333', '33333333', '33333333', '33333333', '22222222', '11111111', '........'],
-    'win_br': ['3333321.', '3333321.', '3333321.', '3333321.', '3333321.', '2222221.', '111111..', '........'],
+# Window frames use BG3 palette 3: 1 = cream highlight, 2 = dark navy,
+# 3 = window gradient. A 4-px frame: outer dark, cream, dithered mid, inner
+# dark; brass studs in the corners.
+def _frame():
+    top = ['22222222', '11111111', '12121212', '22222222'] + ['33333333'] * 4
+    left = [('2112' if y % 2 == 0 else '2122') + '3333' for y in range(8)]
+    tl = [list(r) for r in left]
+    for y in range(4):
+        for x in range(4, 8):
+            tl[y][x] = top[y][x]
+    stud = ['.22.', '2112', '2122', '.22.']
+    for y in range(4):
+        for x in range(4):
+            tl[y][x] = stud[y][x]
+    tl = [''.join(r) for r in tl]
+    hflip = lambda rows: [r[::-1] for r in rows]
+    vflip = lambda rows: rows[::-1]
+    return {
+        'win_tl': tl, 'win_t': top, 'win_tr': hflip(tl),
+        'win_l': left, 'win_c': ['33333333'] * 8, 'win_r': hflip(left),
+        'win_bl': vflip(tl), 'win_b': vflip(top), 'win_br': vflip(hflip(tl)),
+    }
+
+
+UI = dict(_frame())
+UI.update({
     'cursor': ['33333333', '31133333', '31211333', '31222113', '31222113', '31211333', '31133333', '33333333'],
-    'arrow_down': ['33333333', '33333333', '11111113', '31222133', '33121333', '33313333', '33333333', '33333333'],
+    # continue arrow (drawn in the gold palette), two frames for a 1-px bob
+    'arrow_down': ['33333333', '33333333', '21111123', '32111233', '33212333', '33323333', '33333333', '33333333'],
     'blank_fill': ['33333333'] * 8,
     'arrow_right': ['31333333', '31133333', '31113333', '31111333', '31113333', '31133333', '31333333', '32333333'],
-}
+    'arrow_down2': ['33333333', '33333333', '33333333', '21111123', '32111233', '33212333', '33323333', '33333333'],
+})
 UI_ORDER = ['win_tl', 'win_t', 'win_tr', 'win_l', 'win_c', 'win_r', 'win_bl', 'win_b', 'win_br',
-            'cursor', 'arrow_down', 'blank_fill', 'arrow_right']
+            'cursor', 'arrow_down', 'blank_fill', 'arrow_right', 'arrow_down2']
 
 
 def glyph_pixels(rows, fill=0):
@@ -181,6 +198,47 @@ def build(fill=3):
 
 FONT_UI_BASE = 0x60  # tile index of first UI tile (after 96 glyphs)
 
+# ---------------------------------------------------------------------------
+# Variable-width font (dialogue): the same glyphs with blank columns trimmed.
+# vwf.bin: 96 entries x 9 bytes for $20-$7F: advance (px), 8 rows (MSB = left).
+# ---------------------------------------------------------------------------
+SPACE_ADVANCE = 3
+
+
+def vwf_glyph(ch):
+    rows = G.get(ch, ('#####', '#...#', '#...#', '#...#', '#####'))
+    cols = [x for r in rows for x, c in enumerate(r) if c == '#']
+    if not cols:
+        return SPACE_ADVANCE, [0] * 8
+    x0, x1 = min(cols), max(cols)
+    bits = []
+    for y in range(8):
+        r = rows[y] if y < len(rows) else ''
+        v = 0
+        for x in range(x0, x1 + 1):
+            if x < len(r) and r[x] == '#':
+                v |= 0x80 >> (x - x0)
+        bits.append(v)
+    return (x1 - x0 + 1) + 1, bits      # +1: gap (the shadow falls in it)
+
+
+def vwf_advance(ch):
+    return vwf_glyph(ch)[0]
+
+
+def text_width(s):
+    """Width in pixels of s in the variable-width font."""
+    return sum(vwf_advance(c) for c in s)
+
+
+def build_vwf():
+    out = bytearray()
+    for code in range(0x20, 0x80):
+        adv, bits = vwf_glyph(chr(code))
+        out.append(adv)
+        out += bytes(bits)
+    return bytes(out)
+
 
 def preview(path):
     from PIL import Image
@@ -200,5 +258,6 @@ def preview(path):
 if __name__ == '__main__':
     out = sys.argv[1]
     open(out, 'wb').write(build())
+    open(os.path.join(os.path.dirname(out), 'vwf.bin'), 'wb').write(build_vwf())
     if len(sys.argv) > 2:
         preview(sys.argv[2])

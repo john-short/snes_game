@@ -19,6 +19,9 @@ TextInit:
  jsl VramUploadNow
  lda #TEXT_ATTR
  sta text_attr
+ lda #1                  ; no variable-width tiles pending
+ sta vwf_lo
+ stz vwf_hi
  jsl Bg3Clear
  plp
  rtl
@@ -98,6 +101,8 @@ Bg3Offset:
  tax
  rts
 
+WIN_FRAME_PAL = $0C00   ; BG3 palette 3: frame colours
+
 ; Draw a window frame with filled interior: t0=col, t1=row, t2=width, t3=height
 ; (width/height include the border; minimum 2)
 DrawWindow:
@@ -106,7 +111,7 @@ DrawWindow:
  jsr Bg3Offset
  stx t5
  ; top row
- lda #TILE_WIN_TL | TEXT_ATTR
+ lda #TILE_WIN_TL | TEXT_ATTR | WIN_FRAME_PAL
  sta bg3_buf,x
  inx
  inx
@@ -114,7 +119,7 @@ DrawWindow:
  dey
  dey
  beq @topend
- lda #TILE_WIN_T | TEXT_ATTR
+ lda #TILE_WIN_T | TEXT_ATTR | WIN_FRAME_PAL
 -
  sta bg3_buf,x
  inx
@@ -122,7 +127,7 @@ DrawWindow:
  dey
  bne -
 @topend:
- lda #TILE_WIN_TR | TEXT_ATTR
+ lda #TILE_WIN_TR | TEXT_ATTR | WIN_FRAME_PAL
  sta bg3_buf,x
  ; middle rows
  lda t3
@@ -136,7 +141,7 @@ DrawWindow:
  adc #64
  sta t5
  tax
- lda #TILE_WIN_L | TEXT_ATTR
+ lda #TILE_WIN_L | TEXT_ATTR | WIN_FRAME_PAL
  sta bg3_buf,x
  inx
  inx
@@ -152,7 +157,7 @@ DrawWindow:
  dey
  bne -
 @midend:
- lda #TILE_WIN_R | TEXT_ATTR
+ lda #TILE_WIN_R | TEXT_ATTR | WIN_FRAME_PAL
  sta bg3_buf,x
  dec t6
  bne @mid
@@ -161,7 +166,7 @@ DrawWindow:
  clc
  adc #64
  tax
- lda #TILE_WIN_BL | TEXT_ATTR
+ lda #TILE_WIN_BL | TEXT_ATTR | WIN_FRAME_PAL
  sta bg3_buf,x
  inx
  inx
@@ -169,7 +174,7 @@ DrawWindow:
  dey
  dey
  beq @botend
- lda #TILE_WIN_B | TEXT_ATTR
+ lda #TILE_WIN_B | TEXT_ATTR | WIN_FRAME_PAL
 -
  sta bg3_buf,x
  inx
@@ -177,7 +182,7 @@ DrawWindow:
  dey
  bne -
 @botend:
- lda #TILE_WIN_BR | TEXT_ATTR
+ lda #TILE_WIN_BR | TEXT_ATTR | WIN_FRAME_PAL
  sta bg3_buf,x
  A8
  lda #1

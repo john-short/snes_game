@@ -27,39 +27,56 @@ OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
 OP = {n: i for i, n in enumerate(OPS)}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
-LINE_W = 26
+# Dialogue box text area (variable-width font, tools/art/font.py)
+LINE_PX = 206            # usable width in pixels
 LINES_PER_PAGE = 3
+SPEAKER = '\x0e'        # page starts with SPEAKER name SPEAKER_END: shown in gold above
+SPEAKER_END = '\x0f'
+_SPEAKER_RE = re.compile(r"^((?:[A-Z][A-Za-z']*)(?: [A-Z][A-Za-z']*)?): (.*)$", re.S)
 
 
 class ScriptError(Exception):
     pass
 
 
+def _font():
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'art'))
+    import font
+    return font
+
+
 def wrap(text):
-    """Word-wrap dialogue. '\\n' forces a new line, '\\p' a new page."""
-    pages = []
+    """Word-wrap dialogue to the box by pixel width. '\\n' forces a new line,
+    '\\p' a new page. A page that starts with 'Name: ' gets the name as a
+    speaker header (repeated on continuation pages)."""
+    f = _font()
+    tw = f.text_width
+    out_pages = []
     for page in text.split('\\p'):
+        speaker = None
+        m = _SPEAKER_RE.match(page)
+        if m and len(m.group(1)) <= 14:
+            speaker, page = m.group(1), m.group(2)
         lines = []
         for para in page.split('\\n'):
-            words = para.split(' ')
             cur = ''
-            for w in words:
+            for w in para.split(' '):
                 if not w:
                     continue
-                if len(w) > LINE_W:
+                if tw(w) > LINE_PX:
                     raise ScriptError(f'word too long: {w}')
                 if not cur:
                     cur = w
-                elif len(cur) + 1 + len(w) <= LINE_W:
+                elif tw(cur + ' ' + w) <= LINE_PX:
                     cur += ' ' + w
                 else:
                     lines.append(cur)
                     cur = w
             lines.append(cur)
-        # split into pages of LINES_PER_PAGE
         for i in range(0, len(lines), LINES_PER_PAGE):
-            pages.append(lines[i:i + LINES_PER_PAGE])
-    return '\x0c'.join('\n'.join(p) for p in pages)
+            body = '\n'.join(lines[i:i + LINES_PER_PAGE])
+            out_pages.append((SPEAKER + speaker + SPEAKER_END if speaker else '') + body)
+    return '\x0c'.join(out_pages)
 
 
 class Compiler:
@@ -84,7 +101,7 @@ class Compiler:
     def string(self, s):
         s = wrap(s)
         for ch in s:
-            if ch not in '\n\x0c' and not (32 <= ord(ch) < 127):
+            if ch not in '\n\x0c\x0e\x0f' and not (32 <= ord(ch) < 127):
                 raise ScriptError(f'bad character {ch!r} in string')
         if s not in self.string_index:
             self.string_index[s] = len(self.strings)

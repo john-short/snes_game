@@ -83,9 +83,31 @@ pal_buf:       .res 512
 ; game state vars start at $0800 (see game.inc)
 STACK_TOP = $1FFF
 
+; variable-width text canvas (see core/vwf.asm)
+VWF_TILE0 = $80             ; first BG3 tile of the canvas (over the clear-font copy)
+VWF_MAX_TILES = 168
+
 ; big buffers in $7E2000+
 .virtual $7E2000
 bg3_buf:       .res 2048    ; BG3 tilemap 32x32 shadow
+vwf_buf:       .res VWF_MAX_TILES * 16   ; variable-width text canvas (2bpp tiles)
+.endv
+
+.virtual $0130
+vwf_x:         .res 2       ; pen position in pixels (canvas-relative)
+vwf_y:         .res 2
+vwf_w:         .res 2       ; canvas width in tiles (= row stride)
+vwf_h:         .res 2       ; canvas height in tiles
+vwf_lo:        .res 2       ; dirty tile range (lo > hi: nothing to upload)
+vwf_hi:        .res 2
+vwf_bits:      .res 2
+vwf_row:       .res 2
+vwf_glyph:     .res 2
+vwf_shift:     .res 2
+vwf_col:       .res 2
+vwf_x0:        .res 2       ; left margin for new lines
+vwf_pitch:     .res 2       ; line pitch in pixels
+vwf_rowoff:    .res 2       ; bytes per canvas tile row (w * 16)
 .endv
 
 ; misc engine vars
