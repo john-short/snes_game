@@ -45,10 +45,93 @@ def _font():
     return font
 
 
+_SENT_RE = re.compile(r'(?<=[.!?\u2026])\s+|(?<=[.!?\u2026]["\')])\s+')
+_SENT_END = ('.', '!', '?', '"', "'", ')', '\u2026', '-')
+
+
+def _balanced(text, tw):
+    """Wrap a box's text; when the last line would be a short stub, narrow the
+    measure (keeping the line count) so the lines come out even."""
+    ls = _lines(text, tw)
+    if len(ls) < 2 or '\\n' in text or tw(ls[-1]) >= LINE_PX * 0.35:
+        return ls
+    best, width = ls, LINE_PX
+    while width > LINE_PX // 2:
+        width -= 4
+        try:
+            t = _lines(text, tw, width)
+        except ScriptError:
+            break
+        if len(t) != len(ls):
+            break
+        best = t
+    return best
+
+
+def _lines(text, tw, width=None):
+    """Greedy word wrap of one paragraph-structured text ('\\n' = new line)."""
+    LINE_PX_ = width or LINE_PX
+    lines = []
+    for para in text.split('\\n'):
+        cur = ''
+        for w in para.split(' '):
+            if not w:
+                continue
+            if tw(w) > LINE_PX_:
+                raise ScriptError(f'word too long: {w}')
+            if not cur:
+                cur = w
+            elif tw(cur + ' ' + w) <= LINE_PX_:
+                cur += ' ' + w
+            else:
+                lines.append(cur)
+                cur = w
+        lines.append(cur)
+    return lines
+
+
+def _paginate(page, tw):
+    """Split one manual page into boxes of LINES_PER_PAGE lines. Prefer breaks
+    at sentence ends; a sentence too long for a box is split so that the
+    continuation is never a stub of one or two words."""
+    fits = lambda t: len(_lines(t, tw)) <= LINES_PER_PAGE
+    if fits(page):
+        return [page]
+    if '\\n' in page:                      # hand-formatted: plain line chunks
+        ls = _lines(page, tw)
+        return ['\\n'.join(ls[i:i + LINES_PER_PAGE]) for i in range(0, len(ls), LINES_PER_PAGE)]
+    boxes, cur = [], ''
+    for sent in [x.strip() for x in _SENT_RE.split(page) if x.strip()]:
+        cand = (cur + ' ' + sent).strip()
+        if fits(cand):
+            cur = cand
+            continue
+        if cur:
+            boxes.append(cur)
+        cur = sent
+        while not fits(cur):                 # one sentence longer than a box
+            words = cur.split(' ')
+            n = len(words)
+            while not fits(' '.join(words[:n])):
+                n -= 1
+            # don't strand a stub: move words over until the rest is a real line
+            while n > 1 and tw(' '.join(words[n:])) < LINE_PX * 0.45 and len(_lines(' '.join(words[:n - 1]), tw)) >= 2:
+                n -= 1
+            boxes.append(' '.join(words[:n]))
+            cur = ' '.join(words[n:])
+    if cur:
+        boxes.append(cur)
+    return boxes
+
+
+ORPHANS = []                                 # (box text) stubs found while compiling
+
+
 def wrap(text):
     """Word-wrap dialogue to the box by pixel width. '\\n' forces a new line,
     '\\p' a new page. A page that starts with 'Name: ' gets the name as a
-    speaker header (repeated on continuation pages)."""
+    speaker header (repeated on continuation pages). Long pages are split at
+    sentence ends where possible."""
     f = _font()
     tw = f.text_width
     out_pages = []
@@ -57,24 +140,11 @@ def wrap(text):
         m = _SPEAKER_RE.match(page)
         if m and len(m.group(1)) <= 14:
             speaker, page = m.group(1), m.group(2)
-        lines = []
-        for para in page.split('\\n'):
-            cur = ''
-            for w in para.split(' '):
-                if not w:
-                    continue
-                if tw(w) > LINE_PX:
-                    raise ScriptError(f'word too long: {w}')
-                if not cur:
-                    cur = w
-                elif tw(cur + ' ' + w) <= LINE_PX:
-                    cur += ' ' + w
-                else:
-                    lines.append(cur)
-                    cur = w
-            lines.append(cur)
-        for i in range(0, len(lines), LINES_PER_PAGE):
-            body = '\n'.join(lines[i:i + LINES_PER_PAGE])
+        boxes = _paginate(page, tw)
+        for i, box in enumerate(boxes):
+            if i and not boxes[i - 1].rstrip().endswith(_SENT_END) and tw(box) < LINE_PX * 0.3:
+                ORPHANS.append(box)
+            body = '\n'.join(_balanced(box, tw))
             out_pages.append((SPEAKER + speaker + SPEAKER_END if speaker else '') + body)
     return '\x0c'.join(out_pages)
 
@@ -331,6 +401,9 @@ def main():
     out = os.path.join(ROOT, 'build', 'scripts')
     os.makedirs(out, exist_ok=True)
     last = c.emit(os.path.join(out, 'scripts.asm'))
+    if ORPHANS:
+        raise ScriptError('dialogue boxes holding a stranded sentence fragment (reword or add \\p):\n  '
+                          + '\n  '.join(repr(o) for o in ORPHANS))
     print(f'scripts: {len(c.scripts)} scripts, {len(c.strings)} strings, {len(c.flags)} flags '
           f'(banks up to ${last:02X})')
 
