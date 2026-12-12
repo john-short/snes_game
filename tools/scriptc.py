@@ -306,7 +306,8 @@ class Compiler:
 
 def main():
     c = Compiler()
-    for p in sorted(glob.glob(os.path.join(ROOT, 'assets', 'scripts', '*.evt'))):
+    for p in (sorted(glob.glob(os.path.join(ROOT, 'assets', 'scripts', '*.evt'))) +
+              sorted(glob.glob(os.path.join(ROOT, 'build', 'scripts', 'gen_*.evt')))):
         c.compile_file(p)
     out = os.path.join(ROOT, 'build', 'scripts')
     os.makedirs(out, exist_ok=True)

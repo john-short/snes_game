@@ -13,6 +13,7 @@ MT_WANDER = 1
 MT_PACEH  = 2
 MT_PACEV  = 3
 MT_FACE   = 4
+MT_CHEST  = 5               ; treasure chest: cond flag = opened (shows 'up' frame)
 
 
 ; Remove all actors.

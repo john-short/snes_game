@@ -29,6 +29,7 @@ def main():
     run(PY, 'tools/art/title.py')
     run(PY, 'tools/art/battle_obj.py')
     run(PY, 'tools/data/datac.py')
+    run(PY, 'tools/mapc.py', '--evt')
     run(PY, 'tools/scriptc.py')
     run(PY, 'tools/mapc.py')
     run(PY, 'tools/asm/asm.py', 'src/main.asm', '-o', 'build/lantern.sfc', '--size', '2M',

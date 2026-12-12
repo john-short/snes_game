@@ -124,9 +124,21 @@ SpawnMapNpcs:
  lda [ptr2],y
  sta t4
  ply
+ ; chests always spawn (their flag means "opened")
+ phy
+ tya
+ clc
+ adc #4
+ tay
+ lda [ptr2],y
+ ply
+ and #$00FF
+ cmp #MT_CHEST
+ beq +
  lda t4
  jsl CheckCondition
  bcc @skip
++
  lda [ptr2],y
  and #$00FF
  sta t0
@@ -153,6 +165,21 @@ SpawnMapNpcs:
  sta actor_mtype,x
  lda t4
  sta actor_cond,x
+ lda actor_mtype,x
+ cmp #MT_CHEST
+ bne ++
+ lda actor_flags,x
+ ora #AF_FIXDIR
+ sta actor_flags,x
+ lda t4
+ jsl TestFlag
+ beq ++
+ lda #1
+ sta actor_dir,x
+ phy
+ jsr ActorSetFrame
+ ply
+++
  iny
  iny
  lda [ptr2],y

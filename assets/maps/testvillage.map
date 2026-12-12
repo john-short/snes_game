@@ -73,3 +73,6 @@ npcs:
 warps:
 signs:
   25 13 test_sign
+chests:
+  18 10 tonic 2
+  17 10 gold 50

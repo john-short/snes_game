@@ -78,34 +78,47 @@ def extra_sheets():
     """Non-human field objects drawn by hand: chest, sparkle, boat... (one frame
     repeated to fill 9)."""
     sheets = []
-    # treasure chest (palette 1 - Osk's browns/brass)
-    chest = Canvas.from_text([
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-        "..oooooooooooo..",
-        ".oCccccccccccCo.",
-        ".occccccccccccо.".replace('о', 'o'),
-        ".oaaaaaaaaaaaao.",
-        ".oAAAAAowoAAAAo.",
-        ".oCcccco occccCo".replace(' ', 'w')[:16],
-        ".occcccccccccco.",
-        ".oCccccccccccCo.",
-        ".oaaaaaaaaaaaao.",
-        ".oAAAAAAAAAAAAo.",
-        "..oooooooooooo..",
-        "................",
-        "................",
-        "................",
-        "................",
-        "................",
-    ], chars.SLOT)
-    sheets.append(('chest', 1, [chest] * 9))
+    # treasure chest (palette 1 - Osk's browns/brass): frame 0 closed, frame 3 open
+    O, WD, WDD, BD, BDD, WH, IN = 1, 13, 14, 6, 7, 12, 9
+
+    def chest_closed():
+        c = Canvas(16, 24)
+        c.rect(1, 11, 14, 12, WD)
+        c.hline(1, 11, 14, WD)
+        c.hline(2, 12, 12, BD)            # lid highlight band
+        c.rect(1, 15, 14, 1, WDD)         # lid seam
+        c.hline(1, 22, 14, WDD)
+        for x in (3, 12):
+            c.vline(x, 11, 12, BD)
+            c.vline(x + 1, 11, 12, BDD)
+        c.rect(6, 14, 4, 4, BD)           # lock plate
+        c.hline(6, 17, 4, BDD)
+        c.set(7, 15, O); c.set(8, 15, O); c.set(7, 16, O)
+        c.set(2, 12, WH)
+        c.outline(O)
+        return c
+
+    def chest_open():
+        c = Canvas(16, 24)
+        c.rect(1, 6, 14, 6, WD)           # raised lid seen from the front
+        c.hline(1, 6, 14, BD)
+        c.hline(1, 11, 14, WDD)
+        for x in (3, 12):
+            c.vline(x, 6, 6, BD)
+        c.rect(2, 12, 12, 4, IN)          # dark interior
+        c.set(5, 13, WH); c.set(9, 14, WH); c.set(11, 13, BD)
+        c.rect(1, 16, 14, 7, WD)
+        c.hline(1, 16, 14, BD)
+        c.hline(1, 22, 14, WDD)
+        for x in (3, 12):
+            c.vline(x, 16, 7, BD)
+            c.vline(x + 1, 16, 7, BDD)
+        c.rect(6, 16, 4, 3, BD)
+        c.outline(O)
+        return c
+    closed, opened = chest_closed(), chest_open()
+    chest = closed
+    sheets.append(('chest', 1, [closed, closed, closed, opened, opened, opened, closed, closed, closed]))
     # sparkle / save lantern glow (palette 0 accent)
     glow = Canvas.from_text([
         "................",

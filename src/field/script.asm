@@ -543,6 +543,9 @@ RecheckNpcs:
 -
  lda actor_flags,x
  beq +
+ lda actor_mtype,x
+ cmp #MT_CHEST
+ beq +
  lda actor_cond,x
  jsl CheckCondition
  bcs +
