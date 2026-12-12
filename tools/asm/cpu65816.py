@@ -282,6 +282,15 @@ def encode(asm, mn, suffix, operand):
                     mode = absm[0]
         asm.record_size(WIDTH[mode])
     w = WIDTH[mode]
+    if w == 2 and known and v > 0xFFFF and asm.dbank is not None and \
+            mode in ('abs', 'absx', 'absy') and mn not in ('jmp', 'jsr', 'pea'):
+        bank = (v >> 16) & 0xFF
+        low = v & 0xFFFF
+        sysbank = bank < 0x40 or 0x80 <= bank < 0xC0
+        if not (sysbank and low < 0x8000):
+            if (bank & 0x7F) != (asm.dbank & 0x7F):
+                asm.error(f"absolute access to ${v:06X} but data bank is ${asm.dbank:02X} "
+                          f"(use long addressing or set DBR)")
     if w == 1:
         b = v & 0xFF
         if known and not suffix and not (0 <= v <= 0xFF) and mn != 'pei':

@@ -22,6 +22,11 @@ def main():
     run(PY, 'tools/asm/asm.py', 'src/audio/driver.asm', '-o', 'build/audio/driver.bin',
         '--map', 'raw', '--base', '0x400', '--sym', 'build/audio/driver.sym')
     run(PY, 'tools/audio/soundbank.py')
+    run(PY, 'tools/art/build_tilesets.py')
+    run(PY, 'tools/art/sprites.py')
+    run(PY, 'tools/data/datac.py')
+    run(PY, 'tools/scriptc.py')
+    run(PY, 'tools/mapc.py')
     run(PY, 'tools/asm/asm.py', 'src/main.asm', '-o', 'build/lantern.sfc', '--size', '2M',
         '--fix-checksum', '--sym', 'build/lantern.sym', '--list', 'build/lantern.lst',
         '-I', 'build', '-I', 'src')

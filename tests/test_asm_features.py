@@ -307,3 +307,23 @@ loop:
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestDbank(unittest.TestCase):
+    def test_dbank_check(self):
+        src = """.dbank $80
+.org $818000
+ lda table,y
+ rts
+table: .db 1
+"""
+        with self.assertRaises(AsmError):
+            asm(src, mapping='lorom')
+        # RAM in a system bank is fine, as is long addressing
+        asm(""".dbank $80
+.org $818000
+ lda $0100,y
+ lda table,x
+ rts
+table: .db 1
+""", mapping='lorom')

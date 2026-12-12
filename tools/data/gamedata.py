@@ -1,0 +1,174 @@
+"""Game database: items, equipment, arts, characters, enemies, formations, shops.
+Single source of truth; compiled to assembly tables by tools/data/datac.py."""
+
+# ---------------------------------------------------------------------------
+# Items. id ranges: 1-49 consumables, 50-79 key items, 80-159 weapons,
+# 160-219 armour, 220-254 charms.
+# ---------------------------------------------------------------------------
+# kind: heal_hp, heal_lp, revive, cure, escape, damage, full, key
+CONSUMABLES = [
+    # name,           price, kind,      power, target
+    ('Tonic',           20, 'heal_hp',    60, 'ally'),
+    ('Strong Tonic',    90, 'heal_hp',   240, 'ally'),
+    ('Tide Draught',   400, 'heal_hp',  9999, 'ally'),
+    ('Lamp Oil',        60, 'heal_lp',    20, 'ally'),
+    ('Oil Cask',       250, 'heal_lp',    80, 'ally'),
+    ('Smelling Salts', 120, 'revive',     25, 'ally'),
+    ('Remedy',          40, 'cure',        0, 'ally'),
+    ('Kelp Wrap',      150, 'heal_hp',   120, 'party'),
+    ('Smoke Pot',       50, 'escape',      0, 'none'),
+    ('Firecracker',     80, 'damage',     90, 'enemies'),
+    ('Storm Jar',      300, 'damage',    260, 'enemies'),
+    ('Starwater',     1200, 'full',        0, 'party'),
+]
+KEY_ITEMS = [
+    "Father's Journal", 'Abbey Key', 'Admiralty Seal', 'Archive Pass', 'Cell Key',
+    'Ember Shard', 'Frost Shard', 'Gale Shard', 'Mire Shard', 'Glass Shard',
+    'Tower Lens', 'Old Chart', 'Brass Whistle',
+]
+
+# weapons: name, price, attack, users (bitmask: 1 Mira 2 Osk 4 Pell 8 Tamsin)
+WEAPONS = [
+    ('Gaff Knife',      0,   6, 1), ('Cutlass',       240, 14, 1), ('Reef Sabre',   900, 26, 1),
+    ('Keeper Blade',  2600, 40, 1), ('Dawnsteel',     0,  58, 1),
+    ('Boat Hook',       0,   9, 2), ('Harpoon',       300, 18, 2), ('Whaler Spear', 1100, 31, 2),
+    ('Leviathan Tine',3000, 46, 2), ('Abyss Trident',  0,  64, 2),
+    ('Chalk Wand',      0,   3, 4), ('Ash Rod',       260,  8, 4), ('Prism Staff',  1000, 15, 4),
+    ('Archivist Rod', 2800, 24, 4), ('Starglass',      0,  34, 4),
+    ('Flintlock',       0,  12, 8), ('Naval Pistol', 1200, 28, 8), ('Rifled Pistol', 2900, 42, 8),
+    ('Corvane Arms',    0,  60, 8),
+]
+# armour: name, price, defense, resist, users
+ARMOUR = [
+    ('Wool Coat',       0,   4,  2, 15), ('Oilskin',      150,  9,  4, 15), ('Padded Vest', 500, 15,  7, 15),
+    ('Scale Jerkin',  1300, 23, 10, 3), ('Scholar Robe', 600, 10, 16, 4), ('Officer Coat', 1500, 22, 14, 8),
+    ('Coral Mail',    2800, 32, 16, 3), ('Lumen Robe',   2700, 20, 30, 4), ('Tidewarden',     0, 40, 34, 15),
+]
+# charms: name, price, effect, value
+CHARMS = [
+    ('Shell Charm',   200, 'def', 5), ('Gull Feather', 400, 'agi', 6), ('Ember Bead',  600, 'mag', 8),
+    ('Anchor Pin',    600, 'str', 8), ('Clean Locket', 800, 'nopoison', 0), ('Night Lamp', 900, 'nosleep', 0),
+    ('Lucky Coin',   1500, 'luck', 20), ('Keeper Ring',   0, 'all', 6),
+]
+
+ITEM_NAMES = {}
+
+
+def _register():
+    ids = {}
+    for i, it in enumerate(CONSUMABLES):
+        ids[it[0]] = 1 + i
+    for i, n in enumerate(KEY_ITEMS):
+        ids[n] = 50 + i
+    for i, it in enumerate(WEAPONS):
+        ids[it[0]] = 80 + i
+    for i, it in enumerate(ARMOUR):
+        ids[it[0]] = 160 + i
+    for i, it in enumerate(CHARMS):
+        ids[it[0]] = 220 + i
+    return ids
+
+
+ITEM_IDS = _register()
+
+
+def norm(s):
+    return s.lower().replace(' ', '_').replace("'", '')
+
+
+ITEM_BY_KEY = {norm(k): v for k, v in ITEM_IDS.items()}
+
+
+def item_id(name):
+    k = norm(name)
+    if k not in ITEM_BY_KEY:
+        raise KeyError(f'unknown item {name}')
+    return ITEM_BY_KEY[k]
+
+
+# ---------------------------------------------------------------------------
+# Arts (skills). kind: dmg (elemental damage), heal, buff, debuff, status, revive, phys
+# element: none light fire frost storm water dark
+# ---------------------------------------------------------------------------
+ARTS = [
+    # name,          lp, kind,     power, element, target, user, level
+    ('Glimmer',       3, 'dmg',      22, 'light', 'enemy',   0, 1),
+    ('Mend',          4, 'heal',     45, 'light', 'ally',    0, 3),
+    ('Beacon',        6, 'buff',      0, 'light', 'party',   0, 9),      # def up
+    ('Radiance',     12, 'dmg',      55, 'light', 'enemies', 0, 15),
+    ('Restore',      10, 'revive',   50, 'light', 'ally',    0, 18),
+    ('Lighthouse',   24, 'heal',    140, 'light', 'party',   0, 26),
+    ('Keeper Flame', 30, 'dmg',     150, 'light', 'enemy',   0, 33),
+    ('Undertow',      0, 'phys',    150, 'water', 'enemy',   1, 1),      # 1.5x attack, 0 lp (uses hp?)
+    ('Brace',         4, 'buff',      0, 'none',  'self',    1, 6),
+    ('Riptide',       8, 'phys',    120, 'water', 'enemies', 1, 12),
+    ('Anchor Drop',  14, 'phys',    260, 'none',  'enemy',   1, 20),
+    ('Maelstrom',    28, 'phys',    200, 'water', 'enemies', 1, 30),
+    ('Spark',         3, 'dmg',      26, 'fire',  'enemy',   2, 1),
+    ('Rime',          3, 'dmg',      26, 'frost', 'enemy',   2, 2),
+    ('Gust',          4, 'dmg',      20, 'storm', 'enemies', 2, 5),
+    ('Blaze',        10, 'dmg',      70, 'fire',  'enemies', 2, 13),
+    ('Hailfall',     10, 'dmg',      70, 'frost', 'enemies', 2, 16),
+    ('Thunderhead',  12, 'dmg',      85, 'storm', 'enemies', 2, 19),
+    ('Lull',          6, 'status',    0, 'none',  'enemies', 2, 8),      # sleep
+    ('Starfall',     36, 'dmg',     180, 'light', 'enemies', 2, 32),
+    ('Aim',           0, 'phys',    130, 'none',  'enemy',   3, 1),
+    ('Rally',         6, 'buff',      0, 'none',  'party',   3, 1),      # atk up
+    ('Hamstring',     5, 'debuff',    0, 'none',  'enemy',   3, 4),      # agi/def down
+    ('Smoke Shot',    6, 'status',    0, 'none',  'enemy',   3, 9),      # blind -> weak
+    ('Field Dressing',8, 'heal',     80, 'none',  'ally',    3, 11),
+    ('Broadside',    16, 'phys',    140, 'fire',  'enemies', 3, 22),
+    ('Deadeye',      22, 'phys',    320, 'none',  'enemy',   3, 29),
+]
+ART_IDS = {norm(a[0]): i for i, a in enumerate(ARTS)}
+
+
+def art_id(name):
+    return ART_IDS[norm(name)]
+
+
+# ---------------------------------------------------------------------------
+# Characters: base stats at level 1 and growth per level
+# hp, lp, str, def, mag, res, agi, luck
+# ---------------------------------------------------------------------------
+CHARACTERS = [
+    ('Mira',   (48, 12, 9, 8, 9, 8, 10, 8),   (11.0, 2.6, 1.8, 1.6, 1.8, 1.7, 1.7, 1.2), 'Gaff Knife', 'Wool Coat'),
+    ('Osk',    (70, 4, 12, 11, 3, 6, 7, 6),   (15.0, 1.0, 2.3, 2.1, 0.6, 1.2, 1.2, 1.0), 'Boat Hook', 'Wool Coat'),
+    ('Pell',   (38, 18, 5, 6, 13, 11, 9, 10), (8.0, 3.6, 0.9, 1.1, 2.6, 2.2, 1.6, 1.4), 'Chalk Wand', 'Wool Coat'),
+    ('Tamsin', (56, 10, 11, 9, 7, 8, 13, 11), (11.5, 2.0, 2.0, 1.6, 1.3, 1.5, 2.2, 1.6), 'Flintlock', 'Oilskin'),
+]
+MAX_LEVEL = 50
+
+
+def xp_for_level(lv):
+    """total experience needed to reach level lv"""
+    if lv <= 1:
+        return 0
+    return int(14 * (lv - 1) ** 2.35 + 10 * (lv - 1))
+
+
+# ---------------------------------------------------------------------------
+# Enemies and formations are defined in enemies.py (larger) and imported here.
+# ---------------------------------------------------------------------------
+try:
+    from enemies import ENEMIES, FORMATIONS, ENCOUNTER_GROUPS
+except ImportError:
+    ENEMIES, FORMATIONS, ENCOUNTER_GROUPS = [], [], []
+
+FORMATION_IDS = {}
+
+
+def formation_id(name):
+    for i, f in enumerate(FORMATIONS):
+        if norm(f[0]) == norm(name):
+            return i
+    raise KeyError(f'unknown formation {name}')
+
+
+SHOPS = {
+    'brindle': ['Tonic', 'Lamp Oil', 'Remedy', 'Smoke Pot', 'Cutlass', 'Oilskin', 'Shell Charm'],
+}
+
+
+def shop_id(name):
+    return list(SHOPS).index(name)

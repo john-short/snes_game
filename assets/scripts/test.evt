@@ -1,0 +1,25 @@
+script test_lady
+  if TEST_TALKED -> again
+  text "Lady: Good morning, Mira! Did you sleep through the storm? The whole harbour was shaking."
+  setflag TEST_TALKED
+  end
+again:
+  text "Lady: Your father went down to the docks before dawn. He looked worried."
+  end
+
+script test_elder
+  ask "Elder: Shall I tell you about the old lighthouse?"
+  choice -> no
+  text "Elder: They say its lamp was lit from a fallen star, long before the tides were kept.\pElder: When it goes dark, the sea forgets its way home."
+  end
+no:
+  text "Elder: Another time, then."
+  end
+
+script test_child
+  text "Kid: Race you to the docks!"
+  end
+
+script test_sign
+  text "BRINDLE HARBOUR\nMind the tide."
+  end

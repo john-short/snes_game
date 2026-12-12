@@ -262,6 +262,7 @@ class Assembler:
             self.a8 = True
             self.i8 = True
             self.smart = True
+            self.dbank = None
             self.scope = None
             self.virtual = False
             self.virtual_saved = None
@@ -499,6 +500,8 @@ class Assembler:
                 self.a8 = d.endswith('8')
             if 'i' in d:
                 self.i8 = d.endswith('8')
+        elif d == '.dbank':
+            self.dbank = self.eval_strict(rest) if rest.strip().lower() != 'none' else None
         elif d == '.smart':
             self.smart = rest.strip().lower() not in ('off', '0')
         elif d in ('.db', '.byte'):

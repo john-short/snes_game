@@ -1,12 +1,16 @@
 ; ===========================================================================
 ;  LANTERN SEA - main assembly file
 ;  LoROM, FastROM, 2 MB, 8 KB SRAM
+;  Convention: the data bank register is $80 everywhere (.dbank checks this).
 ; ===========================================================================
 .include "inc/hw.inc"
 .include "inc/macros.inc"
 .include "inc/ram.inc"
+.include "inc/game.inc"
 .include "inc/vram.inc"
 .include "audio/audio.inc"
+.include "maps/map_ids.inc"
+.dbank $80
 
 ; ---------------- bank $80: core engine ----------------
 .org $808000
@@ -14,16 +18,32 @@
 .include "core/nmi.asm"
 .include "core/util.asm"
 .include "core/text.asm"
-.include "game/main.asm"
+.include "core/tables.asm"
 .include "audio/spc.asm"
+.include "game/main.asm"
+.include "game/party.asm"
+.include "game/stubs.asm"
 
-; ---------------- data banks ----------------
+; ---------------- bank $81: field engine ----------------
+.org $818000
+.include "field/map.asm"
+.include "field/actor.asm"
+.include "field/field.asm"
+.include "field/script.asm"
+
+; ---------------- data ----------------
+.include "data/gamedata.asm"
+
 .org $908000
 FontChr:
 .incbin "gfx/font.chr"
 FontChrEnd:
 
+.include "gfx/tilesets.asm"
 .include "audio/audio_data.asm"
+.include "gfx/sprites.asm"
+.include "maps/maps.asm"
+.include "scripts/scripts.asm"
 
 ; ---------------- header + vectors ----------------
 .org $80FFC0

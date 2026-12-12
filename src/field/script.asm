@@ -1,0 +1,831 @@
+; ---------------------------------------------------------------------------
+; Event script interpreter and dialogue boxes.
+; Scripts are bytecode (compiled by tools/scriptc.py). scr_ptr is a 24-bit
+; pointer; jump targets are 16-bit addresses within the script's bank.
+; ---------------------------------------------------------------------------
+
+TEXT_X = 1
+TEXT_Y = 19
+TEXT_W = 30
+TEXT_H = 8
+
+; Run script A (index into ScriptTable). Blocks until the script ends.
+RunScript:
+ php
+ AI16
+ pha
+ lda field_mode
+ beq +
+ pla                    ; already running a script: ignore (no nesting)
+ plp
+ rtl
++
+ lda #1
+ sta field_mode
+ pla
+ sta t0
+ asl a
+ clc
+ adc t0
+ tax
+ lda ScriptTable,x
+ sta scr_ptr
+ lda ScriptTable+1,x
+ sta scr_ptr+1
+ stz scr_sp
+ stz text_open
+@loop:
+ jsr ScrFetch
+ and #$00FF
+ cmp #SCRIPT_OPCOUNT
+ bcs @end
+ asl a
+ tax
+ jsr (ScrOps,x)
+ bcc @loop
+@end:
+ jsl TextClose
+ stz field_mode
+ plp
+ rtl
+
+; fetch byte (A 16-bit, high byte garbage-free) and advance
+ScrFetch:
+ .ai16
+ lda [scr_ptr]
+ and #$00FF
+ inc scr_ptr
+ rts
+ScrFetch16:
+ .ai16
+ lda [scr_ptr]
+ inc scr_ptr
+ inc scr_ptr
+ rts
+ScrFetch24:            ; -> ptr0
+ .ai16
+ lda [scr_ptr]
+ sta ptr0
+ inc scr_ptr
+ lda [scr_ptr]
+ sta ptr0+1
+ inc scr_ptr
+ inc scr_ptr
+ rts
+ScrJumpTo:             ; A = new address within bank
+ .ai16
+ sta scr_ptr
+ clc
+ rts
+
+; Opcode table. Each handler: .ai16, returns carry set to stop the script.
+ScrOps:
+ .dw OpEnd, OpText, OpClose, OpSetFlag, OpClrFlag, OpIfFlag, OpIfNFlag, OpJump
+ .dw OpGiveItem, OpTakeItem, OpIfItem, OpGiveGold, OpIfGold, OpTakeGold, OpWarp, OpBattle
+ .dw OpChoice, OpMusic, OpSfx, OpWait, OpJoin, OpLeave, OpHeal, OpShop
+ .dw OpInn, OpSave, OpCopyTile, OpMove, OpFace, OpShow, OpHide, OpFadeOut
+ .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
+ .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
+ScrOpsEnd:
+SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
+
+OpEnd:
+ sec
+ rts
+OpText:
+ jsr ScrFetch24
+ jsl TextShow
+ jsl TextWaitConfirm
+ clc
+ rts
+OpAsk:
+ jsr ScrFetch24
+ jsl TextShow
+ clc
+ rts
+OpClose:
+ jsl TextClose
+ clc
+ rts
+OpSetFlag:
+ jsr ScrFetch16
+ jsl SetFlag
+ clc
+ rts
+OpClrFlag:
+ jsr ScrFetch16
+ jsl ClearFlag
+ clc
+ rts
+OpIfFlag:
+ jsr ScrFetch16
+ sta t0
+ jsr ScrFetch16
+ sta t1
+ lda t0
+ jsl TestFlag
+ beq +
+ lda t1
+ jmp ScrJumpTo
++
+ clc
+ rts
+OpIfNFlag:
+ jsr ScrFetch16
+ sta t0
+ jsr ScrFetch16
+ sta t1
+ lda t0
+ jsl TestFlag
+ bne +
+ lda t1
+ jmp ScrJumpTo
++
+ clc
+ rts
+OpJump:
+ jsr ScrFetch16
+ jmp ScrJumpTo
+OpCall:
+ jsr ScrFetch16
+ pha
+ ldx scr_sp
+ lda scr_ptr
+ sta scr_stack,x
+ inx
+ inx
+ stx scr_sp
+ pla
+ jmp ScrJumpTo
+OpRet:
+ ldx scr_sp
+ dex
+ dex
+ stx scr_sp
+ lda scr_stack,x
+ jmp ScrJumpTo
+OpGiveItem:
+ jsr ScrFetch
+ sta t0
+ jsr ScrFetch
+ sta t1
+ lda t0
+ ldx t1
+ jsl AddItem
+ clc
+ rts
+OpTakeItem:
+ jsr ScrFetch
+ sta t0
+ jsr ScrFetch
+ sta t1
+ lda t0
+ ldx t1
+ jsl RemoveItem
+ clc
+ rts
+OpIfItem:
+ jsr ScrFetch
+ sta t0
+ jsr ScrFetch16
+ sta t1
+ ldx t0
+ lda inventory,x
+ and #$00FF
+ beq +
+ lda t1
+ jmp ScrJumpTo
++
+ clc
+ rts
+OpGiveGold:
+ jsr ScrFetch16
+ jsl AddGold
+ clc
+ rts
+OpIfGold:              ; jump if gold >= n
+ jsr ScrFetch16
+ sta t0
+ jsr ScrFetch16
+ sta t1
+ lda gold+2
+ bne @yes
+ lda gold
+ cmp t0
+ bcc @no
+@yes:
+ lda t1
+ jmp ScrJumpTo
+@no:
+ clc
+ rts
+OpTakeGold:
+ jsr ScrFetch16
+ sta t0
+ lda gold
+ sec
+ sbc t0
+ sta gold
+ lda gold+2
+ sbc #0
+ sta gold+2
+ bpl +
+ stz gold
+ stz gold+2
++
+ clc
+ rts
+OpWarp:
+ jsr ScrFetch16
+ sta warp_map
+ jsr ScrFetch
+ sta warp_x
+ jsr ScrFetch
+ sta warp_y
+ jsr ScrFetch
+ sta warp_dir
+ jsl TextClose
+ lda #1
+ sta warp_pending
+ sec                    ; warping ends the script
+ rts
+OpBattle:
+ jsr ScrFetch16
+ jsl TextClose
+ jsl StartBattle        ; result in A
+ sta scr_result
+ clc
+ rts
+OpIfResult:
+ jsr ScrFetch
+ sta t0
+ jsr ScrFetch16
+ sta t1
+ lda scr_result
+ cmp t0
+ bne +
+ lda t1
+ jmp ScrJumpTo
++
+ clc
+ rts
+OpChoice:              ; yes/no; jump if "no"
+ jsr ScrFetch16
+ sta t1
+ jsl ChoiceYesNo        ; A = 0 yes, 1 no
+ bne +
+ clc
+ rts
++
+ lda t1
+ jmp ScrJumpTo
+OpMusic:
+ jsr ScrFetch
+ jsl SpcPlaySong
+ clc
+ rts
+OpSfx:
+ jsr ScrFetch
+ ldx #0
+ jsl SpcSfx
+ clc
+ rts
+OpWait:
+ jsr ScrFetch
+ sta t5
+-
+ jsl ScriptFrame
+ dec t5
+ bne -
+ clc
+ rts
+OpJoin:
+ jsr ScrFetch
+ jsl PartyJoin
+ clc
+ rts
+OpLeave:
+ jsr ScrFetch
+ jsl PartyLeave
+ clc
+ rts
+OpHeal:
+ jsl PartyHealAll
+ clc
+ rts
+OpShop:
+ jsr ScrFetch
+ jsl TextClose
+ jsl ShopMenu
+ clc
+ rts
+OpInn:
+ jsr ScrFetch16
+ jsl InnOffer
+ clc
+ rts
+OpSave:
+ jsl TextClose
+ jsl SaveMenu
+ clc
+ rts
+OpCopyTile:            ; dx dy sx sy
+ jsr ScrFetch
+ sta t4
+ jsr ScrFetch
+ sta t5
+ jsr ScrFetch
+ sta t0
+ jsr ScrFetch
+ sta t1
+ jsl MapGet
+ pha
+ lda t4
+ sta t0
+ lda t5
+ sta t1
+ pla
+ jsl MapSet
+ clc
+ rts
+; actor operand: 0 = player, 1-15 = slot, $FE = triggering actor
+ScrActor:
+ .ai16
+ jsr ScrFetch
+ cmp #$FE
+ bne +
+ lda scr_actor
+ tax
+ rts
++
+ asl a
+ tax
+ rts
+OpMove:                ; actor, dirs..., $FF
+ jsr ScrActor
+ stx t6
+@next:
+ jsr ScrFetch
+ cmp #$FF
+ beq @done
+ cmp #$10
+ bcs @face              ; $10-$13 = turn without moving
+ ldx t6
+ jsl ActorTryMove
+ bcs @next              ; blocked: skip the step
+@walk:
+ jsl ScriptFrame
+ ldx t6
+ jsl ActorStep
+ bcc @walk
+ bra @next
+@face:
+ and #$0003
+ ldx t6
+ sta actor_dir,x
+ jsr ActorSetFrame
+ bra @next
+@done:
+ clc
+ rts
+OpFace:
+ jsr ScrActor
+ jsr ScrFetch
+ sta actor_dir,x
+ jsr ActorSetFrame
+ clc
+ rts
+OpShow:
+ jsr ScrActor
+ lda actor_flags,x
+ ora #AF_VISIBLE | AF_SOLID | AF_ACTIVE
+ sta actor_flags,x
+ clc
+ rts
+OpHide:
+ jsr ScrActor
+ stz actor_flags,x
+ clc
+ rts
+OpFadeOut:
+ jsl FadeOut
+ clc
+ rts
+OpFadeIn:
+ jsl FadeIn
+ clc
+ rts
+OpSpawn:               ; slot gfx x y dir
+ jsr ScrFetch
+ asl a
+ pha
+ jsr ScrFetch
+ sta t6
+ jsr ScrFetch
+ sta t0
+ jsr ScrFetch
+ sta t1
+ jsr ScrFetch
+ sta t2
+ plx
+ lda t6
+ jsl ActorSpawn
+ clc
+ rts
+OpShake:
+ jsr ScrFetch
+ sta t5
+-
+ lda t5
+ and #$0002
+ asl a
+ sec
+ sbc #2
+ clc
+ adc cam_x
+ sta bg1_hofs
+ sta bg2_hofs
+ jsl WaitFrame
+ dec t5
+ bne -
+ clc
+ rts
+OpSetPos:              ; actor x y
+ jsr ScrActor
+ jsr ScrFetch
+ sta actor_tx,x
+ asl a
+ asl a
+ asl a
+ asl a
+ sta actor_x,x
+ jsr ScrFetch
+ sta actor_ty,x
+ asl a
+ asl a
+ asl a
+ asl a
+ sta actor_y,x
+ stz actor_move,x
+ clc
+ rts
+OpIfParty:             ; member addr
+ jsr ScrFetch
+ sta t0
+ jsr ScrFetch16
+ sta t1
+ lda t0
+ jsl PartyHas
+ bcc +
+ lda t1
+ jmp ScrJumpTo
++
+ clc
+ rts
+OpGameOver:
+ jml GameOver
+OpEnding:
+ jml EndingSequence
+OpLearn:               ; char art
+ jsr ScrFetch
+ sta t0
+ jsr ScrFetch
+ ldx t0
+ jsl LearnArt
+ clc
+ rts
+OpSpeed:               ; actor speed
+ jsr ScrActor
+ jsr ScrFetch
+ sta actor_speed,x
+ clc
+ rts
+OpRecalc:              ; re-evaluate NPC visibility conditions
+ jsl RecheckNpcs
+ clc
+ rts
+OpFlash:
+ jsl ScreenFlash
+ clc
+ rts
+OpSetLeader:           ; change player sprite to party leader's
+ lda party
+ and #$00FF
+ tax
+ lda PartyFieldSprite,x
+ and #$00FF
+ sta actor_gfx
+ lda #$FFFF
+ sta actor_upl
+ clc
+ rts
+
+; Re-check spawn conditions of NPCs (hide those whose condition failed).
+RecheckNpcs:
+ php
+ AI16
+ ldx #2
+-
+ lda actor_flags,x
+ beq +
+ lda actor_cond,x
+ jsl CheckCondition
+ bcs +
+ stz actor_flags,x
++
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne -
+ plp
+ rtl
+
+; A frame during a script: no NPC wandering.
+ScriptFrame:
+ php
+ AI16
+ jsl CameraFollow
+ jsl StreamMap
+ jsl OamClear
+ jsl DrawActors
+ jsl WaitFrame
+ plp
+ rtl
+
+ScreenFlash:
+ php
+ A8
+ lda #$E0              ; add white to all layers via fixed colour
+ sta coldata_shadow
+ lda #$3F
+ sta cgadsub_shadow
+ jsl WaitFrame
+ jsl WaitFrame
+ jsl WaitFrame
+ stz cgadsub_shadow
+ lda #$E0
+ sta coldata_shadow
+ jsl WaitFrame
+ plp
+ rtl
+
+; ---------------------------------------------------------------------------
+; Dialogue box
+; ---------------------------------------------------------------------------
+TextOpen:
+ php
+ AI16
+ lda text_open
+ bne @done
+ lda #TEXT_X
+ sta t0
+ lda #TEXT_Y
+ sta t1
+ lda #TEXT_W
+ sta t2
+ lda #TEXT_H
+ sta t3
+ jsl DrawWindow
+ lda #1
+ sta text_open
+@done:
+ plp
+ rtl
+
+TextClose:
+ php
+ AI16
+ lda text_open
+ beq @done
+ lda #TEXT_X
+ sta t0
+ lda #TEXT_Y
+ sta t1
+ lda #TEXT_W
+ sta t2
+ lda #TEXT_H
+ sta t3
+ jsl Bg3ClearRect
+ stz text_open
+ jsl WaitFrame
+@done:
+ plp
+ rtl
+
+TextClearInterior:
+ php
+ AI16
+ lda #TEXT_X+1
+ sta t0
+ lda #TEXT_Y+1
+ sta t1
+ lda #TEXT_W-2
+ sta t2
+ lda #TEXT_H-2
+ sta t3
+ jsl Bg3FillRect
+ plp
+ rtl
+
+; Show string at [ptr0] in the dialogue box with a typewriter effect.
+; $0A = new line (lines are 2 rows apart), $0C = new page (wait + clear).
+TextShow:
+ php
+ AI16
+ jsl TextOpen
+ jsl TextClearInterior
+ lda ptr0
+ sta text_ptr
+ lda ptr0+1
+ sta text_ptr+1
+ lda #TEXT_X+2
+ sta text_col
+ lda #TEXT_Y+1
+ sta text_row
+@loop:
+ lda [text_ptr]
+ and #$00FF
+ beq @done
+ inc text_ptr
+ cmp #$0A
+ beq @nl
+ cmp #$0C
+ beq @page
+ pha
+ lda text_col
+ sta t0
+ lda text_row
+ sta t1
+ pla
+ jsl PrintChar
+ inc text_col
+ ; typewriter: one char per frame unless A/B held
+ lda pad_held
+ and #PAD_A | PAD_B
+ bne @loop
+ jsl ScriptFrame
+ bra @loop
+@nl:
+ lda #TEXT_X+2
+ sta text_col
+ inc text_row
+ inc text_row
+ bra @loop
+@page:
+ jsl TextWaitConfirm
+ jsl TextClearInterior
+ lda #TEXT_X+2
+ sta text_col
+ lda #TEXT_Y+1
+ sta text_row
+ bra @loop
+@done:
+ plp
+ rtl
+
+; Show a blinking arrow and wait for A (or B).
+TextWaitConfirm:
+ php
+ AI16
+ ; let a held button be released first
+-
+ jsl ScriptFrame
+ lda pad_held
+ and #PAD_A | PAD_B
+ bne -
+ stz t5
+@wait:
+ inc t5
+ lda t5
+ and #$0010
+ beq +
+ lda #TILE_ARROW
+ bra @draw
++
+ lda #TILE_WIN_C
+@draw:
+ ora #TEXT_ATTR
+ ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-3)*2
+ sta bg3_buf,x
+ A8
+ lda #1
+ sta bg3_dirty
+ A16
+ jsl ScriptFrame
+ lda pad_pressed
+ and #PAD_A | PAD_B
+ beq @wait
+ lda #TILE_WIN_C | TEXT_ATTR
+ ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-3)*2
+ sta bg3_buf,x
+ A8
+ lda #1
+ sta bg3_dirty
+ plp
+ rtl
+
+; Yes/No choice box above the dialogue window. Returns A = 0 yes, 1 no (Z flag).
+ChoiceYesNo:
+ php
+ AI16
+ lda #22
+ sta t0
+ lda #13
+ sta t1
+ lda #8
+ sta t2
+ lda #6
+ sta t3
+ jsl DrawWindow
+ lda #ChoiceYesText & $ffff
+ sta ptr0
+ A8
+ lda #^ChoiceYesText
+ sta ptr0+2
+ A16
+ lda #25
+ sta t0
+ lda #14
+ sta t1
+ jsl PrintStr
+ stz choice_val
+@loop:
+ ; cursor
+ lda #23
+ sta t0
+ lda #14
+ sta t1
+ lda choice_val
+ beq +
+ lda #16
+ sta t1
++
+ jsr DrawCursorAt
+ jsl ScriptFrame
+ lda pad_pressed
+ and #PAD_UP | PAD_DOWN
+ beq @nomove
+ jsr EraseChoiceCursor
+ lda choice_val
+ eor #1
+ sta choice_val
+ lda #SFX_CURSOR
+ ldx #1
+ jsl SpcSfx
+@nomove:
+ lda pad_pressed
+ and #PAD_A
+ bne @pick
+ lda pad_pressed
+ and #PAD_B
+ beq @loop
+ lda #1
+ sta choice_val
+@pick:
+ lda #SFX_CONFIRM
+ ldx #1
+ jsl SpcSfx
+ lda #22
+ sta t0
+ lda #13
+ sta t1
+ lda #8
+ sta t2
+ lda #6
+ sta t3
+ jsl Bg3ClearRect
+ lda choice_val
+ plp
+ cmp #0
+ rtl
+EraseChoiceCursor:
+ .ai16
+ lda #TILE_WIN_C | TEXT_ATTR
+ ldx #(14*32+23)*2
+ sta bg3_buf,x
+ ldx #(16*32+23)*2
+ sta bg3_buf,x
+ rts
+; draw cursor glyph at (t0,t1)
+DrawCursorAt:
+ .ai16
+ lda t1
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc t0
+ asl a
+ tax
+ lda #TILE_CURSOR | TEXT_ATTR
+ sta bg3_buf,x
+ A8
+ lda #1
+ sta bg3_dirty
+ A16
+ rts
+
+ChoiceYesText:
+ .db "Yes", $0A, $0A, "No", 0

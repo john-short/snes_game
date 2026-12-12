@@ -38,7 +38,7 @@ OamPut:
  phx
  phy
  and #$0001
- sta t3
+ sta oam_size
  ldx oam_index
  cpx #512
  bcs @full
@@ -70,10 +70,10 @@ OamPut:
  tax                 ; bit shift = (n%4)*2
  lda t0+1
  and #$0001
- sta t4
- lda t3
+ sta oam_x8
+ lda oam_size
  asl a
- ora t4              ; bit0 = x8, bit1 = size
+ ora oam_x8          ; bit0 = x8, bit1 = size
  cpx #0
  beq @noshift
 -
@@ -318,3 +318,5 @@ PaletteLoad:
  sta pal_dirty
  plp
  rtl
+
+BitMask8: .db $01, $02, $04, $08, $10, $20, $40, $80

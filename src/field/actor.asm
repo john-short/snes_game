@@ -1,0 +1,648 @@
+; ---------------------------------------------------------------------------
+; Field actors: spawning, movement, animation, sprite drawing.
+; Actor 0 is the player. Index registers hold actor*2.
+; ---------------------------------------------------------------------------
+
+AF_ACTIVE  = $01
+AF_VISIBLE = $02
+AF_SOLID   = $04
+AF_FIXDIR  = $08
+
+MT_STILL  = 0
+MT_WANDER = 1
+MT_PACEH  = 2
+MT_PACEV  = 3
+MT_FACE   = 4
+
+
+; Remove all actors.
+ActorsClear:
+ php
+ AI16
+ ldx #0
+-
+ stz actor_flags,x
+ lda #$FFFF
+ sta actor_upl,x
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne -
+ plp
+ rtl
+
+; Spawn actor X (index*2) at tile (t0,t1), gfx A, dir t2. Default solid+visible.
+ActorSpawn:
+ php
+ AI16
+ sta actor_gfx,x
+ lda t0
+ sta actor_tx,x
+ asl a
+ asl a
+ asl a
+ asl a
+ sta actor_x,x
+ sta actor_home_x,x
+ lda t1
+ sta actor_ty,x
+ asl a
+ asl a
+ asl a
+ asl a
+ sta actor_y,x
+ sta actor_home_y,x
+ lda t2
+ sta actor_dir,x
+ stz actor_move,x
+ stz actor_anim,x
+ stz actor_mtype,x
+ stz actor_script,x
+ lda #2
+ sta actor_speed,x
+ lda #$FFFF
+ sta actor_upl,x
+ lda #60
+ sta actor_mtimer,x
+ lda #AF_ACTIVE | AF_VISIBLE | AF_SOLID
+ sta actor_flags,x
+ ; palette from sheet table (entry = 4 bytes)
+ lda actor_gfx,x
+ asl a
+ asl a
+ phx
+ tax
+ lda SpriteSheetTable+3,x
+ plx
+ and #$0007
+ asl a                 ; palette bits 1-3 of attribute byte
+ ora #$20              ; priority 2
+ xba
+ sta actor_pal,x       ; attribute in high byte
+ jsr ActorSetFrame
+ plp
+ rtl
+
+; Set actor_frame from direction and walk animation.
+ActorSetFrame:
+ .ai16
+ lda actor_dir,x
+ asl a
+ tay
+ lda DirFrame,y
+ sta t7
+ lda actor_move,x
+ beq @stand
+ lda actor_anim,x
+ lsr a
+ lsr a
+ lsr a
+ and #$0003            ; 0..3 -> step 1,0,2,0
+ tay
+ lda StepFrames,y
+ and #$00FF
+ clc
+ adc t7
+ sta actor_frame,x
+ rts
+@stand:
+ lda t7
+ sta actor_frame,x
+ rts
+
+; Is tile (t0,t1) blocked for actor X? Returns carry set if blocked.
+; Checks map attributes and other solid actors' tile positions.
+TileBlocked:
+ php
+ AI16
+ phx
+ stx t6
+ lda t0
+ cmp map_w
+ bcs @blocked
+ lda t1
+ cmp map_h
+ bcs @blocked
+ jsl MapGet
+ tax
+ lda mt_attr,x
+ and #MT_SOLID
+ bne @blocked
+ ; actors
+ ldx #0
+@act:
+ cpx t6
+ beq @next
+ lda actor_flags,x
+ and #AF_ACTIVE | AF_SOLID
+ cmp #AF_ACTIVE | AF_SOLID
+ bne @next
+ lda actor_tx,x
+ cmp t0
+ bne @next
+ lda actor_ty,x
+ cmp t1
+ beq @blocked
+@next:
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne @act
+ plx
+ plp
+ clc
+ rtl
+@blocked:
+ plx
+ plp
+ sec
+ rtl
+
+; Try to start moving actor X one tile in direction A. Carry set = blocked.
+ActorTryMove:
+ php
+ AI16
+ sta actor_dir,x
+ asl a
+ tay
+ lda actor_tx,x
+ clc
+ adc DirDX,y
+ sta t0
+ lda actor_ty,x
+ clc
+ adc DirDY,y
+ sta t1
+ jsl TileBlocked
+ bcs @no
+ lda t0
+ sta actor_tx,x
+ lda t1
+ sta actor_ty,x
+ lda #16
+ sta actor_move,x
+ plp
+ clc
+ rtl
+@no:
+ jsr ActorSetFrame
+ plp
+ sec
+ rtl
+
+; Advance movement of actor X by its speed. Returns carry set when the actor
+; just arrived on its tile this frame.
+ActorStep:
+ php
+ AI16
+ lda actor_move,x
+ beq @idle
+ lda actor_dir,x
+ asl a
+ tay
+ lda actor_speed,x
+ sta t7
+ ; x += dx*speed
+ lda DirDX,y
+ beq @noxm
+ bmi @left
+ lda actor_x,x
+ clc
+ adc t7
+ sta actor_x,x
+ bra @noxm
+@left:
+ lda actor_x,x
+ sec
+ sbc t7
+ sta actor_x,x
+@noxm:
+ lda DirDY,y
+ beq @noym
+ bmi @up
+ lda actor_y,x
+ clc
+ adc t7
+ sta actor_y,x
+ bra @noym
+@up:
+ lda actor_y,x
+ sec
+ sbc t7
+ sta actor_y,x
+@noym:
+ inc actor_anim,x
+ lda actor_move,x
+ sec
+ sbc t7
+ bpl +
+ lda #0
++
+ sta actor_move,x
+ bne @moving
+ ; arrived: snap to tile
+ lda actor_tx,x
+ asl a
+ asl a
+ asl a
+ asl a
+ sta actor_x,x
+ lda actor_ty,x
+ asl a
+ asl a
+ asl a
+ asl a
+ sta actor_y,x
+ jsr ActorSetFrame
+ plp
+ sec
+ rtl
+@moving:
+ jsr ActorSetFrame
+@idle:
+ plp
+ clc
+ rtl
+
+; Autonomous NPC movement for actors 1..15.
+NpcThink:
+ php
+ AI16
+ ldx #2
+@loop:
+ lda actor_flags,x
+ and #AF_ACTIVE
+ bne +
+ jmp @next
++
+ lda actor_move,x
+ beq @think
+ jsl ActorStep
+ jmp @next
+@think:
+ lda actor_mtype,x
+ bne +
+ jmp @next
++
+ dec actor_mtimer,x
+ beq +
+ jmp @next
++
+ lda #90
+ jsl RandRange
+ clc
+ adc #50
+ sta actor_mtimer,x
+ lda actor_mtype,x
+ cmp #MT_WANDER
+ beq @wander
+ cmp #MT_PACEH
+ beq @paceh
+ cmp #MT_PACEV
+ beq @pacev
+ cmp #MT_FACE
+ beq @face
+ jmp @next
+@face:
+ lda #4
+ jsl RandRange
+ sta actor_dir,x
+ jsr ActorSetFrame
+ jmp @next
+@wander:
+ lda #4
+ jsl RandRange
+ pha
+ ; stay within 3 tiles of home
+ asl a
+ tay
+ lda actor_tx,x
+ clc
+ adc DirDX,y
+ asl a
+ asl a
+ asl a
+ asl a
+ sec
+ sbc actor_home_x,x
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp #49
+ bcs @toofar
+ lda actor_ty,x
+ clc
+ adc DirDY,y
+ asl a
+ asl a
+ asl a
+ asl a
+ sec
+ sbc actor_home_y,x
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp #49
+ bcs @toofar
+ pla
+ jsl ActorTryMove
+ jmp @next
+@toofar:
+ pla
+ jmp @next
+@paceh:
+ lda actor_dir,x
+ cmp #2
+ beq +
+ lda #2
+ bra @pace
++
+ lda #3
+ bra @pace
+@pacev:
+ lda actor_dir,x
+ beq +
+ lda #0
+ bra @pace
++
+ lda #1
+@pace:
+ jsl ActorTryMove
+ bcs +
+ jmp @next
++
+ ; blocked: turn around next time
+@next:
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ beq +
+ jmp @loop
++
+ plp
+ rtl
+
+; Draw all visible actors into OAM (sorted by y), uploading frames as needed.
+DrawActors:
+ php
+ AI16
+ ; build sort list
+ ldx #0
+ ldy #0
+@build:
+ lda actor_flags,x
+ and #AF_ACTIVE | AF_VISIBLE
+ cmp #AF_ACTIVE | AF_VISIBLE
+ bne +
+ txa
+ sta actor_sort,y
+ iny
+ iny
++
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne @build
+ sty t5                ; list length * 2
+ ; insertion sort by actor_y (descending so lower actors get lower OAM index)
+ ldy #2
+@sort:
+ cpy t5
+ bcs @sorted
+ lda actor_sort,y
+ sta t4                ; key actor
+ tax
+ lda actor_y,x
+ sta t3
+ phy
+@inner:
+ cpy #0
+ beq @place
+ lda actor_sort-2,y
+ tax
+ lda actor_y,x
+ cmp t3
+ bcs @place            ; previous y >= key y: stop
+ lda actor_sort-2,y
+ sta actor_sort,y
+ dey
+ dey
+ bra @inner
+@place:
+ lda t4
+ sta actor_sort,y
+ ply
+ iny
+ iny
+ bra @sort
+@sorted:
+ ldy #0
+@draw:
+ cpy t5
+ bcs @done
+ lda actor_sort,y
+ tax
+ phy
+ jsr DrawOneActor
+ ply
+ iny
+ iny
+ bra @draw
+@done:
+ plp
+ rtl
+
+; X = actor*2
+DrawOneActor:
+ .ai16
+ lda actor_x,x
+ sec
+ sbc cam_x
+ sta t0
+ clc
+ adc #16
+ cmp #256+32
+ bcc +
+ rts                   ; off screen horizontally
++
+ lda actor_y,x
+ sec
+ sbc cam_y
+ sta t1
+ clc
+ adc #24
+ cmp #224+24
+ bcc +
+ rts
++
+ ; upload frame if changed
+ lda actor_frame,x
+ cmp actor_upl,x
+ beq @uploaded
+ sta actor_upl,x
+ jsr UploadActorFrame
+@uploaded:
+ ; slot tile = (i & 7)*2 + (i >> 3)*48 ; i = x/2
+ txa
+ lsr a
+ sta t6
+ and #$0007
+ asl a
+ sta t7
+ lda t6
+ and #$0008
+ beq +
+ lda t7
+ clc
+ adc #48
+ sta t7
++
+ ; attribute: palette/priority from actor_pal, hflip when facing right
+ lda actor_pal,x
+ sta t3
+ lda actor_dir,x
+ cmp #3
+ bne +
+ lda t3
+ ora #$4000
+ sta t3
++
+ ; top 16x16 at (x, y-8-1)
+ lda t1
+ sta t4                ; keep base y
+ sec
+ sbc #9
+ sta t1
+ lda t7
+ ora t3
+ sta t2
+ lda #1
+ jsl OamPut
+ ; bottom row 8x8s at y+8-1
+ lda t4
+ clc
+ adc #7
+ sta t1
+ lda t3
+ and #$4000
+ bne @flipped
+ lda t7
+ clc
+ adc #32
+ ora t3
+ sta t2
+ lda #0
+ jsl OamPut
+ lda t0
+ clc
+ adc #8
+ sta t0
+ lda t7
+ clc
+ adc #33
+ ora t3
+ sta t2
+ lda #0
+ jsl OamPut
+ rts
+@flipped:
+ lda t7
+ clc
+ adc #33
+ ora t3
+ sta t2
+ lda #0
+ jsl OamPut
+ lda t0
+ clc
+ adc #8
+ sta t0
+ lda t7
+ clc
+ adc #32
+ ora t3
+ sta t2
+ lda #0
+ jsl OamPut
+ rts
+
+; Queue the 3 tile rows of actor X's current frame into its VRAM slot.
+UploadActorFrame:
+ .ai16
+ phx
+ ; source = sheet base + frame*192
+ lda actor_gfx,x
+ asl a
+ asl a
+ tax
+ lda.l SpriteSheetTable,x
+ sta t2
+ lda.l SpriteSheetTable+1,x
+ sta t2+1
+ lda 1,s
+ tax              ; t2/t3 low = 24-bit base (t2 lo word, t3 lo byte = bank)
+ lda actor_frame,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a                 ; *64
+ sta t6
+ asl a                 ; *128
+ clc
+ adc t6                ; *192
+ clc
+ adc t2
+ sta t2
+ ; slot tile
+ txa
+ lsr a
+ sta t6
+ and #$0007
+ asl a
+ sta t7
+ lda t6
+ and #$0008
+ beq +
+ lda t7
+ clc
+ adc #48
+ sta t7
++
+ ; vram word address = VRAM_OBJ + tile*16
+ lda t7
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #VRAM_OBJ_TILES
+ sta t6
+ ldx #3
+@row:
+ lda t6
+ sta dmaq_arg_vaddr
+ lda t2
+ sta dmaq_arg_src
+ A8
+ lda t3
+ sta dmaq_arg_src+2
+ A16
+ lda #64
+ sta dmaq_arg_len
+ jsl DmaQueueVram
+ lda t2
+ clc
+ adc #64
+ sta t2
+ lda t6
+ clc
+ adc #16*16
+ sta t6
+ dex
+ bne @row
+ plx
+ rts

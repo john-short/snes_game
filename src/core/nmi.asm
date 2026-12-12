@@ -143,12 +143,14 @@ DmaQueueFlush:
  bne @go
  rts
 @go:
- lda #$80
- sta VMAIN
  ldx #$0000
 @loop:
  lda dmaq+7,x
- bne @cgram
+ cmp #$01
+ beq @cgram
+ lsr a                     ; flag 2 -> 1 (increment 32), flag 0 -> 0
+ ora #$80
+ sta VMAIN
  lda #$01
  sta DMAP0
  lda #<VMDATAL
@@ -194,6 +196,12 @@ DmaQueueVram:
  AI16
  lda #$0000
  bra DmaQueueCommon
+; Queue VRAM upload with +32 word increment (tilemap columns).
+DmaQueueVramCol:
+ php
+ AI16
+ lda #$0002
+ bra DmaQueueCommon
 ; Queue CGRAM upload: dmaq_arg_vaddr = first colour index.
 DmaQueueCgram:
  php
@@ -201,6 +209,7 @@ DmaQueueCgram:
  lda #$0001
 DmaQueueCommon:
  .ai16
+ phx
  pha
 @retry:
  lda dmaq_count
@@ -241,6 +250,8 @@ DmaQueueCommon:
  A8
  sta dmaq+7,x
  inc dmaq_count
+ A16
+ plx
  plp
  rtl
 
@@ -307,5 +318,14 @@ WaitFrames:
  jsl WaitFrame
  dex
  bne -
+ plp
+ rtl
+
+; Run the DMA queue immediately (forced blank only).
+FlushQueueNow:
+ php
+ A8
+ .i16
+ jsr DmaQueueFlush
  plp
  rtl

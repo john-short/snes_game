@@ -1,0 +1,660 @@
+; ---------------------------------------------------------------------------
+; Field mode: main loop, player control, camera, warps, interaction.
+; ---------------------------------------------------------------------------
+
+; Set up PPU for field mode (screen must be off).
+FieldSetupPPU:
+ php
+ A8
+ lda #$09              ; mode 1, BG3 priority
+ sta BGMODE
+ lda #((VRAM_BG1_MAP >> 8) & $FC) | $01     ; 64x32
+ sta BG1SC
+ lda #((VRAM_BG2_MAP >> 8) & $FC) | $01
+ sta BG2SC
+ lda #(VRAM_BG3_MAP >> 8) & $FC
+ sta BG3SC
+ lda #(VRAM_BG12_TILES >> 12) | ((VRAM_BG12_TILES >> 12) << 4)
+ sta BG12NBA
+ lda #VRAM_BG3_TILES >> 12
+ sta BG34NBA
+ lda #VRAM_OBJ_TILES >> 13      ; 8x8 / 16x16 sprites
+ sta OBSEL
+ lda #$17              ; BG1 BG2 BG3 OBJ
+ sta tm_shadow
+ stz ts_shadow
+ stz cgwsel_shadow
+ stz cgadsub_shadow
+ plp
+ rtl
+
+; Enter a map: A = map id, (t0,t1) = player tile, t2 = direction.
+; Screen is faded out by the caller; this fades in at the end.
+FieldEnterMap:
+ php
+ AI16
+ pha
+ lda t0
+ sta warp_x
+ lda t1
+ sta warp_y
+ lda t2
+ sta warp_dir
+ A8
+ lda #$80
+ sta inidisp_shadow
+ jsl WaitFrame
+ lda #$80
+ sta INIDISP
+ stz HDMAEN
+ A16
+ pla
+ jsl LoadMap
+ jsl ActorsClear
+ jsl OamClear
+ ; player = actor 0 using the party leader's sprite
+ lda party
+ and #$00FF
+ tax
+ lda PartyFieldSprite,x
+ and #$00FF
+ pha
+ lda warp_x
+ sta t0
+ lda warp_y
+ sta t1
+ lda warp_dir
+ sta t2
+ pla
+ ldx #0
+ jsl ActorSpawn
+ jsl SpawnMapNpcs
+ jsl CameraFollow
+ jsl DrawFullScreen
+ jsl Bg3Clear
+ jsl DrawActors
+ ; music
+ lda map_music
+ beq +
+ jsl SpcPlaySong
++
+ lda #$0000
+ sta enc_counter
+ ; init script
+ lda map_hdr
+ sta ptr1
+ lda map_hdr+1
+ sta ptr1+1
+ ldy #MH_INIT
+ lda [ptr1],y
+ beq +
+ jsl RunScript
++
+ jsl FadeIn
+ plp
+ rtl
+
+; Spawn NPCs from the map's NPC list into actors 1..
+; entry: x, y, gfx, dir, mtype (5 bytes), cond (2), script (2)
+SpawnMapNpcs:
+ php
+ AI16
+ lda map_hdr
+ sta ptr1
+ lda map_hdr+1
+ sta ptr1+1
+ ldy #MH_NPCS
+ lda [ptr1],y
+ sta ptr2
+ iny
+ lda [ptr1],y
+ sta ptr2+1
+ lda [ptr2]
+ and #$00FF
+ sta t5                ; count
+ beq @done
+ ldy #1
+ ldx #2                ; actor index*2
+@npc:
+ phy
+ ; condition
+ tya
+ clc
+ adc #5
+ tay
+ lda [ptr2],y
+ sta t4
+ ply
+ lda t4
+ jsl CheckCondition
+ bcc @skip
+ lda [ptr2],y
+ and #$00FF
+ sta t0
+ iny
+ lda [ptr2],y
+ and #$00FF
+ sta t1
+ iny
+ lda [ptr2],y
+ and #$00FF
+ sta t6                ; gfx
+ iny
+ lda [ptr2],y
+ and #$00FF
+ sta t2
+ iny
+ lda [ptr2],y
+ and #$00FF
+ sta t7                ; mtype
+ iny
+ lda t6
+ jsl ActorSpawn
+ lda t7
+ sta actor_mtype,x
+ lda t4
+ sta actor_cond,x
+ iny
+ iny
+ lda [ptr2],y
+ sta actor_script,x
+ iny
+ iny
+ inx
+ inx
+ bra @nextnpc
+@skip:
+ tya
+ clc
+ adc #9
+ tay
+@nextnpc:
+ cpx #NUM_ACTORS*2
+ bcs @done
+ dec t5
+ bne @npc
+@done:
+ plp
+ rtl
+
+; Condition word in A: 0 = always; bit15 set = "flag clear"; else "flag set".
+; Returns carry set if the condition holds.
+CheckCondition:
+ php
+ AI16
+ cmp #0
+ beq @true
+ bit #$8000
+ bne @inv
+ jsl TestFlag
+ bne @true
+ bra @false
+@inv:
+ and #$7FFF
+ jsl TestFlag
+ beq @true
+@false:
+ plp
+ clc
+ rtl
+@true:
+ plp
+ sec
+ rtl
+
+; Flags: A = flag number. TestFlag returns Z clear if set (A nonzero).
+TestFlag:
+ php
+ AI16
+ phx
+ jsr FlagAddr
+ lda flags,x
+ and t7
+ and #$00FF
+ plx
+ plp
+ cmp #0
+ rtl
+SetFlag:
+ php
+ AI16
+ phx
+ jsr FlagAddr
+ A8
+ lda flags,x
+ ora t7
+ sta flags,x
+ A16
+ plx
+ plp
+ rtl
+ClearFlag:
+ php
+ AI16
+ phx
+ jsr FlagAddr
+ A8
+ lda t7
+ eor #$FF
+ and flags,x
+ sta flags,x
+ A16
+ plx
+ plp
+ rtl
+FlagAddr:
+ .ai16
+ pha
+ and #$0007
+ tax
+ lda FlagBits,x
+ and #$00FF
+ sta t7
+ pla
+ lsr a
+ lsr a
+ lsr a
+ tax
+ rts
+
+; Center the camera on the player, clamped to the map.
+CameraFollow:
+ php
+ AI16
+ lda actor_x
+ sec
+ sbc #120
+ bpl +
+ lda #0
++
+ cmp cam_max_x
+ bcc +
+ lda cam_max_x
++
+ sta cam_x
+ lda actor_y
+ sec
+ sbc #104
+ bpl +
+ lda #0
++
+ cmp cam_max_y
+ bcc +
+ lda cam_max_y
++
+ sta cam_y
+ lda cam_x
+ sta bg1_hofs
+ sta bg2_hofs
+ lda cam_y
+ dec a
+ sta bg1_vofs
+ sta bg2_vofs
+ plp
+ rtl
+
+; One field frame: NPCs, camera, streaming, sprites, vblank.
+FieldFrame:
+ php
+ AI16
+ jsl NpcThink
+ jsl CameraFollow
+ jsl StreamMap
+ jsl OamClear
+ jsl DrawActors
+ jsl WaitFrame
+ A16
+ inc play_frames
+ bne +
+ inc play_frames+2
++
+ plp
+ rtl
+
+; ---------------------------------------------------------------------------
+; Main field loop. Never returns (battles and menus are called from here).
+; ---------------------------------------------------------------------------
+FieldMain:
+ AI16
+@loop:
+ jsl PlayerControl
+ jsl FieldFrame
+ lda warp_pending
+ beq @loop
+ stz warp_pending
+ jsl DoWarp
+ bra @loop
+
+; Handle input for the player (actor 0).
+PlayerControl:
+ php
+ AI16
+ ldx #0
+ lda actor_move
+ beq @idle
+ ; continuing a step: run with B
+ lda #2
+ sta actor_speed
+ lda pad_held
+ and #PAD_B
+ beq +
+ lda #4
+ sta actor_speed
++
+ jsl ActorStep
+ bcc @done
+ jsl PlayerArrived
+ ; keep walking smoothly if a direction is still held
+ lda warp_pending
+ bne @done
+ bra @idle2
+@idle:
+@idle2:
+ lda pad_pressed
+ and #PAD_A
+ beq @nointeract
+ jsl PlayerInteract
+ bra @done
+@nointeract:
+ lda pad_pressed
+ and #PAD_START | PAD_X
+ beq @nomenu
+ jsl OpenFieldMenu
+ bra @done
+@nomenu:
+ lda pad_held
+ and #PAD_DOWN
+ beq +
+ lda #0
+ bra @move
++
+ lda pad_held
+ and #PAD_UP
+ beq +
+ lda #1
+ bra @move
++
+ lda pad_held
+ and #PAD_LEFT
+ beq +
+ lda #2
+ bra @move
++
+ lda pad_held
+ and #PAD_RIGHT
+ beq @done
+ lda #3
+@move:
+ jsl ActorTryMove
+ bcs @bump
+ ; first frame of the step
+ lda #2
+ sta actor_speed
+ lda pad_held
+ and #PAD_B
+ beq +
+ lda #4
+ sta actor_speed
++
+ jsl ActorStep
+@done:
+ plp
+ rtl
+@bump:
+ plp
+ rtl
+
+; Player finished a step: warps, triggers, encounters.
+PlayerArrived:
+ php
+ AI16
+ inc step_count
+ ; warps
+ lda map_hdr
+ sta ptr1
+ lda map_hdr+1
+ sta ptr1+1
+ ldy #MH_WARPS
+ lda [ptr1],y
+ sta ptr2
+ iny
+ lda [ptr1],y
+ sta ptr2+1
+ lda [ptr2]
+ and #$00FF
+ beq @nowarp
+ sta t5
+ ldy #1
+@warp:
+ lda [ptr2],y
+ and #$00FF
+ cmp actor_tx
+ bne @nextw
+ iny
+ lda [ptr2],y
+ dey
+ and #$00FF
+ cmp actor_ty
+ bne @nextw
+ ; found: dest map (2), x, y, dir
+ iny
+ iny
+ lda [ptr2],y
+ sta warp_map
+ iny
+ iny
+ lda [ptr2],y
+ and #$00FF
+ sta warp_x
+ iny
+ lda [ptr2],y
+ and #$00FF
+ sta warp_y
+ iny
+ lda [ptr2],y
+ and #$00FF
+ sta warp_dir
+ lda #1
+ sta warp_pending
+ plp
+ rtl
+@nextw:
+ tya
+ clc
+ adc #7
+ tay
+ dec t5
+ bne @warp
+@nowarp:
+ ; touch triggers: x, y, cond(2), script(2)
+ ldy #MH_TRIGS
+ lda [ptr1],y
+ sta ptr2
+ iny
+ lda [ptr1],y
+ sta ptr2+1
+ lda [ptr2]
+ and #$00FF
+ beq @notrig
+ sta t5
+ ldy #1
+@trig:
+ lda [ptr2],y
+ and #$00FF
+ cmp actor_tx
+ bne @nextt
+ iny
+ lda [ptr2],y
+ dey
+ and #$00FF
+ cmp actor_ty
+ bne @nextt
+ iny
+ iny
+ lda [ptr2],y
+ jsl CheckCondition
+ dey
+ dey
+ bcc @nextt
+ iny
+ iny
+ iny
+ iny
+ lda [ptr2],y
+ jsl RunScript
+ plp
+ rtl
+@nextt:
+ tya
+ clc
+ adc #6
+ tay
+ dec t5
+ bne @trig
+@notrig:
+ ; random encounters
+ jsl CheckEncounter
+ plp
+ rtl
+
+; A pressed: talk to the actor or sign in front of the player.
+PlayerInteract:
+ php
+ AI16
+ lda actor_dir
+ asl a
+ tay
+ lda actor_tx
+ clc
+ adc DirDX,y
+ sta t0
+ lda actor_ty
+ clc
+ adc DirDY,y
+ sta t1
+ jsr FindActorAt
+ bcs @actor
+ ; counter: look one tile further
+ jsl MapGet
+ tax
+ lda mt_attr,x
+ and #MT_COUNTER
+ beq @signs
+ lda actor_dir
+ asl a
+ tay
+ lda t0
+ clc
+ adc DirDX,y
+ sta t0
+ lda t1
+ clc
+ adc DirDY,y
+ sta t1
+ jsr FindActorAt
+ bcs @actor
+@signs:
+ lda map_hdr
+ sta ptr1
+ lda map_hdr+1
+ sta ptr1+1
+ ldy #MH_SIGNS
+ lda [ptr1],y
+ sta ptr2
+ iny
+ lda [ptr1],y
+ sta ptr2+1
+ lda [ptr2]
+ and #$00FF
+ beq @none
+ sta t5
+ ldy #1
+@sign:
+ lda [ptr2],y
+ and #$00FF
+ cmp t0
+ bne @nexts
+ iny
+ lda [ptr2],y
+ dey
+ and #$00FF
+ cmp t1
+ bne @nexts
+ iny
+ iny
+ lda [ptr2],y
+ jsl RunScript
+ bra @none
+@nexts:
+ iny
+ iny
+ iny
+ iny
+ dec t5
+ bne @sign
+@none:
+ plp
+ rtl
+@actor:
+ ; X = actor*2: face the player and run its script
+ lda actor_script,x
+ beq @none
+ sta t6
+ lda actor_flags,x
+ and #AF_FIXDIR
+ bne +
+ lda actor_dir
+ eor #$0001            ; down<->up, left<->right
+ sta actor_dir,x
+ jsr ActorSetFrame
++
+ stx scr_actor
+ lda t6
+ jsl RunScript
+ plp
+ rtl
+
+; Find an active actor (other than the player) whose tile is (t0,t1).
+; Carry set and X = actor*2 if found.
+FindActorAt:
+ .ai16
+ ldx #2
+-
+ lda actor_flags,x
+ and #AF_ACTIVE
+ beq +
+ lda actor_tx,x
+ cmp t0
+ bne +
+ lda actor_ty,x
+ cmp t1
+ bne +
+ sec
+ rts
++
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne -
+ clc
+ rts
+
+; Perform the pending warp with a fade.
+DoWarp:
+ php
+ AI16
+ jsl FadeOut
+ lda warp_x
+ sta t0
+ lda warp_y
+ sta t1
+ lda warp_dir
+ sta t2
+ lda warp_map
+ jsl FieldEnterMap
+ plp
+ rtl
+
+; Party member -> field sprite id
+PartyFieldSprite:
+ .db SPR_MIRA, SPR_OSK, SPR_PELL, SPR_TAMSIN

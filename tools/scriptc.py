@@ -1,0 +1,320 @@
+#!/usr/bin/env python3
+"""Event script compiler: assets/scripts/*.evt -> build/scripts/scripts.asm
+
+Syntax: one command per line, '#' comments, 'script NAME' starts a script,
+'label:' defines a jump target local to the script. See src/field/script.asm
+for the opcode semantics. Strings are word-wrapped to the dialogue box.
+"""
+
+import glob
+import os
+import re
+import shlex
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(HERE, 'data'))
+
+import gamedata  # noqa: E402
+
+OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
+       'give', 'take', 'ifitem', 'gold', 'ifgold', 'takegold', 'warp', 'battle',
+       'choice', 'music', 'sfx', 'wait', 'join', 'leave', 'heal', 'shop',
+       'inn', 'save', 'copytile', 'move', 'face', 'show', 'hide', 'fadeout',
+       'fadein', 'spawn', 'call', 'ret', 'shake', 'ifresult', 'setpos', 'ask',
+       'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader']
+OP = {n: i for i, n in enumerate(OPS)}
+DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
+MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
+LINE_W = 26
+LINES_PER_PAGE = 3
+
+
+class ScriptError(Exception):
+    pass
+
+
+def wrap(text):
+    """Word-wrap dialogue. '\\n' forces a new line, '\\p' a new page."""
+    pages = []
+    for page in text.split('\\p'):
+        lines = []
+        for para in page.split('\\n'):
+            words = para.split(' ')
+            cur = ''
+            for w in words:
+                if not w:
+                    continue
+                if len(w) > LINE_W:
+                    raise ScriptError(f'word too long: {w}')
+                if not cur:
+                    cur = w
+                elif len(cur) + 1 + len(w) <= LINE_W:
+                    cur += ' ' + w
+                else:
+                    lines.append(cur)
+                    cur = w
+            lines.append(cur)
+        # split into pages of LINES_PER_PAGE
+        for i in range(0, len(lines), LINES_PER_PAGE):
+            pages.append(lines[i:i + LINES_PER_PAGE])
+    return '\x0c'.join('\n'.join(p) for p in pages)
+
+
+class Compiler:
+    def __init__(self):
+        self.flags = {}
+        self.flag_set = set()
+        self.flag_used = {}
+        self.scripts = []        # (name, [items])  items: bytes or ('label', n) or ('ref', n) or ('str', idx)
+        self.strings = []
+        self.string_index = {}
+
+    def flag(self, name, where, setting=False):
+        if not re.match(r'^[A-Z][A-Z0-9_]*$', name):
+            raise ScriptError(f'{where}: bad flag name {name}')
+        if name not in self.flags:
+            self.flags[name] = len(self.flags) + 1   # flag 0 reserved (= always)
+        if setting:
+            self.flag_set.add(name)
+        self.flag_used.setdefault(name, where)
+        return self.flags[name]
+
+    def string(self, s):
+        s = wrap(s)
+        for ch in s:
+            if ch not in '\n\x0c' and not (32 <= ord(ch) < 127):
+                raise ScriptError(f'bad character {ch!r} in string')
+        if s not in self.string_index:
+            self.string_index[s] = len(self.strings)
+            self.strings.append(s)
+        return self.string_index[s]
+
+    def actor(self, tok, where):
+        if tok == 'player':
+            return 0
+        if tok == 'self':
+            return 0xFE
+        try:
+            v = int(tok)
+        except ValueError:
+            raise ScriptError(f'{where}: bad actor {tok}')
+        if not 0 <= v <= 15:
+            raise ScriptError(f'{where}: actor out of range')
+        return v
+
+    def compile_file(self, path):
+        cur = None
+        for ln, raw in enumerate(open(path), 1):
+            where = f'{os.path.basename(path)}:{ln}'
+            line = raw.strip()
+            if not line or line.startswith('#'):
+                continue
+            try:
+                toks = shlex.split(line, posix=True)
+            except ValueError as e:
+                raise ScriptError(f'{where}: {e}')
+            if toks[0] == 'script':
+                cur = (toks[1], [])
+                self.scripts.append(cur)
+                continue
+            if cur is None:
+                raise ScriptError(f'{where}: command outside script')
+            out = cur[1]
+            if len(toks) == 1 and toks[0].endswith(':'):
+                out.append(('label', toks[0][:-1]))
+                continue
+            self.command(toks, out, where)
+
+    def target(self, toks, i, where):
+        if len(toks) <= i + 1 or toks[i] != '->':
+            raise ScriptError(f'{where}: expected -> label')
+        return ('ref', toks[i + 1])
+
+    def command(self, t, out, where):
+        c = t[0]
+        if c not in OP:
+            raise ScriptError(f'{where}: unknown command {c}')
+        out.append(bytes([OP[c]]))
+        a = t[1:]
+
+        def b(v):
+            out.append(bytes([v & 0xFF]))
+
+        def w(v):
+            out.append(bytes([v & 0xFF, (v >> 8) & 0xFF]))
+
+        def sym16(name):
+            out.append(('sym16', name))
+
+        def sym8(name):
+            out.append(('sym8', name))
+        try:
+            if c in ('end', 'close', 'heal', 'save', 'fadeout', 'fadein', 'ret', 'gameover',
+                     'ending', 'recalc', 'flash', 'setleader'):
+                pass
+            elif c in ('text', 'ask'):
+                out.append(('str', self.string(a[0])))
+            elif c in ('setflag', 'clrflag'):
+                w(self.flag(a[0], where, setting=(c == 'setflag')))
+            elif c in ('if', 'ifnot'):
+                w(self.flag(a[0], where))
+                out.append(self.target(a, 1, where))
+            elif c == 'goto' or c == 'call':
+                out.append(('ref', a[0]))
+            elif c in ('give', 'take'):
+                b(gamedata.item_id(a[0]))
+                b(int(a[1]) if len(a) > 1 else 1)
+            elif c == 'ifitem':
+                b(gamedata.item_id(a[0]))
+                out.append(self.target(a, 1, where))
+            elif c in ('gold', 'takegold'):
+                w(int(a[0]))
+            elif c == 'ifgold':
+                w(int(a[0]))
+                out.append(self.target(a, 1, where))
+            elif c == 'warp':
+                sym16('MAP_' + a[0].upper())
+                b(int(a[1])); b(int(a[2])); b(DIRS[a[3]])
+            elif c == 'battle':
+                w(gamedata.formation_id(a[0]))
+            elif c == 'ifresult':
+                b({'win': 0, 'lose': 1, 'fled': 2}.get(a[0], None) if not a[0].isdigit() else int(a[0]))
+                out.append(self.target(a, 1, where))
+            elif c == 'choice':
+                out.append(self.target(a, 0, where))
+            elif c == 'music':
+                sym8('SONG_' + a[0].upper())
+            elif c == 'sfx':
+                sym8('SFX_' + a[0].upper())
+            elif c in ('wait', 'shake'):
+                b(int(a[0]))
+            elif c in ('join', 'leave'):
+                b(MEMBERS[a[0]])
+            elif c == 'shop':
+                b(gamedata.shop_id(a[0]))
+            elif c == 'inn':
+                w(int(a[0]))
+            elif c == 'copytile':
+                for v in a[:4]:
+                    b(int(v))
+            elif c == 'move':
+                b(self.actor(a[0], where))
+                for d in a[1:]:
+                    if d.startswith('face_'):
+                        b(0x10 + DIRS[d[5:]])
+                    else:
+                        n = 1
+                        m = re.match(r'^(\w+?)(\d+)?$', d)
+                        if m and m.group(2):
+                            d, n = m.group(1), int(m.group(2))
+                        for _ in range(n):
+                            b(DIRS[d])
+                b(0xFF)
+            elif c == 'face':
+                b(self.actor(a[0], where)); b(DIRS[a[1]])
+            elif c in ('show', 'hide'):
+                b(self.actor(a[0], where))
+            elif c == 'spawn':
+                b(int(a[0])); sym8('SPR_' + a[1].upper()); b(int(a[2])); b(int(a[3])); b(DIRS[a[4]])
+            elif c == 'setpos':
+                b(self.actor(a[0], where)); b(int(a[1])); b(int(a[2]))
+            elif c == 'ifparty':
+                b(MEMBERS[a[0]])
+                out.append(self.target(a, 1, where))
+            elif c == 'learn':
+                b(MEMBERS[a[0]]); b(gamedata.art_id(a[1]))
+            elif c == 'speed':
+                b(self.actor(a[0], where)); b(int(a[1]))
+        except (IndexError, KeyError, ValueError) as e:
+            raise ScriptError(f'{where}: bad arguments for {c}: {e}')
+
+    def size(self, items):
+        n = 0
+        for it in items:
+            if isinstance(it, bytes):
+                n += len(it)
+            elif it[0] in ('ref', 'sym16'):
+                n += 2
+            elif it[0] == 'str':
+                n += 3
+            elif it[0] == 'sym8':
+                n += 1
+        return n
+
+    def emit(self, path):
+        lines = ['; generated by tools/scriptc.py']
+        for name, idx in self.flags.items():
+            lines.append(f'F_{name} = {idx}')
+        for i, (name, _) in enumerate(self.scripts):
+            lines.append(f'SCR_{name} = {i}')
+        bank = 0xB8
+        lines.append(f'.org ${bank:02X}8000')
+        lines.append('ScriptTable:')
+        for name, _ in self.scripts:
+            lines.append(f' .dl Scr_{name}')
+        used = 3 * len(self.scripts)
+        for name, items in self.scripts:
+            sz = self.size(items) + 1
+            if used + sz > 0x8000:
+                bank += 1
+                used = 0
+                lines.append(f'.org ${bank:02X}8000')
+            used += sz
+            labels = {it[1] for it in items if isinstance(it, tuple) and it[0] == 'label'}
+            lines.append(f'Scr_{name}:')
+            for it in items:
+                if isinstance(it, bytes):
+                    lines.append(' .db ' + ', '.join(str(x) for x in it))
+                elif it[0] == 'label':
+                    lines.append(f'ScrL_{name}_{it[1]}:')
+                elif it[0] == 'ref':
+                    if it[1] not in labels:
+                        raise ScriptError(f'script {name}: undefined label {it[1]}')
+                    lines.append(f' .dw ScrL_{name}_{it[1]}')
+                elif it[0] == 'str':
+                    lines.append(f' .dl Str_{it[1]}')
+                elif it[0] == 'sym16':
+                    lines.append(f' .dw {it[1]}')
+                elif it[0] == 'sym8':
+                    lines.append(f' .db {it[1]}')
+            lines.append(' .db 0')
+        # strings
+        bank += 1
+        lines.append(f'.org ${bank:02X}8000')
+        used = 0
+        for i, s in enumerate(self.strings):
+            data = s.encode('latin-1') + b'\x00'
+            if used + len(data) > 0x8000:
+                bank += 1
+                used = 0
+                lines.append(f'.org ${bank:02X}8000')
+            used += len(data)
+            lines.append(f'Str_{i}:')
+            for k in range(0, len(data), 40):
+                lines.append(' .db ' + ', '.join(str(x) for x in data[k:k + 40]))
+        open(path, 'w').write('\n'.join(lines) + '\n')
+        for name, where in self.flag_used.items():
+            if name not in self.flag_set and not name.startswith('X_'):
+                print(f'warning: flag {name} is tested but never set ({where})', file=sys.stderr)
+        return bank
+
+
+def main():
+    c = Compiler()
+    for p in sorted(glob.glob(os.path.join(ROOT, 'assets', 'scripts', '*.evt'))):
+        c.compile_file(p)
+    out = os.path.join(ROOT, 'build', 'scripts')
+    os.makedirs(out, exist_ok=True)
+    last = c.emit(os.path.join(out, 'scripts.asm'))
+    print(f'scripts: {len(c.scripts)} scripts, {len(c.strings)} strings, {len(c.flags)} flags '
+          f'(banks up to ${last:02X})')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except ScriptError as e:
+        print(f'error: {e}', file=sys.stderr)
+        sys.exit(1)

@@ -1,0 +1,286 @@
+#!/usr/bin/env python3
+"""Map compiler: assets/maps/*.map -> build/maps/maps.asm (+ map ids).
+
+Map file format (sections start with 'name:' lines):
+    tileset: village
+    music: SONG_VILLAGE          (assembler symbol or number)
+    encounters: 0                (encounter group id / symbol)
+    legend:
+      . grass
+      T tree_top
+    map:
+      TTTT....
+      T..T....
+    npcs:
+      <x> <y> <gfx> <dir> <move> <script> [if FLAG | unless FLAG]
+    warps:
+      <x> <y> <MAP_NAME> <dx> <dy> <dir>
+    triggers:
+      <x> <y> <script> [if FLAG | unless FLAG]
+    signs:
+      <x> <y> <script>
+    init: <script>
+
+dir: down up left right ; move: still wander pace_h pace_v face
+Legend names refer to metatiles of the tileset (build/gfx/ts_<tileset>.json).
+Legend entries may also be 'auto:<group>' (resolved by autotile rules).
+"""
+
+import glob
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+
+DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
+MOVES = {'still': 0, 'wander': 1, 'pace_h': 2, 'pace_v': 3, 'face': 4}
+
+
+class MapError(Exception):
+    pass
+
+
+def rle(data):
+    out = bytearray()
+    i = 0
+    lit = bytearray()
+
+    def flush():
+        nonlocal lit
+        while lit:
+            chunk = lit[:128]
+            out.append(len(chunk) - 1)
+            out.extend(chunk)
+            lit = lit[128:]
+    while i < len(data):
+        j = i
+        while j < len(data) and data[j] == data[i] and j - i < 130:
+            j += 1
+        run = j - i
+        if run >= 3:
+            flush()
+            out.append(0x80 + run - 3)
+            out.append(data[i])
+            i = j
+        else:
+            lit.append(data[i])
+            i += 1
+    flush()
+    return bytes(out)
+
+
+def unrle(data, n):
+    out = bytearray()
+    i = 0
+    while len(out) < n:
+        b = data[i]
+        i += 1
+        if b < 0x80:
+            out += data[i:i + b + 1]
+            i += b + 1
+        else:
+            out += bytes([data[i]]) * (b - 0x80 + 3)
+            i += 1
+    return bytes(out)
+
+
+def parse(path):
+    sections = {}
+    cur = None
+    for raw in open(path):
+        line = raw.rstrip('\n')
+        if line.strip().startswith('#') and cur != 'map':
+            continue
+        if line and not line[0].isspace() and ':' in line and line.split(':')[0].isidentifier():
+            key, _, rest = line.partition(':')
+            cur = key.strip()
+            sections[cur] = [rest.strip()] if rest.strip() else []
+        elif cur is not None:
+            if cur == 'map':
+                if line.strip():
+                    sections[cur].append(line.strip())
+            elif line.strip():
+                sections[cur].append(line.strip())
+    return sections
+
+
+def cond(tokens, where):
+    if not tokens:
+        return '0'
+    if len(tokens) != 2 or tokens[0] not in ('if', 'unless'):
+        raise MapError(f'{where}: bad condition {tokens}')
+    if tokens[0] == 'if':
+        return f'{tokens[1]}'
+    return f'{tokens[1]} | $8000'
+
+
+# terrain joins: a terrain treats these legend names as 'same' when auto-tiling
+JOINS = {
+    'water': {'water', 'sea', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h'},
+    'sea': {'sea', 'water', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h'},
+    'path': {'path', 'door', 'porch', 'stairs'},
+}
+
+QUADS = ((0, -1, -1, 0), (1, -1, 1, 0), (2, 1, -1, 0), (3, 1, 1, 0))  # (index, dy, dx)
+
+
+def build_cells(name, grid, ts_data):
+    mtd = ts_data['metatiles']
+    terr = ts_data['terrains']
+    h, w = len(grid), len(grid[0])
+    table = []
+    index = {}
+    data = bytearray()
+
+    def same(t, x, y):
+        if not (0 <= x < w and 0 <= y < h):
+            return True
+        return grid[y][x] in JOINS.get(t, {t})
+
+    for y in range(h):
+        for x in range(w):
+            nm = grid[y][x]
+            if nm in terr:
+                t = terr[nm]
+                lo = []
+                for qi, dy, dx, _ in QUADS:
+                    v = same(nm, x, y + dy)
+                    hz = same(nm, x + dx, y)
+                    dg = same(nm, x + dx, y + dy)
+                    if v and hz:
+                        case = 'full' if dg else 'inner'
+                    elif v:
+                        case = 'vedge'
+                    elif hz:
+                        case = 'hedge'
+                    else:
+                        case = 'outer'
+                    lo.append(t[case][qi])
+                key = (tuple(lo), (0, 0, 0, 0), t['attr'])
+            elif nm in mtd:
+                lo, up, at = mtd[nm]
+                key = (tuple(lo), tuple(up), at)
+            else:
+                raise MapError(f'{name}: unknown metatile {nm!r}')
+            if key not in index:
+                index[key] = len(table)
+                table.append((list(key[0]), list(key[1]), key[2]))
+            data.append(index[key])
+    if len(table) > 256:
+        raise MapError(f'{name}: {len(table)} unique metatiles (max 256)')
+    return data, table
+
+
+def compile_map(path, autotile=None):
+    name = os.path.splitext(os.path.basename(path))[0]
+    s = parse(path)
+    ts = s['tileset'][0]
+    ts_data = json.load(open(os.path.join(ROOT, 'build', 'gfx', f'ts_{ts}.json')))
+    legend = {}
+    for entry in s.get('legend', []):
+        ch, mt = entry[0], entry[1:].strip()
+        legend[ch] = mt
+    rows = s['map']
+    w = max(len(r) for r in rows)
+    h = len(rows)
+    grid = [[legend.get(r[x] if x < len(r) else ' ', None) for x in range(w)] for r in rows]
+    for y in range(h):
+        for x in range(w):
+            if grid[y][x] is None:
+                ch = rows[y][x] if x < len(rows[y]) else ' '
+                raise MapError(f'{name}: no legend for {ch!r} at {x},{y}')
+    data, mts = build_cells(name, grid, ts_data)
+    packed = rle(bytes(data))
+    assert unrle(packed, w * h) == bytes(data)
+
+    a = []
+    lab = f'Map_{name}'
+    a.append(f'{lab}:')
+    a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {s.get("encounters", ["0"])[0]}, 0')
+    a.append(f' .dl {lab}_rle, {lab}_npcs, {lab}_warps, {lab}_trigs, {lab}_signs')
+    init = s.get('init', [None])[0]
+    a.append(f' .dw {("SCR_" + init) if init else 0}')
+    a.append(f' .dl {lab}_mt, {lab}_attr')
+    a.append(f' .db {len(mts)}')
+    # npcs
+    npcs = s.get('npcs', [])
+    a.append(f'{lab}_npcs:\n .db {len(npcs)}')
+    for n in npcs:
+        t = n.split()
+        x, y, gfx, d, mv, scr = t[:6]
+        a.append(f' .db {x}, {y}, SPR_{gfx.upper()}, {DIRS[d]}, {MOVES[mv]}')
+        a.append(f' .dw {cond(t[6:], name)}, {"SCR_" + scr if scr != "-" else 0}')
+    warps = s.get('warps', [])
+    a.append(f'{lab}_warps:\n .db {len(warps)}')
+    for wp in warps:
+        t = wp.split()
+        x, y, dest, dx, dy, d = t
+        a.append(f' .db {x}, {y}\n .dw MAP_{dest.upper()}\n .db {dx}, {dy}, {DIRS[d]}')
+    trigs = s.get('triggers', [])
+    a.append(f'{lab}_trigs:\n .db {len(trigs)}')
+    for tr in trigs:
+        t = tr.split()
+        x, y, scr = t[:3]
+        a.append(f' .db {x}, {y}\n .dw {cond(t[3:], name)}, SCR_{scr}')
+    signs = s.get('signs', [])
+    a.append(f'{lab}_signs:\n .db {len(signs)}')
+    for sg in signs:
+        t = sg.split()
+        x, y, scr = t
+        a.append(f' .db {x}, {y}\n .dw SCR_{scr}')
+    a.append(f'{lab}_mt:')
+    for lo, up, at in mts:
+        a.append(' .dw ' + ', '.join(f'${v:04X}' for v in lo + up))
+    a.append(f'{lab}_attr:')
+    a.append(' .db ' + ', '.join(str(at) for _, _, at in mts))
+    a.append(f'{lab}_rle:')
+    for i in range(0, len(packed), 32):
+        a.append(' .db ' + ', '.join(str(b) for b in packed[i:i + 32]))
+    size = 30 + 17 * len(mts) + 1 + 9 * len(npcs) + 1 + 7 * len(warps) + 1 + 6 * len(trigs) + 1 + 4 * len(signs) + len(packed)
+    return name, '\n'.join(a) + '\n', size
+
+
+def main():
+    outdir = os.path.join(ROOT, 'build', 'maps')
+    os.makedirs(outdir, exist_ok=True)
+    try:
+        from autotile import autotile
+    except ImportError:
+        autotile = None
+    paths = sorted(glob.glob(os.path.join(ROOT, 'assets', 'maps', '*.map')))
+    ids = []
+    bodies = []
+    sizes = []
+    for p in paths:
+        name, asm, size = compile_map(p, autotile)
+        ids.append(name)
+        bodies.append(asm)
+        sizes.append(size)
+    with open(os.path.join(outdir, 'map_ids.inc'), 'w') as f:
+        for i, n in enumerate(ids):
+            f.write(f'MAP_{n.upper()} = {i}\n')
+    bank = 0xB0
+    with open(os.path.join(outdir, 'maps.asm'), 'w') as f:
+        f.write(f'.org ${bank:02X}8000\nMapTable:\n')
+        for n in ids:
+            f.write(f' .dl Map_{n}\n')
+        used = 3 * len(ids)
+        for body, size in zip(bodies, sizes):
+            if used + size > 0x8000:
+                bank += 1
+                used = 0
+                f.write(f'.org ${bank:02X}8000\n')
+            f.write(body)
+            used += size
+    print(f'maps: {len(ids)} compiled')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except MapError as e:
+        print(f'error: {e}', file=sys.stderr)
+        sys.exit(1)

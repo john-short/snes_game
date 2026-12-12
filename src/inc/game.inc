@@ -1,0 +1,108 @@
+; ---------------------------------------------------------------------------
+; Game state RAM ($0800-$1EFF)
+; ---------------------------------------------------------------------------
+NUM_ACTORS = 16
+
+.virtual $0800
+; ---- map ----
+map_id:        .res 2
+map_w:         .res 2      ; in metatiles
+map_h:         .res 2
+map_hdr:       .res 3      ; pointer to map header
+cam_x:         .res 2
+cam_y:         .res 2
+cam_max_x:     .res 2
+cam_max_y:     .res 2
+cam_col:       .res 2      ; cam_x >> 4 at last stream
+cam_row:       .res 2
+tileset_id:    .res 2
+map_music:     .res 2
+field_mode:    .res 2      ; 0 normal, 1 event running
+step_count:    .res 2
+enc_counter:   .res 2
+enc_table:     .res 2      ; encounter group for current map (0 = none)
+; ---- actors (word arrays, index = actor*2) ----
+actor_flags:   .res NUM_ACTORS*2   ; bit0 active, bit1 visible, bit2 solid, bit3 fixed dir
+actor_x:       .res NUM_ACTORS*2   ; pixel position (top-left of 16x16 footprint)
+actor_y:       .res NUM_ACTORS*2
+actor_dir:     .res NUM_ACTORS*2   ; 0 down 1 up 2 left 3 right
+actor_move:    .res NUM_ACTORS*2   ; pixels left to move
+actor_speed:   .res NUM_ACTORS*2
+actor_gfx:     .res NUM_ACTORS*2   ; sprite sheet id
+actor_frame:   .res NUM_ACTORS*2   ; current frame shown (index into sheet)
+actor_upl:     .res NUM_ACTORS*2   ; frame currently in VRAM ($FFFF none)
+actor_anim:    .res NUM_ACTORS*2   ; animation counter
+actor_mtype:   .res NUM_ACTORS*2   ; movement type
+actor_mtimer:  .res NUM_ACTORS*2
+actor_script:  .res NUM_ACTORS*2   ; script id
+actor_pal:     .res NUM_ACTORS*2   ; sprite palette (0-7) << 9
+actor_home_x:  .res NUM_ACTORS*2
+actor_home_y:  .res NUM_ACTORS*2
+actor_sort:    .res NUM_ACTORS*2   ; draw order list
+actor_tx:      .res NUM_ACTORS*2   ; tile position (destination while moving)
+actor_ty:      .res NUM_ACTORS*2
+actor_cond:    .res NUM_ACTORS*2   ; spawn condition (for re-checking)
+; ---- buffers for streaming ----
+col_buf:       .res 4*64           ; 4 columns of 32 words (bg2 L, bg2 R, bg1 L, bg1 R)
+row_buf:       .res 4*128          ; 4 rows of 64 words (bg2 T, bg2 B, bg1 T, bg1 B)
+mt_buf:        .res 16
+stream_col:    .res 2              ; pending column (-1 none)
+stream_row:    .res 2
+field_ram_end:
+.endv
+.assert field_ram_end <= $0E00, "field RAM overflows into script RAM"
+
+.virtual $0E00
+; ---- script VM ----
+scr_actor:     .res 2      ; actor that triggered the event
+scr_stack:     .res 3*8
+scr_sp:        .res 2
+scr_wait:      .res 2
+scr_result:    .res 2
+text_col:      .res 2
+text_row:      .res 2
+text_speed:    .res 2
+text_open:     .res 2
+choice_val:    .res 2
+warp_pending:  .res 2
+warp_map:      .res 2
+warp_x:        .res 2
+warp_y:        .res 2
+warp_dir:      .res 2
+script_ram_end:
+.endv
+.assert script_ram_end <= $1000, "script RAM overflows into save RAM"
+
+
+; ---- persistent game data (saved to SRAM) ----
+.virtual $1000
+save_start:
+flags:         .res 128    ; 1024 event flags
+gold:          .res 4
+play_frames:   .res 4
+party:         .res 4      ; party member ids (0-3), $FF empty; party[0] leads
+inventory:     .res 64     ; item counts (by item id)
+save_map:      .res 2
+save_x:        .res 2
+save_y:        .res 2
+save_dir:      .res 2
+chars:         .res 4*64   ; character records (see CHR_* offsets)
+save_end:
+.endv
+.assert save_end <= $1800, "save RAM too large"
+
+
+; tables loaded with the tileset ($7E4000+)
+.virtual $7E4000
+mt_attr:       .res 256           ; metatile attributes
+mt_tiles:      .res 256*16        ; metatile tilemap entries: bg2 TL TR BL BR, bg1 TL TR BL BR
+.endv
+
+MAP_BUF = $7F0000                 ; decompressed map (w*h bytes)
+
+; metatile attribute bits
+MT_SOLID   = $01
+MT_WATER   = $02
+MT_COUNTER = $04                  ; can talk across
+MT_ENCOUNT = $08                  ; random encounters
+MT_DOOR    = $10

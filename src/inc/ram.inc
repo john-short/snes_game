@@ -12,16 +12,21 @@ t4:      .res 2
 t5:      .res 2
 t6:      .res 2
 t7:      .res 2
-ptr0:    .res 3
-ptr1:    .res 3
-ptr2:    .res 3
-ptr3:    .res 3
+ptr0:    .res 4
+ptr1:    .res 4
+ptr2:    .res 4
+ptr3:    .res 4
 ; NMI-owned scratch
 nmi_t0:  .res 2
-nmi_ptr: .res 3
+nmi_ptr: .res 4
+scr_ptr: .res 4      ; event script pointer
+text_ptr: .res 4     ; dialogue text pointer
+dp_end:
 .endv
+.assert dp_end <= $50, "direct page vars overflow"
 
-.virtual $0040
+
+.virtual $0050
 frame_count:   .res 2
 nmi_ready:     .res 1     ; main loop sets 1 when frame is ready for upload
 nmi_in:        .res 1
@@ -92,4 +97,9 @@ div_save:      .res 6
 .virtual $0110
 spc_seq:       .res 2
 spc_song:      .res 2
+.endv
+
+.virtual $0120
+oam_size:      .res 2
+oam_x8:        .res 2
 .endv
