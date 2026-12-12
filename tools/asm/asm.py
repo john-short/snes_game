@@ -478,6 +478,8 @@ class Assembler:
                 out += unescape(item[1:-1]).encode('latin-1')
             else:
                 v = self.eval(item)
+                if size == 2 and 0 <= v <= 0xFFFFFF:
+                    v &= 0xFFFF  # addresses: .dw takes the low 16 bits
                 out += self.num(v, size)
         self.emit(bytes(out))
 
