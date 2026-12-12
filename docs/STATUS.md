@@ -80,13 +80,46 @@ that reviewers should look at. It is a work in progress, not a final report.
   stat gains; Run is one party-wide attempt; game-over screen has a guttering
   lantern; calmer grass and a real well; no band under the file-select windows.
 
+## Graphics revision round 1 (docs/reviews/graphics-r1.md), in progress
+Done:
+- Map compiler: overlay objects stand on the auto-tiled ground around them (no
+  seams); upper terrains (forest canopy, cave ceiling); two-cell cliff/wall
+  faces with cast shade at their feet; pictures (multi-cell objects); up to 512
+  metatiles per map (engine keeps a second, high-byte map plane). Every map is
+  rendered to build/maps_png/ on each build.
+- Battle staging: enemies stand in depth rows on the floor with ground shadows
+  (flyers hover over small ones); party spaced on the sand.
+- Proportional font (VWF) for dialogue and battle messages; speaker name in gold
+  on its own line; framed windows with brass studs; bobbing gold arrow.
+- Tile animation service: palette cycles (sea waves and foam, pool shimmer,
+  hearth flames, stars, lens glass, hoard glints) and tile-frame animations.
+- Brindle redrawn from a new village tileset: six house kits plus chapel,
+  lighthouse on a raised headland with a two-cell cliff and steps, forest
+  masses, oaks and pines, bent roads and a cobbled square, harbour of wet sand
+  with tide pools, stranded hulls, props and a foam-edged animated sea.
+- Interiors rebuilt: three-row back walls, four wall kits (plaster/timber,
+  panelling, whitewash, stone), contact shadows, long-board floors, every home
+  dressed for who lives there (hearth, herbs, nets, rods, loom, bar with taps,
+  shop shelves, altar, stained glass, pews), round lighthouse rooms, lamp room
+  with night panes, the great lens and a brass rail.
+- Gull Cave rebuilt: teal sea-cave palette, near-black ceiling mass, two-cell
+  wall faces with lit lips and barnacles, soft tide pools with shimmer, sand and
+  damp floor variety, driftwood, kelp, bottles and lantern junk; the Hermit
+  King's hoard is a 48x32 set piece in the den.
+- Hermit King hand-drawn (whelk shell with bottle, bell, cracked lantern; one
+  huge crusher claw; eyestalks; jointed legs); new sea-cave and den backdrops.
+Still to do in this round: field sprite bodies and named characters, menu
+portraits, colour-math lighting (cave darkness, light shafts), enemy art pass
+(fewer recolours, larger enemies), title/prologue/game-over polish, battle menu
+font.
+
 ## Known weaknesses
 - Many enemies face the viewer instead of the party; humanoid enemies (soldiers,
-  proctors) have flat, featureless faces; the Hermit King's shell reads poorly.
+  proctors) have flat, featureless faces.
 - Balance is simulated for Chapter 1 only. Mira is solo for the whole chapter,
   so cave fights hurt; reviewers should judge whether it feels too punishing.
-- Gull Cave floors are plain (flat floor, scattered shells and pebbles); the boss
-  is shown on the map as a small shell-heap sprite, not a large set piece.
+- Battle command and status windows still use the fixed 8x8 font.
+- Caves are not darkened yet (colour math lighting is still to come).
 - Chapter 1 songs have only been checked by compile metrics, not by ear.
 - Status box rows in battle are still 8 px apart (the box has room for a header
   plus 4 rows only).
