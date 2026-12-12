@@ -29,14 +29,35 @@ def main():
     lines.append('TilesetTable:')
     for name, _ in TILESETS:
         lines.append(f' .dl TsChr_{name}\n .dw TsChrEnd_{name} - TsChr_{name}\n .dl TsPal_{name}')
+    lines.append('; animation headers: tile animations and palette cycles (see field/anim.asm)')
+    lines.append('TsAnimTable:')
+    for name, _ in TILESETS:
+        lines.append(f' .dl TsAnim_{name}')
     for name, _ in TILESETS:
         lines.append(f'TsPal_{name}:\n .incbin "gfx/ts_{name}.pal"')
-    bank = FIRST_BANK + 1
+    built = []
     for name, fn in TILESETS:
-        ts = fn(OUT)
+        built.append((name, fn(OUT)))
+    for name, ts in built:
+        n, anims, cycles = ts.anim_header
+        lines.append(f'TsAnim_{name}:\n .db {n}')
+        off = 0
+        for (nf, period, first, size) in anims:
+            lines.append(f' .dw VRAM_BG12_TILES + {first * 16}, {size}\n .db {nf}, {period}\n'
+                         f' .dl TsAnimChr_{name} + {off}')
+            off += nf * size
+        lines.append(f' .db {len(cycles)}')
+        for (p, f, c, per) in cycles:
+            lines.append(f' .db {p * 16 + f}, {c}, {per}, 0')
+    bank = FIRST_BANK + 1
+    for name, ts in built:
         if os.environ.get('PREVIEW'):
             ts.preview(os.path.join(ROOT, 'build', f'ts_{name}.png'), scale=3)
+        size = len(ts.chr) + os.path.getsize(os.path.join(OUT, f'ts_{name}.anim'))
+        if size > 0x8000:
+            raise SystemExit(f'tileset {name}: {size} bytes of tiles + animation frames > 32 KB')
         lines.append(f'.org ${bank:02X}8000\nTsChr_{name}:\n .incbin "gfx/ts_{name}.chr"\nTsChrEnd_{name}:')
+        lines.append(f'TsAnimChr_{name}:\n .incbin "gfx/ts_{name}.anim"')
         bank += 1
     open(os.path.join(OUT, 'tilesets.asm'), 'w').write('\n'.join(lines) + '\n')
     print(f'tilesets: {len(TILESETS)}')

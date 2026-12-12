@@ -205,6 +205,7 @@ LoadTileset:
  sta t0
  lda #16
  jsl PaletteLoad
+ jsl AnimInit
  plp
  rtl
 

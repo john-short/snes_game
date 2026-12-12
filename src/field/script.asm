@@ -574,6 +574,7 @@ ScriptFrame:
  jsl StreamMap
  jsl OamClear
  jsl DrawActors
+ jsl AnimTick
  jsl WaitFrame
  plp
  rtl

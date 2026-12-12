@@ -36,6 +36,7 @@
 .include "field/actor.asm"
 .include "field/field.asm"
 .include "field/script.asm"
+.include "field/anim.asm"
 
 ; ---------------- bank $82: battle ----------------
 .org $828000

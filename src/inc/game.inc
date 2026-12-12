@@ -50,6 +50,14 @@ row_buf:       .res 4*128          ; 4 rows of 64 words (bg2 T, bg2 B, bg1 T, bg
 mt_buf:        .res 16
 stream_col:    .res 2              ; pending column (-1 none)
 stream_row:    .res 2
+; ---- tileset animation (field/anim.asm) ----
+anim_ptr:      .res 3              ; TsAnim_<tileset> header
+anim_n:        .res 2
+anim_cnt:      .res 8              ; frames until the next step (per animation)
+anim_frm:      .res 8              ; current frame
+anim_off:      .res 8              ; byte offset of the current frame
+cyc_n:         .res 2
+cyc_cnt:       .res 16
 field_ram_end:
 .endv
 .assert field_ram_end <= $0E00, "field RAM overflows into script RAM"

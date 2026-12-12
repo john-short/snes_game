@@ -56,6 +56,7 @@ def build_village(outdir=None):
     dirt = T.dirt([D_DARK, D_MID, D_LIGHT], seed=4)
     ts.add_terrain('path', terrain_quadrants(dirt, grass, edge_col=G_DARK, depth=2, radius=4))
     water = T.water([W_DEEP, W_MID, W_LIGHT, W_FOAM], seed=1)
+    ts.cycle(1, 7, 3, 14)          # shimmer (placeholder until the water is redrawn)
     ts.add_terrain('water', terrain_quadrants(water, grass, edge_col=SHORE, edge2_col=W_FOAM,
                                               depth=3, radius=4), attr=SOLID | WATER)
     sand = T.sand([S_DARK, S_MID, W_FOAM], seed=2)

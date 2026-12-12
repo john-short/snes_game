@@ -329,6 +329,7 @@ FieldFrame:
  jsl StreamMap
  jsl OamClear
  jsl DrawActors
+ jsl AnimTick
  jsl WaitFrame
  A16
  inc play_frames

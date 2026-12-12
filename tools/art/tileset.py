@@ -32,6 +32,8 @@ class Tileset:
         self.order = []
         self.terrains = {}
         self.bases = {}
+        self.cycles = []          # (palette, first colour, count, period frames)
+        self.anims = []           # (first tile, [frame chr bytes], period frames)
         self.lookup = {tuple([0] * 64): 0}
         self.chr = bytearray(32)
 
@@ -74,6 +76,39 @@ class Tileset:
         self.order.append((name, lower, upper))
         return name
 
+    def cycle(self, pal, first, count, period):
+        """Rotate colours first..first+count-1 of sub-palette pal by one step
+        every `period` frames (water shimmer, foam, flames, lamps)."""
+        self.cycles.append((pal, first, count, period))
+
+    def add_anim(self, name, frames, period, attr=0, upper=None, upper_pri=False, base=None):
+        """Metatile whose lower layer cycles through `frames` (16x16 canvases)
+        every `period` frames. Its 4 tiles are unique (never shared), so the
+        engine can rewrite them in VRAM."""
+        first = len(self.chr) // 32
+        entries = []
+        chrs = []
+        for f, cv in enumerate(frames):
+            data = bytearray()
+            for ty in range(2):
+                for tx in range(2):
+                    px = [cv.px[ty * 8 + y][tx * 8 + x] for y in range(8) for x in range(8)]
+                    pal, local = gfx.split_palette(px, 4)
+                    data += gfx.encode_tile(local, 4)
+                    if f == 0:
+                        idx = len(self.chr) // 32
+                        self.chr += gfx.encode_tile(local, 4)
+                        self.lookup[('anim', idx)] = idx
+                        entries.append(idx | (pal << 10))
+            chrs.append(bytes(data))
+        up = self._entries(upper, True if upper_pri else False) if upper is not None else [0, 0, 0, 0]
+        self.metatiles[name] = [entries, up, attr]
+        if base:
+            self.bases[name] = base
+        self.order.append((name, frames[0], upper))
+        self.anims.append((first, chrs, period))
+        return name
+
     def add_terrain(self, name, quadrants, attr=0):
         """quadrants: dict case -> 16x16 canvas whose 4 quadrants are the TL/TR/BL/BR
         pieces for that case."""
@@ -98,6 +133,12 @@ class Tileset:
         base = os.path.join(outdir, f'ts_{self.name}')
         open(base + '.chr', 'wb').write(self.chr)
         open(base + '.pal', 'wb').write(pal)
+        anim = bytearray()
+        for (first, frames, period) in self.anims:
+            anim += bytes([len(frames), period]) + first.to_bytes(2, 'little') + (len(frames[0])).to_bytes(2, 'little')
+        open(base + '.anim', 'wb').write(b''.join(f for (_, frs, _) in self.anims for f in frs))
+        self.anim_header = (len(self.anims), [(len(frs), period, first, len(frs[0])) for (first, frs, period) in self.anims],
+                            [(p, f, c, per) for (p, f, c, per) in self.cycles])
         json.dump({'metatiles': self.metatiles, 'terrains': self.terrains, 'bases': self.bases},
                   open(base + '.json', 'w'))
         return ntiles
