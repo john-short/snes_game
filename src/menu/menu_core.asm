@@ -228,6 +228,16 @@ MnSetPortrait:
  stz m_pt_pose,x
  rts
 
+; Show character A's 32x32 battle idle frame in slot X (slots 0-3 only) at (t0,t1).
+MnSetPortraitBig:
+ .ai16
+ jsr MnSetPortrait
+ lda m_pt_pose,x
+ ora #$8000
+ sta m_pt_pose,x
+ rts
+
+; big portrait char id for slot X: from its sheet (PartyFieldSprite order = char id)
 MnHidePortrait:
  .ai16
  lda #$FFFF
@@ -274,6 +284,11 @@ MnDrawPortraits:
  inc m_tmp+14
  jsr MnUploadPortrait
 @draw:
+ lda m_pt_pose,x
+ bpl +
+ jsr MnDrawBigPortrait
+ jmp @next
++
  lda m_pt_x,x
  sta t0
  lda m_pt_y,x
@@ -323,9 +338,126 @@ MnDrawPortraits:
 +
  rts
 
+; Big portrait X: four 16x16 sprites from OBJ tile 128 + (slot&3)*4.
+MnDrawBigPortrait:
+ .ai16
+ phx
+ lda m_pt_x,x
+ sta t0
+ lda m_pt_y,x
+ dec a
+ sta t1
+ lda m_pt_sheet,x
+ asl a
+ asl a
+ tax
+ lda.l SpriteSheetTable+3,x
+ and #$0007
+ xba
+ asl a
+ ora #$3000              ; priority 3
+ sta t3
+ lda 1,s
+ and #$0006
+ asl a                   ; (slot&3)*4
+ clc
+ adc #128
+ ora t3
+ sta t2
+ lda #1
+ jsl OamPut
+ lda t0
+ clc
+ adc #16
+ sta t0
+ inc t2
+ inc t2
+ lda #1
+ jsl OamPut
+ lda t1
+ clc
+ adc #16
+ sta t1
+ lda t2
+ clc
+ adc #32
+ sta t2
+ lda #1
+ jsl OamPut
+ lda t0
+ sec
+ sbc #16
+ sta t0
+ dec t2
+ dec t2
+ lda #1
+ jsl OamPut
+ plx
+ rts
+
+; Queue big portrait X: battle frame 0 of char (pose & 3), 4 rows of 4 tiles.
+MnUploadBigPortrait:
+ .ai16
+ phx
+ lda m_pt_pose,x
+ and #$0003
+ tay
+ lda #BattlePartyChr & $FFFF
+-
+ dey
+ bmi +
+ clc
+ adc #BP_CHAR_SIZE
+ bra -
++
+ sta t4
+ lda #^BattlePartyChr
+ sta t5
+ lda 1,s
+ and #$0006
+ asl a
+ clc
+ adc #128
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #VRAM_OBJ_TILES
+ sta t6
+ ldy #4
+@row:
+ lda t6
+ sta dmaq_arg_vaddr
+ lda t4
+ sta dmaq_arg_src
+ A8
+ lda t5
+ sta dmaq_arg_src+2
+ A16
+ lda #128
+ sta dmaq_arg_len
+ jsl DmaQueueVram
+ lda t4
+ clc
+ adc #128
+ sta t4
+ lda t6
+ clc
+ adc #16*16
+ sta t6
+ dey
+ bne @row
+ plx
+ rts
+
 ; Queue portrait X's frame (3 rows of 2 tiles, 192 bytes per pose).
 MnUploadPortrait:
  .ai16
+ lda m_pt_pose,x
+ bpl +
+ jmp MnUploadBigPortrait
++
  phx
  lda m_pt_sheet,x
  asl a

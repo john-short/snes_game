@@ -237,7 +237,7 @@ MnDrawMember:
 +
  sta m_tmp+4             ; char id
  stx m_tmp+2             ; record offset
- ; portrait
+ ; portrait (32x32 battle idle frame), right of the cursor column
  lda m_pcol
  inc a
  inc a
@@ -246,18 +246,19 @@ MnDrawMember:
  asl a
  sta t0
  lda m_tmp+6
- inc a
  asl a
  asl a
  asl a
+ clc
+ adc #6
  sta t1
  ldx m_tmp+8
  lda m_tmp+4
- jsr MnSetPortrait
+ jsr MnSetPortraitBig
  ; name
  lda m_pcol
  clc
- adc #5
+ adc #6
  sta t0
  lda m_tmp+6
  sta t1
@@ -266,7 +267,7 @@ MnDrawMember:
  ; level
  lda m_pcol
  clc
- adc #13
+ adc #14
  sta t0
  lda m_tmp+6
  sta t1
@@ -293,7 +294,7 @@ MnDrawMember:
  jsr MnPrintGauge
  lda m_tmp+6
  clc
- adc #3
+ adc #4
  sta t1
  LPTR MStrLP, ptr0
  ldx m_tmp+2
@@ -302,14 +303,13 @@ MnDrawMember:
  lda chars+CHR_MLP,x
  sta m_tmp+14
  jsr MnPrintGauge
- ; status
+ ; status (under the name)
  lda m_pcol
  clc
- adc #5
+ adc #6
  sta t0
  lda m_tmp+6
- clc
- adc #4
+ inc a
  sta t1
  ldx m_tmp+2
  lda chars+CHR_HP,x
@@ -335,14 +335,14 @@ MnPrintGauge:
  .ai16
  lda m_pcol
  clc
- adc #5
+ adc #6
  sta t0
  MATTR PAL_GOLD
  jsl PrintStr
  MATTR PAL_WHITE
  lda m_pcol
  clc
- adc #8
+ adc #9
  sta t0
  lda m_tmp+12
  ldx #4
