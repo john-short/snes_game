@@ -455,8 +455,8 @@ def cave_dress(m, rnd, props):
 def gull_cave():
     rnd = random.Random(5)
     # 1: entrance from the lighthouse crack, tide pools
-    m = Map('gull_1', 'cave', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave1', flags='encall dark',
-            title='Gull Cave')
+    m = Map('gull_1', 'cave_tide', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave1', flags='encall',
+            title='Gull Cave: Tide Pools')
     blob(m, rnd, 5, 5, 3, 2)
     carve(m, rnd, [(5, 6), (10, 10), (18, 9), (24, 14), (30, 12), (34, 18), (33, 25)])
     blob(m, rnd, 18, 10, 4, 3)
@@ -476,10 +476,22 @@ def gull_cave():
     m.set(33, 27, 'floor'); m.set(34, 27, 'floor')
     m.chest(7, 22, 'tonic', 2)
     m.chest(20, 8, 'gold', 40)
+    # floor 1's identity: daylight through cracks in the roof, gulls nesting,
+    # a wrecked rowboat, and a sign that Father came this way
+    for (x, y) in ((5, 5), (17, 10), (30, 12), (32, 23)):
+        if all(m.get(x + dx, y + dy) not in ('rock',) and not str(m.get(x + dx, y + dy)).startswith('pool')
+               for dx in (0, 1) for dy in (0, 1)):
+            pic(m, 'shaft', x, y)
+    for (x, y) in ((22, 12), (9, 21), (28, 14), (36, 24)):
+        if m.get(x, y) in ('floor', 'floor2', 'floor3', 'pebbles', 'shells'):
+            m.set(x, y, 'nest')
+    pic(m, 'wreck', 34, 23)
+    m.set(11, 10, 'oilcan')
+    m.sign(11, 10, 'g_oilcan')
     m.write()
     # 2: the gull roost: a long chamber with a bridge over the pool
     m = Map('gull_2', 'cave', 44, 32, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark',
-            title='Gull Cave')
+            title='Gull Cave: Flooded Hall')
     blob(m, rnd, 5, 4, 3, 2)
     carve(m, rnd, [(4, 5), (6, 12), (14, 14)])
     blob(m, rnd, 20, 15, 9, 6)
@@ -502,10 +514,21 @@ def gull_cave():
     m.chest(20, 12, 'remedy', 1)
     m.set(23, 26, 'stones')                       # lantern shrine (heal + save)
     m.npc(23, 26, 'lantern', 'down', 'still', 'g_shrine')
+    # the flooded cut: sea water fills the passage south until the sluice on
+    # the east ledge is turned (g_sluice); g2_init re-drains it on re-entry
+    m.rect(29, 18, 3, 9, 'floor')
+    m.rect(26, 20, 3, 4, 'rock'); m.rect(32, 20, 3, 4, 'rock')
+    m.rect(29, 21, 3, 2, 'deep')
+    m.rect(19, 25, 3, 3, 'damp')                  # (20,26): the drained-floor cell copied in
+    m.reach_open = [(x, y) for x in range(29, 32) for y in (21, 22)]
+    m.sign(30, 20, 'g_cut'); m.sign(29, 20, 'g_cut'); m.sign(31, 20, 'g_cut')
+    m.set(40, 3, 'sluice')
+    m.sign(40, 3, 'g_sluice')
+    m.init = 'g2_init'
     m.write()
     # 3: approach to the Hermit King's den
-    m = Map('gull_3', 'cave', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark',
-            title='Gull Cave Depths')
+    m = Map('gull_3', 'cave_deep', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark',
+            title='Gull Cave: The Depths')
     blob(m, rnd, 20, 3, 3, 2)
     carve(m, rnd, [(20, 4), (12, 10), (10, 18), (18, 22), (28, 20), (30, 12), (24, 8)])
     blob(m, rnd, 11, 14, 4, 4)
@@ -525,7 +548,7 @@ def gull_cave():
     m.chest(24, 8, 'tonic', 3)
     m.write()
     # boss den and the way out to the dry seabed
-    m = Map('gull_boss', 'cave', 22, 24, 'rock', music='SONG_CAVE', encounters='cave_quiet',
+    m = Map('gull_boss', 'cave_deep', 22, 24, 'rock', music='SONG_CAVE', encounters='cave_quiet',
             title="Hermit King's Den")
     blob(m, rnd, 10, 4, 3, 2)
     blob(m, rnd, 10, 12, 8, 6)

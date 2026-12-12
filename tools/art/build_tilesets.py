@@ -16,6 +16,8 @@ TILESETS = [
     ('village', ts_village.build_village),
     ('interior', ts_interior.build_interior),
     ('cave', lambda out: ts_cave.build_cave('cave', 'sea', out)),
+    ('cave_tide', lambda out: ts_cave.build_cave('cave_tide', 'tide', out)),
+    ('cave_deep', lambda out: ts_cave.build_cave('cave_deep', 'deep', out)),
 ]
 FIRST_BANK = 0x98
 

@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # Chapter 1: Brindle Isle
-# Flags: WOKE NOTE RHEE_GIFT LAMP_SEEN TRAPDOOR HERMIT_DEAD JOURNAL
+# Flags: WOKE NOTE RHEE_GIFT LAMP_SEEN TRAPDOOR HERMIT_DEAD JOURNAL DRAINED
 # ---------------------------------------------------------------------------
 
 # ---- prologue (black map, player hidden) ----
@@ -262,6 +262,55 @@ script g_shrine
   choice -> no
   save
 no:
+  end
+
+script g_oilcan
+  text "A lamp-oil can, dented and dropped on its side. The brass is stamped with the lighthouse mark."
+  text "Mira: Father's. He came this way... and he dropped it in a hurry."
+  end
+
+script g_cut
+  if DRAINED -> dry
+  text "Sea water fills a cut in the rock, black and too deep to wade. Rusted chains run from it into the dark, toward the east."
+  end
+dry:
+  text "The cut has drained to wet sand. Crabs scuttle in the puddles."
+  end
+
+script g_sluice
+  if DRAINED -> done
+  text "An old iron sluice wheel, crusted with barnacles. Its chains run off to the south, toward the flooded cut."
+  ask "Turn the wheel?"
+  choice -> no
+  sfx hit
+  shake 16
+  text "Mira hauls on the spokes. The wheel groans... and gives."
+  setflag DRAINED
+  copytile 29 21 20 26
+  copytile 30 21 20 26
+  copytile 31 21 20 26
+  copytile 29 22 20 26
+  copytile 30 22 20 26
+  copytile 31 22 20 26
+  sfx heal
+  shake 24
+  text "Somewhere to the south, water roars away through the rock."
+  end
+done:
+  text "The sluice wheel is turned as far as it will go."
+no:
+  end
+
+script g2_init
+  if DRAINED -> drain
+  end
+drain:
+  copytile 29 21 20 26
+  copytile 30 21 20 26
+  copytile 31 21 20 26
+  copytile 29 22 20 26
+  copytile 30 22 20 26
+  copytile 31 22 20 26
   end
 
 script g_boss

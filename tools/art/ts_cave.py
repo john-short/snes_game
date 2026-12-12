@@ -32,7 +32,26 @@ def H(*cs):
     return [(0, 0, 0)] + [hexcol(c) for c in cs]
 
 
+def _warm(pal, hue=0.09, mix=0.55, gain=1.18, sat=1.1):
+    """Pull colours toward a warm sandy hue and brighten them (tide-pool floor)."""
+    import colorsys
+    out = [pal[0]]
+    for (r, g, b) in pal[1:]:
+        h, sv, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+        dh = ((hue - h + 0.5) % 1.0) - 0.5
+        h = (h + dh * mix) % 1.0
+        r2, g2, b2 = colorsys.hsv_to_rgb(h, min(1, sv * sat), min(1, v * gain))
+        out.append((int(r2 * 255), int(g2 * 255), int(b2 * 255)))
+    return out
+
+
 def palettes(variant):
+    if variant == 'tide':                     # floor 1: daylight through the cracks, sandy and green
+        rock, floor, water, misc, light = palettes('sea')
+        rock = _warm(rock, hue=0.25, mix=0.35, gain=1.12)
+        floor = _warm(floor, hue=0.10, mix=0.6, gain=1.22)
+        water = _warm(water, hue=0.48, mix=0.3, gain=1.15)
+        return rock, floor, water, misc, light
     if variant == 'sea':
         rock = H('#06090c', '#0c1418', '#14222a', '#1e323a', '#2c4650', '#3e5c66', '#557880',
                  '#7096 98'.replace(' ', ''), '#9cbcb8', '#cfe6de', '#d8d0bc', '#a49c8a', '#2a3a34', '#3c5444', '#0a1014')
@@ -372,6 +391,66 @@ def build_cave(name='cave', variant='sea', outdir=None):
         y = int(8 + 3 * math.sin(x * 0.6))
         vein.set(x, y, RK[2]); vein.set(x, y + 1, RK[0])
     ts.add('rock_vein', vein, attr=SOLID)
+
+    # gulls' nest: twigs, kelp and two speckled eggs
+    def nest(cv):
+        cv.ellipse(8, 10, 6.5, 4, DRIFT[0]); cv.ellipse(8, 9.5, 5, 2.8, DRIFT[1])
+        for i in range(10):
+            x = 2 + i * 1.3
+            cv.line(int(x), 7 + (i % 3), int(x) + 3, 12 - (i % 2), DRIFT[2] if i % 2 else DRIFT[0])
+        cv.ellipse(6.5, 8.5, 1.6, 1.3, BONE); cv.ellipse(10, 9, 1.6, 1.3, BONE)
+        cv.set(6, 8, F_PALE); cv.set(9, 8, F_PALE); cv.set(7, 9, SHELL[0]); cv.set(10, 10, SHELL[0])
+    prop('nest', nest, attr=SOLID, pal_out=F_OUT)
+
+    # one of Hob's lamp-oil cans, dented and dropped
+    def oilcan(cv):
+        cv.rect(4, 6, 7, 8, BRASS[0]); cv.vline(5, 6, 8, BRASS[1]); cv.set(5, 7, BRASS[3])
+        cv.rect(6, 3, 3, 3, BRASS[0]); cv.hline(6, 3, 3, BRASS[1])        # spout collar
+        cv.line(9, 4, 12, 2, BRASS[1])                                      # spout
+        cv.set(9, 9, RUST); cv.set(10, 10, RUST); cv.set(8, 10, M_OUT)    # dent
+        cv.ellipse(12, 13, 2.5, 1.2, BOTTLE)                               # spilled oil
+    prop('oilcan', oilcan)
+
+    # sluice wheel on an iron post: drains the flooded cut on floor 2
+    def sluice(cv):
+        cv.rect(7, 9, 2, 6, IRON[0])
+        cv.ellipse(8, 7, 5.5, 5.5, IRON[1]); cv.ellipse(8, 7, 3.5, 3.5, 0)
+        for (dx, dy) in ((0, -5), (0, 5), (-5, 0), (5, 0), (-3, -3), (3, 3), (-3, 3), (3, -3)):
+            cv.line(8, 7, 8 + dx, 7 + dy, IRON[1])
+        cv.ellipse(8, 7, 1.2, 1.2, IRON[2]); cv.set(5, 3, IRON[2]); cv.set(4, 5, IRON[2])
+        cv.set(11, 11, FLAME[0]); cv.set(12, 10, FLAME[0])                 # rust bloom
+    prop('sluice', sluice, pal_out=P(5, 1))
+
+    # daylight falling through a crack in the roof (2x2 overlay of light)
+    sh = Canvas(32, 32)
+    for y in range(32):
+        for x in range(32):
+            d = ((x - 15.5) / 14) ** 2 + ((y - 16) / 11) ** 2
+            if d < 1:
+                k = 4 if d < 0.25 else 3 if d < 0.55 else 2
+                if d < 0.55 or K.bayer(x, y) > (d - 0.55) / 0.45:
+                    if (x + y) % 2 == 0 or d < 0.25:
+                        sh.px[y][x] = DAY[k]
+    ts.add_picture('shaft', sh, attrs=['..', '..'], base='floor')
+
+    # a rowboat wrecked on the cave floor (3x2), staved in, ribs showing
+    wk = Canvas(48, 32)
+    for x in range(4, 44):
+        t = (x - 24) / 20
+        top = int(9 + 6 * t * t)
+        bot = int(26 - 4 * t * t)
+        for y in range(top, bot):
+            wk.set(x, y, DRIFT[1] if y < top + 3 else DRIFT[0] if y > bot - 4 else DRIFT[1])
+        wk.set(x, top, DRIFT[2])
+    for x in range(10, 40, 5):                 # ribs
+        t = (x - 24) / 20
+        wk.vline(x, int(10 + 6 * t * t), 12, DRIFT[2])
+    for (x, y) in ((22, 14), (23, 15), (25, 15), (26, 16), (24, 17), (21, 16)):   # the hole
+        wk.set(x, y, F_OUT)
+    wk.rect(22, 15, 4, 2, F_OUT)
+    wk.line(30, 6, 44, 2, DRIFT[0]); wk.line(30, 7, 44, 3, DRIFT[2])          # broken oar
+    wk.outline(F_OUT)
+    ts.add_picture('wreck', wk, attrs=['###', '###'], base='floor')
 
     # the Hermit King's hoard (3x2): bottles, bells, lanterns, glinting brass
     hd = Canvas(48, 32)

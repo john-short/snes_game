@@ -6,7 +6,8 @@ A chest counts as reachable only from an adjacent walkable cell; a sign or
 NPC also across one cell (shopkeepers behind counters, signs on walls). Run by tools/build.py after mapc;
 exits non-zero listing what is cut off.
 
-Maps can opt out of single points with  '# reach: skip x y'  comments.
+Maps can opt out of single points with  '# reach: skip x y'  comments, and
+mark cells that a puzzle opens up (drained water...) with '# reach: open x y'.
 """
 import glob
 import os
@@ -45,13 +46,19 @@ def main():
     for n in names:
         s = srcs[n]
         skip = set()
+        opened = set()
         for line in open(os.path.join(ROOT, 'assets', 'maps', f'{n}.map')):
+            if line.startswith('# reach: open'):          # cells a puzzle makes walkable
+                x, y = line.split()[3:5]
+                opened.add((int(x), int(y)))
             if line.startswith('# reach: skip'):
                 x, y = line.split()[3:5]
                 skip.add((int(x), int(y)))
         if not lands[n]:
             continue
         g = [row[:] for row in nav.grid(n)]
+        for (ox, oy) in opened:
+            g[oy][ox] = False
         h, w = len(g), len(g[0])
         objs = []
         for key in ('chests', 'signs', 'npcs'):
