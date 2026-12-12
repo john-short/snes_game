@@ -589,9 +589,7 @@ ScreenFlash:
  jsl WaitFrame
  jsl WaitFrame
  jsl WaitFrame
- stz cgadsub_shadow
- lda #$E0
- sta coldata_shadow
+ jsl LightRestore
  jsl WaitFrame
  plp
  rtl

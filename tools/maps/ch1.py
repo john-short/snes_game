@@ -453,7 +453,7 @@ def cave_dress(m, rnd, props):
 def gull_cave():
     rnd = random.Random(5)
     # 1: entrance from the lighthouse crack, tide pools
-    m = Map('gull_1', 'cave', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall',
+    m = Map('gull_1', 'cave', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark',
             title='Gull Cave')
     blob(m, rnd, 5, 5, 3, 2)
     carve(m, rnd, [(5, 6), (10, 10), (18, 9), (24, 14), (30, 12), (34, 18), (33, 25)])
@@ -476,7 +476,7 @@ def gull_cave():
     m.chest(20, 8, 'gold', 40)
     m.write()
     # 2: the gull roost: a long chamber with a bridge over the pool
-    m = Map('gull_2', 'cave', 44, 32, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall',
+    m = Map('gull_2', 'cave', 44, 32, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark',
             title='Gull Cave')
     blob(m, rnd, 5, 4, 3, 2)
     carve(m, rnd, [(4, 5), (6, 12), (14, 14)])
@@ -502,7 +502,7 @@ def gull_cave():
     m.npc(23, 26, 'lantern', 'down', 'still', 'g_shrine')
     m.write()
     # 3: approach to the Hermit King's den
-    m = Map('gull_3', 'cave', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall',
+    m = Map('gull_3', 'cave', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark',
             title='Gull Cave Depths')
     blob(m, rnd, 20, 3, 3, 2)
     carve(m, rnd, [(20, 4), (12, 10), (10, 18), (18, 22), (28, 20), (30, 12), (24, 8)])

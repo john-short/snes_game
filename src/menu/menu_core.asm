@@ -14,7 +14,9 @@ MnBegin:
  sta m_pitch
  A8
  lda #$F0
- sta hdmaen_shadow       ; window gradient
+ sta hdmaen_shadow       ; window gradient (lantern light off)
+ stz cgwsel_shadow
+ stz cgadsub_shadow
  A16
  stz m_empty
  lda #2
@@ -68,6 +70,7 @@ MnEnd:
  jsl SprPalRefresh
  ldx #0
  jsl ActorRepalette
+ jsl LightRestore
  jsl WaitFrame
  A8
  lda #$09

@@ -3,7 +3,7 @@ tileset: cave
 music: SONG_CAVE
 encounters: gullcave
 name: Gull Cave
-flags: encall
+flags: encall dark
 legend:
   . rock
   , floor

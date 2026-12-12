@@ -118,6 +118,10 @@ Nmi:
  sta CGADSUB
  lda coldata_shadow
  sta COLDATA
+ lda light_ptr
+ sta $4332
+ lda light_ptr+1
+ sta $4333
  lda hdmaen_shadow
  sta HDMAEN
  lda mosaic_shadow
@@ -266,6 +270,12 @@ DmaQueueCommon:
 WaitFrame:
  php
  A8
+ lda hdmaen_shadow
+ and #$08
+ beq +
+ jsl LightBuild          ; lantern light follows the player
+ A8
++
  lda #$01
  sta nmi_ready
 -

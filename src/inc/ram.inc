@@ -61,6 +61,14 @@ dmaq_bytes:    .res 2     ; bytes queued this frame
 oam_index:     .res 2     ; next free OAM slot * 4
 fade_target:   .res 1
 fade_step:     .res 1
+light_ptr:     .res 2     ; HDMA ch3 table address (lantern light), set by LightBuild
+light_buf:     .res 2     ; current light buffer offset (0 / $200)
+light_cx:      .res 2     ; LightBuild scratch (runs inside WaitFrame, so no t0-t7)
+light_cy:      .res 2
+light_fl:      .res 2
+light_line:    .res 2
+light_hw:      .res 2
+light_l:       .res 2
 .endv
 
 ; OAM shadow (544 bytes)

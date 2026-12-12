@@ -74,6 +74,7 @@ FieldEnterMap:
  jsl DrawFullScreen
  jsl Bg3Clear
  jsl DrawActors
+ jsl LightRestore
  ; music
  lda map_music
  beq +
@@ -717,6 +718,7 @@ BattleExitToField:
  beq +
  jsl SpcPlaySong
 +
+ jsl LightRestore
  jsl FadeIn
  plp
  rtl
