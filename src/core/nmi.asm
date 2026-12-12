@@ -1,0 +1,311 @@
+; ---------------------------------------------------------------------------
+; NMI handler, frame sync, DMA queue, joypad.
+; ---------------------------------------------------------------------------
+
+NmiVector:
+ jml Nmi             ; jump into FastROM bank
+Nmi:
+ rep #$30
+ .ai16
+ pha
+ phx
+ phy
+ phb
+ phd
+ lda #$0000
+ tcd
+ SETDB $80
+ A8
+ lda RDNMI           ; acknowledge
+ lda nmi_ready
+ bne @upload
+ jmp @done
+@upload:
+ lda #$80
+ sta INIDISP         ; force blank during uploads (we are in vblank anyway)
+
+ ; ---- OAM ----
+ stz OAMADDL
+ stz OAMADDH
+ lda #$00            ; 1 reg write once
+ sta DMAP0
+ lda #<OAMDATA
+ sta BBAD0
+ ldx #oam_buf
+ stx A1T0L
+ stz A1B0
+ ldx #544
+ stx DAS0L
+ lda #$01
+ sta MDMAEN
+
+ ; ---- palette ----
+ lda pal_dirty
+ beq @nopal
+ stz pal_dirty
+ stz CGADD
+ lda #$02            ; 1 reg write twice
+ sta DMAP0
+ lda #<CGDATA
+ sta BBAD0
+ ldx #pal_buf
+ stx A1T0L
+ stz A1B0
+ ldx #512
+ stx DAS0L
+ lda #$01
+ sta MDMAEN
+@nopal:
+
+ ; ---- BG3 tilemap shadow ----
+ lda bg3_dirty
+ beq @nobg3
+ stz bg3_dirty
+ lda #$80
+ sta VMAIN
+ ldx #VRAM_BG3_MAP
+ stx VMADDL
+ lda #$01            ; 2 regs write once
+ sta DMAP0
+ lda #<VMDATAL
+ sta BBAD0
+ ldx #bg3_buf & $ffff
+ stx A1T0L
+ lda #^bg3_buf
+ sta A1B0
+ ldx #2048
+ stx DAS0L
+ lda #$01
+ sta MDMAEN
+@nobg3:
+
+ ; ---- general DMA queue ----
+ jsr DmaQueueFlush
+
+ ; ---- scroll + display registers ----
+ lda bg1_hofs
+ sta BG1HOFS
+ lda bg1_hofs+1
+ sta BG1HOFS
+ lda bg1_vofs
+ sta BG1VOFS
+ lda bg1_vofs+1
+ sta BG1VOFS
+ lda bg2_hofs
+ sta BG2HOFS
+ lda bg2_hofs+1
+ sta BG2HOFS
+ lda bg2_vofs
+ sta BG2VOFS
+ lda bg2_vofs+1
+ sta BG2VOFS
+ lda bg3_hofs
+ sta BG3HOFS
+ lda bg3_hofs+1
+ sta BG3HOFS
+ lda bg3_vofs
+ sta BG3VOFS
+ lda bg3_vofs+1
+ sta BG3VOFS
+ lda tm_shadow
+ sta TM
+ lda ts_shadow
+ sta TS
+ lda cgwsel_shadow
+ sta CGWSEL
+ lda cgadsub_shadow
+ sta CGADSUB
+ lda coldata_shadow
+ sta COLDATA
+ lda inidisp_shadow
+ sta INIDISP
+ stz nmi_ready
+@done:
+ A16
+ inc frame_count
+ rep #$30
+ pld
+ plb
+ ply
+ plx
+ pla
+ rti
+
+; ---------------------------------------------------------------------------
+; DMA queue entry layout (8 bytes):
+;   +0 vram word address (2)   +2 source address (3)   +5 length (2)   +7 flags
+; flags: 0 = VRAM (inc 1 word), 1 = CGRAM (vaddr low byte = colour index)
+; ---------------------------------------------------------------------------
+DmaQueueFlush:
+ .a8
+ .i16
+ lda dmaq_count
+ bne @go
+ rts
+@go:
+ lda #$80
+ sta VMAIN
+ ldx #$0000
+@loop:
+ lda dmaq+7,x
+ bne @cgram
+ lda #$01
+ sta DMAP0
+ lda #<VMDATAL
+ sta BBAD0
+ ldy dmaq+0,x
+ sty VMADDL
+ bra @common
+@cgram:
+ lda #$02
+ sta DMAP0
+ lda #<CGDATA
+ sta BBAD0
+ lda dmaq+0,x
+ sta CGADD
+@common:
+ ldy dmaq+2,x
+ sty A1T0L
+ lda dmaq+4,x
+ sta A1B0
+ ldy dmaq+5,x
+ sty DAS0L
+ lda #$01
+ sta MDMAEN
+ A16
+ txa
+ clc
+ adc #8
+ tax
+ A8
+ dec dmaq_count
+ bne @loop
+ stz dmaq_count
+ A16
+ stz dmaq_bytes
+ A8
+ rts
+
+; Queue VRAM upload. Args in dmaq_arg_vaddr, dmaq_arg_src (24-bit), dmaq_arg_len.
+; Blocks (waits a frame) when the queue is full or over the per-frame byte budget.
+DMA_BUDGET = 4096
+DmaQueueVram:
+ php
+ AI16
+ lda #$0000
+ bra DmaQueueCommon
+; Queue CGRAM upload: dmaq_arg_vaddr = first colour index.
+DmaQueueCgram:
+ php
+ AI16
+ lda #$0001
+DmaQueueCommon:
+ .ai16
+ pha
+@retry:
+ lda dmaq_count
+ and #$00FF
+ cmp #DMAQ_MAX
+ bcs @wait
+ lda dmaq_bytes
+ clc
+ adc dmaq_arg_len
+ cmp #DMA_BUDGET+1
+ bcc @ok
+ lda dmaq_count            ; allow one oversize transfer if queue empty
+ and #$00FF
+ beq @ok
+@wait:
+ jsl WaitFrame
+ bra @retry
+@ok:
+ lda dmaq_bytes
+ clc
+ adc dmaq_arg_len
+ sta dmaq_bytes
+ lda dmaq_count
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ tax
+ lda dmaq_arg_vaddr
+ sta dmaq+0,x
+ lda dmaq_arg_src
+ sta dmaq+2,x
+ lda dmaq_arg_src+1
+ sta dmaq+3,x
+ lda dmaq_arg_len
+ sta dmaq+5,x
+ pla
+ A8
+ sta dmaq+7,x
+ inc dmaq_count
+ plp
+ rtl
+
+; ---------------------------------------------------------------------------
+; WaitFrame: hand the frame to NMI, wait for it, then read the joypad.
+; ---------------------------------------------------------------------------
+WaitFrame:
+ php
+ A8
+ lda #$01
+ sta nmi_ready
+-
+ wai
+ lda nmi_ready
+ bne -
+ ; wait for auto-joypad read to finish
+-
+ lda HVBJOY
+ and #$01
+ bne -
+ A16
+ lda JOY1L
+ sta pad_held
+ eor pad_prev
+ and pad_held
+ sta pad_pressed
+ sta pad_repeat
+ lda pad_held
+ sta pad_prev
+ ; auto-repeat for direction keys: 16 frame delay then every 4 frames
+ A8
+ lda pad_held+1
+ and #$0F
+ beq @norep
+ lda pad_pressed+1
+ and #$0F
+ beq @held
+ lda #16
+ sta pad_rep_timer
+ bra @repdone
+@held:
+ dec pad_rep_timer
+ bne @repdone
+ lda #4
+ sta pad_rep_timer
+ lda pad_held+1
+ and #$0F
+ ora pad_repeat+1
+ sta pad_repeat+1
+ bra @repdone
+@norep:
+ stz pad_rep_timer
+@repdone:
+ plp
+ rtl
+
+; Wait A frames (A 8-bit count in A on entry, any size)
+WaitFrames:
+ php
+ AI16
+ and #$00FF
+ tax
+-
+ jsl WaitFrame
+ dex
+ bne -
+ plp
+ rtl

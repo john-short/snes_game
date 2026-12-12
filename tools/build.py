@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Build the game: generate assets into build/, assemble, fix checksum."""
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+B = os.path.join(ROOT, 'build')
+PY = sys.executable
+
+
+def run(*args):
+    r = subprocess.run(args, cwd=ROOT)
+    if r.returncode:
+        sys.exit(r.returncode)
+
+
+def main():
+    os.makedirs(os.path.join(B, 'gfx'), exist_ok=True)
+    run(PY, 'tools/art/font.py', 'build/gfx/font.chr')
+    run(PY, 'tools/asm/asm.py', 'src/main.asm', '-o', 'build/lantern.sfc', '--size', '2M',
+        '--fix-checksum', '--sym', 'build/lantern.sym', '--list', 'build/lantern.lst',
+        '-I', 'build', '-I', 'src')
+    print('built build/lantern.sfc')
+
+
+if __name__ == '__main__':
+    main()
