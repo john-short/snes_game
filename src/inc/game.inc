@@ -69,6 +69,7 @@ warp_map:      .res 2
 warp_x:        .res 2
 warp_y:        .res 2
 warp_dir:      .res 2
+spawn_left:    .res 2
 script_ram_end:
 .endv
 .assert script_ram_end <= $1000, "script RAM overflows into save RAM"

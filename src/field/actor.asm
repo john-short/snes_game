@@ -35,6 +35,7 @@ ActorsClear:
 ActorSpawn:
  php
  AI16
+ phy
  sta actor_gfx,x
  lda t0
  sta actor_tx,x
@@ -80,6 +81,7 @@ ActorSpawn:
  xba
  sta actor_pal,x       ; attribute in high byte
  jsr ActorSetFrame
+ ply
  plp
  rtl
 

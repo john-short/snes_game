@@ -111,7 +111,7 @@ SpawnMapNpcs:
  sta ptr2+1
  lda [ptr2]
  and #$00FF
- sta t5                ; count
+ sta spawn_left
  beq @done
  ldy #1
  ldx #2                ; actor index*2
@@ -146,11 +146,11 @@ SpawnMapNpcs:
  iny
  lda [ptr2],y
  and #$00FF
- sta t7                ; mtype
+ pha                   ; mtype
  iny
  lda t6
  jsl ActorSpawn
- lda t7
+ pla
  sta actor_mtype,x
  lda t4
  sta actor_cond,x
@@ -171,7 +171,7 @@ SpawnMapNpcs:
 @nextnpc:
  cpx #NUM_ACTORS*2
  bcs @done
- dec t5
+ dec spawn_left
  bne @npc
 @done:
  plp

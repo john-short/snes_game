@@ -248,13 +248,14 @@ class Compiler:
         for name, idx in self.flags.items():
             lines.append(f'F_{name} = {idx}')
         for i, (name, _) in enumerate(self.scripts):
-            lines.append(f'SCR_{name} = {i}')
+            lines.append(f"SCR_{name} = {i + 1}")
         bank = 0xB8
         lines.append(f'.org ${bank:02X}8000')
         lines.append('ScriptTable:')
+        lines.append(' .dl 0                ; id 0 = no script')
         for name, _ in self.scripts:
             lines.append(f' .dl Scr_{name}')
-        used = 3 * len(self.scripts)
+        used = 3 * len(self.scripts) + 3
         for name, items in self.scripts:
             sz = self.size(items) + 1
             if used + sz > 0x8000:

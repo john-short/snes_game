@@ -68,10 +68,9 @@ other:
  bra +
  nop
 +
- bra --
---
+ bra -
  nop
-""".replace('--\n nop', 'nop'))
+""")
         # - at 8000; dex; bne -(8000); bra +(8006); nop; + at 8006: bra -- -> two back? only one '-' exists
         self.assertEqual(out[:6], bytes([0xCA, 0xD0, 0xFD, 0x80, 0x01, 0xEA]))
 
@@ -84,6 +83,18 @@ other:
  bra -
 """)
         self.assertEqual(out, bytes([0xEA, 0x80, 0xFD, 0x80, 0xFC]))
+
+    def test_anonymous_mixed(self):
+        # '-' must skip over intervening '+' labels
+        out, _ = asm(""".org $8000
+-
+ beq +
+ nop
++
+ inx
+ bne -
+""")
+        self.assertEqual(out, bytes([0xF0, 0x01, 0xEA, 0xE8, 0xD0, 0xFA]))
 
     def test_constants(self):
         out, syms = asm("""FOO = $2100
