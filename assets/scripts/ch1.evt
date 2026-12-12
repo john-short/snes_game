@@ -216,6 +216,17 @@ shove:
   text "Mira: Father took the lamp oil. He went down there."
   end
 
+script l_shrine
+  text "The keepers' shrine lamp. Father tops it up every dusk, and it is still burning."
+  heal
+  sfx heal
+  text "Mira's tiredness lifts in the warm light."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
 # ---- Gull Cave ----
 script g_shrine
   text "A lantern shrine. Its little flame still burns, though every other light has died."

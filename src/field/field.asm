@@ -75,6 +75,7 @@ FieldEnterMap:
  jsl Bg3Clear
  jsl DrawActors
  jsl LightRestore
+ jsr CheckpointSave
  ; music
  lda map_music
  beq +
@@ -722,6 +723,26 @@ BattleExitToField:
  jsl FadeIn
  plp
  rtl
+
+; Remember the game state as the player enters a map, so that "Try Again"
+; on the game-over screen can restart from this map's entrance.
+CheckpointSave:
+ .ai16
+ phb
+ ldx #save_start
+ ldy #CHECKPOINT & $FFFF
+ lda #save_end - save_start - 1
+ mvn $00, $7E
+ plb
+ lda map_id
+ sta.l CHECKPOINT + save_map - save_start
+ lda warp_x
+ sta.l CHECKPOINT + save_x - save_start
+ lda warp_y
+ sta.l CHECKPOINT + save_y - save_start
+ lda warp_dir
+ sta.l CHECKPOINT + save_dir - save_start
+ rts
 
 ; After each step: count down to a random encounter from the map's group.
 CheckEncounter:

@@ -374,6 +374,7 @@ def lighthouse_maps():
     m.warp(11, 4, 'lh_stair', 7, 8, 'up')
     m.warp(3, 8, 'gull_1', 4, 4, 'down')
     m.npc(3, 8, 'crates', 'down', 'still', 'l_crates', 'unless TRAPDOOR')
+    m.npc(9, 9, 'lantern', 'down', 'still', 'l_shrine')   # keepers' shrine: heal + save before the cave
     m.write()
     # stair room: the keeper's bunk and logbook
     m, dx = interior('lh_stair', 15, 13, 'Lighthouse', exit_to=None, door_x=7,

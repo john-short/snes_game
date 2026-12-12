@@ -105,6 +105,8 @@ chars:         .res 4*64   ; character records (see CHR_* offsets)
 save_end:
 .endv
 .assert save_end <= $1800, "save RAM too large"
+CHECKPOINT = $7E3800              ; copy of save_start..save_end taken on each map entry (Try Again)
+.assert save_end - save_start <= $800, "checkpoint buffer too small"
 
 
 ; tables loaded with the tileset ($7E4000+)

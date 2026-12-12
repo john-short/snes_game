@@ -438,20 +438,18 @@ GameOver:
  dec a
  bne -
  jsr TitleCheckSaves
+ ; options: 0 Try Again (from this map's entrance), 1 Continue (a save), 2 To Title
  MATTR PAL_WHITE | FONT_CLEAR
- MPRINT MStrTryAgain, 12, 18
+ MPRINT MStrRetry, 12, 18
  lda m_tmp+10
  bne +
  MATTR PAL_GREY | FONT_CLEAR
 +
  MPRINT MStrContinue, 12, 20
+ MATTR PAL_WHITE | FONT_CLEAR
+ MPRINT MStrTryAgain, 12, 22
  MATTR PAL_WHITE
  stz m_main
- lda m_tmp+10
- beq +
- lda #1
- sta m_main
-+
  stz m_mcur
  lda #PAL_WHITE | FONT_CLEAR
  sta m_curattr
@@ -466,12 +464,28 @@ GameOver:
  jsr MnCursor
  jsr GoFrame
  lda pad_repeat
- bit #PAD_UP | PAD_DOWN
- beq +
- lda m_tmp+10
- beq @loop
+ bit #PAD_DOWN
+ beq @up
  lda m_main
- eor #1
+ inc a
+ cmp #3
+ bcc +
+ lda #0
++
+ jsr @skipdead_dn
+ sta m_main
+ jsr MnSfxCursor
+ bra @loop
+@up:
+ lda pad_repeat
+ bit #PAD_UP
+ beq +
+ lda m_main
+ dec a
+ bpl ++
+ lda #2
+++
+ jsr @skipdead_up
  sta m_main
  jsr MnSfxCursor
  bra @loop
@@ -481,6 +495,10 @@ GameOver:
  beq @loop
  jsr MnSfxConfirm
  lda m_main
+ bne +
+ jmp GoRetry
++
+ cmp #2
  bne +
  jml TitleScreen
 +
@@ -494,6 +512,47 @@ GameOver:
  bcc +
  jml GameOver
 +
+ lda #SONG_NONE
+ jsl SpcPlaySong
+ jsl FadeOut
+ lda save_x
+ sta t0
+ lda save_y
+ sta t1
+ lda save_dir
+ sta t2
+ lda save_map
+ jml EnterFieldFresh
+
+;  "Continue" is skipped when there is no save file.
+@skipdead_dn:
+ cmp #1
+ bne +
+ ldx m_tmp+10
+ bne +
+ lda #2
++
+ rts
+@skipdead_up:
+ cmp #1
+ bne +
+ ldx m_tmp+10
+ bne +
+ lda #0
++
+ rts
+
+; Try Again: restore the game state saved when the current map was entered,
+; heal the party and enter that map again.
+GoRetry:
+ .ai16
+ phb
+ ldx #CHECKPOINT & $FFFF
+ ldy #save_start
+ lda #save_end - save_start - 1
+ mvn $7E, $00
+ plb
+ jsl PartyHealAll
  lda #SONG_NONE
  jsl SpcPlaySong
  jsl FadeOut
@@ -598,5 +657,6 @@ MStrPress: .db "Press Start", 0
 MStrNewGame: .db "New Game", 0
 MStrContinue: .db "Continue", 0
 MStrTryAgain: .db "To Title", 0
+MStrRetry:    .db "Try Again", 0
 MStrGameOver1: .db "The lantern gutters out.", 0
 MStrGameOver2: .db "Somewhere, the tide forgets.", 0
