@@ -31,6 +31,7 @@ class Tileset:
         self.metatiles = {}
         self.order = []
         self.terrains = {}
+        self.bases = {}
         self.lookup = {tuple([0] * 64): 0}
         self.chr = bytearray(32)
 
@@ -54,12 +55,22 @@ class Tileset:
         self.chr += data
         return entries
 
-    def add(self, name, lower, upper=None, attr=0, upper_pri=True, lower_pri=False):
+    def add(self, name, lower, upper=None, attr=0, upper_pri=True, lower_pri=False, base=None):
         if name in self.metatiles:
             raise ValueError(f'duplicate metatile {name}')
         lo = self._entries(lower, lower_pri)
         up = self._entries(upper, upper_pri) if upper is not None else [0, 0, 0, 0]
         self.metatiles[name] = [lo, up, attr]
+        # An object drawn over a plain ground metatile (or a terrain's interior)
+        # is an *overlay*: the map compiler replaces its ground with whatever
+        # terrain surrounds it, auto-tiled, so objects never cut holes in it.
+        if upper is not None and not upper_pri and base is None:
+            for other, (olo, oup, _) in self.metatiles.items():
+                if other != name and olo == lo and not any(oup):
+                    base = other
+                    break
+        if base:
+            self.bases[name] = base
         self.order.append((name, lower, upper))
         return name
 
@@ -87,7 +98,7 @@ class Tileset:
         base = os.path.join(outdir, f'ts_{self.name}')
         open(base + '.chr', 'wb').write(self.chr)
         open(base + '.pal', 'wb').write(pal)
-        json.dump({'metatiles': self.metatiles, 'terrains': self.terrains},
+        json.dump({'metatiles': self.metatiles, 'terrains': self.terrains, 'bases': self.bases},
                   open(base + '.json', 'w'))
         return ntiles
 

@@ -54,9 +54,8 @@ class Nav:
                 if v and '|' in v:
                     opts = v.split('|')
                     row[x] = opts[((x * 73856093) ^ (y * 19349663)) % 97 % len(opts)]
-        g = mapc.apply_faces(g, tsd)
-        mtd = tsd['metatiles']
-        solid = [[bool(mtd.get(v, [0, 0, 1])[2] & BLOCK) for v in row] for row in g]
+        cells = mapc.cell_grid(name, g, tsd)
+        solid = [[bool(c[2] & BLOCK) for c in row] for row in cells]
         self._cache[name] = solid
         return solid
 

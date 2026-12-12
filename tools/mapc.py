@@ -136,6 +136,7 @@ JOINS = {
     'water': {'water', 'sea', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h'},
     'sea': {'sea', 'water', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h'},
     'path': {'path', 'door', 'porch', 'stairs'},
+    'mud': {'mud', 'mud2', 'mud3', 'pier', 'pier_h'},
 }
 
 QUADS = ((0, -1, -1, 0), (1, -1, 1, 0), (2, 1, -1, 0), (3, 1, 1, 0))  # (index, dy, dx)
@@ -161,22 +162,74 @@ def apply_faces(grid, ts_data):
     return out
 
 
-def build_cells(name, grid, ts_data):
+def resolve_overlays(grid, ts_data):
+    """Overlay objects (tileset 'bases') stand on whatever ground surrounds them.
+    Returns (ground, objects): ground has every overlay cell replaced by the
+    most common ground among its neighbours (falling back to the object's own
+    base); objects maps (x, y) -> overlay metatile name."""
+    bases = ts_data.get('bases', {})
     mtd = ts_data['metatiles']
     terr = ts_data['terrains']
     h, w = len(grid), len(grid[0])
-    table = []
-    index = {}
-    data = bytearray()
+    ground = [row[:] for row in grid]
+    objects = {}
+    todo = []
+    for y in range(h):
+        for x in range(w):
+            if grid[y][x] in bases:
+                objects[(x, y)] = grid[y][x]
+                ground[y][x] = None
+                todo.append((x, y))
+
+    def is_ground(nm):
+        if nm is None:
+            return False
+        if nm in terr:
+            return True
+        m = mtd.get(nm)
+        return m is not None and not any(m[1]) and not (m[2] & 1)
+
+    while todo:
+        left = []
+        for (x, y) in todo:
+            votes = {}
+            for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < w and 0 <= ny < h and is_ground(ground[ny][nx]):
+                    g = ground[ny][nx]
+                    votes[g] = votes.get(g, 0) + (2 if g in terr else 1)
+            if votes:
+                own = bases[objects[(x, y)]]
+                best = max(votes.items(), key=lambda kv: (kv[1], kv[0] == own))[0]
+                ground[y][x] = best
+            else:
+                left.append((x, y))
+        if len(left) == len(todo):
+            for (x, y) in left:
+                ground[y][x] = bases[objects[(x, y)]]
+            break
+        todo = left
+    return ground, objects
+
+
+def cell_grid(name, grid, ts_data):
+    """Final (lower4, upper4, attr) per cell after overlays, faces and auto-tiling."""
+    mtd = ts_data['metatiles']
+    terr = ts_data['terrains']
+    ground, objects = resolve_overlays(grid, ts_data)
+    ground = apply_faces(ground, ts_data)
+    h, w = len(ground), len(ground[0])
 
     def same(t, x, y):
         if not (0 <= x < w and 0 <= y < h):
             return True
-        return grid[y][x] in JOINS.get(t, {t})
+        return ground[y][x] in JOINS.get(t, {t})
 
+    out = []
     for y in range(h):
+        row = []
         for x in range(w):
-            nm = grid[y][x]
+            nm = ground[y][x]
             if nm in terr:
                 t = terr[nm]
                 lo = []
@@ -193,12 +246,26 @@ def build_cells(name, grid, ts_data):
                     else:
                         case = 'outer'
                     lo.append(t[case][qi])
-                key = (tuple(lo), (0, 0, 0, 0), t['attr'])
+                up, at = [0, 0, 0, 0], t['attr']
             elif nm in mtd:
                 lo, up, at = mtd[nm]
-                key = (tuple(lo), tuple(up), at)
             else:
                 raise MapError(f'{name}: unknown metatile {nm!r}')
+            ob = objects.get((x, y))
+            if ob:
+                _, up, oat = mtd[ob]
+                at = oat | (at & ~0x1F & 0xFF)
+            row.append((tuple(lo), tuple(up), at))
+        out.append(row)
+    return out
+
+
+def build_cells(name, grid, ts_data):
+    table = []
+    index = {}
+    data = bytearray()
+    for row in cell_grid(name, grid, ts_data):
+        for key in row:
             if key not in index:
                 index[key] = len(table)
                 table.append((list(key[0]), list(key[1]), key[2]))
@@ -233,7 +300,6 @@ def compile_map(path, autotile=None):
             if grid[y][x] is None:
                 ch = rows[y][x] if x < len(rows[y]) else ' '
                 raise MapError(f'{name}: no legend for {ch!r} at {x},{y}')
-    grid = apply_faces(grid, ts_data)
     data, mts = build_cells(name, grid, ts_data)
     packed = rle(bytes(data))
     assert unrle(packed, w * h) == bytes(data)

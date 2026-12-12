@@ -81,26 +81,21 @@ def build_village(outdir=None):
     stacked = bot_l.copy()
     ts.add('tree_top_over', stacked, upper=top, attr=SOLID)
     # bush
-    bush = Canvas(16, 16)
-    bush.blit(grass_t, 0, 0)
     b = Canvas(16, 16)
     b.ellipse(7.5, 9, 7, 6, P(2, 3))
     b.ellipse(6, 8, 4, 3, P(2, 4))
     b.ellipse(5, 7, 1.5, 1.2, P(2, 5))
     b.set(10, 9, P(2, 11)); b.set(4, 11, P(2, 11)); b.set(11, 12, P(2, 11))
     b.outline(P(2, 1))
-    bush.blit(b, 0, 0)
-    ts.add('bush', bush, attr=SOLID)
+    ts.add('bush', grass_t, upper=b, attr=SOLID, upper_pri=False, base='grass')
     # rock
-    rock = grass_t.copy()
     r = Canvas(16, 16)
     r.ellipse(7.5, 9.5, 6.5, 5, P(2, 13))
     r.ellipse(6, 8, 3.5, 2.5, P(2, 14))
     for x in range(3, 13):
         r.set(x, 13, P(2, 12))
     r.outline(P(2, 1))
-    rock.blit(r, 0, 0)
-    ts.add('rock', rock, attr=SOLID)
+    ts.add('rock', grass_t, upper=r, attr=SOLID, upper_pri=False, base='grass')
 
     # ---- buildings ----
     O = P(3, 1)
@@ -373,20 +368,21 @@ def add_harbour(ts, grass):
     ts.add_terrain('mud', TQ(mud, msand, edge_col=M[0], depth=1, radius=3))
     ts.add('mud2', mud_tex(5))
     ts.add('mud3', mud_tex(9))
-    puddle = mud_tex(13)
+    # flat details are overlays on whatever mud surrounds them
+    puddle = Canvas(16, 16)
     puddle.ellipse(8, 9, 5, 3, P(6, 6)); puddle.ellipse(7, 8, 2, 1, P(6, 15))
-    ts.add('puddle', puddle)
-    debris = mud_tex(17)
+    ts.add('puddle', mud, upper=puddle, upper_pri=False, base='mud')
+    debris = Canvas(16, 16)
     for (x, y) in ((4, 4), (11, 10)):
         debris.ellipse(x, y, 1.6, 1.1, P(6, 13)); debris.set(x, y - 1, P(6, 14))
     for y in range(6, 14):
         debris.set(6 + (y % 3 == 0), y, P(6, 12))
-    ts.add('mud_debris', debris)
+    ts.add('mud_debris', mud, upper=debris, upper_pri=False, base='mud')
     # stranded fish (flavour)
-    fish = mud_tex(21)
+    fish = Canvas(16, 16)
     fish.ellipse(8, 9, 3.5, 1.5, P(6, 15)); fish.set(4, 8, P(6, 15)); fish.set(4, 10, P(6, 15))
     fish.set(10, 9, P(6, 1))
-    ts.add('mud_fish', fish)
+    ts.add('mud_fish', mud, upper=fish, upper_pri=False, base='mud')
 
     # ---- beached boats: 48 x 32 picture -> 3 x 2 metatiles over mud ----
     WD = [P(6, 8), P(6, 9), P(6, 10), P(6, 11)]
@@ -424,11 +420,9 @@ def add_harbour(ts, grass):
     ts.add('pier', dk)
     dkh = T.planks([P(6, 8), P(6, 9), P(6, 10)], vertical=False, seed=6)
     ts.add('pier_h', dkh)
-    pst = mud.copy()
     pz = Canvas(16, 16)
     pz.ellipse(7.5, 8, 3.5, 3.5, P(6, 9)); pz.ellipse(7, 7, 2, 2, P(6, 10)); pz.outline(P(6, 1))
-    pst.blit(pz, 0, 0)
-    ts.add('pier_post', pst, attr=SOLID)
+    ts.add('pier_post', mud, upper=pz, attr=SOLID, upper_pri=False, base='mud')
     # chapel bell (upper over roof) and a stone cross marker
     bell = Canvas(16, 16)
     bell.rect(3, 1, 10, 2, P(5, 9)); bell.ellipse(7.5, 8, 4, 5, P(5, 11)); bell.ellipse(6.5, 7, 1.5, 3, P(5, 12))
