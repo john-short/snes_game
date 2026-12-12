@@ -1,0 +1,142 @@
+# LANTERN SEA — Design Document
+
+An original turn-based role-playing game for the Super Nintendo, built from
+scratch: own assembler, own audio and graphics tools, own engine, own content.
+
+## 1. Pitch
+
+The Lantern Sea is an archipelago whose tides are kept by the **Deep Clock**, an
+ancient machine sleeping under the seabed. Each island keeps a lantern tower whose
+light "winds" the Clock. One night every lantern goes dark at once, the tide stops
+coming in, and the sea begins to drain away, exposing the drowned ruins of the
+people who built the Clock.
+
+Mira Tolle, a lighthouse keeper's daughter, wakes to find her father gone and the
+harbour mud-dry. She sets out across the newly exposed seabed to find him and to
+learn why the lights went out.
+
+Tone: warm, melancholy, adventurous. Small-town people, big strange machines.
+
+## 2. Genre & core loop
+
+* Top-down exploration (towns, dungeons, world map of drained seabed and islands).
+* Random encounters in dungeons and on the world map; turn-based side-view battles.
+* Party of up to 3 active members out of 4 recruitable characters.
+* Progression: levels, equipment (weapon / armour / charm), learned **Arts**
+  (skills costing LP, "lantern points"), consumable items, shops, inns.
+* Story told through NPC dialogue and scripted events.
+* Save anywhere on the world map and at lantern shrines inside dungeons (SRAM, 3 slots).
+
+Target length: 4–6 hours for a first playthrough.
+
+## 3. Characters
+
+| Name | Role | Battle style |
+|------|------|-------------|
+| **Mira Tolle** (17) | Keeper's daughter, protagonist | Sword + Lantern Arts (light/heal) |
+| **Osk Varr** (30s) | Salvage diver, gruff, kind | Harpoon, high HP, "Undertow" physical Arts |
+| **Pell Quine** (15) | Runaway Academy student | Weak body, elemental Arts (fire/frost/storm) |
+| **Tamsin Hale** (28) | Admiralty officer who defects | Fast, flintlock + support Arts (buff/debuff) |
+
+Antagonist: **Admiral Corvane**, who believes the Deep Clock is slowly devouring the
+world's starlight and has darkened the lanterns to starve it. He is half right: the
+Clock is failing, and its keeper-intelligence, **the Warden**, has begun drawing on
+living light to sustain itself. Corvane's plan would stop the Clock, and with it
+every tide and season forever.
+
+Supporting cast: Hob Tolle (Mira's father), Aunt Rhee (innkeeper, Brindle),
+Archivist Solenne (Veil Academy), Captain Durrow (Port Gallow), the Tidewives
+(a cult that welcomes the drying sea).
+
+## 4. Story outline (chapters)
+
+1. **Brindle Isle** — Tutorial. The light dies, Father is gone. Explore the village,
+   then Gull Cave behind the lighthouse (first dungeon). Find Father's journal: he
+   went to the Sunken Abbey.
+2. **The Dry Flats & Port Gallow** — Cross the exposed seabed (world map). Port
+   Gallow is in chaos, ships beached. Meet Osk, who knows the way to the Abbey.
+3. **Sunken Abbey** — Dungeon. Tidewife cultists. Boss: the Abbess's Bellwraith.
+   Learn the lanterns were snuffed deliberately, with Admiralty seals on the gear.
+4. **Veil Academy** — Island city of scholars. Pell joins after the party helps
+   him escape the Proctors. Archive Tower dungeon reveals the Deep Clock's story.
+5. **Fort Corvane** — Infiltrate the Admiralty fortress. Tamsin, disillusioned,
+   frees the party. Father is held here; he escapes with the party but is wounded.
+   Corvane's plan is revealed.
+6. **The Five Towers** — Relight the lantern towers across the drained sea (Ember
+   Reef, Frost Spire, Gale Rock, Mire Light, Glass Tower). Each is a themed dungeon
+   with a boss. The order is partly open.
+7. **The Seabed Gate** — With the towers relit, the Gate under Brindle opens.
+   Corvane confronts the party; after the battle he understands the Warden is the
+   true danger and sacrifices his flagship's light to open the way.
+8. **The Deep Clock** — Final dungeon. The Warden. Ending: Mira chooses to become
+   the new keeper's light for one night so the Clock can reset; the tide returns.
+   Epilogue across all towns.
+
+## 5. Cartridge configuration
+
+* **LoROM + FastROM** (map mode `$30`), 3.58 MHz ROM access.
+* **2 MB ROM** (16 Mbit, 64 banks of 32 KB), header size byte `$0B`. Can grow to 4 MB.
+* **8 KB battery-backed SRAM** (`$70:0000`), type `$02` (ROM+RAM+battery).
+* NTSC, region code `$01`.
+* No co-processor: the game doesn't need one, and staying on the base hardware keeps
+  the toolchain and emulator setup simple.
+
+## 6. Technical design
+
+### Video
+* Mode 1: BG1 and BG2 4bpp (field: ground / overlay; battle: enemies / backdrop),
+  BG3 2bpp (text boxes, menus, HUD) with high priority.
+* Sprites 4bpp, 8x8/16x16 small/large (field) and 16x16/32x32 (battle).
+* Field maps built from 16x16 metatiles. Maps up to 128x128 metatiles. Scrolling
+  streams one row/column of tilemap into VRAM per frame through a DMA queue.
+* NMI handler: OAM DMA, queued VRAM/CGRAM DMA transfers, scroll registers.
+
+### Engine layout (65816 assembly)
+* `boot` — reset, hardware init, clear memory, FastROM switch.
+* `nmi` / `dma queue` — vblank transfers.
+* `input` — joypad auto-read, pressed/held/repeat.
+* `field` — map loading, scrolling, player/NPC actors, collision, triggers.
+* `script` — event bytecode interpreter (dialogue, flags, movement, battles, shops).
+* `text` — window drawing, 8x8 font, dictionary-compressed strings.
+* `menu` — party status, items, equipment, Arts, save/load.
+* `battle` — formations, turn order, actions, damage, AI, rewards, level-ups.
+* `audio` — 65816-side upload of SPC program and song data, command ports.
+* `save` — SRAM slots with checksums.
+
+### Audio (SPC-700)
+* Custom sound driver written in SPC-700 assembly: 8 voices, 6 for music and 2 for
+  sound effects, a sequence format with notes, rests, instruments, volume, pan,
+  vibrato, loops, tempo.
+* Instruments are synthesized in Python (additive, FM-like and noise techniques),
+  rendered to WAV, then encoded by my BRR encoder.
+* Songs are written in an MML-like text format and compiled by my tool.
+
+### Toolchain (written for this project, Python 3)
+* `tools/asm` — multi-pass assembler for 65816 and SPC-700 (labels, local labels,
+  expressions, macros, includes, incbin, banks, size-tracking directives).
+* `tools/brr.py` — WAV/PCM to BRR encoder with filter search and loop support.
+* `tools/gfx.py` — PNG to 2/4/8bpp tiles + palettes, dedup with flips, tilemaps.
+* `tools/text.py` — dialogue compiler with dictionary compression.
+* `tools/mml.py` — music compiler.
+* `tools/script.py` — event script compiler.
+* `tools/maps.py` — map compiler from text-authored maps.
+* `tools/art/` — pixel art authored as text grids plus procedural generators.
+* `tools/emu/` — headless emulator harness (libretro core driven from Python):
+  run N frames, scripted input, screenshots, memory dumps. Used by tests.
+
+### Emulator for testing
+Snes9x (libretro core) driven headlessly from Python via ctypes. bsnes (libretro)
+is kept as a second, cycle-accurate reference for timing-sensitive checks.
+
+## 7. Milestones
+
+1. Design doc (this).
+2. Toolchain + unit tests: assembler (both CPUs), BRR, gfx; headless emulator harness.
+3. Boot to a coloured screen, text on screen, input test.
+4. Sound driver plays a tone, then a song.
+5. Field engine: scrolling map, player walks, collisions, NPCs, dialogue.
+6. Script VM, warps, flags; Brindle Isle playable.
+7. Battle system; Gull Cave playable with a boss. Menus, items, save.
+8. Content chapters 2–5.
+9. Content chapters 6–8, ending.
+10. Balancing, polish, full automated playthrough test.
