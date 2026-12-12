@@ -5,41 +5,55 @@ encounters: ENC_NONE
 name: Lighthouse
 legend:
   . void
-  , side_l
-  : wallcap
-  ; side_r
-  ! swall_hi
-  = swall_win
-  + swall_pic
-  * swall_lo
-  % stone
-  & bedr_top
-  @ stairs_up
-  $ bedr_bot
-  ? stool
-  / table_l
-  \ table_r
-  | shelf_top
-  - shelf_bot
-  _ stairs_down
-  ~ wall_bot
+  , sside_l
+  : sdg_l0
+  ; swallcap
+  ! sdg_r0
+  = sside_r
+  + sdg_l1
+  * swall_hi
+  % swin
+  & chart
+  @ sdg_r1
+  $ sdg_l2
+  ? swall_lo
+  / sdg_r2
+  \ sdg_l3
+  | bedr_top
+  - trunk
+  _ stone_sh
+  ~ stairs_up
+  ^ sdg_r3
+  < stone
+  > bedr_bot
+  ( stool
+  ) desk
+  [ candles
+  ] bucket
+  { crate
+  } stairs_down
+  0 sdg_bl
+  1 sdg_br
+  2 swall_bot_l
+  3 swall_bot
+  4 swall_bot_r
 map:
   ...............
-  .,:::::::::::;.
-  .,!!=!!!!+!!!;.
-  .,***********;.
-  .,%&%%%%%%%%@;.
-  .,%$%%%%%%%%%;.
-  .,%%%%%%?/\%%;.
-  .,%%%%%%%%%%%;.
-  .,%%|%%%%%%%%;.
-  .,%%-%%_%%%%%;.
-  .,%%%%%%%%%%%;.
-  .,%%%%%%%%%%%;.
-  .~~~~~~~~~~~~~.
+  .,:;;;;;;;;;!=.
+  .,+*%***&*%*@=.
+  .,$?????????/=.
+  .,\|-______~^=.
+  .,<><<<<<<<<<=.
+  .,<<<<<<<()[<=.
+  .,<<<<<<<<<<<=.
+  .,<<<<<<<<<<<=.
+  .,<]{<<}<<<<<=.
+  .,<<<<<<<<<<<=.
+  .,0<<<<<<<<<1=.
+  .2333333333334.
 warps:
-  7 9 lh_base 12 5 down
-  12 4 lh_lamp 7 8 up
+  7 9 lh_base 11 5 down
+  11 4 lh_lamp 7 8 up
 signs:
   10 6 l_logbook
 chests:

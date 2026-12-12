@@ -9,45 +9,59 @@ legend:
   : wallcap
   ; side_r
   ! wall_hi
-  = wall_win
-  + wall_shelf
-  * wall_pic
-  % wall_lo
-  & floor
-  @ fire_l
-  $ fire_r
-  ? shelf_top
-  / stairs_up
-  \ shelf_bot
-  | table_l
-  - table_meal
-  _ table_r
-  ~ pot
-  ^ chair
-  < barrel
-  > sacks
-  ( plant
-  ) rug
-  [ mat
-  ] wall_bot
-  { doorway
+  = hearth_0_0
+  + hearth_1_0
+  * herbs
+  % pans
+  & win
+  @ clock
+  $ pegs
+  ? wall_lo
+  / hearth_0_1
+  \ hearth_1_1
+  | jars
+  - shelf_top
+  _ floor_sh
+  ~ shelf_bot
+  ^ wstairs_up
+  < floor
+  > basket
+  ( rug
+  ) stool
+  [ floor_lit
+  ] pot
+  { table_l
+  } table_meal
+  0 table_r
+  1 chair
+  2 barrel
+  3 sacks
+  4 plant
+  5 bucket
+  6 crate
+  7 mat
+  8 wall_bot_l
+  9 wall_bot
+  a doorway
+  b wall_bot_r
 map:
   ...............
   .,:::::::::::;.
-  .,!=!+!!*!!=!;.
-  .,%%%%%%%%%%%;.
-  .,&@$&&&&?&&/;.
-  .,&&&&&&&\&&&;.
-  .,&&&|-_&&&&~;.
-  .,&&&^&^&&&&&;.
-  .,&&&&&&&&&<>;.
-  .,&(&))))&&&&;.
-  .,&&&&&&&&&&&;.
-  .,&&&&&[&&&&&;.
-  .]]]]]]{]]]]]].
+  .,!=+*!%!&!@$;.
+  .,?/\?|??-???;.
+  .,_______~__^;.
+  .,<><<<<<<<<<;.
+  .,<<(()(([<<];.
+  .,<<({}0(<<<<;.
+  .,<<(1(1(<<<<;.
+  .,<<<<<<<<<23;.
+  .,<4<<<<<<<56;.
+  .,<<<<<7<<<<<;.
+  .899999a99999b.
 warps:
   7 12 brindle 7 8 down
   12 4 tolle_2f 12 5 down
 signs:
   9 4 h_shelf
-  3 4 h_hearth
+  3 3 h_hearth
+  4 3 h_hearth

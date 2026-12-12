@@ -205,23 +205,29 @@ def resolve_overlays(grid, ts_data):
                 todo.append((x, y))
     canon = ts_data.get('canon', {})
 
-    def is_ground(nm):
+    def solid(nm):
+        return bool((terr[nm]['attr'] if nm in terr else mtd[nm][2]) & 1)
+
+    def is_ground(nm, want_solid):
+        # plain cells (no upper layer) of the same kind as the object's base:
+        # floor objects stand on floors, wall decorations hang on walls
         if nm is None:
             return False
         if nm in terr:
-            return True
+            return not terr[nm].get('upper') and solid(nm) == want_solid
         m = mtd.get(nm)
-        return m is not None and not any(m[1]) and not (m[2] & 1)
+        return m is not None and not any(m[1]) and solid(nm) == want_solid
 
     while todo:
         left = []
         for (x, y) in todo:
             votes = {}
+            ws = solid(bases[objects[(x, y)]])
             for dx, dy in ((0, 1), (0, -1), (1, 0), (-1, 0)):
                 nx, ny = x + dx, y + dy
-                if 0 <= nx < w and 0 <= ny < h and is_ground(ground[ny][nx]):
+                if 0 <= nx < w and 0 <= ny < h and is_ground(ground[ny][nx], ws):
                     g = canon.get(ground[ny][nx], ground[ny][nx])
-                    votes[g] = votes.get(g, 0) + (2 if g in terr else 1)
+                    votes[g] = votes.get(g, 0) + (2 if g in terr else 1) * (3 if dy == 0 else 2)
             if votes:
                 own = bases[objects[(x, y)]]
                 best = max(votes.items(), key=lambda kv: (kv[1], kv[0] == own))[0]

@@ -5,36 +5,50 @@ encounters: ENC_NONE
 name: Lamp Room
 legend:
   . void
-  , side_l
-  : wallcap
-  ; side_r
-  ! swall_night
+  , gside_l
+  : night_t
+  ; gside_r
+  ! night
   = swall_lo
-  + stone
-  * lensx_tl
-  % lensx_tr
-  & lensx_bl
-  @ lensx_br
-  $ rail_s
-  ? stairs_down
-  / wall_bot
+  + stone_sh
+  * oilcans
+  % rail_v
+  & lensx_0_0
+  @ lensx_1_0
+  $ lensx_2_0
+  ? bucket
+  / stone
+  \ lensx_0_1
+  | lensx_1_1
+  - lensx_2_1
+  _ lensx_0_2
+  ~ lensx_1_2
+  ^ lensx_2_2
+  < rail_bl
+  > rail_h
+  ( rail_br
+  ) stairs_down
+  [ swall_bot_l
+  ] swall_bot
+  { swall_bot_r
 map:
   ...............
   .,:::::::::::;.
   .,!!!!!!!!!!!;.
   .,===========;.
-  .,++++*%+++++;.
-  .,++++&@+++++;.
-  .,+++++++++++;.
-  .,+$$+++++$$+;.
-  .,+++++++++++;.
-  .,+++++?+++++;.
-  ./////////////.
+  .,+*+%&@$%+?+;.
+  .,///%\|-%///;.
+  .,///%_~^%///;.
+  .,///<>/>(///;.
+  .,///////////;.
+  .,/////)/////;.
+  .[]]]]]]]]]]]{.
   ...............
 warps:
-  7 9 lh_stair 12 5 down
+  7 9 lh_stair 11 5 down
 triggers:
   7 7 l_lamp_scene unless LAMP_SEEN
 signs:
-  6 5 l_lens
-  7 5 l_lens
+  6 6 l_lens
+  7 6 l_lens
+  8 6 l_lens

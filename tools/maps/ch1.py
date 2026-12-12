@@ -238,15 +238,15 @@ def brindle():
 # Interiors
 # ---------------------------------------------------------------------------
 def interior(name, w, h, title, music='SONG_HOME', exit_to=None, door_x=None, rw=None, rh=None,
-             wall='wall', floor='floor', door=True):
+             wall='wall', floor='floor', door=True, round_=False):
     """Single room: floor area at (2,4) of size rw x rh; door in the bottom wall."""
     m = Map(name, 'interior', w, h, 'void', music=music, title=title)
     rw = rw or w - 4
     rh = rh or h - 5
-    room(m, 2, 4, rw, rh, floor=floor, wall=wall)
+    room(m, 2, 4, rw, rh, floor=floor, wall=wall, round_=round_)
     dx = door_x if door_x is not None else 2 + rw // 2
     if door:
-        m.set(dx, 4 + rh, 'doorway')
+        m.set(dx, 4 + rh, ('s' if wall.startswith('s') else '') + 'doorway')
         m.set(dx, 3 + rh, 'mat')
     if exit_to:
         dest, ex, ey = exit_to
@@ -255,136 +255,153 @@ def interior(name, w, h, title, music='SONG_HOME', exit_to=None, door_x=None, rw
 
 
 def tolle_house():
-    # ground floor: kitchen and hearth
+    # ground floor: hearth, kitchen corner, family table
     m, dx = interior('tolle_1f', 15, 13, "Tolle House", exit_to=out('tolle_1f'), door_x=7)
-    m.set(3, 2, 'wall_win'); m.set(11, 2, 'wall_win')
-    m.set(5, 2, 'wall_shelf'); m.set(8, 2, 'wall_pic')
-    m.set(3, 4, 'fire_l'); m.set(4, 4, 'fire_r')
-    m.set(9, 4, 'shelf_top'); m.set(9, 5, 'shelf_bot')
-    m.set(12, 4, 'stairs_up')
-    m.block(5, 6, [['table_l', 'table_meal', 'table_r']])
-    m.set(5, 7, 'chair'); m.set(7, 7, 'chair')
-    m.set(11, 8, 'barrel'); m.set(12, 8, 'sacks')
-    m.set(3, 9, 'plant'); m.set(12, 6, 'pot')
-    m.rect(5, 9, 4, 1, 'rug')
+    pic(m, 'hearth', 3, 2)
+    m.set(5, 2, 'herbs'); m.set(6, 3, 'jars'); m.set(7, 2, 'pans')
+    m.set(9, 2, 'win'); m.set(11, 2, 'clock'); m.set(12, 2, 'pegs')
+    m.set(9, 3, 'shelf_top'); m.set(9, 4, 'shelf_bot')
+    m.set(12, 4, 'wstairs_up')
+    m.rect(4, 6, 5, 3, 'rug')
+    m.block(5, 7, [['table_l', 'table_meal', 'table_r']])
+    m.set(5, 8, 'chair'); m.set(7, 8, 'chair'); m.set(6, 6, 'stool')
+    m.set(11, 9, 'barrel'); m.set(12, 9, 'sacks'); m.set(12, 10, 'crate'); m.set(11, 10, 'bucket')
+    m.set(3, 10, 'plant'); m.set(12, 6, 'pot'); m.set(3, 5, 'basket')
+    m.set(9, 6, 'floor_lit')
     m.warp(12, 4, 'tolle_2f', 12, 5, 'down')
     m.sign(9, 4, 'h_shelf')
-    m.sign(3, 4, 'h_hearth')
+    m.sign(3, 3, 'h_hearth'); m.sign(4, 3, 'h_hearth')
     m.write()
-    # upper floor: Mira's room and Father's room
+    # upper floor: Mira's corner (left) and Father's (right)
     m = Map('tolle_2f', 'interior', 15, 13, 'void', music='SONG_HOME', title='Tolle House')
     room(m, 2, 4, 11, 7)
-    m.set(7, 2, 'wall_win'); m.set(3, 2, 'wall_pic'); m.set(10, 2, 'wall_shelf')
-    m.set(7, 4, 'shelf_top'); m.set(7, 5, 'shelf_bot')   # bookcase between the beds
-    m.set(12, 4, 'stairs_down')
-    # Mira's bed (left), Father's desk and bed (right)
+    m.set(4, 2, 'pic'); m.set(7, 2, 'win'); m.set(10, 2, 'chart'); m.set(11, 3, 'jars')
+    m.set(12, 4, 'wstairs_down')
     m.set(3, 4, 'bed_top'); m.set(3, 5, 'bed_bot')
-    m.set(5, 4, 'dresser'); m.set(4, 8, 'plant')
+    m.set(4, 4, 'dresser_shells'); m.set(5, 3, 'wardrobe_top'); m.set(5, 4, 'wardrobe_bot')
+    m.set(7, 3, 'shelf_top'); m.set(7, 4, 'shelf_bot')
     m.set(9, 4, 'bedr_top'); m.set(9, 5, 'bedr_bot')
-    m.set(10, 4, 'table'); m.set(11, 4, 'chair')
-    m.set(11, 8, 'crate'); m.rect(4, 7, 3, 2, 'rug')
+    m.set(10, 4, 'desk'); m.set(11, 4, 'chair')
+    m.rect(4, 7, 3, 2, 'rug'); m.set(3, 9, 'plant')
+    m.set(11, 9, 'trunk'); m.set(12, 9, 'crate'); m.set(8, 9, 'lamp')
+    m.set(7, 6, 'floor_lit')
     m.warp(12, 4, 'tolle_1f', 12, 5, 'down')
     m.sign(10, 4, 'h_father_desk')
-    m.sign(5, 4, 'h_dresser')
+    m.sign(4, 4, 'h_dresser')
     m.init = 'h_wake'
     m.write()
 
 
 def small_interiors():
-    # inn (Aunt Rhee)
-    m, dx = interior('inn', 15, 13, 'Brindle Inn', exit_to=out('inn'), door_x=7)
-    m.set(3, 2, 'wall_win'); m.set(11, 2, 'wall_win'); m.set(7, 2, 'wall_pic')
-    m.block(3, 5, [['counter_l', 'counter', 'counter_r']])
-    m.set(3, 4, 'shelf_top'); m.set(5, 4, 'pot')
-    for bx in (9, 11):
+    # inn (Aunt Rhee): dark panelling, bar with taps, a hearth, two guest beds
+    m, dx = interior('inn', 15, 13, 'Brindle Inn', exit_to=out('inn'), door_x=7, wall='wallp', floor='floord')
+    m.set(3, 3, 'jars'); m.set(4, 2, 'wlamp'); m.set(5, 2, 'win')
+    pic(m, 'hearth', 7, 2)
+    m.set(10, 2, 'pic'); m.set(12, 2, 'win'); m.set(11, 2, 'wlamp')
+    m.block(3, 5, [['counter_l', 'counter_taps', 'counter_r']])
+    m.set(3, 4, 'keg'); m.set(5, 4, 'keg')
+    for bx in (10, 12):
         m.set(bx, 4, 'bed_top'); m.set(bx, 5, 'bed_bot')
-    m.set(10, 4, 'lamp')
-    m.block(9, 8, [['table_l', 'table_r']]); m.set(11, 8, 'stool')
-    m.set(3, 9, 'plant'); m.set(12, 9, 'barrel')
+    m.set(11, 4, 'lamp')
+    m.rect(6, 7, 5, 3, 'rug')
+    m.set(8, 8, 'table_mugs'); m.set(7, 8, 'stool'); m.set(9, 8, 'stool')
+    m.set(3, 8, 'table_meal'); m.set(3, 9, 'bench')
+    m.set(3, 10, 'plant'); m.set(12, 10, 'barrel'); m.set(12, 9, 'keg'); m.set(11, 10, 'crate')
     m.npc(4, 4, 'rhee', 'down', 'still', 'i_rhee')
     m.npc(10, 9, 'sailor', 'left', 'still', 'i_sailor')
     m.write()
-    # Bram's general store
-    m, dx = interior('shop', 13, 12, "Bram's Store", exit_to=out('shop'), door_x=6, music='SONG_HOME')
-    m.set(3, 2, 'wall_shelf'); m.set(5, 2, 'wall_shelf'); m.set(9, 2, 'wall_win')
-    m.block(3, 6, [['counter_l', 'counter_goods', 'counter_goods', 'counter_r']])
-    m.set(3, 4, 'shelf_top'); m.set(4, 4, 'shelf_top'); m.set(3, 5, 'shelf_bot'); m.set(4, 5, 'shelf_bot')
+    # Bram's general store: shelves of goods behind the counter
+    m, dx = interior('shop', 13, 12, "Bram's Store", exit_to=out('shop'), door_x=6, music='SONG_HOME',
+                     floor='floord')
+    m.set(3, 3, 'goods'); m.set(4, 3, 'goods'); m.set(5, 3, 'goods')
+    m.set(6, 2, 'clock'); m.set(8, 2, 'rods'); m.set(9, 2, 'win'); m.set(10, 2, 'nets')
+    m.block(3, 6, [['counter_l', 'counter_goods', 'counter_scale', 'counter_r']])
+    m.set(3, 4, 'sacks')
     m.set(9, 4, 'barrel'); m.set(10, 4, 'crate'); m.set(10, 5, 'sacks')
-    m.set(9, 8, 'pot'); m.set(3, 8, 'plant')
+    m.set(10, 8, 'fishbox'); m.set(9, 9, 'rope'); m.set(3, 9, 'oilcans'); m.set(3, 8, 'lobster_pot')
+    m.set(10, 9, 'bucket')
     m.npc(5, 5, 'villager_m', 'down', 'still', 's_bram')
     m.write()
-    # chapel
+    # chapel: cool stone, stained glass, pews either side of the runner
     m, dx = interior('chapel', 15, 14, 'Chapel of the Tides', exit_to=out('chapel'), door_x=7,
-                     wall='swall', floor='stone', music='SONG_HOME')
-    m.set(4, 2, 'swall_win'); m.set(10, 2, 'swall_win'); m.set(7, 2, 'swall_pic')
-    m.set(7, 4, 'altar')
-    m.set(5, 4, 'lamp'); m.set(9, 4, 'lamp')
-    for py in (6, 8):
-        for px in (3, 4, 5, 9, 10, 11):
-            m.set(px, py, 'pew')
-    m.rect(7, 5, 1, 6, 'rug')
+                     wall='swall', floor='tile', music='SONG_HOME')
+    pic(m, 'arch', 4, 1); pic(m, 'arch', 10, 1)
+    m.set(7, 2, 'banner'); m.set(3, 2, 'swin'); m.set(11, 3, 'jars')
+    pic(m, 'altar', 6, 4)
+    m.set(5, 4, 'candles'); m.set(9, 4, 'candles')
+    m.rect(7, 5, 1, 7, 'runner')
+    for py in (7, 9):
+        m.block(3, py, [['pew_l', 'pew', 'pew_r']])
+        m.block(9, py, [['pew_l', 'pew', 'pew_r']])
+    m.set(3, 11, 'plant'); m.set(11, 11, 'plant')
     m.npc(8, 5, 'tidewife', 'down', 'still', 'c_keeper')
-    m.npc(4, 9, 'villager_f', 'up', 'still', 'c_mourner')
+    m.npc(4, 10, 'villager_f', 'up', 'still', 'c_mourner')
     m.sign(7, 4, 'c_altar')
     m.write()
-    # two villager houses
-    m, dx = interior('house_a', 13, 12, 'Fisher House', exit_to=out('house_a'), door_x=6)
-    m.set(3, 2, 'wall_nets'); m.set(9, 2, 'wall_win')
+    # the fisher's house: whitewash and blue trim, nets and rods
+    m, dx = interior('house_a', 13, 12, 'Fisher House', exit_to=out('house_a'), door_x=6, wall='wallw')
+    m.set(3, 2, 'nets'); m.set(5, 2, 'rods'); m.set(9, 2, 'win'); m.set(7, 3, 'jars')
     m.set(3, 4, 'bed_top'); m.set(3, 5, 'bed_bot')
     m.block(7, 5, [['table_l', 'table_r']]); m.set(9, 5, 'chair')
-    m.set(10, 4, 'barrel'); m.set(10, 8, 'crate'); m.set(3, 8, 'pot')
+    m.set(10, 4, 'barrel'); m.set(10, 8, 'crate'); m.set(3, 8, 'lobster_pot'); m.set(3, 9, 'fishbox')
+    m.set(10, 9, 'rope')
     m.npc(8, 7, 'villager_m2', 'left', 'still', 'a_fisher_wife')
     m.chest(4, 4, 'lamp_oil', 1)
     m.write()
+    # the weaver's house: loom, wheel, yarn, a tapestry
     m, dx = interior('house_b', 13, 12, 'Weaver House', exit_to=out('house_b'), door_x=6)
-    m.set(5, 2, 'wall_pic'); m.set(9, 2, 'wall_win')
-    m.set(9, 4, 'bed_top'); m.set(9, 5, 'bed_bot'); m.set(10, 4, 'bed_top'); m.set(10, 5, 'bed_bot')
-    m.set(3, 4, 'dresser'); m.set(4, 4, 'shelf_top'); m.set(4, 5, 'shelf_bot')
-    m.block(4, 7, [['table_l', 'table_r']])
-    m.set(10, 8, 'plant')
+    m.set(4, 2, 'tapestry'); m.set(6, 2, 'tapestry'); m.set(9, 2, 'win')
+    m.set(9, 4, 'bed_top'); m.set(9, 5, 'bed_bot'); m.set(10, 4, 'bedr_top'); m.set(10, 5, 'bedr_bot')
+    pic(m, 'loom', 3, 4)
+    m.set(5, 5, 'basket'); m.set(3, 8, 'wheel')
+    m.block(5, 8, [['table_l', 'table_r']])
+    m.set(10, 8, 'plant'); m.set(10, 9, 'basket')
     m.npc(6, 7, 'villager_f2', 'down', 'wander', 'b_weaver')
-    m.npc(8, 8, 'child', 'up', 'still', 'b_weaver_kid')
+    m.npc(8, 9, 'child', 'up', 'still', 'b_weaver_kid')
     m.write()
 
 
 def lighthouse_maps():
-    # base: storeroom, stair up; a crack opens to the cave after the lamp-room scene
+    # base: round storeroom; a crack opens to the cave after the lamp-room scene
     m, dx = interior('lh_base', 15, 13, 'Lighthouse', exit_to=out('lh_base'), door_x=7,
-                     wall='swall', floor='stone', music='SONG_LIGHTHOUSE')
-    m.set(4, 2, 'swall_win'); m.set(10, 2, 'swall_shelf')
-    m.set(12, 4, 'stairs_up')
-    m.set(3, 4, 'barrel'); m.set(4, 4, 'barrel'); m.set(3, 5, 'crate')
-    m.set(10, 4, 'sacks'); m.set(11, 8, 'lamp')
+                     wall='swall', floor='stone', music='SONG_LIGHTHOUSE', round_=True)
+    m.set(4, 2, 'swin'); m.set(10, 2, 'swin'); m.set(7, 3, 'jars')
+    m.set(11, 4, 'stairs_up')
+    m.set(3, 5, 'barrel'); m.set(4, 4, 'barrel'); m.set(3, 6, 'crate')
+    m.set(9, 4, 'sacks'); m.set(10, 4, 'oilcans'); m.set(11, 9, 'lamp'); m.set(4, 10, 'rope')
     m.set(3, 8, 'stairs_down')                # hidden until the floor gives way
-    m.warp(12, 4, 'lh_stair', 7, 8, 'up')
+    m.warp(11, 4, 'lh_stair', 7, 8, 'up')
     m.warp(3, 8, 'gull_1', 4, 4, 'down')
     m.npc(3, 8, 'crates', 'down', 'still', 'l_crates', 'unless TRAPDOOR')
     m.write()
-    # stair room: spiral landing with the keeper's bunk
+    # stair room: the keeper's bunk and logbook
     m, dx = interior('lh_stair', 15, 13, 'Lighthouse', exit_to=None, door_x=7,
-                     wall='swall', floor='stone', music='SONG_LIGHTHOUSE', door=False)
-    m.set(7, 9, 'stairs_down'); m.set(7, 8, 'stone')
-    m.set(12, 4, 'stairs_up')
-    m.set(4, 2, 'swall_win'); m.set(9, 2, 'swall_pic')
-    m.set(3, 4, 'bedr_top'); m.set(3, 5, 'bedr_bot')
-    m.block(9, 6, [['table_l', 'table_r']]); m.set(8, 6, 'stool')
-    m.set(4, 8, 'shelf_top'); m.set(4, 9, 'shelf_bot')
-    m.warp(7, 9, 'lh_base', 12, 5, 'down')
-    m.warp(12, 4, 'lh_lamp', 7, 8, 'up')
+                     wall='swall', floor='stone', music='SONG_LIGHTHOUSE', door=False, round_=True)
+    m.set(7, 9, 'stairs_down')
+    m.set(11, 4, 'stairs_up')
+    m.set(4, 2, 'swin'); m.set(8, 2, 'chart'); m.set(10, 2, 'swin')
+    m.set(3, 4, 'bedr_top'); m.set(3, 5, 'bedr_bot'); m.set(4, 4, 'trunk')
+    m.set(10, 6, 'desk'); m.set(9, 6, 'stool'); m.set(11, 6, 'candles')
+    m.set(4, 9, 'crate'); m.set(3, 9, 'bucket')
+    m.warp(7, 9, 'lh_base', 11, 5, 'down')
+    m.warp(11, 4, 'lh_lamp', 7, 8, 'up')
     m.chest(11, 8, 'remedy', 1)
     m.sign(10, 6, 'l_logbook')
     m.write()
-    # lamp room: the great lens
+    # lamp room: glass all round, the great lens on its pedestal, brass rail
     m = Map('lh_lamp', 'interior', 15, 12, 'void', music='SONG_LIGHTHOUSE', title='Lamp Room')
     room(m, 2, 4, 11, 6, floor='stone', wall='swall')
-    for x in range(2, 13):
-        m.set(x, 2, 'swall_night')
-    m.block(6, 4, [['lensx_tl', 'lensx_tr'], ['lensx_bl', 'lensx_br']])
+    m.hline(2, 1, 11, 'night_t'); m.hline(2, 2, 11, 'night')
+    m.vline(1, 1, 9, 'gside_l'); m.vline(13, 1, 9, 'gside_r')
+    pic(m, 'lensx', 6, 4)
+    m.vline(5, 4, 3, 'rail_v'); m.vline(9, 4, 3, 'rail_v')
+    m.set(5, 7, 'rail_bl'); m.set(6, 7, 'rail_h'); m.set(8, 7, 'rail_h'); m.set(9, 7, 'rail_br')
     m.set(7, 9, 'stairs_down')
-    m.hline(3, 7, 2, 'rail_s'); m.hline(10, 7, 2, 'rail_s')
-    m.warp(7, 9, 'lh_stair', 12, 5, 'down')
+    m.set(3, 4, 'oilcans'); m.set(11, 4, 'bucket')
+    m.warp(7, 9, 'lh_stair', 11, 5, 'down')
     m.trigger(7, 7, 'l_lamp_scene', 'unless LAMP_SEEN')
-    m.sign(6, 5, 'l_lens'); m.sign(7, 5, 'l_lens')
+    for x in (6, 7, 8):
+        m.sign(x, 6, 'l_lens')
     m.write()
 
 

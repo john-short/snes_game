@@ -9,36 +9,44 @@ legend:
   : wallcap
   ; side_r
   ! wall_hi
-  = wall_pic
-  + wall_win
+  = tapestry
+  + win
   * wall_lo
-  % floor
-  & dresser
-  @ shelf_top
+  % floor_sh
+  & loom_0_0
+  @ loom_1_0
   $ bed_top
-  ? shelf_bot
-  / bed_bot
-  \ table_l
-  | table_r
-  - plant
-  _ mat
-  ~ wall_bot
-  ^ doorway
+  ? bedr_top
+  / floor
+  \ loom_0_1
+  | loom_1_1
+  - basket
+  _ bed_bot
+  ~ bedr_bot
+  ^ wheel
+  < table_l
+  > table_r
+  ( plant
+  ) mat
+  [ wall_bot_l
+  ] wall_bot
+  { doorway
+  } wall_bot_r
 map:
   .............
   .,:::::::::;.
-  .,!!!=!!!+!;.
+  .,!!=!=!!+!;.
   .,*********;.
-  .,%&@%%%%$$;.
-  .,%%?%%%%//;.
-  .,%%%%%%%%%;.
-  .,%%\|%%%%%;.
-  .,%%%%%%%%-;.
-  .,%%%%%%%%%;.
-  .,%%%%_%%%%;.
-  .~~~~~^~~~~~.
+  .,%&@%%%%$?;.
+  .,/\|-///_~;.
+  .,/////////;.
+  .,/////////;.
+  .,/^/<>///(;.
+  .,////////-;.
+  .,////)////;.
+  .[]]]]{]]]]}.
 npcs:
   6 7 villager_f2 down wander b_weaver
-  8 8 child up still b_weaver_kid
+  8 9 child up still b_weaver_kid
 warps:
   6 11 brindle 14 18 down

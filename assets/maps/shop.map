@@ -9,36 +9,44 @@ legend:
   : wallcap
   ; side_r
   ! wall_hi
-  = wall_shelf
-  + wall_win
-  * wall_lo
-  % floor
-  & shelf_top
-  @ barrel
-  $ crate
-  ? shelf_bot
-  / sacks
-  \ counter_l
-  | counter_goods
-  - counter_r
-  _ plant
-  ~ pot
-  ^ mat
-  < wall_bot
-  > doorway
+  = clock
+  + rods
+  * win
+  % nets
+  & wall_lo
+  @ goods
+  $ floord_sh
+  ? sacks
+  / barrel
+  \ crate
+  | floord
+  - counter_l
+  _ counter_goods
+  ~ counter_scale
+  ^ counter_r
+  < lobster_pot
+  > fishbox
+  ( oilcans
+  ) rope
+  [ bucket
+  ] mat
+  { wall_bot_l
+  } wall_bot
+  0 doorway
+  1 wall_bot_r
 map:
   .............
   .,:::::::::;.
-  .,!=!=!!!+!;.
-  .,*********;.
-  .,%&&%%%%@$;.
-  .,%??%%%%%/;.
-  .,%\||-%%%%;.
-  .,%%%%%%%%%;.
-  .,%_%%%%%~%;.
-  .,%%%%%%%%%;.
-  .,%%%%^%%%%;.
-  .<<<<<><<<<<.
+  .,!!!!=!+*%;.
+  .,&@@@&&&&&;.
+  .,$?$$$$$/\;.
+  .,||||||||?;.
+  .,|-_~^||||;.
+  .,|||||||||;.
+  .,|<||||||>;.
+  .,|(|||||)[;.
+  .,||||]||||;.
+  .{}}}}0}}}}1.
 npcs:
   5 5 villager_m down still s_bram
 warps:

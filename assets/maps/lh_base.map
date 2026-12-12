@@ -5,40 +5,55 @@ encounters: ENC_NONE
 name: Lighthouse
 legend:
   . void
-  , side_l
-  : wallcap
-  ; side_r
-  ! swall_hi
-  = swall_win
-  + swall_shelf
-  * swall_lo
-  % stone
-  & barrel
-  @ sacks
-  $ stairs_up
-  ? crate
-  / stairs_down
-  \ lamp
-  | mat
-  - wall_bot
-  _ doorway
+  , sside_l
+  : sdg_l0
+  ; swallcap
+  ! sdg_r0
+  = sside_r
+  + sdg_l1
+  * swall_hi
+  % swin
+  & sdg_r1
+  @ sdg_l2
+  $ swall_lo
+  ? jars
+  / sdg_r2
+  \ sdg_l3
+  | stone_sh
+  - barrel
+  _ sacks
+  ~ oilcans
+  ^ stairs_up
+  < sdg_r3
+  > stone
+  ( crate
+  ) stairs_down
+  [ lamp
+  ] rope
+  { sdg_bl
+  } mat
+  0 sdg_br
+  1 swall_bot_l
+  2 swall_bot
+  3 sdoorway
+  4 swall_bot_r
 map:
   ...............
-  .,:::::::::::;.
-  .,!!=!!!!!+!!;.
-  .,***********;.
-  .,%&&%%%%%@%$;.
-  .,%?%%%%%%%%%;.
-  .,%%%%%%%%%%%;.
-  .,%%%%%%%%%%%;.
-  .,%/%%%%%%%\%;.
-  .,%%%%%%%%%%%;.
-  .,%%%%%%%%%%%;.
-  .,%%%%%|%%%%%;.
-  .------_------.
+  .,:;;;;;;;;;!=.
+  .,+*%*****%*&=.
+  .,@$$$$?$$$$/=.
+  .,\|-||||_~^<=.
+  .,>->>>>>>>>>=.
+  .,>(>>>>>>>>>=.
+  .,>>>>>>>>>>>=.
+  .,>)>>>>>>>>>=.
+  .,>>>>>>>>>[>=.
+  .,>>]>>>>>>>>=.
+  .,{>>>>}>>>>0=.
+  .1222223222224.
 npcs:
   3 8 crates down still l_crates unless TRAPDOOR
 warps:
   7 12 brindle 41 8 down
-  12 4 lh_stair 7 8 up
+  11 4 lh_stair 7 8 up
   3 8 gull_1 4 4 down

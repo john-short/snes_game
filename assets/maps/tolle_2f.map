@@ -9,41 +9,51 @@ legend:
   : wallcap
   ; side_r
   ! wall_hi
-  = wall_pic
-  + wall_win
-  * wall_shelf
+  = pic
+  + win
+  * chart
   % wall_lo
-  & floor
-  @ bed_top
-  $ dresser
-  ? shelf_top
-  / bedr_top
-  \ table
-  | chair
-  - stairs_down
-  _ bed_bot
-  ~ shelf_bot
-  ^ bedr_bot
-  < rug
-  > crate
-  ( wall_bot
+  & wardrobe_top
+  @ shelf_top
+  $ jars
+  ? floor_sh
+  / bed_top
+  \ dresser_shells
+  | wardrobe_bot
+  - shelf_bot
+  _ bedr_top
+  ~ desk
+  ^ chair
+  < wstairs_down
+  > floor
+  ( bed_bot
+  ) bedr_bot
+  [ floor_lit
+  ] rug
+  { plant
+  } lamp
+  0 trunk
+  1 crate
+  2 wall_bot_l
+  3 wall_bot
+  4 wall_bot_r
 map:
   ...............
   .,:::::::::::;.
-  .,!=!!!+!!*!!;.
-  .,%%%%%%%%%%%;.
-  .,&@&$&?&/\|-;.
-  .,&_&&&~&^&&&;.
-  .,&&&&&&&&&&&;.
-  .,&&<<<&&&&&&;.
-  .,&&<<<&&&&>&;.
-  .,&&&&&&&&&&&;.
-  .,&&&&&&&&&&&;.
-  .(((((((((((((.
+  .,!!=!!+!!*!!;.
+  .,%%%&%@%%%$%;.
+  .,?/\|?-?_~^<;.
+  .,>(>>>>>)>>>;.
+  .,>>>>>[>>>>>;.
+  .,>>]]]>>>>>>;.
+  .,>>]]]>>>>>>;.
+  .,>{>>>>}>>01;.
+  .,>>>>>>>>>>>;.
+  .2333333333334.
   ...............
 warps:
   12 4 tolle_1f 12 5 down
 signs:
   10 4 h_father_desk
-  5 4 h_dresser
+  4 4 h_dresser
 init: h_wake

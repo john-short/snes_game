@@ -166,14 +166,27 @@ def door_of(m, name, x, y):
 # ---------------------------------------------------------------------------
 # Interior rooms
 # ---------------------------------------------------------------------------
-def room(m, x, y, w, h, floor='floor', wall='wall', bottom=True):
-    """Room interior at (x,y) size w x h (floor area). Walls are drawn around:
-    cap row at y-3, wall faces at y-2 and y-1, side strips, bottom edge."""
-    m.hline(x, y - 3, w, 'wallcap')
+def room(m, x, y, w, h, floor='floor', wall='wall', bottom=True, round_=False):
+    """Room interior at (x,y) size w x h (floor area). Back wall three cells
+    tall (cap at y-3, faces at y-2 and y-1), one-cell side walls, front strip.
+    The first floor row gets the back wall's contact shadow. round_: diagonal
+    stone corners (lighthouse)."""
+    s = 's' if wall.startswith('s') else ''
+    m.hline(x, y - 3, w, f'{wall}cap')
     m.hline(x, y - 2, w, f'{wall}_hi')
     m.hline(x, y - 1, w, f'{wall}_lo')
     m.rect(x, y, w, h, floor)
-    m.vline(x - 1, y - 3, h + 3, 'side_l')
-    m.vline(x + w, y - 3, h + 3, 'side_r')
+    sh = floor + '_sh'
+    m.hline(x, y, w, sh if sh in tileset_data(m.tileset)['metatiles'] else floor)
+    m.vline(x - 1, y - 3, h + 3, f'{s}side_l')
+    m.vline(x + w, y - 3, h + 3, f'{s}side_r')
     if bottom:
-        m.hline(x - 1, y + h, w + 2, 'wall_bot')
+        m.hline(x, y + h, w, f'{s}wall_bot')
+        m.set(x - 1, y + h, f'{s}wall_bot_l')
+        m.set(x + w, y + h, f'{s}wall_bot_r')
+    if round_:
+        for k in range(4):
+            m.set(x, y - 3 + k, f'sdg_l{k}')
+            m.set(x + w - 1, y - 3 + k, f'sdg_r{k}')
+        m.set(x, y + h - 1, 'sdg_bl')
+        m.set(x + w - 1, y + h - 1, 'sdg_br')
