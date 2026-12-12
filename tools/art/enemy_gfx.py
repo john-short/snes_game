@@ -25,6 +25,11 @@ FIRST_BANK = 0x91
 LAST_BANK = 0x95
 
 
+# pictures that hover: their ground shadow is small and drawn below them
+FLYERS = {'bat', 'gull', 'harpy', 'moth', 'owl', 'wisp', 'ghost', 'jelly', 'drone', 'imp',
+          'roc_boss', 'wraith_boss', 'ray'}
+
+
 def art_list():
     seen = []
     for e in ENEMIES:
@@ -90,7 +95,7 @@ def main():
     L.append('EnemyGfxTable:')
     for i, a in enumerate(arts):
         L.append(f' .dl EGfx{i}_t\n .dw {len(conv[i]["tiles"])}\n .db {conv[i]["w"]}, {conv[i]["h"]}'
-                 f'\n .dl EGfx{i}_p, EGfx{i}_m\n .db 0, 0, 0')
+                 f'\n .dl EGfx{i}_p, EGfx{i}_m\n .db {1 if a.split(":")[0] in FLYERS else 0}, 0, 0')
     for i, cv in enumerate(conv):
         size = len(cv['tiles']) + 32 + 2 * len(cv['map'])
         if used + size > 0x8000:

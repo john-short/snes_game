@@ -119,6 +119,126 @@ BtDrawSprites:
  dex
  dex
  bpl -
+ jmp BtDrawShadows
+
+; Ground shadows (OBJ priority 2: over the backdrop, under the BG1 enemies and
+; behind the party, which is drawn first). Party: 24 px at the feet. Enemies:
+; about 3/4 of the picture width at its base; hovering ones get a narrower
+; shadow 10 px below the picture.
+BtDrawShadows:
+ .ai16
+ ldx #NB_PARTY*2-2
+-
+ lda b_flags,x
+ and #BF_PRESENT
+ beq +
+ lda b_x,x
+ sec
+ sbc #12
+ clc
+ adc b_offx,x
+ sta t0
+ lda b_y,x
+ clc
+ adc #19
+ sta t1
+ lda #1                  ; middle tiles
+ jsr BtShadow
++
+ dex
+ dex
+ bpl -
+ ldx #SLOT_ENEMY*2
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ beq @nexte
+ lda b_w,x
+ sta t3
+ lsr a
+ lsr a                   ; w/4
+ sta t4
+ lda t3
+ sec
+ sbc t4                  ; 3/4 of the width (tiles)
+ ldy b_fly,x
+ beq +
+ lsr a                   ; hovering: half that
++
+ sec
+ sbc #2                  ; minus the two end tiles
+ bpl +
+ lda #0
++
+ sta t4                  ; middle tile count
+ asl a
+ asl a
+ asl a
+ clc
+ adc #16                 ; shadow width in pixels
+ lsr a
+ sta t3                  ; half width
+ lda b_x,x
+ sec
+ sbc t3
+ sta t0
+ lda b_ty,x
+ clc
+ adc b_h,x
+ asl a
+ asl a
+ asl a                   ; picture bottom (pixels)
+ sec
+ sbc #5
+ ldy b_fly,x
+ beq +
+ clc
+ adc #14
++
+ cmp #156                ; keep it above the windows
+ bcc +
+ lda #156
++
+ sta t1
+ lda t4
+ jsr BtShadow
+@nexte:
+ inx
+ inx
+ cpx #16
+ bcc -
+ rts
+
+; Shadow at (t0, t1) with A middle tiles. Keeps X.
+BtShadow:
+ .ai16
+ phx
+ sta t5
+ lda #OBJ_SHADOW | (PAL_UI << 9) | $2000
+ sta t2
+ lda #0
+ jsl OamPut
+ inc t2
+-
+ lda t5
+ beq +
+ lda t0
+ clc
+ adc #8
+ sta t0
+ lda #0
+ jsl OamPut
+ dec t5
+ bra -
++
+ inc t2
+ lda t0
+ clc
+ adc #8
+ sta t0
+ lda #0
+ jsl OamPut
+ plx
  rts
 
 ; Draw party member X: 32x32 battle sprite as four 16x16 OBJ tiles

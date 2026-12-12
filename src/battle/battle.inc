@@ -92,6 +92,7 @@ OBJ_CURSOR = 160
 OBJ_SPARK = 162
 OBJ_SLASH = 170
 OBJ_MARK = 204
+OBJ_SHADOW = 192                      ; 8x8 left, middle (repeat), right
 PAL_UI = 7                           ; sprite palette for cursor / white digits
 POSE_IDLE = 0
 POSE_READY = 1
@@ -149,6 +150,7 @@ b_charm:   .res 16       ; party: charm effect id
 b_tick:    .res 16       ; turns asleep etc.
 b_fade:    .res 16       ; enemy death fade timer
 b_flash:   .res 16       ; enemy hit flash timer
+b_fly:     .res 16       ; enemy: picture hovers (small shadow drawn below)
 b_end:
 
 bt_form:     .res 2

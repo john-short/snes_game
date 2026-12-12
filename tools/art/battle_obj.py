@@ -5,6 +5,7 @@ Tile layout (OBJ tile numbers, 16 per row; the file starts at tile 128):
   128-140 tops of digits 0-9, M I S | 144-156 their bottom halves (8x12 glyphs)
   160 cursor (16x16) | 162/164/166/168 sparkle | 170/172/174 slash
   204 active-member marker (16x16, row 4)
+  192/193/194 ground shadow left / middle / right (8x8)
 Palettes: 6 = green numbers (healing), 7 = white numbers / UI. Same effect colours.
 Output: build/gfx/battle_obj.chr, build/gfx/battle_obj.pal (64 bytes)
 """
@@ -34,7 +35,7 @@ DIGITS = {   # 6x10 bold glyphs (outlined to 8x12)
     'S': ['.#####', '##....', '##....', '##....', '.####.', '....##', '....##', '....##', '....##', '#####.'],
 }
 
-OUTLINE, MAIN, SHADE, Y1, Y2, Y3, C1, C2 = 1, 2, 3, 4, 5, 6, 7, 8
+OUTLINE, MAIN, SHADE, Y1, Y2, Y3, C1, C2, SHADOW = 1, 2, 3, 4, 5, 6, 7, 8, 9
 
 
 def glyph(ch, heal=False):
@@ -108,12 +109,30 @@ def main():
     c2 = Canvas(128, 48)
     c2.blit(c, 0, 0)
     c2.blit(mk, 96, 32)
+    # ground shadow: 24x8 ellipse split in left / middle / right 8x8 tiles
+    # (192, 193, 194); the middle tile repeats for wide enemies. Dithered so the
+    # floor shows through, denser at the centre.
+    sh = Canvas(24, 8)
+    for y in range(8):
+        for x in range(24):
+            dx, dy = (x + 0.5 - 12) / 12, (y + 0.5 - 4) / 3.2
+            d = dx * dx + dy * dy
+            if d < 0.45 or (d < 1.0 and (x + y) % 2 == 0):
+                sh.set(x, y, SHADOW)
+    # middle tile must tile seamlessly: use the centre column pattern
+    mid = Canvas(8, 8)
+    for y in range(8):
+        for x in range(8):
+            mid.set(x, y, sh.get(12 if (x + y) % 2 == (12 + y) % 2 else 11, y))
+    c2.blit(sh.sub(0, 0, 8, 8), 0, 32)
+    c2.blit(mid, 8, 32)
+    c2.blit(sh.sub(16, 0, 8, 8), 16, 32)
     c = c2
     data = gfx.convert_tiles(c.px, 4)
     out = os.path.join(HERE, '..', '..', 'build', 'gfx')
     os.makedirs(out, exist_ok=True)
     open(os.path.join(out, 'battle_obj.chr'), 'wb').write(data)
-    base = ['#000000', '#101018', None, None, '#fff8b0', '#f8d040', '#e07820', '#80e8ff', '#e8f8ff']
+    base = ['#000000', '#101018', None, None, '#fff8b0', '#f8d040', '#e07820', '#80e8ff', '#e8f8ff', '#100c1c']
     ui = list(base)
     ui[2], ui[3] = '#ffffff', '#b8c0d0'
     fx = list(base)

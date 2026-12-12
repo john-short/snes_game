@@ -418,6 +418,12 @@ BtSetupEnemy:
 
 ; X = slot*2: upload the enemy's picture (shared if already loaded) and
 ; write it into the BG1 shadow map with palette (slot-2).
+; party slot positions: centre x and feet y (slot 0 at the back)
+PartyPosX:
+ .dw 190, 212, 180, 222
+PartyPosFeet:
+ .dw 122, 134, 146, 157
+
 BtPlaceEnemyGfx:
  .ai16
  phx
@@ -455,8 +461,13 @@ BtPlaceEnemyGfx:
  lda.l EnemyGfxTable+6,x
  and #$00FF
  sta t5                  ; h
- lda 1,s
+ lda.l EnemyGfxTable+13,x
+ and #$00FF
+ pha
+ lda 3,s
  tax
+ pla
+ sta b_fly,x
  lda t4
  sta b_w,x
  lda t5
@@ -547,6 +558,7 @@ BtPlaceEnemyGfx:
  asl a
  asl a                   ; palette << 10
  ora b_tile,x
+ ora #$2000              ; priority: in front of the ground shadows (OBJ 2)
  sta t7                  ; base entry
  lda b_ty,x
  asl a
@@ -697,29 +709,12 @@ BtLoadParty:
  stz b_hit,x
  lda #$FFFF
  sta b_upl,x
- ; formation: diagonal from the back row (x = 186 + slot*16, feet = 118 + slot*13)
- txa
- asl a
- asl a
- asl a
- sta t0                  ; slot*16
- txa
- asl a
- sta t1                  ; slot*4
- lda t0
- sec
- sbc t1                  ; slot*12... (x = slot*2: 16*s - 4*s = 12*s... in slot*2 units: 8s*2-2s*2)
- sta t1
- lda t0                  ; slot*16
- clc
- adc #186
+ ; formation: staggered on the floor, back (slot 0) to front (slot 3)
+ lda.l PartyPosX,x
  sta b_x,x
- txa
- lsr a
- clc
- adc t1                  ; slot*13
- clc
- adc #95                 ; top = feet - 23
+ lda.l PartyPosFeet,x
+ sec
+ sbc #23                 ; top = feet - 23
  sta b_y,x
 @next:
  inx

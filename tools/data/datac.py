@@ -167,27 +167,32 @@ def ai_bytes(ai):
 
 
 def layout(fm, arts_info):
-    """Place up to 4 enemies on the 22x19-tile battlefield; returns [(x, y)]."""
+    """Place up to 4 enemies on the 22x19-tile battlefield; returns [(x, y)]
+    (top-left tile). Enemies stand on the floor in two depth rows: the back
+    row's base is at tile row 17 (y=136), the front row's at row 19 (y=152);
+    a lone enemy stands at row 18. Pictures never share a tile column unless
+    they would not fit side by side."""
     names = fm['enemies']
     sizes = [arts_info[EN.ENEMIES[EN.ENEMY_IDS[n]]['art']] for n in names]
-    field_w, ground = 21, 18
-    total = sum(w for w, h in sizes)
+    field_w = 21
     n = len(sizes)
+    if n == 1:
+        bases = [18 if sizes[0][1] < 10 else 19]
+    else:
+        bases = [17 if i % 2 == 0 else 19 for i in range(n)]
+    total = sum(w for w, h in sizes)
     pos = []
     if total + (n - 1) <= field_w:
         gap = (field_w - total) // (n + 1)
         x = (field_w - total - gap * (n - 1)) // 2 + 1
         for i, (w, h) in enumerate(sizes):
-            stagger = 1 if (n == 3 and i == 1) else 0
-            pos.append((x, ground - h + stagger))
+            pos.append((x, max(1, bases[i] - h)))
             x += w + gap
     else:
-        # overlap horizontally, stagger vertically (front row lower)
         step = (field_w - sizes[-1][0]) // max(1, n - 1)
         x = 1
         for i, (w, h) in enumerate(sizes):
-            y = ground - h - (3 if i % 2 == 0 else 0) + (1 if i % 2 else 0)
-            pos.append((x, max(1, y)))
+            pos.append((x, max(1, bases[i] - h - (2 if i % 2 == 0 else 0))))
             x += step
     return pos
 
