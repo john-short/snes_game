@@ -144,7 +144,7 @@ MnSlotWord:
  rts
 
 ; ---------------------------------------------------------------------------
-; File screen. m_tmp+0: 0 save, 1 load. Returns carry clear when a file
+; File screen. m_mode: 0 save, 1 load. Returns carry clear when a file
 ; was saved / loaded, carry set when cancelled.
 ; ---------------------------------------------------------------------------
 MnFileScreen:
@@ -153,7 +153,7 @@ MnFileScreen:
  stz m_mcur
  jsr MnPortraitsClear
  MWIN 0, 0, 32, 3
- lda m_tmp
+ lda m_mode
  bne +
  MPRINT MStrSaveWhich, 2, 1
  bra ++
@@ -211,7 +211,7 @@ MnFileScreen:
 +
  bit #PAD_A
  beq @loop
- lda m_tmp
+ lda m_mode
  bne @load
  ; save
  lda m_slot
@@ -440,7 +440,7 @@ MnDrawFile:
 ; Save from the field menu.
 MnSaveFromMenu:
  .ai16
- stz m_tmp
+ stz m_mode
  jsr MnFileScreen
  rts
 
@@ -451,7 +451,7 @@ SaveMenu:
  phb
  SETDB $80
  jsr MnBegin
- stz m_tmp
+ stz m_mode
  jsr MnFileScreen
  jsr MnEnd
  plb

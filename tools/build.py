@@ -26,6 +26,7 @@ def main():
     run(PY, 'tools/art/sprites.py')
     run(PY, 'tools/art/enemy_gfx.py')
     run(PY, 'tools/art/backdrops.py')
+    run(PY, 'tools/art/title.py')
     run(PY, 'tools/art/battle_obj.py')
     run(PY, 'tools/data/datac.py')
     run(PY, 'tools/scriptc.py')

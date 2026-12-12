@@ -47,6 +47,7 @@
 .include "menu/menu_main.asm"
 .include "menu/menu_save.asm"
 .include "menu/menu_shop.asm"
+.include "menu/title.asm"
 
 ; ---------------- data ----------------
 .include "data/gamedata.asm"
@@ -63,6 +64,7 @@ BattleObjPal:
 
 .include "gfx/enemies.asm"
 .include "gfx/backdrops.asm"
+.include "gfx/title.asm"
 .include "gfx/tilesets.asm"
 .include "audio/audio_data.asm"
 .include "gfx/sprites.asm"

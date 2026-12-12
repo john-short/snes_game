@@ -205,6 +205,9 @@ class Emulator:
         w = self.wram
         return w[addr] | (w[addr + 1] << 8)
 
+    def reset(self):
+        self.lib.retro_reset()
+
     def save_state(self):
         n = self.lib.retro_serialize_size()
         buf = C.create_string_buffer(n)

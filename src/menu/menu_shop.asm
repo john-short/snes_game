@@ -537,6 +537,8 @@ InnOffer:
  sta m_price
  jsl TextClose
  stz m_mcur
+ lda #PAL_WHITE
+ sta m_curattr
  MATTR PAL_WHITE
  MWIN 4, 17, 24, 8
  MPRINT MStrInn1, 6, 18

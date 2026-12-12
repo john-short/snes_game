@@ -8,6 +8,8 @@
 ; portrait sprites (priority 3) appear over the windows.
 MnBegin:
  .ai16
+ lda #PAL_WHITE
+ sta m_curattr
  LPTR TextPal, ptr0
  lda #32
  sta t0
@@ -108,6 +110,14 @@ MnSfx:
 ; ---- BG3 cursor at (t0,t1); erases the previous one ----
 MnCursor:
  .ai16
+ lda text_attr
+ pha
+ lda m_curattr
+ bne +
+ lda #PAL_WHITE
+ sta m_curattr
++
+ sta text_attr
  lda t0
  pha
  lda t1
@@ -131,9 +141,6 @@ MnCursor:
  ora t1
  xba
  sta m_mcur
- lda text_attr
- pha
- MATTR PAL_WHITE
  lda #TILE_CURSOR + $20
  jsl PrintChar
  pla
@@ -145,6 +152,11 @@ MnCursorOff:
  .ai16
  lda m_mcur
  beq +
+ lda text_attr
+ pha
+ lda m_curattr
+ sta text_attr
+ lda m_mcur
  and #$00FF
  sta t0
  lda m_mcur
@@ -154,6 +166,8 @@ MnCursorOff:
  lda #' '
  jsl PrintChar
  stz m_mcur
+ pla
+ sta text_attr
 +
  rts
 

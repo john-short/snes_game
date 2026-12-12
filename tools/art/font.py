@@ -164,6 +164,18 @@ def build(fill=3):
         rows = UI[name]
         px = [int(c) if c != '.' else 0 for r in rows for c in r]
         out += gfx.encode_tile(px, 2)
+    # second copy of the glyphs on a transparent background at tile 128
+    # (title, game over, captions): print with text_attr | $0080
+    while len(out) < 128 * 16:
+        out += bytes(16)
+    for code in range(0x20, 0x80):
+        rows = G.get(chr(code), ('#####', '#...#', '#...#', '#...#', '#####'))
+        out += gfx.encode_tile(glyph_pixels(rows, 0), 2)
+    # transparent cursor at $E9 (= cursor $69 | $80)
+    while len(out) < 0xE9 * 16:
+        out += bytes(16)
+    cur = [int(c) if c not in '.3' else 0 for r in UI['cursor'] for c in r]
+    out += gfx.encode_tile(cur, 2)
     return bytes(out)
 
 

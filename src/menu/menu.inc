@@ -31,6 +31,8 @@ m_qty:       .res 2
 m_price:     .res 2
 m_max:       .res 2
 m_caster:    .res 2
+m_curattr:   .res 2
+m_mode:      .res 2      ; file screen: 0 save, 1 load      ; attribute for the BG3 cursor and its eraser
 m_total:     .res 4
 m_pt_sheet:  .res 2*NUM_PORTRAITS
 m_pt_x:      .res 2*NUM_PORTRAITS
@@ -47,6 +49,7 @@ PAL_WHITE = TEXT_ATTR
 PAL_GREY  = TEXT_ATTR | $0400
 PAL_GOLD  = TEXT_ATTR | $0800
 PAL_BLUE  = TEXT_ATTR | $0C00
+FONT_CLEAR = $0080          ; add to an attribute: glyphs without the window background
 
 ; print a string label at (col,row) with 16-bit A
 .macro MPRINT label, col, row
