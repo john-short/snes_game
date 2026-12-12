@@ -1,8 +1,17 @@
-"""Cave tileset: sea caves (Gull Cave), seabed caverns.
+"""Cave tileset: sea caves (Gull Cave) and, with variant 'deep', seabed caverns.
 
-Rock walls are an auto-tiling terrain 'rock' (the dark top surface); the map
-compiler turns a rock cell with open floor below it into a cliff face
-('rock_face', '_l', '_r', '_lr' variants)."""
+The rock is an auto-tiling terrain 'rock': a dark ceiling mass seen from
+above. The map compiler turns a rock cell with open floor below it into a
+two-cell wall face ('rock_face2' over 'rock_face', with '_l'/'_r'/'_lr'
+rounded ends) and shades the floor at its foot ('floor' -> 'floor_sh').
+
+Palettes
+  1 rock     ceiling mass, wet blue-grey rock faces, lit lips, barnacles
+  2 floor    teal-grey sand, damp patches, driftwood, shells
+  3 water    tide pools: dark rim, shallow band, deep centre, shimmer (cycled)
+  4 misc     kelp, mussels, sea glass, lantern junk (glints cycled)
+  5 light    daylight at the cave mouth, lantern shrine glow
+"""
 
 import math
 import os
@@ -10,9 +19,9 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from pixel import Canvas, hexcol, value_noise, dither_pick  # noqa: E402
+from pixel import Canvas, hexcol, value_noise  # noqa: E402
 from tileset import Tileset, terrain_quadrants, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
-import textures as T  # noqa: E402
+import artkit as K  # noqa: E402
 
 
 def P(i, s):
@@ -25,217 +34,367 @@ def H(*cs):
 
 def palettes(variant):
     if variant == 'sea':
-        rock = ['#0a0a10', '#2a2630', '#3c3644', '#4e4858', '#625a6c', '#7a7086', '#544a3c', '#6c604c',
-                '#867860', '#a09070', '#1a1820', '#8c8498', '#c2b8cc', '#3a5a5a', '#4c7470']
-        water = ['#0a0a10', '#14304c', '#1c4870', '#2a6a96', '#4c90b8', '#9cd0e4', '#544a3c', '#6c604c',
-                 '#867860', '#e8f4f8', '#2a2630', '#3c3644', '#4e4858', '#384a5a', '#5a6a7a']
-        misc = ['#0a0a10', '#3a8c8c', '#5cc4c0', '#a8f0e4', '#2c5a34', '#447c40', '#68a050', '#c87c8c',
-                '#f0b4bc', '#5c3c24', '#8c6438', '#b88c50', '#f8d870', '#fff8d8', '#d8c8a8']
-    else:  # 'deep' (seabed caverns): colder, bluer
-        rock = ['#06080e', '#1c2232', '#283044', '#363f58', '#465070', '#5a6688', '#3a3a40', '#4c4c54',
-                '#62626c', '#7a7a86', '#10141e', '#6c789c', '#a8b4d8', '#2a4a5a', '#3a6878']
-        water = ['#06080e', '#0c2238', '#123456', '#1c4c78', '#3a74a4', '#84bce0', '#3a3a40', '#4c4c54',
-                 '#62626c', '#dceef8', '#1c2232', '#283044', '#363f58', '#2c3c50', '#4c5c70']
-        misc = ['#06080e', '#5a3c9c', '#8c64d8', '#d0b4ff', '#1c4c4c', '#2c6c64', '#4c9c88', '#3c8cc8',
-                '#8cd0f8', '#3c3024', '#5c4c38', '#84704c', '#f8e070', '#fffbe0', '#c8c0b0']
-    return H(*rock), H(*water), H(*misc)
+        rock = H('#06090c', '#0c1418', '#14222a', '#1e323a', '#2c4650', '#3e5c66', '#557880',
+                 '#7096 98'.replace(' ', ''), '#9cbcb8', '#cfe6de', '#d8d0bc', '#a49c8a', '#2a3a34', '#3c5444', '#0a1014')
+        floor = H('#0c1214', '#1e2a2a', '#283836', '#334542', '#3f534e', '#4e6460', '#647a70',
+                  '#4a3a2a', '#6c563a', '#94784e', '#c87c8c', '#f0b4bc', '#e8e0cc', '#24302e', '#b0b8a0')
+        water = H('#0a1418', '#163038', '#1c4450', '#245a68', '#2e7484', '#14283c', '#1a3a56',
+                  '#4aa0b0', '#7cc8d0', '#c0eeee', '#eefcfc', '#283836', '#334542', '#1e2a2a', '#3f534e')
+        misc = H('#080c0e', '#1e4a2a', '#2e6a36', '#4c8c44', '#1a2030', '#3a4660', '#2a8c8c', '#5cc4bc',
+                 '#a8f0e4', '#6a4a1e', '#b08a3a', '#f0d070', '#fff4c0', '#4a7a5a', '#a03a2a')
+        light = H('#0c0c10', '#4a4230', '#8a7a50', '#c8b480', '#f0e0b0', '#fff8e0', '#e09040',
+                  '#f8c060', '#fff0a0', '#30383c', '#50585c', '#80888c', '#000000', '#000000', '#000000')
+    else:  # 'deep': colder, violet seabed caverns
+        rock = H('#04060c', '#0a0e18', '#121a2a', '#1c263a', '#283450', '#384868', '#4c6084',
+                 '#6a7ca4', '#94a4cc', '#c4d0f0', '#c8c0d8', '#908aa0', '#2a2a44', '#3c3c5c', '#080c14')
+        floor = H('#080a10', '#222838', '#2e3648', '#3c465a', '#4e5a70', '#647088', '#7e8aa0',
+                  '#3c3024', '#5c4c38', '#84704c', '#8c64d8', '#d0b4ff', '#d8d8e8', '#1a1e2a', '#a0a8c0')
+        water = H('#06080e', '#0e1e34', '#142c4c', '#1c3e66', '#285484', '#0a1a30', '#102848',
+                  '#3a74a4', '#6aa4d0', '#b0d8f0', '#e8f4fc', '#2e3648', '#3c465a', '#222838', '#4e5a70')
+        misc = H('#04060c', '#1c3c4c', '#2c5c64', '#4c8c88', '#18182c', '#30304c', '#5a3c9c', '#8c64d8',
+                 '#d0b4ff', '#5c4c38', '#a08850', '#f0d878', '#fffbe0', '#3c6c8c', '#8c2a3a')
+        light = H('#06060c', '#2a2a40', '#4a4a70', '#8080b0', '#c0c0e0', '#f0f0ff', '#8060c0',
+                  '#b090f0', '#e0d0ff', '#20242c', '#40444c', '#70747c', '#000000', '#000000', '#000000')
+    return rock, floor, water, misc, light
+
+
+# slots
+R_OUT, CEIL, CEIL2 = P(1, 1), P(1, 2), P(1, 3)
+RK = [P(1, 4), P(1, 5), P(1, 6), P(1, 7), P(1, 8)]      # face dark .. light
+LIP, SHEEN = P(1, 9), P(1, 10)
+BARN = [P(1, 12), P(1, 11)]                              # barnacle shade, light
+ALGAE = [P(1, 13), P(1, 14)]
+VOID = P(1, 15)
+HOLE = P(2, 1)
+
+F_OUT = P(2, 1)
+FL = [P(2, 2), P(2, 3), P(2, 4), P(2, 5), P(2, 6), P(2, 7)]   # damp dark .. dry light
+DRIFT = [P(2, 8), P(2, 9), P(2, 10)]
+SHELL = [P(2, 11), P(2, 12)]
+BONE, F_SH, F_PALE = P(2, 13), P(2, 14), P(2, 15)
+
+W_RIM, W_SH1, W_SH2, W_MID, W_DEEP1, W_DEEP2 = P(3, 1), P(3, 2), P(3, 3), P(3, 4), P(3, 6), P(3, 7)
+SHIM = [P(3, 8), P(3, 9), P(3, 10)]                     # cycled
+FOAM = P(3, 11)
+WF = [P(3, 14), P(3, 12), P(3, 13), P(3, 15)]            # floor tones inside palette 3 (pool edges)
+
+M_OUT = P(4, 1)
+KELP = [P(4, 2), P(4, 3), P(4, 4)]
+MUSSEL = [P(4, 5), P(4, 6)]
+GLASS = [P(4, 7), P(4, 8), P(4, 9)]
+BRASS = [P(4, 10), P(4, 11), P(4, 12), P(4, 13)]         # 11-13 cycled (glints)
+BOTTLE, RUST = P(4, 14), P(4, 15)
+
+DAY = [P(5, 2), P(5, 3), P(5, 4), P(5, 5), P(5, 6)]
+FLAME = [P(5, 7), P(5, 8), P(5, 9)]
+IRON = [P(5, 10), P(5, 11), P(5, 12)]
+
+
+def floor_tex(seed, damp=0.0):
+    c = K.tex(16, 16, [FL[1], FL[2], FL[3], FL[3], FL[4]], scale=6, seed=seed, contrast=0.75, bias=-damp)
+    r = random.Random(seed)
+    for _ in range(4):                       # grit
+        x, y = r.randrange(16), r.randrange(16)
+        c.set(x, y, FL[5] if r.random() < 0.5 else FL[1])
+    return c
+
+
+def ceiling_tex(seed):
+    c = K.tex(16, 16, [CEIL, CEIL, CEIL2], scale=5, seed=seed, contrast=0.8)
+    r = random.Random(seed)
+    for _ in range(2):
+        c.set(r.randrange(16), r.randrange(16), RK[0])
+    return c
+
+
+def face_col(rows, le, re_, seed):
+    """Two-cell wall face (32 px): lit top lip, vertical folds, wet base."""
+    r = random.Random(seed)
+    c = Canvas(16, 32)
+    folds = [r.randrange(2, 5) for _ in range(6)]
+    xs, x = [], 0
+    for f in folds:
+        xs.append(x)
+        x += f
+    for y in range(32):
+        for x in range(16):
+            # fold index and position inside the fold: lit on its left side
+            k = max(i for i, s in enumerate(xs) if s <= x % 16) if any(s <= x for s in xs) else 0
+            fw = folds[k] if k < len(folds) else 3
+            t = (x - xs[k]) / max(1, fw)
+            v = 3 - int(t * 3.2)
+            v += (1 if y < 6 else 0) - (1 if y > 24 else 0)
+            v = max(0, min(4, v + (1 if (x * 7 + y * 3) % 23 == 0 else 0)))
+            c.px[y][x] = RK[v]
+    # strata and cracks
+    for y0 in (9, 18):
+        for x in range(16):
+            yy = y0 + int(1.2 * math.sin(x * 0.7 + seed))
+            c.set(x, yy, RK[0])
+            c.set(x, yy - 1, RK[3])
+    for _ in range(2):
+        x = r.randrange(2, 14)
+        for y in range(r.randrange(4, 14), 30):
+            if r.random() < 0.85:
+                c.set(x + (y % 5 == 0), y, R_OUT if y > 20 else RK[0])
+    # lit lip at the top, wet sheen streaks, base
+    for x in range(16):
+        top = 1 + int(1.5 * math.sin(x * 0.9 + seed * 0.3) + 1)
+        for y in range(top):
+            c.set(x, y, CEIL)
+        c.set(x, top, LIP); c.set(x, top + 1, RK[4])
+    for x in range(1, 15, 5):
+        for y in range(8, 22, 2):
+            if c.get(x, y) in (RK[3], RK[4]):
+                c.set(x, y, SHEEN)
+    c.hline(0, 30, 16, RK[0]); c.hline(0, 31, 16, R_OUT)
+    # barnacle crust and algae along the tide line near the base
+    for _ in range(5):
+        x, y = r.randrange(1, 15), r.randrange(24, 29)
+        c.set(x, y, BARN[1]); c.set(x + 1, y, BARN[0]); c.set(x, y + 1, BARN[0])
+    for x in range(16):
+        if r.random() < 0.4:
+            c.set(x, 29, ALGAE[r.randrange(2)])
+    # rounded ends where the wall meets open floor at the side
+    for side, on in (('l', le), ('r', re_)):
+        if not on:
+            continue
+        for y in range(32):
+            w = 3 if y < 22 else 3 + (y - 22) // 2
+            for i in range(w):
+                x = i if side == 'l' else 15 - i
+                c.px[y][x] = 0
+            x = w if side == 'l' else 15 - w
+            c.set(x, y, R_OUT)
+    return c
 
 
 def build_cave(name='cave', variant='sea', outdir=None):
     ts = Tileset(name)
-    rock_p, water_p, misc_p = palettes(variant)
-    ts.palette(1, rock_p)
-    ts.palette(2, water_p)
-    ts.palette(3, misc_p)
-    O = P(1, 1)
-    RK = [P(1, 2), P(1, 3), P(1, 4), P(1, 5), P(1, 6)]     # rock dark..light
-    FL = [P(1, 7), P(1, 8), P(1, 9), P(1, 10)]             # floor dark..light
-    VOID = P(1, 11)
-    SHEEN = [P(1, 12), P(1, 13)]
-    MOSS = [P(1, 14), P(1, 15)]
-
-    def floor_tex(seed):
-        c = Canvas(16, 16)
-        n = value_noise(16, 16, 4, seed + 3)
-        r = random.Random(seed)
-        for y in range(16):
-            for x in range(16):
-                c.px[y][x] = dither_pick([FL[0], FL[1], FL[2]], n[y][x], x, y)
-        for _ in range(5):
-            x, y = r.randrange(1, 15), r.randrange(1, 15)
-            c.set(x, y, FL[3]); c.set(x, y + 1, FL[0])
-        return c
-
-    def rock_top(seed):
-        c = Canvas(16, 16)
-        n = value_noise(16, 16, 5, seed + 11)
-        for y in range(16):
-            for x in range(16):
-                c.px[y][x] = dither_pick([RK[0], RK[1], RK[2]], n[y][x] * 0.9, x, y)
-        return c
+    for i, pal in enumerate(palettes(variant), 1):
+        ts.palette(i, pal)
+    ts.cycle(3, 8, 3, 10)        # pool shimmer
+    ts.cycle(4, 11, 3, 17)       # glints on the Hermit King's hoard
+    ts.cycle(5, 7, 3, 6)         # shrine flame
 
     floor = floor_tex(1)
     ts.add('void', Canvas(16, 16, VOID), attr=SOLID)
     ts.add('floor', floor)
-    ts.add('floor2', floor_tex(5))
-    ts.add('floor3', floor_tex(9))
+    ts.add('floor2', floor_tex(5, 0.15))
+    ts.add('floor3', floor_tex(9, -0.1))
     ts.add('floor_enc', floor_tex(1), attr=ENCOUNT)
+    sh = floor.copy()
+    for y in range(6):
+        for x in range(16):
+            if y < 3 or K.bayer(x, y) > (y - 3) / 3:
+                sh.px[y][x] = F_SH
+    ts.add('floor_sh', sh)
+    damp = K.tex(16, 16, [FL[0], FL[1], FL[1], FL[2]], scale=6, seed=4, contrast=0.6)
+    ts.add_terrain('damp', K.soft_quadrants(damp, floor, depth=3, radius=5, soft=2.0, seed=5))
     pebbles = floor_tex(13)
     r = random.Random(4)
     for _ in range(6):
         x, y = r.randrange(2, 14), r.randrange(2, 14)
-        pebbles.ellipse(x, y, 1.2, 0.9, RK[3]); pebbles.set(x - 1, y - 1, RK[4])
+        pebbles.ellipse(x, y, 1.4, 1.0, FL[1]); pebbles.set(x - 1, y - 1, FL[5])
     ts.add('pebbles', pebbles)
-    top = rock_top(2)
-    ts.add_terrain('rock', terrain_quadrants(top, floor, edge_col=RK[3], edge2_col=RK[2], depth=1, radius=3),
-                   attr=SOLID)
+    sandt = K.tex(16, 16, [FL[3], FL[4], FL[4], FL[5]], scale=5, seed=7, contrast=0.6)
+    ts.add_terrain('sand', K.soft_quadrants(sandt, floor, depth=3, radius=5, soft=2.0, seed=3))
 
-    # cliff faces: vertical rock wall seen from the front
-    def face(left_end, right_end):
-        c = Canvas(16, 16)
-        r = random.Random(7 + left_end * 2 + right_end)
+    # ceiling mass (the rock seen from above) and its two-cell faces
+    ceil = ceiling_tex(2)
+    ts.add_terrain('rock', K.soft_quadrants(ceil, Canvas(16, 16), depth=2, radius=4, soft=0.8, edge=R_OUT,
+                                            edge2=RK[0], seed=6),
+                   attr=SOLID, upper=True, pri=False, base='floor')
+    for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
+        fc = face_col(2, le, re_, 3)
+        top = ceil.copy()
+        top.blit(fc.sub(0, 0, 16, 16), 0, 0)
+        ts.add('rock_face2' + sfx, top, attr=SOLID)
+        # the lower half is an overlay so its rounded ends show the floor
+        ts.add('rock_face' + sfx, floor, upper=fc.sub(0, 16, 16, 16), attr=SOLID, upper_pri=False,
+               base='floor')
+    ts.shadows = {'floor': 'floor_sh', 'floor2': 'floor_sh', 'floor3': 'floor_sh', 'pebbles': 'floor_sh',
+                  'floor_enc': 'floor_sh'}
+    ts.canon = {'floor2': 'floor', 'floor3': 'floor', 'pebbles': 'floor', 'floor_sh': 'floor', 'damp': 'floor'}
+
+    # ---- tide pools (palette 3): rim, shallow band, deep centre, shimmer ----
+    def pool_tex(seed):
+        c = K.tex(16, 16, [W_DEEP1, W_DEEP2, W_DEEP2, W_MID], scale=6, seed=seed, contrast=0.8)
+        rr = random.Random(seed)
+        for _ in range(5):
+            x, y = rr.randrange(15), rr.randrange(16)
+            c.set(x, y, SHIM[rr.randrange(3)]); c.set(x + 1, y, SHIM[(rr.randrange(3))])
+        return c
+    wfloor = floor.copy().replace({FL[1]: WF[0], FL[2]: WF[1], FL[3]: WF[2], FL[4]: WF[3], FL[5]: WF[3],
+                                   FL[0]: WF[0]})
+    pq = K.soft_quadrants(pool_tex(2), wfloor, depth=4, radius=5, soft=1.0, edge=W_RIM, edge2=W_SH1, seed=8)
+    # a lighter shallow band inside the rim
+    for case, cv in pq.items():
+        src = cv.copy()
         for y in range(16):
             for x in range(16):
-                band = (y + int(2 * math.sin(x * 0.9 + r.random() * 0.2))) // 4
-                col = [RK[3], RK[2], RK[2], RK[1]][band % 4]
-                if (x * 5 + y * 3) % 17 == 0:
-                    col = RK[0]
-                c.px[y][x] = col
-        # cracks and highlights
-        for _ in range(3):
-            x = r.randrange(2, 14)
-            for y in range(r.randrange(3, 10), 16):
-                c.set(x + (y % 3 == 0), y, RK[0])
-        c.hline(0, 0, 16, RK[4])
-        c.hline(0, 15, 16, O)
-        # rounded ends where the cliff meets open floor at the side
-        if left_end:
-            for y in range(16):
-                w = 2 if y < 12 else 3 + (y - 12)
-                for x in range(w):
-                    c.px[y][x] = FL[1] if y > 13 else c.px[y][x]
-                c.set(w if y > 13 else 0, y, O)
-        if right_end:
-            for y in range(16):
-                w = 2 if y < 12 else 3 + (y - 12)
-                for x in range(16 - w, 16):
-                    c.px[y][x] = FL[1] if y > 13 else c.px[y][x]
-                c.set(15 - (w if y > 13 else 0), y, O)
-        # moss drips (sea cave)
-        for x in range(0, 16, 5):
-            if r.random() < 0.6:
-                for k in range(r.randrange(1, 4)):
-                    c.set(x + r.randrange(3), 1 + k, MOSS[k % 2])
-        return c
-    ts.add('rock_face', face(False, False), attr=SOLID)
-    ts.add('rock_face_l', face(True, False), attr=SOLID)
-    ts.add('rock_face_r', face(False, True), attr=SOLID)
-    ts.add('rock_face_lr', face(True, True), attr=SOLID)
-
-    # ---- water (palette 2) ----
-    W = [P(2, 2), P(2, 3), P(2, 4), P(2, 5), P(2, 6)]
-    WFL = [P(2, 7), P(2, 8), P(2, 9)]
-    FOAM = P(2, 10)
-    water = T.water([W[0], W[1], W[2], W[4]], seed=2)
-    wfloor = Canvas(16, 16)
-    for y in range(16):
+                if src.px[y][x] in (W_DEEP1, W_DEEP2, W_MID):
+                    near = any(src.get(x + dx, y + dy) == W_SH1 for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2))
+                    if near:
+                        cv.px[y][x] = W_SH2 if (x + y) % 3 else SHIM[(x // 2) % 3]
+    ts.add_terrain('pool', pq, attr=SOLID | WATER)
+    ts.add('deep', pool_tex(4), attr=SOLID | WATER)
+    # rope bridge with posts and its shadow on the water
+    deep = pool_tex(6)
+    bh = deep.copy()
+    for y in range(13, 16):
         for x in range(16):
-            wfloor.px[y][x] = floor.px[y][x] - P(1, 0) + P(2, 0) if False else WFL[(x * 3 + y * 7) % 5 % 3]
-    ts.add_terrain('pool', terrain_quadrants(water, wfloor, edge_col=FOAM, edge2_col=W[3], depth=2, radius=3),
-                   attr=SOLID | WATER)
-    ts.add('deep', T.water([W[0], W[0], W[1], W[2]], seed=4), attr=SOLID | WATER)
-    # bridges over water (palette 3 wood + water under? keep wood only, lower layer)
-    WOOD = [P(3, 10), P(3, 11), P(3, 12)]
-    bh = T.planks(WOOD, vertical=True, seed=2)
-    bh.hline(0, 0, 16, P(3, 1)); bh.hline(0, 15, 16, P(3, 1))
-    ts.add('bridge_h', bh)
-    bv = T.planks(WOOD, vertical=False, seed=3)
-    bv.vline(0, 0, 16, P(3, 1)); bv.vline(15, 0, 16, P(3, 1))
-    ts.add('bridge_v', bv)
+            if (x + y) % 2 == 0:
+                bh.px[y][x] = W_RIM
+    bridge = Canvas(16, 16)
+    bridge.rect(0, 3, 16, 9, DRIFT[1])
+    for x in range(0, 16, 4):
+        bridge.vline(x, 3, 9, DRIFT[0]); bridge.vline(x + 1, 3, 9, DRIFT[2])
+    bridge.hline(0, 2, 16, F_OUT); bridge.hline(0, 12, 16, F_OUT)
+    bridge.vline(2, 12, 3, DRIFT[0]); bridge.vline(13, 12, 3, DRIFT[0])
+    ts.add('bridge_h', bh, upper=bridge, attr=0, upper_pri=False)
+    bv = deep.copy()
+    bridge_v = Canvas(16, 16)
+    bridge_v.rect(3, 0, 10, 16, DRIFT[1])
+    for y in range(0, 16, 4):
+        bridge_v.hline(3, y, 10, DRIFT[0]); bridge_v.hline(3, y + 1, 10, DRIFT[2])
+    bridge_v.vline(2, 0, 16, F_OUT); bridge_v.vline(13, 0, 16, F_OUT)
+    for y in range(16):
+        bv.set(14, y, W_RIM); bv.set(15, y, W_RIM if y % 2 else bv.get(15, y))
+    ts.add('bridge_v', bv, upper=bridge_v, attr=0, upper_pri=False)
 
-    # ---- props (palette 3 on the upper layer) ----
-    O3 = P(3, 1)
-    CR = [P(3, 2), P(3, 3), P(3, 4)]
-    MS = [P(3, 5), P(3, 6), P(3, 7)]
-    SH = [P(3, 8), P(3, 9)]
-    GLOW = [P(3, 13), P(3, 14)]
+    # ---- props (overlays on the floor) ----
+    def prop(nm, draw, attr=SOLID, pal_out=M_OUT, shadow=True):
+        cv = Canvas(16, 16)
+        draw(cv)
+        cv.outline(pal_out)
+        if shadow:
+            K.drop_shadow(cv, None, pal_out)
+        ts.add(nm, floor, upper=cv, attr=attr, upper_pri=False, base='floor')
 
-    def prop(nm, canvas, attr=SOLID, base=floor):
-        ts.add(nm, base, upper=canvas, attr=attr, upper_pri=False)
+    def shells(cv):
+        for (x, y) in ((4, 5), (11, 9), (6, 12)):
+            cv.ellipse(x, y, 2, 1.5, SHELL[0]); cv.set(x, y - 1, SHELL[1]); cv.set(x - 1, y, SHELL[1])
+        cv.set(13, 4, BONE); cv.set(12, 4, BONE)
+    prop('shells', shells, attr=0, pal_out=F_OUT, shadow=False)
 
-    cry = Canvas(16, 16)
-    for (x, h, w) in ((4, 9, 3), (8, 13, 4), (12, 7, 3)):
-        for y in range(16 - h, 15):
-            t = (y - (16 - h)) / h
-            ww = max(1, int(w * min(1, t * 2.5)))
-            for xx in range(x - ww // 2, x - ww // 2 + ww):
-                cry.set(xx, y, CR[0] if xx >= x else CR[1])
-        cry.set(x - 1, 16 - h + 2, CR[2])
-    cry.outline(O3)
-    prop('crystal', cry)
-    stal = Canvas(16, 16)
-    for y in range(2, 15):
-        hw = (y - 1) * 0.42
-        for x in range(int(8 - hw), int(8 + hw) + 1):
-            stal.set(x, y, P(3, 11) if x < 8 else P(3, 10))
-    stal.outline(O3)
-    prop('stalagmite', stal)
-    bould = Canvas(16, 16)
-    bould.ellipse(7.5, 9, 6.5, 5.5, P(3, 10)); bould.ellipse(6, 7.5, 3.5, 2.5, P(3, 11))
-    bould.ellipse(5, 6.5, 1.2, 0.8, P(3, 15)); bould.outline(O3)
-    prop('boulder', bould)
-    shells = Canvas(16, 16)
-    for (x, y) in ((4, 5), (11, 9), (6, 12)):
-        shells.ellipse(x, y, 2, 1.5, SH[0]); shells.set(x, y - 1, SH[1]); shells.set(x - 1, y, SH[1])
-    prop('shells', shells, attr=0)
-    kelp = Canvas(16, 16)
-    for x0 in (4, 9, 12):
-        for y in range(3, 15):
-            kelp.set(x0 + int(1.5 * math.sin(y * 0.7 + x0)), y, MS[1] if y % 3 else MS[2])
-    kelp.outline(O3)
+    def drift(cv):
+        cv.line(1, 11, 14, 6, DRIFT[1]); cv.line(1, 12, 14, 7, DRIFT[0]); cv.line(2, 10, 13, 6, DRIFT[2])
+        cv.line(9, 8, 12, 12, DRIFT[1])
+    prop('driftwood', drift, attr=0, pal_out=F_OUT)
+
+    def kelp(cv):
+        for x0 in (4, 9, 12):
+            for y in range(3, 15):
+                cv.set(x0 + int(1.5 * math.sin(y * 0.7 + x0)), y, KELP[1] if y % 3 else KELP[2])
+                if y > 8:
+                    cv.set(x0 + 1 + int(1.5 * math.sin(y * 0.7 + x0)), y, KELP[0])
     prop('kelp', kelp, attr=0)
+
+    def mussels(cv):
+        rr = random.Random(6)
+        for _ in range(10):
+            x, y = rr.randrange(2, 13), rr.randrange(5, 14)
+            cv.set(x, y, MUSSEL[0]); cv.set(x + 1, y, MUSSEL[1]); cv.set(x, y + 1, MUSSEL[0])
+    prop('mussels', mussels, attr=0)
+
+    def bottle(cv):
+        cv.line(4, 11, 10, 6, BOTTLE); cv.line(4, 12, 10, 7, BOTTLE); cv.line(5, 12, 11, 7, KELP[0])
+        cv.line(10, 6, 12, 4, BOTTLE); cv.set(6, 9, GLASS[2])
+        cv.ellipse(12, 12, 1.5, 1, GLASS[1])
+    prop('bottle', bottle, attr=0)
+
+    def junk(cv):                           # lantern junk the Hermit King dropped
+        cv.rect(4, 6, 6, 7, BRASS[0]); cv.rect(5, 7, 4, 5, GLASS[0]); cv.hline(4, 5, 6, BRASS[1])
+        cv.line(5, 4, 7, 2, BRASS[1]); cv.line(8, 4, 7, 2, BRASS[1]); cv.set(6, 8, BRASS[3])
+        cv.ellipse(12, 12, 2, 1.5, RUST)
+    prop('junk', junk, attr=0)
+
+    def crystal(cv):                        # sea glass cluster
+        for (x, h, w) in ((4, 9, 3), (8, 13, 4), (12, 7, 3)):
+            for y in range(16 - h, 15):
+                t = (y - (16 - h)) / h
+                ww = max(1, int(w * min(1, t * 2.5)))
+                for xx in range(x - ww // 2, x - ww // 2 + ww):
+                    cv.set(xx, y, GLASS[0] if xx >= x else GLASS[1])
+            cv.set(x - 1, 16 - h + 2, GLASS[2])
+    prop('crystal', crystal)
+
+    def spire(cv):                          # barnacled rock spire (was stalagmite)
+        for y in range(2, 15):
+            hw = (y - 1) * 0.42
+            for x in range(int(8 - hw), int(8 + hw) + 1):
+                cv.set(x, y, RK[3] if x < 8 else RK[1])
+        cv.set(7, 6, BARN[1]); cv.set(9, 10, BARN[1]); cv.set(6, 12, BARN[0]); cv.set(7, 3, LIP)
+    prop('stalagmite', spire, pal_out=R_OUT)
+
+    def boulder(cv):
+        K.lit_ellipse(cv, 7.5, 9, 6.5, 5.5, RK, light=(-0.6, -0.8))
+        cv.set(5, 7, SHEEN); cv.set(10, 12, BARN[1]); cv.set(11, 12, BARN[0]); cv.set(4, 12, ALGAE[1])
+    prop('boulder', boulder, pal_out=R_OUT)
+
+    def stones(cv):
+        for (x, y) in ((3, 4), (10, 3), (12, 11), (5, 12)):
+            cv.ellipse(x, y, 2, 1.4, RK[2]); cv.set(x - 1, y - 1, RK[4])
+    prop('stones', stones, attr=0, pal_out=R_OUT, shadow=False)
+
     moss = floor_tex(21)
     for y in range(16):
         for x in range(16):
             if (x * 7 + y * 11) % 9 < 3:
-                moss.px[y][x] = MOSS[(x + y) % 2]
+                moss.px[y][x] = FL[0] if (x + y) % 2 else FL[1]
     ts.add('moss', moss)
-    # cave mouth (exit to daylight) and a dark hole down
-    mouth = Canvas(16, 16, P(3, 14))
+
+    # cave mouth (daylight) and a dark hole down
+    mouth = Canvas(16, 16)
     for y in range(16):
         for x in range(16):
-            d = abs(x - 7.5) / 8 + (15 - y) / 30
-            mouth.px[y][x] = P(3, 14) if d < 0.55 else (P(3, 13) if d < 0.8 else P(3, 12))
+            d = abs(x - 7.5) / 8 + (15 - y) / 28
+            k = 4 if d < 0.45 else 3 if d < 0.6 else 2 if d < 0.75 else 1 if d < 0.9 else 0
+            if K.bayer(x, y) < 0.5 and k > 0 and (d * 10) % 1.5 < 0.4:
+                k -= 1
+            mouth.px[y][x] = DAY[k]
     ts.add('mouth', mouth, attr=DOOR)
     hole = floor.copy()
-    hole.ellipse(7.5, 8, 6.5, 5, VOID); hole.ellipse(7.5, 6.5, 6.5, 3.5, VOID)
+    hole.ellipse(7.5, 8, 6.5, 5, HOLE); hole.ellipse(7.5, 6.5, 6.5, 3.5, HOLE)
     for x in range(2, 14):
-        if hole.px[4][x] == VOID:
-            hole.px[3][x] = RK[3]
+        if hole.px[4][x] == HOLE:
+            hole.px[3][x] = FL[1]
     ts.add('hole', hole, attr=DOOR)
     lad = Canvas(16, 16)
-    lad.vline(4, 0, 16, WOOD[0]); lad.vline(11, 0, 16, WOOD[0])
+    lad.vline(4, 0, 16, DRIFT[0]); lad.vline(11, 0, 16, DRIFT[0]); lad.vline(5, 0, 16, DRIFT[2])
+    lad.vline(12, 0, 16, DRIFT[2])
     for y in range(1, 16, 4):
-        lad.hline(4, y, 8, WOOD[2])
-    ts.add('ladder', floor, upper=lad, attr=DOOR, upper_pri=False)
-    # tide pool rim stones (decor)
-    rim = floor.copy()
-    for (x, y) in ((3, 4), (10, 3), (12, 11), (5, 12)):
-        rim.ellipse(x, y, 2, 1.4, RK[3]); rim.set(x - 1, y - 1, RK[4])
-    ts.add('stones', rim)
-    # sand patch (palette 1 floor tones lighter)
-    sandt = Canvas(16, 16)
-    rr = random.Random(5)
-    for y in range(16):
-        for x in range(16):
-            sandt.px[y][x] = FL[3] if rr.random() < 0.7 else FL[2]
-    ts.add_terrain('sand', terrain_quadrants(sandt, floor, edge_col=FL[1], depth=1, radius=3))
-    # glowing wall vein (decor on rock top)
-    vein = rock_top(5)
+        lad.hline(5, y, 6, DRIFT[1])
+    ts.add('ladder', floor, upper=lad, attr=DOOR, upper_pri=False, base='floor')
+    vein = ceil.copy()
     for x in range(16):
         y = int(8 + 3 * math.sin(x * 0.6))
-        vein.set(x, y, SHEEN[1]); vein.set(x, y + 1, SHEEN[0])
+        vein.set(x, y, RK[2]); vein.set(x, y + 1, RK[0])
     ts.add('rock_vein', vein, attr=SOLID)
+
+    # the Hermit King's hoard (3x2): bottles, bells, lanterns, glinting brass
+    hd = Canvas(48, 32)
+    rr = random.Random(9)
+    K.lit_ellipse(hd, 24, 22, 22, 9, [RUST, BRASS[0], BRASS[1], BRASS[2]], bumps=0.3, seed=2)
+    for _ in range(40):
+        x, y = rr.randrange(4, 44), rr.randrange(14, 30)
+        if hd.get(x, y):
+            kind = rr.random()
+            if kind < 0.3:
+                hd.set(x, y, BRASS[3]); hd.set(x + 1, y, BRASS[2])
+            elif kind < 0.55:
+                hd.set(x, y, GLASS[rr.randrange(3)]); hd.set(x, y - 1, BOTTLE)
+            elif kind < 0.7:
+                hd.set(x, y, SHELL[1] if False else MUSSEL[1])
+    for (x, y) in ((12, 10), (30, 8), (38, 14)):     # lanterns sticking out of the pile
+        hd.rect(x, y, 5, 7, BRASS[0]); hd.rect(x + 1, y + 1, 3, 5, GLASS[0]); hd.hline(x, y - 1, 5, BRASS[1])
+        hd.set(x + 2, y + 2, BRASS[3])
+    hd.ellipse(22, 9, 4, 4, BRASS[1]); hd.rect(18, 9, 9, 4, BRASS[1]); hd.set(21, 7, BRASS[3])   # a bell
+    hd.vline(22, 4, 3, BRASS[0])
+    hd.outline(M_OUT)
+    ts.add_picture('hoard', hd, attrs=['###', '###'], base='floor')
+
     if outdir:
         ts.build(outdir)
     return ts

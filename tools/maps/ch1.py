@@ -429,8 +429,25 @@ def blob(m, rnd, cx, cy, rx, ry, t='floor'):
     for y in range(cy - ry, cy + ry + 1):
         for x in range(cx - rx, cx + rx + 1):
             d = ((x - cx) / (rx + 0.5)) ** 2 + ((y - cy) / (ry + 0.5)) ** 2
-            if d < 1.0 - rnd.random() * 0.25:
+            if d < 1.0 - rnd.random() * 0.08:
                 m.set(x, y, t)
+
+
+def cave_dress(m, rnd, props):
+    """Floor variety (damp hollows, sand drifts) then props on open floor."""
+    nz = value_noise(m.w, m.h, 4, seed=rnd.randrange(999), wrap=False)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.get(x, y) == 'floor':
+                v = nz[y][x]
+                if v < 0.16:
+                    m.set(x, y, 'damp')
+                elif v > 0.86:
+                    m.set(x, y, 'sand')
+                elif v > 0.6 and rnd.random() < 0.3:
+                    m.set(x, y, 'floor2')
+    for t, n in props:
+        scatter(m, rnd, [t], n, 1, 1, m.w - 2, m.h - 2, on=('floor', 'floor2'))
 
 
 def gull_cave():
@@ -449,8 +466,8 @@ def gull_cave():
     m.hline(15, 9, 8, 'floor')                    # keep the pool's north shore walkable
     blob(m, rnd, 31, 14, 1, 1, 'pool')
     m.set(4, 3, 'ladder')
-    for t, n in (('pebbles', 20), ('shells', 10), ('floor2', 40), ('stalagmite', 6), ('kelp', 5)):
-        scatter(m, rnd, [t], n, 1, 1, 38, 28, on=('floor',))
+    cave_dress(m, rnd, (('pebbles', 16), ('shells', 10), ('driftwood', 5), ('stalagmite', 4), ('kelp', 6),
+                        ('mussels', 6), ('bottle', 2)))
     m.warp(4, 3, 'lh_base', 3, 9, 'down')
     m.warp(33, 27, 'gull_2', 4, 3, 'down')
     m.warp(34, 27, 'gull_2', 4, 3, 'down')
@@ -471,8 +488,8 @@ def gull_cave():
     carve(m, rnd, [(26, 19), (30, 26), (22, 28)])
     blob(m, rnd, 22, 27, 4, 2)
     m.set(21, 29, 'floor'); m.set(22, 29, 'floor')
-    for t, n in (('pebbles', 20), ('shells', 14), ('floor2', 40), ('moss', 10), ('crystal', 4)):
-        scatter(m, rnd, [t], n, 1, 1, 42, 30, on=('floor',))
+    cave_dress(m, rnd, (('pebbles', 16), ('shells', 14), ('moss', 10), ('crystal', 4), ('driftwood', 4),
+                        ('mussels', 8), ('kelp', 6), ('bottle', 2)))
     m.warp(4, 2, 'gull_1', 33, 26, 'up')
     m.warp(5, 2, 'gull_1', 33, 26, 'up')
     m.set(4, 2, 'floor'); m.set(5, 2, 'floor')
@@ -494,8 +511,8 @@ def gull_cave():
     blob(m, rnd, 11, 14, 2, 2, 'pool')
     carve(m, rnd, [(18, 22), (19, 27)])
     blob(m, rnd, 19, 27, 3, 1)
-    for t, n in (('pebbles', 16), ('shells', 20), ('floor2', 40), ('boulder', 6), ('kelp', 8)):
-        scatter(m, rnd, [t], n, 1, 1, 38, 28, on=('floor',))
+    cave_dress(m, rnd, (('pebbles', 14), ('shells', 20), ('boulder', 5), ('kelp', 8), ('junk', 6),
+                        ('bottle', 4), ('mussels', 6)))
     m.warp(20, 1, 'gull_2', 21, 29, 'up')
     m.set(20, 1, 'floor'); m.set(21, 1, 'floor')
     m.warp(21, 1, 'gull_2', 21, 29, 'up')
@@ -513,8 +530,8 @@ def gull_cave():
     carve(m, rnd, [(10, 17), (10, 21)])
     m.rect(9, 21, 3, 3, 'floor')
     m.set(10, 23, 'mouth')
-    for t, n in (('shells', 30), ('pebbles', 10), ('floor2', 20)):
-        scatter(m, rnd, [t], n, 1, 1, 20, 22, on=('floor',))
+    pic(m, 'hoard', 13, 13)
+    cave_dress(m, rnd, (('shells', 24), ('pebbles', 8), ('junk', 8), ('bottle', 5)))
     m.warp(10, 2, 'gull_3', 19, 28, 'up')
     m.set(10, 2, 'floor')
     m.npc(10, 10, 'lantern', 'down', 'still', 'g_journal')           # actor 1: shown after the fight

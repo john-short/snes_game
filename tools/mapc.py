@@ -247,7 +247,16 @@ def cell_grid(name, grid, ts_data):
     mtd = ts_data['metatiles']
     terr = ts_data['terrains']
     ground, objects = resolve_overlays(grid, ts_data)
+    # upper terrains with faces (cave rock): faces replace the overlay
+    faced = {(x, y): ob for (x, y), ob in objects.items() if ob in terr and ob + '_face' in mtd}
+    for (x, y), ob in faced.items():
+        ground[y][x] = ob
     ground = apply_faces(ground, ts_data)
+    for (x, y), ob in faced.items():
+        if ground[y][x] == ob:
+            ground[y][x] = ts_data['bases'][ob]
+        else:
+            del objects[(x, y)]
     h, w = len(ground), len(ground[0])
 
     def same(t, x, y):
