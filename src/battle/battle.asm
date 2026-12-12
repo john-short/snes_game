@@ -115,6 +115,8 @@ BtInit:
  stz ts_shadow
  stz cgwsel_shadow
  stz cgadsub_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
  lda #$E0
  sta coldata_shadow
  A16

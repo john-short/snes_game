@@ -17,6 +17,8 @@ MnBegin:
  sta hdmaen_shadow       ; window gradient (lantern light off)
  stz cgwsel_shadow
  stz cgadsub_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
  A16
  stz m_empty
  lda #2

@@ -6,16 +6,32 @@
 # ---- prologue (black map, player hidden) ----
 script p_prologue
   hide player
+  hide 2
+  wait 30
   fadein
-  wait 40
+  wait 60
   text "Every island in the Lantern Sea keeps a light.\pAnd every light, the old songs say, keeps the tide."
   text "On Brindle Isle, the keeper was Hob Tolle.\pHe trimmed the wick at dusk and sang to the lamp, as his mother had."
-  text "Then came the night of the storm.\pThe wind screamed. The tower shook. And at the height of it..."
+  hide 1
+  show 2
+  wait 40
+  text "For five nights the flame had burned a strange, cold blue."
+  flash
+  wait 10
+  flash
+  shake 20
+  text "Then came the night of the storm. The wind screamed. The tower shook. And at the height of it..."
+  flash
   shake 30
+  hide 2
+  wait 50
   text "...the lamp went out.\pAll across the sea, at the same moment, every light went dark."
-  wait 30
+  wait 40
   fadeout
   warp tolle_2f 4 5 down
+  end
+
+script p_none
   end
 
 # ---- Tolle House ----
@@ -38,7 +54,7 @@ script h_father_desk
   setflag NOTE
   sfx confirm
   text "A note in Father's square hand:"
-  text "\"Mira - the lamp died in the night and I fear it is not the only one. Gone up to look. Don't follow. - H\""
+  text "\"Mira - the lamp died in the night, and no storm did that. Gone up to look. Don't follow. - H\""
   text "Mira: \"Don't follow.\" He knows me better than that."
   end
 again:
@@ -50,7 +66,7 @@ script h_shelf
   end
 
 script h_hearth
-  text "The hearth is cold. Father didn't light it this morning."
+  text "The fire has been banked with ash to burn low. Father only does that when he expects to be gone a long while."
   end
 
 # ---- Brindle: signs ----
@@ -148,8 +164,16 @@ script i_rhee
   text "Mira received 3 Tonics."
   end
 inn:
-  text "Rhee: A bed and supper's yours, love. I'll only charge what the others pay."
-  inn 20
+  text "Rhee: You look done in, love. There's a bed upstairs, and family doesn't pay."
+  ask "Rest at the inn?"
+  choice -> noinn
+  fadeout
+  heal
+  wait 60
+  sfx heal
+  fadein
+  text "Rhee: There. Soup's on the stove whenever you want it. Go careful, Mira."
+noinn:
   end
 
 script i_sailor
@@ -205,10 +229,11 @@ done:
 
 script l_crates
   if LAMP_SEEN -> shove
-  text "Stacked crates of lamp oil and spare wicks. Father's storeroom."
+  text "Stacked crates of lamp oil and spare wicks. Two crates are missing: Father took oil with him."
   end
 shove:
-  text "Cold air whistles between the crates. Mira braces her shoulder against them..."
+  text "The thrum has toppled the crates across the floor. Cold air whistles up from somewhere beneath them."
+  text "Mira braces her shoulder against the heap..."
   sfx hit
   hide self
   setflag TRAPDOOR
@@ -245,13 +270,15 @@ script g_boss
   shake 20
   text "The shell heap at the back of the den shifts. And rises."
   text "A crab the size of a rowboat unfolds its legs, its shell crusted with bottles, bells and broken lanterns."
-  text "Mira: You've been hoarding lights. Is that what you are? A thief?"
+  text "Mira: The harbour lanterns... so that's where they went. Father came down here. If you've hurt him..."
   battle hermit_king
   setflag HERMIT_DEAD
   hide 2
   show 1
   music cave
-  text "The Hermit King's shell cracks open. Inside, among the junk, something glints: a leather journal."
+  text "The Hermit King's shell cracks open, spilling bottles and bent lantern frames across the den."
+  text "Among the junk, something brown and soaked: a leather journal."
+  text "Mira: No... that's Father's. Inside that thing?"
 done:
   end
 
@@ -274,10 +301,14 @@ script g_journal
   sfx chest
   hide self
   text "Mira found Hob's Journal!"
-  text "Mira: Father's! The last page..."
-  text "\"The lamp did not fail. It was smothered. Something under the sea is pulling at the lights.\""
-  text "\"If the light fails, go below. The Sunken Abbey lies east of Port Gallow. The bells will know.\""
-  text "Mira: He's gone to the Abbey. Across the seabed, on foot. Of course he has."
+  text "Mira's hands shake as she opens it. No blood. The pages are wet, but whole."
+  text "Wedged in the spine is a crab's claw tip, pried off with a knife. Father's knife."
+  text "Mira: He fought it. It snatched his bag... and he got away. He got away."
+  text "\"The lamp did not fail. It was smothered. A cap of black iron was clamped over the wick, stamped with a fouled anchor.\""
+  text "\"Who would put out a light on purpose? The Abbey bells rang the night it died. The answer is there.\""
+  text "\"The Sunken Abbey lies east of Port Gallow. If the sea is truly gone, I can walk to it.\""
+  text "Mira: Walk to the Abbey, across the seabed, with a crab after his oil. Of course he would."
+  text "Mira: Hold on, Father. You're not doing this alone."
 done:
   end
 

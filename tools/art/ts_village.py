@@ -743,6 +743,8 @@ def build_village(outdir=None):
         lh.outline(TW_OUT)
         att = ['...'] * 2 + ['.#.', '###', '###', '###', '###', '.D.']
         ts.add_picture('lhl' if lit else 'lh', lh, attrs=att, pri=['111', '111'] + ['000'] * 6, base='hill')
+        if not lit:                 # prologue: no high priority, so the lamp-glow sprite shows over it
+            ts.add_picture('lhn', lh, attrs=att, pri=['000'] * 8, base='hill')
     pave = Canvas(16, 16)
     for y in range(16):
         for x in range(16):

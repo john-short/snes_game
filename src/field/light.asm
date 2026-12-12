@@ -15,7 +15,28 @@ LightRestore:
  A8
  lda map_flags
  and #$04
+ bne @dark
+ lda map_flags
+ and #$08
  beq @off
+ ; night: everything but sprites and text tinted dark blue
+ lda hdmaen_shadow
+ and #$F7
+ sta hdmaen_shadow
+ stz cgwsel_shadow
+ lda #$A3                ; subtract: BG1 BG2 backdrop
+ sta cgadsub_shadow
+ lda #$20 | 17           ; red
+ sta coldata_shadow
+ lda #$40 | 13           ; green
+ sta coldata2_shadow
+ lda #$80 | 5            ; blue
+ sta coldata3_shadow
+ plp
+ rtl
+@dark:
+ stz coldata2_shadow
+ stz coldata3_shadow
  lda #$01                ; one register pair written once: WH0, WH1
  sta $4330
  lda #$26
@@ -38,6 +59,8 @@ LightRestore:
  plp
  rtl
 @off:
+ stz coldata2_shadow
+ stz coldata3_shadow
  lda hdmaen_shadow
  and #$F7
  sta hdmaen_shadow

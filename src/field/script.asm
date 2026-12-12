@@ -602,10 +602,13 @@ ScriptFrame:
 ScreenFlash:
  php
  A8
- lda #$E0              ; add white to all layers via fixed colour
+ lda #$FF              ; add white to all layers via fixed colour
  sta coldata_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
  lda #$3F
  sta cgadsub_shadow
+ stz cgwsel_shadow
  jsl WaitFrame
  jsl WaitFrame
  jsl WaitFrame

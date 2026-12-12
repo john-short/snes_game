@@ -161,6 +161,26 @@ def extra_sheets():
         "................",
     ], chars.SLOT)
     sheets.append(('lantern', 0, [glow] * 9))
+    # the great lamp burning, seen from outside (prologue): drawn over the
+    # lamp room of the 'lhn' lighthouse picture; gold (pal 0) or blue (pal 7)
+    lamp = Canvas.from_text([
+        "................",
+        "................",
+        "...A.A.AA.A.A...",
+        "..AaAaaaaaaAaA..",
+        "..Aaaawwwwaaaa..",
+        "..aaawwwwwwaaa..",
+        "..aawwwwwwwwaa..",
+        "..aawwwwwwwwaa..",
+        "..aawwwwwwwwaa..",
+        "..aaawwwwwwaaa..",
+        "..Aaaawwwwaaaa..",
+        "..AaAaaaaaaAaA..",
+        "...A.A.AA.A.A...",
+        "................",
+    ] + ["................"] * 10, chars.SLOT)
+    sheets.append(('lampglow', 0, [lamp] * 9))
+    sheets.append(('lampglow_blue', 7, [lamp] * 9))
     # stacked cargo crates (palette 1 browns): block a trapdoor until moved
     def crates():
         c = Canvas(16, 24)
@@ -197,6 +217,24 @@ def extra_sheets():
         return c
     hp_ = shell_heap()
     sheets.append(('shell_heap', 1, [hp_] * 9))
+
+    # Hob's journal lying in the wreck of the hoard: a soaked leather book
+    # with a strap and brass clasp, a claw tip beside it (palette 1)
+    def journal():
+        c = Canvas(16, 24)
+        c.rect(3, 13, 10, 8, WDD)         # cover
+        c.rect(4, 13, 9, 7, WD)
+        c.hline(4, 13, 9, BD)             # top edge catching the light
+        c.vline(3, 13, 8, IN)             # spine
+        c.rect(12, 14, 1, 6, WH)          # page edges
+        c.rect(7, 16, 6, 1, IN)           # strap
+        c.set(11, 16, BD); c.set(12, 16, BD)
+        c.set(5, 14, WH)
+        c.set(13, 21, BDD); c.set(14, 20, BDD); c.set(14, 21, WH)   # claw tip
+        c.outline(O)
+        return c
+    jn = journal()
+    sheets.append(('journal', 1, [jn] * 9))
     return sheets
 
 

@@ -195,6 +195,8 @@ TitleSetup:
  stz ts_shadow
  stz cgwsel_shadow
  stz cgadsub_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
  A16
  stz bg1_hofs
  stz bg2_hofs
@@ -410,6 +412,8 @@ GameOver:
  sta OBSEL
  stz cgwsel_shadow
  stz cgadsub_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
  A16
  stz bg3_hofs
  lda #$FFFF

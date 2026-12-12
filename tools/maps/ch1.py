@@ -536,7 +536,7 @@ def gull_cave():
     cave_dress(m, rnd, (('shells', 24), ('pebbles', 8), ('junk', 8), ('bottle', 5)))
     m.warp(10, 2, 'gull_3', 19, 28, 'up')
     m.set(10, 2, 'floor')
-    m.npc(10, 10, 'lantern', 'down', 'still', 'g_journal')           # actor 1: shown after the fight
+    m.npc(10, 10, 'journal', 'down', 'still', 'g_journal')           # actor 1: shown after the fight
     m.npc(10, 10, 'shell_heap', 'down', 'still', 'g_heap', 'unless HERMIT_DEAD')   # actor 2
     m.init = 'g_den_init'
     for x in range(1, 21):
@@ -547,7 +547,23 @@ def gull_cave():
 
 
 def prologue():
-    m = Map('prologue', 'interior', 16, 14, 'void', music='SONG_NONE', title=' ')
+    """The headland on the night of the storm: the lit lighthouse over a full
+    sea (tinted to night by colour math);
+    the lamp is a sprite over the tower's lamp room, so it can turn blue and die."""
+    m = Map('prologue', 'village', 16, 14, 'grass', music='SONG_NONE', title=' ', flags='night')
+    grass_field(m, 5)
+    m.rect(5, 0, 5, 9, 'hill')
+    pic(m, 'lhn', 6, 0)
+    m.hline(6, 8, 3, 'pave')
+    m.path([(7, 9), (7, 10), (9, 11)], 'path')
+    for (x, y) in ((1, 2), (2, 5), (13, 1), (14, 4), (12, 7), (0, 8)):
+        pic(m, 'pine', x, y)
+    m.set(11, 5, 'stone_marker'); m.set(3, 8, 'rock'); m.set(13, 9, 'bush')
+    m.rect(0, 10, 16, 2, 'sand')
+    m.rect(0, 12, 16, 2, 'sea')
+    m.set(4, 11, 'sea'); m.set(5, 11, 'sea'); m.set(15, 11, 'sea')
+    m.npc(7, 1, 'lampglow', 'down', 'still', 'p_none')         # actor 1: the lamp, burning gold
+    m.npc(7, 1, 'lampglow_blue', 'down', 'still', 'p_none')    # actor 2: ...and burning blue
     m.init = 'p_prologue'
     m.write()
 

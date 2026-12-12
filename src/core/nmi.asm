@@ -118,6 +118,10 @@ Nmi:
  sta CGADSUB
  lda coldata_shadow
  sta COLDATA
+ lda coldata2_shadow
+ sta COLDATA             ; 0 selects no channel: harmless
+ lda coldata3_shadow
+ sta COLDATA
  lda light_ptr
  sta $4332
  lda light_ptr+1

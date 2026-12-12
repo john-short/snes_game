@@ -47,6 +47,8 @@ bg3_vofs:      .res 2
 cgwsel_shadow: .res 1
 cgadsub_shadow: .res 1
 coldata_shadow: .res 1
+coldata2_shadow: .res 1   ; extra COLDATA writes (per-channel tints), 0 = none
+coldata3_shadow: .res 1
 mosaic_shadow: .res 1
 hdmaen_shadow: .res 1     ; HDMA channels enabled each frame (window gradient)
 bg3_dirty:     .res 1     ; nonzero -> upload BG3 tilemap buffer in NMI
