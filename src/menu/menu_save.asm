@@ -1,0 +1,465 @@
+; ---------------------------------------------------------------------------
+; Save / load: 3 files in battery SRAM ($70:0000, $800 bytes each).
+; File layout: "LNSA", checksum.w, ~checksum.w, then save_start..save_end.
+; ---------------------------------------------------------------------------
+SRAM_BASE = $700000
+SAVE_LEN = save_end - save_start
+SAVE_HDR = 8
+.assert SAVE_LEN + SAVE_HDR <= $800, "save file too large"
+
+; ptr1 = SRAM address of file A (0-2)
+MnSlotPtr:
+ .ai16
+ and #$0003
+ xba
+ asl a
+ asl a
+ asl a                   ; * $800
+ sta ptr1
+ lda #^SRAM_BASE
+ sta ptr1+2
+ rts
+
+; Checksum of the save data in file A -> A
+MnSlotSum:
+ .ai16
+ jsr MnSlotPtr
+ ldy #SAVE_HDR
+ stz t6
+-
+ lda [ptr1],y
+ and #$00FF
+ clc
+ adc t6
+ sta t6
+ iny
+ cpy #SAVE_HDR + SAVE_LEN
+ bne -
+ lda t6
+ rts
+
+; Carry clear if file A holds a valid save.
+MnSlotValid:
+ .ai16
+ pha
+ jsr MnSlotPtr
+ ldy #0
+ lda [ptr1],y
+ cmp #$4E4C              ; "LN"
+ bne @bad
+ ldy #2
+ lda [ptr1],y
+ cmp #$4153              ; "SA"
+ bne @bad
+ pla
+ jsr MnSlotSum
+ sta t5
+ ldy #4
+ lda [ptr1],y
+ cmp t5
+ bne @bad2
+ ldy #6
+ lda [ptr1],y
+ eor #$FFFF
+ cmp t5
+ bne @bad2
+ clc
+ rts
+@bad:
+ pla
+@bad2:
+ sec
+ rts
+
+; Write the current game to file A.
+MnWriteSlot:
+ .ai16
+ pha
+ ; position: player's tile and facing
+ lda map_id
+ sta save_map
+ lda actor_tx
+ sta save_x
+ lda actor_ty
+ sta save_y
+ lda actor_dir
+ sta save_dir
+ lda 1,s
+ jsr MnSlotPtr
+ ldx #0
+ ldy #SAVE_HDR
+ A8
+-
+ lda save_start,x
+ sta [ptr1],y
+ inx
+ iny
+ cpx #SAVE_LEN
+ bne -
+ A16
+ pla
+ jsr MnSlotSum
+ ldy #4
+ sta [ptr1],y
+ eor #$FFFF
+ ldy #6
+ sta [ptr1],y
+ ldy #0
+ lda #$4E4C
+ sta [ptr1],y
+ ldy #2
+ lda #$4153
+ sta [ptr1],y
+ rts
+
+; Load file A into the game state.
+MnReadSlot:
+ .ai16
+ jsr MnSlotPtr
+ ldx #0
+ ldy #SAVE_HDR
+ A8
+-
+ lda [ptr1],y
+ sta save_start,x
+ inx
+ iny
+ cpx #SAVE_LEN
+ bne -
+ A16
+ rts
+
+; Read a word of file m_slot's save data at save-relative offset Y -> A.
+MnSlotWord:
+ .ai16
+ phy
+ lda m_slot
+ jsr MnSlotPtr
+ tya
+ clc
+ adc #SAVE_HDR
+ tay
+ lda [ptr1],y
+ ply
+ rts
+
+; ---------------------------------------------------------------------------
+; File screen. m_tmp+0: 0 save, 1 load. Returns carry clear when a file
+; was saved / loaded, carry set when cancelled.
+; ---------------------------------------------------------------------------
+MnFileScreen:
+ .ai16
+ jsl Bg3Clear
+ stz m_mcur
+ jsr MnPortraitsClear
+ MWIN 0, 0, 32, 3
+ lda m_tmp
+ bne +
+ MPRINT MStrSaveWhich, 2, 1
+ bra ++
++
+ MPRINT MStrLoadWhich, 2, 1
+++
+ stz m_slot
+-
+ jsr MnDrawFile
+ inc m_slot
+ lda m_slot
+ cmp #3
+ bne -
+ ; start on the most recent valid file? simply file 1
+ stz m_slot
+@loop:
+ lda #1
+ sta t0
+ lda m_slot
+ jsr MnFileRow
+ inc a
+ sta t1
+ jsr MnCursor
+ jsr MnFrame
+ lda pad_repeat
+ bit #PAD_DOWN
+ beq +
+ lda m_slot
+ inc a
+ cmp #3
+ bcc ++
+ lda #0
+++
+ sta m_slot
+ jsr MnSfxCursor
+ bra @loop
++
+ bit #PAD_UP
+ beq +
+ lda m_slot
+ dec a
+ bpl ++
+ lda #2
+++
+ sta m_slot
+ jsr MnSfxCursor
+ bra @loop
++
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ jsr MnSfxCancel
+ sec
+ rts
++
+ bit #PAD_A
+ beq @loop
+ lda m_tmp
+ bne @load
+ ; save
+ lda m_slot
+ jsr MnWriteSlot
+ lda #SFX_CHEST
+ jsr MnSfx
+ jsr MnDrawFile
+ lda #1
+ sta t0
+ lda #1
+ sta t1
+ lda #30
+ sta t2
+ lda #1
+ sta t3
+ jsl Bg3FillRect
+ MPRINT MStrSaved, 2, 1
+ lda #50
+ jsr MnWait
+ clc
+ rts
+@load:
+ lda m_slot
+ jsr MnSlotValid
+ bcc +
+ jsr MnSfxCancel
+ jmp @loop
++
+ jsr MnSfxConfirm
+ lda m_slot
+ jsr MnReadSlot
+ clc
+ rts
+
+; first row of file A's window
+MnFileRow:
+ .ai16
+ asl a
+ asl a
+ asl a
+ clc
+ adc #3
+ rts
+
+; Draw file m_slot's window.
+MnDrawFile:
+ .ai16
+ lda m_slot
+ jsr MnFileRow
+ sta m_tmp+2
+ stz t0
+ sta t1
+ lda #32
+ sta t2
+ lda #8
+ sta t3
+ jsl DrawWindow
+ ; hide its portraits
+ lda m_slot
+ asl a
+ asl a
+ asl a
+ tax
+ ldy #4
+-
+ jsr MnHidePortrait
+ inx
+ inx
+ dey
+ bne -
+ MATTR PAL_GOLD
+ lda #3
+ sta t0
+ lda m_tmp+2
+ inc a
+ sta t1
+ LPTR MStrFile, ptr0
+ jsl PrintStr
+ lda m_slot
+ inc a
+ clc
+ adc #'0'
+ jsl PrintChar
+ MATTR PAL_WHITE
+ lda m_slot
+ jsr MnSlotValid
+ bcc +
+ lda #14
+ sta t0
+ lda m_tmp+2
+ clc
+ adc #3
+ sta t1
+ MATTR PAL_GREY
+ LPTR MStrEmpty, ptr0
+ jsl PrintStr
+ MATTR PAL_WHITE
+ rts
++
+ ; party portraits
+ stz m_tmp+4             ; member index
+@pt:
+ ldy #party - save_start
+ jsr MnSlotWord          ; party bytes 0,1
+ ldx m_tmp+4
+ cpx #2
+ bcc +
+ ldy #party - save_start + 2
+ jsr MnSlotWord
++
+ sta m_tmp+6
+ lda m_tmp+4
+ and #1
+ beq +
+ lda m_tmp+6
+ xba
+ sta m_tmp+6
++
+ lda m_tmp+6
+ and #$00FF
+ cmp #$00FF
+ beq @ptnext
+ pha
+ lda m_tmp+4
+ asl a
+ asl a
+ sta t0
+ lda m_tmp+4
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc t0                  ; i*20
+ clc
+ adc #24
+ sta t0
+ lda m_tmp+2
+ clc
+ adc #3
+ asl a
+ asl a
+ asl a
+ sta t1
+ lda m_slot
+ asl a
+ asl a
+ clc
+ adc m_tmp+4
+ asl a
+ tax
+ pla
+ jsr MnSetPortrait
+@ptnext:
+ inc m_tmp+4
+ lda m_tmp+4
+ cmp #4
+ bne @pt
+ ; leader name and level
+ ldy #party - save_start
+ jsr MnSlotWord
+ and #$00FF
+ sta m_tmp+6
+ lda #14
+ sta t0
+ lda m_tmp+2
+ inc a
+ sta t1
+ lda m_tmp+6
+ jsr MnPrintCharName
+ lda #24
+ sta t0
+ MATTR PAL_GOLD
+ LPTR MStrLv, ptr0
+ jsl PrintStr
+ MATTR PAL_WHITE
+ inc t0
+ lda m_tmp+6
+ xba
+ lsr a
+ lsr a                   ; * 64
+ clc
+ adc #chars - save_start + CHR_LEVEL
+ tay
+ jsr MnSlotWord
+ and #$00FF
+ ldx #2
+ jsl PrintNum
+ ; location
+ ldy #save_map - save_start
+ jsr MnSlotWord
+ jsr MnMapNamePtr
+ lda #14
+ sta t0
+ lda m_tmp+2
+ clc
+ adc #3
+ sta t1
+ jsl PrintStr
+ ; time
+ MATTR PAL_GOLD
+ lda #14
+ sta t0
+ lda m_tmp+2
+ clc
+ adc #5
+ sta t1
+ LPTR MStrTime, ptr0
+ jsl PrintStr
+ MATTR PAL_WHITE
+ ldy #play_frames - save_start
+ jsr MnSlotWord
+ sta m_total
+ ldy #play_frames - save_start + 2
+ jsr MnSlotWord
+ sta m_total+2
+ lda #19
+ sta t0
+ lda m_tmp+2
+ clc
+ adc #5
+ sta t1
+ jsr MnPrintTime
+ rts
+
+; Save from the field menu.
+MnSaveFromMenu:
+ .ai16
+ stz m_tmp
+ jsr MnFileScreen
+ rts
+
+; Script "save" command at a lantern shrine (jsl).
+SaveMenu:
+ php
+ AI16
+ phb
+ SETDB $80
+ jsr MnBegin
+ stz m_tmp
+ jsr MnFileScreen
+ jsr MnEnd
+ plb
+ plp
+ rtl
+
+MStrSaveWhich: .db "Save to which file?", 0
+MStrLoadWhich: .db "Continue which journey?", 0
+MStrSaved: .db "Your journey has been saved.", 0
+MStrFile: .db "File ", 0
+MStrEmpty: .db "- Empty -", 0

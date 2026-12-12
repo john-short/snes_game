@@ -41,3 +41,11 @@
  jsl DmaQueueVram
  plp
 .endm
+
+; load a 24-bit pointer (16-bit A)
+.macro LPTR label, ptr
+ lda #(\label) & $FFFF
+ sta \ptr
+ lda #^(\label)
+ sta \ptr+2
+.endm

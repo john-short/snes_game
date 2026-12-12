@@ -1,0 +1,815 @@
+; ---------------------------------------------------------------------------
+; Menu core: frame loop, BG3 cursor, portraits, generic scrolling list,
+; name / number printing helpers. Bank $83, all routines .ai16 + jsr unless
+; noted (entry points from other banks use jsl).
+; ---------------------------------------------------------------------------
+
+; Enter menu display mode: field layers off, BG3 without priority so that
+; portrait sprites (priority 3) appear over the windows.
+MnBegin:
+ .ai16
+ LPTR TextPal, ptr0
+ lda #32
+ sta t0
+ lda #0
+ jsl PaletteLoad
+ jsl Bg3Clear
+ jsr MnPortraitsClear
+ stz m_mcur
+ MATTR PAL_WHITE
+ jsl OamClear
+ jsl WaitFrame
+ A8
+ lda #$01
+ sta BGMODE
+ lda #$14                ; BG3 + OBJ
+ sta tm_shadow
+ A16
+ rts
+
+; Leave menu mode back to the field display.
+MnEnd:
+ .ai16
+ jsl Bg3Clear
+ MATTR PAL_WHITE
+ jsl OamClear
+ ; field actors must re-upload their frames (portraits used the slots)
+ ldx #0
+ lda #$FFFF
+-
+ sta actor_upl,x
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne -
+ ; the leader may have changed
+ lda party
+ and #$00FF
+ tax
+ lda PartyFieldSprite,x
+ and #$00FF
+ sta actor_gfx
+ jsl WaitFrame
+ A8
+ lda #$09
+ sta BGMODE
+ lda #$17
+ sta tm_shadow
+ A16
+ rts
+
+; One menu frame: portraits, play clock, wait for NMI.
+MnFrame:
+ .ai16
+ jsr MnDrawPortraits
+ inc play_frames
+ bne +
+ inc play_frames+2
++
+ jsl WaitFrame
+ rts
+
+; Wait A frames.
+MnWait:
+ .ai16
+ pha
+ jsr MnFrame
+ pla
+ dec a
+ bne MnWait
+ rts
+
+; ---- sound effects ----
+MnSfxCursor:
+ .ai16
+ lda #SFX_CURSOR
+ bra MnSfx
+MnSfxConfirm:
+ .ai16
+ lda #SFX_CONFIRM
+ bra MnSfx
+MnSfxCancel:
+ .ai16
+ lda #SFX_CANCEL
+ bra MnSfx
+MnSfxHeal:
+ .ai16
+ lda #SFX_HEAL
+MnSfx:
+ .ai16
+ phx
+ phy
+ ldx #0
+ jsl SpcSfx
+ ply
+ plx
+ rts
+
+; ---- BG3 cursor at (t0,t1); erases the previous one ----
+MnCursor:
+ .ai16
+ lda t0
+ pha
+ lda t1
+ pha
+ lda m_mcur
+ beq +
+ and #$00FF
+ sta t0
+ lda m_mcur
+ xba
+ and #$00FF
+ sta t1
+ lda #' '
+ jsl PrintChar
++
+ pla
+ sta t1
+ pla
+ sta t0
+ xba
+ ora t1
+ xba
+ sta m_mcur
+ lda text_attr
+ pha
+ MATTR PAL_WHITE
+ lda #TILE_CURSOR + $20
+ jsl PrintChar
+ pla
+ sta text_attr
+ rts
+
+; Erase the cursor (and forget it).
+MnCursorOff:
+ .ai16
+ lda m_mcur
+ beq +
+ and #$00FF
+ sta t0
+ lda m_mcur
+ xba
+ and #$00FF
+ sta t1
+ lda #' '
+ jsl PrintChar
+ stz m_mcur
++
+ rts
+
+; Leave a cursor drawn in place (it becomes part of the screen) and forget it.
+MnCursorKeep:
+ .ai16
+ stz m_mcur
+ rts
+
+; ---------------------------------------------------------------------------
+; Portraits: up to 12 field-sprite frames shown as OBJ priority 3.
+; Slot i uses OBJ tiles (i&7)*2 + (i>>3)*48.
+; ---------------------------------------------------------------------------
+MnPortraitsClear:
+ .ai16
+ ldx #0
+-
+ lda #$FFFF
+ sta m_pt_sheet,x
+ sta m_pt_upl,x
+ stz m_pt_pose,x
+ inx
+ inx
+ cpx #NUM_PORTRAITS*2
+ bne -
+ rts
+
+; Show character A's portrait in slot X (slot*2) at pixel (t0,t1).
+MnSetPortrait:
+ .ai16
+ phx
+ tax
+ lda.l PartyFieldSprite,x
+ and #$00FF
+ plx
+ sta m_pt_sheet,x
+ lda t0
+ sta m_pt_x,x
+ lda t1
+ sta m_pt_y,x
+ stz m_pt_pose,x
+ rts
+
+MnHidePortrait:
+ .ai16
+ lda #$FFFF
+ sta m_pt_sheet,x
+ rts
+
+MnPortraitTile:
+ .ai16
+ ; A = slot*2 -> A = first OBJ tile
+ pha
+ and #$000E               ; (slot & 7) * 2
+ sta t7
+ pla
+ and #$0010               ; slot >= 8 -> +48
+ beq +
+ lda #48
++
+ clc
+ adc t7
+ rts
+
+MnDrawPortraits:
+ .ai16
+ jsl OamClear
+ stz m_tmp+14            ; uploads this frame
+ ldx #0
+@loop:
+ lda m_pt_sheet,x
+ cmp #$FFFF
+ bne +
+ jmp @next
++
+ ; upload when sheet/pose changed (max 4 per frame)
+ xba
+ ora m_pt_pose,x
+ cmp m_pt_upl,x
+ beq @draw
+ ldy m_tmp+14
+ cpy #4
+ bcc +
+ jmp @next
++
+ sta m_pt_upl,x
+ inc m_tmp+14
+ jsr MnUploadPortrait
+@draw:
+ lda m_pt_x,x
+ sta t0
+ lda m_pt_y,x
+ dec a
+ sta t1
+ phx
+ lda m_pt_sheet,x
+ asl a
+ asl a
+ tax
+ lda.l SpriteSheetTable+3,x
+ and #$0007
+ xba
+ asl a
+ ora #$3000              ; priority 3
+ sta t3
+ lda 1,s
+ jsr MnPortraitTile
+ ora t3
+ sta t2
+ lda #1
+ jsl OamPut              ; top 16x16
+ lda t1
+ clc
+ adc #16
+ sta t1
+ lda t2
+ clc
+ adc #32
+ sta t2
+ lda #0
+ jsl OamPut              ; bottom row: two 8x8
+ lda t0
+ clc
+ adc #8
+ sta t0
+ inc t2
+ lda #0
+ jsl OamPut
+ plx
+@next:
+ inx
+ inx
+ cpx #NUM_PORTRAITS*2
+ beq +
+ jmp @loop
++
+ rts
+
+; Queue portrait X's frame (3 rows of 2 tiles, 192 bytes per pose).
+MnUploadPortrait:
+ .ai16
+ phx
+ lda m_pt_sheet,x
+ asl a
+ asl a
+ tax
+ lda.l SpriteSheetTable,x
+ sta t4
+ lda.l SpriteSheetTable+1,x
+ sta t4+1
+ lda 1,s
+ tax
+ lda m_pt_pose,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ sta t6
+ asl a
+ clc
+ adc t6                  ; pose * 192
+ clc
+ adc t4
+ sta t4
+ txa
+ jsr MnPortraitTile
+ asl a
+ asl a
+ asl a
+ asl a                   ; tile * 16 words
+ clc
+ adc #VRAM_OBJ_TILES
+ sta t6
+ ldy #3
+@row:
+ lda t6
+ sta dmaq_arg_vaddr
+ lda t4
+ sta dmaq_arg_src
+ A8
+ lda t5
+ sta dmaq_arg_src+2
+ A16
+ lda #64
+ sta dmaq_arg_len
+ jsl DmaQueueVram
+ lda t4
+ clc
+ adc #64
+ sta t4
+ lda t6
+ clc
+ adc #16*16
+ sta t6
+ dey
+ bne @row
+ plx
+ rts
+
+; ---------------------------------------------------------------------------
+; Generic vertical list.
+; In: m_count, m_cur, m_top, m_lx, m_ly, m_lw, m_vis, m_draw, m_moved.
+; Out: carry clear + A = index on A; carry set on B.
+; ---------------------------------------------------------------------------
+MnList:
+ .ai16
+ jsr MnListClamp
+ jsr MnListDraw
+ jsr MnListMoved
+@loop:
+ lda m_count
+ beq +
+ lda m_lx
+ sta t0
+ lda m_cur
+ sec
+ sbc m_top
+ clc
+ adc m_ly
+ sta t1
+ jsr MnCursor
++
+ jsr MnFrame
+ lda pad_repeat
+ bit #PAD_DOWN
+ beq @notdown
+ lda m_cur
+ inc a
+ cmp m_count
+ bcs @loop
+ sta m_cur
+ bra @moved
+@notdown:
+ bit #PAD_UP
+ beq @notup
+ lda m_cur
+ beq @loop
+ dec m_cur
+ bra @moved
+@notup:
+ bit #PAD_RIGHT
+ beq @notright
+ lda m_cur
+ clc
+ adc m_vis
+ cmp m_count
+ bcc +
+ lda m_count
+ dec a
+ bmi @loop
++
+ cmp m_cur
+ beq @loop
+ sta m_cur
+ bra @moved
+@notright:
+ bit #PAD_LEFT
+ beq @notleft
+ lda m_cur
+ beq @loop
+ sec
+ sbc m_vis
+ bpl +
+ lda #0
++
+ sta m_cur
+ bra @moved
+@notleft:
+ lda pad_pressed
+ bit #PAD_A
+ beq @nota
+ lda m_count
+ beq @loop
+ clc
+ lda m_cur
+ rts
+@nota:
+ bit #PAD_B
+ beq @loop
+ jsr MnSfxCancel
+ sec
+ rts
+@moved:
+ jsr MnSfxCursor
+ jsr MnListScroll
+ jsr MnListMoved
+ jmp @loop
+
+; Keep m_cur inside the list and visible.
+MnListClamp:
+ .ai16
+ lda m_cur
+ cmp m_count
+ bcc +
+ lda m_count
+ beq ++
+ dec a
+++
+ sta m_cur
++
+ lda m_top
+ cmp m_cur
+ bcc +
+ beq +
+ lda m_cur
+ sta m_top
++
+ lda m_cur
+ sec
+ sbc m_top
+ cmp m_vis
+ bcc +
+ lda m_cur
+ sec
+ sbc m_vis
+ inc a
+ sta m_top
++
+ rts
+
+; Scroll after a cursor move; redraw the rows if the window moved.
+MnListScroll:
+ .ai16
+ lda m_top
+ pha
+ jsr MnListClamp
+ pla
+ cmp m_top
+ beq +
+ jsr MnListDraw
++
+ rts
+
+MnListMoved:
+ .ai16
+ lda m_moved
+ beq +
+ ldx #0
+ lda m_cur
+ jsr (m_moved,x)
++
+ rts
+
+; Redraw all visible rows (clears the area first).
+MnListDraw:
+ .ai16
+ jsr MnCursorOff
+ lda m_lx
+ sta t0
+ lda m_ly
+ sta t1
+ lda m_lw
+ sta t2
+ lda m_vis
+ sta t3
+ jsl Bg3FillRect
+ stz m_tmp+12
+@row:
+ lda m_tmp+12
+ cmp m_vis
+ bcs @arrows
+ clc
+ adc m_top
+ cmp m_count
+ bcs @arrows
+ pha
+ lda m_tmp+12
+ clc
+ adc m_ly
+ sta t1
+ pla
+ ldx #0
+ jsr (m_draw,x)
+ MATTR PAL_WHITE
+ inc m_tmp+12
+ bra @row
+@arrows:
+ ; scroll markers at the right edge of the list area
+ lda m_lx
+ clc
+ adc m_lw
+ dec a
+ sta t0
+ lda m_ly
+ sta t1
+ lda m_top
+ beq +
+ lda #'^'
+ jsl PrintChar
++
+ lda m_lx
+ clc
+ adc m_lw
+ dec a
+ sta t0
+ lda m_ly
+ clc
+ adc m_vis
+ dec a
+ sta t1
+ lda m_top
+ clc
+ adc m_vis
+ cmp m_count
+ bcs +
+ lda #'v'
+ jsl PrintChar
++
+ rts
+
+; ---------------------------------------------------------------------------
+; Printing helpers
+; ---------------------------------------------------------------------------
+; Character name for character id A at (t0,t1).
+MnPrintCharName:
+ .ai16
+ and #$0003
+ asl a
+ asl a
+ asl a
+ clc
+ adc #CharNames & $FFFF
+ sta ptr0
+ lda #^CharNames
+ sta ptr0+2
+ jsl PrintStr
+ rts
+
+; Item name for id A at (t0,t1).
+MnPrintItemName:
+ .ai16
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #ItemNames & $FFFF
+ sta ptr0
+ lda #^ItemNames
+ sta ptr0+2
+ jsl PrintStr
+ rts
+
+MnPrintArtName:
+ .ai16
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #ArtNames & $FFFF
+ sta ptr0
+ lda #^ArtNames
+ sta ptr0+2
+ jsl PrintStr
+ rts
+
+; Print number A right-aligned in X columns at (t0,t1).
+MnNum:
+ .ai16
+ jsl PrintNum
+ rts
+
+; Print 32-bit number in m_total (up to 9,999,999) right aligned in 7 columns.
+MnNum32:
+ .ai16
+ ; split into high (value / 10000) and low (value % 10000) using repeated
+ ; subtraction of 10000 (values stay below ~10 million)
+ lda m_total
+ sta m_tmp
+ lda m_total+2
+ sta m_tmp+2
+ stz m_tmp+4             ; high part
+-
+ lda m_tmp+2
+ bne +
+ lda m_tmp
+ cmp #10000
+ bcc ++
++
+ lda m_tmp
+ sec
+ sbc #10000
+ sta m_tmp
+ lda m_tmp+2
+ sbc #0
+ sta m_tmp+2
+ inc m_tmp+4
+ bra -
+++
+ lda m_tmp+4
+ beq @small
+ ldx #3
+ jsl PrintNum
+ ; low part with leading zeros (4 digits)
+ lda m_tmp
+ jsr MnNum4z
+ rts
+@small:
+ lda #' '
+ jsl PrintChar
+ lda #' '
+ jsl PrintChar
+ lda #' '
+ jsl PrintChar
+ lda m_tmp
+ ldx #4
+ jsl PrintNum
+ rts
+
+; Print A as exactly 4 digits with leading zeros.
+MnNum4z:
+ .ai16
+ sta m_tmp+6
+ lda #1000
+ sta m_tmp+8
+@digit:
+ ldx #'0'
+-
+ lda m_tmp+6
+ cmp m_tmp+8
+ bcc +
+ sec
+ sbc m_tmp+8
+ sta m_tmp+6
+ inx
+ bra -
++
+ txa
+ jsl PrintChar
+ lda m_tmp+8
+ cmp #1000
+ bne +
+ lda #100
+ bra ++
++
+ cmp #100
+ bne +
+ lda #10
+ bra ++
++
+ cmp #10
+ bne @done
+ lda #1
+++
+ sta m_tmp+8
+ bra @digit
+@done:
+ rts
+
+; Print 2-digit number with leading zero (A < 100).
+MnNum2z:
+ .ai16
+ sta t6
+ ldx #'0'
+-
+ lda t6
+ cmp #10
+ bcc +
+ sbc #10
+ sta t6
+ inx
+ bra -
++
+ txa
+ jsl PrintChar
+ lda t6
+ clc
+ adc #'0'
+ jsl PrintChar
+ rts
+
+; Print play time from frame count in m_total as "hhh:mm" at (t0,t1).
+MnPrintTime:
+ .ai16
+ lda t0
+ sta m_tmp+12
+ lda t1
+ sta m_tmp+14
+ lda m_total+2
+ sta m_tmp
+ lda m_total
+ sta m_tmp+2
+ lda #3600
+ jsr MnDiv32             ; m_tmp+2 = minutes
+ lda m_tmp+2
+ sta t0
+ lda #60
+ sta t1
+ jsl Div16               ; t0 = hours, t2 = minutes
+ lda t2
+ sta m_tmp+8
+ lda t0
+ cmp #1000
+ bcc +
+ lda #999
++
+ pha
+ lda m_tmp+12
+ sta t0
+ lda m_tmp+14
+ sta t1
+ pla
+ ldx #3
+ jsl PrintNum
+ lda #':'
+ jsl PrintChar
+ lda m_tmp+8
+ jsr MnNum2z
+ rts
+
+; 32-bit m_tmp (high word) : m_tmp+2 (low word) divided by A (16-bit).
+MnDiv32:
+ .ai16
+ sta m_tmp+4
+ ; high / d
+ lda m_tmp
+ sta t0
+ lda m_tmp+4
+ sta t1
+ jsl Div16
+ lda t0
+ sta m_tmp               ; high quotient
+ ; (rem:low) / d by shifting 16 bits
+ lda t2
+ sta m_tmp+6             ; remainder
+ ldx #16
+-
+ asl m_tmp+2
+ rol m_tmp+6
+ lda m_tmp+6
+ sec
+ sbc m_tmp+4
+ bcc +
+ sta m_tmp+6
+ inc m_tmp+2
++
+ dex
+ bne -
+ rts
+
+; Character record offset for party slot A = slot*2 (returns X; A = char id or $FF).
+MnSlotChar:
+ .ai16
+ lsr a
+ tax
+ lda party,x
+ and #$00FF
+ cmp #$00FF
+ beq +
+ pha
+ jsl CharOffset
+ pla
++
+ rts

@@ -1,0 +1,2085 @@
+; ---------------------------------------------------------------------------
+; Field menu: party overview, Items, Arts, Equip, Status, Order, Save.
+; ---------------------------------------------------------------------------
+MAIN_CMDS = 6
+CMD_COL = 24
+
+; Field entry point (jsl). Opens the main menu until the player closes it.
+OpenFieldMenu:
+ php
+ AI16
+ phb
+ SETDB $80
+ lda #SFX_CONFIRM
+ ldx #0
+ jsl SpcSfx
+ jsr MnBegin
+ stz m_flags
+ lda map_flags
+ and #$0002
+ beq +
+ lda #1
+ sta m_flags             ; saving allowed here
++
+ stz m_main
+ jsr MnMainMenu
+ jsr MnEnd
+ ; wait for the buttons to be released so the field doesn't react
+-
+ jsl WaitFrame
+ lda pad_held
+ and #PAD_A | PAD_B | PAD_START | PAD_X
+ bne -
+ plb
+ plp
+ rtl
+
+MnMainMenu:
+ .ai16
+@redraw:
+ jsr MnDrawMain
+@loop:
+ lda #CMD_COL
+ sta t0
+ lda m_main
+ asl a
+ clc
+ adc #2
+ sta t1
+ jsr MnCursor
+ jsr MnFrame
+ lda pad_repeat
+ bit #PAD_DOWN
+ beq +
+ lda m_main
+ inc a
+ cmp #MAIN_CMDS
+ bcc ++
+ lda #0
+++
+ sta m_main
+ jsr MnSfxCursor
+ bra @loop
++
+ bit #PAD_UP
+ beq +
+ lda m_main
+ dec a
+ bpl ++
+ lda #MAIN_CMDS-1
+++
+ sta m_main
+ jsr MnSfxCursor
+ bra @loop
++
+ lda pad_pressed
+ bit #PAD_B | PAD_START | PAD_X
+ beq +
+ jsr MnSfxCancel
+ rts
++
+ bit #PAD_A
+ beq @loop
+ lda m_main
+ cmp #5
+ bne +
+ lda m_flags
+ and #1
+ bne +
+ jsr MnSfxCancel         ; can't save here
+ bra @loop
++
+ jsr MnSfxConfirm
+ lda m_main
+ asl a
+ tax
+ jsr (MnMainJump,x)
+ bra @redraw
+
+MnMainJump:
+ .dw MnItems & $FFFF, MnArts & $FFFF, MnEquip & $FFFF, MnStatus & $FFFF
+ .dw MnOrder & $FFFF, MnSaveFromMenu & $FFFF
+
+; Main screen: party window, commands, time / gold, location.
+MnDrawMain:
+ .ai16
+ jsl Bg3Clear
+ stz m_mcur
+ jsr MnPortraitsClear
+ stz m_pcol
+ jsr MnDrawPartyWin
+ MWIN 22, 0, 10, 15
+ MPRINT MStrMainCmds, CMD_COL+1, 2
+ lda m_flags
+ and #1
+ bne +
+ MATTR PAL_GREY
+ MPRINT MStrSave, CMD_COL+1, 12
+ MATTR PAL_WHITE
++
+ MWIN 22, 15, 10, 9
+ MATTR PAL_GOLD
+ MPRINT MStrTime, 23, 16
+ MPRINT MStrGold, 23, 19
+ MATTR PAL_WHITE
+ lda play_frames
+ sta m_total
+ lda play_frames+2
+ sta m_total+2
+ lda #24
+ sta t0
+ lda #17
+ sta t1
+ jsr MnPrintTime
+ lda gold
+ sta m_total
+ lda gold+2
+ sta m_total+2
+ lda #24
+ sta t0
+ lda #20
+ sta t1
+ jsr MnNum32
+ ; location
+ MWIN 0, 24, 32, 4
+ MATTR PAL_GOLD
+ MPRINT MStrLocation, 2, 25
+ MATTR PAL_WHITE
+ lda map_id
+ jsr MnMapNamePtr
+ lda #12
+ sta t0
+ lda #25
+ sta t1
+ jsl PrintStr
+ rts
+
+; ptr0 = name of map A
+MnMapNamePtr:
+ .ai16
+ asl a
+ tax
+ lda.l MapNameTable,x
+ sta ptr0
+ lda #^MapNameTable
+ sta ptr0+2
+ rts
+
+; ---------------------------------------------------------------------------
+; Party window at column m_pcol (width 22 at col 0, 20 elsewhere), rows 0-23.
+; Member blocks start at row 1 + slot*6.
+; ---------------------------------------------------------------------------
+MnDrawPartyWin:
+ .ai16
+ lda m_pcol
+ sta t0
+ stz t1
+ lda #22
+ ldx m_pcol
+ beq +
+ lda #32
+ sec
+ sbc m_pcol
++
+ sta t2
+ lda #24
+ sta t3
+ jsl DrawWindow
+ stz m_tmp+10            ; slot*2
+-
+ lda m_tmp+10
+ jsr MnDrawMember
+ inc m_tmp+10
+ inc m_tmp+10
+ lda m_tmp+10
+ cmp #8
+ bne -
+ rts
+
+; Row of party slot A (slot*2) block -> A
+MnSlotRow:
+ .ai16
+ sta t7
+ asl a
+ clc
+ adc t7                  ; slot*6
+ inc a
+ rts
+
+; Draw one member block (A = slot*2); also sets its portrait.
+MnDrawMember:
+ .ai16
+ sta m_tmp+8
+ jsr MnSlotRow
+ sta m_tmp+6             ; block row
+ ; clear block interior
+ lda m_pcol
+ inc a
+ sta t0
+ lda m_tmp+6
+ sta t1
+ lda #18
+ ldx m_pcol
+ bne +
+ lda #20
++
+ sta t2
+ lda #5
+ sta t3
+ jsl Bg3FillRect
+ lda m_tmp+8
+ jsr MnSlotChar          ; X = record, A = id
+ cmp #$00FF
+ bne +
+ ldx m_tmp+8
+ jsr MnHidePortrait
+ rts
++
+ sta m_tmp+4             ; char id
+ stx m_tmp+2             ; record offset
+ ; portrait
+ lda m_pcol
+ inc a
+ inc a
+ asl a
+ asl a
+ asl a
+ sta t0
+ lda m_tmp+6
+ inc a
+ asl a
+ asl a
+ asl a
+ sta t1
+ ldx m_tmp+8
+ lda m_tmp+4
+ jsr MnSetPortrait
+ ; name
+ lda m_pcol
+ clc
+ adc #5
+ sta t0
+ lda m_tmp+6
+ sta t1
+ lda m_tmp+4
+ jsr MnPrintCharName
+ ; level
+ lda m_pcol
+ clc
+ adc #13
+ sta t0
+ lda m_tmp+6
+ sta t1
+ MATTR PAL_GOLD
+ LPTR MStrLv, ptr0
+ jsl PrintStr
+ MATTR PAL_WHITE
+ inc t0
+ ldx m_tmp+2
+ lda chars+CHR_LEVEL,x
+ ldx #2
+ jsl PrintNum
+ ; HP / LP lines
+ lda m_tmp+6
+ inc a
+ inc a
+ sta t1
+ LPTR MStrHP, ptr0
+ ldx m_tmp+2
+ lda chars+CHR_HP,x
+ sta m_tmp+12
+ lda chars+CHR_MHP,x
+ sta m_tmp+14
+ jsr MnPrintGauge
+ lda m_tmp+6
+ clc
+ adc #3
+ sta t1
+ LPTR MStrLP, ptr0
+ ldx m_tmp+2
+ lda chars+CHR_LP,x
+ sta m_tmp+12
+ lda chars+CHR_MLP,x
+ sta m_tmp+14
+ jsr MnPrintGauge
+ ; status
+ lda m_pcol
+ clc
+ adc #5
+ sta t0
+ lda m_tmp+6
+ clc
+ adc #4
+ sta t1
+ ldx m_tmp+2
+ lda chars+CHR_HP,x
+ bne +
+ MATTR PAL_GREY
+ LPTR MStrKO, ptr0
+ jsl PrintStr
+ MATTR PAL_WHITE
+ rts
++
+ lda chars+CHR_STATUS,x
+ and #ST_POISON
+ beq +
+ MATTR PAL_BLUE
+ LPTR MStrPoison, ptr0
+ jsl PrintStr
+ MATTR PAL_WHITE
++
+ rts
+
+; "HP  cur/ max" at col m_pcol+5, row t1; label ptr0, values m_tmp+12/14
+MnPrintGauge:
+ .ai16
+ lda m_pcol
+ clc
+ adc #5
+ sta t0
+ MATTR PAL_GOLD
+ jsl PrintStr
+ MATTR PAL_WHITE
+ lda m_pcol
+ clc
+ adc #8
+ sta t0
+ lda m_tmp+12
+ ldx #4
+ jsl PrintNum
+ lda #'/'
+ jsl PrintChar
+ lda m_tmp+14
+ ldx #4
+ jsl PrintNum
+ rts
+
+; Choose a party member in the party window (cursor at col m_pcol+1).
+; In: m_member = starting slot. Out: carry clear, m_member/m_chr set; carry set = B.
+MnPickMember:
+ .ai16
+@fix:
+ lda m_member
+ jsr MnSlotChar
+ cmp #$00FF
+ bne @loop
+ stz m_member
+@loop:
+ lda m_pcol
+ inc a
+ sta t0
+ lda m_member
+ asl a
+ jsr MnSlotRow
+ inc a
+ inc a
+ sta t1
+ jsr MnCursor
+ jsr MnFrame
+ lda pad_repeat
+ bit #PAD_DOWN
+ beq @nd
+-
+ lda m_member
+ inc a
+ and #3
+ sta m_member
+ asl a
+ jsr MnSlotChar
+ cmp #$00FF
+ beq -
+ jsr MnSfxCursor
+ bra @loop
+@nd:
+ bit #PAD_UP
+ beq @nu
+-
+ lda m_member
+ dec a
+ and #3
+ sta m_member
+ asl a
+ jsr MnSlotChar
+ cmp #$00FF
+ beq -
+ jsr MnSfxCursor
+ bra @loop
+@nu:
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ jsr MnSfxCancel
+ sec
+ rts
++
+ bit #PAD_A
+ beq @loop
+ jsr MnSfxConfirm
+ lda m_member
+ asl a
+ jsr MnSlotChar
+ sta m_chr
+ clc
+ rts
+
+; ---------------------------------------------------------------------------
+; Top description window (row 0, height 4) with text ptr0 (or blank).
+; ---------------------------------------------------------------------------
+MnDescWin:
+ .ai16
+ MWIN 0, 0, 32, 4
+ rts
+
+MnDescClear:
+ .ai16
+ lda #1
+ sta t0
+ lda #1
+ sta t1
+ lda #30
+ sta t2
+ lda #2
+ sta t3
+ jsl Bg3FillRect
+ rts
+
+; print ptr0 in the description window
+MnDescPrint:
+ .ai16
+ lda ptr0
+ pha
+ lda ptr0+2
+ pha
+ jsr MnDescClear
+ pla
+ sta ptr0+2
+ pla
+ sta ptr0
+ lda #2
+ sta t0
+ lda #1
+ sta t1
+ jsl PrintStr
+ rts
+
+; ptr0 = description of item A
+MnItemDescPtr:
+ .ai16
+ and #$00FF
+ asl a
+ tax
+ lda.l ItemDescTable,x
+ sta ptr0
+ lda #^ItemDescTable
+ sta ptr0+2
+ rts
+
+MnArtDescPtr:
+ .ai16
+ and #$00FF
+ asl a
+ tax
+ lda.l ArtDescTable,x
+ sta ptr0
+ lda #^ArtDescTable
+ sta ptr0+2
+ rts
+
+; X = item id * 8 (ItemTable offset) for item A
+MnItemOff:
+ .ai16
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ tax
+ rts
+
+; ---------------------------------------------------------------------------
+; Items
+; ---------------------------------------------------------------------------
+MnItems:
+ .ai16
+ stz m_cur
+ stz m_top
+@redraw:
+ jsl Bg3Clear
+ stz m_mcur
+ jsr MnPortraitsClear
+ jsr MnDescWin
+ MWIN 0, 4, 32, 24
+ MATTR PAL_GOLD
+ MPRINT MStrItems, 2, 5
+ MATTR PAL_WHITE
+@list:
+ jsr MnBuildItemList
+ lda #1
+ sta m_lx
+ lda #7
+ sta m_ly
+ lda #30
+ sta m_lw
+ lda #20
+ sta m_vis
+ lda #MnItemRow & $FFFF
+ sta m_draw
+ lda #MnItemMoved & $FFFF
+ sta m_moved
+ jsr MnList
+ bcc +
+ rts
++
+ asl a
+ tax
+ lda m_list,x
+ sta m_id
+ jsr MnItemOff
+ lda.l ItemTable+IT_TYPE,x
+ and #$00FF
+ cmp #1
+ bne @cant
+ lda.l ItemTable+IT_KIND,x
+ and #$00FF
+ cmp #4                  ; escape / damage: battle only
+ beq @cant
+ cmp #5
+ beq @cant
+ jsr MnSfxConfirm
+ jsr MnCursorKeep
+ jsr MnUseItem
+ jmp @redraw
+@cant:
+ jsr MnSfxCancel
+ bra @list
+
+; Inventory -> m_list (ids with count > 0), m_count.
+MnBuildItemList:
+ .ai16
+ stz m_count
+ ldx #1
+-
+ lda inventory,x
+ and #$00FF
+ beq +
+ txa
+ phx
+ ldx m_count
+ pha
+ txa
+ asl a
+ tax
+ pla
+ sta m_list,x
+ inc m_count
+ plx
++
+ inx
+ cpx #256
+ bne -
+ rts
+
+MnItemRow:
+ .ai16
+ asl a
+ tax
+ lda m_list,x
+ pha
+ tax
+ lda inventory,x
+ and #$00FF
+ sta m_tmp
+ lda 1,s
+ jsr MnItemOff
+ lda.l ItemTable+IT_TYPE,x
+ and #$00FF
+ cmp #1
+ beq +
+ MATTR PAL_GREY
++
+ lda #3
+ sta t0
+ pla
+ jsr MnPrintItemName
+ lda #24
+ sta t0
+ lda #':'
+ jsl PrintChar
+ lda m_tmp
+ ldx #2
+ jsl PrintNum
+ rts
+
+MnItemMoved:
+ .ai16
+ lda m_count
+ bne +
+ jsr MnDescClear
+ rts
++
+ lda m_cur
+ asl a
+ tax
+ lda m_list,x
+ jsr MnItemDescPtr
+ jsr MnDescPrint
+ rts
+
+; Use item m_id from the field: pick a target in a party window.
+MnUseItem:
+ .ai16
+ lda #12
+ sta m_pcol
+ jsr MnDrawPartyWin
+ lda m_id
+ jsr MnItemDescPtr
+ jsr MnDescPrint
+ lda m_id
+ jsr MnItemOff
+ lda.l ItemTable+IT_USERS,x
+ and #$00FF
+ cmp #3
+ bne @single
+ ; whole party: confirm with A
+@all:
+ jsr MnCursorAll
+ jsr MnFrame
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ jsr MnSfxCancel
+ jsr MnPortraitsClear
+ rts
++
+ bit #PAD_A
+ beq @all
+ jsr MnApplyItemParty
+ bcs @fail
+ jsr MnConsume
+ jsr MnSfxHeal
+ jsr MnRedrawParty
+ lda m_id
+ tax
+ lda inventory,x
+ and #$00FF
+ bne @all
+ jsr MnPortraitsClear
+ rts
+@fail:
+ jsr MnSfxCancel
+ bra @all
+@single:
+ stz m_member
+@pick:
+ jsr MnPickMember
+ bcc +
+ jsr MnPortraitsClear
+ rts
++
+ lda m_member
+ asl a
+ jsr MnSlotChar
+ jsr MnApplyItem
+ bcs @fail1
+ jsr MnConsume
+ jsr MnSfxHeal
+ lda m_member
+ asl a
+ jsr MnDrawMember
+ lda m_id
+ tax
+ lda inventory,x
+ and #$00FF
+ bne @pick
+ jsr MnPortraitsClear
+ rts
+@fail1:
+ jsr MnSfxCancel
+ bra @pick
+
+; Mark every member with a cursor (party-target items / arts).
+MnCursorAll:
+ .ai16
+ jsr MnCursorOff
+ ldx #0
+-
+ phx
+ lda m_pcol
+ inc a
+ sta t0
+ txa
+ jsr MnSlotRow
+ inc a
+ inc a
+ sta t1
+ lda #TILE_CURSOR + $20
+ jsl PrintChar
+ plx
+ inx
+ inx
+ cpx #8
+ bne -
+ rts
+
+MnRedrawParty:
+ .ai16
+ ldx #0
+-
+ phx
+ txa
+ jsr MnDrawMember
+ plx
+ inx
+ inx
+ cpx #8
+ bne -
+ rts
+
+MnConsume:
+ .ai16
+ ldx m_id
+ A8
+ lda inventory,x
+ beq +
+ dec a
+ sta inventory,x
++
+ A16
+ rts
+
+; Apply consumable m_id to the character record X. Carry set = no effect.
+MnApplyItem:
+ .ai16
+ stx m_tmp+2
+ lda m_id
+ jsr MnItemOff
+ lda.l ItemTable+IT_POWER,x
+ sta m_tmp+4
+ lda.l ItemTable+IT_KIND,x
+ and #$00FF
+ ldx m_tmp+2
+ cmp #0
+ bne +
+ lda m_tmp+4
+ jmp MnHealHp
++
+ cmp #1
+ bne +
+ lda m_tmp+4
+ jmp MnHealLp
++
+ cmp #2
+ bne +
+ lda m_tmp+4
+ jmp MnRevive
++
+ cmp #3
+ bne +
+ jmp MnCure
++
+ cmp #6
+ bne +
+ jmp MnFullRestore
++
+ sec
+ rts
+
+; Party-wide item: apply to every member; carry clear if anyone was helped.
+MnApplyItemParty:
+ .ai16
+ stz m_tmp+6
+ ldx #0
+-
+ phx
+ txa
+ jsr MnSlotChar
+ cmp #$00FF
+ beq +
+ jsr MnApplyItem
+ bcs +
+ inc m_tmp+6
++
+ plx
+ inx
+ inx
+ cpx #8
+ bne -
+ lda m_tmp+6
+ bne +
+ sec
+ rts
++
+ clc
+ rts
+
+; Heal A HP on record X (alive, not full). Carry set = no effect.
+MnHealHp:
+ .ai16
+ sta t6
+ lda chars+CHR_HP,x
+ beq @no
+ cmp chars+CHR_MHP,x
+ bcs @no
+ clc
+ adc t6
+ bcs +
+ cmp chars+CHR_MHP,x
+ bcc ++
++
+ lda chars+CHR_MHP,x
+++
+ sta chars+CHR_HP,x
+ clc
+ rts
+@no:
+ sec
+ rts
+
+MnHealLp:
+ .ai16
+ sta t6
+ lda chars+CHR_HP,x
+ beq @no
+ lda chars+CHR_LP,x
+ cmp chars+CHR_MLP,x
+ bcs @no
+ clc
+ adc t6
+ cmp chars+CHR_MLP,x
+ bcc +
+ lda chars+CHR_MLP,x
++
+ sta chars+CHR_LP,x
+ clc
+ rts
+@no:
+ sec
+ rts
+
+; Revive with A percent of max HP.
+MnRevive:
+ .ai16
+ sta t1
+ lda chars+CHR_HP,x
+ bne @no
+ phx
+ lda chars+CHR_MHP,x
+ sta t0
+ jsl Mul16
+ lda t2
+ sta t0
+ lda #100
+ sta t1
+ jsl Div16
+ plx
+ lda t0
+ bne +
+ inc a
++
+ sta chars+CHR_HP,x
+ A8
+ stz chars+CHR_STATUS,x
+ A16
+ clc
+ rts
+@no:
+ sec
+ rts
+
+MnCure:
+ .ai16
+ lda chars+CHR_HP,x
+ beq @no
+ lda chars+CHR_STATUS,x
+ and #$00FF
+ beq @no
+ A8
+ stz chars+CHR_STATUS,x
+ A16
+ clc
+ rts
+@no:
+ sec
+ rts
+
+MnFullRestore:
+ .ai16
+ lda chars+CHR_HP,x
+ cmp chars+CHR_MHP,x
+ bne +
+ lda chars+CHR_LP,x
+ cmp chars+CHR_MLP,x
+ bne +
+ lda chars+CHR_STATUS,x
+ and #$00FF
+ bne +
+ sec
+ rts
++
+ lda chars+CHR_MHP,x
+ sta chars+CHR_HP,x
+ lda chars+CHR_MLP,x
+ sta chars+CHR_LP,x
+ A8
+ stz chars+CHR_STATUS,x
+ A16
+ clc
+ rts
+
+; ---------------------------------------------------------------------------
+; Arts
+; ---------------------------------------------------------------------------
+MnArts:
+ .ai16
+ jsr MnCursorKeep
+ lda #0
+ sta m_pcol
+ jsr MnPickMember
+ bcc +
+ rts
++
+ lda m_chr
+ sta m_caster
+ stz m_cur
+ stz m_top
+@redraw:
+ lda m_caster
+ sta m_chr
+ jsl Bg3Clear
+ stz m_mcur
+ jsr MnPortraitsClear
+ jsr MnDescWin
+ MWIN 0, 4, 32, 5
+ ; caster header: portrait, name, LP
+ lda #16
+ sta t0
+ lda #38
+ sta t1
+ ldx #0
+ lda m_chr
+ jsr MnSetPortrait
+ lda #5
+ sta t0
+ lda #6
+ sta t1
+ lda m_chr
+ jsr MnPrintCharName
+ jsr MnArtsHeaderLp
+ MWIN 0, 9, 32, 19
+@list:
+ jsr MnBuildArtList
+ lda #1
+ sta m_lx
+ lda #10
+ sta m_ly
+ lda #30
+ sta m_lw
+ lda #17
+ sta m_vis
+ lda #MnArtRow & $FFFF
+ sta m_draw
+ lda #MnArtMoved & $FFFF
+ sta m_moved
+ jsr MnList
+ bcc +
+ rts
++
+ asl a
+ tax
+ lda m_list,x
+ sta m_id
+ jsr MnArtOff
+ lda.l ArtTable+AR_KIND,x
+ and #$00FF
+ cmp #1
+ beq +
+ cmp #5
+ beq +
+ jsr MnSfxCancel
+ bra @list
++
+ jsr MnArtCanPay
+ bcc +
+ jsr MnSfxCancel
+ bra @list
++
+ jsr MnSfxConfirm
+ jsr MnCursorKeep
+ jsr MnCastArt
+ jmp @redraw
+
+MnArtsHeaderLp:
+ .ai16
+ lda #18
+ sta t0
+ lda #6
+ sta t1
+ MATTR PAL_GOLD
+ LPTR MStrLP, ptr0
+ jsl PrintStr
+ MATTR PAL_WHITE
+ lda m_caster
+ jsl CharOffset
+ lda #21
+ sta t0
+ lda chars+CHR_MLP,x
+ pha
+ lda chars+CHR_LP,x
+ ldx #4
+ jsl PrintNum
+ lda #'/'
+ jsl PrintChar
+ pla
+ ldx #4
+ jsl PrintNum
+ rts
+
+; X = ArtTable offset for art A
+MnArtOff:
+ .ai16
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ tax
+ rts
+
+; Carry clear if m_chr has LP for art m_id.
+MnArtCanPay:
+ .ai16
+ lda m_id
+ jsr MnArtOff
+ lda.l ArtTable+AR_LP,x
+ and #$00FF
+ sta t6
+ lda m_caster
+ jsl CharOffset
+ lda chars+CHR_HP,x
+ beq @no
+ lda chars+CHR_LP,x
+ cmp t6
+ bcc @no
+ clc
+ rts
+@no:
+ sec
+ rts
+
+; Learned arts of m_chr -> m_list.
+MnBuildArtList:
+ .ai16
+ stz m_count
+ lda m_chr
+ jsl CharOffset
+ stx m_tmp+2
+ ldy #0                  ; art id
+-
+ cpy #NUM_PARTY_ARTS
+ bcs @done
+ tya
+ lsr a
+ lsr a
+ lsr a
+ clc
+ adc m_tmp+2
+ tax
+ lda chars+CHR_ARTS,x
+ sta m_tmp+4
+ tya
+ and #7
+ tax
+ lda m_tmp+4
+ and BitMask8,x
+ and #$00FF
+ beq +
+ lda m_count
+ asl a
+ tax
+ tya
+ sta m_list,x
+ inc m_count
++
+ iny
+ bra -
+@done:
+ rts
+
+MnArtRow:
+ .ai16
+ asl a
+ tax
+ lda m_list,x
+ pha
+ jsr MnArtOff
+ lda.l ArtTable+AR_KIND,x
+ and #$00FF
+ cmp #1
+ beq +
+ cmp #5
+ beq +
+ MATTR PAL_GREY
++
+ lda #3
+ sta t0
+ lda 1,s
+ jsr MnPrintArtName
+ lda #22
+ sta t0
+ LPTR MStrLP, ptr0
+ jsl PrintStr
+ inc t0
+ pla
+ jsr MnArtOff
+ lda.l ArtTable+AR_LP,x
+ and #$00FF
+ ldx #3
+ jsl PrintNum
+ rts
+
+MnArtMoved:
+ .ai16
+ lda m_count
+ bne +
+ jsr MnDescClear
+ rts
++
+ lda m_cur
+ asl a
+ tax
+ lda m_list,x
+ jsr MnArtDescPtr
+ jsr MnDescPrint
+ rts
+
+; Cast healing art m_id from m_chr on a target chosen in a party window.
+MnCastArt:
+ .ai16
+ lda #12
+ sta m_pcol
+ jsr MnDrawPartyWin
+ lda m_id
+ jsr MnArtOff
+ lda.l ArtTable+AR_TARGET,x
+ and #$00FF
+ cmp #3
+ bne @single
+@all:
+ jsr MnCursorAll
+ jsr MnFrame
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ jsr MnSfxCancel
+ rts
++
+ bit #PAD_A
+ beq @all
+ jsr MnArtCanPay
+ bcs @fail
+ stz m_tmp+6
+ ldx #0
+-
+ phx
+ txa
+ jsr MnSlotChar
+ cmp #$00FF
+ beq +
+ jsr MnArtApply
+ bcs +
+ inc m_tmp+6
++
+ plx
+ inx
+ inx
+ cpx #8
+ bne -
+ lda m_tmp+6
+ beq @fail
+ jsr MnArtPay
+ jsr MnSfxHeal
+ jsr MnRedrawParty
+ bra @all
+@fail:
+ jsr MnSfxCancel
+ bra @all
+@single:
+ stz m_member
+@pick:
+ jsr MnPickMember
+ bcc +
+ rts
++
+ jsr MnArtCanPay
+ bcs @fail1
+ lda m_member
+ asl a
+ jsr MnSlotChar
+ jsr MnArtApply
+ bcs @fail1
+ jsr MnArtPay
+ jsr MnSfxHeal
+ jsr MnRedrawParty
+ bra @pick
+@fail1:
+ jsr MnSfxCancel
+ bra @pick
+
+; m_chr pays the LP cost of m_id.
+MnArtPay:
+ .ai16
+ lda m_id
+ jsr MnArtOff
+ lda.l ArtTable+AR_LP,x
+ and #$00FF
+ sta t6
+ lda m_caster
+ jsl CharOffset
+ lda chars+CHR_LP,x
+ sec
+ sbc t6
+ sta chars+CHR_LP,x
+ rts
+
+; Apply art m_id (cast by m_chr) to record X. Carry set = no effect.
+MnArtApply:
+ .ai16
+ stx m_tmp+2
+ lda m_id
+ jsr MnArtOff
+ lda.l ArtTable+AR_POWER,x
+ sta m_tmp+4
+ lda.l ArtTable+AR_KIND,x
+ and #$00FF
+ cmp #5
+ bne +
+ ldx m_tmp+2
+ lda m_tmp+4
+ jmp MnRevive
++
+ ; heal: power * (mag + 24) / 32
+ lda m_caster
+ jsr MnCalcStatsBase
+ lda m_stat+4
+ clc
+ adc #24
+ sta t0
+ lda m_tmp+4
+ sta t1
+ jsl Mul16
+ lda t2
+ lsr t3
+ ror a
+ lsr t3
+ ror a
+ lsr t3
+ ror a
+ lsr t3
+ ror a
+ lsr t3
+ ror a
+ ldx m_tmp+2
+ jmp MnHealHp
+
+; ---------------------------------------------------------------------------
+; Stats with equipment: A = char id -> m_stat (atk def mag res agi luck).
+; m_ovs/m_ovi override one equipment slot (0 weapon 1 armor 2 charm).
+; ---------------------------------------------------------------------------
+MnCalcStatsBase:
+ .ai16
+ pha
+ lda #$FFFF
+ sta m_ovs
+ pla
+MnCalcStats:
+ .ai16
+ jsl CharOffset
+ stx m_tmp+14
+ lda chars+CHR_STR,x
+ sta m_stat
+ lda chars+CHR_DEF,x
+ sta m_stat+2
+ lda chars+CHR_MAG,x
+ sta m_stat+4
+ lda chars+CHR_RES,x
+ sta m_stat+6
+ lda chars+CHR_AGI,x
+ sta m_stat+8
+ lda chars+CHR_LUCK,x
+ sta m_stat+10
+ ; weapon
+ lda #0
+ jsr MnEquipOf
+ jsr MnItemOff
+ lda.l ItemTable+IT_POWER,x
+ clc
+ adc m_stat
+ sta m_stat
+ ; armour
+ lda #1
+ jsr MnEquipOf
+ jsr MnItemOff
+ lda.l ItemTable+IT_POWER,x
+ clc
+ adc m_stat+2
+ sta m_stat+2
+ lda.l ItemTable+IT_P2,x
+ and #$00FF
+ clc
+ adc m_stat+6
+ sta m_stat+6
+ ; charm
+ lda #2
+ jsr MnEquipOf
+ and #$00FF
+ bne +
+ rts
++
+ jsr MnItemOff
+ lda.l ItemTable+IT_POWER,x
+ sta t6
+ lda.l ItemTable+IT_KIND,x
+ and #$00FF
+ asl a
+ tax
+ jmp (MnCharmJump,x)
+
+MnCharmJump:
+ .dw MnCharmNone & $FFFF, MnCharmDef & $FFFF, MnCharmAgi & $FFFF, MnCharmMag & $FFFF
+ .dw MnCharmStr & $FFFF, MnCharmNone & $FFFF, MnCharmNone & $FFFF, MnCharmLuck & $FFFF
+ .dw MnCharmAll & $FFFF
+MnCharmNone:
+ rts
+MnCharmDef:
+ ldx #2
+ bra MnCharmAdd
+MnCharmAgi:
+ ldx #8
+ bra MnCharmAdd
+MnCharmMag:
+ ldx #4
+ bra MnCharmAdd
+MnCharmStr:
+ ldx #0
+ bra MnCharmAdd
+MnCharmLuck:
+ ldx #10
+MnCharmAdd:
+ .ai16
+ lda m_stat,x
+ clc
+ adc t6
+ sta m_stat,x
+ rts
+MnCharmAll:
+ .ai16
+ ldx #0
+-
+ lda m_stat,x
+ clc
+ adc t6
+ sta m_stat,x
+ inx
+ inx
+ cpx #10
+ bne -
+ rts
+
+; A = slot (0 weapon 1 armor 2 charm) -> A = item id equipped (honours m_ovs).
+MnEquipOf:
+ .ai16
+ cmp m_ovs
+ bne +
+ lda m_ovi
+ rts
++
+ clc
+ adc m_tmp+14
+ tax
+ lda chars+CHR_WEAPON,x
+ and #$00FF
+ rts
+
+; ---------------------------------------------------------------------------
+; Equip
+; ---------------------------------------------------------------------------
+MnEquip:
+ .ai16
+ jsr MnCursorKeep
+ stz m_pcol
+ jsr MnPickMember
+ bcc +
+ rts
++
+ stz m_slot
+@redraw:
+ jsr MnEquipScreen
+@slots:
+ lda #$FFFF
+ sta m_ovs
+ jsr MnEquipStats
+ jsr MnEquipSlotDesc
+@sloop:
+ lda #1
+ sta t0
+ lda m_slot
+ asl a
+ clc
+ adc m_slot
+ adc #7
+ sta t1
+ jsr MnCursor
+ jsr MnFrame
+ lda pad_repeat
+ bit #PAD_DOWN
+ beq +
+ lda m_slot
+ inc a
+ cmp #3
+ bcc ++
+ lda #0
+++
+ sta m_slot
+ jsr MnSfxCursor
+ jsr MnEquipSlotDesc
+ bra @sloop
++
+ bit #PAD_UP
+ beq +
+ lda m_slot
+ dec a
+ bpl ++
+ lda #2
+++
+ sta m_slot
+ jsr MnSfxCursor
+ jsr MnEquipSlotDesc
+ bra @sloop
++
+ bit #PAD_L | PAD_R
+ beq +
+ jsr MnNextMember
+ bra @redraw
++
+ lda pad_pressed
+ bit #PAD_B
+ beq +
+ jsr MnSfxCancel
+ rts
++
+ bit #PAD_A
+ beq @sloop
+ jsr MnSfxConfirm
+ jsr MnCursorKeep
+ ; candidate list
+ jsr MnBuildEquipList
+ stz m_cur
+ stz m_top
+ lda #1
+ sta m_lx
+ lda #17
+ sta m_ly
+ lda #30
+ sta m_lw
+ lda #10
+ sta m_vis
+ lda #MnEquipRow & $FFFF
+ sta m_draw
+ lda #MnEquipMoved & $FFFF
+ sta m_moved
+ jsr MnList
+ bcs @back
+ asl a
+ tax
+ lda m_list,x
+ jsr MnDoEquip
+ jsr MnSfxConfirm
+@back:
+ jsr MnCursorOff
+ ; clear the candidate list
+ lda #1
+ sta t0
+ lda #17
+ sta t1
+ lda #30
+ sta t2
+ lda #10
+ sta t3
+ jsl Bg3FillRect
+ jsr MnEquipSlots
+ jmp @slots
+
+; L/R: next present party member
+MnNextMember:
+ .ai16
+ jsr MnSfxCursor
+-
+ lda m_member
+ inc a
+ and #3
+ sta m_member
+ asl a
+ jsr MnSlotChar
+ cmp #$00FF
+ beq -
+ sta m_chr
+ rts
+
+MnEquipScreen:
+ .ai16
+ jsl Bg3Clear
+ stz m_mcur
+ jsr MnPortraitsClear
+ jsr MnDescWin
+ MWIN 0, 4, 18, 12
+ MWIN 18, 4, 14, 12
+ MWIN 0, 16, 32, 12
+ lda #2
+ sta t0
+ lda #5
+ sta t1
+ MATTR PAL_BLUE
+ lda m_chr
+ jsr MnPrintCharName
+ MATTR PAL_WHITE
+ MATTR PAL_GOLD
+ MPRINT MStrStatNames, 19, 6
+ MATTR PAL_WHITE
+ jsr MnEquipSlots
+ rts
+
+MnEquipSlots:
+ .ai16
+ lda #2
+ sta t0
+ lda #7
+ sta t1
+ lda #15
+ sta t2
+ lda #8
+ sta t3
+ jsl Bg3FillRect
+ MATTR PAL_GOLD
+ MPRINT MStrSlotNames3, 2, 7
+ MATTR PAL_WHITE
+ lda m_chr
+ jsl CharOffset
+ stx m_tmp+14
+ stz m_tmp+12
+-
+ lda m_tmp+12
+ asl a
+ clc
+ adc m_tmp+12
+ adc #8
+ sta t1
+ lda #3
+ sta t0
+ lda m_tmp+12
+ clc
+ adc m_tmp+14
+ tax
+ lda chars+CHR_WEAPON,x
+ and #$00FF
+ bne +
+ LPTR MStrNone, ptr0
+ jsl PrintStr
+ bra ++
++
+ jsr MnPrintItemName
+++
+ inc m_tmp+12
+ lda m_tmp+12
+ cmp #3
+ bne -
+ rts
+
+; description of the equipped item in m_slot
+MnEquipSlotDesc:
+ .ai16
+ lda m_chr
+ jsl CharOffset
+ txa
+ clc
+ adc m_slot
+ tax
+ lda chars+CHR_WEAPON,x
+ and #$00FF
+ jsr MnItemDescPtr
+ jsr MnDescPrint
+ rts
+
+; Draw stat column: current values (m_ovs = $FFFF) or current -> preview.
+MnEquipStats:
+ .ai16
+ lda m_ovs
+ pha
+ lda m_ovi
+ pha
+ lda m_chr
+ jsr MnCalcStatsBase
+ ldx #0
+-
+ lda m_stat,x
+ sta m_stat2,x
+ inx
+ inx
+ cpx #12
+ bne -
+ pla
+ sta m_ovi
+ pla
+ sta m_ovs
+ cmp #$FFFF
+ beq +
+ lda m_chr
+ jsr MnCalcStats
++
+ ; rows 5..10: name at col 18, current at col 23, arrow, new at col 28
+ stz m_tmp+12
+@row:
+ lda m_tmp+12
+ clc
+ adc #6
+ sta t1
+ lda #23
+ sta t0
+ lda m_tmp+12
+ asl a
+ tax
+ lda m_stat2,x
+ ldx #3
+ jsl PrintNum
+ lda m_ovs
+ cmp #$FFFF
+ bne +
+ lda #' '
+ jsl PrintChar
+ lda #' '
+ jsl PrintChar
+ lda #' '
+ jsl PrintChar
+ lda #' '
+ jsl PrintChar
+ lda #' '
+ jsl PrintChar
+ bra @next
++
+ lda #26
+ sta t0
+ lda #TILE_RARROW + $20
+ jsl PrintChar
+ lda m_tmp+12
+ asl a
+ tax
+ lda m_stat,x
+ cmp m_stat2,x
+ beq ++
+ bcc +
+ MATTR PAL_GOLD
+ bra ++
++
+ MATTR PAL_GREY
+++
+ lda m_tmp+12
+ asl a
+ tax
+ lda m_stat,x
+ ldx #3
+ jsl PrintNum
+ MATTR PAL_WHITE
+@next:
+ inc m_tmp+12
+ lda m_tmp+12
+ cmp #6
+ bne @row
+ rts
+
+; Items in the inventory that m_chr can wear in m_slot -> m_list
+; (charm slot also offers "remove" as id 0).
+MnBuildEquipList:
+ .ai16
+ stz m_count
+ lda m_slot
+ cmp #2
+ bne +
+ stz m_list
+ inc m_count
++
+ lda m_slot
+ clc
+ adc #3
+ sta m_tmp+10            ; wanted item type
+ lda m_chr
+ tax
+ lda BitMask8,x
+ and #$00FF
+ sta m_tmp+8             ; user bit
+ ldy #1
+-
+ lda inventory,y
+ and #$00FF
+ beq +
+ tya
+ jsr MnItemOff
+ lda.l ItemTable+IT_TYPE,x
+ and #$00FF
+ cmp m_tmp+10
+ bne +
+ lda.l ItemTable+IT_USERS,x
+ and m_tmp+8
+ beq +
+ lda m_count
+ asl a
+ tax
+ tya
+ sta m_list,x
+ inc m_count
++
+ iny
+ cpy #256
+ bne -
+ rts
+
+MnEquipRow:
+ .ai16
+ asl a
+ tax
+ lda m_list,x
+ bne +
+ lda #3
+ sta t0
+ LPTR MStrRemove, ptr0
+ jsl PrintStr
+ rts
++
+ pha
+ lda #3
+ sta t0
+ lda 1,s
+ jsr MnPrintItemName
+ lda #24
+ sta t0
+ lda #':'
+ jsl PrintChar
+ plx
+ lda inventory,x
+ and #$00FF
+ ldx #2
+ jsl PrintNum
+ rts
+
+MnEquipMoved:
+ .ai16
+ lda m_count
+ bne +
+ rts
++
+ lda m_cur
+ asl a
+ tax
+ lda m_list,x
+ sta m_ovi
+ jsr MnItemDescPtr
+ jsr MnDescPrint
+ lda m_slot
+ sta m_ovs
+ jsr MnEquipStats
+ rts
+
+; Equip item A in m_slot for m_chr (old item back to the inventory).
+MnDoEquip:
+ .ai16
+ sta m_tmp+10
+ lda m_chr
+ jsl CharOffset
+ txa
+ clc
+ adc m_slot
+ tax
+ lda chars+CHR_WEAPON,x
+ and #$00FF
+ beq +
+ phx
+ ldx #1
+ jsl AddItem
+ plx
++
+ A8
+ lda m_tmp+10
+ sta chars+CHR_WEAPON,x
+ A16
+ lda m_tmp+10
+ beq +
+ ldx #1
+ jsl RemoveItem
++
+ rts
+
+; ---------------------------------------------------------------------------
+; Status
+; ---------------------------------------------------------------------------
+MnStatus:
+ .ai16
+ jsr MnCursorKeep
+ stz m_pcol
+ jsr MnPickMember
+ bcc @show
+ rts
+@show:
+ jsr MnStatusScreen
+@loop:
+ jsr MnFrame
+ lda pad_pressed
+ bit #PAD_L | PAD_R | PAD_RIGHT | PAD_LEFT
+ beq +
+ jsr MnNextMember
+ bra @show
++
+ bit #PAD_B | PAD_A
+ beq @loop
+ jsr MnSfxCancel
+ rts
+
+MnStatusScreen:
+ .ai16
+ jsl Bg3Clear
+ stz m_mcur
+ jsr MnPortraitsClear
+ MWIN 0, 0, 32, 8
+ MWIN 0, 8, 16, 20
+ MWIN 16, 8, 16, 20
+ lda #16
+ sta t0
+ lda #16
+ sta t1
+ ldx #0
+ lda m_chr
+ jsr MnSetPortrait
+ lda #5
+ sta t0
+ lda #1
+ sta t1
+ lda m_chr
+ jsr MnPrintCharName
+ ; title
+ lda m_chr
+ asl a
+ tax
+ lda.l CharTitles,x
+ sta ptr0
+ lda #^CharTitles
+ sta ptr0+2
+ lda #5
+ sta t0
+ lda #2
+ sta t1
+ MATTR PAL_BLUE
+ jsl PrintStr
+ MATTR PAL_GOLD
+ MPRINT MStrStatusTop, 5, 4
+ MPRINT MStrXpLabels, 20, 1
+ MATTR PAL_WHITE
+ lda m_chr
+ jsl CharOffset
+ stx m_tmp+14
+ ; level
+ lda #8
+ sta t0
+ lda #4
+ sta t1
+ lda chars+CHR_LEVEL,x
+ ldx #2
+ jsl PrintNum
+ ; HP / LP
+ lda #8
+ sta t0
+ lda #5
+ sta t1
+ ldx m_tmp+14
+ lda chars+CHR_MHP,x
+ pha
+ lda chars+CHR_HP,x
+ ldx #4
+ jsl PrintNum
+ lda #'/'
+ jsl PrintChar
+ pla
+ ldx #4
+ jsl PrintNum
+ lda #8
+ sta t0
+ lda #6
+ sta t1
+ ldx m_tmp+14
+ lda chars+CHR_MLP,x
+ pha
+ lda chars+CHR_LP,x
+ ldx #4
+ jsl PrintNum
+ lda #'/'
+ jsl PrintChar
+ pla
+ ldx #4
+ jsl PrintNum
+ ; XP and next
+ ldx m_tmp+14
+ lda chars+CHR_XP,x
+ sta m_total
+ lda chars+CHR_XP+2,x
+ sta m_total+2
+ lda #24
+ sta t0
+ lda #2
+ sta t1
+ jsr MnNum32
+ ldx m_tmp+14
+ lda chars+CHR_LEVEL,x
+ cmp #MAX_LEVEL
+ bcc +
+ stz m_total
+ stz m_total+2
+ bra ++
++
+ inc a
+ asl a
+ asl a
+ tax
+ lda.l XpTable,x
+ sta m_total
+ lda.l XpTable+2,x
+ sta m_total+2
+ ldx m_tmp+14
+ lda m_total
+ sec
+ sbc chars+CHR_XP,x
+ sta m_total
+ lda m_total+2
+ sbc chars+CHR_XP+2,x
+ sta m_total+2
+++
+ lda #24
+ sta t0
+ lda #5
+ sta t1
+ jsr MnNum32
+ ; stats
+ MATTR PAL_GOLD
+ MPRINT MStrStatNames2, 2, 10
+ MPRINT MStrSlotNames, 17, 10
+ MATTR PAL_WHITE
+ lda m_chr
+ jsr MnCalcStatsBase
+ stz m_tmp+12
+-
+ lda m_tmp+12
+ asl a
+ clc
+ adc #10
+ sta t1
+ lda #10
+ sta t0
+ lda m_tmp+12
+ asl a
+ tax
+ lda m_stat,x
+ ldx #3
+ jsl PrintNum
+ inc m_tmp+12
+ lda m_tmp+12
+ cmp #6
+ bne -
+ ; equipment names under slot labels
+ stz m_tmp+12
+-
+ lda m_tmp+12
+ asl a
+ clc
+ adc #11
+ sta t1
+ lda #17
+ sta t0
+ lda m_tmp+12
+ clc
+ adc m_tmp+14
+ tax
+ lda chars+CHR_WEAPON,x
+ and #$00FF
+ bne +
+ LPTR MStrNone, ptr0
+ jsl PrintStr
+ bra ++
++
+ jsr MnPrintItemName
+++
+ inc m_tmp+12
+ lda m_tmp+12
+ cmp #3
+ bne -
+ rts
+
+; ---------------------------------------------------------------------------
+; Order: swap two party members (the first one leads on the field).
+; ---------------------------------------------------------------------------
+MnOrder:
+ .ai16
+ jsr MnCursorKeep
+ stz m_pcol
+ stz m_member
+ jsr MnPickMember
+ bcc +
+ rts
++
+ lda m_member
+ sta m_tmp+10
+ ; mark the first choice
+ jsr MnCursorKeep
+ jsr MnPickMember
+ bcc +
+ jsr MnDrawMain
+ rts
++
+ lda m_member
+ tax
+ ldy m_tmp+10
+ A8
+ lda party,x
+ pha
+ lda party,y
+ sta party,x
+ pla
+ sta party,y
+ A16
+ jsr MnDrawMain
+ jmp MnOrder
+
+; ---------------------------------------------------------------------------
+; Strings
+; ---------------------------------------------------------------------------
+MStrMainCmds:
+ .db "Items", $0A, $0A, "Arts", $0A, $0A, "Equip", $0A, $0A, "Status", $0A, $0A
+ .db "Order", $0A, $0A, "Save", 0
+MStrSave: .db "Save", 0
+MStrTime: .db "Time", 0
+MStrGold: .db "Gold", 0
+MStrLocation: .db "Location", 0
+MStrLv: .db "Lv", 0
+MStrHP: .db "HP", 0
+MStrLP: .db "LP", 0
+MStrKO: .db "Fallen", 0
+MStrPoison: .db "Poisoned", 0
+MStrItems: .db "Items", 0
+MStrNone: .db "-", 0
+MStrRemove: .db "(Remove)", 0
+MStrStatNames: .db "Atk", $0A, "Def", $0A, "Mag", $0A, "Res", $0A, "Agi", $0A, "Luck", 0
+MStrStatNames2: .db "Attack", $0A, $0A, "Defense", $0A, $0A, "Magic", $0A, $0A, "Resist", $0A, $0A
+ .db "Agility", $0A, $0A, "Luck", 0
+MStrSlotNames: .db "Weapon", $0A, $0A, "Armor", $0A, $0A, "Charm", 0
+MStrSlotNames3: .db "Weapon", $0A, $0A, $0A, "Armor", $0A, $0A, $0A, "Charm", 0
+MStrStatusTop: .db "Lv", $0A, "HP", $0A, "LP", 0
+MStrXpLabels: .db "Exp.", $0A, $0A, $0A, "Next", 0
+
+CharTitles:
+ .dw TitleMira & $FFFF, TitleOsk & $FFFF, TitlePell & $FFFF, TitleTamsin & $FFFF
+TitleMira: .db "Keeper's daughter", 0
+TitleOsk: .db "Salvage diver", 0
+TitlePell: .db "Runaway scholar", 0
+TitleTamsin: .db "Admiralty officer", 0

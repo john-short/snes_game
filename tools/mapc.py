@@ -5,6 +5,8 @@ Map file format (sections start with 'name:' lines):
     tileset: village
     music: SONG_VILLAGE          (assembler symbol or number)
     encounters: 0                (encounter group id / symbol)
+    name: Brindle                (location name shown on save slots)
+    flags: encall save           (encall: encounters on every tile; save: can save from menu)
     legend:
       . grass
       T tree_top
@@ -199,7 +201,10 @@ def compile_map(path, autotile=None):
     a = []
     lab = f'Map_{name}'
     a.append(f'{lab}:')
-    a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {s.get("encounters", ["0"])[0]}, 0')
+    fl = 0
+    for f in ' '.join(s.get('flags', [''])).split():
+        fl |= {'encall': 1, 'save': 2}[f]
+    a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {s.get("encounters", ["0"])[0]}, {fl}')
     a.append(f' .dl {lab}_rle, {lab}_npcs, {lab}_warps, {lab}_trigs, {lab}_signs')
     init = s.get('init', [None])[0]
     a.append(f' .dw {("SCR_" + init) if init else 0}')
@@ -252,10 +257,12 @@ def main():
         autotile = None
     paths = sorted(glob.glob(os.path.join(ROOT, 'assets', 'maps', '*.map')))
     ids = []
+    names = []
     bodies = []
     sizes = []
     for p in paths:
         name, asm, size = compile_map(p, autotile)
+        names.append(' '.join(parse(p).get('name', [name.title()])))
         ids.append(name)
         bodies.append(asm)
         sizes.append(size)
@@ -267,7 +274,12 @@ def main():
         f.write(f'.org ${bank:02X}8000\nMapTable:\n')
         for n in ids:
             f.write(f' .dl Map_{n}\n')
-        used = 3 * len(ids)
+        f.write('MapNameTable:\n')
+        for n in ids:
+            f.write(f' .dw MapName_{n} & $FFFF\n')
+        for n, nm in zip(ids, names):
+            f.write(f'MapName_{n}:\n .db "{nm}", 0\n')
+        used = 3 * len(ids) + sum(len(x) + 3 for x in names)
         for body, size in zip(bodies, sizes):
             if used + size > 0x8000:
                 bank += 1

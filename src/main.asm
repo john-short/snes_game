@@ -9,6 +9,7 @@
 .include "inc/game.inc"
 .include "inc/vram.inc"
 .include "battle/battle.inc"
+.include "menu/menu.inc"
 .include "audio/audio.inc"
 .include "maps/map_ids.inc"
 .include "data/data_ids.inc"
@@ -39,6 +40,13 @@
 .include "battle/bt_draw.asm"
 .include "battle/bt_menu.asm"
 .include "battle/bt_action.asm"
+
+; ---------------- bank $83: menus ----------------
+.org $838000
+.include "menu/menu_core.asm"
+.include "menu/menu_main.asm"
+.include "menu/menu_save.asm"
+.include "menu/menu_shop.asm"
 
 ; ---------------- data ----------------
 .include "data/gamedata.asm"

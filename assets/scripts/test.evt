@@ -8,7 +8,8 @@ again:
   end
 
 script test_elder
-  battle crab_gull
+  text "Elder: Care to trade?"
+  shop brindle
   ask "Elder: Shall I tell you about the old lighthouse?"
   choice -> no
   text "Elder: They say its lamp was lit from a fallen star, long before the tides were kept.\pElder: When it goes dark, the sea forgets its way home."
@@ -18,6 +19,8 @@ no:
   end
 
 script test_child
+  text "Kid: My aunt runs the inn."
+  inn 30
   text "Kid: Watch out, crabs!"
   battle crab_gull
   text "Kid: Wow!"
@@ -25,4 +28,5 @@ script test_child
 
 script test_sign
   text "BRINDLE HARBOUR\nMind the tide."
+  save
   end

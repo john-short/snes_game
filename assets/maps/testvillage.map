@@ -1,6 +1,8 @@
 tileset: village
 music: SONG_TEST
 encounters: 0
+name: Test Village
+flags: save
 legend:
   . grass
   , grass2

@@ -128,6 +128,33 @@ def item_table():
     return tab, names
 
 
+def asm_str(t):
+    assert len(t) <= 28, t
+    return '"' + t.replace('"', "'") + '"'
+
+
+def item_descs():
+    d = {}
+    for n, v in G.ITEM_IDS.items():
+        if n in G.ITEM_DESC:
+            d[v] = G.ITEM_DESC[n]
+    for name, price, atk, users in G.WEAPONS:
+        d[G.ITEM_IDS[name]] = f'Weapon. Attack +{atk}.'
+    for name, price, df, rs, users in G.ARMOUR:
+        d[G.ITEM_IDS[name]] = f'Armor. Def +{df}, Res +{rs}.'
+    eff = {'def': 'Defense', 'agi': 'Agility', 'mag': 'Magic', 'str': 'Attack', 'luck': 'Luck'}
+    for name, price, e, val in G.CHARMS:
+        if e in eff:
+            d[G.ITEM_IDS[name]] = f'Charm. {eff[e]} +{val}.'
+        elif e == 'nopoison':
+            d[G.ITEM_IDS[name]] = 'Charm. Wards off poison.'
+        elif e == 'nosleep':
+            d[G.ITEM_IDS[name]] = 'Charm. Wards off sleep.'
+        else:
+            d[G.ITEM_IDS[name]] = f'Charm. All stats +{val}.'
+    return d
+
+
 def ai_bytes(ai):
     out = bytearray()
     for wgt, act in ai:
@@ -189,6 +216,27 @@ def main():
     L.append(db(tab))
     L.append('ItemNames:')
     L.append(db(names))
+    # menu descriptions (bank-local word pointers)
+    descs = item_descs()
+    L.append('ItemDescTable:')
+    for i in range(256):
+        L.append(f' .dw ItemDesc{i} & $FFFF' if descs.get(i) else ' .dw NoDesc & $FFFF')
+    L.append('NoDesc:\n .db 0')
+    for i, d in sorted(descs.items()):
+        L.append(f'ItemDesc{i}:\n .db {asm_str(d)}, 0')
+    L.append('ArtDescTable:')
+    for i, a in enumerate(G.ARTS):
+        L.append(f' .dw ArtDesc{i} & $FFFF')
+    for i, a in enumerate(G.ARTS):
+        L.append(f'ArtDesc{i}:\n .db {asm_str(G.ART_DESC[a[0]])}, 0')
+    # shops: word pointers to (count, item ids...)
+    L.append('ShopTable:')
+    for i, (nm, items) in enumerate(G.SHOPS.items()):
+        L.append(f' .dw Shop{i} & $FFFF')
+        I.append(f'SHOP_{nm.upper()} = {i}')
+    for i, (nm, items) in enumerate(G.SHOPS.items()):
+        L.append(f'Shop{i}:')
+        L.append(db(bytes([len(items)] + [G.item_id(n) for n in items])))
     L.append('ArtTable:')
     for a in ARTS:
         L.append(f' .db {a["lp"]}, {a["kind"]}\n .dw {a["power"]}\n .db {a["elem"]}, {a["target"]}, {a["status"]}, {a["user"]}')

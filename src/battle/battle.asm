@@ -4,12 +4,6 @@
 ; ---------------------------------------------------------------------------
 
 ; Load a 24-bit label into a 4-byte direct page pointer.
-.macro LPTR label, ptr
- lda #(\label) & $FFFF
- sta \ptr
- lda #^(\label)
- sta \ptr+2
-.endm
 
 ; StartBattle: A = formation id. Returns A = result (0 won, 1 lost, 2 fled).
 StartBattle:

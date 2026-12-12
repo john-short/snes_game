@@ -22,7 +22,7 @@ CONSUMABLES = [
     ('Starwater',     1200, 'full',        0, 'party'),
 ]
 KEY_ITEMS = [
-    "Father's Journal", 'Abbey Key', 'Admiralty Seal', 'Archive Pass', 'Cell Key',
+    "Hob's Journal", 'Abbey Key', 'Admiralty Seal', 'Archive Pass', 'Cell Key',
     'Ember Shard', 'Frost Shard', 'Gale Shard', 'Mire Shard', 'Glass Shard',
     'Tower Lens', 'Old Chart', 'Brass Whistle',
 ]
@@ -169,3 +169,64 @@ SHOPS = {
 
 def shop_id(name):
     return list(SHOPS).index(name)
+
+
+# ---------------------------------------------------------------------------
+# Menu descriptions (max 28 characters). Equipment lines are generated.
+# ---------------------------------------------------------------------------
+ITEM_DESC = {
+    'Tonic': 'Restores 60 HP to one ally.',
+    'Strong Tonic': 'Restores 240 HP to one ally.',
+    'Tide Draught': 'Fully restores one ally.',
+    'Lamp Oil': 'Restores 20 LP to one ally.',
+    'Oil Cask': 'Restores 80 LP to one ally.',
+    'Smelling Salts': 'Revives a fallen ally.',
+    'Remedy': 'Cures poison, sleep, blind.',
+    'Kelp Wrap': 'Restores 120 HP to party.',
+    'Smoke Pot': 'Escape from any battle.',
+    'Firecracker': 'Blasts all foes with fire.',
+    'Storm Jar': 'Lightning strikes all foes.',
+    'Starwater': 'Revives and heals the party.',
+    "Hob's Journal": "Hob's notes on the lights.",
+    'Abbey Key': 'Opens the Drowned Abbey.',
+    'Admiralty Seal': 'Proof of Admiralty rank.',
+    'Archive Pass': 'Admits you to the Archive.',
+    'Cell Key': 'Opens the fort cells.',
+    'Ember Shard': 'A shard of the Ember Light.',
+    'Frost Shard': 'A shard of the Frost Light.',
+    'Gale Shard': 'A shard of the Gale Light.',
+    'Mire Shard': 'A shard of the Mire Light.',
+    'Glass Shard': 'A shard of the Glass Light.',
+    'Tower Lens': 'The great lens of the tower.',
+    'Old Chart': 'A chart of the drowned sea.',
+    'Brass Whistle': 'Calls the ferry at docks.',
+}
+ART_DESC = {
+    'Glimmer': 'A dart of light. One foe.',
+    'Mend': 'Heals one ally.',
+    'Beacon': 'Raises party defense.',
+    'Radiance': 'Light sears all foes.',
+    'Restore': 'Revives a fallen ally.',
+    'Lighthouse': 'Heals the whole party.',
+    'Keeper Flame': 'Holy fire on one foe.',
+    'Undertow': 'A heavy blow. Costs no LP.',
+    'Brace': 'Raises own defense.',
+    'Riptide': 'Sweeping blow, all foes.',
+    'Anchor Drop': 'Crushing blow on one foe.',
+    'Maelstrom': 'Whirlpool strikes all foes.',
+    'Spark': 'Fire on one foe.',
+    'Rime': 'Frost on one foe.',
+    'Gust': 'Wind buffets all foes.',
+    'Blaze': 'Flames engulf all foes.',
+    'Hailfall': 'Hail pelts all foes.',
+    'Thunderhead': 'Lightning on all foes.',
+    'Lull': 'Puts all foes to sleep.',
+    'Starfall': 'Falling stars, all foes.',
+    'Aim': 'A careful shot. No LP.',
+    'Rally': 'Raises party attack.',
+    'Hamstring': 'Lowers a foe\'s speed, def.',
+    'Smoke Shot': 'Blinds one foe.',
+    'Field Dressing': 'Heals one ally well.',
+    'Broadside': 'Fiery volley, all foes.',
+    'Deadeye': 'A deadly shot on one foe.',
+}
