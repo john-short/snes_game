@@ -247,7 +247,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   filed Proctors climb out of the Engine; m7 the pilgrim sailed over the road; m8 the journal says Mawline; m9 Corin
   says the harbour lanterns were dragged off; m10 the journal follows the hum, not bells; m11 no "Tuesday"; m12 the
   Abbess's death and promise. New text has no mid-sentence box breaks.
-- Title: "An entirely AI-generated game. / Made by Claude (Anthropic)" under Press Start (DESIGN 6b). It sits on the
+- Title: "An AI-generated game. / Made by Claude (Anthropic)" (was "entirely"; changed Dec 13 for the CC0 instruments) under Press Start (DESIGN 6b). It sits on the
   rocks in the art; an outlined VWF version would read better (art pass).
 - Still open: m1 the "End of Chapter 4" placeholder (until Ch5 links); M8 party talk (needs an engine command);
   the review's longer split boxes in old text (m13).
@@ -293,6 +293,13 @@ Fix order steps 1-6 done (re-review requested):
   harshness was the reed in its top octave: down an octave (centroid 3.35 -> 1.6 kHz). song_report gains `lra`
   and `clk`. Next: CC0 recorded instruments (VSCO 2 CE; allowed Dec 13, credits amended), the 8 unused synth
   instruments, `w` dynamics (lra 0.5-2 dB in most songs), brighter crypt/wreck/lighthouse.
+- CC0 recorded instruments (allowed Dec 13): 14 voices now come from VS Chamber Orchestra: Community Edition
+  (CC0): piano, strings, cello, flute, reed (oboe), horn, brass (trumpet), fiddle (solo violin), harp, pizz,
+  timpani, marimba, musicbox (glockenspiel), bell (tubular bell). tools/audio/import_cc0.py trims them into
+  assets/audio/samples (SOURCES.md lists every file); tools/audio/recorded.py pitch-detects, retunes to an exact
+  semitone and fits each into ARAM (rates 8-18 kHz; samples end $B9B9 of $BA00, so ARAM is full). Synth voices
+  remain for bass, square, choir, organ, drums, guitar, pad, whistle, woodblock, shaker, accordion. Title line is
+  now "An AI-generated game." (DESIGN 6b).
 Still open (next steps of the fix order): ambience beds (needs looping SFX), the scripts using `keyitem`/
 `puzzle`, signature textures for the arpeggio-template songs (M8: title, village, flats, inn, camp, veil),
 phrase dynamics with `w`, boss/Bellwraith variation (m5), warp fades (m4), minors m6-m8. Dark mixes remain in
@@ -533,7 +540,7 @@ chapter's enemies are hand-composed when that chapter is built).
 - Battle frames (and so the menu portrait): wolf head, ears flat in hurt/KO,
   tail lashes up on strike and victory, tucks when hurt or weak.
 - Not seen in the emulator yet: Osk joins in chapter 2. Preview images only.
-- Credits rule recorded in DESIGN.md 6b (entirely AI-generated, Claude first,
+- Credits rule recorded in DESIGN.md 6b (AI-generated, CC0 instrument recordings credited, Claude first,
   no human named); applies when the credits roll is built.
 
 ## Known weaknesses

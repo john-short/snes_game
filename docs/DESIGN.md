@@ -205,10 +205,14 @@ ROM: grow to 4 MB LoROM whenever art, Mode 7 maps or text need it (allowed).
 ## 6b. Credits (hard rule)
 
 The credits roll and any title or brand screen say plainly that the game is
-entirely AI-generated, and credit Claude (Anthropic) first: design, story,
-programming, tools, art, music and sound were all made by Claude. No human is
-named anywhere in the ROM, the credits or the docs as an author or
-commissioner.
+AI-generated, and credit Claude (Anthropic) first: design, story, programming,
+tools, art, music (composition and arrangement) and sound were all made by
+Claude. Since Dec 13 some instruments are CC0 recordings (VS Chamber Orchestra:
+Community Edition, `assets/audio/samples/SOURCES.md`); the owner chose to allow
+them and to say so, so the game no longer claims to be *entirely* AI-generated.
+The credits roll carries the line "Instrument recordings: VS Chamber Orchestra
+Community Edition (CC0)". No human is named anywhere in the ROM, the credits or
+the docs as an author or commissioner.
 
 ## 7. Milestones
 

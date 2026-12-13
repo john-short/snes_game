@@ -1,8 +1,9 @@
 # LANTERN SEA: notes for AI sessions and contributors
 
 An original SNES JRPG. The engine, toolchain, story, art and music are all
-AI-generated from scratch in this repo. There are no third-party assets and no
-external SNES toolchain.
+AI-generated from scratch in this repo. The one exception: some instruments are
+CC0 recordings from VS Chamber Orchestra: Community Edition (allowed by the
+project owner; `assets/audio/samples/SOURCES.md`). No external SNES toolchain.
 
 **Start at [docs/README.md](docs/README.md).** It is the knowledge base: what's
 where, how to build and test, formats, and the gotchas that cost time before.
@@ -17,7 +18,10 @@ Rules:
 - **Docs are part of every change.** When you add or change a system, format,
   tool or convention, update the matching doc in `docs/` in the same commit.
   Add each new gotcha to [docs/GOTCHAS.md](docs/GOTCHAS.md) as soon as you find it.
-- Make every tool, story, art and sound asset ourselves. Don't add external assets or toolchains.
-- Credits must say plainly that the game is entirely AI-generated, credit
-  Claude (Anthropic) first, and name no human (DESIGN.md 6b).
+- Make every tool, story, art and sound asset ourselves. The only outside assets allowed are CC0 samples
+  (instrument or SFX recordings): verify the CC0 licence, import them with a script, list each file's source
+  in `assets/audio/samples/SOURCES.md`, and credit the library. No external toolchains.
+- Credits must say plainly that the game is AI-made (design, story, code, art, music composed by Claude),
+  credit Claude (Anthropic) first, credit the CC0 instrument recordings by library, and name no human
+  (DESIGN.md 6b).
 - Never call the game "finished". Review rounds decide that (STATUS.md).
