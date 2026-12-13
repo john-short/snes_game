@@ -32,7 +32,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Field RAM ends at `$0E00` and script RAM at `$1000`. `.assert`s catch overflows.
 
 ## Field and script traps
-- Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them (Gallow: NPCs 1-10, chests 11-12, so its quay scene uses 13-15), or `hide` makes a chest vanish.
+- Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene Osk has joined, his Gristle NPC (10) is absent and the chests are 10-11, so the scene spawns 13-15 (and borrows the square's lieutenant, actor 2, with `setpos`).
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
 - Script names are global across all `.evt` files: a second `g_init` fails the build with "symbol redefined". Prefix a chapter's scripts (ch4 uses `v_`, `vi_`, `vs_`, `a1_`, `r_`, `ag_`, `x_`).
@@ -84,6 +84,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `base='<terrain>'` and must draw in ONE sub-palette per 8x8 tile; outline
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
 
+- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
 
 ## Audio traps

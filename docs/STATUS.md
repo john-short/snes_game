@@ -241,7 +241,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   Hob's letter and says what she thinks of it.
 - M3: Fort Corvane is named once in Ch4 (the dispatch); Ambry says "the Admiral's guest"; Osk no longer repeats
   "The Admiral himself".
-- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (`launch` picture, ts_port), Corvane, the lieutenant and Durrow spawned as actors 13-15 (11-12 are Gallow's chests).
+- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (`launch` picture, ts_port). Restaged in art r3 (see "Art review r3: the Corvane quay scene").
 - M5 Osk: answers Bessa ("Don't like not knowing"); "My elders took that coin" in the crypt; Wren's Varrin ferry.
 - Minors: m2 "forty years" trimmed; m3 who calls Mira what; m4 "Father" only; m5 style sheet in CONTENT.md; m6 the
   filed Proctors climb out of the Engine; m7 the pilgrim sailed over the road; m8 the journal says Mawline; m9 Corin
@@ -336,6 +336,29 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   bot met two road3 packs before the first lamp and died (plain dev failed at pilgrim_road 25,44 too). road3 hits
   hard at L15 (one fight took Osk from 280 to 85 HP): worth a balance look.
 - Known: the flats tileset is at about 1010 of 1024 tiles; the Flats trail still steps every few cells.
+
+## Art review r3: the Corvane quay scene (C1-C6, project files reviews/art-r3/art-r3.md section 3)
+- C1/C5 staging: before the fade-in Mira walks from the stair foot (where Durrow's warp leaves her, 24,26) to (19,31)
+  and the camera follows; Osk (actor 14) and Durrow (15) stand beside her, Corvane (13) by the launch's stern and the
+  square's lieutenant (actor 2, `setpos`, put back after) by the boat. Everyone sits in the top 60% of the screen.
+  Corvane walks *down* to Durrow, then steps left and the pin beat plays face to face with Mira; he and the
+  lieutenant leave up the harbour stair, Durrow follows, Osk falls in during a short fade. play_ch2 checks Mira ends at (19,31).
+- C2 the launch (ts_port `launch_scene`, 6x3 at 14,27): tapered bow with a stem post, rocker, transom and rudder,
+  black wale and white strake; two sledge runners on cradle chocks with curled noses; a mound of lamps above the
+  gunwale (brass caps and bails, amber glass with 1-px glints, round ship's lamps, dead ones, two tipped over, one
+  lit); a tow rope to two marines. Drag furrow (`ruts`) behind the stern. Palette 7 slot 15 is now amber glass.
+- C3: Corvane has his own palette (19: grey hair, deep navy, gold) plus hand touches (gold-piped bicorne, white
+  cockade and facings, gold hem). The real bug was palettes: Gallow loaded 9 sprite palettes, so Corvane shared slot 7
+  and wore a villager's red coat. The dockhand and the old man now use the sailor/villager_m2 sheets (3 townsfolk palettes).
+  Tamsin: brighter lieutenant's blue (palette 3) and a white crossbelt, so she isn't one more marine.
+- C6 motion (idle diff 0 -> about 370 px): rope team hauls (2 frames), the lit lamp flickers, the pennant flies,
+  puddles glint (4 tile animations, `anim_cells`).
+- C4 partly: a stone slipway cut through the quay wall at 9-12 (1:3 lit return, curved east wing, timber ways),
+  slack mooring chains on the mud under the rings, puddles, 32-px mud blocks in four flips (no 16-px speck lattice).
+  Still open: a stepped quay, a second hulk on its side, weed band, the wall itself is still one straight line.
+- Not done: the launch leaving on its runners. BG pictures can't slide by pixels without a new script op (script.asm);
+  moving it cell by cell with `copytile` would tear. Port tileset is at about 900 of 1024 tiles.
+- Shots: project files milestones/art-r3-quay/ (before/after). Capture script: milestones/art-r3-quay/cap_quay.py.
 
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble).

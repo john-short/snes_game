@@ -308,11 +308,18 @@ def gallow():
         m.set(x, 24, 'ladder2'); m.set(x, 25, 'ladder')
     for x in (4, 19, 29, 44):                            # mooring rings
         m.set(x, 24, 'quay_face2'); m.set(x, 25, 'ring_face')
+        if x != 29:
+            m.set(x, 26, 'chain_mud')                    # their chains fallen slack on the mud
     pic(m, 'brig', 28, 26)
     pic(m, 'gristle', 2, 29)
-    pic(m, 'launch', 18, 26)                             # the Admiralty launch, piled with lamps
+    # the Admiralty launch, piled with lamps, hauled along the mud by two marines
+    # (animated); its drag furrow behind it, puddles in the hollows
+    pic(m, 'launch', 14, 27)
+    pic(m, 'ruts', 20, 29)
+    for (x, y) in ((26, 27), (17, 31), (10, 34), (37, 31), (43, 34)):
+        pic(m, 'puddle', x, y)
     DOORS['gristle'] = door_of(m, 'gristle', 2, 29)
-    for (x, y, t) in ((17, 28, 'wreckage'), (21, 32, 'lobsterpot'), (40, 31, 'anchor'), (12, 34, 'wreckage'),
+    for (x, y, t) in ((12, 30, 'wreckage'), (21, 33, 'lobsterpot'), (40, 31, 'anchor'), (12, 34, 'wreckage'),
                       (27, 34, 'lobsterpot'), (45, 28, 'wreckage'), (1, 35, 'anchor'), (38, 35, 'lobsterpot')):
         m.set(x, y, t)
 
@@ -346,6 +353,7 @@ def gallow():
     for x in range(2, 47, 5):
         if m.get(x, 23) in ('quay', 'quay_b', 'quay_c'):
             m.set(x, 23, 'bollard')
+    pic(m, 'slipway', 9, 23)                             # breaks the straight wall; ahead of the launch
     for x in (6, 17, 27, 36, 45):
         pic(m, 'lamp', x, 21)
     for x in (10, 23, 31):
@@ -360,8 +368,11 @@ def gallow():
     m.npc(28, 13, 'soldier', 'down', 'still', 'g_marine')          # 1
     m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut')              # 2 the young lieutenant (unnamed)
     m.npc(13, 14, 'fishwife', 'up', 'still', 'g_fishwife')         # 3
-    m.npc(23, 22, 'villager_m', 'down', 'pace_h', 'g_dockhand')    # 4
-    m.npc(29, 16, 'elder', 'down', 'still', 'g_elder')             # 5
+    # Sprite palettes: the engine has 8 OBJ palette slots per map. Corvane's
+    # scene adds Corvane (19) and Osk (1) to Mira, marines/Durrow and Tamsin,
+    # so the townsfolk use only three palettes (12, 5, 13). Don't add a fourth.
+    m.npc(23, 22, 'villager_m2', 'down', 'pace_h', 'g_dockhand')   # 4
+    m.npc(29, 16, 'sailor', 'down', 'still', 'g_elder')            # 5 an old salt
     m.npc(17, 17, 'child', 'down', 'wander', 'g_kid')              # 6
     m.npc(8, 9, 'villager_f2', 'right', 'still', 'g_gossip')       # 7
     m.npc(31, 23, 'sailor', 'down', 'still', 'g_sailor')           # 8 the brig's mate
@@ -374,6 +385,7 @@ def gallow():
     for x in range(18, 31):
         m.warp(x, 37, 'flats', FLATS_FROM_GALLOW[0], FLATS_FROM_GALLOW[1], 'down')
     m.init = 'g_init'
+    mud_pattern(m, seed=9)                               # 32-px mud blocks in four flips: no 16-px lattice
     return m
 
 
