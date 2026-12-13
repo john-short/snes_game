@@ -53,6 +53,8 @@ PALETTES = [
     chars.palette('#e8b894', '#1c1c24', '#5c6474', '#2c303c', '#e8e4d8', boots='#18181c'),
     # 16 Archivist Solenne: white hair, deep green scholar's robe, ink-stained, a gold chain
     chars.palette('#ecc0a0', '#f0ece4', '#2c5a44', '#1c3a2c', '#d8b050', boots='#2a2420'),
+    # 17 Varrin of Osk's clan: brown fur with a cream muzzle, a tarred work smock
+    chars.palette('#d8c4a8', '#7a5a3e', '#4a4a3a', '#3a3428', '#806040', eyes='#e8a020'),
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -82,6 +84,8 @@ SHEETS = [
     ('scholar', 2, dict(hair='short', extras=('coat',))),
     ('proctor', 15, dict(hair='cap', extras=('coat',))),
     ('ambry', 10, dict(hair='cap', body='broad', extras=('coat', 'epaulettes'))),   # Proctor-General Ambry
+    ('vash', 10, dict(hair='bald', body='broad', extras=('beard', 'coat', 'epaulettes'))),   # Commodore Vash
+    ('varrin', 17, dict(hair='short', body='broad', head='wolf')),     # Brannoc, Osk's cousin
     ('solenne', 16, dict(hair='bun', dress=True, body='stooped', extras=('shawl',))),
 ]
 

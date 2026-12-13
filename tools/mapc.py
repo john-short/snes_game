@@ -156,6 +156,11 @@ JOINS = {
               'vplaque', 'vplaque2', 'chart', 'chart2', 'shelf', 'shelf2', 'shelf_b', 'shelf_b2', 'shelf_l',
               'shelf_l2', 'cards', 'cards2', 'gears', 'gears2', 'gears_lit', 'gears_lit2',
               'gate_0', 'gate_1', 'gate2_0', 'gate2_1'},
+    # fort: features placed by hand in the rampart faces
+    'rampart': {'rampart', 'slit', 'slit2', 'fwindow', 'fwindow2', 'fwindow_lit', 'fwindow_lit2', 'fdoor', 'fdoor2',
+                'fdoor_iron', 'fdoor_iron2', 'fbanner', 'fbanner2', 'board', 'board2', 'musket', 'musket2',
+                'seachart', 'seachart2', 'cell', 'cell2', 'cell_open', 'cell_open2', 'fgate_0', 'fgate_1',
+                'fgate2_0', 'fgate2_1', 'merlons', 'walk'},
     'hull': {'hull', 'breach', 'breach2', 'porthole', 'porthole2'},
 }
 
