@@ -121,8 +121,10 @@ def brindle():
     m.hline(33, 13, 12, 'path')
     road(m, [(37, 11), (37, 11)])
     m.rect(38, 11, 1, 2, 'path')            # foot of the steps
-    m.rect(17, 9, 7, 5, 'cobble')           # square
-    m.rect(16, 10, 1, 3, 'cobble'); m.rect(24, 10, 1, 2, 'cobble')
+    for y in range(7, 15):                  # the square: a round plaza around the well
+        for x in range(14, 27):
+            if ((x - 20) / 4.4) ** 2 + ((y - 11) / 2.9) ** 2 < 1:
+                m.set(x, y, 'cobble')
     m.rect(15, 8, 2, 1, 'cobble'); m.set(15, 7, 'cobble')
     for dest in ('tolle_1f', 'inn'):
         dx, dy = DOORS[dest]
@@ -176,14 +178,13 @@ def brindle():
                 m.set(x, y, 'wet_b')
             elif v < 0.25:
                 m.set(x, y, 'wet_c')
-    # the sea has drained to the horizon: only puddles out past the boats
-    for (x, y, w, h) in ((2, 36, 4, 2), (9, 37, 3, 2), (17, 36, 5, 3), (26, 37, 3, 2), (33, 36, 4, 2),
-                         (40, 37, 5, 2), (46, 35, 2, 3)):
-        m.rect(x, y, w, h, 'pool')
-    # tide pools where fish were stranded
-    for (x, y, w, h) in ((4, 31, 3, 2), (5, 30, 2, 1), (11, 27, 2, 2), (12, 26, 2, 1), (25, 27, 3, 2),
-                         (27, 28, 2, 2), (35, 32, 2, 2), (43, 29, 3, 3), (42, 31, 2, 2), (16, 33, 3, 1)):
-        m.rect(x, y, w, h, 'pool')
+    # the sea has drained to the horizon: puddles out past the boats; tide pools where fish were
+    # stranded (painted stamps, tools/art/stamps.py)
+    for nm, (x, y) in (('tpool_c', (2, 36)), ('tpool_a', (9, 37)), ('tpool_b', (17, 36)), ('tpool_a', (26, 37)),
+                       ('tpool_c', (32, 36)), ('tpool_b', (40, 36)), ('tpool_a', (45, 36)), ('tpool_b', (3, 29)),
+                       ('tpool_a', (11, 26)), ('tpool_c', (24, 26)), ('tpool_a', (34, 31)), ('tpool_b', (42, 29)),
+                       ('tpool_a', (15, 33))):
+        pic(m, nm, x, y)
     # quay and pier
     m.hline(13, 22, 15, 'pave')
     m.hline(13, 23, 15, 'pave')

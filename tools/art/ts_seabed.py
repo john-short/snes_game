@@ -270,11 +270,69 @@ PATCH_STAMPS = {
     'salt_a': (6, 4, [(3.0, 2.0, 2.6, 1.6), (4.3, 1.4, 1.3, 1.0)], 41),
     'salt_b': (4, 3, [(2.0, 1.5, 1.7, 1.2)], 43),
 }
+# which stamps go in which tileset (see build_seabed)
+ROAD_SET = {'pond_r', 'islet_r', 'islet_s', 'bar_a', 'bar_b'}
+BOTH_SET = {'wetp_a', 'wetp_b', 'pond_c'}
+POND_STAMPS['pond_r'] = (5, 3, [(2.5, 1.5, 2.2, 1.1), (1.5, 1.8, 1.2, 0.8)], 53)
+PATCH_STAMPS['bar_a'] = (5, 3, [(2.5, 1.5, 2.3, 1.0), (3.5, 1.2, 1.2, 0.8)], 57)
+PATCH_STAMPS['bar_b'] = (3, 4, [(1.5, 2.0, 1.1, 1.7)], 59)
 ISLE_STAMPS = {
     'islet_a': (7, 6, [(3.5, 2.2, 3.0, 1.9), (2.4, 2.8, 1.6, 1.2), (5.0, 2.0, 1.4, 1.2)], 5),
     'islet_b': (5, 5, [(2.5, 1.9, 2.1, 1.5), (3.4, 2.4, 1.2, 1.0)], 9),
     'islet_c': (6, 6, [(3.0, 2.4, 2.5, 2.0), (4.2, 1.6, 1.2, 1.0)], 13),
+    'islet_r': (5, 6, [(2.5, 2.3, 2.0, 1.8), (1.8, 1.6, 1.2, 1.0)], 61),
+    'islet_s': (4, 4, [(2.0, 1.6, 1.6, 1.2)], 67),
 }
+
+
+def slab_tex():
+    """The causeway's dressed stone: 8-px slabs in offset courses, each its own
+    tone, with chipped corners, cracks, algae in the joints."""
+    c = Canvas(16, 16)
+    r = random.Random(5)
+    for by in range(2):
+        for bx in range(3):
+            x0 = bx * 8 - (4 if by else 0)
+            tone = r.choice((2, 3, 3, 4))
+            for y in range(by * 8, by * 8 + 8):
+                for x in range(x0, x0 + 8):
+                    xx = x % 16
+                    edge = y == by * 8 or x == x0
+                    c.set(xx, y, ST[0] if edge else (ST[tone] if (x + y) % 5 else ST[tone - 1]))
+            c.set((x0 + 1) % 16, by * 8 + 1, ST[4])                 # lit chipped corner
+            if r.random() < 0.6:
+                cx = (x0 + r.randrange(2, 6)) % 16
+                for y in range(by * 8 + 2, by * 8 + 6):
+                    c.set(cx, y, ST[1])
+    for _ in range(4):
+        c.set(r.randrange(16), r.choice((0, 8)), ALG[0])
+    return c
+
+
+def imud_dark(imud):
+    d = imud.copy()
+    for y in range(16):
+        for x in range(16):
+            v = d.px[y][x]
+            if v in ST[1:]:
+                d.px[y][x] = ST[ST.index(v) - 1]
+    return d
+
+
+def sunk_slab(k):
+    """A broken causeway slab tilted into the mud (overlay)."""
+    c = Canvas(16, 16)
+    r = random.Random(80 + k)
+    cx, cy = 7 + r.randrange(-2, 3), 8 + r.randrange(-1, 2)
+    a = r.uniform(-0.6, 0.6)
+    for y in range(16):
+        for x in range(16):
+            u = (x - cx) * math.cos(a) + (y - cy) * math.sin(a)
+            v = -(x - cx) * math.sin(a) + (y - cy) * math.cos(a)
+            if abs(u) < 5 - k * 0.7 and abs(v) < 3.2:
+                c.set(x, y, ST[4] if v < -2 else ST[2] if v > 1.6 else ST[3])
+    c.outline(I_OUT)
+    return c
 
 
 def deep_tex():
@@ -286,8 +344,15 @@ def deep_tex():
     return deep
 
 
-def build_seabed(outdir=None):
-    ts = Tileset('seabed')
+def build_seabed(outdir=None, name='seabed'):
+    """name 'seabed' = the Dry Flats set; 'seabed_road' = the pilgrim road's
+    own set (same ground, its own stamps and the causeway): per-map tile
+    streaming by tileset, so neither runs out of the 1024 tiles."""
+    road = name == 'seabed_road'
+    ts = Tileset(name)
+
+    def want(nm):
+        return (nm in ROAD_SET) == road or nm in BOTH_SET
     for i, pal in enumerate(PALS, 1):
         ts.palette(i, pal)
     ts.cycle(3, 8, 3, 9)          # water shimmer
@@ -365,9 +430,18 @@ def build_seabed(outdir=None):
                         cv.px[y][x] = W_SH2 if (x + y) % 3 else SHIM[(x // 2) % 3]
     tq = K.soft_quadrants(deep_tex(), mud, depth=4, radius=4, soft=0.8, edge=W_OUT, edge2=W_RIM, rim=wmud,
                           seed=9)
+    if road:
+        ts.add_terrain('causeway', K.soft_quadrants(slab_tex(), imud, depth=2, radius=3, soft=0.0, edge=I_OUT,
+                                                    seed=71, wobble=2.0, variants=3, rim=imud_dark(imud),
+                                                    rim_w=2.0), attr=0)
+        for k in range(3):
+            ts.add('slab' + ('_' + str(k) if k else ''), imud, upper=sunk_slab(k), attr=0, upper_pri=False,
+                   base='mud')
     # tide pool stamps: whole painted ponds (stamps.py), name -> (cells w, h, lobes, seed)
     pond_cvs = {}
     for nm, (cw, ch, lobes, sd) in POND_STAMPS.items():
+        if not want(nm):
+            continue
         cv, mask = S.water_stamp(cw, ch, lobes, sd, pool_tex(2), mud, wmud, W_RIM, W_SH1, W_SH2,
                                  sparkle=SHIM, rim_w=4.0, shallow_w=4.0)
         pond_cvs[nm] = (cv, S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.45))
@@ -378,7 +452,11 @@ def build_seabed(outdir=None):
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=attrs, ground=cv)
     # soft patches: wet sand and salt crusts (stamps.py)
     for nm, (cw, ch, lobes, sd) in PATCH_STAMPS.items():
-        if nm.startswith('wetp'):
+        if not want(nm):
+            continue
+        if nm.startswith('bar'):
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, grit_tex(9), mud, soft=3.0, edge=MUD[4])
+        elif nm.startswith('wetp'):
             cv, mask = S.patch_stamp(cw, ch, lobes, sd, wet_tex(2), mud, soft=5.0)
         else:
             cv, mask = S.patch_stamp(cw, ch, lobes, sd, salt_tex(3), mud, soft=2.0, edge=MUD[4])
@@ -387,6 +465,8 @@ def build_seabed(outdir=None):
     shade = {ST[i]: ST[i - 1] for i in range(1, 5)}
     shade[DIRT] = ST[4]
     for nm, (cw, ch, lobes, sd) in ISLE_STAMPS.items():
+        if not want(nm):
+            continue
         cv, attrs = S.plateau_stamp(cw, ch, lobes, sd, scrub_tex(4), mud, imud, I_OUT, SCRUB[0], SCRUB[3], ST,
                                     shade, face_h=(28, 42), tuft=SCRUB[1], foot_cols=(ALG[0], BARN[1]))
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=attrs, ground=cv)
@@ -597,7 +677,8 @@ def build_seabed(outdir=None):
     by.set(8, 14, PAINT[1]); by.set(9, 14, RUST[2])                   # the last ember
     by.ellipse(8, 5, 4, 2, IRON); by.vline(8, 1, 3, IRON)
     by.outline(X_OUT)
-    ts.add_picture('buoy', by, attrs=['#', '#'], base='mud')
+    if not road:
+        ts.add_picture('buoy', by, attrs=['#', '#'], base='mud')
 
     # the Halvard: an Admiralty supply hulk on her side in Wreck Hollow (6x4).
     # Keel along the top, deck rail along the bottom, a breach in the planking
@@ -638,7 +719,8 @@ def build_seabed(outdir=None):
     hk.line(4, 52, 0, 63, ROPE)                           # a mooring line trailing into the mud
     hk.outline(X_OUT)
     K.drop_shadow(hk, None, X_OUT)
-    ts.add_picture('hulk', hk, attrs=['######', '######', '######', '##DD##'], base='mud')
+    if not road:
+        ts.add_picture('hulk', hk, attrs=['######', '######', '######', '##DD##'], base='mud')
 
     if outdir:
         ts.build(outdir)

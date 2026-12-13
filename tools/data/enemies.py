@@ -114,7 +114,7 @@ ENEMIES = [
     # ---- the pilgrim road, between the abbey and Veil (lv 15-16) ----
     E('Mire Ray',     15, 'ray:mire',      (1.05, 0.95, 1.0, 1.0, 1.0, 1.1), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 40)),
     E('Silt Louse',   15, 'louse:silt',    (1.0, 0.9, 1.2, 0.6, 0.8, 0.9), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Strong Tonic', 30)),
-    E('Pilgrim Shade', 15, 'ghost:pilgrim', (0.95, 0.85, 0.8, 1.1, 1.3, 1.0), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
+    E('Pilgrim Shade', 15, 'ghost:pilgrim', (0.85, 0.8, 0.8, 0.9, 1.2, 1.0), weak='light', resist='dark water', undead=True, ai=[(3, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
     E('Reef Knight',  16, 'knight:reef',   (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
     E('Inkling',      14, 'slime:ink',    (1.0, 0.9, 0.8, 1.1, 1.1, 0.9), weak='light fire', resist='dark', ai=[(3, 'attack'), (1, 'Ink Spray')], drop=('Remedy', 60)),
     E('Book Moth',    14, 'moth:paper',   (0.8, 0.85, 0.7, 1.0, 1.0, 1.5), weak='fire', ai=[(4, 'attack'), (1, 'Screech'), (1, 'Flutter')], drop=('Lamp Oil', 60)),

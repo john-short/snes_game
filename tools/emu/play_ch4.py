@@ -78,7 +78,7 @@ try:
     go(9, 26); p.talk_through('up')                      # the whale's chest
     shrine(25, 33)
     p.home = None
-    go(29, 13); p.talk_through('up')                     # chest by the channel
+    go(25, 13); p.talk_through('up')                     # chest by the channel
     go(16, 16); p.talk_through('up')                     # milestone I: M. ACADEMY. ASK FOR S.
     for _ in range(8):                                   # north onto Veil's quay
         if n.map_name() == 'veil':

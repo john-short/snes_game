@@ -367,18 +367,32 @@ def pilgrim_road():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from ch2 import mud_field, mass, scatter, tidy, MUDS
     rnd = random.Random(61)
-    m = Map('pilgrim_road', 'seabed', 36, 72, 'mud', music='SONG_ROAD', encounters='road', flags='encall',
+    m = Map('pilgrim_road', 'seabed_road', 36, 72, 'mud', music='SONG_ROAD', encounters='road', flags='encall',
             title='The Pilgrim Road')
     mud_field(m, 11)
-    for y in range(72):                                 # the deep channel along the east side
-        x0 = 31 + int(1.5 * (1 + __import__('math').sin(y * 0.19)))
-        for x in range(x0, 36):
-            m.set(x, y, 'trench')
-    for (x, y, w, h) in ((0, 0, 3, 72), (3, 7, 3, 10), (3, 43, 4, 9), (3, 59, 3, 8)):   # rock along the west
-        mass(m, rnd, x, y, w, h, 'isle', ragged=1)
+    from pixel import value_noise
+    nz = value_noise(m.w, m.h, 5, seed=13, wrap=False)
+    # the deep channel along the east side: straight and 45-degree runs (clean diagonal banks)
+    x0, runs = 31, [(6, 0), (3, -1), (5, 0), (2, 1), (6, 0), (3, -1), (4, 0), (4, 1), (7, 0), (2, -1), (6, 0),
+                    (3, 1), (5, 0), (2, -1), (6, 0), (8, 0)]
+    y = 0
+    for n, d in runs:
+        for _ in range(n):
+            if y < 72:
+                for x in range(x0, 36):
+                    m.set(x, y, 'trench')
+            x0 += d
+            y += 1
+    # rock along the west: an organic reef wall with bays
+    for y in range(72):
+        wdt = 4.2 + 2.6 * __import__('math').sin(y * 0.15) + 1.6 * __import__('math').sin(y * 0.43 + 1) + nz[y][3]
+        for x in range(0, 11):
+            f = x / max(1.5, wdt)
+            if f < 1:
+                m.set(x, y, 'isle')
     tidy(m, 'isle', passes=4)
-    # the causeway: three cells wide, winding north; sunk in places
-    pts = [(17, 71), (17, 62), (11, 55), (11, 45), (19, 38), (19, 28), (13, 21), (13, 12), (18, 6), (18, 0)]
+    # the causeway: three slabs wide, straight and 45-degree legs; sunk in places
+    pts = [(17, 71), (17, 63), (11, 57), (11, 46), (18, 39), (18, 29), (13, 24), (13, 12), (18, 7), (18, 0)]
     cells = []
     for (ax, ay), (bx, by) in zip(pts, pts[1:]):
         n = max(abs(bx - ax), abs(by - ay))
@@ -389,14 +403,22 @@ def pilgrim_road():
         sunk.update(range(y0, y1 + 1))
     for (x, y) in cells:
         if y in sunk:
+            for dx in (-1, 0, 1):                      # broken slabs tilted into the mud
+                if rnd.random() < 0.3 and m.get(x + dx, y) in MUDS:
+                    m.set(x + dx, y, rnd.choice(('slab', 'slab_1', 'slab_2')))
             continue
         for dx in (-1, 0, 1):
-            m.set(x + dx, y, 'trail')
+            m.set(x + dx, y, 'causeway')
     for (x, y) in cells[::5]:                          # pier stumps beside the stones
         if y not in sunk and 2 < y < 69:
             for side in (-2, 2):
                 if m.get(x + side, y) in MUDS:
                     m.set(x + side, y, 'post')
+    # painted stamps: islets, a tide pool, sandbars by the channel, wet sand
+    for nm, (x, y) in (('islet_r', (22, 3)), ('islet_s', (24, 61)), ('pond_r', (4, 39)), ('pond_c', (24, 42)),
+                       ('bar_a', (26, 24)), ('bar_b', (28, 66)), ('wetp_a', (20, 13)), ('wetp_b', (7, 64)),
+                       ('wetp_a', (22, 55))):
+        pic(m, nm, x, y)
     # dressing off the road
     scatter(m, rnd, ('kelp', 'kelp', 'coral', 'staghorn', 'seafan', 'anemone', 'shells', 'fishbones'), 70, 4, 2, 27, 68)
     scatter(m, rnd, ('boulder', 'spire'), 12, 5, 4, 25, 64, clear=2)
@@ -404,7 +426,7 @@ def pilgrim_road():
     for (x, y) in ((23, 31), (26, 31), (22, 34), (27, 34), (24, 36)):
         m.set(x, y, 'boulder')
     for (x, y) in ((24, 32), (25, 32), (23, 33), (24, 33), (25, 33), (26, 33), (24, 34), (25, 34), (23, 35), (26, 35)):
-        m.set(x, y, 'trail')
+        m.set(x, y, 'causeway')
     m.set(21, 31, 'mcairn'); m.sign(21, 31, 'pr_shelter_stone')
     # a pilgrim barge keeled over east of the road; a whale's ribs to the west
     pic(m, 'smack', 23, 50)
@@ -413,7 +435,7 @@ def pilgrim_road():
     m.set(15, 64, 'mcairn'); m.sign(15, 64, 'pr_mile1')
     m.set(16, 15, 'mcairn'); m.sign(16, 15, 'pr_mile2')
     for (x, y) in ((17, 69), (17, 70), (16, 69), (18, 69), (16, 70), (18, 70), (18, 2), (17, 2), (19, 2), (18, 1)):
-        m.set(x, y, 'trail')                           # keep the ends clear
+        m.set(x, y, 'causeway')                        # keep the ends clear
     for x in range(15, 20):
         m.warp(x, 71, 'abbey_court', 20, 35, 'up')
     for x in range(16, 21):
@@ -422,7 +444,7 @@ def pilgrim_road():
     m.npc(24, 34, 'elder', 'left', 'still', 'pr_pilgrim')              # 2
     m.chest(27, 53, 'kelp_wrap', 2)
     m.chest(9, 25, 'whaler_spear')
-    m.chest(29, 12, 'strong_tonic', 2)
+    m.chest(25, 12, 'strong_tonic', 2)
     m.init = 'pr_init'
     m.write()
 

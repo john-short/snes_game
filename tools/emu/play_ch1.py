@@ -137,7 +137,7 @@ def step(dn, *a, **k):
     r = orig_step(dn, *a, **k)
     if d.r8('spc_song') in FIGHT_SONGS:
         battle()
-        if CAREFUL[0] and (low(60 if n.map_name().startswith('gull') else 45) or d.r16('b_lp', 0) < 4):
+        if CAREFUL[0] and (low(72 if n.map_name().startswith('gull') else 45) or d.r16('b_lp', 0) < 4):
             raise Retreat()
     return r
 
@@ -161,7 +161,7 @@ def go(x, y, tries=10, careful=False):
             return True
         if d.r8('spc_song') in FIGHT_SONGS:
             battle()
-        if careful and stats['battles'] > b0 and low(60 if n.map_name().startswith('gull') else 45):
+        if careful and stats['battles'] > b0 and low(72 if n.map_name().startswith('gull') else 45):
             return False
         if stats['battles'] > b0:
             continue
@@ -229,7 +229,7 @@ lane = [(x, 28) for x in range(22, 31) if not g[28][x]]
 a, b = lane[0], lane[-1]
 print('grinding between', a, b)
 t0 = time.time()
-while lv() < 3 and time.time() - t0 < 1500:
+while lv() < 4 and time.time() - t0 < 1500:
     go(*a, careful=True) and go(*b, careful=True)
     if low():
         rest_at_inn()
@@ -256,7 +256,7 @@ g1 = n.grid('gull_1')
 t0 = time.time()
 while lv() < 4 and time.time() - t0 < 1500:
     go(15, 9, careful=True) and go(24, 12, careful=True) and go(15, 9, careful=True)
-    if low():
+    if low(72):
         warp_to(4, 3, 'lh_base'); go(9, 10); shrine('up'); warp_to(3, 8, 'gull_1')
 print(f'floor 1 done: lv {lv()}')
 if low(80) or d.r16('chars', 10) < 10:          # HP or LP short: one more shrine visit
