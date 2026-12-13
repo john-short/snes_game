@@ -23,7 +23,7 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
    To animate cells of a picture (on BG1, over the auto-tiled ground), draw the whole picture once per frame and call `anim_cells(ts, name, frames, period, cells)` after `add_picture` (ts_port.py: the launch's rope team, its lit lamp and pennant, the puddles). It gives those cells unique consecutive tiles and one tile animation; each 8x8 tile keeps its frame-0 palette. Pass frame 0 through `blank_cells(canvas, cells)` before `add_picture`, or the frame-0 tiles of those cells stay in the bank unused. The engine runs at most 4 tile animations and 8 colour cycles per tileset (field/anim.asm). `legalise(canvas)` (ts_port.py) is another majority-palette fixer for mixed 8x8 blocks.
-2. Register it in `tools/art/build_tilesets.py` `TILESETS`. It gets a `TS_<NAME>` id and the next bank in `TS_BANKS` ($99-$9F, then $AC-$AF, $8A-$8F; abbey is the first in $AC).
+2. Register it in `tools/art/build_tilesets.py` `TILESETS`. It gets a `TS_<NAME>` id and the next bank in `TS_BANKS` ($99-$9F, then $AC-$AF, $8A-$8F; abbey is the first in $AC, the Archive's three tilesets take $8A-$8C).
    A wall feature that lives in a face (window, arch, niche, plaque) is a `<name>2`/`<name>` pair placed on the face rows (`face()` in ch3.py); add both to the wall terrain's `JOINS`.
    Glass or another palette inside a stone face: draw it, then `pal_fix(canvas, pal)` (ts_abbey.py; `force_pal` in ts_veil.py) moves every 8x8 block that uses `pal` wholly into it. `one_pal(canvas, prefer)` (ts_veil.py) gives each mixed block its majority palette: run it after `outline()`/`drop_shadow()`, which add colours of their own.
    Veil's buildings: `building()` in ch4.py draws roofs (ridge, dormers, chimneys), an eave and two rows of `stone` that become the face; features go in with `face()`. Free-standing bookcases are `shelf2`/`shelf` cells (`shelves()`), not terrain.
@@ -69,6 +69,20 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    are new (a 6x4 pond costs about 50 tiles, a 7x6 islet about 100). Cell attributes come from how much of the cell the
    shape covers. Place them with `pic()`; the shapes are defined in the tileset (`POND_STAMPS`, `ISLE_STAMPS`,
    `PATCH_STAMPS` in ts_seabed.py) because tilesets are built before maps.
+5. **Painted rooms** (`tools/art/ts_archive.py`, the Archive Tower): a whole interior painted at pixel level and cut
+   into cells, for rooms that must not look built from 16-px pieces. A `rooms()` entry gives the floor shape (`rrect`,
+   `ell`, `rect` corridors, in pixels), a wall strip (`book_strip`, `gear_strip`, or your own 32-px-tall canvas;
+   `features` blit 16x32 faces such as windows or charts into it), free-standing `cases` on arcs of circles
+   `(cx, cy, r, a0, a1)` (angles in degrees, 90 = south), floor `inlays` (`ring`, `rose`, `dais`, `rug`, `spill`) and
+   `mirror` (side kept, rects left as drawn). `paint_room()` projects it like the game's 3/4 view: any wall pixel with
+   floor less than 32 px below it is face (so curved walls get curved faces and corridors get a north wall), the wall
+   top is a 6-px rim, a case shows its top shifted up by its height. Mirroring the room about its middle lets dedup
+   share every mirrored 8x8 tile, so make wall features symmetric too. Only cells that differ from the plain floor or the
+   wall mass become metatiles (`<room>_<x>_<y>`); the layout goes to `build/gfx/archive_rooms.json` ('f' floor, 'g'
+   floor mirrored = `~h`, 'm' mass, 'p' painted) and `ch4.shell(m, room)` lays it. Props, stairs, doors and signs
+   go on top as usual. Each room costs 160-530 tiles, so `ROOM_SETS` puts two rooms in each tileset. The painted rooms
+   carry their own floor shadows (no `ts.shadows`). Preview: `python3 tools/art/ts_archive.py [room]` writes
+   `build/room_<room>.png` and `_dbg.png` (cell grid, solid cells red).
 Paths: `Map.curve(pts, t, width)` paints a Catmull-Rom curve instead of `path()`'s right angles.
 When one tileset runs out of tiles, give a map its own tileset from the same builder (one more `TILESETS` entry) rather
 than cutting the art: that is per-map tile streaming at no engine cost.

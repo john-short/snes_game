@@ -16,6 +16,7 @@ import ts_port  # noqa: E402
 import ts_wreck  # noqa: E402
 import ts_abbey  # noqa: E402
 import ts_veil  # noqa: E402
+import ts_archive  # noqa: E402
 
 TILESETS = [
     ('village', ts_village.build_village),
@@ -29,6 +30,10 @@ TILESETS = [
     ('abbey', ts_abbey.build_abbey),
     ('veil', ts_veil.build_veil),
     ('seabed_road', lambda out: ts_seabed.build_seabed(out, 'seabed_road')),
+    # the Archive Tower's rooms, painted whole (ts_archive.ROOM_SETS)
+    ('archive', lambda out: ts_archive.build_archive('archive', out)),
+    ('archive_read', lambda out: ts_archive.build_archive('archive_read', out)),
+    ('archive_hi', lambda out: ts_archive.build_archive('archive_hi', out)),
 ]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)

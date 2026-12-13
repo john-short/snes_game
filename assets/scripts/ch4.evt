@@ -384,19 +384,19 @@ done:
 # ---- the Reading Room: light the readers' lamps in the order of the day ----
 script r_init
   ifnot LAMP_E -> e
-  copytile 25 13 27 23
+  copytile 25 13 15 4
 e:
   ifnot LAMP_S -> s
-  copytile 14 20 27 23
+  copytile 14 20 15 4
 s:
   ifnot LAMP_W -> w
-  copytile 4 13 27 23
+  copytile 4 13 15 4
 w:
   ifnot LAMP_N -> n
-  copytile 14 6 27 23
+  copytile 14 6 15 4
 n:
   ifnot GRILLE_OPEN -> done
-  copytile 26 4 25 4
+  copytile 22 4 21 4
 done:
   end
 
@@ -416,7 +416,7 @@ open:
 script r_lamp_e
   if LAMP_E -> lit
   setflag LAMP_E
-  copytile 25 13 27 23
+  copytile 25 13 15 4
   sfx magic
   text "The east lamp catches. A warm circle of light spreads across the boards, like sunrise."
   end
@@ -428,7 +428,7 @@ script r_lamp_s
   if LAMP_S -> lit
   ifnot LAMP_E -> wrong
   setflag LAMP_S
-  copytile 14 20 27 23
+  copytile 14 20 15 4
   sfx magic
   text "The south lamp catches. Noon, in the reading room."
   end
@@ -440,10 +440,10 @@ wrong:
   clrflag LAMP_E
   clrflag LAMP_S
   clrflag LAMP_W
-  copytile 25 13 2 23
-  copytile 14 20 2 23
-  copytile 4 13 2 23
-  copytile 14 6 2 23
+  copytile 25 13 6 21
+  copytile 14 20 6 21
+  copytile 4 13 6 21
+  copytile 14 6 6 21
   battle archive_owls
   end
 
@@ -451,7 +451,7 @@ script r_lamp_w
   if LAMP_W -> lit
   ifnot LAMP_S -> wrong
   setflag LAMP_W
-  copytile 4 13 27 23
+  copytile 4 13 15 4
   sfx magic
   text "The west lamp catches, low and red, like evening."
   end
@@ -463,10 +463,10 @@ wrong:
   clrflag LAMP_E
   clrflag LAMP_S
   clrflag LAMP_W
-  copytile 25 13 2 23
-  copytile 14 20 2 23
-  copytile 4 13 2 23
-  copytile 14 6 2 23
+  copytile 25 13 6 21
+  copytile 14 20 6 21
+  copytile 4 13 6 21
+  copytile 14 6 6 21
   battle archive_owls
   end
 
@@ -475,10 +475,10 @@ script r_lamp_n
   ifnot LAMP_W -> wrong
   setflag LAMP_N
   setflag GRILLE_OPEN
-  copytile 14 6 27 23
+  copytile 14 6 15 4
   sfx puzzle
   text "The north lamp catches: a midnight lamp, pale and steady. All four readers are lit."
-  copytile 26 4 25 4
+  copytile 22 4 21 4
   sfx door
   shake 4
   text "In the north-east corner, iron grinds on iron. The grille over the stair swings open."
@@ -491,18 +491,18 @@ wrong:
   clrflag LAMP_E
   clrflag LAMP_S
   clrflag LAMP_W
-  copytile 25 13 2 23
-  copytile 14 20 2 23
-  copytile 4 13 2 23
-  copytile 14 6 2 23
+  copytile 25 13 6 21
+  copytile 14 20 6 21
+  copytile 4 13 6 21
+  copytile 14 6 6 21
   battle archive_owls
   end
 
 # ---- the Orrery Gallery: find the Clockwright volumes ----
 script ag_init
   ifnot MOON_OPEN -> done
-  copytile 16 1 26 1
-  copytile 16 2 26 2
+  copytile 16 1 22 1
+  copytile 16 2 22 2
 done:
   end
 
@@ -553,8 +553,8 @@ script ag_case_moon
   text "Mira runs a finger along the spines. 'The Clockwrights: Their Works and Days, Volume One.' She pulls it. It doesn't come out. It tips."
   sfx rumble
   shake 8
-  copytile 16 1 26 1
-  copytile 16 2 26 2
+  copytile 16 1 22 1
+  copytile 16 2 22 2
   setflag MOON_OPEN
   text "With a long wooden groan the whole case swings inward on hidden hinges. Beyond it, a narrow stair climbs into the ticking dark."
 done:

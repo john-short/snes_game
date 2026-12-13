@@ -154,3 +154,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   every loop unrolled). Put points on loop boundaries where you can.
 - The recorded leads sit at 300-900 Hz: a mix of them is dull next to the synth bank. Every field song needs a
   layer above 3 kHz (song_report DARK gate).
+- Archive rooms are painted (ts_archive.py): moving a wall, a case or the room's shape moves which cells are floor, so
+  re-check every coordinate in that room (props, NPCs, chests, warps, triggers, `copytile` sources in ch4.evt and
+  play_ch4's routes). `python3 tools/art/ts_archive.py <room>` draws the room with solid cells in red.
+- A painted room is mirrored about its middle: anything on one half (a chart, a corridor) appears on both unless its
+  rect is in the room's `mirror` keep list, and a cell on the mirrored half is `<floor>~h`, so a lamp copied across
+  the middle carries a mirrored floor.
+- `LS_START` (build.py) drops the player on the cell even if it is solid; pick a floor cell for shots.
+

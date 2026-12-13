@@ -139,7 +139,8 @@ that reviewers should look at. It is a work in progress, not a final report.
   wall and the quay steps down to the pilgrim road), `veil_inn` (the
   Lamplighter's Rest), `veil_study` (Solenne), `archive_1` the Stacks,
   `archive_2` the Reading Room, `archive_3` the Orrery Gallery, `archive_top`
-  the Index (dark). Archive floors are `encall`.
+  the Index (dark). Archive floors are `encall`. The Archive rooms were redrawn
+  as painted round rooms (see "Archive Tower redraw").
 - Story (assets/scripts/ch4.evt): arrival by the pilgrim road; Pell runs into
   the party with his rescued pages and the Proctors' whistles (hide him: the
   choice repeats until yes); the Proctor at the inn door, Osk's fleas, Pell
@@ -427,6 +428,27 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   cuts elsewhere (or a second port tileset).
 - Shots: project files milestones/art-r3-quay/r4/ (before_after.png against the r4 review frames).
 
+## Archive Tower redraw: organic interiors (Dec 13)
+- The six Archive rooms (`archive_1` Stacks, `archive_2` Reading Room, `archive_3` Orrery Gallery, `archive_top`
+  Index, `archive_pulp`, `archive_lost`) are painted whole by `tools/art/ts_archive.py` (PIPELINES "Painted rooms")
+  instead of auto-tiled from veil pieces: rounded tower rooms (corner radius 56-104 px) whose wall faces follow
+  the curve, continuous wall shelving with irregular bays and cupboard feet, free-standing bookcases bent along arcs of
+  circles, terrazzo floors (no checkerboard) with a compass rose and brass rings (Stacks), a slate-and-porphyry dais
+  for the orrery in a brass ring (Gallery), engine rings and a small rose (Index), oval rugs on parquet (Reading
+  Room, Lost Works), ink slicks (Pulping Room), apses round the south stairs, corridors with their own north wall.
+  The Index and the Pulping Room's wall works are a continuous gear strip.
+- Three new tilesets, two rooms each: `archive` (Stacks + Pulping Room, 792 tiles), `archive_read` (Reading Room +
+  Lost Works, 557), `archive_hi` (Gallery + Index, 740); banks $8A-$8C. `veil` still has its old interior pieces
+  (shelves, marble checker, carpet terrain) though no map uses them now: about 150 tiles to free if Veil needs them.
+- Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
+  grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
+  opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
+  (25,22); Index keeper's lamp (4,15); Pulping Room chests (4,12), (17,12); Lost Works chest (4,10).
+- Not done: the builder's octagon start (branch wip-archive-octagon) was used for ideas only, not merged. Open: the
+  Reading Room parquet reads as horizontal boards, mirrored floor cells under copied lamps can show a 1-px parquet
+  seam, the rooms are symmetric (props break it up), and dark rooms show the floor dimmed outside the lantern.
+- Shots: project files milestones/art-archive/ (capture script there).
+
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble).
 - Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
@@ -641,8 +663,7 @@ chapter's enemies are hand-composed when that chapter is built).
 ## Known weaknesses
 - Chapter 4, not yet reviewed: Veil's roofscape is large and plain in the
   corners; the gallery and the Index are sparse; the reading tables are one
-  cell; the Proctor and Ambry face left-ish with small faces; side-room openings in the archive have a plain cut
-  in the wall.
+  cell; the Proctor and Ambry face left-ish with small faces.
 - Length: the scripted run of Chapters 1-4 is about 18 minutes of play with
   all text skipped (play time counts only field time; battles are not counted). Real players read and explore, but the game is still far
   under the 8-15 hour target; later chapters and optional content must carry
