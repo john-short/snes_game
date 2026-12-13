@@ -163,6 +163,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Mirroring a painted room halves its tiles but not its metatiles: a flipped cell is a different metatile, and
   mapc allows 512 per map. The Stacks hit 565; a brass ring through empty floor costs ~50 cells, one hidden behind
   a ring of cases costs almost nothing, and straight north/south wall runs painted unmirrored (keep rects) repeat.
+- A painted floor's repeat multiplies every tile that mixes floor with anything else: a 48-px herringbone took the
+  Reading Room from 600 to 1600 tiles; 32x16 px costs about 10% more than 16x16. Keep floor repeats dividing 16 down.
 - Light shafts have one span per line per window: two shafts on the same screen lines must use window 1 and
   window 2. A third on those lines overwrites one of them.
 - `LS_START` (build.py) drops the player on the cell even if it is solid; pick a floor cell for shots.

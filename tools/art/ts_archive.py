@@ -123,40 +123,56 @@ def terrazzo(seed, tone=0):
     return c
 
 
-def _herring():
-    """Brick owner of each 4-px unit (absolute unit coords, -8..11) in a 1x2
-    herringbone: lattice (1,1),(2,-2), one H and one V brick per cell. The
-    pattern repeats every 4 units = 16 px."""
-    own = {}
-    for a in range(-12, 13):
-        for b in range(-8, 9):
-            ox, oy = a + 2 * b, a - 2 * b
-            for bid, cells in (('H', ((0, 0), (1, 0))), ('V', ((0, 1), (0, 2)))):
-                for cx, cy in cells:
-                    if -8 <= cx + ox < 12 and -8 <= cy + oy < 12:
-                        own[(cx + ox, cy + oy)] = (bid, a, b)
-    return own
+HB_A, HB_K = 8, 4        # herringbone: board width unit (px along a diagonal), boards HB_K units long
+HB_PX, HB_PY = 32, 16     # the floor repeats every K*A = 32 px across and A = 8 (so 16) px down
+
+
+def herring_field(h, w):
+    """Real 45-degree herringbone (art r6): staves about 6 px wide and 23 px
+    long (4:1) laid on the diagonals, meeting in zigzag columns 16 px wide;
+    1-px dark joints, three close tones by stave. Built in rotated unit coords
+    u = (x+y)/A, v = (y-x)/A where it is the textbook 1xK herringbone (lattice
+    (1,1), (K,-K)); in pixels it repeats every A down and K*A across: two plain
+    floor cells cover it (a 48-px repeat looked better but tripled the tiles)."""
+    A, K = HB_A, HB_K
+    pad = 2 * K + 2
+    yy, xx = np.mgrid[0:h + 1, 0:w + 1]
+    u = (xx + yy) // A
+    v = (yy - xx + 8 * HB_PX) // A
+    u0, v0 = u.min() - pad, v.min() - pad
+    U, V = u.max() + pad - u0 + 1, v.max() + pad - v0 + 1
+    owner = np.full((U, V), -1, np.int64)
+    tone = np.zeros((U, V), np.int32)
+    tones = [WOOD[3], WOOD[4], WOOD[3], WOOD[3], WOOD[3], WOOD[4], WOOD[3], WOOD[4]]
+    rng = random.Random(5)
+    pick = [[rng.randrange(len(tones)) for _ in range(2)] for _ in range(2)]
+    n = 0
+    tmax = (U + V) // 2 + 2 * K + 4
+    for t1 in range(-tmax, tmax + 1):
+        for t2 in range(-tmax // K - 2, tmax // K + 3):
+            ou, ov = t1 + K * t2, t1 - K * t2
+            for bid, cells in ((0, [(i, 0) for i in range(K)]), (1, [(0, j) for j in range(1, K + 1)])):
+                n += 1
+                tv = (WOOD[3], WOOD[4], WOOD[4], WOOD[3])[(t1 % 2) * 2 + bid]
+                for cu, cv in cells:
+                    iu, iv = ou + cu - u0, ov + cv - v0
+                    if 0 <= iu < U and 0 <= iv < V:
+                        owner[iu, iv] = n
+                        tone[iu, iv] = tv
+    own = owner[u - u0, v - v0]
+    col = tone[u - u0, v - v0]
+    edge = (own[1:, 1:] != own[1:, :-1]) | (own[1:, 1:] != own[:-1, 1:])
+    out = np.where(edge, WOOD[1], col[1:, 1:])
+    knot = (((xx[1:, 1:] % 32) * 7 + (yy[1:, 1:] % 16) * 13) % 41 == 0) & ~edge
+    out = np.where(knot, WOOD[2], out)
+    return out.astype(np.int32)
 
 
 def parquet(seed=1):
-    """Herringbone parquet: 4x8 px blocks, 1-px dark joint on each block's top
-    and left side, grain along the block, close tones. Herringbone reads as a
-    library floor; long parallel boards read as a ship's deck (art r5)."""
-    own = _herring()
+    """The first 16x16 cell of the herringbone (the plain 'parquet' metatile
+    and the ground the props are drawn on)."""
     c = Canvas(16, 16)
-    tone = [WOOD[3], WOOD[3], WOOD[4], WOOD[3], WOOD[3], WOOD[4], WOOD[3]]
-    for y in range(16):
-        for x in range(16):
-            ux, uy = x // 4, y // 4
-            bid, a, b = own[(ux, uy)]
-            k = (a * 3 + b * 5) % 7
-            col = tone[k]
-            if (x % 4 == 0 and own[(ux - 1, uy)] != own[(ux, uy)]) or \
-               (y % 4 == 0 and own[(ux, uy - 1)] != own[(ux, uy)]):
-                col = WOOD[2]
-            elif (x * 7 + y * 13 + k * 5) % 37 == 0:
-                col = WOOD[2]                     # the odd knot, no grain lines
-            c.set(x, y, col)
+    c.px = herring_field(16, 16).tolist()
     return c
 
 
@@ -335,9 +351,9 @@ TOP = 9          # moulded wall top
 def floor_tiles(kind):
     """The plain floor metatiles a painted room may leave as plain cells:
     [(name, 16x16 index array)], mirrored ones named '<name>~h'."""
-    if kind == 'parquet':
-        p = _arr(parquet())
-        return [('parquet', p), ('parquet~h', p[:, ::-1])]
+    if kind == 'parquet':                    # the two cells of one herringbone repeat
+        f = herring_field(HB_PY, HB_PX)
+        return [('parquet', f[:, :16]), ('parquet_b', f[:, 16:])]
     out = []
     for t, nm in enumerate(('marble', 'marble_t1', 'marble_t2')):
         a = _arr(terrazzo(3, t))
@@ -455,11 +471,7 @@ def paint_room(spec):
 
     # ---- floor: tone panels between brass strips (terrazzo) or chevron parquet ----
     if spec.get('kind', 'terrazzo') == 'parquet':
-        p = parquet()
-        two = Canvas(32, 16)
-        two.blit(p, 0, 0, transparent=False)
-        two.blit(p.flip_h(), 16, 0, transparent=False)
-        floor = tiled(two, Hh, W)
+        floor = herring_field(Hh, W)
         bstrip = np.zeros((Hh, W), bool)
         bshade = bstrip.copy()
     else:
@@ -550,6 +562,25 @@ def paint_room(spec):
             sh = F & ~m & (np.hypot((xs - cx - 2) / rx, (ys - cy - 3) / ry) <= 1)
             col[sh] = DARK[col[sh]]
             special |= m | sh
+        elif k == 'runner':                   # a long worn runner laid at a slant (art r6: no bullseye)
+            _, cx, cy, L, wd, ang = inl
+            ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+            al = (xs - cx) * ca + (ys - cy) * sa
+            ac = -(xs - cx) * sa + (ys - cy) * ca
+            m = F & (np.abs(al) <= L / 2) & (np.abs(ac) <= wd / 2)
+            eb = wd / 2 - np.abs(ac)
+            col[m] = np.where((np.floor(al) % 10) < 5, BGREEN[0], BGREEN[1])[m]
+            col[m & (eb < 4)] = BRED[0]
+            col[m & (eb < 2.5) & (eb >= 1.5)] = GILT
+            col[m & (eb < 1)] = WOOD[1]
+            worn = m & (eb > 5) & (np.abs(al + L * 0.12) < L * 0.18) & (bay < 0.45)
+            col[worn] = WOOD[3]                  # worn through to the boards where people walk
+            fr = F & ~m & (np.abs(ac) <= wd / 2 - 1) & (np.abs(al) <= L / 2 + 3) & ((np.floor(ac) % 2) == 0)
+            col[fr] = PAPER[0]                   # fringes at both ends
+            sh = F & ~m & ~fr & (np.abs((xs - cx - 1) * ca + (ys - cy - 2) * sa) <= L / 2) & \
+                (np.abs(-(xs - cx - 1) * sa + (ys - cy - 2) * ca) <= wd / 2)
+            col[sh] = DARK[col[sh]]
+            special |= m | fr | sh
         elif k == 'spill':                    # dark slick (ink) on the floor
             _, cx, cy, rx, ry = inl
             m = F & ((((xs - cx) / rx) ** 2 + ((ys - cy) / ry) ** 2) <= 1 + 0.25 * np.sin(xs * 0.7) * np.cos(ys * 0.5))
@@ -664,7 +695,7 @@ def room_cells(name, spec, ts):
     col, walk, cls, plain = r['col'], r['walk'], r['cls'], r['plain']
     w, h = spec['w'], spec['h']
     cands = floor_tiles(spec.get('kind', 'terrazzo'))
-    letters = 'ABCDEFGH'
+    letters = 'ABCDEFGHIJKLNOQRSTUVWXYZ'
     names = {letters[i]: nm for i, (nm, _) in enumerate(cands)}
     rows = []
     cells = {}
@@ -763,6 +794,137 @@ def fallen_case(seed=1, angle=9.0):
     scatter_books(cv, 6, 40, 66, 12, 14, seed)
     scatter_books(cv, 66, 8, 14, 28, 5, seed + 1)
     return cv
+
+
+def _shadow_right(cv):
+    for y in range(cv.h - 1, 0, -1):
+        for x in range(cv.w - 1, 2, -1):
+            if cv.get(x, y) == 0 and cv.get(x - 3, y - 2) not in (0, SHADOW):
+                cv.set(x, y, SHADOW)
+
+
+def fallen_ladder(L=58, angle=-16.0):
+    """A library ladder lying on the floor where it fell."""
+    cv = Canvas(L + 8, 30)
+    ca, sa = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    ox, oy = 4, 18
+    for t in range(L):
+        for off, c in ((0, WOOD[4]), (1, WOOD[2]), (9, WOOD[4]), (10, WOOD[2])):
+            x, y = ox + t * ca - off * sa * 0.5, oy + t * sa + off * 0.5 * ca
+            cv.set(int(round(x)), int(round(y)), c)
+        if t % 7 == 3:                                   # rungs
+            for r in range(1, 9):
+                x, y = ox + t * ca - r * sa * 0.5, oy + t * sa + r * 0.5 * ca
+                cv.set(int(round(x)), int(round(y)), WOOD[3])
+    cv.outline(D_OUT)
+    _shadow_right(cv)
+    return cv
+
+
+def collapsed_stack(seed=2):
+    """A free-standing stack that gave way: a broken end panel, shelves
+    slewed across each other and a heap of books with pages loose round it."""
+    r = random.Random(seed)
+    cv = Canvas(76, 50)
+    for k, (x0, y0, L, ang) in enumerate(((8, 30, 52, -10), (14, 22, 44, 14), (30, 34, 36, -28))):
+        ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+        for t in range(L):
+            for d in range(5):
+                x, y = x0 + t * ca - d * sa, y0 + t * sa + d * ca
+                cv.set(int(round(x)), int(round(y)), WOOD[4] if d == 0 else (WOOD[3] if d < 3 else WOOD[2]))
+    for yy in range(8, 30):                              # the end panel still standing, split
+        for xx in range(56, 63):
+            if yy > 8 + (xx - 56) // 2:
+                cv.set(xx, yy, WOOD[3] if xx < 61 else WOOD[2])
+    scatter_books(cv, 6, 12, 54, 30, 26, seed)
+    for _ in range(10):
+        _book(cv, 20 + r.randrange(26), 18 + r.randrange(12), r.random() < 0.5, r)
+    cv.outline(D_OUT)
+    scatter_books(cv, 0, 38, 72, 10, 8, seed + 5)
+    _shadow_right(cv)
+    return cv
+
+
+def reading_bench(w=60):
+    """A curved reading bench in an alcove off the axis: a padded seat on an
+    arc, cushions, an open book left on it."""
+    cv = Canvas(w + 6, 30)
+    cx, cy, R = w / 2 + 3, -44, 62
+    for x in range(cv.w):
+        for y in range(cv.h):
+            d = math.hypot(x - cx, y - cy)
+            if R <= d <= R + 9 and abs(x - cx) <= w / 2:
+                cv.set(x, y, BRED[0] if d < R + 6 else (WOOD[2] if d < R + 8 else WOOD[1]))
+                if d < R + 1.5:
+                    cv.set(x, y, BRED[1])
+    for bx in (int(cx - w * 0.3), int(cx + w * 0.12)):  # cushions
+        for x in range(bx, bx + 8):
+            for y in range(14, 19):
+                if cv.get(x, y):
+                    cv.set(x, y, BGREEN[1] if y < 16 else BGREEN[0])
+    for x in range(int(cx + 4), int(cx + 12)):          # an open book on the seat
+        cv.set(x, 20, PAPER[1]); cv.set(x, 21, PAPER[0])
+    cv.outline(D_OUT)
+    _shadow_right(cv)
+    return cv
+
+
+def crate(seed=3):
+    """An opened packing crate, its lid propped against it, straw and
+    papers round it."""
+    r = random.Random(seed)
+    cv = Canvas(46, 38)
+    for y in range(10, 32):
+        for x in range(6, 30):
+            top = y < 18
+            c = (WOOD[4] if (x - 6) % 6 else WOOD[3]) if top else (WOOD[3] if (x - 6) % 6 else WOOD[2])
+            cv.set(x, y, c)
+    for y in range(11, 17):
+        for x in range(8, 28):
+            cv.set(x, y, PAPER[0] if (x * 3 + y) % 5 else WOOD[2])
+    for y in range(6, 30):                               # the lid, leaning
+        for x in range(32, 38):
+            if y > 6 + (x - 32):
+                cv.set(x, y, WOOD[3] if x < 36 else WOOD[2])
+    cv.outline(D_OUT)
+    for _ in range(9):
+        x, y = r.randrange(2, 44), r.randrange(31, 37)
+        cv.set(x, y, GOLD[0]); cv.set(x + 1, y, PAPER[1])
+    _shadow_right(cv)
+    return cv
+
+
+def cabinet(seed, opened=False):
+    """A two-cell catalogue cabinet: a cornice, drawers of three sizes in
+    uneven columns, brass pulls, labels, a card tray on top; `opened` pulls
+    one drawer out with cards sticking up."""
+    r = random.Random(seed)
+    c = Canvas(32, 32)
+    c.rect(0, 2, 32, 30, WOOD[2])
+    c.hline(0, 0, 32, WOOD[4]); c.hline(0, 1, 32, WOOD[3]); c.hline(0, 2, 32, D_OUT)
+    c.rect(r.randrange(3, 10), 0, 9, 1, PAPER[1])          # a tray of loose cards on top
+    cols = [(1, 9), (11, 6), (18, 13)] if seed % 2 else [(1, 12), (14, 7), (22, 9)]
+    for (x, w) in cols:
+        y = 4
+        while y < 27:
+            hgt = r.choice((4, 4, 5, 6))
+            if y + hgt > 28:
+                hgt = 28 - y
+            if hgt < 3:
+                break
+            c.rect(x, y, w, hgt - 1, WOOD[3]); c.hline(x, y, w, WOOD[4]); c.hline(x, y + hgt - 1, w, D_OUT)
+            c.set(x + w // 2, y + hgt // 2, GILT)
+            if w > 6:
+                c.set(x + 1, y + 1, PAPER[1]); c.set(x + 2, y + 1, PAPER[1])
+            y += hgt
+    if opened:                                            # a drawer pulled out, cards up
+        x, y = cols[2][0], 13
+        c.rect(x - 1, y, cols[2][1] + 2, 6, WOOD[4]); c.hline(x - 1, y + 6, cols[2][1] + 2, D_OUT)
+        for k in range(0, cols[2][1], 2):
+            c.set(x + k, y - 1, PAPER[1]); c.set(x + k, y, PAPER[0])
+    c.rect(0, 28, 32, 3, WOOD[1]); c.set(2, 31, D_OUT); c.set(29, 31, D_OUT)   # plinth and feet
+    c.vline(0, 0, 32, WOOD[3]); c.vline(31, 0, 32, D_OUT)
+    return c
 
 
 def ladder(h=40):
@@ -954,7 +1116,7 @@ def rooms():
         features=[(C(15), chart), (C(9), window_lit), (C(21), window_lit)],   # light.asm shafts fall from these
         panels=dict(c=c1, rings=[58, 100], spokes=10, spokes_to=1, tones=[0, (0, 2), 1]),
         border=(('rrect', C(2) + 22, C(3) + 26, C(30) - 22, C(30) - 22, 82), 2),
-        inlays=[('rose', *c1, 28)],
+        inlays=[('rose', *c1, 18)],
         cases=[(*c1, 92, 200, 254), (*c1, 92, 110, 152), (*c1, 160, 205, 245), (*c1, 160, 132, 158)],
         # keep rects: the east door, the fallen case, and the straight north and south
         # runs (painted unmirrored they repeat, which saves metatiles: mirrored cells
@@ -962,16 +1124,19 @@ def rooms():
         mirror=('L', [(C(27), C(8), C(32), C(15)), (C(21) + 6, C(16), C(27), C(24)),
                       (C(6), 0, C(26), C(6)), (C(6), C(27), C(26), C(32))]),
         post=[(C(21) + 6, C(18), fallen_case(3, -14), True),
-              (C(6) + 4, C(1) - 6, ladder(42))],
+              (C(6) + 4, C(1) - 6, ladder(42)),
+              # the south half (art r6): a stack that gave way, a ladder where it fell, a reading nook
+              (C(5), C(21), collapsed_stack(2), True),
+              (C(23), C(24), fallen_ladder(58, -16)),
+              (C(8), C(26), reading_bench(60), True)],
     )
     # The Reading Room: chevron parquet, an oval rug ringed by reading tables, lit windows
     R['archive_2'] = dict(
         w=30, h=26, seed=5, kind='parquet', strip=lambda w, s: book_strip(w, s),
         floor=[('rrect', C(2), C(3), C(28), C(24), 88), ('ell', C(15), C(23) + 8, 40, 26)],
-        features=[(C(7), window_lit), (C(12), window_lit)],
-        inlays=[('rug', C(15), C(13), 118, 70)],
+        features=[(C(7), window_lit), (C(12), window_lit), (C(17), window_lit), (C(22), window_lit)],
+        inlays=[('rug', C(10) + 8, C(14), 82, 46)],      # off the axis (art r6): the tables stand east of it
         cases=[(C(15), C(13), 176, 128, 152)],
-        mirror=('L', [(C(19), C(15), C(28), C(24))]),
         post=[(C(19) + 6, C(1) - 6, ladder(42))],
         post_cases=[(C(15), C(13), 176, 40, 58)],
     )
@@ -988,7 +1153,8 @@ def rooms():
         cases=[(*c3, 100, 214, 248), (*c3, 124, 112, 148)],
         mirror=('L', [(C(26), C(16), C(30), C(22)), (C(16), C(3), C(22), C(9)),
                       (C(6), 0, C(24), C(6)), (C(6), C(24), C(24), C(28))]),
-        post=[(C(6) - 2, C(20) + 4, star_chart(38)), (C(17), C(5), _spill_books(8))],
+        post=[(C(6) - 2, C(20) + 4, star_chart(38)), (C(17), C(5), _spill_books(8)),
+              (C(18) + 4, C(21), collapsed_stack(5), True), (C(10), C(25), crate(7), True)],
     )
     # The Index: the Engine's gear works all round, brass rings in the floor, cable runs
     c4 = (C(12), C(11))
@@ -1007,11 +1173,10 @@ def rooms():
     R['archive_pulp'] = dict(
         w=22, h=16, seed=11, strip=lambda w, s: _pulp_strip(w, s),
         floor=[('rrect', C(2), C(3), C(20), C(14), 64), ('rect', 0, C(7), C(3), C(9))],
-        panels=dict(c=(C(11), C(9)), rings=[34, 62], spokes=10, spokes_to=1, tones=[1, (0, 1), 0]),
+        panels=dict(c=(C(13) + 14, C(9) + 14), rings=[30, 58], spokes=10, spokes_to=1, tones=[1, (0, 1), 0]),
         border=(('rrect', C(2) + 18, C(3) + 22, C(20) - 18, C(14) - 18, 46), 2),
         inlays=[('spill', C(15), C(11), 16, 7), ('spill', C(12), C(12) + 6, 9, 4)],
         cases=[],
-        mirror=('R', [(0, C(5), C(5), C(11))]),
         post=[(C(12) + 4, C(7) + 2, vat(), True), (C(3) + 4, C(9) + 2, drying_line(76)),
               (C(14) + 8, C(10) - 2, trough(56), True)],
     )
@@ -1020,10 +1185,10 @@ def rooms():
         w=20, h=14, seed=13, kind='parquet', strip=lambda w, s: book_strip(w, s),
         floor=[('rrect', C(2), C(3), C(18), C(12), 56), ('rect', 0, C(6), C(3), C(8))],
         features=[(C(14), chart2)],
-        inlays=[('rug', C(10), C(8), 72, 30)],
+        inlays=[('runner', C(7), C(8), 132, 24, -9)],     # a worn runner from the door towards Hob's desk
         cases=[],
-        mirror=('R', [(0, C(4), C(5), C(10))]),
-        post=[(C(4) + 6, C(1) - 6, ladder(42)), (C(13), C(9), _spill_books(5))],
+        post=[(C(4) + 6, C(1) - 6, ladder(42)), (C(12) + 8, C(8) + 6, crate(), True),
+              (C(5), C(10) + 4, _spill_books(5))],
     )
     return R
 
@@ -1065,7 +1230,10 @@ def build_archive(name, outdir=None):
     ts.add('marble_t1', terrazzo(3, 1))
     ts.add('marble_t2', terrazzo(3, 2))
     pq = parquet()
-    ts.add('parquet', pq)
+    for nm, a in floor_tiles('parquet'):
+        cv = Canvas(16, 16)
+        cv.px = a.tolist()
+        ts.add(nm, cv)
     ts.canon = {'marble2': 'marble', 'marble3': 'marble'}
     ts.void = [MASS[0], MASS[1]]
     ts.shadows = {}
@@ -1084,7 +1252,7 @@ def build_archive(name, outdir=None):
         for nm, (cv, attr) in cells.items():
             ts.add(nm, cv, attr=attr)
         layout[rn]['tiles'] = len(ts.chr) // 32 - n0
-    _furniture(ts, tz, pq)
+    _furniture(ts, tz, pq, name)
     ts.layout = layout
     if outdir:
         ts.build(outdir)
@@ -1096,11 +1264,14 @@ def build_archive(name, outdir=None):
     return ts
 
 
-def _furniture(ts, tz, pq):
+def _furniture(ts, tz, pq, name=''):
+    """Props and fixtures; the big ones only in the tilesets whose rooms use them."""
+    upstairs = name in ('archive_hi', 'archive_top')
     V.add_props(ts, tz, tz, pq, only={'bookpile', 'bookpile_p', 'papers', 'ink', 'desk', 'rtable', 'rtable_p',
                                        'chair', 'cart', 'globe', 'rlamp', 'rlamp_out', 'gearpile', 'candles',
                                        'grille'})
-    V.add_archive_pictures(ts)
+    if upstairs:
+        V.add_archive_pictures(ts)             # orrery (Gallery), ledger (Index)
     mass = mass_tex()
     # stairs on the floor
     def stair(down):
@@ -1121,9 +1292,17 @@ def _furniture(ts, tz, pq):
         return c
     ts.add('stairs_dn', stair(True), attr=DOOR)
     ts.add('stairs_up', stair(False), attr=DOOR)
+    if not upstairs:
+        return
     for nm, fc in (('cards', V.cards_face(24)),):
         ts.add(nm + '2', fc.sub(0, 0, 16, 16), attr=SOLID)
         ts.add(nm, tz, upper=fc.sub(0, 16, 16, 16), attr=SOLID, upper_pri=False, base='marble')
+    # two-cell catalogue cabinets drawn whole (art r6: not one cabinet stamped twice)
+    for v, (seed, opened) in (('a', (3, False)), ('b', (8, True))):
+        fc = cabinet(seed, opened)
+        for half, x0 in (('l', 0), ('r', 16)):
+            ts.add(f'cab{v}{half}2', fc.sub(x0, 0, 16, 16), attr=SOLID)
+            ts.add(f'cab{v}{half}', tz, upper=fc.sub(x0, 16, 16, 16), attr=SOLID, upper_pri=False, base='marble')
     af = V.arch_face(27)
     t = mass.copy(); t.blit(af.sub(0, 0, 16, 16), 0, 0)
     ts.add('arch_in2', t, attr=SOLID)

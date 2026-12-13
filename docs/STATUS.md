@@ -513,6 +513,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   pushed back); warm light shafts by HDMA windows + colour-math add from the north windows (Stacks, Reading Room) and
   a skylight onto the orrery (Gallery). Shots: project files milestones/art-archive/r5/. Open: dust motes, glint
   palette cycles, orrery arms as sprites, the Index gear strip still static.
+- Art r6 fixes (review notes in project files milestones/art-r6/, 7/10): real 45-degree herringbone (4:1 staves,
+  zigzag columns, 32-px repeat; `herring_field`); bullseyes broken in three rooms (Reading Room rug moved west with
+  the tables in loose groups to the east and no mirror; Lost Works a slanted worn runner and an opened crate instead of
+  the reading-room rug; Pulping Room rings centred on the vat); south halves filled (Stacks: collapsed stack, fallen
+  ladder, curved reading bench; Gallery: collapsed stack, crate); Gallery catalogue cabinets drawn as whole two-cell
+  pieces (one with a drawer out). The Stacks sits at the 512-metatile limit (rose shrunk, south props trimmed).
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
