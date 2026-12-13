@@ -160,6 +160,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A painted room is mirrored about its middle: anything on one half (a chart, a corridor) appears on both unless its
   rect is in the room's `mirror` keep list, and a cell on the mirrored half is `<floor>~h`, so a lamp copied across
   the middle carries a mirrored floor.
+- Mirroring a painted room halves its tiles but not its metatiles: a flipped cell is a different metatile, and
+  mapc allows 512 per map. The Stacks hit 565; a brass ring through empty floor costs ~50 cells, one hidden behind
+  a ring of cases costs almost nothing, and straight north/south wall runs painted unmirrored (keep rects) repeat.
+- A painted floor's repeat multiplies every tile that mixes floor with anything else: a 48-px herringbone took the
+  Reading Room from 600 to 1600 tiles; 32x16 px costs about 10% more than 16x16. Keep floor repeats dividing 16 down.
+- Light shafts have one span per line per window: two shafts on the same screen lines must use window 1 and
+  window 2. A third on those lines overwrites one of them.
 - `LS_START` (build.py) drops the player on the cell even if it is solid; pick a floor cell for shots.
 - The noise generator at a low clock is a random square wave: every step is a click (song_report counted 34 a
   minute for a surf bed at n17). Ambience noise sits at n26+ through the echo; crackles use a sample, not noise.
@@ -182,6 +189,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   Nyquist (the Gaussian interpolation is a weak filter): fizz at 8-12 kHz. recorded.lowpass cuts the stored sample
   at 0.36-0.46 x its rate. Compare an instrument against its recording at the recording's own pitch, not at the
   native note (that is k semitones higher).
+- A q8 held note followed by the same pitch (`f+ f+` at l1 in a pad, cello or strings) re-keys and song_report counts a
+  click; write a tie (`f+ ^`). Legato strings melodies at o6 also click at note changes (25 ms gate dip): give the
+  high line to the fiddle. `#dyn` unrolls every loop, so it can push a song over its 2 KB slot: drop it for
+  explicit `v` steps if so.
 - ts_seabed builds both `seabed` (Flats) and `seabed_road` (pilgrim road): anything added to `build_seabed` or to a
   stamp in `BOTH_SET` changes the road too. Gate Flats-only art with `if not road`. Palette 1's WET slots (8-9)
   are recoloured for the Flats only (damp mud); the road keeps the originals for its wet_tex stamps.
@@ -195,3 +206,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Cloud shadows (clouds.py) must stay at most 64 lines tall: CloudBuild drops a cloud whose top row is more than
   64 lines above the screen, so a taller one vanishes while its lower part is still on screen. Widths up to ~250
   (signed-byte offsets).
+- HDMA mode 3 writes p, p, p+1, p+1. At `$0D` that is BG1HOFS x2 then **BG1VOFS** x2, not BG2HOFS: the flood
+  ripple wrote a horizontal scroll into BG1VOFS and drew a black bar across the crypt. To ripple two layers'
+  H-scroll you need two channels (or mode 2 per layer).
+- Our assembler tracks the A/X width by position in the file. A local `jsr` subroutine placed after a routine's
+  `rtl` is assembled in whatever width the code above it ended in, so `lda #0` came out 3 bytes in an A8 caller
+  and wrecked the table. Start such a subroutine with an explicit `A8`/`A16`.

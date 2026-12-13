@@ -347,6 +347,7 @@ Fix order steps 1-6 done (re-review requested):
   than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
 - The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
 - Ambry and the Proctor-General have their own boss song (proctor.mml, G minor 138 bpm: organ subject answered by pizzicato a fifth down over a brass chorale; formation 'ambry', song='proctor').
+- The Bellwraith song gained a fourth section (D, 16 bars): the toll stops, the bell sings the waltz alone over a timpani heartbeat, then choir and solo violin swell back through E-flat (~72 s, 0 clicks). Archive, home, camp, mystery, Veil inn and village got wider dynamics (`w` targets spread, `#dyn` in mystery and veilinn): loudness range up 0.4-3.4 dB.
 - Song ids are stable: `assets/audio/songs/order.txt` fixes their order (append only).
 - Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
   chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
@@ -387,8 +388,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   breach, crypt fallen vault with the east walk bulging round it), `col_down` (cloister: a north bay and a south
   column down), `pew_heap` (nave west rows); pews a row out of step with gaps; tents and the skiff out of rows.
   Paving is a 128x64 block of mixed squares and oblongs (`flag128_tex`); drifts get a crest, lee, ripples and a damp
-  ring (`drift_form`). Nave light shaft (map flag `shaft`). Open: crypt water surface line (a bright COLDATA line in
-  water.asm did not show; needs a look at how the lantern falloff and the water tint combine), more furniture
+  ring (`drift_form`). Nave light shaft (map flag `shaft`). r6: the crypt flood's black bar is fixed (the ripple HDMA wrote BG1VOFS) and the surface is a
+  2-line shimmering colour-ADD line clipped to the lantern disc. Open: more furniture
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
@@ -508,9 +509,24 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   for the orrery in a brass ring (Gallery), engine rings and a small rose (Index), oval rugs on parquet (Reading
   Room, Lost Works), ink slicks (Pulping Room), apses round the south stairs, corridors with their own north wall.
   The Index and the Pulping Room's wall works are a continuous gear strip.
-- Three new tilesets, two rooms each: `archive` (Stacks + Pulping Room, 792 tiles), `archive_read` (Reading Room +
-  Lost Works, 557), `archive_hi` (Gallery + Index, 740); banks $8A-$8C. `veil` still has its old interior pieces
-  (shelves, marble checker, carpet terrain) though no map uses them now: about 150 tiles to free if Veil needs them.
+- One tileset per room since art r5 (rooms grew to 260-960 tiles): `archive` (Stacks, 961 tiles), `archive_read`
+  (Reading Room), `archive_hi` (Gallery), `archive_top` (Index), `archive_pulp`, `archive_lost`; banks $8A-$8F. `veil` still has its old interior pieces (shelves, marble checker, carpet terrain) though no map uses
+  them now: about 150 tiles to free if Veil needs them.
+- Art r5 fixes (review in project files reviews/art-r5/, 6/10): walls have height (9-px moulded dark-wood top with a lit
+  lip, low shelving faces on the side walls, occlusion band and a deeper line along every wall, contact shadows under
+  cases); terrazzo in three tones with three chip sizes, brass rings and spokes (2 px with a shadow pixel) and a darker
+  border band behind a brass line; herringbone parquet (was deck boards); the mirror is broken (a fallen case with
+  spilled books and a carted-off gap in the Stacks, ladders, the Gallery's missing NE case, star chart in the floor,
+  vat, soaking trough and drying line in the Pulping Room, cable runs in the Index, papers on some desks only, a chair
+  pushed back); warm light shafts by HDMA windows + colour-math add from the north windows (Stacks, Reading Room) and
+  a skylight onto the orrery (Gallery). Shots: project files milestones/art-archive/r5/. Open: dust motes, glint
+  palette cycles, orrery arms as sprites, the Index gear strip still static.
+- Art r6 fixes (review notes in project files milestones/art-r6/, 7/10): real 45-degree herringbone (4:1 staves,
+  zigzag columns, 32-px repeat; `herring_field`); bullseyes broken in three rooms (Reading Room rug moved west with
+  the tables in loose groups to the east and no mirror; Lost Works a slanted worn runner and an opened crate instead of
+  the reading-room rug; Pulping Room rings centred on the vat); south halves filled (Stacks: collapsed stack, fallen
+  ladder, curved reading bench; Gallery: collapsed stack, crate); Gallery catalogue cabinets drawn as whole two-cell
+  pieces (one with a drawer out). The Stacks sits at the 512-metatile limit (rose shrunk, south props trimmed).
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
