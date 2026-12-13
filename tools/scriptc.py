@@ -23,7 +23,8 @@ OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'choice', 'music', 'sfx', 'wait', 'join', 'leave', 'heal', 'shop',
        'inn', 'save', 'copytile', 'move', 'face', 'show', 'hide', 'fadeout',
        'fadein', 'spawn', 'call', 'ret', 'shake', 'ifresult', 'setpos', 'ask',
-       'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader']
+       'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader',
+       'flood', 'drain']
 OP = {n: i for i, n in enumerate(OPS)}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
@@ -279,6 +280,11 @@ class Compiler:
                 sym8('SFX_' + a[0].upper())
             elif c in ('wait', 'shake'):
                 b(int(a[0]))
+            elif c == 'flood':                       # flood ROW | flood off
+                b(255 if a[0] == 'off' else int(a[0]))
+            elif c == 'drain':                       # drain ROW [px per frame]
+                b(int(a[0]))
+                b(int(a[1]) if len(a) > 1 else 1)
             elif c in ('join', 'leave'):
                 b(MEMBERS[a[0]])
             elif c == 'shop':

@@ -519,3 +519,23 @@ script k_abbess
 weak:
   text "The old woman is too weak to rise."
   end
+
+# The first time down after the bells: the flood is still running out of the
+# crypt, and the water line sinks across the screen (flood / drain: HDMA).
+script k_crypt
+  if DRAIN_SEEN -> done
+  setflag DRAIN_SEEN
+  flood 2
+  fadein
+  wait 40
+  text "The crypt is still under the sea. Green water fills the stairwell to the vaults, cold and quite still."
+  sfx rumble
+  text "Then, far below, the sluices open, and the water begins to go."
+  close
+  drain 16 1
+  sfx rumble
+  drain 34 2
+  flood off
+  text "Osk: ...Everything down here's been underwater for three hundred years. And somebody stored crates in it."
+done:
+  end

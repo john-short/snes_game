@@ -74,6 +74,7 @@ FieldEnterMap:
  jsl DrawFullScreen
  jsl Bg3Clear
  jsl DrawActors
+ stz water_on            ; a flood belongs to one scene
  jsl LightRestore
  jsr CheckpointSave
  ; music

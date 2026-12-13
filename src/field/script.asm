@@ -86,6 +86,7 @@ ScrOps:
  .dw OpInn, OpSave, OpCopyTile, OpMove, OpFace, OpShow, OpHide, OpFadeOut
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
+ .dw OpFlood, OpDrain
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -492,6 +493,48 @@ OpShake:
  jsl WaitFrame
  dec t5
  bne -
+ clc
+ rts
+OpFlood:               ; row (255 = off): water surface at a map row (field/water.asm)
+ jsr ScrFetch
+ cmp #255
+ bne +
+ stz water_on
+ bra ++
++
+ asl a
+ asl a
+ asl a
+ asl a
+ sta water_y
+ lda #1
+ sta water_on
+++
+ jsl WaterRestore
+ clc
+ rts
+OpDrain:               ; row speed: lower the surface to a row, speed px per frame
+ jsr ScrFetch
+ asl a
+ asl a
+ asl a
+ asl a
+ sta t5
+ jsr ScrFetch
+ sta t6
+-
+ lda water_y
+ clc
+ adc t6
+ cmp t5
+ bcc +
+ lda t5
++
+ sta water_y
+ jsl WaitFrame
+ lda water_y
+ cmp t5
+ bcc -
  clc
  rts
 OpSetPos:              ; actor x y

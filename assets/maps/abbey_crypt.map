@@ -88,3 +88,4 @@ chests:
   27 15 admiralty_seal 1
   7 16 strong_tonic 2
   35 13 oil_cask 1
+init: k_crypt

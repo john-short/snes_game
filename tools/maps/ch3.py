@@ -455,6 +455,7 @@ def crypt():
     m.chest(27, 15, 'admiralty_seal')
     m.chest(7, 16, 'strong_tonic', 2)
     m.chest(35, 13, 'oil_cask')
+    m.init = 'k_crypt'                                 # the last of the flood running out
     m.write()
 
 

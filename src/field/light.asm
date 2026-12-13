@@ -9,8 +9,14 @@ LIGHT_TBL  = $7E3400       ; two 512-byte buffers
 LIGHT_R    = 60
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
 
-; Turn the light on or off to match the current map's flags.
+; Turn the light on or off to match the current map's flags (and re-apply a
+; scripted flood on top, field/water.asm).
 LightRestore:
+ jsl LightRestoreCore
+ jsl WaterRestore
+ rtl
+
+LightRestoreCore:
  php
  A8
  lda map_flags

@@ -126,6 +126,14 @@ Nmi:
  sta $4332
  lda light_ptr+1
  sta $4333
+ lda water_ptr
+ sta $4312
+ lda water_ptr+1
+ sta $4313
+ lda water_cptr
+ sta $4322
+ lda water_cptr+1
+ sta $4323
  lda hdmaen_shadow
  sta HDMAEN
  lda mosaic_shadow
@@ -278,6 +286,11 @@ WaitFrame:
  and #$08
  beq +
  jsl LightBuild          ; lantern light follows the player
+ A8
++
+ lda water_on
+ beq +
+ jsl WaterBuild          ; flood water follows the camera
  A8
 +
  lda #$01

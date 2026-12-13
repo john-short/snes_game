@@ -38,6 +38,7 @@
 .include "field/script.asm"
 .include "field/anim.asm"
 .include "field/light.asm"
+.include "field/water.asm"
 
 ; ---------------- bank $82: battle ----------------
 .org $828000
