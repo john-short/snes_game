@@ -250,9 +250,9 @@ def stacks():
     m.warp(15, 3, 'archive_2', 15, 22, 'up')
     m.set(16, 29, 'stairs_dn')
     m.warp(16, 29, 'veil_study', STUDY_STAIR[0], STUDY_STAIR[1] + 1, 'down')
-    props(m, ((5, 26, 'cart'), (26, 25, 'bookpile'), (4, 9, 'papers'), (24, 13, 'ink'), (9, 14, 'papers'),
-              (22, 23, 'bookpile'), (7, 4, 'rlamp'), (24, 4, 'rlamp'), (13, 26, 'rtable_p'), (19, 26, 'rtable'),
-              (12, 27, 'chair'), (21, 27, 'chair'), (28, 16, 'globe'), (3, 20, 'globe'), (11, 22, 'bookpile')))
+    # the south half's collapsed stack, fallen ladder and reading bench are painted (ts_archive.py)
+    props(m, ((5, 26, 'cart'), (7, 4, 'rlamp'), (24, 4, 'rlamp'), (13, 26, 'rtable_p'), (19, 26, 'rtable'),
+              (21, 27, 'chair')))     # the Stacks sits at the map's 512-metatile limit
     for y in (11, 12):
         m.warp(31, y, 'archive_pulp', 1, y - 4, 'right')
     m.npc(24, 27, 'lantern', 'down', 'still', 'a_shrine')              # 1
@@ -271,9 +271,12 @@ def reading_room():
     m = Map('archive_2', 'archive_read', 30, 26, 'void', music='SONG_ARCHIVE', encounters='archive', flags='encall',
             title='The Reading Room')
     shell(m, 'archive_2')
-    for (x, y) in ((10, 11), (13, 10), (17, 10), (20, 11), (10, 15), (13, 16), (17, 16), (20, 15)):
-        m.set(x, y, 'rtable_p' if (x, y) in ((10, 11), (17, 10), (13, 16)) else 'rtable')   # papers on three only
-    for (x, y) in ((13, 11), (17, 11), (13, 15), (18, 14)):                              # one chair pushed back
+    # reading tables east of the rug (art r6: no ring of desks round a centred rug), set at odd spacings
+    for (x, y, t) in ((17, 9, 'rtable_p'), (20, 10, 'rtable'), (23, 9, 'rtable'), (18, 13, 'rtable'),
+                      (21, 14, 'rtable_p'), (19, 17, 'rtable'), (22, 18, 'rtable'), (8, 14, 'rtable_p'),
+                      (11, 13, 'rtable')):
+        m.set(x, y, t)
+    for (x, y) in ((17, 10), (23, 10), (21, 15), (20, 17), (8, 15), (12, 14)):     # chairs, not all tucked in
         m.set(x, y, 'chair')
     # the four readers' lamps: north, east, south, west (unlit; the puzzle lights them)
     for (x, y) in ((14, 6), (25, 13), (14, 20), (4, 13)):
@@ -312,8 +315,9 @@ def gallery():
     pic(m, 'orrery', 14, 11)
     m.sign(14, 13, 'ag_orrery'); m.sign(15, 13, 'ag_orrery')
     for (x, y, s) in ((5, 16, 'ag_cards_a'), (14, 19, 'ag_cards_b'), (24, 16, 'ag_cards_c')):
-        m.set(x, y - 1, 'cards2'); m.set(x, y, 'cards')
-        m.set(x + 1, y - 1, 'cards2'); m.set(x + 1, y, 'cards')
+        v = 'b' if s == 'ag_cards_b' else 'a'          # two-cell cabinets drawn whole, one with a drawer out
+        m.set(x, y - 1, f'cab{v}l2'); m.set(x, y, f'cab{v}l')
+        m.set(x + 1, y - 1, f'cab{v}r2'); m.set(x + 1, y, f'cab{v}r')
         m.sign(x, y, s); m.sign(x + 1, y, s)
     props(m, ((8, 12, 'rlamp'), (21, 12, 'rlamp'), (11, 24, 'papers'), (19, 4, 'ink'), (24, 24, 'gearpile'),
               (7, 4, 'bookpile'), (27, 11, 'cart'), (11, 14, 'globe'), (18, 15, 'bookpile'),
@@ -468,7 +472,7 @@ def lost_works():
     m.set(10, 5, 'desk'); m.sign(10, 5, 'al_letter'); m.sign(10, 4, 'al_letter')
     m.set(11, 5, 'rlamp'); m.sign(11, 5, 'al_lamp')
     m.set(9, 5, 'bookpile_p')
-    props(m, ((5, 4, 'cart'), (15, 4, 'globe'), (6, 10, 'papers'), (14, 10, 'bookpile_p'), (13, 8, 'chair')))
+    props(m, ((5, 4, 'cart'), (15, 4, 'globe'), (9, 10, 'papers'), (12, 5, 'chair')))
     for y in (6, 7):
         m.warp(0, y, 'archive_3', 27, y + 12, 'left')
     m.chest(16, 9, 'keeper_blade')

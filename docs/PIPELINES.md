@@ -106,8 +106,9 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    `(cx, cy, r, a0, a1)` (angles in degrees, 90 = south), the floor: terrazzo `panels` (rings and radial spokes of
    2-px brass strip round a centre, each panel band its own tone; `spokes_from`/`spokes_to` limit the spokes to some
    bands; spoke counts must be 2 mod 4 for mirror symmetry) plus a `border` (an inner rrect; outside it, a darker
-   tone behind a brass line) or `kind='parquet'` (herringbone), floor `inlays` (`ring`, `rose`, `dais`, `rug`,
-   `spill`), `decals`, then `mirror` (side kept, rects painted unmirrored) and `post` decals/`post_cases` drawn after
+   tone behind a brass line) or `kind='parquet'` (45-degree herringbone from `herring_field`, repeating every 32x16 px
+   so two plain cells `parquet`/`parquet_b` cover it; a longer repeat multiplies the tiles), floor `inlays` (`ring`, `rose`, `dais`, `rug`,
+   `spill`, `runner` = a slanted rectangular rug), `decals`, then `mirror` (side kept, rects painted unmirrored) and `post` decals/`post_cases` drawn after
    the mirror (the asymmetric props: a fallen case, ladders, a vat, spilled books; a decal pixel `SHADOW` darkens
    what is under it, a trailing True makes it block). `paint_room()` projects it like the game's 3/4 view: any wall
    pixel with floor less than 32 px below it is north face, west/east walls get a 14-px low shelving face (plinth,
@@ -119,7 +120,8 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    laid as that; the rest become `<room>_<x>_<y>`. The layout goes to `build/gfx/archive_rooms.json` (rows: 'm' mass,
    'p' painted, letters = plain floor via `<room>:names`) and `ch4.shell(m, room)` lays it. Props, stairs, doors and
    signs go on top as usual. Since art r5 a room costs 260-960 tiles, so each room has its own tileset (`ROOM_SETS`);
-   watch the map's 512-metatile limit too (the Stacks sits near it). Preview: `python3 tools/art/ts_archive.py`
+   watch the map's 512-metatile limit too (the Stacks sits at it). `_furniture` adds the big fixtures (orrery,
+   ledger, catalogue cabinets, arch) only to the upstairs tilesets that use them. Preview: `python3 tools/art/ts_archive.py`
    writes `build/room_<room>.png` and `_dbg.png` (cell grid, solid cells red).
 6. **Light shafts** (`tools/art/shafts.py`, field/light.asm): warm colour-math shafts falling from windows, for lit
    maps. `SHAFTS` maps a map id to up to four shapes (top centre in map px, window 0/2, rows from `beam()`); at most
