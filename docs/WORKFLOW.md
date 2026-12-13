@@ -18,12 +18,13 @@ an MML channel drift, a missing legend or metatile, or a failed `.assert`.
 | `python3 tools/emu/play_ch1.py` | New Game to the end of Chapter 1 at normal settings, playing like a player (Arts, tonics, inn, shrines, retreats). Exit 0 = pass; `build/play_ch1.png` has key moments | ~30 s |
 | `python3 tools/emu/play_ch2.py` | Chapter 2 from the end of Chapter 1 (loads `build/ch1_end.state`, which play_ch1 writes for the exact ROM; it runs play_ch1 itself when the state is stale) to the Mawline crossing, with a party of two. Exit 0 = pass; `build/play_ch2.png` | ~40 s (+30 s) |
 | `python3 tools/emu/play_ch3.py` | Chapter 3 from the end of Chapter 2 (loads `build/ch2_end.state`, written by play_ch2 when it reaches the abbey court) through the bell puzzle, the Bellwraith, the Abbess and the road to Veil, ending when Pell joins in the inn. `CH3_STATES=1` also saves `build/ch3_nave.state` and `build/ch3_drained.state` for debugging. Exit 0 = pass; `build/play_ch3.png` | ~60 s (+70 s) |
-| `python3 tools/emu/play_ch4.py` | Chapter 4 from the end of Chapter 3 (`build/ch3_end.state`: the south end of the pilgrim road) up the road, Pell in the inn, Solenne, Ambry, the reading-room lamps, the Moon case, the Index Engine and the Codex. Exit 0 = pass; `build/play_ch4.png` | ~75 s |
+| `python3 tools/emu/play_ch4.py` | Chapter 4 from the end of Chapter 3 (`build/ch3_end.state`: the south end of the pilgrim road) up the road, Pell in the inn, Solenne, Ambry, the reading-room lamps, the Moon case, the Index Engine, the Codex and Solenne's send-off (the state is saved on the Shoals). Exit 0 = pass; `build/play_ch4.png` | ~75 s |
+| `python3 tools/emu/play_ch5.py` | Chapter 5 from `build/ch4_end.state` (the Shoals): the crossing, the capture, the interview, Tamsin, Osk, Pell, the bunk, the armoury, the signal flags, Vash, the oubliette, the Argus (Mode 7) and the sea-gate (`CH5_END`). Exit 0 = pass; `build/play_ch5.png` | ~10-20 min (yard grinding) |
 | `python3 tools/emu/test_battle_target.py` | regression: heal targeting in battle | seconds |
 | `python3 tools/emu/bd_shots.py [names]` | screenshots of battle backdrops in a real fight (test ROM in Gull Cave, `battle_bg` poked per backdrop; two shots 2.5 s apart show the parallax). Writes `build/bd_shots/` and `build/bd_shots.png`, rebuilds the normal ROM | ~1 min + 20 s each |
 | `python3 tools/data/balance.py` | battle math per encounter group and level (optimistic: full HP each fight) | seconds |
 
-Run play_ch1 .. play_ch4 after any change to the field, battle, scripts, maps or balance. Each new chapter gets a playthrough script that starts from the previous one's end state (`play_chN.py` writes `build/chN_end.state` + `.rom` hash).
+Run play_ch1 .. play_ch5 after any change to the field, battle, scripts, maps or balance. Each new chapter gets a playthrough script that starts from the previous one's end state (`play_chN.py` writes `build/chN_end.state` + `.rom` hash).
 **Don't rebuild while an emulator script runs**: nav reads `build/` and `assets/maps`.
 
 ## Emulator harness (tools/emu/)

@@ -350,6 +350,7 @@ FieldMain:
 @loop:
  jsl PlayerControl
  jsl FieldFrame
+ jsl BeamCheck           ; the yard searchlight (beam.asm)
  lda warp_pending
  beq @loop
  stz warp_pending

@@ -1,0 +1,406 @@
+; ---------------------------------------------------------------------------
+; Mode 7 battles: the Argus (formation flag 2, enemies.py F(..., m7=True)).
+;
+; The great lens (tools/art/m7_argus.py, bank $E0) is one 128x128 picture on
+; the Mode 7 plane; the party stays on sprites. The screen is split: HDMA ch1
+; writes BGMODE 7 for lines 0-159 and BGMODE 1 for 160-223, where the text
+; layer (BG3) shows the command and status windows as usual.
+;  - VRAM words $0000-$3FFF (the BG1/BG2 tile area of a normal battle) hold
+;    the plane: map in the low bytes, 8bpp chars in the high bytes. Plane row
+;    0 is empty and char 0 is blank, so BG1 in the Mode 1 part (whose tile 0
+;    is words $0000-$000F, and whose map is all zero because the enemy
+;    pictures are empty placeholders) shows nothing.
+;  - BG2 (the backdrop) is off; colour 0 keeps the backdrop's sky gradient
+;    (HDMA ch2) behind the lens.
+;  - Colours 17-31 are the glass (enemy palette 1, the Argus), 33-79 the three
+;    shutters (palettes 2-4): the normal hit flash and death fade of an enemy
+;    rewrite its palette, so the lens flashes when hit and a broken shutter
+;    goes dark with no extra code.
+;  - BtM7Tick runs in WaitFrame (keeps off t0-t7) and computes the matrix;
+;    the NMI writes it (m7_a..m7_y). The CPU multiplier is used, never
+;    M7A/M7B (writing those mid-frame would bend the picture).
+; Motion: the lens rests, breathing, then makes one full eased turn every
+; 512 frames (the turret engine indexing round), so at rest the shutters are
+; always where their targets are. An enemy art punches the zoom in. When the
+; lens itself dies it topples: spins faster and faster, shrinks and drops.
+; ---------------------------------------------------------------------------
+M7_SCREEN_X = 88             ; where the lens centre sits on screen
+M7_SCREEN_Y = 74
+M7_INV_REST = 250            ; 1/zoom at rest (8.8): about 1.02x
+
+; Called at the end of BtInit (screen off). Nothing unless formation flag 2.
+BtM7Init:
+ .ai16
+ lda bt_bflags
+ and #$0002
+ bne +
+ rts
++
+ ; plane map (low bytes of words $0000-$3FFF): clear
+ A8
+ stz VMAIN               ; increment after the low byte
+ A16
+ stz VMADDL
+ A8
+ lda #$08                ; fixed source, one register
+ sta DMAP0
+ lda #<VMDATAL
+ sta BBAD0
+ A16
+ lda #ZeroByte & $FFFF
+ sta A1T0L
+ A8
+ lda #^ZeroByte
+ sta A1B0
+ A16
+ lda #16384
+ sta DAS0L
+ A8
+ lda #$01
+ sta MDMAEN
+ ; the lens's 16 map rows at plane tiles (M7_PLANE_T0.., M7_PLANE_T0..)
+ lda #$00                ; one register, incrementing source
+ sta DMAP0
+ lda #^M7ArgusMap
+ sta A1B0
+ A16
+ ldx #0
+-
+ txa
+ clc
+ adc #M7_PLANE_T0
+ xba
+ lsr a                   ; row * 128
+ clc
+ adc #M7_PLANE_T0
+ sta VMADDL
+ txa
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #M7ArgusMap & $FFFF
+ sta A1T0L
+ lda #16
+ sta DAS0L
+ A8
+ lda #$01
+ sta MDMAEN
+ A16
+ inx
+ cpx #16
+ bne -
+ ; chars: high bytes from word 0
+ A8
+ lda #$80                ; increment after the high byte
+ sta VMAIN
+ lda #<VMDATAH
+ sta BBAD0
+ lda #^M7ArgusChr
+ sta A1B0
+ A16
+ stz VMADDL
+ lda #M7ArgusChr & $FFFF
+ sta A1T0L
+ lda #M7ARGUS_TILES * 64
+ sta DAS0L
+ A8
+ lda #$01
+ sta MDMAEN
+ A16
+ ; colours 16-127
+ LPTR M7ArgusPal, ptr0
+ lda #224
+ sta t0
+ lda #16
+ jsl PaletteLoad
+ ; display: Mode 7 above the windows, the backdrop layer off
+ A8
+ lda #$80                ; outside the 1024x1024 plane: transparent (the fallen lens drops out of sight)
+ sta M7SEL
+ lda #$07
+ sta BGMODE
+ lda #$15                ; BG1, BG3, OBJ
+ sta tm_shadow
+ lda #$00                ; HDMA ch1: BGMODE, one register written once
+ sta $4310
+ lda #<BGMODE
+ sta $4311
+ lda #^M7ModeTable
+ sta $4314
+ lda hdmaen_shadow
+ ora #$02
+ sta hdmaen_shadow
+ A16
+ stz bd_on               ; no parallax rebuilds (ch1 is ours now)
+ lda #M7ModeTable & $FFFF
+ sta water_ptr
+ ; state
+ stz m7_t
+ stz m7_punch
+ stz m7_fall
+ lda #M7_CENTRE
+ sta m7_x
+ sta m7_y
+ lda #M7_CENTRE - M7_SCREEN_X
+ sta bg1_hofs
+ lda #1
+ sta m7_on
+ jsl BtM7Tick
+ rts
+
+; HDMA ch1: BGMODE 7 on lines 0-159, 1 with BG3 on top from line 160
+M7ModeTable:
+ .db $7F, $07, $21, $07, $01, $09, $00
+
+; An enemy announces an art: punch the zoom in (called from BtAnnounceArt).
+BtM7Punch:
+ .ai16
+ lda m7_on
+ beq +
+ lda bt_cur
+ cmp #SLOT_ENEMY*2
+ bcc +
+ lda #32
+ sta m7_punch
++
+ rts
+
+; Enemy X dies (called from BtKillEnemy): when the lens (slot 0) dies it
+; topples, and takes the shutters on its ring down with it.
+BtM7Kill:
+ .ai16
+ lda m7_on
+ beq @done
+ cpx #SLOT_ENEMY*2
+ bne @done
+ lda m7_fall
+ bne @done
+ lda #1
+ sta m7_fall
+ phx
+ ldx #SLOT_ENEMY*2+2
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ lda b_flags,x
+ and #~BF_ALIVE
+ sta b_flags,x
+ stz b_hp,x
+ stz b_status,x
+ lda #32
+ sta b_fade,x
+ stz b_flash,x
++
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ plx
+@done:
+ rts
+
+; One frame of motion: angle, zoom and centre -> m7_a..m7_d, bg1_vofs.
+; Called from WaitFrame; keeps off t0-t7, saves X/Y.
+BtM7Tick:
+ php
+ AI16
+ phx
+ phy
+ inc m7_t
+ lda m7_t
+ and #$01FF
+ sta m7_s0               ; t
+ ; resting zoom, breathing
+ asl a
+ and #$00FF
+ asl a
+ tax
+ lda.l M7Sin,x
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a                   ; / 32: +-8
+ clc
+ adc #M7_INV_REST
+ sta m7_inv
+ stz m7_ang
+ ; turn: frames 384-511, eased 0..256: (256 - cos(u * pi / 128) * 256) / 2
+ lda m7_s0
+ cmp #384
+ bcc @still
+ sec
+ sbc #384
+ clc
+ adc #64
+ and #$00FF
+ asl a
+ tax
+ lda #256
+ sec
+ sbc.l M7Sin,x
+ lsr a
+ sta m7_ang
+ lda #M7_INV_REST        ; no breathing while it turns
+ sta m7_inv
+@still:
+ ; punch: zoom in over 32 frames
+ lda m7_punch
+ beq @nopunch
+ dec m7_punch
+ asl a
+ asl a
+ and #$00FF
+ asl a
+ tax
+ lda.l M7Sin,x
+ lsr a
+ lsr a                   ; up to 64
+ eor #$FFFF
+ sec
+ adc m7_inv
+ sta m7_inv
+@nopunch:
+ ; topple: spin up, shrink, drop
+ lda #M7_CENTRE - M7_SCREEN_Y
+ sta bg1_vofs
+ lda m7_fall
+ beq @matrix
+ cmp #150                ; by then it is below the windows (the plane outside is transparent)
+ bcs +
+ inc m7_fall
++
+ sta m7_s1               ; f
+ ; angle += f * f / 32
+ A8
+ sta WRMPYA
+ sta WRMPYB
+ nop
+ nop
+ nop
+ nop
+ A16
+ lda RDMPYL
+ sta m7_s2               ; f * f
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ clc
+ adc m7_ang
+ sta m7_ang
+ ; zoom out: inv += f * 2
+ lda m7_s1
+ asl a
+ clc
+ adc m7_inv
+ sta m7_inv
+ ; drop: vofs -= f * f / 128 + f * f / 256 (about f * f / 85)
+ lda m7_s2
+ xba
+ and #$00FF
+ sta m7_s3
+ lda m7_s2
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ clc
+ adc m7_s3
+ eor #$FFFF
+ sec
+ adc bg1_vofs
+ sta bg1_vofs
+@matrix:
+ ; A = D = cos * inv, B = sin * inv, C = -B
+ lda m7_ang
+ clc
+ adc #64
+ and #$00FF
+ asl a
+ tax
+ lda.l M7Sin,x
+ jsr M7MulInv
+ sta m7_a
+ sta m7_d
+ lda m7_ang
+ and #$00FF
+ asl a
+ tax
+ lda.l M7Sin,x
+ jsr M7MulInv
+ sta m7_b
+ eor #$FFFF
+ inc a
+ sta m7_c
+ ply
+ plx
+ plp
+ rtl
+
+; A = signed value (|A| <= 256) -> A = A * m7_inv / 256, signed.
+M7MulInv:
+ .ai16
+ sta m7_s0
+ bpl +
+ eor #$FFFF
+ inc a
++
+ sta m7_s1               ; |a| = ah * 256 + al (ah 0 or 1)
+ A8
+ lda m7_s1
+ sta WRMPYA
+ lda m7_inv
+ sta WRMPYB
+ nop
+ nop
+ nop
+ nop
+ A16
+ lda RDMPYL
+ xba
+ and #$00FF
+ sta m7_s2               ; al * inv_lo / 256
+ A8
+ lda m7_s1
+ sta WRMPYA
+ lda m7_inv+1
+ sta WRMPYB
+ nop
+ nop
+ nop
+ nop
+ A16
+ lda RDMPYL              ; al * inv_hi
+ clc
+ adc m7_s2
+ sta m7_s2
+ lda m7_s1+1
+ and #$00FF
+ beq +
+ lda m7_inv              ; ah = 1: + inv
+ clc
+ adc m7_s2
+ sta m7_s2
++
+ lda m7_s0
+ bpl +
+ lda m7_s2
+ eor #$FFFF
+ inc a
+ rts
++
+ lda m7_s2
+ rts

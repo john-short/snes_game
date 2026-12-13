@@ -21,6 +21,7 @@ StartBattle:
  jsr BtLoop
  jsl FadeOut
  jsr BdOff
+ stz m7_on
  jsr BtWriteBack
  ; defeat without 'canlose': straight to the game over screen
  lda bt_result
@@ -87,6 +88,7 @@ BtTransition:
 ; ---------------------------------------------------------------------------
 BtInit:
  .ai16
+ stz m7_on
  ; clear battle RAM (keeping the formation number)
  lda bt_form
  pha
@@ -153,6 +155,7 @@ BtInit:
  lda #$FFFF
  sta bt_active
  jsr BtDrawStatus
+ jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)
  jsr BtDrawSprites
  ; music: the formation's own song, else boss/battle by the boss flag
  lda bt_form

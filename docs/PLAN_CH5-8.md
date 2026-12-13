@@ -293,6 +293,10 @@ Systems that carry the words:
 
 ## 4. Chapter 5: Fort Corvane (L20-24, main 1:15, optional 0:15)
 
+> **Built (first pass, Dec 13):** see STATUS.md "Chapter 5" for what was built and what is left (guard sight
+> cones, Hob follower, the Kestrel interior). Differences from this plan: the Argus has three shutters (four
+> enemy slots: lens + 3), the Hob cutscene plays just before the fight, and the Shoals map is 60x46.
+
 **Story.** Night of day 6. The party crosses the Shoals to the Admiralty
 fortress on its rock. The fort's great lens, the Argus, sweeps the flats;
 it catches them on the causeway (cutscene, no fight) and the marines take

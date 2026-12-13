@@ -1,0 +1,80 @@
+#title Admiral Corvane
+; Admiral Corvane's theme: a dignified, sad hymn. E minor, 4/4, slow. Four
+; parts like a chapel chorale: strings (with a fiddle on the tune), strings,
+; horn and cello; a ship's bell tolls the phrases. He darkened the sea on
+; purpose and he is partly right, so the third phrase turns to G major before
+; the tune falls home. A 16 (Em | C | Am D | B ; C Am | G | Am Em | D ;
+; G | C Am | G D | D ; Em Am | C D | Em B | Em), B 8 (the first and last
+; phrases again, brass under the tune and timpani: the Admiralty's hymn). ~87 s.
+#tempo 66
+#echo 4 50 34 30 2
+#dyn 192 0:0.72 8:0.85,192 12:0.95,192 16:1.0,192 22:0.95,192
+#sfxvoices 8 6
+#def M1 o5 e2 b4 a4 | g4 f+4 e4 g4 | a2 o6 c4 o5 b4 | b2. r4 |
+#def M2 o5 e2 b4 o6 c4 | d2 c4 o5 b4 | a4 b4 g4 e4 | d2. r4 |
+#def M3 o5 g2 a4 b4 | o6 c2 o5 b4 a4 | b4 o6 d4 c4 o5 b4 | a2. r4 |
+#def M4 o5 b2 o6 c4 d4 | e2 d4 c4 | o5 b4 a4 g4 f+4 | e2. r4 |
+#def A1 o4 g1 | e1 | e2 f+2 | d+1 |
+#def A2 o4 c2 e2 | g1 | c2 o3 b2 | o4 f+1 |
+#def A3 o4 d1 | e1 | d1 | f+1 |
+#def A4 o4 g2 a2 | g2 f+2 | e2 d+2 | e1 |
+#def T1 o3 b1 | g1 | o4 c2 o3 a2 | f+1 |
+#def T2 o3 g1 | b1 | a2 g2 | a1 |
+#def T3 o3 b1 | g2 e2 | b2 a2 | a1 |
+#def T4 o3 e1 | o4 c2 o3 a2 | g2 f+2 | b1 |
+#def B1 o2 e1 | c1 | a2 d2 | o1 b1 |
+#def B2 o2 c2 o1 a2 | g1 | a2 b2 | o2 d1 |
+#def B3 o1 g1 | o2 c2 o1 a2 | g2 f+2 | o2 d1 |
+#def B4 o2 e2 o1 a2 | o2 c2 o1 f+2 | g2 b2 | o2 e1 |
+#ch 1
+@strings q8 v80 p10 l4 E1 V30,7,48
+r1 r1
+L
+{M1} {M2} {M3} {M4}
+{M1} {M4}
+#ch 2
+@strings q8 v46 p4 l1 E1
+o4 g o4 g
+L
+{A1} {A2} {A3} {A4}
+{A1} {A4}
+#ch 3
+@horn q8 v52 p15 l1 E1
+o3 b o3 b
+L
+{T1} {T2} {T3} {T4}
+{T1} {T4}
+#ch 4
+@cello q8 v74 p8 l1 E1
+o2 e o2 e
+L
+{B1} {B2} {B3} {B4}
+{B1} {B4}
+#ch 5
+; brass takes the tune an octave down in B
+@brass v60 p13 l4 E1 V24,7,48 k-12
+r1 r1
+L
+[r1]16
+{M1} {M4}
+#ch 6
+@timpani v54 p11 o2 l4
+r1 r2 [c32]16
+L
+c1 r1 r1 r2 [c32]16 c1 r1 r1 r2 [c32]16
+r1 r1 r1 r1 r1 r1 r1 r2 [c32]16
+v68 o2 e1 r1 r1 o1 b2 [b32]16 o2 e1 r1 o1 b2 [b32]16 o2 e2 r2 v54
+#ch 7
+; fiddle doubling ch1 for the bright band (r3 M1)
+@fiddle v30 p13 l4 E1 V24,7,48
+r1 r1
+L
+{M1} {M2} {M3} {M4}
+{M1} {M4}
+#ch 8
+; a ship's bell tolls each phrase
+@bell v30 p18 o5 l1 E1
+e r
+L
+e r r r e r r r g r r r b r r r
+e r r r e r r r

@@ -91,6 +91,7 @@ SHEETS = [
     ('proctor', 15, dict(hair='cap', extras=('coat',))),
     ('ambry', 10, dict(hair='cap', body='broad', extras=('coat', 'epaulettes'))),   # Proctor-General Ambry
     ('solenne', 16, dict(hair='bun', dress=True, body='stooped', extras=('shawl',))),
+    ('vash', 10, dict(hair='bald', body='broad', extras=('beard', 'coat', 'epaulettes'))),   # Commodore Vash (Ch5)
 ]
 
 FRAMES_PER_SHEET = 9

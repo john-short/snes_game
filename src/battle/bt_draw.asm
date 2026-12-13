@@ -148,6 +148,10 @@ BtDrawShadows:
  dex
  dex
  bpl -
+ lda m7_on               ; Mode 7: the lens hangs in the air, no ground shadows
+ beq +
+ rts
++
  ldx #SLOT_ENEMY*2
 -
  lda b_flags,x
@@ -1028,6 +1032,7 @@ BtKillEnemy:
  lda #32
  sta b_fade,x
  stz b_flash,x
+ jsr BtM7Kill
  lda #SFX_DISSOLVE
  phx
  ldx #1

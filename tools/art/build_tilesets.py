@@ -17,6 +17,7 @@ import ts_wreck  # noqa: E402
 import ts_abbey  # noqa: E402
 import ts_veil  # noqa: E402
 import ts_archive  # noqa: E402
+import ts_fort  # noqa: E402
 
 TILESETS = [
     ('village', ts_village.build_village),
@@ -38,10 +39,14 @@ TILESETS = [
     ('archive_top', lambda out: ts_archive.build_archive('archive_top', out)),
     ('archive_pulp', lambda out: ts_archive.build_archive('archive_pulp', out)),
     ('archive_lost', lambda out: ts_archive.build_archive('archive_lost', out)),
+] + [
+    # Fort Corvane (Chapter 5): rooms painted whole, one or a few rooms per tileset (ts_fort.ROOM_SETS)
+    (nm, (lambda out, nm=nm: ts_fort.build_fort(nm, out))) for nm in ts_fort.ROOM_SETS
 ]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
-TS_BANKS = list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
+TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
+            + list(range(0xD0, 0xE0)))
 
 
 def main():

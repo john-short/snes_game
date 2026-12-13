@@ -1239,7 +1239,8 @@ def rooms():
         w=30, h=28, seed=7, strip=lambda w, s: book_strip(w, s),
         floor=[('rrect', C(2), C(3), C(28), C(27), 96), ('rect', C(27), C(18), C(30), C(20))],
         features=[(C(6), chart), (C(9), label_case(1)), (C(11), label_case(2)), (C(13), label_case(3))],
-        panels=dict(c=c3, rings=[52, 112], spokes=10, spokes_to=1, tones=[0, (0, 1), 2]),
+        # art r8: the floor rings are eccentric to the orrery (centred 40 px south of it), like orbits
+        panels=dict(c=(c3[0], c3[1] + 40), rings=[66, 126], spokes=10, spokes_to=1, tones=[0, (0, 1), 2]),
         border=(('rrect', C(2) + 22, C(3) + 26, C(28) - 22, C(27) - 22, 74), 1),
         inlays=[('dais', *c3, 30), ('ring', *c3, 72, 3)],
         cases=[(*c3, 100, 214, 248), (*c3, 124, 112, 148)],
@@ -1253,7 +1254,8 @@ def rooms():
     R['archive_top'] = dict(
         w=24, h=20, seed=9, strip=lambda w, s: gear_strip(w, s),
         floor=[('rrect', C(2), C(3), C(22), C(19), 80), ('ell', C(12), C(18) + 8, 34, 24)],
-        panels=dict(c=c4, rings=[52, 96, 150], spokes=10, tones=[2, (1, 2), (0, 1), 1]),
+        # art r8: the rings spread from the Engine in the north wall, not from the room's middle
+        panels=dict(c=(c4[0], C(4)), rings=[64, 118, 176], spokes=10, tones=[2, (1, 2), (0, 1), 1]),
         inlays=[('rose', C(12), C(15), 18)],
         cases=[(*c4, 100, 118, 142)],
         mirror=('L', [(C(13), C(12), C(20), C(18))]),

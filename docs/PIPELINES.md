@@ -32,6 +32,16 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    mass uses, and draw the mass only in them (no lighter speck): they turn black on dark maps so the lantern
    doesn't light the void (abbey/veil `MASS`, cave `CEIL`/`CEIL2`/`VOID`). Any other art using them goes black there too.
 3. Every 8x8 tile must use a single sub-palette, and the tile pool (1024 BG tiles, shared with nothing else in the field) is the budget.
+4. Painted rooms (ts_archive.py, ts_fort.py): paint a whole room at pixel level from a spec (floor shape and texture,
+   `zones` of other floors, `inlays`, 3/4-view wall faces `fh` px tall with a rim and mass above, `features` such as
+   doors, slits, cells, banners and portraits placed on a face's bottom 32 px, `mirror`), then cut it into cells: a cell
+   that is plain floor or mass becomes a shared metatile (`f`/`g`/`m` in the room layout JSON), the rest are unique
+   (`<room>_<x>_<y>`). `ROOM_SETS` groups one to three rooms per tileset (a tileset per map is free streaming).
+   ts_fort.py adds `doors` (cells with the DOOR attribute) and `alts`: alternate paintings of some cells (an open
+   cell door, the raised portcullis) named `<room>_<alt>_<x>_<y>`; a map puts them on hidden cells and a script
+   `copytile`s them in. Hidden cells must be where the camera never looks: the camera top is `actor_y - 104`, so
+   rows 0-1 show whenever the player stands above row 9 (fort_cells_1 keeps its sources at the top right).
+   Preview: `python3 tools/art/ts_fort.py [rooms]` writes build/room_<room>.png.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -127,7 +137,8 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    laid as that; the rest become `<room>_<x>_<y>`. The layout goes to `build/gfx/archive_rooms.json` (rows: 'm' mass,
    'p' painted, letters = plain floor via `<room>:names`) and `ch4.shell(m, room)` lays it. Props, stairs, doors and
    signs go on top as usual. Since art r5 a room costs 260-960 tiles, so each room has its own tileset (`ROOM_SETS`);
-   watch the map's 512-metatile limit too (the Stacks sits at it). `PROPS_FOR` lists the props each room's tileset carries (add a prop there before using it in ch4.py);
+   watch the map's 512-metatile limit too (the Stacks sits at it). Props from `ts_veil.add_props` can carry a dithered floor shadow (`contact=(cx, cy, rx, ry)`).
+   `PROPS_FOR` lists the props each room's tileset carries (add a prop there before using it in ch4.py);
    `_furniture` adds the big fixtures (orrery,
    ledger, catalogue cabinets, arch) only to the upstairs tilesets that use them. Preview: `python3 tools/art/ts_archive.py`
    writes `build/room_<room>.png` and `_dbg.png` (cell grid, solid cells red).
@@ -152,12 +163,17 @@ Check `build/battle_party_preview.png`. The menu portrait is pose 0.
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
    Stats come from the level curve times the multipliers.
-2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py). Chapter 3's are in painted_ch3.py, Chapter 4's in painted_ch4.py (run one to write a preview sheet).
+2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py). Chapter 3's are in painted_ch3.py, Chapter 4's in painted_ch4.py, Chapter 5's in painted_ch5.py (run one to write a preview sheet; painted_ch5's sheet also shows the 1x play size under each picture). A drawing can exist before its enemy: only arts used in enemies.py are converted and packed.
    Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7); the build stops with 'enemy graphics overflow' when they're full.
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
    A new battle backdrop is a painted function in `tools/art/bdscenes.py` returning a `bdkit.Scene` (256x224, true colour; register it in `SCENES`), and its name goes at the end of `ORDER` in backdrops.py and `BACKDROPS` in datac.py. Paint with numpy masks and the helpers (`ramp`, `vnoise`, `ridge`, `relief`, `rock`, `cumulus`, `clouds`, `flagstones`, `rubble`, `light_cone`, `town_skyline`...). Leave sky/void pixels transparent and set `s.sky` (colour 0 per line; below the horizon it is what puddles reflect). Set parallax with `s.band(y0, y1, depth, drift, wob)` for layers above line 100 only, set `s.floor` (the first floor line), `s.outdoor = True` for scenes whose far layers may sway, and optionally `s.calm_k` (how much floor detail `calm()` keeps, default 0.55). Compose everything in lines 0-159 (`bdkit.STAGE`). In dark scenes call `stage_light(s, a, col)` for a soft pool of light where the battlers stand. `backdrops.scene()` runs `bdkit.finish()` on every painted scene (floor calming, sway rules, the free filler below 160). Check `python3 tools/art/backdrops.py <name>` (writes build/backdrops_preview.png) and `python3 tools/emu/bd_shots.py <name>` (in-emulator shots).
 3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
+   `pos=[(x, y), ...]` places the pictures by hand (top-left tile) instead of `datac.layout`. `m7=True` makes it a
+   Mode 7 battle (battle/bt_mode7.asm): its enemies use `m7:` arts, empty placeholders whose palettes are colour
+   segments of the Mode 7 picture (tools/art/m7_argus.py: the Argus lens is slot 0 = colours 17-31, the three
+   shutters colours 33-79), so place them with `pos` over the parts of the picture they stand for. The picture has
+   at most 255 unique 8x8 tiles (Mode 7 has 256 chars) and must not use colours 0-15 (the text layer's).
 4. Check with `tools/data/balance.py --group <g> --level <n> --party mira,...`, then in the emulator.
 
 ## Items, arts, shops, characters (tools/data/gamedata.py)
