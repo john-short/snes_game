@@ -198,3 +198,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   put plain mud back in the border cells whose lower tiles equal a mud cell (ch2.flats islet loop does this).
 - In ch2.flats, `cx, cy` hold the cave exit used by the trail: don't reuse them as loop variables.
 - The seabed (Flats) tileset is at 1024/1024 tiles: anything new must free tiles first (metatile-only combos, flips).
+
+- HDMA mode 3 writes p, p, p+1, p+1. At `$0D` that is BG1HOFS x2 then **BG1VOFS** x2, not BG2HOFS: the flood
+  ripple wrote a horizontal scroll into BG1VOFS and drew a black bar across the crypt. To ripple two layers'
+  H-scroll you need two channels (or mode 2 per layer).
+- Our assembler tracks the A/X width by position in the file. A local `jsr` subroutine placed after a routine's
+  `rtl` is assembled in whatever width the code above it ended in, so `lda #0` came out 3 bytes in an A8 caller
+  and wrecked the table. Start such a subroutine with an explicit `A8`/`A16`.

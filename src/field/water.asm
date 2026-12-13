@@ -3,13 +3,17 @@
 ; water surface is tinted (colour math via COLDATA per line) and ripples (BG1
 ; and BG2 H-scroll offset per pair of lines). The surface is world-anchored, so
 ; it scrolls with the map, and `drain` lowers it on screen.
-; HDMA ch1: mode 3 -> BG1HOFS x2, BG2HOFS x2 (non-repeat entries).
-; HDMA ch2: mode 2 -> COLDATA x2 (above / below the surface).
+; HDMA ch1: mode 3 -> BG1HOFS x2, BG1VOFS x2 (non-repeat entries). Only BG1
+;   ripples: mode 3 at $0D reaches BG1VOFS, not BG2HOFS, so each entry also
+;   carries the plain vertical scroll (writing a horizontal value there drew a
+;   black bar: GOTCHAS).
+; HDMA ch2: mode 4 -> CGWSEL, CGADSUB, COLDATA, SETINI(0) per entry: the tint
+;   above / below the surface and a 2-line bright surface line (colour ADD).
 ; Tables are rebuilt every frame inside WaitFrame (double buffered), so this
 ; code keeps off t0-t7 and X/Y (it saves them).
 ; ---------------------------------------------------------------------------
 WATER_TBL  = $7E6200       ; ch1: two $280-byte buffers ($6200, $6480)
-WATER_CTBL = $7E6700       ; ch2: two $20-byte buffers ($6700, $6720)
+WATER_CTBL = $7E6700       ; ch2: two $80-byte buffers ($6700, $6780)
 
 ; Apply the flood state to the current screen: HDMA setup, colours, enable.
 WaterRestore:
@@ -25,13 +29,13 @@ WaterRestore:
 +
  lda #$03                ; ch1: two registers, each written twice
  sta $4310
- lda #$0D                ; BG1HOFS, BG2HOFS
+ lda #$0D                ; BG1HOFS, BG1VOFS
  sta $4311
  lda #$7E
  sta $4314
- lda #$02                ; ch2: one register written twice
+ lda #$04                ; ch2: four registers once each
  sta $4320
- lda #$32                ; COLDATA
+ lda #$30                ; CGWSEL, CGADSUB, COLDATA, SETINI
  sta $4321
  lda #$7E
  sta $4324
@@ -45,6 +49,14 @@ WaterRestore:
  sta water_ca
  lda #($80 | 14) << 8 | ($20 | 18)   ; red and blue down: the sea-green stays
  sta water_cb
+ A8
+ lda cgwsel_shadow
+ sta water_ws
+ lda cgadsub_shadow
+ sta water_as
+ lda #$10                ; the surface line: math only inside the lantern's
+ sta water_wl            ; bright disc (colour window = window 2)
+ A16
  bra @on
 @lit:
  A8
@@ -56,6 +68,12 @@ WaterRestore:
  sta water_ca
  lda #($80 | 4) << 8 | ($20 | 9)
  sta water_cb
+ A8
+ stz water_ws
+ stz water_wl
+ lda #$A3
+ sta water_as
+ A16
 @on:
  jsl WaterBuild
  A8
@@ -103,7 +121,7 @@ WaterBuild:
  inx
  lda bg1_hofs
  sta.l WATER_TBL,x
- lda bg2_hofs
+ lda bg1_vofs
  sta.l WATER_TBL+2,x
  inx
  inx
@@ -144,9 +162,7 @@ WaterBuild:
  clc
  adc bg1_hofs
  sta.l WATER_TBL,x
- lda water_n
- clc
- adc bg2_hofs
+ lda bg1_vofs
  sta.l WATER_TBL+2,x
  inx
  inx
@@ -164,17 +180,20 @@ WaterBuild:
  clc
  adc #WATER_TBL & $FFFF
  sta water_ptr
- ; ---- ch2: the colour above and below the surface ----
+ ; ---- ch2: tint above, a bright surface line, tint below ----
+ ; entries: count, CGWSEL, CGADSUB, COLDATA, SETINI (0). COLDATA holds its
+ ; channels between writes, so below the line three 1-line entries reset
+ ; them in turn (all channels to the above value, then the cb pair).
  lda water_buf
  beq +
- lda #$20
+ lda #$80
 +
  tax
  lda water_s
  sta water_n
 @cdry:
  lda water_n
- beq @cwet
+ beq @csurf
  cmp #127
  bcc +
  lda #127
@@ -182,23 +201,68 @@ WaterBuild:
  sta water_line
  A8
  sta.l WATER_CTBL,x
- A16
  lda water_ca
- sta.l WATER_CTBL+1,x
- inx
- inx
- inx
+ jsr @cent
+ A16
  lda water_n
  sec
  sbc water_line
  sta water_n
  bra @cdry
-@cwet:
- lda #224
+@csurf:
+ lda water_s
+ cmp #224
+ bcc +
+ jmp @end2
++
+ sta water_n             ; water_n = lines left on screen
+ beq @cbelow             ; surface above the top: no line
+ cmp #221
+ bcs @cbelow             ; too near the bottom for the line
+ A8
+ lda #2                  ; the surface: two lines of colour ADD
+ sta.l WATER_CTBL,x
+ lda water_wl            ; lit maps: math everywhere; dark: only inside
+ sta.l WATER_CTBL+1,x    ; the lantern's bright disc
+ lda #$03                ; add: BG1 BG2
+ sta.l WATER_CTBL+2,x
+ lda frame_count         ; a slow shimmer, 12-15
+ lsr a
+ lsr a
+ lsr a
+ and #$03
+ ora #$EC
+ sta.l WATER_CTBL+3,x
+ lda #0
+ sta.l WATER_CTBL+4,x
+ A16
+ txa
+ clc
+ adc #5
+ tax
+ lda water_n
  sec
- sbc water_s
+ sbc #2
  sta water_n
-@cwet1:
+@cbelow:
+ lda water_n
+ cmp #3
+ bcc @crest
+ A8
+ lda #1
+ sta.l WATER_CTBL,x
+ lda water_ca
+ jsr @cent
+ lda #1
+ sta.l WATER_CTBL,x
+ lda water_cb
+ jsr @cent
+ A16
+ lda water_n
+ sec
+ sbc #2
+ sta water_n
+@crest:
  lda water_n
  beq @end2
  cmp #127
@@ -208,17 +272,14 @@ WaterBuild:
  sta water_line
  A8
  sta.l WATER_CTBL,x
+ lda water_cb+1
+ jsr @cent
  A16
- lda water_cb
- sta.l WATER_CTBL+1,x
- inx
- inx
- inx
  lda water_n
  sec
  sbc water_line
  sta water_n
- bra @cwet1
+ bra @crest
 @end2:
  A8
  lda #0
@@ -226,7 +287,7 @@ WaterBuild:
  A16
  lda water_buf
  beq +
- lda #$20
+ lda #$80
 +
  clc
  adc #WATER_CTBL & $FFFF
@@ -235,6 +296,24 @@ WaterBuild:
  pla
  plp
  rtl
+
+; ch2 entry body after its count byte: normal CGWSEL / CGADSUB, A = COLDATA.
+; Called with A8; X advances past the entry.
+@cent:
+ A8                      ; (tells the assembler too: it follows the rtl above in A16)
+ sta.l WATER_CTBL+3,x
+ lda water_ws
+ sta.l WATER_CTBL+1,x
+ lda water_as
+ sta.l WATER_CTBL+2,x
+ lda #0
+ sta.l WATER_CTBL+4,x
+ inx
+ inx
+ inx
+ inx
+ inx
+ rts
 
 WaterSine:
  .dw 0, 1, 1, 2, 2, 2, 1, 1, 0, $FFFF, $FFFF, $FFFE, $FFFE, $FFFE, $FFFF, $FFFF

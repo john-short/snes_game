@@ -388,8 +388,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   breach, crypt fallen vault with the east walk bulging round it), `col_down` (cloister: a north bay and a south
   column down), `pew_heap` (nave west rows); pews a row out of step with gaps; tents and the skiff out of rows.
   Paving is a 128x64 block of mixed squares and oblongs (`flag128_tex`); drifts get a crest, lee, ripples and a damp
-  ring (`drift_form`). Nave light shaft (map flag `shaft`). Open: crypt water surface line (a bright COLDATA line in
-  water.asm did not show; needs a look at how the lantern falloff and the water tint combine), more furniture
+  ring (`drift_form`). Nave light shaft (map flag `shaft`). r6: the crypt flood's black bar is fixed (the ripple HDMA wrote BG1VOFS) and the surface is a
+  2-line shimmering colour-ADD line clipped to the lantern disc. Open: more furniture
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
