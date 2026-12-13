@@ -27,6 +27,9 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    Glass or another palette inside a stone face: draw it, then `pal_fix(canvas, pal)` (ts_abbey.py; `force_pal` in ts_veil.py) moves every 8x8 block that uses `pal` wholly into it. `one_pal(canvas, prefer)` (ts_veil.py) gives each mixed block its majority palette: run it after `outline()`/`drop_shadow()`, which add colours of their own.
    Veil's buildings: `building()` in ch4.py draws roofs (ridge, dormers, chimneys), an eave and two rows of `stone` that become the face; features go in with `face()`. Free-standing bookcases are `shelf2`/`shelf` cells (`shelves()`), not terrain.
    Terrains whose faces or features are placed by hand (stairs, ladders, a cave mouth) need a `JOINS` entry in `tools/mapc.py` so the cell above them is not given a face.
+   If maps that use the tileset can be `dark`, set `ts.void` to the (up to 4) colours that only the out-of-map
+   mass uses, and draw the mass only in them (no lighter speck): they turn black on dark maps so the lantern
+   doesn't light the void (abbey/veil `MASS`, cave `CEIL`/`CEIL2`/`VOID`). Any other art using them goes black there too.
 3. Every 8x8 tile must use a single sub-palette, and the tile pool (1024 BG tiles, shared with nothing else in the field) is the budget.
 
 ## Organic shapes (don't let anything follow the 16-px grid)

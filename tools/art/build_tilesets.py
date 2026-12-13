@@ -63,6 +63,13 @@ def main():
         lines.append(f' .db {len(cycles)}')
         for (p, f, c, per) in cycles:
             lines.append(f' .db {p * 16 + f}, {c}, {per}, 0')
+    # colours that are only the out-of-map void / wall mass: black on dark
+    # maps, so the lantern circle doesn't light the void (field/light.asm)
+    lines.append('TsVoidTable:')
+    for name, ts in built:
+        v = list(getattr(ts, 'void', []))
+        assert len(v) <= 4, f'{name}: at most 4 void colours'
+        lines.append(' .db ' + ', '.join(str(c) for c in v + [0] * (4 - len(v))))
     if len(built) > len(TS_BANKS):
         raise SystemExit(f'{len(built)} tilesets but only {len(TS_BANKS)} tileset banks')
     for (name, ts), bank in zip(built, TS_BANKS):

@@ -224,7 +224,11 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   terrain stamps (stamps.py); the Dry Flats redrawn with them (ponds, cliffed islets, soft patches, ledged cliffs, a
   curved trail, diagonal Mawline banks, an organic Wreck Hollow). See PIPELINES.md "Organic shapes".
 - Next: pilgrim road (own tileset), Brindle harbour, Gull Cave, abbey court, archive floors; set pieces; motion; effects.
-- Parallel branches: gfx-backdrops (battle backdrops), gfx-fixes (save wrap, lantern void, wreck holes).
+- Parallel branches: gfx-backdrops (battle backdrops).
+- Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space
+  (`MnPrintWrap`) instead of running off the window; the lantern no longer lights the void as a grey disc on dark
+  maps (`LightVoid` + `ts.void`; the abbey/veil mass and the cave ceiling lost their light specks); the wreck's deck
+  holes have ragged plank-row ends and look down on dark joists with a shadow under the lip, not a starfield.
 - Known: the flats tileset is at about 1010 of 1024 tiles; the Flats trail still steps every few cells.
 
 ## Hardware showcase (DESIGN.md 6c)

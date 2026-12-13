@@ -22,6 +22,9 @@ LightRestoreCore:
  lda map_flags
  and #$04
  bne @dark
+ lda #0
+ jsl LightVoid           ; this map is lit: void colours back from ROM
+ A8
  lda map_flags
  and #$08
  beq @off
@@ -57,6 +60,8 @@ LightRestoreCore:
  sta cgadsub_shadow
  lda #$E0 | LIGHT_DARK
  sta coldata_shadow
+ lda #1
+ jsl LightVoid           ; the void goes black (see LightVoid)
  jsl LightBuild
  A8
  lda hdmaen_shadow
@@ -74,6 +79,68 @@ LightRestoreCore:
  stz cgadsub_shadow
  lda #$E0
  sta coldata_shadow
+ plp
+ rtl
+
+; Void colours of the current tileset (TsVoidTable, tools/art/build_tilesets.py:
+; up to 4 CGRAM indices per tileset, 0 = none): colours used only by the
+; out-of-map wall mass. A = 1: set them black (dark maps: colour math is off
+; inside the lantern circle, so otherwise the void shows as a grey disc
+; around the player). A = 0: copy them back from the tileset's ROM palette
+; (a lit map that shares the tileset, so no LoadTileset ran).
+LightVoid:
+ php
+ AI16
+ and #$00FF
+ sta light_vm
+ lda tileset_id
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l TilesetTable+5,x
+ sta light_vp
+ lda.l TilesetTable+6,x
+ sta light_vp+1
+ lda tileset_id
+ asl a
+ asl a
+ tax
+ lda #4
+ sta light_l
+-
+ lda.l TsVoidTable,x
+ and #$00FF
+ beq +
+ asl a
+ tay                     ; pal_buf offset (colour * 2)
+ lda #0
+ ldx light_vm
+ bne @set
+ phy
+ tya
+ sec
+ sbc #32                 ; the ROM palette starts at colour 16
+ tay
+ lda [light_vp],y
+ ply
+@set:
+ sta pal_buf,y
+ lda tileset_id          ; X was reused: recompute it
+ asl a
+ asl a
+ clc
+ adc #4
+ sec
+ sbc light_l
+ tax
++
+ inx
+ dec light_l
+ bne -
+ A8
+ lda #1
+ sta pal_dirty
  plp
  rtl
 

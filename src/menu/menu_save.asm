@@ -410,14 +410,16 @@ MnDrawFile:
  clc
  adc #3
  sta t1
- jsl PrintStr
- ; time
+ lda #17                 ; cols 14-30 (31 is the frame)
+ sta t2
+ jsr MnPrintWrap
+ ; time (row 6: a location may take rows 3-4)
  MATTR PAL_GOLD
  lda #14
  sta t0
  lda m_tmp+2
  clc
- adc #5
+ adc #6
  sta t1
  LPTR MStrTime, ptr0
  jsl PrintStr
@@ -432,9 +434,85 @@ MnDrawFile:
  sta t0
  lda m_tmp+2
  clc
- adc #5
+ adc #6
  sta t1
  jsr MnPrintTime
+ rts
+
+; Print the location name at [ptr0] at (t0,t1) in at most two lines of
+; t2 columns, so it never runs into the window frame and wraps around the
+; BG3 row (the review-2 "ths" beside the portrait). A long name breaks at
+; its last space that fits; a word longer than a line is cut. Uses m_tmp+8
+; (column), m_tmp+10 (break / end index), t2 (width).
+MnPrintWrap:
+ .ai16
+ lda t0
+ sta m_tmp+8
+ ldy #0
+-
+ lda [ptr0],y
+ and #$00FF
+ beq +
+ iny
+ bra -
++
+ tya
+ cmp t2
+ beq @fits
+ bcs @long
+@fits:
+ jsl PrintStr            ; fits on one line
+ rts
+@long:
+ ; last space at index <= t2 (a space at t2 means the first t2
+ ; characters fill the line exactly)
+ ldy t2
+-
+ lda [ptr0],y
+ and #$00FF
+ cmp #$20
+ beq +
+ dey
+ bne -
+ ldy t2                  ; no space: hard cut
++
+ sty m_tmp+10
+ ldy #0
+-
+ cpy m_tmp+10
+ bcs +
+ lda [ptr0],y
+ phy
+ jsl PrintChar
+ ply
+ iny
+ bra -
++
+ lda [ptr0],y
+ and #$00FF
+ cmp #$20
+ bne +
+ iny                     ; drop the space at the break
++
+ inc t1
+ lda m_tmp+8
+ sta t0
+ tya
+ clc
+ adc t2
+ sta m_tmp+10
+-
+ cpy m_tmp+10
+ bcs +
+ lda [ptr0],y
+ and #$00FF
+ beq +
+ phy
+ jsl PrintChar
+ ply
+ iny
+ bra -
++
  rts
 
 ; Save from the field menu.

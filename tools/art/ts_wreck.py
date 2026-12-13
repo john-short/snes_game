@@ -168,6 +168,72 @@ def face_col(le, re_, seed, breach=False, port=False):
 LIGHT_H = H_SAND[1]
 
 
+
+def hole_floor():
+    """What a hole in the deck looks down on: the joists of the lower deck in
+    deep shade with black bilge between them, and a few dull ripple streaks.
+    Tiles seamlessly; no lone bright pixels (they read as stars)."""
+    c = Canvas(16, 16, D_OUT)
+    for jx in (2, 10):                                # joists run fore-aft
+        c.rect(jx, 0, 3, 16, D_SH)
+        c.vline(jx, 0, 16, PLANK[0])
+    for (x, y, w) in ((6, 3, 3), (13, 6, 2), (5, 11, 2), (14, 14, 2)):
+        c.hline(x, y, w, SILT)                       # bilge ripples
+    for y in (5, 13):                                 # cross beam shadows on the joists
+        c.hline(2, y, 3, D_OUT); c.hline(10, y + 2 if y == 5 else y - 6, 3, D_OUT)
+    return c
+
+
+def gap_quadrants(deck):
+    """Auto-tile pieces for 'gap' (same cases as K.soft_quadrants: the five
+    straight cases, the 45-degree ones and two extra edge variants). The rim
+    follows the plank rows: each 4-px plank breaks off at its own length, so
+    side edges are toothed and top/bottom edges splinter. Inside the rim the
+    lip throws a shadow, deepest under the north edge."""
+    from tileset import CASES, DIAG_CASES, VAR_CASES, boundary_distance
+    floor = hole_floor()
+    out = {}
+    jobs = [(c, c, 0) for c in CASES + DIAG_CASES]
+    jobs += [(f'{c}@{v}', c, v) for v in (1, 2) for c in VAR_CASES]
+    for name, case, v in jobs:
+        n = K.value_noise(16, 16, 4, 31 + v * 17)
+        r = random.Random(12 + v)
+        # Offsets only pull the rim inward (the neighbour cell is plain deck,
+        # so the hole can't cross the cell edge). Side edges break per plank
+        # row (planks run across); top/bottom edges splinter per 1-2 px.
+        row_off = [-4.5, -0.5, -3.0, -1.5]
+        row_off = row_off[v:] + row_off[:v]
+        col_off = [-r.choice((0.0, 0.5, 1.0, 2.0, 2.5)) for _ in range(16)]
+        c = Canvas(16, 16)
+        for qy in range(2):
+            for qx in range(2):
+                for y in range(8):
+                    for x in range(8):
+                        lx = x if qx == 0 else 7 - x
+                        ly = y if qy == 0 else 7 - y
+                        gx, gy = qx * 8 + x, qy * 8 + y
+                        d = boundary_distance(case, lx, ly, 0, 3)
+                        ro, co = row_off[gy // 4], col_off[gx]
+                        d += {'vedge': ro, 'dv': ro, 'hedge': co, 'dh': co, 'full': 0}.get(case, min(ro, co))
+                        d += (n[gy][gx] - 0.5) * 0.6
+                        north = qy == 0 and case not in ('full', 'vedge', 'dv')
+                        if d < 0:
+                            col = deck.px[gy][gx]
+                        elif d < 1:
+                            col = PLANK[5] if (gy % 4) != 3 else PLANK[2]   # broken plank ends
+                        elif d < 2:
+                            col = PLANK[1]
+                        elif d < (6 if north else 4):
+                            col = D_OUT                          # the lip's shadow
+                        elif d < (7.5 if north else 5) and K.bayer(gx, gy) > 0.5:
+                            col = D_OUT
+                        else:
+                            col = floor.px[gy][gx]
+                        c.px[gy][gx] = col
+        out[name] = c
+    return out
+
+
 def build_wreck(outdir=None):
     ts = Tileset('wreck')
     for i, pal in enumerate(PALS, 1):
@@ -226,12 +292,9 @@ def build_wreck(outdir=None):
     ts.add_terrain('bilge', K.soft_quadrants(bil, wdeck, depth=3, radius=4, soft=1.0, edge=WATER_C[3],
                                              edge2=WATER_C[4], seed=9), attr=SOLID | WATER)
 
-    # holes in the deck: splintered planks over black
-    hole = Canvas(16, 16, D_OUT)
-    for (x, y) in ((4, 6), (11, 10)):
-        hole.set(x, y, PLANK[0])
-    gap_q = K.soft_quadrants(hole, deck, depth=2, radius=3, soft=0.5, edge=PLANK[5], edge2=PLANK[1], seed=12)
-    ts.add_terrain('gap', gap_q, attr=SOLID)
+    # holes in the deck: ragged, splintered plank ends over a drop into the
+    # dark lower deck (joists and black bilge, never a dotted 'starfield')
+    ts.add_terrain('gap', gap_quadrants(deck), attr=SOLID)
     # the cargo boom laid across a gap (walkable), and lashed to it with net
     boom = Canvas(16, 16)
     boom.rect(0, 4, 16, 8, PINE_B[2]); boom.hline(0, 4, 16, PINE_B[3]); boom.hline(0, 11, 16, PINE_B[0])

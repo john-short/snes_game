@@ -10,7 +10,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Wait for the next frame with `jsl WaitFrame` only. Never touch PPU registers outside forced blank or NMI: use the shadows and the DMA queue.
 
 ## Known clobbers
-- `ActorSetFrame` clobbers Y and t7. `PrintStr` clobbers t5. `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
+- `ActorSetFrame` clobbers Y and t7. `PrintStr` clobbers t5. `PrintStr` doesn't clip: text past column 31 wraps onto the
+  next BG3 row at column 0. Print names whose length varies with `MnPrintWrap` (t2 = width; two lines at most). `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
 - Anything called from `WaitFrame` (e.g. `LightBuild`) must not touch t0-t7 or X: it has its own scratch vars (`light_*`).
 - `PrintChar` subtracts `$20` from the character itself.
 - Battle: anything called inside a per-member loop may clobber X. `BtEndRound` keeps its loop index in `bt_round_x`; before that, poison ticked several times a round and wiped parties.
@@ -57,6 +58,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   cell, not per quadrant, for that reason.
 - Battle backdrops have a 383-tile budget: anything that doesn't repeat on the 8-px grid (diagonals, odd spacings) costs unique tiles fast.
 - Field sprite palettes: at most 8 distinct sprite palette ids per map, including the heroes'.
+- A palette change made for one map (e.g. `LightVoid` blacking the void colours) survives into the next map when
+  both use the same tileset: `LoadMap` skips `LoadTileset` then. Undo it explicitly.
+- Dots of a light colour on black read as a starfield (the wreck's deck holes did). A hole or void should be a
+  dark picture with structure (joists, shadow under the lip), not specks.
 - Battle effects and windows use colour math. Every mode resets colour math on entry, and the field calls `LightRestore` on return.
 - After any art change, look at the preview PNG. Code that runs isn't proof that the art reads (e.g. the wolf's back view first looked like a face).
 
