@@ -305,6 +305,10 @@ TitleSetup:
  jsl PaletteLoad
  jsr MnPortraitsClear
  jsr TitleDrawLogo
+ ; the credits rule (DESIGN.md 6b): say plainly that the game is AI-made
+ MATTR PAL_WHITE | FONT_CLEAR
+ MPRINT MStrMade1, 1, 25
+ MPRINT MStrMade2, 3, 26
  MATTR PAL_WHITE
  rts
 
@@ -764,6 +768,8 @@ GoEmber:
  .dw $0C98, $0852, $082E, $040C   ; glow (E2)
 
 MStrPress: .db "Press Start", 0
+MStrMade1: .db "An entirely AI-generated game.", 0
+MStrMade2: .db "Made by Claude (Anthropic)", 0
 MStrNewGame: .db "New Game", 0
 MStrContinue: .db "Continue", 0
 MStrTryAgain: .db "To Title", 0

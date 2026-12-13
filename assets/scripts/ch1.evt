@@ -1,6 +1,12 @@
 # ---------------------------------------------------------------------------
 # Chapter 1: Brindle Isle
 # Flags: WOKE NOTE RHEE_GIFT LAMP_SEEN TRAPDOOR HERMIT_DEAD JOURNAL DRAINED
+#
+# Day ledger (the whole game: docs/CONTENT.md "Day ledger"). Days -5..-1: the
+# blue flame; Admiralty inspectors fit "flame guards" to every keeper's lamp.
+# Night 0: the storm; every guard snaps shut at once and the tide stops. Day 1:
+# Hob leaves before dawn (Rhee sees him), goes through Gull Cave and out onto
+# the flats; Mira wakes, follows, and comes out of Gull Cave in the afternoon.
 # ---------------------------------------------------------------------------
 
 # ---- prologue (black map, player hidden) ----
@@ -43,11 +49,19 @@ script h_wake
   text "Mira: Mm... the storm's over? It's so quiet.\pNo waves at all."
   move player right face_down
   text "Mira: Father? He'd usually be singing by now. Maybe he's still up at the lamp."
+  text "Mira: He sings that song to the lamp every morning, and he's never once taught me the words. 'When the lamp's yours,' he says."
 done:
   end
 
 script h_dresser
-  text "Mira's things. A shell comb, a lantern pin from her mother, and a stack of Father's old sea charts."
+  if PIN -> pinned
+  setflag PIN
+  text "Mira's things. A shell comb, Father's old sea charts, and her mother's lantern pin, tarnished silver."
+  text "Mira pins it to her collar. She doesn't know why. It just feels like a day for it."
+  text "Under the charts should be the one Father won at cards years ago. A reef chart in faded Varrin ink.\pA line of stones drawn across a trench. He never lets her touch it. It's gone."
+  end
+pinned:
+  text "A shell comb and a stack of Father's sea charts. The Varrin reef chart is missing from the pile."
   end
 
 script h_father_desk
@@ -57,6 +71,7 @@ script h_father_desk
   text "A note in Father's square hand:"
   text "\"Mira - the lamp died in the night, and no storm did that. Gone up to look. Don't follow. - H\""
   text "Mira: \"Don't follow.\" He knows me better than that."
+  text "Mira: Seventeen years in a lighthouse, and he's never let me past the lamp-room door after dark. Not this time, Father."
   end
 again:
   text "\"Gone up to look. Don't follow. - H\"\pThe ink is smudged, as if written in a hurry."
@@ -85,6 +100,8 @@ script b_net_door
 
 script b_marker
   text "A weathered stone: \"For those the sea kept, and the light that brought the rest home.\""
+  text "Low on the back, cut small: LISS TOLLE, KEEPER OF THE RIME LIGHT. LOST ON THE ICE."
+  text "Mira: Mother. Father won't talk about her, or the north, or the ice. He just brings her a sprig of thrift every spring."
   end
 
 script b_harbour_bell
@@ -135,6 +152,7 @@ later:
 script b_boatman
   text "Corin: There are fish flapping in the puddles out here. I've been throwing them back into the deep ones."
   text "Corin: Doesn't feel right, letting them die. Doesn't feel right any of this."
+  text "Corin: And the harbour lanterns are gone off their posts, every one. Something dragged them down the beach in the night. You can see the marks."
   end
 
 script b_gossip
@@ -150,7 +168,7 @@ script b_weaver_kid
   end
 
 script a_fisher_wife
-  text "Ada: My Jory was out in the storm. He came home on foot this morning. Walked across the seabed!\pHe said he could see lights moving out there, far off."
+  text "Ada: My Jory was out in the storm. He came home on foot this morning. Walked across the seabed!\pHe said he could see lights moving out there, far off. Little boats, he thought, in a dead calm."
   end
 
 # ---- inn ----
@@ -160,6 +178,9 @@ script i_rhee
   text "Rhee: Mira, love! Are you all right? What a night."
   text "Rhee: Hob was here before dawn asking for lamp oil, white as a sheet. Then off up the hill."
   text "Rhee: If you're going after him, take these. And come back for a hot meal, you hear?"
+  ifnot PIN -> gift
+  text "Rhee: ...That's your mother's pin. Oh, love. She'd have gone up those stairs after him too."
+gift:
   give tonic 3
   sfx chest
   text "Mira received 3 Tonics."
@@ -208,8 +229,9 @@ script c_altar
 # ---- lighthouse ----
 script l_logbook
   text "Father's logbook. The last entries are in a shaky hand:"
-  text "\"3rd night. The flame burns blue, not gold. Oil is fine. Wick is fine.\""
-  text "\"5th night. A hum under the floor, like a great clock.\pThe Abbey bells answer the Clock. I am sure of it now.\""
+  text "\"2nd night. The flame burns blue, not gold. Oil is fine. Wick is fine.\""
+  text "\"3rd night. An Admiralty inspector came to look at the flame. Young, polite, wouldn't meet my eye. Fitted a guard on the wick. Took notes.\""
+  text "\"5th night. A hum under the floor, like a great clock.\pThe abbey bells answer the Clock. I am sure of it now.\""
   end
 
 script l_lens
@@ -219,6 +241,7 @@ script l_lens
 script l_lamp_scene
   if LAMP_SEEN -> done
   setflag LAMP_SEEN
+  text "Mira: The lamp room. He never let me past that door after dusk."
   text "Mira: Father? ...He's not here."
   text "Mira: The lens... it's split in two. What could do that?"
   shake 12
@@ -354,11 +377,11 @@ script g_journal
   text "Mira's hands shake as she opens it. No blood. The pages are wet, but whole."
   text "Wedged in the spine is a crab's claw tip, pried off with a knife. Father's knife."
   text "Mira: He fought it. It snatched his bag... and he got away. He got away."
-  text "\"The lamp did not fail. It was smothered. A cap of black iron was clamped over the wick, stamped with a fouled anchor.\""
-  text "\"Who would put out a light on purpose? The Abbey bells rang the night it died. The answer is there.\""
-  text "\"The Sunken Abbey lies east of Port Gallow. If the sea is truly gone, I can walk to it.\""
-  text "Mira: Walk to the Abbey, across the seabed, with a crab after his oil. Of course he would."
-  text "Mira: Hold on, Father. You're not doing this alone."
+  text "\"The lamp did not fail. It was smothered. The inspector's guard had shut over the wick like a jaw: black iron, stamped with a fouled anchor. No hand closed it.\""
+  text "\"Who would put out a light on purpose? The hum runs east, toward the abbey on its rock. The bells answer the Clock. The answer is there.\""
+  text "\"The Sunken Abbey lies east of Port Gallow, past the Mawline. If the sea is truly gone, I can walk it. I still have the Varrin chart.\""
+  text "Mira: Walk to the abbey, across the seabed, with a crab after his oil. Of course he would."
+  text "Mira: 'Don't follow.' You don't get to keep me out of this one, Father."
 done:
   end
 
@@ -369,8 +392,8 @@ script g_exit
   end
 out:
   if FLATS_SEEN -> go
-  text "Daylight, and a smell of salt and rot. The cave mouth opens onto the floor of the sea."
-  text "Mira: Port Gallow is east. Hold on, Father. I'm coming."
+  text "Afternoon light, and a smell of salt and rot. The cave mouth opens onto the floor of the sea."
+  text "Mira: Port Gallow is east. I can be there by dark."
 go:
   fadeout
   warp flats 9 14 down
