@@ -323,10 +323,20 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Still open from flats-r1: 2:1 and 1:2 slope pieces, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
-- Gull Cave: passages carved as 45-degree legs (ch1.py carve, one cell wider on diagonals) with slanted rock faces
-  (`rock_dl/dr`, ts_cave); chambers are straight-walled with 45-degree corners of random size (ch1.py blob). The
-  tide pools are painted stamps (`pools_a/b/c`, ts_cave; palette 3 floor slots copy the floor colours, `_match_wf`);
-  the bridged pool in the Flooded Hall is still the old terrain.
+- Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:
+  a radius pushed in by three random harmonics, capped at 1.08, so every wall gets bays and no two corners mirror;
+  no more octagon "roof gables"). Passages are Bresenham lines (`carve`), so legs run at 45 degrees, 2:1, 1:2 and
+  steeper, not only 0/45. `tidy_rock` opens rock slivers (no lone pillars). Wall faces come in six variants
+  (ts_cave `FACE_VARIANTS`: fold, crack, slab, recess, two mirrored) with a ragged 2-6 px lip, picked per column by
+  mapc (`rock_face@1..5`), so the north walls are no longer a palisade; the slanted faces are the slab face sheared
+  (`artkit.diag_faces(shear=True)`), the same rock as the straight face instead of a shingle band. The ceiling/void
+  is near-flat black. The floor is a 32-px block laid in four flips (`floor_blocks`, metatiles `fb<flip><qx><qy>`
+  with shaded twins) with random grit, no ordered dither; damp hollows are painted blobs on BG1 (`damp_a/b/c`),
+  weed is clumps. The Flooded Hall's lake is a painted S-shaped stamp (`lake`, 13x9) with the plank bridge painted in
+  across its narrows (palette 3 slots 5/11 hold driftwood); its chest moved to the shore (24,11). g2_init/g_sluice
+  drain the cut by copying the floor two rows up. Lantern light: soft rim (see ARCHITECTURE, HDMA ch3).
+  Open: south rock edges still have no face (G6); the boss room's trigger row only shows in the map render (G9).
+  cave tilesets are at about 800 of 1024 tiles.
 - Parallel branches: gfx-backdrops (battle backdrops).
 - Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space
   (`MnPrintWrap`) instead of running off the window; the lantern no longer lights the void as a grey disc on dark

@@ -3,6 +3,7 @@
 
 Run: python3 tools/maps/ch1.py   (writes assets/maps/*.map; build.py runs it)
 """
+import math
 import os
 import random
 import sys
@@ -412,35 +413,48 @@ def lighthouse_maps():
 # Gull Cave
 # ---------------------------------------------------------------------------
 def carve(m, rnd, pts, width=2, t='floor'):
-    """Wobbly corridor through points."""
+    """Wobbly corridor through points. Each leg is a line (Bresenham): a
+    near-45-degree leg makes slanted faces, a steeper or shallower one makes
+    2:1 / 1:2 / 1:3 stairs of rounded face ends, so passages run at varied
+    angles instead of only 0 and 45 degrees."""
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         x, y = x0, y0
+        dx, dy = abs(x1 - x0), abs(y1 - y0)
+        sx, sy = (1 if x1 > x0 else -1), (1 if y1 > y0 else -1)
+        err = dx - dy
         while (x, y) != (x1, y1):
-            wd = width + (1 if x != x1 and y != y1 else 0)   # diagonal legs: one wider, no pinch
-            for dy in range(wd):
-                for dx in range(wd):
-                    m.set(x + dx, y + dy, t)
-            # diagonal steps while both axes differ (clean 45-degree walls that
-            # get slanted faces), then straight
-            if x != x1:
-                x += 1 if x1 > x else -1
-            if y != y1:
-                y += 1 if y1 > y else -1
-        for dy in range(width):
-            for dx in range(width):
-                m.set(x1 + dx, y1 + dy, t)
+            e2 = 2 * err
+            mx, my = e2 > -dy, e2 < dx
+            wd = width + (1 if mx and my else 0)       # diagonal steps: one wider, no pinch
+            for ddy in range(wd):
+                for ddx in range(wd):
+                    m.set(x + ddx, y + ddy, t)
+            if mx:
+                err -= dy
+                x += sx
+            if my:
+                err += dx
+                y += sy
+        for ddy in range(width):
+            for ddx in range(width):
+                m.set(x1 + ddx, y1 + ddy, t)
 
 
 def blob(m, rnd, cx, cy, rx, ry, t='floor'):
     if t == 'floor' and rx >= 2 and ry >= 2:
-        # chambers: straight walls with 45-degree corners of different sizes, so
-        # the walls get clean faces and slanted faces instead of ragged steps
-        cuts = [rnd.randint(1, max(1, min(rx, ry))) for _ in range(4)]   # TL TR BL BR
-        for y in range(cy - ry, cy + ry + 1):
-            for x in range(cx - rx, cx + rx + 1):
-                dx, dy = x - cx, y - cy
-                k = cuts[(dy > 0) * 2 + (dx > 0)]
-                if abs(dx) + abs(dy) <= rx + ry - k:
+        # chambers: an organic outline (a radius pushed in and out by three
+        # random harmonics, so every wall has a bay and a bulge and no two
+        # corners mirror each other). At cell resolution the outline breaks
+        # into straight runs, single steps (rounded face ends), 2:1 and 1:2
+        # stairs and short 45-degree runs (slanted faces): varied angles, never
+        # the old octagon whose two 45-degree corners made a roof gable.
+        harm = [(k, rnd.uniform(0.06, 0.14), rnd.uniform(0, 2 * math.pi)) for k in (2, 3, 5)]
+        for y in range(cy - ry - 2, cy + ry + 3):
+            for x in range(cx - rx - 2, cx + rx + 3):
+                dx, dy = (x - cx) / (rx + 0.5), (y - cy) / (ry + 0.5)
+                a = math.atan2(dy, dx)
+                r = min(1.08, 1 + sum(amp * math.sin(k * a + ph) for k, amp, ph in harm))   # bays cut in
+                if math.hypot(dx, dy) < r:
                     m.set(x, y, t)
         return
     for y in range(cy - ry, cy + ry + 1):
@@ -450,19 +464,47 @@ def blob(m, rnd, cx, cy, rx, ry, t='floor'):
                 m.set(x, y, t)
 
 
-def cave_dress(m, rnd, props):
-    """Floor variety (damp hollows, sand drifts) then props on open floor."""
-    nz = value_noise(m.w, m.h, 4, seed=rnd.randrange(999), wrap=False)
+def tidy_rock(m, keep=()):
+    """Open rock slivers left by carving (art review r3 G5): a rock cell with
+    open floor on both sides, or above and below, would draw as a lone fence
+    post of wall face. Repeats until stable; cells in `keep` stay rock."""
+    def rock(x, y):
+        return not (0 <= x < m.w and 0 <= y < m.h) or m.get(x, y) == 'rock'
+    changed = True
+    while changed:
+        changed = False
+        for y in range(1, m.h - 1):
+            for x in range(1, m.w - 1):
+                if m.get(x, y) != 'rock' or (x, y) in keep:
+                    continue
+                if (not rock(x - 1, y) and not rock(x + 1, y)) or (not rock(x, y - 1) and not rock(x, y + 1)):
+                    m.set(x, y, 'floor')
+                    changed = True
+
+
+def floor_blocks(m, seed=0):
+    """Lay plain floor as 32-px blocks (ts_cave.floor_block), each 2x2-cell
+    block in one of four flips picked by hash: no 16-px wallpaper lattice."""
     for y in range(m.h):
         for x in range(m.w):
             if m.get(x, y) == 'floor':
-                v = nz[y][x]
-                if v < 0.16:
-                    m.set(x, y, 'damp')
-                elif v > 0.86:
-                    m.set(x, y, 'sand')
-                elif v > 0.6 and rnd.random() < 0.3:
-                    m.set(x, y, 'floor2')
+                bx, by = x // 2, y // 2
+                f = ((bx * 73856093) ^ (by * 19349663) ^ seed) % 89 % 4
+                m.set(x, y, f'fb{f}{x % 2}{y % 2}')
+
+
+def cave_dress(m, rnd, props):
+    """Floor variety (painted damp hollows, ts_cave damp_*) then props on open floor."""
+    want = max(3, m.w * m.h // 220)
+    for _ in range(want * 12):
+        if want <= 0:
+            break
+        nm = rnd.choice(('damp_a', 'damp_b', 'damp_c'))
+        w, h = {'damp_a': (3, 2), 'damp_b': (2, 2), 'damp_c': (4, 3)}[nm]
+        x, y = rnd.randrange(1, m.w - w), rnd.randrange(1, m.h - h)
+        if all(m.get(x + dx, y + dy) == 'floor' for dx in range(-1, w + 1) for dy in range(-1, h + 1)):
+            pic(m, nm, x, y)
+            want -= 1
     for t, n in props:
         scatter(m, rnd, [t], n, 1, 1, m.w - 2, m.h - 2, on=('floor', 'floor2'))
 
@@ -473,15 +515,18 @@ def gull_cave():
     m = Map('gull_1', 'cave_tide', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave1', flags='encall',
             title='Gull Cave: Tide Pools')
     blob(m, rnd, 5, 5, 3, 2)
-    carve(m, rnd, [(5, 6), (10, 10), (18, 9), (24, 14), (30, 12), (34, 18), (33, 25)])
+    carve(m, rnd, [(4, 6), (10, 10)], width=3)    # wide enough for the oilcan and props
+    carve(m, rnd, [(10, 10), (18, 9), (24, 14), (30, 12), (34, 18), (33, 25)])
     blob(m, rnd, 18, 10, 4, 3)
     blob(m, rnd, 30, 13, 4, 3)
     blob(m, rnd, 33, 24, 4, 3)
     carve(m, rnd, [(18, 11), (14, 18), (8, 22)])       # side passage to a chest
     blob(m, rnd, 8, 22, 3, 2)
+    tidy_rock(m)
     pic(m, 'pools_a', 17, 10)                     # painted tide pools (ts_cave stamps)
     m.hline(15, 9, 8, 'floor')                    # keep the pool's north shore walkable
     pic(m, 'pools_b', 29, 13)
+    m.rect(3, 4, 4, 1, 'floor')                   # the ladder's foot stays open
     m.set(4, 3, 'ladder')
     cave_dress(m, rnd, (('pebbles', 16), ('shells', 10), ('driftwood', 5), ('stalagmite', 4), ('kelp', 6),
                         ('mussels', 6), ('bottle', 2)))
@@ -503,20 +548,22 @@ def gull_cave():
     pic(m, 'wreck', 34, 23)
     m.set(11, 10, 'oilcan')
     m.sign(11, 10, 'g_oilcan')
+    floor_blocks(m, 1)
     m.write()
     # 2: the gull roost: a long chamber with a bridge over the pool
     m = Map('gull_2', 'cave', 44, 32, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark',
             title='Gull Cave: Flooded Hall')
     blob(m, rnd, 5, 4, 3, 2)
     carve(m, rnd, [(4, 5), (6, 12), (14, 14)])
-    blob(m, rnd, 20, 15, 9, 6)
-    blob(m, rnd, 20, 15, 6, 3, 'pool')
-    m.hline(12, 15, 17, 'bridge_h')
+    blob(m, rnd, 20, 15, 10, 6)
     carve(m, rnd, [(28, 15), (36, 12), (38, 6)])
     blob(m, rnd, 38, 5, 3, 2)                     # dead end with a chest
     carve(m, rnd, [(26, 19), (30, 26), (22, 28)])
     blob(m, rnd, 22, 27, 4, 2)
     m.set(21, 29, 'floor'); m.set(22, 29, 'floor')
+    cut_rock = [(x, y) for x in list(range(26, 29)) + list(range(32, 35)) for y in range(20, 24)]
+    tidy_rock(m, keep=cut_rock)
+    pic(m, 'lake', 14, 11)                        # S-shaped lake, bridge across its narrows (row 15)
     cave_dress(m, rnd, (('pebbles', 16), ('shells', 14), ('moss', 10), ('crystal', 4), ('driftwood', 4),
                         ('mussels', 8), ('kelp', 6), ('bottle', 2)))
     m.warp(4, 2, 'gull_1', 33, 26, 'up')
@@ -526,7 +573,7 @@ def gull_cave():
     m.warp(22, 30, 'gull_3', 20, 3, 'down')
     m.set(21, 30, 'floor'); m.set(22, 30, 'floor')
     m.chest(38, 4, 'smoke_pot', 1)
-    m.chest(20, 12, 'remedy', 1)
+    m.chest(24, 11, 'remedy', 1)                  # on the lake's north-east shore (was on the water)
     m.set(18, 9, 'stones')                        # lantern shrine (heal + save) in the hub,
     m.npc(18, 9, 'lantern', 'down', 'still', 'g_shrine')   # reachable before and after the sluice
     # the flooded cut: sea water fills the passage south until the sluice on
@@ -534,12 +581,13 @@ def gull_cave():
     m.rect(29, 18, 3, 9, 'floor')
     m.rect(26, 20, 3, 4, 'rock'); m.rect(32, 20, 3, 4, 'rock')
     m.rect(29, 21, 3, 2, 'deep')
-    m.rect(19, 25, 3, 3, 'damp')                  # (20,26): the drained-floor cell copied in
+    # g2_init drains the cut by copying the floor two rows up (29-31, 19-20) over it
     m.reach_open = [(x, y) for x in range(29, 32) for y in (21, 22)]
     m.sign(30, 20, 'g_cut'); m.sign(29, 20, 'g_cut'); m.sign(31, 20, 'g_cut')
     m.set(40, 3, 'sluice')
     m.sign(40, 3, 'g_sluice')
     m.init = 'g2_init'
+    floor_blocks(m, 2)
     m.write()
     # 3: approach to the Hermit King's den
     m = Map('gull_3', 'cave_deep', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark',
@@ -548,9 +596,10 @@ def gull_cave():
     carve(m, rnd, [(20, 4), (12, 10), (10, 18), (18, 22), (28, 20), (30, 12), (24, 8)])
     blob(m, rnd, 11, 14, 4, 4)
     blob(m, rnd, 29, 16, 4, 4)
-    pic(m, 'pools_c', 8, 12)
     carve(m, rnd, [(18, 22), (19, 27)])
     blob(m, rnd, 19, 27, 3, 1)
+    tidy_rock(m)
+    pic(m, 'pools_c', 8, 12)
     cave_dress(m, rnd, (('pebbles', 14), ('shells', 20), ('boulder', 5), ('kelp', 8), ('junk', 6),
                         ('bottle', 4), ('mussels', 6)))
     m.warp(20, 1, 'gull_2', 21, 29, 'up')
@@ -563,6 +612,7 @@ def gull_cave():
     m.chest(24, 8, 'tonic', 3)
     m.set(22, 4, 'stones'); m.npc(22, 4, 'lantern', 'down', 'still', 'g_shrine')      # top of the depths
     m.set(22, 27, 'stones'); m.npc(22, 27, 'lantern', 'down', 'still', 'g_shrine')    # last light before the den
+    floor_blocks(m, 3)
     m.write()
     # boss den and the way out to the dry seabed
     m = Map('gull_boss', 'cave_deep', 22, 24, 'rock', music='SONG_CAVE', encounters='cave_quiet',
@@ -571,6 +621,7 @@ def gull_cave():
     blob(m, rnd, 10, 12, 8, 6)
     carve(m, rnd, [(10, 17), (10, 21)])
     m.rect(9, 21, 3, 3, 'floor')
+    tidy_rock(m)
     m.set(10, 23, 'mouth')
     pic(m, 'hoard', 9, 9)                         # the heap the Hermit King sleeps in
     cave_dress(m, rnd, (('shells', 24), ('pebbles', 8), ('junk', 8), ('bottle', 5)))
@@ -583,6 +634,7 @@ def gull_cave():
         if m.get(x, 7) != 'rock':
             m.trigger(x, 7, 'g_boss', 'unless HERMIT_DEAD')
     m.trigger(10, 23, 'g_exit')
+    floor_blocks(m, 4)
     m.write()
 
 

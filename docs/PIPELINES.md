@@ -45,7 +45,7 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    repeat along a 45-degree wall, the straight face's texture sampled by along/depth) gets them on staircases of two or
    more steps (`mapc.diagonal_faces`); `dl` = wall running down-left (open to the right), `dr` = its mirror (flips
    cost no tiles). `artkit.diag_faces(face32, top, ground)` makes the three pieces from any two-cell face (used for
-   cave rock, where ground=None leaves the floor showing through an overlay). `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
+   cave rock, where ground=None leaves the floor showing through an overlay). Pass `shear=True` to keep the face's columns vertical (the slanted wall reads as the same rock as the straight one; sampling along the slant turns folds into diagonal stripes that look like roof shingles). `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
 3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
    that follows the boundary instead of filling the square cell corner. When the rim or the water is in another palette than
    the ground, build the pieces with the real ground outside and call `ts.unify(canvases, 7)`: every 8x8 tile that mixes
