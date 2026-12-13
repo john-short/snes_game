@@ -3,12 +3,13 @@
 ; A (16 bars, G major) then B (16 bars, E minor turn, strings come forward).
 #tempo 100
 #echo 2 30 28 24 1
-#def GG < g > d g b g d
-#def GC c g > c e c < g
-#def GD < a > d f+ a f+ d
-#def GE < b > e g b g e
-#def GA < a > c e a e c
-#def GB7 < b > d+ f+ a f+ d+
+; the guitar strums a jig: bass note, then chord tones (signature texture, r3 M6)
+#def GG < g4 > b d4 b
+#def GC c4 e g4 e
+#def GD < a4 > f+ d4 f+
+#def GE < b4 > g e4 g
+#def GA < a4 > e c4 e
+#def GB7 < b4 > a d+4 f+
 #ch 1
 @flute v92 p8 o5 l8 E1 V36,7,32
 r2.
@@ -61,3 +62,11 @@ w39,192 b4. g4 a | b4 > d e4. < | > c4 < b a4 g | f+4. d4. |
 w42,192 e4 f+ g4 a | b4 a g4 e | a4 g f+4 e | d+4. f+4. |
 w48,192 e4 g > c4 < b | a4 f+ d4 f+ | g4 a b4 > d < | b4. g4. |
 w46,192 a4 b > c4 e < | d4 c < a4 f+ | g4. b4 > c | d4. < b4 a >
+#ch 7
+; ambience bed: surf (tools/audio/ambience.py)
+@square q8 v3 n26 l4 E1
+r2.
+L
+w25,144 c2. w3,240 ^1 ^4 w26,144 c2. w3,240 ^1 ^4 w22,144 c2. w3,240 ^1 ^4 w26,144 c2. w3,240 ^1 ^4
+w18,144 c2. w3,240 ^1 ^4 w21,144 c2. w3,240 ^1 ^4 w22,144 c2. w3,240 ^1 ^4 w18,144 c2. w3,240 ^1 ^4
+w24,144 c2. w3,240 ^1 ^4 w22,144 c2. w3,240 ^1 ^4 w24,144 c2. w3,240 ^1 ^4 w24,144 c2. w3,240 ^1 ^4

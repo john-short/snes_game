@@ -13,7 +13,8 @@ Channel commands
   t120    tempo        k-2 transpose            y4 detune
   V40,7,30 vibrato depth,rate[,delay]  (rate and delay in 5 ms ticks:
           rate 7 = 5.5 Hz; depth 48 = about +-20 cents)   V0 off
-  E1/E0   echo on/off  w80,96 slide volume to 80 over 96 ticks
+  E1/E0   echo on/off  w80,96 slide volume to 80 over 96 ticks (may sit
+          between a note and its ^ tie: c1 w20,192 ^1 swells a held note)
   s20,-12 every following note glides -12 semitones over 20 x 5 ms (s0 off)
   n12     following notes use the noise generator at clock 12 (n99 off)
   [ ... ]3  loop        L  song loop point
@@ -111,8 +112,14 @@ class Track:
 
     def next_is_tie(self):
         i = self.pos
-        while i < len(self.text) and (self.text[i].isspace() or self.text[i] == '|'):
-            i += 1
+        while i < len(self.text):
+            if self.text[i].isspace() or self.text[i] == '|':
+                i += 1
+                continue
+            m = re.compile(r'w\d+,\d+').match(self.text, i)   # a slide inside a held note
+            if not m:
+                break
+            i = m.end()
         return i < len(self.text) and self.text[i] == '^'
 
     def emit_timed(self, code, ticks, tie_code=0xE1):

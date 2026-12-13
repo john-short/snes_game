@@ -332,9 +332,13 @@ Fix order steps 1-6 done (re-review requested):
     SOURCES.md and DESIGN 6b give the library's home page.
   - Minors: port/inn tune varied where it followed Korobeiniki for 8 intervals (m1); pad chorus detune lighter
     (m2, was a 12.7 dB beat at 12 Hz); Bellwraith peak -1.4 -> -2.4 dBFS (m4).
-Still open: ambience beds (needs looping SFX), signature textures for the arpeggio-template songs (M8),
-boss/Bellwraith variation (r2 m5), one or two faster field songs (r3 M6), resume fade-in check (r3 m3: the
-driver fades in over about 0.4 s on RESUME; the reviewer heard none).
+- After r3 (open items): the field song's fade-in after a battle worked but rose in about 0.3 s (it reads
+  as a cut); now +2 per 5 ms tick, 0.64 s. Road 72 -> 100 bpm, flats 80 -> 108 bpm with a fiddle lead (flute
+  doubles it), camp led by the fiddle. Signature textures: village guitar strums a jig (bass, chord tones),
+  veil's harp plays the waltz (root, two chord tones), the inn's chords are a music box. Ambience beds from
+  tools/audio/ambience.py: surf in the village, wind on the flats and the road (high-clock noise through the
+  echo), fire crackle in camp (hi-hat sample at random pitches). Wreck lighter (cello/pad down, bells up).
+Still open: signature textures for title and the remaining harp/guitar songs, boss/Bellwraith variation (r2 m5).
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
@@ -345,6 +349,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   slabs, a channel of straight and diagonal runs, a reef wall with bays, islets, sandbars); Brindle harbour (painted
   tide pools `tpool_*`, a round plaza, grass variants made from flips of one texture, so no light/dark checker).
 - Balance: Pilgrim Shade softened (road3 hit far harder in the emulator than balance.py predicts).
+- Balance: Mire Ray attack 0.95 -> 0.85, speed 1.1 -> 1.0 (road5's three-enemy pack wiped a hurt two-member party).
 - Flats review fixes done: 32-px mud blocks in four flips (no 16-px wallpaper), trail as straight and 45-degree runs,
   islet_c and pond_d placed, tapered islet sides with fallen blocks, crazed salt crust, kelp variants.
 - Motion: drifting cloud shadows on the Flats and the pilgrim road (map flag `clouds`, field/light.asm CloudBuild).

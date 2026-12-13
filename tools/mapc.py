@@ -299,7 +299,7 @@ def resolve_overlays(grid, ts_data):
     return ground, objects
 
 
-def auto_cases(cells, same):
+def auto_cases(cells, same, has=lambda nm, case: False):
     """Quadrant cases for auto-tiled cells: {(x, y): terrain} -> {(x, y): [4 cases]}.
     First the classic five (full/inner/hedge/vedge/outer), then 45-degree runs:
     an 'outer' corner whose two neighbours along the slant (one cell across
@@ -311,7 +311,9 @@ def auto_cases(cells, same):
     of a 1:2 stair (1 across per 2 rows), 'dhout_a'/'dhout_b' an outer corner
     where a 45-degree run meets a straight edge (the run continues only on the
     across-down / across-up side). Quadrant qi is the corner (dx, dy) of QUADS:
-    the open side faces (dx, dy)."""
+    the open side faces (dx, dy). When the terrain supplies the case (has),
+    the cell's edge quadrants beside it become '<case>_h' / '<case>_v' (else
+    hedge/vedge) and the neighbours' matching inner steps 'dinner'."""
     out = {}
     for (x, y), nm in cells.items():
         cs = []
@@ -342,13 +344,26 @@ def auto_cases(cells, same):
                 # optional pieces (fall back to 'outer', see pick_piece): the
                 # corner of a 2:1 or 1:2 stair, or a diagonal meeting a straight edge
                 if not a and same(nm, x - 2 * dx, y + dy) and same(nm, x + 2 * dx, y - dy):
-                    cs[qi] = 's2out'                 # 2 across per 1 down
+                    case = 's2out'                   # 2 across per 1 down
                 elif a and same(nm, x + dx, y - 2 * dy):
-                    cs[qi] = 's1out'                 # 1 across per 2 down
+                    case = 's1out'                   # 1 across per 2 down
                 elif a:
-                    cs[qi] = 'dhout_a'               # the slant continues across-down only
+                    case = 'dhout_a'                 # the slant continues across-down only
                 elif b:
-                    cs[qi] = 'dhout_b'               # the slant continues across-up only
+                    case = 'dhout_b'                 # the slant continues across-up only
+                else:
+                    continue
+                cs[qi] = case
+                if has(nm, case):                    # its edges and the neighbours' steps follow the slant
+                    hq, vq = qidx[(-dx, dy)], qidx[(dx, -dy)]
+                    if cs[hq] == 'hedge':
+                        cs[hq] = case + '_h'
+                    if cs[vq] == 'vedge':
+                        cs[vq] = case + '_v'
+                    for nx, ny in ((x - dx, y), (x, y - dy)):
+                        n = out.get((nx, ny))
+                        if n is not None and cells.get((nx, ny)) == nm and n[qi] == 'inner':
+                            n[qi] = 'dinner'
                 continue
             hq, vq = qidx[(-dx, dy)], qidx[(dx, -dy)]
             if cs[hq] != 'hedge' or cs[vq] != 'vedge':
@@ -365,8 +380,11 @@ def pick_piece(t, case, x, y, qi):
     """Tile entry for one quadrant: falls back to the classic cases when the
     terrain has no 45-degree pieces, and picks an edge variant by position."""
     if case not in t:
-        case = {'dh': 'hedge', 'dv': 'vedge', 'dout': 'outer', 'dinner': 'inner', 's2out': 'outer',
-                's1out': 'outer', 'dhout_a': 'outer', 'dhout_b': 'outer'}[case]
+        if case.endswith(('_h', '_v')):
+            case = 'hedge' if case.endswith('_h') else 'vedge'
+        else:
+            case = {'dh': 'hedge', 'dv': 'vedge', 'dout': 'outer', 'dinner': 'inner', 's2out': 'outer',
+                    's1out': 'outer', 'dhout_a': 'outer', 'dhout_b': 'outer'}[case]
     if case + '@1' in t:
         nv = 1 + sum(1 for k in t if k.startswith(case + '@'))
         v = ((x * 73856093) ^ (y * 19349663)) % 97 % nv   # one variant per cell keeps metatiles few
@@ -409,9 +427,12 @@ def cell_grid(name, grid, ts_data):
             return True
         return grid[y][x] in JOINS.get(t, {t})
 
+    def has(nm, case):
+        return case in terr[nm]
+
     low_cases = auto_cases({(x, y): ground[y][x] for y in range(h) for x in range(w)
-                            if ground[y][x] in terr}, same)
-    up_cases = auto_cases({p: ob for p, ob in objects.items() if ob in terr}, same_orig)
+                            if ground[y][x] in terr}, same, has)
+    up_cases = auto_cases({p: ob for p, ob in objects.items() if ob in terr}, same_orig, has)
     out = []
     for y in range(h):
         row = []
