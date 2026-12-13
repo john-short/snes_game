@@ -58,7 +58,8 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    terrain's depth, edge colours and rim; the Mawline uses `trench_s1*`), so banks never notch at 45 degrees.
    **Optional corner cases:** `mapc.auto_cases` also marks `s2out` (outer corner of a 2:1 stair), `s1out` (1:2) and
    `dhout_a`/`dhout_b` (a 45-degree run meeting a straight edge); a terrain that supplies those keys in its quadrant
-   dict gets them, others draw `outer` as before.
+   dict gets them, others draw `outer` as before. When it supplies one, the edge quadrants beside that corner become
+   `<case>_h` / `<case>_v` (fallback hedge/vedge) and the neighbours' matching inner steps `dinner`.
    **Mirroring for free:** a cell named `<metatile>~h` is that metatile mirrored left-right (mapc `add_mirrored`:
    new metatile entries, no tiles); `mapkit.pic(..., flip=True)` stamps a mirrored picture. Mirrored stamps don't
    continue a non-symmetric ground texture, so use them where the ground is plain.
