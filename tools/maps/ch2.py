@@ -271,7 +271,7 @@ def gout(name):
 
 def gallow():
     rnd = random.Random(31)
-    m = Map('gallow', 'port', 48, 38, 'quay', music='SONG_PORT', title='Port Gallow', flags='save')
+    m = Map('gallow', 'port', 48, 38, 'quay', music='SONG_PORT', encounters='gallow_quiet', title='Port Gallow', flags='save')
     nz = value_noise(m.w, m.h, 4, seed=5, wrap=False)
     for y in range(m.h):                                  # worn and mossy paving in patches
         for x in range(m.w):

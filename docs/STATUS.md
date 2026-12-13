@@ -293,8 +293,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   road with Veil on the horizon), gallow (the quay, ships keeled over in the basin), veil (Lantern Square at dusk).
 - Each uses 3 sub-palettes (5-7), up to 639 tiles, all 224 lines (fixes the wrap below y=160), an HDMA sky
   gradient and per-line parallax. ROM grew to 4 MB; backdrops live in `$C0+`.
-- `gallow_quiet` and `veil_quiet` encounter groups exist, but the `gallow` and `veil` maps still say
-  `ENC_NONE` (beach backdrop): set `encounters='gallow_quiet'` / `'veil_quiet'` in tools/maps/ch2.py and ch4.py.
+- The `gallow` and `veil` maps use the `gallow_quiet` / `veil_quiet` groups (no random fights; scripted fights there get the port and Veil backdrops).
 - Still to do: the Chapter 5-8 backdrops (fort, ember, frost, gale, mire, glass, seabed, clock) are the old
   one-palette pictures, extended to 224 lines; backdrop animation (drips, candles, kelp) is not done; boss
   rooms share their area's backdrop.

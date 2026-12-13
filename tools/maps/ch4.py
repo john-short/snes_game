@@ -72,7 +72,7 @@ def shelves(m, rnd, x, y, w, kinds=('shelf', 'shelf', 'shelf', 'shelf_b', 'shelf
 # ---------------------------------------------------------------------------
 def veil():
     rnd = random.Random(41)
-    m = Map('veil', 'veil', 48, 46, 'roof', music='SONG_VEIL', flags='save', title='Veil')
+    m = Map('veil', 'veil', 48, 46, 'roof', music='SONG_VEIL', encounters='veil_quiet', flags='save', title='Veil')
     # the Academy across the north, its gilded dome over the roofs
     fy = building(m, rnd, 8, 0, 32, 5)                 # face rows 6 (upper) and 7 (lower)
     for xx in range(8, 40):
