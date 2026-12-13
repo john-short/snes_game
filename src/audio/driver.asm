@@ -573,7 +573,7 @@ EventLoop:
 CmdTable:
  .dw CmdInst, CmdVol, CmdPan, CmdTempo, CmdLoopStart, CmdLoopEnd, CmdJump
  .dw CmdCall, CmdReturn, CmdVibrato, CmdVibOff, CmdTranspose, CmdQuant, CmdEcho
- .dw CmdEchoParams, CmdDetune, EndTrack
+ .dw CmdEchoParams, CmdDetune, EndTrack, CmdHold, CmdUnhold
 CmdTableEnd:
 
 Fetch:
@@ -780,24 +780,14 @@ Note:
  mov !ch_pitch_hi+x,a
  mov a,#0
  mov !ch_vib_phase+x,a
- ; gate = dur * quant / 8 (min 1)
- mov a,!ch_dur+x
- mov y,a
- mov a,!ch_quant+x
- mul ya
- mov tmp1,a
- mov tmp1+1,y
- lsr tmp1+1
- ror tmp1
- lsr tmp1+1
- ror tmp1
- lsr tmp1+1
- ror tmp1
- mov a,tmp1
- bne +
- inc a
-+
+ ; gate = dur * quant / 8 (min 1); a held note (bit 3, tied on) never gates
+ call CalcGate
+ mov a,ch_flags+x
+ and a,#8
+ beq +
+ mov a,#0
  mov ch_gate+x,a
++
  mov a,ch_flags+x
  or a,#2
  mov ch_flags+x,a
@@ -841,15 +831,60 @@ Rest:
 
 Tie:
  call SavePtrAndTimer
+ mov a,ch_flags+x
+ and a,#8
+ bne @held               ; still held: no gate, the voice sustains
+ mov a,ch_flags+x
+ and a,#$10
+ beq @legacy
+ mov a,ch_flags+x        ; the last segment of a held note: gate it now
+ and a,#$ef
+ mov ch_flags+x,a
+ call CalcGate
+ ret
+@legacy:
  ; extend gate by full duration
  mov a,ch_gate+x
- beq +
+ beq @held
  mov a,!ch_dur+x
  clrc
  adc a,ch_gate+x
  mov ch_gate+x,a
-+
+@held:
  ret
+
+; ch_gate = ch_dur * ch_quant / 8 (min 1)
+CalcGate:
+ mov a,!ch_dur+x
+ mov y,a
+ mov a,!ch_quant+x
+ mul ya
+ mov tmp1,a
+ mov tmp1+1,y
+ lsr tmp1+1
+ ror tmp1
+ lsr tmp1+1
+ ror tmp1
+ lsr tmp1+1
+ ror tmp1
+ mov a,tmp1
+ bne +
+ inc a
++
+ mov ch_gate+x,a
+ ret
+
+CmdHold:                ; $F3: the next note is tied on: don't gate it
+ mov a,ch_flags+x
+ or a,#8
+ mov ch_flags+x,a
+ jmp EventLoop
+CmdUnhold:              ; $F4: the next tie is the note's last segment: gate it
+ mov a,ch_flags+x
+ and a,#$f7
+ or a,#$10
+ mov ch_flags+x,a
+ jmp EventLoop
 
 SavePtrAndTimer:
  call SavePtr

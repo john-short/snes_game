@@ -53,6 +53,10 @@ PALETTES = [
     chars.palette('#e8b894', '#1c1c24', '#5c6474', '#2c303c', '#e8e4d8', boots='#18181c'),
     # 16 Archivist Solenne: white hair, deep green scholar's robe, ink-stained, a gold chain
     chars.palette('#ecc0a0', '#f0ece4', '#2c5a44', '#1c3a2c', '#d8b050', boots='#2a2420'),
+    # 17 Abbess Ilse: white wimple, the abbey's grey habit, a bronze ringer's cross
+    chars.palette('#e4bca4', '#f4f4f0', '#7c7c80', '#4c4c54', '#c09048', boots='#2c2c30'),
+    # 18 Sister Wren and the novice: young, sea-blue Tidewife habit, white veil
+    chars.palette('#f0c8a8', '#f0f0f4', '#4c78a8', '#2c4468', '#40c0b0', boots='#2a2a38'),
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -78,7 +82,9 @@ SHEETS = [
     ('corvane', 10, dict(hair='bicorne', extras=('coat', 'epaulettes', 'buttons'))),
     ('tidewife', 7, dict(hair='hood', dress=True)),
     ('sallow', 14, dict(hair='hood', dress=True, extras=('shawl',))),   # Mother Sallow of the Tidewives
-    ('abbess', 7, dict(hair='hood', dress=True, body='stooped')),      # Abbess Ilse
+    ('abbess', 17, dict(hair='hood', dress=True, body='stooped')),     # Abbess Ilse
+    ('wren', 18, dict(hair='hood', dress=True, extras=('shawl',))),   # Sister Wren of Brindle
+    ('novice', 18, dict(hair='hood', dress=True, body='child')),      # Novice Ama of the abbey
     ('scholar', 2, dict(hair='short', extras=('coat',))),
     ('proctor', 15, dict(hair='cap', extras=('coat',))),
     ('ambry', 10, dict(hair='cap', body='broad', extras=('coat', 'epaulettes'))),   # Proctor-General Ambry

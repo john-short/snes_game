@@ -3,10 +3,13 @@
 
 Continues from the end of Chapter 2 (build/ch2_end.state, written by
 play_ch2.py for the same ROM; play_ch2 is run first if the state is missing
-or stale). Meets the Tidewives in the court, reads the Abbess's daybook in
-the cloister, fights the entranced acolytes in the nave, reads the hymn,
-rings the belfry bells in the hymn's order to drain the crypt, finds the
-Admiralty snuffers, beats the Bellwraith and hears the Abbess out.
+or stale). It does NOT grind: it walks the abbey the way a player would
+(every room, the optional refectory and ossuary for their chests) and fights
+whatever it meets, so a pass means the natural route is fair.
+Route: the Tidewife camp; the chapter house (daybook, writ); the scriptorium
+(hymn, ringer's manual, the key and the scribes); the refectory (Novice Ama);
+the nave (acolytes); the belfry (deep, bright, between); the crypt (snuffers);
+the ossuary; the bell vault (lamp, Bellwraith, the Abbess); the ending.
 Exit status 0 = reached the end of the chapter (saves build/ch3_end.state).
 
 Run from the repo root after a plain build:  python3 tools/emu/play_ch3.py
@@ -30,8 +33,26 @@ def checkpoint(name):
 
 
 def court_rest():
-    go(27, 34); p.talk_through('up')
+    go(26, 34); p.talk_through('up')
     p.stats['inn'] += 1
+
+
+def talk_fight(facing, presses=60):
+    """Talk to what's in front, tapping through text and any fight it starts."""
+    n.talk(facing, 1, 50)
+    for _ in range(presses):
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()
+            continue
+        if not n.busy():
+            break
+        d.tap('a', after=30)
+    n.finish()
+
+
+def flag(name):
+    f = S['F_' + name]
+    return d.r8('flags', f // 8) & (1 << (f % 8))
 
 
 def shrine(x, y):
@@ -44,37 +65,68 @@ def shrine(x, y):
 
 
 def home_at(x, y):
-    """From now on, walk back to the lamp at (x, y) whenever someone is low."""
-    p.home = lambda: shrine(x, y)
+    """From now on, walk back to the lamp at (x, y) whenever someone is low
+    (only while on the lamp's map)."""
+    where = n.map_name()
+    p.home = lambda: shrine(x, y) if n.map_name() == where else None
 
 
-def grind(a, b, lamp, target, limit=600):
-    """Walk between a and b (careful) until everyone is level `target`,
-    back to the lamp whenever someone is hurt."""
-    t0 = time.time()
-    while min(lv(m) for m in party()) < target and time.time() - t0 < limit:
-        if not (go(*a, careful=True) and go(*b, careful=True)) or low(55):
-            shrine(*lamp)
-    print(f'grind done: lv {[lv(m) for m in party()]} after {p.stats["battles"]} battles')
 
 
 ok = True
 try:
     n.finish()
     snap('the abbey court')
+    print(f'arrival: lv {[lv(m) for m in party()]}')
     # ---- the Tidewife camp ----
     go(20, 33); n.finish()
     go(20, 26); p.talk_through('up')
     snap('mother sallow')
-    go(14, 33); p.talk_through('up')
+    go(14, 32); p.talk_through('up')                     # Sister Wren
     court_rest()
-    # ---- the cloister ----
+    # ---- the cloister, the chapter house, the scriptorium ----
     warp_to(35, 12, 'abbey_cloister', 'up')
     snap('the cloister')
-    go(4, 7); p.talk_through('up')                       # the Abbess's daybook
     shrine(4, 22)
     home_at(4, 22)
-    # ---- the nave: the entranced acolytes, the hymn ----
+    warp_to(6, 5, 'abbey_chapter', 'up')
+    snap('the chapter house')
+    go(13, 8); p.talk_through('up')                      # the daybook
+    go(11, 8); p.talk_through('up')                      # the writ
+    if low(70):                                          # back down to Hob's lamp first
+        warp_to(12, 20, 'abbey_cloister', 'down')
+        shrine(4, 22)
+        warp_to(6, 5, 'abbey_chapter', 'up')
+    warp_to(20, 6, 'abbey_scriptorium', 'up')
+    snap('the scriptorium')
+    go(23, 8); p.talk_through('up')                      # the hymn
+    go(12, 12); p.talk_through('up')                     # the ringer's manual
+    if low(80):
+        warp_to(4, 6, 'abbey_chapter', 'up')
+        warp_to(12, 20, 'abbey_cloister', 'down')
+        shrine(4, 22)
+        warp_to(6, 5, 'abbey_chapter', 'up')
+        warp_to(20, 6, 'abbey_scriptorium', 'up')
+    go(25, 11); talk_fight('up')                         # the key, and the scribes
+    if not flag('RINGER_KEY'):
+        raise GameOver('no ringer key')
+    go(26, 7); p.talk_through('up')                      # chests
+    go(3, 14); p.talk_through('down')
+    warp_to(4, 6, 'abbey_chapter', 'up')
+    go(3, 17); p.talk_through('down')                    # chest
+    warp_to(12, 20, 'abbey_cloister', 'down')
+    shrine(4, 22)
+    # ---- the refectory: Novice Ama, chests ----
+    warp_to(27, 5, 'abbey_refectory', 'up')
+    snap('the refectory')
+    go(25, 4); p.talk_through('up')
+    go(23, 4); p.talk_through('up')
+    go(3, 11); p.talk_through('up')
+    go(26, 14); p.talk_through('up')
+    warp_to(14, 16, 'abbey_cloister', 'down')
+    shrine(4, 22)
+    go(29, 22); p.talk_through('up')
+    # ---- the nave: the entranced acolytes ----
     warp_to(17, 5, 'abbey_nave', 'up')
     p.home = None
     checkpoint('nave')
@@ -90,41 +142,46 @@ try:
     snap('the nave')
     shrine(11, 36)
     home_at(11, 36)
-    grind((6, 14), (6, 33), (11, 36), 12)
-    shrine(11, 36)
-    go(12, 11); p.talk_through('up')                     # the hymn
     go(25, 31); p.talk_through('right')                  # the drowned crypt stair (hint)
     shrine(11, 36)
-    # ---- the belfry: Mother, Daughter, Sister ----
+    # ---- the belfry: the deep bell, the bright one, the one between ----
     p.home = None
     warp_to(2, 31, 'abbey_belfry', 'up')
     snap('the belfry')
-    for (x, y) in ((4, 8), (14, 8), (9, 8)):
-        go(x, y); p.talk_through('up', presses=40)
-        if d.r8('spc_song') in p.FIGHT:
-            p.battle()
-    if not d.r8('flags', S['F_CRYPT_DRAINED'] // 8) & (1 << (S['F_CRYPT_DRAINED'] % 8)):
+    shrine(4, 12)
+    for (x, y) in ((10, 9), (5, 9), (18, 9)):
+        go(x, y); talk_fight('up')
+    if not flag('CRYPT_DRAINED'):
         raise GameOver('the bells did not drain the crypt')
-    warp_to(9, 14, 'abbey_nave', 'down')
+    go(14, 9); p.talk_through('up')                      # the cracked bell, after
+    warp_to(12, 16, 'abbey_nave', 'down')
     checkpoint('drained')
     shrine(11, 36)
     home_at(11, 36)
-    # ---- the crypt ----
+    # ---- the crypt, the ossuary ----
     p.open_cells('abbey_nave', [(26, 30), (27, 30)])
     p.home = None
     warp_to(26, 31, 'abbey_crypt', 'up')
     snap('the crypt')
     go(22, 15); p.talk_through('up')                     # the Admiralty snuffers
-    go(25, 15); p.talk_through('right')                  # the chest with the seal
+    go(26, 15); p.talk_through('right')                  # the chest with the seal
     snap('the snuffers')
-    shrine(30, 24)
-    home_at(30, 24)
-    grind((30, 13), (30, 21), (30, 24), 13)
-    shrine(30, 24)
+    shrine(34, 24)
+    home_at(34, 24)
+    warp_to(6, 9, 'abbey_ossuary', 'up')
+    snap('the ossuary')
+    go(14, 4); p.talk_through('up')                      # the ringers' plaque
+    for (x, y, f) in ((3, 7, 'up'), (26, 7, 'up'), (15, 6, 'up')):
+        go(x, y); p.talk_through(f)
+    warp_to(15, 22, 'abbey_crypt', 'down')
+    shrine(34, 24)
+    p.home = None
+    # ---- the bell vault ----
+    warp_to(17, 29, 'abbey_vault', 'down')
+    shrine(15, 5)
     print(f'before boss: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]} '
           f'tonics {d.r8("inventory", S["ITEM_TONIC"])}+{d.r8("inventory", S["ITEM_STRONG_TONIC"])}')
-    p.home = None
-    go(17, 27)
+    go(12, 10)
     d.step('down'); d.wait(60)
     for _ in range(60):
         if d.r8('spc_song') in p.FIGHT:
@@ -133,7 +190,7 @@ try:
         d.tap('a', after=20)
     n.finish()
     snap('after the bellwraith')
-    go(16, 30); p.talk_through('down', presses=60)       # the Abbess
+    go(11, 18); p.talk_through('left', presses=60)       # the Abbess
     d.wait(120); n.finish()
     # the court scene, the road to Veil, the boy with the pages, the inn: Pell joins
     for _ in range(400):

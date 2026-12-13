@@ -683,6 +683,16 @@ TEXT_CH = TEXT_H - 2
 TEXT_ARROW_TILE = VWF_TILE0 + (TEXT_CH - 1) * TEXT_CW + TEXT_CW - 1
 TextShow:
  php
+ A8
+ lda inidisp_shadow      ; text after a fadeout: show it on black (BG3 only)
+ bpl +
+ lda #$04
+ sta tm_shadow
+ lda #$0F
+ sta inidisp_shadow
+ lda #1
+ sta narr_mode
++
  AI16
  jsl TextOpen
  lda ptr0

@@ -58,6 +58,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `base='<terrain>'` and must draw in ONE sub-palette per 8x8 tile; outline
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
 
+- Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
+
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
 - Songs over 8 KB collide with the echo buffer at `$C000`.

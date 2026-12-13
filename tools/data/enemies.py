@@ -100,11 +100,11 @@ ENEMIES = [
 
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----
     E('Acolyte',      9, 'robed:tide',    (1.0, 0.9, 0.9, 1.0, 1.1, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 50)),
-    E('Abbey Rat',    9, 'rat:grey',      (0.8, 1.0, 0.8, 0.5, 0.7, 1.4), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
-    E('Bell Imp',     10, 'imp:bronze',    (0.8, 0.9, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 50)),
-    E('Drowned Monk', 10, 'ghost:sea',     (1.1, 0.9, 0.8, 1.3, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
-    E('Barnacle Knight', 11, 'knight:barnacle', (1.3, 1.05, 1.5, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
-    E('Abbey Jelly',  10, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
+    E('Sexton Beetle', 8, 'beetle:sexton', (0.9, 1.0, 1.2, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
+    E('Bell Imp',     9, 'imp:bronze',    (0.8, 0.9, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 50)),
+    E('Drowned Monk', 9, 'ghost:sea',     (1.1, 0.9, 0.8, 1.3, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
+    E('Barnacle Knight', 10, 'knight:barnacle', (1.3, 1.05, 1.5, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
+    E('Abbey Jelly',  9, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
     # boss 2
     E('Bellwraith',   12, 'wraith_boss:bell', (3.0, 1.05, 1.15, 1.3, 1.25, 0.9), weak='light', resist='dark water', boss=True, undead=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Toll'), (1, 'Dirge')], ai2=[(1, 'attack'), (2, 'Toll'), (1, 'Drain'), (1, 'Dirge')], drop=('Night Lamp', 256)),
@@ -243,15 +243,20 @@ FORMATIONS = [
     F('wreck4', ['Sea Louse', 'Sea Louse']),
     F('wreck5', ['Ship Rat', 'Barnacle Lurker']),
     F('bilge_queen', ['Bilge Queen'], boss=True),
-    F('abbey1', ['Acolyte', 'Acolyte']),
-    F('abbey2', ['Abbey Rat', 'Abbey Rat']),
-    F('abbey3', ['Bell Imp', 'Acolyte']),
-    F('abbey4', ['Drowned Monk', 'Abbey Rat']),
+    F('abbey1', ['Acolyte', 'Acolyte']),                      # the nave scene only (entranced Tidewives)
+    F('abbey2', ['Sexton Beetle', 'Sexton Beetle']),
+    F('abbey3', ['Sexton Beetle', 'Bell Imp', 'Sexton Beetle']),
+    F('abbey4', ['Drowned Monk', 'Sexton Beetle']),
     F('abbey5', ['Barnacle Knight']),
     F('abbey6', ['Abbey Jelly', 'Drowned Monk']),
-    F('abbey7', ['Barnacle Knight', 'Acolyte']),
-    F('abbey8', ['Bell Imp', 'Abbey Rat']),
+    F('abbey7', ['Barnacle Knight', 'Sexton Beetle']),
+    F('abbey8', ['Bell Imp', 'Bell Imp']),
     F('abbey9', ['Drowned Monk', 'Drowned Monk']),
+    F('abbey10', ['Sexton Beetle', 'Sexton Beetle', 'Sexton Beetle']),
+    F('crypt1', ['Abbey Jelly', 'Drowned Monk', 'Abbey Jelly']),
+    F('crypt2', ['Barnacle Knight', 'Sexton Beetle', 'Sexton Beetle']),
+    F('scribes', ['Drowned Monk', 'Drowned Monk', 'Drowned Monk']),   # the scriptorium key
+    F('belfry_imps', ['Bell Imp', 'Bell Imp', 'Bell Imp']),          # a wrong bell
     F('bellwraith', ['Bellwraith'], boss=True),
     F('arch1', ['Inkling', 'Inkling', 'Inkling']),
     F('arch2', ['Book Moth', 'Book Moth']),
@@ -317,9 +322,10 @@ ENCOUNTER_GROUPS = {
     'flats':     ('flats', ['flats1', 'flats2', 'flats3', 'flats4', 'flats5', 'flats6', 'flats7']),
     'wreck':     ('hold', ['wreck1', 'wreck2', 'wreck3', 'wreck4', 'wreck5', 'wreck2']),
     'wreck_quiet': ('hold', []),
-    'abbey':     ('abbey', ['abbey1', 'abbey2', 'abbey1', 'abbey4', 'abbey5', 'abbey2', 'abbey7']),
-    'belfry':    ('abbey', ['abbey3', 'abbey8', 'abbey2', 'abbey8']),
-    'crypt':     ('crypt', ['abbey4', 'abbey6', 'abbey5', 'abbey9', 'abbey6']),
+    'abbey':     ('abbey', ['abbey2', 'abbey4', 'abbey3', 'abbey8', 'abbey2', 'abbey10', 'abbey5', 'abbey7']),
+    'belfry':    ('belfry', []),                 # no random fights: a wrong bell is the danger
+    'crypt':     ('crypt', ['abbey4', 'abbey6', 'abbey5', 'abbey9', 'crypt1', 'crypt2', 'abbey6']),
+    'crypt_quiet': ('crypt', []),               # the bell vault: crypt backdrop, no random fights
     'archive':   ('archive', ['arch1', 'arch2', 'arch7', 'arch3', 'arch2', 'arch7']),
     'archive_quiet': ('archive', []),          # the Index: archive backdrop for the boss, no random fights
     'archive_hi': ('archive', ['arch4', 'arch5', 'arch7', 'arch6', 'arch3']),

@@ -236,6 +236,15 @@ MemCopyLong:
 FadeIn:
  php
  A8
+ lda narr_mode           ; narration over black: blank, relight every layer
+ beq +
+ stz narr_mode
+ lda #$80
+ sta inidisp_shadow
+ jsl WaitFrame
+ lda #$17
+ sta tm_shadow
++
  lda inidisp_shadow
  cmp #$0F
  bne +
@@ -261,6 +270,11 @@ FadeIn:
 FadeOut:
  php
  A8
+ lda inidisp_shadow      ; already blanked (a script faded out): nothing to fade
+ bpl +
+ plp
+ rtl
++
  lda #$0F
 -
  sta inidisp_shadow

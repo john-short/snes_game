@@ -335,7 +335,7 @@ def small_interiors():
         m.block(3, py, [['pew_l', 'pew', 'pew_r']])
         m.block(9, py, [['pew_l', 'pew', 'pew_r']])
     m.set(3, 11, 'plant'); m.set(11, 11, 'plant')
-    m.npc(8, 5, 'tidewife', 'down', 'still', 'c_keeper')
+    m.npc(8, 5, 'wren', 'down', 'still', 'c_keeper')
     m.npc(4, 10, 'villager_f', 'up', 'still', 'c_mourner')
     m.sign(7, 4, 'c_altar')
     m.write()

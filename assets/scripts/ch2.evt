@@ -66,7 +66,7 @@ script f_mawline
   text "As the water draws back, flat stones rise out of the dark: a path, laid by hand, worn smooth by a thousand bare feet."
   text "Mira: Stepping stones! They were there the whole time?"
   text "Osk: Varrin laid them three hundred years ago. Nobody else ever looked down long enough to see them."
-  text "Osk: The Abbey's a day's walk east. I'll take you that far. After that... we'll see what's in those crates' paperwork."
+  text "Osk: The Abbey's a day's walk east. I'll take you that far. After that... I want a look at that abbey myself."
   setflag MAWLINE
   hide 6
 done:
@@ -76,6 +76,10 @@ script f_east
   if COURT_SEEN -> go
   text "The flats run east toward a dark smudge on the horizon: the bell tower of the Sunken Abbey."
   text "Osk: A day's walk. Keep the sun on your left and don't stop for anything that clicks."
+  fadeout
+  text "They walk east through the long afternoon, and sleep on the sand in the lee of a dead reef."
+  text "At first light the abbey is there above them: a black rock in a dry sea, and a drowned town lying bare around its feet."
+  warp abbey_court 20 35 up
 go:
   fadeout
   warp abbey_court 20 35 up
@@ -222,13 +226,13 @@ again:
 thanks:
   text "Durrow: You brought Teo back alive? From the Halvard?"
   text "Durrow: The surgeon says he'll keep his leg. That's more than I'd have bet on."
-  text "Osk: There were crates down there, Durrow. Admiralty crates. Stamped with a fouled anchor."
+  text "Mira: There were crates in the hold, Captain. Sealed with lead and stamped with a fouled anchor."
   text "Durrow: The Halvard was supply. Rope, powder, biscuit."
-  text "Osk: Not with that stamp. I've seen it before."
-  text "Osk: Three years back my clan was paid to sink a cargo off the Shoals. No questions. Crates with that same anchor on them. We were hungry. We didn't ask."
-  text "Mira: Father found that stamp too. On an iron cap clamped over our lamp the night it went out."
-  text "Durrow: ...I'd keep that to yourselves. Especially around anyone in a blue coat."
-  text "Osk: I'm taking her across the Mawline. Somebody put out those lights on purpose, and I want to know who paid us to help."
+  text "Mira: Father found that same stamp. On an iron cap clamped over our lamp the night it went out."
+  text "Durrow: ...Osk. You've gone quiet. You know that mark?"
+  text "Osk: I've seen it. Around. That's all."
+  text "Durrow: Hm. Then I'd keep it to yourselves. Especially around anyone in a blue coat."
+  text "Osk: I'm taking her across the Mawline. Whatever's in those crates, the answer's at the abbey."
   setflag DURROW_THANKS
   heal
   text "Durrow: Then go carefully. And take this. The Admiralty can't requisition what it doesn't know about."
@@ -253,8 +257,9 @@ done:
 script gr_teo
   text "Teo: Osk told me you came in after me. Thank you. I mean it."
   text "Teo: I was after the manifest. A sealed Admiralty hulk, everyone said she'd be full of silver."
-  text "Teo: She wasn't. She was full of iron caps. Hundreds of them, sized for lamp wicks."
-  text "Mira: ...Caps to smother a flame."
+  text "Teo: She wasn't. Crates, all sealed with lead. I got one lid up an inch before that thing came for me. Iron, cold. That's all I saw."
+  text "Teo: Half her cargo's gone, though. The racks were empty. Somebody unloaded her before she sank."
+  text "Osk: ...Rest, Teo."
   end
 
 # ===========================================================================

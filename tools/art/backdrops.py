@@ -21,7 +21,7 @@ from pixel import Canvas, hexcol, BAYER4  # noqa: E402
 W, H = 256, 160
 MAX_TILES = 383
 ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
-         'glass', 'seabed', 'clock', 'den', 'hold', 'crypt']
+         'glass', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry']
 
 
 def grad(c, y0, y1, cols, period=4):
@@ -746,16 +746,94 @@ def bd_crypt():
                 v = c.px[y][x] if 0 <= x < W else 0
                 if 3 < d < 10 and v in (3, 4, 5) and (x + y) % 2 == 0:
                     c.set(x, y, min(7, v + 2))
-    # black water over the flags
-    floor(c, 112, [11, 11, 12, 1], seed=13, period=32)
-    for y in range(115, H, 6):
+    # wet flagstones, just drained: joints, silt, and puddles holding the candlelight
+    floor(c, 112, [4, 4, 3, 2], seed=13, period=32)
+    for k, y in enumerate(range(114, H, 9)):
         for x in range(W):
-            if (x + y * 3) % 32 < 5:
-                c.set(x, y, 13)
-    for x in range(0, W, 64):            # candle reflections
-        for y in range(116, 130, 3):
-            c.set(x + 6, y, 8)
-            c.set(x + 7, y + 1, 10)
+            c.set(x, y, 2)
+        for x in range((k * 11) % 32, W, 32):
+            for yy in range(y, min(H, y + 9)):
+                c.set(x, yy, 2)
+    for x0 in range(0, W, 64):            # a puddle per bay, with the candle in it
+        for y in range(122, 134):
+            for x in range(x0 + 2, x0 + 30):
+                if ((x - x0 - 16) / 14) ** 2 + ((y - 128) / 5) ** 2 < 1:
+                    c.set(x, y, 11 if (x + y) % 5 else 12)
+        for y in range(124, 132, 2):
+            c.set(x0 + 6, y, 8); c.set(x0 + 7, y + 1, 10)
+        for x in range(x0 + 36, x0 + 56):              # a silt drift
+            for y in range(140, 146):
+                if (x * 3 + y) % 7 < 4:
+                    c.set(x, y, 6)
+    return pal, c
+
+
+def bd_belfry():
+    """The ringing chamber: a cage of oak beams, the bells hanging dark against
+    louvred openings full of grey sea light, a boarded floor with rope coils."""
+    pal = ['#000000', '#120c08', '#2a1c12', '#3e2a1a', '#5a3e24', '#7a5632', '#9c7442', '#c0a070',
+           '#3a3e46', '#646a74', '#9aa2ac', '#d0d6dc', '#4a3016', '#a87c34', '#2e6a5e']
+    c = Canvas(W, H)
+    grad(c, 0, 120, [2, 2, 3, 3])
+    for x0 in range(0, W, 64):
+        # louvred opening: grey sky through slats
+        for y in range(14, 70):
+            for x in range(x0 + 20, x0 + 44):
+                arch = y > 24 or ((x - x0 - 32) / 12) ** 2 + ((y - 24) / 10) ** 2 < 1
+                if arch:
+                    c.set(x, y, 10 if y < 40 else 9)
+                    if (y - 26) % 8 in (0, 1) and y > 26:
+                        c.set(x, y, 4 if (y - 26) % 8 == 0 else 3)
+        for x in range(x0 + 20, x0 + 44):
+            c.set(x, 70, 6); c.set(x, 71, 5)
+        # posts of the bell frame
+        for x in range(x0, x0 + 8):
+            for y in range(0, 120):
+                c.set(x, y, 6 if x - x0 < 2 else 5 if x - x0 < 6 else 4)
+        for y in range(8, 120, 22):
+            for x in range(x0, x0 + 8):
+                c.set(x, y, 3)
+    # the cross beams, with a brace each bay
+    for y0 in (6, 84):
+        for y in range(y0, y0 + 8):
+            for x in range(W):
+                c.set(x, y, 7 if y == y0 else 6 if y < y0 + 3 else 5 if y < y0 + 6 else 3)
+    for x0 in range(0, W, 64):
+        for k in range(26):
+            for t in range(4):
+                c.set(x0 + 8 + k, 58 + k + t, 5)
+                c.set(x0 + 56 - k, 58 + k + t, 5)
+    # bells hanging in the gloom: a big one and a small one, alternating bays
+    for i, x0 in enumerate(range(0, W, 64)):
+        cx = x0 + 32
+        big = i % 2 == 0
+        top, h, w = (14, 54, 20) if big else (16, 34, 12)
+        for y in range(top, top + h):
+            t = (y - top) / h
+            hw = w * (0.38 + 0.62 * t ** 1.6)
+            for x in range(int(cx - hw), int(cx + hw) + 1):
+                lx = (x - (cx - hw)) / max(1, 2 * hw)
+                c.set(x, y, 13 if lx < 0.22 else 12 if lx < 0.7 else 1)
+                if y > top + h * 0.6 and (x + y) % 9 == 0:
+                    c.set(x, y, 14)
+        for x in range(int(cx - w), int(cx + w) + 1):
+            c.set(x, top + h, 13); c.set(x, top + h + 1, 1)
+        for y in range(top + h + 2, 112):              # the rope down through the floor
+            c.set(cx + 6, y, 7); c.set(cx + 7, y, 5)
+    # boarded floor
+    floor(c, 112, [5, 4, 4, 3], seed=17, period=32)
+    for y in range(112, H):
+        for x in range(0, W, 16):
+            c.set(x + (y // 12) % 2 * 8, y, 2)
+    for k, y in enumerate(range(118, H, 12)):
+        for x in range(W):
+            c.set(x, y, 3)
+    for x0 in range(0, W, 64):                        # coils of rope
+        for y in range(136, 146):
+            for x in range(x0 + 10, x0 + 26):
+                d = ((x - x0 - 18) / 8) ** 2 + ((y - 141) / 4) ** 2
+                if 0.35 < d < 1 and (x + y) % 2 == 0:
+                    c.set(x, y, 7)
     return pal, c
 
 

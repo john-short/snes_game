@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Chapter 3 maps: the Sunken Abbey. The precinct court (the Tidewife camp),
-the cloister, the nave, the belfry and the crypt.
+"""Chapter 3 maps: the Sunken Abbey on its rock. The precinct court (the
+Tidewife camp), the cloister, the chapter house, the scriptorium, the
+refectory, the nave, the belfry, the crypt, the ossuary and the bell vault.
 
 Run: python3 tools/maps/ch3.py   (writes assets/maps/*.map; build.py runs it)
 """
@@ -60,29 +61,37 @@ def court():
     m = Map('abbey_court', 'abbey', 40, 38, 'wall', music='SONG_CAMP', flags='save',
             title='The Sunken Abbey')
     # the abbey itself: slate roofs, the belfry spire, a tall west front
-    for y in range(0, 7):
+    for y in range(0, 6):
         for x in range(40):
             m.set(x, y, 'roof' if rnd.random() < 0.6 else 'roof2')
-    m.hline(0, 7, 40, 'eave')
+    m.hline(0, 6, 40, 'eave')
     for x in range(40):
+        m.set(x, 7, 'ashlar')
         m.set(x, 8, 'ashlar_arc' if x % 4 == 1 else 'ashlar')
         m.set(x, 9, 'ashlar')
-    pic(m, 'spire', 3, 2)
+    pic(m, 'spire', 3, 1)
+    pic(m, 'spire', 33, 2)
     m.rect(2, 12, 36, 24, 'flag')
     m.rect(18, 36, 4, 2, 'flag')                       # the precinct gate
     floor(m, 3)
     m.rect(19, 12, 2, 24, 'flag')                      # the processional way, swept
-    for (x, y, rx, ry) in ((5, 14, 2.5, 1.5), (34, 16, 2, 2.5), (8, 33, 3, 1.5), (31, 33, 3, 1.5)):
+    # the sea's leavings: silt drifts against every wall, wrack and puddles
+    for (x, y, rx, ry) in ((4, 14, 2.5, 2), (35, 15, 2.5, 3), (7, 33, 4, 2), (31, 34, 4, 1.5),
+                           (13, 23, 2, 1.2), (28, 22, 3, 1.5), (36, 28, 2, 3), (3, 26, 1.5, 2.5)):
         blob(m, rnd, x, y, rx, ry, 'silt')
-    # garden beds of dead sea-grass either side of the way, edged by the old porch
-    m.rect(8, 14, 8, 6, 'garden')
-    m.rect(24, 14, 8, 6, 'garden')
-    for (x, y) in ((11, 16), (28, 16)):
-        m.set(x, y, 'urn')
-    for x in (7, 16, 23, 32):
+    # one garden bed of dead sea-grass survives; the other is a sunk hollow of silt
+    m.rect(7, 14, 9, 6, 'garden')
+    m.rect(24, 14, 8, 6, 'silt')
+    m.set(11, 16, 'urn')
+    for (x, y) in ((26, 15), (29, 17), (27, 18)):
+        m.set(x, y, 'puddle')
+    for x in (16, 23):
         pic(m, 'pillar', x, 13)
+    pic(m, 'pillar', 6, 13)
+    pic(m, 'column', 31, 13)                           # its twin lies where it fell
+    m.set(30, 13, 'rubble'); m.set(34, 13, 'block')
     # broken precinct walls: stubs that throw faces and shadows
-    for (x, y, w, h) in ((2, 22, 4, 3), (34, 22, 4, 3)):
+    for (x, y, w, h) in ((2, 22, 4, 3), (35, 22, 3, 3)):
         m.rect(x, y, w, h, 'wall')
     # the facade: windows, niches, the barred great doors, the cloister arch
     for x in (11, 15, 24, 28):
@@ -96,28 +105,31 @@ def court():
     m.warp(35, 11, 'abbey_cloister', 16, 26, 'up')
     m.sign(19, 11, 'c_doors'); m.sign(20, 11, 'c_doors')
     m.sign(4, 11, 'c_plaque')
-    # the Tidewife camp, round its fire
-    pic(m, 'tent', 6, 26)
-    pic(m, 'tent', 11, 30)
-    pic(m, 'tent', 26, 30)
-    pic(m, 'tent', 30, 26)
+    # the Tidewife camp, round its fire, pitched where the ground is driest
+    pic(m, 'tent', 5, 27)
+    pic(m, 'tent', 11, 31)
+    pic(m, 'tent', 25, 30)
+    pic(m, 'tent', 31, 25)
     m.set(20, 27, 'fire')
-    for (x, y, t) in ((17, 27, 'driftwood'), (23, 27, 'driftwood'), (17, 24, 'totem'), (22, 24, 'totem'),
-                      (10, 25, 'rack'), (35, 30, 'rack'), (3, 31, 'crate'), (4, 31, 'crate'), (3, 30, 'crate'),
-                      (36, 21, 'brazier'), (3, 21, 'brazier'), (27, 34, 'shells'), (13, 22, 'shells'),
-                      (17, 33, 'totem'), (22, 33, 'totem'), (36, 33, 'driftwood')):
+    pic(m, 'skiff', 31, 32)                            # the boat they rowed out in, before
+    for (x, y, t) in ((17, 27, 'driftwood'), (23, 28, 'driftwood'), (17, 24, 'totem'), (23, 24, 'totem'),
+                      (9, 26, 'rack'), (35, 29, 'rack'), (3, 32, 'crate'), (4, 32, 'crate'), (3, 31, 'barrel'),
+                      (36, 21, 'brazier'), (3, 21, 'brazier'), (27, 35, 'shells'), (13, 21, 'shells'),
+                      (16, 33, 'totem'), (29, 34, 'net'), (36, 34, 'driftwood'), (24, 26, 'kelp'),
+                      (14, 27, 'kelp'), (8, 22, 'net'), (33, 20, 'block'), (6, 20, 'block'),
+                      (10, 35, 'kelp'), (22, 34, 'puddle'), (8, 24, 'puddle'), (30, 24, 'puddle')):
         m.set(x, y, t)
-    scatter(m, rnd, ('rubble', 'weeds', 'weeds'), 8, 3, 20, 34, 4)
-    scatter(m, rnd, ('weeds', 'shells', 'rubble'), 6, 3, 33, 34, 3)
+    scatter(m, rnd, ('rubble', 'weeds', 'weeds', 'shells'), 10, 3, 20, 34, 4)
+    scatter(m, rnd, ('weeds', 'shells', 'rubble', 'kelp'), 8, 3, 33, 34, 3)
     # the gate: back out to the flats
     for x in range(18, 22):
         m.warp(x, 37, 'flats', FLATS_FROM_COURT[0], FLATS_FROM_COURT[1], 'left')
     # people
     m.npc(20, 25, 'sallow', 'down', 'still', 'c_sallow')              # actor 1
-    m.npc(14, 32, 'tidewife', 'down', 'still', 'c_wren')               # 2: Sister Wren
-    m.npc(27, 33, 'tidewife', 'down', 'still', 'c_rest')               # 3: rest in her tent
-    m.npc(29, 28, 'tidewife', 'left', 'still', 'c_trader')             # 4: trader
-    m.npc(8, 29, 'tidewife', 'right', 'wander', 'c_sister1')           # 5
+    m.npc(14, 31, 'wren', 'down', 'still', 'c_wren')                  # 2: Sister Wren
+    m.npc(26, 33, 'tidewife', 'down', 'still', 'c_rest')               # 3: rest in her tent
+    m.npc(29, 27, 'tidewife', 'left', 'still', 'c_trader')             # 4: trader
+    m.npc(8, 30, 'tidewife', 'right', 'wander', 'c_sister1')           # 5
     m.npc(27, 21, 'tidewife', 'up', 'wander', 'c_sister2')             # 6
     m.npc(5, 17, 'villager_m2', 'down', 'still', 'c_pilgrim')          # 7: a Gallow man come to see
     m.npc(21, 13, 'tidewife', 'up', 'still', 'c_doorwatch')            # 8: watches the doors
@@ -129,6 +141,10 @@ def court():
     m.write()
 
 
+CLOISTER_CHAPTER = (6, 4)      # the arch to the chapter house (north walk, west)
+CLOISTER_REFECTORY = (27, 4)   # the arch to the refectory (north walk, east)
+
+
 def cloister():
     rnd = random.Random(32)
     m = Map('abbey_cloister', 'abbey', 34, 30, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall',
@@ -137,6 +153,7 @@ def cloister():
     m.rect(15, 27, 3, 3, 'flag')                       # the way out to the court
     floor(m, 5)
     m.rect(9, 10, 16, 11, 'garden')                    # the garth: dead sea-grass
+    blob(m, rnd, 20, 17, 3, 2, 'silt', on=('garden',))
     for x in (8, 12, 16, 20, 25):                      # the arcade round the garth
         pic(m, 'pillar', x, 7)
         pic(m, 'pillar', x, 21)
@@ -144,25 +161,129 @@ def cloister():
         pic(m, 'pillar', 7, y)
         pic(m, 'pillar', 26, y)
     m.set(16, 15, 'font')
-    for (x, y) in ((11, 12), (22, 12), (11, 18), (22, 18)):
+    for (x, y) in ((11, 12), (22, 12), (11, 18)):
         pic(m, 'tomb', x, y)
-    for x in (6, 10, 23, 27):
-        face(m, x, 4, 'window_g' if x in (6, 27) else 'window')
+    m.set(22, 18, 'block'); m.set(23, 19, 'rubble')
+    for x in (10, 23):
+        face(m, x, 4, 'window')
+    face(m, CLOISTER_CHAPTER[0], 4, 'arch')
+    face(m, CLOISTER_REFECTORY[0], 4, 'arch')
     face(m, 17, 4, 'arch')                              # into the nave
     face(m, 14, 4, 'niche')
     face(m, 20, 4, 'plaque')
     m.warp(17, 4, 'abbey_nave', 15, 37, 'up')
+    m.warp(CLOISTER_CHAPTER[0], 4, 'abbey_chapter', 12, 19, 'up')
+    m.warp(CLOISTER_REFECTORY[0], 4, 'abbey_refectory', 14, 15, 'up')
     m.sign(20, 4, 'cl_plaque')
-    m.set(4, 6, 'lectern')
-    m.sign(4, 6, 'cl_journal')
     for (x, y, t) in ((29, 6, 'urn'), (29, 25, 'rubble'), (4, 25, 'urn'), (5, 25, 'rubble'), (30, 15, 'bones'),
-                      (3, 14, 'weeds'), (30, 10, 'weeds')):
+                      (3, 14, 'weeds'), (30, 10, 'weeds'), (4, 9, 'puddle'), (28, 19, 'puddle'), (13, 24, 'kelp'),
+                      (19, 6, 'pages'), (24, 24, 'weeds')):
         m.set(x, y, t)
     for x in range(15, 18):
         m.warp(x, 29, 'abbey_court', COURT_FROM_CLOISTER[0], COURT_FROM_CLOISTER[1], 'down')
     m.npc(4, 22, 'lantern', 'down', 'still', 'a_shrine')               # actor 1: a lantern shrine
     m.chest(29, 21, 'strong_tonic')
     m.chest(13, 16, 'smelling_salts', 2)
+    m.write()
+
+
+def chapter():
+    """The chapter house: where the sisters met. The Abbess's desk and daybook,
+    the Admiralty writ; a stair up to the scriptorium."""
+    rnd = random.Random(36)
+    m = Map('abbey_chapter', 'abbey', 24, 22, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall',
+            title='The Chapter House')
+    m.rect(3, 5, 18, 14, 'flag')
+    m.rect(11, 19, 3, 3, 'flag')
+    floor(m, 13)
+    for x in (5, 18):
+        face(m, x, 4, 'window_g')
+    face(m, 8, 4, 'shelf'); face(m, 9, 4, 'shelfb'); face(m, 15, 4, 'shelfb')
+    face(m, 12, 4, 'niche')
+    # stone benches round the walls, where the sisters sat in chapter
+    for y in range(8, 17, 2):
+        m.set(4, y, 'pew_l'); m.set(19, y, 'pew_r')
+    for x in range(7, 17, 3):
+        m.set(x, 17, 'pew')
+    # the Abbess's seat, her desk and daybook
+    m.set(11, 7, 'desk'); m.set(13, 7, 'lectern')
+    m.set(10, 7, 'candles'); m.set(14, 7, 'candles_out')
+    m.sign(13, 7, 'cl_journal')
+    m.sign(11, 7, 'ch_writ')
+    m.set(12, 11, 'font')
+    for (x, y, t) in ((5, 6, 'books'), (17, 6, 'urn'), (8, 13, 'pages'), (15, 12, 'puddle'), (6, 17, 'rubble'),
+                      (17, 15, 'weeds')):
+        m.set(x, y, t)
+    m.set(20, 5, 'stairs_up')
+    m.warp(20, 5, 'abbey_scriptorium', 4, 6, 'down')
+    for x in range(11, 14):
+        m.warp(x, 21, 'abbey_cloister', CLOISTER_CHAPTER[0], 5, 'down')
+    m.chest(3, 18, 'oil_cask')
+    m.write()
+
+
+def scriptorium():
+    """Up under the roof: desks, shelves, the hymnal, the precentor's key."""
+    rnd = random.Random(37)
+    m = Map('abbey_scriptorium', 'abbey', 30, 18, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall',
+            title='The Scriptorium')
+    m.rect(2, 5, 26, 11, 'boards')
+    for y in range(5, 16):
+        for x in range(2, 28):
+            if rnd.random() < 0.3:
+                m.set(x, y, 'boards2')
+    for x in range(5, 27):
+        if x in (13, 20):
+            face(m, x, 4, 'window')
+        else:
+            face(m, x, 4, 'shelf' if (x * 7) % 3 else 'shelfb')
+    for y in (8, 11, 14):                              # rows of copying desks
+        for x in (6, 9, 12, 16, 19):
+            m.set(x, y, 'desk')
+    m.set(23, 7, 'lectern'); m.sign(23, 7, 'n_hymn')   # the great hymnal
+    m.set(25, 10, 'desk'); m.sign(25, 10, 'sc_key')     # the precentor's desk
+    m.set(25, 9, 'candles')
+    m.sign(12, 11, 'sc_sluices')                       # a book on the bells' works
+    for (x, y, t) in ((3, 9, 'books'), (3, 12, 'books'), (26, 14, 'books'), (8, 9, 'pages'), (14, 12, 'pages'),
+                      (21, 13, 'pages'), (17, 6, 'pages'), (10, 15, 'puddle'), (22, 10, 'barrel')):
+        m.set(x, y, t)
+    m.set(4, 5, 'stairs_dn')
+    m.warp(4, 5, 'abbey_chapter', 20, 6, 'down')
+    m.chest(26, 6, 'kelp_wrap')
+    m.chest(3, 15, 'lamp_oil', 3)
+    m.write()
+
+
+def refectory():
+    """The sisters' hall and kitchen. A novice hides in the pantry."""
+    rnd = random.Random(38)
+    m = Map('abbey_refectory', 'abbey', 30, 18, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall',
+            title='The Refectory')
+    m.rect(2, 5, 26, 10, 'flag')
+    m.rect(13, 15, 3, 3, 'flag')
+    m.rect(23, 2, 4, 3, 'flag')                        # the pantry, up a step
+    floor(m, 17)
+    face(m, 6, 4, 'window'); face(m, 10, 4, 'window_g'); face(m, 16, 4, 'hearth'); face(m, 19, 4, 'niche')
+    face(m, 23, 1, 'shelfb'); face(m, 24, 1, 'shelf'); face(m, 26, 1, 'shelfb')
+    for y in (8, 12):                                  # the long tables
+        m.set(4, y, 'table_l')
+        for x in range(5, 11):
+            m.set(x, y, 'table_bowls' if x in (6, 9) else 'table')
+        m.set(11, y, 'table_r')
+        m.set(14, y, 'table_l')
+        for x in range(15, 21):
+            m.set(x, y, 'table_bowls' if x == 18 else 'table')
+        m.set(21, y, 'table_r')
+    m.set(15, 6, 'cauldron'); m.set(17, 6, 'barrel')
+    for (x, y, t) in ((26, 7, 'barrel'), (26, 8, 'barrel'), (3, 6, 'crate'), (24, 3, 'barrel'), (26, 3, 'crate'),
+                      (8, 10, 'puddle'), (19, 14, 'kelp'), (3, 13, 'rubble'), (12, 6, 'bones')):
+        m.set(x, y, t)
+    for x in range(13, 16):
+        m.warp(x, 17, 'abbey_cloister', CLOISTER_REFECTORY[0], 5, 'down')
+    m.npc(25, 3, 'novice', 'down', 'still', 'rf_novice')              # actor 1: Novice Ama
+    m.chest(23, 3, 'gull_feather')
+    m.chest(3, 10, 'strong_tonic', 2)
+    m.chest(26, 13, 'remedy', 3)
     m.write()
 
 
@@ -194,7 +315,7 @@ def nave():
     pic(m, 'altar', 13, 6)
     m.set(11, 7, 'candles'); m.set(17, 7, 'candles_out')
     m.set(12, 10, 'lectern')
-    m.sign(12, 10, 'n_hymn')
+    m.sign(12, 10, 'n_missal')
     m.sign(14, 7, 'n_altar')
     for y in range(9, 36):                             # the runner up the middle
         m.set(14, y, 'runner_l'); m.set(15, y, 'runner_r')
@@ -216,11 +337,13 @@ def nave():
     m.set(NAVE_OSSUARY[0], NAVE_OSSUARY[1] + 1, 'rubble')
     m.sign(NAVE_OSSUARY[0], NAVE_OSSUARY[1], 'n_ossuary')
     m.set(2, 30, 'stairs_up')
-    m.warp(2, 30, 'abbey_belfry', 9, 14, 'up')
+    m.warp(2, 30, 'abbey_belfry', 12, 16, 'up')
+    m.trigger(2, 31, 'n_belfrylock', 'unless RINGER_KEY')
     for (x, y, t) in ((3, 16, 'tomb_0_0'), (3, 17, 'tomb_0_1'), (26, 16, 'tomb_0_0'), (26, 17, 'tomb_0_1'),
                       (3, 24, 'urn'), (26, 24, 'font'), (4, 26, 'candles_out'), (25, 26, 'bones'),
                       (22, 33, 'rubble'), (28, 33, 'urn'), (6, 34, 'bones'), (9, 37, 'urn'), (20, 37, 'urn'),
-                      (5, 13, 'weeds'), (24, 35, 'weeds')):
+                      (5, 13, 'weeds'), (24, 35, 'weeds'), (6, 20, 'puddle'), (22, 27, 'puddle'),
+                      (10, 36, 'kelp'), (23, 14, 'pages')):
         m.set(x, y, t)
     for x in range(14, 17):
         m.warp(x, 39, 'abbey_cloister', 17, 5, 'down')
@@ -234,82 +357,165 @@ def nave():
 
 
 def belfry():
-    m = Map('abbey_belfry', 'abbey', 20, 18, 'wall', music='SONG_ABBEY', encounters='belfry', flags='encall',
+    """The ringing chamber: four bells, no names on them. The hymn says which
+    voice rings when (b_* scripts)."""
+    m = Map('abbey_belfry', 'abbey', 24, 20, 'wall', music='SONG_ABBEY', encounters='belfry',
             title='The Belfry')
-    m.rect(3, 4, 14, 12, 'boards')
+    m.rect(3, 4, 18, 14, 'boards')
     rnd = random.Random(34)
-    for y in range(4, 16):
-        for x in range(3, 17):
+    for y in range(4, 18):
+        for x in range(3, 21):
             if rnd.random() < 0.3:
                 m.set(x, y, 'boards2')
-    for x in (5, 14):
+    for x in (4, 20):
         face(m, x, 3, 'window_g')
-    face(m, 9, 3, 'plaque')
-    m.sign(9, 3, 'b_plaque')
-    pic(m, 'bell_mother', 4, 6)
-    pic(m, 'bell_sister', 9, 6)
-    pic(m, 'bell_daughter', 14, 7)
-    for (x, y) in ((4, 8), (5, 8)):
-        m.set(x, y, 'ropes')
-    m.set(9, 8, 'ropes'); m.set(14, 8, 'ropes')
-    m.sign(4, 7, 'b_mother'); m.sign(5, 7, 'b_mother')
-    m.sign(9, 7, 'b_sister')
-    m.sign(14, 7, 'b_daughter')
-    for (x, y, t) in ((3, 13, 'beam'), (16, 12, 'crate'), (12, 14, 'bell_small'), (16, 5, 'bones')):
+    face(m, 7, 3, 'plaque')
+    m.sign(7, 3, 'b_plaque')
+    # left to right: the bright voice, the deep voice, the cracked one, the middle voice
+    pic(m, 'bell_treble', 5, 6)
+    pic(m, 'bell_great', 9, 5)
+    pic(m, 'bell_cracked', 13, 6)
+    pic(m, 'bell_mid', 17, 6)
+    for (x, sc) in ((5, 'b_treble'), (10, 'b_great'), (14, 'b_cracked'), (18, 'b_mid')):
+        m.set(x, 8, 'ropes')
+        m.sign(x, 8, sc)
+    m.sign(5, 7, 'b_treble')
+    for x in (9, 10, 11):
+        m.sign(x, 7, 'b_great')
+    for x in (13, 14):
+        m.sign(x, 7, 'b_cracked')
+    for x in (17, 18):
+        m.sign(x, 7, 'b_mid')
+    for (x, y, t) in ((3, 15, 'beam'), (20, 12, 'crate'), (8, 14, 'bell_small'), (20, 5, 'bones'),
+                      (16, 13, 'pages')):
         m.set(x, y, t)
-    m.set(9, 15, 'stairs_dn')
-    m.warp(9, 15, 'abbey_nave', 2, 31, 'down')
-    m.chest(16, 14, 'oil_cask')
+    m.set(12, 17, 'stairs_dn')
+    m.warp(12, 17, 'abbey_nave', 2, 31, 'down')
+    m.npc(4, 12, 'lantern', 'down', 'still', 'a_shrine')               # actor 1: Hob left one here too
+    m.chest(20, 16, 'oil_cask')
     m.write()
+
+
+CRYPT_VAULT = (17, 30)         # left cell of the stair down to the bell vault
 
 
 def crypt():
     rnd = random.Random(35)
-    m = Map('abbey_crypt', 'abbey', 36, 34, 'wall', music='SONG_CRYPT', encounters='crypt', flags='encall dark',
+    m = Map('abbey_crypt', 'abbey', 40, 34, 'wall', music='SONG_CRYPT', encounters='crypt', flags='encall dark',
             title='The Crypt')
     m.rect(16, 3, 4, 6, 'flag')                        # the stair landing
-    m.rect(4, 9, 28, 3, 'flag')                        # the long gallery
+    m.rect(4, 9, 32, 3, 'flag')                        # the long gallery
     m.rect(4, 12, 3, 14, 'flag')                       # west walk
-    m.rect(29, 12, 3, 10, 'flag')                      # east walk
-    m.rect(9, 14, 8, 6, 'flag')                        # ossuary vault
+    m.rect(33, 12, 3, 14, 'flag')                      # east walk
+    m.rect(9, 14, 8, 6, 'flag')                        # the old tombs
     m.rect(7, 16, 2, 2, 'flag')
-    m.rect(20, 14, 7, 5, 'flag')                       # the store (Admiralty snuffers)
-    m.rect(27, 16, 2, 2, 'flag')
-    m.rect(4, 26, 28, 3, 'flag')                       # the south gallery
-    m.rect(29, 22, 3, 4, 'flag')
-    m.rect(12, 29, 12, 4, 'flag')                      # the bell chamber
+    m.rect(20, 14, 9, 6, 'flag')                       # the store (Admiralty snuffers)
+    m.rect(29, 16, 4, 2, 'flag')
+    m.rect(4, 26, 32, 3, 'flag')                       # the south gallery
+    m.rect(15, 29, 6, 2, 'flag')                       # the vault stair landing
     floor(m, 9)
-    for (x, y) in ((6, 10), (11, 10), (24, 10), (29, 10), (8, 27), (27, 27)):
-        m.set(x, y, 'flag_wet')
-    for (x, y) in ((5, 14), (5, 18), (5, 22), (30, 14), (30, 18)):
-        m.set(x, y, 'silt')
+    # silt and standing water: the crypt held the sea until the bells rang
+    for (x, y, rx, ry) in ((5, 18, 1.2, 3), (34, 20, 1.2, 3), (12, 27, 3, 1), (26, 10, 3, 1), (10, 10, 2, 1)):
+        blob(m, rnd, x, y, rx, ry, 'silt')
+    for (x, y) in ((6, 10), (14, 10), (29, 10), (8, 27), (27, 27), (5, 23), (34, 14), (22, 27), (15, 17),
+                   (24, 18), (31, 9), (18, 6)):
+        m.set(x, y, 'puddle')
+    for (x, y) in ((11, 28), (30, 26), (6, 13), (21, 9)):
+        m.set(x, y, 'kelp')
     # tombs and bone shelves
     for x in (10, 12, 14):
         pic(m, 'tomb', x, 15)
     for (x, y, t) in ((9, 18, 'skulls'), (16, 18, 'skulls'), (16, 14, 'urn'), (9, 14, 'bones'),
                       (20, 14, 'snuffers'), (21, 14, 'snuffers'), (23, 14, 'snuffers'), (24, 14, 'crate'),
-                      (25, 14, 'crate'), (26, 17, 'crate'), (20, 17, 'snuffers'), (13, 10, 'bones'),
-                      (22, 10, 'skulls'), (4, 27, 'urn'), (31, 27, 'urn'), (18, 27, 'bones'), (12, 31, 'rubble'),
-                      (23, 31, 'rubble'), (12, 29, 'candles_out'), (23, 29, 'candles_out'), (31, 12, 'bones')):
+                      (25, 14, 'crate'), (28, 17, 'crate'), (20, 17, 'snuffers'), (22, 18, 'snuffers'),
+                      (26, 18, 'crate'), (27, 18, 'crate'), (13, 10, 'bones'),
+                      (4, 27, 'urn'), (35, 27, 'urn'), (18, 27, 'bones'), (15, 30, 'rubble'),
+                      (20, 30, 'rubble'), (35, 12, 'bones')):
         m.set(x, y, t)
-    for x in (8, 15, 21, 28):
+    for x in (10, 15, 21, 27):
         face(m, x, 8, 'niche')
+    face(m, 6, 8, 'arch')                               # to the ossuary
+    m.warp(6, 8, 'abbey_ossuary', 15, 21, 'up')
     face(m, 18, 2, 'plaque')
     m.sign(18, 2, 'k_plaque')
+    # the sea-gate: barred from the sea side, east end of the long gallery
+    m.set(32, 7, 'gdoor2_0'); m.set(33, 7, 'gdoor2_1')
+    m.set(32, 8, 'gdoor_0'); m.set(33, 8, 'gdoor_1')
+    m.sign(32, 8, 'k_seagate'); m.sign(33, 8, 'k_seagate')
     m.set(17, 3, 'stairs_up'); m.set(18, 3, 'stairs_up')
     for x in (17, 18):
         m.warp(x, 3, 'abbey_nave', NAVE_CRYPT[0] + (x - 17), NAVE_CRYPT[1] + 1, 'down')
-    m.sign(22, 14, 'k_snuffers'); m.sign(21, 14, 'k_snuffers'); m.sign(23, 14, 'k_snuffers')
-    m.sign(20, 17, 'k_snuffers')
-    m.set(22, 14, 'snuffers')
-    pic(m, 'bell_mother', 17, 29)                      # the great bell, fallen
-    m.npc(16, 31, 'abbess', 'right', 'still', 'k_abbess')             # actor 1
-    m.npc(30, 24, 'lantern', 'down', 'still', 'a_shrine')              # actor 2
-    m.chest(26, 15, 'admiralty_seal')
+    for (x, y) in ((22, 14), (21, 14), (23, 14), (20, 17)):
+        m.sign(x, y, 'k_snuffers')
+    m.set(CRYPT_VAULT[0], CRYPT_VAULT[1], 'stairs_dn'); m.set(CRYPT_VAULT[0] + 1, CRYPT_VAULT[1], 'stairs_dn')
+    for dx in (0, 1):
+        m.warp(CRYPT_VAULT[0] + dx, CRYPT_VAULT[1], 'abbey_vault', 12 + dx, 4, 'down')
+    m.npc(34, 24, 'lantern', 'down', 'still', 'a_shrine')              # actor 1
+    m.chest(27, 15, 'admiralty_seal')
     m.chest(7, 16, 'strong_tonic', 2)
-    m.chest(31, 13, 'oil_cask')
-    for x in range(12, 24):
-        m.trigger(x, 28, 'k_wraith', 'unless WRAITH_DEAD')
+    m.chest(35, 13, 'oil_cask')
+    m.write()
+
+
+def ossuary():
+    """The ringers' bones, shelved in the walls. Off the crypt to the north-west;
+    a detour for treasure and the story of the Old Mother."""
+    rnd = random.Random(39)
+    m = Map('abbey_ossuary', 'abbey', 30, 24, 'wall', music='SONG_CRYPT', encounters='crypt', flags='encall dark',
+            title='The Ossuary')
+    m.rect(13, 18, 5, 6, 'flag')                       # the passage up from the crypt
+    m.rect(3, 13, 24, 5, 'flag')                       # the lower hall
+    m.rect(3, 5, 6, 8, 'flag')                         # west bay
+    m.rect(21, 5, 6, 8, 'flag')                        # east bay
+    m.rect(11, 4, 8, 6, 'flag')                        # the ringers' chapel
+    m.rect(9, 7, 2, 2, 'flag'); m.rect(19, 7, 2, 2, 'flag')
+    floor(m, 19)
+    for x in range(3, 9):
+        face(m, x, 4, 'skullwall')
+    for x in range(21, 27):
+        face(m, x, 4, 'skullwall')
+    for x in (4, 7, 22, 25):
+        face(m, x, 12, 'skullwall') if False else None
+    for x in range(11, 19):
+        face(m, x, 3, 'skullwall' if x not in (14, 15) else 'plaque')
+    m.sign(14, 3, 'o_ringers'); m.sign(15, 3, 'o_ringers')
+    for x in (12, 17):
+        pic(m, 'tomb', x, 6)
+    for (x, y, t) in ((4, 8, 'bones'), (7, 10, 'skulls'), (23, 9, 'bones'), (25, 11, 'skulls'), (5, 15, 'urn'),
+                      (25, 16, 'urn'), (9, 15, 'bones'), (20, 16, 'bones'), (13, 8, 'candles_out'),
+                      (16, 8, 'candles_out'), (11, 16, 'puddle'), (18, 14, 'puddle'), (6, 12, 'silt'),
+                      (24, 6, 'rubble'), (3, 17, 'rubble'), (14, 21, 'kelp'), (17, 19, 'bones')):
+        m.set(x, y, t)
+    for x in range(13, 18):
+        m.warp(x, 23, 'abbey_crypt', 6, 9, 'down')
+    m.chest(3, 6, 'scale_jerkin')
+    m.chest(26, 6, 'smelling_salts', 2)
+    m.chest(15, 5, 'tide_draught')
+    m.write()
+
+
+def vault():
+    """The bell vault under the crypt: no random fights. A lamp in the
+    antechamber; the Old Mother and the Abbess in the chamber beyond."""
+    m = Map('abbey_vault', 'abbey', 26, 24, 'wall', music='SONG_CRYPT', encounters='crypt_quiet', flags='dark',
+            title='The Bell Vault')
+    m.rect(9, 3, 8, 6, 'flag')                         # the antechamber
+    m.rect(11, 9, 4, 3, 'flag')
+    m.rect(3, 12, 20, 10, 'flag')                      # the bell chamber
+    floor(m, 21)
+    face(m, 13, 2, 'plaque'); m.sign(13, 2, 'v_plaque')
+    m.set(12, 3, 'stairs_up'); m.set(13, 3, 'stairs_up')
+    for dx in (0, 1):
+        m.warp(12 + dx, 3, 'abbey_crypt', CRYPT_VAULT[0] + dx, CRYPT_VAULT[1] - 1, 'up')
+    pic(m, 'bell_fallen', 11, 16)
+    for (x, y, t) in ((4, 13, 'urn'), (21, 13, 'urn'), (8, 14, 'candles_out'), (17, 14, 'candles_out'),
+                      (5, 19, 'bones'), (20, 20, 'bones'), (4, 20, 'puddle'), (19, 15, 'puddle'),
+                      (7, 17, 'silt'), (16, 20, 'kelp'), (10, 5, 'rubble'), (15, 7, 'puddle')):
+        m.set(x, y, t)
+    m.npc(10, 18, 'abbess', 'right', 'still', 'k_abbess')             # actor 1
+    m.npc(15, 5, 'lantern', 'down', 'still', 'a_shrine')               # actor 2: the last of Hob's lamps
+    for x in range(11, 15):
+        m.trigger(x, 11, 'k_wraith', 'unless WRAITH_DEAD')
     m.init = 'k_init'
     m.write()
 
@@ -317,9 +523,14 @@ def crypt():
 def main():
     court()
     cloister()
+    chapter()
+    scriptorium()
+    refectory()
     nave()
     belfry()
     crypt()
+    ossuary()
+    vault()
 
 
 if __name__ == '__main__':

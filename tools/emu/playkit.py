@@ -110,6 +110,10 @@ class Play:
         d, S = self.d, self.S
         self.stats['battles'] += 1
         boss = d.r8('spc_song') == S['SONG_BOSS']
+        try:
+            self.form = d.r16('bt_form')
+        except Exception:
+            self.form = -1
         idle, acted_at, f, waited = 0, -1000, 0, 0
         while True:
             song = d.r8('spc_song')
@@ -122,6 +126,9 @@ class Play:
                 d.tap('a', after=8); f += 10
                 continue
             idle = 0
+            if os.environ.get('BATTLE_SNAPS') and f % 60 == 0:
+                os.makedirs('/tmp/bt', exist_ok=True)
+                d.e.image().save(f'/tmp/bt/{self.stats["battles"]:03d}_{f:05d}.png')
             if song in self.FIGHT and d.r16('bt_mcur') and f - acted_at > 30:
                 if boss and acted_at < 0:
                     self.snap('boss fight')
@@ -174,13 +181,22 @@ class Play:
         if all(d.r16('b_hp', 2 * k) == 0 for k in range(len(self.party()))) or \
                 d.r8('spc_song') == S['SONG_GAMEOVER']:
             raise GameOver(f'party down after battle (b_hp {[d.r16("b_hp", 2 * k) for k in range(4)]}, '
-                           f'song {d.r8("spc_song")})')
+                           f'song {d.r8("spc_song")}, formation {self.form_name()})')
         self.stats['won'] += 1
-        print(f'  battle {self.stats["battles"]} won on {self.n.map_name()} {d.pos()}: '
+        print(f'  battle {self.stats["battles"]} ({self.form_name()}) won on {self.n.map_name()} {d.pos()}: '
               f'lv {[self.lv(m) for m in self.party()]} hp {[self.hp(m) for m in self.party()]}'
               + ('  (boss)' if boss else ''))
         self.n.finish()
         return True
+
+    def form_name(self):
+        """Name of the formation fought last (from tools/data/enemies.py order)."""
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+            import enemies
+            return enemies.FORMATIONS[self.form]['name']
+        except Exception:
+            return str(self.form)
 
     def pick_item(self, item_id):
         """In the battle item list, move the cursor down to item_id (the list

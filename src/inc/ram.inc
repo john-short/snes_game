@@ -143,4 +143,5 @@ spc_song:      .res 2
 .virtual $0120
 oam_size:      .res 2
 oam_x8:        .res 2
+narr_mode:     .res 1     ; 1 = text shown over black after a fadeout (BG3 only lit)
 .endv

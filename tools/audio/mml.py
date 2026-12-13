@@ -87,17 +87,37 @@ class Track:
             ticks += add
         return ticks
 
+    def next_is_tie(self):
+        i = self.pos
+        while i < len(self.text) and (self.text[i].isspace() or self.text[i] == '|'):
+            i += 1
+        return i < len(self.text) and self.text[i] == '^'
+
     def emit_timed(self, code, ticks, tie_code=0xE1):
+        """Emit a note, rest or tie of `ticks`, split into segments of at most
+        127 ticks joined by ties. A note that goes on past one segment (a long
+        note, or one followed by '^') is held: $F3 before it stops the driver
+        gating each segment, $F4 before its last segment gates that one
+        (GOTCHAS: without this a whole note at a slow tempo cut out early)."""
         self.time += ticks
-        first = True
+        segs = []
         while ticks > 0:
-            d = min(ticks, 127)
+            segs.append(min(ticks, 127))
+            ticks -= segs[-1]
+        is_note = 0x80 <= code < 0xE0
+        tied_on = (is_note or code == 0xE1) and self.next_is_tie()
+        for i, d in enumerate(segs):
+            last = i == len(segs) - 1 and not tied_on
+            if is_note and i == 0 and not last:
+                self.out.append(0xF3)
+                self.holding = True
+            if getattr(self, 'holding', False) and last and (i > 0 or code == 0xE1):
+                self.out.append(0xF4)
+                self.holding = False
             if d != self.cur_dur:
                 self.out.append(d)
                 self.cur_dur = d
-            self.out.append(code if first else tie_code)
-            first = False
-            ticks -= d
+            self.out.append(code if i == 0 else tie_code)
 
     def compile(self):
         t = self.text

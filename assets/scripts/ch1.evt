@@ -129,7 +129,7 @@ script b_elder
   text "Old Ennis: Silly story. But look out there, Mira. Something has stopped."
   end
 later:
-  text "Old Ennis: The Abbey bells? Hah. The Sunken Abbey's been under the sea three hundred years.\pThough I suppose... it isn't, any more."
+  text "Old Ennis: The Abbey bells? The Sunken Abbey, out on its rock past Gallow. The sea took its town three hundred years ago.\pOnly the abbey stood. Nobody could get out there but by boat. Though I suppose you could walk it now."
   end
 
 script b_boatman
@@ -191,7 +191,7 @@ script s_bram
 # ---- chapel ----
 script c_keeper
   text "Sister Wren: Don't grieve for the tide, child. The sea has gone home to rest.\pThe Tidewives teach that the lights kept it chained."
-  text "Sister Wren: Now it is free."
+  text "Sister Wren: Now it is free. Mother Sallow has called all of us out to the abbey, to give thanks. I leave today."
   end
 
 script c_mourner

@@ -22,7 +22,7 @@ CONSUMABLES = [
     ('Starwater',     1200, 'full',        0, 'party'),
 ]
 KEY_ITEMS = [
-    "Hob's Journal", 'Abbey Key', 'Admiralty Seal', 'Archive Pass', 'Cell Key',
+    "Hob's Journal", "Ringer's Key", 'Admiralty Seal', 'Archive Pass', 'Cell Key',
     'Ember Shard', 'Frost Shard', 'Gale Shard', 'Mire Shard', 'Glass Shard',
     'Tower Lens', 'Old Chart', 'Brass Whistle',
 ]
@@ -198,7 +198,7 @@ ITEM_DESC = {
     'Storm Jar': 'Lightning strikes all foes.',
     'Starwater': 'Revives and heals the party.',
     "Hob's Journal": "Hob's notes on the lights.",
-    'Abbey Key': 'Opens the Drowned Abbey.',
+    "Ringer's Key": 'Opens the abbey belfry.',
     'Admiralty Seal': 'Proof of Admiralty rank.',
     'Archive Pass': 'Admits you to the Archive.',
     'Cell Key': 'Opens the fort cells.',

@@ -7,10 +7,8 @@ right, toward the party. Each function returns (Canvas, 16-colour palette).
 import math
 
 from painted_ch1 import Paint, _pal, glow_jelly
-from painted_ch2 import recolour, ship_rat
+from painted_ch2 import recolour
 
-abbey_rat = recolour(ship_rat, ['#0e0c10', '#2e2c34', '#46444e', '#625e68', '#827e86', '#a4a0a6',
-                                '#e0dcd8', '#b07a80', '#d4a4a8', '#e8d070', '#c02818', '#7a8a6a', '#4e5a44'])
 abbey_jelly = recolour(glow_jelly, ['#120a1e', '#3a1c5a', '#5c2c8a', '#8a4ab8', '#b884e0', '#e4c8fa',
                                     '#fff4ff', '#3a8a8a', '#70c8c0', '#241040'])
 
@@ -20,12 +18,12 @@ def acolyte():
     """Acolyte: an entranced Tidewife in a kelp-dyed hooded robe, swaying, a
     shell censer swinging on a cord, eyes gone glassy sea-green under the hood."""
     pal = _pal(['#0a0c0c',                                    # 1 outline
-                '#1a2e26', '#24443a', '#33604e', '#4a7e66', '#6a9e80',   # 2-6 robe
+                '#1e1428', '#2e1c3e', '#442a5a', '#5e3c78', '#7a5496',   # 2-6 robe (Tidewife purple)
                 '#c8d8c0',                                   # 7 glint / pale trim
                 '#8a7a62', '#c0ae8a',                        # 8-9 skin, shell
                 '#80f0d0', '#e8fff8',                        # 10-11 glassy eyes
                 '#6a5a3a', '#a08a5a',                        # 12-13 cord, censer
-                '#141e1a'])                                  # 14 hood shadow
+                '#18101e'])                                  # 14 hood shadow
     R = [2, 3, 4, 5, 6]
     p = Paint(48, 64, [R, [8, 9], [12, 13]])
     # robe: a long bell swaying back, hem wet and ragged
@@ -253,9 +251,54 @@ def bellwraith():
     return p.finish(), pal
 
 
+def sexton_beetle():
+    """Sexton Beetle: a carrion beetle the size of a dog, come up out of the
+    drowned graves. Black-green wing cases with two rust bands, a broad
+    shield-shaped head, hooked mandibles, clubbed feelers, six jointed legs."""
+    pal = _pal(['#06080a',                                    # 1 outline
+                '#0e1614', '#18282a', '#24403c', '#386058', '#5a8a7a',   # 2-6 shell
+                '#a8d8c0',                                   # 7 gloss
+                '#5a2410', '#8a3c18', '#c0642a',             # 8-10 rust bands
+                '#2a2420', '#4a4038', '#6e6254',             # 11-13 legs, mandibles
+                '#f0d060', '#e86020'])                       # 14-15 eyes
+    S = [2, 3, 4, 5, 6]
+    L = [11, 12, 13]
+    p = Paint(64, 48, [S, [8, 9, 10], L])
+    # legs first, behind the body: three pairs, jointed, splayed
+    for (hx, hy, kx, ky, fx, fy) in ((22, 30, 14, 36, 8, 44), (30, 32, 26, 40, 22, 46), (38, 31, 42, 40, 40, 46),
+                                     (24, 26, 16, 22, 6, 26), (32, 27, 34, 20, 30, 14), (40, 28, 48, 34, 54, 42)):
+        p.tube([(hx, hy), (kx, ky)], 2.0, 1.6, L)
+        p.tube([(kx, ky), (fx, fy)], 1.6, 1.0, L)
+        p.set(fx, fy, 13)
+    # the wing cases: one long glossy dome, split down the middle
+    p.blob(27, 26, 19, 12, S, rot=-0.08, rim=4, gloss=0.12, flat=0.6)
+    p.line(9, 27, 44, 24, 1)
+    for (x0, x1) in ((14, 19), (28, 33)):                     # two rust bands across the shell
+        for x in range(x0, x1):
+            for y in range(15, 38):
+                if p.get(x, y) in S:
+                    p.set(x, y, 9 if y < 26 else 8)
+                    if y == 16:
+                        p.set(x, y, 10)
+    # the pronotum and head, toward the party
+    p.blob(46, 25, 7, 8, S, rim=4, gloss=0.08)
+    p.blob(53, 26, 5, 5.5, S, rim=4)
+    for ey in (22, 29):
+        p.set(55, ey, 14); p.set(56, ey, 15)
+    # mandibles: two hooked blades
+    p.tube([(56, 23), (61, 21), (62, 25)], 1.6, 0.8, L)
+    p.tube([(56, 29), (61, 31), (62, 27)], 1.6, 0.8, L)
+    # clubbed feelers
+    p.line(54, 21, 58, 12, 12); p.blob(59, 11, 2, 1.6, [8, 9, 10])
+    p.line(53, 20, 52, 11, 12); p.blob(52, 10, 2, 1.6, [8, 9, 10])
+    # grave dirt and a scrap of shroud on the shell
+    p.line(18, 33, 24, 35, 12); p.set(36, 18, 13); p.set(37, 18, 13)
+    return p.finish(), pal
+
+
 PAINTED_CH3 = {
     'robed:tide': acolyte,
-    'rat:grey': abbey_rat,
+    'beetle:sexton': sexton_beetle,
     'imp:bronze': bell_imp,
     'ghost:sea': drowned_monk,
     'knight:barnacle': barnacle_knight,

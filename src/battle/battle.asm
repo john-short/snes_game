@@ -846,6 +846,14 @@ BtLoadObj:
  sta t0
  lda #VRAM_OBJ_TILES + OBJ_DIGIT0 * 16
  jsl VramUploadNow
+ ; heroes' palettes (ids 0-3) into OBJ slots 0-3: the battle draws each hero
+ ; with its sheet's palette id as the slot, but the field hands slots out per
+ ; map, so slots 0-3 hold whatever the last map loaded (GOTCHAS).
+ LPTR SpritePalettes, ptr0
+ lda #128
+ sta t0
+ lda #128
+ jsl PaletteLoad
  LPTR BattleObjPal, ptr0
  lda #64
  sta t0
