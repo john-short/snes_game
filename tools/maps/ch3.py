@@ -56,6 +56,18 @@ def place(m, nm, x, y):
     w, h = tileset_data(m.tileset)['pictures'][nm]
     if all(m.get(x + cx, y + cy) in FLOORS + ('silt',) for cy in range(h) for cx in range(w)):
         pic(m, nm, x, y)
+        return True
+    return False
+
+
+def drifts(m, rnd, n, gap=10):
+    """n painted silt drifts wherever the floor is wide enough, spread apart."""
+    spots = [(nm, x, y) for y in range(0, m.h, 4) for x in range(0, m.w, 4) for nm in ('drift_a', 'drift_b')]
+    rnd.shuffle(spots)
+    done = []
+    for (nm, x, y) in spots:
+        if len(done) < n and all(abs(x - a) + abs(y - b) > gap for a, b in done) and place(m, nm, x, y):
+            done.append((x, y))
 
 
 def face(m, x, y, kind):
@@ -161,8 +173,9 @@ def cloister():
     m.rect(3, 5, 28, 22, 'flag')
     m.rect(15, 27, 3, 3, 'flag')                       # the way out to the court
     floor(m, 5)
-    m.rect(9, 10, 16, 11, 'garden')                    # the garth: dead sea-grass
-    blob(m, rnd, 20, 17, 3, 2, 'silt', on=('garden',))
+    # the garth: paving gone over to a ragged bed of dead sea-grass and a drift
+    place(m, 'garden_bed', 16, 16)
+    place(m, 'drift_a', 12, 12)
     for x in (8, 12, 16, 20, 25):                      # the arcade round the garth
         pic(m, 'pillar', x, 7)
         pic(m, 'pillar', x, 21)
@@ -172,7 +185,7 @@ def cloister():
     m.set(16, 15, 'font')
     for (x, y) in ((11, 12), (22, 12), (11, 18)):
         pic(m, 'tomb', x, y)
-    m.set(22, 18, 'block'); m.set(23, 19, 'rubble')
+    m.set(9, 19, 'block'); m.set(10, 20, 'rubble')
     for x in (10, 23):
         face(m, x, 4, 'window')
     face(m, CLOISTER_CHAPTER[0], 4, 'arch')
@@ -229,6 +242,7 @@ def chapter():
     for x in range(11, 14):
         m.warp(x, 21, 'abbey_cloister', CLOISTER_CHAPTER[0], 5, 'down')
     m.chest(3, 18, 'oil_cask')
+    drifts(m, random.Random(73), 2)               # the sea's silt, painted
     m.write()
 
 
@@ -294,6 +308,7 @@ def refectory():
     m.chest(23, 3, 'gull_feather')
     m.chest(3, 10, 'strong_tonic', 2)
     m.chest(26, 13, 'remedy', 3)
+    drifts(m, random.Random(72), 2)               # the sea's silt, painted
     m.write()
 
 
@@ -363,6 +378,7 @@ def nave():
     for x in range(13, 17):
         m.trigger(x, 34, 'n_acolytes', 'unless NAVE_FOUGHT')
     m.init = 'n_init'
+    drifts(m, random.Random(71), 4)               # the sea's silt, painted
     m.write()
 
 
@@ -425,8 +441,7 @@ def crypt():
     m.rect(15, 29, 6, 2, 'flag')                       # the vault stair landing
     floor(m, 9)
     # silt and standing water: the crypt held the sea until the bells rang
-    for (x, y, rx, ry) in ((5, 18, 1.2, 3), (34, 20, 1.2, 3), (12, 27, 3, 1), (26, 10, 3, 1), (10, 10, 2, 1)):
-        blob(m, rnd, x, y, rx, ry, 'silt')
+    drifts(m, rnd, 5)
     for (x, y) in ((6, 10), (14, 10), (29, 10), (8, 27), (27, 27), (5, 23), (34, 14), (22, 27), (15, 17),
                    (24, 18), (31, 9), (18, 6)):
         m.set(x, y, 'puddle')
