@@ -242,10 +242,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   Hob's letter and says what she thinks of it.
 - M3: Fort Corvane is named once in Ch4 (the dispatch); Ambry says "the Admiral's guest"; Osk no longer repeats
   "The Admiral himself".
-- M4 Corvane on screen: a scene in Durrow's office after Teo's rescue (Corvane + the lieutenant, spawned).
-  **Map change wanted**: the plan stages it on Gallow's quay with his launch on runners and the confiscated lamps;
-  that needs a launch prop and actor positions in tools/maps/ch2.py (owned by the graphics thread), so it is in the
-  office for now.
+- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (`launch` picture, ts_port), Corvane, the lieutenant and Durrow spawned as actors 13-15 (11-12 are Gallow's chests).
 - M5 Osk: answers Bessa ("Don't like not knowing"); "My elders took that coin" in the crypt; Wren's Varrin ferry.
 - Minors: m2 "forty years" trimmed; m3 who calls Mira what; m4 "Father" only; m5 style sheet in CONTENT.md; m6 the
   filed Proctors climb out of the Engine; m7 the pilgrim sailed over the road; m8 the journal says Mawline; m9 Corin

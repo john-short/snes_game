@@ -575,6 +575,43 @@ def gristle():
 SHUTB = [COPPER[0], COPPER[1]]
 
 
+def launch():
+    """The Admiralty launch hauled up the mud on runners, piled with the
+    harbour lamps it has collected (brass, iron cages, glass). 4x2, palette 5."""
+    W, Hh = 64, 32
+    c = Canvas(W, Hh)
+    r = random.Random(41)
+    # runners: two skids under the hull, ends turned up
+    for y0 in (27, 30):
+        c.hline(4, y0, 56, WOOD[0]); c.hline(4, y0 - 1, 56, WOOD[2])
+        c.set(3, y0 - 2, WOOD[2]); c.set(60, y0 - 2, WOOD[2])
+    # hull: a long rounded boat seen from the side and a little above
+    for x in range(5, 59):
+        t = (x - 32) / 27
+        top = int(13 + 3 * t ** 2)
+        bot = int(27 - 4 * t ** 6)
+        for y in range(top, bot):
+            u = (y - top) / max(1, bot - top)
+            k = 4 if u < 0.12 else 3 if u < 0.45 else 2 if u < 0.8 else 1
+            c.set(x, y, WOOD[k])
+        if bot - 5 > top + 2:
+            c.set(x, top + 3, RED[1]); c.set(x, top + 4, RED[0])        # navy-red gunwale band
+        c.set(x, top, X_OUT)
+    for x in range(8, 57, 6):                                           # strakes and thole pins
+        c.vline(x, 14 + int(3 * ((x - 32) / 27) ** 2) - 2, 2, WOOD[3])
+    # the pile of lamps inside, heaped above the gunwale
+    for (lx, ly) in ((14, 9), (20, 7), (26, 8), (32, 5), (38, 7), (44, 8), (50, 10), (23, 2), (35, 0), (29, 3), (41, 3)):
+        lx += r.randint(-1, 1)
+        c.rect(lx, ly + 1, 5, 6, X_OUT)
+        c.rect(lx + 1, ly + 2, 3, 4, COPPER[0] if r.random() < 0.5 else XIRON)
+        c.set(lx + 1, ly + 2, NAMEW); c.set(lx + 2, ly + 3, SAIL[0])      # glass glint
+        c.hline(lx, ly, 5, COPPER[1]); c.set(lx + 2, ly - 1, XIRON)        # cap and ring
+    c.line(6, 14, 1, 22, ROPE)                                          # haul rope
+    c.outline(X_OUT)
+    K.drop_shadow(c, None, X_OUT)
+    return c, ['####', '####']
+
+
 def notice_board():
     """The Admiralty notice board: navy-painted frame, gold crest, posted bills
     (one new and crisp with a red seal). 2x2, read from below."""
@@ -811,6 +848,8 @@ def build_port(outdir=None):
     ts.add_picture('brig', c, attrs=att, base='mud')
     c, att = gristle()
     ts.add_picture('gristle', c, attrs=att, base='mud')
+    c, att = launch()
+    ts.add_picture('launch', c, attrs=att, base='mud')
 
     if outdir:
         ts.build(outdir)

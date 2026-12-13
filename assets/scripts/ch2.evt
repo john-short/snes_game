@@ -113,6 +113,42 @@ go:
 # Port Gallow
 # ===========================================================================
 script g_init
+  ifnot DURROW_THANKS -> done
+  if CORVANE_MET -> done
+  setflag CORVANE_MET
+  spawn 13 corvane 23 28 up
+  spawn 14 tamsin 22 27 right
+  spawn 15 officer 26 26 left
+  fadein
+  wait 20
+  text "Down on the dry harbour floor, marines are hauling a launch up the mud on runners. It is piled high with lanterns: the harbour lamps, the ships' lamps, even the chandler's window lamp."
+  move 13 up2
+  text "A tall grey man in an admiral's coat walks over from the launch, salt dried white on his cuffs. The lieutenant from the square stays by the boat."
+  text "Admiral: Captain Durrow. Your harbour lamps were to be surrendered yesterday. I count none."
+  text "Durrow: Then count again, Admiral. The sea took them when it left."
+  text "Admiral: The sea took nothing, Captain. The sea is the one thing in this business that has done exactly as it was told."
+  face 13 down
+  text "He turns to go, and his eye falls on Mira's collar, on the lantern pin. He stops for half a breath."
+  face 13 right
+  text "Admiral: ...Where did you get that?"
+  text "Mira: It was my mother's."
+  text "Admiral: Was it."
+  text "For a moment he looks very tired. Then he looks at Durrow instead."
+  text "Admiral: Count the stars tonight, Captain. Then count them again next month. Then tell me which you would rather keep: your tide, or your sky."
+  move 13 down2
+  hide 13
+  text "The lieutenant lingers, looking anywhere but at Mira. Then she follows him to the launch."
+  move 14 down2
+  hide 14
+  text "Osk: That was Corvane. The Admiral himself."
+  text "Mira: Corvane. Like the fort on Teo's page."
+  text "Durrow: He's been through every port this week. Takes the lamps, the oil and the wicks, and leaves a very polite receipt."
+  text "Mira: He knew Mother's pin. How would an admiral know a keeper's pin?"
+  text "Osk: Sad men with cannons. My least favourite kind."
+  text "Durrow: The Mawline's due east of the harbour stair. Go before he thinks to ask your names."
+  face 15 up
+  hide 15
+done:
   end
 
 script g_notice
@@ -277,32 +313,10 @@ thanks:
   give strong_tonic 3
   sfx chest
   text "Received 3 Strong Tonics."
-  text "Boots on the stair outside. Durrow's face closes like a shutter."
-  spawn 6 corvane 6 10 up
-  move 6 up3
-  spawn 7 tamsin 6 10 up
-  text "A tall grey man in an admiral's blue comes in out of the glare, salt dried white on his cuffs. The lieutenant from the quay follows and waits by the door."
-  text "Through the window, marines are hauling a launch up the mud on runners. It is piled with lanterns."
-  text "Admiral: Captain Durrow. Your harbour lamps were to be surrendered yesterday. I count none."
-  text "Durrow: Then count again, Admiral. The sea took them when it left."
-  text "Admiral: The sea took nothing, Captain. The sea is the one thing in this business that has done exactly as it was told."
-  face 6 right
-  text "He turns to go, and his eye falls on Mira's collar, on the lantern pin. He stops for half a breath."
-  text "Admiral: ...Where did you get that?"
-  text "Mira: It was my mother's."
-  text "Admiral: Was it."
-  text "For a moment he looks very tired. Then he looks at Durrow instead."
-  text "Admiral: Count the stars tonight, Captain. Then count them again next month. Then tell me which you would rather keep: your tide, or your sky."
-  move 6 down3
-  hide 6
-  text "The lieutenant lingers, looking anywhere but at Mira. Then she follows him out."
-  hide 7
-  text "Osk: That was Corvane. The Admiral himself."
-  text "Mira: Corvane. Like the fort on Teo's page."
-  text "Durrow: He's been through every port this week. Takes the lamps, the oil and the wicks, and leaves a very polite receipt."
-  text "Mira: He knew Mother's pin. How would an admiral know a keeper's pin?"
-  text "Osk: Sad men with cannons. My least favourite kind."
-  end
+  text "Shouting down on the quay, and the scrape of something heavy on mud. Durrow looks out of the window, and his face closes like a shutter."
+  text "Durrow: Him again. Come and see. And keep your mouths shut, the pair of you."
+  fadeout
+  warp gallow 24 26 left
 after:
   text "Durrow: The Mawline's due east of the harbour stair. Watch the current."
   end

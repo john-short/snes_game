@@ -294,6 +294,7 @@ def gallow():
         m.set(x, 24, 'quay_face2'); m.set(x, 25, 'ring_face')
     pic(m, 'brig', 28, 26)
     pic(m, 'gristle', 2, 29)
+    pic(m, 'launch', 18, 26)                             # the Admiralty launch, piled with lamps
     DOORS['gristle'] = door_of(m, 'gristle', 2, 29)
     for (x, y, t) in ((17, 28, 'wreckage'), (21, 32, 'lobsterpot'), (40, 31, 'anchor'), (12, 34, 'wreckage'),
                       (27, 34, 'lobsterpot'), (45, 28, 'wreckage'), (1, 35, 'anchor'), (38, 35, 'lobsterpot')):

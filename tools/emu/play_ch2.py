@@ -205,8 +205,11 @@ try:
     if n.map_name() != 'gallow_office':
         raise GameOver('Teo scene did not end in the harbourmaster office')
     go(8, 6); n.talk('up', 1, 50); n.finish()
-    snap('durrow')
-    warp_to(6, 10, 'gallow', 'down')
+    for _ in range(6):                       # Durrow, then Corvane on the quay (gallow's init)
+        d.wait(60); n.finish()
+    if n.map_name() != 'gallow':
+        raise GameOver('Durrow scene did not move to the quay')
+    snap('corvane on the quay')
     # ---- the Mawline ----
     warp_to(24, 37, 'flats', 'down')
     go(69, 30); n.finish(); d.wait(30); n.finish()

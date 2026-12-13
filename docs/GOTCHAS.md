@@ -32,6 +32,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Field RAM ends at `$0E00` and script RAM at `$1000`. `.assert`s catch overflows.
 
 ## Field and script traps
+- Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them (Gallow: NPCs 1-10, chests 11-12, so its quay scene uses 13-15), or `hide` makes a chest vanish.
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
 - Script names are global across all `.evt` files: a second `g_init` fails the build with "symbol redefined". Prefix a chapter's scripts (ch4 uses `v_`, `vi_`, `vs_`, `a1_`, `r_`, `ag_`, `x_`).
