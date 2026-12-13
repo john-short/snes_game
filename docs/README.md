@@ -14,6 +14,7 @@ the code wins: fix the doc.
 | [GOTCHAS.md](GOTCHAS.md) | Before writing 65816 code or content. These are the conventions and the traps we hit |
 | [STATUS.md](STATUS.md) | You want to know what works, what's left, and which fixes came from which review |
 | [DESIGN.md](DESIGN.md) | Story, characters, world, systems design, credits rule |
+| [PLAN_CH5-8.md](PLAN_CH5-8.md) | You build Chapters 5-8, side content or the Ch1-4 depth pass: story canon decisions, character arcs, maps, puzzles, encounters, bosses, the world map, the hours and words budget, build order |
 | [CONTENT.md](CONTENT.md) | The production list: every chapter's maps, events, tilesets and songs |
 | [reviews/](reviews/) | Past review rounds (findings and fix status) |
 

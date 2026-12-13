@@ -235,8 +235,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   world map that floods at the ending (Ch6/8), #9 Mode 7 clock-face final boss.
 
 ## Not started
-- Chapters 5-8 (maps, tilesets, scripts and music).
+- Chapters 5-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
 - Ending and credits.
+
+## Next: measure real play time (PLAN_CH5-8.md milestone 0, do before Chapter 5)
+The ~18-23 min figure for Ch1-4 is bot field time only: the play clock stops
+in battles and the bots skip every text box. A rough human estimate is ~3 h.
+To replace the guess with a measurement:
+- Make the play-time counter tick in battles and menus (all but title, pause, game over).
+- Add `tools/emu/hours.py`: per chapter, from the play_chN.py runs, report field
+  frames, battle frames, fight count, text characters shown, words of dialogue,
+  and the estimate `2.0 x field + 1.3 x battle + chars / 15 s + 60 s per puzzle`.
+- Put the resulting table here after every chapter, and have one reviewer per
+  chapter play with text on and report wall-clock time.
 
 ## Testing tools
 - `LS_START=map,x,y,dir python3 tools/build.py` starts a new game anywhere;
