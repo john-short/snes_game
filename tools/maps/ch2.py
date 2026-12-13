@@ -19,15 +19,16 @@ MUDS = ('mud', 'mud_b', 'mud_c', 'mud_flat') + tuple(f'mud{v}{qx}{qy}' for v in 
 
 
 def mud_pattern(m, seed=5):
-    """Lay the seabed ground as 2x2-cell blocks of the 32-px mud texture, each
-    block one of its four flips (by noise), so cracks cross cell edges and no
-    16- or 32-px period shows. Call last, after everything else is placed."""
-    nz = value_noise(m.w // 2 + 2, m.h // 2 + 2, 2, seed=seed, wrap=False)
+    """Lay the seabed ground: one 64-px tileable mud texture (its crack
+    network joins across cells) laid continuously in 4x4-cell blocks
+    (ts_seabed.mud64_tex). `seed` shifts the block origin per map. Call last,
+    after everything else is placed."""
+    ox, oy = seed % 4, (seed // 4) % 4
     for y in range(m.h):
         for x in range(m.w):
             if m.get(x, y) in MUDS:
-                v = int(nz[y // 2][x // 2] * 4.0) % 4
-                qx, qy = x % 2, y % 2
+                bx, by = (x + ox) % 4, (y + oy) % 4
+                v, qx, qy = (by // 2) * 2 + bx // 2, bx % 2, by % 2
                 m.set(x, y, 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}')
 
 
@@ -170,6 +171,17 @@ def flats():
     m.rect(cx - 2, 0, 5, cy, 'isle')                     # solid rock around the cave mouth
     m.set(cx, cy - 2, 'cave_mouth2'); m.set(cx, cy - 1, 'cave_mouth')
     m.rect(cx - 1, cy, 3, 2, 'mud_flat')
+    # Port Gallow's south-west cliff: one long 45-degree wall running down to
+    # the quay steps (its slanted face shows, mapc.diagonal_faces), then a
+    # straight south face that the steps cut into; replaces the ellipse's
+    # blocky stair of short faces (art-r3 F5)
+    for x in range(44, 65):
+        b = min(gy - 1, x - 49)                          # last plateau row in this column
+        for y in range(0, gy + 2):
+            if y <= b:
+                m.set(x, y, 'isle')
+            elif m.get(x, y) == 'isle':
+                m.set(x, y, 'mud')
     m.rect(gx - 2, 0, 5, gy, 'isle')
     m.set(gx, gy - 2, 'steps2'); m.set(gx, gy - 1, 'steps')
     m.rect(gx - 1, gy, 3, 2, 'mud_flat')
@@ -211,8 +223,8 @@ def flats():
                        ('islet_b', (61, 24))):
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
-    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_b', (14, 21)), ('salt_a', (47, 28)), ('salt_b', (57, 47)),
-                       ('wetp_a', (19, 34)), ('wetp_b', (13, 30)), ('wetp_a', (24, 52)), ('wetp_b', (35, 33))):
+    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28)), ('salt_a', (57, 47)),
+                       ('wetp_a', (19, 34)), ('wetp_a', (13, 30)), ('wetp_a', (24, 52)), ('wetp_a', (35, 33))):
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
     for nm, (x, y) in (('pond_a', (16, 31)), ('pond_b', (32, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
@@ -222,11 +234,14 @@ def flats():
 
     # ---- the trail: cave mouth -> Gallow steps, branching south to the hollow ----
     TR = MUDS + ('wet', 'salt', 'kelp')
-    # straight and 45-degree runs only (2x2 brush): every edge is a straight run or a clean diagonal
-    m.runs((cx, cy), [(3, 0, 1), (2, 1, 1), (4, 1, 0), (2, 1, -1), (9, 1, 0), (2, 1, -1), (9, 1, 0), (2, 1, 1),
-                      (6, 1, 0), (3, 1, -1), (8, 1, 0), (2, 1, -1), (3, 1, 0)], 'trail', on=TR)
-    m.runs((36, 16), [(3, 0, 1), (2, 1, 1), (5, 0, 1), (2, -1, 1), (8, 0, 1)], 'trail', on=TR)
-    m.runs((gx - 1, gy + 1), [(3, 0, 1)], 'trail', on=TR)
+    # a worn footpath: straight, 45-degree and shallow 2:1 runs (2x2 brush; the
+    # trail's soft, kerbless edge turns the 2:1 steps into a gentle wobble),
+    # ending at the foot of the Gallow steps
+    m.runs((cx, cy), [(3, 0, 1), (2, 1, 1), (3, 1, 0), (1, 1, -1), (2, 1, 0), (1, 1, -1), (8, 1, 0),
+                      (2, 1, -1), (5, 1, 0), (1, 1, 1), (2, 1, 0), (1, 1, 1), (4, 1, 0), (2, 1, 0),
+                      (1, 1, -1), (2, 1, 0), (1, 1, -1), (1, 1, 0), (1, 1, -1), (8, 1, 0),
+                      (1, 1, -1), (1, 1, 0), (1, 1, -1), (2, 1, 0)], 'trail', on=TR)
+    m.runs((36, 16), [(3, 0, 1), (1, 1, 1), (1, 0, 1), (1, 1, 1), (5, 0, 1), (2, -1, 1), (8, 0, 1)], 'trail', on=TR)
 
     # ---- landmarks ----
     pic(m, 'whale', 24, 34)

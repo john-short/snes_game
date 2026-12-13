@@ -138,3 +138,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   played 2+ octaves from its pitch sounds wrong (slowed attack and vibrato). Pick the source note near the middle
   of the part's range. ARAM sample space ends at `$C800`: a bigger sample means a lower storage rate
   (raise k) or a shorter attack elsewhere.
+- Colour math only touches OBJ palettes 4-7. Field sprite slots are mapped n XOR 4 (SprPalSlot) so the leader is shaded
+  by cloud shadows and darkness; any new code that writes field OBJ palettes must use the same mapping.
+- A seamless texture bigger than 32 px costs 4 tiles per 16-px cell with no flip savings (the 64-px mud is 64 tiles,
+  the old 32-px flipped block was 16). Check the tileset count before widening a ground texture.

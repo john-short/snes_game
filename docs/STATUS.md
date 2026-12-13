@@ -328,7 +328,13 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Wreck Hollow's 45-degree inner walls now have slanted cliff faces (no more 16-px teeth or blocky shadows); east-facing
   island edges get a 4-px shaded side wall. The west isle's east edge below the cave is now a row of buttresses with
   slanted faces (varied run lengths, ch2.py after tidy()). Seabed tileset is at 1024 tiles (face variants @1 kept for '' and '_r' only).
-- Still open from flats-r1: 2:1 and 1:2 slope pieces, stamps from
+- Art review r3 Flats fixes: cloud shadows taper top and bottom (clouds.py scans the discs' full height) with a
+  cooler subtract (R6 G5 B3); field sprites in palettes 4-7 so the party is shaded too. Mud is one 64-px tileable
+  block with a connected two-weight crack network (`mud64_tex`, laid continuously by `mud_pattern`); salt_b and
+  wetp_b dropped from the Flats set to pay for it (1011/1024 tiles). West isle is one zigzag coast; Wreck Hollow is a
+  funnel with long slanted walls; Gallow's south-west cliff is one long slanted wall into the steps. Trail edge is
+  soft and kerbless, with 2:1 runs, and ends at the foot of the steps.
+- Still open from flats-r1/r3: true 2:1 and 1:2 slope pieces, kelp jitter, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave: passages carved as 45-degree legs (ch1.py carve, one cell wider on diagonals) with slanted rock faces

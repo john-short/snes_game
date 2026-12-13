@@ -42,10 +42,12 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    cell by position. A face metatile may also have `<face>@1`, `@2` variants (ts_seabed `isle_face`), picked per column.
    Each variant costs tiles: use `variants=1` on a tight tileset.
    **Slanted cliff faces:** a faced terrain with `<t>_dl1..3` metatiles (ts_seabed `isle_diag`: three pieces that
-   repeat along a 45-degree wall, the straight face's texture sampled by along/depth) gets them on staircases of two or
+   repeat along a 45-degree wall, the straight face's texture sampled by column/depth, so cracks stay upright) gets them on staircases of two or
    more steps (`mapc.diagonal_faces`); `dl` = wall running down-left (open to the right), `dr` = its mirror (flips
    cost no tiles). `artkit.diag_faces(face32, top, ground)` makes the three pieces from any two-cell face (used for
-   cave rock, where ground=None leaves the floor showing through an overlay). `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
+   cave rock, where ground=None leaves the floor showing through an overlay). The auto-tiler treats `<t>_dl*`/`<t>_dr*`
+   cells as the plateau itself, so the plateau beside a slanted wall stays interior (no rim staircase). For a long
+   coast, zigzag down-left runs (faces show) with down-right runs (lip only) and short bays (ch2.py west isle). `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
 3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
    that follows the boundary instead of filling the square cell corner. When the rim or the water is in another palette than
    the ground, build the pieces with the real ground outside and call `ts.unify(canvases, 7)`: every 8x8 tile that mixes

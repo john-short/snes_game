@@ -130,7 +130,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16`). Maps are RLE-compressed.
   BG1 and BG2 maps are 64x32 tiles, streamed a column or row at a time as the camera moves (`StreamMap`).
 - Actors: 16 slots, actor 0 = player. 16x24 sprite frames (192 bytes) are DMA'd when the shown frame changes.
-  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots).
+  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
+  palette n XOR 4, so the first four (the leader and early NPCs) are in palettes 4-7, which colour math affects:
+  cloud shadows, night and darkness shade them like the ground.
   NPC movement types: still, wander, pace_h, pace_v, face.
 - Event-script VM (field/script.asm): bytecode with a jump table `ScrOps`. Scripts run to completion
   while the field keeps animating (`ScriptFrame`). Ops are listed in TOOLCHAIN.md under scriptc.
