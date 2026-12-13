@@ -183,6 +183,10 @@ try:
         go(x, y); p.talk_through(f)
     warp_to(1, 6, 'archive_3', 'left')
     shrine(26, 23)
+    # the Index Engine is a coin flip for the bot at L20/20/19 (any change to battle
+    # timing reshuffles the RNG): one more level each makes the chain robust
+    home_at(26, 23)
+    grind((20, 20), (5, 20), (26, 23), 21)
     shrine(26, 23)
     p.home = None
     warp_to(16, 3, 'archive_top', 'up')

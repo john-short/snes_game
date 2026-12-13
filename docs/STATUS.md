@@ -305,6 +305,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   rowboat on its side, old mooring posts, the lighthouse lamp dark.
 - bsnes: the HDMA colour-0 sky and the parallax table match snes9x pixel for pixel (flats and cave fights; the
   only difference is bsnes's own colour curve, a fixed per-channel mapping).
+- play_ch4 now grinds to L21 in the Orrery Gallery before the Index Engine: at L20/20/19 the boss was a coin
+  flip for the bot, and any change to battle timing (here, smaller backdrop uploads) reshuffled the RNG and lost it.
 - Still open from the review: palette-cycle life (candle flicker, glints, motes), battle-entry dolly and hit
   punch, crypt repetition and water line, abbey focal point, road midground, field-vs-battle palette matches,
   gallow/veil maps still `ENC_NONE` (map files belong to the map builder).
