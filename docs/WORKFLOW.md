@@ -27,7 +27,9 @@ Run play_ch1 .. play_ch4 after any change to the field, battle, scripts, maps or
 
 ## Emulator harness (tools/emu/)
 - Cores: libretro snes9x and bsnes, built in `/home/user/ext` (`make` in `ext/snes9x/libretro`; `make target=libretro` in `ext/bsnes`).
-  Pick one with `SNES_CORE=snes9x|bsnes`. A fresh container needs them rebuilt.
+  Pick one with `SNES_CORE=snes9x|bsnes`. A fresh container needs them rebuilt:
+  `git clone https://github.com/snes9xgit/snes9x /home/user/ext/snes9x && make -C /home/user/ext/snes9x/libretro` (about 1 min);
+  bsnes from `https://github.com/bsnes-emu/bsnes` (`make -C bsnes target=libretro`).
 - `emu.py`: `Emulator(rom)`, `.run(frames)`, `.set_buttons(...)`, `.press()`, `.screenshot(path, scale)`, `.wram[...]`, `.read16()`, `.save_wav()`.
   There's also a CLI for quick shots and WAV capture.
 - `drive.py`: `Driver` with `r8/r16(sym)` (WRAM by symbol name from `build/lantern.sym`), `pos()`, `tap(button)`, `step(dir, n)`, `face`, `shot`.
@@ -35,6 +37,10 @@ Run play_ch1 .. play_ch4 after any change to the field, battle, scripts, maps or
   Nav knows the map source, not runtime changes like copytile: mark opened cells passable in `n.grid(map)` (`Play.open_cells`).
   Paths never cross a warp cell unless it is the target (so walking past a stair doesn't change maps).
 - `playkit.py`: `Play` wraps a Driver/Nav with the party battle policy (Mend, tonics, Glimmer, Undertow; no Arts when silenced), `go` (fights on the way, `careful` retreats), `warp_to`, `talk_through`, `open_cells`, `snap`, `report`, and `home` (a callable that walks to a healing spot whenever someone drops under `home_pct`). `ensure_state`/`save_state` chain chapter scripts by ROM hash.
+- The bots never use items in the field. playkit auto-equips the best gear before each fight. play_ch2 still grinds near Gallow
+  to L7 before the Halvard; play_ch3 (since revision 1) and play_ch4's route do not grind except play_ch4's archive top-up.
+- Songs: `python3 tools/audio/song_report.py [names]` renders each through the emulator and prints dBFS, silences and
+  loudness per 4 s. We can't listen, so check every new song with it (field about -18, battle and boss about +5 dB).
 - `Emulator.save_state()` / `load_state(bytes)` snapshot the whole machine; a state only works with the ROM it was made on.
 - **bsnes gives no WRAM access**: drive it with taps and screenshots only. Use it to check accuracy (save/load, timing); use snes9x for scripted runs.
 - Look at screenshots yourself: a passing script doesn't prove the screen looks right.

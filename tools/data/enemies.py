@@ -257,7 +257,7 @@ FORMATIONS = [
     F('crypt2', ['Barnacle Knight', 'Sexton Beetle', 'Sexton Beetle']),
     F('scribes', ['Drowned Monk', 'Drowned Monk']),   # the scriptorium key
     F('belfry_imps', ['Bell Imp', 'Bell Imp', 'Bell Imp']),          # a wrong bell
-    F('bellwraith', ['Bellwraith'], boss=True),
+    F('bellwraith', ['Bellwraith'], boss=True, song='bellwraith'),
     F('arch1', ['Inkling', 'Inkling', 'Inkling']),
     F('arch2', ['Book Moth', 'Book Moth']),
     F('arch3', ['Proctor', 'Proctor']),

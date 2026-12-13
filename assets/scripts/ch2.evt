@@ -66,9 +66,18 @@ script f_mawline
   text "As the water draws back, flat stones rise out of the dark: a path, laid by hand, worn smooth by a thousand bare feet."
   text "Mira: Stepping stones! They were there the whole time?"
   text "Osk: Varrin laid them three hundred years ago. Nobody else ever looked down long enough to see them."
-  text "Osk: The Abbey's a day's walk east. I'll take you that far. After that... I want a look at that abbey myself."
+  text "Osk: The Abbey's a day's walk east, on its rock. I'll take you that far. After that... I want a look at that abbey myself."
   setflag MAWLINE
   hide 6
+done:
+  end
+
+script f_bank
+  if MAWLINE -> done
+  if BANK_HINT -> done
+  setflag BANK_HINT
+  text "The Mawline: a crack in the sea floor, wide as a river and black as ink. Nothing crosses it here."
+  text "Osk: Not here. Follow the bank to the stone cairn. That's where my people crossed."
 done:
   end
 

@@ -1,30 +1,41 @@
 #title The Crypt
 ; Under the abbey. D minor, very slow 4/4. A distant choir, cello and pad in
-; the dark, a timpani heartbeat, water dripping off bronze.
+; the dark, a timpani heartbeat, water dripping off bronze. Intro 1 bar
+; (heartbeat), A 16 (the drone), B 8 (the sea gate: strings sing over G minor,
+; half-cadence on A back into the drone). ~107 s loop.
 #tempo 54
 #echo 7 80 48
 #ch 1
-@choir v44 p8 o4 l1 E1
+@choir v54 p8 o4 l1 E1
 r
 L
 d c+ d f e d c+ c+ d f g f e c+ d d
+d d f f f d e c+
 #ch 2
-@cello v74 p10 o2 l1
-r
+@cello v88 p10 o2 l1
+d
 L
 d d d d c c c+ c+ b- b- g g a a d d
+g g d d < b- > g a a
 #ch 3
-@timpani v50 p9 o2 l8
-r1
+@timpani v58 p9 o2 l8
+d r d r r2
 L
-[ d r d r r2 ]16
+[ d r d r r2 ]24
 #ch 4
-@bell v28 p15 o6 l8 E1
+@bell v34 p15 o6 l8 E1
 r1
 L
-[ r2 a r r4 | r1 | r4 d r r2 | r1 ]4
+[ r2 a r r4 | r1 | r4 d r r2 | r1 ]6
 #ch 5
-@pad v30 p5 o3 l1 E1
+@pad v36 p5 o3 l1 E1
 r
 L
 f f f a g f e e f a b- a g e f f
+b- b- a a d b- c+ c+
+#ch 6
+@strings v40 p13 o4 l1 E1
+r
+L
+r r r r r r r r r r r r r r r r
+g2 b-2 | a2 g2 | f2 a2 | d1 | f2 d2 | g2 b-2 | a2 g+2 | a1 |

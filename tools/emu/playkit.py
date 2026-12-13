@@ -59,7 +59,8 @@ class Play:
     def __init__(self, d, n):
         self.d, self.n, self.S = d, n, d.sym
         S = self.S
-        self.FIGHT = {S['SONG_BATTLE'], S['SONG_BOSS']}
+        self.BOSS_SONGS = {S['SONG_BOSS'], S['SONG_BELLWRAITH']}   # a formation may name its own song
+        self.FIGHT = {S['SONG_BATTLE']} | self.BOSS_SONGS
         self.stats = {'battles': 0, 'won': 0, 'tonics': 0, 'inn': 0, 'mend': 0}
         self.shots = []
         self.t0 = time.time()
@@ -136,7 +137,7 @@ class Play:
         d, S = self.d, self.S
         self.auto_equip()
         self.stats['battles'] += 1
-        boss = d.r8('spc_song') == S['SONG_BOSS']
+        boss = d.r8('spc_song') in self.BOSS_SONGS
         try:
             self.form = d.r16('bt_form')
         except Exception:

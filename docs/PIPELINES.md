@@ -58,7 +58,9 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
    Use `#def` macros for repeated figures and `L` for the loop point. Every channel must loop at the same length.
 2. It becomes `SONG_<NAME>` automatically. Set it as a map's `music=`, or play it with `music <name>` in a script.
-3. Listen to it: capture a WAV with `tools/emu/emu.py --wav`, and check the mix and the loop seam.
+3. Measure it: `python3 tools/audio/song_report.py <name>` (levels, silence, intro). Aim for field songs near -18 dBFS and
+   fights about 5 dB louder; give field songs an intro and B/C sections (loops of 1-2 min). WAVs: `--wav DIR`.
+4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
 4. Songs must fit in ARAM `$A000-$BFFF` (8 KB each).
 
 ## A sound effect

@@ -13,8 +13,11 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.
-- Sound driver with synthesized instrument set; SFX. Songs: title theme, battle,
-  boss, victory, game over (plus a test song).
+- Sound driver with synthesized instrument set; SFX. 18 songs plus a test song
+  (`assets/audio/songs/`): title, home, village, lighthouse, cave, flats, port,
+  wreck, camp, abbey, crypt, veil, archive, battle, boss, bellwraith, victory,
+  game over. Field loops run 75-116 s for the reworked Ch2-3 songs.
+  `tools/audio/song_report.py` renders and measures them (levels, silences).
 - Field engine: map loading, metatiles with auto-tiling, scrolling, player walking,
   NPC movement, sign and NPC dialogue, yes/no choices, random encounters.
 - Battle engine: 4-member party vs up to 4 enemies, Fight/Arts/Item/Guard/Run,
@@ -69,8 +72,9 @@ that reviewers should look at. It is a work in progress, not a final report.
   timpani heartbeat, dripping bells). New SFX `rumble`.
 - Lantern shrines (heal + save) in the Halvard: the breach room and before the hold.
 - `tools/emu/play_ch2.py` continues from the end of Chapter 1 (state saved by
-  play_ch1.py) and plays to the end of Chapter 2. Last run: L6 -> L10, 29
-  fights, 5 inn rests, Bilge Queen beaten at L9/L9, Mawline crossed.
+  play_ch1.py) and plays to the end of Chapter 2. Runs vary: 24-29 fights and
+  3-6 inn rests. The script still grinds near Gallow to L7 before the Halvard.
+  Last run (revision 1): L6 -> L10, 26 fights, 3 inns, Bilge Queen beaten at L9.
 - Balance (balance.py + the playthrough): flats are survivable solo at L6 on
   the trail and comfortable for two at L7; the Halvard at L8-9; Bilge Queen
   86% at L7 and 96% at L8 for two (simulator, no Mend).
@@ -108,10 +112,10 @@ that reviewers should look at. It is a work in progress, not a final report.
   D minor: distant choir, cello, timpani heartbeat, dripping bell). New SFX
   `bell`. New shop `abbey` (Tidewife trader).
 - `tools/emu/play_ch3.py` (shared helpers in `tools/emu/playkit.py`) continues
-  from the end of Chapter 2. Last run: L10 -> L14, 28 fights, Bellwraith beaten
-  at L13 with Osk on 9 HP and no tonics left; about 10 min of scripted play.
-- Balance: abbey groups 66-86% HP left per fight for two at L11 (simulator);
-  Bellwraith about 80% at L13 with 4 tonics (simulator).
+  from the end of Chapter 2. Since revision 1 it does NOT grind: it walks the
+  route once (every room, both optional rooms). Last run: L10 -> L15, 40
+  fights, Bellwraith beaten at L14 with Mira on 83/202, Osk on 91/280.
+  (Round-1 reviewer runs of the old build: 2 wins in 4 at L13.)
 
 ## Chapter 4: Veil and the Archive Tower (first pass, built Dec 13)
 - New tileset `veil` (tools/art/ts_veil.py): pale setts, checkered marble with
@@ -164,6 +168,41 @@ that reviewers should look at. It is a work in progress, not a final report.
   joined). Last run: L14 -> L19, 31 fights, Ambry beaten at L14 (Mira went
   down), puzzles solved, Index Engine beaten at L19 with no tonics left; about
   3.4 min of scripted play (text skipped).
+
+## Revision round 1: Chapters 2-3 (review /mnt/project-files/reviews/ch2-3-r1/)
+- C2 Osk's battle colours: battle and menus load hero palettes 0-3 into OBJ slots 0-3.
+- C1/M8 story: one chronology. The town below the abbey drowned 300 years
+  ago; the abbey on its rock stood. A month ago Varrin boats brought sealed
+  crates under a writ the Abbess signed (Osk's clan rowed them; he admits it
+  in the crypt). Hob reached the abbey the night of day 1; Mira and Osk on day
+  3. Ch1/Ch2 lines changed to match (Old Ennis, Wren, Teo, Osk at Durrow).
+- C3 balance: lamps before every boss and in the belfry; acolytes are
+  scene-only; the belfry has only its wrong-bell fights; poison ticks once a
+  round at 1/16 max HP (an X clobber made it tick repeatedly); Weak is x3/4
+  attack (was x1/2); no random fight on the step after a scripted one.
+- M3 bell puzzle: four bells (great, treble, mid, cracked) rung from ropes;
+  the hymn hints by voice ("deepest... brightest... the voice between"); the
+  cracked bell is always wrong. M6: `belfry` backdrop; crypt floor wet flags.
+- M7 sprites: the Abbess (grey and white, palette 17), Wren and a novice
+  (sea-blue, palette 18). Bells are 1x2 to 3x3 pictures.
+- M4/M5 length: the Halvard has three more decks (`wreck_gun`, `wreck_cabin`
+  with the sealed manifest and the capstan bar, `wreck_flood`); the abbey has
+  four more rooms (`abbey_chapter`, `abbey_scriptorium`, `abbey_refectory`,
+  `abbey_ossuary`) plus the bell vault, with new key items (Ringer's Key,
+  Capstan Bar), lore and chests. New enemies Sexton Beetle and 3-enemy
+  formations (M9); acolytes purple, Abbey Rat dropped (M10).
+- M1 dead air: the driver no longer cuts tied notes (Hold/Unhold). Renders
+  show no silence. M2: abbey, crypt, wreck, flats, camp, port rewritten with
+  intro and B/C sections; the wreck's second half is the Port Gallow shanty
+  slowed into C minor. Field songs sit at -17.6 to -20 dBFS, battle -14, boss
+  -13.9, so a fight is about +5 dB. The Bellwraith has its own theme (a 3/4
+  danse macabre; the bells play the abbey's Tide Hymn). Formations can now name
+  a song (`F(..., song=)`).
+- m3 the Mawline crossing is marked by a Varrin cairn; the rest of the west bank
+  points to it. m2 writing nits fixed.
+- Still open from the review: the Bellwraith is small for a boss; the Bilge
+  Queen's mast stump; enemies face the camera (m8); the inn has no quieter
+  arrangement (m6); play_ch2 still grinds before the Halvard (m5).
 
 ## Not started
 - Chapters 5-8 (maps, tilesets, scripts and music).
@@ -326,17 +365,16 @@ chapter's enemies are hand-composed when that chapter is built).
   one cell; the Proctor and Ambry face left-ish with small faces; the sea road
   between the abbey and Veil is only a warp (no map); songs checked by
   compile only.
-- Length: the scripted run of Chapters 1-4 is about 23 minutes of play with
-  all text skipped. Real players read and explore, but the game is still far
+- Length: the scripted run of Chapters 1-4 is about 18 minutes of play with
+  all text skipped (play time counts only field time; battles are not counted). Real players read and explore, but the game is still far
   under the 8-15 hour target; later chapters and optional content must carry
   more.
-- Chapter 3 first pass, not yet reviewed: bells in the belfry are small; the court is large
-  for what's in it; the cloister garden is flat green; random fights can
-  happen in the bell chamber after the boss; songs checked by compile only.
+- Chapter 3 (revision 1): the court is large for what's in it; the cloister
+  garden is flat green; the Bellwraith is small for a chapter boss.
 - Chapter 2 first pass, not yet reviewed: the flats are big and open (check
   pacing); tide pools are lobed now but still stair-stepped on the 16 px grid;
   the Bilge Queen's mast stump is flat; the Skua recolour keeps light wing
-  undersides; songs checked by compile only. (Fixed in polish pass: hold
+  undersides. (Fixed in polish pass: hold
   backdrop bilge sits behind the party, Gallow cobbles are staggered setts, the
   Sand Ray is a raised-wing disc with an arched barb, island tops carry gorse,
   thrift, lichen rocks and cairns, wet sand has soft dithered edges.)

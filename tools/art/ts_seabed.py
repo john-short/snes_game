@@ -426,6 +426,7 @@ def build_seabed(outdir=None):
             K.lit_ellipse(cv, 7.5, y, w, 1.8, ST, light=(-0.6, -0.8))
         cv.set(9, 10, ALG[1]); cv.set(5, 7, ALG[0])
     iprop('cairn', cairn)
+    prop('mcairn', cairn, out=I_OUT)                     # the Varrin cairn at the Mawline crossing
 
     def ilichen(cv):                          # a lichen-spotted rock in the turf
         K.lit_ellipse(cv, 7.5, 9.5, 5, 3.6, ST, light=(-0.6, -0.8))

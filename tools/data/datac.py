@@ -282,13 +282,18 @@ def main():
     L.append(db(b''.join(name16(e['name']) for e in EN.ENEMIES)))
 
     # formations
+    def song_id(name):          # SONG_* numbers from the soundbank (built before us)
+        for line in open(os.path.join(ROOT, 'build', 'audio', 'audio.inc')):
+            if line.startswith(f'SONG_{name.upper()} = '):
+                return int(line.split('=')[1])
+        raise SystemExit(f'formation song {name!r} not found in audio.inc')
     L.append('FormationTable:')
     for i, fm in enumerate(EN.FORMATIONS):
         pos = layout(fm, arts_info)
         rec = bytearray(16)
         rec[0] = len(fm['enemies'])
         rec[1] = 1 if fm['boss'] else 0
-        rec[2] = 0
+        rec[2] = song_id(fm['song']) if fm['song'] else 0
         for k, nm in enumerate(fm['enemies']):
             rec[4 + k * 3] = EN.ENEMY_IDS[nm]
             rec[5 + k * 3] = pos[k][0]

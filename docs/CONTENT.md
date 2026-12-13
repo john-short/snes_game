@@ -51,7 +51,7 @@ Built (first pass, Dec 13); see STATUS.md for what is in and what is weak.
   opens in Brindle's cliff on the west edge; Port Gallow's quay is on the north-east
   island; Wreck Hollow is a sunken bowl in the south; the Mawline (a deep trench still
   holding the last water) blocks the east until Osk shows the crossing.
-- `gallow` (port tileset, ~56x44, song port): stone quays above the mud, warehouses,
+- `gallow` (port tileset, 48x38, song port): stone quays above the mud, warehouses,
   ships beached against the quay wall on their sides, a market square, the harbourmaster's
   tower, an Admiralty notice board with marines, and the Varrin moorings where Osk's
   salvage boat *Gristle* lies keeled over.
@@ -61,6 +61,11 @@ Built (first pass, Dec 13); see STATUS.md for what is in and what is weak.
   Admiralty supply hulk lying on its side in Wreck Hollow. Tilted decks, cargo nets,
   breached hull plates showing sand; a capstan puzzle that swings a cargo boom to bridge
   a gap; crates stamped with the fouled anchor. Boss in the hold.
+  Revision 1 added `wreck_gun` (the gun deck, heeled over, everything slid to the low
+  side), `wreck_cabin` (dark, quiet; the sealed manifest naming the Abbey of the Rock
+  and Fort Corvane and Commodore Vash; the sea chest with the Capstan Bar, guarded; the
+  captain's lamp) and `wreck_flood` (the flooded deck, planks between bilge pools, arms
+  chests). The capstan needs the bar.
 
 **Story beats**
 1. Leaving Gull Cave: Mira sees the sea floor for the first time. The journal page
@@ -86,21 +91,32 @@ Barnacle Lurker (new). Boss: Bilge Queen.
 
 ## Chapter 3 — Sunken Abbey (Lv 10-14, ~70 min) — first pass built
 Maps: abbey_court (the Tidewife camp in the precinct, under the abbey's west
-front), abbey_cloister, abbey_nave, abbey_belfry, abbey_crypt.
+front), abbey_cloister, abbey_chapter (the Abbess's daybook and the writ she
+signed), abbey_scriptorium (the Tide Hymn; the Ringer's Key, guarded),
+abbey_refectory (the novice Ama; chests), abbey_nave, abbey_belfry (four bells),
+abbey_crypt, abbey_ossuary (the ringers' plaque; chests), abbey_vault (the
+fallen great bell; Bellwraith; the Abbess).
+Chronology: the town below drowned 300 years ago and the abbey on its rock
+stood. A month ago Varrin boats (Osk's clan) brought sealed crates under a writ
+the Abbess signed. Hob reached the abbey on the night of day 1; Mira and Osk
+arrive on day 3.
 People: Mother Sallow (Tidewife leader, believes the sea is resting), Sister
 Wren (from Brindle, starting to doubt), the entranced acolytes, Abbess Ilse
 (head of the Tidewives; took Hob to the great bell, sent him on through the
 crypt's sea-gate toward Veil with the bell scores, then held the Bellwraith in
 the flooded crypt for three days).
-Route: court -> cloister gate (the great doors are chained with an Admiralty
-lock) -> cloister (daybook) -> nave (acolytes, hymn, drowned crypt stair) ->
-belfry (Mother, Daughter, Sister) -> crypt (snuffer store, seal) -> Bellwraith
--> Abbess -> back in the court Osk commits to the journey.
+Route: court -> cloister -> chapter house (daybook, writ) -> scriptorium (hymn,
+Ringer's Key) -> refectory (optional) -> nave (acolytes) -> belfry (great,
+treble, mid; the cracked bell is always wrong) -> crypt (snuffers, seal, Osk's
+admission) -> ossuary (optional) -> vault: Bellwraith -> Abbess -> back in the
+court Osk commits to the journey.
 Events: Tidewives welcome the dry sea. Bell puzzle (ring bells in order to drain
 the crypt). Bellwraith boss. Admiralty seals on the lantern snuffers. Abbess's
 dying words: "Veil remembers what the bells forgot."
-**Songs**: camp (flute lullaby in 6/8), abbey (choir hymn over organ), crypt
-(slow choir, timpani heartbeat).
+**Songs**: camp (flute lullaby in 6/8; the Tidewives hum it), abbey (choir hymn
+over organ; flute B section; the drowned-town C section), crypt (slow choir,
+timpani heartbeat; strings at the sea gate), bellwraith (boss: 3/4 danse
+macabre, the bells ring the Tide Hymn).
 
 ## Chapter 4 — Veil Academy (Lv 14-19, ~80 min)
 Built (first pass, Dec 13); see STATUS.md.

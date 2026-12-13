@@ -153,7 +153,16 @@ BtInit:
  sta bt_active
  jsr BtDrawStatus
  jsr BtDrawSprites
- ; music
+ ; music: the formation's own song, else boss/battle by the boss flag
+ lda bt_form
+ asl a
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l FormationTable+2,x
+ and #$00FF
+ bne ++
  lda bt_bflags
  and #$0001
  beq +

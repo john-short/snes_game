@@ -67,6 +67,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
 - Songs over 8 KB collide with the echo buffer at `$C000`.
+- A `#def` macro must contain as many `>` as `<` (mml.py now fails otherwise). flats' `AG` arpeggio once dropped the guitar an octave each time it played.
+- A note's explicit length (`d8`) does not change the default; only `l8` does. A line like `d8 d d` is an eighth then two `l` notes.
+- The channel-drift error reports lengths in whole notes ("bars" of 4/4): a 3/4 song of 48 bars shows as 36.
 - An MML duration byte holds at most 127 ticks, so mml.py splits long notes into tied segments. The driver's gate (dur*q/8) used to key off each segment early, chopping sustained notes. mml.py now wraps tied runs in `$F3` Hold / `$F4` Unhold (FORMATS.md).
 
 ## Testing traps

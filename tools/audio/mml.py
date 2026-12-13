@@ -226,6 +226,8 @@ def parse_song(text, inst_names, name='song'):
             arg = parts[1] if len(parts) > 1 else ''
             if key == 'def':
                 k, v = arg.split(None, 1)
+                if v.count('>') != v.count('<'):    # a macro must leave the octave as it found it
+                    raise MMLError(f'{name}: #def {k} shifts the octave ({v.count(">")} > vs {v.count("<")} <)')
                 defs[k] = v
             elif key == 'tempo':
                 meta['tempo'] = int(arg)

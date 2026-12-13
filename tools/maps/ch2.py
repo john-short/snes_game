@@ -146,6 +146,7 @@ def flats():
             m.set(x, MAWLINE_Y, 'trench')
     # stones further down the trench: never reachable; the source for the crossing
     m.set(71, 52, 'stepstone'); m.set(72, 47, 'stepstone')
+    m.set(MAWLINE_X[0] - 2, MAWLINE_Y - 1, 'mcairn')          # marks the crossing
     m.reach_open = [(x, MAWLINE_Y) for x in MAWLINE_X]          # opened by f_mawline
     for y in range(8, 56):                               # wet sand along both banks
         for x in range(62, 80):
@@ -224,6 +225,12 @@ def flats():
     for x in range(36, 42):
         m.trigger(x, 38, 'f_hollow', 'unless OSK_JOINED')
     m.trigger(MAWLINE_X[0] - 1, MAWLINE_Y, 'f_mawline', 'if TEO_SAVED')
+    for y in range(12, 56):                              # the rest of the west bank: point to the cairn
+        if y == MAWLINE_Y:
+            continue
+        for x in range(MAWLINE_X[0] - 4, MAWLINE_X[0] + 1):
+            if m.get(x, y) != 'trench' and m.get(x + 1, y) == 'trench':
+                m.trigger(x, y, 'f_bank', 'if TEO_SAVED')
     for y in range(12, 56):
         if m.get(79, y) not in ('isle', 'trench'):
             m.trigger(79, y, 'f_east')
