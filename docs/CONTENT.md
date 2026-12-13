@@ -41,13 +41,48 @@ Events:
    Beyond: the cave opens onto the dry seabed. Mira finds Hob's Journal.
 6. Back in Brindle (optional) / onward to the Dry Flats.
 
-## Chapter 2 — The Dry Flats & Port Gallow (Lv 6-10, ~60 min)
-Maps: world (drained sea overworld), gallow (port town), gallow_inn, gallow_shop,
-harbourmaster, osk_boat (Osk's beached salvage boat), wreck_hollow (small dungeon:
-a wreck on the flats).
-Events: Port Gallow in chaos; Captain Durrow keeps order. Osk is salvaging the
-beached ships; his diving partner is missing in Wreck Hollow. Rescue -> Osk joins.
-Osk knows the Abbey lies on the old seabed to the east ("the bells still ring").
+## Chapter 2 — The Dry Flats & Port Gallow (Lv 6-9, ~75 min)
+Built (first pass, Dec 13); see STATUS.md for what is in and what is weak.
+
+**Maps**
+- `flats` (seabed tileset, ~80x56, song flats): the drained seabed between Brindle and
+  Port Gallow. Cracked mud, wet sand, salt pans, kelp beds (encounters), coral heads,
+  rock spires, stranded hulls, a whale's ribcage, a dead lantern buoy. Gull Cave's mouth
+  opens in Brindle's cliff on the west edge; Port Gallow's quay is on the north-east
+  island; Wreck Hollow is a sunken bowl in the south; the Mawline (a deep trench still
+  holding the last water) blocks the east until Osk shows the crossing.
+- `gallow` (port tileset, ~56x44, song port): stone quays above the mud, warehouses,
+  ships beached against the quay wall on their sides, a market square, the harbourmaster's
+  tower, an Admiralty notice board with marines, and the Varrin moorings where Osk's
+  salvage boat *Gristle* lies keeled over.
+- Interiors (interior tileset): `gallow_inn` (The Salt & Lantern), `gallow_shop`
+  (chandlery), `gallow_office` (harbourmaster Durrow), `gristle` (Osk's cabin).
+- `wreck_1`, `wreck_2`, `wreck_hold` (wreck tileset, song wreck): the *Halvard*, an
+  Admiralty supply hulk lying on its side in Wreck Hollow. Tilted decks, cargo nets,
+  breached hull plates showing sand; a capstan puzzle that swings a cargo boom to bridge
+  a gap; crates stamped with the fouled anchor. Boss in the hold.
+
+**Story beats**
+1. Leaving Gull Cave: Mira sees the sea floor for the first time. The journal page
+   points to the Abbey "east, past the Mawline".
+2. Port Gallow is in chaos: ships beached, folk blaming the Varrin ("they smelt it
+   coming"). Captain Durrow keeps order. A young Admiralty lieutenant (Tamsin, unnamed
+   cameo) posts a notice putting every lantern "under Admiralty care".
+3. People say only a Varrin diver knows a way over the Mawline. Osk Varr is at his
+   beached boat, waiting for his partner Teo, who went into the *Halvard* two days ago.
+   "Not my sea." Mira offers to help; Osk joins to find Teo.
+4. Wreck Hollow: Osk's first battles (Undertow). Inside: Admiralty crates with the
+   fouled-anchor stamp; Osk goes quiet. Teo is pinned in the hold by the Bilge Queen.
+5. Boss: the Bilge Queen, a giant isopod coiled around the mainmast stump.
+6. Teo is carried back to Gallow; Durrow thanks them. Osk agrees to guide Mira to the
+   Abbey; he admits the stamp is the same as on salvage his clan was paid to hide.
+7. At the Mawline, Osk shows the old Varrin stepping-stones. End of chapter 2.
+
+**Enemies** (hand-composed): Mudskipper, Sand Ray (new shapes); Flats Crab, Skua,
+Stranded Eel, Dune Slime (recolours of Ch1 art); in the wreck: Ship Rat, Sea Louse,
+Barnacle Lurker (new). Boss: Bilge Queen.
+**Songs**: flats (open, lonely: guitar, flute, soft strings), port (busy shanty in
+6/8: reed, pizz, bass), wreck (creaking low strings, dripping bells).
 
 ## Chapter 3 — Sunken Abbey (Lv 10-14, ~70 min)
 Maps: abbey_court, abbey_nave, abbey_cloister, abbey_crypt, abbey_belfry, plus a

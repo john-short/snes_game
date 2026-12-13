@@ -232,3 +232,5 @@ PAINTED = {
 # Chapter 1 normals (clean-band style, see painted_ch1.py)
 from painted_ch1 import PAINTED_CH1  # noqa: E402
 PAINTED.update(PAINTED_CH1)
+from painted_ch2 import PAINTED_CH2  # noqa: E402
+PAINTED.update(PAINTED_CH2)

@@ -368,8 +368,10 @@ script g_exit
   move player up
   end
 out:
-  text "The cave mouth opens onto the floor of the sea.\pWet sand and drowned rocks stretch to the horizon under a pale sky."
+  if FLATS_SEEN -> go
+  text "Daylight, and a smell of salt and rot. The cave mouth opens onto the floor of the sea."
   text "Mira: Port Gallow is east. Hold on, Father. I'm coming."
-  text "End of Chapter 1. The journey continues in the next build."
-  move player up
+go:
+  fadeout
+  warp flats 9 14 down
   end

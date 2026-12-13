@@ -11,6 +11,9 @@ OUT = os.path.join(ROOT, 'build', 'gfx')
 import ts_village  # noqa: E402
 import ts_interior  # noqa: E402
 import ts_cave  # noqa: E402
+import ts_seabed  # noqa: E402
+import ts_port  # noqa: E402
+import ts_wreck  # noqa: E402
 
 TILESETS = [
     ('village', ts_village.build_village),
@@ -18,8 +21,13 @@ TILESETS = [
     ('cave', lambda out: ts_cave.build_cave('cave', 'sea', out)),
     ('cave_tide', lambda out: ts_cave.build_cave('cave_tide', 'tide', out)),
     ('cave_deep', lambda out: ts_cave.build_cave('cave_deep', 'deep', out)),
+    ('seabed', ts_seabed.build_seabed),
+    ('port', ts_port.build_port),
+    ('wreck', ts_wreck.build_wreck),
 ]
-FIRST_BANK = 0x98
+FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
+# one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
+TS_BANKS = list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90))
 
 
 def main():
@@ -51,8 +59,9 @@ def main():
         lines.append(f' .db {len(cycles)}')
         for (p, f, c, per) in cycles:
             lines.append(f' .db {p * 16 + f}, {c}, {per}, 0')
-    bank = FIRST_BANK + 1
-    for name, ts in built:
+    if len(built) > len(TS_BANKS):
+        raise SystemExit(f'{len(built)} tilesets but only {len(TS_BANKS)} tileset banks')
+    for (name, ts), bank in zip(built, TS_BANKS):
         if os.environ.get('PREVIEW'):
             ts.preview(os.path.join(ROOT, 'build', f'ts_{name}.png'), scale=3)
         size = len(ts.chr) + os.path.getsize(os.path.join(OUT, f'ts_{name}.anim'))
@@ -60,7 +69,6 @@ def main():
             raise SystemExit(f'tileset {name}: {size} bytes of tiles + animation frames > 32 KB')
         lines.append(f'.org ${bank:02X}8000\nTsChr_{name}:\n .incbin "gfx/ts_{name}.chr"\nTsChrEnd_{name}:')
         lines.append(f'TsAnimChr_{name}:\n .incbin "gfx/ts_{name}.anim"')
-        bank += 1
     open(os.path.join(OUT, 'tilesets.asm'), 'w').write('\n'.join(lines) + '\n')
     print(f'tilesets: {len(TILESETS)}')
 

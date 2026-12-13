@@ -304,7 +304,15 @@ try:
     snap('after boss')
     go(10, 11); n.talk('up', 1, 40); snap('journal'); n.finish()
     print('journal in bag:', d.r8('inventory', S['ITEM_HOBS_JOURNAL']) if 'ITEM_HOBS_JOURNAL' in S else '?')
-    go(10, 22); d.step('down'); d.wait(60); snap('cave mouth'); n.finish()
+    go(10, 22); d.step('down'); d.wait(60); n.finish(); d.wait(90); n.finish()
+    snap('the flats')
+    if n.map_name() != 'flats':
+        raise GameOver('did not reach the Dry Flats')
+    # hand over to play_ch2.py: the state is only valid for this exact ROM
+    import hashlib
+    rom_hash = hashlib.sha1(open('build/lantern.sfc', 'rb').read()).hexdigest()
+    open('build/ch1_end.state', 'wb').write(d.e.save_state())
+    open('build/ch1_end.rom', 'w').write(rom_hash)
 except GameOver:
     ok = False
     snap('GAME OVER')

@@ -4,7 +4,7 @@ Every pipeline ends the same way: build, look at the preview or render, then run
 playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 
 ## A map
-1. Author it in Python in the chapter's file (`tools/maps/ch1.py`; add `ch2.py` etc. and call it from `tools/build.py` next to ch1).
+1. Author it in Python in the chapter's file (`tools/maps/ch1.py`, `ch2.py`; a new chapter file is called from `tools/build.py` after the others). `ch2.py` has `shape()` (organic coastlines from a field function plus noise) and `tidy()` (removes one-cell spurs so cliff faces stay two rows tall).
    `m = Map('name', 'tileset', w, h, fill, music='SONG_X', encounters='group', title='Shown Name', flags='dark save')`.
    Draw with `rect/hline/path/block/pic/room`, then add `npc/warp/sign/chest/trigger`, `m.init = 'script'`, and `m.reach_open` for puzzle cells. Finish with `m.write()`.
 2. Metatile names come from the tileset json (`build/gfx/ts_<tileset>.json`); pictures are `name_cx_cy`. A `'a|b'` cell picks a variant.
@@ -14,7 +14,7 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 
 ## An event or dialogue
 1. Write it in `assets/scripts/<chapter>.evt` (commands in TOOLCHAIN.md). Name scripts `<area>_<thing>`.
-2. Attach it to the map: an NPC's script, a sign, a trigger (stepped on) or the map's init (it runs before the fade-in).
+2. Attach it to the map: an NPC's script, a sign, a trigger (stepped on) or the map's init (it runs before the fade-in; an init can `fadein` itself and play a scene, see `p_prologue` and `go_init`). `warp` ends the script, so a scene that continues on another map goes in that map's init.
 3. Flags are created on first use. The build warns about a flag that's tested but never set. List a chapter's flags in the header comment of its .evt.
 4. Write for the box: about 3 short lines. Use `Name: ` to give a box a speaker header, and break pages with `\p`. The build rejects stranded fragments.
 5. Puzzle state that changes tiles (`copytile`) must be re-applied by the map's init script when the player comes back.
@@ -22,7 +22,8 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
-2. Register it in `tools/art/build_tilesets.py` `TILESETS`. It gets a `TS_<NAME>` id and the next bank from `$98`.
+2. Register it in `tools/art/build_tilesets.py` `TILESETS`. It gets a `TS_<NAME>` id and the next bank in `TS_BANKS` ($99-$9F, then $AC-$AF, $8A-$8F).
+   Terrains whose faces or features are placed by hand (stairs, ladders, a cave mouth) need a `JOINS` entry in `tools/mapc.py` so the cell above them is not given a face.
 3. Every 8x8 tile must use a single sub-palette, and the tile pool (1024 BG tiles, shared with nothing else in the field) is the budget.
 
 ## A field character
@@ -38,9 +39,10 @@ Check `build/battle_party_preview.png`. The menu portrait is pose 0.
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
    Stats come from the level curve times the multipliers.
-2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key).
+2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py).
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
+   A new battle backdrop goes in `tools/art/backdrops.py` (`bd_<name>`, add to `ORDER` and to `BACKDROPS` in datac.py). Keep it under 383 unique tiles: layers that repeat every 8 px (or a multiple) are what keep the count down.
 3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
 4. Check with `tools/data/balance.py --group <g> --level <n> --party mira,...`, then in the emulator.
 

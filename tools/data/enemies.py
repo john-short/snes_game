@@ -84,12 +84,19 @@ ENEMIES = [
       ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(3, 'attack'), (3, 'Pinch'), (1, 'Bubble Jet'), (1, 'Rally Cry')], drop=('Shell Charm', 256)),
 
     # ---- chapter 2: Dry Flats (lv 4-7) ----
-    E('Mudskipper',   5, 'fish:mud',      (1.0, 1.0, 0.9, 0.6, 0.8, 1.2), weak='frost', ai=[(1, 'attack')], drop=('Tonic', 40)),
+    E('Mudskipper',   4, 'fish:mud',      (1.0, 1.0, 0.9, 0.6, 0.8, 1.2), weak='frost', ai=[(1, 'attack')], drop=('Tonic', 40)),
     E('Flats Crab',   5, 'crab:sand',     (1.0, 1.0, 1.5, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40)),
-    E('Skua',         6, 'gull:brown',    (0.9, 1.1, 0.8, 0.5, 0.8, 1.5), weak='storm', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Screech')], drop=('Remedy', 40)),
+    E('Skua',         5, 'gull:brown',    (0.8, 1.0, 0.8, 0.5, 0.8, 1.5), weak='storm', ai=[(4, 'attack'), (2, 'Peck'), (1, 'Screech')], drop=('Remedy', 40)),
     E('Sand Ray',     6, 'ray:sand',      (1.1, 1.0, 1.0, 1.0, 1.0, 1.0), weak='frost', ai=[(2, 'attack'), (1, 'Sting')], drop=('Lamp Oil', 40)),
-    E('Stranded Eel', 7, 'eel:grey',      (1.3, 1.1, 0.9, 0.9, 0.8, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Strong Tonic', 20)),
-    E('Dune Slime',   7, 'slime:sand',    (1.4, 1.0, 0.8, 0.8, 1.0, 0.6), weak='frost', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
+    E('Stranded Eel', 6, 'eel:grey',      (1.3, 1.1, 0.9, 0.9, 0.8, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Strong Tonic', 20)),
+    E('Dune Slime',   6, 'slime:sand',    (1.2, 0.95, 0.8, 0.8, 1.0, 0.6), weak='frost', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
+    # the Halvard
+    E('Ship Rat',     7, 'rat:brown',     (0.9, 0.95, 0.8, 0.5, 0.7, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
+    E('Sea Louse',    7, 'louse:grey',    (1.1, 1.0, 1.4, 0.5, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 60)),
+    E('Barnacle Lurker', 8, 'lurker:barnacle', (1.5, 1.1, 1.6, 0.8, 1.0, 0.5), weak='storm', resist='water', ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),
+    # boss 2
+    E('Bilge Queen',  9, 'isopod_boss:bilge', (2.3, 0.95, 1.2, 0.9, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=10, gold=6,
+      ai=[(3, 'attack'), (2, 'Gnaw'), (1, 'Bubble Jet')], ai2=[(4, 'attack'), (2, 'Gnaw'), (1, 'Tidal Rush')], drop=('Anchor Pin', 256)),
 
     # ---- chapter 3: Sunken Abbey (lv 7-11) ----
     E('Acolyte',      8, 'robed:tide',    (1.0, 0.9, 0.9, 1.2, 1.2, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 50)),
@@ -223,11 +230,17 @@ FORMATIONS = [
     F('hermit_king', ['Hermit King'], boss=True),
     F('flats1', ['Mudskipper', 'Mudskipper']),
     F('flats2', ['Flats Crab', 'Mudskipper']),
-    F('flats3', ['Skua', 'Skua', 'Skua']),
+    F('flats3', ['Skua', 'Skua']),
     F('flats4', ['Sand Ray', 'Flats Crab']),
-    F('flats5', ['Stranded Eel', 'Mudskipper', 'Skua']),
-    F('flats6', ['Dune Slime', 'Dune Slime']),
+    F('flats5', ['Stranded Eel', 'Mudskipper']),
+    F('flats6', ['Dune Slime', 'Mudskipper']),
     F('flats7', ['Sand Ray', 'Sand Ray']),
+    F('wreck1', ['Ship Rat', 'Ship Rat']),
+    F('wreck2', ['Sea Louse', 'Ship Rat']),
+    F('wreck3', ['Barnacle Lurker']),
+    F('wreck4', ['Sea Louse', 'Sea Louse']),
+    F('wreck5', ['Ship Rat', 'Barnacle Lurker']),
+    F('bilge_queen', ['Bilge Queen'], boss=True),
     F('abbey1', ['Acolyte', 'Acolyte']),
     F('abbey2', ['Abbey Rat', 'Abbey Rat', 'Abbey Rat']),
     F('abbey3', ['Bell Imp', 'Acolyte', 'Bell Imp']),
@@ -295,6 +308,8 @@ ENCOUNTER_GROUPS = {
     'gullcave1': ('cave', ['bat3', 'bat_slime', 'slime_crab', 'bat_slime', 'crab2']),   # floor 1: no jellies/eels
     'gullcave':  ('cave', ['bat3', 'bat_slime', 'jelly2', 'eel1', 'eel_bat', 'slime_crab']),
     'flats':     ('flats', ['flats1', 'flats2', 'flats3', 'flats4', 'flats5', 'flats6', 'flats7']),
+    'wreck':     ('hold', ['wreck1', 'wreck2', 'wreck3', 'wreck4', 'wreck5', 'wreck2']),
+    'wreck_quiet': ('hold', []),
     'abbey':     ('abbey', ['abbey1', 'abbey2', 'abbey3', 'abbey4', 'abbey5', 'abbey6', 'abbey7']),
     'archive':   ('archive', ['arch1', 'arch2', 'arch3', 'arch4', 'arch5', 'arch6']),
     'fort':      ('fort', ['fort1', 'fort2', 'fort3', 'fort4', 'fort5']),

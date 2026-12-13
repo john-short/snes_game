@@ -19,3 +19,5 @@
 @marimba v90 o5 l32 c e g > c4
 #sfx magic
 @bell v90 o6 l32 c < a f d c < a f
+#sfx rumble
+@tom v110 o2 l16 c < g > c < f+ > c < g

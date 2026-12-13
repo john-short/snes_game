@@ -66,6 +66,7 @@ SHEETS = [
     ('child', 13, dict(hair='spiky', body='child')),
     ('elder', 11, dict(hair='bald', body='stooped', extras=('beard', 'cane'))),
     ('sailor', 12, dict(hair='cap', body='broad', extras=('beard',))),
+    ('teo', 12, dict(hair='spiky')),                                      # Osk's diving partner
     ('soldier', 6, dict(hair='cap')),
     ('officer', 6, dict(hair='short', extras=('epaulettes',))),
     ('corvane', 10, dict(hair='bicorne', extras=('coat', 'epaulettes', 'buttons'))),

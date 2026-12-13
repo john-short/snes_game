@@ -141,6 +141,13 @@ JOINS = {
     'sand': {'sand', 'tideline', 'wet', 'wet_b', 'wet_c', 'pave', 'pier', 'pier_h', 'path'},
     'hill': {'hill', 'hill_b', 'steps', 'steps2', 'pave'},
     'mud': {'mud', 'mud2', 'mud3', 'pier', 'pier_h'},
+    # seabed: island plateaus; explicit stairs and the cave mouth sit in the face rows
+    'isle': {'isle', 'isle_b', 'steps', 'steps2', 'cave_mouth', 'cave_mouth2'},
+    # port: quay paving variants, and face pieces placed by hand (ladders, rings)
+    'quay': {'quay', 'quay_b', 'quay_c', 'quay_sh', 'cobble', 'steps', 'steps2', 'ladder', 'ladder2',
+             'ring_face', 'quay_face', 'quay_face2'},
+    # wreck: bulkhead features placed by hand in the face rows
+    'hull': {'hull', 'breach', 'breach2', 'porthole', 'porthole2'},
 }
 
 MAX_MT = 512

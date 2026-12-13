@@ -1,0 +1,534 @@
+"""Seabed tileset: the Dry Flats, the floor of the drained Lantern Sea.
+
+Key light: hazy noon from the upper left, a pale sky over cracked mud. The
+palette leans warm grey-tan in the light and blue-grey in the shade, with the
+last water (the Mawline trench, tide pools) a deep cold teal.
+
+Ground is cracked mud ('mud', variants), with auto-tiled patches of wet sand
+('wet'), salt crust ('salt') and the shell-grit Varrin trail ('trail', no
+encounters). Islands rise as plateaus ('isle': scrub and rock seen from
+above) with two-cell faces ('isle_face2'/'isle_face') that still carry the
+old tide line: a green algae band and a crust of barnacles at the foot.
+
+Palettes
+  1 ground   mud, cracks, wet sand, salt, shell grit
+  2 isle     scrub greens, cliff stone, algae band, barnacles
+  3 water    trench and pools: rim, shallows, deep, shimmer (cycled)
+  4 flora    dried kelp, faded coral, sea fans, anemones
+  5 wreck    hull timber, rusted iron, rope, bone, buoy paint
+  6 light    the dead lantern buoy's glass, Gull Cave mouth darkness
+"""
+
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from pixel import Canvas, hexcol, value_noise  # noqa: E402
+from tileset import Tileset, terrain_quadrants, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
+import artkit as K  # noqa: E402
+
+
+def P(i, s):
+    return i * 16 + s
+
+
+def H(*cs):
+    return [(0, 0, 0)] + [hexcol(c) for c in cs]
+
+
+PALS = [
+    # 1 ground
+    H('#2a2018', '#4a3e30', '#6c5c46', '#887656', '#a28e6a', '#bca984', '#d4c4a0',
+      '#5e5040', '#7a6a50', '#e8e2d2', '#cfc6ae', '#c8b898', '#ece2c6', '#584a38', '#9a8a70'),
+    # 2 isle
+    # cliff stone = the mud's own tones so isle edges blend into palette-1 mud exactly
+    H('#18140f', '#2e3a22', '#4a6236', '#6c8a46', '#94ae5c', '#4a3e30', '#6c5c46', '#887656',
+      '#a28e6a', '#bca984', '#2e4a34', '#4a7a52', '#dcd6c6', '#a8a294', '#d4c4a0'),
+    # 3 water
+    H('#0a1218', '#3a3024', '#2a5a62', '#3c7a7e', '#1c4a5c', '#123446', '#0c2232',
+      '#4a96a8', '#7cc4d0', '#c4eef0', '#eaf6f2', '#4e4232', '#665844', '#2a2018', '#887656'),
+    # 4 flora
+    H('#1c140c', '#3a3a1c', '#5a5a28', '#7a7a38', '#9a9446', '#7a3a32', '#b0604a', '#d88a68',
+      '#f4bc94', '#5a3460', '#8a5a88', '#b88ab0', '#c06070', '#e8a0a0', '#4a3a24'),
+    # 5 wreck
+    H('#140c08', '#3a2618', '#5a3c24', '#7a5634', '#9c7448', '#c09a68', '#5a2c1c', '#8c4a2a',
+      '#b87040', '#a08858', '#d8d0b8', '#f4eedc', '#a83a2a', '#d86040', '#30302c'),
+    # 6 light
+    H('#0c0c10', '#1a1a20', '#2a2a32', '#5a6070', '#9aa8b8', '#e0e8f0', '#e09040', '#f8c060',
+      '#fff0a0', '#404850', '#000000', '#000000', '#000000', '#000000', '#000000'),
+]
+
+# ground (palette 1)
+G_OUT, CRACK = P(1, 1), P(1, 2)
+MUD = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]       # dark .. light
+WET = [P(1, 8), P(1, 9)]
+SALT = [P(1, 11), P(1, 10)]
+GRIT = [P(1, 12), P(1, 13)]
+MUD_SH, MUD_MID = P(1, 14), P(1, 15)
+# isle (palette 2)
+I_OUT = P(2, 1)
+SCRUB = [P(2, 2), P(2, 3), P(2, 4), P(2, 5)]
+ST = [P(2, 6), P(2, 7), P(2, 8), P(2, 9), P(2, 10)]       # cliff stone dark .. light
+ALG = [P(2, 11), P(2, 12)]
+BARN = [P(2, 14), P(2, 13)]
+DIRT = P(2, 15)                                           # = MUD[4]
+# water (palette 3)
+W_OUT, W_RIM, W_SH1, W_SH2, W_MID, W_DEEP, W_DEEP2 = (P(3, 1), P(3, 2), P(3, 3), P(3, 4), P(3, 5),
+                                                     P(3, 6), P(3, 7))
+SHIM = [P(3, 8), P(3, 9), P(3, 10)]                       # cycled
+FOAM = P(3, 11)
+WMUD = [P(3, 12), P(3, 13), P(3, 15)]
+# flora (palette 4)
+F_OUT = P(4, 1)
+KELP = [P(4, 2), P(4, 3), P(4, 4), P(4, 5)]
+CORAL = [P(4, 6), P(4, 7), P(4, 8), P(4, 9)]
+FAN = [P(4, 10), P(4, 11), P(4, 12)]
+ANEM = [P(4, 13), P(4, 14)]
+STALK = P(4, 15)
+# wreck (palette 5)
+X_OUT = P(5, 1)
+WOOD = [P(5, 2), P(5, 3), P(5, 4), P(5, 5), P(5, 6)]
+RUST = [P(5, 7), P(5, 8), P(5, 9)]
+ROPE = P(5, 10)
+BONE = [P(5, 11), P(5, 12)]
+PAINT = [P(5, 13), P(5, 14)]
+IRON = P(5, 15)
+# light (palette 6)
+DARK = [P(6, 1), P(6, 2), P(6, 3)]
+GLASS = [P(6, 4), P(6, 5), P(6, 6)]
+
+
+def _walk(c, r, x, y, n, col, lit, ang):
+    """A wandering crack of n steps from (x, y), wrapping (tiles seamlessly)."""
+    import math as _m
+    for _ in range(n):
+        ang += r.uniform(-0.7, 0.7)
+        x += _m.cos(ang); y += _m.sin(ang)
+        xi, yi = int(round(x)) % 16, int(round(y)) % 16
+        c.set(xi, yi, col)
+        if lit is not None and c.get((xi + 1) % 16, (yi + 1) % 16) != col:
+            c.set((xi + 1) % 16, (yi + 1) % 16, lit)
+    return x, y, ang
+
+
+def mud_tex(seed, cracks=0, dark=0.0):
+    """Sun-dried mud: soft mottling; `cracks` wandering crack lines (curled,
+    lit edge below/right of each)."""
+    c = K.tex(16, 16, [MUD[1], MUD[2], MUD[2], MUD[3]], scale=7, seed=seed, contrast=0.4, bias=-dark)
+    r = random.Random(seed)
+    for k in range(cracks):
+        x, y, ang = _walk(c, r, r.randrange(16), r.randrange(16), r.randrange(7, 13), CRACK, MUD[3],
+                          r.uniform(0, 6.3))
+        if k == 0 and cracks > 1:            # a fork off the first crack
+            _walk(c, r, x, y, 5, CRACK, MUD[3], ang + 1.4)
+    for _ in range(2):                       # a pale fleck or two
+        c.set(r.randrange(16), r.randrange(16), MUD[4])
+    return c
+
+
+def wet_tex(seed):
+    c = K.tex(16, 16, [WET[0], WET[1], WET[1], MUD[1]], scale=5, seed=seed, contrast=0.6)
+    r = random.Random(seed)
+    for _ in range(3):                       # little worm casts
+        x, y = r.randrange(1, 15), r.randrange(1, 15)
+        c.set(x, y, MUD[2]); c.set(x + 1, y, WET[0])
+    return c
+
+
+def salt_tex(seed):
+    """A salt crust: grey-cream base, a polygon net of bright raised ridges."""
+    c = K.tex(16, 16, [GRIT[0], SALT[0], SALT[0], MUD[4]], scale=4, seed=seed, contrast=0.5)
+    r = random.Random(seed)
+    for _ in range(3):
+        _walk(c, r, r.randrange(16), r.randrange(16), 10, SALT[1], None, r.uniform(0, 6.3))
+    for _ in range(3):                       # mud showing through
+        c.set(r.randrange(16), r.randrange(16), MUD[3])
+    return c
+
+
+def grit_tex(seed):
+    c = K.tex(16, 16, [MUD[2], MUD[3], MUD[3], GRIT[0]], scale=3, seed=seed, contrast=0.7)
+    r = random.Random(seed)
+    for _ in range(5):                       # whole shells in the grit
+        x, y = r.randrange(1, 15), r.randrange(1, 15)
+        c.set(x, y, GRIT[1]); c.set(x + 1, y, MUD[3])
+    return c
+
+
+def scrub_tex(seed):
+    c = K.tex(16, 16, [SCRUB[0], SCRUB[1], SCRUB[1], SCRUB[2]], scale=5, seed=seed, contrast=0.7)
+    r = random.Random(seed)
+    for _ in range(7):
+        x, y = r.randrange(16), r.randrange(1, 16)
+        c.set(x, y, SCRUB[3]); c.set(x, (y - 1) % 16, SCRUB[2])
+    for _ in range(3):                       # bare stony patches
+        x, y = r.randrange(16), r.randrange(16)
+        c.set(x, y, ST[3]); c.set((x + 1) % 16, y, ST[2])
+    return c
+
+
+def isle_face(le, re_, part, seed):
+    """16x16 piece of a 32-px island cliff (part 0 = top with scrub lip, 1 = base
+    with the old tide line: algae band, barnacles, a wet dark foot)."""
+    full = Canvas(16, 32)
+    r = random.Random(seed)
+    n = value_noise(16, 32, 4, seed)
+    for y in range(32):
+        for x in range(16):
+            t = 1.0 - y / 44 + (n[y][x] - 0.5) * 0.5
+            k = 4 if t > 0.9 else 3 if t > 0.7 else 2 if t > 0.45 else 1 if t > 0.25 else 0
+            if (y + int(n[y][x] * 5)) % 6 == 0:          # bedding planes
+                k = max(0, k - 1)
+            full.px[y][x] = ST[k]
+    for _ in range(3):                                     # cracks with a lit edge
+        x = r.randrange(2, 14)
+        y0 = r.randrange(5, 14)
+        for y in range(y0, min(26, y0 + r.randrange(6, 12))):
+            full.set(x, y, ST[0]); full.set(x + 1, y, ST[3])
+            if r.random() < 0.25:
+                x += r.choice((-1, 1))
+    for x in range(16):                                    # scrub lip
+        d = 3 + (1 if (x * 5 + seed) % 7 < 2 else 0)
+        for y in range(d):
+            full.set(x, y, SCRUB[2] if y < d - 1 else SCRUB[0])
+        full.set(x, 0, SCRUB[3])
+        full.set(x, d, I_OUT)
+    for x in range(16):                                    # the old tide line
+        y = 22 + int(1.2 * math.sin(x * 0.6 + seed))
+        full.set(x, y, ALG[1]); full.set(x, y + 1, ALG[0]); full.set(x, y + 2, ALG[0] if x % 3 else ST[0])
+    for _ in range(9):                                     # barnacle crust under it
+        x, y = r.randrange(0, 15), r.randrange(25, 29)
+        full.set(x, y, BARN[1]); full.set(x + 1, y, BARN[0]); full.set(x, y + 1, BARN[0])
+    for x in range(16):
+        full.set(x, 30, ST[0]); full.set(x, 31, I_OUT)
+    if le:
+        for y in range(32):
+            for x in range(2):
+                full.set(x, y, 0)
+            full.set(2, y, I_OUT)
+    if re_:
+        for y in range(32):
+            for x in range(14, 16):
+                full.set(x, y, 0)
+            full.set(13, y, I_OUT)
+    return full.sub(0, part * 16, 16, 16)
+
+
+def pool_tex(seed):
+    c = K.tex(16, 16, [W_DEEP2, W_DEEP, W_DEEP, W_MID], scale=6, seed=seed, contrast=0.8)
+    r = random.Random(seed)
+    for _ in range(5):
+        x, y = r.randrange(15), r.randrange(16)
+        c.set(x, y, SHIM[r.randrange(3)]); c.set(x + 1, y, SHIM[r.randrange(3)])
+    return c
+
+
+def build_seabed(outdir=None):
+    ts = Tileset('seabed')
+    for i, pal in enumerate(PALS, 1):
+        ts.palette(i, pal)
+    ts.cycle(3, 8, 3, 9)          # water shimmer
+
+    mud = mud_tex(1, cracks=1)
+    ts.add('mud', mud, attr=ENCOUNT)
+    ts.add('mud_b', mud_tex(7, cracks=3), attr=ENCOUNT)
+    ts.add('mud_c', mud_tex(13, dark=0.12), attr=ENCOUNT)
+    ts.add('mud_flat', mud_tex(3), attr=ENCOUNT)
+    sh = mud.copy()
+    for y in range(7):
+        for x in range(16):
+            if y < 3 or K.bayer(x, y) > (y - 3) / 4:
+                v = sh.px[y][x]
+                sh.px[y][x] = MUD_SH if v != CRACK else G_OUT
+    ts.add('mud_sh', sh, attr=ENCOUNT)
+    ts.add_terrain('wet', K.soft_quadrants(wet_tex(2), mud, depth=3, radius=5, soft=2.5, seed=4), attr=ENCOUNT)
+    ts.add_terrain('salt', K.soft_quadrants(salt_tex(3), mud, depth=2, radius=5, soft=2.0, edge=MUD[4],
+                                            seed=6), attr=ENCOUNT)
+    ts.add_terrain('trail', K.soft_quadrants(grit_tex(5), mud, depth=2, radius=4, soft=1.5, edge=MUD[0],
+                                             seed=8))
+    ts.canon = {'mud_b': 'mud', 'mud_c': 'mud', 'mud_flat': 'mud', 'mud_sh': 'mud'}
+    ts.shadows = {'mud': 'mud_sh', 'mud_b': 'mud_sh', 'mud_c': 'mud_sh', 'mud_flat': 'mud_sh'}
+
+    # islands: scrub plateau with two-cell cliff faces
+    scrub = scrub_tex(4)
+    imud = mud.copy().replace({CRACK: ST[0], MUD[0]: ST[1], MUD[1]: ST[2], MUD[2]: ST[3], MUD[3]: ST[4],
+                               MUD[4]: DIRT, G_OUT: I_OUT})
+    ts.add_terrain('isle', terrain_quadrants(scrub, imud, edge_col=I_OUT, edge2_col=SCRUB[0], depth=2, radius=4),
+                   attr=SOLID)
+    ts.add('isle_b', scrub_tex(11), attr=SOLID)
+    ts.canon['isle_b'] = 'isle'
+    for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
+        ts.add('isle_face2' + sfx, isle_face(le, re_, 0, 3), attr=SOLID)
+        ts.add('isle_face' + sfx, isle_face(le, re_, 1, 3), attr=SOLID)
+    # Gull Cave's mouth in the cliff (two cells) and stairs cut into a face
+    for part, nm in ((0, 'cave_mouth2'), (1, 'cave_mouth')):
+        f = isle_face(0, 0, part, 3)
+        for y in range(16):
+            for x in range(16):
+                yy = y + part * 16
+                d = ((x - 7.5) / 6.5) ** 2 + ((yy - 26) / 18) ** 2
+                if d < 1 and yy > 9:
+                    f.set(x, y, I_OUT if d < 0.8 else ST[0])
+                elif d < 1.2 and yy > 8:
+                    f.set(x, y, ST[4])       # lit lip of the opening
+        ts.add(nm, f, attr=SOLID if part == 0 else DOOR)
+    st = Canvas(16, 32)
+    for y in range(32):
+        for x in range(16):
+            st.px[y][x] = ST[1]
+    for k in range(8):
+        y = 2 + k * 4
+        st.rect(2, y, 12, 3, ST[3] if k % 2 == 0 else ST[2])
+        st.hline(2, y, 12, ST[4]); st.hline(2, y + 3, 12, ST[0])
+    st.vline(1, 0, 32, I_OUT); st.vline(14, 0, 32, I_OUT)
+    st.vline(0, 0, 32, ST[0]); st.vline(15, 0, 32, ST[0])
+    for x in range(2, 14, 3):                 # barnacles on the lowest steps
+        st.set(x, 27, BARN[1]); st.set(x + 1, 28, BARN[0])
+    ts.add('steps2', st.sub(0, 0, 16, 16))
+    ts.add('steps', st.sub(0, 16, 16, 16))
+
+    # water: tide pools and the Mawline trench
+    wmud = mud.copy().replace({MUD[0]: WMUD[0], MUD[1]: WMUD[0], MUD[2]: WMUD[1], MUD[3]: WMUD[1],
+                               MUD[4]: WMUD[2], CRACK: W_RIM})
+    pq = K.soft_quadrants(pool_tex(2), wmud, depth=4, radius=5, soft=1.0, edge=W_RIM, edge2=W_SH1, seed=8)
+    for case, cv in pq.items():               # lighter shallows inside the rim
+        src = cv.copy()
+        for y in range(16):
+            for x in range(16):
+                if src.px[y][x] in (W_DEEP, W_DEEP2, W_MID):
+                    if any(src.get(x + dx, y + dy) == W_SH1 for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2)):
+                        cv.px[y][x] = W_SH2 if (x + y) % 3 else SHIM[(x // 2) % 3]
+    ts.add_terrain('pool', pq, attr=SOLID | WATER)
+    deep = pool_tex(4)
+    for y in range(16):
+        for x in range(16):
+            if deep.px[y][x] == W_MID:
+                deep.px[y][x] = W_DEEP
+    ts.add_terrain('trench', K.soft_quadrants(deep, wmud, depth=3, radius=4, soft=0.8, edge=W_OUT, edge2=W_RIM,
+                                              seed=9), attr=SOLID | WATER)
+    # the old Varrin stepping stones across the trench (walkable once known)
+    stones = deep.copy()
+    for (x, y, rx) in ((4, 5, 3.2), (11, 10, 3.4)):
+        for yy in range(16):
+            for xx in range(16):
+                d = ((xx - x) / rx) ** 2 + ((yy - y) / (rx * 0.75)) ** 2
+                if d < 1:
+                    stones.set(xx, yy, WMUD[2] if (xx - x) + (yy - y) < -1 else WMUD[1] if d < 0.6 else WMUD[0])
+                elif d < 1.35:
+                    stones.set(xx, yy, FOAM if (xx + yy) % 3 == 0 else W_RIM)
+    ts.add('stepstone', stones)
+
+    # ---- props (overlays on the mud) ----
+    def prop(nm, draw, attr=SOLID, out=F_OUT, shadow=True):
+        cv = Canvas(16, 16)
+        draw(cv)
+        cv.outline(out)
+        if shadow:
+            K.drop_shadow(cv, None, out)
+        ts.add(nm, mud, upper=cv, attr=attr, upper_pri=False, base='mud')
+
+    def kelp(cv):                             # a heap of dried kelp: walkable, hides monsters
+        for x0 in (2, 6, 10, 13):
+            for y in range(4, 15):
+                x = x0 + int(1.6 * math.sin(y * 0.6 + x0))
+                cv.set(x, y, KELP[1] if y % 3 else KELP[2])
+                if y > 9:
+                    cv.set(x + 1, y, KELP[0])
+            cv.set(x0 + int(1.6 * math.sin(4 * 0.6 + x0)), 3, KELP[3])
+        for x in range(1, 15):
+            cv.set(x, 14, KELP[0])
+    prop('kelp', kelp, attr=ENCOUNT, shadow=False)
+
+    def coral(cv):                            # a faded brain-coral head
+        K.lit_ellipse(cv, 7.5, 9, 6.5, 5, CORAL, light=(-0.6, -0.8))
+        for k in range(5):
+            y = 6 + k * 2
+            cv.line(3, y, 12, y + (1 if k % 2 else -1), CORAL[0])
+    prop('coral', coral)
+
+    def branch(cv):                           # staghorn coral, bleached at the tips
+        for (x0, x1, y1) in ((8, 3, 3), (8, 13, 2), (8, 8, 1), (8, 5, 6), (8, 11, 5)):
+            cv.line(x0, 14, x1, y1, CORAL[1]); cv.line(x0 + 1, 14, x1 + 1, y1, CORAL[0])
+            cv.set(x1, y1, CORAL[3]); cv.set(x1 + 1, y1, CORAL[2])
+    prop('staghorn', branch)
+
+    def fan(cv):                              # a purple sea fan, lattice
+        for y in range(2, 13):
+            hw = 6 * math.sin((y - 1) / 12 * math.pi)
+            for x in range(int(8 - hw), int(8 + hw) + 1):
+                if (x + y) % 2 == 0 or y % 3 == 0:
+                    cv.set(x, y, FAN[1] if x < 8 else FAN[0])
+        cv.vline(8, 10, 5, STALK)
+        cv.set(5, 4, FAN[2]); cv.set(6, 3, FAN[2])
+    prop('seafan', fan)
+
+    def anemone(cv):                          # shrivelled anemones on a stone
+        cv.ellipse(8, 11, 5, 3, STALK)
+        for (x, y) in ((5, 8), (9, 7), (11, 9)):
+            cv.ellipse(x, y, 2, 1.6, ANEM[0]); cv.set(x, y - 1, ANEM[1])
+    prop('anemone', anemone, attr=0, shadow=False)
+
+    def shells(cv):
+        for (x, y) in ((4, 5), (11, 9), (6, 12), (13, 3)):
+            cv.ellipse(x, y, 1.8, 1.3, GRIT[1]); cv.set(x - 1, y, MUD[3])
+        cv.set(9, 4, SALT[1]); cv.set(10, 4, SALT[0])
+    prop('shells', shells, attr=ENCOUNT, out=G_OUT, shadow=False)
+
+    def boulder(cv):
+        K.lit_ellipse(cv, 7.5, 9, 6.5, 5.5, ST, light=(-0.6, -0.8))
+        cv.set(10, 12, BARN[1]); cv.set(11, 12, BARN[0]); cv.set(4, 12, ALG[1]); cv.set(5, 12, ALG[0])
+    prop('boulder', boulder, out=I_OUT)
+
+    def spire(cv):                            # a rock spire with the tide line on it
+        for y in range(1, 15):
+            hw = 1 + (y - 1) * 0.38
+            for x in range(int(8 - hw), int(8 + hw) + 1):
+                cv.set(x, y, ST[3] if x < 8 else ST[1])
+        for x in range(4, 13):
+            if cv.get(x, 10):
+                cv.set(x, 10, ALG[1])
+                cv.set(x, 11, ALG[0])
+        cv.set(7, 12, BARN[1]); cv.set(9, 13, BARN[0])
+    prop('spire', spire, out=I_OUT)
+
+    def fishbones(cv):
+        cv.line(2, 9, 12, 8, BONE[0])
+        for x in range(4, 11, 2):
+            cv.line(x, 9, x - 1, 5, BONE[1]); cv.line(x, 9, x - 1, 12, BONE[0])
+        cv.ellipse(13, 8, 2, 1.6, BONE[1]); cv.set(13, 7, X_OUT)
+    prop('fishbones', fishbones, attr=ENCOUNT, out=X_OUT, shadow=False)
+
+    def anchor(cv):                           # a lost anchor, flukes in the mud
+        cv.vline(7, 2, 10, RUST[1]); cv.vline(8, 2, 10, RUST[0])
+        cv.ellipse(7.5, 2, 2, 1.5, RUST[2]); cv.ellipse(7.5, 2, 1, 0.6, 0)
+        cv.hline(4, 4, 8, RUST[1])
+        for k in range(5):
+            cv.set(3 + k, 12 + (k // 3), RUST[1]); cv.set(12 - k, 12 + (k // 3), RUST[0])
+        cv.set(2, 11, RUST[2]); cv.set(13, 11, RUST[1])
+    prop('anchor', anchor, out=X_OUT)
+
+    def barrel(cv):
+        cv.ellipse(8, 9, 5, 5.5, WOOD[2])
+        for x in range(4, 13):
+            cv.set(x, 6, RUST[0]); cv.set(x, 12, RUST[0])
+        cv.vline(5, 5, 9, WOOD[3]); cv.vline(10, 5, 9, WOOD[1]); cv.ellipse(8, 4.5, 4, 1.4, WOOD[4])
+    prop('barrel', barrel, out=X_OUT)
+
+    def crate(cv):
+        cv.rect(3, 4, 10, 10, WOOD[2]); cv.rect(3, 4, 10, 2, WOOD[4])
+        cv.line(3, 6, 12, 13, WOOD[1]); cv.vline(3, 4, 10, WOOD[3]); cv.vline(12, 4, 10, WOOD[1])
+        cv.set(7, 9, X_OUT); cv.set(8, 9, X_OUT)       # the stencil (an anchor, too faint to read)
+    prop('crate', crate, out=X_OUT)
+
+    def post(cv):                             # a mooring post with rope, from when there was water
+        cv.rect(6, 2, 4, 13, WOOD[2]); cv.vline(6, 2, 13, WOOD[3]); cv.hline(6, 2, 4, WOOD[4])
+        cv.hline(5, 7, 6, ROPE); cv.hline(5, 9, 6, ROPE); cv.set(11, 10, ROPE); cv.set(12, 12, ROPE)
+        cv.set(7, 12, BARN[1] if False else BONE[0])
+    prop('post', post, out=X_OUT)
+
+    # ---- pictures ----
+    # a fishing smack keeled over on the mud (3x2)
+    hs = Canvas(48, 32)
+    for x in range(3, 45):
+        t = (x - 24) / 21
+        top = int(8 + 5 * t * t)
+        bot = int(27 - 5 * t * t)
+        for y in range(top, bot):
+            k = 3 if y < top + 3 else 1 if y > bot - 5 else 2
+            hs.set(x, y, WOOD[k])
+        hs.set(x, top, WOOD[4])
+        if (x // 4) % 2 == 0:
+            hs.set(x, bot - 6, WOOD[0])
+    for x in range(7, 42, 6):                  # strakes
+        for y in range(10, 24):
+            if hs.get(x, y) and (y % 4 == 0):
+                hs.set(x, y, WOOD[1])
+    hs.line(26, 9, 44, 0, WOOD[1]); hs.line(26, 10, 44, 1, WOOD[3])                # the mast, lying flat
+    hs.line(32, 7, 40, 3, ROPE)
+    for (x, y) in ((10, 22), (16, 24), (34, 23)):                                     # barnacles
+        hs.set(x, y, BONE[0]); hs.set(x + 1, y, BONE[1])
+    hs.rect(18, 18, 6, 4, X_OUT)                                                       # a stove-in plank
+    hs.outline(X_OUT)
+    ts.add_picture('smack', hs, attrs=['###', '###'], base='mud')
+
+    # the whale: a ribcage arching over the mud (4x3), walk-through between ribs
+    wh = Canvas(64, 48)
+    wh.line(4, 40, 60, 36, BONE[0]); wh.line(4, 41, 60, 37, BONE[0]); wh.line(4, 39, 60, 35, BONE[1])   # spine
+    for k in range(7):
+        x = 10 + k * 7
+        h = 30 - abs(k - 3) * 4
+        for y in range(40 - h, 40):
+            u = (y - (40 - h)) / h
+            xx = x + int(5 * math.sin(u * math.pi * 0.9))
+            wh.set(xx, y, BONE[1]); wh.set(xx + 1, y, BONE[0])
+    # skull at the right end
+    K.lit_ellipse(wh, 58, 32, 6, 7, [BONE[0], BONE[0], BONE[1], BONE[1]])
+    wh.ellipse(58, 30, 1.5, 1.5, X_OUT)
+    wh.outline(X_OUT)
+    ts.add_picture('whale', wh, attrs=['....', '....', '##.#'], base='mud')
+
+    # a dead lantern buoy, tipped (1x2): iron cage, glass, one ember
+    by = Canvas(16, 32)
+    K.lit_ellipse(by, 8, 24, 7, 6, [PAINT[0], PAINT[0], PAINT[1], PAINT[1]])
+    by.hline(1, 24, 14, IRON); by.hline(2, 25, 12, X_OUT)
+    for x in (4, 8, 12):
+        by.vline(x, 6, 13, IRON)
+    by.rect(5, 9, 7, 8, WOOD[0]); by.vline(6, 10, 5, BONE[0])        # sooted glass, one glint
+    by.set(8, 14, PAINT[1]); by.set(9, 14, RUST[2])                   # the last ember
+    by.ellipse(8, 5, 4, 2, IRON); by.vline(8, 1, 3, IRON)
+    by.outline(X_OUT)
+    ts.add_picture('buoy', by, attrs=['#', '#'], base='mud')
+
+    # the Halvard: an Admiralty supply hulk on her side in Wreck Hollow (6x4).
+    # Keel along the top, deck rail along the bottom, a breach in the planking
+    # at the bottom (the door into wreck_1).
+    hk = Canvas(96, 64)
+    for x in range(2, 94):
+        t = (x - 48) / 46
+        top = int(10 + 8 * t ** 4 + 3 * t * t)          # the keel's curve, bow and stern rising
+        bot = int(56 - 6 * t ** 4)
+        for y in range(top, bot):
+            u = (y - top) / max(1, bot - top)
+            k = 4 if u < 0.08 else 3 if u < 0.35 else 2 if u < 0.7 else 1
+            hk.set(x, y, WOOD[k])
+        for y in range(top + 6, bot - 4, 5):              # strakes
+            if (x + y // 5 * 7) % 23:
+                hk.set(x, y, WOOD[1] if y < 40 else WOOD[0])
+        hk.set(x, top, X_OUT); hk.set(x, top + 1, IRON)   # tarred keel
+        if 6 < x < 90:
+            hk.set(x, bot - 3, WOOD[4]); hk.set(x, bot - 2, WOOD[0])     # the rail
+            if x % 6 == 0:
+                hk.vline(x, bot - 2, 2, WOOD[3])                          # stanchions
+    for gx in range(14, 84, 12):                          # gunports, lids hanging open
+        hk.rect(gx, 41, 5, 4, X_OUT); hk.hline(gx, 45, 5, WOOD[4])
+    for (x, y) in ((20, 22), (27, 26), (60, 20), (71, 25), (44, 18), (52, 30), (80, 30)):   # barnacles
+        hk.set(x, y, BONE[0]); hk.set(x + 1, y, BONE[1]); hk.set(x, y + 1, BONE[1])
+    for x in range(8, 88):                                # copper sheathing gone green-brown at the keel
+        if (x * 7) % 5 < 2:
+            hk.set(x, 15 + int(3 * ((x - 48) / 46) ** 2), RUST[0])
+    # the breach: jagged planks around a dark hole at the bottom (cell 2..3, row 3)
+    for y in range(40, 64):
+        for x in range(32, 64):
+            d = ((x - 48) / 11) ** 2 + ((y - 58) / 14) ** 2
+            j = 0.12 * ((x * 13 + y * 7) % 5)
+            if d < 0.75 - j:
+                hk.set(x, y, IRON if d < 0.45 else WOOD[0])
+            elif d < 1.0 - j and hk.get(x, y):
+                hk.set(x, y, WOOD[4] if y < 52 else WOOD[3])
+    hk.line(4, 52, 0, 63, ROPE)                           # a mooring line trailing into the mud
+    hk.outline(X_OUT)
+    K.drop_shadow(hk, None, X_OUT)
+    ts.add_picture('hulk', hk, attrs=['######', '######', '######', '##DD##'], base='mud')
+
+    if outdir:
+        ts.build(outdir)
+    return ts
+
+
+if __name__ == '__main__':
+    root = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..'))
+    t = build_seabed(os.path.join(root, 'build', 'gfx'))
+    t.preview(os.path.join(root, 'build', 'ts_seabed.png'), scale=3)
+    print('tiles', len(t.chr) // 32)

@@ -1,0 +1,40 @@
+#title The Dry Flats
+; The drained seabed. D dorian, 3/4. Guitar arpeggios under a lonely flute,
+; cello roots, a soft string bed and harp glints like sun on wet sand.
+#tempo 80
+#echo 4 44 34
+#def AD < a > d f a f d
+#def AC < g > c e g e c
+#def AG < g b > d g d < b
+#def AF < a > c f a f c
+#def AA < a > c+ e a e c+
+#def AB < a+ > d f a+ f d
+#ch 1
+@flute v86 p10 o5 l4 E1 V16,6
+r2. r2.
+L
+a2 > d4 < | > c2 < g4 | b2 a8 g8 | a2. |
+a4 > d4 e4 < | > f2 e8 d8 < | > e2 c4 < | > c+2. < |
+> d2 < a+4 | a2 f4 | g2 e4 | f4 e4 d4 |
+d4 g4 b4 | a2 f8 e8 | e4 g4 > c4 < | e2. |
+#ch 2
+@guitar v62 p13 o4 l8 E1
+{AD} {AD}
+L
+{AD} {AC} {AG} {AD} {AD} {AF} {AC} {AA}
+{AB} {AF} {AC} {AD} {AG} {AD} {AC} {AA}
+#ch 3
+@cello v72 p8 o3 l2.
+d d
+L
+d c < g > d d f c < a > < a+ > f c d < g > d c < a >
+#ch 4
+@strings v32 p5 o4 l2. E1
+r r
+L
+f e d f f a g e f a g f g f e e
+#ch 5
+@harp v44 p15 o5 l8 E1
+r2. r2.
+L
+[ r4 a > d a4 < r2. ]8

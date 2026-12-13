@@ -1,0 +1,35 @@
+#title The Halvard
+; Inside the hulk. C minor, slow 4/4. Cello drone, strings creeping by
+; semitones like timbers working, a muffled timpani heartbeat, bells dripping.
+#tempo 66
+#echo 5 60 40
+#ch 1
+@cello v76 p8 o2 l1 E1
+c c
+L
+c c c c < a+ a+ > c c c c d d c < b > c c
+c c c c < a+ a+ > c c c c d d c < b > c c
+#ch 2
+@strings v40 p6 o4 l2 E1
+r1 r1
+L
+g g+ g f+ | g g+ a g+ | g f+ f e | f f+ g g |
+d+ e f f+ | g g+ g f+ | g a+ a g+ | g f+ g g |
+g g+ g f+ | g g+ a g+ | a a+ a g+ | g f+ f e |
+f f+ g g+ | g f+ f e | d+ d d+ e | g f+ g g |
+#ch 3
+@timpani v54 p8 o2 l8
+c r c r r2 r1
+L
+[ c r c r r2 ]32
+#ch 4
+@bell v34 p16 o6 l8 E1
+r1 r1
+L
+[ r2 g r r4 | r1 | r4 c r r2 | r2. d+ r ]8
+#ch 5
+@pad v34 p5 o4 l1 E1
+r r
+L
+c c d+ d+ c c < b b > c c d d c c < b > c
+c c d+ d+ c c < b b > c c d d c c < b > c

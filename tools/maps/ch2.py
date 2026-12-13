@@ -1,0 +1,486 @@
+#!/usr/bin/env python3
+"""Chapter 2 maps: the Dry Flats, Port Gallow and its interiors, the Halvard.
+
+Run: python3 tools/maps/ch2.py   (writes assets/maps/*.map; build.py runs it)
+"""
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from mapkit import Map, pic, door_of  # noqa: E402
+from ch1 import interior  # noqa: E402
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
+from pixel import value_noise  # noqa: E402
+
+MUDS = ('mud', 'mud_b', 'mud_c', 'mud_flat')
+
+# where the flats connect to other maps (used by ch2 maps and scripts)
+FLATS_FROM_CAVE = (9, 14)          # below Gull Cave's mouth
+FLATS_FROM_GALLOW = (62, 12)       # below the quay steps
+FLATS_FROM_WRECK = (38, 50)        # below the Halvard's breach
+MAWLINE_Y = 30                     # row of the Varrin stepping stones
+MAWLINE_X = (70, 71, 72, 73)
+
+
+def mud_field(m, seed):
+    rnd = random.Random(seed)
+    nz = value_noise(m.w, m.h, 6, seed=seed, wrap=False)
+    for y in range(m.h):
+        for x in range(m.w):
+            v = nz[y][x]
+            t = 'mud_flat' if v < 0.42 else 'mud' if v < 0.62 else 'mud_b' if v < 0.78 else 'mud_c'
+            if rnd.random() < 0.04:
+                t = rnd.choice(MUDS)
+            m.set(x, y, t)
+
+
+def mass(m, rnd, x, y, w, h, t, ragged=1, keep=None):
+    """Rectangle of terrain t with a ragged outline (cells in keep are left alone)."""
+    for yy in range(y, y + h):
+        for xx in range(x, x + w):
+            if keep and m.get(xx, yy) in keep:
+                continue
+            edge = min(xx - x, x + w - 1 - xx, yy - y, y + h - 1 - yy)
+            if edge >= ragged or rnd.random() < 0.55:
+                m.set(xx, yy, t)
+
+
+def shape(m, t, field, nz, amp=0.35, keep=()):
+    """Set t where field(x, y) + noise wobble < 1 (organic coastlines)."""
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.get(x, y) not in keep and field(x, y) + amp * (nz[y][x] - 0.5) < 1:
+                m.set(x, y, t)
+
+
+def tidy(m, t, passes=3, fill=MUDS):
+    """Remove one-cell spurs and slivers of t (cliff faces need two rows) and
+    fill one-cell notches, so coastlines read as rock rather than crenels."""
+    for _ in range(passes):
+        for y in range(m.h):
+            for x in range(m.w):
+                n = sum(m.get(x + dx, y + dy) == t for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+                if m.get(x, y) == t:
+                    vert = m.get(x, y - 1) == t or m.get(x, y + 1) == t or y in (0, m.h - 1)
+                    if n < 2 or not vert:
+                        m.set(x, y, fill[0])
+                elif n >= 3 and m.get(x, y) in fill:
+                    m.set(x, y, t)
+
+
+def blob(m, rnd, cx, cy, rx, ry, t, on=MUDS, wob=0.25):
+    for yy in range(int(cy - ry - 1), int(cy + ry + 2)):
+        for xx in range(int(cx - rx - 1), int(cx + rx + 2)):
+            d = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
+            if d < 1 + wob * (rnd.random() - 0.5) and m.get(xx, yy) in on:
+                m.set(xx, yy, t)
+
+
+def scatter(m, rnd, tiles, n, x, y, w, h, on=MUDS, clear=1):
+    """Place props on mud, keeping a free cell around each (so paths stay open)."""
+    placed = 0
+    for _ in range(n * 20):
+        if placed >= n:
+            break
+        xx, yy = rnd.randrange(x, x + w), rnd.randrange(y, y + h)
+        if all(m.get(xx + dx, yy + dy) in on + ('wet', 'salt')
+               for dx in range(-clear, clear + 1) for dy in range(-clear, clear + 1)):
+            m.set(xx, yy, rnd.choice(tiles))
+            placed += 1
+
+
+def flats():
+    rnd = random.Random(21)
+    m = Map('flats', 'seabed', 80, 56, 'mud', music='SONG_FLATS', encounters='flats',
+            title='The Dry Flats')
+    mud_field(m, 3)
+
+    nz = value_noise(m.w, m.h, 5, seed=8, wrap=False)
+    nz2 = value_noise(m.w, m.h, 3, seed=19, wrap=False)
+    cx, cy = FLATS_FROM_CAVE
+    gx, gy = FLATS_FROM_GALLOW
+    wx, wy = FLATS_FROM_WRECK
+
+    # ---- Brindle's cliff (north-west) and the reef wall down the west edge ----
+    shape(m, 'isle', lambda x, y: min(((x + 2) / 19) ** 2 + ((y + 4) / 15) ** 2,
+                                      (x / (6.5 + 1.5 * nz2[y][0])) ** 2), nz, 0.5)
+    # ---- Port Gallow's island (north-east) ----
+    shape(m, 'isle', lambda x, y: ((x - 82) / 30) ** 2 + ((y + 6) / 18) ** 2, nz, 0.5)
+    # ---- islets ----
+    for (ix, iy, rx, ry) in ((24, 24, 4.5, 3.4), (47, 20, 3.6, 3), (13, 42, 3.6, 3.8), (59, 42, 4, 3.6),
+                             (61, 24, 3.2, 3.2)):
+        shape(m, 'isle', lambda x, y, ix=ix, iy=iy, rx=rx, ry=ry: ((x - ix) / rx) ** 2 + ((y - iy) / ry) ** 2,
+              nz, 0.6)
+    # ---- Wreck Hollow (south): a ring of reef around the Halvard ----
+    ring = lambda x, y: (0 if 26 <= x <= 51 and y >= 37 else 9)    # noqa: E731
+    shape(m, 'isle', ring, nz, 0)
+    shape(m, 'mud_flat', lambda x, y: ((x - 39) / 9.5) ** 2 + ((y - 50) / 11.5) ** 2, nz2, 0.4)
+    m.rect(36, 36, 6, 6, 'mud_flat')                     # the gap in the north rim
+    tidy(m, 'isle')
+    m.rect(cx - 2, 0, 5, cy, 'isle')                     # solid rock around the cave mouth
+    m.set(cx, cy - 2, 'cave_mouth2'); m.set(cx, cy - 1, 'cave_mouth')
+    m.rect(cx - 1, cy, 3, 2, 'mud_flat')
+    m.rect(gx - 2, 0, 5, gy, 'isle')
+    m.set(gx, gy - 2, 'steps2'); m.set(gx, gy - 1, 'steps')
+    m.rect(gx - 1, gy, 3, 2, 'mud_flat')
+    for x in (gx - 1, gx + 1):                          # mooring posts either side of the steps
+        m.set(x, gy, 'post')
+    pic(m, 'hulk', wx - 2, wy - 4)
+    m.rect(30, 53, 18, 3, 'wet')
+
+    # ---- the Mawline: the last deep water, a trench from Gallow's island south ----
+    import math
+    for y in range(8, 56):
+        wob = 1.2 * math.sin(y * 0.23) + 0.8 * math.sin(y * 0.61 + 1)
+        x0 = int(round(MAWLINE_X[0] + wob * 0.6 - (1 if nz2[y][70] > 0.6 else 0)))
+        x1 = int(round(MAWLINE_X[-1] + wob * 0.6 + (1 if nz2[y][75] > 0.55 else 0)))
+        for x in range(x0, x1 + 1):
+            if m.get(x, y) != 'isle' or y > 12:
+                m.set(x, y, 'trench')
+    for x in range(MAWLINE_X[0] - 2, MAWLINE_X[-1] + 3):  # the crossing row: straight banks
+        if m.get(x, MAWLINE_Y) == 'trench' and x not in MAWLINE_X:
+            m.set(x, MAWLINE_Y, 'mud_flat')
+        if x in MAWLINE_X:
+            m.set(x, MAWLINE_Y, 'trench')
+    # stones further down the trench: never reachable; the source for the crossing
+    m.set(71, 52, 'stepstone'); m.set(72, 47, 'stepstone')
+    m.reach_open = [(x, MAWLINE_Y) for x in MAWLINE_X]          # opened by f_mawline
+    for y in range(8, 56):                               # wet sand along both banks
+        for x in range(62, 80):
+            if m.get(x, y) in MUDS and any(m.get(x + d, y) == 'trench' for d in (-2, -1, 1, 2)):
+                m.set(x, y, 'wet')
+
+    # ---- tide pools, salt pans, wet sand ----
+    for (x, y, rx, ry) in ((16, 31, 3.5, 2.5), (32, 28, 4.5, 3), (54, 31, 3.5, 2.5), (20, 50, 3.5, 2.8),
+                           (63, 50, 3, 2.5), (44, 8, 3.5, 2.5), (33, 45, 2.5, 2), (45, 50, 2.5, 2)):
+        shape(m, 'pool', lambda xx, yy, x=x, y=y, rx=rx, ry=ry: ((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2,
+              nz2, 0.5, keep=('isle', 'trench', 'trail', 'cave_mouth', 'steps'))
+    for (x, y, rx, ry) in ((27, 9, 4, 2.5), (14, 21, 2.5, 2), (42, 27, 3, 2.5), (57, 47, 2.5, 2)):
+        shape(m, 'salt', lambda xx, yy, x=x, y=y, rx=rx, ry=ry: ((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2,
+              nz, 0.7, keep=('isle', 'pool', 'trench'))
+    for (x, y, rx, ry) in ((19, 33, 5, 2.5), (35, 32, 4, 2), (24, 52, 4, 2.5), (9, 30, 2.5, 4)):
+        shape(m, 'wet', lambda xx, yy, x=x, y=y, rx=rx, ry=ry: ((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2,
+              nz, 0.7, keep=('isle', 'pool', 'trench'))
+    tidy(m, 'pool', passes=2)
+
+    # ---- the trail: cave mouth -> Gallow steps, branching south to the hollow ----
+    m.path([(cx, cy + 1), (cx, 17), (36, 17), (36, 14), (gx, 14), (gx, gy)], 'trail', 2)
+    m.path([(38, 17), (38, 36)], 'trail', 2)
+
+    # ---- landmarks ----
+    pic(m, 'whale', 24, 34)
+    pic(m, 'smack', 50, 24)
+    pic(m, 'smack', 13, 46)
+    pic(m, 'buoy', 30, 15)                               # beside the trail: the dead lantern buoy
+
+    # ---- dressing: kelp beds (fights), coral and rock on the open mud ----
+    for (x, y, w, h) in ((14, 26, 6, 3), (30, 31, 6, 3), (52, 33, 5, 3), (18, 48, 5, 3), (8, 34, 3, 5)):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                if m.get(xx, yy) in MUDS and rnd.random() < 0.6:
+                    m.set(xx, yy, 'kelp')
+    scatter(m, rnd, ('coral', 'staghorn', 'seafan', 'anemone'), 30, 6, 4, 60, 32)
+    scatter(m, rnd, ('boulder', 'spire', 'boulder'), 14, 6, 4, 62, 34)
+    scatter(m, rnd, ('shells', 'fishbones', 'shells'), 34, 6, 4, 62, 50, clear=0)
+    scatter(m, rnd, ('anchor', 'barrel', 'crate'), 5, 40, 16, 26, 20)
+    scatter(m, rnd, ('coral', 'seafan', 'shells', 'kelp'), 14, 31, 41, 16, 10, on=('mud_flat',))
+    scatter(m, rnd, ('boulder', 'shells', 'spire', 'coral'), 8, 74, 14, 6, 40, on=MUDS + ('wet',))
+
+    # ---- people and treasure ----
+    m.npc(34, 18, 'sailor', 'left', 'still', 'f_scav')            # actor 1: a Gallow mud-scavenger
+    m.chest(25, 21, 'lamp_oil', 2)
+    m.chest(54, 40, 'strong_tonic')
+    m.chest(9, 48, 'gold', 120)
+    m.chest(77, 40, 'smelling_salts')
+
+    # ---- events ----
+    for (x, y) in ((cx - 1, cy), (cx + 1, cy), (cx, cy + 1)):
+        m.trigger(x, y, 'f_first', 'unless FLATS_SEEN')
+    for x in range(36, 42):
+        m.trigger(x, 38, 'f_hollow', 'unless OSK_JOINED')
+    m.trigger(MAWLINE_X[0] - 1, MAWLINE_Y, 'f_mawline', 'if TEO_SAVED')
+    for y in range(12, 56):
+        if m.get(79, y) not in ('isle', 'trench'):
+            m.trigger(79, y, 'f_east')
+    m.warp(cx, cy - 1, 'gull_boss', 10, 22, 'up')
+    m.warp(gx, gy - 2, 'gallow', 24, 36, 'up')
+    m.warp(wx, wy - 1, 'wreck_1', 10, 26, 'up')
+    m.warp(wx + 1, wy - 1, 'wreck_1', 10, 26, 'up')
+    m.init = 'f_init'
+    m.write()
+
+
+GALLOW_FROM_FLATS = (24, 36)
+DOORS = {}          # Gallow interior -> door cell on the Gallow map (exit lands one below)
+
+
+def gout(name):
+    x, y = DOORS[name]
+    return ('gallow', x, y + 1)
+
+
+def gallow():
+    rnd = random.Random(31)
+    m = Map('gallow', 'port', 48, 38, 'quay', music='SONG_PORT', title='Port Gallow', flags='save')
+    nz = value_noise(m.w, m.h, 4, seed=5, wrap=False)
+    for y in range(m.h):                                  # worn and mossy paving in patches
+        for x in range(m.w):
+            v = nz[y][x]
+            if v > 0.74:
+                m.set(x, y, 'quay_b')
+            elif v < 0.24:
+                m.set(x, y, 'quay_c')
+    # ---- the dry harbour: mud below the quay wall (faces generated on rows 24-25) ----
+    m.rect(0, 26, 48, 12, 'mud')
+    for y in range(26, 38):
+        for x in range(48):
+            if nz[y][x] > 0.6:
+                m.set(x, y, 'mud_b')
+    m.set(24, 24, 'steps2'); m.set(24, 25, 'steps')      # main stair down to the harbour floor
+    m.set(8, 24, 'steps2'); m.set(8, 25, 'steps')        # the Varrin moorings stair
+    for x in (14, 39):                                   # iron ladders
+        m.set(x, 24, 'ladder2'); m.set(x, 25, 'ladder')
+    for x in (4, 19, 29, 44):                            # mooring rings
+        m.set(x, 24, 'quay_face2'); m.set(x, 25, 'ring_face')
+    pic(m, 'brig', 28, 26)
+    pic(m, 'gristle', 2, 29)
+    DOORS['gristle'] = door_of(m, 'gristle', 2, 29)
+    for (x, y, t) in ((17, 28, 'wreckage'), (21, 32, 'lobsterpot'), (40, 31, 'anchor'), (12, 34, 'wreckage'),
+                      (27, 34, 'lobsterpot'), (45, 28, 'wreckage'), (1, 35, 'anchor'), (38, 35, 'lobsterpot')):
+        m.set(x, y, t)
+
+    def shade(nm, x, y, w, h):
+        for yy in range(y + 1, y + h):                   # shade on the east side
+            if m.get(x + w, yy) in ('quay', 'quay_b', 'quay_c'):
+                m.set(x + w, yy, 'quay_sh')
+
+    # ---- the high street: buildings along the top ----
+    places = (('wh', 'wh_a', 0, 1), ('gallow_inn', 'h_inn', 7, 2), ('gallow_shop', 'h_shop', 13, 3),
+              ('gallow_office', 'tower', 19, 0), ('ha', 'h_a', 24, 3), ('hb', 'h_b', 28, 2),
+              ('wh2', 'wh_b', 33, 1), ('hc', 'h_a', 39, 3), ('hd', 'h_b', 43, 2))
+    for dest, nm, x, y in places:
+        w, h = pic(m, nm, x, y)
+        DOORS[dest] = door_of(m, nm, x, y)
+        shade(nm, x, y, w, h)
+    m.rect(0, 7, 48, 2, 'cobble')                        # the street
+    # ---- west and east blocks round the square ----
+    for nm, x, y in (('wh_b', 0, 10), ('h_a', 6, 12), ('h_b', 33, 10), ('wh_a', 38, 10)):
+        w, h = pic(m, nm, x, y)
+        shade(nm, x, y, w, h)
+    # ---- market square ----
+    m.rect(10, 9, 22, 9, 'cobble')
+    pic(m, 'stall_fish', 12, 11)
+    pic(m, 'stall_fruit', 16, 11)
+    pic(m, 'stall_rope', 20, 11)
+    pic(m, 'notice', 26, 10)
+    m.set(11, 15, 'barrel'); m.set(15, 15, 'fishbox'); m.set(19, 15, 'crates'); m.set(23, 14, 'planter')
+    m.set(29, 15, 'bench'); m.set(30, 15, 'bench')
+    # ---- the quay edge: bollards, lamps, the crane, cargo ----
+    for x in range(2, 47, 5):
+        if m.get(x, 23) in ('quay', 'quay_b', 'quay_c'):
+            m.set(x, 23, 'bollard')
+    for x in (6, 17, 27, 36, 45):
+        pic(m, 'lamp', x, 21)
+    for x in (10, 23, 31):
+        pic(m, 'lamp', x, 16)
+    pic(m, 'crane', 21, 19)
+    for (x, y, t) in ((1, 19, 'crates'), (2, 19, 'crate'), (1, 20, 'barrel'), (11, 20, 'coil'), (12, 21, 'nets'),
+                      (32, 19, 'crates'), (33, 19, 'crate'), (34, 20, 'coil'), (40, 19, 'barrel'),
+                      (41, 19, 'barrel'), (43, 21, 'nets'), (5, 17, 'cannon'), (37, 17, 'cannon'),
+                      (16, 19, 'fishbox'), (29, 19, 'crate'), (26, 6, 'planter'), (12, 6, 'barrel')):
+        m.set(x, y, t)
+    # ---- people (conditional ones last: actor numbers stay put) ----
+    m.npc(28, 13, 'soldier', 'down', 'still', 'g_marine')          # 1
+    m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut')              # 2 the young lieutenant (unnamed)
+    m.npc(13, 14, 'fishwife', 'up', 'still', 'g_fishwife')         # 3
+    m.npc(23, 22, 'villager_m', 'down', 'pace_h', 'g_dockhand')    # 4
+    m.npc(29, 16, 'elder', 'down', 'still', 'g_elder')             # 5
+    m.npc(17, 17, 'child', 'down', 'wander', 'g_kid')              # 6
+    m.npc(8, 9, 'villager_f2', 'right', 'still', 'g_gossip')       # 7
+    m.npc(31, 23, 'sailor', 'down', 'still', 'g_sailor')           # 8 the brig's mate
+    m.npc(21, 14, 'villager_m2', 'up', 'still', 'g_ropeseller')    # 9
+    m.npc(8, 31, 'osk', 'left', 'still', 'g_osk', 'unless OSK_JOINED')   # 10
+    m.sign(26, 11, 'g_notice'); m.sign(27, 11, 'g_notice')
+    m.chest(46, 35, 'kelp_wrap')
+    m.chest(0, 21, 'gold', 80)
+    # ---- ways in and out ----
+    for x in range(18, 31):
+        m.warp(x, 37, 'flats', FLATS_FROM_GALLOW[0], FLATS_FROM_GALLOW[1], 'down')
+    m.init = 'g_init'
+    return m
+
+
+def gallow_interiors(gm):
+    targets = {}
+    # The Salt & Lantern: long room, bar along the back, a hearth, sea charts
+    m, dx = interior('gallow_inn', 17, 13, 'The Salt & Lantern', exit_to=gout('gallow_inn'), door_x=8,
+                     wall='wallp', floor='floord', music='SONG_PORT')
+    targets['gallow_inn'] = (dx, 11)
+    pic(m, 'hearth', 3, 2)
+    m.set(5, 2, 'chart'); m.set(6, 2, 'wlamp'); m.set(7, 2, 'win'); m.set(9, 2, 'win'); m.set(10, 2, 'wlamp')
+    m.set(12, 2, 'bottles'); m.set(13, 2, 'pic'); m.set(14, 2, 'win')
+    m.block(9, 5, [['counter_l', 'counter_taps', 'counter', 'counter_r']])
+    m.set(9, 4, 'keg'); m.set(13, 4, 'keg'); m.set(14, 5, 'barrel')
+    m.rect(5, 7, 6, 3, 'rug')
+    m.set(7, 8, 'table_mugs'); m.set(6, 8, 'stool'); m.set(8, 8, 'stool')
+    m.set(3, 8, 'table_meal'); m.set(3, 9, 'bench'); m.set(12, 9, 'table_mugs'); m.set(13, 9, 'stool')
+    m.set(14, 10, 'crate'); m.set(3, 10, 'plant')
+    m.npc(11, 4, 'villager_f', 'down', 'still', 'gi_keeper')
+    m.npc(6, 9, 'sailor', 'up', 'still', 'gi_drinker')
+    m.npc(12, 8, 'villager_m2', 'down', 'still', 'gi_varrin_talk')
+    m.write()
+    # the chandlery: rope, lamps, oil, a diving helmet in the window
+    m, dx = interior('gallow_shop', 13, 12, 'Chandlery', exit_to=gout('gallow_shop'), door_x=6, floor='floord',
+                     music='SONG_PORT')
+    targets['gallow_shop'] = (dx, 10)
+    m.set(3, 3, 'goods'); m.set(4, 3, 'goods'); m.set(8, 3, 'goods')
+    m.set(5, 2, 'rods'); m.set(6, 2, 'clock'); m.set(7, 2, 'nets'); m.set(9, 2, 'win'); m.set(10, 2, 'chart')
+    m.block(3, 6, [['counter_l', 'counter_goods', 'counter_scale', 'counter_r']])
+    m.set(9, 4, 'oilcans'); m.set(10, 4, 'rope'); m.set(10, 5, 'barrel')
+    m.set(3, 9, 'lobster_pot'); m.set(10, 9, 'crate'); m.set(10, 8, 'sacks'); m.set(4, 9, 'bucket')
+    m.npc(5, 5, 'villager_m', 'down', 'still', 'gs_keeper')
+    m.write()
+    # harbourmaster's office, the ground floor of the tower
+    m, dx = interior('gallow_office', 13, 12, "Harbourmaster's Office", exit_to=gout('gallow_office'),
+                     door_x=6, wall='swall', floor='stone', music='SONG_PORT')
+    targets['gallow_office'] = (dx, 10)
+    m.set(3, 2, 'chart'); m.set(5, 2, 'clock'); m.set(7, 2, 'swin'); m.set(9, 2, 'chart'); m.set(10, 3, 'books')
+    m.set(6, 5, 'desk'); m.set(6, 4, 'chair')
+    m.set(3, 4, 'shelf_top'); m.set(3, 5, 'shelf_bot'); m.set(10, 5, 'trunk')
+    m.set(3, 8, 'barrel'); m.set(10, 9, 'crate'); m.rect(5, 7, 3, 2, 'rug')
+    m.npc(8, 5, 'officer', 'down', 'still', 'go_durrow')
+    m.init = 'go_init'
+    m.write()
+    # the Gristle's cabin: low, cluttered, everything lashed down
+    m, dx = interior('gristle', 11, 10, 'The Gristle', exit_to=gout('gristle'), door_x=5, floor='floord',
+                     music='SONG_PORT')
+    targets['gristle'] = (dx, 8)
+    m.set(2, 2, 'nets'); m.set(4, 2, 'pegs'); m.set(6, 2, 'chart'); m.set(8, 2, 'rods')
+    m.set(2, 4, 'bed_top'); m.set(2, 5, 'bed_bot')
+    m.set(8, 4, 'trunk'); m.set(8, 5, 'rope'); m.set(6, 4, 'table'); m.set(8, 7, 'barrel')
+    m.set(2, 7, 'lobster_pot')
+    m.chest(7, 7, 'harpoon')
+    m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_SAVED')      # laid up after the Halvard
+    m.write()
+    # point the Gallow doors at the rooms (one step inside the doorway)
+    gm.warps = [w for w in gm.warps if w.split()[2] not in targets]
+    for dest, (x, y) in targets.items():
+        dxx, dyy = DOORS[dest]
+        gm.warp(dxx, dyy, dest, x, y, 'up')
+
+
+def deck_floor(m, seed):
+    rnd = random.Random(seed)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.get(x, y) == 'deck':
+                r = rnd.random()
+                m.set(x, y, 'deck2' if r < 0.25 else 'deck3' if r < 0.35 else 'deck')
+
+
+def wreck_maps():
+    # ---- wreck_1: the orlop. In through the breach, up to the cargo hold ----
+    m = Map('wreck_1', 'wreck', 24, 28, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall',
+            title='The Halvard')
+    m.rect(7, 20, 7, 7, 'deck')                         # breach room
+    m.rect(9, 27, 3, 1, 'deck')                         # the hole in her side (exit)
+    m.rect(9, 14, 3, 6, 'deck')                         # passage
+    m.rect(3, 4, 18, 10, 'deck')                        # cargo hold
+    m.rect(15, 18, 6, 6, 'deck')                        # crew berth
+    m.rect(14, 21, 1, 2, 'deck')                        # its doorway
+    deck_floor(m, 4)
+    for (x, y) in ((8, 24), (9, 25), (10, 26), (11, 26), (12, 25), (4, 12), (5, 13), (5, 12), (19, 12),
+                   (20, 12), (20, 13)):
+        m.set(x, y, 'sand')
+    m.set(8, 18, 'breach2'); m.set(8, 19, 'breach')    # the breach wall: sand pouring through
+    for (x, y) in ((9, 22), (10, 23), (10, 22), (11, 24)):
+        m.set(x, y, 'shaft')
+    m.set(16, 1, 'porthole2'); m.set(16, 2, 'porthole')
+    m.set(6, 1, 'porthole2'); m.set(6, 2, 'porthole')
+    m.rect(17, 9, 3, 2, 'bilge'); m.set(18, 11, 'bilge')
+    for (x, y, t) in ((4, 5, 'crate_anchor'), (5, 5, 'crate_anchor'), (4, 6, 'crates'), (7, 5, 'crate'),
+                      (12, 5, 'crate_anchor'), (13, 5, 'crate_tipped'), (13, 6, 'crate_anchor'),
+                      (4, 9, 'barrel'), (4, 10, 'barrel_side'), (8, 10, 'sacks'), (14, 10, 'coil'),
+                      (16, 6, 'cannon'), (20, 5, 'barrel'), (11, 9, 'chain'), (15, 12, 'crate_tipped'),
+                      (7, 21, 'crate_tipped'), (13, 21, 'barrel_side'), (12, 20, 'netheap'),
+                      (15, 18, 'hammock'), (17, 18, 'hammock'), (19, 18, 'hammock'), (20, 22, 'lantern'),
+                      (16, 23, 'bones')):
+        m.set(x, y, t)
+    pic(m, 'cargonet', 9, 4)
+    m.set(19, 7, 'hatch')
+    m.warp(19, 7, 'wreck_2', 4, 4, 'down')
+    for x in (9, 10, 11):
+        m.warp(x, 27, 'flats', FLATS_FROM_WRECK[0], FLATS_FROM_WRECK[1], 'down')
+    for x in (9, 10, 11):
+        m.trigger(x, 13, 'w_crates', 'unless SAW_STAMP')
+    m.npc(13, 25, 'lantern', 'down', 'still', 'w_shrine')            # actor 1
+    m.chest(20, 19, 'strong_tonic')
+    m.chest(3, 13, 'firecracker', 2)
+    m.write()
+
+    # ---- wreck_2: the lower deck, split by a hole; the capstan swings the boom ----
+    m = Map('wreck_2', 'wreck', 30, 22, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall dark',
+            title='The Halvard')
+    m.rect(2, 4, 26, 15, 'deck')
+    m.rect(3, 3, 3, 1, 'deck')
+    deck_floor(m, 7)
+    m.rect(13, 4, 3, 15, 'gap')
+    m.set(14, 18, 'boom')                               # a fallen spar: the source for the crossing
+    m.reach_open = [(13, 10), (14, 10), (15, 10)]               # the boom, set by w_capstan
+    m.set(4, 3, 'ladder')
+    m.warp(4, 3, 'wreck_1', 19, 8, 'down')
+    m.set(10, 9, 'capstan')
+    m.sign(10, 9, 'w_capstan')
+    for (x, y) in ((22, 12), (23, 12), (24, 13), (3, 15), (4, 16), (3, 16)):
+        m.set(x, y, 'bilge')
+    for (x, y) in ((6, 17), (7, 17), (20, 17), (21, 16)):
+        m.set(x, y, 'sand')
+    for (x, y, t) in ((3, 6, 'cannon'), (3, 10, 'cannon'), (8, 5, 'crate'), (9, 5, 'crate_anchor'),
+                      (11, 14, 'barrel'), (6, 12, 'coil'), (18, 5, 'cannon'), (26, 6, 'crates'),
+                      (26, 9, 'barrel_side'), (19, 14, 'sacks'), (25, 17, 'crate_tipped'), (17, 10, 'chain'),
+                      (8, 16, 'moult'), (23, 8, 'lantern'), (21, 5, 'bones')):
+        m.set(x, y, t)
+    m.set(10, 1, 'porthole2'); m.set(10, 2, 'porthole')
+    m.set(22, 1, 'breach2'); m.set(22, 2, 'breach')
+    m.set(22, 4, 'shaft'); m.set(21, 5, 'shaft')
+    m.set(25, 15, 'hatch')
+    m.warp(25, 15, 'wreck_hold', 10, 4, 'down')
+    m.npc(24, 14, 'lantern', 'down', 'still', 'w_shrine')            # actor 1: the last light aboard
+    m.chest(26, 18, 'oil_cask')
+    m.init = 'w2_init'
+    m.write()
+
+    # ---- wreck_hold: the hold, the mainmast stump, Teo pinned under cargo ----
+    m = Map('wreck_hold', 'wreck', 22, 18, 'hull', music='SONG_WRECK', encounters='wreck_quiet',
+            flags='dark', title="The Halvard's Hold")
+    m.rect(2, 4, 18, 12, 'deck')
+    m.rect(9, 3, 3, 1, 'deck')
+    deck_floor(m, 9)
+    m.set(10, 3, 'ladder')
+    m.warp(10, 3, 'wreck_2', 25, 16, 'down')
+    pic(m, 'mast', 9, 9)
+    for (x, y) in ((3, 14), (4, 14), (3, 13), (17, 5), (18, 5), (18, 6)):
+        m.set(x, y, 'bilge')
+    for (x, y, t) in ((6, 8, 'moult'), (13, 12, 'moult'), (5, 12, 'bones'), (15, 7, 'crate_anchor'),
+                      (16, 7, 'crate_anchor'), (16, 8, 'crates'), (4, 6, 'barrel_side'), (7, 14, 'chain'),
+                      (13, 14, 'crate_tipped'), (14, 14, 'crate_tipped'), (18, 11, 'sacks')):
+        m.set(x, y, t)
+    m.npc(14, 13, 'teo', 'up', 'still', 'w_teo')                     # actor 1
+    for x in range(3, 19):
+        m.trigger(x, 7, 'w_queen', 'unless QUEEN_DEAD')
+    m.init = 'w_hold_init'
+    m.write()
+
+
+def main():
+    flats()
+    gm = gallow()
+    gallow_interiors(gm)
+    gm.write()
+    wreck_maps()
+
+
+if __name__ == '__main__':
+    main()

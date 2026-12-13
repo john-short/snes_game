@@ -32,10 +32,16 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `call` only reaches labels in the same script. Share code by duplicating it, or by moving it into one script with labels.
 - Tile changes made with `copytile` are lost when the map reloads. Re-apply them in the map's init script, conditional on the puzzle flag.
 - Nav (tests) reads collision from the map source, so it doesn't know about tiles a puzzle opened. Step through those cells by hand in test scripts.
+- `warp` ends the running script. A scene that continues after a warp belongs in the destination map's init script (which may `fadein` and talk; see `go_init`).
+- Triggers fire when the player steps onto a cell, never on arrival by warp. Put a first-visit trigger on the cells around the arrival point.
+- Stairs, ladders or a cave mouth placed by hand in a terrain's face rows must be listed in that terrain's `JOINS` set (tools/mapc.py), or the cell above them gets a cliff face too.
+- Companions join at `JOIN_LEVEL` (gamedata.py), not at the leader's level: set it from the level the chapter expects.
 - Chest scripts are generated (`mapc --evt`). Chest flags are `F_CHEST_<MAP>_<i>`, so reordering a map's chests re-keys them.
 
 ## Graphics traps
 - Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
+  Common traps: an auto-tile edge between two textures from different palettes (give the outer texture a copy in the inner palette, like `imud`/`wmud` in ts_seabed.py), a sign or awning drawn over a house in another palette, a prop with a stone base in the ground palette.
+- Battle backdrops have a 383-tile budget: anything that doesn't repeat on the 8-px grid (diagonals, odd spacings) costs unique tiles fast.
 - Field sprite palettes: at most 8 distinct sprite palette ids per map, including the heroes'.
 - Battle effects and windows use colour math. Every mode resets colour math on entry, and the field calls `LightRestore` on return.
 - After any art change, look at the preview PNG. Code that runs isn't proof that the art reads (e.g. the wolf's back view first looked like a face).
@@ -49,6 +55,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `balance.py` assumes full HP and Arts at the start of every fight, so it's optimistic. The emulator playthrough is the real test.
 - Test builds (`LS_START`, `LS_LEVEL`) change the ROM. Rebuild plainly before committing or running the real playthrough.
 - bsnes: no WRAM access from the harness. Use taps and screenshots only.
+- Nav takes the shortest path, straight across encounter ground. A scripted player that should keep to a safe trail needs waypoints along it.
+- A fight on the way can eat the step into a warp: retry the walk (play_ch2 `warp_to` does).
 - A scripted player that presses A too fast re-triggers NPCs and shrines. Wait until the dialogue isn't `busy()`.
 
 ## Content conventions

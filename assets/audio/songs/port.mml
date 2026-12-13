@@ -1,0 +1,49 @@
+#title Port Gallow
+; A busy harbour with no water in it. D major shanty in 6/8: reed tune,
+; pizzicato oom-pah, bass, and a stamping snare. A (16 bars), B (8 bars, B minor).
+#tempo 116
+#echo 2 24 22
+#def PD d r a > d < r a
+#def PG < g r > d g r d
+#def PA < a r > e a r e
+#def PB < b r > f+ b r f+
+#ch 1
+@reed v80 p9 o5 l8 E1
+r2.
+L
+d4 d f+4 a | a4 g f+4 e | g4 b a4 g | f+4. d4. |
+d4 d f+4 a | > d4 c+ < b4 a | b4 a g4 e | a4. r4. |
+d4 d f+4 a | a4 g f+4 e | g4 b > d4 < b | a4 f+ d4 f+ |
+g4 f+ e4 d | e4 f+ g4 e | d4. f+4. | d4. r4. |
+f+4 f+ f+4 e | d4 c+ < b4 > c+ | d4 e f+4 d | e4. c+4. |
+f+4 f+ a4 f+ | g4 f+ e4 d | c+4 d e4 c+ | d4. r4. |
+#ch 2
+@pizz v84 p6 o3 l8
+{PD}
+L
+{PD} {PD} {PG} {PD} {PD} {PD} {PA} {PA}
+{PD} {PD} {PG} {PD} {PG} {PA} {PD} {PD}
+{PB} {PB} {PG} {PA} {PB} {PG} {PA} {PD}
+#ch 3
+@bass v96 p10 o2 l4.
+d a
+L
+d a d a < g > d d a d a d a < a > e < a > e
+d a d a < g > d d a < g > d < a > e d a d a
+< b > f+ < b > f+ < g > d < a > e < b > f+ < g > d < a > e d a
+#ch 4
+@hihat v32 p12 o4 l8
+c r c c r c
+L
+[ c r c c r c ]24
+#ch 5
+@snare v56 p8 o4 l8
+r2.
+L
+[ r r r c r r ]24
+#ch 6
+@strings v28 p4 o4 l2. E1
+r
+L
+f+ f+ g f+ f+ f+ e e f+ f+ g f+ g e f+ f+
+f+ f+ g e f+ g e f+

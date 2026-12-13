@@ -13,13 +13,13 @@
 | `$81` | field: map, actors, player and camera, event-script VM, tile animation, lantern light |
 | `$82` | battle |
 | `$83` | menus, save/load, shops, title, game over |
+| `$84-85` | title art: tiles in `$84`, maps, palettes and logo in `$85` |
 | `$88+` | game database (build/data/gamedata.asm) |
 | `$90` | fixed font, VWF glyphs, battle effect sprites |
 | `$91-93` | enemy pictures (enemy_gfx.py stops at `$93`) |
-| `$94-96` | battle backdrops |
-| `$97` | free |
-| `$9E-9F` | title art: tiles in `$9E`, maps, palettes and logo in `$9F` |
-| `$98+` | tilesets (village, interior, cave, cave_tide, cave_deep) |
+| `$94-97` | battle backdrops (backdrops.py packs them from `$94`) |
+| `$98` | TilesetTable, tileset palettes and animation headers |
+| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck |
 | `$A0+` | audio: SPC image and songs |
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |

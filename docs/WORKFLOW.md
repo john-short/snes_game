@@ -16,10 +16,11 @@ an MML channel drift, a missing legend or metatile, or a failed `.assert`.
 |---|---|---|
 | `python3 -m pytest -q` | assembler opcodes and directives, BRR codec, gfx conversion | <1 s |
 | `python3 tools/emu/play_ch1.py` | New Game to the end of Chapter 1 at normal settings, playing like a player (Arts, tonics, inn, shrines, retreats). Exit 0 = pass; `build/play_ch1.png` has key moments | ~30 s |
+| `python3 tools/emu/play_ch2.py` | Chapter 2 from the end of Chapter 1 (loads `build/ch1_end.state`, which play_ch1 writes for the exact ROM; it runs play_ch1 itself when the state is stale) to the Mawline crossing, with a party of two. Exit 0 = pass; `build/play_ch2.png` | ~40 s (+30 s) |
 | `python3 tools/emu/test_battle_target.py` | regression: heal targeting in battle | seconds |
 | `python3 tools/data/balance.py` | battle math per encounter group and level (optimistic: full HP each fight) | seconds |
 
-Run play_ch1 after any change to the field, battle, scripts, maps or balance. Add a playthrough script per chapter as chapters land (`play_ch2.py`, ...).
+Run play_ch1 and play_ch2 after any change to the field, battle, scripts, maps or balance. Each new chapter gets a playthrough script that starts from the previous one's end state (`play_chN.py` writes `build/chN_end.state` + `.rom` hash).
 **Don't rebuild while an emulator script runs**: nav reads `build/` and `assets/maps`.
 
 ## Emulator harness (tools/emu/)
@@ -29,7 +30,8 @@ Run play_ch1 after any change to the field, battle, scripts, maps or balance. Ad
   There's also a CLI for quick shots and WAV capture.
 - `drive.py`: `Driver` with `r8/r16(sym)` (WRAM by symbol name from `build/lantern.sym`), `pos()`, `tap(button)`, `step(dir, n)`, `face`, `shot`.
 - `nav.py`: `Nav(driver)` with `goto(x, y)` (BFS over map collision and NPCs), `talk(dir)`, `finish()` (advance dialogue), `busy()`, `map_name()`.
-  Nav knows the map source, not runtime changes like copytile, so step through puzzle cells by hand.
+  Nav knows the map source, not runtime changes like copytile: mark opened cells passable in `n.grid(map)` (see `open_cells` in play_ch2.py).
+- `Emulator.save_state()` / `load_state(bytes)` snapshot the whole machine; a state only works with the ROM it was made on.
 - **bsnes gives no WRAM access**: drive it with taps and screenshots only. Use it to check accuracy (save/load, timing); use snes9x for scripted runs.
 - Look at screenshots yourself: a passing script doesn't prove the screen looks right.
 

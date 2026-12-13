@@ -35,9 +35,48 @@ that reviewers should look at. It is a work in progress, not a final report.
   Played start to the cave mouth in snes9x with tools/emu/nav.py; the boss was
   checked with a test build (LS_LEVEL) and balanced with tools/data/balance.py.
 
+## Chapter 2: the Dry Flats and Port Gallow (first pass, built Dec 13)
+- Three new tilesets: `seabed` (cracked mud, wet sand, salt pans, the shell-grit
+  Varrin trail with no encounters, island plateaus with two-cell tide-line
+  cliffs and Gull Cave's mouth, tide pools, the Mawline trench, kelp beds,
+  coral, spires, a fishing smack, a whale's ribcage, a dead lantern buoy, the
+  Halvard on her side), `port` (granite quays with tide-stained faces, rings
+  and ladders, paving and cobbles, brick-and-tar warehouses, whitewashed houses
+  with ochre pantiles, the inn and chandlery with signboards, the
+  harbourmaster's tower with its stopped clock, market stalls, the Admiralty
+  notice board, a beached brig, Osk's boat the Gristle) and `wreck` (listing
+  deck planks, hull mass with bulkhead faces, breaches pouring sand, portholes,
+  bilge water, holes in the deck, the cargo boom, light shafts, stamped crates).
+- Maps: `flats` (80x56), `gallow` (48x38, save allowed) with `gallow_inn`,
+  `gallow_shop`, `gallow_office`, `gristle`; `wreck_1`, `wreck_2` (dark, capstan
+  swings the boom across a hole), `wreck_hold` (dark, boss). Leaving Gull Cave
+  now walks out onto the flats.
+- Story: first sight of the sea floor; the Admiralty lamp notice and an unnamed
+  lieutenant (Tamsin's cameo); Durrow sends Mira to Osk; Osk joins to find Teo;
+  the fouled-anchor crates; the Bilge Queen; Teo carried back; Osk admits his
+  clan once sank cargo with that stamp; the Varrin stepping stones over the
+  Mawline. Crossing east shows a temporary "End of Chapter 2" line.
+- Party joins: companions join at a set level (`JOIN_LEVEL` in gamedata.py:
+  Osk 6), fully healed.
+- Enemies hand-composed (tools/art/painted_ch2.py): Mudskipper, Sand Ray, Ship
+  Rat, Sea Louse, Barnacle Lurker, the Bilge Queen coiled round the mast stump;
+  Flats Crab, Skua, Stranded Eel and Dune Slime are recolours of Chapter 1
+  drawings. New `hold` battle backdrop (ribs sweeping across a listing hull,
+  stamped crates, a light shaft from a breach). Flats use the old `flats`
+  backdrop.
+- Songs: flats (D dorian 3/4: flute over guitar), port (D major 6/8 shanty:
+  reed, pizzicato, snare), wreck (C minor: cello drone, creeping strings,
+  timpani heartbeat, dripping bells). New SFX `rumble`.
+- Lantern shrines (heal + save) in the Halvard: the breach room and before the hold.
+- `tools/emu/play_ch2.py` continues from the end of Chapter 1 (state saved by
+  play_ch1.py) and plays to the end of Chapter 2. Last run: L6 -> L10, 29
+  fights, 5 inn rests, Bilge Queen beaten at L9/L9, Mawline crossed.
+- Balance (balance.py + the playthrough): flats are survivable solo at L6 on
+  the trail and comfortable for two at L7; the Halvard at L8-9; Bilge Queen
+  86% at L7 and 96% at L8 for two (simulator, no Mend).
+
 ## Not started
-- Chapters 2-8 (maps, tilesets, scripts and music). Leaving Gull Cave shows a
-  temporary "End of Chapter 1" line until the world map exists.
+- Chapters 3-8 (maps, tilesets, scripts and music).
 - Ending and credits.
 
 ## Testing tools
@@ -136,7 +175,7 @@ Done:
   lens and widens, the moon's reflection tapered (no wider than the moon at
   the horizon), the headland as three rock planes with moonlit lips and
   fissures, "Press Start" in the variable-width font with a shadow, pulsing
-  instead of blinking. Title art moved to banks $9E-$9F (it outgrew $97).
+  instead of blinking. Title art lives in banks $84-$85.
 - Game over: a 32x48 brass ship's lantern with a guttering flame lighting its
   glass; the two lines in the variable-width font, centred, gold and grey.
 - Battle: a d-pad held from the field no longer moves the command cursor.
@@ -192,6 +231,11 @@ chapter's enemies are hand-composed when that chapter is built).
   no human named); applies when the credits roll is built.
 
 ## Known weaknesses
+- Chapter 2 first pass, not yet reviewed: the flats are big and open (check
+  pacing); tide pools read as plus shapes at small sizes; island tops are plain
+  scrub; the Sand Ray reads as a lump; the Bilge Queen's mast stump is flat;
+  the Skua recolour keeps light wing undersides; songs checked by compile only.
+- The party walks as Mira alone on the field (no followers).
 - Many enemies face the viewer instead of the party; humanoid enemies (soldiers,
   proctors) have flat, featureless faces.
 - balance.py assumes full HP every fight, so it reads easier than chained real

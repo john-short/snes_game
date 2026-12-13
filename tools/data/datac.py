@@ -42,7 +42,7 @@ ENEMY_TARGET = {'one': 0, 'all': 1, 'self': 4}
 CONS_KIND = {'heal_hp': 0, 'heal_lp': 1, 'revive': 2, 'cure': 3, 'escape': 4, 'damage': 5, 'full': 6}
 ITEM_TARGET = {'ally': 2, 'party': 3, 'enemies': 1, 'none': 4}
 BACKDROPS = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
-             'glass', 'seabed', 'clock', 'den']
+             'glass', 'seabed', 'clock', 'den', 'hold']
 CHARM_EFFECT = {'def': 1, 'agi': 2, 'mag': 3, 'str': 4, 'nopoison': 5, 'nosleep': 6, 'luck': 7, 'all': 8}
 
 # special party art effects (status byte for buffs/debuffs/status arts)
@@ -57,7 +57,7 @@ def char_stats(ci, lv):
 def char_init(ci):
     name, base, growth, weapon, armour = G.CHARACTERS[ci]
     # test builds only: LS_LEVEL=n starts every character at level n
-    lv = int(os.environ.get('LS_LEVEL') or 1)
+    lv = max(G.JOIN_LEVEL.get(name, 1), int(os.environ.get('LS_LEVEL') or 1))
     hp, lp, st, df, mg, rs, ag, lk = char_stats(ci, lv)
     rec = bytearray(64)
     struct.pack_into('<H', rec, 0, lv)

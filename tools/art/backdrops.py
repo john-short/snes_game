@@ -21,7 +21,7 @@ from pixel import Canvas, hexcol, BAYER4  # noqa: E402
 W, H = 256, 160
 MAX_TILES = 383
 ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
-         'glass', 'seabed', 'clock', 'den']
+         'glass', 'seabed', 'clock', 'den', 'hold']
 
 
 def grad(c, y0, y1, cols, period=4):
@@ -300,6 +300,87 @@ def bd_den():
             v = c.get(x, y)
             if v and (BAYER4[y % 4][x % 4] + 0.5) / 16 < 0.32:
                 c.set(x, y, 14 if v in (10, 11, 12) else (6 if v < 6 else v))
+    return pal, c
+
+
+def bd_hold():
+    """The Halvard's hold: the ship lies on her side, so the ribs sweep across
+    the picture at a slant; daylight falls through a breach onto a heap of
+    stamped crates; bilge water lies along the low side."""
+    pal = ['#000000', '#0a0606', '#1a100a', '#2c1c10', '#40281a', '#583822', '#74502e', '#94703e',
+           '#1a2a28', '#2c4a44', '#4a786c', '#b8a070', '#e0cc94', '#fff2c4', '#1a1410']
+    c = Canvas(W, H)
+    tilt = 0.18                                   # the list: lines lean this much
+    # far planking: diagonal courses fading to black at the top
+    for y in range(H):
+        for x in range(W):
+            u = y
+            k = 2 + (1 if int(u) % 9 < 7 else 0) + (1 if y > 70 else 0) + (1 if y > 110 else 0)
+            if y < 30:
+                k = 1 if (BAYER4[y % 4][x % 4] + 0.5) / 16 > y / 30 else 2
+            c.px[y][x] = min(5, k)
+    # ribs: curved timbers sweeping down across the hull
+    for rx in range(-48, 304, 48):
+        for y in range(H):
+            t = y / H
+            cx = rx + 30 * math.sin(t * 2.2) - y * tilt * 1.6
+            for dx in range(-5, 6):
+                x = int(cx + dx)
+                if 0 <= x < W:
+                    c.px[y][x] = 6 if dx < -2 else 5 if dx < 2 else 3
+            for x in (int(cx - 6), int(cx + 6)):
+                if 0 <= x < W:
+                    c.px[y][x] = 1
+    # deck floor (sloping), planks running toward us
+    for x in range(W):
+        top = 120 - ((x // 8) * 8 - 128) // 16
+        for y in range(top, H):
+            k = 6 if (x + (y - top) * 3) % 16 < 14 else 3
+            if y - top > 20:
+                k = 5 if k == 6 else 3
+            c.px[y][x] = k
+        if 0 <= top < H:
+            c.px[top][x] = 7
+            if top + 1 < H:
+                c.px[top + 1][x] = 2
+    # bilge along the low (right) side
+    for x in range(150, W):
+        top = int(132 - (x - 150) * 0.12)
+        for y in range(top, H):
+            c.px[y][x] = 9 if (y + x // 3) % 7 else 10
+        if 0 <= top < H:
+            c.px[top][x] = 10
+    # stamped crates heaped on the left
+    r = random.Random(4)
+    for (bx, by, bw, bh) in ((20, 92, 34, 30), (50, 98, 30, 26), (32, 66, 30, 28), (82, 106, 26, 20)):
+        for y in range(by, by + bh):
+            for x in range(bx, bx + bw):
+                c.px[y][x] = 7 if y < by + 4 else 6 if x < bx + bw - 4 else 4
+        for x in range(bx, bx + bw):
+            c.px[by][x] = 1; c.px[by + bh - 1][x] = 1
+        for y in range(by, by + bh):
+            c.px[y][bx] = 1; c.px[y][bx + bw - 1] = 1
+        ax, ay = bx + bw // 2, by + bh // 2              # the fouled anchor
+        for y in range(ay - 6, ay + 6):
+            c.px[y][ax] = 14
+        for x in range(ax - 4, ax + 5):
+            c.px[ay - 3][x] = 14
+        for k in range(-5, 6):
+            c.px[ay + 5 - abs(k) // 3][ax + k] = 14
+    # daylight shaft from a breach in the upper right
+    for y in range(0, 130):
+        cx = 196 - y * 0.9
+        hw = 6 + y * 0.16
+        for x in range(int(cx - hw), int(cx + hw)):
+            if 0 <= x < W:
+                v = c.px[y][x]
+                th = (BAYER4[y % 4][x % 4] + 0.5) / 16
+                if th < 0.42 - abs(x - cx) / (hw * 3):
+                    c.px[y][x] = 13 if v >= 6 else 12 if v >= 4 else 11
+    for y in range(0, 14):                        # the breach itself
+        for x in range(186, 214):
+            if ((x - 200) / 14) ** 2 + ((y - 4) / 10) ** 2 < 1:
+                c.px[y][x] = 13 if (x + y) % 3 else 12
     return pal, c
 
 

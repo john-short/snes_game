@@ -138,6 +138,8 @@ CHARACTERS = [
     ('Tamsin', (56, 10, 11, 9, 7, 8, 13, 11), (11.5, 2.0, 2.0, 1.6, 1.3, 1.5, 2.2, 1.6), 'Flintlock', 'Oilskin'),
 ]
 MAX_LEVEL = 50
+# level a companion already has when joining (their record is built at this level)
+JOIN_LEVEL = {'Mira': 1, 'Osk': 6, 'Pell': 10, 'Tamsin': 15}
 
 
 def xp_for_level(lv):
@@ -164,6 +166,8 @@ def formation_id(name):
 
 SHOPS = {
     'brindle': ['Tonic', 'Lamp Oil', 'Remedy', 'Smoke Pot', 'Cutlass', 'Oilskin', 'Shell Charm'],
+    'gallow': ['Tonic', 'Strong Tonic', 'Lamp Oil', 'Remedy', 'Smelling Salts', 'Firecracker',
+               'Harpoon', 'Padded Vest', 'Gull Feather', 'Anchor Pin'],
 }
 
 
