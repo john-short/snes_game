@@ -216,7 +216,7 @@ MnFileScreen:
  ; save
  lda m_slot
  jsr MnWriteSlot
- lda #SFX_CHEST
+ lda #SFX_SAVE
  jsr MnSfx
  jsr MnDrawFile
  lda #1

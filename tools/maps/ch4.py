@@ -181,7 +181,7 @@ def veil():
 
 
 def inn():
-    m = Map('veil_inn', 'interior', 15, 13, 'void', music='SONG_INN', title="The Lamplighter's Rest")
+    m = Map('veil_inn', 'interior', 15, 13, 'void', music='SONG_VEILINN', title="The Lamplighter's Rest")
     room(m, 2, 4, 11, 6, floor='floor', wall='wallw')
     m.set(7, 10, 'doorway'); m.set(7, 9, 'mat')
     m.warp(7, 10, 'veil', VEIL_INN_DOOR[0], VEIL_INN_DOOR[1] + 1, 'down')
@@ -201,7 +201,7 @@ def inn():
 
 
 def study():
-    m = Map('veil_study', 'interior', 15, 13, 'void', music='SONG_VEIL', title="Solenne's Study")
+    m = Map('veil_study', 'interior', 15, 13, 'void', music='SONG_SOLENNE', title="Solenne's Study")
     room(m, 2, 4, 11, 6, floor='floor', wall='wallp')
     m.set(7, 10, 'doorway'); m.set(7, 9, 'mat')
     m.warp(7, 10, 'veil', VEIL_GARDEN_DOOR[0], VEIL_GARDEN_DOOR[1] + 1, 'down')

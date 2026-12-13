@@ -641,6 +641,7 @@ script al_lamp
 script al_letter
   if HOB_LETTER -> again
   setflag HOB_LETTER
+  music sorrow
   text "On the desk, weighted with an inkwell: a scrap of paper in a square, careful hand. TO MIRA. WHEN SHE GETS HERE. SHE WILL."
   text "Hob's note: You followed the chalk. Good. My old blade is in the chest. Take it."
   text "Hob's note: The rest I've left with S. If they catch me up here, I'd rather the Proctors didn't read it. Keep a lamp lit. - H"
@@ -648,6 +649,7 @@ script al_letter
   text "Osk: He sounds like you."
   text "Mira: He knew they would catch him. He came up here anyway."
   text "Pell: I was at the window when they did. I could have shouted. ...Never mind. The chest."
+  music archive
   end
 again:
   text "Hob's note: My old blade is in the chest. Take it. Keep a lamp lit."

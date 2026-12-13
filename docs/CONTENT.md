@@ -19,11 +19,46 @@ level on arrival.
 | clock | Deep Clock (gears, brass, glowing conduits) |
 
 ## Songs
-title, village (Brindle), interior/home, cave, world (Dry Flats), port (Gallow),
-abbey, tidewives (cult theme), academy, archive, fort, corvane (antagonist),
-tower (shared, per-tower arrangement via tempo/instrument), seabed, clock, warden
-(final boss), battle, boss, victory, gameover, sorrow (sad scenes), fanfare
-(item get), ending, credits.
+Planned (still to write): fort, corvane (antagonist), tower (shared, per-tower
+arrangement via tempo/instrument), seabed, clock, warden (final boss), ending,
+credits. Item-get, save, inn and level-up are sound effects (`assets/audio/sfx.mml`).
+
+**Key and lead table** (audio review r1 M9: keep keys and lead voices spread; 9
+of 20 songs were in D and the flute led 9). Check this table before writing a new
+song and add the new row in the same commit. The main theme (title, `c f a | g2 e`)
+comes back in home (music box, section C), lighthouse (A minor), sorrow (C minor)
+and victory (reed waltz); the ending should bring it home in F.
+
+| song | key / mode | metre | lead | use |
+|---|---|---|---|---|
+| title | F major | 3/4 | flute | title screen |
+| home | C major (A minor B) | 3/4 | piano, music box | Brindle interiors |
+| village | G major | 6/8 | flute | Brindle |
+| lighthouse | A minor | 3/4 | flute | the lighthouse |
+| cave | C# minor | 4/4 | horn, low choir | Gull Cave |
+| flats | D dorian | 3/4 | flute | the Dry Flats |
+| port | D major (B minor B) | 6/8 | reed | Port Gallow |
+| inn | D major | 6/8 | flute | the Salt & Lantern |
+| osk | A dorian | 6/8 | tin whistle | Osk's theme (he gives his name and joins) |
+| wreck | C minor | 4/4 | cello | the *Halvard* |
+| camp | G mixolydian | 6/8 | flute | Tidewife camp |
+| abbey | D minor | 3/4 | choir, organ | the abbey |
+| crypt | D minor | 4/4 | choir | the crypt |
+| road | E minor | 4/4 | reed | pilgrim road |
+| veil | F major | 3/4 | reed, marimba | Veil |
+| veilinn | F major | 3/4 | music box | the Lamplighter's Rest |
+| solenne | E-flat major | 4/4 | piano | Solenne's study |
+| archive | A minor | 4/4 | flute | the Archive Tower |
+| sorrow | C minor | 3/4 | cello | the Abbess, Hob's letter |
+| mystery | F# (unsettled) | 4/4 | flute, pizz | night prologue |
+| battle | E minor | 4/4 | brass, horn | random battles |
+| boss | C minor | 4/4 | organ, brass | bosses |
+| bellwraith | D minor | 3/4 | choir, organ | the Bellwraith |
+| victory | C major | 4/4 then 3/4 | brass, reed | after battle |
+| gameover | D minor | 6/4 | flute | party defeated |
+
+Gaps to fill with Chapters 5-8: B-flat, E-flat minor, B minor and G minor are
+unused; fiddle, accordion, guitar and horn have no lead yet. Avoid D minor.
 
 ## Day ledger (story canon; every "N days ago" in the scripts obeys it)
 Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part it uses in its header.

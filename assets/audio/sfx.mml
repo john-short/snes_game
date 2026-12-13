@@ -1,4 +1,12 @@
-; sound effects (played on voices 7/8 at fixed tempo)
+; Sound effects. Each plays at a fixed tempo (160 = 156 bpm: l32 = 48 ms, l64 = 24 ms)
+; on a voice the playing song lends (#sfxvoices). Noise effects key a looping
+; instrument (@square) with `n<clock>` (0-31; 31 = brightest hiss) so the noise
+; generator uses its envelope; `n99` turns noise off again. `s len,semis` glides
+; every following note (len in 5 ms ticks). Render them all with
+; `python3 tools/audio/song_report.py --sfx --spec build/spec`.
+; Ids are by order (SFX_<NAME>): add new effects at the end.
+
+; ---- menus ----
 #sfx cursor
 @square v70 o6 l32 q8 c g
 #sfx confirm
@@ -7,14 +15,15 @@
 @square v70 o5 l32 q8 g e c
 #sfx step
 @hihat v40 o4 l32 c
+; ---- battle (originals) ----
 #sfx hit
 @snare v110 o4 l16 c
 #sfx miss
-@hihat v80 o5 l16 c
+@square v60 q8 l64 n31 c n29 c n27 c n25 c
 #sfx heal
 @bell v80 o5 l32 c e g > c e g
 #sfx door
-@tom v90 o3 l16 c < g
+@woodblock v110 o3 l32 c @tom v80 o3 l16 g
 #sfx chest
 @marimba v90 o5 l32 c e g > c4
 #sfx magic
@@ -23,3 +32,58 @@
 @tom v110 o2 l16 c < g > c < f+ > c < g
 #sfx bell
 @bell v120 o4 l8 c < c > c4
+; ---- battle: hits and deaths ----
+#sfx slash
+@square v80 q8 l64 n31 c n30 c n28 c n26 c n99 @snare v105 o5 l16 c
+#sfx claw
+@square v90 q6 l64 n31 c c r n30 c c r n28 c c r
+#sfx crit
+@snare v120 o5 l32 c @openhat v100 o4 l16 c @square v100 q8 l64 n31 c n29 c n27 c n25 c n23 c
+#sfx thud
+@kick v120 o4 l32 c @tom v110 o3 l16 c
+#sfx dissolve
+@square v90 q8 l64 n22 c n23 c n24 c n25 c n26 c n27 c n28 c n29 c v70 n30 c v55 c v40 n31 c v25 c
+; ---- battle: arts by element (none = magic) ----
+#sfx shimmer
+@musicbox v80 o5 l64 c e g > c e g > c
+#sfx fire
+@square v100 q4 l64 n20 c r n24 c n18 c r n22 c r n19 c n25 c r r n21 c v70 n23 c v50 n20 c
+#sfx frost
+@musicbox v90 o6 l64 s6,12 g b > d s0 l32 f+ @square n31 v60 q8 l16 c
+#sfx storm
+@square v100 q8 l32 n14 c n18 c n22 c n26 c n30 c n27 c n23 c v70 n19 c
+#sfx water
+@whistle v90 q6 s4,7 l64 o5 c r e r d r g r f r > c
+#sfx dark
+@organ v100 o3 l16 s24,-12 c+ c s0 @square n12 v100 q8 l16 c
+#sfx buff
+@horn v90 o4 l32 q8 c e g > c8
+#sfx debuff
+@horn v90 o5 l32 q8 s20,-5 c < g e c8
+#sfx status
+@reed v90 o4 q8 l32 s12,3 c c+ c c+ c
+#sfx revive
+@bell v100 o5 l32 c g > c e g > c4
+; ---- moments ----
+#sfx levelup
+@brass v100 o5 l16 q7 c e g > c8. < a16 > c4
+#sfx learn
+@musicbox v100 o5 l32 g > c e g > c4
+#sfx encounter
+@square v110 q8 l32 n31 c n28 c n24 c n20 c n16 c n12 c n99 @timpani v110 o2 l8 c
+#sfx flee
+@square v80 q8 l64 n31 c n29 c n27 c n25 c n23 c n21 c
+#sfx coin
+@bell v90 o6 l64 a > c+ e a8
+#sfx save
+@musicbox v100 o5 l16 e g > c < b > e4
+#sfx inn
+@harp v100 o4 l8 c e g > c < b g > d4 c2
+#sfx error
+@square v90 o2 l16 q7 f+ f+
+#sfx warp
+@woodblock v80 o4 l32 c @shaker v70 o4 l16 c
+#sfx keyitem
+@brass v100 o4 l16 q8 g > c e g8. e16 g2
+#sfx puzzle
+@musicbox v100 o5 l32 c e g b > d4

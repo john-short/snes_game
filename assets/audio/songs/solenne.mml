@@ -1,0 +1,40 @@
+#title Solenne
+; Archivist Solenne's study. E-flat major, 4/4, an easy walk: a dry piano tune
+; with a wink of borrowed chords (A-flat minor, G7, C7), a walking pizzicato
+; bass, music-box chimes on the off-beats. 16 bars, ~42 s.
+#tempo 92
+#echo 2 30 26 22 1
+#ch 1
+@piano v118 p9 o5 l8 E1
+r1
+L
+o5 g4 f8 e-8 b-4 g4 | o5 c4. e-8 g4 f8 e-8 | o5 c4 e-4 a-4. g8 | o5 f2 d4 o4 b-4 |
+o5 g4 f8 e-8 b-4 o6 e-4 | o6 d4. c8 o5 b4 g4 | o5 c4 e-8 g8 o6 c4 o5 b-8 a-8 | o5 a2 f4 r4 |
+o5 a-4. g8 f4 e-4 | o4 b4. b-8 a-4 b4 | o4 b-4 o5 e-4 g4 b-4 | o5 b-4. a8 g4 e4 |
+o5 f4 a-4 o6 c4 o5 a-4 | o5 g4 f4 d4 o4 b-8 o5 c8 | o5 e-2 g4 b-4 | o5 a-4 g4 f4 d4 |
+#ch 2
+@pizz v104 p11 o2 l4
+o2 b- a- f d
+L
+o2 e- g b- g | o2 c e- g e- | o2 a- o3 c e- c | o2 b- o3 d f d |
+o2 e- g b- g | o2 g b o3 d o2 b | o2 c e- g e- | o2 f a o3 c o2 a |
+o2 a- o3 c e- c | o2 a- b o3 e- o2 b | o2 g b- o3 e- o2 b- | o2 c e g e |
+o2 f a- o3 c o2 a- | o2 b- o3 d f d | o2 e- g b- g | o2 b- a- f d |
+#ch 3
+@musicbox v60 p16 o6 l4 E1
+r1
+L
+r o6 g r o5 b- | r o6 e- r g | r o6 c r e- | r o6 d r f |
+r o6 g r o5 b- | r o6 d r f | r o6 e- r g | r o6 e- r o5 a |
+r o6 c r e- | r o5 b r o6 e- | r o6 g r o5 b- | r o6 e r g |
+r o6 c r e- | r o6 d r o5 a- | r o6 g r o5 b- | r o6 d r f |
+#ch 4
+@strings q8 v64 p5 o4 l1 E1
+d
+L
+e- e- e- d e- d e- e- e- e- e- e e- d e- d
+#ch 5
+@woodblock v40 p14 o5 l4
+r1
+L
+[r c r c]15 r c r8 c8 c

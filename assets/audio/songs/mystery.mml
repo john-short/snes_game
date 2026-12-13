@@ -1,0 +1,45 @@
+#title Mystery
+; Unease: the night prologue, places where something is wrong. F-sharp, no
+; settled key: a low pad holds a fifth while a pizzicato line creeps by
+; semitones, a bell rings tritones, and a flute lets fragments slide away.
+; 4/4, 16 bars, ~53 s.
+#tempo 72
+#echo 5 60 40 -36 3
+#ch 1
+@flute v66 p7 o5 l4 E1 V36,7,64
+r1 r1
+L
+r1 | r2 c+2 | d4. c+8 c2 | r1 |
+r1 | r2 f+2 | s24,-1 g2 s0 f+4 r4 | r1 |
+r1 | r2 a2 | g+4. f+8 g2 | r1 |
+r2 c+4 d4 | e-2. d4 | s30,-2 c+1 | s0 r1 |
+#ch 2
+@pizz v84 p12 o3 l8
+r1 r1
+L
+[ f+ r f+ g r g f r | f+ r f+ g r g a- g ]8
+#ch 3
+@pad q8 v50 p4 o3 l1 E1
+f+ f+
+L
+f+ f+ f+ f+ g g f+ f+ f+ f+ f+ f+ g g f+ f+
+#ch 4
+@pad q8 v44 p16 o4 l1 E1
+c+ c+
+L
+c+ c+ c c+ d d c+ c c+ c+ c c+ d d c c
+#ch 5
+@bell v34 p18 o5 l2 E1
+r1 r1
+L
+c r r1 r1 f+ r | r1 r1 c r r1 | r1 c r r1 f+ r | r1 r1 c r r1 |
+#ch 6
+@timpani v58 p10 o2 l4
+r1 r1
+L
+[ f+ r r r | r1 | r1 | r2 r8 f+8 f+8 f+8 ]4
+#ch 7
+@cello q8 v54 p10 o2 l1
+f+ f+
+L
+f+ f+ f+ f+ f+ f+ f+ f+ f+ f+ f+ f+ f+ f+ f+ f+
