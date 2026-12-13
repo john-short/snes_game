@@ -800,27 +800,79 @@ def launch_scene(haul=0, flick=0, flag=0):
     return legalise(c)
 
 
-def ruts():
-    """The drag furrow the launch has ploughed in the mud behind its stern:
-    two runner grooves (lit lip, dark floor, wet bottom), curving gently away
-    and breaking up as they go. 7x2, palette 1."""
-    W, Hh = 112, 32
+def ruts_ground(M):
+    """The launch's drag furrow, baked into the ground (BG2, so it stays put
+    while the launch slides away on BG1): down from the slipway's timber ways,
+    curving east to the runners. 6x3 cells for (9, 27), on the port's 32-px
+    mud laid unflipped there (ch2.py gallow forces it). Cells (4, 2) and
+    (5, 2) are straight grooves: the scene copies them under the launch's
+    runners once it has gone (copytile)."""
+    W, Hh = 96, 48
     c = Canvas(W, Hh)
-    r = random.Random(7)
-    for k, off in enumerate((0, 6)):
+    for y in range(Hh):
         for x in range(W):
-            t = x / W
-            y = int(round(7 + off - 2 * t + 11 * t * t + 0.7 * math.sin(x * 0.17 + k * 2)))
-            if t > 0.7 and r.random() < (t - 0.7) * 2.8:
-                continue
-            if K.bayer(x, y) < 0.7:
-                c.set(x, y - 1, MUD[3])
-            c.set(x, y, MUD[0]); c.set(x, y + 1, WETM if t < 0.45 else MUD[0])
-            if K.bayer(x, y + 2) < 0.4:
-                c.set(x, y + 2, MUD[1])
-            if r.random() < 0.06:
-                c.set(x, y - 2 - r.randint(0, 1), MUD[3]); c.set(x + 1, y - 2, MUD[2])   # a clod thrown up
-    return c
+            c.set(x, y, M.px[(16 + y) % 32][(16 + x) % 32])
+    r = random.Random(11)
+
+    def groove(px, py):
+        x, y = int(round(px)), int(round(py))
+        if K.bayer(x, y) < 0.7:
+            c.set(x - 1, y - 1, MUD[3])
+        c.set(x, y, MUD[0]); c.set(x + 1, y, MUD[0]); c.set(x, y + 1, WETM)
+        if r.random() < 0.05:
+            c.set(x - 1, y - 2, MUD[3]); c.set(x, y - 2, MUD[2])
+    P = [(31, 0), (31, 30), (44, 37.5), (64, 37.5)]
+    n = 160
+    for i in range(n + 1):
+        t = i / n
+        bx = sum(p[0] * k for p, k in zip(P, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3)))
+        by = sum(p[1] * k for p, k in zip(P, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3)))
+        dx = 3 * ((1 - t) ** 2 * (P[1][0] - P[0][0]) + 2 * t * (1 - t) * (P[2][0] - P[1][0]) + t * t * (P[3][0] - P[2][0]))
+        dy = 3 * ((1 - t) ** 2 * (P[1][1] - P[0][1]) + 2 * t * (1 - t) * (P[2][1] - P[1][1]) + t * t * (P[3][1] - P[2][1]))
+        ln = math.hypot(dx, dy) or 1
+        nx, ny = -dy / ln, dx / ln
+        g = 9.5 - 8 * t
+        groove(bx - nx * g, by - ny * g); groove(bx + nx * g, by + ny * g)
+    for x in range(64, W):
+        groove(x, 36); groove(x, 39)
+    return legalise(c)
+
+
+def hulk():
+    """A fishing smack capsized and left keel-up in the mud, heeled over
+    (the keel climbs to the east), planks sprung to show the ribs, copper and
+    weed along her buried rail. 5x2, palette 5."""
+    W, Hh = 80, 32
+    c = Canvas(W, Hh)
+    r = random.Random(5)
+    for x in range(3, 77):
+        t = (x - 40) / 37
+        keel = 5 + 3 * t + 15 * t ** 2                   # a keel-up dome, heeled: the keel climbs west
+        if x > 68:
+            keel += (x - 68) * 1.2                       # the stem sweeps down into the mud
+        bot = 27 + 1.5 * math.sin(x * 0.3)
+        for y in range(int(keel), int(bot)):
+            u = (y - keel) / max(1, bot - keel)
+            k = 4 if u < 0.12 else 3 if u < 0.45 else 2 if u < 0.8 else 1
+            v = WOOD[k]
+            if int(y - keel) % 4 == 3:
+                v = WOOD[1] if u < 0.7 else WOOD[0]        # strakes follow the keel
+            if u > 0.82:
+                v = COPPER[0] if (x + y) % 3 else COPPER[1]  # sheathing and weed at the rail
+            c.set(x, y, v)
+        c.set(x, int(keel), X_OUT); c.set(x, int(keel) - 1, WOOD[3] if x % 9 else X_OUT)   # the keel
+    for (hx, hy, hw) in ((24, 14, 9), (48, 12, 6)):          # sprung planks: ribs in the dark
+        for x in range(hx, hx + hw):
+            for y in range(hy, hy + 4):
+                c.set(x, y, X_OUT if (x - hx) % 3 else WOOD[2])
+    c.line(6, 12, 1, 25, WOOD[2]); c.line(7, 12, 2, 25, X_OUT)        # what's left of the rudder
+    for _ in range(9):
+        x, y = r.randrange(10, 70), r.randrange(20, 26)
+        if c.get(x, y):
+            c.set(x, y, SAIL[0])                                         # barnacles
+    c.outline(X_OUT)
+    K.drop_shadow(c, None, X_OUT)
+    return c, ['#####', '#####']
 
 
 def puddle_frames():
@@ -1152,16 +1204,23 @@ def build_port(outdir=None):
     ts.add_picture('gristle', c, attrs=att, base='mud')
     # the Admiralty launch and its rope team: three animations (rope team,
     # the one lamp still lit, the pennant) over a static picture
-    frames = [launch_scene(h, f, g) for (h, f, g) in ((0, 0, 0), (1, 1, 1), (0, 2, 2))]
-    ts.add_picture('launch', frames[0], attrs=['..####', '######', '######'], base='mud')
-    anim_cells(ts, 'launch', [frames[0], launch_scene(1, 0, 0)], 18,
-               [(cx, cy) for cy in range(3) for cx in range(2)])
-    anim_cells(ts, 'launch', frames, 7, [(3, 0)])
-    anim_cells(ts, 'launch', [launch_scene(0, 0, g) for g in (0, 1, 2)], 11, [(5, 0)])
-    ts.add_picture('ruts', ruts(), attrs=['.......', '.......'], base='mud')
+    # drawn bow-left, used mirrored: bow east, the rope team out ahead, so it
+    # can be hauled off east (script op `slide`); the furrow behind it comes
+    # down from the slipway
+    def ls(h, f, g):
+        return launch_scene(h, f, g).flip_h()
+    frames = [ls(h, f, g) for (h, f, g) in ((0, 0, 0), (1, 1, 1), (0, 2, 2))]
+    ts.add_picture('launch', frames[0], attrs=['####..', '######', '######'], base='mud')
+    anim_cells(ts, 'launch', [frames[0], ls(1, 0, 0)], 18,
+               [(cx, cy) for cy in range(3) for cx in range(4, 6)])
+    anim_cells(ts, 'launch', frames[:2], 7, [(2, 0)])
+    anim_cells(ts, 'launch', [ls(0, 0, g) for g in (0, 2)], 11, [(0, 0)])
+    ts.add_picture('ruts', Canvas(96, 48), attrs=['......'] * 3, ground=ruts_ground(M))
+    c, att = hulk()
+    ts.add_picture('hulk', c, attrs=att, base='mud')
     pf = puddle_frames()
     ts.add_picture('puddle', pf[0], attrs=['..'], base='mud')
-    anim_cells(ts, 'puddle', pf, 9, [(0, 0), (1, 0)], attr=0)
+    anim_cells(ts, 'puddle', pf[::2], 14, [(0, 0), (1, 0)], attr=0)
 
     if outdir:
         ts.build(outdir)
