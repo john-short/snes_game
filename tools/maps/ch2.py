@@ -422,7 +422,15 @@ def gallow():
     for x in range(18, 31):
         m.warp(x, 37, 'flats', FLATS_FROM_GALLOW[0], FLATS_FROM_GALLOW[1], 'down')
     m.init = 'g_init'
-    mud_pattern(m, seed=9)                               # 32-px mud blocks in four flips: no 16-px lattice
+    # harbour mud: 2x2-cell blocks of ts_port's 32-px mud, each block one of
+    # its four flips by noise (no 16-px lattice, no period). Local, because
+    # mud_pattern() follows the seabed tileset's 64-px layout.
+    bn = value_noise(m.w // 2 + 2, m.h // 2 + 2, 2, seed=9, wrap=False)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.get(x, y) in ('mud', 'mud_b'):
+                v, qx, qy = int(bn[y // 2][x // 2] * 4.0) % 4, x % 2, y % 2
+                m.set(x, y, 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}')
     return m
 
 
