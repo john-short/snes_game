@@ -367,7 +367,7 @@ def build_cave(name='cave', variant='sea', outdir=None):
     # 45-degree walls (mapc.diagonal_faces): the same rock as the straight
     # faces, sheared (columns stay vertical), so a slanted wall is not a
     # shingled roof gable; the floor shows through colour 0
-    for i, c in enumerate(K.diag_faces(face_body('slab', 9), ceil, shear=True)):
+    for i, c in enumerate(K.diag_faces(face_body('slab', 9), ceil)):
         ts.add(f'rock_dl{i + 1}', floor, upper=c, attr=SOLID, upper_pri=False, base='floor')
         ts.add(f'rock_dr{i + 1}', floor, upper=c.flip_h(), attr=SOLID, upper_pri=False, base='floor')
     ts.void = [CEIL, CEIL2, VOID]

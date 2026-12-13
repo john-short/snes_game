@@ -209,6 +209,8 @@ try:
         d.wait(60); n.finish()
     if n.map_name() != 'gallow':
         raise GameOver('Durrow scene did not move to the quay')
+    if n.busy() or d.pos() != (19, 31):         # g_init stages the party on the mud by the launch
+        raise GameOver(f'Corvane scene: Mira should end at (19, 31) on the mud, is at {d.pos()}')
     snap('corvane on the quay')
     # ---- the Mawline ----
     warp_to(24, 37, 'flats', 'down')

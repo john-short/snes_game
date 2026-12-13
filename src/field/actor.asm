@@ -128,6 +128,7 @@ SprPalSlot:
 @found:
  txa
  lsr a
+ eor #4                  ; slots 0-3 live in OBJ palettes 4-7 (colour math)
  ply
  plx
  plp
@@ -160,6 +161,7 @@ SprPalUpload:
  asl a
  asl a
  asl a                   ; slot*16
+ eor #$40                ; slot ^ 4: the first four slots take colour math
  clc
  adc #128
  jsl PaletteLoad

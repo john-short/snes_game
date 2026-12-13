@@ -177,7 +177,7 @@ def drop_shadow(c, region, col, dx=1, dy=1):
     return c
 
 
-def diag_faces(face, top, ground=None, ledge=None, lip=None, shear=False):
+def diag_faces(face, top, ground=None, ledge=None, lip=None):
     """45-degree cliff pieces from a straight two-cell face (16x32; colour 0 =
     ground showing through). Returns three 16x16 canvases for a wall running
     down-left (plateau up-left, floor down-right) that repeat along the
@@ -185,10 +185,7 @@ def diag_faces(face, top, ground=None, ledge=None, lip=None, shear=False):
     2 all face, 3 the foot in the upper-left half and floor below. The face
     is sampled by (along, depth) so its lip, strata and foot follow the slant.
     ground=None leaves the floor as colour 0 (for overlay pieces). Mirror the
-    canvases (flip_h) for walls running down-right. shear=True keeps the face's
-    columns vertical (sampled at x, not along the slant): the slanted wall is
-    the same rock as the straight face, sheared, instead of a band of
-    diagonal stripes (which reads as roof shingles)."""
+    canvases (flip_h) for walls running down-right."""
     out = []
     for k in (2, 1, 0):
         c = Canvas(16, 16)
@@ -200,7 +197,7 @@ def diag_faces(face, top, ground=None, ledge=None, lip=None, shear=False):
                 elif v < 0:
                     col = ledge.px[py][px] if (v < -1 or lip is None) else lip
                 elif v < 32:
-                    col = face.px[v][px % 16 if shear else (px - py) % 16]
+                    col = face.px[v][px]                # vertical face: columns stay upright
                     if col == 0 and ground is not None:
                         col = ground.px[py][px]
                 else:

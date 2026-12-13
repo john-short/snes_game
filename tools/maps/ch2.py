@@ -8,7 +8,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, pic, door_of, tileset_data  # noqa: E402
+from mapkit import Map, pic, door_of, tileset_data, slope_run  # noqa: E402
 from ch1 import interior  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
@@ -19,20 +19,27 @@ MUDS = ('mud', 'mud_b', 'mud_c', 'mud_flat') + tuple(f'mud{v}{qx}{qy}' for v in 
 
 
 def mud_pattern(m, seed=5):
-    """Lay the seabed ground as 2x2-cell blocks of the 32-px mud texture, each
-    block one of its four flips (by noise), so cracks cross cell edges and no
-    16- or 32-px period shows. Call last, after everything else is placed."""
-    nz = value_noise(m.w // 2 + 2, m.h // 2 + 2, 2, seed=seed, wrap=False)
+    """Lay the seabed ground: one 64-px tileable mud texture (its crack
+    network joins across cells) laid continuously in 4x4-cell blocks
+    (ts_seabed.mud64_tex). `seed` shifts the block origin per map. Call last,
+    after everything else is placed."""
+    ox, oy = seed % 4, (seed // 4) % 4
     for y in range(m.h):
         for x in range(m.w):
             if m.get(x, y) in MUDS:
-                v = int(nz[y // 2][x // 2] * 4.0) % 4
-                qx, qy = x % 2, y % 2
+                bx, by = (x + ox) % 4, (y + oy) % 4
+                v, qx, qy = (by // 2) * 2 + bx // 2, bx % 2, by % 2
                 m.set(x, y, 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}')
 
 
 def even(v):
     return v & ~1
+
+
+def al4(v):
+    """Round to the 4-cell grid of the 64-px mud block (mud_pattern seed 0),
+    so a stamp's painted ground continues the crack network."""
+    return (v + 2) & ~3
 
 # where the flats connect to other maps (used by ch2 maps and scripts)
 FLATS_FROM_CAVE = (9, 14)          # below Gull Cave's mouth
@@ -131,13 +138,35 @@ def flats():
     shape(m, 'mud_flat', lambda x, y: ((x - 39) / 9.5) ** 2 + ((y - 50) / 11.5) ** 2, nz2, 0.4)
     m.rect(36, 36, 6, 6, 'mud_flat')                     # the gap in the north rim
     tidy(m, 'isle')
-    # the reef wall's east edge below the cave: buttresses whose faces run down-left
-    # at 45 degrees (slanted faces, mapc.diagonal_faces), each stepping back out;
-    # after tidy(), which would trim the top step of each run
-    edges, runs = [], [4, 7, 5, 6, 4, 7, 5]
-    for k, n in enumerate(runs):                         # buttresses of varied length and set-back
-        top = 4 + n + (k % 2)
-        edges += [top - i for i in range(n)]
+    # the hollow's inner walls: a funnel opening south from the gap, its two
+    # long 45-degree walls showing full slanted faces (down-left on the west,
+    # down-right on the east), then steep sides with a small bay each
+    for y in range(36, 56):
+        wl = max(30, 36 - max(0, y - 37)) - (1 if 48 <= y <= 50 else 0)
+        wr = min(48, 41 + max(0, y - 37)) + (1 if 51 <= y <= 53 else 0)
+        for x in range(25, 54):
+            if wl <= x <= wr:
+                if m.get(x, y) == 'isle':
+                    m.set(x, y, 'mud_flat')
+            elif m.get(x, y) == 'mud_flat':
+                m.set(x, y, 'isle')
+    # the reef wall's east edge below the cave: one continuous coast that
+    # zigzags between down-left runs (their slanted faces show, full height,
+    # mapc.diagonal_faces) and down-right runs (seen from above: lip only),
+    # with two short south-facing bays where the edge jumps back; run lengths
+    # vary so no tooth repeats. After tidy(), which would trim the steps.
+    edges, e = [], 9
+    for kind, n in (('dl', 4), ('dr', 3), ('dl', 5), ('bay', 2), ('dr', 4), ('dl', 3), ('dr', 4),
+                    ('dl', 6), ('dr', 2), ('bay', 3), ('dr', 6), ('dl', 7), ('dr', 3)):
+        for i in range(n if kind != 'bay' else 1):
+            if kind == 'dl':
+                e -= 1
+            elif kind == 'dr':
+                e += 1
+            else:
+                e -= n
+            e = max(2, min(12, e))
+            edges.append(e)
     for y in range(22, 56):
         e = edges[min(y - 22, len(edges) - 1)]
         for x in range(0, 13):
@@ -148,6 +177,17 @@ def flats():
     m.rect(cx - 2, 0, 5, cy, 'isle')                     # solid rock around the cave mouth
     m.set(cx, cy - 2, 'cave_mouth2'); m.set(cx, cy - 1, 'cave_mouth')
     m.rect(cx - 1, cy, 3, 2, 'mud_flat')
+    # Port Gallow's south-west cliff: one long 45-degree wall running down to
+    # the quay steps (its slanted face shows, mapc.diagonal_faces), then a
+    # straight south face that the steps cut into; replaces the ellipse's
+    # blocky stair of short faces (art-r3 F5)
+    for x in range(44, 65):
+        b = min(gy - 1, x - 49)                          # last plateau row in this column
+        for y in range(0, gy + 2):
+            if y <= b:
+                m.set(x, y, 'isle')
+            elif m.get(x, y) == 'isle':
+                m.set(x, y, 'mud')
     m.rect(gx - 2, 0, 5, gy, 'isle')
     m.set(gx, gy - 2, 'steps2'); m.set(gx, gy - 1, 'steps')
     m.rect(gx - 1, gy, 3, 2, 'mud_flat')
@@ -188,23 +228,36 @@ def flats():
     for nm, (x, y) in (('islet_a', (24, 24)), ('islet_b', (47, 20)), ('islet_b', (13, 42)), ('islet_c', (59, 42)),
                        ('islet_b', (61, 24))):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
-    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_b', (14, 21)), ('salt_a', (47, 28)), ('salt_b', (57, 47)),
-                       ('wetp_a', (19, 34)), ('wetp_b', (13, 30)), ('wetp_a', (24, 52)), ('wetp_b', (35, 33))):
+        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
+    # (no wet-sand stamps here: their cells mixed two palettes and showed as grey boxes)
+    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28)), ('salt_a', (57, 47))):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
-    for nm, (x, y) in (('pond_a', (16, 31)), ('pond_b', (32, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
-                       ('pond_b', (63, 50)), ('pond_a', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
+        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
+    for nm, (x, y) in (('pond_d', (16, 31)), ('pond_b', (32, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
+                       ('pond_b', (63, 50)), ('pond_c', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
+        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
 
     # ---- the trail: cave mouth -> Gallow steps, branching south to the hollow ----
     TR = MUDS + ('wet', 'salt', 'kelp')
-    # straight and 45-degree runs only (2x2 brush): every edge is a straight run or a clean diagonal
-    m.runs((cx, cy), [(3, 0, 1), (2, 1, 1), (4, 1, 0), (2, 1, -1), (9, 1, 0), (2, 1, -1), (9, 1, 0), (2, 1, 1),
-                      (6, 1, 0), (3, 1, -1), (8, 1, 0), (2, 1, -1), (3, 1, 0)], 'trail', on=TR)
-    m.runs((36, 16), [(3, 0, 1), (2, 1, 1), (5, 0, 1), (2, -1, 1), (8, 0, 1)], 'trail', on=TR)
-    m.runs((gx - 1, gy + 1), [(3, 0, 1)], 'trail', on=TR)
+    # a worn footpath: straight, 45-degree, and true 2:1 / 1:2 runs drawn with
+    # their own edge pieces (mapkit.slope_run), kerbless and soft, ending at the
+    # foot of the Gallow steps
+    p = m.runs((cx, cy), [(3, 0, 1), (2, 1, 1), (3, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 2, 1, -1, on=TR)
+    p = m.runs(p, [(8, 1, 0), (2, 1, -1), (5, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 2, 1, 1, on=TR)
+    p = m.runs(p, [(6, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 3, 1, -1, on=TR)
+    p = m.runs(p, [(6, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 2, 1, -1, on=TR)
+    p = m.runs(p, [(3, 1, 0)], 'trail', on=TR)
+    assert p == (gx, gy), p
+    p = m.runs((36, 16), [(3, 0, 1)], 'trail', on=TR)    # the branch south to the hollow
+    p = slope_run(m, *p, 1, 1, 2, on=TR)
+    p = m.runs(p, [(5, 0, 1)], 'trail', on=TR)
+    p = slope_run(m, *p, 1, -1, 2, on=TR)
+    m.runs(p, [(9, 0, 1)], 'trail', on=TR)
 
     # ---- landmarks ----
     pic(m, 'whale', 24, 34)
@@ -245,7 +298,7 @@ def flats():
 
     # ---- people and treasure ----
     m.npc(34, 18, 'sailor', 'left', 'still', 'f_scav')            # actor 1: a Gallow mud-scavenger
-    for (x, y) in ((46, 12), (58, 36), (28, 42)):                   # actors 2-4: crabs picking at the dead
+    for (x, y) in ((46, 12), (58, 36), (35, 44)):                   # actors 2-4: crabs picking at the dead
         m.npc(x, y, 'crab', 'down', 'wander', 'f_crab')
     m.chest(25, 21, 'lamp_oil', 2)
     m.chest(54, 40, 'strong_tonic')
@@ -272,7 +325,7 @@ def flats():
     m.warp(wx, wy - 1, 'wreck_1', 10, 26, 'up')
     m.warp(wx + 1, wy - 1, 'wreck_1', 10, 26, 'up')
     m.init = 'f_init'
-    mud_pattern(m)
+    mud_pattern(m, 0)
     m.write()
 
 
@@ -308,11 +361,18 @@ def gallow():
         m.set(x, 24, 'ladder2'); m.set(x, 25, 'ladder')
     for x in (4, 19, 29, 44):                            # mooring rings
         m.set(x, 24, 'quay_face2'); m.set(x, 25, 'ring_face')
+        if x != 29:
+            m.set(x, 26, 'chain_mud')                    # their chains fallen slack on the mud
     pic(m, 'brig', 28, 26)
     pic(m, 'gristle', 2, 29)
-    pic(m, 'launch', 18, 26)                             # the Admiralty launch, piled with lamps
+    # the Admiralty launch, piled with lamps, hauled along the mud by two marines
+    # (animated); its drag furrow behind it, puddles in the hollows
+    pic(m, 'launch', 14, 27)
+    pic(m, 'ruts', 20, 29)
+    for (x, y) in ((26, 27), (17, 31), (10, 34), (37, 31), (43, 34)):
+        pic(m, 'puddle', x, y)
     DOORS['gristle'] = door_of(m, 'gristle', 2, 29)
-    for (x, y, t) in ((17, 28, 'wreckage'), (21, 32, 'lobsterpot'), (40, 31, 'anchor'), (12, 34, 'wreckage'),
+    for (x, y, t) in ((12, 30, 'wreckage'), (21, 33, 'lobsterpot'), (40, 31, 'anchor'), (12, 34, 'wreckage'),
                       (27, 34, 'lobsterpot'), (45, 28, 'wreckage'), (1, 35, 'anchor'), (38, 35, 'lobsterpot')):
         m.set(x, y, t)
 
@@ -346,6 +406,7 @@ def gallow():
     for x in range(2, 47, 5):
         if m.get(x, 23) in ('quay', 'quay_b', 'quay_c'):
             m.set(x, 23, 'bollard')
+    pic(m, 'slipway', 9, 23)                             # breaks the straight wall; ahead of the launch
     for x in (6, 17, 27, 36, 45):
         pic(m, 'lamp', x, 21)
     for x in (10, 23, 31):
@@ -360,8 +421,11 @@ def gallow():
     m.npc(28, 13, 'soldier', 'down', 'still', 'g_marine')          # 1
     m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut')              # 2 the young lieutenant (unnamed)
     m.npc(13, 14, 'fishwife', 'up', 'still', 'g_fishwife')         # 3
-    m.npc(23, 22, 'villager_m', 'down', 'pace_h', 'g_dockhand')    # 4
-    m.npc(29, 16, 'elder', 'down', 'still', 'g_elder')             # 5
+    # Sprite palettes: the engine has 8 OBJ palette slots per map. Corvane's
+    # scene adds Corvane (19) and Osk (1) to Mira, marines/Durrow and Tamsin,
+    # so the townsfolk use only three palettes (12, 5, 13). Don't add a fourth.
+    m.npc(23, 22, 'villager_m2', 'down', 'pace_h', 'g_dockhand')   # 4
+    m.npc(29, 16, 'sailor', 'down', 'still', 'g_elder')            # 5 an old salt
     m.npc(17, 17, 'child', 'down', 'wander', 'g_kid')              # 6
     m.npc(8, 9, 'villager_f2', 'right', 'still', 'g_gossip')       # 7
     m.npc(31, 23, 'sailor', 'down', 'still', 'g_sailor')           # 8 the brig's mate
@@ -374,6 +438,15 @@ def gallow():
     for x in range(18, 31):
         m.warp(x, 37, 'flats', FLATS_FROM_GALLOW[0], FLATS_FROM_GALLOW[1], 'down')
     m.init = 'g_init'
+    # harbour mud: 2x2-cell blocks of ts_port's 32-px mud, each block one of
+    # its four flips by noise (no 16-px lattice, no period). Local, because
+    # mud_pattern() follows the seabed tileset's 64-px layout.
+    bn = value_noise(m.w // 2 + 2, m.h // 2 + 2, 2, seed=9, wrap=False)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.get(x, y) in ('mud', 'mud_b'):
+                v, qx, qy = int(bn[y // 2][x // 2] * 4.0) % 4, x % 2, y % 2
+                m.set(x, y, 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}')
     return m
 
 

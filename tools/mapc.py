@@ -359,6 +359,7 @@ def pick_piece(t, case, x, y, qi):
 
 def cell_grid(name, grid, ts_data):
     """Final (lower4, upper4, attr) per cell after overlays, faces and auto-tiling."""
+    add_mirrored(grid, ts_data)
     mtd = ts_data['metatiles']
     terr = ts_data['terrains']
     ground, objects = resolve_overlays(grid, ts_data)
@@ -377,7 +378,13 @@ def cell_grid(name, grid, ts_data):
     def same(t, x, y):
         if not (0 <= x < w and 0 <= y < h):
             return True
-        return ground[y][x] in JOINS.get(t, {t})
+        g = ground[y][x]
+        if g in JOINS.get(t, {t}):
+            return True
+        # slanted face pieces carry the plateau top in their corner: the
+        # plateau beside them is interior, not an edge (no rim staircase)
+        # (and 2:1 / 1:2 trail edge cells are the trail itself)
+        return g.startswith((t + '_dl', t + '_dr', t + '_s1', t + '_s2'))
 
     def same_orig(t, x, y):
         if not (0 <= x < w and 0 <= y < h):
@@ -428,6 +435,25 @@ def build_cells(name, grid, ts_data):
         raise MapError(f'{name}: {len(table)} unique metatiles (max {MAX_MT})')
     # two planes: low bytes, then high bytes (the engine keeps them $8000 apart)
     return bytes(v & 0xFF for v in data) + bytes(v >> 8 for v in data), table
+
+
+def hflip_quad(q):
+    """A metatile's four tile words (TL TR BL BR) mirrored left-right."""
+    return [q[1] ^ 0x4000 if q[1] else 0, q[0] ^ 0x4000 if q[0] else 0,
+            q[3] ^ 0x4000 if q[3] else 0, q[2] ^ 0x4000 if q[2] else 0]
+
+
+def add_mirrored(grid, ts_data):
+    """Cells named '<metatile>~h' (mapkit.pic(..., flip=True)) use that
+    metatile mirrored left-right: new metatile entries, no new tiles."""
+    mtd, bases = ts_data['metatiles'], ts_data.setdefault('bases', {})
+    for row in grid:
+        for nm in row:
+            if nm and nm.endswith('~h') and nm not in mtd:
+                lo, up, at = mtd[nm[:-2]]
+                mtd[nm] = [hflip_quad(lo), hflip_quad(up), at]
+                if nm[:-2] in bases:
+                    bases[nm] = bases[nm[:-2]]
 
 
 def compile_map(path, autotile=None):

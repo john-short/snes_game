@@ -16,7 +16,7 @@ Palettes
   4 white     houses: whitewash, ochre roof tiles, teal shutters, glass
   5 ships     hull timber, paint, sailcloth, rope, copper sheathing
   6 market    awning stripes, produce, fish, baskets
-  7 admiralty navy and gold, iron, dead lamp glass, posted paper
+  7 admiralty navy and gold, iron, dead lamp glass, posted paper, amber lamp glass
 """
 
 import math
@@ -59,7 +59,7 @@ PALS = [
       '#8a9aa8', '#c4d0da', '#e07838', '#5a8a38', '#8a6438', '#b88a50', '#6e4e30'),
     # 7 admiralty
     H('#0c0c12', '#1c2448', '#2e3a6c', '#46568e', '#b88a2a', '#f0c848', '#2a2a32', '#4a4a56',
-      '#6e6e7a', '#3a4048', '#5a6470', '#e8e0c8', '#c4b898', '#b03030', '#8a8478'),
+      '#6e6e7a', '#3a4048', '#5a6470', '#e8e0c8', '#c4b898', '#b03030', '#e8902c'),
 ]
 
 # ground (1)
@@ -111,7 +111,7 @@ AGOLD = [P(7, 5), P(7, 6)]
 IRON = [P(7, 7), P(7, 8), P(7, 9)]
 DLAMP = [P(7, 10), P(7, 11)]
 PAPER = [P(7, 12), P(7, 13)]
-SEAL, ASTONE = P(7, 14), P(7, 15)
+SEAL, AMBER = P(7, 14), P(7, 15)      # amber: lamp glass on the launch
 
 
 # ---------------------------------------------------------------------------
@@ -163,6 +163,20 @@ def cobble_tex(seed):
                 if r.random() < 0.5:
                     c.set(xx % 16, y0, FLAG[2] if col != COB[1] else FLAG[3])
             x += w
+    return c
+
+
+def mud32_tex(seed):
+    """32-px harbour mud: soft noise, wet specks scattered over the whole
+    block (not one per 16-px cell, which drew a lattice), a few shell bits.
+    Laid as 2x2-cell blocks in the four flips (ch2.mud_pattern)."""
+    c = K.tex(32, 32, [MUD[0], MUD[1], MUD[1], MUD[2]], scale=7, seed=seed, contrast=0.45)
+    r = random.Random(seed)
+    for _ in range(7):
+        x, y = r.randrange(32), r.randrange(32)
+        c.set(x, y, WETM)
+        if r.random() < 0.5:
+            c.set((x + 1) % 32, y, MUD[3])
     return c
 
 
@@ -575,41 +589,317 @@ def gristle():
 SHUTB = [COPPER[0], COPPER[1]]
 
 
-def launch():
-    """The Admiralty launch hauled up the mud on runners, piled with the
-    harbour lamps it has collected (brass, iron cages, glass). 4x2, palette 5."""
-    W, Hh = 64, 32
+# ---------------------------------------------------------------------------
+# the Admiralty launch scene (Chapter 2, Corvane on the dry harbour)
+# ---------------------------------------------------------------------------
+def _rgb(v):
+    return PALS[v // 16 - 1][v % 16]
+
+
+def legalise(c):
+    """Make every 8x8 tile use one sub-palette: pixels of a minority palette
+    become the nearest colour of the tile's main palette (by pixel count)."""
+    for ty in range(0, c.h, 8):
+        for tx in range(0, c.w, 8):
+            cnt = {}
+            for y in range(ty, ty + 8):
+                for x in range(tx, tx + 8):
+                    v = c.px[y][x]
+                    if v % 16:
+                        cnt[v // 16] = cnt.get(v // 16, 0) + 1
+            if len(cnt) < 2:
+                continue
+            main = max(cnt, key=lambda k: cnt[k])
+            for y in range(ty, ty + 8):
+                for x in range(tx, tx + 8):
+                    v = c.px[y][x]
+                    if v % 16 and v // 16 != main:
+                        r = _rgb(v)
+                        c.px[y][x] = min((P(main, i) for i in range(1, 16)),
+                                         key=lambda q: sum((a - b) ** 2 for a, b in zip(_rgb(q), r)))
+    return c
+
+
+def anim_cells(ts, name, frames, period, cells, attr=SOLID, base='mud', pri=False):
+    """Animate some cells of a picture already added with add_picture: the
+    cells' upper (BG1) tiles get unique, consecutive tiles, and one tile
+    animation streams all of them every `period` frames. frames: canvases of
+    the whole picture; cells: [(cx, cy)]. Each 8x8 tile keeps its frame-0
+    sub-palette in every frame (legalise the frames against frame 0 first).
+    The engine runs at most 4 animations per tileset."""
+    import gfx
+    first = len(ts.chr) // 32
+    chrs = [bytearray() for _ in frames]
+    for (cx, cy) in cells:
+        up = []
+        for ty in range(2):
+            for tx in range(2):
+                x0, y0 = cx * 16 + tx * 8, cy * 16 + ty * 8
+                pal0 = None
+                for f, cv in enumerate(frames):
+                    px = [cv.px[y0 + y][x0 + x] for y in range(8) for x in range(8)]
+                    if pal0 is None:
+                        pal0 = max(({v // 16 for v in px if v % 16} or {7}),
+                                   key=lambda q: sum(1 for v in px if v // 16 == q and v % 16))
+                    local = [(v % 16) if v // 16 == pal0 else 0 for v in px]
+                    chrs[f] += gfx.encode_tile(local, 4)
+                idx = len(ts.chr) // 32
+                ts.chr += chrs[0][-32:]
+                ts.lookup[('anim', idx)] = idx
+                up.append(idx | (pal0 << 10) | (0x2000 if pri else 0))
+        nm = f'{name}_{cx}_{cy}'
+        lo = ts.metatiles[nm][0]
+        ts.metatiles[nm] = [lo, up, ts.metatiles[nm][2]]
+    ts.anims.append((first, [bytes(c) for c in chrs], period))
+
+
+def marine_frame(step, lean):
+    """A marine seen from the side, facing left, leaning into a tow rope:
+    the field 'soldier' sprite, recoloured into the brick palette (3), the
+    upper body sheared `lean` px forward."""
+    import chars
+    f = chars.make_body_frame('left', step, dict(hair='cap'))
+    m = {1: B_OUT, 2: BRICK[3], 3: BRICK[2], 4: TAR[0], 5: B_OUT, 15: TAR[1], 6: SLATE[1], 7: SLATE[0],
+         8: TAR[0], 9: B_OUT, 10: B_OUT, 11: TAR[0], 12: SLATE[3], 13: TAR[3], 14: TAR[2]}
+    c = Canvas(16, 24)
+    for y in range(24):
+        sh = int(round(lean * max(0, 14 - y) / 14))
+        for x in range(16):
+            v = f.px[y][x]
+            if v:
+                c.set(x - sh, y, m.get(v, B_OUT))
+    return c
+
+
+def launch_scene(haul=0, flick=0, flag=0):
+    """The Admiralty launch on the mud, 6x3 cells: two marines on the tow
+    rope (cells 0-1), the boat on sledge runners (cells 2-5). Bow left,
+    transom right, a mound of confiscated harbour lamps heaped above the
+    gunwale: brass caps and bails, amber glass, a few tipped over, one still
+    lit. haul: rope team phase (0/1); flick: lit lamp (0-2); flag: pennant (0-2)."""
+    W, Hh = 96, 48
     c = Canvas(W, Hh)
     r = random.Random(41)
-    # runners: two skids under the hull, ends turned up
-    for y0 in (27, 30):
-        c.hline(4, y0, 56, WOOD[0]); c.hline(4, y0 - 1, 56, WOOD[2])
-        c.set(3, y0 - 2, WOOD[2]); c.set(60, y0 - 2, WOOD[2])
-    # hull: a long rounded boat seen from the side and a little above
-    for x in range(5, 59):
-        t = (x - 32) / 27
-        top = int(13 + 3 * t ** 2)
-        bot = int(27 - 4 * t ** 6)
-        for y in range(top, bot):
-            u = (y - top) / max(1, bot - top)
-            k = 4 if u < 0.12 else 3 if u < 0.45 else 2 if u < 0.8 else 1
+    # ---- sledge runners: two long skids, curled noses, cradle chocks ----
+    for (dx, y0, far) in ((4, 36, True), (0, 39, False)):
+        x0, x1 = 30 + dx, 90 + dx
+        for x in range(x0, x1):
+            c.set(x, y0, WOOD[3] if not far else WOOD[2]); c.set(x, y0 + 1, WOOD[1]); c.set(x, y0 + 2, X_OUT)
+        for k, (nx, ny) in enumerate(((x0 - 1, y0 - 1), (x0 - 2, y0 - 2), (x0 - 2, y0 - 3), (x0 - 1, y0 - 4))):
+            c.set(nx, ny, WOOD[3]); c.set(nx + 1, ny, WOOD[1])           # the curled nose
+        c.set(x1, y0, WOOD[1]); c.set(x1, y0 + 1, X_OUT)
+    # ---- hull: stem rising at the bow, rocker, flat transom ----
+    bow, stern = 36, 90
+    for x in range(bow, stern):
+        t = (x - bow) / (stern - bow)
+        sheer = 17 + int(round(3 * math.sin(math.pi * min(1, t * 1.1))))     # dips amidships, rises fore and aft
+        if t < 0.18:
+            sheer = 16 + int(round((0.18 - t) * -6))
+        keel = 33 - int(round(14 * max(0, 0.22 - t) ** 1.6 * 9))             # rocker up into the stem
+        keel = max(keel, sheer + 3)
+        for y in range(sheer, keel):
+            u = (y - sheer) / max(1, keel - sheer)
+            k = 4 if u < 0.1 else 3 if u < 0.42 else 2 if u < 0.78 else 1
             c.set(x, y, WOOD[k])
-        if bot - 5 > top + 2:
-            c.set(x, top + 3, RED[1]); c.set(x, top + 4, RED[0])        # navy-red gunwale band
-        c.set(x, top, X_OUT)
-    for x in range(8, 57, 6):                                           # strakes and thole pins
-        c.vline(x, 14 + int(3 * ((x - 32) / 27) ** 2) - 2, 2, WOOD[3])
-    # the pile of lamps inside, heaped above the gunwale
-    for (lx, ly) in ((14, 9), (20, 7), (26, 8), (32, 5), (38, 7), (44, 8), (50, 10), (23, 2), (35, 0), (29, 3), (41, 3)):
-        lx += r.randint(-1, 1)
-        c.rect(lx, ly + 1, 5, 6, X_OUT)
-        c.rect(lx + 1, ly + 2, 3, 4, COPPER[0] if r.random() < 0.5 else XIRON)
-        c.set(lx + 1, ly + 2, NAMEW); c.set(lx + 2, ly + 3, SAIL[0])      # glass glint
-        c.hline(lx, ly, 5, COPPER[1]); c.set(lx + 2, ly - 1, XIRON)        # cap and ring
-    c.line(6, 14, 1, 22, ROPE)                                          # haul rope
+        for y in range(sheer + 6, keel - 1, 4):                              # clinker strakes
+            c.set(x, y, WOOD[1] if y < 28 else WOOD[0])
+        c.set(x, sheer, X_OUT); c.set(x, sheer + 1, XIRON); c.set(x, sheer + 2, SAIL[1])   # black wale, white strake
+        if (x - bow) % 9 == 4 and t > 0.1:
+            c.set(x, sheer + 1, SAIL[0])                                     # thole pins
+        c.set(x, keel, X_OUT)
+    c.vline(stern, 16, 18, X_OUT); c.vline(stern - 1, 17, 16, WOOD[1])       # transom edge
+    c.rect(stern - 3, 26, 4, 7, WOOD[1]); c.vline(stern + 1, 24, 10, X_OUT)  # rudder
+    c.line(bow, 21, bow - 3, 15, X_OUT); c.line(bow + 1, 21, bow - 2, 15, WOOD[3])   # stem post
+    c.set(bow - 3, 14, X_OUT)
+    for x in (46, 62, 78):                                                  # chocks: hull sits on the cradle
+        c.rect(x, 33, 3, 4, WOOD[2]); c.vline(x, 33, 4, WOOD[3]); c.vline(x + 3, 33, 4, X_OUT)
+    c.set(56, 24, AGOLD[0] if False else SAIL[1])
+    for k in range(5):                                                      # name/number board
+        c.set(68 + k * 2, 22, NAMEW)
+    # ---- the pile of lamps, heaped above the gunwale (palette 7 tiles) ----
+    # a mound: shadowed gaps between the lamps, three tiers, mixed kinds
+    for x in range(bow + 3, stern - 3):
+        t = (x - bow - 3) / (stern - bow - 6)
+        top = int(round(15 - 7 * math.sin(math.pi * t) ** 0.7))
+        for y in range(top, 16):
+            c.set(x, y, NAVY[0] if (x + y) % 3 else A_OUT)
+
+    def lamp(lx, ly, kind=0, tipped=False, lit=False, dead=False):
+        glass = AGOLD[1] if lit else DLAMP[1] if dead else AMBER
+        if tipped:                                                          # on its side, cap to the left
+            c.rect(lx, ly, 7, 4, A_OUT)
+            c.rect(lx + 2, ly + 1, 4, 2, glass); c.set(lx + 3, ly + 1, PAPER[0])
+            c.vline(lx + 1, ly, 4, AGOLD[1]); c.set(lx, ly + 1, AGOLD[0]); c.set(lx, ly + 2, AGOLD[0])
+            c.vline(lx + 6, ly + 1, 2, IRON[2])
+            return
+        if kind == 1:                                                       # a ship's lamp: round glass
+            c.ellipse(lx + 2.5, ly + 4.5, 2.6, 2.6, A_OUT)
+            c.ellipse(lx + 2.5, ly + 4.5, 1.6, 1.6, glass)
+            c.set(lx + 1, ly + 3, PAPER[0]); c.set(lx + 3, ly + 5, AGOLD[0] if not dead else DLAMP[0])
+            c.hline(lx + 1, ly + 1, 3, AGOLD[1]); c.set(lx + 2, ly, AGOLD[0])
+            return
+        w = 5 if kind == 0 else 6                                           # 0 hand lamp, 2 storm lantern
+        c.rect(lx, ly + 2, w, 6, A_OUT)                                     # iron cage
+        c.rect(lx + 1, ly + 3, w - 2, 4, glass)
+        c.vline(lx + w - 2, ly + 3, 4, AGOLD[0] if not dead else DLAMP[0])  # shaded side of the glass
+        if kind == 2:
+            c.vline(lx + 2, ly + 3, 4, IRON[1])                             # cage bar
+        c.set(lx + 1, ly + 3, PAPER[0])                                     # 1-px glint
+        c.hline(lx, ly + 1, w, AGOLD[1]); c.hline(lx + 1, ly, w - 2, AGOLD[0])   # brass cap
+        c.set(lx + 1, ly - 1, AGOLD[0]); c.set(lx + w - 2, ly - 1, AGOLD[0])     # bail
+        c.hline(lx + 2, ly - 2, w - 4 or 1, AGOLD[1])
+        c.hline(lx, ly + 7, w, IRON[0])                                     # base
+    pile = [  # (x, y, kind, tipped, dead) back tier first
+        (46, 4, 1, 0, 0), (52, 2, 0, 0, 1), (64, 2, 2, 0, 0), (70, 3, 0, 0, 0), (76, 5, 1, 0, 1),
+        (40, 8, 0, 0, 0), (45, 9, 2, 0, 1), (51, 8, 1, 0, 0), (61, 7, 0, 0, 0), (66, 8, 2, 0, 0),
+        (72, 9, 0, 0, 1), (78, 9, 2, 0, 0), (84, 10, 0, 0, 0)]
+    for (lx, ly, kind, tip, dead) in pile:
+        lamp(lx + r.randint(0, 1), ly, kind, dead=bool(dead))
+    lamp(56, 11, tipped=True); lamp(73, 2, tipped=True, dead=True)
+    lamp(57, 1, kind=2, lit=True)                                           # one still lit
+    halo = [((56, 3), (63, 3), (59, 0)), ((56, 4), (63, 2), (57, 0)), ((55, 3), (63, 4), (61, 0))][flick]
+    for (hx, hy) in halo:
+        if c.get(hx, hy) in (0, NAVY[0], A_OUT):
+            c.set(hx, hy, AGOLD[1])
+    if flick == 1:
+        c.set(59, 5, AMBER)                                                 # the flame gutters
+    # ---- pennant on a staff at the stern ----
+    c.vline(89, 2, 16, WOOD[1]); c.set(89, 1, WOOD[4])
+    wave = [(0, 1, 1, 0, 0), (0, 0, 1, 1, 0), (1, 0, 0, 1, 1)][flag]
+    for k in range(5):
+        y = 3 + wave[k] + k // 3
+        c.set(90 + k, y, RED[1])
+        if k < 4:
+            c.set(90 + k, y + 1, RED[0])
+    # ---- the rope team: tow rope from the runner noses to two marines ----
+    lean_far, lean_near = (2, 1) if haul else (1, 2)
+    near = marine_frame(1 - haul, lean_near)
+    farm = marine_frame(haul, lean_far)
+
+    def ropey(x):                                  # rope height: fixed at the runner nose (x 28)
+        sag = math.sin(min(1.0, max(0.0, (x - 1) / 27)) * math.pi) * (1.5 if haul else 0.5)
+        return int(round(29 + (x - 1) * 6 / 27 + sag))
+
+    def arms(mx, my, lean):                        # both hands on the rope, in front of the chest
+        sx, sy = mx + 7 - lean, my + 13
+        hx = mx + 2 - lean
+        c.line(sx, sy, hx, ropey(hx) - 1, SLATE[0])
+        c.line(sx, sy + 1, hx + 1, ropey(hx + 1), SLATE[1])
+        c.set(hx - 1, ropey(hx - 1) - 1, BRICK[3]); c.set(hx, ropey(hx) - 1, BRICK[3])
+    fx, fy = 2 - (1 if haul else 0), 12
+    nx, ny = 15 - (0 if haul else 1), 17
+    c.blit(farm, fx, fy)
+    for x in range(1, 29):
+        c.set(x, ropey(x), TAR[3]); c.set(x, ropey(x) + 1, TAR[1])
+    arms(fx, fy, lean_far)
+    c.blit(near, nx, ny)
+    arms(nx, ny, lean_near)
+    c.line(28, 35, 32, 32, TAR[2])                                          # bridle to the far runner
     c.outline(X_OUT)
     K.drop_shadow(c, None, X_OUT)
-    return c, ['####', '####']
+    return legalise(c)
+
+
+def ruts():
+    """The drag furrow the launch has ploughed in the mud behind its stern:
+    two runner grooves (lit lip, dark floor, wet bottom), curving gently away
+    and breaking up as they go. 7x2, palette 1."""
+    W, Hh = 112, 32
+    c = Canvas(W, Hh)
+    r = random.Random(7)
+    for k, off in enumerate((0, 6)):
+        for x in range(W):
+            t = x / W
+            y = int(round(7 + off - 2 * t + 11 * t * t + 0.7 * math.sin(x * 0.17 + k * 2)))
+            if t > 0.7 and r.random() < (t - 0.7) * 2.8:
+                continue
+            if K.bayer(x, y) < 0.7:
+                c.set(x, y - 1, MUD[3])
+            c.set(x, y, MUD[0]); c.set(x, y + 1, WETM if t < 0.45 else MUD[0])
+            if K.bayer(x, y + 2) < 0.4:
+                c.set(x, y + 2, MUD[1])
+            if r.random() < 0.06:
+                c.set(x, y - 2 - r.randint(0, 1), MUD[3]); c.set(x + 1, y - 2, MUD[2])   # a clod thrown up
+    return c
+
+
+def puddle_frames():
+    """A shallow puddle left in a hollow of the mud (2x1): grey sky in it,
+    a dark wet rim, and a glint that slides across (3 frames)."""
+    out = []
+    for f in range(3):
+        c = Canvas(32, 16)
+        for y in range(16):
+            for x in range(32):
+                e = ((x - 15.5) / 15.0) ** 2 + ((y - 8.0) / 6.2) ** 2 + 0.12 * math.sin(x * 0.7)
+                if e < 1.0:
+                    c.set(x, y, (MUD[3] if y > 8 else WETM) if e > 0.66 else MORTAR if y > 9 else FLAG[0])
+        for (gx, gy, n) in ((6, 6, 7), (10, 9, 4)):          # sky streaks, sliding
+            for k in range(n):
+                x = gx + f * 5 + k
+                if c.get(x, gy) not in (0, WETM):
+                    c.set(x, gy, FLAG[3] if k in (1, 2) else FLAG[2])
+        out.append(c)
+    return out
+
+
+def slipway():
+    """A stone slipway cut down through the quay wall onto the mud (4x4: quay
+    row, the two face rows, a mud row). It breaks the straight wall: a 1:3
+    lit return on the west side, a concave curved wing on the east, setts in
+    courses, two timber ways down the middle, weed and wet at the foot.
+    An overlay (BG1) on the auto-tiled quay, its faces and the mud: the
+    top three rows sit on 'quay', the bottom row on 'mud'."""
+    W, Hh = 64, 64
+    c = Canvas(W, Hh)
+    def edges(y):                                  # ramp opening at row y: west 1:3 line, east concave arc
+        t = (y - 5) / 55
+        wx = 19 - 9 * t
+        ex = 44 + 13 * t ** 2.2
+        return wx, ex
+    for y in range(5, Hh):
+        wx, ex = edges(y)
+        for x in range(int(wx), int(ex) + 1):
+            t = (y - 5) / 55
+            course = int((y - 5) ** 0.92) // 4
+            v = GR[3] if course % 2 else GR[4]
+            if (x + (course % 2) * 3) % 7 == 0 or ((y - 5) ** 0.92) % 4 < 0.9:
+                v = GR[1]                                                 # sett joints
+            if y > 40 and (x * 3 + y) % 5 == 0:
+                v = STAIN[0]                                              # weed and wet low down
+            if y > 52:
+                v = STAIN[1] if (x + y) % 3 else STAIN[0]
+            c.set(x, y, v)
+        c.set(int(wx), y, GR[5]); c.set(int(wx) - 1, y, S_OUT)          # the lit return
+        c.set(int(ex), y, GR[1]); c.set(int(ex) + 1, y, S_OUT)          # the shaded curved wing
+        if y < 48:
+            c.set(int(ex) + 2, y, STAIN[0])                              # its shadow on the face
+    for y in range(5, 8):                                                 # rounded head of the slip
+        wx, ex = edges(y)
+        for x in range(int(wx), int(ex) + 1):
+            if y == 5 or (y == 6 and (x < wx + 2 or x > ex - 2)):
+                c.set(x, y, S_OUT)
+    for k, (x0, x1) in enumerate(((26, 22), (37, 41))):                  # timber ways, splaying down the slope
+        for y in range(8, Hh - 2):
+            t = (y - 8) / (Hh - 10)
+            x = int(round(x0 + (x1 - x0) * t))
+            c.set(x, y, RING[2]); c.set(x + 1, y, RING[1]); c.set(x + 2, y, S_OUT)
+    for (bx, by) in ((14, 12), (50, 12)):                                 # bollards at the head
+        c.ellipse(bx, by, 2.5, 2, IRON[0] if False else GR[1]); c.set(bx - 1, by - 1, GR[5])
+    return legalise(c)
+
+
+def chain_mud():
+    """A mooring chain fallen from a quay ring, lying in a slack curve on
+    the mud (one cell, palette 2 iron-rust on palette 1 mud)."""
+    c = Canvas(16, 16)
+    for k in range(9):
+        x = 8 + int(round(3 * math.sin(k * 0.55)))
+        y = k * 2
+        c.set(x, y, RING[1]); c.set(x + 1, y, RING[0]); c.set(x, y + 1, S_OUT)
+    for k in range(5):
+        c.set(9 + k, 14 + (k % 2), RING[1])
+    return c
 
 
 def notice_board():
@@ -663,13 +953,21 @@ def build_port(outdir=None):
 
     # ---- ground ----
     q = flags_tex(1)
-    mud = mud_tex(2)
-    ts.add('mud', mud)
-    ts.add('mud_b', mud_tex(9, dark=0.1))
+    M = mud32_tex(2)
+    mud = M.sub(0, 0, 16, 16)
+    # 2x2-cell blocks in four flips (free tiles): 'mud' is block 0's top-left,
+    # the rest 'mud<flip><qx><qy>'; maps lay them with ch2.mud_pattern last
+    for v, mv in enumerate((M, M.flip_h(), M.flip_v(), M.flip_h().flip_v())):
+        for qy in range(2):
+            for qx in range(2):
+                ts.add('mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}', mv.sub(qx * 16, qy * 16, 16, 16))
+    MUD_NAMES = ['mud_b'] + [f'mud{v}{qx}{qy}' for v in range(4) for qx in range(2) for qy in range(2)
+                             if (v, qx, qy) != (0, 0, 0)]
+    ts.add('mud_b', M.sub(16, 16, 16, 16))
     ts.add_terrain('quay', terrain_quadrants(q, mud, edge_col=G_OUT, edge2_col=FLAG[3], depth=2, radius=3))
     ts.add('quay_b', flags_tex(5, worn=0.6))
     ts.add('quay_c', flags_tex(11, worn=0.3))
-    ts.canon = {'quay_b': 'quay', 'quay_c': 'quay', 'mud_b': 'mud'}
+    ts.canon = {'quay_b': 'quay', 'quay_c': 'quay', **{n: 'mud' for n in MUD_NAMES}}
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
         ts.add('quay_face2' + sfx, quay_face(le, re_, 0, 3), attr=SOLID)
         ts.add('quay_face' + sfx, quay_face(le, re_, 1, 3), attr=SOLID)
@@ -681,7 +979,7 @@ def build_port(outdir=None):
             if y < 4 or K.bayer(x, y) > (y - 4) / 6:
                 msh.px[y][x] = WETM if msh.px[y][x] != MUD[0] else G_OUT
     ts.add('mud_sh', msh)
-    ts.shadows = {'mud': 'mud_sh', 'mud_b': 'mud_sh'}
+    ts.shadows = {n: 'mud_sh' for n in ['mud'] + MUD_NAMES}
     qsh = q.copy()
     for y in range(16):
         for x in range(6):
@@ -714,6 +1012,10 @@ def build_port(outdir=None):
     f = quay_face(0, 0, 1, 9)
     f.ellipse(8, 5, 3, 3, RING[1], fill=False); f.set(8, 2, RING[0]); f.set(8, 1, RING[2])
     ts.add('ring_face', f, attr=SOLID)
+    ts.add('chain_mud', mud, upper=chain_mud(), attr=0, upper_pri=False, base='mud')
+    ts.add_picture('slipway', slipway(), attrs=['####'] * 4, base='quay')
+    for cx in range(4):
+        ts.bases[f'slipway_{cx}_3'] = 'mud'
 
     # ---- props (overlays on the paving) ----
     def prop(nm, draw, attr=SOLID, out=M_OUT, shadow=True, base='quay', ground=None):
@@ -848,8 +1150,18 @@ def build_port(outdir=None):
     ts.add_picture('brig', c, attrs=att, base='mud')
     c, att = gristle()
     ts.add_picture('gristle', c, attrs=att, base='mud')
-    c, att = launch()
-    ts.add_picture('launch', c, attrs=att, base='mud')
+    # the Admiralty launch and its rope team: three animations (rope team,
+    # the one lamp still lit, the pennant) over a static picture
+    frames = [launch_scene(h, f, g) for (h, f, g) in ((0, 0, 0), (1, 1, 1), (0, 2, 2))]
+    ts.add_picture('launch', frames[0], attrs=['..####', '######', '######'], base='mud')
+    anim_cells(ts, 'launch', [frames[0], launch_scene(1, 0, 0)], 18,
+               [(cx, cy) for cy in range(3) for cx in range(2)])
+    anim_cells(ts, 'launch', frames, 7, [(3, 0)])
+    anim_cells(ts, 'launch', [launch_scene(0, 0, g) for g in (0, 1, 2)], 11, [(5, 0)])
+    ts.add_picture('ruts', ruts(), attrs=['.......', '.......'], base='mud')
+    pf = puddle_frames()
+    ts.add_picture('puddle', pf[0], attrs=['..'], base='mud')
+    anim_cells(ts, 'puddle', pf, 9, [(0, 0), (1, 0)], attr=0)
 
     if outdir:
         ts.build(outdir)

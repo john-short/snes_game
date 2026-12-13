@@ -22,10 +22,10 @@ l16 v69 k-7{RIFF} k-7{RIFF} k0{RIFF} k0{RIFF} | k-4{RIFF} k-4{RIFF} k-2{RIFF} k-
 #ch 2
 @bass v81 p10 o2 l8 q7
 L
-k0{BASS} k0{BASS} k-4{BASS} k-2{BASS} | k0{BASS} k0{BASS} k-4{BASS} k-5{BASS}
-k0{BASS} k0{BASS} k-4{BASS} k-2{BASS} | k-7{BASS} k-7{BASS} k-5{BASS} k-5{BASS}
-k-4{BASS2} k-2{BASS2} k-5{BASS2} k0{BASS2} | k-4{BASS2} k-2{BASS2} k-5{BASS2} k-5{BASS2}
-k-7{BASS} k-7{BASS} k0{BASS} k0{BASS} | k-4{BASS} k-4{BASS} k-2{BASS} k-5{BASS} k0
+w81,192 k0{BASS} k0{BASS} k-4{BASS} k-2{BASS} | k0{BASS} k0{BASS} k-4{BASS} k-5{BASS}
+w85,192 k0{BASS} k0{BASS} k-4{BASS} k-2{BASS} | k-7{BASS} k-7{BASS} k-5{BASS} k-5{BASS}
+w65,192 k-4{BASS2} k-2{BASS2} k-5{BASS2} k0{BASS2} | k-4{BASS2} k-2{BASS2} k-5{BASS2} k-5{BASS2}
+w97,192 k-7{BASS} k-7{BASS} k0{BASS} k0{BASS} | k-4{BASS} k-4{BASS} k-2{BASS} k-5{BASS} k0
 #ch 3
 @choir q8 v55 p7 o4 l1 E1
 L
@@ -61,7 +61,7 @@ L
 #ch 8
 @bell v42 p19 o5 l2 E1
 L
-r1 r1 r1 r1 r1 r1 r1 r1
-r1 r1 r1 r1 r1 r1 r1 r1
-c1 r1 < a+1 r1 g+1 r1 g1 r1 >
-c < g > c < g g d+ g d+ g+ d+ g+ d+ a+ f b g >
+w42,192 r1 r1 r1 r1 r1 r1 r1 r1
+w44,192 r1 r1 r1 r1 r1 r1 r1 r1
+w34,192 c1 r1 < a+1 r1 g+1 r1 g1 r1 >
+w50,192 c < g > c < g g d+ g d+ g+ d+ g+ d+ a+ f b g >

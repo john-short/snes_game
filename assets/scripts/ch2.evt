@@ -120,38 +120,68 @@ script g_init
   ifnot DURROW_THANKS -> done
   if CORVANE_MET -> done
   setflag CORVANE_MET
-  spawn 13 corvane 23 28 up
-  spawn 14 tamsin 22 27 right
-  spawn 15 officer 26 26 left
+  # Staged before the fade-in (art r3 C1/C5): Mira walks from the stair foot
+  # out onto the mud and the camera follows her, then the others take their
+  # marks, so both groups stand in the top of the screen above the text box.
+  # Actors: 2 = the lieutenant from the square (lent to the scene, put back
+  # after), 13 = Corvane, 14 = Osk, 15 = Durrow. (Osk's Gristle NPC is
+  # absent once he has joined, so the chests are 10-11 now: never spawn there.) The marines on the tow rope are the launch
+  # picture's animated cells (tools/art/ts_port.py).
+  speed player 4
+  move player down5 left5
+  face player up
+  spawn 14 osk 18 31 up
+  spawn 15 officer 20 31 up
+  spawn 13 corvane 20 28 left
+  setpos 2 20 27
+  face 2 left
+  wait 10
   fadein
-  wait 20
-  text "Down on the dry harbour floor, marines are hauling a launch up the mud on runners. It is piled high with lanterns: the harbour lamps, the ships' lamps, even the chandler's window lamp."
-  move 13 up2
-  text "A tall grey man in an admiral's coat walks over from the launch, salt dried white on his cuffs. The lieutenant from the square stays by the boat."
+  wait 40
+  text "Down on the dry harbour floor, two marines are hauling a launch up the mud on runners. It is piled high with lanterns: the harbour lamps, the ships' lamps, even the chandler's window lamp."
+  close
+  move 13 face_down down down
+  face 13 down
+  text "A tall grey man in an admiral's coat comes over from the launch, salt dried white on his cuffs. The lieutenant from the square stays by the boat."
   text "Admiral: Captain Durrow. Your harbour lamps were to be surrendered yesterday. I count none."
   text "Durrow: Then count again, Admiral. The sea took them when it left."
   text "Admiral: The sea took nothing, Captain. The sea is the one thing in this business that has done exactly as it was told."
-  face 13 down
+  move 13 face_up
+  wait 20
   text "He turns to go, and his eye falls on Mira's collar, on the lantern pin. He stops for half a breath."
-  face 13 right
+  move 13 left face_down
   text "Admiral: ...Where did you get that?"
   text "Mira: It was my mother's."
   text "Admiral: Was it."
+  move 13 face_right
   text "For a moment he looks very tired. Then he looks at Durrow instead."
   text "Admiral: Count the stars tonight, Captain. Then count them again next month. Then tell me which you would rather keep: your tide, or your sky."
-  move 13 down2
+  close
+  move 13 right up2 right4 up5
   hide 13
-  text "The lieutenant lingers, looking anywhere but at Mira. Then she follows him to the launch."
-  move 14 down2
-  hide 14
+  move 2 face_right
+  text "The lieutenant lingers, looking anywhere but at Mira. Then she follows him up the harbour stair."
+  close
+  move 2 right4 up4
+  setpos 2 25 13
+  face 2 up
+  move 14 face_right
   text "Osk: That was Corvane. The Admiral himself."
+  move player face_left
   text "Mira: Corvane. Like the fort on Teo's page."
+  move player face_right
   text "Durrow: He's been through every port this week. Takes the lamps, the oil and the wicks, and leaves a very polite receipt."
+  move player face_up
   text "Mira: He knew Mother's pin. How would an admiral know a keeper's pin?"
   text "Osk: Sad men with cannons. My least favourite kind."
+  move 15 face_left
   text "Durrow: The Mawline's due east of the harbour stair. Go before he thinks to ask your names."
-  face 15 up
+  close
+  move 15 right4 up8
   hide 15
+  fadeout
+  hide 14
+  fadein
 done:
   end
 

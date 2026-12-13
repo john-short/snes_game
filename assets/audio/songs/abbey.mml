@@ -4,7 +4,7 @@
 ; Intro 2 bars (organ alone), then A 16 (the hymn), B 8 (F major, a flute
 ; answers the choir), C 8 (the drowned town: low choir, flute descant). ~100 s loop.
 #tempo 58
-#echo 6 70 44 40 2
+#echo 5 70 44 40 2
 #ch 1
 @choir q8 v62 p10 o4 l4 E1
 r2. r2.
@@ -17,30 +17,30 @@ v56 d2 e4 | f2 a4 | g2. | b-4 a g | f2 d4 | e2. | f4 e d | c+2. | v62
 @organ q8 v40 p3 o4 l2. E1
 f f
 L
-f f e f a a b- > c+ d < b- b- > c+ < f f e f
-a g f f a g g e
-< f f g g f e f e >
+w36,192 f f e f a a b- > c+ d < b- b- > c+ < f f e f
+w46,192 a g f f a g g e
+w34,192 < f f g g f e f e >
 #ch 3
 @organ q8 v36 p17 o3 l2. E1
 a a
 L
-a a g a > c c d e f d d e < a f e a
-> c c d d c c d c+ <
-d d d d d c+ d c+
+w32,192 a a g a > c c d e f d d e < a f e a
+w41,192 > c c d d c c d c+ <
+w31,192 d d d d d c+ d c+
 #ch 4
 @cello q8 v70 p8 o2 l2.
 d d
 L
-d d c d f f g a b- g g a d b- a d
-f c d < b- > f c < g a >
-d d < g g b- a > d < a >
+w63,192 d d c d f f g a b- g g a d b- a d
+w80,192 f c d < b- > f c < g a >
+w60,192 d d < g g b- a > d < a >
 #ch 5
 @bell v44 p13 o5 l2. E1
 d r
 L
-[ d r r r ]4
-f r r r f r r r
-d r r r d r r r
+w40,192 [ d r r r ]4
+w51,192 f r r r f r r r
+w37,192 d r r r d r r r
 #ch 6
 @organ q8 v30 p1 o3 l2. E1
 d d

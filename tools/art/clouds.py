@@ -26,7 +26,9 @@ def blob(seed, w, h):
         cy = rnd.uniform(-h * 0.12, h * 0.12)
         discs.append((cx, cy, r))
     rows = []
-    for ry in range(h // 2):
+    # scan the discs' full height (not just h) so the top and bottom taper
+    # to points instead of being cut flat (art-r3 F2)
+    for ry in range(-h // 2, h):
         y = ry * 2 + 1 - h / 2
         lo, hi = None, None
         for (cx, cy, r) in discs:
@@ -36,11 +38,16 @@ def blob(seed, w, h):
                 lo = cx - dx if lo is None else min(lo, cx - dx)
                 hi = cx + dx if hi is None else max(hi, cx + dx)
         if lo is None:
+            if rows:
+                break
             continue
         lo += rnd.uniform(-3, 3)          # ragged rim
         hi += rnd.uniform(-3, 3)
         if hi - lo < 4:
-            continue
+            if not rows:
+                continue
+            mid = (lo + hi) / 2
+            lo, hi = mid - 2, mid + 2
         rows.append((max(-127, int(round(lo))), min(127, int(round(hi)))))
     return rows
 

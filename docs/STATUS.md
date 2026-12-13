@@ -241,7 +241,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   Hob's letter and says what she thinks of it.
 - M3: Fort Corvane is named once in Ch4 (the dispatch); Ambry says "the Admiral's guest"; Osk no longer repeats
   "The Admiral himself".
-- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (`launch` picture, ts_port), Corvane, the lieutenant and Durrow spawned as actors 13-15 (11-12 are Gallow's chests).
+- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (`launch` picture, ts_port). Restaged in art r3 (see "Art review r3: the Corvane quay scene").
 - M5 Osk: answers Bessa ("Don't like not knowing"); "My elders took that coin" in the crypt; Wren's Varrin ferry.
 - Minors: m2 "forty years" trimmed; m3 who calls Mira what; m4 "Father" only; m5 style sheet in CONTENT.md; m6 the
   filed Proctors climb out of the Engine; m7 the pilgrim sailed over the road; m8 the journal says Mawline; m9 Corin
@@ -297,9 +297,17 @@ Fix order steps 1-6 done (re-review requested):
   (CC0): piano, strings, cello, flute, reed (oboe), horn, brass (trumpet), fiddle (solo violin), harp, pizz,
   timpani, marimba, musicbox (glockenspiel), bell (tubular bell). tools/audio/import_cc0.py trims them into
   assets/audio/samples (SOURCES.md lists every file); tools/audio/recorded.py pitch-detects, retunes to an exact
-  semitone and fits each into ARAM (rates 8-18 kHz; samples end $B9B9 of $BA00, so ARAM is full). Synth voices
+  semitone and fits each into ARAM (rates 8-18 kHz; samples end near $C514 of $C800). Synth voices
   remain for bass, square, choir, organ, drums, guitar, pad, whistle, woodblock, shaker, accordion. Title line is
   now "An AI-generated game." (DESIGN 6b).
+- Brightness and dynamics pass (after the CC0 merge): song slots shrunk to 2 KB each and echo delay capped at 5
+  (abbey/crypt 6 -> 5) to free 3.5 KB of ARAM, spent on higher storage rates for the lead recordings (strings,
+  flute, brass, fiddle 17-21 kHz). Crypt and wreck brighter (centroid 356 -> 540, 415 -> 613 Hz: soft FIR instead of
+  deep, glockenspiel drips, a creaking woodblock, lighter cello drones; crypt echo inversion 48/-40 -> 48/-24 for
+  mono, r2 m3); a swelling violin harmonic in the lighthouse. Phrase dynamics (`w` slides per section) in boss,
+  battle, village, port, title, archive, road, flats, home, abbey, veil, camp, crypt: loudness range 0.5-1.5 ->
+  1.5-3.5 dB. Archive's "woodblock tock" is a woodblock (was a hi-hat); port gets an accordion on the off-beats and
+  a shaker for its eighths. Recorded mixes stay darker than the synth ones (most songs under 1 % above 3 kHz).
 Still open (next steps of the fix order): ambience beds (needs looping SFX), the scripts using `keyitem`/
 `puzzle`, signature textures for the arpeggio-template songs (M8: title, village, flats, inn, camp, veil),
 phrase dynamics with `w`, boss/Bellwraith variation (m5), warp fades (m4), minors m6-m8. Dark mixes remain in
@@ -320,7 +328,16 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Wreck Hollow's 45-degree inner walls now have slanted cliff faces (no more 16-px teeth or blocky shadows); east-facing
   island edges get a 4-px shaded side wall. The west isle's east edge below the cave is now a row of buttresses with
   slanted faces (varied run lengths, ch2.py after tidy()). Seabed tileset is at 1024 tiles (face variants @1 kept for '' and '_r' only).
-- Still open from flats-r1: 2:1 and 1:2 slope pieces, stamps from
+- Art review r3 Flats fixes: cloud shadows taper top and bottom (clouds.py scans the discs' full height) with a
+  cooler subtract (R6 G5 B3); field sprites in palettes 4-7 so the party is shaded too. Mud is one 64-px tileable
+  block with a connected two-weight crack network (`mud64_tex`, laid continuously by `mud_pattern`); salt_b and
+  wetp_b dropped from the Flats set to pay for it (1011/1024 tiles). West isle is one zigzag coast; Wreck Hollow is a
+  funnel with long slanted walls; Gallow's south-west cliff is one long slanted wall into the steps. Trail edge is
+  soft and kerbless, with 2:1 runs, and ends at the foot of the steps.
+- True 2:1 and 1:2 trail runs (`slope_run`, 8 edge cells, mirrored for the other directions); stamps snap to the
+  64-px mud grid; pond_a and the wet-sand stamps dropped from the Flats (wet-sand cells mixed palettes and showed as
+  grey boxes). Seabed 938/1024 tiles.
+- Still open from flats-r1/r3: kelp jitter, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:
@@ -329,7 +346,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   steeper, not only 0/45. `tidy_rock` opens rock slivers (no lone pillars). Wall faces come in six variants
   (ts_cave `FACE_VARIANTS`: fold, crack, slab, recess, two mirrored) with a ragged 2-6 px lip, picked per column by
   mapc (`rock_face@1..5`), so the north walls are no longer a palisade; the slanted faces are the slab face sheared
-  (`artkit.diag_faces(shear=True)`), the same rock as the straight face instead of a shingle band. The ceiling/void
+  (`artkit.diag_faces`, columns upright), the same rock as the straight face instead of a shingle band. The ceiling/void
   is near-flat black. The floor is a 32-px block laid in four flips (`floor_blocks`, metatiles `fb<flip><qx><qy>`
   with shaded twins) with random grit, no ordered dither; damp hollows are painted blobs on BG1 (`damp_a/b/c`),
   weed is clumps. The Flooded Hall's lake is a painted S-shaped stamp (`lake`, 13x9) with the plank bridge painted in
@@ -346,6 +363,29 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   bot met two road3 packs before the first lamp and died (plain dev failed at pilgrim_road 25,44 too). road3 hits
   hard at L15 (one fight took Osk from 280 to 85 HP): worth a balance look.
 - Known: the flats tileset is at about 1010 of 1024 tiles; the Flats trail still steps every few cells.
+
+## Art review r3: the Corvane quay scene (C1-C6, project files reviews/art-r3/art-r3.md section 3)
+- C1/C5 staging: before the fade-in Mira walks from the stair foot (where Durrow's warp leaves her, 24,26) to (19,31)
+  and the camera follows; Osk (actor 14) and Durrow (15) stand beside her, Corvane (13) by the launch's stern and the
+  square's lieutenant (actor 2, `setpos`, put back after) by the boat. Everyone sits in the top 60% of the screen.
+  Corvane walks *down* to Durrow, then steps left and the pin beat plays face to face with Mira; he and the
+  lieutenant leave up the harbour stair, Durrow follows, Osk falls in during a short fade. play_ch2 checks Mira ends at (19,31).
+- C2 the launch (ts_port `launch_scene`, 6x3 at 14,27): tapered bow with a stem post, rocker, transom and rudder,
+  black wale and white strake; two sledge runners on cradle chocks with curled noses; a mound of lamps above the
+  gunwale (brass caps and bails, amber glass with 1-px glints, round ship's lamps, dead ones, two tipped over, one
+  lit); a tow rope to two marines. Drag furrow (`ruts`) behind the stern. Palette 7 slot 15 is now amber glass.
+- C3: Corvane has his own palette (19: grey hair, deep navy, gold) plus hand touches (gold-piped bicorne, white
+  cockade and facings, gold hem). The real bug was palettes: Gallow loaded 9 sprite palettes, so Corvane shared slot 7
+  and wore a villager's red coat. The dockhand and the old man now use the sailor/villager_m2 sheets (3 townsfolk palettes).
+  Tamsin: brighter lieutenant's blue (palette 3) and a white crossbelt, so she isn't one more marine.
+- C6 motion (idle diff 0 -> about 370 px): rope team hauls (2 frames), the lit lamp flickers, the pennant flies,
+  puddles glint (4 tile animations, `anim_cells`).
+- C4 partly: a stone slipway cut through the quay wall at 9-12 (1:3 lit return, curved east wing, timber ways),
+  slack mooring chains on the mud under the rings, puddles, 32-px mud blocks in four flips (no 16-px speck lattice).
+  Still open: a stepped quay, a second hulk on its side, weed band, the wall itself is still one straight line.
+- Not done: the launch leaving on its runners. BG pictures can't slide by pixels without a new script op (script.asm);
+  moving it cell by cell with `copytile` would tear. Port tileset is at about 900 of 1024 tiles.
+- Shots: project files milestones/art-r3-quay/ (before/after). Capture script: milestones/art-r3-quay/cap_quay.py.
 
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble).

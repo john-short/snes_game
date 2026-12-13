@@ -4,21 +4,21 @@
 ; (heartbeat), A 16 (the drone), B 8 (the sea gate: strings sing over G minor,
 ; half-cadence on A back into the drone). ~107 s loop.
 #tempo 54
-#echo 6 80 48 -40 3
+#echo 5 80 48 -24 1
 #ch 1
-@choir q8 v54 p7 o4 l1 E1
+@choir q8 v64 p7 o4 l1 E1
 r
 L
-d c+ d f e d c+ c+ d f g f e c+ d d
-d d f f f d e c+
+w58,192 d c+ d f e d c+ c+ d f g f e c+ d d
+w77,192 d d f f f d e c+
 #ch 2
-@cello q8 v88 p10 o2 l1
+@cello q8 v66 p10 o2 l1
 d
 L
-d d d d c c c+ c+ b- b- g g a a d d
-g g d d < b- > g a a
+w59,192 d d d d c c c+ c+ b- b- g g a a d d
+w79,192 g g d d < b- > g a a
 #ch 3
-@timpani v58 p8 o2 l8
+@timpani v48 p8 o2 l8
 d r d r r2
 L
 [ d r d r r2 ]24
@@ -31,11 +31,17 @@ L
 @pad q8 v36 p2 o3 l1 E1
 r
 L
-f f f a g f e e f a b- a g e f f
-b- b- a a d b- c+ c+
+w32,192 f f f a g f e e f a b- a g e f f
+w43,192 b- b- a a d b- c+ c+
 #ch 6
 @strings q8 v40 p15 o4 l1 E1
 r
 L
-r r r r r r r r r r r r r r r r
-g2 b-2 | a2 g2 | f2 a2 | d1 | f2 d2 | g2 b-2 | a2 g+2 | a1 |
+w36,192 r r r r r r r r r r r r r r r r
+w48,192 g2 b-2 | a2 g2 | f2 a2 | d1 | f2 d2 | g2 b-2 | a2 g+2 | a1 |
+#ch 7
+; water off the bronze: glockenspiel drips sliding down (review r2 M5: a bright element)
+@musicbox v52 p13 o6 l8 E1 s6,-2
+r1
+L
+[ r1 | r2 r4 e r | r1 | r4 a r r2 | r1 | r2. r8 d | r1 | r1 ]3

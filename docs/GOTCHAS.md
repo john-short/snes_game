@@ -32,7 +32,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Field RAM ends at `$0E00` and script RAM at `$1000`. `.assert`s catch overflows.
 
 ## Field and script traps
-- Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them (Gallow: NPCs 1-10, chests 11-12, so its quay scene uses 13-15), or `hide` makes a chest vanish.
+- Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene Osk has joined, his Gristle NPC (10) is absent and the chests are 10-11, so the scene spawns 13-15 (and borrows the square's lieutenant, actor 2, with `setpos`).
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
 - Script names are global across all `.evt` files: a second `g_init` fails the build with "symbol redefined". Prefix a chapter's scripts (ch4 uses `v_`, `vi_`, `vs_`, `a1_`, `r_`, `ag_`, `x_`).
@@ -84,13 +84,16 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `base='<terrain>'` and must draw in ONE sub-palette per 8x8 tile; outline
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
 
+- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
 
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
-- Song slots are 3 KB (field) and 2.5 KB (battle); the echo buffer is `$D000-$FFFF`, so echo delay is at most 6
-  (mml.py enforces both). The SPC image is over 32 KB: it spans ROM banks `$A0-$A1`, songs start at `$A2`.
-- The driver's ARAM constants live in two places: `driver.asm` and `soundbank.py`. Change both.
+- Song slots are 2 KB each (field `$C800`, battle `$D000`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
+  room; the biggest song is ~1.5 KB); the echo buffer is `$D800-$FFFF`, so echo delay is at most 5 (mml.py enforces
+  both). If a Ch5-8 song outgrows 2 KB, shorten it or trade sample space back. The SPC image is over 32 KB: it spans ROM banks `$A0-$A1`, songs start at `$A2`.
+- The driver's ARAM constants live in three places: `driver.asm`, `soundbank.py` (SAMPLE_LIMIT) and `mml.py`
+  (SONG_BASES, SONG_MAX, MAX_EDL). Change all of them.
 - Sustained parts need `q8`. The default `q7` keys off at 7/8 of every note: whole-note pads went silent
   12 % of the time (review M1). `song_report.py` lists such holes as `dips`.
 - But q8 (and `ring` instruments) mean the voice is still at full level when the next note keys on, and KON
@@ -134,5 +137,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   inharmonic (timpani's heard pitch is its principal mode: set FIXED_F0). Check `python3 tools/audio/recorded.py`
   after changing a sample: a wrong octave puts the native note far from where songs play it, and a recording
   played 2+ octaves from its pitch sounds wrong (slowed attack and vibrato). Pick the source note near the middle
-  of the part's range. ARAM sample space is full (ends near `$BA00`): a bigger sample means a lower storage rate
+  of the part's range. ARAM sample space ends at `$C800`: a bigger sample means a lower storage rate
   (raise k) or a shorter attack elsewhere.
+- Colour math only touches OBJ palettes 4-7. Field sprite slots are mapped n XOR 4 (SprPalSlot) so the leader is shaded
+  by cloud shadows and darkness; any new code that writes field OBJ palettes must use the same mapping.
+- A seamless texture bigger than 32 px costs 4 tiles per 16-px cell with no flip savings (the 64-px mud is 64 tiles,
+  the old 32-px flipped block was 16). Check the tileset count before widening a ground texture.
+- A stamp whose cells mix colours from two palettes is forced into one: the other colours snap to the nearest and the
+  cell shows as a flat box (the Flats wet-sand patches). Keep a stamp's ground and patch in one palette.

@@ -25,8 +25,8 @@ PALETTES = [
     chars.palette('#d8cfc0', '#8a8a96', '#b08a3c', '#585860', '#806040', eyes='#e8a020'),
     # 2 Pell: blond, academy green robe
     chars.palette('#f8d8b8', '#e8cc70', '#4c8c5c', '#3c4c44', '#d0d0e0'),
-    # 3 Tamsin: black hair, admiralty navy, white
-    chars.palette('#e8b890', '#202030', '#2c3c7c', '#e8e8e0', '#c8a040'),
+    # 3 Tamsin: black hair, a lieutenant's brighter admiralty blue (not the marines' navy), white, gold
+    chars.palette('#e8b890', '#202030', '#3a56a8', '#e8e8e0', '#d8b048'),
     # 4 villagers A: brown hair, green / tan
     chars.palette('#f0c49c', '#6c4428', '#6c8c3c', '#8c7458', '#c86c3c'),
     # 5 villagers B: grey/blond, red/blue
@@ -57,6 +57,8 @@ PALETTES = [
     chars.palette('#e4bca4', '#f4f4f0', '#7c7c80', '#4c4c54', '#c09048', boots='#2c2c30'),
     # 18 Sister Wren and the novice: young, sea-blue Tidewife habit, white veil
     chars.palette('#f0c8a8', '#f0f0f4', '#4c78a8', '#2c4468', '#40c0b0', boots='#2a2a38'),
+    # 19 Admiral Corvane: grey hair, deep admiral's navy, black felt bicorne, gold braid, white facings
+    chars.palette('#e0b49c', '#b8b8c4', '#26306e', '#16141c', '#f4cc48', boots='#0c0c10'),
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -79,7 +81,7 @@ SHEETS = [
     ('teo', 12, dict(hair='spiky')),                                      # Osk's diving partner
     ('soldier', 6, dict(hair='cap')),
     ('officer', 6, dict(hair='short', extras=('epaulettes',))),
-    ('corvane', 10, dict(hair='bicorne', extras=('coat', 'epaulettes', 'buttons'))),
+    ('corvane', 19, dict(hair='bicorne', extras=('coat', 'epaulettes', 'buttons'))),
     ('tidewife', 7, dict(hair='hood', dress=True)),
     ('sallow', 14, dict(hair='hood', dress=True, extras=('shawl',))),   # Mother Sallow of the Tidewives
     ('abbess', 17, dict(hair='hood', dress=True, body='stooped')),     # Abbess Ilse
@@ -92,6 +94,53 @@ SHEETS = [
 ]
 
 FRAMES_PER_SHEET = 9
+
+# slot indices in a character palette (chars.palette / chars.SLOT)
+_CLOTH, _CLOTHD, _FELTD, _WHITE, _GOLD = 6, 7, 9, 12, 13
+
+
+def corvane_frames(spec):
+    """Admiral Corvane must read at a glance among his marines (art r3 C3):
+    grey hair under a gold-piped bicorne with a white cockade, white facings
+    on the coat, gold buttons and epaulettes, a gold-trimmed long coat hem."""
+    frames = chars.body_frames(spec)
+    for i, f in enumerate(frames):
+        d = ('down', 'up', 'left')[i // 3]
+        px = f.px
+        for x in range(16):                                   # gold piping on the brim
+            if px[4][x] == _FELTD:
+                px[4][x] = _GOLD
+            if px[22][x] == _CLOTHD:                         # gold hem
+                px[22][x] = _GOLD
+        if d == 'down':
+            px[3][8] = _WHITE; px[3][7] = _GOLD               # cockade
+            for (x, y) in ((6, 14), (10, 14), (6, 15), (10, 15), (6, 16), (10, 16)):
+                if px[y][x] in (_CLOTH, _CLOTHD):
+                    px[y][x] = _WHITE                         # white facings
+        elif d == 'left':
+            px[3][5] = _WHITE
+            for (x, y) in ((6, 14), (6, 15)):
+                if px[y][x] in (_CLOTH, _CLOTHD):
+                    px[y][x] = _WHITE
+    return frames
+
+
+def tamsin_frames(spec):
+    """The lieutenant: a white crossbelt over the brighter blue coat, so she
+    doesn't read as one more marine."""
+    frames = chars.body_frames(spec)
+    for i, f in enumerate(frames):
+        d = ('down', 'up', 'left')[i // 3]
+        belt = {'down': ((5, 13), (6, 14), (7, 15), (8, 16), (9, 17)),
+                'up': ((10, 13), (9, 14), (8, 15), (7, 16), (6, 17)),
+                'left': ((7, 13), (7, 14), (8, 15), (8, 16), (9, 17))}[d]
+        for (x, y) in belt:
+            if f.px[y][x] in (_CLOTH, _CLOTHD):
+                f.px[y][x] = _WHITE
+    return frames
+
+
+CUSTOM_FRAMES = {'corvane': corvane_frames, 'tamsin': tamsin_frames}
 
 
 def frame_bytes(canvas):
@@ -297,7 +346,7 @@ def build(outdir):
     data = bytearray()
     table = []
     for name, pal, spec in SHEETS:
-        frames = chars.body_frames(spec)
+        frames = CUSTOM_FRAMES.get(name, chars.body_frames)(spec)
         table.append((name, pal, len(data)))
         for f in frames:
             data += frame_bytes(f)

@@ -22,6 +22,7 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
+   To animate cells of a picture (on BG1, over the auto-tiled ground), draw the whole picture once per frame and call `anim_cells(ts, name, frames, period, cells)` after `add_picture` (ts_port.py: the launch's rope team, its lit lamp and pennant, the puddles). It gives those cells unique consecutive tiles and one tile animation; each 8x8 tile keeps its frame-0 palette. The engine runs at most 4 tile animations and 8 colour cycles per tileset (field/anim.asm). `legalise(canvas)` (ts_port.py) is another majority-palette fixer for mixed 8x8 blocks.
 2. Register it in `tools/art/build_tilesets.py` `TILESETS`. It gets a `TS_<NAME>` id and the next bank in `TS_BANKS` ($99-$9F, then $AC-$AF, $8A-$8F; abbey is the first in $AC).
    A wall feature that lives in a face (window, arch, niche, plaque) is a `<name>2`/`<name>` pair placed on the face rows (`face()` in ch3.py); add both to the wall terrain's `JOINS`.
    Glass or another palette inside a stone face: draw it, then `pal_fix(canvas, pal)` (ts_abbey.py; `force_pal` in ts_veil.py) moves every 8x8 block that uses `pal` wholly into it. `one_pal(canvas, prefer)` (ts_veil.py) gives each mixed block its majority palette: run it after `outline()`/`drop_shadow()`, which add colours of their own.
@@ -42,10 +43,21 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    cell by position. A face metatile may also have `<face>@1`, `@2` variants (ts_seabed `isle_face`), picked per column.
    Each variant costs tiles: use `variants=1` on a tight tileset.
    **Slanted cliff faces:** a faced terrain with `<t>_dl1..3` metatiles (ts_seabed `isle_diag`: three pieces that
-   repeat along a 45-degree wall, the straight face's texture sampled by along/depth) gets them on staircases of two or
+   repeat along a 45-degree wall, the straight face's texture sampled by column/depth, so cracks stay upright) gets them on staircases of two or
    more steps (`mapc.diagonal_faces`); `dl` = wall running down-left (open to the right), `dr` = its mirror (flips
    cost no tiles). `artkit.diag_faces(face32, top, ground)` makes the three pieces from any two-cell face (used for
-   cave rock, where ground=None leaves the floor showing through an overlay). Pass `shear=True` to keep the face's columns vertical (the slanted wall reads as the same rock as the straight one; sampling along the slant turns folds into diagonal stripes that look like roof shingles). `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
+   cave rock, where ground=None leaves the floor showing through an overlay). The auto-tiler treats `<t>_dl*`/`<t>_dr*`
+   cells as the plateau itself, so the plateau beside a slanted wall stays interior (no rim staircase). For a long
+   coast, zigzag down-left runs (faces show) with down-right runs (lip only) and short bays (ch2.py west isle).
+   **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
+   (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,
+   `trail_s1a-d`); it takes and returns the 2x2 brush position `Map.runs` uses, so straight, 45-degree and slope
+   runs chain. mapc counts `<t>_s1*`/`<t>_s2*` cells as the terrain itself.
+   **Mirroring for free:** a cell named `<metatile>~h` is that metatile mirrored left-right (mapc `add_mirrored`:
+   new metatile entries, no tiles); `mapkit.pic(..., flip=True)` stamps a mirrored picture. Mirrored stamps don't
+   continue a non-symmetric ground texture, so use them where the ground is plain.
+   **Stamps on the Flats** snap to the 64-px mud grid (`ch2.al4`, mud_pattern seed 0) so their painted ground continues
+   the crack network. `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
 3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
    that follows the boundary instead of filling the square cell corner. When the rim or the water is in another palette than
    the ground, build the pieces with the real ground outside and call `ts.unify(canvases, 7)`: every 8x8 tile that mixes
@@ -62,10 +74,11 @@ When one tileset runs out of tiles, give a map its own tileset from the same bui
 than cutting the art: that is per-map tile streaming at no engine cost.
 
 ## A field character
-1. Add a palette to `PALETTES` in `tools/art/sprites.py` if needed (`chars.palette(skin, hair, clothes, pants, accent, boots=, eyes=)`). Only 8 OBJ palettes can be live on one map.
+1. Add a palette to `PALETTES` in `tools/art/sprites.py` if needed (`chars.palette(skin, hair, clothes, pants, accent, boots=, eyes=)`). Only 8 OBJ palettes can be live on one map; a 9th shares slot 7 and shows the wrong colours (count scene spawns too).
 2. Add a sheet to `SHEETS`: `(name, palette, dict(hair=..., body='adult|broad|child|stooped', dress=, extras=(...), head='wolf'))`.
    Hair styles, extras and the wolf parts are in `tools/art/chars.py`. Use `SPR_<NAME>` in maps and `spawn`.
 3. Check it by rendering `chars.body_frames(spec)` with `Canvas.to_image` (scaled 6x), and in-game.
+4. Hand touches on top of the generated frames go in `CUSTOM_FRAMES` (sprites.py): Corvane's gold piping, cockade, white facings and gold hem; Tamsin's white crossbelt.
 
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
@@ -99,7 +112,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
    Name the channels SFX may borrow with `#sfxvoices` when the song uses more than six: never the melody.
    Before it goes in, compare its melody against famous game themes (review C1 found a copied fanfare).
 4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
-5. Songs must fit their slot: 3 KB for field songs, 2.5 KB for `#slot battle` (mml.py checks).
+5. Songs must fit their slot: 2 KB for field songs and for `#slot battle` (mml.py checks).
 
 ## A sound effect
 Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`. Ids are by order, so add new effects at the end. Battle code picks: `slash`/`thud` (party/enemy hits), `crit`, `dissolve`, `ElemSfx` per element; scripts should use `keyitem` for key items and `puzzle` for solved puzzles, `chest` for ordinary finds.

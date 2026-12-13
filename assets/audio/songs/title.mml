@@ -26,31 +26,31 @@ a > c < f | g2 e | f2. ^2.
 @harp v70 p15 o4 l8 E1
 {AF} {AC}
 L
-{AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
-{AD} {AA} {AB} {AF} {AG} {AC} {AF} {AF}
-{AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
-{AD} {AA} {AB} {AB} {AF} {AC} {AF} {AF}
+w63,192 {AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
+w77,192 {AD} {AA} {AB} {AF} {AG} {AC} {AF} {AF}
+w52,192 {AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
+w66,192 {AD} {AA} {AB} {AB} {AF} {AC} {AF} {AF}
 #ch 3
 @strings q8 v44 p3 o4 l2. E1
 r r
 L
-a g a b- a g f e f e f f g g a a
-a g a b- a g f e f e f f a g a a
+w44,192 a g a b- a g f e f e f f g g a a
+w35,192 a g a b- a g f e f e f f a g a a
 #ch 4
 @strings q8 v40 p17 o4 l2. E1
 r r
 L
-f e d d f e d c d c d c d e c c
-f e d d f e d c d c d d f e c c
+w40,192 f e d d f e d c d c d c d e c c
+w32,192 f e d d f e d c d c d d f e c c
 #ch 5
 @cello q8 v84 p10 o3 l2. E1
 f c
 L
-f e d < b- > f c < b- > c d < a b- > f g c f f
-f e d < b- > f c < b- > c d < a b- b- > f c f f
+w84,192 f e d < b- > f c < b- > c d < a b- > f g c f f
+w67,192 f e d < b- > f c < b- > c d < a b- b- > f c f f
 #ch 6
 @bell v40 p19 o6 l2. E1
 r r
 L
-r r r r r r r r r r r r r r r r
-c r r r c r r r d r r r c r c r
+w40,192 r r r r r r r r r r r r r r r r
+w32,192 c r r r c r r r d r r r c r c r

@@ -65,7 +65,7 @@ palette ptr (3), sky ptr (3), parallax ptr (3), 0 (3).
 Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset
 (0 flat, 1 soft, 2 hall, 3 deep), +5 echo volume R, +6..+21 eight word channel pointers (0 = unused), +22 mask of
 voices SFX may borrow, +23 0. Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to
-their slot: field songs to ARAM `$BA00` (at most 3 KB), `#slot battle` songs to `$C600` (at most 2.5 KB).
+their slot: field songs to ARAM `$C800` (at most 2 KB), `#slot battle` songs to `$D000` (at most 2 KB).
 In `SongTable` (3-byte pointer + length) bit 15 of the length marks a slot B song.
 Notes are `$01-$7F` duration then pitch; `$E1` ties the previous note on. Commands from `$E2`: inst, vol, pan, tempo,
 loop start/end, jump `$E8`, call, return, vibrato `$EB depth rate delay`, vib off, transpose, quant, echo, echo params,

@@ -38,20 +38,20 @@ c g > c e c < g < f > c f a f c < g > d g b g d c g > c e c < g
 @cello q8 v78 p5 o3 l2.
 c
 L
-c f g g c f g c | f f c g c f g c |
-a a f g a a d e | f g c a d g c c |
-c g a f c g f g
+w70,192 c f g g c f g c | f f c g c f g c |
+w86,192 a a f g a a d e | f g c a d g c c |
+w66,192 c g a f c g f g
 #ch 4
 @strings q8 v40 p17 o4 l2. E1
 r
 L
-e a b b e a b e | a a e b e a b e |
-c c a b c c f g+ | a b e c f b e e |
-e d e c e d c d
+w36,192 e a b b e a b e | a a e b e a b e |
+w44,192 c c a b c c f g+ | a b e c f b e e |
+w34,192 e d e c e d c d
 #ch 5
 @musicbox v62 p12 o5 l4 E1
 r2.
 L
-[r2.]32
-o4 g o5 c e | o5 d2 o4 b4 | o5 c e a | o5 g2. |
-o4 g o5 c e | o5 f e d | o5 c o4 a o5 d | o4 b2. |
+w56,192 [r2.]32
+w68,192 o4 g o5 c e | o5 d2 o4 b4 | o5 c e a | o5 g2. |
+w53,192 o4 g o5 c e | o5 f e d | o5 c o4 a o5 d | o4 b2. |
