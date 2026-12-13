@@ -83,6 +83,9 @@ water_cptr:    .res 2     ; HDMA ch2 table address
 water_buf:     .res 2     ; current buffer offset (0 / $280)
 water_ca:      .res 2     ; COLDATA pair above the surface
 water_cb:      .res 2     ; COLDATA pair below it
+water_ws:      .res 1     ; CGWSEL / CGADSUB of the tinted lines (the surface line adds)
+water_as:      .res 1
+water_wl:      .res 1     ; CGWSEL of the surface line
 water_line:    .res 2     ; WaterBuild scratch (runs inside WaitFrame, so no t0-t7)
 water_s:       .res 2
 water_n:       .res 2
