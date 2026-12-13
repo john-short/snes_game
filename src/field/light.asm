@@ -10,9 +10,9 @@ LIGHT_RO   = 84            ; outer circle: dim ring out to here, black beyond
 LIGHT_RI   = 56            ; inner circle: full light
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
 CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
-CLOUD_R    = 6             ; colour subtracted inside a cloud shadow (cool: more red off)
-CLOUD_G    = 5
-CLOUD_B    = 3
+CLOUD_R    = 4             ; colour subtracted inside a cloud shadow (cool: more red off)
+CLOUD_G    = 3
+CLOUD_B    = 2
 ; light shaft (map flag 'shaft' = 32, the nave): a band of light leaning down
 ; to the left from the breach, colour-math ADD inside window 1
 SHAFT_X0   = 456           ; world x of the band's left edge at world y 0
