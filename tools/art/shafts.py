@@ -41,7 +41,7 @@ def beam(w0, w1, length, drift, end=14):
 
 
 # extra brightness per map (added to every channel of SUN_R/G/B)
-BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4}
+BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 1}
 
 # map: list of (x, y, window, rows); x = the top centre in map pixels
 SHAFTS = {
@@ -52,8 +52,13 @@ SHAFTS = {
     'MAP_ARCHIVE_1': [(152, 26, 0, beam(14, 36, 168, 80)),
                       (344, 26, 2, beam(14, 36, 168, 80))],
     # The Orrery Gallery: a skylight high above, two rays onto the orrery dais
+    # The nave: one long slanting shaft from the aisle breach to the floor in front of the west pews, in two
+    # pieces (rows are signed bytes from the entry x), ending in a soft pool (art-r7; was the flat-cut
+    # band of the `shaft` map flag)
+    'MAP_ABBEY_NAVE': [(350, 256, 0, beam(40, 46, 152, -76, end=1)),
+                       (274, 408, 2, beam(46, 66, 156, -70, end=34))],
     # The Scriptorium: daylight through the hole in the roof onto the fallen masonry
-    'MAP_ABBEY_SCRIPTORIUM': [(262, 64, 0, beam(22, 44, 120, -46, end=18))],
+    'MAP_ABBEY_SCRIPTORIUM': [(258, 82, 0, beam(22, 44, 120, -46, end=18))],
     'MAP_ARCHIVE_3': [(214, 0, 0, beam(26, 54, 214, 30, end=22)),
                       (268, 0, 2, beam(8, 18, 206, 0, end=16))],
 }

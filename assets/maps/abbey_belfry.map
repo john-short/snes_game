@@ -15,47 +15,57 @@ legend:
   % bell_great_1_0
   & bell_great_2_0
   @ bones
-  $ bell_treble_0_0
-  ? bell_great_0_1
-  / bell_great_1_1
-  \ bell_great_2_1
-  | bell_cracked_0_0
-  - bell_cracked_1_0
-  _ bell_mid_0_0
-  ~ bell_mid_1_0
-  ^ bell_treble_0_1
-  < bell_great_0_2
-  > bell_great_1_2
-  ( bell_great_2_2
-  ) bell_cracked_0_1
-  [ bell_cracked_1_1
-  ] bell_mid_0_1
-  { bell_mid_1_1
-  } ropes
-  0 crate
-  1 pages
-  2 bell_small
-  3 beam
-  4 stairs_dn
+  $ bell_great_0_1
+  ? bell_great_1_1
+  / bell_great_2_1
+  \ bell_mid_0_0
+  | bell_mid_1_0
+  - bell_treble_0_0
+  _ bell_great_0_2
+  ~ bell_great_1_2
+  ^ bell_great_2_2
+  < bell_mid_0_1
+  > bell_mid_1_1
+  ( bell_treble_0_1
+  ) ropes
+  [ bell_cracked_0_0
+  ] bell_cracked_1_0
+  { bell_cracked_0_1
+  } bell_cracked_1_1
+  0 stool_tip
+  1 crate
+  2 pages
+  3 fall_e2_2_0~h
+  4 fall_e2_1_0~h
+  5 fall_e2_0_0~h
+  6 bell_small
+  7 beam
+  8 fall_e2_2_1~h
+  9 fall_e2_1_1~h
+  a fall_e2_0_1~h
+  b fall_e2_2_2~h
+  c fall_e2_1_2~h
+  d fall_e2_0_2~h
+  e stairs_dn
 map:
   ........................
   ........................
   ....,..:............,...
   ....;..!............;...
   ...=========+=++===++...
-  ...+=====*%&+=====+=@...
-  ...==$++=?/\=|-==_~++...
-  ...++^++=<>(=)[==]{+=...
-  ...==}===+}=+=}+==}==...
-  ...+==+=====+===+====...
-  ...========+======+==...
-  ...====++===+========...
-  ...===+===+=+=+++===0...
-  ...====+=+====+=1====...
-  ...+=+++2=+=+=+====+=...
-  ...3+=====++=+==+==+=...
+  ...+====*%&=+=====+=@...
+  ...==+++$?/===+==\|++...
+  ...+-+++_~^======<>+=...
+  ...=(====)==+[]+==)==...
+  ...+)=+=====+{}=+====...
+  ...========+==)===+==...
+  ...===0++===+==@====1...
+  ...===+===+2+=+++====...
+  ...====+=+====+==345=...
+  ...+=++6==+=+=7==89a=...
+  ...7+=====++=+==+bcd=...
   ...=+==+==+++==+++===...
-  ...+====+==+4+=+=+===...
+  ...+====+==+e+=+=+===...
   ........................
   ........................
 npcs:
@@ -64,17 +74,17 @@ warps:
   12 17 abbey_nave 2 31 down
 signs:
   7 3 b_plaque
-  5 8 b_treble
-  10 8 b_great
-  14 8 b_cracked
-  18 8 b_mid
-  5 7 b_treble
+  4 8 b_treble
+  4 9 b_treble
+  8 7 b_great
   9 7 b_great
   10 7 b_great
-  11 7 b_great
-  13 7 b_cracked
-  14 7 b_cracked
+  9 8 b_great
+  13 9 b_cracked
+  14 9 b_cracked
+  14 10 b_cracked
   17 7 b_mid
   18 7 b_mid
+  18 8 b_mid
 chests:
   20 16 oil_cask 1

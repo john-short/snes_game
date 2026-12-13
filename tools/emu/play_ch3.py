@@ -151,11 +151,11 @@ try:
     warp_to(2, 31, 'abbey_belfry', 'up')
     snap('the belfry')
     shrine(4, 12)
-    for (x, y) in ((10, 9), (5, 9), (18, 9)):
+    for (x, y) in ((9, 9), (4, 10), (18, 9)):          # ropes under the great, treble and middle bells
         go(x, y); talk_fight('up')
     if not flag('CRYPT_DRAINED'):
         raise GameOver('the bells did not drain the crypt')
-    go(14, 9); p.talk_through('up')                      # the cracked bell, after
+    go(14, 11); p.talk_through('up')                     # the cracked bell, after
     warp_to(12, 16, 'abbey_nave', 'down')
     checkpoint('drained')
     shrine(11, 36)

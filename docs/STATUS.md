@@ -458,7 +458,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   sunlight shaft, toppled desks/tables/stools via new props desk_tip/stool/stool_tip/table_tip, refectory and
   chapter-house collapses, ossuary east-bay fall). Paving is random ashlar on a 4-px torus grid (staggered joints,
   no lattice mottling; top colour 45% -> 22%). Rubble fans are lifted toward the breach and cast a shadow.
-  Open: garden/garth share one blob shape, drifts one shape, rubble still low, more furniture
+  r7 round: crypt tint now follows the surface line and fills the lantern disc (WaterBuild counted the wet lines
+  as water_s, not 224 - s); surface = a bright line + a softer one. Paving block columns mirrored by a hash
+  (pattern `mirror`, mapc) so the 128x64 block no longer repeats exactly. Rubble lit toward the crest, second
+  heap `fall_e2`, flipped placements. Belfry bells at different heights + roof fall; ossuary west-bay fall and
+  bone clusters. Nave shaft moved to tools/art/shafts.py (two pieces, soft pool at the foot; the `shaft` map flag
+  is now unused). Open: garden/garth share one blob shape, drifts one shape, more furniture
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).

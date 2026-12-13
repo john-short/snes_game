@@ -278,6 +278,8 @@ def rubble_fan(cw, ch, apex, seed):
                     c.set(xx, yy, MASS[0])
     blocks = sorted(lifted, key=lambda b: b[1])           # back to front
     for (x, y, rad) in blocks:
+        t0 = inside[int(y)][int(x)]
+        ht = 1.0 - t0 if t0 is not None else 0.6           # height on the heap (1 = at the breach)
         if rad > 2.6 and r.random() < 0.75:               # a squared ashlar block, tilted
             a = r.uniform(-0.6, 0.6)
             ca, sa = math.cos(a), math.sin(a)
@@ -288,13 +290,16 @@ def rubble_fan(cw, ch, apex, seed):
                         k = 4 if v < -rad * 0.4 else 2 if v > rad * 0.4 else 3
                         if abs(u) > rad - 1 or abs(v) > rad * 0.7 - 1:
                             k = 0
+                        elif ht > 0.55 and k < 4:            # high on the heap: catches the light
+                            k += 1
                         c.set(xx, yy, LIME[k])
         else:
-            K.lit_ellipse(c, x, y, rad, rad * 0.75, LIME[1:], outline=S_OUT)
-    for y in range(h):                                    # dark gaps between the stones
-        for x in range(w):
-            if inside[y][x] is not None and c.get(x, y) == 0 and r.random() < 0.55:
-                c.set(x, y, MASS[0] if r.random() < 0.6 else LIME[0])
+            K.lit_ellipse(c, x, y, rad, rad * 0.75, LIME[2:] if ht > 0.55 else LIME[1:], outline=S_OUT)
+    for y in range(h):                                    # gaps between the stones: dark at the toe,
+        for x in range(w):                                # stone-grey up on the heap (not a hole)
+            t = inside[y][x]
+            if t is not None and c.get(x, y) == 0 and r.random() < 0.55:
+                c.set(x, y, LIME[1] if t < 0.45 else MASS[0] if r.random() < 0.6 else LIME[0])
     attrs = []
     for cy in range(ch):
         row = ''
@@ -584,7 +589,7 @@ def plaque_face(seed):
 # rooms inside ('abbey_in') get their own set, each dropping the other's props
 OUT_ONLY = {'ashlar', 'col_down', 'fall_s', 'ashlar_arc', 'brazier', 'column', 'driftwood', 'eave', 'fire', 'garden_bed', 'net', 'rack',
             'roof', 'roof2', 'skiff', 'spire', 'tent', 'totem'}
-IN_ONLY = {'altar', 'pew_heap', 'fall_e', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
+IN_ONLY = {'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
            'boards', 'boards2', 'books', 'candles', 'candles_out', 'cauldron', 'desk', 'desk_tip', 'stool', 'stool_tip', 'table_tip', 'glow', 'hearth', 'hearth2',
            'lectern', 'pew', 'pew_broken', 'pew_l', 'pew_r', 'ropes', 'rose', 'rose2', 'runner_l', 'runner_r',
            'shelf', 'shelf2', 'shelfb', 'shelfb2', 'skulls', 'skullwall', 'skullwall2', 'snuffers', 'stairs_dn',
@@ -623,7 +628,7 @@ def build_abbey(outdir=None, name='abbey'):
     ts.add('flag2', FB.sub(16, 0, 16, 16))
     ts.add('flag3', FB.sub(32, 16, 16, 16))
     ts.add('flag_wet', FB.sub(16, 32, 16, 16))
-    ts.patterns = {'flag': {'w': 8, 'h': 4, 'names': names,
+    ts.patterns = {'flag': {'w': 8, 'h': 4, 'names': names, 'mirror': True,
                             'members': ['flag', 'flag2', 'flag3', 'flag_wet'] + names[1:]}}
     sh = flag.copy()
     for y in range(7):
@@ -656,6 +661,7 @@ def build_abbey(outdir=None, name='abbey'):
     # the sea's damage, painted whole (art-r5 A1): falls of masonry under a
     # breach, a fallen arcade column, pews shoved into a heap
     for nm, (cv, attrs) in (('fall_s', rubble_fan(8, 4, 's', 61)), ('fall_e', rubble_fan(4, 6, 'e', 63)),
+                            ('fall_e2', rubble_fan(3, 3, 'e', 71)),
                             ('col_down', fallen_column(6, 2, 65)), ('pew_heap', pew_heap(4, 3, 67))):
         ts.add_picture(nm, cv, attrs=attrs, base='flag')
     ts.canon = {'flag2': 'flag', 'flag3': 'flag', 'flag_wet': 'flag', 'flag_sh': 'flag'}
