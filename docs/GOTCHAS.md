@@ -182,6 +182,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Mirroring a painted room halves its tiles but not its metatiles: a flipped cell is a different metatile, and
   mapc allows 512 per map. The Stacks hit 565; a brass ring through empty floor costs ~50 cells, one hidden behind
   a ring of cases costs almost nothing, and straight north/south wall runs painted unmirrored (keep rects) repeat.
+- A painted floor's repeat multiplies every tile that mixes floor with anything else: a 48-px herringbone took the
+  Reading Room from 600 to 1600 tiles; 32x16 px costs about 10% more than 16x16. Keep floor repeats dividing 16 down.
 - Light shafts have one span per line per window: two shafts on the same screen lines must use window 1 and
   window 2. A third on those lines overwrites one of them.
 - `LS_START` (build.py) drops the player on the cell even if it is solid; pick a floor cell for shots.
@@ -206,9 +208,30 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   Nyquist (the Gaussian interpolation is a weak filter): fizz at 8-12 kHz. recorded.lowpass cuts the stored sample
   at 0.36-0.46 x its rate. Compare an instrument against its recording at the recording's own pitch, not at the
   native note (that is k semitones higher).
+- A q8 held note followed by the same pitch (`f+ f+` at l1 in a pad, cello or strings) re-keys and song_report counts a
+  click; write a tie (`f+ ^`). Legato strings melodies at o6 also click at note changes (25 ms gate dip): give the
+  high line to the fiddle. `#dyn` unrolls every loop, so it can push a song over its 2 KB slot: drop it for
+  explicit `v` steps if so.
 - ts_seabed builds both `seabed` (Flats) and `seabed_road` (pilgrim road): anything added to `build_seabed` or to a
   stamp in `BOTH_SET` changes the road too. Gate Flats-only art with `if not road`. Palette 1's WET slots (8-9)
   are recoloured for the Flats only (damp mud); the road keeps the originals for its wet_tex stamps.
 - A mirrored stamp (`pic(flip=True)`) mirrors its painted ground border too, which breaks the 64-px crack network:
   put plain mud back in the border cells whose lower tiles equal a mud cell (ch2.flats islet loop does this).
 - In ch2.flats, `cx, cy` hold the cave exit used by the trail: don't reuse them as loop variables.
+- The seabed (Flats) tileset is near 1024 tiles (1008 after art r6): anything new must free tiles first (metatile-only combos, flips).
+- Flipped stamps are free in tiles but not in metatiles: giving every Flats stamp four orientations hit
+  "624 unique metatiles (max 512)". Check `mapc` output after adding orientations.
+- A 1:2 cliff wall shows only a thin kerb from the 3/4 view (its face is ~12 px wide): where a face must read, use 2:1.
+- Cloud shadows (clouds.py) must stay at most 64 lines tall: CloudBuild drops a cloud whose top row is more than
+  64 lines above the screen, so a taller one vanishes while its lower part is still on screen. Widths up to ~250
+  (signed-byte offsets).
+- HDMA mode 3 writes p, p, p+1, p+1. At `$0D` that is BG1HOFS x2 then **BG1VOFS** x2, not BG2HOFS: the flood
+  ripple wrote a horizontal scroll into BG1VOFS and drew a black bar across the crypt. To ripple two layers'
+  H-scroll you need two channels (or mode 2 per layer).
+- Our assembler tracks the A/X width by position in the file. A local `jsr` subroutine placed after a routine's
+  `rtl` is assembled in whatever width the code above it ended in, so `lda #0` came out 3 bytes in an A8 caller
+  and wrecked the table. Start such a subroutine with an explicit `A8`/`A16`.
+- A colour-math light shaft is invisible over busy, high-contrast art (rubble, plank seams): the scriptorium shaft
+  was there (diff of the frame with CGADSUB poked to 0 showed it) but read as nothing until it fell on plain floor.
+  Land shafts on calm floor, and use `BRIGHT` in tools/art/shafts.py for dark floors (adds to SUN_R/G/B).
+- Never seed art (or anything that lands in the ROM) with `hash()` of a string: Python randomises it per process, so every build differed (enemy_art.py did this for the Ch6-8 placeholders). Use `zlib.crc32`. Two plain builds must give the same ROM.

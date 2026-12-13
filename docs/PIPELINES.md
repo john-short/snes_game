@@ -70,6 +70,14 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    tapers up into the plateau only through rows at least as wide, so author 3 straight rows above each slanted run
    (else a shelf corner is drawn). Runs widening down-right (lip only) take `('dr12', n)` / `('dr2', n)` and
    `ch2.rim_slopes` puts the isle's slope_pieces rim cells (`isle_s1c/d`, `isle_s2a/b`) on them.
+   **Props on a painted stamp:** an overlay prop can't sit on a picture cell (mapc would swap its ground for a
+   neighbour's), so ts_seabed adds metatiles `<islet>_<cx>_<cy>+<prop>` (the cell's lower entries, the prop's
+   upper ones: no tiles) for every all-turf islet cell; a map sets them (`~h` for a mirrored islet).
+   **Placing stamps on the Flats:** `ch2.stamp(m, name, x, y, hf, vf)` lays a painted stamp (mirrored with `~h`,
+   upside down with `~v`, both = `name~v~h`; ts_seabed makes the `~v` metatiles for the stamps listed there),
+   skipping its plain-mud cells, and refuses (returns False) if a painted cell would land off mud;
+   `stamp_near` tries nearby spots. Each new orientation of a stamp costs its cells in metatiles (a map holds 512),
+   further copies in an orientation already used are free: ration orientations, don't give every stamp four.
    `patch_stamp(halo=tex, halo_w=px)` lays a fading ring of another ground round a patch (the salt pans' bleach).
    **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
    (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,
@@ -113,8 +121,9 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    `(cx, cy, r, a0, a1)` (angles in degrees, 90 = south), the floor: terrazzo `panels` (rings and radial spokes of
    2-px brass strip round a centre, each panel band its own tone; `spokes_from`/`spokes_to` limit the spokes to some
    bands; spoke counts must be 2 mod 4 for mirror symmetry) plus a `border` (an inner rrect; outside it, a darker
-   tone behind a brass line) or `kind='parquet'` (herringbone), floor `inlays` (`ring`, `rose`, `dais`, `rug`,
-   `spill`), `decals`, then `mirror` (side kept, rects painted unmirrored) and `post` decals/`post_cases` drawn after
+   tone behind a brass line) or `kind='parquet'` (45-degree herringbone from `herring_field`, repeating every 32x16 px
+   so two plain cells `parquet`/`parquet_b` cover it; a longer repeat multiplies the tiles), floor `inlays` (`ring`, `rose`, `dais`, `rug`,
+   `spill`, `runner` = a slanted rectangular rug), `decals`, then `mirror` (side kept, rects painted unmirrored) and `post` decals/`post_cases` drawn after
    the mirror (the asymmetric props: a fallen case, ladders, a vat, spilled books; a decal pixel `SHADOW` darkens
    what is under it, a trailing True makes it block). `paint_room()` projects it like the game's 3/4 view: any wall
    pixel with floor less than 32 px below it is north face, west/east walls get a 14-px low shelving face (plinth,
@@ -126,7 +135,9 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    laid as that; the rest become `<room>_<x>_<y>`. The layout goes to `build/gfx/archive_rooms.json` (rows: 'm' mass,
    'p' painted, letters = plain floor via `<room>:names`) and `ch4.shell(m, room)` lays it. Props, stairs, doors and
    signs go on top as usual. Since art r5 a room costs 260-960 tiles, so each room has its own tileset (`ROOM_SETS`);
-   watch the map's 512-metatile limit too (the Stacks sits near it). Preview: `python3 tools/art/ts_archive.py`
+   watch the map's 512-metatile limit too (the Stacks sits at it). `PROPS_FOR` lists the props each room's tileset carries (add a prop there before using it in ch4.py);
+   `_furniture` adds the big fixtures (orrery,
+   ledger, catalogue cabinets, arch) only to the upstairs tilesets that use them. Preview: `python3 tools/art/ts_archive.py`
    writes `build/room_<room>.png` and `_dbg.png` (cell grid, solid cells red).
 6. **Light shafts** (`tools/art/shafts.py`, field/light.asm): warm colour-math shafts falling from windows, for lit
    maps. `SHAFTS` maps a map id to up to four shapes (top centre in map px, window 0/2, rows from `beam()`); at most

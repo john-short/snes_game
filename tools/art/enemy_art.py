@@ -7,6 +7,7 @@ the party, who stand on the right side of the battlefield).
 
 import math
 import random
+import zlib
 
 from sculpt import Sculpt
 
@@ -710,7 +711,7 @@ def golem(v, big=False):
     s.glow_eye(int(cx), int(11 * k), 'glow')
     s.glow_eye(int(cx + 4 * k), int(11 * k), 'glow')
     s.disc(cx + 1 * k, 30 * k, 3 * k, 'glow')
-    r = random.Random(hash(v['body']) & 0xffff)
+    r = random.Random(zlib.crc32(v["body"].encode()) & 0xffff)   # not hash(): it changes every run
     for _ in range(int(6 * k)):
         x = int(cx + r.uniform(-12, 12) * k)
         y = int(r.uniform(20, 42) * k)

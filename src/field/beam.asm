@@ -22,13 +22,13 @@ BEAM_OX   = 392              ; world position of the lens (beyond the north wall
 BEAM_OY   = 40
 BEAM_HALF = 3                ; half the beam's angle (256 a turn)
 
-; Map loaded or battle over: beam on if the map asks for it.
+; Map loaded or battle over: beam on if the map has the 'beam' flag (and the Argus still stands).
 BeamRestore:
  php
  AI16
- lda map_id
- cmp #MAP_FORT_YARD
- bne @off
+ lda map_flags
+ and #64                 ; map flag 'beam'
+ beq @off
  lda #F_ARGUS_BEATEN
  jsl TestFlag
  bne @off

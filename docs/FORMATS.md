@@ -9,7 +9,7 @@ The generator named in each heading is the source of truth: change it and the 65
 +6 RLE data ptr  +9 NPC list ptr  +12 warp list ptr  +15 trigger list ptr  +18 sign list ptr
 +21 init script id (word)  +23 metatile table ptr  +26 attribute table ptr  +29 metatile count (word)
 ```
-- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, used by the nave).
+- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, used by the nave), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard).
 - RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
   The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
 - Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.

@@ -189,7 +189,7 @@ def gate():
 
 
 def yard():
-    m = fort_map('fort_yard', encounters='fort', flags='night', seed=3)
+    m = fort_map('fort_yard', encounters='fort', flags='night beam', seed=3)
     # copytile sources (rows 0-1 are never on screen): the keep's raised portcullis
     m.set(0, 0, 'fort_yard_open_23_7'); m.set(1, 0, 'fort_yard_open_24_7')
     m.set(0, 1, 'fort_yard_open_23_8'); m.set(1, 1, 'fort_yard_open_24_8')

@@ -12,43 +12,43 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 
-# (seed, width, height): widths stay under 140 so offsets fit a signed byte
-SHAPES = {'A': (11, 128, 60), 'B': (23, 96, 44), 'C': (37, 112, 52)}
+# (seed, width, height). Offsets are signed bytes, so widths stay under ~250.
+# Heights stay at or under 64 lines: light.asm keeps a cloud whose top row is
+# at most 64 lines above the screen, so a taller one would vanish early as the
+# camera scrolls down. art-r6: wide, flat cumulus shadows (few and large,
+# not small blots) with a smooth, slowly wavering rim instead of per-row jitter
+SHAPES = {'A': (11, 232, 62), 'B': (23, 176, 48), 'C': (37, 208, 56)}
+MAX_LINES = 64
 
 
 def blob(seed, w, h):
+    """Rows (left, right) of a cloud: an ellipse w x h whose radius wavers
+    with a few slow lobes (a cumulus outline), traced as one polygon so the
+    ends come out round and the rim smooth (art-r6: the old per-row random rim
+    read as a hard dithered edge)."""
     rnd = random.Random(seed)
-    discs = []
-    for k in range(9):
-        t = (k + 0.5) / 9
-        cx = (t - 0.5) * (w - h * 0.6) + rnd.uniform(-6, 6)
-        r = h * (0.28 + 0.22 * math.sin(math.pi * t)) * rnd.uniform(0.85, 1.15)
-        cy = rnd.uniform(-h * 0.12, h * 0.12)
-        discs.append((cx, cy, r))
+    lobes = [(k, rnd.uniform(0.04, 0.10) / (1 + 0.3 * k), rnd.uniform(0, 2 * math.pi)) for k in (2, 3, 5, 7)]
+    pts = []
+    for i in range(2048):
+        t = 2 * math.pi * i / 2048
+        r = 1 + sum(a * math.sin(k * t + p) for k, a, p in lobes)
+        y = h / 2 * r * math.sin(t)
+        if y > 0:
+            y *= 0.8                    # flatter underside
+        pts.append((w / 2 * r * math.cos(t), y))
+    top = min(y for x, y in pts)
+    bot = max(y for x, y in pts)
     rows = []
-    # scan the discs' full height (not just h) so the top and bottom taper
-    # to points instead of being cut flat (art-r3 F2)
-    for ry in range(-h // 2, h):
-        y = ry * 2 + 1 - h / 2
-        lo, hi = None, None
-        for (cx, cy, r) in discs:
-            dy = y - cy
-            if abs(dy) < r:
-                dx = math.sqrt(r * r - dy * dy)
-                lo = cx - dx if lo is None else min(lo, cx - dx)
-                hi = cx + dx if hi is None else max(hi, cx + dx)
-        if lo is None:
-            if rows:
-                break
-            continue
-        lo += rnd.uniform(-3, 3)          # ragged rim
-        hi += rnd.uniform(-3, 3)
-        if hi - lo < 4:
-            if not rows:
-                continue
-            mid = (lo + hi) / 2
-            lo, hi = mid - 2, mid + 2
-        rows.append((max(-127, int(round(lo))), min(127, int(round(hi)))))
+    y = top
+    while y < bot:
+        xs = [x for x, py in pts if y <= py < y + 2]
+        if xs and max(xs) - min(xs) >= 6:
+            rows.append((max(-127, int(round(min(xs)))), min(127, int(round(max(xs))))))
+        elif rows:
+            break
+        y += 2
+    # each row holds one span: the polygon's left and right edge in that band
+    assert len(rows) * 2 <= MAX_LINES, (seed, len(rows) * 2)
     return rows
 
 

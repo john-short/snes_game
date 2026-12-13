@@ -10,9 +10,9 @@ LIGHT_RO   = 84            ; outer circle: dim ring out to here, black beyond
 LIGHT_RI   = 56            ; inner circle: full light
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
 CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
-CLOUD_R    = 6             ; colour subtracted inside a cloud shadow (cool: more red off)
-CLOUD_G    = 5
-CLOUD_B    = 3
+CLOUD_R    = 4             ; colour subtracted inside a cloud shadow (cool: more red off)
+CLOUD_G    = 3
+CLOUD_B    = 2
 ; light shaft (map flag 'shaft' = 32, the nave): a band of light leaning down
 ; to the left from the breach, colour-math ADD inside window 1
 SHAFT_X0   = 456           ; world x of the band's left edge at world y 0
@@ -134,11 +134,17 @@ LightRestoreCore:
  sta cgwsel_shadow
  lda #$13                ; add: BG1 BG2 OBJ (not BG3 text, not the backdrop)
  sta cgadsub_shadow
- lda #$20 | SUN_R
+ lda light_sun           ; per-map extra brightness (shafts.py BRIGHT)
+ clc
+ adc #$20 | SUN_R
  sta coldata_shadow
- lda #$40 | SUN_G
+ lda light_sun
+ clc
+ adc #$40 | SUN_G
  sta coldata2_shadow
- lda #$80 | SUN_B
+ lda light_sun
+ clc
+ adc #$80 | SUN_B
  sta coldata3_shadow
  jsl LightBuild
  A8
@@ -225,10 +231,14 @@ ShaftFind:
  inx
  inx
  inx
+ inx
+ inx
  bra -
 @yes:
  lda.l ShaftMaps+2,x
  sta light_set
+ lda.l ShaftMaps+4,x
+ sta light_sun
  plp
  sec
  rts

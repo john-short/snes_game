@@ -74,6 +74,7 @@ light_hw:      .res 2
 light_l:       .res 2
 light_vp:      .res 3     ; LightVoid: the tileset's ROM palette
 light_vm:      .res 2     ; LightVoid: 0 = restore, else black
+light_sun:     .res 2     ; extra brightness of this map's sunlight shafts (ShaftMaps, shafts.py BRIGHT)
 light_set:     .res 2     ; CloudBuild: shape set * 32 (0 = drifting clouds, else a map's light shafts)
 light_end:     .res 2     ; CloudBuild scratch: end of the set
 water_on:      .res 2     ; nonzero: flood effect on (field/water.asm), HDMA ch1 (ripple) + ch2 (tint)
@@ -83,6 +84,9 @@ water_cptr:    .res 2     ; HDMA ch2 table address
 water_buf:     .res 2     ; current buffer offset (0 / $280)
 water_ca:      .res 2     ; COLDATA pair above the surface
 water_cb:      .res 2     ; COLDATA pair below it
+water_ws:      .res 1     ; CGWSEL / CGADSUB of the tinted lines (the surface line adds)
+water_as:      .res 1
+water_wl:      .res 1     ; CGWSEL of the surface line
 water_line:    .res 2     ; WaterBuild scratch (runs inside WaitFrame, so no t0-t7)
 water_s:       .res 2
 water_n:       .res 2

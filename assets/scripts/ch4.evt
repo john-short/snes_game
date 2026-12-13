@@ -287,6 +287,13 @@ script vi_keeper
 # ===========================================================================
 # Archivist Solenne
 # ===========================================================================
+script v4_south
+  ifnot CH4_END -> road
+  warp shoals 52 44 up
+road:
+  warp pilgrim_road 18 2 down
+  end
+
 script vs_init
   ifnot CODEX_READ -> done
   if CH4_END -> done

@@ -28,16 +28,16 @@ g b > d < b g b | a > c f c < a f | e g > c < g e c | d4. f+4. |
 @guitar v60 p5 o3 l8 E1
 {AG}
 L
-w49,192 {AG} {AC} {AD} {AG} {AE} {AF} {AG} {AG} {AD} {AC} {AC} {AE} {AG} {AC} {AD} {AG}
+w41,192 {AG} {AC} {AD} {AG} {AE} {AF} {AG} {AG} {AD} {AC} {AC} {AE} {AG} {AC} {AD} {AG}
 w59,192 {AC} {AG} {AN} {AD} {AC} {AG} {AF} {AD} {AE} {AC} {AD} {AG} {AF} {AC} {AD} {AD}
-w49,192 {AG} {AF} {AG} {AD} {AG} {AF} {AC} {AD}
+w41,192 {AG} {AF} {AG} {AD} {AG} {AF} {AC} {AD}
 #ch 3
 @pad q8 v34 p10 o3 l2. E1
 g
 L
-w31,192 g c d g e f g g d c c e g c d g
+w26,192 g c d g e f g g d c c e g c d g
 w37,192 c g a d c g f d e c d g f c d d
-w31,192 g f g d g f e d
+w26,192 g f g d g f e d
 #ch 4
 @tom v34 p13 o3 l8
 r2.

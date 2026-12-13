@@ -14,36 +14,36 @@
 @flute v92 p8 o5 l8 E1 V36,7,32
 r2.
 L
-w83,192 d4 g b4 a | g4 d e4 d | c4 e g4 f+ | e4. d4. |
-w87,192 d4 g b4 > d < | > c4 < b a4 g | a4 b g4 e | f+4. g4. |
+w71,192 d4 g b4 a | g4 d e4 d | c4 e g4 f+ | e4. d4. |
+w78,192 d4 g b4 > d < | > c4 < b a4 g | a4 b g4 e | f+4. g4. |
 w97,192 b4 > d e4 d < | b4 g a4. | > c4 < a b4 g | e4. f+4. |
-w92,192 g4 b > d4 c < | b4 a g4 e | d4 g f+4 a | g2. |
-w78,192 b4. g4 a | b4 > d e4. < | > c4 < b a4 g | f+4. d4. |
-w83,192 e4 f+ g4 a | b4 a g4 e | a4 g f+4 e | d+4. f+4. |
+w87,192 g4 b > d4 c < | b4 a g4 e | d4 g f+4 a | g2. |
+w63,192 b4. g4 a | b4 > d e4. < | > c4 < b a4 g | f+4. d4. |
+w71,192 e4 f+ g4 a | b4 a g4 e | a4 g f+4 e | d+4. f+4. |
 w97,192 e4 g > c4 < b | a4 f+ d4 f+ | g4 a b4 > d < | b4. g4. |
-w92,192 a4 b > c4 e < | d4 c < a4 f+ | g4. b4 > c | d4. < b4 a >
+w87,192 a4 b > c4 e < | d4 c < a4 f+ | g4. b4 > c | d4. < b4 a >
 #ch 2
 @guitar v64 p15 o4 l8 E1
 {GG}
 L
-w58,192 {GG} {GG} {GC} {GD} {GG} {GC} {GA} {GD}
+w50,192 {GG} {GG} {GC} {GD} {GG} {GC} {GA} {GD}
 w67,192 {GE} {GG} {GA} {GD} {GG} {GE} {GD} {GG}
-w54,192 {GE} {GE} {GC} {GD} {GE} {GE} {GA} {GB7}
+w44,192 {GE} {GE} {GC} {GD} {GE} {GE} {GA} {GB7}
 w67,192 {GC} {GD} {GG} {GE} {GA} {GD} {GG} {GG}
 #ch 3
 @pizz v86 p7 o3 l4.
 g d
 L
-w77,192 g d g d c g d a | g d c g < a > e d a |
+w66,192 g d g d c g d a | g d c g < a > e d a |
 w90,192 e b g d < a > e d a | g d e b d a g d
-w73,192 e b e b c g d a | e b e b a e b f+ |
+w59,192 e b e b c g d a | e b e b a e b f+ |
 w90,192 c g d a g d e b | a e d a g d g d
 #ch 4
 @strings q8 v36 p2 o4 l2. E1
 r
 L
-b b > c < a b > c < a a | g b a f+ b g a b
-v48 g g e f+ g g e d+ | e f+ d e e f+ d d v36
+b ^ > c < a b > c < a ^ | g b a f+ b g a b
+v48 g ^ e f+ g ^ e d+ | e f+ d e ^ f+ d ^ v36
 #ch 5
 @hihat v34 p13 o4 l8
 r2.
@@ -54,14 +54,14 @@ L
 @fiddle v46 p14 o5 l8 E1 V24,7,40
 r2.
 L
-w42,192 d4 g b4 a | g4 d e4 d | c4 e g4 f+ | e4. d4. |
-w44,192 d4 g b4 > d < | > c4 < b a4 g | a4 b g4 e | f+4. g4. |
+w37,192 d4 g b4 a | g4 d e4 d | c4 e g4 f+ | e4. d4. |
+w40,192 d4 g b4 > d < | > c4 < b a4 g | a4 b g4 e | f+4. g4. |
 w48,192 b4 > d e4 d < | b4 g a4. | > c4 < a b4 g | e4. f+4. |
-w46,192 g4 b > d4 c < | b4 a g4 e | d4 g f+4 a | g2. |
-w39,192 b4. g4 a | b4 > d e4. < | > c4 < b a4 g | f+4. d4. |
-w42,192 e4 f+ g4 a | b4 a g4 e | a4 g f+4 e | d+4. f+4. |
+w44,192 g4 b > d4 c < | b4 a g4 e | d4 g f+4 a | g2. |
+w32,192 b4. g4 a | b4 > d e4. < | > c4 < b a4 g | f+4. d4. |
+w37,192 e4 f+ g4 a | b4 a g4 e | a4 g f+4 e | d+4. f+4. |
 w48,192 e4 g > c4 < b | a4 f+ d4 f+ | g4 a b4 > d < | b4. g4. |
-w46,192 a4 b > c4 e < | d4 c < a4 f+ | g4. b4 > c | d4. < b4 a >
+w44,192 a4 b > c4 e < | d4 c < a4 f+ | g4. b4 > c | d4. < b4 a >
 #ch 7
 ; ambience bed: surf (tools/audio/ambience.py)
 @square q8 v3 n26 l4 E1

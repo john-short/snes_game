@@ -112,8 +112,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | Ch | Use |
 |---|---|
 | 0 | general DMA (NMI uploads) |
-| 1 | field: flood ripple (BG1/BG2HOFS, water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood); the fort yard's searchlight (WH0/WH1 per line, beam.asm, same buffers; never on a flood map). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`); in a Mode 7 battle, BGMODE per line instead (7 above line 160, 1 below; bt_mode7.asm) |
-| 2 | field: flood tint (COLDATA). Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
+| 1 | field: flood ripple (mode 3 at `$0D`: BG1HOFS x2 + BG1VOFS x2, so only BG1 ripples; water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood); the fort yard's searchlight (WH0/WH1 per line, mode 1 to `$26`, beam.asm, same buffers; never on a flood map). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`); in a Mode 7 battle, BGMODE per line instead (7 above line 160, 1 below; bt_mode7.asm) |
+| 2 | field: flood tint and surface line (mode 4 at `$30`: CGWSEL, CGADSUB, COLDATA, SETINI=0 per entry; the 2-line surface switches to colour ADD, clipped to the lantern disc on dark maps; tables `$7E6700`/`$7E6780`). Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
 | 3 | lantern light on dark maps: WH0-WH3 every line (DMAP `$04` to `$26`), double-buffered table in CLOUD_TBL (`$7E2800/$2C00`; dark maps never have clouds). Window 1 = outer circle (`LIGHT_RO`), window 2 = inner circle (`LIGHT_RI`), each edge jittered 0-2 px per line (`LightRim`). BG1/BG2/OBJ are masked outside window 1 (W12SEL `$33`, WOBJSEL `$83`, TMW via `tmw_shadow` = `$13`): black. Colour math (subtract `LIGHT_DARK`) is prevented inside the colour window = window 2: full light inside, a dim ring between. NMI writes TMW from `tmw_shadow` only while HDMA ch3 is on, so battle, menus and lit maps are never masked. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10`. Lit maps listed in `ShaftMaps` (build/shafts.inc from tools/art/shafts.py) get light shafts instead: the same per-line windows from static, map-anchored shapes (`ShapeSets` set N, `light_set` = N*32; set 0 is the clouds) and a warm colour-math ADD on BG1/BG2/OBJ (CGADSUB `$13`, `SUN_R/G/B`; the abbey nave's map flag `shaft` is a separate single band, ShaftBuild) |
 | 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |
 
@@ -125,7 +125,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   in `pal_buf`; on a lit map it copies them back from the tileset's ROM palette, because a map change that keeps
   the tileset doesn't reload it. Colour math is off inside the circle, so without this the mass shows as a grey disc.
 - Map flag `night` (8): a per-channel subtractive tint (cgadsub `$A3`, coldata R/G/B via `coldata2/3_shadow`).
-- The fort yard's searchlight (field/beam.asm, map `fort_yard` until `F_ARGUS_BEATEN`): HDMA ch1 draws a wedge in
+- The fort yard's searchlight (field/beam.asm, maps with flag `beam` (the fort yard) until `F_ARGUS_BEATEN`): HDMA ch1 draws a wedge in
   window 1 from the Argus (world 392,40) that sweeps +-45 degrees; WOBJSEL `$20` and CGWSEL `$20` turn the night tint
   off inside it. `BeamBuild` (in WaitFrame, `beam_on`) walks the two edges down the screen with `BeamCot` and notes
   whether the player's line puts them inside (`beam_hit`); `BeamCheck` (main loop) runs `f5_beam` unless the cell

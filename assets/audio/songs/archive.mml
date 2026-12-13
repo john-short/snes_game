@@ -42,26 +42,26 @@ L
 @strings q8 v38 p18 o4 l1 E1
 r r
 L
-w34,192 c c c c a a b b
-w38,192 c c a a b b b b
+w28,192 c c c c a a b b
+w34,192 c c a a b b b b
 w42,192 e d c < b > c e f g+
-w32,192 f f f f f e f e
+w24,192 f f f f f e f e
 #ch 5
 @strings q8 v32 p2 o4 l1 E1
 r r
 L
-w29,192 e e f f f f g+ g+
-w32,192 e e f f f f e e
+w24,192 e e f f f f g+ g+
+w29,192 e e f f f f e e
 w35,192 g g e e a g a b
-w27,192 a a b- b- a g+ a g+
+w21,192 a a b- b- a g+ a g+
 #ch 6
 @cello q8 v66 p8 o2 l1
 r r
 L
-w59,192 a a f f d d e e
-w66,192 a a f f d d e e
+w48,192 a a f f d d e e
+w60,192 a a f f d d e e
 w73,192 c < g > a e f c d e
-w56,192 d d < a+ a+ > d e f e
+w43,192 d d < a+ a+ > d e f e
 #ch 7
 ; fiddle doubling ch1 for the bright band (r3 M1)
 @fiddle v36 p5 o5 l8 E1 V24,7,40

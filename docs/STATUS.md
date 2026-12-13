@@ -191,7 +191,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Chapter 5: the Shoals and Fort Corvane (first pass, built Dec 13)
 - Story per PLAN_CH5-8.md section 4, ~6,700 words in `assets/scripts/ch5.evt` (flag ledger and day ledger in its
   header). Solenne's send-off replaces the old "End of Chapter 4" line and walks the party out onto the Shoals
-  (the study offers the trip again if the scene is skipped). Ends at the sea-gate with a temporary
+  (the study offers the trip again if the scene is skipped; after `CH4_END` the east half of Veil's quay steps also walks to the Shoals, script `v4_south`). Ends at the sea-gate with a temporary
   "End of Chapter 5" line (flag `CH5_END`).
 - Maps (`tools/maps/ch5.py`): `shoals` (60x46, night: the Admiralty marker road on the old causeway, the
   beached cutter *Kestrel* with Tamsin's name on her rail, a whale, a halfway keeper's lamp, a picket, 4 chests)
@@ -412,6 +412,7 @@ Fix order steps 1-6 done (re-review requested):
   than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
 - The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
 - Ambry and the Proctor-General have their own boss song (proctor.mml, G minor 138 bpm: organ subject answered by pizzicato a fifth down over a brass chorale; formation 'ambry', song='proctor').
+- The Bellwraith song gained a fourth section (D, 16 bars): the toll stops, the bell sings the waltz alone over a timpani heartbeat, then choir and solo violin swell back through E-flat (~72 s, 0 clicks). Archive, home, camp, mystery, Veil inn and village got wider dynamics (`w` targets spread, `#dyn` in mystery and veilinn): loudness range up 0.4-3.4 dB.
 - Song ids are stable: `assets/audio/songs/order.txt` fixes their order (append only).
 - Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
   chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
@@ -439,7 +440,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   island edges get a 4-px shaded side wall. The west isle's east edge below the cave is now a row of buttresses with
   slanted faces (varied run lengths, ch2.py after tidy()). Seabed tileset is at 1024 tiles (face variants @1 kept for '' and '_r' only).
 - Art review r3 Flats fixes: cloud shadows taper top and bottom (clouds.py scans the discs' full height) with a
-  cooler subtract (R6 G5 B3); field sprites in palettes 4-7 so the party is shaded too. Mud is one 64-px tileable
+  cooler subtract (R6 G5 B3; softened to R4 G3 B2 in r6); field sprites in palettes 4-7 so the party is shaded too. Mud is one 64-px tileable
   block with a connected two-weight crack network (`mud64_tex`, laid continuously by `mud_pattern`); salt_b and
   wetp_b dropped from the Flats set to pay for it (1011/1024 tiles). West isle is one zigzag coast; Wreck Hollow is a
   funnel with long slanted walls; Gallow's south-west cliff is one long slanted wall into the steps. Trail edge is
@@ -452,8 +453,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   breach, crypt fallen vault with the east walk bulging round it), `col_down` (cloister: a north bay and a south
   column down), `pew_heap` (nave west rows); pews a row out of step with gaps; tents and the skiff out of rows.
   Paving is a 128x64 block of mixed squares and oblongs (`flag128_tex`); drifts get a crest, lee, ripples and a damp
-  ring (`drift_form`). Nave light shaft (map flag `shaft`). Open: crypt water surface line (a bright COLDATA line in
-  water.asm did not show; needs a look at how the lantern falloff and the water tint combine), more furniture
+  ring (`drift_form`). Nave light shaft (map flag `shaft`). r6: the crypt flood's black bar is fixed (the ripple HDMA wrote BG1VOFS) and the surface is a
+  2-line shimmering colour-ADD line clipped to the lantern disc. Small rooms broken up (scriptorium roof fall with a
+  sunlight shaft, toppled desks/tables/stools via new props desk_tip/stool/stool_tip/table_tip, refectory and
+  chapter-house collapses, ossuary east-bay fall). Paving is random ashlar on a 4-px torus grid (staggered joints,
+  no lattice mottling; top colour 45% -> 22%). Rubble fans are lifted toward the breach and cast a shadow.
+  Open: garden/garth share one blob shape, drifts one shape, rubble still low, more furniture
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
@@ -481,7 +486,20 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   (flip bit, no tiles; their plain-ground border cells go back to mud so the cracks continue). Damp patches use
   palette 1's WET slots, recoloured warm brown for the Flats only (wet_tex stamps are road-only), a 7-px dithered
   falloff and wet glints, so they no longer read as cloud shade. Seabed 1017/1024.
-- Still open from flats-r1/r3/r4/r5: face texture variety and foot rubble (r5 D4), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
+- Art r5 rest: 2:1 and 1:2 faces re-textured (isle_slope samples a slope texture by run column, period 32 / 16 px,
+  and depth: bedding planes along the slope, irregular cracks, scrub tufts over the lip, tide line, rubble below
+  the foot), so long runs no longer read as palisade. The coast steps back 5 cells after a 2:1 run so no grass
+  runs under a face. Islets carry 2-3 props each (gorse, thrift, cairn, lichen) through metatiles that pair an
+  islet cell's ground with a prop's upper layer (`<islet>_<cx>_<cy>+<prop>`, no tiles). Seabed 1024/1024: full.
+- Art r6 Flats: the Hollow's east funnel wall is one 2:1 run (its 1:2 run showed only a two-line kerb: a steep
+  wall shows almost no face from above), and the ring's east outer edge widens at 2:1 then 1:2 beside it, so the
+  face has a plateau top and the grass edge is rim cells, no 8-px steps (islet_c and the chest moved east).
+  Salt pans, pools and damp patches stand in clusters (pairs, a three-pool chain, pools touching islets) at uneven
+  spacing, some mirrored or flipped upside down (`ch2.stamp`/`stamp_near`; ts_seabed adds `~v` copies of pond_b,
+  pond_c, salt_a, damp_a, damp_b). Cloud shadows are a few wide flat cumulus shapes (up to ~210x58 px) with a
+  smooth lobed rim instead of a per-row random one (clouds.py). 16 tiles freed (trench's unused diagonal cases),
+  seabed 1008/1024; Flats 483/512 metatiles.
+- Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:
@@ -572,6 +590,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   pushed back); warm light shafts by HDMA windows + colour-math add from the north windows (Stacks, Reading Room) and
   a skylight onto the orrery (Gallery). Shots: project files milestones/art-archive/r5/. Open: dust motes, glint
   palette cycles, orrery arms as sprites, the Index gear strip still static.
+- Art r6 fixes (review notes in project files milestones/art-r6/, 7/10): real 45-degree herringbone (4:1 staves,
+  zigzag columns, 32-px repeat; `herring_field`); bullseyes broken in three rooms (Reading Room rug moved west with
+  the tables in loose groups to the east and no mirror; Lost Works a slanted worn runner and an opened crate instead of
+  the reading-room rug; Pulping Room rings centred on the vat); south halves filled (Stacks: collapsed stack, fallen
+  ladder, curved reading bench; Gallery: collapsed stack, crate); Gallery catalogue cabinets drawn as whole two-cell
+  pieces (one with a drawer out). The Stacks sits at the 512-metatile limit (rose shrunk, south props trimmed).
+- Art r7 fixes (milestones/art-r7/, 7.5/10): the Stacks' south half holds a tall bookcase snapped in two on its back
+  (book bays, 8-px side boards, splintered break, books fanned out; `broken_case`), a book cart, the collapsed stack
+  and the fallen ladder; the red curved reading bench (read as a canoe) is gone, and so are the mirrored desk pairs
+  and the rose. Herringbone quieter (one stave tone, mid joints, sparse grain). Each archive tileset now carries only
+  the props its map uses (`PROPS_FOR`). Open: desk contact shadows (props come from ts_veil.add_props), the Gallery
+  and Index rings still centred.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
