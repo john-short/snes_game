@@ -178,3 +178,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - The DSP pitch register stops at about +24 semitones over a sample's native note (PitchTable clamps at $3FFF):
   higher notes play flat. mml.py refuses them.
 - Our checks were all levels and spectra: nothing measured pitch until the owner listened. Run tuning.py.
+- A sample stored at 13-19 kHz and played near its own pitch leaves mirror images of its top octave above its
+  Nyquist (the Gaussian interpolation is a weak filter): fizz at 8-12 kHz. recorded.lowpass cuts the stored sample
+  at 0.36-0.46 x its rate. Compare an instrument against its recording at the recording's own pitch, not at the
+  native note (that is k semitones higher).

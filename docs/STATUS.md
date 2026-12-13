@@ -346,7 +346,14 @@ Fix order steps 1-6 done (re-review requested):
   pitched note within 4 cents (0 flagged); choir/pad/accordion single clean tones; the compiler refuses notes more
   than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
 - The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
-Still open: signature textures for title and the remaining harp/guitar songs.
+- Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
+  chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
+- Harshness audit (emulator): echo loops are soft low-passes, gain 0.17-0.57, worst comb peak 7 dB at low
+  frequency (crypt); a real battle with SFX peaks at -1.9 dBFS, 0 clipped samples; aliasing under 1 dB within the
+  notes songs play (square/organ alias past +12, which no song reaches). Recordings at their own pitch: the
+  emulator was 5-15 dB over the recording at 5-12 kHz for horn, oboe, marimba, pizzicato, harp, piano (imaging of
+  low storage rates plus treble pre-emphasis); recordings are now low-passed at 0.36-0.46 x storage rate and those
+  emphasis caps lowered. Horn and oboe still carry BRR noise about 30 dB down in their top octave.
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
