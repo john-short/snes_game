@@ -60,7 +60,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   whole-period loop or a one-shot with a tail loop) and replaces the synth instrument of the same name;
   `python3 tools/audio/recorded.py` prints each one's detected pitch, rate and BRR size.
 - `audio/soundbank.py`: builds `spc_image.bin` (driver + sample directory + instruments + SFX) and the `song_*.bin` files,
-  and writes `audio.inc` with `SONG_<NAME>` (1-based, by file name order) and `SFX_<NAME>`.
+  and writes `audio.inc` with `SONG_<NAME>` (1-based, in `assets/audio/songs/order.txt` order; .mml files not listed there are appended in name order, so ids never shift when songs are added) and `SFX_<NAME>`.
 - Listen: `python3 tools/emu/emu.py build/lantern.sfc --frames N --wav out.wav` captures the emulator's audio.
 - `audio/song_report.py`: renders songs and measures level, peak, brightness (centroid, % above 3 kHz), stereo
   width, holes (`dips`), loudness range (`lra`, under ~3 dB = no dynamics) and hard-step clicks per minute

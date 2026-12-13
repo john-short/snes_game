@@ -346,6 +346,8 @@ Fix order steps 1-6 done (re-review requested):
   pitched note within 4 cents (0 flagged); choir/pad/accordion single clean tones; the compiler refuses notes more
   than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
 - The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
+- Ambry and the Proctor-General have their own boss song (proctor.mml, G minor 138 bpm: organ subject answered by pizzicato a fifth down over a brass chorale; formation 'ambry', song='proctor').
+- Song ids are stable: `assets/audio/songs/order.txt` fixes their order (append only).
 - Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
   chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
 - Harshness audit (emulator): echo loops are soft low-passes, gain 0.17-0.57, worst comb peak 7 dB at low
@@ -382,7 +384,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   grey boxes). Seabed 938/1024 tiles.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
-  Abbey tileset 904/1024. Cloister, nave, crypt still to do.
+  Cloister garth, crypt, nave, refectory and chapter house have painted drifts (ch3 `drifts()`) instead of
+  rectangles and plus-shaped blobs. Abbey tileset 904/1024.
 - Art review r4 Flats fixes: Mawline banks are two independent polylines of straight runs and 1:2 drifts with their
   own edge cells (mapkit.river, trench_s1*); the south trail leg is a gentle S of 1:2 runs; kelp beds thin out into
   lone off-centre tufts (kelp_d/e/f); the islet_a chest sits at the foot. mapc has optional s2out/s1out/dhout corner
