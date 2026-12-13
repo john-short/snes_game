@@ -26,20 +26,20 @@ DIR = os.path.join(ROOT, 'assets', 'audio', 'samples')
 # name: (kind, expected note (C0 = 0), seconds: attack/keep, loop seconds, k semitones down
 #        for the storage rate, envelope dict, treble emphasis cap)
 TABLE = {
-    'piano':    ('oneshot', 49, 0.20, 0.040, 12, dict(sr=13), 2.2),
-    'strings':  ('sus', 54, 0.14, 0.100, 12, dict(a=12), 2.4),
-    'cello':    ('sus', 38, 0.14, 0.110, 17, dict(a=12), 2.0),
-    'flute':    ('sus', 69, 0.12, 0.080, 10, dict(a=14), 2.4),
-    'reed':     ('sus', 65, 0.12, 0.080, 12, dict(a=14), 2.0),
-    'horn':     ('sus', 48, 0.14, 0.100, 17, dict(a=13), 2.0),
-    'brass':    ('sus', 55, 0.12, 0.090, 12, dict(a=15), 2.4),
-    'fiddle':   ('sus', 57, 0.12, 0.080, 10, dict(a=14), 2.2),
-    'harp':     ('oneshot', 53, 0.22, 0.032, 12, dict(sr=15), 2.4),
-    'pizz':     ('oneshot', 45, 0.16, 0.024, 14, dict(sr=19), 2.2),
-    'timpani':  ('oneshot', 35, 0.22, 0.040, 24, dict(sr=15), 1.6),
-    'marimba':  ('oneshot', 77, 0.12, 0.016, 12, dict(sr=18), 2.0),
-    'musicbox': ('oneshot', 67, 0.16, 0.016, 12, dict(sr=15), 1.8),
-    'bell':     ('oneshot', 60, 0.24, 0.040, 12, dict(sr=12), 1.8),
+    'piano':    ('oneshot', 49, 0.20, 0.040, 9, dict(sr=13), 2.8),
+    'strings':  ('sus', 54, 0.14, 0.100, 8, dict(a=12), 3.0),
+    'cello':    ('sus', 38, 0.14, 0.110, 17, dict(a=12), 2.4),
+    'flute':    ('sus', 69, 0.12, 0.080, 7, dict(a=14), 3.0),
+    'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=14), 2.6),
+    'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=13), 2.4),
+    'brass':    ('sus', 55, 0.12, 0.090, 8, dict(a=15), 3.0),
+    'fiddle':   ('sus', 57, 0.12, 0.080, 7, dict(a=14), 3.0),
+    'harp':     ('oneshot', 53, 0.22, 0.032, 10, dict(sr=15), 2.8),
+    'pizz':     ('oneshot', 45, 0.16, 0.024, 14, dict(sr=19), 2.6),
+    'timpani':  ('oneshot', 35, 0.22, 0.040, 24, dict(sr=15), 1.8),
+    'marimba':  ('oneshot', 77, 0.12, 0.016, 12, dict(sr=18), 2.4),
+    'musicbox': ('oneshot', 67, 0.16, 0.016, 12, dict(sr=15), 2.4),
+    'bell':     ('oneshot', 60, 0.24, 0.040, 12, dict(sr=12), 2.4),
 }
 
 

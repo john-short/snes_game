@@ -13,30 +13,30 @@
 @flute v92 p8 o5 l8 E1 V36,7,32
 r2.
 L
-d4 g b4 a | g4 d e4 d | c4 e g4 f+ | e4. d4. |
-d4 g b4 > d < | > c4 < b a4 g | a4 b g4 e | f+4. g4. |
-b4 > d e4 d < | b4 g a4. | > c4 < a b4 g | e4. f+4. |
-g4 b > d4 c < | b4 a g4 e | d4 g f+4 a | g2. |
-b4. g4 a | b4 > d e4. < | > c4 < b a4 g | f+4. d4. |
-e4 f+ g4 a | b4 a g4 e | a4 g f+4 e | d+4. f+4. |
-e4 g > c4 < b | a4 f+ d4 f+ | g4 a b4 > d < | b4. g4. |
-a4 b > c4 e < | d4 c < a4 f+ | g4. b4 > c | d4. < b4 a >
+w83,192 d4 g b4 a | g4 d e4 d | c4 e g4 f+ | e4. d4. |
+w87,192 d4 g b4 > d < | > c4 < b a4 g | a4 b g4 e | f+4. g4. |
+w97,192 b4 > d e4 d < | b4 g a4. | > c4 < a b4 g | e4. f+4. |
+w92,192 g4 b > d4 c < | b4 a g4 e | d4 g f+4 a | g2. |
+w78,192 b4. g4 a | b4 > d e4. < | > c4 < b a4 g | f+4. d4. |
+w83,192 e4 f+ g4 a | b4 a g4 e | a4 g f+4 e | d+4. f+4. |
+w97,192 e4 g > c4 < b | a4 f+ d4 f+ | g4 a b4 > d < | b4. g4. |
+w92,192 a4 b > c4 e < | d4 c < a4 f+ | g4. b4 > c | d4. < b4 a >
 #ch 2
 @guitar v64 p15 o4 l8 E1
 {GG}
 L
-{GG} {GG} {GC} {GD} {GG} {GC} {GA} {GD}
-{GE} {GG} {GA} {GD} {GG} {GE} {GD} {GG}
-{GE} {GE} {GC} {GD} {GE} {GE} {GA} {GB7}
-{GC} {GD} {GG} {GE} {GA} {GD} {GG} {GG}
+w58,192 {GG} {GG} {GC} {GD} {GG} {GC} {GA} {GD}
+w67,192 {GE} {GG} {GA} {GD} {GG} {GE} {GD} {GG}
+w54,192 {GE} {GE} {GC} {GD} {GE} {GE} {GA} {GB7}
+w67,192 {GC} {GD} {GG} {GE} {GA} {GD} {GG} {GG}
 #ch 3
 @pizz v86 p7 o3 l4.
 g d
 L
-g d g d c g d a | g d c g < a > e d a |
-e b g d < a > e d a | g d e b d a g d
-e b e b c g d a | e b e b a e b f+ |
-c g d a g d e b | a e d a g d g d
+w77,192 g d g d c g d a | g d c g < a > e d a |
+w90,192 e b g d < a > e d a | g d e b d a g d
+w73,192 e b e b c g d a | e b e b a e b f+ |
+w90,192 c g d a g d e b | a e d a g d g d
 #ch 4
 @strings q8 v36 p2 o4 l2. E1
 r

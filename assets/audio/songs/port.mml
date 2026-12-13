@@ -2,6 +2,7 @@
 ; A busy harbour with no water in it. D major shanty in 6/8: reed tune,
 ; pizzicato oom-pah, bass, and a stamping snare. A (16 bars), B (8 bars, B minor),
 ; C (16 bars, G major: strings take a dockside air, then the reed). ~62 s loop.
+; An accordion squeezes the off-beats and a shaker keeps the eighths (r2 M3).
 #tempo 116
 #echo 2 24 22 20 1
 #def PD d r a > d < r a
@@ -10,6 +11,12 @@
 #def PB < b r > f+ b r f+
 #def PC c r g > c < r g
 #def PE e r b > e < r b
+#def QD r f+ r r f+ r
+#def QG r g r r g r
+#def QA r e r r e r
+#def QB r f+ r r f+ r
+#def QC r e r r e r
+#def QE r g+ r r g+ r
 #ch 1
 @reed v80 p8 o5 l8 E1
 r2.
@@ -27,20 +34,20 @@ o5
 @pizz v84 p3 o3 l8
 {PD}
 L
-{PD} {PD} {PG} {PD} {PD} {PD} {PA} {PA}
-{PD} {PD} {PG} {PD} {PG} {PA} {PD} {PD}
-{PB} {PB} {PG} {PA} {PB} {PG} {PA} {PD}
-{PG} {PD} {PG} {PC} {PG} {PD} {PE} {PD} {PG} {PC} {PD} {PG} {PC} {PG} {PA} {PA}
+w76,192 {PD} {PD} {PG} {PD} {PD} {PD} {PA} {PA}
+w88,192 {PD} {PD} {PG} {PD} {PG} {PA} {PD} {PD}
+w92,192 {PB} {PB} {PG} {PA} {PB} {PG} {PA} {PD}
+w76,192 {PG} {PD} {PG} {PC} {PG} {PD} {PE} {PD} {PG} {PC} {PD} {PG} {PC} {PG} {PA} {PA}
 #ch 3
 @bass v96 p10 o2 l4.
 d a
 L
-d a d a < g > d d a d a d a < a > e < a > e
-d a d a < g > d d a < g > d < a > e d a d a
-< b > f+ < b > f+ < g > d < a > e < b > f+ < g > d < a > e d a
-< g > d d a < g > d c g < g > d d a e b d a < g > d c g d a < g > d c g < g > d < a > e < a > e
+w86,192 d a d a < g > d d a d a d a < a > e < a > e
+w101,192 d a d a < g > d d a < g > d < a > e d a d a
+w106,192 < b > f+ < b > f+ < g > d < a > e < b > f+ < g > d < a > e d a
+w86,192 < g > d d a < g > d c g < g > d d a e b d a < g > d c g d a < g > d c g < g > d < a > e < a > e
 #ch 4
-@hihat v32 p13 o4 l8
+@shaker v46 p13 o4 l8
 c r c c r c
 L
 [ c r c c r c ]40
@@ -57,3 +64,11 @@ f+ f+ g f+ f+ f+ e e f+ f+ g f+ g e f+ f+
 f+ f+ g e f+ g e f+
 v66 l8 b4 a g4 b | a4. f+4. | g4 b > d4 < b | > c4. < g4. | b4 a g4 b | a4 f+ d4 f+ | e4 g b4 g | a2. |
 v30 l2. g e f+ g e d e e v28
+#ch 7
+@accordion v44 p16 o4 l8 E1
+r2.
+L
+w40,192 {QD} {QD} {QG} {QD} {QD} {QD} {QA} {QA}
+w48,192 {QD} {QD} {QG} {QD} {QG} {QA} {QD} {QD}
+w34,192 {QB} {QB} {QG} {QA} {QB} {QG} {QA} {QD}
+w44,192 {QG} {QD} {QG} {QC} {QG} {QD} {QE} {QD} {QG} {QC} {QD} {QG} {QC} {QG} {QA} {QA}

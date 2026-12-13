@@ -49,9 +49,9 @@ d r a | d r a | < g r > d | < a r > e | d r a | < b- r > f | < g r > d | < a r >
 @strings q8 v40 p17 o4 l2. E1
 r
 L
-a a b- a b- g a g a a b- b- a g a a
-f f g e f f g e f g e f g g a g
-d c d f d e c c d d e f d e c e
+w36,192 a a b- a b- g a g a a b- b- a g a a
+w42,192 f f g e f f g e f g e f g g a g
+w45,192 d c d f d e c c d d e f d e c e
 #ch 5
 @marimba v56 p19 o6 l4 E1
 r2.

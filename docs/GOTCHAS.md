@@ -88,9 +88,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
-- Song slots are 3 KB (field) and 2.5 KB (battle); the echo buffer is `$D000-$FFFF`, so echo delay is at most 6
-  (mml.py enforces both). The SPC image is over 32 KB: it spans ROM banks `$A0-$A1`, songs start at `$A2`.
-- The driver's ARAM constants live in two places: `driver.asm` and `soundbank.py`. Change both.
+- Song slots are 2 KB each (field `$C800`, battle `$D000`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
+  room; the biggest song is ~1.5 KB); the echo buffer is `$D800-$FFFF`, so echo delay is at most 5 (mml.py enforces
+  both). If a Ch5-8 song outgrows 2 KB, shorten it or trade sample space back. The SPC image is over 32 KB: it spans ROM banks `$A0-$A1`, songs start at `$A2`.
+- The driver's ARAM constants live in three places: `driver.asm`, `soundbank.py` (SAMPLE_LIMIT) and `mml.py`
+  (SONG_BASES, SONG_MAX, MAX_EDL). Change all of them.
 - Sustained parts need `q8`. The default `q7` keys off at 7/8 of every note: whole-note pads went silent
   12 % of the time (review M1). `song_report.py` lists such holes as `dips`.
 - But q8 (and `ring` instruments) mean the voice is still at full level when the next note keys on, and KON
@@ -134,5 +136,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   inharmonic (timpani's heard pitch is its principal mode: set FIXED_F0). Check `python3 tools/audio/recorded.py`
   after changing a sample: a wrong octave puts the native note far from where songs play it, and a recording
   played 2+ octaves from its pitch sounds wrong (slowed attack and vibrato). Pick the source note near the middle
-  of the part's range. ARAM sample space is full (ends near `$BA00`): a bigger sample means a lower storage rate
+  of the part's range. ARAM sample space ends at `$C800`: a bigger sample means a lower storage rate
   (raise k) or a shorter attack elsewhere.

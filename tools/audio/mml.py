@@ -307,9 +307,9 @@ def parse_song(text, inst_names, name='song'):
     return meta, out
 
 
-SONG_BASES = {'field': 0xBA00, 'battle': 0xC600}
-SONG_MAX = {'field': 0xC00, 'battle': 0xA00}
-MAX_EDL = 6          # echo buffer $D000-$FFFF (driver.asm ARAM map)
+SONG_BASES = {'field': 0xC800, 'battle': 0xD000}
+SONG_MAX = {'field': 0x800, 'battle': 0x800}
+MAX_EDL = 5          # echo buffer $D800-$FFFF (driver.asm ARAM map)
 
 
 def song_slot(text):

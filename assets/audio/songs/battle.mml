@@ -20,26 +20,26 @@
 @brass v86 p10 o4 l8 q8 E1 V26,7,32
 r1 r1
 L
-o4 e8 e16 e16 b4 a8 g8 a8 b8 | o4 g4 f+8 e8 f+4. d8 |
-o4 e8 e16 e16 o5 c4 o4 b8 a8 g8 a8 | o4 b2 a4 f+4 |
-o4 e8 e16 e16 b4 o5 d8 c8 o4 b8 o5 d8 | o5 e4 d8 o4 b8 o5 d4. o4 b8 |
-o4 a8 b8 o5 c8 d8 e4 d8 c8 | o4 b2. r8 d+8 |
-o4 e8 e16 e16 b4 a8 g8 a8 b8 | o4 g4 f+8 e8 f+4. d8 |
-o4 e8 e16 e16 o5 c4 o4 b8 a8 g8 a8 | o4 b2 o5 d4 f+4 |
-o5 e4. c8 o4 a4 o5 c4 | o5 e4. g8 e4 c4 |
-o5 d+4 f+4 b4 a4 | o5 f+2. r4 |
-o5 g2 e4 c4 | o5 f+2 d4 o4 a4 | o4 b4 o5 d4 g4 b4 | o5 g2. f+8 e8 |
-o5 e2 c4 e4 | o5 f+2 a4 d4 | o5 d+4. e8 f+4 a4 | o5 g4 f+4 e4 d+4 |
-o4 e4 r8 e8 g4 b4 | o5 c4. o4 b8 a4 f4 | o4 e4 r8 e8 g4 b4 | o5 c4 e4 f4 e4 |
-o5 e4. d8 c4 o4 a4 | o5 c4. d8 e4 g4 | o5 f+4. e8 d+4 o4 b4 | o4 b2. r4 |
+w86,192 o4 e8 e16 e16 b4 a8 g8 a8 b8 | o4 g4 f+8 e8 f+4. d8 |
+w86,192 o4 e8 e16 e16 o5 c4 o4 b8 a8 g8 a8 | o4 b2 a4 f+4 |
+w86,192 o4 e8 e16 e16 b4 o5 d8 c8 o4 b8 o5 d8 | o5 e4 d8 o4 b8 o5 d4. o4 b8 |
+w86,192 o4 a8 b8 o5 c8 d8 e4 d8 c8 | o4 b2. r8 d+8 |
+w86,192 o4 e8 e16 e16 b4 a8 g8 a8 b8 | o4 g4 f+8 e8 f+4. d8 |
+w90,192 o4 e8 e16 e16 o5 c4 o4 b8 a8 g8 a8 | o4 b2 o5 d4 f+4 |
+w95,192 o5 e4. c8 o4 a4 o5 c4 | o5 e4. g8 e4 c4 |
+w95,192 o5 d+4 f+4 b4 a4 | o5 f+2. r4 |
+w95,192 o5 g2 e4 c4 | o5 f+2 d4 o4 a4 | o4 b4 o5 d4 g4 b4 | o5 g2. f+8 e8 |
+w77,192 o5 e2 c4 e4 | o5 f+2 a4 d4 | o5 d+4. e8 f+4 a4 | o5 g4 f+4 e4 d+4 |
+w77,192 o4 e4 r8 e8 g4 b4 | o5 c4. o4 b8 a4 f4 | o4 e4 r8 e8 g4 b4 | o5 c4 e4 f4 e4 |
+w86,192 o5 e4. d8 c4 o4 a4 | o5 c4. d8 e4 g4 | o5 f+4. e8 d+4 o4 b4 | o4 b2. r4 |
 #ch 2
 @bass v94 p10 o2 l8 q6
 {XE} {XE}
 L
-{XE} {XE} {XC} {XD} {XE} {XE} {XA} {XB}
-{XE} {XE} {XC} {XD} {XA} {XC} {XB} {XB}
-{XC} {XD} {XG} {XE} {XC} {XD} {XB} {XB}
-{XK} {XL} {XK} {XL} {XA} {XC} {XB} {XB}
+w94,192 {XE} {XE} {XC} {XD} {XE} {XE} {XA} {XB}
+w94,192 {XE} {XE} {XC} {XD} {XA} {XC} {XB} {XB}
+w108,192 {XC} {XD} {XG} {XE} {XC} {XD} {XB} {XB}
+w80,192 {XK} {XL} {XK} {XL} {XA} {XC} {XB} {XB}
 #ch 3
 @strings q8 v46 p4 o4 l1 E1
 r1 r1
@@ -56,10 +56,10 @@ e f+ d e e f+ d+ < b > | e f e f e e d+ d+
 @horn q8 v66 p14 o4 l2 E1 V30,7,48
 r1 r1
 L
-r1 r1 r1 r1 r1 r1 r1 r1
-e g | f+ d | e g | a f+ | a e | g e | f+ d+ | b1 |
-c e | d f+ | g d | e b | c g | a f+ | d+1 | f+1 |
-b1 | a1 | b1 | a1 | a > c < | g1 | f+1 | d+1
+w66,192 r1 r1 r1 r1 r1 r1 r1 r1
+w66,192 e g | f+ d | e g | a f+ | a e | g e | f+ d+ | b1 |
+w76,192 c e | d f+ | g d | e b | c g | a f+ | d+1 | f+1 |
+w56,192 b1 | a1 | b1 | a1 | a > c < | g1 | f+1 | d+1
 #ch 4
 @kick v96 p10 o3 l8
 [c4 r8 c c4 r4]2
