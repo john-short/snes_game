@@ -3,7 +3,7 @@ tileset: seabed_road
 music: SONG_ROAD
 encounters: road
 name: The Pilgrim Road
-flags: encall
+flags: encall clouds
 legend:
   . isle
   , mud110

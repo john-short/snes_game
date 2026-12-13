@@ -45,6 +45,7 @@ that overflows is reported by the assembler.
 | `$1800-` | battle RAM, **shared with menu RAM** (menus never run during battles) |
 | stack | top at `$1FFF` |
 | `$7E2000` | BG3 tilemap shadow (2 KB) |
+| `$7E2800-$2FFF` | cloud-shadow HDMA tables (double-buffered at `$2800` and `$2C00`, 899 bytes each) |
 | `$7E3400-$37FF` | lantern-light HDMA tables (double-buffered at `$3400` and `$3600`) |
 | `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
@@ -110,7 +111,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | 0 | general DMA (NMI uploads) |
 | 1 | field: flood ripple (BG1/BG2HOFS, water.asm). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`) |
 | 2 | field: flood tint (COLDATA). Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
-| 3 | lantern light on dark maps: WH0/WH1 per line (DMAP `$01` to `$26`), table in `$7E3400/$3600` |
+| 3 | lantern light on dark maps: WH0/WH1 per line (DMAP `$01` to `$26`), table in `$7E3400/$3600`. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10` |
 | 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |
 
 ## Lighting (field/light.asm)

@@ -367,7 +367,7 @@ def pilgrim_road():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from ch2 import mud_field, mass, scatter, tidy, MUDS, mud_pattern
     rnd = random.Random(61)
-    m = Map('pilgrim_road', 'seabed_road', 36, 72, 'mud', music='SONG_ROAD', encounters='road', flags='encall',
+    m = Map('pilgrim_road', 'seabed_road', 36, 72, 'mud', music='SONG_ROAD', encounters='road', flags='encall clouds',
             title='The Pilgrim Road')
     mud_field(m, 11)
     from pixel import value_noise

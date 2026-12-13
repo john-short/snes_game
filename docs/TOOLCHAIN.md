@@ -38,7 +38,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 - `art/sculpt.py` + `enemy_art.py` + `enemy_gfx.py`: enemy pictures from lit volumetric primitives (archetype:variant).
   `painted.py` holds hand-placed boss pictures.
 - `art/backdrops.py` + `art/bdkit.py` + `art/bdscenes.py` (256x224 battle backdrops: painted in true colour, reduced to 3 sub-palettes per 8x8 tile by k-means, tiles deduped with flips and merged down to 639, plus an HDMA sky table and parallax data; the old one-palette builders still make the Chapter 5+ backdrops), `title.py`, `font.py` (8x8 font plus VWF widths),
-  `battle_obj.py` (effects, digits), `lantern.py`, `wingrad.py`.
+  `battle_obj.py` (effects, digits), `lantern.py`, `clouds.py` (cloud-shadow span profiles, build/clouds.inc), `wingrad.py`.
 - Previews land in `build/` (`*_preview.png`, `maps_png/`). Look at them after every art change.
 
 ## Audio: tools/brr.py, tools/audio/

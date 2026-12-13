@@ -112,7 +112,7 @@ def scatter(m, rnd, tiles, n, x, y, w, h, on=MUDS, clear=1):
 def flats():
     rnd = random.Random(21)
     m = Map('flats', 'seabed', 80, 56, 'mud', music='SONG_FLATS', encounters='flats',
-            title='The Dry Flats')
+            title='The Dry Flats', flags='clouds')
     mud_field(m, 3)
 
     nz = value_noise(m.w, m.h, 5, seed=8, wrap=False)

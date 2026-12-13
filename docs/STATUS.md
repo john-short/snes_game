@@ -293,8 +293,11 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   slabs, a channel of straight and diagonal runs, a reef wall with bays, islets, sandbars); Brindle harbour (painted
   tide pools `tpool_*`, a round plaza, grass variants made from flips of one texture, so no light/dark checker).
 - Balance: Pilgrim Shade softened (road3 hit far harder in the emulator than balance.py predicts).
-- Next (Flats review flats-r1, 5/10): break up the ground wallpaper, 2:1 and 1:2 slope pieces, real cliff faces on
-  Wreck Hollow and the west isle, animation; stamps from reusable pieces; place the third islet and fourth pond.
+- Flats review fixes done: 32-px mud blocks in four flips (no 16-px wallpaper), trail as straight and 45-degree runs,
+  islet_c and pond_d placed, tapered islet sides with fallen blocks, crazed salt crust, kelp variants.
+- Motion: drifting cloud shadows on the Flats and the pilgrim road (map flag `clouds`, field/light.asm CloudBuild).
+- Still open from flats-r1: 2:1 and 1:2 slope pieces, real cliff faces on Wreck Hollow and the west isle, stamps from
+  reusable pieces, region tile streaming, gulls and other sprite motion.
 - Parallel branches: gfx-backdrops (battle backdrops).
 - Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space
   (`MnPrintWrap`) instead of running off the window; the lantern no longer lights the void as a grey disc on dark

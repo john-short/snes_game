@@ -8,6 +8,10 @@
 LIGHT_TBL  = $7E3400       ; two 512-byte buffers
 LIGHT_R    = 60
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
+CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
+CLOUD_R    = 5             ; colour subtracted inside a cloud shadow (cool: more red off)
+CLOUD_G    = 4
+CLOUD_B    = 2
 
 ; Turn the light on or off to match the current map's flags (and re-apply a
 ; scripted flood on top, field/water.asm).
@@ -70,6 +74,9 @@ LightRestoreCore:
  plp
  rtl
 @off:
+ lda map_flags
+ and #$10
+ bne @clouds
  stz coldata2_shadow
  stz coldata3_shadow
  lda hdmaen_shadow
@@ -79,6 +86,35 @@ LightRestoreCore:
  stz cgadsub_shadow
  lda #$E0
  sta coldata_shadow
+ plp
+ rtl
+@clouds:
+ ; drifting cloud shadows: windows 1 and 2 from HDMA ch3 (DMAP 4: WH0-WH3
+ ; every line), colour math (a small subtract) only inside the windows
+ lda #$04
+ sta $4330
+ lda #$26
+ sta $4331
+ lda #$7E
+ sta $4334
+ lda #$A0                ; colour window = window 1 OR window 2
+ sta WOBJSEL
+ stz $212B               ; WOBJLOG: OR
+ lda #$10                ; prevent colour math outside the colour window
+ sta cgwsel_shadow
+ lda #$B3                ; subtract: BG1 BG2 OBJ backdrop (not BG3 text)
+ sta cgadsub_shadow
+ lda #$20 | CLOUD_R
+ sta coldata_shadow
+ lda #$40 | CLOUD_G
+ sta coldata2_shadow
+ lda #$80 | CLOUD_B
+ sta coldata3_shadow
+ jsl LightBuild
+ A8
+ lda hdmaen_shadow
+ ora #$08
+ sta hdmaen_shadow
  plp
  rtl
 
@@ -148,6 +184,13 @@ LightVoid:
 ; buffer and publish it for the NMI.
 LightBuild:
  php
+ A8
+ lda map_flags
+ and #$04
+ bne +
+ plp
+ jml CloudBuild          ; lit map with the 'clouds' flag
++
  AI16
  pha
  phx
@@ -271,3 +314,190 @@ LightHW:
  .db 58, 58, 57, 57, 57, 56, 56, 55, 55, 55, 54, 54, 53, 53, 52, 51
  .db 51, 50, 49, 49, 48, 47, 46, 46, 45, 44, 43, 42, 41, 40, 39, 37
  .db 36, 35, 33, 32, 30, 28, 26, 24, 22, 19, 15, 11, 0
+
+; ---------------------------------------------------------------------------
+; Cloud shadows (map flag 'clouds'): four soft-edged cloud shapes anchored in
+; a 512x512 px field that tiles the world and drifts east 1 px every 4 frames.
+; Clouds 0/2 use window 1 and 1/3 window 2; their field rows never overlap,
+; so each window holds at most one cloud per line. The table (HDMA mode 4,
+; 4 bytes a line: WH0 WH1 WH2 WH3) is rebuilt each frame into the back buffer.
+; Shapes: tools/art/clouds.py -> CloudShapeA-C (rows of 2 lines, signed
+; left/right offsets from the cloud's centre).
+; Scratch: the light_* vars (the lantern and the clouds never run together).
+; ---------------------------------------------------------------------------
+CloudBuild:
+ php
+ AI16
+ pha
+ phx
+ phy
+ lda light_buf
+ eor #$0400
+ and #$0400
+ sta light_buf
+ sta light_hw                  ; table base offset
+ tax
+ ; clear: 2 x (header + 112 empty lines)
+ A8
+ lda #$80 | 112
+ sta.l CLOUD_TBL,x
+ sta.l CLOUD_TBL+449,x
+ lda #0
+ sta.l CLOUD_TBL+898,x
+ A16
+ inx
+ ldy #224
+-
+ cpy #112
+ bne +
+ inx                           ; skip the second header
++
+ lda #$00FF                    ; left 255, right 0: empty
+ sta.l CLOUD_TBL,x
+ sta.l CLOUD_TBL+2,x
+ inx
+ inx
+ inx
+ inx
+ dey
+ bne -
+ A8
+ lda #^CloudShapeA
+ sta light_vp+2
+ A16
+ ldx #0                        ; cloud number * 2
+@cloud:
+ phx
+ lda.l CloudWin,x
+ sta light_fl
+ lda.l CloudPtr,x
+ sta light_vp
+ lda frame_count
+ lsr a
+ lsr a
+ clc
+ adc.l CloudOX,x
+ sec
+ sbc cam_x
+ and #$01FF
+ cmp #384
+ bcc +
+ sbc #512
++
+ sta light_cx
+ lda.l CloudOY,x
+ sec
+ sbc cam_y
+ and #$01FF
+ cmp #448
+ bcc +
+ sbc #512
++
+ sta light_cy
+ lda light_cy
+ bmi +
+ cmp #224
+ bcc +
+ jmp @next                     ; below the screen
++
+ lda [light_vp]
+ and #$00FF
+ sta light_l                   ; rows left
+ ldy #1
+@row:
+ lda [light_vp],y              ; left offset (signed byte)
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ clc
+ adc light_cx
+ sta light_line                ; left (temp)
+ iny
+ lda [light_vp],y              ; right offset
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ iny
+ clc
+ adc light_cx
+ bmi @skip                     ; right < 0
+ cmp #256
+ bcc +
+ lda #255
++
+ xba
+ sta light_vm                  ; right in the high byte
+ lda light_line
+ bpl +
+ lda #0
++
+ cmp #256
+ bcs @skip                     ; left > 255
+ ora light_vm
+ sta light_vm                  ; window word
+ lda light_cy
+ jsr @put
+ lda light_cy
+ inc a
+ jsr @put
+@skip:
+ inc light_cy
+ inc light_cy
+ dec light_l
+ bne @row
+@next:
+ plx
+ inx
+ inx
+ cpx #8
+ beq +
+ jmp @cloud
++
+ lda light_buf
+ clc
+ adc #CLOUD_TBL & $FFFF
+ sta light_ptr
+ ply
+ plx
+ pla
+ plp
+ rtl
+; store light_vm for screen line A (skipped off screen)
+@put:
+ bmi @pr
+ cmp #224
+ bcs @pr
+ phx
+ pha
+ asl a
+ asl a
+ sec                           ; +1: the first header
+ adc light_hw
+ adc light_fl
+ tax
+ pla
+ cmp #112
+ bcc +
+ inx                           ; past the second header
++
+ lda light_vm
+ sta.l CLOUD_TBL,x
+ plx
+@pr:
+ rts
+
+; per cloud: field position, window (0 = window 1, 2 = window 2), shape
+CloudOX:
+ .dw 0, 300, 150, 420
+CloudOY:
+ .dw 40, 170, 300, 430
+CloudWin:
+ .dw 0, 2, 0, 2
+CloudPtr:
+ .dw CloudShapeA & $FFFF, CloudShapeB & $FFFF, CloudShapeC & $FFFF, CloudShapeA & $FFFF
+
+.include "clouds.inc"

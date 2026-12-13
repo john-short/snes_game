@@ -159,6 +159,7 @@ try:
     p.open_cells('abbey_nave', [(26, 30), (27, 30)])
     p.home = None
     warp_to(26, 31, 'abbey_crypt', 'up')
+    home_at(34, 24)                                      # crypt fights: retreat to the crypt lamp
     snap('the crypt')
     go(22, 15); p.talk_through('up')                     # the Admiralty snuffers
     go(26, 15); p.talk_through('right')                  # the chest with the seal
@@ -169,7 +170,7 @@ try:
     snap('the ossuary')
     p.home = None
     for (x, y, f) in ((14, 4, 'up'), (3, 7, 'up'), (26, 7, 'up'), (15, 6, 'up')):   # plaque, chests
-        if low(55):                                      # a dead end: back to the crypt lamp
+        if low(75):                                      # a dead end: back to the crypt lamp
             warp_to(15, 22, 'abbey_crypt', 'down')
             shrine(34, 24)
             warp_to(6, 9, 'abbey_ossuary', 'up')
