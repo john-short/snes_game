@@ -239,8 +239,13 @@ Fix order steps 1-6 done (re-review requested):
   check_battle_audio.py). Volume slides (`w`) and pitch slides (`s`) exist; songs don't use them yet.
 - play_ch1/ch2 made robust to RNG drift (ch1 levels to 4 on the seabed and retreats on low LP; ch2 heals before
   the sea-chest fight).
-Still open (next steps of the fix order): fuller SFX set (hit/element/death variants, door on warps, jingles,
-ambience), composition pass M8/M9/M11 (cave rewrite, main theme reprises, signature textures, missing cues,
+- SFX (step 7): 38 effects (was 12). Party hits `slash`, enemy hits `thud`, criticals `crit`, enemy deaths
+  `dissolve`, arts by element (`ElemSfx` in bt_action.asm: shimmer, fire, frost, storm, water, dark; none =
+  magic), `buff`/`debuff`/`status`/`revive`, `levelup`, `learn`, `encounter` (battle transition), `flee`, shop
+  `coin` and `error`, `inn`, `save`, and `warp` on every door, stair and ladder (DoWarp). `claw`, `keyitem` and
+  `puzzle` exist for the map scripts to use (Osk's attacks, Ringer's Key/Capstan Bar/Codex, puzzles solved).
+Still open (next steps of the fix order): ambience beds (needs looping SFX), the scripts using `keyitem`/
+`puzzle`, composition pass M8/M9/M11 (cave rewrite, main theme reprises, signature textures, missing cues,
 key and lead-instrument table in CONTENT.md), phrase dynamics with `w`, minors m1-m8. Dark mixes remain in
 crypt, wreck, lighthouse and cave (centroid 280-430 Hz).
 

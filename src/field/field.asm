@@ -674,6 +674,9 @@ FindActorAt:
 DoWarp:
  php
  AI16
+ lda #SFX_WARP              ; doors, stairs and ladders (audio review: warps were silent)
+ ldx #0
+ jsl SpcSfx
  jsl FadeOut
  lda warp_x
  sta t0

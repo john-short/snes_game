@@ -183,6 +183,9 @@ try:
         go(x, y); p.talk_through(f)
     warp_to(1, 6, 'archive_3', 'left')
     shrine(26, 23)
+    # The Index Engine is close at lv 20; a few more levels keep the run off RNG luck
+    # (audio timing changes reshuffle every fight, GOTCHAS "RNG drift").
+    grind((22, 17), (20, 20), (26, 23), 22)
     shrine(26, 23)
     p.home = None
     warp_to(16, 3, 'archive_top', 'up')

@@ -234,11 +234,12 @@ def render_sfx(rom, off, a):
     for i, (name, st) in enumerate(starts):
         s0 = t0 + int(st * tick * RATE)
         s1 = t0 + int(starts[i + 1][1] * tick * RATE) if i + 1 < len(starts) else len(x)
-        seg = x[s0:s1].mean(1)
-        nzz = np.nonzero(np.abs(seg) > 100 / 32768)[0]
+        seg = x[s0:s0 + int((s1 - s0) * 0.92)].mean(1)    # stop short of the next one
+        pkv = np.abs(seg).max() if len(seg) else 0
+        nzz = np.nonzero(np.abs(seg) > pkv * 0.01)[0]       # until 40 dB under its peak
         dur = (nzz[-1] - nzz[0]) / RATE if len(nzz) else 0
         pk = 20 * math.log10(max(np.abs(seg).max(), 1e-9)) if len(seg) else -99
-        print(f'{name:10s} at {s0 / RATE:6.2f} s  rings {dur:5.2f} s  peak {pk:5.1f} dBFS')
+        print(f'{name:10s} at {s0 / RATE:6.2f} s  lasts {dur:5.2f} s (to -40 dB)  peak {pk:5.1f} dBFS')
     if a.spec:
         os.makedirs(a.spec, exist_ok=True)
         spectrogram_png(x[t0:], os.path.join(a.spec, 'sfx_all.png'), 'every SFX in id order (song_report --sfx)',

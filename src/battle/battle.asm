@@ -40,7 +40,7 @@ StartBattle:
 ; Field -> battle: the map breaks into growing mosaic blocks and fades out.
 BtTransition:
  .ai16
- lda #SFX_MAGIC
+ lda #SFX_ENCOUNTER
  phx
  ldx #1
  jsl SpcSfx
@@ -1369,7 +1369,7 @@ BtGainXp:
  jsr MsgStr
  jsr MsgShow
  jsr BtShowGains
- lda #SFX_HEAL
+ lda #SFX_LEVELUP
  ldx #0
  jsl SpcSfx
  lda #90
@@ -1489,7 +1489,7 @@ BtLearnArts:
  LPTR StrBang, ptr0
  jsr MsgStr
  jsr MsgShow
- lda #SFX_MAGIC
+ lda #SFX_LEARN
  ldx #0
  jsl SpcSfx
  lda #90

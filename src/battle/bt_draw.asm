@@ -1028,7 +1028,7 @@ BtKillEnemy:
  lda #32
  sta b_fade,x
  stz b_flash,x
- lda #SFX_HIT
+ lda #SFX_DISSOLVE
  phx
  ldx #1
  jsl SpcSfx

@@ -97,7 +97,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
 5. Songs must fit their slot: 3 KB for field songs, 2.5 KB for `#slot battle` (mml.py checks).
 
 ## A sound effect
-Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`.
+Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`. Ids are by order, so add new effects at the end. Battle code picks: `slash`/`thud` (party/enemy hits), `crit`, `dissolve`, `ElemSfx` per element; scripts should use `keyitem` for key items and `puzzle` for solved puzzles, `chest` for ordinary finds.
 
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).

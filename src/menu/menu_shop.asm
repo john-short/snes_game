@@ -222,12 +222,13 @@ MnShopBuy:
  lda m_id
  ldx m_qty
  jsl AddItem
- lda #SFX_CHEST
+ lda #SFX_COIN
  jsr MnSfx
  jsr MnShopGold
  jmp @list
 @no:
- jsr MnSfxCancel
+ lda #SFX_ERROR             ; can't afford it, or no room
+ jsr MnSfx
  jmp @list
 
 MnBuyRow:
@@ -383,7 +384,7 @@ MnShopSell:
  lda m_id
  ldx m_qty
  jsl RemoveItem
- lda #SFX_CHEST
+ lda #SFX_COIN
  jsr MnSfx
  jsr MnShopGold
  jmp @list
@@ -632,7 +633,7 @@ InnOffer:
  jsr MnInnClear
  jsl FadeOut
  jsl PartyHealAll
- lda #SFX_HEAL
+ lda #SFX_INN
  jsr MnSfx
  lda #60
  jsr MnInnWait

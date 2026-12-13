@@ -526,7 +526,7 @@ BtActRun:
  LPTR StrFled, ptr0
  jsr MsgStr
  jsr MsgShow
- lda #SFX_STEP
+ lda #SFX_FLEE
  ldx #0
  jsl SpcSfx
  lda #40
@@ -586,7 +586,7 @@ BtAttackAnim:
  jsr BtFrame
  dey
  bne -
- lda #SFX_HIT
+ lda #SFX_SLASH
  phx
  ldx #1
  jsl SpcSfx
@@ -605,7 +605,7 @@ BtAttackAnim:
  sta b_flash,x
  lda #14
  jsr BtWait
- lda #SFX_HIT
+ lda #SFX_THUD
  ldx #1
  jsl SpcSfx
  lda #1
@@ -627,7 +627,10 @@ BtCastAnim:
  lda #12
  sta b_flash,x
 ++
- lda #SFX_MAGIC
+ lda bt_elem                 ; the art's element picks its sound
+ asl a
+ tax
+ lda.l ElemSfx,x
  ldx #1
  jsl SpcSfx
  jsr BtTint
@@ -667,6 +670,10 @@ BtUntint:
  sta coldata_shadow
  A16
  rts
+
+; cast sound per element: none light fire frost storm water dark
+ElemSfx:
+ .dw SFX_MAGIC, SFX_SHIMMER, SFX_FIRE, SFX_FROST, SFX_STORM, SFX_WATER, SFX_DARK
 
 ; fixed colour value per element (COLDATA byte: channel bits | intensity)
 ElemTint:
@@ -790,6 +797,11 @@ BtHitPhys:
  clc
  adc bt_dmg
  sta bt_dmg
+ phx
+ lda #SFX_CRIT              ; on the other channel, over the swing's sound
+ ldx #0
+ jsl SpcSfx
+ plx
 +
  jsr BtElemScale
  jmp BtDealDamage
@@ -1147,6 +1159,10 @@ BtRevive:
  beq +
  rts
 +
+ lda #SFX_REVIVE
+ ldx #0
+ jsl SpcSfx
+ ldx bt_temp+2
  ; HP = power% of max
  lda b_mhp,x
  sta t0
@@ -1237,6 +1253,9 @@ BtInflict:
  jsl RandRange
  cmp #60
  bcs @fail
+ lda #SFX_STATUS
+ ldx #0
+ jsl SpcSfx
  jsr BtSetStatus
  rts
 @fail:
@@ -1294,7 +1313,7 @@ BtBuff:
  and #$0003
  ora b_buff,x
  sta b_buff,x
- lda #SFX_HEAL
+ lda #SFX_BUFF
  ldx #0
  jsl SpcSfx
  rts
@@ -1302,6 +1321,9 @@ BtBuff:
 ; Debuff: weakens (1), lowers def (2) or agi+def (3).
 BtDebuff:
  .ai16
+ lda #SFX_DEBUFF
+ ldx #0
+ jsl SpcSfx
  ldx bt_temp+2
  lda bt_stat
  cmp #1
