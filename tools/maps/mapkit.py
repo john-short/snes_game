@@ -224,6 +224,50 @@ def slope_run(m, x, y, n, sx, sy, t='trail', on=None):
     return (x + sx * n, y + 2 * n)
 
 
+def bank_cols(segs, y0, x0):
+    """A river bank as a polyline: segs [('v', rows) straight down, ('r' | 'l',
+    periods) drifting one cell right/left every two rows]. -> {y: (x, kind)}
+    with kind None (straight) or (dir, row of the period 0/1)."""
+    out, x, y = {}, x0, y0
+    for k, n in segs:
+        if k == 'v':
+            for _ in range(n):
+                out[y] = (x, None); y += 1
+        else:
+            for _ in range(n):
+                for i in range(2):
+                    out[y] = (x, (k, i)); y += 1
+                x += 1 if k == 'r' else -1
+    return out
+
+
+def river(m, t, left, right, keep=()):
+    """Fill terrain t between two banks (bank_cols dicts: left = first water
+    column, right = last) and draw every drifting stretch with the terrain's
+    1:2 edge cells (ts_seabed.slope_pieces '<t>_s1a-d', mirrored for drifting
+    left), so the banks run at 1:2 and straight, never in 45-degree notches.
+    Cells whose terrain is in keep are left alone."""
+    def put(x, y, nm):
+        if m.get(x, y) not in keep:
+            m.set(x, y, nm)
+    for y in sorted(set(left) & set(right)):
+        (xl, kl), (xr, kr) = left[y], right[y]
+        a = xl + 1 if kl and kl[0] == 'r' else xl
+        b = xr - 1 if kr and kr[0] == 'l' else xr
+        for x in range(a, b + 1):
+            put(x, y, t)
+        if kl:
+            if kl[0] == 'r':
+                put(xl, y, f'{t}_s1' + 'ab'[kl[1]])
+            else:
+                put(xl - 1, y, f'{t}_s1' + 'cd'[kl[1]] + '~h')
+        if kr:
+            if kr[0] == 'r':
+                put(xr + 1, y, f'{t}_s1' + 'cd'[kr[1]])
+            else:
+                put(xr, y, f'{t}_s1' + 'ab'[kr[1]] + '~h')
+
+
 def pic(m, name, x, y, flip=False):
     """Stamp picture `name` with its top-left cell at (x, y). Returns (w, h).
     flip=True mirrors it left-right (free: mapc reuses the tiles flipped)."""
