@@ -49,6 +49,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 ## Graphics traps
 - Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
   Common traps: an auto-tile edge between two textures from different palettes (give the outer texture a copy in the inner palette, like `imud`/`wmud` in ts_seabed.py), a sign or awning drawn over a house in another palette, a prop with a stone base in the ground palette.
+- `ts.unify(..., 7)` rebuilds palette 7 from scratch on every call: pass every canvas that needs it in one call.
+- Map legends: `mapkit.CHARS` limits the distinct cell names per map (stamps add one name per cell); it now includes a CJK block.
+- mapc packs maps into banks by an estimated size: keep `compile_map`'s `size` formula in step with the header it writes
+  (it was one byte short per map and overflowed a bank once the metatile tables grew).
+- Edge variants multiply unique metatiles (the field limit is 512 per map, RAM at `$7E4000`). mapc picks one variant per
+  cell, not per quadrant, for that reason.
 - Battle backdrops have a 383-tile budget: anything that doesn't repeat on the 8-px grid (diagonals, odd spacings) costs unique tiles fast.
 - Field sprite palettes: at most 8 distinct sprite palette ids per map, including the heroes'.
 - Battle effects and windows use colour math. Every mode resets colour math on entry, and the field calls `LightRestore` on return.

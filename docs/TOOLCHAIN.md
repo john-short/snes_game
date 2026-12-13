@@ -30,7 +30,8 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   Rule: **each 8x8 tile uses one 16-colour sub-palette**, and colour 0 is transparent.
 - `art/pixel.py`: the `Canvas` (indexed pixels: rect, line, ellipse, blit, outline, flip, noise, `to_image`), colour ramps, value noise, dithering.
 - `art/artkit.py`, `art/textures.py`: shared helpers for procedural terrain, lit shapes and props (16x16 canvases with global colour indices `pal*16+slot`).
-- `art/tileset.py`: the tileset builder (metatiles, pictures, auto-tile terrains, animations, colour cycles), written to `ts_<name>.chr/.pal/.json`.
+- `art/tileset.py`: the tileset builder (metatiles, pictures, auto-tile terrains with 45-degree and variant pieces, animations, colour cycles, `unify` for mixed-palette edge tiles), written to `ts_<name>.chr/.pal/.json`.
+- `art/stamps.py`: pixel-level terrain stamps (ponds, cliffed islets, soft patches); see PIPELINES.md "Organic shapes".
   The tilesets themselves are `ts_village.py`, `ts_interior.py` and `ts_cave.py` (variants `cave`, `cave_tide`, `cave_deep`), registered in `build_tilesets.py`.
 - `art/chars.py` + `sprites.py`: 16x24 field sprites from semantic pixel letters and parametric body specs, 14 palettes.
 - `art/battle_party.py`: 32x32 battle frames (10 poses) drawn from joint skeletons. The menu portrait is pose 0.
@@ -75,7 +76,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 - To add an opcode, add it to `OPS` in scriptc.py, `ScrOps` in field/script.asm, and this list.
 
 ## Maps: tools/maps/ and tools/mapc.py
-- Maps are authored in Python (`tools/maps/ch1.py` with `mapkit.Map`: rect, path, pic, room, door_of, npc, warp, sign, chest, trigger, init, reach_open),
+- Maps are authored in Python (`tools/maps/ch1.py` with `mapkit.Map`: rect, path, curve, pic, room, door_of, npc, warp, sign, chest, trigger, init, reach_open),
   which writes `assets/maps/<name>.map` (text format, documented in mapc.py's docstring). Don't hand-edit generated .map files.
 - `mapc.py` resolves the legend against the tileset json, auto-tiles terrains, builds a per-map metatile table, RLE-compresses the map,
   and writes `build/maps/maps.asm` and `map_ids.inc` (`MAP_<NAME>`). `mapc --evt` writes the chest scripts.

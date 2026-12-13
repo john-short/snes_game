@@ -29,6 +29,30 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    Terrains whose faces or features are placed by hand (stairs, ladders, a cave mouth) need a `JOINS` entry in `tools/mapc.py` so the cell above them is not given a face.
 3. Every 8x8 tile must use a single sub-palette, and the tile pool (1024 BG tiles, shared with nothing else in the field) is the budget.
 
+## Organic shapes (don't let anything follow the 16-px grid)
+The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
+1. **45-degree auto-tiling.** `mapc.auto_cases` turns a one-cell staircase of a terrain into a slanted boundary
+   (`dh`/`dv`/`dout`/`dinner` pieces, from `artkit.soft_quadrants` or `tileset.terrain_quadrants`). Author shapes as
+   runs of straight and one-cell-per-row steps (the Mawline's `runs` table in ch2.py) and they render as clean diagonals.
+   Steps of two or more rows still render as rounded 16-px corners, so avoid them on long edges.
+2. **Edge variants.** `soft_quadrants(..., variants=3)` adds `hedge@1`/`@2` (a bulge, a notch) etc.; mapc picks one per
+   cell by position. A face metatile may also have `<face>@1`, `@2` variants (ts_seabed `isle_face`), picked per column.
+   Each variant costs tiles: use `variants=1` on a tight tileset.
+3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
+   that follows the boundary instead of filling the square cell corner. When the rim or the water is in another palette than
+   the ground, build the pieces with the real ground outside and call `ts.unify(canvases, 7)`: every 8x8 tile that mixes
+   palettes is redrawn in palette 7, built from the colours those tiles use. Call it once per tileset with every such canvas.
+4. **Terrain stamps** (`tools/art/stamps.py`): whole shapes painted at pixel level and sliced with `add_picture(name,
+   empty, attrs, ground=canvas)`. `water_stamp` (ponds with a wet rim and a shallow band), `plateau_stamp` (a scrub top
+   whose south outline drops as a cliff of varying height with a lip, tide line, ragged foot and contact shadow) and
+   `patch_stamp` (soft dithered wet sand or salt). Textures are sampled at pixel position mod 16, so only boundary tiles
+   are new (a 6x4 pond costs about 50 tiles, a 7x6 islet about 100). Cell attributes come from how much of the cell the
+   shape covers. Place them with `pic()`; the shapes are defined in the tileset (`POND_STAMPS`, `ISLE_STAMPS`,
+   `PATCH_STAMPS` in ts_seabed.py) because tilesets are built before maps.
+Paths: `Map.curve(pts, t, width)` paints a Catmull-Rom curve instead of `path()`'s right angles.
+When one tileset runs out of tiles, give a map its own tileset from the same builder (one more `TILESETS` entry) rather
+than cutting the art: that is per-map tile streaming at no engine cost.
+
 ## A field character
 1. Add a palette to `PALETTES` in `tools/art/sprites.py` if needed (`chars.palette(skin, hair, clothes, pants, accent, boots=, eyes=)`). Only 8 OBJ palettes can be live on one map.
 2. Add a sheet to `SHEETS`: `(name, palette, dict(hair=..., body='adult|broad|child|stooped', dress=, extras=(...), head='wolf'))`.
