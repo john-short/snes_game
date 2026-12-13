@@ -207,6 +207,7 @@ bt_tname:    .res 2      ; target shown in the message bar (+1)
 bt_gain:     .res 10     ; level-up gains: hp, lp, str, def, mag
 bt_active:   .res 2      ; member highlighted in the status box ($FFFF none)
 bt_mcur:     .res 2      ; menu cursor position (col | row << 8), 0 = none, $FFFF = in the command canvas      ; 0 off, 1 pointing left (enemy), 2 pointing right (party)
+bt_dlock:    .res 2      ; nonzero: ignore the d-pad until it is released (held from the field)
 bt_lcur:     .res 2      ; list row whose cursor is drawn ($FFFF none)
 bt_ccur:     .res 2      ; row of the cursor drawn in the command canvas ($FFFF none)
 bt_ram_end:

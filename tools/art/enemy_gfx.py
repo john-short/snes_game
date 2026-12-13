@@ -23,7 +23,7 @@ import painted  # noqa: E402
 from enemies import ENEMIES  # noqa: E402
 
 FIRST_BANK = 0x91
-LAST_BANK = 0x95
+LAST_BANK = 0x93          # backdrops start at $94
 
 
 # pictures that hover: their ground shadow is small and drawn below them

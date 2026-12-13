@@ -65,6 +65,9 @@ BtCommandMenu:
  jsr BtDrawCommands
  stz bt_mcur
  stz bt_cursor
+ lda pad_held
+ and #$0F00               ; d-pad still held (walking when the battle began)
+ sta bt_dlock
 @loop:
  lda bt_cursor
  cmp bt_ccur
@@ -74,7 +77,17 @@ BtCommandMenu:
  lda #$FFFF
  sta bt_mcur              ; "menu up, cursor in the command canvas"
  jsr BtFrame
+ lda bt_dlock
+ beq +
+ lda pad_held
+ and #$0F00
+ sta bt_dlock
  lda pad_repeat
+ and #$F0FF               ; d-pad ignored until released
+ bra ++
++
+ lda pad_repeat
+++
  bit #PAD_DOWN
  beq +
  lda bt_cursor

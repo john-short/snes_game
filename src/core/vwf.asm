@@ -131,6 +131,18 @@ VwfClear:
  asl a
  tax
  lda #$FFFF
+ ldy vwf_mode
+ beq +
+ lda #0                  ; clear mode: transparent background
++
+ sta t7
+ lda t6
+ asl a
+ asl a
+ asl a
+ asl a
+ tay
+ lda t7
 -
  sta.l vwf_buf,x
  inx
@@ -355,12 +367,22 @@ VwfShadowRow:
 @one:
  .a8
  sta t4                  ; m
+ lda vwf_mode
+ bne @clr
  lda.l vwf_buf,x
  and.l vwf_buf+1,x       ; background pixels (plane0 & plane1)
  and t4
  eor #$FF
  and.l vwf_buf,x
  sta.l vwf_buf,x
+ rts
+@clr:                    ; clear mode: shadow (colour 2) where the pixel is 0
+ lda.l vwf_buf,x
+ ora.l vwf_buf+1,x
+ eor #$FF
+ and t4
+ ora.l vwf_buf+1,x
+ sta.l vwf_buf+1,x
  rts
 
 ; Body (colour 1): plane0 |= m, plane1 &= ~m.

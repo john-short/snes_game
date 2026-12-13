@@ -132,7 +132,16 @@ Done:
   inside, Tide Eel rearing from a pool. 48-64 px, clean shading bands,
   selective outlines, readable eyes. Later chapters' enemies get the same
   treatment as each chapter is built (their sculpt versions are placeholders).
-Still to do in this round: title/game-over polish.
+- Title: logo moved down 8 px, a stronger lamp beam that starts narrow at the
+  lens and widens, the moon's reflection tapered (no wider than the moon at
+  the horizon), the headland as three rock planes with moonlit lips and
+  fissures, "Press Start" in the variable-width font with a shadow, pulsing
+  instead of blinking. Title art moved to banks $9E-$9F (it outgrew $97).
+- Game over: a 32x48 brass ship's lantern with a guttering flame lighting its
+  glass; the two lines in the variable-width font, centred, gold and grey.
+- Battle: a d-pad held from the field no longer moves the command cursor.
+Graphics round 1 is complete except for the later chapters' enemies (each
+chapter's enemies are hand-composed when that chapter is built).
 
 ## Review round 2 fixes (docs/reviews/round2-ch1.md, branch claude/project-thread-ujr9kb)
 - C1: target choice survived MsgHide; `tools/emu/test_battle_target.py` heals Mira

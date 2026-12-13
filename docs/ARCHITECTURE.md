@@ -15,8 +15,10 @@
 | `$83` | menus, save/load, shops, title, game over |
 | `$88+` | game database (build/data/gamedata.asm) |
 | `$90` | fixed font, VWF glyphs, battle effect sprites |
-| `$91-96` | enemy pictures and battle backdrops |
-| `$97` | title art |
+| `$91-93` | enemy pictures (enemy_gfx.py stops at `$93`) |
+| `$94-96` | battle backdrops |
+| `$97` | free |
+| `$9E-9F` | title art: tiles in `$9E`, maps, palettes and logo in `$9F` |
 | `$98+` | tilesets (village, interior, cave, cave_tide, cave_deep) |
 | `$A0+` | audio: SPC image and songs |
 | `$A8-A9` | field sprite sheets |
@@ -64,11 +66,12 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | Tiles (`vwf_base`) | Canvas |
 |---|---|
 | 0-167 | field dialogue; battle message bar (30x2); battle arts/item list (28x6). Only one at a time |
-| 168-203 | battle command box (6x6) |
+| 168-203 | battle command box (6x6); title "Press Start" (16x2) and game-over lines (24x3) use 168+ too |
 | 204-209 | battle list cursor column (1x6) |
 
 `VwfOpen` maps the tilemap and waits for the blank canvas to upload (use it once per window draw). To repaint an
 open canvas, use `VwfClear` + drawing: that doesn't wait, so menus that repaint on cursor moves lose no input.
+`vwf_mode` 1 gives a clear background (colour 0) for text straight over art (title, game over); 0 is the window background (colour 3).
 Glyph `$7F` is the menu cursor (VWF only; fixed-font tile `$5F` stays empty). `VwfPrintNum` prints a right-aligned number.
 
 ## Boot and game modes

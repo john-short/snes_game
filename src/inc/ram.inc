@@ -123,6 +123,7 @@ vwf_col:       .res 2
 vwf_x0:        .res 2       ; left margin for new lines
 vwf_pitch:     .res 2       ; line pitch in pixels
 vwf_rowoff:    .res 2       ; bytes per canvas tile row (w * 16)
+vwf_mode:      .res 2       ; 0 = canvas on a window (bg colour 3), 1 = clear bg (colour 0, over art)
 vwf_base:      .res 2       ; first canvas tile (0 = message/dialogue canvas; others keep their own range)
 .endv
 

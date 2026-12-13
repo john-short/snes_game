@@ -22,22 +22,14 @@ TitleScreen:
  jsl SpcPlaySong
  jsl FadeIn
  stz m_tmp+8             ; frame counter
- ; "Press Start"
+ jsr TitlePressOpen      ; "Press Start" in the variable-width font
 @press:
  jsr TitleFrame
- lda m_tmp+8
- and #$0020
- beq +
- MATTR PAL_WHITE | FONT_CLEAR
- MPRINT MStrPress, 11, TITLE_TEXT_ROW
- MATTR PAL_WHITE
- bra ++
-+
- jsr TitleClearText
-++
+ jsr TitlePressPulse
  lda pad_pressed
  and #PAD_START | PAD_A
  beq @press
+ jsr TitlePressClose
  jsr MnSfxConfirm
  ; New Game / Continue
  jsr TitleCheckSaves     ; m_tmp+10 = 1 if any valid file
@@ -148,6 +140,69 @@ TitleCheckSaves:
  cpx #3
  bne -
  rts
+
+; "Press Start": a clear-background VWF canvas (tiles 168+, clear of the
+; FONT_CLEAR glyph copy the title menu uses), centred, pulsing via BG3 colour 1.
+TITLE_PRESS_TILE = 168
+TitlePressOpen:
+ .ai16
+ lda #1
+ sta vwf_mode
+ lda #TITLE_PRESS_TILE
+ sta vwf_base
+ lda #8
+ sta t0
+ lda #TITLE_TEXT_ROW
+ sta t1
+ lda #16
+ sta t2
+ lda #2
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ LPTR MStrPress, ptr0
+ jsl VwfStrWidth
+ eor #$FFFF
+ sec
+ adc #128                ; canvas width - text width
+ lsr a
+ sta vwf_x
+ lda #4
+ sta vwf_y
+ jsl VwfPrintStr
+ stz vwf_base
+ stz vwf_mode
+ rts
+
+TitlePressPulse:
+ .ai16
+ lda m_tmp+8
+ lsr a
+ lsr a
+ and #$001E
+ tax
+ lda.l TitlePulse,x
+ sta pal_buf+2
+ A8
+ lda #1
+ sta pal_dirty
+ A16
+ rts
+
+TitlePressClose:
+ .ai16
+ lda #$7FFF
+ sta pal_buf+2
+ A8
+ lda #1
+ sta pal_dirty
+ A16
+ jmp TitleClearText
+
+; grey -> warm white -> grey (BGR555)
+TitlePulse:
+ .dw $3DEF, $4631, $4E73, $56B5, $5EF7, $6739, $6F7B, $77BD
+ .dw $7FFF, $77BD, $6F7B, $6739, $5EF7, $56B5, $4E73, $4631
 
 TitleClearText:
  .ai16
@@ -426,11 +481,7 @@ GameOver:
  jsl PaletteLoad
  stz pal_buf             ; black backdrop
  jsr GoLantern
- MATTR PAL_GOLD | FONT_CLEAR
- MPRINT MStrGameOver1, 4, 11
- MATTR PAL_GREY | FONT_CLEAR
- MPRINT MStrGameOver2, 2, 13
- MATTR PAL_WHITE
+ jsr GoText
  lda #SONG_GAMEOVER
  jsl SpcPlaySong
  jsl FadeIn
@@ -590,7 +641,7 @@ GoLantern:
  sta ptr0
  plx
  inx
- cpx #4
+ cpx #6                  ; 32x48: six rows of four tiles
  bne -
  LPTR LanternPal, ptr0
  lda #32
@@ -600,13 +651,54 @@ GoLantern:
  stz m_tmp+6
  rts
 
+; The two game-over lines in the variable-width font, centred, over black
+; (clear-background canvas at tiles 168+): gold, then grey.
+GoText:
+ .ai16
+ lda #1
+ sta vwf_mode
+ lda #168
+ sta vwf_base
+ lda #4
+ sta t0
+ lda #11
+ sta t1
+ lda #24
+ sta t2
+ lda #3
+ sta t3                  ; 72 tiles: 168-239 (VWF_MAX_TILES = 256)
+ lda #TEXT_ATTR | $0800
+ jsl VwfOpen
+ lda #2
+ ldx #TEXT_ATTR | $0400
+ jsl VwfRowAttr
+ LPTR MStrGameOver1, ptr0
+ lda #0
+ jsr @line
+ LPTR MStrGameOver2, ptr0
+ lda #16
+ jsr @line
+ stz vwf_base
+ stz vwf_mode
+ rts
+@line:                   ; A = y; centre [ptr0] on the 192-px canvas
+ sta vwf_y
+ jsl VwfStrWidth
+ eor #$FFFF
+ sec
+ adc #192
+ lsr a
+ sta vwf_x
+ jsl VwfPrintStr
+ rts
+
 ; One game-over frame: lantern sprites, ember flicker.
 GoFrame:
  .ai16
  jsl OamClear
  lda #112
  sta t0
- lda #36
+ lda #28
  sta t1
  lda #$3000
  sta t2
@@ -620,7 +712,7 @@ GoFrame:
  jsl OamPut
  lda #112
  sta t0
- lda #52
+ lda #44
  sta t1
  lda #$3020
  sta t2
@@ -629,6 +721,20 @@ GoFrame:
  lda #128
  sta t0
  lda #$3022
+ sta t2
+ lda #1
+ jsl OamPut
+ lda #112
+ sta t0
+ lda #60
+ sta t1
+ lda #$3040
+ sta t2
+ lda #1
+ jsl OamPut
+ lda #128
+ sta t0
+ lda #$3042
  sta t2
  lda #1
  jsl OamPut

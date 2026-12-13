@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Game-over lantern: a 32x32 guttering ship's lantern sprite (4 OBJ rows of
+"""Game-over lantern: a 32x48 guttering ship's lantern sprite (6 OBJ rows of
 4 tiles, row-major like battle frames) with a palette whose ember colours
 the engine flickers. Output: build/gfx/lantern.chr, build/gfx/lantern.pal"""
 import os
@@ -11,43 +11,72 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 import gfx  # noqa: E402
 from pixel import Canvas, hexcol  # noqa: E402
 
-O, M1, M2, M3, G1, G2, G3, E1, E2, E3, W = range(1, 12)
-PAL = ['#000000', '#0c0a10', '#5a5660', '#34323a', '#1e1c24', '#26344a', '#1c2636', '#121a26',
-       '#f0a040', '#c05020', '#602010', '#a8b0c0']
+O, M1, M2, M3, G1, G2, G3, E1, E2, E3, W, B1, B2, WG = range(1, 15)
+PAL = ['#000000', '#0c0a10', '#6a6670', '#3e3a44', '#1e1c24', '#26344a', '#1c2636', '#121a26',
+       '#f0a040', '#c05020', '#602010', '#c8d0e0', '#8a6a34', '#e0b860', '#3a2228']
+W_, H_ = 32, 48
 
 
 def main():
-    c = Canvas(32, 32)
-    # handle ring
-    c.ellipse(16, 3.5, 4, 3, M2, fill=False)
-    # cap
-    c.rect(11, 6, 10, 2, M2)
-    c.rect(9, 8, 14, 2, M1)
-    c.hline(9, 9, 14, M3)
-    # glass body
-    c.rect(10, 10, 12, 14, G1)
-    for y in range(10, 24):
-        c.set(10, y, G3)
-        c.set(21, y, G3)
-        c.set(11, y, G2)
-    # frame bars
-    for x in (10, 15, 16, 21):
-        c.vline(x, 10, 14, M3)
-    # ember (wick) and glow
-    c.ellipse(15.5, 20, 3, 2.5, E3)
-    c.ellipse(15.5, 20.5, 1.6, 1.6, E2)
-    c.set(15, 20, E1)
-    c.set(16, 20, E1)
-    # glint
-    c.vline(12, 12, 4, W)
-    # base
-    c.rect(9, 24, 14, 2, M1)
-    c.hline(9, 25, 14, M3)
-    c.rect(11, 26, 10, 2, M3)
+    import math
+    c = Canvas(W_, H_)
+    # handle ring and hook
+    c.ellipse(16, 4.5, 5, 4, M1, fill=False)
+    c.ellipse(16, 4.5, 4, 3, M3, fill=False)
+    c.vline(16, 8, 2, M2)
+    # cap: a domed brass hood with vents
+    for y in range(10, 16):
+        hw = 4 + (y - 10) * 1.6
+        for x in range(int(16 - hw), int(16 + hw) + 1):
+            s = (x - (16 - hw)) / (2 * hw + 0.01)
+            c.set(x, y, B2 if s < 0.3 else B1 if s < 0.75 else M3)
+    for x in (12, 16, 20):
+        c.set(x, 13, O)
+    c.hline(5, 16, 22, M3); c.hline(5, 17, 22, M2)
+    # glass chamber: dark glass lit from inside by the flame
+    fx, fy = 16, 28
+    for y in range(18, 38):
+        for x in range(7, 25):
+            d = math.hypot(x - fx, (y - fy) * 0.8)
+            if d < 5:
+                col = E3
+            elif d < 8 and (x + y) % 2:
+                col = WG
+            elif d < 10:
+                col = WG if d < 9 else G1
+            else:
+                col = G1 if x < 20 else G3
+            c.set(x, y, col)
+    # frame posts and wire bands
+    for x in (5, 6, 25, 26):
+        c.vline(x, 18, 20, M2 if x in (5, 25) else M3)
+    for y in (24, 32):
+        for x in range(7, 25):
+            if c.get(x, y) in (G1, G3, WG):
+                c.set(x, y, M3)
+    # flame (E1 core, E2 body, a wisp of smoke) on a wick
+    for y in range(22, 32):
+        t = (y - 22) / 9
+        hw = 0.6 + 2.3 * math.sin(t * math.pi * 0.85)
+        for x in range(int(fx - hw), int(fx + hw) + 1):
+            core = abs(x - fx + 0.3) < hw * 0.45 and y > 25
+            c.set(x, y, E1 if core else E2)
+    c.vline(16, 32, 3, O)
+    c.set(15, 20, M2); c.set(16, 19, M3)              # smoke
+    # glint on the glass
+    c.vline(9, 20, 6, W); c.vline(10, 21, 3, G2)
+    # oil font and base
+    c.hline(4, 38, 24, M2); c.hline(4, 39, 24, M3)
+    for y in range(40, 45):
+        hw = 10 - (y - 40) * 0.6
+        for x in range(int(16 - hw), int(16 + hw) + 1):
+            s = (x - (16 - hw)) / (2 * hw + 0.01)
+            c.set(x, y, B2 if s < 0.25 else B1 if s < 0.7 else M3)
+    c.hline(8, 45, 16, M3); c.hline(9, 46, 14, M2)
     c.outline(O)
     out = bytearray()
-    for ty in range(4):
-        for tx in range(4):
+    for ty in range(H_ // 8):
+        for tx in range(W_ // 8):
             px = []
             for y in range(8):
                 px += c.px[ty * 8 + y][tx * 8:tx * 8 + 8]
