@@ -349,6 +349,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   slabs, a channel of straight and diagonal runs, a reef wall with bays, islets, sandbars); Brindle harbour (painted
   tide pools `tpool_*`, a round plaza, grass variants made from flips of one texture, so no light/dark checker).
 - Balance: Pilgrim Shade softened (road3 hit far harder in the emulator than balance.py predicts).
+- Balance: Mire Ray attack 0.95 -> 0.85, speed 1.1 -> 1.0 (road5's three-enemy pack wiped a hurt two-member party).
 - Flats review fixes done: 32-px mud blocks in four flips (no 16-px wallpaper), trail as straight and 45-degree runs,
   islet_c and pond_d placed, tapered islet sides with fallen blocks, crazed salt crust, kelp variants.
 - Motion: drifting cloud shadows on the Flats and the pilgrim road (map flag `clouds`, field/light.asm CloudBuild).
