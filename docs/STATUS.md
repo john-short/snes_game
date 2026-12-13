@@ -339,7 +339,23 @@ Fix order steps 1-6 done (re-review requested):
   veil's harp plays the waltz (root, two chord tones), the inn's chords are a music box. Ambience beds from
   tools/audio/ambience.py: surf in the village, wind on the flats and the road (high-clock noise through the
   echo), fire crackle in camp (hi-hat sample at random pitches). Wreck lighter (cello/pad down, bells up).
-Still open: signature textures for title and the remaining harp/guitar songs, boss/Bellwraith variation (r2 m5).
+- Tuning pass (owner, Dec 13: "many instruments badly out of tune and harsh"; our metrics missed it). New
+  tools/audio/tuning.py (`song_report.py --tune`) measures every instrument C2-C6 in the emulator output. Before:
+  113 notes off by over 10 cents (music box -46, pizz +37, timpani +23, guitar +19, oboe -17, violin -16, strings -11,
+  marimba/square +10); the choir, pad and accordion were clusters 120-300 cents wide (in-loop "detune"). After: every
+  pitched note within 4 cents (0 flagged); choir/pad/accordion single clean tones; the compiler refuses notes more
+  than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
+- The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
+- Ambry and the Proctor-General have their own boss song (proctor.mml, G minor 138 bpm: organ subject answered by pizzicato a fifth down over a brass chorale; formation 'ambry', song='proctor').
+- Song ids are stable: `assets/audio/songs/order.txt` fixes their order (append only).
+- Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
+  chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
+- Harshness audit (emulator): echo loops are soft low-passes, gain 0.17-0.57, worst comb peak 7 dB at low
+  frequency (crypt); a real battle with SFX peaks at -1.9 dBFS, 0 clipped samples; aliasing under 1 dB within the
+  notes songs play (square/organ alias past +12, which no song reaches). Recordings at their own pitch: the
+  emulator was 5-15 dB over the recording at 5-12 kHz for horn, oboe, marimba, pizzicato, harp, piano (imaging of
+  low storage rates plus treble pre-emphasis); recordings are now low-passed at 0.36-0.46 x storage rate and those
+  emphasis caps lowered. Horn and oboe still carry BRR noise about 30 dB down in their top octave.
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
@@ -366,12 +382,41 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - True 2:1 and 1:2 trail runs (`slope_run`, 8 edge cells, mirrored for the other directions); stamps snap to the
   64-px mud grid; pond_a and the wet-sand stamps dropped from the Flats (wet-sand cells mixed palettes and showed as
   grey boxes). Seabed 938/1024 tiles.
+- Abbey art-r5 fixes: two tilesets (`abbey` court and cloister, `abbey_in` the rooms; ts_abbey OUT_ONLY/IN_ONLY), so
+  each has room for painted damage: `fall_s`/`fall_e` masonry falls (court south-east wall breach, nave east aisle
+  breach, crypt fallen vault with the east walk bulging round it), `col_down` (cloister: a north bay and a south
+  column down), `pew_heap` (nave west rows); pews a row out of step with gaps; tents and the skiff out of rows.
+  Paving is a 128x64 block of mixed squares and oblongs (`flag128_tex`); drifts get a crest, lee, ripples and a damp
+  ring (`drift_form`). Nave light shaft (map flag `shaft`). Open: crypt water surface line (a bright COLDATA line in
+  water.asm did not show; needs a look at how the lantern falloff and the water tint combine), more furniture
+  jitter in the scriptorium and refectory, collapses in the small rooms.
+- Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
+  flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
+  Cloister garth, crypt, nave, refectory and chapter house have painted drifts (ch3 `drifts()`) instead of
+  rectangles and plus-shaped blobs. Abbey tileset 904/1024.
 - Art review r4 Flats fixes: Mawline banks are two independent polylines of straight runs and 1:2 drifts with their
   own edge cells (mapkit.river, trench_s1*); the south trail leg is a gentle S of 1:2 runs; kelp beds thin out into
   lone off-centre tufts (kelp_d/e/f); the islet_a chest sits at the foot. mapc has optional s2out/s1out/dhout corner
   cases for terrains that supply them.
-- Still open from flats-r1/r3/r4: coast walls are all 45 degrees (needs 1:2 face pieces), one mud colour family (a
-  second 64-px tone costs 64 tiles), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
+- Art review r4 Flats leftovers (F3, F7): the west isle coast mixes 1:2, 2:1 and 45-degree runs, the slanted runs
+  with full-height 32-px faces (`ts_seabed.isle_slope`, placed by `ch2.slope_faces` from `ch2.coast_rows`); a run's
+  top turns into a short straight face (headland) or tapers into a side edge, and the coast steps back under the lip
+  below it. Wreck Hollow's ring is thicker (west wider), its funnel walls bend once (west 1:2 then 2:1, east 2:1 then
+  1:2, mirrored pieces) with the same face height. Second mud tone: `damp_a`/`damp_b` stamps, the crack network a
+  shade darker, gathered by the Mawline and ponds (`ch2.damp_patches`, 4-cell grid so cracks continue). islet_a
+  dropped from the Flats set for tiles (islet_c stands at its place). Seabed 971/1024 tiles.
+- Follow-up: a slanted run's top tapers up into the plateau when the rows above are as wide (the coast holds 3
+  straight rows before each run); the shelf corner is kept only below a lone ledge. Down-right coast runs are
+  authored at 1:2 / 2:1 with the isle's own rim cells (`isle_s1c/d`, `isle_s2a/b`, `ch2.rim_slopes`), no 45-degree
+  steps. Salt pans sit in a bleached ring (salt_a 7x5, `patch_stamp(halo=)`: the crack network paler). Seabed
+  1018/1024 tiles, so islet_c still stands twice (a third islet needs about 100 tiles).
+- Art r5 Flats (D1-D3): Wreck Hollow ring's outer edge is authored (coast_rows, mirrored on the west) with the
+  rim cells, no 45-degree steps; the salt pan east of the hollow went. pond_d dropped from the Flats (its east copy
+  is pond_c) to pay for a new twin-humped islet_d where the west one was; one islet_b and one islet_c are mirrored
+  (flip bit, no tiles; their plain-ground border cells go back to mud so the cracks continue). Damp patches use
+  palette 1's WET slots, recoloured warm brown for the Flats only (wet_tex stamps are road-only), a 7-px dithered
+  falloff and wet glints, so they no longer read as cloud shade. Seabed 1017/1024.
+- Still open from flats-r1/r3/r4/r5: face texture variety and foot rubble (r5 D4), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:

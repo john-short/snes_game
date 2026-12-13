@@ -399,6 +399,14 @@ def cell_grid(name, grid, ts_data):
     mtd = ts_data['metatiles']
     terr = ts_data['terrains']
     ground, objects = resolve_overlays(grid, ts_data)
+    # ground patterns (tileset 'patterns'): every member cell, including the
+    # ground resolved under an overlay, becomes the block cell for its position
+    for pat in ts_data.get('patterns', {}).values():
+        members, pw, ph, names = set(pat['members']), pat['w'], pat['h'], pat['names']
+        for y in range(len(ground)):
+            for x in range(len(ground[0])):
+                if ground[y][x] in members:
+                    ground[y][x] = names[(y % ph) * pw + x % pw]
     # upper terrains with faces (cave rock): faces replace the overlay
     faced = {(x, y): ob for (x, y), ob in objects.items() if ob in terr and ob + '_face' in mtd}
     for (x, y), ob in faced.items():
@@ -530,7 +538,7 @@ def compile_map(path, autotile=None):
     a.append(f'{lab}:')
     fl = 0
     for f in ' '.join(s.get('flags', [''])).split():
-        fl |= {'encall': 1, 'save': 2, 'dark': 4, 'night': 8, 'clouds': 16}[f]
+        fl |= {'encall': 1, 'save': 2, 'dark': 4, 'night': 8, 'clouds': 16, 'shaft': 32}[f]
     a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {enc_sym(s.get("encounters", ["0"])[0])}, {fl}')
     a.append(f' .dl {lab}_rle, {lab}_npcs, {lab}_warps, {lab}_trigs, {lab}_signs')
     init = s.get('init', [None])[0]

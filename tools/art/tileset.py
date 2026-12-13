@@ -234,7 +234,7 @@ class Tileset:
                             [(p, f, c, per) for (p, f, c, per) in self.cycles])
         json.dump({'metatiles': self.metatiles, 'terrains': self.terrains, 'bases': self.bases,
                    'pictures': self.pictures, 'shadows': getattr(self, 'shadows', {}),
-                   'canon': getattr(self, 'canon', {})},
+                   'canon': getattr(self, 'canon', {}), 'patterns': getattr(self, 'patterns', {})},
                   open(base + '.json', 'w'))
         return ntiles
 

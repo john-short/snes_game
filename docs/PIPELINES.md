@@ -49,6 +49,18 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    cave rock, where ground=None leaves the floor showing through an overlay). The auto-tiler treats `<t>_dl*`/`<t>_dr*`
    cells as the plateau itself, so the plateau beside a slanted wall stays interior (no rim staircase). For a long
    coast, zigzag down-left runs (faces show) with down-right runs (lip only) and short bays (ch2.py west isle).
+   **2:1 and 1:2 cliff faces** (Flats): `ts_seabed.isle_slope` makes 7 pieces per angle (`isle_s2f0-6`,
+   `isle_s1f0-6`, piece = offset from the row's edge; mirrored with `~h`), each pixel picked by its depth below a
+   straight sloped lip, so the face is as tall as the straight one. A map authors the coast with `ch2.coast_rows`
+   (runs `dl`/`dr`, `dl2`/`dr2`, `dl12`/`dr12`, `v`, `bay`) and places the pieces with `ch2.slope_faces(m, rows,
+   mirror)`. The lip sits inside the row's edge (2.5 cells at 2:1, about 1 at 1:2), so: coast_rows pulls the coast
+   back under the lip after a slanted run; slope_faces carries a run's face up onto the plateau (or drops a wider row
+   above by one so its straight face meets the slant) and down onto the floor below its last row. Plateau over a
+   piece becomes `isle_b` (apply_faces would hang a face on `isle`; it does not know the pieces). A run's face
+   tapers up into the plateau only through rows at least as wide, so author 3 straight rows above each slanted run
+   (else a shelf corner is drawn). Runs widening down-right (lip only) take `('dr12', n)` / `('dr2', n)` and
+   `ch2.rim_slopes` puts the isle's slope_pieces rim cells (`isle_s1c/d`, `isle_s2a/b`) on them.
+   `patch_stamp(halo=tex, halo_w=px)` lays a fading ring of another ground round a patch (the salt pans' bleach).
    **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
    (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,
    `trail_s1a-d`); it takes and returns the 2x2 brush position `Map.runs` uses, so straight, 45-degree and slope
@@ -60,9 +72,17 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    `dhout_a`/`dhout_b` (a 45-degree run meeting a straight edge); a terrain that supplies those keys in its quadrant
    dict gets them, others draw `outer` as before. When it supplies one, the edge quadrants beside that corner become
    `<case>_h` / `<case>_v` (fallback hedge/vedge) and the neighbours' matching inner steps `dinner`.
+   **Ground patterns:** a tileset may set `ts.patterns = {key: {'w', 'h', 'names', 'members'}}` (saved in its json);
+   mapc then swaps every ground cell whose name is in `members`, including the ground it resolves under an overlay,
+   for `names[(y % h) * w + x % w]`, so a big seamless texture (ts_abbey `flag64_tex`, 64 px) runs on under props
+   and maps keep writing the old names. Stamps on such ground go on the pattern grid (ch3 `place`).
    **Mirroring for free:** a cell named `<metatile>~h` is that metatile mirrored left-right (mapc `add_mirrored`:
    new metatile entries, no tiles); `mapkit.pic(..., flip=True)` stamps a mirrored picture. Mirrored stamps don't
    continue a non-symmetric ground texture, so use them where the ground is plain.
+   **Second ground tone:** `damp_a`/`damp_b` (ts_seabed `DAMP_STAMPS`, Flats only) are patch stamps whose inner
+   texture is the 64-px mud block remapped a shade darker, so the cracks run on through the wet patch; place them
+   with `ch2.damp_patches` (nearest 4-cell grid spot on open mud). Changing a stamp in `BOTH_SET` changes the
+   pilgrim road too: give the Flats its own name instead.
    **Stamps on the Flats** snap to the 64-px mud grid (`ch2.al4`, mud_pattern seed 0) so their painted ground continues
    the crack network. `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
 3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
@@ -134,7 +154,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
 ## A song
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
    Use `#def` macros for repeated figures and `L` for the loop point. Every channel must loop at the same length.
-2. It becomes `SONG_<NAME>` automatically. Set it as a map's `music=`, or play it with `music <name>` in a script.
+2. It becomes `SONG_<NAME>` automatically. Add its name at the end of `assets/audio/songs/order.txt` (append only: never reorder or remove lines, or saved ids shift; an unlisted song is appended after the list in name order). Set it as a map's `music=`, or play it with `music <name>` in a script.
 3. Measure it: `python3 tools/audio/song_report.py --spec build/spec <name>`. Aim for field songs near -19 dBFS and
    fights 2-4 dB louder with peaks under -1.5 dBFS (SFX need room); no `dips`; width 0.25+; give field songs an
    intro and B/C sections (loops of 1-2 min). WAVs: `--wav DIR`.
@@ -147,6 +167,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
    Give it shape with `#dyn` (swells into cadences, B sections about -5 dB; aim for `lra` 3+ dB) and a bright
    layer (fiddle, glockenspiel, shaker, a high double from `double_lead.py`) so it passes song_report's DARK gate.
    A field song with a spare channel can carry an ambience bed (`ambience.py`: surf, wind, fire).
+   After changing any instrument, run `python3 tools/audio/song_report.py --tune` (must print 0 notes off).
 4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
 5. Songs must fit their slot: 2 KB for field songs and for `#slot battle` (mml.py checks).
 

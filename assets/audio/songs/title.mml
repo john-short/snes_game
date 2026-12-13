@@ -2,12 +2,13 @@
 ; "Lantern Sea" main theme. F major, 3/4. Flute melody over harp arpeggios.
 #tempo 84
 #echo 3 50 36 32 1
-#def AF < f a > c f c < a >
-#def AC < e g > c e c < g >
-#def AD < d f a > d < a f >
-#def AB < < b- > d f b- f d >
-#def AA < e a > c e c < a >
-#def AG < d g b- > d < b- g >
+; the harp rolls each chord up in sixteenths and lets the top ring: the lantern catching (signature texture)
+#def AF < f16 a16 > c16 f16 a4 f4
+#def AC < e16 g16 > c16 e16 g4 e4
+#def AD < d16 f16 a16 > d16 f4 d4
+#def AB < < b-16 > d16 f16 b-16 > d4 < b-4 >
+#def AA < e16 a16 > c16 e16 a4 e4
+#def AG < d16 g16 b-16 > d16 g4 d4
 #ch 1
 @flute v96 p8 o5 l4 E1 V47,7,32
 r2. r2.

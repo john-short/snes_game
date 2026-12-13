@@ -117,6 +117,186 @@ def scatter(m, rnd, tiles, n, x, y, w, h, on=MUDS, clear=1):
             placed += 1
 
 
+def damp_patches(m, spots):
+    """The Flats' second mud tone (art-r4 F7): still-wet mud, the crack network
+    a shade darker (ts_seabed DAMP_STAMPS), gathered by the last water. spots:
+    (stamp, x, y) wishes; each goes to the nearest place on the 4-cell grid
+    (so its cracks continue the dry ones) where it covers only open mud and
+    keeps clear of the other patches."""
+    taken = set()
+    for nm, x, y in spots:
+        w, h = tileset_data('seabed')['pictures'][nm]
+        cands = sorted(((al4(x - w // 2) + 4 * i, al4(y - h // 2) + 4 * j) for i in range(-2, 3) for j in range(-2, 3)),
+                       key=lambda p: math.hypot(p[0] + w / 2 - x, p[1] + h / 2 - y))
+        for (px, py) in cands:
+            cells = {(px + cx, py + cy) for cx in range(w) for cy in range(h)}
+            ring = {(cx + dx, cy + dy) for (cx, cy) in cells for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+            if all(m.get(cx, cy) in MUDS for (cx, cy) in cells) and not (ring & taken):
+                pic(m, nm, px, py)
+                taken |= cells
+                break
+
+
+def slope_faces(m, rows, mirror=False):
+    """Slanted cliff faces at 2:1 and 1:2 (ts_seabed.isle_slope) along a coast
+    whose edge is authored per row. rows: {y: (edge, kind, phase)}: kind 's2'
+    (the edge moves 2 cells per row) or 's1' (1 cell per 2 rows; phase = 0 or 1
+    for the first or second row of a pair). Not mirrored: plateau at x < edge
+    (edge = first floor cell), the wall running down-left. mirror=True: plateau
+    at x >= edge (edge = first plateau cell), the wall running down-right
+    (pieces mirrored with '~h'). Pieces only replace plateau cells (and the one
+    floor cell at the foot), so a thin plateau keeps its own edge.
+    The lip of a slanted face sits ~2.5 cells inside the row's edge, so where
+    a run starts below a wider row (a shelf), the run's face is carried one
+    row up (the row above gets the next pieces up the slope) and the shelf is
+    dropped one row so its classic straight face (mapc.apply_faces) meets the
+    slant at the same height: a south face turning the corner into the slant.
+    Plain plateau right above a piece becomes 'isle_b' (mapc would hang a
+    face on 'isle')."""
+    PLAT = ('isle', 'isle_b')
+
+    def X(e, dx):
+        return (e - 1 - dx) if mirror else (e + dx)
+
+    def kof(kind, dx, ph):                  # piece for offset dx from the row's edge
+        k = dx + 6 if kind == 's2' else 2 * dx + ph + 6
+        return k if 0 <= k <= 6 else None
+
+    pieces = {}
+    for y, (e, kind, ph) in rows.items():
+        for dx in range(-6, 1):
+            k = kof(kind, dx, ph)
+            if k is None:
+                continue
+            x = X(e, dx)
+            cur = m.get(x, y)
+            if cur is None or (k < 6 and cur not in PLAT) or (k == 6 and cur not in MUDS):
+                continue
+            pieces[(x, y)] = f'isle_{kind}f{k}'
+    def opentop(kind, k):                   # does piece k's top row show face?
+        d = k - 6
+        return sum(1 for i in range(16) if (8 * d + i / 2 + 20 if kind == 's2' else 16 * d + 2 * i + 24) >= 0) >= 4
+
+    shelf = []
+    for y, (e, kind, ph) in rows.items():
+        if y - 1 in rows:
+            continue                        # not the first row of a run
+        n = 0                               # how far the row above reaches past this edge
+        while n < 8 and m.get(X(e, n), y - 1) in PLAT:
+            n += 1
+        n2 = 0                              # ... and the row above that
+        while n2 < 8 and m.get(X(e, n2), y - 2) in PLAT:
+            n2 += 1
+        if n2 < n:
+            pass                            # a ledge with open floor above: shelf
+        else:
+            n = min(n, 1)                   # plateau above: the face tapers up into it
+        if n >= 2:
+            # a shelf: it drops a row, so its straight face meets the slant
+            for dx in range(n):
+                x = X(e, dx)
+                pieces.pop((x, y), None)
+                shelf.append((x, y))
+        # the run's face carried up the slope onto the plateau until its
+        # pieces are plain turf at the top (beside a shelf: one row)
+        n0 = max(n, 1)
+        for r in range(1, 2 if n >= 2 else 5):
+            reach = 0                       # only up through rows at least as wide
+            while reach < n0 and m.get(X(e, reach), y - r) in PLAT:
+                reach += 1
+            if reach < n0:
+                break
+            voff, vph = (2 * r, 0) if kind == 's2' else ((r + 1) // 2, r % 2)
+            more = False
+            for dx in range(-6, 0 if n >= 2 else 8):
+                k = kof(kind, dx - voff, vph)
+                x = X(e, dx)
+                if k is not None and k < 6 and m.get(x, y - r) in PLAT and (x, y - r) not in pieces:
+                    pieces[(x, y - r)] = f'isle_{kind}f{k}'
+                    more = more or opentop(kind, k)
+            if not more:
+                break
+    # the run's face carried down past its last row onto the floor: the lip
+    # sits inside the edge, so the face hangs on below it (coast_rows pulls
+    # the coast back under the lip after a run)
+    for y, (e, kind, ph) in rows.items():
+        if y + 1 in rows:
+            continue                        # not the last row of a run
+        for r in (1, 2):
+            if kind == 's2':
+                voff, vph = -2 * r, 0
+            else:
+                vph = (ph + r) % 2
+                voff = -((ph + r) // 2)
+            for dx in range(-6, 1):
+                k = kof(kind, dx - voff, vph)
+                x = X(e, dx)
+                if k is not None and k >= 2 and m.get(x, y + r) in MUDS and (x, y + r) not in pieces:
+                    pieces[(x, y + r)] = f'isle_{kind}f{k}'
+    for (x, y) in shelf:
+        m.set(x, y, 'isle')
+    for (x, y), nm in pieces.items():
+        m.set(x, y, nm + ('~h' if mirror else ''))
+    for (x, y) in pieces:
+        if m.get(x, y - 1) == 'isle' and (x, y - 1) not in pieces:
+            m.set(x, y - 1, 'isle_b')
+
+
+def rim_slopes(m, rows, mirror=False):
+    """Lip-only plateau edges where a coast widens down-right (plateau at
+    x < edge): 1:2 ('r1', the edge one cell further every two rows) and 2:1
+    ('r2', two cells per row) with the isle's own rim cells
+    (ts_seabed: slope_pieces 'isle_s1c/d', 'isle_s2a/b'), so the run doesn't
+    show the auto-tiler's 45-degree steps. rows: {y: (edge, kind, phase)}.
+    mirror=True: plateau at x >= edge, widening down-left (cells mirrored)."""
+    for y, (e, kind, ph) in rows.items():
+        cells = [(-1, 'isle_s1' + 'cd'[ph])] if kind == 'r1' else [(-2, 'isle_s2a'), (-1, 'isle_s2b')]
+        for dx, nm in cells:
+            x = (e - 1 - dx) if mirror else (e + dx)
+            if m.get(x, y) in ('isle', 'isle_b'):
+                m.set(x, y, nm + ('~h' if mirror else ''))
+
+
+def coast_rows(start, runs, lo=2, hi=12):
+    """Edge column per row for a coast authored as runs: (kind, rows) with kind
+    'dl' / 'dr' (45 degrees, edge -1 / +1 per row), 'dl2' / 'dr2' (2:1, -2 / +2),
+    'dl12' / 'dr12' (1:2, -1 / +1 every second row), 'v' (straight), or
+    ('bay', n): the edge jumps back n cells. Returns [(edge, slope tag)] per
+    row; the tag is ('s2', 0) or ('s1', phase) on rows whose wall shows a face
+    (slope_faces), ('r2', 0) or ('r1', phase) on rows widening down-right
+    (rim_slopes)."""
+    out, e = [], start
+    LIP = {'dl2': (4, 1), 'dl12': (2, 2)}  # after a slanted run: cells back, rows held
+    for kind, n in runs:
+        if kind == 'bay':
+            e = max(lo, min(hi, e - n))
+            out.append((e, None))
+            continue
+        for i in range(n):
+            tag = None
+            if kind == 'dl':
+                e -= 1
+            elif kind == 'dr':
+                e += 1
+            elif kind == 'dl2':
+                e -= 2
+                tag = ('s2', 0)
+            elif kind == 'dr2':
+                e += 2
+                tag = ('r2', 0)
+            elif kind in ('dl12', 'dr12'):
+                if i % 2 == 0:
+                    e += -1 if kind == 'dl12' else 1
+                tag = ('s1', i % 2) if kind == 'dl12' else ('r1', i % 2)
+            e = max(lo, min(hi, e))
+            out.append((e, tag))
+        if kind in LIP:                     # the coast steps back under the face's lip
+            back, held = LIP[kind]
+            e = max(lo, e - back)
+            out += [(e, None)] * held
+    return out
+
+
 def flats():
     rnd = random.Random(21)
     m = Map('flats', 'seabed', 80, 56, 'mud', music='SONG_FLATS', encounters='flats',
@@ -135,46 +315,73 @@ def flats():
     # ---- Port Gallow's island (north-east) ----
     shape(m, 'isle', lambda x, y: ((x - 82) / 30) ** 2 + ((y + 6) / 18) ** 2, nz, 0.5)
     # ---- Wreck Hollow (south): a ring of reef around the Halvard ----
-    shape(m, 'isle', lambda x, y: ((x - 39) / 14.5) ** 2 + ((y - 54) / 18.5) ** 2, nz, 0.45)
-    shape(m, 'mud_flat', lambda x, y: ((x - 39) / 9.5) ** 2 + ((y - 50) / 11.5) ** 2, nz2, 0.4)
-    m.rect(36, 36, 6, 6, 'mud_flat')                     # the gap in the north rim
+    # its outer edge authored like the west coast (art-r4 F3): a straight north
+    # rim, then 2:1 and 1:2 runs widening down to straight sides, drawn with
+    # the isle's rim cells (rim_slopes) instead of the auto-tiler's 45-degree steps
+    ring_w = coast_rows(44, [('v', 1), ('dr2', 5), ('dr12', 4), ('dr12', 4), ('v', 8)], lo=0, hi=78)  # mirrored: x = 78 - e
+    ring_e = coast_rows(44, [('v', 1), ('dr2', 4), ('dr12', 4), ('dr2', 1), ('dr12', 2), ('v', 10)], lo=0, hi=78)
+    ring_rim_w, ring_rim_e = {}, {}
+    for y in range(34, 56):
+        (ew, tw), (ee, te) = ring_w[y - 34], ring_e[y - 34]
+        for x in range(78 - ew, ee):
+            m.set(x, y, 'isle')
+        if tw:
+            ring_rim_w[y] = (78 - ew, tw[0], tw[1])
+        if te:
+            ring_rim_e[y] = (ee, te[0], te[1])
+    shape(m, 'mud_flat', lambda x, y: ((x - 39) / 12) ** 2 + ((y - 50) / 11.5) ** 2, nz2, 0.4)
+    m.rect(36, 32, 6, 10, 'mud_flat')                    # the gap in the north rim
     tidy(m, 'isle')
-    # the hollow's inner walls: a funnel opening south from the gap, its two
-    # long 45-degree walls showing full slanted faces (down-left on the west,
-    # down-right on the east), then steep sides with a small bay each
+    # the hollow's inner walls: a funnel opening south from the gap. Each wall
+    # bends once (art-r4 F3): the west one drops at 1:2 then 2:1, the east one
+    # (mirrored) at 2:1 then 1:2, with the west coast's full-height slanted
+    # faces (slope_faces) and a short straight jog at the bend; below the
+    # bends the walls run straight down to the map edge
+    west = coast_rows(36, [('dl12', 4), ('dl2', 1)], lo=20, hi=40)
+    east = coast_rows(36, [('dl2', 1), ('dl12', 4)], lo=20, hi=40)      # mirrored about x = 39
+    wslope, eslope = {}, {}
     for y in range(36, 56):
-        wl = max(30, 36 - max(0, y - 37)) - (1 if 48 <= y <= 50 else 0)
-        wr = min(48, 41 + max(0, y - 37)) + (1 if 51 <= y <= 53 else 0)
-        for x in range(25, 54):
-            if wl <= x <= wr:
-                if m.get(x, y) == 'isle':
+        i = y - 38
+        wl, wt = west[min(max(i, 0), len(west) - 1)] if i >= 0 else (36, None)
+        em, et = east[min(max(i, 0), len(east) - 1)] if i >= 0 else (36, None)
+        wr = 78 - em                                     # first plateau cell east
+        for x in range(wl - 8, wr + 8):
+            cur = m.get(x, y)
+            if wl <= x < wr:
+                if cur == 'isle':
                     m.set(x, y, 'mud_flat')
-            elif m.get(x, y) == 'mud_flat':
-                m.set(x, y, 'isle')
+            elif cur == 'mud_flat' and 78 - ring_w[y - 34][0] <= x < ring_e[y - 34][0]:
+                m.set(x, y, 'isle')                      # inside the ring's outer edge only
+        if 0 <= i < len(west) and wt:
+            wslope[y] = (wl, wt[0], wt[1])
+        if 0 <= i < len(east) and et:
+            eslope[y] = (wr, et[0], et[1])
+    slope_faces(m, wslope)
+    slope_faces(m, eslope, mirror=True)
+    rim_slopes(m, ring_rim_e)
+    rim_slopes(m, ring_rim_w, mirror=True)
     # the reef wall's east edge below the cave: one continuous coast that
     # zigzags between down-left runs (their slanted faces show, full height,
     # mapc.diagonal_faces) and down-right runs (seen from above: lip only),
     # with two short south-facing bays where the edge jumps back; run lengths
     # vary so no tooth repeats. After tidy(), which would trim the steps.
-    edges, e = [], 9
-    for kind, n in (('dl', 4), ('dr', 3), ('dl', 5), ('bay', 2), ('dr', 4), ('dl', 3), ('dr', 4),
-                    ('dl', 6), ('dr', 2), ('bay', 3), ('dr', 6), ('dl', 7), ('dr', 3)):
-        for i in range(n if kind != 'bay' else 1):
-            if kind == 'dl':
-                e -= 1
-            elif kind == 'dr':
-                e += 1
-            else:
-                e -= n
-            e = max(2, min(12, e))
-            edges.append(e)
+    # 45-degree, 2:1 and 1:2 runs (art-r4 F3): the 2:1 / 1:2 down-left walls
+    # get their own slanted faces (slope_faces), the down-right runs show the
+    # lip only; headlands where the coast turns get the rim's chamfer corners
+    coast = coast_rows(9, [('v', 1), ('dl12', 4), ('dr12', 4), ('dr2', 1), ('v', 3), ('dl2', 1), ('dr12', 2),
+                           ('dr2', 2), ('dr12', 2), ('v', 3), ('dl12', 6), ('dr2', 1), ('dr12', 2)], hi=13)
+    slopes = {}
     for y in range(22, 56):
-        e = edges[min(y - 22, len(edges) - 1)]
+        e, tag = coast[min(y - 22, len(coast) - 1)]
         for x in range(0, 13):
             if x < e:
                 m.set(x, y, 'isle')
             elif m.get(x, y) == 'isle':
                 m.set(x, y, 'mud')
+        if tag and y - 22 < len(coast):
+            slopes[y] = (e, tag[0], tag[1])
+    slope_faces(m, {y: v for y, v in slopes.items() if v[1][0] == 's'})
+    rim_slopes(m, {y: v for y, v in slopes.items() if v[1][0] == 'r'})
     m.rect(cx - 2, 0, 5, cy, 'isle')                     # solid rock around the cave mouth
     m.set(cx, cy - 2, 'cave_mouth2'); m.set(cx, cy - 1, 'cave_mouth')
     m.rect(cx - 1, cy, 3, 2, 'mud_flat')
@@ -220,15 +427,25 @@ def flats():
     m.reach_open = [(x, MAWLINE_Y) for x in MAWLINE_X]          # opened by f_mawline
     # ---- tide pools, salt pans, wet sand ----
     # ---- painted stamps: rock islets and tide pools (tools/art/stamps.py) ----
-    for nm, (x, y) in (('islet_a', (24, 24)), ('islet_b', (47, 20)), ('islet_b', (13, 42)), ('islet_c', (59, 42)),
-                       ('islet_b', (61, 24))):
+    # islet_b and islet_c stand twice each: one of each pair is mirrored (tilemap flip bit, no tiles,
+    # art-r5 D3); its plain-ground border cells go back to mud so the crack network still continues
+    mt = tileset_data('seabed')['metatiles']
+    plain = {tuple(map(tuple, [mt[n][0]])) for n in mt if n.startswith('mud') and not n.startswith('mud_')}
+    for nm, (x, y), flip in (('islet_c', (24, 24), False), ('islet_b', (47, 20), False), ('islet_b', (13, 42), True),
+                             ('islet_c', (59, 42), True), ('islet_d', (16, 31), False), ('islet_b', (61, 24), False)):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
+        px, py = al4(x - w // 2), al4(y - h // 2)          # 4-cell grid: the 64-px ground lines up
+        pic(m, nm, px, py, flip=flip)
+        if flip:
+            for j in range(h):
+                for i in range(w):
+                    if tuple(map(tuple, [mt[f'{nm}_{i}_{j}'][0]])) in plain and not any(mt[f'{nm}_{i}_{j}'][1]):
+                        m.set(px + w - 1 - i, py + j, 'mud')
     # (no wet-sand stamps here: their cells mixed two palettes and showed as grey boxes)
-    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28)), ('salt_a', (57, 47))):
+    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28))):  # (the pan east of the hollow went: the ring is wider)
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
-    for nm, (x, y) in (('pond_d', (16, 31)), ('pond_b', (29, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
+    for nm, (x, y) in (('pond_b', (29, 28)), ('pond_c', (54, 31)), ('pond_b', (16, 49)),
                        ('pond_b', (63, 50)), ('pond_c', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
@@ -262,6 +479,10 @@ def flats():
     pic(m, 'smack', 31, 5)
     pic(m, 'smack', 13, 46)
     pic(m, 'buoy', 30, 15)                               # beside the trail: the dead lantern buoy
+
+    damp_patches(m, [('damp_a', 64, 16), ('damp_b', 62, 26), ('damp_a', 63, 41), ('damp_b', 22, 31),
+                     ('damp_a', 33, 26), ('damp_b', 51, 35), ('damp_b', 47, 10), ('damp_b', 66, 50),
+                     ('damp_a', 24, 51)])
 
     # ---- dressing: kelp beds (fights), coral and rock on the open mud ----
     for (x, y, w, h) in ((14, 26, 6, 3), (30, 31, 6, 3), (52, 33, 5, 3), (18, 48, 5, 3), (11, 34, 3, 5)):
@@ -300,7 +521,7 @@ def flats():
     m.npc(34, 18, 'sailor', 'left', 'still', 'f_scav')            # actor 1: a Gallow mud-scavenger
     for (x, y) in ((46, 12), (58, 36), (35, 44)):                   # actors 2-4: crabs picking at the dead
         m.npc(x, y, 'crab', 'down', 'wander', 'f_crab')
-    m.chest(25, 26, 'lamp_oil', 2)                      # at islet_a's foot, not on its grass
+    m.chest(25, 26, 'lamp_oil', 2)                      # at the islet's foot, not on its grass
     m.chest(54, 40, 'strong_tonic')
     m.chest(9, 48, 'gold', 120)
     m.chest(77, 40, 'smelling_salts')

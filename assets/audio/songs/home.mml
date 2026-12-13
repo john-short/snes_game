@@ -2,12 +2,13 @@
 ; Tolle House and other interiors. C major, 3/4, unhurried. Piano with harp,
 ; cello and a soft string pad. A (16 bars) then B (16 bars, A minor), then C (8 bars): the Lantern Sea
 ; main theme (title.mml) in C on a music box, so home sings the title tune.
-#def HAm < a > e a > c < a e
-#def HF < f > c f a f c
-#def HG < g > d g b g d
-#def HDm < d a > d f d < a >
-#def HE < e b > e g+ e < b >
-#def HC c g > c e c < g
+; the harp rocks like a cradle: a held root, two quick tones, a held top (signature texture)
+#def HAm < a4 > e a > c4 <
+#def HF < f4 > c f a4
+#def HG < g4 > d g b4
+#def HDm < d4 a > d f4
+#def HE < e4 b > e g+4
+#def HC c4 g > c e4 <
 #tempo 76
 #echo 2 30 24 20 1
 #ch 1
