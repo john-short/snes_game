@@ -162,7 +162,9 @@ div_save:      .res 6
 
 .virtual $0110
 spc_seq:       .res 2
-spc_song:      .res 2
+spc_song:      .res 2     ; song playing now (0 = none)
+spc_song_a:    .res 2     ; field song resident in the driver's slot A (resumable)
+spc_slot:      .res 2     ; 0 = slot A playing, 1 = slot B
 .endv
 
 .virtual $0120

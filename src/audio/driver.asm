@@ -1,31 +1,43 @@
 ; ===========================================================================
 ;  LANTERN SEA sound driver (SPC-700)
 ;
-;  ARAM map
+;  ARAM map (soundbank.py must agree: see its constants)
 ;    $0000-$00EF  direct page variables      $0100-$01FF stack
-;    $0200-$03FF  channel arrays (absolute)  $0400-$11FF driver code + tables
-;    $1200-$12FF  sample directory (DIR=$12) $1300-$147F instrument table (6 bytes x 64)
-;    $1480-$14FF  sfx pointer table (64)     $1500-$7FFF samples + sfx data
-;    $A000-$BFFF  song data                  $C000-$DFFF echo buffer
+;    $0200-$03FF  channel arrays, part 1     $0400-$13FF driver code + tables
+;    $1400-$14FF  sample directory (DIR=$14) $1500-$167F instrument table (6 bytes x 64)
+;    $1680-$16FF  sfx pointer table (64)     $1700-$17FF channel arrays, part 2
+;    $1800-$B9FF  samples + sfx data         $BA00-$C5FF song slot A (field songs, 3 KB)
+;    $C600-$CFFF  song slot B (battle songs, 2.5 KB)   $D000-$FFFF echo (EDL <= 6)
+;
+;  Two songs can be resident. Logical channels 0-7 play slot A, 10-17 slot B,
+;  8-9 are the two sound-effect channels. Only one slot plays at a time; the
+;  other is frozen where it stopped, so the field song resumes after a battle.
 ;
 ;  65816 protocol: write args to ports 1-3, then a new sequence number to port 0.
 ;  The driver echoes the sequence number on port 0 when the command is accepted.
-;    cmd $01 LOAD  p2/p3 = length. Then 3 bytes per handshake: ports 1-3 data,
-;                  port 0 = running counter (seq+1, seq+2, ...). Song starts after.
-;    cmd $02 SFX   p2 = sfx id, p3 = slot (0/1)
-;    cmd $03 STOP  music
-;    cmd $04 FADE  p2 = speed (master volume decrement per timer tick / 16)
+;    cmd $01 LOAD  p2/p3 = length (p3 bit 7 set = slot B). Then 3 bytes per
+;                  handshake: ports 1-3 data, port 0 = running counter
+;                  (seq+1, seq+2, ...). The song starts after the last triple.
+;    cmd $02 SFX   p2 = sfx id, p3 = sfx channel (0/1)
+;    cmd $03 STOP  the playing slot
+;    cmd $04 FADE  p2 = speed (master volume decrement per timer tick / 256)
 ;    cmd $05 MVOL  p2 = master music volume (0-255)
+;    cmd $06 RESUME slot A where it stopped, with a short fade-in
+;
+;  Song header (24 bytes): +0 tempo, +1 echo delay (EDL), +2 echo feedback,
+;  +3 echo volume L, +4 echo FIR preset, +5 echo volume R, +6..+21 eight
+;  channel pointers (0 = unused), +22 voices sound effects may take, +23 0.
 ; ===========================================================================
 
 .cpu spc700
 
-DIR_ADDR   = $1200
-INST_TABLE = $1300
-SFX_TABLE  = $1480
-SONG_BASE  = $A000
-ECHO_BASE  = $C0          ; ESA page
-NCH        = 10           ; 8 music + 2 sfx logical channels
+DIR_ADDR   = $1400
+INST_TABLE = $1500
+SFX_TABLE  = $1680
+SONG_A     = $BA00
+SONG_B     = $C600
+ECHO_BASE  = $D0          ; ESA page
+NCH        = 18           ; 0-7 slot A, 8-9 sfx, 10-17 slot B
 SFX_TEMPO  = 160
 
 ; DSP registers
@@ -52,12 +64,20 @@ DIR   = $5D
 ESA   = $6D
 EDL   = $7D
 
+; ch_flags bits
+F_ACTIVE = $01
+F_NOTE   = $02            ; a note is sounding (cleared at its gate)
+F_HELD   = $08            ; held note: segments are not gated
+F_UNHOLD = $10            ; the next tie is the held note's last segment
+F_RING   = $20            ; instrument rings on: gates and rests don't key off
+
 ; ---------------- direct page ----------------
 .virtual $0000
 seqp:      .res 2      ; sequence pointer of the channel being processed
 tmp0:      .res 2
 tmp1:      .res 2
 tmp2:      .res 2
+hdr:       .res 2      ; header of the playing slot
 last_seq:  .res 1
 tempo:     .res 1
 tempo_acc: .res 1
@@ -67,15 +87,29 @@ kon_mask:  .res 1
 koff_mask: .res 1
 sfx_on:    .res 1      ; bit v set: voice v is owned by a sound effect
 eon_mask:  .res 1
+non_mask:  .res 1
+flg_shadow: .res 1
+steal_mask: .res 1     ; voices the playing song lends to sound effects
 master:    .res 1      ; music master volume
 fade_spd:  .res 1
 fade_acc:  .res 1
+fade_in:   .res 1      ; nonzero: master volume is rising
 cur_voice: .res 1      ; voice number of channel being processed
 cur_dsp:   .res 1      ; voice << 4
 owned:     .res 1      ; nonzero when channel may write its voice
+set_base:  .res 1      ; 0 = slot A playing, 10 = slot B
+set_end:   .res 1
+load_set:  .res 1
+wflag:     .res 1
+sfx_slot:  .res 1
+set_tempo: .res 2      ; saved tempo per slot
+set_eon:   .res 2      ; saved echo-enable mask per slot
+sfx_voice: .res 2      ; voice used by sfx channel 0/1
+clr_pages: .res 1      ; echo buffer pages still to clear
+clr_page:  .res 1
 ch_timer:  .res NCH    ; ticks until next event
 ch_gate:   .res NCH    ; ticks until key off
-ch_flags:  .res NCH    ; bit0 active, bit1 note on
+ch_flags:  .res NCH
 .endv
 
 ; ---------------- absolute channel arrays ----------------
@@ -100,7 +134,25 @@ ch_lp_sp:   .res NCH     ; loop stack depth (0-2)
 ch_lp_lo:   .res NCH*2
 ch_lp_hi:   .res NCH*2
 ch_lp_cnt:  .res NCH*2
-ch_inst_shift: .res NCH
+ch_noise:   .res NCH     ; noise clock 0-31, $FF = off
+ch_vs_tgt:  .res NCH     ; volume slide target
+Arrays1End:
+.endv
+.virtual $1700
+ch_vib_delay: .res NCH   ; 5 ms ticks from key-on to vibrato
+ch_vib_wait: .res NCH
+ch_sl_len:  .res NCH     ; pitch slide length (5 ms ticks), 0 = none
+ch_sl_semis: .res NCH    ; pitch slide distance (signed semitones)
+ch_sl_cnt:  .res NCH
+ch_sl_lo:   .res NCH     ; pitch slide step per tick (signed 16)
+ch_sl_hi:   .res NCH
+ch_tgt_lo:  .res NCH
+ch_tgt_hi:  .res NCH
+ch_vs_cnt:  .res NCH     ; volume slide ticks left
+ch_vs_lo:   .res NCH     ; volume slide step (signed 8.8)
+ch_vs_hi:   .res NCH
+ch_vol_frac: .res NCH
+Arrays2End:
 .endv
 
 .org $0400
@@ -119,9 +171,11 @@ Start:
 -
  mov !$0200+x,a
  mov !$0300+x,a
+ mov !$1700+x,a
  inc x
  bne -
  ; DSP init
+ mov flg_shadow,#$20
  mov $f2,#FLG
  mov $f3,#$20          ; echo writes off, unmuted
  mov $f2,#KOFF
@@ -150,20 +204,17 @@ Start:
  mov $f3,#ECHO_BASE
  mov $f2,#EDL
  mov $f3,#0
- ; FIR: passthrough
- mov $f2,#$0f
- mov $f3,#$7f
- mov a,#$1f
--
- mov $f2,a
- mov $f3,#0
- clrc
- adc a,#$10
- cmp a,#$8f
- bne -
+ mov a,#0
+ call WriteFir
  mov $f2,#KOFF
  mov $f3,#0
  mov master,#$ff
+ mov steal_mask,#$c0
+ mov sfx_voice,#6
+ mov sfx_voice+1,#7
+ mov hdr,#SONG_A & $ff
+ mov hdr+1,#SONG_A >> 8
+ mov set_end,#8
  ; timer 0: 5 ms (40 x 125us)
  mov $fa,#40
  mov $f1,#$31          ; clear ports, start timer 0, IPL ROM off
@@ -198,6 +249,8 @@ MainLoop:
  bcc @nosfx
  call SfxTick
 @nosfx:
+ call FxTick
+ call EchoClearTick
  call FadeTick
  call FlushKeys
  dec ticks
@@ -226,28 +279,46 @@ Command:
  bne @c5
  mov a,$f6
  mov fade_spd,a
+ mov fade_in,#0
  bra @ack
 @c5:
  cmp a,#$05
- bne @ack
+ bne @c6
  mov a,$f6
  mov master,a
  mov fade_spd,#0
+ mov fade_in,#0
+ bra @ack
+@c6:
+ cmp a,#$06
+ bne @ack
+ call CmdResume
 @ack:
  mov a,last_seq
  mov $f4,a
  ret
 
 ; ---------------------------------------------------------------------------
-; Song upload. Length in ports 2/3 (bytes). Data arrives 3 bytes at a time.
+; Song upload. Length in ports 2/3 (bytes; p3 bit 7 = slot B). Data arrives
+; 3 bytes at a time.
 CmdLoad:
- call StopMusic
- mov a,$f6
- mov tmp1,a
+ mov load_set,#0
+ mov tmp0,#SONG_A & $ff
+ mov tmp0+1,#SONG_A >> 8
  mov a,$f7
- mov tmp1+1,a          ; tmp1 = remaining length
- mov tmp0,#SONG_BASE & $ff
- mov tmp0+1,#SONG_BASE >> 8
+ bpl +
+ mov load_set,#10
+ mov tmp0,#SONG_B & $ff
+ mov tmp0+1,#SONG_B >> 8
++
+ and a,#$7f
+ mov tmp1+1,a
+ mov a,$f6
+ mov tmp1,a            ; tmp1 = remaining length
+ ; stop the slot being replaced; silence the playing one (it keeps its place)
+ mov a,load_set
+ call StopSet
+ call SilenceMusic
  mov a,last_seq
  mov $f4,a             ; ack the command
  mov y,#0
@@ -284,46 +355,103 @@ CmdLoad:
 @done:
  mov a,tmp2
  mov last_seq,a
+ mov a,load_set
+ call Activate
  call StartSong
  ret
 
-; ---------------------------------------------------------------------------
-StopMusic:
- mov x,#0
+; A = set base (0/10): clear the active flag of its channels.
+StopSet:
+ mov x,a
+ clrc
+ adc a,#8
+ mov tmp2+1,a
 -
  mov a,ch_flags+x
  and a,#$fe
  mov ch_flags+x,a
  inc x
- cmp x,#8
+ cmp x,tmp2+1
  bne -
- mov a,sfx_on
- eor a,#$ff            ; music voices only
- mov $f2,#KOFF
- mov $f3,a
- mov koff_mask,#0
- mov kon_mask,#0
  ret
 
-; Start the song at SONG_BASE.
-; header: +0 tempo, +1 echo delay, +2 echo feedback, +3 echo volume,
-;         +4 echo FIR preset (unused), +5 reserved, +6.. 8 channel pointers
+; Key off every voice music is using (sound effects keep theirs).
+SilenceMusic:
+ mov a,sfx_on
+ eor a,#$ff
+ or a,koff_mask
+ mov koff_mask,a
+ mov a,non_mask
+ and a,sfx_on
+ mov non_mask,a
+ mov $f2,#NON
+ mov $f3,a
+ ret
+
+StopMusic:
+ mov a,set_base
+ call StopSet
+ call SilenceMusic
+ ret
+
+; A = set base (0/10): make that slot the one that plays.
+Activate:
+ push a
+ ; save the old slot's tempo and echo mask
+ mov y,#0
+ mov a,set_base
+ beq +
+ inc y
++
+ mov a,tempo
+ mov !set_tempo+y,a
+ mov a,eon_mask
+ mov !set_eon+y,a
+ pop a
+ mov set_base,a
+ clrc
+ adc a,#8
+ mov set_end,a
+ mov y,#0
+ mov hdr,#SONG_A & $ff
+ mov hdr+1,#SONG_A >> 8
+ mov a,set_base
+ beq +
+ inc y
+ mov hdr,#SONG_B & $ff
+ mov hdr+1,#SONG_B >> 8
++
+ mov a,!set_tempo+y
+ mov tempo,a
+ mov a,!set_eon+y
+ mov eon_mask,a
+ mov y,#22
+ mov a,[hdr]+y
+ mov steal_mask,a
+ call SetupEcho
+ ret
+
+; Start the song of the playing slot from its first event.
 StartSong:
- mov a,!SONG_BASE+0
+ mov y,#0
+ mov a,[hdr]+y
  mov tempo,a
  mov tempo_acc,#0
  mov master,#$ff
  mov fade_spd,#0
- call SetupEcho
- mov x,#0
+ mov fade_in,#0
+ mov eon_mask,#0
+ mov $f2,#EON
+ mov $f3,#0
+ mov x,set_base
+ mov y,#6
 @ch:
- mov a,x
- asl a
- mov y,a
- mov a,!SONG_BASE+6+y
+ mov a,[hdr]+y
  mov ch_ptr_lo+x,a
- mov a,!SONG_BASE+7+y
+ inc y
+ mov a,[hdr]+y
  mov ch_ptr_hi+x,a
+ inc y
  or a,ch_ptr_lo+x
  beq @off
  mov a,#1
@@ -336,8 +464,47 @@ StartSong:
  mov ch_flags+x,a
 @nx:
  inc x
- cmp x,#8
+ cmp x,set_end
  bne @ch
+ ret
+
+; Resume slot A where it was frozen, fading in.
+CmdResume:
+ mov a,set_base
+ beq @r                ; already playing
+ mov x,#0
+-
+ mov a,ch_flags+x
+ and a,#F_ACTIVE
+ bne @go
+ inc x
+ cmp x,#8
+ bne -
+@r:
+ ret
+@go:
+ call SilenceMusic
+ mov a,#0
+ call Activate
+ mov $f2,#EON
+ mov $f3,eon_mask
+ mov master,#0
+ mov fade_in,#1
+ mov fade_spd,#0
+ mov x,#0
+-
+ call SetChannelVoice
+ mov a,owned
+ beq +
+ mov a,ch_flags+x
+ and a,#F_ACTIVE | F_NOTE
+ cmp a,#F_ACTIVE | F_NOTE
+ bne +
+ call ProgramVoice
++
+ inc x
+ cmp x,#8
+ bne -
  ret
 
 ; X = channel. Default channel state.
@@ -346,9 +513,16 @@ ResetChannel:
  mov ch_gate+x,a
  mov !ch_transp+x,a
  mov !ch_vib_depth+x,a
+ mov !ch_vib_delay+x,a
  mov !ch_detune+x,a
  mov !ch_lp_sp+x,a
  mov !ch_inst+x,a
+ mov !ch_sl_len+x,a
+ mov !ch_sl_cnt+x,a
+ mov !ch_vs_cnt+x,a
+ mov !ch_vol_frac+x,a
+ mov a,#$ff
+ mov !ch_noise+x,a
  mov a,#24
  mov !ch_dur+x,a
  mov a,#7
@@ -359,41 +533,119 @@ ResetChannel:
  mov !ch_pan+x,a
  ret
 
+; Echo setup from the playing slot's header. The echo buffer is cleared a page
+; per 5 ms tick (EchoClearTick) with echo writes and volume off, so a new song
+; never replays the last one's echo and no command waits for the clear.
 SetupEcho:
- ; disable echo writes while reconfiguring
+ or flg_shadow,#$20    ; echo writes off while reconfiguring
  mov $f2,#FLG
- mov $f3,#$20
+ mov $f3,flg_shadow
  mov $f2,#EVOLL
  mov $f3,#0
  mov $f2,#EVOLR
  mov $f3,#0
- mov eon_mask,#0
- mov $f2,#EON
- mov $f3,#0
- mov a,!SONG_BASE+1
+ mov clr_pages,#0
+ mov y,#1
+ mov a,[hdr]+y
  beq @noecho
  mov $f2,#EDL
  mov $f3,a
- mov a,!SONG_BASE+2
- mov $f2,#EFB
- mov $f3,a
- mov a,!SONG_BASE+3
- mov $f2,#EVOLL
- mov $f3,a
- mov $f2,#EVOLR
- mov $f3,a
- mov $f2,#FLG
- mov $f3,#$00          ; echo writes on
+ asl a
+ asl a
+ asl a
+ mov clr_pages,a       ; EDL * 2 KB = EDL * 8 pages from $D000
+ mov clr_page,#ECHO_BASE
 @noecho:
+ mov $f2,#EON
+ mov $f3,eon_mask
  ret
 
+; Clear one page of the echo buffer; after the last one, start the echo.
+EchoClearTick:
+ mov a,clr_pages
+ beq @r
+ mov tmp0,#0
+ mov tmp0+1,clr_page
+ mov a,#0
+ mov y,#0
+-
+ mov [tmp0]+y,a
+ inc y
+ bne -
+ inc clr_page
+ dec clr_pages
+ bne @r
+ mov y,#4
+ mov a,[hdr]+y
+ call WriteFir
+ mov y,#2
+ mov a,[hdr]+y
+ mov $f2,#EFB
+ mov $f3,a
+ mov y,#3
+ mov a,[hdr]+y
+ mov $f2,#EVOLL
+ mov $f3,a
+ mov y,#5
+ mov a,[hdr]+y
+ mov $f2,#EVOLR
+ mov $f3,a
+ and flg_shadow,#$df   ; echo writes on
+ mov $f2,#FLG
+ mov $f3,flg_shadow
+@r:
+ ret
+
+; A = FIR preset (0-3): write the 8 echo filter coefficients.
+WriteFir:
+ and a,#3
+ asl a
+ asl a
+ asl a
+ mov y,a
+ mov a,#$0f
+-
+ mov $f2,a
+ push a
+ mov a,!FirTable+y
+ mov $f3,a
+ pop a
+ inc y
+ clrc
+ adc a,#$10
+ cmp a,#$8f
+ bne -
+ ret
+
+FirTable:
+ .db $7F, $00, $00, $00, $00, $00, $00, $00   ; 0 flat (dry slapback)
+ .db $FF, $01, $11, $29, $29, $11, $01, $FF   ; 1 soft: gentle low-pass
+ .db $01, $05, $13, $23, $23, $13, $05, $01   ; 2 hall: darker repeats
+ .db $01, $06, $14, $20, $20, $14, $06, $01   ; 3 deep: darkest, a wash
+
 ; ---------------------------------------------------------------------------
+; Sound effect: p2 = id, p3 = sfx channel (0/1). The channel takes the voice
+; it already has, else one the song lends (header +22): a silent one first.
+; When the effect ends the music note on that voice is keyed on again.
 CmdSfx:
  mov a,$f7
  and a,#1
  clrc
  adc a,#8
  mov x,a               ; logical channel 8/9
+ mov a,ch_flags+x
+ and a,#F_ACTIVE
+ bne @have
+ call AllocVoice
+ mov y,a
+ mov a,$f7
+ and a,#1
+ mov x,a
+ mov sfx_voice+x,y
+ clrc
+ adc a,#8
+ mov x,a
+@have:
  mov a,$f6
  asl a
  mov y,a
@@ -405,27 +657,69 @@ CmdSfx:
  mov a,#1
  mov ch_flags+x,a
  mov ch_timer+x,a
- ; claim the voice
- mov a,x
- setc
- sbc a,#2              ; voice 6/7
+ ; claim the voice and key off whatever music was doing on it
+ mov a,sfx_voice-8+x
  mov y,a
  mov a,!BitTable+y
+ mov tmp1,a
  or a,sfx_on
  mov sfx_on,a
- ; key off whatever music was doing on it
- mov a,!BitTable+y
- mov $f2,#KOFF
+ mov a,tmp1
+ or a,koff_mask
+ mov koff_mask,a
+ mov a,tmp1
+ eor a,#$ff
+ and a,non_mask
+ mov non_mask,a
+ mov $f2,#NON
  mov $f3,a
+ ret
+
+; -> A = voice for a new sound effect
+AllocVoice:
+ mov a,sfx_on
+ eor a,#$ff
+ and a,steal_mask
+ bne +
+ mov a,steal_mask
+ bne +
+ mov a,#$c0
++
+ mov tmp1,a            ; candidates
+ mov y,#7
+@p1:
+ mov a,!BitTable+y
+ and a,tmp1
+ beq @n1
+ mov a,y
+ clrc
+ adc a,set_base
+ mov x,a
+ mov a,ch_flags+x
+ and a,#F_NOTE
+ beq @found
+@n1:
+ dec y
+ bpl @p1
+ mov y,#7
+@p2:
+ mov a,!BitTable+y
+ and a,tmp1
+ bne @found
+ dec y
+ bpl @p2
+ mov y,#7
+@found:
+ mov a,y
  ret
 
 ; ---------------------------------------------------------------------------
 MusicTick:
- mov x,#0
+ mov x,set_base
 -
  call ProcessChannel
  inc x
- cmp x,#8
+ cmp x,set_end
  bne -
  ret
 
@@ -436,7 +730,33 @@ SfxTick:
  call ProcessChannel
  ret
 
+; Every 5 ms: vibrato and pitch slides (fixed rate, whatever the tempo).
+FxTick:
+ mov x,set_base
+-
+ call Effects
+ inc x
+ cmp x,set_end
+ bne -
+ mov x,#8
+ call Effects
+ mov x,#9
+ call Effects
+ ret
+
 FadeTick:
+ mov a,fade_in
+ beq @out
+ mov a,master
+ clrc
+ adc a,#3
+ bcc +
+ mov a,#$ff
+ mov fade_in,#0
++
+ mov master,a
+ bra @refresh
+@out:
  mov a,fade_spd
  beq @done
  mov a,fade_acc
@@ -447,16 +767,19 @@ FadeTick:
  mov a,master
  beq @stop
  dec master
- ; refresh volumes of active music channels
- mov x,#0
+@refresh:
+ mov x,set_base
 -
+ mov a,ch_flags+x
+ and a,#F_ACTIVE
+ beq +
  call SetChannelVoice
  mov a,owned
  beq +
  call WriteVolume
 +
  inc x
- cmp x,#8
+ cmp x,set_end
  bne -
 @done:
  ret
@@ -490,11 +813,15 @@ SetChannelVoice:
  mov a,x
  cmp a,#8
  bcc @music
- setc
- sbc a,#2
+ cmp a,#10
+ bcs @slotb
+ mov a,sfx_voice-8+x
  mov cur_voice,a
  mov owned,#1
  bra @dsp
+@slotb:
+ setc
+ sbc a,#10
 @music:
  mov cur_voice,a
  mov y,a
@@ -512,11 +839,33 @@ SetChannelVoice:
 ; ---------------------------------------------------------------------------
 ProcessChannel:
  mov a,ch_flags+x
- and a,#1
+ and a,#F_ACTIVE
  bne @active
  ret
 @active:
  call SetChannelVoice
+ ; volume slide (per music tick)
+ mov a,!ch_vs_cnt+x
+ beq @novs
+ dec a
+ mov !ch_vs_cnt+x,a
+ bne @vstep
+ mov a,!ch_vs_tgt+x
+ mov !ch_vol+x,a
+ bra @vwrite
+@vstep:
+ mov a,!ch_vol_frac+x
+ clrc
+ adc a,!ch_vs_lo+x
+ mov !ch_vol_frac+x,a
+ mov a,!ch_vol+x
+ adc a,!ch_vs_hi+x
+ mov !ch_vol+x,a
+@vwrite:
+ mov a,owned
+ beq @novs
+ call WriteVolume
+@novs:
  ; gate countdown
  mov a,ch_gate+x
  beq @nogate
@@ -526,7 +875,7 @@ ProcessChannel:
 @nogate:
  dec ch_timer+x
  beq @events
- jmp Effects
+ ret
 @events:
  mov a,ch_ptr_lo+x
  mov seqp,a
@@ -573,7 +922,8 @@ EventLoop:
 CmdTable:
  .dw CmdInst, CmdVol, CmdPan, CmdTempo, CmdLoopStart, CmdLoopEnd, CmdJump
  .dw CmdCall, CmdReturn, CmdVibrato, CmdVibOff, CmdTranspose, CmdQuant, CmdEcho
- .dw CmdEchoParams, CmdDetune, EndTrack, CmdHold, CmdUnhold
+ .dw CmdEchoParams, CmdDetune, EndTrack, CmdHold, CmdUnhold, CmdVolSlide
+ .dw CmdPitchSlide, CmdNoise
 CmdTableEnd:
 
 Fetch:
@@ -596,6 +946,8 @@ CmdInst:                ; $E2 ii
 CmdVol:                 ; $E3 vv
  call Fetch
  mov !ch_vol+x,a
+ mov a,#0
+ mov !ch_vs_cnt+x,a
  mov a,owned
  beq +
  call WriteVolume
@@ -686,11 +1038,13 @@ CmdReturn:              ; $EA
  mov a,!ch_ret_hi+x
  mov seqp+1,a
  jmp EventLoop
-CmdVibrato:             ; $EB depth rate
+CmdVibrato:             ; $EB depth rate delay (rate per 5 ms, delay in 5 ms ticks)
  call Fetch
  mov !ch_vib_depth+x,a
  call Fetch
  mov !ch_vib_rate+x,a
+ call Fetch
+ mov !ch_vib_delay+x,a
  jmp EventLoop
 CmdVibOff:              ; $EC
  mov a,#0
@@ -739,21 +1093,113 @@ CmdDetune:              ; $F1 dd (signed pitch offset)
  call Fetch
  mov !ch_detune+x,a
  jmp EventLoop
+CmdVolSlide:            ; $F5 target ticks: slide volume to target over ticks
+ call Fetch
+ mov !ch_vs_tgt+x,a
+ call Fetch
+ mov !ch_vs_cnt+x,a
+ mov tmp2,a            ; ticks
+ mov a,#0
+ mov !ch_vol_frac+x,a
+ mov a,!ch_vs_tgt+x
+ setc
+ sbc a,!ch_vol+x       ; delta (signed, volumes are 0-127)
+ mov tmp2+1,a
+ bpl +
+ eor a,#$ff
+ inc a
++
+ call Div8             ; a = |delta| -> tmp1 = |delta| * 256 / ticks
+ mov a,tmp2+1
+ bpl +
+ call NegTmp1
++
+ mov a,tmp1
+ mov !ch_vs_lo+x,a
+ mov a,tmp1+1
+ mov !ch_vs_hi+x,a
+ jmp EventLoop
+CmdPitchSlide:          ; $F6 len semis: every following note glides by semis over len 5 ms ticks
+ call Fetch
+ mov !ch_sl_len+x,a
+ call Fetch
+ mov !ch_sl_semis+x,a
+ jmp EventLoop
+CmdNoise:               ; $F7 clock (0-31) or $FF: following notes use the noise generator
+ call Fetch
+ mov !ch_noise+x,a
+ jmp EventLoop
+
+; A = high byte, tmp2 = divisor -> tmp1 = (A * 256) / tmp2 (16-bit). Keeps X.
+Div8:
+ push x
+ mov x,tmp2
+ mov y,#0
+ div ya,x              ; a = quotient high, y = remainder
+ mov tmp1+1,a
+ mov a,#0
+ div ya,x              ; (rem * 256) / div: quotient < 256
+ mov tmp1,a
+ pop x
+ ret
+
+; tmp1 = 16-bit A * 256... ; negate tmp1
+NegTmp1:
+ mov a,#0
+ setc
+ sbc a,tmp1
+ mov tmp1,a
+ mov a,#0
+ sbc a,tmp1+1
+ mov tmp1+1,a
+ ret
 
 EndTrack:
  mov a,ch_flags+x
  and a,#$fe
  mov ch_flags+x,a
+ mov a,x
+ cmp a,#8
+ bcc @music
+ cmp a,#10
+ bcc @sfx
+@music:
  call KeyOff
- cmp x,#8
- bcc @ret
- ; release sfx voice back to music
+ ret
+@sfx:
+ ; key off (a ringing effect rings out), give the voice back to music
+ mov a,ch_flags+x
+ and a,#F_RING
+ bne +
+ call ForceKeyOff
++
  mov y,cur_voice
  mov a,!BitTable+y
  eor a,#$ff
+ mov tmp1,a
  and a,sfx_on
  mov sfx_on,a
-@ret:
+ mov a,tmp1
+ and a,non_mask
+ mov non_mask,a
+ mov $f2,#NON
+ mov $f3,a
+ ; key the music note on that voice again if it is still sounding
+ push x
+ mov a,cur_voice
+ clrc
+ adc a,set_base
+ mov x,a
+ call SetChannelVoice
+ mov a,owned
+ beq @skip
+ mov a,ch_flags+x
+ and a,#F_ACTIVE | F_NOTE
+ cmp a,#F_ACTIVE | F_NOTE
+ bne @skip
+ call ProgramVoice
+@skip:
+ pop x
  ret
 
 ; note: A = $80-$DF
@@ -772,30 +1218,52 @@ Note:
  clrc
  adc a,!ch_transp+x
  and a,#$7f
+ mov tmp2,a            ; pitch table index
  asl a
  mov y,a
  mov a,!PitchTable+y
  mov !ch_pitch_lo+x,a
  mov a,!PitchTable+1+y
  mov !ch_pitch_hi+x,a
- mov a,#0
+ ; ring flag from the instrument
+ mov a,ch_flags+x
+ and a,#$ff ^ F_RING
+ mov tmp1,a
+ mov y,#5
+ mov a,[tmp0]+y
+ and a,#1
+ beq +
+ mov a,#F_RING
++
+ or a,tmp1
+ or a,#F_NOTE
+ mov ch_flags+x,a
+ ; vibrato restarts at its zero crossing after the delay
+ mov a,#64
  mov !ch_vib_phase+x,a
- ; gate = dur * quant / 8 (min 1); a held note (bit 3, tied on) never gates
+ mov a,!ch_vib_delay+x
+ mov !ch_vib_wait+x,a
+ ; pitch slide
+ mov a,!ch_sl_len+x
+ beq +
+ call StartSlide
++
+ ; gate = dur * quant / 8 (min 1); a held note never gates
  call CalcGate
  mov a,ch_flags+x
- and a,#8
+ and a,#F_HELD
  beq +
  mov a,#0
  mov ch_gate+x,a
 +
- mov a,ch_flags+x
- or a,#2
- mov ch_flags+x,a
  mov a,owned
- bne +
+ bne ProgramVoice
  ret
-+
- ; program voice: srcn, adsr, gain
+
+; Program the voice from the channel's instrument, volume and pitch; key on.
+ProgramVoice:
+ mov a,!ch_inst+x
+ call InstAddr
  mov y,#0
  mov a,cur_dsp
  or a,#DSP_SRCN
@@ -816,10 +1284,82 @@ Note:
  mov $f3,a             ; GAIN
  call WriteVolume
  call WritePitch
+ ; noise generator
  mov y,cur_voice
  mov a,!BitTable+y
+ mov tmp1,a
+ mov a,!ch_noise+x
+ bmi @nonoise
+ and flg_shadow,#$e0
+ or a,flg_shadow
+ mov flg_shadow,a
+ mov $f2,#FLG
+ mov $f3,a
+ mov a,non_mask
+ or a,tmp1
+ bra @wnon
+@nonoise:
+ mov a,tmp1
+ eor a,#$ff
+ and a,non_mask
+@wnon:
+ mov non_mask,a
+ mov $f2,#NON
+ mov $f3,a
+ mov a,tmp1
  or a,kon_mask
  mov kon_mask,a
+ ret
+
+; tmp2 = pitch table index of the note. Glide from it by ch_sl_semis.
+StartSlide:
+ mov a,tmp2
+ clrc
+ adc a,!ch_sl_semis+x
+ and a,#$7f
+ asl a
+ mov y,a
+ mov a,!PitchTable+y
+ mov !ch_tgt_lo+x,a
+ mov a,!PitchTable+1+y
+ mov !ch_tgt_hi+x,a
+ ; delta = target - start
+ mov a,!ch_tgt_lo+x
+ setc
+ sbc a,!ch_pitch_lo+x
+ mov tmp1,a
+ mov a,!ch_tgt_hi+x
+ sbc a,!ch_pitch_hi+x
+ mov tmp1+1,a
+ push psw
+ bpl +
+ call NegTmp1
++
+ ; step = |delta| / len (16 by 8)
+ mov a,!ch_sl_len+x
+ mov !ch_sl_cnt+x,a
+ push x
+ mov x,a
+ mov a,tmp1+1
+ mov y,#0
+ div ya,x
+ mov tmp0+1,a
+ mov a,tmp1
+ div ya,x
+ mov tmp0,a
+ pop x
+ mov a,tmp0
+ mov tmp1,a
+ mov a,tmp0+1
+ mov tmp1+1,a
+ pop psw
+ bpl +
+ call NegTmp1
++
+ mov a,tmp1
+ mov !ch_sl_lo+x,a
+ mov a,tmp1+1
+ mov !ch_sl_hi+x,a
  ret
 
 Rest:
@@ -832,13 +1372,13 @@ Rest:
 Tie:
  call SavePtrAndTimer
  mov a,ch_flags+x
- and a,#8
+ and a,#F_HELD
  bne @held               ; still held: no gate, the voice sustains
  mov a,ch_flags+x
- and a,#$10
+ and a,#F_UNHOLD
  beq @legacy
  mov a,ch_flags+x        ; the last segment of a held note: gate it now
- and a,#$ef
+ and a,#$ff ^ F_UNHOLD
  mov ch_flags+x,a
  call CalcGate
  ret
@@ -876,13 +1416,13 @@ CalcGate:
 
 CmdHold:                ; $F3: the next note is tied on: don't gate it
  mov a,ch_flags+x
- or a,#8
+ or a,#F_HELD
  mov ch_flags+x,a
  jmp EventLoop
 CmdUnhold:              ; $F4: the next tie is the note's last segment: gate it
  mov a,ch_flags+x
- and a,#$f7
- or a,#$10
+ and a,#$ff ^ F_HELD
+ or a,#F_UNHOLD
  mov ch_flags+x,a
  jmp EventLoop
 
@@ -904,28 +1444,39 @@ InstAddr:
  mov tmp0+1,a
  ret
 
+; The note ends (gate, rest, end of track). Ringing instruments keep sounding.
 KeyOff:
+ mov a,ch_flags+x
+ and a,#$ff ^ F_NOTE
+ mov ch_flags+x,a
+ and a,#F_RING
+ bne KeyOffR
+ForceKeyOff:
  mov a,owned
- beq @r
+ beq KeyOffR
  mov y,cur_voice
  mov a,!BitTable+y
  or a,koff_mask
  mov koff_mask,a
- mov a,ch_flags+x
- and a,#$fd
- mov ch_flags+x,a
-@r:
+KeyOffR:
  ret
 
 ; volume: eff = vol * master / 256 (music) ; L = eff * panL[pan] / 256 ...
 WriteVolume:
+ mov a,x
+ cmp a,#8
+ bcc @music
+ cmp a,#10
+ bcc @sfx
+@music:
  mov a,!ch_vol+x
- cmp x,#8
- bcs @nomaster
  mov y,master
  mul ya
  mov a,y
-@nomaster:
+ bra @pan
+@sfx:
+ mov a,!ch_vol+x
+@pan:
  mov tmp1,a
  mov a,!ch_pan+x
  mov y,a
@@ -970,15 +1521,50 @@ WritePitchOfs:
  mov $f3,y
  ret
 
-; per-tick effects: vibrato
+; per-5 ms effects: pitch slide, then vibrato
 Effects:
+ mov a,ch_flags+x
+ and a,#F_ACTIVE | F_NOTE
+ cmp a,#F_ACTIVE | F_NOTE
+ bne @r
+ call SetChannelVoice
  mov a,owned
  beq @r
+ mov wflag,#0
+ mov a,!ch_sl_cnt+x
+ beq @noslide
+ dec a
+ mov !ch_sl_cnt+x,a
+ bne @step
+ mov a,!ch_tgt_lo+x
+ mov !ch_pitch_lo+x,a
+ mov a,!ch_tgt_hi+x
+ mov !ch_pitch_hi+x,a
+ bra @slid
+@step:
+ mov a,!ch_pitch_lo+x
+ clrc
+ adc a,!ch_sl_lo+x
+ mov !ch_pitch_lo+x,a
+ mov a,!ch_pitch_hi+x
+ adc a,!ch_sl_hi+x
+ mov !ch_pitch_hi+x,a
+@slid:
+ mov wflag,#1
+@noslide:
  mov a,!ch_vib_depth+x
+ beq @novib
+ mov a,!ch_vib_wait+x
+ beq @vib
+ dec a
+ mov !ch_vib_wait+x,a
+@novib:
+ mov a,wflag
  beq @r
- mov a,ch_flags+x
- and a,#2
- beq @r
+ call WritePitch
+@r:
+ ret
+@vib:
  mov a,!ch_vib_phase+x
  clrc
  adc a,!ch_vib_rate+x
@@ -989,14 +1575,20 @@ Effects:
 +
  setc
  sbc a,#64             ; -64..63
- mov tmp2,a            ; signed tri
- ; amp = (pitch_hi * depth) >> 4
+ push a                ; signed tri
+ ; amp = pitch * depth / 4096 (max 255)
+ mov a,!ch_pitch_lo+x
+ mov y,a
+ mov a,!ch_vib_depth+x
+ mul ya
+ mov tmp1,y
+ mov tmp1+1,#0
  mov a,!ch_pitch_hi+x
  mov y,a
  mov a,!ch_vib_depth+x
  mul ya
- mov tmp1,a
- mov tmp1+1,y
+ addw ya,tmp1
+ movw tmp1,ya
  lsr tmp1+1
  ror tmp1
  lsr tmp1+1
@@ -1005,8 +1597,13 @@ Effects:
  ror tmp1
  lsr tmp1+1
  ror tmp1
+ mov a,tmp1+1
+ beq +
+ mov tmp1,#$ff
++
  ; |tri| * amp >> 6
- mov a,tmp2
+ pop a
+ mov tmp2,a
  bpl +
  eor a,#$ff
  inc a
@@ -1022,19 +1619,10 @@ Effects:
  dec a
  bne -
  mov a,tmp2
- bpl @pos
- ; negate tmp1
- mov a,#0
- setc
- sbc a,tmp1
- mov tmp1,a
- mov a,#0
- sbc a,tmp1+1
- mov tmp1+1,a
-@pos:
- call WritePitchOfs
-@r:
- ret
+ bpl +
+ call NegTmp1
++
+ jmp WritePitchOfs
 
 BitTable:
  .db $01, $02, $04, $08, $10, $20, $40, $80
@@ -1043,3 +1631,5 @@ BitTable:
 
 DriverEnd:
 .assert DriverEnd <= DIR_ADDR, "driver code too large"
+.assert Arrays1End <= $0400, "channel arrays (part 1) overflow"
+.assert Arrays2End <= $1800, "channel arrays (part 2) overflow"

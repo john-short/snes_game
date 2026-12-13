@@ -85,13 +85,19 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
    Use `#def` macros for repeated figures and `L` for the loop point. Every channel must loop at the same length.
 2. It becomes `SONG_<NAME>` automatically. Set it as a map's `music=`, or play it with `music <name>` in a script.
-3. Measure it: `python3 tools/audio/song_report.py <name>` (levels, silence, intro). Aim for field songs near -18 dBFS and
-   fights about 5 dB louder; give field songs an intro and B/C sections (loops of 1-2 min). WAVs: `--wav DIR`.
+3. Measure it: `python3 tools/audio/song_report.py --spec build/spec <name>`. Aim for field songs near -19 dBFS and
+   fights 2-4 dB louder with peaks under -1.5 dBFS (SFX need room); no `dips`; width 0.25+; give field songs an
+   intro and B/C sections (loops of 1-2 min). WAVs: `--wav DIR`.
+   Battle-type songs (fights, victory, game over) need `#slot battle`. Sustained parts (pads, strings, choir,
+   organ, drones) use `q8`, or they go silent for the last eighth of every note. Vibrato is `V depth,rate,delay`
+   in 5 ms ticks: about `V40,7,32` (5.5 Hz, +-17 cents, after 160 ms).
+   Name the channels SFX may borrow with `#sfxvoices` when the song uses more than six: never the melody.
+   Before it goes in, compare its melody against famous game themes (review C1 found a copied fanfare).
 4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
-4. Songs must fit in ARAM `$A000-$BFFF` (8 KB each).
+5. Songs must fit their slot: 3 KB for field songs, 2.5 KB for `#slot battle` (mml.py checks).
 
 ## A sound effect
-Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play on voices 7 and 8 at a fixed tempo and can't loop. Use them with `sfx name` or `SFX_NAME`.
+Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`.
 
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).

@@ -84,13 +84,14 @@ def battle():
                 print(f'    turn: mira {h}/{mh} enemies {[d.r16("b_hp", 8 + 2 * i) for i in range(4)]} '
                       f'tonics {d.r8("inventory", S["ITEM_TONIC"])}')
             lp = d.r16('b_lp', 0)
-            if h * 100 < mh * 40 and lp >= 4 and lv() >= 3:
+            heal_at = 55 if n.map_name().startswith('gull') else 40   # no inn down there
+            if h * 100 < mh * heal_at and lp >= 4 and lv() >= 3:
                 command(1)                 # Arts
                 d.tap('down', after=12)    # Mend
                 d.tap('a', after=24)
                 d.tap('a', after=24)       # on Mira
                 stats['mend'] = stats.get('mend', 0) + 1
-            elif h * 100 < mh * 40 and d.r8('inventory', S['ITEM_TONIC']) > 0:
+            elif h * 100 < mh * heal_at and d.r8('inventory', S['ITEM_TONIC']) > 0:
                 command(2)                 # Item
                 d.tap('a', after=24)       # Tonic (first item)
                 d.tap('a', after=24)       # on Mira
@@ -137,7 +138,11 @@ def step(dn, *a, **k):
     r = orig_step(dn, *a, **k)
     if d.r8('spc_song') in FIGHT_SONGS:
         battle()
-        if CAREFUL[0] and (low(72 if n.map_name().startswith('gull') else 45) or d.r16('b_lp', 0) < 4):
+        # retreat to heal: HP, or LP for Mend (the field copy in chars+10; b_lp is the battle's)
+        # (keep one Mend in hand in the cave: the walk back to a shrine has fights too)
+        cave = n.map_name().startswith('gull')
+        if CAREFUL[0] and (low(72 if cave else 45) or d.r16('b_lp', 0) < 4
+                           or d.r16('chars', 10) < (8 if cave else 4)):
             raise Retreat()
     return r
 
@@ -255,8 +260,10 @@ snap('gull 1')
 g1 = n.grid('gull_1')
 t0 = time.time()
 while lv() < 4 and time.time() - t0 < 1500:
-    go(15, 9, careful=True) and go(24, 12, careful=True) and go(15, 9, careful=True)
-    if low(72):
+    # RNG drifts with any timing change (audio included): heal whenever a careful
+    # go() gave up after a costly fight, not only at the end of a full lap
+    lap = go(15, 9, careful=True) and go(24, 12, careful=True) and go(15, 9, careful=True)
+    if not lap or low(72):
         warp_to(4, 3, 'lh_base'); go(9, 10); shrine('up'); warp_to(3, 8, 'gull_1')
 print(f'floor 1 done: lv {lv()}')
 if low(80) or d.r16('chars', 10) < 10:          # HP or LP short: one more shrine visit

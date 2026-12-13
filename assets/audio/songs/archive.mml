@@ -5,9 +5,9 @@
 ; reading room: C major, the flute finds the tune), C 8 (the gears: marimba in
 ; sixteenths over D minor and a B-flat, flute fragments, E back to A). ~101 s.
 #tempo 76
-#echo 5 64 40
+#echo 5 64 40 36 2
 #ch 1
-@flute v72 p12 o5 l8 E1 V12,5
+@flute v72 p13 o5 l8 E1 V31,7,32
 r1 r1
 L
 e4. d c4 < b4 > | c2 < a2 | r4 a > c e d c4 | < b1 > |
@@ -18,7 +18,7 @@ g4. e c4 e4 | d2 g2 | > c4. < b a4 > c4 < | b1 |
 a4. g f4 a4 | g2 e2 | f4. e d4 a4 | g+1 |
 r2 d e f4 | r1 | r2 d e d4 | r1 | r2 f e d4 | g+2 r2 | a4. g+ a4 > c4 < | < b1 > |
 #ch 2
-@marimba v52 p8 o4 l8 E1
+@marimba v52 p7 o4 l8 E1
 a > e < a > e < a > e < a > e <
 a > e < a > e < a > e < a > e <
 L
@@ -39,7 +39,7 @@ r1 r1
 L
 [ c r c r ]32
 #ch 4
-@strings v38 p15 o4 l1 E1
+@strings q8 v38 p18 o4 l1 E1
 r r
 L
 c c c c a a b b
@@ -47,7 +47,7 @@ c c a a b b b b
 e d c < b > c e f g+
 f f f f f e f e
 #ch 5
-@strings v32 p5 o4 l1 E1
+@strings q8 v32 p2 o4 l1 E1
 r r
 L
 e e f f f f g+ g+
@@ -55,7 +55,7 @@ e e f f f f e e
 g g e e a g a b
 a a b- b- a g+ a g+
 #ch 6
-@cello v66 p9 o2 l1
+@cello q8 v66 p8 o2 l1
 r r
 L
 a a f f d d e e

@@ -5,7 +5,7 @@
 ; flute answers above in the second half), C 8 (G and A, the open sky, a
 ; D-major lift that falls back into D minor). ~90 s loop.
 #tempo 80
-#echo 4 44 34
+#echo 4 44 34 30 1
 #def AD < a > d f a f d
 #def AC < g > c e g e c
 #def AG < g b > d g d < b >
@@ -15,7 +15,7 @@
 #def AM < g a+ > d g d < a+ >
 #def AJ < a > d f+ a f+ d
 #ch 1
-@flute v86 p10 o5 l4 E1 V16,6
+@flute v86 p10 o5 l4 E1 V42,7,32
 r2. r2.
 L
 a2 > d4 < | > c2 < g4 | b2 a8 g8 | a2. |
@@ -26,7 +26,7 @@ r2. r2. r2. r2. r2. r2. r2. r2.
 v70 f2 b-4 | a2. | g4 a b- | a2. | b-4 a g | e2 c+4 | d4 e f | d2. |
 v80 b2 > d4 < | > d2 < b4 | > c+2 e4 < | a2. | b-4 > d f < | > e2 c4 < | > f+2 d4 < | > e2. < | v86
 #ch 2
-@guitar v62 p13 o4 l8 E1
+@guitar v62 p15 o4 l8 E1
 {AD} {AD}
 L
 {AD} {AC} {AG} {AD} {AD} {AF} {AC} {AA}
@@ -35,28 +35,28 @@ L
 {AB} {AF} {AM} {AD} {AM} {AA} {AD} {AD}
 {AG} {AG} {AA} {AA} {AB} {AC} {AJ} {AA}
 #ch 3
-@cello v72 p8 o3 l2.
+@cello q8 v72 p7 o3 l2.
 d d
 L
 d c < g > d d f c < a > < a+ > f c d < g > d c < a >
 < a+ > f < g > d < a+ > c f < a > < a+ > f < g > d < g a > d d
 < g g a a a+ > c d < a >
 #ch 4
-@strings v32 p5 o4 l2. E1
+@strings q8 v32 p2 o4 l2. E1
 r r
 L
 f e d f f a g e f a g f g f e e
 f f g f f e f e f f g f g e f f
 b b > c+ c+ d e f+ e <
 #ch 5
-@harp v44 p15 o5 l8 E1
+@harp v44 p18 o5 l8 E1
 r2. r2.
 L
 [ r4 a > d a4 < r2. ]8
 [ r4 d f a4 r2. ]8
 [ r4 a > d a4 < r2. ]4
 #ch 6
-@cello v86 p12 o3 l4 E1
+@cello q8 v86 p13 o3 l4 E1
 r2. r2.
 L
 r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2.

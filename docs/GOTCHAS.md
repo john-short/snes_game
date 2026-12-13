@@ -81,7 +81,16 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
-- Songs over 8 KB collide with the echo buffer at `$C000`.
+- Song slots are 3 KB (field) and 2.5 KB (battle); the echo buffer is `$D000-$FFFF`, so echo delay is at most 6
+  (mml.py enforces both). The SPC image is over 32 KB: it spans ROM banks `$A0-$A1`, songs start at `$A2`.
+- The driver's ARAM constants live in two places: `driver.asm` and `soundbank.py`. Change both.
+- Sustained parts need `q8`. The default `q7` keys off at 7/8 of every note: whole-note pads went silent
+  12 % of the time (review M1). `song_report.py` lists such holes as `dips`.
+- SFX borrow the voices in the song's `#sfxvoices` (default: two unused channels, else 7 and 8). In a song that
+  uses all eight channels, name two that can drop out for a moment, never the melody (boss: 6 and 8).
+- Any change to audio timing (song length, driver work per command) shifts frame timing, so the RNG stream and
+  every scripted fight change. The play_ch scripts must survive bad luck: heal before marginal fights, retreat
+  on low HP or LP. Don't tune them to one lucky stream.
 - A `#def` macro must contain as many `>` as `<` (mml.py now fails otherwise). flats' `AG` arpeggio once dropped the guitar an octave each time it played.
 - A note's explicit length (`d8`) does not change the default; only `l8` does. A line like `d8 d d` is an eighth then two `l` notes.
 - The channel-drift error reports lengths in whole notes ("bars" of 4/4): a 3/4 song of 48 bars shows as 36.

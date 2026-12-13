@@ -1,25 +1,44 @@
 #!/usr/bin/env python3
 """Render songs through the emulator and measure them (we can't listen).
 
-    python3 tools/audio/song_report.py [--secs 120] [--wav DIR] abbey crypt ...
+    python3 tools/audio/song_report.py [--secs 120] [--wav DIR] [--spec DIR] abbey crypt ...
+    python3 tools/audio/song_report.py --sfx [--wav DIR] [--spec DIR]     (every SFX in a row)
 
-Patches the title screen's `lda #SONG_TITLE` to play each song, renders it,
-and prints loudness (RMS, dBFS), the longest near-silent stretch and the
-loudness per 4 s window. Use it after writing or changing a song: look for
-dead air (silence inside a phrase) and for big level jumps between songs that
-follow each other in play (field -> battle should be about +4-6 dB).
-Needs a fresh `python3 tools/build.py`.
+Patches the title screen's `lda #SONG_TITLE` to play each song, renders it and
+prints, per song:
+  dBFS / peak    RMS and peak level. Peaks above -1 dBFS leave no room for SFX.
+  cent, >3k      spectral centroid (Hz) and % of energy above 3 kHz: the
+                 brightness. Audio review r1 found 200-1,100 Hz and ~0 %; SNES
+                 RPG field songs sit around 1.5-3 kHz.
+  width          side/mid RMS: 0 = mono. Aim for 0.3+.
+  dips           200 ms+ stretches more than 8 dB under the 2 s median around them:
+                 the "every note goes silent for its last eighth" bug (review M1).
+                 Anything listed is a hole in the music; times are printed.
+  per 4s         loudness per 4 s window (x100 RMS).
+--spec writes a spectrogram PNG per song (PIL only). Needs a fresh build.
 """
 import argparse, json, math, os, re, struct, sys
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'emu'))
+RATE = 32000          # samples per second of APU time (the core labels its stream 32040)
 
 
 def song_ids():
     ids = {}
     for line in open(os.path.join(ROOT, 'build', 'audio', 'audio.inc')):
         m = re.match(r'SONG_(\w+) = (\d+)', line)
+        if m:
+            ids[m.group(1).lower()] = int(m.group(2))
+    return ids
+
+
+def sfx_ids():
+    ids = {}
+    for line in open(os.path.join(ROOT, 'build', 'audio', 'audio.inc')):
+        m = re.match(r'SFX_(\w+) = (\d+)', line)
         if m:
             ids[m.group(1).lower()] = int(m.group(2))
     return ids
@@ -34,24 +53,84 @@ def title_patch_offset(rom, ids):
     return off + 1
 
 
-def measure(pcm, rate=32040):
+def to_array(pcm):
     n = len(pcm) // 4
-    samples = struct.unpack(f'<{n * 2}h', pcm[:n * 4])
-    mono = [(samples[2 * i] + samples[2 * i + 1]) / 2 for i in range(n)]
-    def rms(a):
-        return math.sqrt(sum(x * x for x in a) / max(1, len(a)))
-    first = next((i for i, x in enumerate(mono) if abs(x) > 200), n)
-    body = mono[first:]
-    half = rate // 2
-    blocks = [rms(body[i:i + half]) for i in range(0, len(body) - half, half)]
-    quiet = best = 0
-    for b in blocks:
-        quiet = quiet + 1 if b < 150 else 0
-        best = max(best, quiet)
-    total = rms(body)
-    win = [rms(body[i:i + rate * 4]) for i in range(0, len(body) - rate * 4, rate * 4)]
-    return dict(rms=total, db=20 * math.log10(max(total, 1) / 32768), intro=first / rate,
-                silence=best / 2, windows=win)
+    return np.frombuffer(pcm[:n * 4], dtype='<i2').reshape(-1, 2).astype(np.float64) / 32768
+
+
+def measure(x, rate=RATE):
+    m = x.mean(1)
+    s = (x[:, 0] - x[:, 1]) / 2
+    nz = np.nonzero(np.abs(m) > 200 / 32768)[0]
+    first = int(nz[0]) if len(nz) else len(m)
+    body, side = m[first:], s[first:]
+    if len(body) < rate:
+        return None
+    rms = math.sqrt((body ** 2).mean())
+    peak = np.abs(x[first:]).max()
+    seg = body[:rate * 60]
+    F = np.abs(np.fft.rfft(seg * np.hanning(len(seg)))) ** 2
+    f = np.fft.rfftfreq(len(seg), 1 / rate)
+    cent = (F * f).sum() / F.sum()
+    hi3 = F[f > 3000].sum() / F.sum() * 100
+    width = math.sqrt((side ** 2).mean() / max(1e-12, (body ** 2).mean()))
+    hop = rate // 10
+    r = np.array([math.sqrt((body[i:i + hop] ** 2).mean()) for i in range(0, len(body) - hop, hop)])
+    rdb = 20 * np.log10(np.maximum(r, 1e-5))
+    dips = []
+    low = [rdb[i] < np.median(rdb[max(0, i - 10):i + 10]) - 8 and rdb[i] < 20 * math.log10(rms) - 6
+           for i in range(len(rdb))]
+    for i in range(1, len(low)):
+        if low[i] and low[i - 1]:              # 200 ms or more: a hole, not a phrase breath
+            t = round((first + (i - 1) * hop) / rate, 1)
+            if not dips or t - dips[-1] > 0.5:
+                dips.append(t)
+    win = [math.sqrt((body[i:i + rate * 4] ** 2).mean()) * 32768
+           for i in range(0, len(body) - rate * 4, rate * 4)]
+    return dict(db=20 * math.log10(max(rms, 1e-9)), peak=20 * math.log10(max(peak, 1e-9)),
+                intro=first / rate, cent=cent, hi3=hi3, width=width, dips=dips, windows=win)
+
+
+def spectrogram_png(x, path, title, rate=RATE, secs=60):
+    from PIL import Image, ImageDraw
+    m = x.mean(1)[:rate * secs]
+    n, hopn = 2048, 512
+    cols = max(1, (len(m) - n) // hopn)
+    w = np.hanning(n)
+    f = np.fft.rfftfreq(n, 1 / rate)
+    # log frequency rows 40 Hz .. 16 kHz
+    H = 256
+    edges = np.geomspace(40, 16000, H + 1)
+    idx = [np.nonzero((f >= edges[i]) & (f < edges[i + 1]))[0] for i in range(H)]
+    img = np.zeros((H, cols))
+    for c in range(cols):
+        S = np.abs(np.fft.rfft(m[c * hopn:c * hopn + n] * w)) ** 2 * (4 / w.sum() ** 2) + 1e-14
+        for r in range(H):
+            ii = idx[r]
+            v = S[ii].mean() if len(ii) else S[np.searchsorted(f, edges[r])]
+            img[H - 1 - r, c] = 10 * math.log10(v)
+    img = np.clip((img + 100) / 85, 0, 1)    # -100 .. -15 dBFS per bin
+    rgb = np.stack([np.clip(img * 2.2 - 0.3, 0, 1), np.clip(img * 1.6 - 0.6, 0, 1), np.clip(img * 0.9 + 0.1 - img ** 3, 0, 1)], -1)
+    im = Image.fromarray((rgb * 255).astype(np.uint8)).resize((min(1200, cols), H * 2))
+    canvas = Image.new('RGB', (im.width + 40, im.height + 18), (0, 0, 0))
+    canvas.paste(im, (40, 18))
+    d = ImageDraw.Draw(canvas)
+    d.text((42, 2), title, fill=(255, 255, 255))
+    for hz in (100, 500, 1000, 3000, 8000):
+        y = 18 + int((1 - math.log(hz / 40) / math.log(16000 / 40)) * im.height)
+        d.text((2, y - 5), f'{hz // 1000}k' if hz >= 1000 else str(hz), fill=(180, 180, 180))
+    canvas.save(path)
+
+
+def render(rom, off, value, secs):
+    from emu import Emulator
+    b = bytearray(rom)
+    b[off] = value
+    tmp = '/tmp/song_report.sfc'
+    open(tmp, 'wb').write(b)
+    e = Emulator(tmp)
+    e.run(60 * secs)
+    return e
 
 
 def main():
@@ -59,26 +138,111 @@ def main():
     ap.add_argument('songs', nargs='*')
     ap.add_argument('--secs', type=int, default=120)
     ap.add_argument('--wav')
+    ap.add_argument('--spec')
+    ap.add_argument('--sfx', action='store_true', help='render every SFX in a row')
+    ap.add_argument('--audition', action='store_true', help='render every instrument at C3-C6')
     a = ap.parse_args()
-    from emu import Emulator
     ids = song_ids()
     rom = open(os.path.join(ROOT, 'build', 'lantern.sfc'), 'rb').read()
     off = title_patch_offset(rom, ids)
-    tmp = '/tmp/song_report.sfc'
+    if a.sfx:
+        return render_sfx(rom, off, a)
+    if a.audition:
+        return render_audition(rom, off, a)
     for name in a.songs or [k for k in ids if k not in ('none', 'test')]:
-        b = bytearray(rom); b[off] = ids[name]
-        open(tmp, 'wb').write(b)
-        e = Emulator(tmp)
-        e.run(60 * a.secs)
+        e = render(rom, off, ids[name], a.secs)
         pcm = bytes(e.audio or b'')
         if a.wav:
             os.makedirs(a.wav, exist_ok=True)
             e.save_wav(os.path.join(a.wav, name + '.wav'))
         e.close()
-        m = measure(pcm)
-        w = ' '.join(f'{int(x / 100):d}' for x in m['windows'])
-        print(f'{name:11s} {m["db"]:6.1f} dBFS  rms {m["rms"]:6.0f}  intro {m["intro"]:4.1f}s  '
-              f'longest silence {m["silence"]:4.1f}s  | per 4s (x100): {w}', flush=True)
+        x = to_array(pcm)
+        mm = measure(x)
+        if mm is None:
+            print(f'{name:11s} silent')
+            continue
+        w = ' '.join(f'{int(v / 100):d}' for v in mm['windows'])
+        dips = ', '.join(f'{t:g}' for t in mm['dips'][:8]) + (' ...' if len(mm['dips']) > 8 else '')
+        print(f'{name:11s} {mm["db"]:6.1f} dBFS  peak {mm["peak"]:5.1f}  cent {mm["cent"]:5.0f}  >3k {mm["hi3"]:5.2f}%  '
+              f'width {mm["width"]:.2f}  dips {len(mm["dips"])}{" at " + dips if dips else ""}  | per 4s: {w}', flush=True)
+        if a.spec:
+            os.makedirs(a.spec, exist_ok=True)
+            spectrogram_png(x[int(mm['intro'] * RATE):], os.path.join(a.spec, name + '.png'),
+                            f'{name}: {mm["db"]:.1f} dBFS, centroid {mm["cent"]:.0f} Hz, >3k {mm["hi3"]:.1f}%, width {mm["width"]:.2f}')
+
+
+def render_audition(rom, off, a):
+    ids = song_ids()
+    au = json.load(open(os.path.join(ROOT, 'build', 'audio', 'audition.json')))
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'audio'))
+    import mml
+    bar = 4 * 60 / (mml.tempo_byte(au['tempo_bpm']) * 200 / 256 * 60 / 48)
+    per = bar * au['per_inst_bars']
+    e = render(rom, off, ids['audition'], int(per * len(au['names'])) + 4)
+    pcm = bytes(e.audio or b'')
+    if a.wav:
+        os.makedirs(a.wav, exist_ok=True)
+        e.save_wav(os.path.join(a.wav, 'audition.wav'))
+    e.close()
+    x = to_array(pcm)
+    m = x.mean(1)
+    nz = np.nonzero(np.abs(m) > 100 / 32768)[0]
+    t0 = int(nz[0]) if len(nz) else 0
+    print('instrument   per note C3 C4 C5 C6: peak dBFS / ms to peak / ms above -30 dB of peak / centroid Hz')
+    for i, name in enumerate(au['names']):
+        cells = []
+        for k in range(4):
+            s0 = t0 + int((i * per + k * bar) * RATE)
+            seg = m[s0:s0 + int(bar * 0.95 * RATE)]
+            if not len(seg):
+                continue
+            env = np.array([np.abs(seg[j:j + 160]).max() for j in range(0, len(seg) - 160, 160)])
+            pk = env.max() if len(env) else 0
+            tp = int(np.argmax(env) * 5) if len(env) else 0
+            above = np.nonzero(env > pk * 0.0316)[0]
+            ring = int((above[-1] + 1) * 5) if len(above) else 0
+            F = np.abs(np.fft.rfft(seg[:RATE // 2] * np.hanning(len(seg[:RATE // 2])))) ** 2
+            f = np.fft.rfftfreq(len(seg[:RATE // 2]), 1 / RATE)
+            c = (F * f).sum() / max(F.sum(), 1e-12)
+            cells.append(f'{20 * math.log10(max(pk, 1e-9)):5.1f}/{tp:3d}/{ring:4d}/{c:5.0f}')
+        print(f'{name:10s} ' + '  '.join(cells))
+    if a.spec:
+        os.makedirs(a.spec, exist_ok=True)
+        spectrogram_png(x[t0:], os.path.join(a.spec, 'audition.png'), 'audition: ' + ' '.join(au['names']),
+                        secs=len(x) // RATE + 1)
+
+
+def render_sfx(rom, off, a):
+    """Render the generated 'sfxdemo' song (every SFX, padded to whole bars at the
+    SFX tempo) and cut it per effect."""
+    ids = song_ids()
+    demo = json.load(open(os.path.join(ROOT, 'build', 'audio', 'sfxdemo.json')))
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'audio'))
+    import mml
+    tick = 1 / (mml.tempo_byte(demo['tempo_bpm']) * 200 / 256)
+    last = demo['starts_ticks'][-1][1]
+    e = render(rom, off, ids['sfxdemo'], int(last * tick) + 5)
+    pcm = bytes(e.audio or b'')
+    if a.wav:
+        os.makedirs(a.wav, exist_ok=True)
+        e.save_wav(os.path.join(a.wav, 'sfx_all.wav'))
+    e.close()
+    x = to_array(pcm)
+    nz = np.nonzero(np.abs(x.mean(1)) > 100 / 32768)[0]
+    t0 = int(nz[0]) if len(nz) else 0
+    starts = demo['starts_ticks']
+    for i, (name, st) in enumerate(starts):
+        s0 = t0 + int(st * tick * RATE)
+        s1 = t0 + int(starts[i + 1][1] * tick * RATE) if i + 1 < len(starts) else len(x)
+        seg = x[s0:s1].mean(1)
+        nzz = np.nonzero(np.abs(seg) > 100 / 32768)[0]
+        dur = (nzz[-1] - nzz[0]) / RATE if len(nzz) else 0
+        pk = 20 * math.log10(max(np.abs(seg).max(), 1e-9)) if len(seg) else -99
+        print(f'{name:10s} at {s0 / RATE:6.2f} s  rings {dur:5.2f} s  peak {pk:5.1f} dBFS')
+    if a.spec:
+        os.makedirs(a.spec, exist_ok=True)
+        spectrogram_png(x[t0:], os.path.join(a.spec, 'sfx_all.png'), 'every SFX in id order (song_report --sfx)',
+                        secs=len(x) // RATE + 1)
 
 
 if __name__ == '__main__':

@@ -1,40 +1,45 @@
 #title Victory
-; C major fanfare (4 bars), then a calm vamp that loops.
+; Original fanfare (audio review C1 replaced the old one). Four bars of brass
+; in C on the main theme's opening shape (title: c f a | g2 e = 5 1 3 2 7),
+; I - IV - V - I, ending on a held tonic. Then a 3/4 waltz that loops: the
+; main theme itself, in C, on the reed, over a pizzicato "oom-pah-pah".
+; ch7/ch8 stay empty: they are the sound-effect voices on this screen.
 #tempo 140
-#echo 2 30 24
-#def HC c e g > c e c < g e
-#def HF c f a > c f c < a f
-#def HG < b > d g b > d < b g d
-#def HD d f a > d f d < a f
+#echo 2 30 24 18 1
+#slot battle
 #ch 1
-@brass v110 p10 o4 l8 E1
-c c c c4. r4 | < g+4. a+4. > c4 | r < a+ > c2. | r1
+@brass v108 p10 o4 l8 E1 q8 V30,7,24
+g > c e4 d4. < b | > c4 e g f4 a4 | g4. e d4 < b4 | > c2. r4
 L
-o4 e4 g4 a4 g4 | f4 a4 g2 | e4 g4 > c4 < b4 | a2 g2 |
-f4 a4 > c4 < a4 | g4 e4 c2 | d4 f4 a4 g4 | g1
+t108 @reed v92 p8 q7 V26,7,30
+o4 g4 > c4 e4 | d2 < b4 | > c4 e4 a4 | g2. |
+< g4 > c4 e4 | f4 e4 d4 | c4 < a4 > d4 | < b2. |
+a4 > c4 e4 | g2 e4 | f4 e4 d4 | e2 c4 |
+d4 f4 a4 | g4 f4 d4 | e2 d4 | c2.
 #ch 2
-@bass v110 p10 o2 l8
-c c c c4. r4 | < g+4. a+4. > c4 | r < a+ > c2. | r1
+@bass v104 p10 o2 l4
+c r8 c8 g g | e c f f | g g8 g8 g g | c2. r
 L
-l4 c g c g | f a g d | c g c e | f f g g |
-f c f a | c g c c | d a g b | g d g g
+q4 > c r2 | < b r2 | a r2 | f r2 | > c r2 | < g r2 | f r2 | g r2 |
+a r2 | e r2 | f r2 | > c r2 | < d r2 | g r2 | > c r2 | c r2 <
 #ch 3
-@strings v56 p6 o4 l2 E1
-e e d+ f e1 r1
+@strings v52 p2 o4 l2 E1 q8
+e g | e f | d d | e1
 L
-e e f f e e f e | c f e e c e f d
-#ch 7
-@strings v50 p14 o4 l2 E1
-g g g+ a+ g1 r1
-L
-g g a b g g a g | a a g g a+ b a b
+l2. e d c c e d c d c < b > c e d d e e
 #ch 4
-@timpani v110 p10 o2 l8
-c c c c4. r4 | < g+4. a+4. > c4 | r < a+ > c2. | r1
+@timpani v100 p10 o2 l4
+c r < g r > | c r c r | < g8 g8 g g g > | c2. r
 L
-r1 r1 r1 r1 r1 r1 r1 r1
-#ch 8
-@harp v60 p16 o4 l16 E1
+r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2.
+#ch 5
+@pizz v70 p18 o4 l4 E1
 r1 r1 r1 r1
 L
-{HC}{HC} {HF}{HG} {HC}{HC} {HF}{HG} {HF}{HF} {HC}{HC} {HD}{HG} {HG}{HG}
+r e g | r d g | r c e | r c f | r e g | r d g | r c f | r d < b > |
+r c e | r e g+ | r c f | r e g | r d f | r d g | r e g | r g > c <
+#ch 6
+@strings v46 p18 o4 l2 E1 q8
+c < b > | c c | < b b > | c1
+L
+l2. g g a a g b a b a g+ a g f g g g

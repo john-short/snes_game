@@ -4,7 +4,7 @@
 ; Intro 1 bar, A 16 (the flute lullaby), B 16 (the Tidewives hum it in C,
 ; the flute joins under them), C 8 (a quick fireside dance). ~75 s loop.
 #tempo 96
-#echo 4 40 30
+#echo 4 40 30 28 1
 #def AG g b > d g d < b
 #def AC c e g > c < g e
 #def AD d f+ a > d < a f+
@@ -12,7 +12,7 @@
 #def AE e g b > e < b g
 #def AN a > c e a e c <
 #ch 1
-@flute v66 p11 o5 l8 E1
+@flute v66 p12 o5 l8 E1
 r2.
 L
 g4 a b4 d | c4. < b4. > | a4 g e4 d | g2. |
@@ -24,27 +24,27 @@ v54 e4. g4. | c4. e4. | d4. f+4. | g2. | f4. c4. | e4. g4. | f+4. a4. | d2. |
 v66 g b > d < b g b | f a > c < a f a | g b > d < b g d | f+ a > d < a f+4 |
 g b > d < b g b | a > c f c < a f | e g > c < g e c | d4. f+4. |
 #ch 2
-@harp v54 p7 o3 l8 E1
+@harp v54 p5 o3 l8 E1
 {AG}
 L
 {AG} {AC} {AD} {AG} {AE} {AF} {AG} {AG} {AD} {AC} {AC} {AE} {AG} {AC} {AD} {AG}
 {AC} {AG} {AN} {AD} {AC} {AG} {AF} {AD} {AE} {AC} {AD} {AG} {AF} {AC} {AD} {AD}
 {AG} {AF} {AG} {AD} {AG} {AF} {AC} {AD}
 #ch 3
-@pad v34 p10 o3 l2. E1
+@pad q8 v34 p10 o3 l2. E1
 g
 L
 g c d g e f g g d c c e g c d g
 c g a d c g f d e c d g f c d d
 g f g d g f e d
 #ch 4
-@tom v34 p12 o3 l8
+@tom v34 p13 o3 l8
 r2.
 L
 [ c4 r c c r ]32
 [ c c r c c c ]8
 #ch 5
-@choir v70 p4 o4 l8 E1
+@choir q8 v70 p1 o4 l8 E1
 r2.
 L
 r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2.

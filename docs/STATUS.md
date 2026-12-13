@@ -13,12 +13,13 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.
-- Sound driver with synthesized instrument set; SFX. 20 songs plus a test song
+- Sound driver (two resident songs, SFX voice lending, fixed-rate vibrato, slides, noise, echo FIR) with a
+  29-instrument synthesized set; SFX. 20 songs plus a test song
   (`assets/audio/songs/`): title, home, village, lighthouse, cave, flats, port,
   inn (Gallow and Veil inns: the shanty, quiet), wreck, camp, abbey, crypt,
   road (the pilgrim road), veil, archive, battle, boss, bellwraith, victory,
   game over. Field loops run 75-116 s for the reworked Ch2-3 songs.
-  `tools/audio/song_report.py` renders and measures them (levels, silences).
+  `tools/audio/song_report.py` renders and measures them (levels, brightness, width, holes, spectrograms).
 - Field engine: map loading, metatiles with auto-tiling, scrolling, player walking,
   NPC movement, sign and NPC dialogue, yes/no choices, random encounters.
 - Battle engine: 4-member party vs up to 4 enemies, Fight/Arts/Item/Guard/Run,
@@ -218,6 +219,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   Queen's mast stump; enemies face the camera (m8); the inn has no quieter
   arrangement (m6, done after: `inn` song); play_ch2 still grinds before the Halvard (m5).
 
+<<<<<<< HEAD
 ## Story revision round 1 (review docs/reviews/story-r1.md)
 All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.md 3.1.
 - C1 timeline: one day ledger (CONTENT.md "Day ledger", and a header comment in each .evt). The sea drains over three
@@ -255,6 +257,32 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   the review's longer split boxes in old text (m13).
 - Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
   when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. Last run Ch4 L16 -> L20, 28 fights, Index Engine at L19.
+=======
+## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
+Fix order steps 1-6 done (re-review requested):
+- C1: new original victory fanfare (main theme's opening shape in brass, I-IV-V-I, held tonic), then a 3/4
+  waltz reprise of the main theme on the reed over pizzicato. ch7/8 left free for SFX.
+- C2/M3: one-shots (bell, harp, guitar, marimba, pizz, timpani, music box) ring on cross-faded tail loops and
+  fade under ADSR; `maxlen` now cuts after decimation; native notes moved to the middle of their range.
+- C3: SFX borrow only the voices each song lends (`#sfxvoices`; boss lends hihat and bell, battle the hihat and
+  second strings, Bellwraith the timpani) and the music note is keyed on again when the SFX ends.
+- M1: `q8` on every pad, string, choir, organ and cello part; song_report lists holes of 200 ms+ as `dips`.
+- M4: vibrato runs on the 5 ms timer (rate no longer follows tempo), has a delay, starts at its zero crossing;
+  every `V` retuned to 5.5 Hz, +-11-23 cents.
+- M5: echo FIR presets (soft, hall, deep) in the header, separate L/R echo volume (inverted on one side in the
+  crypt, wreck and cave), echo buffer cleared at each song start, EDL bounded by mml.py.
+- M2: instruments rebuilt with attacks (breath, bow, hammer, blat, key click) and longer loops with detuned
+  movement; treble pre-emphasis. New: horn, fiddle, whistle, music box, woodblock, shaker, open hat, accordion.
+- M6 (part): pans spread wider (width 0.14-0.26 -> 0.23-0.57); fight songs 2 dB down (peaks -2 dBFS).
+- M7: two resident songs; the field song resumes after a battle (driver RESUME, verified with
+  check_battle_audio.py). Volume slides (`w`) and pitch slides (`s`) exist; songs don't use them yet.
+- play_ch1/ch2 made robust to RNG drift (ch1 levels to 4 on the seabed and retreats on low LP; ch2 heals before
+  the sea-chest fight).
+Still open (next steps of the fix order): fuller SFX set (hit/element/death variants, door on warps, jingles,
+ambience), composition pass M8/M9/M11 (cave rewrite, main theme reprises, signature textures, missing cues,
+key and lead-instrument table in CONTENT.md), phrase dynamics with `w`, minors m1-m8. Dark mixes remain in
+crypt, wreck, lighthouse and cave (centroid 280-430 Hz).
+>>>>>>> origin/dev
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
@@ -491,7 +519,7 @@ chapter's enemies are hand-composed when that chapter is built).
 - Battle command and status windows still use the fixed 8x8 font.
 - The dark-cave light circle has a hard (ragged) edge: one window gives two light levels.
 - The drained cut on floor 2 becomes square damp patches (no edge tiles).
-- Chapter 1 songs have only been checked by compile metrics, not by ear.
+- Music: see "Audio revision round 1" for what is still open.
 - Status box rows in battle are still 8 px apart (the box has room for a header
   plus 4 rows only).
 - Window gradient is screen-wide (top windows lighter than bottom ones), not per
