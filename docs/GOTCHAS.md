@@ -55,6 +55,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 ## Graphics traps
 - Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
   Common traps: an auto-tile edge between two textures from different palettes (give the outer texture a copy in the inner palette, like `imud`/`wmud` in ts_seabed.py), a sign or awning drawn over a house in another palette, a prop with a stone base in the ground palette.
+- `Paint.blob` (painted_ch1.py) lights from the lower right, whatever its docstring says: with `LIGHT = (-0.62, -0.78)`
+  the lit band is where `-(n . LIGHT)` is large, i.e. normals pointing down-right, and `rim=` lands on the upper-left
+  edge. Every enemy picture is drawn that way, so keep the default for consistency; pass `light=` only for a part that
+  must read lit from above (Vash's bald head uses `light=(-0.5, 0.6)`, or it reads as dark hair).
 - `ts.unify(..., 7)` rebuilds palette 7 from scratch on every call: pass every canvas that needs it in one call.
 - Map legends: `mapkit.CHARS` limits the distinct cell names per map (stamps add one name per cell); it now includes a CJK block.
 - mapc packs maps into banks by an estimated size: keep `compile_map`'s `size` formula in step with the header it writes

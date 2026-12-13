@@ -25,7 +25,7 @@
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps |
 | `$B8+` | event scripts, then dialogue strings |
-| `$C0-CF` | battle backdrops (backdrops.py packs them from `$C0`, about 14 banks for 20 backdrops) |
+| `$C0-CF` | battle backdrops (backdrops.py packs them from `$C0`; 21 backdrops fill `$C0-$CE`) |
 
 The exact addresses are in `build/lantern.sym` and `build/lantern.lst`. A bank
 that overflows is reported by the assembler.

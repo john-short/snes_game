@@ -25,7 +25,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Battle engine: 4-member party vs up to 4 enemies, Fight/Arts/Item/Guard/Run,
   targeting, turn order, elemental weakness, status effects, enemy AI scripts,
   victory XP/gold/drops, level-ups and new arts, defeat -> game over.
-- 62 enemy pictures, 20 battle backdrops (12 painted: 3 palettes, HDMA sky, parallax; 8 old one-palette ones for Chapters 5-8), battle effect sprites.
+- 71 enemy pictures in the ROM (40 hand-composed, 31 sculpt placeholders for Chapters 6-8; 45 hand-composed drawings exist, 5 Chapter 5 ones wait for their enemies), 21 battle backdrops (14 painted: 3 palettes, HDMA sky, parallax; 7 old one-palette ones for Chapters 6-8), battle effect sprites.
 - Field menu: party overview with portraits, Items (use on party), Arts (field
   healing), Equip with stat preview, Status, Order, Save (where the map allows).
 - Save/load: 3 files in battery SRAM with checksums; file screen shows party,
@@ -184,6 +184,27 @@ that reviewers should look at. It is a work in progress, not a final report.
   of the pilgrim road). It walks the road, meets Pell, and plays the archive
   with no grinding: last run L15 -> L20, 29 fights, Ambry at L16, Index Engine
   beaten at L19 with Osk on 47 HP and Pell on 9.
+
+## Chapter 5 art: enemies and backdrops (branch ch5-art)
+- Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
+  crossbelts, cocked hat, musket and bayonet at the charge), Marine Captain
+  (red sash, gold epaulettes, sabre), Watch Hound (black mastiff, spiked collar,
+  broken chain), Gun Drone (Clockwright brass globe, iron barrel, lamp eye,
+  gimbal ring, clockwork rotor), Signal Bosun (flag pole and storm lantern),
+  Shoal Shark (breaching dry mud), Commodore Vash (boss, 97 px: bald, bearded,
+  boarding axe, pistol, Mira's lantern at his belt). Shoal Ray, Brine Louse and
+  Coral Knight are night recolours of the Ch4 Mire Ray, Silt Louse and Reef
+  Knight. Keys: `soldier:navy`, `soldier:red`, `hound:black`, `drone:iron`,
+  `bosun:signal`, `shark:shoal`, `ray:night`, `louse:brine`, `knight:coral`,
+  `soldier_boss:gold`. Enemy gfx still ends in `$A6` (about 25 KB used there
+  once all ten are in enemies.py; `$A7` free).
+- Backdrops: `fort` is now painted (a brick casemate at night: segmental arch onto
+  the stars, the Argus tower and its beam, a 24-pounder on its carriage, a lit
+  lantern bracket, powder kegs; 617 tiles). New `shoals` (last in ORDER/BACKDROPS):
+  the dry seabed under a star band with dark gaps where stars went out, the
+  fort's rock with its lit lens on the horizon and a faint beam, star pools,
+  cracked mud, kelp and marker posts (493 tiles, outdoor). Backdrops now fill
+  banks `$C0-$CE` of `$C0-$CF`: the next one or two may need more banks.
 
 ## Revision round 1: Chapters 2-3 (review /mnt/project-files/reviews/ch2-3-r1/)
 - C2 Osk's battle colours: battle and menus load hero palettes 0-3 into OBJ slots 0-3.
