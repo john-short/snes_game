@@ -567,6 +567,10 @@ def build_veil(outdir=None):
         top.blit(fc.sub(0, 0, 16, 16), 0, 0)
         ts.add('stone_face2' + sfx, top, attr=SOLID)
         ts.add('stone_face' + sfx, pave, upper=fc.sub(0, 16, 16, 16), attr=SOLID, upper_pri=False, base='pave')
+    # 45-degree marble walls (mapc.diagonal_faces): chamfered tower rooms; the floor is marble
+    for i, c in enumerate(K.diag_faces(face_col(0, 0, 3), mass)):
+        ts.add(f'stone_dl{i + 1}', marble, upper=c, attr=SOLID, upper_pri=False, base='marble')
+        ts.add(f'stone_dr{i + 1}', marble, upper=c.flip_h(), attr=SOLID, upper_pri=False, base='marble')
     face_pair('ivy', face_col(0, 0, 4, ivy=0.8))
     face_pair('window', window_face(11))
     face_pair('window_lit', window_face(12, lit=True))

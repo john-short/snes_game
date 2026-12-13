@@ -61,6 +61,15 @@ def building(m, rnd, x, y, w, roof_rows, ivy=0.0):
     return fy
 
 
+def chamfer(m, x0, y0, x1, y1, k, fill='stone'):
+    """Cut the four corners of the room x0..x1, y0..y1 at 45 degrees (k cells):
+    the tower's rooms are octagons, and their top corners get slanted faces."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            if min(x - x0, x1 - x) + min(y - y0, y1 - y) < k:
+                m.set(x, y, fill)
+
+
 def shelves(m, rnd, x, y, w, kinds=('shelf', 'shelf', 'shelf', 'shelf_b', 'shelf_l')):
     """A free-standing run of bookcases two cells tall (top at y)."""
     for xx in range(x, x + w):
@@ -224,12 +233,14 @@ def stacks():
     m = Map('archive_1', 'veil', 32, 32, 'stone', music='SONG_ARCHIVE', encounters='archive', flags='encall',
             title='The Stacks')
     m.rect(2, 3, 28, 27, 'marble')
+    chamfer(m, 2, 3, 29, 29, 4)                        # an octagonal floor: this is a tower
     vary(m, 7, MARBLES, ('marble',))
-    for x in range(2, 30):                             # bookcases all along the north wall
-        face(m, x, 2, rnd.choice(('shelf', 'shelf', 'shelf_b', 'shelf_l')))
+    for x in range(2, 30):                             # bookcases along the north wall
+        if m.get(x, 3) in MARBLES + ('marble',):
+            face(m, x, 2, rnd.choice(('shelf', 'shelf', 'shelf_b', 'shelf_l')))
     face(m, 15, 2, 'chart')
     # the stacks: runs of cases with staggered gaps (a maze of aisles)
-    for (y, runs) in ((6, ((3, 9), (14, 6), (22, 7))), (10, ((5, 8), (16, 11))),
+    for (y, runs) in ((6, ((5, 7), (14, 6), (22, 5))), (10, ((5, 8), (16, 11))),
                       (14, ((3, 6), (12, 9), (24, 5))), (18, ((6, 10), (19, 8))),
                       (22, ((3, 7), (13, 6), (22, 7)))):
         for (x, w) in runs:
@@ -239,13 +250,13 @@ def stacks():
     m.set(16, 29, 'stairs_dn')
     m.warp(16, 29, 'veil_study', STUDY_STAIR[0], STUDY_STAIR[1] + 1, 'down')
     for (x, y, t) in ((4, 27, 'cart'), (27, 26, 'bookpile'), (5, 9, 'papers'), (25, 12, 'ink'), (9, 17, 'papers'),
-                      (21, 21, 'bookpile'), (28, 4, 'rlamp'), (3, 4, 'rlamp'), (13, 26, 'rtable'), (19, 26, 'rtable'),
+                      (21, 21, 'bookpile'), (25, 5, 'rlamp'), (6, 5, 'rlamp'), (13, 26, 'rtable'), (19, 26, 'rtable'),
                       (12, 27, 'chair'), (20, 27, 'chair'), (29, 17, 'globe')):
         m.set(x, y, t)
     m.rect(30, 11, 2, 2, 'marble')                     # east: through to the pulping room
     for y in (11, 12):
         m.warp(31, y, 'archive_pulp', 1, y - 4, 'right')
-    m.npc(27, 28, 'lantern', 'down', 'still', 'a_shrine')              # 1
+    m.npc(25, 27, 'lantern', 'down', 'still', 'a_shrine')              # 1
     m.chest(3, 12, 'strong_tonic', 2)
     m.chest(28, 9, 'oil_cask')
     m.chest(18, 16, 'smelling_salts', 2)
