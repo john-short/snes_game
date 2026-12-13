@@ -158,6 +158,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   every loop unrolled). Put points on loop boundaries where you can.
 - The recorded leads sit at 300-900 Hz: a mix of them is dull next to the synth bank. Every field song needs a
   layer above 3 kHz (song_report DARK gate).
+  Which layers count (Ch5 songs): a quiet high string line (o5-o6, recorded strings) is the strongest (keeper went
+  0.6 -> 3.3 % with one at v30); a fiddle double helps; the hi-hat needs v90+ to move the number and the shaker
+  and music box barely do; the wind bed (ambience.py at vol 32) lifted shoals from 2.5 to 5.5 %.
+- In a sparse texture the lead's own rests become `dips` (tamsin: a fife over drum and a drone had 20). Hold
+  the phrase ends or let another voice answer in the gap; a snare fill alone was not enough.
 - Archive rooms are painted (ts_archive.py): moving a wall, a case or the room's shape moves which cells are floor, so
   re-check every coordinate in that room (props, NPCs, chests, warps, triggers, `copytile` sources in ch4.evt and
   play_ch4's routes). `python3 tools/art/ts_archive.py <room>` draws the room with solid cells in red.
