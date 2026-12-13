@@ -8,7 +8,7 @@
 LIGHT_TBL  = $7E3400       ; two 512-byte buffers
 LIGHT_R    = 60
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
-LIGHT_RING = 7             ; width of the half-lit outer ring (lit on even frames only)
+LIGHT_RING = 7             ; width of the half-lit outer ring (lit on even lines only)
 CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
 CLOUD_R    = 6             ; colour subtracted inside a cloud shadow (cool: more red off)
 CLOUD_G    = 5
@@ -258,11 +258,11 @@ LightBuild:
  sbc light_fl
  bmi @dark
  sta light_hw
- ; soft rim (art review r3 G7): on odd frames the circle is LIGHT_RING px
- ; smaller, so the outer ring is lit every other frame and reads as half
- ; dark; a per-line jitter (LightRim, drifting) breaks the edge up instead
- ; of the old odd-line sawtooth
- lda frame_count
+ ; soft rim (art review r3 G7), static: on odd lines the circle is
+ ; LIGHT_RING px smaller, so the outer ring is lit on every other line (a
+ ; line dither that reads as half dark, no frame flicker); a fixed per-line
+ ; jitter (LightRim) breaks the edge up
+ lda light_line
  and #$0001
  beq +
  lda light_hw
@@ -271,11 +271,7 @@ LightBuild:
  bmi @dark
  sta light_hw
 +
- lda frame_count
- lsr a
- lsr a
- clc
- adc light_line
+ lda light_line
  and #$001F
  phx
  tax

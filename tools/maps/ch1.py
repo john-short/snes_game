@@ -618,7 +618,9 @@ def gull_cave():
     m = Map('gull_boss', 'cave_deep', 22, 24, 'rock', music='SONG_CAVE', encounters='cave_quiet',
             title="Hermit King's Den")
     blob(m, rnd, 10, 4, 3, 2)
-    blob(m, rnd, 10, 12, 8, 6)
+    blob(m, rnd, 10, 13, 8, 5)
+    m.rect(9, 5, 3, 4, 'floor')                   # a narrow neck into the den: the boss trigger is its 3 cells
+    m.rect(1, 6, 8, 2, 'rock'); m.rect(12, 6, 9, 2, 'rock')
     carve(m, rnd, [(10, 17), (10, 21)])
     m.rect(9, 21, 3, 3, 'floor')
     tidy_rock(m)
@@ -630,9 +632,8 @@ def gull_cave():
     m.npc(10, 10, 'journal', 'down', 'still', 'g_journal')           # actor 1: shown after the fight
     m.npc(10, 10, 'shell_heap', 'down', 'still', 'g_heap', 'unless HERMIT_DEAD')   # actor 2
     m.init = 'g_den_init'
-    for x in range(1, 21):
-        if m.get(x, 7) != 'rock':
-            m.trigger(x, 7, 'g_boss', 'unless HERMIT_DEAD')
+    for x in range(9, 12):                        # the neck (rows 6-7 are rock either side)
+        m.trigger(x, 7, 'g_boss', 'unless HERMIT_DEAD')
     m.trigger(10, 23, 'g_exit')
     floor_blocks(m, 4)
     m.write()

@@ -12,88 +12,77 @@ legend:
   = fb301
   + fb311
   * fb101
-  % shells
+  % fb111
   & fb010
   @ fb200
-  $ fb011
-  ? fb201
-  / bottle
-  \ fb111
-  | fb000
-  - damp_b_0_0
-  _ damp_b_1_0
+  $ fb210
+  ? pebbles
+  / fb011
+  \ fb201
+  | shells
+  - junk
+  _ fb000
   ~ fb211
   ^ fb001
-  < damp_b_0_1
-  > damp_b_1_1
-  ( fb210
-  ) pebbles
-  [ hoard_0_0
-  ] hoard_1_0
-  { hoard_2_0
-  } hoard_0_1
-  0 hoard_1_1
-  1 hoard_2_1
-  2 damp_c_0_0
-  3 damp_c_1_0
-  4 damp_c_2_0
-  5 damp_c_3_0
-  6 damp_a_0_0
-  7 damp_a_1_0
-  8 damp_a_2_0
-  9 damp_c_0_1
-  a damp_c_1_1
-  b damp_c_2_1
-  c damp_c_3_1
-  d damp_a_0_1
-  e damp_a_1_1
-  f damp_a_2_1
-  g damp_c_0_2
-  h damp_c_1_2
-  i damp_c_2_2
-  j damp_c_3_2
-  k junk
-  l mouth
+  < hoard_0_0
+  > hoard_1_0
+  ( hoard_2_0
+  ) hoard_0_1
+  [ hoard_1_1
+  ] hoard_2_1
+  { damp_c_0_0
+  } damp_c_1_0
+  0 damp_c_2_0
+  1 damp_c_3_0
+  2 damp_a_0_0
+  3 damp_a_1_0
+  4 damp_a_2_0
+  5 damp_c_0_1
+  6 damp_c_1_1
+  7 damp_c_2_1
+  8 damp_c_3_1
+  9 damp_a_0_1
+  a damp_a_1_1
+  b damp_a_2_1
+  c damp_c_0_2
+  d damp_c_1_2
+  e damp_c_2_2
+  f damp_c_3_2
+  g bottle
+  h mouth
 map:
   ......................
   ......................
   ........,:;!,.........
   ........=+*%=+........
-  .......&@%;!,:........
-  .......$?/*\%+........
-  ......|&,:;-_&........
-  ....?~^$=+/<>$........
-  ...:@(|&@(;!,:%.......
-  ..=)?~^$?[]{=+*\......
-  ...!%%,:,}01;!;!|&....
-  ...\^$/+=+=+*\*\^$?~..
-  .../2345,:|678;!%(|&..
-  ..^$9abc%+^def*\%~%$..
-  ..|&ghij@(;!,/k&,:;...
-  ..^%?~%)?~*\=+^$=+)...
-  ...%@(,:,:|&,:|&|&....
-  ......=+=+^$=k^$......
-  ..........;!@.........
-  ..........*\..........
-  ..........;!..........
-  .........+*\..........
-  .........!|&..........
-  .........\l$..........
+  .......&@$?!,:........
+  ......./\|*|=-........
+  .........:;!..........
+  .........+*%..........
+  ......_&@$;!..........
+  ....\~^/\<>(=+*.......
+  ...!_?,:-)[]|!;!......
+  ...%^/=+=+=+|%*%^.....
+  ...|{}01,:?234;!@$_...
+  .../5678=+^9ab*%\~^/..
+  .._&cdef@$;!,||&,:;!..
+  ..^/\|^/\~*%=+^g=+*...
+  ...&@$,:,:_&,:_&_&....
+  .....~=+=+^/=+^/......
+  ..........;!@$........
+  ..........*%..........
+  ..........;|..........
+  .........+*%..........
+  .........!_&..........
+  .........%h/..........
 npcs:
   10 10 journal down still g_journal
   10 10 shell_heap down still g_heap unless HERMIT_DEAD
 warps:
   10 2 gull_3 19 28 up
 triggers:
-  4 7 g_boss unless HERMIT_DEAD
-  5 7 g_boss unless HERMIT_DEAD
-  6 7 g_boss unless HERMIT_DEAD
-  7 7 g_boss unless HERMIT_DEAD
-  8 7 g_boss unless HERMIT_DEAD
   9 7 g_boss unless HERMIT_DEAD
   10 7 g_boss unless HERMIT_DEAD
   11 7 g_boss unless HERMIT_DEAD
-  12 7 g_boss unless HERMIT_DEAD
-  13 7 g_boss unless HERMIT_DEAD
   10 23 g_exit
 init: g_den_init
