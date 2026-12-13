@@ -377,7 +377,12 @@ def cell_grid(name, grid, ts_data):
     def same(t, x, y):
         if not (0 <= x < w and 0 <= y < h):
             return True
-        return ground[y][x] in JOINS.get(t, {t})
+        g = ground[y][x]
+        if g in JOINS.get(t, {t}):
+            return True
+        # slanted face pieces carry the plateau top in their corner: the
+        # plateau beside them is interior, not an edge (no rim staircase)
+        return g.startswith((t + '_dl', t + '_dr'))
 
     def same_orig(t, x, y):
         if not (0 <= x < w and 0 <= y < h):

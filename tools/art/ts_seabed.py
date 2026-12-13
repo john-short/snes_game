@@ -346,7 +346,7 @@ def isle_diag(seed, scrub, ground, ledge, foot=27):
                 elif v < 0:
                     col = ledge.px[py][px] if v < -1 else I_OUT
                 elif v < 32:
-                    col = face.px[v][(px - py) % 16]
+                    col = face.px[v][px]                # vertical face: columns stay upright
                     if col == 0:
                         col = ground.px[py][px]
                 else:

@@ -131,13 +131,35 @@ def flats():
     shape(m, 'mud_flat', lambda x, y: ((x - 39) / 9.5) ** 2 + ((y - 50) / 11.5) ** 2, nz2, 0.4)
     m.rect(36, 36, 6, 6, 'mud_flat')                     # the gap in the north rim
     tidy(m, 'isle')
-    # the reef wall's east edge below the cave: buttresses whose faces run down-left
-    # at 45 degrees (slanted faces, mapc.diagonal_faces), each stepping back out;
-    # after tidy(), which would trim the top step of each run
-    edges, runs = [], [4, 7, 5, 6, 4, 7, 5]
-    for k, n in enumerate(runs):                         # buttresses of varied length and set-back
-        top = 4 + n + (k % 2)
-        edges += [top - i for i in range(n)]
+    # the hollow's inner walls: a funnel opening south from the gap, its two
+    # long 45-degree walls showing full slanted faces (down-left on the west,
+    # down-right on the east), then steep sides with a small bay each
+    for y in range(36, 56):
+        wl = max(30, 36 - max(0, y - 37)) - (1 if 48 <= y <= 50 else 0)
+        wr = min(48, 41 + max(0, y - 37)) + (1 if 51 <= y <= 53 else 0)
+        for x in range(25, 54):
+            if wl <= x <= wr:
+                if m.get(x, y) == 'isle':
+                    m.set(x, y, 'mud_flat')
+            elif m.get(x, y) == 'mud_flat':
+                m.set(x, y, 'isle')
+    # the reef wall's east edge below the cave: one continuous coast that
+    # zigzags between down-left runs (their slanted faces show, full height,
+    # mapc.diagonal_faces) and down-right runs (seen from above: lip only),
+    # with two short south-facing bays where the edge jumps back; run lengths
+    # vary so no tooth repeats. After tidy(), which would trim the steps.
+    edges, e = [], 9
+    for kind, n in (('dl', 4), ('dr', 3), ('dl', 5), ('bay', 2), ('dr', 4), ('dl', 3), ('dr', 4),
+                    ('dl', 6), ('dr', 2), ('bay', 3), ('dr', 6), ('dl', 7), ('dr', 3)):
+        for i in range(n if kind != 'bay' else 1):
+            if kind == 'dl':
+                e -= 1
+            elif kind == 'dr':
+                e += 1
+            else:
+                e -= n
+            e = max(2, min(12, e))
+            edges.append(e)
     for y in range(22, 56):
         e = edges[min(y - 22, len(edges) - 1)]
         for x in range(0, 13):
@@ -245,7 +267,7 @@ def flats():
 
     # ---- people and treasure ----
     m.npc(34, 18, 'sailor', 'left', 'still', 'f_scav')            # actor 1: a Gallow mud-scavenger
-    for (x, y) in ((46, 12), (58, 36), (28, 42)):                   # actors 2-4: crabs picking at the dead
+    for (x, y) in ((46, 12), (58, 36), (35, 44)):                   # actors 2-4: crabs picking at the dead
         m.npc(x, y, 'crab', 'down', 'wander', 'f_crab')
     m.chest(25, 21, 'lamp_oil', 2)
     m.chest(54, 40, 'strong_tonic')
