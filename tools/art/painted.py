@@ -228,3 +228,7 @@ def hermit_king():
 PAINTED = {
     'crab_boss:gold': hermit_king,
 }
+
+# Chapter 1 normals (clean-band style, see painted_ch1.py)
+from painted_ch1 import PAINTED_CH1  # noqa: E402
+PAINTED.update(PAINTED_CH1)

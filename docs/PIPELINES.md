@@ -38,7 +38,9 @@ Check `build/battle_party_preview.png`. The menu portrait is pose 0.
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
    Stats come from the level curve times the multipliers.
-2. The picture is an archetype function in `tools/art/enemy_art.py` (or a hand-made one in `painted.py`). It faces right, toward the party.
+2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key).
+   Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
+   Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
 3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
 4. Check with `tools/data/balance.py --group <g> --level <n> --party mira,...`, then in the emulator.
 

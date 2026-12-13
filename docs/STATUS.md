@@ -126,8 +126,13 @@ Done:
   show 5 rows with right-aligned LP costs and counts. Cursor moves repaint
   without waiting for vblank, so no input is lost. (The battle BG1 shadow moved
   to $7E6800: it overlapped the end of the 512-metatile table.)
-Still to do in this round: enemy art pass (fewer recolours, larger enemies),
-title/game-over polish.
+- Chapter 1 enemies hand-composed (tools/art/painted_ch1.py): Shore Crab with
+  an open crusher claw, Gull Raider stooping with swept wings, Brine Slime with
+  a swallowed shell, Cave Bat with scalloped membranes, Glow Jelly lit from
+  inside, Tide Eel rearing from a pool. 48-64 px, clean shading bands,
+  selective outlines, readable eyes. Later chapters' enemies get the same
+  treatment as each chapter is built (their sculpt versions are placeholders).
+Still to do in this round: title/game-over polish.
 
 ## Review round 2 fixes (docs/reviews/round2-ch1.md, branch claude/project-thread-ujr9kb)
 - C1: target choice survived MsgHide; `tools/emu/test_battle_target.py` heals Mira
