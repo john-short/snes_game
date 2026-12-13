@@ -30,7 +30,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from pixel import Canvas, hexcol  # noqa: E402
+from pixel import Canvas, hexcol, value_noise  # noqa: E402
 from tileset import Tileset, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
 import artkit as K  # noqa: E402
 import stamps as S  # noqa: E402
@@ -234,6 +234,214 @@ def flag64_tex(seed, cols=None, grout=None):
     return c
 
 
+def rubble_fan(cw, ch, apex, seed):
+    """A painted fall of masonry (BG1 overlay, stone palette): a fan of blocks
+    and chips spilling from `apex` ('s' = the bottom edge, 'e' = the right
+    edge, where the wall broke), big blocks near the breach, chips at the
+    toe, sides spreading about 2:1 with a ragged edge. -> (canvas, attrs)."""
+    w, h = cw * 16, ch * 16
+    r = random.Random(seed)
+    c = Canvas(w, h)
+    nz = value_noise(w, h, 5, seed, wrap=False)
+
+    def depth(x, y):                                       # 0 at the breach, 1 at the toe; None outside
+        if apex == 's':
+            t, across, half = (h - 1 - y) / h, x - w / 2, w / 2
+        else:
+            t, across, half = (w - 1 - x) / w, y - h / 2, h / 2
+        spread = half * (0.35 + 0.65 * min(1.0, t * 1.6))
+        if abs(across) > spread * (0.85 + 0.3 * nz[y][x]) or t > 0.92 + 0.08 * nz[y][x]:
+            return None
+        return t
+    inside = [[depth(x, y) for x in range(w)] for y in range(h)]
+    blocks = []
+    for _ in range(900):
+        x, y = r.uniform(2, w - 3), r.uniform(2, h - 3)
+        t = inside[int(y)][int(x)]
+        if t is None:
+            continue
+        rad = max(1.2, (1.0 - t) * 5.5 * r.uniform(0.6, 1.2))
+        if all((x - bx) ** 2 + (y - by) ** 2 > (rad + br) ** 2 * 0.55 for bx, by, br in blocks):
+            blocks.append((x, y, rad))
+    blocks.sort(key=lambda b: b[1])                       # back to front
+    for (x, y, rad) in blocks:
+        if rad > 3 and r.random() < 0.6:                  # a squared ashlar block, tilted
+            a = r.uniform(-0.6, 0.6)
+            ca, sa = math.cos(a), math.sin(a)
+            for yy in range(int(y - rad - 2), int(y + rad + 2)):
+                for xx in range(int(x - rad - 2), int(x + rad + 2)):
+                    u, v = (xx - x) * ca + (yy - y) * sa, -(xx - x) * sa + (yy - y) * ca
+                    if abs(u) <= rad and abs(v) <= rad * 0.7:
+                        k = 4 if v < -rad * 0.4 else 2 if v > rad * 0.4 else 3
+                        if abs(u) > rad - 1 or abs(v) > rad * 0.7 - 1:
+                            k = 0
+                        c.set(xx, yy, LIME[k])
+        else:
+            K.lit_ellipse(c, x, y, rad, rad * 0.75, LIME[1:], outline=S_OUT)
+    for y in range(h):                                    # dark gaps between the stones
+        for x in range(w):
+            if inside[y][x] is not None and c.get(x, y) == 0 and r.random() < 0.55:
+                c.set(x, y, MASS[0] if r.random() < 0.6 else LIME[0])
+    attrs = []
+    for cy in range(ch):
+        row = ''
+        for cx in range(cw):
+            n = sum(1 for y in range(cy * 16, cy * 16 + 16) for x in range(cx * 16, cx * 16 + 16)
+                    if inside[y][x] is not None and inside[y][x] < 0.75)
+            row += '#' if n > 140 else '.'
+        attrs.append(row)
+    return c, attrs
+
+
+def fallen_column(cw, ch, seed, angle=-0.16):
+    """An arcade column lying where it fell, in drums, at a slant: a lit
+    cylinder with joint lines, a broken jagged end and a dark shadow side."""
+    w, h = cw * 16, ch * 16
+    r = random.Random(seed)
+    c = Canvas(w, h)
+    x0, y0, x1, y1 = 6, h * 0.62, w - 8, h * 0.62 + (w - 14) * math.tan(angle)
+    L = math.hypot(x1 - x0, y1 - y0)
+    ux, uy = (x1 - x0) / L, (y1 - y0) / L
+    R = 6.5
+    joints = sorted(r.uniform(12, L - 10) for _ in range(3))
+    for y in range(h):
+        for x in range(w):
+            t = (x - x0) * ux + (y - y0) * uy
+            d = -(x - x0) * uy + (y - y0) * ux                # across: negative = top (lit)
+            jag = 2.5 * math.sin(d * 1.7 + seed) if t > L - 6 else 0
+            if 0 <= t <= L - 3 + jag and abs(d) <= R:
+                k = 5 if d < -R * 0.55 else 4 if d < -R * 0.1 else 3 if d < R * 0.45 else 1
+                if any(abs(t - j) < 0.8 for j in joints):
+                    k = 0
+                if abs(d) > R - 1 or t < 1:
+                    k = 0
+                c.set(x, y, LIME[k])
+            elif 0 <= t <= L and R < d <= R + 3 and (x + y) % 2 == 0:
+                c.set(x, y, MASS[0])                          # its shadow on the floor
+    for _ in range(14):                                     # chips round the broken end
+        t, d = L + r.uniform(-4, 8), r.uniform(-R - 3, R + 3)
+        x, y = int(x0 + ux * t - uy * d), int(y0 + uy * t + ux * d)
+        if 0 <= x < w - 1 and 0 <= y < h - 1:
+            c.set(x, y, LIME[3]); c.set(x + 1, y, LIME[1])
+    attrs = [''.join('#' if any(c.get(x, y) in LIME[1:] for y in range(cy * 16, cy * 16 + 16)
+                                for x in range(cx * 16, cx * 16 + 16)) else '.' for cx in range(cw))
+             for cy in range(ch)]
+    return c, attrs
+
+
+def pew_heap(cw, ch, seed):
+    """Pews the sea shoved into a heap: five benches at angles, stacked."""
+    w, h = cw * 16, ch * 16
+    r = random.Random(seed)
+    c = Canvas(w, h)
+    for k in range(7):
+        cx, cy = w / 2 + r.uniform(-w * 0.22, w * 0.22), h / 2 + r.uniform(-h * 0.2, h * 0.2)
+        a = r.uniform(-0.9, 0.9)
+        L, T = r.uniform(28, 38), r.uniform(7, 9)
+        ca, sa = math.cos(a), math.sin(a)
+        for y in range(h):
+            for x in range(w):
+                u, v = (x - cx) * ca + (y - cy) * sa, -(x - cx) * sa + (y - cy) * ca
+                if abs(u) <= L / 2 and abs(v) <= T / 2:
+                    col = WOOD[3] if v < -T / 4 else WOOD[2] if v < T / 4 else WOOD[1]
+                    if abs(u) > L / 2 - 1 or abs(v) > T / 2 - 1:
+                        col = D_OUT
+                    c.set(x, y, col)
+                elif abs(u) <= L / 2 and T / 2 < v <= T / 2 + 2 and c.get(x, y) == 0:
+                    c.set(x, y, WOOD[0])                      # the back's edge, in shade
+    attrs = [''.join('#' if sum(1 for y in range(cy * 16, cy * 16 + 16) for x in range(cx * 16, cx * 16 + 16)
+                                if c.get(x, y)) > 60 else '.' for cx in range(cw)) for cy in range(ch)]
+    return c, attrs
+
+
+def drift_form(cv, mask, seed):
+    """Give a painted silt drift a shape: a lit crest on the windward side, a
+    shaded lee, ripple lines across it, half-buried slab edges and a damp
+    ring at the rim (art-r5 A4)."""
+    h, w = len(mask), len(mask[0])
+    d = S.signed_dist(mask, cap=10)
+    r = random.Random(seed)
+    ph = r.uniform(0, 6.3)
+    for y in range(h):
+        for x in range(w):
+            v = d[y][x]
+            if v >= 3:
+                # crest: brighter toward the upper-left inside, lee darker toward the lower-right
+                g = (d[max(0, y - 2)][x] - d[min(h - 1, y + 2)][x]) + (d[y][max(0, x - 2)] - d[y][min(w - 1, x + 2)])
+                rip = math.sin((x * 0.55 + y * 0.9) * 0.9 + ph + 0.6 * math.sin(x * 0.11))
+                col = cv.px[y][x]
+                if g < -1.5:
+                    col = SILT[2]
+                elif g > 1.5:
+                    col = SILT[0]
+                if rip > 0.93:
+                    col = SILT[0]
+                elif rip > 0.8:
+                    col = SILT[2]
+                cv.px[y][x] = col
+            elif -2 <= v < 0 and cv.px[y][x] in FLAG and r.random() < 0.3:
+                cv.px[y][x] = F_SH                           # damp ring
+    return cv
+
+
+def flag128_tex(seed, cols=None, grout=None):
+    """The paving as one 128x64 block that tiles seamlessly: rows of 32-px
+    squares with a random offset per row, each square split into one to four
+    flagstones (squares and oblongs of mixed size), joints that wander a
+    pixel, every stone its own tone, no pale stones forming a lattice
+    (art-r5 A3). Laid continuously by the tileset pattern."""
+    F = cols or FLAG
+    G = grout or GROUT
+    W, H = 128, 64
+    c = Canvas(W, H, F[2])
+    r = random.Random(seed)
+    stones = []
+    for row in range(2):
+        off = r.randrange(0, 32)
+        for k in range(4):
+            x0, y0 = off + k * 32, row * 32
+            rects = [(x0, y0, 32, 32)]
+            for _ in range(r.choice((1, 2, 2, 3, 3, 4))):
+                i = r.randrange(len(rects))
+                x, y, rw, rh = rects.pop(i)
+                if rw >= rh and rw >= 12:
+                    cut = r.randrange(6, rw - 5)
+                    rects += [(x, y, cut, rh), (x + cut, y, rw - cut, rh)]
+                elif rh >= 12:
+                    cut = r.randrange(6, rh - 5)
+                    rects += [(x, y, rw, cut), (x, y + cut, rw, rh - cut)]
+                else:
+                    rects.append((x, y, rw, rh))
+            stones += rects
+    wob = value_noise(W, H, 6, seed + 5)
+    mott = value_noise(W, H, 9, seed + 3)
+    for (x, y, rw, rh) in stones:
+        tone = r.choice((2, 2, 2, 2, 2, 1, 3))
+        worn = r.random() < 0.3
+        for yy in range(y, y + rh):
+            for xx in range(x, x + rw):
+                k = tone + (1 if yy == y + 1 and x + 1 < xx < x + rw - 1 and tone < 3 else 0) \
+                    - (1 if yy == y + rh - 1 else 0)
+                if worn and r.random() < 0.15:
+                    k -= 1
+                m = mott[yy % H][xx % W]
+                if (xx * 7 + yy * 3) % 5 == 0:             # fine mottling across stones
+                    k += 1 if m > 0.62 else -1 if m < 0.38 else 0
+                c.set(xx % W, yy % H, F[max(0, min(3, k))])
+        if r.random() < 0.18:                             # a crack
+            xx, yy = r.uniform(x + 2, x + rw - 2), y + 1
+            while yy < y + rh - 1:
+                c.set(int(xx) % W, yy % H, G); xx += r.uniform(-1.2, 1.2); yy += 1
+    for (x, y, rw, rh) in stones:                         # joints, wandering a pixel
+        for xx in range(x, x + rw):
+            j = int(wob[y % H][xx % W] * 2.2) - 1
+            c.set(xx % W, (y + max(0, j)) % H, F[0] if r.random() < 0.85 else G)
+        for yy in range(y, y + rh):
+            j = int(wob[yy % H][x % W] * 2.2) - 1
+            c.set((x + max(0, j)) % W, yy % H, F[0])
+    return c
+
+
 def ashlar(cv, x0, y0, w, h, seed, cols=LIME, out=S_OUT):
     """Fill a rectangle with ashlar courses (6 px high), each block lit on top."""
     r = random.Random(seed)
@@ -354,22 +562,41 @@ def plaque_face(seed):
     return c
 
 
-def build_abbey(outdir=None):
-    ts = Tileset('abbey')
+# per-map tile streaming by tileset: the court and cloister ('abbey') and the
+# rooms inside ('abbey_in') get their own set, each dropping the other's props
+OUT_ONLY = {'ashlar', 'col_down', 'fall_s', 'ashlar_arc', 'brazier', 'column', 'driftwood', 'eave', 'fire', 'garden_bed', 'net', 'rack',
+            'roof', 'roof2', 'skiff', 'spire', 'tent', 'totem'}
+IN_ONLY = {'altar', 'pew_heap', 'fall_e', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
+           'boards', 'boards2', 'books', 'candles', 'candles_out', 'cauldron', 'desk', 'glow', 'hearth', 'hearth2',
+           'lectern', 'pew', 'pew_broken', 'pew_l', 'pew_r', 'ropes', 'rose', 'rose2', 'runner_l', 'runner_r',
+           'shelf', 'shelf2', 'shelfb', 'shelfb2', 'skulls', 'skullwall', 'skullwall2', 'snuffers', 'stairs_dn',
+           'stairs_flood', 'stairs_up', 'table', 'table_bowls', 'table_l', 'table_r', 'window_g', 'window_g2'}
+
+
+def build_abbey(outdir=None, name='abbey'):
+    ts = Tileset(name)
+    skip = IN_ONLY if name == 'abbey' else OUT_ONLY
+
+    def skipped(nm):
+        b = nm.split(':')[0]
+        return b in skip or b.rsplit('_', 1)[0] in skip and b.rsplit('_', 1)[-1].isdigit()
+    for meth in ('add', 'add_picture', 'add_terrain'):
+        orig = getattr(ts, meth)
+        setattr(ts, meth, (lambda o: lambda nm, *a, **k: None if skipped(nm) else o(nm, *a, **k))(orig))
     for i, pal in enumerate(PALS, 1):
         ts.palette(i, pal)
     ts.cycle(3, 7, 3, 12)        # flood shimmer
     ts.cycle(5, 11, 3, 7)        # candle and fire flames
 
-    FB = flag64_tex(17)
+    FB = flag128_tex(17)
     flag = FB.sub(0, 0, 16, 16)
     ts.add('void', Canvas(16, 16, F_OUT), attr=SOLID)
-    # the paving: one 64-px block laid continuously ('flag' is its top-left
+    # the paving: one 128x64 block laid continuously ('flag' is its top-left
     # cell, 'flag_p<qx><qy>' the rest); maps keep writing flag/flag2/flag3/
     # flag_wet and mapc swaps every one for the block cell at its position
     names = []
     for qy in range(4):
-        for qx in range(4):
+        for qx in range(8):
             nm = 'flag' if (qx, qy) == (0, 0) else f'flag_p{qx}{qy}'
             if nm != 'flag':
                 ts.add(nm, FB.sub(qx * 16, qy * 16, 16, 16))
@@ -378,7 +605,7 @@ def build_abbey(outdir=None):
     ts.add('flag2', FB.sub(16, 0, 16, 16))
     ts.add('flag3', FB.sub(32, 16, 16, 16))
     ts.add('flag_wet', FB.sub(16, 32, 16, 16))
-    ts.patterns = {'flag': {'w': 4, 'h': 4, 'names': names,
+    ts.patterns = {'flag': {'w': 8, 'h': 4, 'names': names,
                             'members': ['flag', 'flag2', 'flag3', 'flag_wet'] + names[1:]}}
     sh = flag.copy()
     for y in range(7):
@@ -405,7 +632,14 @@ def build_abbey(outdir=None):
             'garden_bed': (8, 5, [(4.0, 2.5, 3.6, 2.1), (2.2, 3.0, 1.8, 1.4), (6.0, 2.0, 1.6, 1.4)], 47, grass,
                            F_OUT, 'e')}.items():
         cv, mask = S.patch_stamp(cw, ch, lobes, sd, tex, FB, soft=3.0 if tex is silt else 1.5, edge=edge)
+        if tex is silt:
+            drift_form(cv, mask, sd)
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=[at * cw] * ch, ground=cv)
+    # the sea's damage, painted whole (art-r5 A1): falls of masonry under a
+    # breach, a fallen arcade column, pews shoved into a heap
+    for nm, (cv, attrs) in (('fall_s', rubble_fan(8, 4, 's', 61)), ('fall_e', rubble_fan(4, 6, 'e', 63)),
+                            ('col_down', fallen_column(6, 2, 65)), ('pew_heap', pew_heap(4, 3, 67))):
+        ts.add_picture(nm, cv, attrs=attrs, base='flag')
     ts.canon = {'flag2': 'flag', 'flag3': 'flag', 'flag_wet': 'flag', 'flag_sh': 'flag'}
     ts.canon.update({n: 'flag' for n in names[1:]})
     ts.void = [MASS[0], MASS[1]]
