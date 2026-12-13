@@ -109,7 +109,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | Ch | Use |
 |---|---|
 | 0 | general DMA (NMI uploads) |
-| 1 | field: flood ripple (BG1/BG2HOFS, water.asm). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`) |
+| 1 | field: flood ripple (BG1/BG2HOFS, water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`) |
 | 2 | field: flood tint (COLDATA). Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
 | 3 | lantern light on dark maps: WH0/WH1 per line (DMAP `$01` to `$26`), table in `$7E3400/$3600`; LightBuild makes the circle `LIGHT_RING` px smaller on odd frames (the outer ring is half lit, a soft edge) and jitters each line's half-width by `LightRim` (drifting), instead of a hard disc with a sawtooth rim. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10` |
 | 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |

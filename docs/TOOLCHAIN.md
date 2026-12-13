@@ -84,7 +84,11 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   - sound: `music SONG`, `sfx NAME`
   - party and services: `join`/`leave member`, `ifparty member -> L`, `learn member ART`, `heal`, `shop SHOP`, `inn price`, `save`
   - actors: `move actor steps...`, `face actor dir`, `show actor`, `hide actor`, `spawn slot SPRITE x y dir`, `speed actor n`, `setleader`
-  - effects: `wait frames`, `fadeout`, `fadein`, `shake frames`, `flash`, `recalc`
+  - effects: `wait frames`, `fadeout`, `fadein`, `shake frames`, `flash`, `recalc`, `flood ROW|off`, `drain ROW [speed]`
+  - `slide x0 x1 y0 y1 dist speed`: the BG1 picture on cells x0..x1 of rows y0..y1 slides right `dist` px at `speed` px a
+    frame (per-line BG1 scroll, HDMA ch1). Other BG1 tiles on those rows are blanked while it runs, so keep the rows
+    near it free of other BG1 art (put ground detail in BG2 cells); columns on screen are redrawn after. The map still
+    holds the picture: `copytile` ground over it next, and again in the map's init on later visits (Gallow g_init).
   - endings: `gameover`, `ending`
 - `move` steps: `left`, `up3` (repeat), `face_down`, `aside_left` (go that way, or the opposite way if blocked).
   The actor is `player`, `self` (the NPC that started the script), or a number. Actors 1, 2... go to the map's npcs (and chests, which are actors too) in order, **but an NPC whose condition fails at map load takes no slot**, so later numbers shift. To keep numbers stable, put conditional NPCs last, or spawn them unconditionally and use show/hide.

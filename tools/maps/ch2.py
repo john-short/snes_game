@@ -355,24 +355,32 @@ def gallow():
         for x in range(48):
             if nz[y][x] > 0.6:
                 m.set(x, y, 'mud_b')
+    # the east quay steps out into the basin twice (a stepped bastion), so the
+    # wall isn't one straight line; its ladder and ring sit in the lower faces
+    m.rect(37, 26, 9, 1, 'quay')
+    m.rect(40, 27, 4, 1, 'quay')
     m.set(24, 24, 'steps2'); m.set(24, 25, 'steps')      # main stair down to the harbour floor
     m.set(8, 24, 'steps2'); m.set(8, 25, 'steps')        # the Varrin moorings stair
-    for x in (14, 39):                                   # iron ladders
-        m.set(x, 24, 'ladder2'); m.set(x, 25, 'ladder')
-    for x in (4, 19, 29, 44):                            # mooring rings
-        m.set(x, 24, 'quay_face2'); m.set(x, 25, 'ring_face')
+    m.set(14, 24, 'ladder2'); m.set(14, 25, 'ladder')    # iron ladders
+    m.set(41, 26, 'ladder2'); m.set(41, 27, 'ladder')
+    for (x, y) in ((4, 24), (19, 24), (29, 24), (44, 25)):   # mooring rings
+        m.set(x, y, 'quay_face2'); m.set(x, y + 1, 'ring_face')
         if x != 29:
-            m.set(x, 26, 'chain_mud')                    # their chains fallen slack on the mud
+            m.set(x, y + 2, 'chain_mud')                 # their chains fallen slack on the mud
     pic(m, 'brig', 28, 26)
     pic(m, 'gristle', 2, 29)
-    # the Admiralty launch, piled with lamps, hauled along the mud by two marines
-    # (animated); its drag furrow behind it, puddles in the hollows
-    pic(m, 'launch', 14, 27)
-    pic(m, 'ruts', 20, 29)
-    for (x, y) in ((26, 27), (17, 31), (10, 34), (37, 31), (43, 34)):
+    # the Admiralty launch, piled with lamps, hauled east across the mud by two
+    # marines (animated); its furrow (ground cells) comes down from the slipway.
+    # Corvane's scene slides it away (g_init `slide`): nothing else on BG1 may
+    # sit in rows 27-29 near it, and rows 30-31 under it stay plain mud (the
+    # scene copies them, and the furrow's straight cells, over its cells).
+    pic(m, 'launch', 15, 27)
+    pic(m, 'ruts', 9, 27)
+    pic(m, 'hulk', 35, 30)                               # a second wreck, capsized keel-up
+    for (x, y) in ((25, 33), (10, 34), (31, 31), (36, 33), (43, 34)):
         pic(m, 'puddle', x, y)
     DOORS['gristle'] = door_of(m, 'gristle', 2, 29)
-    for (x, y, t) in ((12, 30, 'wreckage'), (21, 33, 'lobsterpot'), (40, 31, 'anchor'), (12, 34, 'wreckage'),
+    for (x, y, t) in ((12, 30, 'wreckage'), (21, 33, 'lobsterpot'), (41, 33, 'anchor'), (12, 34, 'wreckage'),
                       (27, 34, 'lobsterpot'), (45, 28, 'wreckage'), (1, 35, 'anchor'), (38, 35, 'lobsterpot')):
         m.set(x, y, t)
 
@@ -446,6 +454,8 @@ def gallow():
         for x in range(m.w):
             if m.get(x, y) in ('mud', 'mud_b'):
                 v, qx, qy = int(bn[y // 2][x // 2] * 4.0) % 4, x % 2, y % 2
+                if 8 <= x <= 21 and 26 <= y <= 31:
+                    v = 0                                # unflipped round the furrow and the launch
                 m.set(x, y, 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}')
     return m
 

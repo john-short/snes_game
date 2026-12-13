@@ -118,27 +118,28 @@ go:
 # ===========================================================================
 script g_init
   ifnot DURROW_THANKS -> done
-  if CORVANE_MET -> done
+  if CORVANE_MET -> gone
   setflag CORVANE_MET
   # Staged before the fade-in (art r3 C1/C5): Mira walks from the stair foot
   # out onto the mud and the camera follows her, then the others take their
   # marks, so both groups stand in the top of the screen above the text box.
   # Actors: 2 = the lieutenant from the square (lent to the scene, put back
   # after), 13 = Corvane, 14 = Osk, 15 = Durrow. (Osk's Gristle NPC is
-  # absent once he has joined, so the chests are 10-11 now: never spawn there.) The marines on the tow rope are the launch
-  # picture's animated cells (tools/art/ts_port.py).
+  # absent once he has joined, so the chests are 10-11 now: never spawn there.)
+  # The marines on the tow rope are the launch picture's animated cells
+  # (tools/art/ts_port.py); `slide` hauls the whole picture away east.
   speed player 4
-  move player down5 left5
+  move player down5 left4
   face player up
-  spawn 14 osk 18 31 up
-  spawn 15 officer 20 31 up
-  spawn 13 corvane 20 28 left
-  setpos 2 20 27
+  spawn 14 osk 19 31 up
+  spawn 15 officer 21 31 up
+  spawn 13 corvane 21 28 left
+  setpos 2 21 27
   face 2 left
   wait 10
   fadein
   wait 40
-  text "Down on the dry harbour floor, two marines are hauling a launch up the mud on runners. It is piled high with lanterns: the harbour lamps, the ships' lamps, even the chandler's window lamp."
+  text "Down on the dry harbour floor, two marines are hauling a launch across the mud on runners. It is piled high with lanterns: the harbour lamps, the ships' lamps, even the chandler's window lamp."
   close
   move 13 face_down down down
   face 13 down
@@ -157,14 +158,19 @@ script g_init
   text "For a moment he looks very tired. Then he looks at Durrow instead."
   text "Admiral: Count the stars tonight, Captain. Then count them again next month. Then tell me which you would rather keep: your tide, or your sky."
   close
-  move 13 right up2 right4 up5
+  move 13 right up2 right3 up5
   hide 13
   move 2 face_right
   text "The lieutenant lingers, looking anywhere but at Mira. Then she follows him up the harbour stair."
   close
-  move 2 right4 up4
+  move 2 right3 up4
   setpos 2 25 13
   face 2 up
+  text "Marine: Heave!"
+  text "The marines lean into the tow rope, and the launch grinds away across the harbour floor on its runners, every lamp in the harbour clinking in the bottom of it."
+  close
+  slide 15 20 27 29 232 1
+  call clear
   move 14 face_right
   text "Osk: That was Corvane. The Admiral himself."
   move player face_left
@@ -177,13 +183,38 @@ script g_init
   move 15 face_left
   text "Durrow: The Mawline's due east of the harbour stair. Go before he thinks to ask your names."
   close
-  move 15 right4 up8
+  move 15 right3 up8
   hide 15
   fadeout
   hide 14
   fadein
 done:
   end
+gone:
+  call clear
+  end
+# the launch's cells become mud again (rows 30-31 below), with the furrow's
+# straight grooves (13-14, 29) under its runners
+clear:
+  copytile 15 29 13 29
+  copytile 16 29 14 29
+  copytile 17 29 13 29
+  copytile 18 29 14 29
+  copytile 19 29 19 31
+  copytile 20 29 20 31
+  copytile 15 28 15 30
+  copytile 16 28 16 30
+  copytile 17 28 17 30
+  copytile 18 28 18 30
+  copytile 19 28 19 30
+  copytile 20 28 20 30
+  copytile 15 27 15 31
+  copytile 16 27 16 31
+  copytile 17 27 17 31
+  copytile 18 27 18 31
+  copytile 19 27 19 31
+  copytile 20 27 20 31
+  ret
 
 script g_notice
   text "A fresh bill, nailed over the old ones, with a red wax seal:"

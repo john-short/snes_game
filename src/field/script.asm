@@ -86,7 +86,7 @@ ScrOps:
  .dw OpInn, OpSave, OpCopyTile, OpMove, OpFace, OpShow, OpHide, OpFadeOut
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
- .dw OpFlood, OpDrain
+ .dw OpFlood, OpDrain, OpSlide
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -537,6 +537,281 @@ OpDrain:               ; row speed: lower the surface to a row, speed px per fra
  bcc -
  clc
  rts
+; ---------------------------------------------------------------------------
+; slide x0 x1 y0 y1 dist speed: a BG1 picture slides off along the ground
+; (Gallow: the Admiralty launch hauled away on its runners, art r3).
+; Cells x0..x1 of map rows y0..y1 move right `dist` px at `speed` px a
+; frame by a per-line BG1 H-scroll (HDMA ch1, which only a flood uses).
+; First every other BG1 tile on those rows is blanked (anywhere in the
+; 64-tile ring), so only the picture moves; BG2 (the ground) stays put. At
+; the end the band's BG1 is blanked and the scroll put back. The map still
+; holds the picture: the script must `copytile` ground over its cells next.
+; Needs no flood on, and the camera must not move while it runs.
+; ---------------------------------------------------------------------------
+OpSlide:
+ jsr ScrFetch
+ sta slide_x0
+ asl a
+ sta slide_c0
+ jsr ScrFetch
+ sta slide_x1
+ asl a
+ inc a
+ sec
+ sbc slide_c0
+ sta slide_cw            ; kept columns - 1
+ jsr ScrFetch
+ sta slide_y0
+ jsr ScrFetch
+ inc a
+ sta slide_y1            ; first row below the band
+ jsr ScrFetch16
+ sta slide_end
+ jsr ScrFetch
+ sta slide_spd
+ jsr SlideBlank          ; everything but the picture
+ A8
+ lda #$02                ; ch1: one register written twice
+ sta $4310
+ lda #$0D                ; BG1HOFS
+ sta $4311
+ lda #$7E
+ sta $4314
+ A16
+ stz slide_off
+@frame:
+ jsr SlideTable
+ A8
+ lda hdmaen_shadow
+ ora #$02
+ sta hdmaen_shadow
+ A16
+ jsl ScriptFrame
+ lda slide_off
+ cmp slide_end
+ bcs @done
+ clc
+ adc slide_spd
+ cmp slide_end
+ bcc +
+ lda slide_end
++
+ sta slide_off
+ bra @frame
+@done:
+ lda #$FFFF
+ sta slide_cw            ; keep nothing: blank the picture too
+ jsr SlideBlank
+ jsl ScriptFrame
+ jsl ScriptFrame
+ A8
+ lda hdmaen_shadow
+ and #$FD
+ sta hdmaen_shadow
+ A16
+ ; redraw the columns on screen beside the picture (their BG1 was blanked),
+ ; one a frame: col_buf is shared with the stream
+ lda cam_x
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ sta slide_col
+ clc
+ adc #17
+ sta slide_r
+@redraw:
+ lda slide_col
+ cmp slide_x0
+ bcc +
+ cmp slide_x1
+ beq @skip
+ bcc @skip
++
+ sta t0
+ lda cam_y
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ sta t1
+ jsl RenderColumn
+ jsl QueueColumn
+ jsl ScriptFrame
+@skip:
+ inc slide_col
+ lda slide_col
+ cmp slide_r
+ bcc @redraw
+ clc
+ rts
+
+; Queue zero BG1 tilemap entries for rows slide_y0..slide_y1-1 (cells),
+; all 64 tile columns except slide_c0..slide_c0+slide_cw (ring order).
+SlideBlank:
+ .ai16
+ lda slide_y0
+ asl a
+ sta slide_r
+@row:
+ stz slide_col
+@run:
+ ; skip kept columns
+ lda slide_col
+ cmp #64
+ bcs @nextrow
+ sec
+ sbc slide_c0
+ and #$003F
+ cmp slide_cw
+ beq +
+ bcs @blank
++
+ lda slide_cw
+ bmi @blank              ; $FFFF: keep nothing
+ inc slide_col
+ bra @run
+@blank:
+ lda slide_col
+ sta slide_rs
+@grow:                   ; extend the run to a kept column or the 32-column screen edge
+ inc slide_col
+ lda slide_col
+ cmp #64
+ bcs @flush
+ and #$001F
+ beq @flush
+ lda slide_cw
+ bmi @grow
+ lda slide_col
+ sec
+ sbc slide_c0
+ and #$003F
+ cmp slide_cw
+ beq @flush
+ bcc @flush
+ bra @grow
+@flush:
+ lda slide_rs
+ sta t2
+ lda slide_r
+ and #$001F
+ sta t3
+ lda #VRAM_BG1_MAP
+ sta t4
+ jsr TileAddr
+ sta dmaq_arg_vaddr
+ lda slide_col
+ sec
+ sbc slide_rs
+ asl a
+ sta dmaq_arg_len
+ lda #SlideZero & $FFFF
+ sta dmaq_arg_src
+ A8
+ lda #^SlideZero
+ sta dmaq_arg_src+2
+ A16
+ jsl DmaQueueVram
+ bra @run
+@nextrow:
+ inc slide_r
+ lda slide_y1
+ asl a
+ cmp slide_r
+ beq +
+ bcs @row
++
+ rts
+
+; Build the HDMA table (back buffer of the flood's ch1 buffers): plain
+; scroll above and below the band, scroll - slide_off inside it.
+SlideTable:
+ .ai16
+ lda water_buf
+ eor #$0280
+ sta water_buf
+ tax
+ clc
+ adc #WATER_TBL & $FFFF
+ sta water_ptr
+ ; HDMA line of a world y: y - cam_y (measured in snes9x), clamped to 0..225
+ lda slide_y0
+ asl a
+ asl a
+ asl a
+ asl a
+ jsr @line
+ sta slide_r             ; band's first scanline
+ lda slide_y1
+ asl a
+ asl a
+ asl a
+ asl a
+ jsr @line
+ sec
+ sbc slide_r
+ sta slide_rs            ; band height
+ lda slide_r
+ ldy bg1_hofs
+ jsr @emit
+ lda bg1_hofs
+ sec
+ sbc slide_off
+ tay
+ lda slide_rs
+ jsr @emit
+ lda #1                  ; the rest: plain scroll, then the end mark
+ ldy bg1_hofs
+ jsr @emit
+ A8
+ lda #0
+ sta.l WATER_TBL,x
+ A16
+ rts
+@line:
+ sec
+ sbc cam_y
+ bpl +
+ lda #0
++
+ cmp #226
+ bcc +
+ lda #225
++
+ rts
+@emit:                   ; A lines (chunks of 127) of value Y
+ sta slide_col
+-
+ lda slide_col
+ beq +
+ cmp #128
+ bcc ++
+ lda #127
+++
+ A8
+ sta.l WATER_TBL,x
+ A16
+ inx
+ tya
+ sta.l WATER_TBL,x
+ inx
+ inx
+ lda slide_col
+ sec
+ sbc #127
+ bpl ++
+ lda #0
+++
+ sta slide_col
+ bra -
++
+ rts
+
+SlideZero:
+ .dw 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+ .dw 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
 OpSetPos:              ; actor x y
  jsr ScrActor
  jsr ScrFetch
