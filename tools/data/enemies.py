@@ -340,7 +340,7 @@ ENCOUNTER_GROUPS = {
     'crypt':     ('crypt', ['abbey4', 'abbey6', 'abbey5', 'abbey9', 'crypt1', 'crypt2', 'abbey6']),
     'crypt_quiet': ('crypt', []),               # the bell vault: crypt backdrop, no random fights
     'archive':   ('archive', ['arch1', 'arch2', 'arch7', 'arch3', 'arch2', 'arch7']),
-    'road':      ('flats', ['road1', 'road2', 'road3', 'road6', 'road1', 'road4', 'road5']),
+    'road':      ('road', ['road1', 'road2', 'road3', 'road6', 'road1', 'road4', 'road5']),
     'archive_quiet': ('archive', []),          # the Index: archive backdrop for the boss, no random fights
     'archive_hi': ('archive', ['arch4', 'arch5', 'arch7', 'arch6', 'arch3']),
     'fort':      ('fort', ['fort1', 'fort2', 'fort3', 'fort4', 'fort5']),
@@ -351,4 +351,6 @@ ENCOUNTER_GROUPS = {
     'glass':     ('glass', ['glass1', 'glass2', 'glass3', 'glass4']),
     'seabed':    ('seabed', ['gate1', 'gate2', 'gate3', 'gate4']),
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5']),
+    'gallow_quiet': ('gallow', []),            # Port Gallow: scripted fights only
+    'veil_quiet': ('veil', []),                # Veil streets and canals: scripted fights only
 }

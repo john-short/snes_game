@@ -46,6 +46,7 @@
 .include "battle/bt_draw.asm"
 .include "battle/bt_menu.asm"
 .include "battle/bt_action.asm"
+.include "battle/bt_backdrop.asm"
 
 ; ---------------- bank $83: menus ----------------
 .org $838000
@@ -89,7 +90,7 @@ LanternPal:
  .db "LANTERN SEA          "   ; 21 bytes
  .db $30                       ; LoROM + FastROM
  .db $02                       ; ROM + RAM + battery
- .db $0B                       ; 2 MB
+ .db $0C                       ; 4 MB
  .db $03                       ; 8 KB SRAM
  .db $01                       ; North America
  .db $00                       ; developer id

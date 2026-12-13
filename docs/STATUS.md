@@ -24,7 +24,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Battle engine: 4-member party vs up to 4 enemies, Fight/Arts/Item/Guard/Run,
   targeting, turn order, elemental weakness, status effects, enemy AI scripts,
   victory XP/gold/drops, level-ups and new arts, defeat -> game over.
-- 62 enemy pictures, 13 battle backdrops, battle effect sprites.
+- 62 enemy pictures, 20 battle backdrops (12 painted: 3 palettes, HDMA sky, parallax; 8 old one-palette ones for Chapters 5-8), battle effect sprites.
 - Field menu: party overview with portraits, Items (use on party), Arts (field
   healing), Equip with stat preview, Status, Order, Save (where the map allows).
 - Save/load: 3 files in battery SRAM with checksums; file screen shows party,
@@ -240,11 +240,26 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Known: the flats tileset is at about 1010 of 1024 tiles; the Flats trail still steps every few cells.
 
 ## Hardware showcase (DESIGN.md 6c)
-- Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic.
+- Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble).
 - Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
   (Ch3), #3 flats sky + heat haze (Ch2), #4 translucent shades and road fog (Ch4).
 - Planned with new chapters: #7 Mode 7 lens boss (Ch5), #8 Mode 7 sand-yacht
   world map that floods at the ending (Ch6/8), #9 Mode 7 clock-face final boss.
+
+## Battle backdrops upgrade (graphics review round 2, P1-5)
+- 12 backdrops repainted in true colour (tools/art/bdscenes.py): beach (Brindle shore and lighthouse),
+  cave (Gull Cave mouth), den (the Hermit King's hoard under a roof shaft), flats (evening, stranded hull,
+  mud-crack plates, puddles mirroring the sky), hold (the Halvard listing, breach light, bilge reflections),
+  abbey (cloister arcade onto the garth), belfry (bells against storm louvres), crypt (vaults, niches, candles,
+  drained puddles), archive (curved stacks, orrery lamp, compass rose), and three new ones: road (the pilgrim
+  road with Veil on the horizon), gallow (the quay, ships keeled over in the basin), veil (Lantern Square at dusk).
+- Each uses 3 sub-palettes (5-7), up to 639 tiles, all 224 lines (fixes the wrap below y=160), an HDMA sky
+  gradient and per-line parallax. ROM grew to 4 MB; backdrops live in `$C0+`.
+- `gallow_quiet` and `veil_quiet` encounter groups exist, but the `gallow` and `veil` maps still say
+  `ENC_NONE` (beach backdrop): set `encounters='gallow_quiet'` / `'veil_quiet'` in tools/maps/ch2.py and ch4.py.
+- Still to do: the Chapter 5-8 backdrops (fort, ember, frost, gale, mire, glass, seabed, clock) are the old
+  one-palette pictures, extended to 224 lines; backdrop animation (drips, candles, kelp) is not done; boss
+  rooms share their area's backdrop.
 
 ## Not started
 - Chapters 5-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.

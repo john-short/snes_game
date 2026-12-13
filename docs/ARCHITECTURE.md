@@ -1,7 +1,7 @@
 # Architecture
 
 ## Cart
-- LoROM + FastROM (header map mode `$30`), 2 MB, 8 KB battery SRAM, header title "LANTERN SEA".
+- LoROM + FastROM (header map mode `$30`), 4 MB (banks `$80-$FF`, header size byte `$0C`), 8 KB battery SRAM, header title "LANTERN SEA".
 - Code runs in banks `$80+` (the FastROM mirror). **DBR is `$80` everywhere** (`.dbank $80` in main.asm).
   Data in other banks is read with long addressing (`lda.l`, `[ptr]`).
 - `src/main.asm` includes every source and generated file and sets each bank's `.org`.
@@ -17,7 +17,7 @@
 | `$88+` | game database (build/data/gamedata.asm) |
 | `$90` | fixed font, VWF glyphs, battle effect sprites |
 | `$91-93`, then `$A6-A7` | enemy pictures (`BANKS` in enemy_gfx.py) |
-| `$94-97` | battle backdrops (backdrops.py packs them from `$94`) |
+| `$94-97` | free (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil |
 | `$A0-A5` | audio: SPC image in `$A0`, songs packed from `$A1` (soundbank.py stops at `$A5`) |
@@ -25,6 +25,7 @@
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps |
 | `$B8+` | event scripts, then dialogue strings |
+| `$C0-CF` | battle backdrops (backdrops.py packs them from `$C0`, about 14 banks for 20 backdrops) |
 
 The exact addresses are in `build/lantern.sym` and `build/lantern.lst`. A bank
 that overflows is reported by the assembler.
@@ -107,6 +108,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | Ch | Use |
 |---|---|
 | 0 | general DMA (NMI uploads) |
+| 1 | field: flood ripple (BG1/BG2HOFS, water.asm). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`) |
+| 2 | field: flood tint (COLDATA). Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
 | 3 | lantern light on dark maps: WH0/WH1 per line (DMAP `$01` to `$26`), table in `$7E3400/$3600` |
 | 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |
 
@@ -133,7 +136,15 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - Dialogue: a VWF canvas in a BG3 window with 3 lines per box, an optional gold speaker name, and a bobbing continue arrow.
 
 ## Battle (bank $82)
-- Mode 1: backdrop on BG2 (palette 5), enemies on BG1, party as 32x32 OBJ frames, text and windows on BG3.
+- Mode 1: backdrop on BG2 (palettes 5-7, BG tiles 1-639, all 28 rows so it fills 224 lines), enemies on BG1
+  (tiles from 640, `BT_ENEMY_TILE0`), party as 32x32 OBJ frames, text and windows on BG3.
+- Backdrop hardware (battle/bt_backdrop.asm): HDMA ch2 rewrites CGRAM colour 0 every line from the backdrop's
+  sky table, so every transparent backdrop pixel shows a sky, sea, void or puddle-reflection gradient. HDMA ch1
+  writes BG2HOFS per line: each line has a depth (it moves with a slow camera sway, `MPYM` of M7A=sway x M7B=depth),
+  a drift class (clouds, swell) and an optional wobble (heat haze, water). `BdBuild` rebuilds the table inside
+  WaitFrame while `bd_on` is set. The field's flood effect owns ch1/ch2 outside battle: battle parks `water_on`
+  in `bd_wsave`, points `water_ptr`/`water_cptr` (which the NMI writes to the channels) at its own tables, and
+  `BdOff` restores colour 0 and the flood when the battle ends.
 - Battlers are parallel word arrays indexed slot*2: slots 0-3 party, 4-7 enemies (`NB=8`).
   Flags, status and buffs are defined in battle/battle.inc.
 - The round loop picks commands (Fight, Arts, Item, Guard, Run), orders turns by agi + rand, and runs actions

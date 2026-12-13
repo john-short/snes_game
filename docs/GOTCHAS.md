@@ -56,7 +56,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   (it was one byte short per map and overflowed a bank once the metatile tables grew).
 - Edge variants multiply unique metatiles (the field limit is 512 per map, RAM at `$7E4000`). mapc picks one variant per
   cell, not per quadrant, for that reason.
-- Battle backdrops have a 383-tile budget: anything that doesn't repeat on the 8-px grid (diagonals, odd spacings) costs unique tiles fast.
+- Battle backdrops have a 639-tile budget (BG tiles 1-639; enemies start at 640). bdkit merges the most similar tiles when a picture needs more, which is lossy: past ~850 unique tiles soft gradients turn blotchy. Keep big areas transparent (sky, void, puddles cost nothing) and look at the preview.
+- Backdrop parallax bands slide sideways independently: anything that crosses a band's top or bottom line gets sheared. Keep each layer inside its band's lines (a mast that pokes into the cloud band breaks), or give both layers the same depth.
+- A backdrop's per-tile palette is chosen by k-means: a tile mixing a rare colour (kelp green on sand) can land in a palette without it and show as a dark square. If you see 8x8 blotches that the true-colour scene doesn't have, add `hint=` palette groups or merge the colours.
+- Battle code and the field's flood effect share HDMA ch1/ch2. The NMI writes their table addresses from `water_ptr`/`water_cptr` every frame, so anything else using ch1/ch2 must set those two variables, not `$4312`/`$4322`.
 - Field sprite palettes: at most 8 distinct sprite palette ids per map, including the heroes'.
 - A palette change made for one map (e.g. `LightVoid` blacking the void colours) survives into the next map when
   both use the same tileset: `LoadMap` skips `LoadTileset` then. Undo it explicitly.

@@ -117,6 +117,14 @@ def main():
         L.append(f'EGfx{i}_m:')
         L.append(db(gfx.words_bytes(cv['map'])))
     open(os.path.join(out, 'enemies.asm'), 'w').write('\n'.join(L) + '\n')
+    # a formation's pictures share BG tiles 640-1023 with nothing else (backdrops use 1-639)
+    from enemies import FORMATIONS
+    art_of = {e['name']: e['art'] for e in ENEMIES}
+    ntiles = {a: c['ntiles'] for a, c in zip(arts, conv)}
+    for f in FORMATIONS:
+        need = sum(ntiles[a] for a in {art_of[n] for n in f['enemies']})
+        if need > 384:
+            raise SystemExit(f"formation {f['name']}: {need} enemy tiles > 384 (BT_ENEMY_TILE0 = 640)")
     total = sum(c['ntiles'] for c in conv)
     big = max(c['ntiles'] for c in conv)
     print(f'enemy gfx: {len(arts)} pictures, {total} tiles (largest {big}), banks ${FIRST_BANK:02X}-${bank:02X}')

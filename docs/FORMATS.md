@@ -51,6 +51,16 @@ The codes for kinds, targets, elements and statuses are listed in datac.py's doc
 32x32 4bpp, 512 bytes per frame, 10 poses per hero in `HEROES` order:
 0 idle, 1 ready, 2 wind-up, 3 strike, 4 cast, 5 hurt, 6 KO, 7 victory, 8 guard, 9 weak.
 
+## Battle backdrops (tools/art/backdrops.py, src/battle/bt_backdrop.asm)
+`BackdropTable` (bank `$C0`), 20 bytes per backdrop in `ORDER`: chr ptr (3), chr bytes (2), map ptr (3),
+palette ptr (3), sky ptr (3), parallax ptr (3), 0 (3).
+- chr: 4bpp tiles uploaded from BG tile 1 (at most 639). map: 32x28 words for BG2 rows 0-27 (palettes 5-7,
+  flips). palette: 3 x 16 colours (colour 0 of each unused).
+- sky: HDMA table for mode 3 to CGADD/CGDATA: entries `count, 0, 0, lo, hi` (non-repeat), then `0`. Colour
+  changes never fall on lines `y % 4 == 0`, where the window-gradient channels transfer.
+- parallax: 4 drift speeds (signed, 1/16 px a frame), 224 depth bytes (signed: px of offset at full camera
+  sway), 224 mode bytes (bits 0-1 drift class, 2-3 wobble amplitude 0-3 px, 4-7 wobble phase step per line).
+
 ## Songs (tools/audio/mml.py)
 Header: tempo byte, echo delay, feedback, volume, then 8 word channel pointers at +6.
 Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to ARAM `$A000` and must end before `$C000` (the echo buffer).
