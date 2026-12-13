@@ -108,6 +108,24 @@ class Map:
                         if on is None or self.get(x, y) in on:
                             self.set(x, y, t)
 
+    def runs(self, start, steps, t, brush=2, on=None):
+        """A path drawn with a brush x brush stamp moved one cell at a time:
+        steps = [(n, dx, dy), ...] with dx, dy in -1..1. Straight and diagonal
+        (45-degree) moves only, so the auto-tiler draws every edge as a straight
+        run or a clean 45-degree slope (shallower angles would step)."""
+        x, y = start
+        cells = [(x, y)]
+        for n, dx, dy in steps:
+            for _ in range(n):
+                x += dx; y += dy
+                cells.append((x, y))
+        for (cx, cy) in cells:
+            for by in range(brush):
+                for bx in range(brush):
+                    if on is None or self.get(cx + bx, cy + by) in on:
+                        self.set(cx + bx, cy + by, t)
+        return (x, y)
+
     # ---- entities ----
     def npc(self, x, y, gfx, d, move, script, cond=''):
         self.npcs.append(f'{x} {y} {gfx} {d} {move} {script}' + (f' {cond}' if cond else ''))

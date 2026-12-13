@@ -13,6 +13,12 @@ import math
 from pixel import Canvas, value_noise, BAYER4
 
 
+def at(tex, x, y):
+    """Texture pixel at picture position (x, y): textures tile with their own
+    size (16 or 32 px), so a stamp placed on matching cell parity is seamless."""
+    return tex.px[y % tex.h][x % tex.w]
+
+
 def bayer(x, y):
     return (BAYER4[y % 4][x % 4] + 0.5) / 16.0
 
@@ -87,8 +93,8 @@ def water_stamp(cw, ch, lobes, seed, inner, outer, rim, edge, edge2, shallow, sp
             v = d[y][x]
             tx, ty = x % 16, y % 16
             if v < 0:
-                col = rim.px[ty][tx] if (v > -rim_w + 1 or (v > -rim_w and bayer(x, y) < rim_w + v)) \
-                    else outer.px[ty][tx]
+                col = at(rim, x, y) if (v > -rim_w + 1 or (v > -rim_w and bayer(x, y) < rim_w + v)) \
+                    else at(outer, x, y)
             elif v < 1:
                 col = edge
             elif v < 2:
@@ -98,7 +104,7 @@ def water_stamp(cw, ch, lobes, seed, inner, outer, rim, edge, edge2, shallow, sp
                 if sparkle and (x * 7 + y * 13 + seed) % 23 == 0:
                     col = sparkle[(x + y) % len(sparkle)]
             else:
-                col = inner.px[ty][tx]
+                col = at(inner, x, y)
             cv.px[y][x] = col
     return cv, mask
 
@@ -134,6 +140,23 @@ def plateau_stamp(cw, ch, lobes, seed, top, ground, ground_alt, out, lip, lip_hi
                     if face[yy][x] == 0 or face[yy][x] > k:
                         face[yy][x] = k
             y += 1
+    # taper the ends: near the left/right end of a face span the cliff is
+    # shorter (the side slopes in toward the foot and crumbles), so islets
+    # don't read as drums with vertical sides
+    has = [any(face[y][x] for y in range(h)) for x in range(w)]
+    en = value_noise(w, 1, 2, seed + 6, wrap=False)[0]
+    for x in range(w):
+        if not has[x]:
+            continue
+        dl = next((k for k in range(1, w) if x - k < 0 or not has[x - k]), w)
+        dr = next((k for k in range(1, w) if x + k >= w or not has[x + k]), w)
+        dist = min(dl, dr)
+        if dist < 22:
+            keep = fh[x] * (0.12 + 0.88 * (dist / 22.0) ** 0.8) + (en[x] - 0.5) * 5
+            for y in range(h):
+                if face[y][x] > keep:
+                    face[y][x] = 0
+            fh[x] = max(3, int(keep))
     rn = value_noise(w, h, 5, seed + 5, wrap=False)
     cv = Canvas(w, h)
     solid = [[tmask[y][x] or face[y][x] > 0 for x in range(w)] for y in range(h)]
@@ -144,7 +167,7 @@ def plateau_stamp(cw, ch, lobes, seed, top, ground, ground_alt, out, lip, lip_hi
             if tmask[y][x]:
                 v = td[y][x]
                 cv.px[y][x] = out if v < 1 else lip if v < 2 else (lip_hi if v < 3 and bayer(x, y) < 0.5
-                                                                    else top.px[ty][tx])
+                                                                    else at(top, x, y))
             elif face[y][x]:
                 k = face[y][x]
                 f = fh[x]
@@ -166,7 +189,7 @@ def plateau_stamp(cw, ch, lobes, seed, top, ground, ground_alt, out, lip, lip_hi
                     col = rock[0] if k == f - 1 else out                # the foot
                 cv.px[y][x] = col
             else:
-                cv.px[y][x] = ground_alt.px[ty][tx]
+                cv.px[y][x] = at(ground_alt, x, y)
     # outline the rock against the ground (sides) and drop the lip shadow
     for y in range(h):
         for x in range(w):
@@ -188,16 +211,36 @@ def plateau_stamp(cw, ch, lobes, seed, top, ground, ground_alt, out, lip, lip_hi
                 any(0 <= x - k < w and face[y][x - k] for k in (1, 2))
             if near and bayer(x, y) < 0.8:
                 cv.px[y][x] = shadow_of.get(cv.px[y][x], cv.px[y][x])
+    # fallen blocks at the foot of the ends
+    import random as _r
+    rr = _r.Random(seed)
+    ends = [x for x in range(1, w - 1) if has[x] and (not has[x - 1] or not has[x + 1])]
+    for x0 in ends:
+        foot = max((y for y in range(h) if face[y][x0]), default=None)
+        if foot is None:
+            continue
+        for _ in range(2):
+            bx = x0 + rr.randint(-6, 6)
+            by = foot + rr.randint(1, 4)
+            rad = rr.choice((1.6, 2.2, 2.8))
+            for y in range(int(by - rad) - 1, int(by + rad) + 2):
+                for x in range(int(bx - rad) - 1, int(bx + rad) + 2):
+                    if 0 <= x < w and 0 <= y < h and not solid[y][x]:
+                        dd = ((x - bx) / rad) ** 2 + ((y - by) / (rad * 0.8)) ** 2
+                        if dd < 0.6:
+                            cv.px[y][x] = rock[3] if (x - bx) + (y - by) < 0 else rock[2]
+                        elif dd < 1.0:
+                            cv.px[y][x] = out
     # tiles with no rock at all use the plain ground (they dedupe with it)
     for ty0 in range(0, h, 8):
         for tx0 in range(0, w, 8):
             if not any(solid[y][x] for y in range(ty0, ty0 + 8) for x in range(tx0, tx0 + 8)):
-                shaded = any(cv.px[y][x] != ground_alt.px[y % 16][x % 16]
+                shaded = any(cv.px[y][x] != at(ground_alt, x, y)
                              for y in range(ty0, ty0 + 8) for x in range(tx0, tx0 + 8))
                 if not shaded:
                     for y in range(ty0, ty0 + 8):
                         for x in range(tx0, tx0 + 8):
-                            cv.px[y][x] = ground.px[y % 16][x % 16]
+                            cv.px[y][x] = at(ground, x, y)
     attrs = cell_attrs(solid, cw, ch, '#', 'e')
     return cv, attrs
 
@@ -215,9 +258,9 @@ def patch_stamp(cw, ch, lobes, seed, inner, outer, soft=4.0, edge=None, amp=0.5)
             v = d[y][x]
             tx, ty = x % 16, y % 16
             if v < 0 or (v < soft and bayer(x, y) > v / soft):
-                cv.px[y][x] = outer.px[ty][tx]
+                cv.px[y][x] = at(outer, x, y)
             elif edge is not None and v < soft + 1:
                 cv.px[y][x] = edge
             else:
-                cv.px[y][x] = inner.px[ty][tx]
+                cv.px[y][x] = at(inner, x, y)
     return cv, mask

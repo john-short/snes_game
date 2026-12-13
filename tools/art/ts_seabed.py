@@ -129,6 +129,41 @@ def mud_tex(seed, cracks=0, dark=0.0):
     return c
 
 
+def mud32_tex(seed):
+    """The Flats' ground: a 32x32 block (4 cells) of sun-dried mud with
+    large-scale mottling and a crack network that crosses cell edges, so the
+    16-px period disappears; maps lay it in 2x2-cell blocks, each block one of
+    the four flips (free tiles), chosen by noise (ch2.mud_pattern)."""
+    c = K.tex(32, 32, [MUD[1], MUD[2], MUD[2], MUD[3]], scale=11, seed=seed, contrast=0.85)
+    fine = K.tex(32, 32, [MUD[1], MUD[2], MUD[3]], scale=3, seed=seed + 1, contrast=0.6)
+    for y in range(32):
+        for x in range(32):
+            if (x * 7 + y * 3) % 9 == 0:
+                c.px[y][x] = fine.px[y][x]
+    r = random.Random(seed)
+
+    def walk(x, y, n, ang):
+        for _ in range(n):
+            ang += r.uniform(-0.5, 0.5)
+            x += math.cos(ang); y += math.sin(ang)
+            xi, yi = int(round(x)) % 32, int(round(y)) % 32
+            c.px[yi][xi] = CRACK
+            if c.px[(yi + 1) % 32][(xi + 1) % 32] != CRACK:
+                c.px[(yi + 1) % 32][(xi + 1) % 32] = MUD[3]
+        return x, y, ang
+    for k in range(2):                        # two long cracks that cross cell edges, one fork
+        x, y, ang = walk(r.uniform(4, 28), r.uniform(4, 28), r.randrange(13, 19), r.uniform(0, 6.3))
+        if k < 1:
+            walk(x, y, r.randrange(6, 10), ang + r.choice((-1.3, 1.3)))
+    for _ in range(6):                        # pale flecks and a few pebbles
+        x, y = r.randrange(32), r.randrange(32)
+        c.px[y][x] = MUD[4]
+    for _ in range(3):
+        x, y = r.randrange(31), r.randrange(31)
+        c.px[y][x] = MUD[4]; c.px[y][x + 1] = MUD[3]; c.px[y + 1][x] = MUD[1]; c.px[y + 1][x + 1] = MUD[1]
+    return c
+
+
 def wet_tex(seed):
     c = K.tex(16, 16, [WET[0], WET[1], WET[1], MUD[1]], scale=5, seed=seed, contrast=0.6)
     r = random.Random(seed)
@@ -139,11 +174,23 @@ def wet_tex(seed):
 
 
 def salt_tex(seed):
-    """A salt crust: grey-cream base, a polygon net of bright raised ridges."""
+    """A salt crust: grey-cream plates split by a crazed polygon net of dark
+    cracks with bright raised rims (Voronoi cells that tile at 16 px)."""
     c = K.tex(16, 16, [GRIT[0], SALT[0], SALT[0], MUD[4]], scale=4, seed=seed, contrast=0.5)
     r = random.Random(seed)
-    for _ in range(3):
-        _walk(c, r, r.randrange(16), r.randrange(16), 10, SALT[1], None, r.uniform(0, 6.3))
+    pts = [(r.uniform(0, 16), r.uniform(0, 16)) for _ in range(5)]
+
+    def near(x, y):
+        ds = sorted(min(((x - px - ox) ** 2 + (y - py - oy) ** 2) for ox in (-16, 0, 16) for oy in (-16, 0, 16))
+                    for px, py in pts)
+        return ds[1] ** 0.5 - ds[0] ** 0.5
+    for y in range(16):
+        for x in range(16):
+            e = near(x + 0.5, y + 0.5)
+            if e < 0.9:
+                c.px[y][x] = MUD[2]
+            elif e < 1.8:
+                c.px[y][x] = SALT[1]
     for _ in range(3):                       # mud showing through
         c.set(r.randrange(16), r.randrange(16), MUD[3])
     return c
@@ -167,6 +214,33 @@ def scrub_tex(seed):
     for _ in range(3):                       # bare stony patches
         x, y = r.randrange(16), r.randrange(16)
         c.set(x, y, ST[3]); c.set((x + 1) % 16, y, ST[2])
+    return c
+
+
+def scrub32():
+    """Islet tops: 32-px scrub with irregular tufts and bare patches (no 16-px dot lattice)."""
+    c = K.tex(32, 32, [SCRUB[0], SCRUB[1], SCRUB[1], SCRUB[2]], scale=9, seed=17, contrast=0.8)
+    r = random.Random(17)
+    for _ in range(9):
+        x, y = r.randrange(32), r.randrange(1, 32)
+        c.px[y][x] = SCRUB[3]; c.px[(y - 1) % 32][x] = SCRUB[2]
+        if r.random() < 0.5:
+            c.px[y][(x + 1) % 32] = SCRUB[2]
+    for _ in range(3):
+        x, y = r.randrange(32), r.randrange(32)
+        c.px[y][x] = ST[3]; c.px[y][(x + 1) % 32] = ST[2]; c.px[(y + 1) % 32][x] = ST[2]
+    return c
+
+
+def pool32():
+    """Pond water for stamps: glints scattered on a 32-px period (cycled colours), not in rows."""
+    c = K.tex(32, 32, [W_DEEP2, W_DEEP, W_DEEP, W_MID], scale=9, seed=23, contrast=0.8)
+    r = random.Random(23)
+    for _ in range(7):
+        x, y = r.randrange(31), r.randrange(32)
+        c.px[y][x] = SHIM[r.randrange(3)]
+        if r.random() < 0.6:
+            c.px[y][x + 1] = SHIM[r.randrange(3)]
     return c
 
 
@@ -357,11 +431,18 @@ def build_seabed(outdir=None, name='seabed'):
         ts.palette(i, pal)
     ts.cycle(3, 8, 3, 9)          # water shimmer
 
-    mud = mud_tex(1, cracks=1)
-    ts.add('mud', mud, attr=ENCOUNT)
-    ts.add('mud_b', mud_tex(7, cracks=3), attr=ENCOUNT)
-    ts.add('mud_c', mud_tex(13, dark=0.12), attr=ENCOUNT)
-    ts.add('mud_flat', mud_tex(3), attr=ENCOUNT)
+    M = mud32_tex(4)
+    mud = M.sub(0, 0, 16, 16)
+    # 2x2-cell blocks in four flips: 'mud' is block 0's top-left; the rest 'mud<flip><qx><qy>'
+    for v, mv in enumerate((M, M.flip_h(), M.flip_v(), M.flip_h().flip_v())):
+        for qy in range(2):
+            for qx in range(2):
+                nm = 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}'
+                ts.add(nm, mv.sub(qx * 16, qy * 16, 16, 16), attr=ENCOUNT)
+    # legacy names (map scripts' MUDS): all replaced by the block pattern at the end of a map
+    ts.add('mud_b', M.sub(16, 0, 16, 16), attr=ENCOUNT)
+    ts.add('mud_c', M.sub(0, 16, 16, 16), attr=ENCOUNT)
+    ts.add('mud_flat', M.sub(16, 16, 16, 16), attr=ENCOUNT)
     sh = mud.copy()
     for y in range(7):
         for x in range(16):
@@ -371,21 +452,26 @@ def build_seabed(outdir=None, name='seabed'):
     ts.add('mud_sh', sh, attr=ENCOUNT)
     ts.add_terrain('trail', K.soft_quadrants(grit_tex(5), mud, depth=2, radius=4, soft=1.5, edge=MUD[0],
                                              seed=8, variants=1))
-    ts.canon = {'mud_b': 'mud', 'mud_c': 'mud', 'mud_flat': 'mud', 'mud_sh': 'mud'}
-    ts.shadows = {'mud': 'mud_sh', 'mud_b': 'mud_sh', 'mud_c': 'mud_sh', 'mud_flat': 'mud_sh'}
+    MUD_NAMES = ['mud', 'mud_b', 'mud_c', 'mud_flat'] + [f'mud{v}{qx}{qy}' for v in range(4) for qx in range(2)
+                                                         for qy in range(2) if (v, qx, qy) != (0, 0, 0)]
+    ts.canon = {n: 'mud' for n in MUD_NAMES if n != 'mud'}
+    ts.canon['mud_sh'] = 'mud'
+    ts.shadows = {n: 'mud_sh' for n in MUD_NAMES}
 
     # islands: scrub plateau with two-cell cliff faces
     scrub = scrub_tex(4)
     imud = mud.copy().replace({CRACK: ST[0], MUD[0]: ST[1], MUD[1]: ST[2], MUD[2]: ST[3], MUD[3]: ST[4],
                                MUD[4]: DIRT, G_OUT: I_OUT})
+    imud32 = M.copy().replace({CRACK: ST[0], MUD[0]: ST[1], MUD[1]: ST[2], MUD[2]: ST[3], MUD[3]: ST[4],
+                               MUD[4]: DIRT, G_OUT: I_OUT})
     ledge = K.tex(16, 16, [ST[1], ST[2], ST[3], ST[3]], scale=3, seed=21, contrast=0.9)
     ts.add_terrain('isle', K.soft_quadrants(scrub, imud, depth=6, radius=5, soft=0.0, edge=SCRUB[0], seed=22,
-                                            wobble=2.4, rim=ledge, rim_w=3.0, rim_out=I_OUT, variants=2),
+                                            wobble=2.4, rim=ledge, rim_w=4.5, rim_out=I_OUT, variants=2),
                    attr=SOLID)
     ts.add('isle_b', scrub_tex(11), attr=SOLID)
     ts.canon['isle_b'] = 'isle'
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
-        for v, (seed, foot) in enumerate(((3, 27), (8, 25), (14, 29))):   # variants mapc picks by column
+        for v, (seed, foot) in enumerate(((3, 27), (14, 29))):   # variants mapc picks by column
             vs = f'@{v}' if v else ''
             ts.add('isle_face2' + sfx + vs, isle_face(le, re_, 0, seed, imud, foot), attr=SOLID)
             ts.add('isle_face' + sfx + vs, isle_face(le, re_, 1, seed, imud, foot), attr=SOLID)
@@ -442,7 +528,7 @@ def build_seabed(outdir=None, name='seabed'):
     for nm, (cw, ch, lobes, sd) in POND_STAMPS.items():
         if not want(nm):
             continue
-        cv, mask = S.water_stamp(cw, ch, lobes, sd, pool_tex(2), mud, wmud, W_RIM, W_SH1, W_SH2,
+        cv, mask = S.water_stamp(cw, ch, lobes, sd, pool32(), M, wmud, W_RIM, W_SH1, W_SH2,
                                  sparkle=SHIM, rim_w=4.0, shallow_w=4.0)
         pond_cvs[nm] = (cv, S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.45))
     # water edges keep the true mud past the rim (one shared palette 7)
@@ -455,11 +541,11 @@ def build_seabed(outdir=None, name='seabed'):
         if not want(nm):
             continue
         if nm.startswith('bar'):
-            cv, mask = S.patch_stamp(cw, ch, lobes, sd, grit_tex(9), mud, soft=3.0, edge=MUD[4])
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, grit_tex(9), M, soft=3.0, edge=MUD[4])
         elif nm.startswith('wetp'):
-            cv, mask = S.patch_stamp(cw, ch, lobes, sd, wet_tex(2), mud, soft=5.0)
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, wet_tex(2), M, soft=5.0)
         else:
-            cv, mask = S.patch_stamp(cw, ch, lobes, sd, salt_tex(3), mud, soft=2.0, edge=MUD[4])
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, salt_tex(3), M, soft=2.0, edge=MUD[4])
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=['e' * cw] * ch, ground=cv)
     # rock islets: scrub tops with cliffs of varying height (stamps.py)
     shade = {ST[i]: ST[i - 1] for i in range(1, 5)}
@@ -467,7 +553,7 @@ def build_seabed(outdir=None, name='seabed'):
     for nm, (cw, ch, lobes, sd) in ISLE_STAMPS.items():
         if not want(nm):
             continue
-        cv, attrs = S.plateau_stamp(cw, ch, lobes, sd, scrub_tex(4), mud, imud, I_OUT, SCRUB[0], SCRUB[3], ST,
+        cv, attrs = S.plateau_stamp(cw, ch, lobes, sd, scrub32(), M, imud32, I_OUT, SCRUB[0], SCRUB[3], ST,
                                     shade, face_h=(28, 42), tuft=SCRUB[1], foot_cols=(ALG[0], BARN[1]))
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=attrs, ground=cv)
     deep = deep_tex()
@@ -504,6 +590,25 @@ def build_seabed(outdir=None, name='seabed'):
         for x in range(1, 15):
             cv.set(x, 14, KELP[0])
     prop('kelp', kelp, attr=ENCOUNT, shadow=False)
+
+    def kelp_var(seed):
+        def draw(cv):                         # other heaps: fewer, leaning fronds at random offsets
+            r = random.Random(seed)
+            xs = sorted(r.sample(range(1, 14), r.choice((2, 3))))
+            lean = r.choice((-1, 1))
+            for x0 in xs:
+                top = r.randrange(3, 8)
+                for y in range(top, 15):
+                    x = x0 + int(lean * (15 - y) * 0.25 + math.sin(y * 0.7 + x0))
+                    cv.set(x, y, KELP[1] if (y + x0) % 3 else KELP[2])
+                    if y > 10:
+                        cv.set(x + 1, y, KELP[0])
+                cv.set(x0 + int(lean * (15 - top) * 0.25), top - 1, KELP[3])
+            for x in range(xs[0] - 1, xs[-1] + 3):
+                cv.set(x, 14, KELP[0])
+        return draw
+    prop('kelp_b', kelp_var(5), attr=ENCOUNT, shadow=False)
+    prop('kelp_c', kelp_var(9), attr=ENCOUNT, shadow=False)
 
     def coral(cv):                            # a faded brain-coral head
         K.lit_ellipse(cv, 7.5, 9, 6.5, 5, CORAL, light=(-0.6, -0.8))

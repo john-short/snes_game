@@ -79,10 +79,13 @@ try:
     if low(90):
         to_inn()
     # see the sights a first-time player would: the dead buoy, the whale (fights on the way)
-    for wp in ((44, 16), (31, 17), (22, 30), (27, 38)):
-        go(*wp)
-        if low(50):
-            to_inn()
+    for lap in range(3):                     # (a curious player wanders until about L8)
+        for wp in ((44, 16), (31, 17), (22, 30), (27, 38)):
+            go(*wp)
+            if low(50):
+                to_inn()
+        if min(lv(m) for m in party()) >= 8:
+            break
     for _ in range(4):                       # don't walk into the wreck worn down
         go(38, 37)
         if low(60):
@@ -93,12 +96,14 @@ try:
     snap('the halvard')
 
     def w1_lantern():
-        go(13, 24); n.talk('down', 1, 50)
-        for _ in range(30):
-            if not n.busy():
+        for _ in range(3):                   # a fight can start on the last step: win it, then talk
+            go(13, 24)
+            if d.r8('spc_song') in FIGHT_SONGS:
+                battle()
+                continue
+            p.talk_through('down')
+            if not low(90):
                 break
-            d.tap('a', after=40)
-        n.finish()
     while not go(10, 13, careful=True):     # back to the breach lantern when hurt
         w1_lantern()
     n.finish()
@@ -119,6 +124,12 @@ try:
         f = S['F_' + name]
         return d.r8('flags', f // 8) & (1 << (f % 8))
     # ---- the gun deck and the captain's cabin: the manifest, the capstan bar ----
+    for _ in range(4):                       # reach the stairs down healthy (lantern if not)
+        if low(75):
+            w1_lantern()
+        go(17, 5)
+        if not low(75):
+            break
     warp_to(17, 5, 'wreck_gun', 'up')
     snap('the gun deck')
     go(18, 10); talk('down')                 # chest
