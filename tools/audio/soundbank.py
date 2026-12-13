@@ -59,11 +59,11 @@ def audition_song(insts, outdir):
     return '#title Audition\n#tempo 120\n#slot battle\n#ch 1\n' + '\n'.join(lines) + '\n'
 
 
-TUNE_NOTES = ['o2 c', 'o2 g', 'o3 c', 'o3 g', 'o4 c', 'o4 g', 'o5 c', 'o5 g', 'o6 c']
+TUNE_NOTES = ['o2 c', 'o2 g', 'o3 c', 'o3 g', 'o4 c', 'o4 g', 'o5 c', 'o5 g', 'o6 c', 'o6 g', 'o7 c', 'o7 g']
 
 
 def tuning_song(insts, outdir):
-    """Every instrument plays C2 G2 C3 ... C6 (MML octaves; o4 c = middle C,
+    """Every instrument plays C2 G2 C3 ... G7 (MML octaves; o4 c = middle C,
     MIDI 60) as half notes with a quarter rest, at 120 bpm: song_report.py
     --tune measures each note's pitch in the emulator output."""
     import json

@@ -38,8 +38,9 @@ from pitch import harmonic_pitch  # noqa: E402
 from recorded import FUNDAMENTAL_ONLY as FUND  # noqa: E402
 
 RATE = SR.RATE
-DRIFT_FREE = {'timpani'}   # a struck drum's pitch falls as it rings: natural, not judged
+DRIFT_FREE = {'timpani', 'marimba'}   # struck: the pitch moves as it rings; natural, not judged
 RANGE = (24, 24)      # judged: notes within 2 octaves of the recording's own pitch
+RANGE_UP = {'bell': 12, 'musicbox': 12}   # inharmonic struck bars: the strike pitch blurs higher up (songs stay within +9)
 UNPITCHED = {'kick', 'snare', 'hihat', 'openhat', 'shaker', 'woodblock', 'tom', 'clap', 'crash', 'noise'}
 NOTE_OFS = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
 
@@ -131,7 +132,7 @@ def table(rows, tol):
                 cs.append('     -')
                 continue
             flag = ''
-            judged = r['pitched'] and -RANGE[0] <= c['off'] <= RANGE[1]
+            judged = r['pitched'] and -RANGE[0] <= c['off'] <= RANGE_UP.get(r['name'], RANGE[1])
             if judged and (abs(c['cents']) > tol or (c['drift'] > 4 * tol and r['name'] not in DRIFT_FREE)):
                 flag = '!'
                 bad.append((r['name'], c['note'], c['cents'], c['drift']))
