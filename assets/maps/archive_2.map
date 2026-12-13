@@ -67,6 +67,7 @@ signs:
   14 20 r_lamp_s
   4 13 r_lamp_w
   14 4 r_rules
+  14 3 r_rules
   26 4 r_grille
 chests:
   25 21 strong_tonic 2

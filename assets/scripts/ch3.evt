@@ -28,8 +28,7 @@ script c_init
   text "Sister Wren: My sisters have worked the crypt's sea-gate open. The old pilgrim road runs north from it, under the dry sea, all the way to Veil."
   text "Sister Wren: I'll walk you to the gate. Go with the tide, Mira."
   fadeout
-  text "Beyond the sea-gate the pilgrim road runs on, a causeway of old stones laid along the sea bed. They walk it for a day and a night."
-  warp veil 23 43 up
+  warp pilgrim_road 17 69 up
 done:
   end
 
@@ -91,7 +90,7 @@ road:
   ask "Take the pilgrim road to Veil?"
   choice -> stay
   fadeout
-  warp veil 23 43 up
+  warp pilgrim_road 17 69 up
 stay:
   end
 

@@ -164,10 +164,23 @@ that reviewers should look at. It is a work in progress, not a final report.
 - New sprite palettes: Proctors (slate greatcoats) and Solenne (white hair,
   green robe); Mother Sallow got her grey hood (palette 14). New `crypt`
   battle backdrop (candle-dark vault with burial niches) for the crypt.
-- `tools/emu/play_ch4.py` continues from the end of Chapter 3 (Pell has just
-  joined). Last run: L14 -> L19, 31 fights, Ambry beaten at L14 (Mira went
-  down), puzzles solved, Index Engine beaten at L19 with no tonics left; about
-  3.4 min of scripted play (text skipped).
+- Revision 1 (same lessons as the Ch2-3 review): the `pilgrim_road` map
+  (36x72, seabed tileset, encall, group `road`) now joins the abbey's sea-gate
+  to Veil's quay: a broken causeway on drowned piers, Hob's chalk-marked
+  milestones (the second says "M. ACADEMY. ASK FOR S."), an old pilgrim who
+  saw Hob pass, a shelter lamp, chests in a keeled barge and a whale's ribs.
+  New recoloured enemies Mire Ray, Silt Louse, Pilgrim Shade, Reef Knight
+  (L15-16; `hue_shift` in painted_ch4.py). Two archive side rooms:
+  `archive_pulp` off the Stacks (the pulping engine, the condemnation ledger
+  that lists the Keepers' Lamp Tables, a guarded fight `pulpers`, a lamp,
+  Prism Staff, Starwater) and `archive_lost` off the Gallery (dark, quiet:
+  Hob's letter to Mira about the lamps, the Clock and Fort Corvane; his
+  Keeper Blade). Pell joins at L16 (Tamsin's JOIN_LEVEL moved to 20). Songs
+  archive and veil have B/C sections.
+- `tools/emu/play_ch4.py` continues from the end of Chapter 3 (the south end
+  of the pilgrim road). It walks the road, meets Pell, and plays the archive
+  with no grinding: last run L15 -> L20, 29 fights, Ambry at L16, Index Engine
+  beaten at L19 with Osk on 47 HP and Pell on 9.
 
 ## Revision round 1: Chapters 2-3 (review /mnt/project-files/reviews/ch2-3-r1/)
 - C2 Osk's battle colours: battle and menus load hero palettes 0-3 into OBJ slots 0-3.
@@ -360,11 +373,11 @@ chapter's enemies are hand-composed when that chapter is built).
   no human named); applies when the credits roll is built.
 
 ## Known weaknesses
-- Chapter 4 first pass, not yet reviewed: Veil's roofscape is large and plain
-  in the corners; the gallery and the Index are sparse; the reading tables are
-  one cell; the Proctor and Ambry face left-ish with small faces; the sea road
-  between the abbey and Veil is only a warp (no map); songs checked by
-  compile only.
+- Chapter 4, not yet reviewed: Veil's roofscape is large and plain in the
+  corners; the gallery and the Index are sparse; the reading tables are one
+  cell; the Proctor and Ambry face left-ish with small faces; the pilgrim road
+  reuses the flats song; side-room openings in the archive have a plain cut
+  in the wall.
 - Length: the scripted run of Chapters 1-4 is about 18 minutes of play with
   all text skipped (play time counts only field time; battles are not counted). Real players read and explore, but the game is still far
   under the 8-15 hour target; later chapters and optional content must carry

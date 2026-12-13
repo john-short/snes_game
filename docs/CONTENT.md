@@ -118,15 +118,19 @@ over organ; flute B section; the drowned-town C section), crypt (slow choir,
 timpani heartbeat; strings at the sea gate), bellwraith (boss: 3/4 danse
 macabre, the bells ring the Tide Hymn).
 
-## Chapter 4 — Veil Academy (Lv 14-19, ~80 min)
-Built (first pass, Dec 13); see STATUS.md.
+## Chapter 4 — Veil Academy (Lv 15-20, ~90 min)
+Built (first pass, Dec 13; revision 1 added the road and two rooms); see STATUS.md.
+**The pilgrim road** (`pilgrim_road`, built in ch4.py): from the abbey's sea-gate
+north to Veil's quay. Hob's chalk lantern on the milestones; an old pilgrim at the
+shelter saw him pass two nights ago with the drowned walking behind him.
 **Maps** (tools/maps/ch4.py, tileset `veil`): `veil` (the city: Academy front with
 the barred gate and Solenne's garden door, the Lantern Square with fountain,
 statues and two stalls, the dry Little Canal, the south terraces and the Sea
 Lane, the quay down to the pilgrim road), `veil_inn` (the Lamplighter's Rest),
 `veil_study` (Solenne's study; its stair climbs into the tower), `archive_1` the
 Stacks, `archive_2` the Reading Room, `archive_3` the Orrery Gallery,
-`archive_top` the Index.
+`archive_top` the Index, `archive_pulp` the Pulping Room (off the Stacks),
+`archive_lost` the Lost Works (off the Gallery: Hob's letter).
 **Cast**: Pell Quine (second-year, talks a great deal, sparks from his
 fingers), Archivist Solenne (old, ink to the knuckles, dry), Proctor-General
 Ambry (cold, sure the Admiral is saving everyone), Corran's inn.

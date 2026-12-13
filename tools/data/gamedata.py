@@ -139,7 +139,7 @@ CHARACTERS = [
 ]
 MAX_LEVEL = 50
 # level a companion already has when joining (their record is built at this level)
-JOIN_LEVEL = {'Mira': 1, 'Osk': 6, 'Pell': 14, 'Tamsin': 18}
+JOIN_LEVEL = {'Mira': 1, 'Osk': 6, 'Pell': 16, 'Tamsin': 20}
 
 
 def xp_for_level(lv):

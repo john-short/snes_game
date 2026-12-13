@@ -2,9 +2,10 @@
 """Normal-settings playthrough of Chapter 4 (Veil and the Archive Tower) in
 the emulator.
 
-Continues from the end of Chapter 3 (build/ch3_end.state: Pell has just
-joined in the Lamplighter's Rest; play_ch3.py is run first if the state is
-missing or stale). Walks through Veil to Solenne's garden door, gets the
+Continues from the end of Chapter 3 (build/ch3_end.state: the south end of
+the pilgrim road; play_ch3.py is run first if the state is missing or stale).
+Walks the road north (milestones, the pilgrim, the shelter lamp, two side
+chests), meets Pell on the quay and hides him in the inn (Pell joins), walks through Veil to Solenne's garden door, gets the
 Archive Pass, beats Proctor-General Ambry in the Stacks, lights the Reading
 Room lamps in the order of the day, finds the Clockwright volumes behind the
 Moon case, beats the Index Engine and reads the Codex.
@@ -66,6 +67,36 @@ def scene(until, limit=200):
 ok = True
 try:
     n.finish()
+    # ---- the pilgrim road ----
+    snap('the pilgrim road')
+    go(15, 65); p.talk_through('up')                     # milestone IX: Hob's chalk lantern
+    go(27, 54); p.talk_through('up')                     # the barge's chest
+    shrine(25, 33)                                       # the pilgrims' shelter
+    home_at(25, 33)
+    go(23, 34); p.talk_through('right')                  # the old pilgrim (sits at 24,34)
+    go(9, 26); p.talk_through('up')                      # the whale's chest
+    shrine(25, 33)
+    p.home = None
+    go(29, 13); p.talk_through('up')                     # chest by the channel
+    go(16, 16); p.talk_through('up')                     # milestone I: M. ACADEMY. ASK FOR S.
+    for _ in range(8):                                   # north onto Veil's quay
+        if n.map_name() == 'veil':
+            break
+        go(18, 1)
+        d.step('up'); d.wait(60)
+    # the boy with the pages, the Proctors' whistles, the inn: Pell joins
+    for _ in range(400):
+        if n.map_name() == 'veil_inn' and not n.busy():
+            break
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()
+            continue
+        d.tap('a', after=30)
+    n.finish()
+    if n.map_name() != 'veil_inn':
+        raise GameOver(f'the Veil arrival did not end in the inn (at {n.map_name()})')
+    if len(party()) != 3:
+        raise GameOver(f'Pell did not join (party {party()})')
     snap('pell joins')
     go(4, 6); p.talk_through('up')                       # the innkeep: rest
     # ---- Veil: across the square to Solenne's garden door ----
@@ -93,22 +124,38 @@ try:
         raise GameOver('the Ambry fight did not happen')
     snap('after ambry')
     shrine(27, 28)
-    home_at(27, 28)
-    grind((4, 25), (27, 24), (27, 28), 16)
+    # ---- the Pulping Room: the condemnation ledger, and what guards it ----
+    warp_to(30, 11, 'archive_pulp', 'right')
+    snap('the pulping room')
+    go(10, 7); n.talk('up', 1, 50)
+    scene(lambda: flag('PULP_FOUGHT'), 160)
+    if not flag('PULP_FOUGHT'):
+        raise GameOver('the pulping-room fight did not happen')
+    for (x, y, f) in ((18, 6, 'up'), (18, 11, 'down'), (3, 11, 'down')):
+        go(x, y); p.talk_through(f)
+    shrine(5, 6)
+    warp_to(1, 7, 'archive_1', 'left')
     shrine(27, 28)
-    p.home = None
     warp_to(15, 4, 'archive_2', 'up')
     # ---- the Reading Room: east, south, west, north ----
     snap('the reading room')
     shrine(4, 21)
     home_at(4, 21)
-    for (x, y, facing) in ((24, 13, 'right'), (14, 21, 'up'), (5, 13, 'left'), (14, 7, 'up')):
-        go(x, y); p.talk_through(facing)
+    for _ in range(4):                                   # a fight can eat a lamp's talk: retry each
+        for (x, y, facing, f) in ((24, 13, 'right', 'LAMP_E'), (14, 21, 'up', 'LAMP_S'),
+                                  (5, 13, 'left', 'LAMP_W'), (14, 7, 'up', 'GRILLE_OPEN')):
+            for _ in range(3):
+                if flag(f):
+                    break
+                go(x, y); p.talk_through(facing)
+            if not flag(f):
+                break                                    # put out: start again from the east
+        if flag('GRILLE_OPEN'):
+            break
     if not flag('GRILLE_OPEN'):
         raise GameOver('the reading-room grille did not open')
     p.open_cells('archive_2', [(26, 4)])
     snap('the lamps lit')
-    grind((6, 6), (24, 20), (4, 21), 17)
     shrine(4, 21)
     p.home = None
     go(26, 4)
@@ -124,7 +171,17 @@ try:
     if not flag('MOON_OPEN'):
         raise GameOver('the Moon case did not open')
     p.open_cells('archive_3', [(16, 2)])
-    grind((4, 12), (25, 12), (26, 23), 18)
+    # ---- the Lost Works: Hob's letter, his old blade ----
+    p.home = None
+    warp_to(28, 18, 'archive_lost', 'right')
+    go(10, 6); p.talk_through('up', presses=60)
+    if not flag('HOB_LETTER'):
+        raise GameOver("Hob's letter was not read")
+    snap("hob's letter")
+    for (x, y, f) in ((16, 8, 'down'), (3, 9, 'down')):
+        go(x, y); p.talk_through(f)
+    warp_to(1, 6, 'archive_3', 'left')
+    shrine(26, 23)
     shrine(26, 23)
     p.home = None
     warp_to(16, 3, 'archive_top', 'up')

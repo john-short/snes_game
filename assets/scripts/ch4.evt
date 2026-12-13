@@ -1,3 +1,57 @@
+# ---- the pilgrim road: from the abbey's sea-gate north to Veil ----
+script pr_init
+  if ROAD_SEEN -> done
+  setflag ROAD_SEEN
+  text "Beyond the sea-gate the old pilgrim road runs north under the dry sea: a causeway of fitted stones on drowned piers, three hundred years under water."
+  text "Where the piers have sunk, the stones are gone, and the road is only mud."
+  text "Osk: Stay on the stones where you can. Things live down here that didn't, a month ago."
+done:
+  end
+
+script pr_mile1
+  text "A milestone, barnacled to the waist. Carved deep: VEIL, IX LEAGUES. The Lady of the Tides keep you."
+  if MILE1 -> seen
+  setflag MILE1
+  text "Under the carving, fresh in white chalk: a little lantern, and an arrow pointing north."
+  text "Mira: That's Dad's mark. He chalked it on the lighthouse stair so I'd know he'd been up to trim the lamp."
+  text "Osk: Then he came this way. And he wanted somebody to know it."
+  end
+seen:
+  text "Hob's chalk lantern points north."
+  end
+
+script pr_mile2
+  text "A milestone leaning in the mud: VEIL, I LEAGUE."
+  if MILE2 -> seen
+  setflag MILE2
+  text "The chalk lantern again, and under it, scrawled in a hurry: M. ACADEMY. ASK FOR S."
+  text "Mira: M is me. He knew I'd follow him."
+  text "Osk: Who's S?"
+  text "Mira: I don't know. Somebody in Veil he trusted."
+  end
+seen:
+  text "M. ACADEMY. ASK FOR S."
+  end
+
+script pr_shelter_stone
+  text "A pilgrims' stone, worn smooth by hands: REST HERE. THE ROAD IS LONG AND THE LADY IS PATIENT."
+  end
+
+script pr_pilgrim
+  if PILGRIM_MET -> again
+  setflag PILGRIM_MET
+  text "Old Pilgrim: Visitors! Sit, sit. I've walked this road every spring for fifty years, and every spring it was under twenty fathoms of water."
+  text "Old Pilgrim: The old songs say the road was dry once before, and the drowned pilgrims walked it. I didn't believe that till this week."
+  text "Mira: Have you seen a man come through? Grey beard, a lamp case on his back."
+  text "Old Pilgrim: Two nights ago. In a terrible hurry, and polite about it. He asked the way to the Academy and gave me his last biscuit."
+  text "Old Pilgrim: Then those grey shapes came up out of the mud behind him, and he ran. Faster than a man his age has any right to."
+  text "Osk: Grey shapes?"
+  text "Old Pilgrim: The drowned. They walk the road again, now it's dry. Keep a light about you, and keep moving."
+  end
+again:
+  text "Old Pilgrim: Keep a light about you, and keep moving. And if you see that polite man, tell him I said thank you for the biscuit."
+  end
+
 # Chapter 4: Veil, the island of scholars. Pell, Solenne, the Archive Tower.
 # Maps: tools/maps/ch4.py. Story beats: docs/CONTENT.md (Chapter 4).
 
@@ -9,7 +63,7 @@ script v_init
   setflag VEIL_SEEN
   setflag PELL_MET
   fadein
-  text "The pilgrim road runs under the dry sea on old stone piers, a long day's walk from the abbey rock. At dusk it climbs out of the mud onto Veil."
+  text "At dusk the pilgrim road climbs out of the mud, up a flight of weed-black steps, onto Veil."
   text "Veil, the island of scholars: marble terraces, blue slate roofs, and over all of it the gilded dome of the Academy, catching the last of the light."
   text "Osk: Never been up here. Varrin aren't welcome where people read for a living."
   text "Mira: The Abbess said Veil remembers what the bells forgot. If anyone here knows where my father went..."
@@ -522,4 +576,52 @@ script x_ledger
 again:
   text "The great lectern stands empty, its chain hanging loose. Solenne has the Codex now."
 done:
+  end
+
+# ---- the Pulping Room (off the Stacks) ----
+script ap_engine
+  text "The pulping engine: a brass drum the size of a cart, with a hopper on top and a slot in the front that dribbles grey mush into a trough."
+  text "Pell: That's where the books go. Ambry calls it 'returning them to paper'. He says it like it's a kindness."
+  end
+
+script ap_ledger
+  if PULP_FOUGHT -> after
+  text "A ledger lies open by the hopper: the condemnation list, in a clerk's round hand. Each line is a title, a date, and a Proctor's initials."
+  text "Mira: 'The Keepers' Lamp Tables, all editions. Condemned by order of the Admiralty.' Those are the tables Dad trims the lamps by."
+  text "Pell: They're pulping the instructions for the lights. Why would anyone..."
+  sfx rumble
+  shake 20
+  text "The hopper heaves. Grey mush slops over the rim and pulls itself up into shapes: two great figures of wet paper, and a puddle of running ink."
+  text "Osk: Whatever went in there, it isn't happy about it."
+  battle pulpers
+  setflag PULP_FOUGHT
+  text "Pell tears the condemnation pages out of the ledger and stuffs them into his robe."
+  text "Pell: Evidence. Solenne will want this. And if anyone asks, I'm borrowing it."
+  end
+after:
+  text "The ledger, minus its last few pages."
+  end
+
+# ---- the Lost Works (off the Orrery Gallery) ----
+script al_lamp
+  text "A keeper's lamp, trimmed short and burning clean. A tally mark is cut into its base."
+  text "Mira: Dad's mark. He was here."
+  end
+
+script al_letter
+  if HOB_LETTER -> again
+  setflag HOB_LETTER
+  text "On the desk, weighted with an inkwell: a folded paper, addressed in a square, careful hand. TO MIRA. WHEN SHE GETS HERE. SHE WILL."
+  text "Hob's letter: Mira. If you've found this, you followed the chalk, and you've got Solenne's trust or her temper. Either will do."
+  text "Hob's letter: The lamps aren't only lamps. Every keeper's light on the Lantern Sea winds the Clock under the water, and the Clock holds the sea in its bed."
+  text "Hob's letter: The Admiral knows it. His marines are capping the lights one by one. I don't yet know why he'd want the sea gone."
+  text "Hob's letter: There are marines on the Academy steps tonight. If they take me, it'll be to Fort Corvane. Don't come after me."
+  text "Hob's letter: ...You will anyway. Then take a friend, and my old blade from the chest, and keep a lamp lit. Your father, Hob."
+  text "Mira is quiet for a long moment."
+  text "Osk: He sounds like you."
+  text "Mira: He knew they would catch him. Fort Corvane. So Ambry told the truth about that, at least."
+  text "Pell: The Admiralty fortress? With the cannons, and the marines, and the cannons? Right. Yes. Good. Fine."
+  end
+again:
+  text "Hob's letter: ...take a friend, and my old blade from the chest, and keep a lamp lit."
   end

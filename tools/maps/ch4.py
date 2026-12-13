@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chapter 4 maps: Veil, the island city of scholars. The city, the
+"""Chapter 4 maps: the pilgrim road north from the abbey, then Veil, the island city of scholars. The city, the
 Lamplighter's Rest (where Pell hides), Archivist Solenne's study and the
 Archive Tower (the Stacks, the Reading Room, the Orrery Gallery, the Index).
 
@@ -17,6 +17,8 @@ MARBLES = ('marble',) * 5 + ('marble2',)
 
 # connections (scripts in assets/scripts/ch4.evt use these too)
 VEIL_FROM_ROAD = (23, 43)          # arriving up the sea road from the abbey
+ROAD_FROM_ABBEY = (17, 69)         # the pilgrim road's south end (the abbey's sea-gate)
+ROAD_FROM_VEIL = (18, 2)           # its north end, below Veil's quay steps
 VEIL_INN_DOOR = (4, 14)
 VEIL_GARDEN_DOOR = (35, 7)
 STUDY_STAIR = (12, 4)
@@ -153,7 +155,7 @@ def veil():
                       (32, 41, 'crate'), (31, 42, 'barrel'), (18, 42, 'bollard'), (29, 42, 'bollard')):
         m.set(x, y, t)
     for x in range(20, 28):
-        m.warp(x, 45, 'abbey_court', 20, 35, 'up')
+        m.warp(x, 45, 'pilgrim_road', ROAD_FROM_VEIL[0], ROAD_FROM_VEIL[1], 'down')
     for yy in range(m.h):                              # chimneys on the open roofscape
         for xx in range(m.w):
             if m.get(xx, yy) in ('roof', 'roof2') and rnd.random() < 0.025:
@@ -240,6 +242,9 @@ def stacks():
                       (21, 21, 'bookpile'), (28, 4, 'rlamp'), (3, 4, 'rlamp'), (13, 26, 'rtable'), (19, 26, 'rtable'),
                       (12, 27, 'chair'), (20, 27, 'chair'), (29, 17, 'globe')):
         m.set(x, y, t)
+    m.rect(30, 11, 2, 2, 'marble')                     # east: through to the pulping room
+    for y in (11, 12):
+        m.warp(31, y, 'archive_pulp', 1, y - 4, 'right')
     m.npc(27, 28, 'lantern', 'down', 'still', 'a_shrine')              # 1
     m.chest(3, 12, 'strong_tonic', 2)
     m.chest(28, 9, 'oil_cask')
@@ -272,7 +277,7 @@ def reading_room():
     m.sign(14, 6, 'r_lamp_n'); m.sign(25, 13, 'r_lamp_e'); m.sign(14, 20, 'r_lamp_s'); m.sign(4, 13, 'r_lamp_w')
     m.set(15, 4, 'rlamp')
     m.set(14, 4, 'desk')
-    m.sign(14, 4, 'r_rules')
+    m.sign(14, 4, 'r_rules'); m.sign(14, 3, 'r_rules')
     # the way up: a stair behind an iron grille (north-east)
     m.set(26, 3, 'stairs_up')
     m.set(26, 4, 'grille')
@@ -321,6 +326,9 @@ def gallery():
                       (10, 9, 'rtable'), (19, 9, 'rtable'), (10, 10, 'chair'), (19, 10, 'chair'),
                       (8, 18, 'cart'), (21, 18, 'bookpile'), (13, 24, 'rlamp'), (16, 24, 'rlamp')):
         m.set(x, y, t)
+    m.rect(28, 18, 2, 2, 'marble')                     # east: the Lost Works
+    for y in (18, 19):
+        m.warp(29, y, 'archive_lost', 1, y - 12, 'right')
     m.npc(26, 23, 'lantern', 'down', 'still', 'a_shrine')              # 1
     m.chest(27, 5, 'oil_cask', 2)
     m.chest(2, 11, 'lumen_robe')
@@ -351,7 +359,127 @@ def index_room():
     m.write()
 
 
+def pilgrim_road():
+    """The old pilgrim causeway under the dry sea, from the abbey's sea-gate
+    (south) to Veil's quay (north): broken stones on drowned piers, a pilgrims'
+    shelter with a lamp halfway, a keeled-over barge and a whale's ribs off the
+    road, Hob's chalk marks on the milestones."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from ch2 import mud_field, mass, scatter, tidy, MUDS
+    rnd = random.Random(61)
+    m = Map('pilgrim_road', 'seabed', 36, 72, 'mud', music='SONG_FLATS', encounters='road', flags='encall',
+            title='The Pilgrim Road')
+    mud_field(m, 11)
+    for y in range(72):                                 # the deep channel along the east side
+        x0 = 31 + int(1.5 * (1 + __import__('math').sin(y * 0.19)))
+        for x in range(x0, 36):
+            m.set(x, y, 'trench')
+    for (x, y, w, h) in ((0, 0, 3, 72), (3, 7, 3, 10), (3, 43, 4, 9), (3, 59, 3, 8)):   # rock along the west
+        mass(m, rnd, x, y, w, h, 'isle', ragged=1)
+    tidy(m, 'isle', passes=4)
+    # the causeway: three cells wide, winding north; sunk in places
+    pts = [(17, 71), (17, 62), (11, 55), (11, 45), (19, 38), (19, 28), (13, 21), (13, 12), (18, 6), (18, 0)]
+    cells = []
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        n = max(abs(bx - ax), abs(by - ay))
+        for k in range(n + 1):
+            cells.append((round(ax + (bx - ax) * k / n), round(ay + (by - ay) * k / n)))
+    sunk = set()
+    for (y0, y1) in ((65, 67), (48, 51), (31, 34), (16, 18)):
+        sunk.update(range(y0, y1 + 1))
+    for (x, y) in cells:
+        if y in sunk:
+            continue
+        for dx in (-1, 0, 1):
+            m.set(x + dx, y, 'trail')
+    for (x, y) in cells[::5]:                          # pier stumps beside the stones
+        if y not in sunk and 2 < y < 69:
+            for side in (-2, 2):
+                if m.get(x + side, y) in MUDS:
+                    m.set(x + side, y, 'post')
+    # dressing off the road
+    scatter(m, rnd, ('kelp', 'kelp', 'coral', 'staghorn', 'seafan', 'anemone', 'shells', 'fishbones'), 70, 4, 2, 27, 68)
+    scatter(m, rnd, ('boulder', 'spire'), 12, 5, 4, 25, 64, clear=2)
+    # the pilgrims' shelter, halfway: a ring of stones, the lamp, an old pilgrim
+    for (x, y) in ((23, 31), (26, 31), (22, 34), (27, 34), (24, 36)):
+        m.set(x, y, 'boulder')
+    for (x, y) in ((24, 32), (25, 32), (23, 33), (24, 33), (25, 33), (26, 33), (24, 34), (25, 34), (23, 35), (26, 35)):
+        m.set(x, y, 'trail')
+    m.set(21, 31, 'mcairn'); m.sign(21, 31, 'pr_shelter_stone')
+    # a pilgrim barge keeled over east of the road; a whale's ribs to the west
+    pic(m, 'smack', 23, 50)
+    pic(m, 'whale', 5, 22)
+    # Hob's milestones
+    m.set(15, 64, 'mcairn'); m.sign(15, 64, 'pr_mile1')
+    m.set(16, 15, 'mcairn'); m.sign(16, 15, 'pr_mile2')
+    for (x, y) in ((17, 69), (17, 70), (16, 69), (18, 69), (16, 70), (18, 70), (18, 2), (17, 2), (19, 2), (18, 1)):
+        m.set(x, y, 'trail')                           # keep the ends clear
+    for x in range(15, 20):
+        m.warp(x, 71, 'abbey_court', 20, 35, 'up')
+    for x in range(16, 21):
+        m.warp(x, 0, 'veil', VEIL_FROM_ROAD[0], VEIL_FROM_ROAD[1], 'up')
+    m.npc(25, 33, 'lantern', 'down', 'still', 'a_shrine')              # 1
+    m.npc(24, 34, 'elder', 'left', 'still', 'pr_pilgrim')              # 2
+    m.chest(27, 53, 'kelp_wrap', 2)
+    m.chest(9, 25, 'whaler_spear')
+    m.chest(29, 12, 'strong_tonic', 2)
+    m.init = 'pr_init'
+    m.write()
+
+
+def pulping_room():
+    """Off the Stacks: where the Proctors feed condemned books to the pulping
+    engine. The condemnation ledger is guarded by what the ink became."""
+    rnd = random.Random(46)
+    m = Map('archive_pulp', 'veil', 22, 16, 'stone', music='SONG_ARCHIVE', encounters='archive', flags='encall',
+            title='The Pulping Room')
+    m.rect(2, 3, 18, 11, 'marble')
+    vary(m, 9, MARBLES, ('marble',))
+    m.rect(0, 7, 2, 2, 'marble')
+    for x in range(2, 20):
+        face(m, x, 2, 'gears_lit' if x in (8, 9, 12, 13) else ('gears' if 7 <= x <= 14 else 'shelf_b'))
+    m.sign(10, 2, 'ap_engine'); m.sign(11, 2, 'ap_engine')
+    m.set(10, 6, 'desk'); m.sign(10, 6, 'ap_ledger'); m.sign(10, 5, 'ap_ledger')   # desks are COUNTERs: talk reaches past them
+    m.set(11, 6, 'rlamp')
+    for (x, y, t) in ((4, 4, 'bookpile'), (5, 4, 'bookpile'), (16, 4, 'cart'), (7, 10, 'papers'), (14, 9, 'ink'),
+                      (4, 11, 'cart'), (17, 10, 'bookpile'), (12, 12, 'papers'), (8, 4, 'gearpile'), (13, 4, 'gearpile'),
+                      (6, 8, 'bookpile'), (7, 8, 'bookpile'), (14, 7, 'cart'), (15, 11, 'bookpile'), (3, 6, 'bookpile'),
+                      (17, 7, 'ink'), (9, 11, 'cart'), (5, 9, 'papers'), (16, 8, 'bookpile')):
+        m.set(x, y, t)
+    for y in (7, 8):
+        m.warp(0, y, 'archive_1', 29, y + 4, 'left')
+    m.npc(5, 6, 'lantern', 'down', 'still', 'a_shrine')                # 1: a lamp by the door
+    m.chest(18, 5, 'prism_staff')
+    m.chest(3, 12, 'oil_cask', 2)
+    m.chest(18, 12, 'starwater')
+    m.write()
+
+
+def lost_works():
+    """Off the Orrery Gallery: the Lost Works, where the Archive keeps the
+    books it may not lend. Hob worked here, two nights ago, and left a letter."""
+    rnd = random.Random(47)
+    m = Map('archive_lost', 'veil', 20, 14, 'stone', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
+            title='The Lost Works')
+    m.rect(2, 3, 16, 9, 'parquet')
+    m.rect(5, 6, 10, 4, 'carpet')
+    m.rect(0, 6, 2, 2, 'parquet')
+    for x in range(2, 18):
+        face(m, x, 2, 'chart' if x in (5, 14) else rnd.choice(('shelf', 'shelf_l', 'shelf_b')))
+    m.set(10, 5, 'desk'); m.sign(10, 5, 'al_letter'); m.sign(10, 4, 'al_letter')
+    m.set(11, 5, 'rlamp'); m.sign(11, 5, 'al_lamp')
+    m.set(9, 5, 'bookpile_p')
+    for (x, y, t) in ((3, 4, 'cart'), (16, 4, 'globe'), (6, 10, 'papers'), (15, 10, 'bookpile_p'), (13, 8, 'chair')):
+        m.set(x, y, t)
+    for y in (6, 7):
+        m.warp(0, y, 'archive_3', 27, y + 12, 'left')
+    m.chest(16, 9, 'keeper_blade')
+    m.chest(3, 10, 'storm_jar', 2)
+    m.write()
+
+
 def main():
+    pilgrim_road()
     veil()
     inn()
     study()
@@ -359,6 +487,8 @@ def main():
     reading_room()
     gallery()
     index_room()
+    pulping_room()
+    lost_works()
 
 
 if __name__ == '__main__':

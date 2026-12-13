@@ -193,17 +193,15 @@ try:
     snap('after the bellwraith')
     go(11, 18); p.talk_through('left', presses=60)       # the Abbess
     d.wait(120); n.finish()
-    # the court scene, the road to Veil, the boy with the pages, the inn: Pell joins
+    # the court scene, out through the sea-gate onto the pilgrim road
     for _ in range(400):
-        if n.map_name() == 'veil_inn' and not n.busy():
+        if n.map_name() == 'pilgrim_road' and not n.busy():
             break
         d.tap('a', after=30)
     n.finish()
-    snap('end of chapter 3 (Pell joined in Veil)')
-    if n.map_name() != 'veil_inn':
-        raise GameOver(f'the chapter 3 ending did not reach the Veil inn (at {n.map_name()})')
-    if len(party()) != 3:
-        raise GameOver(f'Pell did not join (party {party()})')
+    snap('end of chapter 3 (the pilgrim road)')
+    if n.map_name() != 'pilgrim_road':
+        raise GameOver(f'the chapter 3 ending did not reach the pilgrim road (at {n.map_name()})')
     save_state(d, 'build/ch3_end.state', 'build/ch3_end.rom')
 except GameOver as e:
     ok = False

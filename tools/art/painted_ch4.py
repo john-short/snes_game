@@ -292,7 +292,35 @@ def index_engine():
     return p.finish(), pal
 
 
+def hue_shift(fn, deg=0.0, sat=1.0, val=1.0):
+    """A recolour by rotating the hue of every palette entry (keeps the shading ramps)."""
+    import colorsys
+
+    def f():
+        c, pal = fn()
+        out = [pal[0]]
+        for (r, g, b) in pal[1:]:
+            h, s_, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            r2, g2, b2 = colorsys.hsv_to_rgb((h + deg / 360) % 1.0, min(1, s_ * sat), min(1, v * val))
+            out.append((round(r2 * 255), round(g2 * 255), round(b2 * 255)))
+        return c, out
+    return f
+
+
+# ---- the pilgrim road (start of Chapter 4): stronger kin of the flats and the abbey ----
+from painted_ch2 import sand_ray, sea_louse  # noqa: E402
+from painted_ch3 import drowned_monk, barnacle_knight  # noqa: E402
+mire_ray = hue_shift(sand_ray, 95, 0.9, 0.75)            # slate-green, darker
+silt_louse = hue_shift(sea_louse, 25, 1.2, 0.85)
+pilgrim_shade = hue_shift(drowned_monk, 70, 0.45, 1.1)   # ash and pale violet: a drowned pilgrim
+reef_knight = hue_shift(barnacle_knight, -15, 2.6, 1.25)    # coral-red plates
+
+
 PAINTED_CH4 = {
+    'ray:mire': mire_ray,
+    'louse:silt': silt_louse,
+    'ghost:pilgrim': pilgrim_shade,
+    'knight:reef': reef_knight,
     'slime:ink': inkling,
     'moth:paper': book_moth,
     'robed:proctor': proctor,

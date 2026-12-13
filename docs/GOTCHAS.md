@@ -38,6 +38,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Nav (tests) reads collision from the map source, so it doesn't know about tiles a puzzle opened. Step through those cells by hand in test scripts.
 - After `fadeout` the screen is in forced blank. `TextShow` notices and shows the box over black (narration mode, `narr_mode`); the next `FadeIn` restores the layers. `FadeOut` returns at once if already blanked.
 - A random encounter can fire on the very next step after a scripted `battle`. `OpBattle` calls `EncResetLong` to restart the step counter.
+- A `COUNTER` prop (veil `desk`, shop counters) passes the talk to the cell beyond it. A sign on a desk needs a second sign on the cell behind it.
 - Sign cells on a walkable prop (ropes, pages) let the player stand on the sign and talk to nothing. Make sign props SOLID.
 - `warp` ends the running script. A scene that continues after a warp belongs in the destination map's init script (which may `fadein` and talk; see `go_init`).
 - Triggers fire when the player steps onto a cell, never on arrival by warp. Put a first-visit trigger on the cells around the arrival point.
