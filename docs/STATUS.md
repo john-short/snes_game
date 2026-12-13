@@ -223,7 +223,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Done: the map tool's 45-degree pieces, edge variants, shape-following rims and mixed-palette edge tiles; pixel-level
   terrain stamps (stamps.py); the Dry Flats redrawn with them (ponds, cliffed islets, soft patches, ledged cliffs, a
   curved trail, diagonal Mawline banks, an organic Wreck Hollow). See PIPELINES.md "Organic shapes".
-- Next: pilgrim road (own tileset), Brindle harbour, Gull Cave, abbey court, archive floors; set pieces; motion; effects.
+- Also done: the pilgrim road on its own tileset (`seabed_road`: dressed-stone causeway with 45-degree legs and sunk
+  slabs, a channel of straight and diagonal runs, a reef wall with bays, islets, sandbars); Brindle harbour (painted
+  tide pools `tpool_*`, a round plaza, grass variants made from flips of one texture, so no light/dark checker).
+- Balance: Pilgrim Shade softened (road3 hit far harder in the emulator than balance.py predicts).
+- Next (Flats review flats-r1, 5/10): break up the ground wallpaper, 2:1 and 1:2 slope pieces, real cliff faces on
+  Wreck Hollow and the west isle, animation; stamps from reusable pieces; place the third islet and fourth pond.
 - Parallel branches: gfx-backdrops (battle backdrops).
 - Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space
   (`MnPrintWrap`) instead of running off the window; the lantern no longer lights the void as a grey disc on dark

@@ -28,6 +28,7 @@ TILESETS = [
     ('wreck', ts_wreck.build_wreck),
     ('abbey', ts_abbey.build_abbey),
     ('veil', ts_veil.build_veil),
+    ('seabed_road', lambda out: ts_seabed.build_seabed(out, 'seabed_road')),
 ]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)

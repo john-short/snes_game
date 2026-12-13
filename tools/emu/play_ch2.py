@@ -78,6 +78,11 @@ try:
     print(f'flats: lv {[lv(m) for m in party()]} after {stats["battles"]} battles')
     if low(90):
         to_inn()
+    # see the sights a first-time player would: the dead buoy, the whale (fights on the way)
+    for wp in ((44, 16), (31, 17), (22, 30), (27, 38)):
+        go(*wp)
+        if low(50):
+            to_inn()
     for _ in range(4):                       # don't walk into the wreck worn down
         go(38, 37)
         if low(60):
