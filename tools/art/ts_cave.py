@@ -350,8 +350,13 @@ def build_cave(name='cave', variant='sea', outdir=None):
 
     # ceiling mass (the rock seen from above) and its two-cell faces
     ceil = ceiling_tex(2)
-    ts.add_terrain('rock', K.soft_quadrants(ceil, Canvas(16, 16), depth=2, radius=4, soft=0.8, edge=R_OUT,
-                                            edge2=RK[0], seed=6),
+    # the rock mass's open edges (the south rims above a floor, the sides) get
+    # a lit lip and a dark band of rock just outside it, outlined: a ledge with
+    # some height instead of a flat cut-out (art review r3 G6)
+    lip_band = K.tex(16, 16, [R_OUT, RK[0], RK[0], RK[1]], scale=3, seed=12, contrast=1.2)
+    ts.add_terrain('rock', K.soft_quadrants(ceil, Canvas(16, 16), depth=3, radius=4, soft=0.8, edge=RK[1],
+                                            edge2=RK[0], seed=6, wobble=2.6, rim=lip_band, rim_w=3.0,
+                                            rim_out=R_OUT),
                    attr=SOLID, upper=True, pri=False, base='floor')
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
         for vi, (kind, sd, flip) in enumerate(FACE_VARIANTS):
