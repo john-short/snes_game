@@ -5,13 +5,14 @@
 ; B-flat: the Lantern Square at evening, the marimba sings, the reed joins). ~83 s.
 #tempo 104
 #echo 3 40 30 26 1
-#def HF f a > c f c < a
-#def HDM d f a > d < a f
-#def HBB < b- > d f b- f d
-#def HC c e g > c < g e
-#def HGM < g b- > d g d < b- >
-#def HAM < a > c e a e c
-#def HA < a > c+ e a e c+
+; the harp plays the waltz: root, then two chord tones (signature texture, r3 M6)
+#def HF f4 > a4 c4 <
+#def HDM d4 > f4 a4 <
+#def HBB < b-4 > f4 d4
+#def HC c4 g4 > e4 <
+#def HGM < g4 > d4 b-4
+#def HAM < a4 > e4 c4
+#def HA < a4 > e4 c+4
 #ch 1
 @reed v100 p13 o5 l4 E1 V26,7,32 k-12
 r2.

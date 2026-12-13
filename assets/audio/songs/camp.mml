@@ -1,8 +1,8 @@
 #title The Tidewives
 ; The Tidewife camp in the abbey court. G mixolydian lullaby in 6/8: a
-; flute line, harp arpeggios, a soft pad, and a hand drum by the fire.
-; Intro 1 bar, A 16 (the flute lullaby), B 16 (the Tidewives hum it in C,
-; the flute joins under them), C 8 (a quick fireside dance). ~75 s loop.
+; fiddle line (r3 M6: was the flute), harp arpeggios, a soft pad, and a hand drum by the fire.
+; Intro 1 bar, A 16 (the fiddle lullaby), B 16 (the Tidewives hum it in C,
+; the fiddle joins under them), C 8 (a quick fireside dance). ~75 s loop.
 #tempo 96
 #echo 4 40 30 28 1
 #def AG g b > d g d < b
@@ -12,7 +12,7 @@
 #def AE e g b > e < b g
 #def AN a > c e a e c <
 #ch 1
-@flute v66 p12 o5 l8 E1
+@fiddle v62 p12 o5 l8 E1 V24,7,40
 r2.
 L
 g4 a b4 d | c4. < b4. > | a4 g e4 d | g2. |
@@ -54,8 +54,8 @@ b4. g4. | e4 g > c4 < b | a4. f+4. | g2. |
 a4 > c < a4 f | g4 e c4 e | f+4 g a4 b | a2. |
 r2. r2. r2. r2. r2. r2. r2. r2.
 #ch 6
-; fiddle doubling ch1 for the bright band (r3 M1)
-@fiddle v36 p6 o5 l8 E1
+; flute doubling the fiddle lead, soft
+@flute v34 p6 o5 l8 E1
 r2.
 L
 g4 a b4 d | c4. < b4. > | a4 g e4 d | g2. |
@@ -66,3 +66,19 @@ r2. r2. r2. r2. r2. r2. r2. r2.
 v30 e4. g4. | c4. e4. | d4. f+4. | g2. | f4. c4. | e4. g4. | f+4. a4. | d2. |
 v36 g b > d < b g b | f a > c < a f a | g b > d < b g d | f+ a > d < a f+4 |
 g b > d < b g b | a > c f c < a f | e g > c < g e c | d4. f+4. |
+#ch 7
+; ambience bed: fire (tools/audio/ambience.py)
+@hihat v30 o5 l32 E1
+r2.
+L
+v29 a32 r4. r16. v29 a32 r16. v36 e32 r4. r16. v26 b32 r2 r16. r4. v28 g32 r8 r32 v33 a32 r4. r16.
+v31 f32 r16. v25 d32 r4. r16. v27 e32 r16. v27 f32 r16. v26 g32 r8 r32 v30 c32 r4. r16. v35 d32 r2 r16.
+v27 f32 r4. r16. v25 a32 r2 r16. v31 e32 r2 r16. v26 c32 r2 r16. v26 b32 r4. r16. r8. v35 a32 r8 r32
+v33 b32 r2 r16. r2 r8 v30 c32 r8 r32 v26 a32 r8 r32 v35 f32 r16. r4. v27 a32 r2 r16. v25 f32 r16.
+v33 b32 r2 r16. v28 f32 r4 r16. r4. v30 f32 r2 r16. r4. r2 r8 v36 a32 r16. v33 f32 r16. v36 c32 r4 r16.
+r8. r2 v35 c32 r4 r16. v35 g32 r2 r16. v27 d32 r8. r32 v36 d32 r2 r16. v29 d32 r8. r32 v30 a32 r8 r32
+v26 g32 r8 r32 r2 r8 r2 v35 c32 r16. v25 c32 r16. r4 r8 v26 d32 r2 r16. v36 a32 r4. r16. v35 g32 r2 r16.
+v30 f32 r4 r16. v24 a32 r4 r16. v28 c32 r4 r16. v34 b32 r4. r16. v26 a32 r4 r16. v26 e32 r16.
+r4. v33 c32 r8. r32 r2 v28 f32 r8. r32 r8 v33 b32 r2 r16. v24 f32 r8 r32 v31 f32 r8 r32 v30 e32 r4. r16.
+v30 b32 r4. r16. r2 r8 v31 g32 r4 r16. v25 e32 r8. r32 v24 e32 r8. r32 r2 r8 v35 e32 r4 r16.
+v24 a32 r8 r32 v24 d32 r8. r32

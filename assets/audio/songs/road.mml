@@ -1,10 +1,10 @@
 #title The Pilgrim Road
 ; The old causeway under the dry sea, from the abbey to Veil. E minor 4/4,
-; walking pace: pizzicato bass steps under a pilgrims' reed tune, a low string
+; a brisk walk (100 bpm; r3 M6 was 72): pizzicato bass steps under a pilgrims' reed tune, a low string
 ; drone, a hand bell every two bars. Intro 2 bars (the steps), A 16 (the reed),
 ; B 8 (G major: a choir hums a line of the abbey's Tide Hymn), A' 8 (the flute
 ; takes the tune up an octave). ~107 s loop.
-#tempo 72
+#tempo 100
 #echo 5 56 38 34 1
 #def BE e b > e < b
 #def BC c g > c < g
@@ -70,3 +70,12 @@ e4 g4 b4. > c < | b4 a g a2 | g4 e c e2 | f+2 d2 |
 g4 b4 > d4. c < | b4 a > c < a2 | f+4 d+ f+ b2 | e2. r4 |
 r1 r1 r1 r1 r1 r1 r1 r1
 r1 r1 r1 r1 r1 r1 r1 r1
+#ch 8
+; ambience bed: wind (tools/audio/ambience.py)
+@square q8 v5 n28 l4 E1
+r1 r1
+L
+w14,192 c1 w5,192 ^1 w20,192 c1 w5,192 ^1 w20,240 c1 ^4 w5,240 ^1 ^4 w15,144 c2. w5,144 ^2.
+w16,144 c2. w5,144 ^2. w16,240 c1 ^4 w5,240 ^1 ^4 w24,144 c2. w5,144 ^2. w14,240 c1 ^4 w5,240 ^1 ^4
+w17,192 c1 w5,192 ^1 w17,192 c1 w5,192 ^1 w15,240 c1 ^4 w5,240 ^1 ^4 w26,192 c1 w5,192 ^1 w17,240 c1 ^4 w5,240 ^1 ^4
+w18,192 c1 w5,192 ^1 w18,144 c2. w5,144 ^2. w15,144 c2. w5,144 ^2.
