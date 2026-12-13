@@ -41,6 +41,10 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
 2. **Edge variants.** `soft_quadrants(..., variants=3)` adds `hedge@1`/`@2` (a bulge, a notch) etc.; mapc picks one per
    cell by position. A face metatile may also have `<face>@1`, `@2` variants (ts_seabed `isle_face`), picked per column.
    Each variant costs tiles: use `variants=1` on a tight tileset.
+   **Slanted cliff faces:** a faced terrain with `<t>_dl1..3` metatiles (ts_seabed `isle_diag`: three pieces that
+   repeat along a 45-degree wall, the straight face's texture sampled by along/depth) gets them on staircases of two or
+   more steps (`mapc.diagonal_faces`); `dl` = wall running down-left (open to the right), `dr` = its mirror (flips
+   cost no tiles). `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
 3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
    that follows the boundary instead of filling the square cell corner. When the rim or the water is in another palette than
    the ground, build the pieces with the real ground outside and call `ts.unify(canvases, 7)`: every 8x8 tile that mixes

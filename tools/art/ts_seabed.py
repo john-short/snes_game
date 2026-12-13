@@ -319,7 +319,41 @@ def isle_face(le, re_, part, seed, ground=None, foot=27):
         end(lambda i: i)
     if re_:
         end(lambda i: 15 - i)
+    if part is None:
+        return full
     return full.sub(0, part * 16, 16, 16)
+
+
+def isle_diag(seed, scrub, ground, ledge, foot=27):
+    """45-degree island cliff for walls running down-left (plateau up-left,
+    floor down-right): three 16x16 pieces that repeat along the diagonal.
+    1: plateau top with the face beginning in the lower-right half, 2: all
+    face, 3: the foot in the upper-left half, floor below. Depth below the lip
+    is measured along the diagonal and the straight face's texture is
+    sampled by (along, depth), so tufts, tide line and ragged foot follow the
+    slant. The down-right walls use the same pieces mirrored."""
+    hole = Canvas(16, 16)                                  # colour 0 marks 'ground' in the face
+    face = isle_face(0, 0, None, seed, hole, foot)
+    out = []
+    for k in (2, 1, 0):                                    # steps up-left of the foot cell
+        c = Canvas(16, 16)
+        for py in range(16):
+            for px in range(16):
+                sd = px + py - 16 * k                      # >= 16: floor; -16..15: face; < -16: plateau
+                v = sd + 16
+                if v < -4:
+                    col = scrub.px[py][px]
+                elif v < 0:
+                    col = ledge.px[py][px] if v < -1 else I_OUT
+                elif v < 32:
+                    col = face.px[v][(px - py) % 16]
+                    if col == 0:
+                        col = ground.px[py][px]
+                else:
+                    col = ground.px[py][px]
+                c.px[py][px] = col
+        out.append(c)
+    return out
 
 
 def pool_tex(seed):
@@ -465,16 +499,27 @@ def build_seabed(outdir=None, name='seabed'):
     imud32 = M.copy().replace({CRACK: ST[0], MUD[0]: ST[1], MUD[1]: ST[2], MUD[2]: ST[3], MUD[3]: ST[4],
                                MUD[4]: DIRT, G_OUT: I_OUT})
     ledge = K.tex(16, 16, [ST[1], ST[2], ST[3], ST[3]], scale=3, seed=21, contrast=0.9)
+    side = K.tex(16, 16, [ST[0], ST[1], ST[1], ST[2]], scale=2, seed=24, contrast=1.0)   # east walls: in shade
+    for y in range(0, 16, 5):
+        for x in range(16):
+            if (x + y) % 7 < 2:
+                side.px[y][x] = ST[0]                      # bedding lines
     ts.add_terrain('isle', K.soft_quadrants(scrub, imud, depth=6, radius=5, soft=0.0, edge=SCRUB[0], seed=22,
-                                            wobble=2.4, rim=ledge, rim_w=4.5, rim_out=I_OUT, variants=2),
+                                            wobble=2.4, rim=ledge, rim_w=4.5, rim_out=I_OUT, variants=2,
+                                            rim_e=4.0, rim_e_tex=side),
                    attr=SOLID)
     ts.add('isle_b', scrub_tex(11), attr=SOLID)
     ts.canon['isle_b'] = 'isle'
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
         for v, (seed, foot) in enumerate(((3, 27), (14, 29))):   # variants mapc picks by column
+            if v and sfx in ('_l', '_lr'):
+                continue                                   # (tile budget: one-cell spurs are rare)
             vs = f'@{v}' if v else ''
             ts.add('isle_face2' + sfx + vs, isle_face(le, re_, 0, seed, imud, foot), attr=SOLID)
             ts.add('isle_face' + sfx + vs, isle_face(le, re_, 1, seed, imud, foot), attr=SOLID)
+    for i, c in enumerate(isle_diag(3, scrub, imud, ledge)):     # 45-degree faces (mapc apply_faces)
+        ts.add(f'isle_dl{i + 1}', c, attr=SOLID)
+        ts.add(f'isle_dr{i + 1}', c.flip_h() if hasattr(c, 'flip_h') else c.mirror(), attr=SOLID)
     # Gull Cave's mouth in the cliff (two cells) and stairs cut into a face
     for part, nm in ((0, 'cave_mouth2'), (1, 'cave_mouth')):
         f = isle_face(0, 0, part, 3)

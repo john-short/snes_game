@@ -14,7 +14,7 @@ def bayer(x, y):
 
 
 def soft_quadrants(inner, outer, depth=3, radius=5, soft=2.0, edge=None, edge2=None, seed=0,
-                   variants=3, wobble=1.6, rim=None, rim_w=4.0, rim_out=None):
+                   variants=3, wobble=1.6, rim=None, rim_w=4.0, rim_out=None, rim_e=0.0, rim_e_tex=None):
     """Auto-tile pieces like tileset.terrain_quadrants, but the boundary is
     wobbly (noise) and dithered over `soft` pixels instead of a hard line.
     edge/edge2: optional colours drawn on the outermost terrain pixels.
@@ -23,7 +23,9 @@ def soft_quadrants(inner, outer, depth=3, radius=5, soft=2.0, edge=None, edge2=N
     picks by position. rim: optional texture drawn just outside the terrain
     (a wet band, a shadow) for rim_w pixels, so the band follows the
     boundary's shape instead of filling the square cell corner; with rim_out
-    the band is solid and outlined in that colour (a rock ledge)."""
+    the band is solid and outlined in that colour (a rock ledge). rim_e: extra
+    width of the ledge where the open side faces east (right), drawn with
+    rim_e_tex: the plateau's east-facing wall, seen at a slant."""
     out = {}
     jobs = [(c, c, 0) for c in CASES + DIAG_CASES]
     for v in range(1, variants):
@@ -45,7 +47,15 @@ def soft_quadrants(inner, outer, depth=3, radius=5, soft=2.0, edge=None, edge2=N
                             # a soft bump centred on the piece's free axis
                             t = (lx if case == 'hedge' else ly if case == 'vedge' else (lx + ly) / 2)
                             d += bump * 1.6 * max(0.0, 1 - abs(t - 3.5) / 3.5)
-                        if d < 0:
+                        east = rim_e and qx == 1 and case in ('vedge', 'outer', 'dv', 'dout')
+                        rw = rim_w + (rim_e if east else 0)
+                        if d < 0 and east and rim_out is not None and -rw < d <= -rim_w:
+                            col = rim_e_tex.px[gy][gx]
+                        elif d < 0 and east and rim_out is not None and -rw - 1 < d <= -rw:
+                            col = rim_out
+                        elif d < 0 and east and rim_out is not None and d <= -rw - 1:
+                            col = outer.px[gy][gx]
+                        elif d < 0:
                             if rim is not None and rim_out is not None and -rim_w - 1 < d <= -rim_w:
                                 col = rim_out
                             elif rim is not None and rim_out is not None and d > -rim_w:

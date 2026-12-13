@@ -201,7 +201,41 @@ def apply_faces(grid, ts_data):
                 g = grid[y + 1][x]
                 if g in shadows:
                     out[y + 1][x] = shadows[g]
+        if t + '_dl1' in mtd:
+            diagonal_faces(grid, out, t, joins)
     return out
+
+
+def diagonal_faces(grid, out, t, joins):
+    """45-degree walls: a face cell on a staircase (open beside it and below,
+    the plateau continuing one cell down on the other side and one cell up on
+    the open side) becomes the foot piece '<t>_d?3', and the cells one and two
+    steps up-across along the diagonal become pieces 2 and 1. 'dl' = wall
+    running down-left (open to the right), 'dr' = its mirror. Single steps
+    keep the classic faces."""
+    h, w = len(grid), len(grid[0])
+
+    def solid(x, y):
+        return 0 <= x < w and 0 <= y < h and grid[y][x] in joins
+
+    def stair(x, y, sx):                    # sx = +1: open to the right (dl)
+        return (solid(x, y) and not solid(x, y + 1) and not solid(x + sx, y)
+                and solid(x - sx, y + 1) and solid(x + sx, y - 1) and solid(x - sx, y))
+
+    for sx, nm in ((1, 'dl'), (-1, 'dr')):
+        cells = [(x, y) for y in range(2, h - 1) for x in range(w) if stair(x, y, sx)]
+        cs = set(cells)
+        for (x, y) in cells:
+            if (x - sx, y + 1) not in cs and (x + sx, y - 1) not in cs:
+                continue                    # a lone step
+            out[y][x] = f'{t}_{nm}3'
+            out[y + 1][x] = grid[y + 1][x]  # no blocky shadow under the slanted foot
+            for (ax, ay, piece) in ((x, y - 1, 2), (x - sx, y, 2), (x, y - 2, 1), (x - sx, y - 1, 1),
+                                    (x - 2 * sx, y, 1)):
+                if solid(ax, ay) and not out[ay][ax].startswith(f'{t}_{nm}3'):
+                    if piece == 1 and out[ay][ax].startswith(f'{t}_{nm}2'):
+                        continue
+                    out[ay][ax] = f'{t}_{nm}{piece}'
 
 
 def resolve_overlays(grid, ts_data):
