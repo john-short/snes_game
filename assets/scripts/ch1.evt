@@ -310,12 +310,12 @@ script g_sluice
   shake 16
   text "Mira hauls on the spokes. The wheel groans... and gives."
   setflag DRAINED
-  copytile 29 21 20 26
-  copytile 30 21 20 26
-  copytile 31 21 20 26
-  copytile 29 22 20 26
-  copytile 30 22 20 26
-  copytile 31 22 20 26
+  copytile 29 21 29 19
+  copytile 30 21 30 19
+  copytile 31 21 31 19
+  copytile 29 22 29 20
+  copytile 30 22 30 20
+  copytile 31 22 31 20
   sfx heal
   shake 24
   text "Somewhere to the south, water roars away through the rock."
@@ -329,12 +329,12 @@ script g2_init
   if DRAINED -> drain
   end
 drain:
-  copytile 29 21 20 26
-  copytile 30 21 20 26
-  copytile 31 21 20 26
-  copytile 29 22 20 26
-  copytile 30 22 20 26
-  copytile 31 22 20 26
+  copytile 29 21 29 19
+  copytile 30 21 30 19
+  copytile 31 21 31 19
+  copytile 29 22 29 20
+  copytile 30 22 30 20
+  copytile 31 22 31 20
   end
 
 script g_boss

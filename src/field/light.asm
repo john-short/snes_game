@@ -8,6 +8,7 @@
 LIGHT_TBL  = $7E3400       ; two 512-byte buffers
 LIGHT_R    = 60
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
+LIGHT_RING = 7             ; width of the half-lit outer ring (lit on even lines only)
 CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
 CLOUD_R    = 6             ; colour subtracted inside a cloud shadow (cool: more red off)
 CLOUD_G    = 5
@@ -257,13 +258,29 @@ LightBuild:
  sbc light_fl
  bmi @dark
  sta light_hw
- lda light_line          ; ragged rim: odd lines reach 3 px further
- lsr a
- bcc +
+ ; soft rim (art review r3 G7), static: on odd lines the circle is
+ ; LIGHT_RING px smaller, so the outer ring is lit on every other line (a
+ ; line dither that reads as half dark, no frame flicker); a fixed per-line
+ ; jitter (LightRim) breaks the edge up
+ lda light_line
+ and #$0001
+ beq +
  lda light_hw
- adc #2                  ; carry set: +3
+ sec
+ sbc #LIGHT_RING
+ bmi @dark
  sta light_hw
-+                  ; half width
++
+ lda light_line
+ and #$001F
+ phx
+ tax
+ lda.l LightRim,x
+ and #$00FF
+ plx
+ clc
+ adc light_hw
+ sta light_hw            ; half width
  lda light_cx
  sec
  sbc light_hw
@@ -309,6 +326,9 @@ LightBuild:
 
 LightFlick:
  .db 0, 1, 0, 0, 2, 1, 0, 1
+LightRim:                  ; per-line rim jitter (px), 32 lines, no short period
+ .db 2, 3, 1, 0, 2, 4, 3, 1, 1, 2, 0, 3, 4, 2, 1, 3
+ .db 0, 1, 3, 2, 4, 1, 0, 2, 3, 1, 2, 4, 0, 3, 2, 1
 LightHW:
  .db 60, 60, 60, 60, 60, 60, 60, 60, 59, 59, 59, 59, 59, 59, 58, 58
  .db 58, 58, 57, 57, 57, 56, 56, 55, 55, 55, 54, 54, 53, 53, 52, 51

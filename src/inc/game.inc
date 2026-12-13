@@ -84,6 +84,19 @@ spawn_left:    .res 2
 spr_pal_ids:   .res 16
 spr_pal_n:     .res 2      ; slots in use * 2
 spr_pal_tmp:   .res 2
+; ---- script op `slide` (field/script.asm OpSlide) ----
+slide_x0:      .res 2      ; the picture's cells x0..x1
+slide_x1:      .res 2
+slide_c0:      .res 2      ; first kept tile column
+slide_cw:      .res 2      ; kept columns - 1 ($FFFF: none)
+slide_y0:      .res 2      ; band rows (cells): y0 .. y1-1
+slide_y1:      .res 2
+slide_end:     .res 2      ; distance (px) and speed (px a frame)
+slide_spd:     .res 2
+slide_off:     .res 2      ; current offset
+slide_r:       .res 2      ; scratch
+slide_col:     .res 2
+slide_rs:      .res 2
 script_ram_end:
 .endv
 .assert script_ram_end <= $1000, "script RAM overflows into save RAM"

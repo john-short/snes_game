@@ -355,17 +355,32 @@ def gallow():
         for x in range(48):
             if nz[y][x] > 0.6:
                 m.set(x, y, 'mud_b')
+    # the east quay steps out into the basin twice (a stepped bastion), so the
+    # wall isn't one straight line; its ladder and ring sit in the lower faces
+    m.rect(37, 26, 9, 1, 'quay')
+    m.rect(40, 27, 4, 1, 'quay')
     m.set(24, 24, 'steps2'); m.set(24, 25, 'steps')      # main stair down to the harbour floor
     m.set(8, 24, 'steps2'); m.set(8, 25, 'steps')        # the Varrin moorings stair
-    for x in (14, 39):                                   # iron ladders
-        m.set(x, 24, 'ladder2'); m.set(x, 25, 'ladder')
-    for x in (4, 19, 29, 44):                            # mooring rings
-        m.set(x, 24, 'quay_face2'); m.set(x, 25, 'ring_face')
+    m.set(14, 24, 'ladder2'); m.set(14, 25, 'ladder')    # iron ladders
+    m.set(41, 26, 'ladder2'); m.set(41, 27, 'ladder')
+    for (x, y) in ((4, 24), (19, 24), (29, 24), (44, 25)):   # mooring rings
+        m.set(x, y, 'quay_face2'); m.set(x, y + 1, 'ring_face')
+        if x != 29:
+            m.set(x, y + 2, 'chain_mud')                 # their chains fallen slack on the mud
     pic(m, 'brig', 28, 26)
     pic(m, 'gristle', 2, 29)
-    pic(m, 'launch', 18, 26)                             # the Admiralty launch, piled with lamps
+    # the Admiralty launch, piled with lamps, hauled east across the mud by two
+    # marines (animated); its furrow (ground cells) comes down from the slipway.
+    # Corvane's scene slides it away (g_init `slide`): nothing else on BG1 may
+    # sit in rows 27-29 near it, and rows 30-31 under it stay plain mud (the
+    # scene copies them, and the furrow's straight cells, over its cells).
+    pic(m, 'launch', 15, 27)
+    pic(m, 'ruts', 9, 27)
+    pic(m, 'hulk', 35, 30)                               # a second wreck, capsized keel-up
+    for (x, y) in ((25, 33), (10, 34), (31, 31), (36, 33), (43, 34)):
+        pic(m, 'puddle', x, y)
     DOORS['gristle'] = door_of(m, 'gristle', 2, 29)
-    for (x, y, t) in ((17, 28, 'wreckage'), (21, 32, 'lobsterpot'), (40, 31, 'anchor'), (12, 34, 'wreckage'),
+    for (x, y, t) in ((12, 30, 'wreckage'), (21, 33, 'lobsterpot'), (41, 33, 'anchor'), (12, 34, 'wreckage'),
                       (27, 34, 'lobsterpot'), (45, 28, 'wreckage'), (1, 35, 'anchor'), (38, 35, 'lobsterpot')):
         m.set(x, y, t)
 
@@ -399,6 +414,7 @@ def gallow():
     for x in range(2, 47, 5):
         if m.get(x, 23) in ('quay', 'quay_b', 'quay_c'):
             m.set(x, 23, 'bollard')
+    pic(m, 'slipway', 9, 23)                             # breaks the straight wall; ahead of the launch
     for x in (6, 17, 27, 36, 45):
         pic(m, 'lamp', x, 21)
     for x in (10, 23, 31):
@@ -413,8 +429,11 @@ def gallow():
     m.npc(28, 13, 'soldier', 'down', 'still', 'g_marine')          # 1
     m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut')              # 2 the young lieutenant (unnamed)
     m.npc(13, 14, 'fishwife', 'up', 'still', 'g_fishwife')         # 3
-    m.npc(23, 22, 'villager_m', 'down', 'pace_h', 'g_dockhand')    # 4
-    m.npc(29, 16, 'elder', 'down', 'still', 'g_elder')             # 5
+    # Sprite palettes: the engine has 8 OBJ palette slots per map. Corvane's
+    # scene adds Corvane (19) and Osk (1) to Mira, marines/Durrow and Tamsin,
+    # so the townsfolk use only three palettes (12, 5, 13). Don't add a fourth.
+    m.npc(23, 22, 'villager_m2', 'down', 'pace_h', 'g_dockhand')   # 4
+    m.npc(29, 16, 'sailor', 'down', 'still', 'g_elder')            # 5 an old salt
     m.npc(17, 17, 'child', 'down', 'wander', 'g_kid')              # 6
     m.npc(8, 9, 'villager_f2', 'right', 'still', 'g_gossip')       # 7
     m.npc(31, 23, 'sailor', 'down', 'still', 'g_sailor')           # 8 the brig's mate
@@ -427,6 +446,17 @@ def gallow():
     for x in range(18, 31):
         m.warp(x, 37, 'flats', FLATS_FROM_GALLOW[0], FLATS_FROM_GALLOW[1], 'down')
     m.init = 'g_init'
+    # harbour mud: 2x2-cell blocks of ts_port's 32-px mud, each block one of
+    # its four flips by noise (no 16-px lattice, no period). Local, because
+    # mud_pattern() follows the seabed tileset's 64-px layout.
+    bn = value_noise(m.w // 2 + 2, m.h // 2 + 2, 2, seed=9, wrap=False)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.get(x, y) in ('mud', 'mud_b'):
+                v, qx, qy = int(bn[y // 2][x // 2] * 4.0) % 4, x % 2, y % 2
+                if 8 <= x <= 21 and 26 <= y <= 31:
+                    v = 0                                # unflipped round the furrow and the launch
+                m.set(x, y, 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}')
     return m
 
 

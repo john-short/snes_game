@@ -241,7 +241,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   Hob's letter and says what she thinks of it.
 - M3: Fort Corvane is named once in Ch4 (the dispatch); Ambry says "the Admiral's guest"; Osk no longer repeats
   "The Admiral himself".
-- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (`launch` picture, ts_port), Corvane, the lieutenant and Durrow spawned as actors 13-15 (11-12 are Gallow's chests).
+- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (`launch` picture, ts_port). Restaged in art r3 (see "Art review r3: the Corvane quay scene").
 - M5 Osk: answers Bessa ("Don't like not knowing"); "My elders took that coin" in the crypt; Wren's Varrin ferry.
 - Minors: m2 "forty years" trimmed; m3 who calls Mira what; m4 "Father" only; m5 style sheet in CONTENT.md; m6 the
   filed Proctors climb out of the Engine; m7 the pilgrim sailed over the road; m8 the journal says Mawline; m9 Corin
@@ -363,10 +363,21 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Still open from flats-r1/r3: kelp jitter, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
-- Gull Cave: passages carved as 45-degree legs (ch1.py carve, one cell wider on diagonals) with slanted rock faces
-  (`rock_dl/dr`, ts_cave); chambers are straight-walled with 45-degree corners of random size (ch1.py blob). The
-  tide pools are painted stamps (`pools_a/b/c`, ts_cave; palette 3 floor slots copy the floor colours, `_match_wf`);
-  the bridged pool in the Flooded Hall is still the old terrain.
+- Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:
+  a radius pushed in by three random harmonics, capped at 1.08, so every wall gets bays and no two corners mirror;
+  no more octagon "roof gables"). Passages are Bresenham lines (`carve`), so legs run at 45 degrees, 2:1, 1:2 and
+  steeper, not only 0/45. `tidy_rock` opens rock slivers (no lone pillars). Wall faces come in six variants
+  (ts_cave `FACE_VARIANTS`: fold, crack, slab, recess, two mirrored) with a ragged 2-6 px lip, picked per column by
+  mapc (`rock_face@1..5`), so the north walls are no longer a palisade; the slanted faces are the slab face sheared
+  (`artkit.diag_faces`, columns upright), the same rock as the straight face instead of a shingle band. The ceiling/void
+  is near-flat black. The floor is a 32-px block laid in four flips (`floor_blocks`, metatiles `fb<flip><qx><qy>`
+  with shaded twins) with random grit, no ordered dither; damp hollows are painted blobs on BG1 (`damp_a/b/c`),
+  weed is clumps. The Flooded Hall's lake is a painted S-shaped stamp (`lake`, 13x9) with the plank bridge painted in
+  across its narrows (palette 3 slots 5/11 hold driftwood); its chest moved to the shore (24,11). g2_init/g_sluice
+  drain the cut by copying the floor two rows up. Lantern light: soft rim, a static line-dithered ring (see
+  ARCHITECTURE, HDMA ch3). The rock mass's open edges (south rims, sides) have a dark rocky lip with an outline
+  (`rock` soft_quadrants rim, G6). The den is entered through a 3-cell neck that holds the boss trigger (G9).
+  Cave tilesets are at about 810 of 1024 tiles.
 - Parallel branches: gfx-backdrops (battle backdrops).
 - Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space
   (`MnPrintWrap`) instead of running off the window; the lantern no longer lights the void as a grey disc on dark
@@ -376,6 +387,32 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   bot met two road3 packs before the first lamp and died (plain dev failed at pilgrim_road 25,44 too). road3 hits
   hard at L15 (one fight took Osk from 280 to 85 HP): worth a balance look.
 - Known: the flats tileset is at about 1010 of 1024 tiles; the Flats trail still steps every few cells.
+
+## Art review r3: the Corvane quay scene (C1-C6, project files reviews/art-r3/art-r3.md section 3)
+- C1/C5 staging: before the fade-in Mira walks from the stair foot (where Durrow's warp leaves her, 24,26) to (20,31)
+  and the camera follows; Osk (actor 14) and Durrow (15) stand beside her, Corvane (13) by the launch's rope team and
+  the square's lieutenant (actor 2, `setpos`, put back after) by the boat. Everyone sits in the top 60% of the screen.
+  Corvane walks *down* to Durrow, then steps left and the pin beat plays face to face with Mira; he and the
+  lieutenant leave up the harbour stair; "Heave!" and the launch is hauled off east (`slide`, 232 px at 1 px a
+  frame); Durrow follows, Osk falls in during a short fade. play_ch2 checks Mira ends at (20,31).
+- C2 the launch (ts_port `launch_scene`, used mirrored, 6x3 at 15,27): bow east with a stem post, rocker, transom
+  and rudder, black wale and white strake; two sledge runners on cradle chocks with curled noses; a mound of lamps
+  above the gunwale (brass caps and bails, amber glass with 1-px glints, round ship's lamps, dead ones, two tipped
+  over, one lit); a tow rope to two marines. Its furrow (`ruts`, ground cells on BG2) curves down from the slipway's
+  timber ways to the runners. Palette 7 slot 15 is now amber glass. On later visits g_init copytiles the launch away.
+- C3: Corvane has his own palette (19: grey hair, deep navy, gold) plus hand touches (gold-piped bicorne, white
+  cockade and facings, gold hem). The real bug was palettes: Gallow loaded 9 sprite palettes, so Corvane shared slot 7
+  and wore a villager's red coat. The dockhand and the old man now use the sailor/villager_m2 sheets (3 townsfolk palettes).
+  Tamsin: brighter lieutenant's blue (palette 3) and a white crossbelt, so she isn't one more marine.
+- C6 motion: rope team hauls (2 frames), the lit lamp flickers, the pennant flies, puddles glint (4 tile animations,
+  `anim_cells`), and the launch is hauled away.
+- C4: a stone slipway cut through the quay wall at 9-12 (1:3 lit return, curved east wing, timber ways); the east quay
+  steps out twice into the basin (37-45, a ladder and ring in the lower faces); a second wreck capsized keel-up
+  (`hulk`, 35,30); slack mooring chains; puddles; 32-px mud blocks in four flips (no 16-px speck lattice). The bastion
+  is still square-cornered (the port tileset has no diagonal quay faces).
+- Port tileset: about 935 tiles, and tiles + animation frames are within about 300 bytes of the 32 KB bank: a new
+  port picture needs cuts elsewhere (or a second port tileset).
+- Shots: project files milestones/art-r3-quay/ (before/after, slide/). Capture script: milestones/art-r3-quay/cap_quay.py.
 
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble).

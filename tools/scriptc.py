@@ -24,7 +24,7 @@ OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'inn', 'save', 'copytile', 'move', 'face', 'show', 'hide', 'fadeout',
        'fadein', 'spawn', 'call', 'ret', 'shake', 'ifresult', 'setpos', 'ask',
        'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader',
-       'flood', 'drain']
+       'flood', 'drain', 'slide']
 OP = {n: i for i, n in enumerate(OPS)}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
@@ -285,6 +285,10 @@ class Compiler:
             elif c == 'drain':                       # drain ROW [px per frame]
                 b(int(a[0]))
                 b(int(a[1]) if len(a) > 1 else 1)
+            elif c == 'slide':                       # slide X0 X1 Y0 Y1 DIST SPEED
+                for v in a[:4]:
+                    b(int(v))
+                w(int(a[4])); b(int(a[5]))
             elif c in ('join', 'leave'):
                 b(MEMBERS[a[0]])
             elif c == 'shop':

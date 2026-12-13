@@ -141,7 +141,9 @@ def step(dn, *a, **k):
         # retreat to heal: HP, or LP for Mend (the field copy in chars+10; b_lp is the battle's)
         # (keep one Mend in hand in the cave: the walk back to a shrine has fights too)
         cave = n.map_name().startswith('gull')
-        if CAREFUL[0] and (low(72 if cave else 45) or d.r16('b_lp', 0) < 4
+        # out of tonics in the cave: any real damage sends her back to a shrine
+        dry = cave and d.r8('inventory', S['ITEM_TONIC']) == 0
+        if CAREFUL[0] and (low(88 if dry else 72 if cave else 45) or d.r16('b_lp', 0) < 4
                            or d.r16('chars', 10) < (8 if cave else 4)):
             raise Retreat()
     return r
@@ -166,7 +168,9 @@ def go(x, y, tries=10, careful=False):
             return True
         if d.r8('spc_song') in FIGHT_SONGS:
             battle()
-        if careful and stats['battles'] > b0 and low(72 if n.map_name().startswith('gull') else 45):
+        cave = n.map_name().startswith('gull')
+        dry = cave and d.r8('inventory', S['ITEM_TONIC']) == 0
+        if careful and stats['battles'] > b0 and low(88 if dry else 72 if cave else 45):
             return False
         if stats['battles'] > b0:
             continue
@@ -296,7 +300,11 @@ try:
     warp_to(21, 30, 'gull_3') or warp_to(22, 30, 'gull_3')
     snap('gull 3')
     go(21, 4); shrine('right')
-    while not go(21, 27, careful=True):    # back up to the top shrine when hurt
+    while not go(21, 27, careful=True):    # hurt: heal at the nearer shrine (top, or the last light below)
+        up, down = n.path(21, 4), n.path(21, 27)
+        if up is not None and down is not None and len(down) < len(up):
+            go(21, 27)
+            break
         go(21, 4); shrine('right')
     shrine('right')                        # the last light before the den
     go(19, 28)

@@ -174,65 +174,136 @@ legend:
   Ρ crane_0_2
   Σ crane_1_2
   Τ bollard
-  Υ quay_face2
-  Φ steps2
-  Χ ladder2
-  Ψ ring_face
-  Ω steps
-  α ladder
-  β mud
-  γ mud_b
-  δ launch_0_0
-  ε launch_1_0
-  ζ launch_2_0
-  η launch_3_0
-  θ brig_0_0
-  ι brig_1_0
-  κ brig_2_0
-  λ brig_3_0
-  μ brig_4_0
-  ν brig_5_0
-  ξ brig_6_0
-  ο launch_0_1
-  π launch_1_1
-  ρ launch_2_1
-  ς launch_3_1
-  σ brig_0_1
-  τ brig_1_1
-  υ brig_2_1
-  φ brig_3_1
-  χ brig_4_1
-  ψ brig_5_1
-  ω brig_6_1
-  一 wreckage
-  丁 brig_0_2
-  丂 brig_1_2
-  七 brig_2_2
-  丄 brig_3_2
-  丅 brig_4_2
-  丆 brig_5_2
-  万 brig_6_2
-  丈 gristle_0_0
-  三 gristle_1_0
-  上 gristle_2_0
-  下 gristle_3_0
-  丌 brig_0_3
-  不 brig_1_3
-  与 brig_2_3
-  丏 brig_3_3
-  丐 brig_4_3
-  丑 brig_5_3
-  丒 brig_6_3
-  专 gristle_0_1
-  且 gristle_1_1
-  丕 gristle_2_1
-  世 gristle_3_1
-  丗 gristle_0_2
-  丘 gristle_1_2
-  丙 gristle_2_2
-  业 gristle_3_2
-  丛 anchor
-  东 lobsterpot
+  Υ slipway_0_0
+  Φ slipway_1_0
+  Χ slipway_2_0
+  Ψ slipway_3_0
+  Ω quay_face2
+  α steps2
+  β slipway_0_1
+  γ slipway_1_1
+  δ slipway_2_1
+  ε slipway_3_1
+  ζ ladder2
+  η ring_face
+  θ steps
+  ι slipway_0_2
+  κ slipway_1_2
+  λ slipway_2_2
+  μ slipway_3_2
+  ν ladder
+  ξ mud200
+  ο mud210
+  π chain_mud
+  ρ mud
+  ς slipway_0_3
+  σ slipway_1_3
+  τ slipway_2_3
+  υ slipway_3_3
+  φ mud010
+  χ mud100
+  ψ mud110
+  ω brig_0_0
+  一 brig_1_0
+  丁 brig_2_0
+  丂 brig_3_0
+  七 brig_4_0
+  丄 brig_5_0
+  丅 brig_6_0
+  丆 mud201
+  万 mud211
+  丈 mud001
+  三 ruts_0_0
+  上 ruts_1_0
+  下 ruts_2_0
+  丌 ruts_3_0
+  不 ruts_4_0
+  与 ruts_5_0
+  丏 launch_0_0
+  丐 launch_1_0
+  丑 launch_2_0
+  丒 launch_3_0
+  专 launch_4_0
+  且 launch_5_0
+  丕 mud011
+  世 mud101
+  丗 mud111
+  丘 brig_0_1
+  丙 brig_1_1
+  业 brig_2_1
+  丛 brig_3_1
+  东 brig_4_1
+  丝 brig_5_1
+  丞 brig_6_1
+  丟 ruts_0_1
+  丠 ruts_1_1
+  両 ruts_2_1
+  丢 ruts_3_1
+  丣 ruts_4_1
+  两 ruts_5_1
+  严 launch_0_1
+  並 launch_1_1
+  丧 launch_2_1
+  丨 launch_3_1
+  丩 launch_4_1
+  个 launch_5_1
+  丫 brig_0_2
+  丬 brig_1_2
+  中 brig_2_2
+  丮 brig_3_2
+  丯 brig_4_2
+  丰 brig_5_2
+  丱 brig_6_2
+  串 mud300
+  丳 mud310
+  临 wreckage
+  丵 gristle_0_0
+  丶 gristle_1_0
+  丷 gristle_2_0
+  丸 gristle_3_0
+  丹 ruts_0_2
+  为 ruts_1_2
+  主 ruts_2_2
+  丼 ruts_3_2
+  丽 ruts_4_2
+  举 ruts_5_2
+  丿 launch_0_2
+  乀 launch_1_2
+  乁 launch_2_2
+  乂 launch_3_2
+  乃 launch_4_2
+  乄 launch_5_2
+  久 brig_0_3
+  乆 brig_1_3
+  乇 brig_2_3
+  么 brig_3_3
+  义 brig_4_3
+  乊 brig_5_3
+  之 brig_6_3
+  乌 mud301
+  乍 mud311
+  乎 gristle_0_1
+  乏 gristle_1_1
+  乐 gristle_2_1
+  乑 gristle_3_1
+  乒 hulk_0_0
+  乓 hulk_1_0
+  乔 hulk_2_0
+  乕 hulk_3_0
+  乖 hulk_4_0
+  乗 gristle_0_2
+  乘 gristle_1_2
+  乙 gristle_2_2
+  乚 gristle_3_2
+  乛 puddle_0_0
+  乜 puddle_1_0
+  九 hulk_0_1
+  乞 hulk_1_1
+  也 hulk_2_1
+  习 hulk_3_1
+  乡 hulk_4_1
+  乢 lobsterpot
+  乣 anchor
 map:
   ....,,,,,,,,,,,,.,,:;!.===.....,,,,...,,,,.===..
   +*%&@$.,,,,,,,,....?/\|===.....,,-_~^<.,,,.===..
@@ -257,27 +328,27 @@ map:
   ,Î,,,..===.Ν,........ΞΟ==========.Ν,,,..=...,,,,
   ,,,,,.Η===..Π....Η...ΡΣ====Η===....,Η,..=..Π,Η,,
   ,,,,,,Ι.=........Ι.....====Ι.......,Ι,..==..,Ι,,
-  ,,Τ,,,.Τ....Τ....Τ..,.Τ===.Τ....Τ.,,,Τ.===Τ,,,,,
-  ,,,,Υ,..Φ.....Χ....Υ,..=Φ=..,Υ,,,,,,,..Χ==.,Υ,,,
-  ,,,,Ψ,..Ω.....α....Ψ,...Ω....Ψ.....,,..α==..Ψ,,,
-  βββγγγβββββγγγββββδεζηββββββθικλμνξβββββββββββββ
-  βββββββββγγγγγββββοπρςγβββββστυφχψωβββββββββββββ
-  ββββββββγγγγγγγββ一γγγγγγββββ丁丂七丄丅丆万ββββββββββ一ββ
-  ββ丈三上下ββββγγγγγβββγγγγγβββββ丌不与丏丐丑丒βββββββββββββ
-  ββ专且丕世βββββββββγγγγγγγγβββββββββββββββββββββββββ
-  βγ丗丘丙业βββββββββγγγγγββββββββββββββγγγγββ丛βββββββ
-  γγγγγγβββββββββγγγγγβ东βββββββββββγγγγγγββββββββγ
-  γγγγγγγββββββββγγγγγββββββββββββγγγγγγγββββββββγ
-  γγγγγγγβββββ一βγγγγγγγγβββββ东βββγγγγγγγγγγγββββββ
-  γ丛γγγγγγγγγγγγγγγγγγγγββββββββγγγγγγγγ东γγγββββββ
-  γγγγγγγγγγγγγγγγγγγγγγββββββββγγγγγγγγγγγγββββββ
-  βγγγγγγγγγγγγγγγγγγγγγββββββββγγγγγγβγγγγγββββββ
+  ,,Τ,,,.Τ.ΥΦΧΨ....Τ..,.Τ===.Τ....Τ.,,,Τ.===Τ,,,,,
+  ,,,,Ω,..αβγδε.ζ....Ω,..=α=..,Ω,,,,,,,..===.,,,,,
+  ,,,,η,..θικλμ.ν....η,...θ....η.....,,..===..Ω,,,
+  ξοξοποξορςστυφρφρφρπρφξοξοχψω一丁丂七丄丅οξ....ζ..η.ξο
+  丆万丆万丆万丆万丈三上下丌不与丏丐丑丒专且丕丆万丆万世丗丘丙业丛东丝丞万丆万丆万.ν..π丗丆万
+  χψχψχψχψρ丟丠両丢丣两严並丧丨丩个φχψξοχψ丫丬中丮丯丰丱ψρφχψ串丳串丳串临ξο
+  世丗丵丶丷丸世丗丈丹为主丼丽举丿乀乁乂乃乄丕世丗丆万世丗久乆乇么义乊之丗丈丕世丗乌乍乌乍乌乍丆万
+  ξο乎乏乐乑χψρφρφ临φρφρφρφρφξοξοχψρφξο串丳ξ乒乓乔乕乖ξοξοχψξο
+  丆万乗乘乙乚世丗丈丕丈丕丈丕丈丕丈丕丈丕丈丕丆万丆万世丗丈丕丆乛乜乍丆九乞也习乡丆万丆万世丗丆万
+  ξοχψρφχψξοξοχψχψρφξο串丳ξοχψχψχψξο串丳ξοχψξοξοχψρφξο
+  丆万世丗丈丕世丗丆万丆万世丗世丗丈丕丆万乌乢丆万世乛乜丗世丗丆万乌乍丆万乛乜丆万丆乣世丗丈丕丆万
+  χψχψρφξο串丳乛乜临ψχψξο串丳串丳ξοξοχ乢ρφχψχψχψχψχψξοχ乛乜ψξο
+  世乣世丗丈丕丆万乌乍丆万世丗世丗丆万乌乍乌乍丆万丆万世丗丈丕世丗世丗世丗世丗乢丗丆万世丗世丗丆万
+  χψρφρφξο串丳ξορφξο串丳串丳串丳串丳ξοχψρφρφρφρφρφχψχψξοξο串丳
+  世丗丈丕丈丕丆万乌乍丆万丈丕丆万乌乍乌乍乌乍乌乍丆万世丗丈丕丈丕丈丕丈丕丈丕世丗世丗丆万丆万乌乍
 npcs:
   28 13 soldier down still g_marine
   25 13 tamsin up still g_lieut
   13 14 fishwife up still g_fishwife
-  23 22 villager_m down pace_h g_dockhand
-  29 16 elder down still g_elder
+  23 22 villager_m2 down pace_h g_dockhand
+  29 16 sailor down still g_elder
   17 17 child down wander g_kid
   8 9 villager_f2 right still g_gossip
   31 23 sailor down still g_sailor

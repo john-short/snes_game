@@ -22,6 +22,7 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
+   To animate cells of a picture (on BG1, over the auto-tiled ground), draw the whole picture once per frame and call `anim_cells(ts, name, frames, period, cells)` after `add_picture` (ts_port.py: the launch's rope team, its lit lamp and pennant, the puddles). It gives those cells unique consecutive tiles and one tile animation; each 8x8 tile keeps its frame-0 palette. The engine runs at most 4 tile animations and 8 colour cycles per tileset (field/anim.asm). `legalise(canvas)` (ts_port.py) is another majority-palette fixer for mixed 8x8 blocks.
 2. Register it in `tools/art/build_tilesets.py` `TILESETS`. It gets a `TS_<NAME>` id and the next bank in `TS_BANKS` ($99-$9F, then $AC-$AF, $8A-$8F; abbey is the first in $AC).
    A wall feature that lives in a face (window, arch, niche, plaque) is a `<name>2`/`<name>` pair placed on the face rows (`face()` in ch3.py); add both to the wall terrain's `JOINS`.
    Glass or another palette inside a stone face: draw it, then `pal_fix(canvas, pal)` (ts_abbey.py; `force_pal` in ts_veil.py) moves every 8x8 block that uses `pal` wholly into it. `one_pal(canvas, prefer)` (ts_veil.py) gives each mixed block its majority palette: run it after `outline()`/`drop_shadow()`, which add colours of their own.
@@ -73,10 +74,11 @@ When one tileset runs out of tiles, give a map its own tileset from the same bui
 than cutting the art: that is per-map tile streaming at no engine cost.
 
 ## A field character
-1. Add a palette to `PALETTES` in `tools/art/sprites.py` if needed (`chars.palette(skin, hair, clothes, pants, accent, boots=, eyes=)`). Only 8 OBJ palettes can be live on one map.
+1. Add a palette to `PALETTES` in `tools/art/sprites.py` if needed (`chars.palette(skin, hair, clothes, pants, accent, boots=, eyes=)`). Only 8 OBJ palettes can be live on one map; a 9th shares slot 7 and shows the wrong colours (count scene spawns too).
 2. Add a sheet to `SHEETS`: `(name, palette, dict(hair=..., body='adult|broad|child|stooped', dress=, extras=(...), head='wolf'))`.
    Hair styles, extras and the wolf parts are in `tools/art/chars.py`. Use `SPR_<NAME>` in maps and `spawn`.
 3. Check it by rendering `chars.body_frames(spec)` with `Canvas.to_image` (scaled 6x), and in-game.
+4. Hand touches on top of the generated frames go in `CUSTOM_FRAMES` (sprites.py): Corvane's gold piping, cockade, white facings and gold hem; Tamsin's white crossbelt.
 
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
