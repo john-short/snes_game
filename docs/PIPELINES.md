@@ -49,6 +49,14 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    cave rock, where ground=None leaves the floor showing through an overlay). The auto-tiler treats `<t>_dl*`/`<t>_dr*`
    cells as the plateau itself, so the plateau beside a slanted wall stays interior (no rim staircase). For a long
    coast, zigzag down-left runs (faces show) with down-right runs (lip only) and short bays (ch2.py west isle).
+   **2:1 and 1:2 cliff faces** (Flats): `ts_seabed.isle_slope` makes 7 pieces per angle (`isle_s2f0-6`,
+   `isle_s1f0-6`, piece = offset from the row's edge; mirrored with `~h`), each pixel picked by its depth below a
+   straight sloped lip, so the face is as tall as the straight one. A map authors the coast with `ch2.coast_rows`
+   (runs `dl`/`dr`, `dl2`/`dr2`, `dl12`/`dr12`, `v`, `bay`) and places the pieces with `ch2.slope_faces(m, rows,
+   mirror)`. The lip sits inside the row's edge (2.5 cells at 2:1, about 1 at 1:2), so: coast_rows pulls the coast
+   back under the lip after a slanted run; slope_faces carries a run's face up onto the plateau (or drops a wider row
+   above by one so its straight face meets the slant) and down onto the floor below its last row. Plateau over a
+   piece becomes `isle_b` (apply_faces would hang a face on `isle`; it does not know the pieces).
    **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
    (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,
    `trail_s1a-d`); it takes and returns the 2x2 brush position `Map.runs` uses, so straight, 45-degree and slope
@@ -63,6 +71,10 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    **Mirroring for free:** a cell named `<metatile>~h` is that metatile mirrored left-right (mapc `add_mirrored`:
    new metatile entries, no tiles); `mapkit.pic(..., flip=True)` stamps a mirrored picture. Mirrored stamps don't
    continue a non-symmetric ground texture, so use them where the ground is plain.
+   **Second ground tone:** `damp_a`/`damp_b` (ts_seabed `DAMP_STAMPS`, Flats only) are patch stamps whose inner
+   texture is the 64-px mud block remapped a shade darker, so the cracks run on through the wet patch; place them
+   with `ch2.damp_patches` (nearest 4-cell grid spot on open mud). Changing a stamp in `BOTH_SET` changes the
+   pilgrim road too: give the Flats its own name instead.
    **Stamps on the Flats** snap to the 64-px mud grid (`ch2.al4`, mud_pattern seed 0) so their painted ground continues
    the crack network. `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
 3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
