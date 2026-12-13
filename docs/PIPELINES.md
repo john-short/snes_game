@@ -135,7 +135,8 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    laid as that; the rest become `<room>_<x>_<y>`. The layout goes to `build/gfx/archive_rooms.json` (rows: 'm' mass,
    'p' painted, letters = plain floor via `<room>:names`) and `ch4.shell(m, room)` lays it. Props, stairs, doors and
    signs go on top as usual. Since art r5 a room costs 260-960 tiles, so each room has its own tileset (`ROOM_SETS`);
-   watch the map's 512-metatile limit too (the Stacks sits at it). `PROPS_FOR` lists the props each room's tileset carries (add a prop there before using it in ch4.py);
+   watch the map's 512-metatile limit too (the Stacks sits at it). Props from `ts_veil.add_props` can carry a dithered floor shadow (`contact=(cx, cy, rx, ry)`).
+   `PROPS_FOR` lists the props each room's tileset carries (add a prop there before using it in ch4.py);
    `_furniture` adds the big fixtures (orrery,
    ledger, catalogue cabinets, arch) only to the upstairs tilesets that use them. Preview: `python3 tools/art/ts_archive.py`
    writes `build/room_<room>.png` and `_dbg.png` (cell grid, solid cells red).

@@ -779,7 +779,7 @@ def build_veil(outdir=None):
 
 def add_props(ts, pave, marble, parq, only=None):
     """Furniture and props (overlays). only: a set of names to add (default all)."""
-    def prop(nm, draw, attr=SOLID, out=D_OUT, shadow=True, base='pave', ground=None, prefer=None):
+    def prop(nm, draw, attr=SOLID, out=D_OUT, shadow=True, base='pave', ground=None, prefer=None, contact=None):
         if only is not None and nm not in only:
             return
         cv = Canvas(16, 16)
@@ -787,6 +787,13 @@ def add_props(ts, pave, marble, parq, only=None):
         cv.outline(out)
         if shadow:
             K.drop_shadow(cv, None, out)
+        if contact:                                  # a dithered contact shadow on the floor under it (art r8)
+            cx, cy, rx, ry = contact
+            for y in range(16):
+                for x in range(16):
+                    d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2
+                    if cv.px[y][x] % 16 == 0 and d <= 1 and K.bayer(x, y) < (0.62 if d < 0.45 else 0.3):
+                        cv.px[y][x] = out
         if prefer:
             one_pal(cv, prefer)
         ts.add(nm, ground or (marble if base == 'marble' else parq if base == 'parquet' else pave),
@@ -835,34 +842,34 @@ def add_props(ts, pave, marble, parq, only=None):
     prop('ink', ink, attr=0, out=B_OUT, shadow=False, base='marble')
 
     def desk(cv):
-        cv.rect(0, 4, 16, 8, WOOD[3]); cv.hline(0, 4, 16, WOOD[4]); cv.rect(0, 12, 16, 3, WOOD[1])
-        cv.rect(2, 5, 5, 3, PAPER[1]); cv.set(3, 6, INK[0]) if False else cv.set(3, 6, D_OUT)
-        cv.rect(10, 5, 3, 4, BRED[0]); cv.hline(10, 5, 3, BRED[1])
-    prop('desk', desk, attr=SOLID | COUNTER, base='marble', prefer=4)
+        cv.rect(0, 3, 16, 8, WOOD[3]); cv.hline(0, 3, 16, WOOD[4]); cv.rect(0, 11, 16, 3, WOOD[1])
+        cv.rect(2, 4, 5, 3, PAPER[1]); cv.set(3, 5, D_OUT)
+        cv.rect(10, 4, 3, 4, BRED[0]); cv.hline(10, 4, 3, BRED[1])
+    prop('desk', desk, attr=SOLID | COUNTER, base='marble', prefer=4, contact=(9, 15, 9, 2))
 
     def table_books(cv):
         cv.rect(0, 5, 16, 7, WOOD[3]); cv.hline(0, 5, 16, WOOD[4]); cv.vline(1, 12, 3, WOOD[1]); cv.vline(14, 12, 3, WOOD[1])
         cv.rect(3, 6, 4, 3, PAPER[1]); cv.rect(8, 6, 5, 2, BBLUE[0]); cv.rect(8, 8, 4, 2, BGREEN[0])
-    prop('rtable', table_books, base='marble', prefer=4)
-    prop('rtable_p', table_books, base='parquet', prefer=4)
+    prop('rtable', table_books, base='marble', prefer=4, contact=(8.5, 13.5, 8, 2.6))
+    prop('rtable_p', table_books, base='parquet', prefer=4, contact=(8.5, 13.5, 8, 2.6))
 
     def chair(cv):
         cv.rect(4, 3, 8, 5, WOOD[2]); cv.hline(4, 3, 8, WOOD[4]); cv.rect(4, 8, 8, 3, WOOD[3])
         cv.vline(4, 11, 3, WOOD[1]); cv.vline(11, 11, 3, WOOD[1]); cv.rect(5, 9, 6, 1, BRED[0])
-    prop('chair', chair, base='marble', prefer=4)
+    prop('chair', chair, base='marble', prefer=4, contact=(8.5, 13.5, 5, 2.2))
 
     def cart(cv):                                    # a book trolley
         cv.rect(2, 5, 12, 6, WOOD[2]); cv.hline(2, 5, 12, WOOD[4])
         books_row(cv, 1, 4, 7, x0=3, x1=13)
         cv.ellipse(4, 13, 1.5, 1.5, IRON[1]); cv.ellipse(12, 13, 1.5, 1.5, IRON[1])
-    prop('cart', cart, base='marble', prefer=4)
+    prop('cart', cart, base='marble', prefer=4, contact=(8.5, 13, 7, 2.5))
 
     def globe(cv):
         cv.rect(7, 11, 2, 3, WOOD[2]); cv.hline(4, 14, 8, WOOD[1])
         K.lit_ellipse(cv, 8, 7, 4.5, 4.5, [BBLUE[0], BBLUE[1], BBLUE[1], PAPER[0]])
         cv.set(7, 5, BGREEN[1]); cv.set(9, 7, BGREEN[0]); cv.set(6, 8, BGREEN[1]); cv.set(8, 9, BGREEN[0])
         cv.ellipse(8, 7, 5.5, 5.5, GILT, fill=False)
-    prop('globe', globe, base='marble', prefer=4)
+    prop('globe', globe, base='marble', prefer=4, contact=(8.5, 15, 5, 1.6))
 
     def lamp_table(cv):                              # a brass reading lamp, lit
         cv.rect(7, 7, 2, 6, BRASS[2]); cv.hline(4, 13, 8, BRASS[1])
