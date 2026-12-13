@@ -107,7 +107,7 @@ ENEMIES = [
     E('Barnacle Knight', 10, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
     E('Abbey Jelly',  9, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
     # boss 2
-    E('Bellwraith',   12, 'wraith_boss:bell', (3.0, 1.05, 1.15, 1.3, 1.25, 0.9), weak='light', resist='dark water', boss=True, undead=True, xp=6, gold=5,
+    E('Bellwraith',   12, 'wraith_boss:bell', (2.8, 1.0, 1.15, 1.15, 1.25, 0.9), weak='light', resist='dark water', boss=True, undead=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Toll'), (1, 'Dirge')], ai2=[(1, 'attack'), (2, 'Toll'), (1, 'Drain'), (1, 'Dirge')], drop=('Night Lamp', 256)),
 
     # ---- chapter 4: Veil and the Archive Tower (party arrives L14 with Pell, leaves ~L18) ----
@@ -121,11 +121,11 @@ ENEMIES = [
     E('Proctor',      15, 'robed:proctor', (1.1, 1.0, 1.1, 1.0, 1.1, 1.0), weak='dark storm', ai=[(3, 'attack'), (1, 'Glare'), (1, 'Rally Cry')], drop=('Strong Tonic', 50)),
     E('Brass Owl',    15, 'owl:brass',    (0.9, 0.95, 1.4, 0.9, 1.0, 1.3), weak='storm water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Screech')], drop=('Gull Feather', 12)),
     E('Folio Golem',  16, 'golem:paper',  (1.5, 1.05, 1.2, 0.6, 0.8, 0.6), weak='fire', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60)),
-    E('Proctor-General', 16, 'robed:ambry', (2.4, 1.05, 1.2, 1.15, 1.2, 1.0), weak='dark storm', boss=True, xp=3, gold=3,
-      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
+    E('Proctor-General', 16, 'robed:ambry', (2.9, 1.0, 1.2, 1.1, 1.2, 1.0), weak='dark storm', boss=True, xp=4, gold=3,
+      ai=[(3, 'attack'), (2, 'Glare'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 3
-    E('Index Engine', 18, 'engine_boss:brass', (4.2, 1.05, 1.3, 1.15, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
-      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(1, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
+    E('Index Engine', 18, 'engine_boss:brass', (3.9, 1.0, 1.3, 1.1, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
+      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(2, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
 
     # ---- chapter 5: Fort Corvane (lv 15-18) ----
     E('Marine',       16, 'soldier:navy', (1.2, 1.1, 1.2, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50)),
@@ -271,7 +271,7 @@ FORMATIONS = [
     F('arch5', ['Folio Golem']),
     F('arch6', ['Inkling', 'Folio Golem', 'Inkling']),
     F('index_engine', ['Index Engine'], boss=True),
-    F('ambry', ['Proctor', 'Proctor-General', 'Proctor'], boss=True),
+    F('ambry', ['Proctor', 'Proctor-General'], boss=True),
     F('archive_owls', ['Brass Owl', 'Brass Owl']),
     F('pulpers', ['Folio Golem', 'Inkling', 'Folio Golem']),
     F('road1', ['Mire Ray', 'Mire Ray']),

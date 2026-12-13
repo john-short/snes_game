@@ -9,6 +9,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - DBR is `$80` everywhere. Tables read with `abs,x`/`abs,y` must be in bank `$80`; data anywhere else needs `lda.l table,x` or a `[ptr],y` pointer.
 - Wait for the next frame with `jsl WaitFrame` only. Never touch PPU registers outside forced blank or NMI: use the shadows and the DMA queue.
 
+- 65816 flags: `sta` sets no flags, and `iny`/`inx` overwrite N and Z. After `cmp #n / bcc + / sbc #m / + sta v`
+  the N flag on the bcc path is the compare's, not the value's: reload (`lda v`) before a `bmi`/`bpl`
+  (bit us in CloudBuild, where every cloud below the screen was treated as on it).
+
 ## Known clobbers
 - `ActorSetFrame` clobbers Y and t7. `PrintStr` clobbers t5. `PrintStr` doesn't clip: text past column 31 wraps onto the
   next BG3 row at column 0. Print names whose length varies with `MnPrintWrap` (t2 = width; two lines at most). `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
