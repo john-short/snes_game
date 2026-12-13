@@ -377,8 +377,15 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   own edge cells (mapkit.river, trench_s1*); the south trail leg is a gentle S of 1:2 runs; kelp beds thin out into
   lone off-centre tufts (kelp_d/e/f); the islet_a chest sits at the foot. mapc has optional s2out/s1out/dhout corner
   cases for terrains that supply them.
-- Still open from flats-r1/r3/r4: coast walls are all 45 degrees (needs 1:2 face pieces), one mud colour family (a
-  second 64-px tone costs 64 tiles), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
+- Art review r4 Flats leftovers (F3, F7): the west isle coast mixes 1:2, 2:1 and 45-degree runs, the slanted runs
+  with full-height 32-px faces (`ts_seabed.isle_slope`, placed by `ch2.slope_faces` from `ch2.coast_rows`); a run's
+  top turns into a short straight face (headland) or tapers into a side edge, and the coast steps back under the lip
+  below it. Wreck Hollow's ring is thicker (west wider), its funnel walls bend once (west 1:2 then 2:1, east 2:1 then
+  1:2, mirrored pieces) with the same face height. Second mud tone: `damp_a`/`damp_b` stamps, the crack network a
+  shade darker, gathered by the Mawline and ponds (`ch2.damp_patches`, 4-cell grid so cracks continue). islet_a
+  dropped from the Flats set for tiles (islet_c stands at its place). Seabed 971/1024 tiles.
+- Still open from flats-r1/r3/r4: headland corners of the 2:1 runs are a 2-cell straight face, the down-right
+  coast runs still show the auto-tiler's 45-degree rim steps, a bleached tone near the salt pans, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:
