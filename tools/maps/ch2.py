@@ -8,7 +8,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, pic, door_of, tileset_data  # noqa: E402
+from mapkit import Map, pic, door_of, tileset_data, slope_run  # noqa: E402
 from ch1 import interior  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
@@ -34,6 +34,12 @@ def mud_pattern(m, seed=5):
 
 def even(v):
     return v & ~1
+
+
+def al4(v):
+    """Round to the 4-cell grid of the 64-px mud block (mud_pattern seed 0),
+    so a stamp's painted ground continues the crack network."""
+    return (v + 2) & ~3
 
 # where the flats connect to other maps (used by ch2 maps and scripts)
 FLATS_FROM_CAVE = (9, 14)          # below Gull Cave's mouth
@@ -222,26 +228,36 @@ def flats():
     for nm, (x, y) in (('islet_a', (24, 24)), ('islet_b', (47, 20)), ('islet_b', (13, 42)), ('islet_c', (59, 42)),
                        ('islet_b', (61, 24))):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
-    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28)), ('salt_a', (57, 47)),
-                       ('wetp_a', (19, 34)), ('wetp_a', (13, 30)), ('wetp_a', (24, 52)), ('wetp_a', (35, 33))):
+        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
+    # (no wet-sand stamps here: their cells mixed two palettes and showed as grey boxes)
+    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28)), ('salt_a', (57, 47))):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
-    for nm, (x, y) in (('pond_a', (16, 31)), ('pond_b', (32, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
-                       ('pond_b', (63, 50)), ('pond_a', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
+        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
+    for nm, (x, y) in (('pond_d', (16, 31)), ('pond_b', (32, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
+                       ('pond_b', (63, 50)), ('pond_c', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
+        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
 
     # ---- the trail: cave mouth -> Gallow steps, branching south to the hollow ----
     TR = MUDS + ('wet', 'salt', 'kelp')
-    # a worn footpath: straight, 45-degree and shallow 2:1 runs (2x2 brush; the
-    # trail's soft, kerbless edge turns the 2:1 steps into a gentle wobble),
-    # ending at the foot of the Gallow steps
-    m.runs((cx, cy), [(3, 0, 1), (2, 1, 1), (3, 1, 0), (1, 1, -1), (2, 1, 0), (1, 1, -1), (8, 1, 0),
-                      (2, 1, -1), (5, 1, 0), (1, 1, 1), (2, 1, 0), (1, 1, 1), (4, 1, 0), (2, 1, 0),
-                      (1, 1, -1), (2, 1, 0), (1, 1, -1), (1, 1, 0), (1, 1, -1), (8, 1, 0),
-                      (1, 1, -1), (1, 1, 0), (1, 1, -1), (2, 1, 0)], 'trail', on=TR)
-    m.runs((36, 16), [(3, 0, 1), (1, 1, 1), (1, 0, 1), (1, 1, 1), (5, 0, 1), (2, -1, 1), (8, 0, 1)], 'trail', on=TR)
+    # a worn footpath: straight, 45-degree, and true 2:1 / 1:2 runs drawn with
+    # their own edge pieces (mapkit.slope_run), kerbless and soft, ending at the
+    # foot of the Gallow steps
+    p = m.runs((cx, cy), [(3, 0, 1), (2, 1, 1), (3, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 2, 1, -1, on=TR)
+    p = m.runs(p, [(8, 1, 0), (2, 1, -1), (5, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 2, 1, 1, on=TR)
+    p = m.runs(p, [(6, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 3, 1, -1, on=TR)
+    p = m.runs(p, [(6, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 2, 1, -1, on=TR)
+    p = m.runs(p, [(3, 1, 0)], 'trail', on=TR)
+    assert p == (gx, gy), p
+    p = m.runs((36, 16), [(3, 0, 1)], 'trail', on=TR)    # the branch south to the hollow
+    p = slope_run(m, *p, 1, 1, 2, on=TR)
+    p = m.runs(p, [(5, 0, 1)], 'trail', on=TR)
+    p = slope_run(m, *p, 1, -1, 2, on=TR)
+    m.runs(p, [(9, 0, 1)], 'trail', on=TR)
 
     # ---- landmarks ----
     pic(m, 'whale', 24, 34)
@@ -309,7 +325,7 @@ def flats():
     m.warp(wx, wy - 1, 'wreck_1', 10, 26, 'up')
     m.warp(wx + 1, wy - 1, 'wreck_1', 10, 26, 'up')
     m.init = 'f_init'
-    mud_pattern(m)
+    mud_pattern(m, 0)
     m.write()
 
 

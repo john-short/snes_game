@@ -216,6 +216,42 @@ def mud64_tex(seed):
     return c
 
 
+def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8):
+    """Trail edge cells for shallow (2:1) and steep (1:2) runs of the 2-cell
+    trail. Shallow, descending to the right, per period of 2 cells across and
+    1 down: 'trail_s2a'/'s2b' carry the top edge (y = x/2, left and right
+    cell), 'trail_s2c'/'s2d' the bottom edge 32 px lower; the cells between
+    are plain trail. Steep, descending and drifting right, per period of 1
+    across and 2 down: 'trail_s1a'/'s1b' the left edge (x = y/2, upper and
+    lower cell), 'trail_s1c'/'s1d' the right edge. Ascending and left-drifting
+    runs use the same cells mirrored (no tiles). Soft, dithered, kerbless
+    boundary like the trail's own edges."""
+    out = {}
+    n = value_noise(64, 64, 6, seed + 40)
+
+    def piece(dist, ox, oy):
+        c = Canvas(16, 16)
+        for y in range(16):
+            for x in range(16):
+                v = dist(ox + x + 0.5, oy + y + 0.5) + (n[(oy + y) % 64][(ox + x) % 64] - 0.5) * wobble
+                inside = v > (K.bayer(x, y) - 0.5) * soft
+                c.px[y][x] = (inner if inside else outer).px[y][x]
+        return c
+    top = lambda X, Y: Y - X / 2                      # inside below the top edge
+    bot = lambda X, Y: X / 2 - Y                      # inside above the bottom edge (Y from its row)
+    out['trail_s2a'] = piece(top, 0, 0)
+    out['trail_s2b'] = piece(top, 16, 0)
+    out['trail_s2c'] = piece(bot, 0, 0)
+    out['trail_s2d'] = piece(bot, 16, 0)
+    left = lambda X, Y: X - Y / 2                     # inside right of the left edge
+    right = lambda X, Y: Y / 2 - X                    # inside left of the right edge (X from its column)
+    out['trail_s1a'] = piece(left, 0, 0)
+    out['trail_s1b'] = piece(left, 0, 16)
+    out['trail_s1c'] = piece(right, 0, 0)
+    out['trail_s1d'] = piece(right, 0, 16)
+    return out
+
+
 def wet_tex(seed):
     c = K.tex(16, 16, [WET[0], WET[1], WET[1], MUD[1]], scale=5, seed=seed, contrast=0.6)
     r = random.Random(seed)
@@ -433,7 +469,7 @@ PATCH_STAMPS = {
 # which stamps go in which tileset (see build_seabed)
 ROAD_SET = {'pond_r', 'islet_r', 'islet_s', 'bar_a', 'bar_b'}
 BOTH_SET = {'wetp_a', 'wetp_b', 'pond_c'}
-FLATS_DROP = {'salt_b', 'wetp_b'}   # tile budget: the 64-px crack network (mud64_tex) needs their 60 tiles
+FLATS_DROP = {'salt_b', 'wetp_a', 'wetp_b', 'pond_a'}   # tile budget: the 64-px crack network (mud64_tex) and 2:1 trail pieces
 POND_STAMPS['pond_r'] = (5, 3, [(2.5, 1.5, 2.2, 1.1), (1.5, 1.8, 1.2, 0.8)], 53)
 PATCH_STAMPS['bar_a'] = (5, 3, [(2.5, 1.5, 2.3, 1.0), (3.5, 1.2, 1.2, 0.8)], 57)
 PATCH_STAMPS['bar_b'] = (3, 4, [(1.5, 2.0, 1.1, 1.7)], 59)
@@ -542,6 +578,8 @@ def build_seabed(outdir=None, name='seabed'):
     ts.add('mud_sh', sh, attr=ENCOUNT)
     ts.add_terrain('trail', K.soft_quadrants(grit_tex(5), mud, depth=2, radius=4, soft=3.0, wobble=2.6,
                                              seed=8, variants=1))
+    for nm, c in slope_pieces(grit_tex(5), mud).items():   # 2:1 and 1:2 trail runs (mapkit.slope_run)
+        ts.add(nm, c)
     MUD_NAMES = ['mud', 'mud_b', 'mud_c', 'mud_flat'] + [f'mud{v}{qx}{qy}' for v in range(4) for qx in range(2)
                                                          for qy in range(2) if (v, qx, qy) != (0, 0, 0)]
     ts.canon = {n: 'mud' for n in MUD_NAMES if n != 'mud'}

@@ -48,7 +48,16 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    cost no tiles). `artkit.diag_faces(face32, top, ground)` makes the three pieces from any two-cell face (used for
    cave rock, where ground=None leaves the floor showing through an overlay). The auto-tiler treats `<t>_dl*`/`<t>_dr*`
    cells as the plateau itself, so the plateau beside a slanted wall stays interior (no rim staircase). For a long
-   coast, zigzag down-left runs (faces show) with down-right runs (lip only) and short bays (ch2.py west isle). `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
+   coast, zigzag down-left runs (faces show) with down-right runs (lip only) and short bays (ch2.py west isle).
+   **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
+   (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,
+   `trail_s1a-d`); it takes and returns the 2x2 brush position `Map.runs` uses, so straight, 45-degree and slope
+   runs chain. mapc counts `<t>_s1*`/`<t>_s2*` cells as the terrain itself.
+   **Mirroring for free:** a cell named `<metatile>~h` is that metatile mirrored left-right (mapc `add_mirrored`:
+   new metatile entries, no tiles); `mapkit.pic(..., flip=True)` stamps a mirrored picture. Mirrored stamps don't
+   continue a non-symmetric ground texture, so use them where the ground is plain.
+   **Stamps on the Flats** snap to the 64-px mud grid (`ch2.al4`, mud_pattern seed 0) so their painted ground continues
+   the crack network. `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
 3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
    that follows the boundary instead of filling the square cell corner. When the rim or the water is in another palette than
    the ground, build the pieces with the real ground outside and call `ts.unify(canvases, 7)`: every 8x8 tile that mixes

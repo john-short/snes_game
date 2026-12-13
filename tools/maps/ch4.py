@@ -365,7 +365,7 @@ def pilgrim_road():
     shelter with a lamp halfway, a keeled-over barge and a whale's ribs off the
     road, Hob's chalk marks on the milestones."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    from ch2 import mud_field, mass, scatter, tidy, MUDS, mud_pattern
+    from ch2 import mud_field, mass, scatter, tidy, MUDS, mud_pattern, al4
     rnd = random.Random(61)
     m = Map('pilgrim_road', 'seabed_road', 36, 72, 'mud', music='SONG_ROAD', encounters='road', flags='encall clouds',
             title='The Pilgrim Road')
@@ -418,7 +418,7 @@ def pilgrim_road():
     for nm, (x, y) in (('islet_r', (22, 3)), ('islet_s', (24, 61)), ('pond_r', (4, 39)), ('pond_c', (24, 42)),
                        ('bar_a', (26, 24)), ('bar_b', (28, 66)), ('wetp_a', (20, 13)), ('wetp_b', (7, 64)),
                        ('wetp_a', (22, 55))):
-        pic(m, nm, x & ~1, y & ~1)                     # even cells: the 32-px ground lines up
+        pic(m, nm, al4(x), al4(y))                     # 4-cell grid: the 64-px ground lines up
     # dressing off the road
     scatter(m, rnd, ('kelp', 'kelp', 'coral', 'staghorn', 'seafan', 'anemone', 'shells', 'fishbones'), 70, 4, 2, 27, 68)
     scatter(m, rnd, ('boulder', 'spire'), 12, 5, 4, 25, 64, clear=2)
@@ -446,7 +446,7 @@ def pilgrim_road():
     m.chest(9, 25, 'whaler_spear')
     m.chest(25, 12, 'strong_tonic', 2)
     m.init = 'pr_init'
-    mud_pattern(m, 9)
+    mud_pattern(m, 0)
     m.write()
 
 

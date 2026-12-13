@@ -143,3 +143,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   by cloud shadows and darkness; any new code that writes field OBJ palettes must use the same mapping.
 - A seamless texture bigger than 32 px costs 4 tiles per 16-px cell with no flip savings (the 64-px mud is 64 tiles,
   the old 32-px flipped block was 16). Check the tileset count before widening a ground texture.
+- A stamp whose cells mix colours from two palettes is forced into one: the other colours snap to the nearest and the
+  cell shows as a flat box (the Flats wet-sand patches). Keep a stamp's ground and patch in one palette.

@@ -334,7 +334,10 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   wetp_b dropped from the Flats set to pay for it (1011/1024 tiles). West isle is one zigzag coast; Wreck Hollow is a
   funnel with long slanted walls; Gallow's south-west cliff is one long slanted wall into the steps. Trail edge is
   soft and kerbless, with 2:1 runs, and ends at the foot of the steps.
-- Still open from flats-r1/r3: true 2:1 and 1:2 slope pieces, kelp jitter, Mawline west-bank bay, more mud tones, stamps from
+- True 2:1 and 1:2 trail runs (`slope_run`, 8 edge cells, mirrored for the other directions); stamps snap to the
+  64-px mud grid; pond_a and the wet-sand stamps dropped from the Flats (wet-sand cells mixed palettes and showed as
+  grey boxes). Seabed 938/1024 tiles.
+- Still open from flats-r1/r3: kelp jitter, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave: passages carved as 45-degree legs (ch1.py carve, one cell wider on diagonals) with slanted rock faces

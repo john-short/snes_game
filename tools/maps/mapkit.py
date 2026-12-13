@@ -188,12 +188,52 @@ def tileset_data(name):
     return _TS[name]
 
 
-def pic(m, name, x, y):
-    """Stamp picture `name` with its top-left cell at (x, y). Returns (w, h)."""
+def slope_run(m, x, y, n, sx, sy, t='trail', on=None):
+    """n periods of a shallow (2:1, sy=+-1) or steep (1:2, sx=+-1 with sy=2)
+    run of a 2-cell trail drawn with its edge pieces (ts_seabed.slope_pieces).
+    (x, y) is the top-left of the 2x2 brush where the run starts, as
+    Map.runs uses it; returns the brush position where it ends.
+      shallow: sx=+1, sy=+1 down-right; sx=+1, sy=-1 up-right
+      steep:   sy=2, sx=+1 drifting right; sy=2, sx=-1 drifting left"""
+    def put(cx, cy, nm):
+        if on is None or m.get(cx, cy) in on or m.get(cx, cy) == t:
+            m.set(cx, cy, nm)
+    for k in range(n):
+        if sy == 1:                                    # shallow, descending
+            cx, ry = x + 2 * k, y + k
+            put(cx, ry, t + '_s2a'); put(cx + 1, ry, t + '_s2b')
+            put(cx, ry + 1, t); put(cx + 1, ry + 1, t)
+            put(cx, ry + 2, t + '_s2c'); put(cx + 1, ry + 2, t + '_s2d')
+        elif sy == -1:                                 # shallow, ascending (mirrored)
+            cx, ry = x + 2 * k, y - 1 - k
+            put(cx, ry, t + '_s2b~h'); put(cx + 1, ry, t + '_s2a~h')
+            put(cx, ry + 1, t); put(cx + 1, ry + 1, t)
+            put(cx, ry + 2, t + '_s2d~h'); put(cx + 1, ry + 2, t + '_s2c~h')
+        elif sx == 1:                                  # steep, drifting right
+            rx, cy = x + k, y + 2 * k
+            put(rx, cy, t + '_s1a'); put(rx, cy + 1, t + '_s1b')
+            put(rx + 1, cy, t); put(rx + 1, cy + 1, t)
+            put(rx + 2, cy, t + '_s1c'); put(rx + 2, cy + 1, t + '_s1d')
+        else:                                          # steep, drifting left (mirrored)
+            rx, cy = x - 1 - k, y + 2 * k
+            put(rx, cy, t + '_s1c~h'); put(rx, cy + 1, t + '_s1d~h')
+            put(rx + 1, cy, t); put(rx + 1, cy + 1, t)
+            put(rx + 2, cy, t + '_s1a~h'); put(rx + 2, cy + 1, t + '_s1b~h')
+    if sy in (1, -1):
+        return (x + 2 * n, y + sy * n)
+    return (x + sx * n, y + 2 * n)
+
+
+def pic(m, name, x, y, flip=False):
+    """Stamp picture `name` with its top-left cell at (x, y). Returns (w, h).
+    flip=True mirrors it left-right (free: mapc reuses the tiles flipped)."""
     w, h = tileset_data(m.tileset)['pictures'][name]
     for cy in range(h):
         for cx in range(w):
-            m.set(x + cx, y + cy, f'{name}_{cx}_{cy}')
+            if flip:
+                m.set(x + cx, y + cy, f'{name}_{w - 1 - cx}_{cy}~h')
+            else:
+                m.set(x + cx, y + cy, f'{name}_{cx}_{cy}')
     return w, h
 
 
