@@ -245,20 +245,23 @@ def plateau_stamp(cw, ch, lobes, seed, top, ground, ground_alt, out, lip, lip_hi
     return cv, attrs
 
 
-def patch_stamp(cw, ch, lobes, seed, inner, outer, soft=4.0, edge=None, amp=0.5):
+def patch_stamp(cw, ch, lobes, seed, inner, outer, soft=4.0, edge=None, amp=0.5, halo=None, halo_w=0):
     """A soft-edged patch of one ground on another (wet sand, a salt crust):
     the boundary is dithered over `soft` pixels; `edge` is an optional colour
-    on the patch's outermost pixels. Returns (canvas, mask)."""
+    on the patch's outermost pixels. halo: optional texture laid in a band
+    halo_w px wide outside the patch, fading out (a bleached ring round a salt
+    pan). Returns (canvas, mask)."""
     w, h = cw * 16, ch * 16
     mask = blob_mask(w, h, [(a * 16, b * 16, c * 16, e * 16) for a, b, c, e in lobes], seed, amp)
-    d = signed_dist(mask, cap=int(soft) + 3)
+    d = signed_dist(mask, cap=max(int(soft) + 3, halo_w + 1))
     cv = Canvas(w, h)
     for y in range(h):
         for x in range(w):
             v = d[y][x]
             tx, ty = x % 16, y % 16
             if v < 0 or (v < soft and bayer(x, y) > v / soft):
-                cv.px[y][x] = at(outer, x, y)
+                fade = (v + halo_w) / halo_w if halo is not None and v < 0 else 0
+                cv.px[y][x] = at(halo, x, y) if fade > 0 and bayer(x, y) < 2 * fade else at(outer, x, y)
             elif edge is not None and v < soft + 1:
                 cv.px[y][x] = edge
             else:

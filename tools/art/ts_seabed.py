@@ -217,7 +217,7 @@ def mud64_tex(seed):
 
 
 def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8, prefix='trail', depth=0, edge=None, edge2=None,
-                 rim=None, rim_w=3.0):
+                 rim=None, rim_w=3.0, rim_out=None):
     """Edge cells for shallow (2:1) and steep (1:2) runs of an auto-tiled
     terrain, matching its straight edges `depth` px inside the cell. Shallow,
     descending to the right, per period of 2 cells across and 1 down:
@@ -244,7 +244,7 @@ def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8, prefix='trail', dep
                     elif edge2 is not None and v < 2.0:
                         col = edge2
                 elif rim is not None and v > -rim_w:
-                    col = rim.px[y][x]
+                    col = rim_out if rim_out is not None and v <= -rim_w + 1 else rim.px[y][x]
                 else:
                     col = outer.px[y][x]
                 c.px[y][x] = col
@@ -510,7 +510,7 @@ POND_STAMPS = {
 PATCH_STAMPS = {
     'wetp_a': (6, 3, [(3.0, 1.5, 2.8, 1.2), (1.8, 1.9, 1.4, 0.9)], 31),
     'wetp_b': (4, 5, [(2.0, 2.5, 1.6, 2.2), (2.6, 1.4, 1.2, 1.0)], 37),
-    'salt_a': (6, 4, [(3.0, 2.0, 2.6, 1.6), (4.3, 1.4, 1.3, 1.0)], 41),
+    'salt_a': (7, 5, [(3.5, 2.5, 2.4, 1.5), (4.7, 1.9, 1.2, 0.9)], 41),   # crust + bleached ring
     'salt_b': (4, 3, [(2.0, 1.5, 1.7, 1.2)], 43),
 }
 # which stamps go in which tileset (see build_seabed)
@@ -659,6 +659,13 @@ def build_seabed(outdir=None, name='seabed'):
     for c in ('s2out', 's1out', 'dhout_a', 'dhout_b'):
         iq[c], iq[c + '_h'], iq[c + '_v'] = iq['dout'], iq['dh'], iq['dv']
     ts.add_terrain('isle', iq, attr=SOLID)
+    if not road:
+        # the plateau's rim along 1:2 and 2:1 runs that widen downward (seen from
+        # above: lip only), so the west coast's down-right runs don't step
+        for nm, c in slope_pieces(scrub, imud, soft=0.0, wobble=2.4, seed=22, prefix='isle', depth=6,
+                                  edge=SCRUB[0], rim=ledge, rim_w=4.5, rim_out=I_OUT).items():
+            if nm[-3:] in ('s2a', 's2b', 's1c', 's1d'):
+                ts.add(nm, c, attr=ENCOUNT)
     ts.add('isle_b', scrub_tex(11), attr=SOLID)
     ts.canon['isle_b'] = 'isle'
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
@@ -747,7 +754,11 @@ def build_seabed(outdir=None, name='seabed'):
         elif nm.startswith('wetp'):
             cv, mask = S.patch_stamp(cw, ch, lobes, sd, wet_tex(2), M, soft=5.0)
         else:
-            cv, mask = S.patch_stamp(cw, ch, lobes, sd, salt_tex(3), M, soft=2.0, edge=MUD[4])
+            # the crust sits in a bleached ring (art-r4 F7): the crack network a shade paler
+            bleach = M.copy().replace({MUD[1]: MUD[3], MUD[2]: MUD[3], MUD[3]: MUD[4], MUD[4]: GRIT[1],
+                                       CRACK: MUD[1], MUD[0]: MUD[2]})
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, salt_tex(3), M, soft=2.0, edge=MUD[4],
+                                     halo=bleach, halo_w=12)
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=['e' * cw] * ch, ground=cv)
     if not road:
         damp = M.copy().replace({MUD[4]: MUD_MID, MUD[3]: MUD[1], MUD[2]: WET[1], MUD[1]: MUD[0],
