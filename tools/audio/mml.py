@@ -78,6 +78,9 @@ class Track:
         self.spans = []        # loops: (text start, text end, tick start, tick end)
         self.scale = 1.0
         self.vol = None        # last v (unscaled)
+        self.natives = None    # instrument index -> native note, for the pitch-range check
+        self.cur_inst = None
+        self.transp = 0
 
     def err(self, msg):
         line = self.text.count('\n', 0, self.pos) + 1
@@ -176,6 +179,11 @@ class Track:
                 note = self.octave * 12 + n
                 if not 0 <= note < 96:
                     self.err('note out of range')
+                if self.natives and self.cur_inst is not None:
+                    idx = note + 72 - self.natives[self.cur_inst] + self.transp
+                    if idx > 96:
+                        self.err(f'note o{note // 12} {["c","c+","d","d+","e","f","f+","g","g+","a","a+","b"][note % 12]} is {idx - 72} semitones over the sample\'s pitch: the DSP '
+                                 'pitch register stops at +24 (PitchTable clamps, so the note plays flat); move it down')
                 self.emit_timed(0x80 + note, self.length())
             elif lc == 'r':
                 self.emit_timed(0xE0, self.length(), 0xE0)
@@ -200,6 +208,7 @@ class Track:
                 idx = int(name) if name.isdigit() else self.inst.get(name)
                 if idx is None:
                     self.err(f'unknown instrument {name}')
+                self.cur_inst = idx
                 self.out += [0xE2, idx]
             elif lc == 'v':
                 self.vol = min(127, self.number())
@@ -209,7 +218,8 @@ class Track:
             elif lc == 't':
                 self.out += [0xE5, tempo_byte(self.number())]
             elif lc == 'k':
-                self.out += [0xED, self.number(signed=True) & 0xFF]
+                self.transp = self.number(signed=True)
+                self.out += [0xED, self.transp & 0xFF]
             elif lc == 'y':
                 self.out += [0xF1, self.number(signed=True) & 0xFF]
             elif c == 'E':
@@ -392,7 +402,7 @@ def song_slot(text):
     return m.group(1) if m else 'field'
 
 
-def compile_song(text, inst_names, base=None, name='song'):
+def compile_song(text, inst_names, base=None, name='song', natives=None):
     """Header (24 bytes): tempo, EDL, EFB, EVOL L, FIR preset, EVOL R,
     8 channel pointers, sfx voice mask, 0. `base` defaults to the slot's."""
     meta, chans = parse_song(text, inst_names, name)
@@ -435,6 +445,7 @@ def compile_song(text, inst_names, base=None, name='song'):
             continue
         tr = Track(chans[ch], inst_names, f'{name} ch{ch}')
         tr.dyn = meta.get('dyn', [])
+        tr.natives = natives
         tr.compile()
         if tr.loop_point is not None:
             loops[ch] = (tr.time_at_loop, tr.time - tr.time_at_loop)

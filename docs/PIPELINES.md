@@ -115,6 +115,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
    Give it shape with `#dyn` (swells into cadences, B sections about -5 dB; aim for `lra` 3+ dB) and a bright
    layer (fiddle, glockenspiel, shaker, a high double from `double_lead.py`) so it passes song_report's DARK gate.
    A field song with a spare channel can carry an ambience bed (`ambience.py`: surf, wind, fire).
+   After changing any instrument, run `python3 tools/audio/song_report.py --tune` (must print 0 notes off).
 4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
 5. Songs must fit their slot: 2 KB for field songs and for `#slot battle` (mml.py checks).
 

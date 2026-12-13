@@ -59,7 +59,10 @@ class Play:
     def __init__(self, d, n):
         self.d, self.n, self.S = d, n, d.sym
         S = self.S
-        self.BOSS_SONGS = {S['SONG_BOSS'], S['SONG_BELLWRAITH']}   # a formation may name its own song
+        # a formation may name its own song (enemies.py F(..., song=)): every one counts as a fight
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+        from enemies import FORMATIONS
+        self.BOSS_SONGS = {S['SONG_BOSS']} | {S['SONG_' + f['song'].upper()] for f in FORMATIONS if f.get('song')}
         self.FIGHT = {S['SONG_BATTLE']} | self.BOSS_SONGS
         self.stats = {'battles': 0, 'won': 0, 'tonics': 0, 'inn': 0, 'mend': 0}
         self.shots = []
