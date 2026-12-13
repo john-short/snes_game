@@ -1,0 +1,29 @@
+# Song ids (SONG_<NAME>) by line: never reorder or remove. Songs not listed get the next ids
+# in name order after these, so new songs never shift old ids; list them here once they land.
+abbey
+archive
+battle
+bellwraith
+boss
+camp
+cave
+crypt
+engine
+flats
+gameover
+home
+inn
+lighthouse
+mystery
+osk
+port
+road
+solenne
+sorrow
+test
+title
+veil
+veilinn
+victory
+village
+wreck

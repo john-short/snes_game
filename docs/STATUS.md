@@ -346,6 +346,8 @@ Fix order steps 1-6 done (re-review requested):
   pitched note within 4 cents (0 flagged); choir/pad/accordion single clean tones; the compiler refuses notes more
   than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
 - The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
+- Ambry and the Proctor-General have their own boss song (proctor.mml, G minor 138 bpm: organ subject answered by pizzicato a fifth down over a brass chorale; formation 'ambry', song='proctor').
+- Song ids are stable: `assets/audio/songs/order.txt` fixes their order (append only).
 - Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
   chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
 - Harshness audit (emulator): echo loops are soft low-passes, gain 0.17-0.57, worst comb peak 7 dB at low
