@@ -242,17 +242,19 @@ def slope_faces(m, rows, mirror=False):
             m.set(x, y - 1, 'isle_b')
 
 
-def rim_slopes(m, rows):
+def rim_slopes(m, rows, mirror=False):
     """Lip-only plateau edges where a coast widens down-right (plateau at
     x < edge): 1:2 ('r1', the edge one cell further every two rows) and 2:1
     ('r2', two cells per row) with the isle's own rim cells
     (ts_seabed: slope_pieces 'isle_s1c/d', 'isle_s2a/b'), so the run doesn't
-    show the auto-tiler's 45-degree steps. rows: {y: (edge, kind, phase)}."""
+    show the auto-tiler's 45-degree steps. rows: {y: (edge, kind, phase)}.
+    mirror=True: plateau at x >= edge, widening down-left (cells mirrored)."""
     for y, (e, kind, ph) in rows.items():
-        cells = [(e - 1, 'isle_s1' + 'cd'[ph])] if kind == 'r1' else [(e - 2, 'isle_s2a'), (e - 1, 'isle_s2b')]
-        for x, nm in cells:
+        cells = [(-1, 'isle_s1' + 'cd'[ph])] if kind == 'r1' else [(-2, 'isle_s2a'), (-1, 'isle_s2b')]
+        for dx, nm in cells:
+            x = (e - 1 - dx) if mirror else (e + dx)
             if m.get(x, y) in ('isle', 'isle_b'):
-                m.set(x, y, nm)
+                m.set(x, y, nm + ('~h' if mirror else ''))
 
 
 def coast_rows(start, runs, lo=2, hi=12):
@@ -313,7 +315,20 @@ def flats():
     # ---- Port Gallow's island (north-east) ----
     shape(m, 'isle', lambda x, y: ((x - 82) / 30) ** 2 + ((y + 6) / 18) ** 2, nz, 0.5)
     # ---- Wreck Hollow (south): a ring of reef around the Halvard ----
-    shape(m, 'isle', lambda x, y: ((x - 39) / (21 if x < 39 else 18.5)) ** 2 + ((y - 54) / 20.5) ** 2, nz, 0.45)
+    # its outer edge authored like the west coast (art-r4 F3): a straight north
+    # rim, then 2:1 and 1:2 runs widening down to straight sides, drawn with
+    # the isle's rim cells (rim_slopes) instead of the auto-tiler's 45-degree steps
+    ring_w = coast_rows(44, [('v', 1), ('dr2', 5), ('dr12', 4), ('dr12', 4), ('v', 8)], lo=0, hi=78)  # mirrored: x = 78 - e
+    ring_e = coast_rows(44, [('v', 1), ('dr2', 4), ('dr12', 4), ('dr2', 1), ('dr12', 2), ('v', 10)], lo=0, hi=78)
+    ring_rim_w, ring_rim_e = {}, {}
+    for y in range(34, 56):
+        (ew, tw), (ee, te) = ring_w[y - 34], ring_e[y - 34]
+        for x in range(78 - ew, ee):
+            m.set(x, y, 'isle')
+        if tw:
+            ring_rim_w[y] = (78 - ew, tw[0], tw[1])
+        if te:
+            ring_rim_e[y] = (ee, te[0], te[1])
     shape(m, 'mud_flat', lambda x, y: ((x - 39) / 12) ** 2 + ((y - 50) / 11.5) ** 2, nz2, 0.4)
     m.rect(36, 32, 6, 10, 'mud_flat')                    # the gap in the north rim
     tidy(m, 'isle')
@@ -335,14 +350,16 @@ def flats():
             if wl <= x < wr:
                 if cur == 'isle':
                     m.set(x, y, 'mud_flat')
-            elif cur in ('mud_flat', 'isle'):
-                m.set(x, y, 'isle')
+            elif cur == 'mud_flat' and 78 - ring_w[y - 34][0] <= x < ring_e[y - 34][0]:
+                m.set(x, y, 'isle')                      # inside the ring's outer edge only
         if 0 <= i < len(west) and wt:
             wslope[y] = (wl, wt[0], wt[1])
         if 0 <= i < len(east) and et:
             eslope[y] = (wr, et[0], et[1])
     slope_faces(m, wslope)
     slope_faces(m, eslope, mirror=True)
+    rim_slopes(m, ring_rim_e)
+    rim_slopes(m, ring_rim_w, mirror=True)
     # the reef wall's east edge below the cave: one continuous coast that
     # zigzags between down-left runs (their slanted faces show, full height,
     # mapc.diagonal_faces) and down-right runs (seen from above: lip only),
@@ -410,15 +427,25 @@ def flats():
     m.reach_open = [(x, MAWLINE_Y) for x in MAWLINE_X]          # opened by f_mawline
     # ---- tide pools, salt pans, wet sand ----
     # ---- painted stamps: rock islets and tide pools (tools/art/stamps.py) ----
-    for nm, (x, y) in (('islet_c', (24, 24)), ('islet_b', (47, 20)), ('islet_b', (13, 42)), ('islet_c', (59, 42)),
-                       ('islet_b', (61, 24))):
+    # islet_b and islet_c stand twice each: one of each pair is mirrored (tilemap flip bit, no tiles,
+    # art-r5 D3); its plain-ground border cells go back to mud so the crack network still continues
+    mt = tileset_data('seabed')['metatiles']
+    plain = {tuple(map(tuple, [mt[n][0]])) for n in mt if n.startswith('mud') and not n.startswith('mud_')}
+    for nm, (x, y), flip in (('islet_c', (24, 24), False), ('islet_b', (47, 20), False), ('islet_b', (13, 42), True),
+                             ('islet_c', (59, 42), True), ('islet_d', (16, 31), False), ('islet_b', (61, 24), False)):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
+        px, py = al4(x - w // 2), al4(y - h // 2)          # 4-cell grid: the 64-px ground lines up
+        pic(m, nm, px, py, flip=flip)
+        if flip:
+            for j in range(h):
+                for i in range(w):
+                    if tuple(map(tuple, [mt[f'{nm}_{i}_{j}'][0]])) in plain and not any(mt[f'{nm}_{i}_{j}'][1]):
+                        m.set(px + w - 1 - i, py + j, 'mud')
     # (no wet-sand stamps here: their cells mixed two palettes and showed as grey boxes)
-    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28)), ('salt_a', (57, 47))):
+    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28))):  # (the pan east of the hollow went: the ring is wider)
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
-    for nm, (x, y) in (('pond_d', (16, 31)), ('pond_b', (29, 28)), ('pond_d', (54, 31)), ('pond_b', (16, 49)),
+    for nm, (x, y) in (('pond_b', (29, 28)), ('pond_c', (54, 31)), ('pond_b', (16, 49)),
                        ('pond_b', (63, 50)), ('pond_c', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up

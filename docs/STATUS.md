@@ -399,7 +399,13 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   authored at 1:2 / 2:1 with the isle's own rim cells (`isle_s1c/d`, `isle_s2a/b`, `ch2.rim_slopes`), no 45-degree
   steps. Salt pans sit in a bleached ring (salt_a 7x5, `patch_stamp(halo=)`: the crack network paler). Seabed
   1018/1024 tiles, so islet_c still stands twice (a third islet needs about 100 tiles).
-- Still open from flats-r1/r3/r4: Wreck Hollow ring's outer edge still auto-tiled 45-degree steps, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
+- Art r5 Flats (D1-D3): Wreck Hollow ring's outer edge is authored (coast_rows, mirrored on the west) with the
+  rim cells, no 45-degree steps; the salt pan east of the hollow went. pond_d dropped from the Flats (its east copy
+  is pond_c) to pay for a new twin-humped islet_d where the west one was; one islet_b and one islet_c are mirrored
+  (flip bit, no tiles; their plain-ground border cells go back to mud so the cracks continue). Damp patches use
+  palette 1's WET slots, recoloured warm brown for the Flats only (wet_tex stamps are road-only), a 7-px dithered
+  falloff and wet glints, so they no longer read as cloud shade. Seabed 1017/1024.
+- Still open from flats-r1/r3/r4/r5: face texture variety and foot rubble (r5 D4), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:

@@ -182,3 +182,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   Nyquist (the Gaussian interpolation is a weak filter): fizz at 8-12 kHz. recorded.lowpass cuts the stored sample
   at 0.36-0.46 x its rate. Compare an instrument against its recording at the recording's own pitch, not at the
   native note (that is k semitones higher).
+- ts_seabed builds both `seabed` (Flats) and `seabed_road` (pilgrim road): anything added to `build_seabed` or to a
+  stamp in `BOTH_SET` changes the road too. Gate Flats-only art with `if not road`. Palette 1's WET slots (8-9)
+  are recoloured for the Flats only (damp mud); the road keeps the originals for its wet_tex stamps.
+- A mirrored stamp (`pic(flip=True)`) mirrors its painted ground border too, which breaks the 64-px crack network:
+  put plain mud back in the border cells whose lower tiles equal a mud cell (ch2.flats islet loop does this).
+- In ch2.flats, `cx, cy` hold the cave exit used by the trail: don't reuse them as loop variables.
