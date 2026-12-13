@@ -330,7 +330,7 @@ script vs_solenne
   text "Solenne: He came at midnight, half-drowned, and was taken before he reached the Codex. I'm sorry, Miss Tolle. I'm an old woman with a library card. I couldn't stop them."
   text "Solenne: But I can do this much."
   give archive_pass 1
-  sfx chest
+  sfx keyitem
   text "Mira received the Archive Pass."
   setflag GOT_PASS
   text "Solenne: The stair behind me goes up into the Stacks. Read the Codex. Then come and tell me what it says, because I have wondered about it since I was younger than Pell."
@@ -476,7 +476,7 @@ script r_lamp_n
   setflag LAMP_N
   setflag GRILLE_OPEN
   copytile 14 6 27 23
-  sfx magic
+  sfx puzzle
   text "The north lamp catches: a midnight lamp, pale and steady. All four readers are lit."
   copytile 26 4 25 4
   sfx door

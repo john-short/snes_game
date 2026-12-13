@@ -371,7 +371,7 @@ script g_journal
   if JOURNAL -> done
   setflag JOURNAL
   give hobs_journal 1
-  sfx chest
+  sfx keyitem
   hide self
   text "Mira found Hob's Journal!"
   text "Mira's hands shake as she opens it. No blood. The pages are wet, but whole."

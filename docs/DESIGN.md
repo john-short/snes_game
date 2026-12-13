@@ -210,8 +210,10 @@ tools, art, music (composition and arrangement) and sound were all made by
 Claude. Since Dec 13 some instruments are CC0 recordings (VS Chamber Orchestra:
 Community Edition, `assets/audio/samples/SOURCES.md`); the owner chose to allow
 them and to say so, so the game no longer claims to be *entirely* AI-generated.
-The credits roll carries the line "Instrument recordings: VS Chamber Orchestra
-Community Edition (CC0)". No human is named anywhere in the ROM, the credits or
+The title screen says "AI-made by Claude (Anthropic)" and "Instruments: VSCO 2
+CE (CC0)" under the menu (src/menu/title.asm); the credits roll, when it is
+written, carries "Instrument recordings: VS Chamber Orchestra Community Edition
+(CC0), https://vis.versilstudios.net/vsco-community.html". No human is named anywhere in the ROM, the credits or
 the docs as an author or commissioner.
 
 ## 7. Milestones

@@ -38,6 +38,7 @@ The generator named in each heading is the source of truth: change it and the 65
 ## Game database (tools/data/datac.py)
 `CharInitTable`, `CharStatTable` ([char][level] 8 words), `XpTable`, `ItemTable` (256 x 8), `ItemNames` (16 bytes each),
 `ArtTable` (8 bytes), `ArtNames`, `EnemyTable` (32 bytes, offsets `ENEMY_*` in battle.inc), `EnemyNames`,
+`EnemyTable` flags byte (+23): 1 boss, 2 undead, 4 beast (attack plays SFX_CLAW; `BEAST_ARTS` in enemies.py).
 `FormationTable` (16 bytes: count, flags (1 = boss), song (0 = battle or boss by the flag, else a SONG_* id from `F(..., song=)`), 0, 4 x enemy/x/y), `EncGroupTable`.
 The codes for kinds, targets, elements and statuses are listed in datac.py's docstring.
 
@@ -72,6 +73,9 @@ loop start/end, jump `$E8`, call, return, vibrato `$EB depth rate delay`, vib of
 detune, end `$F2`, then `$F3` Hold (gate off: tied segments sound in full), `$F4` Unhold (the next tie segment gates
 normally), `$F5 target ticks` volume slide, `$F6 len semis` pitch slide for following notes (len in 5 ms ticks, 0 off),
 `$F7 clock` noise generator for following notes (`$FF` off). mml.py emits Hold/Unhold around any note it had to split.
+`#dyn BAR bar:scale[,ramp] ...` (song-wide dynamics) is compile-time only: at each loop bar every channel gets a `$F5`
+slide to scale x its current `v`, later `v`/`w` values are scaled, and any `[ ]` loop a point falls inside is
+written out in full (a loop that sets `o`/`l` or moves the octave is refused).
 
 ## Samples and instruments (tools/audio/synth.py, soundbank.py)
 Sample directory at ARAM `$1400` (start, loop per sample). Instrument table at `$1500`, 6 bytes each: sample

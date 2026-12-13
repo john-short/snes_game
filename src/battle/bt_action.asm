@@ -605,7 +605,15 @@ BtAttackAnim:
  sta b_flash,x
  lda #14
  jsr BtWait
+ ldx bt_cur
+ lda b_flags,x
+ and #BF_BEAST
+ beq +
+ lda #SFX_CLAW           ; claws and beaks scratch (audio review r3 M7)
+ bra ++
++
  lda #SFX_THUD
+++
  ldx #1
  jsl SpcSfx
  lda #1

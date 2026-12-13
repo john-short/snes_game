@@ -422,7 +422,7 @@ script w_bar
   battle wreck5
   setflag GOT_BAR
   give capstan_bar 1
-  sfx chest
+  sfx keyitem
   text "Inside the chest, wrapped in oilcloth: a capstan bar of black oak, shod with iron. Received the Capstan Bar."
   end
 done:

@@ -4,18 +4,19 @@
 ; B 16 (the bells ring the abbey's Tide Hymn at fighting speed), C 16 (strings
 ; climb over G minor, a Neapolitan E-flat, timpani rolls into the loop). ~54 s.
 ; Generated once from a chord list, then kept as plain MML.
+; levels x0.84 (audio review r3 m4: peaked at -1.5 dBFS)
 #tempo 160
-#echo 3 50 34 30 2
+#echo 3 50 28 24 2
 #slot battle
 #sfxvoices 8 5
 #ch 1
-@choir q8 v82 p8 l4 E1
+@choir q8 v69 p8 l4 E1
 L
 o4 a2 g4 | f2 e4 | d2 g4 | f2. | f2 g4 | e2 c+4 | d2 f4 | e2. | a2 b-4 | a2 f4 | b-2 a4 | a2. | > d2 c4 < | b-2 a4 | a2 g4 | c+2. |
-v72 o4 l2. f f e f a a b- > c+ d < b- b- > c+ < f f e f l4
-v90 o4 l2. g g f f f f e e g g f f g g e e l4 v82
+v60 o4 l2. f f e f a a b- > c+ d < b- b- > c+ < f f e f l4
+v76 o4 l2. g g f f f f e e g g f f g g e e l4 v69
 #ch 2
-@organ v66 p15 l4 q6
+@organ v55 p15 l4 q6
 L
 r4 o4 a a | r4 o4 a a | r4 o5 d d | r4 o4 a a |
 r4 o4 f f | r4 o5 e e | r4 o4 a a | r4 o5 e e |
@@ -30,7 +31,7 @@ r4 o4 f f | r4 o4 f f | r4 o5 e e | r4 o5 e e |
 r4 o5 d d | r4 o5 d d | r4 o4 a a | r4 o4 a a |
 r4 o4 b- b- | r4 o4 b- b- | r4 o5 e e | r4 o5 e e |
 #ch 3
-@organ v62 p5 l4 q6
+@organ v52 p5 l4 q6
 L
 r4 o4 f f | r4 o4 f f | r4 o4 b- b- | r4 o4 f f |
 r4 o4 d d | r4 o5 c+ c+ | r4 o4 f f | r4 o5 c+ c+ |
@@ -45,7 +46,7 @@ r4 o4 d d | r4 o4 d d | r4 o5 c+ c+ | r4 o5 c+ c+ |
 r4 o4 b- b- | r4 o4 b- b- | r4 o4 f f | r4 o4 f f |
 r4 o4 g g | r4 o4 g g | r4 o5 c+ c+ | r4 o5 c+ c+ |
 #ch 4
-@bass v102 p10 l4 q6
+@bass v86 p10 l4 q6
 L
 o2 d4 r4 o3 d4 | o2 d4 r4 o3 d4 | o1 g4 r4 o2 g4 | o2 d4 r4 o3 d4 |
 o1 b-4 r4 o2 b-4 | o1 a4 r4 o2 a4 | o2 d4 r4 o3 d4 | o1 a4 r4 o2 a4 |
@@ -60,7 +61,7 @@ o1 b-4 r4 o2 b-4 | o1 b-4 r4 o2 b-4 | o1 a4 r4 o2 a4 | o1 a4 r4 o2 a4 |
 o1 g4 r4 o2 g4 | o1 g4 r4 o2 g4 | o2 d4 r4 o3 d4 | o2 d4 r4 o3 d4 |
 o2 e-4 r4 o3 e-4 | o2 e-4 r4 o3 e-4 | o1 a4 r4 o2 a4 | o1 a4 r4 o2 a4 |
 #ch 5
-@timpani v102 p10 l4
+@timpani v66 p10 l4
 L
 o2 d4 r2 | o2 d4 r2 | o1 g4 r2 | o2 d4 r4 d8 d8 |
 o1 a+4 r2 | o1 a4 r2 | o2 d4 r2 | o1 a4 r4 a8 a8 |
@@ -75,26 +76,26 @@ o1 a+4 r2 | o1 a+4 r2 | o1 a4 r2 | o1 a4 r4 a8 a8 |
 o1 g4 r2 | o1 g4 r2 | o2 d4 r2 | o2 d4 r4 d8 d8 |
 o2 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 | o2 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 e-16 | o2 a16 a16 a16 a16 a16 a16 a16 a16 a16 a16 a16 a16 | o2 a16 a16 a16 a16 a16 a16 a16 a16 a16 a16 a16 a16 |
 #ch 6
-@bell v64 p18 l4 E1
+@bell v54 p18 l4 E1
 L
 o5 d2.  | r2. | o5 g2.  | r2. |
 o5 b-2.  | r2. | o5 d2.  | r2. |
 o5 d2.  | r2. | o5 g2.  | r2. |
 o5 b-2.  | r2. | o5 a2.  | r2. |
-v74 o5 d2 f4 | a2. | g4 f e | d2. | f2 g4 | a2 > c4 < | b-4 a g | a2. | > d2 c4 < | b-2 a4 | g4 a b- | a2. | f2 e4 | d4 e f | e2 c+4 | d2. | v64
+v62 o5 d2 f4 | a2. | g4 f e | d2. | f2 g4 | a2 > c4 < | b-4 a g | a2. | > d2 c4 < | b-2 a4 | g4 a b- | a2. | f2 e4 | d4 e f | e2 c+4 | d2. | v54
 o5 g2.  | r2. | o5 d2.  | r2. |
 o5 b-2.  | r2. | o5 a2.  | r2. |
 o5 g2.  | r2. | o5 d2.  | r2. |
 o5 e-2.  | r2. | o5 a2.  | r2. |
 #ch 7
-@strings q8 v77 p2 l4 E1
+@strings q8 v65 p2 l4 E1
 L
 r2. | r2. | r2. | r2. |
 r2. | r2. | r2. | r2. |
 r2. | r2. | r2. | r2. |
 r2. | r2. | r2. | r2. |
-v64 o3 l8 d d d d d d l4 | o3 l8 d d d d d d l4 | o3 l8 c c c c c c l4 | o3 l8 d d d d d d l4 |
+v54 o3 l8 d d d d d d l4 | o3 l8 d d d d d d l4 | o3 l8 c c c c c c l4 | o3 l8 d d d d d d l4 |
 o3 l8 f f f f f f l4 | o3 l8 f f f f f f l4 | o3 l8 g g g g g g l4 | o3 l8 a a a a a a l4 |
 o3 l8 b- b- b- b- b- b- l4 | o3 l8 g g g g g g l4 | o3 l8 g g g g g g l4 | o3 l8 a a a a a a l4 |
 o3 l8 d d d d d d l4 | o3 l8 b- b- b- b- b- b- l4 | o3 l8 a a a a a a l4 | o3 l8 d d d d d d l4 |
-v92 o5 g2 a4 | b-2 > d4 < | > c2 < a4 | f2. | f2 g4 | b-2 > d4 < | > c+2 < a4 | e2. | g2 a4 | b-2 > d4 < | > f2 e4 < | > d2. < | > e-2 d4 < | b-2 g4 | > c+2 e4 < | a2. | v77
+v77 o5 g2 a4 | b-2 > d4 < | > c2 < a4 | f2. | f2 g4 | b-2 > d4 < | > c+2 < a4 | e2. | g2 a4 | b-2 > d4 < | > f2 e4 < | > d2. < | > e-2 d4 < | b-2 g4 | > c+2 e4 < | a2. | v65

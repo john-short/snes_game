@@ -5,6 +5,7 @@
 ; main theme itself, in C, on the reed, over a pizzicato "oom-pah-pah".
 ; ch7/ch8 stay empty: they are the sound-effect voices on this screen.
 #tempo 140
+#dyn 144 0:0.8 6:1.0,255 8:0.55,144 12:0.7 14:1.0,255
 #echo 2 30 24 18 1
 #slot battle
 #ch 1

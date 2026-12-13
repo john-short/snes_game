@@ -244,7 +244,7 @@ script sc_key
   text "Osk: The monks! They're still copying!"
   battle scribes
   give ringers_key 1
-  sfx chest
+  sfx keyitem
   text "Received the Ringer's Key."
   setflag RINGER_KEY
   end

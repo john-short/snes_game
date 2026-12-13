@@ -61,7 +61,8 @@
 #sfx debuff
 @horn v90 o5 l32 q8 s20,-5 c < g e c8
 #sfx status
-@reed v90 o4 q8 l32 s12,3 c c+ c c+ c
+; poison, sleep, a curse landing: a sour wobble (r3 M7: was 10 dB low)
+@fiddle v127 o5 q8 l32 s12,3 c c+ c c+ c
 #sfx revive
 @bell v100 o5 l32 c g > c e g > c4
 ; ---- moments ----
@@ -82,7 +83,9 @@
 #sfx error
 @square v90 o2 l16 q7 f+ f+
 #sfx warp
-@woodblock v80 o4 l32 c @shaker v70 o4 l16 c
+; doors and stairs between maps: a knock, a low step and a brush of shingle
+; (audio review r3 M7: was -26 dBFS and 80 ms)
+@woodblock v96 o4 l32 c @tom v90 o3 l16 g @shaker v120 o4 l16 c c8
 #sfx keyitem
 @brass v100 o4 l16 q8 g > c e g8. e16 g2
 #sfx puzzle

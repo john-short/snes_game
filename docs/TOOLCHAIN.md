@@ -52,7 +52,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   reed, guitar, cello, pad, marimba, horn, fiddle, whistle, musicbox, woodblock, shaker, accordion.
   `Instrument(maxlen=)` cuts after decimation (it used to cut before, which halved every one-shot: review C2).
 - `audio/mml.py`: the MML compiler (syntax in its docstring: notes, `l q v p @inst k V E w s n [..]n L`, `#def`
-  macros, `#echo d fb volL [volR [fir]]`, `#slot battle`, `#sfxvoices`). It counts ticks and **fails if a song's
+  macros, `#echo d fb volL [volR [fir]]`, `#slot battle`, `#sfxvoices`, `#dyn`). It counts ticks and **fails if a song's
   channels have different loop lengths**, if the echo delay overruns the buffer or a song overflows its slot.
 - `audio/import_cc0.py CLONE`: copies the CC0 recordings listed in its SOURCES table from a VSCO-2-CE clone into
   `assets/audio/samples/` (trimmed, mono, 32 kHz) and writes SOURCES.md. `audio/recorded.py` turns them into
@@ -66,7 +66,12 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   width, holes (`dips`), loudness range (`lra`, under ~3 dB = no dynamics) and hard-step clicks per minute
   (`clk all/big`, drum and bright attacks excluded); `--spec DIR` writes spectrograms, `--audition` renders every instrument at C3-C6
   (attack, ring, centroid per note), `--sfx` renders every SFX. soundbank.py adds two dev songs for this,
-  `sfxdemo` and `audition` (battle slot; not used by the game).
+  `sfxdemo` and `audition` (battle slot; not used by the game). A field song under 1.5 % above 3 kHz, or under a
+  700 Hz centroid without 3 % above 3 kHz, gets a "^ DARK" line unless its .mml has a `; dark: why` line.
+- `audio/ranges.py`: for each recorded instrument, the notes the songs play (lowest, p10, median, p90, highest,
+  tracking `k` transposes) against the recording's own note; warns past -12/+19 semitones at p10/p90.
+- `audio/double_lead.py SONG SRC DST INST VOLSCALE PAN [TRANSPOSE]`: appends channel DST as a copy of SRC played by
+  INST (volumes scaled, new pan, optional transpose): the quick way to add a bright doubling of a tune.
 - `emu/check_battle_audio.py`: field song -> real battle with SFX -> field, from play_ch3's end state; checks the
   field song resumes and writes a WAV and spectrogram.
 

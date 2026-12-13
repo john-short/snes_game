@@ -21,7 +21,7 @@
 @reed v80 p8 o5 l8 E1
 r2.
 L
-d4 d f+4 a | a4 g f+4 e | g4 b a4 g | f+4. d4. |
+d4 d f+4 a | a4 g f+4 e | e4 g a4 g | f+4. d4. |
 d4 d f+4 a | > d4 c+ < b4 a | b4 a g4 e | a4. r4. |
 d4 d f+4 a | a4 g f+4 e | g4 b > d4 < b | a4 f+ d4 f+ |
 g4 f+ e4 d | e4 f+ g4 e | d4. f+4. | d4. r4. |
@@ -77,7 +77,7 @@ w44,192 {QG} {QD} {QG} {QC} {QG} {QD} {QE} {QD} {QG} {QC} {QD} {QG} {QC} {QG} {Q
 @fiddle v40 p14 o5 l8 E1
 r2.
 L
-d4 d f+4 a | a4 g f+4 e | g4 b a4 g | f+4. d4. |
+d4 d f+4 a | a4 g f+4 e | e4 g a4 g | f+4. d4. |
 d4 d f+4 a | > d4 c+ < b4 a | b4 a g4 e | a4. r4. |
 d4 d f+4 a | a4 g f+4 e | g4 b > d4 < b | a4 f+ d4 f+ |
 g4 f+ e4 d | e4 f+ g4 e | d4. f+4. | d4. r4. |

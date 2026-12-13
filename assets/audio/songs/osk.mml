@@ -3,6 +3,7 @@
 ; fiddle drone on open fifths, a low tom heartbeat and an accordion that
 ; breathes on the off-beat. 16 bars, ~38 s.
 #tempo 76
+#dyn 144 0:0.7 6:1.0,255 8:0.55,144 12:0.75 14:1.0,255
 #echo 3 40 30 26 1
 #def OA r e r r e r
 #def OG r d r r d r

@@ -3,6 +3,7 @@
 ; slowed down for a quiet room: flute over harp, a soft bass, a pad, no drums.
 ; A 16, B 8 (B minor). ~66 s loop.
 #tempo 84
+#dyn 192 0:0.75 5:1.0,255 8:0.7,192 13:1.0,255 16:0.5,192 22:0.85,255
 #echo 4 48 32 28 1
 #def HD d a > d f+ d < a
 #def HG < g > d g b g d
@@ -12,7 +13,7 @@
 @flute v72 p12 o5 l8 E1 V31,7,32
 r2.
 L
-d4 d f+4 a | a4 g f+4 e | g4 b a4 g | f+4. d4. |
+d4 d f+4 a | a4 g f+4 e | e4 g a4 g | f+4. d4. |
 d4 d f+4 a | > d4 c+ < b4 a | b4 a g4 e | a4. r4. |
 d4 d f+4 a | a4 g f+4 e | g4 b > d4 < b | a4 f+ d4 f+ |
 g4 f+ e4 d | e4 f+ g4 e | d4. f+4. | d4. r4. |
@@ -42,7 +43,7 @@ f+ f+ g e f+ g e f+
 @fiddle v40 p4 o5 l8 E1 V24,7,40
 r2.
 L
-d4 d f+4 a | a4 g f+4 e | g4 b a4 g | f+4. d4. |
+d4 d f+4 a | a4 g f+4 e | e4 g a4 g | f+4. d4. |
 d4 d f+4 a | > d4 c+ < b4 a | b4 a g4 e | a4. r4. |
 d4 d f+4 a | a4 g f+4 e | g4 b > d4 < b | a4 f+ d4 f+ |
 g4 f+ e4 d | e4 f+ g4 e | d4. f+4. | d4. r4. |

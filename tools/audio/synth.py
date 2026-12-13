@@ -456,8 +456,8 @@ def build_instruments():
                     detunes=((0, 1.0), (1, 0.6)), fmax=9000, seed=21)
     x[:st] += att_noise(rise, st, 0.02, 800, 5000, 31, 0.1)
     sustained('cello', x, st, 45, a=11, d=7, sl=7, sr=0)
-    # 20 pad: warm, slow, wide chorus
-    x, st, L = wave(57, 2048, 0, lambda h, t: 1.0 / h ** 1.9 if h <= 8 else 0, detunes=((0, 1.0), (1, 0.8), (-2, 0.6)), seed=22)
+    # 20 pad: warm, slow, light chorus (audio review r3 m2: detune 0.8/0.6 beat 12.7 dB at 12 Hz)
+    x, st, L = wave(57, 2048, 0, lambda h, t: 1.0 / h ** 1.9 if h <= 8 else 0, detunes=((0, 1.0), (1, 0.3), (-2, 0.2)), seed=22)
     sustained('pad', x, st, 57, a=8, d=7, sl=7, sr=0)
     # 21 marimba: wooden bar, native C5
     n = 9000

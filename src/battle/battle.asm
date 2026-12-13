@@ -323,7 +323,7 @@ BtSetupEnemy:
  pla
  xba
  and #$00FF
- sta t0                  ; enemy flags: 1 boss 2 undead
+ sta t0                  ; enemy flags: 1 boss 2 undead 4 beast
  lda #BF_PRESENT | BF_ALIVE | BF_ENEMY
  sta b_flags,x
  lda t0
@@ -338,6 +338,13 @@ BtSetupEnemy:
  beq +
  lda b_flags,x
  ora #BF_UNDEAD
+ sta b_flags,x
++
+ lda t0
+ and #$0004
+ beq +
+ lda b_flags,x
+ ora #BF_BEAST
  sta b_flags,x
 +
  pla                     ; weak (lo) resist (hi)

@@ -297,7 +297,7 @@ Fix order steps 1-6 done (re-review requested):
   (CC0): piano, strings, cello, flute, reed (oboe), horn, brass (trumpet), fiddle (solo violin), harp, pizz,
   timpani, marimba, musicbox (glockenspiel), bell (tubular bell). tools/audio/import_cc0.py trims them into
   assets/audio/samples (SOURCES.md lists every file); tools/audio/recorded.py pitch-detects, retunes to an exact
-  semitone and fits each into ARAM (rates 8-18 kHz; samples end near $C514 of $C800). Synth voices
+  semitone and fits each into ARAM (rates and ranges: `python3 tools/audio/recorded.py`; samples end near $C496 of $C800). Synth voices
   remain for bass, square, choir, organ, drums, guitar, pad, whistle, woodblock, shaker, accordion. Title line is
   now "An AI-generated game." (DESIGN 6b).
 - Brightness and dynamics pass (after the CC0 merge): song slots shrunk to 2 KB each and echo delay capped at 5
@@ -308,10 +308,33 @@ Fix order steps 1-6 done (re-review requested):
   battle, village, port, title, archive, road, flats, home, abbey, veil, camp, crypt: loudness range 0.5-1.5 ->
   1.5-3.5 dB. Archive's "woodblock tock" is a woodblock (was a hi-hat); port gets an accordion on the off-beats and
   a shaker for its eighths. Recorded mixes stay darker than the synth ones (most songs under 1 % above 3 kHz).
-Still open (next steps of the fix order): ambience beds (needs looping SFX), the scripts using `keyitem`/
-`puzzle`, signature textures for the arpeggio-template songs (M8: title, village, flats, inn, camp, veil),
-phrase dynamics with `w`, boss/Bellwraith variation (m5), warp fades (m4), minors m6-m8. Dark mixes remain in
-crypt, wreck and lighthouse (centroid 280-450 Hz).
+- Audio review round 3 fixes (review /mnt/project-files/reviews/audio-r3/audio-r3.md, 6/10):
+  - M4 clicks: the driver's key-off look-ahead (timer==1) now steps over commands (PeekLen table: volume,
+    pan, loop restart, jump...) to find whether a note follows, so a note after a loop restart or a `v`/`w` no
+    longer re-keys at full level. song_report's `clk` classifies each hard step by onset (an HF burst that ends
+    within 2 ms) so it counts these; title/archive/home/camp/battle 0.7-4.2 -> 0 big clicks per minute.
+  - M3 stretch: recordings re-picked nearer the middle of what each part plays (tools/audio/ranges.py prints
+    each recorded instrument's used range against its sample and warns past -12/+19 semitones).
+  - M2 warble: sustained recordings flatten their RMS envelope before the loop and loop a short span with only
+    the last quarter cross-faded; loop flutter 3.5-5.5 dB -> 0.5-2.8 dB (`python3 tools/audio/recorded.py`).
+  - M1 dark mixes: a solo violin doubles the tune (tools/audio/double_lead.py) in title, village, flats, inn,
+    camp, archive, port, road, veil, home, lighthouse; mystery gets a violin lead and glockenspiel, osk a shaker
+    and drones an octave up; pads and drones lowered. song_report flags a field song "DARK" under 1.5 % above
+    3 kHz, or under a 700 Hz centroid without 3 % above 3 kHz; crypt, cave, gameover and sorrow opt out with a
+    `; dark:` line. Every other field song passes.
+  - M5 dynamics: new `#dyn` song directive (FORMATS/mml.py): song-wide swells into cadences and about -5 dB
+    B sections. Loudness range sorrow 0.6 -> 6.4 dB, victory 0.8 -> 7.7, inn 0.9 -> 3.4, osk 1.3 -> 5.3,
+    solenne 1.3 -> 4.2, battle 1.5 -> 4.1.
+  - M7 SFX: warp (doors, stairs) +14 dB and 0.27 s (was -26 dBFS, 80 ms); status +10 dB (fiddle); beasts
+    (enemy flag 4, BEAST_ARTS in enemies.py) play `claw` on their attack; key items (Hob's Journal, Capstan
+    Bar, Ringer's Key, Archive Pass) play `keyitem`; the last archive lamp plays `puzzle`.
+  - Credits: the title screen now reads "AI-made by Claude (Anthropic)" / "Instruments: VSCO 2 CE (CC0)";
+    SOURCES.md and DESIGN 6b give the library's home page.
+  - Minors: port/inn tune varied where it followed Korobeiniki for 8 intervals (m1); pad chorus detune lighter
+    (m2, was a 12.7 dB beat at 12 Hz); Bellwraith peak -1.4 -> -2.4 dBFS (m4).
+Still open: ambience beds (needs looping SFX), signature textures for the arpeggio-template songs (M8),
+boss/Bellwraith variation (r2 m5), one or two faster field songs (r3 M6), resume fade-in check (r3 m3: the
+driver fades in over about 0.4 s on RESUME; the reviewer heard none).
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).

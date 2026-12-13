@@ -22,6 +22,12 @@ Song directives
           0 flat, 1 soft, 2 hall, 3 deep (driver FirTable). volR defaults to volL.
   #slot battle    compile for song slot B (battle, boss, victory, game over),
           so the field song in slot A survives the battle and resumes after it.
+  #dyn 192 0:1 8:0.5,192 14:1.2  song-wide dynamics (audio review r3 M5): at
+          loop bar 8 every channel slides to 0.5 x its volume over 192 ticks
+          (ramp default 96, at most 255). The first number is the bar length
+          in ticks (192 = 4/4, 144 = 6/8). Later v and w values are scaled by
+          the scale in force. Loops in the looping part are unrolled, so
+          watch the slot size. Bar 0 is the loop point (1.0 if not given).
   #sfxvoices 7 8  channels sound effects may borrow (default: two unused
           channels, else 7 and 8). Never list a lead or a melody channel.
 Lengths: 1 2 4 8 16 32 (whole = 192 ticks), 3/6/12/24 triplets, dots allowed.
@@ -66,6 +72,11 @@ class Track:
         self.loop_point = None
         self.time = 0          # ticks played (loops expanded)
         self.time_at_loop = 0
+        self.dyn = []          # [(loop tick, scale, ramp)] from #dyn
+        self.dyn_i = 0
+        self.spans = []        # loops: (text start, text end, tick start, tick end)
+        self.scale = 1.0
+        self.vol = None        # last v (unscaled)
 
     def err(self, msg):
         line = self.text.count('\n', 0, self.pos) + 1
@@ -110,6 +121,13 @@ class Track:
         note, or one followed by '^') is held: $F3 before it stops the driver
         gating each segment, $F4 before its last segment gates that one
         (GOTCHAS: without this a whole note at a slow tempo cut out early)."""
+        if self.loop_point is not None:
+            rel = self.time - self.time_at_loop
+            while self.dyn_i < len(self.dyn) and self.dyn[self.dyn_i][0] <= rel:
+                _, self.scale, ramp = self.dyn[self.dyn_i]
+                self.dyn_i += 1
+                if self.vol is not None:
+                    self.out += [0xF5, max(1, min(127, round(self.vol * self.scale))), ramp]
         self.time += ticks
         segs = []
         while ticks > 0:
@@ -177,7 +195,8 @@ class Track:
                     self.err(f'unknown instrument {name}')
                 self.out += [0xE2, idx]
             elif lc == 'v':
-                self.out += [0xE3, min(127, self.number())]
+                self.vol = min(127, self.number())
+                self.out += [0xE3, max(1, min(127, round(self.vol * self.scale))) if self.vol else 0]
             elif lc == 'p':
                 self.out += [0xE4, max(0, min(20, self.number()))]
             elif lc == 't':
@@ -212,7 +231,8 @@ class Track:
                 n = self.number()
                 if not (0 <= tgt <= 127 and 1 <= n <= 255):
                     self.err('w target 0-127, ticks 1-255')
-                self.out += [0xF5, tgt, n]
+                self.vol = tgt
+                self.out += [0xF5, min(127, round(tgt * self.scale)), n]
             elif lc == 's':
                 n = self.number()
                 semis = 0
@@ -233,14 +253,15 @@ class Track:
                 self.out += [0xF7, clk]
             elif c == '[':
                 self.out += [0xE6, None]
-                self.loop_stack.append((len(self.out) - 1, self.cur_dur, self.time))
+                self.loop_stack.append((len(self.out) - 1, self.cur_dur, self.time, self.pos - 1))
                 if len(self.loop_stack) > 2:
                     self.err('loops nest at most 2 deep')
             elif c == ']':
                 if not self.loop_stack:
                     self.err('] without [')
-                idx, dur_at_start, t0 = self.loop_stack.pop()
+                idx, dur_at_start, t0, tpos = self.loop_stack.pop()
                 n = self.number(required=False) or 2
+                self.spans.append((tpos, self.pos, t0, t0 + (self.time - t0) * n))
                 self.time = t0 + (self.time - t0) * n
                 self.out[idx] = n
                 self.out.append(0xE7)
@@ -284,6 +305,19 @@ def parse_song(text, inst_names, name='song'):
                 if arg not in ('field', 'battle'):
                     raise MMLError(f'{name}: #slot field|battle')
                 meta['slot'] = arg
+            elif key == 'dyn':
+                f = arg.split()
+                bar = int(f[0])
+                pts = []
+                for item in f[1:]:
+                    b, rest = item.split(':')
+                    sc, _, ramp = rest.partition(',')
+                    pts.append((round(float(b) * bar), float(sc), int(ramp or 96)))
+                if not pts or pts[0][0] != 0:
+                    pts.insert(0, (0, 1.0, 96))
+                if any(not 1 <= r <= 255 for _, _, r in pts):
+                    raise MMLError(f'{name}: #dyn ramp 1-255 ticks')
+                meta['dyn'] = pts
             elif key == 'sfxvoices':
                 meta['sfxvoices'] = [int(x) for x in arg.split()]
             elif key == 'ch':
@@ -303,8 +337,42 @@ def parse_song(text, inst_names, name='song'):
             if new == body:
                 break
             body = new
+        if meta.get('dyn'):
+            body = unroll_for_dyn(body, meta['dyn'], name, ch)
         out[ch] = body
     return meta, out
+
+
+def unroll_for_dyn(body, dyn, name, ch):
+    """Write out in full each loop that a #dyn point falls inside (a loop's
+    bytes play every pass, so a slide inside it would repeat). A body that
+    moves the octave or sets the default length would play differently
+    written out, so it is refused."""
+    for _ in range(64):
+        tr = Track(body, [], f'{name} ch{ch}')
+        tr.inst = _AnyInst()
+        tr.compile()
+        if tr.loop_point is None:
+            return body
+        hit = None
+        for a, b, t0, t1 in tr.spans:
+            if any(t0 < tr.time_at_loop + p < t1 for p, _, _ in dyn):
+                hit = (a, b)
+                break
+        if hit is None:
+            return body
+        a, b = hit
+        m = re.match(r'\[(.*)\](\d*)$', body[a:b], re.S)
+        inner = m.group(1)
+        if inner.count('>') != inner.count('<') or re.search(r'(?<![a-z])[lo]\d', inner):
+            raise MMLError(f'{name} ch{ch}: #dyn cannot write out a loop that sets o or l or moves the octave: [{inner.strip()[:40]}]')
+        body = body[:a] + ' ' + ' '.join([inner] * int(m.group(2) or 2)) + ' ' + body[b:]
+    raise MMLError(f'{name} ch{ch}: #dyn unrolling did not settle')
+
+
+class _AnyInst(dict):
+    def get(self, k, d=None):
+        return 0
 
 
 SONG_BASES = {'field': 0xC800, 'battle': 0xD000}
@@ -358,7 +426,9 @@ def compile_song(text, inst_names, base=None, name='song'):
     for ch in range(1, 9):
         if ch not in chans:
             continue
-        tr = Track(chans[ch], inst_names, f'{name} ch{ch}').compile()
+        tr = Track(chans[ch], inst_names, f'{name} ch{ch}')
+        tr.dyn = meta.get('dyn', [])
+        tr.compile()
         if tr.loop_point is not None:
             loops[ch] = (tr.time_at_loop, tr.time - tr.time_at_loop)
         start = base + len(header) + len(body)

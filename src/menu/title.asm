@@ -305,10 +305,11 @@ TitleSetup:
  jsl PaletteLoad
  jsr MnPortraitsClear
  jsr TitleDrawLogo
- ; the credits rule (DESIGN.md 6b): say plainly that the game is AI-made
+ ; the credits rule (DESIGN.md 6b): say plainly that the game is AI-made,
+ ; credit Claude first and name the CC0 sample library
  MATTR PAL_WHITE | FONT_CLEAR
- MPRINT MStrMade1, 5, 25
- MPRINT MStrMade2, 3, 26
+ MPRINT MStrMade1, 2, 25
+ MPRINT MStrMade2, 2, 26
  MATTR PAL_WHITE
  rts
 
@@ -768,8 +769,11 @@ GoEmber:
  .dw $0C98, $0852, $082E, $040C   ; glow (E2)
 
 MStrPress: .db "Press Start", 0
-MStrMade1: .db "An AI-generated game.", 0
-MStrMade2: .db "Made by Claude (Anthropic)", 0
+; two lines fit under the menu (rows 22/24): who made it and that it is AI-made,
+; then the one outside asset, the CC0 instrument recordings, by library
+; (DESIGN.md 6b; audio review r3: the credit SOURCES.md promised was missing)
+MStrMade1: .db "AI-made by Claude (Anthropic)", 0
+MStrMade2: .db "Instruments: VSCO 2 CE (CC0)", 0
 MStrNewGame: .db "New Game", 0
 MStrContinue: .db "Continue", 0
 MStrTryAgain: .db "To Title", 0

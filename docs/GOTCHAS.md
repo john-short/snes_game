@@ -144,3 +144,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   the old 32-px flipped block was 16). Check the tileset count before widening a ground texture.
 - A stamp whose cells mix colours from two palettes is forced into one: the other colours snap to the nearest and the
   cell shows as a flat box (the Flats wet-sand patches). Keep a stamp's ground and patch in one palette.
+- The driver's key-off look-ahead must step over commands: a note after `]`, `v`, `w` or a jump was re-keyed at full
+  level and clicked (r3 M4). New driver commands need their operand count in `PeekLen` (driver.asm), or the
+  look-ahead reads operands as notes.
+- A recorded sustain looped over a whole cross-faded span warbles (its RMS swings 4-5 dB each pass). Flatten the
+  envelope first and cross-fade only the last quarter of a short loop (recorded.py flatten/short_xfade_loop).
+- `#dyn` writes out every loop a dynamics point falls inside: a long song can overflow its 2 KB slot (battle did with
+  every loop unrolled). Put points on loop boundaries where you can.
+- The recorded leads sit at 300-900 Hz: a mix of them is dull next to the synth bank. Every field song needs a
+  layer above 3 kHz (song_report DARK gate).

@@ -188,6 +188,15 @@ ENEMIES = [
 
 ENEMY_IDS = {e['name']: i for i, e in enumerate(ENEMIES)}
 
+# Picture families with claws, pincers, teeth or beaks: their basic attack plays
+# SFX_CLAW instead of SFX_THUD (enemy flag 4, BF_BEAST; audio review r3 M7).
+BEAST_ARTS = {'crab', 'crab_boss', 'rat', 'bat', 'gull', 'hound', 'owl', 'harpy',
+              'lizard', 'louse', 'beetle', 'roc_boss', 'isopod_boss'}
+
+
+def is_beast(e):
+    return e['art'].split(':')[0] in BEAST_ARTS
+
 
 def curve(level):
     """Base stats for a normal enemy of a level."""

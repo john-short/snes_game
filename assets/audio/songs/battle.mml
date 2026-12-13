@@ -4,6 +4,7 @@
 ; The hook is the brass's "e e-e b" pickup cell; it shares nothing with the cave
 ; (audio review M9). Loop ~50 s (review m3: was 25 s).
 #tempo 152
+#dyn 192 0:1.0 16:0.6,96 22:0.9,255 24:0.75,96 30:1.0,255
 #echo 2 30 24 20 1
 #slot battle
 #sfxvoices 6 7

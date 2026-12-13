@@ -108,12 +108,15 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
    organ, drones) use `q8`, or they go silent for the last eighth of every note. Vibrato is `V depth,rate,delay`
    in 5 ms ticks: about `V40,7,32` (5.5 Hz, +-17 cents, after 160 ms).
    Name the channels SFX may borrow with `#sfxvoices` when the song uses more than six: never the melody.
-   Before it goes in, compare its melody against famous game themes (review C1 found a copied fanfare).
+   Before it goes in, compare its melody against famous game themes (review C1 found a copied fanfare) and
+   folk tunes (r3 m1: the port tune followed Korobeiniki for 8 intervals).
+   Give it shape with `#dyn` (swells into cadences, B sections about -5 dB; aim for `lra` 3+ dB) and a bright
+   layer (fiddle, glockenspiel, shaker, a high double from `double_lead.py`) so it passes song_report's DARK gate.
 4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
 5. Songs must fit their slot: 2 KB for field songs and for `#slot battle` (mml.py checks).
 
 ## A sound effect
-Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`. Ids are by order, so add new effects at the end. Battle code picks: `slash`/`thud` (party/enemy hits), `crit`, `dissolve`, `ElemSfx` per element; scripts should use `keyitem` for key items and `puzzle` for solved puzzles, `chest` for ordinary finds.
+Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`. Ids are by order, so add new effects at the end. Battle code picks: `slash`/`thud` (party/enemy hits; `claw` for beast enemies), `crit`, `dissolve`, `ElemSfx` per element; scripts should use `keyitem` for key items and `puzzle` for solved puzzles, `chest` for ordinary finds.
 
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
