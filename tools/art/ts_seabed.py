@@ -243,7 +243,7 @@ def build_seabed(outdir=None):
                 v = sh.px[y][x]
                 sh.px[y][x] = MUD_SH if v != CRACK else G_OUT
     ts.add('mud_sh', sh, attr=ENCOUNT)
-    ts.add_terrain('wet', K.soft_quadrants(wet_tex(2), mud, depth=3, radius=5, soft=2.5, seed=4), attr=ENCOUNT)
+    ts.add_terrain('wet', K.soft_quadrants(wet_tex(2), mud, depth=4, radius=6, soft=4.0, seed=4), attr=ENCOUNT)
     ts.add_terrain('salt', K.soft_quadrants(salt_tex(3), mud, depth=2, radius=5, soft=2.0, edge=MUD[4],
                                             seed=6), attr=ENCOUNT)
     ts.add_terrain('trail', K.soft_quadrants(grit_tex(5), mud, depth=2, radius=4, soft=1.5, edge=MUD[0],
@@ -399,6 +399,39 @@ def build_seabed(outdir=None):
             cv.line(x, 9, x - 1, 5, BONE[1]); cv.line(x, 9, x - 1, 12, BONE[0])
         cv.ellipse(13, 8, 2, 1.6, BONE[1]); cv.set(13, 7, X_OUT)
     prop('fishbones', fishbones, attr=ENCOUNT, out=X_OUT, shadow=False)
+
+    # ---- island-top dressing (overlays on the scrub plateau) ----
+    def iprop(nm, draw, attr=SOLID, out=I_OUT, shadow=True):
+        cv = Canvas(16, 16)
+        draw(cv)
+        cv.outline(out)
+        if shadow:
+            K.drop_shadow(cv, None, out)
+        ts.add(nm, scrub, upper=cv, attr=attr, upper_pri=False, base='isle')
+
+    def gorse(cv):                            # a wind-combed gorse bush, flowering
+        K.lit_ellipse(cv, 7.5, 9, 6.5, 4.8, [I_OUT, SCRUB[0], SCRUB[1], SCRUB[2], SCRUB[3]], light=(-0.5, -0.8))
+        for (x, y) in ((4, 7), (9, 6), (11, 9), (6, 10), (8, 8)):   # pale blossom
+            cv.set(x, y, BARN[1])
+    iprop('gorse', gorse)
+
+    def thrift(cv):                           # sea-pink cushions in the turf
+        for (x, y) in ((4, 6), (11, 5), (8, 11), (13, 12)):
+            cv.ellipse(x, y + 1, 2.2, 1.4, KELP[1])
+            cv.ellipse(x, y, 1.6, 1.2, FAN[2]); cv.set(x, y - 1, ANEM[1])
+    iprop('thrift', thrift, attr=0, out=F_OUT, shadow=False)
+
+    def cairn(cv):                            # a Varrin way-cairn of flat stones
+        for k, (w, y) in enumerate(((6, 12), (5, 9), (4, 6), (2, 3))):
+            K.lit_ellipse(cv, 7.5, y, w, 1.8, ST, light=(-0.6, -0.8))
+        cv.set(9, 10, ALG[1]); cv.set(5, 7, ALG[0])
+    iprop('cairn', cairn)
+
+    def ilichen(cv):                          # a lichen-spotted rock in the turf
+        K.lit_ellipse(cv, 7.5, 9.5, 5, 3.6, ST, light=(-0.6, -0.8))
+        for (x, y) in ((6, 8), (9, 9), (7, 11)):
+            cv.set(x, y, SCRUB[3])
+    iprop('ilichen', ilichen)
 
     def anchor(cv):                           # a lost anchor, flukes in the mud
         cv.vline(7, 2, 10, RUST[1]); cv.vline(8, 2, 10, RUST[0])

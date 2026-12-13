@@ -232,9 +232,12 @@ chapter's enemies are hand-composed when that chapter is built).
 
 ## Known weaknesses
 - Chapter 2 first pass, not yet reviewed: the flats are big and open (check
-  pacing); tide pools read as plus shapes at small sizes; island tops are plain
-  scrub; the Sand Ray reads as a lump; the Bilge Queen's mast stump is flat;
-  the Skua recolour keeps light wing undersides; songs checked by compile only.
+  pacing); tide pools are lobed now but still stair-stepped on the 16 px grid;
+  the Bilge Queen's mast stump is flat; the Skua recolour keeps light wing
+  undersides; songs checked by compile only. (Fixed in polish pass: hold
+  backdrop bilge sits behind the party, Gallow cobbles are staggered setts, the
+  Sand Ray is a raised-wing disc with an arched barb, island tops carry gorse,
+  thrift, lichen rocks and cairns, wet sand has soft dithered edges.)
 - The party walks as Mira alone on the field (no followers).
 - Many enemies face the viewer instead of the party; humanoid enemies (soldiers,
   proctors) have flat, featureless faces.

@@ -96,43 +96,61 @@ def mudskipper():
 
 
 def sand_ray():
-    """Sand Ray: a stingray stranded on the flats, rippling up off the mud,
-    sand-speckled back, whip tail with a barb raised to strike."""
+    """Sand Ray: a stingray stranded on the flats, seen from the front and a
+    little above: a flat diamond of a body with the near wingtip curled up
+    off the mud, sand-speckled back, whip tail arched over with the barb
+    raised to strike."""
     pal = _pal(['#14100c',                                    # 1 outline
                 '#4a3c28', '#6e5a3c', '#968058', '#bca67a', '#dcc89c',   # 2-6 back
                 '#f2e8d0',                                   # 7 underside / glint
                 '#2a2018', '#e0d040',                        # 8 eye dark, 9 eye
                 '#8a3a2a', '#c86040',                        # 10-11 barb
-                '#5e5040'])                                  # 12 shadow on the mud
+                '#5e5040', '#c8b8a0'])                       # 12 shadow on the mud, 13 underside shade
     B = [2, 3, 4, 5, 6]
-    p = Paint(72, 48, [B, [10, 11]])
-    p.blob(32, 42, 28, 4, [12, 12], flat=0.0)                 # its shadow
-    # tail: long whip curling up, barb raised
-    tail = [(46, 30), (56, 32), (64, 28), (68, 18), (66, 10)]
-    p.tube(tail, 2.2, 0.9, B[:3])
-    p.poly([(64, 12), (69, 4), (68, 13)], lambda x, y: 11 if x < 67 else 10)
-    for k in range(3):
-        p.set(66 + k * 0.6, 8 + k * 2, 7)
-    # wings: a rippling disc, near wing tip lifted
-    def wing_mask(x, y):
-        return True
-    p.blob(30, 28, 26, 12, B, rot=-0.12, rim=2, flat=0.9)
-    p.blob(10, 22, 9, 6, B, rot=-0.6, rim=2)                 # lifted wing tip (left)
-    p.blob(50, 30, 8, 6, B, rot=0.3, rim=2)
-    # ripples along the wing edge
-    for k in range(10):
-        a = k / 9 * math.pi
-        x = 30 - 25 * math.cos(a)
-        y = 28 + 11 * math.sin(a) - 1
-        p.set(x, y, 6)
-    # sand speckles and spots
-    for (x, y) in ((18, 22), (24, 19), (30, 21), (36, 20), (22, 28), (34, 26), (40, 25), (28, 32), (14, 26)):
-        p.set(x, y, 2); p.set(x + 1, y, 6)
-    # eyes on the top of the head, spiracles behind
-    for ex in (34, 40):
-        p.blob(ex, 17, 2.2, 1.8, [8, 8])
-        p.set(ex, 16, 9); p.set(ex + 1, 16, 9); p.set(ex - 1, 16, 7)
-    p.set(32, 20, 1); p.set(42, 20, 1)
+    p = Paint(76, 48, [B, [10, 11]])
+    cx, cy = 36, 30
+    p.blob(cx, 42, 30, 4, [12, 12], flat=0.0)                 # its shadow
+    # tail: from the back of the body, arching up and over, barb raised
+    tail = [(cx - 6, cy - 2), (cx - 14, cy - 10), (cx - 10, cy - 22), (cx + 2, cy - 26), (cx + 10, cy - 22)]
+    p.tube(tail, 2.4, 1.0, B[:3])
+    p.poly([(cx + 9, cy - 24), (cx + 16, cy - 28), (cx + 12, cy - 19)], lambda x, y: 11 if y < cy - 23 else 10)
+    p.set(cx + 13, cy - 25, 7)
+
+    # the disc: a diamond with bowed edges; the near (left) wingtip curls up
+    def inside(x, y):
+        dx, dy = (x - cx) / 34.0, (y - cy) / 9.0
+        lift = 0.0
+        if dx < -0.55:                       # near wingtip raised off the mud
+            lift = (-0.55 - dx) * 14
+        dy = (y - cy + lift) / 9.0
+        return abs(dx) ** 1.35 + abs(dy) ** 1.1 < 1.0
+
+    def shade(x, y):
+        if not inside(x, y):
+            return 0
+        dx, dy = (x - cx) / 34.0, (y - cy) / 9.0
+        t = 0.62 - dy * 0.35 - dx * 0.18 + (0.18 if dx < -0.6 else 0)
+        if dy > 0.55:
+            return 13 if dy < 0.8 else 7     # the pale underside showing at the front lip
+        k = 4 if t > 0.78 else 3 if t > 0.58 else 2 if t > 0.4 else 1 if t > 0.25 else 0
+        return B[k]
+    for y in range(cy - 24, cy + 12):
+        for x in range(cx - 36, cx + 36):
+            col = shade(x, y)
+            if col:
+                p.c.set(x, y, col)
+    # the head bulge and its eyes on top, spiracles behind
+    p.blob(cx + 6, cy - 3, 9, 4.5, B, rim=2, flat=0.9)
+    for ex in (cx + 2, cx + 10):
+        p.blob(ex, cy - 5, 2.2, 1.7, [8, 8])
+        p.set(ex, cy - 6, 9); p.set(ex + 1, cy - 6, 9); p.set(ex - 1, cy - 6, 7)
+    p.set(cx, cy - 2, 1); p.set(cx + 12, cy - 2, 1)
+    # ripples along the wing edges and sand speckles on the back
+    for k in range(14):
+        x = cx - 30 + k * 4.4
+        p.set(x, cy + 3 + (k % 2), 6)
+    for (x, y) in ((-20, -2), (-12, -4), (-4, 1), (14, -1), (22, 0), (-16, 2), (18, 3), (-26, -6), (26, -2)):
+        p.set(cx + x, cy + y, 2); p.set(cx + x + 1, cy + y, 6)
     return p.finish(), pal
 
 

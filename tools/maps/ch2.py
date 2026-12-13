@@ -155,8 +155,15 @@ def flats():
     # ---- tide pools, salt pans, wet sand ----
     for (x, y, rx, ry) in ((16, 31, 3.5, 2.5), (32, 28, 4.5, 3), (54, 31, 3.5, 2.5), (20, 50, 3.5, 2.8),
                            (63, 50, 3, 2.5), (44, 8, 3.5, 2.5), (33, 45, 2.5, 2), (45, 50, 2.5, 2)):
-        shape(m, 'pool', lambda xx, yy, x=x, y=y, rx=rx, ry=ry: ((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2,
-              nz2, 0.5, keep=('isle', 'trench', 'trail', 'cave_mouth', 'steps'))
+        # each pool is a main basin plus two smaller offset lobes, so the
+        # outline is lopsided instead of a quantised ellipse (a 'plus' sign)
+        lobes = [(x, y, rx, ry)]
+        for _ in range(2):
+            a = rnd.random() * 6.283
+            lobes.append((x + math.cos(a) * rx * 0.8, y + math.sin(a) * ry * 0.8,
+                          rx * rnd.uniform(0.45, 0.7), ry * rnd.uniform(0.5, 0.75)))
+        shape(m, 'pool', lambda xx, yy, L=lobes: min(((xx - a) / b) ** 2 + ((yy - c) / d) ** 2 for a, c, b, d in L),
+              nz2, 0.6, keep=('isle', 'trench', 'trail', 'cave_mouth', 'steps'))
     for (x, y, rx, ry) in ((27, 9, 4, 2.5), (14, 21, 2.5, 2), (42, 27, 3, 2.5), (57, 47, 2.5, 2)):
         shape(m, 'salt', lambda xx, yy, x=x, y=y, rx=rx, ry=ry: ((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2,
               nz, 0.7, keep=('isle', 'pool', 'trench'))
@@ -187,6 +194,22 @@ def flats():
     scatter(m, rnd, ('anchor', 'barrel', 'crate'), 5, 40, 16, 26, 20)
     scatter(m, rnd, ('coral', 'seafan', 'shells', 'kelp'), 14, 31, 41, 16, 10, on=('mud_flat',))
     scatter(m, rnd, ('boulder', 'shells', 'spire', 'coral'), 8, 74, 14, 6, 40, on=MUDS + ('wet',))
+    # island tops: turf variety plus gorse, thrift and cairns, kept off the cliff lip
+    irnd = random.Random(77)
+    for y in range(1, m.h - 3):
+        for x in range(1, m.w - 1):
+            if all(m.get(x + dx, y + dy) == 'isle' for dx in (-1, 0, 1) for dy in (-1, 0, 1, 2, 3)):
+                r = irnd.random()
+                if r < 0.05:
+                    m.set(x, y, 'gorse')
+                elif r < 0.10:
+                    m.set(x, y, 'thrift')
+                elif r < 0.12:
+                    m.set(x, y, 'ilichen')
+                elif r < 0.13:
+                    m.set(x, y, 'cairn')
+                elif r < 0.30:
+                    m.set(x, y, 'isle_b')
 
     # ---- people and treasure ----
     m.npc(34, 18, 'sailor', 'left', 'still', 'f_scav')            # actor 1: a Gallow mud-scavenger

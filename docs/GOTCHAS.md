@@ -64,3 +64,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
 - Write text in plain ASCII. The dialogue box is 3 lines, and the speaker header comes from `Name: `.
 - Never describe a build as final. Milestones go in STATUS.md.
+- Map generators share one `random.Random` per map: adding a new random step in
+  the middle shifts every later scatter (props can land on a scripted route).
+  Give new dressing passes their own `Random(seed)` (see ch2.py island tops).
+- Prop overlays on a non-ground terrain (e.g. island scrub) take
+  `base='<terrain>'` and must draw in ONE sub-palette per 8x8 tile; outline
+  colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).

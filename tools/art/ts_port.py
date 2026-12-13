@@ -147,17 +147,22 @@ def flags_tex(seed, worn=0.0):
 
 
 def cobble_tex(seed):
-    c = Canvas(16, 16, MORTAR)
+    """Worn setts in staggered rows of mixed widths, dark joints, a lit top edge."""
+    c = Canvas(16, 16, FLAG[0])
     r = random.Random(seed)
-    for y0 in range(0, 16, 4):
-        off = (y0 // 4) % 2 * 2
-        for x0 in range(-off, 16, 4):
-            col = r.choice((COB[0], COB[0], COB[1], FLAG[1]))
-            for y in range(y0, y0 + 3):
-                for x in range(x0, x0 + 3):
-                    if not ((x - x0) in (0, 2) and (y - y0) in (0, 2)):
-                        c.set(x % 16, y, col)
-            c.set((x0 + 1) % 16, y0, FLAG[3] if col != FLAG[1] else FLAG[2])
+    widths = [(5, 3, 4, 4), (4, 4, 3, 5), (3, 5, 4, 4), (4, 3, 5, 4)]
+    for row in range(4):
+        y0 = row * 4
+        x = (row * 3) % 16
+        for w in widths[(row + seed) % 4]:
+            col = r.choice((COB[0], COB[0], COB[0], COB[1], FLAG[1]))
+            for yy in range(y0, y0 + 3):
+                for xx in range(x, x + w - 1):
+                    c.set(xx % 16, yy, col)
+            for xx in range(x, x + w - 1):
+                if r.random() < 0.5:
+                    c.set(xx % 16, y0, FLAG[2] if col != COB[1] else FLAG[3])
+            x += w
     return c
 
 

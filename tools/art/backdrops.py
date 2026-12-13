@@ -343,11 +343,12 @@ def bd_hold():
             c.px[top][x] = 7
             if top + 1 < H:
                 c.px[top + 1][x] = 2
-    # bilge along the low (right) side
-    for x in range(150, W):
-        top = int(132 - (x - 150) * 0.12)
-        for y in range(top, H):
-            c.px[y][x] = 9 if (y + x // 3) % 7 else 10
+    # bilge collected against the far wall on the low (right) side, behind the party
+    for x in range(160, W):
+        top = 112 - ((x // 8) * 8 - 160) // 16
+        bot = 122 - ((x // 8) * 8 - 128) // 16
+        for y in range(top, min(H, bot)):
+            c.px[y][x] = 9 if (y + x // 4) % 6 else 10
         if 0 <= top < H:
             c.px[top][x] = 10
     # stamped crates heaped on the left

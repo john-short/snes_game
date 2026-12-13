@@ -91,6 +91,8 @@ def battle():
             continue
         idle = 0
         if song in FIGHT_SONGS and d.r16('bt_mcur') and f - acted_at > 30:
+            if boss and acted_at < 0:
+                snap('boss fight')
             me = d.r16('bt_member') // 2
             size = len(party())
             hurt = [k for k in range(size) if d.r16('b_hp', 2 * k) and
@@ -227,6 +229,7 @@ try:
         go(*wp)
     warp_to(62, 11, 'gallow', 'up')
     snap('port gallow')
+    go(20, 11); snap('the market square')
     # ---- the harbourmaster ----
     warp_to(20, 6, 'gallow_office', 'up')
     go(8, 6); n.talk('up', 1, 50); n.finish()
