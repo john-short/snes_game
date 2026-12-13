@@ -80,16 +80,27 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    into cells, for rooms that must not look built from 16-px pieces. A `rooms()` entry gives the floor shape (`rrect`,
    `ell`, `rect` corridors, in pixels), a wall strip (`book_strip`, `gear_strip`, or your own 32-px-tall canvas;
    `features` blit 16x32 faces such as windows or charts into it), free-standing `cases` on arcs of circles
-   `(cx, cy, r, a0, a1)` (angles in degrees, 90 = south), floor `inlays` (`ring`, `rose`, `dais`, `rug`, `spill`) and
-   `mirror` (side kept, rects left as drawn). `paint_room()` projects it like the game's 3/4 view: any wall pixel with
-   floor less than 32 px below it is face (so curved walls get curved faces and corridors get a north wall), the wall
-   top is a 6-px rim, a case shows its top shifted up by its height. Mirroring the room about its middle lets dedup
-   share every mirrored 8x8 tile, so make wall features symmetric too. Only cells that differ from the plain floor or the
-   wall mass become metatiles (`<room>_<x>_<y>`); the layout goes to `build/gfx/archive_rooms.json` ('f' floor, 'g'
-   floor mirrored = `~h`, 'm' mass, 'p' painted) and `ch4.shell(m, room)` lays it. Props, stairs, doors and signs
-   go on top as usual. Each room costs 160-530 tiles, so `ROOM_SETS` puts two rooms in each tileset. The painted rooms
-   carry their own floor shadows (no `ts.shadows`). Preview: `python3 tools/art/ts_archive.py [room]` writes
-   `build/room_<room>.png` and `_dbg.png` (cell grid, solid cells red).
+   `(cx, cy, r, a0, a1)` (angles in degrees, 90 = south), the floor: terrazzo `panels` (rings and radial spokes of
+   2-px brass strip round a centre, each panel band its own tone; `spokes_from`/`spokes_to` limit the spokes to some
+   bands; spoke counts must be 2 mod 4 for mirror symmetry) plus a `border` (an inner rrect; outside it, a darker
+   tone behind a brass line) or `kind='parquet'` (herringbone), floor `inlays` (`ring`, `rose`, `dais`, `rug`,
+   `spill`), `decals`, then `mirror` (side kept, rects painted unmirrored) and `post` decals/`post_cases` drawn after
+   the mirror (the asymmetric props: a fallen case, ladders, a vat, spilled books; a decal pixel `SHADOW` darkens
+   what is under it, a trailing True makes it block). `paint_room()` projects it like the game's 3/4 view: any wall
+   pixel with floor less than 32 px below it is north face, west/east walls get a 14-px low shelving face (plinth,
+   spines end-on, cap rail; its pattern repeats every 48 px so straight runs share tiles), the wall top is a 9-px
+   moulded dark-wood rim, and the floor gets an occlusion band along every wall and contact shadows under cases.
+   Mirroring the room about its middle lets dedup share every mirrored 8x8 tile but NOT metatiles (a flipped cell
+   is a different metatile): keep straight runs (north wall, south wall) as unmirrored keep rects so their cells
+   repeat. Cells equal to a plain floor metatile (`marble`, `marble_t1`, `marble_t2`, `parquet`, each also `~h`) are
+   laid as that; the rest become `<room>_<x>_<y>`. The layout goes to `build/gfx/archive_rooms.json` (rows: 'm' mass,
+   'p' painted, letters = plain floor via `<room>:names`) and `ch4.shell(m, room)` lays it. Props, stairs, doors and
+   signs go on top as usual. Since art r5 a room costs 260-960 tiles, so each room has its own tileset (`ROOM_SETS`);
+   watch the map's 512-metatile limit too (the Stacks sits near it). Preview: `python3 tools/art/ts_archive.py`
+   writes `build/room_<room>.png` and `_dbg.png` (cell grid, solid cells red).
+6. **Light shafts** (`tools/art/shafts.py`, field/light.asm): warm colour-math shafts falling from windows, for lit
+   maps. `SHAFTS` maps a map id to up to four shapes (top centre in map px, window 0/2, rows from `beam()`); at most
+   two may share screen lines (one per window). Put a lit window feature in the wall where a shaft starts.
 Paths: `Map.curve(pts, t, width)` paints a Catmull-Rom curve instead of `path()`'s right angles.
 When one tileset runs out of tiles, give a map its own tileset from the same builder (one more `TILESETS` entry) rather
 than cutting the art: that is per-map tile streaming at no engine cost.

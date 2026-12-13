@@ -17,9 +17,9 @@
 | `$88+` | game database (build/data/gamedata.asm) |
 | `$90` | fixed font, VWF glyphs, battle effect sprites |
 | `$91-93`, then `$A6-A7` | enemy pictures (`BANKS` in enemy_gfx.py) |
-| `$94-97` | free (battle backdrops moved to `$C0+`) |
+| `$94-97` | free; next in `TS_BANKS` after `$8F` (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
-| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, then archive, archive_read, archive_hi ($8A-$8C) |
+| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
 | `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
@@ -111,7 +111,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | 0 | general DMA (NMI uploads) |
 | 1 | field: flood ripple (BG1/BG2HOFS, water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`) |
 | 2 | field: flood tint (COLDATA). Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
-| 3 | lantern light on dark maps: WH0-WH3 every line (DMAP `$04` to `$26`), double-buffered table in CLOUD_TBL (`$7E2800/$2C00`; dark maps never have clouds). Window 1 = outer circle (`LIGHT_RO`), window 2 = inner circle (`LIGHT_RI`), each edge jittered 0-2 px per line (`LightRim`). BG1/BG2/OBJ are masked outside window 1 (W12SEL `$33`, WOBJSEL `$83`, TMW via `tmw_shadow` = `$13`): black. Colour math (subtract `LIGHT_DARK`) is prevented inside the colour window = window 2: full light inside, a dim ring between. NMI writes TMW from `tmw_shadow` only while HDMA ch3 is on, so battle, menus and lit maps are never masked. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10` |
+| 3 | lantern light on dark maps: WH0-WH3 every line (DMAP `$04` to `$26`), double-buffered table in CLOUD_TBL (`$7E2800/$2C00`; dark maps never have clouds). Window 1 = outer circle (`LIGHT_RO`), window 2 = inner circle (`LIGHT_RI`), each edge jittered 0-2 px per line (`LightRim`). BG1/BG2/OBJ are masked outside window 1 (W12SEL `$33`, WOBJSEL `$83`, TMW via `tmw_shadow` = `$13`): black. Colour math (subtract `LIGHT_DARK`) is prevented inside the colour window = window 2: full light inside, a dim ring between. NMI writes TMW from `tmw_shadow` only while HDMA ch3 is on, so battle, menus and lit maps are never masked. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10`. Lit maps listed in `ShaftMaps` (build/shafts.inc from tools/art/shafts.py) get light shafts instead: the same per-line windows from static, map-anchored shapes (`ShapeSets` set N, `light_set` = N*32; set 0 is the clouds) and a warm colour-math ADD on BG1/BG2/OBJ (CGADSUB `$13`, `SHAFT_R/G/B`) |
 | 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |
 
 ## Lighting (field/light.asm)

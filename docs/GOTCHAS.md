@@ -160,6 +160,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A painted room is mirrored about its middle: anything on one half (a chart, a corridor) appears on both unless its
   rect is in the room's `mirror` keep list, and a cell on the mirrored half is `<floor>~h`, so a lamp copied across
   the middle carries a mirrored floor.
+- Mirroring a painted room halves its tiles but not its metatiles: a flipped cell is a different metatile, and
+  mapc allows 512 per map. The Stacks hit 565; a brass ring through empty floor costs ~50 cells, one hidden behind
+  a ring of cases costs almost nothing, and straight north/south wall runs painted unmirrored (keep rects) repeat.
+- Light shafts have one span per line per window: two shafts on the same screen lines must use window 1 and
+  window 2. A third on those lines overwrites one of them.
 - `LS_START` (build.py) drops the player on the cell even if it is solid; pick a floor cell for shots.
 - The noise generator at a low clock is a random square wave: every step is a click (song_report counted 34 a
   minute for a surf bed at n17). Ambience noise sits at n26+ through the echo; crackles use a sample, not noise.

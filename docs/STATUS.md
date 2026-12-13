@@ -450,9 +450,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   for the orrery in a brass ring (Gallery), engine rings and a small rose (Index), oval rugs on parquet (Reading
   Room, Lost Works), ink slicks (Pulping Room), apses round the south stairs, corridors with their own north wall.
   The Index and the Pulping Room's wall works are a continuous gear strip.
-- Three new tilesets, two rooms each: `archive` (Stacks + Pulping Room, 792 tiles), `archive_read` (Reading Room +
-  Lost Works, 557), `archive_hi` (Gallery + Index, 740); banks $8A-$8C. `veil` still has its old interior pieces
-  (shelves, marble checker, carpet terrain) though no map uses them now: about 150 tiles to free if Veil needs them.
+- One tileset per room since art r5 (rooms grew to 260-960 tiles): `archive` (Stacks, 961 tiles), `archive_read`
+  (Reading Room), `archive_hi` (Gallery), `archive_top` (Index), `archive_pulp`, `archive_lost`; banks $8A-$8F. `veil` still has its old interior pieces (shelves, marble checker, carpet terrain) though no map uses
+  them now: about 150 tiles to free if Veil needs them.
+- Art r5 fixes (review in project files reviews/art-r5/, 6/10): walls have height (9-px moulded dark-wood top with a lit
+  lip, low shelving faces on the side walls, occlusion band and a deeper line along every wall, contact shadows under
+  cases); terrazzo in three tones with three chip sizes, brass rings and spokes (2 px with a shadow pixel) and a darker
+  border band behind a brass line; herringbone parquet (was deck boards); the mirror is broken (a fallen case with
+  spilled books and a carted-off gap in the Stacks, ladders, the Gallery's missing NE case, star chart in the floor,
+  vat, soaking trough and drying line in the Pulping Room, cable runs in the Index, papers on some desks only, a chair
+  pushed back); warm light shafts by HDMA windows + colour-math add from the north windows (Stacks, Reading Room) and
+  a skylight onto the orrery (Gallery). Shots: project files milestones/art-archive/r5/. Open: dust motes, glint
+  palette cycles, orrery arms as sprites, the Index gear strip still static.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
