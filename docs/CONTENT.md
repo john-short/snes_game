@@ -60,6 +60,30 @@ and victory (reed waltz); the ending should bring it home in F.
 Gaps to fill with Chapters 5-8: B-flat, E-flat minor, B minor and G minor are
 unused; fiddle, accordion, guitar and horn have no lead yet. Avoid D minor.
 
+## Day ledger (story canon; every "N days ago" in the scripts obeys it)
+Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part it uses in its header.
+| When | The world | Hob | Mira |
+|---|---|---|---|
+| Days -5..-1 | Brindle's flame burns blue five nights. Admiralty lamp inspectors fit "flame guards" (Clockwright snuffers out of the abbey's crates) to every keeper's lamp; the lieutenant from Gallow (Tamsin) does Brindle on the 3rd night. | Logs the blue flame and the inspector. | |
+| Night 0 | The storm. Marines lift the shards from the five great towers at one hour; the chain goes slack and every guard on the sea snaps shut at once. The tide stops. The Index Engine goes strange and files two Proctors. Marines chain the abbey doors by morning. | | |
+| Day 1 | Harbours are mud, hollows still wet; the sea drains over three nights. Teo goes into the *Halvard* at first light. | Leaves before dawn (Rhee), Gull Cave, the flats. Night 1: crosses the Mawline by the Varrin stones (his Varrin chart). | Wakes, Gull Cave, out in the afternoon; Gallow at dusk (Durrow, Osk); sleeps at the Salt & Lantern. |
+| Day 2 | | Reaches the abbey; the Abbess takes him in. | The *Halvard* at first light; Teo; Corvane in Durrow's office; the Mawline; sleeps on the sand. |
+| Day 3 | By now the abbey's rock stands dry. | Before dawn: the bells ring wrong, out by the sea-gate (the Abbess floods the crypt behind him), the pilgrim road all day, Veil after dark: Solenne, the Lost Works, a note and a letter. Taken on the Academy steps that night by marines led by the lieutenant. | Climbs the rock at first light; the bells; the crypt drains. |
+| Day 4 | | | The Abbess dies ("a day and a night" in the water); up the pilgrim road after noon; camps. |
+| Day 5 | | | The old pilgrim; Veil at dusk; Pell joins; the Archive that night. |
+| Day 6 | | | Dawn in Solenne's study; Hob's letter. Ch5 starts that night. |
+
+## Style sheet (names and spellings)
+- "the pilgrim road" (never Sea Road or Sea Lane); "the seabed" (not sea bed or sea floor); "the abbey" in lower
+  case unless it is a full name (the Sunken Abbey, the Abbey of the Rock).
+- Mira says "Father", never "Dad". Hob is "Father" to her and "the keeper" to strangers.
+- Who calls Mira what: Wren "child"; the Abbess "keeper's girl"; Solenne "Miss Tolle"; Durrow "keeper" (half joking).
+- "Forty years" belongs to Fisher Tam and Solenne only. Real weekday names are not used.
+- The lighting rule, said the same way everywhere: the five great towers wind the Clock; every keeper's lamp is a link
+  in the chain that carries their light down to it. One dark lamp weakens the chain; all dark at once cuts it.
+- The Keeper's Song: Hob sings it to the lamp; Mira knows only the tune until the Abbess teaches her a verse
+  ("Hold fast the light, and let it go; the sea comes home to those who know.").
+
 ## Chapter 1 — Brindle Isle (Lv 1-6, ~60 min)
 Maps: brindle (village), tolle_house (Mira's home, 2 floors), lighthouse (3 floors:
 base, stair, lamp room), inn (Aunt Rhee), shop (Bram's general store), chapel,
@@ -109,14 +133,18 @@ Built (first pass, Dec 13); see STATUS.md for what is in and what is weak.
    coming"). Captain Durrow keeps order. A young Admiralty lieutenant (Tamsin, unnamed
    cameo) posts a notice putting every lantern "under Admiralty care".
 3. People say only a Varrin diver knows a way over the Mawline. Osk Varr is at his
-   beached boat, waiting for his partner Teo, who went into the *Halvard* two days ago.
-   "Not my sea." Mira offers to help; Osk joins to find Teo.
+   beached boat, waiting for his partner Teo, who went into the *Halvard* at first light.
+   "Not my sea." Mira offers to help; Osk joins to find Teo, and they go at first light.
 4. Wreck Hollow: Osk's first battles (Undertow). Inside: Admiralty crates with the
    fouled-anchor stamp; Osk goes quiet. Teo is pinned in the hold by the Bilge Queen.
 5. Boss: the Bilge Queen, a giant isopod coiled around the mainmast stump.
-6. Teo is carried back to Gallow; Durrow thanks them. Osk agrees to guide Mira to the
-   Abbey; he admits the stamp is the same as on salvage his clan was paid to hide.
-7. At the Mawline, Osk shows the old Varrin stepping-stones. End of chapter 2.
+6. Teo tells the manifest himself (he tore the page out: "Varrin boats, Osk. Ours."). Back in
+   Gallow, Durrow thanks them; Osk deflects about the stamp ("I've seen it. Around."). Then
+   **Corvane** comes into the office for Durrow's lamps, stops at Mira's lantern pin, and tells
+   Durrow to count the stars (the plan stages it at the quay with his launch on runners; that
+   needs a map change, so it is in the office for now: STATUS.md).
+7. At the Mawline, Osk shows the old Varrin stepping-stones, and Hob's chalk lantern on the
+   cairn: a keeper knew the Varrin road ("Who sold a keeper our road?"). End of chapter 2.
 
 **Enemies** (hand-composed): Mudskipper, Sand Ray (new shapes); Flats Crab, Skua,
 Stranded Eel, Dune Slime (recolours of Ch1 art); in the wreck: Ship Rat, Sea Louse,
@@ -133,13 +161,14 @@ abbey_crypt, abbey_ossuary (the ringers' plaque; chests), abbey_vault (the
 fallen great bell; Bellwraith; the Abbess).
 Chronology: the town below drowned 300 years ago and the abbey on its rock
 stood. A month ago Varrin boats (Osk's clan) brought sealed crates under a writ
-the Abbess signed. Hob reached the abbey on the night of day 1; Mira and Osk
-arrive on day 3.
+the Abbess signed. Hob reached the abbey on day 2; Mira and Osk arrive at first
+light on day 3 (Day ledger above).
 People: Mother Sallow (Tidewife leader, believes the sea is resting), Sister
 Wren (from Brindle, starting to doubt), the entranced acolytes, Abbess Ilse
 (head of the Tidewives; took Hob to the great bell, sent him on through the
 crypt's sea-gate toward Veil with the bell scores, then held the Bellwraith in
-the flooded crypt for three days).
+the flooded crypt for a day and a night; she teaches Mira a verse of the Keeper's
+Song as she dies).
 Route: court -> cloister -> chapter house (daybook, writ) -> scriptorium (hymn,
 Ringer's Key) -> refectory (optional) -> nave (acolytes) -> belfry (great,
 treble, mid; the cracked bell is always wrong) -> crypt (snuffers, seal, Osk's
@@ -157,27 +186,31 @@ macabre, the bells ring the Tide Hymn).
 Built (first pass, Dec 13; revision 1 added the road and two rooms); see STATUS.md.
 **The pilgrim road** (`pilgrim_road`, built in ch4.py): from the abbey's sea-gate
 north to Veil's quay. Hob's chalk lantern on the milestones; an old pilgrim at the
-shelter saw him pass two nights ago with the drowned walking behind him.
+shelter saw him pass near sundown "yesterday, or the day before" with the drowned walking behind him.
 **Maps** (tools/maps/ch4.py, tileset `veil`): `veil` (the city: Academy front with
 the barred gate and Solenne's garden door, the Lantern Square with fountain,
-statues and two stalls, the dry Little Canal, the south terraces and the Sea
-Lane, the quay down to the pilgrim road), `veil_inn` (the Lamplighter's Rest),
+statues and two stalls, the dry Little Canal, the south terraces and the harbour
+steps, the quay down to the pilgrim road), `veil_inn` (the Lamplighter's Rest),
 `veil_study` (Solenne's study; its stair climbs into the tower), `archive_1` the
 Stacks, `archive_2` the Reading Room, `archive_3` the Orrery Gallery,
 `archive_top` the Index, `archive_pulp` the Pulping Room (off the Stacks),
 `archive_lost` the Lost Works (off the Gallery: Hob's letter).
 **Cast**: Pell Quine (second-year, talks a great deal, sparks from his
 fingers), Archivist Solenne (old, ink to the knuckles, dry), Proctor-General
-Ambry (cold, sure the Admiral is saving everyone), Corran's inn.
+Ambry (cold, sure the Admiral is saving everyone), the Lamplighter's Rest (its innkeep is unnamed).
 **Route**: the pilgrim road -> Pell and the Proctors on the quay -> the inn (Pell
 joins) -> Solenne's garden door -> the Archive Pass -> the Stacks (Ambry) -> the
 Reading Room (lamps east, south, west, north) -> the Gallery (catalogue chain:
 Codex -> Lost Works -> the Moon -> fourth case from the west) -> the Index
 Engine -> the Codex and Corvane's dispatch -> Solenne.
-**Revelation**: the Clockwrights set a Warden in the Clock; five lanterns wind
-it and it turns their light to tides and seasons; unwound, it hungers and will
-take light from lamps, stars and the living. Corvane wants it starved; Hob is
-held at Fort Corvane.
+**Revelation**: the Clockwrights set a Warden in the Clock; five great lanterns
+wind it and every keeper's lamp carries their light down to it (the chain); it
+turns that light to tides and seasons; unwound, it hungers and will take light
+from lamps, stars and the living. Corvane wants it starved. Corvane's dispatch in
+the Codex is the one place Ch4 says Hob is held at Fort Corvane. Hob's long letter
+(the blue flame was the Clock already hungry; the Admiral "afraid of the right
+thing") is handed to Mira by Solenne at the end; the Lost Works holds only his
+short note and his blade.
 **Songs**: veil (F major waltz), archive (A minor ticking ostinato).
 
 > Chapters 5-8 below are the original outline. The detailed plan that
@@ -185,7 +218,7 @@ held at Fort Corvane.
 > decisions) is [PLAN_CH5-8.md](PLAN_CH5-8.md); update this list from it as
 > each chapter is built.
 
-## Chapter 5 — Fort Corvane (Lv 18-21, ~70 min)
+## Chapter 5 — Fort Corvane (Lv 20-24, ~75 min; see PLAN_CH5-8.md)
 Maps: fort_gate, fort_yard, fort_barracks, fort_cells, fort_keep.
 Events: captured on approach; Tamsin frees them, disillusioned. Rescue Hob from
 the cells; Commodore Vash boss. Corvane's plan revealed by his journal. Hob is

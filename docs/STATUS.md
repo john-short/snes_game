@@ -153,13 +153,13 @@ that reviewers should look at. It is a work in progress, not a final report.
   west (the Moon), which swings open; the Index Engine; the Codex (the Warden
   is wound by five lanterns and, unwound, will feed on living light) and
   Corvane's dispatch; Solenne's farewell and a temporary "End of Chapter 4".
-- Pell joins at level 14 (`JOIN_LEVEL`; Tamsin moved to 18) with an Ash Rod and
+- Pell joins at level 16 (`JOIN_LEVEL`; Tamsin's is 20) with an Ash Rod and
   a Scholar Robe. Shops `veil` (apothecary stall) and `veil_arms` (outfitter).
 - Enemies hand-composed (tools/art/painted_ch4.py): Inkling, Book Moth,
   Proctor, Brass Owl (a key in its back), Folio Golem (a reading lamp in its
   chest), the Index Engine (a cabinet of drawers with an open chest of gears
   and a lamp-glass eye); Proctor-General Ambry is a crimson recolour of the
-  Proctor. Ambry's fight is a three-body boss formation.
+  Proctor. Ambry's fight is Ambry plus one Proctor (was two; trimmed after story revision 1 found it a coin flip).
 - Songs: veil (F major waltz: reed over harp arpeggios, pizzicato, strings,
   marimba answers in the minor section), archive (A minor: ticking marimba
   ostinato, woodblock, string bed, a flute that loses its place, cello).
@@ -176,8 +176,8 @@ that reviewers should look at. It is a work in progress, not a final report.
   `archive_pulp` off the Stacks (the pulping engine, the condemnation ledger
   that lists the Keepers' Lamp Tables, a guarded fight `pulpers`, a lamp,
   Prism Staff, Starwater) and `archive_lost` off the Gallery (dark, quiet:
-  Hob's letter to Mira about the lamps, the Clock and Fort Corvane; his
-  Keeper Blade). Pell joins at L16 (Tamsin's JOIN_LEVEL moved to 20). Songs
+  Hob's short note to Mira and his Keeper Blade; since story revision 1 the
+  long letter is handed over by Solenne at the end). Pell joins at L16 (Tamsin's JOIN_LEVEL moved to 20). Songs
   archive and veil have B/C sections.
 - `tools/emu/play_ch4.py` continues from the end of Chapter 3 (the south end
   of the pilgrim road). It walks the road, meets Pell, and plays the archive
@@ -218,6 +218,44 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Still open from the review: the Bellwraith is small for a boss; the Bilge
   Queen's mast stump; enemies face the camera (m8); the inn has no quieter
   arrangement (m6, done after: `inn` song); play_ch2 still grinds before the Halvard (m5).
+
+## Story revision round 1 (review docs/reviews/story-r1.md)
+All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.md 3.1.
+- C1 timeline: one day ledger (CONTENT.md "Day ledger", and a header comment in each .evt). The sea drains over three
+  nights. Mira sleeps in Gallow on day 1 (Osk: "we go at first light"); Teo went in "at first light"; Hob crosses the
+  Mawline night 1, reaches the abbey day 2, Veil night 3, and is taken that night; Pell and the canalman say "two nights
+  ago"; the pilgrim says "yesterday, or the day before"; the Proctors were filed "the night the lanterns failed";
+  Mira reaches Veil "at dusk on the second day". The Abbess was in the water "a day and a night".
+- C2 one rule: the five great towers wind the Clock; every keeper's lamp is a link in the chain (Codex, Solenne).
+  Hob's letter no longer states a rule; Pell's pages are half a bell score (the Abbess's other half) instead.
+- C3 the Mawline: Hob crossed with a Varrin chart from Mira's dresser (now missing); his chalk lantern is on the
+  cairn; Osk: "Who sold a keeper our road?". Tidewives and the Gallow man paid Varrin a coin to be walked over.
+- C4 the daybook: the night every lamp went dark at once; the nave; "Lady forgive me"; marines chained the doors by
+  morning; Osk's crypt line no longer says three hundred years.
+- C5 who capped the lamps: the inspectors' flame guards (Hob's logbook 3rd night, the journal, the daybook, the altar
+  lamp, Ada's "little boats"). The lieutenant flinches at "Brindle" and, per Pell, led the marines at Veil.
+- M1 Mira: the pin and the memorial stone (Liss Tolle, Rime Light), Rhee's line, "never let me past the lamp-room
+  door", the song she can't finish (Halvard), "the keeper now" (Durrow), ringing the bells against everyone's word,
+  the Abbess's verse and her promise, "a keeper gives her light; this thing takes it", Hob's letter from Solenne.
+- M2 documents into scenes: Teo tells the manifest (the cabin ledger now has the page torn out); Solenne hands over
+  Hob's letter and says what she thinks of it.
+- M3: Fort Corvane is named once in Ch4 (the dispatch); Ambry says "the Admiral's guest"; Osk no longer repeats
+  "The Admiral himself".
+- M4 Corvane on screen: a scene in Durrow's office after Teo's rescue (Corvane + the lieutenant, spawned).
+  **Map change wanted**: the plan stages it on Gallow's quay with his launch on runners and the confiscated lamps;
+  that needs a launch prop and actor positions in tools/maps/ch2.py (owned by the graphics thread), so it is in the
+  office for now.
+- M5 Osk: answers Bessa ("Don't like not knowing"); "My elders took that coin" in the crypt; Wren's Varrin ferry.
+- Minors: m2 "forty years" trimmed; m3 who calls Mira what; m4 "Father" only; m5 style sheet in CONTENT.md; m6 the
+  filed Proctors climb out of the Engine; m7 the pilgrim sailed over the road; m8 the journal says Mawline; m9 Corin
+  says the harbour lanterns were dragged off; m10 the journal follows the hum, not bells; m11 no "Tuesday"; m12 the
+  Abbess's death and promise. New text has no mid-sentence box breaks.
+- Title: "An entirely AI-generated game. / Made by Claude (Anthropic)" under Press Start (DESIGN 6b). It sits on the
+  rocks in the art; an outlined VWF version would read better (art pass).
+- Still open: m1 the "End of Chapter 4" placeholder (until Ch5 links); M8 party talk (needs an engine command);
+  the review's longer split boxes in old text (m13).
+- Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
+  when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. The Index Engine lost once at full L20 after the audio merge (RNG drift), so it is softened to HP 3.9x, atk 1.0, and its phase 2 attacks more and Prism-Rays less; it now wins with 191/257, 355/355, 144/182 left. Last run Ch4 L16 -> L20, 30 fights, Index Engine at L20. balance.py rates the Engine far harder (20%) than the emulator does; trust the emulator.
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):
@@ -294,8 +332,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   road with Veil on the horizon), gallow (the quay, ships keeled over in the basin), veil (Lantern Square at dusk).
 - Each uses 3 sub-palettes (5-7), up to 639 tiles, all 224 lines (fixes the wrap below y=160), an HDMA sky
   gradient and per-line parallax. ROM grew to 4 MB; backdrops live in `$C0+`.
-- `gallow_quiet` and `veil_quiet` encounter groups exist, but the `gallow` and `veil` maps still say
-  `ENC_NONE` (beach backdrop): set `encounters='gallow_quiet'` / `'veil_quiet'` in tools/maps/ch2.py and ch4.py.
+- The `gallow` and `veil` maps use the `gallow_quiet` / `veil_quiet` groups (no random fights; scripted fights there get the port and Veil backdrops).
 - Still to do: the Chapter 5-8 backdrops (fort, ember, frost, gale, mire, glass, seabed, clock) are the old
   one-palette pictures, extended to 224 lines; backdrop animation (drips, candles, kelp) is not done; boss
   rooms share their area's backdrop.

@@ -14,7 +14,25 @@ from ch1 import interior  # noqa: E402
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
 from pixel import value_noise  # noqa: E402
 
-MUDS = ('mud', 'mud_b', 'mud_c', 'mud_flat')
+MUDS = ('mud', 'mud_b', 'mud_c', 'mud_flat') + tuple(f'mud{v}{qx}{qy}' for v in range(4) for qx in range(2)
+                                                     for qy in range(2) if (v, qx, qy) != (0, 0, 0))
+
+
+def mud_pattern(m, seed=5):
+    """Lay the seabed ground as 2x2-cell blocks of the 32-px mud texture, each
+    block one of its four flips (by noise), so cracks cross cell edges and no
+    16- or 32-px period shows. Call last, after everything else is placed."""
+    nz = value_noise(m.w // 2 + 2, m.h // 2 + 2, 2, seed=seed, wrap=False)
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.get(x, y) in MUDS:
+                v = int(nz[y // 2][x // 2] * 4.0) % 4
+                qx, qy = x % 2, y % 2
+                m.set(x, y, 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}')
+
+
+def even(v):
+    return v & ~1
 
 # where the flats connect to other maps (used by ch2 maps and scripts)
 FLATS_FROM_CAVE = (9, 14)          # below Gull Cave's mouth
@@ -153,28 +171,30 @@ def flats():
     m.reach_open = [(x, MAWLINE_Y) for x in MAWLINE_X]          # opened by f_mawline
     # ---- tide pools, salt pans, wet sand ----
     # ---- painted stamps: rock islets and tide pools (tools/art/stamps.py) ----
-    for nm, (x, y) in (('islet_a', (24, 24)), ('islet_b', (47, 20)), ('islet_b', (13, 42)), ('islet_a', (59, 42)),
+    for nm, (x, y) in (('islet_a', (24, 24)), ('islet_b', (47, 20)), ('islet_b', (13, 42)), ('islet_c', (59, 42)),
                        ('islet_b', (61, 24))):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, x - w // 2, y - h // 2)
-    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_b', (14, 21)), ('salt_a', (42, 27)), ('salt_b', (57, 47)),
+        pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
+    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_b', (14, 21)), ('salt_a', (47, 28)), ('salt_b', (57, 47)),
                        ('wetp_a', (19, 34)), ('wetp_b', (9, 30)), ('wetp_a', (24, 52)), ('wetp_b', (35, 33))):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, x - w // 2, y - h // 2)
-    for nm, (x, y) in (('pond_a', (16, 31)), ('pond_b', (32, 28)), ('pond_a', (54, 31)), ('pond_b', (20, 50)),
+        pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
+    for nm, (x, y) in (('pond_a', (16, 31)), ('pond_b', (32, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
                        ('pond_b', (63, 50)), ('pond_a', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
         w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, x - w // 2, y - h // 2)
+        pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
 
     # ---- the trail: cave mouth -> Gallow steps, branching south to the hollow ----
     TR = MUDS + ('wet', 'salt', 'kelp')
-    m.curve([(cx, cy + 1), (cx + 1, 17), (16, 19), (26, 18), (37, 16.5), (46, 14), (55, 14.5), (gx, gy + 1)],
-            'trail', 2.1, on=TR)
-    m.curve([(37, 17), (39, 23), (37.5, 30), (38.5, 36)], 'trail', 2.1, on=TR)
+    # straight and 45-degree runs only (2x2 brush): every edge is a straight run or a clean diagonal
+    m.runs((cx, cy), [(3, 0, 1), (2, 1, 1), (4, 1, 0), (2, 1, -1), (9, 1, 0), (2, 1, -1), (9, 1, 0), (2, 1, 1),
+                      (6, 1, 0), (3, 1, -1), (8, 1, 0), (2, 1, -1), (3, 1, 0)], 'trail', on=TR)
+    m.runs((36, 16), [(3, 0, 1), (2, 1, 1), (5, 0, 1), (2, -1, 1), (8, 0, 1)], 'trail', on=TR)
+    m.runs((gx - 1, gy + 1), [(3, 0, 1)], 'trail', on=TR)
 
     # ---- landmarks ----
     pic(m, 'whale', 24, 34)
-    pic(m, 'smack', 50, 24)
+    pic(m, 'smack', 31, 5)
     pic(m, 'smack', 13, 46)
     pic(m, 'buoy', 30, 15)                               # beside the trail: the dead lantern buoy
 
@@ -185,7 +205,7 @@ def flats():
             for xx in range(x - 1, x + w + 1):
                 d = ((xx - x - w / 2 + 0.5) / (w / 2 + 0.5)) ** 2 + ((yy - y - h / 2 + 0.5) / (h / 2 + 0.5)) ** 2
                 if m.get(xx, yy) in MUDS and rnd.random() < 0.85 - 0.7 * d:
-                    m.set(xx, yy, 'kelp')
+                    m.set(xx, yy, rnd.choice(('kelp', 'kelp_b', 'kelp_c')))
     scatter(m, rnd, ('coral', 'staghorn', 'seafan', 'anemone'), 30, 6, 4, 60, 32)
     scatter(m, rnd, ('boulder', 'spire', 'boulder'), 14, 6, 4, 62, 34)
     scatter(m, rnd, ('shells', 'fishbones', 'shells'), 34, 6, 4, 62, 50, clear=0)
@@ -236,6 +256,7 @@ def flats():
     m.warp(wx, wy - 1, 'wreck_1', 10, 26, 'up')
     m.warp(wx + 1, wy - 1, 'wreck_1', 10, 26, 'up')
     m.init = 'f_init'
+    mud_pattern(m)
     m.write()
 
 
@@ -250,7 +271,7 @@ def gout(name):
 
 def gallow():
     rnd = random.Random(31)
-    m = Map('gallow', 'port', 48, 38, 'quay', music='SONG_PORT', title='Port Gallow', flags='save')
+    m = Map('gallow', 'port', 48, 38, 'quay', music='SONG_PORT', encounters='gallow_quiet', title='Port Gallow', flags='save')
     nz = value_noise(m.w, m.h, 4, seed=5, wrap=False)
     for y in range(m.h):                                  # worn and mossy paving in patches
         for x in range(m.w):

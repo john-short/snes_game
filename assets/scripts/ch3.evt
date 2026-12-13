@@ -2,12 +2,18 @@
 # house and scriptorium, the four bells, the crypt, the ossuary, the vault.
 # Maps: tools/maps/ch3.py. Story beats and the chronology: docs/CONTENT.md (Chapter 3).
 #
-# Chronology (keep to it): the town below the abbey drowned 300 years ago; the
-# abbey on its rock stood, reachable only by boat. A month ago Admiralty boats
-# (Varrin crews) brought crates to its crypt under a writ the Abbess signed.
-# Day 0 night: Brindle's lamp is capped, the sea drains. Day 1: Hob leaves
-# before dawn and walks straight here, arriving that night; Mira goes by Gull
-# Cave and Gallow. Day 3 morning: Mira and Osk climb the rock.
+# Chronology (keep to it; the whole day ledger is in docs/CONTENT.md): the
+# town below the abbey drowned 300 years ago; the abbey on its rock stood,
+# reachable only by boat. A month ago Admiralty boats (Varrin crews) brought
+# crates of Clockwright snuffers to its crypt under a writ the Abbess signed;
+# in the week of the blue flame the inspectors took them out again as "flame
+# guards". Night 0: every guard on the sea snaps shut at once (the altar lamp
+# too); marines chain the doors. Day 1: Hob leaves Brindle; night 1 he crosses
+# the Mawline by the Varrin stones. Day 2: Hob reaches the abbey; the Abbess
+# takes him in. Day 3, before dawn: she takes him down, the bells ring wrong,
+# she sends him out by the sea-gate and lets the water up behind him; Mira and
+# Osk climb the rock at first light. Day 4: the Abbess dies; the party sets out
+# up the pilgrim road (ch4.evt).
 
 # ===========================================================================
 # The precinct court: the Tidewife camp
@@ -17,7 +23,7 @@ script c_init
   ifnot ABBESS_DEAD -> done
   fadein
   text "The Tidewives have let their fire burn down. Word came up out of the crypt before Mira did: the Abbess is gone."
-  text "Mother Sallow: She went down to quiet the bell, and she quieted it. Two days and nights in the black water, singing."
+  text "Mother Sallow: She went down to quiet the bell, and she quieted it. A day and a night in the black water, singing."
   text "Mother Sallow: I told my sisters the sea was resting. That the lights had kept it chained, and now it was free."
   text "Mother Sallow: But the Abbess didn't go down there to free anything. She went down to keep something shut."
   text "Mira: She let the Admiralty store those caps in her crypt. Then she found out what they were for, and she tried to make it right."
@@ -52,10 +58,10 @@ script c_sallow
   if MET_SALLOW -> again
   setflag MET_SALLOW
   text "A tall woman in a grey hood rises from the fire. Her hands are stained green to the wrist with kelp dye."
-  text "Mother Sallow: Welcome, walkers. You've come across the sea bed on your own feet, as no one has in all of history. Doesn't it feel like a gift?"
+  text "Mother Sallow: Welcome, walkers. You've come across the seabed on your own feet, without a Varrin's hand. Doesn't it feel like a gift?"
   text "Mira: It feels like the end of the world. I'm looking for my father. Hob Tolle, the keeper of Brindle light."
-  text "Mother Sallow: The keeper. Yes. He came up the rock two nights ago, wild-eyed, talking about bells and clocks."
-  text "Mother Sallow: Our Abbess listened to him. She took him inside, and before dawn the bells rang wrong, and she has not come out."
+  text "Mother Sallow: The keeper. Yes. He came up the rock yesterday, wild-eyed, talking about bells and clocks."
+  text "Mother Sallow: Our Abbess listened to him. She took him inside, and before dawn today the bells rang wrong, and she has not come out."
   text "Mother Sallow: The great doors are chained. Not by us. The cloister gate is open, to the east of the front, but my sisters who went in after her came running."
   text "Mother Sallow: If you go in, walker, go gently. Something in there is grieving."
   end
@@ -76,8 +82,9 @@ script c_wren
   if MET_WREN -> again
   setflag MET_WREN
   text "Sister Wren: Mira? Mira Tolle! Oh, child, you walked all this way?"
-  text "Sister Wren: Mother Sallow called every Tidewife out here when the sea went. I came straight across the sand from Brindle. You must have gone round by Gallow."
-  text "Sister Wren: The sisters here say your father came in at night, so tired. He kept saying the abbey bells answer the Clock, the Clock under the sea."
+  text "Sister Wren: Mother Sallow called every Tidewife out here when the sea went. Some Varrin took us over the Mawline on their old stones, a coin each. Your Osk's cousins, I'd wager."
+  text "Osk: ...A coin each. My people will sell anything this month."
+  text "Sister Wren: The sisters here say your father came up yesterday, so tired. He kept saying the abbey bells answer the Clock, the Clock under the sea."
   text "Sister Wren: The Abbess was the only one who didn't laugh. She kept the old bell music in her scriptorium, from before the town drowned."
   text "Sister Wren: I told you the sea had gone home to rest. I think now I was wrong. I think it was taken."
   end
@@ -128,7 +135,7 @@ script c_sister2
   end
 
 script c_pilgrim
-  text "Gallow Man: I walked out from Gallow to see it with my own eyes. My grandfather fished over the roofs of that drowned town down there."
+  text "Gallow Man: I paid a Varrin two coins to walk me over the Mawline, just to see it with my own eyes. My grandfather fished over the roofs of that drowned town down there."
   text "Gallow Man: Thought I'd pray for the tide to come back. These women keep telling me not to."
   end
 
@@ -183,8 +190,10 @@ script cl_journal
   setflag READ_JOURNAL
   text "The Abbess's daybook lies open on her lectern, pages fat with damp. The last entries are in a small, sharp hand."
   text "\"A month gone, Admiralty boats came with a writ: famine stores, to be kept dry in our crypt against a hard winter. They paid the abbey well. I gave them the key.\""
-  text "\"I did not look in the crates until the lamps on the coast began to go dark, one each night. Iron caps. A thousand of them. God forgive me.\""
-  text "\"I went to the crypt to stop it, and found they had capped even the altar lamp, the last light that kept the ringers quiet. Then they chained my doors.\""
+  text "\"In the week of the blue flame their inspectors came back for half the crates.\pOne fitted a guard to our altar lamp, 'against the weather'. I thanked him.\""
+  text "\"On the night every lamp on the sea went dark at once, I went down to the nave. The guard had shut over our altar lamp like a jaw.\""
+  text "\"That lamp was the last light that kept the ringers quiet. Then I looked in the crates: iron snuffers. A thousand left. Lady forgive me.\""
+  text "\"By morning there were marines on the rock, and they chained my doors.\""
   text "\"The keeper of Brindle has come. He says the bells were never for prayer: they keep time with the Clock below the sea. I believe him. I will take him down.\""
   text "\"Ilse, Abbess.\""
   text "Mira: She signed for them... and then she tried to undo it."
@@ -207,7 +216,7 @@ no:
 script ch_writ
   text "Pinned to the desk: a writ on heavy paper, with a red wax seal."
   text "\"By the Admiralty of the Lantern Sea: stores to be held under seal in the crypt of the Abbey of the Rock. Not to be opened. By order, Admiral Corvane.\""
-  text "Osk: Corvane. The Admiral himself."
+  text "Osk: Corvane. Our sad friend from Durrow's office."
   end
 
 # ===========================================================================
@@ -257,7 +266,7 @@ script rf_novice
   text "Novice Ama: She took the keeper down to the crypt, and then the water came up the stairs and the singing started."
   text "Mira: Can we ring the bells? Is there a way up to the belfry?"
   text "Novice Ama: The belfry's locked. The precentor kept the key in the scriptorium, above the chapter house. But the monks are up there. The drowned ones."
-  text "Novice Ama: Here. Take these. I've been eating nothing but salt fish for two days."
+  text "Novice Ama: Here. Take these. I've eaten nothing but salt fish since the bells went wrong."
   give tonic 3
   sfx chest
   text "Received 3 Tonics."
@@ -303,8 +312,8 @@ script n_missal
   end
 
 script n_altar
-  text "The altar lamp is gilt and beautiful, and someone has jammed an iron cap down over its wick."
-  text "A red wax seal on the cap bears a fouled anchor."
+  text "The altar lamp is gilt and beautiful.\pAn iron cap has snapped shut over its wick, out of a guard clamped to the burner."
+  text "A red wax seal on the cap bears a fouled anchor. Nobody's hand is on it. It closed by itself."
   text "Osk: They capped a lamp in a church on a rock in the sea. Who were they afraid would see it?"
   end
 
@@ -340,6 +349,12 @@ script b_plaque
 script b_great
   if CRYPT_DRAINED -> done
   text "The largest bell, as wide as a cart and green with age."
+  if BELL_RESOLVE -> ring
+  setflag BELL_RESOLVE
+  text "Osk: The acolytes said no one rings. The Abbess's own sisters ran from this tower. You're sure?"
+  text "Mira: Don't follow. No one rings. Go back. I've been told to stay out of towers my whole life, Osk."
+  text "Mira: The Abbess is down there holding something shut on her own. I'm not leaving her to it. Pull the rope."
+ring:
   ask "Ring it?"
   choice -> no
   text "Osk hauls on the rope with his whole weight."
@@ -457,6 +472,7 @@ script k_snuffers
   text "Osk: I pulled an oar on one of those boats. I thought it was powder, or a tax dodge. I never looked inside."
   text "Mira: You didn't know."
   text "Osk: I didn't ask. That's not the same thing."
+  text "Osk: My elders took that coin. And then they packed up the boats and went inland. I want to know what else they took."
   end
 again:
   text "Iron snuffers by the hundred, sealed with the fouled anchor."
@@ -487,7 +503,7 @@ done:
 script k_wraith
   if WRAITH_DEAD -> done
   text "The Old Mother, the abbey's first great bell, lies cracked on her side in the vault. An old woman in grey sits against her, singing in a cracked, tiny voice."
-  text "Abbess Ilse: ...No. No, don't come closer. Child, go back. I can't hold them any longer..."
+  text "Abbess Ilse: ...No. No, don't come closer. Go back, girl. I can't hold them any longer..."
   sfx rumble
   shake 30
   text "Cold rolls out of the bell's mouth like fog. Something rises from it: robes of drowned cloth, a face of nothing, and the bell's own bronze worn over it like a hood."
@@ -509,11 +525,16 @@ script k_abbess
   text "Mira: You're Ilse. The Abbess. My father, Hob Tolle, was he with you?"
   text "Abbess Ilse: Your father... a good man, and a stubborn one. I sent him out through the sea-gate before I let the water up behind him, to keep them from following."
   text "Abbess Ilse: He took the bell scores. The music the Clock was tuned to. Only half of it is here. The Academy at Veil keeps the other half."
-  text "Abbess Ilse: I gave them my key, child. I didn't look. Tell your father... I'm sorry. And tell them..."
-  text "Abbess Ilse: Veil remembers... what the bells forgot."
+  text "Abbess Ilse: I gave them my key, keeper's girl. I didn't look. Tell your father... I'm sorry."
+  text "Mira: I'll tell him. I promise."
+  text "Abbess Ilse: The song I sang them... your father's song. Every keeper knows it. Did he teach you?"
+  text "Mira: He said I'd learn it when the lamp was mine."
+  text "Abbess Ilse: Then it's yours now. Listen. This is the verse that holds them."
+  text "Her voice is almost nothing. Mira bends close and learns it, line by line: \"Hold fast the light, and let it go; the sea comes home to those who know.\""
+  text "Abbess Ilse: Good. Veil remembers... what the bells forgot."
   text "Her hands go still on the bell."
-  text "Mira: ..."
-  text "Osk: She held them two days, on her own, in the dark. Rest easy, Abbess."
+  text "Mira: Rest now, Abbess. I'll carry your message. And I'll keep the verse."
+  text "Osk: She held them a day and a night, on her own, in the dark."
   setflag ABBESS_DEAD
   fadeout
   warp abbey_court 20 23 up
@@ -537,6 +558,6 @@ script k_crypt
   sfx rumble
   drain 34 2
   flood off
-  text "Osk: ...Everything down here's been underwater for three hundred years. And somebody stored crates in it."
+  text "Osk: A day under black water, and that smell is still tar and lead. Whatever's stored down here, somebody sealed it to keep."
 done:
   end

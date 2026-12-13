@@ -1,8 +1,20 @@
+# Chapter 4: the pilgrim road, Veil, the Archive Tower.
+# Day ledger (keep to it; the whole ledger is in docs/CONTENT.md):
+# Day 3: Hob leaves the abbey by the sea-gate before dawn, walks the pilgrim
+# road all day (the old pilgrim sees him near sundown), reaches Veil after
+# dark, wakes Solenne, gets as far as the Lost Works, leaves Mira a note and
+# Solenne a letter, and is taken on the Academy steps that night by marines
+# led by the lieutenant from Gallow. The night the lamps died (night 0) the
+# Index Engine went strange and filed two Proctors.
+# Day 4: the party leaves the abbey after noon and camps on the road.
+# Day 5: they reach Veil at dusk; Pell joins; the Archive that night.
+# Day 6: dawn in Solenne's study. Ch5 starts the night of day 6.
+
 # ---- the pilgrim road: from the abbey's sea-gate north to Veil ----
 script pr_init
   if ROAD_SEEN -> done
   setflag ROAD_SEEN
-  text "Beyond the sea-gate the old pilgrim road runs north under the dry sea: a causeway of fitted stones on drowned piers, three hundred years under water."
+  text "Beyond the sea-gate the old pilgrim road runs north across the dry seabed.\pIt is a causeway of fitted stones on drowned piers, three hundred years under water."
   text "Where the piers have sunk, the stones are gone, and the road is only mud."
   text "Osk: Stay on the stones where you can. Things live down here that didn't, a month ago."
 done:
@@ -13,7 +25,7 @@ script pr_mile1
   if MILE1 -> seen
   setflag MILE1
   text "Under the carving, fresh in white chalk: a little lantern, and an arrow pointing north."
-  text "Mira: That's Dad's mark. He chalked it on the lighthouse stair so I'd know he'd been up to trim the lamp."
+  text "Mira: Father's mark, like on the Mawline cairn. He chalks it on the lighthouse stair so I'll know he's been up to trim the lamp."
   text "Osk: Then he came this way. And he wanted somebody to know it."
   end
 seen:
@@ -40,10 +52,10 @@ script pr_shelter_stone
 script pr_pilgrim
   if PILGRIM_MET -> again
   setflag PILGRIM_MET
-  text "Old Pilgrim: Visitors! Sit, sit. I've walked this road every spring for fifty years, and every spring it was under twenty fathoms of water."
+  text "Old Pilgrim: Visitors! Sit, sit. I've sailed over this road every spring for fifty years, and said a prayer for the pilgrims under it. Now I'm walking it."
   text "Old Pilgrim: The old songs say the road was dry once before, and the drowned pilgrims walked it. I didn't believe that till this week."
   text "Mira: Have you seen a man come through? Grey beard, a lamp case on his back."
-  text "Old Pilgrim: Two nights ago. In a terrible hurry, and polite about it. He asked the way to the Academy and gave me his last biscuit."
+  text "Old Pilgrim: Yesterday, or the day before, near sundown. The days run together out here. In a terrible hurry, and polite about it. He asked the way to the Academy and gave me his last biscuit."
   text "Old Pilgrim: Then those grey shapes came up out of the mud behind him, and he ran. Faster than a man his age has any right to."
   text "Osk: Grey shapes?"
   text "Old Pilgrim: The drowned. They walk the road again, now it's dry. Keep a light about you, and keep moving."
@@ -63,13 +75,13 @@ script v_init
   setflag VEIL_SEEN
   setflag PELL_MET
   fadein
-  text "At dusk the pilgrim road climbs out of the mud, up a flight of weed-black steps, onto Veil."
+  text "At dusk on the second day the pilgrim road climbs out of the mud, up a flight of weed-black steps, onto Veil."
   text "Veil, the island of scholars: marble terraces, blue slate roofs, and over all of it the gilded dome of the Academy, catching the last of the light."
   text "Osk: Never been up here. Varrin aren't welcome where people read for a living."
   text "Mira: The Abbess said Veil remembers what the bells forgot. If anyone here knows where my father went..."
   spawn 13 pell 23 34 down
   move 13 down4
-  text "A boy comes pelting down the Sea Lane with an armful of loose pages, his green Academy robe flapping round his knees."
+  text "A boy comes pelting down the harbour steps with an armful of loose pages. His green Academy robe flaps round his knees."
   move 13 down
   text "Boy: Sorry, sorry, sorry! Oh no. You're not Proctors, are you? Please say you're not Proctors."
   text "Mira: We only just got here."
@@ -136,7 +148,7 @@ script v_house
   end
 
 script v_signpost
-  text "North: the Lantern Square and the Academy. West: the Lamplighter's Rest. South: the Sea Road, to the Abbey."
+  text "North: the Lantern Square and the Academy. West: the Lamplighter's Rest. South: the pilgrim road, to the abbey."
   end
 
 script v_canal
@@ -144,7 +156,7 @@ script v_canal
   end
 
 script v_scholar
-  text "Old scholar: Forty years I measured the tides of this island. Forty years! And now there's nothing to measure. I may have to take up a hobby."
+  text "Old scholar: Thirty-one years I measured the tides of this island. Thirty-one years! And now there's nothing to measure. I may have to take up a hobby."
   if CODEX_READ -> after
   text "Old scholar: They've closed the Academy, did you hear? Proctors on the doors. Proctors in the Archive. Since when do we need guards for books?"
   end
@@ -186,7 +198,7 @@ after:
 
 script v_canalman
   text "Canalman: I've worked the locks on this canal for thirty years. Now I sit and watch the mud dry. It's a slow sort of show."
-  text "Canalman: Marines came through four days ago with a man in irons. Big fellow, grey beard. They took him down the Sea Road, then north."
+  text "Canalman: Marines came through two nights ago with a man in irons. Big fellow, grey beard. Marched him down to the old quay."
   ifnot PELL_JOINED -> done
   text "Mira: That was my father."
   text "Canalman: Then I'm sorry, miss. He didn't look broken. He looked like he was thinking."
@@ -198,7 +210,7 @@ script v_child
   end
 
 script v_quay
-  text "Fishwife: You walked the Sea Road from the Abbey? On foot? Lady of the Tides. My granny drowned out there."
+  text "Fishwife: You walked the pilgrim road from the abbey? On foot? Lady of the Tides. My granny drowned out there."
   text "Fishwife: The marines' ships are all on their sides in the mud, like ours. But they march now. North, to the fort on the Shoals."
   end
 
@@ -237,11 +249,14 @@ script vi_init
   text "Pell: Pell Quine. Second-year, Faculty of Natural Philosophy. Former second-year, probably."
   text "Mira: Mira Tolle. This is Osk. Why are they hunting you?"
   text "Pell: Because I read the wrong book. The Proctor-General has orders to burn everything in the Archive about the Deep Clock. Orders with an Admiralty seal on them."
-  text "Mira: The Deep Clock. My father wrote about it. 'The Abbey bells answer the Clock.' He went looking for it."
-  text "Pell: Your father... Tolle. Keeper Tolle, of Brindle light? He was here! Four days ago. He came to see Archivist Solenne."
-  text "Pell: Marines took him away from the Academy steps. I saw it from the library window. I didn't do anything. I just watched."
+  text "Mira: The Deep Clock. My father wrote about it. 'The bells answer the Clock.' He went looking for it."
+  text "Pell: Your father... Tolle. Keeper Tolle, of Brindle light? He was here! Two nights ago. He came to see Archivist Solenne, in the middle of the night."
+  text "Pell: Marines took him away from the Academy steps. A young officer led them, a woman, and she wouldn't look at him once. I saw it from the library window."
+  text "Pell: I didn't do anything. I just watched."
   text "Mira: ...Where did they take him?"
-  text "Pell: I don't know. But these pages might help. They say the lanterns wind the Clock, the way a key winds a watch. Then they stop, halfway through a sentence."
+  text "Pell: I don't know. But look at these. Half a score for bells, Clockwright music, the oldest in the Archive. The Proctor-General was going to burn it."
+  text "Mira: Half? The Abbess said Father carried the other half out of the abbey. The music the Clock was tuned to."
+  text "Pell: Then your father has the rest of this. I would very much like to meet your father."
   text "Pell: The rest is in the Clockwright Codex, at the very top of the Archive Tower. Which the Proctors are sitting on."
   text "Pell: Archivist Solenne has the Archive Pass. Her study has a garden door at the east end of the Academy, past the square. I can get us in. If you'll have me."
   text "Pell: I know I don't look like much. But I'm not useless. Watch."
@@ -280,8 +295,17 @@ script vs_init
   text "Solenne: Forty years I've wondered what the Clockwrights wrote at the end. I almost wish I still were."
   text "Solenne: A Warden that eats light. And an Admiral who thinks he can starve it before it eats the rest of us."
   text "Mira: Is he right?"
-  text "Solenne: Half right, I expect. The worst people usually are. The Codex says the towers wind the Clock. It doesn't say what happens to the tides if it stops."
-  text "Solenne: Go to Fort Corvane. Get your father. He knew more than he told me, and I'd like a word."
+  text "Solenne: Half right, I expect. The worst people usually are.\pSolenne: The five towers wind the Clock, and every keeper's lamp carries their light down to it. What the tides do if it stops, the Codex doesn't say."
+  text "Solenne: One more thing, Miss Tolle. Your father left this with me the night they took him. Only if you reached the top of my tower, he said. He was very sure you would."
+  text "She takes a folded letter from under the tortoise paperweight and puts it into Mira's hands herself."
+  text "Hob's letter: Mira. If Solenne has given you this, you climbed her tower. I never doubted it. I only hoped you wouldn't have to."
+  text "Hob's letter: For five nights before the dark, my flame burned blue. I think that was the Clock, pulling at my light like a child at a sleeve. Hungry."
+  text "Hob's letter: I think the Admiral saw it too. He is afraid of the right thing, and doing the wrong thing about it."
+  text "Hob's letter: There are marines on the Academy steps tonight. Don't come after me."
+  text "Hob's letter: ...You will anyway. Then take a friend, and keep a lamp lit. Your father, Hob."
+  text "Solenne: He wrote 'Don't come.' He knew perfectly well you'd read that as an invitation."
+  text "Mira: He's spent my whole life telling me to stay out of the lamp room. And then he writes me this."
+  text "Solenne: Keepers are bad at saying things. They would rather tend a thing than say it. Go and get him, Miss Tolle. He knew more than he told me, and I'd like a word."
   text "Solenne: And take the boy. He's wasted on us."
   text "Pell: That's the nicest thing you've ever said to me."
   text "Solenne: Don't get used to it."
@@ -299,23 +323,23 @@ script vs_solenne
   text "Mira: My father is Hob Tolle. Pell says he came to see you."
   text "Solenne: He did. He asked me for the Clockwright Codex. I told him what I'll tell you. It's in the Index, at the top of the tower, and the Index is not safe."
   text "Solenne: A hundred years ago the Academy built an engine to keep the catalogue. Brass, lamp oil, and a thread of light from the Veil lantern to let it think."
-  text "Solenne: When the lanterns failed, it went strange. It shelves anything that moves. Two Proctors went up last week. They have been filed."
+  text "Solenne: The night the lanterns failed, it went strange. It shelves anything that moves. Two Proctors went up that night to see what the noise was. They have been filed."
   text "Osk: Filed."
   text "Solenne: I don't care to know where."
   text "Solenne: And Ambry, our Proctor-General, has his orders from the Admiralty: seal the tower and burn the Clockwright papers. He's down in the Stacks now with a box of matches and a clear conscience."
-  text "Solenne: Your father was taken before he reached the Codex. I'm sorry, child. I'm an old woman with a library card. I couldn't stop them."
+  text "Solenne: He came at midnight, half-drowned, and was taken before he reached the Codex. I'm sorry, Miss Tolle. I'm an old woman with a library card. I couldn't stop them."
   text "Solenne: But I can do this much."
   give archive_pass 1
   sfx chest
   text "Mira received the Archive Pass."
   setflag GOT_PASS
-  text "Solenne: The stair behind me goes up into the Stacks. Read the Codex. Then come and tell me what it says, because I have spent forty years wondering."
+  text "Solenne: The stair behind me goes up into the Stacks. Read the Codex. Then come and tell me what it says, because I have wondered about it since I was younger than Pell."
   end
 again:
   text "Solenne: The stair is behind me. The Stacks, the Reading Room, the Gallery, then the Index. Mind the Engine. It is very tidy."
   end
 after:
-  text "Solenne: Go on, all of you. Fort Corvane lies north, on the Shoals. I'll keep the Codex safe. What is read is kept."
+  text "Solenne: Go on, all of you. The fort lies north, on the Shoals. I'll keep the Codex safe. What is read is kept."
   end
 
 script vs_desk
@@ -344,7 +368,7 @@ script a1_ambry
   text "Pell: Those are four-hundred-year-old tide tables! What's dangerous about tide tables?"
   text "Ambry: They describe a machine the Admiral would prefer no one wound. Hand over the pages, Quine, and your friends may leave."
   text "Mira: Where is my father? Hob Tolle. Your marines took him from the Academy steps."
-  text "Ambry: The keeper is the Admiral's guest at Fort Corvane. As you will be."
+  text "Ambry: The keeper is the Admiral's guest now. As you will be."
   battle ambry
   setflag AMBRY_FOUGHT
   text "Ambry: Enough. Enough! You have no idea what you're meddling with."
@@ -549,6 +573,10 @@ script x_engine
   shake 8
   text "The Engine shudders, spilling index cards like snow, and folds down into a heap of ticking brass. Its lamp eye dims to a coal."
   text "Index Engine: ...CATALOGUE... INCOMPLETE..."
+  text "Two drawers in the heap slide open. Two Proctors climb out, stiff, inky and furious."
+  text "Proctor: Q! It filed me under Q! For QUARRELSOME!"
+  text "Proctor: I was cross-referenced. Do you have any idea what that feels like?"
+  text "They limp off down the stair, still arguing about the alphabet."
   text "Beyond it, chained to a great lectern, lies an open book bound in sea-green leather."
 done:
   end
@@ -558,14 +586,16 @@ script x_ledger
   ifnot ENGINE_DEAD -> done
   text "The Clockwright Codex. The ink is sea-green and the hand is very small. Pell reads it aloud, slowly."
   text "'We have built the Clock beneath the sea to keep the tides, as a heart keeps the blood. We have set a Warden in it, a mind of brass and light, to tend its gears forever.'"
-  text "'The Warden is wound by light. Five lanterns on five towers feed it, and the Warden turns their light to time: the tide and the turning season, ebb and flood.'"
+  text "'The Warden is wound by light. Five great lanterns on five towers wind it, and it turns their light to time: the tide and the turning season.'"
+  text "'Each keeper's lamp on the sea is a link in the chain that carries their light down, as a rope carries the bell's pull.\pOne dark lamp weakens the chain. All dark at once, and the chain is cut.'"
   text "'Let the lanterns never fail. A Warden unwound does not stop. It hungers. It will take its light where it can find it: from the lamps of men, from the stars, from the living.'"
   text "Pell: ...From the living."
   text "Mira: Then the Admiral put the lights out on purpose. Knowing that. Why would anyone do that?"
+  text "Mira: A keeper gives her light away, every night, so the boats come home. This thing takes it."
   text "A folded paper is tucked between the pages: a dispatch, under a fouled-anchor seal."
   text "'To Proctor-General Ambry. The keeper Tolle is transferred to Fort Corvane for questioning. Seal the Archive. Let no one read the Codex. The Warden must starve. C.'"
-  text "Osk: C. Corvane. The Admiral himself."
-  text "Mira: Then that's where we're going. Fort Corvane. We get my father back, and the Admiral can explain himself to my face."
+  text "Osk: C. The sad man in Durrow's office. He looked right at you, Mira, and let you walk out."
+  text "Mira: He didn't know then what I'd find. Then that's where we're going. Fort Corvane. We get my father back, and the Admiral can explain himself to my face."
   text "Pell: Fort Corvane is on the Shoals. It's a fortress. Full of marines. With cannons. Lots of cannons."
   text "Osk: You coming or not, scholar?"
   text "Pell: ...Obviously I'm coming. Someone has to read the signs."
@@ -587,7 +617,7 @@ script ap_engine
 script ap_ledger
   if PULP_FOUGHT -> after
   text "A ledger lies open by the hopper: the condemnation list, in a clerk's round hand. Each line is a title, a date, and a Proctor's initials."
-  text "Mira: 'The Keepers' Lamp Tables, all editions. Condemned by order of the Admiralty.' Those are the tables Dad trims the lamps by."
+  text "Mira: 'The Keepers' Lamp Tables, all editions. Condemned by order of the Admiralty.' Those are the tables Father trims the lamps by."
   text "Pell: They're pulping the instructions for the lights. Why would anyone..."
   sfx rumble
   shake 20
@@ -605,25 +635,22 @@ after:
 # ---- the Lost Works (off the Orrery Gallery) ----
 script al_lamp
   text "A keeper's lamp, trimmed short and burning clean. A tally mark is cut into its base."
-  text "Mira: Dad's mark. He was here."
+  text "Mira: Father's mark. He was here."
   end
 
 script al_letter
   if HOB_LETTER -> again
   setflag HOB_LETTER
   music sorrow
-  text "On the desk, weighted with an inkwell: a folded paper, addressed in a square, careful hand. TO MIRA. WHEN SHE GETS HERE. SHE WILL."
-  text "Hob's letter: Mira. If you've found this, you followed the chalk, and you've got Solenne's trust or her temper. Either will do."
-  text "Hob's letter: The lamps aren't only lamps. Every keeper's light on the Lantern Sea winds the Clock under the water, and the Clock holds the sea in its bed."
-  text "Hob's letter: The Admiral knows it. His marines are capping the lights one by one. I don't yet know why he'd want the sea gone."
-  text "Hob's letter: There are marines on the Academy steps tonight. If they take me, it'll be to Fort Corvane. Don't come after me."
-  text "Hob's letter: ...You will anyway. Then take a friend, and my old blade from the chest, and keep a lamp lit. Your father, Hob."
+  text "On the desk, weighted with an inkwell: a scrap of paper in a square, careful hand. TO MIRA. WHEN SHE GETS HERE. SHE WILL."
+  text "Hob's note: You followed the chalk. Good. My old blade is in the chest. Take it."
+  text "Hob's note: The rest I've left with S. If they catch me up here, I'd rather the Proctors didn't read it. Keep a lamp lit. - H"
   text "Mira is quiet for a long moment."
   text "Osk: He sounds like you."
-  text "Mira: He knew they would catch him. Fort Corvane. So Ambry told the truth about that, at least."
-  text "Pell: The Admiralty fortress? With the cannons, and the marines, and the cannons? Right. Yes. Good. Fine."
+  text "Mira: He knew they would catch him. He came up here anyway."
+  text "Pell: I was at the window when they did. I could have shouted. ...Never mind. The chest."
   music archive
   end
 again:
-  text "Hob's letter: ...take a friend, and my old blade from the chest, and keep a lamp lit."
+  text "Hob's note: My old blade is in the chest. Take it. Keep a lamp lit."
   end
