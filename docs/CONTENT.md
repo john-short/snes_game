@@ -145,6 +145,11 @@ take light from lamps, stars and the living. Corvane wants it starved; Hob is
 held at Fort Corvane.
 **Songs**: veil (F major waltz), archive (A minor ticking ostinato).
 
+> Chapters 5-8 below are the original outline. The detailed plan that
+> replaces them (new levels, the towers tied to peoples, story canon
+> decisions) is [PLAN_CH5-8.md](PLAN_CH5-8.md); update this list from it as
+> each chapter is built.
+
 ## Chapter 5 — Fort Corvane (Lv 18-21, ~70 min)
 Maps: fort_gate, fort_yard, fort_barracks, fort_cells, fort_keep.
 Events: captured on approach; Tamsin frees them, disillusioned. Rescue Hob from
