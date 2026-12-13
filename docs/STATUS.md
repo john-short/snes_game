@@ -439,6 +439,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   pond_c, salt_a, damp_a, damp_b). Cloud shadows are a few wide flat cumulus shapes (up to ~210x58 px) with a
   smooth lobed rim instead of a per-row random one (clouds.py). 16 tiles freed (trench's unused diagonal cases),
   seabed 1008/1024; Flats 483/512 metatiles.
+- Art r9 Flats: shape variants without tiles or metatiles (`ch2.SPLICE`: a stamp re-laid from its own columns and
+  rows, repeated or left out, e.g. `salt_a:long`): salt pans in four outlines, pools, damp and islets in two or
+  three. Hollow ring end caps: the 2:1 rim starts one row higher so the grass at the gap comes to a point, and the
+  east face ends in a short 1:2 run that tapers into the plateau's straight side instead of a vertical seam
+  (ring widened to x 60, islet and pool moved east). Open: the ring's far (east/west) vertical edges show no face
+  (correct for a wall facing away, but read as thin); drifts are not on the Flats.
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.

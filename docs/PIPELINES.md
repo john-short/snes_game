@@ -66,7 +66,9 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    **Placing stamps on the Flats:** `ch2.stamp(m, name, x, y, hf, vf)` lays a painted stamp (mirrored with `~h`,
    upside down with `~v`, both = `name~v~h`; ts_seabed makes the `~v` metatiles for the stamps listed there),
    skipping its plain-mud cells, and refuses (returns False) if a painted cell would land off mud;
-   `stamp_near` tries nearby spots. Each new orientation of a stamp costs its cells in metatiles (a map holds 512),
+   `stamp_near` tries nearby spots. Shape variants cost nothing: `ch2.SPLICE[stamp][variant] = (cols, rows)` re-lays the
+   stamp's own cells (a column listed twice widens it, one left out narrows it; None keeps all), named
+   `'stamp:variant'`. Cut through the middle where the outline runs straight; seams in the crack ground show a little. Each new orientation of a stamp costs its cells in metatiles (a map holds 512),
    further copies in an orientation already used are free: ration orientations, don't give every stamp four.
    `patch_stamp(halo=tex, halo_w=px)` lays a fading ring of another ground round a patch (the salt pans' bleach).
    **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
