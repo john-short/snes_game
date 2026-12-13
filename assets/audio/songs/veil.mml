@@ -1,0 +1,54 @@
+#title Veil, City of Scholars
+; The city of Veil. F major, 3/4 waltz. A reed tune over harp arpeggios,
+; pizzicato bass and a soft string bed. A (16 bars, F major), then B
+; (16 bars, the D minor turn: the Academy's doors are shut), back to A.
+#tempo 104
+#echo 3 40 30
+#def HF f a > c f c < a
+#def HDM d f a > d < a f
+#def HBB < b- > d f b- f d
+#def HC c e g > c < g e
+#def HGM < g b- > d g d < b- >
+#def HAM < a > c e a e c
+#def HA < a > c+ e a e c+
+#ch 1
+@reed v84 p11 o5 l4 E1 V10,5
+r2.
+L
+o5 c f a | o5 g2 f4 | o5 d f b- | o5 a2. |
+o5 g b- o6 d | o6 c2 o5 b-4 | o5 a g f | o5 e2 c4 |
+o5 c f a | o6 c2 o5 a4 | o5 b- a g | o5 g2 b-4 |
+o5 a o6 c o5 a | o5 g e c | o5 f2. | r2. |
+o5 a o6 d f | o6 e2 d4 | o6 d c o5 b- | o5 a2 e4 |
+o5 f a o6 d | o6 d2 c4 | o5 b- a g | o5 a2. |
+o5 b- o6 d f | o6 e2 c4 | o6 e c o5 a | o5 d2. |
+o5 g b- o6 d | o6 c o5 b- g | o5 f2. | o5 e2 g4 |
+#ch 2
+@harp v58 p6 o4 l8 E1
+{HF}
+L
+{HF} {HF} {HBB} {HF} {HGM} {HC} {HF} {HC}
+{HF} {HAM} {HBB} {HGM} {HF} {HC} {HF} {HF}
+{HDM} {HDM} {HGM} {HA} {HDM} {HBB} {HGM} {HA}
+{HBB} {HC} {HAM} {HDM} {HGM} {HC} {HF} {HC}
+#ch 3
+@pizz v80 p9 o3 l4
+f r c
+L
+f r c | f r c | < b- r > f | f r c | < g r > d | c r g | f r c | c r < g > |
+f r c | < a r > e | < b- r > f | < g r > d | f r c | c r g | f r c | f r c |
+d r a | d r a | < g r > d | < a r > e | d r a | < b- r > f | < g r > d | < a r > e |
+< b- r > f | c r g | < a r > e | d r a | < g r > d | c r g | f r c | c r < g > |
+#ch 4
+@strings v34 p14 o4 l2. E1
+r
+L
+a a b- a b- g a g a a b- b- a g a a
+f f g e f f g e f g e f g g a g
+#ch 5
+@marimba v46 p16 o6 l4 E1
+r2.
+L
+[ r2. ]16
+o5 r f a | r2. | r d g | r2. | r f a | r2. | r d g | r c+ e |
+r d f | r2. | r c e | r2. | r d g | r c e | r c f | r2. |

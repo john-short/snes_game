@@ -1,0 +1,525 @@
+# Chapter 4: Veil, the island of scholars. Pell, Solenne, the Archive Tower.
+# Maps: tools/maps/ch4.py. Story beats: docs/CONTENT.md (Chapter 4).
+
+# ===========================================================================
+# Veil: arrival and the boy with the pages
+# ===========================================================================
+script v_init
+  if VEIL_SEEN -> done
+  setflag VEIL_SEEN
+  setflag PELL_MET
+  fadein
+  text "The pilgrim road runs under the dry sea on old stone piers, a long day's walk from the abbey rock. At dusk it climbs out of the mud onto Veil."
+  text "Veil, the island of scholars: marble terraces, blue slate roofs, and over all of it the gilded dome of the Academy, catching the last of the light."
+  text "Osk: Never been up here. Varrin aren't welcome where people read for a living."
+  text "Mira: The Abbess said Veil remembers what the bells forgot. If anyone here knows where my father went..."
+  spawn 13 pell 23 34 down
+  move 13 down4
+  text "A boy comes pelting down the Sea Lane with an armful of loose pages, his green Academy robe flapping round his knees."
+  move 13 down
+  text "Boy: Sorry, sorry, sorry! Oh no. You're not Proctors, are you? Please say you're not Proctors."
+  text "Mira: We only just got here."
+  text "A whistle shrills up in the square. Then another, closer."
+  text "Boy: That's them. Listen. I haven't stolen anything, I've rescued it, there's a difference, and if they catch me they'll burn it. And possibly me. Mostly it."
+ask1:
+  ask "Hide the boy?"
+  choice -> refuse
+  text "Osk: There's an inn on the square. Get under my coat and keep your elbows in."
+  fadeout
+  hide 13
+  warp veil_inn 7 8 up
+refuse:
+  text "Boy: Please! Just for an hour! I'll explain everything. I'm very good at explaining. It's honestly my whole problem."
+  goto ask1
+done:
+  end
+
+# ---- the city ----
+script v_gateguard
+  if CODEX_READ -> after
+  if PELL_JOINED -> pell
+  text "Proctor: The Academy is closed to visitors by order of the Proctor-General. We are searching for a thief."
+  end
+pell:
+  text "Proctor: Halt. You there, in the back. Lower your hood."
+  text "Pell: Achoo. Terrible cold. Very catching. Scholarly cold. You don't want it."
+  text "Proctor: ...Move along."
+  end
+after:
+  text "Proctor: The Proctor-General has... left the island. We're waiting for orders. Nobody tells us anything."
+  end
+
+script v_gate
+  text "The great doors of the Academy, studded with bronze. They are barred from the inside."
+  end
+
+script v_acad_plaque
+  text "THE ACADEMY OF VEIL. Founded in the Year of the Second Light by the last students of the Clockwrights. WHAT IS READ IS KEPT."
+  if PELL_JOINED -> pell
+  end
+pell:
+  text "Pell: It's supposed to mean nothing is ever lost. The Proctor-General thinks it means 'keep your hands off the books'."
+  end
+
+script v_wanted
+  text "A notice in fresh ink: WANTED, PELL QUINE, STUDENT, FOR THE THEFT OF ARCHIVE MATERIALS. FAIR HAIR. TALKS A GREAT DEAL."
+  ifnot PELL_JOINED -> done
+  text "Pell: 'Talks a great deal.' That's slander. That's practically slander. I talk exactly the right amount."
+  text "Osk: Mm."
+done:
+  end
+
+script v_statue
+  text "Ottoline Vey, First Archivist. She holds up a lantern in one hand and a book in the other, and pigeons have had opinions about both."
+  end
+
+script v_closed
+  text "A bookbinder's. A card in the window: CLOSED UNTIL THE TIDE RETURNS."
+  end
+
+script v_house
+  text "Locked. Through the window, someone reads by a single candle and doesn't look up."
+  end
+
+script v_signpost
+  text "North: the Lantern Square and the Academy. West: the Lamplighter's Rest. South: the Sea Road, to the Abbey."
+  end
+
+script v_canal
+  text "The Little Canal. There's a dead eel in the mud at the bottom, and a rowing boat sitting on its keel under a bridge, waiting."
+  end
+
+script v_scholar
+  text "Old scholar: Forty years I measured the tides of this island. Forty years! And now there's nothing to measure. I may have to take up a hobby."
+  if CODEX_READ -> after
+  text "Old scholar: They've closed the Academy, did you hear? Proctors on the doors. Proctors in the Archive. Since when do we need guards for books?"
+  end
+after:
+  text "Old scholar: The Proctors are gone and Solenne is reading the Codex out loud to anyone who'll sit still. Strange days."
+  end
+
+script v_student
+  if PELL_JOINED -> joined
+  text "Student: Have you seen a boy, about this tall, never stops talking? He's not a thief. He's just... Pell."
+  end
+joined:
+  text "Student: Pell! You're alive! Everyone in Natural Philosophy is taking bets. I said you'd escape to sea."
+  text "Pell: There isn't any sea, Lin."
+  text "Student: Then you're doing very well."
+  end
+
+script v_student2
+  text "Student: Exams are cancelled. The Archive's closed. The tide's gone. Honestly, this is the best week of my life, and I feel awful about it."
+  end
+
+script v_vendor
+  text "Apothecary: Tonics, oils, salts. Brewed from the last of the island's spring water, so don't waste them."
+  shop veil
+  end
+
+script v_outfitter
+  text "Outfitter: Staves for scholars, steel for everyone else. Business has been very good since the Proctors started stopping people."
+  shop veil_arms
+  end
+
+script v_proctor
+  if CODEX_READ -> after
+  text "Proctor: Keep moving. No loitering. No reading in the street."
+  end
+after:
+  text "Proctor: Is it true? About the Proctor-General? ...I only took this job for the coat."
+  end
+
+script v_canalman
+  text "Canalman: I've worked the locks on this canal for thirty years. Now I sit and watch the mud dry. It's a slow sort of show."
+  text "Canalman: Marines came through four days ago with a man in irons. Big fellow, grey beard. They took him down the Sea Road, then north."
+  ifnot PELL_JOINED -> done
+  text "Mira: That was my father."
+  text "Canalman: Then I'm sorry, miss. He didn't look broken. He looked like he was thinking."
+done:
+  end
+
+script v_child
+  text "Child: The fountain used to be the sea's! When the tide came in it filled right up. Now it's just a puddle with a frog."
+  end
+
+script v_quay
+  text "Fishwife: You walked the Sea Road from the Abbey? On foot? Lady of the Tides. My granny drowned out there."
+  text "Fishwife: The marines' ships are all on their sides in the mud, like ours. But they march now. North, to the fort on the Shoals."
+  end
+
+script v_garden
+  ifnot PELL_JOINED -> locked
+  text "Pell: This is it. Solenne's garden door. She never locks it, she just says she does."
+  sfx door
+  warp veil_study 7 9 up
+locked:
+  text "A green door in the east wing. A brass plate: A. SOLENNE, ARCHIVIST. BY APPOINTMENT ONLY. It's locked."
+  move player down
+  end
+
+# ===========================================================================
+# The Lamplighter's Rest: Pell
+# ===========================================================================
+script vi_init
+  if PELL_JOINED -> done
+  fadein
+  hide 2
+  text "The Lamplighter's Rest. The innkeep takes one look at the boy and one at the wolf, and sets out three ciders without a word."
+  text "The boy folds himself into an empty cider barrel by the beds. Then, boots on the step. A rap at the door, hard."
+  spawn 13 proctor 7 9 up
+  text "Proctor: Proctors of the Academy. We seek a student, Pell Quine, fifteen, fair, in the robe of a second-year. A thief."
+  text "Osk: Only us here. Me, the girl, and my fleas. You're welcome to the fleas."
+  text "Proctor: ...Varrin. Of course."
+  text "Proctor: By order of the Proctor-General, anyone harbouring the thief Quine will be held for the Admiralty Commission."
+  text "Mira: The Admiralty? Since when does the Admiralty run a school?"
+  text "Proctor: Since the lights went out, girl. Good evening."
+  move 13 down
+  hide 13
+  wait 30
+  show 2
+  text "The boy climbs out of the barrel, dripping, his pages clutched to his chest."
+  text "Boy: That's my third barrel this week. I'm going to smell of apples for the rest of my life. Thank you. Really."
+  text "Pell: Pell Quine. Second-year, Faculty of Natural Philosophy. Former second-year, probably."
+  text "Mira: Mira Tolle. This is Osk. Why are they hunting you?"
+  text "Pell: Because I read the wrong book. The Proctor-General has orders to burn everything in the Archive about the Deep Clock. Orders with an Admiralty seal on them."
+  text "Mira: The Deep Clock. My father wrote about it. 'The Abbey bells answer the Clock.' He went looking for it."
+  text "Pell: Your father... Tolle. Keeper Tolle, of Brindle light? He was here! Four days ago. He came to see Archivist Solenne."
+  text "Pell: Marines took him away from the Academy steps. I saw it from the library window. I didn't do anything. I just watched."
+  text "Mira: ...Where did they take him?"
+  text "Pell: I don't know. But these pages might help. They say the lanterns wind the Clock, the way a key winds a watch. Then they stop, halfway through a sentence."
+  text "Pell: The rest is in the Clockwright Codex, at the very top of the Archive Tower. Which the Proctors are sitting on."
+  text "Pell: Archivist Solenne has the Archive Pass. Her study has a garden door at the east end of the Academy, past the square. I can get us in. If you'll have me."
+  text "Pell: I know I don't look like much. But I'm not useless. Watch."
+  sfx magic
+  flash
+  text "He snaps his fingers. A spark leaps from them and lights the innkeep's pipe from across the room."
+  text "Innkeep: ...Huh. Obliged, lad."
+  text "Osk: Can you do that to a Proctor?"
+  text "Pell: Bigger ones. In theory. I'm very good at theory."
+  text "Mira: Welcome aboard, Pell."
+  join pell
+  hide 2
+  sfx chest
+  text "Pell joined the party!"
+  setflag PELL_JOINED
+done:
+  end
+
+script vi_pell
+  text "Pell: Shh! I'm a barrel. Barrels don't talk."
+  end
+
+script vi_keeper
+  text "Innkeep: The Lamplighter's Rest. We used to keep the harbour lamps. Now we keep the beds. Same price as ever."
+  inn 30
+  end
+
+# ===========================================================================
+# Archivist Solenne
+# ===========================================================================
+script vs_init
+  ifnot CODEX_READ -> done
+  if CH4_END -> done
+  setflag CH4_END
+  fadein
+  text "Solenne: Forty years I've wondered what the Clockwrights wrote at the end. I almost wish I still were."
+  text "Solenne: A Warden that eats light. And an Admiral who thinks he can starve it before it eats the rest of us."
+  text "Mira: Is he right?"
+  text "Solenne: Half right, I expect. The worst people usually are. The Codex says the towers wind the Clock. It doesn't say what happens to the tides if it stops."
+  text "Solenne: Go to Fort Corvane. Get your father. He knew more than he told me, and I'd like a word."
+  text "Solenne: And take the boy. He's wasted on us."
+  text "Pell: That's the nicest thing you've ever said to me."
+  text "Solenne: Don't get used to it."
+  text "End of Chapter 4. The journey continues in the next build."
+done:
+  end
+
+script vs_solenne
+  if CODEX_READ -> after
+  if GOT_PASS -> again
+  text "An old woman sits among towers of paper, reading with her nose almost on the page. Her fingers are black with ink to the second knuckle."
+  text "Solenne: Pell Quine. I told you to stay out of the Archive."
+  text "Pell: You told me to stay out of the Archive after I'd already been in the Archive. It felt more like advice."
+  text "Solenne: And you've brought a keeper's daughter, by the rope burns on her hands. And a Varrin. Well. Sit, if you can find a chair."
+  text "Mira: My father is Hob Tolle. Pell says he came to see you."
+  text "Solenne: He did. He asked me for the Clockwright Codex. I told him what I'll tell you. It's in the Index, at the top of the tower, and the Index is not safe."
+  text "Solenne: A hundred years ago the Academy built an engine to keep the catalogue. Brass, lamp oil, and a thread of light from the Veil lantern to let it think."
+  text "Solenne: When the lanterns failed, it went strange. It shelves anything that moves. Two Proctors went up last week. They have been filed."
+  text "Osk: Filed."
+  text "Solenne: I don't care to know where."
+  text "Solenne: And Ambry, our Proctor-General, has his orders from the Admiralty: seal the tower and burn the Clockwright papers. He's down in the Stacks now with a box of matches and a clear conscience."
+  text "Solenne: Your father was taken before he reached the Codex. I'm sorry, child. I'm an old woman with a library card. I couldn't stop them."
+  text "Solenne: But I can do this much."
+  give archive_pass 1
+  sfx chest
+  text "Mira received the Archive Pass."
+  setflag GOT_PASS
+  text "Solenne: The stair behind me goes up into the Stacks. Read the Codex. Then come and tell me what it says, because I have spent forty years wondering."
+  end
+again:
+  text "Solenne: The stair is behind me. The Stacks, the Reading Room, the Gallery, then the Index. Mind the Engine. It is very tidy."
+  end
+after:
+  text "Solenne: Go on, all of you. Fort Corvane lies north, on the Shoals. I'll keep the Codex safe. What is read is kept."
+  end
+
+script vs_desk
+  text "Solenne's desk. Under a paperweight shaped like a tortoise: a letter from Hob Tolle, dated last spring. 'The bells are out of tune with the tide, Ann. Something is winding down.'"
+  end
+
+script vs_stair
+  if GOT_PASS -> go
+  text "Pell: We'd better talk to Solenne first. She hates it when people use her stairs without asking. She once fined a ghost."
+  move player down
+  end
+go:
+  warp archive_1 16 28 up
+
+# ===========================================================================
+# The Archive Tower
+# ===========================================================================
+script a1_ambry
+  if AMBRY_FOUGHT -> done
+  spawn 6 ambry 16 23 down
+  spawn 7 proctor 14 23 down
+  spawn 8 proctor 18 23 down
+  text "Smoke. In the aisle ahead, three Proctors are feeding books into a brazier one at a time, like men feeding ducks."
+  text "Ambry: The Quine boy. And company. How efficient."
+  text "Ambry: I am Proctor-General Ambry. By order of the Admiralty Commission the Archive is closed, and its dangerous materials are being retired."
+  text "Pell: Those are four-hundred-year-old tide tables! What's dangerous about tide tables?"
+  text "Ambry: They describe a machine the Admiral would prefer no one wound. Hand over the pages, Quine, and your friends may leave."
+  text "Mira: Where is my father? Hob Tolle. Your marines took him from the Academy steps."
+  text "Ambry: The keeper is the Admiral's guest at Fort Corvane. As you will be."
+  battle ambry
+  setflag AMBRY_FOUGHT
+  text "Ambry: Enough. Enough! You have no idea what you're meddling with."
+  text "Ambry: The Admiral is trying to save every soul in the Lantern Sea. Go on, read your Codex. It won't tell you what you want to hear."
+  hide 6
+  hide 7
+  hide 8
+  text "The Proctors flee down the stair. Pell stamps out the brazier and picks a charred book out of the ashes, very gently."
+  text "Pell: 'Tide Tables of the Outer Reefs, Volume Nine.' Nobody's read this in two hundred years. Nobody was going to. That isn't the point."
+done:
+  end
+
+# ---- the Reading Room: light the readers' lamps in the order of the day ----
+script r_init
+  ifnot LAMP_E -> e
+  copytile 25 13 27 23
+e:
+  ifnot LAMP_S -> s
+  copytile 14 20 27 23
+s:
+  ifnot LAMP_W -> w
+  copytile 4 13 27 23
+w:
+  ifnot LAMP_N -> n
+  copytile 14 6 27 23
+n:
+  ifnot GRILLE_OPEN -> done
+  copytile 26 4 25 4
+done:
+  end
+
+script r_rules
+  text "A notice in a brass frame: READERS ARE REMINDED that the lamps of this room are lit in the order of the day."
+  text "The sun rises at the east window, stands over the south stair at noon, and sets in the west. The north lamp is for midnight readers only."
+  end
+
+script r_grille
+  if GRILLE_OPEN -> open
+  text "An iron grille bars the stair. There's no lock, only a brass plate: LIGHT THE READERS."
+  end
+open:
+  text "The grille stands open."
+  end
+
+script r_lamp_e
+  if LAMP_E -> lit
+  setflag LAMP_E
+  copytile 25 13 27 23
+  sfx magic
+  text "The east lamp catches. A warm circle of light spreads across the boards, like sunrise."
+  end
+lit:
+  text "The east lamp burns steadily."
+  end
+
+script r_lamp_s
+  if LAMP_S -> lit
+  ifnot LAMP_E -> wrong
+  setflag LAMP_S
+  copytile 14 20 27 23
+  sfx magic
+  text "The south lamp catches. Noon, in the reading room."
+  end
+lit:
+  text "The south lamp burns steadily."
+  end
+wrong:
+  text "The lamp flares blue and dies. One by one every lamp in the room goes out... and in the dark, something with brass feathers ruffles itself awake."
+  clrflag LAMP_E
+  clrflag LAMP_S
+  clrflag LAMP_W
+  copytile 25 13 2 23
+  copytile 14 20 2 23
+  copytile 4 13 2 23
+  copytile 14 6 2 23
+  battle archive_owls
+  end
+
+script r_lamp_w
+  if LAMP_W -> lit
+  ifnot LAMP_S -> wrong
+  setflag LAMP_W
+  copytile 4 13 27 23
+  sfx magic
+  text "The west lamp catches, low and red, like evening."
+  end
+lit:
+  text "The west lamp burns steadily."
+  end
+wrong:
+  text "The lamp flares blue and dies. One by one every lamp in the room goes out... and in the dark, something with brass feathers ruffles itself awake."
+  clrflag LAMP_E
+  clrflag LAMP_S
+  clrflag LAMP_W
+  copytile 25 13 2 23
+  copytile 14 20 2 23
+  copytile 4 13 2 23
+  copytile 14 6 2 23
+  battle archive_owls
+  end
+
+script r_lamp_n
+  if LAMP_N -> lit
+  ifnot LAMP_W -> wrong
+  setflag LAMP_N
+  setflag GRILLE_OPEN
+  copytile 14 6 27 23
+  sfx magic
+  text "The north lamp catches: a midnight lamp, pale and steady. All four readers are lit."
+  copytile 26 4 25 4
+  sfx door
+  shake 4
+  text "In the north-east corner, iron grinds on iron. The grille over the stair swings open."
+  end
+lit:
+  text "The north lamp burns steadily."
+  end
+wrong:
+  text "The lamp flares blue and dies. One by one every lamp in the room goes out... and in the dark, something with brass feathers ruffles itself awake."
+  clrflag LAMP_E
+  clrflag LAMP_S
+  clrflag LAMP_W
+  copytile 25 13 2 23
+  copytile 14 20 2 23
+  copytile 4 13 2 23
+  copytile 14 6 2 23
+  battle archive_owls
+  end
+
+# ---- the Orrery Gallery: find the Clockwright volumes ----
+script ag_init
+  ifnot MOON_OPEN -> done
+  copytile 16 1 26 1
+  copytile 16 2 26 2
+done:
+  end
+
+script ag_orrery
+  text "An orrery, taller than Osk. But it isn't the heavens. Five little brass lamps circle a sixth thing at the centre: a clock face with a single hand."
+  text "Pell: Five towers. Five lanterns. And the Clock in the middle. They built a model of it."
+  end
+
+script ag_cards_a
+  text "A catalogue cabinet. Pell flicks through the drawers faster than Mira can read the labels."
+  text "Pell: 'CODEX, CLOCKWRIGHT. Restricted. See: CLOCKWRIGHTS, Lost Works Of.' Of course. It's never under the thing you want."
+  end
+
+script ag_cards_b
+  text "Pell: 'CLOCKWRIGHTS, Lost Works Of. Shelved with the tables of THE MOON, by order of the First Archivist.' Why the moon? Who shelves things under the moon?"
+  text "Osk: Someone who didn't want them found."
+  end
+
+script ag_cards_c
+  setflag CLUE_MOON
+  text "Pell: 'THE MOON, tables of. North wall, the fourth case from the west.' Got it!"
+  end
+
+script ag_case_salt
+  text "A brass label: SALT. Treatises on brine, pans and pickling. Not one about clocks."
+  end
+
+script ag_case_stars
+  text "A brass label: STARS. Charts and almanacs, their gilt rubbed off by four hundred years of thumbs."
+  end
+
+script ag_case_sun
+  text "A brass label: THE SUN. Hours, dials and shadows."
+  end
+
+script ag_case_tide
+  text "A brass label: TIDES. Tables, for every harbour in the Lantern Sea. Useless, now."
+  end
+
+script ag_case_storm
+  text "A brass label: STORMS. Somebody has pressed a dead moth in the first volume."
+  end
+
+script ag_case_moon
+  if MOON_OPEN -> done
+  text "A brass label: THE MOON. Tables of the moon and the tides it pulls."
+  ifnot CLUE_MOON -> done
+  text "Mira runs a finger along the spines. 'The Clockwrights: Their Works and Days, Volume One.' She pulls it. It doesn't come out. It tips."
+  sfx rumble
+  shake 8
+  copytile 16 1 26 1
+  copytile 16 2 26 2
+  setflag MOON_OPEN
+  text "With a long wooden groan the whole case swings inward on hidden hinges. Beyond it, a narrow stair climbs into the ticking dark."
+done:
+  end
+
+# ---- the Index ----
+script x_engine
+  if ENGINE_DEAD -> done
+  text "The room ticks. Every wall is gears, turning slowly, and in the middle of the floor something unfolds itself out of a heap of brass drawers."
+  text "Index Engine: READER. YOU ARE NOT CATALOGUED."
+  text "Index Engine: ALL THINGS MUST BE SHELVED. ALL SHELVED THINGS ARE KEPT. ALL KEPT THINGS ARE SAFE."
+  text "Pell: It wants to file us. It actually wants to file us!"
+  text "Osk: Let it try."
+  battle index_engine
+  setflag ENGINE_DEAD
+  shake 8
+  text "The Engine shudders, spilling index cards like snow, and folds down into a heap of ticking brass. Its lamp eye dims to a coal."
+  text "Index Engine: ...CATALOGUE... INCOMPLETE..."
+  text "Beyond it, chained to a great lectern, lies an open book bound in sea-green leather."
+done:
+  end
+
+script x_ledger
+  if CODEX_READ -> again
+  ifnot ENGINE_DEAD -> done
+  text "The Clockwright Codex. The ink is sea-green and the hand is very small. Pell reads it aloud, slowly."
+  text "'We have built the Clock beneath the sea to keep the tides, as a heart keeps the blood. We have set a Warden in it, a mind of brass and light, to tend its gears forever.'"
+  text "'The Warden is wound by light. Five lanterns on five towers feed it, and the Warden turns their light to time: the tide and the turning season, ebb and flood.'"
+  text "'Let the lanterns never fail. A Warden unwound does not stop. It hungers. It will take its light where it can find it: from the lamps of men, from the stars, from the living.'"
+  text "Pell: ...From the living."
+  text "Mira: Then the Admiral put the lights out on purpose. Knowing that. Why would anyone do that?"
+  text "A folded paper is tucked between the pages: a dispatch, under a fouled-anchor seal."
+  text "'To Proctor-General Ambry. The keeper Tolle is transferred to Fort Corvane for questioning. Seal the Archive. Let no one read the Codex. The Warden must starve. C.'"
+  text "Osk: C. Corvane. The Admiral himself."
+  text "Mira: Then that's where we're going. Fort Corvane. We get my father back, and the Admiral can explain himself to my face."
+  text "Pell: Fort Corvane is on the Shoals. It's a fortress. Full of marines. With cannons. Lots of cannons."
+  text "Osk: You coming or not, scholar?"
+  text "Pell: ...Obviously I'm coming. Someone has to read the signs."
+  setflag CODEX_READ
+  fadeout
+  text "They carry the Codex down through the dark tower to Solenne, who reads it by her one good lamp until the dawn comes up grey over the dry sea."
+  warp veil_study 7 8 up
+again:
+  text "The great lectern stands empty, its chain hanging loose. Solenne has the Codex now."
+done:
+  end

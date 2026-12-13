@@ -21,7 +21,7 @@ from pixel import Canvas, hexcol, BAYER4  # noqa: E402
 W, H = 256, 160
 MAX_TILES = 383
 ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
-         'glass', 'seabed', 'clock', 'den', 'hold']
+         'glass', 'seabed', 'clock', 'den', 'hold', 'crypt']
 
 
 def grad(c, y0, y1, cols, period=4):
@@ -689,6 +689,73 @@ def bd_clock():
             if x % 16 == 0:
                 for yy in range(y, min(H, y + 8)):
                     c.set(x, yy, 6)
+    return pal, c
+
+
+def bd_crypt():
+    """The flooded crypt under the abbey: a low barrel vault in candle-dark,
+    burial niches stacked in the walls, one guttering candle per bay and black
+    water lapping over the flagstones."""
+    pal = ['#000000', '#06080c', '#0c1016', '#141a20', '#1e262c', '#2c363a', '#40484a', '#5a605c',
+           '#e8b048', '#f8e8a0', '#a86020', '#16282c', '#20404a', '#3c6a70', '#c8bca0']
+    c = Canvas(W, H)
+    grad(c, 0, 112, [1, 2, 2, 3])
+    for x0 in range(0, W, 64):
+        # vault ribs: heavy pier, then a low arch
+        for x in range(x0, x0 + 12):
+            for y in range(0, 112):
+                c.set(x, y, 5 if x - x0 < 3 else (4 if x - x0 < 9 else 3))
+            # ashlar joints on the pier
+            for y in range(6, 112, 12):
+                c.set(x, y, 2)
+        for x in range(x0 + 12, x0 + 64):
+            t = (x - x0 - 12) / 52
+            top = 6 + int(34 * (1 - math.sin(t * math.pi)))
+            for y in range(0, top):
+                c.set(x, y, 3)
+            c.set(x, top, 5)
+            c.set(x, top + 1, 4)
+        # burial niches: two rows of dark slots with a skull glimpse
+        for ny, nh in ((48, 14), (70, 14)):
+            for nx in (x0 + 18, x0 + 42):
+                for y in range(ny, ny + nh):
+                    for x in range(nx, nx + 14):
+                        edge = y == ny or x in (nx, nx + 13)
+                        c.set(x, y, 4 if edge else 1)
+                c.set(nx + 3, ny + nh - 1, 6)
+                for x in range(nx + 1, nx + 13):
+                    c.set(x, ny + nh, 5)
+            # a skull in the lower right niche
+        sx, sy = x0 + 47, 78
+        for dy, row in enumerate(('.ee.', 'e##e', 'eeee', '.e.e')):
+            for dx, ch in enumerate(row):
+                if ch == 'e':
+                    c.set(sx + dx, sy + dy, 7)
+                elif ch == '#':
+                    c.set(sx + dx, sy + dy, 1)
+        # one candle on the pier ledge with a warm halo
+        cx = x0 + 6
+        for y in range(92, 100):
+            c.set(cx, y, 14)
+            c.set(cx + 1, y, 14)
+        c.set(cx, 91, 10); c.set(cx + 1, 91, 10)
+        c.set(cx, 89, 8); c.set(cx + 1, 89, 8); c.set(cx, 90, 9); c.set(cx + 1, 90, 9)
+        for y in range(80, 104):
+            for x in range(cx - 10, cx + 12):
+                d = ((x - cx) ** 2 + ((y - 90) * 1.4) ** 2) ** 0.5
+                v = c.px[y][x] if 0 <= x < W else 0
+                if 3 < d < 10 and v in (3, 4, 5) and (x + y) % 2 == 0:
+                    c.set(x, y, min(7, v + 2))
+    # black water over the flags
+    floor(c, 112, [11, 11, 12, 1], seed=13, period=32)
+    for y in range(115, H, 6):
+        for x in range(W):
+            if (x + y * 3) % 32 < 5:
+                c.set(x, y, 13)
+    for x in range(0, W, 64):            # candle reflections
+        for y in range(116, 130, 3):
+            c.set(x + 6, y, 8)
+            c.set(x + 7, y + 1, 10)
     return pal, c
 
 

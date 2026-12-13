@@ -28,6 +28,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 ## Field and script traps
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
+- Script names are global across all `.evt` files: a second `g_init` fails the build with "symbol redefined". Prefix a chapter's scripts (ch4 uses `v_`, `vi_`, `vs_`, `a1_`, `r_`, `ag_`, `x_`).
+- A `DOOR` cell is just walkable. A door face with no warp lets the player walk into the wall: give every door a warp or a trigger (a locked door is a trigger that says so and steps the player back).
+- `copytile dst_x dst_y src_x src_y` copies the source cell's metatile and attributes. Keep an untouched source on the map (a lit lamp in a corner, the real doorway) and reapply in the map's init.
 - Init scripts run before the fade-in, so don't `fadein` twice. Scripts that start on a black screen do their own `fadein`.
 - `call` only reaches labels in the same script. Share code by duplicating it, or by moving it into one script with labels.
 - Tile changes made with `copytile` are lost when the map reloads. Re-apply them in the map's init script, conditional on the puzzle flag.
@@ -46,6 +49,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Battle effects and windows use colour math. Every mode resets colour math on entry, and the field calls `LightRestore` on return.
 - After any art change, look at the preview PNG. Code that runs isn't proof that the art reads (e.g. the wolf's back view first looked like a face).
 
+- `outline()` and `drop_shadow()` add the outline colour to every block they touch. Run `one_pal()` after them, or a picture mixing palettes fails with "tile uses several sub-palettes".
 - Map generators share one `random.Random` per map: adding a new random step in
   the middle shifts every later scatter (props can land on a scripted route).
   Give new dressing passes their own `Random(seed)` (see ch2.py island tops).
@@ -59,6 +63,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Songs over 8 KB collide with the echo buffer at `$C000`.
 
 ## Testing traps
+- Enemy names become `ENEMY_*` symbols; datac.py turns anything that isn't a letter, digit or `_` into `_` (`Proctor-General` -> `ENEMY_PROCTOR_GENERAL`).
+- A scripted fight takes its backdrop from the map's encounter group. A boss room with no encounters still needs a quiet group with the right backdrop (`archive_quiet`), or the fight is on the beach.
 - Don't tap A blindly during battle rounds in a scripted player: a stray A picks a command the instant the menu opens. Wait for `bt_mcur` (nonzero = a menu is waiting for input).
 - `balance.py` assumes full HP and Arts at the start of every fight, so it's optimistic. The emulator playthrough is the real test.
 - Test builds (`LS_START`, `LS_LEVEL`) change the ROM. Rebuild plainly before committing or running the real playthrough.

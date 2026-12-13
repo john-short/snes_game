@@ -47,6 +47,12 @@ PALETTES = [
     chars.palette('#d49c74', '#5c4434', '#3c7470', '#3c3c48', '#b84030'),
     # 13 children: bright yellow tunic, chestnut hair
     chars.palette('#f8d0ac', '#8c5430', '#e0b830', '#5c6c8c', '#d05c3c'),
+    # 14 Mother Sallow: white hair, storm-grey hood and robe, kelp-green shawl
+    chars.palette('#e0b494', '#e8e8e4', '#8c9098', '#4c5058', '#4c8c6c', boots='#3a3a40'),
+    # 15 Proctors of Veil: black caps, slate-grey greatcoats, white bands, brass
+    chars.palette('#e8b894', '#1c1c24', '#5c6474', '#2c303c', '#e8e4d8', boots='#18181c'),
+    # 16 Archivist Solenne: white hair, deep green scholar's robe, ink-stained, a gold chain
+    chars.palette('#ecc0a0', '#f0ece4', '#2c5a44', '#1c3a2c', '#d8b050', boots='#2a2420'),
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -71,11 +77,12 @@ SHEETS = [
     ('officer', 6, dict(hair='short', extras=('epaulettes',))),
     ('corvane', 10, dict(hair='bicorne', extras=('coat', 'epaulettes', 'buttons'))),
     ('tidewife', 7, dict(hair='hood', dress=True)),
-    ('sallow', 11, dict(hair='hood', dress=True, extras=('shawl',))),   # Mother Sallow of the Tidewives
+    ('sallow', 14, dict(hair='hood', dress=True, extras=('shawl',))),   # Mother Sallow of the Tidewives
     ('abbess', 7, dict(hair='hood', dress=True, body='stooped')),      # Abbess Ilse
     ('scholar', 2, dict(hair='short', extras=('coat',))),
-    ('proctor', 7, dict(hair='cap', extras=('coat',))),
-    ('solenne', 7, dict(hair='bun', dress=True, extras=('shawl',))),
+    ('proctor', 15, dict(hair='cap', extras=('coat',))),
+    ('ambry', 10, dict(hair='cap', body='broad', extras=('coat', 'epaulettes'))),   # Proctor-General Ambry
+    ('solenne', 16, dict(hair='bun', dress=True, body='stooped', extras=('shawl',))),
 ]
 
 FRAMES_PER_SHEET = 9

@@ -15,6 +15,7 @@ import ts_seabed  # noqa: E402
 import ts_port  # noqa: E402
 import ts_wreck  # noqa: E402
 import ts_abbey  # noqa: E402
+import ts_veil  # noqa: E402
 
 TILESETS = [
     ('village', ts_village.build_village),
@@ -26,6 +27,7 @@ TILESETS = [
     ('port', ts_port.build_port),
     ('wreck', ts_wreck.build_wreck),
     ('abbey', ts_abbey.build_abbey),
+    ('veil', ts_veil.build_veil),
 ]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)

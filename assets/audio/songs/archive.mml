@@ -1,0 +1,50 @@
+#title The Archive Tower
+; Inside the Archive. A minor, 4/4, slow. A ticking marimba ostinato (the
+; Index Engine somewhere above), a woodblock tock, a string bed, a lonely
+; flute that keeps losing its place, cello roots.
+#tempo 76
+#echo 5 64 40
+#ch 1
+@flute v72 p12 o5 l8 E1 V12,5
+r1 r1
+L
+e4. d c4 < b4 > | c2 < a2 | r4 a > c e d c4 | < b1 > |
+e4. f e4 d4 | c2 e2 | d4. c < b4 > d4 | e1 |
+a4. g e4 c4 | d2 f2 | e4 d c < b > c d4 | e2. r4 |
+f4. e d4 c4 | < b2 > d2 | c4 < b4 a4 g+4 | a1 |
+#ch 2
+@marimba v52 p8 o4 l8 E1
+a > e < a > e < a > e < a > e <
+a > e < a > e < a > e < a > e <
+L
+[ a > e < a > e < a > e < a > e < ]2
+[ f > c < f > c < f > c < f > c < ]2
+[ d a d a d a d a ]2
+[ e b e b e b e g+ ]2
+[ a > e < a > e < a > e < a > e < ]2
+[ f > c < f > c < f > c < f > c < ]2
+[ d a d a d a d a ]2
+[ e b e b e b e g+ ]2
+#ch 3
+@hihat v38 p10 l4
+r1 r1
+L
+[ c r c r ]16
+#ch 4
+@strings v38 p15 o4 l1 E1
+r r
+L
+c c c c a a b b
+c c a a b b b b
+#ch 5
+@strings v32 p5 o4 l1 E1
+r r
+L
+e e f f f f g+ g+
+e e f f f f e e
+#ch 6
+@cello v66 p9 o2 l1
+r r
+L
+a a f f d d e e
+a a f f d d e e

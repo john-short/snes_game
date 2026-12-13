@@ -18,7 +18,9 @@ script c_init
   text "Mira: Thank you, Osk."
   text "Mother Sallow: Then go with the tide's blessing, whatever the tide is now. We will bury her with the bells."
   setflag CH3_END
-  text "End of Chapter 3. The journey continues in the next build."
+  text "Sister Wren: The old pilgrim road leaves from the crypt's sea-gate. It runs north under the dry sea, all the way to Veil. Go with the tide."
+  fadeout
+  warp veil 23 43 up
 done:
   end
 
@@ -58,6 +60,7 @@ after:
   end
 
 script c_wren
+  if CH3_END -> road
   if ABBESS_DEAD -> after
   text "Sister Wren: Mira? Mira Tolle! Oh, child, you walked all this way?"
   text "Sister Wren: Your father was here. He was so tired. He kept saying the abbey bells answer the Clock, the Clock under the sea."
@@ -66,6 +69,14 @@ script c_wren
   end
 after:
   text "Sister Wren: She knew it would cost her, going down there. She went anyway. I hope I'm that brave, one day."
+  end
+road:
+  text "Sister Wren: The pilgrim road to Veil is clear, if you mean to go back. I'll walk you to the sea-gate."
+  ask "Take the pilgrim road to Veil?"
+  choice -> stay
+  fadeout
+  warp veil 23 43 up
+stay:
   end
 
 script c_rest

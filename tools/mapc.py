@@ -150,6 +150,12 @@ JOINS = {
     'wall': {'wall', 'window', 'window2', 'window_r', 'window_r2', 'window_g', 'window_g2', 'arch', 'arch2',
              'niche', 'niche2', 'plaque', 'plaque2', 'gdoor_0', 'gdoor_1', 'gdoor2_0', 'gdoor2_1',
              'rose_0', 'rose_1', 'rose_2', 'rose2_0', 'rose2_1', 'rose2_2'},
+    # veil: marble buildings and archive walls; features placed by hand in the face rows
+    'stone': {'stone', 'ivy', 'ivy2', 'window', 'window2', 'window_lit', 'window_lit2', 'window_ivy', 'window_ivy2',
+              'door', 'door2', 'shop', 'shop2', 'arch', 'arch2', 'arch_in', 'arch_in2', 'banner', 'banner2',
+              'vplaque', 'vplaque2', 'chart', 'chart2', 'shelf', 'shelf2', 'shelf_b', 'shelf_b2', 'shelf_l',
+              'shelf_l2', 'cards', 'cards2', 'gears', 'gears2', 'gears_lit', 'gears_lit2',
+              'gate_0', 'gate_1', 'gate2_0', 'gate2_1'},
     'hull': {'hull', 'breach', 'breach2', 'porthole', 'porthole2'},
 }
 

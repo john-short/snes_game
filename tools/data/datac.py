@@ -24,6 +24,7 @@ Table formats (all little-endian):
   EncGroupTable   word pointers (bank $88) to: backdrop, count, formation ids...
 """
 import os
+import re
 import struct
 import sys
 
@@ -42,7 +43,7 @@ ENEMY_TARGET = {'one': 0, 'all': 1, 'self': 4}
 CONS_KIND = {'heal_hp': 0, 'heal_lp': 1, 'revive': 2, 'cure': 3, 'escape': 4, 'damage': 5, 'full': 6}
 ITEM_TARGET = {'ally': 2, 'party': 3, 'enemies': 1, 'none': 4}
 BACKDROPS = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
-             'glass', 'seabed', 'clock', 'den', 'hold']
+             'glass', 'seabed', 'clock', 'den', 'hold', 'crypt']
 CHARM_EFFECT = {'def': 1, 'agi': 2, 'mag': 3, 'str': 4, 'nopoison': 5, 'nosleep': 6, 'luck': 7, 'all': 8}
 
 # special party art effects (status byte for buffs/debuffs/status arts)
@@ -273,7 +274,7 @@ def main():
         ai_blobs.append((f'EnemyAi{i}', ai_bytes(e['ai'])))
         if e['ai2']:
             ai_blobs.append((f'EnemyAi{i}b', ai_bytes(e['ai2'])))
-        I.append(f'ENEMY_{G.norm(e["name"]).upper()} = {i}')
+        I.append(f'ENEMY_{re.sub(r"[^A-Za-z0-9_]", "_", G.norm(e["name"])).upper()} = {i}')
     for lab, blob in ai_blobs:
         L.append(f'{lab}:')
         L.append(db(blob))

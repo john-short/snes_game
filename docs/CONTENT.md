@@ -102,11 +102,28 @@ dying words: "Veil remembers what the bells forgot."
 **Songs**: camp (flute lullaby in 6/8), abbey (choir hymn over organ), crypt
 (slow choir, timpani heartbeat).
 
-## Chapter 4 — Veil Academy (Lv 14-18, ~80 min)
-Maps: veil (city), academy_hall, dormitory, archivist_study, archive_1..4.
-Events: Proctors hunt Pell (a student who read forbidden archive pages). Party
-hides him; Pell joins. Archivist Solenne lets them into the Archive Tower. Index
-Engine boss. Revelation: the Deep Clock and the Warden; lanterns wind the Clock.
+## Chapter 4 — Veil Academy (Lv 14-19, ~80 min)
+Built (first pass, Dec 13); see STATUS.md.
+**Maps** (tools/maps/ch4.py, tileset `veil`): `veil` (the city: Academy front with
+the barred gate and Solenne's garden door, the Lantern Square with fountain,
+statues and two stalls, the dry Little Canal, the south terraces and the Sea
+Lane, the quay down to the pilgrim road), `veil_inn` (the Lamplighter's Rest),
+`veil_study` (Solenne's study; its stair climbs into the tower), `archive_1` the
+Stacks, `archive_2` the Reading Room, `archive_3` the Orrery Gallery,
+`archive_top` the Index.
+**Cast**: Pell Quine (second-year, talks a great deal, sparks from his
+fingers), Archivist Solenne (old, ink to the knuckles, dry), Proctor-General
+Ambry (cold, sure the Admiral is saving everyone), Corran's inn.
+**Route**: the pilgrim road -> Pell and the Proctors on the quay -> the inn (Pell
+joins) -> Solenne's garden door -> the Archive Pass -> the Stacks (Ambry) -> the
+Reading Room (lamps east, south, west, north) -> the Gallery (catalogue chain:
+Codex -> Lost Works -> the Moon -> fourth case from the west) -> the Index
+Engine -> the Codex and Corvane's dispatch -> Solenne.
+**Revelation**: the Clockwrights set a Warden in the Clock; five lanterns wind
+it and it turns their light to tides and seasons; unwound, it hungers and will
+take light from lamps, stars and the living. Corvane wants it starved; Hob is
+held at Fort Corvane.
+**Songs**: veil (F major waltz), archive (A minor ticking ostinato).
 
 ## Chapter 5 — Fort Corvane (Lv 18-21, ~70 min)
 Maps: fort_gate, fort_yard, fort_barracks, fort_cells, fort_keep.

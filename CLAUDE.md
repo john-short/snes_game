@@ -9,7 +9,7 @@ where, how to build and test, formats, and the gotchas that cost time before.
 
 Quick facts:
 - Build: `python3 tools/build.py` writes `build/lantern.sfc` (LoROM FastROM 2 MB, 8 KB SRAM).
-- Test: `python3 -m pytest -q`, then `python3 tools/emu/play_ch1.py`, `play_ch2.py`, `play_ch3.py` (exit 0 = that chapter completable; each chains from the previous one's saved state).
+- Test: `python3 -m pytest -q`, then `python3 tools/emu/play_ch1.py`, `play_ch2.py`, `play_ch3.py`, `play_ch4.py` (exit 0 = that chapter completable; each chains from the previous one's saved state).
 - Current state and known weaknesses: [docs/STATUS.md](docs/STATUS.md). Story and design: [docs/DESIGN.md](docs/DESIGN.md).
 - Branch `dev` is the working branch; PRs go from `dev` to `main` at milestones.
 

@@ -41,5 +41,5 @@ docs/         this knowledge base
 ## First 10 minutes
 1. `python3 tools/build.py && python3 -m pytest -q`
 2. Look at `build/maps_png/*.png`, `build/battle_party_preview.png` and `build/title_preview.png` to see the content.
-3. Run `python3 tools/emu/play_ch1.py`, `play_ch2.py` and `play_ch3.py`, then look at `build/play_ch1.png` .. `build/play_ch3.png`.
+3. Run `python3 tools/emu/play_ch1.py` .. `play_ch4.py`, then look at `build/play_ch1.png` .. `build/play_ch4.png`.
 4. Read GOTCHAS.md before writing assembly.

@@ -6,7 +6,8 @@
 
 Battle policy for the party: heal whoever is under 50% (Mira's Mend, otherwise
 a Tonic or Strong Tonic), Mira casts Glimmer while LP lasts, Osk uses
-Undertow (free), otherwise Fight. Every step checks for a fight.
+Undertow (free), Pell casts Blaze (all foes) or Spark while LP lasts,
+otherwise Fight. Silenced heroes don't use Arts. Every step checks for a fight.
 """
 import hashlib
 import os
@@ -153,6 +154,13 @@ class Play:
                     self.command(1); d.tap('a', after=24); d.tap('a', after=24)       # Glimmer
                 elif who == 1 and not d.r16('b_status', 2 * me) & 0x0008:
                     self.command(1); d.tap('a', after=24); d.tap('a', after=24)       # Undertow (0 LP)
+                elif who == 2 and lp >= 10:
+                    self.command(1)                                                   # Blaze (4th art)
+                    for _ in range(3):
+                        d.tap('down', after=12)
+                    d.tap('a', after=24); d.tap('a', after=24)
+                elif who == 2 and lp >= 3:
+                    self.command(1); d.tap('a', after=24); d.tap('a', after=24)       # Spark
                 else:
                     self.command(0); d.tap('a', after=24)                             # Fight
                 acted_at = f

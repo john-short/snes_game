@@ -109,14 +109,16 @@ ENEMIES = [
     E('Bellwraith',   12, 'wraith_boss:bell', (3.0, 1.05, 1.15, 1.3, 1.25, 0.9), weak='light', resist='dark water', boss=True, undead=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Toll'), (1, 'Dirge')], ai2=[(1, 'attack'), (2, 'Toll'), (1, 'Drain'), (1, 'Dirge')], drop=('Night Lamp', 256)),
 
-    # ---- chapter 4: Veil Academy / Archive Tower (lv 11-15) ----
-    E('Inkling',      12, 'slime:ink',    (1.1, 0.9, 0.8, 1.2, 1.1, 0.9), weak='light', resist='dark', ai=[(2, 'attack'), (1, 'Ink Spray')], drop=('Remedy', 60)),
-    E('Book Moth',    12, 'moth:paper',   (0.9, 0.9, 0.7, 1.2, 1.0, 1.5), weak='fire', ai=[(2, 'attack'), (1, 'Screech'), (1, 'Gale')], drop=('Lamp Oil', 60)),
-    E('Proctor',      13, 'robed:proctor', (1.2, 1.1, 1.1, 1.2, 1.2, 1.0), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare'), (1, 'Rally Cry')], drop=('Strong Tonic', 50)),
-    E('Brass Owl',    14, 'owl:brass',    (1.1, 1.0, 1.4, 1.0, 1.0, 1.2), weak='storm water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Screech')], drop=('Gull Feather', 12)),
-    E('Folio Golem',  15, 'golem:paper',  (1.6, 1.2, 1.3, 0.6, 0.8, 0.6), weak='fire', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60)),
+    # ---- chapter 4: Veil and the Archive Tower (party arrives L14 with Pell, leaves ~L18) ----
+    E('Inkling',      14, 'slime:ink',    (1.0, 0.9, 0.8, 1.1, 1.1, 0.9), weak='light fire', resist='dark', ai=[(3, 'attack'), (1, 'Ink Spray')], drop=('Remedy', 60)),
+    E('Book Moth',    14, 'moth:paper',   (0.8, 0.85, 0.7, 1.0, 1.0, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Screech'), (1, 'Gale')], drop=('Lamp Oil', 60)),
+    E('Proctor',      15, 'robed:proctor', (1.1, 1.0, 1.1, 1.0, 1.1, 1.0), weak='dark storm', ai=[(3, 'attack'), (1, 'Glare'), (1, 'Rally Cry')], drop=('Strong Tonic', 50)),
+    E('Brass Owl',    15, 'owl:brass',    (0.9, 0.95, 1.4, 0.9, 1.0, 1.3), weak='storm water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Screech')], drop=('Gull Feather', 12)),
+    E('Folio Golem',  16, 'golem:paper',  (1.5, 1.05, 1.2, 0.6, 0.8, 0.6), weak='fire', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60)),
+    E('Proctor-General', 16, 'robed:ambry', (2.4, 1.05, 1.2, 1.15, 1.2, 1.0), weak='dark storm', boss=True, xp=3, gold=3,
+      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 3
-    E('Index Engine', 16, 'engine_boss:brass', (9.5, 1.1, 1.5, 1.3, 1.3, 1.0), weak='storm water', resist='light', boss=True, xp=6, gold=5,
+    E('Index Engine', 18, 'engine_boss:brass', (4.2, 1.05, 1.3, 1.15, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(1, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
 
     # ---- chapter 5: Fort Corvane (lv 15-18) ----
@@ -258,6 +260,9 @@ FORMATIONS = [
     F('arch5', ['Folio Golem']),
     F('arch6', ['Inkling', 'Folio Golem', 'Inkling']),
     F('index_engine', ['Index Engine'], boss=True),
+    F('ambry', ['Proctor', 'Proctor-General', 'Proctor'], boss=True),
+    F('archive_owls', ['Brass Owl', 'Brass Owl']),
+    F('arch7', ['Book Moth', 'Inkling']),
     F('fort1', ['Marine', 'Marine']),
     F('fort2', ['Watch Hound', 'Watch Hound', 'Watch Hound']),
     F('fort3', ['Gun Drone', 'Marine']),
@@ -314,8 +319,10 @@ ENCOUNTER_GROUPS = {
     'wreck_quiet': ('hold', []),
     'abbey':     ('abbey', ['abbey1', 'abbey2', 'abbey1', 'abbey4', 'abbey5', 'abbey2', 'abbey7']),
     'belfry':    ('abbey', ['abbey3', 'abbey8', 'abbey2', 'abbey8']),
-    'crypt':     ('abbey', ['abbey4', 'abbey6', 'abbey5', 'abbey9', 'abbey6']),
-    'archive':   ('archive', ['arch1', 'arch2', 'arch3', 'arch4', 'arch5', 'arch6']),
+    'crypt':     ('crypt', ['abbey4', 'abbey6', 'abbey5', 'abbey9', 'abbey6']),
+    'archive':   ('archive', ['arch1', 'arch2', 'arch7', 'arch3', 'arch2', 'arch7']),
+    'archive_quiet': ('archive', []),          # the Index: archive backdrop for the boss, no random fights
+    'archive_hi': ('archive', ['arch4', 'arch5', 'arch7', 'arch6', 'arch3']),
     'fort':      ('fort', ['fort1', 'fort2', 'fort3', 'fort4', 'fort5']),
     'ember':     ('ember', ['ember1', 'ember2', 'ember3', 'ember4']),
     'frost':     ('frost', ['frost1', 'frost2', 'frost3', 'frost4']),

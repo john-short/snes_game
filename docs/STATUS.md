@@ -97,8 +97,9 @@ that reviewers should look at. It is a work in progress, not a final report.
   Daughter, Sister drains the crypt (a wrong order clashes and wakes a fight);
   the snuffer store with the Admiralty seal; the Bellwraith; the Abbess's
   dying words ("Veil remembers what the bells forgot", Hob went on through
-  the sea-gate to Veil); back in the court Osk commits to the journey. Then a
-  temporary "End of Chapter 3" line. Hob's own lamps are the heal/save shrines.
+  the sea-gate to Veil); back in the court Osk commits to the journey and Wren
+  sends them up the pilgrim road to Veil (Chapter 4). Sister Wren offers the
+  road again later. Hob's own lamps are the heal/save shrines.
 - Enemies hand-composed (tools/art/painted_ch3.py): Acolyte, Bell Imp, Drowned
   Monk, Barnacle Knight, the Bellwraith wearing the great bell; Abbey Rat and
   Abbey Jelly are recolours. Enemy pictures now spill into banks `$A6-A7`.
@@ -112,8 +113,60 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Balance: abbey groups 66-86% HP left per fight for two at L11 (simulator);
   Bellwraith about 80% at L13 with 4 tonics (simulator).
 
+## Chapter 4: Veil and the Archive Tower (first pass, built Dec 13)
+- New tileset `veil` (tools/art/ts_veil.py): pale setts, checkered marble with
+  gold inlay, parquet and a blue reading-room carpet; lawns with gravel edges;
+  the dry canals (mud bed, last puddles, pale stone kerbs) and their bridges;
+  marble mass with two-cell faces carrying sash windows (dark, lit, ivied),
+  panelled doors, a shop door with a hanging sign, archways, Academy banners,
+  brass plaques, the studded Academy gate, star charts; inside the tower the
+  faces are mahogany bookcases (three kinds, one with a rolling ladder),
+  catalogue drawers and the Index Engine's gear works (some glowing); slate
+  roofs with ridges, dormers (dark and lit), chimneys and dentilled eaves; the
+  Academy's gilded dome; street lamps, lime trees, the fountain, the First
+  Archivist's statue, market stalls, benches, planters, a wanted board, a
+  signpost, bollards; reading tables, chairs, desks, lamps (lit and dark),
+  globes, book carts and piles, scattered pages, ink spills, gear piles, an
+  iron grille, the orrery and the chained ledger of the Index.
+- Maps (tools/maps/ch4.py): `veil` (48x46, save allowed: the Academy front,
+  the Lantern Square, Canal Street, the south terraces, the Sea Lane, the sea
+  wall and the quay steps down to the pilgrim road), `veil_inn` (the
+  Lamplighter's Rest), `veil_study` (Solenne), `archive_1` the Stacks,
+  `archive_2` the Reading Room, `archive_3` the Orrery Gallery, `archive_top`
+  the Index (dark). Archive floors are `encall`.
+- Story (assets/scripts/ch4.evt): arrival by the pilgrim road; Pell runs into
+  the party with his rescued pages and the Proctors' whistles (hide him: the
+  choice repeats until yes); the Proctor at the inn door, Osk's fleas, Pell
+  explains (marines took Hob from the Academy steps; the lanterns wind the
+  Clock) and joins; the wanted poster; Solenne's garden door; Solenne (the
+  Index Engine has "filed" two Proctors; Ambry burns books on Admiralty
+  orders) gives the Archive Pass; Proctor-General Ambry in the Stacks (Hob is
+  at Fort Corvane); the Reading Room lamps lit in the order of the day (east,
+  south, west, north; a wrong lamp puts them all out and wakes brass owls)
+  open the grille; the catalogue chain points to the fourth case from the
+  west (the Moon), which swings open; the Index Engine; the Codex (the Warden
+  is wound by five lanterns and, unwound, will feed on living light) and
+  Corvane's dispatch; Solenne's farewell and a temporary "End of Chapter 4".
+- Pell joins at level 14 (`JOIN_LEVEL`; Tamsin moved to 18) with an Ash Rod and
+  a Scholar Robe. Shops `veil` (apothecary stall) and `veil_arms` (outfitter).
+- Enemies hand-composed (tools/art/painted_ch4.py): Inkling, Book Moth,
+  Proctor, Brass Owl (a key in its back), Folio Golem (a reading lamp in its
+  chest), the Index Engine (a cabinet of drawers with an open chest of gears
+  and a lamp-glass eye); Proctor-General Ambry is a crimson recolour of the
+  Proctor. Ambry's fight is a three-body boss formation.
+- Songs: veil (F major waltz: reed over harp arpeggios, pizzicato, strings,
+  marimba answers in the minor section), archive (A minor: ticking marimba
+  ostinato, woodblock, string bed, a flute that loses its place, cello).
+- New sprite palettes: Proctors (slate greatcoats) and Solenne (white hair,
+  green robe); Mother Sallow got her grey hood (palette 14). New `crypt`
+  battle backdrop (candle-dark vault with burial niches) for the crypt.
+- `tools/emu/play_ch4.py` continues from the end of Chapter 3 (Pell has just
+  joined). Last run: L14 -> L19, 31 fights, Ambry beaten at L14 (Mira went
+  down), puzzles solved, Index Engine beaten at L19 with no tonics left; about
+  3.4 min of scripted play (text skipped).
+
 ## Not started
-- Chapters 4-8 (maps, tilesets, scripts and music).
+- Chapters 5-8 (maps, tilesets, scripts and music).
 - Ending and credits.
 
 ## Testing tools
@@ -268,8 +321,16 @@ chapter's enemies are hand-composed when that chapter is built).
   no human named); applies when the credits roll is built.
 
 ## Known weaknesses
-- Chapter 3 first pass, not yet reviewed: the crypt fights use the abbey
-  backdrop (daylight windows); bells in the belfry are small; the court is large
+- Chapter 4 first pass, not yet reviewed: Veil's roofscape is large and plain
+  in the corners; the gallery and the Index are sparse; the reading tables are
+  one cell; the Proctor and Ambry face left-ish with small faces; the sea road
+  between the abbey and Veil is only a warp (no map); songs checked by
+  compile only.
+- Length: the scripted run of Chapters 1-4 is about 23 minutes of play with
+  all text skipped. Real players read and explore, but the game is still far
+  under the 8-15 hour target; later chapters and optional content must carry
+  more.
+- Chapter 3 first pass, not yet reviewed: bells in the belfry are small; the court is large
   for what's in it; the cloister garden is flat green; random fights can
   happen in the bell chamber after the boss; songs checked by compile only.
 - Chapter 2 first pass, not yet reviewed: the flats are big and open (check

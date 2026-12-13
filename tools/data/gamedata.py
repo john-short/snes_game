@@ -134,12 +134,12 @@ def art_id(name):
 CHARACTERS = [
     ('Mira',   (48, 12, 9, 8, 9, 8, 10, 8),   (11.0, 2.6, 1.8, 1.6, 1.8, 1.7, 1.7, 1.2), 'Gaff Knife', 'Wool Coat'),
     ('Osk',    (70, 4, 12, 11, 3, 6, 7, 6),   (15.0, 1.0, 2.3, 2.1, 0.6, 1.2, 1.2, 1.0), 'Boat Hook', 'Wool Coat'),
-    ('Pell',   (38, 18, 5, 6, 13, 11, 9, 10), (8.0, 3.6, 0.9, 1.1, 2.6, 2.2, 1.6, 1.4), 'Chalk Wand', 'Wool Coat'),
+    ('Pell',   (38, 18, 5, 6, 13, 11, 9, 10), (8.0, 3.6, 0.9, 1.1, 2.6, 2.2, 1.6, 1.4), 'Ash Rod', 'Scholar Robe'),
     ('Tamsin', (56, 10, 11, 9, 7, 8, 13, 11), (11.5, 2.0, 2.0, 1.6, 1.3, 1.5, 2.2, 1.6), 'Flintlock', 'Oilskin'),
 ]
 MAX_LEVEL = 50
 # level a companion already has when joining (their record is built at this level)
-JOIN_LEVEL = {'Mira': 1, 'Osk': 6, 'Pell': 10, 'Tamsin': 15}
+JOIN_LEVEL = {'Mira': 1, 'Osk': 6, 'Pell': 14, 'Tamsin': 18}
 
 
 def xp_for_level(lv):
@@ -170,6 +170,10 @@ SHOPS = {
                'Harpoon', 'Padded Vest', 'Gull Feather', 'Anchor Pin'],
     'abbey': ['Tonic', 'Strong Tonic', 'Lamp Oil', 'Oil Cask', 'Remedy', 'Smelling Salts', 'Kelp Wrap',
               'Reef Sabre', 'Whaler Spear', 'Scale Jerkin', 'Clean Locket'],
+    'veil': ['Tonic', 'Strong Tonic', 'Lamp Oil', 'Oil Cask', 'Remedy', 'Smelling Salts', 'Kelp Wrap', 'Storm Jar',
+             'Night Lamp', 'Ember Bead'],
+    'veil_arms': ['Prism Staff', 'Keeper Blade', 'Leviathan Tine', 'Scholar Robe', 'Coral Mail', 'Gull Feather',
+                  'Lucky Coin'],
 }
 
 

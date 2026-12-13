@@ -42,7 +42,7 @@ The codes for kinds, targets, elements and statuses are listed in datac.py's doc
 
 ## Field sprites (tools/art/sprites.py)
 - A sheet is 9 frames of 16x24 4bpp (192 bytes each): 0-2 down, 3-5 up, 6-8 left (right = left flipped).
-- `SpriteSheetTable` and `SPR_<NAME>` ids. Sprite palettes: 14 ids. Ids 0-3 are the heroes (Mira, Osk, Pell, Tamsin).
+- `SpriteSheetTable` and `SPR_<NAME>` ids. Sprite palettes: 17 ids (sprites.py PALETTES). Ids 0-3 are the heroes (Mira, Osk, Pell, Tamsin).
 - Pixel slots: 1 outline, 2 skin, 3 skin shade, 4 hair, 5 hair shade, 6 clothes, 7 clothes shade, 8 pants, 9 pants shade,
   10 eye, 11 boots, 12 white, 13 accent, 14 accent shade, 15 hair highlight. Battle frames use the same slots.
 
