@@ -219,7 +219,6 @@ that reviewers should look at. It is a work in progress, not a final report.
   Queen's mast stump; enemies face the camera (m8); the inn has no quieter
   arrangement (m6, done after: `inn` song); play_ch2 still grinds before the Halvard (m5).
 
-<<<<<<< HEAD
 ## Story revision round 1 (review docs/reviews/story-r1.md)
 All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.md 3.1.
 - C1 timeline: one day ledger (CONTENT.md "Day ledger", and a header comment in each .evt). The sea drains over three
@@ -257,7 +256,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   the review's longer split boxes in old text (m13).
 - Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
   when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. The Index Engine lost once at full L20 after the audio merge (RNG drift), so it is softened to HP 3.9x, atk 1.0, and its phase 2 attacks more and Prism-Rays less; it now wins with 191/257, 355/355, 144/182 left. Last run Ch4 L16 -> L20, 30 fights, Index Engine at L20. balance.py rates the Engine far harder (20%) than the emulator does; trust the emulator.
-=======
+
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):
 - C1: new original victory fanfare (main theme's opening shape in brass, I-IV-V-I, held tonic), then a 3/4
@@ -282,7 +281,6 @@ Still open (next steps of the fix order): fuller SFX set (hit/element/death vari
 ambience), composition pass M8/M9/M11 (cave rewrite, main theme reprises, signature textures, missing cues,
 key and lead-instrument table in CONTENT.md), phrase dynamics with `w`, minors m1-m8. Dark mixes remain in
 crypt, wreck, lighthouse and cave (centroid 280-430 Hz).
->>>>>>> origin/dev
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
