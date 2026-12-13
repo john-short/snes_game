@@ -121,8 +121,8 @@ def floor_tex(seed, damp=0.0):
 def ceiling_tex(seed):
     c = K.tex(16, 16, [CEIL, CEIL, CEIL2], scale=5, seed=seed, contrast=0.8)
     r = random.Random(seed)
-    for _ in range(2):
-        c.set(r.randrange(16), r.randrange(16), RK[0])
+    for _ in range(2):                    # a darker pit; no light specks (ts.void)
+        c.set(r.randrange(16), r.randrange(16), VOID)
     return c
 
 
@@ -232,6 +232,7 @@ def build_cave(name='cave', variant='sea', outdir=None):
         # the lower half is an overlay so its rounded ends show the floor
         ts.add('rock_face' + sfx, floor, upper=fc.sub(0, 16, 16, 16), attr=SOLID, upper_pri=False,
                base='floor')
+    ts.void = [CEIL, CEIL2, VOID]
     ts.shadows = {'floor': 'floor_sh', 'floor2': 'floor_sh', 'floor3': 'floor_sh', 'pebbles': 'floor_sh',
                   'floor_enc': 'floor_sh'}
     ts.canon = {'floor2': 'floor', 'floor3': 'floor', 'pebbles': 'floor', 'floor_sh': 'floor', 'damp': 'floor'}

@@ -253,10 +253,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   rocks in the art; an outlined VWF version would read better (art pass).
 - Still open: m1 the "End of Chapter 4" placeholder (until Ch5 links); M8 party talk (needs an engine command);
   the review's longer split boxes in old text (m13).
-- play_ch4 now heals at the shelter lamp from the first step and grinds the road to L17 before Ambry. On dev 1288ddc
-  (before this pass) it failed: Ambry wiped a fresh L16 party, and with only the grind the Index Engine wiped an
-  L21/21/19 party. c632b03 passes with no grinding, so Ch4's bosses are marginal for the bot and RNG decides; a
-  balance pass on Ambry, the Index Engine and the road3 formation is still wanted. Last run: L15 -> L21, 37 fights.
+- Chain after this pass (merged with dev 64a2188): play_ch1-4 all pass; Ch4 L15 -> L20, 28 fights, no grinding.
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
@@ -264,7 +261,14 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   terrain stamps (stamps.py); the Dry Flats redrawn with them (ponds, cliffed islets, soft patches, ledged cliffs, a
   curved trail, diagonal Mawline banks, an organic Wreck Hollow). See PIPELINES.md "Organic shapes".
 - Next: pilgrim road (own tileset), Brindle harbour, Gull Cave, abbey court, archive floors; set pieces; motion; effects.
-- Parallel branches: gfx-backdrops (battle backdrops), gfx-fixes (save wrap, lantern void, wreck holes).
+- Parallel branches: gfx-backdrops (battle backdrops).
+- Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space
+  (`MnPrintWrap`) instead of running off the window; the lantern no longer lights the void as a grey disc on dark
+  maps (`LightVoid` + `ts.void`; the abbey/veil mass and the cave ceiling lost their light specks); the wreck's deck
+  holes have ragged plank-row ends and look down on dark joists with a shadow under the lip, not a starfield.
+- play_ch4 walks back to the shelter lamp when hurt from the start of the pilgrim road: after the Flats redraw the
+  bot met two road3 packs before the first lamp and died (plain dev failed at pilgrim_road 25,44 too). road3 hits
+  hard at L15 (one fight took Osk from 280 to 85 HP): worth a balance look.
 - Known: the flats tileset is at about 1010 of 1024 tiles; the Flats trail still steps every few cells.
 
 ## Hardware showcase (DESIGN.md 6c)

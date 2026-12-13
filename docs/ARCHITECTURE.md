@@ -113,6 +113,10 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 ## Lighting (field/light.asm)
 - Map flag `dark` (4): window 1 cuts a ragged, flickering circle (radius 60) around the player, and
   subtractive colour math darkens everything outside it (`cgwsel=$20`, `cgadsub=$B3`, coldata `$E0|8`).
+- The void stays black inside the circle: on a dark map `LightVoid` sets the tileset's void colours
+  (`TsVoidTable`, from `ts.void` in `ts_<name>.py`: the colours only the out-of-map wall mass uses) to black
+  in `pal_buf`; on a lit map it copies them back from the tileset's ROM palette, because a map change that keeps
+  the tileset doesn't reload it. Colour math is off inside the circle, so without this the mass shows as a grey disc.
 - Map flag `night` (8): a per-channel subtractive tint (cgadsub `$A3`, coldata R/G/B via `coldata2/3_shadow`).
 - `LightRestore` applies the current map's mode. It's called on map entry, after battles and menus, and after `ScreenFlash`.
   Battle, menu, title and game over clear colour math and the coldata2/3 shadows themselves.

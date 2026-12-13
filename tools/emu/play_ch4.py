@@ -69,16 +69,13 @@ try:
     n.finish()
     # ---- the pilgrim road ----
     snap('the pilgrim road')
-    home_at(25, 33)                                      # the shelter lamp, from the first step
+    home_at(25, 33)                                      # hurt before the shelter: walk on to its lamp
     go(15, 65); p.talk_through('up')                     # milestone IX: Hob's chalk lantern
     go(27, 54); p.talk_through('up')                     # the barge's chest
     shrine(25, 33)                                       # the pilgrims' shelter
     home_at(25, 33)
     go(23, 34); p.talk_through('right')                  # the old pilgrim (sits at 24,34)
     go(9, 26); p.talk_through('up')                      # the whale's chest
-    shrine(25, 33)
-    # Proctor-General Ambry beats a fresh L16 party (since dev 1288ddc); level once on the road
-    grind((23, 34), (9, 26), (25, 33), 17)
     shrine(25, 33)
     p.home = None
     go(29, 13); p.talk_through('up')                     # chest by the channel

@@ -71,6 +71,8 @@ light_fl:      .res 2
 light_line:    .res 2
 light_hw:      .res 2
 light_l:       .res 2
+light_vp:      .res 3     ; LightVoid: the tileset's ROM palette
+light_vm:      .res 2     ; LightVoid: 0 = restore, else black
 water_on:      .res 2     ; nonzero: flood effect on (field/water.asm), HDMA ch1 (ripple) + ch2 (tint)
 water_y:       .res 2     ; world y (px) of the water surface; everything below is under water
 water_ptr:     .res 2     ; HDMA ch1 table address, set by WaterBuild (NMI writes it)

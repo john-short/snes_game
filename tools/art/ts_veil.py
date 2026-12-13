@@ -466,6 +466,7 @@ def build_veil(outdir=None):
                 msh.px[y][x] = SLATEF[0] if v in SETT or v in INLAY else F_OUT
     ts.add('marble_sh', msh)
     ts.canon = {'pave2': 'pave', 'pave3': 'pave', 'pave_sh': 'pave', 'marble2': 'marble', 'marble_sh': 'marble'}
+    ts.void = [MASS[0], MASS[1]]
     ts.shadows = {'pave': 'pave_sh', 'pave2': 'pave_sh', 'pave3': 'pave_sh',
                   'marble': 'marble_sh', 'marble2': 'marble_sh'}
 
@@ -548,7 +549,8 @@ def build_veil(outdir=None):
                                               seed=13), base='parquet')
 
     # the marble mass and its faces
-    mass = K.tex(16, 16, [MASS[0], MASS[0], MASS[1], MARB[0]], scale=4, seed=2, contrast=0.5)
+    # only MASS colours (no lighter speck): black on dark maps (ts.void)
+    mass = K.tex(16, 16, [MASS[0], MASS[0], MASS[1], MASS[1]], scale=4, seed=2, contrast=0.5)
     ts.add_terrain('stone', K.soft_quadrants(mass, Canvas(16, 16), depth=2, radius=3, soft=0.6, edge=S_OUT,
                                              edge2=MARB[0], seed=6),
                    attr=SOLID, upper=True, pri=False, base='pave')

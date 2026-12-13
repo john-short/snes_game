@@ -22,6 +22,7 @@ The generator named in each heading is the source of truth: change it and the 65
 ## Tileset (tools/art/tileset.py, build_tilesets.py)
 - `ts_<name>.json`: `metatiles {name: [lower4, upper4, attr]}`, `terrains {name: {case: [TL,TR,BL,BR]}, attr}`, plus animations and cycles.
 - `TilesetTable` entry (8 bytes): chr ptr, chr length (word), palette ptr. Tile animations live in `TsAnim_<tileset>`.
+- `TsVoidTable`: 4 bytes per tileset id, CGRAM indices of its void colours (`ts.void`), 0 = unused. field/light.asm blacks them on dark maps.
 
 ## Event script bytecode (tools/scriptc.py, src/field/script.asm)
 - `ScriptTable` at `$B88000`: a 3-byte pointer per script id (id 0 = none). Each script is a series of opcode bytes and arguments, ended by 0.
