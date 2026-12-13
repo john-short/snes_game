@@ -421,6 +421,14 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   the foot), so long runs no longer read as palisade. The coast steps back 5 cells after a 2:1 run so no grass
   runs under a face. Islets carry 2-3 props each (gorse, thrift, cairn, lichen) through metatiles that pair an
   islet cell's ground with a prop's upper layer (`<islet>_<cx>_<cy>+<prop>`, no tiles). Seabed 1024/1024: full.
+- Art r6 Flats: the Hollow's east funnel wall is one 2:1 run (its 1:2 run showed only a two-line kerb: a steep
+  wall shows almost no face from above), and the ring's east outer edge widens at 2:1 then 1:2 beside it, so the
+  face has a plateau top and the grass edge is rim cells, no 8-px steps (islet_c and the chest moved east).
+  Salt pans, pools and damp patches stand in clusters (pairs, a three-pool chain, pools touching islets) at uneven
+  spacing, some mirrored or flipped upside down (`ch2.stamp`/`stamp_near`; ts_seabed adds `~v` copies of pond_b,
+  pond_c, salt_a, damp_a, damp_b). Cloud shadows are a few wide flat cumulus shapes (up to ~210x58 px) with a
+  smooth lobed rim instead of a per-row random one (clouds.py). 16 tiles freed (trench's unused diagonal cases),
+  seabed 1008/1024; Flats 483/512 metatiles.
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.

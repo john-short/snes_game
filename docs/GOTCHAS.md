@@ -188,4 +188,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A mirrored stamp (`pic(flip=True)`) mirrors its painted ground border too, which breaks the 64-px crack network:
   put plain mud back in the border cells whose lower tiles equal a mud cell (ch2.flats islet loop does this).
 - In ch2.flats, `cx, cy` hold the cave exit used by the trail: don't reuse them as loop variables.
-- The seabed (Flats) tileset is at 1024/1024 tiles: anything new must free tiles first (metatile-only combos, flips).
+- The seabed (Flats) tileset is near 1024 tiles (1008 after art r6): anything new must free tiles first (metatile-only combos, flips).
+- Flipped stamps are free in tiles but not in metatiles: giving every Flats stamp four orientations hit
+  "624 unique metatiles (max 512)". Check `mapc` output after adding orientations.
+- A 1:2 cliff wall shows only a thin kerb from the 3/4 view (its face is ~12 px wide): where a face must read, use 2:1.
+- Cloud shadows (clouds.py) must stay at most 64 lines tall: CloudBuild drops a cloud whose top row is more than
+  64 lines above the screen, so a taller one vanishes while its lower part is still on screen. Widths up to ~250
+  (signed-byte offsets).

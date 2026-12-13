@@ -834,6 +834,9 @@ def build_seabed(outdir=None, name='seabed'):
         islet_tops[nm] = [(cx, cy) for cy in range(ch) for cx in range(cw)
                           if all(cv.px[cy * 16 + y][cx * 16 + x] in grass for y in range(16) for x in range(16))]
     deep = deep_tex()
+    for c in ('dh', 'dv', 'dout', 'dinner'):   # the banks are straight or 1:2 (mapkit.river): no 45-degree cases
+        if not road:                             # (mapc falls back to the classic ones; frees 16 tiles)
+            tq.pop(c, None)
     ts.add_terrain('trench', tq, attr=SOLID | WATER)
     for nm, c in tsl.items():
         ts.add(nm, c, attr=SOLID | WATER)
@@ -1001,6 +1004,20 @@ def build_seabed(outdir=None, name='seabed'):
         for (x, y) in ((6, 8), (9, 9), (7, 11)):
             cv.set(x, y, SCRUB[3])
     iprop('ilichen', ilichen)
+    # vertically mirrored copies of the round stamps ('<pic>_<cx>_<cy>~v', no tiles;
+    # mapc only mirrors left-right): ponds, salt pans and damp patches get four
+    # orientations each for variety (art-r6)
+    def vq(q):
+        return [q[2] ^ 0x8000 if q[2] else 0, q[3] ^ 0x8000 if q[3] else 0,
+                q[0] ^ 0x8000 if q[0] else 0, q[1] ^ 0x8000 if q[1] else 0]
+    for nm in ('pond_b', 'pond_c', 'salt_a', 'damp_a', 'damp_b') if not road else ():
+        cw, ch = ts.pictures[nm]
+        for cy in range(ch):
+            for cx in range(cw):
+                lo, up, a = ts.metatiles[f'{nm}_{cx}_{cy}']
+                ts.metatiles[f'{nm}_{cx}_{cy}~v'] = [vq(lo), vq(up), a]
+                if f'{nm}_{cx}_{cy}' in ts.bases:
+                    ts.bases[f'{nm}_{cx}_{cy}~v'] = ts.bases[f'{nm}_{cx}_{cy}']
     # props on the painted islets' turf (art-r5 D3): metatiles that pair an islet
     # cell's ground with a prop's upper layer, so they cost no tiles; the map
     # picks which cells (ch2.flats, '<islet>_<cx>_<cy>+<prop>')
