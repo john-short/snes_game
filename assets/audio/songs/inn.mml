@@ -1,0 +1,39 @@
+#title The Inn
+; Inns (the Salt & Lantern, the Lamplighter's Rest). The Port Gallow shanty
+; slowed down for a quiet room: flute over harp, a soft bass, a pad, no drums.
+; A 16, B 8 (B minor). ~66 s loop.
+#tempo 84
+#echo 4 48 32
+#def HD d a > d f+ d < a
+#def HG < g > d g b g d
+#def HA < a > e a > c+ < a e
+#def HB < b > f+ b > d < b f+
+#ch 1
+@flute v72 p11 o5 l8 E1 V12,5
+r2.
+L
+d4 d f+4 a | a4 g f+4 e | g4 b a4 g | f+4. d4. |
+d4 d f+4 a | > d4 c+ < b4 a | b4 a g4 e | a4. r4. |
+d4 d f+4 a | a4 g f+4 e | g4 b > d4 < b | a4 f+ d4 f+ |
+g4 f+ e4 d | e4 f+ g4 e | d4. f+4. | d4. r4. |
+f+4 f+ f+4 e | d4 c+ < b4 > c+ | d4 e f+4 d | e4. c+4. |
+f+4 f+ a4 f+ | g4 f+ e4 d | c+4 d e4 c+ | d4. r4. |
+#ch 2
+@harp v58 p7 o3 l8 E1
+{HD}
+L
+{HD} {HD} {HG} {HD} {HD} {HD} {HA} {HA}
+{HD} {HD} {HG} {HD} {HG} {HA} {HD} {HD}
+{HB} {HB} {HG} {HA} {HB} {HG} {HA} {HD}
+#ch 3
+@bass v70 p10 o2 l2.
+d
+L
+d d < g > d d d < a a > d d < g > d < g a > d d
+< b b g a b g a > d
+#ch 4
+@pad v30 p14 o4 l2. E1
+f+
+L
+f+ f+ g f+ f+ f+ e e f+ f+ g f+ g e f+ f+
+f+ f+ g e f+ g e f+

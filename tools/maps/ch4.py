@@ -181,7 +181,7 @@ def veil():
 
 
 def inn():
-    m = Map('veil_inn', 'interior', 15, 13, 'void', music='SONG_HOME', title="The Lamplighter's Rest")
+    m = Map('veil_inn', 'interior', 15, 13, 'void', music='SONG_INN', title="The Lamplighter's Rest")
     room(m, 2, 4, 11, 6, floor='floor', wall='wallw')
     m.set(7, 10, 'doorway'); m.set(7, 9, 'mat')
     m.warp(7, 10, 'veil', VEIL_INN_DOOR[0], VEIL_INN_DOOR[1] + 1, 'down')
@@ -367,7 +367,7 @@ def pilgrim_road():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from ch2 import mud_field, mass, scatter, tidy, MUDS
     rnd = random.Random(61)
-    m = Map('pilgrim_road', 'seabed', 36, 72, 'mud', music='SONG_FLATS', encounters='road', flags='encall',
+    m = Map('pilgrim_road', 'seabed', 36, 72, 'mud', music='SONG_ROAD', encounters='road', flags='encall',
             title='The Pilgrim Road')
     mud_field(m, 11)
     for y in range(72):                                 # the deep channel along the east side

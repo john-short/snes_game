@@ -1,0 +1,61 @@
+#title The Pilgrim Road
+; The old causeway under the dry sea, from the abbey to Veil. E minor 4/4,
+; walking pace: pizzicato bass steps under a pilgrims' reed tune, a low string
+; drone, a hand bell every two bars. Intro 2 bars (the steps), A 16 (the reed),
+; B 8 (G major: a choir hums a line of the abbey's Tide Hymn), A' 8 (the flute
+; takes the tune up an octave). ~107 s loop.
+#tempo 72
+#echo 5 56 38
+#def BE e b > e < b
+#def BC c g > c < g
+#def BD d a > d < a
+#def BA < a > e a e
+#def BB < b > f+ b f+
+#def BG < g > d g d
+#ch 1
+@reed v88 p9 o4 l8 E1 V10,5
+r1 r1
+L
+e4 g4 b4. a | g4 f+ e f+2 | e4 g4 > c4. < b | a2. r4 |
+b4 > d4 < b4. a | a4 g e c2 | d+4 f+4 b4. a | f+2. r4 |
+e4 g4 b4. > c < | b4 a g a2 | g4 e c e2 | f+2 d2 |
+g4 b4 > d4. c < | b4 a > c < a2 | f+4 d+ f+ b2 | e2. r4 |
+r1 r1 r1 r1 r1 r1 r1 r1
+r1 r1 r1 r1 r1 r1 r1 r1
+#ch 2
+@flute v70 p13 o5 l8 E1 V14,6
+r1 r1
+L
+r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1
+r1 r1 r1 r1 r1 r1 r1 r1
+e4 g4 b4. a | g4 f+ e f+2 | e4 g4 > c4. < b | a2. r4 |
+b4 > d4 < b4. a | a4 g e c2 | d+4 f+4 b4. a | f+2. r4 |
+#ch 3
+@choir v82 p6 o4 l1 E1
+r r
+L
+r r r r r r r r r r r r r r r r
+d2 g2 | b1 | a2 g4 f+4 | g1 | e2 g2 | a2 b2 | a2 g4 f+4 | e1 |
+v40 e e e f+ e e d+ d+ v60
+#ch 4
+@pizz v92 p10 o2 l4
+{BE} {BE}
+L
+{BE} {BE} {BC} {BD} {BE} {BA} {BB} {BB}
+{BE} {BE} {BC} {BD} {BG} {BA} {BB} {BE}
+{BG} {BG} {BD} {BG} {BC} {BA} {BD} {BE}
+{BE} {BE} {BC} {BD} {BE} {BA} {BB} {BB}
+#ch 5
+@strings v44 p15 o3 l1 E1
+g g
+L
+g g g f+ g a f+ f+ g b g f+ g a f+ g
+b b a b g a a g
+g g g f+ g a f+ f+
+#ch 6
+@bell v40 p4 o5 l1 E1
+e r
+L
+[ e r ]8
+[ g r ]4
+[ e r ]4

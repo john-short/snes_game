@@ -346,7 +346,7 @@ def gallow_interiors(gm):
     targets = {}
     # The Salt & Lantern: long room, bar along the back, a hearth, sea charts
     m, dx = interior('gallow_inn', 17, 13, 'The Salt & Lantern', exit_to=gout('gallow_inn'), door_x=8,
-                     wall='wallp', floor='floord', music='SONG_PORT')
+                     wall='wallp', floor='floord', music='SONG_INN')
     targets['gallow_inn'] = (dx, 11)
     pic(m, 'hearth', 3, 2)
     m.set(5, 2, 'chart'); m.set(6, 2, 'wlamp'); m.set(7, 2, 'win'); m.set(9, 2, 'win'); m.set(10, 2, 'wlamp')

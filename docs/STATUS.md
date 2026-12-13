@@ -13,9 +13,10 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.
-- Sound driver with synthesized instrument set; SFX. 18 songs plus a test song
+- Sound driver with synthesized instrument set; SFX. 20 songs plus a test song
   (`assets/audio/songs/`): title, home, village, lighthouse, cave, flats, port,
-  wreck, camp, abbey, crypt, veil, archive, battle, boss, bellwraith, victory,
+  inn (Gallow and Veil inns: the shanty, quiet), wreck, camp, abbey, crypt,
+  road (the pilgrim road), veil, archive, battle, boss, bellwraith, victory,
   game over. Field loops run 75-116 s for the reworked Ch2-3 songs.
   `tools/audio/song_report.py` renders and measures them (levels, silences).
 - Field engine: map loading, metatiles with auto-tiling, scrolling, player walking,
@@ -215,7 +216,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   points to it. m2 writing nits fixed.
 - Still open from the review: the Bellwraith is small for a boss; the Bilge
   Queen's mast stump; enemies face the camera (m8); the inn has no quieter
-  arrangement (m6); play_ch2 still grinds before the Halvard (m5).
+  arrangement (m6, done after: `inn` song); play_ch2 still grinds before the Halvard (m5).
 
 ## Not started
 - Chapters 5-8 (maps, tilesets, scripts and music).
@@ -375,8 +376,7 @@ chapter's enemies are hand-composed when that chapter is built).
 ## Known weaknesses
 - Chapter 4, not yet reviewed: Veil's roofscape is large and plain in the
   corners; the gallery and the Index are sparse; the reading tables are one
-  cell; the Proctor and Ambry face left-ish with small faces; the pilgrim road
-  reuses the flats song; side-room openings in the archive have a plain cut
+  cell; the Proctor and Ambry face left-ish with small faces; side-room openings in the archive have a plain cut
   in the wall.
 - Length: the scripted run of Chapters 1-4 is about 18 minutes of play with
   all text skipped (play time counts only field time; battles are not counted). Real players read and explore, but the game is still far
