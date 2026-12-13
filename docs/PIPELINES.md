@@ -56,7 +56,11 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    mirror)`. The lip sits inside the row's edge (2.5 cells at 2:1, about 1 at 1:2), so: coast_rows pulls the coast
    back under the lip after a slanted run; slope_faces carries a run's face up onto the plateau (or drops a wider row
    above by one so its straight face meets the slant) and down onto the floor below its last row. Plateau over a
-   piece becomes `isle_b` (apply_faces would hang a face on `isle`; it does not know the pieces).
+   piece becomes `isle_b` (apply_faces would hang a face on `isle`; it does not know the pieces). A run's face
+   tapers up into the plateau only through rows at least as wide, so author 3 straight rows above each slanted run
+   (else a shelf corner is drawn). Runs widening down-right (lip only) take `('dr12', n)` / `('dr2', n)` and
+   `ch2.rim_slopes` puts the isle's slope_pieces rim cells (`isle_s1c/d`, `isle_s2a/b`) on them.
+   `patch_stamp(halo=tex, halo_w=px)` lays a fading ring of another ground round a patch (the salt pans' bleach).
    **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
    (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,
    `trail_s1a-d`); it takes and returns the 2x2 brush position `Map.runs` uses, so straight, 45-degree and slope

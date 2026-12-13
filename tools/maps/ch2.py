@@ -184,6 +184,13 @@ def slope_faces(m, rows, mirror=False):
         n = 0                               # how far the row above reaches past this edge
         while n < 8 and m.get(X(e, n), y - 1) in PLAT:
             n += 1
+        n2 = 0                              # ... and the row above that
+        while n2 < 8 and m.get(X(e, n2), y - 2) in PLAT:
+            n2 += 1
+        if n2 < n:
+            pass                            # a ledge with open floor above: shelf
+        else:
+            n = min(n, 1)                   # plateau above: the face tapers up into it
         if n >= 2:
             # a shelf: it drops a row, so its straight face meets the slant
             for dx in range(n):
@@ -192,7 +199,13 @@ def slope_faces(m, rows, mirror=False):
                 shelf.append((x, y))
         # the run's face carried up the slope onto the plateau until its
         # pieces are plain turf at the top (beside a shelf: one row)
+        n0 = max(n, 1)
         for r in range(1, 2 if n >= 2 else 5):
+            reach = 0                       # only up through rows at least as wide
+            while reach < n0 and m.get(X(e, reach), y - r) in PLAT:
+                reach += 1
+            if reach < n0:
+                break
             voff, vph = (2 * r, 0) if kind == 's2' else ((r + 1) // 2, r % 2)
             more = False
             for dx in range(-6, 0 if n >= 2 else 8):
@@ -229,12 +242,27 @@ def slope_faces(m, rows, mirror=False):
             m.set(x, y - 1, 'isle_b')
 
 
+def rim_slopes(m, rows):
+    """Lip-only plateau edges where a coast widens down-right (plateau at
+    x < edge): 1:2 ('r1', the edge one cell further every two rows) and 2:1
+    ('r2', two cells per row) with the isle's own rim cells
+    (ts_seabed: slope_pieces 'isle_s1c/d', 'isle_s2a/b'), so the run doesn't
+    show the auto-tiler's 45-degree steps. rows: {y: (edge, kind, phase)}."""
+    for y, (e, kind, ph) in rows.items():
+        cells = [(e - 1, 'isle_s1' + 'cd'[ph])] if kind == 'r1' else [(e - 2, 'isle_s2a'), (e - 1, 'isle_s2b')]
+        for x, nm in cells:
+            if m.get(x, y) in ('isle', 'isle_b'):
+                m.set(x, y, nm)
+
+
 def coast_rows(start, runs, lo=2, hi=12):
     """Edge column per row for a coast authored as runs: (kind, rows) with kind
     'dl' / 'dr' (45 degrees, edge -1 / +1 per row), 'dl2' / 'dr2' (2:1, -2 / +2),
     'dl12' / 'dr12' (1:2, -1 / +1 every second row), 'v' (straight), or
     ('bay', n): the edge jumps back n cells. Returns [(edge, slope tag)] per
-    row; the tag is ('s2', 0) or ('s1', phase) on rows whose wall shows a face."""
+    row; the tag is ('s2', 0) or ('s1', phase) on rows whose wall shows a face
+    (slope_faces), ('r2', 0) or ('r1', phase) on rows widening down-right
+    (rim_slopes)."""
     out, e = [], start
     LIP = {'dl2': (4, 1), 'dl12': (2, 2)}  # after a slanted run: cells back, rows held
     for kind, n in runs:
@@ -253,10 +281,11 @@ def coast_rows(start, runs, lo=2, hi=12):
                 tag = ('s2', 0)
             elif kind == 'dr2':
                 e += 2
+                tag = ('r2', 0)
             elif kind in ('dl12', 'dr12'):
                 if i % 2 == 0:
                     e += -1 if kind == 'dl12' else 1
-                tag = ('s1', i % 2) if kind == 'dl12' else None
+                tag = ('s1', i % 2) if kind == 'dl12' else ('r1', i % 2)
             e = max(lo, min(hi, e))
             out.append((e, tag))
         if kind in LIP:                     # the coast steps back under the face's lip
@@ -322,8 +351,8 @@ def flats():
     # 45-degree, 2:1 and 1:2 runs (art-r4 F3): the 2:1 / 1:2 down-left walls
     # get their own slanted faces (slope_faces), the down-right runs show the
     # lip only; headlands where the coast turns get the rim's chamfer corners
-    coast = coast_rows(9, [('v', 1), ('dl12', 4), ('dr', 2), ('dr2', 1), ('dr', 1), ('dl2', 1), ('dr', 2),
-                           ('dr2', 1), ('dl12', 6), ('dr2', 1), ('dr', 1), ('dl2', 2), ('dr2', 1), ('dr', 2)], hi=13)
+    coast = coast_rows(9, [('v', 1), ('dl12', 4), ('dr12', 4), ('dr2', 1), ('v', 3), ('dl2', 1), ('dr12', 2),
+                           ('dr2', 2), ('dr12', 2), ('v', 3), ('dl12', 6), ('dr2', 1), ('dr12', 2)], hi=13)
     slopes = {}
     for y in range(22, 56):
         e, tag = coast[min(y - 22, len(coast) - 1)]
@@ -334,7 +363,8 @@ def flats():
                 m.set(x, y, 'mud')
         if tag and y - 22 < len(coast):
             slopes[y] = (e, tag[0], tag[1])
-    slope_faces(m, slopes)
+    slope_faces(m, {y: v for y, v in slopes.items() if v[1][0] == 's'})
+    rim_slopes(m, {y: v for y, v in slopes.items() if v[1][0] == 'r'})
     m.rect(cx - 2, 0, 5, cy, 'isle')                     # solid rock around the cave mouth
     m.set(cx, cy - 2, 'cave_mouth2'); m.set(cx, cy - 1, 'cave_mouth')
     m.rect(cx - 1, cy, 3, 2, 'mud_flat')
