@@ -347,6 +347,7 @@ Fix order steps 1-6 done (re-review requested):
   than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
 - The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
 - Ambry and the Proctor-General have their own boss song (proctor.mml, G minor 138 bpm: organ subject answered by pizzicato a fifth down over a brass chorale; formation 'ambry', song='proctor').
+- The Bellwraith song gained a fourth section (D, 16 bars): the toll stops, the bell sings the waltz alone over a timpani heartbeat, then choir and solo violin swell back through E-flat (~72 s, 0 clicks). Archive, home, camp, mystery, Veil inn and village got wider dynamics (`w` targets spread, `#dyn` in mystery and veilinn): loudness range up 0.4-3.4 dB.
 - Song ids are stable: `assets/audio/songs/order.txt` fixes their order (append only).
 - Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
   chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).

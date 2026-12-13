@@ -2,6 +2,7 @@
 ; The inn at Veil: the Veil waltz (veil.mml) slowed and hushed. F major, 3/4.
 ; A music box sings the tune over a guitar and a soft cello. 24 bars, ~68 s.
 #tempo 88
+#dyn 144 0:0.85 8:1.0,144 12:0.8,144 16:0.6,144 20:0.9,255
 #echo 3 40 32 28 1
 #def GF < f > c f a f c
 #def GBB < b- > d f b- f d

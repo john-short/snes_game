@@ -182,3 +182,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   Nyquist (the Gaussian interpolation is a weak filter): fizz at 8-12 kHz. recorded.lowpass cuts the stored sample
   at 0.36-0.46 x its rate. Compare an instrument against its recording at the recording's own pitch, not at the
   native note (that is k semitones higher).
+- A q8 held note followed by the same pitch (`f+ f+` at l1 in a pad, cello or strings) re-keys and song_report counts a
+  click; write a tie (`f+ ^`). Legato strings melodies at o6 also click at note changes (25 ms gate dip): give the
+  high line to the fiddle. `#dyn` unrolls every loop, so it can push a song over its 2 KB slot: drop it for
+  explicit `v` steps if so.
