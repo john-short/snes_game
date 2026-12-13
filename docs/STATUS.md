@@ -256,7 +256,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
 - Still open: m1 the "End of Chapter 4" placeholder (until Ch5 links); M8 party talk (needs an engine command);
   the review's longer split boxes in old text (m13).
 - Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
-  when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. Last run Ch4 L16 -> L20, 28 fights, Index Engine at L19.
+  when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. The Index Engine lost once at full L20 after the audio merge (RNG drift), so it is softened to HP 3.9x, atk 1.0, and its phase 2 attacks more and Prism-Rays less; it now wins with 191/257, 355/355, 144/182 left. Last run Ch4 L16 -> L20, 30 fights, Index Engine at L20. balance.py rates the Engine far harder (20%) than the emulator does; trust the emulator.
 =======
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):

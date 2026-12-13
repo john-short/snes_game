@@ -124,8 +124,8 @@ ENEMIES = [
     E('Proctor-General', 16, 'robed:ambry', (2.9, 1.0, 1.2, 1.1, 1.2, 1.0), weak='dark storm', boss=True, xp=4, gold=3,
       ai=[(3, 'attack'), (2, 'Glare'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 3
-    E('Index Engine', 18, 'engine_boss:brass', (4.2, 1.05, 1.3, 1.15, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
-      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(1, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
+    E('Index Engine', 18, 'engine_boss:brass', (3.9, 1.0, 1.3, 1.1, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
+      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(2, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
 
     # ---- chapter 5: Fort Corvane (lv 15-18) ----
     E('Marine',       16, 'soldier:navy', (1.2, 1.1, 1.2, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50)),
