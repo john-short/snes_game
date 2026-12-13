@@ -1,0 +1,61 @@
+# Content pipelines: how to add things
+
+Every pipeline ends the same way: build, look at the preview or render, then run the
+playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
+
+## A map
+1. Author it in Python in the chapter's file (`tools/maps/ch1.py`; add `ch2.py` etc. and call it from `tools/build.py` next to ch1).
+   `m = Map('name', 'tileset', w, h, fill, music='SONG_X', encounters='group', title='Shown Name', flags='dark save')`.
+   Draw with `rect/hline/path/block/pic/room`, then add `npc/warp/sign/chest/trigger`, `m.init = 'script'`, and `m.reach_open` for puzzle cells. Finish with `m.write()`.
+2. Metatile names come from the tileset json (`build/gfx/ts_<tileset>.json`); pictures are `name_cx_cy`. A `'a|b'` cell picks a variant.
+3. Warps land on the destination cell. An interior's exit should point one tile below the door (see `door_of`, `DOORS`, `out()` in ch1.py).
+4. Build, then check `build/maps_png/<name>.png`. reach.py tells you about anything cut off.
+5. Limits: at most 512 distinct metatiles per map, w*h at most `$4000`, 16 actors (player + NPCs + chests).
+
+## An event or dialogue
+1. Write it in `assets/scripts/<chapter>.evt` (commands in TOOLCHAIN.md). Name scripts `<area>_<thing>`.
+2. Attach it to the map: an NPC's script, a sign, a trigger (stepped on) or the map's init (it runs before the fade-in).
+3. Flags are created on first use. The build warns about a flag that's tested but never set. List a chapter's flags in the header comment of its .evt.
+4. Write for the box: about 3 short lines. Use `Name: ` to give a box a speaker header, and break pages with `\p`. The build rejects stranded fragments.
+5. Puzzle state that changes tiles (`copytile`) must be re-applied by the map's init script when the player comes back.
+
+## A tileset
+1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
+   Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
+2. Register it in `tools/art/build_tilesets.py` `TILESETS`. It gets a `TS_<NAME>` id and the next bank from `$98`.
+3. Every 8x8 tile must use a single sub-palette, and the tile pool (1024 BG tiles, shared with nothing else in the field) is the budget.
+
+## A field character
+1. Add a palette to `PALETTES` in `tools/art/sprites.py` if needed (`chars.palette(skin, hair, clothes, pants, accent, boots=, eyes=)`). Only 8 OBJ palettes can be live on one map.
+2. Add a sheet to `SHEETS`: `(name, palette, dict(hair=..., body='adult|broad|child|stooped', dress=, extras=(...), head='wolf'))`.
+   Hair styles, extras and the wolf parts are in `tools/art/chars.py`. Use `SPR_<NAME>` in maps and `spawn`.
+3. Check it by rendering `chars.body_frames(spec)` with `Canvas.to_image` (scaled 6x), and in-game.
+
+## A playable hero's battle look
+Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
+Check `build/battle_party_preview.png`. The menu portrait is pose 0.
+
+## An enemy, formation or encounter group (tools/data/enemies.py)
+1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
+   Stats come from the level curve times the multipliers.
+2. The picture is an archetype function in `tools/art/enemy_art.py` (or a hand-made one in `painted.py`). It faces right, toward the party.
+3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
+4. Check with `tools/data/balance.py --group <g> --level <n> --party mira,...`, then in the emulator.
+
+## Items, arts, shops, characters (tools/data/gamedata.py)
+`CONSUMABLES`, `KEY_ITEMS`, `WEAPONS`, `ARMOUR`, `CHARMS` (names give ids), `ITEM_DESC`, `ARTS` + `ART_DESC`, `CHARACTERS`, `SHOPS`.
+Scripts refer to items, arts, shops and formations by name. The compiler normalises case and spaces.
+
+## A song
+1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
+   Use `#def` macros for repeated figures and `L` for the loop point. Every channel must loop at the same length.
+2. It becomes `SONG_<NAME>` automatically. Set it as a map's `music=`, or play it with `music <name>` in a script.
+3. Listen to it: capture a WAV with `tools/emu/emu.py --wav`, and check the mix and the loop seam.
+4. Songs must fit in ARAM `$A000-$BFFF` (8 KB each).
+
+## A sound effect
+Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play on voices 7 and 8 at a fixed tempo and can't loop. Use them with `sfx name` or `SFX_NAME`.
+
+## Text and font
+The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
+Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or dashes).

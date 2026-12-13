@@ -3,6 +3,13 @@
 This file tracks what works, what is still being built, and the known weaknesses
 that reviewers should look at. It is a work in progress, not a final report.
 
+## Exit criteria (the game is done only when all hold)
+- Completable from New Game to the credits in the emulator, with no softlocks.
+- Multi-hour: 8-15 hours for a first playthrough.
+- Every area has its own art and music; no placeholder assets or text remain.
+- Save/load works in bsnes (accuracy core) as well as snes9x.
+- Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
+
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.

@@ -1,0 +1,93 @@
+# Toolchain
+
+Everything is Python 3 with PIL (and numpy for synthesis), written for this project.
+`tools/build.py` runs the tools in order. Each tool's module docstring is its full
+reference: read it before you change the tool, and keep this summary in step.
+
+## Build order (tools/build.py)
+font, then the SPC driver (asm, raw at `$0400`), soundbank (instruments + songs + SFX), tilesets, field sprites,
+enemy gfx, backdrops, title, battle effect sprites, window gradient, lantern sprite, battle party frames,
+the data compiler, map authoring (`tools/maps/ch1.py`), chest scripts (`mapc --evt`), `start.inc`, scriptc, mapc,
+reach check, map renders, and finally the 65816 assembly with the checksum fixed.
+Any tool exiting non-zero stops the build.
+
+## Assembler: tools/asm/asm.py (+ cpu65816.py, spc700.py, expr.py)
+Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
+`asm.py main.asm -o out.sfc [--map lorom|raw] [--base N] [--size 2M] [--sym f] [--list f] [--fix-checksum] [-I dir] [-D N=v]`
+- Labels: `name:` global, `@name:` local to the last global, `-`/`+` anonymous (`--`, `++`).
+- Size: `.a8 .a16 .i8 .i16 .ai8 .ai16` track M/X for immediates. Macros `A8`, `A16`, `AI16` (macros.inc) set both the CPU and the tracking.
+  Force an operand size with `lda.b/.w/.l`.
+- Data: `.db .dw .dl .dd .ascii .fill .res .align .incbin "f"[,off[,len]] .include`.
+- Structure: `.macro/.endm` (`\a`, `\@`), `.if/.elif/.else/.endif`, `.ifdef`, `.virtual addr ... .endv`
+  (RAM layouts), `.struct`, `.assert expr,"msg"`, `.error`, `.warning`, `.print`.
+- `.dbank $80` declares the DBR for absolute-address checks.
+- **`mvn`/`mvp` operand order is `src,dst`.**
+- `--sym` writes JSON (name -> address). The emulator scripts read WRAM vars by name from it.
+- Tests: `tests/test_asm_opcodes.py` checks every opcode and mode against `tests/data`; `test_asm_features.py` checks the directives.
+
+## Graphics: tools/gfx.py and tools/art/
+- `gfx.py`: indexed images to planar 2/4bpp tiles, palettes (BGR555) and tilemaps (with flip dedupe).
+  Rule: **each 8x8 tile uses one 16-colour sub-palette**, and colour 0 is transparent.
+- `art/pixel.py`: the `Canvas` (indexed pixels: rect, line, ellipse, blit, outline, flip, noise, `to_image`), colour ramps, value noise, dithering.
+- `art/artkit.py`, `art/textures.py`: shared helpers for procedural terrain, lit shapes and props (16x16 canvases with global colour indices `pal*16+slot`).
+- `art/tileset.py`: the tileset builder (metatiles, pictures, auto-tile terrains, animations, colour cycles), written to `ts_<name>.chr/.pal/.json`.
+  The tilesets themselves are `ts_village.py`, `ts_interior.py` and `ts_cave.py` (variants `cave`, `cave_tide`, `cave_deep`), registered in `build_tilesets.py`.
+- `art/chars.py` + `sprites.py`: 16x24 field sprites from semantic pixel letters and parametric body specs, 14 palettes.
+- `art/battle_party.py`: 32x32 battle frames (10 poses) drawn from joint skeletons. The menu portrait is pose 0.
+- `art/sculpt.py` + `enemy_art.py` + `enemy_gfx.py`: enemy pictures from lit volumetric primitives (archetype:variant).
+  `painted.py` holds hand-placed boss pictures.
+- `art/backdrops.py` (256x160 battle backgrounds, 384-tile budget), `title.py`, `font.py` (8x8 font plus VWF widths),
+  `battle_obj.py` (effects, digits), `lantern.py`, `wingrad.py`.
+- Previews land in `build/` (`*_preview.png`, `maps_png/`). Look at them after every art change.
+
+## Audio: tools/brr.py, tools/audio/
+- `brr.py`: BRR encoder and decoder. The decoder is bit-exact (it mirrors the hardware DSP), and the encoder searches every filter and shift against it.
+- `audio/synth.py`: every instrument is synthesised from maths: piano, strings, flute, bass, harp, bell, square, choir,
+  brass, organ, kick, snare, hihat, crash, tom, pizz, timpani, reed, guitar, cello, pad, marimba.
+  Each has a loop point, a native note and ADSR.
+- `audio/mml.py`: the MML compiler (syntax in its docstring: notes, `l q v p @inst k V E [..]n L`, `#def` macros, `#echo`).
+  It counts ticks and **fails if a song's channels have different loop lengths**.
+- `audio/soundbank.py`: builds `spc_image.bin` (driver + sample directory + instruments + SFX) and the `song_*.bin` files,
+  and writes `audio.inc` with `SONG_<NAME>` (1-based, by file name order) and `SFX_<NAME>`.
+- Listen: `python3 tools/emu/emu.py build/lantern.sfc --frames N --wav out.wav` captures the emulator's audio.
+
+## Event scripts: tools/scriptc.py
+`assets/scripts/*.evt` (plus generated `build/scripts/gen_*.evt`) compile to `build/scripts/scripts.asm`
+(`SCR_<name>` ids, `F_<FLAG>` ids, bank `$B8+`).
+- Syntax: `script NAME`, `label:`, one command per line, `#` comments, shell-style quoting.
+- Commands and arguments:
+  - text and choices: `text "..."`, `ask "..."`, `close`, `choice -> no_label`
+  - flags: `setflag F`, `clrflag F`, `if F -> L`, `ifnot F -> L`, `goto L`, `call L`, `ret`
+    (`call` only reaches labels in the same script)
+  - items and gold: `give ITEM [n]`, `take ITEM [n]`, `ifitem ITEM -> L`, `gold n`, `takegold n`, `ifgold n -> L`
+  - movement and maps: `warp map x y dir`, `copytile dx dy sx sy`, `setpos actor x y`
+  - battle: `battle FORMATION [canlose]`, `ifresult win|lose|fled -> L`
+  - sound: `music SONG`, `sfx NAME`
+  - party and services: `join`/`leave member`, `ifparty member -> L`, `learn member ART`, `heal`, `shop SHOP`, `inn price`, `save`
+  - actors: `move actor steps...`, `face actor dir`, `show actor`, `hide actor`, `spawn slot SPRITE x y dir`, `speed actor n`, `setleader`
+  - effects: `wait frames`, `fadeout`, `fadein`, `shake frames`, `flash`, `recalc`
+  - endings: `gameover`, `ending`
+- `move` steps: `left`, `up3` (repeat), `face_down`, `aside_left` (go that way, or the opposite way if blocked).
+  The actor is `player`, `self` (the NPC that started the script), or a number. Actors 1, 2... go to the map's npcs (and chests, which are actors too) in order, **but an NPC whose condition fails at map load takes no slot**, so later numbers shift. To keep numbers stable, put conditional NPCs last, or spawn them unconditionally and use show/hide.
+- Text: `\p` new box, `\n` new line. `Name: text` at the start of a box shows a gold speaker header.
+  Text is wrapped by pixel width with the VWF font, 3 lines per box, and split at sentence ends.
+  **The build fails** on a stranded one- or two-word box (ORPHANS) and warns about flags that are tested but never set.
+- To add an opcode, add it to `OPS` in scriptc.py, `ScrOps` in field/script.asm, and this list.
+
+## Maps: tools/maps/ and tools/mapc.py
+- Maps are authored in Python (`tools/maps/ch1.py` with `mapkit.Map`: rect, path, pic, room, door_of, npc, warp, sign, chest, trigger, init, reach_open),
+  which writes `assets/maps/<name>.map` (text format, documented in mapc.py's docstring). Don't hand-edit generated .map files.
+- `mapc.py` resolves the legend against the tileset json, auto-tiles terrains, builds a per-map metatile table, RLE-compresses the map,
+  and writes `build/maps/maps.asm` and `map_ids.inc` (`MAP_<NAME>`). `mapc --evt` writes the chest scripts.
+- `maps/reach.py` fails the build if any warp, trigger, chest (from an adjacent cell), sign or NPC can't be reached.
+  `# reach: skip x y` opts a point out; `# reach: open x y` marks cells that a puzzle opens up.
+- `maps/render.py` draws every map to `build/maps_png/` exactly as the ROM would.
+
+## Game data: tools/data/
+- `gamedata.py` (items, equipment, arts, characters, shops) and `enemies.py` (roster from level curves, enemy arts, formations, encounter groups) are the single source of truth.
+- `datac.py` compiles them into `build/data/gamedata.asm` and `data_ids.inc` (table layouts in its docstring and FORMATS.md).
+- `balance.py` simulates battles with the ROM's formulas: `--group G --level N --party mira[,osk] [--attack-only]`.
+  It assumes full HP at the start of each fight, so it reads easier than real play. Confirm balance with the emulator playthrough.
+
+## Emulator harness: tools/emu/
+See WORKFLOW.md. `emu.py` drives libretro cores (snes9x or bsnes, built in `/home/user/ext`) headless from Python.

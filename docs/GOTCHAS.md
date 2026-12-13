@@ -1,0 +1,56 @@
+# Conventions and gotchas
+
+Add an entry the moment a trap costs you time. Keep each entry to one line: what bites, and what to do.
+
+## Calling conventions (65816)
+- Routines that other banks call are `jsl`/`rtl`; bank-internal helpers are `jsr`/`rts` (battle and menu code mostly assume AI16).
+- Routines save and restore P with `php`/`plp` and set the sizes they need with `A8`/`A16`/`AI16` (these macros also set the assembler's tracking).
+- `t0-t7` and `ptr0-3` are scratch: assume every `jsl` clobbers them unless the routine's comment says otherwise.
+- DBR is `$80` everywhere. Tables read with `abs,x`/`abs,y` must be in bank `$80`; data anywhere else needs `lda.l table,x` or a `[ptr],y` pointer.
+- Wait for the next frame with `jsl WaitFrame` only. Never touch PPU registers outside forced blank or NMI: use the shadows and the DMA queue.
+
+## Known clobbers
+- `ActorSetFrame` clobbers Y and t7. `PrintStr` clobbers t5. `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
+- Anything called from `WaitFrame` (e.g. `LightBuild`) must not touch t0-t7 or X: it has its own scratch vars (`light_*`).
+- `PrintChar` subtracts `$20` from the character itself.
+
+## Assembler traps
+- `tax`/`tay` with an 8-bit A and 16-bit X copy the hidden B byte too. Clear it first (`lda #0` in A16, or `and #$00FF`).
+- `mvn`/`mvp` operands are `src,dst` in our assembler (the opposite of some other assemblers).
+- Size tracking is static. After a branch that merges paths with different M/X, restate `.a8`/`.a16`.
+
+## RAM traps
+- Menu RAM and battle RAM overlap at `$1800`. Menus never run during battle, so don't keep state there across a battle.
+- The save block (`$1000-$17FF`) is copied to SRAM and to CHECKPOINT. A new persistent var must go inside `save_start..save_end`, and that changes the save format.
+- Field RAM ends at `$0E00` and script RAM at `$1000`. `.assert`s catch overflows.
+
+## Field and script traps
+- NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
+- A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
+- Init scripts run before the fade-in, so don't `fadein` twice. Scripts that start on a black screen do their own `fadein`.
+- `call` only reaches labels in the same script. Share code by duplicating it, or by moving it into one script with labels.
+- Tile changes made with `copytile` are lost when the map reloads. Re-apply them in the map's init script, conditional on the puzzle flag.
+- Nav (tests) reads collision from the map source, so it doesn't know about tiles a puzzle opened. Step through those cells by hand in test scripts.
+- Chest scripts are generated (`mapc --evt`). Chest flags are `F_CHEST_<MAP>_<i>`, so reordering a map's chests re-keys them.
+
+## Graphics traps
+- Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
+- Field sprite palettes: at most 8 distinct sprite palette ids per map, including the heroes'.
+- Battle effects and windows use colour math. Every mode resets colour math on entry, and the field calls `LightRestore` on return.
+- After any art change, look at the preview PNG. Code that runs isn't proof that the art reads (e.g. the wolf's back view first looked like a face).
+
+## Audio traps
+- Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
+- Songs over 8 KB collide with the echo buffer at `$C000`.
+
+## Testing traps
+- `balance.py` assumes full HP and Arts at the start of every fight, so it's optimistic. The emulator playthrough is the real test.
+- Test builds (`LS_START`, `LS_LEVEL`) change the ROM. Rebuild plainly before committing or running the real playthrough.
+- bsnes: no WRAM access from the harness. Use taps and screenshots only.
+- A scripted player that presses A too fast re-triggers NPCs and shrines. Wait until the dialogue isn't `busy()`.
+
+## Content conventions
+- Credits: entirely AI-generated, Claude (Anthropic) first, no human named (DESIGN.md 6b).
+- All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
+- Write text in plain ASCII. The dialogue box is 3 lines, and the speaker header comes from `Name: `.
+- Never describe a build as final. Milestones go in STATUS.md.

@@ -1,0 +1,55 @@
+# Data formats
+
+Everything is little-endian. A pointer is 3 bytes (`.dl`) unless it says "word".
+The generator named in each heading is the source of truth: change it and the 65816 reader together, then update this file.
+
+## Map header (tools/mapc.py, src/field/map.asm `MH_*`)
+```
++0 width  +1 height (metatiles)  +2 tileset id  +3 music (SONG_*)  +4 encounter group  +5 flags
++6 RLE data ptr  +9 NPC list ptr  +12 warp list ptr  +15 trigger list ptr  +18 sign list ptr
++21 init script id (word)  +23 metatile table ptr  +26 attribute table ptr  +29 metatile count (word)
+```
+- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`.
+- RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
+  The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
+- Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.
+- NPC list: a count byte, then 9 bytes each: x, y, sprite, dir, move type, condition (word), script (word).
+  Chests are appended as NPCs with move type 5. A chest's flag means "opened", and chests always spawn.
+- Condition word: 0 = always; otherwise a flag id, with the high bit meaning "unless" (see `CheckCondition`).
+- Warps (7 bytes): x, y, map (word), dest x, dest y, dir. Triggers (6): x, y, condition (word), script (word). Signs (4): x, y, script (word).
+- `MapTable` (bank `$B0`) holds a 3-byte pointer per map id, and `MapNameTable` a word pointer to each zero-terminated name.
+
+## Tileset (tools/art/tileset.py, build_tilesets.py)
+- `ts_<name>.json`: `metatiles {name: [lower4, upper4, attr]}`, `terrains {name: {case: [TL,TR,BL,BR]}, attr}`, plus animations and cycles.
+- `TilesetTable` entry (8 bytes): chr ptr, chr length (word), palette ptr. Tile animations live in `TsAnim_<tileset>`.
+
+## Event script bytecode (tools/scriptc.py, src/field/script.asm)
+- `ScriptTable` at `$B88000`: a 3-byte pointer per script id (id 0 = none). Each script is a series of opcode bytes and arguments, ended by 0.
+- Arguments: flag = word, label = word (same bank), string = 3-byte pointer, item/member/actor = byte, warp = map word + x, y, dir bytes.
+  A `move` list ends with `$FF`: a step is `0-3` (dir), `$10+dir` (face), or `$20+dir` (aside).
+- Strings are latin-1 and zero-terminated. `\x0e Name \x0f` at the start of a box is the speaker header; the compiler emits box and line breaks as control bytes.
+
+## Save files (src/menu/menu_save.asm)
+- SRAM `$70:0000`, 3 files x `$800` bytes. Each file is `"LNSA"`, checksum (word), ~checksum (word), then a copy of `save_start..save_end`.
+- The save block's layout is in ram.inc/game.inc (`flags` 128 bytes = 1024 flags, `gold` 4, `play_frames` 4, `party` 4,
+  `inventory` 256 counts, `save_map/x/y/dir`, `chars` 4 x 64). **Any change to the save block breaks old saves.** Bump the magic if you change it.
+
+## Game database (tools/data/datac.py)
+`CharInitTable`, `CharStatTable` ([char][level] 8 words), `XpTable`, `ItemTable` (256 x 8), `ItemNames` (16 bytes each),
+`ArtTable` (8 bytes), `ArtNames`, `EnemyTable` (32 bytes, offsets `ENEMY_*` in battle.inc), `EnemyNames`,
+`FormationTable` (16 bytes: count, flags (1 = boss), song, 0, 4 x enemy/x/y), `EncGroupTable`.
+The codes for kinds, targets, elements and statuses are listed in datac.py's docstring.
+
+## Field sprites (tools/art/sprites.py)
+- A sheet is 9 frames of 16x24 4bpp (192 bytes each): 0-2 down, 3-5 up, 6-8 left (right = left flipped).
+- `SpriteSheetTable` and `SPR_<NAME>` ids. Sprite palettes: 14 ids. Ids 0-3 are the heroes (Mira, Osk, Pell, Tamsin).
+- Pixel slots: 1 outline, 2 skin, 3 skin shade, 4 hair, 5 hair shade, 6 clothes, 7 clothes shade, 8 pants, 9 pants shade,
+  10 eye, 11 boots, 12 white, 13 accent, 14 accent shade, 15 hair highlight. Battle frames use the same slots.
+
+## Battle party frames (tools/art/battle_party.py)
+32x32 4bpp, 512 bytes per frame, 10 poses per hero in `HEROES` order:
+0 idle, 1 ready, 2 wind-up, 3 strike, 4 cast, 5 hurt, 6 KO, 7 victory, 8 guard, 9 weak.
+
+## Songs (tools/audio/mml.py)
+Header: tempo byte, echo delay, feedback, volume, then 8 word channel pointers at +6.
+Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to ARAM `$A000` and must end before `$C000` (the echo buffer).

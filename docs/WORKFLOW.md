@@ -1,0 +1,45 @@
+# Build, test and commit workflow
+
+## Build
+```
+python3 tools/build.py            # -> build/lantern.sfc, .sym (JSON), .lst, previews, map renders
+```
+Test builds (**rebuild plainly afterwards**, and never commit or ship a test build):
+- `LS_START=map,x,y,dir` starts New Game anywhere (dir 0 down, 1 up, 2 left, 3 right).
+- `LS_LEVEL=n` starts every character at level n.
+
+The build fails on: an assembler error or bank overflow, an unreachable map point (reach.py), stranded dialogue (scriptc),
+an MML channel drift, a missing legend or metatile, or a failed `.assert`.
+
+## Tests
+| Command | What it proves | Time |
+|---|---|---|
+| `python3 -m pytest -q` | assembler opcodes and directives, BRR codec, gfx conversion | <1 s |
+| `python3 tools/emu/play_ch1.py` | New Game to the end of Chapter 1 at normal settings, playing like a player (Arts, tonics, inn, shrines, retreats). Exit 0 = pass; `build/play_ch1.png` has key moments | ~30 s |
+| `python3 tools/emu/test_battle_target.py` | regression: heal targeting in battle | seconds |
+| `python3 tools/data/balance.py` | battle math per encounter group and level (optimistic: full HP each fight) | seconds |
+
+Run play_ch1 after any change to the field, battle, scripts, maps or balance. Add a playthrough script per chapter as chapters land (`play_ch2.py`, ...).
+**Don't rebuild while an emulator script runs**: nav reads `build/` and `assets/maps`.
+
+## Emulator harness (tools/emu/)
+- Cores: libretro snes9x and bsnes, built in `/home/user/ext` (`make` in `ext/snes9x/libretro`; `make target=libretro` in `ext/bsnes`).
+  Pick one with `SNES_CORE=snes9x|bsnes`. A fresh container needs them rebuilt.
+- `emu.py`: `Emulator(rom)`, `.run(frames)`, `.set_buttons(...)`, `.press()`, `.screenshot(path, scale)`, `.wram[...]`, `.read16()`, `.save_wav()`.
+  There's also a CLI for quick shots and WAV capture.
+- `drive.py`: `Driver` with `r8/r16(sym)` (WRAM by symbol name from `build/lantern.sym`), `pos()`, `tap(button)`, `step(dir, n)`, `face`, `shot`.
+- `nav.py`: `Nav(driver)` with `goto(x, y)` (BFS over map collision and NPCs), `talk(dir)`, `finish()` (advance dialogue), `busy()`, `map_name()`.
+  Nav knows the map source, not runtime changes like copytile, so step through puzzle cells by hand.
+- **bsnes gives no WRAM access**: drive it with taps and screenshots only. Use it to check accuracy (save/load, timing); use snes9x for scripted runs.
+- Look at screenshots yourself: a passing script doesn't prove the screen looks right.
+
+## Commit checklist
+1. Build passes, then pytest, then play_ch1 (and any chapter scripts).
+2. **Update the docs in the same commit**: the doc for the system you touched, STATUS.md (what works now, what's left),
+   GOTCHAS.md for any trap you hit, and DESIGN.md or CONTENT.md if the content plan changed.
+3. Commit to `dev` with the attribution trailer the session gives; push with `git push -u origin dev`.
+4. At milestones, open a PR from `dev` to `main`.
+
+## Reviews
+Review rounds are run by fresh sessions. The findings live in `docs/reviews/<round>.md`, and fixes are logged in STATUS.md by finding id (C1, M3, m8...).
+The game is done only when every exit criterion in STATUS.md is met. Never call a build "final".

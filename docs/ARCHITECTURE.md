@@ -1,0 +1,130 @@
+# Architecture
+
+## Cart
+- LoROM + FastROM (header map mode `$30`), 2 MB, 8 KB battery SRAM, header title "LANTERN SEA".
+- Code runs in banks `$80+` (the FastROM mirror). **DBR is `$80` everywhere** (`.dbank $80` in main.asm).
+  Data in other banks is read with long addressing (`lda.l`, `[ptr]`).
+- `src/main.asm` includes every source and generated file and sets each bank's `.org`.
+
+## Bank map
+| Bank | Contents |
+|---|---|
+| `$80` | core: boot, NMI, DMA queue, utils, text and VWF, tables, window-gradient tables, SPC upload, game entry, party |
+| `$81` | field: map, actors, player and camera, event-script VM, tile animation, lantern light |
+| `$82` | battle |
+| `$83` | menus, save/load, shops, title, game over |
+| `$88+` | game database (build/data/gamedata.asm) |
+| `$90` | fixed font, VWF glyphs, battle effect sprites |
+| `$91-96` | enemy pictures and battle backdrops |
+| `$97` | title art |
+| `$98+` | tilesets (village, interior, cave, cave_tide, cave_deep) |
+| `$A0+` | audio: SPC image and songs |
+| `$A8-A9` | field sprite sheets |
+| `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
+| `$B0+` | maps |
+| `$B8+` | event scripts, then dialogue strings |
+
+The exact addresses are in `build/lantern.sym` and `build/lantern.lst`. A bank
+that overflows is reported by the assembler.
+
+## Work RAM (src/inc/ram.inc, src/inc/game.inc)
+| Range | Use |
+|---|---|
+| `$0000-$004F` | direct page: scratch `t0-t7` and `ptr0-3` (not preserved across calls), NMI scratch, `scr_ptr`, `text_ptr` |
+| `$0050-$00FF` | engine: frame counter, pads, PPU shadows (scroll, TM/TS, colour math, mosaic, HDMAEN), DMA queue args, fade, light vars |
+| `$0100-$01FF` | text, numbers, SPC sequence, OAM helpers, VWF pen state |
+| `$0200-$041F` | OAM shadow (544 bytes, DMA'd every frame) |
+| `$0420-$05FF` | DMA queue (24 entries x 8 bytes) |
+| `$0600-$07FF` | palette shadow (uploaded when `pal_dirty`) |
+| `$0800-$0DFF` | field: map state, 16 actors (parallel word arrays, index = actor*2), stream buffers, tile animation |
+| `$0E00-$0FFF` | script VM state, warp request, sprite palette slots |
+| `$1000-$17FF` | **save block** `save_start..save_end`: flags (1024), gold, play time, party, inventory, position, 4 x 64-byte char records |
+| `$1800-` | battle RAM, **shared with menu RAM** (menus never run during battles) |
+| stack | top at `$1FFF` |
+| `$7E2000` | BG3 tilemap shadow (2 KB), VWF canvas |
+| `$7E3400-$37FF` | lantern-light HDMA tables (double-buffered at `$3400` and `$3600`) |
+| `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
+| `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
+| `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
+
+Character record offsets (`CHR_*`, src/game/party.asm): level 0, xp 2 (4 bytes), hp 6, mhp 8, lp 10, mlp 12,
+str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28, status 29, arts bitmask 30 (4 bytes).
+
+## VRAM (src/inc/vram.inc, word addresses)
+`$0000` BG1/BG2 4bpp tiles (1024) · `$4000` BG3 2bpp tiles · `$4C00` BG3 map 32x32 ·
+`$5000` BG1 map 64x32 · `$5800` BG2 map 64x32 · `$6000` OBJ tiles (512).
+BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows; VWF canvas from tile `$80`.
+
+## Boot and game modes
+`Reset` (core/boot.asm) clears RAM and the PPU, enters native mode and FastROM, then calls `GameMain`:
+the window-gradient HDMA is set up, `SpcBoot` uploads the sound driver and samples through the IPL, and it
+jumps to `TitleScreen`.
+
+Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
+- **Title** (menu/title.asm): New Game (`NewGameState`, then `EnterFieldFresh`) or Continue (load a save).
+- **Field** (`FieldMain`, never returns): `PlayerControl`, then `FieldFrame` (NPCs, camera, map streaming,
+  OAM, actors, tile animation, `WaitFrame`). Warps are requested by setting `warp_pending`.
+  - Battles are a `jsl StartBattle` (A = formation; returns 0 won, 1 lost, 2 fled). A loss without
+    `canlose` jumps to `GameOver`.
+  - The field menu is `OpenFieldMenu` (bank `$83`). `MnBegin`/`MnEnd` save and restore the field screen.
+  - After a battle or menu the field is rebuilt and `LightRestore` puts back the map's lighting.
+- **Game over** (title.asm `GameOver`): Try Again (`GoRetry`: restores CHECKPOINT, heals, re-enters the map),
+  Continue (if a save exists), To Title.
+
+## Frame and NMI (core/nmi.asm)
+- The main code fills shadows and queues DMA, then `WaitFrame` sets `nmi_ready` and waits.
+  NMI does uploads only when `nmi_ready` is set, so a lag frame never shows a half-built frame.
+- NMI order: force blank, OAM (544 bytes), palette (if `pal_dirty`), BG3 map (if `bg3_dirty`), dirty VWF tiles,
+  the DMA queue, then scroll and display registers from shadows (TM, TS, CGWSEL, CGADSUB, COLDATA x3,
+  HDMA ch3 table pointer, HDMAEN, MOSAIC, INIDISP).
+- DMA queue: `DmaQueueVram`, `DmaQueueVramCol`, `DmaQueueCgram`. Entry = vaddr.w, src.l, len.w, flags.
+  Use `FlushQueueNow` during forced blank.
+- After NMI, `WaitFrame` reads the joypad: `pad_held`, `pad_pressed` (new this frame), and `pad_repeat`
+  (pressed plus d-pad auto-repeat: 16 frames, then every 4).
+- When `hdmaen_shadow` bit 3 is set, `WaitFrame` first calls `LightBuild`. It runs outside NMI but inside
+  WaitFrame, so it must not touch `t0-t7` or X.
+
+## HDMA channels
+| Ch | Use |
+|---|---|
+| 0 | general DMA (NMI uploads) |
+| 3 | lantern light on dark maps: WH0/WH1 per line (DMAP `$01` to `$26`), table in `$7E3400/$3600` |
+| 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |
+
+## Lighting (field/light.asm)
+- Map flag `dark` (4): window 1 cuts a ragged, flickering circle (radius 60) around the player, and
+  subtractive colour math darkens everything outside it (`cgwsel=$20`, `cgadsub=$B3`, coldata `$E0|8`).
+- Map flag `night` (8): a per-channel subtractive tint (cgadsub `$A3`, coldata R/G/B via `coldata2/3_shadow`).
+- `LightRestore` applies the current map's mode. It's called on map entry, after battles and menus, and after `ScreenFlash`.
+  Battle, menu, title and game over clear colour math and the coldata2/3 shadows themselves.
+
+## Field engine (bank $81)
+- Maps are made of 16x16 metatiles (up to 512 per map), each with a lower layer (BG2), an upper layer (BG1),
+  and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16`). Maps are RLE-compressed.
+  BG1 and BG2 maps are 64x32 tiles, streamed a column or row at a time as the camera moves (`StreamMap`).
+- Actors: 16 slots, actor 0 = player. 16x24 sprite frames (192 bytes) are DMA'd when the shown frame changes.
+  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots).
+  NPC movement types: still, wander, pace_h, pace_v, face.
+- Event-script VM (field/script.asm): bytecode with a jump table `ScrOps`. Scripts run to completion
+  while the field keeps animating (`ScriptFrame`). Ops are listed in TOOLCHAIN.md under scriptc.
+- Dialogue: a VWF canvas in a BG3 window with 3 lines per box, an optional gold speaker name, and a bobbing continue arrow.
+
+## Battle (bank $82)
+- Mode 1: backdrop on BG2 (palette 5), enemies on BG1, party as 32x32 OBJ frames, text and windows on BG3.
+- Battlers are parallel word arrays indexed slot*2: slots 0-3 party, 4-7 enemies (`NB=8`).
+  Flags, status and buffs are defined in battle/battle.inc.
+- The round loop picks commands (Fight, Arts, Item, Guard, Run), orders turns by agi + rand, and runs actions
+  (bt_action.asm; the formulas are mirrored in tools/data/balance.py). Enemy AI uses weighted tables, with ai2 below half HP.
+- Victory: XP, gold, drops, level-ups and new arts are written back to the char records (`BtWriteBack`).
+
+## Menus (bank $83)
+Generic list engine (`m_*` vars, draw and move callbacks), party portraits (battle idle frames as OBJ),
+Items, Arts, Equip with stat preview, Status, Order, Save, shops (buy and sell), title, game over.
+
+## Sound (src/audio)
+- SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`): 8 music channels plus 2 SFX channels, MML-compiled songs,
+  echo, vibrato, loops. ARAM: driver `$0400`, sample directory `$1200`, instrument table `$1300`,
+  SFX table `$1480`, samples `$1500-$9FFF`, song `$A000`, echo buffer `$C000`.
+- 65816 side (spc.asm): IPL upload at boot, then commands. Args go in ports 1-3, then a new sequence
+  number in port 0, and the driver echoes it back. `$01` LOAD song (streamed 3 bytes per handshake), `$02` SFX,
+  `$03` STOP, `$04` FADE, `$05` master volume.
