@@ -399,6 +399,14 @@ def cell_grid(name, grid, ts_data):
     mtd = ts_data['metatiles']
     terr = ts_data['terrains']
     ground, objects = resolve_overlays(grid, ts_data)
+    # ground patterns (tileset 'patterns'): every member cell, including the
+    # ground resolved under an overlay, becomes the block cell for its position
+    for pat in ts_data.get('patterns', {}).values():
+        members, pw, ph, names = set(pat['members']), pat['w'], pat['h'], pat['names']
+        for y in range(len(ground)):
+            for x in range(len(ground[0])):
+                if ground[y][x] in members:
+                    ground[y][x] = names[(y % ph) * pw + x % pw]
     # upper terrains with faces (cave rock): faces replace the overlay
     faced = {(x, y): ob for (x, y), ob in objects.items() if ob in terr and ob + '_face' in mtd}
     for (x, y), ob in faced.items():

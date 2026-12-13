@@ -10,7 +10,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, pic  # noqa: E402
+from mapkit import Map, pic, tileset_data  # noqa: E402
 
 FLOORS = ('flag',) * 6 + ('flag2',) * 4 + ('flag3', 'flag_wet')
 
@@ -49,6 +49,15 @@ def scatter(m, rnd, tiles, n, x, y, w, h, on=FLOORS, clear=1):
             placed += 1
 
 
+def place(m, nm, x, y):
+    """Stamp a painted picture, its top-left snapped to the 4-cell grid of
+    the 64-px paving pattern (x, y multiples of 4), only over floor."""
+    x, y = x & ~3, y & ~3
+    w, h = tileset_data(m.tileset)['pictures'][nm]
+    if all(m.get(x + cx, y + cy) in FLOORS + ('silt',) for cy in range(h) for cx in range(w)):
+        pic(m, nm, x, y)
+
+
 def face(m, x, y, kind):
     """Put a two-cell feature (window, arch, niche, plaque) in a wall face whose
     lower cell is (x, y)."""
@@ -75,15 +84,15 @@ def court():
     m.rect(18, 36, 4, 2, 'flag')                       # the precinct gate
     floor(m, 3)
     m.rect(19, 12, 2, 24, 'flag')                      # the processional way, swept
-    # the sea's leavings: silt drifts against every wall, wrack and puddles
-    for (x, y, rx, ry) in ((4, 14, 2.5, 2), (35, 15, 2.5, 3), (7, 33, 4, 2), (31, 34, 4, 1.5),
-                           (13, 23, 2, 1.2), (28, 22, 3, 1.5), (36, 28, 2, 3), (3, 26, 1.5, 2.5)):
-        blob(m, rnd, x, y, rx, ry, 'silt')
-    # one garden bed of dead sea-grass survives; the other is a sunk hollow of silt
-    m.rect(7, 14, 9, 6, 'garden')
-    m.rect(24, 14, 8, 6, 'silt')
-    m.set(11, 16, 'urn')
-    for (x, y) in ((26, 15), (29, 17), (27, 18)):
+    # the sea's leavings: soft painted silt drifts (stamps on the 4-cell grid of
+    # the 64-px paving, so the slabs run on under their edges), wrack, puddles
+    for (nm, x, y) in (('drift_a', 4, 32), ('drift_b', 36, 24), ('drift_a', 28, 32), ('drift_b', 0, 24),
+                       ('drift_a', 24, 16), ('drift_b', 32, 12), ('drift_a', 12, 20), ('drift_b', 24, 20)):
+        place(m, nm, x, y)
+    # one garden bed of dead sea-grass survives
+    place(m, 'garden_bed', 8, 12)
+    m.set(11, 15, 'urn')
+    for (x, y) in ((26, 17), (29, 17), (27, 18)):
         m.set(x, y, 'puddle')
     for x in (16, 23):
         pic(m, 'pillar', x, 13)
