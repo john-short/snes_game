@@ -231,14 +231,15 @@ def formant_vowel(note, formants, L_target=1024):
     return normalize(x), L
 
 
-def tail_loop(x, period, L_target=512):
+def tail_loop(x, period, L_target=512, exact=False):
     """Loop the end of a decaying one-shot so it can ring on under the ADSR
     sustain-rate fade instead of stopping dead (audio review C2). The loop is a
     whole number of periods, a multiple of 16 samples, and cross-faded into the
     stretch just before it, so the seam is continuous. Returns (x, loop_start)."""
     x = np.asarray(x, dtype=np.float64)
     best = None
-    for L in range(max(64, L_target // 2) // 16 * 16, L_target * 2 + 1, 16):
+    lo, hi = (L_target, L_target) if exact else (max(64, L_target // 2) // 16 * 16, L_target * 2)
+    for L in range(lo, hi + 1, 16):
         k = max(1, round(L / period))
         err = abs(L - k * period) / period
         if best is None or err < best[1] - 1e-9:
@@ -515,7 +516,8 @@ INSTRUMENTS = None
 def instruments():
     global INSTRUMENTS
     if INSTRUMENTS is None:
-        INSTRUMENTS = build_instruments()
+        import recorded                     # CC0 recordings replace synth voices by name
+        INSTRUMENTS = recorded.apply(build_instruments())
     return INSTRUMENTS
 
 

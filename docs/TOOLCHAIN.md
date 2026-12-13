@@ -54,6 +54,11 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 - `audio/mml.py`: the MML compiler (syntax in its docstring: notes, `l q v p @inst k V E w s n [..]n L`, `#def`
   macros, `#echo d fb volL [volR [fir]]`, `#slot battle`, `#sfxvoices`). It counts ticks and **fails if a song's
   channels have different loop lengths**, if the echo delay overruns the buffer or a song overflows its slot.
+- `audio/import_cc0.py CLONE`: copies the CC0 recordings listed in its SOURCES table from a VSCO-2-CE clone into
+  `assets/audio/samples/` (trimmed, mono, 32 kHz) and writes SOURCES.md. `audio/recorded.py` turns them into
+  instruments (pitch detection, retune to a semitone at a storage rate of 32000 x 2^(-k/12), attack + cross-faded
+  whole-period loop or a one-shot with a tail loop) and replaces the synth instrument of the same name;
+  `python3 tools/audio/recorded.py` prints each one's detected pitch, rate and BRR size.
 - `audio/soundbank.py`: builds `spc_image.bin` (driver + sample directory + instruments + SFX) and the `song_*.bin` files,
   and writes `audio.inc` with `SONG_<NAME>` (1-based, by file name order) and `SFX_<NAME>`.
 - Listen: `python3 tools/emu/emu.py build/lantern.sfc --frames N --wav out.wav` captures the emulator's audio.

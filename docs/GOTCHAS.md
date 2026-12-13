@@ -118,7 +118,14 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A scripted player that presses A too fast re-triggers NPCs and shrines. Wait until the dialogue isn't `busy()`.
 
 ## Content conventions
-- Credits: entirely AI-generated, Claude (Anthropic) first, no human named (DESIGN.md 6b).
+- Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
+  (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
 - Write text in plain ASCII. The dialogue box is 3 lines, and the speaker header comes from `Name: `.
 - Never describe a build as final. Milestones go in STATUS.md.
+- CC0 recordings (recorded.py): several VSCO-2-CE sets name notes an octave low (C3 = middle C), and drums are
+  inharmonic (timpani's heard pitch is its principal mode: set FIXED_F0). Check `python3 tools/audio/recorded.py`
+  after changing a sample: a wrong octave puts the native note far from where songs play it, and a recording
+  played 2+ octaves from its pitch sounds wrong (slowed attack and vibrato). Pick the source note near the middle
+  of the part's range. ARAM sample space is full (ends near `$BA00`): a bigger sample means a lower storage rate
+  (raise k) or a shorter attack elsewhere.

@@ -659,8 +659,9 @@ thank you when they fall: a line each, three variants).
    some (the *Kestrel* crew present, Wren's choice, the Drowned Marines'
    memorial).
 4. Credits (song `credits`), following DESIGN.md 6b exactly: "LANTERN SEA.
-   An entirely AI-generated game." / "Made by Claude (Anthropic)" with the
+   An AI-generated game." / "Made by Claude (Anthropic)" with the
    roles (design, story, programming, toolchain, art, music and sound) /
+   "Instrument recordings: VS Chamber Orchestra Community Edition (CC0)" /
    the cast list / "Thank you for playing". No other names. The lighthouse
    beam sweeps over the credits (showcase #5). Also add the AI-generated
    line to the title screen (review: DESIGN 6b covers "any title screen").
