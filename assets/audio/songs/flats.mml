@@ -1,10 +1,10 @@
 #title The Dry Flats
-; The drained seabed. D dorian, 3/4. Guitar arpeggios under a lonely flute,
+; The drained seabed. D dorian, 3/4. Guitar arpeggios under a lonely fiddle (108 bpm; r3 M6),
 ; cello roots, a soft string bed and harp glints like sun on wet sand.
 ; Intro 2 bars, A 16 (the flute), B 16 (B-flat: a second cello sings, the
 ; flute answers above in the second half), C 8 (G and A, the open sky, a
 ; D-major lift that falls back into D minor). ~90 s loop.
-#tempo 80
+#tempo 108
 #echo 4 44 34 30 1
 #def AD < a > d f a f d
 #def AC < g > c e g e c
@@ -15,7 +15,7 @@
 #def AM < g a+ > d g d < a+ >
 #def AJ < a > d f+ a f+ d
 #ch 1
-@flute v86 p10 o5 l4 E1 V42,7,32
+@fiddle v80 p10 o5 l4 E1 V42,7,32
 r2. r2.
 L
 a2 > d4 < | > c2 < g4 | b2 a8 g8 | a2. |
@@ -64,8 +64,8 @@ w90,192 d2 f4 | a2 g4 | b-2 a4 | f2. | d2 f4 | g4 a b- | a2 > c4 < | > c+2. < |
 w95,192 d2 f4 | a2 g4 | b-2 a4 | f2. | g4 a b- | a2 g4 | f2 e4 | d2. |
 w77,192 r2. r2. r2. r2. r2. r2. r2. r2.
 #ch 7
-; fiddle doubling ch1 for the bright band (r3 M1)
-@fiddle v43 p4 o5 l4 E1 V24,7,40
+; flute doubling the fiddle lead, soft (r3 M1, M6: the fiddle took the lead)
+@flute v40 p4 o5 l4 E1 V24,7,40
 r2. r2.
 L
 a2 > d4 < | > c2 < g4 | b2 a8 g8 | a2. |
@@ -75,3 +75,12 @@ d4 g4 b4 | a2 f8 e8 | e4 g4 > c4 < | e2. |
 r2. r2. r2. r2. r2. r2. r2. r2.
 v35 f2 b-4 | a2. | g4 a b- | a2. | b-4 a g | e2 c+4 | d4 e f | d2. |
 v40 b2 > d4 < | > d2 < b4 | > c+2 e4 < | a2. | b-4 > d f < | > e2 c4 < | > f+2 d4 < | > e2. < | v43
+#ch 8
+; ambience bed: wind (tools/audio/ambience.py)
+@square q8 v5 n28 l4 E1
+r1 r2
+L
+w17,240 c1 ^4 w5,240 ^1 ^4 w26,240 c1 ^4 w5,240 ^1 ^4 w17,192 c1 w5,192 ^1 w22,240 c1 ^4 w5,240 ^1 ^4
+w16,240 c1 ^4 w5,240 ^1 ^4 w24,192 c1 w5,192 ^1 w18,240 c1 ^4 w5,240 ^1 ^4 w19,240 c1 ^4 w5,240 ^1 ^4
+w22,144 c2. w5,144 ^2. w18,144 c2. w5,144 ^2. w19,144 c2. w5,144 ^2. w19,192 c1 w5,192 ^1 w14,192 c1 w5,192 ^1
+w14,192 c1 w5,192 ^1 w20,48 c4 w5,48 ^4
