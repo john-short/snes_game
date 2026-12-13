@@ -137,12 +137,15 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - Dialogue: a VWF canvas in a BG3 window with 3 lines per box, an optional gold speaker name, and a bobbing continue arrow.
 
 ## Battle (bank $82)
-- Mode 1: backdrop on BG2 (palettes 5-7, BG tiles 1-639, all 28 rows so it fills 224 lines), enemies on BG1
+- Mode 1: backdrop on BG2 (palettes 5-7, BG tiles 1-639, all 28 rows so it fills 224 lines; lines 160-223 sit behind
+  the command and status windows, so they are a free mirrored copy of lines 144-159), enemies on BG1
   (tiles from 640, `BT_ENEMY_TILE0`), party as 32x32 OBJ frames, text and windows on BG3.
 - Backdrop hardware (battle/bt_backdrop.asm): HDMA ch2 rewrites CGRAM colour 0 every line from the backdrop's
   sky table, so every transparent backdrop pixel shows a sky, sea, void or puddle-reflection gradient. HDMA ch1
   writes BG2HOFS per line: each line has a depth (it moves with a slow camera sway, `MPYM` of M7A=sway x M7B=depth),
-  a drift class (clouds, swell) and an optional wobble (heat haze, water). `BdBuild` rebuilds the table inside
+  a drift class (clouds, swell) and an optional wobble (heat haze, water). The data keeps every line from 100 down
+  (where battlers stand) at depth 0 with no drift or wobble, and interiors at depth 0 everywhere, so the floor
+  never slides under the sprites; outdoor far layers sway at 4-5 px (bdkit.finish). `BdBuild` rebuilds the table inside
   WaitFrame while `bd_on` is set. The field's flood effect owns ch1/ch2 outside battle: battle parks `water_on`
   in `bd_wsave`, points `water_ptr`/`water_cptr` (which the NMI writes to the channels) at its own tables, and
   `BdOff` restores colour 0 and the flood when the battle ends.

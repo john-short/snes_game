@@ -863,7 +863,7 @@ def legacy_scene(name):
 
 def scene(name):
     if name in bdscenes.SCENES:
-        return bdscenes.SCENES[name]()
+        return bdkit.finish(bdscenes.SCENES[name]())
     return legacy_scene(name)
 
 
@@ -907,7 +907,7 @@ def main():
         L.append(db(sky))
         L.append(f'Bd{i}_x:')
         L.append(db(para))
-        previews.append((n, bdkit.render(cv, s), cv['ntiles'], cv['nuniq']))
+        previews.append((n, bdkit.render(cv, s), cv['ntiles'], cv['nuniq'], len(cv.get('misfits', []))))
     if not only:
         open(os.path.join(out, 'backdrops.asm'), 'w').write('\n'.join(L) + '\n')
     if '--preview' in sys.argv or only:
@@ -916,10 +916,11 @@ def main():
         rows = (len(previews) + cols - 1) // cols
         BW, BH = bdkit.W, bdkit.H
         sheet = Image.new('RGB', (BW * cols, BH * rows))
-        for k, (n, im, nt, nu) in enumerate(previews):
+        for k, (n, im, nt, nu, _) in enumerate(previews):
             sheet.paste(Image.fromarray(im.astype(np.uint8)), ((k % cols) * BW, (k // cols) * BH))
         sheet.save(os.path.join(out, '..', 'backdrops_preview.png'))
-    print('backdrops:', ', '.join(f'{n} {nt}' + (f'/{nu}' if nu > nt else '') for n, _, nt, nu in previews),
+    print('backdrops:', ', '.join(f'{n} {nt}' + (f'/{nu}' if nu > nt else '') + (f' ({mf} misfit)' if mf else '')
+                                  for n, _, nt, nu, mf in previews),
           f'(banks ${FIRST_BANK:02X}-${bank:02X})')
 
 

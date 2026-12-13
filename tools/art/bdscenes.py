@@ -56,9 +56,9 @@ def flats():
              (97, '#f0c890'), (110, '#d89078'), (130, '#9a6a80'), (170, '#4a4870'), (223, '#262a50')]
     # sun low over the old coast, with a dithered halo
     d = ell_d(186, 80, 9, 9)
+    s.put((d >= 1.5) & (d < 2.2) & (Y < 96), '#f4c08c', hint=0)        # solid halo rings, no dot dither
+    s.put((d >= 1) & (d < 1.5), '#fcdcaa', hint=0)
     s.put(d < 1, '#fff4d0', hint=0)
-    s.put((d >= 1) & (d < 1.6) & ((X + Y) % 2 == 0), '#ffe2a8', hint=0)
-    s.put((d >= 1.6) & (d < 2.3) & ((X + Y) % 4 == 0) & (Y % 2 == 0), '#f8c890', hint=0)
     clouds(s, 10, 58, 3, ['#3c3866', '#5e4c78', '#8a6688', '#c47c80', '#f4b08c'], cover=0.5, drift=1)
     s.drifts = [0, 3, -2, 0]
     # far coast: the old sea cliffs, hazy violet, a notch of light on their tops
@@ -119,7 +119,7 @@ def flats():
     salt = fy & (vnoise((64, 6), 41, 3) * (0.6 + 0.4 * p) > 0.6) & (Y > HZ + 8)
     s.shade(salt & ~crack, ('#f4ead8', 0.45))
     # puddles: transparent, so they show the mirrored sky (colour 0 below the horizon)
-    for (cx, cy, rx) in ((92, 118, 22), (150, 108, 12), (214, 132, 28), (28, 160, 26), (130, 196, 34)):
+    for (cx, cy, rx) in ((92, 118, 22), (160, 106, 12), (240, 140, 18), (40, 152, 24)):
         sc = 0.5 + persp(cy, HZ)
         ry = max(1.5, rx * 0.16 * sc)
         dd = ell_d(cx, cy, rx, ry) + (vnoise(8, cx) - 0.5) * 0.3
@@ -127,18 +127,18 @@ def flats():
         s.clear(dd < 1)
         s.put((dd < 0.9) & (np.abs(Y - (cy - ry * 0.4)) < 0.6) & (hash01(X.astype(int) // 3, cx) > 0.6), '#f8e4c0', hint=2)
     # bleached coral heads and a ribcage of something large, near the front
-    coral_head(s, 236, 176, 14, 18, 51, ['#7a6a66', '#b0a49c', '#e0d8cc', '#fff8ec'], hint=2)
-    coral_head(s, 18, 214, 20, 26, 52, ['#6a5a58', '#a8988e', '#d8ccc0', '#fff6ea'], hint=2)
+    # (kept off the battlers' feet: the coral at the back right, the ribcage mid-left)
+    coral_head(s, 238, 112, 8, 11, 51, ['#7a6a66', '#b0a49c', '#e0d8cc', '#fff8ec'], hint=2)
+    coral_head(s, 4, 118, 10, 13, 52, ['#6a5a58', '#a8988e', '#d8ccc0', '#fff6ea'], hint=2)
     ribs2 = np.zeros((H, W), bool)
-    for k in range(6):
-        x0 = 150 + k * 9
-        ribs2 |= line_mask([(x0, 222), (x0 + 6, 204 - k % 2 * 3), (x0 + 14, 208)], width=2)
-    ribs2 |= line_mask([(146, 221), (206, 219)], width=2)
+    for k in range(5):
+        x0 = 112 + k * 6
+        ribs2 |= line_mask([(x0, 112), (x0 + 4, 102 - k % 2 * 2), (x0 + 9, 104)], width=1)
+    ribs2 |= line_mask([(110, 112), (146, 111)], width=1)
     s.put(ribs2, '#e8dccc', hint=2)
     s.put(ribs2 & ~np.roll(ribs2, -1, 0), '#8a7466', hint=2)
-    # parallax: perspective floor around the battlers' feet (y ~ 150)
-    s.ramp_band(HZ + 6, 150, 3, 0)
-    s.ramp_band(150, H, 0, -3)
+    s.floor, s.outdoor = HZ + 4, True
+    s.calm_k = 0.38                             # cracked mud was the busiest floor
     return s
 
 
@@ -188,99 +188,98 @@ def foam_line(s, y_of_x, cols, hint=None, width=2):
 # Brindle beach: morning, the lighthouse on its headland
 # =====================================================================
 def beach():
+    """Brindle bay after the sea drew back: the water is a bright line far out
+    on the horizon, the bay floor is wet sand and runnels, a boat lies where
+    the tide left it, and the lighthouse on the headland is dark."""
     s = Scene('beach')
     HZ = 84
-    SH = 118                                   # waterline
+    SEA = HZ + 3                               # the sea, far out: a thin band below the horizon
     s.sky = [(0, '#2a6cc8'), (40, '#5a9ae0'), (70, '#9ccaf0'), (HZ, '#d8f0f8'),
-             # sea (colour 0 shows through between the wave rows)
-             (HZ + 1, '#5a9cc8'), (HZ + 10, '#3a7cb8'), (SH - 6, '#2c6aa8'), (SH, '#58a8c8'),
-             # wet sand reflections
-             (SH + 1, '#a8d0e0'), (SH + 12, '#80b0c8'), (223, '#80b0c8')]
+             (HZ + 1, '#4a8cc0'), (SEA, '#88c0e0'),
+             # below: only seen in runnels and tide pools: the sky, mirrored
+             (SEA + 1, '#c8e4f0'), (110, '#a8d0ec'), (STAGE, '#78aee0'), (223, '#78aee0')]
     ccol = ['#7a92c0', '#a8bcdc', '#d4e2f2', '#f4f8ff', '#ffffff']
     for k, (cx, b, w, h) in enumerate(((40, 34, 54, 20), (120, 22, 30, 12), (176, 44, 70, 24), (236, 18, 26, 9))):
         cumulus(s, cx, b, w, h, 70 + k, ccol)
     s.put((Y > 50) & (Y < 66) & (vnoise((128, 4), 71, 3) > 0.62), '#c8dcf0', dith=0.6, hint=0)
-    s.drifts = [0, 2, 5, -3]
-    # the headland and lighthouse (right), a far island (left)
+    s.drifts = [0, 2, 0, 0]
+    # the headland and its lighthouse (right), a far island in the haze (left)
     hd = HZ - 2 - np.clip(30 - np.abs(wrapdx(X, 212)) * 0.55, 0, 40) - 4 * ridge(X, 4)
-    hm = (Y >= hd) & (Y < HZ + 2) & (np.abs(wrapdx(X, 212)) < 54)
-    rock(s, hm, 3, ['#3a4a58', '#5a6a70', '#7c8a88', '#a8b0a0'], light=(-0.8, -0.5), cell=16, bulge=3, hint=0)
+    hm = (Y >= hd) & (Y < SEA + 1) & (np.abs(wrapdx(X, 212)) < 54)
+    rock(s, hm, 3, ['#3a4a58', '#5a6a70', '#7c8a88', '#a8b0a0'], light=(-0.8, -0.5), cell=16, bulge=3, hint=0, dith=0.2)
     grass = hm & (Y < hd + 3 + 2 * vnoise(4, 5))
-    s.put(grass, mix(hexc('#5a8a48'), hexc('#88b060'), vnoise(4, 6)), dith=0.5, hint=0)
+    s.put(grass, mix(hexc('#5a8a48'), hexc('#88b060'), vnoise(4, 6)), hint=0)
     lx, ltop = 214, HZ - 56
     tower = (np.abs(wrapdx(X, lx)) < 4 + (Y - ltop) * 0.06) & (Y >= ltop) & (Y < HZ - 26)
     s.put(tower, '#e8e4d8', hint=0)
     s.put(tower & (wrapdx(X, lx) > 1), '#b0aca8', hint=0)
     s.put(tower & ((Y - ltop) % 8 < 3) & (Y > ltop + 6), '#c84838', hint=0)
     s.put(tower & (wrapdx(X, lx) > 1) & ((Y - ltop) % 8 < 3) & (Y > ltop + 6), '#8a3028', hint=0)
-    s.put((np.abs(wrapdx(X, lx)) < 3) & (Y >= ltop - 5) & (Y < ltop), '#fff0a0', hint=0)
+    s.put((np.abs(wrapdx(X, lx)) < 3) & (Y >= ltop - 5) & (Y < ltop), '#3a4450', hint=0)       # the lamp: dark
+    s.put((np.abs(wrapdx(X, lx)) < 1) & (Y >= ltop - 4) & (Y < ltop - 2), '#7a8a98', hint=0)   # a glint on cold glass
     s.put((np.abs(wrapdx(X, lx)) < 5) & (Y >= ltop - 7) & (Y < ltop - 5), '#5a4040', hint=0)
-    isl = HZ - 1 - np.clip(8 - np.abs(wrapdx(X, 60)) * 0.2, 0, 9) - 2 * ridge(X * 2 % W, 8)
-    s.put((Y >= isl) & (Y < HZ + 1) & (np.abs(wrapdx(X, 60)) < 40), '#7a9ab8', hint=0)
-    s.band(0, HZ + 2, depth=3)
+    isl_h = np.clip(9 - np.abs(wrapdx(X, 60)) * 0.22, 0, 9) * (0.8 + 0.2 * ridge(X * 2 % W, 8))
+    isl = blur(((Y >= HZ - isl_h) & (Y < HZ + 1) & (np.abs(wrapdx(X, 60)) < 42)).astype(float), 1) > 0.5
+    s.put(isl, mix(hexc('#8aa8c4'), hexc('#a8c0d8'), smooth((HZ - Y) / 9)), hint=0)
+    # the sea: a bright line far out, with a few glints
+    sea = (Y > HZ) & (Y <= SEA) & ~hm
+    s.clear(sea)
+    s.put(sea & (Y == SEA) & (hash01(X.astype(int) // 3, 11) > 0.55), '#e8f8ff', hint=0)
+    s.band(0, SEA + 1, depth=3)
     s.band(0, HZ - 14, depth=3, drift=1)
-    # sea: transparent between rows of waves; rows get taller toward the shore
-    for k, y in enumerate(range(HZ + 2, SH - 2, 1)):
-        p = (y - HZ) / (SH - HZ)
-        per = 6 + p * 22
-        ph = hash01(k, 3) * 256
-        crest = ((X + ph) % per) < per * (0.35 + 0.2 * p)
-        row = (Y == y) & crest & ((y - HZ) % max(2, int(2 + p * 4)) == 0)
-        s.put(row, mix(hexc('#78b8e0'), hexc('#c8ecf8'), p * (0.5 + 0.5 * hash01(k, 9))), hint=1)
-    # a sparkle path under the sun (upper left)
-    sp = (Y > HZ + 1) & (Y < SH - 2) & (np.abs(wrapdx(X, 70) + (Y - HZ) * 0.3) < 4 + (Y - HZ) * 0.4) & \
-        (hash01(X.astype(int) * 131 + Y.astype(int) * 7, 2) > 0.93) & ((Y - HZ) % 2 == 0)
-    s.put(sp, '#ffffff', hint=1)
-    s.band(HZ + 2, HZ + 14, depth=2, drift=2)
-    s.band(HZ + 14, SH - 2, depth=1, drift=3, wob=1, wobf=5)
-    # breaking surf and the wet-sand mirror
-    surf = lambda x: SH - 3 + 2 * wave(x, 21)
-    foam_line(s, surf, ['#6aa0c0', '#ffffff'], hint=1, width=2)
-    wet = (Y >= SH + 1) & (Y < SH + 12 + 3 * wave(X, 22))
-    wetc = mix(hexc('#a89070'), hexc('#c8b088'), (Y - SH) / 14)
-    s.put(wet, wetc, dith=0.6, hint=2)
-    # mirror patches: transparent, show the sky reflection rows
-    mir = wet & (vnoise((64, 4), 23, 3) > 0.55)
-    s.clear(mir)
-    s.band(SH - 3, SH + 2, depth=1, wob=1, wobf=9)
-    # dry sand with wind ripples and scattered shells, stones and wrack
-    sand = (Y >= SH + 1) & ~wet & ~mir
-    p = persp(Y, SH)
-    rip = np.sin((X * 0.08 + Y * (0.9 + p * 0.3) + 6 * vnoise((64, 16), 24, 2)) * (2.2 - p * 1.2))
-    base = ramp(np.clip(0.75 - p * 0.55 + rip * 0.12 + (vnoise(16, 25, 3) - 0.5) * 0.25, 0, 1),
-                ['#8a6c48', '#b49064', '#d8b884', '#f0dca8', '#fff0c8'])
-    s.put(sand, base, dith=0.7, hint=2)
+    # the bay floor: wet sand, darker and glossier far out, ribbed by the ebb
+    fl = Y > SEA
+    p = persp(Y, SEA)
+    rip = np.sin((X * 0.06 + Y * (0.7 + p * 0.5) + 6 * vnoise((64, 16), 24, 2)) * (2.4 - p * 1.4))
+    base = ramp(np.clip(0.30 + p * 0.45 + rip * 0.07 + (vnoise((48, 8), 25, 3) - 0.5) * 0.18, 0, 1),
+                ['#7a8a8c', '#9a9a8c', '#b4a88c', '#c8b48e', '#d8c49c'])
+    base = mix(base, hexc('#b8ccd4'), smooth(1 - (Y - SEA) / 10) * 0.6)        # wet sheen far out
+    s.put(fl, base, hint=2)
+    wetp = fl & (vnoise((96, 10), 32, 3) > 0.56)
+    s.shade(wetp, ('#8a9a9c', 0.35 * (1 - p * 0.5)))
+    s.shade(fl & np.roll(wetp, 1, 0) & ~wetp, ('#e8dcc0', 0.3))           # lit lip on each wet patch
+    # the old tide line: a ragged band of wrack and shells mid-bay
+    tl = 104 + 2 * wave(X, 27) + wave(X * 3 % W, 28)
+    wr = fl & (np.abs(Y - tl) < 1.0 + 0.6 * vnoise((16, 2), 29)) & (vnoise((8, 2), 30) > 0.35)
+    s.put(wr, mix(hexc('#4a5a30'), hexc('#6a7a3a'), vnoise(4, 31)), hint=2)
+    # runnels: winding channels of left-behind water, transparent (they mirror the sky)
+    for (x0, x1, y0, y1, sd, w0, w1) in ((-20, 140, 96, 124, 41, 0.6, 2.2), (150, 290, 92, 112, 42, 0.5, 1.6)):
+        t = np.clip((X - x0) / (x1 - x0), 0, 1)
+        cy = y0 + (y1 - y0) * t + 3 * wave(X * 2 % W, sd)
+        hw = w0 + (w1 - w0) * t
+        ch = fl & (X >= x0) & (X < x1) & (np.abs(Y - cy) < hw)
+        s.put(fl & (X >= x0) & (X < x1) & (np.abs(Y - cy) < hw + 1.2) & ~ch, '#6a6a5a', hint=2)
+        s.clear(ch)
+    for (cx, cy, rx) in ((150, 132, 20), (36, 146, 16)):             # tide pools
+        sc = 0.5 + persp(cy, SEA)
+        dd = ell_d(cx, cy, rx, rx * 0.2 * sc) + (vnoise(8, cx) - 0.5) * 0.3
+        s.put((dd < 1.2) & (dd >= 1), '#6a6656', hint=2)
+        s.clear(dd < 1)
+        s.put((dd < 0.85) & (np.abs(Y - cy) < 0.6) & (hash01(X.astype(int) // 2, cx) > 0.6), '#ffffff', hint=2)
+    # a rowboat left on its side where the water went, mid-left
+    bx, by = 52, 104
+    u = wrapdx(X, bx) / 20
+    boat = (np.abs(u) < 1) & (Y >= by - 6 + 3 * u ** 2) & (Y < by + 1 - np.abs(u) ** 3 * 2)
+    s.put(boat, ramp(np.clip((Y - by + 6) / 7, 0, 1), ['#c8a070', '#8a6038', '#4a3018']), hint=2)
+    s.put(boat & (np.abs(Y - (by - 3 + 2 * u ** 2)) < 0.6), '#e8d8b0', hint=2)
+    s.put(fl & ~boat & (ell_d(bx + 4, by + 1, 24, 2) < 1), '#6a6a5a', hint=2)                    # its shadow
+    s.put(line_mask([(bx + 14, by - 4), (bx + 30, by - 12)], 1), '#5a4028', hint=2)            # an oar
+    # old mooring posts marching out toward the sea, right of centre
+    for k, (px, py) in enumerate(((156, 96), (166, 99), (178, 103), (192, 108))):
+        sc = 0.4 + persp(py, SEA) * 1.2
+        post = (np.abs(wrapdx(X, px)) < 1.6 * sc + 0.5) & (Y >= py - 10 * sc) & (Y < py)
+        s.put(post, '#4a3a2a', hint=2)
+        s.put(post & (wrapdx(X, px) < 0), '#7a6448', hint=2)
+        s.put(post & (Y > py - 3 * sc), '#3a4a2a', hint=2)                                    # weed line
+    # shells and pebbles, kept small and few near the battlers
     r = np.random.default_rng(26)
-    for _ in range(40):
-        x, y = r.uniform(0, W), r.uniform(SH + 14, H)
-        sc = 0.5 + persp(y, SH)
-        kind = r.integers(3)
-        if kind == 0:      # shell
-            m = ell_d(x, y, 2.2 * sc, 1.4 * sc) < 1
-            s.put(m, '#f8e8e0', hint=2)
-            s.put(m & (Y > y), '#d8a898', hint=2)
-        elif kind == 1:    # pebble
-            m = ell_d(x, y, 2.5 * sc, 1.6 * sc) < 1
-            s.put(m, '#7a7a80', hint=2)
-            s.put(m & (Y < y - 0.3 * sc) & (X < x), '#a8a8b0', hint=2)
-        else:              # wrack
-            m = line_mask([(x - 5 * sc, y), (x, y - 1), (x + 6 * sc, y + 1)], width=1)
-            s.put(m, '#5a6a38', hint=2)
-    # foreground: a stranded rowboat's stern (left) and a weedy rock (right)
-    rk = (ell_d(238, 222, 30, 26) + (vnoise(8, 27) - 0.5) * 0.4 < 1)
-    rock(s, rk, 28, ['#2a2c34', '#4a4c58', '#6c6c78', '#9898a0'], light=(-0.7, -0.7), cell=16, hint=2)
-    weed = rk & (Y > 214 + 4 * wave(X * 3 % W, 29))
-    s.put(weed, mix(hexc('#3a5a28'), hexc('#6a8a38'), vnoise(4, 30)), dith=0.5, hint=2)
-    # driftwood, bleached, half in the sand
-    log = line_mask([(2, 206), (30, 200), (64, 203)], width=5)
-    s.put(log, ramp(np.clip(0.8 - (Y - 198) / 10 + (vnoise((16, 2), 31) - 0.5) * 0.4, 0, 1),
-                    ['#5a4a3a', '#8a7860', '#b8a888', '#e0d4bc']), dith=0.3, hint=2)
-    s.put(line_mask([(30, 201), (40, 190), (44, 186)], width=2), '#a89878', hint=2)
-    s.put(line_mask([(2, 209), (30, 203), (64, 206)], width=1), '#4a3a2a', hint=2)
-    rk2 = (ell_d(80, 214, 12, 8) + (vnoise(8, 32) - 0.5) * 0.4 < 1)
-    rock(s, rk2, 33, ['#2a2c34', '#4a4c58', '#6c6c78', '#9898a0'], cell=8, hint=2)
-    s.ramp_band(SH + 2, 150, 1, 0)
-    s.ramp_band(150, H, 0, -2)
+    for _ in range(22):
+        x, y = r.uniform(0, W), r.uniform(SEA + 10, STAGE - 2)
+        sc = 0.5 + persp(y, SEA)
+        m = ell_d(x, y, 1.8 * sc, 1.1 * sc) < 1
+        s.put(m, '#f0e4d4' if r.random() < 0.6 else '#7a7a74', hint=2)
+    s.floor, s.outdoor = SEA + 1, True
+    s.calm_k = 0.7
     return s
 
 
@@ -366,17 +365,14 @@ def cave():
     sw = 14 + (Y - FL) * 1.1
     spill = fl & (np.abs(wrapdx(X, ox)) < sw)
     s.shade(spill, ('#a8d8d0', 0.32 * (1 - p) * smooth(1 - np.abs(wrapdx(X, ox)) / sw) * 1.6))
-    for (cx, cy, rx) in ((60, 134, 30), (196, 150, 22), (120, 192, 40)):
+    for (cx, cy, rx) in ((60, 134, 30), (232, 152, 20)):
         sc = 0.5 + persp(cy, FL)
         dd = ell_d(cx, cy, rx, rx * 0.2 * sc) + (vnoise(8, cx) - 0.5) * 0.25
         s.put((dd < 1.15) & (dd >= 1), '#04100e', hint=2)
         s.clear(dd < 1)
         s.put((dd < 0.9) & (np.abs(Y - cy) < 0.6) & (hash01(X.astype(int) // 2, cx) > 0.7), '#6ac8c8', hint=2)
-    fg = (ell_d(22, 232, 40, 32) + (vnoise(8, 9) - 0.5) * 0.3 < 1) | \
-         (ell_d(236, 228, 30, 28) + (vnoise(8, 10) - 0.5) * 0.3 < 1)
-    rock(s, fg, 11, ['#020608', '#0a181c', '#163036', '#2e5658'], light=(0.6, -0.6), cell=16, hint=2)
-    s.ramp_band(FL, 150, 2, 0)
-    s.ramp_band(150, H, 0, -2)
+    s.floor = FL
+    stage_light(s, 0.24, '#a8d8d0')
     return s
 
 
@@ -398,7 +394,7 @@ def den():
     l = relief(wall, 12, 32, 6, 0.9, (-0.2, -1))
     nearlight = np.clip(1 - np.hypot(wrapdx(X, hx) * 0.7, (Y - 70) * 1.2) / 120, 0, 1)
     t = np.clip(l * 0.5 + nearlight * 0.6 - 0.1, 0, 1)
-    s.put(wall, ramp(t, ['#06080c', '#10161e', '#1c2632', '#2c3a46', '#4a5a60', '#7a8a84']), dith=0.5, hint=1)
+    s.put(wall, ramp(t, ['#06080c', '#10161e', '#1c2632', '#2c3a46', '#4a5a60', '#7a8a84']), dith=0.2, hint=1)          # little dither: big rock reads as a stipple
     s.put(wall & (np.abs(vnoise((20, 48), 13, 3) - 0.5) < 0.01), '#06080c', hint=1)
     # the roof hole
     roof = (ell_d(hx, 2, 16, 6) + (vnoise(4, 14) - .5) * .4) < 1
@@ -462,7 +458,7 @@ def den():
     s.put(fl & (np.abs(vnoise((64, 10), 24, 3) - 0.5) < 0.006 + p * 0.008), '#5a6a6a', hint=2)
     sw = 20 + (Y - FL) * 0.9
     s.shade(fl & (np.abs(wrapdx(X, hx + 6)) < sw), ('#d8d8b8', 0.3 * (1 - p) * smooth(1 - np.abs(wrapdx(X, hx + 6)) / sw)))
-    for (cx, cy, rx) in ((190, 146, 30), (60, 190, 36)):
+    for (cx, cy, rx) in ((150, 128, 26), (12, 150, 22)):
         sc = 0.5 + persp(cy, FL)
         dd = ell_d(cx, cy, rx, rx * 0.2 * sc) + (vnoise(8, cx) - 0.5) * 0.25
         s.put((dd < 1.15) & (dd >= 1), '#04060a', hint=2)
@@ -470,7 +466,7 @@ def den():
         s.put((dd < 0.9) & (np.abs(Y - cy) < 0.6) & (hash01(X.astype(int) // 2, cx) > 0.7), '#a8c8c8', hint=2)
     # scattered bones and shells toward us
     for _ in range(7):
-        x, y = r.uniform(0, W), r.uniform(FL + 30, H - 20)
+        x, y = r.uniform(0, W), r.uniform(FL + 16, STAGE - 4)
         if heap[int(y), int(x) % W]:
             continue
         sc = 0.6 + persp(y, FL)
@@ -478,10 +474,9 @@ def den():
         bone = line_mask([(x - 5 * sc, y - a * 5 * sc), (x + 5 * sc, y + a * 5 * sc)], 2)
         s.put(bone, '#c8c0a8', hint=2)
         s.put((ell_d(x - 5 * sc, y - a * 5 * sc, 1.6, 1.6) < 1) | (ell_d(x + 5 * sc, y + a * 5 * sc, 1.6, 1.6) < 1), '#e0d8c0', hint=2)
-    fg = (ell_d(240, 230, 36, 30) + (vnoise(8, 25) - 0.5) * 0.3 < 1)
-    rock(s, fg, 26, ['#020406', '#0c1016', '#1a2028', '#343c44'], light=(-0.5, -0.8), cell=16, hint=2)
-    s.ramp_band(FL, 150, 2, 0)
-    s.ramp_band(150, H, 0, -2)
+    s.floor = FL
+    stage_light(s, 0.28, '#c8d0c0')
+    s.calm_k = 0.5
     return s
 
 
@@ -608,9 +603,8 @@ def hold():
     s.put(rc & (np.sin(np.hypot(wrapdx(X, 36) / 2.6, (Y - 206)) * 2.4) > 0.3), '#6a5028', hint=2)
     cb = ell_d(226, 206, 6, 6) < 1
     s.put(cb, ramp(np.clip(1 - ell_d(222, 202, 7, 7), 0, 1), ['#18181c', '#3a3a44', '#7a7a88']), hint=2)
-    s.band(FL, FL + 18, depth=2, wob=1, wobf=6)
-    s.ramp_band(FL + 18, 150, 2, 0)
-    s.ramp_band(150, H, 0, -2)
+    s.floor = FL
+    stage_light(s, 0.22, '#e0d8b0')
     return s
 
 
@@ -735,13 +729,12 @@ def abbey():
     for k in range(4):
         cx = k * 64 + 32
         # the opening projected onto the floor: skewed toward us and to the left
-        u = (Y - FL) / (H - FL)
+        u = (Y - FL) / (STAGE - FL)
         sx = cx - 18 - u * 40
         hw = 18 + u * 14
         patch = (Y > FL + 6) & (Y < FL + 60) & (np.abs(wrapdx(X, sx)) < hw * np.clip((Y - FL - 6) / 16, 0, 1) ** 0.5)
         s.shade(patch, ('#fff4d8', 0.28))
-    s.ramp_band(FL, 150, 1, 0)
-    s.ramp_band(150, H, 0, -1)
+    s.floor = FL
     return s
 
 
@@ -754,7 +747,8 @@ SCENES['abbey'] = abbey
 def belfry():
     s = Scene('belfry')
     FL = 120
-    s.sky = [(0, '#3a4450'), (40, '#6a7480'), (80, '#9aa2aa'), (FL, '#5a626a'), (223, '#2a2e34')]
+    # colour 0 only shows through the louvres: a dark night storm, so they read dark
+    s.sky = [(0, '#141a22'), (40, '#1e2630'), (84, '#2a323c'), (FL, '#1a1e24'), (223, '#1a1e24')]
     wall = Y < FL
     # stone tower wall behind, cold grey, with tall louvred openings
     rubble(s, wall, 0, FL + 4, 14, 71, ['#1a1c20', '#2e3238', '#464c54', '#626a72'], '#121418', hint=1, light=0.1)
@@ -764,7 +758,7 @@ def belfry():
         louv |= pointed_arch(cx, 34, 10, 20) & (Y < 84)
     slat = louv & ((Y - 30) % 7 < 3) & (Y > 30)
     s.clear(louv)
-    s.put(slat, ramp(((Y - 30) % 7) / 3, ['#3a2a1a', '#6a4a2a', '#2a1a0e']), hint=1)
+    s.put(slat, ramp(((Y - 30) % 7) / 3, ['#3a2a1a', '#6a4a2a', '#2a1a0e']), hint=2)    # oak: in the frame's palette
     # rain beyond the louvres (opaque streaks on the sky)
     rain = louv & ~slat & ((X.astype(int) * 3 + Y.astype(int)) % 11 == 0) & (hash01(X.astype(int), 72) > 0.5)
     s.put(rain, '#c0c8d0', hint=1)
@@ -818,11 +812,11 @@ def belfry():
     s.put(fl & (row != np.roll(row, 1, 0)), '#120a04', hint=2)
     prow = np.clip(1 / ((row + 0.5) / 1.8) - 0.1, 0, 1)
     s.put(fl & (((X + hash01(row.astype(int), 80) * 256) % (48 + 80 * prow)) < 1.2), '#120a04', hint=2)
-    rc = (ell_d(40, 196, 26, 9) < 1) & (ell_d(40, 196, 9, 3) > 1)
+    rc = (ell_d(14, 152, 16, 5) < 1) & (ell_d(14, 152, 6, 2) > 1)
     s.put(rc, '#c8b080', hint=2)
-    s.put(rc & (np.sin(np.hypot(wrapdx(X, 40) / 2.9, (Y - 196)) * 2.4) > 0.3), '#7a6438', hint=2)
-    s.ramp_band(FL, 150, 1, 0)
-    s.ramp_band(150, H, 0, -2)
+    s.put(rc & (np.sin(np.hypot(wrapdx(X, 14) / 2.9, (Y - 152)) * 2.4) > 0.3), '#7a6438', hint=2)
+    s.floor = FL
+    stage_light(s, 0.18, '#c8d0d8')
     return s
 
 
@@ -850,7 +844,7 @@ def crypt():
     s = Scene('crypt')
     FL = 114
     s.sky = [(0, '#05080a'), (FL - 1, '#0a1014'),
-             (FL, '#6a5434'), (150, '#4a3e2a'), (223, '#2a2418')]   # puddles hold candlelight
+             (FL, '#2a3434'), (150, '#1a2224'), (223, '#101618')]   # puddles: dark water, candle streaks
     stonec = ['#0c1012', '#1a2224', '#2a3434', '#3e4a48', '#5a6660', '#7a8478']
     wall = Y < FL
     rubble(s, wall, 0, FL + 4, 16, 81, stonec[:5], '#080a0c', hint=1, light=0.05)
@@ -893,13 +887,13 @@ def crypt():
                     s.put(sh, mix(hexc('#6a6458'), hexc('#a89c88'), vnoise(3, int(nx + ny))), hint=1)
     # candles on the pier ledges, with halos
     for k in range(4):
-        candle(s, k * 64 + 2, 94, hint=1, halo=('#ffa850', 0.35), r=30)
+        candle(s, k * 64 + 2, 94, hint=1, halo=('#c8a070', 0.22), r=20)
     s.band(0, FL, depth=1)
     # the floor: flagstones still wet from the draining, silt, candle reflections
     flagstones(s, FL, ['#0e1210', '#1e2624', '#2e3a36', '#46524a', '#62705e'], 84, mortar='#080a08')
     wet = (Y >= FL) & (vnoise((48, 8), 85, 3) > 0.52)
     s.shade(wet, 0.75)
-    for (cx, cy, rx) in ((40, 130, 30), (150, 124, 26), (212, 168, 34), (90, 196, 40)):
+    for (cx, cy, rx) in ((40, 130, 30), (150, 124, 26), (236, 150, 22)):
         sc = 0.5 + persp(cy, FL)
         dd = ell_d(cx, cy, rx, rx * 0.2 * sc) + (vnoise(8, cx) - 0.5) * 0.3
         s.put((dd < 1.15) & (dd >= 1), '#050706', hint=2)
@@ -909,15 +903,11 @@ def crypt():
             fx = k * 64 + 2
             s.put((dd < 1) & (np.abs(wrapdx(X, fx)) < 1) & (hash01(Y.astype(int), k) > 0.4), '#ffd080', hint=2)
     silt = (Y >= FL + 20) & (vnoise((64, 6), 86, 3) > 0.66)
-    s.shade(silt, ('#5a5a44', 0.4))
+    s.shade(silt, ('#4a5248', 0.25))
     # a toppled grave slab and bone scatter, foreground
-    slab = poly_mask([(170, 210), (236, 200), (250, 214), (180, 226)])
-    s.put(slab, ramp(np.clip((X - 170) / 80 + (vnoise(8, 87) - .5) * .3, 0, 1), ['#2a3434', '#4a5650', '#6a766a']), dith=0.4, hint=2)
-    s.put(slab & ~np.roll(slab, 1, 0), '#8a9486', hint=2)
-    s.put(line_mask([(186, 214), (222, 208)], 1), '#1a2020', hint=2)
     vignette(s, 0.45, cy=90)
-    s.ramp_band(FL, 150, 1, 0)
-    s.ramp_band(150, H, 0, -2)
+    s.floor = FL
+    stage_light(s, 0.3, '#d8b888')
     return s
 
 
@@ -991,16 +981,16 @@ def archive():
     row = np.floor(z * 2.0)
     s.put(fl & (row != np.roll(row, 1, 0)), '#0a0604', hint=2)
     # compass rose: an ellipse in perspective with star points
-    cxr, cyr = 128, 172
-    e = ell_d(cxr, cyr, 74, 22)
-    ang = np.arctan2((Y - cyr) * 74 / 22, wrapdx(X, cxr))
+    cxr, cyr, rxr, ryr = 120, 140, 66, 13
+    e = ell_d(cxr, cyr, rxr, ryr)
+    ang = np.arctan2((Y - cyr) * rxr / ryr, wrapdx(X, cxr))
     star = e < (0.35 + 0.6 * np.abs(np.cos(ang * 4)) ** 6)
     s.put(fl & (np.abs(e - 1) < 0.05), '#c8a060', hint=2)
     s.put(fl & (e < 0.95) & (e > 0.85), '#e8dcc8', hint=2)
     s.put(fl & star & (e < 0.85), ramp(np.clip(0.5 + np.sin(ang * 8) * 0.4, 0, 1), ['#7a6a5a', '#d8ccb8', '#fff4e0']), hint=2)
     s.shade(fl & (ell_d(ox + 20, FL + 30, 90, 28) < 1), ('#ffb060', 0.3 * smooth(1 - ell_d(ox + 20, FL + 30, 90, 28))))
-    s.ramp_band(FL, 150, 1, 0)
-    s.ramp_band(150, H, 0, -2)
+    s.floor = FL
+    stage_light(s, 0.22, '#e8c890', enemies=False)
     return s
 
 
@@ -1132,13 +1122,13 @@ def road():
         sc = 0.4 + persp(y, HZ)
         km = (ell_d(x, y, 9 * sc, 2.5 * sc) + (vnoise(3, int(x)) - .5) * .5) < 1
         s.put(km, mix(hexc('#2a3a1a'), hexc('#5a6a2a'), vnoise(3, int(y))), hint=2)
-    keel = line_mask([(0, 186), (40, 172), (70, 170)], 4)
+    keel = line_mask([(0, 112), (22, 106), (40, 105)], 2)                 # far back, clear of the battlers
     for k in range(5):
-        keel |= line_mask([(8 + k * 12, 184 - k * 3), (14 + k * 12, 160 - k * 2), (24 + k * 12, 156 - k * 2)], 2)
+        keel |= line_mask([(4 + k * 7, 111 - k * 1.5), (8 + k * 7, 98 - k), (14 + k * 7, 96 - k)], 1)
     s.put(keel, '#3a2a1a', hint=2)
     s.put(keel & ~np.roll(keel, 1, 0), '#8a6a48', hint=2)
-    s.ramp_band(HZ + 8, 150, 3, 0)
-    s.ramp_band(150, H, 0, -2)
+    s.floor, s.outdoor = HZ + 8, True
+    s.calm_k = 0.7
     return s
 
 
@@ -1214,7 +1204,7 @@ def gallow():
     s.clear(bas & (vnoise((64, 3), 115, 3) > 0.6))                 # wet sheen shows the sky
     beached_ship(s, 64, HZ + 16, 80, 116, hint=1, heel=-0.45)
     beached_ship(s, 194, HZ + 20, 64, 117, hint=1, heel=0.4)
-    s.band(HZ + 6, QY, depth=2)
+    s.band(HZ + 6, QY, depth=0)                 # the basin is near: it stays with the quay
     # the quay: big dressed stones laid in a herringbone of courses, bollards, gear
     qd = Y >= QY
     s.put(qd & (Y < QY + 5), ramp((Y - QY) / 5, ['#d8d0c0', '#a89c88', '#6a6050']), hint=2)        # coping
@@ -1245,8 +1235,8 @@ def gallow():
         pot = (ell_d(px, py, 9, 7) < 1) & (Y < py + 5)
         s.put(pot, '#6a4a2a', hint=2)
         s.put(pot & ((np.abs((X - px) % 3) < 1) | (np.abs((Y - py) % 3) < 1)), '#2a1a0c', hint=2)
-    s.ramp_band(QY, 150, 2, 0)
-    s.ramp_band(150, H, 0, -2)
+    s.floor, s.outdoor = QY, True
+    s.calm_k = 0.4                              # the busiest cobbles in the set
     return s
 
 
@@ -1300,7 +1290,6 @@ def veil():
         w = pointed_arch(wx, 74, 66, 3) & (Y < 88)
         s.put(w, '#f8c870', hint=0)
         s.put(w & (Y < 70), '#ffe8a8', hint=0)
-    s.band(0, HZ, depth=3)
     # terraced houses on both sides of the square, lamps lit
     town_skyline(s, 194, 300, HZ + 6, 123, ['#3a2a3a'], roofh=(22, 40),
                  walls=[('#8a6a6a', '#5a4450'), ('#9a8a7a', '#6a5a5a'), ('#7a6a7a', '#4a3e4a')],
@@ -1312,7 +1301,6 @@ def veil():
     bal = (Y >= HZ) & (Y < HZ + 8) & (np.abs(wrapdx(X, 120)) < 76)
     s.put(bal, ramp((Y - HZ) / 8, ['#b8a8a0', '#7a6a6a', '#4a3e44']), hint=1)
     s.put(bal & (Y > HZ + 2) & (((X.astype(int)) % 6) < 2), '#2a2230', hint=1)
-    s.band(HZ - 46, HZ + 8, depth=2)
     # cobbles: small irregular setts in perspective, a fountain basin's edge
     fl = Y >= HZ + 8
     flagstones(s, HZ + 8, ['#3a3040', '#504654', '#665c66', '#807474', '#9a8c88'], 125, mortar='#2a2230', hz=HZ, scale=0.6)
@@ -1326,8 +1314,8 @@ def veil():
     s.put(rim, '#b0a098', hint=2)
     s.put(rim & (Y > 214), '#6a5a5a', hint=2)
     s.put((ell_d(128, 230, 66, 20) < 0.95) & fl, mix(hexc('#2a3a4a'), hexc('#4a5a6a'), vnoise((16, 2), 126)), dith=0.5, hint=2)
-    s.ramp_band(HZ + 8, 150, 2, 0)
-    s.ramp_band(150, H, 0, -2)
+    s.floor = HZ + 8
+    s.calm_k = 0.45
     return s
 
 

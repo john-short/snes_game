@@ -34,6 +34,12 @@ import gfx  # noqa: E402
 W, H = 256, 224
 TW, TH = W // 8, H // 8
 BUDGET = 639                 # BG tiles 1-639; enemies start at 640 (BT_ENEMY_TILE0)
+STAGE = 160                  # lines 0-159 are the visible stage: the command and
+                             # status windows cover 160-223 (finish() fills them cheaply)
+STILL = 100                  # battlers stand from about here down: no sway, drift or
+                             # wobble on these lines, so the floor stays locked to the sprites
+MISFIT = 30                  # a tile whose mean colour moves more than this (RGB sum)
+                             # in conversion is a tile-palette misfit
 BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0 + 1 / 32.0
 Y, X = np.mgrid[0:H, 0:W].astype(float)
 
@@ -137,6 +143,10 @@ class Scene:
         self.wobf = np.zeros(H, int)
         self.drifts = [0, 0, 0, 0]
         self.hint = np.full((H, W), -1)      # optional palette hint per pixel (0-2)
+        self.floor = STILL                   # first floor line (calm() works from here to STAGE)
+        self.outdoor = False                 # interiors never sway (see finish())
+        self.calm_k = 0.55                   # floor detail kept by finish() (1 = untouched)
+        self.sky_rows = None                 # per-line colour 0 (set by finish())
 
     def put(self, mask, col, dith=None, hint=None):
         """Paint col (hex, rgb or (H,W,3) array) where mask is true."""
@@ -176,6 +186,8 @@ class Scene:
             self.depth[y] = int(round(d0 + (d1 - d0) * (y - y0) / max(1, y1 - y0 - 1)))
 
     def sky_lines(self):
+        if self.sky_rows is not None:
+            return self.sky_rows
         cols = []
         for y in range(H):
             for (y0, c0), (y1, c1) in zip(self.sky, self.sky[1:]):
@@ -186,6 +198,65 @@ class Scene:
             else:
                 cols.append(hexc(self.sky[-1][1]))
         return np.array(cols)
+
+
+# ---------------------------------------------------------------- staging
+def stage_light(s, a=0.3, col='#d8d0b8', party=True, enemies=True):
+    """A soft pool of light on the floor where the battlers stand, so dark
+    scenes don't swallow their silhouettes: party around x 200, y 140 and the
+    enemy line around x 88, y 144 (tools/data/datac.layout)."""
+    for on, cx, cy, rx, ry in ((party, 202, 142, 44, 20), (enemies, 88, 144, 80, 18)):
+        if not on:
+            continue
+        d = ell_d(cx, cy, rx, ry)
+        s.shade((d < 1) & (Y >= s.floor), (col, a * smooth(1 - d) ** 0.7))
+
+
+def calm(s, k=None, y0=None):
+    """Halve (k) the value spread of the floor under the battlers: every pixel
+    from the floor line to STAGE moves toward a blurred copy of the floor, and
+    loses its dither. Big shapes stay, busy speckle and mortar contrast go."""
+    k = s.calm_k if k is None else k
+    y0 = max(s.floor, 0) if y0 is None else y0
+    if k >= 1:
+        return
+    rows = slice(y0, STAGE)
+    m = s.op[rows]
+    rgb = s.rgb[rows]
+    wts = m.astype(float)
+    num = np.stack([blur(rgb[..., c] * wts, 3) for c in range(3)], -1)
+    den = blur(wts, 3)[..., None]
+    b = np.where(den > 1e-3, num / np.maximum(den, 1e-3), rgb)
+    out = b + (rgb - b) * k
+    s.rgb[rows] = np.where(m[..., None], out, rgb)
+    s.dith[rows] = np.where(m, 0, s.dith[rows])
+
+
+def finish(s):
+    """Stage rules every painted backdrop gets after painting (backdrops.scene):
+    - calm() the floor under the battlers;
+    - lines STILL and below never sway, drift or wobble, and interiors don't
+      sway at all (the old 1 px sway read as a twitch);
+    - lines STAGE-223, hidden behind the battle windows, become row 19 (lines
+      152-159) mirrored up and down: seamless, and no new tiles."""
+    calm(s)
+    s.depth[STILL:] = 0
+    s.drift[STILL:] = 0
+    s.wob[STILL:] = 0
+    if not s.outdoor:
+        s.depth[:] = 0
+    else:                            # outdoor far layers: at least 4 px, so a step reads as motion
+        d = s.depth[:STILL]
+        s.depth[:STILL] = np.where(d != 0, np.sign(d) * np.maximum(4, np.round(np.abs(d) * 4 / 3)), 0)
+    sky = s.sky_lines().copy()
+    for y in range(STAGE, H):
+        k = (y - STAGE) % 16
+        src = STAGE - 1 - k if k < 8 else STAGE - 16 + k
+        s.rgb[y], s.op[y], s.dith[y], s.hint[y] = s.rgb[src], s.op[src], s.dith[src], s.hint[src]
+        sky[y] = sky[src]
+        s.depth[y], s.drift[y], s.wob[y], s.wobf[y] = 0, 0, 0, 0
+    s.sky_rows = sky
+    return s
 
 
 # ---------------------------------------------------------------- shapes
@@ -235,13 +306,15 @@ def _kmeans(px, wts, k, init, iters=12):
     return c
 
 
-def _palette(px, k=15):
-    """15 colours for a set of pixels (weighted unique colours, k-means++ init)."""
+def _palette(px, k=15, pw=None):
+    """15 colours for a set of pixels (weighted unique colours, k-means++ init).
+    pw: optional weight per pixel (misfit tiles get more say)."""
     if len(px) == 0:
         return np.zeros((k, 3))
-    u, cnt = np.unique(_snap(px).astype(int), axis=0, return_counts=True)
+    u, inv = np.unique(_snap(px).astype(int), axis=0, return_inverse=True)
+    inv = inv.ravel()
     u = u.astype(float)
-    w = cnt.astype(float)
+    w = np.bincount(inv, weights=None if pw is None else pw, minlength=len(u)).astype(float)
     if len(u) <= k:
         out = np.zeros((k, 3))
         out[:len(u)] = u
@@ -301,13 +374,15 @@ def convert(s, budget=BUDGET, npal=3, verbose=False):
         g2[used] = a_
         inits.append(g2)
 
-    def solve(grp):
+    def solve(grp, tw=None):
         pals = [None] * npal
+        tw = np.ones(N) if tw is None else tw
         for it in range(10):
             for g in range(npal):
                 m = (grp == g) & used
                 px = tiles[m][tops[m] > 0] if m.any() else np.zeros((0, 3))
-                pals[g] = _palette(px) if len(px) else (pals[g] if pals[g] is not None else np.zeros((15, 3)))
+                pw = np.repeat(tw[m], 64)[tops[m].ravel() > 0] if m.any() else None
+                pals[g] = _palette(px, pw=pw) if len(px) else (pals[g] if pals[g] is not None else np.zeros((15, 3)))
             errs = np.stack([_tile_err(tiles, tops, pals[g]) for g in range(npal)], 1)
             new = errs.argmin(1)
             if (new == grp).all() and it:
@@ -316,6 +391,30 @@ def convert(s, budget=BUDGET, npal=3, verbose=False):
         return errs.min(1).sum(), grp, pals
     best = min((solve(g) for g in inits), key=lambda r: r[0])
     _, grp, pals = best
+
+    def shifts(grp, pals):
+        """Mean colour shift (RGB sum) of every tile against its palette."""
+        out = np.zeros(N)
+        for i in np.where(used)[0]:
+            pal = _snap(pals[grp[i]])
+            o = tops[i] > 0
+            q = pal[((tiles[i][o][:, None] - pal[None]) ** 2).sum(-1).argmin(1)]
+            out[i] = np.abs(tiles[i][o].mean(0) - q.mean(0)).sum()
+        return out
+    # misfit refinement: tiles whose colour the palettes lack get more weight
+    tw = np.ones(N)
+    sh = shifts(grp, pals)
+    for _ in range(4):
+        bad = sh > MISFIT
+        if not bad.any():
+            break
+        tw[bad] *= 8
+        e2, g2, p2 = solve(grp.copy(), tw)
+        sh2 = shifts(g2, p2)
+        if (sh2 > MISFIT).sum() >= bad.sum():
+            break
+        grp, pals, sh = g2, p2, sh2
+    misfits = [(int(i) // TW, int(i) % TW, float(sh[i])) for i in np.where(sh > MISFIT)[0] if i // TW < STAGE // 8]
     pals = [_snap(p) for p in pals]
     # map pixels with ordered dithering
     bay = np.tile(BAYER4, (H // 4, W // 4)) - 0.5
@@ -405,9 +504,9 @@ def convert(s, budget=BUDGET, npal=3, verbose=False):
         cols += [(0, 0, 0)] + [tuple(int(v) for v in c) for c in pals[g]]
     palb = gfx.palette_bytes(cols)
     if verbose:
-        print(f'  {s.name}: {n0} unique tiles -> {len(live)}')
+        print(f'  {s.name}: {n0} unique tiles -> {len(live)}, {len(misfits)} misfit tiles')
     return dict(tiles=chr_, map=words, pal=palb, ntiles=len(live), nuniq=n0,
-                reps=reps, live=live, pals=pals)
+                reps=reps, live=live, pals=pals, misfits=misfits)
 
 
 def render(conv, s):
@@ -438,10 +537,8 @@ def sky_table(s):
     4-7 already transfer, to keep each H-blank short."""
     cols = _snap(s.sky_lines())
     words = [gfx.rgb_to_bgr555(*[int(v) for v in c]) for c in cols]
-    for y in range(1, H):            # postpone a change off a y%4==0 line
+    for y in range(1, H):            # a change that lands on a y%4==0 line waits one line
         if y % 4 == 0 and words[y] != words[y - 1]:
-            if y + 1 < H:
-                words[y + 1] = words[y + 1] if words[y + 1] != words[y] else words[y]
             words[y] = words[y - 1]
     out = bytearray()
     y = 0
@@ -467,7 +564,7 @@ def para_table(s):
 
 
 # ---------------------------------------------------------------- floor helpers
-def persp(y, hz, y_near=H):
+def persp(y, hz, y_near=STAGE):
     """0 at the horizon line hz, 1 at y_near (linear in screen y)."""
     return np.clip((np.asarray(y, float) - hz) / (y_near - hz), 0, 1)
 

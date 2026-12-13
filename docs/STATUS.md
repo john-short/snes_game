@@ -336,8 +336,32 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   gradient and per-line parallax. ROM grew to 4 MB; backdrops live in `$C0+`.
 - The `gallow` and `veil` maps use the `gallow_quiet` / `veil_quiet` groups (no random fights; scripted fights there get the port and Veil backdrops).
 - Still to do: the Chapter 5-8 backdrops (fort, ember, frost, gale, mire, glass, seabed, clock) are the old
-  one-palette pictures, extended to 224 lines; backdrop animation (drips, candles, kelp) is not done; boss
+  one-palette pictures, extended to 224 lines (their lines 160-223 are never seen); backdrop animation (drips, candles, kelp) is not done; boss
   rooms share their area's backdrop.
+
+## Backdrops revision 1 (review backdrops-r1, avg 5.5/10)
+- Composed for the visible stage: lines 160-223 (behind the windows) are a free mirrored filler made by
+  `bdkit.finish()`, the floor ramp (`persp`) ends at line 160, and props that sat under the menu moved up
+  (archive compass rose, flats coral/ribs/puddles, cave/den/crypt pools, belfry rope, road keel). No backdrop
+  needs lossy tile merging any more (was 91-254 tiles merged in 11 of 12; den merges 1).
+- Sway: interiors don't sway; lines 100 and down never move, so the floor stays locked under the party's and
+  enemies' feet; outdoor far layers (beach, flats, road, gallow) sway at 4-5 px. Veil is still (its flanking
+  houses cross the sky band).
+- Palette misfits: convert() re-weights misfit tiles and refits palettes (0 left in 11 of 12, 1 in veil). Crypt
+  puddles show dark water instead of a brown gradient, candle halos are smaller, belfry slats use the oak
+  palette and the louvres look out on a dark storm sky.
+- Floors: `calm()` halves the floor's value spread from the floor line to 160 and drops floor dither (flats,
+  gallow, veil calmer still); `stage_light()` lifts the floor under the battlers in cave, den, hold, crypt,
+  archive and belfry. Flats sun halo is solid rings, no dot dither; den rock has less dither.
+- Beach repainted as the drained bay: the sea a bright line far out, wet sand with runnels and tide pools, a
+  rowboat on its side, old mooring posts, the lighthouse lamp dark.
+- bsnes: the HDMA colour-0 sky and the parallax table match snes9x pixel for pixel (flats and cave fights; the
+  only difference is bsnes's own colour curve, a fixed per-channel mapping).
+- play_ch4 also grinds to L21 in the Orrery Gallery before the Index Engine (on top of dev's softer Engine): at
+  L20/20/19 the fight was a coin flip for the bot, and any change to battle timing (here, smaller backdrop
+  uploads) reshuffled the RNG.
+- Still open from the review: palette-cycle life (candle flicker, glints, motes), battle-entry dolly and hit
+  punch, crypt repetition and water line, abbey focal point, road midground, field-vs-battle palette matches.
 
 ## Not started
 - Chapters 5-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
