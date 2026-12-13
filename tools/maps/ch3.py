@@ -231,18 +231,19 @@ def chapter():
     face(m, 8, 4, 'shelf'); face(m, 9, 4, 'shelfb'); face(m, 15, 4, 'shelfb')
     face(m, 12, 4, 'niche')
     # stone benches round the walls, where the sisters sat in chapter
-    for y in range(8, 17, 2):
-        m.set(4, y, 'pew_l'); m.set(19, y, 'pew_r')
-    for x in range(7, 17, 3):
-        m.set(x, 17, 'pew')
+    for (x, y, t) in ((4, 8, 'pew_l'), (4, 11, 'pew_broken'), (5, 15, 'pew_l'),
+                      (19, 9, 'pew_r'), (19, 12, 'pew_r'), (18, 16, 'pew_broken'),
+                      (8, 17, 'pew'), (12, 16, 'pew_broken'), (6, 13, 'stool_tip'), (16, 9, 'stool')):
+        m.set(x, y, t)
+    pic(m, 'fall_e', 15, 13)                           # the vault's south-east corner came down
     # the Abbess's seat, her desk and daybook
     m.set(11, 7, 'desk'); m.set(13, 7, 'lectern')
     m.set(10, 7, 'candles'); m.set(14, 7, 'candles_out')
     m.sign(13, 7, 'cl_journal')
     m.sign(11, 7, 'ch_writ')
     m.set(12, 11, 'font')
-    for (x, y, t) in ((5, 6, 'books'), (17, 6, 'urn'), (8, 13, 'pages'), (15, 12, 'puddle'), (6, 17, 'rubble'),
-                      (17, 15, 'weeds')):
+    for (x, y, t) in ((5, 6, 'books'), (17, 6, 'urn'), (8, 13, 'pages'), (14, 12, 'puddle'), (6, 17, 'rubble'),
+                      (10, 15, 'weeds')):
         m.set(x, y, t)
     m.set(20, 5, 'stairs_up')
     m.warp(20, 5, 'abbey_scriptorium', 4, 6, 'down')
@@ -269,15 +270,21 @@ def scriptorium():
             face(m, x, 4, 'window')
         else:
             face(m, x, 4, 'shelf' if (x * 7) % 3 else 'shelfb')
-    for y in (8, 11, 14):                              # rows of copying desks
-        for x in (6, 9, 12, 16, 19):
-            m.set(x, y, 'desk')
+    # the roof came in over the east end: rubble and sky (a sunlight shaft, tools/art/shafts.py)
+    pic(m, 'fall_e', 17, 5)
+    # the copying desks as the sea left them: pairs turned to share a window, some knocked over, stools adrift
+    for (x, y, t) in ((5, 7, 'desk'), (6, 8, 'desk~h'), (9, 6, 'desk'), (10, 9, 'desk_tip'), (6, 12, 'desk'),
+                      (8, 13, 'desk~h'), (12, 12, 'desk'), (13, 8, 'desk~h'), (15, 14, 'desk_tip'),
+                      (22, 13, 'desk'), (23, 11, 'desk~h'),
+                      (7, 9, 'stool'), (11, 13, 'stool_tip'), (14, 9, 'stool'), (4, 13, 'stool_tip'),
+                      (21, 14, 'stool'), (16, 7, 'stool_tip')):
+        m.set(x, y, t)
     m.set(23, 7, 'lectern'); m.sign(23, 7, 'n_hymn')   # the great hymnal
     m.set(25, 10, 'desk'); m.sign(25, 10, 'sc_key')     # the precentor's desk
     m.set(25, 9, 'candles')
-    m.sign(12, 11, 'sc_sluices')                       # a book on the bells' works
-    for (x, y, t) in ((3, 9, 'books'), (3, 12, 'books'), (26, 14, 'books'), (8, 9, 'pages'), (14, 12, 'pages'),
-                      (21, 13, 'pages'), (17, 6, 'pages'), (10, 15, 'puddle'), (22, 10, 'barrel')):
+    m.sign(12, 12, 'sc_sluices')                       # a book on the bells' works
+    for (x, y, t) in ((3, 9, 'books'), (3, 11, 'books'), (26, 14, 'books'), (8, 10, 'pages'), (11, 10, 'pages'),
+                      (16, 13, 'pages'), (21, 12, 'pages'), (19, 12, 'pages'), (10, 15, 'puddle'), (24, 13, 'barrel')):
         m.set(x, y, t)
     m.set(4, 5, 'stairs_dn')
     m.warp(4, 5, 'abbey_chapter', 20, 6, 'down')
@@ -297,18 +304,24 @@ def refectory():
     floor(m, 17)
     face(m, 6, 4, 'window'); face(m, 10, 4, 'window_g'); face(m, 16, 4, 'hearth'); face(m, 19, 4, 'niche')
     face(m, 23, 1, 'shelfb'); face(m, 24, 1, 'shelf'); face(m, 26, 1, 'shelfb')
-    for y in (8, 12):                                  # the long tables
-        m.set(4, y, 'table_l')
-        for x in range(5, 11):
-            m.set(x, y, 'table_bowls' if x in (6, 9) else 'table')
-        m.set(11, y, 'table_r')
-        m.set(14, y, 'table_l')
-        for x in range(15, 21):
-            m.set(x, y, 'table_bowls' if x == 18 else 'table')
-        m.set(21, y, 'table_r')
+    # the long tables: the west one still stands, set for a meal never eaten; the sea took the east one
+    # apart and threw its ends against the wall
+    m.set(4, 9, 'table_l')
+    for x in range(5, 11):
+        m.set(x, 9, 'table_bowls' if x in (6, 9) else 'table')
+    m.set(11, 9, 'table_r')
+    m.set(5, 12, 'table_l'); m.set(6, 12, 'table'); m.set(7, 12, 'table_r')       # a short board, pulled askew
+    m.set(9, 13, 'table_tip')
+    m.set(15, 11, 'table_l'); m.set(16, 11, 'table_bowls'); m.set(17, 11, 'table_r')
+    for (x, y) in ((19, 12), (21, 13), (23, 10)):
+        m.set(x, y, 'table_tip')
+    for (x, y, t) in ((5, 8, 'stool'), (8, 10, 'stool'), (10, 8, 'stool'), (12, 11, 'stool_tip'),
+                      (6, 13, 'stool'), (16, 10, 'stool'), (18, 12, 'stool_tip'), (20, 9, 'stool_tip')):
+        m.set(x, y, t)
+    pic(m, 'pew_heap', 22, 11)                         # benches piled where the water left them
     m.set(15, 6, 'cauldron'); m.set(17, 6, 'barrel')
-    for (x, y, t) in ((26, 7, 'barrel'), (26, 8, 'barrel'), (3, 6, 'crate'), (24, 3, 'barrel'), (26, 3, 'crate'),
-                      (8, 10, 'puddle'), (19, 14, 'kelp'), (3, 13, 'rubble'), (12, 6, 'bones')):
+    for (x, y, t) in ((26, 7, 'barrel'), (25, 8, 'barrel'), (3, 6, 'crate'), (24, 3, 'barrel'), (26, 3, 'crate'),
+                      (8, 11, 'puddle'), (14, 13, 'kelp'), (3, 13, 'rubble'), (12, 6, 'bones')):
         m.set(x, y, t)
     for x in range(13, 16):
         m.warp(x, 17, 'abbey_cloister', CLOISTER_REFECTORY[0], 5, 'down')
@@ -530,7 +543,8 @@ def ossuary():
     m.sign(14, 3, 'o_ringers'); m.sign(15, 3, 'o_ringers')
     for x in (12, 17):
         pic(m, 'tomb', x, 6)
-    for (x, y, t) in ((4, 8, 'bones'), (7, 10, 'skulls'), (23, 9, 'bones'), (25, 11, 'skulls'), (5, 15, 'urn'),
+    pic(m, 'fall_e', 21, 7)                            # the east bay's vault fell on its shelves
+    for (x, y, t) in ((4, 8, 'bones'), (7, 10, 'skulls'), (25, 12, 'bones'), (20, 13, 'skulls'), (8, 6, 'skulls'), (6, 9, 'bones'), (5, 15, 'urn'),
                       (25, 16, 'urn'), (9, 15, 'bones'), (20, 16, 'bones'), (13, 8, 'candles_out'),
                       (16, 8, 'candles_out'), (11, 16, 'puddle'), (18, 14, 'puddle'), (6, 12, 'silt'),
                       (24, 6, 'rubble'), (3, 17, 'rubble'), (14, 21, 'kelp'), (17, 19, 'bones')):

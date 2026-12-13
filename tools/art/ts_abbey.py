@@ -263,9 +263,22 @@ def rubble_fan(cw, ch, apex, seed):
         rad = max(1.2, (1.0 - t) * 5.5 * r.uniform(0.6, 1.2))
         if all((x - bx) ** 2 + (y - by) ** 2 > (rad + br) ** 2 * 0.55 for bx, by, br in blocks):
             blocks.append((x, y, rad))
-    blocks.sort(key=lambda b: b[1])                       # back to front
+    # height (art-r6): the heap rises toward the breach, so blocks are lifted by
+    # their depth and cast a shadow down and to the right onto the floor
+    lifted = []
     for (x, y, rad) in blocks:
-        if rad > 3 and r.random() < 0.6:                  # a squared ashlar block, tilted
+        t = inside[int(y)][int(x)]
+        lift = (1.0 - t) * (7 if apex == 's' else 5)
+        lifted.append((x, max(rad + 1, y - lift), rad))
+    for (x, y, rad) in lifted:
+        for yy in range(int(y - rad * 0.6), int(y + rad + 3)):
+            for xx in range(int(x - rad + 1), int(x + rad + 3)):
+                if 0 <= xx < w and 0 <= yy < h and ((xx - x - 1.5) / (rad + 0.5)) ** 2 + \
+                        ((yy - y - 2) / (rad * 0.8 + 0.5)) ** 2 <= 1 and c.get(xx, yy) == 0:
+                    c.set(xx, yy, MASS[0])
+    blocks = sorted(lifted, key=lambda b: b[1])           # back to front
+    for (x, y, rad) in blocks:
+        if rad > 2.6 and r.random() < 0.75:               # a squared ashlar block, tilted
             a = r.uniform(-0.6, 0.6)
             ca, sa = math.cos(a), math.sin(a)
             for yy in range(int(y - rad - 2), int(y + rad + 2)):
@@ -395,28 +408,33 @@ def flag128_tex(seed, cols=None, grout=None):
     W, H = 128, 64
     c = Canvas(W, H, F[2])
     r = random.Random(seed)
+    # random ashlar on a 4-px torus grid: greedy fill with stones of mixed size, so
+    # joints stagger and no horizontal joint runs far (art-r6: no 32-px courses)
+    GW, GH = W // 4, H // 4
+    occ = [[False] * GW for _ in range(GH)]
     stones = []
-    for row in range(2):
-        off = r.randrange(0, 32)
-        for k in range(4):
-            x0, y0 = off + k * 32, row * 32
-            rects = [(x0, y0, 32, 32)]
-            for _ in range(r.choice((1, 2, 2, 3, 3, 4))):
-                i = r.randrange(len(rects))
-                x, y, rw, rh = rects.pop(i)
-                if rw >= rh and rw >= 12:
-                    cut = r.randrange(6, rw - 5)
-                    rects += [(x, y, cut, rh), (x + cut, y, rw - cut, rh)]
-                elif rh >= 12:
-                    cut = r.randrange(6, rh - 5)
-                    rects += [(x, y, rw, cut), (x, y + cut, rw, rh - cut)]
-                else:
-                    rects.append((x, y, rw, rh))
-            stones += rects
+    for gy in range(GH):
+        for gx in range(GW):
+            if occ[gy][gx]:
+                continue
+            w = r.choice((3, 4, 4, 5, 5, 6, 7, 8))
+            h = r.choice((3, 3, 4, 4, 5, 6))
+            if r.random() < 0.5:
+                w, h = max(3, h), max(3, min(7, w))
+            ww = 0
+            while ww < w and not occ[gy][(gx + ww) % GW]:
+                ww += 1
+            hh = 0
+            while hh < h and all(not occ[(gy + hh) % GH][(gx + i) % GW] for i in range(ww)):
+                hh += 1
+            for yy in range(hh):
+                for xx in range(ww):
+                    occ[(gy + yy) % GH][(gx + xx) % GW] = True
+            stones.append((gx * 4, gy * 4, ww * 4, hh * 4))
     wob = value_noise(W, H, 6, seed + 5)
     mott = value_noise(W, H, 9, seed + 3)
     for (x, y, rw, rh) in stones:
-        tone = r.choice((2, 2, 2, 2, 2, 1, 3))
+        tone = r.choice((1, 2, 2, 2, 3, 3))
         worn = r.random() < 0.3
         for yy in range(y, y + rh):
             for xx in range(x, x + rw):
@@ -425,8 +443,8 @@ def flag128_tex(seed, cols=None, grout=None):
                 if worn and r.random() < 0.15:
                     k -= 1
                 m = mott[yy % H][xx % W]
-                if (xx * 7 + yy * 3) % 5 == 0:             # fine mottling across stones
-                    k += 1 if m > 0.62 else -1 if m < 0.38 else 0
+                if r.random() < 0.22:                      # fine mottling, no lattice
+                    k += 1 if m > 0.6 else -1 if m < 0.4 else 0
                 c.set(xx % W, yy % H, F[max(0, min(3, k))])
         if r.random() < 0.18:                             # a crack
             xx, yy = r.uniform(x + 2, x + rw - 2), y + 1
@@ -567,7 +585,7 @@ def plaque_face(seed):
 OUT_ONLY = {'ashlar', 'col_down', 'fall_s', 'ashlar_arc', 'brazier', 'column', 'driftwood', 'eave', 'fire', 'garden_bed', 'net', 'rack',
             'roof', 'roof2', 'skiff', 'spire', 'tent', 'totem'}
 IN_ONLY = {'altar', 'pew_heap', 'fall_e', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
-           'boards', 'boards2', 'books', 'candles', 'candles_out', 'cauldron', 'desk', 'glow', 'hearth', 'hearth2',
+           'boards', 'boards2', 'books', 'candles', 'candles_out', 'cauldron', 'desk', 'desk_tip', 'stool', 'stool_tip', 'table_tip', 'glow', 'hearth', 'hearth2',
            'lectern', 'pew', 'pew_broken', 'pew_l', 'pew_r', 'ropes', 'rose', 'rose2', 'runner_l', 'runner_r',
            'shelf', 'shelf2', 'shelfb', 'shelfb2', 'skulls', 'skullwall', 'skullwall2', 'snuffers', 'stairs_dn',
            'stairs_flood', 'stairs_up', 'table', 'table_bowls', 'table_l', 'table_r', 'window_g', 'window_g2'}
@@ -1239,6 +1257,30 @@ def build_abbey(outdir=None, name='abbey'):
         cv.rect(4, 4, 7, 3, CLOTH[2]); cv.hline(4, 6, 7, CLOTH[1])   # a page
         cv.rect(12, 2, 2, 2, IRON[0] if False else D_OUT); cv.set(13, 1, CLOTH[2])
     prop('desk', desk)
+
+    def desk_tip(cv):                                # a desk knocked on its back by the sea: legs up
+        cv.rect(2, 9, 12, 4, WOOD[2]); cv.hline(2, 9, 12, WOOD[4]); cv.hline(2, 12, 12, WOOD[1])
+        for x in (3, 11):
+            cv.rect(x, 3, 2, 6, WOOD[3]); cv.set(x, 3, WOOD[4])
+        cv.line(5, 13, 9, 15, CLOTH[2])                # its page slid out
+    prop('desk_tip', desk_tip)
+
+    def stool(cv):
+        cv.ellipse(7.5, 7, 4.5, 2.5, WOOD[3]); cv.hline(4, 6, 8, WOOD[4])
+        for x in (4, 7, 10):
+            cv.vline(x, 9, 4, WOOD[1])
+    prop('stool', stool)
+
+    def stool_tip(cv):                               # on its side, legs pointing east
+        cv.ellipse(4, 8, 2, 4, WOOD[3]); cv.vline(3, 5, 6, WOOD[4])
+        for y in (5, 8, 11):
+            cv.hline(6, y, 6, WOOD[1])
+    prop('stool_tip', stool_tip, shadow=False)
+
+    def table_tip(cv):                               # a trestle table end, tipped: top on edge, legs out
+        cv.rect(1, 10, 14, 3, WOOD[3]); cv.hline(1, 10, 14, WOOD[4]); cv.hline(1, 12, 14, WOOD[1])
+        cv.line(3, 9, 6, 3, WOOD[2]); cv.line(12, 9, 9, 3, WOOD[2]); cv.hline(5, 4, 6, WOOD[1])
+    prop('table_tip', table_tip)
 
     def books(cv):
         for (x, y, w, c_) in ((2, 11, 10, RED[0]), (3, 9, 9, KELP[1]), (2, 7, 11, CLOTH[0]), (4, 5, 7, RED[1])):

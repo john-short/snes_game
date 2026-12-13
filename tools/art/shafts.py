@@ -48,6 +48,8 @@ SHAFTS = {
     'MAP_ARCHIVE_1': [(152, 26, 0, beam(14, 36, 168, 80)),
                       (344, 26, 2, beam(14, 36, 168, 80))],
     # The Orrery Gallery: a skylight high above, two rays onto the orrery dais
+    # The Scriptorium: daylight through the hole in the roof onto the fallen masonry
+    'MAP_ABBEY_SCRIPTORIUM': [(292, 40, 0, beam(26, 46, 120, 14, end=18))],
     'MAP_ARCHIVE_3': [(214, 0, 0, beam(26, 54, 214, 30, end=22)),
                       (268, 0, 2, beam(8, 18, 206, 0, end=16))],
 }

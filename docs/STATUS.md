@@ -389,7 +389,11 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   column down), `pew_heap` (nave west rows); pews a row out of step with gaps; tents and the skiff out of rows.
   Paving is a 128x64 block of mixed squares and oblongs (`flag128_tex`); drifts get a crest, lee, ripples and a damp
   ring (`drift_form`). Nave light shaft (map flag `shaft`). r6: the crypt flood's black bar is fixed (the ripple HDMA wrote BG1VOFS) and the surface is a
-  2-line shimmering colour-ADD line clipped to the lantern disc. Open: more furniture
+  2-line shimmering colour-ADD line clipped to the lantern disc. Small rooms broken up (scriptorium roof fall with a
+  sunlight shaft, toppled desks/tables/stools via new props desk_tip/stool/stool_tip/table_tip, refectory and
+  chapter-house collapses, ossuary east-bay fall). Paving is random ashlar on a 4-px torus grid (staggered joints,
+  no lattice mottling; top colour 45% -> 22%). Rubble fans are lifted toward the breach and cast a shadow.
+  Open: garden/garth share one blob shape, drifts one shape, rubble still low, more furniture
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
