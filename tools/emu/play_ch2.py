@@ -131,6 +131,11 @@ try:
         if not low(75):
             break
     warp_to(17, 5, 'wreck_gun', 'up')
+    for _ in range(3):                       # a fight on the stair can leave someone on a sliver
+        if not low(50):
+            break
+        warp_to(3, 5, 'wreck_1', 'up'); w1_lantern()
+        warp_to(17, 5, 'wreck_gun', 'up')
     snap('the gun deck')
     go(18, 10); talk('down')                 # chest
     go(33, 6); talk('up')                    # chest

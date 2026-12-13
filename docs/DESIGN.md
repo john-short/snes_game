@@ -6,10 +6,12 @@ scratch: own assembler, own audio and graphics tools, own engine, own content.
 ## 1. Pitch
 
 The Lantern Sea is an archipelago whose tides are kept by the **Deep Clock**, an
-ancient machine sleeping under the seabed. Each island keeps a lantern tower whose
-light "winds" the Clock. One night every lantern goes dark at once, the tide stops
-coming in, and the sea begins to drain away, exposing the drowned ruins of the
-people who built the Clock.
+ancient machine sleeping under the seabed. Five great lantern towers wind the
+Clock, and every keeper's lamp on every island is a link in the chain that carries
+their light down to it: one dark lamp weakens the chain, all of them dark at once
+cut it. One stormy night every lantern goes dark at once (the Admiralty's "flame
+guards" snap shut), the tide stops coming in, and over three nights the sea drains
+away, exposing the drowned ruins of the people who built the Clock.
 
 Mira Tolle, a lighthouse keeper's daughter, wakes to find her father gone and the
 harbour mud-dry. She sets out across the newly exposed seabed to find him and to
@@ -61,7 +63,35 @@ form: field sprite, 32x32 battle frames and menu portrait.)
 
 Supporting cast: Hob Tolle (Mira's father), Aunt Rhee (innkeeper, Brindle),
 Archivist Solenne (Veil Academy), Captain Durrow (Port Gallow), the Tidewives
-(a cult that welcomes the drying sea).
+(a cult that welcomes the drying sea), Liss Tolle (Mira's mother, keeper of the
+Rime Light, lost on the ice when Mira was six; her name is on Brindle's memorial
+stone and Mira wears her lantern pin).
+
+**Arcs.** Each lead has a want, a flaw the plot tests and a payoff, scheduled
+chapter by chapter in [PLAN_CH5-8.md](PLAN_CH5-8.md) 3.2. In Ch1-4 (as built):
+- *Mira* wants to be a keeper; Hob has kept her out of the lamp room all her life
+  ("Don't follow"). She knows the tune of the Keeper's Song but not the words. She
+  tells Durrow she is "the keeper now", half-hums the song at the Halvard's lamp and
+  runs out of words, decides to ring the bells against "No one rings!", learns a verse
+  from the dying Abbess and promises to carry her apology to Hob, sets "a light given"
+  against the Warden's "light taken" at the Codex, and gets Hob's letter from Solenne's
+  own hands. Flaw: she holds on and goes alone. Payoff (Ch8): she gives her light.
+- *Osk* has "not my sea" and "I didn't ask"; the Varrin chart on the Mawline cairn
+  ("Who sold a keeper our road?"), Bessa's question ("Don't like not knowing") and the
+  crypt ("My elders took that coin") point him at his elders (Hask, Ch6).
+- *Pell* "just watched" Hob taken; he says so twice (the inn, the Lost Works).
+- *Tamsin* is the unnamed lieutenant: the inspector in Hob's logbook, the officer at
+  the Gallow notice board who flinches at "Brindle", Corvane's aide in Durrow's office,
+  and the officer on the Academy steps who wouldn't look at Hob (Pell).
+- *Corvane* appears once (Durrow's office, Ch2): sad, polite, sure; he knows Liss's pin
+  and tells Durrow to count the stars.
+
+**Who capped the lamps (canon).** Admiralty lamp inspectors visited every keeper in
+the week of the blue flame and fitted "flame guards": Clockwright snuffers out of the
+crates stored in the abbey's crypt. They close by themselves when the chain goes slack.
+On night 0 Corvane's marines lifted the shards from the five great towers at one hour,
+and every guard on the sea snapped shut at once. The "thousand" left in the crypt are
+the spares, to cap any light that is lit again. The day ledger is in CONTENT.md.
 
 ## 4. Story outline (chapters)
 
@@ -71,7 +101,9 @@ Archivist Solenne (Veil Academy), Captain Durrow (Port Gallow), the Tidewives
 2. **The Dry Flats & Port Gallow** — Cross the exposed seabed (world map). Port
    Gallow is in chaos, ships beached. Meet Osk, who knows the way to the Abbey.
 3. **Sunken Abbey** — Dungeon. Tidewife cultists. Boss: the Abbess's Bellwraith.
-   Learn the lanterns were snuffed deliberately, with Admiralty seals on the gear.
+   (That the lamps were snuffed on purpose is already in Hob's journal in Ch1.) Learn
+   how: the Abbess signed for the snuffers and the guard shut her altar lamp; Osk
+   rowed the crates; Mira rings the bells against everyone's word.
 4. **Veil Academy** — Island city of scholars. Pell joins after the party helps
    him escape the Proctors. Archive Tower dungeon reveals the Deep Clock's story.
 5. **Fort Corvane** — Infiltrate the Admiralty fortress. Tamsin, disillusioned,

@@ -1,5 +1,15 @@
 # Chapter 2: the Dry Flats, Port Gallow, the Halvard, the Mawline.
 # Maps: tools/maps/ch2.py. Story beats: docs/CONTENT.md (Chapter 2).
+#
+# Day ledger (keep to it; the whole ledger is in docs/CONTENT.md). The sea
+# drains over three nights: day 1 the harbours are mud, the hollows still wet;
+# by day 3 the abbey's rock stands dry. Day 1: Teo goes into the Halvard at
+# first light; Hob crosses the flats, and the Mawline by the Varrin stones on
+# night 1 (his Varrin chart); Mira comes out of Gull Cave in the afternoon and
+# reaches Gallow at dusk (Durrow, Osk, a night at the Salt and Lantern).
+# Day 2: Hob reaches the abbey; Mira and Osk go into the Halvard at first
+# light, bring Teo back, meet Corvane in Durrow's office, cross the Mawline
+# and sleep on the sand. Day 3, first light: the abbey (ch3.evt).
 
 # ===========================================================================
 # The Dry Flats
@@ -17,7 +27,7 @@ script f_first
   if FLATS_SEEN -> done
   setflag FLATS_SEEN
   text "Mira: Oh..."
-  text "The sea floor runs away in every direction: cracked mud, salt crust, coral heads bleaching in the sun. Fish lie where the water left them."
+  text "The seabed runs away in every direction: cracked mud, salt crust, coral heads bleaching in the sun. Fish lie where the water left them."
   text "Mira: It's so quiet. No gulls, no surf. Just the wind."
   text "Mira: Father wrote east, past the Mawline. Port Gallow's island should be north-east, along the old shipping lane."
   text "Mira: There's a trail of crushed shell. Someone has walked this already."
@@ -48,7 +58,7 @@ script f_hollow
 script f_mawline
   if MAWLINE -> done
   spawn 6 osk 69 29 down
-  text "The Mawline: a crack in the sea floor, wide as a river and black as ink. The last of the Lantern Sea moves at the bottom of it."
+  text "The Mawline: a crack in the seabed, wide as a river and black as ink. The last of the Lantern Sea moves at the bottom of it."
   text "Mira: It's too deep to wade, and too wide to jump. How do we get over?"
   text "Osk: The way my grandmother did, when the Mawline was a reef and the Varrin dived it for pearls."
   move 6 down right
@@ -66,7 +76,12 @@ script f_mawline
   text "As the water draws back, flat stones rise out of the dark: a path, laid by hand, worn smooth by a thousand bare feet."
   text "Mira: Stepping stones! They were there the whole time?"
   text "Osk: Varrin laid them three hundred years ago. Nobody else ever looked down long enough to see them."
-  text "Osk: The Abbey's a day's walk east, on its rock. I'll take you that far. After that... I want a look at that abbey myself."
+  text "Mira: Osk, look. On the cairn."
+  text "On the top stone, fresh in white chalk: a little lantern, and an arrow pointing east."
+  text "Mira: That's Father's mark! He came over here. He had an old Varrin chart, one he won at cards. It's gone from my dresser."
+  text "Osk's ears go flat against his skull."
+  text "Osk: A keeper on the Varrin road, with a Varrin chart. Charts like that don't get lost at cards. Who sold a keeper our road?"
+  text "Osk: The abbey's a day's walk east, on its rock. I'll take you that far. After that... I want a look at that abbey myself."
   setflag MAWLINE
   hide 6
 done:
@@ -76,7 +91,7 @@ script f_bank
   if MAWLINE -> done
   if BANK_HINT -> done
   setflag BANK_HINT
-  text "The Mawline: a crack in the sea floor, wide as a river and black as ink. Nothing crosses it here."
+  text "The Mawline: a crack in the seabed, wide as a river and black as ink. Nothing crosses it here."
   text "Osk: Not here. Follow the bank to the stone cairn. That's where my people crossed."
 done:
   end
@@ -120,6 +135,10 @@ script g_lieut
   if TEO_SAVED -> after
   text "Lieutenant: The notice? I only post them. The orders come sealed from the flagship."
   text "Lieutenant: Between us, I don't see how taking every lamp in the sea brings the tide back. But I'm told it's not my place to see."
+  text "Mira: I'm from Brindle. My father keeps the light there."
+  text "Lieutenant: Brindle."
+  text "She looks at the notice instead of at Mira."
+  text "Lieutenant: I was out that way. The week before the dark. ...Good day, miss."
   end
 after:
   text "Lieutenant: You went into the Halvard? She was an Admiralty supply ship. Her manifest is sealed. Even from me."
@@ -127,8 +146,8 @@ after:
   end
 
 script g_fishwife
-  text "Fishwife: Fish! Fresh as... well. Fresh as Tuesday. It's all that's left from the last catch."
-  text "Fishwife: Forty years I've sold fish on this quay. Never thought I'd see the harbour floor."
+  text "Fishwife: Fish! Fresh as... well. Fresh as last week. It's all that's left from the last catch."
+  text "Fishwife: All my life I've sold fish on this quay. Never thought I'd see the harbour floor."
   end
 
 script g_dockhand
@@ -154,6 +173,9 @@ script g_gossip
 osk:
   text "Woman: Hmph."
   text "Osk: Morning, Bessa. Your boy still owes me for that net."
+  text "Bessa: Your lot packed up their boats before the lights went, Osk Varr. Why was that?"
+  text "Osk: Don't know."
+  text "Osk: Don't like not knowing."
   end
 
 script g_sailor
@@ -176,18 +198,22 @@ asked:
   text "Varrin: Durrow talks too much."
   face self down
   text "Varrin: ...Osk Varr. This is the Gristle. And I'm not going anywhere until my partner comes back."
-  text "Osk: Teo went into the Halvard two days ago. She's an Admiralty hulk, sat in Wreck Hollow south of here. Salvage rights, he said. Easy money."
+  text "Osk: Teo went into the Halvard at first light, the hour the hollow came dry. She's an Admiralty hulk, sat in Wreck Hollow south of here. Salvage rights, he said. Easy money."
   text "Osk: He hasn't come out. And something's moving in there. I've heard it at night, clicking against the hull."
   text "Mira: Then let's go and get him."
   text "Osk: You?"
-  text "Mira: I'm a lightkeeper's daughter. I walked out of Gull Cave this morning past a crab the size of a cart. I can manage a wreck."
+  text "Mira: I'm a lightkeeper's daughter. I walked out of Gull Cave this afternoon past a crab the size of a cart. I can manage a wreck."
   text "Osk looks at her for a long moment. Then he shoulders a boat hook as long as Mira is tall."
   text "Osk: Fine. You find Teo, I'll take you over the Mawline. That's the deal."
   join osk
   sfx chest
   text "Osk joined the party!"
   setflag OSK_JOINED
+  text "Osk: Not tonight. The hollow's still awash after dark, and worse things than lice come up with it. We go at first light."
+  fadeout
   hide self
+  text "Mira sleeps at the Salt and Lantern, on a bed Osk pays for without a word. At first light he is waiting on the quay."
+  fadein
   end
 
 # ---- the Salt & Lantern ----
@@ -203,7 +229,7 @@ script gi_drinker
 
 script gi_varrin_talk
   if OSK_JOINED -> osk
-  text "Sailor: There's a Varrin down at the moorings who hasn't moved from his boat in two days. Waiting on someone, I reckon."
+  text "Sailor: There's a Varrin down at the moorings who hasn't moved from his boat all day. Waiting on someone, I reckon."
   end
 osk:
   text "Sailor: Osk. Any word of Teo?"
@@ -225,7 +251,10 @@ script go_durrow
   text "Durrow: Harbourmaster's office. If you've come about the lamp order, I didn't write it and I don't like it."
   text "Mira: I'm looking for my father, Hob Tolle, the keeper on Brindle. He's crossing the seabed to the Sunken Abbey."
   text "Durrow: Hob? Stubborn old goat. Haven't seen him, but if he's walking east he'll hit the Mawline."
-  text "Durrow: That trench still has water in it, and it's deep. Only the Varrin ever crossed it on foot."
+  text "Durrow: And who's minding Brindle light while he's off walking?"
+  text "Mira: I am. I'm the keeper now."
+  text "Durrow laughs, not unkindly."
+  text "Durrow: Are you, now. Then listen, keeper. That trench still has water in it, and it's deep. Only the Varrin ever crossed it on foot."
   text "Durrow: There's one down at the moorings: Osk Varr, on the Gristle. Surly as a wet cat. But he knows the old ways."
   setflag HEARD_OSK
   end
@@ -248,6 +277,31 @@ thanks:
   give strong_tonic 3
   sfx chest
   text "Received 3 Strong Tonics."
+  text "Boots on the stair outside. Durrow's face closes like a shutter."
+  spawn 6 corvane 6 10 up
+  move 6 up3
+  spawn 7 tamsin 6 10 up
+  text "A tall grey man in an admiral's blue comes in out of the glare, salt dried white on his cuffs. The lieutenant from the quay follows and waits by the door."
+  text "Through the window, marines are hauling a launch up the mud on runners. It is piled with lanterns."
+  text "Admiral: Captain Durrow. Your harbour lamps were to be surrendered yesterday. I count none."
+  text "Durrow: Then count again, Admiral. The sea took them when it left."
+  text "Admiral: The sea took nothing, Captain. The sea is the one thing in this business that has done exactly as it was told."
+  face 6 right
+  text "He turns to go, and his eye falls on Mira's collar, on the lantern pin. He stops for half a breath."
+  text "Admiral: ...Where did you get that?"
+  text "Mira: It was my mother's."
+  text "Admiral: Was it."
+  text "For a moment he looks very tired. Then he looks at Durrow instead."
+  text "Admiral: Count the stars tonight, Captain. Then count them again next month. Then tell me which you would rather keep: your tide, or your sky."
+  move 6 down3
+  hide 6
+  text "The lieutenant lingers, looking anywhere but at Mira. Then she follows him out."
+  hide 7
+  text "Osk: That was Corvane. The Admiral himself."
+  text "Mira: Corvane. Like the fort on Teo's page."
+  text "Durrow: He's been through every port this week. Takes the lamps, the oil and the wicks, and leaves a very polite receipt."
+  text "Mira: He knew Mother's pin. How would an admiral know a keeper's pin?"
+  text "Osk: Sad men with cannons. My least favourite kind."
   end
 after:
   text "Durrow: The Mawline's due east of the harbour stair. Watch the current."
@@ -288,6 +342,12 @@ done:
 script w_shrine
   text "A ship's lantern hangs from a beam, and against all reason its wick is still alight."
   text "Osk: Varrin hang one in every hold they salvage. For luck. Teo's been here."
+  if HUMMED -> rest
+  setflag HUMMED
+  text "Mira starts to hum Father's lamp song without meaning to. Two lines in, the tune runs out under her. She never learned the rest."
+  text "Osk: Keeper's song?"
+  text "Mira: Half of one."
+rest:
   heal
   sfx heal
   text "The warm light settles over them. Wounds close."
@@ -326,14 +386,12 @@ no:
 script w_manifest
   if READ_MANIFEST -> again
   setflag READ_MANIFEST
-  text "The captain's table has slid against the hull with everything still on it: a chart, dividers, and a ledger sealed with red wax."
-  text "Mira breaks the seal. The cargo is listed only as STORES, SEALED, and two lines of destination:"
-  text "\"Abbey of the Rock, to be landed by Varrin boats at night. Remainder to Fort Corvane. Received for the Admiralty: Commodore Vash.\""
-  text "Osk says nothing, very loudly."
-  text "Mira: The abbey. Where Father was going."
+  text "The captain's table has slid against the hull with everything still on it.\pA chart, dividers, and a ledger whose red wax seal is already broken."
+  text "The last page has been torn out along the stitching. Not long ago: the torn edge is still white."
+  text "Osk: Teo. He came in here for the manifest. And he got it, the idiot."
   end
 again:
-  text "The Halvard's ledger: \"Abbey of the Rock... Remainder to Fort Corvane. Commodore Vash.\""
+  text "The captain's ledger, its last page torn out."
   end
 
 script w_bar
@@ -385,9 +443,15 @@ script w_teo
   end
 free:
   text "Osk heaves the crates off his partner. Teo's leg is bad, but he is alive, and furious, and talking."
-  text "Teo: Two days! Two days I listened to that thing chewing on the hull, waiting for me to stop moving."
+  text "Teo: A day and a night! A whole night I listened to that thing chewing on the hull, waiting for me to stop moving."
   text "Osk: You said easy money."
   text "Teo: I did say that."
+  text "Teo: Osk. Inside my shirt. I got what I came for."
+  text "Osk pulls out a damp page torn from a ledger. The cargo is listed only as STORES, SEALED."
+  text "Teo: Read the bottom. 'Abbey of the Rock, to be landed by Varrin boats at night. Remainder to Fort Corvane. Received for the Admiralty: Commodore Vash.'"
+  text "Teo: Varrin boats, Osk. Ours. Did you know?"
+  text "Osk says nothing, very loudly."
+  text "Mira: The abbey. Where Father was going."
   text "Osk: Can you walk?"
   text "Teo: No."
   text "Osk picks him up as if he weighs nothing."
