@@ -80,9 +80,8 @@ try:
         to_inn()
     # see the sights a first-time player would: the dead buoy, the whale (fights on the way)
     for lap in range(3):                     # (a curious player wanders until about L8)
-        for wp in ((44, 16), (31, 17), (22, 30), (27, 38)):
-            go(*wp)
-            if low(50):
+        for wp in ((52, 15), (44, 16), (31, 17), (22, 30), (27, 38)):
+            if not go(*wp, careful=True) or low(70):
                 to_inn()
         if min(lv(m) for m in party()) >= 8:
             break

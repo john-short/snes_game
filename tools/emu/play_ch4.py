@@ -77,10 +77,6 @@ try:
     go(23, 34); p.talk_through('right')                  # the old pilgrim (sits at 24,34)
     go(9, 26); p.talk_through('up')                      # the whale's chest
     shrine(25, 33)
-    # Ambry's fight is a coin flip for a fresh L16-17 party (story revision 1 found it
-    # lost by luck alone); level on the road first, as a cautious player would
-    grind((23, 34), (9, 26), (25, 33), 18)
-    shrine(25, 33)
     p.home = None
     go(25, 13); p.talk_through('up')                     # chest by the channel
     go(16, 16); p.talk_through('up')                     # milestone I: M. ACADEMY. ASK FOR S.

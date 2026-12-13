@@ -158,7 +158,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   Proctor, Brass Owl (a key in its back), Folio Golem (a reading lamp in its
   chest), the Index Engine (a cabinet of drawers with an open chest of gears
   and a lamp-glass eye); Proctor-General Ambry is a crimson recolour of the
-  Proctor. Ambry's fight is a three-body boss formation.
+  Proctor. Ambry's fight is Ambry plus one Proctor (was two; trimmed after story revision 1 found it a coin flip).
 - Songs: veil (F major waltz: reed over harp arpeggios, pizzicato, strings,
   marimba answers in the minor section), archive (A minor: ticking marimba
   ostinato, woodblock, string bed, a flute that loses its place, cello).
@@ -254,9 +254,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
 - Still open: m1 the "End of Chapter 4" placeholder (until Ch5 links); M8 party talk (needs an engine command);
   the review's longer split boxes in old text (m13).
 - Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
-  when a fight on the stair leaves someone under half HP. play_ch4 grinds the pilgrim road to L18 before Veil: the same
-  build lost the Ambry fight with a full L17/17/16 party while dev won it at L16, so Ambry is a coin flip for the bot
-  (balance item for the battle thread: Ambry plus two Proctors burst too hard). Last run Ch4 L16 -> L22, 40 fights.
+  when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. Last run Ch4 L16 -> L20, 28 fights, Index Engine at L19.
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
