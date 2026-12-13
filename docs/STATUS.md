@@ -382,7 +382,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   grey boxes). Seabed 938/1024 tiles.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
-  Abbey tileset 904/1024. Cloister, nave, crypt still to do.
+  Cloister garth, crypt, nave, refectory and chapter house have painted drifts (ch3 `drifts()`) instead of
+  rectangles and plus-shaped blobs. Abbey tileset 904/1024.
 - Art review r4 Flats fixes: Mawline banks are two independent polylines of straight runs and 1:2 drifts with their
   own edge cells (mapkit.river, trench_s1*); the south trail leg is a gentle S of 1:2 runs; kelp beds thin out into
   lone off-centre tufts (kelp_d/e/f); the islet_a chest sits at the foot. mapc has optional s2out/s1out/dhout corner
