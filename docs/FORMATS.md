@@ -51,6 +51,18 @@ The codes for kinds, targets, elements and statuses are listed in datac.py's doc
 0 idle, 1 ready, 2 wind-up, 3 strike, 4 cast, 5 hurt, 6 KO, 7 victory, 8 guard, 9 weak.
 
 ## Songs (tools/audio/mml.py)
-Header: tempo byte, echo delay, feedback, volume, then 8 word channel pointers at +6.
-Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to ARAM `$A000` and must end before `$C000` (the echo buffer).
-Notes are `$01-$7F` duration then pitch; `$E1` ties the previous note on. Commands from `$E2`: inst, vol, pan, tempo, loop start/end, jump `$E8`, call, return, vibrato, vib off, transpose, quant, echo, echo params, detune, end `$F2`, then `$F3` Hold (gate off: tied segments sound in full) and `$F4` Unhold (the next tie segment gates normally). mml.py emits Hold/Unhold around any note it had to split.
+Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset
+(0 flat, 1 soft, 2 hall, 3 deep), +5 echo volume R, +6..+21 eight word channel pointers (0 = unused), +22 mask of
+voices SFX may borrow, +23 0. Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to
+their slot: field songs to ARAM `$BA00` (at most 3 KB), `#slot battle` songs to `$C600` (at most 2.5 KB).
+In `SongTable` (3-byte pointer + length) bit 15 of the length marks a slot B song.
+Notes are `$01-$7F` duration then pitch; `$E1` ties the previous note on. Commands from `$E2`: inst, vol, pan, tempo,
+loop start/end, jump `$E8`, call, return, vibrato `$EB depth rate delay`, vib off, transpose, quant, echo, echo params,
+detune, end `$F2`, then `$F3` Hold (gate off: tied segments sound in full), `$F4` Unhold (the next tie segment gates
+normally), `$F5 target ticks` volume slide, `$F6 len semis` pitch slide for following notes (len in 5 ms ticks, 0 off),
+`$F7 clock` noise generator for following notes (`$FF` off). mml.py emits Hold/Unhold around any note it had to split.
+
+## Samples and instruments (tools/audio/synth.py, soundbank.py)
+Sample directory at ARAM `$1400` (start, loop per sample). Instrument table at `$1500`, 6 bytes each: sample
+number, ADSR1, ADSR2, GAIN, pitch shift (72 - native note), flags (bit 0 `ring`: gates and rests don't key off;
+the sample's looped tail fades under the ADSR sustain rate). SFX pointer table at `$1680`.

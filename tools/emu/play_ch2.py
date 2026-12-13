@@ -121,6 +121,8 @@ try:
     warp_to(34, 8, 'wreck_cabin', 'right')
     go(8, 7); talk('up')                     # the sealed manifest
     snap('the manifest')
+    go(3, 6); talk('up')                     # heal at the captain's lamp first: the chest fight is
+                                             # marginal at lv 7 and RNG drifts with any timing change
     for _ in range(4):
         go(14, 6); talk('up')                # the sea chest, and what nests behind it
         if flag('GOT_BAR'):

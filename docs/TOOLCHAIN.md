@@ -42,14 +42,24 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 
 ## Audio: tools/brr.py, tools/audio/
 - `brr.py`: BRR encoder and decoder. The decoder is bit-exact (it mirrors the hardware DSP), and the encoder searches every filter and shift against it.
-- `audio/synth.py`: every instrument is synthesised from maths: piano, strings, flute, bass, harp, bell, square, choir,
-  brass, organ, kick, snare, hihat, crash, tom, pizz, timpani, reed, guitar, cello, pad, marimba.
-  Each has a loop point, a native note and ADSR.
-- `audio/mml.py`: the MML compiler (syntax in its docstring: notes, `l q v p @inst k V E [..]n L`, `#def` macros, `#echo`).
-  It counts ticks and **fails if a song's channels have different loop lengths**.
+- `audio/synth.py`: every instrument is synthesised from maths. `wave()` builds an attack and a seamless loop in one
+  additive pass (detuned components beat for movement; treble pre-emphasis offsets the DSP's Gaussian dulling);
+  `oneshot()` makes a decaying pitched sample ring on a cross-faded tail loop (flag `ring`). Instruments: piano,
+  strings, flute, bass, harp, bell, square, choir, brass, organ, kick, snare, hihat, openhat, tom, pizz, timpani,
+  reed, guitar, cello, pad, marimba, horn, fiddle, whistle, musicbox, woodblock, shaker, accordion.
+  `Instrument(maxlen=)` cuts after decimation (it used to cut before, which halved every one-shot: review C2).
+- `audio/mml.py`: the MML compiler (syntax in its docstring: notes, `l q v p @inst k V E w s n [..]n L`, `#def`
+  macros, `#echo d fb volL [volR [fir]]`, `#slot battle`, `#sfxvoices`). It counts ticks and **fails if a song's
+  channels have different loop lengths**, if the echo delay overruns the buffer or a song overflows its slot.
 - `audio/soundbank.py`: builds `spc_image.bin` (driver + sample directory + instruments + SFX) and the `song_*.bin` files,
   and writes `audio.inc` with `SONG_<NAME>` (1-based, by file name order) and `SFX_<NAME>`.
 - Listen: `python3 tools/emu/emu.py build/lantern.sfc --frames N --wav out.wav` captures the emulator's audio.
+- `audio/song_report.py`: renders songs and measures level, peak, brightness (centroid, % above 3 kHz), stereo
+  width and holes (`dips`); `--spec DIR` writes spectrograms, `--audition` renders every instrument at C3-C6
+  (attack, ring, centroid per note), `--sfx` renders every SFX. soundbank.py adds two dev songs for this,
+  `sfxdemo` and `audition` (battle slot; not used by the game).
+- `emu/check_battle_audio.py`: field song -> real battle with SFX -> field, from play_ch1's end state; checks the
+  field song resumes and writes a WAV and spectrogram.
 
 ## Event scripts: tools/scriptc.py
 `assets/scripts/*.evt` (plus generated `build/scripts/gen_*.evt`) compile to `build/scripts/scripts.asm`

@@ -8,9 +8,9 @@
 #def HE < e b > e g+ e < b >
 #def HC c g > c e c < g
 #tempo 76
-#echo 2 30 24
+#echo 2 30 24 20 1
 #ch 1
-@piano v96 p9 o5 l4 E1
+@piano v96 p8 o5 l4 E1
 r2.
 L
 e2 g | f2 d | e c < a | b2. > |
@@ -22,7 +22,7 @@ a2 > c < | b > c d < | a f d | g+2. |
 a2 > c < | b2 > d < | > e d c < | a2. |
 f e d | d2 b | > c2 < g | > c2. < |
 #ch 2
-@harp v70 p13 o3 l8 E1
+@harp v70 p15 o3 l8 E1
 c g > e g e < g
 L
 c g > e g e < g < f > c f a f c < g > d g b g d g > d g b g d <
@@ -32,13 +32,13 @@ c g > c e c < g < f > c f a f c < g > d g b g d c g > c e c < g
 {HAm} {HAm} {HF} {HG} {HAm} {HAm} {HDm} {HE}
 {HF} {HG} {HC} {HAm} {HDm} {HG} {HC} {HC}
 #ch 3
-@cello v78 p7 o3 l2.
+@cello q8 v78 p5 o3 l2.
 c
 L
 c f g g c f g c | f f c g c f g c |
 a a f g a a d e | f g c a d g c c
 #ch 4
-@strings v40 p14 o4 l2. E1
+@strings q8 v40 p17 o4 l2. E1
 r
 L
 e a b b e a b e | a a e b e a b e |

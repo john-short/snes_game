@@ -20,7 +20,7 @@
 | `$94-97` | battle backdrops (backdrops.py packs them from `$94`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil |
-| `$A0-A5` | audio: SPC image in `$A0`, songs packed from `$A1` (soundbank.py stops at `$A5`) |
+| `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps |
@@ -141,9 +141,22 @@ Generic list engine (`m_*` vars, draw and move callbacks), party portraits (batt
 Items, Arts, Equip with stat preview, Status, Order, Save, shops (buy and sell), title, game over.
 
 ## Sound (src/audio)
-- SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`): 8 music channels plus 2 SFX channels, MML-compiled songs,
-  echo, vibrato, loops. ARAM: driver `$0400`, sample directory `$1200`, instrument table `$1300`,
-  SFX table `$1480`, samples `$1500-$9FFF`, song `$A000`, echo buffer `$C000`.
-- 65816 side (spc.asm): IPL upload at boot, then commands. Args go in ports 1-3, then a new sequence
-  number in port 0, and the driver echoes it back. `$01` LOAD song (streamed 3 bytes per handshake), `$02` SFX,
-  `$03` STOP, `$04` FADE, `$05` master volume.
+- SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
+  match `soundbank.py`: driver `$0400-$13FF`, sample directory `$1400`, instrument table `$1500`,
+  SFX table `$1680`, channel arrays `$0200` and `$1700`, samples `$1800-$B9FF`, song slot A `$BA00`
+  (field songs, 3 KB), slot B `$C600` (battle songs, 2.5 KB), echo buffer `$D000-$FFFF` (EDL at most 6).
+- **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
+  slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into
+  B, so after a fight the field song resumes where it stopped, with a short fade-in (audio review M7).
+- **SFX borrow voices.** Each song's header names the voices it lends (`#sfxvoices`, default two unused
+  channels). An SFX takes a silent lent voice first. When it ends, the music note on that voice is keyed on
+  again if it is still sounding, so lead lines are never cut for long (review C3).
+- Per 5 ms timer tick, whatever the tempo: vibrato (depth, rate, delay; starts at its zero crossing) and pitch
+  slides. Per music tick: notes, gates, volume slides. One-shot instruments flagged `ring` ignore gates and
+  rests and fade on their looped tail. Noise generator per channel. Echo: FIR presets (flat, soft, hall, deep),
+  separate L/R volume; the buffer is cleared one page per tick at each song start (no stale echo, no stall).
+- 65816 side (spc.asm): IPL upload at boot (the image spans banks `$A0`-`$A1`: SpcBoot switches source bank
+  at 32 KB), then commands. Args go in ports 1-3, then a new sequence number in port 0, and the driver
+  echoes it back. `$01` LOAD song (length in p2/p3, p3 bit 7 = slot B; streamed 3 bytes per handshake),
+  `$02` SFX, `$03` STOP, `$04` FADE, `$05` master volume, `$06` RESUME slot A. `SpcPlaySong` sends RESUME
+  by itself when asked for the field song slot A still holds (`spc_song_a`).

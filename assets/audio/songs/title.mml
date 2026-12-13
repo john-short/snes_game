@@ -1,7 +1,7 @@
 #title Title
 ; "Lantern Sea" main theme. F major, 3/4. Flute melody over harp arpeggios.
 #tempo 84
-#echo 3 50 36
+#echo 3 50 36 32 1
 #def AF < f a > c f c < a >
 #def AC < e g > c e c < g >
 #def AD < d f a > d < a f >
@@ -9,7 +9,7 @@
 #def AA < e a > c e c < a >
 #def AG < d g b- > d < b- g >
 #ch 1
-@flute v96 p9 o5 l4 E1 V18,5
+@flute v96 p8 o5 l4 E1 V47,7,32
 r2. r2.
 L
 c f a | g2 e | f a > d < | c2. |
@@ -23,7 +23,7 @@ c f a | b- a g | f d g | e2. |
 d f a | > c2 < a | b- a > c < | > d2 < b- |
 a > c < f | g2 e | f2. ^2.
 #ch 2
-@harp v70 p13 o4 l8 E1
+@harp v70 p15 o4 l8 E1
 {AF} {AC}
 L
 {AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
@@ -31,25 +31,25 @@ L
 {AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
 {AD} {AA} {AB} {AB} {AF} {AC} {AF} {AF}
 #ch 3
-@strings v44 p6 o4 l2. E1
+@strings q8 v44 p3 o4 l2. E1
 r r
 L
 a g a b- a g f e f e f f g g a a
 a g a b- a g f e f e f f a g a a
 #ch 4
-@strings v40 p14 o4 l2. E1
+@strings q8 v40 p17 o4 l2. E1
 r r
 L
 f e d d f e d c d c d c d e c c
 f e d d f e d c d c d d f e c c
 #ch 5
-@cello v84 p10 o3 l2. E1
+@cello q8 v84 p10 o3 l2. E1
 f c
 L
 f e d < b- > f c < b- > c d < a b- > f g c f f
 f e d < b- > f c < b- > c d < a b- b- > f c f f
 #ch 6
-@bell v40 p16 o6 l2. E1
+@bell v40 p19 o6 l2. E1
 r r
 L
 r r r r r r r r r r r r r r r r

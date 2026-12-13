@@ -14,8 +14,8 @@ SpcBoot:
  lda #^SpcImage
  sta ptr0+2
  A16
- lda #SpcImageEnd - SpcImage
- sta t0                 ; bytes remaining
+ lda #SPC_IMAGE_LEN
+ sta t0                 ; bytes to send
  ; wait for IPL ready: $2140=$AA $2141=$BB
 -
  lda APUIO0
@@ -42,6 +42,13 @@ SpcBoot:
  cmp APUIO0
  bne -
  iny
+ cpy #$8000             ; the image continues at SpcImage2 ($A18000)
+ bne +
+ stz ptr0
+ stz ptr0+1
+ lda #^SpcImage2
+ sta ptr0+2             ; [ptr0],y = $A1:0000 + $8000..
++
  cpy t0
  bne @byte
  ; start execution at $0400
@@ -65,6 +72,8 @@ SpcBoot:
  lda APUIO0
  sta spc_seq
  stz spc_song
+ stz spc_song_a
+ stz spc_slot
  plb
  plp
  rtl
@@ -87,7 +96,9 @@ SpcCommand:
  rtl
 
 ; Play song A (1-based index into SongTable; 0 = stop). Does nothing if it is
-; already playing.
+; already playing. Field songs load into the driver's slot A and battle songs
+; (#slot battle) into slot B, so asking again for the field song that slot A
+; still holds resumes it where the battle interrupted it.
 SpcPlaySong:
  php
  AI16
@@ -100,25 +111,48 @@ SpcPlaySong:
  sta spc_song
  cmp #$0000
  bne +
+ lda spc_slot
+ bne ++
+ stz spc_song_a         ; slot A is stopped: nothing to resume
+++
  lda #$0003
  jsl SpcCommand
  plp
  rtl
 +
- ; table entry: 3-byte pointer + 2-byte length
+ ; table entry: 3-byte pointer + 2-byte length (bit 15 = slot B)
  sta t0
  asl a
  asl a
  clc
  adc t0                 ; *5
  tax
+ lda SongTable+3,x
+ bmi @slotb
+ stz spc_slot
+ lda spc_song
+ cmp spc_song_a
+ bne @loada
+ lda #$0006             ; RESUME slot A
+ jsl SpcCommand
+ plp
+ rtl
+@loada:
+ sta spc_song_a
+ bra @load
+@slotb:
+ lda #$0001
+ sta spc_slot
+@load:
  lda SongTable,x
  sta ptr0
  lda SongTable+1,x
  sta ptr0+1
  lda SongTable+3,x
+ pha
+ and #$7FFF
  sta t0                 ; length
- tax
+ plx                    ; length | slot bit -> ports 2/3
  lda #$0001             ; LOAD
  jsl SpcCommand
  ; stream 3 bytes per handshake
@@ -174,5 +208,9 @@ SpcFade:
  lda #$0004
  jsl SpcCommand
  stz spc_song
+ lda spc_slot
+ bne +
+ stz spc_song_a
++
  plp
  rtl

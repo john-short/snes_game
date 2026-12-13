@@ -119,9 +119,11 @@ Archivist Solenne (Veil Academy), Captain Durrow (Port Gallow), the Tidewives
 * `save` — SRAM slots with checksums.
 
 ### Audio (SPC-700)
-* Custom sound driver written in SPC-700 assembly: 8 voices, 6 for music and 2 for
-  sound effects, a sequence format with notes, rests, instruments, volume, pan,
-  vibrato, loops, tempo.
+* Custom sound driver written in SPC-700 assembly: 8 voices. Songs may use all 8;
+  each song lends two voices to sound effects, which hand them back mid-note. Two
+  songs stay resident so the field song resumes after a battle. Sequence format
+  with notes, rests, instruments, volume and pitch slides, pan, vibrato, noise,
+  loops, tempo; echo with FIR presets.
 * Instruments are synthesized in Python (additive, FM-like and noise techniques),
   rendered to WAV, then encoded by my BRR encoder.
 * Songs are written in an MML-like text format and compiled by my tool.

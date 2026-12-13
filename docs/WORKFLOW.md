@@ -39,8 +39,10 @@ Run play_ch1 .. play_ch4 after any change to the field, battle, scripts, maps or
 - `playkit.py`: `Play` wraps a Driver/Nav with the party battle policy (Mend, tonics, Glimmer, Undertow; no Arts when silenced), `go` (fights on the way, `careful` retreats), `warp_to`, `talk_through`, `open_cells`, `snap`, `report`, and `home` (a callable that walks to a healing spot whenever someone drops under `home_pct`). `ensure_state`/`save_state` chain chapter scripts by ROM hash.
 - The bots never use items in the field. playkit auto-equips the best gear before each fight. play_ch2 still grinds near Gallow
   to L7 before the Halvard; play_ch3 (since revision 1) and play_ch4's route do not grind except play_ch4's archive top-up.
-- Songs: `python3 tools/audio/song_report.py [names]` renders each through the emulator and prints dBFS, silences and
-  loudness per 4 s. We can't listen, so check every new song with it (field about -18, battle and boss about +5 dB).
+- Songs: `python3 tools/audio/song_report.py [--spec DIR] [names]` renders each through the emulator and prints level,
+  peak, brightness, width, holes (`dips`) and loudness per 4 s; `--audition` and `--sfx` render every instrument and
+  SFX. We can't listen, so check every new song with it (field about -19, fights 2-4 dB louder, no dips).
+  `python3 tools/emu/check_battle_audio.py` checks a real field -> battle -> field round trip.
 - `Emulator.save_state()` / `load_state(bytes)` snapshot the whole machine; a state only works with the ROM it was made on.
 - **bsnes gives no WRAM access**: drive it with taps and screenshots only. Use it to check accuracy (save/load, timing); use snes9x for scripted runs.
 - Look at screenshots yourself: a passing script doesn't prove the screen looks right.

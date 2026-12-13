@@ -11,8 +11,19 @@ Channel commands
   o4 > <  octave       l8 default length       q7 gate (1-8)
   @name   instrument   v100 volume (0-127)     p10 pan (0 left .. 20 right)
   t120    tempo        k-2 transpose            y4 detune
-  V20,12  vibrato depth,rate    V0 off          E1/E0 echo on/off
+  V40,7,30 vibrato depth,rate[,delay]  (rate and delay in 5 ms ticks:
+          rate 7 = 5.5 Hz; depth 48 = about +-20 cents)   V0 off
+  E1/E0   echo on/off  w80,96 slide volume to 80 over 96 ticks
+  s20,-12 every following note glides -12 semitones over 20 x 5 ms (s0 off)
+  n12     following notes use the noise generator at clock 12 (n99 off)
   [ ... ]3  loop        L  song loop point
+Song directives
+  #echo delay feedback volL [volR [fir]]   delay 0-6 (x 16 ms), fir preset
+          0 flat, 1 soft, 2 hall, 3 deep (driver FirTable). volR defaults to volL.
+  #slot battle    compile for song slot B (battle, boss, victory, game over),
+          so the field song in slot A survives the battle and resumes after it.
+  #sfxvoices 7 8  channels sound effects may borrow (default: two unused
+          channels, else 7 and 8). Never list a lead or a melody channel.
 Lengths: 1 2 4 8 16 32 (whole = 192 ticks), 3/6/12/24 triplets, dots allowed.
 """
 
@@ -183,9 +194,43 @@ class Track:
                     self.out.append(0xEC)
                 else:
                     if self.peek() != ',':
-                        self.err('V depth,rate')
+                        self.err('V depth,rate[,delay]')
                     self.pos += 1
-                    self.out += [0xEB, d, self.number()]
+                    rate = self.number()
+                    delay = 0
+                    if self.peek() == ',':
+                        self.pos += 1
+                        delay = self.number()
+                    if not (1 <= d <= 127 and 1 <= rate <= 64 and delay <= 255):
+                        self.err('V depth 1-127, rate 1-64, delay 0-255')
+                    self.out += [0xEB, d, rate, delay]
+            elif lc == 'w':
+                tgt = self.number()
+                if self.peek() != ',':
+                    self.err('w target,ticks')
+                self.pos += 1
+                n = self.number()
+                if not (0 <= tgt <= 127 and 1 <= n <= 255):
+                    self.err('w target 0-127, ticks 1-255')
+                self.out += [0xF5, tgt, n]
+            elif lc == 's':
+                n = self.number()
+                semis = 0
+                if n:
+                    if self.peek() != ',':
+                        self.err('s len,semis')
+                    self.pos += 1
+                    semis = self.number(signed=True)
+                    if not (1 <= n <= 255 and -48 <= semis <= 48):
+                        self.err('s len 1-255, semis -48..48')
+                self.out += [0xF6, n, semis & 0xFF]
+            elif lc == 'n':
+                clk = self.number()
+                if clk == 99:
+                    clk = 0xFF
+                elif clk > 31:
+                    self.err('n clock 0-31 (n99 off)')
+                self.out += [0xF7, clk]
             elif c == '[':
                 self.out += [0xE6, None]
                 self.loop_stack.append((len(self.out) - 1, self.cur_dur, self.time))
@@ -214,7 +259,7 @@ class Track:
 
 def parse_song(text, inst_names, name='song'):
     defs = {}
-    meta = {'tempo': 120, 'echo': (0, 0, 0), 'title': name}
+    meta = {'tempo': 120, 'echo': (0, 0, 0), 'title': name, 'slot': 'field', 'sfxvoices': None}
     channels = {}
     cur = None
     for raw in text.split('\n'):
@@ -235,6 +280,12 @@ def parse_song(text, inst_names, name='song'):
                 meta['echo'] = tuple(int(x) for x in arg.split())
             elif key == 'title':
                 meta['title'] = arg
+            elif key == 'slot':
+                if arg not in ('field', 'battle'):
+                    raise MMLError(f'{name}: #slot field|battle')
+                meta['slot'] = arg
+            elif key == 'sfxvoices':
+                meta['sfxvoices'] = [int(x) for x in arg.split()]
             elif key == 'ch':
                 cur = int(arg)
                 channels.setdefault(cur, [])
@@ -256,14 +307,52 @@ def parse_song(text, inst_names, name='song'):
     return meta, out
 
 
-def compile_song(text, inst_names, base, name='song'):
+SONG_BASES = {'field': 0xBA00, 'battle': 0xC600}
+SONG_MAX = {'field': 0xC00, 'battle': 0xA00}
+MAX_EDL = 6          # echo buffer $D000-$FFFF (driver.asm ARAM map)
+
+
+def song_slot(text):
+    m = re.search(r'^#slot\s+(\w+)', text, re.M)
+    return m.group(1) if m else 'field'
+
+
+def compile_song(text, inst_names, base=None, name='song'):
+    """Header (24 bytes): tempo, EDL, EFB, EVOL L, FIR preset, EVOL R,
+    8 channel pointers, sfx voice mask, 0. `base` defaults to the slot's."""
     meta, chans = parse_song(text, inst_names, name)
-    header = bytearray(6 + 16)
+    if base is None:
+        base = SONG_BASES[meta['slot']]
+    header = bytearray(24)
     header[0] = tempo_byte(meta['tempo'])
-    d, fb, vol = meta['echo']
+    echo = list(meta['echo'])
+    if len(echo) not in (3, 4, 5):
+        raise MMLError(f'{name}: #echo delay feedback volL [volR [fir]]')
+    d, fb, vol = echo[:3]
+    volr = echo[3] if len(echo) > 3 else vol
+    fir = echo[4] if len(echo) > 4 else 0
+    if not 0 <= d <= MAX_EDL:
+        raise MMLError(f'{name}: echo delay {d} > {MAX_EDL} would overrun the echo buffer')
+    if not 0 <= fir <= 3:
+        raise MMLError(f'{name}: echo FIR preset 0-3')
     header[1] = d
     header[2] = fb & 0xFF
     header[3] = vol & 0xFF
+    header[4] = fir
+    header[5] = volr & 0xFF
+    used = [c for c in range(1, 9) if c in chans]
+    sv = meta['sfxvoices']
+    if sv is None:
+        free = [c for c in range(8, 0, -1) if c not in chans]
+        sv = free[:2] if len(free) >= 2 else [8, 7]
+    mask = 0
+    for c in sv:
+        if not 1 <= c <= 8:
+            raise MMLError(f'{name}: #sfxvoices takes channels 1-8')
+        mask |= 1 << (c - 1)
+    header[22] = mask
+    meta['sfx_mask'] = mask
+    meta['base'] = base
     body = bytearray()
     loops = {}
     for ch in range(1, 9):
@@ -285,7 +374,25 @@ def compile_song(text, inst_names, base, name='song'):
         detail = ', '.join(f'ch{c}: intro {a / WHOLE:g} + loop {b / WHOLE:g} bars' for c, (a, b) in loops.items())
         raise MMLError(f'{name}: channels drift apart ({detail})')
     meta['loop_bars'] = next(iter(loops.values()))[1] / WHOLE if loops else 0
-    return bytes(header + body), meta
+    out = bytes(header + body)
+    if len(out) > SONG_MAX[meta['slot']]:
+        raise MMLError(f'{name}: {len(out)} bytes, its song slot holds {SONG_MAX[meta["slot"]]}')
+    return out, meta
+
+
+def sfx_sources(text):
+    """[(name, mml text)] of every '#sfx name' section."""
+    out, cur, buf = [], None, []
+    for raw in text.split('\n') + ['#sfx __end']:
+        s = raw.split(';', 1)[0].strip()
+        if s.startswith('#sfx'):
+            if cur is not None:
+                out.append((cur, ' '.join(buf)))
+            cur = s.split(None, 1)[1]
+            buf = []
+        elif cur is not None:
+            buf.append(s)
+    return out
 
 
 def compile_sfx_file(text, inst_names):

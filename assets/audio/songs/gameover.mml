@@ -1,18 +1,19 @@
 #title Game Over
 ; A short, quiet lament in D minor. Plays once, then holds.
 #tempo 66
-#echo 3 45 34
+#echo 3 45 34 30 2
+#slot battle
 #ch 1
-@flute v84 p9 o5 l4 E1 V16,5
+@flute v84 p8 o5 l4 E1 V42,7,32
 a2 g f2 e | d2. ^2 r4 | f2 e d2 c+ | d2. ^2.
 r1 r1
 #ch 2
-@harp v64 p13 o3 l8 E1
+@harp v64 p15 o3 l8 E1
 d a > d f < a > d < | < a- > c f a c f | < b- > d f b- f d | a > c+ e a e c+ <
 d a > d f a > d < | r2.
 #ch 3
-@strings v40 p6 o4 l2. E1
+@strings q8 v40 p3 o4 l2. E1
 f f d e f ^ ^2. r2.
 #ch 4
-@cello v70 p10 o3 l2. E1
+@cello q8 v70 p10 o3 l2. E1
 d < a- b- a > d ^ ^ r

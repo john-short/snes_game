@@ -5,59 +5,61 @@
 ;   B  (17-24) half-time, choir takes the tune  Ab Bb Gm Cm | Ab Bb G G
 ;   C  (25-32) build: riff returns, drums roll  Fm Fm Cm Cm | Ab Ab Bb G
 #tempo 132
-#echo 3 40 30
+#echo 3 40 30 26 1
+#slot battle
+#sfxvoices 6 8
 #def RIFF c c > c < c d+ c f c g c a+ c g f d+ d
 #def ARP c g > c d+ g d+ c < g
 #def BASS c c > c < c c c > c < c
 #def BASS2 c4. c8 r4 c4
 #ch 1
-@organ v83 p10 o3 l16 q6 E1
+@organ v66 p10 o3 l16 q6 E1
 L
 k0{RIFF} k0{RIFF} k-4{RIFF} k-2{RIFF} | k0{RIFF} k0{RIFF} k-4{RIFF} k-5{RIFF}
 k0{RIFF} k0{RIFF} k-4{RIFF} k-2{RIFF} | k-7{RIFF} k-7{RIFF} k-5{RIFF} k-5{RIFF}
-l8 v72 k-4{ARP} k-2{ARP} k-5{ARP} k0{ARP} | k-4{ARP} k-2{ARP} k-5{ARP} k-5{ARP}
-l16 v86 k-7{RIFF} k-7{RIFF} k0{RIFF} k0{RIFF} | k-4{RIFF} k-4{RIFF} k-2{RIFF} k-5{RIFF} k0 v83
+l8 v58 k-4{ARP} k-2{ARP} k-5{ARP} k0{ARP} | k-4{ARP} k-2{ARP} k-5{ARP} k-5{ARP}
+l16 v69 k-7{RIFF} k-7{RIFF} k0{RIFF} k0{RIFF} | k-4{RIFF} k-4{RIFF} k-2{RIFF} k-5{RIFF} k0 v66
 #ch 2
-@bass v101 p10 o2 l8 q7
+@bass v81 p10 o2 l8 q7
 L
 k0{BASS} k0{BASS} k-4{BASS} k-2{BASS} | k0{BASS} k0{BASS} k-4{BASS} k-5{BASS}
 k0{BASS} k0{BASS} k-4{BASS} k-2{BASS} | k-7{BASS} k-7{BASS} k-5{BASS} k-5{BASS}
 k-4{BASS2} k-2{BASS2} k-5{BASS2} k0{BASS2} | k-4{BASS2} k-2{BASS2} k-5{BASS2} k-5{BASS2}
 k-7{BASS} k-7{BASS} k0{BASS} k0{BASS} | k-4{BASS} k-4{BASS} k-2{BASS} k-5{BASS} k0
 #ch 3
-@choir v69 p8 o4 l1 E1
+@choir q8 v55 p7 o4 l1 E1
 L
 g g d+ f | g g d+ d
 g g d+ f | f f g g
-v83 > c2 < a+2 | > d1 | < a+2 g2 | g1 | > c2 d2 | d+2 f2 | d1 | d1 <
-v69 g+ g+ g g | d+ d+ f g
+v66 > c2 < a+2 | > d1 | < a+2 g2 | g1 | > c2 d2 | d+2 f2 | d1 | d1 <
+v55 g+ g+ g g | d+ d+ f g
 #ch 7
-@brass v86 p12 o4 l4 E1 V12,40
+@brass v69 p13 o4 l4 E1 V31,7,32
 L
 g2 g4 a+4 | > c2 < a+4 g4 | g+2 g4 f4 | f2. d4 | d+2 f4 g4 | g+4 g4 f4 d+4 | c2 d4 d+4 | d1
 g2 g4 a+4 | > c4 d4 d+4 c4 | < a+2 g+4 g4 | f1 | g+2 g4 f4 | d+2 d4 c4 | d2 < b4 > d4 | g1
-v72 d+1 | f1 | d1 | d+2 g2 | g+1 | a+1 | b1 | b2 > d2 <
-v89 > c2 < g+2 | f1 | g2 d+2 | c1 | d+2 f4 g4 | g+2 g2 | f2 a+2 | g1
+v58 d+1 | f1 | d1 | d+2 g2 | g+1 | a+1 | b1 | b2 > d2 <
+v71 > c2 < g+2 | f1 | g2 d+2 | c1 | d+2 f4 g4 | g+2 g2 | f2 a+2 | g1
 #ch 4
-@timpani v103 p10 o2 l8
+@timpani v82 p10 o2 l8
 L
 [c4 c8 c8 c4 < g4 >]16
 [c2 r2]8
 [c4 c4 c4 c4]6 [c16]32
 #ch 5
-@snare v83 p11 o4 l8
+@snare v66 p12 o4 l8
 L
 [r4 c4 r4 c c]15 c16 c16 c16 c16 c c c c c c
 [r2 c2]8
 [r4 c4 r4 c4]6 [c16]32
 #ch 6
-@hihat v46 p8 o5 l8
+@hihat v37 p7 o5 l8
 L
 [c c c c c c c c]16
 [c4 c4 c4 c4]8
 [c c c c c c c c]8
 #ch 8
-@bell v52 p16 o5 l2 E1
+@bell v42 p19 o5 l2 E1
 L
 r1 r1 r1 r1 r1 r1 r1 r1
 r1 r1 r1 r1 r1 r1 r1 r1
