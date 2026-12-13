@@ -147,6 +147,35 @@ def karplus(note, length, decay=0.996, brightness=0.5, seed=1):
     return normalize(out), note
 
 
+def pluck(note, n, rolloff=1.5, pos=0.15, tau1=1.0, hdecay=0.6, fmax=9000, inharm=0.0,
+          noise_amt=0.04, body=None, seed=1):
+    """Additive plucked string (audio review r2 M2: Karplus-Strong from a random
+    burst gave a noise-seeded spectrum with a weak fundamental). Harmonic h has
+    amplitude |sin(pi h pos)| / h^rolloff (pluck position), decays with time
+    constant tau1 / (1 + hdecay (h-1)) so the tone darkens as it rings, and is
+    stretched by `inharm` (stiff strings). `body` = [(fc, bw, gain)] resonances.
+    A short low-passed noise tick gives the finger/plectrum. Returns samples."""
+    f = note_freq(note)
+    t = np.arange(n) / SR
+    rng = np.random.RandomState(seed)
+    x = np.zeros(n)
+    h = 1
+    while True:
+        fh = h * f * math.sqrt(1 + inharm * h * h)
+        if fh > fmax:
+            break
+        a = abs(math.sin(math.pi * h * pos)) / h ** rolloff
+        if body:
+            a *= 1 + sum(g / (1 + ((fh - fc) / bw) ** 2) for fc, bw, g in body)
+        tau = tau1 / (1 + hdecay * (h - 1))
+        x += a * np.sin(2 * math.pi * fh * t + rng.uniform(0, 2 * math.pi)) * np.exp(-t / tau)
+        h += 1
+    x *= np.minimum(1.0, t / 0.0015)                 # 1.5 ms rise: no click at KON
+    tick = lowpass(rng.uniform(-1, 1, n), 3000) * np.exp(-t / 0.004)
+    x = normalize(x) + noise_amt * normalize(tick)
+    return normalize(x)
+
+
 def resample(x, ratio):
     """Change pitch/speed by `ratio` (>1 = higher/shorter) with linear interpolation."""
     n = int(len(x) / ratio)
@@ -224,10 +253,11 @@ def tail_loop(x, period, L_target=512):
     return np.concatenate([x[:start], seg]), start
 
 
-def oneshot(name, x, gen_note, div, secs, loop_len=512, sr=14, d=7, sl=7, peak=0.85, **kw):
+def oneshot(name, x, gen_note, div, secs, loop_len=512, sr=14, d=7, sl=7, peak=0.85, emph=3.0, **kw):
     """A decaying pitched (or noisy) one-shot: decimate, keep `secs`, loop the tail
-    and let ADSR sustain-rate `sr` fade it. Native note = gen_note + 12*log2(div)."""
-    x = normalize(emphasize(np.asarray(x, dtype=np.float64), div))
+    and let ADSR sustain-rate `sr` fade it. Native note = gen_note + 12*log2(div).
+    `emph` caps the treble pre-emphasis gain."""
+    x = normalize(emphasize(np.asarray(x, dtype=np.float64), div, emph))
     if div > 1:
         x = decimate(x, div)
     rate = SR / div
@@ -246,12 +276,13 @@ def emphasis(f):
     return np.minimum(3.0, 1 + (np.asarray(f, dtype=np.float64) / 3500.0) ** 1.4)
 
 
-def emphasize(x, rate_scale=1.0):
+def emphasize(x, rate_scale=1.0, cap=3.0):
     """Apply emphasis() to a one-shot through the FFT; rate_scale = playback /
-    generation speed at the native note (2 for div=2)."""
+    generation speed at the native note (2 for div=2). `cap` limits the gain
+    (plucks use about +4 dB: audio review r2 M2)."""
     X = np.fft.rfft(x)
     f = np.fft.rfftfreq(len(x), 1 / SR) * rate_scale
-    return np.fft.irfft(X * emphasis(f), len(x))
+    return np.fft.irfft(X * np.minimum(cap, emphasis(f)), len(x))
 
 
 def wave(note, L_target, att_n, amp_fn, detunes=((0, 1.0),), fmax=14000, seed=1, bright=True):
@@ -334,9 +365,9 @@ def build_instruments():
     att = 1600
     x, st, L = wave(36, 1024, att, lambda h, t: (1.0 / h ** 1.4) * (1 + 1.5 * (h > 2) * (1 - ramp(t, att))) if h <= 16 else 0, seed=14)
     sustained('bass', x, st, 36, a=15, d=5, sl=5, sr=10)
-    # 4 harp: Karplus-Strong pluck, native C4 (played o4-o5)
-    x, _ = karplus(36, 16000, 0.9985, 0.75, seed=2)
-    I.append(oneshot('harp', x, 36, 2, 0.2, 512, sr=15))
+    # 4 harp: additive pluck (fundamental strongest, highs die first), native C4
+    x = pluck(36, 16000, rolloff=1.15, pos=0.11, tau1=1.4, hdecay=0.45, fmax=7000, noise_amt=0.03, seed=2)
+    I.append(oneshot('harp', x, 36, 2, 0.24, 512, sr=15, emph=1.6))
     # 5 bell: FM with fast inharmonic shimmer over a slow harmonic hum; native C5
     n = 20000
     f = note_freq(48)
@@ -398,9 +429,9 @@ def build_instruments():
     x = np.sin(2 * math.pi * np.cumsum(fsw) / SR) * np.exp(-t * 8)
     I.append(Instrument('tom', to_i16(normalize(x) * 0.85), None, 60, div=2, maxlen=2200, ring=True))
     # 15 pizzicato: short pluck, native A3
-    x, _ = karplus(45, 9000, 0.994, 0.45, seed=4)
-    x = x * env_exp(len(x), 0.12)
-    I.append(oneshot('pizz', x, 45, 2, 0.14, 256, sr=20))
+    x = pluck(45, 9000, rolloff=0.9, pos=0.13, tau1=0.25, hdecay=0.5, fmax=7000, noise_amt=0.06,
+              body=((300, 120, 0.8), (1100, 300, 0.8)), seed=4)
+    I.append(oneshot('pizz', x, 45, 2, 0.14, 256, sr=20, emph=1.4))
     # 16 timpani: native C2, mallet thump, ringing body
     n = 16000
     t = np.arange(n) / SR
@@ -414,9 +445,10 @@ def build_instruments():
     x, st, L = wave(64, 1024, att, lambda h, t: [0.5, 1.0, 0.85, 0.65, 0.5, 0.35, 0.28, 0.18, 0.12, 0.09, 0.06, 0.04][h - 1] * ramp(t, att * (0.3 + h / 14)) if h <= 12 else 0, seed=20)
     x[:st] += att_noise(att, st, 0.01, 1200, 7000, 30, 0.12)
     sustained('reed', x, st, 64, a=13, d=7, sl=7, sr=0)
-    # 18 guitar: brighter pluck, native E3
-    x, _ = karplus(28, 16000, 0.9988, 0.85, seed=8)
-    I.append(oneshot('guitar', x, 28, 2, 0.2, 512, sr=15))
+    # 18 guitar: nylon pluck, native E3; body resonances around 100 and 220 Hz
+    x = pluck(28, 16000, rolloff=1.0, pos=0.17, tau1=1.2, hdecay=0.35, fmax=7000, inharm=0.00004,
+              noise_amt=0.05, body=((110, 40, 0.8), (230, 80, 0.6), (2500, 900, 0.3)), seed=8)
+    I.append(oneshot('guitar', x, 28, 2, 0.24, 512, sr=15, emph=1.6))
     # 19 cello: darker chorus with bow noise
     rise = 1600
     x, st, L = wave(45, 2048, rise, lambda h, t: (1.0 / h ** 1.3) * (0.3 + 0.7 * ramp(t, rise * (0.4 + h / 16))) if h <= 16 else 0,

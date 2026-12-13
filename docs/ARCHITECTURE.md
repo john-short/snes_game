@@ -168,7 +168,9 @@ Items, Arts, Equip with stat preview, Status, Order, Save, shops (buy and sell),
   again if it is still sounding, so lead lines are never cut for long (review C3).
 - Per 5 ms timer tick, whatever the tempo: vibrato (depth, rate, delay; starts at its zero crossing) and pitch
   slides. Per music tick: notes, gates, volume slides. One-shot instruments flagged `ring` ignore gates and
-  rests and fade on their looped tail. Noise generator per channel. Echo: FIR presets (flat, soft, hall, deep),
+  rests and fade on their looped tail. One tick before a channel's next note (looking past duration bytes and
+  hold/unhold), a q8 or ringing note is keyed off so its release can fall before KON; KOFF is written once per
+  tick without the bits being keyed on (audio review r2 M1: a KON on a voice at full level clicks). Noise generator per channel. Echo: FIR presets (flat, soft, hall, deep),
   separate L/R volume; the buffer is cleared one page per tick at each song start (no stale echo, no stall).
 - 65816 side (spc.asm): IPL upload at boot (the image spans banks `$A0`-`$A1`: SpcBoot switches source bank
   at 32 KB), then commands. Args go in ports 1-3, then a new sequence number in port 0, and the driver

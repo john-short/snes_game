@@ -14,6 +14,10 @@ prints, per song:
   dips           200 ms+ stretches more than 8 dB under the 2 s median around them:
                  the "every note goes silent for its last eighth" bug (review M1).
                  Anything listed is a hole in the music; times are printed.
+  lra            loudness range: 95th minus 10th percentile of 3 s RMS, dB.
+                 Audio review r2 M4: under ~3 dB means the song has no dynamics.
+  clk a/b        hard sample steps per minute (all / big over 0.05 FS) in the
+                 first 85 s: a voice keyed on at full level clicks (review r2 M1).
   per 4s         loudness per 4 s window (x100 RMS).
 --spec writes a spectrogram PNG per song (PIL only). Needs a fresh build.
 """
@@ -85,10 +89,31 @@ def measure(x, rate=RATE):
             t = round((first + (i - 1) * hop) / rate, 1)
             if not dips or t - dips[-1] > 0.5:
                 dips.append(t)
+    # hard steps: 2nd difference over 25x its local median (the larger of its 20 ms
+    # block and the next) and over 0.01 FS, merged within 50 ms. A voice re-keyed at full level does this (r2 M1).
+    d2 = np.abs(np.diff(body[:rate * 85], 2))
+    blk = rate // 50
+    nb = len(d2) // blk
+    med = np.median(d2[:nb * blk].reshape(nb, blk), axis=1)
+    med = np.maximum(med, np.append(med[1:], med[-1:]))   # and the next block: a drum or a
+    loc = np.repeat(med, blk)                              # bright attack keeps going; a click doesn't
+    d2 = d2[:nb * blk]
+    hits = np.nonzero((d2 > 25 * np.maximum(loc, 2e-5)) & (d2 > 0.01))[0]
+    clk = []
+    for i in hits:
+        if not clk or i - clk[-1] > rate // 20:
+            clk.append(i)
+    mins = max(len(d2) / rate / 60, 1e-6)
+    big = sum(1 for i in clk if d2[i] > 0.05)
+    # loudness range: 95th minus 10th percentile of 3 s RMS (dB). Under ~3 dB = no dynamics.
+    w3 = [20 * math.log10(max(1e-6, math.sqrt((body[i:i + rate * 3] ** 2).mean())))
+          for i in range(0, len(body) - rate * 3, rate)]
+    lra = float(np.percentile(w3, 95) - np.percentile(w3, 10)) if w3 else 0.0
     win = [math.sqrt((body[i:i + rate * 4] ** 2).mean()) * 32768
            for i in range(0, len(body) - rate * 4, rate * 4)]
     return dict(db=20 * math.log10(max(rms, 1e-9)), peak=20 * math.log10(max(peak, 1e-9)),
-                intro=first / rate, cent=cent, hi3=hi3, width=width, dips=dips, windows=win)
+                intro=first / rate, cent=cent, hi3=hi3, width=width, dips=dips, windows=win,
+                clicks=len(clk) / mins, big=big / mins, lra=lra)
 
 
 def spectrogram_png(x, path, title, rate=RATE, secs=60):
@@ -164,7 +189,7 @@ def main():
         w = ' '.join(f'{int(v / 100):d}' for v in mm['windows'])
         dips = ', '.join(f'{t:g}' for t in mm['dips'][:8]) + (' ...' if len(mm['dips']) > 8 else '')
         print(f'{name:11s} {mm["db"]:6.1f} dBFS  peak {mm["peak"]:5.1f}  cent {mm["cent"]:5.0f}  >3k {mm["hi3"]:5.2f}%  '
-              f'width {mm["width"]:.2f}  dips {len(mm["dips"])}{" at " + dips if dips else ""}  | per 4s: {w}', flush=True)
+              f'width {mm["width"]:.2f}  lra {mm["lra"]:4.1f}  clk {mm["clicks"]:4.1f}/{mm["big"]:.1f}  dips {len(mm["dips"])}{" at " + dips if dips else ""}  | per 4s: {w}', flush=True)
         if a.spec:
             os.makedirs(a.spec, exist_ok=True)
             spectrogram_png(x[int(mm['intro'] * RATE):], os.path.join(a.spec, name + '.png'),

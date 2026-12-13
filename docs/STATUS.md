@@ -290,6 +290,12 @@ Fix order steps 1-6 done (re-review requested):
   `solenne` (veil_study map), `veilinn` (veil_inn map: the Veil waltz hushed, so the scholars' inn no longer plays
   the Gallow shanty). Village and inn loop holes filled with pickups; gameover's A-natural fixed to A-flat. Key and
   lead table in CONTENT.md.
+- Audio review r2 (reviews/audio-r2): M1 clicks fixed (driver early key-off incl. across ties, single KOFF
+  write; crypt 8.5 -> 0.7 clicks/min, all songs 0-2.8 counting the old metric's false positives out). M2 harp,
+  guitar and pizz rebuilt as additive plucks (C5 centroid harp 5.5 -> 1.3 kHz, guitar 8.3 -> 1.0 kHz). Veil's
+  harshness was the reed in its top octave: down an octave (centroid 3.35 -> 1.6 kHz). song_report gains `lra`
+  and `clk`. Next: CC0 recorded instruments (VSCO 2 CE; allowed Dec 13, credits amended), the 8 unused synth
+  instruments, `w` dynamics (lra 0.5-2 dB in most songs), brighter crypt/wreck/lighthouse.
 Still open (next steps of the fix order): ambience beds (needs looping SFX), the scripts using `keyitem`/
 `puzzle`, signature textures for the arpeggio-template songs (M8: title, village, flats, inn, camp, veil),
 phrase dynamics with `w`, boss/Bellwraith variation (m5), warp fades (m4), minors m6-m8. Dark mixes remain in
