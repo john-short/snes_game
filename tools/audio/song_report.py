@@ -23,6 +23,8 @@ prints, per song:
   DARK           warning under a field song below 1.5 % above 3 kHz, or below a
                  700 Hz centroid with under 3 % above 3 kHz (r3 M1); a `; dark: why` line in the .mml opts out.
 --spec writes a spectrogram PNG per song (PIL only). Needs a fresh build.
+--tune runs the tuning check (tools/audio/tuning.py): every instrument's pitch in cents per octave,
+pitch drift, inharmonicity and off-harmonic energy, measured in the emulator output; exit 1 past +-10 c.
 """
 import argparse, json, math, os, re, struct, sys
 
@@ -194,6 +196,8 @@ def main():
     ap.add_argument('--spec')
     ap.add_argument('--sfx', action='store_true', help='render every SFX in a row')
     ap.add_argument('--audition', action='store_true', help='render every instrument at C3-C6')
+    ap.add_argument('--tune', action='store_true', help='tuning check: cents per instrument and octave in the '
+                    'emulator output (tools/audio/tuning.py); exit 1 past +-10 cents')
     a = ap.parse_args()
     ids = song_ids()
     rom = open(os.path.join(ROOT, 'build', 'lantern.sfc'), 'rb').read()
@@ -202,6 +206,11 @@ def main():
         return render_sfx(rom, off, a)
     if a.audition:
         return render_audition(rom, off, a)
+    if a.tune:
+        import tuning
+        bad = tuning.table(tuning.render(), 10.0)
+        print(f'{len(bad)} pitched notes off by more than 10 cents')
+        return 1 if bad else 0
     for name in a.songs or [k for k in ids if k not in ('none', 'test')]:
         e = render(rom, off, ids[name], a.secs)
         pcm = bytes(e.audio or b'')
@@ -303,4 +312,4 @@ def render_sfx(rom, off, a):
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

@@ -688,8 +688,100 @@ def build_veil(outdir=None):
     ts.add('stairs_up', stair(False), attr=DOOR)
     ts.add('steps', stair(False))                    # walkable street steps
 
-    # ---- props ----
+    add_props(ts, pave, marble, parq)
+    # ---- pictures ----
+    # street lamp (1x2): iron post, brass lantern lit (flame cycled)
+    lp = Canvas(16, 32)
+    lp.vline(7, 8, 22, IRON[1]); lp.vline(8, 8, 22, IRON[0]); lp.hline(5, 29, 6, IRON[1])
+    lp.rect(5, 1, 6, 7, BRASS[2]); lp.rect(6, 2, 4, 5, FLAME[1]); lp.set(7, 3, FLAME[2]); lp.set(8, 4, FLAME[0])
+    lp.hline(4, 0, 8, BRASS[3]); lp.hline(5, 8, 6, BRASS[1])
+    lp.outline(B_OUT)
+    K.drop_shadow(lp, None, B_OUT)
+    ts.add_picture('lamppost', lp, attrs=['.', '#'], pri=['1', '0'], base='pave')
+    # a round lime tree (2x2) in a marble ring
+    tr = Canvas(32, 32)
+    tr.rect(14, 18, 4, 9, WOOD[2]); tr.vline(14, 18, 9, WOOD[3])
+    K.clump_mass(tr, 1, 0, 30, 22, GRASS, G_OUT, seed=21, density=1.3, r_min=3.5, r_max=6)
+    tr.ellipse(16, 28, 7, 2.5, MARB[3]); tr.ellipse(16, 28, 5, 1.5, MUD[1])
+    tr.outline(G_OUT)
+    tr = one_pal(tr, 3)
+    ts.add_picture('tree', tr, attrs=['..', '##'], pri=['11', '00'], base='pave')
+    # the fountain (3x3): a dry basin with a last pool, the First Archivist's lantern spout
+    fn = Canvas(48, 48)
+    fn.ellipse(24, 30, 22, 14, MARB[2]); fn.ellipse(24, 29, 21, 13, MARB[4])
+    fn.ellipse(24, 30, 18, 10, MARB[1])
+    fn.ellipse(24, 31, 17, 9, MUD[1])
+    fn.ellipse(24, 33, 9, 4, WAT[0]); fn.ellipse(22, 32, 5, 2, WAT[1])
+    for (x, y) in ((19, 32), (26, 34), (23, 31)):
+        fn.set(x, y, WAT[1] if (x + y) % 2 else KERB[2])
+    fn.rect(21, 6, 6, 22, MARB[3]); fn.rect(21, 6, 2, 22, MARB[5]); fn.vline(26, 6, 22, MARB[1])
+    fn.rect(18, 2, 12, 5, BRASS[2]); fn.rect(20, 3, 8, 3, FLAME[1]); fn.hline(17, 1, 14, BRASS[3])
+    fn.ellipse(24, 28, 6, 2, MARB[2])
+    fn.outline(S_OUT)
+    K.drop_shadow(fn, None, S_OUT)
+    fn = one_pal(fn, 2)
+    ts.add_picture('fountain', fn, attrs=['.#.', '###', '###'], pri=['010', '000', '000'], base='pave')
+    # the statue of the First Archivist (2x3): robed, a lantern raised, a book
+    st = Canvas(32, 48)
+    st.rect(4, 36, 24, 11, MARB[2]); st.rect(4, 36, 24, 3, MARB[5]); st.vline(27, 36, 11, MARB[0])
+    st.rect(10, 40, 12, 4, BRASS[2])
+    for y in range(12, 36):
+        hw = 4 + (y - 12) * 0.3
+        for x in range(int(16 - hw), int(16 + hw) + 1):
+            st.set(x, y, MARB[5] if x < 14 else MARB[3] if x < 18 else MARB[1])
+    K.lit_ellipse(st, 16, 9, 3.5, 4, MARB[1:])
+    st.line(19, 18, 24, 8, MARB[4]); st.rect(23, 3, 4, 5, BRASS[3]); st.set(24, 5, FLAME[1]); st.set(25, 5, FLAME[2])
+    st.rect(9, 22, 5, 4, MARB[2]); st.hline(9, 22, 5, MARB[5])
+    st.outline(S_OUT)
+    K.drop_shadow(st, None, S_OUT)
+    st = one_pal(st, 2)
+    ts.add_picture('statue', st, attrs=['..', '##', '##'], pri=['11', '00', '00'], base='pave')
+    # a market stall (3x2): striped awning, a counter of books and charts
+    ms = Canvas(48, 32)
+    for y in range(0, 12):
+        for x in range(1, 47):
+            if y < 10 or (x // 4) % 2 == 0 and y < 12:
+                ms.set(x, y, AWN[0] if (x // 6) % 2 == 0 else AWN[1])
+    ms.hline(1, 0, 46, AWN[0])
+    ms = force_pal(ms, 6)
+    ms.rect(2, 18, 44, 10, WOOD[2]); ms.hline(2, 18, 44, WOOD[4]); ms.hline(2, 27, 44, WOOD[0])
+    books_row(ms, 13, 5, 31, x0=4, x1=20)
+    ms.rect(24, 14, 8, 4, PAPER[1]); ms.rect(34, 15, 9, 3, PAPER[0])
+    ms.vline(3, 10, 18, WOOD[1]); ms.vline(44, 10, 18, WOOD[1])
+    ms.outline(D_OUT)
+    K.drop_shadow(ms, None, D_OUT)
+    ms = one_pal(ms, 4)
+    ts.add_picture('stall', ms, attrs=['###', 'ccc'], base='pave')
+    # the Academy dome seen over the rooftops (4x3): gilded copper, a lantern cupola
+    dm = Canvas(64, 48)
+    for y in range(10, 48):
+        for x in range(64):
+            dy = (y - 46) / 36
+            dx = (x - 31.5) / 30
+            if dx * dx + dy * dy < 1:
+                t = (x - 31.5) / 30
+                k = 4 if t < -0.5 else 3 if t < -0.1 else 2 if t < 0.4 else 1
+                if (x - 2) % 8 == 0:
+                    k = max(0, k - 1)
+                dm.set(x, y, BRASS[k])
+    dm.rect(27, 2, 10, 10, MARB[4]); dm.rect(29, 4, 6, 6, FLAME[1]); dm.vline(31, 4, 6, MARB[3])
+    dm.hline(26, 1, 12, BRASS[3]); dm.rect(30, 0, 4, 1, BRASS[4])
+    dm.hline(0, 47, 64, MARB[3])
+    dm.outline(B_OUT)
+    dm = one_pal(dm, 5)
+    ts.add_picture('dome', dm, attrs=['####', '####', '####'], base='roof', ground=None)
+    add_archive_pictures(ts)
+
+    if outdir:
+        ts.build(outdir)
+    return ts
+
+
+def add_props(ts, pave, marble, parq, only=None):
+    """Furniture and props (overlays). only: a set of names to add (default all)."""
     def prop(nm, draw, attr=SOLID, out=D_OUT, shadow=True, base='pave', ground=None, prefer=None):
+        if only is not None and nm not in only:
+            return
         cv = Canvas(16, 16)
         draw(cv)
         cv.outline(out)
@@ -821,87 +913,10 @@ def build_veil(outdir=None):
         cv.line(10, 8, 14, 12, PAPER[1])
     prop('bollard', drybuoy)
 
-    # ---- pictures ----
-    # street lamp (1x2): iron post, brass lantern lit (flame cycled)
-    lp = Canvas(16, 32)
-    lp.vline(7, 8, 22, IRON[1]); lp.vline(8, 8, 22, IRON[0]); lp.hline(5, 29, 6, IRON[1])
-    lp.rect(5, 1, 6, 7, BRASS[2]); lp.rect(6, 2, 4, 5, FLAME[1]); lp.set(7, 3, FLAME[2]); lp.set(8, 4, FLAME[0])
-    lp.hline(4, 0, 8, BRASS[3]); lp.hline(5, 8, 6, BRASS[1])
-    lp.outline(B_OUT)
-    K.drop_shadow(lp, None, B_OUT)
-    ts.add_picture('lamppost', lp, attrs=['.', '#'], pri=['1', '0'], base='pave')
-    # a round lime tree (2x2) in a marble ring
-    tr = Canvas(32, 32)
-    tr.rect(14, 18, 4, 9, WOOD[2]); tr.vline(14, 18, 9, WOOD[3])
-    K.clump_mass(tr, 1, 0, 30, 22, GRASS, G_OUT, seed=21, density=1.3, r_min=3.5, r_max=6)
-    tr.ellipse(16, 28, 7, 2.5, MARB[3]); tr.ellipse(16, 28, 5, 1.5, MUD[1])
-    tr.outline(G_OUT)
-    tr = one_pal(tr, 3)
-    ts.add_picture('tree', tr, attrs=['..', '##'], pri=['11', '00'], base='pave')
-    # the fountain (3x3): a dry basin with a last pool, the First Archivist's lantern spout
-    fn = Canvas(48, 48)
-    fn.ellipse(24, 30, 22, 14, MARB[2]); fn.ellipse(24, 29, 21, 13, MARB[4])
-    fn.ellipse(24, 30, 18, 10, MARB[1])
-    fn.ellipse(24, 31, 17, 9, MUD[1])
-    fn.ellipse(24, 33, 9, 4, WAT[0]); fn.ellipse(22, 32, 5, 2, WAT[1])
-    for (x, y) in ((19, 32), (26, 34), (23, 31)):
-        fn.set(x, y, WAT[1] if (x + y) % 2 else KERB[2])
-    fn.rect(21, 6, 6, 22, MARB[3]); fn.rect(21, 6, 2, 22, MARB[5]); fn.vline(26, 6, 22, MARB[1])
-    fn.rect(18, 2, 12, 5, BRASS[2]); fn.rect(20, 3, 8, 3, FLAME[1]); fn.hline(17, 1, 14, BRASS[3])
-    fn.ellipse(24, 28, 6, 2, MARB[2])
-    fn.outline(S_OUT)
-    K.drop_shadow(fn, None, S_OUT)
-    fn = one_pal(fn, 2)
-    ts.add_picture('fountain', fn, attrs=['.#.', '###', '###'], pri=['010', '000', '000'], base='pave')
-    # the statue of the First Archivist (2x3): robed, a lantern raised, a book
-    st = Canvas(32, 48)
-    st.rect(4, 36, 24, 11, MARB[2]); st.rect(4, 36, 24, 3, MARB[5]); st.vline(27, 36, 11, MARB[0])
-    st.rect(10, 40, 12, 4, BRASS[2])
-    for y in range(12, 36):
-        hw = 4 + (y - 12) * 0.3
-        for x in range(int(16 - hw), int(16 + hw) + 1):
-            st.set(x, y, MARB[5] if x < 14 else MARB[3] if x < 18 else MARB[1])
-    K.lit_ellipse(st, 16, 9, 3.5, 4, MARB[1:])
-    st.line(19, 18, 24, 8, MARB[4]); st.rect(23, 3, 4, 5, BRASS[3]); st.set(24, 5, FLAME[1]); st.set(25, 5, FLAME[2])
-    st.rect(9, 22, 5, 4, MARB[2]); st.hline(9, 22, 5, MARB[5])
-    st.outline(S_OUT)
-    K.drop_shadow(st, None, S_OUT)
-    st = one_pal(st, 2)
-    ts.add_picture('statue', st, attrs=['..', '##', '##'], pri=['11', '00', '00'], base='pave')
-    # a market stall (3x2): striped awning, a counter of books and charts
-    ms = Canvas(48, 32)
-    for y in range(0, 12):
-        for x in range(1, 47):
-            if y < 10 or (x // 4) % 2 == 0 and y < 12:
-                ms.set(x, y, AWN[0] if (x // 6) % 2 == 0 else AWN[1])
-    ms.hline(1, 0, 46, AWN[0])
-    ms = force_pal(ms, 6)
-    ms.rect(2, 18, 44, 10, WOOD[2]); ms.hline(2, 18, 44, WOOD[4]); ms.hline(2, 27, 44, WOOD[0])
-    books_row(ms, 13, 5, 31, x0=4, x1=20)
-    ms.rect(24, 14, 8, 4, PAPER[1]); ms.rect(34, 15, 9, 3, PAPER[0])
-    ms.vline(3, 10, 18, WOOD[1]); ms.vline(44, 10, 18, WOOD[1])
-    ms.outline(D_OUT)
-    K.drop_shadow(ms, None, D_OUT)
-    ms = one_pal(ms, 4)
-    ts.add_picture('stall', ms, attrs=['###', 'ccc'], base='pave')
-    # the Academy dome seen over the rooftops (4x3): gilded copper, a lantern cupola
-    dm = Canvas(64, 48)
-    for y in range(10, 48):
-        for x in range(64):
-            dy = (y - 46) / 36
-            dx = (x - 31.5) / 30
-            if dx * dx + dy * dy < 1:
-                t = (x - 31.5) / 30
-                k = 4 if t < -0.5 else 3 if t < -0.1 else 2 if t < 0.4 else 1
-                if (x - 2) % 8 == 0:
-                    k = max(0, k - 1)
-                dm.set(x, y, BRASS[k])
-    dm.rect(27, 2, 10, 10, MARB[4]); dm.rect(29, 4, 6, 6, FLAME[1]); dm.vline(31, 4, 6, MARB[3])
-    dm.hline(26, 1, 12, BRASS[3]); dm.rect(30, 0, 4, 1, BRASS[4])
-    dm.hline(0, 47, 64, MARB[3])
-    dm.outline(B_OUT)
-    dm = one_pal(dm, 5)
-    ts.add_picture('dome', dm, attrs=['####', '####', '####'], base='roof', ground=None)
+
+
+def add_archive_pictures(ts):
+    """The orrery and the Index ledger (2x2 pictures on marble)."""
     # the orrery (2x2): brass rings and planets on a stand
     orr = Canvas(32, 32)
     orr.rect(14, 20, 4, 9, BRASS[2]); orr.ellipse(16, 29, 7, 2, BRASS[1])
@@ -926,9 +941,6 @@ def build_veil(outdir=None):
     gl = one_pal(gl, 4)
     ts.add_picture('ledger', gl, attrs=['##', '##'], base='marble')
 
-    if outdir:
-        ts.build(outdir)
-    return ts
 
 
 def _top(mass, fc):

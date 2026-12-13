@@ -154,9 +154,31 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   every loop unrolled). Put points on loop boundaries where you can.
 - The recorded leads sit at 300-900 Hz: a mix of them is dull next to the synth bank. Every field song needs a
   layer above 3 kHz (song_report DARK gate).
+- Archive rooms are painted (ts_archive.py): moving a wall, a case or the room's shape moves which cells are floor, so
+  re-check every coordinate in that room (props, NPCs, chests, warps, triggers, `copytile` sources in ch4.evt and
+  play_ch4's routes). `python3 tools/art/ts_archive.py <room>` draws the room with solid cells in red.
+- A painted room is mirrored about its middle: anything on one half (a chart, a corridor) appears on both unless its
+  rect is in the room's `mirror` keep list, and a cell on the mirrored half is `<floor>~h`, so a lamp copied across
+  the middle carries a mirrored floor.
+- `LS_START` (build.py) drops the player on the cell even if it is solid; pick a floor cell for shots.
 - The noise generator at a low clock is a random square wave: every step is a click (song_report counted 34 a
   minute for a surf bed at n17). Ambience noise sits at n26+ through the echo; crackles use a sample, not noise.
 - A `w` between a note and its `^` tie no longer breaks the tie (mml.py next_is_tie skips it); before, the note was
   gated and re-keyed at the tie.
 - The resume fade-in is linear in amplitude: 0.4 s sounded like a cut, because the level is within 6 dB after a
   quarter of it. Fades meant to be heard need 0.6 s or more.
+- A loop's repeat rate sets the pitch: k periods in L samples plays k*rate/L. With L a multiple of 16 and only 3-10
+  periods, rounding put the pizzicato +37 cents, timpani +23, marimba +10. Choose L in cents (synth.loop_fit), not in
+  fractions of a period, and allow long enough loops to get within a cent.
+- A recorded sustain loops one moment of the player's vibrato: that moment can be 10-20 cents off the note's
+  average. recorded.py tunes against the pitch the loop actually plays (played_cents), not the detected average.
+- Never "detune" a component inside a short loop: dc cycles in k periods is 1200*log2(1+dc/k) cents, a semitone or
+  more at k=7-20 (choir, pad and accordion were note clusters). A chorus needs two voices (`y`), not one loop.
+- Glockenspiel and drum overtones are not harmonics: measure their pitch on the fundamental (FUNDAMENTAL_ONLY).
+- The DSP pitch register stops at about +24 semitones over a sample's native note (PitchTable clamps at $3FFF):
+  higher notes play flat. mml.py refuses them.
+- Our checks were all levels and spectra: nothing measured pitch until the owner listened. Run tuning.py.
+- A sample stored at 13-19 kHz and played near its own pitch leaves mirror images of its top octave above its
+  Nyquist (the Gaussian interpolation is a weak filter): fizz at 8-12 kHz. recorded.lowpass cuts the stored sample
+  at 0.36-0.46 x its rate. Compare an instrument against its recording at the recording's own pitch, not at the
+  native note (that is k semitones higher).

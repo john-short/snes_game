@@ -33,6 +33,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Canvas, hexcol  # noqa: E402
 from tileset import Tileset, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
 import artkit as K  # noqa: E402
+import stamps as S  # noqa: E402
 
 
 def P(i, s):
@@ -173,6 +174,66 @@ def flag_tex(seed, worn=0.0, wet=0.0, cols=None, grout=None):
     return c
 
 
+def flag64_tex(seed, cols=None, grout=None):
+    """The precinct paving as one 64x64 block that tiles seamlessly: courses
+    of different heights (5-12 px), each laid with slabs of different widths
+    and joints that never line up with the cell grid, every slab its own
+    tone, a lit top edge, some worn, chipped or cracked, a few with standing
+    water. Laid continuously by the tileset pattern (mapc), so no 16-px
+    period shows (art-r4: nothing on the grid)."""
+    F = cols or FLAG
+    G = grout or GROUT
+    W = 64
+    c = Canvas(W, W, F[2])
+    r = random.Random(seed)
+    heights = []
+    while sum(heights) < W:
+        heights.append(r.choice((5, 6, 7, 8, 9, 10, 12)))
+    heights[-1] -= sum(heights) - W
+    if heights[-1] < 4:
+        heights[-2] += heights.pop()
+    y0 = 0
+    for h in heights:
+        y1 = y0 + h
+        off = r.randrange(0, W)
+        xs = [off]
+        while xs[-1] < off + W:
+            xs.append(xs[-1] + r.choice((7, 9, 10, 12, 13, 15, 18, 22)))
+        xs[-1] = off + W                                     # wrap: the last slab meets the first
+        if xs[-1] - xs[-2] < 5:
+            xs.pop(-2)
+        for a, b in zip(xs, xs[1:]):
+            tone = r.choice((1, 2, 2, 2, 3, 3))
+            worn = r.random() < 0.25
+            wet = False                                      # (puddle props do this; in the block they repeat every 64 px)
+            for y in range(y0, y1):
+                for x in range(a, b):
+                    k = tone + (1 if y == y0 + 1 and a + 1 < x < b - 1 else 0) - (1 if y == y1 - 1 else 0)
+                    if worn and r.random() < 0.18:
+                        k -= 1
+                    c.set(x % W, y, F[max(0, min(len(F) - 1, k))])
+            if wet:
+                cx, cy = (a + b) / 2, (y0 + y1) / 2
+                for y in range(y0 + 1, y1 - 1):
+                    for x in range(a + 2, b - 1):
+                        d = ((x - cx) / ((b - a) / 2 - 1.5)) ** 2 + ((y - cy) / (h / 2 - 1)) ** 2
+                        if d < 1:
+                            c.set(x % W, y, PUD[1] if (y < cy and x < cx) else PUD[0])
+            if r.random() < 0.2:                             # a crack across the slab
+                x, y = r.uniform(a + 1, b - 1), y0 + 1
+                while y < y1 - 1:
+                    c.set(int(x) % W, y, G)
+                    x += r.uniform(-1, 1); y += 1
+            if r.random() < 0.15:                            # a chipped corner
+                c.set((b - 2) % W, y1 - 2, G); c.set((b - 3) % W, y1 - 2, F[0])
+            for y in range(y0, y1):
+                c.set(a % W, y, F[0])
+        for x in range(W):
+            c.set(x, y0, F[0] if r.random() < 0.85 else G)
+        y0 = y1
+    return c
+
+
 def ashlar(cv, x0, y0, w, h, seed, cols=LIME, out=S_OUT):
     """Fill a rectangle with ashlar courses (6 px high), each block lit on top."""
     r = random.Random(seed)
@@ -300,12 +361,25 @@ def build_abbey(outdir=None):
     ts.cycle(3, 7, 3, 12)        # flood shimmer
     ts.cycle(5, 11, 3, 7)        # candle and fire flames
 
-    flag = flag_tex(1)
+    FB = flag64_tex(17)
+    flag = FB.sub(0, 0, 16, 16)
     ts.add('void', Canvas(16, 16, F_OUT), attr=SOLID)
+    # the paving: one 64-px block laid continuously ('flag' is its top-left
+    # cell, 'flag_p<qx><qy>' the rest); maps keep writing flag/flag2/flag3/
+    # flag_wet and mapc swaps every one for the block cell at its position
+    names = []
+    for qy in range(4):
+        for qx in range(4):
+            nm = 'flag' if (qx, qy) == (0, 0) else f'flag_p{qx}{qy}'
+            if nm != 'flag':
+                ts.add(nm, FB.sub(qx * 16, qy * 16, 16, 16))
+            names.append(nm)
     ts.add('flag', flag)
-    ts.add('flag2', flag_tex(5))
-    ts.add('flag3', flag_tex(9, worn=1.0))
-    ts.add('flag_wet', flag_tex(13, wet=1.0))
+    ts.add('flag2', FB.sub(16, 0, 16, 16))
+    ts.add('flag3', FB.sub(32, 16, 16, 16))
+    ts.add('flag_wet', FB.sub(16, 32, 16, 16))
+    ts.patterns = {'flag': {'w': 4, 'h': 4, 'names': names,
+                            'members': ['flag', 'flag2', 'flag3', 'flag_wet'] + names[1:]}}
     sh = flag.copy()
     for y in range(7):
         for x in range(16):
@@ -323,9 +397,19 @@ def build_abbey(outdir=None):
         grass.set(x, y, SILT[1]); grass.set(x, y - 1, SILT[2] if r.random() < 0.5 else MOSS[1])
     ts.add_terrain('garden', K.soft_quadrants(grass, flag, depth=2, radius=5, soft=1.5, edge=F_OUT, seed=5),
                    attr=ENCOUNT)
+    # painted drifts and the dead garden bed: soft organic stamps on the
+    # 64-px paving (maps place them on the 4-cell grid, ch3.al4)
+    for nm, (cw, ch, lobes, sd, tex, edge, at) in {
+            'drift_a': (5, 3, [(2.5, 1.5, 2.3, 1.1), (1.4, 1.9, 1.2, 0.8), (3.8, 1.2, 1.0, 0.7)], 41, silt, None, '.'),
+            'drift_b': (3, 4, [(1.5, 2.0, 1.2, 1.8), (1.9, 3.0, 0.9, 0.8)], 43, silt, None, '.'),
+            'garden_bed': (8, 5, [(4.0, 2.5, 3.6, 2.1), (2.2, 3.0, 1.8, 1.4), (6.0, 2.0, 1.6, 1.4)], 47, grass,
+                           F_OUT, 'e')}.items():
+        cv, mask = S.patch_stamp(cw, ch, lobes, sd, tex, FB, soft=3.0 if tex is silt else 1.5, edge=edge)
+        ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=[at * cw] * ch, ground=cv)
     ts.canon = {'flag2': 'flag', 'flag3': 'flag', 'flag_wet': 'flag', 'flag_sh': 'flag'}
+    ts.canon.update({n: 'flag' for n in names[1:]})
     ts.void = [MASS[0], MASS[1]]
-    ts.shadows = {'flag': 'flag_sh', 'flag2': 'flag_sh', 'flag3': 'flag_sh', 'flag_wet': 'flag_sh'}
+    ts.shadows = {n: 'flag_sh' for n in ['flag', 'flag2', 'flag3', 'flag_wet'] + names[1:]}
 
     # belfry boards (palette 4)
     def boards_tex(seed):

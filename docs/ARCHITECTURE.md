@@ -19,7 +19,7 @@
 | `$91-93`, then `$A6-A7` | enemy pictures (`BANKS` in enemy_gfx.py) |
 | `$94-97` | free (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
-| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil |
+| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, then archive, archive_read, archive_hi ($8A-$8C) |
 | `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |

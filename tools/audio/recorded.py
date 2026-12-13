@@ -26,18 +26,18 @@ DIR = os.path.join(ROOT, 'assets', 'audio', 'samples')
 # name: (kind, expected note (C0 = 0), seconds: attack/keep, loop seconds, k semitones down
 #        for the storage rate, envelope dict, treble emphasis cap)
 TABLE = {
-    'piano':    ('oneshot', 65, 0.20, 0.040, 9, dict(sr=13), 2.8),
+    'piano':    ('oneshot', 65, 0.20, 0.040, 9, dict(sr=13), 2.0),
     'strings':  ('sus', 54, 0.14, 0.100, 8, dict(a=12), 3.0),
     'cello':    ('sus', 38, 0.14, 0.110, 17, dict(a=12), 2.4),
     'flute':    ('sus', 69, 0.12, 0.080, 7, dict(a=14), 3.0),
-    'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=14), 2.6),
-    'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=13), 2.4),
+    'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=14), 2.0),
+    'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=13), 1.6),
     'brass':    ('sus', 55, 0.12, 0.090, 8, dict(a=15), 3.0),
     'fiddle':   ('sus', 57, 0.12, 0.080, 7, dict(a=14), 3.0),
-    'harp':     ('oneshot', 47, 0.22, 0.032, 10, dict(sr=15), 2.8),
-    'pizz':     ('oneshot', 36, 0.16, 0.024, 14, dict(sr=19), 2.6),
+    'harp':     ('oneshot', 47, 0.22, 0.032, 10, dict(sr=15), 2.0),
+    'pizz':     ('oneshot', 36, 0.16, 0.024, 14, dict(sr=19), 1.8),
     'timpani':  ('oneshot', 30, 0.22, 0.040, 24, dict(sr=15), 1.8),
-    'marimba':  ('oneshot', 60, 0.12, 0.016, 12, dict(sr=18), 2.4),
+    'marimba':  ('oneshot', 60, 0.12, 0.016, 12, dict(sr=18), 1.6),
     'musicbox': ('oneshot', 67, 0.16, 0.016, 12, dict(sr=15), 2.4),
     'bell':     ('oneshot', 60, 0.24, 0.040, 12, dict(sr=12), 2.4),
 }
@@ -45,7 +45,11 @@ TABLE = {
 
 # Inharmonic drums: the pitch heard is the principal mode, which the harmonic
 # search can't find (timpani modes ~1 : 1.5 : 2 : 2.7). Measured from the spectrum.
-FIXED_F0 = {'timpani': 90.0}
+FIXED_F0 = {'timpani': 90.0, 'musicbox': 788.0}
+# Bars and drums whose overtones are not harmonics: tuned and measured on the
+# fundamental alone (a glockenspiel's partials sit at 3.0x, 5.7x, 8.9x; the
+# harmonic fit read the music box 46 cents flat).
+FUNDAMENTAL_ONLY = {'musicbox', 'timpani'}
 
 
 def read(name):
@@ -93,6 +97,19 @@ def resample(x, ratio):
     k = min(m, len(X))
     Y[:k] = X[:k]
     return np.fft.irfft(Y, n) * (n / len(x))
+
+
+def lowpass(x, rate, f0, f1):
+    """Raised-cosine low-pass from f0 to f1 Hz (FFT). Against imaging: the DSP's
+    Gaussian interpolation is a weak filter, so a sample stored at 13-19 kHz and
+    played at its own pitch leaves mirror images of its top octave above its
+    Nyquist (horn, oboe, marimba, pizzicato were 6-15 dB over the recording at
+    8-12 kHz in the emulator: fizz the tuning check can't hear)."""
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / rate)
+    g = np.clip((f1 - f) / max(1.0, f1 - f0), 0, 1)
+    g = 0.5 - 0.5 * np.cos(np.pi * g)
+    return np.fft.irfft(X * g, len(x))
 
 
 def envelope(x, period):
@@ -155,11 +172,53 @@ def flutter_db(inst, period):
     return float(np.percentile(d, 95) - np.percentile(d, 5))
 
 
+def played_cents(inst, kind):
+    """Pitch error (cents) of the instrument played at its native note: the loop
+    for a sustained one (what a held note sounds), the first 0.3 s for a one-shot.
+    Matches tools/audio/tuning.py's emulator measurement within a cent."""
+    from pitch import harmonic_pitch
+    x = np.asarray(inst.samples, dtype=np.float64) / 32768
+    if inst.loop is not None:
+        lp = x[inst.loop:]
+        while len(x) < synth.SR:
+            x = np.concatenate([x, lp])
+    f_exp = synth.note_freq(inst.native)
+    if kind == 'sus':
+        lp = np.asarray(inst.samples[inst.loop:], dtype=np.float64)
+        seg = np.tile(lp, max(2, int(synth.SR * 0.5 / len(lp)) + 1))
+    else:
+        seg = x[int(0.03 * synth.SR):int(0.33 * synth.SR)]
+    f, _, _ = harmonic_pitch(seg, f_exp, hmax=1 if inst.name in FUNDAMENTAL_ONLY else 8)
+    return 1200 * math.log2(f / f_exp) if f else 0.0
+
+
 def build(name, row, report=None):
-    kind, expected, secs, loop_s, k, env, emph = row
+    """Build, then measure the pitch actually played and rebuild with the
+    detected pitch corrected, until it is within half a cent. A sustained
+    recording's loop catches one point of the player's vibrato, so the detected
+    average pitch of the note was 10-20 cents off what the loop plays (violin,
+    oboe, strings); the music box's partials fooled the detector by 46 cents."""
+    kind = row[0]
     x = read(name)
     steady = (0.35, 1.2) if kind == 'sus' else (0.04, 0.35)
-    f0 = FIXED_F0.get(name) or detect_f0(x, expected, steady)
+    f0 = FIXED_F0.get(name) or detect_f0(x, row[1], steady)
+    first = None
+    for _ in range(5):
+        inst, period, info = build_at(name, row, x, f0)
+        c = played_cents(inst, kind)
+        if first is None:
+            first = c
+        if abs(c) < 0.5:
+            break
+        f0 *= 2 ** (c / 1200)
+    if report is not None:
+        report.append(info + f', tuned {first:+.1f} -> {c:+.1f} c'
+                      + (f', loop flutter {flutter_db(inst, period):.1f} dB' if kind == 'sus' else ''))
+    return inst
+
+
+def build_at(name, row, x, f0):
+    kind, expected, secs, loop_s, k, env, emph = row
     note = 57 + 12 * math.log2(f0 / 440.0)
     n = int(round(note))
     rate = synth.SR * 2 ** (-k / 12)
@@ -167,11 +226,12 @@ def build(name, row, report=None):
     # f0 -> note_freq(n) at the storage rate
     ratio = (rate / synth.SR) * (f0 / synth.note_freq(n))
     y = resample(x, ratio)
+    y = lowpass(y, rate, 0.36 * rate, 0.46 * rate)
     period = rate / synth.note_freq(n)
     L0 = max(64, int(round(loop_s * rate / 16)) * 16)
-    # a loop of whole periods (within 25 % of the asked length), multiple of 16 samples
-    L = min(range(max(64, L0 * 3 // 4) // 16 * 16, L0 * 5 // 4 + 1, 16),
-            key=lambda m: abs(m / period - round(m / period)))
+    # a loop of whole periods (in cents: synth.loop_fit), multiple of 16 samples
+    hi = L0 * 2 if kind == 'sus' else (max(int(secs * rate) // 16 * 16 + 16, 64) - 48) // 2
+    L, _ = synth.loop_fit(period, max(64, L0 * 3 // 4), max(hi, L0))
     if kind == 'sus':
         a = max(int(secs * rate) // 16 * 16, L + 16)
         y = flatten(y[:a + L], a - L, a + L, period)
@@ -188,12 +248,10 @@ def build(name, row, report=None):
         y = synth.normalize(y, 0.85)
         inst = synth.Instrument(name, synth.to_i16(y), start, n + k, a=15, d=7, sl=7,
                                 sr=env.get('sr', 15), ring=True)
-    if report is not None:
-        report.append(f'{name:9s} f0 {f0:7.1f} Hz = note {note:6.2f} -> {n} ({(note - n) * 100:+.0f} c), '
-                      f'rate {rate:6.0f}, native {n + k}, {len(inst.samples)} samples '
-                      f'({len(inst.samples) // 16 * 9} B BRR), loop {inst.loop}'
-                      + (f', loop flutter {flutter_db(inst, period):.1f} dB' if kind == 'sus' else ''))
-    return inst
+    info = (f'{name:9s} f0 {f0:7.1f} Hz = note {note:6.2f} -> {n} ({(note - n) * 100:+.0f} c), '
+            f'rate {rate:6.0f}, native {n + k}, {len(inst.samples)} samples '
+            f'({len(inst.samples) // 16 * 9} B BRR), loop {inst.loop} (L {len(inst.samples) - inst.loop})')
+    return inst, period, info
 
 
 def apply(insts, report=None):

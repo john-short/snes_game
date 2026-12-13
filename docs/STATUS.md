@@ -139,7 +139,8 @@ that reviewers should look at. It is a work in progress, not a final report.
   wall and the quay steps down to the pilgrim road), `veil_inn` (the
   Lamplighter's Rest), `veil_study` (Solenne), `archive_1` the Stacks,
   `archive_2` the Reading Room, `archive_3` the Orrery Gallery, `archive_top`
-  the Index (dark). Archive floors are `encall`.
+  the Index (dark). Archive floors are `encall`. The Archive rooms were redrawn
+  as painted round rooms (see "Archive Tower redraw").
 - Story (assets/scripts/ch4.evt): arrival by the pilgrim road; Pell runs into
   the party with his rescued pages and the Proctors' whistles (hide him: the
   choice repeats until yes); the Proctor at the inn door, Osk's fleas, Pell
@@ -338,7 +339,21 @@ Fix order steps 1-6 done (re-review requested):
   veil's harp plays the waltz (root, two chord tones), the inn's chords are a music box. Ambience beds from
   tools/audio/ambience.py: surf in the village, wind on the flats and the road (high-clock noise through the
   echo), fire crackle in camp (hi-hat sample at random pitches). Wreck lighter (cello/pad down, bells up).
-Still open: signature textures for title and the remaining harp/guitar songs, boss/Bellwraith variation (r2 m5).
+- Tuning pass (owner, Dec 13: "many instruments badly out of tune and harsh"; our metrics missed it). New
+  tools/audio/tuning.py (`song_report.py --tune`) measures every instrument C2-C6 in the emulator output. Before:
+  113 notes off by over 10 cents (music box -46, pizz +37, timpani +23, guitar +19, oboe -17, violin -16, strings -11,
+  marimba/square +10); the choir, pad and accordion were clusters 120-300 cents wide (in-loop "detune"). After: every
+  pitched note within 4 cents (0 flagged); choir/pad/accordion single clean tones; the compiler refuses notes more
+  than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
+- The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
+- Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
+  chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
+- Harshness audit (emulator): echo loops are soft low-passes, gain 0.17-0.57, worst comb peak 7 dB at low
+  frequency (crypt); a real battle with SFX peaks at -1.9 dBFS, 0 clipped samples; aliasing under 1 dB within the
+  notes songs play (square/organ alias past +12, which no song reaches). Recordings at their own pitch: the
+  emulator was 5-15 dB over the recording at 5-12 kHz for horn, oboe, marimba, pizzicato, harp, piano (imaging of
+  low storage rates plus treble pre-emphasis); recordings are now low-passed at 0.36-0.46 x storage rate and those
+  emphasis caps lowered. Horn and oboe still carry BRR noise about 30 dB down in their top octave.
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
@@ -365,6 +380,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - True 2:1 and 1:2 trail runs (`slope_run`, 8 edge cells, mirrored for the other directions); stamps snap to the
   64-px mud grid; pond_a and the wet-sand stamps dropped from the Flats (wet-sand cells mixed palettes and showed as
   grey boxes). Seabed 938/1024 tiles.
+- Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
+  flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
+  Abbey tileset 904/1024. Cloister, nave, crypt still to do.
 - Art review r4 Flats fixes: Mawline banks are two independent polylines of straight runs and 1:2 drifts with their
   own edge cells (mapkit.river, trench_s1*); the south trail leg is a gentle S of 1:2 runs; kelp beds thin out into
   lone off-centre tufts (kelp_d/e/f); the islet_a chest sits at the foot. mapc has optional s2out/s1out/dhout corner
@@ -450,6 +468,27 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   empties a picture's animated cells before `add_picture` so they cost no orphan tiles. A new port picture needs
   cuts elsewhere (or a second port tileset).
 - Shots: project files milestones/art-r3-quay/r4/ (before_after.png against the r4 review frames).
+
+## Archive Tower redraw: organic interiors (Dec 13)
+- The six Archive rooms (`archive_1` Stacks, `archive_2` Reading Room, `archive_3` Orrery Gallery, `archive_top`
+  Index, `archive_pulp`, `archive_lost`) are painted whole by `tools/art/ts_archive.py` (PIPELINES "Painted rooms")
+  instead of auto-tiled from veil pieces: rounded tower rooms (corner radius 56-104 px) whose wall faces follow
+  the curve, continuous wall shelving with irregular bays and cupboard feet, free-standing bookcases bent along arcs of
+  circles, terrazzo floors (no checkerboard) with a compass rose and brass rings (Stacks), a slate-and-porphyry dais
+  for the orrery in a brass ring (Gallery), engine rings and a small rose (Index), oval rugs on parquet (Reading
+  Room, Lost Works), ink slicks (Pulping Room), apses round the south stairs, corridors with their own north wall.
+  The Index and the Pulping Room's wall works are a continuous gear strip.
+- Three new tilesets, two rooms each: `archive` (Stacks + Pulping Room, 792 tiles), `archive_read` (Reading Room +
+  Lost Works, 557), `archive_hi` (Gallery + Index, 740); banks $8A-$8C. `veil` still has its old interior pieces
+  (shelves, marble checker, carpet terrain) though no map uses them now: about 150 tiles to free if Veil needs them.
+- Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
+  grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
+  opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
+  (25,22); Index keeper's lamp (4,15); Pulping Room chests (4,12), (17,12); Lost Works chest (4,10).
+- Not done: the builder's octagon start (branch wip-archive-octagon) was used for ideas only, not merged. Open: the
+  Reading Room parquet reads as horizontal boards, mirrored floor cells under copied lamps can show a 1-px parquet
+  seam, the rooms are symmetric (props break it up), and dark rooms show the floor dimmed outside the lantern.
+- Shots: project files milestones/art-archive/ (capture script there).
 
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble).
@@ -665,8 +704,7 @@ chapter's enemies are hand-composed when that chapter is built).
 ## Known weaknesses
 - Chapter 4, not yet reviewed: Veil's roofscape is large and plain in the
   corners; the gallery and the Index are sparse; the reading tables are one
-  cell; the Proctor and Ambry face left-ish with small faces; side-room openings in the archive have a plain cut
-  in the wall.
+  cell; the Proctor and Ambry face left-ish with small faces.
 - Length: the scripted run of Chapters 1-4 is about 18 minutes of play with
   all text skipped (play time counts only field time; battles are not counted). Real players read and explore, but the game is still far
   under the 8-15 hour target; later chapters and optional content must carry

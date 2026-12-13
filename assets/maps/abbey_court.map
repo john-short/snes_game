@@ -36,42 +36,106 @@ legend:
   0 arch
   1 flag
   2 flag2
-  3 silt
-  4 flag3
-  5 flag_wet
-  6 pillar_0_0
-  7 rubble
-  8 column_0_0
-  9 column_1_0
-  a column_2_0
-  b block
-  c pillar_0_1
-  d garden
-  e puddle
-  f urn
-  g shells
-  h weeds
-  i brazier
-  j net
-  k totem
-  l tent_0_0
-  m tent_1_0
-  n tent_2_0
-  o rack
-  p kelp
-  q tent_0_1
-  r tent_1_1
-  s tent_2_1
-  t driftwood
-  u fire
-  v barrel
-  w crate
-  x skiff_0_0
-  y skiff_1_0
-  z skiff_2_0
-  A skiff_0_1
-  B skiff_1_1
-  C skiff_2_1
+  3 garden_bed_0_0
+  4 garden_bed_1_0
+  5 garden_bed_2_0
+  6 garden_bed_3_0
+  7 garden_bed_4_0
+  8 garden_bed_5_0
+  9 garden_bed_6_0
+  a garden_bed_7_0
+  b flag3
+  c drift_b_0_0
+  d drift_b_1_0
+  e drift_b_2_0
+  f pillar_0_0
+  g garden_bed_0_1
+  h garden_bed_1_1
+  i garden_bed_2_1
+  j garden_bed_3_1
+  k garden_bed_4_1
+  l garden_bed_5_1
+  m garden_bed_6_1
+  n garden_bed_7_1
+  o rubble
+  p column_0_0
+  q column_1_0
+  r column_2_0
+  s block
+  t pillar_0_1
+  u garden_bed_0_2
+  v garden_bed_1_2
+  w garden_bed_2_2
+  x garden_bed_3_2
+  y garden_bed_4_2
+  z garden_bed_5_2
+  A garden_bed_6_2
+  B garden_bed_7_2
+  C drift_b_0_2
+  D drift_b_1_2
+  E drift_b_2_2
+  F flag_wet
+  G garden_bed_0_3
+  H garden_bed_1_3
+  I garden_bed_2_3
+  J urn
+  K garden_bed_4_3
+  L garden_bed_5_3
+  M garden_bed_6_3
+  N garden_bed_7_3
+  O drift_b_0_3
+  P drift_b_1_3
+  Q drift_b_2_3
+  R garden_bed_0_4
+  S garden_bed_1_4
+  T garden_bed_2_4
+  U garden_bed_3_4
+  V garden_bed_4_4
+  W garden_bed_5_4
+  X garden_bed_6_4
+  Y garden_bed_7_4
+  Z drift_a_0_0
+  ¡ drift_a_1_0
+  ¢ drift_a_2_0
+  £ drift_a_3_0
+  ¤ drift_a_4_0
+  ¥ drift_a_0_1
+  ¦ drift_a_1_1
+  § puddle
+  ¨ drift_a_3_1
+  © drift_a_4_1
+  ª drift_a_0_2
+  « drift_a_1_2
+  ¬ drift_a_2_2
+  ® drift_a_4_2
+  ¯ weeds
+  ° shells
+  ± brazier
+  ² drift_a_2_1
+  ³ drift_b_0_1
+  ´ drift_b_1_1
+  µ drift_b_2_1
+  ¶ net
+  · drift_a_3_2
+  ¸ totem
+  ¹ tent_0_0
+  º tent_1_0
+  » tent_2_0
+  ¼ rack
+  ½ kelp
+  ¾ tent_0_1
+  ¿ tent_1_1
+  À tent_2_1
+  Á driftwood
+  Â fire
+  Ã barrel
+  Ä crate
+  Å skiff_0_0
+  Æ skiff_1_0
+  Ç skiff_2_0
+  È skiff_0_1
+  É skiff_1_1
+  Ê skiff_2_1
 map:
   ...,...,.,,....,..,....,....,,..,,.,,,.,
   ,.,:;!..,,,,,,..,.,..,,,..,,,..,.,...,..
@@ -85,32 +149,32 @@ map:
   ????????????????????????????????????????
   \\\\|\\-\\\_\\\~\\\^<\\\~\\\_\\\-\\>\\\\
   \\\\(\\)\\\[\\\]\\\{}\\\]\\\[\\\)\\0\\\\
-  \\123112242121212111122224114122514312\\
-  \\3333625252252261111216424122789ab333\\
-  \\3333cdddddddddc411111c33333333133333\\
-  \\33333ddddddddd1111111233e33333133333\\
-  \\24242ddddfdddd1211121133333333133333\\
-  \\14125ddddddddd1421121133333e33113331\\
-  \\12141ddddddddd21111211333e3333112112\\
-  \\11141ddddddddd1421122133333333251152\\
-  \\4521b111211111521111125g12114h2b2121\\
-  \\1i122111112g111711h22111333g312111i1\\
-  \\\\\\15j22h3331124111711g373333521\\\\\
-  \\\\\\22412233735121121112333321211\\\\\
-  \\\\\\15e22433322k21121k212121e2111\\\\\
-  \\33312111222511251112121111412lmn1132\\
-  \\3331221o51252242411421p125252qrs1333\\
-  \\333lmn214522p21t11u22112111212525333\\
-  \\232qrs125121145411111t11254111113333\\
-  \\111111122541111121111425221211114o33\\
-  \\21125141214444111112214lmn1514525333\\
-  \\5v1114211lmn45422114122qrs1151222521\\
-  \\1ww333333qrs21122111211121412xyz5122\\
-  \\43333333312212k11111222127133ABC1421\\
-  \\2h33h3h331g4p1121h14e127433j333333t2\\
-  \\12213311p5112151511112512g1333331222\\
-  \\\\\\\\\\\\\\\\\\5122\\\\\\\\\\\\\\\\\\
-  \\\\\\\\\\\\\\\\\\1421\\\\\\\\\\\\\\\\\\
+  \\1221123456789a211112222b11b122cde112\\
+  \\1111f2ghijklmnf111121fb2b122opqrs221\\
+  \\1b11tbuvwxyzABtb11111t12b21112CDE221\\
+  \\12212FGHIJKLMN111111121211F111OPQ222\\
+  \\2b2b21RSTUVWXY12111211Z¡¢£¤22b11bb12\\
+  \\1b12F1F2121b111b211211¥¦§¨©§12112bF1\\
+  \\121b1111b2bF1121111211ª«¬§®211112112\\
+  \\111b12121212121b211221211122222F11F2\\
+  \\bF21s111¯1Z¡¢£¤21°1112cde21ob°2s2121\\
+  \\1±12211111¥°²¨©11112¯1³´µ222212111±1\\
+  \\\\\\1F¶222ª«¬·®2b11111CDE11¯1¯F¯1\\\\\
+  \\\\\\22b1°211b2F121°211OPQF2121211\\\\\
+  \\\\\\1F§22b1F122¸21121¸212121§2111\\\\\
+  \\b2F12111222F112F1112121111b12¹º»1122\\
+  \\1221221¼F12F22b2b11b21½12F2F2¾¿À1111\\
+  \\122¹º»21bF22½21Á11Â22112111212F2F212\\
+  \\2b2¾¿À12F1211bFb11111Á112Fb11111121F\\
+  \\111111122Fb1111121111b2F22121111b¼12\\
+  \\2112F1b121bbbb11111221b¹º»1F1bF2F1bb\\
+  \\FÃ111b211¹º»bFb2211b122¾¿À11F1222F21\\
+  \\1ÄÄ¡¢£¤22¾¿À21122111211121Z¡¢ÅÆÇF122\\
+  \\bF¥¦²¨©1212212¸11¯1122o1o2¥¦²ÈÉÊ1b21\\
+  \\21ª«¬·®121¯b½112111b§121b1ª¶¬·®112Á2\\
+  \\12211111½F1121F1F°1112F12°11211F1222\\
+  \\\\\\\\\\\\\\\\\\F122\\\\\\\\\\\\\\\\\\
+  \\\\\\\\\\\\\\\\\\1b21\\\\\\\\\\\\\\\\\\
 npcs:
   20 25 sallow down still c_sallow
   14 31 wren down still c_wren

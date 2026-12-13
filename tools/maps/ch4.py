@@ -5,12 +5,13 @@ Archive Tower (the Stacks, the Reading Room, the Orrery Gallery, the Index).
 
 Run: python3 tools/maps/ch4.py   (writes assets/maps/*.map; build.py runs it)
 """
+import json
 import os
 import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, pic, room  # noqa: E402
+from mapkit import Map, pic, room, ROOT  # noqa: E402
 
 PAVES = ('pave',) * 6 + ('pave2',) * 3 + ('pave3',)
 MARBLES = ('marble',) * 5 + ('marble2',)
@@ -219,33 +220,43 @@ def study():
     m.write()
 
 
+ROOMS_JSON = os.path.join(ROOT, 'build', 'gfx', 'archive_rooms.json')
+TERRAZZO = ('marble',) * 4 + ('marble2', 'marble3')
+
+
+def shell(m, room):
+    """Lay a painted Archive room (tools/art/ts_archive.py): its curved walls,
+    stacks and inlays are cells <room>_<x>_<y>; the rest is plain floor
+    ('f', or 'g' mirrored) or wall mass ('m')."""
+    data = json.load(open(ROOMS_JSON))
+    fl = data[room + ':floor']
+    for y, row in enumerate(data[room]):
+        for x, ch in enumerate(row):
+            m.set(x, y, {'f': fl, 'g': fl + '~h', 'm': 'void'}.get(ch, f'{room}_{x}_{y}'))
+    if fl == 'marble':
+        vary(m, len(room), TERRAZZO, ('marble',))
+
+
+def props(m, items):
+    for (x, y, t) in items:
+        m.set(x, y, t)
+
+
 def stacks():
-    rnd = random.Random(42)
-    m = Map('archive_1', 'veil', 32, 32, 'stone', music='SONG_ARCHIVE', encounters='archive', flags='encall',
+    """The Stacks: a round hall, curved stacks in two rings round a compass rose."""
+    m = Map('archive_1', 'archive', 32, 32, 'void', music='SONG_ARCHIVE', encounters='archive', flags='encall',
             title='The Stacks')
-    m.rect(2, 3, 28, 27, 'marble')
-    vary(m, 7, MARBLES, ('marble',))
-    for x in range(2, 30):                             # bookcases all along the north wall
-        face(m, x, 2, rnd.choice(('shelf', 'shelf', 'shelf_b', 'shelf_l')))
-    face(m, 15, 2, 'chart')
-    # the stacks: runs of cases with staggered gaps (a maze of aisles)
-    for (y, runs) in ((6, ((3, 9), (14, 6), (22, 7))), (10, ((5, 8), (16, 11))),
-                      (14, ((3, 6), (12, 9), (24, 5))), (18, ((6, 10), (19, 8))),
-                      (22, ((3, 7), (13, 6), (22, 7)))):
-        for (x, w) in runs:
-            shelves(m, rnd, x, y, w)
+    shell(m, 'archive_1')
     m.set(15, 3, 'stairs_up')
     m.warp(15, 3, 'archive_2', 15, 22, 'up')
     m.set(16, 29, 'stairs_dn')
     m.warp(16, 29, 'veil_study', STUDY_STAIR[0], STUDY_STAIR[1] + 1, 'down')
-    for (x, y, t) in ((4, 27, 'cart'), (27, 26, 'bookpile'), (5, 9, 'papers'), (25, 12, 'ink'), (9, 17, 'papers'),
-                      (21, 21, 'bookpile'), (28, 4, 'rlamp'), (3, 4, 'rlamp'), (13, 26, 'rtable'), (19, 26, 'rtable'),
-                      (12, 27, 'chair'), (20, 27, 'chair'), (29, 17, 'globe')):
-        m.set(x, y, t)
-    m.rect(30, 11, 2, 2, 'marble')                     # east: through to the pulping room
+    props(m, ((5, 26, 'cart'), (26, 25, 'bookpile'), (4, 9, 'papers'), (24, 13, 'ink'), (9, 14, 'papers'),
+              (22, 23, 'bookpile'), (7, 4, 'rlamp'), (24, 4, 'rlamp'), (13, 26, 'rtable'), (19, 26, 'rtable'),
+              (12, 27, 'chair'), (20, 27, 'chair'), (28, 16, 'globe'), (3, 20, 'globe'), (11, 22, 'bookpile')))
     for y in (11, 12):
         m.warp(31, y, 'archive_pulp', 1, y - 4, 'right')
-    m.npc(27, 28, 'lantern', 'down', 'still', 'a_shrine')              # 1
+    m.npc(24, 27, 'lantern', 'down', 'still', 'a_shrine')              # 1
     m.chest(3, 12, 'strong_tonic', 2)
     m.chest(28, 9, 'oil_cask')
     m.chest(18, 16, 'smelling_salts', 2)
@@ -256,81 +267,63 @@ def stacks():
 
 
 def reading_room():
-    rnd = random.Random(43)
-    m = Map('archive_2', 'veil', 30, 26, 'stone', music='SONG_ARCHIVE', encounters='archive', flags='encall',
+    """The Reading Room: parquet, an oval rug ringed by reading tables, the
+    four readers' lamps on its four sides, lit windows in the north wall."""
+    m = Map('archive_2', 'archive_read', 30, 26, 'void', music='SONG_ARCHIVE', encounters='archive', flags='encall',
             title='The Reading Room')
-    m.rect(2, 3, 26, 21, 'parquet')
-    m.rect(8, 8, 14, 10, 'carpet')
-    for x in range(2, 28):
-        face(m, x, 2, 'window_lit' if x in (7, 12, 17, 22) else rnd.choice(('shelf', 'shelf_b', 'shelf_l')))
-    face(m, 3, 2, 'chart')
-    # reading tables on the carpet
-    for (x, y) in ((10, 10), (13, 10), (16, 10), (19, 10), (10, 14), (13, 14), (16, 14), (19, 14)):
+    shell(m, 'archive_2')
+    for (x, y) in ((10, 11), (13, 10), (17, 10), (20, 11), (10, 15), (13, 16), (17, 16), (20, 15)):
         m.set(x, y, 'rtable_p')
-    for (x, y) in ((10, 11), (16, 11), (13, 15), (19, 15)):
+    for (x, y) in ((13, 11), (17, 11), (13, 15), (17, 15)):
         m.set(x, y, 'chair')
     # the four readers' lamps: north, east, south, west (unlit; the puzzle lights them)
     for (x, y) in ((14, 6), (25, 13), (14, 20), (4, 13)):
         m.set(x, y, 'rlamp_out')
-    m.set(2, 23, 'rlamp_out')                          # reference: an unlit lamp (copytile source)
-    m.set(27, 23, 'rlamp')                             # reference: a lit lamp (copytile source)
+    m.set(6, 21, 'rlamp_out')                          # never lit: the copytile source of an unlit lamp
     m.sign(14, 6, 'r_lamp_n'); m.sign(25, 13, 'r_lamp_e'); m.sign(14, 20, 'r_lamp_s'); m.sign(4, 13, 'r_lamp_w')
-    m.set(15, 4, 'rlamp')
+    m.set(15, 4, 'rlamp')                              # the desk lamp: the copytile source of a lit lamp
     m.set(14, 4, 'desk')
     m.sign(14, 4, 'r_rules'); m.sign(14, 3, 'r_rules')
     # the way up: a stair behind an iron grille (north-east)
-    m.set(26, 3, 'stairs_up')
-    m.set(26, 4, 'grille')
-    m.sign(26, 4, 'r_grille')
-    m.warp(26, 3, 'archive_3', 26, 3, 'down')
+    m.set(22, 3, 'stairs_up')
+    m.set(22, 4, 'grille')
+    m.sign(22, 4, 'r_grille')
+    m.warp(22, 3, 'archive_3', 22, 3, 'down')
     m.set(15, 23, 'stairs_dn')
     m.warp(15, 23, 'archive_1', 15, 4, 'down')
-    for (x, y, t) in ((3, 4, 'bookpile_p'), (24, 4, 'cart'), (3, 19, 'globe'), (25, 18, 'bookpile_p'), (6, 22, 'cart')):
-        m.set(x, y, t)
-    m.npc(4, 21, 'lantern', 'down', 'still', 'a_shrine')               # 1
-    m.chest(25, 21, 'strong_tonic', 2)
+    props(m, ((6, 4, 'bookpile_p'), (24, 5, 'cart'), (3, 18, 'globe'), (25, 18, 'bookpile_p'), (9, 21, 'cart')))
+    m.npc(4, 20, 'lantern', 'down', 'still', 'a_shrine')               # 1
+    m.chest(25, 20, 'strong_tonic', 2)
     m.chest(8, 4, 'archivist_rod')
     m.init = 'r_init'
     m.write()
 
 
 def gallery():
-    rnd = random.Random(44)
-    m = Map('archive_3', 'veil', 30, 28, 'stone', music='SONG_ARCHIVE', encounters='archive_hi', flags='encall',
+    """The Orrery Gallery: the orrery on a round dais in a brass ring, curved
+    cases on the diagonals, the six labelled cases in the north wall."""
+    m = Map('archive_3', 'archive_hi', 30, 28, 'void', music='SONG_ARCHIVE', encounters='archive_hi', flags='encall',
             title='The Orrery Gallery')
-    m.rect(2, 3, 26, 24, 'marble')
-    vary(m, 8, MARBLES, ('marble',))
-    for x in range(2, 28):
-        face(m, x, 2, rnd.choice(('shelf', 'shelf_b')))
-    for x in (6, 23):
-        face(m, x, 2, 'chart')
-    # the six labelled cases of the north wall (only one hides a door)
-    for k, x in enumerate((9, 11, 13, 16, 18, 20)):
-        face(m, x, 2, 'shelf')
+    shell(m, 'archive_3')
+    for k, x in enumerate((9, 11, 13, 16, 18, 20)):   # the six labelled cases (only one hides a door)
         m.sign(x, 2, ('ag_case_salt', 'ag_case_stars', 'ag_case_sun', 'ag_case_moon', 'ag_case_tide', 'ag_case_storm')[k])
-    face(m, 26, 2, 'arch_in')                          # the way back down (also the Moon door's copytile source)
-    m.warp(26, 2, 'archive_2', 26, 4, 'down')
+    face(m, 22, 2, 'arch_in')                          # the way back down (also the Moon door's copytile source)
+    m.warp(22, 2, 'archive_2', 22, 4, 'down')
     m.warp(16, 2, 'archive_top', 11, 17, 'up')         # behind the Moon case
     pic(m, 'orrery', 14, 11)
     m.sign(14, 13, 'ag_orrery'); m.sign(15, 13, 'ag_orrery')
-    # catalogue cabinets standing in the gallery
     for (x, y, s) in ((5, 16, 'ag_cards_a'), (14, 19, 'ag_cards_b'), (24, 16, 'ag_cards_c')):
         m.set(x, y - 1, 'cards2'); m.set(x, y, 'cards')
         m.set(x + 1, y - 1, 'cards2'); m.set(x + 1, y, 'cards')
         m.sign(x, y, s); m.sign(x + 1, y, s)
-    for (y, runs) in ((7, ((3, 4), (23, 4))), (21, ((3, 6), (21, 6))), (12, ((3, 3), (24, 3)))):
-        for (x, w) in runs:
-            shelves(m, rnd, x, y, w)
-    for (x, y, t) in ((8, 12, 'rlamp'), (21, 12, 'rlamp'), (11, 24, 'papers'), (19, 6, 'ink'), (26, 25, 'gearpile'),
-                      (9, 5, 'bookpile'), (27, 11, 'cart'), (12, 16, 'globe'), (17, 16, 'globe'),
-                      (10, 9, 'rtable'), (19, 9, 'rtable'), (10, 10, 'chair'), (19, 10, 'chair'),
-                      (8, 18, 'cart'), (21, 18, 'bookpile'), (13, 24, 'rlamp'), (16, 24, 'rlamp')):
-        m.set(x, y, t)
-    m.rect(28, 18, 2, 2, 'marble')                     # east: the Lost Works
+    props(m, ((8, 12, 'rlamp'), (21, 12, 'rlamp'), (11, 24, 'papers'), (19, 4, 'ink'), (24, 24, 'gearpile'),
+              (7, 4, 'bookpile'), (27, 11, 'cart'), (11, 14, 'globe'), (18, 14, 'globe'),
+              (10, 9, 'rtable'), (19, 9, 'rtable'), (10, 10, 'chair'), (19, 10, 'chair'),
+              (4, 21, 'cart'), (25, 20, 'bookpile'), (13, 24, 'rlamp'), (16, 24, 'rlamp')))
     for y in (18, 19):
         m.warp(29, y, 'archive_lost', 1, y - 12, 'right')
-    m.npc(26, 23, 'lantern', 'down', 'still', 'a_shrine')              # 1
-    m.chest(27, 5, 'oil_cask', 2)
+    m.npc(25, 22, 'lantern', 'down', 'still', 'a_shrine')              # 1
+    m.chest(24, 4, 'oil_cask', 2)
     m.chest(2, 11, 'lumen_robe')
     m.chest(17, 25, 'storm_jar', 2)
     m.init = 'ag_init'
@@ -338,22 +331,17 @@ def gallery():
 
 
 def index_room():
-    rnd = random.Random(45)
-    m = Map('archive_top', 'veil', 24, 20, 'stone', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
+    """The Index: the Engine's gear works all round the wall, brass rings in the floor."""
+    m = Map('archive_top', 'archive_hi', 24, 20, 'void', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
             title='The Index')
-    m.rect(2, 3, 20, 16, 'marble')
-    for x in range(2, 22):
-        face(m, x, 2, 'gears_lit' if x % 4 == 1 else 'gears')
+    shell(m, 'archive_top')
     pic(m, 'ledger', 11, 4)
     m.sign(11, 5, 'x_ledger'); m.sign(12, 5, 'x_ledger')
-    for (x, y) in ((4, 8), (19, 8)):
-        shelves(m, rnd, x, y, 1)
-    for (x, y, t) in ((5, 14, 'gearpile'), (18, 13, 'gearpile'), (8, 10, 'papers'), (15, 11, 'papers'),
-                      (3, 4, 'cards2'), (3, 5, 'cards'), (20, 4, 'cards2'), (20, 5, 'cards'), (16, 16, 'ink')):
-        m.set(x, y, t)
+    props(m, ((6, 17, 'gearpile'), (18, 9, 'gearpile'), (8, 9, 'papers'), (15, 10, 'papers'),
+              (6, 3, 'cards2'), (6, 4, 'cards'), (17, 3, 'cards2'), (17, 4, 'cards'), (14, 15, 'ink')))
     m.set(11, 18, 'stairs_dn')
     m.warp(11, 18, 'archive_3', 16, 3, 'down')
-    m.npc(3, 16, 'lantern', 'down', 'still', 'a_shrine')               # 1
+    m.npc(4, 15, 'lantern', 'down', 'still', 'a_shrine')               # 1
     for x in range(2, 22):
         m.trigger(x, 12, 'x_engine', 'unless ENGINE_DEAD')
     m.write()
@@ -452,52 +440,41 @@ def pilgrim_road():
 
 def pulping_room():
     """Off the Stacks: where the Proctors feed condemned books to the pulping
-    engine. The condemnation ledger is guarded by what the ink became."""
-    rnd = random.Random(46)
-    m = Map('archive_pulp', 'veil', 22, 16, 'stone', music='SONG_ARCHIVE', encounters='archive', flags='encall',
+    engine (its works fill the middle of the north wall). The condemnation
+    ledger is guarded by what the ink became."""
+    m = Map('archive_pulp', 'archive', 22, 16, 'void', music='SONG_ARCHIVE', encounters='archive', flags='encall',
             title='The Pulping Room')
-    m.rect(2, 3, 18, 11, 'marble')
-    vary(m, 9, MARBLES, ('marble',))
-    m.rect(0, 7, 2, 2, 'marble')
-    for x in range(2, 20):
-        face(m, x, 2, 'gears_lit' if x in (8, 9, 12, 13) else ('gears' if 7 <= x <= 14 else 'shelf_b'))
+    shell(m, 'archive_pulp')
     m.sign(10, 2, 'ap_engine'); m.sign(11, 2, 'ap_engine')
     m.set(10, 6, 'desk'); m.sign(10, 6, 'ap_ledger'); m.sign(10, 5, 'ap_ledger')   # desks are COUNTERs: talk reaches past them
     m.set(11, 6, 'rlamp')
-    for (x, y, t) in ((4, 4, 'bookpile'), (5, 4, 'bookpile'), (16, 4, 'cart'), (7, 10, 'papers'), (14, 9, 'ink'),
-                      (4, 11, 'cart'), (17, 10, 'bookpile'), (12, 12, 'papers'), (8, 4, 'gearpile'), (13, 4, 'gearpile'),
-                      (6, 8, 'bookpile'), (7, 8, 'bookpile'), (14, 7, 'cart'), (15, 11, 'bookpile'), (3, 6, 'bookpile'),
-                      (17, 7, 'ink'), (9, 11, 'cart'), (5, 9, 'papers'), (16, 8, 'bookpile')):
-        m.set(x, y, t)
+    props(m, ((4, 4, 'bookpile'), (5, 4, 'bookpile'), (16, 4, 'cart'), (7, 9, 'papers'), (14, 8, 'ink'),
+              (6, 12, 'cart'), (16, 10, 'bookpile'), (12, 12, 'papers'), (8, 4, 'gearpile'), (13, 4, 'gearpile'),
+              (6, 8, 'bookpile'), (7, 8, 'bookpile'), (14, 6, 'cart'), (15, 12, 'bookpile'), (3, 6, 'bookpile'),
+              (17, 7, 'ink'), (9, 11, 'cart'), (5, 10, 'papers'), (16, 8, 'bookpile')))
     for y in (7, 8):
         m.warp(0, y, 'archive_1', 29, y + 4, 'left')
     m.npc(5, 6, 'lantern', 'down', 'still', 'a_shrine')                # 1: a lamp by the door
     m.chest(18, 5, 'prism_staff')
-    m.chest(3, 12, 'oil_cask', 2)
-    m.chest(18, 12, 'starwater')
+    m.chest(4, 12, 'oil_cask', 2)
+    m.chest(17, 12, 'starwater')
     m.write()
 
 
 def lost_works():
     """Off the Orrery Gallery: the Lost Works, where the Archive keeps the
     books it may not lend. Hob worked here, two nights ago, and left a letter."""
-    rnd = random.Random(47)
-    m = Map('archive_lost', 'veil', 20, 14, 'stone', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
+    m = Map('archive_lost', 'archive_read', 20, 14, 'void', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
             title='The Lost Works')
-    m.rect(2, 3, 16, 9, 'parquet')
-    m.rect(5, 6, 10, 4, 'carpet')
-    m.rect(0, 6, 2, 2, 'parquet')
-    for x in range(2, 18):
-        face(m, x, 2, 'chart' if x in (5, 14) else rnd.choice(('shelf', 'shelf_l', 'shelf_b')))
+    shell(m, 'archive_lost')
     m.set(10, 5, 'desk'); m.sign(10, 5, 'al_letter'); m.sign(10, 4, 'al_letter')
     m.set(11, 5, 'rlamp'); m.sign(11, 5, 'al_lamp')
     m.set(9, 5, 'bookpile_p')
-    for (x, y, t) in ((3, 4, 'cart'), (16, 4, 'globe'), (6, 10, 'papers'), (15, 10, 'bookpile_p'), (13, 8, 'chair')):
-        m.set(x, y, t)
+    props(m, ((5, 4, 'cart'), (15, 4, 'globe'), (6, 10, 'papers'), (14, 10, 'bookpile_p'), (13, 8, 'chair')))
     for y in (6, 7):
         m.warp(0, y, 'archive_3', 27, y + 12, 'left')
     m.chest(16, 9, 'keeper_blade')
-    m.chest(3, 10, 'storm_jar', 2)
+    m.chest(4, 10, 'storm_jar', 2)
     m.write()
 
 

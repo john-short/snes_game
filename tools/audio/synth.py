@@ -231,20 +231,38 @@ def formant_vowel(note, formants, L_target=1024):
     return normalize(x), L
 
 
+def loop_fit(period, lo, hi, kmin=1, tol=1.0):
+    """A loop length L (a multiple of 16 samples, lo..hi) holding a whole number
+    of periods k. The loop's repeat rate sets the pitch (k * rate / L), so the
+    error is measured in cents, not in samples: 0.1 period off over 3 periods is
+    +-50 cents (the owner heard the pizzicato, timpani and marimba out of tune;
+    tools/audio/tuning.py). Takes the shortest L within `tol` cents, else the
+    best. Returns (L, k)."""
+    best = None
+    lo = max(16, lo // 16 * 16)
+    for L in range(lo, max(lo, hi) + 1, 16):
+        k = round(L / period)
+        if k < kmin:
+            continue
+        c = abs(1200 * math.log2(k * period / L))
+        if c <= tol:
+            return L, k
+        if best is None or c < best[2]:
+            best = (L, k, c)
+    return best[0], best[1]
+
+
 def tail_loop(x, period, L_target=512, exact=False):
     """Loop the end of a decaying one-shot so it can ring on under the ADSR
     sustain-rate fade instead of stopping dead (audio review C2). The loop is a
     whole number of periods, a multiple of 16 samples, and cross-faded into the
     stretch just before it, so the seam is continuous. Returns (x, loop_start)."""
     x = np.asarray(x, dtype=np.float64)
-    best = None
-    lo, hi = (L_target, L_target) if exact else (max(64, L_target // 2) // 16 * 16, L_target * 2)
-    for L in range(lo, hi + 1, 16):
-        k = max(1, round(L / period))
-        err = abs(L - k * period) / period
-        if best is None or err < best[1] - 1e-9:
-            best = (L, err)
-    L = best[0]
+    N = len(x) // 16 * 16
+    if exact:
+        L = L_target
+    else:
+        L, _ = loop_fit(period, max(64, L_target // 2) // 16 * 16, (N - 16) // 2)
     N = len(x) // 16 * 16
     assert N >= 2 * L + 16, 'one-shot too short for its tail loop'
     x = x[:N]
@@ -291,17 +309,13 @@ def wave(note, L_target, att_n, amp_fn, detunes=((0, 1.0),), fmax=14000, seed=1,
     amplitude over sample times t (scalar or array) and must be constant from
     t >= att_n on, so the loop [att_n, att_n + L) is exactly periodic.
     `detunes` = (cycles offset, gain) components: offsets beat slowly (chorus).
-    Returns (float samples, loop_start, L)."""
+    Returns (float samples, loop_start, L).
+    Detune with care: a component dc cycles off in a loop of k periods is
+    1200*log2(1 + dc/k) cents off, and loops hold only 7-20 periods, so dc=1 is
+    a whole semitone, not a chorus (the choir, pad and accordion were clusters
+    of notes 1-3 semitones apart until the owner heard it; none use it now)."""
     f = note_freq(note)
-    best = None
-    for L in range(max(64, L_target * 3 // 4) // 16 * 16, L_target * 5 // 4 + 1, 16):
-        k = round(f * L / SR)
-        if k < 2:
-            continue
-        cents = abs(1200 * math.log2(SR * k / L / f))
-        if best is None or cents < best[2]:
-            best = (L, k, cents)
-    L, k, _ = best
+    L, k = loop_fit(SR / f, max(64, L_target * 3 // 4) // 16 * 16, L_target * 2, kmin=2)
     att_n = (att_n + 15) // 16 * 16
     n = att_n + L
     t = np.arange(n)
@@ -383,12 +397,12 @@ def build_instruments():
     att = 512
     x, st, L = wave(60, 512, att, lambda h, t: (1.0 / h) if h % 2 else 0.08 * (1 - ramp(t, att)) / h, seed=16)
     sustained('square', x, st, 60, a=15, d=7, sl=6, sr=0)
-    # 7 choir 'ah': formants, three detuned voices, breathy onset
+    # 7 choir 'ah': formants, breathy onset (no in-loop detune: see wave())
     def choir_amp(h, t, f0=note_freq(57)):
         fh = h * f0
         a = sum(g / (1 + ((fh - fc) / bw) ** 2) for fc, bw, g in ((700, 130, 1.0), (1220, 140, 0.5), (2600, 220, 0.3), (3300, 300, 0.12)))
         return a * (0.4 + 0.6 * ramp(t, 2000))
-    x, st, L = wave(57, 2048, 2000, choir_amp, detunes=((0, 1.0), (1, 0.6), (-1, 0.6)), fmax=6000, seed=17)
+    x, st, L = wave(57, 2048, 2000, choir_amp, fmax=6000, seed=17)
     x[:st] += att_noise(1500, st, 0.03, 1500, 6000, 27, 0.08)
     sustained('choir', x, st, 57, a=10, d=7, sl=7, sr=0)
     # 8 brass: "blat" attack, the spectrum opens up over ~60 ms
@@ -456,8 +470,8 @@ def build_instruments():
                     detunes=((0, 1.0), (1, 0.6)), fmax=9000, seed=21)
     x[:st] += att_noise(rise, st, 0.02, 800, 5000, 31, 0.1)
     sustained('cello', x, st, 45, a=11, d=7, sl=7, sr=0)
-    # 20 pad: warm, slow, light chorus (audio review r3 m2: detune 0.8/0.6 beat 12.7 dB at 12 Hz)
-    x, st, L = wave(57, 2048, 0, lambda h, t: 1.0 / h ** 1.9 if h <= 8 else 0, detunes=((0, 1.0), (1, 0.3), (-2, 0.2)), seed=22)
+    # 20 pad: warm and slow (its 'chorus' was a note 150 cents sharp and one 300 flat)
+    x, st, L = wave(57, 2048, 0, lambda h, t: 1.0 / h ** 1.9 if h <= 8 else 0, seed=22)
     sustained('pad', x, st, 57, a=8, d=7, sl=7, sr=0)
     # 21 marimba: wooden bar, native C5
     n = 9000
@@ -502,10 +516,11 @@ def build_instruments():
     t = np.arange(n) / SR
     x = lowpass(highpass(noise(n, 37), 3500), 9000) * np.sin(math.pi * np.arange(n) / n) ** 2
     I.append(Instrument('shaker', to_i16(normalize(x) * 0.6), None, 48, div=2, ring=True))
-    # 28 accordion: two reeds a few cents apart (musette)
+    # 28 accordion: reed partials (one reed: a detuned second reed in a loop this
+    # short sat 120 cents off, see wave())
     att = 600
     x, st, L = wave(60, 2048, att, lambda h, t: [1.0, 0.7, 0.75, 0.5, 0.45, 0.3, 0.25, 0.18, 0.12, 0.08][h - 1] * ramp(t, att) if h <= 10 else 0,
-                    detunes=((0, 1.0), (1, 0.85)), seed=26)
+                    seed=26)
     sustained('accordion', x, st, 60, a=14, d=7, sl=7, sr=0)
     return I
 

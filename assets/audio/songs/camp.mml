@@ -5,12 +5,13 @@
 ; the fiddle joins under them), C 8 (a quick fireside dance). ~75 s loop.
 #tempo 96
 #echo 4 40 30 28 1
-#def AG g b > d g d < b
-#def AC c e g > c < g e
-#def AD d f+ a > d < a f+
-#def AF f a > c f c < a
-#def AE e g b > e < b g
-#def AN a > c e a e c <
+; fireside guitar picking: the bass alternates under the treble (signature texture)
+#def AG g > d < b > g < d > b <
+#def AC c > g < e > c < g > e <
+#def AD d > a < f+ > d < a > f+ <
+#def AF f > c < a > f < c > a <
+#def AE e > b < g > e < b > g <
+#def AN a > e < c > a < e > c <
 #ch 1
 @fiddle v62 p12 o5 l8 E1 V24,7,40
 r2.
@@ -24,7 +25,7 @@ v54 e4. g4. | c4. e4. | d4. f+4. | g2. | f4. c4. | e4. g4. | f+4. a4. | d2. |
 v66 g b > d < b g b | f a > c < a f a | g b > d < b g d | f+ a > d < a f+4 |
 g b > d < b g b | a > c f c < a f | e g > c < g e c | d4. f+4. |
 #ch 2
-@harp v54 p5 o3 l8 E1
+@guitar v60 p5 o3 l8 E1
 {AG}
 L
 w49,192 {AG} {AC} {AD} {AG} {AE} {AF} {AG} {AG} {AD} {AC} {AC} {AE} {AG} {AC} {AD} {AG}

@@ -126,7 +126,7 @@ try:
     if not flag('AMBRY_FOUGHT'):
         raise GameOver('the Ambry fight did not happen')
     snap('after ambry')
-    shrine(27, 28)
+    shrine(24, 27)
     # ---- the Pulping Room: the condemnation ledger, and what guards it ----
     warp_to(30, 11, 'archive_pulp', 'right')
     snap('the pulping room')
@@ -134,16 +134,16 @@ try:
     scene(lambda: flag('PULP_FOUGHT'), 160)
     if not flag('PULP_FOUGHT'):
         raise GameOver('the pulping-room fight did not happen')
-    for (x, y, f) in ((18, 6, 'up'), (18, 11, 'down'), (3, 11, 'down')):
+    for (x, y, f) in ((18, 6, 'up'), (17, 11, 'down'), (4, 11, 'down')):
         go(x, y); p.talk_through(f)
     shrine(5, 6)
     warp_to(1, 7, 'archive_1', 'left')
-    shrine(27, 28)
+    shrine(24, 27)
     warp_to(15, 4, 'archive_2', 'up')
     # ---- the Reading Room: east, south, west, north ----
     snap('the reading room')
-    shrine(4, 21)
-    home_at(4, 21)
+    shrine(4, 20)
+    home_at(4, 20)
     for _ in range(4):                                   # a fight can eat a lamp's talk: retry each
         for (x, y, facing, f) in ((24, 13, 'right', 'LAMP_E'), (14, 21, 'up', 'LAMP_S'),
                                   (5, 13, 'left', 'LAMP_W'), (14, 7, 'up', 'GRILLE_OPEN')):
@@ -157,16 +157,16 @@ try:
             break
     if not flag('GRILLE_OPEN'):
         raise GameOver('the reading-room grille did not open')
-    p.open_cells('archive_2', [(26, 4)])
+    p.open_cells('archive_2', [(22, 4)])
     snap('the lamps lit')
-    shrine(4, 21)
+    shrine(4, 20)
     p.home = None
-    go(26, 4)
-    warp_to(26, 4, 'archive_3', 'up')
+    go(22, 4)
+    warp_to(22, 4, 'archive_3', 'up')
     # ---- the Orrery Gallery: the Moon case ----
     snap('the gallery')
-    shrine(26, 23)
-    home_at(26, 23)
+    shrine(25, 22)
+    home_at(25, 22)
     go(14, 14); p.talk_through('up')                     # the orrery
     for (x, y) in ((5, 17), (14, 20), (24, 17)):
         go(x, y); p.talk_through('up')                   # the catalogue
@@ -181,20 +181,20 @@ try:
     if not flag('HOB_LETTER'):
         raise GameOver("Hob's letter was not read")
     snap("hob's letter")
-    for (x, y, f) in ((16, 8, 'down'), (3, 9, 'down')):
+    for (x, y, f) in ((16, 8, 'down'), (4, 9, 'down')):
         go(x, y); p.talk_through(f)
     warp_to(1, 6, 'archive_3', 'left')
-    shrine(26, 23)
+    shrine(25, 22)
     # The Index Engine is close at lv 20; a few more levels keep the run off RNG luck
     # (audio timing changes reshuffle every fight, GOTCHAS "RNG drift").
-    home_at(26, 23)
-    grind((22, 17), (20, 20), (26, 23), 22)
-    shrine(26, 23)
+    home_at(25, 22)
+    grind((22, 17), (20, 20), (25, 22), 22)
+    shrine(25, 22)
     p.home = None
     warp_to(16, 3, 'archive_top', 'up')
     # ---- the Index ----
     snap('the index')
-    shrine(3, 16)
+    shrine(4, 15)
     print(f'before boss: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]} '
           f'tonics {d.r8("inventory", S["ITEM_TONIC"])}+{d.r8("inventory", S["ITEM_STRONG_TONIC"])}')
     go(11, 13)

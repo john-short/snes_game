@@ -59,6 +59,23 @@ def audition_song(insts, outdir):
     return '#title Audition\n#tempo 120\n#slot battle\n#ch 1\n' + '\n'.join(lines) + '\n'
 
 
+TUNE_NOTES = ['o2 c', 'o2 g', 'o3 c', 'o3 g', 'o4 c', 'o4 g', 'o5 c', 'o5 g', 'o6 c', 'o6 g', 'o7 c', 'o7 g']
+
+
+def tuning_song(insts, outdir):
+    """Every instrument plays C2 G2 C3 ... G7 (MML octaves; o4 c = middle C,
+    MIDI 60) as half notes with a quarter rest, at 120 bpm: song_report.py
+    --tune measures each note's pitch in the emulator output."""
+    import json
+    lines = []
+    for ins in insts:
+        lines.append(f'@{ins.name} q8 v100 l4 ' + ' '.join(f'{n}2 r4' for n in TUNE_NOTES))
+    json.dump({'tempo_bpm': 120, 'notes': TUNE_NOTES, 'names': [i.name for i in insts],
+               'native': [i.native for i in insts]},
+              open(os.path.join(outdir, 'tuning.json'), 'w'))
+    return '#title Tuning\n#tempo 120\n#slot battle\n#ch 1\n' + '\n'.join(lines) + '\n'
+
+
 def build(root, outdir):
     os.makedirs(outdir, exist_ok=True)
     insts = synth.instruments()
@@ -114,15 +131,19 @@ def build(root, outdir):
     paths = sorted(glob.glob(os.path.join(root, 'assets', 'audio', 'songs', '*.mml')))
     demo = sfx_demo_song(open(sfx_path).read(), names, outdir) if os.path.exists(sfx_path) else None
     audition = audition_song(insts, outdir)
-    for path in paths + ([None] if demo else []) + ['__audition']:
+    tuning = tuning_song(insts, outdir)
+    for path in paths + ([None] if demo else []) + ['__audition', '__tuning']:
         if path == '__audition':
             name, text = 'audition', audition
+        elif path == '__tuning':
+            name, text = 'tuning', tuning
         elif path is None:
             name, text = 'sfxdemo', demo
         else:
             name = os.path.splitext(os.path.basename(path))[0]
             text = open(path).read()
-        binary, meta = mml.compile_song(text, names, None, name)
+        binary, meta = mml.compile_song(text, names, None, name,
+                                         natives=None if name in ('audition', 'tuning') else [i.native for i in insts])
         open(os.path.join(outdir, f'song_{name}.bin'), 'wb').write(binary)
         songs.append((name, len(binary), meta['slot']))
 
