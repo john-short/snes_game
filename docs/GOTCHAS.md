@@ -162,3 +162,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   the middle carries a mirrored floor.
 - `LS_START` (build.py) drops the player on the cell even if it is solid; pick a floor cell for shots.
 
+- The noise generator at a low clock is a random square wave: every step is a click (song_report counted 34 a
+  minute for a surf bed at n17). Ambience noise sits at n26+ through the echo; crackles use a sample, not noise.
+- A `w` between a note and its `^` tie no longer breaks the tie (mml.py next_is_tie skips it); before, the note was
+  gated and re-keyed at the tie.
+- The resume fade-in is linear in amplitude: 0.4 s sounded like a cut, because the level is within 6 dB after a
+  quarter of it. Fades meant to be heard need 0.6 s or more.

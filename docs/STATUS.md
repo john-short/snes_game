@@ -333,9 +333,13 @@ Fix order steps 1-6 done (re-review requested):
     SOURCES.md and DESIGN 6b give the library's home page.
   - Minors: port/inn tune varied where it followed Korobeiniki for 8 intervals (m1); pad chorus detune lighter
     (m2, was a 12.7 dB beat at 12 Hz); Bellwraith peak -1.4 -> -2.4 dBFS (m4).
-Still open: ambience beds (needs looping SFX), signature textures for the arpeggio-template songs (M8),
-boss/Bellwraith variation (r2 m5), one or two faster field songs (r3 M6), resume fade-in check (r3 m3: the
-driver fades in over about 0.4 s on RESUME; the reviewer heard none).
+- After r3 (open items): the field song's fade-in after a battle worked but rose in about 0.3 s (it reads
+  as a cut); now +2 per 5 ms tick, 0.64 s. Road 72 -> 100 bpm, flats 80 -> 108 bpm with a fiddle lead (flute
+  doubles it), camp led by the fiddle. Signature textures: village guitar strums a jig (bass, chord tones),
+  veil's harp plays the waltz (root, two chord tones), the inn's chords are a music box. Ambience beds from
+  tools/audio/ambience.py: surf in the village, wind on the flats and the road (high-clock noise through the
+  echo), fire crackle in camp (hi-hat sample at random pitches). Wreck lighter (cello/pad down, bells up).
+Still open: signature textures for title and the remaining harp/guitar songs, boss/Bellwraith variation (r2 m5).
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
@@ -346,6 +350,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   slabs, a channel of straight and diagonal runs, a reef wall with bays, islets, sandbars); Brindle harbour (painted
   tide pools `tpool_*`, a round plaza, grass variants made from flips of one texture, so no light/dark checker).
 - Balance: Pilgrim Shade softened (road3 hit far harder in the emulator than balance.py predicts).
+- Balance: Mire Ray attack 0.95 -> 0.85, speed 1.1 -> 1.0 (road5's three-enemy pack wiped a hurt two-member party).
 - Flats review fixes done: 32-px mud blocks in four flips (no 16-px wallpaper), trail as straight and 45-degree runs,
   islet_c and pond_d placed, tapered islet sides with fallen blocks, crazed salt crust, kelp variants.
 - Motion: drifting cloud shadows on the Flats and the pilgrim road (map flag `clouds`, field/light.asm CloudBuild).
@@ -361,7 +366,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - True 2:1 and 1:2 trail runs (`slope_run`, 8 edge cells, mirrored for the other directions); stamps snap to the
   64-px mud grid; pond_a and the wet-sand stamps dropped from the Flats (wet-sand cells mixed palettes and showed as
   grey boxes). Seabed 938/1024 tiles.
-- Still open from flats-r1/r3: kelp jitter, Mawline west-bank bay, more mud tones, stamps from
+- Art review r4 Flats fixes: Mawline banks are two independent polylines of straight runs and 1:2 drifts with their
+  own edge cells (mapkit.river, trench_s1*); the south trail leg is a gentle S of 1:2 runs; kelp beds thin out into
+  lone off-centre tufts (kelp_d/e/f); the islet_a chest sits at the foot. mapc has optional s2out/s1out/dhout corner
+  cases for terrains that supply them.
+- Still open from flats-r1/r3/r4: coast walls are all 45 degrees (needs 1:2 face pieces), one mud colour family (a
+  second 64-px tone costs 64 tiles), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:
@@ -375,9 +385,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   with shaded twins) with random grit, no ordered dither; damp hollows are painted blobs on BG1 (`damp_a/b/c`),
   weed is clumps. The Flooded Hall's lake is a painted S-shaped stamp (`lake`, 13x9) with the plank bridge painted in
   across its narrows (palette 3 slots 5/11 hold driftwood); its chest moved to the shore (24,11). g2_init/g_sluice
-  drain the cut by copying the floor two rows up. Lantern light: soft rim, a static line-dithered ring (see
-  ARCHITECTURE, HDMA ch3). The rock mass's open edges (south rims, sides) have a dark rocky lip with an outline
-  (`rock` soft_quadrants rim, G6). The den is entered through a 3-cell neck that holds the boss trigger (G9).
+  drain the cut by copying the floor two rows up. Lantern light (art r4 G7): three static levels, full light,
+  a dim ring and black beyond, from two HDMA windows and main-screen masking (see ARCHITECTURE, HDMA ch3).
+  Pool stamps count a cell as water from 25% wet (r4 G10: no wading). The rock mass's open edges (south rims, sides) have a dark rocky lip with an outline
+  (`rock` soft_quadrants rim, G6); every rim stair corner (2:1, 1:2, slant meeting a straight) is a
+  full-cell 45-degree chamfer via mapc's optional corner cases (r4 G6). A lone one-cell jog between two straight
+  runs still draws a rounded right-angle step. The den is entered through a 3-cell neck that holds the boss trigger (G9).
   Cave tilesets are at about 810 of 1024 tiles.
 - Parallel branches: gfx-backdrops (battle backdrops).
 - Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space

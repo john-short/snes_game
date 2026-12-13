@@ -749,7 +749,7 @@ FadeTick:
  beq @out
  mov a,master
  clrc
- adc a,#3
+ adc a,#2               ; 128 ticks x 5 ms: the field song fades back in over 0.64 s
  bcc +
  mov a,#$ff
  mov fade_in,#0

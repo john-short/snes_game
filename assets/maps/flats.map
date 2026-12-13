@@ -34,11 +34,11 @@ legend:
   ( staghorn
   ) seafan
   [ coral
-  ] spire
-  { smack_0_0
-  } smack_1_0
-  0 smack_2_0
-  1 anemone
+  ] smack_0_0
+  { smack_1_0
+  } smack_2_0
+  0 anemone
+  1 spire
   2 shells
   3 smack_0_1
   4 smack_1_1
@@ -53,306 +53,317 @@ legend:
   d pond_c_1_0
   e pond_c_2_0
   f pond_c_3_0
-  g trench
-  h salt_a_0_1
-  i salt_a_1_1
-  j salt_a_2_1
-  k salt_a_3_1
-  l salt_a_4_1
-  m salt_a_5_1
-  n pond_c_0_1
-  o pond_c_1_1
-  p pond_c_2_1
-  q pond_c_3_1
-  r salt_a_0_2
-  s salt_a_1_2
-  t salt_a_2_2
-  u salt_a_3_2
-  v salt_a_4_2
-  w salt_a_5_2
-  x pond_c_0_2
-  y pond_c_1_2
-  z pond_c_2_2
-  A pond_c_3_2
-  B boulder
-  C steps2
-  D salt_a_0_3
-  E salt_a_1_3
-  F salt_a_2_3
-  G salt_a_3_3
-  H salt_a_4_3
-  I salt_a_5_3
-  J steps
-  K cave_mouth2
-  L fishbones
-  M trail_s2b~h
-  N trail_s2a~h
-  O trail
-  P post
-  Q cave_mouth
-  R trail_s2d~h
-  S trail_s2c~h
-  T buoy_0_0
-  U trail_s2a
-  V trail_s2b
-  W buoy_0_1
-  X trail_s2c
-  Y trail_s2d
-  Z barrel
-  ¡ trail_s1a
-  ¢ trail_s1c
-  £ islet_a_0_0
-  ¤ islet_a_1_0
-  ¥ islet_a_2_0
-  ¦ islet_a_3_0
-  § islet_a_4_0
-  ¨ islet_a_5_0
-  © islet_a_6_0
+  g salt_a_0_1
+  h salt_a_1_1
+  i salt_a_2_1
+  j salt_a_3_1
+  k salt_a_4_1
+  l salt_a_5_1
+  m pond_c_0_1
+  n pond_c_1_1
+  o pond_c_2_1
+  p pond_c_3_1
+  q salt_a_0_2
+  r salt_a_1_2
+  s salt_a_2_2
+  t salt_a_3_2
+  u salt_a_4_2
+  v salt_a_5_2
+  w pond_c_0_2
+  x pond_c_1_2
+  y pond_c_2_2
+  z pond_c_3_2
+  A boulder
+  B steps2
+  C salt_a_0_3
+  D salt_a_1_3
+  E salt_a_2_3
+  F salt_a_3_3
+  G salt_a_4_3
+  H salt_a_5_3
+  I steps
+  J cave_mouth2
+  K fishbones
+  L trail_s2b~h
+  M trail_s2a~h
+  N trail
+  O post
+  P trench
+  Q trench_s1c
+  R cave_mouth
+  S trench_s1a
+  T trench_s1d
+  U trail_s2d~h
+  V trail_s2c~h
+  W trench_s1b
+  X buoy_0_0
+  Y trail_s2a
+  Z trail_s2b
+  ¡ buoy_0_1
+  ¢ crate
+  £ trail_s2c
+  ¤ trail_s2d
+  ¥ trench_s1c~h
+  ¦ trench_s1a~h
+  § trail_s1c
+  ¨ trench_s1d~h
+  © trench_s1b~h
   ª trail_s1b
   « trail_s1d
-  ¬ islet_b_0_0
-  ® islet_b_1_0
-  ¯ islet_b_2_0
-  ° islet_b_3_0
-  ± islet_b_4_0
-  ² islet_a_0_1
-  ³ islet_a_1_1
-  ´ islet_a_2_1
-  µ islet_a_3_1
-  ¶ islet_a_4_1
-  · islet_a_5_1
-  ¸ islet_a_6_1
-  ¹ islet_b_0_1
-  º islet_b_1_1
-  » islet_b_2_1
-  ¼ islet_b_3_1
-  ½ islet_b_4_1
-  ¾ islet_a_0_2
-  ¿ islet_a_1_2
-  À islet_a_2_2
-  Á islet_a_3_2
-  Â islet_a_4_2
-  Ã islet_a_5_2
-  Ä islet_a_6_2
-  Å islet_b_0_2
-  Æ islet_b_1_2
-  Ç islet_b_2_2
-  È islet_b_3_2
-  É islet_b_4_2
-  Ê islet_a_0_3
-  Ë islet_a_1_3
-  Ì islet_a_2_3
-  Í islet_a_3_3
-  Î islet_a_4_3
-  Ï islet_a_5_3
-  Ð islet_a_6_3
-  Ñ islet_b_0_3
-  Ò islet_b_1_3
-  Ó islet_b_2_3
-  Ô islet_b_3_3
-  Õ islet_b_4_3
-  Ö islet_a_0_4
-  × islet_a_1_4
-  Ø islet_a_2_4
-  Ù islet_a_3_4
-  Ú islet_a_4_4
-  Û islet_a_5_4
-  Ü islet_a_6_4
-  Ý islet_b_0_4
-  Α islet_b_1_4
-  Β islet_b_2_4
-  Γ islet_b_3_4
-  Δ islet_b_4_4
-  Ε islet_a_0_5
-  Ζ islet_a_1_5
-  Η islet_a_2_5
-  Θ islet_a_3_5
-  Ι islet_a_4_5
-  Κ islet_a_5_5
-  Λ islet_a_6_5
-  Μ kelp
-  Ν kelp_c
-  Ξ trail_s1c~h
-  Ο trail_s1a~h
-  Π kelp_b
-  Ρ trail_s1d~h
-  Σ trail_s1b~h
-  Τ pond_d_0_0
-  Υ pond_d_1_0
-  Φ pond_d_2_0
-  Χ pond_d_3_0
-  Ψ pond_d_4_0
-  Ω pond_d_5_0
-  α pond_d_6_0
-  β pond_b_0_0
-  γ pond_b_1_0
-  δ pond_b_2_0
-  ε pond_b_3_0
-  ζ pond_b_4_0
-  η pond_d_0_1
-  θ pond_d_1_1
-  ι pond_d_2_1
-  κ pond_d_3_1
-  λ pond_d_4_1
-  μ pond_d_5_1
-  ν pond_d_6_1
-  ξ pond_b_0_1
-  ο pond_b_1_1
-  π pond_b_2_1
-  ρ pond_b_3_1
-  ς pond_b_4_1
-  σ mcairn
-  τ pond_d_0_2
-  υ pond_d_1_2
-  φ pond_d_2_2
-  χ pond_d_3_2
-  ψ pond_d_4_2
-  ω pond_d_5_2
-  一 pond_d_6_2
-  丁 pond_b_0_2
-  丂 pond_b_1_2
-  七 pond_b_2_2
-  丄 pond_b_3_2
-  丅 pond_b_4_2
-  丆 anchor
-  万 crate
-  丈 pond_d_0_3
-  三 pond_d_1_3
-  上 pond_d_2_3
-  下 pond_d_3_3
-  丌 pond_d_4_3
-  不 pond_d_5_3
-  与 pond_d_6_3
-  丏 pond_b_0_3
-  丐 pond_b_1_3
-  丑 pond_b_2_3
-  丒 pond_b_3_3
-  专 pond_b_4_3
-  且 pond_d_0_4
-  丕 pond_d_1_4
-  世 pond_d_2_4
-  丗 pond_d_3_4
-  丘 pond_d_4_4
-  丙 pond_d_5_4
-  业 pond_d_6_4
-  丛 whale_0_0
-  东 whale_1_0
-  丝 whale_2_0
-  丞 whale_3_0
-  丟 whale_0_1
-  丠 whale_1_1
-  両 whale_2_1
-  丢 whale_3_1
-  丣 whale_0_2
-  两 whale_1_2
-  严 whale_2_2
-  並 whale_3_2
-  丧 islet_c_0_0
-  丨 islet_c_1_0
-  丩 islet_c_2_0
-  个 islet_c_3_0
-  丫 islet_c_4_0
-  丬 islet_c_5_0
-  中 islet_c_0_1
-  丮 islet_c_1_1
-  丯 islet_c_2_1
-  丰 islet_c_3_1
-  丱 islet_c_4_1
-  串 islet_c_5_1
-  丳 islet_c_0_2
-  临 islet_c_1_2
-  丵 islet_c_2_2
-  丶 islet_c_3_2
-  丷 islet_c_4_2
-  丸 islet_c_5_2
-  丹 islet_c_0_3
-  为 islet_c_1_3
-  主 islet_c_2_3
-  丼 islet_c_3_3
-  丽 islet_c_4_3
-  举 islet_c_5_3
-  丿 hulk_0_0
-  乀 hulk_1_0
-  乁 hulk_2_0
-  乂 hulk_3_0
-  乃 hulk_4_0
-  乄 hulk_5_0
-  久 hulk_0_1
-  乆 hulk_1_1
-  乇 hulk_2_1
-  么 hulk_3_1
-  义 hulk_4_1
-  乊 hulk_5_1
-  之 stepstone
-  乌 hulk_0_2
-  乍 hulk_1_2
-  乎 hulk_2_2
-  乏 hulk_3_2
-  乐 hulk_4_2
-  乑 hulk_5_2
-  乒 hulk_0_3
-  乓 hulk_1_3
-  乔 hulk_2_3
-  乕 hulk_3_3
-  乖 hulk_4_3
-  乗 hulk_5_3
+  ¬ islet_a_0_0
+  ® islet_a_1_0
+  ¯ islet_a_2_0
+  ° islet_a_3_0
+  ± islet_a_4_0
+  ² islet_a_5_0
+  ³ islet_a_6_0
+  ´ trail_s1a
+  µ islet_b_0_0
+  ¶ islet_b_1_0
+  · islet_b_2_0
+  ¸ islet_b_3_0
+  ¹ islet_b_4_0
+  º barrel
+  » islet_a_0_1
+  ¼ islet_a_1_1
+  ½ islet_a_2_1
+  ¾ islet_a_3_1
+  ¿ islet_a_4_1
+  À islet_a_5_1
+  Á islet_a_6_1
+  Â islet_b_0_1
+  Ã islet_b_1_1
+  Ä islet_b_2_1
+  Å islet_b_3_1
+  Æ islet_b_4_1
+  Ç islet_a_0_2
+  È islet_a_1_2
+  É islet_a_2_2
+  Ê islet_a_3_2
+  Ë islet_a_4_2
+  Ì islet_a_5_2
+  Í islet_a_6_2
+  Î islet_b_0_2
+  Ï islet_b_1_2
+  Ð islet_b_2_2
+  Ñ islet_b_3_2
+  Ò islet_b_4_2
+  Ó islet_a_0_3
+  Ô islet_a_1_3
+  Õ islet_a_2_3
+  Ö islet_a_3_3
+  × islet_a_4_3
+  Ø islet_a_5_3
+  Ù islet_a_6_3
+  Ú islet_b_0_3
+  Û islet_b_1_3
+  Ü islet_b_2_3
+  Ý islet_b_3_3
+  Α islet_b_4_3
+  Β islet_a_0_4
+  Γ islet_a_1_4
+  Δ islet_a_2_4
+  Ε islet_a_3_4
+  Ζ islet_a_4_4
+  Η islet_a_5_4
+  Θ islet_a_6_4
+  Ι trail_s1c~h
+  Κ trail_s1a~h
+  Λ islet_b_0_4
+  Μ islet_b_1_4
+  Ν islet_b_2_4
+  Ξ islet_b_3_4
+  Ο islet_b_4_4
+  Π islet_a_0_5
+  Ρ islet_a_1_5
+  Σ islet_a_2_5
+  Τ islet_a_3_5
+  Υ islet_a_4_5
+  Φ islet_a_5_5
+  Χ islet_a_6_5
+  Ψ trail_s1d~h
+  Ω trail_s1b~h
+  α kelp_b
+  β kelp_c
+  γ kelp
+  δ pond_d_0_0
+  ε pond_d_1_0
+  ζ pond_d_2_0
+  η pond_d_3_0
+  θ pond_d_4_0
+  ι pond_d_5_0
+  κ pond_d_6_0
+  λ pond_b_0_0
+  μ pond_b_1_0
+  ν pond_b_2_0
+  ξ pond_b_3_0
+  ο pond_b_4_0
+  π pond_d_0_1
+  ρ pond_d_1_1
+  ς pond_d_2_1
+  σ pond_d_3_1
+  τ pond_d_4_1
+  υ pond_d_5_1
+  φ pond_d_6_1
+  χ pond_b_0_1
+  ψ pond_b_1_1
+  ω pond_b_2_1
+  一 pond_b_3_1
+  丁 pond_b_4_1
+  丂 mcairn
+  七 pond_d_0_2
+  丄 pond_d_1_2
+  丅 pond_d_2_2
+  丆 pond_d_3_2
+  万 pond_d_4_2
+  丈 pond_d_5_2
+  三 pond_d_6_2
+  上 pond_b_0_2
+  下 pond_b_1_2
+  丌 pond_b_2_2
+  不 pond_b_3_2
+  与 pond_b_4_2
+  丏 anchor
+  丐 pond_d_0_3
+  丑 pond_d_1_3
+  丒 pond_d_2_3
+  专 pond_d_3_3
+  且 pond_d_4_3
+  丕 pond_d_5_3
+  世 pond_d_6_3
+  丗 pond_b_0_3
+  丘 pond_b_1_3
+  丙 pond_b_2_3
+  业 pond_b_3_3
+  丛 pond_b_4_3
+  东 pond_d_0_4
+  丝 pond_d_1_4
+  丞 pond_d_2_4
+  丟 pond_d_3_4
+  丠 pond_d_4_4
+  両 pond_d_5_4
+  丢 pond_d_6_4
+  丣 kelp_f
+  两 whale_0_0
+  严 whale_1_0
+  並 whale_2_0
+  丧 whale_3_0
+  丨 whale_0_1
+  丩 whale_1_1
+  个 whale_2_1
+  丫 whale_3_1
+  丬 kelp_d
+  中 whale_0_2
+  丮 whale_1_2
+  丯 whale_2_2
+  丰 whale_3_2
+  丱 islet_c_0_0
+  串 islet_c_1_0
+  丳 islet_c_2_0
+  临 islet_c_3_0
+  丵 islet_c_4_0
+  丶 islet_c_5_0
+  丷 islet_c_0_1
+  丸 islet_c_1_1
+  丹 islet_c_2_1
+  为 islet_c_3_1
+  主 islet_c_4_1
+  丼 islet_c_5_1
+  丽 islet_c_0_2
+  举 islet_c_1_2
+  丿 islet_c_2_2
+  乀 islet_c_3_2
+  乁 islet_c_4_2
+  乂 islet_c_5_2
+  乃 islet_c_0_3
+  乄 islet_c_1_3
+  久 islet_c_2_3
+  乆 islet_c_3_3
+  乇 islet_c_4_3
+  么 islet_c_5_3
+  义 hulk_0_0
+  乊 hulk_1_0
+  之 hulk_2_0
+  乌 hulk_3_0
+  乍 hulk_4_0
+  乎 hulk_5_0
+  乏 hulk_0_1
+  乐 hulk_1_1
+  乑 hulk_2_1
+  乒 hulk_3_1
+  乓 hulk_4_1
+  乔 hulk_5_1
+  乕 stepstone
+  乖 hulk_0_2
+  乗 hulk_1_2
+  乘 hulk_2_2
+  乙 hulk_3_2
+  乚 hulk_4_2
+  乛 hulk_5_2
+  乜 kelp_e
+  九 hulk_0_3
+  乞 hulk_1_3
+  也 hulk_2_3
+  习 hulk_3_3
+  乡 hulk_4_3
+  乢 hulk_5_3
 map:
   ...............,:;!,:;!,:;!,:;!,:;!,:;!,:;!,:;!,:...............................
   ...=..+....=...*%&@*%&@*%&@*%&@*%&@*%&@*%&@*%&@*%&.......$..=....=..?...=.=.?.=.
   .............../\|-/\|-/\|-/\|-/\|-/\|-/\|-/\|-/\|-....?........................
   ...?..?...+..._~^<_~^<_~^<_~^<_~^<_~^<_~^<_~^<_~^<_~........>..?......=......$..
   ........$....;!,:;!,:(!,:;!,:)!,:;!,:;!,:;!,:;[,:;!,:............+.......?......
-  ..?.=.?......&]*%&@*%&@*%&@*%&@{}0@*%&1*%&@*]&@*%&@*%&........?........$...$.?..
-  .........+..\|-/\|-/\|2/\|-/\|-345-/\|-/\|-/\|-/\|-/\|-..................=......
-  .=..?.=.....^<_1^<_~^<_~^<_~^<_~^<_~^<_)^<_~^<_~^2_~^<_~....$.........=.........
-  ..........=.:;!,:;!,:;!,6789ab!,:;!,:;!,:;!,cdef:;!,:;!,:........;g.............
-  .+..=.=.....%&@*%&@*[&[*hijklm@*%&@*%&@*%&@*nopq%&@*%&@*%&.......&gg............
-  ............\|-/\(-/\|-/rstuvw-/\|-/\|-/\|[/xyzA\|-/\B-/\|-...C..|gg............
-  ..=..?......^<_~^<_~^<_~DEFGHI_~^<_~^<_~^<_~^<_~^]_~^<_~^<_~..J..<ggg....._~^<_~
-  .........K..:;!,1;!,:;!,:;!,:L!,:;!,:;!,:;!,:;2,:;!,:;!,:MNOOPOP:;!ggg..:;!,:;!,
-  .$.=.?...Q..%&@*%&L*%&@*%&@*%&@*%&@*%&@*%&@*%&@*%&@*%&@MNOOOOOOO%&@*gggg%&@*%&@*
-  ......./\OO/\B-/\|-/\|-/\|-/\|-/\|-/\|-/\|-/\|-MNOOOOOOOORS/\|-/\|-/\gggg|-/\|-/
-  .....=.~^OO~^<_~^<_~^<_~^<_~OOTOOUV~^<_~B<_~^MNOOOOOOOORS<_~^<_~^<_~^<gggg_~^<_~
-  .......,:OO,(;!,:;!,:;!,:;!OOOWOOOOUVO!,:;!MNOORS;!,:;2,:;!,:;!(:2!,:;!gggg,:;!,
-  ....=...%OO*%&@*MNOOOOOOOOOOO&@*%XYOOOOOOOOOORS*%&@1%&@*%&@*%&@*%&@*%&@gggg*%&@*
-  ......=.\OOO\|MNOOOOOOOOOOOO\|-/\|-XYOOOOOORS|-/\|-/2|-/\|(/)|-Z\|-/\|-gggg/\|-/
-  ........^<OOOOOORS_~^<_~^<_~^<_(^<_~¡O¢~^<_~^<_~^<_~^<_~^<_~^<_~^<_~^<gggg_~^<_~
-  ........:22O6789ab!2£¤¥¦§¨©,:;!,:;!,ªO«,1;!,¬®¯°±;!,:;2,:;!,:;!,:;!,:gggg;!,:;!,
-  ........%&@*hijklm@*²³´µ¶·¸*%)@*%&@*%OO*%&@*¹º»¼½&@*%&@*%&@*%&@*B&@*gggg%&@*%]@*
-  ........\|-/rstuvw-/¾¿ÀÁÂÃÄ/\|-/\|-/\OO/\|-/ÅÆÇÈÉ|-/1|-/\|-/\|-/\|-gggg/\|-/\|-/
-  .......~^<_~DEFGHI_~ÊËÌÍÎÏÐ~^<1~^<2~^OO~^<_~ÑÒÓÔÕ<_~^2_~^<_~^<_~^<_gggg~^<_~^<_~
-  ...?..!,:;(,:;!,:;!,Ö×ØÙÚÛÜ,:;!,:;!,:OO,:;!,ÝΑΒΓΔ;[,:;!,:;!,¬®¯°±;!gggg,:;!,:;!,
-  .....&@*2&@*%&@*%&@*ΕΖΗΘΙΚΛ*%&@*%&@*%OO*%&@*%&@*%&@*%&@*%&@*¹º»¼½&@gggg*%&@*%[@*
-  .=....-/)|-/\|-ΜΝΜ-Μ\|-/\|-/\|-/\|-/ΞOΟ/\|-/\|-/\|Z/B|-/\|-/ÅÆÇÈÉ|-gggg/\|-/\|-/
-  ....$..~^<_~^<_~ΠΠΝΠΝ<_~^<_~^<_~^<_~ΡOΣ~B<_~^<_~^<_~^<_~^<_~ÑÒÓÔÕ<_gggg~^<_~^<_~
-  ........:;!,ΤΥΦΧΨΩα,:;!,:;!,:;!,βγδεζO!,:;!,6789ab!,ΤΥΦΧΨΩα,ÝΑΒΓΔ;!,gggg:;!,:;!,
-  .......*%&@*ηθικλμν*%B@1%&@*%&@*ξοπρςO@*%&@*hijklm@*ηθικλμν*%&@*%&@*σgggg&@*%&@*
-  .?....-/\|-/τυφχψω一/\|-/\|[/\|-/丁丂七丄丅O-/丆|-/rstuvw-/τυφχψω一/万|-/\|-/\|gggg-/\|-/
-  .....<_~^<_~丈三上下丌不与~^<_~^<_~^2ΜΜ丏丐丑丒专O_~^<_~DEFGHI_~丈三上下丌不与~^<_~^<_~^<gggg_~^<_~
-  ....:;!,:;!,且丕世丗丘丙业,:;!,:;!,:;!,Ν;ΝΠOO!,:;!,:;2,:;!L且丕世丗丘丙业,:;!,:;!,:;gggg!,:;!,
-  ...*%&@*%&@*%&@*%&@*%&@*%&@L%&[*Π&Π*OO@*%&[*%&@*%&@*ΝΝΝΠ2&@*2&@*%&B*%&@ggg@[%&@*
-  ..-/\|-/\|-/ΝΝ-/\|-/\1-/丛东丝丞\|-/\|-/OO-/\|-/\|-/\|-/\ΜΜ/ΝΝ-/\|-/万|-/\|-/gg-/\]-/
-  ...~^<_~)<_~ΝΜ2~^<2~L<_~丟丠両丢^<_~^<_~OO_~^<_~^<_~^<_~^Μ_Π^<_~^<_~^<_~^<_ggg_~^<_~
-  .$..:;!,:;!ΠΜΜ!,:]!,:;!,丣两严並:;!,:...OO!,:;....!,:;!...!,:;!,:;!]:;!,:;gggg!,:;!,
-  .....&@*%&@*%Μ@*%&@*%&@*%&@*%&@*....OO@*%&....@*%&@*..@*%&@*%&@*%]@*%ggggg@*%&@*
-  ......-/\|-/Π|-/\|-/\|-/\|-/\|-..../OO2/\|-.....\|-...-/\|-/\|-/\|-/\ggggg-/\|-/
-  .....<_~^<_~^<_~^<_~^<_~^<_.^<...._~^<_~^<_~....^<_~.._~^<_~^<_~^<_~^ggggg_~^<_~
-  ....:;!,:;!,¬®¯°±;!,:;!,L;!,:....;!,:;!,:;!,:....;!,:;!,丧丨丩个丫丬!,:;!,:ggggg!,:;!,
-  ...*%&@*%&@*¹º»¼½&@*%&@*%&@*....%&@)%Μ@)%)@*%&...&@*%&@*中丮丯丰丱串@*%&@*%ggggg@*%&[*
-  .=..\|-/\|-/ÅÆÇÈÉ|-/\|-/\|-/.../\Μ-/\|-/\|-2\|-..../\|2/丳临丵丶丷丸-/\|-/ggggg|-/\|-/
-  .....<_~^<_~ÑÒÓÔÕ<_~^<_~^<_..._~^<_~^<_~Μ<_~^<_~....^<_~丹为主丼丽举_~^<_ggggg^<_~^<_~
-  .=....!,:;!,ÝΑΒΓΔ;!,:;!,:;..?.!,cdef:[!,:;!,:;!,:....;!,6789ab!,:;ggggg,:;!,B;!,
-  .......*%&@*%&@*%&@*%&@*2&....@*nopq%&@*%&@[%L@*%.....@*hijklm@*2&gggggg%&@*%&@*
-  .?....-/\|-/\{}0\|-/\|-/\|....-/xyzA丿乀乁乂乃乄-/\|-/\.?...-2rstuvw-/\|ggggggg|-/\|-/
-  .....<_~L<_~^345^<_~^Π_~^....._~^<_~久乆乇么义乊_~^<_~^....._~DEFGHI_~^<gggggg之<_B^2_~
-  ....:;!,:;!,:;!,:;!,βγδεζ.$..;!2:2!,乌乍乎乏乐乑!,cdef:...=.!,:;!,βγδεζ;ggggggg;!,:;!,
-  ...*%&@*%&@*%&@*%&ΜΠξοπρς....&@*%&@*乒乓乔乕乖乗@*nopq%.....@*%&@*ξοπρς&ggggggg&@*%&@*
-  ..-/\|-/\|-/\|2/\|ΝΝ丁丂七丄丅....|-/Μ|[/\|-/\|-/xyzA\.....-/\|-/丁丂七丄丅|ggggggg|-/\|-/
-  .._~^<_~^<_~^<_~^<_~丏丐丑丒专..?.._~^<_~^<_~^<_~^<_~^<.$.._~^<_~丏丐丑丒专<ggggggg<_~^<_~
-  ...,:;!,:;!,:;!,:;!,:;!,:;....!,:;!,:;!,:L!,:;!,:;....!,:;!,:;!,:;!gggg之gg!,:;!,
-  ....%&@*%&@*%&@*%&@*%&@*%.....@*%&@*%&@*%&@*%&@*%&....@*%&@*%&@*%&@*ggggggg*%&@*
-  ..-/\|-/\|-/\|-/\|-/\|-/......-/\|-/\|-/\|-/\|-/\.....-/\|-/\|-/\|-/\ggggggg\|-/
-  ...~^<_~^<_~^<_~^<_~^<_~......_~^<_~^<_~^<_~^<_~^....._~^<_~^<_~^<_~^ggggggg^<_~
+  ..?.=.?......&@*%&@*%&@*%&@*%&@]{}@*%&0*%&@*1&@*%&@*%&........?........$...$.?..
+  .........+..\|-/\|[/\|2/\|-/\|-345-/\|-/\|-/\|-/\|-/\|-..................=......
+  .=..?.=.....^<_0^<_~^<_~^<_~^<_~^<_~^<_~)<_~^<_~^2_~^<_~....$.........=.........
+  ..........=.:;!,:;!,:;!,6789ab!,:;!,:;!,:;!,cdef:;!,:;!,:........;!.............
+  .+..=.=.....%&@*%&@*[&[*ghijkl@*%1@*%&@*%&@*mnop%&@*%&@*%&.......&@*............
+  ............\|-/\(-/\|-/qrstuv-/\|-/\|-/\|-/wxyz\|-/\A-/\|-...B..|-/............
+  ..=..?......^<_~^<_~^<_~CDEFGH_~^<_~^<_~^<_~^<_~^1_~^<_~^<_~..I..<_~^....._~^<_~
+  .........J..:;!,0;!,:;!,:;!,:K!,:;!,:;!,:;A,:;2,:;!,:;!,:LMNNONO:;!,:;..PPQ,:;!,
+  .$.=.?...R..%&@*%&K*%&@*%&@*%&@*%&@*%&@*%&@*%&@*%&@*%&@LMNNNNNNN%&@*%&@SPPT*%&@*
+  ......./\NN/\2-/\|-/\|-/\|-/\|-/\|-/\|-/\|-/\|-LMNNNNNNNNUV/\|-/\|-/\|-WPPPQ\|A/
+  .....=.~^NN~^<_~^0_~^<_~^<_~NNXNNYZ~^<_~A<_~^LMNNNNNNNNUV<_~^<_~^<_~^<_~PPPT^<_~
+  .......,:NN,(;!,:;!,:;!,:;!NNN¡NNNNYZN!,:;!LMNNUV;!,:;2,:;!,¢;!(:2!,:;!,PPPP:;[,
+  ....=...%NN*%&@*LMNNNNNNNNNNN&@*%£¤NNNNNNNNNNUV*%&@0%&@*%&@*%&@*%&@*%&@¥PPP¦%&@*
+  ......=.\NNN\|LMNNNNNNNNNNNN\|-/\|-£¤N§NNNNUV|-/\|-/2|-/\|A/)|-/\|-/\|-¨PPP©\|-/
+  ........^<NNNNNNUV_~^<_~^<_~^<_~^<_~ªN«~^<_~^<_~^<_~^<_~^<_~^<(~^<_~^<¥PPP¦~^<_~
+  ........:22N6789ab!2¬®¯°±²³,:;!,:;!,:´N§:;!,µ¶·¸¹;!º:;2,:;!,:;!,:;!,:;¨PPP©,:;!,
+  ........%&@*ghijkl@*»¼½¾¿ÀÁ*%)@*%&@*%ªN«%&@*ÂÃÄÅÆ&@*%&@*%&@*%&@*A&@*%¥PPPP@*%&@*
+  ........\|-/qrstuv-/ÇÈÉÊËÌÍ/\|-/\|-/\|NN\|-/ÎÏÐÑÒ|-/\|-/\|-/\|-/\|-/\¨PPPP-/\|-/
+  .......~^<_~CDEFGH_~ÓÔÕÖ×ØÙ~^<0~^<2~^<NN^<_~ÚÛÜÝΑ<_~^2_~^<_~^<_~^<_~^PPPP¦_~^<_~
+  ...?..!,:;(,:;!,:;!,ΒΓΔΕΖΗΘ,:;!,:;!,:ΙNΚ:;!,ΛΜΝΞΟ;[,:;!,:;!,µ¶·¸¹;!,:PPPP©!,:;!,
+  .....&@*2&@*%&@*%&@*ΠΡΣΤΥΦΧ*%&@*%&@*%ΨNΩ%&@*%&@*%&@*%&@*%&@*ÂÃÄÅÆ&@*%PPPP&@*%&@*
+  .=....-/)|-/\|-αβγ-/\|-/\|-/\|-/\|-/ΙNΚ/\|-/\|-/\|-/A|-/\|-/ÎÏÐÑÒ|-/\SPPP|-/\|-/
+  ....$..~^<_~^<_~^γ_~^<_~^<_~^<_~^<_~ΨNΩ~^<_~^<_~^<_~^<_~^<_~ÚÛÜÝΑ<_~^WPPPQ_~^<_~
+  ........:;!,δεζηθικ,:(!,:;!,λμνξο2!ΙNΚ!,:;!,6789ab!,δεζηθικ,ΛΜΝΞΟ;!,:;PPPT!,:;!,
+  .......*%&@*πρςστυφ*%&@0%&@*χψω一丁&@ΨNΩ@*%&@*ghijkl@*πρςστυφ*%&@*%&@*丂&PPPP@*%&@*
+  .?....-/\|-/七丄丅丆万丈三/\|-/\|[/上下丌不与|-NN|-/丏|-/qrstuv-/七丄丅丆万丈三/¢|-/\|-/\|PPPP-/\|-/
+  .....<_~^<_~丐丑丒专且丕世~^<_~^<_~丗丘丙业丛γ_´N§_~^<_~CDEFGH_~丐丑丒专且丕世~^<_~A<_~^<PPPP_~^<_~
+  ....:;!,:;!,东丝丞丟丠両丢,:;!,:;!,:;!γγγβªN«!,:;!,:;2,:;!K东丝丞丟丠両丢,:;!,:;!,:;PPPP!,:;!,
+  ...*%&@*%&@*%&@*%&@*%&@*%&@K%&@*%α@*NN@*%&[*%&@*%&@*%丣γ*2&@*2&@*%&A*%&PPPP@[%&@*
+  ..-/\|-/\|-/\|-/\|-/\0-/两严並丧\|-/\|-/NN-/\|-/\|-/\|-/\γβα丣|-/\|-/¢|-/\¥PPPP-/\|-/
+  ...~^<_~)<_~α丣2~^<2~^<_~丨丩个丫^<_(^<_~NN_~^<_~^<_~^<_~丬<β丣^<[~^<_~^<_~^¨PPPPQ~2<_~
+  .$..:;!,:;!,γ;!,:1!,:;!,中丮丯丰:;!,:...NN!,:;....!,:;!...!,:;!,:;!1:;!,¥PPPPPT,:;!,
+  .....&@*%&@*%&@*%&@*%&@*%&@*%&@*....NN@*%&....@*%&@*..@*%&@*%&@*%1@*¨PPPPPPQ%&@*
+  ......-/\|-/\α-/\|-/\|-/\|-/\|-..../NN2/\|-.....\|-...-/\|-/\|-/\|-/PPPPPPPT\|-/
+  .....<_~^<_~^<_~^<_~^<_~^<_.^<...._~^<_~^<_~....^<_~.._~^<_~^<_~^<_~PPPPPPPP^<_~
+  ....:;!,:;!,µ¶·¸¹;!,:;!,K;!,:....;!,:;!,:;!,:....;!,:;!,丱串丳临丵丶!,:;!,PPPPPPPP:;!,
+  ...*%&@*%&@*ÂÃÄÅÆ&@*%&@*%&@*....%&@*2&@*%)@*%&...&@*%&@*丷丸丹为主丼@*%&@*SPPPPPP¦%&[*
+  .=..\|-/\|-/ÎÏÐÑÒ|-/\|-/\|-/.../\|)/\|[/\|-2\|-..../\|2/丽举丿乀乁乂-/\|-/WPPPPPP©\|-/
+  .....<_~^<_~ÚÛÜÝΑ<_~^<_~^<_..._~^<_~^<_~^<_~^)_~....^<_~乃乄久乆乇么_~^<_~^SPPPP¦~^<_~
+  .=....!,:;!,ΛΜΝΞΟ;!,:;!,:;..?.!,cdef:;[,[;!,:;!,:....;!,6789ab!,:;!,:WPPPP©,A;!,
+  .......*%&@*%&@*%&@*%&@*2&....@*mnop%&@*%&@[%K@*%.....@*ghijkl@*2&@*%&SPP¦@*%&@*
+  .?....-/\|-/\]{}\|-/\|-/\|....-/wxyz义乊之乌乍乎-/\|-/\.?...-2qrstuv-/\|-/\|WPP©-/\|-/
+  .....<_~K<_~^345^<_~^<_~^....._~^<_~乏乐乑乒乓乔_~^<_~^....._~CDEFGH_~^<_~^<_P乕<_A^2_~
+  ....:;!,:;!,:;!,:;!,λμνξο.$..;!2:2!,乖乗乘乙乚乛!,cdef:...=.!,:;!,λμνξο;!,:;!PPQ!,:;!,
+  ...*%&@*%&@*%&@*%&乜γχψω一丁....&@*%&@*九乞也习乡乢@*mnop%.....@*%&@*χψω一丁&@*%&¥PPT@*%&@*
+  ..-/\|-/\|-/\|2/\|α/上下丌不与....|-/γ|[/\|-/\|-/wxyz\.....-/\|-/上下丌不与|-/\|¨PPPQ/\|-/
+  .._~^<_~^<_~^<_~^<_~丗丘丙业丛..?.._~^<_~^<_~^<_~^<_~^<.$.._~^<_~丗丘丙业丛<_~^¥PPPPT~^<_~
+  ...,:;!,:;!,:;!,:;!,:;!,:;....!,:;!,:;!,:K!,:;!,:;....!,:;!,:;!,:;!,:¨P乕PPP,:;!,
+  ....%&@*%&@*%&@*%&@*%&@*%.....@*%&@*%&@*%&@*%&@*%&....@*%&@*%&@*%&@*%PPPPPP*%&@*
+  ..-/\|-/\|-/\|-/\|-/\|-/......-/\|-/\|-/\|-/\|-/\.....-/\|-/\|-/\|-/\PPPPP¦/\|-/
+  ...~^<_~^<_~^<_~^<_~^<_~......_~^<_~^<_~^<_~^<_~^....._~^<_~^<_~^<_~^PPPPP©~^<_~
 npcs:
   34 18 sailor left still f_scav
   46 12 crab down wander f_crab
@@ -374,38 +385,40 @@ triggers:
   40 38 f_hollow unless OSK_JOINED
   41 38 f_hollow unless OSK_JOINED
   69 30 f_mawline if TEO_SAVED
-  66 12 f_bank if TEO_SAVED
-  67 13 f_bank if TEO_SAVED
-  68 14 f_bank if TEO_SAVED
-  69 15 f_bank if TEO_SAVED
-  70 16 f_bank if TEO_SAVED
-  70 17 f_bank if TEO_SAVED
-  70 18 f_bank if TEO_SAVED
-  69 19 f_bank if TEO_SAVED
-  68 20 f_bank if TEO_SAVED
-  67 21 f_bank if TEO_SAVED
-  66 22 f_bank if TEO_SAVED
-  66 23 f_bank if TEO_SAVED
-  66 24 f_bank if TEO_SAVED
-  66 25 f_bank if TEO_SAVED
-  66 26 f_bank if TEO_SAVED
-  66 27 f_bank if TEO_SAVED
-  67 28 f_bank if TEO_SAVED
-  68 29 f_bank if TEO_SAVED
+  70 19 f_bank if TEO_SAVED
+  70 20 f_bank if TEO_SAVED
+  69 21 f_bank if TEO_SAVED
+  69 22 f_bank if TEO_SAVED
+  68 23 f_bank if TEO_SAVED
+  68 24 f_bank if TEO_SAVED
+  68 25 f_bank if TEO_SAVED
+  69 26 f_bank if TEO_SAVED
+  69 27 f_bank if TEO_SAVED
+  69 28 f_bank if TEO_SAVED
+  69 29 f_bank if TEO_SAVED
   69 31 f_bank if TEO_SAVED
   69 32 f_bank if TEO_SAVED
-  70 33 f_bank if TEO_SAVED
-  70 35 f_bank if TEO_SAVED
-  69 36 f_bank if TEO_SAVED
+  69 33 f_bank if TEO_SAVED
+  69 34 f_bank if TEO_SAVED
+  69 35 f_bank if TEO_SAVED
+  68 36 f_bank if TEO_SAVED
   68 37 f_bank if TEO_SAVED
-  68 38 f_bank if TEO_SAVED
-  68 39 f_bank if TEO_SAVED
-  68 40 f_bank if TEO_SAVED
+  67 38 f_bank if TEO_SAVED
+  67 39 f_bank if TEO_SAVED
+  67 40 f_bank if TEO_SAVED
   68 41 f_bank if TEO_SAVED
-  67 42 f_bank if TEO_SAVED
-  66 43 f_bank if TEO_SAVED
-  66 52 f_bank if TEO_SAVED
-  67 53 f_bank if TEO_SAVED
+  68 42 f_bank if TEO_SAVED
+  69 43 f_bank if TEO_SAVED
+  69 44 f_bank if TEO_SAVED
+  70 45 f_bank if TEO_SAVED
+  70 46 f_bank if TEO_SAVED
+  70 47 f_bank if TEO_SAVED
+  70 48 f_bank if TEO_SAVED
+  70 49 f_bank if TEO_SAVED
+  70 50 f_bank if TEO_SAVED
+  69 51 f_bank if TEO_SAVED
+  69 52 f_bank if TEO_SAVED
+  68 53 f_bank if TEO_SAVED
   68 54 f_bank if TEO_SAVED
   68 55 f_bank if TEO_SAVED
   79 12 f_east
@@ -453,7 +466,7 @@ triggers:
   79 54 f_east
   79 55 f_east
 chests:
-  25 21 lamp_oil 2
+  25 26 lamp_oil 2
   54 40 strong_tonic 1
   9 48 gold 120
   77 40 smelling_salts 1

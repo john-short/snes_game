@@ -354,9 +354,14 @@ def build_cave(name='cave', variant='sea', outdir=None):
     # a lit lip and a dark band of rock just outside it, outlined: a ledge with
     # some height instead of a flat cut-out (art review r3 G6)
     lip_band = K.tex(16, 16, [R_OUT, RK[0], RK[0], RK[1]], scale=3, seed=12, contrast=1.2)
-    ts.add_terrain('rock', K.soft_quadrants(ceil, Canvas(16, 16), depth=3, radius=4, soft=0.8, edge=RK[1],
-                                            edge2=RK[0], seed=6, wobble=2.6, rim=lip_band, rim_w=3.0,
-                                            rim_out=R_OUT),
+    rq = K.soft_quadrants(ceil, Canvas(16, 16), depth=3, radius=4, soft=0.8, edge=RK[1],
+                          edge2=RK[0], seed=6, wobble=2.6, rim=lip_band, rim_w=3.0, rim_out=R_OUT)
+    # art review r4 G6: every stair corner of the rim (2:1, 1:2, a slant meeting
+    # a straight edge) is a full-cell 45-degree chamfer (the dout/dh/dv pieces,
+    # mapc's optional corner cases), so the floor edge never steps at a right angle
+    for c in ('s2out', 's1out', 'dhout_a', 'dhout_b'):
+        rq[c], rq[c + '_h'], rq[c + '_v'] = rq['dout'], rq['dh'], rq['dv']
+    ts.add_terrain('rock', rq,
                    attr=SOLID, upper=True, pri=False, base='floor')
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
         for vi, (kind, sd, flip) in enumerate(FACE_VARIANTS):
@@ -416,7 +421,7 @@ def build_cave(name='cave', variant='sea', outdir=None):
             'pools_c': (6, 5, [(3.0, 2.4, 2.5, 1.9), (4.3, 1.6, 1.2, 1.0), (1.8, 3.4, 1.2, 0.9)], 11)}.items():
         cv, mask = S.water_stamp(cw, ch, lobes, sd, pool_tex(sd), wfloor, wrim, W_RIM, W_SH1, W_SH2,
                                  sparkle=tuple(SHIM), rim_w=3.0, shallow_w=3.0)
-        ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.45), ground=cv)
+        ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.25), ground=cv)
     # the flooded hall's lake (gull_2): two lobes offset like an S, pinched to
     # a narrows in row 4 where a plank bridge crosses (painted into the stamp)
     LW, LH, BR = 13, 9, 4
@@ -424,7 +429,7 @@ def build_cave(name='cave', variant='sea', outdir=None):
                                       (2.2, 2.9, 1.6, 1.2), (10.9, 6.0, 1.7, 1.3)], 21, pool_tex(21), wblock,
                              wblock.copy().replace({WF[3]: WF[2], WF[2]: WF[1]}), W_RIM, W_SH1, W_SH2,
                              sparkle=tuple(SHIM), rim_w=3.0, shallow_w=3.5, amp=0.45)
-    attrs = [list(r) for r in S.cell_attrs(mask, LW, LH, 'w', '.', frac=0.4)]
+    attrs = [list(r) for r in S.cell_attrs(mask, LW, LH, 'w', '.', frac=0.25)]
     wet = [x for x in range(LW) if attrs[BR][x] == 'w']
     bx0, bx1 = (min(wet) - 1) * 16 + 6, (max(wet) + 2) * 16 - 6       # planks rest on both shores
     y0 = BR * 16

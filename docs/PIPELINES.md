@@ -53,6 +53,13 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,
    `trail_s1a-d`); it takes and returns the 2x2 brush position `Map.runs` uses, so straight, 45-degree and slope
    runs chain. mapc counts `<t>_s1*`/`<t>_s2*` cells as the terrain itself.
+   **Rivers:** `mapkit.river(m, t, left, right)` fills a terrain between two banks given as `bank_cols` polylines
+   (straight runs and 1:2 drifts) and draws each drift with the terrain's `<t>_s1a-d` cells (slope_pieces with the
+   terrain's depth, edge colours and rim; the Mawline uses `trench_s1*`), so banks never notch at 45 degrees.
+   **Optional corner cases:** `mapc.auto_cases` also marks `s2out` (outer corner of a 2:1 stair), `s1out` (1:2) and
+   `dhout_a`/`dhout_b` (a 45-degree run meeting a straight edge); a terrain that supplies those keys in its quadrant
+   dict gets them, others draw `outer` as before. When it supplies one, the edge quadrants beside that corner become
+   `<case>_h` / `<case>_v` (fallback hedge/vedge) and the neighbours' matching inner steps `dinner`.
    **Mirroring for free:** a cell named `<metatile>~h` is that metatile mirrored left-right (mapc `add_mirrored`:
    new metatile entries, no tiles); `mapkit.pic(..., flip=True)` stamps a mirrored picture. Mirrored stamps don't
    continue a non-symmetric ground texture, so use them where the ground is plain.
@@ -128,6 +135,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
    folk tunes (r3 m1: the port tune followed Korobeiniki for 8 intervals).
    Give it shape with `#dyn` (swells into cadences, B sections about -5 dB; aim for `lra` 3+ dB) and a bright
    layer (fiddle, glockenspiel, shaker, a high double from `double_lead.py`) so it passes song_report's DARK gate.
+   A field song with a spare channel can carry an ambience bed (`ambience.py`: surf, wind, fire).
 4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
 5. Songs must fit their slot: 2 KB for field songs and for `#slot battle` (mml.py checks).
 
