@@ -104,6 +104,11 @@ try:
         shrine(17, 6)
         warp_to(20, 6, 'abbey_scriptorium', 'up')
     go(25, 11); talk_fight('up')                         # the key, and the scribes
+    for _ in range(3):                                   # a fight on the way can eat the talk
+        if flag('RINGER_KEY'):
+            break
+        d.wait(60); n.finish()
+        go(25, 11); talk_fight('up')
     if not flag('RINGER_KEY'):
         raise GameOver('no ringer key')
     go(26, 7); p.talk_through('up')                      # chests
