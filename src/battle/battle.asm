@@ -1118,11 +1118,12 @@ BtOrderPhase:
 @sorted:
  rts
 
-; End of round: poison damage (1/12 max HP), guard ends.
+; End of round: poison damage (1/16 max HP), guard ends.
 BtEndRound:
  .ai16
  ldx #0
 @b:
+ stx bt_round_x          ; the calls below clobber X (GOTCHAS)
  lda b_flags,x
  and #BF_ALIVE
  beq @next
@@ -1133,11 +1134,10 @@ BtEndRound:
  and #ST_POISON
  beq @next
  lda b_mhp,x
- sta t0
- lda #12
- sta t1
- jsl Div16
- lda t0
+ lsr a
+ lsr a
+ lsr a
+ lsr a
  bne +
  inc a
 +
@@ -1156,6 +1156,7 @@ BtEndRound:
  bcc @next
  rts
 @next:
+ ldx bt_round_x
  inx
  inx
  cpx #NB*2

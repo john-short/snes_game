@@ -587,7 +587,7 @@ def build_abbey(outdir=None):
         for y in range(4, 10):                     # the sally: a woollen grip
             cv.hline(6, y, 4, [RED[1], CLOTH[2], KELP[1]][(y // 2) % 3])
         cv.set(7, 15, WOOD[1])
-    prop('ropes', ropes, attr=0, shadow=False, ground=boards, base='boards')
+    prop('ropes', ropes, attr=SOLID, shadow=False, ground=boards, base='boards')
 
     def beam(cv):                                    # a fallen beam in the belfry
         cv.rect(0, 5, 16, 6, WOOD[2]); cv.hline(0, 5, 16, WOOD[4]); cv.hline(0, 10, 16, WOOD[0])

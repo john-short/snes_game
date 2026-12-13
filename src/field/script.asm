@@ -256,6 +256,7 @@ OpBattle:
  lda 1,s                ; bit 15 = 'canlose'
  jsl StartBattle        ; result in A
  sta scr_result
+ jsl EncResetLong        ; no random fight straight after a scripted one
  pla
  bmi +                  ; 'canlose': the script handles defeat
  lda scr_result

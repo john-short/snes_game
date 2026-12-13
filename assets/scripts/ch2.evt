@@ -290,10 +290,16 @@ no:
 
 script w_capstan
   if BOOM_SET -> done
+  ifitem capstan_bar -> bar
   text "A capstan, still wound with cable. The cable runs up to the cargo boom, swung back against the hull."
-  ask "Turn the capstan?"
+  text "Every capstan bar has gone from its sockets. The pawls are rusted fast; nobody is turning this by hand."
+  text "Osk: Captain would have kept spare bars in his cabin. Aft, on the gun deck."
+  end
+bar:
+  text "A capstan, still wound with cable. The cable runs up to the cargo boom, swung back against the hull."
+  ask "Ship the capstan bar and turn it?"
   choice -> no
-  text "Osk sets his shoulder to a bar. The capstan groans, then turns."
+  text "Osk drives the bar into a socket and sets his shoulder to it. The capstan groans, then turns."
   sfx rumble
   shake 30
   copytile 13 10 14 18
@@ -306,6 +312,34 @@ script w_capstan
 done:
   text "The capstan is locked off. The boom lies across the hole."
 no:
+  end
+
+script w_manifest
+  if READ_MANIFEST -> again
+  setflag READ_MANIFEST
+  text "The captain's table has slid against the hull with everything still on it: a chart, dividers, and a ledger sealed with red wax."
+  text "Mira breaks the seal. The cargo is listed only as STORES, SEALED, and two lines of destination:"
+  text "\"Abbey of the Rock, to be landed by Varrin boats at night. Remainder to Fort Corvane. Received for the Admiralty: Commodore Vash.\""
+  text "Osk says nothing, very loudly."
+  text "Mira: The abbey. Where Father was going."
+  end
+again:
+  text "The Halvard's ledger: \"Abbey of the Rock... Remainder to Fort Corvane. Commodore Vash.\""
+  end
+
+script w_bar
+  if GOT_BAR -> done
+  text "The captain's sea chest, brass-bound. Something has made a nest of the bedding behind it."
+  sfx rumble
+  text "The bedding moves."
+  battle wreck5
+  setflag GOT_BAR
+  give capstan_bar 1
+  sfx chest
+  text "Inside the chest, wrapped in oilcloth: a capstan bar of black oak, shod with iron. Received the Capstan Bar."
+  end
+done:
+  text "The empty sea chest."
   end
 
 script w2_init

@@ -216,6 +216,7 @@ def chapter():
         m.set(x, y, t)
     m.set(20, 5, 'stairs_up')
     m.warp(20, 5, 'abbey_scriptorium', 4, 6, 'down')
+    m.npc(17, 6, 'lantern', 'down', 'still', 'ch_lamp')               # actor 1: the Abbess's lamp
     for x in range(11, 14):
         m.warp(x, 21, 'abbey_cloister', CLOISTER_CHAPTER[0], 5, 'down')
     m.chest(3, 18, 'oil_cask')

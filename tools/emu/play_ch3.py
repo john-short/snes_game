@@ -93,19 +93,15 @@ try:
     snap('the chapter house')
     go(13, 8); p.talk_through('up')                      # the daybook
     go(11, 8); p.talk_through('up')                      # the writ
-    if low(70):                                          # back down to Hob's lamp first
-        warp_to(12, 20, 'abbey_cloister', 'down')
-        shrine(4, 22)
-        warp_to(6, 5, 'abbey_chapter', 'up')
+    shrine(17, 6)                                        # the Abbess's lamp
+    home_at(17, 6)
     warp_to(20, 6, 'abbey_scriptorium', 'up')
     snap('the scriptorium')
     go(23, 8); p.talk_through('up')                      # the hymn
     go(12, 12); p.talk_through('up')                     # the ringer's manual
     if low(80):
         warp_to(4, 6, 'abbey_chapter', 'up')
-        warp_to(12, 20, 'abbey_cloister', 'down')
-        shrine(4, 22)
-        warp_to(6, 5, 'abbey_chapter', 'up')
+        shrine(17, 6)
         warp_to(20, 6, 'abbey_scriptorium', 'up')
     go(25, 11); talk_fight('up')                         # the key, and the scribes
     if not flag('RINGER_KEY'):
@@ -113,6 +109,7 @@ try:
     go(26, 7); p.talk_through('up')                      # chests
     go(3, 14); p.talk_through('down')
     warp_to(4, 6, 'abbey_chapter', 'up')
+    shrine(17, 6)
     go(3, 17); p.talk_through('down')                    # chest
     warp_to(12, 20, 'abbey_cloister', 'down')
     shrine(4, 22)
@@ -170,8 +167,12 @@ try:
     home_at(34, 24)
     warp_to(6, 9, 'abbey_ossuary', 'up')
     snap('the ossuary')
-    go(14, 4); p.talk_through('up')                      # the ringers' plaque
-    for (x, y, f) in ((3, 7, 'up'), (26, 7, 'up'), (15, 6, 'up')):
+    p.home = None
+    for (x, y, f) in ((14, 4, 'up'), (3, 7, 'up'), (26, 7, 'up'), (15, 6, 'up')):   # plaque, chests
+        if low(55):                                      # a dead end: back to the crypt lamp
+            warp_to(15, 22, 'abbey_crypt', 'down')
+            shrine(34, 24)
+            warp_to(6, 9, 'abbey_ossuary', 'up')
         go(x, y); p.talk_through(f)
     warp_to(15, 22, 'abbey_crypt', 'down')
     shrine(34, 24)

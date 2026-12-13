@@ -76,7 +76,7 @@ try:
     # ---- out to Wreck Hollow; level on the flats on the way ----
     warp_to(24, 37, 'flats', 'down')
     t0 = time.time()
-    while min(lv(m) for m in party()) < 8 and time.time() - t0 < 900:
+    while min(lv(m) for m in party()) < 7 and time.time() - t0 < 900:
         if not (go(56, 19, careful=True) and go(46, 15, careful=True)) or low(55):
             to_inn()
     print(f'flats done: lv {[lv(m) for m in party()]} after {stats["battles"]} battles')
@@ -84,10 +84,10 @@ try:
         to_inn()
     for _ in range(4):                       # don't walk into the wreck worn down
         go(38, 37)
-        go(38, 49)
-        if not low(60):
-            break
-        to_inn()
+        if low(60):
+            to_inn()
+            continue
+        break
     warp_to(38, 50, 'wreck_1', 'up')
     snap('the halvard')
 
@@ -103,16 +103,58 @@ try:
     n.finish()
     if low(70):
         w1_lantern()
+    def talk(facing, presses=40):
+        n.talk(facing, 1, 50)
+        for _ in range(presses):
+            if d.r8('spc_song') in FIGHT_SONGS:
+                battle()
+                continue
+            if not n.busy():
+                break
+            d.tap('a', after=40)
+        n.finish()
+
+    def flag(name):
+        f = S['F_' + name]
+        return d.r8('flags', f // 8) & (1 << (f % 8))
+    # ---- the gun deck and the captain's cabin: the manifest, the capstan bar ----
+    warp_to(17, 5, 'wreck_gun', 'up')
+    snap('the gun deck')
+    go(18, 10); talk('down')                 # chest
+    go(33, 6); talk('up')                    # chest
+    warp_to(34, 8, 'wreck_cabin', 'right')
+    go(8, 7); talk('up')                     # the sealed manifest
+    snap('the manifest')
+    for _ in range(4):
+        go(14, 6); talk('up')                # the sea chest, and what nests behind it
+        if flag('GOT_BAR'):
+            break
+    if not flag('GOT_BAR'):
+        raise GameOver('no capstan bar')
+    go(3, 6); talk('up')                     # the captain's lamp: heal and save
+    warp_to(1, 7, 'wreck_gun', 'left')
+    warp_to(3, 5, 'wreck_1', 'up')
+    w1_lantern()
     while not go(19, 8, careful=True):
         w1_lantern()
     # ---- the orlop: the stamped crates, the hatch ----
     warp_to(19, 8, 'wreck_2', 'up')
+    # ---- the flooded deck below: two chests of arms ----
+    warp_to(6, 13, 'wreck_flood', 'down')
+    snap('the flooded deck')
+    for (x, y, f) in ((13, 13, 'down'), (24, 11, 'down'), (27, 13, 'down')):
+        go(x, y); talk(f)
+    warp_to(4, 5, 'wreck_2', 'up')
     # ---- the lower deck: the capstan swings the boom ----
-    go(10, 10); n.talk('up', 1, 50)
-    for _ in range(30):
-        if not n.busy():
+    for _ in range(5):                       # a fight on the way can eat the talk
+        go(10, 10); n.talk('up', 1, 50)
+        for _ in range(30):
+            if not n.busy():
+                break
+            d.tap('a', after=40)
+        n.finish()
+        if flag('BOOM_SET'):
             break
-        d.tap('a', after=40)
     open_cells('wreck_2', [(13, 10), (14, 10), (15, 10)])
     snap('boom across')
 
@@ -123,8 +165,11 @@ try:
                 break
             d.tap('a', after=40)
         n.finish()
-    while not go(24, 15, careful=True):
-        pass
+    for _ in range(12):                      # careful walk; a retreat just tries again
+        if go(24, 15, careful=True):
+            break
+    else:
+        go(24, 15)
     lantern()
     warp_to(25, 16, 'wreck_hold', 'up')
     # ---- the Bilge Queen ----

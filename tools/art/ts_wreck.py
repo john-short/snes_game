@@ -289,6 +289,32 @@ def build_wreck(outdir=None):
             cv.set(5, 11, STAMP); cv.set(11, 11, STAMP); cv.hline(6, 12, 5, STAMP)
             cv.set(9, 7, ROPE[1]); cv.set(10, 9, ROPE[1]); cv.set(9, 10, ROPE[1])   # the rope round it
     prop('crate', crate)
+
+    # the captain's cabin: his table and chart, a sea chest, his cot; all slid hard to starboard
+    def captable(cv):
+        cv.rect(1, 4, 14, 8, PINE[2]); cv.hline(1, 4, 14, PINE[3]); cv.hline(1, 11, 14, PINE[0])
+        cv.rect(3, 5, 9, 5, SACK[1]); cv.hline(3, 9, 9, SACK[0])           # the chart
+        for (x, y) in ((5, 6), (8, 7), (10, 6)):
+            cv.set(x, y, NAVY)
+        cv.set(12, 6, RED); cv.set(13, 6, BRASS)                         # wax seal, dividers
+        cv.rect(2, 12, 2, 3, PINE[0]); cv.rect(12, 12, 2, 3, PINE[0])
+    prop('captable', captable)
+
+    def seachest(cv):
+        cv.rect(2, 6, 12, 8, NAVY); cv.rect(2, 6, 12, 3, PINE[3]); cv.hline(2, 9, 12, PINE[0])
+        cv.vline(4, 6, 8, BRASS); cv.vline(11, 6, 8, BRASS); cv.rect(7, 9, 2, 2, BRASS)
+    prop('seachest', seachest)
+
+    def cot(cv):
+        cv.rect(1, 3, 14, 11, PINE[1]); cv.rect(2, 4, 12, 9, SACK[1]); cv.rect(2, 4, 4, 9, SACK[0])
+        cv.rect(3, 5, 3, 3, NET[1])
+    prop('cot', cot)
+
+    def rack(cv):                                            # a gun-deck shot rack, half empty
+        cv.rect(1, 9, 14, 4, PINE[1]); cv.hline(1, 9, 14, PINE[3])
+        for x in (3, 7, 11):
+            cv.rect(x, 6, 3, 3, PINE[0]); cv.set(x, 6, STAMP)
+    prop('shotrack', rack)
     prop('crate_anchor', lambda cv: crate(cv, stamp=True))
     prop('crate_tipped', lambda cv: crate(cv, tipped=True))
 

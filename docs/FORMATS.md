@@ -53,3 +53,4 @@ The codes for kinds, targets, elements and statuses are listed in datac.py's doc
 ## Songs (tools/audio/mml.py)
 Header: tempo byte, echo delay, feedback, volume, then 8 word channel pointers at +6.
 Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to ARAM `$A000` and must end before `$C000` (the echo buffer).
+Notes are `$01-$7F` duration then pitch; `$E1` ties the previous note on. Commands from `$E2`: inst, vol, pan, tempo, loop start/end, jump `$E8`, call, return, vibrato, vib off, transpose, quant, echo, echo params, detune, end `$F2`, then `$F3` Hold (gate off: tied segments sound in full) and `$F4` Unhold (the next tie segment gates normally). mml.py emits Hold/Unhold around any note it had to split.

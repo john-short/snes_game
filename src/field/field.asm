@@ -796,6 +796,14 @@ CheckEncounter:
  plp
  rtl
 
+; jsl entry: a full random-encounter count after a scripted fight
+EncResetLong:
+ php
+ AI16
+ jsr EncResetCounter
+ plp
+ rtl
+
 ; enc_counter = 12 + rand(20) steps
 EncResetCounter:
  .ai16

@@ -192,6 +192,17 @@ again:
   text "The Abbess's daybook: \"I gave them the key. I did not look in the crates.\""
   end
 
+script ch_lamp
+  text "A small brass lamp on a bracket, still burning. Not one of Hob's: the Abbess must have filled it herself, the night she went down."
+  heal
+  sfx heal
+  text "Its light is steady and kind. Wounds close."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
 script ch_writ
   text "Pinned to the desk: a writ on heavy paper, with a red wax seal."
   text "\"By the Admiralty of the Lantern Sea: stores to be held under seal in the crypt of the Abbey of the Rock. Not to be opened. By order, Admiral Corvane.\""

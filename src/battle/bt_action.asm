@@ -890,7 +890,13 @@ BtAttackValue:
  lda b_status,x
  and #ST_WEAK
  beq +
- lsr t3
+ lda t3                  ; weak: attack x3/4
+ lsr a
+ lsr a
+ eor #$FFFF
+ sec
+ adc t3
+ sta t3
 +
  lda t3
  rts

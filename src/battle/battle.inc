@@ -154,6 +154,7 @@ b_fly:     .res 16       ; enemy: picture hovers (small shadow drawn below)
 b_end:
 
 bt_form:     .res 2
+bt_round_x:  .res 2     ; BtEndRound's loop index
 bt_bflags:   .res 2
 bt_result:   .res 2
 bt_order:    .res 16

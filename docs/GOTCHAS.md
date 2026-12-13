@@ -13,6 +13,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `ActorSetFrame` clobbers Y and t7. `PrintStr` clobbers t5. `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
 - Anything called from `WaitFrame` (e.g. `LightBuild`) must not touch t0-t7 or X: it has its own scratch vars (`light_*`).
 - `PrintChar` subtracts `$20` from the character itself.
+- Battle: anything called inside a per-member loop may clobber X. `BtEndRound` keeps its loop index in `bt_round_x`; before that, poison ticked several times a round and wiped parties.
 
 ## Assembler traps
 - `tax`/`tay` with an 8-bit A and 16-bit X copy the hidden B byte too. Clear it first (`lda #0` in A16, or `and #$00FF`).
@@ -35,6 +36,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `call` only reaches labels in the same script. Share code by duplicating it, or by moving it into one script with labels.
 - Tile changes made with `copytile` are lost when the map reloads. Re-apply them in the map's init script, conditional on the puzzle flag.
 - Nav (tests) reads collision from the map source, so it doesn't know about tiles a puzzle opened. Step through those cells by hand in test scripts.
+- After `fadeout` the screen is in forced blank. `TextShow` notices and shows the box over black (narration mode, `narr_mode`); the next `FadeIn` restores the layers. `FadeOut` returns at once if already blanked.
+- A random encounter can fire on the very next step after a scripted `battle`. `OpBattle` calls `EncResetLong` to restart the step counter.
+- Sign cells on a walkable prop (ropes, pages) let the player stand on the sign and talk to nothing. Make sign props SOLID.
 - `warp` ends the running script. A scene that continues after a warp belongs in the destination map's init script (which may `fadein` and talk; see `go_init`).
 - Triggers fire when the player steps onto a cell, never on arrival by warp. Put a first-visit trigger on the cells around the arrival point.
 - Stairs, ladders or a cave mouth placed by hand in a terrain's face rows must be listed in that terrain's `JOINS` set (tools/mapc.py), or the cell above them gets a cliff face too.
@@ -63,11 +67,14 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
 - Songs over 8 KB collide with the echo buffer at `$C000`.
+- An MML duration byte holds at most 127 ticks, so mml.py splits long notes into tied segments. The driver's gate (dur*q/8) used to key off each segment early, chopping sustained notes. mml.py now wraps tied runs in `$F3` Hold / `$F4` Unhold (FORMATS.md).
 
 ## Testing traps
 - Enemy names become `ENEMY_*` symbols; datac.py turns anything that isn't a letter, digit or `_` into `_` (`Proctor-General` -> `ENEMY_PROCTOR_GENERAL`).
 - A scripted fight takes its backdrop from the map's encounter group. A boss room with no encounters still needs a quiet group with the right backdrop (`archive_quiet`), or the fight is on the beach.
 - Don't tap A blindly during battle rounds in a scripted player: a stray A picks a command the instant the menu opens. Wait for `bt_mcur` (nonzero = a menu is waiting for input).
+- `balance.py` ignores statuses (poison, weak, silence) as well, so it's optimistic. The emulator playthrough is the real test.
+- The bots never use items in the field. Long dead-end rooms need a lamp, or the bot must walk back to one (play_ch3's ossuary loop). playkit's `battle()` auto-equips the best gear first by writing WRAM, so new chest gear is used.
 - `balance.py` assumes full HP and Arts at the start of every fight, so it's optimistic. The emulator playthrough is the real test.
 - Test builds (`LS_START`, `LS_LEVEL`) change the ROM. Rebuild plainly before committing or running the real playthrough.
 - bsnes: no WRAM access from the harness. Use taps and screenshots only.

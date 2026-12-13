@@ -24,7 +24,7 @@ CONSUMABLES = [
 KEY_ITEMS = [
     "Hob's Journal", "Ringer's Key", 'Admiralty Seal', 'Archive Pass', 'Cell Key',
     'Ember Shard', 'Frost Shard', 'Gale Shard', 'Mire Shard', 'Glass Shard',
-    'Tower Lens', 'Old Chart', 'Brass Whistle',
+    'Tower Lens', 'Old Chart', 'Brass Whistle', 'Capstan Bar',
 ]
 
 # weapons: name, price, attack, users (bitmask: 1 Mira 2 Osk 4 Pell 8 Tamsin)
@@ -210,6 +210,7 @@ ITEM_DESC = {
     'Tower Lens': 'The great lens of the tower.',
     'Old Chart': 'A chart of the drowned sea.',
     'Brass Whistle': 'Calls the ferry at docks.',
+    'Capstan Bar': 'Levers a ship\'s capstan.',
 }
 ART_DESC = {
     'Glimmer': 'A dart of light. One foe.',

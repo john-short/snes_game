@@ -106,8 +106,35 @@ class Play:
             d.tap('down', after=10)
         d.tap('a', after=24)
 
+    def auto_equip(self):
+        """Equip the best weapon and armour in the bag for each member, the way a
+        player would from the Equip menu (written straight to the character
+        records; the old piece goes back in the bag). Runs before every fight."""
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+        import gamedata as G
+        d, S = self.d, self.S
+        w = d.e.wram
+        inv = S['inventory']
+        for m in self.party():
+            rec = S['chars'] + m * 64
+            for slot, table, ui in ((26, G.WEAPONS, 3), (27, G.ARMOUR, 4)):
+                cur = w[rec + slot]
+                power = {G.ITEM_IDS[it[0]]: it[2] for it in table if it[ui] & (1 << m)}
+                best = cur
+                for iid, pw in power.items():
+                    if w[inv + iid] and pw > power.get(best, -1):
+                        best = iid
+                if best != cur:
+                    w[inv + best] -= 1
+                    if cur:
+                        w[inv + cur] += 1
+                    w[rec + slot] = best
+                    name = next(k for k, v in G.ITEM_IDS.items() if v == best)
+                    print(f'  (equipped {name} on member {m})')
+
     def battle(self):
         d, S = self.d, self.S
+        self.auto_equip()
         self.stats['battles'] += 1
         boss = d.r8('spc_song') == S['SONG_BOSS']
         try:

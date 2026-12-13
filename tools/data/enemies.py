@@ -29,7 +29,7 @@ ENEMY_ARTS = [
     ('Ink Spray',    'status', 0, 'dark',  'one',  'blind'),
     ('Toll',         'dmg',   40, 'dark',  'all',  '-'),
     ('Dirge',        'status', 0, 'dark',  'all',  'silence'),
-    ('Drain',        'drain', 45, 'dark',  'one',  '-'),
+    ('Drain',        'drain', 32, 'dark',  'one',  '-'),
     ('Tidal Rush',   'dmg',   60, 'water', 'all',  '-'),
     ('Volley',       'phys',  90, 'none',  'all',  '-'),
     ('Ember Spit',   'dmg',   50, 'fire',  'one',  '-'),
@@ -92,19 +92,19 @@ ENEMIES = [
     E('Dune Slime',   6, 'slime:sand',    (1.2, 0.95, 0.8, 0.8, 1.0, 0.6), weak='frost', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
     # the Halvard
     E('Ship Rat',     7, 'rat:brown',     (0.9, 0.95, 0.8, 0.5, 0.7, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
-    E('Sea Louse',    7, 'louse:grey',    (1.1, 1.0, 1.4, 0.5, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 60)),
-    E('Barnacle Lurker', 8, 'lurker:barnacle', (1.5, 1.1, 1.6, 0.8, 1.0, 0.5), weak='storm', resist='water', ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),
+    E('Sea Louse',    7, 'louse:grey',    (1.1, 0.95, 1.2, 0.5, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 60)),
+    E('Barnacle Lurker', 8, 'lurker:barnacle', (1.35, 0.95, 1.3, 0.8, 1.0, 0.5), weak='storm', resist='water', ai=[(4, 'attack'), (1, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),
     # boss 2
     E('Bilge Queen',  9, 'isopod_boss:bilge', (2.3, 0.95, 1.2, 0.9, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=10, gold=6,
       ai=[(3, 'attack'), (2, 'Gnaw'), (1, 'Bubble Jet')], ai2=[(4, 'attack'), (2, 'Gnaw'), (1, 'Tidal Rush')], drop=('Anchor Pin', 256)),
 
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----
     E('Acolyte',      9, 'robed:tide',    (1.0, 0.9, 0.9, 1.0, 1.1, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 50)),
-    E('Sexton Beetle', 8, 'beetle:sexton', (0.9, 1.0, 1.2, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
-    E('Bell Imp',     9, 'imp:bronze',    (0.8, 0.9, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 50)),
-    E('Drowned Monk', 9, 'ghost:sea',     (1.1, 0.9, 0.8, 1.3, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
-    E('Barnacle Knight', 10, 'knight:barnacle', (1.3, 1.05, 1.5, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
-    E('Abbey Jelly',  9, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
+    E('Sexton Beetle', 8, 'beetle:sexton', (0.9, 0.85, 1.1, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Remedy', 50)),
+    E('Bell Imp',     9, 'imp:bronze',    (0.8, 0.85, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 50)),
+    E('Drowned Monk', 9, 'ghost:sea',     (1.0, 0.85, 0.8, 1.1, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
+    E('Barnacle Knight', 10, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
+    E('Abbey Jelly',  9, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
     # boss 2
     E('Bellwraith',   12, 'wraith_boss:bell', (3.0, 1.05, 1.15, 1.3, 1.25, 0.9), weak='light', resist='dark water', boss=True, undead=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Toll'), (1, 'Dirge')], ai2=[(1, 'attack'), (2, 'Toll'), (1, 'Drain'), (1, 'Dirge')], drop=('Night Lamp', 256)),
@@ -253,9 +253,9 @@ FORMATIONS = [
     F('abbey8', ['Bell Imp', 'Bell Imp']),
     F('abbey9', ['Drowned Monk', 'Drowned Monk']),
     F('abbey10', ['Sexton Beetle', 'Sexton Beetle', 'Sexton Beetle']),
-    F('crypt1', ['Abbey Jelly', 'Drowned Monk', 'Abbey Jelly']),
+    F('crypt1', ['Sexton Beetle', 'Abbey Jelly', 'Sexton Beetle']),
     F('crypt2', ['Barnacle Knight', 'Sexton Beetle', 'Sexton Beetle']),
-    F('scribes', ['Drowned Monk', 'Drowned Monk', 'Drowned Monk']),   # the scriptorium key
+    F('scribes', ['Drowned Monk', 'Drowned Monk']),   # the scriptorium key
     F('belfry_imps', ['Bell Imp', 'Bell Imp', 'Bell Imp']),          # a wrong bell
     F('bellwraith', ['Bellwraith'], boss=True),
     F('arch1', ['Inkling', 'Inkling', 'Inkling']),
