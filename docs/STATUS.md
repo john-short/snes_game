@@ -155,6 +155,16 @@ title/game-over polish, battle menu font.
   floor 2 shrine moved to the hub (it sat behind the sluice puzzle) and floor 3
   has a shrine at the top and one before the den.
 
+## Osk as Varrin wolf-folk (design change, DESIGN.md section 3)
+- Field sheet: wolf head (pointed ears, pale muzzle, amber eyes) and a grey
+  tail with a pale tip in all three facings (tools/art/chars.py wolf_head,
+  wolf_tail; `head='wolf'` in a sheet spec). Palette 1 is now his fur palette.
+- Battle frames (and so the menu portrait): wolf head, ears flat in hurt/KO,
+  tail lashes up on strike and victory, tucks when hurt or weak.
+- Not seen in the emulator yet: Osk joins in chapter 2. Preview images only.
+- Credits rule recorded in DESIGN.md 6b (entirely AI-generated, Claude first,
+  no human named); applies when the credits roll is built.
+
 ## Known weaknesses
 - Many enemies face the viewer instead of the party; humanoid enemies (soldiers,
   proctors) have flat, featureless faces.

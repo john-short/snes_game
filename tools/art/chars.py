@@ -596,10 +596,16 @@ def make_body_frame(direction, step, spec, slotmap=None):
                     c.set(x + dx, y0 + y, 0)
                     continue
                 c.set(x + dx, y0 + y, slotmap[ch])
-    paint_shift(HEAD[d], hy, head_dx)
-    if 'beard' in extras and BEARD[d]:
-        _overlay_rows(c, BEARD[d], head_dx, hy, slotmap)
-    paint_shift(HAIR[hair][d], hy, head_dx)
+    wolf = spec.get('head') == 'wolf'
+    if wolf and d != 'up':
+        c.blit(wolf_tail(d, step, slotmap), 0, 0)              # behind the body
+    if wolf:
+        c.blit(wolf_head(d, slotmap=slotmap), head_dx, hy)
+    else:
+        paint_shift(HEAD[d], hy, head_dx)
+        if 'beard' in extras and BEARD[d]:
+            _overlay_rows(c, BEARD[d], head_dx, hy, slotmap)
+        paint_shift(HAIR[hair][d], hy, head_dx)
     paint_shift(torso, ty, 0)
     if 'shawl' in extras:
         sh = {'down': [(3, 0, "oaaaaaaaaao"), (2, 1, "oaAaaaaaaAao"), (2, 2, "oA........Ao")],
@@ -635,6 +641,8 @@ def make_body_frame(direction, step, spec, slotmap=None):
             _overlay_rows(c, ap, 0, ly, slotmap)
     else:
         paint_shift(legs, ly, 0)
+    if wolf and d == 'up':
+        c.blit(wolf_tail(d, step, slotmap), 0, 0)              # seen from behind: over the coat
     if 'cane' in extras:
         x = {'down': 13, 'up': 2, 'left': 2}[d]
         for y in range(ty + 1, 23):
@@ -653,3 +661,77 @@ def body_frames(spec):
         for step in (0, 1, 2):
             frames.append(make_body_frame(d, step, spec))
     return frames
+
+
+# ---------------------------------------------------------------------------
+# Wolf-folk (the Varrin): a furred head with pointed ears and a muzzle, and a
+# tail. Fur uses the hair slots (h/H/g), the muzzle, chest and hands the skin
+# slots (s/S), the nose the boot colour. Drawn with primitives, then outlined.
+# ---------------------------------------------------------------------------
+def wolf_head(direction, flat=False, slotmap=None):
+    """16x12 head. flat: ears laid back (hurt)."""
+    S_ = slotmap or SLOT
+    h, H, g, s, Ss, e, b, w = (S_[k] for k in 'hHgsSebw')
+    c = Canvas(16, 12)
+    if direction in ('down', 'up'):
+        c.ellipse(7.5, 6.5, 5.6, 4.6, h)
+        for x0, sgn in ((3, 1), (12, -1)):                    # ears
+            if flat:
+                c.line(x0, 3, x0 - 2 * sgn, 2, h); c.line(x0, 4, x0 - 2 * sgn, 3, H)
+            else:
+                for i in range(4):
+                    c.hline(x0 - (1 if sgn > 0 else 2 - i) + (0 if sgn > 0 else 0), 3 - i, max(1, 3 - i), h)
+                c.set(x0, 2, H if direction == 'down' else h); c.set(x0 + sgn * 0, 1, h)
+        if direction == 'down':
+            c.ellipse(7.5, 3.5, 2.5, 1.2, g)                  # light brow blaze
+            c.ellipse(7.5, 8.6, 2.6, 2.1, s)                  # muzzle
+            c.hline(6, 10, 4, Ss)
+            c.set(7, 7, b); c.set(8, 7, b)                    # nose
+            c.set(4, 6, e); c.set(11, 6, e)                   # amber eyes
+            c.set(4, 5, H); c.set(11, 5, H)                   # brows
+            c.set(3, 8, g); c.set(12, 8, g)                   # cheek ruff
+        else:
+            c.ellipse(7.5, 9.2, 3.6, 1.6, H)                  # nape shadow
+            c.hline(6, 3, 4, g)                               # light crown fur
+            c.set(5, 4, g); c.set(10, 4, g)
+            c.set(3, 2, H); c.set(12, 2, H)                   # ear backs
+    else:  # left (right is mirrored by the engine)
+        c.ellipse(9.0, 5.8, 4.6, 4.6, h)
+        c.rect(2, 6, 6, 3, h)                                 # snout
+        c.rect(2, 8, 6, 2, s)                                 # jaw / muzzle underside
+        c.hline(3, 10, 4, Ss)
+        c.set(1, 6, b); c.set(1, 7, b); c.set(2, 6, b)        # nose
+        c.set(6, 4, e); c.set(5, 3, H)                        # eye, brow
+        c.ellipse(10.5, 8.5, 2.2, 2.0, g)                     # cheek ruff
+        if flat:
+            c.line(11, 2, 14, 3, h); c.line(11, 3, 14, 4, H)
+        else:
+            for i in range(4):
+                c.hline(10, 2 - i + 1, 3 - (i + 1) // 2, h)
+            c.set(11, 0, h); c.set(11, 1, H)
+    c.outline(S_['o'])
+    return c
+
+
+def wolf_tail(direction, step=0, slotmap=None, raised=False):
+    """Tail on a 16x24 canvas, to be drawn behind (down/left) or over (up) the body."""
+    S_ = slotmap or SLOT
+    h, H, g = S_['h'], S_['H'], S_['g']
+    c = Canvas(16, 24)
+    sway = (0, 1, -1)[step]
+    if direction == 'down':                                   # tip peeking past the hip
+        c.line(12, 17, 14, 20 + sway, h); c.line(13, 17, 15, 20 + sway, H)
+        c.set(14, 21 + sway, g); c.set(15, 21 + sway, g)
+    elif direction == 'up':                                   # hangs down the back
+        for y in range(15, 22):
+            x = 6 + (sway if y > 18 else 0)
+            wdt = 2 if y < 17 else 3
+            c.hline(x + (1 if wdt == 2 else 0), y, wdt, h); c.set(x + 2, y, H)
+        c.hline(6 + sway, 22, 3, g); c.set(7 + sway, 23, g)
+    else:                                                     # out behind, to the right
+        pts = [(10, 17), (12, 18), (14, 19 + sway)] if not raised else [(10, 16), (12, 14), (14, 12)]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            c.line(x0, y0, x1, y1, h); c.line(x0, y0 + 1, x1, y1 + 1, H)
+        c.set(pts[-1][0] + 1, pts[-1][1], g); c.set(pts[-1][0] + 1, pts[-1][1] + 1, g)
+    c.outline(S_['o'])
+    return c

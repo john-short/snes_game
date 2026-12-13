@@ -21,8 +21,8 @@ from pixel import Canvas  # noqa: E402
 PALETTES = [
     # 0 Mira: auburn hair, sea-blue coat, dark trousers, brass accent
     chars.palette('#f4cca4', '#b4442c', '#3c6cb4', '#4c3c34', '#e0b040'),
-    # 1 Osk: dark hair, oilskin yellow-brown, grey trousers
-    chars.palette('#c89068', '#2c2420', '#b08a3c', '#585860', '#806040'),
+    # 1 Osk (Varrin wolf-folk): pale muzzle/chest, grey fur, oilskin yellow-brown, amber eyes
+    chars.palette('#d8cfc0', '#8a8a96', '#b08a3c', '#585860', '#806040', eyes='#e8a020'),
     # 2 Pell: blond, academy green robe
     chars.palette('#f8d8b8', '#e8cc70', '#4c8c5c', '#3c4c44', '#d0d0e0'),
     # 3 Tamsin: black hair, admiralty navy, white
@@ -52,7 +52,7 @@ PALETTES = [
 # sheets: name -> (palette id, body spec)
 SHEETS = [
     ('mira', 0, dict(hair='long')),
-    ('osk', 1, dict(hair='short', body='broad')),
+    ('osk', 1, dict(hair='short', body='broad', head='wolf')),     # Varrin wolf-folk diver
     ('pell', 2, dict(hair='spiky')),
     ('tamsin', 3, dict(hair='bun')),
     ('hob', 8, dict(hair='bald', extras=('beard', 'coat', 'buttons'))),     # Mira's father

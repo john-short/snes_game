@@ -159,10 +159,13 @@ def paint(c, rows, x0, y0):
             c.set(x0 + x, y0 + y, LETTER[ch])
 
 
-def head_canvas(hair, eyes):
-    h = Canvas(16, 12)
-    paint(h, chars.HEAD['left'], 0, 0)
-    paint(h, chars.HAIR[hair]['left'], 0, 0)
+def head_canvas(hair, eyes, wolf=False):
+    if wolf:        # Osk: Varrin wolf-folk; ears lie flat when he's hurt or down
+        h = chars.wolf_head('left', flat=(eyes != 'open'))
+    else:
+        h = Canvas(16, 12)
+        paint(h, chars.HEAD['left'], 0, 0)
+        paint(h, chars.HAIR[hair]['left'], 0, 0)
     if eyes != 'open':
         for y in range(12):
             for x in range(16):
@@ -215,10 +218,33 @@ def weapon(c, kind, elbow, hand):
     c.blit(t, 0, 0)
 
 
-def draw_pose(hero, p):
+def wolf_tail(c, dx, dy, mode):
+    """Bushy tail out behind the hip (heroes face left, so it trails right).
+    mode: 'rest' hangs low, 'lash' whips up (crits / victory), 'tuck' (hurt)."""
+    t = Canvas(32, 32)
+    path = {'rest': [(19, 20), (22, 22), (25, 24), (27, 27)],
+            'lash': [(19, 19), (22, 17), (24, 14), (25, 10)],
+            'tuck': [(19, 20), (21, 23), (22, 26), (21, 28)]}[mode]
+    path = [(x + dx, y + dy) for x, y in path]
+    for i, ((x0, y0), (x1, y1)) in enumerate(zip(path, path[1:])):
+        t.line(x0, y0, x1, y1, HR)
+        t.line(x0, y0 + 1, x1, y1 + 1, HRS)
+        if i:                      # fuller in the middle
+            t.line(x0 + 1, y0, x1 + 1, y1, HR)
+    ex, ey = path[-1]
+    for ox, oy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+        t.set(ex + ox, ey + oy, HRL)               # pale tip
+    t.outline(O)
+    c.blit(t, 0, 0)
+
+
+def draw_pose(hero, p, pi=0):
     name, hair, pal, wkind, coat = hero
     c = Canvas(32, 32)
     dx, dy = p['dx'], p['dy']
+    wolf = name == 'osk'
+    if wolf:
+        wolf_tail(c, dx, dy, 'lash' if pi in (3, 7) else 'tuck' if pi in (5, 9) else 'rest')
 
     def sh(pts):
         return [(x + dx, y + dy) for x, y in pts]
@@ -238,7 +264,7 @@ def draw_pose(hero, p):
     c.blit(t, 0, 0)
     # head
     hx, hy = p['head']
-    c.blit(head_canvas(hair, p['eyes']), 8 + dx + hx, 0 + dy + hy)
+    c.blit(head_canvas(hair, p['eyes'], wolf), 8 + dx + hx, 0 + dy + hy)
     # weapon (behind the front hand) then the front arm
     weapon(c, wkind, fa[1], fa[2])
     limb(c, fa, 3, CL, SK, 2)
@@ -256,7 +282,7 @@ def rotate_cw(c):
 def ko_frame(hero):
     p = dict(POSES[5])
     p['eyes'] = 'shut'
-    base = draw_pose(hero, p)
+    base = draw_pose(hero, p, 5)
     r = rotate_cw(base)
     # move to the bottom of the canvas
     ys = [y for y in range(32) for x in range(32) if r.get(x, y)]
@@ -282,7 +308,7 @@ def build():
     for hero in HEROES:
         fr = []
         for i, p in enumerate(POSES):
-            fr.append(ko_frame(hero) if p is None else draw_pose(hero, p))
+            fr.append(ko_frame(hero) if p is None else draw_pose(hero, p, i))
         frames.append(fr)
     return frames
 
