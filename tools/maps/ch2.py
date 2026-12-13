@@ -266,7 +266,7 @@ def coast_rows(start, runs, lo=2, hi=12):
     (slope_faces), ('r2', 0) or ('r1', phase) on rows widening down-right
     (rim_slopes)."""
     out, e = [], start
-    LIP = {'dl2': (4, 1), 'dl12': (2, 2)}  # after a slanted run: cells back, rows held
+    LIP = {'dl2': (5, 1), 'dl12': (2, 2)}  # after a slanted run: cells back, rows held
     for kind, n in runs:
         if kind == 'bay':
             e = max(lo, min(hi, e - n))
@@ -436,6 +436,16 @@ def flats():
         w, h = tileset_data('seabed')['pictures'][nm]
         px, py = al4(x - w // 2), al4(y - h // 2)          # 4-cell grid: the 64-px ground lines up
         pic(m, nm, px, py, flip=flip)
+        # two or three props on its turf, different on every islet (art-r5 D3)
+        prnd = random.Random(px * 131 + py)
+        tops = [tuple(map(int, k[len(nm) + 1:].split('+')[0].split('_'))) for k in mt
+                if k.startswith(nm + '_') and k.endswith('+gorse')]
+        for (i, j) in prnd.sample(tops, min(len(tops), prnd.choice((2, 3)))):
+            pr = prnd.choice(('gorse', 'gorse', 'thrift', 'cairn', 'ilichen'))
+            if flip:
+                m.set(px + w - 1 - i, py + j, f'{nm}_{i}_{j}+{pr}~h')
+            else:
+                m.set(px + i, py + j, f'{nm}_{i}_{j}+{pr}')
         if flip:
             for j in range(h):
                 for i in range(w):

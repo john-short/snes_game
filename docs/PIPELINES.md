@@ -60,6 +60,9 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    tapers up into the plateau only through rows at least as wide, so author 3 straight rows above each slanted run
    (else a shelf corner is drawn). Runs widening down-right (lip only) take `('dr12', n)` / `('dr2', n)` and
    `ch2.rim_slopes` puts the isle's slope_pieces rim cells (`isle_s1c/d`, `isle_s2a/b`) on them.
+   **Props on a painted stamp:** an overlay prop can't sit on a picture cell (mapc would swap its ground for a
+   neighbour's), so ts_seabed adds metatiles `<islet>_<cx>_<cy>+<prop>` (the cell's lower entries, the prop's
+   upper ones: no tiles) for every all-turf islet cell; a map sets them (`~h` for a mirrored islet).
    `patch_stamp(halo=tex, halo_w=px)` lays a fading ring of another ground round a patch (the salt pans' bleach).
    **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
    (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,

@@ -408,7 +408,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   (flip bit, no tiles; their plain-ground border cells go back to mud so the cracks continue). Damp patches use
   palette 1's WET slots, recoloured warm brown for the Flats only (wet_tex stamps are road-only), a 7-px dithered
   falloff and wet glints, so they no longer read as cloud shade. Seabed 1017/1024.
-- Still open from flats-r1/r3/r4/r5: face texture variety and foot rubble (r5 D4), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
+- Art r5 rest: 2:1 and 1:2 faces re-textured (isle_slope samples a slope texture by run column, period 32 / 16 px,
+  and depth: bedding planes along the slope, irregular cracks, scrub tufts over the lip, tide line, rubble below
+  the foot), so long runs no longer read as palisade. The coast steps back 5 cells after a 2:1 run so no grass
+  runs under a face. Islets carry 2-3 props each (gorse, thrift, cairn, lichen) through metatiles that pair an
+  islet cell's ground with a prop's upper layer (`<islet>_<cx>_<cy>+<prop>`, no tiles). Seabed 1024/1024: full.
+- Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:
