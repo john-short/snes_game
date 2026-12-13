@@ -31,6 +31,7 @@ def main():
     run(PY, 'tools/art/wingrad.py')
     run(PY, 'tools/art/lantern.py')
     run(PY, 'tools/art/clouds.py')
+    run(PY, 'tools/art/shafts.py')
     run(PY, 'tools/art/battle_party.py')
     run(PY, 'tools/data/datac.py')
     run(PY, 'tools/maps/ch1.py')

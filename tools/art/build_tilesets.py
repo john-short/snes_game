@@ -28,16 +28,20 @@ TILESETS = [
     ('port', ts_port.build_port),
     ('wreck', ts_wreck.build_wreck),
     ('abbey', ts_abbey.build_abbey),
+    ('abbey_in', lambda out: ts_abbey.build_abbey(out, 'abbey_in')),
     ('veil', ts_veil.build_veil),
     ('seabed_road', lambda out: ts_seabed.build_seabed(out, 'seabed_road')),
     # the Archive Tower's rooms, painted whole (ts_archive.ROOM_SETS)
     ('archive', lambda out: ts_archive.build_archive('archive', out)),
     ('archive_read', lambda out: ts_archive.build_archive('archive_read', out)),
     ('archive_hi', lambda out: ts_archive.build_archive('archive_hi', out)),
+    ('archive_top', lambda out: ts_archive.build_archive('archive_top', out)),
+    ('archive_pulp', lambda out: ts_archive.build_archive('archive_pulp', out)),
+    ('archive_lost', lambda out: ts_archive.build_archive('archive_lost', out)),
 ]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
-TS_BANKS = list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90))
+TS_BANKS = list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
 
 
 def main():

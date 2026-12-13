@@ -160,6 +160,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A painted room is mirrored about its middle: anything on one half (a chart, a corridor) appears on both unless its
   rect is in the room's `mirror` keep list, and a cell on the mirrored half is `<floor>~h`, so a lamp copied across
   the middle carries a mirrored floor.
+- Mirroring a painted room halves its tiles but not its metatiles: a flipped cell is a different metatile, and
+  mapc allows 512 per map. The Stacks hit 565; a brass ring through empty floor costs ~50 cells, one hidden behind
+  a ring of cases costs almost nothing, and straight north/south wall runs painted unmirrored (keep rects) repeat.
+- Light shafts have one span per line per window: two shafts on the same screen lines must use window 1 and
+  window 2. A third on those lines overwrites one of them.
 - `LS_START` (build.py) drops the player on the cell even if it is solid; pick a floor cell for shots.
 - The noise generator at a low clock is a random square wave: every step is a click (song_report counted 34 a
   minute for a surf bed at n17). Ambience noise sits at n26+ through the echo; crackles use a sample, not noise.
@@ -186,3 +191,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   click; write a tie (`f+ ^`). Legato strings melodies at o6 also click at note changes (25 ms gate dip): give the
   high line to the fiddle. `#dyn` unrolls every loop, so it can push a song over its 2 KB slot: drop it for
   explicit `v` steps if so.
+- ts_seabed builds both `seabed` (Flats) and `seabed_road` (pilgrim road): anything added to `build_seabed` or to a
+  stamp in `BOTH_SET` changes the road too. Gate Flats-only art with `if not road`. Palette 1's WET slots (8-9)
+  are recoloured for the Flats only (damp mud); the road keeps the originals for its wet_tex stamps.
+- A mirrored stamp (`pic(flip=True)`) mirrors its painted ground border too, which breaks the 64-px crack network:
+  put plain mud back in the border cells whose lower tiles equal a mud cell (ch2.flats islet loop does this).
+- In ch2.flats, `cx, cy` hold the cave exit used by the trail: don't reuse them as loop variables.

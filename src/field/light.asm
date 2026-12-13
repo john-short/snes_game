@@ -13,6 +13,18 @@ CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
 CLOUD_R    = 6             ; colour subtracted inside a cloud shadow (cool: more red off)
 CLOUD_G    = 5
 CLOUD_B    = 3
+; light shaft (map flag 'shaft' = 32, the nave): a band of light leaning down
+; to the left from the breach, colour-math ADD inside window 1
+SHAFT_X0   = 456           ; world x of the band's left edge at world y 0
+SHAFT_W    = 44            ; band width (px)
+SHAFT_Y0   = 256           ; world rows lit: from the breach ...
+SHAFT_Y1   = 560           ; ... to the floor in front of the west pews
+SHAFT_R    = 5             ; colour added inside the shaft (warm)
+SHAFT_G    = 4
+SHAFT_B    = 1
+SUN_R      = 4             ; colour added inside a sunlight shaft (maps in tools/art/shafts.py)
+SUN_G      = 3
+SUN_B      = 1
 
 ; Turn the light on or off to match the current map's flags (and re-apply a
 ; scripted flood on top, field/water.asm).
@@ -81,8 +93,17 @@ LightRestoreCore:
  rtl
 @off:
  lda map_flags
+ and #$20
+ bne @shaft
+ lda map_flags
  and #$10
- bne @clouds
+ beq +
+ jmp @clouds
++
+ jsr ShaftFind           ; a lit map with light shafts (tools/art/shafts.py)?
+ bcc +
+ jmp @sun
++
  stz coldata2_shadow
  stz coldata3_shadow
  lda hdmaen_shadow
@@ -94,9 +115,72 @@ LightRestoreCore:
  sta coldata_shadow
  plp
  rtl
+@sun:
+ ; light shafts (art r5 R7): sunlight from the tower's windows falls across the
+ ; floor. Same machinery as the clouds (windows 1 and 2 from HDMA ch3, colour
+ ; math only inside them) but static, map-anchored shapes (CloudBuild with
+ ; light_set != 0) and a warm ADD.
+ lda #$04
+ sta $4330
+ lda #$26
+ sta $4331
+ lda #$7E
+ sta $4334
+ lda #$A0                ; colour window = window 1 OR window 2
+ sta WOBJSEL
+ stz $212B               ; WOBJLOG: OR
+ lda #$10                ; prevent colour math outside the colour window
+ sta cgwsel_shadow
+ lda #$13                ; add: BG1 BG2 OBJ (not BG3 text, not the backdrop)
+ sta cgadsub_shadow
+ lda #$20 | SUN_R
+ sta coldata_shadow
+ lda #$40 | SUN_G
+ sta coldata2_shadow
+ lda #$80 | SUN_B
+ sta coldata3_shadow
+ jsl LightBuild
+ A8
+ lda hdmaen_shadow
+ ora #$08
+ sta hdmaen_shadow
+ plp
+ rtl
+@shaft:
+ ; a static light shaft: window 1 from HDMA ch3 (same table format as the
+ ; clouds), colour math ADD only inside it
+ lda #$04
+ sta $4330
+ lda #$26
+ sta $4331
+ lda #$7E
+ sta $4334
+ lda #$A0
+ sta WOBJSEL
+ stz $212B
+ lda #$10                ; prevent colour math outside the colour window
+ sta cgwsel_shadow
+ lda #$33                ; add: BG1 BG2 OBJ backdrop (not BG3 text)
+ sta cgadsub_shadow
+ lda #$20 | SHAFT_R
+ sta coldata_shadow
+ lda #$40 | SHAFT_G
+ sta coldata2_shadow
+ lda #$80 | SHAFT_B
+ sta coldata3_shadow
+ jsl LightBuild
+ A8
+ lda hdmaen_shadow
+ ora #$08
+ sta hdmaen_shadow
+ plp
+ rtl
 @clouds:
  ; drifting cloud shadows: windows 1 and 2 from HDMA ch3 (DMAP 4: WH0-WH3
  ; every line), colour math (a small subtract) only inside the windows
+ A16
+ stz light_set           ; shape set 0: the clouds
+ A8
  lda #$04
  sta $4330
  lda #$26
@@ -123,6 +207,34 @@ LightRestoreCore:
  sta hdmaen_shadow
  plp
  rtl
+
+; Look the current map up in ShaftMaps (build/shafts.inc). Carry set and
+; light_set = its shape set * 32 if it has light shafts. Called with A8.
+ShaftFind:
+ php
+ AI16
+ ldx #0
+-
+ lda.l ShaftMaps,x
+ cmp #$FFFF
+ beq @no
+ cmp map_id
+ beq @yes
+ inx
+ inx
+ inx
+ inx
+ bra -
+@yes:
+ lda.l ShaftMaps+2,x
+ sta light_set
+ plp
+ sec
+ rts
+@no:
+ plp
+ clc
+ rts
 
 ; Void colours of the current tileset (TsVoidTable, tools/art/build_tilesets.py:
 ; up to 4 CGRAM indices per tileset, 0 = none): colours used only by the
@@ -194,6 +306,12 @@ LightBuild:
  lda map_flags
  and #$04
  bne +
+ lda map_flags
+ and #$20
+ beq ++
+ plp
+ jml ShaftBuild          ; lit map with the 'shaft' flag
+++
  plp
  jml CloudBuild          ; lit map with the 'clouds' flag
 +
@@ -439,18 +557,37 @@ CloudBuild:
  lda #^CloudShapeA
  sta light_vp+2
  A16
- ldx #0                        ; cloud number * 2
+ lda light_set                 ; shape set * 32: four 8-byte entries
+ clc
+ adc #32
+ sta light_end
+ ldx light_set
 @cloud:
  phx
- lda.l CloudWin,x
- sta light_fl
- lda.l CloudPtr,x
+ lda.l ShapeSets+6,x           ; shape pointer (0 = unused entry)
+ bne +
+ jmp @next
++
  sta light_vp
+ lda.l ShapeSets+4,x
+ sta light_fl
+ lda light_set
+ beq @drift
+ lda.l ShapeSets,x             ; a light shaft: fixed in the map, no wrap
+ sec
+ sbc cam_x
+ sta light_cx
+ lda.l ShapeSets+2,x
+ sec
+ sbc cam_y
+ sta light_cy
+ bra @placed
+@drift:
  lda frame_count
  lsr a
  lsr a
  clc
- adc.l CloudOX,x
+ adc.l ShapeSets,x
  sec
  sbc cam_x
  and #$01FF
@@ -459,7 +596,7 @@ CloudBuild:
  sbc #512
 +
  sta light_cx
- lda.l CloudOY,x
+ lda.l ShapeSets+2,x
  sec
  sbc cam_y
  and #$01FF
@@ -468,6 +605,7 @@ CloudBuild:
  sbc #512
 +
  sta light_cy
+@placed:
  lda light_cy
  bmi +
  cmp #224
@@ -525,9 +663,11 @@ CloudBuild:
  bne @row
 @next:
  plx
- inx
- inx
- cpx #8
+ txa
+ clc
+ adc #8
+ tax
+ cpx light_end
  beq +
  jmp @cloud
 +
@@ -564,14 +704,99 @@ CloudBuild:
 @pr:
  rts
 
-; per cloud: field position, window (0 = window 1, 2 = window 2), shape
-CloudOX:
- .dw 0, 300, 150, 420
-CloudOY:
- .dw 40, 170, 300, 430
-CloudWin:
- .dw 0, 2, 0, 2
-CloudPtr:
- .dw CloudShapeA & $FFFF, CloudShapeB & $FFFF, CloudShapeC & $FFFF, CloudShapeA & $FFFF
+; Shape sets, four 8-byte entries each: x, y (field px; for clouds the drift
+; origin on a 512 px wrap, for shafts the map position), window (0 = window 1,
+; 2 = window 2), shape pointer (0 = unused). Set 0 is the clouds; the light
+; shaft sets follow (build/shafts.inc, tools/art/shafts.py), and ShaftMaps
+; there says which map uses which set. All shapes share one bank.
+ShapeSets:
+ .dw 0, 40, 0, CloudShapeA & $FFFF
+ .dw 300, 170, 2, CloudShapeB & $FFFF
+ .dw 150, 300, 0, CloudShapeC & $FFFF
+ .dw 420, 430, 2, CloudShapeA & $FFFF
+.include "shafts.inc"
+; Light shaft table (map flag 'shaft'): window 1 = a band leaning down-left
+; (left = SHAFT_X0 - world y / 2), only on world rows SHAFT_Y0..SHAFT_Y1;
+; window 2 empty. Same double-buffered layout as CloudBuild.
+ShaftBuild:
+ php
+ AI16
+ pha
+ phx
+ phy
+ lda light_buf
+ eor #$0400
+ and #$0400
+ sta light_buf
+ tax
+ A8
+ lda #$80 | 112
+ sta.l CLOUD_TBL,x
+ sta.l CLOUD_TBL+449,x
+ lda #0
+ sta.l CLOUD_TBL+898,x
+ A16
+ inx
+ ldy #0                        ; screen line
+@line:
+ cpy #112
+ bne +
+ inx                           ; skip the second header
++
+ tya
+ clc
+ adc cam_y
+ cmp #SHAFT_Y0
+ bcc @empty
+ cmp #SHAFT_Y1
+ bcs @empty
+ lsr a
+ sta light_l
+ lda #SHAFT_X0
+ sec
+ sbc cam_x
+ sec
+ sbc light_l
+ sta light_line                ; left (signed)
+ clc
+ adc #SHAFT_W
+ bmi @empty                    ; right < 0
+ cmp #256
+ bcc +
+ lda #255
++
+ xba
+ sta light_vm                  ; right in the high byte
+ lda light_line
+ bpl +
+ lda #0
++
+ cmp #256
+ bcs @empty                    ; left > 255
+ ora light_vm
+ bra @put
+@empty:
+ lda #$00FF
+@put:
+ sta.l CLOUD_TBL,x
+ lda #$00FF
+ sta.l CLOUD_TBL+2,x
+ inx
+ inx
+ inx
+ inx
+ iny
+ cpy #224
+ bne @line
+ lda light_buf
+ clc
+ adc #CLOUD_TBL & $FFFF
+ sta light_ptr
+ ply
+ plx
+ pla
+ plp
+ rtl
+
 
 .include "clouds.inc"

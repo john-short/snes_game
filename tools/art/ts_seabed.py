@@ -217,7 +217,7 @@ def mud64_tex(seed):
 
 
 def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8, prefix='trail', depth=0, edge=None, edge2=None,
-                 rim=None, rim_w=3.0):
+                 rim=None, rim_w=3.0, rim_out=None):
     """Edge cells for shallow (2:1) and steep (1:2) runs of an auto-tiled
     terrain, matching its straight edges `depth` px inside the cell. Shallow,
     descending to the right, per period of 2 cells across and 1 down:
@@ -244,7 +244,7 @@ def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8, prefix='trail', dep
                     elif edge2 is not None and v < 2.0:
                         col = edge2
                 elif rim is not None and v > -rim_w:
-                    col = rim.px[y][x]
+                    col = rim_out if rim_out is not None and v <= -rim_w + 1 else rim.px[y][x]
                 else:
                     col = outer.px[y][x]
                 c.px[y][x] = col
@@ -510,13 +510,13 @@ POND_STAMPS = {
 PATCH_STAMPS = {
     'wetp_a': (6, 3, [(3.0, 1.5, 2.8, 1.2), (1.8, 1.9, 1.4, 0.9)], 31),
     'wetp_b': (4, 5, [(2.0, 2.5, 1.6, 2.2), (2.6, 1.4, 1.2, 1.0)], 37),
-    'salt_a': (6, 4, [(3.0, 2.0, 2.6, 1.6), (4.3, 1.4, 1.3, 1.0)], 41),
+    'salt_a': (7, 5, [(3.5, 2.5, 2.4, 1.5), (4.7, 1.9, 1.2, 0.9)], 41),   # crust + bleached ring
     'salt_b': (4, 3, [(2.0, 1.5, 1.7, 1.2)], 43),
 }
 # which stamps go in which tileset (see build_seabed)
 ROAD_SET = {'pond_r', 'islet_r', 'islet_s', 'bar_a', 'bar_b'}
 BOTH_SET = {'wetp_a', 'wetp_b', 'pond_c'}
-FLATS_DROP = {'salt_b', 'wetp_a', 'wetp_b', 'pond_a', 'islet_a'}   # tile budget: the 64-px crack network (mud64_tex) and 2:1 trail pieces
+FLATS_DROP = {'salt_b', 'wetp_a', 'wetp_b', 'pond_a', 'pond_d', 'islet_a'}   # tile budget: the 64-px crack network (mud64_tex) and 2:1 trail pieces
 POND_STAMPS['pond_r'] = (5, 3, [(2.5, 1.5, 2.2, 1.1), (1.5, 1.8, 1.2, 0.8)], 53)
 PATCH_STAMPS['bar_a'] = (5, 3, [(2.5, 1.5, 2.3, 1.0), (3.5, 1.2, 1.2, 0.8)], 57)
 PATCH_STAMPS['bar_b'] = (3, 4, [(1.5, 2.0, 1.1, 1.7)], 59)
@@ -530,6 +530,7 @@ ISLE_STAMPS = {
     'islet_a': (7, 6, [(3.5, 2.2, 3.0, 1.9), (2.4, 2.8, 1.6, 1.2), (5.0, 2.0, 1.4, 1.2)], 5),
     'islet_b': (5, 5, [(2.5, 1.9, 2.1, 1.5), (3.4, 2.4, 1.2, 1.0)], 9),
     'islet_c': (6, 6, [(3.0, 2.4, 2.5, 2.0), (4.2, 1.6, 1.2, 1.0)], 13),
+    'islet_d': (7, 5, [(2.2, 2.6, 1.9, 1.5), (4.8, 2.4, 2.0, 1.3), (3.4, 1.8, 1.1, 0.9)], 83),   # a low twin-humped reef
     'islet_r': (5, 6, [(2.5, 2.3, 2.0, 1.8), (1.8, 1.6, 1.2, 1.0)], 61),
     'islet_s': (4, 4, [(2.0, 1.6, 1.6, 1.2)], 67),
 }
@@ -606,6 +607,10 @@ def build_seabed(outdir=None, name='seabed'):
             return False
         return (nm in ROAD_SET) == road or nm in BOTH_SET
     for i, pal in enumerate(PALS, 1):
+        if i == 1 and not road:
+            # the Flats use palette 1's WET slots for damp mud only (wet_tex stamps are road-only):
+            # warmer, more saturated dark browns so seepage doesn't read as cloud shade (art-r5 D2)
+            pal = pal[:8] + [hexcol('#5a3c20'), hexcol('#7a5832')] + pal[10:]
         ts.palette(i, pal)
     ts.cycle(3, 8, 3, 9)          # water shimmer
 
@@ -659,6 +664,13 @@ def build_seabed(outdir=None, name='seabed'):
     for c in ('s2out', 's1out', 'dhout_a', 'dhout_b'):
         iq[c], iq[c + '_h'], iq[c + '_v'] = iq['dout'], iq['dh'], iq['dv']
     ts.add_terrain('isle', iq, attr=SOLID)
+    if not road:
+        # the plateau's rim along 1:2 and 2:1 runs that widen downward (seen from
+        # above: lip only), so the west coast's down-right runs don't step
+        for nm, c in slope_pieces(scrub, imud, soft=0.0, wobble=2.4, seed=22, prefix='isle', depth=6,
+                                  edge=SCRUB[0], rim=ledge, rim_w=4.5, rim_out=I_OUT).items():
+            if nm[-3:] in ('s2a', 's2b', 's1c', 's1d'):
+                ts.add(nm, c, attr=ENCOUNT)
     ts.add('isle_b', scrub_tex(11), attr=SOLID)
     ts.canon['isle_b'] = 'isle'
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
@@ -747,13 +759,25 @@ def build_seabed(outdir=None, name='seabed'):
         elif nm.startswith('wetp'):
             cv, mask = S.patch_stamp(cw, ch, lobes, sd, wet_tex(2), M, soft=5.0)
         else:
-            cv, mask = S.patch_stamp(cw, ch, lobes, sd, salt_tex(3), M, soft=2.0, edge=MUD[4])
+            # the crust sits in a bleached ring (art-r4 F7): the crack network a shade paler
+            bleach = M.copy().replace({MUD[1]: MUD[3], MUD[2]: MUD[3], MUD[3]: MUD[4], MUD[4]: GRIT[1],
+                                       CRACK: MUD[1], MUD[0]: MUD[2]})
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, salt_tex(3), M, soft=2.0, edge=MUD[4],
+                                     halo=bleach, halo_w=12)
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=['e' * cw] * ch, ground=cv)
     if not road:
-        damp = M.copy().replace({MUD[4]: MUD_MID, MUD[3]: MUD[1], MUD[2]: WET[1], MUD[1]: MUD[0],
-                                 MUD[0]: WET[0], CRACK: MUD_SH})
+        damp = M.copy().replace({MUD[4]: MUD[1], MUD[3]: WET[1], MUD[2]: WET[1], MUD[1]: WET[0],
+                                 MUD[0]: WET[0], CRACK: G_OUT})
         for nm, (cw, ch, lobes, sd) in DAMP_STAMPS.items():
-            cv, mask = S.patch_stamp(cw, ch, lobes, sd, damp, M, soft=4.0)
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, damp, M, soft=7.0)
+            r = random.Random(sd)
+            d = S.signed_dist(mask, cap=14)
+            for _ in range(10):              # wet glints and 1-2 px seep puddles in the middle
+                x, y = r.randrange(cv.w), r.randrange(cv.h)
+                if d[y][x] > 5:
+                    cv.set(x, y, GRIT[1])
+                    if r.random() < 0.5:
+                        cv.set(x + 1, y, MUD[4]); cv.set(x, y + 1, G_OUT)
             ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=['e' * cw] * ch, ground=cv)
     # rock islets: scrub tops with cliffs of varying height (stamps.py)
     shade = {ST[i]: ST[i - 1] for i in range(1, 5)}
