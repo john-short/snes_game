@@ -43,7 +43,7 @@ ENEMY_TARGET = {'one': 0, 'all': 1, 'self': 4}
 CONS_KIND = {'heal_hp': 0, 'heal_lp': 1, 'revive': 2, 'cure': 3, 'escape': 4, 'damage': 5, 'full': 6}
 ITEM_TARGET = {'ally': 2, 'party': 3, 'enemies': 1, 'none': 4}
 BACKDROPS = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
-             'glass', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil']
+             'glass', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals']
 CHARM_EFFECT = {'def': 1, 'agi': 2, 'mag': 3, 'str': 4, 'nopoison': 5, 'nosleep': 6, 'luck': 7, 'all': 8}
 
 # special party art effects (status byte for buffs/debuffs/status arts)
@@ -289,10 +289,10 @@ def main():
         raise SystemExit(f'formation song {name!r} not found in audio.inc')
     L.append('FormationTable:')
     for i, fm in enumerate(EN.FORMATIONS):
-        pos = layout(fm, arts_info)
+        pos = fm.get('pos') or layout(fm, arts_info)
         rec = bytearray(16)
         rec[0] = len(fm['enemies'])
-        rec[1] = 1 if fm['boss'] else 0
+        rec[1] = (1 if fm['boss'] else 0) | (2 if fm.get('m7') else 0)
         rec[2] = song_id(fm['song']) if fm['song'] else 0
         for k, nm in enumerate(fm['enemies']):
             rec[4 + k * 3] = EN.ENEMY_IDS[nm]

@@ -40,6 +40,9 @@ def art_list():
 
 
 def convert(art):
+    if art.startswith('m7:'):                 # Mode 7 battle: an empty picture with the lens's colours
+        import m7_argus
+        return m7_argus.placeholder(art)
     if art in painted.PAINTED:
         c, palette = painted.PAINTED[art]()
     else:

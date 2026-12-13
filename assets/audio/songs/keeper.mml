@@ -1,0 +1,90 @@
+#title The Keeper's Song
+; The Keeper's Song, first full arrangement: Mira and Hob in the oubliette.
+; The melody is the title theme's (title.mml ch1, both passes, note for note),
+; moved to B-flat major (k5) and slowed to 72. Tender and sparse:
+; verse 1 (16 bars) is Hob alone: a horn over a guitar playing the title's
+; harp arpeggios, a cello far under, a music box at the cadences. Verse 2
+; (16 bars, the title's second pass) is Mira on the flute; the horn stays under
+; her on the title's string line (father and daughter singing it together), a
+; soft choir holds the chords and a fiddle doubles her. A high string line
+; (the title's) shimmers over both verses like the lamp's glow.
+; Intro 2 bars of guitar. ~80 s.
+#tempo 72
+#echo 4 50 34 30 1
+#dyn 144 0:0.8 14:0.9,144 16:1.0,144 28:1.05,144 30:0.85,144
+#sfxvoices 8 5
+; the title's harp chords (title.mml AF AC AD AB AA AG), played by the guitar
+#def AF < f a > c f c < a >
+#def AC < e g > c e c < g >
+#def AD < d f a > d < a f >
+#def AB < < b- > d f b- f d >
+#def AA < e a > c e c < a >
+#def AG < d g b- > d < b- g >
+#ch 1
+; Hob: the title melody, first pass, an octave down
+@horn v92 p9 o4 l4 E1 V36,7,40 k5
+r2. r2.
+L
+c f a | g2 e | f a > d < | c2. |
+c f a | b- a g | f d g | e2. |
+d f a | > c2 < a | b- a g | a2 f |
+g b- > d < | c < b- g | a2 g | f2. |
+; verse 2: under Mira, the title's string line (title ch3, second pass)
+q8 v62 o3 l2.
+a g a b- a g f e f e f f a g a a
+#ch 2
+; Mira: the title melody, second pass (title ch1 from "v80 o4"), an octave up
+@flute v90 p11 o5 l4 E1 V40,7,32 k5
+r2. r2.
+L
+[r2.]16
+c f a | g2 e | f a > d < | c2. |
+c f a | b- a g | f d g | e2. |
+d f a | > c2 < a | b- a > c < | > d2 < b- |
+a > c < f | g2 e | f2. ^2.
+#ch 3
+@guitar v72 p6 o4 l8 E1 k5
+{AF} {AC}
+L
+{AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
+{AD} {AA} {AB} {AF} {AG} {AC} {AF} {AF}
+{AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
+{AD} {AA} {AB} {AB} {AF} {AC} {AF} {AF}
+#ch 4
+; the title's cello line
+@cello q8 v56 p10 o2 l2. E1 k5
+f c
+L
+f e d < b- > f c < b- > c d < a b- > f g c f f
+v72 f e d < b- > f c < b- > c d < a b- b- > f c f f
+#ch 5
+; verse 2: a soft choir on the title's lower string line (title ch4)
+@choir q8 v40 p15 o4 l2. E1 k5
+r r
+L
+[r2.]16
+f e d d f e d c d c d d f e c c
+#ch 7
+; a music box glints on every bar's third beat (bright layer)
+@musicbox v56 p17 o6 l4 E1 k5
+r2. r2.
+L
+[ r4 a2 | r4 g2 | r4 f2 | r4 d2 | r4 a2 | r4 g2 | r4 d2 | r4 g2 |
+  r4 f2 | r4 e2 | r4 d2 | r4 a2 | r4 d2 | r4 g2 | r4 a2 | r4 a2 ]2
+#ch 8
+; a high string shimmer on the title's string line (title ch3), the lamp's glow
+@strings q8 v30 p3 o5 l2. E1 k5
+r r
+L
+a g a b- a g f e f e f f g g a a
+a g a b- a g f e f e f f a g a a
+#ch 6
+; verse 2: a fiddle doubles Mira's line for the bright band (as in title)
+@fiddle v38 p5 o5 l4 E1 V24,7,40 k5
+r2. r2.
+L
+[r2.]16
+c f a | g2 e | f a > d < | c2. |
+c f a | b- a g | f d g | e2. |
+d f a | > c2 < a | b- a > c < | > d2 < b- |
+a > c < f | g2 e | f2. ^2.

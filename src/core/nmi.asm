@@ -108,6 +108,33 @@ Nmi:
  sta BG3VOFS
  lda bg3_vofs+1
  sta BG3VOFS
+ lda m7_on               ; Mode 7 battle: matrix and centre (bt_mode7.asm)
+ beq +
+ lda m7_a
+ sta M7A
+ lda m7_a+1
+ sta M7A
+ lda m7_b
+ sta M7B
+ lda m7_b+1
+ sta M7B
+ lda m7_c
+ sta M7C
+ lda m7_c+1
+ sta M7C
+ lda m7_d
+ sta M7D
+ lda m7_d+1
+ sta M7D
+ lda m7_x
+ sta M7X
+ lda m7_x+1
+ sta M7X
+ lda m7_y
+ sta M7Y
+ lda m7_y+1
+ sta M7Y
++
  lda tm_shadow
  sta TM
  lda ts_shadow
@@ -302,6 +329,16 @@ WaitFrame:
  lda bd_on
  beq +
  jsl BdBuild             ; battle backdrop parallax
+ A8
++
+ lda m7_on
+ beq +
+ jsl BtM7Tick            ; Mode 7 battle: turn and zoom the lens
+ A8
++
+ lda beam_on
+ beq +
+ jsl BeamBuild           ; the yard searchlight
  A8
 +
  lda #$01

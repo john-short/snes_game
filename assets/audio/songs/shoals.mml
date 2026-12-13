@@ -1,0 +1,71 @@
+#title The Shoals
+; The night crossing of the dry sea toward Fort Corvane. E-flat minor (written
+; in E minor, every pitched channel k-1; the guitar k-13), 4/4, slow. Sparse, tense and open:
+; a guitar picks a tune with room around it over an open-fifth pad, cello
+; roots, a tom like a heartbeat, a bell for the stars and a wind bed.
+; Intro 2, A 16 (Em Em C C Am Am B B | Em Em C C Am F B B: the F under a B is
+; the shoal you can't see), B 8 (C C D D Bm Bm B B: the fort's lamps ahead;
+; the guitar pulses, pizzicato and a fiddle rise, the heartbeat quickens).
+; ~87 s.
+#tempo 66
+#echo 4 56 36 32 2
+#dyn 192 0:0.8 8:0.9,192 16:1.0,192 20:1.1,192 23:0.85,192
+#sfxvoices 8 7
+#def GP c g > e < g c g > e < g
+#def GM < b > f+ > d < f+ < b > f+ > d < f+
+#def PZ c c c c c c c c
+#ch 1
+@guitar v112 p9 o4 l4 E1 k-13
+r1 r1
+L
+o4 r4 e4 b4 o5 e4 | d4. o4 b8 a2 | r4 g4 a4 b4 | o5 e1 |
+o4 r4 a4 o5 c4 e4 | d4. c8 o4 b2 | r4 f+4 a4 b4 | o5 d+1 |
+o4 r4 e4 b4 o5 e4 | g4. f+8 e2 | r4 d4 e4 g4 | f+1 |
+o4 r4 e4 a4 o5 c4 | o4 b1 | r4 b4 a4 f+4 | d+1 |
+l8 v84 k-13{GP} k-13{GP} k-11{GP} k-11{GP} k-13{GM} k-13{GM} k-14{GP} k-14{GP} v112 k-13 l4
+#ch 2
+@pad q8 v36 p4 o3 l1 E1 k-1
+b b
+L
+b b g g o4 e e o3 f+ f+ b b g g o4 e c o3 f+ f+
+g g a a f+ f+ f+ f+
+#ch 3
+@cello q8 v50 p11 o2 l1 E1 k-1
+e e
+L
+e e c c o1 a a b b o2 e e c c o1 a o2 f o1 b b
+o2 c c d d o1 b b b b
+#ch 4
+@tom v58 p8 o3 l8
+r1 r1
+L
+[c c r4 r2 r1]8
+v66 [c c r4 r2]6 c c r4 c c r4 c16 c16 c c c c c c c v58
+#ch 5
+; a bell for the stars (bright layer)
+@bell v56 p17 o6 l1 E1 k-1
+r1 r1
+L
+o6 e r o5 b r o6 e r f+ r e r g r e r d+ r
+o6 g r a r f+ r d+ f+
+#ch 6
+; the fiddle rises in B
+@fiddle q8 v52 p15 o5 l1 E1 V30,7,48 k-1
+r1 r1
+L
+[r1]16
+o5 g a f+ a f+ b a+ o6 d+
+#ch 7
+@pizz v76 p6 o2 l8 k-1
+r1 r1
+L
+[r1]16
+k-1[{PZ}]2 k1[{PZ}]2 o1 k10[{PZ}]2 k10[{PZ}]2 o2 k-1
+#ch 8
+; ambience bed: wind (tools/audio/ambience.py)
+@square q8 v8 n28 l4 E1
+r1 r1
+L
+w31,144 c2. w8,144 ^2. w26,240 c1 ^4 w8,240 ^1 ^4 w33,240 c1 ^4 w8,240 ^1 ^4 w24,192 c1 w8,192 ^1
+w29,192 c1 w8,192 ^1 w35,240 c1 ^4 w8,240 ^1 ^4 w30,192 c1 w8,192 ^1 w31,240 c1 ^4 w8,240 ^1 ^4
+w35,240 c1 ^4 w8,240 ^1 ^4 w28,144 c2. w8,144 ^2. w35,240 c1 ^4 w8,240 ^1 ^4

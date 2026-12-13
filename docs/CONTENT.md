@@ -14,20 +14,21 @@ level on arrival.
 | port | Port Gallow town (stone quay, warehouses, beached ships) |
 | abbey | Sunken Abbey (wet flagstones, pews, stained glass, bells) |
 | academy | Veil Academy city and Archive Tower (marble, bookcases, brass) |
-| fort | Fort Corvane (iron, brick, cannon, cells) |
+| fort_out, fort_yard, fort_cells, fort_deep, fort_quarters, fort_tower, fort_keep, fort_sea | Fort Corvane: rooms painted whole by ts_fort.py (granite and brick faces, cobbles, flags, planks; cells, kennels, oubliette, chart room, barracks, armoury, signal tower, keep, sea-gate) |
 | tower | the five lantern towers (one layout set, five palettes) |
 | clock | Deep Clock (gears, brass, glowing conduits) |
 
 ## Songs
-Planned (still to write): fort, corvane (antagonist), tower (shared, per-tower
+Written for Chapter 5 (in the table below): shoals, fort, corvane, tamsin, keeper,
+argus. Planned (still to write): tower (shared, per-tower
 arrangement via tempo/instrument), seabed, clock, warden (final boss), ending,
 credits. Item-get, save, inn and level-up are sound effects (`assets/audio/sfx.mml`).
 
 **Key and lead table** (audio review r1 M9: keep keys and lead voices spread; 9
 of 20 songs were in D and the flute led 9). Check this table before writing a new
 song and add the new row in the same commit. The main theme (title, `c f a | g2 e`)
-comes back in home (music box, section C), lighthouse (A minor), sorrow (C minor)
-and victory (reed waltz); the ending should bring it home in F.
+comes back in home (music box, section C), lighthouse (A minor), sorrow (C minor),
+victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the ending should bring it home in F.
 
 | song | key / mode | metre | lead | use |
 |---|---|---|---|---|
@@ -56,9 +57,17 @@ and victory (reed waltz); the ending should bring it home in F.
 | bellwraith | D minor | 3/4 | choir, organ | the Bellwraith |
 | victory | C major | 4/4 then 3/4 | brass, reed | after battle |
 | gameover | D minor | 6/4 | flute | party defeated |
+| shoals | E-flat minor | 4/4 | guitar | the night crossing of the dry sea to the fort (wind bed) |
+| fort | C minor | 4/4 | horn (fiddle double) | Fort Corvane interiors and yard; B section for the cells |
+| corvane | E minor | 4/4 | strings (fiddle double), brass in B | Admiral Corvane's theme, first at the interview |
+| tamsin | G minor (B-flat B) | 4/4 | tin whistle as fife, flute double | Tamsin's leitmotif |
+| keeper | B-flat major | 3/4 | horn (Hob), then flute (Mira) | the Keeper's Song: the title melody, the oubliette scene |
+| argus | B minor | 4/4 | brass, choir; square/marimba ostinato | the Argus (Mode 7 boss) |
 
-Gaps to fill with Chapters 5-8: B-flat, E-flat minor, B minor and G minor are
-unused; fiddle, accordion, guitar and horn have no lead yet. Avoid D minor.
+Gaps to fill with Chapters 6-8: B-flat, E-flat minor, B minor and G minor now
+have a song each (keeper, shoals, argus, tamsin); accordion and fiddle still have
+no lead of their own. C and E minor are crowded (fort, corvane were set by the
+plan). Avoid D minor.
 
 ## Day ledger (story canon; every "N days ago" in the scripts obeys it)
 Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part it uses in its header.
@@ -71,7 +80,8 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
 | Day 3 | By now the abbey's rock stands dry. | Before dawn: the bells ring wrong, out by the sea-gate (the Abbess floods the crypt behind him), the pilgrim road all day, Veil after dark: Solenne, the Lost Works, a note and a letter. Taken on the Academy steps that night by marines led by the lieutenant. | Climbs the rock at first light; the bells; the crypt drains. |
 | Day 4 | | | The Abbess dies ("a day and a night" in the water); up the pilgrim road after noon; camps. |
 | Day 5 | | | The old pilgrim; Veil at dusk; Pell joins; the Archive that night. |
-| Day 6 | | | Dawn in Solenne's study; Hob's letter. Ch5 starts that night. |
+| Day 6 | | Corvane interviews him in the keep that night, Mira in irons at the back. | Dawn in Solenne's study; Hob's letter. After dark: the Shoals; the Argus finds them at the gate near midnight; the cell. |
+| Day 7 | Dawn: the gate-open signal; Corvane sails on the *Meridian* for the Seabed Gate (the gun at dawn). | The oubliette; takes the Argus's beam for Mira; carried down the Shoals by Durrow's men. | Small hours: Tamsin opens the cell; Osk, Pell; Vash; the oubliette; she shuts the Argus down. Ch6 counts in weeks from here. |
 
 ## Style sheet (names and spellings)
 - "the pilgrim road" (never Sea Road or Sea Lane); "the seabed" (not sea bed or sea floor); "the abbey" in lower
@@ -218,11 +228,29 @@ short note and his blade.
 > decisions) is [PLAN_CH5-8.md](PLAN_CH5-8.md); update this list from it as
 > each chapter is built.
 
-## Chapter 5 — Fort Corvane (Lv 20-24, ~75 min; see PLAN_CH5-8.md)
-Maps: fort_gate, fort_yard, fort_barracks, fort_cells, fort_keep.
-Events: captured on approach; Tamsin frees them, disillusioned. Rescue Hob from
-the cells; Commodore Vash boss. Corvane's plan revealed by his journal. Hob is
-wounded and goes home to Brindle with Durrow's men.
+## Chapter 5 — Fort Corvane (Lv 20-24, ~75 min) — first pass built
+Maps (tools/maps/ch5.py; painted rooms from tools/art/ts_fort.py): shoals, fort_gate, fort_yard (hub, the
+Argus searchlight), fort_cells_1, fort_kennels, fort_cells_2 (oubliette), fort_chartroom, fort_barracks
+(Tamsin's bunk: heal and save), fort_armoury, fort_signal_1/2/top, fort_keep_1, fort_keep_2, fort_seagate.
+Events (assets/scripts/ch5.evt, prefixes `s5_` and `f5_`):
+1. Solenne sends them out after dark (ch4.evt `vs_init`); the Shoals by the marker road (picket, the Kestrel).
+2. The Argus catches them at the gate; Vash takes Mira's lantern; Osk to the kennels, Pell to the chart room.
+3. Mira wakes alone; brought up in irons to Corvane's quarters: the interview with Hob (the stars, the
+   Warden, "A dry sea can be crossed. A dark sky cannot be relit.", Liss's pin, "Don't."). Corvane will sail
+   at dawn and orders Vash to hold them.
+4. Tamsin opens the cell and tells what she did (flame guards, night 0's signal lamps, the Academy steps). Joins at L20.
+5. Kennels: hounds, then Osk (silent at Tamsin). Chart room: Pell burns the Gate page; the guards fight.
+6. Yard: Tamsin explains the Argus; keep to the shadows. Barracks: the roster code, night 0's standing orders,
+   Tamsin's bunk (Osk settles it with her). Armoury: Gun Drones; Naval Pistol, Officer Coat.
+7. Signal tower: the lamps that timed night 0; the flag puzzle (code book + roster -> halyards). The keep's
+   portcullis lifts; the Meridian's gun at dawn; from the top, her sails, and a patch of sky with no stars.
+8. Keep hall: the keeper's portrait (young Corvane beside a woman in a keeper's coat with Mira's pin; plaque:
+   THE RIME LIGHT). Vash on the stair: the Cell Key and Hob's lantern.
+9. The grate, the oubliette: Hob (the Abbess's message delivered, Liss Tolle and the Rime Light told for the first time).
+10. The Argus turns on the yard: Hob takes the beam; Mode 7 boss; Mira shuts the lens. The sea-gate: Durrow's
+    men (Teo talked) carry Hob home. Temporary end of Chapter 5.
+Signal codes: KESTREL, ANCHOR, DAWN (halyards 4, 1, 2); after a wrong hoist MERIDIAN, STORM, KESTREL (3, 0, 4).
+Flags: listed in the ch5.evt header.
 
 ## Chapter 6 — The Five Towers (Lv 21-31, ~150 min)
 Maps per tower: <t>_1, <t>_2, <t>_top (ember, frost, gale, mire, glass).

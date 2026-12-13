@@ -1320,3 +1320,315 @@ def veil():
 
 
 SCENES['veil'] = veil
+
+
+# =====================================================================
+# Shared Chapter 5 pieces: brick, night sky, the Argus
+# =====================================================================
+def bricks(s, mask, cols, mortar, seed, course=6, length=16, hint=None, dith=0.3, y0=0):
+    """Running-bond brickwork (cols dark..light): each brick its own tone, a
+    lit top edge and a shadowed bottom edge; x period divides 256."""
+    row = np.floor((Y - y0) / course)
+    off = (row % 2) * (length / 2)
+    bx = np.floor((X + off) / length) % (W // length)
+    bid = (row * 97 + bx).astype(int)
+    fy = (Y - y0) - row * course
+    fx = (X + off) % length
+    tone = hash01(bid, seed) * 0.45 + vnoise((32, 8), seed, 2) * 0.25 + 0.2
+    s.put(mask, ramp(np.clip(tone, 0, 1), cols), dith=dith, hint=hint)
+    s.shade(mask & (fy < 1), (cols[-1], 0.3))
+    s.shade(mask & (fy >= course - 2) & (fy < course - 1), 0.75)
+    s.put(mask & ((fy >= course - 1) | (fx < 1)), mortar, hint=hint)
+
+
+def stars(s, mask, seed, density=0.006, gaps=(), cols=('#f0f0ff', '#a8b0d8', '#6a74a8')):
+    """Star field over mask; gaps: (cx, cy, r) holes where the stars went out."""
+    h = hash01(X.astype(int) * 7 + Y.astype(int) * 263, seed)
+    st = mask & (h > 1 - density)
+    for (gx, gy, gr) in gaps:
+        st &= ell_d(gx, gy, gr, gr * 0.8) > 1
+    k = hash01(X.astype(int) * 3 + Y.astype(int) * 11, seed + 1)
+    s.put(st & (k < 0.2), cols[0], hint=0)
+    s.put(st & (k >= 0.2) & (k < 0.55), cols[1], hint=0)
+    s.put(st & (k >= 0.55), cols[2], hint=0)
+    big = st & (k < 0.06)
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        s.put(np.roll(np.roll(big, dy, 0), dx, 1) & mask, cols[2], hint=0)
+    return st
+
+
+def sky_beam(s, x0, y0, xa, ya, xb, yb, col, a=0.45, mask=None):
+    """The Argus beam: a pale wedge from the lens (x0, y0) out to the edge
+    (xa, ya)-(xb, yb), brightest along its axis. Over transparent sky it is
+    painted opaque in the sky colour mixed toward col."""
+    m = poly_mask([(x0, y0), (xa, ya), (xb, yb)], wrap=False)
+    if mask is not None:
+        m &= mask
+    ax, ay = (xa + xb) / 2 - x0, (ya + yb) / 2 - y0
+    L = math.hypot(ax, ay)
+    t = ((X - x0) * ax + (Y - y0) * ay) / (L * L)                  # 0 at the lens, 1 at the far edge
+    perp = np.abs((X - x0) * ay - (Y - y0) * ax) / L
+    half = np.maximum(1, t * math.hypot(xb - xa, yb - ya) / 2)
+    k = a * smooth(1 - perp / half) ** 0.8 * (1 - 0.55 * np.clip(t, 0, 1))
+    sky = np.repeat(s.sky_lines()[:, None, :], W, 1)
+    base = np.where(s.op[..., None], s.rgb, sky)
+    s.put(m, mix(base, hexc(col), np.clip(k, 0, 1)), dith=0.7, hint=0)
+    return m
+
+
+# =====================================================================
+# Fort Corvane: a brick-and-iron casemate at night, a gun at its port,
+# the Argus beam crossing the sky through the arch
+# =====================================================================
+def fort():
+    s = Scene('fort')
+    FL = 108
+    s.sky = [(0, '#05081a'), (40, '#0c1430'), (80, '#1a2448'), (96, '#26305a'), (223, '#26305a')]
+    BRICK = ['#1c0e0e', '#301a16', '#46261c', '#5c3424', '#74462e']
+    MORT = '#1a100c'
+    # ---- the arch: a segmental opening onto the night, a stone sill below
+    AX, HALF, SPRING, CROWN, SILL = 128, 56, 62, 20, 92
+    R = (HALF ** 2 + (SPRING - CROWN) ** 2) / (2 * (SPRING - CROWN))
+    CY = CROWN + R
+    dist = np.hypot(wrapdx(X, AX), Y - CY)
+    opening = ((dist <= R) & (Y <= SPRING)) | ((np.abs(wrapdx(X, AX)) <= HALF) & (Y > SPRING) & (Y < SILL))
+    ring = (dist <= R + 9) & (Y <= SPRING) & ~opening
+    wall = (Y < FL) & ~opening
+    # brick wall and vault
+    bricks(s, wall, BRICK, MORT, 201, hint=1)
+    # voussoirs: radial bricks round the arch, a stone keystone
+    ang = np.arctan2(Y - CY, wrapdx(X, AX))
+    vid = np.floor(ang / 0.075).astype(int)
+    vf = ang / 0.075 - np.floor(ang / 0.075)
+    s.put(ring, ramp(np.clip(0.35 + hash01(vid, 202) * 0.4 + (dist - R) / 30, 0, 1), BRICK), dith=0.3, hint=1)
+    s.put(ring & ((vf < 0.12) | (np.abs(dist - R - 9) < 0.8)), MORT, hint=1)
+    key = ring & (np.abs(wrapdx(X, AX)) < 5)
+    s.put(key, ramp(np.clip((wrapdx(X, AX) + 5) / 10, 0, 1), ['#8a8478', '#6a6458', '#4a463e']), hint=1)
+    s.put(key & (np.abs(wrapdx(X, AX)) > 4), MORT, hint=1)
+    # jambs: dressed stone quoins down the sides of the opening
+    for side in (-1, 1):
+        jx = AX + side * (HALF + 4)
+        jm = (np.abs(wrapdx(X, jx)) <= 4) & (Y > SPRING - 2) & (Y < SILL)
+        q = np.floor((Y - SPRING) / 8)
+        s.put(jm, ramp(np.clip(0.5 - side * wrapdx(X, jx) / 10 + hash01(q.astype(int), 203) * 0.2, 0, 1),
+                       ['#3a3630', '#5a564c', '#7a7468', '#9a9284']), hint=1)
+        s.put(jm & ((Y - SPRING) % 8 < 1), MORT, hint=1)
+    # the sill
+    sill = (np.abs(wrapdx(X, AX)) <= HALF + 8) & (Y >= SILL) & (Y < SILL + 5)
+    s.put(sill, ramp((Y - SILL) / 5, ['#a09888', '#6a6458', '#3a362e']), hint=1)
+    LX, LY = 222, 38
+    # night: the wall falls into shadow away from the lamp, cool light from the arch
+    s.shade(wall, 0.75 - 0.25 * smooth(np.clip(np.abs(wrapdx(X, 200)) / 140, 0, 1)))
+    s.shade(wall & (ell_d(LX, LY, 70, 60) < 1), ('#ffa040', 0.5 * smooth(1 - ell_d(LX, LY, 70, 60)) ** 1.2))
+    s.shade(wall, ('#4a5a8a', 0.14 * smooth(1 - np.abs(wrapdx(X, AX - 20)) / (HALF + 50))))
+    # ---- the view out: stars, the far curtain wall, the Argus tower and its beam
+    stars(s, opening & (Y < 80), 204, density=0.012)
+    far = opening & (Y >= 74 + 3 * (np.abs(wrapdx(X, 100)) // 8 % 2 == 0) * (X < 150))
+    cren = opening & (Y >= 70) & (((X.astype(int) - 64) % 12) < 7) & (X < 150)
+    s.put(far | cren, ramp(np.clip((Y - 70) / 22, 0, 1), ['#1a2036', '#121628']), hint=0)
+    for wx in (84, 102, 124):
+        s.put((np.abs(wrapdx(X, wx)) < 1) & (Y >= 82) & (Y < 85), '#f0c060', hint=0)
+    TX = 162
+    tower = opening & (np.abs(wrapdx(X, TX)) < 7 + (Y - 40) * 0.05) & (Y >= 40)
+    s.put(tower, ramp(np.clip((wrapdx(X, TX) + 8) / 16, 0, 1), ['#2a3048', '#1a1e30', '#10121e']), hint=0)
+    s.put(tower & ((Y.astype(int) - 40) % 10 < 1), '#0c0e18', hint=0)
+    lamp = opening & (np.abs(wrapdx(X, TX)) < 6) & (Y >= 32) & (Y < 40)
+    s.put(lamp, '#fff4c8', hint=0)
+    s.put(lamp & ((X.astype(int) - TX) % 4 == 0), '#c8a050', hint=0)
+    s.put(opening & (np.abs(wrapdx(X, TX)) < 4 - (Y - 31) * -0.6) & (Y >= 26) & (Y < 32), '#1a1e30', hint=0)
+    s.put(opening & (np.abs(wrapdx(X, TX)) < 8) & (Y >= 40) & (Y < 42), '#3a405a', hint=0)
+    s.shade(opening & (ell_d(TX, 36, 20, 14) < 1), ('#fff0c0', 0.35 * smooth(1 - ell_d(TX, 36, 20, 14))))
+    sky_beam(s, TX - 4, 35, 40, 8, 52, 46, '#eef4ff', a=0.55, mask=opening & ~tower)
+    # ---- iron: tie-plates on the piers, a gun port's iron shutter hook
+    for px in (34, 222):
+        plate = (np.abs(wrapdx(X, px)) < 7) & (Y >= 54) & (Y < 66)
+        s.put(plate, ramp(np.clip(0.6 - (Y - 54) / 14, 0, 1), ['#16161c', '#2a2a34', '#4a4a58']), hint=2)
+        for dx in (-4, 4):
+            for dy in (57, 63):
+                s.put((np.abs(wrapdx(X, px + dx)) < 1) & (np.abs(Y - dy) < 1), '#8a8a98', hint=2)
+    # the vault overhead: a darker band with an iron tie-rod across
+    s.shade(Y < 18, smooth(np.clip(Y / 18, 0, 1)) * 0.5 + 0.3)
+    s.put((Y >= 12) & (Y < 14) & ~opening, '#1c1c24', hint=2)
+    s.put((Y >= 12) & (Y < 13) & ~opening, '#4a4a58', hint=2)
+    # ---- the lantern bracket on the right pier, lit
+    s.put(line_mask([(240, 30), (LX, 30), (LX, LY - 6)], 2), '#1a1a20', hint=2)
+    s.put(line_mask([(240, 40), (230, 30)], 1), '#1a1a20', hint=2)
+    lan = (np.abs(wrapdx(X, LX)) < 4) & (Y >= LY - 5) & (Y < LY + 6)
+    s.put(lan, '#ffe8a0', hint=2)
+    s.put(lan & ((np.abs(wrapdx(X, LX)) > 2.8) | (np.abs(Y - LY) < 0.6)), '#2a2018', hint=2)
+    s.put((np.abs(wrapdx(X, LX)) < 5 - (LY - 6 - Y)) & (Y < LY - 5) & (Y >= LY - 8), '#2a2018', hint=2)
+    s.put((np.abs(wrapdx(X, LX)) < 5) & (Y >= LY + 6) & (Y < LY + 7), '#2a2018', hint=2)
+    # ---- the floor: big flags, the gun's iron traverse rails
+    fl = Y >= FL
+    s.put(fl & (Y < FL + 3), ramp((Y - FL) / 3, ['#0e0a08', '#2a2420', '#3a342c']), hint=2)
+    flagstones(s, FL + 3, ['#141318', '#1e1c22', '#2a272c', '#363236', '#443e40'], 205, mortar='#0c0a0c', hz=FL - 30, scale=0.9)
+    p = persp(Y, FL - 30)
+    # moonlight through the arch lying on the floor, lamplight on the right
+    mw = np.maximum(1, HALF * (0.9 + (Y - FL) / 80))
+    md = np.abs(wrapdx(X, AX - (Y - FL) * 0.5)) / mw
+    s.shade(fl & (md < 1.3), ('#8a9ac8', 0.22 * (1 - p * 0.5) * smooth((1.3 - md) / 0.6)))
+    s.shade(fl & (ell_d(LX - 10, FL + 18, 60, 22) < 1), ('#e09048', 0.14 * smooth(1 - ell_d(LX - 10, FL + 18, 60, 22))))
+    # ---- the gun: an iron 24-pounder on a timber carriage, at the left pier
+    gy = FL + 2
+    car = poly_mask([(10, gy - 12), (54, gy - 16), (58, gy - 4), (8, gy - 2)], wrap=False)
+    s.put(car, ramp(np.clip(0.3 + (vnoise((16, 4), 206, 2) - 0.5) * 0.4 + (gy - Y) / 30, 0, 1),
+                    ['#1e120a', '#3a2414', '#5a3a1e', '#7a5228']), dith=0.3, hint=2)
+    s.put(car & (np.abs(Y - (gy - 9 - (X - 10) * 0.08)) < 0.7), '#1a1a20', hint=2)   # iron strap
+    for wx in (18, 48):                                # trucks (wheels)
+        wd = ell_d(wx, gy - 3, 6, 6)
+        s.put(wd < 1, ramp(np.clip(1 - ell_d(wx - 2, gy - 6, 8, 8), 0, 1), ['#140c08', '#3a2414', '#6a4626']), hint=2)
+        s.put((wd < 1) & (wd > 0.8), '#0c0806', hint=2)
+        s.put(wd < 0.25, '#4a4a58', hint=2)
+    bar = line_mask([(14, gy - 16), (66, gy - 26)], 9, wrap=False) | (ell_d(14, gy - 16, 6, 6) < 1)
+    bar |= line_mask([(64, gy - 26), (72, gy - 27.5)], 11, wrap=False)        # muzzle swell
+    tb = np.clip(((Y - (gy - 16 - (X - 14) * 0.19)) + 5) / 10, 0, 1)        # across the barrel, 0 = top
+    s.put(bar, ramp(np.clip(0.95 - tb * 1.1, 0, 1) ** 1.3, ['#0a0a0e', '#1e1e26', '#3a3a48', '#6a6a7c', '#a0a0b4']), hint=2)
+    for t in (0.35, 0.7):                              # reinforce rings
+        rx = 14 + 52 * t
+        s.shade(bar & (np.abs(X - rx) < 1.2), 0.55)
+    s.put((ell_d(73, gy - 27.5, 1.6, 4.4) < 1), '#050508', hint=2)          # the bore
+    s.put(ell_d(10, gy - 15, 2.2, 2.2) < 1, '#2a2a34', hint=2)              # cascabel
+    # shot piled beside it and a rammer against the wall
+    for (bx_, by_) in ((64, gy + 2), (72, gy + 2), (80, gy + 2), (68, gy - 4), (76, gy - 4), (72, gy - 10)):
+        b = ell_d(bx_, by_ - 3, 4, 4) < 1
+        s.put(b, ramp(np.clip(1 - ell_d(bx_ - 1.5, by_ - 5, 5, 5), 0, 1), ['#0c0c10', '#2a2a34', '#5a5a6a', '#8a8a9c']), hint=2)
+    s.put(line_mask([(58, 46), (62, FL - 14)], 2, wrap=False), '#4a3018', hint=2)   # rammer against the pier
+    s.put(ell_d(57.5, 44, 2.5, 3.5) < 1, '#2a1c10', hint=2)
+    # powder kegs on the right, in the lamplight
+    for (kx, kb, kw, kh) in ((236, FL + 4, 10, 18), (216, FL + 2, 9, 15)):
+        u = wrapdx(X, kx) / kw
+        m = (np.abs(u) < 1 - 0.15 * ((Y - (kb - kh / 2)) / (kh / 2)) ** 2) & (Y >= kb - kh) & (Y < kb)
+        s.put(m, ramp(np.clip(0.8 - np.abs(u - 0.3) * 0.7, 0, 1), ['#2a1a0c', '#5a3818', '#8a5a28', '#c08848']), dith=0.3, hint=2)
+        for hy in (kb - kh + 3, kb - 3):
+            s.put(m & (np.abs(Y - hy) < 1), '#1e1e24', hint=2)
+    s.floor = FL
+    s.calm_k = 0.5
+    stage_light(s, 0.16, '#c8b8a0')
+    return s
+
+
+SCENES['fort'] = fort
+
+
+# =====================================================================
+# The Shoals by night: dry seabed under failing stars, Fort Corvane's rock
+# and its lit lens far off on the horizon, mud and stranded kelp in front
+# =====================================================================
+def shoals():
+    s = Scene('shoals')
+    HZ = 92
+    s.sky = [(0, '#03050f'), (30, '#08102a'), (64, '#122046'), (84, '#1e3058'), (HZ, '#2a3c62'),
+             # below the horizon colour 0 is only seen in pools: the night sky, mirrored
+             (HZ + 1, '#24365a'), (112, '#152448'), (140, '#0a1430'), (223, '#060c20')]
+    sky = Y < HZ
+    # a pale band of stars across the sky, and dark gaps where stars went out
+    gaps = ((70, 18, 10), (150, 30, 8), (206, 12, 7), (24, 46, 7))
+    gapk = np.ones((H, W))
+    for (gx, gy, gr) in gaps:                       # soft holes in the haze where the stars went out
+        gapk = np.minimum(gapk, smooth((ell_d(gx, gy, gr, gr * 0.8) - 0.7) / 0.6))
+    band = smooth(1 - np.abs((Y - 20) - (X - 128) * -0.22) / 26) * gapk
+    haze = sky & (band > 0.05)
+    sl = s.sky_lines()
+    s.put(haze & (band * vnoise((64, 16), 301, 4) > 0.22),
+          mix(np.repeat(sl[:, None, :], W, 1), hexc('#4a5a88'), 0.26), dith=0.5, hint=0)
+    st = stars(s, sky & (Y < HZ - 8), 302, density=0.008, gaps=gaps)
+    dense = sky & (hash01(X.astype(int) * 5 + Y.astype(int) * 389, 303) > 1 - 0.03 * band) & (Y < HZ - 8)
+    for (gx, gy, gr) in gaps:
+        dense &= ell_d(gx, gy, gr, gr * 0.8) > 1
+    s.put(dense & ~st, '#8890c0', hint=0)
+    # ---- far off on the horizon: the fort's rock and the Argus's lit lens
+    FX = 184
+    rk = (Y < HZ + 1) & (Y >= HZ - 14 - 6 * smooth(1 - np.abs(wrapdx(X, FX)) / 26) + 3 * (vnoise((8, 4), 304, 2) - 0.5)) \
+        & (np.abs(wrapdx(X, FX)) < 30 - (HZ - Y) * 0.5)
+    s.put(rk, ramp(np.clip((wrapdx(X, FX) + 30) / 60 + (vnoise(6, 305, 2) - 0.5) * 0.3, 0, 1),
+                   ['#1a2238', '#141a2c', '#0e1220']), dith=0.4, hint=0)
+    walls = (np.abs(wrapdx(X, FX)) < 18) & (Y >= HZ - 25) & (Y < HZ - 14)
+    walls &= ~((Y < HZ - 22) & (((X.astype(int) - FX) % 5) < 2))           # crenels
+    s.put(walls, '#121828', hint=0)
+    tw = (np.abs(wrapdx(X, FX + 4)) < 3.5) & (Y >= HZ - 40) & (Y < HZ - 22)
+    s.put(tw, '#141a2c', hint=0)
+    for wx, wy in ((FX - 12, HZ - 19), (FX - 4, HZ - 18), (FX + 11, HZ - 20)):
+        s.put((np.abs(wrapdx(X, wx)) < 0.6) & (np.abs(Y - wy) < 0.6), '#e8b860', hint=0)
+    LXp, LYp = FX + 4, HZ - 43
+    halo = ell_d(LXp, LYp, 14, 12)
+    s.put(sky & (halo < 1) & ~tw, mix(np.repeat(sl[:, None, :], W, 1), hexc('#fff0c0'), 0.4 * smooth(1 - halo) ** 1.5),
+          dith=0.8, hint=0)
+    s.put(ell_d(LXp, LYp, 2.5, 2.2) < 1, '#fffbe8', hint=0)
+    s.put((ell_d(LXp, LYp, 4, 3.4) < 1) & (ell_d(LXp, LYp, 2.5, 2.2) >= 1), '#f8d070', hint=0)
+    # its beam, very faint, sweeping out over the flats to the left
+    sky_beam(s, LXp - 2, LYp, 0, HZ - 70, 0, HZ - 44, '#c8d8ff', a=0.26, mask=sky & (halo >= 0.6))
+    s.band(0, HZ + 1, depth=3)
+    # ---- the flats: mud running to the horizon, ripples, pools holding the stars
+    fl = Y >= HZ
+    p = persp(Y, HZ)
+    z = 1 / (0.06 + p)
+    rip = np.sin((X / (6 + p * 18) + vnoise((64, 8), 306, 3) * 6) * 0.9 + z * 1.6)
+    mud = ramp(np.clip(0.18 + p * 0.38 + rip * 0.06 * (0.3 + p) + (vnoise((32, 6), 307, 3) - 0.5) * 0.25, 0, 1),
+               ['#0c0e16', '#161a24', '#22242c', '#302e34', '#403a3c', '#524840'])
+    s.put(fl, mud, dith=0.5, hint=1)
+    # dried mud plates cracking open toward the front
+    d1, d2, _ = voronoi_strip(HZ + 22, STAGE, 22, 313)
+    with np.errstate(invalid='ignore'):
+        crack = fl & np.isfinite(d1) & ((d2 - d1) < 0.3 + p * 1.2) & (vnoise((32, 8), 314, 2) > 0.38)
+    s.shade(crack, 0.62)
+    s.shade(fl & np.isfinite(d1) & ~crack & np.roll(crack, 1, 0), ('#6a5e54', 0.25))
+    # moonless night: a cool wash on the far flats, the lens' glow on the mud under the rock
+    s.shade(fl & (Y < HZ + 10), ('#2a3a5a', 0.4 * (1 - (Y - HZ) / 10)))
+    s.shade(fl & (ell_d(FX, HZ + 2, 46, 8) < 1), ('#c8a070', 0.25 * smooth(1 - ell_d(FX, HZ + 2, 46, 8))))
+    # pools of standing water, transparent (colour 0 shows the mirrored night)
+    for (cx, cy, rx, sd) in ((56, 102, 22, 308), (150, 110, 30, 309), (224, 100, 14, 310), (100, 126, 26, 311),
+                             (226, 130, 20, 312)):
+        sc = 0.35 + p[int(cy), 0] * 0.6
+        dd = ell_d(cx, cy, rx, rx * 0.16 * (0.6 + sc)) + (vnoise(8, sd, 2) - 0.5) * 0.35
+        s.put((dd >= 1) & (dd < 1.18) & fl, '#3a3638', hint=1)
+        s.put((dd >= 1.18) & (dd < 1.3) & fl & (Y < cy), '#0c0e14', hint=1)
+        s.clear((dd < 1) & fl)
+        refl = (dd < 1) & fl & (hash01(X.astype(int) * 7 + (2 * HZ - Y.astype(int)) * 263, 302) > 0.992)
+        s.put(refl, '#a8b0d8', hint=1)
+    # far reflection of the lens on a pool's edge
+    s.put((np.abs(wrapdx(X, FX + 4)) < 0.8) & (Y >= HZ + 3) & (Y < HZ + 9) & (Y.astype(int) % 2 == 0), '#c8a868', hint=1)
+    # Admiralty marker posts leading toward the fort
+    for (mx, my, mh) in ((132, HZ + 4, 7), (110, HZ + 9, 11), (74, HZ + 17, 17)):
+        post = (np.abs(wrapdx(X, mx)) < max(0.6, mh / 12)) & (Y >= my - mh) & (Y < my)
+        s.put(post, '#1a1a20', hint=1)
+        s.put((np.abs(wrapdx(X, mx + mh / 8)) < mh / 7) & (Y >= my - mh) & (Y < my - mh + mh / 4), '#6a2a2a', hint=1)
+    # ---- front: rocks and stranded kelp
+    def kelp(pts, w, cols, bladders=True, seed=0):
+        m = line_mask(pts, w, wrap=False)
+        s.put(m, cols[1], hint=2)
+        s.put(m & ~np.roll(m, 1, 0), cols[2], hint=2)
+        s.put(m & ~np.roll(m, -1, 0), cols[0], hint=2)
+        if bladders:
+            r = np.random.default_rng(seed)
+            for (x, y) in pts[1:-1]:
+                bx, by = x + r.uniform(-3, 3), y + r.uniform(-2, 2)
+                s.put(ell_d(bx, by, 2.2, 1.8) < 1, cols[2], hint=2)
+                s.put(ell_d(bx - 0.6, by - 0.6, 0.9, 0.8) < 1, cols[3], hint=2)
+    KC = ['#141a0e', '#2a3418', '#46522a', '#7a8448']
+    for (x0, y0, sd) in ((6, 158, 320), (30, 156, 321), (210, 157, 322), (238, 159, 323), (150, 160, 324)):
+        r = np.random.default_rng(sd)
+        pts = [(x0, y0)]
+        for k in range(5):
+            x, y = pts[-1]
+            pts.append((x + r.uniform(4, 12) * (1 if sd % 2 else -1), y - r.uniform(1, 5)))
+        kelp(pts, 3, KC, seed=sd)
+        st_ = [(x0 + 2, y0), (x0 + 4 + r.uniform(-4, 4), y0 - 14), (x0 + r.uniform(-6, 6), y0 - 24)]
+        kelp(st_, 2, KC, bladders=sd % 2 == 0, seed=sd + 1)
+    for (rx_, ry_, rw, rh, sd) in ((20, 150, 16, 8, 330), (244, 146, 14, 9, 331), (186, 120, 8, 4, 332),
+                                   (24, 112, 7, 3.5, 333)):
+        m = (ell_d(rx_, ry_, rw, rh) + (vnoise(6, sd, 2) - 0.5) * 0.4 < 1) & (Y < ry_ + rh * 0.4)
+        rock(s, m, sd, ['#0c0e14', '#1e2028', '#30323a', '#46464e', '#5a5a62'], hint=2, crack=False)
+        s.shade(fl & (ell_d(rx_ + rw * 0.4, ry_ + rh * 0.4, rw * 1.1, rh * 0.4) < 1) & ~m, 0.6)
+    # shells and a rib of old wreck timber half buried at the right
+    for (x, y) in ((70, 146), (120, 150), (176, 140), (96, 134), (200, 152)):
+        s.put(ell_d(x, y, 1.6, 1.0) < 1, '#8a8478', hint=2)
+    rib = line_mask([(232, 122), (236, 108), (242, 100), (250, 98)], 3, wrap=False)
+    s.put(rib, '#2a2018', hint=1)
+    s.put(rib & ~np.roll(rib, 1, 1), '#4a3a28', hint=1)
+    s.floor, s.outdoor = HZ, True
+    s.calm_k = 0.5
+    stage_light(s, 0.12, '#8a9ac8')
+    return s
+
+
+SCENES['shoals'] = shoals

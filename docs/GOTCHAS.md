@@ -52,15 +52,29 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Companions join at `JOIN_LEVEL` (gamedata.py), not at the leader's level: set it from the level the chapter expects.
 - Chest scripts are generated (`mapc --evt`). Chest flags are `F_CHEST_<MAP>_<i>`, so reordering a map's chests re-keys them.
 
+- Painted fort floors carry no `MT_ENCOUNT` attribute: a painted map with random encounters needs the `encall`
+  flag (ch5.py `fort_map` adds it unless the group ends in `_quiet`).
+- A test that waits for a boss song to start the fight sees it early when the script plays `music <song>` before
+  `battle` (the Argus does): wait for `bd_on` or `m7_on` instead. Battle slot numbers are 0-3 party, 4-7 enemies.
+- Engine vars in `$0050-$00FF` are full (`.assert bd_wsave + 2 <= $0100`); the Mode 7 and searchlight vars moved to `$0150-$01FF` when dev filled the page. Put new WaitFrame-safe vars in `$01xx` (check every `.virtual $01..` in ram.inc first), never in battle/menu RAM.
+  (not battle/menu RAM, which a WaitFrame hook would clobber while a menu is open).
+
 ## Graphics traps
 - Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
   Common traps: an auto-tile edge between two textures from different palettes (give the outer texture a copy in the inner palette, like `imud`/`wmud` in ts_seabed.py), a sign or awning drawn over a house in another palette, a prop with a stone base in the ground palette.
+- `Paint.blob` (painted_ch1.py) lights from the lower right, whatever its docstring says: with `LIGHT = (-0.62, -0.78)`
+  the lit band is where `-(n . LIGHT)` is large, i.e. normals pointing down-right, and `rim=` lands on the upper-left
+  edge. Every enemy picture is drawn that way, so keep the default for consistency; pass `light=` only for a part that
+  must read lit from above (Vash's bald head uses `light=(-0.5, 0.6)`, or it reads as dark hair).
 - `ts.unify(..., 7)` rebuilds palette 7 from scratch on every call: pass every canvas that needs it in one call.
 - Map legends: `mapkit.CHARS` limits the distinct cell names per map (stamps add one name per cell); it now includes a CJK block.
 - mapc packs maps into banks by an estimated size: keep `compile_map`'s `size` formula in step with the header it writes
   (it was one byte short per map and overflowed a bank once the metatile tables grew).
 - Edge variants multiply unique metatiles (the field limit is 512 per map, RAM at `$7E4000`). mapc picks one variant per
   cell, not per quadrant, for that reason.
+- Mode 7 uses M7A/M7B as its matrix, and the backdrop parallax uses them as a hardware multiplier (`BdBuild`).
+  Never multiply with M7A/M7B in a Mode 7 battle (bt_mode7.asm turns `bd_on` off and uses WRMPYA/B); writing them
+  outside vblank bends the Mode 7 picture.
 - Battle backdrops have a 639-tile budget (BG tiles 1-639; enemies start at 640). bdkit merges the most similar tiles when a picture needs more, which is lossy: past ~850 unique tiles soft gradients turn blotchy. Keep big areas transparent (sky, void, puddles cost nothing) and look at the preview.
 - Only lines 0-159 of a battle backdrop are ever seen: the command and status windows cover 160-223 (in the action phase only the bottom-left 64x64 shows). Compose the floor and props above line 160; `bdkit.finish()` overwrites 160-223 with a mirrored copy of lines 144-159 (no new tiles). Painting below 160 used to cost 100-250 tiles that nobody saw.
 - Backdrop sway is in whole pixels (BG2HOFS has no subpixel): a 1-2 px sway steps once every few seconds and reads as a glitch, and any line a battler stands on that moves makes the floor slide under the sprite. `finish()` zeroes depth, drift and wobble from line 100 (`STILL`) down, zeroes all depth indoors, and pushes outdoor far layers to at least 4 px.
@@ -154,6 +168,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   every loop unrolled). Put points on loop boundaries where you can.
 - The recorded leads sit at 300-900 Hz: a mix of them is dull next to the synth bank. Every field song needs a
   layer above 3 kHz (song_report DARK gate).
+  Which layers count (Ch5 songs): a quiet high string line (o5-o6, recorded strings) is the strongest (keeper went
+  0.6 -> 3.3 % with one at v30); a fiddle double helps; the hi-hat needs v90+ to move the number and the shaker
+  and music box barely do; the wind bed (ambience.py at vol 32) lifted shoals from 2.5 to 5.5 %.
+- In a sparse texture the lead's own rests become `dips` (tamsin: a fife over drum and a drone had 20). Hold
+  the phrase ends or let another voice answer in the gap; a snare fill alone was not enough.
 - Archive rooms are painted (ts_archive.py): moving a wall, a case or the room's shape moves which cells are floor, so
   re-check every coordinate in that room (props, NPCs, chests, warps, triggers, `copytile` sources in ch4.evt and
   play_ch4's routes). `python3 tools/art/ts_archive.py <room>` draws the room with solid cells in red.
@@ -202,6 +221,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - The seabed (Flats) tileset is near 1024 tiles (1008 after art r6): anything new must free tiles first (metatile-only combos, flips).
 - Flipped stamps are free in tiles but not in metatiles: giving every Flats stamp four orientations hit
   "624 unique metatiles (max 512)". Check `mapc` output after adding orientations.
+- Moving stamps beside the Hollow can block the walk from the east to the south exit (68,55): the build's reach check
+  catches it ("trigger ... unreachable"). Keep x 65-68 open below the ring.
 - A 1:2 cliff wall shows only a thin kerb from the 3/4 view (its face is ~12 px wide): where a face must read, use 2:1.
 - Cloud shadows (clouds.py) must stay at most 64 lines tall: CloudBuild drops a cloud whose top row is more than
   64 lines above the screen, so a taller one vanishes while its lower part is still on screen. Widths up to ~250
@@ -219,3 +240,4 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   of symmetric stones (art-r8). Prefer a taller block; the abbey went to 128x96 after splitting the tileset.
 - To light only real floor with colour math, add the *sub screen* (CGWSEL bit 1, BG1 on TS) instead of a fixed
   colour: the void is black, so it stays black, while a fixed-colour add turns it grey (crypt surface line).
+- Never seed art (or anything that lands in the ROM) with `hash()` of a string: Python randomises it per process, so every build differed (enemy_art.py did this for the Ch6-8 placeholders). Use `zlib.crc32`. Two plain builds must give the same ROM.
