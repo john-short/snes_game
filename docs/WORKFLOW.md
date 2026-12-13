@@ -17,10 +17,11 @@ an MML channel drift, a missing legend or metatile, or a failed `.assert`.
 | `python3 -m pytest -q` | assembler opcodes and directives, BRR codec, gfx conversion | <1 s |
 | `python3 tools/emu/play_ch1.py` | New Game to the end of Chapter 1 at normal settings, playing like a player (Arts, tonics, inn, shrines, retreats). Exit 0 = pass; `build/play_ch1.png` has key moments | ~30 s |
 | `python3 tools/emu/play_ch2.py` | Chapter 2 from the end of Chapter 1 (loads `build/ch1_end.state`, which play_ch1 writes for the exact ROM; it runs play_ch1 itself when the state is stale) to the Mawline crossing, with a party of two. Exit 0 = pass; `build/play_ch2.png` | ~40 s (+30 s) |
+| `python3 tools/emu/play_ch3.py` | Chapter 3 from the end of Chapter 2 (loads `build/ch2_end.state`, written by play_ch2 when it reaches the abbey court) through the bell puzzle, the Bellwraith and the Abbess. `CH3_STATES=1` also saves `build/ch3_nave.state` and `build/ch3_drained.state` for debugging. Exit 0 = pass; `build/play_ch3.png` | ~60 s (+70 s) |
 | `python3 tools/emu/test_battle_target.py` | regression: heal targeting in battle | seconds |
 | `python3 tools/data/balance.py` | battle math per encounter group and level (optimistic: full HP each fight) | seconds |
 
-Run play_ch1 and play_ch2 after any change to the field, battle, scripts, maps or balance. Each new chapter gets a playthrough script that starts from the previous one's end state (`play_chN.py` writes `build/chN_end.state` + `.rom` hash).
+Run play_ch1, play_ch2 and play_ch3 after any change to the field, battle, scripts, maps or balance. Each new chapter gets a playthrough script that starts from the previous one's end state (`play_chN.py` writes `build/chN_end.state` + `.rom` hash).
 **Don't rebuild while an emulator script runs**: nav reads `build/` and `assets/maps`.
 
 ## Emulator harness (tools/emu/)
@@ -30,7 +31,9 @@ Run play_ch1 and play_ch2 after any change to the field, battle, scripts, maps o
   There's also a CLI for quick shots and WAV capture.
 - `drive.py`: `Driver` with `r8/r16(sym)` (WRAM by symbol name from `build/lantern.sym`), `pos()`, `tap(button)`, `step(dir, n)`, `face`, `shot`.
 - `nav.py`: `Nav(driver)` with `goto(x, y)` (BFS over map collision and NPCs), `talk(dir)`, `finish()` (advance dialogue), `busy()`, `map_name()`.
-  Nav knows the map source, not runtime changes like copytile: mark opened cells passable in `n.grid(map)` (see `open_cells` in play_ch2.py).
+  Nav knows the map source, not runtime changes like copytile: mark opened cells passable in `n.grid(map)` (`Play.open_cells`).
+  Paths never cross a warp cell unless it is the target (so walking past a stair doesn't change maps).
+- `playkit.py`: `Play` wraps a Driver/Nav with the party battle policy (Mend, tonics, Glimmer, Undertow; no Arts when silenced), `go` (fights on the way, `careful` retreats), `warp_to`, `talk_through`, `open_cells`, `snap`, `report`, and `home` (a callable that walks to a healing spot whenever someone drops under `home_pct`). `ensure_state`/`save_state` chain chapter scripts by ROM hash.
 - `Emulator.save_state()` / `load_state(bytes)` snapshot the whole machine; a state only works with the ROM it was made on.
 - **bsnes gives no WRAM access**: drive it with taps and screenshots only. Use it to check accuracy (save/load, timing); use snes9x for scripted runs.
 - Look at screenshots yourself: a passing script doesn't prove the screen looks right.

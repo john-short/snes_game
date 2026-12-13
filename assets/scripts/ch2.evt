@@ -73,9 +73,12 @@ done:
   end
 
 script f_east
+  if COURT_SEEN -> go
   text "The flats run east toward a dark smudge on the horizon: the bell tower of the Sunken Abbey."
-  text "End of Chapter 2. The journey continues in the next build."
-  move player left
+  text "Osk: A day's walk. Keep the sun on your left and don't stop for anything that clicks."
+go:
+  fadeout
+  warp abbey_court 20 35 up
   end
 
 # ===========================================================================

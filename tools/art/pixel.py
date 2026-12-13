@@ -55,6 +55,11 @@ class Canvas:
         self.rect(x, y, 1, h, c)
 
     def line(self, x0, y0, x1, y1, c):
+        # Bresenham needs whole-number spans: with a fractional span the ends
+        # never compare equal and the loop never stops, so round those (spans
+        # that are already whole are left alone, so old art is unchanged)
+        if abs((x1 - x0) - round(x1 - x0)) > 1e-9 or abs((y1 - y0) - round(y1 - y0)) > 1e-9:
+            x0, y0, x1, y1 = (int(round(v)) for v in (x0, y0, x1, y1))
         dx, dy = abs(x1 - x0), -abs(y1 - y0)
         sx, sy = (1 if x0 < x1 else -1), (1 if y0 < y1 else -1)
         err = dx + dy

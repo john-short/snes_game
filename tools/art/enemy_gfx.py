@@ -22,8 +22,8 @@ import enemy_art  # noqa: E402
 import painted  # noqa: E402
 from enemies import ENEMIES  # noqa: E402
 
-FIRST_BANK = 0x91
-LAST_BANK = 0x93          # backdrops start at $94
+BANKS = [0x91, 0x92, 0x93, 0xA6, 0xA7]   # $94-97 are backdrops; songs may grow from $A1 up to $A5
+FIRST_BANK = BANKS[0]
 
 
 # pictures that hover: their ground shadow is small and drawn below them
@@ -104,9 +104,9 @@ def main():
     for i, cv in enumerate(conv):
         size = len(cv['tiles']) + 32 + 2 * len(cv['map'])
         if used + size > 0x8000:
-            bank += 1
-            if bank > LAST_BANK:
+            if bank == BANKS[-1]:
                 raise SystemExit('enemy graphics overflow')
+            bank = BANKS[BANKS.index(bank) + 1]
             L.append(f'.org ${bank:02X}8000')
             used = 0
         used += size

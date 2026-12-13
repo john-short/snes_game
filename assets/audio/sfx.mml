@@ -21,3 +21,5 @@
 @bell v90 o6 l32 c < a f d c < a f
 #sfx rumble
 @tom v110 o2 l16 c < g > c < f+ > c < g
+#sfx bell
+@bell v120 o4 l8 c < c > c4

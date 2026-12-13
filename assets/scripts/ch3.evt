@@ -1,0 +1,349 @@
+# Chapter 3: the Sunken Abbey. The Tidewife camp, the bells, the crypt.
+# Maps: tools/maps/ch3.py. Story beats: docs/CONTENT.md (Chapter 3).
+
+# ===========================================================================
+# The precinct court: the Tidewife camp
+# ===========================================================================
+script c_init
+  if CH3_END -> done
+  ifnot ABBESS_DEAD -> done
+  fadein
+  text "The Tidewives have let their fire burn down. Word came up out of the crypt before Mira did: the Abbess is gone."
+  text "Mother Sallow: She went down to quiet the bell, and she quieted it. Three days in the black water, singing."
+  text "Mother Sallow: I told my sisters the sea was resting. That the lights had kept it chained, and now it was free."
+  text "Mother Sallow: But the Abbess didn't go down there to free anything. She went down to keep something shut."
+  text "Mira: The Admiralty sealed those snuffers. They put out the lights on purpose. My father's, and every other."
+  text "Osk: And my clan hauled the iron for them, and took the money, and kept quiet. I hauled some of it myself."
+  text "Osk: I'm done keeping quiet. I'll see this through, Mira. To Veil, or wherever your father's gone."
+  text "Mira: Thank you, Osk."
+  text "Mother Sallow: Then go with the tide's blessing, whatever the tide is now. We will bury her with the bells."
+  setflag CH3_END
+  text "End of Chapter 3. The journey continues in the next build."
+done:
+  end
+
+script c_arrive
+  if COURT_SEEN -> done
+  setflag COURT_SEEN
+  text "The Sunken Abbey stands on its rock with the sea three hundred years gone from it. Weed hangs from the windows like wet hair."
+  text "In the precinct court, among the fallen stones, there are tents: patched sailcloth hung with kelp-green bunting, and a fire."
+  text "Osk: Tidewives. They've been telling every port the dry sea is a blessing."
+  text "Mira: Sister Wren was one of them. She was kind to me, on Brindle."
+  text "Osk: Kind people believe strange things. Keep your hand near your knife anyway."
+done:
+  end
+
+script c_sallow
+  if ABBESS_DEAD -> after
+  if CRYPT_DRAINED -> drained
+  if MET_SALLOW -> again
+  setflag MET_SALLOW
+  text "A tall woman in a grey hood rises from the fire. Her hands are stained green to the wrist with kelp dye."
+  text "Mother Sallow: Welcome, walkers. You've come across the sea bed on your own feet, as no one has in all of history. Doesn't it feel like a gift?"
+  text "Mira: It feels like the end of the world. I'm looking for my father. Hob Tolle, the keeper of Brindle light."
+  text "Mother Sallow: The keeper. Yes. He came three days ago, wild-eyed, talking about bells and clocks."
+  text "Mother Sallow: Our Abbess listened to him. She took him inside, and the next night the bells rang wrong, and she has not come out."
+  text "Mother Sallow: The great doors are chained. Not by us. The cloister gate is open, to the east of the front, but my sisters who went in after her came running."
+  text "Mother Sallow: If you go in, walker, go gently. Something in there is grieving."
+  end
+again:
+  text "Mother Sallow: The cloister gate is east along the front. The Abbess went in that way with your father. Go gently."
+  end
+drained:
+  text "Mother Sallow: We heard the bells. All three, in the old order, the first time in three hundred years."
+  text "Mother Sallow: The crypt is under the nave. If she is still alive down there... bring her back to us."
+  end
+after:
+  text "Mother Sallow: Go on, walkers. We'll keep the fire for her a while longer."
+  end
+
+script c_wren
+  if ABBESS_DEAD -> after
+  text "Sister Wren: Mira? Mira Tolle! Oh, child, you walked all this way?"
+  text "Sister Wren: Your father was here. He was so tired. He kept saying the abbey bells answer the Clock, the Clock under the sea."
+  text "Sister Wren: The Abbess was the only one who didn't laugh. She knew the old scores, the bell music from before the abbey sank."
+  text "Sister Wren: I told you the sea had gone home to rest. I think now I was wrong. I think it was taken."
+  end
+after:
+  text "Sister Wren: She knew it would cost her, going down there. She went anyway. I hope I'm that brave, one day."
+  end
+
+script c_rest
+  text "Tidewife: You're worn through, both of you. Sit by my lamp a while. Yes, a lamp. Mother Sallow need not know."
+  heal
+  sfx heal
+  text "The little lamp burns low and warm. Mira and Osk sleep an hour and wake feeling whole."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+script c_trader
+  text "Tidewife: We trade what the sea left behind. Fair prices, and no Admiralty tax."
+  shop abbey
+  text "Tidewife: Tide keep you."
+  end
+
+script c_sister1
+  if ABBESS_DEAD -> after
+  text "Tidewife: I went into the cloister with two of my sisters. We heard singing from under the floor, and then the bells, all wrong."
+  text "Tidewife: And then something came down the nave toward us. Cold, and so sad. We ran."
+  end
+after:
+  text "Tidewife: The singing has stopped. I almost miss it."
+  end
+
+script c_sister2
+  text "Tidewife: Mother Sallow says the lights held the sea in chains, and now it is free to rest."
+  text "Tidewife: But if the sea is resting, why do the fish lie dead on the sand? Why does nothing grow?"
+  end
+
+script c_pilgrim
+  text "Gallow Man: I walked out from Gallow to see it with my own eyes. The Sunken Abbey! My grandfather fished over the top of that spire."
+  text "Gallow Man: Thought I'd pray for the tide to come back. These women keep telling me not to."
+  end
+
+script c_doorwatch
+  text "Tidewife: Those chains were on the doors when we got here. Fresh iron, and a stamp on the lock."
+  text "Tidewife: Whoever put them there didn't want anyone ringing the bells."
+  end
+
+script c_doors
+  if SAW_DOORS -> again
+  setflag SAW_DOORS
+  text "The great doors of the abbey, black oak gone hard as stone. A new iron chain is wound through the handles."
+  text "The padlock is stamped with a fouled anchor."
+  text "Osk: Same stamp as the crates on the Halvard."
+  text "Mira: The Admiralty was here. They chained up the abbey before the sea was even gone."
+  end
+again:
+  text "Chained shut, with a fouled anchor on the lock."
+  end
+
+script c_plaque
+  text "Words cut deep in the stone, softened by three centuries of sea:"
+  text "\"Here three bells answered the deep: the Mother, the Daughter, the Sister. As they were rung, so the tide came and went.\""
+  end
+
+# ===========================================================================
+# Shrines: keeper's lamps Hob left burning on his way through
+# ===========================================================================
+script a_shrine
+  text "A keeper's lamp, set on a ledge and left burning. A tally mark is scratched into the base: Hob's mark, the one he cut on every lamp he trimmed."
+  text "Mira: Father lit these. So he could find his way back out."
+  heal
+  sfx heal
+  text "The steady flame washes over them. Wounds close."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+# ===========================================================================
+# The cloister
+# ===========================================================================
+script cl_plaque
+  text "\"Ring as the hymn is sung, and not as the hand pleases.\""
+  end
+
+script cl_journal
+  if READ_JOURNAL -> again
+  setflag READ_JOURNAL
+  text "A daybook lies open on the lectern, pages fat with damp. The last entries are in a small, sharp hand."
+  text "\"The keeper of Brindle is right. The bells were never for prayer. They answer the Clock below the sea, and the Clock answers them.\""
+  text "\"Admiralty men came by night a month ago and stored crates in our crypt. Iron caps, a thousand of them. They capped even the altar lamp.\""
+  text "\"I will take the keeper down to the great bell. If the light inside it is put out too, God help us all.\""
+  text "\"Ilse, Abbess.\""
+  text "Mira: The Abbess went down to the crypt with him..."
+  end
+again:
+  text "The Abbess's daybook: \"The bells were never for prayer. They answer the Clock below the sea.\""
+  end
+
+# ===========================================================================
+# The nave
+# ===========================================================================
+script n_init
+  ifnot CRYPT_DRAINED -> done
+  copytile 26 30 4 30
+  copytile 27 30 4 30
+done:
+  end
+
+script n_acolytes
+  if NAVE_FOUGHT -> done
+  spawn 6 tidewife 14 32 down
+  spawn 7 tidewife 15 32 down
+  text "Two figures in Tidewife grey stand in the aisle. Their eyes are glassy, and they sway in time to a sound Mira can't hear."
+  text "Acolyte: Hush. Hush. The bell is grieving. No one rings. No one wakes the deep."
+  text "Osk: They're not hearing us. Whatever's down there has got into their heads."
+  text "Acolyte: No one rings!"
+  battle abbey1
+  setflag NAVE_FOUGHT
+  text "The acolytes crumple, then blink, as if waking. They stumble past toward the cloister without a word."
+  hide 6
+  hide 7
+done:
+  end
+
+script n_hymn
+  text "A great hymnal lies open on the lectern, its music written in lines of bells instead of notes. The words are underlined twice:"
+  text "\"The Mother calls the water home; the Daughter runs to meet it; the Sister bids it stay.\""
+  setflag READ_HYMN
+  end
+
+script n_altar
+  text "The altar lamp is gilt and beautiful, and someone has jammed an iron cap down over its wick."
+  text "A red wax seal on the cap bears a fouled anchor."
+  text "Osk: They capped a lamp in a church at the bottom of the sea. Who were they afraid would see it?"
+  end
+
+script n_cryptstair
+  if CRYPT_DRAINED -> done
+  text "A stair down to the crypt, drowned to the top step in black water. Far below, very faintly, someone is singing."
+  text "Mira: The last of the sea, trapped down there. There has to be a way to let it out."
+  if READ_HYMN -> hymn
+  end
+hymn:
+  text "Mira: The plaque in the cloister: ring as the hymn is sung. The bells must open the old sluices."
+done:
+  end
+
+script n_ossuary
+  text "Stairs down to the ossuary, choked with fallen stone. Nobody is getting through there."
+  end
+
+# ===========================================================================
+# The belfry: ring the Mother, then the Daughter, then the Sister
+# ===========================================================================
+script b_plaque
+  text "\"Mother. Daughter. Sister. Ring as the hymn is sung.\""
+  end
+
+script b_mother
+  if CRYPT_DRAINED -> done
+  ask "Ring the Mother, the great bell?"
+  choice -> done
+  text "Osk hauls on the Mother's rope with his whole weight."
+  sfx bell
+  shake 20
+  text "BOOOMMM. The note goes down through the stone like a stone into a well."
+  setflag BELL1
+  clrflag BELL2
+done:
+  end
+
+script b_daughter
+  if CRYPT_DRAINED -> done
+  ask "Ring the Daughter, the small bell?"
+  choice -> done
+  sfx bell
+  text "Ting-ting-ting. The little bell chatters, bright and quick."
+  ifnot BELL1 -> wrong
+  if BELL2 -> wrong
+  setflag BELL2
+  text "The note runs down after the Mother's, as if chasing it."
+  end
+wrong:
+  sfx rumble
+  shake 10
+  text "The notes jar against each other and die in a sour hum. Up in the rafters, something stirs at the noise."
+  clrflag BELL1
+  clrflag BELL2
+  battle abbey3
+  end
+done:
+  end
+
+script b_sister
+  if CRYPT_DRAINED -> done
+  ask "Ring the Sister, the middle bell?"
+  choice -> done
+  sfx bell
+  text "Dong. Dong. A long, level note that hangs in the tower."
+  ifnot BELL2 -> wrong
+  sfx rumble
+  shake 60
+  text "For a moment nothing happens. Then, deep under the abbey, something gives way: a long sucking roar, like the sea drawing breath."
+  text "Osk: Hear that? Water, running out. Somewhere a sluice just opened."
+  text "Mira: The crypt. Come on!"
+  setflag CRYPT_DRAINED
+  clrflag BELL1
+  clrflag BELL2
+  end
+wrong:
+  sfx rumble
+  shake 10
+  text "The notes jar against each other and die in a sour hum. Up in the rafters, something stirs at the noise."
+  clrflag BELL1
+  clrflag BELL2
+  battle abbey3
+  end
+done:
+  end
+
+# ===========================================================================
+# The crypt
+# ===========================================================================
+script k_init
+  ifnot ABBESS_DEAD -> done
+  hide 1
+done:
+  end
+
+script k_plaque
+  text "\"The sea-gate lies east. Let those who leave by it walk with the tide.\""
+  text "Mira: A sea-gate... If Father came down here, maybe that's how he left."
+  end
+
+script k_snuffers
+  if SAW_SNUFFERS -> again
+  setflag SAW_SNUFFERS
+  text "Racks and racks of iron caps, each sized for a lamp wick, each with a red wax seal: the fouled anchor of the Admiralty."
+  text "Mira: There must be a thousand of them. Enough for every light in the Lantern Sea."
+  text "Osk: My clan pulled iron like this up out of the Halvard. We were paid to bring it here at night and ask nothing."
+  text "Osk: I thought it was smuggled salvage. Somebody's tax dodge. I never thought..."
+  text "Mira: That they'd use it to put out the lights. And the tide went with them."
+  end
+again:
+  text "Iron snuffers by the hundred, sealed with the fouled anchor."
+  end
+
+script k_wraith
+  if WRAITH_DEAD -> done
+  text "The great bell of the abbey lies cracked on the crypt floor where it fell. An old woman in grey sits against it, singing in a cracked, tiny voice."
+  text "Abbess Ilse: ...No. No, don't come closer. Child, go back. I can't hold it any longer..."
+  sfx rumble
+  shake 30
+  text "Cold rolls off the bell like fog. Something rises out of it: robes of drowned cloth, a face of nothing, and the bell's own bronze worn over it like a hood."
+  text "Abbess Ilse: The ringers drowned with the abbey. When the Admiralty capped the light inside the bell, all their grief came loose at once."
+  text "Osk: It's coming!"
+  music none
+  battle bellwraith
+  setflag WRAITH_DEAD
+  music crypt
+  text "The Bellwraith tolls one last time, a clean, true note, and comes apart like mist in the sun."
+done:
+  end
+
+script k_abbess
+  ifnot WRAITH_DEAD -> weak
+  text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
+  text "Abbess Ilse: You rang them. All three, in order. I heard."
+  text "Mira: You're Ilse. The Abbess. My father, Hob Tolle, was he with you?"
+  text "Abbess Ilse: Your father... a good man, and a stubborn one. I sent him on through the sea-gate before I flooded the crypt behind him."
+  text "Abbess Ilse: He has the bell scores. The old music. He's taken them to Veil, to the Academy. They have the other half."
+  text "Abbess Ilse: The Admiralty capped the lights to starve the Clock. They think it is eating the stars. Perhaps it is. But without it there is no tide, no season, nothing."
+  text "Abbess Ilse: Find your father. Find the Clock. And tell them..."
+  text "Abbess Ilse: Veil remembers... what the bells forgot."
+  text "Her hands go still on the bell."
+  text "Mira: ..."
+  text "Osk: She held that thing three days, on her own, in the dark. Rest easy, Abbess."
+  setflag ABBESS_DEAD
+  fadeout
+  warp abbey_court 20 23 up
+weak:
+  text "The old woman is too weak to rise."
+  end

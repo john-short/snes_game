@@ -49,6 +49,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Map generators share one `random.Random` per map: adding a new random step in
   the middle shifts every later scatter (props can land on a scripted route).
   Give new dressing passes their own `Random(seed)` (see ch2.py island tops).
+- `Canvas.line` with a fractional span used to loop forever (Bresenham never hits the end); it now rounds such ends. Painted art relies on integer spans with float ends staying unrounded.
 - Prop overlays on a non-ground terrain (e.g. island scrub) take
   `base='<terrain>'` and must draw in ONE sub-palette per 8x8 tile; outline
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
@@ -64,6 +65,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - bsnes: no WRAM access from the harness. Use taps and screenshots only.
 - Nav takes the shortest path, straight across encounter ground. A scripted player that should keep to a safe trail needs waypoints along it.
 - A fight on the way can eat the step into a warp: retry the walk (play_ch2 `warp_to` does).
+- Map RNG changes move scattered props: a scripted waypoint can become solid. If a chapter script suddenly loops (inn, retreat), check its waypoints against `n.grid(map)`.
+- A silenced hero can't open Arts (the battle shows "Silenced" and returns to the menu). A bot that keeps choosing Arts loops forever: check `b_status` bit `$0008`.
+- `enemy_gfx.py` tile totals vary by a few tiles between runs (set/dict order in the converter): don't treat a small change in that number as an art change.
 - A scripted player that presses A too fast re-triggers NPCs and shrines. Wait until the dialogue isn't `busy()`.
 
 ## Content conventions

@@ -168,6 +168,8 @@ SHOPS = {
     'brindle': ['Tonic', 'Lamp Oil', 'Remedy', 'Smoke Pot', 'Cutlass', 'Oilskin', 'Shell Charm'],
     'gallow': ['Tonic', 'Strong Tonic', 'Lamp Oil', 'Remedy', 'Smelling Salts', 'Firecracker',
                'Harpoon', 'Padded Vest', 'Gull Feather', 'Anchor Pin'],
+    'abbey': ['Tonic', 'Strong Tonic', 'Lamp Oil', 'Oil Cask', 'Remedy', 'Smelling Salts', 'Kelp Wrap',
+              'Reef Sabre', 'Whaler Spear', 'Scale Jerkin', 'Clean Locket'],
 }
 
 

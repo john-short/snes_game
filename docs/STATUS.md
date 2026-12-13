@@ -55,7 +55,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   lieutenant (Tamsin's cameo); Durrow sends Mira to Osk; Osk joins to find Teo;
   the fouled-anchor crates; the Bilge Queen; Teo carried back; Osk admits his
   clan once sank cargo with that stamp; the Varrin stepping stones over the
-  Mawline. Crossing east shows a temporary "End of Chapter 2" line.
+  Mawline. Crossing east walks on to the Sunken Abbey (Chapter 3).
 - Party joins: companions join at a set level (`JOIN_LEVEL` in gamedata.py:
   Osk 6), fully healed.
 - Enemies hand-composed (tools/art/painted_ch2.py): Mudskipper, Sand Ray, Ship
@@ -75,8 +75,45 @@ that reviewers should look at. It is a work in progress, not a final report.
   the trail and comfortable for two at L7; the Halvard at L8-9; Bilge Queen
   86% at L7 and 96% at L8 for two (simulator, no Mend).
 
+## Chapter 3: the Sunken Abbey (first pass, built Dec 13)
+- New tileset `abbey` (tools/art/ts_abbey.py): limestone flags with puddles,
+  silt drifts, the cloister's dead sea-grass, belfry boards, the red nave
+  runner; stone mass with two-cell faces carrying lancet glass (blue, red,
+  green), round arches (doors), the Lady of the Tides in niches, plaques, a
+  rose window and the chained great doors; slate roofs, an eave course, ashlar
+  facade and the belfry spire for the court; pillars, pews, altar, lectern,
+  candlestands (lit and capped), tombs, urns, skulls, a holy-water stoup, the
+  Admiralty snuffer racks, three bells (Mother, Sister, Daughter), bell ropes,
+  Tidewife tents, camp fire, brazier, drying racks, shell totems. Glass sits in
+  stone faces via `pal_fix` (each 8x8 block moved into one palette).
+- Maps (tools/maps/ch3.py): `abbey_court` (the Tidewife camp, save allowed),
+  `abbey_cloister`, `abbey_nave`, `abbey_belfry`, `abbey_crypt` (dark). The
+  interiors are `encall`.
+- Story (assets/scripts/ch3.evt): Mother Sallow and the Tidewives welcome the
+  dry sea; Sister Wren (from Brindle) says Hob came with the Abbess; the
+  chained doors carry the fouled-anchor lock; the Abbess's daybook (Admiralty
+  crates in the crypt, the bells answer the Clock); entranced acolytes in the
+  nave; the Tide Hymn on the lectern gives the bell order; ringing Mother,
+  Daughter, Sister drains the crypt (a wrong order clashes and wakes a fight);
+  the snuffer store with the Admiralty seal; the Bellwraith; the Abbess's
+  dying words ("Veil remembers what the bells forgot", Hob went on through
+  the sea-gate to Veil); back in the court Osk commits to the journey. Then a
+  temporary "End of Chapter 3" line. Hob's own lamps are the heal/save shrines.
+- Enemies hand-composed (tools/art/painted_ch3.py): Acolyte, Bell Imp, Drowned
+  Monk, Barnacle Knight, the Bellwraith wearing the great bell; Abbey Rat and
+  Abbey Jelly are recolours. Enemy pictures now spill into banks `$A6-A7`.
+- Songs: camp (G mixolydian 6/8 lullaby: flute, harp, pad, hand drum), abbey
+  (D minor 3/4: choir hymn over organ, cello, a tolling bell), crypt (very slow
+  D minor: distant choir, cello, timpani heartbeat, dripping bell). New SFX
+  `bell`. New shop `abbey` (Tidewife trader).
+- `tools/emu/play_ch3.py` (shared helpers in `tools/emu/playkit.py`) continues
+  from the end of Chapter 2. Last run: L10 -> L14, 28 fights, Bellwraith beaten
+  at L13 with Osk on 9 HP and no tonics left; about 10 min of scripted play.
+- Balance: abbey groups 66-86% HP left per fight for two at L11 (simulator);
+  Bellwraith about 80% at L13 with 4 tonics (simulator).
+
 ## Not started
-- Chapters 3-8 (maps, tilesets, scripts and music).
+- Chapters 4-8 (maps, tilesets, scripts and music).
 - Ending and credits.
 
 ## Testing tools
@@ -231,6 +268,10 @@ chapter's enemies are hand-composed when that chapter is built).
   no human named); applies when the credits roll is built.
 
 ## Known weaknesses
+- Chapter 3 first pass, not yet reviewed: the crypt fights use the abbey
+  backdrop (daylight windows); bells in the belfry are small; the court is large
+  for what's in it; the cloister garden is flat green; random fights can
+  happen in the bell chamber after the boss; songs checked by compile only.
 - Chapter 2 first pass, not yet reviewed: the flats are big and open (check
   pacing); tide pools are lobed now but still stair-stepped on the 16 px grid;
   the Bilge Queen's mast stump is flat; the Skua recolour keeps light wing

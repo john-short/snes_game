@@ -1,0 +1,30 @@
+#title The Crypt
+; Under the abbey. D minor, very slow 4/4. A distant choir, cello and pad in
+; the dark, a timpani heartbeat, water dripping off bronze.
+#tempo 54
+#echo 7 80 48
+#ch 1
+@choir v44 p8 o4 l1 E1
+r
+L
+d c+ d f e d c+ c+ d f g f e c+ d d
+#ch 2
+@cello v74 p10 o2 l1
+r
+L
+d d d d c c c+ c+ b- b- g g a a d d
+#ch 3
+@timpani v50 p9 o2 l8
+r1
+L
+[ d r d r r2 ]16
+#ch 4
+@bell v28 p15 o6 l8 E1
+r1
+L
+[ r2 a r r4 | r1 | r4 d r r2 | r1 ]4
+#ch 5
+@pad v30 p5 o3 l1 E1
+r
+L
+f f f a g f e e f a b- a g e f f

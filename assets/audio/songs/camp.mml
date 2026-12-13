@@ -1,0 +1,33 @@
+#title The Tidewives
+; The Tidewife camp in the abbey court. G mixolydian lullaby in 6/8: a
+; flute line, harp arpeggios, a soft pad, and a hand drum by the fire.
+#tempo 96
+#echo 4 40 30
+#def AG g b > d g d < b
+#def AC c e g > c < g e
+#def AD d f+ a > d < a f+
+#def AF f a > c f c < a
+#def AE e g b > e < b g
+#ch 1
+@flute v66 p11 o5 l8 E1
+r2.
+L
+g4 a b4 d | c4. < b4. > | a4 g e4 d | g2. |
+b4 > c d4 e | f4. e4. | d4 c < b4 a | b2. |
+> d4 c < b4 a | g4 f e4 d | e4 f g4 a | b4. a4. |
+g4 a b4 > d < | > c4 < b a4 g | f4 a g4 f+ | g2. |
+#ch 2
+@harp v54 p7 o3 l8 E1
+{AG}
+L
+{AG} {AC} {AD} {AG} {AE} {AF} {AG} {AG} {AD} {AC} {AC} {AE} {AG} {AC} {AD} {AG}
+#ch 3
+@pad v34 p10 o3 l2. E1
+r
+L
+g c d g e f g g d c c e g c d g
+#ch 4
+@tom v34 p12 o3 l8
+r2.
+L
+[ c4 r c c r ]16

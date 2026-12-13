@@ -4,7 +4,7 @@ Every pipeline ends the same way: build, look at the preview or render, then run
 playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 
 ## A map
-1. Author it in Python in the chapter's file (`tools/maps/ch1.py`, `ch2.py`; a new chapter file is called from `tools/build.py` after the others). `ch2.py` has `shape()` (organic coastlines from a field function plus noise) and `tidy()` (removes one-cell spurs so cliff faces stay two rows tall).
+1. Author it in Python in the chapter's file (`tools/maps/ch1.py`, `ch2.py`, `ch3.py`; a new chapter file is called from `tools/build.py` after the others). `ch2.py` has `shape()` (organic coastlines from a field function plus noise) and `tidy()` (removes one-cell spurs so cliff faces stay two rows tall).
    `m = Map('name', 'tileset', w, h, fill, music='SONG_X', encounters='group', title='Shown Name', flags='dark save')`.
    Draw with `rect/hline/path/block/pic/room`, then add `npc/warp/sign/chest/trigger`, `m.init = 'script'`, and `m.reach_open` for puzzle cells. Finish with `m.write()`.
 2. Metatile names come from the tileset json (`build/gfx/ts_<tileset>.json`); pictures are `name_cx_cy`. A `'a|b'` cell picks a variant.
@@ -22,7 +22,9 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
-2. Register it in `tools/art/build_tilesets.py` `TILESETS`. It gets a `TS_<NAME>` id and the next bank in `TS_BANKS` ($99-$9F, then $AC-$AF, $8A-$8F).
+2. Register it in `tools/art/build_tilesets.py` `TILESETS`. It gets a `TS_<NAME>` id and the next bank in `TS_BANKS` ($99-$9F, then $AC-$AF, $8A-$8F; abbey is the first in $AC).
+   A wall feature that lives in a face (window, arch, niche, plaque) is a `<name>2`/`<name>` pair placed on the face rows (`face()` in ch3.py); add both to the wall terrain's `JOINS`.
+   Glass or another palette inside a stone face: draw it, then `pal_fix(canvas, pal)` (ts_abbey.py) moves every 8x8 block that uses `pal` wholly into it.
    Terrains whose faces or features are placed by hand (stairs, ladders, a cave mouth) need a `JOINS` entry in `tools/mapc.py` so the cell above them is not given a face.
 3. Every 8x8 tile must use a single sub-palette, and the tile pool (1024 BG tiles, shared with nothing else in the field) is the budget.
 
@@ -39,7 +41,8 @@ Check `build/battle_party_preview.png`. The menu portrait is pose 0.
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
    Stats come from the level curve times the multipliers.
-2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py).
+2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py). Chapter 3's are in painted_ch3.py (run it to write a preview sheet).
+   Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7); the build stops with 'enemy graphics overflow' when they're full.
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
    A new battle backdrop goes in `tools/art/backdrops.py` (`bd_<name>`, add to `ORDER` and to `BACKDROPS` in datac.py). Keep it under 383 unique tiles: layers that repeat every 8 px (or a multiple) are what keep the count down.

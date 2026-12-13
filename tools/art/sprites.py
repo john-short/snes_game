@@ -71,6 +71,8 @@ SHEETS = [
     ('officer', 6, dict(hair='short', extras=('epaulettes',))),
     ('corvane', 10, dict(hair='bicorne', extras=('coat', 'epaulettes', 'buttons'))),
     ('tidewife', 7, dict(hair='hood', dress=True)),
+    ('sallow', 11, dict(hair='hood', dress=True, extras=('shawl',))),   # Mother Sallow of the Tidewives
+    ('abbess', 7, dict(hair='hood', dress=True, body='stooped')),      # Abbess Ilse
     ('scholar', 2, dict(hair='short', extras=('coat',))),
     ('proctor', 7, dict(hair='cap', extras=('coat',))),
     ('solenne', 7, dict(hair='bun', dress=True, extras=('shawl',))),

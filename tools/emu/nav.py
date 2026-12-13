@@ -57,6 +57,9 @@ class Nav:
         cells = mapc.cell_grid(name, g, tsd)
         solid = [[bool(c[2] & BLOCK) for c in row] for row in cells]
         self._cache[name] = solid
+        # warp cells: never walked through on the way to somewhere else
+        self._warps = getattr(self, '_warps', {})
+        self._warps[name] = {(int(w.split()[0]), int(w.split()[1])) for w in s.get('warps', [])}
         return solid
 
     def npcs(self):
@@ -70,7 +73,7 @@ class Nav:
     def path(self, tx, ty):
         solid = self.grid(self.map_name())
         h, w = len(solid), len(solid[0])
-        occ = self.npcs()
+        occ = self.npcs() | self._warps.get(self.map_name(), set())
         start = self.d.pos()
         prev = {start: None}
         q = deque([start])

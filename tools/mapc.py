@@ -147,6 +147,9 @@ JOINS = {
     'quay': {'quay', 'quay_b', 'quay_c', 'quay_sh', 'cobble', 'steps', 'steps2', 'ladder', 'ladder2',
              'ring_face', 'quay_face', 'quay_face2'},
     # wreck: bulkhead features placed by hand in the face rows
+    'wall': {'wall', 'window', 'window2', 'window_r', 'window_r2', 'window_g', 'window_g2', 'arch', 'arch2',
+             'niche', 'niche2', 'plaque', 'plaque2', 'gdoor_0', 'gdoor_1', 'gdoor2_0', 'gdoor2_1',
+             'rose_0', 'rose_1', 'rose_2', 'rose2_0', 'rose2_1', 'rose2_2'},
     'hull': {'hull', 'breach', 'breach2', 'porthole', 'porthole2'},
 }
 

@@ -1,0 +1,848 @@
+"""Abbey tileset: the Sunken Abbey, three hundred years under the sea and now
+standing in the open on its rock, still wet.
+
+Key light: cold grey daylight from the upper left, with colour only where
+the stained glass throws it. Pale limestone gone green-grey with weed and
+barnacles below an old tide line; flagstones that still hold puddles;
+bronze bells gone to verdigris; the Tidewives' sailcloth and kelp-dyed
+cloth the only warm, soft things in the place.
+
+Ground is flagstone ('flag', variants, 'flag_wet' with puddles) with soft
+drifts of silt ('silt') and the cloister's dead sea-grass ('garden'). The
+belfry floor is boards ('boards'). Walls are the stone mass ('wall', upper
+terrain) with two-cell faces ('wall_face2'/'wall_face'): ashlar courses, a
+weed line and barnacles. Openings in the faces: 'window2'/'window' (lancet
+glass), 'arch2'/'arch' (doorway, DOOR), 'niche2'/'niche' (the Lady of the
+Tides), 'plaque2'/'plaque' (an inscription). Flood water ('flood') is solid.
+
+Palettes
+  1 floor   flagstones, grout, puddles, silt, moss
+  2 stone   wall mass and faces, weed line, barnacles, bone
+  3 water   flood water, shimmer (cycled), a copy of the flagstones for edges
+  4 wood    pews, beams, boards, sailcloth, kelp cloth, rope, red runner
+  5 bronze  bells, verdigris, iron snuffers, the Admiralty seal, flames (cycled)
+  6 glass   stained glass: blue, red, gold, green, light, and three stone tones
+"""
+
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(__file__))
+from pixel import Canvas, hexcol  # noqa: E402
+from tileset import Tileset, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
+import artkit as K  # noqa: E402
+
+
+def P(i, s):
+    return i * 16 + s
+
+
+def H(*cs):
+    return [(0, 0, 0)] + [hexcol(c) for c in cs]
+
+
+PALS = [
+    # 1 floor
+    H('#0e1012', '#22282a', '#3a4442', '#4e5a56', '#66726a', '#808a7e', '#9ea694', '#2e4a52',
+      '#5a8088', '#7a6e58', '#9c8e70', '#c0b08c', '#3e5232', '#5e7244', '#2a3030'),
+    # 2 stone
+    H('#0a0a0c', '#16181a', '#24282a', '#4a4a48', '#66645e', '#86827a', '#a49e92', '#c2bcae',
+      '#ddd8c8', '#2e4430', '#4a6a3e', '#e8e4d8', '#8a8678', '#6a4a34', '#b0903c'),
+    # 3 water
+    H('#06090c', '#0e2630', '#163a46', '#1f5260', '#2c6c78', '#3e8a94', '#7cc0c4', '#b4e4e0',
+      '#e8fcf8', '#3a4442', '#4e5a56', '#66726a', '#808a7e', '#22282a', '#000000'),
+    # 4 wood
+    H('#140c08', '#3a2414', '#58381e', '#7a522c', '#9c6e3c', '#c0904e', '#8a8270', '#b4ac96',
+      '#dcd4bc', '#2e4a3a', '#4a6e52', '#c0a46a', '#6a2028', '#a43a3a', '#d8b860'),
+    # 5 bronze
+    H('#0c0a08', '#4a3016', '#7a5424', '#a87c34', '#d8b05a', '#3e7a68', '#6aa890', '#2e3034',
+      '#50545a', '#b0302a', '#f8d070', '#f89838', '#fff4c0', '#e8e0c8', '#8a8e94'),
+    # 6 glass
+    H('#0c0c14', '#2a3a8a', '#4a6ad0', '#8a2030', '#d04050', '#c09030', '#f0d060', '#2a7040',
+      '#50b060', '#f0f0d8', '#b8d0e0', '#66645e', '#86827a', '#a49e92', '#000000'),
+]
+
+# floor (palette 1)
+F_OUT, GROUT = P(1, 1), P(1, 2)
+FLAG = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]          # dark .. light
+PUD = [P(1, 8), P(1, 9)]
+SILT = [P(1, 10), P(1, 11), P(1, 12)]
+MOSS = [P(1, 13), P(1, 14)]
+F_SH = P(1, 15)
+# stone (palette 2)
+S_OUT = P(2, 1)
+MASS = [P(2, 2), P(2, 3)]
+LIME = [P(2, 4), P(2, 5), P(2, 6), P(2, 7), P(2, 8), P(2, 9)]   # dark .. light
+WEED = [P(2, 10), P(2, 11)]
+BARN = [P(2, 12), P(2, 13)]
+RUSTS, GILT = P(2, 14), P(2, 15)
+BONE = [BARN[1], BARN[0]]
+# water (palette 3)
+W_OUT = P(3, 1)
+WAT = [P(3, 2), P(3, 3), P(3, 4), P(3, 5), P(3, 6)]
+SHIM = [P(3, 7), P(3, 8), P(3, 9)]                          # cycled
+WFLAG = [P(3, 10), P(3, 11), P(3, 12), P(3, 13)]
+WGROUT = P(3, 14)
+# wood (palette 4)
+D_OUT = P(4, 1)
+WOOD = [P(4, 2), P(4, 3), P(4, 4), P(4, 5), P(4, 6)]
+CLOTH = [P(4, 7), P(4, 8), P(4, 9)]
+KELP = [P(4, 10), P(4, 11)]
+ROPE = P(4, 12)
+RED = [P(4, 13), P(4, 14)]
+GOLD4 = P(4, 15)
+# bronze (palette 5)
+B_OUT = P(5, 1)
+BRONZE = [P(5, 2), P(5, 3), P(5, 4), P(5, 5)]
+VERD = [P(5, 6), P(5, 7)]
+IRON = [P(5, 8), P(5, 9)]
+SEAL = P(5, 10)
+FLAME = [P(5, 11), P(5, 12), P(5, 13)]                     # cycled
+WAX, STEEL = P(5, 14), P(5, 15)
+# glass (palette 6)
+LEAD = P(6, 1)
+BLUE = [P(6, 2), P(6, 3)]
+GRED = [P(6, 4), P(6, 5)]
+GGOLD = [P(6, 6), P(6, 7)]
+GREEN = [P(6, 8), P(6, 9)]
+GLOW = [P(6, 10), P(6, 11)]
+GSTONE = [P(6, 12), P(6, 13), P(6, 14)]
+
+
+def _rgb(i):
+    return PALS[i // 16 - 1][i % 16]
+
+
+def pal_fix(cv, pal):
+    """In every 8x8 block that uses sub-palette `pal`, move the other colours to
+    the nearest colour of `pal` (so glass can sit in a stone face)."""
+    targets = [P(pal, s) for s in range(1, 16) if PALS[pal - 1][s] != (0, 0, 0)]
+    for by in range(0, cv.h, 8):
+        for bx in range(0, cv.w, 8):
+            px = [cv.px[y][x] for y in range(by, by + 8) for x in range(bx, bx + 8)]
+            if not any(v and v // 16 == pal for v in px):
+                continue
+            for y in range(by, by + 8):
+                for x in range(bx, bx + 8):
+                    v = cv.px[y][x]
+                    if v and v // 16 != pal:
+                        r, g, b = _rgb(v)
+                        cv.px[y][x] = min(targets, key=lambda t: sum((a - c) ** 2 for a, c in zip(_rgb(t), (r, g, b))))
+    return cv
+
+
+def flag_tex(seed, worn=0.0, wet=0.0, cols=None, grout=None):
+    """Big limestone flags: one course of long slabs per cell (staggered by
+    the seed so neighbouring cells don't line up), each slab its own tone, a
+    lit top edge, joints in a darker stone tone rather than black."""
+    F = cols or FLAG
+    G = grout or GROUT
+    c = Canvas(16, 16, F[2])
+    r = random.Random(seed)
+    split = r.randrange(7, 10)                     # the cell holds two courses of unequal height
+    for (y0, y1) in ((0, split), (split, 16)):
+        off = r.randrange(0, 12)
+        xs = [-off]
+        while xs[-1] < 16:
+            xs.append(xs[-1] + r.choice((9, 11, 12, 14)))
+        for a, b in zip(xs, xs[1:]):
+            tone = r.choice((1, 2, 2, 2, 3))
+            for y in range(y0, y1):
+                for x in range(a, b):
+                    k = tone + (1 if y == y0 + 1 and a + 1 < x < b - 1 else 0) - (1 if y == y1 - 1 else 0)
+                    c.set(x % 16, y, F[max(0, min(len(F) - 1, k))])
+            for y in range(y0, y1):
+                c.set(a % 16, y, F[0])
+        for x in range(16):
+            c.set(x, y0, F[0] if r.random() < 0.8 else G)
+    for _ in range(3):
+        c.set(r.randrange(16), r.randrange(16), F[1])
+    for _ in range(int(4 * worn)):                  # cracks
+        x, y = r.randrange(16), r.randrange(16)
+        for k in range(r.randrange(3, 6)):
+            c.set((x + k) % 16, (y + (k // 2)) % 16, G)
+    if wet and PUD:
+        cx, cy = r.randrange(5, 11), r.randrange(5, 11)
+        for y in range(16):
+            for x in range(16):
+                d = ((x - cx) / (3 * wet + 1)) ** 2 + ((y - cy) / (2 * wet + 1)) ** 2
+                if d < 1:
+                    c.set(x, y, PUD[1] if (y < cy and x < cx) else PUD[0])
+    return c
+
+
+def ashlar(cv, x0, y0, w, h, seed, cols=LIME, out=S_OUT):
+    """Fill a rectangle with ashlar courses (6 px high), each block lit on top."""
+    r = random.Random(seed)
+    for row in range((h + 5) // 6):
+        y = y0 + row * 6
+        off = r.randrange(0, 8)
+        bx = x0 - off
+        while bx < x0 + w:
+            bw = r.choice((7, 8, 9, 10))
+            tone = r.choice((1, 2, 2, 3))
+            for yy in range(y, min(y + 6, y0 + h)):
+                for xx in range(max(bx, x0), min(bx + bw, x0 + w)):
+                    k = tone + (1 if yy == y + 1 else 0) - (1 if yy == y + 5 else 0)
+                    cv.set(xx, yy, cols[max(0, min(len(cols) - 1, k))])
+            if x0 <= bx < x0 + w:
+                cv.vline(bx, y, min(6, y0 + h - y), cols[0])
+            bx += bw
+        if y < y0 + h:
+            cv.hline(x0, y, w, cols[0])
+
+
+def face_col(le, re_, seed):
+    """Two-cell wall face (32 px): a lit coping, ashlar courses, the old tide
+    line (weed, then barnacles), a damp foot."""
+    r = random.Random(seed)
+    c = Canvas(16, 32)
+    ashlar(c, 0, 4, 16, 26, seed)
+    for x in range(16):
+        c.set(x, 0, LIME[5]); c.set(x, 1, LIME[4]); c.set(x, 2, LIME[1]); c.set(x, 3, S_OUT)
+    for x in range(16):                              # tide line
+        if r.random() < 0.8:
+            c.set(x, 19, WEED[1])
+        c.set(x, 20, WEED[0])
+        if r.random() < 0.45:
+            c.set(x, 21 + r.randrange(2), WEED[r.randrange(2)])
+    for _ in range(8):
+        x, y = r.randrange(0, 15), r.randrange(23, 29)
+        c.set(x, y, BARN[0]); c.set(x + 1, y, BARN[1])
+    for x in range(16):
+        c.set(x, 29, LIME[0]); c.set(x, 30, MASS[1]); c.set(x, 31, S_OUT)
+    _sides(c, le, re_)
+    return c
+
+
+def _sides(c, le, re_):
+    for side, on in (('l', le), ('r', re_)):
+        if not on:
+            continue
+        for y in range(c.h):
+            for i in range(2):
+                c.px[y][i if side == 'l' else 15 - i] = 0
+            c.set(2 if side == 'l' else 13, y, S_OUT)
+
+
+def window_face(seed, scheme):
+    """A lancet window in the face: lead lines, two-tone glass panes, a
+    pointed head. scheme picks the glass colours."""
+    c = face_col(0, 0, seed)
+    A, B = {'blue': (BLUE, GGOLD), 'red': (GRED, GGOLD), 'green': (GREEN, BLUE)}[scheme]
+    for y in range(3, 27):
+        for x in range(3, 13):
+            hw = 5 if y > 9 else 5 * math.sqrt(max(0, 1 - ((9 - y) / 6.5) ** 2))
+            if abs(x - 7.5) <= hw:
+                c.set(x, y, LEAD if abs(x - 7.5) > hw - 1 else (A[1] if (x + y) % 7 < 3 else A[0]))
+    for y in (13, 19):                               # lead cames and a centre mullion
+        c.hline(3, y, 10, LEAD)
+    c.vline(7, 6, 21, LEAD); c.vline(8, 6, 21, LEAD)
+    for (x, y) in ((5, 16), (10, 16), (5, 22), (10, 22), (7, 9)):
+        c.set(x, y, B[1]); c.set(x, y + 1, B[0])
+    c.hline(2, 27, 12, LIME[4]); c.hline(2, 28, 12, LIME[1])         # sill
+    return pal_fix(c, 6)
+
+
+def arch_face(seed, le=0, re_=0):
+    """A round-headed doorway into darkness (the door itself long rotted)."""
+    c = face_col(le, re_, seed)
+    for y in range(6, 32):
+        for x in range(2, 14):
+            d = ((x - 7.5) / 6) ** 2 + ((y - 12) / 7) ** 2
+            if y >= 12 and abs(x - 7.5) <= 6 or d < 1:
+                inner = y >= 12 and abs(x - 7.5) <= 4.6 or ((x - 7.5) / 4.6) ** 2 + ((y - 12) / 5.6) ** 2 < 1
+                c.set(x, y, MASS[0] if inner else (LIME[5] if x < 7 else LIME[3]))
+    for k, x in enumerate(range(3, 13, 2)):         # voussoirs
+        c.set(x, int(6 + abs(7.5 - x) // 2), LIME[0])
+    return c
+
+
+def niche_face(seed):
+    """A shell-headed niche with the Lady of the Tides: a veiled figure holding
+    a lantern, worn smooth, with weed in her lap."""
+    c = face_col(0, 0, seed)
+    for y in range(5, 28):
+        for x in range(3, 13):
+            d = ((x - 7.5) / 5) ** 2 + ((y - 10) / 5) ** 2
+            if (y >= 10 and abs(x - 7.5) <= 5) or d < 1:
+                c.set(x, y, MASS[1] if x > 4 else MASS[0])
+    for k in range(5):                               # the scallop head
+        c.line(8, 10, int(3 + k * 2.4), 5 + abs(2 - k), LIME[2])
+    K.lit_ellipse(c, 7.5, 12, 2.2, 2.2, LIME[2:], light=(-0.6, -0.8))
+    for y in range(14, 27):
+        hw = 2 + (y - 14) * 0.22
+        for x in range(int(7.5 - hw), int(7.5 + hw) + 1):
+            c.set(x, y, LIME[4] if x < 8 else LIME[2])
+    c.set(10, 16, GILT); c.set(10, 17, GILT); c.set(11, 17, GILT)        # her lantern
+    c.hline(5, 22, 5, WEED[1]); c.set(6, 23, WEED[0])
+    c.hline(3, 27, 10, LIME[4])
+    return c
+
+
+def plaque_face(seed):
+    c = face_col(0, 0, seed)
+    c.rect(3, 8, 10, 12, LIME[4]); c.rect(4, 9, 8, 10, LIME[3])
+    c.hline(3, 8, 10, LIME[5]); c.vline(12, 8, 12, LIME[1]); c.hline(3, 19, 10, LIME[1])
+    for y in (11, 13, 15, 17):                       # carved lines
+        for x in range(5, 11):
+            if (x * 7 + y) % 5:
+                c.set(x, y, LIME[1])
+    return c
+
+
+def build_abbey(outdir=None):
+    ts = Tileset('abbey')
+    for i, pal in enumerate(PALS, 1):
+        ts.palette(i, pal)
+    ts.cycle(3, 7, 3, 12)        # flood shimmer
+    ts.cycle(5, 11, 3, 7)        # candle and fire flames
+
+    flag = flag_tex(1)
+    ts.add('void', Canvas(16, 16, F_OUT), attr=SOLID)
+    ts.add('flag', flag)
+    ts.add('flag2', flag_tex(5))
+    ts.add('flag3', flag_tex(9, worn=1.0))
+    ts.add('flag_wet', flag_tex(13, wet=1.0))
+    sh = flag.copy()
+    for y in range(7):
+        for x in range(16):
+            if y < 3 or K.bayer(x, y) > (y - 3) / 4:
+                sh.px[y][x] = F_SH if sh.px[y][x] != GROUT else F_OUT
+    ts.add('flag_sh', sh)
+    silt = K.tex(16, 16, [SILT[0], SILT[1], SILT[1], SILT[2]], scale=5, seed=3, contrast=0.7)
+    for (x, y) in ((3, 4), (11, 9), (6, 13)):
+        silt.set(x, y, SILT[2]); silt.set(x + 1, y, FLAG[0])
+    ts.add_terrain('silt', K.soft_quadrants(silt, flag, depth=3, radius=5, soft=2.5, seed=4))
+    grass = K.tex(16, 16, [MOSS[0], MOSS[0], MOSS[1], SILT[0]], scale=4, seed=7, contrast=0.9)
+    r = random.Random(7)
+    for _ in range(9):                               # dead blades
+        x, y = r.randrange(16), r.randrange(2, 16)
+        grass.set(x, y, SILT[1]); grass.set(x, y - 1, SILT[2] if r.random() < 0.5 else MOSS[1])
+    ts.add_terrain('garden', K.soft_quadrants(grass, flag, depth=2, radius=5, soft=1.5, edge=F_OUT, seed=5),
+                   attr=ENCOUNT)
+    ts.canon = {'flag2': 'flag', 'flag3': 'flag', 'flag_wet': 'flag', 'flag_sh': 'flag'}
+    ts.shadows = {'flag': 'flag_sh', 'flag2': 'flag_sh', 'flag3': 'flag_sh', 'flag_wet': 'flag_sh'}
+
+    # belfry boards (palette 4)
+    def boards_tex(seed):
+        c = Canvas(16, 16)
+        rr = random.Random(seed)
+        for col in range(4):
+            x0 = col * 4
+            tone = rr.choice((1, 2, 2, 3))
+            for x in range(x0, x0 + 4):
+                for y in range(16):
+                    c.set(x, y, WOOD[tone + (1 if x == x0 + 1 else 0) - (1 if x == x0 + 3 else 0)])
+            c.vline(x0 + 3, 0, 16, WOOD[0])
+            j = rr.randrange(16)
+            c.hline(x0, j, 3, WOOD[0])
+            c.set(x0 + 1, (j + 3) % 16, D_OUT)
+        return c
+    boards = boards_tex(2)
+    ts.add('boards', boards)
+    ts.add('boards2', boards_tex(6))
+    bsh = boards.copy()
+    for y in range(7):
+        for x in range(16):
+            if y < 3 or K.bayer(x, y) > (y - 3) / 4:
+                bsh.px[y][x] = WOOD[0] if bsh.px[y][x] != D_OUT else D_OUT
+    ts.add('boards_sh', bsh)
+    ts.canon.update({'boards2': 'boards', 'boards_sh': 'boards'})
+    ts.shadows.update({'boards': 'boards_sh', 'boards2': 'boards_sh'})
+    # the red runner up the nave (2 cells wide, cloth edges on the tile grid)
+    for nm, side in (('runner_l', 'l'), ('runner_r', 'r')):
+        c = Canvas(16, 16, RED[0])
+        for y in range(16):
+            for x in range(16):
+                if (x + y * 3) % 9 == 0:
+                    c.set(x, y, RED[1])
+        x0 = 1 if side == 'l' else 13
+        c.vline(x0, 0, 16, GOLD4); c.vline(x0 + (1 if side == 'l' else 1), 0, 16, D_OUT)
+        c.vline(0 if side == 'l' else 15, 0, 16, D_OUT)
+        ts.add(nm, c)
+
+    # stone mass and faces
+    mass = K.tex(16, 16, [MASS[0], MASS[0], MASS[1], LIME[0]], scale=4, seed=2, contrast=0.6)
+    ts.add_terrain('wall', K.soft_quadrants(mass, Canvas(16, 16), depth=2, radius=3, soft=0.6, edge=S_OUT,
+                                            edge2=LIME[0], seed=6),
+                   attr=SOLID, upper=True, pri=False, base='flag')
+
+    def face_pair(nm, fc, attr2=SOLID, attr1=SOLID):
+        top = mass.copy()
+        top.blit(fc.sub(0, 0, 16, 16), 0, 0)
+        ts.add(nm + '2', top, attr=attr2)
+        ts.add(nm, flag, upper=fc.sub(0, 16, 16, 16), attr=attr1, upper_pri=False, base='flag')
+
+    for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
+        fc = face_col(le, re_, 3)
+        top = mass.copy()
+        top.blit(fc.sub(0, 0, 16, 16), 0, 0)
+        ts.add('wall_face2' + sfx, top, attr=SOLID)
+        ts.add('wall_face' + sfx, flag, upper=fc.sub(0, 16, 16, 16), attr=SOLID, upper_pri=False, base='flag')
+    face_pair('window', window_face(11, 'blue'))
+    face_pair('window_r', window_face(12, 'red'))
+    face_pair('window_g', window_face(13, 'green'))
+    face_pair('arch', arch_face(14), attr1=DOOR)
+    face_pair('niche', niche_face(15))
+    face_pair('plaque', plaque_face(16))
+    # the great doors, barred with an Admiralty chain (2 cells wide)
+    gd = Canvas(32, 32)
+    ashlar(gd, 0, 4, 32, 26, 21)
+    for x in range(32):
+        gd.set(x, 0, LIME[5]); gd.set(x, 1, LIME[4]); gd.set(x, 2, LIME[1]); gd.set(x, 3, S_OUT)
+    for y in range(5, 32):
+        for x in range(3, 29):
+            d = ((x - 15.5) / 13) ** 2 + ((y - 13) / 8.5) ** 2
+            if (y >= 13 and abs(x - 15.5) <= 13) or d < 1:
+                gd.set(x, y, LIME[5] if x < 8 else LIME[2])
+            if (y >= 13 and abs(x - 15.5) <= 11) or ((x - 15.5) / 11) ** 2 + ((y - 13) / 7) ** 2 < 1:
+                gd.set(x, y, MASS[1])
+    doors = Canvas(32, 32)
+    for y in range(14, 32):                          # the oak leaves, black with age
+        for x in range(5, 27):
+            if (y >= 14 and abs(x - 15.5) <= 10):
+                doors.set(x, y, WOOD[1] if x % 5 else WOOD[0])
+    for x in range(5, 27):
+        doors.set(x, 14, WOOD[2])
+    doors.vline(15, 14, 18, D_OUT); doors.vline(16, 14, 18, WOOD[0])
+    for y in (18, 25):
+        doors.hline(5, y, 22, D_OUT)
+    for k in range(4):                               # the chain across them (iron in wood pal: rope tone)
+        doors.ellipse(9 + k * 5, 21, 2, 1.3, ROPE, fill=False)
+    gdc = gd.copy()
+    gdc.blit(doors, 0, 0)
+    gdc.rect(14, 19, 4, 5, D_OUT); gdc.rect(15, 20, 2, 3, GOLD4)          # the padlock, stamped
+    # stone and wood meet inside 8x8 blocks: give each block one palette
+    gdc = _one_pal_per_block(gdc, prefer=4)
+    for cx in range(2):
+        top = mass.copy()
+        top.blit(gdc.sub(cx * 16, 0, 16, 16), 0, 0)
+        ts.add(f'gdoor2_{cx}', top, attr=SOLID)
+        ts.add(f'gdoor_{cx}', flag, upper=gdc.sub(cx * 16, 16, 16, 16), attr=SOLID, upper_pri=False, base='flag')
+
+    # the abbey roof seen from the court: old slates, lichen, a lead ridge;
+    # an eave course; plain ashlar for tall facades; the belfry spire
+    def roof_tex(seed):
+        c = Canvas(16, 16)
+        rr = random.Random(seed)
+        for row in range(4):
+            y0 = row * 4
+            off = 0 if row % 2 else 3
+            for x in range(16):
+                k = 1 + (1 if (x + off) % 6 < 3 else 0) - (1 if (x + off) % 6 == 5 else 0)
+                for y in range(y0, y0 + 4):
+                    c.set(x, y, LIME[max(0, k - (1 if y == y0 + 3 else 0))] if y > y0 else MASS[1])
+            for x in range(16):
+                if (x + off) % 6 == 0:
+                    c.vline(x, y0 + 1, 3, MASS[1])
+        for _ in range(3):                           # lichen
+            x, y = rr.randrange(14), rr.randrange(14)
+            c.set(x, y, WEED[1]); c.set(x + 1, y, WEED[0]); c.set(x, y + 1, WEED[0])
+        return c
+    ts.add('roof', roof_tex(3), attr=SOLID)
+    ts.add('roof2', roof_tex(8), attr=SOLID)
+    ev = roof_tex(3)
+    for x in range(16):
+        ev.set(x, 11, LIME[4]); ev.set(x, 12, LIME[3]); ev.set(x, 13, LIME[1]); ev.set(x, 14, MASS[0])
+        ev.set(x, 15, S_OUT)
+    ts.add('eave', ev, attr=SOLID)
+    asr = Canvas(16, 16)
+    ashlar(asr, 0, 0, 16, 16, 41)
+    ts.add('ashlar', asr, attr=SOLID)
+    asw = Canvas(16, 16)
+    ashlar(asw, 0, 0, 16, 16, 43)
+    for y in range(4, 16):                           # a blind arcade carved in the facade
+        for x in range(4, 12):
+            if y >= 8 or ((x - 7.5) / 4) ** 2 + ((y - 8) / 4) ** 2 < 1:
+                asw.set(x, y, LIME[1] if x > 5 else LIME[0])
+    ts.add('ashlar_arc', asw, attr=SOLID)
+    sp = Canvas(48, 48)
+    for y in range(48):
+        for x in range(48):
+            dx, dy = x - 23.5, y - 23.5
+            if abs(dx) + abs(dy) * 0 < 22 and abs(dy) < 22:
+                tri = 'n' if dy < -abs(dx) else 's' if dy > abs(dx) else 'w' if dx < 0 else 'e'
+                base = {'n': 3, 'w': 4, 'e': 1, 's': 2}[tri]
+                k = base - (1 if (int(abs(dx) + abs(dy)) % 4 == 0) else 0)
+                sp.set(x, y, LIME[max(0, k)])
+                if abs(abs(dx) - abs(dy)) < 0.8:
+                    sp.set(x, y, LIME[5] if dy < 0 else MASS[1])
+    sp.ellipse(23.5, 23.5, 3.5, 3.5, GILT); sp.ellipse(23.5, 23.5, 1.5, 1.5, LIME[5])
+    sp.outline(S_OUT)
+    ts.add_picture('spire', sp, attrs=['###', '###', '###'], base='roof')
+
+    # flood water over a palette-3 copy of the flags
+    wflag = flag_tex(1, cols=WFLAG, grout=WGROUT)
+    wat = K.tex(16, 16, [WAT[0], WAT[1], WAT[1], WAT[2]], scale=5, seed=7, contrast=0.8)
+    for (x, y) in ((3, 3), (11, 7), (6, 12), (13, 13)):
+        wat.set(x, y, SHIM[(x + y) % 3]); wat.set(x + 1, y, SHIM[(x + y + 1) % 3])
+    ts.add_terrain('flood', K.soft_quadrants(wat, wflag, depth=3, radius=4, soft=1.0, edge=WAT[3],
+                                             edge2=WAT[4], seed=9), attr=SOLID | WATER)
+
+    # stairs: down (dark well), up, and the stairwell full of water
+    def stair(down, water=False):
+        c = Canvas(16, 16)
+        for k in range(4):
+            y = k * 4
+            if water:
+                cols = WFLAG
+            else:
+                cols = FLAG
+            tone = (3 - k) if down else k
+            tone = max(0, min(3, tone))
+            c.rect(0, y, 16, 4, cols[tone])
+            c.hline(0, y, 16, cols[min(3, tone + 1)])
+            c.hline(0, y + 3, 16, F_OUT if not water else W_OUT)
+        if down:
+            for y in range(8, 16):
+                for x in range(16):
+                    if K.bayer(x, y) < (y - 8) / 8:
+                        c.set(x, y, F_OUT if not water else W_OUT)
+        if water:
+            for y in range(5, 16):
+                for x in range(16):
+                    c.set(x, y, WAT[1] if (x + y) % 5 else SHIM[(x // 3) % 3])
+            c.hline(0, 5, 16, WAT[4])
+        c.vline(0, 0, 16, F_OUT if not water else W_OUT); c.vline(15, 0, 16, F_OUT if not water else W_OUT)
+        return c
+    ts.add('stairs_dn', stair(True), attr=DOOR)
+    ts.add('stairs_up', stair(False), attr=DOOR)
+    ts.add('stairs_flood', stair(True, water=True), attr=SOLID)
+    # a coloured light pool from the glass (walkable overlay)
+    glow = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            u = (x - y * 0.5) % 16
+            if 3 < u < 13 and K.bayer(x, y) < 0.28 - abs(u - 8) / 22:
+                glow.set(x, y, GLOW[0] if (x + y) % 5 else [BLUE[1], GRED[1], GGOLD[1]][(x // 5) % 3])
+    ts.add('glow', flag, upper=glow, attr=0, upper_pri=True, base='flag')
+
+    # ---- props ----
+    def prop(nm, draw, attr=SOLID, out=D_OUT, shadow=True, base='flag', ground=None):
+        cv = Canvas(16, 16)
+        draw(cv)
+        cv.outline(out)
+        if shadow:
+            K.drop_shadow(cv, None, out)
+        ts.add(nm, ground or flag, upper=cv, attr=attr, upper_pri=False, base=base)
+
+    def pew(cv, l, r_):
+        cv.rect(0 if not l else 2, 4, 16 - (2 if l else 0) - (2 if r_ else 0), 4, WOOD[3])   # backrest
+        cv.hline(0 if not l else 2, 4, 16 - (2 if l else 0) - (2 if r_ else 0), WOOD[4])
+        cv.rect(0 if not l else 2, 9, 16 - (2 if l else 0) - (2 if r_ else 0), 3, WOOD[2])   # seat
+        cv.hline(0 if not l else 2, 9, 16 - (2 if l else 0) - (2 if r_ else 0), WOOD[3])
+        for x in ([2] if l else []) + ([13] if r_ else []):
+            cv.rect(x, 2, 1, 12, WOOD[1]); cv.set(x, 2, WOOD[4])
+        cv.hline(0, 12, 16, WOOD[0] if not (l or r_) else WOOD[0])
+    prop('pew', lambda cv: pew(cv, 0, 0))
+    prop('pew_l', lambda cv: pew(cv, 1, 0))
+    prop('pew_r', lambda cv: pew(cv, 0, 1))
+
+    def pew_broken(cv):
+        pew(cv, 0, 0)
+        for x in range(6, 11):
+            for y in range(3, 13):
+                cv.set(x, y, 0)
+        cv.line(5, 5, 9, 12, WOOD[2]); cv.line(11, 4, 12, 12, WOOD[1])
+    prop('pew_broken', pew_broken)
+
+    def lectern(cv):
+        cv.rect(7, 7, 2, 7, WOOD[2]); cv.hline(5, 14, 6, WOOD[1])
+        for y in range(3, 8):
+            cv.hline(3 + (7 - y), y, 10 - 2 * (7 - y) + 4, WOOD[3])
+        cv.hline(4, 3, 8, CLOTH[2]); cv.hline(5, 4, 6, CLOTH[1])          # the open book
+        cv.set(8, 3, D_OUT)
+    prop('lectern', lectern)
+
+    def crate(cv):
+        cv.rect(2, 3, 12, 12, WOOD[2]); cv.rect(2, 3, 12, 3, WOOD[4]); cv.vline(2, 3, 12, WOOD[3])
+        cv.vline(13, 3, 12, WOOD[1]); cv.line(3, 6, 12, 14, WOOD[1])
+    prop('crate', crate)
+
+    def tent_drift(cv):                              # driftwood bundle
+        for k in range(4):
+            cv.line(2, 10 + k, 13, 6 + k * 1.5, WOOD[1 + k % 3])
+    prop('driftwood', tent_drift, attr=SOLID)
+
+    def rack(cv):                                    # a drying rack hung with kelp
+        cv.vline(2, 3, 12, WOOD[2]); cv.vline(13, 3, 12, WOOD[2]); cv.hline(1, 4, 14, WOOD[3])
+        for x in range(3, 13, 2):
+            cv.vline(x, 5, 6 + (x % 3), KELP[(x // 2) % 2])
+    prop('rack', rack)
+
+    def totem(cv):                                   # a Tidewife pole hung with shells
+        cv.rect(7, 2, 2, 13, WOOD[2]); cv.vline(7, 2, 13, WOOD[3])
+        cv.hline(4, 4, 8, ROPE)
+        for (x, y) in ((4, 6), (11, 6), (5, 9), (10, 9)):
+            cv.set(x, y, CLOTH[2]); cv.set(x, y + 1, CLOTH[1])
+        cv.ellipse(8, 2, 2, 1.5, KELP[1])
+    prop('totem', totem)
+
+    def ropes(cv):                                   # bell ropes hanging from the beams (walkable)
+        for x in (5, 10):
+            cv.vline(x, 0, 13, ROPE); cv.vline(x + 1, 0, 13, WOOD[3])
+            cv.rect(x - 1, 12, 3, 3, RED[1])
+    prop('ropes', ropes, attr=0, shadow=False, ground=boards, base='boards')
+
+    def beam(cv):                                    # a fallen beam in the belfry
+        cv.rect(0, 5, 16, 6, WOOD[2]); cv.hline(0, 5, 16, WOOD[4]); cv.hline(0, 10, 16, WOOD[0])
+        for x in (4, 11):
+            cv.vline(x, 6, 4, WOOD[1])
+    prop('beam', beam, ground=boards, base='boards')
+
+    # bronze and iron
+    def candles(cv):                                 # a branched candlestand
+        cv.vline(8, 6, 8, BRONZE[2]); cv.hline(4, 7, 9, BRONZE[2]); cv.hline(5, 14, 6, BRONZE[1])
+        for x in (4, 8, 12):
+            cv.rect(x, 3, 1, 4, WAX); cv.set(x, 2, FLAME[0]); cv.set(x, 1, FLAME[2])
+    prop('candles', candles, out=B_OUT)
+
+    def candles_out(cv):
+        cv.vline(8, 6, 8, BRONZE[2]); cv.hline(4, 7, 9, BRONZE[2]); cv.hline(5, 14, 6, BRONZE[1])
+        for x in (4, 8, 12):
+            cv.rect(x, 4, 1, 3, WAX)
+        cv.set(8, 4, IRON[0]); cv.set(8, 3, IRON[1])          # a snuffer cap on the middle one
+    prop('candles_out', candles_out, out=B_OUT)
+
+    def snuffers(cv):                                # a rack of Admiralty lantern snuffers
+        cv.hline(1, 13, 14, IRON[0]); cv.hline(1, 6, 14, IRON[1])
+        for x in (2, 6, 10):
+            cv.rect(x, 7, 4, 5, IRON[1]); cv.hline(x, 7, 4, STEEL); cv.set(x + 1, 3, IRON[0])
+            cv.line(x + 1, 3, x + 2, 7, IRON[0])
+            cv.set(x + 1, 9, SEAL); cv.set(x + 2, 9, SEAL)       # the red seal on each cap
+    prop('snuffers', snuffers, out=B_OUT)
+
+    def brazier(cv):                                 # an iron fire basket (Tidewife camp)
+        cv.line(4, 14, 7, 9, IRON[0]); cv.line(12, 14, 9, 9, IRON[0])
+        cv.ellipse(8, 9, 5, 2.4, IRON[1])
+        for (x, y) in ((6, 6), (8, 4), (10, 6), (7, 7), (9, 7)):
+            cv.set(x, y, FLAME[(x + y) % 3]); cv.set(x, y + 1, FLAME[(x + y + 1) % 3])
+    prop('brazier', brazier, out=B_OUT)
+
+    def bell_small(cv):                              # a fallen hand bell
+        K.lit_ellipse(cv, 8, 9, 5, 5, BRONZE, light=(-0.6, -0.8))
+        for y in range(10, 14):
+            cv.hline(3, y, 11, VERD[0] if (y % 2) else BRONZE[1])
+        cv.hline(2, 13, 13, BRONZE[3]); cv.set(8, 3, BRONZE[0])
+    prop('bell_small', bell_small, out=B_OUT)
+
+    # stone things
+    def urn(cv):
+        K.lit_ellipse(cv, 8, 9, 4.5, 5, LIME[1:], light=(-0.6, -0.8))
+        cv.rect(6, 2, 4, 3, LIME[3]); cv.hline(5, 2, 6, LIME[4]); cv.hline(5, 13, 6, LIME[0])
+        cv.hline(4, 9, 9, WEED[0])
+    prop('urn', urn, out=S_OUT)
+
+    def rubble(cv):
+        for (x, y, rx) in ((5, 10, 3.5), (11, 9, 3), (8, 6, 2.5), (12, 13, 2)):
+            K.lit_ellipse(cv, x, y, rx, rx * 0.75, LIME[1:5], light=(-0.6, -0.8))
+    prop('rubble', rubble, out=S_OUT)
+
+    def bones(cv):
+        cv.line(3, 10, 12, 8, BONE[0]); cv.ellipse(12, 7, 2, 1.6, BONE[0]); cv.set(12, 7, S_OUT)
+        for x in range(5, 11, 2):
+            cv.line(x, 9, x - 1, 6, BONE[1])
+    prop('bones', bones, attr=0, out=S_OUT, shadow=False)
+
+    def skull(cv):                                   # crypt shelf skulls
+        for x in (4, 11):
+            cv.ellipse(x, 8, 3, 2.6, BONE[0]); cv.set(x - 1, 8, S_OUT); cv.set(x + 1, 8, S_OUT)
+            cv.hline(x - 1, 10, 3, BONE[1])
+    prop('skulls', skull, out=S_OUT)
+
+    def font(cv):                                    # a holy-water stoup, still full (palette 3)
+        cv.ellipse(8, 8, 6, 4, WFLAG[2]); cv.ellipse(8, 8, 4.5, 2.6, WAT[2]); cv.set(6, 7, SHIM[0])
+        cv.rect(6, 11, 4, 4, WFLAG[1]); cv.hline(5, 14, 6, WFLAG[0])
+    prop('font', font, out=W_OUT)
+
+    def shells(cv):
+        for (x, y) in ((4, 5), (11, 9), (6, 12), (13, 3)):
+            cv.ellipse(x, y, 1.8, 1.3, SILT[2]); cv.set(x - 1, y, SILT[0])
+    prop('shells', shells, attr=0, out=F_OUT, shadow=False)
+
+    def weeds(cv):                                   # dried weed in the cracks (walkable)
+        for x0 in (3, 7, 12):
+            for y in range(6, 14):
+                cv.set(x0 + int(math.sin(y * 0.8 + x0)), y, MOSS[1] if y % 3 else MOSS[0])
+    prop('weeds', weeds, attr=0, out=F_OUT, shadow=False)
+
+    # ---- pictures ----
+    # a pillar: base and drum (1x2), drawn over the floor
+    pl = Canvas(16, 32)
+    for y in range(3, 29):
+        for x in range(3, 13):
+            pl.set(x, y, LIME[4] if x < 6 else LIME[3] if x < 10 else LIME[1])
+    pl.rect(1, 0, 14, 4, LIME[4]); pl.hline(1, 0, 14, LIME[5]); pl.hline(1, 3, 14, LIME[1])
+    pl.rect(1, 27, 14, 4, LIME[3]); pl.hline(1, 27, 14, LIME[4]); pl.hline(1, 30, 14, LIME[0])
+    for y in range(17, 22):
+        pl.hline(3, y, 10, WEED[(y + 1) % 2])
+    for (x, y) in ((4, 24), (9, 25), (11, 23)):
+        pl.set(x, y, BARN[0])
+    pl.outline(S_OUT)
+    K.drop_shadow(pl, None, S_OUT)
+    ts.add_picture('pillar', pl, attrs=['#', '#'], pri=['1', '0'], base='flag')
+    # the altar (3x2): a stone table with a carved front and a gilt lantern
+    al = Canvas(48, 32)
+    al.rect(2, 8, 44, 22, LIME[3]); al.rect(2, 8, 44, 4, LIME[5]); al.hline(2, 12, 44, LIME[1])
+    for x in range(6, 44, 9):
+        al.rect(x, 15, 6, 12, LIME[2]); al.vline(x, 15, 12, LIME[4]); al.hline(x, 26, 6, LIME[0])
+    al.hline(2, 29, 44, LIME[0])
+    al.rect(20, 1, 8, 8, GILT); al.rect(22, 3, 4, 4, MASS[1]); al.hline(19, 0, 10, GILT)
+    al.outline(S_OUT)
+    K.drop_shadow(al, None, S_OUT)
+    ts.add_picture('altar', al, attrs=['###', '###'], base='flag')
+    # a sarcophagus (1x2) with an effigy on the lid
+    sc = Canvas(16, 32)
+    sc.rect(1, 2, 14, 28, LIME[2]); sc.rect(2, 3, 12, 25, LIME[4])
+    K.lit_ellipse(sc, 8, 8, 3, 3, LIME[2:6])
+    for y in range(11, 26):
+        hw = 3.5 - abs(y - 18) * 0.1
+        sc.hline(int(8 - hw), y, int(hw * 2), LIME[5] if y < 18 else LIME[3])
+    sc.vline(8, 12, 5, LIME[2]); sc.hline(1, 29, 14, LIME[0])
+    sc.outline(S_OUT)
+    K.drop_shadow(sc, None, S_OUT)
+    ts.add_picture('tomb', sc, attrs=['#', '#'], base='flag')
+    # bells for the belfry (palette 5): the Mother (2x2), the Sister (1x2), the Daughter (1x1, low)
+    def bell(cv, cx, top, w, h):
+        for y in range(top, top + h):
+            t = (y - top) / h
+            hw = w * (0.38 + 0.62 * t ** 1.6)
+            for x in range(int(cx - hw), int(cx + hw) + 1):
+                lx = (x - (cx - hw)) / max(1, 2 * hw)
+                k = 3 if lx < 0.25 else 2 if lx < 0.55 else 1 if lx < 0.85 else 0
+                cv.set(x, y, BRONZE[k])
+        for y in range(top + int(h * 0.55), top + h):
+            if y % 3 == 0:
+                for x in range(int(cx - w), int(cx + w) + 1):
+                    if cv.get(x, y) in BRONZE:
+                        cv.set(x, y, VERD[0] if x < cx else VERD[1] if False else VERD[0])
+        cv.hline(int(cx - w), top + h - 1, int(2 * w) + 1, BRONZE[3])
+        cv.hline(int(cx - w) + 1, top + h, int(2 * w) - 1, BRONZE[0])
+        cv.rect(int(cx) - 1, top - 3, 3, 3, IRON[0])
+    bm = Canvas(32, 32)
+    bm.hline(0, 1, 32, IRON[1]); bm.hline(0, 2, 32, IRON[0])
+    bell(bm, 15.5, 5, 13, 22)
+    bm.ellipse(15.5, 28, 2, 1.5, IRON[0])
+    bm.outline(B_OUT)
+    K.drop_shadow(bm, None, B_OUT)
+    ts.add_picture('bell_mother', bm, attrs=['##', '##'], base='boards')
+    bs = Canvas(16, 32)
+    bs.hline(0, 3, 16, IRON[1])
+    bell(bs, 7.5, 7, 6.5, 16)
+    bs.outline(B_OUT)
+    K.drop_shadow(bs, None, B_OUT)
+    ts.add_picture('bell_sister', bs, attrs=['#', '#'], base='boards')
+    bd = Canvas(16, 16)
+    bell(bd, 7.5, 4, 5, 9)
+    bd.outline(B_OUT)
+    K.drop_shadow(bd, None, B_OUT)
+    ts.add_picture('bell_daughter', bd, attrs=['#'], base='boards')
+    # a Tidewife tent (3x2) of patched sailcloth with kelp-green bunting
+    tn = Canvas(48, 32)
+    for y in range(2, 30):
+        hw = 4 + (y - 2) * 0.8
+        for x in range(int(24 - hw), int(24 + hw) + 1):
+            if 0 <= x < 48:
+                tn.set(x, y, CLOTH[2] if x < 24 - hw * 0.2 else CLOTH[1] if x < 24 + hw * 0.5 else CLOTH[0])
+    for k in range(4):                               # patches and seams
+        tn.rect(12 + k * 7, 16 + (k % 2) * 6, 4, 3, CLOTH[0] if k % 2 else KELP[1])
+    for y in range(18, 30):                          # the flap, open
+        hw = (y - 18) * 0.45
+        for x in range(int(24 - hw), int(24 + hw) + 1):
+            tn.set(x, y, D_OUT)
+    tn.line(24, 0, 24, 3, WOOD[3])
+    for x in range(10, 40, 3):                       # bunting
+        y = 8 + int((x - 24) ** 2 / 90)
+        tn.set(x, y, KELP[(x // 3) % 2]); tn.set(x, y + 1, KELP[0])
+    tn.hline(0, 30, 48, 0)
+    tn.outline(D_OUT)
+    K.drop_shadow(tn, None, D_OUT)
+    ts.add_picture('tent', tn, attrs=['###', '#D#'], base='flag')
+    # the camp fire (1x1, flames on top half: palette 5; logs bottom half: palette 4)
+    fire = Canvas(16, 16)
+    for (x, y) in ((5, 5), (8, 3), (11, 5), (7, 6), (9, 6), (6, 4), (10, 4), (8, 5)):
+        fire.set(x, y, FLAME[(x + y) % 3]); fire.set(x, y + 1, FLAME[(x + y + 1) % 3])
+    for k in range(3):
+        fire.line(3, 10 + k, 12, 13 - k, WOOD[1 + k])
+    fire.outline(D_OUT)
+    for y in range(8):                               # the top half's outline in the flame palette
+        for x in range(16):
+            if fire.px[y][x] == D_OUT:
+                fire.px[y][x] = B_OUT
+    ts.add('fire', flag, upper=fire, attr=SOLID, upper_pri=False, base='flag')
+    # a rose window (3 wide), set into a face (face2 + face rows)
+    rw = Canvas(48, 32)
+    ashlar(rw, 0, 4, 48, 26, 31)
+    for x in range(48):
+        rw.set(x, 0, LIME[5]); rw.set(x, 1, LIME[4]); rw.set(x, 2, LIME[1]); rw.set(x, 3, S_OUT)
+    for x in range(48):
+        rw.set(x, 29, LIME[0]); rw.set(x, 30, MASS[1]); rw.set(x, 31, S_OUT)
+    cx, cy = 23.5, 16
+    for y in range(32):
+        for x in range(48):
+            d = math.hypot(x - cx, (y - cy) * 1.0)
+            a = math.atan2(y - cy, x - cx)
+            if d < 13:
+                if d > 11.5:
+                    rw.set(x, y, LIME[4] if y < cy else LIME[2])
+                elif d < 2.5:
+                    rw.set(x, y, GGOLD[1] if d < 1.5 else LEAD)
+                else:
+                    pet = int(((a + math.pi) / (2 * math.pi)) * 8) % 8
+                    edge = abs(((a + math.pi) / (2 * math.pi) * 8) % 1 - 0.5) > 0.42 or abs(d - 7) < 0.5
+                    rw.set(x, y, LEAD if edge else ([BLUE[1], GRED[1], BLUE[0], GGOLD[0]][pet % 4]
+                                                    if d > 7 else [GRED[0], GGOLD[1], GREEN[1], BLUE[1]][pet % 4]))
+    pal_fix(rw, 6)
+    for cxi in range(3):
+        top = mass.copy()
+        top.blit(rw.sub(cxi * 16, 0, 16, 16), 0, 0)
+        ts.add(f'rose2_{cxi}', top, attr=SOLID)
+        ts.add(f'rose_{cxi}', flag, upper=rw.sub(cxi * 16, 16, 16, 16), attr=SOLID, upper_pri=False, base='flag')
+
+    if outdir:
+        ts.build(outdir)
+    return ts
+
+
+def _top(mass, cv, cx):
+    t = mass.copy()
+    t.blit(cv.sub(cx * 16, 0, 16, 16), 0, 0)
+    return t
+
+
+def _one_pal_per_block(cv, prefer):
+    """Where an 8x8 block mixes palettes, recolour it into the palette that
+    covers most of its pixels (ties go to `prefer`), nearest colour."""
+    for by in range(0, cv.h, 8):
+        for bx in range(0, cv.w, 8):
+            counts = {}
+            for y in range(by, by + 8):
+                for x in range(bx, bx + 8):
+                    v = cv.px[y][x]
+                    if v:
+                        counts[v // 16] = counts.get(v // 16, 0) + 1
+            if len(counts) < 2:
+                continue
+            best = max(counts, key=lambda p: (counts[p], p == prefer))
+            pal_fix_block(cv, bx, by, best)
+    return cv
+
+
+def pal_fix_block(cv, bx, by, pal):
+    targets = [P(pal, s) for s in range(1, 16) if PALS[pal - 1][s] != (0, 0, 0)]
+    for y in range(by, by + 8):
+        for x in range(bx, bx + 8):
+            v = cv.px[y][x]
+            if v and v // 16 != pal:
+                rgb = _rgb(v)
+                cv.px[y][x] = min(targets, key=lambda t: sum((a - c) ** 2 for a, c in zip(_rgb(t), rgb)))
+
+
+if __name__ == '__main__':
+    root = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..'))
+    t = build_abbey(os.path.join(root, 'build', 'gfx'))
+    t.preview(os.path.join(root, 'build', 'ts_abbey.png'), scale=3)
+    print('tiles', len(t.chr) // 32)

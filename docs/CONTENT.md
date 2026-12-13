@@ -84,12 +84,23 @@ Barnacle Lurker (new). Boss: Bilge Queen.
 **Songs**: flats (open, lonely: guitar, flute, soft strings), port (busy shanty in
 6/8: reed, pizz, bass), wreck (creaking low strings, dripping bells).
 
-## Chapter 3 — Sunken Abbey (Lv 10-14, ~70 min)
-Maps: abbey_court, abbey_nave, abbey_cloister, abbey_crypt, abbey_belfry, plus a
-Tidewife camp outside.
+## Chapter 3 — Sunken Abbey (Lv 10-14, ~70 min) — first pass built
+Maps: abbey_court (the Tidewife camp in the precinct, under the abbey's west
+front), abbey_cloister, abbey_nave, abbey_belfry, abbey_crypt.
+People: Mother Sallow (Tidewife leader, believes the sea is resting), Sister
+Wren (from Brindle, starting to doubt), the entranced acolytes, Abbess Ilse
+(head of the Tidewives; took Hob to the great bell, sent him on through the
+crypt's sea-gate toward Veil with the bell scores, then held the Bellwraith in
+the flooded crypt for three days).
+Route: court -> cloister gate (the great doors are chained with an Admiralty
+lock) -> cloister (daybook) -> nave (acolytes, hymn, drowned crypt stair) ->
+belfry (Mother, Daughter, Sister) -> crypt (snuffer store, seal) -> Bellwraith
+-> Abbess -> back in the court Osk commits to the journey.
 Events: Tidewives welcome the dry sea. Bell puzzle (ring bells in order to drain
 the crypt). Bellwraith boss. Admiralty seals on the lantern snuffers. Abbess's
 dying words: "Veil remembers what the bells forgot."
+**Songs**: camp (flute lullaby in 6/8), abbey (choir hymn over organ), crypt
+(slow choir, timpani heartbeat).
 
 ## Chapter 4 — Veil Academy (Lv 14-18, ~80 min)
 Maps: veil (city), academy_hall, dormitory, archivist_study, archive_1..4.
