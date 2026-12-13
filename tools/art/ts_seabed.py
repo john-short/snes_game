@@ -463,8 +463,51 @@ def isle_slope(kind, seed, scrub, ground, ledge, foot=27):
     edge: 's2' piece k (k = x - edge + 6, 0..6; 6 = the first floor cell),
     's1' piece k (k = 2 * (x - edge) + row phase + 6, 0..6). Mirror for walls
     running down-right (mapc '~h' cells). Returns {k: 16x16 canvas}."""
-    hole = Canvas(16, 16)
-    face = isle_face(0, 0, None, seed, hole, foot)
+    # the face texture is sampled at the piece's column in its run (period 32 px
+    # at 2:1, 16 px at 1:2: what keeps it continuous from row to row) and at its
+    # depth below the lip: bedding planes follow the slope, a few cracks of
+    # different lengths cut down at irregular places, the tide line and barnacles
+    # near the foot, and fallen rubble just below it (art-r5 D4: no palisade)
+    P = 32 if kind == 's2' else 16
+    r = random.Random(seed * 7 + P)
+    n = value_noise(P, 40, 4, seed + 3)
+    tex = [[0] * P for _ in range(40)]
+    for v in range(40):
+        for X in range(P):
+            t = 0.85 - v / 38 + (n[v][X] - 0.5) * 0.55
+            tex[v][X] = ST[3 if t > 0.7 else 2 if t > 0.45 else 1 if t > 0.2 else 0]
+    for vb in (9, 17):                                   # bedding planes: dark seam, lit lower edge
+        for X in range(P):
+            vv = vb + int(round((n[(vb + 7) % 40][X] - 0.5) * 3))
+            tex[vv][X] = ST[0]
+            tex[vv + 1][X] = ST[3] if X % 5 else ST[2]
+    cracks = [(3, 4, 13), (19, 10, 25), (27, 3, 9)] if kind == 's2' else [(9, 5, 19)]
+    for (X, v0, v1) in cracks:                           # vertical cracks at irregular spacing
+        X += r.randrange(-1, 2)
+        for v in range(v0, v1):
+            tex[v][X % P] = ST[0]; tex[v][(X + 1) % P] = ST[3]
+            if r.random() < 0.2:
+                X += r.choice((-1, 1))
+    for X in range(P):                                   # the old tide line, barnacles, the wet foot
+        vt = 22 + int(round(1.4 * math.sin(X * 0.45 + seed)))
+        tex[vt][X] = ALG[1]; tex[vt + 1][X] = ALG[0]; tex[vt + 2][X] = ALG[0] if X % 3 else ST[0]
+        for v in range(29, 32):
+            tex[v][X] = ST[0] if v == 31 else ST[1]
+    for _ in range(P // 3):
+        X, v = r.randrange(P), r.randrange(25, 28)
+        tex[v][X] = BARN[1]; tex[v][(X + 1) % P] = BARN[0]
+    tn = value_noise(P, 1, 3, seed + 5)[0]
+    for X in range(P):                                   # scrub tufts hanging over the lip, its shadow
+        d = 2 + int(tn[X] * 3) + (2 if r.random() < 0.15 else 0)
+        for v in range(d):
+            tex[v][X] = SCRUB[2] if v < d - 1 else SCRUB[1]
+        tex[d][X] = I_OUT
+        tex[d + 1][X] = ST[0]
+    rubble = {}
+    for _ in range(P // 5):                              # fallen stones on the ground just below the foot
+        X, v = r.randrange(P), r.randrange(32, 36)
+        rubble[(v, X)] = ST[3]; rubble[(v, (X + 1) % P)] = ST[2]
+        rubble[(v + 1, X)] = I_OUT; rubble[(v + 1, (X + 1) % P)] = I_OUT
     out = {}
     for k in range(7):
         d = k - 6
@@ -481,11 +524,9 @@ def isle_slope(kind, seed, scrub, ground, ledge, foot=27):
                 elif v < 0:
                     col = ledge.px[j][i] if v < -1 else I_OUT
                 elif v < 32:
-                    col = face.px[v][i]
-                    if col == 0:
-                        col = ground.px[j][i]
+                    col = tex[v][(16 * k + i) % P if kind == 's2' else i]
                 else:
-                    col = ground.px[j][i]
+                    col = rubble.get((v, (16 * k + i) % P if kind == 's2' else i), ground.px[j][i])
                 c.px[j][i] = col
         out[k] = c
     return out
@@ -782,12 +823,16 @@ def build_seabed(outdir=None, name='seabed'):
     # rock islets: scrub tops with cliffs of varying height (stamps.py)
     shade = {ST[i]: ST[i - 1] for i in range(1, 5)}
     shade[DIRT] = ST[4]
+    islet_tops = {}
     for nm, (cw, ch, lobes, sd) in ISLE_STAMPS.items():
         if not want(nm):
             continue
         cv, attrs = S.plateau_stamp(cw, ch, lobes, sd, scrub32(), M, imud32, I_OUT, SCRUB[0], SCRUB[3], ST,
                                     shade, face_h=(28, 42), tuft=SCRUB[1], foot_cols=(ALG[0], BARN[1]))
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=attrs, ground=cv)
+        grass = set(SCRUB)
+        islet_tops[nm] = [(cx, cy) for cy in range(ch) for cx in range(cw)
+                          if all(cv.px[cy * 16 + y][cx * 16 + x] in grass for y in range(16) for x in range(16))]
     deep = deep_tex()
     ts.add_terrain('trench', tq, attr=SOLID | WATER)
     for nm, c in tsl.items():
@@ -956,6 +1001,15 @@ def build_seabed(outdir=None, name='seabed'):
         for (x, y) in ((6, 8), (9, 9), (7, 11)):
             cv.set(x, y, SCRUB[3])
     iprop('ilichen', ilichen)
+    # props on the painted islets' turf (art-r5 D3): metatiles that pair an islet
+    # cell's ground with a prop's upper layer, so they cost no tiles; the map
+    # picks which cells (ch2.flats, '<islet>_<cx>_<cy>+<prop>')
+    for nm, tops in islet_tops.items() if not road else ():
+        for (cx, cy) in tops:
+            lo = ts.metatiles[f'{nm}_{cx}_{cy}'][0]
+            for pr in ('gorse', 'thrift', 'cairn', 'ilichen'):
+                _, up, a = ts.metatiles[pr]
+                ts.metatiles[f'{nm}_{cx}_{cy}+{pr}'] = [lo, up, SOLID]
 
     def anchor(cv):                           # a lost anchor, flukes in the mud
         cv.vline(7, 2, 10, RUST[1]); cv.vline(8, 2, 10, RUST[0])

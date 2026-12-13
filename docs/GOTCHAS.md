@@ -197,3 +197,4 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A mirrored stamp (`pic(flip=True)`) mirrors its painted ground border too, which breaks the 64-px crack network:
   put plain mud back in the border cells whose lower tiles equal a mud cell (ch2.flats islet loop does this).
 - In ch2.flats, `cx, cy` hold the cave exit used by the trail: don't reuse them as loop variables.
+- The seabed (Flats) tileset is at 1024/1024 tiles: anything new must free tiles first (metatile-only combos, flips).
