@@ -18,7 +18,7 @@ an MML channel drift, a missing legend or metatile, or a failed `.assert`.
 | `python3 tools/emu/play_ch1.py` | New Game to the end of Chapter 1 at normal settings, playing like a player (Arts, tonics, inn, shrines, retreats). Exit 0 = pass; `build/play_ch1.png` has key moments | ~30 s |
 | `python3 tools/emu/play_ch2.py` | Chapter 2 from the end of Chapter 1 (loads `build/ch1_end.state`, which play_ch1 writes for the exact ROM; it runs play_ch1 itself when the state is stale) to the Mawline crossing, with a party of two. Exit 0 = pass; `build/play_ch2.png` | ~40 s (+30 s) |
 | `python3 tools/emu/play_ch3.py` | Chapter 3 from the end of Chapter 2 (loads `build/ch2_end.state`, written by play_ch2 when it reaches the abbey court) through the bell puzzle, the Bellwraith, the Abbess and the road to Veil, ending when Pell joins in the inn. `CH3_STATES=1` also saves `build/ch3_nave.state` and `build/ch3_drained.state` for debugging. Exit 0 = pass; `build/play_ch3.png` | ~60 s (+70 s) |
-| `python3 tools/emu/play_ch4.py` | Chapter 4 from the end of Chapter 3 (`build/ch3_end.state`: Pell has just joined in the Veil inn) through Solenne, Ambry, the reading-room lamps, the Moon case, the Index Engine and the Codex. Exit 0 = pass; `build/play_ch4.png` | ~35 s |
+| `python3 tools/emu/play_ch4.py` | Chapter 4 from the end of Chapter 3 (`build/ch3_end.state`: the south end of the pilgrim road) up the road, Pell in the inn, Solenne, Ambry, the reading-room lamps, the Moon case, the Index Engine and the Codex. Exit 0 = pass; `build/play_ch4.png` | ~75 s |
 | `python3 tools/emu/test_battle_target.py` | regression: heal targeting in battle | seconds |
 | `python3 tools/data/balance.py` | battle math per encounter group and level (optimistic: full HP each fight) | seconds |
 
@@ -38,7 +38,7 @@ Run play_ch1 .. play_ch4 after any change to the field, battle, scripts, maps or
   Paths never cross a warp cell unless it is the target (so walking past a stair doesn't change maps).
 - `playkit.py`: `Play` wraps a Driver/Nav with the party battle policy (Mend, tonics, Glimmer, Undertow; no Arts when silenced), `go` (fights on the way, `careful` retreats), `warp_to`, `talk_through`, `open_cells`, `snap`, `report`, and `home` (a callable that walks to a healing spot whenever someone drops under `home_pct`). `ensure_state`/`save_state` chain chapter scripts by ROM hash.
 - The bots never use items in the field. playkit auto-equips the best gear before each fight. play_ch2 still grinds near Gallow
-  to L7 before the Halvard; play_ch3 (since revision 1) and play_ch4's route do not grind except play_ch4's archive top-up.
+  to L7 before the Halvard; play_ch3 (since revision 1) does not grind; play_ch4 grinds the pilgrim road to L17 before Ambry (story revision 1) plus its archive top-up.
 - Songs: `python3 tools/audio/song_report.py [names]` renders each through the emulator and prints dBFS, silences and
   loudness per 4 s. We can't listen, so check every new song with it (field about -18, battle and boss about +5 dB).
 - `Emulator.save_state()` / `load_state(bytes)` snapshot the whole machine; a state only works with the ROM it was made on.

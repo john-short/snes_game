@@ -69,6 +69,7 @@ try:
     n.finish()
     # ---- the pilgrim road ----
     snap('the pilgrim road')
+    home_at(25, 33)                                      # the shelter lamp, from the first step
     go(15, 65); p.talk_through('up')                     # milestone IX: Hob's chalk lantern
     go(27, 54); p.talk_through('up')                     # the barge's chest
     shrine(25, 33)                                       # the pilgrims' shelter
