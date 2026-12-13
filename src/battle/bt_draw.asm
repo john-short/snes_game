@@ -1216,16 +1216,76 @@ BtDrawCommandBox:
  jsl DrawWindow
  rts
 
-; Draw the command list in the command box.
+; Draw the command list in the command box (no cursor yet).
 BtDrawCommands:
  .ai16
  jsr BtDrawCommandBox
- LPTR StrCommands, ptr0
- lda #2
+ lda #$FFFF
+ jmp BtCmdCanvas
+
+; Command list in the variable-width font on its own canvas (tiles 168+, so
+; the message bar keeps its canvas): 9-px rows, cursor glyph ($7F) at row A
+; ($FFFF = none).
+BTCMD_TILE = 168
+BtCmdCanvas:
+ .ai16
+ phx
+ phy
+ sta bt_ccur
+ lda #BTCMD_TILE
+ sta vwf_base
+ lda #1
  sta t0
  lda #21
  sta t1
- jsl PrintStr
+ lda #6
+ sta t2
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ bra BtCmdPaint
+
+; Move the command cursor to row A ($FFFF none): repaint the open canvas
+; without waiting for vblank (36 tiles: one NMI upload), so no input is lost.
+BtCmdCursorTo:
+ .ai16
+ phx
+ phy
+ sta bt_ccur
+ lda #BTCMD_TILE
+ sta vwf_base
+ lda #6
+ sta vwf_w
+ sta vwf_h
+ jsl VwfClear
+BtCmdPaint:
+ lda #10
+ sta vwf_x0
+ sta vwf_x
+ lda #2
+ sta vwf_y
+ lda #9
+ sta vwf_pitch
+ LPTR StrCommands, ptr0
+ jsl VwfPrintStr
+ lda bt_ccur
+ bmi +
+ sta t0
+ asl a
+ asl a
+ asl a
+ clc
+ adc t0
+ adc #2
+ sta vwf_y
+ lda #2
+ sta vwf_x
+ lda #$7F
+ jsl VwfPutChar
++
+ stz vwf_base
+ ply
+ plx
  rts
 
 StrCommands: .db "Fight", $0A, "Arts", $0A, "Item", $0A, "Guard", $0A, "Run", 0

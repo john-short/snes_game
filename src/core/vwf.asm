@@ -44,6 +44,8 @@ VwfOpen:
  ; tilemap
  jsr Bg3Offset           ; X = offset of (t0, t1)
  lda #VWF_TILE0
+ clc
+ adc vwf_base
  sta t4
  lda t3
  sta t6
@@ -99,7 +101,8 @@ VwfRowAttr:
  plp
  rtl
 
-; Fill the canvas with the window background and mark it all for upload.
+; Fill the canvas (vwf_base, vwf_w x vwf_h) with the window background and
+; mark it for upload. Doesn't wait: a canvas of up to 48 tiles goes up in one NMI.
 VwfClear:
  php
  AI16
@@ -121,7 +124,12 @@ VwfClear:
  asl a
  asl a
  tay                     ; bytes
- ldx #0
+ lda vwf_base
+ asl a
+ asl a
+ asl a
+ asl a
+ tax
  lda #$FFFF
 -
  sta.l vwf_buf,x
@@ -130,8 +138,30 @@ VwfClear:
  dey
  dey
  bne -
- stz vwf_lo
- lda t6
+; dirty range: merge with tiles another canvas still has waiting
+ lda vwf_hi
+ cmp vwf_lo
+ bcc @fresh
+ lda vwf_base
+ cmp vwf_lo
+ bcs +
+ sta vwf_lo
++
+ lda vwf_base
+ clc
+ adc t6
+ dec a
+ cmp vwf_hi
+ bcc +
+ sta vwf_hi
++
+ plp
+ rtl
+@fresh:
+ lda vwf_base
+ sta vwf_lo
+ clc
+ adc t6
  dec a
  sta vwf_hi
  plp
@@ -248,6 +278,8 @@ VwfRowAddr:
  dey
  bra -
 +
+ clc
+ adc vwf_base
  sta t6                  ; tile index
  cmp vwf_lo
  bcs +
@@ -393,6 +425,65 @@ VwfPrintStr:
  jsl VwfPutChar
  bra -
 +
+ ply
+ plp
+ rtl
+
+; Print unsigned A right-aligned so that it ends at canvas x = X, on the
+; current line (vwf_y). Returns A = the x where the number starts.
+VwfPrintNum:
+ php
+ AI16
+ phy
+ phx
+ sta t6
+ ldy #0
+-
+ jsr Div10               ; t6 /= 10, A = digit
+ clc
+ adc #'0'
+ A8
+ sta num_buf,y
+ A16
+ iny
+ lda t6
+ bne -
+ sty num_len
+ stz t4                  ; total advance
+-
+ dey
+ lda num_buf,y
+ and #$00FF
+ sec
+ sbc #$20
+ sta t5
+ asl a
+ asl a
+ asl a
+ clc
+ adc t5
+ tax
+ lda.l VwfFont,x
+ and #$00FF
+ clc
+ adc t4
+ sta t4
+ cpy #0
+ bne -
+ pla                     ; right edge
+ sec
+ sbc t4
+ sta vwf_x
+ pha
+ ldy num_len
+-
+ dey
+ lda num_buf,y
+ and #$00FF
+ jsl VwfPutChar
+ cpy #0
+ bne -
+ pla
  ply
  plp
  rtl

@@ -121,8 +121,13 @@ Done:
 - Lighting with colour math: Gull Cave floors 2-3 are dark with a flickering
   lantern circle around Mira (HDMA window on WH0/WH1 + subtractive fixed
   colour); the prologue is tinted to night (per-channel fixed colour).
+- Battle menus in the variable-width font (round 2 m8): the command box has
+  9-px rows with a cursor glyph and room below "Run"; the arts and item lists
+  show 5 rows with right-aligned LP costs and counts. Cursor moves repaint
+  without waiting for vblank, so no input is lost. (The battle BG1 shadow moved
+  to $7E6800: it overlapped the end of the 512-metatile table.)
 Still to do in this round: enemy art pass (fewer recolours, larger enemies),
-title/game-over polish, battle menu font.
+title/game-over polish.
 
 ## Review round 2 fixes (docs/reviews/round2-ch1.md, branch claude/project-thread-ujr9kb)
 - C1: target choice survived MsgHide; `tools/emu/test_battle_target.py` heals Mira

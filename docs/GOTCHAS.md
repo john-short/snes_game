@@ -20,6 +20,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Size tracking is static. After a branch that merges paths with different M/X, restate `.a8`/`.a16`.
 
 ## RAM traps
+- Check new `$7E` buffers against everything else there (the ARCHITECTURE RAM table). `BT_BG1MAP` once overlapped the end of `mt_tiles` once maps went to 512 metatiles.
 - Menu RAM and battle RAM overlap at `$1800`. Menus never run during battle, so don't keep state there across a battle.
 - The save block (`$1000-$17FF`) is copied to SRAM and to CHECKPOINT. A new persistent var must go inside `save_start..save_end`, and that changes the save format.
 - Field RAM ends at `$0E00` and script RAM at `$1000`. `.assert`s catch overflows.
@@ -44,6 +45,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Songs over 8 KB collide with the echo buffer at `$C000`.
 
 ## Testing traps
+- Don't tap A blindly during battle rounds in a scripted player: a stray A picks a command the instant the menu opens. Wait for `bt_mcur` (nonzero = a menu is waiting for input).
 - `balance.py` assumes full HP and Arts at the start of every fight, so it's optimistic. The emulator playthrough is the real test.
 - Test builds (`LS_START`, `LS_LEVEL`) change the ROM. Rebuild plainly before committing or running the real playthrough.
 - bsnes: no WRAM access from the harness. Use taps and screenshots only.

@@ -95,13 +95,18 @@ STACK_TOP = $1FFF
 
 ; variable-width text canvas (see core/vwf.asm)
 VWF_TILE0 = $80             ; first BG3 tile of the canvas (over the clear-font copy)
-VWF_MAX_TILES = 168
+VWF_MAX_TILES = 256           ; canvases: 0-167 dialogue / battle message / battle lists, 168+ battle command box and list cursor
 
 ; big buffers in $7E2000+
 .virtual $7E2000
 bg3_buf:       .res 2048    ; BG3 tilemap 32x32 shadow
-vwf_buf:       .res VWF_MAX_TILES * 16   ; variable-width text canvas (2bpp tiles)
 .endv
+.virtual $7E7000
+vwf_buf:       .res VWF_MAX_TILES * 16   ; variable-width text canvases (2bpp tiles)
+vwf_buf_end:
+.endv
+.assert vwf_buf_end <= $7E8000, "VWF buffer too large"
+.assert VWF_TILE0 + VWF_MAX_TILES <= 384, "VWF canvases overrun the BG3 tile area"
 
 .virtual $0130
 vwf_x:         .res 2       ; pen position in pixels (canvas-relative)
@@ -118,6 +123,7 @@ vwf_col:       .res 2
 vwf_x0:        .res 2       ; left margin for new lines
 vwf_pitch:     .res 2       ; line pitch in pixels
 vwf_rowoff:    .res 2       ; bytes per canvas tile row (w * 16)
+vwf_base:      .res 2       ; first canvas tile (0 = message/dialogue canvas; others keep their own range)
 .endv
 
 ; misc engine vars

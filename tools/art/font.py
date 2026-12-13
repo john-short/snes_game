@@ -234,6 +234,12 @@ def text_width(s):
 def build_vwf():
     out = bytearray()
     for code in range(0x20, 0x80):
+        if code == 0x7F:                   # menu cursor (VWF only: tile $5F stays empty)
+            rows = ['#...', '##..', '###.', '####', '###.', '##..', '#...']
+            bits = [sum(0x80 >> x for x, c in enumerate(r) if c == '#') for r in rows] + [0]
+            out.append(6)
+            out += bytes(bits)
+            continue
         adv, bits = vwf_glyph(chr(code))
         out.append(adv)
         out += bytes(bits)

@@ -41,10 +41,12 @@ that overflows is reported by the assembler.
 | `$1000-$17FF` | **save block** `save_start..save_end`: flags (1024), gold, play time, party, inventory, position, 4 x 64-byte char records |
 | `$1800-` | battle RAM, **shared with menu RAM** (menus never run during battles) |
 | stack | top at `$1FFF` |
-| `$7E2000` | BG3 tilemap shadow (2 KB), VWF canvas |
+| `$7E2000` | BG3 tilemap shadow (2 KB) |
 | `$7E3400-$37FF` | lantern-light HDMA tables (double-buffered at `$3400` and `$3600`) |
 | `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
+| `$7E6800` | battle: BG1 tilemap shadow (2 KB; must stay clear of `mt_tiles`, which ends at `$7E6200`) |
+| `$7E7000` | VWF canvas buffer (256 tiles x 16 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
 
 Character record offsets (`CHR_*`, src/game/party.asm): level 0, xp 2 (4 bytes), hp 6, mhp 8, lp 10, mlp 12,
@@ -53,7 +55,21 @@ str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28,
 ## VRAM (src/inc/vram.inc, word addresses)
 `$0000` BG1/BG2 4bpp tiles (1024) · `$4000` BG3 2bpp tiles · `$4C00` BG3 map 32x32 ·
 `$5000` BG1 map 64x32 · `$5800` BG2 map 64x32 · `$6000` OBJ tiles (512).
-BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows; VWF canvas from tile `$80`.
+BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows; VWF canvases from tile `$80`.
+
+## Variable-width text canvases (core/vwf.asm)
+A canvas is a rectangle of unique BG3 tiles mirrored in `vwf_buf`; glyphs are drawn at any pixel position and the
+dirty tile range is uploaded in NMI (at most 48 tiles a frame). Several canvases can be on screen at once, each
+with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (reset it to 0 afterwards).
+| Tiles (`vwf_base`) | Canvas |
+|---|---|
+| 0-167 | field dialogue; battle message bar (30x2); battle arts/item list (28x6). Only one at a time |
+| 168-203 | battle command box (6x6) |
+| 204-209 | battle list cursor column (1x6) |
+
+`VwfOpen` maps the tilemap and waits for the blank canvas to upload (use it once per window draw). To repaint an
+open canvas, use `VwfClear` + drawing: that doesn't wait, so menus that repaint on cursor moves lose no input.
+Glyph `$7F` is the menu cursor (VWF only; fixed-font tile `$5F` stays empty). `VwfPrintNum` prints a right-aligned number.
 
 ## Boot and game modes
 `Reset` (core/boot.asm) clears RAM and the PPU, enters native mode and FastROM, then calls `GameMain`:

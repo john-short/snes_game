@@ -66,13 +66,13 @@ BtCommandMenu:
  stz bt_mcur
  stz bt_cursor
 @loop:
- lda #1
- sta t0
  lda bt_cursor
- clc
- adc #21
- sta t1
- jsr BtMenuCursor
+ cmp bt_ccur
+ beq +
+ jsr BtCmdCursorTo        ; repaint the list with the cursor on the new row
++
+ lda #$FFFF
+ sta bt_mcur              ; "menu up, cursor in the command canvas"
  jsr BtFrame
  lda pad_repeat
  bit #PAD_DOWN
@@ -364,14 +364,15 @@ BtListMenu:
 @redraw:
  jsr BtDrawList
 @loop:
- lda #2
- sta t0
  lda bt_cursor
  sec
  sbc bt_top
- inc a
- sta t1
- jsr BtMenuCursor
+ cmp bt_lcur
+ beq +
+ jsr BtListCursor
++
+ lda #$FFFE
+ sta bt_mcur              ; "menu up, cursor in the list cursor canvas"
  jsr BtFrame
  lda pad_repeat
  bit #PAD_DOWN
@@ -384,7 +385,7 @@ BtListMenu:
  jsr BtSfxCursor
  sec
  sbc bt_top
- cmp #6
+ cmp #BTL_ROWS
  bcc @loop
  inc bt_top
  bra @redraw
@@ -418,9 +419,62 @@ BtListMenu:
  clc
  rts
 
+BTL_ROWS = 5                ; visible list rows (9-px pitch in the 48-px interior)
+BTL_CUR_TILE = 204          ; VWF canvas tiles for the list cursor column
+
+; List cursor: a 1-tile-wide canvas left of the list; A = visible row or $FFFF.
+BtListCursor:
+ .ai16
+ phx
+ phy
+ ldx bt_lcur
+ sta bt_lcur
+ lda #BTL_CUR_TILE
+ sta vwf_base
+ lda #1
+ sta t0
+ sta t1
+ sta t2
+ lda #6
+ sta t3
+ cpx #$FFFF
+ bne +
+ lda #TEXT_ATTR          ; first time after the window was drawn: map the column
+ jsl VwfOpen
+ bra ++
++
+ lda #1
+ sta vwf_w
+ lda #6
+ sta vwf_h
+ jsl VwfClear            ; just repaint (6 tiles, no wait)
+++
+ lda bt_lcur
+ bmi +
+ sta t0
+ asl a
+ asl a
+ asl a
+ clc
+ adc t0
+ adc #2
+ sta vwf_y
+ lda #1
+ sta vwf_x
+ lda #$7F
+ jsl VwfPutChar
++
+ stz vwf_base
+ ply
+ plx
+ rts
+
+; Arts / items list in the top window, variable-width font, BTL_ROWS rows.
 BtDrawList:
  .ai16
- stz bt_mcur              ; window redraw erases the old cursor
+ stz bt_mcur
+ lda #$FFFF
+ sta bt_lcur              ; the window redraw covers the cursor column
  stz t0
  stz t1
  lda #32
@@ -428,7 +482,17 @@ BtDrawList:
  lda #8
  sta t3
  jsl DrawWindow
- stz bt_temp+4           ; row 0..5
+ lda #2
+ sta t0
+ lda #1
+ sta t1
+ lda #28
+ sta t2
+ lda #6
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ stz bt_temp+4           ; visible row
 @row:
  lda bt_temp+4
  clc
@@ -442,13 +506,20 @@ BtDrawList:
  lda bt_list,x
  sta bt_temp+2           ; id
  lda bt_temp+4
- inc a
- sta t1
+ sta bt_temp+6
+ asl a
+ asl a
+ asl a
+ clc
+ adc bt_temp+6
+ adc #2
+ sta vwf_y
  lda #4
- sta t0
+ sta vwf_x
+ sta vwf_x0
  lda bt_temp
  bne @item
- ; art: name + LP cost
+ ; art: name, then the LP cost right-aligned and "LP"
  lda bt_temp+2
  asl a
  asl a
@@ -459,14 +530,7 @@ BtDrawList:
  sta ptr0
  lda #^ArtNames
  sta ptr0+2
- jsl PrintStr
- lda #24
- sta t0
- lda bt_temp+4
- inc a
- sta t1
- LPTR StrLP, ptr0
- jsl PrintStr
+ jsl VwfPrintStr
  lda bt_temp+2
  asl a
  asl a
@@ -474,8 +538,12 @@ BtDrawList:
  tax
  lda.l ArtTable+AR_LP,x
  and #$00FF
- ldx #3
- jsl PrintNum
+ ldx #204
+ jsl VwfPrintNum
+ lda #208
+ sta vwf_x
+ LPTR StrLP, ptr0
+ jsl VwfPrintStr
  bra @next
 @item:
  lda bt_temp+2
@@ -488,23 +556,21 @@ BtDrawList:
  sta ptr0
  lda #^ItemNames
  sta ptr0+2
- jsl PrintStr
- lda #26
- sta t0
- lda bt_temp+4
- inc a
- sta t1
- lda #'x'
- jsl PrintChar
+ jsl VwfPrintStr
  ldx bt_temp+2
  lda inventory,x
  and #$00FF
- ldx #2
- jsl PrintNum
+ ldx #218
+ jsl VwfPrintNum
+ sec
+ sbc #7
+ sta vwf_x
+ lda #'x'
+ jsl VwfPutChar
 @next:
  inc bt_temp+4
  lda bt_temp+4
- cmp #6
+ cmp #BTL_ROWS
  bcs +
  jmp @row
 +
@@ -703,6 +769,17 @@ BtMenuCursorHide:
  .ai16
  lda bt_mcur
  beq +
+ cmp #$FFFF
+ bne @list
+ jsr BtCmdCursorTo       ; A = $FFFF: command list without the cursor
+ stz bt_mcur
+ rts
+@list:
+ cmp #$FFFE
+ bne @tile
+ stz bt_mcur              ; lists are closed (BtCloseList) before targeting
+ rts
+@tile:
  and #$00FF
  sta t0
  lda bt_mcur
@@ -845,6 +922,8 @@ BtMenuCursor:
  lda t1
  pha
  lda bt_mcur
+ beq +
+ cmp #$FFFF               ; command canvas cursor stays (shows the command)
  beq +
  and #$00FF
  sta t0

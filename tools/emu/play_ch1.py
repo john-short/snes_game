@@ -62,6 +62,7 @@ def battle():
     idle = 0
     acted_at = -1000
     f = 0
+    waited = 0
     while True:
         song = d.r8('spc_song')
         if song == S['SONG_GAMEOVER']:
@@ -103,6 +104,12 @@ def battle():
                 d.tap('a', after=24)       # first enemy
             acted_at = f
             f += 70
+            waited = 0
+            continue
+        if song in FIGHT_SONGS and waited < 40:
+            # don't tap blindly during the round: a stray A could pick a
+            # command the moment the menu opens. Messages advance by themselves.
+            d.wait(10); f += 10; waited += 1
             continue
         d.tap('a', after=8); f += 10
     if d.r16('b_hp', 0) == 0 or d.r8('spc_song') == S['SONG_GAMEOVER']:
