@@ -382,6 +382,14 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - True 2:1 and 1:2 trail runs (`slope_run`, 8 edge cells, mirrored for the other directions); stamps snap to the
   64-px mud grid; pond_a and the wet-sand stamps dropped from the Flats (wet-sand cells mixed palettes and showed as
   grey boxes). Seabed 938/1024 tiles.
+- Abbey art-r5 fixes: two tilesets (`abbey` court and cloister, `abbey_in` the rooms; ts_abbey OUT_ONLY/IN_ONLY), so
+  each has room for painted damage: `fall_s`/`fall_e` masonry falls (court south-east wall breach, nave east aisle
+  breach, crypt fallen vault with the east walk bulging round it), `col_down` (cloister: a north bay and a south
+  column down), `pew_heap` (nave west rows); pews a row out of step with gaps; tents and the skiff out of rows.
+  Paving is a 128x64 block of mixed squares and oblongs (`flag128_tex`); drifts get a crest, lee, ripples and a damp
+  ring (`drift_form`). Nave light shaft (map flag `shaft`). Open: crypt water surface line (a bright COLDATA line in
+  water.asm did not show; needs a look at how the lantern falloff and the water tint combine), more furniture
+  jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
   Cloister garth, crypt, nave, refectory and chapter house have painted drifts (ch3 `drifts()`) instead of

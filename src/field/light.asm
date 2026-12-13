@@ -13,6 +13,15 @@ CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
 CLOUD_R    = 6             ; colour subtracted inside a cloud shadow (cool: more red off)
 CLOUD_G    = 5
 CLOUD_B    = 3
+; light shaft (map flag 'shaft' = 32, the nave): a band of light leaning down
+; to the left from the breach, colour-math ADD inside window 1
+SHAFT_X0   = 456           ; world x of the band's left edge at world y 0
+SHAFT_W    = 44            ; band width (px)
+SHAFT_Y0   = 256           ; world rows lit: from the breach ...
+SHAFT_Y1   = 560           ; ... to the floor in front of the west pews
+SHAFT_R    = 5             ; colour added inside the shaft (warm)
+SHAFT_G    = 4
+SHAFT_B    = 1
 
 ; Turn the light on or off to match the current map's flags (and re-apply a
 ; scripted flood on top, field/water.asm).
@@ -81,6 +90,9 @@ LightRestoreCore:
  rtl
 @off:
  lda map_flags
+ and #$20
+ bne @shaft
+ lda map_flags
  and #$10
  bne @clouds
  stz coldata2_shadow
@@ -92,6 +104,35 @@ LightRestoreCore:
  stz cgadsub_shadow
  lda #$E0
  sta coldata_shadow
+ plp
+ rtl
+@shaft:
+ ; a static light shaft: window 1 from HDMA ch3 (same table format as the
+ ; clouds), colour math ADD only inside it
+ lda #$04
+ sta $4330
+ lda #$26
+ sta $4331
+ lda #$7E
+ sta $4334
+ lda #$A0
+ sta WOBJSEL
+ stz $212B
+ lda #$10                ; prevent colour math outside the colour window
+ sta cgwsel_shadow
+ lda #$33                ; add: BG1 BG2 OBJ backdrop (not BG3 text)
+ sta cgadsub_shadow
+ lda #$20 | SHAFT_R
+ sta coldata_shadow
+ lda #$40 | SHAFT_G
+ sta coldata2_shadow
+ lda #$80 | SHAFT_B
+ sta coldata3_shadow
+ jsl LightBuild
+ A8
+ lda hdmaen_shadow
+ ora #$08
+ sta hdmaen_shadow
  plp
  rtl
 @clouds:
@@ -194,6 +235,12 @@ LightBuild:
  lda map_flags
  and #$04
  bne +
+ lda map_flags
+ and #$20
+ beq ++
+ plp
+ jml ShaftBuild          ; lit map with the 'shaft' flag
+++
  plp
  jml CloudBuild          ; lit map with the 'clouds' flag
 +
@@ -563,6 +610,89 @@ CloudBuild:
  plx
 @pr:
  rts
+
+; Light shaft table (map flag 'shaft'): window 1 = a band leaning down-left
+; (left = SHAFT_X0 - world y / 2), only on world rows SHAFT_Y0..SHAFT_Y1;
+; window 2 empty. Same double-buffered layout as CloudBuild.
+ShaftBuild:
+ php
+ AI16
+ pha
+ phx
+ phy
+ lda light_buf
+ eor #$0400
+ and #$0400
+ sta light_buf
+ tax
+ A8
+ lda #$80 | 112
+ sta.l CLOUD_TBL,x
+ sta.l CLOUD_TBL+449,x
+ lda #0
+ sta.l CLOUD_TBL+898,x
+ A16
+ inx
+ ldy #0                        ; screen line
+@line:
+ cpy #112
+ bne +
+ inx                           ; skip the second header
++
+ tya
+ clc
+ adc cam_y
+ cmp #SHAFT_Y0
+ bcc @empty
+ cmp #SHAFT_Y1
+ bcs @empty
+ lsr a
+ sta light_l
+ lda #SHAFT_X0
+ sec
+ sbc cam_x
+ sec
+ sbc light_l
+ sta light_line                ; left (signed)
+ clc
+ adc #SHAFT_W
+ bmi @empty                    ; right < 0
+ cmp #256
+ bcc +
+ lda #255
++
+ xba
+ sta light_vm                  ; right in the high byte
+ lda light_line
+ bpl +
+ lda #0
++
+ cmp #256
+ bcs @empty                    ; left > 255
+ ora light_vm
+ bra @put
+@empty:
+ lda #$00FF
+@put:
+ sta.l CLOUD_TBL,x
+ lda #$00FF
+ sta.l CLOUD_TBL+2,x
+ inx
+ inx
+ inx
+ inx
+ iny
+ cpy #224
+ bne @line
+ lda light_buf
+ clc
+ adc #CLOUD_TBL & $FFFF
+ sta light_ptr
+ ply
+ plx
+ pla
+ plp
+ rtl
 
 ; per cloud: field position, window (0 = window 1, 2 = window 2), shape
 CloudOX:
