@@ -416,12 +416,15 @@ def carve(m, rnd, pts, width=2, t='floor'):
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
         x, y = x0, y0
         while (x, y) != (x1, y1):
-            for dy in range(width):
-                for dx in range(width):
+            wd = width + (1 if x != x1 and y != y1 else 0)   # diagonal legs: one wider, no pinch
+            for dy in range(wd):
+                for dx in range(wd):
                     m.set(x + dx, y + dy, t)
-            if x != x1 and (y == y1 or rnd.random() < 0.6):
+            # diagonal steps while both axes differ (clean 45-degree walls that
+            # get slanted faces), then straight
+            if x != x1:
                 x += 1 if x1 > x else -1
-            elif y != y1:
+            if y != y1:
                 y += 1 if y1 > y else -1
         for dy in range(width):
             for dx in range(width):

@@ -175,3 +175,33 @@ def drop_shadow(c, region, col, dx=1, dy=1):
                 if region is None or src.get(x - dx, y - dy) in region:
                     c.px[y][x] = col
     return c
+
+
+def diag_faces(face, top, ground=None, ledge=None, lip=None):
+    """45-degree cliff pieces from a straight two-cell face (16x32; colour 0 =
+    ground showing through). Returns three 16x16 canvases for a wall running
+    down-left (plateau up-left, floor down-right) that repeat along the
+    diagonal: 1 plateau top with the face starting in the lower-right half,
+    2 all face, 3 the foot in the upper-left half and floor below. The face
+    is sampled by (along, depth) so its lip, strata and foot follow the slant.
+    ground=None leaves the floor as colour 0 (for overlay pieces). Mirror the
+    canvases (flip_h) for walls running down-right."""
+    out = []
+    for k in (2, 1, 0):
+        c = Canvas(16, 16)
+        for py in range(16):
+            for px in range(16):
+                v = px + py - 16 * k + 16                  # depth below the lip
+                if v < -4 or (v < 0 and ledge is None):
+                    col = top.px[py][px]
+                elif v < 0:
+                    col = ledge.px[py][px] if (v < -1 or lip is None) else lip
+                elif v < 32:
+                    col = face.px[v][(px - py) % 16]
+                    if col == 0 and ground is not None:
+                        col = ground.px[py][px]
+                else:
+                    col = ground.px[py][px] if ground is not None else 0
+                c.px[py][px] = col
+        out.append(c)
+    return out

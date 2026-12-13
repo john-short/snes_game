@@ -232,6 +232,10 @@ def build_cave(name='cave', variant='sea', outdir=None):
         # the lower half is an overlay so its rounded ends show the floor
         ts.add('rock_face' + sfx, floor, upper=fc.sub(0, 16, 16, 16), attr=SOLID, upper_pri=False,
                base='floor')
+    # 45-degree walls (mapc.diagonal_faces): the floor shows through colour 0
+    for i, c in enumerate(K.diag_faces(face_col(2, 0, 0, 3), ceil)):
+        ts.add(f'rock_dl{i + 1}', floor, upper=c, attr=SOLID, upper_pri=False, base='floor')
+        ts.add(f'rock_dr{i + 1}', floor, upper=c.flip_h(), attr=SOLID, upper_pri=False, base='floor')
     ts.void = [CEIL, CEIL2, VOID]
     ts.shadows = {'floor': 'floor_sh', 'floor2': 'floor_sh', 'floor3': 'floor_sh', 'pebbles': 'floor_sh',
                   'floor_enc': 'floor_sh'}
