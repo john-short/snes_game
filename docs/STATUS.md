@@ -387,7 +387,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   drain the cut by copying the floor two rows up. Lantern light (art r4 G7): three static levels, full light,
   a dim ring and black beyond, from two HDMA windows and main-screen masking (see ARCHITECTURE, HDMA ch3).
   Pool stamps count a cell as water from 25% wet (r4 G10: no wading). The rock mass's open edges (south rims, sides) have a dark rocky lip with an outline
-  (`rock` soft_quadrants rim, G6). The den is entered through a 3-cell neck that holds the boss trigger (G9).
+  (`rock` soft_quadrants rim, G6); every rim stair corner (2:1, 1:2, slant meeting a straight) is a
+  full-cell 45-degree chamfer via mapc's optional corner cases (r4 G6). A lone one-cell jog between two straight
+  runs still draws a rounded right-angle step. The den is entered through a 3-cell neck that holds the boss trigger (G9).
   Cave tilesets are at about 810 of 1024 tiles.
 - Parallel branches: gfx-backdrops (battle backdrops).
 - Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space
