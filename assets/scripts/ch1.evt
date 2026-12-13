@@ -28,7 +28,7 @@ script p_prologue
   text "...the lamp went out.\pAll across the sea, at the same moment, every light went dark."
   wait 40
   fadeout
-  warp tolle_2f 4 5 down
+  warp tolle_2f 3 5 down
   end
 
 script p_none
@@ -41,6 +41,7 @@ script h_wake
   fadein
   wait 20
   text "Mira: Mm... the storm's over? It's so quiet.\pNo waves at all."
+  move player right face_down
   text "Mira: Father? He'd usually be singing by now. Maybe he's still up at the lamp."
 done:
   end

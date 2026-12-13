@@ -58,6 +58,8 @@ SHEETS = [
     ('hob', 8, dict(hair='bald', extras=('beard', 'coat', 'buttons'))),     # Mira's father
     ('rhee', 9, dict(hair='bun', dress=True, extras=('apron', 'shawl'))),    # aunt Rhee
     ('villager_m', 4, dict(hair='short')),
+    ('fishwife', 12, dict(hair='bun', dress=True, extras=('shawl',))),     # Ada, Jory's wife
+    ('villager_f3', 5, dict(hair='long', dress=True)),                    # Nell the net-weaver
     ('villager_f', 4, dict(hair='long', dress=True)),
     ('villager_m2', 5, dict(hair='cap', body='broad')),
     ('villager_f2', 5, dict(hair='bun', dress=True, extras=('shawl',))),

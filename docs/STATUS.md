@@ -108,18 +108,62 @@ Done:
   King's hoard is a 48x32 set piece in the den.
 - Hermit King hand-drawn (whelk shell with bottle, bell, cracked lantern; one
   huge crusher claw; eyestalks; jointed legs); new sea-cave and den backdrops.
-Still to do in this round: field sprite bodies and named characters, menu
-portraits, colour-math lighting (cave darkness, light shafts), enemy art pass
-(fewer recolours, larger enemies), title/prologue/game-over polish, battle menu
-font.
+- Field bodies: adult, child (shorter, big head), broad and stooped builds with
+  beards, coats, aprons, shawls, canes; 14 sprite palettes picked per map (Hob,
+  Rhee, Corvane, elders, sailors, children get their own); 32x32 menu portraits.
+- Lighting with colour math: Gull Cave floors 2-3 are dark with a flickering
+  lantern circle around Mira (HDMA window on WH0/WH1 + subtractive fixed
+  colour); the prologue is tinted to night (per-channel fixed colour).
+Still to do in this round: enemy art pass (fewer recolours, larger enemies),
+title/game-over polish, battle menu font.
+
+## Review round 2 fixes (docs/reviews/round2-ch1.md, branch claude/project-thread-ujr9kb)
+- C1: target choice survived MsgHide; `tools/emu/test_battle_target.py` heals Mira
+  in a real boss fight and checks battle HP.
+- C2: the drained seabed in Brindle harbour has encounters (crabs, gulls,
+  slimes, L1-3); about 8 fights take Mira from level 1 to 3. Cave floor 1 has
+  its own gentler group (no jellies or eels).
+- M1: dialogue boxes break at sentence ends, lines inside a box are balanced,
+  and the build fails if a box would hold a stranded fragment.
+- M2: each cave floor has its own idea: Tide Pools (warm palette, daylight
+  shafts, gull nests, a wrecked rowboat, Father's dropped oil can), Flooded
+  Hall (dark; a sluice wheel on the east ledge drains the cut blocking the way
+  south), The Depths (violet, dark).
+- M3: the prologue is a night scene on the headland: the lamp burns gold, turns
+  blue, lightning flashes, and it goes out. The journal has its own sprite.
+- M4: script pass: Hob's note no longer knows other lamps died; the blue flame is
+  foreshadowed for five nights; the crates were toppled by the thrum; the inn is
+  free for Mira; Mira fears the worst at the journal, then finds the claw tip
+  Father pried off; the journal adds the iron cap stamped with a fouled anchor.
+- M5: boss theme is 32 bars with four sections (~58 s); village and home gained
+  16-bar B sections; the MML compiler fails if channels drift apart.
+- M6: game over offers Try Again (restart at the entrance of the current map
+  with the state from when you entered, healed), Continue (skipped without a
+  save) and To Title. The lighthouse storeroom has a keepers' shrine (heal+save).
+- M7: Wynn stands aside for good once Mira has the note. M8: reach.py only
+  accepts chests from an adjacent cell.
+- Minors: banked hearth, Ada and Nell have their own bodies, no sea in the
+  drained harbour, Mira wakes in bed, battle messages read "Mira: Tonic".
+- `tools/emu/play_ch1.py`: New Game to the end of the chapter at normal settings
+  (level 1, no overrides). The scripted player uses Glimmer/Mend/Tonics, rests
+  at the inn and shrines and retreats when hurt. Last run: 28 fights, seabed
+  L1->3 in 9 fights, floor 1 to L4, sluice solved, Hermit King beaten at L5
+  (ends L6), journal read, cave mouth reached. Fight-only play cannot clear the
+  cave at L3-4 (matches the reviewer's A-mash result): Arts are needed.
+- Balance changes from real play: Cave Bat attack 0.85x and Screech 1 in 7,
+  Brine Slime attack 0.8x, Bubble Jet power 22, Tide Eel 1.0x HP/attack. The
+  floor 2 shrine moved to the hub (it sat behind the sluice puzzle) and floor 3
+  has a shrine at the top and one before the den.
 
 ## Known weaknesses
 - Many enemies face the viewer instead of the party; humanoid enemies (soldiers,
   proctors) have flat, featureless faces.
-- Balance is simulated for Chapter 1 only. Mira is solo for the whole chapter,
+- balance.py assumes full HP every fight, so it reads easier than chained real
+  play; trust the emulator playthrough. Balance is simulated for Chapter 1 only. Mira is solo for the whole chapter,
   so cave fights hurt; reviewers should judge whether it feels too punishing.
 - Battle command and status windows still use the fixed 8x8 font.
-- Caves are not darkened yet (colour math lighting is still to come).
+- The dark-cave light circle has a hard (ragged) edge: one window gives two light levels.
+- The drained cut on floor 2 becomes square damp patches (no edge tiles).
 - Chapter 1 songs have only been checked by compile metrics, not by ear.
 - Status box rows in battle are still 8 px apart (the box has room for a header
   plus 4 rows only).

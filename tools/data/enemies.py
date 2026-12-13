@@ -23,7 +23,7 @@ def emask(names):
 ENEMY_ARTS = [
     ('Pinch',        'phys', 130, 'none',  'one',  '-'),
     ('Peck',         'phys', 110, 'none',  'one',  '-'),
-    ('Bubble Jet',   'dmg',   30, 'water', 'one',  '-'),
+    ('Bubble Jet',   'dmg',   22, 'water', 'one',  '-'),
     ('Sting',        'phys', 100, 'none',  'one',  'poison'),
     ('Screech',      'status', 0, 'none',  'all',  'sleep'),
     ('Ink Spray',    'status', 0, 'dark',  'one',  'blind'),
@@ -75,10 +75,10 @@ ENEMIES = [
     # ---- chapter 1: Brindle Isle and Gull Cave (lv 1-4) ----
     E('Shore Crab',   1, 'crab:red',      (1.0, 0.9, 1.4, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40)),
     E('Gull Raider',  1, 'gull:white',    (0.8, 1.0, 0.7, 0.5, 0.8, 1.4), weak='storm', ai=[(3, 'attack'), (1, 'Peck')], drop=('Tonic', 30)),
-    E('Brine Slime',  2, 'slime:green',   (1.2, 0.9, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 30)),
-    E('Cave Bat',     3, 'bat:brown',     (0.8, 1.0, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(4, 'attack'), (1, 'Screech')], drop=('Remedy', 30)),
+    E('Brine Slime',  2, 'slime:green',   (1.2, 0.8, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(4, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 30)),
+    E('Cave Bat',     3, 'bat:brown',     (0.8, 0.85, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(6, 'attack'), (1, 'Screech')], drop=('Remedy', 30)),
     E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 40)),
-    E('Tide Eel',     4, 'eel:teal',      (1.2, 1.1, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50)),
+    E('Tide Eel',     4, 'eel:teal',      (1.0, 1.0, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50)),
     # boss 1
     E('Hermit King',  5, 'crab_boss:gold', (2.0, 1.0, 1.1, 0.8, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
       ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(3, 'attack'), (3, 'Pinch'), (1, 'Bubble Jet'), (1, 'Rally Cry')], drop=('Shell Charm', 256)),

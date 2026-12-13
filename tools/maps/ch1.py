@@ -346,7 +346,7 @@ def small_interiors():
     m.block(7, 5, [['table_l', 'table_r']]); m.set(9, 5, 'chair')
     m.set(10, 4, 'barrel'); m.set(10, 8, 'crate'); m.set(3, 8, 'lobster_pot'); m.set(3, 9, 'fishbox')
     m.set(10, 9, 'rope')
-    m.npc(8, 7, 'villager_m2', 'left', 'still', 'a_fisher_wife')
+    m.npc(8, 7, 'fishwife', 'left', 'still', 'a_fisher_wife')
     m.chest(4, 4, 'lamp_oil', 1)
     m.write()
     # the weaver's house: loom, wheel, yarn, a tapestry
@@ -357,7 +357,7 @@ def small_interiors():
     m.set(5, 5, 'basket'); m.set(3, 8, 'wheel')
     m.block(5, 8, [['table_l', 'table_r']])
     m.set(10, 8, 'plant'); m.set(10, 9, 'basket')
-    m.npc(6, 7, 'villager_f2', 'down', 'wander', 'b_weaver')
+    m.npc(6, 7, 'villager_f3', 'down', 'wander', 'b_weaver')
     m.npc(8, 9, 'child', 'up', 'still', 'b_weaver_kid')
     m.write()
 
@@ -512,8 +512,8 @@ def gull_cave():
     m.set(21, 30, 'floor'); m.set(22, 30, 'floor')
     m.chest(38, 4, 'smoke_pot', 1)
     m.chest(20, 12, 'remedy', 1)
-    m.set(23, 26, 'stones')                       # lantern shrine (heal + save)
-    m.npc(23, 26, 'lantern', 'down', 'still', 'g_shrine')
+    m.set(18, 9, 'stones')                        # lantern shrine (heal + save) in the hub,
+    m.npc(18, 9, 'lantern', 'down', 'still', 'g_shrine')   # reachable before and after the sluice
     # the flooded cut: sea water fills the passage south until the sluice on
     # the east ledge is turned (g_sluice); g2_init re-drains it on re-entry
     m.rect(29, 18, 3, 9, 'floor')
@@ -546,6 +546,8 @@ def gull_cave():
     m.set(19, 29, 'floor'); m.set(20, 29, 'floor')
     m.chest(30, 17, 'shell_charm', 1)
     m.chest(24, 8, 'tonic', 3)
+    m.set(22, 4, 'stones'); m.npc(22, 4, 'lantern', 'down', 'still', 'g_shrine')      # top of the depths
+    m.set(22, 27, 'stones'); m.npc(22, 27, 'lantern', 'down', 'still', 'g_shrine')    # last light before the den
     m.write()
     # boss den and the way out to the dry seabed
     m = Map('gull_boss', 'cave_deep', 22, 24, 'rock', music='SONG_CAVE', encounters='cave_quiet',

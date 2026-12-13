@@ -46,7 +46,7 @@ map:
   .,////)////;.
   .[]]]]{]]]]}.
 npcs:
-  6 7 villager_f2 down wander b_weaver
+  6 7 villager_f3 down wander b_weaver
   8 9 child up still b_weaver_kid
 warps:
   6 11 brindle 14 18 down

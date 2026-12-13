@@ -45,7 +45,7 @@ map:
   .,////(////;.
   .)[[[[][[[[{.
 npcs:
-  8 7 villager_m2 left still a_fisher_wife
+  8 7 fishwife left still a_fisher_wife
 warps:
   6 11 brindle 5 17 down
 chests:

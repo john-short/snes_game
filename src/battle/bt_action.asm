@@ -479,7 +479,7 @@ BtActItem:
  jmp BtActionEnd
 
 StrNoItem: .db "None left!", 0
-StrUses:   .db " uses ", 0
+StrUses:   .db ": ", 0         ; "Mira: Tonic", same style as arts
 
 ; ---- Guard ----
 BtActGuard:
