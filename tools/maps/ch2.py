@@ -3,6 +3,7 @@
 
 Run: python3 tools/maps/ch2.py   (writes assets/maps/*.map; build.py runs it)
 """
+import math
 import os
 import random
 import sys
@@ -377,10 +378,15 @@ def gallow():
     pic(m, 'launch', 15, 27)
     pic(m, 'ruts', 9, 27)
     pic(m, 'hulk', 35, 30)                               # a second wreck, capsized keel-up
-    for (x, y) in ((25, 33), (10, 34), (31, 31), (36, 33), (43, 34)):
+    for (x, y) in ((13, 32), (25, 33), (10, 34), (31, 31), (36, 33), (43, 34)):
         pic(m, 'puddle', x, y)
+    # the old tideline wanders across the basin below the scene's actors (art r4)
+    for i, x in enumerate(range(6, 28)):
+        y = 33 + int(round(1.2 * math.sin(x * 0.45))) - (1 if 16 <= x <= 19 else 0)
+        if m.get(x, y) in ('mud', 'mud_b'):
+            m.set(x, y, f'wrack{i % 3 + 1}')
     DOORS['gristle'] = door_of(m, 'gristle', 2, 29)
-    for (x, y, t) in ((12, 30, 'wreckage'), (21, 33, 'lobsterpot'), (41, 33, 'anchor'), (12, 34, 'wreckage'),
+    for (x, y, t) in ((12, 30, 'wreckage'), (22, 32, 'lobsterpot'), (19, 34, 'anchor'), (41, 33, 'anchor'), (12, 34, 'wreckage'),
                       (27, 34, 'lobsterpot'), (45, 28, 'wreckage'), (1, 35, 'anchor'), (38, 35, 'lobsterpot')):
         m.set(x, y, t)
 
@@ -454,7 +460,7 @@ def gallow():
         for x in range(m.w):
             if m.get(x, y) in ('mud', 'mud_b'):
                 v, qx, qy = int(bn[y // 2][x // 2] * 4.0) % 4, x % 2, y % 2
-                if 8 <= x <= 21 and 26 <= y <= 31:
+                if 8 <= x <= 27 and 26 <= y <= 31:
                     v = 0                                # unflipped round the furrow and the launch
                 m.set(x, y, 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}')
     return m
