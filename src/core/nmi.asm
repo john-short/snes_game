@@ -293,6 +293,11 @@ WaitFrame:
  jsl WaterBuild          ; flood water follows the camera
  A8
 +
+ lda bd_on
+ beq +
+ jsl BdBuild             ; battle backdrop parallax
+ A8
++
  lda #$01
  sta nmi_ready
 -

@@ -122,7 +122,7 @@ the spares, to cap any light that is lit again. The day ledger is in CONTENT.md.
 ## 5. Cartridge configuration
 
 * **LoROM + FastROM** (map mode `$30`), 3.58 MHz ROM access.
-* **2 MB ROM** (16 Mbit, 64 banks of 32 KB), header size byte `$0B`. Can grow to 4 MB.
+* **4 MB ROM** (32 Mbit, 128 banks of 32 KB, `$80-$FF`), header size byte `$0C` (grew from 2 MB for the painted battle backdrops).
 * **8 KB battery-backed SRAM** (`$70:0000`), type `$02` (ROM+RAM+battery).
 * NTSC, region code `$01`.
 * No co-processor: the game doesn't need one, and staying on the base hardware keeps

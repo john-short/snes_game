@@ -85,7 +85,7 @@ IT_P2 = 6
 IT_USERS = 7
 
 ; VRAM in battle
-BT_ENEMY_TILE0 = 384                 ; first BG tile for enemy pictures
+BT_ENEMY_TILE0 = 640                 ; first BG tile for enemy pictures (1-639 are the backdrop's)
 OBJ_DIGIT0 = 128                     ; battle OBJ tiles (see tools/art/battle_obj.py)
 OBJ_MISS = 138
 OBJ_CURSOR = 160

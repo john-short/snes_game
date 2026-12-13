@@ -73,7 +73,7 @@ Check `build/battle_party_preview.png`. The menu portrait is pose 0.
    Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7); the build stops with 'enemy graphics overflow' when they're full.
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
-   A new battle backdrop goes in `tools/art/backdrops.py` (`bd_<name>`, add to `ORDER` and to `BACKDROPS` in datac.py). Keep it under 383 unique tiles: layers that repeat every 8 px (or a multiple) are what keep the count down.
+   A new battle backdrop is a painted function in `tools/art/bdscenes.py` returning a `bdkit.Scene` (256x224, true colour; register it in `SCENES`), and its name goes at the end of `ORDER` in backdrops.py and `BACKDROPS` in datac.py. Paint with numpy masks and the helpers (`ramp`, `vnoise`, `ridge`, `relief`, `rock`, `cumulus`, `clouds`, `flagstones`, `rubble`, `light_cone`, `town_skyline`...). Leave sky/void pixels transparent and set `s.sky` (colour 0 per line; below the horizon it is what puddles reflect). Set parallax with `s.band(y0, y1, depth, drift, wob)` and `s.ramp_band` for the floor (depth 0 near y=150 where the battlers stand). Check `python3 tools/art/backdrops.py <name>` (writes build/backdrops_preview.png) and `python3 tools/emu/bd_shots.py <name>` (in-emulator shots).
 3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
 4. Check with `tools/data/balance.py --group <g> --level <n> --party mira,...`, then in the emulator.
 

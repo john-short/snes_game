@@ -20,6 +20,7 @@ StartBattle:
  jsl FadeIn
  jsr BtLoop
  jsl FadeOut
+ jsr BdOff
  jsr BtWriteBack
  ; defeat without 'canlose': straight to the game over screen
  lda bt_result
@@ -195,62 +196,6 @@ BtVramClear:
  lda #$01
  sta MDMAEN
  A16
- rts
-
-; Backdrop: BackdropTable entry (12 bytes): chr ptr (3), chr bytes (2), map ptr (3), pal ptr (3), 0
-BtLoadBackdrop:
- .ai16
- lda battle_bg
- sta bt_backdrop
- asl a
- asl a
- sta t0
- asl a
- clc
- adc t0                  ; *12
- tax
- lda.l BackdropTable,x
- sta ptr0
- lda.l BackdropTable+2,x
- and #$00FF
- sta ptr0+2
- lda.l BackdropTable+3,x
- sta t0
- phx
- lda #VRAM_BG12_TILES + 16     ; tile 0 is kept transparent for empty BG1 cells
- jsl VramUploadNow
- plx
- ; map: 32x20 words into BG2 rows 0-19
- lda.l BackdropTable+5,x
- sta ptr0
- lda.l BackdropTable+7,x
- and #$00FF
- sta ptr0+2
- lda #1280
- sta t0
- phx
- lda #VRAM_BG2_MAP
- jsl VramUploadNow
- ; ground continues under the windows: rows 12-19 again into rows 20-27
- lda ptr0
- clc
- adc #12*64
- sta ptr0
- lda #512
- sta t0
- lda #VRAM_BG2_MAP + 20*32
- jsl VramUploadNow
- plx
- ; palettes 5-7
- lda.l BackdropTable+8,x
- sta ptr0
- lda.l BackdropTable+10,x
- and #$00FF
- sta ptr0+2
- lda #96
- sta t0
- lda #80
- jsl PaletteLoad
  rts
 
 ; Enemies from the formation into slots 3-6, pictures into VRAM / BG1 shadow.
