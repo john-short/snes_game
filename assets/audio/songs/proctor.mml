@@ -1,0 +1,66 @@
+#title The Proctor-General
+; Ambry's fight in the Stacks: a clerk who burns books by the rule. G minor,
+; 4/4, 138 bpm, in the manner of a strict two-part invention: the organ runs a
+; sixteenth-note subject, the pizzicato answers it a bar later a fifth down, a
+; brass chorale states his "rule" above, and the strings saw at the cadences.
+; A (8) Gm Cm D Gm | Eb Cm D D, B (8) Bb F Gm D | Eb F D D (the brass climbs,
+; the organ inverts). 16-bar loop, ~28 s (audio review r3: bosses shared one song).
+#tempo 138
+#echo 2 34 26 22 2
+#slot battle
+#sfxvoices 7 8
+#dyn 192 0:0.9 6:1.05,192 8:0.8,96 14:1.05,192
+#def SG g a+ > d < a+ a > c < a f+ g a+ > d g d < a+ a f+
+#def SU > d < a+ g a+ > c < a f+ a g a+ > d < a+ g d f+ a
+; the same figures in G major, transposed onto the major chords (D, Eb, Bb, F)
+#def SGM g b > d < b a > c < a f+ g b > d g d < b a f+
+#def SUM > d < b g b > c < a f+ a g b > d < b g d f+ a
+#ch 1
+; organ: the subject in sixteenths
+@organ v60 p6 o4 l16 q7 E1
+k0{SG}
+L
+k0{SG} k5{SG} k7{SGM} k0{SG} k-4{SGM} k5{SG} k7{SGM} k7{SGM}
+k3{SUM} k-2{SUM} k0{SU} k7{SUM} k-4{SUM} k-2{SUM} k7{SUM} k7{SUM} k0
+#ch 2
+; pizzicato: the answer a fifth down, one bar behind
+@pizz v76 p15 o3 l16
+r1
+L
+k-5{SG} k0{SG} k2{SGM} k-5{SG} k-9{SGM} k0{SG} k2{SGM} k2{SGM}
+k-2{SUM} k-7{SUM} k-5{SU} k2{SUM} k-9{SUM} k-7{SUM} k2{SUM} k2{SUM} k0
+#ch 3
+@bass v80 p10 o2 l4 q6
+g g g g
+L
+g g g g | > c c c c < | d d d d | g g g g | d+ d+ d+ d+ | > c c c c < | d d d d | d8 d8 d8 d8 d8 d8 d8 d8 |
+a+ a+ a+ a+ | f f f f | g g g g | d d d d | d+ d+ d+ d+ | f f f f | d d d d | d8 d8 d8 d8 d8 d8 d8 d8 |
+#ch 4
+; brass: the rule
+@brass v78 p11 o4 l4 E1 V28,7,40
+r1
+L
+g2 a+2 | > c2 < a+4 a4 | a2. f+4 | g1 |
+g2 > c2 | d+4 d4 c4 < a+4 | a1 | f+2 a2 |
+w92,192 a+2 > d2 | c2. < a4 | a+2 g4 a+4 | a1 |
+> c2 < a+4 g4 | a2 > c4 d4 | d1 | d2 f+2 < |
+#ch 5
+@timpani v74 p9 o2 l8
+g4 r4 r2
+L
+[ g4 r4 d4 r4 ]7 g8 g8 d8 d8 g8 g8 d4
+[ g4 r4 d4 r4 ]7 d8 d8 d8 d8 d16 d16 d16 d16 d4
+#ch 6
+; strings: chords, sawing eighths at the cadences
+@strings q8 v40 p3 o4 l2 E1
+r1
+L
+d1 g1 f+1 d1 g1 g1 f+1 a8 a8 a8 a8 a8 a8 a8 a8
+f1 a1 b-1 a1 g1 a1 f+1 a8 a8 a8 a8 a8 a8 a8 a8
+#ch 7
+; a glockenspiel strikes the downbeat of every other bar (bright layer)
+@musicbox v44 p18 o5 l4 E1
+r1
+L
+[ g4 r4 r2 | r1 ]4
+[ a+4 r4 r2 | r1 ]4

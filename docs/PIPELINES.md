@@ -143,7 +143,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
 ## A song
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
    Use `#def` macros for repeated figures and `L` for the loop point. Every channel must loop at the same length.
-2. It becomes `SONG_<NAME>` automatically. Set it as a map's `music=`, or play it with `music <name>` in a script.
+2. It becomes `SONG_<NAME>` automatically. Add its name at the end of `assets/audio/songs/order.txt` (append only: never reorder or remove lines, or saved ids shift; an unlisted song is appended after the list in name order). Set it as a map's `music=`, or play it with `music <name>` in a script.
 3. Measure it: `python3 tools/audio/song_report.py --spec build/spec <name>`. Aim for field songs near -19 dBFS and
    fights 2-4 dB louder with peaks under -1.5 dBFS (SFX need room); no `dips`; width 0.25+; give field songs an
    intro and B/C sections (loops of 1-2 min). WAVs: `--wav DIR`.

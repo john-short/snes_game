@@ -128,7 +128,11 @@ def build(root, outdir):
 
     # songs (+ 'sfxdemo': every SFX in a row, one bar each, for song_report.py --sfx)
     songs = []
-    paths = sorted(glob.glob(os.path.join(root, 'assets', 'audio', 'songs', '*.mml')))
+    sdir = os.path.join(root, 'assets', 'audio', 'songs')
+    order = [ln.strip() for ln in open(os.path.join(sdir, 'order.txt')) if ln.strip() and not ln.startswith('#')]
+    have = {os.path.basename(p)[:-4] for p in glob.glob(os.path.join(sdir, '*.mml'))}
+    order = [n for n in order if n in have] + sorted(have - set(order))   # unlisted: appended
+    paths = [os.path.join(sdir, n + '.mml') for n in order]   # ids never shift
     demo = sfx_demo_song(open(sfx_path).read(), names, outdir) if os.path.exists(sfx_path) else None
     audition = audition_song(insts, outdir)
     tuning = tuning_song(insts, outdir)
