@@ -1,0 +1,40 @@
+#title Sorrow
+; A lament for loss: the Abbess at her bell, Hob's letter. C minor, 3/4, slow.
+; A solo cello sings the main theme (title.mml) in the minor, over a low
+; string bed and a harp that answers off the beat. 16 bars, ~50 s.
+#tempo 58
+#echo 4 50 36 32 2
+#def SC r8 c g > c < g r8
+#def SG r8 < b > d g d r8
+#def SAB r8 c e- a- e- r8
+#def SFM r8 c f a- f r8
+#def SEB r8 < b- > e- g e- r8
+#ch 1
+@cello v92 p9 o4 l4 E1 V40,7,48
+r2.
+L
+o3 g o4 c e- | o4 d2 o3 b4 | o4 c e- a- | o4 g2. |
+o3 g o4 c e- | o4 f e- d | o4 c o3 a- o4 d | o3 b2. |
+o4 e- g o5 c | o4 b-2 a-4 | o4 g f e- | o4 d2. |
+o4 c e- g | o4 a-2 g4 | o4 f e- d | o4 c2. |
+#ch 2
+@strings q8 v40 p15 o4 l2. E1
+r2.
+L
+e- d c e- e- c c d | c < b- > c d e- c d e-
+#ch 3
+@strings q8 v36 p5 o3 l2. E1
+r2.
+L
+g g a- g g a- a- g | a- g a- g g a- g g
+#ch 4
+@bass q8 v70 p10 o2 l2.
+c
+L
+c g a- c c f f g | a- e- f g c f g c
+#ch 5
+@harp v44 p13 o4 l8 E1
+r2.
+L
+{SC} {SG} {SAB} {SC} {SC} {SFM} {SFM} {SG}
+{SAB} {SEB} {SFM} {SG} {SC} {SFM} {SG} {SC}

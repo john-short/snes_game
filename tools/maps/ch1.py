@@ -576,7 +576,7 @@ def prologue():
     """The headland on the night of the storm: the lit lighthouse over a full
     sea (tinted to night by colour math);
     the lamp is a sprite over the tower's lamp room, so it can turn blue and die."""
-    m = Map('prologue', 'village', 16, 14, 'grass', music='SONG_NONE', title=' ', flags='night')
+    m = Map('prologue', 'village', 16, 14, 'grass', music='SONG_MYSTERY', title=' ', flags='night')
     grass_field(m, 5)
     m.rect(5, 0, 5, 9, 'hill')
     pic(m, 'lhn', 6, 0)

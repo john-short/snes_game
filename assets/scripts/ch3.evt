@@ -503,6 +503,7 @@ done:
 
 script k_abbess
   ifnot WRAITH_DEAD -> weak
+  music sorrow
   text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
   text "Abbess Ilse: You rang them. In the right order. I heard."
   text "Mira: You're Ilse. The Abbess. My father, Hob Tolle, was he with you?"

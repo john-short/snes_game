@@ -611,6 +611,7 @@ script al_lamp
 script al_letter
   if HOB_LETTER -> again
   setflag HOB_LETTER
+  music sorrow
   text "On the desk, weighted with an inkwell: a folded paper, addressed in a square, careful hand. TO MIRA. WHEN SHE GETS HERE. SHE WILL."
   text "Hob's letter: Mira. If you've found this, you followed the chalk, and you've got Solenne's trust or her temper. Either will do."
   text "Hob's letter: The lamps aren't only lamps. Every keeper's light on the Lantern Sea winds the Clock under the water, and the Clock holds the sea in its bed."
@@ -621,6 +622,7 @@ script al_letter
   text "Osk: He sounds like you."
   text "Mira: He knew they would catch him. Fort Corvane. So Ambry told the truth about that, at least."
   text "Pell: The Admiralty fortress? With the cannons, and the marines, and the cannons? Right. Yes. Good. Fine."
+  music archive
   end
 again:
   text "Hob's letter: ...take a friend, and my old blade from the chest, and keep a lamp lit."

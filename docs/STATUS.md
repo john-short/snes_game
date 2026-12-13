@@ -14,11 +14,11 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.
 - Sound driver (two resident songs, SFX voice lending, fixed-rate vibrato, slides, noise, echo FIR) with a
-  29-instrument synthesized set; SFX. 20 songs plus a test song
-  (`assets/audio/songs/`): title, home, village, lighthouse, cave, flats, port,
-  inn (Gallow and Veil inns: the shanty, quiet), wreck, camp, abbey, crypt,
-  road (the pilgrim road), veil, archive, battle, boss, bellwraith, victory,
-  game over. Field loops run 75-116 s for the reworked Ch2-3 songs.
+  29-instrument synthesized set; 38 SFX. 25 songs plus a test song
+  (`assets/audio/songs/`; key and lead table in docs/CONTENT.md): title, home, village, lighthouse, cave,
+  flats, port, inn (the Gallow inn), osk (Osk's theme), wreck, camp, abbey, crypt, road (the pilgrim road),
+  veil, veilinn (the Veil inn), solenne (her study), archive, sorrow, mystery (night prologue), battle, boss,
+  bellwraith, victory, game over. Field loops run 50-116 s; the battle loop is 50 s.
   `tools/audio/song_report.py` renders and measures them (levels, brightness, width, holes, spectrograms).
 - Field engine: map loading, metatiles with auto-tiling, scrolling, player walking,
   NPC movement, sign and NPC dialogue, yes/no choices, random encounters.
@@ -244,10 +244,18 @@ Fix order steps 1-6 done (re-review requested):
   magic), `buff`/`debuff`/`status`/`revive`, `levelup`, `learn`, `encounter` (battle transition), `flee`, shop
   `coin` and `error`, `inn`, `save`, and `warp` on every door, stair and ladder (DoWarp). `claw`, `keyitem` and
   `puzzle` exist for the map scripts to use (Osk's attacks, Ringer's Key/Capstan Bar/Codex, puzzles solved).
+- Composition pass (step 8, M9/M11/m1-m3): cave rewritten (C# minor, horn over a low choir and cello, music-box
+  drips with pitch glides; no longer the battle's ostinato). Battle rewritten in E minor with its own hook,
+  A/A'/B/bridge, loop 25 -> 50 s, alternating hi-hat accents and open hats. The main theme returns in home
+  (music box, new section C), lighthouse (A minor, rewritten in 3/4) and sorrow (C minor). New cues: `sorrow`
+  (k_abbess, al_letter), `mystery` (prologue map, was silent), `osk` (g_osk, from his name to the join),
+  `solenne` (veil_study map), `veilinn` (veil_inn map: the Veil waltz hushed, so the scholars' inn no longer plays
+  the Gallow shanty). Village and inn loop holes filled with pickups; gameover's A-natural fixed to A-flat. Key and
+  lead table in CONTENT.md.
 Still open (next steps of the fix order): ambience beds (needs looping SFX), the scripts using `keyitem`/
-`puzzle`, composition pass M8/M9/M11 (cave rewrite, main theme reprises, signature textures, missing cues,
-key and lead-instrument table in CONTENT.md), phrase dynamics with `w`, minors m1-m8. Dark mixes remain in
-crypt, wreck, lighthouse and cave (centroid 280-430 Hz).
+`puzzle`, signature textures for the arpeggio-template songs (M8: title, village, flats, inn, camp, veil),
+phrase dynamics with `w`, boss/Bellwraith variation (m5), warp fades (m4), minors m6-m8. Dark mixes remain in
+crypt, wreck and lighthouse (centroid 280-450 Hz).
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).

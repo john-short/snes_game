@@ -20,7 +20,7 @@ g4 b > d4 c < | b4 a g4 e | d4 g f+4 a | g2. |
 b4. g4 a | b4 > d e4. < | > c4 < b a4 g | f+4. d4. |
 e4 f+ g4 a | b4 a g4 e | a4 g f+4 e | d+4. f+4. |
 e4 g > c4 < b | a4 f+ d4 f+ | g4 a b4 > d < | b4. g4. |
-a4 b > c4 e < | d4 c < a4 f+ | g2. | r2. >
+a4 b > c4 e < | d4 c < a4 f+ | g4. b4 > c | d4. < b4 a >
 #ch 2
 @guitar v64 p15 o4 l8 E1
 {GG}

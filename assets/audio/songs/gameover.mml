@@ -9,7 +9,7 @@ a2 g f2 e | d2. ^2 r4 | f2 e d2 c+ | d2. ^2.
 r1 r1
 #ch 2
 @harp v64 p15 o3 l8 E1
-d a > d f < a > d < | < a- > c f a c f | < b- > d f b- f d | a > c+ e a e c+ <
+d a > d f < a > d < | < a- > c f a- c f | < b- > d f b- f d | a > c+ e a e c+ <
 d a > d f a > d < | r2.
 #ch 3
 @strings q8 v40 p3 o4 l2. E1

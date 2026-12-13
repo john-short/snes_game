@@ -175,6 +175,7 @@ asked:
   text "Mira: Captain Durrow says you know a way across the Mawline. I need to get to the Sunken Abbey. My father went there."
   text "Varrin: Durrow talks too much."
   face self down
+  music osk
   text "Varrin: ...Osk Varr. This is the Gristle. And I'm not going anywhere until my partner comes back."
   text "Osk: Teo went into the Halvard two days ago. She's an Admiralty hulk, sat in Wreck Hollow south of here. Salvage rights, he said. Easy money."
   text "Osk: He hasn't come out. And something's moving in there. I've heard it at night, clicking against the hull."
@@ -188,6 +189,7 @@ asked:
   text "Osk joined the party!"
   setflag OSK_JOINED
   hide self
+  music port
   end
 
 # ---- the Salt & Lantern ----
