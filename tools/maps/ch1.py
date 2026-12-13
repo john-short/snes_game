@@ -432,6 +432,17 @@ def carve(m, rnd, pts, width=2, t='floor'):
 
 
 def blob(m, rnd, cx, cy, rx, ry, t='floor'):
+    if t == 'floor' and rx >= 2 and ry >= 2:
+        # chambers: straight walls with 45-degree corners of different sizes, so
+        # the walls get clean faces and slanted faces instead of ragged steps
+        cuts = [rnd.randint(1, max(1, min(rx, ry))) for _ in range(4)]   # TL TR BL BR
+        for y in range(cy - ry, cy + ry + 1):
+            for x in range(cx - rx, cx + rx + 1):
+                dx, dy = x - cx, y - cy
+                k = cuts[(dy > 0) * 2 + (dx > 0)]
+                if abs(dx) + abs(dy) <= rx + ry - k:
+                    m.set(x, y, t)
+        return
     for y in range(cy - ry, cy + ry + 1):
         for x in range(cx - rx, cx + rx + 1):
             d = ((x - cx) / (rx + 0.5)) ** 2 + ((y - cy) / (ry + 0.5)) ** 2

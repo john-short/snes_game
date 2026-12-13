@@ -324,7 +324,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave: passages carved as 45-degree legs (ch1.py carve, one cell wider on diagonals) with slanted rock faces
-  (`rock_dl/dr`, ts_cave). Chamber walls are still blob staircases and the pools are small squares.
+  (`rock_dl/dr`, ts_cave); chambers are straight-walled with 45-degree corners of random size (ch1.py blob). The
+  pools are still small squares.
 - Parallel branches: gfx-backdrops (battle backdrops).
 - Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space
   (`MnPrintWrap`) instead of running off the window; the lantern no longer lights the void as a grey disc on dark
