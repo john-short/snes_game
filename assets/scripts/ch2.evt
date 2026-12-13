@@ -129,10 +129,10 @@ script g_init
   # The marines on the tow rope are the launch picture's animated cells
   # (tools/art/ts_port.py); `slide` hauls the whole picture away east.
   speed player 4
-  move player down5 left4
+  move player down5 left8
   face player up
-  spawn 14 osk 19 31 up
-  spawn 15 officer 21 31 up
+  spawn 14 osk 15 31 up
+  spawn 15 officer 17 31 up
   spawn 13 corvane 21 28 left
   setpos 2 21 27
   face 2 left
@@ -141,7 +141,7 @@ script g_init
   wait 40
   text "Down on the dry harbour floor, two marines are hauling a launch across the mud on runners. It is piled high with lanterns: the harbour lamps, the ships' lamps, even the chandler's window lamp."
   close
-  move 13 face_down down down
+  move 13 face_down down down left4 face_down
   face 13 down
   text "A tall grey man in an admiral's coat comes over from the launch, salt dried white on his cuffs. The lieutenant from the square stays by the boat."
   text "Admiral: Captain Durrow. Your harbour lamps were to be surrendered yesterday. I count none."
@@ -158,7 +158,7 @@ script g_init
   text "For a moment he looks very tired. Then he looks at Durrow instead."
   text "Admiral: Count the stars tonight, Captain. Then count them again next month. Then tell me which you would rather keep: your tide, or your sky."
   close
-  move 13 right up2 right3 up5
+  move 13 right5 up2 right3 up5
   hide 13
   move 2 face_right
   text "The lieutenant lingers, looking anywhere but at Mira. Then she follows him up the harbour stair."
@@ -169,7 +169,7 @@ script g_init
   text "Marine: Heave!"
   text "The marines lean into the tow rope, and the launch grinds away across the harbour floor on its runners, every lamp in the harbour clinking in the bottom of it."
   close
-  slide 15 20 27 29 232 1
+  slide 15 20 27 29 200 1
   call clear
   move 14 face_right
   text "Osk: That was Corvane. The Admiral himself."
@@ -183,7 +183,7 @@ script g_init
   move 15 face_left
   text "Durrow: The Mawline's due east of the harbour stair. Go before he thinks to ask your names."
   close
-  move 15 right3 up8
+  move 15 right7 up8
   hide 15
   fadeout
   hide 14
@@ -193,15 +193,22 @@ done:
 gone:
   call clear
   end
-# the launch's cells become mud again (rows 30-31 below), with the furrow's
-# straight grooves (13-14, 29) under its runners
+# the launch's cells become mud again (rows 30-31 below), and the furrow's
+# straight grooves (13-14, 29) run on east along its path to the brig
 clear:
   copytile 15 29 13 29
   copytile 16 29 14 29
   copytile 17 29 13 29
   copytile 18 29 14 29
-  copytile 19 29 19 31
-  copytile 20 29 20 31
+  copytile 19 29 13 29
+  copytile 20 29 14 29
+  copytile 21 29 13 29
+  copytile 22 29 14 29
+  copytile 23 29 13 29
+  copytile 24 29 14 29
+  copytile 25 29 13 29
+  copytile 26 29 14 29
+  copytile 27 29 13 29
   copytile 15 28 15 30
   copytile 16 28 16 30
   copytile 17 28 17 30

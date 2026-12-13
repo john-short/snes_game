@@ -112,6 +112,12 @@ def corvane_frames(spec):
                 px[4][x] = _GOLD
             if px[22][x] == _CLOTHD:                         # gold hem
                 px[22][x] = _GOLD
+        if d in ('down', 'up'):                              # a taller crown: he tops the marines
+            for x in range(6, 10):
+                px[0][x] = 1
+            px[1][5] = 1; px[1][10] = 1
+            for x in range(6, 10):
+                px[1][x] = 8
         if d == 'down':
             px[3][8] = _WHITE; px[3][7] = _GOLD               # cockade
             for (x, y) in ((6, 14), (10, 14), (6, 15), (10, 15), (6, 16), (10, 16)):

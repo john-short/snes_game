@@ -393,7 +393,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Known: the flats tileset is at about 1010 of 1024 tiles; the Flats trail still steps every few cells.
 
 ## Art review r3: the Corvane quay scene (C1-C6, project files reviews/art-r3/art-r3.md section 3)
-- C1/C5 staging: before the fade-in Mira walks from the stair foot (where Durrow's warp leaves her, 24,26) to (20,31)
+- C1/C5 staging: before the fade-in Mira walks from the stair foot (where Durrow's warp leaves her, 24,26) to (16,31; was 20,31 before r4)
   and the camera follows; Osk (actor 14) and Durrow (15) stand beside her, Corvane (13) by the launch's rope team and
   the square's lieutenant (actor 2, `setpos`, put back after) by the boat. Everyone sits in the top 60% of the screen.
   Corvane walks *down* to Durrow, then steps left and the pin beat plays face to face with Mira; he and the
@@ -414,9 +414,22 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   steps out twice into the basin (37-45, a ladder and ring in the lower faces); a second wreck capsized keel-up
   (`hulk`, 35,30); slack mooring chains; puddles; 32-px mud blocks in four flips (no 16-px speck lattice). The bastion
   is still square-cornered (the port tileset has no diagonal quay faces).
-- Port tileset: about 935 tiles, and tiles + animation frames are within about 300 bytes of the 32 KB bank: a new
-  port picture needs cuts elsewhere (or a second port tileset).
 - Shots: project files milestones/art-r3-quay/ (before/after, slide/). Capture script: milestones/art-r3-quay/cap_quay.py.
+- Art review r4 (scene 6/10) fixes:
+  - C4 framing: the scene sits 4 cells further west so the slipway and the furrow are in shot. Mira stops at (16,31),
+    Osk (15,31), Durrow (17,31), Corvane starts at (21,28); play_ch2 checks (16,31). The launch is hauled 200 px.
+    Below the actors: a tideline of wrack (`wrack1-3`: weed, shells, wet edge) wandering on a sine, more puddles,
+    the lobster pot and an anchor. Quay faces get seeded variants (`quay_face@1/@2`, `quay_face2@1/@2`) to break the
+    ivy repeat. The hulk (35,30) is still east of the frame.
+  - C2 lamps: the pile is nine separate lanterns (`lantern()` in launch_scene: domed iron cap, gold bail, amber panes
+    between iron bars, a glint, two tipped on their sides) on a dark brass mound, no black outlines between them.
+  - Furrow: two-tone groove (lit lip, dark trough, wet edge) on the `ruts` ground, from the slipway along both runners;
+    after the slide g_init copytiles the groove on east to x 27, where the launch leaves.
+  - Corvane's bicorne crown is one pixel taller (down/up frames).
+- Port tileset: about 925 tiles; tiles + animation frames leave about 600 bytes of the 32 KB bank. `blank_cells()`
+  empties a picture's animated cells before `add_picture` so they cost no orphan tiles. A new port picture needs
+  cuts elsewhere (or a second port tileset).
+- Shots: project files milestones/art-r3-quay/r4/ (before_after.png against the r4 review frames).
 
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble).
