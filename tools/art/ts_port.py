@@ -620,6 +620,17 @@ def legalise(c):
     return c
 
 
+def blank_cells(c, cells):
+    """A copy of picture c with some cells emptied: add_picture then spends
+    no tiles on cells that anim_cells is about to replace (the port bank is full)."""
+    c = c.copy()
+    for (cx, cy) in cells:
+        for y in range(cy * 16, cy * 16 + 16):
+            for x in range(cx * 16, cx * 16 + 16):
+                c.px[y][x] = 0
+    return c
+
+
 def anim_cells(ts, name, frames, period, cells, attr=SOLID, base='mud', pri=False):
     """Animate some cells of a picture already added with add_picture: the
     cells' upper (BG1) tiles get unique, consecutive tiles, and one tile
@@ -716,53 +727,62 @@ def launch_scene(haul=0, flick=0, flag=0):
     c.set(56, 24, AGOLD[0] if False else SAIL[1])
     for k in range(5):                                                      # name/number board
         c.set(68 + k * 2, 22, NAMEW)
-    # ---- the pile of lamps, heaped above the gunwale (palette 7 tiles) ----
-    # a mound: shadowed gaps between the lamps, three tiers, mixed kinds
-    for x in range(bow + 3, stern - 3):
-        t = (x - bow - 3) / (stern - bow - 6)
-        top = int(round(15 - 7 * math.sin(math.pi * t) ** 0.7))
+    # ---- the lamps, heaped above the gunwale (palette 7 tiles) ----
+    # art r4: a few big lanterns with clear silhouettes (domed cap, bail ring,
+    # glowing amber panes between dark iron bars), not a stack of gold blocks.
+    # The gaps between them are the shadowed boat interior, not black.
+    for x in range(bow + 4, stern - 3):
+        t = (x - bow - 4) / (stern - bow - 7)
+        top = int(round(15 - 4 * math.sin(math.pi * t) ** 0.6))
         for y in range(top, 16):
-            c.set(x, y, NAVY[0] if (x + y) % 3 else A_OUT)
+            c.set(x, y, DLAMP[0] if y > top else IRON[1])
 
-    def lamp(lx, ly, kind=0, tipped=False, lit=False, dead=False):
-        glass = AGOLD[1] if lit else DLAMP[1] if dead else AMBER
-        if tipped:                                                          # on its side, cap to the left
-            c.rect(lx, ly, 7, 4, A_OUT)
-            c.rect(lx + 2, ly + 1, 4, 2, glass); c.set(lx + 3, ly + 1, PAPER[0])
-            c.vline(lx + 1, ly, 4, AGOLD[1]); c.set(lx, ly + 1, AGOLD[0]); c.set(lx, ly + 2, AGOLD[0])
-            c.vline(lx + 6, ly + 1, 2, IRON[2])
+    def lantern(lx, ly, w=8, h=10, lit=False, dead=False, tipped=False):
+        glass = [AGOLD[1], PAPER[0]] if lit else [DLAMP[0], DLAMP[1]] if dead else [AMBER, AGOLD[1]]
+        if tipped:                                  # lying on its side: cap to the left, base to the right
+            for y in range(ly, ly + w - 2):
+                for x in range(lx + 2, lx + h - 1):
+                    c.set(x, y, glass[0] if (x - lx) % 3 else IRON[0])
+            for y in range(ly, ly + w - 2):
+                c.set(lx + 1, y, IRON[1]); c.set(lx + h - 1, y, IRON[0])
+            c.set(lx + 3, ly + 1, glass[1]); c.set(lx + 4, ly + 1, glass[1])
+            c.vline(lx, ly + 1, w - 4, AGOLD[0])          # the cap, now pointing sideways
             return
-        if kind == 1:                                                       # a ship's lamp: round glass
-            c.ellipse(lx + 2.5, ly + 4.5, 2.6, 2.6, A_OUT)
-            c.ellipse(lx + 2.5, ly + 4.5, 1.6, 1.6, glass)
-            c.set(lx + 1, ly + 3, PAPER[0]); c.set(lx + 3, ly + 5, AGOLD[0] if not dead else DLAMP[0])
-            c.hline(lx + 1, ly + 1, 3, AGOLD[1]); c.set(lx + 2, ly, AGOLD[0])
-            return
-        w = 5 if kind == 0 else 6                                           # 0 hand lamp, 2 storm lantern
-        c.rect(lx, ly + 2, w, 6, A_OUT)                                     # iron cage
-        c.rect(lx + 1, ly + 3, w - 2, 4, glass)
-        c.vline(lx + w - 2, ly + 3, 4, AGOLD[0] if not dead else DLAMP[0])  # shaded side of the glass
-        if kind == 2:
-            c.vline(lx + 2, ly + 3, 4, IRON[1])                             # cage bar
-        c.set(lx + 1, ly + 3, PAPER[0])                                     # 1-px glint
-        c.hline(lx, ly + 1, w, AGOLD[1]); c.hline(lx + 1, ly, w - 2, AGOLD[0])   # brass cap
-        c.set(lx + 1, ly - 1, AGOLD[0]); c.set(lx + w - 2, ly - 1, AGOLD[0])     # bail
-        c.hline(lx + 2, ly - 2, w - 4 or 1, AGOLD[1])
-        c.hline(lx, ly + 7, w, IRON[0])                                     # base
-    pile = [  # (x, y, kind, tipped, dead) back tier first
-        (46, 4, 1, 0, 0), (52, 2, 0, 0, 1), (64, 2, 2, 0, 0), (70, 3, 0, 0, 0), (76, 5, 1, 0, 1),
-        (40, 8, 0, 0, 0), (45, 9, 2, 0, 1), (51, 8, 1, 0, 0), (61, 7, 0, 0, 0), (66, 8, 2, 0, 0),
-        (72, 9, 0, 0, 1), (78, 9, 2, 0, 0), (84, 10, 0, 0, 0)]
-    for (lx, ly, kind, tip, dead) in pile:
-        lamp(lx + r.randint(0, 1), ly, kind, dead=bool(dead))
-    lamp(56, 11, tipped=True); lamp(73, 2, tipped=True, dead=True)
-    lamp(57, 1, kind=2, lit=True)                                           # one still lit
-    halo = [((56, 3), (63, 3), (59, 0)), ((56, 4), (63, 2), (57, 0)), ((55, 3), (63, 4), (61, 0))][flick]
+        cx = lx + w // 2
+        # bail ring and domed cap
+        c.set(cx - 1, ly, AGOLD[0]); c.set(cx, ly, AGOLD[0]); c.set(cx - 2, ly + 1, AGOLD[0]); c.set(cx + 1, ly + 1, AGOLD[0])
+        for k, half in enumerate((1, 2, 3)):
+            c.hline(cx - half, ly + 2 + k, 2 * half, IRON[1] if k < 2 else IRON[0])
+        c.set(cx - 1, ly + 2, IRON[2])                # a highlight on the dome
+        # glass body: amber panes between iron bars, a white glint, a darker side
+        gy0, gy1 = ly + 5, ly + h - 1
+        for y in range(gy0, gy1):
+            for x in range(lx, lx + w):
+                if x in (lx, lx + w - 1):
+                    v = IRON[0]
+                elif (x - lx) % 3 == 0:
+                    v = IRON[1]
+                else:
+                    v = glass[0] if x < lx + w - 3 else (AGOLD[0] if not dead else DLAMP[0])
+                c.set(x, y, v)
+        c.set(lx + 1, gy0, glass[1]); c.set(lx + 1, gy0 + 1, glass[1])
+        c.hline(lx, gy1, w, IRON[0]); c.hline(lx + 1, gy1 - 1 + 1, w - 2, IRON[1])   # foot
+    # back row, then front row (overlapping), two lying on their sides
+    lantern(43, 2, dead=True)
+    lantern(66, 1)
+    lantern(77, 4, w=7, h=9, dead=True)
+    lantern(54, 0, w=9, h=11, lit=True)              # the one still lit
+    lantern(38, 7, w=7, h=9)
+    lantern(48, 6)
+    lantern(71, 6, w=7, h=9)
+    lantern(58, 9, tipped=True)
+    lantern(80, 10, w=7, h=9, tipped=True)
+    halo = [((53, 4), (63, 4), (58, -1)), ((52, 5), (63, 3), (56, -1)), ((53, 6), (64, 5), (60, -1))][flick]
     for (hx, hy) in halo:
-        if c.get(hx, hy) in (0, NAVY[0], A_OUT):
+        if hy >= 0 and c.get(hx, hy) in (0, DLAMP[0], IRON[1]):
             c.set(hx, hy, AGOLD[1])
     if flick == 1:
-        c.set(59, 5, AMBER)                                                 # the flame gutters
+        c.set(57, 6, PAPER[0])                       # the flame flares
     # ---- pennant on a staff at the stern ----
     c.vline(89, 2, 16, WOOD[1]); c.set(89, 1, WOOD[4])
     wave = [(0, 1, 1, 0, 0), (0, 0, 1, 1, 0), (1, 0, 0, 1, 1)][flag]
@@ -814,14 +834,15 @@ def ruts_ground(M):
             c.set(x, y, M.px[(16 + y) % 32][(16 + x) % 32])
     r = random.Random(11)
 
-    def groove(px, py):
+    def groove(px, py):                            # lit upper lip, dark wall, floor, dark lower edge
         x, y = int(round(px)), int(round(py))
-        if K.bayer(x, y) < 0.7:
-            c.set(x - 1, y - 1, MUD[3])
-        c.set(x, y, MUD[0]); c.set(x + 1, y, MUD[0]); c.set(x, y + 1, WETM)
+        c.set(x, y - 2, MUD[3]); c.set(x, y - 1, MUD[0]); c.set(x, y, MUD[0]); c.set(x, y + 1, WETM)
+        c.set(x, y + 2, G_OUT if K.bayer(x, y) < 0.5 else WETM)
+        if K.bayer(x, y) < 0.5:
+            c.set(x, y - 3, MUD[3])
         if r.random() < 0.05:
-            c.set(x - 1, y - 2, MUD[3]); c.set(x, y - 2, MUD[2])
-    P = [(31, 0), (31, 30), (44, 37.5), (64, 37.5)]
+            c.set(x, y - 3, MUD[2]); c.set(x + 1, y - 4, MUD[3])
+    P = [(31, 2), (31, 30), (44, 38), (64, 38)]
     n = 160
     for i in range(n + 1):
         t = i / n
@@ -831,10 +852,10 @@ def ruts_ground(M):
         dy = 3 * ((1 - t) ** 2 * (P[1][1] - P[0][1]) + 2 * t * (1 - t) * (P[2][1] - P[1][1]) + t * t * (P[3][1] - P[2][1]))
         ln = math.hypot(dx, dy) or 1
         nx, ny = -dy / ln, dx / ln
-        g = 9.5 - 8 * t
+        g = 9.5 - 6.5 * t
         groove(bx - nx * g, by - ny * g); groove(bx + nx * g, by + ny * g)
     for x in range(64, W):
-        groove(x, 36); groove(x, 39)
+        groove(x, 35); groove(x, 41)
     return legalise(c)
 
 
@@ -1064,6 +1085,11 @@ def build_port(outdir=None):
     f = quay_face(0, 0, 1, 9)
     f.ellipse(8, 5, 3, 3, RING[1], fill=False); f.set(8, 2, RING[0]); f.set(8, 1, RING[2])
     ts.add('ring_face', f, attr=SOLID)
+    # drawn variants of the plain face, picked per column by mapc (art r4: the
+    # tide stain and barnacles no longer repeat every 16 px)
+    for k, seed in ((1, 13), (2, 21)):
+        ts.add(f'quay_face2@{k}', quay_face(0, 0, 0, seed), attr=SOLID)
+        ts.add(f'quay_face@{k}', quay_face(0, 0, 1, seed), attr=SOLID)
     ts.add('chain_mud', mud, upper=chain_mud(), attr=0, upper_pri=False, base='mud')
     ts.add_picture('slipway', slipway(), attrs=['####'] * 4, base='quay')
     for cx in range(4):
@@ -1149,6 +1175,21 @@ def build_port(outdir=None):
         cv.line(4, 3, 10, 14, BASKET[1]); cv.rect(9, 12, 3, 3, BASKET[1])
     prop('wreckage', wreckage, attr=0, base='mud', ground=mud)
 
+    def wrack(seed):                                 # the old tideline: dried weed, shells, a crab shell
+        def draw(cv):
+            r = random.Random(seed)
+            for x in range(16):
+                y = 8 + int(round(2.5 * math.sin((x + seed * 5) * 0.4)))
+                for k in range(r.randint(1, 3)):
+                    cv.set(x, y + k - 1, MOSS[0] if (x + k) % 3 else MOSS[1])
+                if r.random() < 0.18:
+                    cv.set(x, y - 2, FLAG[3]); cv.set(x, y - 1, FLAG[2])       # a shell
+            if seed == 3:
+                cv.ellipse(10, 11, 2, 1.5, BRICK_C); cv.set(9, 10, FLAG[3])    # an empty crab shell
+        return draw
+    for k in range(3):
+        prop(f'wrack{k + 1}', wrack(k + 1), attr=0, out=WETM, base='mud', ground=mud, shadow=False)
+
     def lobsterpot(cv):
         cv.ellipse(8, 10, 6, 4, BASKET[0]); cv.ellipse(8, 9, 5, 3, CRATE)
         for x in range(3, 14, 2):
@@ -1210,7 +1251,8 @@ def build_port(outdir=None):
     def ls(h, f, g):
         return launch_scene(h, f, g).flip_h()
     frames = [ls(h, f, g) for (h, f, g) in ((0, 0, 0), (1, 1, 1), (0, 2, 2))]
-    ts.add_picture('launch', frames[0], attrs=['####..', '######', '######'], base='mud')
+    ts.add_picture('launch', blank_cells(frames[0], [(0, 0), (2, 0)] + [(cx, cy) for cy in range(3) for cx in range(4, 6)]),
+                   attrs=['####..', '######', '######'], base='mud')
     anim_cells(ts, 'launch', [frames[0], ls(1, 0, 0)], 18,
                [(cx, cy) for cy in range(3) for cx in range(4, 6)])
     anim_cells(ts, 'launch', frames[:2], 7, [(2, 0)])
@@ -1219,7 +1261,7 @@ def build_port(outdir=None):
     c, att = hulk()
     ts.add_picture('hulk', c, attrs=att, base='mud')
     pf = puddle_frames()
-    ts.add_picture('puddle', pf[0], attrs=['..'], base='mud')
+    ts.add_picture('puddle', blank_cells(pf[0], [(0, 0), (1, 0)]), attrs=['..'], base='mud')
     anim_cells(ts, 'puddle', pf[::2], 14, [(0, 0), (1, 0)], attr=0)
 
     if outdir:
@@ -1228,6 +1270,7 @@ def build_port(outdir=None):
 
 
 POT_C, ROPE_C = BASKET[0], BASKET[1]
+BRICK_C = MUD[3]
 
 
 if __name__ == '__main__':
