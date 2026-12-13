@@ -99,7 +99,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
    Name the channels SFX may borrow with `#sfxvoices` when the song uses more than six: never the melody.
    Before it goes in, compare its melody against famous game themes (review C1 found a copied fanfare).
 4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
-5. Songs must fit their slot: 3 KB for field songs, 2.5 KB for `#slot battle` (mml.py checks).
+5. Songs must fit their slot: 2 KB for field songs and for `#slot battle` (mml.py checks).
 
 ## A sound effect
 Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`. Ids are by order, so add new effects at the end. Battle code picks: `slash`/`thud` (party/enemy hits), `crit`, `dissolve`, `ElemSfx` per element; scripts should use `keyitem` for key items and `puzzle` for solved puzzles, `chest` for ordinary finds.

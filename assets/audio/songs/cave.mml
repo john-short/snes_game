@@ -6,7 +6,7 @@
 ; Intro 2 bars, A 8 (i - i/7 - VI - iv - V), B 8 (the relative major's
 ; neighbourhood), A' 8 (the horn answers itself). ~76 s loop.
 #tempo 76
-#echo 4 60 36 -30 3
+#echo 4 60 36 -24 1
 #ch 1
 @horn v84 p8 o4 l4 E1 q8 V36,7,40
 r1 r1

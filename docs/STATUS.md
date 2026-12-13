@@ -297,9 +297,17 @@ Fix order steps 1-6 done (re-review requested):
   (CC0): piano, strings, cello, flute, reed (oboe), horn, brass (trumpet), fiddle (solo violin), harp, pizz,
   timpani, marimba, musicbox (glockenspiel), bell (tubular bell). tools/audio/import_cc0.py trims them into
   assets/audio/samples (SOURCES.md lists every file); tools/audio/recorded.py pitch-detects, retunes to an exact
-  semitone and fits each into ARAM (rates 8-18 kHz; samples end $B9B9 of $BA00, so ARAM is full). Synth voices
+  semitone and fits each into ARAM (rates 8-18 kHz; samples end near $C514 of $C800). Synth voices
   remain for bass, square, choir, organ, drums, guitar, pad, whistle, woodblock, shaker, accordion. Title line is
   now "An AI-generated game." (DESIGN 6b).
+- Brightness and dynamics pass (after the CC0 merge): song slots shrunk to 2 KB each and echo delay capped at 5
+  (abbey/crypt 6 -> 5) to free 3.5 KB of ARAM, spent on higher storage rates for the lead recordings (strings,
+  flute, brass, fiddle 17-21 kHz). Crypt and wreck brighter (centroid 356 -> 540, 415 -> 613 Hz: soft FIR instead of
+  deep, glockenspiel drips, a creaking woodblock, lighter cello drones; crypt echo inversion 48/-40 -> 48/-24 for
+  mono, r2 m3); a swelling violin harmonic in the lighthouse. Phrase dynamics (`w` slides per section) in boss,
+  battle, village, port, title, archive, road, flats, home, abbey, veil, camp, crypt: loudness range 0.5-1.5 ->
+  1.5-3.5 dB. Archive's "woodblock tock" is a woodblock (was a hi-hat); port gets an accordion on the off-beats and
+  a shaker for its eighths. Recorded mixes stay darker than the synth ones (most songs under 1 % above 3 kHz).
 Still open (next steps of the fix order): ambience beds (needs looping SFX), the scripts using `keyitem`/
 `puzzle`, signature textures for the arpeggio-template songs (M8: title, village, flats, inn, camp, veil),
 phrase dynamics with `w`, boss/Bellwraith variation (m5), warp fades (m4), minors m6-m8. Dark mixes remain in

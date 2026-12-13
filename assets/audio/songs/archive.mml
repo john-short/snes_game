@@ -34,7 +34,7 @@ c g c g c g c g < g > d < g > d < g > d < g > d a > e < a > e < a > e < a > e < 
 f > c < f > c < f > c < f > c < c g c g c g c g d a d a d a d a e b e b e b e g+
 l16 [ d a > d < a ]8 [ < a+ > f a+ f ]8 [ d a > d < a ]4 [ e b > e < b ]4 [ f > c f c < ]4 [ e b > e < b ]4 l8
 #ch 3
-@hihat v38 p10 l4
+@woodblock v44 p10 o5 l4
 r1 r1
 L
 [ c r c r ]32
@@ -42,23 +42,23 @@ L
 @strings q8 v38 p18 o4 l1 E1
 r r
 L
-c c c c a a b b
-c c a a b b b b
-e d c < b > c e f g+
-f f f f f e f e
+w34,192 c c c c a a b b
+w38,192 c c a a b b b b
+w42,192 e d c < b > c e f g+
+w32,192 f f f f f e f e
 #ch 5
 @strings q8 v32 p2 o4 l1 E1
 r r
 L
-e e f f f f g+ g+
-e e f f f f e e
-g g e e a g a b
-a a b- b- a g+ a g+
+w29,192 e e f f f f g+ g+
+w32,192 e e f f f f e e
+w35,192 g g e e a g a b
+w27,192 a a b- b- a g+ a g+
 #ch 6
 @cello q8 v66 p8 o2 l1
 r r
 L
-a a f f d d e e
-a a f f d d e e
-c < g > a e f c d e
-d d < a+ a+ > d e f e
+w59,192 a a f f d d e e
+w66,192 a a f f d d e e
+w73,192 c < g > a e f c d e
+w56,192 d d < a+ a+ > d e f e
