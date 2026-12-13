@@ -4,7 +4,7 @@
 ; drips that answer the first three notes of the theme (audio review M9).
 ; A (16 bars: the theme), then 8 bars of drone and bells. ~72 s.
 #tempo 60
-#echo 4 60 40 36 3
+#echo 4 60 40 36 1
 #ch 1
 @flute v82 p8 o5 l4 E1 V44,7,40
 r2. r2.
@@ -15,7 +15,7 @@ o4 f a o5 c | o5 e2 c4 | o5 d c o4 b | o5 c2 o4 a4 |
 o4 b o5 d f | o5 e d o4 b | o5 c2 o4 b4 | o4 a2. |
 r2. r2. r2. r2. r2. r2. r2. r2.
 #ch 2
-@pad q8 v54 p4 o3 l2. E1
+@pad q8 v44 p4 o3 l2. E1
 a a
 L
 a e f a a g d e f a g a d e f a
@@ -27,14 +27,14 @@ L
 c < b > c c c < b > d < b > | c c < b > c d < b > c c
 c c d < b > c c < b b >
 #ch 4
-@bell v40 p18 o6 l4 E1
+@bell v50 p18 o6 l4 E1
 r2. r2.
 L
 o6 e r r | r2. | r2. | r2. | r2. | r2. | r2. | o5 b r r |
 r2. | r2. | r2. | r2. | o6 c r r | r2. | r2. | r2. |
 o5 e a o6 c | r2. | r2. | o5 b2. | o5 e a o6 c | r2. | o5 b2. | r2. |
 #ch 5
-@cello q8 v52 p10 o2 l2.
+@cello q8 v40 p10 o2 l2.
 a a
 L
 a a a a a a a a a a a a a a a a
@@ -45,3 +45,10 @@ r2. r2.
 L
 [r2.]16
 o4 a o5 c e | r2. | o4 d f a | o4 e g+ b | o4 a o5 c e | r2. | o4 e g+ b | r2. |
+#ch 7
+; a high violin harmonic hanging in the lamp room, swelling and fading (r2 M4/M5)
+@fiddle q8 v1 p3 o6 l2. E1 V20,7,60
+r2. r2.
+L
+w16,255 e ^ w30,255 ^ ^ w16,255 ^ ^ w1,255 ^ ^ w16,255 c ^ w30,255 ^ ^ w16,255 ^ ^ w1,255 ^ ^
+r r r r r r r r

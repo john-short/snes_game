@@ -297,9 +297,17 @@ Fix order steps 1-6 done (re-review requested):
   (CC0): piano, strings, cello, flute, reed (oboe), horn, brass (trumpet), fiddle (solo violin), harp, pizz,
   timpani, marimba, musicbox (glockenspiel), bell (tubular bell). tools/audio/import_cc0.py trims them into
   assets/audio/samples (SOURCES.md lists every file); tools/audio/recorded.py pitch-detects, retunes to an exact
-  semitone and fits each into ARAM (rates 8-18 kHz; samples end $B9B9 of $BA00, so ARAM is full). Synth voices
+  semitone and fits each into ARAM (rates 8-18 kHz; samples end near $C514 of $C800). Synth voices
   remain for bass, square, choir, organ, drums, guitar, pad, whistle, woodblock, shaker, accordion. Title line is
   now "An AI-generated game." (DESIGN 6b).
+- Brightness and dynamics pass (after the CC0 merge): song slots shrunk to 2 KB each and echo delay capped at 5
+  (abbey/crypt 6 -> 5) to free 3.5 KB of ARAM, spent on higher storage rates for the lead recordings (strings,
+  flute, brass, fiddle 17-21 kHz). Crypt and wreck brighter (centroid 356 -> 540, 415 -> 613 Hz: soft FIR instead of
+  deep, glockenspiel drips, a creaking woodblock, lighter cello drones; crypt echo inversion 48/-40 -> 48/-24 for
+  mono, r2 m3); a swelling violin harmonic in the lighthouse. Phrase dynamics (`w` slides per section) in boss,
+  battle, village, port, title, archive, road, flats, home, abbey, veil, camp, crypt: loudness range 0.5-1.5 ->
+  1.5-3.5 dB. Archive's "woodblock tock" is a woodblock (was a hi-hat); port gets an accordion on the off-beats and
+  a shaker for its eighths. Recorded mixes stay darker than the synth ones (most songs under 1 % above 3 kHz).
 Still open (next steps of the fix order): ambience beds (needs looping SFX), the scripts using `keyitem`/
 `puzzle`, signature textures for the arpeggio-template songs (M8: title, village, flats, inn, camp, veil),
 phrase dynamics with `w`, boss/Bellwraith variation (m5), warp fades (m4), minors m6-m8. Dark mixes remain in
@@ -320,7 +328,13 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Wreck Hollow's 45-degree inner walls now have slanted cliff faces (no more 16-px teeth or blocky shadows); east-facing
   island edges get a 4-px shaded side wall. The west isle's east edge below the cave is now a row of buttresses with
   slanted faces (varied run lengths, ch2.py after tidy()). Seabed tileset is at 1024 tiles (face variants @1 kept for '' and '_r' only).
-- Still open from flats-r1: 2:1 and 1:2 slope pieces, stamps from
+- Art review r3 Flats fixes: cloud shadows taper top and bottom (clouds.py scans the discs' full height) with a
+  cooler subtract (R6 G5 B3); field sprites in palettes 4-7 so the party is shaded too. Mud is one 64-px tileable
+  block with a connected two-weight crack network (`mud64_tex`, laid continuously by `mud_pattern`); salt_b and
+  wetp_b dropped from the Flats set to pay for it (1011/1024 tiles). West isle is one zigzag coast; Wreck Hollow is a
+  funnel with long slanted walls; Gallow's south-west cliff is one long slanted wall into the steps. Trail edge is
+  soft and kerbless, with 2:1 runs, and ends at the foot of the steps.
+- Still open from flats-r1/r3: true 2:1 and 1:2 slope pieces, kelp jitter, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave: passages carved as 45-degree legs (ch1.py carve, one cell wider on diagonals) with slanted rock faces

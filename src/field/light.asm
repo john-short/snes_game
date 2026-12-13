@@ -9,9 +9,9 @@ LIGHT_TBL  = $7E3400       ; two 512-byte buffers
 LIGHT_R    = 60
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
 CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
-CLOUD_R    = 5             ; colour subtracted inside a cloud shadow (cool: more red off)
-CLOUD_G    = 4
-CLOUD_B    = 2
+CLOUD_R    = 6             ; colour subtracted inside a cloud shadow (cool: more red off)
+CLOUD_G    = 5
+CLOUD_B    = 3
 
 ; Turn the light on or off to match the current map's flags (and re-apply a
 ; scripted flood on top, field/water.asm).

@@ -197,7 +197,7 @@ def diag_faces(face, top, ground=None, ledge=None, lip=None):
                 elif v < 0:
                     col = ledge.px[py][px] if (v < -1 or lip is None) else lip
                 elif v < 32:
-                    col = face.px[v][(px - py) % 16]
+                    col = face.px[v][px]                # vertical face: columns stay upright
                     if col == 0 and ground is not None:
                         col = ground.px[py][px]
                 else:

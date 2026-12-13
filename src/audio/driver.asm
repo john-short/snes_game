@@ -6,8 +6,8 @@
 ;    $0200-$03FF  channel arrays, part 1     $0400-$13FF driver code + tables
 ;    $1400-$14FF  sample directory (DIR=$14) $1500-$167F instrument table (6 bytes x 64)
 ;    $1680-$16FF  sfx pointer table (64)     $1700-$17FF channel arrays, part 2
-;    $1800-$B9FF  samples + sfx data         $BA00-$C5FF song slot A (field songs, 3 KB)
-;    $C600-$CFFF  song slot B (battle songs, 2.5 KB)   $D000-$FFFF echo (EDL <= 6)
+;    $1800-$C7FF  samples + sfx data         $C800-$CFFF song slot A (field songs, 2 KB)
+;    $D000-$D7FF  song slot B (battle songs, 2 KB)     $D800-$FFFF echo (EDL <= 5)
 ;
 ;  Two songs can be resident. Logical channels 0-7 play slot A, 10-17 slot B,
 ;  8-9 are the two sound-effect channels. Only one slot plays at a time; the
@@ -34,9 +34,9 @@
 DIR_ADDR   = $1400
 INST_TABLE = $1500
 SFX_TABLE  = $1680
-SONG_A     = $BA00
-SONG_B     = $C600
-ECHO_BASE  = $D0          ; ESA page
+SONG_A     = $C800
+SONG_B     = $D000
+ECHO_BASE  = $D8          ; ESA page
 NCH        = 18           ; 0-7 slot A, 8-9 sfx, 10-17 slot B
 SFX_TEMPO  = 160
 

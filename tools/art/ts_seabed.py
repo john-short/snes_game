@@ -164,6 +164,58 @@ def mud32_tex(seed):
     return c
 
 
+def mud64_tex(seed):
+    """The Flats' ground: a 64x64 block (16 cells) of sun-dried mud that tiles
+    seamlessly. Cracks form a connected polygon network at two sizes (a
+    Voronoi net, wrapped at 64 px): heavy 2-px cracks around big plates, and
+    broken 1-px cracks splitting them into smaller ones, each with a lit lip
+    below-right. Maps lay it continuously in 4x4-cell blocks
+    (ch2.mud_pattern), so cracks join across every cell edge (art-r3 F4)."""
+    W = 64
+    c = K.tex(W, W, [MUD[1], MUD[2], MUD[2], MUD[3]], scale=13, seed=seed, contrast=0.85)
+    fine = K.tex(W, W, [MUD[1], MUD[2], MUD[3]], scale=3, seed=seed + 1, contrast=0.6)
+    for y in range(W):
+        for x in range(W):
+            if (x * 7 + y * 3) % 9 == 0:
+                c.px[y][x] = fine.px[y][x]
+    r = random.Random(seed)
+    jit = value_noise(W, W, 8, seed + 3)
+
+    def net(n):
+        pts = [(r.uniform(0, W), r.uniform(0, W)) for _ in range(n)]
+
+        def edge(x, y):
+            ds = sorted(min((x - px - ox) ** 2 + (y - py - oy) ** 2 for ox in (-W, 0, W) for oy in (-W, 0, W))
+                        for px, py in pts)
+            return ds[1] ** 0.5 - ds[0] ** 0.5
+        return edge
+    big, small = net(5), net(12)
+    brk = value_noise(W, W, 6, seed + 7)
+    crack = [[0] * W for _ in range(W)]
+    for y in range(W):
+        for x in range(W):
+            j = (jit[y][x] - 0.5) * 1.6                    # wobble so edges aren't ruler-straight
+            if big(x + 0.5 + j, y + 0.5 - j) < 1.05:
+                crack[y][x] = 2
+            elif small(x + 0.5 - j, y + 0.5 + j) < 0.6 and brk[y][x] > 0.5:
+                crack[y][x] = 1
+    for y in range(W):
+        for x in range(W):
+            if crack[y][x]:
+                c.px[y][x] = CRACK
+                lx, ly = (x + 1) % W, (y + 1) % W
+                if not crack[ly][lx]:
+                    c.px[ly][lx] = MUD[3]
+    for _ in range(18):                       # pale flecks and a few pebbles
+        x, y = r.randrange(W), r.randrange(W)
+        if not crack[y][x]:
+            c.px[y][x] = MUD[4]
+    for _ in range(8):
+        x, y = r.randrange(W - 1), r.randrange(W - 1)
+        c.px[y][x] = MUD[4]; c.px[y][x + 1] = MUD[3]; c.px[y + 1][x] = MUD[1]; c.px[y + 1][x + 1] = MUD[1]
+    return c
+
+
 def wet_tex(seed):
     c = K.tex(16, 16, [WET[0], WET[1], WET[1], MUD[1]], scale=5, seed=seed, contrast=0.6)
     r = random.Random(seed)
@@ -346,7 +398,7 @@ def isle_diag(seed, scrub, ground, ledge, foot=27):
                 elif v < 0:
                     col = ledge.px[py][px] if v < -1 else I_OUT
                 elif v < 32:
-                    col = face.px[v][(px - py) % 16]
+                    col = face.px[v][px]                # vertical face: columns stay upright
                     if col == 0:
                         col = ground.px[py][px]
                 else:
@@ -381,6 +433,7 @@ PATCH_STAMPS = {
 # which stamps go in which tileset (see build_seabed)
 ROAD_SET = {'pond_r', 'islet_r', 'islet_s', 'bar_a', 'bar_b'}
 BOTH_SET = {'wetp_a', 'wetp_b', 'pond_c'}
+FLATS_DROP = {'salt_b', 'wetp_b'}   # tile budget: the 64-px crack network (mud64_tex) needs their 60 tiles
 POND_STAMPS['pond_r'] = (5, 3, [(2.5, 1.5, 2.2, 1.1), (1.5, 1.8, 1.2, 0.8)], 53)
 PATCH_STAMPS['bar_a'] = (5, 3, [(2.5, 1.5, 2.3, 1.0), (3.5, 1.2, 1.2, 0.8)], 57)
 PATCH_STAMPS['bar_b'] = (3, 4, [(1.5, 2.0, 1.1, 1.7)], 59)
@@ -460,19 +513,22 @@ def build_seabed(outdir=None, name='seabed'):
     ts = Tileset(name)
 
     def want(nm):
+        if not road and nm in FLATS_DROP:
+            return False
         return (nm in ROAD_SET) == road or nm in BOTH_SET
     for i, pal in enumerate(PALS, 1):
         ts.palette(i, pal)
     ts.cycle(3, 8, 3, 9)          # water shimmer
 
-    M = mud32_tex(4)
+    M = mud64_tex(4)
     mud = M.sub(0, 0, 16, 16)
-    # 2x2-cell blocks in four flips: 'mud' is block 0's top-left; the rest 'mud<flip><qx><qy>'
-    for v, mv in enumerate((M, M.flip_h(), M.flip_v(), M.flip_h().flip_v())):
+    # one 64-px block laid continuously: cell (bx, by) of the block is named
+    # 'mud<v><qx><qy>' with v = quarter (by//2)*2 + bx//2, q = position in it
+    for v in range(4):
         for qy in range(2):
             for qx in range(2):
                 nm = 'mud' if (v, qx, qy) == (0, 0, 0) else f'mud{v}{qx}{qy}'
-                ts.add(nm, mv.sub(qx * 16, qy * 16, 16, 16), attr=ENCOUNT)
+                ts.add(nm, M.sub(((v % 2) * 2 + qx) * 16, ((v // 2) * 2 + qy) * 16, 16, 16), attr=ENCOUNT)
     # legacy names (map scripts' MUDS): all replaced by the block pattern at the end of a map
     ts.add('mud_b', M.sub(16, 0, 16, 16), attr=ENCOUNT)
     ts.add('mud_c', M.sub(0, 16, 16, 16), attr=ENCOUNT)
@@ -484,7 +540,7 @@ def build_seabed(outdir=None, name='seabed'):
                 v = sh.px[y][x]
                 sh.px[y][x] = MUD_SH if v != CRACK else G_OUT
     ts.add('mud_sh', sh, attr=ENCOUNT)
-    ts.add_terrain('trail', K.soft_quadrants(grit_tex(5), mud, depth=2, radius=4, soft=1.5, edge=MUD[0],
+    ts.add_terrain('trail', K.soft_quadrants(grit_tex(5), mud, depth=2, radius=4, soft=3.0, wobble=2.6,
                                              seed=8, variants=1))
     MUD_NAMES = ['mud', 'mud_b', 'mud_c', 'mud_flat'] + [f'mud{v}{qx}{qy}' for v in range(4) for qx in range(2)
                                                          for qy in range(2) if (v, qx, qy) != (0, 0, 0)]

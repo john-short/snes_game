@@ -130,7 +130,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16`). Maps are RLE-compressed.
   BG1 and BG2 maps are 64x32 tiles, streamed a column or row at a time as the camera moves (`StreamMap`).
 - Actors: 16 slots, actor 0 = player. 16x24 sprite frames (192 bytes) are DMA'd when the shown frame changes.
-  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots).
+  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
+  palette n XOR 4, so the first four (the leader and early NPCs) are in palettes 4-7, which colour math affects:
+  cloud shadows, night and darkness shade them like the ground.
   NPC movement types: still, wander, pace_h, pace_v, face.
 - Event-script VM (field/script.asm): bytecode with a jump table `ScrOps`. Scripts run to completion
   while the field keeps animating (`ScriptFrame`). Ops are listed in TOOLCHAIN.md under scriptc.
@@ -162,8 +164,8 @@ Items, Arts, Equip with stat preview, Status, Order, Save, shops (buy and sell),
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
   match `soundbank.py`: driver `$0400-$13FF`, sample directory `$1400`, instrument table `$1500`,
-  SFX table `$1680`, channel arrays `$0200` and `$1700`, samples `$1800-$B9FF`, song slot A `$BA00`
-  (field songs, 3 KB), slot B `$C600` (battle songs, 2.5 KB), echo buffer `$D000-$FFFF` (EDL at most 6).
+  SFX table `$1680`, channel arrays `$0200` and `$1700`, samples `$1800-$C7FF`, song slot A `$C800`
+  (field songs, 2 KB), slot B `$D000` (battle songs, 2 KB), echo buffer `$D800-$FFFF` (EDL at most 5).
 - **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
   slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into
   B, so after a fight the field song resumes where it stopped, with a short fade-in (audio review M7).

@@ -43,10 +43,12 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    cell by position. A face metatile may also have `<face>@1`, `@2` variants (ts_seabed `isle_face`), picked per column.
    Each variant costs tiles: use `variants=1` on a tight tileset.
    **Slanted cliff faces:** a faced terrain with `<t>_dl1..3` metatiles (ts_seabed `isle_diag`: three pieces that
-   repeat along a 45-degree wall, the straight face's texture sampled by along/depth) gets them on staircases of two or
+   repeat along a 45-degree wall, the straight face's texture sampled by column/depth, so cracks stay upright) gets them on staircases of two or
    more steps (`mapc.diagonal_faces`); `dl` = wall running down-left (open to the right), `dr` = its mirror (flips
    cost no tiles). `artkit.diag_faces(face32, top, ground)` makes the three pieces from any two-cell face (used for
-   cave rock, where ground=None leaves the floor showing through an overlay). `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
+   cave rock, where ground=None leaves the floor showing through an overlay). The auto-tiler treats `<t>_dl*`/`<t>_dr*`
+   cells as the plateau itself, so the plateau beside a slanted wall stays interior (no rim staircase). For a long
+   coast, zigzag down-left runs (faces show) with down-right runs (lip only) and short bays (ch2.py west isle). `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
 3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
    that follows the boundary instead of filling the square cell corner. When the rim or the water is in another palette than
    the ground, build the pieces with the real ground outside and call `ts.unify(canvases, 7)`: every 8x8 tile that mixes
@@ -101,7 +103,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
    Name the channels SFX may borrow with `#sfxvoices` when the song uses more than six: never the melody.
    Before it goes in, compare its melody against famous game themes (review C1 found a copied fanfare).
 4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
-5. Songs must fit their slot: 3 KB for field songs, 2.5 KB for `#slot battle` (mml.py checks).
+5. Songs must fit their slot: 2 KB for field songs and for `#slot battle` (mml.py checks).
 
 ## A sound effect
 Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (160 = 156 bpm) on a voice the song lends, and can't loop. They can glide (`s len,semis`) and use the noise generator (`n clock`). Use them with `sfx name` or `SFX_NAME`; check with `song_report.py --sfx`. Ids are by order, so add new effects at the end. Battle code picks: `slash`/`thud` (party/enemy hits), `crit`, `dissolve`, `ElemSfx` per element; scripts should use `keyitem` for key items and `puzzle` for solved puzzles, `chest` for ordinary finds.

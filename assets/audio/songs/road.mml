@@ -26,10 +26,10 @@ r1 r1 r1 r1 r1 r1 r1 r1
 @flute v70 p15 o5 l8 E1 V36,7,32
 r1 r1
 L
-r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1
-r1 r1 r1 r1 r1 r1 r1 r1
-e4 g4 b4. a | g4 f+ e f+2 | e4 g4 > c4. < b | a2. r4 |
-b4 > d4 < b4. a | a4 g e c2 | d+4 f+4 b4. a | f+2. r4 |
+w63,192 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1
+w74,192 r1 r1 r1 r1 r1 r1 r1 r1
+w77,192 e4 g4 b4. a | g4 f+ e f+2 | e4 g4 > c4. < b | a2. r4 |
+w63,192 b4 > d4 < b4. a | a4 g e c2 | d+4 f+4 b4. a | f+2. r4 |
 #ch 3
 @choir q8 v82 p3 o4 l1 E1
 r r
@@ -41,10 +41,10 @@ v40 e e e f+ e e d+ d+ v60
 @pizz v92 p10 o2 l4
 {BE} {BE}
 L
-{BE} {BE} {BC} {BD} {BE} {BA} {BB} {BB}
-{BE} {BE} {BC} {BD} {BG} {BA} {BB} {BE}
-{BG} {BG} {BD} {BG} {BC} {BA} {BD} {BE}
-{BE} {BE} {BC} {BD} {BE} {BA} {BB} {BB}
+w83,192 {BE} {BE} {BC} {BD} {BE} {BA} {BB} {BB}
+w97,192 {BE} {BE} {BC} {BD} {BG} {BA} {BB} {BE}
+w101,192 {BG} {BG} {BD} {BG} {BC} {BA} {BD} {BE}
+w83,192 {BE} {BE} {BC} {BD} {BE} {BA} {BB} {BB}
 #ch 5
 @strings q8 v58 p18 o3 l1 E1
 g g
