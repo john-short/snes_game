@@ -6,14 +6,15 @@
 ; D-major lift that falls back into D minor). ~90 s loop.
 #tempo 108
 #echo 4 44 34 30 1
-#def AD < a > d f a f d
-#def AC < g > c e g e c
-#def AG < g b > d g d < b >
-#def AF < a > c f a f c
-#def AA < a > c+ e a e c+
-#def AB < a+ > d f a+ f d
-#def AM < g a+ > d g d < a+ >
-#def AJ < a > d f+ a f+ d
+; the guitar plays a dusty lilt: bass on the beat, chord tones between (signature texture)
+#def AD < a4 > d f d f
+#def AC < g4 > c e c e
+#def AG < g4 > d g d g
+#def AF < a4 > c f c f
+#def AA < a4 > c+ e c+ e
+#def AB < a+4 > d f d f
+#def AM < g4 > d a+ d a+
+#def AJ < a4 > d f+ d f+
 #ch 1
 @fiddle v80 p10 o5 l4 E1 V42,7,32
 r2. r2.

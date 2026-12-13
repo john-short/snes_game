@@ -296,7 +296,7 @@ FORMATIONS = [
     F('arch5', ['Folio Golem']),
     F('arch6', ['Inkling', 'Folio Golem', 'Inkling']),
     F('index_engine', ['Index Engine'], boss=True, song='engine'),
-    F('ambry', ['Proctor', 'Proctor-General'], boss=True),
+    F('ambry', ['Proctor', 'Proctor-General'], boss=True, song='proctor'),
     F('archive_owls', ['Brass Owl', 'Brass Owl']),
     F('pulpers', ['Folio Golem', 'Inkling', 'Folio Golem']),
     F('road1', ['Mire Ray', 'Mire Ray']),

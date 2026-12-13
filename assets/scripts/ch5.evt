@@ -752,6 +752,8 @@ script f5_argus
   text "Hob: You shut it."
   text "Mira: I shut it."
   text "Hob: Good. That was mine to do. ...Thank you, keeper."
+  text "Tamsin passes her flask round, hauls Osk up by the collar, and binds the worst of the cuts with strips of a marine's cloak. Nobody argues with her."
+  heal
   text "Tamsin: The sea-gate, now. The stair east. Before Vash finds his feet."
 done:
   end

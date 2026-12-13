@@ -59,6 +59,18 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    cave rock, where ground=None leaves the floor showing through an overlay). The auto-tiler treats `<t>_dl*`/`<t>_dr*`
    cells as the plateau itself, so the plateau beside a slanted wall stays interior (no rim staircase). For a long
    coast, zigzag down-left runs (faces show) with down-right runs (lip only) and short bays (ch2.py west isle).
+   **2:1 and 1:2 cliff faces** (Flats): `ts_seabed.isle_slope` makes 7 pieces per angle (`isle_s2f0-6`,
+   `isle_s1f0-6`, piece = offset from the row's edge; mirrored with `~h`), each pixel picked by its depth below a
+   straight sloped lip, so the face is as tall as the straight one. A map authors the coast with `ch2.coast_rows`
+   (runs `dl`/`dr`, `dl2`/`dr2`, `dl12`/`dr12`, `v`, `bay`) and places the pieces with `ch2.slope_faces(m, rows,
+   mirror)`. The lip sits inside the row's edge (2.5 cells at 2:1, about 1 at 1:2), so: coast_rows pulls the coast
+   back under the lip after a slanted run; slope_faces carries a run's face up onto the plateau (or drops a wider row
+   above by one so its straight face meets the slant) and down onto the floor below its last row. Plateau over a
+   piece becomes `isle_b` (apply_faces would hang a face on `isle`; it does not know the pieces). A run's face
+   tapers up into the plateau only through rows at least as wide, so author 3 straight rows above each slanted run
+   (else a shelf corner is drawn). Runs widening down-right (lip only) take `('dr12', n)` / `('dr2', n)` and
+   `ch2.rim_slopes` puts the isle's slope_pieces rim cells (`isle_s1c/d`, `isle_s2a/b`) on them.
+   `patch_stamp(halo=tex, halo_w=px)` lays a fading ring of another ground round a patch (the salt pans' bleach).
    **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
    (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,
    `trail_s1a-d`); it takes and returns the 2x2 brush position `Map.runs` uses, so straight, 45-degree and slope
@@ -70,9 +82,17 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    `dhout_a`/`dhout_b` (a 45-degree run meeting a straight edge); a terrain that supplies those keys in its quadrant
    dict gets them, others draw `outer` as before. When it supplies one, the edge quadrants beside that corner become
    `<case>_h` / `<case>_v` (fallback hedge/vedge) and the neighbours' matching inner steps `dinner`.
+   **Ground patterns:** a tileset may set `ts.patterns = {key: {'w', 'h', 'names', 'members'}}` (saved in its json);
+   mapc then swaps every ground cell whose name is in `members`, including the ground it resolves under an overlay,
+   for `names[(y % h) * w + x % w]`, so a big seamless texture (ts_abbey `flag64_tex`, 64 px) runs on under props
+   and maps keep writing the old names. Stamps on such ground go on the pattern grid (ch3 `place`).
    **Mirroring for free:** a cell named `<metatile>~h` is that metatile mirrored left-right (mapc `add_mirrored`:
    new metatile entries, no tiles); `mapkit.pic(..., flip=True)` stamps a mirrored picture. Mirrored stamps don't
    continue a non-symmetric ground texture, so use them where the ground is plain.
+   **Second ground tone:** `damp_a`/`damp_b` (ts_seabed `DAMP_STAMPS`, Flats only) are patch stamps whose inner
+   texture is the 64-px mud block remapped a shade darker, so the cracks run on through the wet patch; place them
+   with `ch2.damp_patches` (nearest 4-cell grid spot on open mud). Changing a stamp in `BOTH_SET` changes the
+   pilgrim road too: give the Flats its own name instead.
    **Stamps on the Flats** snap to the 64-px mud grid (`ch2.al4`, mud_pattern seed 0) so their painted ground continues
    the crack network. `soft_quadrants(rim_e=, rim_e_tex=)` widens the ledge on east-facing edges into a shaded side wall.
 3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
@@ -90,16 +110,27 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    into cells, for rooms that must not look built from 16-px pieces. A `rooms()` entry gives the floor shape (`rrect`,
    `ell`, `rect` corridors, in pixels), a wall strip (`book_strip`, `gear_strip`, or your own 32-px-tall canvas;
    `features` blit 16x32 faces such as windows or charts into it), free-standing `cases` on arcs of circles
-   `(cx, cy, r, a0, a1)` (angles in degrees, 90 = south), floor `inlays` (`ring`, `rose`, `dais`, `rug`, `spill`) and
-   `mirror` (side kept, rects left as drawn). `paint_room()` projects it like the game's 3/4 view: any wall pixel with
-   floor less than 32 px below it is face (so curved walls get curved faces and corridors get a north wall), the wall
-   top is a 6-px rim, a case shows its top shifted up by its height. Mirroring the room about its middle lets dedup
-   share every mirrored 8x8 tile, so make wall features symmetric too. Only cells that differ from the plain floor or the
-   wall mass become metatiles (`<room>_<x>_<y>`); the layout goes to `build/gfx/archive_rooms.json` ('f' floor, 'g'
-   floor mirrored = `~h`, 'm' mass, 'p' painted) and `ch4.shell(m, room)` lays it. Props, stairs, doors and signs
-   go on top as usual. Each room costs 160-530 tiles, so `ROOM_SETS` puts two rooms in each tileset. The painted rooms
-   carry their own floor shadows (no `ts.shadows`). Preview: `python3 tools/art/ts_archive.py [room]` writes
-   `build/room_<room>.png` and `_dbg.png` (cell grid, solid cells red).
+   `(cx, cy, r, a0, a1)` (angles in degrees, 90 = south), the floor: terrazzo `panels` (rings and radial spokes of
+   2-px brass strip round a centre, each panel band its own tone; `spokes_from`/`spokes_to` limit the spokes to some
+   bands; spoke counts must be 2 mod 4 for mirror symmetry) plus a `border` (an inner rrect; outside it, a darker
+   tone behind a brass line) or `kind='parquet'` (herringbone), floor `inlays` (`ring`, `rose`, `dais`, `rug`,
+   `spill`), `decals`, then `mirror` (side kept, rects painted unmirrored) and `post` decals/`post_cases` drawn after
+   the mirror (the asymmetric props: a fallen case, ladders, a vat, spilled books; a decal pixel `SHADOW` darkens
+   what is under it, a trailing True makes it block). `paint_room()` projects it like the game's 3/4 view: any wall
+   pixel with floor less than 32 px below it is north face, west/east walls get a 14-px low shelving face (plinth,
+   spines end-on, cap rail; its pattern repeats every 48 px so straight runs share tiles), the wall top is a 9-px
+   moulded dark-wood rim, and the floor gets an occlusion band along every wall and contact shadows under cases.
+   Mirroring the room about its middle lets dedup share every mirrored 8x8 tile but NOT metatiles (a flipped cell
+   is a different metatile): keep straight runs (north wall, south wall) as unmirrored keep rects so their cells
+   repeat. Cells equal to a plain floor metatile (`marble`, `marble_t1`, `marble_t2`, `parquet`, each also `~h`) are
+   laid as that; the rest become `<room>_<x>_<y>`. The layout goes to `build/gfx/archive_rooms.json` (rows: 'm' mass,
+   'p' painted, letters = plain floor via `<room>:names`) and `ch4.shell(m, room)` lays it. Props, stairs, doors and
+   signs go on top as usual. Since art r5 a room costs 260-960 tiles, so each room has its own tileset (`ROOM_SETS`);
+   watch the map's 512-metatile limit too (the Stacks sits near it). Preview: `python3 tools/art/ts_archive.py`
+   writes `build/room_<room>.png` and `_dbg.png` (cell grid, solid cells red).
+6. **Light shafts** (`tools/art/shafts.py`, field/light.asm): warm colour-math shafts falling from windows, for lit
+   maps. `SHAFTS` maps a map id to up to four shapes (top centre in map px, window 0/2, rows from `beam()`); at most
+   two may share screen lines (one per window). Put a lit window feature in the wall where a shaft starts.
 Paths: `Map.curve(pts, t, width)` paints a Catmull-Rom curve instead of `path()`'s right angles.
 When one tileset runs out of tiles, give a map its own tileset from the same builder (one more `TILESETS` entry) rather
 than cutting the art: that is per-map tile streaming at no engine cost.
@@ -138,7 +169,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
 ## A song
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
    Use `#def` macros for repeated figures and `L` for the loop point. Every channel must loop at the same length.
-2. It becomes `SONG_<NAME>` automatically. Set it as a map's `music=`, or play it with `music <name>` in a script.
+2. It becomes `SONG_<NAME>` automatically. Add its name at the end of `assets/audio/songs/order.txt` (append only: never reorder or remove lines, or saved ids shift; an unlisted song is appended after the list in name order). Set it as a map's `music=`, or play it with `music <name>` in a script.
 3. Measure it: `python3 tools/audio/song_report.py --spec build/spec <name>`. Aim for field songs near -19 dBFS and
    fights 2-4 dB louder with peaks under -1.5 dBFS (SFX need room); no `dips`; width 0.25+; give field songs an
    intro and B/C sections (loops of 1-2 min). WAVs: `--wav DIR`.

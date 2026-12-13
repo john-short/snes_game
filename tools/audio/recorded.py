@@ -26,18 +26,18 @@ DIR = os.path.join(ROOT, 'assets', 'audio', 'samples')
 # name: (kind, expected note (C0 = 0), seconds: attack/keep, loop seconds, k semitones down
 #        for the storage rate, envelope dict, treble emphasis cap)
 TABLE = {
-    'piano':    ('oneshot', 65, 0.20, 0.040, 9, dict(sr=13), 2.8),
+    'piano':    ('oneshot', 65, 0.20, 0.040, 9, dict(sr=13), 2.0),
     'strings':  ('sus', 54, 0.14, 0.100, 8, dict(a=12), 3.0),
     'cello':    ('sus', 38, 0.14, 0.110, 17, dict(a=12), 2.4),
     'flute':    ('sus', 69, 0.12, 0.080, 7, dict(a=14), 3.0),
-    'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=14), 2.6),
-    'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=13), 2.4),
+    'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=14), 2.0),
+    'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=13), 1.6),
     'brass':    ('sus', 55, 0.12, 0.090, 8, dict(a=15), 3.0),
     'fiddle':   ('sus', 57, 0.12, 0.080, 7, dict(a=14), 3.0),
-    'harp':     ('oneshot', 47, 0.22, 0.032, 10, dict(sr=15), 2.8),
-    'pizz':     ('oneshot', 36, 0.16, 0.024, 14, dict(sr=19), 2.6),
+    'harp':     ('oneshot', 47, 0.22, 0.032, 10, dict(sr=15), 2.0),
+    'pizz':     ('oneshot', 36, 0.16, 0.024, 14, dict(sr=19), 1.8),
     'timpani':  ('oneshot', 30, 0.22, 0.040, 24, dict(sr=15), 1.8),
-    'marimba':  ('oneshot', 60, 0.12, 0.016, 12, dict(sr=18), 2.4),
+    'marimba':  ('oneshot', 60, 0.12, 0.016, 12, dict(sr=18), 1.6),
     'musicbox': ('oneshot', 67, 0.16, 0.016, 12, dict(sr=15), 2.4),
     'bell':     ('oneshot', 60, 0.24, 0.040, 12, dict(sr=12), 2.4),
 }
@@ -97,6 +97,19 @@ def resample(x, ratio):
     k = min(m, len(X))
     Y[:k] = X[:k]
     return np.fft.irfft(Y, n) * (n / len(x))
+
+
+def lowpass(x, rate, f0, f1):
+    """Raised-cosine low-pass from f0 to f1 Hz (FFT). Against imaging: the DSP's
+    Gaussian interpolation is a weak filter, so a sample stored at 13-19 kHz and
+    played at its own pitch leaves mirror images of its top octave above its
+    Nyquist (horn, oboe, marimba, pizzicato were 6-15 dB over the recording at
+    8-12 kHz in the emulator: fizz the tuning check can't hear)."""
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / rate)
+    g = np.clip((f1 - f) / max(1.0, f1 - f0), 0, 1)
+    g = 0.5 - 0.5 * np.cos(np.pi * g)
+    return np.fft.irfft(X * g, len(x))
 
 
 def envelope(x, period):
@@ -213,6 +226,7 @@ def build_at(name, row, x, f0):
     # f0 -> note_freq(n) at the storage rate
     ratio = (rate / synth.SR) * (f0 / synth.note_freq(n))
     y = resample(x, ratio)
+    y = lowpass(y, rate, 0.36 * rate, 0.46 * rate)
     period = rate / synth.note_freq(n)
     L0 = max(64, int(round(loop_s * rate / 16)) * 16)
     # a loop of whole periods (in cents: synth.loop_fit), multiple of 16 samples

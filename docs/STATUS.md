@@ -220,8 +220,9 @@ that reviewers should look at. It is a work in progress, not a final report.
   Captain, Signal Bosun; bosses Commodore Vash (L23) and the Argus (L24, with three Argus Shutters). Items:
   Argus Prism (charm), Naval Pistol and Officer Coat in the armoury.
 - Test: `tools/emu/play_ch5.py` chains from ch4_end.state (now saved on the Shoals) and plays to `CH5_END`.
-  Last run: Ch5 L24 -> L27, 31 fights, Vash at L26 (won with 94-264 HP left), the Argus at L26 (balance.py: 84%
-  at L23, 98% at L25; the bots arrive about L24 from play_ch4, the plan expects L20). The night tint on the Shoals
+  Last run (after merging dev): Ch5 L24 -> L27, 33 fights, the Argus won with three of four down, so Tamsin
+  patches the party up (`heal`) after it; a yard fight on the walk to the sea-gate used to wipe them (balance.py:
+  84% at L23, 98% at L25; the bots arrive about L24 from play_ch4, the plan expects L20). Chain play time 28.7 min. The night tint on the Shoals
   and the yard is very dark navy: worth an art-review look.
 - Not done yet (next pass): guard sight cones in the cells and barracks (guards fight only when spoken to), Hob
   as a walking follower (he appears in scenes only), the mid-fight Hob cutscene (it plays before the Argus fight),
@@ -410,7 +411,16 @@ Fix order steps 1-6 done (re-review requested):
   pitched note within 4 cents (0 flagged); choir/pad/accordion single clean tones; the compiler refuses notes more
   than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
 - The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
-Still open: signature textures for title and the remaining harp/guitar songs.
+- Ambry and the Proctor-General have their own boss song (proctor.mml, G minor 138 bpm: organ subject answered by pizzicato a fifth down over a brass chorale; formation 'ambry', song='proctor').
+- Song ids are stable: `assets/audio/songs/order.txt` fixes their order (append only).
+- Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
+  chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
+- Harshness audit (emulator): echo loops are soft low-passes, gain 0.17-0.57, worst comb peak 7 dB at low
+  frequency (crypt); a real battle with SFX peaks at -1.9 dBFS, 0 clipped samples; aliasing under 1 dB within the
+  notes songs play (square/organ alias past +12, which no song reaches). Recordings at their own pitch: the
+  emulator was 5-15 dB over the recording at 5-12 kHz for horn, oboe, marimba, pizzicato, harp, piano (imaging of
+  low storage rates plus treble pre-emphasis); recordings are now low-passed at 0.36-0.46 x storage rate and those
+  emphasis caps lowered. Horn and oboe still carry BRR noise about 30 dB down in their top octave.
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
@@ -437,12 +447,41 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - True 2:1 and 1:2 trail runs (`slope_run`, 8 edge cells, mirrored for the other directions); stamps snap to the
   64-px mud grid; pond_a and the wet-sand stamps dropped from the Flats (wet-sand cells mixed palettes and showed as
   grey boxes). Seabed 938/1024 tiles.
+- Abbey art-r5 fixes: two tilesets (`abbey` court and cloister, `abbey_in` the rooms; ts_abbey OUT_ONLY/IN_ONLY), so
+  each has room for painted damage: `fall_s`/`fall_e` masonry falls (court south-east wall breach, nave east aisle
+  breach, crypt fallen vault with the east walk bulging round it), `col_down` (cloister: a north bay and a south
+  column down), `pew_heap` (nave west rows); pews a row out of step with gaps; tents and the skiff out of rows.
+  Paving is a 128x64 block of mixed squares and oblongs (`flag128_tex`); drifts get a crest, lee, ripples and a damp
+  ring (`drift_form`). Nave light shaft (map flag `shaft`). Open: crypt water surface line (a bright COLDATA line in
+  water.asm did not show; needs a look at how the lantern falloff and the water tint combine), more furniture
+  jitter in the scriptorium and refectory, collapses in the small rooms.
+- Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
+  flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
+  Cloister garth, crypt, nave, refectory and chapter house have painted drifts (ch3 `drifts()`) instead of
+  rectangles and plus-shaped blobs. Abbey tileset 904/1024.
 - Art review r4 Flats fixes: Mawline banks are two independent polylines of straight runs and 1:2 drifts with their
   own edge cells (mapkit.river, trench_s1*); the south trail leg is a gentle S of 1:2 runs; kelp beds thin out into
   lone off-centre tufts (kelp_d/e/f); the islet_a chest sits at the foot. mapc has optional s2out/s1out/dhout corner
   cases for terrains that supply them.
-- Still open from flats-r1/r3/r4: coast walls are all 45 degrees (needs 1:2 face pieces), one mud colour family (a
-  second 64-px tone costs 64 tiles), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
+- Art review r4 Flats leftovers (F3, F7): the west isle coast mixes 1:2, 2:1 and 45-degree runs, the slanted runs
+  with full-height 32-px faces (`ts_seabed.isle_slope`, placed by `ch2.slope_faces` from `ch2.coast_rows`); a run's
+  top turns into a short straight face (headland) or tapers into a side edge, and the coast steps back under the lip
+  below it. Wreck Hollow's ring is thicker (west wider), its funnel walls bend once (west 1:2 then 2:1, east 2:1 then
+  1:2, mirrored pieces) with the same face height. Second mud tone: `damp_a`/`damp_b` stamps, the crack network a
+  shade darker, gathered by the Mawline and ponds (`ch2.damp_patches`, 4-cell grid so cracks continue). islet_a
+  dropped from the Flats set for tiles (islet_c stands at its place). Seabed 971/1024 tiles.
+- Follow-up: a slanted run's top tapers up into the plateau when the rows above are as wide (the coast holds 3
+  straight rows before each run); the shelf corner is kept only below a lone ledge. Down-right coast runs are
+  authored at 1:2 / 2:1 with the isle's own rim cells (`isle_s1c/d`, `isle_s2a/b`, `ch2.rim_slopes`), no 45-degree
+  steps. Salt pans sit in a bleached ring (salt_a 7x5, `patch_stamp(halo=)`: the crack network paler). Seabed
+  1018/1024 tiles, so islet_c still stands twice (a third islet needs about 100 tiles).
+- Art r5 Flats (D1-D3): Wreck Hollow ring's outer edge is authored (coast_rows, mirrored on the west) with the
+  rim cells, no 45-degree steps; the salt pan east of the hollow went. pond_d dropped from the Flats (its east copy
+  is pond_c) to pay for a new twin-humped islet_d where the west one was; one islet_b and one islet_c are mirrored
+  (flip bit, no tiles; their plain-ground border cells go back to mud so the cracks continue). Damp patches use
+  palette 1's WET slots, recoloured warm brown for the Flats only (wet_tex stamps are road-only), a 7-px dithered
+  falloff and wet glints, so they no longer read as cloud shade. Seabed 1017/1024.
+- Still open from flats-r1/r3/r4/r5: face texture variety and foot rubble (r5 D4), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:
@@ -521,9 +560,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   for the orrery in a brass ring (Gallery), engine rings and a small rose (Index), oval rugs on parquet (Reading
   Room, Lost Works), ink slicks (Pulping Room), apses round the south stairs, corridors with their own north wall.
   The Index and the Pulping Room's wall works are a continuous gear strip.
-- Three new tilesets, two rooms each: `archive` (Stacks + Pulping Room, 792 tiles), `archive_read` (Reading Room +
-  Lost Works, 557), `archive_hi` (Gallery + Index, 740); banks $8A-$8C. `veil` still has its old interior pieces
-  (shelves, marble checker, carpet terrain) though no map uses them now: about 150 tiles to free if Veil needs them.
+- One tileset per room since art r5 (rooms grew to 260-960 tiles): `archive` (Stacks, 961 tiles), `archive_read`
+  (Reading Room), `archive_hi` (Gallery), `archive_top` (Index), `archive_pulp`, `archive_lost`; banks $8A-$8F. `veil` still has its old interior pieces (shelves, marble checker, carpet terrain) though no map uses
+  them now: about 150 tiles to free if Veil needs them.
+- Art r5 fixes (review in project files reviews/art-r5/, 6/10): walls have height (9-px moulded dark-wood top with a lit
+  lip, low shelving faces on the side walls, occlusion band and a deeper line along every wall, contact shadows under
+  cases); terrazzo in three tones with three chip sizes, brass rings and spokes (2 px with a shadow pixel) and a darker
+  border band behind a brass line; herringbone parquet (was deck boards); the mirror is broken (a fallen case with
+  spilled books and a carted-off gap in the Stacks, ladders, the Gallery's missing NE case, star chart in the floor,
+  vat, soaking trough and drying line in the Pulping Room, cable runs in the Index, papers on some desks only, a chair
+  pushed back); warm light shafts by HDMA windows + colour-math add from the north windows (Stacks, Reading Room) and
+  a skylight onto the orrery (Gallery). Shots: project files milestones/art-archive/r5/. Open: dust motes, glint
+  palette cycles, orrery arms as sprites, the Index gear strip still static.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp

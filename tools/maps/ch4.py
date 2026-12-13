@@ -229,12 +229,11 @@ def shell(m, room):
     stacks and inlays are cells <room>_<x>_<y>; the rest is plain floor
     ('f', or 'g' mirrored) or wall mass ('m')."""
     data = json.load(open(ROOMS_JSON))
-    fl = data[room + ':floor']
+    names = dict(data[room + ':names'], m='void')
     for y, row in enumerate(data[room]):
         for x, ch in enumerate(row):
-            m.set(x, y, {'f': fl, 'g': fl + '~h', 'm': 'void'}.get(ch, f'{room}_{x}_{y}'))
-    if fl == 'marble':
-        vary(m, len(room), TERRAZZO, ('marble',))
+            m.set(x, y, names.get(ch, f'{room}_{x}_{y}'))
+    vary(m, len(room), TERRAZZO, ('marble',))
 
 
 def props(m, items):
@@ -252,8 +251,8 @@ def stacks():
     m.set(16, 29, 'stairs_dn')
     m.warp(16, 29, 'veil_study', STUDY_STAIR[0], STUDY_STAIR[1] + 1, 'down')
     props(m, ((5, 26, 'cart'), (26, 25, 'bookpile'), (4, 9, 'papers'), (24, 13, 'ink'), (9, 14, 'papers'),
-              (22, 23, 'bookpile'), (7, 4, 'rlamp'), (24, 4, 'rlamp'), (13, 26, 'rtable'), (19, 26, 'rtable'),
-              (12, 27, 'chair'), (20, 27, 'chair'), (28, 16, 'globe'), (3, 20, 'globe'), (11, 22, 'bookpile')))
+              (22, 23, 'bookpile'), (7, 4, 'rlamp'), (24, 4, 'rlamp'), (13, 26, 'rtable_p'), (19, 26, 'rtable'),
+              (12, 27, 'chair'), (21, 27, 'chair'), (28, 16, 'globe'), (3, 20, 'globe'), (11, 22, 'bookpile')))
     for y in (11, 12):
         m.warp(31, y, 'archive_pulp', 1, y - 4, 'right')
     m.npc(24, 27, 'lantern', 'down', 'still', 'a_shrine')              # 1
@@ -273,8 +272,8 @@ def reading_room():
             title='The Reading Room')
     shell(m, 'archive_2')
     for (x, y) in ((10, 11), (13, 10), (17, 10), (20, 11), (10, 15), (13, 16), (17, 16), (20, 15)):
-        m.set(x, y, 'rtable_p')
-    for (x, y) in ((13, 11), (17, 11), (13, 15), (17, 15)):
+        m.set(x, y, 'rtable_p' if (x, y) in ((10, 11), (17, 10), (13, 16)) else 'rtable')   # papers on three only
+    for (x, y) in ((13, 11), (17, 11), (13, 15), (18, 14)):                              # one chair pushed back
         m.set(x, y, 'chair')
     # the four readers' lamps: north, east, south, west (unlit; the puzzle lights them)
     for (x, y) in ((14, 6), (25, 13), (14, 20), (4, 13)):
@@ -317,9 +316,9 @@ def gallery():
         m.set(x + 1, y - 1, 'cards2'); m.set(x + 1, y, 'cards')
         m.sign(x, y, s); m.sign(x + 1, y, s)
     props(m, ((8, 12, 'rlamp'), (21, 12, 'rlamp'), (11, 24, 'papers'), (19, 4, 'ink'), (24, 24, 'gearpile'),
-              (7, 4, 'bookpile'), (27, 11, 'cart'), (11, 14, 'globe'), (18, 14, 'globe'),
-              (10, 9, 'rtable'), (19, 9, 'rtable'), (10, 10, 'chair'), (19, 10, 'chair'),
-              (4, 21, 'cart'), (25, 20, 'bookpile'), (13, 24, 'rlamp'), (16, 24, 'rlamp')))
+              (7, 4, 'bookpile'), (27, 11, 'cart'), (11, 14, 'globe'), (18, 15, 'bookpile'),
+              (10, 9, 'rtable'), (19, 9, 'rtable_p'), (10, 10, 'chair'), (20, 10, 'chair'),
+              (4, 21, 'cart'), (25, 20, 'bookpile'), (13, 24, 'rlamp')))
     for y in (18, 19):
         m.warp(29, y, 'archive_lost', 1, y - 12, 'right')
     m.npc(25, 22, 'lantern', 'down', 'still', 'a_shrine')              # 1
@@ -332,7 +331,7 @@ def gallery():
 
 def index_room():
     """The Index: the Engine's gear works all round the wall, brass rings in the floor."""
-    m = Map('archive_top', 'archive_hi', 24, 20, 'void', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
+    m = Map('archive_top', 'archive_top', 24, 20, 'void', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
             title='The Index')
     shell(m, 'archive_top')
     pic(m, 'ledger', 11, 4)
@@ -442,16 +441,15 @@ def pulping_room():
     """Off the Stacks: where the Proctors feed condemned books to the pulping
     engine (its works fill the middle of the north wall). The condemnation
     ledger is guarded by what the ink became."""
-    m = Map('archive_pulp', 'archive', 22, 16, 'void', music='SONG_ARCHIVE', encounters='archive', flags='encall',
+    m = Map('archive_pulp', 'archive_pulp', 22, 16, 'void', music='SONG_ARCHIVE', encounters='archive', flags='encall',
             title='The Pulping Room')
     shell(m, 'archive_pulp')
     m.sign(10, 2, 'ap_engine'); m.sign(11, 2, 'ap_engine')
     m.set(10, 6, 'desk'); m.sign(10, 6, 'ap_ledger'); m.sign(10, 5, 'ap_ledger')   # desks are COUNTERs: talk reaches past them
     m.set(11, 6, 'rlamp')
-    props(m, ((4, 4, 'bookpile'), (5, 4, 'bookpile'), (16, 4, 'cart'), (7, 9, 'papers'), (14, 8, 'ink'),
-              (6, 12, 'cart'), (16, 10, 'bookpile'), (12, 12, 'papers'), (8, 4, 'gearpile'), (13, 4, 'gearpile'),
-              (6, 8, 'bookpile'), (7, 8, 'bookpile'), (14, 6, 'cart'), (15, 12, 'bookpile'), (3, 6, 'bookpile'),
-              (17, 7, 'ink'), (9, 11, 'cart'), (5, 10, 'papers'), (16, 8, 'bookpile')))
+    # the vat, the soaking trough and the drying line are painted in (ts_archive.py)
+    props(m, ((4, 4, 'bookpile'), (5, 4, 'bookpile'), (16, 4, 'cart'), (8, 4, 'gearpile'), (3, 6, 'bookpile'),
+              (12, 12, 'papers'), (6, 12, 'cart'), (15, 12, 'bookpile'), (17, 7, 'ink'), (13, 4, 'gearpile')))
     for y in (7, 8):
         m.warp(0, y, 'archive_1', 29, y + 4, 'left')
     m.npc(5, 6, 'lantern', 'down', 'still', 'a_shrine')                # 1: a lamp by the door
@@ -464,7 +462,7 @@ def pulping_room():
 def lost_works():
     """Off the Orrery Gallery: the Lost Works, where the Archive keeps the
     books it may not lend. Hob worked here, two nights ago, and left a letter."""
-    m = Map('archive_lost', 'archive_read', 20, 14, 'void', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
+    m = Map('archive_lost', 'archive_lost', 20, 14, 'void', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
             title='The Lost Works')
     shell(m, 'archive_lost')
     m.set(10, 5, 'desk'); m.sign(10, 5, 'al_letter'); m.sign(10, 4, 'al_letter')

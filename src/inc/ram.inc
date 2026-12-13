@@ -74,6 +74,8 @@ light_hw:      .res 2
 light_l:       .res 2
 light_vp:      .res 3     ; LightVoid: the tileset's ROM palette
 light_vm:      .res 2     ; LightVoid: 0 = restore, else black
+light_set:     .res 2     ; CloudBuild: shape set * 32 (0 = drifting clouds, else a map's light shafts)
+light_end:     .res 2     ; CloudBuild scratch: end of the set
 water_on:      .res 2     ; nonzero: flood effect on (field/water.asm), HDMA ch1 (ripple) + ch2 (tint)
 water_y:       .res 2     ; world y (px) of the water surface; everything below is under water
 water_ptr:     .res 2     ; HDMA ch1 table address, set by WaterBuild (NMI writes it)
@@ -96,30 +98,8 @@ bd_m:          .res 2
 bd_ph:         .res 2
 bd_w:          .res 2
 bd_wsave:      .res 2     ; water_on saved across a battle
-m7_on:         .res 2     ; nonzero: Mode 7 battle (battle/bt_mode7.asm): NMI writes the matrix below, WaitFrame ticks it
-m7_a:          .res 2     ; Mode 7 matrix and centre (8.8 fixed / 13-bit), written by the NMI while m7_on
-m7_b:          .res 2
-m7_c:          .res 2
-m7_d:          .res 2
-m7_x:          .res 2
-m7_y:          .res 2
-beam_on:       .res 2     ; nonzero: the yard searchlight (field/beam.asm)
-beam_hit:      .res 2     ; BeamBuild: the player is inside the beam this frame
-beam_cool:     .res 2     ; frames before the beam can catch the player again
-beam_spd:      .res 2     ; sweep speed (phase step a frame)
-beam_ph:       .res 2     ; sweep phase
-beam_buf:      .res 2     ; current table buffer offset (0 / $280)
-beam_y:        .res 2     ; BeamBuild scratch (runs inside WaitFrame, so no t0-t7)
-beam_dl:       .res 2
-beam_dr:       .res 2
-beam_xl:       .res 2
-beam_xr:       .res 2
-beam_oy:       .res 2
-beam_py:       .res 2
-beam_w:        .res 2
-beam_r:        .res 2
 .endv
-.assert beam_r + 2 <= $0100, "engine vars overflow into $0100"
+.assert bd_wsave + 2 <= $0100, "engine vars overflow into $0100"
 
 ; OAM shadow (544 bytes)
 .virtual $0200
@@ -195,3 +175,30 @@ oam_size:      .res 2
 oam_x8:        .res 2
 narr_mode:     .res 1     ; 1 = text shown over black after a fadeout (BG3 only lit)
 .endv
+
+; Mode 7 battle + yard searchlight (read by NMI/WaitFrame; $0150-$01FF, stack lives at $1FFF down)
+.virtual $0150
+m7_on:         .res 2     ; nonzero: Mode 7 battle (battle/bt_mode7.asm): NMI writes the matrix below, WaitFrame ticks it
+m7_a:          .res 2     ; Mode 7 matrix and centre (8.8 fixed / 13-bit), written by the NMI while m7_on
+m7_b:          .res 2
+m7_c:          .res 2
+m7_d:          .res 2
+m7_x:          .res 2
+m7_y:          .res 2
+beam_on:       .res 2     ; nonzero: the yard searchlight (field/beam.asm)
+beam_hit:      .res 2     ; BeamBuild: the player is inside the beam this frame
+beam_cool:     .res 2     ; frames before the beam can catch the player again
+beam_spd:      .res 2     ; sweep speed (phase step a frame)
+beam_ph:       .res 2     ; sweep phase
+beam_buf:      .res 2     ; current table buffer offset (0 / $280)
+beam_y:        .res 2     ; BeamBuild scratch (runs inside WaitFrame, so no t0-t7)
+beam_dl:       .res 2
+beam_dr:       .res 2
+beam_xl:       .res 2
+beam_xr:       .res 2
+beam_oy:       .res 2
+beam_py:       .res 2
+beam_w:        .res 2
+beam_r:        .res 2
+.endv
+.assert beam_r + 2 <= $0200, "m7/beam vars overflow into OAM shadow"

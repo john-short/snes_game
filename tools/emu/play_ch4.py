@@ -172,7 +172,14 @@ try:
     go(14, 14); p.talk_through('up')                     # the orrery
     for (x, y) in ((5, 17), (14, 20), (24, 17)):
         go(x, y); p.talk_through('up')                   # the catalogue
-    go(16, 3); p.talk_through('up')                      # the Moon case
+    for _ in range(3):                                   # a fight can eat the last talk
+        if flag('CLUE_MOON'):
+            break
+        go(24, 17); p.talk_through('up')
+    for _ in range(3):
+        go(16, 3); p.talk_through('up')                  # the Moon case
+        if flag('MOON_OPEN'):
+            break
     if not flag('MOON_OPEN'):
         raise GameOver('the Moon case did not open')
     p.open_cells('archive_3', [(16, 2)])

@@ -81,6 +81,7 @@ class Track:
         self.natives = None    # instrument index -> native note, for the pitch-range check
         self.cur_inst = None
         self.transp = 0
+        self.used = []         # (instrument, semitones over its native note) per note, with natives
 
     def err(self, msg):
         line = self.text.count('\n', 0, self.pos) + 1
@@ -181,6 +182,7 @@ class Track:
                     self.err('note out of range')
                 if self.natives and self.cur_inst is not None:
                     idx = note + 72 - self.natives[self.cur_inst] + self.transp
+                    self.used.append((self.cur_inst, idx - 72))
                     if idx > 96:
                         self.err(f'note o{note // 12} {["c","c+","d","d+","e","f","f+","g","g+","a","a+","b"][note % 12]} is {idx - 72} semitones over the sample\'s pitch: the DSP '
                                  'pitch register stops at +24 (PitchTable clamps, so the note plays flat); move it down')
