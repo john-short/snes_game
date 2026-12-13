@@ -63,6 +63,11 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    **Props on a painted stamp:** an overlay prop can't sit on a picture cell (mapc would swap its ground for a
    neighbour's), so ts_seabed adds metatiles `<islet>_<cx>_<cy>+<prop>` (the cell's lower entries, the prop's
    upper ones: no tiles) for every all-turf islet cell; a map sets them (`~h` for a mirrored islet).
+   **Placing stamps on the Flats:** `ch2.stamp(m, name, x, y, hf, vf)` lays a painted stamp (mirrored with `~h`,
+   upside down with `~v`, both = `name~v~h`; ts_seabed makes the `~v` metatiles for the stamps listed there),
+   skipping its plain-mud cells, and refuses (returns False) if a painted cell would land off mud;
+   `stamp_near` tries nearby spots. Each new orientation of a stamp costs its cells in metatiles (a map holds 512),
+   further copies in an orientation already used are free: ration orientations, don't give every stamp four.
    `patch_stamp(halo=tex, halo_w=px)` lays a fading ring of another ground round a patch (the salt pans' bleach).
    **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
    (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,

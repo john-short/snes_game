@@ -117,24 +117,55 @@ def scatter(m, rnd, tiles, n, x, y, w, h, on=MUDS, clear=1):
             placed += 1
 
 
+def stamp(m, nm, x, y, hf=False, vf=False, on=None, check=True):
+    """Stamp picture nm centred near (x, y) on the 4-cell grid (so its painted
+    ground continues the crack network), mirrored left-right (hf, mapc '~h')
+    and/or upside down (vf, ts_seabed '~v' copies), all without new tiles. Its
+    plain-ground cells are left out, so frames can overlap and the mud around
+    a mirrored stamp stays the dry crack network. Returns False (placing
+    nothing) when a painted cell would land on anything but open mud."""
+    d = tileset_data('seabed')
+    mt = d['metatiles']
+    w, h = d['pictures'][nm]
+    plain = {tuple(mt[n][0]) for n in mt if n.startswith('mud') and not n.startswith('mud_')}
+    if hf or vf:            # a mirrored stamp's ground can't line up anyway: place it by the cell
+        px, py = x - w // 2, y - h // 2
+    else:
+        px, py = al4(x - w // 2), al4(y - h // 2)
+    cells = []
+    for j in range(h):
+        for i in range(w):
+            src = f'{nm}_{i}_{j}'
+            if tuple(mt[src][0]) in plain and not any(mt[src][1]):
+                continue
+            cells.append((px + (w - 1 - i if hf else i), py + (h - 1 - j if vf else j),
+                          src + ('~v' if vf else '') + ('~h' if hf else '')))
+    if check and not all(m.get(cx, cy) in (on or MUDS) for cx, cy, _ in cells):
+        return False
+    for cx, cy, c in cells:
+        m.set(cx, cy, c)
+    return True
+
+
+def stamp_near(m, nm, x, y, hf=False, vf=False, reach=4):
+    """stamp() at the nearest spot to (x, y) where it fits (mirrored stamps move
+    by single cells, so they can nestle against a neighbour). Returns success."""
+    step = 1 if (hf or vf) else 4
+    for (dx, dy) in sorted(((step * i, step * j) for i in range(-reach, reach + 1) for j in range(-reach, reach + 1)),
+                           key=lambda p: math.hypot(*p)):
+        if stamp(m, nm, x + dx, y + dy, hf, vf):
+            return True
+    return False
+
+
 def damp_patches(m, spots):
     """The Flats' second mud tone (art-r4 F7): still-wet mud, the crack network
     a shade darker (ts_seabed DAMP_STAMPS), gathered by the last water. spots:
-    (stamp, x, y) wishes; each goes to the nearest place on the 4-cell grid
+    (stamp, x, y, upside down) wishes; each goes to the nearest place on the 4-cell grid
     (so its cracks continue the dry ones) where it covers only open mud and
     keeps clear of the other patches."""
-    taken = set()
-    for nm, x, y in spots:
-        w, h = tileset_data('seabed')['pictures'][nm]
-        cands = sorted(((al4(x - w // 2) + 4 * i, al4(y - h // 2) + 4 * j) for i in range(-2, 3) for j in range(-2, 3)),
-                       key=lambda p: math.hypot(p[0] + w / 2 - x, p[1] + h / 2 - y))
-        for (px, py) in cands:
-            cells = {(px + cx, py + cy) for cx in range(w) for cy in range(h)}
-            ring = {(cx + dx, cy + dy) for (cx, cy) in cells for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
-            if all(m.get(cx, cy) in MUDS for (cx, cy) in cells) and not (ring & taken):
-                pic(m, nm, px, py)
-                taken |= cells
-                break
+    for nm, x, y, vf in spots:
+        stamp_near(m, nm, x, y, False, bool(vf), reach=3 if vf else 2)
 
 
 def slope_faces(m, rows, mirror=False):
@@ -319,7 +350,7 @@ def flats():
     # rim, then 2:1 and 1:2 runs widening down to straight sides, drawn with
     # the isle's rim cells (rim_slopes) instead of the auto-tiler's 45-degree steps
     ring_w = coast_rows(44, [('v', 1), ('dr2', 5), ('dr12', 4), ('dr12', 4), ('v', 8)], lo=0, hi=78)  # mirrored: x = 78 - e
-    ring_e = coast_rows(44, [('v', 1), ('dr2', 4), ('dr12', 4), ('dr2', 1), ('dr12', 2), ('v', 10)], lo=0, hi=78)
+    ring_e = coast_rows(44, [('v', 1), ('dr2', 6), ('dr12', 4), ('v', 11)], lo=0, hi=78)
     ring_rim_w, ring_rim_e = {}, {}
     for y in range(34, 56):
         (ew, tw), (ee, te) = ring_w[y - 34], ring_e[y - 34]
@@ -338,7 +369,7 @@ def flats():
     # faces (slope_faces) and a short straight jog at the bend; below the
     # bends the walls run straight down to the map edge
     west = coast_rows(36, [('dl12', 4), ('dl2', 1)], lo=20, hi=40)
-    east = coast_rows(36, [('dl2', 1), ('dl12', 4)], lo=20, hi=40)      # mirrored about x = 39
+    east = coast_rows(36, [('dl2', 2)], lo=20, hi=40)                   # mirrored about x = 39
     wslope, eslope = {}, {}
     for y in range(36, 56):
         i = y - 38
@@ -432,7 +463,7 @@ def flats():
     mt = tileset_data('seabed')['metatiles']
     plain = {tuple(map(tuple, [mt[n][0]])) for n in mt if n.startswith('mud') and not n.startswith('mud_')}
     for nm, (x, y), flip in (('islet_c', (24, 24), False), ('islet_b', (47, 20), False), ('islet_b', (13, 42), True),
-                             ('islet_c', (59, 42), True), ('islet_d', (16, 31), False), ('islet_b', (61, 24), False)):
+                             ('islet_c', (63, 46), True), ('islet_d', (16, 31), False), ('islet_b', (61, 24), False)):
         w, h = tileset_data('seabed')['pictures'][nm]
         px, py = al4(x - w // 2), al4(y - h // 2)          # 4-cell grid: the 64-px ground lines up
         pic(m, nm, px, py, flip=flip)
@@ -452,13 +483,29 @@ def flats():
                     if tuple(map(tuple, [mt[f'{nm}_{i}_{j}'][0]])) in plain and not any(mt[f'{nm}_{i}_{j}'][1]):
                         m.set(px + w - 1 - i, py + j, 'mud')
     # (no wet-sand stamps here: their cells mixed two palettes and showed as grey boxes)
-    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28))):  # (the pan east of the hollow went: the ring is wider)
-        w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
-    for nm, (x, y) in (('pond_b', (29, 28)), ('pond_c', (54, 31)), ('pond_b', (16, 49)),
-                       ('pond_b', (63, 50)), ('pond_c', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
-        w, h = tileset_data('seabed')['pictures'][nm]
-        pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
+    # salt pans, pools and damp: each shape in four orientations (stamp: mirrored
+    # and/or upside down, no tiles), clustered so sizes vary 1-3x: a double pan
+    # in the north, pools in chains of two or three, damp seeping round them (art-r6)
+    # (each orientation in use adds the stamp's cells to the map's 512 metatiles:
+    # salt_a, pond_c and damp_a get two, the rest one; copies in a used
+    # orientation are free). Mirrored copies go by the cell and nestle against
+    # the first of their group, so a group reads as one larger pan or a chain.
+    groups = [
+        [('salt_a', 25, 9, False, False), ('salt_a', 31, 12, True, True)],     # the big double pan in the north
+        [('salt_a', 14, 21, False, False)],                                     # by the trail, alone
+        [('salt_a', 47, 27, True, True)],                                       # under islet_b's south face
+        [('pond_b', 29, 28, False, False), ('pond_c', 32, 32, True, False)],    # a pool and its overflow
+        [('pond_c', 54, 31, False, False)],
+        [('pond_b', 15, 52, False, False)],
+        [('pond_b', 63, 50, False, False), ('pond_c', 60, 51, True, False)],
+        [('pond_b', 45, 7, False, False), ('pond_c', 40, 5, True, False), ('pond_c', 49, 9, True, False)],
+        [('pond_c', 33, 45, False, False)],
+        [('pond_c', 45, 50, True, False)],
+    ]
+    for grp in groups:
+        for k, (nm, x, y, hf, vf) in enumerate(grp):
+            if not stamp_near(m, nm, x, y, hf, vf, reach=1 if k == 0 else 3):
+                print('flats: stamp skipped', nm, x, y)
 
     # ---- the trail: cave mouth -> Gallow steps, branching south to the hollow ----
     TR = MUDS + ('wet', 'salt', 'kelp', 'kelp_b', 'kelp_c', 'kelp_d', 'kelp_e', 'kelp_f')
@@ -490,9 +537,10 @@ def flats():
     pic(m, 'smack', 13, 46)
     pic(m, 'buoy', 30, 15)                               # beside the trail: the dead lantern buoy
 
-    damp_patches(m, [('damp_a', 64, 16), ('damp_b', 62, 26), ('damp_a', 63, 41), ('damp_b', 22, 31),
-                     ('damp_a', 33, 26), ('damp_b', 51, 35), ('damp_b', 47, 10), ('damp_b', 66, 50),
-                     ('damp_a', 24, 51)])
+    damp_patches(m, [('damp_a', 26, 31, 0), ('damp_b', 35, 26, 0),               # round the west pools
+                     ('damp_a', 46, 11, 1), ('damp_b', 39, 9, 0),                # the north chain
+                     ('damp_a', 64, 16, 0), ('damp_b', 63, 21, 0), ('damp_b', 62, 37, 0), ('damp_a', 63, 42, 1),
+                     ('damp_b', 21, 47, 0), ('damp_a', 36, 48, 1), ('damp_b', 56, 34, 0)])
 
     # ---- dressing: kelp beds (fights), coral and rock on the open mud ----
     for (x, y, w, h) in ((14, 26, 6, 3), (30, 31, 6, 3), (52, 33, 5, 3), (18, 48, 5, 3), (11, 34, 3, 5)):
@@ -532,7 +580,7 @@ def flats():
     for (x, y) in ((46, 12), (58, 36), (35, 44)):                   # actors 2-4: crabs picking at the dead
         m.npc(x, y, 'crab', 'down', 'wander', 'f_crab')
     m.chest(25, 26, 'lamp_oil', 2)                      # at the islet's foot, not on its grass
-    m.chest(54, 40, 'strong_tonic')
+    m.chest(60, 39, 'strong_tonic')
     m.chest(9, 48, 'gold', 120)
     m.chest(77, 40, 'smelling_salts')
 
