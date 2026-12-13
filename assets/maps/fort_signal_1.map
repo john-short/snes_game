@@ -3,6 +3,7 @@ tileset: fort_tower
 music: SONG_FORT
 encounters: fort
 name: Fort Corvane
+flags: encall
 legend:
   . void
   , fort_signal_1_5_2

@@ -260,6 +260,7 @@ BtBuildTargets:
 BtAnnounceArt:
  .ai16
  pha
+ jsr BtM7Punch
  jsr MsgClear
  lda bt_cur
  jsr MsgName

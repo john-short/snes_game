@@ -6,6 +6,7 @@ tileset: fort_cells
 music: SONG_FORT
 encounters: fort_solo
 name: Fort Corvane
+flags: encall
 legend:
   . void
   , fort_cells_1_open_4_8

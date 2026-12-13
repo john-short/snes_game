@@ -176,7 +176,8 @@ tamsin:
   text "Tamsin: Your Varrin is in the kennels off the end of this block, with the watch hounds. The boy is in the chart room across the yard, copying Clockwright script for Vash. Slowly, I'm told."
   text "Mira: Good for Pell."
   text "Tamsin: Vash is in the keep with the portcullis down, and it lifts only on the signal tower's code. The Argus sweeps the yard every minute. Keep to the shadows of the guns and crates."
-  text "She holds out the lamp. It is not Mira's, but it is lit."
+  text "She holds out the lamp. It is not Mira's, but it is lit. Then a canteen, and a heel of ship's biscuit, and Mira finds she is starving."
+  heal
   text "Tamsin: The guards on this block walk a round. If one sees us, we fight him. Quietly, if we can manage it. I'm a fair shot. Not a quiet one."
   hide 10
   join tamsin
@@ -347,6 +348,16 @@ script f5_yard_first
   text "Tamsin: Keep in the shadows of the guns and crates when it passes. If the light finds you, the watch comes."
   text "Tamsin: Doors. Chart room north-west. Barracks south-west, my bunk's in there. Armoury south-east. The signal tower east. The keep is north, behind the portcullis."
 done:
+  end
+
+script f5_beam
+  # field/beam.asm runs this when the Argus's beam catches the player out of shadow
+  flash
+  sfx rumble
+  text "The beam stops dead on them. Up on the wall a bell starts to clang."
+  text "Marine: There! In the light! Lieutenant, is that you?"
+  battle fort3
+  text "Tamsin: Into the shadows when it comes round. Behind the crates, under the guns. It can't see through iron."
   end
 
 script f5_yard_marine
@@ -680,7 +691,7 @@ script f5_oubliette
   text "Hob: I gave up the north and took the little lamp at Brindle so I'd never have to leave you alone a night. And I kept you out of the lamp room so the light wouldn't take you the way it took her."
   text "Hob: It was a coward's way of keeping. I know that. I knew it every night you sat at the bottom of the stair listening."
   text "Mira: I'm not her. And I'm not you."
-  text "Hob: No. You're a keeper. I saw it on the stair at the Archive, the way the marines talked about you. I'd have to be blind not to."
+  text "Hob: No. You're a keeper. I can hear it in the way the marines up there talk about you. I'd have to be deaf not to."
   text "Hob: Come on, then, keeper. Get your old father out of here."
   hide 10
   setflag HOB_FREED

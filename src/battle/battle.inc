@@ -212,6 +212,15 @@ bt_mcur:     .res 2      ; menu cursor position (col | row << 8), 0 = none, $FFF
 bt_dlock:    .res 2      ; nonzero: ignore the d-pad until it is released (held from the field)
 bt_lcur:     .res 2      ; list row whose cursor is drawn ($FFFF none)
 bt_ccur:     .res 2      ; row of the cursor drawn in the command canvas ($FFFF none)
+m7_t:        .res 2      ; Mode 7 battle (bt_mode7.asm): animation clock
+m7_punch:    .res 2      ; frames left of the zoom-in punch (an enemy acts)
+m7_fall:     .res 2      ; frames since the lens fell (0 = standing)
+m7_inv:      .res 2      ; 1 / zoom, 8.8
+m7_ang:      .res 2      ; angle, 256 a turn
+m7_s0:       .res 2      ; BtM7Tick scratch (runs inside WaitFrame, so no t0-t7)
+m7_s1:       .res 2
+m7_s2:       .res 2
+m7_s3:       .res 2
 bt_ram_end:
 .endv
 .assert bt_ram_end <= $1E00, "battle RAM overflows into stack"

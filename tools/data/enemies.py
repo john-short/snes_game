@@ -56,8 +56,9 @@ ENEMY_ARTS = [
     ('Command',      'buff',   0, 'none',  'self', '-'),
     ('Last Light',   'dmg',  160, 'dark',  'all',  '-'),
     ('Flutter',      'dmg',   30, 'storm', 'all',  '-'),
-    ('Beam Sweep',   'dmg',  120, 'light', 'one',  '-'),
+    ('Beam Sweep',   'dmg',   95, 'light', 'one',  '-'),
     ('Lens Flare',   'status', 0, 'light', 'all',  'blind'),
+    ('Glint',        'dmg',   50, 'light', 'one',  '-'),
 ]
 
 
@@ -143,8 +144,11 @@ ENEMIES = [
     E('Commodore Vash', 23, 'soldier_boss:gold', (4.4, 1.1, 1.2, 1.05, 1.05, 1.05), weak='storm', boss=True, xp=3.5, gold=4,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 5: the great lens on its turret (Mode 7 in battle, see battle/bt_mode7.asm)
-    E('The Argus',    24, 'drone:iron', (5.2, 1.05, 1.3, 1.25, 1.2, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
+    E('The Argus',    24, 'm7:lens', (3.0, 1.0, 1.2, 1.1, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (2, 'Beam Sweep'), (1, 'Lens Flare')], ai2=[(1, 'attack'), (3, 'Beam Sweep'), (1, 'Cannon'), (1, 'Lens Flare')], drop=('Argus Prism', 256)),
+    # the lens's three brass shutters (Mode 7 picture regions, see tools/art/m7_argus.py): each throws its own glint
+    E('Argus Shutter', 23, 'm7:shutter', (0.55, 0.8, 1.2, 0.7, 1.0, 0.8), weak='storm', resist='light', xp=0.5,
+      ai=[(3, 'attack'), (1, 'Glint')]),
 
     # ---- chapter 6: the five towers (lv 18-28) ----
     # Ember Reef
@@ -236,8 +240,10 @@ def stats(e):
 # x,y = top-left tile of the enemy picture. Flags: boss (no escape), noflee.
 # If x is None the compiler lays the enemies out automatically.
 # ---------------------------------------------------------------------------
-def F(name, enemies, boss=False, song=None):
-    return dict(name=name, enemies=enemies, boss=boss, song=song)
+def F(name, enemies, boss=False, song=None, pos=None, m7=False):
+    """pos: [(x, y)] top-left tiles to override datac.layout; m7: a Mode 7
+    battle (battle/bt_mode7.asm, formation flag 2)."""
+    return dict(name=name, enemies=enemies, boss=boss, song=song, pos=pos, m7=m7)
 
 
 FORMATIONS = [
@@ -314,12 +320,14 @@ FORMATIONS = [
     F('sh4', ['Marine', 'Marine']),
     F('sh5', ['Shoal Ray', 'Brine Louse', 'Shoal Ray']),
     F('cellguard', ['Marine']),
-    F('kennel', ['Watch Hound', 'Watch Hound', 'Watch Hound']),
+    F('kennel', ['Watch Hound', 'Watch Hound']),          # Mira and Tamsin alone
     F('pellguard', ['Marine', 'Marine Captain']),
     F('droneguard', ['Gun Drone', 'Gun Drone']),
     F('signalpatrol', ['Marine', 'Signal Bosun', 'Marine']),
     F('vash', ['Marine', 'Commodore Vash', 'Marine'], boss=True),
-    F('argus', ['The Argus'], boss=True, song='argus'),
+    # Mode 7: the lens at screen (88, 74), the shutters at 90, 210 and 330 degrees around it (bt_mode7.asm)
+    F('argus', ['The Argus', 'Argus Shutter', 'Argus Shutter', 'Argus Shutter'], boss=True, song='argus',
+      pos=[(7, 5), (9, 0), (3, 11), (15, 11)], m7=True),
     F('ember1', ['Magma Crab', 'Magma Crab']),
     F('ember2', ['Salamander', 'Salamander']),
     F('ember3', ['Coral Golem']),

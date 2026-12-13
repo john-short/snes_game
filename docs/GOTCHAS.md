@@ -52,6 +52,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Companions join at `JOIN_LEVEL` (gamedata.py), not at the leader's level: set it from the level the chapter expects.
 - Chest scripts are generated (`mapc --evt`). Chest flags are `F_CHEST_<MAP>_<i>`, so reordering a map's chests re-keys them.
 
+- Painted fort floors carry no `MT_ENCOUNT` attribute: a painted map with random encounters needs the `encall`
+  flag (ch5.py `fort_map` adds it unless the group ends in `_quiet`).
+- A test that waits for a boss song to start the fight sees it early when the script plays `music <song>` before
+  `battle` (the Argus does): wait for `bd_on` or `m7_on` instead. Battle slot numbers are 0-3 party, 4-7 enemies.
+- Engine vars in `$0050-$00FF` are full (`.assert beam_r + 2 <= $0100`): put new WaitFrame-safe vars elsewhere
+  (not battle/menu RAM, which a WaitFrame hook would clobber while a menu is open).
+
 ## Graphics traps
 - Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
   Common traps: an auto-tile edge between two textures from different palettes (give the outer texture a copy in the inner palette, like `imud`/`wmud` in ts_seabed.py), a sign or awning drawn over a house in another palette, a prop with a stone base in the ground palette.
@@ -65,6 +72,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   (it was one byte short per map and overflowed a bank once the metatile tables grew).
 - Edge variants multiply unique metatiles (the field limit is 512 per map, RAM at `$7E4000`). mapc picks one variant per
   cell, not per quadrant, for that reason.
+- Mode 7 uses M7A/M7B as its matrix, and the backdrop parallax uses them as a hardware multiplier (`BdBuild`).
+  Never multiply with M7A/M7B in a Mode 7 battle (bt_mode7.asm turns `bd_on` off and uses WRMPYA/B); writing them
+  outside vblank bends the Mode 7 picture.
 - Battle backdrops have a 639-tile budget (BG tiles 1-639; enemies start at 640). bdkit merges the most similar tiles when a picture needs more, which is lossy: past ~850 unique tiles soft gradients turn blotchy. Keep big areas transparent (sky, void, puddles cost nothing) and look at the preview.
 - Only lines 0-159 of a battle backdrop are ever seen: the command and status windows cover 160-223 (in the action phase only the bottom-left 64x64 shows). Compose the floor and props above line 160; `bdkit.finish()` overwrites 160-223 with a mirrored copy of lines 144-159 (no new tiles). Painting below 160 used to cost 100-250 tiles that nobody saw.
 - Backdrop sway is in whole pixels (BG2HOFS has no subpixel): a 1-2 px sway steps once every few seconds and reads as a glitch, and any line a battler stands on that moves makes the floor slide under the sprite. `finish()` zeroes depth, drift and wobble from line 100 (`STILL`) down, zeroes all depth indoors, and pushes outdoor far layers to at least 4 px.

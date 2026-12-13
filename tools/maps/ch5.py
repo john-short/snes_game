@@ -59,6 +59,8 @@ def shell(m, room, vary_seed=1):
 def fort_map(room, music='SONG_FORT', encounters='fort_quiet', title='Fort Corvane', flags='', seed=1):
     data = json.load(open(ROOMS_JSON))
     rows = data[room]
+    if not encounters.endswith('_quiet'):          # painted floors carry no encounter attribute
+        flags = (flags + ' encall').strip()
     m = Map(room, tileset_of(room), len(rows[0]), len(rows), 'void', music=music, encounters=encounters,
             title=title, flags=flags)
     shell(m, room, seed)
@@ -273,8 +275,8 @@ def cells_2():
     for x in (4, 5):
         m.warp(x, 0, 'fort_cells_1', 31, 16, 'up')
     m.npc(19, 17, 'hob', 'up', 'still', 'f5_hob', 'unless HOB_FREED')     # 1
-    m.trigger(15, 11, 'f5_oubliette', 'unless HOB_FREED')
-    m.trigger(16, 11, 'f5_oubliette', 'unless HOB_FREED')
+    for x in (16, 17, 18):
+        m.trigger(x, 11, 'f5_oubliette', 'unless HOB_FREED')
     m.init = 'f5_cells2_init'
     m.write()
 

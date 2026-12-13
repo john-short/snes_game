@@ -8,7 +8,9 @@ Walks the road north (milestones, the pilgrim, the shelter lamp, two side
 chests), meets Pell on the quay and hides him in the inn (Pell joins), walks through Veil to Solenne's garden door, gets the
 Archive Pass, beats Proctor-General Ambry in the Stacks, lights the Reading
 Room lamps in the order of the day, finds the Clockwright volumes behind the
-Moon case, beats the Index Engine and reads the Codex.
+Moon case, beats the Index Engine, reads the Codex, and walks out with
+Solenne's send-off onto the Shoals (the state is saved there, on Chapter 5's
+first map).
 Exit status 0 = reached the end of the chapter (saves build/ch4_end.state).
 
 Run from the repo root after a plain build:  python3 tools/emu/play_ch4.py
@@ -204,7 +206,8 @@ try:
         raise GameOver('the Index Engine fight did not happen')
     snap('after the index engine')
     go(11, 6); p.talk_through('up', presses=80)          # the Codex
-    scene(lambda: n.map_name() == 'veil_study' and flag('CH4_END'), 200)
+    # Solenne's send-off ends with the walk out onto the Shoals (Chapter 5's first map)
+    scene(lambda: n.map_name() == 'shoals' and flag('S5_INTRO'), 250)
     snap('end of chapter 4')
     if not flag('CH4_END'):
         raise GameOver(f'the chapter 4 ending did not play (at {n.map_name()})')

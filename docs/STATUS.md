@@ -18,9 +18,9 @@ that reviewers should look at. It is a work in progress, not a final report.
   (`assets/audio/songs/`; key and lead table in docs/CONTENT.md): title, home, village, lighthouse, cave,
   flats, port, inn (the Gallow inn), osk (Osk's theme), wreck, camp, abbey, crypt, road (the pilgrim road),
   veil, veilinn (the Veil inn), solenne (her study), archive, sorrow, mystery (night prologue), battle, boss,
-  bellwraith, victory, game over; Chapter 5 (written, not yet placed on maps or in scripts): shoals (the
-  night crossing), fort (Fort Corvane), corvane (the Admiral's theme), tamsin (Tamsin's leitmotif), keeper
-  (the Keeper's Song, the title melody's first full arrangement), argus (the Argus boss).
+  bellwraith, victory, game over; Chapter 5: shoals (the night crossing), fort (Fort Corvane), corvane
+  (the Admiral's theme, the interview), tamsin (Tamsin's leitmotif, her rescue), keeper (the Keeper's Song,
+  the title melody's first full arrangement, the oubliette), argus (the Argus boss).
   Field loops run 50-116 s; the battle loop is 50 s.
   `tools/audio/song_report.py` renders and measures them (levels, brightness, width, holes, spectrograms).
 - Field engine: map loading, metatiles with auto-tiling, scrolling, player walking,
@@ -187,6 +187,46 @@ that reviewers should look at. It is a work in progress, not a final report.
   of the pilgrim road). It walks the road, meets Pell, and plays the archive
   with no grinding: last run L15 -> L20, 29 fights, Ambry at L16, Index Engine
   beaten at L19 with Osk on 47 HP and Pell on 9.
+
+## Chapter 5: the Shoals and Fort Corvane (first pass, built Dec 13)
+- Story per PLAN_CH5-8.md section 4, ~6,700 words in `assets/scripts/ch5.evt` (flag ledger and day ledger in its
+  header). Solenne's send-off replaces the old "End of Chapter 4" line and walks the party out onto the Shoals
+  (the study offers the trip again if the scene is skipped). Ends at the sea-gate with a temporary
+  "End of Chapter 5" line (flag `CH5_END`).
+- Maps (`tools/maps/ch5.py`): `shoals` (60x46, night: the Admiralty marker road on the old causeway, the
+  beached cutter *Kestrel* with Tamsin's name on her rail, a whale, a halfway keeper's lamp, a picket, 4 chests)
+  and 14 fort rooms painted whole by `tools/art/ts_fort.py` (the Archive approach: 3/4-view faces, rims and
+  masses, cells unique only where needed, one tileset per one to three rooms in banks `$D0-$D7`): `fort_gate`,
+  `fort_yard` (hub), `fort_cells_1`, `fort_kennels`, `fort_cells_2` (the oubliette), `fort_chartroom`,
+  `fort_barracks`, `fort_armoury`, `fort_signal_1/2/top`, `fort_keep_1`, `fort_keep_2` (Corvane's quarters),
+  `fort_seagate`. Opened doors are painted alternates (`alts`), copied in with `copytile` from hidden cells.
+- Scenes: the capture at the gate (Vash takes Mira's lantern; Osk and Pell `leave`), Mira alone in the cell,
+  the interview in irons (Corvane to Hob's face: the dying stars, "A dry sea can be crossed. A dark sky cannot
+  be relit.", Liss's pin; Hob cuts him off), Tamsin opens the cell and confesses the flame guards and night 0
+  (joins at L20), Osk in the kennels (silent at Tamsin; they settle it at her bunk), Pell burns the Gate page,
+  the keeper's portrait (young Corvane beside a keeper of the Rime Light), Vash on the stair (Cell Key, the
+  lantern back), the oubliette (Hob and Mira's first real scene: the Abbess's message, Liss Tolle, the Rime
+  Light), the Argus (Hob takes the beam meant for Mira; she shuts the turret down), Durrow's men at the sea-gate
+  (Teo talked).
+- Puzzles: the signal flags (roster code in the barracks, code book in the chart room, five halyards in the
+  signal tower; a wrong hoist calls a patrol and changes the code), the keep portcullis, the Cell Key grate.
+- Hardware: **the Argus is a Mode 7 boss** (battle/bt_mode7.asm, art tools/art/m7_argus.py): the lens on the
+  Mode 7 plane over a mid-screen BGMODE split (HDMA ch1: Mode 7 above line 160, Mode 1 with the windows below),
+  turning a full eased turn every 512 frames, breathing, zoom punch when it acts, three shutters whose hit
+  flash and death fade come free from the enemy palette code, and a topple (spin, shrink, drop) when the lens
+  dies. **The yard searchlight** (field/beam.asm): an HDMA window wedge sweeps the night yard and shows it in
+  true colours; caught out of shadow (the cell north of you solid) = a patrol fight, and the sweep speeds up.
+- Enemies (L20-24): Shoal Ray, Brine Louse, Coral Knight, Shoal Shark, Marine, Watch Hound, Gun Drone, Marine
+  Captain, Signal Bosun; bosses Commodore Vash (L23) and the Argus (L24, with three Argus Shutters). Items:
+  Argus Prism (charm), Naval Pistol and Officer Coat in the armoury.
+- Test: `tools/emu/play_ch5.py` chains from ch4_end.state (now saved on the Shoals) and plays to `CH5_END`.
+  Last run: Ch5 L24 -> L27, 31 fights, Vash at L26 (won with 94-264 HP left), the Argus at L26 (balance.py: 84%
+  at L23, 98% at L25; the bots arrive about L24 from play_ch4, the plan expects L20). The night tint on the Shoals
+  and the yard is very dark navy: worth an art-review look.
+- Not done yet (next pass): guard sight cones in the cells and barracks (guards fight only when spoken to), Hob
+  as a walking follower (he appears in scenes only), the mid-fight Hob cutscene (it plays before the Argus fight),
+  Pell's burnt-fingers weaker Spark, the optional *Kestrel* interior and side quest, an Argus turret prop on the
+  yard map, Mode 7 floor under the lens.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
@@ -494,10 +534,10 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Shots: project files milestones/art-archive/ (capture script there).
 
 ## Hardware showcase (DESIGN.md 6c)
-- Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble).
+- Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).
 - Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
   (Ch3), #3 flats sky + heat haze (Ch2), #4 translucent shades and road fog (Ch4).
-- Planned with new chapters: #7 Mode 7 lens boss (Ch5), #8 Mode 7 sand-yacht
+- Planned with new chapters: #8 Mode 7 sand-yacht
   world map that floods at the ending (Ch6/8), #9 Mode 7 clock-face final boss.
 
 ## Battle backdrops upgrade (graphics review round 2, P1-5)
@@ -539,7 +579,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   punch, crypt repetition and water line, abbey focal point, road midground, field-vs-battle palette matches.
 
 ## Not started
-- Chapters 5-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
+- Chapters 6-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
 - Ending and credits.
 
 ## Next: measure real play time (PLAN_CH5-8.md milestone 0, do before Chapter 5)

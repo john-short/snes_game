@@ -26,6 +26,8 @@
 | `$B0+` | maps |
 | `$B8+` | event scripts, then dialogue strings |
 | `$C0-CF` | battle backdrops (backdrops.py packs them from `$C0`; 21 backdrops fill `$C0-$CE`) |
+| `$D0-DF` | more tilesets (`TS_BANKS` continues here): the eight Fort Corvane tilesets (ts_fort.py) from `$D0` |
+| `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 
 The exact addresses are in `build/lantern.sym` and `build/lantern.lst`. A bank
 that overflows is reported by the assembler.
@@ -34,7 +36,7 @@ that overflows is reported by the assembler.
 | Range | Use |
 |---|---|
 | `$0000-$004F` | direct page: scratch `t0-t7` and `ptr0-3` (not preserved across calls), NMI scratch, `scr_ptr`, `text_ptr` |
-| `$0050-$00FF` | engine: frame counter, pads, PPU shadows (scroll, TM/TS, colour math, mosaic, HDMAEN), DMA queue args, fade, light vars |
+| `$0050-$00FF` | engine: frame counter, pads, PPU shadows (scroll, TM/TS, colour math, mosaic, HDMAEN), DMA queue args, fade, light vars, the Mode 7 matrix shadows (`m7_*`) and the searchlight (`beam_*`); full to `$00FF` |
 | `$0100-$01FF` | text, numbers, SPC sequence, OAM helpers, VWF pen state |
 | `$0200-$041F` | OAM shadow (544 bytes, DMA'd every frame) |
 | `$0420-$05FF` | DMA queue (24 entries x 8 bytes) |
@@ -109,7 +111,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | Ch | Use |
 |---|---|
 | 0 | general DMA (NMI uploads) |
-| 1 | field: flood ripple (BG1/BG2HOFS, water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`) |
+| 1 | field: flood ripple (BG1/BG2HOFS, water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood); the fort yard's searchlight (WH0/WH1 per line, beam.asm, same buffers; never on a flood map). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`); in a Mode 7 battle, BGMODE per line instead (7 above line 160, 1 below; bt_mode7.asm) |
 | 2 | field: flood tint (COLDATA). Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
 | 3 | lantern light on dark maps: WH0-WH3 every line (DMAP `$04` to `$26`), double-buffered table in CLOUD_TBL (`$7E2800/$2C00`; dark maps never have clouds). Window 1 = outer circle (`LIGHT_RO`), window 2 = inner circle (`LIGHT_RI`), each edge jittered 0-2 px per line (`LightRim`). BG1/BG2/OBJ are masked outside window 1 (W12SEL `$33`, WOBJSEL `$83`, TMW via `tmw_shadow` = `$13`): black. Colour math (subtract `LIGHT_DARK`) is prevented inside the colour window = window 2: full light inside, a dim ring between. NMI writes TMW from `tmw_shadow` only while HDMA ch3 is on, so battle, menus and lit maps are never masked. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10` |
 | 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |
@@ -122,6 +124,11 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   in `pal_buf`; on a lit map it copies them back from the tileset's ROM palette, because a map change that keeps
   the tileset doesn't reload it. Colour math is off inside the circle, so without this the mass shows as a grey disc.
 - Map flag `night` (8): a per-channel subtractive tint (cgadsub `$A3`, coldata R/G/B via `coldata2/3_shadow`).
+- The fort yard's searchlight (field/beam.asm, map `fort_yard` until `F_ARGUS_BEATEN`): HDMA ch1 draws a wedge in
+  window 1 from the Argus (world 392,40) that sweeps +-45 degrees; WOBJSEL `$20` and CGWSEL `$20` turn the night tint
+  off inside it. `BeamBuild` (in WaitFrame, `beam_on`) walks the two edges down the screen with `BeamCot` and notes
+  whether the player's line puts them inside (`beam_hit`); `BeamCheck` (main loop) runs `f5_beam` unless the cell
+  north of the player is solid (a shadow). `LightRestore` calls `BeamRestore` last.
 - `LightRestore` applies the current map's mode. It's called on map entry, after battles and menus, and after `ScreenFlash`.
   Battle, menu, title and game over clear colour math and the coldata2/3 shadows themselves.
 
@@ -151,6 +158,14 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   WaitFrame while `bd_on` is set. The field's flood effect owns ch1/ch2 outside battle: battle parks `water_on`
   in `bd_wsave`, points `water_ptr`/`water_cptr` (which the NMI writes to the channels) at its own tables, and
   `BdOff` restores colour 0 and the flood when the battle ends.
+- Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`): after the normal setup `BtM7Init`
+  writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
+  tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
+  writes BGMODE 7 for lines 0-159 and 1 below, so BG3's windows work as usual; BG1 in the Mode 1 part shows nothing
+  (its tile 0 is words `$0000-$000F`, all zero, and the enemy pictures are empty `m7:` placeholders). The enemies'
+  palettes 1-4 are the picture's colour segments, so hit flashes and death fades need no new code. `BtM7Tick`
+  (WaitFrame, `m7_on`) computes the matrix with the CPU multiplier; the NMI writes `m7_a..m7_y` to M7A-M7D/M7X/M7Y.
+  An enemy art punches the zoom (`BtM7Punch`); the lens dying topples it and kills the shutters (`BtM7Kill`).
 - Battlers are parallel word arrays indexed slot*2: slots 0-3 party, 4-7 enemies (`NB=8`).
   Flags, status and buffs are defined in battle/battle.inc.
 - The round loop picks commands (Fight, Arts, Item, Guard, Run), orders turns by agi + rand, and runs actions

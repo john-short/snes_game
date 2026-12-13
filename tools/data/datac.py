@@ -289,10 +289,10 @@ def main():
         raise SystemExit(f'formation song {name!r} not found in audio.inc')
     L.append('FormationTable:')
     for i, fm in enumerate(EN.FORMATIONS):
-        pos = layout(fm, arts_info)
+        pos = fm.get('pos') or layout(fm, arts_info)
         rec = bytearray(16)
         rec[0] = len(fm['enemies'])
-        rec[1] = 1 if fm['boss'] else 0
+        rec[1] = (1 if fm['boss'] else 0) | (2 if fm.get('m7') else 0)
         rec[2] = song_id(fm['song']) if fm['song'] else 0
         for k, nm in enumerate(fm['enemies']):
             rec[4 + k * 3] = EN.ENEMY_IDS[nm]

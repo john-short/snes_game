@@ -3,7 +3,7 @@ tileset: fort_yard
 music: SONG_FORT
 encounters: fort
 name: Fort Corvane
-flags: night
+flags: night encall
 legend:
   . fort_yard_open_23_7
   , fort_yard_open_24_7

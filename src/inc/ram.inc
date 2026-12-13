@@ -96,8 +96,30 @@ bd_m:          .res 2
 bd_ph:         .res 2
 bd_w:          .res 2
 bd_wsave:      .res 2     ; water_on saved across a battle
+m7_on:         .res 2     ; nonzero: Mode 7 battle (battle/bt_mode7.asm): NMI writes the matrix below, WaitFrame ticks it
+m7_a:          .res 2     ; Mode 7 matrix and centre (8.8 fixed / 13-bit), written by the NMI while m7_on
+m7_b:          .res 2
+m7_c:          .res 2
+m7_d:          .res 2
+m7_x:          .res 2
+m7_y:          .res 2
+beam_on:       .res 2     ; nonzero: the yard searchlight (field/beam.asm)
+beam_hit:      .res 2     ; BeamBuild: the player is inside the beam this frame
+beam_cool:     .res 2     ; frames before the beam can catch the player again
+beam_spd:      .res 2     ; sweep speed (phase step a frame)
+beam_ph:       .res 2     ; sweep phase
+beam_buf:      .res 2     ; current table buffer offset (0 / $280)
+beam_y:        .res 2     ; BeamBuild scratch (runs inside WaitFrame, so no t0-t7)
+beam_dl:       .res 2
+beam_dr:       .res 2
+beam_xl:       .res 2
+beam_xr:       .res 2
+beam_oy:       .res 2
+beam_py:       .res 2
+beam_w:        .res 2
+beam_r:        .res 2
 .endv
-.assert bd_wsave + 2 <= $0100, "engine vars overflow into $0100"
+.assert beam_r + 2 <= $0100, "engine vars overflow into $0100"
 
 ; OAM shadow (544 bytes)
 .virtual $0200

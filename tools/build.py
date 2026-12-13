@@ -25,6 +25,7 @@ def main():
     run(PY, 'tools/art/build_tilesets.py')
     run(PY, 'tools/art/sprites.py')
     run(PY, 'tools/art/enemy_gfx.py')
+    run(PY, 'tools/art/m7_argus.py')
     run(PY, 'tools/art/backdrops.py')
     run(PY, 'tools/art/title.py')
     run(PY, 'tools/art/battle_obj.py')
