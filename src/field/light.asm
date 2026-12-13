@@ -6,9 +6,9 @@
 ; math inside the circle.
 ; ---------------------------------------------------------------------------
 LIGHT_TBL  = $7E3400       ; two 512-byte buffers
-LIGHT_R    = 60
+LIGHT_RO   = 84            ; outer circle: dim ring out to here, black beyond
+LIGHT_RI   = 56            ; inner circle: full light
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
-LIGHT_RING = 7             ; width of the half-lit outer ring (lit on even lines only)
 CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
 CLOUD_R    = 6             ; colour subtracted inside a cloud shadow (cool: more red off)
 CLOUD_G    = 5
@@ -24,6 +24,7 @@ LightRestore:
 LightRestoreCore:
  php
  A8
+ stz tmw_shadow          ; window masking only on dark maps (set in @dark)
  lda map_flags
  and #$04
  bne @dark
@@ -51,15 +52,19 @@ LightRestoreCore:
 @dark:
  stz coldata2_shadow
  stz coldata3_shadow
- lda #$01                ; one register pair written once: WH0, WH1
+ lda #$04                ; four registers every line: WH0-WH3
  sta $4330
  lda #$26
  sta $4331
  lda #$7E
  sta $4334
- lda #$20                ; colour window = window 1
+ lda #$33                ; BG1, BG2: window 1, inverted (masked outside it)
+ sta W12SEL
+ lda #$83                ; OBJ: window 1 inverted; colour window = window 2
  sta WOBJSEL
- lda #$20                ; prevent colour math inside the window
+ lda #$13                ; TMW: mask BG1 BG2 OBJ outside the outer circle
+ sta tmw_shadow
+ lda #$20                ; prevent colour math inside the colour window
  sta cgwsel_shadow
  lda #$B3                ; subtract: BG1 BG2 OBJ backdrop (not BG3 text)
  sta cgadsub_shadow
@@ -192,28 +197,34 @@ LightBuild:
  plp
  jml CloudBuild          ; lit map with the 'clouds' flag
 +
+ ; Three-level lantern falloff (art review r4 G7), no flicker, no line
+ ; dither: window 1 = outer circle (LIGHT_RO), window 2 = inner circle
+ ; (LIGHT_RI). BG1/BG2/OBJ are masked outside window 1 (TMW: black), colour
+ ; math (subtract LIGHT_DARK) is prevented inside window 2: full light inside,
+ ; a dim ring between, black outside. HDMA ch3 mode 4 writes WH0-WH3 every
+ ; line into CLOUD_TBL's double buffer (dark maps never have clouds). Each
+ ; edge is jittered 0-2 px per line (LightRim) so the circles are not perfect.
  AI16
  pha
  phx
  lda light_buf
- eor #$0200
+ eor #$0400
+ and #$0400
  sta light_buf
  tax
- ; centre of the player sprite on screen
- lda actor_x
+ lda actor_x             ; centre of the player sprite on screen
  sec
  sbc cam_x
  clc
  adc #8
- sta light_cx                  ; cx
+ sta light_cx
  lda actor_y
  sec
  sbc cam_y
  clc
  adc #4
- sta light_cy                  ; cy
- ; slow lantern flicker: shrink the circle by 0-2 px
- lda frame_count
+ sta light_cy
+ lda frame_count         ; slow lantern flicker: shrink both circles by 0-2 px
  lsr a
  lsr a
  lsr a
@@ -224,10 +235,10 @@ LightBuild:
  and #$00FF
  plx
  sta light_fl
- stz light_line                  ; line
+ stz light_line
  A8
  lda #$80 | 112
- sta.l LIGHT_TBL,x
+ sta.l CLOUD_TBL,x
  A16
  inx
 @line:
@@ -236,7 +247,7 @@ LightBuild:
  bne +
  A8
  lda #$80 | 112
- sta.l LIGHT_TBL,x
+ sta.l CLOUD_TBL,x
  A16
  inx
 +
@@ -247,30 +258,22 @@ LightBuild:
  eor #$FFFF
  inc a
 +
- cmp #LIGHT_R+1
- bcs @dark
+ sta light_hw            ; |dy|
+ cmp #LIGHT_RO+1         ; outer circle -> WH0/WH1
+ bcc +
+ jmp @black
++
  phx
  tax
- lda.l LightHW,x
+ lda.l LightHWo,x
  and #$00FF
  plx
  sec
  sbc light_fl
- bmi @dark
- sta light_hw
- ; soft rim (art review r3 G7), static: on odd lines the circle is
- ; LIGHT_RING px smaller, so the outer ring is lit on every other line (a
- ; line dither that reads as half dark, no frame flicker); a fixed per-line
- ; jitter (LightRim) breaks the edge up
- lda light_line
- and #$0001
- beq +
- lda light_hw
- sec
- sbc #LIGHT_RING
- bmi @dark
- sta light_hw
+ bpl +
+ jmp @black
 +
+ sta light_vm
  lda light_line
  and #$001F
  phx
@@ -279,61 +282,112 @@ LightBuild:
  and #$00FF
  plx
  clc
- adc light_hw
- sta light_hw            ; half width
- lda light_cx
+ adc light_vm
+ jsr LightSpan
+ sta.l CLOUD_TBL,x
+ lda light_hw            ; inner circle -> WH2/WH3
+ cmp #LIGHT_RI+1
+ bcs @noinner
+ phx
+ tax
+ lda.l LightHWi,x
+ and #$00FF
+ plx
  sec
- sbc light_hw
- bpl +
- lda #0
-+
- cmp #256
- bcs @dark
- sta light_l                  ; left
- lda light_cx
+ sbc light_fl
+ bmi @noinner
+ sta light_vm
+ lda light_line
  clc
- adc light_hw
- bmi @dark
- cmp #256
- bcc +
- lda #255
-+
- xba
- ora light_l
- bra @put
-@dark:
- lda #$00FF              ; left 255, right 0: empty window
-@put:
- sta.l LIGHT_TBL,x
+ adc #11
+ and #$001F
+ phx
+ tax
+ lda.l LightRim,x
+ and #$00FF
+ plx
+ clc
+ adc light_vm
+ jsr LightSpan
+ bra @inner
+@noinner:
+ lda #$00FF
+@inner:
+ sta.l CLOUD_TBL+2,x
+ bra @next
+@black:
+ lda #$00FF              ; left 255, right 0: empty windows
+ sta.l CLOUD_TBL,x
+ sta.l CLOUD_TBL+2,x
+@next:
+ inx
+ inx
  inx
  inx
  inc light_line
  lda light_line
  cmp #224
- bne @line
+ beq +
+ jmp @line
++
  A8
  lda #0
- sta.l LIGHT_TBL,x
+ sta.l CLOUD_TBL,x
  A16
  lda light_buf
  clc
- adc #LIGHT_TBL & $FFFF
+ adc #CLOUD_TBL & $FFFF
  sta light_ptr
  plx
  pla
  plp
  rtl
 
+; A = half width (>= 0) -> A = right << 8 | left around light_cx, clipped to
+; the screen, or $00FF (empty) when off screen. 16-bit; uses light_vm, light_l.
+LightSpan:
+ sta light_vm
+ lda light_cx
+ sec
+ sbc light_vm
+ bpl +
+ lda #0
++
+ cmp #256
+ bcs @off
+ sta light_l
+ lda light_cx
+ clc
+ adc light_vm
+ bmi @off
+ cmp #256
+ bcc +
+ lda #255
++
+ xba
+ ora light_l
+ rts
+@off:
+ lda #$00FF
+ rts
+
 LightFlick:
  .db 0, 1, 0, 0, 2, 1, 0, 1
-LightRim:                  ; per-line rim jitter (px), 32 lines, no short period
- .db 2, 3, 1, 0, 2, 4, 3, 1, 1, 2, 0, 3, 4, 2, 1, 3
- .db 0, 1, 3, 2, 4, 1, 0, 2, 3, 1, 2, 4, 0, 3, 2, 1
-LightHW:
- .db 60, 60, 60, 60, 60, 60, 60, 60, 59, 59, 59, 59, 59, 59, 58, 58
- .db 58, 58, 57, 57, 57, 56, 56, 55, 55, 55, 54, 54, 53, 53, 52, 51
- .db 51, 50, 49, 49, 48, 47, 46, 46, 45, 44, 43, 42, 41, 40, 39, 37
- .db 36, 35, 33, 32, 30, 28, 26, 24, 22, 19, 15, 11, 0
+LightRim:                  ; per-line edge jitter (px), 32 lines, no short period
+ .db 1, 2, 1, 0, 1, 2, 2, 1, 0, 1, 0, 2, 2, 1, 0, 2
+ .db 0, 1, 2, 1, 2, 0, 0, 1, 2, 1, 1, 2, 0, 2, 1, 0
+LightHWo:                  ; outer circle half widths by |dy| (r = LIGHT_RO)
+ .db 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 83, 83, 83, 83, 83, 83
+ .db 82, 82, 82, 82, 82, 81, 81, 81, 80, 80, 80, 80, 79, 79, 78, 78
+ .db 78, 77, 77, 76, 76, 75, 75, 74, 74, 73, 73, 72, 72, 71, 70, 70
+ .db 69, 68, 67, 67, 66, 65, 64, 63, 63, 62, 61, 60, 59, 58, 57, 56
+ .db 54, 53, 52, 51, 49, 48, 46, 45, 43, 42, 40, 38, 36, 34, 31, 29
+ .db 26, 22, 18, 13, 0
+LightHWi:                  ; inner circle (r = LIGHT_RI)
+ .db 56, 56, 56, 56, 56, 56, 56, 56, 55, 55, 55, 55, 55, 54, 54, 54
+ .db 54, 53, 53, 53, 52, 52, 51, 51, 51, 50, 50, 49, 48, 48, 47, 47
+ .db 46, 45, 44, 44, 43, 42, 41, 40, 39, 38, 37, 36, 35, 33, 32, 30
+ .db 29, 27, 25, 23, 21, 18, 15, 11, 0
 
 ; ---------------------------------------------------------------------------
 ; Cloud shadows (map flag 'clouds'): four soft-edged cloud shapes anchored in
