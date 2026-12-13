@@ -311,8 +311,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   islet_c and pond_d placed, tapered islet sides with fallen blocks, crazed salt crust, kelp variants.
 - Motion: drifting cloud shadows on the Flats and the pilgrim road (map flag `clouds`, field/light.asm CloudBuild).
 - Wreck Hollow's 45-degree inner walls now have slanted cliff faces (no more 16-px teeth or blocky shadows); east-facing
-  island edges get a 4-px shaded side wall. Seabed tileset is at 1024 tiles (face variants @1 kept for '' and '_r' only).
-- Still open from flats-r1: 2:1 and 1:2 slope pieces, a real cliff down the west isle's east edge (still only a low side wall), stamps from
+  island edges get a 4-px shaded side wall. The west isle's east edge below the cave is now a row of buttresses with
+  slanted faces (varied run lengths, ch2.py after tidy()). Seabed tileset is at 1024 tiles (face variants @1 kept for '' and '_r' only).
+- Still open from flats-r1: 2:1 and 1:2 slope pieces, stamps from
   reusable pieces, region tile streaming, gulls and other sprite motion.
 - Parallel branches: gfx-backdrops (battle backdrops).
 - Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space

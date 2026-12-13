@@ -133,6 +133,7 @@ def cond(tokens, where):
 
 # terrain joins: a terrain treats these legend names as 'same' when auto-tiling
 JOINS = {
+    'isle': {'isle', 'isle_b'},
     'water': {'water', 'sea', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h'},
     'sea': {'sea', 'water', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h',
             'pier', 'pier_h'},

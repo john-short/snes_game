@@ -131,6 +131,20 @@ def flats():
     shape(m, 'mud_flat', lambda x, y: ((x - 39) / 9.5) ** 2 + ((y - 50) / 11.5) ** 2, nz2, 0.4)
     m.rect(36, 36, 6, 6, 'mud_flat')                     # the gap in the north rim
     tidy(m, 'isle')
+    # the reef wall's east edge below the cave: buttresses whose faces run down-left
+    # at 45 degrees (slanted faces, mapc.diagonal_faces), each stepping back out;
+    # after tidy(), which would trim the top step of each run
+    edges, runs = [], [4, 7, 5, 6, 4, 7, 5]
+    for k, n in enumerate(runs):                         # buttresses of varied length and set-back
+        top = 4 + n + (k % 2)
+        edges += [top - i for i in range(n)]
+    for y in range(22, 56):
+        e = edges[min(y - 22, len(edges) - 1)]
+        for x in range(0, 13):
+            if x < e:
+                m.set(x, y, 'isle')
+            elif m.get(x, y) == 'isle':
+                m.set(x, y, 'mud')
     m.rect(cx - 2, 0, 5, cy, 'isle')                     # solid rock around the cave mouth
     m.set(cx, cy - 2, 'cave_mouth2'); m.set(cx, cy - 1, 'cave_mouth')
     m.rect(cx - 1, cy, 3, 2, 'mud_flat')
@@ -176,7 +190,7 @@ def flats():
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
     for nm, (x, y) in (('salt_a', (27, 9)), ('salt_b', (14, 21)), ('salt_a', (47, 28)), ('salt_b', (57, 47)),
-                       ('wetp_a', (19, 34)), ('wetp_b', (9, 30)), ('wetp_a', (24, 52)), ('wetp_b', (35, 33))):
+                       ('wetp_a', (19, 34)), ('wetp_b', (13, 30)), ('wetp_a', (24, 52)), ('wetp_b', (35, 33))):
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, even(x - w // 2), even(y - h // 2))     # even cells: the 32-px ground lines up
     for nm, (x, y) in (('pond_a', (16, 31)), ('pond_b', (32, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
@@ -199,7 +213,7 @@ def flats():
     pic(m, 'buoy', 30, 15)                               # beside the trail: the dead lantern buoy
 
     # ---- dressing: kelp beds (fights), coral and rock on the open mud ----
-    for (x, y, w, h) in ((14, 26, 6, 3), (30, 31, 6, 3), (52, 33, 5, 3), (18, 48, 5, 3), (8, 34, 3, 5)):
+    for (x, y, w, h) in ((14, 26, 6, 3), (30, 31, 6, 3), (52, 33, 5, 3), (18, 48, 5, 3), (11, 34, 3, 5)):
         # a bed thins out from its middle (no visible rows)
         for yy in range(y - 1, y + h + 1):
             for xx in range(x - 1, x + w + 1):
