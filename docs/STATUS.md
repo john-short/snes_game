@@ -380,6 +380,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - True 2:1 and 1:2 trail runs (`slope_run`, 8 edge cells, mirrored for the other directions); stamps snap to the
   64-px mud grid; pond_a and the wet-sand stamps dropped from the Flats (wet-sand cells mixed palettes and showed as
   grey boxes). Seabed 938/1024 tiles.
+- Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
+  flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
+  Abbey tileset 904/1024. Cloister, nave, crypt still to do.
 - Art review r4 Flats fixes: Mawline banks are two independent polylines of straight runs and 1:2 drifts with their
   own edge cells (mapkit.river, trench_s1*); the south trail leg is a gentle S of 1:2 runs; kelp beds thin out into
   lone off-centre tufts (kelp_d/e/f); the islet_a chest sits at the foot. mapc has optional s2out/s1out/dhout corner

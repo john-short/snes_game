@@ -68,6 +68,10 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    `dhout_a`/`dhout_b` (a 45-degree run meeting a straight edge); a terrain that supplies those keys in its quadrant
    dict gets them, others draw `outer` as before. When it supplies one, the edge quadrants beside that corner become
    `<case>_h` / `<case>_v` (fallback hedge/vedge) and the neighbours' matching inner steps `dinner`.
+   **Ground patterns:** a tileset may set `ts.patterns = {key: {'w', 'h', 'names', 'members'}}` (saved in its json);
+   mapc then swaps every ground cell whose name is in `members`, including the ground it resolves under an overlay,
+   for `names[(y % h) * w + x % w]`, so a big seamless texture (ts_abbey `flag64_tex`, 64 px) runs on under props
+   and maps keep writing the old names. Stamps on such ground go on the pattern grid (ch3 `place`).
    **Mirroring for free:** a cell named `<metatile>~h` is that metatile mirrored left-right (mapc `add_mirrored`:
    new metatile entries, no tiles); `mapkit.pic(..., flip=True)` stamps a mirrored picture. Mirrored stamps don't
    continue a non-symmetric ground texture, so use them where the ground is plain.
