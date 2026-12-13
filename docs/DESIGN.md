@@ -34,7 +34,7 @@ Target length: 8–15 hours for a first playthrough.
 | Name | Role | Battle style |
 |------|------|-------------|
 | **Mira Tolle** (17) | Keeper's daughter, protagonist | Sword + Lantern Arts (light/heal) |
-| **Osk Varr** (30s) | Salvage diver, gruff, kind | Harpoon, high HP, "Undertow" physical Arts |
+| **Osk Varr** (30s) | Wolf-folk salvage diver, gruff, kind | Harpoon, high HP, "Undertow" physical Arts |
 | **Pell Quine** (15) | Runaway Academy student | Weak body, elemental Arts (fire/frost/storm) |
 | **Tamsin Hale** (28) | Admiralty officer who defects | Fast, flintlock + support Arts (buff/debuff) |
 
@@ -43,6 +43,21 @@ world's starlight and has darkened the lanterns to starve it. He is half right: 
 Clock is failing, and its keeper-intelligence, **the Warden**, has begun drawing on
 living light to sustain itself. Corvane's plan would stop the Clock, and with it
 every tide and season forever.
+
+**Osk and the Varrin.** Osk is one of the Varrin, the wolf-folk of the outer
+reefs: grey fur gone silver at the muzzle, one notched ear, amber eyes, a thick
+tail he wraps in a tarred oilskin sleeve when he dives. The Varrin live on stilt
+villages over the reef shallows and dive the wrecks for a living; they can hold
+their breath for minutes and smell weather a day out. Port Gallow folk hire them
+and don't trust them. With the sea gone, the Varrin reef-towns stand on dry
+coral, and Osk's clan has gone inland looking for work or blame. He takes Mira's
+coin to guide her to the Abbey because he needs it; he stays because the iron
+caps on the lanterns carry the same fouled-anchor stamp as the salvage his clan
+was paid to haul up and keep quiet about. His arc: from "not my sea, not my
+problem" to standing in front of his own elders and telling the truth about
+that salvage. In battle his ears flatten when he's hurt and his tail lashes on
+a critical hit. (Fur, ears, tail, muzzle and digitigrade legs must read in every
+form: field sprite, 32x32 battle frames and menu portrait.)
 
 Supporting cast: Hob Tolle (Mira's father), Aunt Rhee (innkeeper, Brindle),
 Archivist Solenne (Veil Academy), Captain Durrow (Port Gallow), the Tidewives
@@ -127,6 +142,14 @@ Archivist Solenne (Veil Academy), Captain Durrow (Port Gallow), the Tidewives
 ### Emulator for testing
 Snes9x (libretro core) driven headlessly from Python via ctypes. bsnes (libretro)
 is kept as a second, cycle-accurate reference for timing-sensitive checks.
+
+## 6b. Credits (hard rule)
+
+The credits roll and any title or brand screen say plainly that the game is
+entirely AI-generated, and credit Claude (Anthropic) first: design, story,
+programming, tools, art, music and sound were all made by Claude. No human is
+named anywhere in the ROM, the credits or the docs as an author or
+commissioner.
 
 ## 7. Milestones
 
