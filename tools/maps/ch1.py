@@ -479,9 +479,9 @@ def gull_cave():
     blob(m, rnd, 33, 24, 4, 3)
     carve(m, rnd, [(18, 11), (14, 18), (8, 22)])       # side passage to a chest
     blob(m, rnd, 8, 22, 3, 2)
-    blob(m, rnd, 19, 10, 2, 1, 'pool')
+    pic(m, 'pools_a', 17, 10)                     # painted tide pools (ts_cave stamps)
     m.hline(15, 9, 8, 'floor')                    # keep the pool's north shore walkable
-    blob(m, rnd, 31, 14, 1, 1, 'pool')
+    pic(m, 'pools_b', 29, 13)
     m.set(4, 3, 'ladder')
     cave_dress(m, rnd, (('pebbles', 16), ('shells', 10), ('driftwood', 5), ('stalagmite', 4), ('kelp', 6),
                         ('mussels', 6), ('bottle', 2)))
@@ -548,7 +548,7 @@ def gull_cave():
     carve(m, rnd, [(20, 4), (12, 10), (10, 18), (18, 22), (28, 20), (30, 12), (24, 8)])
     blob(m, rnd, 11, 14, 4, 4)
     blob(m, rnd, 29, 16, 4, 4)
-    blob(m, rnd, 11, 14, 2, 2, 'pool')
+    pic(m, 'pools_c', 8, 12)
     carve(m, rnd, [(18, 22), (19, 27)])
     blob(m, rnd, 19, 27, 3, 1)
     cave_dress(m, rnd, (('pebbles', 14), ('shells', 20), ('boulder', 5), ('kelp', 8), ('junk', 6),

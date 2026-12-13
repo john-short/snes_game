@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Canvas, hexcol, value_noise  # noqa: E402
 from tileset import Tileset, terrain_quadrants, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
 import artkit as K  # noqa: E402
+import stamps as S  # noqa: E402
 
 
 def P(i, s):
@@ -51,7 +52,7 @@ def palettes(variant):
         rock = _warm(rock, hue=0.25, mix=0.35, gain=1.12)
         floor = _warm(floor, hue=0.10, mix=0.6, gain=1.22)
         water = _warm(water, hue=0.48, mix=0.3, gain=1.15)
-        return rock, floor, water, misc, light
+        return _match_wf(rock, floor, water, misc, light)
     if variant == 'sea':
         rock = H('#06090c', '#0c1418', '#14222a', '#1e323a', '#2c4650', '#3e5c66', '#557880',
                  '#7096 98'.replace(' ', ''), '#9cbcb8', '#cfe6de', '#d8d0bc', '#a49c8a', '#2a3a34', '#3c5444', '#0a1014')
@@ -74,6 +75,16 @@ def palettes(variant):
                  '#d0b4ff', '#5c4c38', '#a08850', '#f0d878', '#fffbe0', '#3c6c8c', '#8c2a3a')
         light = H('#06060c', '#2a2a40', '#4a4a70', '#8080b0', '#c0c0e0', '#f0f0ff', '#8060c0',
                   '#b090f0', '#e0d0ff', '#20242c', '#40444c', '#70747c', '#000000', '#000000', '#000000')
+    return _match_wf(rock, floor, water, misc, light)
+
+
+def _match_wf(rock, floor, water, misc, light):
+    """Copy the four lightest floor shades into palette 3's floor slots (WF),
+    so floor drawn in the water palette (pool edges, painted pools) matches the
+    real floor exactly: no visible cell squares around a pool."""
+    water = list(water)
+    for wf, fl in zip((14, 12, 13, 15), (4, 5, 6, 7)):     # WF[0..3] <- FL[2..5]
+        water[wf] = floor[fl]
     return rock, floor, water, misc, light
 
 
@@ -249,8 +260,8 @@ def build_cave(name='cave', variant='sea', outdir=None):
             x, y = rr.randrange(15), rr.randrange(16)
             c.set(x, y, SHIM[rr.randrange(3)]); c.set(x + 1, y, SHIM[(rr.randrange(3))])
         return c
-    wfloor = floor.copy().replace({FL[1]: WF[0], FL[2]: WF[1], FL[3]: WF[2], FL[4]: WF[3], FL[5]: WF[3],
-                                   FL[0]: WF[0]})
+    wfloor = floor.copy().replace({FL[0]: WF[0], FL[1]: WF[0], FL[2]: WF[0], FL[3]: WF[1], FL[4]: WF[2],
+                                   FL[5]: WF[3]})
     pq = K.soft_quadrants(pool_tex(2), wfloor, depth=4, radius=5, soft=1.0, edge=W_RIM, edge2=W_SH1, seed=8)
     # a lighter shallow band inside the rim
     for case, cv in pq.items():
@@ -262,6 +273,16 @@ def build_cave(name='cave', variant='sea', outdir=None):
                     if near:
                         cv.px[y][x] = W_SH2 if (x + y) % 3 else SHIM[(x // 2) % 3]
     ts.add_terrain('pool', pq, attr=SOLID | WATER)
+    # painted tide pools (stamps.py): name -> (cells w, h, lobes, seed); the 'pool' terrain stays for
+    # the bridged hall, whose bridge tiles sit on it
+    wrim = wfloor.copy().replace({WF[3]: WF[2], WF[2]: WF[1]})
+    for nm, (cw, ch, lobes, sd) in {
+            'pools_a': (5, 3, [(2.5, 1.5, 2.1, 1.0), (1.5, 1.7, 1.0, 0.7)], 4),
+            'pools_b': (4, 3, [(2.0, 1.5, 1.6, 1.1)], 7),
+            'pools_c': (6, 5, [(3.0, 2.4, 2.5, 1.9), (4.3, 1.6, 1.2, 1.0), (1.8, 3.4, 1.2, 0.9)], 11)}.items():
+        cv, mask = S.water_stamp(cw, ch, lobes, sd, pool_tex(sd), wfloor, wrim, W_RIM, W_SH1, W_SH2,
+                                 sparkle=tuple(SHIM), rim_w=3.0, shallow_w=3.0)
+        ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.45), ground=cv)
     ts.add('deep', pool_tex(4), attr=SOLID | WATER)
     # rope bridge with posts and its shadow on the water
     deep = pool_tex(6)
