@@ -398,7 +398,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   (pattern `mirror`, mapc) so the 128x64 block no longer repeats exactly. Rubble lit toward the crest, second
   heap `fall_e2`, flipped placements. Belfry bells at different heights + roof fall; ossuary west-bay fall and
   bone clusters. Nave shaft moved to tools/art/shafts.py (two pieces, soft pool at the foot; the `shaft` map flag
-  is now unused). Open: garden/garth share one blob shape, drifts one shape, more furniture
+  is now unused).
+  r8 round: dark rooms split to tileset `abbey_dk` (crypt, ossuary, vault; TS bank 16 of 21) so the paving is a
+  128x96 block (mirrored columns dropped: they showed a seam). Rubble = lit stone bed + blocks, ragged S_OUT rim,
+  cast shadow only on the floor. Ossuary east bay buried by a collapse; belfry has a fallen fifth bell. Crypt
+  surface line adds the sub screen (BG1 on TS while flooded), so it lights floor and walls but not the void.
+  Open: belfry floor hole, garden/garth share one blob shape, drifts one shape, more furniture
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).

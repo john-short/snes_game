@@ -215,3 +215,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A colour-math light shaft is invisible over busy, high-contrast art (rubble, plank seams): the scriptorium shaft
   was there (diff of the frame with CGADSUB poked to 0 showed it) but read as nothing until it fell on plain floor.
   Land shafts on calm floor, and use `BRIGHT` in tools/art/shafts.py for dark floors (adds to SUN_R/G/B).
+- Pattern 'mirror' (hash-mirrored block columns) is seamless in the joints but the mirror axis reads as a seam
+  of symmetric stones (art-r8). Prefer a taller block; the abbey went to 128x96 after splitting the tileset.
+- To light only real floor with colour math, add the *sub screen* (CGWSEL bit 1, BG1 on TS) instead of a fixed
+  colour: the void is black, so it stays black, while a fixed-colour add turns it grey (crypt surface line).
