@@ -499,9 +499,10 @@ def voronoi_strip(y0, y1, ncells, seed, jitter=0.9, rows=None):
 
 def hash01(a, seed=0):
     """Deterministic pseudo-random 0..1 per integer id (array)."""
-    a = np.asarray(a, np.int64) * 2654435761 + seed * 40503
-    a ^= a >> 13
-    a = (a * 1274126177) & 0xFFFFFFFF
+    with np.errstate(over='ignore'):
+        a = np.asarray(a, np.int64) * 2654435761 + seed * 40503
+        a ^= a >> 13
+        a = (a * 1274126177) & 0xFFFFFFFF
     return (a % 10007) / 10007.0
 
 
