@@ -22,6 +22,13 @@ from pixel import Canvas  # noqa: E402
 
 SOLID, WATER, COUNTER, ENCOUNT, DOOR = 0x01, 0x02, 0x04, 0x08, 0x10
 CASES = ('full', 'inner', 'hedge', 'vedge', 'outer')
+# 45-degree cases (mapc picks them along diagonal staircases): dh/dv are the
+# hedge/vedge pieces cut by a slanted boundary that runs from the cell edge to
+# the cell centre, dout is the empty corner beyond it, dinner the straight-cut
+# concave step between two diagonal cells.
+DIAG_CASES = ('dh', 'dv', 'dout', 'dinner')
+# edge variants picked by position hash: '<case>@<n>'
+VAR_CASES = ('hedge', 'vedge', 'outer')
 
 
 class Tileset:
@@ -42,6 +49,52 @@ class Tileset:
         assert 1 <= idx <= 7
         cols = list(colors) + [(0, 0, 0)] * (16 - len(colors))
         self.palettes[idx] = cols[:16]
+
+    def unify(self, canvases, pal_idx):
+        """Make tiles that mix two sub-palettes legal: every 8x8 tile of the
+        canvases (dict or list) that uses more than one palette is redrawn in
+        palette pal_idx, which is built from the colours those tiles use
+        (merged to the 15 most distinct, by count). Lets a water edge carry
+        the real ground colours past its rim, so the band around a pool follows
+        the pool's shape instead of filling the square cell corner. Call it
+        once per palette with every canvas that needs it."""
+        cvs = list(canvases.values()) if isinstance(canvases, dict) else list(canvases)
+        gp = self.global_palette()
+        mixed, count = [], {}
+        for cv in cvs:
+            for ty in range(0, cv.h, 8):
+                for tx in range(0, cv.w, 8):
+                    px = [cv.px[y][x] for y in range(ty, ty + 8) for x in range(tx, tx + 8)]
+                    if len({v // 16 for v in px if v % 16}) > 1:
+                        mixed.append((cv, tx, ty))
+                        for v in px:
+                            if v % 16:
+                                count[gp[v]] = count.get(gp[v], 0) + 1
+        if not mixed:
+            return
+        cols = sorted(count, key=lambda c: -count[c])
+
+        def dist(a, b):
+            return sum((x - y) ** 2 for x, y in zip(a, b))
+        keep = []
+        for c in cols:                       # greedy: most used first, skip near-duplicates
+            if len(keep) < 15 and all(dist(c, k) > 120 for k in keep):
+                keep.append(c)
+        for c in cols:
+            if len(keep) < 15 and c not in keep:
+                keep.append(c)
+        self.palette(pal_idx, [(0, 0, 0)] + keep)
+        remap = {}
+        for v in range(1, 128):
+            if v % 16:
+                c = gp[v]
+                remap[v] = pal_idx * 16 + 1 + min(range(len(keep)), key=lambda i: dist(c, keep[i]))
+        for cv, tx, ty in mixed:
+            for y in range(ty, ty + 8):
+                for x in range(tx, tx + 8):
+                    v = cv.px[y][x]
+                    if v % 16:
+                        cv.px[y][x] = remap[v]
 
     def global_palette(self):
         pal = [(0, 0, 0)] * 128
@@ -145,7 +198,7 @@ class Tileset:
         where the terrain ends) over the ground of the surrounding cells
         (`base` when nothing surrounds them); pri = BG1 priority (over sprites)."""
         t = {'attr': attr}
-        for case in CASES:
+        for case in quadrants:
             t[case] = self._entries(quadrants[case], pri if upper else False)
         if upper:
             t['upper'] = True
@@ -158,8 +211,9 @@ class Tileset:
         else:
             self.metatiles[name] = [t['full'], [0, 0, 0, 0], attr]
         self.order.append((name, quadrants['full'], None))
-        for case in CASES[1:]:
-            self.order.append((f'{name}:{case}', quadrants[case], None))
+        for case in quadrants:
+            if case != 'full':
+                self.order.append((f'{name}:{case}', quadrants[case], None))
 
     def build(self, outdir):
         ntiles = len(self.chr) // 32
@@ -248,7 +302,7 @@ def terrain_quadrants(inner_tex, outer_tex, edge_col=None, edge2_col=None, depth
     Quadrant layout inside each returned 16x16 canvas: TL, TR, BL, BR pieces,
     each built for its own corner orientation."""
     out = {}
-    for case in CASES:
+    for case in CASES + DIAG_CASES:
         c = Canvas(16, 16)
         for qy in range(2):
             for qx in range(2):
@@ -286,6 +340,16 @@ def boundary_distance(case, lx, ly, depth, radius):
         if lx >= cx or ly >= cy:
             return min(lx - depth, ly - depth)
         return radius - math.hypot(cx - lx - 0.5, cy - ly - 0.5) + 0.5
+    if case == 'dh':      # slanted: from (0, depth) at the cell edge to the centre
+        b = depth + (8 - depth) * (lx + 0.5) / 8.0
+        return (ly + 0.5 - b) * 0.85
+    if case == 'dv':
+        b = depth + (8 - depth) * (ly + 0.5) / 8.0
+        return (lx + 0.5 - b) * 0.85
+    if case == 'dout':
+        return (lx + ly + 1 - 16) * 0.7
+    if case == 'dinner':
+        return (lx + ly + 1 - depth) * 0.7
     if case == 'inner':   # concave notch at the very corner
         r = depth + 0.0
         dist = math.hypot(lx + 0.5, ly + 0.5)

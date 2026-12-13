@@ -523,12 +523,12 @@ def build_village(outdir=None):
         ts.add(nm, g0, upper=f, upper_pri=False, base='grass')
 
     dirt = dirt_tex(4)
-    ts.add_terrain('path', K.soft_quadrants(dirt, g0, depth=2, radius=4, soft=2.5, edge=D_DK, seed=1))
+    ts.add_terrain('path', K.soft_quadrants(dirt, g0, depth=2, radius=4, soft=2.5, edge=D_DK, seed=1, variants=1))
     cob = cobble_tex(2)
-    ts.add_terrain('cobble', K.soft_quadrants(cob, dirt, depth=1, radius=3, soft=1.5, seed=2))
+    ts.add_terrain('cobble', K.soft_quadrants(cob, dirt, depth=1, radius=3, soft=1.5, seed=2, variants=1))
     JOIN_NOTE = None  # noqa: F841  (path and cobble join in mapc.JOINS)
     sand = sand_tex(2)
-    ts.add_terrain('sand', K.soft_quadrants(sand, g0, depth=2, radius=4, soft=3, edge=S_DK, seed=3))
+    ts.add_terrain('sand', K.soft_quadrants(sand, g0, depth=2, radius=4, soft=3, edge=S_DK, seed=3, variants=1))
     hill = hill_tex(5)
     ts.add_terrain('hill', terrain_quadrants(hill, g0, edge_col=G_OUT, edge2_col=D_MD, depth=2, radius=4))
     ts.add('hill_b', hill_tex(9))
@@ -785,7 +785,7 @@ def build_village(outdir=None):
     ts.add('tideline', tide)
     sea = sea_tex(3)
     foam_edge = None  # noqa: F841
-    sq = K.soft_quadrants(sea, wet, depth=3, radius=4, soft=1.0, edge=FOAM[0], edge2=FOAM[1], seed=5)
+    sq = K.soft_quadrants(sea, wet, depth=3, radius=4, soft=1.0, edge=FOAM[0], edge2=FOAM[1], seed=5, variants=1)
     # spread the foam colours along the edge in phase so they roll
     for case, cv in sq.items():
         for y in range(16):
@@ -794,7 +794,7 @@ def build_village(outdir=None):
                     cv.px[y][x] = FOAM[(x // 2 + y // 3 + (0 if cv.px[y][x] == FOAM[0] else 1)) % 3]
     ts.add_terrain('sea', sq, attr=SOLID | WATER)
     pool = pool_tex(2)
-    ts.add_terrain('pool', K.soft_quadrants(pool, wet, depth=3, radius=5, soft=1.0, edge=WET[0], edge2=SE_MID, seed=8),
+    ts.add_terrain('pool', K.soft_quadrants(pool, wet, depth=3, radius=5, soft=1.0, edge=WET[0], edge2=SE_MID, seed=8, variants=1),
                    attr=SOLID | WATER)
 
     # ---- harbour props (palette 7, overlays) ----

@@ -6,20 +6,31 @@ import math
 import random
 
 from pixel import Canvas, value_noise, BAYER4
-from tileset import CASES, boundary_distance
+from tileset import CASES, DIAG_CASES, VAR_CASES, boundary_distance
 
 
 def bayer(x, y):
     return (BAYER4[y % 4][x % 4] + 0.5) / 16.0
 
 
-def soft_quadrants(inner, outer, depth=3, radius=5, soft=2.0, edge=None, edge2=None, seed=0):
+def soft_quadrants(inner, outer, depth=3, radius=5, soft=2.0, edge=None, edge2=None, seed=0,
+                   variants=3, wobble=1.6, rim=None, rim_w=4.0, rim_out=None):
     """Auto-tile pieces like tileset.terrain_quadrants, but the boundary is
     wobbly (noise) and dithered over `soft` pixels instead of a hard line.
-    edge/edge2: optional colours drawn on the outermost terrain pixels."""
+    edge/edge2: optional colours drawn on the outermost terrain pixels.
+    Also makes the 45-degree cases and `variants`-1 extra versions of the
+    straight edges and corners (other noise, a bulge or a notch) that mapc
+    picks by position. rim: optional texture drawn just outside the terrain
+    (a wet band, a shadow) for rim_w pixels, so the band follows the
+    boundary's shape instead of filling the square cell corner; with rim_out
+    the band is solid and outlined in that colour (a rock ledge)."""
     out = {}
-    n = value_noise(16, 16, 4, seed + 7)
-    for case in CASES:
+    jobs = [(c, c, 0) for c in CASES + DIAG_CASES]
+    for v in range(1, variants):
+        jobs += [(f'{c}@{v}', c, v) for c in VAR_CASES]
+    for name, case, v in jobs:
+        n = value_noise(16, 16, 4, seed + 7 + v * 31)
+        bump = {1: 1, 2: -1}.get(v, 0)   # variant 1 bulges out, 2 notches in
         c = Canvas(16, 16)
         for qy in range(2):
             for qx in range(2):
@@ -29,11 +40,22 @@ def soft_quadrants(inner, outer, depth=3, radius=5, soft=2.0, edge=None, edge2=N
                         ly = y if qy == 0 else 7 - y
                         gx, gy = qx * 8 + x, qy * 8 + y
                         d = boundary_distance(case, lx, ly, depth, radius)
-                        d += (n[gy][gx] - 0.5) * 1.6
+                        d += (n[gy][gx] - 0.5) * wobble
+                        if bump:
+                            # a soft bump centred on the piece's free axis
+                            t = (lx if case == 'hedge' else ly if case == 'vedge' else (lx + ly) / 2)
+                            d += bump * 1.6 * max(0.0, 1 - abs(t - 3.5) / 3.5)
                         if d < 0:
-                            col = outer.px[gy][gx]
+                            if rim is not None and rim_out is not None and -rim_w - 1 < d <= -rim_w:
+                                col = rim_out
+                            elif rim is not None and rim_out is not None and d > -rim_w:
+                                col = rim.px[gy][gx]
+                            elif rim is not None and (d > -rim_w + 1 or (d > -rim_w and bayer(gx, gy) < rim_w + d)):
+                                col = rim.px[gy][gx]
+                            else:
+                                col = outer.px[gy][gx]
                         elif d < soft and bayer(gx, gy) > d / soft:
-                            col = outer.px[gy][gx]
+                            col = outer.px[gy][gx] if rim is None else rim.px[gy][gx]
                         elif edge is not None and d < soft + 1:
                             col = edge
                         elif edge2 is not None and d < soft + 2:
@@ -41,7 +63,7 @@ def soft_quadrants(inner, outer, depth=3, radius=5, soft=2.0, edge=None, edge2=N
                         else:
                             col = inner.px[gy][gx]
                         c.px[gy][gx] = col
-        out[case] = c
+        out[name] = c
     return out
 
 

@@ -8,7 +8,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, pic, door_of  # noqa: E402
+from mapkit import Map, pic, door_of, tileset_data  # noqa: E402
 from ch1 import interior  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
@@ -108,14 +108,8 @@ def flats():
                                       (x / (6.5 + 1.5 * nz2[y][0])) ** 2), nz, 0.5)
     # ---- Port Gallow's island (north-east) ----
     shape(m, 'isle', lambda x, y: ((x - 82) / 30) ** 2 + ((y + 6) / 18) ** 2, nz, 0.5)
-    # ---- islets ----
-    for (ix, iy, rx, ry) in ((24, 24, 4.5, 3.4), (47, 20, 3.6, 3), (13, 42, 3.6, 3.8), (59, 42, 4, 3.6),
-                             (61, 24, 3.2, 3.2)):
-        shape(m, 'isle', lambda x, y, ix=ix, iy=iy, rx=rx, ry=ry: ((x - ix) / rx) ** 2 + ((y - iy) / ry) ** 2,
-              nz, 0.6)
     # ---- Wreck Hollow (south): a ring of reef around the Halvard ----
-    ring = lambda x, y: (0 if 26 <= x <= 51 and y >= 37 else 9)    # noqa: E731
-    shape(m, 'isle', ring, nz, 0)
+    shape(m, 'isle', lambda x, y: ((x - 39) / 14.5) ** 2 + ((y - 54) / 18.5) ** 2, nz, 0.45)
     shape(m, 'mud_flat', lambda x, y: ((x - 39) / 9.5) ** 2 + ((y - 50) / 11.5) ** 2, nz2, 0.4)
     m.rect(36, 36, 6, 6, 'mud_flat')                     # the gap in the north rim
     tidy(m, 'isle')
@@ -128,14 +122,23 @@ def flats():
     for x in (gx - 1, gx + 1):                          # mooring posts either side of the steps
         m.set(x, gy, 'post')
     pic(m, 'hulk', wx - 2, wy - 4)
-    m.rect(30, 53, 18, 3, 'wet')
 
     # ---- the Mawline: the last deep water, a trench from Gallow's island south ----
     import math
+    # meander built from straight runs and 45-degree runs (one cell per row), so
+    # the auto-tiler draws the banks as clean diagonals; (rows, west step, east step)
+    runs = [(4, 0, 0), (3, 1, 1), (2, 1, 1), (2, 0, 0), (4, -1, -1), (5, 0, 0), (3, 1, 1), (2, 0, 0),
+            (2, 1, 0), (3, -1, 0), (4, 0, 0), (3, -1, -1), (2, 0, 1), (5, 0, 0), (3, 1, 1), (4, 0, 0)]
+    offs, a, b = [], 0, 0
+    for n, da, db in runs:
+        for _ in range(n):
+            a += da; b += db
+            offs.append((a, b))
+    a30, b30 = offs[MAWLINE_Y - 8]
     for y in range(8, 56):
-        wob = 1.2 * math.sin(y * 0.23) + 0.8 * math.sin(y * 0.61 + 1)
-        x0 = int(round(MAWLINE_X[0] + wob * 0.6 - (1 if nz2[y][70] > 0.6 else 0)))
-        x1 = int(round(MAWLINE_X[-1] + wob * 0.6 + (1 if nz2[y][75] > 0.55 else 0)))
+        oa, ob = offs[min(y - 8, len(offs) - 1)]
+        x0 = MAWLINE_X[0] + oa - a30
+        x1 = MAWLINE_X[-1] + ob - b30
         for x in range(x0, x1 + 1):
             if m.get(x, y) != 'isle' or y > 12:
                 m.set(x, y, 'trench')
@@ -148,34 +151,26 @@ def flats():
     m.set(71, 52, 'stepstone'); m.set(72, 47, 'stepstone')
     m.set(MAWLINE_X[0] - 2, MAWLINE_Y - 1, 'mcairn')          # marks the crossing
     m.reach_open = [(x, MAWLINE_Y) for x in MAWLINE_X]          # opened by f_mawline
-    for y in range(8, 56):                               # wet sand along both banks
-        for x in range(62, 80):
-            if m.get(x, y) in MUDS and any(m.get(x + d, y) == 'trench' for d in (-2, -1, 1, 2)):
-                m.set(x, y, 'wet')
-
     # ---- tide pools, salt pans, wet sand ----
-    for (x, y, rx, ry) in ((16, 31, 3.5, 2.5), (32, 28, 4.5, 3), (54, 31, 3.5, 2.5), (20, 50, 3.5, 2.8),
-                           (63, 50, 3, 2.5), (44, 8, 3.5, 2.5), (33, 45, 2.5, 2), (45, 50, 2.5, 2)):
-        # each pool is a main basin plus two smaller offset lobes, so the
-        # outline is lopsided instead of a quantised ellipse (a 'plus' sign)
-        lobes = [(x, y, rx, ry)]
-        for _ in range(2):
-            a = rnd.random() * 6.283
-            lobes.append((x + math.cos(a) * rx * 0.8, y + math.sin(a) * ry * 0.8,
-                          rx * rnd.uniform(0.45, 0.7), ry * rnd.uniform(0.5, 0.75)))
-        shape(m, 'pool', lambda xx, yy, L=lobes: min(((xx - a) / b) ** 2 + ((yy - c) / d) ** 2 for a, c, b, d in L),
-              nz2, 0.6, keep=('isle', 'trench', 'trail', 'cave_mouth', 'steps'))
-    for (x, y, rx, ry) in ((27, 9, 4, 2.5), (14, 21, 2.5, 2), (42, 27, 3, 2.5), (57, 47, 2.5, 2)):
-        shape(m, 'salt', lambda xx, yy, x=x, y=y, rx=rx, ry=ry: ((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2,
-              nz, 0.7, keep=('isle', 'pool', 'trench'))
-    for (x, y, rx, ry) in ((19, 33, 5, 2.5), (35, 32, 4, 2), (24, 52, 4, 2.5), (9, 30, 2.5, 4)):
-        shape(m, 'wet', lambda xx, yy, x=x, y=y, rx=rx, ry=ry: ((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2,
-              nz, 0.7, keep=('isle', 'pool', 'trench'))
-    tidy(m, 'pool', passes=2)
+    # ---- painted stamps: rock islets and tide pools (tools/art/stamps.py) ----
+    for nm, (x, y) in (('islet_a', (24, 24)), ('islet_b', (47, 20)), ('islet_b', (13, 42)), ('islet_a', (59, 42)),
+                       ('islet_b', (61, 24))):
+        w, h = tileset_data('seabed')['pictures'][nm]
+        pic(m, nm, x - w // 2, y - h // 2)
+    for nm, (x, y) in (('salt_a', (27, 9)), ('salt_b', (14, 21)), ('salt_a', (42, 27)), ('salt_b', (57, 47)),
+                       ('wetp_a', (19, 34)), ('wetp_b', (9, 30)), ('wetp_a', (24, 52)), ('wetp_b', (35, 33))):
+        w, h = tileset_data('seabed')['pictures'][nm]
+        pic(m, nm, x - w // 2, y - h // 2)
+    for nm, (x, y) in (('pond_a', (16, 31)), ('pond_b', (32, 28)), ('pond_a', (54, 31)), ('pond_b', (20, 50)),
+                       ('pond_b', (63, 50)), ('pond_a', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
+        w, h = tileset_data('seabed')['pictures'][nm]
+        pic(m, nm, x - w // 2, y - h // 2)
 
     # ---- the trail: cave mouth -> Gallow steps, branching south to the hollow ----
-    m.path([(cx, cy + 1), (cx, 17), (36, 17), (36, 14), (gx, 14), (gx, gy)], 'trail', 2)
-    m.path([(38, 17), (38, 36)], 'trail', 2)
+    TR = MUDS + ('wet', 'salt', 'kelp')
+    m.curve([(cx, cy + 1), (cx + 1, 17), (16, 19), (26, 18), (37, 16.5), (46, 14), (55, 14.5), (gx, gy + 1)],
+            'trail', 2.1, on=TR)
+    m.curve([(37, 17), (39, 23), (37.5, 30), (38.5, 36)], 'trail', 2.1, on=TR)
 
     # ---- landmarks ----
     pic(m, 'whale', 24, 34)
@@ -185,9 +180,11 @@ def flats():
 
     # ---- dressing: kelp beds (fights), coral and rock on the open mud ----
     for (x, y, w, h) in ((14, 26, 6, 3), (30, 31, 6, 3), (52, 33, 5, 3), (18, 48, 5, 3), (8, 34, 3, 5)):
-        for yy in range(y, y + h):
-            for xx in range(x, x + w):
-                if m.get(xx, yy) in MUDS and rnd.random() < 0.6:
+        # a bed thins out from its middle (no visible rows)
+        for yy in range(y - 1, y + h + 1):
+            for xx in range(x - 1, x + w + 1):
+                d = ((xx - x - w / 2 + 0.5) / (w / 2 + 0.5)) ** 2 + ((yy - y - h / 2 + 0.5) / (h / 2 + 0.5)) ** 2
+                if m.get(xx, yy) in MUDS and rnd.random() < 0.85 - 0.7 * d:
                     m.set(xx, yy, 'kelp')
     scatter(m, rnd, ('coral', 'staghorn', 'seafan', 'anemone'), 30, 6, 4, 60, 32)
     scatter(m, rnd, ('boulder', 'spire', 'boulder'), 14, 6, 4, 62, 34)

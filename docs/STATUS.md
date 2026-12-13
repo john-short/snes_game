@@ -218,6 +218,15 @@ that reviewers should look at. It is a work in progress, not a final report.
   Queen's mast stump; enemies face the camera (m8); the inn has no quieter
   arrangement (m6, done after: `inn` song); play_ch2 still grinds before the Halvard (m5).
 
+## Graphics round 2 (in progress)
+Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
+- Done: the map tool's 45-degree pieces, edge variants, shape-following rims and mixed-palette edge tiles; pixel-level
+  terrain stamps (stamps.py); the Dry Flats redrawn with them (ponds, cliffed islets, soft patches, ledged cliffs, a
+  curved trail, diagonal Mawline banks, an organic Wreck Hollow). See PIPELINES.md "Organic shapes".
+- Next: pilgrim road (own tileset), Brindle harbour, Gull Cave, abbey court, archive floors; set pieces; motion; effects.
+- Parallel branches: gfx-backdrops (battle backdrops), gfx-fixes (save wrap, lantern void, wreck holes).
+- Known: the flats tileset is at about 1010 of 1024 tiles; the Flats trail still steps every few cells.
+
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic.
 - Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
