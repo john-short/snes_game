@@ -45,7 +45,9 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 - `brr.py`: BRR encoder and decoder. The decoder is bit-exact (it mirrors the hardware DSP), and the encoder searches every filter and shift against it.
 - `audio/synth.py`: every instrument is synthesised from maths. `wave()` builds an attack and a seamless loop in one
   additive pass (detuned components beat for movement; treble pre-emphasis offsets the DSP's Gaussian dulling);
-  `oneshot()` makes a decaying pitched sample ring on a cross-faded tail loop (flag `ring`). Instruments: piano,
+  `oneshot()` makes a decaying pitched sample ring on a cross-faded tail loop (flag `ring`). `pluck()` builds
+  harp, guitar and pizz additively (pluck-position harmonics, higher ones decaying faster, body resonances), so
+  the fundamental leads and the tail darkens; plucks cap the pre-emphasis at about +4 dB (review r2 M2). Instruments: piano,
   strings, flute, bass, harp, bell, square, choir, brass, organ, kick, snare, hihat, openhat, tom, pizz, timpani,
   reed, guitar, cello, pad, marimba, horn, fiddle, whistle, musicbox, woodblock, shaker, accordion.
   `Instrument(maxlen=)` cuts after decimation (it used to cut before, which halved every one-shot: review C2).
@@ -56,7 +58,8 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   and writes `audio.inc` with `SONG_<NAME>` (1-based, by file name order) and `SFX_<NAME>`.
 - Listen: `python3 tools/emu/emu.py build/lantern.sfc --frames N --wav out.wav` captures the emulator's audio.
 - `audio/song_report.py`: renders songs and measures level, peak, brightness (centroid, % above 3 kHz), stereo
-  width and holes (`dips`); `--spec DIR` writes spectrograms, `--audition` renders every instrument at C3-C6
+  width, holes (`dips`), loudness range (`lra`, under ~3 dB = no dynamics) and hard-step clicks per minute
+  (`clk all/big`, drum and bright attacks excluded); `--spec DIR` writes spectrograms, `--audition` renders every instrument at C3-C6
   (attack, ring, centroid per note), `--sfx` renders every SFX. soundbank.py adds two dev songs for this,
   `sfxdemo` and `audition` (battle slot; not used by the game).
 - `emu/check_battle_audio.py`: field song -> real battle with SFX -> field, from play_ch3's end state; checks the

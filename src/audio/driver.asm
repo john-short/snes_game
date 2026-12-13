@@ -788,20 +788,20 @@ FadeTick:
  call StopMusic
  ret
 
+; KOFF is written once, without the bits being keyed on this tick: writing them and
+; clearing them a moment later let the DSP sometimes catch the KOFF (review r2 M1).
 FlushKeys:
  mov a,koff_mask
- beq @nokoff
- mov $f2,#KOFF
- mov $f3,a
-@nokoff:
- mov a,kon_mask
+ or a,kon_mask
  beq @nokon
+ mov a,kon_mask
  eor a,#$ff
  and a,koff_mask
  mov $f2,#KOFF
  mov $f3,a
- mov $f2,#KON
  mov a,kon_mask
+ beq @nokon
+ mov $f2,#KON
  mov $f3,a
 @nokon:
  mov koff_mask,#0
@@ -875,6 +875,41 @@ ProcessChannel:
 @nogate:
  dec ch_timer+x
  beq @events
+ ; One tick before the next event: if a note is sounding (q8 or a ringing
+ ; instrument) and the next event is a new note, key it off now, so the release
+ ; has a tick to fall before KON restarts the envelope. A KON on a voice still at
+ ; full level is a hard step: a click on every legato change (audio review r2 M1).
+ mov a,ch_timer+x
+ cmp a,#1
+ bne @r
+ mov a,ch_flags+x
+ and a,#F_NOTE | F_RING     ; a ringing instrument still sounds after a rest
+ beq @r
+ mov a,ch_ptr_lo+x
+ mov tmp0,a
+ mov a,ch_ptr_hi+x
+ mov tmp0+1,a
+ mov y,#0
+@peek:
+ mov a,[tmp0]+y
+ beq @r                ; end of track
+ cmp a,#$80
+ bcs @peeked
+ inc y                 ; a duration byte: the note follows it
+ bra @peek
+@peeked:
+ cmp a,#$f3            ; hold/unhold (no operand: long notes are note + ties)
+ beq @skip
+ cmp a,#$f4
+ beq @skip
+ cmp a,#$e0
+ bcs @r                ; rest, tie or another command: leave it
+ call ForceKeyOff
+ bra @r
+@skip:
+ inc y
+ bra @peek
+@r:
  ret
 @events:
  mov a,ch_ptr_lo+x

@@ -93,6 +93,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - The driver's ARAM constants live in two places: `driver.asm` and `soundbank.py`. Change both.
 - Sustained parts need `q8`. The default `q7` keys off at 7/8 of every note: whole-note pads went silent
   12 % of the time (review M1). `song_report.py` lists such holes as `dips`.
+- But q8 (and `ring` instruments) mean the voice is still at full level when the next note keys on, and KON
+  resets the envelope instantly: a click. The driver keys off one tick early when the next event is a note. Its
+  look-ahead skips duration bytes and `$F3`/`$F4` (long notes are note + ties with hold/unhold): without that,
+  whole notes still clicked. Other commands before a note (volume, instrument) defeat the look-ahead, so put
+  them after a rest where you can. `song_report.py` `clk` should stay near 0.
 - SFX borrow the voices in the song's `#sfxvoices` (default: two unused channels, else 7 and 8). In a song that
   uses all eight channels, name two that can drop out for a moment, never the melody (boss: 6 and 8).
 - Any change to audio timing (song length, driver work per command) shifts frame timing, so the RNG stream and
