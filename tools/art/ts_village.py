@@ -25,6 +25,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Canvas, hexcol, value_noise  # noqa: E402
 from tileset import Tileset, terrain_quadrants, template_quadrants, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
 import artkit as K  # noqa: E402
+import stamps as S  # noqa: E402
 
 
 def P(i, s):
@@ -227,7 +228,7 @@ def wet_tex(seed, ripples=True):
 
 
 def pool_tex(seed):
-    c = K.tex(16, 16, [SE_MID, POOL_SKY, POOL_SKY, POOL_SKY], scale=8, seed=seed, contrast=0.7)
+    c = K.tex(16, 16, [SE_DEEP, SE_MID, SE_MID, WAVE[0]], scale=8, seed=seed, contrast=0.8)
     r = random.Random(seed)
     for _ in range(5):
         x, y = r.randrange(16), r.randrange(16)
@@ -495,7 +496,8 @@ def build_village(outdir=None):
     ts.add('grass', g0)
     gvars = [g0]
     for i, sd in enumerate((7, 13, 21)):
-        g = grass_tex(sd)
+        # flips of the base: same brightness (no light/dark macro checker) and free tiles
+        g = [g0.flip_h(), g0.flip_v(), g0.flip_h().flip_v()][i]
         gvars.append(g)
         ts.add('grass_' + 'bcd'[i], g)
     ts.add('tuft_a', tuft(gvars[1], 3))
@@ -523,12 +525,12 @@ def build_village(outdir=None):
         ts.add(nm, g0, upper=f, upper_pri=False, base='grass')
 
     dirt = dirt_tex(4)
-    ts.add_terrain('path', K.soft_quadrants(dirt, g0, depth=2, radius=4, soft=2.5, edge=D_DK, seed=1))
+    ts.add_terrain('path', K.soft_quadrants(dirt, g0, depth=2, radius=4, soft=2.5, edge=D_DK, seed=1, variants=1))
     cob = cobble_tex(2)
-    ts.add_terrain('cobble', K.soft_quadrants(cob, dirt, depth=1, radius=3, soft=1.5, seed=2))
+    ts.add_terrain('cobble', K.soft_quadrants(cob, dirt, depth=1, radius=3, soft=1.5, seed=2, variants=1))
     JOIN_NOTE = None  # noqa: F841  (path and cobble join in mapc.JOINS)
     sand = sand_tex(2)
-    ts.add_terrain('sand', K.soft_quadrants(sand, g0, depth=2, radius=4, soft=3, edge=S_DK, seed=3))
+    ts.add_terrain('sand', K.soft_quadrants(sand, g0, depth=2, radius=4, soft=3, edge=S_DK, seed=3, variants=1))
     hill = hill_tex(5)
     ts.add_terrain('hill', terrain_quadrants(hill, g0, edge_col=G_OUT, edge2_col=D_MD, depth=2, radius=4))
     ts.add('hill_b', hill_tex(9))
@@ -785,7 +787,7 @@ def build_village(outdir=None):
     ts.add('tideline', tide)
     sea = sea_tex(3)
     foam_edge = None  # noqa: F841
-    sq = K.soft_quadrants(sea, wet, depth=3, radius=4, soft=1.0, edge=FOAM[0], edge2=FOAM[1], seed=5)
+    sq = K.soft_quadrants(sea, wet, depth=3, radius=4, soft=1.0, edge=FOAM[0], edge2=FOAM[1], seed=5, variants=1)
     # spread the foam colours along the edge in phase so they roll
     for case, cv in sq.items():
         for y in range(16):
@@ -794,8 +796,15 @@ def build_village(outdir=None):
                     cv.px[y][x] = FOAM[(x // 2 + y // 3 + (0 if cv.px[y][x] == FOAM[0] else 1)) % 3]
     ts.add_terrain('sea', sq, attr=SOLID | WATER)
     pool = pool_tex(2)
-    ts.add_terrain('pool', K.soft_quadrants(pool, wet, depth=3, radius=5, soft=1.0, edge=WET[0], edge2=SE_MID, seed=8),
-                   attr=SOLID | WATER)
+    wrim = wet.copy().replace({WET[2]: WET[1], WET[1]: WET[0]})
+    # harbour tide pools: painted stamps (tools/art/stamps.py), name -> (cells w, h, lobes, seed)
+    for nm, (cw, ch, lobes, sd) in {
+            'tpool_a': (3, 2, [(1.5, 1.0, 1.25, 0.75)], 3),
+            'tpool_b': (4, 3, [(2.0, 1.5, 1.6, 1.0), (2.8, 1.1, 0.9, 0.7)], 5),
+            'tpool_c': (5, 3, [(2.5, 1.5, 2.2, 1.0), (1.6, 1.8, 1.1, 0.8)], 9)}.items():
+        cv, mask = S.water_stamp(cw, ch, lobes, sd, pool, wet, wrim, SE_OUT, POOL_SKY, WAVE[0], sparkle=(POOL_HI,),
+                                 rim_w=3.0, shallow_w=3.0)
+        ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.45), ground=cv)
 
     # ---- harbour props (palette 7, overlays) ----
     def obj(nm, draw, base='wet', attr=SOLID):

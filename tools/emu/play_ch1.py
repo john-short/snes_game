@@ -139,7 +139,7 @@ def step(dn, *a, **k):
     if d.r8('spc_song') in FIGHT_SONGS:
         battle()
         # retreat to heal: HP, or LP for Mend (the field copy in chars+10; b_lp is the battle's)
-        if CAREFUL[0] and (low(65 if n.map_name().startswith('gull') else 45) or d.r16('b_lp', 0) < 4
+        if CAREFUL[0] and (low(72 if n.map_name().startswith('gull') else 45) or d.r16('b_lp', 0) < 4
                            or d.r16('chars', 10) < 4):
             raise Retreat()
     return r
@@ -164,7 +164,7 @@ def go(x, y, tries=10, careful=False):
             return True
         if d.r8('spc_song') in FIGHT_SONGS:
             battle()
-        if careful and stats['battles'] > b0 and low(60 if n.map_name().startswith('gull') else 45):
+        if careful and stats['battles'] > b0 and low(72 if n.map_name().startswith('gull') else 45):
             return False
         if stats['battles'] > b0:
             continue
@@ -232,7 +232,7 @@ lane = [(x, 28) for x in range(22, 31) if not g[28][x]]
 a, b = lane[0], lane[-1]
 print('grinding between', a, b)
 t0 = time.time()
-while lv() < 4 and time.time() - t0 < 1500:   # lv 3 left gull_1 down to luck
+while lv() < 4 and time.time() - t0 < 1500:
     go(*a, careful=True) and go(*b, careful=True)
     if low():
         rest_at_inn()
@@ -258,10 +258,10 @@ snap('gull 1')
 g1 = n.grid('gull_1')
 t0 = time.time()
 while lv() < 4 and time.time() - t0 < 1500:
-    # check HP between legs: RNG drifts with any timing change (audio included),
-    # and two fights in one lap at low HP lost the run once
+    # RNG drifts with any timing change (audio included): heal whenever a careful
+    # go() gave up after a costly fight, not only at the end of a full lap
     lap = go(15, 9, careful=True) and go(24, 12, careful=True) and go(15, 9, careful=True)
-    if not lap or low():                   # a careful go() gave up after a costly fight: heal
+    if not lap or low(72):
         warp_to(4, 3, 'lh_base'); go(9, 10); shrine('up'); warp_to(3, 8, 'gull_1')
 print(f'floor 1 done: lv {lv()}')
 if low(80) or d.r16('chars', 10) < 10:          # HP or LP short: one more shrine visit

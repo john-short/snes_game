@@ -27,7 +27,34 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    Glass or another palette inside a stone face: draw it, then `pal_fix(canvas, pal)` (ts_abbey.py; `force_pal` in ts_veil.py) moves every 8x8 block that uses `pal` wholly into it. `one_pal(canvas, prefer)` (ts_veil.py) gives each mixed block its majority palette: run it after `outline()`/`drop_shadow()`, which add colours of their own.
    Veil's buildings: `building()` in ch4.py draws roofs (ridge, dormers, chimneys), an eave and two rows of `stone` that become the face; features go in with `face()`. Free-standing bookcases are `shelf2`/`shelf` cells (`shelves()`), not terrain.
    Terrains whose faces or features are placed by hand (stairs, ladders, a cave mouth) need a `JOINS` entry in `tools/mapc.py` so the cell above them is not given a face.
+   If maps that use the tileset can be `dark`, set `ts.void` to the (up to 4) colours that only the out-of-map
+   mass uses, and draw the mass only in them (no lighter speck): they turn black on dark maps so the lantern
+   doesn't light the void (abbey/veil `MASS`, cave `CEIL`/`CEIL2`/`VOID`). Any other art using them goes black there too.
 3. Every 8x8 tile must use a single sub-palette, and the tile pool (1024 BG tiles, shared with nothing else in the field) is the budget.
+
+## Organic shapes (don't let anything follow the 16-px grid)
+The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
+1. **45-degree auto-tiling.** `mapc.auto_cases` turns a one-cell staircase of a terrain into a slanted boundary
+   (`dh`/`dv`/`dout`/`dinner` pieces, from `artkit.soft_quadrants` or `tileset.terrain_quadrants`). Author shapes as
+   runs of straight and one-cell-per-row steps (the Mawline's `runs` table in ch2.py) and they render as clean diagonals.
+   Steps of two or more rows still render as rounded 16-px corners, so avoid them on long edges.
+2. **Edge variants.** `soft_quadrants(..., variants=3)` adds `hedge@1`/`@2` (a bulge, a notch) etc.; mapc picks one per
+   cell by position. A face metatile may also have `<face>@1`, `@2` variants (ts_seabed `isle_face`), picked per column.
+   Each variant costs tiles: use `variants=1` on a tight tileset.
+3. **Rims.** `soft_quadrants(rim=tex, rim_w=, rim_out=)` draws a band just outside the terrain (a wet band, a rock ledge)
+   that follows the boundary instead of filling the square cell corner. When the rim or the water is in another palette than
+   the ground, build the pieces with the real ground outside and call `ts.unify(canvases, 7)`: every 8x8 tile that mixes
+   palettes is redrawn in palette 7, built from the colours those tiles use. Call it once per tileset with every such canvas.
+4. **Terrain stamps** (`tools/art/stamps.py`): whole shapes painted at pixel level and sliced with `add_picture(name,
+   empty, attrs, ground=canvas)`. `water_stamp` (ponds with a wet rim and a shallow band), `plateau_stamp` (a scrub top
+   whose south outline drops as a cliff of varying height with a lip, tide line, ragged foot and contact shadow) and
+   `patch_stamp` (soft dithered wet sand or salt). Textures are sampled at pixel position mod 16, so only boundary tiles
+   are new (a 6x4 pond costs about 50 tiles, a 7x6 islet about 100). Cell attributes come from how much of the cell the
+   shape covers. Place them with `pic()`; the shapes are defined in the tileset (`POND_STAMPS`, `ISLE_STAMPS`,
+   `PATCH_STAMPS` in ts_seabed.py) because tilesets are built before maps.
+Paths: `Map.curve(pts, t, width)` paints a Catmull-Rom curve instead of `path()`'s right angles.
+When one tileset runs out of tiles, give a map its own tileset from the same builder (one more `TILESETS` entry) rather
+than cutting the art: that is per-map tile streaming at no engine cost.
 
 ## A field character
 1. Add a palette to `PALETTES` in `tools/art/sprites.py` if needed (`chars.palette(skin, hair, clothes, pants, accent, boots=, eyes=)`). Only 8 OBJ palettes can be live on one map.
@@ -46,7 +73,7 @@ Check `build/battle_party_preview.png`. The menu portrait is pose 0.
    Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7); the build stops with 'enemy graphics overflow' when they're full.
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
-   A new battle backdrop goes in `tools/art/backdrops.py` (`bd_<name>`, add to `ORDER` and to `BACKDROPS` in datac.py). Keep it under 383 unique tiles: layers that repeat every 8 px (or a multiple) are what keep the count down.
+   A new battle backdrop is a painted function in `tools/art/bdscenes.py` returning a `bdkit.Scene` (256x224, true colour; register it in `SCENES`), and its name goes at the end of `ORDER` in backdrops.py and `BACKDROPS` in datac.py. Paint with numpy masks and the helpers (`ramp`, `vnoise`, `ridge`, `relief`, `rock`, `cumulus`, `clouds`, `flagstones`, `rubble`, `light_cone`, `town_skyline`...). Leave sky/void pixels transparent and set `s.sky` (colour 0 per line; below the horizon it is what puddles reflect). Set parallax with `s.band(y0, y1, depth, drift, wob)` and `s.ramp_band` for the floor (depth 0 near y=150 where the battlers stand). Check `python3 tools/art/backdrops.py <name>` (writes build/backdrops_preview.png) and `python3 tools/emu/bd_shots.py <name>` (in-emulator shots).
 3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
 4. Check with `tools/data/balance.py --group <g> --level <n> --party mira,...`, then in the emulator.
 

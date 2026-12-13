@@ -189,9 +189,15 @@ def apply_faces(grid, ts_data):
             for x in range(w):
                 if grid[y][x] != t or grid[y + 1][x] in joins:
                     continue
-                out[y][x] = t + '_face' + sides(x, y)
+                sd = sides(x, y)
+                # drawn variants ('<face>@1', '@2' ...) picked per column
+                nv = 1 + sum(1 for k in range(1, 8) if f'{t}_face{sd}@{k}' in mtd)
+                v = ((x * 73856093) ^ (y * 19349663)) % 97 % nv
+                vs = f'@{v}' if v else ''
+                out[y][x] = t + '_face' + sd + vs
                 if tall and y > 0 and grid[y - 1][x] == t:
-                    out[y - 1][x] = t + '_face2' + sides(x, y - 1)
+                    s2 = sides(x, y - 1)
+                    out[y - 1][x] = t + '_face2' + s2 + (vs if f'{t}_face2{s2}{vs}' in mtd else '')
                 g = grid[y + 1][x]
                 if g in shadows:
                     out[y + 1][x] = shadows[g]
@@ -258,6 +264,64 @@ def resolve_overlays(grid, ts_data):
     return ground, objects
 
 
+def auto_cases(cells, same):
+    """Quadrant cases for auto-tiled cells: {(x, y): terrain} -> {(x, y): [4 cases]}.
+    First the classic five (full/inner/hedge/vedge/outer), then 45-degree runs:
+    an 'outer' corner whose two neighbours along the slant (one cell across
+    and one back) are the same terrain becomes 'dout', the edge pieces either
+    side of it become 'dh'/'dv' (a slanted boundary from the cell edge to the
+    centre), and the concave steps it leaves in the neighbours 'dinner'."""
+    out = {}
+    for (x, y), nm in cells.items():
+        cs = []
+        for qi, dy, dx, _ in QUADS:
+            v = same(nm, x, y + dy)
+            hz = same(nm, x + dx, y)
+            dg = same(nm, x + dx, y + dy)
+            if v and hz:
+                cs.append('full' if dg else 'inner')
+            elif v:
+                cs.append('vedge')
+            elif hz:
+                cs.append('hedge')
+            else:
+                cs.append('outer')
+        out[(x, y)] = cs
+    # quadrant index of the corner (dx, dy) and of its mirror images
+    qidx = {(dx, dy): qi for qi, dy, dx, _ in QUADS}
+    for (x, y), nm in cells.items():
+        cs = out[(x, y)]
+        for qi, dy, dx, _ in QUADS:
+            if cs[qi] != 'outer':
+                continue
+            # the run continues one cell across (away from this corner
+            # horizontally, toward it vertically) and one cell down/up
+            if not (same(nm, x - dx, y + dy) and same(nm, x + dx, y - dy)):
+                continue
+            hq, vq = qidx[(-dx, dy)], qidx[(dx, -dy)]
+            if cs[hq] != 'hedge' or cs[vq] != 'vedge':
+                continue
+            cs[qi], cs[hq], cs[vq] = 'dout', 'dh', 'dv'
+            for nx, ny in ((x - dx, y), (x, y - dy)):
+                n = out.get((nx, ny))
+                if n is not None and cells.get((nx, ny)) == nm and n[qi] == 'inner':
+                    n[qi] = 'dinner'
+    return out
+
+
+def pick_piece(t, case, x, y, qi):
+    """Tile entry for one quadrant: falls back to the classic cases when the
+    terrain has no 45-degree pieces, and picks an edge variant by position."""
+    if case not in t:
+        case = {'dh': 'hedge', 'dv': 'vedge', 'dout': 'outer', 'dinner': 'inner'}[case]
+    if case + '@1' in t:
+        nv = 1 + sum(1 for k in t if k.startswith(case + '@'))
+        v = ((x * 73856093) ^ (y * 19349663)) % 97 % nv   # one variant per cell keeps metatiles few
+        if v:
+            case = f'{case}@{v}'
+    return t[case][qi]
+
+
 def cell_grid(name, grid, ts_data):
     """Final (lower4, upper4, attr) per cell after overlays, faces and auto-tiling."""
     mtd = ts_data['metatiles']
@@ -285,6 +349,9 @@ def cell_grid(name, grid, ts_data):
             return True
         return grid[y][x] in JOINS.get(t, {t})
 
+    low_cases = auto_cases({(x, y): ground[y][x] for y in range(h) for x in range(w)
+                            if ground[y][x] in terr}, same)
+    up_cases = auto_cases({p: ob for p, ob in objects.items() if ob in terr}, same_orig)
     out = []
     for y in range(h):
         row = []
@@ -292,20 +359,7 @@ def cell_grid(name, grid, ts_data):
             nm = ground[y][x]
             if nm in terr:
                 t = terr[nm]
-                lo = []
-                for qi, dy, dx, _ in QUADS:
-                    v = same(nm, x, y + dy)
-                    hz = same(nm, x + dx, y)
-                    dg = same(nm, x + dx, y + dy)
-                    if v and hz:
-                        case = 'full' if dg else 'inner'
-                    elif v:
-                        case = 'vedge'
-                    elif hz:
-                        case = 'hedge'
-                    else:
-                        case = 'outer'
-                    lo.append(t[case][qi])
+                lo = [pick_piece(t, c, x, y, qi) for qi, c in enumerate(low_cases[(x, y)])]
                 up, at = [0, 0, 0, 0], t['attr']
             elif nm in mtd:
                 lo, up, at = mtd[nm]
@@ -315,20 +369,7 @@ def cell_grid(name, grid, ts_data):
             if ob and ob in terr:
                 # upper terrain: auto-tile on BG1 against the original grid
                 t = terr[ob]
-                up = []
-                for qi, dy, dx, _ in QUADS:
-                    v = same_orig(ob, x, y + dy)
-                    hz = same_orig(ob, x + dx, y)
-                    dg = same_orig(ob, x + dx, y + dy)
-                    if v and hz:
-                        case = 'full' if dg else 'inner'
-                    elif v:
-                        case = 'vedge'
-                    elif hz:
-                        case = 'hedge'
-                    else:
-                        case = 'outer'
-                    up.append(t[case][qi])
+                up = [pick_piece(t, c, x, y, qi) for qi, c in enumerate(up_cases[(x, y)])]
                 at = t['attr'] | (at & ~0x1F & 0xFF)
             elif ob:
                 _, up, oat = mtd[ob]
@@ -433,7 +474,7 @@ def compile_map(path, autotile=None):
     a.append(f'{lab}_rle:')
     for i in range(0, len(packed), 32):
         a.append(' .db ' + ', '.join(str(b) for b in packed[i:i + 32]))
-    size = 30 + 17 * len(mts) + 1 + 9 * len(npcs) + 1 + 7 * len(warps) + 1 + 6 * len(trigs) + 1 + 4 * len(signs) + len(packed)
+    size = 31 + 17 * len(mts) + 1 + 9 * len(npcs) + 1 + 7 * len(warps) + 1 + 6 * len(trigs) + 1 + 4 * len(signs) + len(packed)
     return name, '\n'.join(a) + '\n', size
 
 

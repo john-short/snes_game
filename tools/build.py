@@ -45,7 +45,7 @@ def main():
     run(PY, 'tools/mapc.py')
     run(PY, 'tools/maps/reach.py')
     run(PY, 'tools/maps/render.py')
-    run(PY, 'tools/asm/asm.py', 'src/main.asm', '-o', 'build/lantern.sfc', '--size', '2M',
+    run(PY, 'tools/asm/asm.py', 'src/main.asm', '-o', 'build/lantern.sfc', '--size', '4M',
         '--fix-checksum', '--sym', 'build/lantern.sym', '--list', 'build/lantern.lst',
         '-I', 'build', '-I', 'src')
     print('built build/lantern.sfc')

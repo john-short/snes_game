@@ -14,6 +14,7 @@ CHARS = ('.,:;!=+*%&@$?/\\|-_~^<>()[]{}0123456789'
          'ÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝ'
          + ''.join(chr(c) for c in range(0x391, 0x3AA) if c != 0x3A2)
          + ''.join(chr(c) for c in range(0x3B1, 0x3CA))
+         + "".join(chr(c) for c in range(0x4E00, 0x4E00 + 1024))
          + ''.join(chr(c) for c in range(0x410, 0x450)))
 
 
@@ -81,6 +82,31 @@ class Map:
                 for x in range(min(x0, x1), max(x0, x1) + 1):
                     for k in range(width):
                         self.set(x, y0 + k, t)
+
+    def curve(self, pts, t, width=2.0, on=None):
+        """A winding path: a Catmull-Rom curve through pts (cell coords), every
+        cell whose centre lies within width/2 of it set to t (only cells whose
+        current value is in `on`, when given). With the auto-tiler's 45-degree
+        pieces the result reads as a curve, not right-angle bends."""
+        import math
+        P = [pts[0]] + list(pts) + [pts[-1]]
+        samples = []
+        for i in range(1, len(P) - 2):
+            p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+            n = max(4, int(4 * math.hypot(p2[0] - p1[0], p2[1] - p1[1])))
+            for k in range(n + 1):
+                u = k / n
+                samples.append(tuple(0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * u
+                                            + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
+                                            + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3)
+                                     for j in (0, 1)))
+        r2 = (width / 2.0) ** 2
+        for (sx, sy) in samples:
+            for y in range(int(sy - width) - 1, int(sy + width) + 2):
+                for x in range(int(sx - width) - 1, int(sx + width) + 2):
+                    if (x + 0.5 - sx - 0.5) ** 2 + (y + 0.5 - sy - 0.5) ** 2 <= r2:
+                        if on is None or self.get(x, y) in on:
+                            self.set(x, y, t)
 
     # ---- entities ----
     def npc(self, x, y, gfx, d, move, script, cond=''):

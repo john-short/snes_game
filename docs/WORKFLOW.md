@@ -20,6 +20,7 @@ an MML channel drift, a missing legend or metatile, or a failed `.assert`.
 | `python3 tools/emu/play_ch3.py` | Chapter 3 from the end of Chapter 2 (loads `build/ch2_end.state`, written by play_ch2 when it reaches the abbey court) through the bell puzzle, the Bellwraith, the Abbess and the road to Veil, ending when Pell joins in the inn. `CH3_STATES=1` also saves `build/ch3_nave.state` and `build/ch3_drained.state` for debugging. Exit 0 = pass; `build/play_ch3.png` | ~60 s (+70 s) |
 | `python3 tools/emu/play_ch4.py` | Chapter 4 from the end of Chapter 3 (`build/ch3_end.state`: Pell has just joined in the Veil inn) through Solenne, Ambry, the reading-room lamps, the Moon case, the Index Engine and the Codex. Exit 0 = pass; `build/play_ch4.png` | ~35 s |
 | `python3 tools/emu/test_battle_target.py` | regression: heal targeting in battle | seconds |
+| `python3 tools/emu/bd_shots.py [names]` | screenshots of battle backdrops in a real fight (test ROM in Gull Cave, `battle_bg` poked per backdrop; two shots 2.5 s apart show the parallax). Writes `build/bd_shots/` and `build/bd_shots.png`, rebuilds the normal ROM | ~1 min + 20 s each |
 | `python3 tools/data/balance.py` | battle math per encounter group and level (optimistic: full HP each fight) | seconds |
 
 Run play_ch1 .. play_ch4 after any change to the field, battle, scripts, maps or balance. Each new chapter gets a playthrough script that starts from the previous one's end state (`play_chN.py` writes `build/chN_end.state` + `.rom` hash).

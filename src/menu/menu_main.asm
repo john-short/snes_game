@@ -147,11 +147,13 @@ MnDrawMain:
  MATTR PAL_WHITE
  lda map_id
  jsr MnMapNamePtr
- lda #12
+ lda #11
  sta t0
  lda #25
  sta t1
- jsl PrintStr
+ lda #20                 ; cols 11-30, two rows (25-26)
+ sta t2
+ jsr MnPrintWrap
  rts
 
 ; ptr0 = name of map A

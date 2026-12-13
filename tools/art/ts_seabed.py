@@ -28,6 +28,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Canvas, hexcol, value_noise  # noqa: E402
 from tileset import Tileset, terrain_quadrants, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
 import artkit as K  # noqa: E402
+import stamps as S  # noqa: E402
 
 
 def P(i, s):
@@ -169,9 +170,12 @@ def scrub_tex(seed):
     return c
 
 
-def isle_face(le, re_, part, seed):
+def isle_face(le, re_, part, seed, ground=None, foot=27):
     """16x16 piece of a 32-px island cliff (part 0 = top with scrub lip, 1 = base
-    with the old tide line: algae band, barnacles, a wet dark foot)."""
+    with the old tide line: algae band, barnacles, a wet dark foot). The lip
+    hangs in tufts, the foot is ragged with rubble, and open ends (le/re_)
+    curve back into the `ground` texture (palette-2 mud) instead of stopping
+    at a straight black edge. `foot`/`seed` vary the piece between variants."""
     full = Canvas(16, 32)
     r = random.Random(seed)
     n = value_noise(16, 32, 4, seed)
@@ -179,7 +183,7 @@ def isle_face(le, re_, part, seed):
         for x in range(16):
             t = 1.0 - y / 44 + (n[y][x] - 0.5) * 0.5
             k = 4 if t > 0.9 else 3 if t > 0.7 else 2 if t > 0.45 else 1 if t > 0.25 else 0
-            if (y + int(n[y][x] * 5)) % 6 == 0:          # bedding planes
+            if (y + int(n[y][x] * 5) + (x // 5)) % 6 == 0:  # bedding planes, offset in blocks
                 k = max(0, k - 1)
             full.px[y][x] = ST[k]
     for _ in range(3):                                     # cracks with a lit edge
@@ -189,30 +193,58 @@ def isle_face(le, re_, part, seed):
             full.set(x, y, ST[0]); full.set(x + 1, y, ST[3])
             if r.random() < 0.25:
                 x += r.choice((-1, 1))
-    for x in range(16):                                    # scrub lip
-        d = 3 + (1 if (x * 5 + seed) % 7 < 2 else 0)
-        for y in range(d):
-            full.set(x, y, SCRUB[2] if y < d - 1 else SCRUB[0])
-        full.set(x, 0, SCRUB[3])
-        full.set(x, d, I_OUT)
     for x in range(16):                                    # the old tide line
-        y = 22 + int(1.2 * math.sin(x * 0.6 + seed))
+        y = 21 + int(1.5 * math.sin(x * 0.5 + seed))
         full.set(x, y, ALG[1]); full.set(x, y + 1, ALG[0]); full.set(x, y + 2, ALG[0] if x % 3 else ST[0])
     for _ in range(9):                                     # barnacle crust under it
-        x, y = r.randrange(0, 15), r.randrange(25, 29)
+        x, y = r.randrange(0, 15), r.randrange(24, 28)
         full.set(x, y, BARN[1]); full.set(x + 1, y, BARN[0]); full.set(x, y + 1, BARN[0])
+    # scrub lip: hanging tufts of different lengths
     for x in range(16):
-        full.set(x, 30, ST[0]); full.set(x, 31, I_OUT)
+        d = 2 + int(2.2 * value_noise(16, 1, 3, seed + 5)[0][x] * 2)
+        if r.random() < 0.18:
+            d += 2
+        for y in range(d):
+            full.set(x, y, SCRUB[2] if y < d - 1 else SCRUB[1])
+        full.set(x, 0, SCRUB[3])
+        if x % 3 == seed % 3:
+            full.set(x, 1, SCRUB[3])
+        full.set(x, d, I_OUT)
+        full.set(x, d + 1, ST[0])                          # the lip's shadow on the rock
+    # ragged foot: rock gives way to the ground with a dark wet edge and rubble
+    fn = value_noise(16, 1, 3, seed + 9)[0]
+    feet = [foot + int(round((fn[x] - 0.5) * 5)) for x in range(16)]
+    for x in range(16):
+        f = min(31, feet[x])
+        full.set(x, f - 1, ST[0])
+        for y in range(f, 32):
+            full.set(x, y, ground.px[y - 16][x] if ground is not None else ST[1])
+        if f < 32:
+            full.set(x, f, I_OUT)
+    for _ in range(3):                                     # fallen stones at the foot
+        x = r.randrange(1, 14)
+        y = min(30, feet[x] + r.randrange(1, 3))
+        full.set(x, y, ST[3]); full.set(x + 1, y, ST[2]); full.set(x, y + 1, I_OUT); full.set(x + 1, y + 1, I_OUT)
+
+    def end(xs):
+        """Open end: the cliff curves back (rounded at the top, ragged lower)."""
+        en = value_noise(1, 32, 4, seed + 13)
+        for y in range(32):
+            e = 2 + int(round((en[y][0] - 0.5) * 3))
+            if y < 6:
+                e += int(round((6 - y) ** 2 / 9.0))           # rounded top corner
+            for i in range(16):
+                x = xs(i)
+                if i < e:
+                    full.set(x, y, ground.px[(y + 16) % 16][x] if ground is not None else 0)
+                elif i == e:
+                    full.set(x, y, I_OUT)
+                elif i == e + 1 and full.px[y][x] not in (I_OUT,):
+                    full.set(x, y, ST[4] if xs(0) == 0 else ST[0])   # lit left ends, shaded right
     if le:
-        for y in range(32):
-            for x in range(2):
-                full.set(x, y, 0)
-            full.set(2, y, I_OUT)
+        end(lambda i: i)
     if re_:
-        for y in range(32):
-            for x in range(14, 16):
-                full.set(x, y, 0)
-            full.set(13, y, I_OUT)
+        end(lambda i: 15 - i)
     return full.sub(0, part * 16, 16, 16)
 
 
@@ -225,8 +257,102 @@ def pool_tex(seed):
     return c
 
 
-def build_seabed(outdir=None):
-    ts = Tileset('seabed')
+# painted stamps (cells w, h, lobes (cx, cy, rx, ry) in cells, seed); maps place them with pic()
+POND_STAMPS = {
+    'pond_a': (6, 4, [(3.0, 2.0, 2.6, 1.5), (2.0, 2.5, 1.5, 1.1), (4.4, 1.6, 1.2, 1.0)], 3),
+    'pond_b': (5, 4, [(2.4, 2.0, 2.0, 1.6), (3.6, 2.6, 1.1, 1.0)], 7),
+    'pond_c': (4, 3, [(2.0, 1.5, 1.6, 1.1)], 11),
+    'pond_d': (7, 5, [(3.5, 2.4, 2.9, 1.8), (2.0, 3.3, 1.5, 1.2), (5.2, 1.8, 1.3, 1.1)], 19),
+}
+PATCH_STAMPS = {
+    'wetp_a': (6, 3, [(3.0, 1.5, 2.8, 1.2), (1.8, 1.9, 1.4, 0.9)], 31),
+    'wetp_b': (4, 5, [(2.0, 2.5, 1.6, 2.2), (2.6, 1.4, 1.2, 1.0)], 37),
+    'salt_a': (6, 4, [(3.0, 2.0, 2.6, 1.6), (4.3, 1.4, 1.3, 1.0)], 41),
+    'salt_b': (4, 3, [(2.0, 1.5, 1.7, 1.2)], 43),
+}
+# which stamps go in which tileset (see build_seabed)
+ROAD_SET = {'pond_r', 'islet_r', 'islet_s', 'bar_a', 'bar_b'}
+BOTH_SET = {'wetp_a', 'wetp_b', 'pond_c'}
+POND_STAMPS['pond_r'] = (5, 3, [(2.5, 1.5, 2.2, 1.1), (1.5, 1.8, 1.2, 0.8)], 53)
+PATCH_STAMPS['bar_a'] = (5, 3, [(2.5, 1.5, 2.3, 1.0), (3.5, 1.2, 1.2, 0.8)], 57)
+PATCH_STAMPS['bar_b'] = (3, 4, [(1.5, 2.0, 1.1, 1.7)], 59)
+ISLE_STAMPS = {
+    'islet_a': (7, 6, [(3.5, 2.2, 3.0, 1.9), (2.4, 2.8, 1.6, 1.2), (5.0, 2.0, 1.4, 1.2)], 5),
+    'islet_b': (5, 5, [(2.5, 1.9, 2.1, 1.5), (3.4, 2.4, 1.2, 1.0)], 9),
+    'islet_c': (6, 6, [(3.0, 2.4, 2.5, 2.0), (4.2, 1.6, 1.2, 1.0)], 13),
+    'islet_r': (5, 6, [(2.5, 2.3, 2.0, 1.8), (1.8, 1.6, 1.2, 1.0)], 61),
+    'islet_s': (4, 4, [(2.0, 1.6, 1.6, 1.2)], 67),
+}
+
+
+def slab_tex():
+    """The causeway's dressed stone: 8-px slabs in offset courses, each its own
+    tone, with chipped corners, cracks, algae in the joints."""
+    c = Canvas(16, 16)
+    r = random.Random(5)
+    for by in range(2):
+        for bx in range(3):
+            x0 = bx * 8 - (4 if by else 0)
+            tone = r.choice((2, 3, 3, 4))
+            for y in range(by * 8, by * 8 + 8):
+                for x in range(x0, x0 + 8):
+                    xx = x % 16
+                    edge = y == by * 8 or x == x0
+                    c.set(xx, y, ST[0] if edge else (ST[tone] if (x + y) % 5 else ST[tone - 1]))
+            c.set((x0 + 1) % 16, by * 8 + 1, ST[4])                 # lit chipped corner
+            if r.random() < 0.6:
+                cx = (x0 + r.randrange(2, 6)) % 16
+                for y in range(by * 8 + 2, by * 8 + 6):
+                    c.set(cx, y, ST[1])
+    for _ in range(4):
+        c.set(r.randrange(16), r.choice((0, 8)), ALG[0])
+    return c
+
+
+def imud_dark(imud):
+    d = imud.copy()
+    for y in range(16):
+        for x in range(16):
+            v = d.px[y][x]
+            if v in ST[1:]:
+                d.px[y][x] = ST[ST.index(v) - 1]
+    return d
+
+
+def sunk_slab(k):
+    """A broken causeway slab tilted into the mud (overlay)."""
+    c = Canvas(16, 16)
+    r = random.Random(80 + k)
+    cx, cy = 7 + r.randrange(-2, 3), 8 + r.randrange(-1, 2)
+    a = r.uniform(-0.6, 0.6)
+    for y in range(16):
+        for x in range(16):
+            u = (x - cx) * math.cos(a) + (y - cy) * math.sin(a)
+            v = -(x - cx) * math.sin(a) + (y - cy) * math.cos(a)
+            if abs(u) < 5 - k * 0.7 and abs(v) < 3.2:
+                c.set(x, y, ST[4] if v < -2 else ST[2] if v > 1.6 else ST[3])
+    c.outline(I_OUT)
+    return c
+
+
+def deep_tex():
+    deep = pool_tex(4)
+    for y in range(16):
+        for x in range(16):
+            if deep.px[y][x] == W_MID:
+                deep.px[y][x] = W_DEEP
+    return deep
+
+
+def build_seabed(outdir=None, name='seabed'):
+    """name 'seabed' = the Dry Flats set; 'seabed_road' = the pilgrim road's
+    own set (same ground, its own stamps and the causeway): per-map tile
+    streaming by tileset, so neither runs out of the 1024 tiles."""
+    road = name == 'seabed_road'
+    ts = Tileset(name)
+
+    def want(nm):
+        return (nm in ROAD_SET) == road or nm in BOTH_SET
     for i, pal in enumerate(PALS, 1):
         ts.palette(i, pal)
     ts.cycle(3, 8, 3, 9)          # water shimmer
@@ -243,11 +369,8 @@ def build_seabed(outdir=None):
                 v = sh.px[y][x]
                 sh.px[y][x] = MUD_SH if v != CRACK else G_OUT
     ts.add('mud_sh', sh, attr=ENCOUNT)
-    ts.add_terrain('wet', K.soft_quadrants(wet_tex(2), mud, depth=4, radius=6, soft=4.0, seed=4), attr=ENCOUNT)
-    ts.add_terrain('salt', K.soft_quadrants(salt_tex(3), mud, depth=2, radius=5, soft=2.0, edge=MUD[4],
-                                            seed=6), attr=ENCOUNT)
     ts.add_terrain('trail', K.soft_quadrants(grit_tex(5), mud, depth=2, radius=4, soft=1.5, edge=MUD[0],
-                                             seed=8))
+                                             seed=8, variants=1))
     ts.canon = {'mud_b': 'mud', 'mud_c': 'mud', 'mud_flat': 'mud', 'mud_sh': 'mud'}
     ts.shadows = {'mud': 'mud_sh', 'mud_b': 'mud_sh', 'mud_c': 'mud_sh', 'mud_flat': 'mud_sh'}
 
@@ -255,13 +378,17 @@ def build_seabed(outdir=None):
     scrub = scrub_tex(4)
     imud = mud.copy().replace({CRACK: ST[0], MUD[0]: ST[1], MUD[1]: ST[2], MUD[2]: ST[3], MUD[3]: ST[4],
                                MUD[4]: DIRT, G_OUT: I_OUT})
-    ts.add_terrain('isle', terrain_quadrants(scrub, imud, edge_col=I_OUT, edge2_col=SCRUB[0], depth=2, radius=4),
+    ledge = K.tex(16, 16, [ST[1], ST[2], ST[3], ST[3]], scale=3, seed=21, contrast=0.9)
+    ts.add_terrain('isle', K.soft_quadrants(scrub, imud, depth=6, radius=5, soft=0.0, edge=SCRUB[0], seed=22,
+                                            wobble=2.4, rim=ledge, rim_w=3.0, rim_out=I_OUT, variants=2),
                    attr=SOLID)
     ts.add('isle_b', scrub_tex(11), attr=SOLID)
     ts.canon['isle_b'] = 'isle'
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
-        ts.add('isle_face2' + sfx, isle_face(le, re_, 0, 3), attr=SOLID)
-        ts.add('isle_face' + sfx, isle_face(le, re_, 1, 3), attr=SOLID)
+        for v, (seed, foot) in enumerate(((3, 27), (8, 25), (14, 29))):   # variants mapc picks by column
+            vs = f'@{v}' if v else ''
+            ts.add('isle_face2' + sfx + vs, isle_face(le, re_, 0, seed, imud, foot), attr=SOLID)
+            ts.add('isle_face' + sfx + vs, isle_face(le, re_, 1, seed, imud, foot), attr=SOLID)
     # Gull Cave's mouth in the cliff (two cells) and stairs cut into a face
     for part, nm in ((0, 'cave_mouth2'), (1, 'cave_mouth')):
         f = isle_face(0, 0, part, 3)
@@ -292,7 +419,8 @@ def build_seabed(outdir=None):
     # water: tide pools and the Mawline trench
     wmud = mud.copy().replace({MUD[0]: WMUD[0], MUD[1]: WMUD[0], MUD[2]: WMUD[1], MUD[3]: WMUD[1],
                                MUD[4]: WMUD[2], CRACK: W_RIM})
-    pq = K.soft_quadrants(pool_tex(2), wmud, depth=4, radius=5, soft=1.0, edge=W_RIM, edge2=W_SH1, seed=8)
+    pq = K.soft_quadrants(pool_tex(2), mud, depth=5, radius=5, soft=1.0, edge=W_RIM, edge2=W_SH1, seed=8,
+                         rim=wmud, rim_w=3.5)
     for case, cv in pq.items():               # lighter shallows inside the rim
         src = cv.copy()
         for y in range(16):
@@ -300,14 +428,50 @@ def build_seabed(outdir=None):
                 if src.px[y][x] in (W_DEEP, W_DEEP2, W_MID):
                     if any(src.get(x + dx, y + dy) == W_SH1 for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2)):
                         cv.px[y][x] = W_SH2 if (x + y) % 3 else SHIM[(x // 2) % 3]
-    ts.add_terrain('pool', pq, attr=SOLID | WATER)
-    deep = pool_tex(4)
-    for y in range(16):
-        for x in range(16):
-            if deep.px[y][x] == W_MID:
-                deep.px[y][x] = W_DEEP
-    ts.add_terrain('trench', K.soft_quadrants(deep, wmud, depth=3, radius=4, soft=0.8, edge=W_OUT, edge2=W_RIM,
-                                              seed=9), attr=SOLID | WATER)
+    tq = K.soft_quadrants(deep_tex(), mud, depth=4, radius=4, soft=0.8, edge=W_OUT, edge2=W_RIM, rim=wmud,
+                          seed=9)
+    if road:
+        ts.add_terrain('causeway', K.soft_quadrants(slab_tex(), imud, depth=2, radius=3, soft=0.0, edge=I_OUT,
+                                                    seed=71, wobble=2.0, variants=3, rim=imud_dark(imud),
+                                                    rim_w=2.0), attr=0)
+        for k in range(3):
+            ts.add('slab' + ('_' + str(k) if k else ''), imud, upper=sunk_slab(k), attr=0, upper_pri=False,
+                   base='mud')
+    # tide pool stamps: whole painted ponds (stamps.py), name -> (cells w, h, lobes, seed)
+    pond_cvs = {}
+    for nm, (cw, ch, lobes, sd) in POND_STAMPS.items():
+        if not want(nm):
+            continue
+        cv, mask = S.water_stamp(cw, ch, lobes, sd, pool_tex(2), mud, wmud, W_RIM, W_SH1, W_SH2,
+                                 sparkle=SHIM, rim_w=4.0, shallow_w=4.0)
+        pond_cvs[nm] = (cv, S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.45))
+    # water edges keep the true mud past the rim (one shared palette 7)
+    ts.unify(list(tq.values()) + [c for c, _ in pond_cvs.values()], 7)
+    for nm, (cv, attrs) in pond_cvs.items():
+        cw, ch = cv.w // 16, cv.h // 16
+        ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=attrs, ground=cv)
+    # soft patches: wet sand and salt crusts (stamps.py)
+    for nm, (cw, ch, lobes, sd) in PATCH_STAMPS.items():
+        if not want(nm):
+            continue
+        if nm.startswith('bar'):
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, grit_tex(9), mud, soft=3.0, edge=MUD[4])
+        elif nm.startswith('wetp'):
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, wet_tex(2), mud, soft=5.0)
+        else:
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, salt_tex(3), mud, soft=2.0, edge=MUD[4])
+        ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=['e' * cw] * ch, ground=cv)
+    # rock islets: scrub tops with cliffs of varying height (stamps.py)
+    shade = {ST[i]: ST[i - 1] for i in range(1, 5)}
+    shade[DIRT] = ST[4]
+    for nm, (cw, ch, lobes, sd) in ISLE_STAMPS.items():
+        if not want(nm):
+            continue
+        cv, attrs = S.plateau_stamp(cw, ch, lobes, sd, scrub_tex(4), mud, imud, I_OUT, SCRUB[0], SCRUB[3], ST,
+                                    shade, face_h=(28, 42), tuft=SCRUB[1], foot_cols=(ALG[0], BARN[1]))
+        ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=attrs, ground=cv)
+    deep = deep_tex()
+    ts.add_terrain('trench', tq, attr=SOLID | WATER)
     # the old Varrin stepping stones across the trench (walkable once known)
     stones = deep.copy()
     for (x, y, rx) in ((4, 5, 3.2), (11, 10, 3.4)):
@@ -513,7 +677,8 @@ def build_seabed(outdir=None):
     by.set(8, 14, PAINT[1]); by.set(9, 14, RUST[2])                   # the last ember
     by.ellipse(8, 5, 4, 2, IRON); by.vline(8, 1, 3, IRON)
     by.outline(X_OUT)
-    ts.add_picture('buoy', by, attrs=['#', '#'], base='mud')
+    if not road:
+        ts.add_picture('buoy', by, attrs=['#', '#'], base='mud')
 
     # the Halvard: an Admiralty supply hulk on her side in Wreck Hollow (6x4).
     # Keel along the top, deck rail along the bottom, a breach in the planking
@@ -554,7 +719,8 @@ def build_seabed(outdir=None):
     hk.line(4, 52, 0, 63, ROPE)                           # a mooring line trailing into the mud
     hk.outline(X_OUT)
     K.drop_shadow(hk, None, X_OUT)
-    ts.add_picture('hulk', hk, attrs=['######', '######', '######', '##DD##'], base='mud')
+    if not road:
+        ts.add_picture('hulk', hk, attrs=['######', '######', '######', '##DD##'], base='mud')
 
     if outdir:
         ts.build(outdir)

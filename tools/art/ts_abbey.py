@@ -324,6 +324,7 @@ def build_abbey(outdir=None):
     ts.add_terrain('garden', K.soft_quadrants(grass, flag, depth=2, radius=5, soft=1.5, edge=F_OUT, seed=5),
                    attr=ENCOUNT)
     ts.canon = {'flag2': 'flag', 'flag3': 'flag', 'flag_wet': 'flag', 'flag_sh': 'flag'}
+    ts.void = [MASS[0], MASS[1]]
     ts.shadows = {'flag': 'flag_sh', 'flag2': 'flag_sh', 'flag3': 'flag_sh', 'flag_wet': 'flag_sh'}
 
     # belfry boards (palette 4)
@@ -365,7 +366,9 @@ def build_abbey(outdir=None):
         ts.add(nm, c)
 
     # stone mass and faces
-    mass = K.tex(16, 16, [MASS[0], MASS[0], MASS[1], LIME[0]], scale=4, seed=2, contrast=0.6)
+    # the mass is only MASS colours (no lighter speck): on dark maps they go
+    # black, so the lantern doesn't light the void (ts.void, field/light.asm)
+    mass = K.tex(16, 16, [MASS[0], MASS[0], MASS[1], MASS[1]], scale=4, seed=2, contrast=0.6)
     ts.add_terrain('wall', K.soft_quadrants(mass, Canvas(16, 16), depth=2, radius=3, soft=0.6, edge=S_OUT,
                                             edge2=LIME[0], seed=6),
                    attr=SOLID, upper=True, pri=False, base='flag')

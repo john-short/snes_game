@@ -71,6 +71,8 @@ light_fl:      .res 2
 light_line:    .res 2
 light_hw:      .res 2
 light_l:       .res 2
+light_vp:      .res 3     ; LightVoid: the tileset's ROM palette
+light_vm:      .res 2     ; LightVoid: 0 = restore, else black
 water_on:      .res 2     ; nonzero: flood effect on (field/water.asm), HDMA ch1 (ripple) + ch2 (tint)
 water_y:       .res 2     ; world y (px) of the water surface; everything below is under water
 water_ptr:     .res 2     ; HDMA ch1 table address, set by WaterBuild (NMI writes it)
@@ -81,8 +83,20 @@ water_cb:      .res 2     ; COLDATA pair below it
 water_line:    .res 2     ; WaterBuild scratch (runs inside WaitFrame, so no t0-t7)
 water_s:       .res 2
 water_n:       .res 2
+bd_on:         .res 2     ; nonzero: battle backdrop parallax (battle/bt_backdrop.asm) rebuilds HDMA ch1 in WaitFrame
+bd_tick:       .res 2     ; backdrop animation clock (mod 4096)
+bd_buf:        .res 2     ; current parallax buffer offset (0 / $280)
+bd_dp:         .res 3     ; long pointer: per-line depth bytes of the backdrop
+bd_mp:         .res 3     ; long pointer: per-line mode bytes
+bd_spd:        .res 4     ; drift speeds of classes 0-3 (signed, 1/16 px a frame)
+bd_drv:        .res 8     ; this frame's drift offset per class
+bd_v:          .res 2     ; BdBuild scratch (runs inside WaitFrame, so no t0-t7)
+bd_m:          .res 2
+bd_ph:         .res 2
+bd_w:          .res 2
+bd_wsave:      .res 2     ; water_on saved across a battle
 .endv
-.assert water_n + 2 <= $0100, "engine vars overflow into $0100"
+.assert bd_wsave + 2 <= $0100, "engine vars overflow into $0100"
 
 ; OAM shadow (544 bytes)
 .virtual $0200
