@@ -4,7 +4,7 @@
 
     python3 tools/emu/check_battle_audio.py [--wav build/battle_audio.wav] [--spec build/battle_audio.png]
 
-Starts from play_ch1's end state (the Dry Flats), walks until a fight, fights
+Starts from play_ch3's end state (the party at L15), walks until a fight, fights
 it with playkit's policy, then stays in the field for 8 s. Prints the song
 bookkeeping (spc_song, spc_song_a, spc_slot) at each stage and the music level
 before and after the battle. Exit 0 if the field song came back resumed (slot A
@@ -28,7 +28,7 @@ def main():
     ap.add_argument('--wav', default='build/battle_audio.wav')
     ap.add_argument('--spec', default='build/battle_audio.png')
     a = ap.parse_args()
-    p = Play.from_state('build/ch1_end.state', 'build/ch1_end.rom', 'tools/emu/play_ch1.py')
+    p = Play.from_state('build/ch3_end.state', 'build/ch3_end.rom', 'tools/emu/play_ch3.py')
     d = p.d
     marks = []
 
@@ -42,7 +42,7 @@ def main():
     d.wait(240)
     mark('field')
     field_song = d.r8('spc_song')
-    # walk out onto the flats (where play_ch2 meets its first fights) until one starts
+    # walk about until a fight starts
     orig = p.battle
 
     class Fought(Exception):
@@ -50,14 +50,14 @@ def main():
 
     def battle():
         mark('battle')
-        d.wait(240)                       # let the battle song and a few SFX play
         orig()
         mark('after battle')
         raise Fought()
     p.battle = battle
     try:
-        for x, y in ((57, 24), (43, 36), (20, 14), (57, 24), (43, 36)):
-            p.go(x, y)
+        x0, y0 = d.pos()
+        for dx, dy in ((6, 0), (0, 0), (-6, 0), (0, 0), (0, 6), (0, 0), (0, -6), (0, 0)) * 4:
+            p.go(x0 + dx, y0 + dy)
         print('no fight found')
         return 1
     except Fought:

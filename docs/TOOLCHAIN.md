@@ -59,7 +59,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   width and holes (`dips`); `--spec DIR` writes spectrograms, `--audition` renders every instrument at C3-C6
   (attack, ring, centroid per note), `--sfx` renders every SFX. soundbank.py adds two dev songs for this,
   `sfxdemo` and `audition` (battle slot; not used by the game).
-- `emu/check_battle_audio.py`: field song -> real battle with SFX -> field, from play_ch1's end state; checks the
+- `emu/check_battle_audio.py`: field song -> real battle with SFX -> field, from play_ch3's end state; checks the
   field song resumes and writes a WAV and spectrogram.
 
 ## Event scripts: tools/scriptc.py

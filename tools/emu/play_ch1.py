@@ -139,8 +139,10 @@ def step(dn, *a, **k):
     if d.r8('spc_song') in FIGHT_SONGS:
         battle()
         # retreat to heal: HP, or LP for Mend (the field copy in chars+10; b_lp is the battle's)
-        if CAREFUL[0] and (low(72 if n.map_name().startswith('gull') else 45) or d.r16('b_lp', 0) < 4
-                           or d.r16('chars', 10) < 4):
+        # (keep one Mend in hand in the cave: the walk back to a shrine has fights too)
+        cave = n.map_name().startswith('gull')
+        if CAREFUL[0] and (low(72 if cave else 45) or d.r16('b_lp', 0) < 4
+                           or d.r16('chars', 10) < (8 if cave else 4)):
             raise Retreat()
     return r
 
