@@ -112,6 +112,12 @@ Nmi:
  sta TM
  lda ts_shadow
  sta TS
+ lda hdmaen_shadow       ; lantern window masking (light.asm): only while ch3 runs,
+ and #$08                ; so battle, menus and lit maps are never masked
+ beq +
+ lda tmw_shadow
++
+ sta TMW
  lda cgwsel_shadow
  sta CGWSEL
  lda cgadsub_shadow

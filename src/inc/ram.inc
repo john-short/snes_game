@@ -38,6 +38,7 @@ pad_rep_timer: .res 1
 inidisp_shadow: .res 1
 tm_shadow:     .res 1
 ts_shadow:     .res 1
+tmw_shadow:    .res 1     ; TMW (window masking on the main screen), written only while HDMA ch3 is on (dark maps)
 bg1_hofs:      .res 2
 bg1_vofs:      .res 2
 bg2_hofs:      .res 2

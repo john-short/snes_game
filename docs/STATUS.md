@@ -374,8 +374,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   with shaded twins) with random grit, no ordered dither; damp hollows are painted blobs on BG1 (`damp_a/b/c`),
   weed is clumps. The Flooded Hall's lake is a painted S-shaped stamp (`lake`, 13x9) with the plank bridge painted in
   across its narrows (palette 3 slots 5/11 hold driftwood); its chest moved to the shore (24,11). g2_init/g_sluice
-  drain the cut by copying the floor two rows up. Lantern light: soft rim, a static line-dithered ring (see
-  ARCHITECTURE, HDMA ch3). The rock mass's open edges (south rims, sides) have a dark rocky lip with an outline
+  drain the cut by copying the floor two rows up. Lantern light (art r4 G7): three static levels, full light,
+  a dim ring and black beyond, from two HDMA windows and main-screen masking (see ARCHITECTURE, HDMA ch3).
+  Pool stamps count a cell as water from 25% wet (r4 G10: no wading). The rock mass's open edges (south rims, sides) have a dark rocky lip with an outline
   (`rock` soft_quadrants rim, G6). The den is entered through a 3-cell neck that holds the boss trigger (G9).
   Cave tilesets are at about 810 of 1024 tiles.
 - Parallel branches: gfx-backdrops (battle backdrops).
