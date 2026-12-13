@@ -120,6 +120,11 @@ try:
         return d.r8('flags', f // 8) & (1 << (f % 8))
     # ---- the gun deck and the captain's cabin: the manifest, the capstan bar ----
     warp_to(17, 5, 'wreck_gun', 'up')
+    for _ in range(3):                       # a fight on the stair can leave someone on a sliver
+        if not low(50):
+            break
+        warp_to(3, 5, 'wreck_1', 'up'); w1_lantern()
+        warp_to(17, 5, 'wreck_gun', 'up')
     snap('the gun deck')
     go(18, 10); talk('down')                 # chest
     go(33, 6); talk('up')                    # chest

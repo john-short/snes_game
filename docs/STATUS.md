@@ -253,7 +253,10 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   rocks in the art; an outlined VWF version would read better (art pass).
 - Still open: m1 the "End of Chapter 4" placeholder (until Ch5 links); M8 party talk (needs an engine command);
   the review's longer split boxes in old text (m13).
-- Chain after this pass (merged with dev 64a2188): play_ch1-4 all pass; Ch4 L15 -> L20, 28 fights, no grinding.
+- Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
+  when a fight on the stair leaves someone under half HP. play_ch4 grinds the pilgrim road to L18 before Veil: the same
+  build lost the Ambry fight with a full L17/17/16 party while dev won it at L16, so Ambry is a coin flip for the bot
+  (balance item for the battle thread: Ambry plus two Proctors burst too hard). Last run Ch4 L16 -> L22, 40 fights.
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).
