@@ -218,6 +218,13 @@ that reviewers should look at. It is a work in progress, not a final report.
   Queen's mast stump; enemies face the camera (m8); the inn has no quieter
   arrangement (m6, done after: `inn` song); play_ch2 still grinds before the Halvard (m5).
 
+## Hardware showcase (DESIGN.md 6c)
+- Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic.
+- Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
+  (Ch3), #3 flats sky + heat haze (Ch2), #4 translucent shades and road fog (Ch4).
+- Planned with new chapters: #7 Mode 7 lens boss (Ch5), #8 Mode 7 sand-yacht
+  world map that floods at the ending (Ch6/8), #9 Mode 7 clock-face final boss.
+
 ## Not started
 - Chapters 5-8 (maps, tilesets, scripts and music).
 - Ending and credits.

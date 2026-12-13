@@ -299,6 +299,10 @@ class Play:
         d, n = self.d, self.n
         n.talk(facing, actor, 50)
         for _ in range(presses):
+            if d.r8('spc_song') in self.FIGHT:   # a random fight that began on the last step
+                self.battle()
+                n.talk(facing, actor, 50)
+                continue
             if not n.busy():
                 break
             d.tap('a', after=40)

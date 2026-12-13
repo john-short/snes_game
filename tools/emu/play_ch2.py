@@ -73,13 +73,9 @@ try:
     if 1 not in party():
         raise GameOver('Osk did not join')
     gallow_inn()
-    # ---- out to Wreck Hollow; level on the flats on the way ----
+    # ---- out to Wreck Hollow (no grinding: the fights on the way are enough) ----
     warp_to(24, 37, 'flats', 'down')
-    t0 = time.time()
-    while min(lv(m) for m in party()) < 7 and time.time() - t0 < 900:
-        if not (go(56, 19, careful=True) and go(46, 15, careful=True)) or low(55):
-            to_inn()
-    print(f'flats done: lv {[lv(m) for m in party()]} after {stats["battles"]} battles')
+    print(f'flats: lv {[lv(m) for m in party()]} after {stats["battles"]} battles')
     if low(90):
         to_inn()
     for _ in range(4):                       # don't walk into the wreck worn down

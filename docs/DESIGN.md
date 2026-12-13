@@ -142,6 +142,31 @@ Archivist Solenne (Veil Academy), Captain Durrow (Port Gallow), the Tidewives
 Snes9x (libretro core) driven headlessly from Python via ctypes. bsnes (libretro)
 is kept as a second, cycle-accurate reference for timing-sensitive checks.
 
+## 6c. Hardware showcase (signature effects, tied to story moments)
+The spotlight in dark rooms is only a baseline. Each chapter gets at least one
+effect that does something the player remembers, and each one carries a story
+beat. Status and progress are tracked in STATUS.md ("Hardware showcase").
+
+| # | Moment | Technique | Chapter |
+|---|---|---|---|
+| 1 | **The crypt drains.** The flooded crypt is drawn with a real water line: below a scanline, BG colour math tints everything sea-green and the rows ripple. Each correct bell lowers the line; the last one drains it on screen. | HDMA: per-line BG1/BG2 H-scroll (ripple) + fixed-colour/CGWSEL split at the water line, line moved per frame | 3 (revision) |
+| 2 | **The bells toll.** A ring sends a shock ring out across the belfry: a band of per-line distortion that widens from the bell, with a brightness pulse. | HDMA H-scroll table rebuilt each frame from a ring radius | 3 (revision) |
+| 3 | **Heat over the flats.** Flats battles get a sky gradient and heat haze that wobbles more toward the horizon. | HDMA fixed-colour gradient (COLDATA) + per-line BG2 H-scroll | 2 (revision) |
+| 4 | **The drowned walk.** Pilgrim Shades and the road fog are half-transparent; fog drifts on BG3 at its own speed. | Colour math on OBJ palettes 4-7, BG3 parallax with subtract | 4 (revision) |
+| 5 | **The lighthouse beam.** The beam sweeps the screen as a true wedge of light (title, Brindle's relighting, each tower relit in Ch6). | HDMA window table computed per frame from the beam angle + additive colour math | 1, 6, 8 |
+| 6 | **Battle entry.** Mosaic plus a spiral/shatter wipe instead of a plain fade. | Mosaic + HDMA windows | all |
+| 7 | **Fort Corvane's great lens.** Boss: a rotating, zooming lighthouse lens turret. | Mode 7 rotation/scale on the boss, sprites for the party | 5 |
+| 8 | **Sailing the dry sea.** A sand-yacht crosses a Mode 7 perspective world map of the drained Lantern Sea between the five towers. At the ending the same map floods: the water rises across it. | Mode 7 with per-line matrix HDMA (perspective), palette animation | 6, 8 |
+| 9 | **The Deep Clock.** The Warden fight stands on the clock face; the floor turns as the hands move and the camera pulls back. | Mode 7 rotation + scale, HDMA horizon fade | 8 |
+| 10 | **Big bosses that move.** Bosses built from BG + many sprites so parts lunge and separate (the Warden's arms, Corvane's flagship). | OAM tricks, priority rotation | 5-8 |
+
+Rules: each effect is tested in bsnes (accuracy) as well as snes9x, documented in
+ARCHITECTURE.md (registers, RAM, HDMA channels) the same commit, and has a
+fallback that still reads if a channel is busy. HDMA channels (ARCHITECTURE.md): 0 general DMA,
+3 the light window, 4-7 the window colour gradient; 1-2 are free for these, and
+the gradient can be squeezed to fewer channels when an effect needs more.
+ROM: grow to 4 MB LoROM whenever art, Mode 7 maps or text need it (allowed).
+
 ## 6b. Credits (hard rule)
 
 The credits roll and any title or brand screen say plainly that the game is

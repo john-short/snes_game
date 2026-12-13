@@ -27,6 +27,8 @@ script c_init
   setflag CH3_END
   text "Sister Wren: My sisters have worked the crypt's sea-gate open. The old pilgrim road runs north from it, under the dry sea, all the way to Veil."
   text "Sister Wren: I'll walk you to the gate. Go with the tide, Mira."
+  text "The Tidewives bind their cuts and fill their packs before they go."
+  heal
   fadeout
   warp pilgrim_road 17 69 up
 done:

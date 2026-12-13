@@ -290,12 +290,28 @@ def bilge_queen():
     S = [2, 3, 4, 5, 6, 7]
     L = [9, 10, 11]
     p = Paint(104, 80, [S, L])
-    # the mast stump behind her
-    p.blob(36, 60, 12, 6, [15, 15, 11])
-    p.poly([(26, 60), (46, 60), (44, 20), (28, 20)], lambda x, y: 15 if x > 31 else 11)
-    p.blob(36, 20, 8, 3, [15, 11, 11])
-    for k in range(5):
-        p.line(30 + k * 3, 18, 31 + k * 3, 14 - k % 2 * 2, 11)
+    # the mast stump behind her: a shaded timber, snapped off in a slant with
+    # pale splinters, two iron hoops, and a shadow pooled at its foot
+    p.blob(37, 61, 15, 4, [2, 2, 2])
+    jag = [0, -3, 1, -5, -2, 2, -6, -1, 3, -4, 0, 2, -2, 4, 1, 3, 0, 5, 2]
+    for i, x in enumerate(range(27, 46)):
+        rel = i / 18
+        col = 11 if rel < 0.18 else 10 if rel < 0.42 else 15 if rel < 0.72 else 9
+        top = int(20 + 9 * rel + jag[i])
+        for y in range(top, 61):
+            c = col
+            if i % 4 == 2 and 0.2 < rel < 0.9 and (y + i) % 7 != 0:
+                c = 9 if col != 9 else 1                   # grain
+            p.set(x, y, c)
+        for y in range(top, top + 2):                      # fresh-broken wood is pale
+            p.set(x, y, 11 if rel < 0.7 else 10)
+        if jag[i] <= -4:                                   # long splinters
+            p.line(x, top, x - 1, top - 4, 11)
+    for hy in (34, 49):                                    # iron hoops
+        for i, x in enumerate(range(27, 46)):
+            rel = i / 18
+            p.set(x, hy, 6 if rel < 0.25 else 4 if rel < 0.6 else 3)
+            p.set(x, hy + 1, 3 if rel < 0.6 else 2)
     # the coil: tail segments around the base of the mast
     for k in range(9):
         a = math.pi * 0.95 - k * 0.32

@@ -195,7 +195,9 @@ def bellwraith():
     """The Bellwraith: the grief of the drowned ringers, risen out of the
     abbey's great bell and wearing the bell as a hood. Tattered robes of
     drowned cloth, a void where the face should be with two cold lights, a
-    crack down the bronze, a severed bell rope trailing, spectral hands."""
+    crack down the bronze, a severed bell rope trailing, spectral hands.
+    Drawn on a scale factor S (revision 1: 1.3, a chapter boss set piece)."""
+    S = 1.3
     pal = _pal(['#06060a',                                    # 1 outline
                 '#4a2e14', '#74501e', '#a07a30', '#cca450', '#f0d888',   # 2-6 bronze
                 '#2e6a5e', '#5aa08a',                        # 7-8 verdigris
@@ -204,50 +206,60 @@ def bellwraith():
                 '#b09060'])                                  # 15 rope
     B = [2, 3, 4, 5, 6]
     R = [9, 10, 11, 12]
-    p = Paint(104, 92, [B, R])
+    p = Paint(int(104 * S) + 2, int(92 * S) + 2, [B, R])
+
+    def P(pts):
+        return [(x * S, y * S) for (x, y) in pts]
+
+    def dot(x, y, c):
+        for dx in range(int(round(S))):
+            for dy in range(int(round(S))):
+                p.set(x * S + dx, y * S + dy, c)
     # trailing tatters, drifting left and down
     for i in range(7):
         x0 = 30 + i * 7
         pts = [(x0 - t * 1.6 + math.sin(t * 0.8 + i) * 2.5, 50 + t * 3.2) for t in range(11)]
-        p.tube(pts, 6 - i * 0.3, 1.0, R)
+        p.tube(P(pts), (6 - i * 0.3) * S, 1.0 * S, R)
     # robe body
-    p.blob(52, 52, 26, 22, R, rot=0.1, rim=9, flat=0.4)
+    p.blob(52 * S, 52 * S, 26 * S, 22 * S, R, rot=0.1, rim=9, flat=0.4)
     # spectral arms reaching toward the party
-    p.tube([(68, 46), (82, 52), (94, 48)], 6.0, 3.6, R, rim=9)
-    p.tube([(40, 48), (30, 58), (24, 70)], 5.6, 3.2, R, rim=9)
+    p.tube(P([(68, 46), (82, 52), (94, 48)]), 6.0 * S, 3.6 * S, R, rim=9)
+    p.tube(P([(40, 48), (30, 58), (24, 70)]), 5.6 * S, 3.2 * S, R, rim=9)
     for k in range(5):                                        # fingers of light
-        p.line(94, 46 + k, 101, 41 + k * 2.4, 13)
-        p.line(24, 69 + k * 0.5, 18, 76 + k, 13)
-    p.set(101, 41, 14); p.set(18, 80, 14)
+        p.line(94 * S, (46 + k) * S, 101 * S, (41 + k * 2.4) * S, 13)
+        p.line(24 * S, (69 + k * 0.5) * S, 18 * S, (76 + k) * S, 13)
+    dot(101, 41, 14); dot(18, 80, 14)
     # the great bell worn as a hood
     def bell_mask(x, y):                                      # crown, straight waist, flared lip
+        x, y = x / S, y / S
         t = (y - 4) / 40
         hw = 15 + 6 * t + 50 * max(0.0, t - 0.6) ** 2
         if y < 14:
             hw = 15 * math.sqrt(max(0.0, 1 - ((14 - y) / 11) ** 2))
         return 3 <= y <= 44 and abs(x - 56) <= hw
-    p.blob(56, 26, 34, 26, B, mask=bell_mask, rim=2, gloss=0.06, flat=0.7)
-    for x in range(20, 92):                                   # the lip
-        if bell_mask(x, 43):
-            p.set(x, 43, 6); p.set(x, 44, 3); p.set(x, 45, 2)
+    p.blob(56 * S, 26 * S, 34 * S, 26 * S, B, mask=bell_mask, rim=2, gloss=0.06, flat=0.7)
+    lip = int(43 * S)
+    for x in range(int(18 * S), int(94 * S)):                 # the lip
+        if bell_mask(x, lip):
+            p.set(x, lip, 6); p.set(x, lip + 1, 3); p.set(x, lip + 2, 2)
     for (x, y, L) in ((36, 30, 10), (44, 22, 14), (70, 26, 12), (78, 34, 8)):
-        for k in range(L):                                    # verdigris runs
-            p.set(x + (k % 2), y + k, 7 if k % 3 else 8)
-    for k in range(18):                                       # the crack
-        p.set(62 + math.sin(k * 1.3) * 1.5, 6 + k * 2, 1)
-    p.blob(56, 3, 4, 3, B)                                    # crown loop
+        for k in range(int(L * S)):                           # verdigris runs
+            p.set(x * S + (k % 2), y * S + k, 7 if k % 3 else 8)
+    for k in range(int(18 * S)):                              # the crack
+        p.set(62 * S + math.sin(k * 1.3) * 1.5, 6 * S + k * 2, 1)
+    p.blob(56 * S, 3 * S, 4 * S, 3 * S, B)                    # crown loop
     # the void under the bell and the two cold lights
-    p.poly([(36, 44), (78, 44), (72, 54), (42, 54)], 1)
-    p.blob(57, 49, 14, 5, [9, 9, 1])
+    p.poly(P([(36, 44), (78, 44), (72, 54), (42, 54)]), 1)
+    p.blob(57 * S, 49 * S, 14 * S, 5 * S, [9, 9, 1])
     for ex in (52, 63):
-        p.blob(ex, 49, 2.6, 1.8, [13, 13, 14])
+        p.blob(ex * S, 49 * S, 2.6 * S, 1.8 * S, [13, 13, 14])
     # the cut bell rope trailing from the crown
-    p.tube([(56, 2), (40, 6), (28, 16), (22, 30)], 1.6, 1.2, [15, 15, 5])
+    p.tube(P([(56, 2), (40, 6), (28, 16), (22, 30)]), 1.6 * S, 1.2 * S, [15, 15, 5])
     for k in range(4):
-        p.set(20 + k, 31 + k % 2, 15)
+        dot(20 + k, 31 + k % 2, 15)
     # motes of cold light
     for (x, y) in ((10, 40), (96, 20), (88, 80), (14, 62), (70, 86)):
-        p.set(x, y, 13); p.set(x + 1, y, 12); p.set(x, y + 1, 12)
+        p.set(x * S, y * S, 13); p.set(x * S + 1, y * S, 12); p.set(x * S, y * S + 1, 12)
     return p.finish(), pal
 
 
