@@ -56,7 +56,12 @@ WaterRestore:
  sta water_as
  lda #$10                ; the surface line: math only inside the lantern's
  sta water_wl            ; bright disc (colour window = window 2)
+ stz water_wb            ; under water: math everywhere, so the tint shows in
+ lda #$E3                ; the lantern's bright disc too (art-r7: it stopped at
+ sta water_cg            ; the disc edge and the floor under the line looked dry)
  A16
+ lda #($80 | 9) << 8 | ($20 | 12)
+ sta water_cb
  bra @on
 @lit:
  A8
@@ -71,6 +76,9 @@ WaterRestore:
  A8
  stz water_ws
  stz water_wl
+ stz water_wb
+ lda #$E0
+ sta water_cg
  lda #$A3
  sta water_as
  A16
@@ -215,31 +223,36 @@ WaterBuild:
  bcc +
  jmp @end2
 +
- sta water_n             ; water_n = lines left on screen
- beq @cbelow             ; surface above the top: no line
  cmp #221
- bcs @cbelow             ; too near the bottom for the line
+ bcs +                   ; too near the bottom for the line
+ cmp #0
+ bne ++                  ; surface above the top: no line
++
+ eor #$FFFF              ; water_n = lines left on screen (224 - s)
+ sec
+ adc #224
+ sta water_n
+ bra @cbelow
+++
+ eor #$FFFF
+ sec
+ adc #224
+ sta water_n
  A8
- lda #2                  ; the surface: two lines of colour ADD
+ lda #1                  ; the surface: a bright line, then a softer one (colour ADD)
  sta.l WATER_CTBL,x
- lda water_wl            ; lit maps: math everywhere; dark: only inside
- sta.l WATER_CTBL+1,x    ; the lantern's bright disc
- lda #$03                ; add: BG1 BG2
- sta.l WATER_CTBL+2,x
  lda frame_count         ; a slow shimmer, 12-15
  lsr a
  lsr a
  lsr a
  and #$03
  ora #$EC
- sta.l WATER_CTBL+3,x
- lda #0
- sta.l WATER_CTBL+4,x
+ jsr @csurf1
+ lda #1
+ sta.l WATER_CTBL,x
+ lda #$E6
+ jsr @csurf1
  A16
- txa
- clc
- adc #5
- tax
  lda water_n
  sec
  sbc #2
@@ -251,12 +264,12 @@ WaterBuild:
  A8
  lda #1
  sta.l WATER_CTBL,x
- lda water_ca
- jsr @cent
+ lda water_cg
+ jsr @cwet
  lda #1
  sta.l WATER_CTBL,x
  lda water_cb
- jsr @cent
+ jsr @cwet
  A16
  lda water_n
  sec
@@ -273,7 +286,7 @@ WaterBuild:
  A8
  sta.l WATER_CTBL,x
  lda water_cb+1
- jsr @cent
+ jsr @cwet
  A16
  lda water_n
  sec
@@ -297,6 +310,24 @@ WaterBuild:
  plp
  rtl
 
+; ch2 surface entry body: CGWSEL water_wl, add BG1 BG2, A = COLDATA.
+@csurf1:
+ A8
+ sta.l WATER_CTBL+3,x
+ lda water_wl
+ sta.l WATER_CTBL+1,x
+ lda #$03
+ sta.l WATER_CTBL+2,x
+ bra @cfin
+; ch2 under-water entry body: CGWSEL water_wb, the tinted CGADSUB, A = COLDATA.
+@cwet:
+ A8
+ sta.l WATER_CTBL+3,x
+ lda water_wb
+ sta.l WATER_CTBL+1,x
+ lda water_as
+ sta.l WATER_CTBL+2,x
+ bra @cfin
 ; ch2 entry body after its count byte: normal CGWSEL / CGADSUB, A = COLDATA.
 ; Called with A8; X advances past the entry.
 @cent:
@@ -306,6 +337,7 @@ WaterBuild:
  sta.l WATER_CTBL+1,x
  lda water_as
  sta.l WATER_CTBL+2,x
+@cfin:
  lda #0
  sta.l WATER_CTBL+4,x
  inx

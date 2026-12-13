@@ -87,6 +87,8 @@ water_cb:      .res 2     ; COLDATA pair below it
 water_ws:      .res 1     ; CGWSEL / CGADSUB of the tinted lines (the surface line adds)
 water_as:      .res 1
 water_wl:      .res 1     ; CGWSEL of the surface line
+water_wb:      .res 1     ; CGWSEL under water
+water_cg:      .res 1     ; COLDATA all-channel reset under water (then the water_cb pair)
 water_line:    .res 2     ; WaterBuild scratch (runs inside WaitFrame, so no t0-t7)
 water_s:       .res 2
 water_n:       .res 2

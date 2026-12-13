@@ -187,3 +187,7 @@ Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
 Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or dashes).
+
+- Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right
+  ('<cell>~h', no new tiles). Seamless because a mirrored block meets its neighbours edge to matching edge, and the
+  choice is the same down a column so the vertical joins match (abbey paving, art-r7).

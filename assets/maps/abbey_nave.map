@@ -5,7 +5,7 @@ tileset: abbey_in
 music: SONG_ABBEY
 encounters: abbey
 name: The Nave
-flags: encall shaft
+flags: encall
 legend:
   . wall
   , window2

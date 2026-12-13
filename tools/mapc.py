@@ -403,10 +403,21 @@ def cell_grid(name, grid, ts_data):
     # ground resolved under an overlay, becomes the block cell for its position
     for pat in ts_data.get('patterns', {}).values():
         members, pw, ph, names = set(pat['members']), pat['w'], pat['h'], pat['names']
+        mirror = pat.get('mirror', False)
         for y in range(len(ground)):
             for x in range(len(ground[0])):
                 if ground[y][x] in members:
-                    ground[y][x] = names[(y % ph) * pw + x % pw]
+                    bx = x // pw
+                    # 'mirror': block columns chosen by a hash are laid mirrored
+                    # left-right (seamless: a mirrored block meets its
+                    # neighbours edge to matching edge; same choice down a
+                    # column so the vertical joins still match). Breaks the
+                    # exact repeat for no tiles (art-r7).
+                    if mirror and ((bx * 2654435761) >> 7) & 1:
+                        ground[y][x] = names[(y % ph) * pw + (pw - 1 - x % pw)] + '~h'
+                    else:
+                        ground[y][x] = names[(y % ph) * pw + x % pw]
+        add_mirrored(ground, ts_data)
     # upper terrains with faces (cave rock): faces replace the overlay
     faced = {(x, y): ob for (x, y), ob in objects.items() if ob in terr and ob + '_face' in mtd}
     for (x, y), ob in faced.items():

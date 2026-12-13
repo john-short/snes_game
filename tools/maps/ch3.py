@@ -271,7 +271,7 @@ def scriptorium():
         else:
             face(m, x, 4, 'shelf' if (x * 7) % 3 else 'shelfb')
     # the roof came in over the east end: rubble and sky (a sunlight shaft, tools/art/shafts.py)
-    pic(m, 'fall_e', 17, 5)
+    pic(m, 'fall_e2', 17, 5, flip=True)
     # the copying desks as the sea left them: pairs turned to share a window, some knocked over, stools adrift
     for (x, y, t) in ((5, 7, 'desk'), (6, 8, 'desk~h'), (9, 6, 'desk'), (10, 9, 'desk_tip'), (6, 12, 'desk'),
                       (8, 13, 'desk~h'), (12, 12, 'desk'), (13, 8, 'desk~h'), (15, 14, 'desk_tip'),
@@ -339,7 +339,7 @@ NAVE_OSSUARY = (4, 30)         # the collapsed ossuary stair: the dry-stairs sou
 
 def nave():
     rnd = random.Random(33)
-    m = Map('abbey_nave', 'abbey_in', 30, 40, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall shaft',
+    m = Map('abbey_nave', 'abbey_in', 30, 40, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall',
             title='The Nave')
     m.rect(9, 5, 12, 34, 'flag')                       # the nave proper
     m.rect(5, 12, 4, 24, 'flag')                       # aisles
@@ -431,23 +431,18 @@ def belfry():
         face(m, x, 3, 'window_g')
     face(m, 7, 3, 'plaque')
     m.sign(7, 3, 'b_plaque')
-    # left to right: the bright voice, the deep voice, the cracked one, the middle voice
-    pic(m, 'bell_treble', 5, 6)
-    pic(m, 'bell_great', 9, 5)
-    pic(m, 'bell_cracked', 13, 6)
-    pic(m, 'bell_mid', 17, 6)
-    for (x, sc) in ((5, 'b_treble'), (10, 'b_great'), (14, 'b_cracked'), (18, 'b_mid')):
-        m.set(x, 8, 'ropes')
-        m.sign(x, 8, sc)
-    m.sign(5, 7, 'b_treble')
-    for x in (9, 10, 11):
-        m.sign(x, 7, 'b_great')
-    for x in (13, 14):
-        m.sign(x, 7, 'b_cracked')
-    for x in (17, 18):
-        m.sign(x, 7, 'b_mid')
-    for (x, y, t) in ((3, 15, 'beam'), (20, 12, 'crate'), (8, 14, 'bell_small'), (20, 5, 'bones'),
-                      (16, 13, 'pages')):
+    # left to right: the bright voice, the deep voice, the cracked one, the middle voice. They hang at
+    # different heights from beams of different ages, so they don't stand in a parade (art-r7)
+    for (nm, x, y, sc) in (('bell_treble', 4, 7, 'b_treble'), ('bell_great', 8, 5, 'b_great'),
+                           ('bell_cracked', 13, 8, 'b_cracked'), ('bell_mid', 17, 6, 'b_mid')):
+        w, h = pic(m, nm, x, y)
+        for cx in range(x, x + w):
+            m.sign(cx, y + h - 1, sc)
+        m.set(x + w // 2, y + h, 'ropes')
+        m.sign(x + w // 2, y + h, sc)
+    pic(m, 'fall_e2', 17, 13, flip=True)               # part of the louvre roof came down
+    for (x, y, t) in ((3, 15, 'beam'), (14, 14, 'beam'), (20, 11, 'crate'), (7, 14, 'bell_small'), (20, 5, 'bones'),
+                      (11, 12, 'pages'), (6, 11, 'stool_tip'), (15, 11, 'bones')):
         m.set(x, y, t)
     m.set(12, 17, 'stairs_dn')
     m.warp(12, 17, 'abbey_nave', 2, 31, 'down')
@@ -543,8 +538,11 @@ def ossuary():
     m.sign(14, 3, 'o_ringers'); m.sign(15, 3, 'o_ringers')
     for x in (12, 17):
         pic(m, 'tomb', x, 6)
-    pic(m, 'fall_e', 21, 7)                            # the east bay's vault fell on its shelves
-    for (x, y, t) in ((4, 8, 'bones'), (7, 10, 'skulls'), (25, 12, 'bones'), (20, 13, 'skulls'), (8, 6, 'skulls'), (6, 9, 'bones'), (5, 15, 'urn'),
+    pic(m, 'fall_e2', 22, 8)                           # the east bay's vault fell on its shelves
+    pic(m, 'fall_e', 4, 7, flip=True)                  # the west bay's shelves came away from the wall
+    for (x, y, t) in ((8, 13, 'bones'), (9, 12, 'skulls'), (25, 12, 'bones'), (20, 13, 'skulls'), (8, 6, 'skulls'),
+                      (12, 14, 'skulls'), (13, 15, 'bones'), (12, 16, 'bones'), (22, 16, 'skulls'), (23, 15, 'bones'),
+                      (16, 13, 'urn'), (19, 15, 'candles_out'), (10, 13, 'rubble'), (21, 14, 'silt'), (5, 15, 'urn'),
                       (25, 16, 'urn'), (9, 15, 'bones'), (20, 16, 'bones'), (13, 8, 'candles_out'),
                       (16, 8, 'candles_out'), (11, 16, 'puddle'), (18, 14, 'puddle'), (6, 12, 'silt'),
                       (24, 6, 'rubble'), (3, 17, 'rubble'), (14, 21, 'kelp'), (17, 19, 'bones')):
