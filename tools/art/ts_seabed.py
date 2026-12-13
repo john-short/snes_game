@@ -216,16 +216,19 @@ def mud64_tex(seed):
     return c
 
 
-def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8):
-    """Trail edge cells for shallow (2:1) and steep (1:2) runs of the 2-cell
-    trail. Shallow, descending to the right, per period of 2 cells across and
-    1 down: 'trail_s2a'/'s2b' carry the top edge (y = x/2, left and right
-    cell), 'trail_s2c'/'s2d' the bottom edge 32 px lower; the cells between
-    are plain trail. Steep, descending and drifting right, per period of 1
-    across and 2 down: 'trail_s1a'/'s1b' the left edge (x = y/2, upper and
-    lower cell), 'trail_s1c'/'s1d' the right edge. Ascending and left-drifting
-    runs use the same cells mirrored (no tiles). Soft, dithered, kerbless
-    boundary like the trail's own edges."""
+def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8, prefix='trail', depth=0, edge=None, edge2=None,
+                 rim=None, rim_w=3.0):
+    """Edge cells for shallow (2:1) and steep (1:2) runs of an auto-tiled
+    terrain, matching its straight edges `depth` px inside the cell. Shallow,
+    descending to the right, per period of 2 cells across and 1 down:
+    '<prefix>_s2a'/'s2b' carry the top edge (y = depth + x/2, left and right
+    cell), 's2c'/'s2d' the bottom edge of a 2-cell band. Steep, drifting right,
+    per period of 1 across and 2 down: 's1a'/'s1b' a left edge (x = depth +
+    y/2, upper and lower cell), 's1c'/'s1d' a right edge. Ascending and
+    left-drifting runs use the same cells mirrored (no tiles): mapkit.slope_run
+    for a 2-cell trail, mapkit.river for two independent banks. edge/edge2:
+    colours on the terrain's outermost pixels; rim: texture for rim_w px
+    outside (a wet band), as soft_quadrants draws them."""
     out = {}
     n = value_noise(64, 64, 6, seed + 40)
 
@@ -234,22 +237,28 @@ def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8):
         for y in range(16):
             for x in range(16):
                 v = dist(ox + x + 0.5, oy + y + 0.5) + (n[(oy + y) % 64][(ox + x) % 64] - 0.5) * wobble
-                inside = v > (K.bayer(x, y) - 0.5) * soft
-                c.px[y][x] = (inner if inside else outer).px[y][x]
+                if v > (K.bayer(x, y) - 0.5) * soft:
+                    col = inner.px[y][x]
+                    if edge is not None and v < 1.0:
+                        col = edge
+                    elif edge2 is not None and v < 2.0:
+                        col = edge2
+                elif rim is not None and v > -rim_w:
+                    col = rim.px[y][x]
+                else:
+                    col = outer.px[y][x]
+                c.px[y][x] = col
         return c
-    top = lambda X, Y: Y - X / 2                      # inside below the top edge
-    bot = lambda X, Y: X / 2 - Y                      # inside above the bottom edge (Y from its row)
-    out['trail_s2a'] = piece(top, 0, 0)
-    out['trail_s2b'] = piece(top, 16, 0)
-    out['trail_s2c'] = piece(bot, 0, 0)
-    out['trail_s2d'] = piece(bot, 16, 0)
-    left = lambda X, Y: X - Y / 2                     # inside right of the left edge
-    right = lambda X, Y: Y / 2 - X                    # inside left of the right edge (X from its column)
-    out['trail_s1a'] = piece(left, 0, 0)
-    out['trail_s1b'] = piece(left, 0, 16)
-    out['trail_s1c'] = piece(right, 0, 0)
-    out['trail_s1d'] = piece(right, 0, 16)
-    return out
+    d = depth
+    out['s2a'] = piece(lambda X, Y: Y - d - X / 2, 0, 0)
+    out['s2b'] = piece(lambda X, Y: Y - d - X / 2, 16, 0)
+    out['s2c'] = piece(lambda X, Y: X / 2 - d - Y, 0, 0)
+    out['s2d'] = piece(lambda X, Y: X / 2 - d - Y, 16, 0)
+    out['s1a'] = piece(lambda X, Y: X - d - Y / 2, 0, 0)
+    out['s1b'] = piece(lambda X, Y: X - d - Y / 2, 0, 16)
+    out['s1c'] = piece(lambda X, Y: Y / 2 - d - X, 0, 0)
+    out['s1d'] = piece(lambda X, Y: Y / 2 - d - X, 0, 16)
+    return {f'{prefix}_{k}': v for k, v in out.items()}
 
 
 def wet_tex(seed):
@@ -578,7 +587,7 @@ def build_seabed(outdir=None, name='seabed'):
     ts.add('mud_sh', sh, attr=ENCOUNT)
     ts.add_terrain('trail', K.soft_quadrants(grit_tex(5), mud, depth=2, radius=4, soft=3.0, wobble=2.6,
                                              seed=8, variants=1))
-    for nm, c in slope_pieces(grit_tex(5), mud).items():   # 2:1 and 1:2 trail runs (mapkit.slope_run)
+    for nm, c in slope_pieces(grit_tex(5), mud, depth=2).items():   # 2:1 and 1:2 trail runs (mapkit.slope_run)
         ts.add(nm, c)
     MUD_NAMES = ['mud', 'mud_b', 'mud_c', 'mud_flat'] + [f'mud{v}{qx}{qy}' for v in range(4) for qx in range(2)
                                                          for qy in range(2) if (v, qx, qy) != (0, 0, 0)]
@@ -655,6 +664,9 @@ def build_seabed(outdir=None, name='seabed'):
                         cv.px[y][x] = W_SH2 if (x + y) % 3 else SHIM[(x // 2) % 3]
     tq = K.soft_quadrants(deep_tex(), mud, depth=4, radius=4, soft=0.8, edge=W_OUT, edge2=W_RIM, rim=wmud,
                           seed=9)
+    # 1:2 river banks (mapkit.river): only the steep pieces are used
+    tsl = {k: v for k, v in slope_pieces(deep_tex(), mud, soft=0.8, wobble=1.6, seed=9, prefix='trench', depth=4,
+                                          edge=W_OUT, edge2=W_RIM, rim=wmud, rim_w=4.0).items() if '_s1' in k}
     if road:
         ts.add_terrain('causeway', K.soft_quadrants(slab_tex(), imud, depth=2, radius=3, soft=0.0, edge=I_OUT,
                                                     seed=71, wobble=2.0, variants=3, rim=imud_dark(imud),
@@ -671,7 +683,7 @@ def build_seabed(outdir=None, name='seabed'):
                                  sparkle=SHIM, rim_w=4.0, shallow_w=4.0)
         pond_cvs[nm] = (cv, S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.45))
     # water edges keep the true mud past the rim (one shared palette 7)
-    ts.unify(list(tq.values()) + [c for c, _ in pond_cvs.values()], 7)
+    ts.unify(list(tq.values()) + list(tsl.values()) + [c for c, _ in pond_cvs.values()], 7)
     for nm, (cv, attrs) in pond_cvs.items():
         cw, ch = cv.w // 16, cv.h // 16
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=attrs, ground=cv)
@@ -697,6 +709,8 @@ def build_seabed(outdir=None, name='seabed'):
         ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=attrs, ground=cv)
     deep = deep_tex()
     ts.add_terrain('trench', tq, attr=SOLID | WATER)
+    for nm, c in tsl.items():
+        ts.add(nm, c, attr=SOLID | WATER)
     # the old Varrin stepping stones across the trench (walkable once known)
     stones = deep.copy()
     for (x, y, rx) in ((4, 5, 3.2), (11, 10, 3.4)):
@@ -748,6 +762,26 @@ def build_seabed(outdir=None, name='seabed'):
         return draw
     prop('kelp_b', kelp_var(5), attr=ENCOUNT, shadow=False)
     prop('kelp_c', kelp_var(9), attr=ENCOUNT, shadow=False)
+
+    def kelp_tuft(seed, cx, cy, n):
+        def draw(cv):                         # a lone tuft of n fronds off-centre (beds don't sit on the lattice)
+            r = random.Random(seed)
+            lean = r.choice((-1, 1))
+            for k in range(n):
+                x0 = cx + k * 2 - n + r.randrange(-1, 2)
+                top = cy - r.randrange(4, 8)
+                for y in range(top, cy + 1):
+                    x = x0 + int(lean * (cy - y) * 0.3 + 0.8 * math.sin(y * 0.8 + seed))
+                    cv.set(x, y, KELP[1] if (y + k) % 3 else KELP[2])
+                    if y > cy - 3:
+                        cv.set(x + 1, y, KELP[0])
+                cv.set(x0 + int(lean * (cy - top) * 0.3), top - 1, KELP[3])
+            for x in range(cx - n - 1, cx + n + 2):
+                cv.set(x, cy, KELP[0])
+        return draw
+    prop('kelp_d', kelp_tuft(13, 4, 8, 2), attr=ENCOUNT, shadow=False)
+    prop('kelp_e', kelp_tuft(17, 11, 13, 3), attr=ENCOUNT, shadow=False)
+    prop('kelp_f', kelp_tuft(23, 9, 6, 1), attr=ENCOUNT, shadow=False)
 
     def coral(cv):                            # a faded brain-coral head
         K.lit_ellipse(cv, 7.5, 9, 6.5, 5, CORAL, light=(-0.6, -0.8))

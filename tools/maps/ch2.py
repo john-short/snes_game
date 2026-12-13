@@ -8,7 +8,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, pic, door_of, tileset_data, slope_run  # noqa: E402
+from mapkit import Map, pic, door_of, tileset_data, slope_run, bank_cols, river  # noqa: E402
 from ch1 import interior  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
@@ -196,24 +196,18 @@ def flats():
     pic(m, 'hulk', wx - 2, wy - 4)
 
     # ---- the Mawline: the last deep water, a trench from Gallow's island south ----
-    import math
-    # meander built from straight runs and 45-degree runs (one cell per row), so
-    # the auto-tiler draws the banks as clean diagonals; (rows, west step, east step)
-    runs = [(4, 0, 0), (3, 1, 1), (2, 1, 1), (2, 0, 0), (4, -1, -1), (5, 0, 0), (3, 1, 1), (2, 0, 0),
-            (2, 1, 0), (3, -1, 0), (4, 0, 0), (3, -1, -1), (2, 0, 1), (5, 0, 0), (3, 1, 1), (4, 0, 0)]
-    offs, a, b = [], 0, 0
-    for n, da, db in runs:
-        for _ in range(n):
-            a += da; b += db
-            offs.append((a, b))
-    a30, b30 = offs[MAWLINE_Y - 8]
-    for y in range(8, 56):
-        oa, ob = offs[min(y - 8, len(offs) - 1)]
-        x0 = MAWLINE_X[0] + oa - a30
-        x1 = MAWLINE_X[-1] + ob - b30
-        for x in range(x0, x1 + 1):
-            if m.get(x, y) != 'isle' or y > 12:
-                m.set(x, y, 'trench')
+    # each bank its own polyline of straight runs and 1:2 drifts (mapkit.river),
+    # so the channel widens into bays and narrows at points; both banks run
+    # straight through the crossing row (MAWLINE_Y = 30: water 70-73)
+    left = bank_cols([('v', 3), ('r', 2), ('v', 2), ('l', 3), ('v', 3), ('r', 1), ('v', 6), ('l', 2), ('v', 3),
+                      ('r', 3), ('v', 2), ('l', 2), ('v', 6)], 8, 70)
+    right = bank_cols([('v', 2), ('r', 3), ('v', 1), ('l', 2), ('v', 2), ('l', 1), ('v', 2), ('r', 1), ('v', 6),
+                       ('r', 2), ('v', 2), ('l', 3), ('v', 1), ('r', 2), ('v', 2), ('l', 1), ('v', 6)], 8, 72)
+    assert left[MAWLINE_Y] == (MAWLINE_X[0], None) and right[MAWLINE_Y] == (MAWLINE_X[-1], None)
+    island = {(x, y) for y in range(8, 13) for x in range(60, 80) if m.get(x, y) == 'isle'}
+    river(m, 'trench', left, right)
+    for (x, y) in island:                                # Gallow's island keeps its rock above row 12
+        m.set(x, y, 'isle')
     for x in range(MAWLINE_X[0] - 2, MAWLINE_X[-1] + 3):  # the crossing row: straight banks
         if m.get(x, MAWLINE_Y) == 'trench' and x not in MAWLINE_X:
             m.set(x, MAWLINE_Y, 'mud_flat')
@@ -233,13 +227,13 @@ def flats():
     for nm, (x, y) in (('salt_a', (27, 9)), ('salt_a', (14, 21)), ('salt_a', (47, 28)), ('salt_a', (57, 47))):
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
-    for nm, (x, y) in (('pond_d', (16, 31)), ('pond_b', (32, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
+    for nm, (x, y) in (('pond_d', (16, 31)), ('pond_b', (29, 28)), ('pond_d', (54, 31)), ('pond_b', (20, 50)),
                        ('pond_b', (63, 50)), ('pond_c', (44, 8)), ('pond_c', (33, 45)), ('pond_c', (45, 50))):
         w, h = tileset_data('seabed')['pictures'][nm]
         pic(m, nm, al4(x - w // 2), al4(y - h // 2))       # 4-cell grid: the 64-px ground lines up
 
     # ---- the trail: cave mouth -> Gallow steps, branching south to the hollow ----
-    TR = MUDS + ('wet', 'salt', 'kelp')
+    TR = MUDS + ('wet', 'salt', 'kelp', 'kelp_b', 'kelp_c', 'kelp_d', 'kelp_e', 'kelp_f')
     # a worn footpath: straight, 45-degree, and true 2:1 / 1:2 runs drawn with
     # their own edge pieces (mapkit.slope_run), kerbless and soft, ending at the
     # foot of the Gallow steps
@@ -253,11 +247,14 @@ def flats():
     p = slope_run(m, *p, 2, 1, -1, on=TR)
     p = m.runs(p, [(3, 1, 0)], 'trail', on=TR)
     assert p == (gx, gy), p
-    p = m.runs((36, 16), [(3, 0, 1)], 'trail', on=TR)    # the branch south to the hollow
+    p = m.runs((36, 16), [(2, 0, 1)], 'trail', on=TR)    # the branch south to the hollow: a gentle S
+    p = slope_run(m, *p, 2, 1, 2, on=TR)
+    p = m.runs(p, [(2, 0, 1)], 'trail', on=TR)
+    p = slope_run(m, *p, 3, -1, 2, on=TR)
+    p = m.runs(p, [(1, 0, 1)], 'trail', on=TR)
     p = slope_run(m, *p, 1, 1, 2, on=TR)
-    p = m.runs(p, [(5, 0, 1)], 'trail', on=TR)
-    p = slope_run(m, *p, 1, -1, 2, on=TR)
-    m.runs(p, [(9, 0, 1)], 'trail', on=TR)
+    p = m.runs(p, [(4, 0, 1)], 'trail', on=TR)
+    assert p == (36, 37), p
 
     # ---- landmarks ----
     pic(m, 'whale', 24, 34)
@@ -271,8 +268,10 @@ def flats():
         for yy in range(y - 1, y + h + 1):
             for xx in range(x - 1, x + w + 1):
                 d = ((xx - x - w / 2 + 0.5) / (w / 2 + 0.5)) ** 2 + ((yy - y - h / 2 + 0.5) / (h / 2 + 0.5)) ** 2
-                if m.get(xx, yy) in MUDS and rnd.random() < 0.85 - 0.7 * d:
-                    m.set(xx, yy, rnd.choice(('kelp', 'kelp_b', 'kelp_c')))
+                if m.get(xx, yy) in MUDS and rnd.random() < 0.75 - 0.75 * d:
+                    # full heaps in the middle, lone off-centre tufts toward the rim (no lattice)
+                    m.set(xx, yy, rnd.choice(('kelp', 'kelp_b', 'kelp_c') if d < 0.35 else
+                                             ('kelp_b', 'kelp_d', 'kelp_e', 'kelp_f', 'kelp_f')))
     scatter(m, rnd, ('coral', 'staghorn', 'seafan', 'anemone'), 30, 6, 4, 60, 32)
     scatter(m, rnd, ('boulder', 'spire', 'boulder'), 14, 6, 4, 62, 34)
     scatter(m, rnd, ('shells', 'fishbones', 'shells'), 34, 6, 4, 62, 50, clear=0)
@@ -300,7 +299,7 @@ def flats():
     m.npc(34, 18, 'sailor', 'left', 'still', 'f_scav')            # actor 1: a Gallow mud-scavenger
     for (x, y) in ((46, 12), (58, 36), (35, 44)):                   # actors 2-4: crabs picking at the dead
         m.npc(x, y, 'crab', 'down', 'wander', 'f_crab')
-    m.chest(25, 21, 'lamp_oil', 2)
+    m.chest(25, 26, 'lamp_oil', 2)                      # at islet_a's foot, not on its grass
     m.chest(54, 40, 'strong_tonic')
     m.chest(9, 48, 'gold', 120)
     m.chest(77, 40, 'smelling_salts')

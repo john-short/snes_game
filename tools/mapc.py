@@ -305,7 +305,13 @@ def auto_cases(cells, same):
     an 'outer' corner whose two neighbours along the slant (one cell across
     and one back) are the same terrain becomes 'dout', the edge pieces either
     side of it become 'dh'/'dv' (a slanted boundary from the cell edge to the
-    centre), and the concave steps it leaves in the neighbours 'dinner'."""
+    centre), and the concave steps it leaves in the neighbours 'dinner'.
+    Optional corner cases that a terrain may supply (else 'outer' is drawn):
+    's2out' the outer corner of a 2:1 stair (runs 2 across per row), 's1out'
+    of a 1:2 stair (1 across per 2 rows), 'dhout_a'/'dhout_b' an outer corner
+    where a 45-degree run meets a straight edge (the run continues only on the
+    across-down / across-up side). Quadrant qi is the corner (dx, dy) of QUADS:
+    the open side faces (dx, dy)."""
     out = {}
     for (x, y), nm in cells.items():
         cs = []
@@ -331,7 +337,18 @@ def auto_cases(cells, same):
                 continue
             # the run continues one cell across (away from this corner
             # horizontally, toward it vertically) and one cell down/up
-            if not (same(nm, x - dx, y + dy) and same(nm, x + dx, y - dy)):
+            a, b = same(nm, x - dx, y + dy), same(nm, x + dx, y - dy)
+            if not (a and b):
+                # optional pieces (fall back to 'outer', see pick_piece): the
+                # corner of a 2:1 or 1:2 stair, or a diagonal meeting a straight edge
+                if not a and same(nm, x - 2 * dx, y + dy) and same(nm, x + 2 * dx, y - dy):
+                    cs[qi] = 's2out'                 # 2 across per 1 down
+                elif a and same(nm, x + dx, y - 2 * dy):
+                    cs[qi] = 's1out'                 # 1 across per 2 down
+                elif a:
+                    cs[qi] = 'dhout_a'               # the slant continues across-down only
+                elif b:
+                    cs[qi] = 'dhout_b'               # the slant continues across-up only
                 continue
             hq, vq = qidx[(-dx, dy)], qidx[(dx, -dy)]
             if cs[hq] != 'hedge' or cs[vq] != 'vedge':
@@ -348,7 +365,8 @@ def pick_piece(t, case, x, y, qi):
     """Tile entry for one quadrant: falls back to the classic cases when the
     terrain has no 45-degree pieces, and picks an edge variant by position."""
     if case not in t:
-        case = {'dh': 'hedge', 'dv': 'vedge', 'dout': 'outer', 'dinner': 'inner'}[case]
+        case = {'dh': 'hedge', 'dv': 'vedge', 'dout': 'outer', 'dinner': 'inner', 's2out': 'outer',
+                's1out': 'outer', 'dhout_a': 'outer', 'dhout_b': 'outer'}[case]
     if case + '@1' in t:
         nv = 1 + sum(1 for k in t if k.startswith(case + '@'))
         v = ((x * 73856093) ^ (y * 19349663)) % 97 % nv   # one variant per cell keeps metatiles few

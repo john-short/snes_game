@@ -360,7 +360,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - True 2:1 and 1:2 trail runs (`slope_run`, 8 edge cells, mirrored for the other directions); stamps snap to the
   64-px mud grid; pond_a and the wet-sand stamps dropped from the Flats (wet-sand cells mixed palettes and showed as
   grey boxes). Seabed 938/1024 tiles.
-- Still open from flats-r1/r3: kelp jitter, Mawline west-bank bay, more mud tones, stamps from
+- Art review r4 Flats fixes: Mawline banks are two independent polylines of straight runs and 1:2 drifts with their
+  own edge cells (mapkit.river, trench_s1*); the south trail leg is a gentle S of 1:2 runs; kelp beds thin out into
+  lone off-centre tufts (kelp_d/e/f); the islet_a chest sits at the foot. mapc has optional s2out/s1out/dhout corner
+  cases for terrains that supply them.
+- Still open from flats-r1/r3/r4: coast walls are all 45 degrees (needs 1:2 face pieces), one mud colour family (a
+  second 64-px tone costs 64 tiles), water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Gull Cave (art review r3, G1-G9; review in project files reviews/art-r3/): chambers are organic (ch1.py `blob`:
