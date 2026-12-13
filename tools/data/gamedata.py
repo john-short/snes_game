@@ -49,6 +49,7 @@ CHARMS = [
     ('Shell Charm',   200, 'def', 5), ('Gull Feather', 400, 'agi', 6), ('Ember Bead',  600, 'mag', 8),
     ('Anchor Pin',    600, 'str', 8), ('Clean Locket', 800, 'nopoison', 0), ('Night Lamp', 900, 'nosleep', 0),
     ('Lucky Coin',   1500, 'luck', 20), ('Keeper Ring',   0, 'all', 6),
+    ('Argus Prism',     0, 'mag', 12),
 ]
 
 ITEM_NAMES = {}
@@ -211,6 +212,7 @@ ITEM_DESC = {
     'Old Chart': 'A chart of the drowned sea.',
     'Brass Whistle': 'Calls the ferry at docks.',
     'Capstan Bar': 'Levers a ship\'s capstan.',
+    'Argus Prism': 'A shard of the Argus. Magic +12.',
 }
 ART_DESC = {
     'Glimmer': 'A dart of light. One foe.',

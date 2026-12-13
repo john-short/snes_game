@@ -56,6 +56,8 @@ ENEMY_ARTS = [
     ('Command',      'buff',   0, 'none',  'self', '-'),
     ('Last Light',   'dmg',  160, 'dark',  'all',  '-'),
     ('Flutter',      'dmg',   30, 'storm', 'all',  '-'),
+    ('Beam Sweep',   'dmg',  120, 'light', 'one',  '-'),
+    ('Lens Flare',   'status', 0, 'light', 'all',  'blind'),
 ]
 
 
@@ -127,14 +129,22 @@ ENEMIES = [
     E('Index Engine', 18, 'engine_boss:brass', (3.9, 1.0, 1.3, 1.1, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(2, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
 
-    # ---- chapter 5: Fort Corvane (lv 15-18) ----
-    E('Marine',       16, 'soldier:navy', (1.2, 1.1, 1.2, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50)),
-    E('Watch Hound',  16, 'hound:black',  (1.0, 1.2, 0.9, 0.5, 0.8, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 60)),
-    E('Gun Drone',    17, 'drone:iron',   (1.0, 1.0, 1.5, 1.0, 1.0, 1.2), weak='storm water', ai=[(2, 'attack'), (1, 'Cannon')], drop=('Firecracker', 60)),
-    E('Marine Captain', 18, 'soldier:red', (1.5, 1.2, 1.2, 1.0, 1.0, 1.1), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 40)),
-    # boss 4
-    E('Commodore Vash', 19, 'soldier_boss:gold', (9.0, 1.2, 1.3, 1.1, 1.1, 1.1), weak='storm', boss=True, xp=6, gold=5,
-      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Command')], drop=('Anchor Pin', 256)),
+    # ---- chapter 5: the Shoals and Fort Corvane (party arrives L20, leaves ~L24; xp 0.55: ~8 fights a level) ----
+    E('Shoal Ray',    20, 'ray:night',     (1.05, 0.9, 1.0, 1.0, 1.0, 1.05), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 40), xp=0.55),
+    E('Brine Louse',  20, 'louse:brine',   (1.0, 0.9, 1.25, 0.6, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Strong Tonic', 30), xp=0.55),
+    E('Coral Knight', 21, 'knight:coral',  (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50), xp=0.55),
+    E('Shoal Shark',  22, 'shark:shoal',   (1.5, 1.1, 1.0, 0.7, 0.9, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Gnaw'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 30), xp=0.7),
+    E('Marine',       21, 'soldier:navy', (1.1, 1.0, 1.1, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50), xp=0.55),
+    E('Watch Hound',  20, 'hound:black',  (0.95, 1.05, 0.85, 0.5, 0.8, 1.4), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 60), xp=0.55),
+    E('Gun Drone',    22, 'drone:iron',   (1.0, 1.0, 1.4, 1.0, 1.0, 1.1), weak='storm water', ai=[(3, 'attack'), (1, 'Cannon')], drop=('Firecracker', 60), xp=0.55),
+    E('Marine Captain', 23, 'soldier:red', (1.4, 1.1, 1.15, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 40), xp=0.6),
+    E('Signal Bosun', 22, 'bosun:signal', (1.3, 1.05, 1.0, 1.0, 1.0, 0.9), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare'), (1, 'Rally Cry')], drop=('Lamp Oil', 60), xp=0.6),
+    # boss 4: he spends his marines to rally himself
+    E('Commodore Vash', 23, 'soldier_boss:gold', (4.4, 1.1, 1.2, 1.05, 1.05, 1.05), weak='storm', boss=True, xp=3.5, gold=4,
+      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
+    # boss 5: the great lens on its turret (Mode 7 in battle, see battle/bt_mode7.asm)
+    E('The Argus',    24, 'drone:iron', (5.2, 1.05, 1.3, 1.25, 1.2, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
+      ai=[(2, 'attack'), (2, 'Beam Sweep'), (1, 'Lens Flare')], ai2=[(1, 'attack'), (3, 'Beam Sweep'), (1, 'Cannon'), (1, 'Lens Flare')], drop=('Argus Prism', 256)),
 
     # ---- chapter 6: the five towers (lv 18-28) ----
     # Ember Reef
@@ -295,7 +305,21 @@ FORMATIONS = [
     F('fort3', ['Gun Drone', 'Marine']),
     F('fort4', ['Marine', 'Marine Captain', 'Marine']),
     F('fort5', ['Watch Hound', 'Gun Drone', 'Watch Hound']),
-    F('vash', ['Commodore Vash'], boss=True),
+    F('fort6', ['Signal Bosun', 'Marine']),
+    F('solo1', ['Marine']),
+    F('solo2', ['Watch Hound', 'Watch Hound']),
+    F('sh1', ['Shoal Ray', 'Shoal Ray']),
+    F('sh2', ['Brine Louse', 'Coral Knight']),
+    F('sh3', ['Shoal Shark']),
+    F('sh4', ['Marine', 'Marine']),
+    F('sh5', ['Shoal Ray', 'Brine Louse', 'Shoal Ray']),
+    F('cellguard', ['Marine']),
+    F('kennel', ['Watch Hound', 'Watch Hound', 'Watch Hound']),
+    F('pellguard', ['Marine', 'Marine Captain']),
+    F('droneguard', ['Gun Drone', 'Gun Drone']),
+    F('signalpatrol', ['Marine', 'Signal Bosun', 'Marine']),
+    F('vash', ['Marine', 'Commodore Vash', 'Marine'], boss=True),
+    F('argus', ['The Argus'], boss=True, song='argus'),
     F('ember1', ['Magma Crab', 'Magma Crab']),
     F('ember2', ['Salamander', 'Salamander']),
     F('ember3', ['Coral Golem']),
@@ -352,7 +376,11 @@ ENCOUNTER_GROUPS = {
     'road':      ('road', ['road1', 'road2', 'road3', 'road6', 'road1', 'road4', 'road5']),
     'archive_quiet': ('archive', []),          # the Index: archive backdrop for the boss, no random fights
     'archive_hi': ('archive', ['arch4', 'arch5', 'arch7', 'arch6', 'arch3']),
-    'fort':      ('fort', ['fort1', 'fort2', 'fort3', 'fort4', 'fort5']),
+    'fort':      ('fort', ['fort1', 'fort2', 'fort3', 'fort4', 'fort5', 'fort6', 'fort1']),
+    'fort_solo': ('fort', ['solo1', 'solo2', 'solo1']),          # the cells and kennels while the party is split
+    'fort_quiet': ('fort', []),                                   # keep, signal top, seagate: scripted fights only
+    'shoals':    ('shoals', ['sh1', 'sh2', 'sh3', 'sh5', 'sh1', 'sh2', 'sh4']),
+    'shoals_quiet': ('shoals', []),
     'ember':     ('ember', ['ember1', 'ember2', 'ember3', 'ember4']),
     'frost':     ('frost', ['frost1', 'frost2', 'frost3', 'frost4']),
     'gale':      ('gale', ['gale1', 'gale2', 'gale3', 'gale4']),

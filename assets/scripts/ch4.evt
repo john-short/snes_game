@@ -8,7 +8,7 @@
 # Index Engine went strange and filed two Proctors.
 # Day 4: the party leaves the abbey after noon and camps on the road.
 # Day 5: they reach Veil at dusk; Pell joins; the Archive that night.
-# Day 6: dawn in Solenne's study. Ch5 starts the night of day 6.
+# Day 6: dawn in Solenne's study; they set out after dark. Ch5 starts the night of day 6 (ch5.evt).
 
 # ---- the pilgrim road: from the abbey's sea-gate north to Veil ----
 script pr_init
@@ -309,7 +309,12 @@ script vs_init
   text "Solenne: And take the boy. He's wasted on us."
   text "Pell: That's the nicest thing you've ever said to me."
   text "Solenne: Don't get used to it."
-  text "End of Chapter 4. The journey continues in the next build."
+  text "Solenne: The Admiralty took him north, to Fort Corvane, on its rock in the Shoals. You can walk there now, heaven help us. Six miles of mud."
+  text "Solenne: Go tonight. Marines see less in the dark. So, I'm told, do admirals."
+  text "Pell: Tonight. Right. Good. I'll just find my other boot."
+  fadeout
+  text "After dark the three of them go down Veil's harbour stair and out onto the seabed, toward a light on the northern horizon that turns, and turns."
+  warp shoals 52 43 up
 done:
   end
 
@@ -340,6 +345,11 @@ again:
   end
 after:
   text "Solenne: Go on, all of you. The fort lies north, on the Shoals. I'll keep the Codex safe. What is read is kept."
+  ask "Set out for the Shoals tonight?"
+  choice -> stay
+  fadeout
+  warp shoals 52 43 up
+stay:
   end
 
 script vs_desk
