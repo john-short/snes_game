@@ -133,11 +133,17 @@ LightRestoreCore:
  sta cgwsel_shadow
  lda #$13                ; add: BG1 BG2 OBJ (not BG3 text, not the backdrop)
  sta cgadsub_shadow
- lda #$20 | SUN_R
+ lda light_sun           ; per-map extra brightness (shafts.py BRIGHT)
+ clc
+ adc #$20 | SUN_R
  sta coldata_shadow
- lda #$40 | SUN_G
+ lda light_sun
+ clc
+ adc #$40 | SUN_G
  sta coldata2_shadow
- lda #$80 | SUN_B
+ lda light_sun
+ clc
+ adc #$80 | SUN_B
  sta coldata3_shadow
  jsl LightBuild
  A8
@@ -224,10 +230,14 @@ ShaftFind:
  inx
  inx
  inx
+ inx
+ inx
  bra -
 @yes:
  lda.l ShaftMaps+2,x
  sta light_set
+ lda.l ShaftMaps+4,x
+ sta light_sun
  plp
  sec
  rts

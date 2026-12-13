@@ -11,7 +11,8 @@ Output build/shafts.inc:
                   row, relative to the entry's x; the first row is at its y.
   ShapeSets continued: one set (four 8-byte entries x, y, window, pointer) per
                   map, set 0 being the clouds in light.asm.
-  ShaftMaps:      (map id, set * 32) words, $FFFF-terminated.
+  ShaftMaps:      (map id, set * 32, extra brightness) words, $FFFF-terminated.
+                  BRIGHT adds to SUN_R/G/B (light.asm) for maps whose floor is dark.
 """
 import math
 import os
@@ -39,6 +40,9 @@ def beam(w0, w1, length, drift, end=14):
     return rows
 
 
+# extra brightness per map (added to every channel of SUN_R/G/B)
+BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4}
+
 # map: list of (x, y, window, rows); x = the top centre in map pixels
 SHAFTS = {
     # The Reading Room: two of the four lit north windows (x 192-208, 352-368)
@@ -49,7 +53,7 @@ SHAFTS = {
                       (344, 26, 2, beam(14, 36, 168, 80))],
     # The Orrery Gallery: a skylight high above, two rays onto the orrery dais
     # The Scriptorium: daylight through the hole in the roof onto the fallen masonry
-    'MAP_ABBEY_SCRIPTORIUM': [(292, 40, 0, beam(26, 46, 120, 14, end=18))],
+    'MAP_ABBEY_SCRIPTORIUM': [(262, 64, 0, beam(22, 44, 120, -46, end=18))],
     'MAP_ARCHIVE_3': [(214, 0, 0, beam(26, 54, 214, 30, end=22)),
                       (268, 0, 2, beam(8, 18, 206, 0, end=16))],
 }
@@ -71,10 +75,10 @@ def main():
                 a.append(f' .dw {x}, {y}, {win}, {lab} & $FFFF')
             else:
                 a.append(' .dw 0, 0, 0, 0')
-        maps.append((mp, k * 32))
+        maps.append((mp, k * 32, BRIGHT.get(mp, 0)))
     a.append('ShaftMaps:')
-    for mp, off in maps:
-        a.append(f' .dw {mp}, {off}')
+    for mp, off, br in maps:
+        a.append(f' .dw {mp}, {off}, {br}')
     a.append(' .dw $FFFF')
     for lab, rows in shapes:
         a.append(f'{lab}:')

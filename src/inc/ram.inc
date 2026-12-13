@@ -74,6 +74,7 @@ light_hw:      .res 2
 light_l:       .res 2
 light_vp:      .res 3     ; LightVoid: the tileset's ROM palette
 light_vm:      .res 2     ; LightVoid: 0 = restore, else black
+light_sun:     .res 2     ; extra brightness of this map's sunlight shafts (ShaftMaps, shafts.py BRIGHT)
 light_set:     .res 2     ; CloudBuild: shape set * 32 (0 = drifting clouds, else a map's light shafts)
 light_end:     .res 2     ; CloudBuild scratch: end of the set
 water_on:      .res 2     ; nonzero: flood effect on (field/water.asm), HDMA ch1 (ripple) + ch2 (tint)

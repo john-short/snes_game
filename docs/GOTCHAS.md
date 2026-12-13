@@ -212,3 +212,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Our assembler tracks the A/X width by position in the file. A local `jsr` subroutine placed after a routine's
   `rtl` is assembled in whatever width the code above it ended in, so `lda #0` came out 3 bytes in an A8 caller
   and wrecked the table. Start such a subroutine with an explicit `A8`/`A16`.
+- A colour-math light shaft is invisible over busy, high-contrast art (rubble, plank seams): the scriptorium shaft
+  was there (diff of the frame with CGADSUB poked to 0 showed it) but read as nothing until it fell on plain floor.
+  Land shafts on calm floor, and use `BRIGHT` in tools/art/shafts.py for dark floors (adds to SUN_R/G/B).
