@@ -54,3 +54,18 @@ r r
 L
 w40,192 r r r r r r r r r r r r r r r r
 w32,192 c r r r c r r r d r r r c r c r
+#ch 7
+; fiddle doubling ch1 for the bright band (r3 M1)
+@fiddle v48 p14 o5 l4 E1 V24,7,40
+r2. r2.
+L
+c f a | g2 e | f a > d < | c2. |
+c f a | b- a g | f d g | e2. |
+d f a | > c2 < a | b- a g | a2 f |
+g b- > d < | c < b- g | a2 g | f2. |
+; second pass an octave down, softer, with variation
+v40 o4
+c f a | g2 e | f a > d < | c2. |
+c f a | b- a g | f d g | e2. |
+d f a | > c2 < a | b- a > c < | > d2 < b- |
+a > c < f | g2 e | f2. ^2.

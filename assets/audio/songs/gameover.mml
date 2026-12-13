@@ -1,4 +1,5 @@
 #title Game Over
+; dark: a lament that plays once
 ; A short, quiet lament in D minor. Plays once, then holds.
 #tempo 66
 #echo 3 45 34 30 2

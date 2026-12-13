@@ -891,24 +891,38 @@ ProcessChannel:
  mov tmp0+1,a
  mov y,#0
 @peek:
+ cmp y,#24
+ bcs @off              ; a long run of commands: assume a note follows
  mov a,[tmp0]+y
- beq @r                ; end of track
+ beq @off              ; end of track: the loop point (a note) comes next
  cmp a,#$80
  bcs @peeked
  inc y                 ; a duration byte: the note follows it
  bra @peek
 @peeked:
- cmp a,#$f3            ; hold/unhold (no operand: long notes are note + ties)
- beq @skip
- cmp a,#$f4
- beq @skip
  cmp a,#$e0
- bcs @r                ; rest, tie or another command: leave it
- call ForceKeyOff
- bra @r
-@skip:
- inc y
+ bcc @off              ; a note
+ cmp a,#$e2
+ bcc @r                ; rest or tie: leave it
+ ; a command: step over its operands (PeekLen); loop ends, jumps, calls and
+ ; returns go somewhere we don't follow, so assume a note (audio review r3 M3:
+ ; notes after a loop seam, `]`, `@` or `w` still clicked)
+ setc
+ sbc a,#$e2
+ mov tmp2,x
+ mov x,a
+ mov a,!PeekLen+x
+ mov x,tmp2
+ cmp a,#$ff
+ beq @off
+ mov tmp1,a
+ mov a,y
+ setc                  ; y + 1 + operands
+ adc a,tmp1
+ mov y,a
  bra @peek
+@off:
+ call ForceKeyOff
 @r:
  ret
 @events:
@@ -960,6 +974,11 @@ CmdTable:
  .dw CmdEchoParams, CmdDetune, EndTrack, CmdHold, CmdUnhold, CmdVolSlide
  .dw CmdPitchSlide, CmdNoise
 CmdTableEnd:
+
+; operand bytes of commands $E2-$F7 for the key-off look-ahead; $FF = control
+; goes elsewhere (loop end, jump, call, return, end): assume a note follows
+PeekLen:
+ .db 1, 1, 1, 1, 1, $ff, $ff, $ff, $ff, 3, 0, 1, 1, 1, 2, 1, $ff, 0, 0, 2, 2, 1
 
 Fetch:
  mov y,#0

@@ -5,7 +5,7 @@
 ; reading room: C major, the flute finds the tune), C 8 (the gears: marimba in
 ; sixteenths over D minor and a B-flat, flute fragments, E back to A). ~101 s.
 #tempo 76
-#echo 5 64 40 36 2
+#echo 5 64 40 36 1
 #ch 1
 @flute v72 p13 o5 l8 E1 V31,7,32
 r1 r1
@@ -62,3 +62,15 @@ w59,192 a a f f d d e e
 w66,192 a a f f d d e e
 w73,192 c < g > a e f c d e
 w56,192 d d < a+ a+ > d e f e
+#ch 7
+; fiddle doubling ch1 for the bright band (r3 M1)
+@fiddle v36 p5 o5 l8 E1 V24,7,40
+r1 r1
+L
+e4. d c4 < b4 > | c2 < a2 | r4 a > c e d c4 | < b1 > |
+e4. f e4 d4 | c2 e2 | d4. c < b4 > d4 | e1 |
+a4. g e4 c4 | d2 f2 | e4 d c < b > c d4 | e2. r4 |
+f4. e d4 c4 | < b2 > d2 | c4 < b4 a4 g+4 | a1 |
+g4. e c4 e4 | d2 g2 | > c4. < b a4 > c4 < | b1 |
+a4. g f4 a4 | g2 e2 | f4. e d4 a4 | g+1 |
+r2 d e f4 | r1 | r2 d e d4 | r1 | r2 f e d4 | g+2 r2 | a4. g+ a4 > c4 < | < b1 > |

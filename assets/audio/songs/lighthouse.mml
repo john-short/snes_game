@@ -15,32 +15,32 @@ o4 f a o5 c | o5 e2 c4 | o5 d c o4 b | o5 c2 o4 a4 |
 o4 b o5 d f | o5 e d o4 b | o5 c2 o4 b4 | o4 a2. |
 r2. r2. r2. r2. r2. r2. r2. r2.
 #ch 2
-@pad q8 v44 p4 o3 l2. E1
+@pad q8 v24 p4 o3 l2. E1
 a a
 L
 a e f a a g d e f a g a d e f a
 a f d e a f e e
 #ch 3
-@pad q8 v46 p16 o4 l2. E1
+@pad q8 v28 p16 o4 l2. E1
 c c
 L
 c < b > c c c < b > d < b > | c c < b > c d < b > c c
 c c d < b > c c < b b >
 #ch 4
-@bell v50 p18 o6 l4 E1
+@bell v84 p18 o6 l4 E1
 r2. r2.
 L
 o6 e r r | r2. | r2. | r2. | r2. | r2. | r2. | o5 b r r |
 r2. | r2. | r2. | r2. | o6 c r r | r2. | r2. | r2. |
 o5 e a o6 c | r2. | r2. | o5 b2. | o5 e a o6 c | r2. | o5 b2. | r2. |
 #ch 5
-@cello q8 v40 p10 o2 l2.
+@cello q8 v28 p10 o2 l2.
 a a
 L
 a a a a a a a a a a a a a a a a
 a a a a a a a a
 #ch 6
-@harp v36 p13 o4 l4 E1
+@harp v52 p13 o5 l4 E1
 r2. r2.
 L
 [r2.]16
@@ -50,5 +50,15 @@ o4 a o5 c e | r2. | o4 d f a | o4 e g+ b | o4 a o5 c e | r2. | o4 e g+ b | r2. |
 @fiddle q8 v1 p3 o6 l2. E1 V20,7,60
 r2. r2.
 L
-w16,255 e ^ w30,255 ^ ^ w16,255 ^ ^ w1,255 ^ ^ w16,255 c ^ w30,255 ^ ^ w16,255 ^ ^ w1,255 ^ ^
+w30,255 e ^ w52,255 ^ ^ w30,255 ^ ^ w8,255 ^ ^ w30,255 c ^ w52,255 ^ ^ w30,255 ^ ^ w8,255 ^ ^
 r r r r r r r r
+#ch 8
+; fiddle doubling ch1 for the bright band (r3 M1)
+@fiddle v42 p15 o5 l4 E1 V24,7,40
+r2. r2.
+L
+o4 e a o5 c | o4 b2 g+4 | o4 a o5 c f | o5 e2. |
+o4 e a o5 c | o5 d c o4 b | o4 a f b | o4 g+2. |
+o4 f a o5 c | o5 e2 c4 | o5 d c o4 b | o5 c2 o4 a4 |
+o4 b o5 d f | o5 e d o4 b | o5 c2 o4 b4 | o4 a2. |
+r2. r2. r2. r2. r2. r2. r2. r2.

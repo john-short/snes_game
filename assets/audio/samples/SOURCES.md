@@ -7,7 +7,7 @@ Dalzell (Ivy Audio) and others for Versilian Studios; credit is encouraged and t
 
 | file | source | kept |
 |---|---|---|
-| piano.wav | `Keys/Upright Piano/Player_dyn2_rr1_020.wav` | 1.6 s |
+| piano.wav | `Keys/Upright Piano/Player_dyn2_rr1_028.wav` | 1.6 s |
 | strings.wav | `Strings/Violin Section/susVib/VlnEns_susVib_F#3_v2.wav` | 1.6 s |
 | cello.wav | `Strings/Cello Section/susvib/susvib_D2_v3_1.wav` | 1.6 s |
 | flute.wav | `Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav` | 1.6 s |
@@ -15,9 +15,9 @@ Dalzell (Ivy Audio) and others for Versilian Studios; credit is encouraged and t
 | horn.wav | `Brass/F Horn/sus/MOHorn_sus_C3_v3_1.wav` | 1.6 s |
 | brass.wav | `Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav` | 1.6 s |
 | fiddle.wav | `Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A4_f.wav` | 1.6 s |
-| harp.wav | `Strings/Harp/KSHarp_F4_mf.wav` | 1.6 s |
-| pizz.wav | `Strings/Violin Section/Pizz/VlnEns_Pizz_A2_v2_rr1.wav` | 1 s |
-| timpani.wav | `Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav` | 1.6 s |
-| marimba.wav | `Percussion/Marimba/Marimba_hit_Outrigger_F5_loud_01.wav` | 1.2 s |
+| harp.wav | `Strings/Harp/KSHarp_B3_mf.wav` | 1.6 s |
+| pizz.wav | `Strings/Viola Section/pizz/ViolaEns_pizz_C2_v2_rr1.wav` | 1 s |
+| timpani.wav | `Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav` | 1.6 s |
+| marimba.wav | `Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav` | 1.2 s |
 | musicbox.wav | `Percussion/Glock/glock_medium_G4.wav` | 1.6 s |
 | bell.wav | `Percussion/TB_hit_C5_v4_rr1.wav` | 2 s |

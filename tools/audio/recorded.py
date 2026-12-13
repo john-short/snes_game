@@ -26,7 +26,7 @@ DIR = os.path.join(ROOT, 'assets', 'audio', 'samples')
 # name: (kind, expected note (C0 = 0), seconds: attack/keep, loop seconds, k semitones down
 #        for the storage rate, envelope dict, treble emphasis cap)
 TABLE = {
-    'piano':    ('oneshot', 49, 0.20, 0.040, 9, dict(sr=13), 2.8),
+    'piano':    ('oneshot', 65, 0.20, 0.040, 9, dict(sr=13), 2.8),
     'strings':  ('sus', 54, 0.14, 0.100, 8, dict(a=12), 3.0),
     'cello':    ('sus', 38, 0.14, 0.110, 17, dict(a=12), 2.4),
     'flute':    ('sus', 69, 0.12, 0.080, 7, dict(a=14), 3.0),
@@ -34,10 +34,10 @@ TABLE = {
     'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=13), 2.4),
     'brass':    ('sus', 55, 0.12, 0.090, 8, dict(a=15), 3.0),
     'fiddle':   ('sus', 57, 0.12, 0.080, 7, dict(a=14), 3.0),
-    'harp':     ('oneshot', 53, 0.22, 0.032, 10, dict(sr=15), 2.8),
-    'pizz':     ('oneshot', 45, 0.16, 0.024, 14, dict(sr=19), 2.6),
-    'timpani':  ('oneshot', 35, 0.22, 0.040, 24, dict(sr=15), 1.8),
-    'marimba':  ('oneshot', 77, 0.12, 0.016, 12, dict(sr=18), 2.4),
+    'harp':     ('oneshot', 47, 0.22, 0.032, 10, dict(sr=15), 2.8),
+    'pizz':     ('oneshot', 36, 0.16, 0.024, 14, dict(sr=19), 2.6),
+    'timpani':  ('oneshot', 30, 0.22, 0.040, 24, dict(sr=15), 1.8),
+    'marimba':  ('oneshot', 60, 0.12, 0.016, 12, dict(sr=18), 2.4),
     'musicbox': ('oneshot', 67, 0.16, 0.016, 12, dict(sr=15), 2.4),
     'bell':     ('oneshot', 60, 0.24, 0.040, 12, dict(sr=12), 2.4),
 }
@@ -45,7 +45,7 @@ TABLE = {
 
 # Inharmonic drums: the pitch heard is the principal mode, which the harmonic
 # search can't find (timpani modes ~1 : 1.5 : 2 : 2.7). Measured from the spectrum.
-FIXED_F0 = {'timpani': 122.0}
+FIXED_F0 = {'timpani': 90.0}
 
 
 def read(name):
@@ -95,6 +95,66 @@ def resample(x, ratio):
     return np.fft.irfft(Y, n) * (n / len(x))
 
 
+def envelope(x, period):
+    """RMS over two periods, per sample."""
+    w = max(8, int(round(2 * period)))
+    c = np.convolve(x * x, np.ones(w) / w, mode='same')
+    return np.sqrt(np.maximum(c, 1e-12))
+
+
+def flatten(y, lo, hi, period):
+    """Even out the level of y[lo:hi] (the stretch the loop is cut and cross-faded
+    from), fading the correction in over its first half. An 80-140 ms loop of a
+    recorded note repeats whatever swell or beat it caught: a 4-6 dB tremolo at the
+    loop rate on every held note (audio review r3 M4). Pitch movement stays."""
+    y = np.array(y, dtype=np.float64)
+    env = envelope(y, period)[lo:hi]
+    g = env.mean() / env
+    ramp = np.clip(np.arange(hi - lo) / max(1, (hi - lo) // 2), 0, 1)
+    y[lo:hi] *= 1 + (g - 1) * ramp
+    return y
+
+
+def short_xfade_loop(y, a, L, period):
+    """Loop y[a:a+L], blending only its last quarter into the samples just before
+    `a` (equal power), so the jump back is seamless and most of the loop is the
+    recording itself. synth.tail_loop cross-fades the whole loop: two unaligned
+    stretches of a recorded note half-cancel in the middle, a level dip once per
+    loop (part of the r3 M4 warble). The loop start is nudged (within one period)
+    to where the stretch before it best matches the loop's end."""
+    y = np.asarray(y, dtype=np.float64)
+    F = max(16, (L // 4) // 16 * 16)
+    best = (None, a)
+    for d in range(-int(period), int(period) + 1):
+        st = a + d
+        if st - F < 0 or st + L > len(y) + 0:
+            continue
+        p, q = y[st - F:st], y[st + L - F:st + L]
+        c = np.dot(p, q) / (np.linalg.norm(p) * np.linalg.norm(q) + 1e-12)
+        if best[0] is None or c > best[0]:
+            best = (c, st)
+    st = best[1] // 16 * 16
+    if st + L > len(y):
+        st -= 16
+    out = y[:st + L].copy()
+    w = np.arange(F) / F
+    tail = out[st + L - F:st + L]
+    pre = y[st - F:st]
+    out[st + L - F:st + L] = tail * np.cos(w * np.pi / 2) + pre * np.sin(w * np.pi / 2)
+    return out, st
+
+
+def flutter_db(inst, period):
+    """Level movement (p95 - p5, dB) over two passes of the loop."""
+    x = np.asarray(inst.samples, dtype=np.float64)
+    if inst.loop is None:
+        return 0.0
+    lp = x[inst.loop:]
+    e = envelope(np.concatenate([lp, lp]), period)
+    d = 20 * np.log10(e[len(lp) // 2:len(lp) * 3 // 2] + 1e-9)
+    return float(np.percentile(d, 95) - np.percentile(d, 5))
+
+
 def build(name, row, report=None):
     kind, expected, secs, loop_s, k, env, emph = row
     x = read(name)
@@ -114,8 +174,8 @@ def build(name, row, report=None):
             key=lambda m: abs(m / period - round(m / period)))
     if kind == 'sus':
         a = max(int(secs * rate) // 16 * 16, L + 16)
-        y = y[:a + L]
-        y, start = synth.tail_loop(y, period, L, exact=True)
+        y = flatten(y[:a + L], a - L, a + L, period)
+        y, start = short_xfade_loop(y, a, L, period)
         loop_rms = math.sqrt((y[start:] ** 2).mean())
         gain = min(0.25 / max(loop_rms, 1e-6), 0.95 / np.abs(y).max())
         y = y * gain
@@ -131,7 +191,8 @@ def build(name, row, report=None):
     if report is not None:
         report.append(f'{name:9s} f0 {f0:7.1f} Hz = note {note:6.2f} -> {n} ({(note - n) * 100:+.0f} c), '
                       f'rate {rate:6.0f}, native {n + k}, {len(inst.samples)} samples '
-                      f'({len(inst.samples) // 16 * 9} B BRR), loop {inst.loop}')
+                      f'({len(inst.samples) // 16 * 9} B BRR), loop {inst.loop}'
+                      + (f', loop flutter {flutter_db(inst, period):.1f} dB' if kind == 'sus' else ''))
     return inst
 
 

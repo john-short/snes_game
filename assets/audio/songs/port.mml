@@ -72,3 +72,17 @@ w40,192 {QD} {QD} {QG} {QD} {QD} {QD} {QA} {QA}
 w48,192 {QD} {QD} {QG} {QD} {QG} {QA} {QD} {QD}
 w34,192 {QB} {QB} {QG} {QA} {QB} {QG} {QA} {QD}
 w44,192 {QG} {QD} {QG} {QC} {QG} {QD} {QE} {QD} {QG} {QC} {QD} {QG} {QC} {QG} {QA} {QA}
+#ch 8
+; fiddle doubling ch1 for the bright band (r3 M1)
+@fiddle v40 p14 o5 l8 E1
+r2.
+L
+d4 d f+4 a | a4 g f+4 e | g4 b a4 g | f+4. d4. |
+d4 d f+4 a | > d4 c+ < b4 a | b4 a g4 e | a4. r4. |
+d4 d f+4 a | a4 g f+4 e | g4 b > d4 < b | a4 f+ d4 f+ |
+g4 f+ e4 d | e4 f+ g4 e | d4. f+4. | d4. r4. |
+f+4 f+ f+4 e | d4 c+ < b4 > c+ | d4 e f+4 d | e4. c+4. |
+f+4 f+ a4 f+ | g4 f+ e4 d | c+4 d e4 c+ | d4. r4. |
+r2. r2. r2. r2. r2. r2. r2. r2.
+o4 > d4 c < b4 a | g4 e c4 e | f+4 a > d4 c < | b2. | > c4 < b a4 g | b4 a g4 d | e4 a > c+4 < a | > c+4. < a4. |
+o5

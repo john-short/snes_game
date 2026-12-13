@@ -1,9 +1,10 @@
 #title Sorrow
+; dark: a cello lament: kept low and warm on purpose
 ; A lament for loss: the Abbess at her bell, Hob's letter. C minor, 3/4, slow.
 ; A solo cello sings the main theme (title.mml) in the minor, over a low
 ; string bed and a harp that answers off the beat. 16 bars, ~50 s.
 #tempo 58
-#echo 4 50 36 32 2
+#echo 4 50 36 32 1
 #def SC r8 c g > c < g r8
 #def SG r8 < b > d g d r8
 #def SAB r8 c e- a- e- r8

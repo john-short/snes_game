@@ -23,7 +23,7 @@ REPO = 'https://github.com/sgossner/VSCO-2-CE'
 
 # name, source path in VSCO-2-CE, seconds kept
 SOURCES = [
-    ('piano',   'Keys/Upright Piano/Player_dyn2_rr1_020.wav', 1.6),
+    ('piano',   'Keys/Upright Piano/Player_dyn2_rr1_028.wav', 1.6),
     ('strings', 'Strings/Violin Section/susVib/VlnEns_susVib_F#3_v2.wav', 1.6),
     ('cello',   'Strings/Cello Section/susvib/susvib_D2_v3_1.wav', 1.6),
     ('flute',   'Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav', 1.6),
@@ -31,10 +31,10 @@ SOURCES = [
     ('horn',    'Brass/F Horn/sus/MOHorn_sus_C3_v3_1.wav', 1.6),
     ('brass',   'Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav', 1.6),
     ('fiddle',  'Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A4_f.wav', 1.6),
-    ('harp',    'Strings/Harp/KSHarp_F4_mf.wav', 1.6),
-    ('pizz',    'Strings/Violin Section/Pizz/VlnEns_Pizz_A2_v2_rr1.wav', 1.0),
-    ('timpani', 'Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav', 1.6),
-    ('marimba', 'Percussion/Marimba/Marimba_hit_Outrigger_F5_loud_01.wav', 1.2),
+    ('harp',    'Strings/Harp/KSHarp_B3_mf.wav', 1.6),
+    ('pizz',    'Strings/Viola Section/pizz/ViolaEns_pizz_C2_v2_rr1.wav', 1.0),
+    ('timpani', 'Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav', 1.6),
+    ('marimba', 'Percussion/Marimba/Marimba_hit_Outrigger_C4_loud_01.wav', 1.2),
     ('musicbox', 'Percussion/Glock/glock_medium_G4.wav', 1.6),
     ('bell',    'Percussion/TB_hit_C5_v4_rr1.wav', 2.0),
 ]

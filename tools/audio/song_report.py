@@ -16,9 +16,12 @@ prints, per song:
                  Anything listed is a hole in the music; times are printed.
   lra            loudness range: 95th minus 10th percentile of 3 s RMS, dB.
                  Audio review r2 M4: under ~3 dB means the song has no dynamics.
-  clk a/b        hard sample steps per minute (all / big over 0.05 FS) in the
-                 first 85 s: a voice keyed on at full level clicks (review r2 M1).
+  clk a/b        clicks per minute (all / big over 0.05 FS) in the first 85 s: hard
+                 steps whose HF burst ends within 2 ms (drum and bright attacks are
+                 not counted). A voice keyed on at full level clicks (r2 M1, r3 M3).
   per 4s         loudness per 4 s window (x100 RMS).
+  DARK           warning under a field song below 1.5 % above 3 kHz, or below a
+                 700 Hz centroid with under 3 % above 3 kHz (r3 M1); a `; dark: why` line in the .mml opts out.
 --spec writes a spectrogram PNG per song (PIL only). Needs a fresh build.
 """
 import argparse, json, math, os, re, struct, sys
@@ -89,19 +92,29 @@ def measure(x, rate=RATE):
             t = round((first + (i - 1) * hop) / rate, 1)
             if not dips or t - dips[-1] > 0.5:
                 dips.append(t)
-    # hard steps: 2nd difference over 25x its local median (the larger of its 20 ms
-    # block and the next) and over 0.01 FS, merged within 50 ms. A voice re-keyed at full level does this (r2 M1).
-    d2 = np.abs(np.diff(body[:rate * 85], 2))
+    # hard steps: 2nd difference over 25x its local (20 ms block) median and over
+    # 0.01 FS, merged within 50 ms; then sorted (audio review r3 M3): a click is an
+    # isolated discontinuity whose high-frequency burst is over within 2 ms; a drum
+    # or bright attack keeps its HF energy for 10 ms or more and is not counted.
+    seg85 = body[:rate * 85]
+    d2 = np.abs(np.diff(seg85, 2))
     blk = rate // 50
     nb = len(d2) // blk
-    med = np.median(d2[:nb * blk].reshape(nb, blk), axis=1)
-    med = np.maximum(med, np.append(med[1:], med[-1:]))   # and the next block: a drum or a
-    loc = np.repeat(med, blk)                              # bright attack keeps going; a click doesn't
+    loc = np.repeat(np.median(d2[:nb * blk].reshape(nb, blk), axis=1), blk)
     d2 = d2[:nb * blk]
     hits = np.nonzero((d2 > 25 * np.maximum(loc, 2e-5)) & (d2 > 0.01))[0]
+    hf = np.abs(np.diff(np.diff(seg85)))             # crude high-pass
     clk = []
     for i in hits:
-        if not clk or i - clk[-1] > rate // 20:
+        if clk and i - clk[-1] <= rate // 20:
+            continue
+        if i < 1600 or i + 656 > len(hf):
+            continue
+        base = np.median(hf[i - 1600:i - 160]) + 1e-6
+        post = np.lib.stride_tricks.sliding_window_view(hf[i:i + 656], 16)
+        above = np.nonzero(np.median(post, axis=1) > 4 * base)[0]
+        burst = (above[-1] + 1) / rate * 1000 if len(above) else 0.0
+        if burst < 2.0:
             clk.append(i)
     mins = max(len(d2) / rate / 60, 1e-6)
     big = sum(1 for i in clk if d2[i] > 0.05)
@@ -147,6 +160,21 @@ def spectrogram_png(x, path, title, rate=RATE, secs=60):
     canvas.save(path)
 
 
+def brightness_warning(name, mm):
+    """Audio review r3 M1: a looping field song under 1.5 % above 3 kHz, or under a
+    700 Hz centroid without at least 3 % above 3 kHz (a low drone under a bright
+    lead is fine), reads as dull. A song opts out with a `; dark: why` line."""
+    p = os.path.join(ROOT, 'assets', 'audio', 'songs', name + '.mml')
+    if not os.path.exists(p):
+        return None
+    text = open(p).read()
+    if '#slot battle' in text or re.search(r'(?m)^; dark:', text):
+        return None
+    if mm['hi3'] < 1.5 or (mm['cent'] < 700 and mm['hi3'] < 3.0):
+        return f'DARK: {mm["hi3"]:.2f} % above 3 kHz, centroid {mm["cent"]:.0f} Hz (gate 1.5 %, or 700 Hz unless 3 % above 3 kHz; add a bright layer or a "; dark:" line)'
+    return None
+
+
 def render(rom, off, value, secs):
     from emu import Emulator
     b = bytearray(rom)
@@ -190,6 +218,9 @@ def main():
         dips = ', '.join(f'{t:g}' for t in mm['dips'][:8]) + (' ...' if len(mm['dips']) > 8 else '')
         print(f'{name:11s} {mm["db"]:6.1f} dBFS  peak {mm["peak"]:5.1f}  cent {mm["cent"]:5.0f}  >3k {mm["hi3"]:5.2f}%  '
               f'width {mm["width"]:.2f}  lra {mm["lra"]:4.1f}  clk {mm["clicks"]:4.1f}/{mm["big"]:.1f}  dips {len(mm["dips"])}{" at " + dips if dips else ""}  | per 4s: {w}', flush=True)
+        warn = brightness_warning(name, mm)
+        if warn:
+            print(f'{"":11s} ^ {warn}', flush=True)
         if a.spec:
             os.makedirs(a.spec, exist_ok=True)
             spectrogram_png(x[int(mm['intro'] * RATE):], os.path.join(a.spec, name + '.png'),

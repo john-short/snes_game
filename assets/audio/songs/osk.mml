@@ -16,17 +16,17 @@ o5 e4 a32 g32 e16 d c o4 b | o5 c4 d8 e4 g8 | o5 a32 b32 a16 g e d c o4 b | o5 d
 o5 e4 f+8 g4 a8 | o5 b4 a8 g4 e8 | o5 f+32 g32 f+16 e d e f+ a | o5 g4. e4. |
 o5 a4 g8 e4 d8 | o5 c4 o4 b8 a4 g8 | o4 b32 o5 c32 o4 b16 a g e g b | o4 a4. ^4. |
 #ch 2
-@fiddle q8 v52 p4 o4 l2. E1
+@fiddle q8 v44 p4 o5 l2. E1
 a a
 L
 a a g a a g g g | a g a g a g e a
 #ch 3
-@fiddle q8 v46 p16 o4 l2. E1
+@fiddle q8 v40 p16 o5 l2. E1
 e e
 L
 e e d e e d d d | e d e d e d < b > e
 #ch 4
-@bass q8 v76 p10 o2 l2.
+@bass q8 v62 p10 o2 l2.
 a a
 L
 a a g a a g g g | a g a g a g e a
@@ -36,8 +36,14 @@ a a g a a g g g | a g a g a g e a
 L
 [c4 r8 r c r]15 c c c16 c16 c c c
 #ch 6
-@accordion v40 p14 o4 l8 E1
+@accordion v50 p14 o4 l8 E1
 r2. r2.
 L
 {OA} {OA} {OG} {OA} {OA} {OG} {OG} {OG}
 {OA} {OG} {OA} {OG} {OA} {OG} {OE} {OA}
+#ch 7
+; a shaker on the eighths, like boots on shingle (bright layer, r3 M1)
+@shaker v84 p15 o4 l8
+r2. r2.
+L
+[ r c c r c c ]15 r c c c c c

@@ -59,3 +59,14 @@ L
 [ e r ]8
 [ g r ]4
 [ e r ]4
+#ch 7
+; fiddle doubling ch1 +12 semitones for the bright band (r3 M1)
+@fiddle v44 p13 o4 l8 E1 V24,7,40 k12
+r1 r1
+L
+e4 g4 b4. a | g4 f+ e f+2 | e4 g4 > c4. < b | a2. r4 |
+b4 > d4 < b4. a | a4 g e c2 | d+4 f+4 b4. a | f+2. r4 |
+e4 g4 b4. > c < | b4 a g a2 | g4 e c e2 | f+2 d2 |
+g4 b4 > d4. c < | b4 a > c < a2 | f+4 d+ f+ b2 | e2. r4 |
+r1 r1 r1 r1 r1 r1 r1 r1
+r1 r1 r1 r1 r1 r1 r1 r1

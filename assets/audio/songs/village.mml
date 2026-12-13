@@ -48,3 +48,16 @@ v48 g g e f+ g g e d+ | e f+ d e e f+ d d v36
 r2.
 L
 [ r c c r c c ]32
+#ch 6
+; fiddle doubling ch1 for the bright band (r3 M1)
+@fiddle v46 p14 o5 l8 E1 V24,7,40
+r2.
+L
+w42,192 d4 g b4 a | g4 d e4 d | c4 e g4 f+ | e4. d4. |
+w44,192 d4 g b4 > d < | > c4 < b a4 g | a4 b g4 e | f+4. g4. |
+w48,192 b4 > d e4 d < | b4 g a4. | > c4 < a b4 g | e4. f+4. |
+w46,192 g4 b > d4 c < | b4 a g4 e | d4 g f+4 a | g2. |
+w39,192 b4. g4 a | b4 > d e4. < | > c4 < b a4 g | f+4. d4. |
+w42,192 e4 f+ g4 a | b4 a g4 e | a4 g f+4 e | d+4. f+4. |
+w48,192 e4 g > c4 < b | a4 f+ d4 f+ | g4 a b4 > d < | b4. g4. |
+w46,192 a4 b > c4 e < | d4 c < a4 f+ | g4. b4 > c | d4. < b4 a >

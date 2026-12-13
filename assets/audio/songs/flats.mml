@@ -63,3 +63,15 @@ w77,192 r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2. r2.
 w90,192 d2 f4 | a2 g4 | b-2 a4 | f2. | d2 f4 | g4 a b- | a2 > c4 < | > c+2. < |
 w95,192 d2 f4 | a2 g4 | b-2 a4 | f2. | g4 a b- | a2 g4 | f2 e4 | d2. |
 w77,192 r2. r2. r2. r2. r2. r2. r2. r2.
+#ch 7
+; fiddle doubling ch1 for the bright band (r3 M1)
+@fiddle v43 p4 o5 l4 E1 V24,7,40
+r2. r2.
+L
+a2 > d4 < | > c2 < g4 | b2 a8 g8 | a2. |
+a4 > d4 e4 < | > f2 e8 d8 < | > e2 c4 < | > c+2. < |
+> d2 < a+4 | a2 f4 | g2 e4 | f4 e4 d4 |
+d4 g4 b4 | a2 f8 e8 | e4 g4 > c4 < | e2. |
+r2. r2. r2. r2. r2. r2. r2. r2.
+v35 f2 b-4 | a2. | g4 a b- | a2. | b-4 a g | e2 c+4 | d4 e f | d2. |
+v40 b2 > d4 < | > d2 < b4 | > c+2 e4 < | a2. | b-4 > d f < | > e2 c4 < | > f+2 d4 < | > e2. < | v43
