@@ -1,0 +1,83 @@
+#title Fort Corvane
+; Fort Corvane: the Admiralty's rock in the drained sea, at night. C minor
+; march, 4/4. A horn tune over brass stabs on the off-beats, a bass oom on the
+; beat, a string bed, snare, timpani and a hi-hat. Intro 2 bars, A 16
+; (Cm Ab Cm G | Cm Ab Fm G-Cm | Ab Eb Fm G | Ab-Bb Cm Fm-G Cm), B 12 (the
+; cells: Fm Fm Db Db Ab Ab G G Fm Ab D-half-dim G; the drums fall to a guard's
+; footstep, bell drips), A' 8 (the march returns). ~90 s loop.
+#tempo 96
+#echo 3 40 30 26 1
+#dyn 192 0:0.9 8:1.0,192 16:0.55,192 28:0.9,255 32:1.0,192
+#sfxvoices 7 6
+#def MA o3 g4. o4 c8 e-4. d8 | c4 d4 e-4 f4 | g4. a-8 g4 f4 | e-2 d2 |
+#def MA2 o3 g4. o4 c8 e-4. d8 | c4 d4 e-4 g4 | a-4. g8 f4 e-4 | d4 o3 b4 o4 c2 |
+#def MB o4 a-4. g8 a-4 o5 c4 | o4 b-4. a-8 g2 | f4. g8 a-4 f4 | g1 |
+#def MB2 o4 a-4 o5 c4 o4 b-4 o5 d4 | e-4. d8 c4 o4 b-4 | a-4 f4 g4 b4 | o5 c1 |
+#def MC o4 c2 o3 a-2 | o4 c4 d-4 c2 | f2. e-4 | d-1 | e-2 c2 | e-4 f4 e-2 | d2 o3 b2 | o4 d1 | c2 o3 a-2 | o4 c4 e-4 a-2 | a-2 g4 f4 | g1 |
+#def ST r4 g8 r8 r4 g8 r8
+#def S1 k0{ST} k-4{ST} k0{ST} k-5{ST} k0
+#def S4 k-4{ST} k3{ST} k5{ST} k-5{ST} k0
+#def OOM c4 r4 < g4 > r4
+#def SN c4 c8. c16 c8 c16 c16 c8 c8
+#ch 1
+@horn v100 p9 o4 l4 E1 V30,7,40
+r1 r1
+L
+{MA} {MA2} {MB} {MB2}
+{MC}
+{MA} {MB2}
+#ch 2
+@brass v56 p14 o3 l8 q4 E1
+r1 r1
+L
+{S1} k0{ST} k-4{ST} k5{ST} k0 r4 d8 r8 r4 g8 r8
+{S4} r4 e-8 r8 r4 f8 r8 k0{ST} r4 o4 c8 r8 r4 d8 r8 o3 k0{ST}
+[r1]12
+{S1} r4 e-8 r8 r4 f8 r8 k0{ST} r4 o4 c8 r8 r4 d8 r8 o3 k0{ST}
+#ch 3
+@bass v84 p10 o2 l4 q7
+{OOM} {OOM}
+L
+k0{OOM} k-4{OOM} k0{OOM} k-5{OOM} k0{OOM} k-4{OOM} k-7{OOM} k0 o1 g4 r4 o2 c4 r4
+k-4{OOM} k3{OOM} k-7{OOM} k-5{OOM} k0 o1 a-4 r4 b-4 r4 o2 k0{OOM} o1 f4 r4 g4 r4 o2 k0{OOM}
+q8 f1 f1 d-1 d-1 o1 a-1 a-1 g1 g1 o2 f1 o1 a-1 o2 d1 o1 g1 o2 q7
+k0{OOM} k-4{OOM} k0{OOM} k-5{OOM} o1 a-4 r4 b-4 r4 o2 k0{OOM} o1 f4 r4 g4 r4 o2 k0{OOM}
+#ch 4
+@strings q8 v48 p4 o4 l1 E1
+o4 e- o3 b
+L
+o4 e- c e- o3 b | o4 e- c a- o3 b2 o4 e-2 | o4 c g a- o3 b | o4 c2 d2 e- a-2 o3 b2 | o4 e-
+o4 a- a- f f e- e- d d c c f o3 b
+o4 e- c e- o3 b | o4 c2 d2 e- a-2 o3 b2 | o4 e-
+#ch 5
+@snare v60 p12 o4 l8
+{SN} v40 [c32]8 v46 [c32]8 v52 [c32]8 v58 [c32]8 v60
+L
+[{SN}]8 [{SN}]8
+v34 [r2 c4 r4]10 r1 r2 [c32]16 v60
+[{SN}]4 [{SN}]4
+#ch 6
+@timpani v70 p8 o2 l4
+c4 r4 c4 r4 c4 r4 c16 c16 c16 c16 c4
+L
+[c4 r2.]7 c4 r4 c16 c16 c8 c4
+[c4 r2.]7 c4 r4 c16 c16 c8 c4
+[c4 r2. r1]6
+[c4 r2.]7 c4 r4 c16 c16 c8 c4
+#ch 7
+; hi-hat on the eighths for the bright band; bell drips in the cells
+@hihat v40 p16 o5 l8
+r1 r1
+L
+[c c c c c c c c]8 [c c c c c c c c]8
+@bell v40 o5 r2. c4 | r1 | r4 f4 r2 | r1 | r2. e-4 | r1 | r4 d4 r2 | r1 | r2. c4 | r1 | r4 f4 r2 | r2 r4 r8
+@hihat v40 r8
+[c c c c c c c c]4 [c c c c c c c c]4
+#ch 8
+; fiddle doubling ch1 +12 semitones for the bright band (r3 M1)
+@fiddle v40 p6 o4 l4 E1 V24,7,40 k12
+r1 r1
+L
+{MA} {MA2} {MB} {MB2}
+{MC}
+{MA} {MB2}

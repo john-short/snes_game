@@ -1,0 +1,67 @@
+#title Tamsin Hale
+; Tamsin Hale's leitmotif: the young Admiralty officer who fitted the
+; snuffers, then turned. G minor, 4/4, a fife (tin whistle) over a field
+; drum. The tune starts after the beat and stops short, as if it isn't sure
+; it may speak; the B phrase climbs into B-flat major and holds its notes.
+; Intro 2 (the drum alone), A 8 (fife, drum, a string drone: Gm Gm Gm-Cm D
+; Eb Cm-F D Gm), A 8 (pizzicato joins), B 8 (Bb F Gm-Eb Bb Eb-Cm F-Bb Cm-D
+; Gm, a horn answers), A 8 (all of it). ~74 s.
+#tempo 104
+#echo 3 40 30 26 1
+#dyn 192 0:0.7 8:0.83,192 16:0.92,192 24:1.0,192 31:0.8,192
+#sfxvoices 8 7
+#def FA o5 r8 d8 g8 a8 b-4. a8 | g8 f+8 g8 a8 d2 | r8 d8 g8 a8 b-8 o6 c8 d8 e-8 | d4 o5 a8 b-8 a2 | r8 b-8 o6 c8 d8 e-4. d8 | c8 o5 b-8 a8 b-8 o6 c2 | d8 c8 o5 b-8 a8 g8 f+8 g8 a8 | g1 |
+#def FB o5 f4. g8 b-4 o6 d4 | c4. o5 b-8 a4 f4 | g4. a8 b-4 o6 c4 | d1 | e-4. d8 c4 o5 b-4 | a4 b-8 o6 c8 d4 o5 b-4 | o6 c4 o5 b-4 a4 f+4 | g1 |
+#def PZ g4 r4 d4 r4
+#def PA k0{PZ} {PZ} k0 g4 r4 c4 r4 k-5{PZ} k-4{PZ} k0 c4 r4 f4 r4 k-5{PZ} k0{PZ}
+#def PB k3{PZ} k-2{PZ} k0 g4 r4 e-4 r4 k3{PZ} k0 e-4 r4 c4 r4 f4 r4 b-4 r4 c4 r4 d4 r4 g4 r4 d4 r4
+#def DR1 c8 r8 c8 c16 c16 c8 r8 c8 r8
+#def DF c8 c16 c16 c8 c8 c8 c16 c16 c16 c16 c16 c16
+#def DR c8 c16 c16 c8 c8 c16 c16 c8 c8 c8
+#ch 1
+@whistle v76 p9 l8 E1 V30,7,48
+r1 r1
+L
+{FA} {FA} {FB} {FA}
+#ch 2
+@snare v56 p12 o4 l8
+v44 {DR1} {DR1} v56
+L
+[{DR1} {DF}]4 [{DR} {DF}]4 [{DR}]8 [{DR} {DF}]3 {DR} c16 c16 c16 c16 c16 c16 c16 c16 c8 c8 c8 c8
+#ch 3
+@tom v72 p8 o3 l4
+c r c r c r c c
+L
+[c r c r]32
+#ch 4
+@strings q8 v58 p4 o4 l1 E1
+o4 d d
+L
+o4 d d d2 e-2 f+ g e-2 a2 f+ d
+o4 d d d2 e-2 f+ g e-2 a2 f+ d
+o4 d c d2 e-2 f g2 e-2 f e-2 f+2 d
+o4 d d d2 e-2 f+ g e-2 a2 f+ d
+#ch 5
+@pizz v88 p14 o2 l4
+r1 r1
+L
+[r1]8 o2 {PA} o2 {PB} o2 {PA}
+#ch 6
+@horn v56 p16 l1 E1 q8
+r1 r1
+L
+[r1]16
+o4 f2 b-2 | a1 | b-2 g2 | f1 | g1 | f1 | e-2 d2 | d1 |
+o3 b- b- b-2 o4 c2 o3 a b- g2 a2 a b-
+#ch 7
+; a second fife an octave up (flute), for the bright band
+@flute v40 p5 l8 E1 V24,7,48 k12
+r1 r1
+L
+{FA} {FA} {FB} {FA}
+#ch 8
+; a hi-hat on the eighths (bright layer)
+@hihat v96 p17 o5 l8
+r1 r1
+L
+[r c r c r c r c]8 [c c c c c c c c]24

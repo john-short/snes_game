@@ -19,15 +19,16 @@ level on arrival.
 | clock | Deep Clock (gears, brass, glowing conduits) |
 
 ## Songs
-Planned (still to write): fort, corvane (antagonist), tower (shared, per-tower
+Written for Chapter 5 (in the table below): shoals, fort, corvane, tamsin, keeper,
+argus. Planned (still to write): tower (shared, per-tower
 arrangement via tempo/instrument), seabed, clock, warden (final boss), ending,
 credits. Item-get, save, inn and level-up are sound effects (`assets/audio/sfx.mml`).
 
 **Key and lead table** (audio review r1 M9: keep keys and lead voices spread; 9
 of 20 songs were in D and the flute led 9). Check this table before writing a new
 song and add the new row in the same commit. The main theme (title, `c f a | g2 e`)
-comes back in home (music box, section C), lighthouse (A minor), sorrow (C minor)
-and victory (reed waltz); the ending should bring it home in F.
+comes back in home (music box, section C), lighthouse (A minor), sorrow (C minor),
+victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the ending should bring it home in F.
 
 | song | key / mode | metre | lead | use |
 |---|---|---|---|---|
@@ -56,9 +57,17 @@ and victory (reed waltz); the ending should bring it home in F.
 | bellwraith | D minor | 3/4 | choir, organ | the Bellwraith |
 | victory | C major | 4/4 then 3/4 | brass, reed | after battle |
 | gameover | D minor | 6/4 | flute | party defeated |
+| shoals | E-flat minor | 4/4 | guitar | the night crossing of the dry sea to the fort (wind bed) |
+| fort | C minor | 4/4 | horn (fiddle double) | Fort Corvane interiors and yard; B section for the cells |
+| corvane | E minor | 4/4 | strings (fiddle double), brass in B | Admiral Corvane's theme, first at the interview |
+| tamsin | G minor (B-flat B) | 4/4 | tin whistle as fife, flute double | Tamsin's leitmotif |
+| keeper | B-flat major | 3/4 | horn (Hob), then flute (Mira) | the Keeper's Song: the title melody, the oubliette scene |
+| argus | B minor | 4/4 | brass, choir; square/marimba ostinato | the Argus (Mode 7 boss) |
 
-Gaps to fill with Chapters 5-8: B-flat, E-flat minor, B minor and G minor are
-unused; fiddle, accordion, guitar and horn have no lead yet. Avoid D minor.
+Gaps to fill with Chapters 6-8: B-flat, E-flat minor, B minor and G minor now
+have a song each (keeper, shoals, argus, tamsin); accordion and fiddle still have
+no lead of their own. C and E minor are crowded (fort, corvane were set by the
+plan). Avoid D minor.
 
 ## Day ledger (story canon; every "N days ago" in the scripts obeys it)
 Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part it uses in its header.

@@ -14,11 +14,14 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.
 - Sound driver (two resident songs, SFX voice lending, fixed-rate vibrato, slides, noise, echo FIR) with a
-  29-instrument synthesized set; 38 SFX. 25 songs plus a test song
+  29-instrument synthesized set; 38 SFX. 31 songs plus a test song
   (`assets/audio/songs/`; key and lead table in docs/CONTENT.md): title, home, village, lighthouse, cave,
   flats, port, inn (the Gallow inn), osk (Osk's theme), wreck, camp, abbey, crypt, road (the pilgrim road),
   veil, veilinn (the Veil inn), solenne (her study), archive, sorrow, mystery (night prologue), battle, boss,
-  bellwraith, victory, game over. Field loops run 50-116 s; the battle loop is 50 s.
+  bellwraith, victory, game over; Chapter 5 (written, not yet placed on maps or in scripts): shoals (the
+  night crossing), fort (Fort Corvane), corvane (the Admiral's theme), tamsin (Tamsin's leitmotif), keeper
+  (the Keeper's Song, the title melody's first full arrangement), argus (the Argus boss).
+  Field loops run 50-116 s; the battle loop is 50 s.
   `tools/audio/song_report.py` renders and measures them (levels, brightness, width, holes, spectrograms).
 - Field engine: map loading, metatiles with auto-tiling, scrolling, player walking,
   NPC movement, sign and NPC dialogue, yes/no choices, random encounters.
