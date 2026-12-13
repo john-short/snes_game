@@ -229,6 +229,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   (`MnPrintWrap`) instead of running off the window; the lantern no longer lights the void as a grey disc on dark
   maps (`LightVoid` + `ts.void`; the abbey/veil mass and the cave ceiling lost their light specks); the wreck's deck
   holes have ragged plank-row ends and look down on dark joists with a shadow under the lip, not a starfield.
+- play_ch4 walks back to the shelter lamp when hurt from the start of the pilgrim road: after the Flats redraw the
+  bot met two road3 packs before the first lamp and died (plain dev failed at pilgrim_road 25,44 too). road3 hits
+  hard at L15 (one fight took Osk from 280 to 85 HP): worth a balance look.
 - Known: the flats tileset is at about 1010 of 1024 tiles; the Flats trail still steps every few cells.
 
 ## Hardware showcase (DESIGN.md 6c)
