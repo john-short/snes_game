@@ -536,6 +536,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   the reading-room rug; Pulping Room rings centred on the vat); south halves filled (Stacks: collapsed stack, fallen
   ladder, curved reading bench; Gallery: collapsed stack, crate); Gallery catalogue cabinets drawn as whole two-cell
   pieces (one with a drawer out). The Stacks sits at the 512-metatile limit (rose shrunk, south props trimmed).
+- Art r7 fixes (milestones/art-r7/, 7.5/10): the Stacks' south half holds a tall bookcase snapped in two on its back
+  (book bays, 8-px side boards, splintered break, books fanned out; `broken_case`), a book cart, the collapsed stack
+  and the fallen ladder; the red curved reading bench (read as a canoe) is gone, and so are the mirrored desk pairs
+  and the rose. Herringbone quieter (one stave tone, mid joints, sparse grain). Each archive tileset now carries only
+  the props its map uses (`PROPS_FOR`). Open: desk contact shadows (props come from ts_veil.add_props), the Gallery
+  and Index rings still centred.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp

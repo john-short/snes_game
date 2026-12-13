@@ -251,8 +251,9 @@ def stacks():
     m.set(16, 29, 'stairs_dn')
     m.warp(16, 29, 'veil_study', STUDY_STAIR[0], STUDY_STAIR[1] + 1, 'down')
     # the south half's collapsed stack, fallen ladder and reading bench are painted (ts_archive.py)
-    props(m, ((5, 26, 'cart'), (7, 4, 'rlamp'), (24, 4, 'rlamp'), (13, 26, 'rtable_p'), (19, 26, 'rtable'),
-              (21, 27, 'chair')))     # the Stacks sits at the map's 512-metatile limit
+    # the Stacks sits at the map's 512-metatile limit: its south half is the painted broken case,
+    # collapsed stack and fallen ladder (ts_archive.py)
+    props(m, ((7, 4, 'rlamp'), (24, 4, 'rlamp')))
     for y in (11, 12):
         m.warp(31, y, 'archive_pulp', 1, y - 4, 'right')
     m.npc(24, 27, 'lantern', 'down', 'still', 'a_shrine')              # 1

@@ -153,7 +153,7 @@ def herring_field(h, w):
             ou, ov = t1 + K * t2, t1 - K * t2
             for bid, cells in ((0, [(i, 0) for i in range(K)]), (1, [(0, j) for j in range(1, K + 1)])):
                 n += 1
-                tv = (WOOD[3], WOOD[4], WOOD[4], WOOD[3])[(t1 % 2) * 2 + bid]
+                tv = WOOD[3]                                   # art r7: one stave tone, the joints carry the pattern
                 for cu, cv in cells:
                     iu, iv = ou + cu - u0, ov + cv - v0
                     if 0 <= iu < U and 0 <= iv < V:
@@ -162,7 +162,10 @@ def herring_field(h, w):
     own = owner[u - u0, v - v0]
     col = tone[u - u0, v - v0]
     edge = (own[1:, 1:] != own[1:, :-1]) | (own[1:, 1:] != own[:-1, 1:])
-    out = np.where(edge, WOOD[1], col[1:, 1:])
+    out = np.where(edge, WOOD[2], col[1:, 1:])
+    # a little grain: a lighter fleck now and then along the staves (period-safe: 32x16)
+    gx, gy = xx[1:, 1:] % 32, yy[1:, 1:] % 16
+    out = np.where(~edge & ((gx * 5 + gy * 11) % 23 == 0), WOOD[4], out)
     knot = (((xx[1:, 1:] % 32) * 7 + (yy[1:, 1:] % 16) * 13) % 41 == 0) & ~edge
     out = np.where(knot, WOOD[2], out)
     return out.astype(np.int32)
@@ -796,6 +799,66 @@ def fallen_case(seed=1, angle=9.0):
     return cv
 
 
+def broken_case(seed=4, angle=-8.0, bend=17.0):
+    """A tall bookcase toppled onto its back and snapped in two (art r7: it must
+    read as a bookcase, not a red curve): shelves up with books still in some
+    bays, 8-px thick side boards, end boards, a splintered break where the two
+    halves part at an angle, and books fanned out of the break."""
+    cv = Canvas(100, 66)
+    L1, L2, D, TH = 50, 34, 24, 8
+    r = random.Random(seed)
+    fill = [r.random() < 0.55 for _ in range(96)]
+
+    def segment(ox, oy, ang, length, end_lo, end_hi, salt):
+        ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+
+        def local(x, y):
+            return (x - ox) * ca + (y - oy) * sa, -(x - ox) * sa + (y - oy) * ca
+
+        def jag(v):                                   # a splintered end, not a square cut
+            return 2.5 * math.sin(v * 1.7 + salt) + 1.5 * math.sin(v * 3.9)
+        lo = lambda v: jag(v) if end_lo else 0.0
+        hi = lambda v: length - (jag(v + 3) if end_hi else 0.0)
+        for y in range(cv.h):
+            for x in range(cv.w):
+                u, v = local(x + 0.5, y + 0.5)
+                if 0 <= v < D and lo(v) <= u < hi(v):
+                    edge_end = (u < 3 and not end_lo) or (u >= length - 3 and not end_hi)
+                    frame = v < 3 or v >= D - 3 or edge_end or (int(u) % 16 in (0, 1) and 3 < u < length - 3)
+                    if frame:
+                        col = WOOD[4] if v < 3 else WOOD[3]
+                    else:
+                        slot = (int(u // 16) * 12 + int(v // 2) + salt * 7) % 96
+                        col = WOOD[0]
+                        if fill[slot] and int(v) % 2 == 0:
+                            col = r.choice((BRED[0], BBLUE[0], BGREEN[0], BRED[1], PAPER[1], WOOD[3]))
+                        elif fill[slot]:
+                            col = WOOD[1]
+                    if (end_lo and u < lo(v) + 1.5) or (end_hi and u > hi(v) - 1.5):
+                        col = PAPER[0] if (int(v) % 3 == 0) else WOOD[4]   # raw splintered wood
+                    cv.set(x, y, col)
+                else:
+                    for t in range(1, TH + 1):              # the side board's thickness below
+                        u2, v2 = local(x + 0.5, y + 0.5 - t)
+                        if 0 <= v2 < D and lo(v2) <= u2 < hi(v2):
+                            cv.set(x, y, WOOD[2] if t <= 2 else (WOOD[1] if t < TH else D_OUT))
+                            break
+    segment(6, 14, angle, L1, False, True, 1)
+    ca, sa = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    bx, by = 6 + (L1 + 7) * ca, 14 + (L1 + 7) * sa
+    segment(bx, by - 2, angle + bend, L2, True, False, 2)
+    cv.outline(D_OUT)
+    src = cv.copy()
+    for y in range(cv.h):
+        for x in range(cv.w):
+            if src.get(x, y) == 0 and src.get(x - 3, y - 3) not in (0, None):
+                cv.set(x, y, SHADOW)
+    scatter_books(cv, int(bx) - 12, 30, 26, 22, 18, seed)    # out of the break
+    scatter_books(cv, 4, 48, 60, 14, 12, seed + 3)          # along the front
+    scatter_books(cv, int(bx) - 4, 4, 22, 12, 6, seed + 6)
+    return cv
+
+
 def _shadow_right(cv):
     for y in range(cv.h - 1, 0, -1):
         for x in range(cv.w - 1, 2, -1):
@@ -925,6 +988,34 @@ def cabinet(seed, opened=False):
     c.rect(0, 28, 32, 3, WOOD[1]); c.set(2, 31, D_OUT); c.set(29, 31, D_OUT)   # plinth and feet
     c.vline(0, 0, 32, WOOD[3]); c.vline(31, 0, 32, D_OUT)
     return c
+
+
+def book_cart(seed=6):
+    """A library book trolley left in the aisle: two sloped shelves of books,
+    an iron handle, small wheels, a book fallen off the front."""
+    r = random.Random(seed)
+    cv = Canvas(40, 34)
+    for y in range(8, 26):                        # body
+        for x in range(4, 32):
+            cv.set(x, y, WOOD[3] if y < 10 else (WOOD[2] if x < 30 else WOOD[1]))
+    for row, y0 in enumerate((10, 18)):           # two shelves of books, spines up
+        x = 5
+        while x < 30:
+            w = r.choice((2, 2, 3))
+            c = r.choice((BRED[0], BBLUE[0], BGREEN[0], BRED[1], PAPER[1], WOOD[4]))
+            hgt = r.choice((5, 6, 6, 7))
+            for xx in range(x, min(x + w, 30)):
+                for yy in range(y0 + 7 - hgt, y0 + 7):
+                    cv.set(xx, yy, c)
+            x += w
+    for y in range(2, 10):                        # handle
+        cv.set(32 + (y < 4), y, IRON[1]); cv.set(33 + (y < 4), y, IRON[0])
+    for wx in (7, 27):                            # wheels
+        cv.ellipse(wx, 27, 2.5, 2.5, IRON[0]); cv.set(wx, 26, IRON[2])
+    cv.outline(D_OUT)
+    _book(cv, 10, 30, True, r)
+    _shadow_right(cv)
+    return cv
 
 
 def ladder(h=40):
@@ -1116,7 +1207,7 @@ def rooms():
         features=[(C(15), chart), (C(9), window_lit), (C(21), window_lit)],   # light.asm shafts fall from these
         panels=dict(c=c1, rings=[58, 100], spokes=10, spokes_to=1, tones=[0, (0, 2), 1]),
         border=(('rrect', C(2) + 22, C(3) + 26, C(30) - 22, C(30) - 22, 82), 2),
-        inlays=[('rose', *c1, 18)],
+        inlays=[],                                  # no rose since art r7: a plain disc, less of a bullseye
         cases=[(*c1, 92, 200, 254), (*c1, 92, 110, 152), (*c1, 160, 205, 245), (*c1, 160, 132, 158)],
         # keep rects: the east door, the fallen case, and the straight north and south
         # runs (painted unmirrored they repeat, which saves metatiles: mirrored cells
@@ -1128,7 +1219,8 @@ def rooms():
               # the south half (art r6): a stack that gave way, a ladder where it fell, a reading nook
               (C(5), C(21), collapsed_stack(2), True),
               (C(23), C(24), fallen_ladder(58, -16)),
-              (C(8), C(26), reading_bench(60), True)],
+              (C(9), C(21) - 4, broken_case(4), True),
+              (C(10) + 4, C(26) - 2, book_cart(6), True)],
     )
     # The Reading Room: chevron parquet, an oval rug ringed by reading tables, lit windows
     R['archive_2'] = dict(
@@ -1264,12 +1356,25 @@ def build_archive(name, outdir=None):
     return ts
 
 
+PROPS_ALL = {'bookpile', 'bookpile_p', 'papers', 'ink', 'desk', 'rtable', 'rtable_p', 'chair', 'cart', 'globe',
+             'rlamp', 'rlamp_out', 'gearpile', 'candles', 'grille'}
+# the props each room's map uses (tools/maps/ch4.py), plus a spare or two: tiles are tight in the Stacks
+PROPS_FOR = {
+    'archive': {'rlamp', 'rtable', 'rtable_p', 'chair'},
+    'archive_read': {'rtable', 'rtable_p', 'chair', 'rlamp', 'rlamp_out', 'desk', 'grille', 'bookpile_p', 'cart',
+                     'globe', 'papers'},
+    'archive_hi': {'rlamp', 'papers', 'ink', 'gearpile', 'bookpile', 'cart', 'globe', 'rtable', 'rtable_p',
+                   'chair'},
+    'archive_top': {'gearpile', 'papers', 'ink', 'bookpile', 'candles'},
+    'archive_pulp': {'bookpile', 'cart', 'gearpile', 'papers', 'ink', 'desk', 'rlamp'},
+    'archive_lost': {'desk', 'rlamp', 'bookpile_p', 'cart', 'globe', 'papers', 'chair', 'bookpile'},
+}
+
+
 def _furniture(ts, tz, pq, name=''):
     """Props and fixtures; the big ones only in the tilesets whose rooms use them."""
     upstairs = name in ('archive_hi', 'archive_top')
-    V.add_props(ts, tz, tz, pq, only={'bookpile', 'bookpile_p', 'papers', 'ink', 'desk', 'rtable', 'rtable_p',
-                                       'chair', 'cart', 'globe', 'rlamp', 'rlamp_out', 'gearpile', 'candles',
-                                       'grille'})
+    V.add_props(ts, tz, tz, pq, only=PROPS_FOR.get(name, PROPS_ALL))
     if upstairs:
         V.add_archive_pictures(ts)             # orrery (Gallery), ledger (Index)
     mass = mass_tex()
