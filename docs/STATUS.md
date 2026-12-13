@@ -339,7 +339,14 @@ Fix order steps 1-6 done (re-review requested):
   veil's harp plays the waltz (root, two chord tones), the inn's chords are a music box. Ambience beds from
   tools/audio/ambience.py: surf in the village, wind on the flats and the road (high-clock noise through the
   echo), fire crackle in camp (hi-hat sample at random pitches). Wreck lighter (cello/pad down, bells up).
-Still open: signature textures for title and the remaining harp/guitar songs, boss/Bellwraith variation (r2 m5).
+- Tuning pass (owner, Dec 13: "many instruments badly out of tune and harsh"; our metrics missed it). New
+  tools/audio/tuning.py (`song_report.py --tune`) measures every instrument C2-C6 in the emulator output. Before:
+  113 notes off by over 10 cents (music box -46, pizz +37, timpani +23, guitar +19, oboe -17, violin -16, strings -11,
+  marimba/square +10); the choir, pad and accordion were clusters 120-300 cents wide (in-loop "detune"). After: every
+  pitched note within 4 cents (0 flagged); choir/pad/accordion single clean tones; the compiler refuses notes more
+  than 24 semitones over a sample (PitchTable clamps). Tables: project files milestones/tuning/.
+- The Index Engine has its own boss song (engine.mml, 7/8 clockwork; formation song='engine').
+Still open: signature textures for title and the remaining harp/guitar songs.
 
 ## Graphics round 2 (in progress)
 Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything on the 16-px grid).

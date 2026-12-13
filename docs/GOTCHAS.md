@@ -167,3 +167,14 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   gated and re-keyed at the tie.
 - The resume fade-in is linear in amplitude: 0.4 s sounded like a cut, because the level is within 6 dB after a
   quarter of it. Fades meant to be heard need 0.6 s or more.
+- A loop's repeat rate sets the pitch: k periods in L samples plays k*rate/L. With L a multiple of 16 and only 3-10
+  periods, rounding put the pizzicato +37 cents, timpani +23, marimba +10. Choose L in cents (synth.loop_fit), not in
+  fractions of a period, and allow long enough loops to get within a cent.
+- A recorded sustain loops one moment of the player's vibrato: that moment can be 10-20 cents off the note's
+  average. recorded.py tunes against the pitch the loop actually plays (played_cents), not the detected average.
+- Never "detune" a component inside a short loop: dc cycles in k periods is 1200*log2(1+dc/k) cents, a semitone or
+  more at k=7-20 (choir, pad and accordion were note clusters). A chorus needs two voices (`y`), not one loop.
+- Glockenspiel and drum overtones are not harmonics: measure their pitch on the fundamental (FUNDAMENTAL_ONLY).
+- The DSP pitch register stops at about +24 semitones over a sample's native note (PitchTable clamps at $3FFF):
+  higher notes play flat. mml.py refuses them.
+- Our checks were all levels and spectra: nothing measured pitch until the owner listened. Run tuning.py.

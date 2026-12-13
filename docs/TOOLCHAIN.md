@@ -72,6 +72,10 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   tracking `k` transposes) against the recording's own note; warns past -12/+19 semitones at p10/p90.
 - `audio/double_lead.py SONG SRC DST INST VOLSCALE PAN [TRANSPOSE]`: appends channel DST as a copy of SRC played by
   INST (volumes scaled, new pan, optional transpose): the quick way to add a bright doubling of a tune.
+- `audio/tuning.py [inst ...]` (also `song_report.py --tune`): renders the generated `tuning` song (every instrument
+  C2 G2 ... C6) in the emulator and prints cents per note, pitch drift, inharmonicity and off-harmonic energy; exit 1
+  past +-10 cents within two octaves of the sample's pitch. Run it after any instrument change. `audio/pitch.py` holds
+  the harmonic pitch fit it shares with recorded.py; tests/test_tuning.py is the fast offline version.
 - `audio/ambience.py SONG CH KIND [VOL]`: appends an ambience bed (surf, wind or fire) as channel CH, with intro
   rests and a loop as long as the song's.
 - `emu/check_battle_audio.py`: field song -> real battle with SFX -> field, from play_ch3's end state; checks the
