@@ -245,6 +245,8 @@ def flats():
 
     # ---- people and treasure ----
     m.npc(34, 18, 'sailor', 'left', 'still', 'f_scav')            # actor 1: a Gallow mud-scavenger
+    for (x, y) in ((46, 12), (58, 36), (28, 42)):                   # actors 2-4: crabs picking at the dead
+        m.npc(x, y, 'crab', 'down', 'wander', 'f_crab')
     m.chest(25, 21, 'lamp_oil', 2)
     m.chest(54, 40, 'strong_tonic')
     m.chest(9, 48, 'gold', 120)

@@ -424,6 +424,9 @@ map:
   ........./|-|-|-|-|-|-?/......|-_~_~|-|-|-?/\$\$?.....|-_~|-?/?/?/?/?EEEEEEE?/?/
 npcs:
   34 18 sailor left still f_scav
+  46 12 crab down wander f_crab
+  58 36 crab down wander f_crab
+  28 42 crab down wander f_crab
 warps:
   9 13 gull_boss 10 22 up
   62 10 gallow 24 36 up

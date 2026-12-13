@@ -321,7 +321,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   island edges get a 4-px shaded side wall. The west isle's east edge below the cave is now a row of buttresses with
   slanted faces (varied run lengths, ch2.py after tidy()). Seabed tileset is at 1024 tiles (face variants @1 kept for '' and '_r' only).
 - Still open from flats-r1: 2:1 and 1:2 slope pieces, stamps from
-  reusable pieces, region tile streaming, gulls and other sprite motion.
+  reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
+  no gulls: the story says the gulls are gone); more creature motion still wanted.
 - Parallel branches: gfx-backdrops (battle backdrops).
 - Fixed (gfx-fixes): the save screen and the field menu wrap a long location name onto a second line at a space
   (`MnPrintWrap`) instead of running off the window; the lantern no longer lights the void as a grey disc on dark

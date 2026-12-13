@@ -34,6 +34,10 @@ script f_first
 done:
   end
 
+script f_crab
+  text "A mud crab the size of a saucer, picking at a stranded fish. It raises one claw at you and goes back to lunch."
+  end
+
 script f_scav
   if TEO_SAVED -> after
   if OSK_JOINED -> osk
@@ -57,11 +61,11 @@ script f_hollow
 
 script f_mawline
   if MAWLINE -> done
-  spawn 6 osk 69 29 down
+  spawn 12 osk 69 29 down
   text "The Mawline: a crack in the seabed, wide as a river and black as ink. The last of the Lantern Sea moves at the bottom of it."
   text "Mira: It's too deep to wade, and too wide to jump. How do we get over?"
   text "Osk: The way my grandmother did, when the Mawline was a reef and the Varrin dived it for pearls."
-  move 6 down right
+  move 12 down right
   text "Osk crouches at the edge and counts under his breath, watching the dark water."
   text "Osk: There. Every eleventh breath the current lets go. Look."
   sfx rumble
@@ -83,7 +87,7 @@ script f_mawline
   text "Osk: A keeper on the Varrin road, with a Varrin chart. Charts like that don't get lost at cards. Who sold a keeper our road?"
   text "Osk: The abbey's a day's walk east, on its rock. I'll take you that far. After that... I want a look at that abbey myself."
   setflag MAWLINE
-  hide 6
+  hide 12
 done:
   end
 

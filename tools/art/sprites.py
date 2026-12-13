@@ -253,6 +253,42 @@ def extra_sheets():
         return c
     jn = journal()
     sheets.append(('journal', 1, [jn] * 9))
+
+    # a mud crab picking over the dry seabed (palette 12: accent red shell);
+    # two leg poses, claws up when it faces you, a side view for walking
+    RD, RDD, EY, WT = 13, 14, 10, 12
+
+    def crab(pose, view):
+        c = Canvas(16, 24)
+        cy = 19
+        if view == 'side':
+            c.ellipse(8, cy, 5, 2.6, RD)
+            c.hline(4, cy - 2, 8, RDD if pose else RD)
+            for k, x in enumerate((4, 7, 10)):
+                f = (k + pose) % 2
+                c.line(x, cy + 2, x - 1 + 2 * f, cy + 4, RDD)
+            c.ellipse(3, cy - 1, 1.6, 1.4, RD); c.set(2, cy - 2, WT)      # claw forward
+            c.vline(6, cy - 5, 3, RDD); c.set(6, cy - 6, EY)
+        else:
+            c.ellipse(8, cy, 5.5, 3, RD)
+            c.hline(5, cy - 2, 6, WT if view == 'front' else RDD)       # shell shine / back
+            for side in (-1, 1):
+                for k in range(3):
+                    x = 8 + side * (4 + k)
+                    lift = (k + pose) % 2
+                    c.line(x, cy + 1, x + side, cy + 3 - lift, RDD)
+                cx = 8 + side * 6
+                up = 2 if pose and view == 'front' else 0
+                c.ellipse(cx, cy - 3 - up, 1.8, 1.5, RD); c.set(cx, cy - 4 - up, WT)
+            if view == 'front':
+                c.vline(6, cy - 5, 2, RDD); c.vline(10, cy - 5, 2, RDD)
+                c.set(6, cy - 6, EY); c.set(10, cy - 6, EY)
+        c.outline(O)
+        return c
+    frames = [crab(0, 'front'), crab(1, 'front'), crab(0, 'front'),
+              crab(0, 'back'), crab(1, 'back'), crab(0, 'back'),
+              crab(0, 'side'), crab(1, 'side'), crab(0, 'side')]
+    sheets.append(('crab', 12, frames))
     return sheets
 
 
