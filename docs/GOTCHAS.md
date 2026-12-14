@@ -247,7 +247,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   their name order (proctor sits between keeper and shoals) or their ids shift.
 - Glockenspiel (`musicbox`) and tubular bell are judged by tuning.py only up to +12 over their recording; write them
   an octave lower than feels natural (o5 for the glockenspiel). At o6 with k5 the Rime melody had a 5 kHz centroid.
-- ts_seabed builds both `seabed` (Flats) and `seabed_road` (pilgrim road): anything added to `build_seabed` or to a
+- ts_seabed builds `seabed` (Flats), `seabed_road` (pilgrim road, daytime) and `seabed_shoals` (the Shoals: `road` is
+  true for both road sets, `shoals` only for the Shoals; Flats pieces the Shoals need are gated `if not road or shoals`).
+  Anything added to `build_seabed` or to a
   stamp in `BOTH_SET` changes the road too. Gate Flats-only art with `if not road`. Palette 1's WET slots (8-9)
   are recoloured for the Flats only (damp mud); the road keeps the originals for its wet_tex stamps.
 - A mirrored stamp (`pic(flip=True)`) mirrors its painted ground border too, which breaks the 64-px crack network:
@@ -284,3 +286,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Never seed art (or anything that lands in the ROM) with `hash()` of a string: Python randomises it per process, so every build differed (enemy_art.py did this for the Ch6-8 placeholders). Use `zlib.crc32`. Two plain builds must give the same ROM.
 - Backdrop ids are positions in `backdrops.ORDER` and `datac.BACKDROPS` (two copies of one list: keep them identical). Rename a backdrop in place (Chapter 6 turned ember/frost/glass into skerry/rime/lantern) and fix the `ENCOUNTER_GROUPS` strings; append new ones at the end.
 - A painted tower window is a transparent hole: anything painted into it before `tower_room()` is cleared. Paint the outside view after, inside the returned window mask (`only(s, win, painter, ...)` for painters that paint everywhere, like `clouds`).
+- Painted fort furniture (ts_fort `dress`): every tile that mixes palettes goes through `Tileset.unify` into the
+  tileset's one palette 7, so many mixed tiles across rooms crush each other's colours (a navy rug turned the map
+  table's wood red). `_dress` folds each tile's piece pixels to one palette and rugs count as floor; keep dressed
+  rooms one per tileset. DARK of gold is red in the cloth palette, so `_dress` maps gold shade to grey.
