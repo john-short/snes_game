@@ -22,6 +22,7 @@ import numpy as np  # noqa: E402
 import bdkit  # noqa: E402
 import bdscenes  # noqa: E402
 import bdscenes_ch6  # noqa: E402,F401  (registers the Chapter 6 scenes)
+import bdscenes_ch7  # noqa: E402,F401  (registers the Chapter 7 scenes)
 
 W, H = 256, 160          # legacy builders draw 256x160; legacy_scene extends them to 224
 FIRST_BANK, LAST_BANK = 0xC0, 0xCF

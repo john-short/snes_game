@@ -1,0 +1,103 @@
+"""Painted battle backdrops for Chapter 7 (the Seabed Gate). Registered into
+bdscenes.SCENES on import (backdrops.py imports this file).
+
+seabed (towers r1 / Ch7 art): a sluice hall of the Gate as the field shows it
+(tools/art/ts_tower_gate.py): pale blue-grey Clockwright ashlar, tall glass
+panes holding back the sea (green-blue, kelp and a passing shoal, the light
+from above), held water over pale silt on the floor (colour 0: the sky table
+below the floor line is the water), a round slab platform with verdigris
+rings, and caustic light drifting over stone and water.
+"""
+import math
+
+import numpy as np
+
+from bdkit import *  # noqa: F401,F403
+from bdscenes import SCENES, light_cone  # noqa: F401
+from bdscenes_ch6 import tower_room, skyarr
+
+STONE = ['#2e3a44', '#46545e', '#64727a', '#8694a0', '#aab8c0', '#ccd6d8']   # the field's gate palette 2
+VERD = ['#1e3a34', '#3a6a5e', '#4e8a76', '#76ae96']
+
+
+def caustics(s, mask, seed, col='#8ae0d0', a=0.22, scale=1.0):
+    """The sea's light through the glass: a net of bright wavy lines (dithered), as the field's
+    `caustic` map flag draws them with colour math."""
+    n1 = np.sin(X / (9 * scale) + 2.2 * np.sin(Y / (13 * scale) + seed))
+    n2 = np.sin(Y / (7 * scale) + 2.0 * np.sin(X / (11 * scale) + seed * 2))
+    net = np.clip(1 - np.abs(n1 + n2) * 1.6, 0, 1)
+    s.shade(mask & (net > 0.2), (col, a * net))
+
+
+def seabed():
+    s = Scene('seabed')
+    FL = 104
+    # above the floor line colour 0 is the sea behind the panes; below it the held water on the floor
+    s.sky = [(0, '#1a6a72'), (24, '#145a66'), (56, '#0e4452'), (FL - 1, '#0a3440'),
+             (FL, '#2a7680'), (124, '#1c5e6a'), (STAGE, '#144c58'), (223, '#103e4a')]
+    wall, win, u, yy = tower_room(s, FL, STONE, '#182028', 701,
+                                  windows=[(-0.62, 10, 86, 10), (0.0, 6, 88, 12), (0.62, 10, 86, 10)],
+                                  light=(110, 30), course=12, stair=None, R=170)
+    # ---- the sea behind the glass: the light from far above, kelp, a shoal passing
+    for (uc, top, bot, hw) in ((-0.62, 10, 86, 10), (0.0, 6, 88, 12), (0.62, 10, 86, 10)):
+        cx = 128 + 170 * math.sin(uc)
+        light_cone(s, cx - 6, top, cx - 10, cx + 14, bot, '#b8f0e8', strength=0.45, seed=702 + int(cx))
+    kelp = np.zeros((H, W), bool)
+    for kx in (30, 44, 96, 150, 170, 214, 232):
+        kelp |= win & (np.abs(X - kx - 3 * np.sin(Y / 9 + kx)) < 1.4) & (Y > 40 + (kx * 7) % 22)
+    s.put(kelp, '#1e5a3a', hint=0)
+    s.put(kelp & (np.sin(Y / 3 + X) > 0.6), '#3a8a54', hint=0)
+    shoal = np.zeros((H, W), bool)
+    rng = np.random.default_rng(703)
+    for _ in range(16):
+        fx, fy = rng.uniform(100, 160), rng.uniform(22, 46)
+        shoal |= (ell_d(fx, fy, 2.6, 1.0) < 1) | ((np.abs(Y - fy) < 1 - np.abs(X - fx - 3)) & (X > fx + 2))
+    s.put(shoal & win, '#0a2a34', hint=0)
+    # glazing bars over the panes (brass, verdigrised)
+    bars = win & ((np.abs(((X - 128) / 8) % 1 - 0.5) > 0.44) | (np.abs(((Y + 2) / 16) % 1 - 0.5) > 0.46))
+    s.put(bars, VERD[1], hint=0)
+    s.put(bars & ~np.roll(bars, 1, 1), VERD[3], hint=0)
+    # ---- the wall: wet toward the foot, a tide line, verdigris streaks from the bars, caustics
+    s.shade(wall & ~win, ('#3a8a88', 0.12 + 0.18 * smooth((Y - 50) / 50)))
+    tide = wall & ~win & (np.abs(Y - (FL - 14) + 0.0011 * wrapdx(X, 128) ** 2 * 0) < 1)
+    s.put(tide & (hash01(X.astype(int), 704) > 0.2), '#ccd6d8', hint=1)
+    s.shade(wall & ~win & (Y > FL - 14), 0.72)
+    streak = wall & ~win & (hash01(np.floor(X / 3).astype(int), 705) > 0.86) & (Y > 70) & (Y < FL - 14)
+    s.shade(streak, (VERD[2], 0.35))
+    caustics(s, wall & ~win, 706, col='#a8f0e0', a=0.3)
+    # a sluice lever on the right: a verdigris post and handle
+    LX = 226
+    post = (np.abs(X - LX) < 2.5) & (Y > 70) & (Y < FL + 6)
+    s.put(post, ramp(np.clip((X - LX + 2.5) / 5, 0, 1), [VERD[3], VERD[2], VERD[1], VERD[0]]), hint=2)
+    s.put(line_mask([(LX, 74), (LX - 12, 62)], 2, wrap=False), '#a88a3a', hint=2)
+    s.put(ell_d(LX - 13, 61, 3, 3) < 1, '#e0c46a', hint=2)
+    # ---- the floor: held water (colour 0) over silt, a round slab platform with verdigris rings
+    fl = Y >= FL
+    p = persp(Y, FL)
+    s.clear(fl)
+    silt = fl & (vnoise((48, 8), 707, 3) > 0.62)
+    s.put(silt, mix(skyarr(s), hexc('#6a8a80'), 0.35), dith=0.7, hint=2)
+    cxp, cyp, rxp, ryp = 128, FL + 52, 150, 34
+    e = ell_d(cxp, cyp, rxp, ryp)
+    plat = fl & (e < 1)
+    ring = np.floor(e * 4)
+    ang = np.arctan2((Y - cyp) * rxp / ryp, X - cxp)
+    sid = (ring * 37 + np.floor(ang / (np.pi / (6 + ring * 3)))).astype(int)
+    tone = 0.4 + p * 0.3 + hash01(sid, 708) * 0.2 + (vnoise((32, 8), 709, 2) - 0.5) * 0.15
+    s.put(plat, ramp(np.clip(tone, 0, 1), STONE), dith=0.4, hint=2)
+    s.put(plat & (np.abs(e * 4 - np.round(e * 4)) < 0.06 + 0.04 * (1 - p)), '#182028', hint=2)
+    for rr in (0.5, 0.98):
+        s.put(plat & (np.abs(e - rr) < 0.018 + 0.02 * (1 - p)), VERD[2], hint=2)
+    s.put(fl & (e >= 1) & (e < 1.06), '#ccd6d8', hint=2)                  # the wet lip
+    s.shade(fl & (e >= 1.06) & (e < 1.2), 0.7)                            # its shadow on the water
+    caustics(s, plat, 710, a=0.16, scale=1.3)
+    # ripples on the open water
+    rip = fl & (e >= 1.2) & (np.abs(np.sin(X / (5 + p * 14) + Y * 0.9 + 3 * vnoise((64, 8), 711, 2))) > 0.96)
+    s.put(rip, '#5ab4be', hint=2)
+    vignette(s, 0.3, cy=80) if 'vignette' in globals() else None
+    s.floor = FL
+    stage_light(s, 0.14, '#c8f0e8')
+    return s
+
+
+SCENES['seabed'] = seabed
