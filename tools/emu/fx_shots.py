@@ -41,6 +41,7 @@ def main():
     ap.add_argument('--levels', type=int, default=0)
     ap.add_argument('--party', default='')
     ap.add_argument('--frames', type=int, default=9000)
+    ap.add_argument('--near-level', action='store_true', help='set each member a few EXP short of the next level')
     ap.add_argument('--entry', action='store_true', help='also record the battle entry wipe (OUT/entry/)')
     ap.add_argument('--every', type=int, default=2)
     ap.add_argument('--strip', action='store_true')
@@ -79,6 +80,13 @@ def main():
     if a.levels:
         for m in range(4):
             w[S['chars'] + m * 64] = a.levels
+    if a.near_level:
+        for m in range(4):
+            lvl = w[S['chars'] + m * 64]
+            if 0 < lvl < G.MAX_LEVEL:
+                xp = G.xp_for_level(lvl + 1) - 3
+                for k in range(4):
+                    w[S['chars'] + m * 64 + 2 + k] = (xp >> (8 * k)) & 255
     want = {}
     for part in a.plan.split(';'):
         if part:

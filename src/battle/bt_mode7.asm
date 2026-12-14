@@ -184,6 +184,9 @@ M7ModeTable:
 ; the same while a list fills top window rows 0-7: Mode 1 on lines 0-63
 M7ModeList:
  .db $40, $09, $60, $07, $01, $09, $00
+; the victory results panel (window rows 0-8): Mode 1 on lines 0-79
+M7ModePanel:
+ .db $50, $09, $50, $07, $01, $09, $00
 
 ; An enemy announces an art: punch the zoom in (called from BtAnnounceArt).
 BtM7Punch:
@@ -245,6 +248,10 @@ BtM7Tick:
  cpx #$FFFE
  bne +
  lda #M7ModeList & $FFFF
++
+ cpx #$FFFD               ; the victory panel (BtVicPanel): 80 lines
+ bne +
+ lda #M7ModePanel & $FFFF
 +
  sta water_ptr
  ; colour math: the turret (backdrop halved inside the window), unless an art

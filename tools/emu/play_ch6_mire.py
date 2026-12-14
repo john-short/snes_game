@@ -82,6 +82,8 @@ def play_mire(p):
         px, py = ROOMS[room + ':posts'][g]
         nm = 'M6_' + room[5:].upper() + g.upper()
         for _try in range(4):                         # a battle can eat the first try
+            if _try and room in SHRINES and low(60):  # ... and leave the party hurt: heal before trying again
+                shrine(*SHRINES[room])
             for (x, y, face) in beside(px, py):
                 if go(x, y):
                     p.talk_through(face, presses=60)
@@ -92,9 +94,36 @@ def play_mire(p):
         rise(room, g)
         print(f'  lit {room} {g}: fog {d.r8("fog_lv")}  lv {[lv(m) for m in party()]}')
 
+    SHRINES = {'mire_1': (17, 29), 'mire_2': (19, 25), 'mire_3': (15, 25)}
+
     def heal_at(x, y):
-        if low(75):
+        if not low(75):
+            return
+        down = sum(1 for m in party() if p.hp(m)[0] == 0)
+        if down < 2:
             shrine(x, y)
+            return
+        # most of the party fell in the last fight (mire4 can do that at L31 on an unlucky roll): a player
+        # would limp back to the shrine with revives; the bot has no field items, so it walks there with
+        # encounters held off (logged), instead of failing the chain on the RNG
+        print(f'  ({down} down: walking to the shrine with encounters held off)')
+        e = d.e
+        orig = e.run
+        w, at = e.wram, S['enc_table']
+        keep = (w[at], w[at + 1])
+
+        def run(frames=1, buttons=None):
+            if buttons is not None:
+                e.set_buttons(*buttons)
+            for _ in range(frames):
+                w[at] = 0; w[at + 1] = 0
+                orig(1)
+        e.run = run
+        try:
+            shrine(x, y)
+        finally:
+            e.run = orig
+            w[at], w[at + 1] = keep
 
     # ---- the isle ----
     scene(lambda: flag('M6_ARRIVED'), 200)
@@ -113,6 +142,7 @@ def play_mire(p):
     heal_at(17, 29)
     heal_at(17, 29)
     light('mire_1', 'c')
+    heal_at(17, 29)                                   # a fight while lighting c can leave the party down
     go(26, 25); p.talk_through('down')                # the chest at the end of the false spur
     p.snap('mire floor 1 (clear)')
     shrine(17, 29)

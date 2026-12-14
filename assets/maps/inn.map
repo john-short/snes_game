@@ -18,42 +18,56 @@ legend:
   $ jars
   ? hearth_0_1
   / hearth_1_1
-  \ floor_sh
-  | keg
-  - bed_top
-  _ lamp
-  ~ floor
-  ^ counter_l
-  < counter_taps
-  > counter_r
-  ( bed_bot
-  ) rug_b
-  [ table_meal
-  ] stool
-  { table_mugs
-  } bench
-  0 plant
-  1 crate
-  2 barrel
-  3 mat
-  4 wall_bot_l
-  5 wall_bot
-  6 doorway
-  7 wall_bot_r
+  \ fws20
+  | fws30+keg
+  - fws00
+  _ fws10+keg
+  ~ fws30
+  ^ fws10
+  < fws20+bed_top
+  > fw30+lamp
+  ( fw00+bed_top
+  ) fw21
+  [ fw31+counter_l
+  ] fw01+counter_taps
+  { fw11+counter_r
+  } fw31
+  0 fw01
+  1 fw11
+  2 fw21+bed_bot
+  3 fw01+bed_bot
+  4 fw20
+  5 fw30
+  6 fw00
+  7 fw10
+  8 rug_b
+  9 fw30+table_meal
+  a stool
+  b table_mugs
+  c fw31+bench
+  d fw01+keg
+  e fw30+plant
+  f fw30+crate
+  g fw00+barrel
+  h fw31+mat
+  i wall_bot_l
+  j wall_bot
+  k doorway
+  l wall_bot_r
 map:
   ...............
   .,:::::::::::;.
   .,!!=+!*%!&=+;.
   .,@$@@@?/@@@@;.
-  .,\|\|\\\\-_-;.
-  .,~^<>~~~~(~(;.
-  .,~~~~~~~~~~~;.
-  .,~~~~)))))~~;.
-  .,~[~~)]{])~~;.
-  .,~}~~)))))~|;.
-  .,~0~~~~~~~12;.
-  .,~~~~~3~~~~~;.
-  .4555556555557.
+  .,\|-_\~-^<>(;.
+  .,)[]{)}012}3;.
+  .,45674567456;.
+  .,)}0188888}0;.
+  .,49678aba856;.
+  .,)c0188888}d;.
+  .,4e6745674fg;.
+  .,)}01)h01)}0;.
+  .ijjjjjkjjjjjl.
 npcs:
   4 4 rhee down still i_rhee
   10 9 sailor left still i_sailor

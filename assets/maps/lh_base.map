@@ -20,37 +20,38 @@ legend:
   / sdg_r2
   \ sdg_l3
   | stone_sh
-  - barrel
-  _ sacks
-  ~ oilcans
+  - fws00+barrel
+  _ fws10+sacks
+  ~ fw20+oilcans
   ^ stairs_up
   < sdg_r3
   > stone
-  ( crate
-  ) stairs_down
-  [ lamp
-  ] rope
-  { sdg_bl
-  } mat
-  0 sdg_br
-  1 swall_bot_l
-  2 swall_bot
-  3 sdoorway
-  4 swall_bot_r
+  ( fw31+barrel
+  ) fw30+crate
+  [ stairs_down
+  ] fw31+lamp
+  { fw00+rope
+  } sdg_bl
+  0 fw31+mat
+  1 sdg_br
+  2 swall_bot_l
+  3 swall_bot
+  4 sdoorway
+  5 swall_bot_r
 map:
   ...............
   .,:;;;;;;;;;!=.
   .,+*%*****%*&=.
   .,@$$$$?$$$$/=.
   .,\|-||||_~^<=.
-  .,>->>>>>>>>>=.
   .,>(>>>>>>>>>=.
-  .,>>>>>>>>>>>=.
   .,>)>>>>>>>>>=.
-  .,>>>>>>>>>[>=.
-  .,>>]>>>>>>>>=.
-  .,{>>>>}>>>>0=.
-  .1222223222224.
+  .,>>>>>>>>>>>=.
+  .,>[>>>>>>>>>=.
+  .,>>>>>>>>>]>=.
+  .,>>{>>>>>>>>=.
+  .,}>>>>0>>>>1=.
+  .2333334333335.
 npcs:
   3 8 crates down still l_crates unless TRAPDOOR
   9 9 lantern down still l_shrine
