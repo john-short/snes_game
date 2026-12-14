@@ -1169,6 +1169,7 @@ ScriptFrame:
  jsl OamClear
  jsl StageDraw          ; emote bubbles (stage.asm), in front of the actors
  jsl DrawActors
+ jsl StormTick          ; rain and lightning keep going while a script holds the field (storm.asm)
  jsl AnimTick
  jsl WaitFrame
  plp
@@ -1177,7 +1178,8 @@ ScriptFrame:
 ScreenFlash:
  php
  A8
- lda #$FF              ; add white to all layers via fixed colour
+ lda #$F0              ; add half-white (16 of 31) to all layers via fixed colour: a lightning flash,
+                       ; not a full white-out (early-art r2: the prologue is the first gameplay screen)
  sta coldata_shadow
  stz coldata2_shadow
  stz coldata3_shadow

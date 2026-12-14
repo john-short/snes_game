@@ -267,6 +267,14 @@ that reviewers should look at. It is a work in progress, not a final report.
   window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
   Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
   stores (oil cans, wick rope, a spare lens wheel).
+- Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
+  (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
+  storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
+  straight to the surf (the one-cell shingle ring stacked into boxes); world map: the rim is open sea, so
+  Mode 7 repeats sea past the edge (no void near Gallow), the fog covers the lines from HORIZON (the raw
+  sea band at 40-48) and is strong enough that deep sea + fog meets the sky's last line (HAZE), no glints
+  on deep water (grain far off). Veil city and the inns' furniture plans moved to the "Redraw Veil city"
+  thread.
 - Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
   have their own tilesets, rugs and window light.
 - Open: wall depth in rooms,
