@@ -419,6 +419,33 @@ that reviewers should look at. It is a work in progress, not a final report.
   the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
   opens on the snow south of the camp (the cliff shows once the party walks north).
 
+## Chapter 8: the Deep Clock (first pass, building; docs/CH8_ENDING.md)
+- **Rooms** (tools/art/ts_clock.py, seven tilesets `clock_esc/gear/pend/hall/well/top/face`; maps tools/maps/ch8.py,
+  script assets/scripts/ch8.evt, ~7,000 words): the escapement (three winders: each turn swings the escapement one
+  beat, the sun doors and the moon doors take turns; alts `tick`/`tock`), the gears (three gears over a pit, one
+  winder, two pawls; alts `a_ns`..`c_ew`, `pa_*`, `pb_*`; flags `GR_A/B/C` = that spoke lies E-W; the worked
+  solution needs both pawls and two walks back), the pendulum shaft (bob ledges: `bob` NPCs with `pace_h+watch`,
+  the Regulator), the Hall of Keepers (memories in order with `tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
+  the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
+  fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
+  (shrine, last talk), the heart (Orla in the chair, `battle warden`).
+- **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
+  Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
+  first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
+  shaft and the foot of its last ramp. A bob's catch alternates a fight and a duck (`PD_DUCK`). The Regulator (L43
+  boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
+  for one hero. The Warden L45, HP x2.6, no Rewind for now (its heal of power 200 undid ~1,400 HP in one cast).
+  Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
+- **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 28-31), bob (a prop).
+- Test: tools/emu/play_ch8.py, exit 0 on dev (Dec 14): 31 fights won, L41 -> 44, the Warden beaten with the party at
+  ~30% HP; ~43 min with reading. Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
+  tier-6 gear (a fixture, not a save), warp to the escapement. It reads collision live from WRAM (`live_grid`) so
+  copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
+- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; phase 3's `keeper_v1-4` and the `ending`/`credits` songs are not used yet (the clock maps play `clock`, the Regulator
+  `regulator`, the Warden `warden`, the Hall memories and the crown `keeper`/`camp`); the Warden's three phases, its arms and the Sing command; after the Warden the game
+  returns to the title (EndingSequence is a stub): the ending, epilogue, credits and clear save are drafts
+  (drafts/ending.evt, credits.txt).
+
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at
   the Skerry or Gale landing with both tier 1 towers lit (`a6_board_*` wrap the sail scripts): Osk reads the tide
@@ -551,7 +578,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   ch6_lantern.state with CH6_END set by hand, sailing to Brindle). Ends at the gangway (C7_M1), saves ch7_m1.state.
 - Not done (milestone 2): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
   gate_mouth camp, the optional reliquary; lever sprites don't show their state; the seabed backdrop is still the
-  old one-palette picture; the Caustic Ray is not translucent yet; the Gate has no song of its own (mystery).
+  old one-palette picture; the Caustic Ray is not translucent yet. The stair, causeway and sluice play `gate` (audio thread, Dec 14); `meridian`, `meridian_guns` and `corvane_duel` are ready for M2.
 - ROM space: the Rime and Gate tilesets didn't fit the tileset banks, so tiles are LZSS-compressed now (decoded at
   map load into `$7FC000`): 33 of 55 banks, about 780 KB free for Chapter 8. Mire lamp room: the reed-bound lens.
 - Fixes in the same commit: copytile no longer draws off-screen cells into the wrapped tilemap (the Lantern's phantom
@@ -858,6 +885,41 @@ Fix order steps 1-6 done (re-review requested):
   L6_SIEGE, from l6_veil_init; `music veil` after the landing party) and `flood` (abbey court, cloister and nave
   inits while IA_RACE; `music abbey` once safe in the chancel). `music boss` before the Cinder Matron, the Tempest
   Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`).
+- Flute fix (Dec 14; the owner heard the flute as "a drunk violin": a very rapid attack and a vibrato far too fast).
+  Causes, measured in the emulator by the new tools/audio/sustain.py: every held wind and bowed note looped 66-100 ms of
+  its recording, and what the loop caught of the player's swell came back every pass, a 2-3 dB tremolo at the loop
+  rate (5-24 Hz, faster up the range); the flute recording had the player's vibrato in it and the songs stacked
+  V30-47 (+-13-20 c at 5.5 Hz, from the first instant) on top; the flute spoke in 6 ms (ADSR attack 14). Fixes:
+  recorded.level_loop flattens every loop round the seam (tremolo 2.9 -> 0.2-0.9 dB on flute, oboe, horn, trumpet,
+  violin); the flute is three non-vibrato VSCO 2 CE recordings (sounding C5, A5, E6) as compile-time key zones
+  (mml.ZONES: a song writes @flute and each note plays the nearest recording) with a 96 ms attack; oboe and horn
+  attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
+  V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
+  most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Ch7/8 music review r1 fixes (milestones/ch7-ch8-music-review, 7.5/10). P1, the violin shrill over G5 (39-46 %
+  of the note above 4 kHz): a dark top zone `fiddle_hi` (same recording, harmonics 1-4 kept, 9 kHz storage, 1.1 KB),
+  also used by strings and cello up there; now 10-16 %. Room: the driver tables moved down (arrays part 2 `$1100`,
+  directory `$1200`, instruments `$1300`, SFX `$1480`, samples from `$1500`: +768 bytes) and the violin is stored at
+  20 kHz (k8). The choir over G5 is a compile error (mml.TOP); corvane's high tune went to the flute. sustain.py holds
+  A#5 and D6 too and gates on brightness. P2: meridian_guns' tom fill (16ths re-keyed at 168 bpm, 0.05 FS steps) is
+  four falling quarter toms (big clicks 3.5 -> 1.4-2.1/min); regulator's bass q6 -> q8 and a marimba tick two octaves
+  over the pizz (clicks 22.6 -> 4.2/min, >3 kHz 0.2 -> 1.0 %); meridian_guns' strings up an octave, kick and bass down
+  (centroid 503 -> 567 Hz). Both are still under the review's 700 Hz aim. P3: meridian's bell takes F under the
+  violin's A5 (was B-flat). Keying off two ticks early at fast tempi made clicks worse (GOTCHAS).
+- Stretched recordings (audio r3 M2): ARAM has about 150 bytes left, so the new zones reuse recordings already in the
+  bank (recorded.ALIAS, no sample bytes): low strings (A#3 and down, the battle and boss ostinatos) play the D3 cello
+  recording with the strings' envelope instead of the F#4 strings 2 octaves down, and the cello from D4 up plays the
+  A4 violin instead of its D3 recording a tenth up. Strings now span -7..+21 semitones from a recording, cello
+  -22..+11. Harp, pizz and marimba keep one recording (the owner hears the plucked strings as fine); new
+  recordings for them, the oboe's low notes or the violin's top would need ARAM (the echo at EDL 3 would free 2 KB).
+- Ch7 and Ch8 music (Dec 14, renders milestones/ch7-ch8-music): gate (the Seabed Gate, F# minor 3/4, oboe),
+  meridian (the ship, G minor march), meridian_guns (the guns boss, B minor 168, trumpet riff at q8),
+  corvane_duel (E minor hymn battle), clock (the Deep Clock: A minor tick on pizz and woodblock, organ, the
+  Warden's falling fourths in the cello), regulator (A minor 152 boss), warden (E minor 3/4 160: the Keeper's
+  Song inverted on the trumpet), keeper_v1..v4 (the Warden's phase 3: the Keeper's Song in B-flat, one layer added
+  per verse; the event script switches song at each Sing), ending (the Keeper's Song whole in D major, horn then
+  violin and band) and credits (a medley of title, yacht, varrin, tower and keeper). All appended to order.txt;
+  bands in loudness.py; every note within 4 c (notecheck), no held semitone clashes (review close.py).
 - Story/music review r1 audio (milestones/story-music-r1): a game-wide loudness plan. Every song has a band in
   tools/audio/loudness.py (quiet rooms -19.5, field -17.25, set pieces -16.75, title -16, random battle -14.75,
   bosses and guardians -14 LUFS, integrated BS.1770 over 90 s) and a `#gain` dB line set from `song_report.py

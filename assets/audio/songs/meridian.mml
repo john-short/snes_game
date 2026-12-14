@@ -1,0 +1,71 @@
+#title The Meridian
+; The Meridian, Admiral Corvane's flagship, beached at the Gate mouth
+; (Chapter 7): her decks still run to the bell. G minor, 4/4, 100 bpm: a
+; proud, grim Admiralty march. The trumpet leads low (o4) with a solo violin an
+; octave over it; strings stab the off-beats, the snare drills. B turns to
+; B-flat (the navy as it believes itself to be); C gives the tune to the horn
+; over the same drill, the Admiral's own colour (corvane.mml's horn).
+; A 8 (Gm Gm Eb D | Gm Cm D D), B 8 (Bb F Gm D | Eb Bb Cm D),
+; C 8 (Gm Gm Eb D | Cm Eb D D). Intro 1 bar of drum. ~60 s.
+#tempo 100
+#gain -1.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#echo 2 40 28 24 1
+#sfxvoices 7 6
+#dyn 192 0:0.9 8:0.68,192 16:1.08,192 23:0.9,192
+#def BQ c4 > c4 < c4 > c4 <
+#def MS c8 r16 c16 c8 r8 c8 c16 c16 c8 r8
+#def MA o4 g4. a8 b-4 g4 | o5 d2. o4 b-8 o5 c8 | o5 e-4 d4 c4 o4 b-4 | o4 a2 f+2 | o4 g4. a8 b-4 o5 d4 | o5 e-2 d4 c4 | o4 a4 b-4 a4 f+4 | o4 a2. r4 |
+#def MB o4 f4. g8 a4 b-4 | o5 c2 o4 a4 f4 | o4 g4 b-4 o5 d4 c4 | o4 a2. r4 | o4 g4. a8 b-4 o5 e-4 | o5 d2 c4 o4 b-4 | o5 c4 e-4 g4 e-4 | o5 d2 o4 a4 f+4 |
+#def MC o4 b-2 a4 g4 | o4 d2. g4 | o4 g2 f4 e-4 | o4 f+2 a2 | o4 g2 e-4 c4 | o4 b-2 g4 e-4 | o4 a2 f+4 a4 | o4 a1 |
+#ch 1
+@brass v84 p9 l4 E1 V24,7,40
+r1
+L
+{MA} {MB} [r1]8
+#ch 2
+@horn q8 v50 p13 l1 E1 V20,7,48
+r1
+L
+o4 d ^ e- d ^ c d ^
+o4 d c d ^ e- d c d
+v84 l4 {MC} l1 v50
+#ch 3
+@strings v52 p4 l8 q4 E1
+r1
+L
+o4 r8 b-8 r8 b-8 r8 b-8 r8 b-8 r8 b-8 r8 b-8 r8 b-8 r8 b-8 r8 g8 r8 g8 r8 g8 r8 g8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 b-8 r8 b-8 r8 b-8 r8 b-8 r8 g8 r8 g8 r8 g8 r8 g8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 f+8
+r8 d8 r8 d8 r8 d8 r8 d8 r8 c8 r8 c8 r8 c8 r8 c8 r8 d8 r8 d8 r8 d8 r8 d8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 e-8 r8 e-8 r8 e-8 r8 e-8 r8 d8 r8 d8 r8 d8 r8 d8 r8 e-8 r8 e-8 r8 e-8 r8 e-8 r8 f+8 r8 f+8 r8 f+8 r8 f+8
+r8 d8 r8 d8 r8 d8 r8 d8 r8 d8 r8 d8 r8 d8 r8 d8 r8 g8 r8 g8 r8 g8 r8 g8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 g8 r8 g8 r8 g8 r8 g8 r8 g8 r8 g8 r8 g8 r8 g8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 f+8 r8 f+8
+#ch 4
+@bass v84 p10 o2 l4 q6
+r1
+L
+k7{BQ} k7{BQ} k3{BQ} k2{BQ} k7{BQ} k0{BQ} k2{BQ} k2{BQ}
+k10{BQ} k5{BQ} k7{BQ} k2{BQ} k3{BQ} k10{BQ} k0{BQ} k2{BQ}
+k7{BQ} k7{BQ} k3{BQ} k2{BQ} k0{BQ} k3{BQ} k2{BQ} k2{BQ} k0
+#ch 5
+@snare v70 p12 o5 l8
+c16 c16 c16 c16 c8 c8 c8 c8 c4
+L
+[{MS}]15 c16 c16 c16 c16 c8 c8 c8 c8 c4 [{MS}]8
+#ch 6
+@timpani v64 p7 l4
+r2 o3 d4 d4
+L
+o3 g r g r g r g r e- r e- r d r d r g r g r c r c r d r d r d d d d
+o3 b- r b- r f r f r g r g r d r d r e- r e- r b- r b- r c r c r d d d d
+o3 g r g r g r g r e- r e- r d r d r c r c r e- r e- r d r d r d d d d
+#ch 7
+; a solo violin an octave over the lead (brass in A and B, horn in C)
+@fiddle v44 p15 l4 E1 V24,7,40 k12
+r1
+L
+{MA} {MB} {MC} k0
+#ch 8
+; deck bell: two strokes on each section's first bar
+@bell v40 p18 o5 l4 E1
+r1
+L
+g r g r r1 [r1]6
+f r f r r1 [r1]6
+g r g r r1 [r1]6

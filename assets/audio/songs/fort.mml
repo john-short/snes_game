@@ -6,7 +6,7 @@
 ; cells: Fm Fm Db Db Ab Ab G G Fm Ab D-half-dim G; the drums fall to a guard's
 ; footstep, bell drips), A' 8 (the march returns). ~90 s loop.
 #tempo 96
-#gain -1.1            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#gain -0.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 40 30 26 1
 #dyn 192 0:0.9 8:1.0,192 16:0.55,192 28:0.9,255 32:1.0,192
 #sfxvoices 7 6
@@ -21,7 +21,7 @@
 #def OOM c4 r4 < g4 > r4
 #def SN c4 c8. c16 c8 c16 c16 c8 c8
 #ch 1
-@horn v100 p9 o4 l4 E1 V30,7,40
+@horn v100 p9 o4 l4 E1 V24,7,40
 r1 r1
 L
 {MA} {MA2} {MB} {MB2}

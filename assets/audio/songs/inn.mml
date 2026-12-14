@@ -10,7 +10,7 @@
 #def HA < a > e a > c+ < a e
 #def HB < b > f+ b > d < b f+
 #ch 1
-@flute v72 p12 o5 l8 E1 V31,7,32
+@flute v72 p12 o5 l8 E1 V22,6,32
 r2.
 L
 d4 d f+4 a | a4 g f+4 e | e4 g a4 g | f+4. d4. |

@@ -62,6 +62,13 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    (one dressing per tower people), and it adds floors (`sand`, `basalt`), hazard decals (lava with wavy banks,
    steam, wind streaks: periodic so they cost few tiles), props (valve, lever, vane, dais, name steps, telescope)
    and `alts` with a mode (`walk`: blocks inside come off; `solid`: the cells block).
+   Chapter 8's Deep Clock is tools/art/ts_clock.py on the same kit: dressings `brass` (escapement, gears),
+   `conduit` (pendulum, Hall, wells) and `ember` (crown, heart); floor `plate` (diamond tread), mass `pit`, wall
+   `machine`, and painted decals for the clock's parts (gear discs with a spoke N-S or E-W, winders, pawls,
+   shutters, statues on plinths, wells, the dial, the lift, the chair, the face). One room per tileset (seven
+   sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
+   same cells, so a script can go from any state to any other (`tw_<room>_<alt>`, written by tools/maps/ch8.py).
+   Preview: `python3 tools/art/ts_clock.py [rooms]` writes build/room_<room>.png.
    **Outdoor kit** (ts_tower, Hask and the Skerry isle): `wall_zones=[(shape, kind)]` paints the faces inside a
    shape with another wall kind (the room is painted once per kind and composited by the `paint_room` wrapper
    that build_tower installs); wall kinds `columns` (basalt crags), `stilts` (plank fronts over stilts), `reef`
