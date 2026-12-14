@@ -57,6 +57,7 @@ that overflows is reported by the assembler.
 | `$0600-$07FF` | palette shadow (uploaded when `pal_dirty`) |
 | `$0800-$0DFF` | field: map state, 16 actors (parallel word arrays, index = actor*2), stream buffers, tile animation |
 | `$0E00-$0EFF` | script VM state, warp request, sprite palette slots (`script_ram_end` asserted <= `$0F00`) |
+| `$1700-$17FF` | field hardware effects, Codex chart, backdrop parallax quarters, `bt_on` (`hw_*`, `ch_*`, `bd_half`...; game.inc; save block asserted below `$1700`) |
 | `$0F00-$0FFF` | cutscene staging (`stage.asm`): beam, vista, emotes, camera lock, sky, `text_top`, test hook `dbg_script` (game.inc, `stage_ram_end` asserted <= `$1000`) |
 | `$1000-$17FF` | **save block** `save_start..save_end`: flags (1024), gold, play time, party, inventory, position, 4 x 64-byte char records |
 | `$1800-` | battle RAM, **shared with menu RAM** (menus never run during battles) |
@@ -304,7 +305,7 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   (ScreenFlash), `fadewhite`, and the chart; `HwReset` (StageReset, a new map) clears everything. StormTick turns
   the glow's channels off for a lightning flash and back after (`HwCmRegsL`). The NMI points ch5/6/7 at
   `hw_p5/6/7` while `hw_live`; HwBuild (WaitFrame) rebuilds the double-buffered tables at `$7E8000-$8FFF`
-  (battle FX RAM, free in the field). RAM: `hw_*`/`ch_*` after `script_ram_end` (game.inc).
+  (battle FX RAM, free in the field). RAM: `hw_*`/`ch_*` at `$1700` above the save block (game.inc).
 - ScriptFrame now runs StormTick, so rain falls and lightning strikes during cutscenes on storm maps (not while
   a stage lighthouse beam is up).
 

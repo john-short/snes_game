@@ -504,7 +504,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 ## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
 - **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with
   `.virtual x + 2`). A new block placed after `fog_was` silently overlapped `world_on`: the prologue read as the
-  world map and the NMI wrote `w_bank` into ch1's bank. The hw vars live after `script_ram_end` (game.inc).
+  world map and the NMI wrote `w_bank` into ch1's bank. The hw vars live at `$1700`, above the save block (game.inc; script RAM grew into the old spot).
 - **Code changes in banks `$80`/`$81` invalidate every saved state** (the PC in WaitFrame's `wai` moves): rerun
   the chain before using fx_shots; a stale state shows a black screen and "no fight". stage_test.py boots fresh.
 - **StormTick writes the colour math every flash frame**: anything else using colour math on a storm map must be

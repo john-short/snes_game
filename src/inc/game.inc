@@ -117,7 +117,7 @@ haul_gain = slide_c0     ; added a frame while A is held
 haul_kick = slide_cw     ; taken back each time the engine jerks the lever (every 32 held frames)
 .assert script_ram_end <= $1000, "script RAM overflows into save RAM"
 
-.virtual script_ram_end
+.virtual $1700                  ; above the save block (save_end ~$1294; asserted below)
 ; field hardware effects (field/hwfx.asm): NMI and WaitFrame read hw_live
 hw_live:       .res 2     ; nonzero: our channels run (NMI points ch5-7 at hw_p5-7, WaitFrame -> HwBuild)
 hw_en:         .res 2     ; HDMAEN bits we own now ($02 swell, $60 glow/aurora, $80 letterbox)
@@ -180,7 +180,7 @@ ch_y1:         .res 2
 ch_s1:         .res 2
 hw_ram_end:
 .endv
-.assert hw_ram_end <= $0F00, "hw vars overflow into stage RAM"
+.assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"
 
 ; cutscene staging (field/stage.asm, script op `stage`); NMI and WaitFrame read vista_on / st_lb_on
 .virtual $0F00
@@ -271,7 +271,7 @@ save_dir:      .res 2
 chars:         .res 4*64   ; character records (see CHR_* offsets)
 save_end:
 .endv
-.assert save_end <= $1800, "save RAM too large"
+.assert save_end <= $1700, "save RAM too large (hw vars from $1700, game.inc)"
 CHECKPOINT = $7E3800              ; copy of save_start..save_end taken on each map entry (Try Again)
 .assert save_end - save_start <= $800, "checkpoint buffer too small"
 
