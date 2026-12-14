@@ -64,7 +64,7 @@ that overflows is reported by the assembler.
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
 | `$7E6800` | battle: BG1 tilemap shadow (2 KB; must stay clear of `mt_tiles`, which ends at `$7E6200`) |
 | `$7E7000` | VWF canvas buffer (256 tiles x 16 bytes) |
-| `$7E8000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7E8400`, 256 bytes) |
+| `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
 
 Character record offsets (`CHR_*`, src/game/party.asm): level 0, xp 2 (4 bytes), hp 6, mhp 8, lp 10, mlp 12,
@@ -101,8 +101,8 @@ Glyph `$7F` is the menu cursor (VWF only; fixed-font tile `$5F` stays empty). `V
 ### Menu text pool (core/text.asm `MvPrintStr`)
 While `mv_on` is set (`MnBegin` .. `MnEnd`, `InnOffer`; `TextInit` and `TitleBack` clear it), `PrintStr` draws
 each line of a string in the VWF: it measures the run, takes that many tiles from a first-fit pool (VWF tiles
-1-255, `MV_USED` at `$7E8400`), draws them on a one-row canvas, maps the cells and advances `t0` by the run's
-width in cells. `MV_CELL` (`$7E8000`, one byte a BG3 cell) remembers which pool tile a cell shows, so anything
+1-255, `MV_USED` at `$7EA400`), draws them on a one-row canvas, maps the cells and advances `t0` by the run's
+width in cells. `MV_CELL` (`$7EA000`, one byte a BG3 cell) remembers which pool tile a cell shows, so anything
 that covers a cell gives its tile back: `PrintChar`, `Bg3FillRect`/`Bg3ClearRect`, `DrawWindow`, another
 `PrintStr`; `Bg3Clear` empties the pool. Characters `$7F+` (cursor, arrows, icons) stay fixed-font cells; numbers
 (`PrintNum` -> `PrintChar`) stay in the fixed font so digit columns line up; `text_attr & $0080` (clear-font

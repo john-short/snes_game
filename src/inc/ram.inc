@@ -190,8 +190,8 @@ mv_t    = $011C            ; first pool tile of this line
 mv_y    = $011E            ; string index
 mv_c    = $012C            ; cell offset scratch
 mv_k    = $012E            ; loop scratch
-MV_CELL = $7E8000          ; 32x32 bytes: pool tile + 1 shown in each BG3 cell (0 = none)
-MV_USED = $7E8400          ; 256 bytes: nonzero = pool tile in use
+MV_CELL = $7EA000          ; 32x32 bytes: pool tile + 1 shown in each BG3 cell (0 = none); clear of battle FX ($7E8000-$8FFF) and motion ($7E9000-$97FF)
+MV_USED = $7EA400          ; 256 bytes: nonzero = pool tile in use
 MV_FIRST = 1               ; pool: VWF tiles 1-255 (tile 0 never handed out)
 
 ; player options (menu/menu_opts.asm): kept in SRAM at CFG_SRAM, not in the save files
