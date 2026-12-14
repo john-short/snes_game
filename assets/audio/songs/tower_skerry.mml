@@ -1,0 +1,74 @@
+#title The Skerry Light
+; The Skerry Light, the Varrin's reef tower (Chapter 6). The shared tower tune
+; in A-flat major, 4/4: Varrin hand drums and brass. A marimba ostinato for the
+; fire coral, steam hissing on a 3-beat cycle (an open hat against the 4/4, the
+; vents' rhythm), timpani at the phrase heads. Intro 2 bars; A 8 (brass, the
+; tower tune: Ab Eb Bbm Ab | Ab Bbm Eb Ab); B 8 (the horn: Fm Eb Db Fm | Bbm Eb
+; Bbm Eb); K 8 (the Keeper's Song's first eight bars in the brass, the elders'
+; confession at the lamp: Ab Eb Fm Db | Ab Eb Db Eb). ~58 s.
+#tempo 100
+#echo 4 44 32 28 1
+#sfxvoices 7 6
+#dyn 192 0:0.9 8:0.7,96 16:1.05,192
+#def TA c4 f4 a2 | g4. f8 e4 c4 | d4 g4 b-2 | a4. g8 f2 | f4 a4 > c4 < b-8 a8 | g4 > d4 c2 < | b-8 a8 g8 f8 e4 g4 | f1 |
+#def TB > d2 < a4 f4 | g2. e4 | f4 e4 d4 c4 | d2 < a2 > | b-4 a4 g4 f4 | e4 f4 g4 a4 | b-2 a4 b-4 | > c1 < |
+#def TK c4 f4 a2 | g2. e4 | f4 a4 > d2 < | c1 | c4 f4 a2 | b-4 a4 g2 | f4 d4 g2 | e1 |
+; fire-coral marimba: root, fifth, octave, tenth (major / minor), transposed per chord with k
+#def MJ c g > c < g > e < g > c < g
+#def MN c g > c < g > e- < g > c < g
+#def BS c4. c8 < g2 >
+#def HD v46 c8 v22 c8 v36 c8 v20 c8 v42 c8 v22 c8 v34 c16 v18 c16 v28 c8
+#ch 1
+@brass v80 p9 o4 l4 E1 V20,7,40 k3
+r1 r1
+L
+{TA}
+[r1]8
+v84 {TK}
+#ch 2
+@horn v54 p13 o4 l1 E1 V24,7,40 k3
+r r
+L
+a g g a a b- g a
+v86 l4 {TB} v56 l1
+a g f f a g f e
+#ch 3
+@marimba v50 p5 o5 l8 E1
+k-4{MJ} k-4{MJ}
+L
+k-4{MJ} k3{MJ} k-2{MN} k-4{MJ} k-4{MJ} k-2{MN} k3{MJ} k-4{MJ}
+k5{MN} k3{MJ} k1{MJ} k5{MN} k-2{MN} k3{MJ} k-2{MN} k3{MJ}
+k-4{MJ} k3{MJ} k5{MN} k1{MJ} k-4{MJ} k3{MJ} k1{MJ} k3{MJ} k0
+#ch 4
+@bass v78 p10 o3 l8 q7
+k-4{BS} k-4{BS}
+L
+k-4{BS} k3{BS} k-2{BS} k-4{BS} k-4{BS} k-2{BS} k3{BS} k-4{BS}
+k5{BS} k3{BS} k1{BS} k5{BS} k-2{BS} k3{BS} k-2{BS} k3{BS}
+k-4{BS} k3{BS} k5{BS} k1{BS} k-4{BS} k3{BS} k1{BS} k3{BS} k0
+#ch 5
+; Varrin hand drums
+@tom p8 o3
+{HD} {HD}
+L
+[{HD}]8 [{HD}]8 [{HD}]8
+#ch 6
+@timpani v64 p12 o3 l4
+g+ r r2 r1
+L
+[g+ r r2 r1]4
+[f r r2 r1]4
+[g+ r r2 r1]4
+#ch 7
+; steam from the vents every three beats, across the bar
+@openhat v20 p16 o5 l4
+r1 r1
+L
+[c r2]32
+#ch 8
+@strings q8 v30 p3 o5 l1 E1 k3
+r r
+L
+w30,96 c c d c c d e c
+w38,96 o4 f e d f g e g e
+w34,96 o5 c c d d c c d c

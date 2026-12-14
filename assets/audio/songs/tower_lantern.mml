@@ -1,0 +1,81 @@
+#title The Veil Lantern
+; The Veil Lantern, the scholars' tower over the Academy (Chapter 6). The
+; shared tower tune in A minor, 4/4, 84 bpm, over the Archive's ticking
+; ostinato played in glass bells (glockenspiel: root and fifth in eighths; the
+; Index Engine's cables run up into this dome) and the Archive's woodblock
+; tock. Intro 2 bars; A 8 (flute, the tower tune: Am E Dm Am | Am E E Am);
+; B 8 (piano: F E Dm F | Dm E Dm E); K 8 (the Keeper's Song's first eight bars
+; in C major on tubular bells over strings: C G Am F | C G F G); A' 8 (flute
+; with a violin double). ~91 s.
+#tempo 84
+#echo 5 56 38 34 1
+#sfxvoices 7 8
+#def TA c4 f4 a-2 | g4. f8 e4 c4 | d-4 f4 b-2 | a-4. g8 f2 | f4 a-4 > c4 < b-8 a-8 | g4 > d-4 c2 < | b-8 a-8 g8 f8 e4 g4 | f1 |
+#def TB > d-2 < a-4 f4 | g2. e4 | f4 e-4 d-4 c4 | d-2 < a-2 > | b-4 a-4 g4 f4 | e4 f4 g4 a-4 | b-2 a-4 b-4 | > c1 < |
+#def TK e-4 a-4 > c2 < | b-2. g4 | a-4 > c4 f2 < | e-1 | e-4 a-4 > c2 < | > d-4 c4 < b-2 | a-4 f4 b-2 | g1 |
+; the Archive's ostinato in glass bells (root, fifth)
+#def OA < a > e < a > e < a > e < a > e
+#def OE e b e b e b e g+
+#def OD d a d a d a d a
+#def OF < f > c < f > c < f > c < f > c
+#def OC c g c g c g c g
+#def OG < g > d < g > d < g > d < g > d
+#ch 1
+@flute v76 p9 o5 l4 E1 V31,7,32 k4
+r1 r1
+L
+{TA}
+[r1]16
+v72 {TA}
+#ch 8
+@fiddle v34 p14 o5 l4 E1 V24,7,40 k4
+r1 r1
+L
+[r1]24
+{TA}
+#ch 2
+@musicbox v40 p4 o5 l8 E1
+{OA} {OA}
+L
+w34,96 {OA} {OE} {OD} {OA} {OA} {OE} {OE} {OA}
+w28,96 {OF} {OE} {OD} {OF} {OD} {OE} {OD} {OE}
+w22,96 {OC} {OG} {OA} {OF} {OC} {OG} {OF} {OG}
+w34,96 {OA} {OE} {OD} {OA} {OA} {OE} {OE} {OA}
+#ch 3
+; tubular bells: phrase heads, then the Keeper's Song
+@bell v48 p16 o4 l4 E1 k4
+r1 r1
+L
+f2 r2 r1 r1 r1 f2 r2 r1 r1 r1
+d-2 r2 r1 r1 r1 d-2 r2 r1 r1 r1
+v58 {TK}
+v44 f2 r2 r1 r1 r1 f2 r2 r1 r1 r1
+#ch 4
+@strings q8 v32 p17 o4 l1 E1 k4
+r r
+L
+w32,96 a- g f a- a- g e a-
+w38,96 a- g f a- f g f e
+w46,192 e- e- f f e- e- f e-
+w34,96 a- g f a- a- g e a-
+#ch 5
+@cello q8 v54 p8 o3 l1 E1 k4
+f f
+L
+w54,96 f c b- f f c c f
+w58,96 d- c b- d- b- c b- c
+w50,96 a- e- f d- a- e- d- e-
+w54,96 f c b- f f c c f
+#ch 6
+; the piano takes B
+@piano v70 p11 o5 l4 E1 k4
+r1 r1
+L
+[r1]8
+{TB}
+[r1]16
+#ch 7
+@woodblock v38 p10 o5 l4
+r1 r1
+L
+[ c r c r ]32
