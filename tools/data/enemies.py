@@ -464,7 +464,7 @@ ENCOUNTER_GROUPS = {
     'glass':     ('lantern', ['glass1', 'glass2', 'glass3', 'glass4']),
     'seabed':    ('seabed', ['gate1', 'gate2', 'gate3', 'gate4']),
     'gate':      ('seabed', ['gate1', 'gate5', 'gate2', 'gate6', 'gate3', 'gate4', 'gate5']),   # Ch7: the Seabed Gate
-    'gate_cave': ('cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
+    'gate_cave': ('gate_cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
     'gate_quiet': ('seabed', []),
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),
     'clock_solo': ('clock', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone
