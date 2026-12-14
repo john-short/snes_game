@@ -1,0 +1,88 @@
+#title Mire Light
+; Mire Light, the Tidewives' shrine tower in the Sump (Chapter 6). The shared
+; tower tune as a lullaby in F-sharp minor, 6/8, the way the Tidewives sing:
+; fireside guitar picking as in camp, a fog pad, cello, a soft hand drum,
+; music-box wisps that lead astray. Intro 2 bars; A 8 (flute, the tower tune
+; in minor: F#m C# Bm F#m | F#m C# C# F#m); B 8 (the Tidewives hum their camp
+; lullaby, here in minor, with the fiddle holding over them: F#m Bm C# F#m D E
+; F#m F#m); K 8 (the fog parts: the Keeper's Song's first eight bars in A major
+; on the flute, the fiddle under her: A E F#m D | A E D E); A' 8 (the fiddle
+; takes the tower tune). ~65 s.
+#tempo 88
+#echo 4 48 34 30 1
+#sfxvoices 7 8
+#dyn 144 0:0.9 8:0.68,144 16:1.0,144 24:1.05,144
+#def TA c4 f8 a-4. | g4 f8 e4 c8 | d-4 f8 b-4. | a-4 g8 f4. | f4 a-8 > c4 < a-8 | g4 > d-8 c4. < | b-8 a-8 g8 f8 e8 g8 | f2. |
+#def TK e-4 a-8 > c4. | < b-4. g4. | a-4 > c8 f4. | < e-2. | e-4 a-8 > c4. | d-4 c8 < b-4. | a-4 f8 b-4. | g2. |
+; fireside picking (camp's texture): root, fifth, octave, tenth, octave, fifth
+#def GF f > c f a- f c <
+#def GC c g > c e c < g
+#def GB < b- > f b- > d- < b- f
+#def GD < d- a- > d- f d- < a- >
+#def GE < e- b- > e- g e- < b- >
+#def GA < a- > e- a- > c < a- e-
+#ch 1
+@flute v80 p9 o5 l8 E1 V36,7,32 k1
+r2. r2.
+L
+{TA}
+r2. r2. r2. r2. r2. r2. r2. r2.
+v84 {TK}
+r2. r2. r2. r2. r2. r2. r2. r2.
+#ch 2
+; the Tidewives hum the camp lullaby, in minor
+@choir q8 v66 p4 o4 l8 E1 k1
+r2. r2.
+L
+r2. r2. r2. r2. r2. r2. r2. r2.
+f4 g8 a-4 c8 | b-4. a-4. | g4 f8 d-4 c8 | f2. | a-4 b-8 > c4 d-8 | e-4. d-4. | c4 < b-8 a-4 g8 | a-2. |
+r2. r2. r2. r2. r2. r2. r2. r2.
+r2. r2. r2. r2. r2. r2. r2. r2.
+#ch 3
+@guitar v58 p15 o3 l8 E1 k1
+{GF} {GF}
+L
+w58,96 {GF} {GC} {GB} {GF} {GF} {GC} {GC} {GF}
+w48,96 {GF} {GB} {GC} {GF} {GD} {GE} {GF} {GF}
+w62,96 {GA} {GE} {GF} {GD} {GA} {GE} {GD} {GE}
+w58,96 {GF} {GC} {GB} {GF} {GF} {GC} {GC} {GF}
+#ch 4
+; the fog
+@pad q8 v36 p7 o4 l2. E1 k1
+a- a-
+L
+w36,96 a- g f a- a- g e a-
+w44,96 a- f g a- f g a- a-
+w34,96 e- e- f f e- e- f e-
+w38,96 a- g f a- a- g e a-
+#ch 5
+@cello q8 v50 p11 o4 l2. E1 k1
+f f
+L
+w50,96 f c d- f f c c f
+w56,96 f d- c f d- e- f f
+w46,96 e- e- f d- e- e- d- e-
+w50,96 f c d- f f c c f
+#ch 6
+; the fiddle: over the hum, under Mira's Keeper's Song, then the tune
+@fiddle v40 p13 o5 l8 E1 V24,7,40 k1
+r2. r2.
+L
+r2. r2. r2. r2. r2. r2. r2. r2.
+c2. | d-2. | e2. | c2. | d-2. | e-2. | c2. | c2. |
+o5 c2. | < b-2. > | c2. | d-2. | c2. | < b-2. > | d-2. | e-2. |
+v72 o5 {TA}
+#ch 7
+; will-o'-wisps
+@musicbox v40 p17 o5 l8 E1 k1
+r2. r2.
+L
+r2. r4. g r4 r2. r4. f r4 r2. r4. g r4 r2. r4. > c < r4
+r2. r2. r2. r2. r2. r2. r2. r2.
+r2. r4. g r4 r2. r4. f r4 r2. r4. g r4 r2. r4. b- r4
+r2. r4. g r4 r2. r4. f r4 r2. r4. g r4 r2. r4. > c < r4
+#ch 8
+@tom p13 o3 l8
+[ v28 c4. v14 c4. ]2
+L
+[ v28 c4. v14 c4. ]8 [ v28 c4. v14 c4. ]8 [ v28 c4. v14 c4. ]8 [ v28 c4. v14 c4. ]8

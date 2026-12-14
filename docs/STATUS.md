@@ -414,6 +414,15 @@ Fix order steps 1-6 done (re-review requested):
 - Ambry and the Proctor-General have their own boss song (proctor.mml, G minor 138 bpm: organ subject answered by pizzicato a fifth down over a brass chorale; formation 'ambry', song='proctor').
 - The Bellwraith song gained a fourth section (D, 16 bars): the toll stops, the bell sings the waltz alone over a timpani heartbeat, then choir and solo violin swell back through E-flat (~72 s, 0 clicks). Archive, home, camp, mystery, Veil inn and village got wider dynamics (`w` targets spread, `#dyn` in mystery and veilinn): loudness range up 0.4-3.4 dB.
 - Song ids are stable: `assets/audio/songs/order.txt` fixes their order (append only).
+- Chapter 6 music (Dec 14): yacht (A major 6/8 world-map theme, fiddle lead), varrin (Hask, F dorian,
+  accordion over a drone and hand drums), the shared tower tune in five arrangements (tower_skerry, tower_gale,
+  tower_mire, tower_lantern, tower_rime: CONTENT.md explains the tune and the Keeper's Song threading), relit
+  (10 s fanfare, plays once), tidal (Interlude A race), frigate and tower_boss (battle slot). Not wired to maps
+  or formations yet (the Chapter 6 build does that). order.txt now lists the Chapter 5 songs and proctor too
+  (same ids as before). Checks, all in the emulator: tools/audio/notecheck.py measured every distinct note the
+  eleven songs play (300 notes, 21 instruments): worst 3.8 cents (tubular bell), the rest within 2; song_report:
+  0 big clicks, loudness range 3.2-9.2 dB, no DARK flags, peaks -2.6 dBFS or lower. Renders: project files
+  milestones/ch6-music/.
 - Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
   chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
 - Harshness audit (emulator): echo loops are soft low-passes, gain 0.17-0.57, worst comb peak 7 dB at low
