@@ -1456,6 +1456,7 @@ StTintRegs:
  A16
  rts
 @night:
+ .a8                    ; the assembler tracks widths in line order: the A16 above is not this path's
  lda #$20 | 3
  sta coldata_shadow
  lda #$40 | 6
