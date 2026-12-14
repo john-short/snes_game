@@ -34,6 +34,28 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 4. Check it in the game: `FACE_SHOTS_MAX=2 python3 tools/emu/face_shots.py play_ch2.py` saves a 2x shot of every
    face that appears (build/face_shots/).
 
+How Osk's face was made (the method for the rest of the cast): build the view from anatomy, then clean pixels by
+hand. `tools/art/wolfhead.py` is a landmark armature measured from a real grey wolf (muzzle a little under half the
+head length, short wide-set ears, oblique eyes at the stop, a neck as wide as the cheeks). `osk_construct.py OUTDIR`
+turns it to candidate views (yaw/pitch/roll), paints flat planes between the landmarks at 8x, and writes a
+construction sheet, the hi-res painting and a 48x48 reduction as a character map. The shipped face is the
+hand-edited map in `osk_portrait.py` (candidate H, yaw 33); run that file to rewrite `assets/portraits/osk.png`.
+The rest of the cast uses the same method: `humanhead.py` (landmarks from adult head proportions, per-person
+`Face` knobs: jaw, chin, nose, face length, width) and `cast_construct.py` (`CAST`: palette, face knobs, hair or
+headwear style, body, view; `EDITS`: per-face hand edits in `EDIT_CHARS`). Running it rewrites every human
+`assets/portraits/<key>.png`; Elder Maro is Osk's map with `osk_portrait.MARO` colours and `MARO_EDITS`.
+Each face has its own resting look: `CAST` keys `mood` (brows and eyes: neutral, happy, sad, angry, surprised)
+and `mouth` (smile, grin, smirk, stern, sad, pursed, grimace, neutral, plus the expression shapes), drawn by
+`stamp_features` from the `BROW_N`/`BROW_F` tables and `_eye_n`/`_eye_f`/`_mouth`. Faces in `EXPR_CAST` (the party)
+also get `<key>_<expr>.png` for every name in `EXPRESSIONS`, for `Name[expr]:` headers. Osk's variants are hand
+edits on his map (`osk_portrait.OSK_EXPR`: eyes, brows, mouth, and ears folded back for sad and angry).
+Vary `view` yaw/pitch/roll per face so the set is not one template, but a roll squashes tall hats (keep the
+bicorne untilted). The neck leans forward 1.5 px and `View.cx` is 25.5 so heads sit ahead of the shoulders;
+centred heads looked pulled back. Sad needs the inner brow raised as well as the mouth, or readers call it neutral.
+Judge candidates with blind readers given only the image (no intent, no earlier feedback), at 5x and at game size;
+ask for species, facing, build and anything odd. Ramp steps closer than about 40 in luma merge at 1x, so keep the
+cheek a step darker than the muzzle or the face's direction gets lost.
+
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
