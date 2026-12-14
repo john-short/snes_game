@@ -5,7 +5,8 @@
 ;   +0 width  +1 height  +2 tileset  +3 music  +4 encounter group  +5 flags
 ;   +6 RLE data ptr (3)  +9 NPC list (3)  +12 warp list (3)  +15 trigger list (3)
 ;   +18 sign list (3)    +21 init script id (2)
-;   +23 metatile table (3) +26 attribute table (3) +29 metatile count (1)
+;   +23 metatile table (3) +26 attribute table (3) +29 metatile count (2)
+;   +31 flags high byte (1): map_flags bits 8-15 (storm 256)
 ; Tileset table entry (8 bytes): chr ptr (3), chr length (2), palette ptr (3)
 ; ---------------------------------------------------------------------------
 
@@ -24,6 +25,7 @@ MH_INIT = 21
 MH_MT = 23
 MH_ATTR = 26
 MH_MTCOUNT = 29
+MH_FLAGS2 = 31          ; flags high byte (storm 256)
 
 ; Load map A (16-bit id). Screen must be off.
 LoadMap:
@@ -62,9 +64,15 @@ LoadMap:
  lda.l EncGroupTable & $FF0000,x
  and #$00FF
  sta battle_bg
+ ldy #MH_FLAGS2
+ lda [ptr1],y
+ xba
+ and #$FF00
+ sta map_flags
  ldy #MH_FLAGS
  lda [ptr1],y
  and #$00FF
+ ora map_flags
  sta map_flags
  ldy #MH_MUSIC
  lda [ptr1],y

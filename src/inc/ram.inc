@@ -206,11 +206,13 @@ beam_oy:       .res 2
 beam_py:       .res 2
 beam_w:        .res 2
 beam_r:        .res 2
+fog_lv:        .res 2     ; fog map thickness (light.asm FogLevel): unlit marker lamps, 0 = clear
+fog_was:       .res 2     ; nonzero: colour 0 was set for fog (put back to black off fog maps)
 .endv
-.assert beam_r + 2 <= $0200, "m7/beam vars overflow into OAM shadow"
+.assert fog_was + 2 <= $0200, "m7/beam/fog vars overflow into OAM shadow"
 
 ; the sand-yacht world map (field/world.asm); world_on and w_bank are read by the NMI
-.virtual beam_r + 2
+.virtual fog_was + 2
 world_on:      .res 2     ; nonzero: the world map runs (StartBattle returns through WorldReenter)
 w_bank:        .res 2     ; bank of this heading's HDMA tables (NMI writes $4314/$4324)
 w_x:           .res 2     ; yacht position, 1/64 px

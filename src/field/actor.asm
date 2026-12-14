@@ -113,7 +113,7 @@ SprPalSlot:
  bra -
 @new:
  lda map_flags
- and #128                ; storm maps keep the last slot (OBJ palette 3) for the rain
+ and #256                ; storm maps keep the last slot (OBJ palette 3) for the rain
  bne @storm
  cpx #16
  bcc +

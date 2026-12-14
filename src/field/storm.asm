@@ -19,7 +19,7 @@ StormRestore:
  php
  AI16
  lda map_flags
- and #128
+ and #256               ; map flag 'storm'
  bne +
  stz storm_on
  plp

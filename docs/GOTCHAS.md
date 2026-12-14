@@ -318,3 +318,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   tileset's one palette 7, so many mixed tiles across rooms crush each other's colours (a navy rug turned the map
   table's wood red). `_dress` folds each tile's piece pixels to one palette and rugs count as floor; keep dressed
   rooms one per tileset. DARK of gold is red in the cloth palette, so `_dress` maps gold shade to grey.
+
+- **HDMA ch2 is shared by the flood and the Mire fog.** WaterRestore with no flood used to clear ch1 and ch2; it now
+  clears ch2 only when `fog_lv` is 0, and LightRestoreCore clears ch2 itself before choosing a light mode. A new
+  ch2 user must fit that order (LightRestoreCore, then WaterRestore, then BeamRestore).
+- **Fog colour math is a plain ADD on BG1/BG2/OBJ/backdrop** with the colour window (window 2 = inner lantern circle)
+  blocking it. Thick fog masks BG1/BG2 (not OBJ) outside the outer circle, so what shows there is colour 0 + the bank
+  grey: @fog sets colour 0 to `FOG_C0` and `fog_was` puts it back to black on the next non-fog map. OBJ palettes 0-3
+  get no math, so wisps and lamp sprites in those palettes stay vivid through the fog.
+- **The map flags byte is full.** Flags 1-128 sit in header byte +5; `storm` 256 and any newer flag go in the high flags byte at +31 (mapc writes `fl >> 8`, map.asm ORs it into the high byte of `map_flags`). Test such flags in 16-bit A (`and #256`); an 8-bit `bpl`/`bit` only sees bits 0-7 (fog 128 uses that).

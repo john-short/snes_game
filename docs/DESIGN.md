@@ -195,6 +195,7 @@ beat. Status and progress are tracked in STATUS.md ("Hardware showcase").
 | 8 | **Sailing the dry sea.** A sand-yacht crosses a Mode 7 perspective world map of the drained Lantern Sea between the five towers. At the ending the same map floods: the water rises across it. | Mode 7 with per-line matrix HDMA (perspective), palette animation | 6, 8 |
 | 9 | **The Deep Clock.** The Warden fight stands on the clock face; the floor turns as the hands move and the camera pulls back. | Mode 7 rotation + scale, HDMA horizon fade | 8 |
 | 10 | **Big bosses that move.** Bosses built from BG + many sprites so parts lunge and separate (the Warden's arms, Corvane's flagship). | OAM tricks, priority rotation | 5-8 |
+| 11 | **The Mire fog.** The Mire Light's boardwalks vanish in rolling fog banks; only Mira's lantern shows the planks, wisps glow through the fog, and each marker lamp the party lights thins it (thick, thin, clear). | HDMA ch2 COLDATA per 2 lines (moving banks) + ch3 lantern windows + colour-window ADD; OBJ palettes 0-3 untouched | 6 (engine done) |
 
 Rules: each effect is tested in bsnes (accuracy) as well as snes9x, documented in
 ARCHITECTURE.md (registers, RAM, HDMA channels) the same commit, and has a

@@ -5,7 +5,6 @@
 ; is rebuilt each frame (double buffered); the colour window prevents colour
 ; math inside the circle.
 ; ---------------------------------------------------------------------------
-LIGHT_TBL  = $7E3400       ; two 512-byte buffers
 LIGHT_RO   = 84            ; outer circle: dim ring out to here, black beyond
 LIGHT_RI   = 56            ; inner circle: full light
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
@@ -32,6 +31,15 @@ NIGHT_B    = 16
 DAWN_R     = 12            ; Fort Corvane after the signal: a paler grey-violet
 DAWN_G     = 11
 DAWN_B     = 16
+; fog maps (flag 'fog' = 128, the Mire Light): the dark map's two lantern
+; circles, but outside the inner circle colour math ADDS a grey that
+; HDMA ch2 rewrites every 2 lines (rolling fog banks, FogBands). The fog's
+; thickness (fog_lv) = the map's unlit marker lamps (FogMaps, build/fog.inc
+; from tools/art/fog.py): 2+ thick (BG masked outside the outer circle, so
+; only the fog shows there: colour 0 is set to FOG_C0), 1 thin (no mask:
+; the whole scene washed pale by the fog), 0 clear (a lit map).
+FOG_TBL    = $7E3400       ; fog banks: two $200 buffers (the old lantern table)
+FOG_C0     = (13 << 10) | (15 << 5) | 12   ; backdrop behind thick fog (BGR); the banks add 4-11 to it
 NPOOL_R    = 7             ; a lamp's pool of light on a baked-night map (warm firelight)
 NPOOL_G    = 4
 NPOOL_B    = 1
@@ -52,6 +60,25 @@ LightRestoreCore:
  php
  A8
  stz tmw_shadow          ; window masking only on dark maps (set in @dark)
+ stz fog_lv
+ lda hdmaen_shadow       ; ch2 off: @fog turns it on for fog banks, and
+ and #$FB                ; WaterRestore (after this) for a flood
+ sta hdmaen_shadow
+ lda map_flags
+ bpl +
+ jsr FogLevel            ; fog map: thickness from its unlit marker lamps
+ sta fog_lv
+ beq +
+ jmp @dark
++
+ lda fog_was             ; leaving a fog map: backdrop colour 0 back to black
+ beq +
+ stz fog_was
+ stz pal_buf
+ stz pal_buf+1
+ lda #1
+ sta pal_dirty
++
  lda map_flags
  and #$04
  bne @dark
@@ -101,6 +128,10 @@ LightRestoreCore:
  plp
  rtl
 @dark:
+ lda fog_lv
+ beq +
+ jmp @fog
++
  stz coldata2_shadow
  stz coldata3_shadow
  lda #$04                ; four registers every line: WH0-WH3
@@ -127,6 +158,55 @@ LightRestoreCore:
  A8
  lda hdmaen_shadow
  ora #$08
+ sta hdmaen_shadow
+ plp
+ rtl
+@fog:
+ ; the dark map's windows (see @dark) with fog colours: HDMA ch2 writes
+ ; COLDATA every 4 lines (FogBands); add on BG1 BG2 OBJ backdrop
+ lda #$04
+ sta $4330
+ lda #$26
+ sta $4331
+ lda #$7E
+ sta $4334
+ sta $4324
+ lda #$00                ; ch2: one register, COLDATA
+ sta $4320
+ lda #$32
+ sta $4321
+ lda #$33
+ sta W12SEL
+ lda #$83
+ sta WOBJSEL
+ lda fog_lv              ; thick: mask BG1 BG2 outside the outer circle (OBJ
+ cmp #2                  ; stays: wisps and lamps show through the fog)
+ lda #$03
+ bcs +
+ lda #0                  ; thin: no mask
++
+ sta tmw_shadow
+ lda #$20                ; no colour math inside the inner circle
+ sta cgwsel_shadow
+ lda #$33                ; add: BG1 BG2 OBJ backdrop (fog lifts toward white)
+ sta cgadsub_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
+ lda #$E0 | 12
+ sta coldata_shadow
+ A16
+ lda #FOG_C0
+ sta pal_buf
+ A8
+ lda #1
+ sta pal_dirty
+ sta fog_was
+ lda #1
+ jsl LightVoid
+ jsl LightBuild
+ A8
+ lda hdmaen_shadow
+ ora #$0C                ; ch3 windows + ch2 fog banks
  sta hdmaen_shadow
  plp
  rtl
@@ -438,6 +518,8 @@ LightVoid:
 LightBuild:
  php
  A8
+ lda fog_lv
+ bne +
  lda map_flags
  and #$04
  bne +
@@ -591,10 +673,139 @@ LightBuild:
  clc
  adc #CLOUD_TBL & $FFFF
  sta light_ptr
+ A8
+ lda fog_lv
+ beq +
+ jsr FogBands
++
+ AI16
  plx
  pla
  plp
  rtl
+
+; Fog map: how many of its marker lamps are unlit (FogMaps: map id, then
+; three lamp flags, $FFFF = none). A8 out, 0-3; a fog map not listed is 3.
+FogLevel:
+ php
+ AI16
+ phx
+ ldx #0
+-
+ lda.l FogMaps,x
+ cmp #$FFFF
+ beq @none
+ cmp map_id
+ beq @yes
+ txa
+ clc
+ adc #8
+ tax
+ bra -
+@none:
+ lda #3
+ bra @out
+@yes:
+ stz light_vm
+ lda #3
+ sta light_l
+-
+ lda.l FogMaps+2,x
+ cmp #$FFFF
+ beq +
+ jsl TestFlag
+ bne +
+ inc light_vm
++
+ inx
+ inx
+ dec light_l
+ bne -
+ lda light_vm
+@out:
+ plx
+ plp
+ rts
+
+; Fog banks: HDMA ch2 (mode 0, COLDATA) table, one all-channel grey every 2
+; lines, from a smooth 128-entry profile that scrolls with the camera and
+; drifts down slowly. Thicker fog (fog_lv) is greyer. Double buffered in
+; FOG_TBL with the light table (light_buf / 2); runs inside WaitFrame
+; (LightBuild), so light_* scratch only.
+FogBands:
+ php
+ AI16
+ lda light_buf
+ lsr a
+ tax
+ lda frame_count         ; banks drift down 1 px every 4 frames
+ lsr a
+ lsr a
+ clc
+ adc cam_y
+ sta light_line
+ lda fog_lv
+ and #$0003
+ clc
+ adc #3
+ sta light_hw            ; grey under the profile: 4, 5, 6 (lv 1-3)
+ A8
+ lda light_line          ; first band: the rest of a 2-line step
+ and #$01
+ eor #$01
+ inc a
+ sta.l FOG_TBL,x
+ A16
+ lda light_line
+ lsr a
+ sta light_line          ; band index (world rows / 2)
+ lda #113
+ sta light_l
+@band:
+ lda light_line
+ and #$007F
+ phx
+ tax
+ lda.l FogProfile,x
+ and #$00FF
+ plx
+ clc
+ adc light_hw
+ ora #$00E0
+ A8
+ sta.l FOG_TBL+1,x
+ lda #2
+ sta.l FOG_TBL+2,x
+ A16
+ inx
+ inx
+ inc light_line
+ dec light_l
+ bne @band
+ A8
+ lda #0
+ sta.l FOG_TBL,x
+ A16
+ lda light_buf
+ lsr a
+ clc
+ adc #FOG_TBL & $FFFF
+ sta water_cptr
+ plp
+ rts
+
+; fog bank profile: 0-5 per 2 lines, soft swells of uneven length (one
+; whole cycle = 256 world rows)
+FogProfile:
+ .byte 4,4,4,4,4,4,4,4,4,4,4,4,3,3,3,3
+ .byte 3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4
+ .byte 4,4,5,5,5,5,5,4,4,4,4,4,4,4,4,4
+ .byte 4,4,4,4,4,4,4,4,4,3,3,3,3,2,2,2
+ .byte 2,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2
+ .byte 2,2,3,3,2,2,2,2,2,2,2,1,1,1,1,1
+ .byte 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+ .byte 1,1,1,1,1,1,1,1,2,2,2,2,3,3,3,3
+.include "fog.inc"
 
 ; A = half width (>= 0) -> A = right << 8 | left around light_cx, clipped to
 ; the screen, or $00FF (empty) when off screen. 16-bit; uses light_vm, light_l.
