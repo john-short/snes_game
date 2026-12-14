@@ -212,7 +212,7 @@ ENEMIES = [
     E('Trench Crab',  39, 'crab:abyss',   (1.25, 0.95, 1.5, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 25)),
     E('Drowned Marine', 39, 'soldier:drowned', (1.15, 0.95, 1.0, 1.0, 1.1, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
     E('Deep Eel',     40, 'eel:abyss',    (1.15, 1.0, 1.0, 0.8, 1.0, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
-    E('Caustic Ray',  39, 'ray:caustic',  (1.0, 1.0, 0.9, 1.2, 1.2, 1.3), weak='frost dark', resist='water light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 20)),
+    E('Caustic Ray',  39, 'ray:caustic',  (1.0, 0.95, 0.9, 1.1, 1.2, 1.3), weak='frost dark', resist='water light', ai=[(3, 'attack'), (1, 'Glare')], drop=('Tide Draught', 20)),
     E('Admiral Corvane', 33, 'admiral_boss:navy', (11.0, 1.3, 1.3, 1.3, 1.3, 1.2), boss=True, xp=6, gold=6,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Corvane Arms', 256)),
 

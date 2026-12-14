@@ -139,6 +139,7 @@ def gate():
     for k, (lx, ly) in sorted(data['gate_sluice:levers'].items()):
         m.sign(lx, ly + PAD, f'c7_lever_{k}')
     m.npc(21, 30 + PAD, 'lantern', 'down', 'still', 'c7_shrine')   # by the gangway in: the halls fight hard
+    m.npc(4, 21 + PAD, 'lantern', 'down', 'still', 'c7_shrine')    # the Turn lever's island (cut off once the west walk sinks)
     m.init = 'c7_sluice_init'
     m.write()
 

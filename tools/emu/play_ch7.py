@@ -106,7 +106,17 @@ def play_gate(p):
     p.snap('sluice halls')
 
     # ---- the sluice halls ----
-    p.home = lambda: shrine(21, 30 + PAD)
+    def sluice_home():
+        # the shrine by the gangway, while the risen walks still lead back to it
+        for (sx, sy) in ((21, 30 + PAD), (4, 21 + PAD)):
+            try:
+                shrine(sx, sy)
+                return
+            except GameOver:
+                pass
+        print(f'  (no way back to a sluice shrine from {d.pos()})')
+
+    p.home = sluice_home
     heal_at(21, 30 + PAD)
     alts = data['gate_sluice:alts']
 
