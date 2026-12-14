@@ -4,139 +4,467 @@ music: SONG_NONE
 encounters: ENC_NONE
 name: Veil
 legend:
-  . roofr
-  , roofr2
-  : roof
-  ; roof2
-  ! chimney
-  = roofc
-  + roofc2
-  * ridge
-  % dome_0_0
-  & dome_1_0
-  @ dome_2_0
-  $ dome_3_0
-  ? dome_0_1
-  / dome_1_1
-  \ dome_2_1
-  | dome_3_1
-  - dome_0_2
-  _ dome_1_2
-  ~ dome_2_2
-  ^ dome_3_2
-  < dormer
-  > dormer_lit
-  ( eave
-  ) stone
-  [ window_lit2
-  ] window2
-  { vplaque2
-  } banner2
-  0 gate2_0
-  1 gate2_1
-  2 door2
-  3 window_lit
-  4 window
-  5 vplaque
-  6 banner
-  7 gate_0
-  8 gate_1
-  9 door
-  a pave3
-  b pave
-  c pave2
-  d statue_0_0
-  e statue_1_0
-  f notice
-  g barrel
-  h tree_0_0
-  i tree_1_0
-  j statue_0_1
-  k statue_1_1
-  l lamppost_0_0
-  m tree_0_1
-  n tree_1_1
-  o statue_0_2
-  p statue_1_2
-  q lamppost_0_1
-  r fountain_0_0
-  s fountain_1_0
-  t fountain_2_0
-  u bench
-  v eaver
-  w shop2
-  x planter
-  y fountain_0_1
-  z fountain_1_1
-  A fountain_2_1
-  B window_ivy2
-  C shop
-  D fountain_0_2
-  E fountain_1_2
-  F fountain_2_2
-  G window_ivy
-  H stall_0_0
-  I stall_1_0
-  J stall_2_0
-  K crate
-  L stall_0_1
-  M stall_1_1
-  N stall_2_1
-  O bollard
-  P canal
-  Q bridge_v
-  R lawn
-  S eavec
-  T ivy2
-  U hedge
-  V ivy
-  W signpost
-  X steps
+  . vc0
+  , vc1
+  : vc2
+  ; vc3
+  ! vc4
+  = vc5
+  + vc6
+  * vc7
+  % vc8
+  & vc9
+  @ vc10
+  $ vc11
+  ? vc12
+  / vc13
+  \ vc14
+  | vc15
+  - vc16
+  _ vc17
+  ~ vc18
+  ^ vc19
+  < vc20
+  > vc21
+  ( vc22
+  ) vc23
+  [ vc24
+  ] vc25
+  { vc26
+  } vc27
+  0 vc28
+  1 vc29
+  2 vc30
+  3 vc31
+  4 vc32
+  5 vc33
+  6 vc34
+  7 vc35
+  8 vc36
+  9 vc37
+  a vc38
+  b vc39
+  c vc40
+  d vc41
+  e vc42
+  f vc43
+  g vc44
+  h vc45
+  i vc46
+  j vc47
+  k vc48
+  l vc49
+  m vc50
+  n vc51
+  o vc52
+  p vc53
+  q vc54
+  r vc55
+  s vc56
+  t vc57
+  u vc58
+  v vc59
+  w vc60
+  x vc61
+  y vc62
+  z vc63
+  A vc64
+  B vc65
+  C vc66
+  D vc67
+  E vc68
+  F vc69
+  G vc70
+  H vc71
+  I vc72
+  J vc73
+  K vc74
+  L vc75
+  M vc76
+  N vc77
+  O vc78
+  P vc79
+  Q vc80
+  R vc81
+  S vc82
+  T vc83
+  U vc84
+  V vc85
+  W vc86
+  X vc87
+  Y vc88
+  Z vc89
+  ¡ vc90
+  ¢ vc91
+  £ vc92
+  ¤ vc93
+  ¥ vc94
+  ¦ vc95
+  § vc96
+  ¨ vc97
+  © vc98
+  ª vc99
+  « vc100
+  ¬ vc101
+  ® vc102
+  ¯ vc103
+  ° vc104
+  ± vc105
+  ² vc106
+  ³ vc107
+  ´ vc108
+  µ vc109
+  ¶ vc110
+  · vc111
+  ¸ vc112
+  ¹ vc113
+  º vc114
+  » vc115
+  ¼ vc116
+  ½ vc117
+  ¾ vc118
+  ¿ vc119
+  À vc120
+  Á vc121
+  Â vc122
+  Ã vc123
+  Ä vc124
+  Å vc125
+  Æ vc126
+  Ç vc127
+  È vc128
+  É vc129
+  Ê vc130
+  Ë vc131
+  Ì vc132
+  Í vc133
+  Î vc134
+  Ï vc135
+  Ð vc136
+  Ñ vc137
+  Ò vc138
+  Ó vc139
+  Ô vc140
+  Õ vc141
+  Ö vc142
+  × vc143
+  Ø vc144
+  Ù vc145
+  Ú vc146
+  Û vc147
+  Ü vc148
+  Ý vc149
+  Α vc150
+  Β vc151
+  Γ vc152
+  Δ vc153
+  Ε vc154
+  Ζ vc155
+  Η vc156
+  Θ vc157
+  Ι vc158
+  Κ vc159
+  Λ vc160
+  Μ vc161
+  Ν vc162
+  Ξ vc163
+  Ο vc164
+  Π vc165
+  Ρ vc166
+  Σ vc167
+  Τ vc168
+  Υ vc169
+  Φ vc170
+  Χ vc171
+  Ψ vc172
+  Ω vc173
+  α vc174
+  β vc175
+  γ vc176
+  δ vc177
+  ε vc178
+  ζ vc179
+  η vc180
+  θ vc181
+  ι vc182
+  κ vc183
+  λ vc184
+  μ vc185
+  ν vc186
+  ξ vc187
+  ο vc188
+  π vc189
+  ρ vc190
+  ς vc191
+  σ vc192
+  τ vc193
+  υ vc194
+  φ vc195
+  χ vc196
+  ψ vc197
+  ω vc198
+  一 vc199
+  丁 vc200
+  丂 vc201
+  七 vc202
+  丄 vc203
+  丅 vc204
+  丆 vc205
+  万 vc206
+  丈 vc207
+  三 vc208
+  上 vc209
+  下 vc210
+  丌 vc211
+  不 vc212
+  与 vc213
+  丏 vc214
+  丐 vc215
+  丑 vc216
+  丒 vc217
+  专 vc218
+  且 vc219
+  丕 vc220
+  世 vc221
+  丗 vc222
+  丘 vc_a20_11
+  丙 vc223
+  业 vc224
+  丛 vc225
+  东 vc226
+  丝 vc227
+  丞 vc228
+  丟 vc229
+  丠 vc230
+  両 vc231
+  丢 vc232
+  丣 vc233
+  两 vc234
+  严 vc235
+  並 vc236
+  丧 vc237
+  丨 vc238
+  丩 vc239
+  个 vc240
+  丫 vc241
+  丬 vc242
+  中 vc243
+  丮 vc244
+  丯 vc245
+  丰 vc246
+  丱 vc247
+  串 vc_a26_12
+  丳 vc248
+  临 vc249
+  丵 vc250
+  丶 vc251
+  丷 vc252
+  丸 vc253
+  丹 vc254
+  为 vc255
+  主 vc256
+  丼 vc257
+  丽 vc258
+  举 vc259
+  丿 vc260
+  乀 vc261
+  乁 vc262
+  乂 vc263
+  乃 vc264
+  乄 vc265
+  久 vc266
+  乆 vc267
+  乇 vc268
+  么 vc269
+  义 vc270
+  乊 vc271
+  之 vc272
+  乌 vc273
+  乍 vc274
+  乎 vc275
+  乏 vc276
+  乐 vc277
+  乑 vc278
+  乒 vc279
+  乓 vc280
+  乔 vc281
+  乕 vc282
+  乖 vc283
+  乗 vc284
+  乘 vc285
+  乙 vc286
+  乚 vc287
+  乛 vc288
+  乜 vc289
+  九 vc290
+  乞 vc291
+  也 vc292
+  习 vc293
+  乡 vc294
+  乢 vc295
+  乣 vc296
+  乤 vc297
+  乥 vc298
+  书 vc299
+  乧 vc300
+  乨 vc301
+  乩 vc302
+  乪 vc303
+  乫 vc304
+  乬 vc305
+  乭 vc306
+  乮 vc307
+  乯 vc308
+  买 vc309
+  乱 vc310
+  乲 vc311
+  乳 vc312
+  乴 vc313
+  乵 vc314
+  乶 vc315
+  乷 vc316
+  乸 vc317
+  乹 vc318
+  乺 vc319
+  乻 vc320
+  乼 vc321
+  乽 vc322
+  乾 vc323
+  乿 vc324
+  亀 vc_a23_15
+  亁 vc_a24_15
+  亂 vc325
+  亃 vc326
+  亄 vc327
+  亅 vc328
+  了 vc329
+  亇 vc_a40_15
+  予 vc_a41_15
+  争 vc_a42_15
+  亊 vc_a43_15
+  事 vc330
+  二 vc331
+  亍 vc332
+  于 vc333
+  亏 vc334
+  亐 vc335
+  云 vc336
+  互 vc337
+  亓 vc338
+  五 vc339
+  井 vc340
+  亖 vc341
+  亗 vc342
+  亘 vc343
+  亙 vc344
+  亚 vc345
+  些 vc346
+  亜 vc347
+  亝 vc_a40_16
+  亞 vc_a41_16
+  亟 vc_a42_16
+  亠 vc_a43_16
+  亡 vc348
+  亢 vc349
+  亣 vc350
+  交 vc351
+  亥 vc352
+  亦 vc353
+  产 vc354
+  亨 vc355
+  亩 vc356
+  亪 vc357
+  享 vc358
+  京 vc359
+  亭 vc360
+  亮 vc361
+  亯 vc362
+  亰 vc363
+  亱 vc364
+  亲 vc365
+  亳 vc366
+  亴 vc367
+  亵 vc368
+  亶 vc369
+  亷 vc370
+  亸 vc371
+  亹 vc372
+  人 vc373
+  亻 vc374
+  亼 vc375
+  亽 vc376
+  亾 vc377
+  亿 vc378
+  什 vc379
+  仁 vc380
+  仂 vc381
+  仃 vc382
+  仄 vc383
+  仅 vc384
+  仆 vc385
+  仇 vc386
+  仈 vc387
+  仉 vc388
+  今 vc389
+  介 vc390
+  仌 vc391
+  仍 vc392
+  从 vc393
+  仏 vc394
+  仐 vc395
+  仑 vc396
+  仒 vc397
+  仓 vc398
+  仔 vc399
+  仕 vc400
+  他 vc401
+  仗 vc402
+  付 vc403
+  仙 vc404
+  仚 vc405
+  仛 vc406
+  仜 vc407
+  仝 vc408
+  仞 vc409
+  仟 vc410
+  仠 vc411
+  仡 vc412
+  仢 vc413
+  代 vc414
+  令 vc415
+  以 vc416
+  仦 vc417
+  仧 vc418
+  仨 vc419
+  仩 vc420
+  仪 vc421
+  仫 vc422
+  们 vc423
+  仭 vc424
+  仮 vc425
+  仯 vc426
 map:
-  ..,.:;:;:::;:;::!:;!;:::;:;::;:;;:!;:;:;=+==+++=
-  ,...:;::**************%&@$***********!**+===+++=
-  ,..,:;:;:;!;;;::;;::;;?/\|:;:;:;:;;;::::==+====+
-  ,..,;;:;;::::::;:;:;::-_~^:;::::;;::::;;...=++==
-  .,,,;::;;::;:<;:::;;:>::<:::;<:;<;:;:;::....!,,.
-  :::;:;;:((((((((((((((((((((((((((((((((,...,...
-  ;;;;;::;)))[))]))[){}))01))}))[))])2)))),...,...
-  ;;;;::::)))3))4))3)56))78))6))3))4)9)))),,.,.,..
-  :!::;!:;abbcbcbbbbbcbccbbbbbcbbcbbbaacbb.....,,.
-  ********bbbdebbbbbbcbbbbbbbfcbbgbbbhibaa,,...,,,
-  ::::....babjkbbbbclbbccbbbbbcbccbcamnbcb,,,,,.,.
-  ;:;:..,.babopbbcbcqbcbcbbbbbcblbbcabbbbc.....!.,
-  ((((((((bbbbbbbbcbbbacrstcbbabqbccbububcvvvvvvvv
-  ))[)w)])bbbabcbxbcbbbcyzAbbcabcccbcbbccb)])w))B)
-  ))3)C)4)bccbxcbbbcbcccDEFbbbabbbcbcbbbba)4)C))G)
-  bccbbbcbcbbbbcbbcbbcbcbbbcbbcbaaccxbacbbbbacabbb
-  bcbbbbbbbhicbcbccbcaubabbbubbcbcbcbbcabbbccbabbb
-  ccacbcbbamncacbbalbbbcbbbacbbaccHIJcbcgKbcccbaab
-  bcbcbbbcbbcHIJbbaqcbbbbbbcccblbcLMNbbcKbbbbcacca
-  bbbbbcbabcbLMNcbbabbbbcbbcbbcqcaaccccbbcbbbcabcb
-  bbcccbcbcacbbbKgbbbbbcbbbbbbbabbKbcbbabcbbabbcbc
-  bbbaabcaObbcbbOaccbbbbbbbcbccabbObcbbbOcbbbccbbb
-  PPPPQPPPPPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPQPPPP
-  PPPPQPPPPPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPQPPPP
-  PPPPQPPPPPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPQPPPP
-  bbabbbcacbOcccbbcbccObbcbbbcObbacbbbObabccbbbcbc
-  baabbcbbbbbbbbccbbccbacbccbbbbbbccbcbbbbbbbcbbbb
-  bbccbbbbcbbbbbabbacbbbcbbbcbbbbbacbbcbccbbbccabb
-  ..,.......,......,,hibbcbcbb==!====!=++,.....,.!
-  ,.,.,,,.,******.,,.mnbccbbbg==+==+===++...,..,..
-  .<....!,.+..,.,..,.RRccbbbbK+<=<=======,>...,.,.
-  vvvvvvvvv((((((vvvvRRbccbcbbSSSSSSSSSSSvvvvvvvvv
-  ))]))2)TB)))]T)2)])URbbbcbab))BT)2)T]T))[))2))])
-  ))4))9)VG)))4V)9)4)RRbabccbO))GV)9)V4V))3))9))4)
-  ccaccbbbcbcbbbcbbcbbbcbcbbcabbbcbbbbbbbcbccbbbab
-  cbblbcbbccblbbbbbbKcbbbbccbbbbblbcbabbclcbbbbbbb
-  agaqbbbcabbqcccbbbcbcacbcWbbcccqabbbcbbqbbabcKgb
-  ccbbbbbccbbbbbbaccbbbbccbbbcbbbbcccabbcbbcaaabcb
-  ))))))))))))))ObbabcccccccacbcbcbO))))))))))))))
-  ))))))))))))))abcbbbbbbbaacbbbbbbb))))))))))))))
-  ))))))))))))))bbaacbccbbbbcccbccbc))))))))))))))
-  PPPPPPPPPPPPPPbKgabcbbcbbbbbbbabKbPPPPPPPPPPPPPP
-  PPPPPPPPPPPPPPbcbbObaacccbcccOagbbPPPPPPPPPPPPPP
-  PPPPPPPPPPPPPP))))))XXXXXXXX))))))PPPPPPPPPPPPPP
-  PPPPPPPPPPPPPP))))))XXXXXXXX))))))PPPPPPPPPPPPPP
-  PPPPPPPPPPPPPPPPPPPPXXXXXXXXPPPPPPPPPPPPPPPPPPPP
+  .,:;,!;=+*%&%&%&%&@$?&%/\&%|-_~^<><><><>.,!;(!;=
+  )[]{[[[}01232423242563789abcd&%efghijkfk)[[[lm[}
+  )[[[[[[}n3232323232o63pqrstcu32v<wxyz><>)[[[[[[}
+  ABBBBBBCDEFEFEFEFEFGHEIJKLFMNEFOfPQRSkfkABBBBBBC
+  ?&%&%&T|UVWXWVWVWXWYZ¡¢£¤¥¦§¨WVY<><><><>.,!;,!;=
+  6323©3ªc«¬®¯®¬®¬®¯®°±²²³³²²´µ®¬°fkfkfkfk)[¶[[[[}
+  6323·32c¸¹º¹»¹º¹»¹º¼½¾¾¿À¾¾ÁÂºÃÄÅÅÅÆÅÅÅÅ)[Ç[[[[}
+  HEFEFEFMÈÉÊÉËÉÊÉËÉÊÌÍÎÏÐÑÒÎÓÔÊÕÖ××ØÙ××××ABBBBBBC
+  .ÚÛÜ,!ÝΑΒΓΔΓΔΓΕΖΗΓΔΓΘΙΚΛΜΙΚΝΞΓΔΓΟΓΔΓΕΖΗΓΠΡΣΡΣΤΥΦ
+  )ΧΨΩ[[αβγδεζηδθικδλδεδεμνδεξοδεδεδεδθικδπρςστ)υ}
+  )ΧφΩ[[[}χΙΚψω一丁丂七Ι丄丅ΚΙΚΛΜΙΚ丆万Ι丈ΙΚΙΚΙ丁丂七Ι三上下丌不)[}
+  A与丏丐BBB丑γδε丒专且ε丕世丗εδ丘δεμνδεδεδ丙业εδεδε丕世丛东丝丞丟丠ABC
+  U両丢丣两严並丧丨丩个Ι丫丬中丮丯ΙΚΙΚΙΚ丰丱Ι串ΙΚΙΚΙΚΙΚΙΚ丳丯临丵丶丷丸丹为主丼
+  丽举丿乀乁乂乃乄久ικδεδ乆δεδεδεδε乇么δεδεδεδε义εδεδε乊之乌乍乎乏乐乑乒
+  È乓乓Ë乔乕乖乗乘乙乚乛乜乛九乞也ΙΚΙΚΙ习乡乢乣乤ΙΚ乥书乥Κ乧乨ΙΚΙΚ临乩乪乫乬乭乮乯买
+  乱乲乳乴乴乵乶乷乸乹乺乻乼乽乾ικδεδεδ乿亀亁亂亃δε亄亅了εδεδεδεδ亇予争亊乴事乴乴
+  二二二二二亍二二Κ于亏亐云亐互丂七ΙΚΙΚΙ亓五井亖亗Ι亘亙亚些亜ΙΚΙΚΙΚΙ亝亞亟亠二二二二
+  二亡亢二二二二二ε亣交亥亦产亨丕世丗εδεδεμνδεδε亩亪享京δε亭亮亭εδ二二二二二二二二
+  二亯亰亱二二二二Κ亲亳亴ΚΙΚ丳丯ΙΚ亵ΚΙΚΛΜΙΚΙΚΙΚ亶亷亸Κ亹人亻亼亸二亽二二二二二二
+  二二亾二二亿什二λ仁仂仃仄δεδεδε仅仆δλμν义εδεδεδ仇δε仈仉今介δ二仌仍从仏二二二
+  二二二二二仐仑二丄仒仓仔仕ΙΚΙΚΙΚΙΚΙ他仗Μ乧乨ΙΚΙΚΙΚΙΚ付仓仔仕Ι二二二仐仑二二二
+  二二二仙仚仛二二εδεδεδεδεδεδεδ仜μν仝εδεδ仞仟εδεδεδεδ二二仠仡仢二二二
+  代代代令以仦仧代代代代代代代代代代代代代代代仨ΛΜ仩仪代代代仫们仫们代代代代代代代仧仭仮仯代代代
 init: e8_ep_veil

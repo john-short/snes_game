@@ -617,6 +617,8 @@ class Compiler:
         # scripts start in the bank after the maps (mapc writes build/maps/last_bank) and must end by $BF
         lb = os.path.join(ROOT, 'build', 'maps', 'last_bank')
         bank = int(open(lb).read()) + 1 if os.path.exists(lb) else 0xB8
+        if bank > 0xBF:                       # the maps filled $B0-$BF: start in the first spill bank
+            bank = SPILL_BANKS[0]
         lines.append(f'.org ${bank:02X}8000')
         lines.append('ScriptTable:')
         lines.append(' .dl 0                ; id 0 = no script')
