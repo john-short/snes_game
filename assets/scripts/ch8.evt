@@ -344,6 +344,8 @@ script p8_bob3
   end
 
 script p8_bob
+  sfx swing
+  wait 12
   sfx thud
   shake 4
   text "The pendulum sweeps the ledge, and something rides down on it."

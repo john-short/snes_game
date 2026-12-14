@@ -305,6 +305,8 @@ script c7_guns
   text "Tamsin[angry]: Then he shouldn't have parked his flagship on a door!"
   text "Osk[angry]: Down, everyone, they're going to fire!"
   sfx cannon
+  wait 14
+  sfx cannon
   shake 16
   battle meridian_guns
   setflag C7_GUNS
@@ -350,6 +352,8 @@ script c7_duel
   text "Tamsin[sad]: I'm sorry, sir."
   text "Admiral Corvane: Don't be sorry. Be quick."
   music none
+  sfx clash
+  wait 20
   battle corvane
   setflag C7_DUEL
   music meridian
