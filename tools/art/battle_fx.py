@@ -1,0 +1,1002 @@
+#!/usr/bin/env python3
+"""Battle effects: effect sprite tiles, the FX palette, particle templates, effect
+scripts per Art (party and enemy), boss death styles. Run by build.py.
+
+Outputs (build/gfx/):
+  battle_fx_a.chr   OBJ tiles 224-255 (2 tile rows: impact, crit burst, claw, crosshair)
+  battle_fx_b.chr   OBJ tiles 352-511 (10 tile rows: flame, smoke, ice, water, bolt...)
+  battle_fx_s.chr   8x8 OBJ tiles dropped into the gaps of battle_obj.py's block
+                    (141-143, 157-159, 195-203, 206-207), uploaded one by one
+  battle_fx.asm     FxPal (OBJ palette 4), FxHash, particle templates (Tp_*),
+                    effect scripts (Fx_*), ArtFxTable (one word per ArtTable entry),
+                    EnemyDeathTable (one byte per EnemyTable entry: boss death style)
+
+The script bytecode is run by src/battle/bt_fx.asm (FxTick). Ops are listed in OPS
+below with their argument layout; docs/FORMATS.md "Battle effect scripts" has
+the reference. OBJ tile ownership in battle: party frames 0-127 and 256-351
+(battle_party.py), battle_obj.py 128-223, this file 224-255 and 352-511.
+"""
+import math
+import os
+import random
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..'))
+sys.path.insert(0, os.path.join(HERE, '..', 'data'))
+import gfx  # noqa: E402
+from pixel import Canvas, hexcol  # noqa: E402
+
+OUT = os.path.join(HERE, '..', '..', 'build', 'gfx')
+
+# ---------------------------------------------------------------------------
+# palette 4 (OBJ palettes 4-7 take colour math, so these can be translucent)
+# ---------------------------------------------------------------------------
+PAL = ['#000000', '#100c1c', '#fff070', '#f0a020', '#ffffff', '#fff8c0', '#f07018', '#c02010',
+       '#c8f8ff', '#50c0f0', '#2050c0', '#c080ff', '#481c78', '#a8ffa8', '#30b040', '#9898a8']
+O, GOLD, AMBER, W, PALE, ORANGE, RED, ICE, CYAN, BLUE, VIOLET, PURPLE, MINT, GREEN, GREY = range(1, 16)
+PAL_FXO = 4
+
+
+def radial(size, fn):
+    """Canvas from fn(dx, dy, r) -> colour or 0, dx/dy from the centre."""
+    c = Canvas(size, size)
+    m = (size - 1) / 2
+    for y in range(size):
+        for x in range(size):
+            dx, dy = x - m, y - m
+            v = fn(dx, dy, math.hypot(dx, dy))
+            if v:
+                c.set(x, y, v)
+    return c
+
+
+def impact(f):
+    """hit spark: a star burst growing then breaking into specks"""
+    rr = [4, 7, 7.5][f]
+    def fn(dx, dy, r):
+        a = math.atan2(dy, dx)
+        spike = rr * (0.45 + 0.55 * abs(math.cos(a * 4)) ** 3)
+        if f == 2:
+            if rr - 2 < r < spike and (int(a * 8 / math.pi) % 2 == 0):
+                return PALE
+            return 0
+        if r < spike * 0.45:
+            return W
+        if r < spike * 0.75:
+            return PALE
+        if r < spike:
+            return GOLD
+        return 0
+    return radial(16, fn)
+
+
+def critburst(f):
+    rr = [6, 8][f]
+    def fn(dx, dy, r):
+        a = math.atan2(dy, dx)
+        spike = rr * (0.3 + 0.7 * abs(math.cos(a * 4 + f * 0.4)) ** 6)
+        if r < 2.5 - f:
+            return W
+        if r < spike * 0.6:
+            return GOLD
+        if r < spike:
+            return AMBER if f == 0 else RED
+        return 0
+    return radial(16, fn)
+
+
+def claw(f):
+    c = Canvas(16, 16)
+    for k in range(3):
+        x0 = 3 + k * 4
+        n = [6, 13][f]
+        for t in range(n):
+            x = x0 + t * 0.35
+            y = 1 + t
+            c.set(int(x), y, W if t > 2 else PALE)
+            c.set(int(x) + 1, y, RED if f else PALE)
+    return c
+
+
+def crosshair():
+    def fn(dx, dy, r):
+        if 5.6 < r < 7.0 and not (abs(dx) < 1.5 or abs(dy) < 1.5):
+            return RED
+        if (abs(dx) < 0.6 and 1.5 < abs(dy) < 7.5) or (abs(dy) < 0.6 and 1.5 < abs(dx) < 7.5):
+            return W
+        return 0
+    c = radial(16, fn)
+    c.outline(O)
+    return c
+
+
+def flame(f):
+    """flame tongue, 4 frames flickering; palette-cycled in game"""
+    rnd = random.Random(10 + f)
+    c = Canvas(16, 16)
+    sway = [0, 1, 0, -1][f]
+    for y in range(16):
+        t = y / 15.0           # 0 top .. 1 bottom
+        w = 1.0 + 5.8 * math.sin(min(1, t * 1.15) * math.pi * 0.62) ** 1.3
+        cx = 7.5 + sway * (1 - t) * 2 + math.sin(t * 7 + f) * 0.8
+        for x in range(16):
+            d = abs(x - cx) / w
+            if d < 1 and (y > 2 or d < 0.4):
+                core = d + (1 - t) * 0.6 + rnd.random() * 0.15
+                col = W if core < 0.35 else PALE if core < 0.6 else GOLD if core < 0.85 else ORANGE if core < 1.1 else RED
+                c.set(x, y, col)
+    return c
+
+
+def fireball(f):
+    def fn(dx, dy, r):
+        rr = 5.5 + f * 0.6
+        tail = dx > 0 and abs(dy) < (7 - dx) * 0.6
+        if r < 2.4:
+            return W
+        if r < 4:
+            return PALE
+        if r < rr:
+            return GOLD
+        if tail and r < 8:
+            return ORANGE if r < 7 else RED
+        return 0
+    return radial(16, fn)
+
+
+def smoke(f):
+    rnd = random.Random(30 + f)
+    rr = [4.5, 6.2, 7.4][f]
+    blobs = [(rnd.uniform(-2.5, 2.5), rnd.uniform(-2.5, 2.5), rnd.uniform(2.5, 4)) for _ in range(5)]
+    def fn(dx, dy, r):
+        for bx, by, br in blobs:
+            q = math.hypot(dx - bx * rr / 7, dy - by * rr / 7)
+            if q < br * rr / 6:
+                if f == 2 and (int(dx + 8) + int(dy + 8)) % 2:
+                    return 0
+                return W if q < br * rr / 6 - 2.2 and dy < 0 else GREY
+        return 0
+    return radial(16, fn)
+
+
+def shard(f):
+    """falling ice spike (point down), frame 1 tilted"""
+    c = Canvas(16, 16)
+    for y in range(15):
+        w = 3.2 * (1 - y / 15)
+        cx = 7.5 + (y * 0.25 if f else 0)
+        for x in range(16):
+            d = x - cx
+            if abs(d) < w:
+                c.set(x, y + 1, W if d < -w * 0.3 else ICE if d < w * 0.4 else CYAN)
+    c.outline(BLUE)
+    return c
+
+
+def crystal(f):
+    rr = [3.5, 6, 7.5][f]
+    def fn(dx, dy, r):
+        a = math.atan2(dy, dx)
+        k = abs(math.cos(a * 3))
+        spike = rr * (0.35 + 0.65 * k ** 4)
+        if f == 2:
+            return ICE if rr - 2.5 < r < spike and k > 0.8 else 0
+        if r < spike * 0.4:
+            return W
+        if r < spike * 0.8:
+            return ICE
+        if r < spike:
+            return CYAN
+        return 0
+    return radial(16, fn)
+
+
+def wave(f):
+    """curling crest moving right"""
+    c = Canvas(16, 16)
+    for x in range(16):
+        h = 9 + 4 * math.sin((x + f * 4) / 16 * math.pi * 2)
+        top = int(16 - h)
+        for y in range(top, 16):
+            d = y - top
+            c.set(x, y, W if d < 1 else ICE if d < 3 else CYAN if d < 7 else BLUE)
+    # curl
+    for t in range(10):
+        a = t / 9 * math.pi * 1.3
+        x = 9 + f * 2 + math.cos(a) * 4 - 2
+        y = 6 + math.sin(-a) * 4 + 1
+        c.set(int(x) % 16, int(y), W)
+    return c
+
+
+def wind():
+    c = Canvas(16, 16)
+    for k, (y, x0, l) in enumerate(((3, 0, 14), (8, 3, 12), (12, 1, 10))):
+        for x in range(l):
+            c.set(x0 + x, y + int(math.sin(x / 3.0) * 0.8), W if x > l // 2 else ICE)
+    return c
+
+
+def bolt(f):
+    """vertical lightning segment (tiles stack); frame 1 branches the other way"""
+    rnd = random.Random(50 + f)
+    c = Canvas(16, 16)
+    x = 8.0
+    for y in range(16):
+        x += rnd.choice((-1, -1, 0, 1, 1)) * (1 if y % 4 else 1.5)
+        x = max(3, min(12, x))
+        for dx in (-1, 0, 1):
+            c.set(int(x) + dx, y, W if dx == 0 else PALE)
+        c.set(int(x) - 2, y, GOLD)
+        c.set(int(x) + 2, y, VIOLET)
+        if y == 6 + f * 3:
+            bx = x
+            for t in range(5):
+                bx += 1 if f else -1
+                c.set(int(bx), y + t, PALE)
+    return c
+
+
+def wisp(f):
+    def fn(dx, dy, r):
+        a = math.atan2(dy, dx) + f * 0.8
+        rr = 4 + 2.5 * abs(math.sin(a * 1.5))
+        if r < 2:
+            return W
+        if r < 3.4:
+            return VIOLET
+        if r < rr:
+            return PURPLE if (int(dx) + int(dy) + f) % 2 == 0 or r < rr - 1 else 0
+        return 0
+    return radial(16, fn)
+
+
+def chevron():
+    c = Canvas(16, 16)
+    for k in range(2):
+        for x in range(13):
+            y = 4 + k * 6 + abs(x - 6) // 1.5
+            y = 4 + k * 6 + abs(x - 6) * 0.6
+            c.set(x + 1, int(16 - y), GOLD if k else W)
+            c.set(x + 1, int(16 - y) + 1, AMBER)
+    return c
+
+
+def muzzle(f):
+    def fn(dx, dy, r):
+        a = math.atan2(dy, dx)
+        rr = [6.5, 7.5][f] * (0.4 + 0.6 * abs(math.cos(a * 2.5)) ** 2)
+        if dx > 2:
+            rr *= 0.5
+        if r < rr * 0.5:
+            return W
+        if r < rr * 0.8:
+            return PALE
+        if r < rr:
+            return ORANGE
+        return 0
+    return radial(16, fn)
+
+
+def ring():
+    def fn(dx, dy, r):
+        if 5.5 < r < 7.3:
+            return W if dy < -2 else ICE
+        if 4.8 < r <= 5.5:
+            return CYAN
+        return 0
+    return radial(16, fn)
+
+
+def splash(f):
+    c = Canvas(16, 16)
+    for k in range(7):
+        a = math.pi * (0.15 + 0.7 * k / 6)
+        l = [6, 9][f]
+        for t in range(l):
+            x = 7.5 + math.cos(a) * t * 1.0
+            y = 15 - math.sin(a) * t * 1.1 - (t * t * 0.04 if f else 0)
+            c.set(int(x), int(y), W if t > l - 3 else ICE if t > 2 else CYAN)
+    return c
+
+
+def star16(f):
+    def fn(dx, dy, r):
+        a = math.atan2(dy, dx) + (math.pi / 4 if f else 0)
+        spike = [7, 5.5][f] * (0.18 + 0.82 * abs(math.cos(a * 2)) ** 8)
+        if r < 1.6:
+            return W
+        if r < spike * 0.6:
+            return PALE
+        if r < spike:
+            return GOLD
+        return 0
+    return radial(16, fn)
+
+
+def glow(f):
+    def fn(dx, dy, r):
+        rr = [5, 7][f]
+        if r < rr * 0.35:
+            return W
+        if r < rr * 0.7:
+            return MINT if (int(dx + 8) + int(dy + 8)) % 2 == 0 or r < rr * 0.55 else 0
+        if r < rr:
+            return GREEN if (int(dx + 8) + int(dy + 8)) % 2 == 0 else 0
+        return 0
+    return radial(16, fn)
+
+
+def anchor():
+    c = Canvas(32, 32)
+    # shank
+    c.rect(14, 4, 4, 22, GREY)
+    c.rect(15, 4, 1, 22, W)
+    # ring
+    for t in range(40):
+        a = t / 40 * 2 * math.pi
+        c.set(int(16 + math.cos(a) * 3.5), int(3 + math.sin(a) * 3), GREY)
+    # stock
+    c.rect(8, 8, 16, 3, GREY)
+    c.rect(8, 8, 16, 1, W)
+    # arms (curve) and flukes
+    for t in range(60):
+        a = math.pi * (0.1 + 0.8 * t / 59)
+        x = 16 + math.cos(a) * 11
+        y = 22 + math.sin(a) * 6
+        for d in range(3):
+            c.set(int(x), int(y) + d - 1, GREY if d else W)
+    for sx in (-1, 1):
+        for k in range(5):
+            c.hline(16 + sx * 11 - (4 - k if sx < 0 else 0), 18 + k, 5 - k, GREY)
+    c.outline(O)
+    return c
+
+
+# 8x8 sprites
+def small(kind):
+    c = Canvas(8, 8)
+    if kind == 'bubble0':
+        for (x, y) in ((3, 2), (4, 2), (2, 3), (5, 3), (2, 4), (5, 4), (3, 5), (4, 5)):
+            c.set(x, y, ICE)
+        c.set(3, 3, W)
+    elif kind == 'bubble1':
+        for t in range(24):
+            a = t / 24 * 2 * math.pi
+            c.set(int(3.5 + math.cos(a) * 3), int(3.5 + math.sin(a) * 3), CYAN)
+        c.set(2, 2, W); c.set(3, 2, W)
+    elif kind == 'star0':
+        for d in range(-2, 3):
+            c.set(3 + d, 3, PALE); c.set(3, 3 + d, PALE)
+        c.set(3, 3, W)
+    elif kind == 'star1':
+        for d in range(-3, 4):
+            c.set(3 + d, 3, GOLD if abs(d) > 1 else W); c.set(3, 3 + d, GOLD if abs(d) > 1 else W)
+        for s in (-1, 1):
+            c.set(3 + s, 3 + s, PALE); c.set(3 + s, 3 - s, PALE)
+    elif kind == 'mote0':
+        for d in range(-2, 3):
+            c.set(3 + d, 3, MINT); c.set(3, 3 + d, MINT)
+        c.set(3, 3, W)
+    elif kind == 'mote1':
+        c.set(3, 3, W); c.set(4, 3, MINT); c.set(3, 4, MINT); c.set(4, 4, GREEN)
+    elif kind == 'note':
+        c.rect(5, 0, 1, 6, W); c.rect(5, 0, 3, 1, W); c.rect(6, 1, 2, 1, W)
+        c.rect(3, 5, 3, 2, W)
+        c.outline(PURPLE)
+    elif kind == 'zed':
+        c.rect(1, 1, 6, 1, W); c.rect(1, 6, 6, 1, W)
+        for k in range(4):
+            c.set(5 - k, 2 + k, W)
+        c.outline(BLUE)
+    elif kind == 'drop':
+        for y in range(7):
+            w = [0, 1, 1, 2, 2, 2, 1][y]
+            c.hline(3 - w // 2, y, max(1, w + (1 if y > 2 else 0)), CYAN if y > 1 else ICE)
+        c.set(3, 3, W)
+    elif kind == 'ember0':
+        c.set(3, 3, W); c.set(4, 3, GOLD); c.set(3, 4, ORANGE); c.set(3, 2, PALE)
+    elif kind == 'ember1':
+        c.set(3, 3, GOLD); c.set(4, 4, ORANGE); c.set(2, 3, RED)
+    elif kind == 'flake':
+        for d in range(-3, 4):
+            c.set(3 + d, 3, ICE); c.set(3, 3 + d, ICE)
+        for s in (-2, 2):
+            c.set(3 + s, 3 + s, ICE); c.set(3 + s, 3 - s, ICE)
+        c.set(3, 3, W)
+    return c
+
+
+# slot -> (tile, drawing). 16x16 tile n uses n, n+1, n+16, n+17.
+A16 = [  # region A: tiles 224-255 (one 16x16 row)
+    ('IMPACT', [impact(0), impact(1), impact(2)]),
+    ('CRIT', [critburst(0), critburst(1)]),
+    ('CLAW', [claw(0), claw(1)]),
+    ('CROSS', [crosshair()]),
+]
+B16 = [  # region B: tiles 352-511 (five 16x16 rows)
+    ('FLAME', [flame(f) for f in range(4)]), ('FIREBALL', [fireball(0), fireball(1)]),
+    ('SMOKE', [smoke(0), smoke(1)]),
+    ('SHARD', [shard(0), shard(1)]), ('CRYSTAL', [crystal(f) for f in range(3)]),
+    ('WAVE', [wave(0), wave(1)]), ('WIND', [wind()]),
+    ('BOLT', [bolt(0), bolt(1)]), ('WISP', [wisp(0), wisp(1)]), ('CHEVRON', [chevron()]),
+    ('MUZZLE', [muzzle(0), muzzle(1)]), ('RING', [ring()]),
+    ('ANCHOR', None),         # 32x32 at the start of row 4 (448/450 + 480/482)
+    ('SMOKE3', [smoke(2)]), ('SPLASH', [splash(0), splash(1)]), ('STAR', [star16(0), star16(1)]),
+    ('GLOW', [glow(0), glow(1)]),
+]
+SMALL = [('BUBBLE', ['bubble0', 'bubble1']), ('STARS', ['star0', 'star1']), ('MOTE', ['mote0', 'mote1']),
+         ('NOTE', ['note']), ('ZED', ['zed']), ('DROP', ['drop']), ('EMBER', ['ember0', 'ember1']),
+         ('FLAKE', ['flake'])]
+SMALL_TILES = [141, 142, 143, 157, 158, 159, 195, 196, 197, 198, 199, 200, 201, 202, 203, 206, 207]
+
+
+def build_tiles():
+    tiles = {}
+    ca = Canvas(128, 16)
+    col = 0
+    for name, frames in A16:
+        tiles[name] = 224 + col * 2
+        for f in frames:
+            ca.blit(f, col * 16, 0); col += 1
+    assert col <= 8, 'region A full'
+    cb = Canvas(128, 80)
+    slots = [(r, c) for r in range(5) for c in range(8)]
+    used = set()
+    # anchor first: row 3 cols 0-1 top half, row 4 cols 0-1 bottom half
+    an = anchor()
+    cb.blit(an, 0, 48)
+    tiles['ANCHOR'] = 352 + 6 * 16
+    for s in ((3, 0), (3, 1), (4, 0), (4, 1)):
+        used.add(s)
+    free = [s for s in slots if s not in used]
+    for name, frames in B16:
+        if frames is None:
+            continue
+        # frames must be consecutive in one row
+        for i in range(len(free) - len(frames) + 1):
+            run = free[i:i + len(frames)]
+            if all(run[k][0] == run[0][0] and run[k][1] == run[0][1] + k for k in range(len(run))):
+                break
+        else:
+            raise SystemExit(f'battle_fx: no room for {name}')
+        r, c0 = run[0]
+        tiles[name] = 352 + r * 32 + c0 * 2
+        for k, f in enumerate(frames):
+            cb.blit(f, (c0 + k) * 16, r * 16)
+        for s in run:
+            free.remove(s)
+    small_data = []
+    runs = [[141, 142, 143], [157, 158, 159], list(range(195, 204)), [206, 207]]
+    for name, kinds in SMALL:
+        run = next(r for r in runs if len(r) >= len(kinds))
+        tiles[name] = run[0]
+        for kd in kinds:
+            small_data.append((run.pop(0), gfx.convert_tiles(small(kd).px, 4)))
+    return tiles, gfx.convert_tiles(ca.px, 4), gfx.convert_tiles(cb.px, 4), small_data, (ca, cb)
+
+
+# ---------------------------------------------------------------------------
+# particle templates
+# ---------------------------------------------------------------------------
+# origins
+OR_TGT, OR_ABOVE, OR_CASTER, OR_SHOT, OR_DRAIN, OR_FEET, OR_SKY, OR_BURST, OR_RECT = range(9)
+F_ONCE = 1      # play the frames once over the life (else loop by rate)
+F_BLINK = 2     # blink in the last 8 frames
+F_SMALL = 4     # 8x8 sprite (frames step 1 tile, not 2)
+F_FLIPR = 8     # random horizontal flip
+F_BACK = 16     # priority 2 (behind enemies on BG1)
+
+
+class T:
+    """particle template (36 bytes; layout in bt_fx.asm TP_*)"""
+    def __init__(self, name, origin, tile, frames=1, rate=2, life=20, count=1, stagger=0,
+                 vx=0, vy=0, ay=0, rx=0, ry=0, rvx=0, rvy=0, dx=0, dy=0, flags=0, pal=PAL_FXO, size=None):
+        self.__dict__.update(locals())
+        del self.__dict__['self']
+        if size is None:
+            self.size = 0 if flags & F_SMALL else 1
+
+
+def s16(v):
+    return v & 0xFFFF
+
+
+def tmpl_bytes(t, tiles):
+    tile = tiles[t.tile] if isinstance(t.tile, str) else t.tile
+    pri = 0x2000 if t.flags & F_BACK else 0x3000
+    attr = tile | (t.pal << 9) | pri
+    words = [t.origin, t.count, t.stagger, attr, t.size | (t.flags << 8), t.frames, t.rate, t.life,
+             s16(t.vx), s16(t.vy), s16(t.ay), t.rx, t.ry, t.rvx, t.rvy, s16(t.dx), s16(t.dy), 0]
+    return words
+
+
+# velocities are 1/16 px a frame; ay 1/16 px a frame squared
+TEMPLATES = [
+    # generic hits
+    T('hit', OR_TGT, 'IMPACT', 3, 2, 8, ry=4, rx=4, flags=F_ONCE),
+    T('hit2', OR_TGT, 'IMPACT', 3, 2, 8, count=2, stagger=3, rx=10, ry=8, flags=F_ONCE),
+    T('crit', OR_TGT, 'CRIT', 2, 3, 12, flags=F_ONCE),
+    T('critspk', OR_TGT, 'STARS', 2, 2, 20, count=6, vy=-24, ay=3, rvx=28, rvy=10, flags=F_SMALL),
+    T('claw', OR_TGT, 'CLAW', 2, 3, 12, flags=F_ONCE),
+    T('dust', OR_FEET, 'SMOKE', 2, 4, 16, count=3, stagger=2, rx=12, vy=-6, rvx=8, flags=F_ONCE),
+    T('dustbig', OR_RECT, 'SMOKE', 3, 4, 20, count=6, stagger=4, vy=-8, rvx=6, flags=F_ONCE),
+    # light
+    T('glim_spk', OR_TGT, 'STAR', 2, 2, 22, count=5, stagger=2, rx=14, ry=14, vy=-4, flags=F_BLINK),
+    T('glim_up', OR_FEET, 'STARS', 2, 2, 28, count=8, stagger=2, rx=14, vy=-30, rvy=10, flags=F_SMALL | F_BLINK),
+    T('rad_star', OR_SKY, 'STAR', 2, 2, 20, count=4, stagger=3, rx=28, vy=60, rvx=8, flags=F_BLINK),
+    T('starfall', OR_SKY, 'STAR', 2, 1, 24, count=4, stagger=6, rx=24, vx=-20, vy=72, rvx=6, dx=40),
+    T('starhit', OR_TGT, 'IMPACT', 3, 2, 10, count=4, stagger=6, rx=16, ry=12, flags=F_ONCE),
+    T('keeper', OR_TGT, 'GLOW', 2, 3, 30, count=6, stagger=2, rx=16, ry=16, vy=-12, flags=F_BLINK, ),
+    # heal / buff
+    T('heal_up', OR_FEET, 'MOTE', 2, 3, 30, count=7, stagger=3, rx=10, vy=-22, rvx=4, flags=F_SMALL | F_BLINK),
+    T('heal_glow', OR_TGT, 'GLOW', 2, 4, 24, count=2, stagger=6, ry=6, flags=F_ONCE),
+    T('revive', OR_ABOVE, 'STAR', 2, 2, 30, count=6, stagger=3, rx=8, vy=24, flags=F_BLINK),
+    T('buff_up', OR_FEET, 'CHEVRON', 1, 2, 24, count=3, stagger=6, vy=-28, flags=F_BLINK),
+    T('debuff', OR_ABOVE, 'CHEVRON', 1, 2, 24, count=3, stagger=6, vy=28, flags=F_BLINK),
+    # fire
+    T('fireball', OR_SHOT, 'FIREBALL', 2, 2, 14),
+    T('emberfly', OR_SHOT, 'EMBER', 2, 2, 16, count=4, stagger=2, ry=4, flags=F_SMALL),
+    T('fireburst', OR_TGT, 'FLAME', 4, 2, 18, count=4, stagger=2, rx=10, ry=6, vy=-14),
+    T('flamecol', OR_FEET, 'FLAME', 4, 2, 26, count=6, stagger=3, rx=14, dy=-6, vy=-26, rvy=8),
+    T('embers', OR_FEET, 'EMBER', 2, 2, 34, count=8, stagger=3, rx=16, vy=-30, rvx=6, rvy=12, flags=F_SMALL | F_BLINK),
+    T('smokeup', OR_TGT, 'SMOKE', 2, 6, 24, count=2, stagger=8, rx=10, vy=-10, flags=F_ONCE),
+    # frost
+    T('iceshot', OR_SHOT, 'SHARD', 1, 2, 14),
+    T('icehit', OR_TGT, 'CRYSTAL', 3, 3, 14, flags=F_ONCE),
+    T('hail', OR_SKY, 'SHARD', 1, 2, 22, count=6, stagger=3, rx=24, vy=80, rvy=16),
+    T('hailbreak', OR_TGT, 'CRYSTAL', 3, 2, 12, count=4, stagger=4, rx=16, ry=14, flags=F_ONCE),
+    T('flakes', OR_TGT, 'FLAKE', 1, 2, 40, count=8, stagger=2, rx=20, ry=20, vy=6, rvx=8, flags=F_SMALL | F_BLINK),
+    T('breath', OR_CASTER, 'FLAKE', 1, 2, 30, count=10, stagger=2, ry=10, vx=-70, rvy=10, flags=F_SMALL),
+    # storm
+    T('wind', OR_TGT, 'WIND', 1, 2, 18, count=4, stagger=2, rx=8, ry=18, dx=-48, vx=96, rvx=16),
+    T('leaves', OR_TGT, 'STARS', 1, 2, 22, count=5, stagger=2, ry=16, dx=-30, vx=72, vy=-6, rvy=10, flags=F_SMALL),
+    T('bolt0', OR_ABOVE, 'BOLT', 2, 1, 12, dy=-16),
+    T('bolt1', OR_ABOVE, 'BOLT', 2, 1, 12, dy=0),
+    T('bolt2', OR_ABOVE, 'BOLT', 2, 1, 12, dy=16),
+    T('bolt3', OR_ABOVE, 'BOLT', 2, 1, 12, dy=32),
+    T('zap', OR_TGT, 'IMPACT', 3, 2, 10, count=3, stagger=2, rx=12, ry=12, flags=F_ONCE),
+    # water
+    T('bubbles', OR_FEET, 'BUBBLE', 2, 3, 36, count=10, stagger=2, rx=18, vy=-28, rvx=6, rvy=10, flags=F_SMALL | F_BLINK),
+    T('bubshot', OR_SHOT, 'BUBBLE', 2, 3, 16, count=5, stagger=2, ry=6, flags=F_SMALL),
+    T('splash', OR_FEET, 'SPLASH', 2, 4, 16, count=2, stagger=4, rx=10, flags=F_ONCE),
+    T('crest', OR_TGT, 'WAVE', 2, 3, 22, count=2, stagger=6, dx=-56, vx=88, ry=4),
+    T('drops', OR_TGT, 'DROP', 1, 2, 24, count=6, vy=-30, ay=4, rvx=22, rvy=10, flags=F_SMALL),
+    T('whirl', OR_TGT, 'RING', 1, 2, 30, count=3, stagger=8, flags=F_BLINK),
+    # dark
+    T('wisp_in', OR_DRAIN, 'WISP', 2, 3, 20, count=4, stagger=3, rx=8, ry=8),
+    T('wisps', OR_TGT, 'WISP', 2, 3, 24, count=5, stagger=3, rx=18, ry=14, vy=-8, flags=F_BLINK),
+    T('notes', OR_TGT, 'NOTE', 1, 2, 36, count=5, stagger=4, rx=18, ry=6, vy=-14, rvx=8, flags=F_SMALL | F_BLINK),
+    T('zzz', OR_ABOVE, 'ZED', 1, 2, 40, count=3, stagger=8, rx=6, dy=24, vy=-10, vx=6, flags=F_SMALL | F_BLINK),
+    T('ink', OR_TGT, 'WISP', 2, 3, 20, count=4, stagger=2, rx=10, ry=10, flags=F_ONCE),
+    # physical arts
+    T('anchor', OR_ABOVE, 'ANCHOR', 1, 2, 16, vy=60, ay=12, dy=-24, size=2),
+    T('aim', OR_TGT, 'CROSS', 1, 2, 30, flags=F_BLINK),
+    T('muzzle', OR_CASTER, 'MUZZLE', 2, 2, 8, dx=-14, dy=-2, flags=F_ONCE),
+    T('boom', OR_TGT, 'FIREBALL', 2, 2, 14, count=3, stagger=4, rx=14, ry=10, flags=F_ONCE),
+    T('boomsmoke', OR_TGT, 'SMOKE', 3, 4, 20, count=3, stagger=4, rx=14, ry=10, vy=-8, flags=F_ONCE),
+    # boss deaths
+    T('bexplode', OR_RECT, 'FIREBALL', 2, 2, 14, count=1, flags=F_ONCE),
+    T('bspark', OR_RECT, 'IMPACT', 3, 2, 10, count=1, flags=F_ONCE),
+    T('bsmoke', OR_RECT, 'SMOKE', 3, 5, 24, count=1, vy=-10, flags=F_ONCE),
+    T('bflame', OR_RECT, 'FLAME', 4, 2, 24, count=1, vy=-24),
+    T('bshard', OR_RECT, 'SHARD', 2, 2, 30, count=1, vy=-50, ay=6, rvx=40, rvy=20),
+    T('bwisp', OR_RECT, 'WISP', 2, 3, 30, count=1, vy=-20, flags=F_BLINK),
+    T('bbubble', OR_RECT, 'BUBBLE', 2, 3, 30, count=2, vy=-24, flags=F_SMALL | F_BLINK),
+    T('bfeather', OR_RECT, 'STARS', 1, 2, 40, count=2, vx=30, vy=-6, rvx=16, rvy=12, flags=F_SMALL | F_BLINK),
+]
+TMPL = {t.name: t for t in TEMPLATES}
+
+# ---------------------------------------------------------------------------
+# effect scripts
+# ---------------------------------------------------------------------------
+OPS = {   # name: (code, argument kinds: b = byte, w = word, t = template label)
+    'end': (0, ''), 'wait': (1, 'b'), 'sfx': (2, 'b'), 'pose': (3, 'b'),
+    'tint': (4, 'bbbbbb'),        # cgadsub, cgwsel, r, g, b, frames: ramp the fixed colour
+    'untint': (5, 'b'),           # frames: ramp back to 0, then colour math off
+    'spawn': (6, 't'),            # particle template, from each target (or the caster)
+    'win': (7, 'bbbbb'),          # window, shape, p1, p2, p3 (see bt_fx.asm FxOpWin)
+    'winoff': (8, ''),
+    'quake': (9, 'bb'),           # amplitude px, frames
+    'mosaic': (10, 'bb'),         # size 0-15, frames to ramp there
+    'wave': (11, 'bb'),           # amplitude px, frames (BG1 per-line sine)
+    'hitflash': (12, 'b'),        # flash the targets (enemy white / member red) n frames
+    'cycle': (13, 'b'),           # 1 = cycle the fire colours of palette 4, 0 = stop
+    'flash': (14, 'bb'),          # white flash on every layer: strength 0-31, frames
+    'sub': (15, 'w'),             # call a script, returns at its 'end'
+    'objblend': (16, 'b'),        # 1 = effect sprites translucent (half add over BG1+BG2), 0 = off
+    'paltint': (17, 'bbbb'),      # r, g, b, frames: fade the slot's (death) palette toward a colour
+    'shred': (18, 'bb'),          # frames, mode (0 random, 1 top down, 2 bottom up): scanline dissolve of fx_slot
+    'erase': (19, ''),            # remove fx_slot's picture now
+    'rect': (20, 'tbb'),          # template, count, stagger: particles at random points of fx_slot
+    'flashslot': (21, 'b'),       # flash fx_slot white n frames
+    'sink': (22, 'bb'),           # px, frames: BG1 lines of fx_slot slide down (needs the motion hook)
+    'shake': (23, 'b'),           # b_shk on every target (frames)
+}
+# shapes for 'win'
+W_COLUMN, W_BEAM, W_RAYS, W_LETTER, W_IRIS, W_CONE = 1, 2, 3, 4, 5, 6
+# CGADSUB values
+ADD_STAGE = 0x23     # add: BG1 BG2 backdrop
+ADD_ALL = 0x37       # add: BG1 BG2 BG3 OBJ backdrop
+SUB_STAGE = 0xA3     # subtract: BG1 BG2 backdrop
+ADD_BG1 = 0x21
+# CGWSEL: $10 = math only inside the colour window, $00 everywhere
+CW_IN = 0x10
+CW_ALL = 0x00
+
+SFX = {}
+
+
+def S(*ops):
+    return list(ops)
+
+
+# common pieces
+HIT_SMALL = [('hitflash', 8)]
+FX = {}
+FX['none'] = S(('pose', 4), ('sfx', 'MAGIC'), ('wait', 16), ('pose', 0), ('end',))
+FX['glimmer'] = S(
+    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_COLUMN, 14, 0, 0),
+    ('tint', ADD_STAGE, CW_IN, 10, 10, 6, 6), ('spawn', 'glim_up'), ('wait', 10),
+    ('spawn', 'glim_spk'), ('hitflash', 8), ('wait', 10), ('untint', 8), ('wait', 8),
+    ('winoff',), ('pose', 0), ('end',))
+FX['radiance'] = S(
+    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 2, 0, 0),
+    ('tint', ADD_STAGE, CW_IN, 14, 13, 6, 8), ('spawn', 'rad_star'), ('wait', 12),
+    ('flash', 10, 4), ('spawn', 'glim_spk'), ('hitflash', 10), ('wait', 14),
+    ('untint', 10), ('wait', 10), ('winoff',), ('pose', 0), ('end',))
+FX['starfall'] = S(
+    ('pose', 4), ('tint', SUB_STAGE, CW_ALL, 10, 10, 6, 12), ('wait', 10), ('sfx', 'SHIMMER'),
+    ('spawn', 'starfall'), ('wait', 16), ('spawn', 'starhit'), ('sfx', 'STORM'),
+    ('quake', 2, 20), ('hitflash', 16), ('wait', 18), ('flash', 14, 4), ('wait', 6),
+    ('untint', 12), ('wait', 12), ('pose', 0), ('end',))
+FX['keeper'] = S(
+    ('pose', 4), ('sfx', 'SHIMMER'), ('tint', SUB_STAGE, CW_ALL, 8, 8, 4, 10), ('wait', 8),
+    ('win', 1, W_BEAM, 4, 22, 0), ('tint', ADD_STAGE, CW_IN, 16, 14, 4, 6), ('wait', 10),
+    ('sfx', 'FIRE'), ('spawn', 'keeper'), ('wave', 3, 30), ('hitflash', 16), ('quake', 2, 16),
+    ('wait', 16), ('flash', 20, 6), ('wait', 8), ('untint', 10), ('wait', 10), ('winoff',),
+    ('pose', 0), ('end',))
+FX['mend'] = S(
+    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_COLUMN, 12, 0, 0),
+    ('tint', ADD_STAGE, CW_IN, 4, 10, 4, 6), ('spawn', 'heal_up'), ('spawn', 'heal_glow'),
+    ('wait', 22), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
+FX['lighthouse'] = S(
+    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 3, 1, 0),
+    ('tint', ADD_STAGE, CW_IN, 12, 12, 4, 8), ('spawn', 'heal_up'), ('wait', 12),
+    ('spawn', 'heal_glow'), ('wait', 20), ('untint', 10), ('wait', 10), ('winoff',),
+    ('pose', 0), ('end',))
+FX['revive'] = S(
+    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_COLUMN, 10, 0, 0),
+    ('tint', ADD_STAGE, CW_IN, 12, 12, 8, 10), ('spawn', 'revive'), ('wait', 20),
+    ('flash', 8, 4), ('spawn', 'heal_up'), ('wait', 16), ('untint', 8), ('wait', 8), ('winoff',),
+    ('pose', 0), ('end',))
+FX['buff'] = S(
+    ('pose', 4), ('sfx', 'SHIMMER'), ('spawn', 'buff_up'), ('tint', ADD_STAGE, CW_ALL, 4, 4, 1, 6),
+    ('wait', 18), ('untint', 8), ('wait', 8), ('pose', 0), ('end',))
+FX['debuff'] = S(
+    ('pose', 4), ('sfx', 'DARK'), ('spawn', 'debuff'), ('hitflash', 8), ('wait', 22), ('pose', 0), ('end',))
+FX['lull'] = S(
+    ('pose', 4), ('sfx', 'MAGIC'), ('tint', SUB_STAGE, CW_ALL, 4, 4, 0, 10), ('spawn', 'zzz'),
+    ('spawn', 'notes'), ('wait', 30), ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
+FX['smoke'] = S(
+    ('pose', 3), ('sfx', 'THUD'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'boomsmoke'),
+    ('spawn', 'ink'), ('wait', 22), ('pose', 0), ('end',))
+FX['spark'] = S(
+    ('pose', 4), ('sfx', 'FIRE'), ('cycle', 1), ('spawn', 'fireball'), ('spawn', 'emberfly'),
+    ('wait', 14), ('spawn', 'fireburst'), ('hitflash', 8), ('shake', 10), ('wait', 18), ('cycle', 0),
+    ('pose', 0), ('end',))
+FX['blaze'] = S(
+    ('pose', 4), ('sfx', 'FIRE'), ('cycle', 1), ('win', 1, W_COLUMN, 18, 0, 0),
+    ('tint', ADD_STAGE, CW_IN, 12, 4, 0, 8), ('spawn', 'flamecol'), ('spawn', 'embers'),
+    ('wave', 2, 40), ('wait', 12), ('hitflash', 12), ('shake', 12), ('wait', 18),
+    ('spawn', 'smokeup'), ('untint', 10), ('wait', 12), ('winoff',), ('cycle', 0), ('pose', 0), ('end',))
+FX['rime'] = S(
+    ('pose', 4), ('sfx', 'FROST'), ('spawn', 'iceshot'), ('wait', 14), ('spawn', 'icehit'),
+    ('spawn', 'flakes'), ('hitflash', 8), ('shake', 8), ('wait', 18), ('pose', 0), ('end',))
+FX['hailfall'] = S(
+    ('pose', 4), ('sfx', 'FROST'), ('tint', ADD_STAGE, CW_ALL, 4, 8, 12, 10), ('spawn', 'hail'),
+    ('wait', 18), ('spawn', 'hailbreak'), ('hitflash', 12), ('shake', 14), ('quake', 1, 12),
+    ('spawn', 'flakes'), ('wait', 18), ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
+FX['breath'] = S(
+    ('sfx', 'FROST'), ('tint', ADD_STAGE, CW_ALL, 4, 8, 12, 10), ('spawn', 'breath'),
+    ('wait', 20), ('spawn', 'flakes'), ('hitflash', 10), ('wait', 14), ('untint', 10),
+    ('wait', 8), ('end',))
+FX['gust'] = S(
+    ('pose', 4), ('sfx', 'STORM'), ('spawn', 'wind'), ('spawn', 'leaves'), ('wave', 3, 24),
+    ('wait', 14), ('hitflash', 8), ('wait', 14), ('pose', 0), ('end',))
+FX['thunder'] = S(
+    ('pose', 4), ('tint', SUB_STAGE, CW_ALL, 12, 12, 8, 10), ('wait', 10), ('sfx', 'STORM'),
+    ('spawn', 'bolt0'), ('spawn', 'bolt1'), ('spawn', 'bolt2'), ('spawn', 'bolt3'),
+    ('flash', 24, 3), ('wait', 4), ('flash', 16, 3), ('spawn', 'zap'), ('hitflash', 12),
+    ('shake', 16), ('quake', 2, 14), ('wait', 16), ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
+FX['bubble'] = S(
+    ('sfx', 'WATER'), ('spawn', 'bubshot'), ('wait', 16), ('spawn', 'splash'), ('spawn', 'drops'),
+    ('hitflash', 8), ('wait', 14), ('end',))
+FX['tidal'] = S(
+    ('pose', 4), ('sfx', 'WATER'), ('spawn', 'crest'), ('wave', 4, 30),
+    ('tint', ADD_STAGE, CW_ALL, 0, 4, 10, 8), ('wait', 16), ('spawn', 'splash'), ('spawn', 'drops'),
+    ('hitflash', 10), ('shake', 12), ('wait', 18), ('untint', 10), ('wait', 8),
+    ('pose', 0), ('end',))
+FX['maelstrom'] = S(
+    ('pose', 3), ('sfx', 'WATER'), ('tint', ADD_STAGE, CW_ALL, 0, 5, 12, 10),
+    ('spawn', 'whirl'), ('spawn', 'bubbles'), ('wave', 6, 50), ('wait', 20), ('sfx', 'WATER'),
+    ('spawn', 'crest'), ('spawn', 'splash'), ('hitflash', 14), ('shake', 16), ('quake', 1, 16),
+    ('wait', 20), ('spawn', 'drops'), ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
+FX['undertow'] = S(
+    ('pose', 2), ('wait', 6), ('pose', 3), ('sfx', 'WATER'), ('spawn', 'crest'), ('wait', 10),
+    ('spawn', 'hit'), ('spawn', 'splash'), ('spawn', 'drops'), ('hitflash', 8), ('shake', 10),
+    ('wait', 14), ('pose', 0), ('end',))
+FX['dark'] = S(
+    ('pose', 4), ('sfx', 'DARK'), ('tint', SUB_STAGE, CW_ALL, 8, 10, 4, 10), ('spawn', 'wisps'),
+    ('wait', 16), ('hitflash', 10), ('shake', 8), ('wait', 14), ('untint', 10), ('wait', 8),
+    ('pose', 0), ('end',))
+FX['drain'] = S(
+    ('pose', 4), ('sfx', 'DARK'), ('tint', SUB_STAGE, CW_ALL, 8, 10, 4, 8), ('spawn', 'ink'),
+    ('hitflash', 10), ('wait', 6), ('spawn', 'wisp_in'), ('wait', 22), ('untint', 8), ('wait', 8),
+    ('pose', 0), ('end',))
+FX['toll'] = S(
+    ('sfx', 'DARK'), ('tint', SUB_STAGE, CW_ALL, 8, 10, 4, 6), ('wave', 4, 30), ('spawn', 'notes'),
+    ('quake', 2, 20), ('wait', 16), ('hitflash', 10), ('wait', 14), ('untint', 8), ('wait', 8), ('end',))
+FX['gaze'] = S(
+    ('sfx', 'DARK'), ('win', 1, W_CONE, 20, 0, 0), ('tint', SUB_STAGE, 0x20, 14, 14, 10, 14),
+    ('wait', 10), ('spawn', 'wisps'), ('wait', 12), ('hitflash', 12), ('quake', 2, 16), ('wait', 16),
+    ('winoff',), ('untint', 12), ('wait', 10), ('end',))
+FX['glare'] = S(
+    ('sfx', 'SHIMMER'), ('win', 1, W_BEAM, 2, 14, 0), ('tint', ADD_STAGE, CW_IN, 14, 14, 8, 6),
+    ('wait', 12), ('spawn', 'glim_spk'), ('hitflash', 8), ('wait', 12), ('untint', 8), ('wait', 8),
+    ('winoff',), ('end',))
+FX['prism'] = S(
+    ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 12, 10, 14, 8),
+    ('wait', 14), ('flash', 10, 4), ('hitflash', 10), ('wait', 14), ('untint', 10), ('wait', 8),
+    ('winoff',), ('end',))
+FX['flare'] = S(
+    ('sfx', 'SHIMMER'), ('flash', 31, 10), ('wait', 12), ('spawn', 'glim_spk'), ('wait', 16), ('end',))
+FX['flame_e'] = S(
+    ('sfx', 'FIRE'), ('cycle', 1), ('spawn', 'fireball'), ('wait', 14), ('spawn', 'fireburst'),
+    ('hitflash', 8), ('wait', 16), ('cycle', 0), ('end',))
+FX['flamewave'] = S(
+    ('sfx', 'FIRE'), ('cycle', 1), ('tint', ADD_STAGE, CW_ALL, 10, 3, 0, 8), ('spawn', 'flamecol'),
+    ('wait', 16), ('hitflash', 10), ('wait', 14), ('untint', 8), ('wait', 8), ('cycle', 0), ('end',))
+FX['icicle'] = S(
+    ('sfx', 'FROST'), ('spawn', 'iceshot'), ('wait', 14), ('spawn', 'icehit'), ('hitflash', 8),
+    ('wait', 16), ('end',))
+FX['thunderclap'] = S(
+    ('sfx', 'STORM'), ('spawn', 'bolt0'), ('spawn', 'bolt1'), ('spawn', 'bolt2'), ('spawn', 'bolt3'),
+    ('flash', 20, 3), ('wait', 4), ('flash', 12, 3), ('spawn', 'zap'), ('hitflash', 10),
+    ('quake', 2, 12), ('wait', 16), ('end',))
+FX['wind_e'] = S(
+    ('sfx', 'STORM'), ('spawn', 'wind'), ('spawn', 'leaves'), ('wait', 14), ('hitflash', 8),
+    ('wait', 14), ('end',))
+FX['status_e'] = S(
+    ('sfx', 'DARK'), ('spawn', 'ink'), ('hitflash', 6), ('wait', 22), ('end',))
+FX['song_e'] = S(
+    ('sfx', 'DARK'), ('spawn', 'notes'), ('wait', 26), ('end',))
+FX['sleep_e'] = S(
+    ('sfx', 'MAGIC'), ('spawn', 'notes'), ('spawn', 'zzz'), ('wait', 30), ('end',))
+FX['heal_e'] = S(
+    ('sfx', 'SHIMMER'), ('spawn', 'heal_up'), ('spawn', 'heal_glow'), ('wait', 26), ('end',))
+FX['buff_e'] = S(
+    ('sfx', 'SHIMMER'), ('spawn', 'buff_up'), ('wait', 24), ('end',))
+FX['swallow'] = S(
+    ('sfx', 'WATER'), ('spawn', 'bubbles'), ('spawn', 'splash'), ('wait', 24), ('end',))
+# physical arts
+FX['anchor'] = S(
+    ('pose', 2), ('wait', 6), ('pose', 3), ('spawn', 'anchor'), ('wait', 14), ('sfx', 'THUD'),
+    ('quake', 4, 18), ('spawn', 'dust'), ('spawn', 'hit2'), ('hitflash', 10), ('shake', 18),
+    ('wait', 18), ('pose', 0), ('end',))
+FX['aim'] = S(
+    ('pose', 2), ('spawn', 'aim'), ('wait', 22), ('pose', 3), ('sfx', 'THUD'), ('spawn', 'muzzle'),
+    ('wait', 4), ('spawn', 'hit'), ('hitflash', 8), ('shake', 10), ('wait', 14), ('pose', 0), ('end',))
+FX['deadeye'] = S(
+    ('pose', 2), ('win', 1, W_LETTER, 28, 0, 0), ('tint', SUB_STAGE, 0x80, 6, 6, 6, 8),
+    ('spawn', 'aim'), ('wait', 28), ('pose', 3), ('sfx', 'THUD'), ('spawn', 'muzzle'), ('flash', 24, 3),
+    ('wait', 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('hitflash', 14), ('shake', 20), ('quake', 3, 10),
+    ('wait', 18), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
+FX['broadside'] = S(
+    ('pose', 3), ('sfx', 'THUD'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'muzzle'), ('wait', 6),
+    ('cycle', 1), ('spawn', 'boom'), ('sfx', 'FIRE'), ('quake', 3, 20), ('hitflash', 12), ('shake', 16),
+    ('wait', 10), ('spawn', 'boomsmoke'), ('wait', 14), ('cycle', 0), ('pose', 0), ('end',))
+FX['volley'] = S(
+    ('sfx', 'THUD'), ('spawn', 'hit2'), ('hitflash', 8), ('quake', 1, 10), ('wait', 16), ('end',))
+FX['cannon'] = S(
+    ('sfx', 'THUD'), ('cycle', 1), ('spawn', 'boom'), ('spawn', 'boomsmoke'), ('quake', 3, 16),
+    ('hitflash', 10), ('wait', 22), ('cycle', 0), ('end',))
+FX['crush'] = S(
+    ('sfx', 'THUD'), ('spawn', 'hit2'), ('spawn', 'dust'), ('quake', 3, 14), ('hitflash', 10),
+    ('wait', 18), ('end',))
+FX['bite'] = S(
+    ('sfx', 'CLAW'), ('spawn', 'claw'), ('hitflash', 8), ('wait', 18), ('end',))
+FX['sting'] = S(
+    ('sfx', 'CLAW'), ('spawn', 'hit'), ('spawn', 'ink'), ('hitflash', 8), ('wait', 18), ('end',))
+FX['rewind'] = S(
+    ('sfx', 'SHIMMER'), ('mosaic', 6, 10), ('spawn', 'heal_up'), ('wait', 16), ('mosaic', 0, 10),
+    ('wait', 12), ('end',))
+FX['pendulum'] = S(
+    ('sfx', 'THUD'), ('wave', 4, 20), ('spawn', 'hit2'), ('quake', 3, 14), ('hitflash', 10),
+    ('wait', 18), ('end',))
+FX['lastlight'] = S(
+    ('sfx', 'DARK'), ('win', 1, W_CONE, 26, 0, 0), ('tint', SUB_STAGE, 0x20, 20, 20, 16, 20),
+    ('wait', 16), ('spawn', 'wisps'), ('wave', 4, 30), ('wait', 10), ('flash', 20, 4),
+    ('hitflash', 14), ('quake', 3, 20), ('wait', 18), ('winoff',), ('untint', 14), ('wait', 12), ('end',))
+
+ART_FX = {   # party arts
+    'Glimmer': 'glimmer', 'Mend': 'mend', 'Beacon': 'buff', 'Radiance': 'radiance',
+    'Restore': 'revive', 'Lighthouse': 'lighthouse', 'Keeper Flame': 'keeper',
+    'Undertow': 'undertow', 'Brace': 'buff', 'Riptide': 'tidal', 'Anchor Drop': 'anchor',
+    'Maelstrom': 'maelstrom', 'Spark': 'spark', 'Rime': 'rime', 'Gust': 'gust', 'Blaze': 'blaze',
+    'Hailfall': 'hailfall', 'Thunderhead': 'thunder', 'Lull': 'lull', 'Starfall': 'starfall',
+    'Aim': 'aim', 'Rally': 'buff', 'Hamstring': 'debuff', 'Smoke Shot': 'smoke',
+    'Field Dressing': 'mend', 'Broadside': 'broadside', 'Deadeye': 'deadeye',
+}
+ENEMY_FX = {
+    'Pinch': 'bite', 'Peck': 'bite', 'Bubble Jet': 'bubble', 'Sting': 'sting', 'Screech': 'sleep_e',
+    'Ink Spray': 'status_e', 'Toll': 'toll', 'Dirge': 'song_e', 'Drain': 'drain', 'Tidal Rush': 'tidal',
+    'Volley': 'volley', 'Ember Spit': 'flame_e', 'Flame Wave': 'flamewave', 'Frost Breath': 'breath',
+    'Icicle': 'icicle', 'Thunderclap': 'thunderclap', 'Gale': 'wind_e', 'Bog Spit': 'sting',
+    'Glare': 'glare', 'Prism Ray': 'prism', 'Crush': 'crush', 'Cannon': 'cannon', 'Regrow': 'heal_e',
+    'Rally Cry': 'buff_e', 'Gnaw': 'bite', 'Lure': 'sleep_e', 'Abyss Gaze': 'gaze', 'Tick': 'dark',
+    'Rewind': 'rewind', 'Starve Light': 'drain', 'Pendulum': 'pendulum', 'Broadside': 'broadside',
+    'Command': 'buff_e', 'Last Light': 'lastlight', 'Flutter': 'wind_e', 'Beam Sweep': 'glare',
+    'Lens Flare': 'flare', 'Glint': 'glare', 'Swallow': 'swallow',
+}
+
+# ---------------------------------------------------------------------------
+# hit sparks (physical attacks) and boss deaths
+# ---------------------------------------------------------------------------
+FX['hit_mira'] = S(('spawn', 'hit'), ('end',))
+FX['hit_osk'] = S(('spawn', 'hit2'), ('quake', 1, 6), ('end',))
+FX['hit_pell'] = S(('spawn', 'hit'), ('spawn', 'glim_spk'), ('end',))
+FX['hit_tamsin'] = S(('spawn', 'muzzle'), ('wait', 3), ('spawn', 'hit'), ('end',))
+FX['hit_enemy'] = S(('spawn', 'hit'), ('end',))
+FX['hit_beast'] = S(('spawn', 'claw'), ('end',))
+FX['item'] = S(('sfx', 'SHIMMER'), ('spawn', 'heal_up'), ('spawn', 'heal_glow'), ('wait', 24), ('end',))
+FX['boss_intro'] = S(
+    ('win', 1, W_LETTER, 26, 0, 0), ('tint', 0x20, 0x80, 0, 0, 0, 1), ('quake', 3, 30), ('wait', 30),
+    ('end',))
+FX['boss_outro'] = S(('winoff',), ('untint', 1), ('wait', 2), ('end',))
+FX['victory'] = S(('spawn', 'glim_up'), ('wait', 20), ('spawn', 'glim_spk'), ('wait', 20), ('end',))
+FX['crit'] = S(('flash', 18, 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('quake', 2, 8), ('end',))
+
+# boss deaths run with fx_slot = the boss; each ends erased
+def boss_common_end():
+    return [('flash', 31, 1), ('wait', 1), ('erase',), ('flash', 31, 14), ('wait', 16), ('mosaic', 0, 1), ('end',)]
+
+
+FX['bd_generic'] = S(   # machine / soldier: explosions, wave, mosaic, white-out
+    ('flashslot', 40), ('sfx', 'CRIT'),
+    ('rect', 'bspark', 6, 5), ('rect', 'bexplode', 6, 6), ('quake', 2, 60), ('wave', 2, 30),
+    ('wait', 20), ('sfx', 'FIRE'), ('rect', 'bsmoke', 6, 5), ('wait', 20), ('sfx', 'DISSOLVE'),
+    ('mosaic', 12, 30), ('wave', 6, 40), ('tint', ADD_ALL, CW_ALL, 31, 31, 31, 30), ('wait', 30),
+    *boss_common_end())
+FX['bd_sink'] = S(      # crab / toad / isopod: shudders and sinks into sand or water
+    ('flashslot', 30), ('sfx', 'CRIT'), ('rect', 'bspark', 5, 6), ('quake', 2, 30), ('wait', 24),
+    ('sfx', 'DISSOLVE'), ('sink', 64, 50), ('rect', 'dustbig', 1, 0), ('rect', 'bbubble', 8, 5),
+    ('paltint', 4, 4, 8, 40), ('wait', 50), ('shred', 1, 0), ('wait', 2), ('erase',), ('sink', 0, 1),
+    ('wait', 20), ('end',))
+FX['bd_burn'] = S(      # fire: flames climb it, it burns away from the feet up
+    ('flashslot', 24), ('sfx', 'FIRE'), ('cycle', 1), ('rect', 'bflame', 12, 4),
+    ('paltint', 31, 10, 2, 30), ('tint', ADD_STAGE, CW_ALL, 10, 3, 0, 20), ('wait', 30),
+    ('sfx', 'DISSOLVE'), ('shred', 48, 2), ('rect', 'bsmoke', 8, 5), ('rect', 'bflame', 8, 5),
+    ('wait', 50), ('untint', 20), ('cycle', 0), ('wait', 20), ('end',))
+FX['bd_shatter'] = S(   # ice / glass: freezes pale, cracks, bursts into shards
+    ('sfx', 'FROST'), ('paltint', 24, 28, 31, 30), ('flashslot', 30), ('rect', 'bspark', 6, 4),
+    ('wait', 30), ('sfx', 'CRIT'), ('quake', 3, 20), ('wait', 10),
+    ('flash', 31, 2), ('wait', 2), ('erase',), ('sfx', 'FROST'), ('rect', 'bshard', 14, 1),
+    ('rect', 'hailbreak', 6, 2), ('flash', 20, 10), ('wait', 40), ('end',))
+FX['bd_ghost'] = S(     # undead: fades to a pale ghost and unravels upward into wisps
+    ('flashslot', 20), ('sfx', 'DARK'), ('paltint', 20, 22, 31, 30), ('wave', 3, 70),
+    ('rect', 'bwisp', 10, 5), ('wait', 20), ('sfx', 'DISSOLVE'), ('shred', 60, 1),
+    ('tint', SUB_STAGE, CW_ALL, 6, 6, 2, 20), ('wait', 62), ('untint', 20), ('wait', 20), ('end',))
+FX['bd_blown'] = S(     # birds: thrown about, scatters feathers and tears sideways
+    ('flashslot', 24), ('sfx', 'STORM'), ('rect', 'bfeather', 10, 3), ('quake', 2, 24),
+    ('wave', 4, 60), ('wait', 24), ('sfx', 'DISSOLVE'), ('wave', 12, 40), ('shred', 40, 0),
+    ('rect', 'bfeather', 10, 3), ('wait', 44), ('end',))
+
+DEATH_STYLE = {'generic': 'bd_generic', 'sink': 'bd_sink', 'burn': 'bd_burn', 'shatter': 'bd_shatter',
+               'ghost': 'bd_ghost', 'blown': 'bd_blown'}
+BOSS_DEATH = {   # enemy name -> style (bosses not listed: generic)
+    'Hermit King': 'sink', 'Bilge Queen': 'sink', 'Bellwraith': 'ghost', 'Index Engine': 'generic',
+    'Commodore Vash': 'generic', 'Cinder Matron': 'burn', 'The Hoarfrost': 'shatter',
+    'Tempest Roc': 'blown', 'Mire Mother': 'sink', 'The Prime Lens': 'shatter', 'The Warden': 'shatter',
+    'Proctor-General': 'ghost', 'Admiral Corvane': 'generic', 'Captain Orme': 'generic',
+    'Kestrel Bosun': 'generic',
+}
+STYLE_IDS = list(DEATH_STYLE)
+
+
+def assemble_script(name, ops, tiles):
+    out = [f'Fx_{name}:']
+    for op in ops:
+        code, kinds = OPS[op[0]]
+        args = op[1:]
+        assert len(args) == len(kinds), (name, op)
+        b = [str(code)]
+        for k, v in zip(kinds, args):
+            if k == 'b':
+                if isinstance(v, str):
+                    v = f'SFX_{v}'
+                b.append(str(v))
+            elif k == 'w':
+                b = None
+                out.append(f' .db {code}\n .dw Fx_{v} & $FFFF')
+                break
+            elif k == 't':
+                b.append(f'<Tp_{v}')
+                b.append(f'>Tp_{v}')
+                assert v in TMPL, v
+        if b is not None:
+            out.append(' .db ' + ', '.join(b))
+    return out
+
+
+def main():
+    import gamedata as G
+    import enemies as EN
+    random.seed(7)
+    os.makedirs(OUT, exist_ok=True)
+    tiles, ra, rb, small_data, canv = build_tiles()
+    open(os.path.join(OUT, 'battle_fx_a.chr'), 'wb').write(ra)
+    open(os.path.join(OUT, 'battle_fx_b.chr'), 'wb').write(rb)
+    L = ['; generated by tools/art/battle_fx.py']
+    for name, t in sorted(tiles.items()):
+        L.append(f'FXT_{name} = {t}')
+    L.append('FxPal:')
+    L.append(' .dw ' + ', '.join(f'${gfx.palette_bytes([hexcol(c)])[0] | (gfx.palette_bytes([hexcol(c)])[1] << 8):04X}' for c in PAL))
+    # fire colours to cycle (indices 2, 3, 5, 6)
+    L.append('FxSmall:')     # tile, 32 bytes
+    for t, data in small_data:
+        L.append(f' .dw {t}')
+        L.append(' .db ' + ', '.join(str(x) for x in data))
+    L.append(' .dw $FFFF')
+    L.append('FxSin:')       # 256 signed bytes, one turn
+    sv = [int(round(127 * math.sin(i / 256 * 2 * math.pi))) & 255 for i in range(256)]
+    for i in range(0, 256, 16):
+        L.append(' .db ' + ', '.join(str(x) for x in sv[i:i + 16]))
+    L.append('FxCirc:')      # 64 * sqrt(1 - (i/64)^2), i = 0..64
+    L.append(' .db ' + ', '.join(str(int(round(64 * math.sqrt(max(0, 1 - (i / 64) ** 2))))) for i in range(65)))
+    L.append('FxChrA:\n .incbin "gfx/battle_fx_a.chr"\nFxChrAEnd:')
+    L.append('FxChrB:\n .incbin "gfx/battle_fx_b.chr"\nFxChrBEnd:')
+    rnd = random.Random(3)
+    perm = list(range(256)); rnd.shuffle(perm)
+    L.append('FxHash:')
+    for i in range(0, 256, 16):
+        L.append(' .db ' + ', '.join(str(x) for x in perm[i:i + 16]))
+    for t in TEMPLATES:
+        L.append(f'Tp_{t.name}:')
+        L.append(' .dw ' + ', '.join(f'${w:04X}' for w in tmpl_bytes(t, tiles)))
+    for name, ops in FX.items():
+        L += assemble_script(name, ops, tiles)
+    L.append('ArtFxTable:')
+    for a in G.ARTS:
+        L.append(f' .dw Fx_{ART_FX.get(a[0], "none")} & $FFFF')
+    for a in EN.ENEMY_ARTS:
+        L.append(f' .dw Fx_{ENEMY_FX.get(a[0], "none")} & $FFFF')
+    L.append('HitFxTable:')   # party member 0-3, enemy, beast, crit
+    for k in ('hit_mira', 'hit_osk', 'hit_pell', 'hit_tamsin', 'hit_enemy', 'hit_beast', 'crit', 'item',
+              'boss_intro', 'boss_outro', 'victory'):
+        L.append(f' .dw Fx_{k} & $FFFF')
+    L.append('DeathFxTable:')
+    for s in STYLE_IDS:
+        L.append(f' .dw Fx_{DEATH_STYLE[s]} & $FFFF')
+    L.append('EnemyDeathTable:')
+    vals = []
+    for e in EN.ENEMIES:
+        vals.append(STYLE_IDS.index(BOSS_DEATH.get(e['name'], 'generic')))
+    L.append(' .db ' + ', '.join(map(str, vals)))
+    open(os.path.join(OUT, 'battle_fx.asm'), 'w').write('\n'.join(L) + '\n')
+    # preview
+    try:
+        pal = [hexcol(c) for c in PAL]
+        ca, cb = canv
+        im = Canvas(128, 96)
+        im.blit(ca, 0, 0); im.blit(cb, 0, 16)
+        im.to_image(pal, 4).save(os.path.join(OUT, '..', 'battle_fx_preview.png'))
+    except Exception as ex:   # preview only
+        print('battle_fx preview:', ex)
+    print(f'battle fx: {len(TEMPLATES)} templates, {len(FX)} scripts, {len(ra) // 32 + len(rb) // 32 + len(small_data)} tiles')
+
+
+if __name__ == '__main__':
+    main()

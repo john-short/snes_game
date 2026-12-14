@@ -14,6 +14,7 @@ StartBattle:
  sta bt_form
  jsr BtTransition
  jsr BtInit
+ jsl FxInit
  pla
  and #$8000
  sta bt_canlose          ; (battle RAM was cleared by BtInit)
@@ -32,6 +33,7 @@ StartBattle:
  jsl FadeIn
  jsr BtLoop
  jsl FadeOut
+ jsl FxOff
  jsr BdOff
  stz m7_on
  jsr BtWriteBack
@@ -123,7 +125,7 @@ BtInit:
  lda #$80
  sta INIDISP
  sta inidisp_shadow
- lda #$F0
+ lda #$10
  sta hdmaen_shadow       ; window gradient on
  lda #$09
  sta BGMODE
@@ -861,6 +863,7 @@ BtLoadObj:
  sta t0
  lda #128 + PAL_FX * 16
  jsl PaletteLoad
+ jsl FxLoadGfx
  LPTR BattleHurtPal, ptr0
  lda #32
  sta t0

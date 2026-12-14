@@ -10,6 +10,7 @@ BtFrame:
  phy
  inc bt_frame
  jsr BtUpdateEnemyPals
+ jsl FxTick
  jsr BtDrawSprites
  jsl WaitFrame
  ply
@@ -108,6 +109,7 @@ BtDrawSprites:
 @nomark:
  jsr BtDrawPopups
  jsr BtDrawFx
+ jsl FxDraw
  ; party, front row (last slot) first so it overlaps the row behind
  ldx #NB_PARTY*2-2
 -
@@ -749,10 +751,19 @@ BtUpdateEnemyPals:
  beq @noflash_fade
  dec b_fade,x
  bne +
- jsr BtEraseEnemy
+ jsr BtEraseEnemy        ; the dissolve is over: clear its tiles
+ stz b_fdur,x
  bra @next
 +
- ; death: white flash (t 32-25), then darken while rows vanish from the top
+ lda b_fmode,x           ; a boss death script runs its own dissolve
+ and #FM_BOSS
+ beq +
+ jmp @noflash_fade
++
+ ; death: white flash (t 32-25), then the picture dissolves line by line from
+ ; the feet up (bt_fx.asm FxShredLines, HDMA ch6 windows masking BG1) while a
+ ; dust puff rises; the colours stay (it used to darken to black while whole
+ ; tile rows vanished from the top, leaving a black strip: review r1)
  lda b_fade,x
  cmp #25
  bcc +
@@ -765,24 +776,27 @@ BtUpdateEnemyPals:
  jsr BtWhitenEnemyPal
  bra @next
 +
- eor #$FFFF
- sec
- adc #24                 ; 24 - t (0..23)
- sta t5
- jsr BtFadeEnemyPal
- lda b_fade,x
- and #$0003
- bne @next
+ cmp #24
+ bne +
  lda #24
- sec
- sbc b_fade,x
+ sta b_fdur,x
+ lda #2                  ; bottom up
+ sta b_fmode,x
+ jsl FxDust
+ lda b_fade,x
++
+ ; fade the white back to a pale ghost of itself
  lsr a
- lsr a                   ; row (0..5)
- jsr BtEraseEnemyRow
+ clc
+ adc #4
+ sta t5
+ jsr BtWhitenEnemyPal
  bra @next
 @noflash_fade:
  lda b_flash,x
- beq @next
+ bne +
+ jmp @next
++
  dec b_flash,x
  beq @restore
  and #$0004
@@ -989,6 +1003,123 @@ BtEraseEnemy:
  plx
  rts
 
+; jsl entries for bt_fx.asm
+BtEraseEnemyL:
+ php
+ AI16
+ jsr BtEraseEnemy
+ plp
+ rtl
+
+; Enemy X's palette moved t5/32 of the way to colour t6 (BGR555), per component.
+BtLerpEnemyPalL:
+ php
+ AI16
+ phx
+ phy
+ jsr BtEnemyPalPtr
+ sty t7
+ ldy #2
+@c:
+ lda [ptr0],y
+ sta t4                  ; source colour
+ stz t3                  ; result
+ sty t2
+ ldx #0                  ; shift 0, 5, 10
+-
+ jsr @comp
+ inx
+ inx
+ inx
+ inx
+ inx
+ cpx #15
+ bne -
+ phy
+ tya
+ clc
+ adc t7
+ tax
+ lda t3
+ sta pal_buf,x
+ ply
+ iny
+ iny
+ cpy #32
+ bne @c
+ A8
+ lda #1
+ sta pal_dirty
+ A16
+ ply
+ plx
+ plp
+ rtl
+; component at shift X: t3 |= (cur + (tgt - cur) * t5 / 32) << X
+@comp:
+ phx
+ lda t4
+ jsr @down
+ sta t1                  ; cur 0-31
+ lda t6
+ jsr @down
+ sec
+ sbc t1                  ; tgt - cur
+ php
+ bcs +
+ eor #$FFFF
+ inc a
++
+ sta t0
+ lda #0
+ ldy t5
+ beq ++
+-
+ clc
+ adc t0
+ dey
+ bne -
+++
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ plp
+ bcs +
+ eor #$FFFF
+ inc a
++
+ clc
+ adc t1
+ and #$001F
+ plx
+ phx
+ cpx #0
+ beq +
+-
+ asl a
+ dex
+ bne -
++
+ ora t3
+ sta t3
+ plx
+ ldy t2                  ; (restore Y: the colour offset)
+ rts
+@down:                    ; A >> X, & 31
+ cpx #0
+ beq +
+ phx
+-
+ lsr a
+ dex
+ bne -
+ plx
++
+ and #$001F
+ rts
+
 ; Erase tilemap row A of enemy X (its own palette entries only).
 BtEraseEnemyRow:
  .ai16
@@ -1034,11 +1165,23 @@ BtEraseEnemyRow:
  plx
  rts
 
-; Start the death fade of enemy X.
+; Start the death of enemy X: a boss waits for its own sequence (BtActionEnd
+; runs it once the action is over); others flash and dissolve.
 BtKillEnemy:
  .ai16
+ lda b_flags,x
+ and #BF_BOSS
+ beq +
+ lda m7_on               ; the Argus topples in Mode 7 (BtM7Kill) instead
+ bne +
+ lda #FM_PEND
+ sta b_fmode,x
+ stz b_flash,x
+ rts
++
  lda #32
  sta b_fade,x
+ stz b_fmode,x
  stz b_flash,x
  jsr BtM7Kill
  lda #SFX_DISSOLVE
