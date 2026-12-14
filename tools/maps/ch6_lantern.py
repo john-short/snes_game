@@ -190,11 +190,29 @@ def fits(rows, run):
     return hi - lo <= 252
 
 
+def check_puzzle(data, room):
+    """Exactly one mirror state lights every receiver, and (from three mirrors on)
+    it is not 'turn every mirror once': some mirror must stay as it was found."""
+    pz = data[room + ':puzzle']
+    names = sorted(pz['mirrors'])
+    want = set(pz['receivers'])
+    good = []
+    for i in range(1 << len(names)):
+        setting = {m: pz['mirrors'][m][2] ^ ((i >> k) & 1) for k, m in enumerate(names)}
+        if trace(data, room, setting)[1] >= want:
+            good.append(i)
+    if len(good) != 1:
+        raise SystemExit(f'{room}: {len(good)} mirror states light every receiver (need exactly one)')
+    if len(names) >= 3 and good[0] == (1 << len(names)) - 1:
+        raise SystemExit(f'{room}: solved by turning every mirror once; leave a decoy at its right setting')
+
+
 def beam_sets():
     """{map const: (mirror flag consts, [entries per state])} for tools/art/shafts.py."""
     data = load()
     out = {}
     for room in FLOORS:
+        check_puzzle(data, room)
         pz = data[room + ':puzzle']
         names = sorted(pz['mirrors'])
         states = []
@@ -349,6 +367,7 @@ def lantern():
     m.warp(15, 10, 'lantern_3', 15, 26, 'up')
     m.npc(12, 16, 'proctor', 'down', 'still', 'l6_proctor2', 'if L6_PROCTOR_UP')
     m.chest(27, 13, 'tide_draught', 3)
+    m.npc(18, 28, 'lantern', 'down', 'still', 'l6_shrine')            # review r1: a rest before the Prism Hall's fights
     m.init = 'l6_f2_init'
     m.write()
 
@@ -369,20 +388,20 @@ def lantern():
     m = room_map('lantern_4', 10)
     m.warp(13, 29, 'lantern_3', 16, 11, 'down')
     m.warp(14, 29, 'lantern_3', 17, 11, 'down')
-    m.warp(9, 10, 'lantern_top', 9, 20, 'up')
-    m.warp(10, 10, 'lantern_top', 10, 20, 'up')
+    m.warp(9, 10, 'lantern_top', 9, 28, 'up')
+    m.warp(10, 10, 'lantern_top', 10, 28, 'up')
     m.npc(12, 27, 'lantern', 'down', 'still', 'l6_shrine')
     m.chest(24, 26, 'oil_cask', 3)
     m.init = 'l6_f4_init'
     m.write()
 
     # ---- the lantern room ----
-    m = room_map('lantern_top', 20, encounters='lantern_quiet')
-    m.warp(9, 21, 'lantern_4', 9, 11, 'down')
-    m.warp(10, 21, 'lantern_4', 10, 11, 'down')
-    m.npc(8, 17, 'solenne', 'up', 'still', 'l6_solenne_top', 'if L6_SOLENNE_UP')
+    m = room_map('lantern_top', 16, encounters='lantern_quiet')     # rows 0-8 hidden: the lit lens
+    m.warp(9, 29, 'lantern_4', 9, 11, 'down')
+    m.warp(10, 29, 'lantern_4', 10, 11, 'down')
+    m.npc(8, 25, 'solenne', 'up', 'still', 'l6_solenne_top', 'if L6_SOLENNE_UP')
     for x in (9, 10):
-        m.trigger(x, 17, 'l6_top', 'unless VEIL_LIT')
+        m.trigger(x, 25, 'l6_top', 'unless VEIL_LIT')
     m.init = 'l6_top_init'
     m.write()
 

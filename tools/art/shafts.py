@@ -62,7 +62,7 @@ BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 4,
           # Ch5 night maps (palettes baked dark): light.asm @bpool adds NPOOL_R/G + this
           'MAP_FORT_GATE': 1, 'MAP_FORT_SEAGATE': 1, 'MAP_SHOALS': 1,
           # the Veil Lantern's light beams (tools/maps/ch6_lantern.py): bright on pale marble
-          'MAP_LANTERN_1': 5, 'MAP_LANTERN_2': 5, 'MAP_LANTERN_3': 5, 'MAP_LANTERN_4': 5}
+          'MAP_LANTERN_1': 3, 'MAP_LANTERN_2': 3, 'MAP_LANTERN_3': 3, 'MAP_LANTERN_4': 3}
 
 # map: list of (x, y, window, rows); x = the top centre in map pixels
 SHAFTS = {

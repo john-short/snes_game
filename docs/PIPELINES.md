@@ -198,6 +198,8 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    mirror state on the cell grid (mirrors `/` and `\`, prisms split both ways, blocks stop it), turns the 3 px
    half-width segments into (l, r) rows (at most two spans per 2-px row: window 1 then 2) and emits `BeamMaps`.
    A puzzle state that needs three spans on one row is a build error: move a block or a mirror.
+   `check_puzzle` also fails the build unless exactly one mirror state lights every receiver and (from three mirrors)
+   the answer leaves some mirror as found: set a decoy's default to its right setting.
 Paths: `Map.curve(pts, t, width)` paints a Catmull-Rom curve instead of `path()`'s right angles.
 When one tileset runs out of tiles, give a map its own tileset from the same builder (one more `TILESETS` entry) rather
 than cutting the art: that is per-map tile streaming at no engine cost.
