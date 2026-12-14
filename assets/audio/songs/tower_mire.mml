@@ -22,7 +22,7 @@
 #def GE < e- b- > e- g e- < b- >
 #def GA < a- > e- a- > c < a- e-
 #ch 1
-@flute v80 p9 o5 l8 E1 V36,7,32 k1
+@flute v80 p9 o5 l8 E1 V22,6,32 k1
 r2. r2.
 L
 {TA}

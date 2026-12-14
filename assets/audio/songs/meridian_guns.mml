@@ -18,7 +18,7 @@
 #def LB k-5{BS} k-3{BS} k-1{BS} k-6{BS} k-5{BS} k-3{BS} k-6{BS} k-6{BS}
 #def GUN c4. c8 r2
 #ch 1
-@brass v82 p9 l4 q5 E1 V20,7,40
+@brass v82 p9 l4 q8 E1
 r1 r1
 L
 {RA}

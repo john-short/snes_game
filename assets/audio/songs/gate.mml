@@ -20,7 +20,7 @@
 #def HCM o4 c+ g+ o5 c+ e c+ o4 g+
 #ch 1
 ; the oboe: A twice, then rests under the horn
-@reed v84 p9 l4 E1 V30,7,40
+@reed v84 p9 l4 E1 V24,6,40
 r2. r2.
 L
 o4 f+4 a4 o5 c+4 | d2 c+4 | o4 b4 a4 g+4 | a2. |

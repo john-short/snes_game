@@ -94,7 +94,7 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
 Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset
 (0 flat, 1 soft, 2 hall, 3 deep), +5 echo volume R, +6..+21 eight word channel pointers (0 = unused), +22 mask of
 voices SFX may borrow, +23 0. Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to
-their slot: field songs to ARAM `$C800` (at most 2 KB), `#slot battle` songs to `$D000` (at most 2 KB).
+their slot: field songs to ARAM `$D000` (at most 2 KB), `#slot battle` songs to `$D800` (at most 2 KB).
 In `SongTable` (3-byte pointer + length) bit 15 of the length marks a slot B song.
 Notes are `$01-$7F` duration then pitch; `$E1` ties the previous note on. Commands from `$E2`: inst, vol, pan, tempo,
 loop start/end, jump `$E8`, call, return, vibrato `$EB depth rate delay`, vib off, transpose, quant, echo, echo params,
@@ -120,3 +120,11 @@ the sample's looped tail fades under the ADSR sustain rate). SFX pointer table a
   cells (cell word, char, terrain) ordered deepest first. The Sump's step 1 itself is flagged `IA_DONE`, step 2
   `MIRE_LIT`.
 - `WorldHdma`: 6 bytes per heading (bank, M7A/B table address, M7C/D table address, pad).
+
+### Key zones (multi-sampled instruments)
+
+`mml.ZONES` maps an instrument name to recorded zones: `'flute': [('flute_lo', 63), ('flute', 72), ('flute_hi', None)]`
+(highest MML note o*12+n each zone plays, before `k`; the last takes the rest). A song writes `@flute`; the compiler
+emits `$E2 zone` before a note only when the zone changes, and again after `[`, `]` and `L` (the state there depends on
+the pass). Zone instruments with no synth counterpart are appended to the bank after the synth instruments
+(recorded.EXTRA), so instrument numbers never shift.

@@ -743,6 +743,17 @@ Fix order steps 1-6 done (re-review requested):
   L6_SIEGE, from l6_veil_init; `music veil` after the landing party) and `flood` (abbey court, cloister and nave
   inits while IA_RACE; `music abbey` once safe in the chancel). `music boss` before the Cinder Matron, the Tempest
   Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`).
+- Flute fix (Dec 14; the owner heard the flute as "a drunk violin": a very rapid attack and a vibrato far too fast).
+  Causes, measured in the emulator by the new tools/audio/sustain.py: every held wind and bowed note looped 66-100 ms of
+  its recording, and what the loop caught of the player's swell came back every pass, a 2-3 dB tremolo at the loop
+  rate (5-24 Hz, faster up the range); the flute recording had the player's vibrato in it and the songs stacked
+  V30-47 (+-13-20 c at 5.5 Hz, from the first instant) on top; the flute spoke in 6 ms (ADSR attack 14). Fixes:
+  recorded.level_loop flattens every loop round the seam (tremolo 2.9 -> 0.2-0.9 dB on flute, oboe, horn, trumpet,
+  violin); the flute is three non-vibrato VSCO 2 CE recordings (sounding C5, A5, E6) as compile-time key zones
+  (mml.ZONES: a song writes @flute and each note plays the nearest recording) with a 96 ms attack; oboe and horn
+  attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
+  V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
+  most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
 - Story/music review r1 audio (milestones/story-music-r1): a game-wide loudness plan. Every song has a band in
   tools/audio/loudness.py (quiet rooms -19.5, field -17.25, set pieces -16.75, title -16, random battle -14.75,
   bosses and guardians -14 LUFS, integrated BS.1770 over 90 s) and a `#gain` dB line set from `song_report.py

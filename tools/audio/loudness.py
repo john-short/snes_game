@@ -47,7 +47,7 @@ GROUP = {
     'flood': 'scene', 'keeper': 'scene', 'corvane': 'scene', 'siege': 'scene', 'tamsin': 'scene',
     'tidal': 'scene', 'osk': 'scene', 'relit': 'scene',
 }
-SKIP = {'sfxdemo', 'none', 'test', 'victory', 'gameover', 'tuning', 'vibrato', 'audition'}   # jingles and tool songs
+SKIP = {'sfxdemo', 'none', 'test', 'victory', 'gameover', 'tuning', 'vibrato', 'audition', 'sustain'}   # jingles and tool songs
 
 
 def band(name):

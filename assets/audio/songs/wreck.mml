@@ -5,7 +5,7 @@
 ; shanty slowed into C minor, like a crew's ghost (8 bars), then the timbers
 ; creak back with the pad lower (8 bars). ~116 s loop.
 #tempo 66
-#echo 5 60 40 -24 1
+#echo 4 60 40 -24 1
 #ch 1
 @cello q8 v56 p7 o2 l1 E1
 c c
@@ -39,7 +39,7 @@ c c d+ d+ c c < b b > c c d d c c < b > c
 c < b > c c c c c < b >
 c c d+ c c c < b b >
 #ch 6
-@reed v56 p13 o4 l4 E1 V26,7,32
+@reed v56 p13 o4 l4 E1 V24,6,32
 r1 r1
 L
 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1

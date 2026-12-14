@@ -89,6 +89,16 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | hoarfrost | B-flat minor | 4/4 (3+3+2) | music box (the Keeper's head in minor); fiddle in B (major) | the Hoarfrost, Mira alone at the Rime Light (battle slot) |
 | siege | D minor | 3/4 march | brass (the Veil waltz's head); reed in B | the Veil under the frigate's guns (L6_SIEGE) |
 | flood | E minor | 4/4, bass climbing a step a bar | fiddle (second pass an octave up), harp in sixteenths | Interlude A: the flooding court, cloister and nave |
+| gate | F-sharp minor | 3/4 | oboe; violin double in A2; horn in B | Ch7: the Seabed Gate stair, causeway and sluice |
+| meridian | G minor | 4/4 march | trumpet low with a violin above; horn in C | Ch7: the Meridian's decks |
+| meridian_guns | B minor | 4/4, kick + timpani on 1 and the and-of-2 | trumpet riff; horn line in B (battle slot) | Ch7: the Meridian's guns (showcase #10) |
+| corvane_duel | E minor | 4/4 | trumpet on Corvane's hymn; violin and choir in B (battle slot) | Ch7: the quarterdeck duel |
+| clock | A minor | 4/4 tick (pizz 1 and 3, woodblock 2 and 4) | organ chords, oboe in B; the Warden's motif (falling fourths) in the cello | Ch8: the Deep Clock's maps |
+| regulator | A minor | 4/4 | trumpet stamping the falling-fourths motif; horn in B (battle slot) | Ch8: the Regulator |
+| warden | E minor | 3/4, 160 | trumpet: the Keeper's Song inverted; violin and choir in B (battle slot) | Ch8: the Warden, phases 1-2 |
+| keeper_v1..v4 | B-flat major | 3/4, 72 | music box on the Keeper's Song, a layer per verse (strings, choir, band) (battle slot) | Ch8: the Warden, phase 3 (Sing switches to the next) |
+| ending | D major | 3/4, 80 | horn, then violin with the band | Ch8: the flood and the Brindle morning |
+| credits | F, A, F minor, A-flat, B-flat | medley | flute, violin, accordion, horn, then the band | the credits |
 
 Gaps to fill with Chapters 7-8: Chapter 6 used A major, F dorian, A-flat, F-sharp
 minor, E major, F minor, C-sharp minor and B-flat minor, and gave the fiddle (yacht,

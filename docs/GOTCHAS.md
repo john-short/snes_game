@@ -146,8 +146,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
-- Song slots are 2 KB each (field `$C800`, battle `$D000`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
-  room; the biggest song is ~1.5 KB); the echo buffer is `$D800-$FFFF`, so echo delay is at most 5 (mml.py enforces
+- Song slots are 2 KB each (field `$D000`, battle `$D800`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
+  room; the biggest song is ~1.5 KB); the echo buffer is `$E000-$FFFF`, so echo delay is at most 4 (mml.py enforces
   both). If a Ch5-8 song outgrows 2 KB, shorten it or trade sample space back. The SPC image is over 32 KB: it spans ROM banks `$A0-$A1`, songs start at `$A2`.
 - The driver's ARAM constants live in three places: `driver.asm`, `soundbank.py` (SAMPLE_LIMIT) and `mml.py`
   (SONG_BASES, SONG_MAX, MAX_EDL). Change all of them.
@@ -205,7 +205,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   inharmonic (timpani's heard pitch is its principal mode: set FIXED_F0). Check `python3 tools/audio/recorded.py`
   after changing a sample: a wrong octave puts the native note far from where songs play it, and a recording
   played 2+ octaves from its pitch sounds wrong (slowed attack and vibrato). Pick the source note near the middle
-  of the part's range. ARAM sample space ends at `$C800`: a bigger sample means a lower storage rate
+  of the part's range. ARAM sample space ends at `$D000`: a bigger sample means a lower storage rate
   (raise k) or a shorter attack elsewhere.
 - Colour math only touches OBJ palettes 4-7. Field sprite slots are mapped n XOR 4 (SprPalSlot) so the leader is shaded
   by cloud shadows and darkness; any new code that writes field OBJ palettes must use the same mapping.
@@ -422,4 +422,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   status box) must map its cells again after each redraw (`BtDrawNames` does it without `VwfOpen`'s wait).
 - `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
 - `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
-
+- A short loop of a recorded note (66-140 ms) repeats any level change it caught as a tremolo at the loop rate, which
+  rises with pitch (the flute at E5 wobbled at 11 Hz: "a drunk violin"). recorded.level_loop flattens the loop round
+  its seam; `sustain.py` catches it in the emulator. A loop-flutter number from the samples alone is not enough.
+- Use non-vibrato recordings (VSCO `susNV`, `sus`) for leads: the songs' `V` adds the vibrato, and a recorded one
+  played higher runs faster. VSCO names flute notes an octave low (`susNV_A4` sounds A5).
+- An audio-only rebuild must assemble `src/audio/driver.asm` before `soundbank.py` when the driver changed (the SPC
+  image embeds build/audio/driver.bin): after moving the song slots, a stale driver played every song silent.
+- ARAM is full to within ~150 bytes of `$D000`. A new sample means a lower storage rate, a shorter attack or loop,
+  or dropping an instrument.
