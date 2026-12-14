@@ -77,8 +77,10 @@ script h8_battle_text
   # -- phase 1 opening
   text "Orla: Each of you. I know what each of you does. I've watched you all the way down."
   # -- an arm breaks (one line per arm; any order)
-  text "Orla: That was the arm that kept the Gale."
-  text "Orla: That was the arm that kept the reefs."
+  text "Orla: The brass one. That one wound the springs. I made it myself."
+  text "Orla: The frost one. It kept the cold out of the gears for a thousand winters."
+  text "Orla: The iron one. Nobody was ever meant to get past the iron one."
+  text "Orla: Not the glass one. That one held the light. That one was mine."
   # -- phase 1 -> 2: the floor becomes the face (Mode 7)
   text "Orla: I kept it. I kept all of it. Why is it never enough?"
   text "The clock face under their feet begins to turn."
@@ -188,12 +190,8 @@ script e8_chair
   move player up
   text "Mira sits down in the keeper's chair."
   text "It's an ordinary chair. It's worn pale on the arms where a thousand years of hands have held on. She puts her hands where theirs were."
-  text "Then she sings. All of it. The whole song, start to finish, the way nobody on the Lantern Sea has sung it for a hundred years."
   music keeper
-  text "\"Wake, little lamp, and look about; the night came in, the tide went out. Go round, go round for everyone, and I'll be here when day is done.\""
-  text "\"Hold fast the light, and let it go; the sea comes home to those who know.\""
-  text "\"Give the lamp what light you keep; it burns the longer while you sleep. And should you wake, then wake and go; and should you not, the sea will know.\""
-  text "\"When the lamp burns low and the night is long, be the light yourself, and keep the song; and the sea will keep you while you're gone.\""
+  text "Then she sings it once more, quietly, for the Clock this time and not against it: all of it, start to finish, the way nobody on the Lantern Sea has sung it for a hundred years."
   sfx tick
   text "Tick."
   sfx tick
@@ -215,8 +213,7 @@ script e8_night
   text "Hundreds of them. Thousands. Every light the Warden held and couldn't let go of, going home. They go up the chain past her like sparks up a chimney, and out over the sea, and up into the dark over the outer reefs, and stay there."
   text "One of them goes past very close."
   text "It's warm. It smells of lamp oil and woodsmoke. It doesn't stop. It doesn't need to."
-  text "(So everybody gets a turn.)"
-  text "And last of all, slowly, carrying a lamp, a light that's been down there longest of anyone. It goes up past her, and out over the sea, and finds a place low in the east, beside the others, and is very faint."
+  text "And last of all, as the sky over the outer reefs begins to grey, a light that's been down there longest of anyone. It stops first, to set a lamp back on its stand, trimmed, the way it promised. Then it goes up past her, and out over the sea, and finds a place low in the east, beside the others, and is very faint."
   # NEW: the Mode 7 world-map flood (CH8_ENDING.md 12.6)
   worldflood
   text "Under the Lantern Sea, the Deep Clock turns, and the tide turns with it."
@@ -253,8 +250,7 @@ script e8_morning
   text "Hob looks at her for a long time, the way he looked at her in the oubliette, as if he's checking she's all there."
   text "Hob: You were the light for a night. Like the old keepers. Like the rite. Your mother said they used to do that, the old keepers, once in a long winter. I thought it was a story."
   text "Mira: It isn't a story. It's a rite. And somebody'll have to go down again, some winter. It doesn't have to be me every time. That's the point. It goes round."
-  text "Hob: So everybody gets a turn."
-  text "Mira: So everybody gets a turn."
+  text "Hob just looks at her, for a long moment, and doesn't say anything at all."
   text "He bends, carefully, and picks up his stick, and puts it across his knees. He doesn't get up."
   text "Hob: It's yours. The lamp. I'm not giving it to you. It was always going to be yours. I was only keeping it warm."
   text "Mira: You'll still have to help. Your knees are terrible, but your hands are good."
@@ -307,8 +303,8 @@ script e8_ep_gallow
   text "Durrow: Tonics! Durrow's own! Fair price! I said fair, didn't I? Fair as the tide! Get your tonics here at a fair price, for once in your lives!"
   text "Teo: Look! Look at it! Don't need the stick! Well, I need the stick a bit. I need the brace. But look, I'm standing on a quay and it's got sea next to it!"
   text "Bessa is mending her net on an upturned crate, with the water slapping at the quay below her boots, the way she has every morning of her life but thirty."
-  text "Bessa: Varrin boats came in this morning. Floating. First time since the dark. What happens to the tide now, d'you think? Does it stay?"
-  text "Bessa: ...Don't know. Don't like not knowing. But I like it better than the mud."
+  text "Bessa: Varrin boats came in this morning. Floating. First time since the dark."
+  text "Bessa: Fifty years I've mended nets on this quay. Never thought I'd miss the noise of water under it. Listen to it."
   ifnot IB_TALKED -> out
   text "At the end of the quay, a long Admiralty cutter is moored, TERN in fresh white paint on her bow. A cook with a red scarf is selling fish stew off her rail, and a grey-bearded acting captain is pretending not to help."
 out:
@@ -329,6 +325,10 @@ script e8_ep_hask
   text "Osk: I'm holding it fine."
   text "Elder Maro: He's holding it like his father did. His father never caught anything either."
   text "Osk: ...I'll take that."
+  text "Elder Maro: And the tide? What does it do now? Does it stay?"
+  text "Osk: Don't know."
+  text "He watches his float bob on the green water for a while."
+  text "Osk: Don't mind not knowing."
   text "On the tallest stilt in Hask, where there used to be nothing, the elders have hung a lamp. Hask's own light. It's small. It's lit."
   text "Elder Maro: The keeper's girl says somebody has to go down, some winter. Sit the night in the chair."
   text "Osk: Varrin can hold their breath. I'll go, one winter. Not every winter. That's the point. It goes round."
@@ -429,7 +429,8 @@ roof:
   text "They look. Low in the east, north of the harbour mouth, the old keepers' constellation: the Net."
   text "Imogen: One. Two, three... four, five. Six."
   text "Imogen: ...Seven. There. It's very faint. But it's there."
-  text "Tamsin: It was always there. He said so. It was only faint."
+  text "Tamsin: He said it was still there. He said it was only faint."
+  text "Imogen: Maybe it was waiting for someone."
   text "Imogen: I'm going to practise it. Every night. Like he said."
   text "Tamsin: He'd have liked that."
   text "They stay on the roof a long time, counting. It comes to seven every time."

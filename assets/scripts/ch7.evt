@@ -33,14 +33,14 @@ script c7_home
   text "Then it went out again. Further than it has ever gone."
   text "Rhee: Durrow's boys were up on the headland at dawn. They say there's a hole in the sea where the deep channel was. They say the Meridian's gone down into it, stern lights and all."
   text "Hob: Not a hole. A basin. My mother called it the Gate. She said Brindle was built on its lid."
-  text "Mira: The drowning hole. Corin said the Admiralty poured lead into it, a hundred years ago."
-  text "Pell: That's not the kind of thing you say to children."
+  text "Mira[sad]: The drowning hole. Corin said the Admiralty poured lead into it, a hundred years ago."
+  text "Pell[angry]: That's not the kind of thing you say to children."
   text "Hob: It was the kind of thing she said. ...The cave under the light goes down further than the den, Mira. There's a crack in the floor where the old king slept. It was always full of black water. I'd look now."
-  text "Mira: You're not coming."
+  text "Mira[sad]: You're not coming."
   text "Hob: I'm keeping a lamp. Somebody has to, and I can do it sitting down. Go on. Rhee will feed me broth until you're back."
   text "Rhee: I will, and he'll complain about it."
-  text "Tamsin: If Corvane went down there with the Meridian, he went down to open it. Whatever's under it, he means to feed it or free it. He never told us which."
-  text "Osk: Then we ask him."
+  text "Tamsin[sad]: If Corvane went down there with the Meridian, he went down to open it. Whatever's under it, he means to feed it or free it. He never told us which."
+  text "Osk[angry]: Then we ask him."
   heal
 done:
   ret
@@ -57,8 +57,8 @@ open:
   setflag C7_CRACK
   text "The crack in the den floor is empty. The black water has gone out with the tide, and under it are steps: square, even steps, cut by someone who meant them to last."
   text "Pell: Clockwright work. Look at the edges. They cut stone the way we cut butter."
-  text "Osk: The air's coming up out of it. Cold. Salt. Old."
-  text "Mira: Down, then."
+  text "Osk[surprised]: The air's coming up out of it. Cold. Salt. Old."
+  text "Mira[happy]: Down, then."
 down:
   sfx door
   fadeout
@@ -74,8 +74,8 @@ script c7_g4_init
   fadein
   text "Under the Depths, Gull Cave goes on: a great round chamber the sea filled for longer than anyone has had a name. Far up the walls the old tide marks run in rings, white with shell."
   text "The sea has gone out of it today and left its floor in pools, and slabs of wet black rock like the backs of sleeping animals."
-  text "Tamsin: Mind the pools. The deep ones still have something in them."
-  text "Pell: Most things that live this deep have never seen a lantern. Let's not be the first one they eat."
+  text "Tamsin[sad]: Mind the pools. The deep ones still have something in them."
+  text "Pell[happy]: Most things that live this deep have never seen a lantern. Let's not be the first one they eat."
 done:
   end
 
@@ -83,7 +83,7 @@ script c7_shrine
   text "A keepers' lamp on an iron hook, set into the rock by someone who came this far once and meant to come back. The oil in it is old, and still good."
   heal
   sfx heal
-  text "Mira: Somebody kept it, once. ...Father. All those mornings he said he was going down to check the cave."
+  text "Mira[sad]: Somebody kept it, once. ...Father. All those mornings he said he was going down to check the cave."
   ask "Record your journey?"
   choice -> no
   save
@@ -100,12 +100,12 @@ script c7_stair_init
   text "The stair goes down under a roof of water."
   text "Above them, where a ceiling should be, is the sea: held up in a great curved pane, green and slow, with the morning coming down through it in shaking ropes of light."
   text "A shadow slides across the floor, and another. Fish, a long way up, going about their business on the other side of the glass."
-  text "Osk: I don't like it."
+  text "Osk[angry]: I don't like it."
   text "Pell: It's glass. Clockwright glass. It has held the whole Lantern Sea up off this stair for longer than there have been lighthouses."
-  text "Osk: I didn't say it would break. I said I don't like it."
+  text "Osk[angry]: I didn't say it would break. I said I don't like it."
   text "Tamsin: The Admiralty charts mark a reef here. Just a reef. Forty fathoms, foul ground, keep off."
-  text "Mira: They knew."
-  text "Tamsin: Somebody did. Somebody always does."
+  text "Mira[angry]: They knew."
+  text "Tamsin[sad]: Somebody did. Somebody always does."
 done:
   end
 
@@ -118,9 +118,9 @@ script c7_causeway_init
   fadein
   text "A causeway of grey slabs crosses the basin, and across the far end of it, like a wall built in the wrong place, lies the Meridian."
   text "She came down the deep channel stern first and grounded across the mouth of the basin. Her side is black tar and white streak, her gunports shut, her copper green with the night's weed."
-  text "Tamsin: That's how you hold a door. You put something too heavy to move in front of it."
-  text "Mira: Or something nobody will dare to move. A flagship."
-  text "Tamsin: ...Yes. He'd think of it like that."
+  text "Tamsin[sad]: That's how you hold a door. You put something too heavy to move in front of it."
+  text "Mira[angry]: Or something nobody will dare to move. A flagship."
+  text "Tamsin[sad]: ...Yes. He'd think of it like that."
 done:
   end
 
@@ -132,14 +132,14 @@ script c7_hull
 script c7_marine
   text "A marine sits on the slab with his musket across his knees, looking at the ship."
   text "Marine: Lieutenant Hale. ...They said you'd be the one who came."
-  text "Tamsin: Who did?"
+  text "Tamsin[surprised]: Who did?"
   text "Marine: The Admiral. At muster, last night. He said: when Hale comes, let her pass. Anyone who can't do that goes below and stays there."
   text "Marine: Half of us went below. Half of those came out again after dark, and they didn't come out right. Wet through. Quiet. Walking on the bottom."
-  text "Pell: The drowned ones. On the stair."
+  text "Pell[sad]: The drowned ones. On the stair."
   text "Marine: I was on watch with two of them. Mattock and Varley. I'd know their coats anywhere."
   ask "Tell him to go home?"
   choice -> stay
-  text "Tamsin: Go up the stair, sailor. Follow the lamps. Brindle's at the top, and there's a woman there who makes broth whether you want it or not."
+  text "Tamsin[happy]: Go up the stair, sailor. Follow the lamps. Brindle's at the top, and there's a woman there who makes broth whether you want it or not."
   text "Marine: ...Aye, Lieutenant."
   setflag G7_MARINE
   fadeout
@@ -147,7 +147,7 @@ script c7_marine
   fadein
   end
 stay:
-  text "Tamsin: Stay out of the water, then. And keep that lamp lit."
+  text "Tamsin[sad]: Stay out of the water, then. And keep that lamp lit."
   end
 
 # ===========================================================================
@@ -161,8 +161,8 @@ script c7_sluice_init
   text "The sluice halls: a round hall of Clockwright stone with the sea held back behind its north wall, and two basins in its floor, one to either side of a dry channel."
   text "Three iron levers stand on three islands of stone. The slabs of the walks lie on the basin floors, green with weed, a fathom under."
   text "Pell: Floating walks. When a basin fills, its slabs come up with it. Somebody designed this to be crossed only by somebody who understood it."
-  text "Osk: Or by somebody who pulls everything until it works."
-  text "Pell: That's also a kind of understanding. A worse kind."
+  text "Osk[happy]: Or by somebody who pulls everything until it works."
+  text "Pell[happy]: That's also a kind of understanding. A worse kind."
 done:
   end
 
@@ -240,7 +240,7 @@ script c7_way_on
   if C7_M1 -> done
   setflag C7_M1
   text "Beyond the north gate a gangway of lashed spars climbs out over the dark to the Meridian's gun deck. Lantern light up there, and voices, and the creak of a ship lying the wrong way."
-  text "Tamsin: That's the lock side. They'll be waiting."
-  text "Mira: Then they won't be surprised."
+  text "Tamsin[angry]: That's the lock side. They'll be waiting."
+  text "Mira[happy]: Then they won't be surprised."
 done:
   end
