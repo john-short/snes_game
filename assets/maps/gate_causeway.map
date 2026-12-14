@@ -502,115 +502,131 @@ legend:
   伧 gate_causeway_13_24
   伨 gate_causeway_14_24
   伩 gate_causeway_15_24
-  伪 gate_causeway_46_24
-  伫 gate_causeway_1_25
-  伬 gate_causeway_2_25
-  伭 gate_causeway_3_25
-  伮 gate_causeway_4_25
-  伯 gate_causeway_5_25
-  估 gate_causeway_6_25
-  伱 gate_causeway_7_25
-  伲 gate_causeway_8_25
-  伳 gate_causeway_12_25
-  伴 gate_causeway_13_25
-  伵 gate_causeway_14_25
-  伶 gate_causeway_46_25
-  伷 gate_causeway_1_26
-  伸 gate_causeway_2_26
-  伹 gate_causeway_3_26
-  伺 gate_causeway_4_26
-  伻 gate_causeway_5_26
-  似 gate_causeway_6_26
-  伽 gate_causeway_7_26
-  伾 gate_causeway_8_26
-  伿 gate_causeway_26_26
-  佀 gate_causeway_27_26
-  佁 gate_causeway_28_26
-  佂 gate_causeway_29_26
-  佃 gate_causeway_46_26
-  佄 gate_causeway_1_27
-  佅 gate_causeway_2_27
-  但 gate_causeway_3_27
-  佇 gate_causeway_4_27
-  佈 gate_causeway_5_27
-  佉 gate_causeway_6_27
-  佊 gate_causeway_7_27
-  佋 gate_causeway_8_27
-  佌 gate_causeway_27_27
-  位 gate_causeway_28_27
-  低 gate_causeway_29_27
-  住 gate_causeway_46_27
-  佐 gate_causeway_1_28
-  佑 gate_causeway_2_28
-  佒 gate_causeway_3_28
-  体 gate_causeway_4_28
-  佔 gate_causeway_5_28
-  何 gate_causeway_6_28
-  佖 gate_causeway_7_28
-  佗 gate_causeway_8_28
-  佘 gate_causeway_46_28
-  余 gate_causeway_1_29
-  佚 gate_causeway_2_29
-  佛 gate_causeway_3_29
-  作 gate_causeway_4_29
-  佝 gate_causeway_5_29
-  佞 gate_causeway_6_29
-  佟 gate_causeway_7_29
-  你 gate_causeway_8_29
-  佡 gate_causeway_45_29
-  佢 gate_causeway_46_29
-  佣 gate_causeway_2_30
-  佤 gate_causeway_3_30
-  佥 gate_causeway_4_30
-  佦 gate_causeway_5_30
-  佧 gate_causeway_6_30
-  佨 gate_causeway_7_30
-  佩 gate_causeway_8_30
-  佪 gate_causeway_43_30
-  佫 gate_causeway_44_30
-  佬 gate_causeway_45_30
-  佭 gate_causeway_3_31
-  佮 gate_causeway_4_31
-  佯 gate_causeway_5_31
-  佰 gate_causeway_6_31
-  佱 gate_causeway_7_31
-  佲 gate_causeway_8_31
-  佳 gate_causeway_9_31
-  佴 gate_causeway_10_31
-  併 gate_causeway_11_31
-  佶 gate_causeway_12_31
-  佷 gate_causeway_13_31
-  佸 gate_causeway_14_31
-  佹 gate_causeway_15_31
-  佺 gate_causeway_16_31
-  佻 gate_causeway_17_31
-  佼 gate_causeway_18_31
-  佽 gate_causeway_19_31
-  佾 gate_causeway_20_31
-  使 gate_causeway_21_31
-  侀 gate_causeway_22_31
-  侁 gate_causeway_23_31
-  侂 gate_causeway_24_31
-  侃 gate_causeway_25_31
-  侄 gate_causeway_26_31
-  侅 gate_causeway_27_31
-  來 gate_causeway_28_31
-  侇 gate_causeway_29_31
-  侈 gate_causeway_30_31
-  侉 gate_causeway_31_31
-  侊 gate_causeway_32_31
-  例 gate_causeway_33_31
-  侌 gate_causeway_34_31
-  侍 gate_causeway_35_31
-  侎 gate_causeway_36_31
-  侏 gate_causeway_37_31
-  侐 gate_causeway_38_31
-  侑 gate_causeway_39_31
-  侒 gate_causeway_40_31
-  侓 gate_causeway_41_31
-  侔 gate_causeway_42_31
-  侕 gate_causeway_43_31
-  侖 gate_causeway_44_31
+  伪 gate_causeway_41_24
+  伫 gate_causeway_42_24
+  伬 gate_causeway_46_24
+  伭 gate_causeway_1_25
+  伮 gate_causeway_2_25
+  伯 gate_causeway_3_25
+  估 gate_causeway_4_25
+  伱 gate_causeway_5_25
+  伲 gate_causeway_6_25
+  伳 gate_causeway_7_25
+  伴 gate_causeway_8_25
+  伵 gate_causeway_12_25
+  伶 gate_causeway_13_25
+  伷 gate_causeway_14_25
+  伸 gate_causeway_29_25
+  伹 gate_causeway_30_25
+  伺 gate_causeway_41_25
+  伻 gate_causeway_42_25
+  似 gate_causeway_46_25
+  伽 gate_causeway_1_26
+  伾 gate_causeway_2_26
+  伿 gate_causeway_3_26
+  佀 gate_causeway_4_26
+  佁 gate_causeway_5_26
+  佂 gate_causeway_6_26
+  佃 gate_causeway_7_26
+  佄 gate_causeway_8_26
+  佅 gate_causeway_15_26
+  但 gate_causeway_16_26
+  佇 gate_causeway_26_26
+  佈 gate_causeway_27_26
+  佉 gate_causeway_28_26
+  佊 gate_causeway_29_26
+  佋 gate_causeway_30_26
+  佌 gate_causeway_41_26
+  位 gate_causeway_42_26
+  低 gate_causeway_46_26
+  住 gate_causeway_1_27
+  佐 gate_causeway_2_27
+  佑 gate_causeway_3_27
+  佒 gate_causeway_4_27
+  体 gate_causeway_5_27
+  佔 gate_causeway_6_27
+  何 gate_causeway_7_27
+  佖 gate_causeway_8_27
+  佗 gate_causeway_15_27
+  佘 gate_causeway_16_27
+  余 gate_causeway_27_27
+  佚 gate_causeway_28_27
+  佛 gate_causeway_29_27
+  作 gate_causeway_30_27
+  佝 gate_causeway_46_27
+  佞 gate_causeway_1_28
+  佟 gate_causeway_2_28
+  你 gate_causeway_3_28
+  佡 gate_causeway_4_28
+  佢 gate_causeway_5_28
+  佣 gate_causeway_6_28
+  佤 gate_causeway_7_28
+  佥 gate_causeway_8_28
+  佦 gate_causeway_15_28
+  佧 gate_causeway_16_28
+  佨 gate_causeway_46_28
+  佩 gate_causeway_1_29
+  佪 gate_causeway_2_29
+  佫 gate_causeway_3_29
+  佬 gate_causeway_4_29
+  佭 gate_causeway_5_29
+  佮 gate_causeway_6_29
+  佯 gate_causeway_7_29
+  佰 gate_causeway_8_29
+  佱 gate_causeway_45_29
+  佲 gate_causeway_46_29
+  佳 gate_causeway_2_30
+  佴 gate_causeway_3_30
+  併 gate_causeway_4_30
+  佶 gate_causeway_5_30
+  佷 gate_causeway_6_30
+  佸 gate_causeway_7_30
+  佹 gate_causeway_8_30
+  佺 gate_causeway_43_30
+  佻 gate_causeway_44_30
+  佼 gate_causeway_45_30
+  佽 gate_causeway_3_31
+  佾 gate_causeway_4_31
+  使 gate_causeway_5_31
+  侀 gate_causeway_6_31
+  侁 gate_causeway_7_31
+  侂 gate_causeway_8_31
+  侃 gate_causeway_9_31
+  侄 gate_causeway_10_31
+  侅 gate_causeway_11_31
+  來 gate_causeway_12_31
+  侇 gate_causeway_13_31
+  侈 gate_causeway_14_31
+  侉 gate_causeway_15_31
+  侊 gate_causeway_16_31
+  例 gate_causeway_17_31
+  侌 gate_causeway_18_31
+  侍 gate_causeway_19_31
+  侎 gate_causeway_20_31
+  侏 gate_causeway_21_31
+  侐 gate_causeway_22_31
+  侑 gate_causeway_23_31
+  侒 gate_causeway_24_31
+  侓 gate_causeway_25_31
+  侔 gate_causeway_26_31
+  侕 gate_causeway_27_31
+  侖 gate_causeway_28_31
+  侗 gate_causeway_29_31
+  侘 gate_causeway_30_31
+  侙 gate_causeway_31_31
+  侚 gate_causeway_32_31
+  供 gate_causeway_33_31
+  侜 gate_causeway_34_31
+  依 gate_causeway_35_31
+  侞 gate_causeway_36_31
+  侟 gate_causeway_37_31
+  侠 gate_causeway_38_31
+  価 gate_causeway_39_31
+  侢 gate_causeway_40_31
+  侣 gate_causeway_41_31
+  侤 gate_causeway_42_31
+  侥 gate_causeway_43_31
+  侦 gate_causeway_44_31
 map:
   ................................................
   ................................................
@@ -636,14 +652,14 @@ map:
   .伄ι伅伆伇伈伉ιςιςςιιιιι伊伋伌伍伎伏ςςςιιςιιιιιςιςιιςςιιιι伐.
   .休ς伒伓伔伕ιιςιιιιςιςιςςιιιιιιιςιιιιιςςςιιιςιιιιιι伖.
   .众优伙会伛伜伝ιιιςιιιςιιιιςςιιιιιιιιιιιιιιςιςιιςιςις伞.
-  .伟传伡伢伣伤伥伦ςςιι伧伨伩ιςιςιςιιςςςςςιιιιςιιιςςιιςιιιι伪.
-  .伫伬伭伮伯估伱伲ιιι伳伴伵ιιιιιιςιιιιιιιιιιςιιιιιιςςιιιιι伶.
-  .伷伸伹伺伻似伽伾ςιςςιιςιςςιςςςιιι伿佀佁佂ιιςιιςιιιςιςςιις佃.
-  .佄佅但佇佈佉佊佋ςιςςιςιςςιςιιιιςςι佌位低ιιιιιςιιιιιιςιιι住.
-  .佐佑佒体佔何佖佗ιιιιςςςιιςςιιιιςιςιςςςιιιιιιιιιιιιςιι佘.
-  .余佚佛作佝佞佟你ιιιιιιςςιςιςιςςιιιιιιιιιςιςςςιςιιιιι佡佢.
-  ..佣佤佥佦佧佨佩ιςςςςςιιιςςιιςιιιιςιιιιιςιιιιιιςιι佪佫佬..
-  ...佭佮佯佰佱佲佳佴併佶佷佸佹佺佻佼佽佾使侀侁侂侃侄侅來侇侈侉侊例侌侍侎侏侐侑侒侓侔侕侖...
+  .伟传伡伢伣伤伥伦ςςιι伧伨伩ιςιςιςιιςςςςςιιιιςιιιςςιι伪伫ςιι伬.
+  .伭伮伯估伱伲伳伴ιιι伵伶伷ιιιιιιιιςιιιιι伸伹ιιιιιςιιιι伺伻ιις似.
+  .伽伾伿佀佁佂佃佄ςιιιιι佅但ςιςςιιςις佇佈佉佊佋ςιςςςιιιιι佌位ςιι低.
+  .住佐佑佒体佔何佖ςιιιςι佗佘ςςιιςςιςςι余佚佛作ςιςςιςιιιιςςιιι佝.
+  .佞佟你佡佢佣佤佥ιιιςιι佦佧ιιιιςιιιιιιιςςςιιςςιιιιςιςιςς佨.
+  .佩佪佫佬佭佮佯佰ςιιιιιιιιιιιιςιιιιιιιιςςιςιςιςςιιιιι佱佲.
+  ..佳佴併佶佷佸佹ιιιιςιςςςιςιιιιιιςςςςςιιιςςιιςιιιι佺佻佼..
+  ...佽佾使侀侁侂侃侄侅來侇侈侉侊例侌侍侎侏侐侑侒侓侔侕侖侗侘侙侚供侜依侞侟侠価侢侣侤侥侦...
 npcs:
   21 18 lantern down still c7_shrine
   10 13 marine down still c7_marine unless G7_MARINE
