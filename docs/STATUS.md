@@ -43,6 +43,13 @@ that reviewers should look at. It is a work in progress, not a final report.
   Played start to the cave mouth in snes9x with tools/emu/nav.py; the boss was
   checked with a test build (LS_LEVEL) and balanced with tools/data/balance.py.
 
+## Dialogue portraits (engine, Dec 14)
+- Engine in place: a page whose speaker has a portrait shows a 48x48 face at the left of the box (src/field/face.asm,
+  bank `$F7`), and its text wraps beside it. Source art is PNG drop-in (`assets/portraits/`, PIPELINES "A portrait").
+- **No portrait art yet.** The first painted set (procedural, then flat planes) was rejected by John (Osk read as
+  wonky and heavy); a new thread is redoing the art from scratch. Until then `faces.txt` is empty and no face shows.
+- Not done yet: menu portraits (main menu/status 48x48 cells), hero expressions.
+
 ## Chapter 2: the Dry Flats and Port Gallow (first pass, built Dec 13)
 - Three new tilesets: `seabed` (cracked mud, wet sand, salt pans, the shell-grit
   Varrin trail with no encounters, island plateaus with two-cell tide-line
@@ -292,6 +299,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   bluer night; the after-signal dawn is a grey-violet first light, not a warm dusk), Shoals (a moonlit night,
   lighter and greyer). In-game mean luma/saturation field vs battle now within 0.12 for Skerry, Lantern,
   Rime, fort, Shoals and Archive (milestones/towers-r1/pairs.png). The Mire's gap is its pale fog.
+- Chapter 7 field art (towers r1 follow-up, milestones/towers-r1/ch7/): the Drowned Stair, causeway and sluice
+  hall have sea-glass walls (`seapane`) in place of the Mire's brick and moon windows, gull_4 has wet tide-rock
+  walls (`tiderock`); the held water is calmer and greyer and its flecks no longer read as a starfield; drowned
+  verdigris columns stand in the water. The `seabed` battle backdrop is now that sluice hall (it was an open
+  sunlit seabed). gull_4 fights still use the Gull Cave backdrop (the same cave; dS 0.16, just over target).
 
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
@@ -892,6 +904,22 @@ Fix order steps 1-6 done (re-review requested):
   attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
   V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
   most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Ch7/8 music review r1 fixes (milestones/ch7-ch8-music-review, 7.5/10). P1, the violin shrill over G5 (39-46 %
+  of the note above 4 kHz): a dark top zone `fiddle_hi` (same recording, harmonics 1-4 kept, 9 kHz storage, 1.1 KB),
+  also used by strings and cello up there; now 10-16 %. Room: the driver tables moved down (arrays part 2 `$1100`,
+  directory `$1200`, instruments `$1300`, SFX `$1480`, samples from `$1500`: +768 bytes) and the violin is stored at
+  20 kHz (k8). The choir over G5 is a compile error (mml.TOP); corvane's high tune went to the flute. sustain.py holds
+  A#5 and D6 too and gates on brightness. P2: meridian_guns' tom fill (16ths re-keyed at 168 bpm, 0.05 FS steps) is
+  four falling quarter toms (big clicks 3.5 -> 1.4-2.1/min); regulator's bass q6 -> q8 and a marimba tick two octaves
+  over the pizz (clicks 22.6 -> 4.2/min, >3 kHz 0.2 -> 1.0 %); meridian_guns' strings up an octave, kick and bass down
+  (centroid 503 -> 567 Hz). Both are still under the review's 700 Hz aim. P3: meridian's bell takes F under the
+  violin's A5 (was B-flat). Keying off two ticks early at fast tempi made clicks worse (GOTCHAS).
+- Stretched recordings (audio r3 M2): ARAM has about 150 bytes left, so the new zones reuse recordings already in the
+  bank (recorded.ALIAS, no sample bytes): low strings (A#3 and down, the battle and boss ostinatos) play the D3 cello
+  recording with the strings' envelope instead of the F#4 strings 2 octaves down, and the cello from D4 up plays the
+  A4 violin instead of its D3 recording a tenth up. Strings now span -7..+21 semitones from a recording, cello
+  -22..+11. Harp, pizz and marimba keep one recording (the owner hears the plucked strings as fine); new
+  recordings for them, the oboe's low notes or the violin's top would need ARAM (the echo at EDL 3 would free 2 KB).
 - Ch7 and Ch8 music (Dec 14, renders milestones/ch7-ch8-music): gate (the Seabed Gate, F# minor 3/4, oboe),
   meridian (the ship, G minor march), meridian_guns (the guns boss, B minor 168, trumpet riff at q8),
   corvane_duel (E minor hymn battle), clock (the Deep Clock: A minor tick on pizz and woodblock, organ, the

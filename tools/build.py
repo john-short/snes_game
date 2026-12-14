@@ -24,6 +24,7 @@ def main():
     run(PY, 'tools/audio/soundbank.py')
     run(PY, 'tools/art/build_tilesets.py')
     run(PY, 'tools/art/sprites.py')
+    run(PY, 'tools/art/portraits.py')
     run(PY, 'tools/art/enemy_gfx.py')
     run(PY, 'tools/art/m7_argus.py')
     run(PY, 'tools/art/m7world.py')

@@ -23,7 +23,7 @@
 |  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (tools/lzss.py, 16 KB chunks; about 64% of raw), `LzTilesUpload` (field/map.asm) decodes each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
-| `$A8-A9` | field sprite sheets |
+| `$A8-AA`, `$F6` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` follows `SpriteSheetTable` in `$A8`) |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
@@ -34,7 +34,9 @@
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
 | `$E7-EF`, `$F8-F9`, `$FC-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
 | `$FA-FB` | dialogue spill after `$FF` (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
-| `$F0-F7` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
+| `$F0-F5` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
+| `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
+| `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
 | `$DF` | the Codex chart (tools/art/hwchart.py -> build/gfx/hwchart.asm): Mode 7 chars, map, colours, sprites (taken out of `TS_BANKS`) |
 | `$FE` | battle effects code + data (bt_fx.asm, build/gfx/battle_fx.asm; `FX_BANK`) (scriptc SPILL_BANKS skips it) |
@@ -78,6 +80,11 @@ str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28,
 ## VRAM (src/inc/vram.inc, word addresses)
 `$0000` BG1/BG2 4bpp tiles (1024) · `$4000` BG3 2bpp tiles · `$4C00` BG3 map 32x32 ·
 `$5000` BG1 map 64x32 · `$5800` BG2 map 64x32 · `$6000` OBJ tiles (512).
+Dialogue portraits (src/field/face.asm) use OBJ tiles 256+ (the second name table, 36 tiles, uploaded by DMA queue
+when a page with a face opens) and borrow OBJ palette 3 (saved to `face_psave` and restored by `FaceOff`, which
+`TextClose` calls). `FaceDraw` puts nine 16x16 sprites at the box's left (called right after `OamClear` in
+ScriptFrame and FieldFrame), `FaceHole` blanks the 6x6 BG3 window cells under them, and on maps that mask OBJ from
+the main screen (TMW) the OBJ bit is cleared while a face is up. Text starts at `FACE_TEXT_X0` = 52 px on face pages.
 BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows; VWF canvases from tile `$80`.
 
 ## Variable-width text canvases (core/vwf.asm)
@@ -385,8 +392,8 @@ Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy a
 
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
-  match `soundbank.py`: driver `$0400-$13FF`, sample directory `$1400`, instrument table `$1500`,
-  SFX table `$1680`, channel arrays `$0200` and `$1700`, samples `$1800-$CFFF`, song slot A `$D000`
+  match `soundbank.py`: driver `$0400-$10FF`, channel arrays `$0200` and `$1100`, sample directory `$1200`,
+  instrument table `$1300`, SFX table `$1480`, samples `$1500-$CFFF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D000`
   (field songs, 2 KB), slot B `$D800` (battle songs, 2 KB), echo buffer `$E000-$FFFF` (EDL at most 4; 5 until Dec 14, when the flute's key zones needed the room).
 - **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
   slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into
