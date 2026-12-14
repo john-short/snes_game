@@ -405,6 +405,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
+
+- An enemy battler's `b_luck` holds its level (BtSetupEnemy), not luck; the victory XP gap scale reads it. Item ids are list positions in gamedata.py: append new items, never insert.
 - SFX are judged by peak level, but a sound that is all 20-60 Hz peaks high and is silent on a TV: check
   `song_report --sfx`'s A-weighted column. The kick, tom and snare (div=2) are an octave lower per octave under o5.
 - A battle in a script returns to the map's song before the next script line runs, so `music X` after `battle`
@@ -425,6 +427,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
 - The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
   40-90 tiles, so a three-picture formation fits, but keep new ones near that size.
+- `TextClose` returns with A clobbered when a text box was open (it only keeps A when none was). Save an op's operand across it (OpShop: every shop after a line of dialogue opened shop 0, Brindle's stock, until the economy pass).
 - **Emulator states from an older build scribble battle colours.** The window-gradient HDMA table pointers (ch4-7 then,
   ch4 since battle FX r1) are set only by WinGradSetup (boot, world map). A `.state` saved by an older build keeps the old pointers; when bank
   `$80` code grew by a non-multiple of 5 bytes the channels read the gradient tables misaligned and wrote junk to
