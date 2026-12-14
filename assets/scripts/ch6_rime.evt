@@ -221,6 +221,12 @@ script r6_glass_init
 done:
   end
 
+script r6_down
+  text "The ice has closed over the stair behind her, thick as a door. Osk's knocking comes up through it, faint and steady."
+  text "Mira: ...Up, then."
+  setpos player 12 21
+  end
+
 script r6_thin
   sfx thud
   shake 8
@@ -238,11 +244,14 @@ drop:
   end
 
 script r6_top_init
+  if HOARFROST_BEATEN -> seen
+  spawn 10 hoarfrost 14 15 up
+seen:
   if R6_TOP -> done
   setflag R6_TOP
   fadein
   text "The lamp room of the Rime Light."
-  text "The great lens is white with frost, every prism of it furred like a winter branch. And the dais under it is not empty."
+  text "The great lens is white with frost, every prism of it furred like a winter branch. And the chair beside it is not empty."
 done:
   end
 
@@ -250,6 +259,8 @@ script r6_hoarfrost
   if HOARFROST_BEATEN -> done
   text "Something sits in the keeper's chair beside the dark lamp, with its back to the stair."
   text "It wears a keeper's shape. Long coat, a hood, hands folded on its knees. But the coat is frost, and the hands are ice, and where the face should be there's only the cold blue glow that Liss wrote about in the log: something drinking."
+  move 10 face_down
+  wait 20
   text "It turns its head. Mira's lantern gutters in her hand, and the flame goes blue, and she feels the warmth pulled out of her, a breath at a time, like a draught under a door."
   text "Mira: You're what took her. You're what was in the lamp."
   text "The Hoarfrost rises out of the chair, and it's taller than the lamp."
@@ -259,6 +270,7 @@ script r6_hoarfrost
   music boss
   battle hoarfrost
   setflag HOARFROST_BEATEN
+  hide 10
   music sorrow
   text "Mira pours the last of her light into it, the way you'd pour water into sand, and the Hoarfrost holds it, and holds it, and can't hold it, and comes apart."
   text "It doesn't shatter. It thaws. It slumps into the chair and runs down off it in a sheet of meltwater, across the dais, and out under the door, and is gone."

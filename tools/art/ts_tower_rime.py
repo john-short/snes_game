@@ -412,6 +412,22 @@ def tent(seed=0):
     return D.Piece(cv, block=(2, 10, 38, 29), sh=4)
 
 
+def frozen_lamp(seed=5):
+    """The Rime Light's great lens, white with frost: the kit's clear lens (ts_tower.great_lamp) with
+    every prism furred over, frost thickest on the upper rings, rime on the brass cage."""
+    pc = TT.great_lamp('clear', seed)
+    arr = np.array(pc.cv.px)
+    rng = np.random.RandomState(seed)
+    h = arr.shape[0]
+    solid = (arr != 0) & (arr % 16 != 1)
+    ys = np.arange(h)[:, None] * np.ones_like(arr)
+    p = 0.55 - 0.4 * ys / h                                   # thicker at the top
+    frost = solid & (rng.rand(*arr.shape) < p) & (ys < 0.62 * h)      # the lens, not the pedestal
+    arr[frost] = np.where(rng.rand(*arr.shape) < 0.6, SNOW[1], SNOW[2])[frost]
+    pc.cv.px = arr.tolist()
+    return pc
+
+
 def dais_frozen(r=20):
     """The Rime Light's lamp dais, rimed over: a ring of brass under frost."""
     c = TT.dais_decal(r)
@@ -535,10 +551,10 @@ def rooms():
         w=22, h=24, seed=142, kind='flags', wall='brick',
         floor=[('ell', C(11), C(16), C(9.5), C(6.5)), ('rect', C(10), C(22), C(12), C(24))],
         features=[(C(4), 'window_moon'), (C(8), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon')],
-        decals=[(C(11) - 22, C(13.5) - 18, dais_frozen())],
-        block=[(C(10), C(13), C(12), C(14.5))],
         inlays=[('puddle', C(6), C(18), 12, 4), ('puddle', C(16), C(19), 10, 4)],
-        dress=[(C(15) + 6, C(11) + 4, D.desk(34, 18, seed=54, things=[('openbook', 3, 2), ('lamp', 24, -2)])),
+        dress=[(C(11) - 32, C(14.6) - 76, frozen_lamp(5)),
+               (C(14) + 1, C(15) - 2, D.chair('n')),            # the keeper's chair: the Hoarfrost sits in it
+               (C(15) + 6, C(11) + 4, D.desk(34, 18, seed=54, things=[('openbook', 3, 2), ('lamp', 24, -2)])),
                (C(16) + 6, C(10) + 2, D.chair('s')), (C(3) + 6, C(14) - 4, D.oil_cask(51)),
                (C(4) + 8, C(15), D.oil_cask(52)), (C(6) + 6, C(15) + 6, D.wick_spool())],
     )
@@ -551,9 +567,10 @@ ROOM_SETS = {
     'rime_in': ('rime_1',),
     'rime_mid': ('rime_2',),
     'rime_glass': ('rime_glass',),
-    'rime_hi': ('rime_3', 'rime_top'),
+    'rime_hi': ('rime_3',),
+    'rime_lamp': ('rime_top',),
 }
-PROPS = {'rime_out': {'crate'}, 'rime_shelf': {'brazier'}, 'rime_in': {'crate', 'keg', 'brazier'}, 'rime_mid': set(), 'rime_glass': set(), 'rime_hi': set()}
+PROPS = {'rime_out': {'crate'}, 'rime_shelf': {'brazier'}, 'rime_in': {'crate', 'keg', 'brazier'}, 'rime_mid': set(), 'rime_glass': set(), 'rime_hi': set(), 'rime_lamp': set()}
 
 
 def build_rime(name, outdir=None):

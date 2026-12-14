@@ -225,6 +225,8 @@ warps:
   16 10 rime_3 12 22 up
   17 10 rime_3 13 22 up
 triggers:
+  11 22 r6_down unless RIME_LIT
+  12 22 r6_down unless RIME_LIT
   3 11 r6_thin
   4 11 r6_thin
   5 11 r6_thin

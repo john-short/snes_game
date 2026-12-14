@@ -71,6 +71,9 @@ PALETTES = [
     chars.palette('#a8a098', '#3a3640', '#2a6a8a', '#22222a', '#e8d070', boots='#141418', eyes='#e8c040'),
     # 25 Hask elders: grey muzzle, grizzled grey-brown fur, a heather-plum robe, bone beads
     chars.palette('#d8d0c4', '#8a8074', '#6a3a5a', '#4a3040', '#e8e0c8', boots='#2a2024', eyes='#d8a030'),
+    # 26 the Hoarfrost (Ch6, the Rime lamp room): a keeper's coat and hood of frost, a cold blue glow for a face
+    chars.palette('#5ab0e8', '#d8e8f4', '#b4cce0', '#6a8aa8', '#9adcff', boots='#2a4058', eyes='#f0ffff',
+                  outline='#142030'),
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -111,6 +114,7 @@ SHEETS = [
     ('varrin_elder', 25, dict(hair='short', dress=True, body='stooped', head='wolf', extras=('cane',))),   # Hask elders (Ch6)
     ('varrin_silver', 23, dict(hair='short', head='wolf', extras=('shawl',))),        # silver: the netmender
     ('varrin_dark', 24, dict(hair='short', head='wolf', extras=('buttons',))),        # dark: the diver
+    ('hoarfrost', 26, dict(hair='hood', dress=True, extras=('coat',))),   # the thing in the keeper's chair (Ch6)
     ('varrin_elder2', 22, dict(hair='short', dress=True, body='stooped', head='wolf', extras=('shawl', 'cane'))),   # brown elder
 ]
 

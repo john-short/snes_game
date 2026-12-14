@@ -145,6 +145,7 @@ def settle(p, limit=600):
 def slide(p, dr, to):
     """Tap once and let the ice carry Mira; a fight mid-slide is fought and the slide carries on."""
     d = p.d
+    start = settle(p)                                         # a fight that began on the last slide's end
     d.tap(dr, hold=3, after=2)
     for _ in range(4):
         pos = settle(p)
@@ -153,6 +154,8 @@ def slide(p, dr, to):
         d.wait(90)                                            # a fight may be starting
         if d.r8('spc_song') in p.FIGHT:
             p.battle()
+        elif d.pos() == start:                                # the tap was eaten (a fight's fade): again
+            d.tap(dr, hold=3, after=2)
     raise GameOver(f'ice: slide {dr} ended at {d.pos()}, expected {to}')
 
 

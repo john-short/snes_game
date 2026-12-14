@@ -435,6 +435,7 @@ ENCOUNTER_GROUPS = {
     'rimeshelf': ('rimeshelf', ['rime1', 'frost2', 'rime2', 'rime1']),     # the Rime Shelf ice (world map)
     'rime_solo': ('rime', ['rime_solo1', 'rime_solo2', 'rime_solo1']),    # the Rime Light, Mira alone
     'rime_quiet': ('rime', []),
+    'shelf_quiet': ('rimeshelf', []),                                  # shelf_edge: scripted fights only (the Tern)
     'gale':      ('gale', ['gale1', 'gale2', 'gale3', 'gale4']),
     'ember_quiet': ('skerry', []),            # the Skerry isle and lamp room: scripted fights only
     'gale_quiet':  ('gale', []),              # Gale Rock's isle and lamp room

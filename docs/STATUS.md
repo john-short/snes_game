@@ -377,6 +377,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks
   `GLASS_PATH` and slides `ICE_ROUTE`. `LS_IB_FIGHT=1` clears `KESTREL_LOG` first so the *Tern*'s picket is fought
   (saves no state).
+- Review r1 fixes (milestones/rime-r1): the ice closes over the rime_glass stair behind Mira until `RIME_LIT`
+  (`r6_down` triggers on row 22, the rime_2 stair lands her on row 21), so she can't walk out alone; shelf_edge uses
+  group `shelf_quiet` (no random fights, the rimeshelf backdrop for the *Tern* fight); the lamp room has the frosted
+  great lens (`frozen_lamp`) and the keeper's chair, and the Hoarfrost sits in it as a field actor (sprite sheet
+  `hoarfrost`, palette 26) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
 - Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
   the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
   opens on the snow south of the camp (the cliff shows once the party walks north).

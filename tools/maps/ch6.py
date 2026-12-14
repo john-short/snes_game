@@ -261,9 +261,9 @@ def rime():
     m = room_map('rime_2', music=M, title=T, encounters='frost')
     m.warp(4, 23, 'rime_1', 22, 11, 'down')
     m.warp(5, 23, 'rime_1', 23, 11, 'down')
-    m.warp(21, 10, 'rime_glass', 12, 22, 'up')
-    m.warp(22, 10, 'rime_glass', 12, 22, 'up')
-    m.warp(23, 10, 'rime_glass', 12, 22, 'up')
+    m.warp(21, 10, 'rime_glass', 12, 21, 'up')
+    m.warp(22, 10, 'rime_glass', 12, 21, 'up')
+    m.warp(23, 10, 'rime_glass', 12, 21, 'up')
     for x in range(15, 24):                     # the seal: every way to the stair crosses rows 11-12
         for y in (11, 12):
             m.trigger(x, y, 'r6_seal', 'unless R6_SEAL')
@@ -284,6 +284,8 @@ def rime():
     m.warp(15, 10, 'rime_3', 12, 22, 'up')
     m.warp(16, 10, 'rime_3', 12, 22, 'up')
     m.warp(17, 10, 'rime_3', 13, 22, 'up')
+    for x in (11, 12):                          # the ice closes over the stair behind her until the lamp burns
+        m.trigger(x, 22, 'r6_down', 'unless RIME_LIT')
     for (x, y) in TR.GLASS_FLOOR:
         if (x, y) not in TR.GLASS_PATH:
             m.trigger(x, y, 'r6_thin')
@@ -313,7 +315,8 @@ def rime():
 def shelf():
     """Interlude B: the Rime Shelf edge, where the drained seabed runs up to the foot of the ice shelf
     and the Tern's picket lies hove to (painted whole: ts_tower_rime 'shelf_edge')."""
-    m = room_map('shelf_edge', music='SONG_SHOALS', flags='night', title='The Rime Shelf')
+    m = room_map('shelf_edge', music='SONG_SHOALS', flags='night', title='The Rime Shelf',
+                 encounters='shelf_quiet')                     # no random fights; the Tern's uses the shelf backdrop
     sail_row(m, 13, 19, 23, 'w6_sail_shelf')
     for x in range(11, 22):
         m.trigger(x, 20, 'b6_tern', 'unless IB_STOOD')        # the picket hails them

@@ -248,9 +248,9 @@ npcs:
 warps:
   4 23 rime_1 22 11 down
   5 23 rime_1 23 11 down
-  21 10 rime_glass 12 22 up
-  22 10 rime_glass 12 22 up
-  23 10 rime_glass 12 22 up
+  21 10 rime_glass 12 21 up
+  22 10 rime_glass 12 21 up
+  23 10 rime_glass 12 21 up
 triggers:
   15 11 r6_seal unless R6_SEAL
   15 12 r6_seal unless R6_SEAL
