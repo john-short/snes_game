@@ -457,6 +457,27 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **The sink is per line only** (FX_WAVEV via bt_motion's EmBuild); FxQuake must not also subtract it from
   bg1_vofs or the boss sinks twice as far.
 - **Clear `coldata2/3_shadow` before an entry wipe**: a map's own tint channels otherwise colour the white burn.
+- **An added tint vanishes on pale backdrops** (archive, crypt, belfry: colours near 31 saturate). Light shapes
+  (Lighthouse, Radiance, Prism, Glare) now SUBTRACT outside the window (`CW_OUT` = CGWSEL `$20`) so the shape keeps
+  the backdrop's own light against a dimmed stage.
+- **Whitening must be proportional** (`BtLighten`: each component moves k/32 of the way to 31). Adding the same
+  amount to R, G and B saturates them at different times: the enemy passed through mint and salmon bands.
+- **A full `paltint` flattens a picture** to one colour: the Hermit King's sink left a hard brown silhouette. Use it
+  only with a shatter/erase right after, or not at all.
+
+## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
+- **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with
+  `.virtual x + 2`). A new block placed after `fog_was` silently overlapped `world_on`: the prologue read as the
+  world map and the NMI wrote `w_bank` into ch1's bank. The hw vars live after `script_ram_end` (game.inc).
+- **Code changes in banks `$80`/`$81` invalidate every saved state** (the PC in WaitFrame's `wai` moves): rerun
+  the chain before using fx_shots; a stale state shows a black screen and "no fight". stage_test.py boots fresh.
+- **StormTick writes the colour math every flash frame**: anything else using colour math on a storm map must be
+  paused during the flash (StormTick turns the glow's ch5/6 off and calls `HwCmRegsL` after).
+- **Mode 7 with text**: the plane must stay in colours 32+ and chars only (VRAM `$0000-$3FFF`); BG3 (tiles `$4000`,
+  map `$4C00`) and colours 0-31 are untouched, so a per-line BGMODE split gives a working dialogue box under it.
+  AnimTick must not run (it DMAs tile frames into the plane's chars).
+- **Keep the backdrop out of an add tint that shares the screen with the letterbox** (CGADSUB `$13`, not `$33`):
+  the bars are backdrop colour and showed the aurora's green.
 
 ## Menus and text canvases (UI review r1 fixes, Dec 14)
 - Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the

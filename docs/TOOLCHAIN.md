@@ -6,7 +6,7 @@ reference: read it before you change the tool, and keep this summary in step.
 
 ## Build order (tools/build.py)
 font, then the SPC driver (asm, raw at `$0400`), soundbank (instruments + songs + SFX), tilesets, field sprites,
-enemy gfx, the Mode 7 data (m7_argus.py), backdrops, title, battle effect sprites, window gradient, lantern sprite, battle party frames, stage art (stage_art.py: bubbles, beam/ease/sky tables, pose stub),
+enemy gfx, the Mode 7 data (m7_argus.py), backdrops, title, battle effect sprites, window gradient, lantern sprite, battle party frames, stage art (stage_art.py: bubbles, beam/ease/sky tables, pose stub), field hardware-effect tables (hwfx.py: glow star, swell, aurora colours) and the Codex chart (hwchart.py: Mode 7 chart from m7world's elevation, preview build/hwchart.png),
 the data compiler, map authoring (`tools/maps/ch1.py` to `ch5.py`), chest scripts (`mapc --evt`), `start.inc`, scriptc, mapc,
 reach check, map renders, and finally the 65816 assembly with the checksum fixed.
 Any tool exiting non-zero stops the build.
