@@ -771,7 +771,7 @@ signs:
   30 10 h6_door
   38 12 h6_door_smoke
   6 21 h6_door
-  33 22 h6_door_net
+  33 22 h6_smith
   19 20 h6_roundhouse
   20 20 h6_roundhouse
 init: h6_init

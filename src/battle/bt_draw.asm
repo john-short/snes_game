@@ -1329,25 +1329,25 @@ BtDrawStatus:
  lda b_status,x
  and #ST_POISON
  beq +
- lda #'P'
+ lda #TILE_IC_POISON + $20
  sta t6
 +
  lda b_status,x
  and #ST_SLEEP
  beq +
- lda #'Z'
+ lda #TILE_IC_SLEEP + $20
  sta t6
 +
  lda b_status,x
  and #ST_SWALLOW
  beq +
- lda #'S'
+ lda #TILE_IC_SWALLOW + $20
  sta t6
 +
  lda b_flags,x
  and #BF_ALIVE
  bne +
- lda #'X'
+ lda #TILE_IC_KO + $20
  sta t6
 +
  lda t6

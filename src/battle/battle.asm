@@ -1237,11 +1237,18 @@ BtVictory:
  stz bt_xp_sum+2
  stz bt_gold_sum
  stz bt_drop_item
+ stz bt_avg_lv           ; sum of enemy levels, then / count (XP gap scale)
+ stz bt_xp_mem           ; enemy count
  ldx #SLOT_ENEMY*2
 @e:
  lda b_flags,x
  and #BF_PRESENT
  beq @nexte
+ lda b_luck,x            ; an enemy's b_luck holds its level (BtSetupEnemy)
+ clc
+ adc bt_avg_lv
+ sta bt_avg_lv
+ inc bt_xp_mem
  lda b_xp,x
  clc
  adc bt_xp_sum
@@ -1278,6 +1285,13 @@ BtVictory:
  inx
  cpx #NB*2
  bne @e
+ lda bt_avg_lv           ; average enemy level (rounded down; XP gap scale in BtGainXp)
+ sta t0
+ lda bt_xp_mem
+ sta t1
+ jsl Div16
+ lda t0
+ sta bt_avg_lv
  jsr BtVicPanel
  rts
 
@@ -1952,18 +1966,60 @@ StrGStr: .db "Str", 0
 StrGDef: .db "Def", 0
 StrGMag: .db "Mag", 0
 
-; Battler X (party) gains bt_xp_sum; handles level-ups and new arts.
+; Battler X (party) gains bt_xp_sum, scaled by the level gap; handles
+; level-ups and new arts. The gap d = member level - bt_avg_lv: full XP up to
+; d = +2, then XpGapScale (80/55/35/20/10%) for d = 3..7+, so farming a zone the
+; party has outgrown stops paying (economy review r1, P1-1).
 BtGainXp:
  .ai16
  lda b_id,x
  jsl CharOffset
  txy                     ; Y = record offset
+ lda bt_xp_sum
+ sta bt_xp_mem
+ lda bt_xp_sum+2
+ sta bt_xp_mem+2
+ bne @add                ; 64K+ XP in one fight: never scaled
+ lda chars+CHR_LEVEL,y
+ sec
+ sbc bt_avg_lv
+ bmi @add
+ cmp #3
+ bcc @add
+ cmp #8
+ bcc +
+ lda #7
++
+ sec
+ sbc #3
+ tax
+ lda.l XpGapScale,x
+ and #$00FF
+ sta t1
+ lda bt_xp_sum
+ sta t0
+ phy
+ jsl Mul16               ; t3:t2 = xp * scale; share = that >> 8
+ ply
+ lda t2
+ xba
+ and #$00FF
+ sta t0
+ lda t3
+ xba
+ and #$FF00
+ ora t0
+ bne +
+ lda #1                  ; never less than 1 XP
++
+ sta bt_xp_mem
+@add:
  lda chars+CHR_XP,y
  clc
- adc bt_xp_sum
+ adc bt_xp_mem
  sta chars+CHR_XP,y
  lda chars+CHR_XP+2,y
- adc bt_xp_sum+2
+ adc bt_xp_mem+2
  sta chars+CHR_XP+2,y
 @check:
  lda chars+CHR_LEVEL,y
@@ -2050,6 +2106,10 @@ BtGainXp:
  bra @check
 @done:
  rts
+
+; XP share (of 256) for a level gap of +3, +4, +5, +6, +7 and over (BtGainXp)
+XpGapScale:
+ .db 205, 141, 90, 51, 26
 
 ; Y = record offset (level already raised): set new max stats, raise HP/LP.
 BtApplyLevelStats:

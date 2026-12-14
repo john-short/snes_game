@@ -142,6 +142,10 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   but has never taught Mira ("you'll have it when the lamp's yours: I promised your mother"); she learns it in Ch8's
   Hall of Keepers. The second is the Abbess's (Ch3), the third Hob's (day 37), the last the Rime Light's own. Liss's saying, which Hob passes on:
   "Every keeper climbs the last stair on her own."
+- Refrains are spent once. "So everybody gets a turn" is said aloud only as the game's last line (e8_ep_lamp), answering
+  Liss's log ("M. asked again today why the light has to go round"). The full four-verse song is shown once, in the
+  Warden's phase 3; after the fight and in e8_chair it is narrated ("she sings it all"), not printed again. Osk's
+  arc closes on "Don't know." / "Don't mind not knowing." (Hask epilogue); nobody else gets that line.
 - The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
   three and a flickering fourth after the Rime.
 - Ch8 canon seeded in Ch1-4 (keep these consistent): Edda named in the prologue and by Rhee (the Skerry); Old Ennis's
@@ -158,6 +162,8 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   case unless it is a full name (the Sunken Abbey, the Abbey of the Rock).
 - Mira says "Father", never "Dad". Hob is "Father" to her and "the keeper" to strangers.
 - Who calls Mira what: Wren "child"; the Abbess "keeper's girl"; Solenne "Miss Tolle"; Durrow "keeper" (half joking).
+- Portrait expressions: `Mira[happy]:` etc. (happy, sad, angry, surprised) for Mira, Osk, Pell and Tamsin, only where the
+  feeling is plain from the line; a dry joke is happy, determination is angry, shock or a discovery is surprised. Untagged = neutral.
 - "Forty years" belongs to Fisher Tam and Solenne only. Real weekday names are not used.
 - The lighting rule, said the same way everywhere: the five great towers wind the Clock; every keeper's lamp is a link
   in the chain that carries their light down to it. One dark lamp weakens the chain; all dark at once cuts it.
