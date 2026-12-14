@@ -73,6 +73,15 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
+   Tower identities (towers r1, Dec 14): wall kinds are dispatched through `ts_tower.WALLS` (`_wall_strip_z`); a
+   tower file adds its own kind there and installs the dispatcher in its build function (and preview):
+   `columns` (basalt columns: Skerry isle and tower rooms), `glass` (ts_tower_lantern: night panes in brass
+   mullions over a marble plinth), `reedbound` (ts_tower_mire: lashed reed bundles over a drowned stone foot),
+   `icewall` (ts_tower_rime: snow cap, icicles, glazed ashlar, rime feathers). A wall strip may use only the
+   wall palette (2): a rope or glass colour from another palette splits the 8x8 tiles. Floors `emberflags`
+   (basalt with ember joints: zone it round lava), `rimeflags` and `glaze` (Rime), feature `ember_window`
+   (a forge-lit arched window), Mire `drowned=[(x, y)]` (a drowned column, ground palette only). Smooth
+   ellipse zones cost ~40-90 tiles; noise-edged zones cost 3-4x that (skerry_mid hit 1005 of 1024).
    The Mire Light has its own layer, tools/art/ts_tower_mire.py (`mire` dressing; json build/gfx/mire_rooms.json;
    maps tools/maps/ch6_mire.py with its own `room_map()`): floor kind `bog` is the room's plain floor (open water
    costs no tiles), `land` shapes become `peat` zones and, with `boards`, the only walkable part (paint_mire

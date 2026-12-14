@@ -1813,10 +1813,9 @@ FxColour:
 
 FxQuake:
  .ai16
- ; BG1 / BG2 VOFS = their battle values + the quake; BG1 also - the sink
+ ; BG1 / BG2 VOFS = their battle values + the quake
  lda fx_qt
  ora fx_qa
- ora fx_snk
  bne +
  lda fx_vb1
  sta bg1_vofs
@@ -1851,14 +1850,9 @@ FxQuake:
  clc
  adc s_x
  sta bg2_vofs
- lda fx_snk
- xba
- and #$00FF
- eor #$FFFF
- sec
- adc s_x                  ; quake - sink
+ lda fx_vb1               ; (the sink is per line: FX_WAVEV, applied by bt_motion's EmBuild)
  clc
- adc fx_vb1
+ adc s_x
  sta bg1_vofs
  rts
 
@@ -1958,11 +1952,11 @@ FxWave:
  xba
  and #$00FF
 +++
- sta s_n
+ sta fx_s+16
  bra @build
 @off:
  stz fx_wva
- stz s_n
+ stz fx_s+16
 @build:
  inc fx_wvp
  inc fx_wvp
@@ -1995,7 +1989,7 @@ FxWave:
 +
  sta $4202
  A8
- lda s_n
+ lda fx_s+16
  sta $4203
  A16
  nop

@@ -234,6 +234,29 @@ def stump_decal(seed):
     return c
 
 
+def drowned_column(seed, h=26):
+    """A drowned column of the old tower standing out of the bog (towers r1): broken off jagged,
+    furred with moss, a pale weed rim at the waterline, ripples round its foot. Ground palette only."""
+    r = random.Random(seed)
+    c = Canvas(16, h)
+    c.ellipse(8, h - 3, 7, 2.2, DEEP)
+    for y in range(3, h - 3):
+        for x in range(4, 12):
+            lx = x - 4
+            c.set(x, y, REED if lx == 0 and y < h - 8 else MOSSP[2] if lx < 3 else MOSSP[1] if lx < 6 else MOSSP[0])
+            if (x * 5 + y * 3 + seed) % 7 == 0:
+                c.set(x, y, SCUM)
+    tops = [r.randrange(0, 5) for _ in range(8)]
+    for k, t in enumerate(tops):
+        for y in range(3, 3 + t):
+            c.set(4 + k, y, 0)
+        c.set(4 + k, 3 + t, REED if k < 4 else MOSSP[2])
+    c.hline(4, h - 8, 8, REED); c.hline(4, h - 7, 8, MOSSP[0])
+    c.hline(3, h - 4, 10, GLINT); c.set(2, h - 3, GLINT); c.set(13, h - 3, GLINT)
+    c.outline(G_OUT)
+    return c
+
+
 def scum_decal(w, h, seed):
     """Green scum and duckweed drifting on the water."""
     r = random.Random(seed)
@@ -307,6 +330,67 @@ def B(*pts):
 BW = 30           # boardwalk width (px)
 
 
+# ---------------------------------------------------------------------------
+# the reed-bound wall (towers r1, style S3): the Tidewives bind their drowned tower in reed. Below the
+# coping, bundles of reed stand on end lashed with rope bands; the old green stone shows at the foot,
+# black with wet up to a tide line of weed, where the bog has risen. Wall kind 'reedbound'.
+def reedbound_strip(w, seed, fh):
+    P_ = 48
+    r = random.Random(seed + 13)
+    c = TF._Wrap(P_, fh)
+    stone_top = fh - 11
+    tide = fh - 7
+    for x in range(P_):
+        c.set(x, 0, TF.GRAN[4]); c.set(x, 1, TF.GRAN[3]); c.set(x, 2, TF.GRAN[1]); c.set(x, 3, TF.W_OUT)
+    # reed bundles, 6-8 px each, each stalk a column with its own tone; lit on the west side
+    x = 0
+    while x < P_:
+        bw = r.choice((6, 7, 8))
+        if P_ - x - bw < 5:
+            bw = P_ - x
+        sag = r.randrange(0, 2)
+        for xx in range(x, x + bw):
+            lx = xx - x
+            for y in range(4, stone_top + 2):
+                if lx == 0:
+                    col = TF.WMORT
+                elif lx == 1:
+                    col = TF.BRICK[4] if (y + xx) % 5 else TF.BRICK[3]
+                elif lx == bw - 1:
+                    col = TF.BRICK[0]
+                else:
+                    col = TF.BRICK[(xx * 7 + seed) % 2 + 1 + ((y + xx * 3) % 9 == 0)]
+                c.set(xx, y, col)
+        for by in (8 + sag, 16 + sag):                  # rope bands round the bundle
+            if by < stone_top:
+                for xx in range(x, x + bw):
+                    c.set(xx, by, TF.GRAN[4] if xx - x > 0 else TF.WMORT)
+                    c.set(xx, by + 1, TF.WMORT)
+        x += bw
+    # the drowned stone foot: dark wet blocks, weed hanging at the tide line, a pale salt rim above it
+    for x in range(P_):
+        for y in range(stone_top + 2, fh - 1):
+            blk = ((x + (4 if (y - stone_top) // 4 % 2 else 0)) % 12) == 0 or (y - stone_top) % 4 == 1
+            if y >= tide:
+                col = TF.WMORT if blk else (TF.GRAN[0] if (x + y) % 3 else TF.GRAN[1])
+            else:
+                col = TF.GRAN[0] if blk else TF.GRAN[2]
+            c.set(x, y, col)
+        c.set(x, tide - 1, TF.GRAN[4] if x % 5 else TF.GRAN[3])
+        if r.random() < 0.55:
+            for k in range(r.randrange(1, 4)):
+                c.set(x, tide + k, TF.WMOSS[(k + x) % 2])
+        c.set(x, fh - 1, TF.W_OUT)
+    out = Canvas(w, fh)
+    for y in range(fh):
+        for x in range(w):
+            out.px[y][x] = c.px[y][x % P_] or TF.GRAN[2]
+    return out
+
+
+TT.WALLS['reedbound'] = reedbound_strip
+
+
 def rooms():
     R = {}
     # ---- the isle: the jetty, the reed boats, the tower foot ----
@@ -329,7 +413,7 @@ def rooms():
     )
     # ---- floor 1: the causeway hall (three marker lamps) ----
     R['mire_1'] = dict(
-        w=32, h=32, seed=103, kind='bog', wall='brick',
+        w=32, h=32, seed=103, kind='bog', wall='reedbound',
         floor=[('rrect', C(1.5), C(11), C(30.5), C(31), 72), ('rect', C(15), C(9), C(17), C(12.5)),
                ('rect', C(15), C(29), C(17), C(32))],
         land=[('ell', C(16), C(28.6), C(3.4), C(1.9)), ('rect', C(15), C(29), C(17), C(32)),
@@ -346,13 +430,14 @@ def rooms():
         posts={'a': (19, 28), 'b': (4, 19), 'c': (28, 20)},
         reeds=[(C(3), C(25), 26, 16), (C(24), C(13), 30, 16), (C(9), C(19), 22, 14), (C(20), C(23), 24, 14)],
         stumps=[(C(12), C(21)), (C(21), C(14)), (C(28), C(24))],
+        drowned=[(C(29), C(15))],
         scum=[(C(19), C(20), 36, 12), (C(6), C(15), 30, 10), (C(12), C(28), 22, 8)],
         features=[(C(15), 'arch', C(12)), (C(6), 'slit'), (C(25), 'slit'), (C(10.5), 'banner'), (C(20.5), 'banner')],
         doors=[(15, 11), (16, 11)],
     )
     # ---- floor 2: the feeding room (the well in the middle) ----
     R['mire_2'] = dict(
-        w=36, h=28, seed=105, kind='bog', wall='brick',
+        w=36, h=28, seed=105, kind='bog', wall='reedbound',
         floor=[('rrect', C(1.5), C(10), C(34.5), C(27), 72), ('rect', C(17), C(26), C(19), C(28)),
                ('rect', C(4), C(9), C(6), C(13))],
         land=[('ell', C(18), C(25.2), C(3.2), C(1.6)), ('rect', C(17), C(26), C(19), C(28)),
@@ -377,7 +462,7 @@ def rooms():
     )
     # ---- floor 3: Sallow's floor ----
     R['mire_3'] = dict(
-        w=28, h=28, seed=107, kind='bog', wall='brick',
+        w=28, h=28, seed=107, kind='bog', wall='reedbound',
         floor=[('rrect', C(1.5), C(10), C(26.5), C(27), 64), ('rect', C(13), C(26), C(15), C(28)),
                ('rect', C(13), C(9), C(15), C(12))],
         land=[('ell', C(14), C(25.2), C(3.0), C(1.6)), ('rect', C(13), C(26), C(15), C(28)),
@@ -392,13 +477,14 @@ def rooms():
         posts={'a': (4, 17), 'b': (24, 17), 'c': (16, 18)},
         reeds=[(C(3), C(22), 24, 14), (C(22), C(22), 24, 14), (C(8), C(13), 26, 14), (C(18), C(13), 26, 14)],
         stumps=[(C(10), C(21)), (C(18), C(15))],
+        drowned=[(C(9), C(15)), (C(20), C(15)), (C(20), C(26))],
         scum=[(C(10), C(15), 26, 8), (C(16), C(21), 26, 8)],
         features=[(C(13), 'arch', C(12)), (C(6), 'slit'), (C(21), 'slit'), (C(9.5), 'banner'), (C(17.5), 'banner')],
         doors=[(13, 11), (14, 11)],
     )
     # ---- the lamp room ----
     R['mire_top'] = dict(
-        w=20, h=20, seed=109, kind='flags', wall='brick',
+        w=20, h=20, seed=109, kind='flags', wall='reedbound',
         floor=[('ell', C(10), C(12.5), C(8.5), C(6)), ('rect', C(9), C(18), C(11), C(20))],
         features=[(C(3.5), 'window_moon'), (C(7.5), 'window_moon'), (C(12), 'window_moon'), (C(15.5), 'window_moon')],
         decals=[(C(10) - 22, C(9.6) - 18, TT.dais_decal())],
@@ -463,6 +549,8 @@ def paint_mire(spec, risen=()):
             decals.append((x0 - w // 2, y0 - h + 4, reeds_decal(w, h, x0 * 7 + y0)))
         for (x0, y0) in spec.get('stumps', ()):
             decals.append((x0, y0, stump_decal(x0 + y0)))
+        for (x0, y0) in spec.get('drowned', ()):
+            decals.append((x0 - 8, y0 - 22, drowned_column(x0 + y0)))
         walk &= wk
     if 'well' in spec:
         cx, cy, rr = spec['well']
@@ -500,8 +588,9 @@ def paint_mire(spec, risen=()):
     return r
 
 
-CUSTOM = {'land', 'boards', 'risen', 'posts', 'reeds', 'stumps', 'scum', 'totems', 'well', 'baskets', 'grate'}
+CUSTOM = {'land', 'boards', 'risen', 'posts', 'reeds', 'stumps', 'scum', 'totems', 'well', 'baskets', 'grate', 'drowned'}
 _ORIG_PAINT = TF.paint_room
+_ORIG_WS = TF.wall_strip
 ALTS = {}                 # room -> group -> [(x, y)] cells that change
 
 
@@ -565,6 +654,7 @@ def build_mire(name, outdir=None):
     saved = (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells)
     TF.PALS = DRESS['mire']
     TF.DARK, TF.LIGHT = TF._shift_maps()
+    TF.wall_strip = TT._wall_strip_z(_ORIG_WS)
     specs = rooms()
     TF.rooms = lambda: specs
     TF.ROOM_SETS = ROOM_SETS
@@ -584,6 +674,7 @@ def build_mire(name, outdir=None):
         return ts
     finally:
         TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells = saved
+        TF.wall_strip = _ORIG_WS
 
 
 if __name__ == '__main__':
@@ -591,6 +682,7 @@ if __name__ == '__main__':
     from PIL import Image
     TF.PALS = DRESS['mire']
     TF.DARK, TF.LIGHT = TF._shift_maps()
+    TF.wall_strip = TT._wall_strip_z(_ORIG_WS)
     specs = rooms()
     for rn in (sys.argv[1:] or list(specs)):
         st = tuple(sys.argv[2:]) if False else tuple(specs[rn].get('risen', {}))
