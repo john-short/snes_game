@@ -771,6 +771,102 @@ def peat_shambler():
 
 
 # ===========================================================================
+# The Rime Light (frost)
+# ===========================================================================
+def _icicles(c, cols, seed=3, every=3, maxlen=4):
+    """Hang icicles under the lower edges of a finished picture."""
+    import random
+    r = random.Random(seed)
+    src = c.copy()
+    for x in range(c.w):
+        for y in range(c.h - 1):
+            if src.get(x, y) not in (0, 1) and src.get(x, y + 1) in (0, 1) and src.get(x, y + 2) == 0 \
+                    and (x * 7 + y) % every == 0:
+                L = r.randint(1, maxlen)
+                for k in range(L):
+                    if y + 1 + k < c.h and c.get(x, y + 1 + k) in (0, 1):
+                        c.set(x, y + 1 + k, cols[0] if k < L - 1 else cols[1])
+    return c
+
+
+def ice_wisp():
+    """Ice Wisp: the Prism Wisp's cold cousin: a flame of blue-white frost
+    round a snowflake shard, frost motes trailing (a recolour with rime)."""
+    c, _ = prism_wisp()
+    pal = _pal(['#081020',                                   # 1 outline
+                '#1a3a6a', '#2e64a0', '#5a9ad0', '#9ccaf0', '#e0f4ff',   # 2-6 frost flame
+                '#ffffff',                                   # 7 white core
+                '#c0e8ff', '#e8f8ff', '#a0d8f8', '#80c0f0', '#d8f0ff',   # 8-12 frost fringe
+                '#0e1a3a', '#f4fcff'])                       # 13 eye dark, 14 shard face
+    return c, pal
+
+
+def rime_walker():
+    """Rime Walker: a dead keeper's armour walking in a shell of rime, the
+    mirror shield frosted blind, icicles hanging from every edge, the visor
+    lit cold blue (the Mirror Knight's frame under ice)."""
+    c, _ = mirror_knight()
+    pal = _pal(['#080c18',                                   # 1 outline
+                '#2a3a5a', '#46628a', '#7096b8', '#a8cae0', '#e0f0fa',   # 2-6 rimed steel
+                '#ffffff',                                   # 7 glare
+                '#3a5a8a', '#6a9ac8', '#c0e0f8',             # 8-10 ice over the breastplate
+                '#80e0ff',                                   # 11 visor glow
+                '#a8c8e0', '#e0f0ff',                        # 12-13 frosted shield
+                '#2a3a6a', '#5a78a8'])                       # 14-15 frozen plume
+    return _icicles(c, [10, 7], seed=5, every=3, maxlen=4), pal
+
+
+def rime_seal():
+    """Rime Seal: a bull seal of the ice shelf, huge and white with a crust
+    of rime on its back, reared on its fore-flippers, head thrown up and
+    back with the jaw open, black eyes, long tusks, frost smoking from it."""
+    pal = _pal(['#0a0e18',                                   # 1 outline
+                '#5a6a80', '#7a8ca2', '#a0b2c6', '#c8d6e4', '#eef4fa',   # 2-6 white pelt
+                '#ffffff',                                   # 7 snow / glint
+                '#3a5a7a', '#8ab8e0', '#c8e8ff',             # 8-10 rime crust ice
+                '#101018', '#f0e8d0',                        # 11 eye/nose, 12 tusk
+                '#5a2a3a', '#a85a6a',                        # 13-14 mouth
+                '#8a9aaa'])                                  # 15 whiskers / frost breath
+    W = [2, 3, 4, 5, 6]
+    I = [8, 9, 10]
+    p = Paint(64, 52, [W, I])
+    # ice floe under it
+    p.blob(30, 49, 28, 3, [8, 9, 10], flat=0.0)
+    p.line(4, 49, 56, 49, 10)
+    # tail flippers fanned at the left
+    p.poly([(10, 40), (1, 34), (3, 44)], 3); p.poly([(10, 42), (2, 47), (9, 48)], 2)
+    # body: a great teardrop, reared toward the right
+    p.blob(24, 38, 18, 10, W, rot=-0.25, rim=8)
+    p.tube([(34, 34), (40, 26), (44, 20)], 9.0, 7.0, W, rim=8)
+    # rime crust along the back: ice plates and frost
+    for (x, y, r) in ((14, 30, 3.2), (20, 27, 3.6), (27, 24, 3.2), (33, 20, 2.8), (38, 15, 2.4)):
+        p.blob(x, y, r, r * 0.7, I, flat=0.2)
+        p.set(x - 1, y - 1, 7)
+    # fore-flipper planted
+    p.tube([(38, 36), (42, 44), (48, 47)], 3.4, 2.4, W[:4])
+    p.line(44, 47, 50, 48, 2)
+    # head thrown up and back, jaw open
+    p.blob(48, 14, 7.5, 6.5, W, rim=8)
+    p.blob(54, 16, 4.5, 3.6, W[2:])                             # muzzle
+    p.poly([(52, 18), (62, 15), (61, 21), (52, 22)], 13)        # open mouth
+    p.poly([(52, 21), (60, 21), (58, 24), (52, 24)], lambda x, y: 4 if y < 23 else 3)   # lower jaw
+    p.line(53, 19, 60, 17, 14)
+    # tusks
+    p.line(55, 20, 56, 27, 12); p.line(56, 20, 57, 27, 12); p.set(57, 28, 7)
+    p.line(59, 20, 59, 25, 12)
+    # eye and nose
+    p.blob(49, 11, 1.8, 1.8, [11, 11], flat=0.0); p.set(48, 10, 7)
+    p.blob(58, 13, 1.3, 1.0, [11, 11], flat=0.0)
+    for (y, L) in ((15, 5), (17, 6)):                           # whiskers
+        p.line(56, y, 56 + L, y - 2, 15)
+    # frost breath curling out of the mouth
+    for (x, y) in ((62, 12), (63, 9), (61, 7), (63, 5)):
+        p.set(x, y, 15)
+    p.set(62, 10, 7)
+    return _icicles(p.finish(), [9, 10], seed=11, every=5, maxlen=2), pal
+
+
+# ===========================================================================
 # Bosses that read as bosses (sprite review r1, P2-8)
 # ===========================================================================
 def proctor_general():
@@ -928,6 +1024,9 @@ PAINTED_CH6B = {
     'toad:bog': bog_toad,
     'eel:mire': mire_leech,
     'golem:peat': peat_shambler,
+    'wisp:ice': ice_wisp,
+    'knight:ice': rime_walker,
+    'seal:white': rime_seal,
     'robed:ambry': proctor_general,     # replaces painted_ch4's recoloured Proctor
     'captain:orme': captain_orme,
 }
