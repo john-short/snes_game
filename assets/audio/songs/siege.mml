@@ -4,21 +4,22 @@
 ; drive in eighths, the snare keeps step, timpani land like the long eighteen.
 ; A 16 (brass: the waltz's head in D minor; Dm A Gm Dm | Gm F Bb A | Dm Dm Gm A
 ; | Bb Gm A Dm), B 8 (the reed alone with the waltz's D minor turn, the guns
-; quieter: Dm A Gm A | Dm F Gm A). ~33 s.
+; quieter: Dm A Gm A | Dm F Gm A), C 16 (the horn sings the waltz's own D minor
+; theme low, the drums march: Dm A Gm A Dm F Gm A | Bb C Am Dm Gm C F A). ~55 s.
 #tempo 132
 #echo 3 40 30 26 1
 #sfxvoices 8 7
-#dyn 144 0:1.0 16:0.7,144
+#dyn 144 0:1.0 16:0.7,144 24:0.9,144
 #def S c8 c8 g8 > c8 < c8 g8
 #ch 1
-@brass v84 p9 o4 l4 E1 V20,7,40
+@brass v60 p9 o4 l4 E1 V20,7,40
 r2.
 L
 a > d f | e2 d | < b- > d g | f2. |
 e g b- | a2 g | f e d | c+2 < a4 > |
 < a > d f | a2 g | g f e | e2. |
 f2 d4 | g f e | e2 c+4 | d2. <
-[r2.]8
+[r2.]24
 #ch 2
 @reed v0 p13 o5 l4 E1 V26,7,32
 r2.
@@ -26,19 +27,26 @@ L
 [r2.]16
 v84 a > d f | e2 d | d c < b- | a2 e |
 f a > d | d2 c | < b- a g | a2. |
+; C: the waltz's D minor theme (veil.mml bars 17-32), low on the horn
+@horn v90 o4 a > d f | e2 d | d c < b- | a2 e |
+f a > d | d2 c | < b- a g | a2. |
+b- > d f | e2 c | e c < a | > d2. |
+< g b- > d | c < b- g | f2. | e2 g @reed v0
 #ch 3
-@strings v60 p5 o3 l8 q5 E1
+@strings v120 p5 o3 l8 q5 E1
 k2{S}
 L
 k2{S} k-3{S} k-5{S} k2{S} k-5{S} k5{S} k-2{S} k-3{S}
 k2{S} k2{S} k-5{S} k-3{S} k-2{S} k-5{S} k-3{S} k2{S}
-w40,96 k2{S} k-3{S} k-5{S} k-3{S} w60,192 k2{S} k5{S} k-5{S} k-3{S} k0
+w80,96 k2{S} k-3{S} k-5{S} k-3{S} w110,192 k2{S} k5{S} k-5{S} k-3{S}
+w120,96 k2{S} k-3{S} k-5{S} k-3{S} k2{S} k5{S} k-5{S} k-3{S} k-2{S} k0{S} k-3{S} k2{S} k-5{S} k0{S} k5{S} k-3{S} k0
 #ch 4
 @bass v80 p10 o2 l2. q7
 d
 L
 d < a > g d g f b- a d d g a b- g a d
 d < a > g < a > d f g < a >
+d < a > g < a > d f g < a b- > c < a > d g c f < a >
 #ch 5
 ; the long eighteen: timpani on the downbeats, rolls into each section
 @timpani v74 p7 o2 l4
@@ -47,15 +55,29 @@ L
 d r2 | r2. | g r2 | r2. | g r2 | r2. | b- r2 | a8 a8 a8 a8 a8 a8 |
 d r2 | r2. | g r2 | r2. | b- r2 | r2. | a r2 | l16 a a a a a a a a a a a a l4 |
 v56 d r2 | r2. | r2. | r2. | d r2 | r2. | r2. | a8 a8 a8 a8 a8 a8 v74
+d r2 | r2. | g r2 | r2. | d r2 | r2. | g r2 | a8 a8 a8 a8 a8 a8 |
+b- r2 | r2. | a r2 | r2. | g r2 | r2. | f r2 | l16 a a a a a a a a a a a a l4 |
 #ch 6
-@snare v58 p12 o5 l8
+@snare v100 p12 o5 l8
 r2.
 L
 [ c c16 c16 r8 c r c ]16
-v40 [ c r r c r r ]8 v58
+v66 [ c r r c r r ]8 v100
+[ c r c16 c16 r r c ]15 l16 c c c c c c c c c c c c l8
 #ch 7
 @choir q8 v50 p16 o4 l2. E1
 r
 L
 f e d f d c d c+ f f d c+ d d c+ d
 [r]8
+f e d e f f d e f e e f d e f e
+#ch 8
+; fiddle doubling ch1 +12 semitones for the bright band (r3 M1)
+@fiddle v36 p12 o4 l4 E1 V24,7,40 k12
+r2.
+L
+a > d f | e2 d | < b- > d g | f2. |
+e g b- | a2 g | f e d | c+2 < a4 > |
+< a > d f | a2 g | g f e | e2. |
+f2 d4 | g f e | e2 c+4 | d2. <
+[r2.]24

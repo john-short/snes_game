@@ -107,6 +107,9 @@ script s6_tolle_init
   ret
 again:
   call b6_home
+  ifnot CH6_END -> home_end
+  call c7_home
+home_end:
   ret
 
 script s6_hob_bed
@@ -325,7 +328,7 @@ script k6_isle_init
   ifnot SKERRY_ELDERS -> done
   if SKERRY_LIT -> done
   spawn 10 varrin_elder 16 25 up
-  spawn 11 varrin_elder 19 25 up
+  spawn 11 varrin_elder2 19 25 up
   if K6_ARRIVED -> done
   setflag K6_ARRIVED
   fadein

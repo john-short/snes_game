@@ -45,6 +45,7 @@ def main():
     run(PY, 'tools/maps/ch6.py')
     run(PY, 'tools/maps/ch6_mire.py')
     run(PY, 'tools/maps/ch6_lantern.py')
+    run(PY, 'tools/maps/ch7.py')
     # Chapter 8: the Deep Clock
     run(PY, 'tools/maps/ch8.py')
     run(PY, 'tools/mapc.py', '--evt')

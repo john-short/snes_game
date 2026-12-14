@@ -1,0 +1,244 @@
+# Chapter 7: the Seabed Gate (milestone 1: home, the crack in the den, the
+# drained deep, the Drowned Stair, the causeway, the sluice halls).
+# Maps: tools/maps/ch7.py; rooms painted by tools/art/ts_tower_gate.py.
+#
+# Day ledger: the morning after the Rime Light (all five towers lit, CH6_END).
+# In the night the tide surged in over the flats as far as the harbour wall,
+# then went out again, further than it has ever gone: the Gate's basin under
+# Brindle has drained, and the Meridian has gone down the deep channel into it.
+#
+# The opening runs from the Tolle house (s6_tolle_init calls c7_home after
+# b6_home once CH6_END is set; the Ch6 builder adds that call).
+#
+# The sluice halls: three levers (G7_L1..3). Lever 1 lets the sea into the
+# west basin; lever 2 turns that water east; lever 3 shuts the lock, which
+# floods the north channel. A run of slabs stands above the water when its
+# basin is full: west (G7_SW) = L1 and not L2, east (G7_SE) = L1 and L2,
+# north (G7_SN) = L3. Pull a lever again to undo it.
+#
+# Flags: C7_HOME, C7_CRACK, C7_DEEP, C7_STAIR, C7_CAUSEWAY, G7_MARINE,
+# C7_SLUICE, G7_L1, G7_L2, G7_L3, G7_SW, G7_SE, G7_SN, C7_M1 (the way on).
+#
+# Actor numbers: spawned actors use 10 and up.
+
+# ===========================================================================
+# Home: the morning after the five
+# ===========================================================================
+script c7_home
+  if C7_HOME -> done
+  setflag C7_HOME
+  fadein
+  text "In the night the tide came back. It came in over the flats in one long breath, all the way to the harbour wall, and the boats lifted on their mud and knocked together like bells."
+  text "Then it went out again. Further than it has ever gone."
+  text "Rhee: Durrow's boys were up on the headland at dawn. They say there's a hole in the sea where the deep channel was. They say the Meridian's gone down into it, stern lights and all."
+  text "Hob: Not a hole. A basin. My grandmother called it the Gate. She said Brindle was built on its lid."
+  text "Pell: That's not the kind of thing you say to children."
+  text "Hob: It was the kind of thing she said. ...The cave under the light goes down further than the den, Mira. There's a crack in the floor where the old king slept. It was always full of black water. I'd look now."
+  text "Mira: You're not coming."
+  text "Hob: I'm keeping a lamp. Somebody has to, and I can do it sitting down. Go on. Rhee will feed me broth until you're back."
+  text "Rhee: I will, and he'll complain about it."
+  text "Tamsin: If Corvane went down there with the Meridian, he went down to open it. Whatever's under it, he means to feed it or free it. He never told us which."
+  text "Osk: Then we ask him."
+  heal
+done:
+  ret
+
+# ===========================================================================
+# The Hermit King's den: the crack in the floor
+# ===========================================================================
+script c7_crack
+  if CH6_END -> open
+  text "A crack in the den floor, brim-full of black water. It doesn't move, even when you drop a pebble in. The pebble doesn't make a sound."
+  end
+open:
+  if C7_CRACK -> down
+  setflag C7_CRACK
+  text "The crack in the den floor is empty. The black water has gone out with the tide, and under it are steps: square, even steps, cut by someone who meant them to last."
+  text "Pell: Clockwright work. Look at the edges. They cut stone the way we cut butter."
+  text "Osk: The air's coming up out of it. Cold. Salt. Old."
+  text "Mira: Down, then."
+down:
+  sfx door
+  fadeout
+  warp gull_4 17 10 down
+  end
+
+# ===========================================================================
+# gull_4: the drained deep
+# ===========================================================================
+script c7_g4_init
+  if C7_DEEP -> done
+  setflag C7_DEEP
+  fadein
+  text "Under the Depths, Gull Cave goes on: a great round chamber the sea filled for longer than anyone has had a name. Far up the walls the old tide marks run in rings, white with shell."
+  text "The sea has gone out of it today and left its floor in pools, and slabs of wet black rock like the backs of sleeping animals."
+  text "Tamsin: Mind the pools. The deep ones still have something in them."
+  text "Pell: Most things that live this deep have never seen a lantern. Let's not be the first one they eat."
+done:
+  end
+
+script c7_shrine
+  text "A keepers' lamp on an iron hook, set into the rock by someone who came this far once and meant to come back. The oil in it is fresh."
+  heal
+  sfx heal
+  text "Mira: Somebody's been keeping it. ...Father."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+# ===========================================================================
+# The Drowned Stair
+# ===========================================================================
+script c7_stair_init
+  if C7_STAIR -> done
+  setflag C7_STAIR
+  fadein
+  text "The stair goes down under a roof of water."
+  text "Above them, where a ceiling should be, is the sea: held up in a great curved pane, green and slow, with the morning coming down through it in shaking ropes of light."
+  text "A shadow slides across the floor, and another. Fish, a long way up, going about their business on the other side of the glass."
+  text "Osk: I don't like it."
+  text "Pell: It's glass. Clockwright glass. It has held the whole Lantern Sea up off this stair for longer than there have been lighthouses."
+  text "Osk: I didn't say it would break. I said I don't like it."
+  text "Tamsin: The Admiralty charts mark a reef here. Just a reef. Forty fathoms, foul ground, keep off."
+  text "Mira: They knew."
+  text "Tamsin: Somebody did. Somebody always does."
+done:
+  end
+
+# ===========================================================================
+# The causeway: the Meridian's hull
+# ===========================================================================
+script c7_causeway_init
+  if C7_CAUSEWAY -> done
+  setflag C7_CAUSEWAY
+  fadein
+  text "A causeway of grey slabs crosses the basin, and across the far end of it, like a wall built in the wrong place, lies the Meridian."
+  text "She came down the deep channel stern first and grounded across the mouth of the basin. Her side is black tar and white streak, her gunports shut, her copper green with the night's weed."
+  text "Tamsin: That's how you hold a door. You put something too heavy to move in front of it."
+  text "Mira: Or something nobody will dare to move. A flagship."
+  text "Tamsin: ...Yes. He'd think of it like that."
+done:
+  end
+
+script c7_hull
+  text "The Meridian's side goes up like a cliff. Her gangway hangs from the gun deck, out of reach, and the water between is deep and black."
+  text "Tamsin: There's a sally port on the lock side. They'll have rigged a way across up there."
+  end
+
+script c7_marine
+  text "A marine sits on the slab with his musket across his knees, looking at the ship."
+  text "Marine: Lieutenant Hale. ...They said you'd be the one who came."
+  text "Tamsin: Who did?"
+  text "Marine: The Admiral. At muster, last night. He said: when Hale comes, let her pass. Anyone who can't do that goes below and stays there."
+  text "Marine: Half of us went below. Half of those came out again after dark, and they didn't come out right. Wet through. Quiet. Walking on the bottom."
+  text "Pell: The drowned ones. On the stair."
+  text "Marine: I was on watch with two of them. Mattock and Lisle. I'd know their coats anywhere."
+  ask "Tell him to go home?"
+  choice -> stay
+  text "Tamsin: Go up the stair, sailor. Follow the lamps. Brindle's at the top, and there's a woman there who makes broth whether you want it or not."
+  text "Marine: ...Aye, Lieutenant."
+  setflag G7_MARINE
+  fadeout
+  hide 2
+  fadein
+  end
+stay:
+  text "Tamsin: Stay out of the water, then. And keep that lamp lit."
+  end
+
+# ===========================================================================
+# The sluice halls
+# ===========================================================================
+script c7_sluice_init
+  call tw_gate_sluice_sync
+  if C7_SLUICE -> done
+  setflag C7_SLUICE
+  fadein
+  text "The sluice halls: a round hall of Clockwright stone with the sea held back behind its north wall, and two basins in its floor, one to either side of a dry channel."
+  text "Three iron levers stand on three islands of stone. The slabs of the walks lie on the basin floors, green with weed, a fathom under."
+  text "Pell: Floating walks. When a basin fills, its slabs come up with it. Somebody designed this to be crossed only by somebody who understood it."
+  text "Osk: Or by somebody who pulls everything until it works."
+  text "Pell: That's also a kind of understanding. A worse kind."
+done:
+  end
+
+script c7_sluice
+  clrflag G7_SW
+  clrflag G7_SE
+  clrflag G7_SN
+  ifnot G7_L1 -> north
+  if G7_L2 -> east
+  setflag G7_SW
+  goto north
+east:
+  setflag G7_SE
+north:
+  ifnot G7_L3 -> sync
+  setflag G7_SN
+sync:
+  sfx rumble
+  shake 20
+  call tw_gate_sluice_sync
+  ret
+
+script c7_lever_1
+  text "The first lever. A plate under it reads, in Clockwright script, a single word Pell turns over twice before he says it: Inflow."
+  ask "Pull the lever?"
+  choice -> no
+  sfx chain
+  if G7_L1 -> off
+  setflag G7_L1
+  call c7_sluice
+  text "Behind the wall the sea finds a way in. The west basin fills, and its slabs rise to the surface, streaming."
+  end
+off:
+  clrflag G7_L1
+  call c7_sluice
+  text "The inflow shuts. The water goes down out of the basins, and the walks go down with it."
+no:
+  end
+
+script c7_lever_2
+  text "The second lever. The plate reads: Turn."
+  ask "Pull the lever?"
+  choice -> no
+  sfx chain
+  if G7_L2 -> off
+  setflag G7_L2
+  call c7_sluice
+  text "Somewhere under the floor a gate swings over. The west basin drains into the east one, and the east walk comes up as the west walk goes down."
+  end
+off:
+  clrflag G7_L2
+  call c7_sluice
+  text "The gate under the floor swings back."
+no:
+  end
+
+script c7_lever_3
+  text "The third lever. The plate reads: Lock."
+  ask "Pull the lever?"
+  choice -> no
+  sfx chain
+  if G7_L3 -> off
+  setflag G7_L3
+  call c7_sluice
+  text "The lock gate shuts with a sound like a door in a church. The channel to the north fills, and its slabs rise to the gate."
+  end
+off:
+  clrflag G7_L3
+  call c7_sluice
+  text "The lock opens again, and the north channel drains."
+no:
+  end
+
+script c7_way_on
+  if C7_M1 -> done
+  setflag C7_M1
+  text "Beyond the north gate a gangway of lashed spars climbs out over the dark to the Meridian's gun deck. Lantern light up there, and voices, and the creak of a ship lying the wrong way."
+  text "Tamsin: That's the lock side. They'll be waiting."
+  text "Mira: Then they won't be surprised."
+done:
+  end

@@ -9,10 +9,12 @@
 # reach: open 14 10
 # reach: open 15 9
 # reach: open 15 10
+# reach: open 18 12
+# reach: open 18 13
+# reach: open 18 17
+# reach: open 18 18
 # reach: open 22 12
 # reach: open 22 13
-# reach: open 22 17
-# reach: open 22 18
 tileset: lantern_lo
 music: SONG_TOWER_LANTERN
 encounters: lantern
@@ -27,312 +29,317 @@ legend:
   = lantern_2_gate1_15_9
   + lantern_2_gate1_14_10
   * lantern_2_gate1_15_10
-  % lantern_2_m10_8_25
-  & lantern_2_m10_8_26
-  @ lantern_2_m11_8_25
-  $ lantern_2_m11_8_26
-  ? lantern_2_m20_22_17
-  / lantern_2_m20_22_18
-  \ lantern_2_m21_22_17
-  | lantern_2_m21_22_18
-  - lantern_2_m30_4_17
-  _ lantern_2_m30_4_18
-  ~ lantern_2_m31_4_17
-  ^ lantern_2_m31_4_18
-  < lantern_2_r10_22_12
-  > lantern_2_r10_22_13
-  ( lantern_2_r11_22_12
-  ) lantern_2_r11_22_13
-  [ lantern_2_r20_4_12
-  ] lantern_2_r20_4_13
-  { lantern_2_r21_4_12
-  } lantern_2_r21_4_13
-  0 void
-  1 lantern_2_13_8
-  2 lantern_2_14_8
-  3 lantern_2_15_8
-  4 lantern_2_16_8
-  5 lantern_2_3_9
-  6 lantern_2_4_9
-  7 lantern_2_5_9
-  8 lantern_2_6_9
-  9 lantern_2_7_9
-  a lantern_2_8_9
-  b lantern_2_9_9
-  c lantern_2_10_9
-  d lantern_2_11_9
-  e lantern_2_12_9
-  f lantern_2_13_9
-  g lantern_2_14_9
-  h lantern_2_15_9
-  i lantern_2_16_9
-  j lantern_2_17_9
-  k lantern_2_18_9
-  l lantern_2_19_9
-  m lantern_2_20_9
-  n lantern_2_21_9
-  o lantern_2_22_9
-  p lantern_2_23_9
-  q lantern_2_24_9
-  r lantern_2_25_9
-  s lantern_2_26_9
-  t lantern_2_2_10
-  u lantern_2_3_10
-  v lantern_2_4_10
-  w lantern_2_5_10
-  x lantern_2_6_10
-  y lantern_2_7_10
-  z lantern_2_8_10
-  A lantern_2_9_10
-  B lantern_2_10_10
-  C lantern_2_11_10
-  D lantern_2_12_10
-  E lantern_2_13_10
-  F lantern_2_14_10
-  G lantern_2_15_10
-  H lantern_2_16_10
-  I lantern_2_17_10
-  J lantern_2_18_10
-  K lantern_2_19_10
-  L lantern_2_20_10
-  M lantern_2_21_10
-  N lantern_2_22_10
-  O lantern_2_23_10
-  P lantern_2_24_10
-  Q lantern_2_25_10
-  R lantern_2_26_10
-  S lantern_2_27_10
-  T lantern_2_1_11
-  U lantern_2_2_11
-  V lantern_2_3_11
-  W lantern_2_4_11
-  X lantern_2_5_11
-  Y lantern_2_6_11
-  Z lantern_2_7_11
-  ¡ lantern_2_8_11
-  ¢ lantern_2_9_11
-  £ lantern_2_10_11
-  ¤ lantern_2_11_11
-  ¥ lantern_2_12_11
-  ¦ lantern_2_13_11
-  § lantern_2_14_11
-  ¨ lantern_2_15_11
-  © lantern_2_16_11
-  ª lantern_2_17_11
-  « lantern_2_18_11
-  ¬ lantern_2_19_11
-  ® lantern_2_20_11
-  ¯ lantern_2_21_11
-  ° lantern_2_22_11
-  ± lantern_2_23_11
-  ² lantern_2_24_11
-  ³ lantern_2_25_11
-  ´ lantern_2_26_11
-  µ lantern_2_27_11
-  ¶ lantern_2_28_11
-  · lantern_2_1_12
-  ¸ lantern_2_2_12
-  ¹ lantern_2_3_12
-  º lantern_2_4_12
-  » lantern_2_5_12
-  ¼ lantern_2_6_12
-  ½ lantern_2_7_12
-  ¾ lantern_2_8_12
-  ¿ lantern_2_9_12
-  À lantern_2_10_12
-  Á lantern_2_11_12
-  Â lantern_2_12_12
-  Ã lantern_2_13_12
-  Ä marble
-  Å marble2
-  Æ lantern_2_16_12
-  Ç lantern_2_17_12
-  È lantern_2_18_12
-  É lantern_2_19_12
-  Ê lantern_2_20_12
-  Ë lantern_2_21_12
-  Ì lantern_2_22_12
-  Í lantern_2_23_12
-  Î lantern_2_24_12
-  Ï lantern_2_25_12
-  Ð lantern_2_26_12
-  Ñ lantern_2_27_12
-  Ò lantern_2_28_12
-  Ó lantern_2_1_13
-  Ô lantern_2_2_13
-  Õ lantern_2_3_13
-  Ö lantern_2_4_13
-  × lantern_2_15_13
-  Ø lantern_2_16_13
-  Ù lantern_2_22_13
-  Ú lantern_2_26_13
-  Û lantern_2_27_13
-  Ü lantern_2_28_13
-  Ý lantern_2_1_14
-  Α lantern_2_2_14
-  Β lantern_2_15_14
-  Γ lantern_2_16_14
-  Δ lantern_2_27_14
-  Ε lantern_2_28_14
-  Ζ lantern_2_1_15
-  Η lantern_2_2_15
-  Θ lantern_2_27_15
-  Ι lantern_2_28_15
-  Κ lantern_2_1_16
-  Λ lantern_2_2_16
-  Μ lantern_2_27_16
-  Ν lantern_2_28_16
-  Ξ lantern_2_1_17
-  Ο lantern_2_2_17
-  Π lantern_2_4_17
-  Ρ lantern_2_8_17
-  Σ lantern_2_22_17
-  Τ lantern_2_27_17
-  Υ lantern_2_28_17
-  Φ lantern_2_1_18
-  Χ lantern_2_2_18
-  Ψ lantern_2_4_18
-  Ω lantern_2_8_18
-  α lantern_2_22_18
-  β lantern_2_27_18
-  γ lantern_2_28_18
-  δ lantern_2_1_19
-  ε lantern_2_2_19
-  ζ lantern_2_4_19
-  η lantern_2_14_19
-  θ lantern_2_15_19
-  ι lantern_2_26_19
-  κ lantern_2_27_19
-  λ lantern_2_28_19
-  μ lantern_2_1_20
-  ν lantern_2_2_20
-  ξ lantern_2_12_20
-  ο lantern_2_13_20
-  π lantern_2_14_20
-  ρ lantern_2_15_20
-  ς lantern_2_16_20
-  σ lantern_2_18_20
-  τ lantern_2_26_20
-  υ lantern_2_27_20
-  φ lantern_2_28_20
-  χ lantern_2_1_21
-  ψ lantern_2_2_21
-  ω lantern_2_12_21
-  一 lantern_2_13_21
-  丁 lantern_2_14_21
-  丂 lantern_2_15_21
-  七 lantern_2_16_21
-  丄 lantern_2_18_21
-  丅 lantern_2_26_21
-  丆 lantern_2_27_21
-  万 lantern_2_28_21
-  丈 lantern_2_1_22
-  三 lantern_2_2_22
-  上 lantern_2_12_22
-  下 lantern_2_14_22
-  丌 lantern_2_15_22
-  不 lantern_2_18_22
-  与 lantern_2_22_22
-  丏 lantern_2_23_22
-  丐 lantern_2_27_22
-  丑 lantern_2_28_22
-  丒 lantern_2_1_23
-  专 lantern_2_2_23
-  且 lantern_2_5_23
-  丕 lantern_2_6_23
-  世 lantern_2_22_23
-  丗 lantern_2_23_23
-  丘 lantern_2_27_23
-  丙 lantern_2_28_23
-  业 lantern_2_1_24
-  丛 lantern_2_2_24
-  东 lantern_2_5_24
-  丝 lantern_2_6_24
-  丞 lantern_2_27_24
-  丟 lantern_2_28_24
-  丠 lantern_2_1_25
-  両 lantern_2_2_25
-  丢 lantern_2_8_25
-  丣 lantern_2_25_25
-  两 lantern_2_26_25
-  严 lantern_2_27_25
-  並 lantern_2_28_25
-  丧 lantern_2_1_26
-  丨 lantern_2_2_26
-  丩 lantern_2_8_26
-  个 lantern_2_24_26
-  丫 lantern_2_25_26
-  丬 lantern_2_26_26
-  中 lantern_2_27_26
-  丮 lantern_2_28_26
-  丯 lantern_2_1_27
-  丰 lantern_2_2_27
-  丱 lantern_2_25_27
-  串 lantern_2_26_27
-  丳 lantern_2_27_27
-  临 lantern_2_28_27
-  丵 lantern_2_1_28
-  丶 lantern_2_2_28
-  丷 lantern_2_3_28
-  丸 lantern_2_26_28
-  丹 lantern_2_27_28
-  为 lantern_2_28_28
-  主 lantern_2_2_29
-  丼 lantern_2_3_29
-  丽 lantern_2_4_29
-  举 lantern_2_5_29
-  丿 lantern_2_6_29
-  乀 lantern_2_7_29
-  乁 lantern_2_8_29
-  乂 lantern_2_9_29
-  乃 lantern_2_10_29
-  乄 lantern_2_11_29
-  久 lantern_2_12_29
-  乆 lantern_2_13_29
-  乇 lantern_2_14_29
-  么 lantern_2_16_29
-  义 lantern_2_17_29
-  乊 lantern_2_18_29
-  之 lantern_2_19_29
-  乌 lantern_2_20_29
-  乍 lantern_2_21_29
-  乎 lantern_2_22_29
-  乏 lantern_2_23_29
-  乐 lantern_2_24_29
-  乑 lantern_2_25_29
-  乒 lantern_2_26_29
-  乓 lantern_2_27_29
+  % lantern_2_m10_4_17
+  & lantern_2_m10_4_18
+  @ lantern_2_m11_4_17
+  $ lantern_2_m11_4_18
+  ? lantern_2_m20_18_17
+  / lantern_2_m20_18_18
+  \ lantern_2_m21_18_17
+  | lantern_2_m21_18_18
+  - lantern_2_m30_8_25
+  _ lantern_2_m30_8_26
+  ~ lantern_2_m31_8_25
+  ^ lantern_2_m31_8_26
+  < lantern_2_m40_18_12
+  > lantern_2_m40_18_13
+  ( lantern_2_m41_18_12
+  ) lantern_2_m41_18_13
+  [ lantern_2_r10_22_12
+  ] lantern_2_r10_22_13
+  { lantern_2_r11_22_12
+  } lantern_2_r11_22_13
+  0 lantern_2_r20_4_12
+  1 lantern_2_r20_4_13
+  2 lantern_2_r21_4_12
+  3 lantern_2_r21_4_13
+  4 void
+  5 lantern_2_13_8
+  6 lantern_2_14_8
+  7 lantern_2_15_8
+  8 lantern_2_16_8
+  9 lantern_2_3_9
+  a lantern_2_4_9
+  b lantern_2_5_9
+  c lantern_2_6_9
+  d lantern_2_7_9
+  e lantern_2_8_9
+  f lantern_2_9_9
+  g lantern_2_10_9
+  h lantern_2_11_9
+  i lantern_2_12_9
+  j lantern_2_13_9
+  k lantern_2_14_9
+  l lantern_2_15_9
+  m lantern_2_16_9
+  n lantern_2_17_9
+  o lantern_2_18_9
+  p lantern_2_19_9
+  q lantern_2_20_9
+  r lantern_2_21_9
+  s lantern_2_22_9
+  t lantern_2_23_9
+  u lantern_2_24_9
+  v lantern_2_25_9
+  w lantern_2_26_9
+  x lantern_2_2_10
+  y lantern_2_3_10
+  z lantern_2_4_10
+  A lantern_2_5_10
+  B lantern_2_6_10
+  C lantern_2_7_10
+  D lantern_2_8_10
+  E lantern_2_9_10
+  F lantern_2_10_10
+  G lantern_2_11_10
+  H lantern_2_12_10
+  I lantern_2_13_10
+  J lantern_2_14_10
+  K lantern_2_15_10
+  L lantern_2_16_10
+  M lantern_2_17_10
+  N lantern_2_18_10
+  O lantern_2_19_10
+  P lantern_2_20_10
+  Q lantern_2_21_10
+  R lantern_2_22_10
+  S lantern_2_23_10
+  T lantern_2_24_10
+  U lantern_2_25_10
+  V lantern_2_26_10
+  W lantern_2_27_10
+  X lantern_2_1_11
+  Y lantern_2_2_11
+  Z lantern_2_3_11
+  ¡ lantern_2_4_11
+  ¢ lantern_2_5_11
+  £ lantern_2_6_11
+  ¤ lantern_2_7_11
+  ¥ lantern_2_8_11
+  ¦ lantern_2_9_11
+  § lantern_2_10_11
+  ¨ lantern_2_11_11
+  © lantern_2_12_11
+  ª lantern_2_13_11
+  « lantern_2_14_11
+  ¬ lantern_2_15_11
+  ® lantern_2_16_11
+  ¯ lantern_2_17_11
+  ° lantern_2_18_11
+  ± lantern_2_19_11
+  ² lantern_2_20_11
+  ³ lantern_2_21_11
+  ´ lantern_2_22_11
+  µ lantern_2_23_11
+  ¶ lantern_2_24_11
+  · lantern_2_25_11
+  ¸ lantern_2_26_11
+  ¹ lantern_2_27_11
+  º lantern_2_28_11
+  » lantern_2_1_12
+  ¼ lantern_2_2_12
+  ½ lantern_2_3_12
+  ¾ lantern_2_4_12
+  ¿ lantern_2_5_12
+  À lantern_2_6_12
+  Á lantern_2_7_12
+  Â lantern_2_8_12
+  Ã lantern_2_9_12
+  Ä lantern_2_10_12
+  Å lantern_2_11_12
+  Æ lantern_2_12_12
+  Ç lantern_2_13_12
+  È marble
+  É marble2
+  Ê lantern_2_16_12
+  Ë lantern_2_17_12
+  Ì lantern_2_18_12
+  Í lantern_2_19_12
+  Î lantern_2_20_12
+  Ï lantern_2_21_12
+  Ð lantern_2_22_12
+  Ñ lantern_2_23_12
+  Ò lantern_2_24_12
+  Ó lantern_2_25_12
+  Ô lantern_2_26_12
+  Õ lantern_2_27_12
+  Ö lantern_2_28_12
+  × lantern_2_1_13
+  Ø lantern_2_2_13
+  Ù lantern_2_3_13
+  Ú lantern_2_4_13
+  Û lantern_2_15_13
+  Ü lantern_2_16_13
+  Ý lantern_2_18_13
+  Α lantern_2_22_13
+  Β lantern_2_26_13
+  Γ lantern_2_27_13
+  Δ lantern_2_28_13
+  Ε lantern_2_1_14
+  Ζ lantern_2_2_14
+  Η lantern_2_15_14
+  Θ lantern_2_16_14
+  Ι lantern_2_27_14
+  Κ lantern_2_28_14
+  Λ lantern_2_1_15
+  Μ lantern_2_2_15
+  Ν lantern_2_27_15
+  Ξ lantern_2_28_15
+  Ο lantern_2_1_16
+  Π lantern_2_2_16
+  Ρ lantern_2_27_16
+  Σ lantern_2_28_16
+  Τ lantern_2_1_17
+  Υ lantern_2_2_17
+  Φ lantern_2_4_17
+  Χ lantern_2_8_17
+  Ψ lantern_2_18_17
+  Ω lantern_2_27_17
+  α lantern_2_28_17
+  β lantern_2_1_18
+  γ lantern_2_2_18
+  δ lantern_2_4_18
+  ε lantern_2_8_18
+  ζ lantern_2_18_18
+  η lantern_2_27_18
+  θ lantern_2_28_18
+  ι lantern_2_1_19
+  κ lantern_2_2_19
+  λ lantern_2_4_19
+  μ lantern_2_14_19
+  ν lantern_2_15_19
+  ξ lantern_2_26_19
+  ο lantern_2_27_19
+  π lantern_2_28_19
+  ρ lantern_2_1_20
+  ς lantern_2_2_20
+  σ lantern_2_12_20
+  τ lantern_2_13_20
+  υ lantern_2_14_20
+  φ lantern_2_15_20
+  χ lantern_2_16_20
+  ψ lantern_2_18_20
+  ω lantern_2_26_20
+  一 lantern_2_27_20
+  丁 lantern_2_28_20
+  丂 lantern_2_1_21
+  七 lantern_2_2_21
+  丄 lantern_2_12_21
+  丅 lantern_2_13_21
+  丆 lantern_2_14_21
+  万 lantern_2_15_21
+  丈 lantern_2_16_21
+  三 lantern_2_18_21
+  上 lantern_2_26_21
+  下 lantern_2_27_21
+  丌 lantern_2_28_21
+  不 lantern_2_1_22
+  与 lantern_2_2_22
+  丏 lantern_2_12_22
+  丐 lantern_2_14_22
+  丑 lantern_2_15_22
+  丒 lantern_2_18_22
+  专 lantern_2_22_22
+  且 lantern_2_23_22
+  丕 lantern_2_27_22
+  世 lantern_2_28_22
+  丗 lantern_2_1_23
+  丘 lantern_2_2_23
+  丙 lantern_2_5_23
+  业 lantern_2_6_23
+  丛 lantern_2_22_23
+  东 lantern_2_23_23
+  丝 lantern_2_27_23
+  丞 lantern_2_28_23
+  丟 lantern_2_1_24
+  丠 lantern_2_2_24
+  両 lantern_2_5_24
+  丢 lantern_2_6_24
+  丣 lantern_2_27_24
+  两 lantern_2_28_24
+  严 lantern_2_1_25
+  並 lantern_2_2_25
+  丧 lantern_2_8_25
+  丨 lantern_2_25_25
+  丩 lantern_2_26_25
+  个 lantern_2_27_25
+  丫 lantern_2_28_25
+  丬 lantern_2_1_26
+  中 lantern_2_2_26
+  丮 lantern_2_8_26
+  丯 lantern_2_24_26
+  丰 lantern_2_25_26
+  丱 lantern_2_26_26
+  串 lantern_2_27_26
+  丳 lantern_2_28_26
+  临 lantern_2_1_27
+  丵 lantern_2_2_27
+  丶 lantern_2_25_27
+  丷 lantern_2_26_27
+  丸 lantern_2_27_27
+  丹 lantern_2_28_27
+  为 lantern_2_1_28
+  主 lantern_2_2_28
+  丼 lantern_2_3_28
+  丽 lantern_2_26_28
+  举 lantern_2_27_28
+  丿 lantern_2_28_28
+  乀 lantern_2_2_29
+  乁 lantern_2_3_29
+  乂 lantern_2_4_29
+  乃 lantern_2_5_29
+  乄 lantern_2_6_29
+  久 lantern_2_7_29
+  乆 lantern_2_8_29
+  乇 lantern_2_9_29
+  么 lantern_2_10_29
+  义 lantern_2_11_29
+  乊 lantern_2_12_29
+  之 lantern_2_13_29
+  乌 lantern_2_14_29
+  乍 lantern_2_16_29
+  乎 lantern_2_17_29
+  乏 lantern_2_18_29
+  乐 lantern_2_19_29
+  乑 lantern_2_20_29
+  乒 lantern_2_21_29
+  乓 lantern_2_22_29
+  乔 lantern_2_23_29
+  乕 lantern_2_24_29
+  乖 lantern_2_25_29
+  乗 lantern_2_26_29
+  乘 lantern_2_27_29
 map:
-  .,:;!=+*%&@$?/\|-_~^<>()[]{}00
-  000000000000000000000000000000
-  000000000000000000000000000000
-  000000000000000000000000000000
-  000000000000000000000000000000
-  000000000000000000000000000000
-  000000000000000000000000000000
-  000000000000000000000000000000
-  000000000000012340000000000000
-  00056789abcdefghijklmnopqrs000
-  00tuvwxyzABCDEFGHIJKLMNOPQRS00
-  0TUVWXYZ¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶0
-  0·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒ0
-  0ÓÔÕÖÅÄÄÄÄÅÄÄÅÄ×ØÅÄÄÅÄÙÅÅÄÚÛÜ0
-  0ÝΑÄÄÅÄÄÄÄÄÄÄÄÄΒΓÄÄÄÄÅÄÄÄÅÅΔΕ0
-  0ΖΗÄÄÅÅÅÄÅÄÄÄÅÅÄÄÄÄÅÄÄÄÅÄÄÄΘΙ0
-  0ΚΛÄÅÄÄÄÄÄÅÅÄÄÄÄÅÅÄÅÄÄÅÄÄÄÄΜΝ0
-  0ΞΟÅΠÄÅÅΡÅÅÅÄÄÄÄÅÄÄÄÄÄΣÄÄÄÄΤΥ0
-  0ΦΧÄΨÄÄÄΩÄÅÅÅÅÄÅÄÄÄÄÅÄαÄÄÄÄβγ0
-  0δεÄζÄÄÄÅÄÄÄÄÄηθÄÄÄÅÄÄÄÅÄÄικλ0
-  0μνÄÅÄÅÄÄÄÅÅξοπρςÄσÄÄÄÄÄÄÄτυφ0
-  0χψÄÅÅÄÅÄÅÅÄω一丁丂七Ä丄ÄÅÄÅÅÄÄ丅丆万0
-  0丈三ÅÅÅÄÄÄÄÄÄ上Ä下丌ÄÄ不ÄÄÄ与丏ÅÅÄ丐丑0
-  0丒专ÄÄ且丕ÅÅÄÄÄÅÅÄÅÄÄÅÄÅÄ世丗ÄÅÄ丘丙0
-  0业丛ÅÄ东丝ÅÄÄÄÅÄÅÅÄÄÄÄÄÅÅÅÄÄÅÄ丞丟0
-  0丠両ÄÄÄÄÅ丢ÄÅÄÄÅÅÄÄÄÄÅÄÄÅÄÄ丣两严並0
-  0丧丨ÄÄÅÄÅ丩ÄÅÅÄÄÄÄÄÄÄÅÄÄÄÄ个丫丬中丮0
-  0丯丰ÄÅÅÅÄÄÄÅÄÄÄÄÄÄÄÄÄÅÄÄÄÅ丱串丳临0
-  0丵丶丷ÄÄÄÄÅÅÄÄÄÄÄÄÄÄÄÄÄÄÄÄÅÄ丸丹为0
-  00主丼丽举丿乀乁乂乃乄久乆乇Å么义乊之乌乍乎乏乐乑乒乓00
+  .,:;!=+*%&@$?/\|-_~^<>()[]{}01
+  234444444444444444444444444444
+  444444444444444444444444444444
+  444444444444444444444444444444
+  444444444444444444444444444444
+  444444444444444444444444444444
+  444444444444444444444444444444
+  444444444444444444444444444444
+  444444444444456784444444444444
+  4449abcdefghijklmnopqrstuvw444
+  44xyzABCDEFGHIJKLMNOPQRSTUVW44
+  4XYZ¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º4
+  4»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ4
+  4×ØÙÚÉÈÈÈÈÉÈÈÉÈÛÜÉÝÈÈÉΑÈÉÉΒΓΔ4
+  4ΕΖÈÈÈÉÈÈÈÈÈÈÈÈΗΘÈÈÈÈÈÉÈÈÈÉΙΚ4
+  4ΛΜÉÈÈÉÉÉÈÉÈÈÈÉÉÈÈÈÈÉÈÈÈÉÈÈΝΞ4
+  4ΟΠÈÈÉÈÈÈÈÈÉÉÈÈÈÈÉÉÈÉÈÈÉÈÈÈΡΣ4
+  4ΤΥÈΦÉÈÉΧÉÉÉÉÈÈÈÈÉΨÈÈÈÈÈÈÈÈΩα4
+  4βγÈδÈÈÈεÈÈÉÉÉÉÈÉÈζÈÈÈÉÈÈÈÈηθ4
+  4ικÈλÈÈÈÈÉÈÈÈÈμνÈÈÈÈÉÈÈÈÉÈξοπ4
+  4ρςÈÈÉÈÉÈÈÈÉστυφχÉψÈÈÈÈÈÈÈω一丁4
+  4丂七ÈÈÉÉÈÉÈÉÉ丄丅丆万丈È三ÈÈÉÈÉÉÈ上下丌4
+  4不与ÈÉÉÉÈÈÈÈÈ丏È丐丑ÈÈ丒ÈÈÈ专且ÈÉÉ丕世4
+  4丗丘ÈÈ丙业ÈÉÉÈÈÈÉÉÈÉÈÈÉÈÉ丛东ÈÈÉ丝丞4
+  4丟丠ÈÉ両丢ÈÉÈÈÈÉÈÉÉÈÈÈÈÈÉÉÉÈÈÉ丣两4
+  4严並ÈÈÈÈÈ丧ÉÈÉÈÈÉÉÈÈÈÈÉÈÈÉÈ丨丩个丫4
+  4丬中ÈÈÈÉÈ丮ÉÈÉÉÈÈÈÈÈÈÈÉÈÈÈ丯丰丱串丳4
+  4临丵ÈÈÉÉÉÈÈÈÉÈÈÈÈÈÈÈÈÈÉÈÈÈ丶丷丸丹4
+  4为主丼ÉÈÈÈÈÉÉÈÈÈÈÈÈÈÈÈÈÈÈÈÈÉ丽举丿4
+  44乀乁乂乃乄久乆乇么义乊之乌È乍乎乏乐乑乒乓乔乕乖乗乘44
 npcs:
   12 16 proctor down still l6_proctor2 if L6_PROCTOR_UP
   18 28 lantern down still l6_shrine
@@ -342,9 +349,10 @@ warps:
   14 10 lantern_3 14 26 up
   15 10 lantern_3 15 26 up
 signs:
-  8 26 l6_mir_lantern_2_m1
-  22 18 l6_mir_lantern_2_m2
-  4 18 l6_mir_lantern_2_m3
+  4 18 l6_mir_lantern_2_m1
+  18 18 l6_mir_lantern_2_m2
+  8 26 l6_mir_lantern_2_m3
+  18 13 l6_mir_lantern_2_m4
   22 13 l6_rec_lantern_2_r1
   4 13 l6_rec_lantern_2_r2
 chests:

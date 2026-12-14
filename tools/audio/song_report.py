@@ -7,6 +7,7 @@
 Patches the title screen's `lda #SONG_TITLE` to play each song, renders it and
 prints, per song:
   dBFS / peak    RMS and peak level. Peaks above -1 dBFS leave no room for SFX.
+  SHRILL         printed when over 2 % of the energy is above 8 kHz
   cent, >3k      spectral centroid (Hz) and % of energy above 3 kHz: the
                  brightness. Audio review r1 found 200-1,100 Hz and ~0 %; SNES
                  RPG field songs sit around 1.5-3 kHz.
@@ -82,6 +83,7 @@ def measure(x, rate=RATE):
     f = np.fft.rfftfreq(len(seg), 1 / rate)
     cent = (F * f).sum() / F.sum()
     hi3 = F[f > 3000].sum() / F.sum() * 100
+    hi8 = F[f > 8000].sum() / F.sum() * 100
     width = math.sqrt((side ** 2).mean() / max(1e-12, (body ** 2).mean()))
     hop = rate // 10
     r = np.array([math.sqrt((body[i:i + hop] ** 2).mean()) for i in range(0, len(body) - hop, hop)])
@@ -127,7 +129,7 @@ def measure(x, rate=RATE):
     win = [math.sqrt((body[i:i + rate * 4] ** 2).mean()) * 32768
            for i in range(0, len(body) - rate * 4, rate * 4)]
     return dict(db=20 * math.log10(max(rms, 1e-9)), peak=20 * math.log10(max(peak, 1e-9)),
-                intro=first / rate, cent=cent, hi3=hi3, width=width, dips=dips, windows=win,
+                intro=first / rate, cent=cent, hi3=hi3, hi8=hi8, width=width, dips=dips, windows=win,
                 clicks=len(clk) / mins, big=big / mins, lra=lra)
 
 
@@ -160,6 +162,9 @@ def spectrogram_png(x, path, title, rate=RATE, secs=60):
         y = 18 + int((1 - math.log(hz / 40) / math.log(16000 / 40)) * im.height)
         d.text((2, y - 5), f'{hz // 1000}k' if hz >= 1000 else str(hz), fill=(180, 180, 180))
     canvas.save(path)
+
+
+SHRILL_8K = 2.0   # % of a song's energy above 8 kHz (Veil/Mire audio review r2 P1)
 
 
 def brightness_warning(name, mm):
@@ -230,6 +235,9 @@ def main():
         warn = brightness_warning(name, mm)
         if warn:
             print(f'{"":11s} ^ {warn}', flush=True)
+        if mm['hi8'] > SHRILL_8K:
+            print(f'{"":11s} ^ SHRILL: {mm["hi8"]:.1f} % of the energy above 8 kHz (gate {SHRILL_8K:g} %): a lead too high '
+                  f'for its sample (flood\'s fiddle at o6 was 4 %; songs sit at 0.3-1.4 %)', flush=True)
         if a.spec:
             os.makedirs(a.spec, exist_ok=True)
             spectrogram_png(x[int(mm['intro'] * RATE):], os.path.join(a.spec, name + '.png'),
@@ -277,6 +285,19 @@ def render_audition(rom, off, a):
                         secs=len(x) // RATE + 1)
 
 
+def a_weight_db(seg, rate=RATE):
+    """RMS level (dB) after the IEC 61672 A-weighting curve: how loud a sound
+    reads on a small speaker. Sub-bass counts for little (-50 dB at 20 Hz)."""
+    F = np.fft.rfft(seg)
+    f = np.fft.rfftfreq(len(seg), 1 / rate)
+    f2 = f ** 2
+    ra = (12194 ** 2 * f2 ** 2) / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) *
+                                    (f2 + 12194 ** 2) + 1e-30)
+    w = ra * 10 ** (2.0 / 20)
+    y = np.fft.irfft(F * w, len(seg))
+    return 20 * math.log10(max(math.sqrt((y ** 2).mean()), 1e-9))
+
+
 def render_sfx(rom, off, a):
     """Render the generated 'sfxdemo' song (every SFX, padded to whole bars at the
     SFX tempo) and cut it per effect."""
@@ -296,6 +317,7 @@ def render_sfx(rom, off, a):
     nz = np.nonzero(np.abs(x.mean(1)) > 100 / 32768)[0]
     t0 = int(nz[0]) if len(nz) else 0
     starts = demo['starts_ticks']
+    bad = []
     for i, (name, st) in enumerate(starts):
         s0 = t0 + int(st * tick * RATE)
         s1 = t0 + int(starts[i + 1][1] * tick * RATE) if i + 1 < len(starts) else len(x)
@@ -304,11 +326,19 @@ def render_sfx(rom, off, a):
         nzz = np.nonzero(np.abs(seg) > pkv * 0.01)[0]       # until 40 dB under its peak
         dur = (nzz[-1] - nzz[0]) / RATE if len(nzz) else 0
         pk = 20 * math.log10(max(np.abs(seg).max(), 1e-9)) if len(seg) else -99
-        print(f'{name:10s} at {s0 / RATE:6.2f} s  lasts {dur:5.2f} s (to -40 dB)  peak {pk:5.1f} dBFS')
+        body = seg[nzz[0]:nzz[-1] + 1] if len(nzz) > 16 else seg
+        rms = 20 * math.log10(max(math.sqrt((body ** 2).mean()), 1e-9)) if len(body) else -99
+        aw = a_weight_db(body) if len(body) > 16 else -99
+        flag = '  INAUDIBLE (A-weighted over 10 dB under its level: mostly sub-bass)' if rms - aw > 10 else ''
+        if flag:
+            bad.append(name)
+        print(f'{name:10s} at {s0 / RATE:6.2f} s  lasts {dur:5.2f} s (to -40 dB)  peak {pk:5.1f} dBFS  '
+              f'rms {rms:5.1f}  A-wtd {aw:5.1f}{flag}')
     if a.spec:
         os.makedirs(a.spec, exist_ok=True)
         spectrogram_png(x[t0:], os.path.join(a.spec, 'sfx_all.png'), 'every SFX in id order (song_report --sfx)',
                         secs=len(x) // RATE + 1)
+    return 1 if bad else 0
 
 
 if __name__ == '__main__':

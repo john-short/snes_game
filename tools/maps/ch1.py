@@ -638,6 +638,9 @@ def gull_cave():
         m.trigger(x, 7, 'g_boss', 'unless HERMIT_DEAD')
     m.trigger(10, 23, 'g_exit')
     floor_blocks(m, 4)
+    # Chapter 7: the crack in the den floor that opens on the drained deep (gull_4)
+    m.set(17, 13, 'mouth')
+    m.trigger(17, 13, 'c7_crack')
     m.write()
 
 

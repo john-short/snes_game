@@ -203,16 +203,14 @@ LoadTileset:
  asl a
  asl a                 ; *8
  tax
- ; chr
+ ; chr (LZSS chunks, tools/lzss.py)
  lda TilesetTable,x
  sta ptr0
  lda TilesetTable+1,x
  sta ptr0+1
- lda TilesetTable+3,x
- sta t0
  phx
  lda #VRAM_BG12_TILES
- jsl VramUploadNow
+ jsl LzTilesUpload
  plx
  ; palette: 7 sub-palettes into colours 16-127
  lda TilesetTable+5,x
@@ -224,6 +222,126 @@ LoadTileset:
  lda #16
  jsl PaletteLoad
  jsl AnimInit
+ plp
+ rtl
+
+; Decode LZSS tile chunks at [ptr0] (tools/lzss.py) into LZ_BUF and upload each
+; to VRAM from word address A on. Screen off (VramUploadNow). Uses t0-t7 (direct
+; page: DBR is $7F while decoding, so no absolute RAM variables in here).
+; Each chunk: decoded length (word, 0 = end), then the stream: a control byte,
+; 8 tokens; bit set = match (lo, hi: offset (lo | hi>>4 << 8) + 1, length (hi & 15) + 3).
+LZ_BUF = $C000                 ; in bank $7F ($7FC000-$7FFFFF, past MAP_HI)
+LzTilesUpload:
+ php
+ AI16
+ sta t3                        ; VRAM word address of the next chunk
+ phb
+ ldy #$0000
+@chunk:
+ AI16
+ lda [ptr0],y
+ iny
+ iny
+ cmp #$0000
+ bne +
+ jmp @end
++
+ sta t2                        ; decoded length of this chunk
+ pea $7F7F
+ plb
+ plb                           ; DBR = $7F: the buffer by abs,X / abs,Y
+ ldx #$0000
+@ctl:
+ cpx t2
+ bcs @upload
+ A8
+ lda [ptr0],y
+ iny
+ sta t0                        ; control byte
+ lda #8
+ sta t0+1                      ; tokens left in this group
+@tok:
+ cpx t2
+ bcs @upload
+ lsr t0
+ bcs @match
+ lda [ptr0],y                  ; literal
+ iny
+ sta LZ_BUF,x
+ inx
+ bra @next
+@match:
+ A16
+ lda [ptr0],y                  ; lo | hi << 8
+ iny
+ iny
+ sta t5
+ and #$0F00
+ xba
+ clc
+ adc #3
+ sta t4                        ; length 3-18
+ lda t5
+ and #$F000
+ lsr a
+ lsr a
+ lsr a
+ lsr a                         ; (hi >> 4) << 8
+ sta t1
+ lda t5
+ and #$00FF
+ ora t1
+ inc a                         ; offset 1-4096
+ sta t1
+ sty t6                        ; the stream index, kept while copying
+ txa
+ sec
+ sbc t1
+ tay                           ; Y = where the copy comes from in the buffer
+ A8
+-
+ lda LZ_BUF,y
+ sta LZ_BUF,x
+ inx
+ iny
+ dec t4
+ bne -
+ ldy t6
+@next:
+ dec t0+1
+ bne @tok
+ A16
+ bra @ctl
+@upload:
+ AI16
+ plb                           ; the caller's DBR back while uploading
+ phb
+ sty t6
+ lda ptr0
+ sta t5
+ lda ptr0+2
+ sta t7
+ lda #LZ_BUF
+ sta ptr0
+ lda #$007F
+ sta ptr0+2
+ lda t2
+ sta t0
+ lda t3
+ jsl VramUploadNow
+ lda t2
+ lsr a
+ clc
+ adc t3
+ sta t3                        ; next chunk's word address
+ lda t5
+ sta ptr0
+ lda t7
+ sta ptr0+2
+ ldy t6
+ jmp @chunk
+@end:
+ plb
  plp
  rtl
 
@@ -332,6 +450,24 @@ MapSet:
 DrawMetatileNow:
  php
  AI16
+ ; only cells whose rows are in VRAM now (cam_row .. cam_row+15): the map wraps every
+ ; 16 cells, so drawing a far cell (copytile from the hidden rows, a cell off screen)
+ ; lands on a visible one (the phantom mirrors and portcullis on the Lantern floors).
+ ; The cell is already set in the map; StreamMap draws it when it scrolls in.
+ lda t1
+ sec
+ sbc cam_row
+ cmp #16
+ bcs @off
+ lda t0
+ sec
+ sbc cam_col
+ cmp #32
+ bcc +
+@off:
+ plp
+ rtl
++
  ; mt_buf is queued by address: a second cell in the same frame would overwrite the
  ; first one's words before NMI copies them (every copied cell came out as the last
  ; one: the Mire's sawtooth boards). Wait for the frame to go out first.

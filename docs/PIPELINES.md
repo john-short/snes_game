@@ -88,6 +88,12 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    are sunken boards (a dithered ghost in the base room, painted up in the alternate, `tw_<room>_<g>`); `posts`
    are marker posts (solid; ch6_mire adds a sign and an `if` lantern NPC). Tile budget: rounded-rectangle rooms
    cost about half the wall tiles of ellipses (mire_1: 292 vs 581), and diagonal board runs are the main cost.
+   The Seabed Gate (Ch7) re-dresses that kit: tools/art/ts_tower_gate.py (`gate`/`gate_cave` dressing, json
+   build/gfx/gate_rooms.json, maps tools/maps/ch7.py). Its islands are `clockstone` (swapped in for `peat`) with a
+   verdigris clock-face ring on each big ellipse (`clock=False` for gull_4's wet rock); `sluice` groups are two-way
+   (`<g>1` risen, `<g>0` sunk; no ghost of the sunk slabs: that cost 250 tiles) and ch7.py writes one
+   `tw_<room>_sync` that copies each group's state from its flag; `levers` and `hull` are decals. Budget: a
+   36x32 room with five islands came to 1,348 tiles; four smaller islands with no scum or wall slits fit under 1,024.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -216,16 +222,26 @@ than cutting the art: that is per-map tile streaming at no engine cost.
 2. Add a sheet to `SHEETS`: `(name, palette, dict(hair=..., body='adult|broad|child|stooped', dress=, extras=(...), head='wolf'))`.
    Hair styles, extras and the wolf parts are in `tools/art/chars.py`. Use `SPR_<NAME>` in maps and `spawn`.
 3. Check it by rendering `chars.body_frames(spec)` with `Canvas.to_image` (scaled 6x), and in-game.
-4. Hand touches on top of the generated frames go in `CUSTOM_FRAMES` (sprites.py): Corvane's gold piping, cockade, white facings and gold hem; Tamsin's white crossbelt.
+4. Hand touches on top of the generated frames go in `CUSTOM_FRAMES` (sprites.py): Corvane's gold piping, cockade, white facings and gold hem; Tamsin's white crossbelt; Teo's diver's mask and Wren's veil band (`_hairline`).
+5. Walk frames: steps 1 and 2 must differ (the engine plays 1,0,2,0). Legs come from `LEGS`; skirts and coats get
+   `chars._hem_step` (hem swings toward the planted foot, the other foot lifts to the hem; in profile a stride then
+   a passing pose). `sprites.sheet_frames` then adds `chars.bob` (head and torso 1 px lower on the step frames) to
+   every grown-up sheet, after `CUSTOM_FRAMES`, because those patch fixed rows. Always build frames through
+   `sheet_frames`, not `body_frames`, when you want what ships.
+6. No two named people share a sheet (sprite review r1): change the hair, extras or palette, or add a custom touch.
+   The Hask Varrin use palettes 22-25 (brown, silver, dark, grizzled), never Osk's palette 1.
 
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
 Check `build/battle_party_preview.png`. The menu portrait is pose 0.
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows 18 px
+apart, feet on the backdrop floor (y 104-158). A figure is 32x32 (up to 22 px wide), so keep the column gap at least
+the step-forward (`BtAttackAnim`, 14 px) plus the figure width, or a back-column striker walks through a neighbour.
 
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
    Stats come from the level curve times the multipliers.
-2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py). Chapter 3's are in painted_ch3.py, Chapter 4's in painted_ch4.py, Chapter 5's in painted_ch5.py, Chapter 6's in painted_ch6.py (run one to write a preview sheet; painted_ch5's sheet also shows the 1x play size under each picture). A drawing can exist before its enemy: only arts used in enemies.py are converted and packed.
+2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py). Chapter 3's are in painted_ch3.py, Chapter 4's in painted_ch4.py, Chapter 5's in painted_ch5.py, Chapter 6's in painted_ch6.py, and the Ch6 tower trash, the Rime frost trio and the redrawn Proctor-General and Captain Orme in painted_ch6b.py (run one to write a preview sheet; painted_ch5's sheet also shows the 1x play size under each picture). A drawing can exist before its enemy: only arts used in enemies.py are converted and packed.
    Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7, then $FE-FF); the build stops with 'enemy graphics overflow' when they're full.
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.

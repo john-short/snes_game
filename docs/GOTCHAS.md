@@ -75,6 +75,19 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Painted rooms with alternate states (`alts`) keep their copytile sources in hidden rows: rows above
   `top floor row - 7` (the camera shows 6.5 rows above the top floor row). A room needs `(top - 7) * w` cells at
   least as many as its alternate cells; mark cells a puzzle opens with `m.reach_open` so reach.py counts them.
+  When a room has too few, pad it with void rows on top (tools/maps/ch7.py `room_map(pad=)`; the sluice halls
+  pad 4) and add the pad to every y in that map.
+- **Tileset tiles are LZSS-compressed** (tools/lzss.py). Never `.incbin` a `ts_*.chr` or DMA `TsChr_*` straight to
+  VRAM: it is a chunk stream, decoded by `LzTilesUpload`. build_tilesets caches each `.lz` by the tiles' hash
+  (`ts_<name>.lzkey`): the compressor is slow in Python (minutes for every tileset on a clean build).
+- **Plain floor cells of a water floor kind were walkable.** ts_fort.build_fort added each room's floor metatile
+  with no attribute, so the Mire's open bog (150-222 plain `f` cells a floor) could be walked on; only painted
+  cells got SOLID from the walk mask. Floor kinds in `ts_fort.WATER_FLOORS` (`bog`) are now SOLID. A bot that
+  opens alternate cells must open only the ones whose metatile is not SOLID (play_ch7 `opened`, play_ch6_mire `rise`).
+- **The field tilemap wraps every 16 cells down and 32 across.** `DrawMetatileNow` now draws only cells whose
+  row is in VRAM (`cam_row`..+15) and column within 32 of `cam_col`; others are only set in the map and drawn by
+  StreamMap when they scroll in. Before this, a copytile to an off-screen cell (init scripts re-applying puzzle
+  state, tw_* copies) landed on the visible cell 16 rows away: the phantom portcullis and mirrors on the Lantern floors.
 - Battle messages: the top banner is one centred VWF line (`MsgShow`). Never print fixed text into the same rows
   (the old level-up gains went to row 2 with PrintStr and overlapped the VWF line in every battle, Ch5 r2): make it
   a second message (`MsgClear`/`MsgStr`/`MsgNum`/`MsgShow`), at most ~30 characters.
@@ -386,4 +399,16 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
+- SFX are judged by peak level, but a sound that is all 20-60 Hz peaks high and is silent on a TV: check
+  `song_report --sfx`'s A-weighted column. The kick, tom and snare (div=2) are an octave lower per octave under o5.
+- A battle in a script returns to the map's song before the next script line runs, so `music X` after `battle`
+  used to let the map song play for half a second. OpBattle peeks past setflag/clrflag for that `music`
+  (OP_MUSIC is hard-coded in script.asm; tests/test_script_ops.py keeps it in step with scriptc.OPS).
 
+- Field sprite hand touches (`CUSTOM_FRAMES`) patch fixed pixel rows, so anything that moves rows (the walk bob)
+  must run after them: `sprites.sheet_frames` does. A hooded face's eyes sit next to the hood outline at x 5/10 and
+  vanish into it: `make_body_frame` moves them to x 6/9 for `hair='hood'`.
+- Battle party slots must not overlap even mid-attack: the step-forward moves a member left by 14 px. Changing
+  `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
+- The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
+  40-90 tiles, so a three-picture formation fits, but keep new ones near that size.

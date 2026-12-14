@@ -397,6 +397,22 @@ that reviewers should look at. It is a work in progress, not a final report.
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
 
+## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
+- P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
+  Volt Jelly, Gale Harpy, Prism Wisp/Reflection, Glass Golem, Mirror Knight, Bog Toad, Mire Leech, Peat Shambler)
+  are painted in `tools/art/painted_ch6b.py`, and so is the Rime frost trio (Ice Wisp and Rime Walker are rimed
+  recolours of the Prism Wisp and Mirror Knight, the Rime Seal is new). Still sculpt and not reachable: seabed and
+  clock groups, Admiral Corvane, the Warden (Ch7-8 builders).
+- P1-2: battle party in a 2-column checker (`PartyPosX` 192/230, feet 104-158 every 18 px); step-forward 14 px.
+- P1-3: skirts and coats walk on 3 frames (`chars._hem_step`), all grown-ups bob 1 px (`chars.bob`).
+- P1-4: Teo has a diver's mask and his own build (not Pell's sheet), Wren a white veil (not Sallow's hood), Ada and
+  Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
+- P2-5 (part): a 2 px mouth on every down frame; hooded eyes moved in from the hood. P2-8 (part): Proctor-General
+  redrawn at 66x88 (was the Proctor recoloured), Captain Orme has his own picture (`captain:orme`).
+- Open from the review: emote frames (P2-6), menu/dialogue portraits (P2-7), separate battle idle stances and
+  2 px weapons (P2-9), a real stoop, Vash's beard, Ambry's cap, the hound's down view (P2-5), Index Engine 3/4
+  view and Bilge Queen (P2-8), enemy motion (P3-10), the rays and knights' barnacles (P3-11).
+
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
 - P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the
   Gale order matches); the Hask confession now matches Ch2 and canon C3/M5 (coin for rowing the snuffer crates, the
@@ -408,6 +424,28 @@ that reviewers should look at. It is a work in progress, not a final report.
   "Father" not "Hob"; Private Ash renamed Pike; Master Quine; Tamsin's line after the order goes wrong; Mira notices
   Corvane's repeated line; the debug `w6_tower_flags` script removed. Mire items (P1 7, P3 15/16/21) are with the
   Mire Light's builder.
+
+## Chapter 7: the Seabed Gate, milestone 1 (first pass, built Dec 14)
+- Opening: `c7_home` (assets/scripts/ch7.evt), called from s6_tolle_init after `b6_home` once CH6_END is set (the
+  Ch6 builder adds the call): the tide surged and went out further; the Meridian has gone down into the Gate's basin.
+- The way down: a crack in the Hermit King's den (gull_boss 17,13, `c7_crack`), open once CH6_END is set.
+- Rooms (tools/art/ts_tower_gate.py, tilesets `gate_cave/lo/mid/hi`; maps tools/maps/ch7.py): gull_4 (the drained
+  deep, wet rock, shrine, chest), gate_stair (the Drowned Stair, caustic light: showcase #13), gate_causeway (the
+  Meridian's hull, a loyal marine Tamsin sends home, shrine), gate_sluice (three levers, two basins: Inflow, Turn,
+  Lock; west walk = L1 and not L2, east = L1 and L2, north = L3; any lever undoes itself, no softlock).
+- Enemies: the seabed set re-levelled to L38-40 (party arrives L39-41), new Caustic Ray (L39, sea-glass recolour of
+  the Mire Ray, tools/art/painted_ch7.py); groups `gate`, `gate_cave`, `gate_quiet`.
+- Test: tools/emu/play_ch7.py (chains from ch6_rime.state when play_ch6_rime.py exists; until then from
+  ch6_lantern.state with CH6_END set by hand, sailing to Brindle). Ends at the gangway (C7_M1), saves ch7_m1.state.
+- Not done (milestone 2): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
+  gate_mouth camp, the optional reliquary; lever sprites don't show their state; the seabed backdrop is still the
+  old one-palette picture; the Caustic Ray is not translucent yet; the Gate has no song of its own (mystery).
+- ROM space: the Rime and Gate tilesets didn't fit the tileset banks, so tiles are LZSS-compressed now (decoded at
+  map load into `$7FC000`): 33 of 55 banks, about 780 KB free for Chapter 8. Mire lamp room: the reed-bound lens.
+- Fixes in the same commit: copytile no longer draws off-screen cells into the wrapped tilemap (the Lantern's phantom
+  portcullis and mirrors, review r2 P1); open water (`bog`) is SOLID, so the Mire's plain bog cells can't be walked
+  on any more; the Lantern dock opens on MIRE_LIT (taking it first wiped at L32-33); fog maps hide distant chests and
+  NPCs only while fog_lv > 0 (a fully lit Mire floor showed nothing). Seabed packs retuned (angler, eel, marine).
 
 ## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
 - Art review r1 fixes (Dec 14): the mire_2 sawtooth boards were an engine bug (mt_buf, GOTCHAS); boards two lamps
@@ -698,8 +736,14 @@ Fix order steps 1-6 done (re-review requested):
   (pitch.PITCH_PARTIAL; the harmonic fit had pulled it 27 c flat by ear). New songs `siege` (the Veil while
   L6_SIEGE, from l6_veil_init; `music veil` after the landing party) and `flood` (abbey court, cloister and nave
   inits while IA_RACE; `music abbey` once safe in the chancel). `music boss` before the Cinder Matron, the Tempest
-  Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`). Still open:
-  after a tower boss the field song resumes for ~0.5 s before the script's `music sorrow`.
+  Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`).
+- Veil/Mire audio review r2 (milestones/veil-mire-audio-r2): after a scripted battle the field song came back
+  for 0.55 s before `music sorrow`; OpBattle now peeks for a following `music` and BattleExitToField plays it.
+  SFX door, warp, thud, rumble and cannon played the kick/tom 2-3 octaves under their pitch (all sub-bass, 30-50 dB
+  quieter as heard): rebuilt, the cannon as a noise crack, a boom and a falling noise roll; `--sfx` gates on the
+  A-weighted level. flood's second pass keeps the fiddle at o5 with a flute an octave over it (o6 fiddle: 24 %
+  over 8 kHz). siege: strings +6 dB, snare +5, brass -3, a violin an octave over the brass, and a C section (the
+  Veil waltz's D minor theme on the horn, 16 bars; loop ~55 s). tower_mire's choir held two semitones in B: fixed.
 - Ch6 audio review fixes (milestones/ch6-audio-review): the driver's vibrato tested stale flags (`pop a` /
   `mov tmp2,a` / `bpl`: neither sets flags on the SPC700), so every `V` bent only downward and leads sat 17-20 cents
   flat on average (38 of 45 songs). Fixed; tuning.py now plays every sustained instrument with vibrato and gates it.
@@ -1059,7 +1103,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   punch, crypt repetition and water line, abbey focal point, road midground, field-vs-battle palette matches.
 
 ## Not started
-- Chapters 6-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
+- Chapter 7 milestone 2 and Chapter 8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
 - Ending and credits.
 
 ## Next: measure real play time (PLAN_CH5-8.md milestone 0, do before Chapter 5)

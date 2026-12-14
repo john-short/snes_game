@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build all tilesets and emit build/gfx/tilesets.asm (TilesetTable + TS_* ids)."""
 import os
+import hashlib
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +21,9 @@ import ts_archive  # noqa: E402
 import ts_fort  # noqa: E402
 import ts_tower  # noqa: E402
 import ts_tower_mire  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, '..'))
+import lzss  # noqa: E402
+import ts_tower_gate  # noqa: E402
 import ts_tower_lantern  # noqa: E402
 import ts_tower_rime  # noqa: E402
 import ts_clock  # noqa: E402   (Chapter 8)
@@ -57,13 +61,17 @@ TILESETS = [
 ] + [(nm, (lambda out, nm=nm: ts_tower_mire.build_mire(nm, out))) for nm in ts_tower_mire.ROOM_SETS
 ] + [(nm, (lambda out, nm=nm: ts_tower_lantern.build_lantern(nm, out))) for nm in ts_tower_lantern.ROOM_SETS
 ] + [(nm, (lambda out, nm=nm: ts_tower_rime.build_rime(nm, out))) for nm in ts_tower_rime.ROOM_SETS
+<<<<<<< HEAD
 # Chapter 8: the Deep Clock (ts_clock.ROOM_SETS)
 ] + [(nm, (lambda out, nm=nm: ts_clock.build_clock(nm, out))) for nm in ts_clock.ROOM_SETS]
+=======
+] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS]
+>>>>>>> 205a4e1c2bb47136d3f48159688b53e7ca0eb965
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
             + list(range(0xD0, 0xE0)) + list(range(0xE7, 0xF0)) + list(range(0xF8, 0xFE))  # after the world map ($E1-E6) and backdrops ($F0-F7)
-            + [0x87])                                                     # then the free $87 (scripts spill into $89, $FF, $FE)
+            + [0x87, 0xF6, 0xF7])                                         # $F6-F7: past the last backdrop ($F5)                                                     # then the free $87 (scripts spill into $89, $FF, $FE)
 
 
 def main():
@@ -110,7 +118,17 @@ def main():
     # (lamp rooms, interiors), and TilesetTable points at each one with a long address.
     sizes = {}
     for name, ts in built:
-        size = len(ts.chr) + os.path.getsize(os.path.join(OUT, f'ts_{name}.anim'))
+        # tiles are LZSS-packed (tools/lzss.py; LzTilesUpload in field/map.asm decodes them at load)
+        chr_ = bytes(ts.chr)
+        lzp, keyp = os.path.join(OUT, f'ts_{name}.lz'), os.path.join(OUT, f'ts_{name}.lzkey')
+        key = hashlib.sha1(chr_).hexdigest()
+        if os.path.exists(lzp) and os.path.exists(keyp) and open(keyp).read() == key:
+            lz = open(lzp, 'rb').read()             # unchanged tiles: skip the (slow) compressor
+        else:
+            lz = lzss.pack_tiles(chr_)
+            open(lzp, 'wb').write(lz)
+            open(keyp, 'w').write(key)
+        size = len(lz) + os.path.getsize(os.path.join(OUT, f'ts_{name}.anim'))
         if size > 0x8000:
             raise SystemExit(f'tileset {name}: {size} bytes of tiles + animation frames > 32 KB')
         sizes[name] = size
@@ -126,7 +144,7 @@ def main():
         if os.environ.get('PREVIEW'):
             ts.preview(os.path.join(ROOT, 'build', f'ts_{name}.png'), scale=3)
         bank, off = place[name]
-        lines.append(f'.org ${bank:02X}{0x8000 + off:04X}\nTsChr_{name}:\n .incbin "gfx/ts_{name}.chr"\nTsChrEnd_{name}:')
+        lines.append(f'.org ${bank:02X}{0x8000 + off:04X}\nTsChr_{name}:\n .incbin "gfx/ts_{name}.lz"\nTsChrEnd_{name}:')
         lines.append(f'TsAnimChr_{name}:\n .incbin "gfx/ts_{name}.anim"')
     used = [b for b in TS_BANKS if free[b] < 0x8000]
     print(f'tileset banks: {len(used)} of {len(TS_BANKS)} used, {sum(free.values()) // 1024} KB free')

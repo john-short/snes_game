@@ -77,6 +77,7 @@ light_vm:      .res 2     ; LightVoid: 0 = restore, else black
 light_sun:     .res 2     ; extra brightness of this map's sunlight shafts (ShaftMaps, shafts.py BRIGHT)
 light_set:     .res 2     ; CloudBuild: shape set * 32 (0 = drifting clouds, else a map's light shafts)
 light_end:     .res 2     ; CloudBuild scratch: end of the set
+light_rx:      .res 2     ; CloudBuild scratch: this row's centre x (light_cx + the caustic wobble)
 water_on:      .res 2     ; nonzero: flood effect on (field/water.asm), HDMA ch1 (ripple) + ch2 (tint)
 water_y:       .res 2     ; world y (px) of the water surface; everything below is under water
 water_ptr:     .res 2     ; HDMA ch1 table address, set by WaterBuild (NMI writes it)
@@ -287,4 +288,10 @@ light_mg:      .res 2     ; CloudBuild @put scratch: merged window word
 w_mast:        .res 2     ; nonzero: LANTERN_MAST (world.asm WorldSpeed)
 .endv
 .assert w_mast + 2 <= $0200, "w_mast overflows into OAM shadow"
+; the song a scripted battle hands over to (script.asm OpBattle: a `music` op right
+; after `battle`), so the field song doesn't come back for half a second first
+.virtual w_mast + 2
+after_song:    .res 2     ; 0 = resume the map's song
+.endv
+.assert after_song + 2 <= $0200, "after_song overflows into OAM shadow"
 

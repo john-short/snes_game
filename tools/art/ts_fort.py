@@ -1599,6 +1599,9 @@ NIGHT_SETS = {'fort_out', 'fort_yard', 'fort_sea'}
 FLOOR_NAMES = {'deck': 'deck', 'flags': 'flags', 'cobble': 'cobble', 'planks': 'planks', 'rock': 'rock', 'mud': 'mud'}
 
 
+WATER_FLOORS = {'bog'}     # floor kinds that are water: their plain cells are SOLID
+
+
 def build_fort(name, outdir=None):
     ts = Tileset(name)
     for i, pal in enumerate(PALS, 1):
@@ -1613,8 +1616,9 @@ def build_fort(name, outdir=None):
     for k in kinds:
         sd = next((specs[rn].get('seed', 1) for rn in ROOM_SETS[name] if specs[rn].get('kind', 'flags') == k), 2)
         grounds[k] = FLOORS[k](sd)
-        ts.add(k, grounds[k])
-        ts.add(k + '2', FLOORS[k](sd + 40))
+        at = SOLID if k in WATER_FLOORS else 0      # open water is never walked on (only the painted land/boards)
+        ts.add(k, grounds[k], attr=at)
+        ts.add(k + '2', FLOORS[k](sd + 40), attr=at)
     ts.canon = {k + '2': k for k in kinds}
     ts.void = [W_OUT, GRAN[0]]
     ts.shadows = {}

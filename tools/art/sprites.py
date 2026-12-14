@@ -63,6 +63,7 @@ PALETTES = [
     chars.palette('#e4b494', '#3a2a20', '#2a3466', '#d8d4c8', '#26242e', boots='#121016'),
     # 21 the fort's watch hounds: black coat, grey muzzle, red collar with a brass tag, amber eyes
     chars.palette('#5a5650', '#2a2830', '#a02a20', '#2a2830', '#d8b048', boots='#0c0a0e', eyes='#e8a020'),
+<<<<<<< HEAD
     # --- Chapter 8: the Deep Clock (docs/CH8_ENDING.md) ---
     # 22 Orla, the first keeper, as the memories show her: pale gold, a coat of a cut nobody wears now
     chars.palette('#f8e4c4', '#f0d488', '#e0cc94', '#8c7448', '#fff8e0', boots='#6c5438', eyes='#4c3c2c'),
@@ -72,6 +73,16 @@ PALETTES = [
     chars.palette('#b4c0cc', '#3c4250', '#34405c', '#262c3c', '#8c98a8', boots='#181c24', eyes='#d8e0e8'),
     # 25 Liss Tolle: Mira's auburn, the Rime Light's navy keeper's coat, a tin pin
     chars.palette('#f4cca4', '#a8442c', '#28406c', '#3a3a44', '#c8ccd4', boots='#2a1c18'),
+=======
+    # 22 Hask Varrin, brown: tawny muzzle, brown fur, a moss-green knit jumper, brown cord trousers
+    chars.palette('#e0c8a8', '#8a5a34', '#5a7a3a', '#5a4434', '#c8a060', boots='#2a1c14', eyes='#e8b030'),
+    # 23 Hask Varrin, silver: white muzzle, silver fur, a rust-red wool smock, slate trousers
+    chars.palette('#f0ece4', '#b8bcc4', '#9a3a2a', '#4a4c58', '#e0c070', boots='#22222a', eyes='#70b0d8'),
+    # 24 Hask Varrin, dark: grey muzzle, near-black fur, a sea-blue diving smock, black leggings
+    chars.palette('#a8a098', '#3a3640', '#2a6a8a', '#22222a', '#e8d070', boots='#141418', eyes='#e8c040'),
+    # 25 Hask elders: grey muzzle, grizzled grey-brown fur, a heather-plum robe, bone beads
+    chars.palette('#d8d0c4', '#8a8074', '#6a3a5a', '#4a3040', '#e8e0c8', boots='#2a2024', eyes='#d8a030'),
+>>>>>>> 205a4e1c2bb47136d3f48159688b53e7ca0eb965
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -83,22 +94,22 @@ SHEETS = [
     ('hob', 8, dict(hair='bald', extras=('beard', 'coat', 'buttons'))),     # Mira's father
     ('rhee', 9, dict(hair='bun', dress=True, extras=('apron', 'shawl'))),    # aunt Rhee
     ('villager_m', 4, dict(hair='short')),
-    ('fishwife', 12, dict(hair='bun', dress=True, extras=('shawl',))),     # Ada, Jory's wife
-    ('villager_f3', 5, dict(hair='long', dress=True)),                    # Nell the net-weaver
+    ('fishwife', 12, dict(hair='long', dress=True, extras=('apron',))),    # Ada, Jory's wife
+    ('villager_f3', 4, dict(hair='bun', dress=True)),                     # Nell the net-weaver
     ('villager_f', 4, dict(hair='long', dress=True)),
     ('villager_m2', 5, dict(hair='cap', body='broad')),
     ('villager_f2', 5, dict(hair='bun', dress=True, extras=('shawl',))),
     ('child', 13, dict(hair='spiky', body='child')),
     ('elder', 11, dict(hair='bald', body='stooped', extras=('beard', 'cane'))),
     ('sailor', 12, dict(hair='cap', body='broad', extras=('beard',))),
-    ('teo', 12, dict(hair='spiky')),                                      # Osk's diving partner
+    ('teo', 12, dict(hair='short', body='broad')),                        # Osk's diving partner (teo_frames: goggles)
     ('soldier', 6, dict(hair='cap')),
     ('officer', 6, dict(hair='short', extras=('epaulettes',))),
     ('corvane', 19, dict(hair='bicorne', extras=('coat', 'epaulettes', 'buttons'))),
     ('tidewife', 7, dict(hair='hood', dress=True)),
     ('sallow', 14, dict(hair='hood', dress=True, extras=('shawl',))),   # Mother Sallow of the Tidewives
     ('abbess', 17, dict(hair='hood', dress=True, body='stooped')),     # Abbess Ilse
-    ('wren', 18, dict(hair='hood', dress=True, extras=('shawl',))),   # Sister Wren of Brindle
+    ('wren', 18, dict(hair='long', dress=True)),                       # Sister Wren of Brindle (wren_frames: veil band)
     ('novice', 18, dict(hair='hood', dress=True, body='child')),      # Novice Ama of the abbey
     ('scholar', 2, dict(hair='short', extras=('coat',))),
     ('proctor', 15, dict(hair='cap', extras=('coat',))),
@@ -107,6 +118,7 @@ SHEETS = [
     ('marine', 20, dict(hair='cap', extras=('buttons',))),            # Admiralty marine (Ch5 field)
     ('hound', 21, dict(hair='short')),                                 # a fort watch hound (hound_frames)
     ('vash', 10, dict(hair='bald', body='broad', extras=('beard', 'coat', 'epaulettes'))),   # Commodore Vash (Ch5)
+<<<<<<< HEAD
     ('varrin', 1, dict(hair='short', head='wolf')),                                   # Hask townsfolk (Ch6)
     ('varrin_elder', 1, dict(hair='short', body='stooped', head='wolf', extras=('cane',))),   # Hask elders (Ch6)
     # Chapter 8: the Deep Clock
@@ -114,6 +126,14 @@ SHEETS = [
     ('robed', 23, dict(hair='hood', dress=True)),                      # the Clockwrights (memory)
     ('hollow', 24, dict(hair='hood', extras=('coat',))),               # a Hollow Keeper: an empty coat
     ('liss', 25, dict(hair='long', extras=('coat', 'buttons'))),       # Liss Tolle (the Rime memory)
+=======
+    # Hask townsfolk (Ch6): 'grey and brown and silver', slimmer than Osk and not in his oilskin (sprite review r1)
+    ('varrin', 22, dict(hair='short', head='wolf', extras=('apron',))),                # brown: the fisher
+    ('varrin_elder', 25, dict(hair='short', dress=True, body='stooped', head='wolf', extras=('cane',))),   # Hask elders (Ch6)
+    ('varrin_silver', 23, dict(hair='short', head='wolf', extras=('shawl',))),        # silver: the netmender
+    ('varrin_dark', 24, dict(hair='short', head='wolf', extras=('buttons',))),        # dark: the diver
+    ('varrin_elder2', 22, dict(hair='short', dress=True, body='stooped', head='wolf', extras=('shawl', 'cane'))),   # brown elder
+>>>>>>> 205a4e1c2bb47136d3f48159688b53e7ca0eb965
 ]
 
 FRAMES_PER_SHEET = 9
@@ -236,8 +256,60 @@ def hound_frames(spec):
     return frames
 
 
-CUSTOM_FRAMES = {'corvane': corvane_frames, 'tamsin': tamsin_frames, 'marine': marine_frames,
+def _hairline(frames, rows, paint):
+    """Overlay a band across the hairline: rows = {dir: y}, paint(dir, x) ->
+    slot or None, applied only where hair (h, H, g) is."""
+    hair = {chars.SLOT['h'], chars.SLOT['H'], chars.SLOT['g']}
+    for i, f in enumerate(frames):
+        d = ('down', 'up', 'left')[i // 3]
+        y = rows[d]
+        for x in range(16):
+            if f.px[y][x] in hair:
+                v = paint(d, x)
+                if v is not None:
+                    f.px[y][x] = v
+    return frames
+
+
+def teo_frames(spec):
+    """Teo, Osk's diving partner: a diver's mask pushed up on the forehead
+    (two pale lenses on a dark strap), so he no longer shares Pell's sheet."""
+    W, B, O = chars.SLOT['w'], chars.SLOT['b'], chars.SLOT['o']
+
+    def paint(d, x):
+        if d == 'down':
+            return W if x in (4, 5, 10, 11) else (O if x in (3, 6, 9, 12) else B)
+        if d == 'left':
+            return W if x in (3, 4) else (O if x == 5 else B)
+        return B
+    return _hairline(chars.body_frames(spec), {'down': 4, 'up': 4, 'left': 4}, paint)
+
+
+def wren_frames(spec):
+    """Sister Wren: a young Tidewife in a white veil (the hair slots) with a
+    sea-blue band at the brow, not Mother Sallow's grey hood and shawl."""
+    C, A = chars.SLOT['c'], chars.SLOT['a']
+    frames = _hairline(chars.body_frames(spec), {'down': 4, 'up': 4, 'left': 4},
+                       lambda d, x: A if (d == 'down' and x in (7, 8)) else C)
+    return frames
+
+
+CUSTOM_FRAMES = {'teo': teo_frames, 'wren': wren_frames, 'corvane': corvane_frames, 'tamsin': tamsin_frames, 'marine': marine_frames,
                  'hound': hound_frames}
+
+
+NO_BOB = {'hound'}
+
+
+def sheet_frames(name, spec):
+    """A sheet's 9 frames as they ship: the body (or custom) frames, then the
+    1 px walk bob on the step frames (chars.bob) for grown-up bodies."""
+    frames = CUSTOM_FRAMES.get(name, chars.body_frames)(spec)
+    if name not in NO_BOB and spec.get('body') != 'child':
+        for i, f in enumerate(frames):
+            if i % 3:
+                chars.bob(f)
+    return frames
 
 
 def frame_bytes(canvas):
@@ -491,7 +563,7 @@ def build(outdir):
     data = bytearray()
     table = []
     for name, pal, spec in SHEETS:
-        frames = CUSTOM_FRAMES.get(name, chars.body_frames)(spec)
+        frames = sheet_frames(name, spec)
         table.append((name, pal, len(data)))
         for f in frames:
             data += frame_bytes(f)

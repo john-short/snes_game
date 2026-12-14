@@ -402,6 +402,7 @@ def rooms():
         floor=[('ell', C(10), C(12.5), C(8.5), C(6)), ('rect', C(9), C(18), C(11), C(20))],
         features=[(C(3.5), 'window_moon'), (C(7.5), 'window_moon'), (C(12), 'window_moon'), (C(15.5), 'window_moon')],
         decals=[(C(10) - 22, C(9.6) - 18, TT.dais_decal())],
+        dress=[(C(10) - 32, C(9.6) - 66, TT.lamp_decal('mire'))],      # the great lens, bound in reed
         block=[(C(9), C(9), C(11), C(10.6))],
         grate=(C(10), C(13.6), 22),
     )
