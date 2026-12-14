@@ -504,8 +504,16 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `pad_buf` is set) fixes it for the battle lists. Don't turn it on game-wide without re-running the bots: taps they
   relied on being swallowed start to count.
 - Battle list scrolls repaint the rows only (`BtDrawRows`: `VwfClear` + text, no `VwfOpen` wait, no frame redraw).
-- BG3 has no free VWF tiles left in battle (234-255 went to the description strip): a new battle canvas has to
-  share a range that is never on screen at the same time (as the list and the message bar do).
+- VWF canvas tiles 256-383 exist only in battle (BG3 tiles 384-511 are the BG3 map everywhere else; `bg3_alt`
+  moves the map in battle). A field or menu canvas there writes over the BG3 map: keep them under
+  `VWF_FIELD_TILES`. Battle tiles 216-233 and 382-383 are the only free ones now.
+- The battle status rows are 12 px apart on one canvas, so two members share a tile row: no per-member palette.
+  The active member gets the cursor glyph, a fallen one the KO icon (no gold or grey names).
+- Event flag numbers come from scriptc's first-use order and shift when scripts change, so an SRAM save from an
+  older build reads the wrong flags (the file screen showed "Chapter 8" at the Rime Light). Test the file screen
+  with saves made from states of the same build (`mksave`-style), not an old `.srm`.
+- The title's dusk gradient uses HDMA ch5/ch6 (COLDATA, CGADSUB) and colour math; `MnBegin` turns HDMA back to
+  ch4 only, and `TitleBack` turns the gradient on again (`TitleScrimOn`).
 
 
 ## Cutscene staging (stage.asm, Dec 14)
