@@ -138,15 +138,16 @@ def settle(p, limit=600):
 
 
 def slide(p, dr, to):
+    """Tap once and let the ice carry Mira; a fight mid-slide is fought and the slide carries on."""
     d = p.d
-    for _ in range(3):
-        d.tap(dr, hold=3, after=2)
+    d.tap(dr, hold=3, after=2)
+    for _ in range(4):
         pos = settle(p)
         if pos == to:
             return
-        print(f'  slide {dr}: stopped at {pos}, wanted {to}')
-        if pos != d.pos():
-            break
+        d.wait(90)                                            # a fight may be starting
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()
     raise GameOver(f'ice: slide {dr} ended at {d.pos()}, expected {to}')
 
 
@@ -225,6 +226,7 @@ def play_tower(p):
     go(12, 22)
     for dr, to in ICE_ROUTE:                                  # the sliding ice
         slide(p, dr, to)
+    shrine(3, 11, 'left')                                     # the landing shrine before the lamp room
     warp_to(4, 10, 'rime_top', 'up')
     scene(lambda: flag('R6_TOP'), 100)
     print(f'  before the Hoarfrost: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]}')

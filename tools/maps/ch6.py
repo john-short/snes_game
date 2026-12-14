@@ -296,6 +296,7 @@ def rime():
     m.warp(4, 10, 'rime_top', 10, 22, 'up')
     m.warp(5, 10, 'rime_top', 11, 22, 'up')
     m.npc(9, 21, 'lantern', 'down', 'still', 'r6_shrine')     # on the dry entry flags, off the ice
+    m.npc(3, 11, 'lantern', 'down', 'still', 'r6_shrine')     # and on the stair landing, before the lamp room
     m.init = 'r6_f3_init'
     m.write()
 

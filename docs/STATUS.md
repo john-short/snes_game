@@ -346,7 +346,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   Tamsin leave), the mirror floor (`rime_glass`: the ice shows the hall as Liss kept it, a red runner under the ice;
   `GLASS_PATH` in ts_tower_rime is the safe way, every other ice cell has an `r6_thin` trigger that cracks and drops
   Mira back to the stair foot), the gallery (`rime_3`: one sheet of sliding ice, `MT_ICE` cells, eight pillars; the
-  route is 11 slides, checked dead-end free; the shrine stands on the dry entry flags), the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
+  route is 11 slides, checked dead-end free; shrines on the dry entry flags and the stair landing), the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
   Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
