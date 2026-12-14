@@ -426,6 +426,15 @@ that reviewers should look at. It is a work in progress, not a final report.
   portcullis and mirrors, review r2 P1); open water (`bog`) is SOLID, so the Mire's plain bog cells can't be walked
   on any more; the Lantern dock opens on MIRE_LIT (taking it first wiped at L32-33); fog maps hide distant chests and
   NPCs only while fog_lv > 0 (a fully lit Mire floor showed nothing). Seabed packs retuned (angler, eel, marine).
+- Chain fixes (Dec 14): the sluice halls nearly wiped a L42 party, so the Angler, Marine and Caustic Ray are gentler
+  (no more poison Sting), gate3 is two Marines, and there are two shrines: by the gangway (21,34) and on the Turn
+  lever's island (4,25), which is cut off once the west walk sinks. Mira's long sleep before the Rime (b6_home) heals.
+- Veil/Mire r2 (Dec 14): Mire fog steps per lamp, darker outside: 3 lamps out = FOG_C0D (deep), 2 = FOG_C0, 1 = thin,
+  0 = clear (FogLift all 0). lantern_2 has four mirrors laid out by search so that turning mirrors one at a time,
+  keeping only turns that light more, never solves it (veil r1 "trivial mirrors"); lantern_3 (two prisms) still has
+  no such layout (a 4-mirror search found none); the Lantern bot rests at each floor's shrine.
+- Banks: LZSS freed TS_BANKS' tail: `$FA-FB` are script spill (scriptc SPILL_BANKS), `$FC-FD` reserved for battle
+  effects. Art rules: docs/ART_STYLE.md (style review r1).
 
 ## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
 - Art review r1 fixes (Dec 14): the mire_2 sawtooth boards were an engine bug (mt_buf, GOTCHAS); boards two lamps

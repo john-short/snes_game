@@ -9,6 +9,7 @@ the code wins: fix the doc.
 | [ARCHITECTURE.md](ARCHITECTURE.md) | You touch the engine: cart and bank map, RAM and VRAM layout, boot, game modes, NMI, DMA and HDMA, field, battle, menus, sound driver |
 | [TOOLCHAIN.md](TOOLCHAIN.md) | You use or change a tool: assembler, graphics, BRR, synth, MML, scripts, maps, data |
 | [WORKFLOW.md](WORKFLOW.md) | You build, test, run the emulator, write a playtest script, or commit |
+| [ART_STYLE.md](ART_STYLE.md) | Before drawing any art: light direction, ramps, ink colours, outlines, scale caps, dither rules (style review r1) |
 | [PIPELINES.md](PIPELINES.md) | You add content: a map, an event or dialogue, a tileset, a sprite, an enemy, a song or SFX, items or arts |
 | [FORMATS.md](FORMATS.md) | You need exact byte layouts: ROM tables, save block, map, script, song and sample formats |
 | [GOTCHAS.md](GOTCHAS.md) | Before writing 65816 code or content. These are the conventions and the traps we hit |

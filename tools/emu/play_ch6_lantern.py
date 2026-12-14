@@ -132,11 +132,13 @@ def play_lantern(p):
     scene(lambda: flag('L6_F1'), 60)
     p.snap('lantern floor 1')
     use(12, 27)                                          # Proctor Fenwick
+    p.home = lambda: shrine(17, 27)
     heal_at(17, 27)
     floor('lantern_1')
     p.snap('lantern floor 1 solved')
     warp_to(14, 10, 'lantern_2', 'up')
     # ---- floor 2 ----
+    p.home = lambda: shrine(18, 28)               # four mirrors to walk between: rest when low
     heal_at(18, 28)
     use(12, 16)
     floor('lantern_2')
@@ -147,16 +149,19 @@ def play_lantern(p):
     go(14, 24)
     scene(lambda: flag('L6_AMBRY'), 200)
     need('L6_AMBRY', 'Ambry on the stair')
+    p.home = lambda: shrine(14, 25)
     heal_at(14, 25)
     floor('lantern_3')
     p.snap('lantern floor 3 solved')
     warp_to(16, 10, 'lantern_4', 'up')
     # ---- floor 4: the Four Lights ----
     scene(lambda: flag('L6_F4'), 60)
+    p.home = lambda: shrine(12, 27)
     heal_at(12, 27)
     floor('lantern_4')
     p.snap('lantern floor 4 solved')
-    heal_at(12, 27)
+    shrine(12, 27)                                   # full HP for the Prime Lens
+    p.home = None
     warp_to(9, 10, 'lantern_top', 'up')
     # ---- the lantern room ----
     go(9, 26)
