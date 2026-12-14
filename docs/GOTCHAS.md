@@ -398,3 +398,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `$80` code grew by a non-multiple of 5 bytes the channels read the gradient tables misaligned and wrote junk to
   CGRAM every frame (green/red patches over the backdrop, not fixed by a palette upload). BtInit now re-arms them
   (`WinGradSetupL`). Any channel set up once at boot has the same trap for capture scripts that load old states.
+- **The world map's camera distance is in code too.** WorldCamera (field/world.asm) offsets the camera by
+  M7Sin * BACK / 256; it used `ror` for BACK = 128. Changing m7world.YACHT_BACK without it puts the yacht off
+  its own cell (it floated over the plane edge).
+- **k-means over a painting makes Mode 7 mush.** 16,384 painted cells into 256 chars averages every char;
+  a per-pixel repaint still gave 10,599 distinct blocks. Design the chars (class bases + corner transitions)
+  and place them by key (m7world.kit_cells).
+- **Combo metatiles for props on a big ground block.** A prop drawn over a 16 px ground tile breaks a 64 px
+  block's cracks; ts_village adds `bay<xy>+<prop>` (the prop's upper layer over the exact block cell), no tiles.
+

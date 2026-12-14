@@ -239,6 +239,27 @@ that reviewers should look at. It is a work in progress, not a final report.
   `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
   Open: the causeway texture still repeats every 16 px on long straight runs.
 
+## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
+- Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
+  into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.
+- Brindle's drained bay: tileset `village` lost the open sea (Brindle has none) and tpool_c; palette 5 is the
+  seabed's (`BAY`): a 64-px wet-mud block (`bay64_tex`, the Flats crack network, soft damp seams) laid as
+  `bay<x%4><y%4>` by ch1.bay_ground, props on it as combo metatiles `bay..+<prop>`, dull grey-blue rain
+  pools on the block's 4-cell phase, a granite quay wall face (`quay_f0/f1/fl/fr`, weed fringe, tide mark),
+  the pier on pilings (`pierp`), hulls with shadows, wrack instead of square kelp. Fisher Tam stands on the
+  mud at 18,25 (the quay face is solid).
+- Mode 7 world map: a designed pixel-art tile kit (PIPELINES world map) instead of k-means over an airbrushed
+  painting; KS 136 and the camera 256 px back (1:1 at the yacht, was 2x); distance haze capped so the
+  horizon is not white.
+- Interiors: ts_interior styles (`STYLE`: Brindle whitewash, Gallow brick and tar, Veil plaster and arched
+  windows), rugs `rug_b` (striped) and `rug_c` (medallion), a stone threshold doorway. Only Brindle's set is
+  built so far; `interior_port`/`interior_veil` go into build_tilesets once tile compression frees banks.
+- Veil city: roofs in three materials (ch4 `ROOF_MAT`: slate, clay pantiles `roofr*`/`eaver`, copper
+  `roofc*`/`eavec`), the south terraces split into separate houses, the roofscape broken into houses of
+  mixed material, the east of the square no longer mirrors the west, the dome on a drum with a lantern.
+- Flats: the lone salt pan moved off the trail (12,25).
+- Open: Gallow/Veil/Tolle interiors on their own sets, wall depth in rooms, Brindle scale (style r1 S16).
+
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
   round turrets, slate roofs; rock-lip coast with surf; the boat hauled up, the signal mast, stores under a

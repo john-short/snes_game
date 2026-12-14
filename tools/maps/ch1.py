@@ -170,26 +170,21 @@ def brindle():
         if rnd.random() < 0.4 and m.get(x, 20) in isgrass:
             m.set(x, 20, 'sand')
     m.hline(0, 24, 48, 'tideline')
-    m.rect(0, 25, 48, 15, 'wet')
-    nz = value_noise(48, 15, 4, seed=3, wrap=False)
-    for y in range(25, 40):
-        for x in range(48):
-            v = nz[y - 25][x]
-            if v > 0.68:
-                m.set(x, y, 'wet_b')
-            elif v < 0.25:
-                m.set(x, y, 'wet_c')
-    # the sea has drained to the horizon: puddles out past the boats; tide pools where fish were
-    # stranded (painted stamps, tools/art/stamps.py)
-    for nm, (x, y) in (('tpool_c', (2, 36)), ('tpool_a', (9, 37)), ('tpool_b', (17, 36)), ('tpool_a', (26, 37)),
-                       ('tpool_c', (32, 36)), ('tpool_b', (40, 36)), ('tpool_a', (45, 36)), ('tpool_b', (3, 29)),
-                       ('tpool_a', (11, 26)), ('tpool_c', (24, 26)), ('tpool_a', (34, 31)), ('tpool_b', (42, 29)),
-                       ('tpool_a', (15, 33))):
+    m.rect(0, 25, 48, 15, 'wet')            # bay_ground() lays the 64-px seabed block over it, last
+    # the sea has drained to the horizon: puddles out past the boats; rain pools where fish were
+    # stranded (painted on the bay block: x and y on its 4-cell phase)
+    for nm, (x, y) in (('tpool_b', (0, 36)), ('tpool_a', (8, 36)), ('tpool_b', (16, 36)), ('tpool_a', (28, 36)),
+                       ('tpool_b', (32, 36)), ('tpool_a', (40, 36)), ('tpool_a', (44, 32)), ('tpool_b', (4, 28)),
+                       ('tpool_a', (12, 28)), ('tpool_b', (24, 28)), ('tpool_a', (36, 32)), ('tpool_b', (40, 28)),
+                       ('tpool_a', (16, 32))):
         pic(m, nm, x, y)
-    # quay and pier
+    # quay: paving, and its granite wall face down to the seabed; the pier on pilings
     m.hline(13, 22, 15, 'pave')
     m.hline(13, 23, 15, 'pave')
-    m.rect(20, 24, 1, 10, 'pier')
+    for x in range(13, 28):
+        m.set(x, 24, 'quay_fl' if x == 13 else 'quay_fr' if x == 27 else ('quay_f0', 'quay_f1')[x % 2])
+    m.set(20, 24, 'pier')
+    m.rect(20, 25, 1, 9, 'pierp')
     m.set(19, 26, 'post'); m.set(21, 26, 'post'); m.set(19, 31, 'post'); m.set(21, 31, 'post')
     m.set(26, 22, 'bell')                    # harbour bell
     m.set(13, 22, 'crate'); m.set(14, 22, 'barrel'); m.set(27, 22, 'barrel')
@@ -198,9 +193,9 @@ def brindle():
     pic(m, 'netframe', 37, 21); pic(m, 'fishline', 41, 21)
     m.set(40, 22, 'lobster_pot')
     # stranded boats and debris
-    pic(m, 'hull', 7, 28); pic(m, 'hull', 30, 29); pic(m, 'hull', 39, 26)
+    pic(m, 'hull', 9, 29); pic(m, 'hull', 30, 29); pic(m, 'hull', 39, 26)
     m.set(14, 31, 'rowboat'); m.set(27, 33, 'rowboat')
-    m.set(24, 30, 'anchor')
+    m.set(26, 32, 'anchor')
     wets = ('wet', 'wet_b', 'wet_c')
     for t, n in (('fish', 7), ('kelp', 10), ('mussels', 8), ('bottle', 2), ('barrel_w', 2),
                  ('crate_w', 2)):
@@ -218,7 +213,7 @@ def brindle():
     m.sign(sx + 1, sy, 'b_sign_shop')
     m.sign(36, 7, 'b_marker')
     m.sign(26, 22, 'b_harbour_bell')
-    m.npc(18, 24, 'sailor', 'down', 'still', 'b_fisher')
+    m.npc(18, 25, 'sailor', 'down', 'still', 'b_fisher')   # on the mud below the quay wall
     m.npc(21, 12, 'villager_f', 'left', 'still', 'b_well_woman')
     m.npc(10, 20, 'child', 'right', 'pace_h', 'b_child')
     m.npc(14, 8, 'elder', 'down', 'still', 'b_elder')
@@ -235,16 +230,51 @@ def brindle():
         while m.get(x, y) == 'sea' or str(m.get(x, y)).startswith('pool'):
             y -= 1
         m.trigger(x, y, 'b_deep_mud')
+    bay_ground(m)
     m.write()
+
+
+def window_light(m):
+    """Daylight from each window: the first two plain floor cells below it go 'floor_lit'."""
+    for y in range(m.h):
+        for x in range(m.w):
+            if m.get(x, y) == 'win':
+                yy, n = y + 1, 0
+                while yy < m.h and n < 2:
+                    t = m.get(x, yy)
+                    if t == 'floor':
+                        m.set(x, yy, 'floor_lit'); n += 1
+                    elif n or not str(t).startswith(('wall', 'swall')):
+                        if t not in ('floor',) and n == 0 and not str(t).startswith(('wall', 'swall')):
+                            break
+                    yy += 1
+
+
+BAY_PROPS = ('barrel_w', 'crate_w', 'kelp', 'mussels', 'fish', 'bottle', 'anchor', 'post', 'rowboat', 'pierp')
+
+
+def bay_ground(m):
+    """Brindle's drained bay: the 64-px seabed block (ts_village.bay64_tex) laid continuously
+    as cells 'bay<x%4><y%4>', and every prop on it as a combo over the exact cell under it."""
+    for y in range(m.h):
+        for x in range(m.w):
+            t = m.get(x, y)
+            b = f'bay{x % 4}{y % 4}'
+            if t == 'wet':
+                m.set(x, y, b)
+            elif t in BAY_PROPS or (isinstance(t, str) and t.startswith('hull_')):
+                m.set(x, y, f'{b}+{t}')
 
 
 # ---------------------------------------------------------------------------
 # Interiors
 # ---------------------------------------------------------------------------
 def interior(name, w, h, title, music='SONG_HOME', exit_to=None, door_x=None, rw=None, rh=None,
-             wall='wall', floor='floor', door=True, round_=False):
-    """Single room: floor area at (2,4) of size rw x rh; door in the bottom wall."""
-    m = Map(name, 'interior', w, h, 'void', music=music, title=title)
+             wall='wall', floor='floor', door=True, round_=False, tileset='interior'):
+    """Single room: floor area at (2,4) of size rw x rh; door in the bottom wall. tileset: the
+    town's interior set (ts_interior.STYLE: Brindle 'interior', Gallow 'interior_port', Veil
+    'interior_veil')."""
+    m = Map(name, tileset, w, h, 'void', music=music, title=title)
     rw = rw or w - 4
     rh = rh or h - 5
     room(m, 2, 4, rw, rh, floor=floor, wall=wall, round_=round_)
@@ -286,7 +316,7 @@ def tolle_house():
     m.set(7, 3, 'shelf_top'); m.set(7, 4, 'shelf_bot')
     m.set(9, 4, 'bedr_top'); m.set(9, 5, 'bedr_bot')
     m.set(10, 4, 'desk'); m.set(11, 4, 'chair')
-    m.rect(4, 7, 3, 2, 'rug'); m.set(3, 9, 'plant')
+    m.rect(4, 7, 3, 2, 'rug_c'); m.set(3, 9, 'plant')
     m.set(11, 9, 'trunk'); m.set(12, 9, 'crate'); m.set(8, 9, 'lamp')
     m.set(7, 6, 'floor_lit')
     m.warp(12, 4, 'tolle_1f', 12, 5, 'down')
@@ -299,7 +329,7 @@ def tolle_house():
 
 def small_interiors():
     # inn (Aunt Rhee): dark panelling, bar with taps, a hearth, two guest beds
-    m, dx = interior('inn', 15, 13, 'Brindle Inn', exit_to=out('inn'), door_x=7, wall='wallp', floor='floord')
+    m, dx = interior('inn', 15, 13, 'Brindle Inn', exit_to=out('inn'), door_x=7)
     m.set(3, 3, 'jars'); m.set(4, 2, 'wlamp'); m.set(5, 2, 'win')
     pic(m, 'hearth', 7, 2)
     m.set(10, 2, 'pic'); m.set(12, 2, 'win'); m.set(11, 2, 'wlamp')
@@ -308,10 +338,11 @@ def small_interiors():
     for bx in (10, 12):
         m.set(bx, 4, 'bed_top'); m.set(bx, 5, 'bed_bot')
     m.set(11, 4, 'lamp')
-    m.rect(6, 7, 5, 3, 'rug')
+    m.rect(6, 7, 5, 3, 'rug_b')
     m.set(8, 8, 'table_mugs'); m.set(7, 8, 'stool'); m.set(9, 8, 'stool')
     m.set(3, 8, 'table_meal'); m.set(3, 9, 'bench')
     m.set(3, 10, 'plant'); m.set(12, 10, 'barrel'); m.set(12, 9, 'keg'); m.set(11, 10, 'crate')
+    window_light(m)
     m.npc(4, 4, 'rhee', 'down', 'still', 'i_rhee')
     m.npc(10, 9, 'sailor', 'left', 'still', 'i_sailor')
     m.write()
@@ -642,21 +673,29 @@ def gull_cave():
 
 
 def prologue():
-    """The headland on the night of the storm: the lit lighthouse over a full
-    sea (tinted to night by colour math);
-    the lamp is a sprite over the tower's lamp room, so it can turn blue and die."""
-    m = Map('prologue', 'village', 16, 14, 'grass', music='SONG_MYSTERY', title=' ', flags='night')
+    """The headland on the night of the storm: the lighthouse on a grass spur over an
+    open, foaming sea, rain and lightning (map flag storm) and the night baked into the
+    tileset's palettes (tileset `headland`, ts_village). The lamp is a sprite over the
+    tower's lamp room, so it can turn blue and die."""
+    rnd = random.Random(5)
+    m = Map('prologue', 'headland', 16, 14, 'grass', music='SONG_MYSTERY', title=' ', flags='storm')
     grass_field(m, 5)
-    m.rect(5, 0, 5, 9, 'hill')
+    # the spur: grass narrowing south of the tower, a sand rim, the sea round three sides
+    for y in range(14):
+        for x in range(16):
+            half = 9.5 - max(0, y - 2) * 0.62
+            d = abs(x + 0.5 - 8.0)
+            if d > half + 1.0 or y >= 12:
+                m.set(x, y, 'sea')
+            elif d > half or y >= 11:
+                m.set(x, y, 'sand')
     pic(m, 'lhn', 6, 0)
     m.hline(6, 8, 3, 'pave')
-    m.path([(7, 9), (7, 10), (9, 11)], 'path')
-    for (x, y) in ((1, 2), (2, 5), (13, 1), (14, 4), (12, 7), (0, 8)):
-        pic(m, 'pine', x, y)
-    m.set(11, 5, 'stone_marker'); m.set(3, 8, 'rock'); m.set(13, 9, 'bush')
-    m.rect(0, 10, 16, 2, 'sand')
-    m.rect(0, 12, 16, 2, 'sea')
-    m.set(4, 11, 'sea'); m.set(5, 11, 'sea'); m.set(15, 11, 'sea')
+    m.path([(7, 9), (7, 10)], 'path')
+    for (x, y) in ((4, 1), (10, 2), (3, 4), (11, 5)):
+        if m.get(x, y) in GRASSES:
+            pic(m, 'pine', x, y)
+    m.set(9, 6, 'stone_marker'); m.set(5, 7, 'rock'); m.set(10, 8, 'rock'); m.set(4, 3, 'bush')
     m.npc(7, 1, 'lampglow', 'down', 'still', 'p_none')         # actor 1: the lamp, burning gold
     m.npc(7, 1, 'lampglow_blue', 'down', 'still', 'p_none')    # actor 2: ...and burning blue
     m.init = 'p_prologue'
