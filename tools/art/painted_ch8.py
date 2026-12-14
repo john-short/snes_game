@@ -1,0 +1,478 @@
+"""Hand-composed battle pictures for Chapter 8 (the Deep Clock): the five
+clock enemies, the Regulator (docs/CH8_ENDING.md 7.1) and the Warden, Orla,
+the first keeper (7.2), which were sculpt placeholders.
+
+Style as painted_ch7b.py (style review r1): light upper left, rim lower
+right, hue-shifted ramps, selective outline, ink #181018, humans at most
+1.35x hero height. The Clock's key colour is brass and lantern gold on a
+blue-black works; light-eating things are violet-black. Pictures face right.
+
+Run `python3 tools/art/painted_ch8.py out.png [keys]` for a preview sheet.
+"""
+
+import math
+
+from painted_ch1 import Paint, _pal
+
+INK = '#181018'
+BRASS = ['#583018', '#904820', '#c07828', '#e0b040', '#f0d890']   # lantern-gold ramp, darkest warm
+
+
+def _gear(p, cx, cy, r, teeth, ramp, hub, rot=0.0, spokes=4):
+    """A toothed wheel: a ring of teeth, the rim lit upper left, spokes and a hub."""
+    for k in range(teeth):
+        a = rot + k * 2 * math.pi / teeth
+        x, y = cx + math.cos(a) * (r + 1.2), cy + math.sin(a) * (r + 1.2)
+        p.blob(x, y, 1.3, 1.3, ramp[1:])
+    p.blob(cx, cy, r, r, ramp)
+    p.blob(cx, cy, r * 0.62, r * 0.62, [ramp[0], ramp[0]])        # the open centre
+    for k in range(spokes):
+        a = rot + k * 2 * math.pi / spokes + 0.4
+        p.line(cx, cy, cx + math.cos(a) * r * 0.7, cy + math.sin(a) * r * 0.7, ramp[2])
+    p.blob(cx, cy, max(1.2, r * 0.22), max(1.2, r * 0.22), hub)
+
+
+# ===========================================================================
+# The works
+# ===========================================================================
+def gear_sentinel():
+    """A clockwork guard built into the Clock's works: a heavy brass-and-iron
+    body on short legs, a great open gear turning in its chest, a riveted
+    helm with one lamp eye, a hammer-fist raised."""
+    pal = _pal([INK,
+                '#1c1c2c', '#2c3040', '#44505c', '#6a7880', '#98a4a8',   # 2-6 iron
+                '#583018', '#904820', '#c07828', '#e0b040', '#f0d890',   # 7-11 brass
+                '#80e0f0', '#e0f8f8',                                  # 12-13 lamp eye (cold)
+                '#3a2418',                                             # 14 brass deep shade
+                '#c0c8c8'])                                            # 15 rivet glints
+    IR = [2, 3, 4, 5, 6]
+    BR = [7, 8, 9, 10, 11]
+    p = Paint(60, 62, [IR, BR])
+    # legs: short, wide, iron
+    p.tube([(22, 44), (18, 52), (17, 58)], 5, 4.4, IR[:4])
+    p.tube([(34, 44), (38, 52), (40, 58)], 5.2, 4.6, IR)
+    p.blob(16, 59, 6, 2.6, [1, 2, 3]); p.blob(41, 59, 6.2, 2.6, [1, 2, 3])
+    # far arm, hanging, a clamp hand
+    p.tube([(16, 24), (10, 34), (10, 42)], 4.4, 3.8, IR[:4])
+    p.blob(10, 44, 4, 3.4, BR[:4])
+    # torso: brass casing, wide shoulders
+    p.blob(28, 30, 15, 15, BR, rim=6)
+    p.blob(28, 18, 16, 6, IR, rim=6)                               # iron shoulder yoke
+    for x in (16, 22, 34, 40):
+        p.set(x, 15, 15); p.set(x, 21, 15)
+    # the open chest gear
+    _gear(p, 28, 32, 8, 12, [14, 8, 9, 10, 11], [5, 6], rot=0.2)
+    p.blob(28, 32, 3, 3, [2, 3]); p.set(28, 32, 12)
+    # helm: riveted iron dome, one lamp eye
+    p.blob(30, 9, 7, 6.5, IR, rim=6)
+    p.line(23, 10, 37, 10, 2)
+    p.blob(34, 10, 2.2, 1.6, [12, 13]); p.set(35, 10, 13)
+    for x in (25, 28, 31):
+        p.set(x, 5, 15)
+    # near arm: a hammer fist raised toward the party
+    p.tube([(40, 22), (48, 18), (52, 10)], 4.6, 4.0, IR, rim=6)
+    p.blob(53, 7, 6, 5, BR, rim=6)
+    p.line(48, 5, 58, 5, 7); p.line(48, 9, 58, 9, 7)
+    return p.finish(), pal
+
+
+def clock_wisp():
+    """A kept light gone wrong, caught in a watch-case: a pale gold flame
+    inside a round glass with a tiny dial, the case's hinge lid flung open,
+    a broken chain hanging. Floats."""
+    pal = _pal([INK,
+                '#583018', '#904820', '#c07828', '#e0b040',              # 2-5 case brass
+                '#f0d890', '#f8f0d0',                                  # 6-7 flame light
+                '#d08040', '#f0a850',                                  # 8-9 flame body
+                '#2a2440', '#4a4870', '#8888b0',                       # 10-12 glass (cool)
+                '#e8e0c0',                                             # 13 dial face
+                '#301c20',                                             # 14 dial ink
+                '#c8c8d0'])                                            # 15 glass glint
+    p = Paint(40, 48, [[2, 3, 4, 5], [10, 11, 12]])
+    # broken chain hanging below
+    for k in range(5):
+        p.blob(19 - k * 0.4, 36 + k * 2.4, 1.0, 1.2, [2, 4])
+    # the case: a ring of brass around glass
+    p.blob(20, 22, 13, 13, [2, 3, 4, 5, 6], rim=3)
+    p.blob(20, 22, 10.5, 10.5, [10, 11, 12], flat=0.9)
+    # the flame inside, rising, licking past the glass top
+    p.blob(20, 24, 6, 8, [8, 9, 6, 7], flat=0.3)
+    p.poly([(16, 20), (20, 6), (24, 20)], 9)
+    p.poly([(18, 20), (21, 9), (22, 20)], 6)
+    # the tiny dial in the flame's heart
+    p.blob(20, 25, 3.4, 3.4, [13, 13])
+    p.line(20, 25, 20, 22, 14); p.line(20, 25, 22, 26, 14)
+    # glass glint
+    p.line(12, 17, 14, 14, 15); p.set(13, 19, 15)
+    # winding crown and the flung-open lid (upper right, edge on)
+    p.blob(20, 8, 2.4, 1.8, [3, 4, 5])
+    p.poly([(29, 8), (38, 2), (39, 5), (31, 11)], 4)
+    p.line(30, 9, 38, 3, 6)
+    return p.finish(), pal
+
+
+def pendulum():
+    """One of the Clock's great pendulums come loose: a long rod swinging from
+    a hanger, a heavy brass bob with a knife edge, caught mid-swing toward the
+    party with a blur of the arc behind it."""
+    pal = _pal([INK,
+                '#583018', '#904820', '#c07828', '#e0b040', '#f0d890',   # 2-6 brass bob
+                '#2c3040', '#44505c', '#6a7880', '#98a4a8',              # 7-10 steel rod/hanger
+                '#d8e0e8',                                             # 11 knife edge
+                '#3a3450', '#5a5478',                                  # 12-13 motion arc
+                '#80e0f0',                                             # 14 a cold jewel
+                '#3a2418'])
+    BR = [2, 3, 4, 5, 6]
+    p = Paint(48, 66, [BR, [7, 8, 9, 10]])
+    # motion arc: a dithered trail of the bob's path behind it (pivot 22,4)
+    for k in range(26):
+        a = math.radians(64 + k * 1.6)
+        x, y = 22 + math.cos(a) * 52, 4 + math.sin(a) * 52
+        if k % 2 == 0:
+            p.set(x, y, 13 if k < 12 else 12); p.set(x, y + 1, 12)
+    # hanger: an iron bracket with a pivot
+    p.poly([(14, 0), (30, 0), (27, 5), (17, 5)], 8)
+    p.line(14, 0, 30, 0, 10)
+    p.blob(22, 4, 2.4, 2.4, [7, 9, 10]); p.set(22, 4, 1)
+    # rod: angled toward the party (swinging right)
+    x0, y0, x1, y1 = 22, 5, 34, 46
+    p.line(x0 - 1, y0, x1 - 1, y1, 10); p.line(x0, y0, x1, y1, 9); p.line(x0 + 1, y0, x1 + 1, y1, 8)
+    # the bob: a heavy lens of brass, knife edge forward
+    p.blob(35, 53, 11, 11, BR, rim=3)
+    p.blob(35, 52, 4, 4, [2, 3]); p.blob(35, 52, 1.8, 1.8, [14, 14])
+    p.line(45, 48, 44, 58, 11); p.line(46, 50, 45, 56, 11)
+    # engraved ring
+    for k in range(16):
+        a = k * math.pi / 8
+        p.set(35 + math.cos(a) * 7, 52 + math.sin(a) * 7, 3)
+    return p.finish(), pal
+
+
+def hollow_keeper():
+    """A keeper who went into the Clock and never came out: a long grey keeper's
+    coat gone threadbare, hood up and empty but for two cold lights, holding a
+    lantern with no flame in it, the other hand reaching. Hero proportions."""
+    pal = _pal([INK,
+                '#1c1828', '#2c2840', '#443e5c', '#625c7c', '#8a86a0',   # 2-6 grey-violet coat
+                '#100c18',                                             # 7 hood void
+                '#80e0f0', '#e0f8f8',                                  # 8-9 eye lights
+                '#583018', '#904820', '#c07828', '#e0b040',              # 10-13 lantern brass
+                '#3a4460',                                             # 14 lantern glass, dark
+                '#b0a8c0'])                                            # 15 hand (pale)
+    C = [2, 3, 4, 5, 6]
+    p = Paint(40, 52, [C, [10, 11, 12, 13]])
+    # coat: long, ragged hem, slightly hunched
+    p.poly([(12, 18), (26, 18), (32, 48), (28, 46), (25, 50), (21, 46), (17, 50), (13, 46), (8, 49)],
+           lambda x, y: 3 if x < 19 else 4)
+    p.blob(19, 24, 8, 10, C, rot=0.15, rim=6)
+    for y in range(28, 48, 5):                                      # fold lines
+        p.line(18, y, 20, y + 4, 2)
+    # far arm reaching forward, pale hand
+    p.tube([(14, 20), (10, 28), (8, 34)], 2.8, 2.4, C[:4])
+    # hood: up, empty, two lights
+    p.blob(21, 10, 7, 8, C, rim=6)
+    p.blob(23, 11, 4.2, 5, [7, 7])
+    p.set(23, 10, 8); p.set(26, 10, 8); p.set(23, 9, 9); p.set(26, 9, 9)
+    # near arm: the lantern held out, unlit
+    p.tube([(26, 18), (31, 25), (32, 31)], 3.0, 2.6, C, rim=6)
+    p.blob(32, 32, 1.8, 1.6, [15, 15])
+    p.line(32, 33, 32, 35, 10)
+    p.blob(32, 40, 3.6, 4.6, [10, 11, 12, 13])
+    p.blob(32, 40, 2.2, 3.0, [14, 14])
+    p.line(29, 36, 35, 36, 12); p.line(29, 45, 35, 45, 11)
+    p.set(8, 35, 15); p.set(7, 35, 15)
+    return p.finish(), pal
+
+
+def light_eater():
+    """A thing that lives on kept light: a heavy violet-black mass pooled on
+    the floor, a ring of mouths along its front, glints of swallowed light
+    showing through its skin, and motes of gold being drawn into it."""
+    pal = _pal([INK,
+                '#140c1c', '#22142c', '#341c40', '#4a2a58', '#6a4478',   # 2-6 void skin
+                '#100c18',                                             # 7 mouths
+                '#e0b040', '#f0d890', '#f8f0d0',                       # 8-10 swallowed light
+                '#8a6aa0',                                             # 11 sheen
+                '#c07828', '#583018', '#2a1830', '#c8b8d8'])
+    V = [2, 3, 4, 5, 6]
+    p = Paint(60, 44, [V])
+    # the mass: a slumped dome with a lobe forward
+    p.blob(28, 28, 22, 14, V, rim=11)
+    p.blob(44, 32, 10, 9, V, rim=11)
+    p.blob(28, 39, 22, 4, [1, 2], flat=0.9)
+    # sheen on the lit top left
+    p.line(16, 17, 24, 14, 11); p.set(14, 19, 11)
+    # swallowed lights inside (glimmering through)
+    for (x, y, c) in ((20, 26, 8), (30, 22, 9), (25, 32, 8), (36, 28, 10), (14, 30, 8)):
+        p.set(x, y, c); p.set(x + 1, y, 12)
+    # mouths along the front: dark ovals with a pale lip
+    for (x, y) in ((40, 26), (47, 30), (52, 35), (44, 37)):
+        p.blob(x, y, 2.6, 1.6, [7, 7]); p.set(x - 2, y - 1, 15)
+    # motes of gold drawn in from the right, smaller as they near
+    for (x, y, c) in ((58, 18, 10), (55, 22, 9), (53, 26, 8), (59, 27, 9), (56, 31, 8)):
+        p.set(x, y, c)
+    p.set(59, 17, 9)
+    return p.finish(), pal
+
+
+# ===========================================================================
+# Bosses
+# ===========================================================================
+def regulator():
+    """The Regulator, the Clock's governor (CH8_ENDING 7.1): a tall brass
+    spindle on a pedestal, two flyball arms flung out on their linkages, a
+    big balance wheel set across its middle, and a lamp-glass crown where the
+    light of the works is kept regular."""
+    pal = _pal([INK,
+                '#3a2418', '#583018', '#904820', '#c07828', '#e0b040', '#f0d890',   # 2-7 brass
+                '#1c1c2c', '#2c3040', '#44505c', '#6a7880', '#98a4a8',              # 8-12 iron
+                '#80e0f0', '#e0f8f8',                                             # 13-14 lamp
+                '#d0d8d8'])                                                       # 15 steel glint
+    BR = [2, 3, 4, 5, 6, 7]
+    IR = [8, 9, 10, 11, 12]
+    p = Paint(76, 98, [BR, IR])
+    cx = 38
+    # pedestal: a stepped iron base
+    p.poly([(18, 92), (58, 92), (54, 84), (22, 84)], lambda x, y: 9 if x < cx else 10)
+    p.line(18, 92, 58, 92, 8); p.line(22, 84, 54, 84, 12)
+    p.poly([(26, 84), (50, 84), (46, 78), (30, 78)], lambda x, y: 10 if x < cx else 11)
+    # the spindle: a tall brass column
+    p.tube([(cx, 80), (cx, 20)], 3.6, 3.0, BR)
+    for y in range(26, 78, 8):
+        p.line(cx - 3, y, cx + 3, y, 3)
+    # the balance wheel across the middle (seen tilted: an ellipse ring)
+    for k in range(48):
+        a = k * 2 * math.pi / 48
+        x, y = cx + math.cos(a) * 24, 56 + math.sin(a) * 6
+        p.blob(x, y, 1.6, 1.6, BR[2:] if math.sin(a) < 0.2 else BR[1:4])
+    for a in (0.3, 1.9, 3.5, 5.1):
+        p.line(cx, 56, cx + math.cos(a) * 22, 56 + math.sin(a) * 5.5, 4)
+    p.blob(cx, 56, 3, 2.4, [3, 5, 6])
+    # the collar where the arms hinge
+    p.blob(cx, 30, 6, 3.4, IR, rim=9)
+    # flyball arms: linkages out from the collar, heavy brass balls flung wide
+    for side in (-1, 1):
+        bx, by = cx + side * 28, 30
+        p.line(cx + side * 3, 28, bx, by - 6, 11)          # upper link
+        p.line(cx + side * 3, 29, bx, by - 5, 10)
+        p.line(cx + side * 2, 44, bx, by - 3, 10)          # lower link from the sleeve
+        p.blob(cx, 44, 4, 2.2, IR)
+        p.blob(bx, by - 4, 7, 7, BR, rim=3)
+        p.set(bx - 2, by - 7, 7)
+    # the crown: a lamp-glass held in brass claws, cold light
+    p.blob(cx, 14, 6.5, 7.5, [13, 14], flat=0.2)
+    for k in range(4):
+        a = math.pi + k * math.pi / 3
+        p.line(cx, 22, cx + math.cos(a) * 8, 14 + math.sin(a) * 8 - 2, 4)
+    p.blob(cx, 22, 5, 2.2, BR)
+    p.blob(cx, 5, 2.4, 2.0, BR)
+    p.line(cx - 2, 11, cx - 1, 9, 15)
+    return p.finish(), pal
+
+
+def the_warden():
+    """The Warden (CH8_ENDING 7.2): Orla, the first keeper, a woman made of
+    light and brass sitting very still in the keeper's chair at the heart of
+    the Clock, hands on the arms, four arms of the Clock folded behind her
+    like a beetle's legs. Kept lights glimmer in her body. The chair's back
+    is a dial."""
+    pal = _pal([INK,
+                '#3a2418', '#583018', '#904820', '#c07828', '#e0b040', '#f0d890',   # 2-7 brass
+                '#1c1c2c', '#2c3040', '#44505c', '#6a7880',                         # 8-11 iron arms
+                '#d0e8f0', '#f8f8f0',                                             # 12-13 her light
+                '#80b8e0',                                                        # 14 light shade (cool)
+                '#e8e0c0'])                                                       # 15 dial face
+    BR = [2, 3, 4, 5, 6, 7]
+    IR = [8, 9, 10, 11]
+    L = [14, 12, 13]
+    p = Paint(104, 100, [BR, IR, L])
+    cx = 52
+    # four Clock arms folded behind, like a beetle's legs (two each side)
+    for side in (-1, 1):
+        for j, (y0, ang) in enumerate(((30, -0.9), (52, 0.5))):
+            sx = cx + side * 10
+            ex = cx + side * (40 + j * 4)
+            ey = y0 + ang * 14
+            p.tube([(sx, y0), ((sx + ex) / 2 + side * 6, y0 - 10 + j * 6), (ex, ey)], 3.2, 2.2, IR)
+            p.tube([(ex, ey), (ex - side * 6, ey + 14)], 2.2, 1.4, IR)
+            p.line(ex - side * 6, ey + 14, ex - side * 9, ey + 18, 11)
+    # the chair back: a great dial behind her
+    p.blob(cx, 40, 34, 34, BR, rim=3)
+    p.blob(cx, 40, 30, 30, [15, 15])
+    for k in range(12):                                             # hour marks
+        a = k * math.pi / 6
+        p.line(cx + math.cos(a) * 25, 40 + math.sin(a) * 25, cx + math.cos(a) * 28, 40 + math.sin(a) * 28, 2)
+    for k in range(60):
+        a = k * math.pi / 30
+        p.set(cx + math.cos(a) * 29, 40 + math.sin(a) * 29, 4)
+    # the dial's hands, stopped at the keeper's hour
+    p.line(cx, 40, cx - 18, 18, 2); p.line(cx, 40, cx + 24, 30, 2)
+    # the chair: arms and seat in brass
+    p.poly([(28, 70), (76, 70), (80, 92), (24, 92)], lambda x, y: 3 if x < cx else 4)
+    p.line(24, 92, 80, 92, 2)
+    p.tube([(26, 66), (30, 72), (30, 86)], 3.2, 3.0, BR)
+    p.tube([(78, 66), (74, 72), (74, 86)], 3.4, 3.2, BR)
+    p.blob(26, 64, 4, 3, BR); p.blob(78, 64, 4, 3, BR)
+    # Orla: light given a body, sitting upright, robe falling over the seat
+    p.poly([(40, 56), (64, 56), (70, 86), (34, 86)], lambda x, y: 12 if x < cx + 4 else 14)
+    p.blob(cx, 52, 10, 12, L, rim=14)
+    # brass at her: a keeper's collar and a lantern pin, seams of brass in her
+    p.line(cx - 6, 43, cx + 6, 43, 5); p.set(cx, 44, 6)
+    p.line(cx - 4, 60, cx - 1, 78, 5); p.line(cx + 5, 60, cx + 7, 80, 4)
+    # kept lights glimmering inside her (gold motes)
+    for (x, y) in ((cx - 3, 52), (cx + 4, 56), (cx - 6, 66), (cx + 2, 70), (cx + 8, 74), (cx - 2, 80)):
+        p.set(x, y, 6); p.set(x + 1, y, 7)
+    # her arms resting on the chair arms
+    p.tube([(cx - 9, 46), (cx - 18, 56), (30, 64)], 2.8, 2.4, L)
+    p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
+    # head: a calm face of light, hair of brass wire swept back
+    p.blob(cx + 1, 32, 6.5, 8, L, rim=14)
+    p.poly([(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)], 5)
+    for k in range(3):
+        p.line(cx - 5 + k * 2, 26, cx - 9 + k * 2, 40, 4)
+    p.line(cx + 2, 31, cx + 3, 31, 14); p.line(cx + 5, 31, cx + 6, 31, 14)   # closed eyes, lashes down
+    p.set(cx + 2, 32, 9); p.set(cx + 6, 32, 9)
+    p.set(cx + 5, 34, 14)                                           # nose shade
+    p.line(cx + 3, 37, cx + 5, 37, 10)
+    p.blob(cx + 1, 18, 3.4, 2.0, BR)                                # a keeper's lamp-crown
+    p.set(cx + 1, 16, 13)
+    return p.finish(), pal
+
+
+# ===========================================================================
+# Light-well strays (recolours: smaller, plainer kin of the works' guards)
+# ===========================================================================
+def _recolour(fn, cols):
+    """fn's picture with palette entries replaced ({index: '#rrggbb'})."""
+    c, pal = fn()
+    pal = list(pal)
+    for i, h in cols.items():
+        pal[i] = (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16))
+    return c, pal
+
+
+def stray_wisp():
+    """A kept light that slipped its case: cooler, greener flame, tarnished case."""
+    return _recolour(clock_wisp, {2: '#303828', 3: '#506040', 4: '#788860', 5: '#a0b080',
+                                  6: '#d0f0c0', 7: '#f0f8e8', 8: '#60a070', 9: '#90d090'})
+
+
+def stray_cog():
+    """A small works guard of blued steel and copper."""
+    return _recolour(gear_sentinel, {2: '#141828', 3: '#1e2a44', 4: '#2e4466', 5: '#4a6890', 6: '#7898b8',
+                                     7: '#401c18', 8: '#703020', 9: '#a04c30', 10: '#c87448', 11: '#e0a878'})
+
+
+def lost_keeper():
+    """A keeper lost in the wells: a brown oilskin coat instead of keeper's grey."""
+    return _recolour(hollow_keeper, {2: '#20181c', 3: '#3a2c28', 4: '#58402e', 5: '#785a3c', 6: '#a08058'})
+
+
+# ===========================================================================
+# The Warden's four arms (phase 1, CH8_ENDING 7.2): each guards against one
+# hero's best damage type. Separate pictures for the phase system.
+# ===========================================================================
+_ARM_RAMPS = {
+    'brass': ['#3a2418', '#583018', '#904820', '#c07828', '#e0b040', '#f0d890'],
+    'frost': ['#28385a', '#3a5884', '#5a88b0', '#88b8d8', '#b8d8e8', '#e8f4f8'],
+    'iron':  ['#141420', '#24283a', '#3a4454', '#5a6878', '#8494a0', '#b8c4c8'],
+    'glass': ['#2a2050', '#463c84', '#6a64b8', '#9a9ce0', '#c8d0f0', '#f4f8ff'],
+}
+
+
+def _warden_arm(kind):
+    """A folded Clock arm of `kind`, unfolded to strike: three jointed segments
+    like a beetle's leg, rising from a brass socket, ending in a clock-hand
+    blade pointed at the party; ice spurs, rivets or facets by material."""
+    r = _ARM_RAMPS[kind]
+    pal = _pal([INK] + r + BRASS + ['#80e0f0', '#e0f8f8', '#100c18', '#f8f0d0'])
+    M = [2, 3, 4, 5, 6, 7]
+    BR = [8, 9, 10, 11, 12]
+    p = Paint(44, 64, [M, BR])
+    # socket at the bottom left (where it meets the chair)
+    p.blob(10, 56, 7, 5, BR, rim=9)
+    p.blob(10, 56, 2.4, 2.0, [15, 15])
+    # three segments: up, bent forward, then the blade
+    j1, j2, j3 = (10, 54), (5, 34), (20, 18)
+    p.tube([j1, (6, 44), j2], 3.6, 2.6, M, rim=3)
+    p.tube([j2, (11, 24), j3], 2.8, 2.2, M, rim=3)
+    for (x, y) in ((4, 44), (9, 27)):                             # spurs at the knuckles, beetle-like
+        p.line(x, y, x - 3, y + 3, M[1])
+    for (x, y) in (j2, j3):
+        p.blob(x, y, 3.2, 3.2, BR, rim=9)
+        p.set(x, y, 15)
+    # the clock-hand blade: a long tapered spade pointing at the party
+    p.poly([(20, 15), (34, 11), (35, 15), (20, 21)], lambda x, y: M[4] if y < 15 else M[2])
+    p.poly([(32, 6), (43, 12), (32, 19), (28, 13)], lambda x, y: M[4] if y < 12 else M[2])   # the spade head
+    p.set(36, 12, M[0]); p.set(37, 12, M[0])                      # pierced, like a clock hand's
+    p.line(22, 15, 33, 12, M[5]); p.line(32, 7, 41, 11, M[5])
+    # material touches
+    if kind == 'brass':
+        for (x, y) in ((9, 44), (8, 38), (15, 23), (19, 19)):
+            p.set(x, y, 12)
+    elif kind == 'frost':
+        for (x, y, L) in ((6, 46, 4), (5, 36, 3), (13, 26, 3), (18, 22, 4), (30, 17, 3)):
+            p.line(x, y, x - 1, y + L, 7)
+    elif kind == 'iron':
+        for (x, y) in ((10, 48), (9, 42), (8, 36), (12, 26), (17, 21), (21, 17)):
+            p.set(x, y, 7); p.set(x + 1, y + 1, 1)
+    else:                                                         # glass: facets and a light inside
+        for (a, b) in (((7, 50), (11, 40)), ((8, 36), (12, 30)), ((12, 26), (20, 18))):
+            p.line(a[0], a[1], b[0], b[1], 7)
+        p.set(9, 44, 13); p.set(16, 22, 14)
+    return p.finish(), pal
+
+
+def warden_arm_brass():
+    return _warden_arm('brass')
+
+
+def warden_arm_frost():
+    return _warden_arm('frost')
+
+
+def warden_arm_iron():
+    return _warden_arm('iron')
+
+
+def warden_arm_glass():
+    return _warden_arm('glass')
+
+
+PAINTED_CH8 = {
+    'golem:gear': gear_sentinel,
+    'wisp:clock': clock_wisp,
+    'pendulum:brass': pendulum,
+    'robed:hollow': hollow_keeper,
+    'slime:void': light_eater,
+    'engine_boss:governor': regulator,
+    'warden_boss:clock': the_warden,
+    'wisp:stray': stray_wisp,
+    'golem:cog': stray_cog,
+    'robed:lost': lost_keeper,
+    'warden_arm:brass': warden_arm_brass,
+    'warden_arm:frost': warden_arm_frost,
+    'warden_arm:iron': warden_arm_iron,
+    'warden_arm:glass': warden_arm_glass,
+}
+
+
+if __name__ == '__main__':
+    import sys
+    from PIL import Image
+    keys = sys.argv[2:] or list(PAINTED_CH8)
+    pics = [(k,) + PAINTED_CH8[k]() for k in keys]
+    BG = (30, 34, 52)
+    S = 3
+    W = sum(c.w * S + 12 for _, c, _ in pics)
+    top = max(c.h * S for _, c, _ in pics)
+    H = top + max(c.h for _, c, _ in pics) + 16
+    sheet = Image.new('RGB', (W, H), BG)
+    x = 0
+    for k, c, pal in pics:
+        sheet.paste(c.to_image(pal, scale=S, bg=BG), (x, top - c.h * S))
+        sheet.paste(c.to_image(pal, scale=1, bg=BG), (x, H - c.h - 4))
+        x += c.w * S + 12
+    out = sys.argv[1] if len(sys.argv) > 1 else '/tmp/ch8.png'
+    sheet.save(out)
+    print('wrote', out)
