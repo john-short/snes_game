@@ -182,6 +182,18 @@ oam_x8:        .res 2
 narr_mode:     .res 1     ; 1 = text shown over black after a fadeout (BG3 only lit)
 .endv
 
+; menu text in the variable-width font (core/text.asm MvPrintStr): free bytes of the $01xx page
+mv_on   = $0126            ; nonzero: PrintStr draws in the VWF from the tile pool (menus)
+mv_lcol = $0118            ; line start column
+mv_n    = $011A            ; tiles in this line
+mv_t    = $011C            ; first pool tile of this line
+mv_y    = $011E            ; string index
+mv_c    = $012C            ; cell offset scratch
+mv_k    = $012E            ; loop scratch
+MV_CELL = $7E8000          ; 32x32 bytes: pool tile + 1 shown in each BG3 cell (0 = none)
+MV_USED = $7E8400          ; 256 bytes: nonzero = pool tile in use
+MV_FIRST = 1               ; pool: VWF tiles 1-255 (tile 0 never handed out)
+
 ; player options (menu/menu_opts.asm): kept in SRAM at CFG_SRAM, not in the save files
 .virtual $0128
 cfg_msg:       .res 1     ; message speed: 0 instant, 1 fast (1 char a frame), 2 normal, 3 slow

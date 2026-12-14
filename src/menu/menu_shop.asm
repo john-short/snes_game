@@ -90,7 +90,9 @@ MnShopScreen:
  lda #3
  sta m_desch
  MWIN 0, 5, 22, 3
- MPRINT MStrShopModes, 2, 6
+ MPRINT MStrShopBuy, 2, 6
+ MPRINT MStrShopSell, 8, 6
+ MPRINT MStrShopLeave, 14, 6
  MWIN 22, 5, 10, 3
  jsr MnShopGold
  MWIN 0, 8, 32, 20
@@ -609,6 +611,9 @@ InnOffer:
  SETDB $80
  sta m_price
  jsl TextClose
+ lda #1
+ sta mv_on               ; inn box text in the VWF (core/text.asm MvPrintStr)
+ jsl MvResetL
  stz m_mcur
  lda #PAL_WHITE
  sta m_curattr
@@ -620,7 +625,8 @@ InnOffer:
  jsl PrintNum
  LPTR MStrInn2, ptr0
  jsl PrintStr
- MPRINT MStrInnChoice, 8, 21
+ MPRINT MStrInnStay, 8, 21
+ MPRINT MStrInnLeave, 16, 21
  ; gold on hand
  MATTR PAL_GOLD
  MPRINT MStrGold, 6, 23
@@ -713,6 +719,7 @@ InnOffer:
  jsr MnSfxCancel
 @close:
  jsr MnInnClear
+ stz mv_on
 -
  jsl WaitFrame
  lda pad_held
@@ -762,14 +769,17 @@ MnInnWait:
  bne -
  rts
 
-MStrShopModes: .db "Buy   Sell  Leave", 0
+MStrShopBuy: .db "Buy", 0
+MStrShopSell: .db "Sell", 0
+MStrShopLeave: .db "Leave", 0
 MStrWelcome: .db "Welcome! Take a look.", 0
 MStrOwned: .db "Owned", 0
 MStrQty: .db "Quantity", 0
 MStrTotal: .db "Cost", 0
 MStrInn1: .db "A night's rest: ", 0
 MStrInn2: .db "G.", 0
-MStrInnChoice: .db "Stay    Leave", 0
+MStrInnStay: .db "Stay", 0
+MStrInnLeave: .db "Leave", 0
 MStrInnPoor: .db "You can't afford a room.", 0
 MStrInnRested: .db "Everyone is well rested.", 0
 MStrInnDone: .db "HP and LP fully restored.", 0
