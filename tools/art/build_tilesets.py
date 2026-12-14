@@ -101,16 +101,30 @@ def main():
     # a night map on it uses colour math only for lamp pools (field/light.asm)
     lines.append('TsNightTable:')
     lines.append(' .db ' + ', '.join('1' if getattr(ts, 'night', False) else '0' for _, ts in built))
-    if len(built) > len(TS_BANKS):
-        raise SystemExit(f'{len(built)} tilesets but only {len(TS_BANKS)} tileset banks')
-    for (name, ts), bank in zip(built, TS_BANKS):
-        if os.environ.get('PREVIEW'):
-            ts.preview(os.path.join(ROOT, 'build', f'ts_{name}.png'), scale=3)
+    # Pack the tiles first-fit, biggest first: a bank can hold two or three small tilesets
+    # (lamp rooms, interiors), and TilesetTable points at each one with a long address.
+    sizes = {}
+    for name, ts in built:
         size = len(ts.chr) + os.path.getsize(os.path.join(OUT, f'ts_{name}.anim'))
         if size > 0x8000:
             raise SystemExit(f'tileset {name}: {size} bytes of tiles + animation frames > 32 KB')
-        lines.append(f'.org ${bank:02X}8000\nTsChr_{name}:\n .incbin "gfx/ts_{name}.chr"\nTsChrEnd_{name}:')
+        sizes[name] = size
+    free = {bank: 0x8000 for bank in TS_BANKS}
+    place = {}
+    for name in sorted(sizes, key=lambda nm: -sizes[nm]):
+        bank = next((b for b in TS_BANKS if free[b] >= sizes[name]), None)
+        if bank is None:
+            raise SystemExit(f'tileset {name}: no tileset bank has {sizes[name]} bytes free (TS_BANKS)')
+        place[name] = (bank, 0x8000 - free[bank])
+        free[bank] -= sizes[name]
+    for name, ts in built:
+        if os.environ.get('PREVIEW'):
+            ts.preview(os.path.join(ROOT, 'build', f'ts_{name}.png'), scale=3)
+        bank, off = place[name]
+        lines.append(f'.org ${bank:02X}{0x8000 + off:04X}\nTsChr_{name}:\n .incbin "gfx/ts_{name}.chr"\nTsChrEnd_{name}:')
         lines.append(f'TsAnimChr_{name}:\n .incbin "gfx/ts_{name}.anim"')
+    used = [b for b in TS_BANKS if free[b] < 0x8000]
+    print(f'tileset banks: {len(used)} of {len(TS_BANKS)} used, {sum(free.values()) // 1024} KB free')
     open(os.path.join(OUT, 'tilesets.asm'), 'w').write('\n'.join(lines) + '\n')
     print(f'tilesets: {len(TILESETS)}')
 
