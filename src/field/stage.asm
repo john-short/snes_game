@@ -1334,9 +1334,9 @@ VS_FIVE_S = 1229         ; the finale's last frame: scale, and the sea's centre
 VS_FIVE_X = 600
 VS_FIVE_Y = 480
 VistaTable:              ; T, P0x P1x, P0y P1y, s0 s1, r0 r1, kind, tide, end
- .dw 880, 860,  90, 90,  60, 60,  256, 480,  0, 4,  0, WorldTide_0_1 & $FFFF, 330
- .dw 870, 200,  90, 90,  -40 & $FFFF, -40 & $FFFF,  256, 420,  0, 4,  0, WorldTide_1_1 & $FFFF, 330
- .dw 440, 950,  0, 0,  90, 95,  256, 400,  0, 4,  0, WorldTide_2_2 & $FFFF, 330
+ .dw 880, 860,  56, 56,  40, 40,  256, 480,  0, 4,  0, WorldTide_0_1 & $FFFF, 330
+ .dw 870, 200,  56, 56,  -24 & $FFFF, -24 & $FFFF,  256, 420,  0, 4,  0, WorldTide_1_1 & $FFFF, 330
+ .dw 440, 950,  0, 0,  70, 72,  256, 400,  0, 4,  0, WorldTide_2_2 & $FFFF, 330
  .dw 600, 300,  0, 0,  0, -10 & $FFFF,  256, 600,  0, 4,  0, WorldTide_3_1 & $FFFF, 330
  .dw 380,  70,  0, 0,  0, -80 & $FFFF,  256, 480,  0, 4,  0, WorldTide_4_1 & $FFFF, 330
  .dw 380,  70,  0, (380 - VS_FIVE_X) * 256 / VS_FIVE_S & $FFFF,  0, (70 - VS_FIVE_Y) * 256 / VS_FIVE_S & $FFFF,  256, VS_FIVE_S,  0, 0,  1, WorldTide_4_1 & $FFFF, 540
