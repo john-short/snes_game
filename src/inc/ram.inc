@@ -282,4 +282,9 @@ light_len:     .res 2     ; CloudBuild: bytes of shape entries in this map's set
 light_mg:      .res 2     ; CloudBuild @put scratch: merged window word
 .endv
 .assert light_mg + 2 <= $0200, "beam vars overflow into OAM shadow"
+; the world map's lantern mast (Veil Lantern: LANTERN_MAST): the yacht sails on the Rime Shelf ice
+.virtual light_mg + 2
+w_mast:        .res 2     ; nonzero: LANTERN_MAST (world.asm WorldSpeed)
+.endv
+.assert w_mast + 2 <= $0200, "w_mast overflows into OAM shadow"
 

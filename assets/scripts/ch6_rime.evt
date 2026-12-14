@@ -1,0 +1,301 @@
+# Chapter 6: the Rime Light, Liss Tolle's tower on the Rime Shelf. Prefix r6_.
+#
+# The party climbs two floors together (rime_1: two braziers thaw the ice
+# wall over the stair; rime_2: Liss's rooms). The stair on rime_2 is sealed
+# with ice that opens for a keeper's lamp and closes behind her: Mira climbs
+# rime_3 and the lamp room alone (Osk, Pell and Tamsin leave the party), and
+# fights the Hoarfrost alone. It is undead to the battle engine: a heal burns
+# it (Mend on a foe: Left from the ally cursor). Then her mother's log gives
+# the last verse, the party comes up through the thawed seal, and the Rime
+# Light burns: RIME_LIT, the fifth tower, and the five-lit sequence (CH6_END).
+#
+# Flags: R6_ARRIVED, R6_F1, R6_B1, R6_B2, R6_THAW, R6_F2, R6_LOG, R6_SEAL,
+# R6_F3, R6_TOP, HOARFROST_BEATEN, R6_VERSE, RIME_LIT, CH6_END.
+
+script r6_isle_init
+  if R6_ARRIVED -> done
+  setflag R6_ARRIVED
+  fadein
+  wait 20
+  text "The Rime Light. Three nights over the ice, sailing by the lantern mast, with the cracks showing black ahead of them in its beam and the runners singing on the frozen sea."
+  text "The tower stands on a knuckle of grey granite, with the frozen sea all round it as far as the dark goes. It's taller than the Skerry and plainer than Gale Rock, and every course of it is rimed white."
+  text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
+  text "Mira stops on the landing with the snow over her boots and doesn't say anything at all."
+  text "Osk: ...This was hers."
+  text "Mira: Father said she kept it twelve years. He said you could see it from Brindle on the clearest nights in winter, if you climbed up on the lamp gallery and knew where to look. A white star on the edge of the world."
+  text "Pell: The cook at the Shelf said the same. That folk read by it in their beds."
+  text "Tamsin: It was an Admiralty station, then. Supplied from Gale Rock. They'd have sent the coal and the oil by sledge, and the inspector once a year."
+  text "Tamsin: ...Your mother's name will be in the Gale Rock ledgers. In somebody's careful hand."
+  text "Mira: Then I'll ask you to read it to me, after."
+  text "Mira: Come on. It's colder standing still."
+done:
+  end
+
+script r6_house
+  text "The station house. The snow has drifted right up over the door, and the door has frozen into its frame."
+  text "Through the window, in the light of Mira's lantern: a table laid for two, the plates rimed white; a child's mitten on the chair back, very small, knitted in red."
+  text "Mira looks at it for a long time."
+  text "Mira: ...That's mine. I left it. I was six."
+  end
+
+script r6_shrine
+  text "A keeper's lamp in a niche, left burning low on a long wick, the way a keeper leaves a lamp for the next one up the stair. Somebody has kept it lit. It shouldn't be possible."
+  heal
+  sfx heal
+  text "The flame is small and very warm. The cold backs off a step."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+# ---------------------------------------------------------------------------
+# Floor 1: the store, the ice wall over the stair, two braziers
+# ---------------------------------------------------------------------------
+script r6_f1_init
+  ifnot R6_THAW -> cold
+  call tw_rime_1_thaw
+cold:
+  ifnot R6_B1 -> b2
+  spawn 8 lantern 5 13 down
+b2:
+  ifnot R6_B2 -> first
+  spawn 9 lantern 26 15 down
+first:
+  if R6_F1 -> done
+  setflag R6_F1
+  fadein
+  text "Inside, the store: casks and sledges, a stove gone cold years ago, and the smell of old frost. Across the far side of the hall, where the stair goes up, the meltwater from the lamp room has run down and frozen in a wall of blue ice."
+  text "Osk: That's solid. All the way up. You'd need a week with a pick."
+  text "Pell: Or heat. There are braziers on the walls. Iron, Admiralty pattern. If there's anything left in them..."
+done:
+  end
+
+script r6_brazier1
+  if R6_B1 -> lit
+  text "An iron brazier on a bracket. Under the frost, a nest of old coal and tarred oakum, still dry."
+  ask "Light it?"
+  choice -> no
+  setflag R6_B1
+  sfx fire
+  spawn 8 lantern 5 13 down
+  text "Pell: Spark. ...There. It's catching. Keep back from it, it's had twenty years to think about this."
+  call r6_thaw
+no:
+  end
+lit:
+  text "The brazier burns, red and roaring. The frost on the wall round it runs in long wet streaks."
+  end
+
+script r6_brazier2
+  if R6_B2 -> lit
+  text "Another brazier, the twin of the first, on the east wall nearer the stair."
+  ask "Light it?"
+  choice -> no
+  setflag R6_B2
+  sfx fire
+  spawn 9 lantern 26 15 down
+  text "The coal catches slowly, then all at once, with a cough of black smoke and a long red tongue of flame."
+  call r6_thaw
+no:
+  end
+lit:
+  text "The brazier burns. The ice by the stair is weeping."
+  end
+
+script r6_thaw
+  ifnot R6_B1 -> one
+  ifnot R6_B2 -> one
+  setflag R6_THAW
+  sfx rumble
+  shake 16
+  text "Between the two fires, the ice wall over the stair groans, cracks from top to bottom with a sound like a gun, and slumps down into slush and a spreading black puddle."
+  call tw_rime_1_thaw
+  text "Tamsin: Stair's clear."
+  ret
+one:
+  text "The ice by the stair glistens, but it doesn't give. One fire isn't enough."
+  ret
+
+script r6_icewall
+  if R6_THAW -> gone
+  text "Blue ice, as thick as a wall, frozen over the foot of the stair. There's something dark frozen in it, high up: a mop, still leaning where somebody left it."
+  end
+gone:
+  text "Slush and meltwater. The stair goes up, wet."
+  end
+
+# ---------------------------------------------------------------------------
+# Floor 2: the keeper's rooms, and the seal on the last stair
+# ---------------------------------------------------------------------------
+script r6_f2_init
+  ifnot R6_SEAL -> shut
+  call tw_rime_2_open
+shut:
+  if R6_F2 -> done
+  setflag R6_F2
+  fadein
+  text "The keeper's rooms. A bunk with a red blanket, a desk with a log on it, a stove with its door open and a drift of snow inside it, where it came down the pipe."
+  text "And on a stand by the stair, a keeper's coat. Navy, Admiralty cut, the brass buttons gone green, and on the collar a little tin lantern pin."
+  text "The same as the one on Mira's collar."
+done:
+  end
+
+script r6_coat
+  text "Liss Tolle's keeper's coat, on its stand by the stair, where she'd hang it to put it on going up and take it off coming down."
+  text "Mira puts her hand flat on the front of it. It's frozen stiff. It still smells, very faintly, of lamp oil and woodsmoke."
+  text "Mira: ...She was taller than me. Father always said she was little."
+  end
+
+script r6_bunk
+  text "A narrow bunk under a red blanket. On the shelf over it, a carved wooden fish, a seal, a gull: children's toys, each with a hole bored through so they'd hang on a string."
+  end
+
+script r6_log
+  if R6_LOG -> again
+  setflag R6_LOG
+  text "The station log, chained to the desk. The last entries are in a quick, slanting hand that Mira has only ever seen on the back of one letter."
+  text "\"Wind north, falling. Ice making in the sound. Oil enough for the winter. M. asked again today why the light has to go round. Told her: so everybody gets a turn.\""
+  text "Mira reads the next line aloud. \"Something in the lamp tonight. Cold in the lens, and the flame burning low and blue, as if something were drinking it. I will sit up with it.\""
+  text "She stops."
+  text "The rest of the page is empty."
+  text "Pell: Mira..."
+  text "Mira: That's the night. That's the last night. It's all right. I'm all right. I just... I don't want to read the next page down here."
+  end
+again:
+  text "Liss Tolle's log. Mira doesn't open it again. Not here."
+  end
+
+script r6_seal
+  if R6_SEAL -> done
+  setflag R6_SEAL
+  text "The stair to the lamp room is gone behind a curtain of ice: icicles as thick as masts, fused into one blue wall from the ceiling to the steps."
+  text "Osk sets his shoulder to it. It doesn't so much as creak."
+  text "Pell: Another brazier? There's no brazier. Why is there no..."
+  text "Mira: Because the keeper doesn't need one."
+  text "She takes the Tower Lens out of her coat and holds it up, and the brass ring warms in her hand, and the little lantern pin at her collar warms with it."
+  text "Where the light from the lens falls on the ice, the ice goes clear, and then it goes soft, and then it isn't there: a hole melting through it the shape of a lamp flame, just as wide as a girl's shoulders."
+  call tw_rime_2_open
+  text "Mira steps through. Behind her, Osk steps after her, and the ice closes on his boot like a hand. He wrenches it free with a yell."
+  text "Osk: It's freezing shut! Mira, it's closing behind you!"
+  text "Tamsin: It's letting the keeper through. Nobody else. Of course it is. It's her mother's tower."
+  text "Pell: Then we'll find another way up. There's always another way up. Outside, the gallery, a rope..."
+  text "Mira: There isn't, Pell. You know there isn't."
+  text "Mira: It's all right. Father said it. Every keeper climbs the last stair on her own. I just didn't think he meant it."
+  text "Osk: ...Take this. You'll need it more than me."
+  text "Osk pushes a tonic through the gap before the ice closes over it. Then the gap is gone, and there's only blue ice, and three dark shapes on the other side of it."
+  give tonic
+  leave osk
+  leave pell
+  leave tamsin
+  text "Tamsin: We'll be right here, keeper! Right here!"
+  text "Mira goes up alone."
+done:
+  end
+
+# ---------------------------------------------------------------------------
+# Floor 3 and the lamp room: Mira alone
+# ---------------------------------------------------------------------------
+script r6_f3_init
+  if R6_F3 -> done
+  setflag R6_F3
+  fadein
+  text "The gallery under the lamp room. Ice pillars stand in a ring where the meltwater came down and froze, and the windows are white with frost from the inside."
+  text "It's very quiet. Mira can hear her own breath, and the tick of the ice, and far below, very faint, Osk arguing with somebody."
+  text "Mira: ...Hold fast the light, and let it go."
+  text "Her voice is very small in the cold. She says it again anyway, louder, and the ice seems to listen."
+done:
+  end
+
+script r6_top_init
+  if R6_TOP -> done
+  setflag R6_TOP
+  fadein
+  text "The lamp room of the Rime Light."
+  text "The great lens is white with frost, every prism of it furred like a winter branch. And the dais under it is not empty."
+done:
+  end
+
+script r6_hoarfrost
+  if HOARFROST_BEATEN -> done
+  text "Something sits in the keeper's chair beside the dark lamp, with its back to the stair."
+  text "It wears a keeper's shape. Long coat, a hood, hands folded on its knees. But the coat is frost, and the hands are ice, and where the face should be there's only the cold blue glow that Liss wrote about in the log: something drinking."
+  text "It turns its head. Mira's lantern gutters in her hand, and the flame goes blue, and she feels the warmth pulled out of her, a breath at a time, like a draught under a door."
+  text "Mira: You're what took her. You're what was in the lamp."
+  text "The Hoarfrost rises out of the chair, and it's taller than the lamp."
+  text "It reaches for her light. Not to put it out. To keep it."
+  text "Mira: (Father's verse. Give the lamp what light you keep... It doesn't want my light taken. It wants it kept. It can't hold light that's given.)"
+  text "(Tip: Mend can be cast on a foe. On the ally cursor, press Left.)"
+  music boss
+  battle hoarfrost
+  setflag HOARFROST_BEATEN
+  music sorrow
+  text "Mira pours the last of her light into it, the way you'd pour water into sand, and the Hoarfrost holds it, and holds it, and can't hold it, and comes apart."
+  text "It doesn't shatter. It thaws. It slumps into the chair and runs down off it in a sheet of meltwater, across the dais, and out under the door, and is gone."
+  text "In the empty chair, where it sat, there's a small brass case with a broken seal. Inside it, cold as a stone in a stream, the Rime Light's shard."
+  give rime_shard
+  text "Mira receives the Rime Shard."
+  text "On the desk by the window, a second log. Not the station log. A little book in a red cloth binding, with M. on the cover, in the same quick slanting hand."
+done:
+  end
+
+script r6_liss_log
+  ifnot HOARFROST_BEATEN -> cold
+  if R6_VERSE -> again
+  setflag R6_VERSE
+  text "Liss Tolle's own book. Not the station's. Hers."
+  text "Most of it is ordinary: a list of the stars she could see from the gallery, a recipe for seal-fat soap, a drawing of a baby with a great deal of hair and the words NO SLEEP AGAIN underlined three times."
+  text "On the last written page, the hand is slow and careful, as if she wrote it down so it would keep."
+  text "\"For M., when the lamp is hers. Hob won't teach you the last verse because he doesn't know it. Nobody knows it but the Rime's keeper. Here it is. Don't be frightened of it. I wasn't.\""
+  sfx confirm
+  text "\"When the lamp burns low and the night is long, be the light yourself, and keep the song; and the sea will keep you while you're gone.\""
+  text "Mira reads it once, and then she reads it aloud, and then she sings it, and her voice cracks on the last line and she sings it again until it doesn't."
+  text "Mira learned the last verse of the Keeper's Song."
+  text "Under it, smaller: \"There's something in the lamp tonight. I'm going to sit up with it. If I'm still sitting up with it in the morning, M., I'm sorry about the mitten.\""
+  text "Mira closes the book and holds it against her chest for a while."
+  text "Mira: ...I've got the mitten, Mother. It's downstairs. I'll take it home."
+  call r6_relight
+  end
+again:
+  text "Her mother's book. Mira has the verse now. She doesn't need to open it again."
+  end
+cold:
+  text "A little book in a red cloth binding, frozen to the desk. The thing in the chair turns its head when Mira reaches for it."
+  end
+
+script r6_relight
+  text "Below, the ice on the stair groans, and then runs, and then there are boots on the steps, and Osk comes up into the lamp room at a run with his axe in one hand and Tamsin and Pell on his heels."
+  text "Osk: The seal went! It just went! All at once, like a candle... Mira. Are you hurt? Is it..."
+  text "Mira: It's gone. It's all right. Help me with the lamp."
+  join osk
+  join pell
+  join tamsin
+  fadeout
+  text "Mira sets the shard in the lens. Pell scrapes the frost off the prisms with his sleeve. Tamsin fills the reservoir from the last cask in the store, the Admiralty's own oil, twenty years old and still good. Osk trims the wick."
+  text "Mira strikes the flint, and sings the last verse while it catches."
+  sfx puzzle
+  flash
+  music relit
+  text "The Rime Light burns."
+  setflag RIME_LIT
+  text "The beam goes out white over the frozen sea, and round, and round, and every prism of the great lens throws it on, and far away to the south, very small, the four other towers answer it: red from the Skerry, white from Gale Rock, green from the Mire, gold from the Lantern."
+  text "Five lights on the Lantern Sea, for the first time since the night the sea went."
+  text "It goes out of Mira with the beam, the way it always does. More this time. Much more. She sits down on the step of the dais, very carefully, and Tamsin sits down next to her so she can lean."
+  text "Pell: The ice. Mira, look at the ice."
+  text "Out in the beam, the frozen sea is cracking, long black lines running away south in the dark, and through them, slow and heavy, something is moving that isn't ice."
+  text "Water. The sea, coming home from the north."
+  text "Osk: There. And there. All down the Shelf. It's the tide. The whole sea's breathing in."
+  text "Tamsin: ...Look up."
+  text "Above the lamp room, through the frosted panes, the sky over the outer reefs. Mira counts. She doesn't want to, and she counts anyway."
+  text "Low in the east, the Net. Three stars. A fourth flickers, and steadies, and flickers, like a lamp in a draught. It doesn't go out. Not yet."
+  text "Tamsin: Three. He'll have counted three tonight, on the Meridian. Over the Gate."
+  text "Mira: Four. There are four. Look. It's only faint."
+  music keeper
+  text "And far to the south, under Brindle, where the deep channel runs past the harbour wall and down into the dark, something very old and very large turns over in its sleep, and a door that has been shut a hundred years comes open on the seabed."
+  text "Nobody on the Rime Light hears it. Mira is asleep."
+  setflag CH6_END
+  heal
+  text "They carry her down the stair between them, and out over the ice to the Gristle, and the Gristle runs south all that night and all the next day on a sea that's coming home under her keel."
+  text "Mira sleeps the whole way. She doesn't wake until Brindle."
+  warp tolle_2f 3 6 right
+  ret

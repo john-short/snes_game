@@ -49,6 +49,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A `COUNTER` prop (veil `desk`, shop counters) passes the talk to the cell beyond it. A sign on a desk needs a second sign on the cell behind it.
 - Sign cells on a walkable prop (ropes, pages) let the player stand on the sign and talk to nothing. Make sign props SOLID.
 - `warp` ends the running script. A scene that continues after a warp belongs in the destination map's init script (which may `fadein` and talk; see `go_init`).
+- `LoadMap` skips the tileset upload when `tileset_id` already matches. Any mode that overwrites the field's VRAM (the Mode 7 world map) must set `tileset_id` to `$FFFF` on the way out (`WorldLeave`), or docking back at the map you boarded from (the lost tide race at Gale Rock) shows garbage tiles.
+- A `warp` inside a map's init script never fires (the scene plays, the party stays put). A scene that must end somewhere else runs from a trigger or sign on the map instead (Interlude B: `b6_tern` on the Rime Shelf beach).
+- The bots' nav grid is the map as built: cells a script opens with `copytile` (a thawed wall, an opened seal) stay solid to `Play.go`/`warp_to` until the bot calls `p.open_cells(map, cells)`.
+- A solo floor needs its own small enemies: one regular L38 foe beats a lone L40 Mira (balance.py 0%). Check solo formations with `--party mira`.
 - Triggers fire when the player steps onto a cell, never on arrival by warp. Put a first-visit trigger on the cells around the arrival point.
 - Stairs, ladders or a cave mouth placed by hand in a terrain's face rows must be listed in that terrain's `JOINS` set (tools/mapc.py), or the cell above them gets a cliff face too.
 - Companions join at `JOIN_LEVEL` (gamedata.py), not at the leader's level: set it from the level the chapter expects.

@@ -169,7 +169,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   ch4 paints colour 0 per line there (sky gradient, `WorldSky`); ch5 adds a haze with COLDATA (`WorldFog`,
   CGADSUB `$01`). HDMAEN `$36`. The camera is 128 px behind the yacht (yacht at screen line 176).
 - Terrain bytes (class | region<<4) are copied to `$7F0000` (shares MAP_BUF); `WorldClassMax` gives each class a
-  top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set). Lit towers raise
+  top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set, and ice at `W_ICE_MAX` once `LANTERN_MAST` is: `w_float`, `w_mast`). Lit towers raise
   their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
 - Interlude A's tide race (`WorldRaceSetup`, `WorldCreepTick`): while `IA_RACE` is set and `IA_DONE` isn't, one
   `WorldCreep` cell turns to water every `WORLD_CREEP_RATE` frames: terrain byte at once, plane byte through the

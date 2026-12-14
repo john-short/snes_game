@@ -159,11 +159,19 @@ ENEMIES = [
     E('Cinder Matron', 28, 'matron_boss:fire', (3.0, 1.1, 1.25, 0.9, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Coral Mail', 256)),
     # Frost Spire
-    E('Ice Wisp',     20, 'wisp:ice',     (0.8, 0.8, 1.0, 1.4, 1.4, 1.4), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
-    E('Rime Seal',    21, 'seal:white',   (1.4, 1.1, 1.1, 1.0, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(3, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
-    E('Rime Walker',  22, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Strong Tonic', 60)),
-    E('Hoarfrost Colossus', 23, 'golem_boss:ice', (10.0, 1.3, 1.5, 1.1, 1.2, 0.7), weak='fire', resist='frost water', boss=True, xp=5, gold=5,
-      ai=[(3, 'attack'), (1, 'Icicle'), (1, 'Crush')], ai2=[(2, 'attack'), (2, 'Frost Breath'), (1, 'Crush')], drop=('Lumen Robe', 256)),
+    E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.4, 1.4, 1.4), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
+    E('Rime Seal',    39, 'seal:white',   (1.4, 1.1, 1.1, 1.0, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(3, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
+    E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Strong Tonic', 60)),
+    # The Hoarfrost (the Rime Light, Mira alone): a light-taker; blows and light barely touch it, and it is
+    # undead to the engine, so a heal burns it (Mend on a foe: Left from the ally cursor, bt_menu.asm)
+    E('The Hoarfrost', 40, 'golem_boss:ice', (1.3, 0.6, 4.0, 0.7, 4.0, 0.7), weak='fire', resist='frost water light', boss=True, undead=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Drain'), (1, 'Icicle')], ai2=[(2, 'Drain'), (1, 'Icicle'), (1, 'attack')], drop=('Lumen Robe', 256)),
+    # the Rime Light's top floors, Mira alone: one small foe at a time
+    E('Snow Wisp',    36, 'wisp:ice',     (0.5, 0.5, 0.8, 0.6, 1.0, 1.2), weak='fire light', resist='frost', ai=[(2, 'attack'), (1, 'Icicle')], drop=('Tonic', 80), xp=1.5),
+    E('Hoar Hare',    36, 'hare:frost',   (0.45, 0.5, 0.7, 0.6, 0.9, 1.4), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Tonic', 80), xp=1.5),
+    # Interlude B: the Tern's company on the Rime Shelf edge (fought only without the Kestrel's crew list)
+    E('Kestrel Hand', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 80), xp=0.6),
+    E('Kestrel Bosun', 39, 'soldier:red', (2.4, 1.1, 1.2, 1.0, 1.0, 1.0), weak='storm', boss=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 256), xp=2),
     # Gale Rock
     E('Storm Gull',   27, 'gull:storm',   (0.9, 1.1, 0.8, 1.0, 1.0, 1.3), resist='storm', weak='frost', ai=[(3, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Gull Feather', 20)),
     E('Volt Jelly',   27, 'jelly:yellow', (1.1, 0.8, 0.9, 1.0, 1.3, 0.9), weak='frost', resist='storm water', ai=[(4, 'Sting'), (1, 'Thunderclap')], drop=('Storm Jar', 30)),
@@ -197,7 +205,7 @@ ENEMIES = [
     E('Wreck Picker', 24, 'picker:wreck', (1.3, 1.1, 1.4, 0.7, 0.9, 0.8), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Pinch'), (1, 'Gnaw')], drop=('Strong Tonic', 50)),
     E('Rot Heron',    30, 'heron:rot',    (1.1, 1.2, 0.9, 1.0, 1.0, 1.3), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Bog Spit')], drop=('Remedy', 60)),
     E('Glass Scorpion', 31, 'scorpion:glass', (1.1, 1.1, 1.5, 1.0, 0.7, 1.0), weak='storm dark', resist='light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 15)),
-    E('Frost Hare',   34, 'hare:frost',   (1.0, 1.1, 0.9, 1.0, 1.1, 1.6), weak='fire', resist='frost', ai=[(2, 'attack'), (1, 'Icicle'), (1, 'Frost Breath')], drop=('Oil Cask', 40)),
+    E('Frost Hare',   38, 'hare:frost',   (1.0, 1.1, 0.9, 1.0, 1.1, 1.6), weak='fire', resist='frost', ai=[(2, 'attack'), (1, 'Icicle'), (1, 'Frost Breath')], drop=('Oil Cask', 40)),
 
     # ---- chapter 7: Seabed Gate (lv 28-32) ----
     E('Abyss Angler', 29, 'angler:abyss', (1.3, 1.2, 1.0, 1.2, 1.1, 1.0), weak='light', resist='water dark', ai=[(2, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
@@ -361,7 +369,12 @@ FORMATIONS = [
     F('frost2', ['Rime Seal', 'Rime Seal']),
     F('frost3', ['Rime Walker', 'Ice Wisp']),
     F('frost4', ['Ice Wisp', 'Rime Seal', 'Ice Wisp']),
-    F('hoarfrost', ['Hoarfrost Colossus'], boss=True),
+    F('hoarfrost', ['The Hoarfrost'], boss=True, song='tower_boss'),
+    F('kestrel_crew', ['Kestrel Hand', 'Kestrel Bosun', 'Kestrel Hand'], boss=True),
+    F('rime1', ['Frost Hare', 'Frost Hare', 'Frost Hare']),       # the Rime Shelf (world map) and the Rime Light
+    F('rime2', ['Rime Seal', 'Ice Wisp']),
+    F('rime_solo1', ['Snow Wisp']),                                 # the Rime Light's top floors: Mira alone
+    F('rime_solo2', ['Hoar Hare']),
     F('gale1', ['Storm Gull', 'Storm Gull', 'Storm Gull']),
     F('gale2', ['Volt Jelly', 'Volt Jelly']),
     F('gale3', ['Gale Harpy', 'Storm Gull']),
@@ -418,7 +431,10 @@ ENCOUNTER_GROUPS = {
     'shoals':    ('shoals', ['sh1', 'sh2', 'sh3', 'sh5', 'sh1', 'sh2', 'sh4']),
     'shoals_quiet': ('shoals', []),
     'ember':     ('skerry', ['ember1', 'ember2', 'ember3', 'ember4']),
-    'frost':     ('rime', ['frost1', 'frost2', 'frost3', 'frost4']),
+    'frost':     ('rime', ['frost1', 'frost2', 'frost3', 'frost4']),        # the Rime Light, floors 1-2
+    'rimeshelf': ('rimeshelf', ['rime1', 'frost2', 'rime2', 'rime1']),     # the Rime Shelf ice (world map)
+    'rime_solo': ('rime', ['rime_solo1', 'rime_solo2', 'rime_solo1']),    # the Rime Light, Mira alone
+    'rime_quiet': ('rime', []),
     'gale':      ('gale', ['gale1', 'gale2', 'gale3', 'gale4']),
     'ember_quiet': ('skerry', []),            # the Skerry isle and lamp room: scripted fights only
     'gale_quiet':  ('gale', []),              # Gale Rock's isle and lamp room
