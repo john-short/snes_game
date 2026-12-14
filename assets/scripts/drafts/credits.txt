@@ -1,0 +1,130 @@
+; LANTERN SEA credits roll. DRAFT data for the credits mode (docs/CH8_ENDING.md 10, 12.2).
+; Format, one entry per line:
+;   ; comment (ignored)
+;   @ text     title line (large, or gold and doubled in height if there is no large font)
+;   # text     section heading (gold)
+;   text       ordinary line (white, centred, VWF)
+;   (blank)    a 16 px gap
+;   ~ N        hold the scroll N frames (for the title and "The End")
+; Hard rules (DESIGN.md 6b, CLAUDE.md): say plainly the game is AI-made, credit
+; Claude (Anthropic) first and for every made role, credit the CC0 recordings
+; with their library and URL, and name no human anywhere. Lines must fit 240 px
+; in the VWF; the URL is split over two lines to fit.
+
+@ LANTERN SEA
+~ 120
+
+An AI-generated game.
+
+Made by Claude (Anthropic)
+~ 90
+
+
+# Game design
+Claude (Anthropic)
+
+# Story and dialogue
+Claude (Anthropic)
+
+# Programming
+Claude (Anthropic)
+
+# Engine, assembler and toolchain
+Claude (Anthropic)
+
+# Pixel art, maps and battle backdrops
+Claude (Anthropic)
+
+# Music
+Composed and arranged by Claude (Anthropic)
+
+# Sound effects and sound driver
+Claude (Anthropic)
+
+# Testing and playthroughs
+Claude (Anthropic)
+
+
+# Instrument recordings
+VS Chamber Orchestra
+Community Edition (CC0)
+vis.versilstudios.net/
+vsco-community.html
+
+Every note was written by Claude.
+Some instruments are played by CC0
+recordings from the library above.
+
+
+# The keepers
+Mira Tolle
+Hob Tolle
+Liss Tolle
+
+# The crew of the Gristle
+Osk Varr
+Pell Quine
+Tamsin Hale
+
+# Brindle
+Aunt Rhee
+Old Ennis
+Wynn
+Bram
+
+# Port Gallow
+Captain Durrow
+Teo
+Bessa
+
+# The abbey
+Abbess Ilse
+Mother Sallow
+Sister Wren
+Novice Ama
+
+# Veil
+Archivist Solenne
+Proctor-General Ambry
+Proctor Fenwick
+
+# The Admiralty
+Admiral Corvane
+Commodore Vash
+Sergeant Brannock
+Wick Aldous and the Tern's company
+Hannah Rook
+
+# Hask
+Elder Maro
+Elder Senn
+Elder Ash
+
+# The Deep Clock
+Orla, the first keeper
+Tobiah Wake
+
+
+# The lights of the Lantern Sea
+The Skerry Light
+Gale Rock Station
+The Mire Light
+The Veil Lantern
+The Rime Light
+and every keeper's lamp
+on every island
+
+
+Wound by light.
+Kept by a keeper.
+~ 90
+
+
+
+Thank you for playing.
+~ 120
+
+
+
+@ The End
+~ 0

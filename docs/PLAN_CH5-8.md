@@ -601,6 +601,9 @@ x2 + Signal Bosun (loyal marines on deck, L35).
 
 ## 7. Chapter 8: the Deep Clock and the ending (L37-42, main 1:10, optional 0:30)
 
+> **Detailed design and draft script:** [CH8_ENDING.md](CH8_ENDING.md) (levels re-banded to L41-45,
+> the Warden is Orla the first keeper, the rite of the long night, the epilogue and credits). Where the two differ, CH8_ENDING.md wins.
+
 **Story.** Below the Gate, the Clockwrights' machine: tide-wheels the size
 of towns, the escapement that counts the seasons, and the halls of every
 keeper who ever served. **The Warden is a keeper gone wrong** (review M7):
