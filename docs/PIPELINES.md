@@ -41,6 +41,14 @@ The rest of the cast uses the same method: `humanhead.py` (landmarks from adult 
 `Face` knobs: jaw, chin, nose, face length, width) and `cast_construct.py` (`CAST`: palette, face knobs, hair or
 headwear style, body, view; `EDITS`: per-face hand edits in `EDIT_CHARS`). Running it rewrites every human
 `assets/portraits/<key>.png`; Elder Maro is Osk's map with `osk_portrait.MARO` colours and `MARO_EDITS`.
+Each face has its own resting look: `CAST` keys `mood` (brows and eyes: neutral, happy, sad, angry, surprised)
+and `mouth` (smile, grin, smirk, stern, sad, pursed, grimace, neutral, plus the expression shapes), drawn by
+`stamp_features` from the `BROW_N`/`BROW_F` tables and `_eye_n`/`_eye_f`/`_mouth`. Faces in `EXPR_CAST` (the party)
+also get `<key>_<expr>.png` for every name in `EXPRESSIONS`, for `Name[expr]:` headers. Osk's variants are hand
+edits on his map (`osk_portrait.OSK_EXPR`: eyes, brows, mouth, and ears folded back for sad and angry).
+Vary `view` yaw/pitch/roll per face so the set is not one template, but a roll squashes tall hats (keep the
+bicorne untilted). The neck leans forward 1.5 px and `View.cx` is 25.5 so heads sit ahead of the shoulders;
+centred heads looked pulled back. Sad needs the inner brow raised as well as the mouth, or readers call it neutral.
 Judge candidates with blind readers given only the image (no intent, no earlier feedback), at 5x and at game size;
 ask for species, facing, build and anything odd. Ramp steps closer than about 40 in luma merge at 1x, so keep the
 cheek a step darker than the muzzle or the face's direction gets lost.

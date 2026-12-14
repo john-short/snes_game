@@ -42,7 +42,7 @@ def palette(skin, hair, cloth, accent, white='#f4f0e6', deep='#141020'):
 
 # ---------------------------------------------------------------------------
 class View:
-    def __init__(self, face, yaw=22, pitch=4, roll=0, scale=1.4, top=3.0, cx=23.0):
+    def __init__(self, face, yaw=22, pitch=4, roll=0, scale=1.4, top=3.0, cx=25.5):
         self.yaw, self.pitch, self.roll, self.s = yaw, pitch, roll, scale
         L = HH.landmarks(face)
         raw = {k: WH.turn(p, yaw, pitch, roll) for k, p in L.items()}
@@ -146,8 +146,9 @@ class Paint:
 def body(p, kind='coat', top=37.0, neck=(17.0, 30.0), open_v=True, lapel=True, wide=0.0):
     """Shoulders sloping up into a neck about two thirds of the head's width."""
     nl, nr = neck
-    p.fill([(nl, 22), (nr, 22), (nr + 0.6, top + 5), (nl - 0.6, top + 5)], S1, tag='neck')
-    p.fill([(nr - 3.6, 22), (nr, 22), (nr + 0.6, top + 5), (nr - 2.8, top + 5)], S0, clip='neck')
+    f = 1.5     # the neck leans forward: the head sits ahead of the shoulders, toward the facing side
+    p.fill([(nl + f, 22), (nr + f, 22), (nr + 0.6, top + 5), (nl - 0.6, top + 5)], S1, tag='neck')
+    p.fill([(nr + f - 3.6, 22), (nr + f, 22), (nr + 0.6, top + 5), (nr - 2.8, top + 5)], S0, clip='neck')
     lw = -2 - wide
     coat = [(lw, 48), (lw, top + 5), (4, top + 0.6), (10, top - 1.4), (nl - 0.5, top - 3.0), (nr + 0.5, top - 3.0),
             (37, top - 1.4), (44, top + 0.8), (50 + wide, top + 3.5), (50 + wide, 48)]
@@ -344,45 +345,143 @@ def head(v, p, spec):
 
 
 # ---------------------------------------------------------------------------
-def stamp_features(img, v, spec):
-    """Eyes, brows, mouth and nostril as hand-placed pixels."""
+# Brows, eyes and mouths per expression, as pixel offsets from the eye centre
+# (near eye: dx to the right is toward the nose) and the mouth row.
+BROW_N = {'neutral': [(-1, -2), (0, -3), (1, -3), (2, -3)],
+          'happy': [(-1, -3), (0, -4), (1, -4), (2, -3)],
+          'angry': [(-1, -4), (0, -4), (1, -3), (2, -2), (3, -2)],
+          'sad': [(-1, -2), (0, -2), (1, -3), (2, -4)],
+          'surprised': [(-1, -3), (0, -4), (1, -4), (2, -4)]}
+BROW_F = {'neutral': [(0, -3), (1, -3)], 'happy': [(0, -4), (1, -3)], 'angry': [(0, -2), (1, -3)],
+          'sad': [(0, -4), (1, -3)], 'surprised': [(0, -4), (1, -4)]}
+
+
+def _eye_n(expr, eye, big):
+    lo = (0, 1, eye) if big else (0, 1, None)
+    if expr == 'happy':           # a smiling, half-closed eye: the lower lid rises
+        return [(-1, -1, S1), (0, -1, INK), (1, -1, INK), (2, -1, S1), (-1, 0, INK), (0, 0, eye), (1, 0, S2),
+                (2, 0, INK), (0, 1, S2), (1, 1, S2)]
+    if expr == 'angry':           # the upper lid drops over the white
+        return [(-1, -1, INK), (0, -1, INK), (1, -1, INK), (2, -1, INK), (-1, 0, INK), (0, 0, eye), (1, 0, INK),
+                (2, 0, S1)] + ([lo] if big else [])
+    if expr == 'surprised':       # white above and round the iris
+        return [(-1, -2, INK), (0, -2, INK), (1, -2, INK), (2, -2, INK), (-1, -1, WHITE), (0, -1, eye),
+                (1, -1, WHITE), (-1, 0, WHITE), (0, 0, eye), (1, 0, INK), (2, -1, S1), (2, 0, S1), (0, 1, S2)]
+    if expr == 'sad':             # the outer lid droops
+        return [(-1, -1, S0), (0, -1, INK), (1, -1, INK), (2, -1, INK), (-1, 0, WHITE), (0, 0, eye), (1, 0, INK),
+                (2, 0, S1)] + ([lo] if big else [])
+    return [(-1, -1, INK), (0, -1, INK), (1, -1, INK), (2, -1, INK), (-1, 0, WHITE), (0, 0, eye), (1, 0, INK),
+            (2, 0, S1)] + ([lo] if big else [])
+
+
+def _eye_f(expr, eye):
+    if expr == 'happy':
+        return [(0, -1, INK), (1, -1, INK), (0, 0, S1), (1, 0, eye)]
+    if expr == 'surprised':
+        return [(0, -2, INK), (1, -2, INK), (0, -1, eye), (1, -1, WHITE), (0, 0, eye), (1, 0, INK)]
+    if expr == 'angry':
+        return [(0, -1, INK), (1, -1, INK), (0, 0, eye), (1, 0, INK), (-1, -1, INK)]
+    return [(0, -1, INK), (1, -1, INK), (0, 0, eye), (1, 0, INK)]
+
+
+def _mouth(img, xs, y, shape, put, lip=True, col=S0):
+    """xs: the mouth's pixel columns (near corner first)."""
+    a, b = xs[0], xs[-1]
+    mid = list(xs)[1:-1]
+    if shape in ('happy', 'grin'):          # open smile: corners up, teeth, a dark lower edge
+        put(a - 1, y - 1, col)
+        put(b + 1, y - 1, col)
+        for x in xs:
+            put(x, y, INK)
+        for x in mid:
+            put(x, y, WHITE if shape == 'grin' or x != mid[-1] else INK)
+        put(a, y, INK)
+        put(b, y, INK)
+        for x in mid:
+            put(x, y + 1, INK if shape == 'happy' else col)
+        return
+    if shape == 'surprised':                # a small round open mouth
+        cx = (a + b) // 2
+        for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1)):
+            put(cx + dx, y + dy, INK)
+        put(cx, y + 2, S3)
+        return
+    if shape == 'angry':                    # bared teeth, corners down
+        for x in xs:
+            put(x, y, INK)
+        for x in mid:
+            put(x, y + 1, WHITE)
+        put(a, y + 1, INK)
+        put(b, y + 1, INK)
+        for x in mid:
+            put(x, y + 2, INK)
+        put(a - 1, y + 2, col)
+        put(b + 1, y + 2, col)
+        return
+    for x in xs:
+        put(x, y, col)
+    if shape == 'smile':
+        put(a - 1, y - 1, col)
+        put(b + 1, y - 1, col)
+    elif shape == 'smirk':                  # one corner up (the far one)
+        put(b + 1, y - 1, col)
+    elif shape in ('stern', 'sad'):
+        put(a - 1, y + 1, col)
+        if shape == 'sad':
+            put(b + 1, y + 1, col)
+    elif shape == 'pursed':                 # a short, pressed mouth with lines at the corners
+        put(a, y, S1)
+        put(a - 1, y - 1, S1)
+    elif shape == 'grimace':
+        put(a - 1, y + 1, col)
+        put(b + 1, y + 1, col)
+        for x in mid:
+            put(x, y, INK)
+    if lip:
+        for x in mid:
+            put(x, y + 1, S3 if img[y + 1][x] in (S1, S2) else img[y + 1][x])
+
+
+def stamp_features(img, v, spec, expr=None):
+    """Eyes, brows, mouth and nostril as hand-placed pixels. expr: one of
+    BROW_N's keys; None draws the face's own resting look (spec 'mood' for the
+    brows and eyes, spec 'mouth' for the mouth shape)."""
     def put(x, y, c):
-        if 0 <= x < N and 0 <= y < N:
+        if c is not None and 0 <= x < N and 0 <= y < N:
             img[y][x] = c
+    mood = expr or spec.get('mood', 'neutral')
     eye = spec.get('eye', 12)
     brow = spec.get('brow', H0)
     ex, ey = v.P['eye_n']
     x, y = int(round(ex - 0.5)), int(round(ey - 0.5))
-    near = spec.get('eye_n', [(-1, -1, INK), (0, -1, INK), (1, -1, INK), (2, -1, INK),
-                              (-1, 0, WHITE), (0, 0, eye), (1, 0, INK), (2, 0, S1),
-                              (0, 1, eye) if spec.get('big_eyes') else (0, 1, S2)])
-    for dx, dy, c in near:
+    for dx, dy, c in _eye_n(mood, eye, spec.get('big_eyes')):
         put(x + dx, y + dy, c)
-    for dx in (-1, 0, 1, 2):
-        put(x + dx, y - 3 + (1 if dx == -1 else 0), brow)
+    for dx, dy in BROW_N.get(mood, BROW_N['neutral']):
+        put(x + dx, y + dy, brow)
+    if spec.get('brow_thick'):
+        for dx, dy in BROW_N.get(mood, BROW_N['neutral'])[1:]:
+            put(x + dx, y + dy - 1, brow)
     fx, fy = v.P['eye_f']
     x, y = int(round(fx - 0.5)), int(round(fy - 0.5))
-    for dx, dy, c in spec.get('eye_f', [(0, -1, INK), (1, -1, INK), (0, 0, eye), (1, 0, INK)]):
+    for dx, dy, c in _eye_f(mood, eye):
         put(x + dx, y + dy, c)
-    for dx in (0, 1):
-        put(x + dx, y - 3, brow)
-    # nostril
+    for dx, dy in BROW_F.get(mood, BROW_F['neutral']):
+        put(x + dx, y + dy, brow)
     ax, ay = v.P['alar_n']
     put(int(round(ax)), int(round(ay - 0.5)), S0)
-    # mouth: a short line in the darkest skin tone, a lit lower lip below
     mn, mf = v.P['mouth_n'], v.P['mouth_f']
-    y = int(round((mn[1] + mf[1]) / 2 - 0.5))
-    expr = spec.get('expr', 'neutral')
-    xs = range(int(round(mn[0])), int(round(mf[0])))
-    for x in xs:
-        put(x, y, spec.get('mouth', INK if spec.get('ink_mouth') else S0))
-    if expr == 'smile':
-        put(xs[0] - 1, y - 1, S0)
-        put(xs[-1] + 1, y - 1, S0)
-    elif expr == 'stern':
-        put(xs[0] - 1, y + 1, S0)
-    for x in list(xs)[1:-1]:
-        put(x, y + 1, S3 if img[y + 1][x] in (S1, S2) else img[y + 1][x])
+    y = int(round((mn[1] + mf[1]) / 2 - 0.5)) + spec.get('mouth_dy', 0)
+    w0 = int(round(mn[0])) - spec.get('mouth_w', 0)
+    xs = list(range(w0, int(round(mf[0]))))
+    shape = expr if expr in ('happy', 'surprised', 'angry', 'sad') else spec.get('mouth', 'neutral')
+    if expr == 'neutral':
+        shape = spec.get('mouth', 'neutral')
+    _mouth(img, xs, y, shape, put, lip=spec.get('lip', True),
+           col=INK if spec.get('ink_mouth') else spec.get('mouth_col', S0))
+    if spec.get('age', 0) >= 3:             # crow's feet and a deeper fold
+        x, y = int(round(ex - 0.5)), int(round(ey - 0.5))
+        put(x - 2, y + 1, S0)
+        put(x - 3, y, S1)
 
 
 def outline(img):
@@ -437,114 +536,117 @@ CAST = {
         pal=palette(['#7a4030', '#b8704c', '#e2a07a', '#f6cca8'], ['#5a1e18', '#9a3a26', '#cc6040'],
                     ['#1e3a6e', '#2e5ca0', '#5a8cc8'], '#e0b040', deep='#3a1410'),
         face=HH.Face(jaw=0.92, chin=0.95, nose=0.85, length=0.92, width=1.0), hair='long', eye=12, big_eyes=True,
-        body=dict(neck=(17.5, 29.5)), view=dict(yaw=20)),
+        mouth='smile', body=dict(neck=(17.5, 29.5)), view=dict(yaw=20)),
     'pell': dict(
         speakers=('Pell',),
         pal=palette(['#8a5038', '#c8865e', '#ecb48a', '#fcdcbc'], ['#9c7428', '#d4b04c', '#f4dc84'],
                     ['#1e4a30', '#357050', '#5e9c6c'], '#c8c8dc', deep='#5c4418'),
         face=HH.Face(jaw=0.98, chin=0.82, nose=0.78, length=0.84, width=1.06), hair='spiky', eye=11, big_eyes=True,
-        expr='smile', freckles=True, body=dict(neck=(18, 29)), view=dict(yaw=16)),
+        mouth='grin', freckles=True, body=dict(neck=(18, 29)), view=dict(yaw=16)),
     'tamsin': dict(
         speakers=('Tamsin',),
         pal=palette(['#7a4a34', '#b67c58', '#dca680', '#f2caa4'], ['#1e1c28', '#3a3848', '#625e72'],
                     ['#1c2c64', '#3a56a8', '#6a88d0'], '#d8b048', deep='#0c0a12'),
-        face=HH.Face(jaw=0.94, chin=1.08, nose=1.0, length=0.98, width=0.98), hair='bun', eye=9, expr='stern',
+        face=HH.Face(jaw=0.94, chin=1.08, nose=1.0, length=0.98, width=0.98), hair='bun', eye=9, mouth='stern', brow_thick=True,
         body=dict(neck=(17.5, 29.5), open_v=False), view=dict(yaw=24), epaulettes=True),
     'hob': dict(
         speakers=('Hob',),
         pal=palette(['#784032', '#b0704e', '#d89a76', '#f0c09c'], ['#4e200e', '#8c4220', '#c06c34'],
                     ['#141e38', '#28406c', '#4a68a0'], '#e8c050', deep='#2a2420'),
         face=HH.Face(jaw=1.16, chin=1.0, nose=1.15, length=1.0, width=1.1), hair='balding', beard='short',
-        age=1, eye=12, body=dict(neck=(16.5, 30.5), wide=1.0), view=dict(yaw=20)),
+        age=1, eye=12, mouth='smile', mood='happy', body=dict(neck=(16.5, 30.5), wide=1.0), view=dict(yaw=12, pitch=2)),
     'corvane': dict(
         speakers=('Corvane', 'Admiral', 'Admiral Corvane'),
         pal=palette(['#6a3c34', '#a46c58', '#cc967e', '#e8bea4'], ['#6a6a76', '#a0a0ac', '#d4d4dc'],
                     ['#0e1230', '#26306e', '#48549c'], '#f4cc48', deep='#0c0a10'),
         face=HH.Face(jaw=0.94, chin=1.12, nose=1.25, length=1.1, width=0.95), hair='short', hat='bicorne', age=2,
-        eye=12, expr='stern', body=dict(neck=(17.5, 29.5), open_v=False), view=dict(yaw=24, top=6.0),
+        eye=12, mouth='stern', mood='angry', lip=False, body=dict(neck=(17.5, 29.5), open_v=False), view=dict(yaw=24, top=6.0),
         epaulettes=True),
     'rhee': dict(
         speakers=('Rhee',),
         pal=palette(['#7a4634', '#b4785a', '#dca482', '#f4c8a6'], ['#6e6a6a', '#a6a0a0', '#d6d0cc'],
                     ['#4a1e38', '#7a3c5c', '#a8607e'], '#c8643c', deep='#6a2a18'),
         face=HH.Face(jaw=1.08, chin=0.9, nose=0.95, length=0.9, width=1.12), hair='bun',
-        bun_at=(0.0, -12.6, -1.6), age=2, eye=DEEP, expr='smile', body=dict(neck=(17.5, 29.5)), view=dict(yaw=18),
+        bun_at=(0.0, -12.6, -1.6), age=3, eye=DEEP, mouth='smile', mood='happy', body=dict(neck=(17.5, 29.5)), view=dict(yaw=12, roll=4),
         shawl=True),
     'teo': dict(
         speakers=('Teo',),
         pal=palette(['#6e3e2a', '#a86e4c', '#d29a72', '#eebe96'], ['#7a1e18', '#b03a2a', '#dc6a4a'],
                     ['#1e3e3c', '#3c7470', '#64a29a'], '#e0c070', deep='#2a1a14'),
         face=HH.Face(jaw=1.2, chin=1.05, nose=1.05, length=0.96, width=1.08), hair='cap_under', hat='knit',
-        eye=DEEP, expr='smile', body=dict(neck=(16.5, 30.5)), view=dict(yaw=22, top=4.0)),
+        eye=DEEP, mouth='grin', mouth_w=1, body=dict(neck=(16.5, 30.5)), view=dict(yaw=22, top=4.0)),
     'wren': dict(
         speakers=('Sister Wren',),
         pal=palette(['#7a4a3a', '#b8805e', '#e0aa86', '#f8d0b0'], ['#8a8a96', '#c4c4cc', '#f0f0f4'],
                     ['#1e3458', '#3a6496', '#6a96c4'], '#40c0b0'),
         face=HH.Face(jaw=0.9, chin=0.95, nose=0.9, length=0.96, width=0.98), hair='veil', veil_rim=ACC, drape=13.0,
-        veil_ramp=(H0, H1, H2), eye=12, expr='smile', body=dict(neck=(17.5, 29.5)), view=dict(yaw=22)),
+        veil_ramp=(C1, H1, H2), eye=12, mouth='smile', mood='happy', body=dict(neck=(17.5, 29.5)), view=dict(yaw=22)),
     'sallow': dict(
         speakers=('Mother Sallow',),
-        pal=palette(['#6a4236', '#a07060', '#c89a84', '#e4bea8'], ['#9a9aa0', '#d0d0d4', '#f4f4f0'],
+        pal=palette(['#6a4430', '#a87454', '#d4a07a', '#eec49c'], ['#9a9aa0', '#d0d0d4', '#f4f4f0'],
                     ['#283448', '#465670', '#7486a0'], '#4c8c6c', deep='#24442e'),
-        face=HH.Face(jaw=0.92, chin=1.0, nose=1.2, length=1.06, width=0.95), hair='hood', veil_rim=H2, drape=11.0,
-        age=2, eye=DEEP, body=dict(neck=(17.5, 29.5)), view=dict(yaw=24), shawl=True),
+        face=HH.Face(jaw=0.84, chin=1.12, nose=1.35, length=1.14, width=0.86), hair='hood', veil_rim=H2, drape=11.0,
+        age=3, eye=DEEP, mouth='pursed', mood='sad', mouth_dy=1, body=dict(neck=(17.5, 29.5)), view=dict(yaw=26, pitch=9, roll=5), shawl=True),
     'solenne': dict(
         speakers=('Solenne',),
         pal=palette(['#6e4438', '#a8766a', '#d2a28c', '#eec6ae'], ['#9a9898', '#d0ccc8', '#f6f2ec'],
                     ['#142a20', '#2c5a44', '#4e8a68'], '#d8b050'),
         face=HH.Face(jaw=0.9, chin=1.0, nose=1.1, length=1.02, width=0.96), hair='bun',
-        bun_at=(0.0, -9.6, -7.4), age=2, eye=DEEP, spectacles=True, body=dict(neck=(17.5, 29.5), open_v=False),
-        view=dict(yaw=18)),
+        bun_at=(0.0, -9.6, -7.4), age=2, eye=DEEP, spectacles=True, mouth='smirk', body=dict(neck=(17.5, 29.5), open_v=False),
+        view=dict(yaw=30, pitch=8, roll=-4)),
     'ilse': dict(
         speakers=('Abbess Ilse',),
-        pal=palette(['#6e443a', '#a67462', '#cea088', '#e8c4ac'], ['#8a8a8e', '#c4c4c8', '#f4f4f0'],
+        pal=palette(['#7a4038', '#b46c5e', '#d8957e', '#eeb69c'], ['#8a8a8e', '#c4c4c8', '#f4f4f0'],
                     ['#34343c', '#5c5c64', '#8a8a90'], '#c09048'),
-        face=HH.Face(jaw=1.0, chin=1.0, nose=1.05, length=0.98, width=1.02), hair='wimple',
-        veil_ramp=(C0, C1, C2), age=2, eye=DEEP, expr='stern', body=dict(neck=(17.5, 29.5), open_v=False),
+        face=HH.Face(jaw=1.16, chin=0.9, nose=1.0, length=0.9, width=1.14), hair='wimple',
+        veil_ramp=(C0, C1, C2), age=2, eye=12, mouth='stern', mood='angry', brow_thick=True, lip=False, body=dict(neck=(17.5, 29.5), open_v=False),
         view=dict(yaw=20), cross=True),
     'ama': dict(
         speakers=('Novice Ama',),
-        pal=palette(['#7e4c38', '#bc845c', '#e6b088', '#fcd8b8'], ['#4a2a1a', '#7a4a2a', '#a8703c'],
+        pal=palette(['#3e2218', '#6c3e28', '#96603e', '#bc8458'], ['#1e1410', '#3a2618', '#5a3c24'],
                     ['#34343c', '#5c5c64', '#8a8a90'], '#c09048'),
         face=HH.Face(jaw=0.92, chin=0.8, nose=0.7, length=0.8, width=1.08), hair='veil', drape=7.0,
-        veil_fringe=True, veil_ramp=(C2, WHITE, WHITE), freckles=True, eye=DEEP, big_eyes=True, body=dict(neck=(18, 29), top=38.0),
+        veil_fringe=True, veil_ramp=(C1, C2, WHITE), eye=DEEP, big_eyes=True, mouth='smile', mood='surprised', brow=H0, body=dict(neck=(18, 29), top=38.0),
         view=dict(yaw=16, top=5.5, scale=1.34)),
     'ambry': dict(
         speakers=('Ambry',),
         pal=palette(['#6c4232', '#a4705a', '#cc9a7e', '#e8bea0'], ['#121018', '#2a2832', '#4a4856'],
                     ['#22262e', '#454c5a', '#6e7686'], '#e0b040', deep='#c6122a'),
         face=HH.Face(jaw=1.14, chin=1.05, nose=1.1, length=1.0, width=1.06), hair='short', hat='proctor',
-        hat_ramp=(INK, H0, H1), age=1, eye=H0, expr='stern', body=dict(neck=(16.5, 30.5), open_v=False),
+        hat_ramp=(INK, H0, H1), age=1, eye=H0, mouth='smirk', mood='angry', body=dict(neck=(16.5, 30.5), open_v=False),
         view=dict(yaw=22, top=4.0), bands=True, tabs=True),
     'vash': dict(
         speakers=('Vash',),
         pal=palette(['#5c3428', '#94604a', '#bc866a', '#dcac90'], ['#141018', '#342e3a', '#5e5468'],
                     ['#0e1430', '#222c5c', '#3e4a86'], '#f0c848'),
         face=HH.Face(jaw=1.25, chin=1.0, nose=1.15, length=1.02, width=1.14), hair='bald', beard='spade',
-        age=1, eye=DEEP, expr='stern', body=dict(neck=(16, 31), open_v=False, wide=1.5),
-        view=dict(yaw=22), epaulettes=True),
+        age=1, eye=DEEP, mouth='grimace', mood='angry', body=dict(neck=(16, 31), open_v=False, wide=1.5),
+        view=dict(yaw=30, pitch=-3), epaulettes=True),
     'durrow': dict(
         speakers=('Durrow', 'Captain Durrow'),
         pal=palette(['#6c3e30', '#a46a50', '#cc9474', '#e8b898'], ['#6c6a6a', '#a4a2a0', '#d8d4d0'],
                     ['#1a1e2a', '#323a4e', '#566078'], '#d8b048', deep='#0e1018'),
         face=HH.Face(jaw=1.1, chin=1.0, nose=1.1, length=1.0, width=1.06), hair='short', beard='short',
-        hat='peaked', hat_ramp=(INK, DEEP, C0), hat_top=WHITE, badge=True, age=2, eye=DEEP,
-        body=dict(neck=(17, 30)), view=dict(yaw=22, top=4.0)),
+        hat='peaked', hat_ramp=(INK, DEEP, C0), hat_top=WHITE, badge=True, age=2, eye=DEEP, mouth='neutral', mood='sad',
+        body=dict(neck=(17, 30)), view=dict(yaw=14, top=4.0, roll=2)),
     'wick': dict(
         speakers=('Wick',),
         pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#6e5430', '#a6844c', '#d4b47a'],
                     ['#141c3a', '#2a3a6c', '#4a5c94'], '#c8a048', deep='#0c1024'),
         face=HH.Face(jaw=0.95, chin=0.98, nose=1.2, length=1.0, width=0.97), hair='short', eye=DEEP, hair_vol=1.4,
-        expr='smile', stubble=True, neckerchief=True, body=dict(neck=(17.5, 29.5), wide=2.0), view=dict(yaw=22),
+        mouth='smirk', mood='happy', stubble=True, neckerchief=True, body=dict(neck=(17.5, 29.5), wide=2.0), view=dict(yaw=22),
         fringe=[(-7.0, -2.0, 3.6), (-6.0, -5.6, 6.0), (-4.0, -4.4, 7.6), (-2.6, -6.0, 8.4), (-0.4, -4.8, 8.8),
                 (2.0, -6.2, 8.4), (4.4, -4.6, 7.0), (7.0, -2.6, 3.6), (7.2, -8.4, 3.0), (0.0, -11.0, 4.6),
                 (-7.2, -8.4, 3.0)]),
 }
 
+EXPR_CAST = ('mira', 'pell', 'tamsin')     # the party (Osk's are hand maps in osk_portrait.py)
+EXPRESSIONS = ('happy', 'sad', 'angry', 'surprised')
+
 EDITS = {}    # per-face hand edits: key -> [(y, x, 'chars')], see EDIT_CHARS
 
 
-def build_face(key, spec):
+def build_face(key, spec, expr=None):
     vargs = dict(spec.get('view', {}))
     v = View(spec['face'], **vargs)
     p = Paint()
@@ -567,7 +669,7 @@ def build_face(key, spec):
         p.fill([(22.6, 38), (24.2, 38), (24.2, 44), (22.6, 44)], ACC)
         p.fill([(21.0, 39.6), (25.8, 39.6), (25.8, 41.0), (21.0, 41.0)], ACC)
     img = outline(p.reduce())
-    stamp_features(img, v, spec)
+    stamp_features(img, v, spec, expr)
     if spec.get('spectacles'):
         ex, ey = v.P['eye_n']
         x, y = int(round(ex - 0.5)), int(round(ey - 0.5))
@@ -588,7 +690,7 @@ def build_face(key, spec):
         for k in ('jaw_f_n', 'chin', 'jaw_f_f'):
             x, y = v.P[k]
             img[int(y) - 1][int(x)] = S1
-    edit(img, EDITS.get(key, []))
+    edit(img, EDITS.get(key if expr is None else key + '_' + expr, EDITS.get(key, [])))
     return frame(img), v, p
 
 
@@ -611,6 +713,13 @@ def main(argv):
         img, v, p = build_face(key, spec)
         im = to_rgb(img, spec['pal'])
         im.save(os.path.join(root, 'assets', 'portraits', key + '.png'))
+        for expr in EXPRESSIONS if key in EXPR_CAST else ():
+            ei, _, _ = build_face(key, spec, expr)
+            eim = to_rgb(ei, spec['pal'])
+            eim.save(os.path.join(root, 'assets', 'portraits', '%s_%s.png' % (key, expr)))
+            if out:
+                os.makedirs(out, exist_ok=True)
+                eim.save(os.path.join(out, '%s_%s.png' % (key, expr)))
         shots.append((key, im))
         if out:
             os.makedirs(out, exist_ok=True)

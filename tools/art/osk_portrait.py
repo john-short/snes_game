@@ -57,7 +57,7 @@ k.........dddddeddddccwwwwwweeddcbk............k
 k........addddedddddeewwwwwwwweddk.............k
 k.......adddddddddddeewwwwwwwwedkkk............k
 k........addddddddddeewwwwwwwwwwkckkk..........k
-k.........adddddddddeewwwwwwwwwwwkkkkk.........k
+k.........adddddddddeewwwwwwwwwwwkkkk..........k
 k.........akkddcccccddwwwwwwwwwwwwkk...........k
 k............adcccbbbbbwwwwwwwwwwkk............k
 k............accdeecbbwwwkkkkkkkkkk............k
@@ -91,6 +91,30 @@ MARO_EDITS = [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdb
               (34, 27, 'wwwwk'), (35, 27, 'ewwk'), (36, 28, 'wk')]
 
 
+# Expression variants for `Osk[expr]:` headers, as edits on the map above.
+# Near eye: rows 20-22, columns 20-23; far eye row 22, columns 31-32; brow
+# row 19; mouth line row 32, lower jaw row 33.
+OSK_EXPR = {
+    'happy': [(20, 20, 'ckkc'), (21, 20, 'kYYk'), (22, 20, 'cccc'), (22, 31, 'kk'), (21, 31, 'kk'),
+              (31, 23, 'k'), (33, 24, 'kPPPPPPkk'), (34, 24, 'dkkkkkk')],
+    'sad': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (19, 18, 'aabc'), (18, 21, 'aaa'), (17, 23, 'aa'), (21, 20, 'kkkk'), (22, 20, 'cYYc'), (22, 31, 'kY'),
+            (32, 22, 'kk'), (33, 21, 'kk'), (31, 33, 'kc'), (32, 33, 'c')],
+    'angry': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (19, 20, 'bbcc'), (20, 19, 'bkkkkkk'), (21, 24, 'k'), (24, 23, 'dd'), (25, 25, 'dd'), (26, 27, 'd'),
+              (32, 24, 'kwwwwwwwkk'), (33, 24, 'kkkkkwkkk'), (22, 30, 'kkY')],
+    'surprised': [(17, 20, 'aaaa'), (18, 19, 'cccccc'), (19, 19, 'ckkkkc'), (20, 19, 'kwYYwk'), (21, 19, 'kwYkwk'),
+                  (22, 20, 'kkkk'), (21, 31, 'kk'), (22, 30, 'wYY'), (32, 24, 'kkkkkkkkkk'),
+                  (33, 24, 'kkkkkkkkk'), (34, 24, 'kPPPPkk'), (35, 25, 'kkkkk')],
+}
+
+
+def pixels_expr(expr, img=None):
+    img = img or pixels()
+    for y, x, s in OSK_EXPR[expr]:
+        for i, ch in enumerate(s):
+            img[y][x + i] = CHARS.index(ch)
+    return img
+
+
 def pixels_maro():
     img = pixels()
     for y, x, s in MARO_EDITS:
@@ -116,7 +140,9 @@ MARO = ['#181018', '#203058',
 if __name__ == '__main__':
     import os
     root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-    for key, pal, img in (('osk', PALETTE, None), ('maro', MARO, pixels_maro())):
+    jobs = [('osk', PALETTE, None), ('maro', MARO, pixels_maro())]
+    jobs += [('osk_' + e, PALETTE, pixels_expr(e)) for e in OSK_EXPR]
+    for key, pal, img in jobs:
         out = os.path.join(root, 'assets', 'portraits', key + '.png')
         image(pal, img).save(out)
         print('wrote', out)
