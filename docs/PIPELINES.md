@@ -52,6 +52,9 @@ edits on his map (`osk_portrait.OSK_EXPR`: eyes, brows, mouth, and ears folded b
 Vary `view` yaw/pitch/roll per face so the set is not one template, but a roll squashes tall hats (keep the
 bicorne untilted). The neck leans forward 1.5 px and `View.cx` is 25.5 so heads sit ahead of the shoulders;
 centred heads looked pulled back. Sad needs the inner brow raised as well as the mouth, or readers call it neutral.
+Eyes are a lid line, one white pixel and a 2x2 iris with a white catchlight over an ink pupil; without the
+catchlight readers called every face sleepy. Hair gets strand lines (`p.line(..., clip='hair')`, width 0.8 or the
+8x8 majority reduction drops them): lit locks in H2, partings in H0, following the skull.
 Judge candidates with blind readers given only the image (no intent, no earlier feedback), at 5x and at game size;
 ask for species, facing, build and anything odd. Ramp steps closer than about 40 in luma merge at 1x, so keep the
 cheek a step darker than the muzzle or the face's direction gets lost.
