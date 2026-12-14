@@ -503,3 +503,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Random cave dressing can block a bot's shrine approach.** `cave_dress` put a boulder at gull_3 (21, 4), the cell
   play_ch1 stood on to face the top shrine; the talk did nothing and the bot died in the Depths. Bots now
   approach from (22, 5); check a shrine's approach cell after any map dressing change.
+- **ScrFetch / ScrFetchL return the operand in A, but the flags are from the pointer bump.** `cmp #0` before
+  branching on the value (`tint off` skipped LightRestore and a few boxes later dropped the party onto the world map).

@@ -449,6 +449,7 @@ StPan:
  jsl ScrFetchL
  sta st_t1
  jsl ScrFetchL
+ cmp #0
  bne +
  lda #2
 +
@@ -1425,6 +1426,7 @@ StTint:
  .ai16
  jsl ScrFetchL
  sta st_tint
+ cmp #0                  ; (ScrFetch's flags are its pointer bump's, not the value's)
  beq +
  jsr StTintRegs
  rts
