@@ -156,6 +156,20 @@ def shoals():
     assert p == (51, 44), p
     for (cx, cy) in ((28, 0), (31, 0), (28, 1), (31, 1), (50, 45), (53, 45)):
         m.set(cx, cy, 'causeway')                    # the ends widen where the road meets ramp and harbour
+    # where the road sinks: a slab gone here and there (mud with a tilted slab in
+    # the hole, the road's edge breaking round it) and slabs fallen off its sides
+    brnd = random.Random(52)
+    road = [(x, y) for y in range(4, 42) for x in range(W) if m.get(x, y) == 'causeway'
+            and m.get(x, y - 1) == 'causeway' and m.get(x, y + 1) == 'causeway']
+    holes = []
+    for (x, y) in brnd.sample(road, len(road)):
+        if len(holes) < 14 and all(abs(x - hx) + abs(y - hy) > 4 for hx, hy in holes):
+            holes.append((x, y))
+            m.set(x, y, brnd.choice(('slab', 'slab_1', 'slab_2')))
+    side = [(x, y) for y in range(3, 43) for x in range(W) if m.get(x, y) in MUDS
+            and any(str(m.get(x + dx, y)).startswith('causeway') for dx in (-1, 1))]
+    for (x, y) in brnd.sample(side, 12):
+        m.set(x, y, brnd.choice(('slab', 'slab_1', 'slab_2')))
 
     # ---- the side trail to the Kestrel ----
     TR = MUDS

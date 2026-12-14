@@ -234,7 +234,10 @@ that reviewers should look at. It is a work in progress, not a final report.
   (mapkit.slope_run t='causeway'), the south-west channel has 1:2 banks (mapkit.river) with a sandbar on the
   inside of its bend, props cluster round the landmarks. Cells other code uses are constants in ch5.py:
   `KESTREL` (8,17), `KESTREL_HATCH` (11,19, the one walkable cell, for the cabin warp), `SHRINE` (44,32).
-  Open: the causeway reads as neat paving rather than broken slabs; the dune tops are plain at night.
+  Follow-up: the causeway is `ts_seabed.broken_slab_tex` (two courses of uneven slabs per 16 px, lifted, sunk
+  and cracked, mud in opened joints) with 14 lost slabs and 12 fallen ones along the road (ch5.py); the dune tops are
+  `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
+  Open: the causeway texture still repeats every 16 px on long straight runs.
 
 ## Fort interiors dressed (ch5-r2 item 4, Dec 14)
 - Every indoor fort room is furnished with painted pieces (`ts_fort` `dress`, `tools/art/fort_dress.py`), with
@@ -660,7 +663,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   foot at fixed fractions), ends in a 1-px outline and drops its rubble, and lone grass pixels are removed at the
   tip. Cloud shadows are lens-shaped (half-width (1 - t^2)^0.9), so tops and bottoms close to points instead of
   long 2-line steps. Seabed 1019/1024, Flats 506/512 metatiles (damp_b no longer flipped upside down: metatiles).
-  The funnel is symmetric again (the price of the free mirrored caps). play_ch5 grinds to 23 before Vash.
+  The funnel is symmetric again (the price of the free mirrored caps). play_ch5 grinds to 23 before Vash (25 since the Shoals polish).
 - Art r11 nits: the west arm sits one row below the east one (`ch2.WEST_DY`; caps placed one row lower), so the
   funnel is no longer an exact mirror; at the corners the lip and foot lines fade to dark grass where the face
   dies out and the side ledge is not drawn under the fillet (no black hook). Open: the trail is a straight strip
