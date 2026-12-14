@@ -44,6 +44,17 @@ def night_colour(c):
     return (min(255, int(r * 0.62 * k + 4)), min(255, int(g * 0.70 * k + 6)), min(255, int(b * 0.92 * k + 16)))
 
 
+def storm_night_colour(c):
+    """The prologue's storm night (ts.night = storm_night_colour): darker than night_colour and
+    leaning violet, so it follows on from the title's purple night instead of reading as a dim
+    teal day (style r1 S15). Lightning (map flag `storm`) lifts it in flashes."""
+    r, g, b = c
+    lum = 0.30 * r + 0.59 * g + 0.11 * b
+    r, g, b = (r + 2 * lum) / 3, (g + 2 * lum) / 3, (b + 2 * lum) / 3   # a third of the saturation
+    k = (lum / 255) ** 0.35
+    return (min(255, int(r * 0.50 * k + 10)), min(255, int(g * 0.42 * k + 5)), min(255, int(b * 0.72 * k + 18)))
+
+
 class Tileset:
     def __init__(self, name):
         self.name = name
@@ -236,7 +247,8 @@ class Tileset:
         for i in range(1, 8):
             cols = self.palettes.get(i, [(0, 0, 0)] * 16)
             if getattr(self, 'night', False) and i not in getattr(self, 'night_keep', ()):
-                cols = [night_colour(c) for c in cols]
+                nf = self.night if callable(self.night) else night_colour
+                cols = [nf(c) for c in cols]
             pal += gfx.palette_bytes(cols)
         os.makedirs(outdir, exist_ok=True)
         base = os.path.join(outdir, f'ts_{self.name}')

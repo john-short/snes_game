@@ -266,7 +266,6 @@ script r6_hoarfrost
   text "It reaches for her light. Not to put it out. To keep it."
   text "Mira: (Father's verse. Give the lamp what light you keep... It doesn't want my light taken. It wants it kept. It can't hold light that's given.)"
   text "(Tip: Mend can be cast on a foe. On the ally cursor, press Left.)"
-  music boss
   battle hoarfrost
   setflag HOARFROST_BEATEN
   hide 10

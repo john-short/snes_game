@@ -160,7 +160,7 @@ ENEMIES = [
       ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Coral Mail', 256)),
     # Frost Spire
     E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.15, 1.4, 1.3), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
-    E('Rime Seal',    39, 'seal:white',   (1.4, 1.1, 1.1, 1.0, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(3, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
+    E('Rime Seal',    39, 'seal:white',   (1.15, 0.95, 1.1, 0.9, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(4, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
     E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Strong Tonic', 60)),
     # The Hoarfrost (the Rime Light, Mira alone): a light-taker; blows and light barely touch it, and it is
     # undead to the engine, so a heal burns it (Mend on a foe: Left from the ally cursor, bt_menu.asm)
@@ -207,11 +207,12 @@ ENEMIES = [
     E('Glass Scorpion', 31, 'scorpion:glass', (1.1, 1.1, 1.5, 1.0, 0.7, 1.0), weak='storm dark', resist='light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 15)),
     E('Frost Hare',   38, 'hare:frost',   (1.0, 1.1, 0.9, 1.0, 1.1, 1.6), weak='fire', resist='frost', ai=[(2, 'attack'), (1, 'Icicle'), (1, 'Frost Breath')], drop=('Oil Cask', 40)),
 
-    # ---- chapter 7: Seabed Gate (lv 28-32) ----
-    E('Abyss Angler', 29, 'angler:abyss', (1.3, 1.2, 1.0, 1.2, 1.1, 1.0), weak='light', resist='water dark', ai=[(2, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
-    E('Trench Crab',  30, 'crab:abyss',   (1.3, 1.2, 1.6, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 25)),
-    E('Drowned Marine', 30, 'soldier:drowned', (1.3, 1.2, 1.1, 1.0, 1.2, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
-    E('Deep Eel',     31, 'eel:abyss',    (1.3, 1.2, 1.0, 1.1, 1.0, 1.2), weak='storm', resist='water', ai=[(2, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
+    # ---- chapter 7: Seabed Gate (lv 38-41: the party comes down at 39-41) ----
+    E('Abyss Angler', 38, 'angler:abyss', (1.25, 0.9, 1.1, 0.85, 1.1, 1.0), weak='light', resist='water dark', ai=[(4, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
+    E('Trench Crab',  39, 'crab:abyss',   (1.25, 0.95, 1.5, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 25)),
+    E('Drowned Marine', 39, 'soldier:drowned', (1.15, 0.95, 1.0, 1.0, 1.1, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
+    E('Deep Eel',     40, 'eel:abyss',    (1.15, 1.0, 1.0, 0.8, 1.0, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
+    E('Caustic Ray',  39, 'ray:caustic',  (1.0, 0.95, 0.9, 1.1, 1.2, 1.3), weak='frost dark', resist='water light', ai=[(3, 'attack'), (1, 'Glare')], drop=('Tide Draught', 20)),
     E('Admiral Corvane', 33, 'admiral_boss:navy', (11.0, 1.3, 1.3, 1.3, 1.3, 1.2), boss=True, xp=6, gold=6,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Corvane Arms', 256)),
 
@@ -369,7 +370,7 @@ FORMATIONS = [
     F('frost2', ['Rime Seal', 'Rime Seal']),
     F('frost3', ['Rime Walker', 'Ice Wisp']),
     F('frost4', ['Ice Wisp', 'Rime Seal', 'Ice Wisp']),
-    F('hoarfrost', ['The Hoarfrost'], boss=True, song='tower_boss'),
+    F('hoarfrost', ['The Hoarfrost'], boss=True, song='hoarfrost'),
     F('kestrel_crew', ['Kestrel Hand', 'Kestrel Bosun', 'Kestrel Hand'], boss=True),
     F('rime1', ['Frost Hare', 'Frost Hare', 'Frost Hare']),       # the Rime Shelf (world map) and the Rime Light
     F('rime2', ['Rime Seal', 'Ice Wisp']),
@@ -396,8 +397,10 @@ FORMATIONS = [
     F('frigate', ['Sable Marine', 'Captain Orme', 'Bombard'], boss=True, song='frigate'),
     F('gate1', ['Abyss Angler', 'Abyss Angler']),
     F('gate2', ['Trench Crab', 'Deep Eel']),
-    F('gate3', ['Drowned Marine', 'Drowned Marine', 'Drowned Marine']),
-    F('gate4', ['Deep Eel', 'Abyss Angler', 'Deep Eel']),
+    F('gate3', ['Drowned Marine', 'Drowned Marine']),
+    F('gate4', ['Abyss Angler', 'Trench Crab']),
+    F('gate5', ['Caustic Ray', 'Caustic Ray']),
+    F('gate6', ['Caustic Ray', 'Trench Crab']),
     F('corvane', ['Admiral Corvane'], boss=True),
     F('clock1', ['Gear Sentinel', 'Clock Wisp']),
     F('clock2', ['Clock Wisp', 'Clock Wisp', 'Clock Wisp']),
@@ -447,6 +450,9 @@ ENCOUNTER_GROUPS = {
     'mire':      ('mire', ['mire1', 'mire2', 'mire3', 'mire4']),
     'glass':     ('lantern', ['glass1', 'glass2', 'glass3', 'glass4']),
     'seabed':    ('seabed', ['gate1', 'gate2', 'gate3', 'gate4']),
+    'gate':      ('seabed', ['gate1', 'gate5', 'gate2', 'gate6', 'gate3', 'gate4', 'gate5']),   # Ch7: the Seabed Gate
+    'gate_cave': ('cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
+    'gate_quiet': ('seabed', []),
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5']),
     'gallow_quiet': ('gallow', []),            # Port Gallow: scripted fights only
     'veil_quiet': ('veil', []),                # Veil streets and canals: scripted fights only

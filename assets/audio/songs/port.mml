@@ -4,6 +4,7 @@
 ; C (16 bars, G major: strings take a dockside air, then the reed). ~62 s loop.
 ; An accordion squeezes the off-beats and a shaker keeps the eighths (r2 M3).
 #tempo 116
+#gain -0.8            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 2 24 22 20 1
 #def PD d r a > d < r a
 #def PG < g r > d g r d

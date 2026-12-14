@@ -244,3 +244,5 @@ from painted_ch6 import PAINTED_CH6  # noqa: E402
 PAINTED.update(PAINTED_CH6)
 from painted_ch6b import PAINTED_CH6B  # noqa: E402
 PAINTED.update(PAINTED_CH6B)
+from painted_ch7 import PAINTED_CH7  # noqa: E402
+PAINTED.update(PAINTED_CH7)

@@ -16,21 +16,24 @@ legend:
   & swall_lo
   @ jars
   $ tile_sh
-  ? candles
+  ? fws10+candles
   / altar_0_0
   \ altar_1_0
   | altar_2_0
   - tile
   _ runner
-  ~ pew_l
-  ^ pew
-  < pew_r
-  > plant
-  ( mat
-  ) swall_bot_l
-  [ swall_bot
-  ] sdoorway
-  { swall_bot_r
+  ~ fw31+pew_l
+  ^ fw01+pew
+  < fw11+pew_r
+  > fw11+pew_l
+  ( fw21+pew
+  ) fw31+pew_r
+  [ fw31+plant
+  ] mat
+  { swall_bot_l
+  } swall_bot
+  0 sdoorway
+  1 swall_bot_r
 map:
   ...............
   .,::;:::::;::!.
@@ -39,13 +42,13 @@ map:
   .,$$$?/\|?$$$!.
   .,-----_-----!.
   .,-----_-----!.
-  .,-~^<-_-~^<-!.
+  .,-~^<-_->()-!.
   .,-----_-----!.
-  .,-~^<-_-~^<-!.
+  .,-~^<-_->()-!.
   .,-----_-----!.
-  .,->---_--->-!.
-  .,-----(-----!.
-  .)[[[[[][[[[[{.
+  .,-[---_---[-!.
+  .,-----]-----!.
+  .{}}}}}0}}}}}1.
 npcs:
   8 5 wren down still c_keeper
   4 10 villager_f up still c_mourner

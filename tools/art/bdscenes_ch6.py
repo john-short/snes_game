@@ -549,7 +549,7 @@ def lantern():
     SPR = 64                         # the dome springs from this line
     s.sky = [(0, '#060818'), (30, '#0e1430'), (SPR, '#1e2a50'), (FL - 1, '#2a3660'),
              (FL, '#3a4668'), (130, '#262e48'), (223, '#141a2c')]
-    LIME = ['#2a2620', '#46403a', '#6a6258', '#8e8678', '#b4ab9a', '#d8d0bc']
+    LIME = ['#24222e', '#3e3c4c', '#5e5c70', '#82808e', '#a8a6b2', '#cac8d0']      # (towers r1: the field's white marble)
     wall, win, u, yy = tower_room(s, FL, LIME, '#1a1612', 661, windows=(), stair=(-1.25, -0.4, 108, 1),
                                   light=(128, 30), course=13, R=170)
     # the dome: everything above the springing line is glass between iron ribs
@@ -621,7 +621,8 @@ def lantern():
         s.put(pr, ramp(np.clip((X - x + 4) / 8, 0, 1), ['#ff6a8a', '#ffe070', '#70e0ff', '#a080ff']), hint=1)
         s.put(pr & ~np.roll(pr, 1, 0), '#ffffff', hint=1)
     # floor: cream and slate marble rings, a brass meridian line
-    fl, p = ring_floor(s, FL, ['#1a1a24', '#2c2c3a', '#46465a', '#6a6a7a', '#8a8890'], '#101018', 664, ring=9)
+    # (towers r1: the field's polished indigo marble with glass-teal veins)
+    fl, p = ring_floor(s, FL, ['#16142a', '#22203e', '#32325c', '#44447a', '#5a5a8e'], '#0c0a18', 664, ring=9)
     s.put(fl & (np.abs(wrapdx(X, 128) - (Y - FL) * 0.4) < 0.4 + p * 0.8), '#c89a48', hint=2)
     s.shade(fl & bm.any() & (ell_d(140, FL + 8, 90, 6) < 1), ('#fff0c0', 0.2))
     vignette(s, 0.3, cy=70)

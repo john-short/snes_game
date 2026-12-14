@@ -538,14 +538,15 @@ def _trans_char(a, b, mask, var=0):
                     out[y, x] = FOAM_C
                 elif not wet_a and not wet_b and a != HAZE_K and KIT_PRI.index(a) > KIT_PRI.index(b):
                     out[y, x] = _ramp(a)[0]
-    if a == HAZE_K or b == HAZE_K:              # haze edges: an ordered dither, not a line
+    if a == HAZE_K or b == HAZE_K:              # haze edges: solid haze, one checker band, then ground
         for y in range(8):
             for x in range(8):
                 u, w = (x + 0.5) / 8, (y + 0.5) / 8
                 f = (v[0] * (1 - u) * (1 - w) + v[1] * u * (1 - w) + v[2] * (1 - u) * w + v[3] * u * w)
                 hz = f if b == HAZE_K else 1 - f
                 base = cb if b != HAZE_K else ca
-                out[y, x] = HAZE if BAYER4[y % 4, x % 4] < hz else base[y, x]
+                chk = (x + y) & 1
+                out[y, x] = HAZE if hz > 0.62 or (hz > 0.38 and chk) else base[y, x]
     return out
 
 
@@ -919,7 +920,7 @@ DOCKS = [
     ('mire', 444, 932, 'mire_isle', 17, 26, 'up', 'IA_DONE', (55, 116, 'up')),
     # Interlude A only: the Tidewife camp in the abbey's precinct court (the race's goal)
     ('abbey', 562, 742, 'abbey_court', 19, 34, 'up', 'IA_RACE', (70, 93, 'down')),
-    ('lantern', 604, 386, 'veil', 23, 43, 'up', 'IA_DONE', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
+    ('lantern', 604, 386, 'veil', 23, 43, 'up', 'MIRE_LIT', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
     # Interlude A, the race lost: world.asm docks here by force when the last WorldCreep cell goes in
     # (IA_SLOW); Gale Rock's isle init tells it and the race starts again from its landing
     ('race_lost', 868, 236, 'gale_isle', 17, 26, 'up', 'IA_SLOW', (110, 29, 'right')),

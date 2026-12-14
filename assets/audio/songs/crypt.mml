@@ -5,6 +5,7 @@
 ; (heartbeat), A 16 (the drone), B 8 (the sea gate: strings sing over G minor,
 ; half-cadence on A back into the drone). ~107 s loop.
 #tempo 54
+#gain -0.8            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 5 80 48 -24 1
 #ch 1
 @choir q8 v64 p7 o4 l1 E1

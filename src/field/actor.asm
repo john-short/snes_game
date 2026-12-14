@@ -589,8 +589,8 @@ DrawOneActor:
  ; Moving actors (bog-lights) and the party stay drawn. Art review r1 item 2.
  cpx #2
  bcc @seen
- lda map_flags
- and #128
+ lda fog_lv              ; a fog map with every marker lamp lit (fog_lv 0) hides nothing
+ and #$00FF
  beq @seen
  lda actor_mtype,x
  and #$00FF
