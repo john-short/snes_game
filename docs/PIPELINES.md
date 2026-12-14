@@ -333,6 +333,10 @@ Weapons are drawn 2 px wide (`weapon()` adds a shade pixel on the perpendicular)
    Enemies move by themselves (battle/bt_motion.asm, ARCHITECTURE "HDMA channels"): pictures breathe from the feet,
    `b_fly` ones bob, attackers lunge 10 px and the hit one shakes. Nothing to add per enemy; the band is the
    picture's rows, so keep two enemies' pictures from sharing many rows where you can (the first slot owns a shared line).
+   A boss fight in stages (the Warden) is several formations fought back to back by the script, each with a rule:
+   `win=N` (won when N enemies are down), `stop=True` (won at a quarter of the first enemy's HP), `sing=True`
+   (Mira sings four verses; needs Mira alive, so `heal` before it), `quiet=True` (no victory screen between stages).
+   `E(..., last='line one\nline two')` gives a boss a last line, shown when it dies.
 4. Check with `tools/data/balance.py --group <g> --level <n> --party mira,...`, then in the emulator.
 
 ## Items, arts, shops, characters (tools/data/gamedata.py)
@@ -396,3 +400,15 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
 - Abbey tilesets: `abbey` (court), `abbey_cl` (cloister; COURT_ONLY / CL_ONLY skip sets), `abbey_in` (chapter, refectory, nave), `abbey_up` (scriptorium,
   belfry), `abbey_dk` (crypt, ossuary, vault); skip sets OUT_ONLY / IN_ONLY / UP_ONLY / LOW_ONLY / DK_ONLY /
   LIT_ONLY in ts_abbey.py decide which props each one builds.
+
+## The credits (assets/scripts/credits.txt)
+Edit credits.txt (its header lists the format): `; comment`, a blank line between pages, `# heading` (gold) then up
+to 4 lines (5 with no heading; longer blocks continue on another page), `@ text` a title page (`@ The End` waits for a
+button), `~ N` hold N frames. tools/credits.py
+(run by build.py) checks widths and writes build/data/credits.asm; src/menu/credits.asm rolls it. The credits name
+no human, credit Claude (Anthropic) first and say plainly the game is AI-made (DESIGN.md 6b).
+
+## Ending stage maps (tools/maps/ch8_end.py)
+The epilogue plays on copies of real maps (`ep_*`): ch8_end.py copies a map's tiles with no NPCs, warps, triggers,
+signs, chests or encounters and gives it its own `init:` script in ending.evt. Add a scene by adding a COPIES row
+and a script; the copy follows its source when the source map changes.

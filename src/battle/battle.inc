@@ -37,7 +37,14 @@ CMD_ART   = 1
 CMD_ITEM  = 2
 CMD_GUARD = 3
 CMD_RUN   = 4
+CMD_SING  = 5             ; the Warden's last phase: Mira sings the next verse (bt_rule RULE_SING)
 CMD_NONE  = $FF
+
+; bt_rule: the formation's end rules (FormationTable+3, enemies.py F())
+RULE_WIN   = $0007          ; won once this many enemies are down (0 = all)
+RULE_STOP  = $0008          ; won when the first enemy drops to 25% HP
+RULE_SING  = $0010          ; Mira's only command is Sing; the others hold; enemies don't act
+RULE_QUIET = $0020          ; no fanfare, EXP or gold: the script carries on
 
 ; targets: 0-6 slot, or one of these
 TGT_ALL_ENEMIES = $10
@@ -229,6 +236,8 @@ bt_try:      .res 2      ; BtRandomPartyTarget: tries left before a swallowed me
 bt_avg_lv:   .res 2      ; victory: the formation's average enemy level (XP gap scale, BtGainXp)
 bt_xp_mem:   .res 4      ; victory: one member's share of bt_xp_sum after the gap scale
 bt_crit:     .res 2      ; nonzero: the hit being resolved is a critical (gold number, burst, freeze)
+bt_rule:     .res 2      ; RULE_* of the formation
+bt_verse:    .res 2      ; verses sung (RULE_SING)
 ; battle FX engine (bt_fx.asm)
 fx_on:       .res 2      ; a script runs
 fx_pc:       .res 2      ; script pointer (bank FX_BANK)
