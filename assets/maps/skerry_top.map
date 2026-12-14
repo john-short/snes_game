@@ -127,99 +127,117 @@ legend:
   À skerry_top_2_15
   Á skerry_top_3_15
   Â skerry_top_4_15
-  Ã skerry_top_6_15
-  Ä skerry_top_7_15
-  Å skerry_top_8_15
-  Æ skerry_top_9_15
-  Ç skerry_top_10_15
-  È skerry_top_11_15
-  É skerry_top_12_15
-  Ê skerry_top_13_15
-  Ë skerry_top_14_15
-  Ì skerry_top_15_15
-  Í skerry_top_20_15
-  Î skerry_top_1_16
-  Ï skerry_top_3_16
-  Ð skerry_top_4_16
-  Ñ skerry_top_6_16
-  Ò skerry_top_7_16
-  Ó skerry_top_8_16
-  Ô skerry_top_9_16
-  Õ skerry_top_10_16
-  Ö skerry_top_11_16
-  × skerry_top_12_16
-  Ø skerry_top_13_16
-  Ù skerry_top_14_16
-  Ú skerry_top_15_16
-  Û skerry_top_17_16
-  Ü skerry_top_18_16
-  Ý skerry_top_20_16
-  Α skerry_top_1_17
-  Β skerry_top_7_17
-  Γ skerry_top_8_17
-  Δ skerry_top_9_17
-  Ε skerry_top_10_17
-  Ζ skerry_top_11_17
-  Η skerry_top_12_17
-  Θ skerry_top_13_17
-  Ι skerry_top_14_17
-  Κ skerry_top_17_17
-  Λ skerry_top_18_17
-  Μ skerry_top_20_17
-  Ν skerry_top_1_18
-  Ξ skerry_top_2_18
-  Ο skerry_top_20_18
-  Π skerry_top_1_19
-  Ρ skerry_top_2_19
-  Σ skerry_top_19_19
-  Τ skerry_top_20_19
-  Υ skerry_top_1_20
-  Φ skerry_top_2_20
-  Χ skerry_top_3_20
-  Ψ skerry_top_5_20
-  Ω skerry_top_6_20
-  α skerry_top_18_20
-  β skerry_top_19_20
-  γ skerry_top_20_20
-  δ skerry_top_2_21
-  ε skerry_top_3_21
-  ζ skerry_top_4_21
-  η skerry_top_5_21
-  θ skerry_top_6_21
-  ι skerry_top_17_21
-  κ skerry_top_18_21
-  λ skerry_top_19_21
-  μ skerry_top_3_22
-  ν skerry_top_4_22
-  ξ skerry_top_5_22
-  ο skerry_top_6_22
-  π skerry_top_15_22
-  ρ skerry_top_16_22
-  ς skerry_top_17_22
-  σ skerry_top_18_22
-  τ skerry_top_5_23
-  υ skerry_top_6_23
-  φ skerry_top_7_23
-  χ skerry_top_8_23
-  ψ skerry_top_9_23
-  ω skerry_top_10_23
-  一 skerry_top_11_23
-  丁 skerry_top_12_23
-  丂 skerry_top_13_23
-  七 skerry_top_14_23
-  丄 skerry_top_15_23
-  丅 skerry_top_16_23
-  丆 skerry_top_7_24
-  万 skerry_top_8_24
-  丈 skerry_top_9_24
-  三 skerry_top_10_24
-  上 skerry_top_11_24
-  下 skerry_top_12_24
-  丌 skerry_top_13_24
-  不 skerry_top_14_24
-  与 skerry_top_9_25
-  丏 skerry_top_10_25
-  丐 skerry_top_12_25
+  Ã skerry_top_5_15
+  Ä skerry_top_6_15
+  Å skerry_top_7_15
+  Æ skerry_top_8_15
+  Ç skerry_top_9_15
+  È skerry_top_10_15
+  É skerry_top_11_15
+  Ê skerry_top_12_15
+  Ë skerry_top_13_15
+  Ì skerry_top_14_15
+  Í skerry_top_15_15
+  Î skerry_top_16_15
+  Ï skerry_top_20_15
+  Ð skerry_top_1_16
+  Ñ skerry_top_3_16
+  Ò skerry_top_4_16
+  Ó skerry_top_5_16
+  Ô skerry_top_6_16
+  Õ skerry_top_7_16
+  Ö skerry_top_8_16
+  × skerry_top_9_16
+  Ø skerry_top_10_16
+  Ù skerry_top_11_16
+  Ú skerry_top_12_16
+  Û skerry_top_13_16
+  Ü skerry_top_14_16
+  Ý skerry_top_15_16
+  Α skerry_top_16_16
+  Β skerry_top_17_16
+  Γ skerry_top_18_16
+  Δ skerry_top_20_16
+  Ε skerry_top_1_17
+  Ζ skerry_top_5_17
+  Η skerry_top_6_17
+  Θ skerry_top_7_17
+  Ι skerry_top_8_17
+  Κ skerry_top_9_17
+  Λ skerry_top_10_17
+  Μ skerry_top_11_17
+  Ν skerry_top_12_17
+  Ξ skerry_top_13_17
+  Ο skerry_top_14_17
+  Π skerry_top_15_17
+  Ρ skerry_top_16_17
+  Σ skerry_top_17_17
+  Τ skerry_top_18_17
+  Υ skerry_top_20_17
+  Φ skerry_top_1_18
+  Χ skerry_top_2_18
+  Ψ skerry_top_6_18
+  Ω skerry_top_7_18
+  α skerry_top_8_18
+  β skerry_top_9_18
+  γ skerry_top_10_18
+  δ skerry_top_11_18
+  ε skerry_top_12_18
+  ζ skerry_top_13_18
+  η skerry_top_14_18
+  θ skerry_top_15_18
+  ι skerry_top_20_18
+  κ skerry_top_1_19
+  λ skerry_top_2_19
+  μ skerry_top_19_19
+  ν skerry_top_20_19
+  ξ skerry_top_1_20
+  ο skerry_top_2_20
+  π skerry_top_3_20
+  ρ skerry_top_5_20
+  ς skerry_top_6_20
+  σ skerry_top_18_20
+  τ skerry_top_19_20
+  υ skerry_top_20_20
+  φ skerry_top_2_21
+  χ skerry_top_3_21
+  ψ skerry_top_4_21
+  ω skerry_top_5_21
+  一 skerry_top_6_21
+  丁 skerry_top_17_21
+  丂 skerry_top_18_21
+  七 skerry_top_19_21
+  丄 skerry_top_3_22
+  丅 skerry_top_4_22
+  丆 skerry_top_5_22
+  万 skerry_top_6_22
+  丈 skerry_top_15_22
+  三 skerry_top_16_22
+  上 skerry_top_17_22
+  下 skerry_top_18_22
+  丌 skerry_top_5_23
+  不 skerry_top_6_23
+  与 skerry_top_7_23
+  丏 skerry_top_8_23
+  丐 skerry_top_9_23
+  丑 skerry_top_10_23
+  丒 skerry_top_11_23
+  专 skerry_top_12_23
+  且 skerry_top_13_23
+  丕 skerry_top_14_23
+  世 skerry_top_15_23
+  丗 skerry_top_16_23
+  丘 skerry_top_7_24
+  丙 skerry_top_8_24
+  业 skerry_top_9_24
+  丛 skerry_top_10_24
+  东 skerry_top_11_24
+  丝 skerry_top_12_24
+  丞 skerry_top_13_24
+  丟 skerry_top_14_24
+  丠 skerry_top_9_25
+  両 skerry_top_10_25
+  丢 skerry_top_12_25
 map:
   ......................
   ......................
@@ -236,17 +254,17 @@ map:
   .JKLMxxNOPQRSTUxyVWXY.
   .Z¡¢xx£¤¥¦§¨©ª«¬yx®¯°.
   .±²yxx³´µ¶·¸¹º»¼yxy½¾.
-  .¿ÀÁÂyÃÄÅÆÇÈÉÊËÌxxxyÍ.
-  .ÎxÏÐxÑÒÓÔÕÖ×ØÙÚxÛÜxÝ.
-  .ΑxxxxxΒΓΔΕΖΗΘΙxxΚΛxΜ.
-  .ΝΞxyxxxyyxxyyyxyxxxΟ.
-  .ΠΡyyxxxxyxxxyxxxxyΣΤ.
-  .ΥΦΧxΨΩxxxxyyxxxxyαβγ.
-  ..δεζηθyxyxxyxxxxικλ..
-  ...μνξοyxyyyyyxπρςσ...
-  .....τυφχψω一丁丂七丄丅.....
-  .......丆万丈三上下丌不.......
-  .........与丏x丐.........
+  .¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎyxxÏ.
+  .ÐxÑÒÓÔÕÖ×ØÙÚÛÜÝΑΒΓyΔ.
+  .ΕxxxΖΗΘΙΚΛΜΝΞΟΠΡΣΤxΥ.
+  .ΦΧxxxΨΩαβγδεζηθxxxxι.
+  .κλxxyxxxyyxxyyyxyxμν.
+  .ξοπxρςxyyxxxxyxxxστυ.
+  ..φχψω一yxxxxyxxxx丁丂七..
+  ...丄丅丆万xyyxxxxy丈三上下...
+  .....丌不与丏丐丑丒专且丕世丗.....
+  .......丘丙业丛东丝丞丟.......
+  .........丠両y丢.........
 warps:
   10 25 skerry_3 11 12 down
   11 25 skerry_3 12 12 down
