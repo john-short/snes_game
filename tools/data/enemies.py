@@ -179,10 +179,10 @@ ENEMIES = [
     E('Mire Mother',  33, 'toad_boss:mire', (3.2, 1.0, 1.1, 1.0, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (1, 'Swallow'), (1, 'Regrow')], drop=('Leviathan Tine', 256)),
     # The Veil Lantern (Ch6 tier 2; either order with the Mire: the bots arrive L32-36)
-    E('Prism Wisp',   32, 'wisp:prism',   (0.8, 0.8, 0.9, 0.95, 1.2, 1.2), weak='dark', resist='light', ai=[(1, 'attack'), (2, 'Glare')], drop=('Oil Cask', 50)),
+    E('Prism Wisp',   31, 'wisp:prism',   (0.8, 0.8, 0.9, 0.85, 1.2, 1.2), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare')], drop=('Oil Cask', 50)),
     E('Glass Golem',  33, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 70)),
-    E('Mirror Knight', 33, 'knight:mirror', (1.2, 1.0, 1.1, 0.85, 1.0, 1.0), weak='dark', resist='light', ai=[(3, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
-    # boss: the Index Engine's master lens; its two Reflections take the blows meant for it
+    E('Mirror Knight', 32, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
+    # boss: the Index Engine's master lens; its Reflection takes the blows meant for it
     E('The Prime Lens', 34, 'crystal_boss:glass', (2.2, 0.8, 1.0, 0.7, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(2, 'Glare'), (1, 'Prism Ray'), (1, 'Lens Flare'), (1, 'attack')], drop=('Archivist Rod', 256)),
     E('Reflection',   32, 'wisp:prism',   (0.6, 0.7, 0.9, 1.0, 1.1, 1.1), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),

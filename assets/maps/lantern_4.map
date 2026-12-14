@@ -339,8 +339,8 @@ npcs:
 warps:
   13 29 lantern_3 16 11 down
   14 29 lantern_3 17 11 down
-  9 10 lantern_top 9 20 up
-  10 10 lantern_top 10 20 up
+  9 10 lantern_top 9 28 up
+  10 10 lantern_top 10 28 up
 signs:
   6 15 l6_mir_lantern_4_ma
   11 22 l6_mir_lantern_4_mb

@@ -36,6 +36,7 @@ script l6_veil_init
   if L6_ARRIVED -> siege
   setflag L6_ARRIVED
   setflag L6_SIEGE
+  call l6_siege_props
   fadein
   text "Veil from the sea road: the marble terraces, the blue slate roofs, the gilded dome. Half the roofs are holed. Smoke stands up from the Canal Street in a slow grey column."
   sfx cannon
@@ -48,6 +49,7 @@ script l6_veil_init
   text "Osk: They've known since the Skerry Light. Every lamp we light, they hear it."
   goto done
 siege:
+  call l6_siege_props
   sfx cannon
   shake 8
   goto done
@@ -55,6 +57,14 @@ after:
   if L6_FRIGATE -> done
   call l6_frigate
 done:
+  ret
+
+# street fires and a fallen chimney while the frigate shells the town (actors 13-15;
+# the gate scene uses 12, the frigate scene re-uses 12-14 once the siege is over)
+script l6_siege_props
+  spawn 13 fire 14 29 down
+  spawn 14 rubble 20 26 down
+  spawn 15 fire 35 30 down
   ret
 
 script l6_gate
@@ -225,6 +235,7 @@ script l6_f4_init
   call l6_sync_lantern_4
   if L6_F4 -> done
   setflag L6_F4
+  fadein
   text "The top floor under the lantern room. The oculus is directly overhead here, and the dome's light comes straight down onto a prism that throws it both ways along the floor."
   text "Four crystals, four corners. Pell turns slowly round in the middle of the room, counting under his breath."
   text "Pell: Four at once. One beam, three prisms, four mirrors. It's a proof. It's a beautiful proof."
@@ -235,9 +246,11 @@ done:
 # The lantern room: the Prime Lens
 # ===========================================================================
 script l6_top_init
-  if VEIL_LIT -> done
+  if VEIL_LIT -> lit
   fadein
-done:
+  end
+lit:
+  call tw_lantern_top_lens1
   end
 
 script l6_top
@@ -263,7 +276,7 @@ done:
 
 script l6_relight
   setflag L6_SOLENNE_UP
-  spawn 12 solenne 9 20 up
+  spawn 12 solenne 9 28 up
   move 12 up2
   text "Solenne comes up the last of the stair, out of breath, with a leather case of tools under her arm."
   text "Solenne: The shelling's stopped. They've put boats down. Whatever you're going to do, do it before they reach the square."
@@ -275,6 +288,7 @@ script l6_relight
   music relit
   text "They lift the flame together. The shard takes the light and throws it into the lens, and the lens throws it out over Veil and the dry sea, and the Veil Lantern burns."
   setflag VEIL_LIT
+  call tw_lantern_top_lens1
   text "All down the dome, through the oculus and the mirrors and the prisms, the light runs floor by floor, and every crystal in the building burns white."
   text "Again something goes out of Mira along the beam. Pell gets an arm under hers, awkwardly, with his elbow in the wrong place. It works anyway."
   music keeper

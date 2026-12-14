@@ -330,6 +330,26 @@ def extra_sheets():
         "................",
     ] + ["................"] * 10, chars.SLOT)
     sheets.append(('lampglow', 0, [lamp] * 9))
+    # a street fire (palette 0, gold): the Veil under the frigate's guns (Ch6 siege)
+    fire = Canvas.from_text([
+        "................",
+        "................",
+        ".......a........",
+        "......aA........",
+        "......aAa...a...",
+        "...a.aAwAa..aa..",
+        "...aaAwwAa.aAa..",
+        "..aAAwwwwAaaAa..",
+        "..aAwwwwwwAAAa..",
+        "..aAwwwwwwwwAa..",
+        "...aAwwwwwwAa...",
+        "...aAAwwwwAAa...",
+        "....aAAwwAAa....",
+        "..oooaAAAAaooo..",
+        ".oooooooooooooo.",
+        "..oo.oo..oo.oo..",
+    ] + ["................"] * 8, chars.SLOT)
+    sheets.append(('fire', 0, [fire] * 9))
     sheets.append(('lampglow_blue', 7, [lamp] * 9))
     # stacked cargo crates (palette 1 browns): block a trapdoor until moved
     def crates():
@@ -346,6 +366,18 @@ def extra_sheets():
         return c
     cr = crates()
     sheets.append(('crates', 1, [cr] * 9))
+    # a fallen chimney and charred beams across the street (palette 1)
+    def rubble():
+        c = Canvas(16, 24)
+        c.ellipse(8, 20, 7, 3, BDD)
+        for (x, y, r) in ((4, 18, 3), (10, 19, 3), (7, 16, 3), (12, 16, 2), (3, 21, 2)):
+            c.ellipse(x, y, r, r - 0.6, BD)
+            c.set(x - 1, y - 1, WH)
+        c.line(1, 13, 14, 19, WDD); c.line(1, 14, 14, 20, WDD)      # a burnt beam across the heap
+        c.line(3, 21, 13, 11, WD); c.line(4, 21, 14, 11, WDD)
+        c.outline(O)
+        return c
+    sheets.append(('rubble', 1, [rubble()] * 9))
 
     # the Hermit King asleep under its hoard: a mound of shells, a bottle and
     # a lantern, with two eyestalks peeking out (palette 1)
