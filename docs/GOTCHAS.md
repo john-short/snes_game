@@ -63,6 +63,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 - Maps grew past `$B7` into the script bank once ("overlapping output at B88000"). Scripts now start after the
   last map bank (mapc writes build/maps/last_bank, so build.py runs mapc before scriptc) and must end by `$BF`.
+- Dialogue strings are compressed: never read `Str_n` bytes directly (in asm or in an emulator script). Use
+  `TextGetc` in asm and `scriptc.decompress(rules, data)` in Python; the pair dictionary changes with every text edit.
+  `text_ops.json` word counts come from the uncompressed text, so reading time is unaffected.
 - tools/maps/reach.py exits non-zero, so a reach problem stops build.py before the assembler: the ROM in build/
   is then the old one. Read the whole build log, not just the tail.
 - Painted rooms with alternate states (`alts`) keep their copytile sources in hidden rows: rows above
@@ -342,8 +345,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   only ever inlined by `call`.
 - **A beam set may hold at most two spans per 2-px row** (HDMA ch3 has two windows). ch6_lantern checks every mirror
   state; three beams crossing one row need a block cell to cut one short.
-- **Text banks are nearly full** (Dec 14: `$B9-$BF`, `$89`, `$FF` full, now spilling into `$FE`). New chapters need DTE
-  compression or new spill banks.
 - **The map flags byte is full.** Flags 1-128 sit in header byte +5; `storm` 256 and any newer flag go in the high flags byte at +31 (mapc writes `fl >> 8`, map.asm ORs it into the high byte of `map_flags`). Test such flags in 16-bit A (`and #256`); an 8-bit `bpl`/`bit` only sees bits 0-7 (fog 128 uses that).
 - **Painted-room alternate cells must sit above (lowest row the player can stand on) - 7.** ch6.room_map uses the
   first plain-floor row; in the Mire the floor near the stair is peat (not plain), so ch6_mire.room_map takes the

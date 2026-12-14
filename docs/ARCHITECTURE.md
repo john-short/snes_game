@@ -24,7 +24,7 @@
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
-| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`) and continues in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`) past `$BF`; `$FE` is the last free bank |
+| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`), unused since compression |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
 | `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
@@ -211,6 +211,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - Event-script VM (field/script.asm): bytecode with a jump table `ScrOps`. Scripts run to completion
   while the field keeps animating (`ScriptFrame`). Ops are listed in TOOLCHAIN.md under scriptc.
 - Dialogue: a VWF canvas in a BG3 window with 3 lines per box, an optional gold speaker name, and a bobbing continue arrow.
+  `TextShow` reads characters only through `TextGetc`, which expands the compressed strings (FORMATS.md); any new
+  reader of dialogue text must do the same.
 
 ## Battle (bank $82)
 - Mode 1: backdrop on BG2 (palettes 5-7, BG tiles 1-639, all 28 rows so it fills 224 lines; lines 160-223 sit behind

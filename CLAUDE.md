@@ -12,6 +12,7 @@ Quick facts:
 - Build: `python3 tools/build.py` writes `build/lantern.sfc` (LoROM FastROM 4 MB, 8 KB SRAM).
 - Test: `python3 -m pytest -q`, then `python3 tools/emu/play_ch1.py`, `play_ch2.py`, `play_ch3.py`, `play_ch4.py`, `play_ch5.py`, `play_ch6.py`, `play_ch6_lantern.py` (exit 0 = that chapter completable; each chains from the previous one's saved state).
 - Current state and known weaknesses: [docs/STATUS.md](docs/STATUS.md). Story and design: [docs/DESIGN.md](docs/DESIGN.md).
+- Dialogue strings are pair-compressed by scriptc and expanded by `TextGetc` (docs/FORMATS.md "Event script bytecode"); never read `Str_n` bytes raw.
 - Branch `dev` is the working branch; PRs go from `dev` to `main` at milestones.
 
 Rules:
