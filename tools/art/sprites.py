@@ -63,6 +63,15 @@ PALETTES = [
     chars.palette('#e4b494', '#3a2a20', '#2a3466', '#d8d4c8', '#26242e', boots='#121016'),
     # 21 the fort's watch hounds: black coat, grey muzzle, red collar with a brass tag, amber eyes
     chars.palette('#5a5650', '#2a2830', '#a02a20', '#2a2830', '#d8b048', boots='#0c0a0e', eyes='#e8a020'),
+    # --- Chapter 8: the Deep Clock (docs/CH8_ENDING.md) ---
+    # 22 Orla, the first keeper, as the memories show her: pale gold, a coat of a cut nobody wears now
+    chars.palette('#f8e4c4', '#f0d488', '#e0cc94', '#8c7448', '#fff8e0', boots='#6c5438', eyes='#4c3c2c'),
+    # 23 Clockwrights: hooded brown robes; the memory keeps no faces (skin and eyes one shadow)
+    chars.palette('#4c3828', '#2c2018', '#5c4430', '#3a2a1e', '#c09048', boots='#1c140e', eyes='#4c3828'),
+    # 24 Hollow Keepers: an old long keeper's coat, empty; a thin grey light where the face was
+    chars.palette('#b4c0cc', '#3c4250', '#34405c', '#262c3c', '#8c98a8', boots='#181c24', eyes='#d8e0e8'),
+    # 25 Liss Tolle: Mira's auburn, the Rime Light's navy keeper's coat, a tin pin
+    chars.palette('#f4cca4', '#a8442c', '#28406c', '#3a3a44', '#c8ccd4', boots='#2a1c18'),
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -100,6 +109,11 @@ SHEETS = [
     ('vash', 10, dict(hair='bald', body='broad', extras=('beard', 'coat', 'epaulettes'))),   # Commodore Vash (Ch5)
     ('varrin', 1, dict(hair='short', head='wolf')),                                   # Hask townsfolk (Ch6)
     ('varrin_elder', 1, dict(hair='short', body='stooped', head='wolf', extras=('cane',))),   # Hask elders (Ch6)
+    # Chapter 8: the Deep Clock
+    ('orla', 22, dict(hair='long', extras=('coat',))),                 # the first keeper (Hall memories)
+    ('robed', 23, dict(hair='hood', dress=True)),                      # the Clockwrights (memory)
+    ('hollow', 24, dict(hair='hood', extras=('coat',))),               # a Hollow Keeper: an empty coat
+    ('liss', 25, dict(hair='long', extras=('coat', 'buttons'))),       # Liss Tolle (the Rime memory)
 ]
 
 FRAMES_PER_SHEET = 9
@@ -453,6 +467,22 @@ def extra_sheets():
               crab(0, 'back'), crab(1, 'back'), crab(0, 'back'),
               crab(0, 'side'), crab(1, 'side'), crab(0, 'side')]
     sheets.append(('crab', 12, frames))
+
+    # the Deep Clock's pendulum bob riding its rod (palette 0 gold): a brass
+    # ball with a rod going up out of the frame; frames rock the shine
+    def bob(k):
+        c = Canvas(16, 24)
+        c.rect(7, 0, 2, 10, 14)                      # the rod
+        c.set(7, 0, 13)
+        c.ellipse(8, 15, 7, 7, 14)
+        c.ellipse(8, 15, 6, 6, 13)
+        c.ellipse(8 - (1 if k else 0), 13, 3, 3, 12)
+        c.set(5 + k, 11, 12)
+        c.hline(3, 20, 10, 14)
+        c.outline(1)
+        return c
+    b0, b1 = bob(0), bob(1)
+    sheets.append(('bob', 0, [b0, b1, b0, b0, b1, b0, b0, b1, b0]))
     return sheets
 
 

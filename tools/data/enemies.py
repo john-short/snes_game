@@ -215,13 +215,16 @@ ENEMIES = [
     E('Admiral Corvane', 33, 'admiral_boss:navy', (11.0, 1.3, 1.3, 1.3, 1.3, 1.2), boss=True, xp=6, gold=6,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Corvane Arms', 256)),
 
-    # ---- chapter 8: the Deep Clock (lv 32-40) ----
-    E('Gear Sentinel', 34, 'golem:gear',  (1.7, 1.3, 1.6, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40)),
-    E('Clock Wisp',   34, 'wisp:clock',   (1.0, 0.9, 1.1, 1.5, 1.5, 1.5), weak='light', resist='dark', ai=[(1, 'attack'), (2, 'Tick'), (1, 'Dirge')], drop=('Oil Cask', 70)),
-    E('Pendulum',     35, 'pendulum:brass', (1.4, 1.4, 1.4, 0.8, 1.0, 0.8), weak='storm', ai=[(2, 'attack'), (2, 'Pendulum')], drop=('Tide Draught', 40)),
-    E('Hollow Keeper', 36, 'robed:hollow', (1.4, 1.2, 1.2, 1.4, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Abyss Gaze')], drop=('Starwater', 15)),
-    E('Light Eater',  37, 'slime:void',   (1.6, 1.2, 1.1, 1.4, 1.4, 0.9), weak='light', resist='dark water', ai=[(2, 'attack'), (2, 'Starve Light')], drop=('Tide Draught', 50)),
-    E('The Warden',   40, 'warden_boss:clock', (14.0, 1.3, 1.4, 1.5, 1.5, 1.2), weak='light', resist='dark', boss=True, xp=0, gold=0,
+    # ---- chapter 8: the Deep Clock (lv 41-45; docs/CH8_ENDING.md 8). The party arrives ~L41 ----
+    E('Gear Sentinel', 41, 'golem:gear',  (1.7, 1.3, 1.6, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40), xp=0.55),
+    E('Clock Wisp',   41, 'wisp:clock',   (1.0, 0.9, 1.1, 1.5, 1.5, 1.5), weak='light', resist='dark', ai=[(1, 'attack'), (2, 'Tick'), (1, 'Dirge')], drop=('Oil Cask', 70), xp=0.55),
+    E('Pendulum',     42, 'pendulum:brass', (1.4, 1.4, 1.4, 0.8, 1.0, 0.8), weak='storm', ai=[(2, 'attack'), (2, 'Pendulum')], drop=('Tide Draught', 40), xp=0.55),
+    E('Hollow Keeper', 42, 'robed:hollow', (1.4, 1.2, 1.2, 1.4, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Abyss Gaze')], drop=('Starwater', 15), xp=0.55),
+    E('Light Eater',  43, 'slime:void',   (1.6, 1.2, 1.1, 1.4, 1.4, 0.9), weak='light', resist='dark water', ai=[(2, 'attack'), (2, 'Starve Light')], drop=('Tide Draught', 50), xp=0.55),
+    # the governor at the foot of the pendulum shaft (boss; storm fouls it)
+    E('The Regulator', 43, 'engine_boss:governor', (4.2, 1.2, 1.3, 1.1, 1.2, 0.9), weak='storm', resist='dark', boss=True, xp=4, gold=4,
+      ai=[(2, 'attack'), (1, 'Pendulum'), (1, 'Crush')], ai2=[(2, 'Pendulum'), (1, 'Tick'), (1, 'Rewind'), (1, 'Crush')], drop=('Starwater', 256)),
+    E('The Warden',   45, 'warden_boss:clock', (6.0, 1.3, 1.4, 1.5, 1.5, 1.2), weak='light', resist='dark', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(1, 'Starve Light'), (1, 'Last Light'), (1, 'Rewind'), (1, 'Abyss Gaze')]),
 ]
 
@@ -404,6 +407,12 @@ FORMATIONS = [
     F('clock3', ['Pendulum', 'Pendulum']),
     F('clock4', ['Hollow Keeper', 'Light Eater']),
     F('clock5', ['Light Eater', 'Gear Sentinel', 'Clock Wisp']),
+    F('clock6', ['Hollow Keeper', 'Hollow Keeper']),
+    F('clock_hollow', ['Hollow Keeper']),                     # the first one, on the gears (scripted)
+    F('regulator', ['The Regulator'], boss=True, song='tower_boss'),
+    F('clock_solo1', ['Clock Wisp']),                         # the light wells: one hero alone
+    F('clock_solo2', ['Gear Sentinel']),
+    F('clock_solo3', ['Hollow Keeper']),
     F('warden', ['The Warden'], boss=True),
 ]
 
@@ -446,7 +455,9 @@ ENCOUNTER_GROUPS = {
     'mire':      ('mire', ['mire1', 'mire2', 'mire3', 'mire4']),
     'glass':     ('lantern', ['glass1', 'glass2', 'glass3', 'glass4']),
     'seabed':    ('seabed', ['gate1', 'gate2', 'gate3', 'gate4']),
-    'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5']),
+    'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),
+    'clock_solo': ('clock', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone
+    'clock_quiet': ('clock', []),               # Hall, wells, crown, heart: scripted fights only
     'gallow_quiet': ('gallow', []),            # Port Gallow: scripted fights only
     'veil_quiet': ('veil', []),                # Veil streets and canals: scripted fights only
 }

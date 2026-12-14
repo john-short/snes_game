@@ -354,6 +354,26 @@ that reviewers should look at. It is a work in progress, not a final report.
   sliding ice from the plan are not built; Hannah Rook's walk to the tower ("I'll tell you about her on the way") is
   only promised; Interlude B's fight path (no crew list) is not bot-tested; the frozen sea round the isle reads as water.
 
+## Chapter 8: the Deep Clock (first pass, building; docs/CH8_ENDING.md)
+- **Rooms** (tools/art/ts_clock.py, seven tilesets `clock_esc/gear/pend/hall/well/top/face`; maps tools/maps/ch8.py,
+  script assets/scripts/ch8.evt, ~7,000 words): the escapement (three winders: each turn swings the escapement one
+  beat, the sun doors and the moon doors take turns; alts `tick`/`tock`), the gears (three gears over a pit, one
+  winder, two pawls; alts `a_ns`..`c_ew`, `pa_*`, `pb_*`; flags `GR_A/B/C` = that spoke lies E-W; the worked
+  solution needs both pawls and two walks back), the pendulum shaft (bob ledges: `bob` NPCs with `pace_h+watch`,
+  the Regulator), the Hall of Keepers (memories in order with `tint warm`: Orla, Tobiah, Liss, Hob and verse 1, then
+  the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
+  fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
+  (shrine, last talk), the heart (Orla in the chair, `battle warden`).
+- **Encounters** (enemies.py): Ch8 block re-levelled to L41-45 (Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper
+  42; Light Eater 43; xp 0.55), the Regulator (L43 boss, `engine_boss:governor`, weak storm, song tower_boss), the
+  Warden L45 (HP x6, first pass). Groups `clock` (+clock6), `clock_solo`, `clock_quiet`.
+- **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 22-25), bob (a prop).
+- Test: tools/emu/play_ch8.py (standalone until Chapter 7's way down exists: New Game, the party set to L41 with
+  tier-6 gear, warp to the escapement; reads collision live from WRAM so copytiled doors and spokes are seen).
+- Open: needs Chapter 7's LZSS tile packing to fit (the seven tilesets are ~75 KB); the warp from gate_mouth (Ch7 M2);
+  songs (clock, warden: engine/keeper/camp stand in); enemy and boss art is the old procedural set; the Warden's
+  three phases and the Sing command; the ending, epilogue, credits and clear save (drafts/ending.evt, credits.txt).
+
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at
   the Skerry or Gale landing with both tier 1 towers lit (`a6_board_*` wrap the sail scripts): Osk reads the tide

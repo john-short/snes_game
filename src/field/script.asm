@@ -87,6 +87,7 @@ ScrOps:
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
  .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow, OpRise, OpIfWet, OpRelight
+ .dw OpTint                     ; Chapter 8
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -1073,6 +1074,38 @@ OpRecalc:              ; re-evaluate NPC visibility conditions
  rts
 OpFlash:
  jsl ScreenFlash
+ clc
+ rts
+;
+; tint warm|off (Chapter 8, the Hall of Keepers' memories): warm = everything
+; but the text layer half-added to a parchment brown (c / 2 + fixed / 2, the
+; night tint's trick with a warm colour), so a memory reads like an old page;
+; off = re-apply the map's own light (LightRestore).
+TINT_R = 26
+TINT_G = 19
+TINT_B = 11
+OpTint:
+ jsr ScrFetch
+ and #$00FF
+ bne +
+ jsl LightRestore
+ clc
+ rts
++
+ A8
+ lda hdmaen_shadow       ; no fog/water ch2 or beam ch3 tables under a memory
+ and #$F3
+ sta hdmaen_shadow
+ stz cgwsel_shadow
+ lda #$73                ; half add: BG1 BG2 OBJ backdrop (not the text layer)
+ sta cgadsub_shadow
+ lda #$20 | TINT_R
+ sta coldata_shadow
+ lda #$40 | TINT_G
+ sta coldata2_shadow
+ lda #$80 | TINT_B
+ sta coldata3_shadow
+ A16
  clc
  rts
 OpRelight:             ; re-apply the map's light (a mirror turned: light.asm picks the beam state again)

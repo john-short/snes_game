@@ -1,0 +1,1030 @@
+# Chapter 8: the Deep Clock (docs/CH8_ENDING.md). Maps: tools/maps/ch8.py,
+# rooms painted by tools/art/ts_clock.py. Prefixes: c8_ (escapement, gears),
+# p8_ (pendulum shaft), k8_ (Hall of Keepers), w8_ (light wells), n8_ (crown),
+# h8_ (heart). The ending and epilogue (e8_) are still drafts:
+# assets/scripts/drafts/ending.evt.
+#
+# One night: through the Gate at dusk (end of Ch7), the Warden at midnight.
+# tw_<room>_<alt> scripts come from the room alternates (build/scripts/gen_ch8.evt).
+#
+# Flags: C8_ARRIVED, CL_TOCK, CL_ESC_DONE, GR_A, GR_B, GR_C (set = that gear's
+# spoke lies E-W), GR_PA, GR_PB (pawls dropped), GR_SEEN, GR_HOLLOW, PD_SEEN,
+# REGULATOR_BEATEN, K8_SEEN, K8_ORLA, K8_TOBIAH, K8_LISS, K8_HOB, K8_PLINTH,
+# VERSE1, W8_SEEN, W8_ON, W8_GO_OSK/PELL/TAM/MIRA, WL_OSK/PELL/TAM/MIRA,
+# WF_N/E/S/W, CL_LIFT, CL_CROWN, H8_SEEN, WARDEN_BEATEN.
+
+# ===========================================================================
+# The escapement: the way in, the kept lamp, the winders
+# ===========================================================================
+script c8_esc_init
+  ifnot CL_TOCK -> tick
+  call tw_clock_escapement_tock
+  goto doors
+tick:
+  call tw_clock_escapement_tick
+doors:
+  if C8_ARRIVED -> done
+  setflag C8_ARRIVED
+  music none
+  fadein
+  wait 30
+  text "The stair from the Gate goes down a long way, and then it stops being a stair and becomes a floor, and the floor is brass."
+  text "A hall, larger than the abbey's nave, and all of it machine. Wheels the height of houses stand edge-on in the dark. Shafts as thick as masts run off into the walls. Everything is green with age and nothing is moving."
+  text "There is no sound at all. Not water. Not wind. Not the sea, for the first time in Mira's life."
+  wait 60
+  sfx thud
+  shake 4
+  text "Then, from somewhere very deep: one tick. Slow and heavy, like a door closing a mile away."
+  text "They wait for the next one. It doesn't come."
+  music engine
+  text "Pell: It's stopped. The Deep Clock's stopped."
+  text "Osk: Then why did it tick?"
+  text "Pell: ...Nearly stopped. A stopped clock doesn't do anything. This one's still trying. Every little while it gets enough to move one tooth, and it moves it."
+  text "Tamsin: Like a man counting his last coins."
+  text "Pell: Like a heart, Tamsin. I was going to say a heart."
+  text "Mira: There's a light down there. At the bottom of the stair."
+done:
+  end
+
+# the shrine: a lamp somebody has kept burning at the foot of the stair
+script c8_shrine
+  if CL_ESC_DONE -> plain
+  text "A keeper's lamp in an iron niche at the foot of the stair, burning on a long wick. The brass round it is polished bright, the only bright thing in the hall."
+  text "Somebody trims this. Somebody has been trimming it, every day, for a very long time."
+  text "Mira: It's left for the next keeper. The way you leave a lamp at the bottom of the stair, so whoever comes up after doesn't climb in the dark."
+  text "Tamsin: Left by whom? There's no one down here. There can't have been anyone down here for..."
+  text "Mira: Somebody's still keeping it, Tamsin."
+  setflag CL_ESC_DONE
+plain:
+  heal
+  sfx heal
+  text "The small flame warms the hands and the heart."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+script c8_plate
+  text "A brass plate on the first winder, the letters cut deep and filled with black wax."
+  text "TICK. TOCK. EACH TURN MOVES THEM ALL."
+  text "Pell: Clockwright. The old letters, the Codex hand. Each turn of the crank moves the escapement one beat, and every door in the hall is hung on the escapement. One opens, the next one shuts."
+  text "Osk: So we wind the clock by hand."
+  text "Pell: So we wind the clock by hand. One tooth at a time. The way it's been winding itself."
+  end
+
+# every winder does the same thing: one beat of the escapement
+script c8_winder
+  ask "Turn the winder?"
+  choice -> no
+  sfx chain
+  shake 4
+  ifnot CL_TOCK -> totock
+  clrflag CL_TOCK
+  call tw_clock_escapement_tick
+  text "Tick. Somewhere overhead a pallet the size of a rowing boat rocks one way. The doors marked with a sun slide open; the ones marked with a moon slam shut."
+  end
+totock:
+  setflag CL_TOCK
+  call tw_clock_escapement_tock
+  text "Tock. The great pallet rocks back. The moon doors open; the sun doors shut."
+no:
+  end
+
+script c8_tickdoor
+  text "A brass shutter with a sun cut into it, hung on a rod that runs up into the dark."
+  end
+
+script c8_tockdoor
+  text "A brass shutter with a moon cut into it, hung on the other arm of the same rod."
+  end
+
+script c8_mural
+  text "A frieze runs the length of the hall above the doors, cut in brass: five towers on five islands, their beams drawn as straight lines, all running down through the sea to a wheel at the bottom."
+  text "At the hub of the wheel, very small, a figure with a lamp."
+  text "Mira: The lighting rule. The five towers wind the Clock, and every keeper's lamp carries their light down to it."
+  text "Pell: The Warden. 'A mind of brass and light', the Codex said. I always pictured gears. That isn't gears. That's a person holding a lamp."
+  end
+
+# ===========================================================================
+# The gears: three gears over a pit, one winder, two pawls.
+# A and C turn with the sun, B against it; a quarter turn swings each spoke
+# between N-S and E-W, so A and B always lie opposite unless a pawl holds one.
+# Solution: wind; cross A; drop pawl A; back; wind; cross A, B; drop pawl B;
+# back; wind; cross all three.
+# ===========================================================================
+script c8_gears_init
+  ifnot GR_SEEN -> first
+  call c8_gears_apply
+  ifnot GR_PA -> pa
+  call tw_clock_gears_pa_down
+pa:
+  ifnot GR_PB -> done
+  call tw_clock_gears_pb_down
+  goto done
+first:
+  setflag GR_SEEN
+  setflag GR_B
+  call c8_gears_apply
+  fadein
+  text "A pit with no bottom that the lantern can find, and lying flat across it, like millstones on a threshing floor, three gears, each the size of Brindle harbour."
+  text "Each one has a single spoke across its face, wide as a road, and the spokes are the only way over."
+  text "Tamsin: None of them point the right way."
+  text "Pell: Of course they don't. It's a clock. Nothing in a clock points the right way for long."
+done:
+  end
+
+# gear flags -> tile alternates (each gear: its N-S or E-W picture)
+script c8_gears_apply
+  if GR_A -> aew
+  call tw_clock_gears_a_ns
+  goto b
+aew:
+  call tw_clock_gears_a_ew
+b:
+  if GR_B -> bew
+  call tw_clock_gears_b_ns
+  goto c
+bew:
+  call tw_clock_gears_b_ew
+c:
+  if GR_C -> cew
+  call tw_clock_gears_c_ns
+  ret
+cew:
+  call tw_clock_gears_c_ew
+  ret
+
+script c8_gwinder
+  ask "Turn the winder?"
+  choice -> no
+  sfx chain
+  shake 8
+  if GR_PA -> b
+  if GR_A -> a0
+  setflag GR_A
+  goto b
+a0:
+  clrflag GR_A
+b:
+  if GR_PB -> c
+  if GR_B -> b0
+  setflag GR_B
+  goto c
+b0:
+  clrflag GR_B
+c:
+  if GR_C -> c0
+  setflag GR_C
+  goto go
+c0:
+  clrflag GR_C
+go:
+  call c8_gears_apply
+  text "The great gears grind round a quarter turn together, slow as the tide, and the spokes swing across the pit with a sound like a ship's timbers."
+no:
+  end
+
+script c8_pawl_a
+  if GR_PA -> on
+  ask "Drop the pawl into the west gear's teeth?"
+  choice -> no
+  setflag GR_PA
+  sfx door
+  call tw_clock_gears_pa_down
+  text "The pawl drops into the teeth with a clank. The west gear is locked where it stands."
+no:
+  end
+on:
+  ask "Lift the pawl out of the west gear?"
+  choice -> no
+  clrflag GR_PA
+  sfx door
+  call tw_clock_gears_pa_up
+  text "The pawl swings up. The west gear will turn again."
+  end
+
+script c8_pawl_b
+  if GR_PB -> on
+  ask "Drop the pawl into the middle gear's teeth?"
+  choice -> no
+  setflag GR_PB
+  sfx door
+  call tw_clock_gears_pb_down
+  text "Clank. The middle gear is locked."
+no:
+  end
+on:
+  ask "Lift the pawl out of the middle gear?"
+  choice -> no
+  clrflag GR_PB
+  sfx door
+  call tw_clock_gears_pb_up
+  text "The pawl swings free."
+  end
+
+script c8_greset
+  ask "Pull the reset lever?"
+  choice -> no
+  clrflag GR_A
+  setflag GR_B
+  clrflag GR_C
+  clrflag GR_PA
+  clrflag GR_PB
+  sfx rumble
+  shake 12
+  call c8_gears_apply
+  call tw_clock_gears_pa_up
+  call tw_clock_gears_pb_up
+  text "Every pawl jumps out at once, and the three gears spin back to where they started with a long iron groan."
+no:
+  end
+
+script c8_gplate
+  text "A plate at the pit's edge: three circles, meshed. Arrows cut beside them. The two outer arrows run with the sun. The middle one runs against it."
+  text "Pell: The middle gear turns backwards. It has to, it's meshed with both of the others. One winder, and every turn moves all three."
+  text "Pell: So the west spoke and the middle spoke can never lie the same way at once. Not by winding. Not unless something holds one of them still."
+  text "Osk: The levers out on the islands. With the teeth on."
+  text "Pell: Pawls. Drop one and its gear stays put while the rest go round. Turn the ones we want, hold the ones we've got."
+  text "Osk: You could just say 'one at a time'."
+  text "Pell: I could. It wouldn't be as accurate."
+  end
+
+script c8_inscription
+  text "Round the hub of the middle gear, in letters as tall as Mira, worn smooth by nothing at all:"
+  text "WOUND BY LIGHT. KEPT BY A KEEPER."
+  text "Pell: 'Kept by a keeper.' Not 'kept by a Warden'. The Codex said Warden every time."
+  text "Mira: Maybe somebody changed the word after."
+  end
+
+script c8_archdoor
+  text "An arch in the pit wall, and behind it a door of plain brass with no handle, no keyhole and no seam. Cut over it: FOR THE MAKERS."
+  text "Pell: The Clockwrights' own door. ...Locked from the inside, by people who've been gone a thousand years."
+  end
+
+# the first Hollow Keeper (trigger on island AB, once)
+script c8_hollow
+  if GR_HOLLOW -> done
+  setflag GR_HOLLOW
+  spawn 10 hollow 15 17 left
+  text "Out of the dark on the far side of the island, something walks into the lantern light."
+  text "A keeper's coat. An old one, longer than any Mira has seen, with a hood. It walks like a keeper on a stair at night, careful, one hand out for a rail that isn't there."
+  text "There is nobody in it. Where the face should be, the hood is full of a thin grey light, like a lamp seen through fog."
+  text "Osk: Mira. Back."
+  text "Mira: It's a keeper. It's... it was a keeper."
+  text "The empty coat turns toward her lantern, and holds out both its sleeves, the way you'd hold out your hands to a fire."
+  battle clock_hollow
+  hide 10
+  text "The coat falls in a heap on the brass. Out of it, slowly, a small light rises, like a spark going up a chimney, and goes up into the dark until they can't see it."
+  text "Voice: ...Is it morning? Tell her it's morning."
+  text "Then nothing. The coat is only a coat."
+  text "Tamsin: Who's 'her'?"
+  text "Nobody answers."
+done:
+  end
+
+# ===========================================================================
+# The pendulum shaft and the Regulator
+# ===========================================================================
+script p8_init
+  if PD_SEEN -> done
+  setflag PD_SEEN
+  fadein
+  text "A shaft, straight down, and narrow ledges going down it in zigzags. Blue-green light runs in glass pipes along the walls."
+  text "Across each ledge swings a pendulum, a ball of brass as big as a cottage on a rod that goes up out of sight. The air moves when it passes."
+  text "Tamsin: It's moving. Something down here is actually moving."
+  text "Pell: That's what's been ticking. It swings once every age or so, and the clock gets one tooth."
+  text "Osk: It's swinging a good deal faster than once an age."
+  text "Pell: We wound it. Up there. Every turn we gave the winders went into it."
+  text "Osk: Oh, good. We did that."
+  text "Mira: The alcoves in the wall. Wait in one till it's gone past, then run."
+done:
+  end
+
+script p8_shrine
+  text "Another kept lamp, in a niche in the shaft wall. The brass is polished. The wick is trimmed."
+  heal
+  sfx heal
+  text "The small flame warms the hands and the heart."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+# a bob catches the party on its ledge (a sight cone, like the fort's watch)
+script p8_bob
+  sfx thud
+  text "The pendulum sweeps the ledge, and something rides down on it."
+  battle clock3
+  end
+
+script p8_regulator
+  if REGULATOR_BEATEN -> done
+  text "The bottom of the shaft. A great brass spindle comes down through the roof, and round it, on hinged arms, two heavy brass balls hang slack."
+  text "Pell: A governor. A regulator. It's what stops a clock running away with itself. If it goes too fast the balls fly out and it brakes."
+  text "Tamsin: It's been braking for a hundred years, then."
+  sfx rumble
+  shake 12
+  text "The spindle begins to turn. The balls lift on their arms, and swing out, and out, faster, until they're a blur of brass round it. The way west slams shut."
+  text "Pell: And now it thinks we're what's running too fast!"
+  text "(Tip: the Regulator is a machine of spinning brass. Storm fouls it.)"
+  battle regulator
+  setflag REGULATOR_BEATEN
+  music engine
+  text "The governor shudders, and the balls drop, and the spindle runs down with a long falling whine and stops."
+  text "The way west grinds open. Past it, a hall, and statues, and small flames, a long double row of them going away into the dark."
+done:
+  end
+
+# ===========================================================================
+# The Hall of Keepers (no fights; memories in order; then the empty plinth)
+# ===========================================================================
+script k8_init
+  ifnot K8_PLINTH -> shut
+  call tw_clock_keepers_open
+shut:
+  if K8_SEEN -> done
+  setflag K8_SEEN
+  fadein
+  text "The Hall of Keepers."
+  text "Statues on plinths, in two long rows, as far as the light goes. Men and women in keepers' coats of every cut there has ever been. Some hold lamps. Some hold logbooks. One holds a baby."
+  text "In front of each one a little flame burns in a brass cup, trimmed and steady."
+  text "Mira reads the nearest plinth, and the next, and the next."
+  text "Mira: They're keepers. Every one. Gale Rock, Skerry, Mire, the Lantern... there's a keeper of the little light at Gallow. Every keeper there's ever been."
+  text "Pell: Every one? There'd be thousands."
+  text "Mira: There are thousands."
+  text "At the head of the hall, before all the others, the largest statue: a young woman with a lamp held high. Her plinth has no name on it. Only THE FIRST."
+done:
+  end
+
+script k8_orla
+  if K8_ORLA -> again
+  setflag K8_ORLA
+  text "The first statue. A young woman, chin up, a lamp held high in one hand. Her coat is a cut nobody has worn for a thousand years. She looks as if she's about to laugh."
+  text "Mira puts out her hand to the little flame at her feet, and the flame leans toward it, and the hall goes warm and brown at the edges, like an old page."
+  tint warm
+  spawn 11 orla 8 15 right
+  spawn 12 robed 11 14 left
+  spawn 13 robed 12 15 left
+  spawn 14 robed 11 16 left
+  wait 30
+  text "Three robed figures stand in a half-ring, their hoods down over faces that the memory doesn't keep. The young woman stands in front of them with her lamp."
+  text "Clockwright: It is finished, Orla. The Clock turns. The five towers wind it, and it keeps the tides. It wants only one more thing, and that is a keeper at its heart."
+  text "Orla: I know. I've been listening outside your door for a month. Choose me."
+  text "Clockwright: You're very young."
+  text "Orla: I'm the best keeper on the sea. Ask anyone. Ask the lamp."
+  text "Clockwright: Listen to me first. One keeper can't keep a light forever. No one can. Every long winter, someone must come down the stair and sit one night in your chair, and give the Clock a night of their own light, so that you can rest."
+  text "Clockwright: That is the rite. Write it on the towers. Teach it to the keepers. If no one comes..."
+  text "Orla: Then I'll keep it."
+  text "Orla: I won't need a night. I won't need resting. Set me in the Clock and I'll keep it, all of it, and you'll never need another keeper as long as the sea is wet."
+  text "The robed figures look at one another."
+  text "Clockwright: That's not how a light works, child."
+  text "Orla: Then I'll be the first one it works for."
+  text "She laughs. It's a good laugh."
+  hide 11
+  hide 12
+  hide 13
+  hide 14
+  tint off
+  wait 20
+  text "The hall goes grey again. The statue is only a statue, with its lamp held up."
+  text "Pell: Orla. The first keeper. The Clockwrights put a person in the Clock and wrote her down as a machine."
+  text "Osk: 'I'll keep all of it.' I've heard that before. Off Sallow, with her baskets. Off Corvane, counting his stars."
+  text "Mira: Off me. At the Rime."
+  end
+again:
+  text "THE FIRST. A young woman with a lamp held high, about to laugh."
+  end
+
+script k8_tobiah
+  ifnot K8_ORLA -> notyet
+  if K8_TOBIAH -> again
+  setflag K8_TOBIAH
+  text "Far down the row, an old man in a keeper's coat sits on the plinth instead of standing on it, his elbows on his knees. TOBIAH WAKE. THE RIME LIGHT."
+  text "The flame leans to Mira's hand."
+  tint warm
+  spawn 11 elder 16 15 down
+  spawn 12 orla 17 15 left
+  wait 30
+  text "A chair in the middle of a great round floor. An old man is waking in it, slowly, the way you wake after a fever. Beside him stands a woman made of light, with her hand on the back of the chair."
+  text "It's the young woman from the first statue. She hasn't aged at all. She only looks tired."
+  text "Orla: Morning, Tobiah."
+  text "Tobiah: Is it? Down here? How would you know?"
+  text "Orla: The tide turned an hour ago. I felt it go. Thank you for the night. I slept. I'd forgotten what it was like."
+  text "Tobiah: You're welcome to it. I'll be three days getting over it, at my age."
+  text "Tobiah: Orla. I'd better tell you now. They're sealing the Gate behind me."
+  text "Orla: Who are?"
+  text "Tobiah: The Admiralty. The new one, with the ledgers. They've taken the five towers under their Lamp Act, and they've ruled the Brindle hole a drowning place. No more keepers going down it."
+  text "Tobiah: They think the last one drowned. The last one was me. I tried to tell them. They wrote it down very politely and sealed the door."
+  text "Orla: Then who comes next winter?"
+  text "Tobiah: ...I don't know, Orla. I don't know who comes next winter."
+  text "The woman of light is quiet for a while. Then she lifts her chin, the way she did in front of the Clockwrights."
+  text "Orla: Then I'll keep it alone. I always said I could."
+  hide 11
+  hide 12
+  tint off
+  wait 20
+  text "Pell: The year's cut small in the side of the plinth. A hundred and three years ago. 'A Warden unwound', the Codex said. Not the towers. Nobody came down to wind her."
+  text "Tamsin: The Lamp Act. Article Nine: hazards to navigation to be sealed. I copied it out a hundred times for my examinations. I never asked what the hazard was."
+  text "Tamsin: We did this. Before Corvane was born. And then he spent his life fighting the thing we made."
+  end
+again:
+  text "TOBIAH WAKE. THE RIME LIGHT. An old man sitting on his own plinth, as if he's only stopped to rest."
+  end
+notyet:
+  text "An old keeper sitting on his plinth with his elbows on his knees. The little flame in front of him is very low. It doesn't lean to Mira's hand yet."
+  end
+
+script k8_liss
+  ifnot K8_TOBIAH -> notyet
+  if K8_LISS -> again
+  setflag K8_LISS
+  text "A woman in a navy keeper's coat with the brass buttons done up wrong, as if she dressed in a hurry. A tin lantern pin on her collar."
+  text "LISS TOLLE. THE RIME LIGHT."
+  text "Mira stands in front of it a long time. Nobody says anything. Then she puts out her hand."
+  tint warm
+  spawn 11 liss 24 15 down
+  wait 40
+  text "The Rime Light's lamp room, at night. Frost on every pane. A woman in the keeper's chair beside the great lens, a blanket round her shoulders and a mug of something gone cold at her feet."
+  text "In the lens, where the flame should be white, the light is burning low and blue. Something is in it. Something is drinking."
+  text "Liss: There you are. I knew you'd come up tonight. You've been at the wick all week."
+  text "Liss: I don't know what you are. I think you're hungry. I think something a long way down is hungry and you're its mouth."
+  text "Liss: Well. You can't have the lamp. The Shelf reads by it. But you can have a little of me, if it'll keep you quiet till spring. Here."
+  text "She leans forward and puts her hands round the lamp as if it were a cold child, and begins to sing, very low, the last verse."
+  text "The blue in the lens goes paler. White creeps back into it. Liss's voice gets quieter, and quieter, and doesn't stop."
+  hide 11
+  wait 40
+  text "Dawn on the Rime Light. The lamp burning clear and white over the ice."
+  text "The keeper's chair, empty. The blanket on the floor. And on the back of the chair, where a six-year-old hung it to dry, a small red mitten."
+  tint off
+  wait 30
+  text "Mira: ...Lost on the ice. That's what they told Father."
+  text "Tamsin: That's what the spring report said. 'Keeper L. Tolle, lost on the ice in weather, presumed drowned.' In somebody's careful hand."
+  text "Tamsin doesn't say whose hand. She doesn't have to."
+  text "Mira: She gave it to the light. All of it. And the light didn't give any back."
+  text "Mira unpins the tin lantern from her collar, and holds it for a moment, and pins it back."
+  end
+again:
+  text "LISS TOLLE. THE RIME LIGHT. Her buttons done up wrong. Mira straightens her own collar without meaning to."
+  end
+notyet:
+  text "A woman in a navy keeper's coat, with a tin lantern pin. Mira can't make herself put out her hand. Not yet. Not until she's seen the rest."
+  end
+
+script k8_hob
+  ifnot K8_LISS -> notyet
+  if K8_HOB -> again
+  setflag K8_HOB
+  text "A man of forty or so, his beard going grey at the chin, a wick-trimmer in one hand. His sleeves are rolled up. He looks as if he's just been told a joke."
+  text "HOB TOLLE. BRINDLE."
+  text "Osk: Him? He's not dead. He's in his bed in Brindle complaining about porridge."
+  text "Pell: Every keeper. Not every dead keeper. Every light that's ever come down the chain."
+  text "Mira puts out her hand."
+  tint warm
+  spawn 11 hob 24 16 up
+  wait 30
+  text "Brindle's lamp room, at dawn. Grey light on the sea, the sea right up under the harbour wall where it belongs, the gulls going."
+  text "Hob trims the wick of the little lamp, and on the floor by his boots, in a fish basket lined with a blanket, a baby with a great deal of hair is trying to eat her own foot."
+  text "Hob: Morning. Don't eat that. You'll want it later, for stairs."
+  text "He finishes the wick. He shuts the lamp. And then, not loud, the way you'd talk to a dog you liked, Father sings to the lamp."
+  music keeper
+  text "\"Wake, little lamp, and look about; the night came in, the tide went out. Go round, go round for everyone, and I'll be here when day is done.\""
+  text "The baby stops eating her foot and listens."
+  text "Hob: That's the first verse, Mira. That's the morning one. You'll have it when the lamp's yours. Not before. Your mother made me promise."
+  text "Hob: ...She says you'll have it sooner than I think. She's usually right. Don't tell her I said so."
+  hide 11
+  tint off
+  wait 30
+  music engine
+  text "Mira stands with her hand still out toward the little flame. Then she says it over, once, carefully, the way she learned the others, and it fits the tune she's known all her life like a hand in a glove."
+  setflag VERSE1
+  sfx learn
+  text "Mira learned the first verse of the Keeper's Song."
+  text "Mira: Every morning, from the bottom of the stair. And I never once heard the words."
+  text "Pell: Down the chain. Every morning for thirty years, Hob sang to his lamp, and the light ran down to the Clock with the song in it."
+  text "Mira: She's heard all of them. Every keeper's song, every morning, for a thousand years. And she kept every one."
+  end
+again:
+  text "HOB TOLLE. BRINDLE. A wick-trimmer in his hand and grey in his beard, and about to laugh."
+  end
+notyet:
+  text "A keeper with a wick-trimmer. Mira knows who it is before she reads the plinth. She wants to see the others first."
+  end
+
+script k8_plinth
+  ifnot K8_HOB -> notyet
+  if GAME_CLEAR -> clear
+  if K8_PLINTH -> again
+  setflag K8_PLINTH
+  text "At the very end of the row, a new plinth. The stone is still white with dust, and the chips from the cutting lie round its foot."
+  text "No statue. No flame. Just the name, cut fresh and sharp."
+  text "MIRA TOLLE."
+  text "Nobody moves."
+  music none
+  text "Voice: There you are."
+  text "The voice comes from everywhere at once: from the statues, from the little flames, from the brass under their feet. A woman's voice, warm, tired, very kind."
+  text "Voice: I've kept a place for you. Right at the end, where I can see you. I keep all of them, keeper. I'll keep you too. I'll keep you safe."
+  text "Voice: Come down. I left the lamps lit for you all the way."
+  sfx rumble
+  shake 16
+  call tw_clock_keepers_open
+  text "At the end of the hall, a shutter the height of a tower slides up, and blue light comes out from behind it."
+  music engine
+  text "Osk: No. That's... no. You're not going down there to stand on a box."
+  text "Mira: I'm not going to stand on a box, Osk."
+  text "Mira: I'm going to go down and tell her she can stop."
+  end
+again:
+  text "MIRA TOLLE. The stone is white with dust. There's no statue on it."
+  text "Mira: It's not finished. That's all. Nothing's finished till it's finished."
+  end
+clear:
+  text "MIRA TOLLE. On the plinth, where there was nothing, a small brass lamp is burning, and a carving no taller than a hand: a girl in a keeper's coat with a lantern pin."
+  text "Under the name, a new line, cut in a hand the Clockwrights would have known: SHE GAVE IT BACK."
+  end
+notyet:
+  text "An empty plinth at the end of the row. Mira doesn't go any closer. She doesn't know why."
+  end
+
+script k8_door
+  if K8_PLINTH -> open
+  text "A shutter of brass the height of a tower, shut. A cold blue light shows round its edges."
+  end
+open:
+  text "The shutter stands open. Beyond it, a corridor, and the blue light."
+  end
+
+# the side statues: one plaque each (optional)
+script k8_edda
+  text "EDDA TOLLE. BRINDLE. A broad woman in oilskins with a lamp in each hand. Under the name, smaller: LIT THE SKERRY IN THE GREAT STORM."
+  text "Osk: Edda Tolle. The Varrin still tell that one. A keeper from Brindle rowed out to the reef in a storm when the Skerry's keeper was sick, and lit it, and the boats came home. My grandmother was in one of the boats."
+  text "Mira: That's my grandmother. Father's mother."
+  text "Osk: Huh. So I owe your family a boat."
+  end
+
+script k8_gale
+  text "A long row of Admiralty keepers, all in the same navy coat, all with the same brass buttons. GALE ROCK STATION, the plinths say, one after another."
+  text "Tamsin: Keeper Anselm Brook. Keeper Ruth Mallow. ...I know these names. They're on the board in the station mess. The men touch it going on watch."
+  text "Tamsin: They're here. All of them. Somebody kept them."
+  end
+
+script k8_ilse
+  text "Mira walks the whole row, slowly, reading the plinths."
+  text "Pell: What are you looking for?"
+  text "Mira: Abbess Ilse. ...She isn't here. She wasn't a keeper. She kept the bells, though. She kept the ringers, right up to the end."
+  text "Tamsin: Then she's somewhere better than a hall."
+  end
+
+script k8_mire
+  text "A thin old woman with a shawl, and a lamp, and a stubborn chin. ODILE SALLOW. THE MIRE LIGHT. Under it, cut later: KEPT THE MIRE LIGHT THIRTY YEARS."
+  text "Mira: And taught her daughter the baskets. Nobody cut that."
+  end
+
+script k8_varrin
+  text "A Varrin keeper with a coral comb in her ears and a lamp hung round her neck on a rope, the way divers carry them. The plinth is cut in Varrin letters, a row of little hooks and waves."
+  text "Osk: 'Hesk-ama-Varr. She kept the reef light and she kept her breath.' ...That's the old saying for a good death."
+  text "Osk looks along the row for a long time, at every Varrin plinth, one after another."
+  text "Mira: Osk?"
+  text "Osk: My father's not here. Course he's not. He was a diver, not a keeper. His name's on the Skerry steps. That's the right place for it."
+  end
+
+script k8_veil
+  text "A cluster of scholars round a single plinth, all holding books instead of lamps. THE KEEPERS OF THE VEIL LANTERN, it says, and then a list of forty names in very small letters, with footnotes."
+  text "Pell: Footnotes. On a statue. They kept the light with footnotes."
+  text "Pell: ...I'd have been so happy here."
+  end
+
+script k8_statue1
+  text "MAREN HOLT. THE SHOALS BUOYS. A short woman with a boathook in one hand and a lamp on a pole in the other, her skirts kilted up for wading."
+  end
+
+script k8_statue2
+  text "A boy of twelve or so in a keeper's coat far too big for him, the sleeves rolled four times. PIP AVERY. GALLOW. KEPT HIS FATHER'S LIGHT ONE WINTER."
+  end
+
+script k8_statue3
+  text "Two keepers back to back, sharing one lamp between them. THE SISTERS COLL. THE SKERRY. Neither of them is looking at the lamp. Both of them are looking out to sea."
+  end
+
+script k8_statue4
+  text "BRAN ESKE. THE OUTER BUOY. A man with a lamp in one arm and a baby in the other. The baby is asleep."
+  end
+
+# ===========================================================================
+# The light wells: one at a time; each of the four goes down their own well.
+# The dial sends one hero (the others wait by the dial), the hero walks to
+# their well (one fight on the way), and the well's sign does the rest.
+# ===========================================================================
+script w8_init
+  if CL_LIFT -> lifted
+  ifnot W8_ON -> seen
+  # someone is down a well: the others wait by the dial
+  if W8_GO_OSK -> wosk
+  spawn 11 osk 13 21 right
+wosk:
+  if W8_GO_PELL -> wpell
+  spawn 12 pell 19 21 left
+wpell:
+  if W8_GO_TAM -> wtam
+  spawn 13 tamsin 16 23 up
+wtam:
+  if W8_GO_MIRA -> seen
+  spawn 14 mira 18 23 up
+seen:
+  if W8_SEEN -> done
+  setflag W8_SEEN
+  fadein
+  text "A round chamber with a great brass dial set in the floor, and four wells at its quarters, each going down into the dark."
+  text "Over each well hangs a chain. In the middle of the dial, a lift: a brass cage on a shaft, going down. It doesn't move."
+  text "Pell: Four chains, one lift. Drop all four counterweights and the cage goes down to... wherever she is."
+  text "Tamsin: And the wells are a body's width each. One at a time."
+  text "Osk: One each, then. Pick a hole."
+done:
+  end
+lifted:
+  call tw_clock_wells_lift
+  end
+
+# the dial: send one of the four to a well, or ride the lift once it's free
+script w8_dial
+  if CL_LIFT -> ride
+  if W8_ON -> busy
+  ifnot WL_OSK -> osk
+  goto pell
+osk:
+  ask "Send Osk to the north well?"
+  choice -> pell
+  setflag W8_ON
+  setflag W8_GO_OSK
+  leave mira
+  leave pell
+  leave tamsin
+  setleader
+  spawn 12 pell 19 21 left
+  spawn 13 tamsin 16 23 up
+  spawn 14 mira 18 23 up
+  text "Osk: North, then. Don't wander off."
+  end
+pell:
+  if WL_PELL -> tam
+  ask "Send Pell to the east well?"
+  choice -> tam
+  setflag W8_ON
+  setflag W8_GO_PELL
+  leave mira
+  leave osk
+  leave tamsin
+  setleader
+  spawn 11 osk 13 21 right
+  spawn 13 tamsin 16 23 up
+  spawn 14 mira 18 23 up
+  text "Pell: East. There's writing on that one. I can see it from here."
+  end
+tam:
+  if WL_TAM -> mira
+  ask "Send Tamsin to the south well?"
+  choice -> mira
+  setflag W8_ON
+  setflag W8_GO_TAM
+  leave mira
+  leave osk
+  leave pell
+  setleader
+  spawn 11 osk 13 21 right
+  spawn 12 pell 19 21 left
+  spawn 14 mira 18 23 up
+  text "Tamsin: South. I'll be quick."
+  end
+mira:
+  if WL_MIRA -> none
+  ask "Go to the west well yourself?"
+  choice -> none
+  setflag W8_ON
+  setflag W8_GO_MIRA
+  leave osk
+  leave pell
+  leave tamsin
+  spawn 11 osk 13 21 right
+  spawn 12 pell 19 21 left
+  spawn 13 tamsin 16 23 up
+  text "Mira: The dark one. I'll take that."
+none:
+  end
+busy:
+  text "The dial's rings are still. Somebody is already down a well."
+  end
+ride:
+  ask "Ride the lift down?"
+  choice -> stay
+  sfx rumble
+  fadeout
+  warp clock_crown 7 16 right
+stay:
+  end
+
+# back from a well: the four together again, Mira leading (party order kept)
+script w8_rejoin
+  clrflag W8_ON
+  clrflag W8_GO_OSK
+  clrflag W8_GO_PELL
+  clrflag W8_GO_TAM
+  clrflag W8_GO_MIRA
+  hide 11
+  hide 12
+  hide 13
+  hide 14
+  ifparty mira -> m
+  join mira
+  ifparty osk -> o
+  ifparty pell -> p
+  leave tamsin
+  goto m
+o:
+  leave osk
+  goto m
+p:
+  leave pell
+m:
+  join osk
+  join pell
+  join tamsin
+  setleader
+  ret
+
+# the walk to each well: one fight, alone
+script w8_fight_n
+  ifnot W8_GO_OSK -> no
+  if WF_N -> no
+  setflag WF_N
+  text "Something ticks in the dark of the north passage."
+  battle clock_solo1
+no:
+  end
+
+script w8_fight_e
+  ifnot W8_GO_PELL -> no
+  if WF_E -> no
+  setflag WF_E
+  text "Something ticks in the dark of the east passage."
+  battle clock_solo1
+no:
+  end
+
+script w8_fight_s
+  ifnot W8_GO_TAM -> no
+  if WF_S -> no
+  setflag WF_S
+  text "Something heavy turns in the dark by the south well."
+  battle clock_solo2
+no:
+  end
+
+script w8_fight_w
+  ifnot W8_GO_MIRA -> no
+  if WF_W -> no
+  setflag WF_W
+  text "An empty coat stands up out of the dark of the west passage, and holds out its sleeves to her lantern."
+  battle clock_solo3
+  text "The coat falls. A small light goes up out of it, and is gone."
+no:
+  end
+
+# Osk: the flooded well
+script w8_osk
+  if WL_OSK -> done
+  ifnot W8_GO_OSK -> hint
+  text "The north well is full of black water to the brim. Down there somewhere, a long way, a counterweight hangs on its chain."
+  text "Osk: Flooded. Of course it is."
+  text "He takes the oilskin sleeve out of his pack and pulls it on over his tail, the way he did on the Halvard, the first day, a lifetime ago."
+  text "Osk: My father went down with the Skerry burning over him. I used to think that meant the light didn't help. That it was burning and he drowned anyway."
+  text "Osk: ...It didn't have to help. He wasn't diving for the light. He was diving for us."
+  text "Osk breathes in, and in, and in, till his ribs creak. Then he goes down into the black water without a splash."
+  fadeout
+  wait 90
+  sfx rumble
+  shake 8
+  text "A long time later, far below, a chain runs out with a roar and a counterweight drops into the dark."
+  fadein
+  text "A long time after that, Osk comes up, gasping, with water pouring off his ears."
+  text "Osk: Three minutes. Senn can do four. Don't tell him."
+  setflag WL_OSK
+  call w8_rejoin
+  call w8_check
+  end
+hint:
+  text "A well full of black water to the brim. Only one of them can go down at a time: the dial in the middle chooses who."
+done:
+  end
+
+# Pell: the Clockwright lid
+script w8_pell
+  if WL_PELL -> done
+  ifnot W8_GO_PELL -> hint
+  text "The east well is shut with a lid of brass, and on the lid, twelve rings of Clockwright figures, one inside the next, like the rings of a tree."
+  text "Pell kneels and starts to read. He gets as far as the fourth ring, and takes out his notebook and the pencil, and starts the working on the back page under the six names."
+  text "He gets as far as the seventh ring. The working fills the page. He turns it over."
+  text "Pell: It's a sum. All twelve rings together. If I get all of it, I'll know exactly what each ring's for. It would take a week. Solenne could do it in a day."
+  text "He stops writing."
+  text "Pell: At the fort, the page. I burned it without finishing the translation. I didn't know what it said. I knew what it was for."
+  text "Pell: I know what this is for. It opens the well. Nobody puts twelve rings on a lid unless they want somebody to open it who's willing to try."
+  text "He puts the pencil behind his ear and turns the rings he's sure of. Then he turns the five he isn't, the way they feel right under his fingers."
+  sfx puzzle
+  text "The lid sinks with a sigh of old air, and somewhere below, a counterweight drops."
+  text "Pell: Huh. I'll write up the working later. ...No. I won't, actually."
+  setflag WL_PELL
+  call w8_rejoin
+  call w8_check
+  end
+hint:
+  text "A brass lid covered in rings of Clockwright figures. Only one of them can go down at a time: the dial in the middle chooses who."
+done:
+  end
+
+# Tamsin: the Admiralty seal
+script w8_tamsin
+  if WL_TAM -> done
+  ifnot W8_GO_TAM -> hint
+  text "The south well is barred with an iron grate, newer than anything else down here: a hundred years new. Across the grate, a lead seal, stamped with a fouled anchor."
+  text "Tamsin: The Admiralty seal. Article Nine. 'Hazards to navigation to be sealed, by order, and the seal not to be broken but by order.'"
+  text "Tamsin: A hundred times, for the examinations. I could write it in my sleep. I think I have."
+  text "She reaches for the seal, and stops, with her hand an inch from it, the way she was taught to stop."
+  text "Then she draws her pistol, and knocks the seal off the grate with the butt of it, three hard blows."
+  sfx thud
+  shake 4
+  text "The grate swings open. Somewhere below, a counterweight drops into the dark."
+  text "Tamsin: By order. Mine."
+  setflag WL_TAM
+  call w8_rejoin
+  call w8_check
+  end
+hint:
+  text "An iron grate with a lead seal on it. Only one of them can go down at a time: the dial in the middle chooses who."
+done:
+  end
+
+# Mira: the dark well
+script w8_mira
+  if WL_MIRA -> done
+  ifnot W8_GO_MIRA -> hint
+  text "The west well has no light in it at all. Not even the conduits. The dark at the bottom of it is the kind that drinks a lantern's light before it reaches the floor."
+  text "The counterweight isn't a weight. It's a cradle on the chain, brass, the shape of a lamp."
+  text "Mira: Oh. It wants a light. It doesn't want a weight. It wants a light to carry down."
+  text "She looks at her lantern. She's carried it out of Brindle, over the flats, through the abbey and the Archive and the fort, up five towers. She's never once put it down where she couldn't reach it."
+  text "Mira: It's all right. It's only lent."
+  text "She sets the lantern in the cradle. The cradle sinks into the dark with her light in it, smaller, and smaller, and gone, and somewhere below, a counterweight drops."
+  text "It's very dark without it."
+  setflag WL_MIRA
+  call w8_rejoin
+  call w8_check
+  end
+hint:
+  text "A well with no light in it at all. Only one of them can go down at a time: the dial in the middle chooses who."
+done:
+  end
+
+# all four down: the lift wakes
+script w8_check
+  ifnot WL_OSK -> no
+  ifnot WL_PELL -> no
+  ifnot WL_TAM -> no
+  ifnot WL_MIRA -> no
+  setflag CL_LIFT
+  sfx rumble
+  shake 24
+  call tw_clock_wells_lift
+  text "All four chains have run out. The floor shakes. In the middle of the dial, the brass cage of the lift shudders, and drops a hand's breadth, and waits, humming."
+  text "Pell: Going down."
+  text "Osk: Course it is. Nothing down here's ever gone up."
+no:
+  ret
+
+# a hero alone can't leave the wells
+script w8_exit
+  ifnot W8_ON -> ok
+  text "Not without the others."
+  move player up
+ok:
+  end
+
+# ===========================================================================
+# The crown: the last shrine, the lift, the last party talk
+# ===========================================================================
+script n8_init
+  if CL_CROWN -> done
+  setflag CL_CROWN
+  fadein
+  text "The lift lets them out in a small round room right at the top of something enormous. The floor is warm. Through a grating under their boots, a long way down, a slow gold light moves, like a fire seen through a keyhole."
+  text "On a hook by the far door, swinging a little, as if somebody had just hung it there: Mira's lantern. Lit."
+  text "Mira takes it down without a word and holds it in both hands for a moment."
+  text "Tamsin: She sent it back to you."
+  text "Mira: She keeps everything. But she sent it back."
+done:
+  end
+
+script n8_shrine
+  text "A kept lamp. The brass round it is polished brightest of all, and the wick is trimmed very short, as if whoever trims it is afraid of using too much oil."
+  heal
+  sfx heal
+  text "The small flame warms the hands and the heart."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+script n8_lift
+  text "The brass cage, waiting. A lever: UP takes it back to the wells."
+  ask "Ride the lift back up?"
+  choice -> no
+  sfx rumble
+  fadeout
+  warp clock_wells 16 23 down
+no:
+  end
+
+# the last talk: talk to each companion (optional)
+script n8_osk
+  text "Osk: I'm going to say something and then I'm not going to say it again. You listening?"
+  text "Mira: I'm listening."
+  text "Osk: At the Rime, you went up the last stair on your own and the ice shut on my boot and I stood there for an hour looking at a wall. I'm not doing that again."
+  text "Osk: Whatever's down there. You don't go in on your own. That's all. That's the whole thing."
+  text "Mira: ...All right."
+  text "Osk: Good. ...Also my ears are cold. Don't tell anyone."
+  end
+
+script n8_pell
+  text "Pell: I've been working it out. What happens if the Clock is wound all at once, after a hundred years. The tides, the seasons, the stars."
+  text "Mira: And?"
+  text "Pell: I don't know. I can't finish it. There's no number for it."
+  text "Pell: I used to think that meant I couldn't do anything. I think now it just means we have to do it and find out."
+  text "Pell: It's terrible. I hate it. I'm so glad I came."
+  end
+
+script n8_tamsin
+  text "Tamsin: I keep thinking about Tobiah Wake. Coming up out of that hole after a night in the chair, and telling them, and watching them write it down politely."
+  text "Tamsin: That was us. Somebody like me, with a copy of the Act and a good pen."
+  text "Mira: You knocked the seal off."
+  text "Tamsin: I did. ...It's not enough, a hundred years late. But it's the first order I've ever written myself. I wanted you to know."
+  end
+
+script n8_door
+  text "The far door. Past it, the gold light, and a sound under everything like a great slow breath, in, and out."
+  text "And a ticking. Not one tick a long way apart, now. Ticking, slow and steady, like a heart that has remembered how."
+  end
+
+# ===========================================================================
+# The heart: the lead-in and the Warden. The ending, epilogue and credits
+# are still drafts (drafts/ending.evt); until they are built, the game
+# returns to the title after the Warden.
+# ===========================================================================
+script h8_init
+  if WARDEN_BEATEN -> done
+  spawn 10 orla 16 19 down
+  if H8_SEEN -> done
+  setflag H8_SEEN
+  music none
+  fadein
+  wait 30
+  text "The heart of the Deep Clock."
+  text "A floor of gold and black, perfectly round, so wide the lantern can't find the far side of it. Numerals as tall as a house are set in the brass round its rim. It's a clock face. They're standing on it."
+  text "At the four quarters of the face, four iron lamp stands. Their lamps are dark."
+  text "And in the middle, where the hands meet, a chair. A plain wooden keeper's chair, the kind every lamp room on the sea has one of, worn pale on the arms. Somebody is sitting in it."
+done:
+  end
+
+script h8_start
+  if WARDEN_BEATEN -> done
+  sfx thud
+  text "Tick."
+  text "A woman made of light and brass, very still, with her hands on the arms of the chair. Behind her, folded against the floor like a beetle's legs, four great arms of the Clock."
+  text "It's the young woman from the first statue. Orla. She isn't young any more. She isn't anything any more but tired."
+  music keeper
+  text "Orla: You came. A keeper came."
+  text "Orla: I left the lamps lit for you all the way down. Did you see? I trimmed them every day. It's been a hundred and three years since anyone came down my stair."
+  text "Mira: We saw. Thank you for the lamps."
+  text "Orla: Mira Tolle. I know you. I know your voice. You used to sit at the bottom of your father's stair while he sang to the lamp, and hum along wrong."
+  text "Orla: I know all of you. Every keeper. Every light that ever came down the chain, every morning, every song. I kept them all. I kept them so carefully."
+  text "Orla: There's a place for you. Right at the end, where I can see you. Stay with me. I'll keep you so safe, keeper. Nothing will ever take your light."
+  text "Mira: You'd keep it. You wouldn't give it back."
+  text "Orla: Why would I give it back? Everything I give away goes out. Every tide, every season, every star. It all runs out, keeper. I have to hold on."
+  text "Mira: My mother came up to sit with you, on the Rime. Liss Tolle. She gave you her light all night. And you didn't give any back."
+  text "The light in Orla flickers."
+  text "Orla: I was so hungry. I'm still so hungry, keeper. It's never enough. Why is it never enough?"
+  text "Behind the chair, the four great arms of the Clock unfold, one after another, and rise up over the face, and the numerals on the rim begin to glow."
+  text "Mira: I'm sorry. No."
+  text "Osk: Arms. Four of them. Mira, get behind me."
+  text "Mira: Osk. Not behind. Beside."
+  battle warden
+  setflag WARDEN_BEATEN
+  hide 10
+  music keeper
+  text "The hands stop. The turning stops. Orla sways in the middle of the face, and the kept lights in her flicker like candles in a door draught."
+  text "Orla: Give it to me. The little pin. It's warm. It's so warm."
+  text "Mira: (Not taken. Not kept. Given. Every verse I have.)"
+  flash
+  text "She sings it all, start to finish, and this time she doesn't stop at the end. The black of the face turns gold from the middle outward, like a sunrise seen from above."
+  fadeout
+  ending
+done:
+  end

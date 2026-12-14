@@ -35,6 +35,9 @@ The generator named in each heading is the source of truth: change it and the 65
   An inlined script may not use a local `call` itself.
 - `relight` (no arguments): re-run `LightRestore`, so a lit map's light set is looked up again (the Veil Lantern
   turns a mirror flag, then `relight` swaps the beam set: `BeamMaps` below).
+- `tint warm|off` (Chapter 8, the Hall of Keepers' memories): `warm` half-adds a parchment brown (`TINT_R/G/B` in
+  field/script.asm) to everything but the text layer, the night tint's trick with a warm colour, and turns the ch2/ch3
+  HDMA tables off; `off` re-runs `LightRestore`. One operand byte (0 off, 1 warm).
 - Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`; scriptc `nxt()`).
   Unused since strings are pair-compressed (they end in `$BD` now).
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).

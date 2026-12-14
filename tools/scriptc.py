@@ -36,7 +36,8 @@ OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'inn', 'save', 'copytile', 'move', 'face', 'show', 'hide', 'fadeout',
        'fadein', 'spawn', 'call', 'ret', 'shake', 'ifresult', 'setpos', 'ask',
        'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader',
-       'flood', 'drain', 'slide', 'haul', 'follow', 'rise', 'ifwet', 'relight']
+       'flood', 'drain', 'slide', 'haul', 'follow', 'rise', 'ifwet', 'relight',
+       'tint']                                  # Chapter 8
 OP = {n: i for i, n in enumerate(OPS)}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
@@ -374,6 +375,8 @@ class Compiler:
             elif c == 'rise':                        # rise ROW FRAMES_PER_PX (background)
                 b(int(a[0]))
                 b(int(a[1]))
+            elif c == 'tint':                        # tint warm | tint off (a memory)
+                b({'off': 0, 'warm': 1}[a[0]])
             elif c == 'ifwet':                       # ifwet ROW -> label
                 b(int(a[0]))
                 out.append(self.target(a, 1, where))
