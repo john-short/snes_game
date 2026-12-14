@@ -200,23 +200,35 @@ def weapon(c, kind, elbow, hand):
     ux, uy = (hx - ex) / L, (hy - ey) / L
     t = Canvas(c.w, c.h)
 
-    def ray(length, col, start=1, tipcol=None):
+    # weapons are 2 px wide (sprite review r1, P2-9: 1 px lines vanished):
+    # the lit side takes `col`, the side away from the upper-left light `shade`
+    nx, ny = (-uy, ux) if ux * -uy + uy * ux <= 0 else (uy, -ux)
+    if nx + ny < 0:
+        nx, ny = -nx, -ny
+
+    def ray(length, col, start=1, tipcol=None, shade=None):
         pts = []
         for k in range(start, start + length):
             x, y = int(round(hx + ux * k)), int(round(hy + uy * k))
             pts.append((x, y))
+            sx, sy = int(round(x + nx)), int(round(y + ny))
+            if t.get(sx, sy) == 0:
+                t.set(sx, sy, shade if shade is not None else col)
             t.set(x, y, col)
         if tipcol and pts:
             t.set(*pts[-1], tipcol)
         return pts
     if kind == 'knife':
-        ray(1, BT, 1)
-        ray(5, WH, 2)
+        ray(1, BT, 1, shade=BT)
+        ray(5, WH, 2, shade=ACS)
     elif kind == 'hook':
         # long pole held in the middle: extends both ways
         for k in range(-7, 9):
             x, y = int(round(hx + ux * k)), int(round(hy + uy * k))
             t.set(x, y, ACS if k < 0 else AC)
+            sx, sy = int(round(x + nx)), int(round(y + ny))
+            if t.get(sx, sy) == 0:
+                t.set(sx, sy, ACS)
         x, y = int(round(hx + ux * 8)), int(round(hy + uy * 8))
         # hook: two pixels bent back perpendicular
         px, py = -uy, ux
@@ -224,11 +236,11 @@ def weapon(c, kind, elbow, hand):
         t.set(int(round(x + px * 2 - ux)), int(round(y + py * 2 - uy)), WH)
         t.set(x, y, WH)
     elif kind == 'wand':
-        ray(5, ACS, 1)
-        ray(1, WH, 6)
+        ray(5, AC, 1, shade=ACS)
+        ray(2, WH, 6, shade=WH)
     elif kind == 'pistol':
-        ray(2, BT, 0)
-        ray(4, ACS, 2, tipcol=AC)
+        ray(2, BT, 0, shade=BT)
+        ray(4, ACS, 2, tipcol=AC, shade=BT)
         # grip down from the hand
         t.set(hx, hy + 1, BT)
     t.outline(O)
