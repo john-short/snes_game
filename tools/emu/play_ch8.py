@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Normal-settings playthrough of Chapter 8, the Deep Clock, in the emulator.
 
-Chains from build/ch7.state (Chapter 7's end at the gate_mouth camp) when it
-exists for this ROM, walking the camp's north arch. Otherwise (or with CH8_FROM) it starts a New Game,
+Chains from build/ch7.state (Chapter 7's end at the gate_mouth camp: it walks
+through the north arch) when it exists for this ROM. Otherwise it starts a New Game,
 lets the prologue's opening play, then sets the party up as Chapter 7 leaves
 it (all four, level CH8_LEVEL (default 41), tier-6 gear, a bag of medicine)
 and warps them to the foot of the escapement stair. That set-up is a test
@@ -151,12 +151,13 @@ def play_clock(p, start=None):
         if not flag(p, name):
             raise GameOver(f'{what} did not happen (at {n.map_name()} {d.pos()})')
 
-    def walk(x, y):
-        live_grid(p)
-        if not go(x, y):
+    def walk(x, y, tries=6):
+        # a fight on the way can send the party home to a kept lamp (p.home): keep setting out again
+        for _ in range(tries):
             live_grid(p)
-            if not go(x, y):
-                raise GameOver(f'could not reach {x},{y} on {n.map_name()} (at {d.pos()})')
+            if go(x, y):
+                return
+        raise GameOver(f'could not reach {x},{y} on {n.map_name()} (at {d.pos()})')
 
     def use(x, y, facing):
         """Stand next to cell (x, y) facing it and read/press it (A through prompts: Yes)."""
@@ -228,12 +229,14 @@ def play_clock(p, start=None):
 
     def pend_home():
         print('  home: the nearest kept lamp in the shaft')
-        if d.pos()[1] >= 28:
+        if d.pos()[1] >= 22:                               # from the third ledge the lamp below is nearer
             use(22, 33, 'right')
         else:
             use(4, 7, 'up')
     p.home = pend_home
-    walk(21, 32)
+    # ledge by ledge (each ledge's far end, then the next), so a trip home doesn't undo the whole shaft
+    for wx, wy in ((21, 14), (5, 23), (21, 32)):
+        walk(wx, wy)
     use(22, 33, 'right')                                      # the kept lamp before the Regulator
     walk(12, 36)
     walk(8, 36)                                               # x9: the Regulator
@@ -363,15 +366,17 @@ if __name__ == '__main__':
         and open('build/ch7.rom').read() == rom_hash()
     start = os.environ.get('CH8_FROM')
     if chain and not start:
+        # Chapter 7 ends at the gate_mouth camp (C7_END): the north arch (12-13, 8) goes down to the escapement
         p = Play.from_state('build/ch7.state', 'build/ch7.rom', 'tools/emu/play_ch7.py')
-        p.auto_heal_pct = 40
+        p.f0 = p.frames()
+        p.n.finish()
+        print(f'  chained from ch7.state: {p.n.map_name()} {p.d.pos()} lv {[p.lv(m) for m in p.party()]}')
+        live_grid(p)
+        p.warp_to(12, 8, 'clock_escapement')
     else:
         p = start_standalone(start)
     ok = True
     try:
-        if chain and not start:                  # the camp at the Gate's mouth: through the north arch
-            p.warp_to(12, 8, 'clock_escapement')
-            p.n.finish()
         play_clock(p, start)
     except GameOver as e:
         ok = False
