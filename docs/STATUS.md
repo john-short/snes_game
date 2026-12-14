@@ -333,7 +333,14 @@ What changed and why: docs/ECONOMY.md.
   hall have sea-glass walls (`seapane`) in place of the Mire's brick and moon windows, gull_4 has wet tide-rock
   walls (`tiderock`); the held water is calmer and greyer and its flecks no longer read as a starfield; drowned
   verdigris columns stand in the water. The `seabed` battle backdrop is now that sluice hall (it was an open
-  sunlit seabed). gull_4 fights still use the Gull Cave backdrop (the same cave; dS 0.16, just over target).
+  sunlit seabed). gull_4 fights have their own `gate_cave` backdrop (the drained deep: black-grey rock, the old tide
+  line, a cut arch with the Gate's glow; in game dL 0.00 dS -0.03).
+- Field/battle sweep (Dec 14, milestones/towers-r1/sweep/): all 49 maps with random fights captured in game against
+  their backdrop. archive_2 (boarded reading room, ring rug) now fights on `archive_read` (bdscenes.archive(read=True);
+  group `archive_read`), was 0.27 off the pale drum. Open, other owners: gull_1 (mossy green cave vs the sunlit-mouth
+  `cave`, dS +0.19, early-art thread); abbey_crypt measured S 0.90 green in a hask-boot warp (flood state wrong; recheck
+  from a real Ch3 save); fort_cells_2/fort_kennels can't be warp-captured (an entry scene plays). Borderline 0.11-0.13:
+  ossuary, scriptorium, brindle, fort_signal, shoals, clock_escapement.
 
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
