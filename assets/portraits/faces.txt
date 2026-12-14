@@ -2,4 +2,4 @@
 # Each key needs assets/portraits/<key>.png (48x48, opaque, at most 15 colours,
 # facing right); <key>_<expr>.png adds an expression for `Name[expr]: ...`.
 # Packed by tools/art/portraits.py (docs/PIPELINES.md "Add a portrait").
-# No faces yet: the portrait art is being redone.
+osk: Osk

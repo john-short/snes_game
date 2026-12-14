@@ -31,6 +31,16 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 4. Check it in the game: `FACE_SHOTS_MAX=2 python3 tools/emu/face_shots.py play_ch2.py` saves a 2x shot of every
    face that appears (build/face_shots/).
 
+How Osk's face was made (the method for the rest of the cast): build the view from anatomy, then clean pixels by
+hand. `tools/art/wolfhead.py` is a landmark armature measured from a real grey wolf (muzzle a little under half the
+head length, short wide-set ears, oblique eyes at the stop, a neck as wide as the cheeks). `osk_construct.py OUTDIR`
+turns it to candidate views (yaw/pitch/roll), paints flat planes between the landmarks at 8x, and writes a
+construction sheet, the hi-res painting and a 48x48 reduction as a character map. The shipped face is the
+hand-edited map in `osk_portrait.py` (candidate G, yaw 33); run that file to rewrite `assets/portraits/osk.png`.
+Judge candidates with blind readers given only the image (no intent, no earlier feedback), at 5x and at game size;
+ask for species, facing, build and anything odd. Ramp steps closer than about 40 in luma merge at 1x, so keep the
+cheek a step darker than the muzzle or the face's direction gets lost.
+
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
