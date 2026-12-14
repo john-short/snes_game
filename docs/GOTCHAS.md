@@ -390,7 +390,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Fixed-step note timing in a long emulator render drifts (the driver tempo isn't exactly the nominal bpm):
   after ~15 instruments tuning.py was reading the release of one note and calling it drift. Find each onset.
 - An instrument with `div=2` (kick, snare, tom) is stored at half rate and its native note is an octave higher
-  (72): play it at o5 to hear it as designed. The snare at o4 sounded an octave low with no crack for months.
+  (72): play it at o5 to hear it as designed. The snare at o4 sounded an octave low with no crack for months, and so did the `hit` SFX (the commonest sound in a
+  fight, -35 dB A-weighted) until Dec 14. In an SFX a drum sample alone stays quiet as heard: a noise burst (`n`) gives it its bite.
 - double_lead.py's transpose goes on the `@inst` line; it once landed on a leading comment and did nothing.
 
 - **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.
@@ -565,6 +566,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   release of a loud kick or tom is itself a step. Fix fast drum re-keys in the arrangement (fewer, slower hits).
 - `song_report` clk counts sharp percussive onsets too: a woodblock or pizz at 152 bpm reads as ~10 clicks/min in a
   sparse mix and disappears once a sustained layer masks it. Find the source with per-channel mutes before changing gates.
+
+- **Frame overruns eat the bots' taps (and players' presses).** The pad is read once per game loop in WaitFrame; when a
+  loop's work (WaitFrame's HDMA builds: EmBuild, BdBuild, FX) runs past vblank the loop drops to 30/20/15 fps and a
+  2-frame `drive.tap` can fall between two reads. Bots then pick the wrong command or target and lose "easy" fights
+  (Dec 14: Bellwraith, the frigate, Rime packs). Keep per-frame builds cheap (EmBuild skips unchanged frames; BdBuild
+  builds a quarter per frame). A game-wide NMI pad latch fixes the drops but changes bot behaviour elsewhere (play_ch5
+  and play_ch6 broke): the UI thread's latch is gated by `pad_buf` (list menus only).
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
@@ -574,3 +582,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   paint mask (Ch7 M2: the stern warp at x31 was solid).
 - A `warp` right after `fadewhite` lands on a black screen: the next map's init must `whitein 1` then `fadein`
   (c7_mouth_init).
+- A new battle backdrop name goes in three lists: backdrops.ORDER, datac.BACKDROPS (same order, append at the end)
+  and an ENCOUNTER_GROUPS entry that names it; the map's `encounters=` picks the group. A fresh scene is ~20 KB, a
+  bank each: the backdrop banks (`backdrops.BANKS`) must have a whole free bank, gaps don't help.

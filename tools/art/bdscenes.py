@@ -917,12 +917,15 @@ SCENES['crypt'] = crypt
 # =====================================================================
 # The Archive Tower: the curved stacks, a brass lamp, dust in the light
 # =====================================================================
-def archive():
-    """The Archive's round reading rooms as the field shows them (towers r1, style S4): a pale
+def archive(read=False):
+    """read=True: archive_read, archive_2's reading room: the same drum walled to the gallery in tall
+    bookcases under small high windows, a warm boarded floor and the great blue ring rug.
+
+    The Archive's round reading rooms as the field shows them (towers r1, style S4): a pale
     stone drum lit from tall windows, low curved bookcases of coloured spines round the wall with
     aisles between them, a pale terrazzo floor with gold ring and spoke inlays. Same place, same
     light as archive_1..3 (luma about 0.5, saturation about 0.3)."""
-    s = Scene('archive')
+    s = Scene('archive_read' if read else 'archive')
     FL = 118
     s.sky = [(0, '#5a4c3e'), (FL - 1, '#8a7a62'), (FL, '#8a7a62'), (223, '#6a5c4a')]
     wall = Y < FL
@@ -941,7 +944,7 @@ def archive():
     # tall round-headed windows with pale daylight, their reveals shaded on the right
     for wx in (44, 128, 212):
         dx = wrapdx(X, wx)
-        top, bot, hw = 14 + bow(wx), 62 + bow(wx), 9 * np.cos(np.arcsin(np.clip((wx - 128) / 150, -0.99, 0.99)))
+        top, bot, hw = 14 + bow(wx), (34 if read else 62) + bow(wx), 9 * np.cos(np.arcsin(np.clip((wx - 128) / 150, -0.99, 0.99)))
         win = ((np.abs(dx) <= hw) & (Y >= top + hw) & (Y < bot)) | (ell_d(wx, top + hw, hw, hw) < 1)
         rev = ((np.abs(dx) <= hw + 3) & (Y >= top + hw) & (Y < bot + 2)) | (ell_d(wx, top + hw, hw + 3, hw + 3) < 1)
         s.put(rev & ~win, ramp(np.clip(0.5 - dx / (hw + 3) * 0.5, 0, 1), ['#6a5a48', '#a8987c', '#e4dac2']), hint=1)
@@ -955,10 +958,10 @@ def archive():
     s.put(rail, ramp((yy - 2) / 5, ['#e8c878', '#a87a3a', '#5a3e20']), hint=1)
     s.put(Y < 2 + bow(X), '#4a3c2e', hint=1)
     # ---- the curved bookcases: low cases of coloured spines on the wall's curve, aisles between
-    BT = 66
+    BT = 40 if read else 66
     bay = np.floor((u + 2) / 0.34)
     bayf = (u + 2) / 0.34 - bay
-    aisle = (bay.astype(int) % 3 == 1) & (bayf > 0.2) & (bayf < 0.8)
+    aisle = (bay.astype(int) % 3 == 1) & (bayf > 0.2) & (bayf < 0.8) & (not read)
     case = wall & (yy >= BT) & ~aisle
     s.put(case, ramp(np.clip(0.55 - np.abs(u) * 0.3, 0, 1), ['#3a2214', '#5a3a1e', '#7a522a', '#9a6a38']), hint=1)
     shelf_row = np.floor((yy - BT - 4) / 13)
@@ -986,19 +989,23 @@ def archive():
     s.put(glob, ramp(np.clip(1 - ell_d(ox - 1, oy - 1, 5, 5), 0, 1), ['#d89040', '#ffe8a0', '#fffff0']), hint=0)
     s.shade(wall & (ell_d(ox, oy + 20, 60, 50) < 1), ('#ffe0a0', 0.22 * smooth(1 - ell_d(ox, oy + 20, 60, 50))))
     s.band(0, FL, depth=1)
-    # ---- the floor: pale terrazzo, gold ring and spoke inlays in perspective, as in the field
-    p = persp(Y, FL)
     fl = Y >= FL
-    s.put(fl, ramp(np.clip(0.5 + p * 0.25 + (vnoise((64, 12), 98, 2) - .5) * .12, 0, 1),
-                   ['#8a7e68', '#a89a80', '#c0b496', '#d4caae', '#e2dac4']), dith=0.6, hint=2)
-    chips = fl & (hash01(X.astype(int) * 7 + Y.astype(int) * 331, 404) > 0.95)
-    s.put(chips, ramp(hash01(X.astype(int) * 3 + Y.astype(int) * 17, 405), ['#6a5e50', '#9a8a70', '#7a7a80', '#b0a088']), hint=2)
-    cxr, cyr = 128, 132
-    for (rx, ry, wcol) in ((300, 34, '#c8a050'), (170, 19, '#d8b060'), (92, 10.5, '#e0c070')):
-        e = ell_d(cxr, cyr, rx, ry)
-        s.put(fl & (np.abs(e - 1) < 0.02 + 0.5 / ry), wcol, hint=2)
-    # the inner disc: a blue-grey stone ring as on archive_1's centre
-    s.put(fl & (ell_d(cxr, cyr, 92, 10.5) < 0.96) & (ell_d(cxr, cyr, 92, 10.5) > 0.7), '#8a96a8', hint=2)
+    if read:
+        _read_floor(s, FL)
+    else:
+        # ---- the floor: pale terrazzo, gold ring and spoke inlays in perspective, as in the field
+        p = persp(Y, FL)
+        fl = Y >= FL
+        s.put(fl, ramp(np.clip(0.5 + p * 0.25 + (vnoise((64, 12), 98, 2) - .5) * .12, 0, 1),
+                       ['#8a7e68', '#a89a80', '#c0b496', '#d4caae', '#e2dac4']), dith=0.6, hint=2)
+        chips = fl & (hash01(X.astype(int) * 7 + Y.astype(int) * 331, 404) > 0.95)
+        s.put(chips, ramp(hash01(X.astype(int) * 3 + Y.astype(int) * 17, 405), ['#6a5e50', '#9a8a70', '#7a7a80', '#b0a088']), hint=2)
+        cxr, cyr = 128, 132
+        for (rx, ry, wcol) in ((300, 34, '#c8a050'), (170, 19, '#d8b060'), (92, 10.5, '#e0c070')):
+            e = ell_d(cxr, cyr, rx, ry)
+            s.put(fl & (np.abs(e - 1) < 0.02 + 0.5 / ry), wcol, hint=2)
+        # the inner disc: a blue-grey stone ring as on archive_1's centre
+        s.put(fl & (ell_d(cxr, cyr, 92, 10.5) < 0.96) & (ell_d(cxr, cyr, 92, 10.5) > 0.7), '#8a96a8', hint=2)
     s.shade(fl & (Y < FL + 6), ('#6a5a48', 0.4 * (1 - (Y - FL) / 6)))            # contact shadow under the cases
     s.floor = FL
     stage_light(s, 0.14, '#fff0d0', enemies=False)
@@ -1006,6 +1013,30 @@ def archive():
 
 
 SCENES['archive'] = archive
+SCENES['archive_read'] = lambda: archive(read=True)
+
+
+def _read_floor(s, FL):
+    """archive_2's floor: warm boards in perspective (staggered butt joints), the blue ring rug."""
+    p = persp(Y, FL)
+    fl = Y >= FL
+    row = np.floor(np.sqrt(np.maximum(Y - FL, 0)) * 2.4)                 # board rows narrow toward the back
+    rf = np.sqrt(np.maximum(Y - FL, 0)) * 2.4 - row
+    tone = 0.5 + (hash01(row.astype(int) * 13 + np.floor((X + row * 23) / (40 + 30 * p)).astype(int), 411) - .5) * .3
+    s.put(fl, ramp(np.clip(tone + p * 0.15 + (vnoise((48, 6), 412, 2) - .5) * .15, 0, 1),
+                   ['#4a2814', '#6e3c1c', '#904e26', '#b46632', '#cc7c40']), dith=0.6, hint=2)
+    s.put(fl & (rf < 0.12), '#3a2012', hint=2)                                         # seams between rows
+    butt = fl & (np.abs(((X + row * 23) % (40 + 30 * p)) - 0.5) < 0.6) & (rf >= 0.12)
+    s.put(butt, '#3a2012', hint=2)
+    cx, cy, rx, ry = 128, 150, 118, 20
+    e = ell_d(cx, cy, rx, ry)
+    s.put(fl & (e < 1), ramp(np.clip(0.4 + p * 0.3 + (vnoise((32, 6), 413, 2) - .5) * .2, 0, 1),
+                             ['#1a2a5a', '#24387a', '#30489a', '#4060b0']), dith=0.5, hint=2)
+    s.put(fl & (np.abs(e - 0.93) < 0.05), '#c8a040', hint=2)                           # gold border
+    s.put(fl & (np.abs(e - 1.0) < 0.025), '#8a2a20', hint=2)
+    s.put(fl & (e < 0.42) & (e > 0.3), '#a83a2c', hint=2)                               # the red medallion ring
+    s.put(fl & (e <= 0.3), '#8a2a20', hint=2)
+    s.put(fl & (np.abs(e - 0.36) < 0.02), '#e0b860', hint=2)
 
 
 def town_skyline(s, x0, x1, base, seed, cols, win=None, hint=0, roofh=(6, 20), tower=None,
