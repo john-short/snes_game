@@ -774,6 +774,16 @@ Fix order steps 1-6 done (re-review requested):
   L6_SIEGE, from l6_veil_init; `music veil` after the landing party) and `flood` (abbey court, cloister and nave
   inits while IA_RACE; `music abbey` once safe in the chancel). `music boss` before the Cinder Matron, the Tempest
   Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`).
+- Story/music review r1 audio (milestones/story-music-r1): a game-wide loudness plan. Every song has a band in
+  tools/audio/loudness.py (quiet rooms -19.5, field -17.25, set pieces -16.75, title -16, random battle -14.75,
+  bosses and guardians -14 LUFS, integrated BS.1770 over 90 s) and a `#gain` dB line set from `song_report.py
+  --loud`; all 45 songs are in band (before: battle 1 LU under the Flats, tower_boss level with the towers, field
+  songs over 5.3 LU). corvane's lead moved from strings at o5-o6 (22.8 % over 3 kHz, 2 clicks/min) to the horn an
+  octave down, with a soft choir on the tune and cello for the tenor (4.6 %, 0 clicks). New song `hoarfrost`
+  (Mira's fight at the Rime Light: the Keeper's Song head on the music box over tower_boss's 3+3+2 drive, major on
+  the fiddle in B, the lament bass in C); the stray `music boss` before it is gone. tower_rime keeps a soft string
+  and cello line under the verse (9 holes in 90 s -> 1). Held same-octave semitones fixed in battle (strings G under
+  the brass F#), boss (bell takes A-flat), shoals, engine and wreck.
 - Veil/Mire audio review r2 (milestones/veil-mire-audio-r2): after a scripted battle the field song came back
   for 0.55 s before `music sorrow`; OpBattle now peeks for a following `music` and BattleExitToField plays it.
   SFX door, warp, thud, rumble and cannon played the kick/tom 2-3 octaves under their pitch (all sub-bass, 30-50 dB

@@ -22,7 +22,7 @@ level on arrival.
 Written for Chapter 5 (in the table below): shoals, fort, corvane, tamsin, keeper,
 argus. Written for Chapter 6: yacht, varrin, the shared tower tune in five
 arrangements (tower_skerry, tower_gale, tower_mire, tower_lantern, tower_rime),
-relit, tidal, frigate, tower_boss, siege (the Veil under fire), flood (Interlude A's
+relit, tidal, frigate, tower_boss, hoarfrost, siege (the Veil under fire), flood (Interlude A's
 precinct). Planned (still to write): seabed, clock, warden
 (final boss), ending, credits.
 
@@ -71,7 +71,7 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | gameover | D minor | 6/4 | flute | party defeated |
 | shoals | E-flat minor | 4/4 | guitar | the night crossing of the dry sea to the fort (wind bed) |
 | fort | C minor | 4/4 | horn (fiddle double) | Fort Corvane interiors and yard; B section for the cells |
-| corvane | E minor | 4/4 | strings (fiddle double), brass in B | Admiral Corvane's theme, first at the interview |
+| corvane | E minor | 4/4 | horn an octave down (choir on the tune), brass in B | Admiral Corvane's theme, first at the interview |
 | tamsin | G minor (B-flat B) | 4/4 | tin whistle as fife, flute double | Tamsin's leitmotif |
 | keeper | B-flat major | 3/4 | horn (Hob), then flute (Mira) | the Keeper's Song: the title melody, the oubliette scene |
 | argus | B minor | 4/4 | brass, choir; square/marimba ostinato | the Argus (Mode 7 boss) |
@@ -85,7 +85,8 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | relit | E major | 4/4, 4 bars, no loop | brass | a tower relit (5.4 set piece, ~10 s) |
 | tidal | F minor | 4/4 | fiddle (flute double) | Interlude A, the race against the tide |
 | frigate | C-sharp minor | 4/4 | brass (fiddle double) | the frigate captain and bombard (minor boss, battle slot) |
-| tower_boss | B-flat minor | 4/4 (3+3+2) | brass; horn sings the Keeper's head in B | the five tower guardians (battle slot) |
+| tower_boss | B-flat minor | 4/4 (3+3+2) | brass; horn sings the Keeper's head in B | four tower guardians (battle slot) |
+| hoarfrost | B-flat minor | 4/4 (3+3+2) | music box (the Keeper's head in minor); fiddle in B (major) | the Hoarfrost, Mira alone at the Rime Light (battle slot) |
 | siege | D minor | 3/4 march | brass (the Veil waltz's head); reed in B | the Veil under the frigate's guns (L6_SIEGE) |
 | flood | E minor | 4/4, bass climbing a step a bar | fiddle (second pass an octave up), harp in sixteenths | Interlude A: the flooding court, cloister and nave |
 

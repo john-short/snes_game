@@ -68,7 +68,10 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   (attack, ring, centroid per note), `--sfx` renders every SFX with its A-weighted level (exit 1, "INAUDIBLE", when
   that is over 10 dB under its plain RMS: sub-bass a TV or phone can't play). A song with over 2 % of its energy
   above 8 kHz gets a "^ SHRILL" line. soundbank.py adds two dev songs for this,
-  `sfxdemo` and `audition` (battle slot; not used by the game). A field song under 1.5 % above 3 kHz, or under a
+  `sfxdemo` and `audition` (battle slot; not used by the game). Each song line also gives its integrated loudness
+  (LUFS). `--loud` checks the game-wide loudness plan: each song against its band in `audio/loudness.py`, with the
+  `#gain` (dB, an .mml directive) that would centre it; exit 1 if any song is outside. After any mix change run
+  `song_report.py --loud` and copy the suggested `#gain`. A field song under 1.5 % above 3 kHz, or under a
   700 Hz centroid without 3 % above 3 kHz, gets a "^ DARK" line unless its .mml has a `; dark: why` line.
 - `audio/ranges.py`: for each recorded instrument, the notes the songs play (lowest, p10, median, p90, highest,
   tracking `k` transposes) against the recording's own note; warns past -12/+19 semitones at p10/p90.
