@@ -20,7 +20,9 @@ Table formats (all little-endian):
   ArtNames        n x 16
   EnemyTable      n x 32 (see ENEMY_* offsets in src/battle/battle.inc)
   EnemyNames      n x 16
-  FormationTable  n x 16: count, flags(1 boss), song, 0, 4 x (enemy, x, y)
+  EnemyLastLine   n x 2: word pointer (same bank) to a boss's last line, 0 = none
+  FormationTable  n x 16: count, flags(1 boss, 2 m7), song, rule (bits 0-2 win count,
+                  8 stop at 25%, 16 sing, 32 quiet), 4 x (enemy, x, y)
   EncGroupTable   word pointers (bank $88) to: backdrop, count, formation ids...
 """
 import os
@@ -283,6 +285,15 @@ def main():
         L.append(db(blob))
     L.append('EnemyNames:')
     L.append(db(b''.join(name16(e['name']) for e in EN.ENEMIES)))
+    # a boss's last line (the Warden's arms): word pointers into this bank, 0 = none
+    L.append('EnemyLastLine:')
+    L.append(' .dw ' + ', '.join((f'EnemyLast{i} & $FFFF' if e.get('last') else '0') for i, e in enumerate(EN.ENEMIES)))
+    for i, e in enumerate(EN.ENEMIES):
+        if e.get('last'):
+            parts = e['last'].split('\n')
+            assert len(parts) <= 2 and all(len(x) <= 42 for x in parts), e['name']
+            L.append(f'EnemyLast{i}:')
+            L.append(' .db ' + ', $0A, '.join('"' + x.replace('"', "'") + '"' for x in parts) + ', 0')
 
     # formations
     def song_id(name):          # SONG_* numbers from the soundbank (built before us)
@@ -297,6 +308,8 @@ def main():
         rec[0] = len(fm['enemies'])
         rec[1] = (1 if fm['boss'] else 0) | (2 if fm.get('m7') else 0)
         rec[2] = song_id(fm['song']) if fm['song'] else 0
+        rec[3] = (fm.get('win', 0) & 7) | (8 if fm.get('stop') else 0) | (16 if fm.get('sing') else 0) | \
+            (32 if fm.get('quiet') else 0)
         for k, nm in enumerate(fm['enemies']):
             rec[4 + k * 3] = EN.ENEMY_IDS[nm]
             rec[5 + k * 3] = pos[k][0]

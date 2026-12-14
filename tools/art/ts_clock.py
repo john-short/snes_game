@@ -1235,8 +1235,11 @@ def rooms():
         wall_zones=[(('rect', C(10), 0, C(26), C(13)), 'works')],
         features=[(C(2), 'arch', C(13)), (C(6), 'gearwall'), (C(27), 'gearwall'),
                   (C(8), 'conduit'), (C(30), 'conduit'), (C(12) + 8, 'conduit', C(9)), (C(32) + 4, 'dialwall')],
-        decals=partitions + tick_dec + [(C(x) - 4, C(y) - 12, winder_decal()) for (x, y) in winders],
-        block=blocks + tick_blk + [(C(5), C(14), C(6), C(15)), (C(15), C(19), C(16), C(20)), (C(22), C(14), C(23), C(15))],
+        # the alcove's mouth is the K2 door only: posts at (12,12) and (15,12) close its sides (Ch8 M2 leak)
+        decals=partitions + tick_dec + [(C(x) - 4, C(y) - 12, winder_decal()) for (x, y) in winders]
+               + [(C(12), C(12), partition_decal(C(1))), (C(15), C(12), partition_decal(C(1)))],
+        block=blocks + tick_blk + [(C(5), C(14), C(6), C(15)), (C(15), C(19), C(16), C(20)), (C(22), C(14), C(23), C(15)),
+                                   (C(12), C(12), C(13), C(13)), (C(15), C(12), C(16), C(13))],
         inlays=[('glow', C(3), C(15), 30, 14)],
         wear=[(C(x) + 8, C(y) + 12, 20) for (x, y) in winders] + [(C(gx) + 8, C(17), 18) for gx in gates.values()]
              + [(C(3), C(14), 22), (C(34), C(17), 18)],

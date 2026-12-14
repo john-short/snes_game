@@ -104,7 +104,7 @@ def escapement():
 
 
 def gears():
-    m = room_map('clock_gears', encounters='clock')
+    m = room_map('clock_gears', encounters='clock', flags='encrare')   # half the fights: the puzzle walks back twice
     for y in (18, 19, 20):
         m.warp(0, y, 'clock_escapement', 34, 16, 'left')
         m.warp(36, y, 'clock_pendulum', 3, 8, 'down')
@@ -131,11 +131,12 @@ def pendulum():
     m.warp(0, 36, 'clock_keepers', 2, 14, 'right')
     m.warp(0, 37, 'clock_keepers', 2, 15, 'right')
     # the bob sweeps each ledge (a sight cone: seen = a Pendulum fight, then it swings on)
+    # a catch is a fight, then p8_bobN puts the party in that ledge's niche ((9,8), (10,17), (15,26)), out of the sweep
     # (move 'swing', field/clockfx.asm, is the real pendulum: the Ch8 build thread switches these
-    # to m.npc(13, y, 'bob', dir, 'swing', 'p8_bob') together with the bot's timing)
-    m.npc(12, 11, 'bob', 'right', 'pace_h+watch', 'p8_bob')
-    m.npc(12, 20, 'bob', 'left', 'pace_h+watch', 'p8_bob')
-    m.npc(12, 29, 'bob', 'right', 'pace_h+watch', 'p8_bob')
+    # to m.npc(13, y, 'bob', dir, 'swing', 'p8_bobN') together with the bot's timing)
+    m.npc(12, 11, 'bob', 'right', 'pace_h+watch', 'p8_bob1')
+    m.npc(12, 20, 'bob', 'left', 'pace_h+watch', 'p8_bob2')
+    m.npc(12, 29, 'bob', 'right', 'pace_h+watch', 'p8_bob3')
     m.npc(4, 7, 'lantern', 'down', 'still', 'p8_shrine')        # kept lamps: at the top, out of the bobs' sight,
     m.npc(22, 33, 'lantern', 'down', 'still', 'p8_shrine')      # and at the foot of the last ramp, before the Regulator
     for y in range(34, 39):
@@ -186,6 +187,7 @@ def wells():
         m.trigger(18, y, 'w8_fight_s')
     for x in (14, 15, 16, 17):
         m.trigger(x, 31, 'w8_exit', 'if W8_ON')
+    m.npc(11, 23, 'lantern', 'down', 'still', 'w8_shrine')     # a kept lamp by the dial (review r1: no save from the shaft to the crown)
     m.init = 'w8_init'
     m.write()
 
