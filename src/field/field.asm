@@ -354,6 +354,7 @@ FieldFrame:
  jsl CameraFollow
  jsl StreamMap
  jsl OamClear
+ jsl FaceDraw            ; dialogue portrait first in OAM (face.asm)
  jsl StageDraw           ; emote bubbles (stage.asm)
  jsl DrawActors
  jsl StormTick           ; rain sprites and lightning (storm.asm)
@@ -415,6 +416,8 @@ PlayerControl:
  bra @idle2
 @idle:
 @idle2:
+ jsr PlayerSlide         ; on ice: carried on, no input
+ bcs @done
  lda pad_pressed
  and #PAD_A
  beq @nointeract
@@ -470,6 +473,37 @@ PlayerControl:
 @bump:
  plp
  rtl
+
+; Sliding ice: if the player stands on an MT_ICE cell and the next cell in
+; the facing direction is free, start another step that way (fast, input
+; ignored). Carry set = a slide step started. Runs from PlayerControl's idle
+; path, so it also resumes a slide after a fight or a trigger script.
+PlayerSlide:
+ .ai16
+ lda actor_tx
+ sta t0
+ lda actor_ty
+ sta t1
+ jsl MapGet
+ tax
+ lda mt_attr,x
+ and #MT_ICE
+ beq @no
+ ldx #0
+ lda actor_dir
+ jsl ActorTryMove
+ bcs @no
+ lda #4
+ sta actor_speed
+ jsl FollowStep
+ ldx #0
+ jsl ActorStep
+ sec
+ rts
+@no:
+ ldx #0
+ clc
+ rts
 
 ; Player finished a step: warps, triggers, encounters.
 PlayerArrived:

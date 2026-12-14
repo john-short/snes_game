@@ -102,6 +102,12 @@ slide_rs:      .res 2
 ; ---- dialogue decompression (field/script.asm TextGetc) ----
 text_dsp:      .res 2      ; bytes on text_dstk
 text_dstk:     .res TEXT_DSTK  ; pending right-hand symbols of the pair codes being expanded
+; ---- dialogue portraits (field/face.asm) ----
+face_cur:      .res 2      ; face id + 1 on show in the dialogue box (0 = none)
+face_tmw:      .res 2      ; tmw_shadow before the face (dark maps: OBJ is unmasked while it shows)
+face_psave:    .res 32     ; OBJ palette FACE_OBJPAL as it was before the face borrowed it
+face_row:      .res 2      ; screen tile row of the face's top (TextRowY + 1: boxtop moves the box)
+face_ypix:     .res 2      ; its OAM y (face_row*8 - 1)
 script_ram_end:
 .endv
 ; script op `haul` (OpHaul) borrows the slide variables (the two never run together)
@@ -221,3 +227,4 @@ MT_WATER   = $02
 MT_COUNTER = $04                  ; can talk across
 MT_ENCOUNT = $08                  ; random encounters
 MT_DOOR    = $10
+MT_ICE     = $20                  ; sliding ice: the player is carried on until blocked (field.asm PlayerSlide)

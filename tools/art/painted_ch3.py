@@ -181,10 +181,17 @@ def barnacle_knight():
     p.line(23, 13, 37, 13, 1); p.line(23, 14, 37, 14, 1)
     p.set(34, 13, 14); p.set(35, 13, 14); p.set(34, 14, 14)
     # barnacles and hanging weed everywhere
-    for (x, y) in ((18, 22), (21, 27), (38, 23), (42, 27), (24, 40), (33, 44), (26, 6), (34, 8),
-                   (19, 56), (36, 60), (30, 20), (14, 30)):
-        p.blob(x, y, 1.8, 1.5, [11, 10])
-        p.set(x, y, 1)
+    # barnacles grow in crusts (clusters of small cones on the lower edges of the
+    # plates), not scattered single dots: a lone pale dot with a dark centre read
+    # as an extra eye (sprite review r1, P3-11)
+    for (cx, cy, n) in ((17, 25, 4), (41, 26, 3), (21, 58, 4), (36, 61, 3), (25, 44, 3)):
+        for k in range(n):
+            x = cx + (k % 2) * 3 - (k // 2) * 1
+            y = cy + (k // 2) * 2 - (k % 2)
+            p.set(x, y, 10); p.set(x + 1, y, 10)
+            p.set(x, y + 1, 11); p.set(x + 1, y + 1, 11)
+            p.set(x + 1, y - 1, 11)                       # the cone's lit crown
+            p.set(x + 2, y + 1, 2)                        # its shadow, down-right
     for (x0, y0, L) in ((15, 29, 9), (41, 29, 8), (23, 20, 6), (36, 18, 7), (30, 52, 8)):
         for k in range(L):
             p.set(x0 + math.sin(k * 0.9) * 1.2, y0 + k, 12 if k % 3 else 13)

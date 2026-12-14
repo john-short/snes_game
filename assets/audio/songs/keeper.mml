@@ -23,7 +23,7 @@
 #def AG < d g b- > d < b- g >
 #ch 1
 ; Hob: the title melody, first pass, an octave down
-@horn v92 p9 o4 l4 E1 V36,7,40 k5
+@horn v92 p9 o4 l4 E1 V24,7,40 k5
 r2. r2.
 L
 c f a | g2 e | f a > d < | c2. |
@@ -35,7 +35,7 @@ q8 v62 o3 l2.
 a g a b- a g f e f e f f a g a a
 #ch 2
 ; Mira: the title melody, second pass (title ch1 from "v80 o4"), an octave up
-@flute v90 p11 o5 l4 E1 V40,7,32 k5
+@flute v90 p11 o5 l4 E1 V22,6,32 k5
 r2. r2.
 L
 [r2.]16

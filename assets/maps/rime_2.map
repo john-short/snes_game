@@ -85,8 +85,8 @@ legend:
   L rime_2_9_10
   M rime_2_10_10
   N rime_2_11_10
-  O flags
-  P flags2
+  O rimeflags
+  P rimeflags2
   Q rime_2_14_10
   R rime_2_15_10
   S rime_2_16_10
@@ -162,62 +162,78 @@ legend:
   Γ rime_2_9_18
   Δ rime_2_10_18
   Ε rime_2_11_18
-  Ζ rime_2_17_18
-  Η rime_2_18_18
-  Θ rime_2_22_18
-  Ι rime_2_23_18
-  Κ rime_2_25_18
-  Λ rime_2_26_18
-  Μ rime_2_2_19
-  Ν rime_2_3_19
-  Ξ rime_2_4_19
-  Ο rime_2_8_19
-  Π rime_2_9_19
-  Ρ rime_2_10_19
-  Σ rime_2_11_19
-  Τ rime_2_17_19
-  Υ rime_2_18_19
-  Φ rime_2_23_19
-  Χ rime_2_24_19
-  Ψ rime_2_25_19
-  Ω rime_2_3_20
-  α rime_2_4_20
-  β rime_2_10_20
-  γ rime_2_11_20
-  δ rime_2_22_20
-  ε rime_2_23_20
-  ζ rime_2_24_20
-  η rime_2_3_21
-  θ rime_2_4_21
-  ι rime_2_6_21
-  κ rime_2_7_21
-  λ rime_2_8_21
-  μ rime_2_9_21
-  ν rime_2_18_21
-  ξ rime_2_19_21
-  ο rime_2_20_21
-  π rime_2_21_21
-  ρ rime_2_22_21
-  ς rime_2_3_22
-  σ rime_2_4_22
-  τ rime_2_6_22
-  υ rime_2_7_22
-  φ rime_2_8_22
-  χ rime_2_9_22
-  ψ rime_2_10_22
-  ω rime_2_11_22
-  一 rime_2_12_22
-  丁 rime_2_13_22
-  丂 rime_2_14_22
-  七 rime_2_15_22
-  丄 rime_2_16_22
-  丅 rime_2_17_22
-  丆 rime_2_18_22
-  万 rime_2_19_22
-  丈 rime_2_20_22
-  三 rime_2_3_23
-  上 rime_2_4_23
-  下 rime_2_6_23
+  Ζ rime_2_16_18
+  Η rime_2_17_18
+  Θ rime_2_18_18
+  Ι rime_2_19_18
+  Κ rime_2_20_18
+  Λ rime_2_21_18
+  Μ rime_2_22_18
+  Ν rime_2_23_18
+  Ξ rime_2_25_18
+  Ο rime_2_26_18
+  Π rime_2_2_19
+  Ρ rime_2_3_19
+  Σ rime_2_4_19
+  Τ rime_2_8_19
+  Υ rime_2_9_19
+  Φ rime_2_10_19
+  Χ rime_2_11_19
+  Ψ rime_2_15_19
+  Ω rime_2_16_19
+  α rime_2_17_19
+  β rime_2_18_19
+  γ rime_2_19_19
+  δ rime_2_20_19
+  ε rime_2_21_19
+  ζ rime_2_22_19
+  η rime_2_23_19
+  θ rime_2_24_19
+  ι rime_2_25_19
+  κ rime_2_3_20
+  λ rime_2_4_20
+  μ rime_2_10_20
+  ν rime_2_11_20
+  ξ rime_2_16_20
+  ο rime_2_17_20
+  π rime_2_18_20
+  ρ rime_2_19_20
+  ς rime_2_20_20
+  σ rime_2_21_20
+  τ rime_2_22_20
+  υ rime_2_23_20
+  φ rime_2_24_20
+  χ rime_2_3_21
+  ψ rime_2_4_21
+  ω rime_2_6_21
+  一 rime_2_7_21
+  丁 rime_2_8_21
+  丂 rime_2_9_21
+  七 rime_2_18_21
+  丄 rime_2_19_21
+  丅 rime_2_20_21
+  丆 rime_2_21_21
+  万 rime_2_22_21
+  丈 rime_2_3_22
+  三 rime_2_4_22
+  上 rime_2_6_22
+  下 rime_2_7_22
+  丌 rime_2_8_22
+  不 rime_2_9_22
+  与 rime_2_10_22
+  丏 rime_2_11_22
+  丐 rime_2_12_22
+  丑 rime_2_13_22
+  丒 rime_2_14_22
+  专 rime_2_15_22
+  且 rime_2_16_22
+  丕 rime_2_17_22
+  世 rime_2_18_22
+  丗 rime_2_19_22
+  丘 rime_2_20_22
+  丙 rime_2_3_23
+  业 rime_2_4_23
+  丛 rime_2_6_23
 map:
   .,::::::::::::::::::::::::::
   ::::::::::::::::::::::::::::
@@ -237,20 +253,20 @@ map:
   :ÓOOOPOOOOPOOOOOPPOOOOPPOPÔ:
   :ÕOOPOOOOPOPPPPPOOOOPOOOOOÖ:
   :×ØOOOOOOOOOPPPPOPOOOOÙÚPÛÜ:
-  :ÝΑOOOOOΒΓΔΕOOOOPΖΗOOOΘΙOΚΛ:
-  ::ΜΝΞOOOΟΠΡΣOPOOOΤΥPOOOΦΧΨ::
-  :::ΩαPOPOOβγOPPOOOOOOOδεζ:::
-  :::ηθOικλμOPPOPOPPνξοπρ:::::
-  :::ςσOτυφχψω一丁丂七丄丅丆万丈:::::::
-  :::三上O下:::::::::::::::::::::
+  :ÝΑOOOOOΒΓΔΕOOOOΖΗΘΙΚΛΜΝPΞΟ:
+  ::ΠΡΣOOOΤΥΦΧOOOΨΩαβγδεζηθι::
+  :::κλOOPOOμνOPOOξοπρςστυφ:::
+  :::χψOω一丁丂POPOOOPP七丄丅丆万:::::
+  :::丈三O上下丌不与丏丐丑丒专且丕世丗丘:::::::
+  :::丙业O丛:::::::::::::::::::::
 npcs:
   8 20 lantern down still r6_shrine
 warps:
   4 23 rime_1 22 11 down
   5 23 rime_1 23 11 down
-  21 10 rime_3 12 22 up
-  22 10 rime_3 13 22 up
-  23 10 rime_3 13 22 up
+  21 10 rime_glass 12 21 up
+  22 10 rime_glass 12 21 up
+  23 10 rime_glass 12 21 up
 triggers:
   15 11 r6_seal unless R6_SEAL
   15 12 r6_seal unless R6_SEAL

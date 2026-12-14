@@ -14,6 +14,9 @@ Liss's book and the relighting (RIME_LIT, CH6_END).
 Exit status 0 = Chapter 6 complete (saves build/ch6_rime.state).
 
 Run from the repo root after a plain build:  python3 tools/emu/play_ch6_rime.py
+LS_IB_FIGHT=1 clears KESTREL_LOG first, so the Tern's picket is fought (the
+route for a player who skipped the Kestrel's cabin in Chapter 5); that run
+saves no state.
 """
 import os
 import sys
@@ -23,6 +26,8 @@ from playkit import Play, GameOver, save_state  # noqa: E402
 from play_ch6_lantern import leave_veil  # noqa: E402
 
 # tools/art/m7world.py DOCKS
+FIGHT = bool(os.environ.get('LS_IB_FIGHT'))                  # fight the Tern's picket (no crew list); saves no state
+
 DOCK = {'shelf': (424, 214), 'rime': (380, 100), 'brindle': (268, 924)}
 
 
@@ -67,8 +72,17 @@ def play_rime(p):
 
     # ---- Interlude B: the Rime Shelf edge ----
     if not d.r16('world_on'):
+        if FIGHT:                                             # rest first, as a player about to fight would
+            warp_to(4, 14, 'veil_inn', 'up')
+            go(4, 6); p.talk_through('up')                    # the innkeep
+            print(f'  rested: hp {[p.hp(m) for m in party()]}')
+            warp_to(7, 10, 'veil', 'down')
         leave_veil(p)                                         # ch6_lantern.state: the Lantern Square
     need('IB_READY', 'Interlude B opening (both tier-2 towers lit, then aboard)')
+    if FIGHT:                                                 # the route without the Kestrel's crew list
+        f = S['F_KESTREL_LOG']
+        d.e.wram[d.sym['flags'] + f // 8] &= ~(1 << (f % 8)) & 0xFF
+        print('  (LS_IB_FIGHT: crew list cleared, the Tern must be fought)')
     sail('shelf')
     scene(lambda: True, 60)                                   # the ice cliff, the Tern
     go(16, 21)
@@ -76,6 +90,8 @@ def play_rime(p):
     scene(lambda: flag('IB_STOOD') and n.map_name() == 'tolle_2f', 500)
     need('IB_STOOD', 'the Tern scene')
     print(f'  the Tern: {"talked down" if flag("IB_TALKED") else "fought"}')
+    if FIGHT and flag('IB_TALKED'):
+        raise GameOver('LS_IB_FIGHT: the Tern was talked down, not fought')
     snap('brindle morning')
     scene(lambda: flag('IB_DONE'), 300)
     need('IB_DONE', 'the Brindle morning')
@@ -93,6 +109,66 @@ def play_rime(p):
 
     sail('rime')
     play_tower(p)
+
+
+# tools/art/ts_tower_rime.py GLASS_PATH (the mirror floor's safe cells, entry to stair)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
+from ts_tower_rime import GLASS_PATH  # noqa: E402
+
+# the gallery's ice: (direction, where the slide stops), from the entry (12,22)
+ICE_ROUTE = [('up', (12, 21)), ('up', (12, 10)), ('right', (18, 10)), ('down', (18, 20)), ('right', (20, 20)),
+             ('up', (20, 17)), ('left', (7, 17)), ('up', (7, 12)), ('left', (6, 12)), ('up', (6, 11)),
+             ('left', (5, 11))]
+
+
+def settle(p, limit=600):
+    """Wait until the player stands still (a slide carries on by itself), fighting if one starts."""
+    d = p.d
+    last, still = None, 0
+    for _ in range(limit):
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()
+            last, still = None, 0
+            continue
+        d.wait(1)
+        pos = d.pos()
+        if pos == last and not d.r16('actor_move'):
+            still += 1
+            if still >= 8:
+                return pos
+        else:
+            still = 0
+        last = pos
+    return d.pos()
+
+
+def slide(p, dr, to):
+    """Tap once and let the ice carry Mira; a fight mid-slide is fought and the slide carries on."""
+    d = p.d
+    start = settle(p)                                         # a fight that began on the last slide's end
+    d.tap(dr, hold=3, after=2)
+    for _ in range(4):
+        pos = settle(p)
+        if pos == to:
+            return
+        d.wait(90)                                            # a fight may be starting
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()
+        elif d.pos() == start:                                # the tap was eaten (a fight's fade): again
+            d.tap(dr, hold=3, after=2)
+    raise GameOver(f'ice: slide {dr} ended at {d.pos()}, expected {to}')
+
+
+def walk_path(p, path):
+    d = p.d
+    p.go(path[0][0], path[0][1] + 1)
+    for (x, y) in path:
+        cx, cy = d.pos()
+        dr = {(0, -1): 'up', (0, 1): 'down', (-1, 0): 'left', (1, 0): 'right'}[(x - cx, y - cy)]
+        d.step(dr)
+        settle(p, 60)
+        if d.pos() != (x, y):
+            raise GameOver(f'mirror floor: at {d.pos()} after {dr}, expected {(x, y)} ({p.n.map_name()})')
 
 
 def play_tower(p):
@@ -134,8 +210,31 @@ def play_tower(p):
     shrine(23, 17)
     warp_to(17, 12, 'rime_1', 'up')
     scene(lambda: flag('R6_F1'), 100)
-    go(5, 14); p.talk_through('up')                           # brazier 1
-    go(26, 16); p.talk_through('up')                          # brazier 2: the ice wall thaws
+    def rest():
+        # RNG drift (any audio timing change) can leave the party low after rime_1's
+        # fights: walk back out to the isle's shrine rather than press on
+        if not low(60):
+            return
+        print(f'  low on rime_1 (hp {[p.hp(m) for m in party()]}): back to the shrine')
+        go(14, 24)
+        d.step('down'); d.wait(80); n.finish()
+        if n.map_name() != 'rime_isle':
+            print(f'  (no way out from {n.map_name()} {d.pos()})')
+            return
+        shrine(23, 17)
+        warp_to(17, 12, 'rime_1', 'up')
+
+    def reach(x, y):
+        for _ in range(8):                  # one fight at a time; rest when hurt
+            if go(x, y, tries=1, careful=True) or d.pos() == (x, y):
+                return
+            rest()
+        go(x, y)
+
+    rest()
+    reach(5, 14); p.talk_through('up')                        # brazier 1
+    rest()
+    reach(26, 16); p.talk_through('up')                       # brazier 2: the ice wall thaws
     need('R6_THAW', 'the thaw')
     p.open_cells('rime_1', [(x, y) for x in range(21, 25) for y in range(11, 14)] + [(22, 10), (23, 10)])   # copytiled in: nav can't see it
     if low(60):
@@ -149,9 +248,18 @@ def play_tower(p):
     need('R6_SEAL', 'the ice seal')
     p.open_cells('rime_2', [(x, y) for x in range(21, 24) for y in range(10, 12)])
     print(f'  alone: party {party()} lv {[lv(m) for m in party()]}')
-    warp_to(22, 10, 'rime_3', 'up')
+    warp_to(22, 10, 'rime_glass', 'up')
+    scene(lambda: flag('R6_GLASS'), 100)
+    walk_path(p, GLASS_PATH)                                  # the remembered runner
+    d.step('up'); d.wait(80); n.finish()
+    if n.map_name() != 'rime_3':
+        raise GameOver(f'mirror floor: expected rime_3, at {n.map_name()} {d.pos()}')
     scene(lambda: flag('R6_F3'), 100)
-    shrine(13, 19)
+    shrine(9, 21, 'left')
+    go(12, 22)
+    for dr, to in ICE_ROUTE:                                  # the sliding ice
+        slide(p, dr, to)
+    shrine(3, 11, 'left')                                     # the landing shrine before the lamp room
     warp_to(4, 10, 'rime_top', 'up')
     scene(lambda: flag('R6_TOP'), 100)
     print(f'  before the Hoarfrost: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]}')
@@ -173,7 +281,8 @@ if __name__ == '__main__':
     ok = True
     try:
         play_rime(p)
-        save_state(d, 'build/ch6_rime.state', 'build/ch6_rime.rom')
+        if not FIGHT:
+            save_state(d, 'build/ch6_rime.state', 'build/ch6_rime.rom')
     except GameOver as e:
         ok = False
         print('stopped:', e)

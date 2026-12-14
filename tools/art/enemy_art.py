@@ -741,7 +741,8 @@ def drone(v):
     return s
 
 
-ENGINE_BOSS = {'brass': V(body='#c09040', dark='#5a4030', glow='#80f0ff')}
+ENGINE_BOSS = {'brass': V(body='#c09040', dark='#5a4030', glow='#80f0ff'),
+               'governor': V(body='#a8783a', dark='#34463a', glow='#f8c860')}   # Ch8 the Regulator
 
 
 def engine_boss(v):

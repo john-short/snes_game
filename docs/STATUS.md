@@ -43,6 +43,13 @@ that reviewers should look at. It is a work in progress, not a final report.
   Played start to the cave mouth in snes9x with tools/emu/nav.py; the boss was
   checked with a test build (LS_LEVEL) and balanced with tools/data/balance.py.
 
+## Dialogue portraits (engine, Dec 14)
+- Engine in place: a page whose speaker has a portrait shows a 48x48 face at the left of the box (src/field/face.asm,
+  bank `$F7`), and its text wraps beside it. Source art is PNG drop-in (`assets/portraits/`, PIPELINES "A portrait").
+- **No portrait art yet.** The first painted set (procedural, then flat planes) was rejected by John (Osk read as
+  wonky and heavy); a new thread is redoing the art from scratch. Until then `faces.txt` is empty and no face shows.
+- Not done yet: menu portraits (main menu/status 48x48 cells), hero expressions.
+
 ## Chapter 2: the Dry Flats and Port Gallow (first pass, built Dec 13)
 - Three new tilesets: `seabed` (cracked mud, wet sand, salt pans, the shell-grit
   Varrin trail with no encounters, island plateaus with two-cell tide-line
@@ -267,7 +274,9 @@ that reviewers should look at. It is a work in progress, not a final report.
   window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
   Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
   stores (oil cans, wick rope, a spare lens wheel).
-- Open: Gallow/Veil interiors on their own sets (waiting for tile compression), wall depth in rooms,
+- Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
+  have their own tilesets, rugs and window light.
+- Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
 ## Tower identities and field/battle match (style review r1 S3/S4, Dec 14, milestones/towers-r1/)
@@ -290,6 +299,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   bluer night; the after-signal dawn is a grey-violet first light, not a warm dusk), Shoals (a moonlit night,
   lighter and greyer). In-game mean luma/saturation field vs battle now within 0.12 for Skerry, Lantern,
   Rime, fort, Shoals and Archive (milestones/towers-r1/pairs.png). The Mire's gap is its pale fog.
+- Chapter 7 field art (towers r1 follow-up, milestones/towers-r1/ch7/): the Drowned Stair, causeway and sluice
+  hall have sea-glass walls (`seapane`) in place of the Mire's brick and moon windows, gull_4 has wet tide-rock
+  walls (`tiderock`); the held water is calmer and greyer and its flecks no longer read as a starfield; drowned
+  verdigris columns stand in the water. The `seabed` battle backdrop is now that sluice hall (it was an open
+  sunlit seabed). gull_4 fights still use the Gull Cave backdrop (the same cave; dS 0.16, just over target).
 
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
@@ -384,27 +398,65 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Chapter 6: Interlude B and the Rime Light (first pass, built Dec 14)
 - **Interlude B** (assets/scripts/ch6_interlude_b.evt, prefix `b6_`, ~2,300 words). Any boarding once `MIRE_LIT` and
   `VEIL_LIT` both burn sets `IB_READY` (the generated `w6_sail_*` scripts, m7world.check_docks), which opens dock
-  `shelf` (world 424,214) to `shelf_edge` (first pass: the Shoals tileset at night, the ice cliff drawn as isle rock).
+  `shelf` (world 424,214) to `shelf_edge` (painted whole in ts_tower_rime, tileset `rime_shelf`: the ice cliff of the shelf, the *Tern* on
+  her runners, the picket's tents and fire).
   Beach triggers run `b6_tern`, because a warp in a map's init script never fires: the *Tern*'s picket under Wick Aldous,
   talked down by name with the Kestrel's crew list (`KESTREL_LOG` -> `IB_TALKED`) or fought (`kestrel_crew`: two
   Kestrel Hands L38 + the Bosun L39); the Meridian is anchored across the Seabed Gate; Tamsin reads Corvane's letter
   to Imogen aloud; Hannah Rook gives the way over the ice. Then the Brindle morning (`b6_home`, called from
-  `s6_tolle_init`): Mira has slept round the clock and half again, Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
-- **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,000 words; tools/art/ts_tower_rime.py, 4 tilesets
-  `rime_out/in/mid/hi`; maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
+  `s6_tolle_init`): Mira has slept round the clock and half again (the party is healed), Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
+- **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,300 words; tools/art/ts_tower_rime.py, tilesets
+  `rime_out/in/mid/glass/hi` (+ `rime_shelf`); maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
   `W_ICE_MAX` in world.asm). Isle (the station house with Mira's mitten), floor 1 (two braziers thaw the ice wall:
   alt `thaw`), floor 2 (Liss's coat, bunk and log; the ice seal lets the keeper through: alt `open`, Osk, Pell and
-  Tamsin leave), floor 3 and the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
+  Tamsin leave), the mirror floor (`rime_glass`: the ice shows the hall as Liss kept it, a red runner under the ice;
+  `GLASS_PATH` in ts_tower_rime is the safe way, every other ice cell has an `r6_thin` trigger that cracks and drops
+  Mira back to the stair foot), the gallery (`rime_3`: one sheet of sliding ice, `MT_ICE` cells, eight pillars; the
+  route is 11 slides, checked dead-end free; shrines on the dry entry flags and the stair landing), the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
   Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
 - Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
-  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp, Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
+  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp 38, MAG 1.15 since three of them wiped a healed L41 party in the chain; Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
 - Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
-  build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`).
-- Open: shelf_edge has no art of its own (Shoals tiles, no snow or ice cliff); the mirror floor (rime_mirror) and the
-  sliding ice from the plan are not built; Hannah Rook's walk to the tower ("I'll tell you about her on the way") is
-  only promised; Interlude B's fight path (no crew list) is not bot-tested; the frozen sea round the isle reads as water.
+  build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks
+  `GLASS_PATH` and slides `ICE_ROUTE`. `LS_IB_FIGHT=1` clears `KESTREL_LOG` first so the *Tern*'s picket is fought
+  (saves no state).
+- Review r1 fixes (milestones/rime-r1): the ice closes over the rime_glass stair behind Mira until `RIME_LIT`
+  (`r6_down` triggers on row 22, the rime_2 stair lands her on row 21), so she can't walk out alone; shelf_edge uses
+  group `shelf_quiet` (no random fights, the rimeshelf backdrop for the *Tern* fight); the lamp room has the frosted
+  great lens (`frozen_lamp`) and the keeper's chair, and the Hoarfrost sits in it as a field actor (sprite sheet
+  `hoarfrost`, palette 27) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
+- Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
+  the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
+  opens on the snow south of the camp (the cliff shows once the party walks north).
+
+## Chapter 8: the Deep Clock (first pass, building; docs/CH8_ENDING.md)
+- **Rooms** (tools/art/ts_clock.py, seven tilesets `clock_esc/gear/pend/hall/well/top/face`; maps tools/maps/ch8.py,
+  script assets/scripts/ch8.evt, ~7,000 words): the escapement (three winders: each turn swings the escapement one
+  beat, the sun doors and the moon doors take turns; alts `tick`/`tock`), the gears (three gears over a pit, one
+  winder, two pawls; alts `a_ns`..`c_ew`, `pa_*`, `pb_*`; flags `GR_A/B/C` = that spoke lies E-W; the worked
+  solution needs both pawls and two walks back), the pendulum shaft (bob ledges: `bob` NPCs with `pace_h+watch`,
+  the Regulator), the Hall of Keepers (memories in order with `tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
+  the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
+  fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
+  (shrine, last talk), the heart (Orla in the chair, `battle warden`).
+- **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
+  Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
+  first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
+  shaft and the foot of its last ramp. A bob's catch alternates a fight and a duck (`PD_DUCK`). The Regulator (L43
+  boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
+  for one hero. The Warden L45, HP x2.6, no Rewind for now (its heal of power 200 undid ~1,400 HP in one cast).
+  Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
+- **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 28-31), bob (a prop).
+- Test: tools/emu/play_ch8.py, exit 0 on dev (Dec 14): 31 fights won, L41 -> 44, the Warden beaten with the party at
+  ~30% HP; ~43 min with reading. Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
+  tier-6 gear (a fixture, not a save), warp to the escapement. It reads collision live from WRAM (`live_grid`) so
+  copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
+- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; phase 3's `keeper_v1-4` and the `ending`/`credits` songs are not used yet (the clock maps play `clock`, the Regulator
+  `regulator`, the Warden `warden`, the Hall memories and the crown `keeper`/`camp`); the Warden's three phases, its arms and the Sing command; after the Warden the game
+  returns to the title (EndingSequence is a stub): the ending, epilogue, credits and clear save are drafts
+  (drafts/ending.evt, credits.txt).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at
@@ -494,8 +546,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   mouth; Ambry a black scholar's cap and crimson coat (palette 26); the hound's front view is a dog (drop ears,
   muzzle); the Index Engine redrawn as a 3/4-view brass cabinet (104x100) and the Bilge Queen reared in an arch;
   enemy motion (P3-10): breathing, hover bob, attack lunge and hit shake via HDMA ch3 (bt_motion.asm).
-- Open from the review: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the rays and
-  knights' barnacles (P3-11). The battle party is being redrawn in painted style (another thread).
+- Ch7-8 pictures (Dec 14): the seabed four, Admiral Corvane (human cap), the five clock enemies, three light-well
+  strays, the Regulator, the Warden (Orla in the keeper's chair) and her four arms painted (painted_ch7b.py,
+  painted_ch8.py); P3-11: the rays redrawn as kites seen from above (sand/mire/night follow), knights' barnacles
+  as crusts. Open: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the Folio Golem's stripes.
+  Enemy gfx banks ~90% full before Ch8's new keys (governor, strays, arms add ~9.5 KB).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
 - P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the
@@ -523,7 +578,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   ch6_lantern.state with CH6_END set by hand, sailing to Brindle). Ends at the gangway (C7_M1), saves ch7_m1.state.
 - Not done (milestone 2): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
   gate_mouth camp, the optional reliquary; lever sprites don't show their state; the seabed backdrop is still the
-  old one-palette picture; the Caustic Ray is not translucent yet; the Gate has no song of its own (mystery).
+  old one-palette picture; the Caustic Ray is not translucent yet. The stair, causeway and sluice play `gate` (audio thread, Dec 14); `meridian`, `meridian_guns` and `corvane_duel` are ready for M2.
 - ROM space: the Rime and Gate tilesets didn't fit the tileset banks, so tiles are LZSS-compressed now (decoded at
   map load into `$7FC000`): 33 of 55 banks, about 780 KB free for Chapter 8. Mire lamp room: the reed-bound lens.
 - Fixes in the same commit: copytile no longer draws off-screen cells into the wrapped tilemap (the Lantern's phantom
@@ -830,6 +885,41 @@ Fix order steps 1-6 done (re-review requested):
   L6_SIEGE, from l6_veil_init; `music veil` after the landing party) and `flood` (abbey court, cloister and nave
   inits while IA_RACE; `music abbey` once safe in the chancel). `music boss` before the Cinder Matron, the Tempest
   Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`).
+- Flute fix (Dec 14; the owner heard the flute as "a drunk violin": a very rapid attack and a vibrato far too fast).
+  Causes, measured in the emulator by the new tools/audio/sustain.py: every held wind and bowed note looped 66-100 ms of
+  its recording, and what the loop caught of the player's swell came back every pass, a 2-3 dB tremolo at the loop
+  rate (5-24 Hz, faster up the range); the flute recording had the player's vibrato in it and the songs stacked
+  V30-47 (+-13-20 c at 5.5 Hz, from the first instant) on top; the flute spoke in 6 ms (ADSR attack 14). Fixes:
+  recorded.level_loop flattens every loop round the seam (tremolo 2.9 -> 0.2-0.9 dB on flute, oboe, horn, trumpet,
+  violin); the flute is three non-vibrato VSCO 2 CE recordings (sounding C5, A5, E6) as compile-time key zones
+  (mml.ZONES: a song writes @flute and each note plays the nearest recording) with a 96 ms attack; oboe and horn
+  attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
+  V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
+  most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Ch7/8 music review r1 fixes (milestones/ch7-ch8-music-review, 7.5/10). P1, the violin shrill over G5 (39-46 %
+  of the note above 4 kHz): a dark top zone `fiddle_hi` (same recording, harmonics 1-4 kept, 9 kHz storage, 1.1 KB),
+  also used by strings and cello up there; now 10-16 %. Room: the driver tables moved down (arrays part 2 `$1100`,
+  directory `$1200`, instruments `$1300`, SFX `$1480`, samples from `$1500`: +768 bytes) and the violin is stored at
+  20 kHz (k8). The choir over G5 is a compile error (mml.TOP); corvane's high tune went to the flute. sustain.py holds
+  A#5 and D6 too and gates on brightness. P2: meridian_guns' tom fill (16ths re-keyed at 168 bpm, 0.05 FS steps) is
+  four falling quarter toms (big clicks 3.5 -> 1.4-2.1/min); regulator's bass q6 -> q8 and a marimba tick two octaves
+  over the pizz (clicks 22.6 -> 4.2/min, >3 kHz 0.2 -> 1.0 %); meridian_guns' strings up an octave, kick and bass down
+  (centroid 503 -> 567 Hz). Both are still under the review's 700 Hz aim. P3: meridian's bell takes F under the
+  violin's A5 (was B-flat). Keying off two ticks early at fast tempi made clicks worse (GOTCHAS).
+- Stretched recordings (audio r3 M2): ARAM has about 150 bytes left, so the new zones reuse recordings already in the
+  bank (recorded.ALIAS, no sample bytes): low strings (A#3 and down, the battle and boss ostinatos) play the D3 cello
+  recording with the strings' envelope instead of the F#4 strings 2 octaves down, and the cello from D4 up plays the
+  A4 violin instead of its D3 recording a tenth up. Strings now span -7..+21 semitones from a recording, cello
+  -22..+11. Harp, pizz and marimba keep one recording (the owner hears the plucked strings as fine); new
+  recordings for them, the oboe's low notes or the violin's top would need ARAM (the echo at EDL 3 would free 2 KB).
+- Ch7 and Ch8 music (Dec 14, renders milestones/ch7-ch8-music): gate (the Seabed Gate, F# minor 3/4, oboe),
+  meridian (the ship, G minor march), meridian_guns (the guns boss, B minor 168, trumpet riff at q8),
+  corvane_duel (E minor hymn battle), clock (the Deep Clock: A minor tick on pizz and woodblock, organ, the
+  Warden's falling fourths in the cello), regulator (A minor 152 boss), warden (E minor 3/4 160: the Keeper's
+  Song inverted on the trumpet), keeper_v1..v4 (the Warden's phase 3: the Keeper's Song in B-flat, one layer added
+  per verse; the event script switches song at each Sing), ending (the Keeper's Song whole in D major, horn then
+  violin and band) and credits (a medley of title, yacht, varrin, tower and keeper). All appended to order.txt;
+  bands in loudness.py; every note within 4 c (notecheck), no held semitone clashes (review close.py).
 - Story/music review r1 audio (milestones/story-music-r1): a game-wide loudness plan. Every song has a band in
   tools/audio/loudness.py (quiet rooms -19.5, field -17.25, set pieces -16.75, title -16, random battle -14.75,
   bosses and guardians -14 LUFS, integrated BS.1770 over 90 s) and a `#gain` dB line set from `song_report.py

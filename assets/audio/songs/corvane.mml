@@ -68,9 +68,9 @@ c1 r1 r1 r2 [c32]16 c1 r1 r1 r2 [c32]16
 r1 r1 r1 r1 r1 r1 r1 r2 [c32]16
 v68 o2 e1 r1 r1 o1 b2 [b32]16 o2 e1 r1 o1 b2 [b32]16 o2 e2 r2 v54
 #ch 7
-; a soft choir on the tune at pitch, an octave over the horn (strings at o5-o6
-; click at note changes, GOTCHAS)
-@choir q8 v44 p13 l4 E1
+; a soft flute on the tune at pitch, an octave over the horn (strings at o5-o6
+; click at note changes, GOTCHAS; the choir over G5 was shrill, mml.TOP)
+@flute q8 v46 p13 l4 E1 V18,6,30
 r1 r1
 L
 {M1} {M2} {M3} {M4}
