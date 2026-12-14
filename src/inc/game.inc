@@ -189,6 +189,8 @@ clk_upl:       .res 2      ; pendulum tiles uploaded since the last ClockRestore
 clk_latch:     .res 2      ; bit per actor: its bob has caught the player this pass
 clk_jolt:      .res 2      ; this map ticks (HDMA ch7 wave)
 clk_jt:        .res 2      ; frame of the running wave (0 = none)
+clk_dimrm:     .res 2      ; this map dims while Mira's lantern is down the well
+clk_dim:       .res 2      ; current dim level (0..CLK_DIM), stepped by DimTick
 clk_dx:        .res 2
 clk_rise:      .res 2
 clk_rod:       .res 2

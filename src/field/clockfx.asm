@@ -16,7 +16,9 @@
 ;    machine. Ch7 is on only while the wave runs.
 ;  - Mira's lantern: from WL_MIRA (she lowers it into her well) until
 ;    CL_CROWN (she has it back) the wells, the crown and the heart are a step
-;    darker (colour math subtract, CLK_DIM).
+;    darker (colour math subtract, CLK_DIM). DimTick watches the flags every
+;    8 frames, so the light drains out of the room while she lets the lantern
+;    down (and comes back at CL_CROWN) with no script op.
 ;  - The conduit pulse, the turning gear teeth and the plinth flames are
 ;    palette cycles of the clock tilesets (tools/art/ts_clock.py CYCLES).
 ; ClockRestore is called at the end of LightRestore (after StormRestore).
@@ -34,6 +36,8 @@ ClockRestore:
  stz clk_upl
  stz clk_jt
  stz clk_jolt
+ stz clk_dimrm
+ stz clk_dim
  A8
  lda hdmaen_shadow
  and #$7F
@@ -70,24 +74,72 @@ ClockRestore:
  plp
  rtl
 @dim:
+ lda #1
+ sta clk_dimrm
+ jsr DimWant
+ sta clk_dim
+ jsr DimApply
+ plp
+ rtl
+
+; A = the dim level the flags ask for (CLK_DIM from WL_MIRA until CL_CROWN, else 0).
+DimWant:
+ .ai16
  lda #F_WL_MIRA
  jsl TestFlag
- beq +
+ beq @no
  lda #F_CL_CROWN
  jsl TestFlag
- bne +
+ bne @no
+ lda #CLK_DIM
+ rts
+@no:
+ lda #0
+ rts
+
+; Write clk_dim into the colour-math shadows (0 = colour math off).
+DimApply:
+ .ai16
+ lda clk_dim
  A8
+ beq @off
  stz cgwsel_shadow
  lda #$B3                ; subtract: BG1 BG2 OBJ backdrop (not the text)
  sta cgadsub_shadow
- lda #$E0 | CLK_DIM
+ lda clk_dim
+ ora #$E0
  sta coldata_shadow
  sta coldata2_shadow
  sta coldata3_shadow
  A16
-+
- plp
- rtl
+ rts
+@off:
+ stz cgadsub_shadow
+ lda #$E0
+ sta coldata_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
+ A16
+ rts
+
+; Every 8 frames step the dim one level toward what the flags ask for.
+DimTick:
+ .ai16
+ lda frame_count
+ and #7
+ bne @done
+ jsr DimWant
+ cmp clk_dim
+ beq @done
+ bcc @down
+ inc clk_dim
+ bra @set
+@down:
+ dec clk_dim
+@set:
+ jsr DimApply
+@done:
+ rts
 
 ; FieldFrame / ScriptFrame, after DrawActors: the pendulums and the tick.
 ClockFrame:
@@ -98,6 +150,10 @@ ClockFrame:
  lda clk_jolt
  beq +
  jsr JoltTick
++
+ lda clk_dimrm
+ beq +
+ jsr DimTick
 +
  ldx #2
 @loop:
