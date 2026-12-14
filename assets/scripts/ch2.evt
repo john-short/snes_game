@@ -388,11 +388,13 @@ again:
   text "Durrow: Osk Varr, at the moorings past the west stair. Tell him I sent you. Then duck."
   end
 thanks:
+  boxtop on
   text "Durrow: You brought Teo back alive? From the Halvard?"
   text "Durrow: The surgeon says he'll keep his leg. That's more than I'd have bet on."
   text "Mira: There were crates in the hold, Captain. Sealed with lead and stamped with a fouled anchor."
   text "Durrow: The Halvard was supply. Rope, powder, biscuit."
   text "Mira: Father found that same stamp. On an iron cap clamped over our lamp the night it went out."
+  emote 10 dots 50
   text "Durrow: ...Osk. You've gone quiet. You know that mark?"
   text "Osk: I've seen it. Around. That's all."
   text "Durrow: Hm. Then I'd keep it to yourselves. Especially around anyone in a blue coat."
@@ -403,6 +405,8 @@ thanks:
   give strong_tonic 3
   sfx chest
   text "Received 3 Strong Tonics."
+  emote 1 excl 40
+  face 1 up
   text "Shouting down on the quay, and the scrape of something heavy on mud. Durrow looks out of the window, and his face closes like a shutter."
   text "Durrow: Him again. Come and see. And keep your mouths shut, the pair of you."
   fadeout
@@ -414,8 +418,14 @@ after:
 script go_init
   ifnot TEO_SAVED -> done
   if DURROW_THANKS -> done
+  # Osk comes in with Mira; Durrow comes round his desk to meet them
+  party osk 10 7 10 up
   fadein
+  move player up
+  move 10 up
   wait 20
+  boxtop on
+  face 1 down
   text "Back in Port Gallow, Teo is carried up the quay to the surgeon. Captain Durrow meets them at the tower door."
 done:
   end
@@ -529,10 +539,22 @@ done:
 
 script w_queen
   if QUEEN_DEAD -> done
+  # Osk comes down the ladder behind Mira
+  party osk 10 here up
+  move 10 up
+  face 10 down
   text "Teo: Osk! Osk, is that you? Don't come down here, it's..."
+  emote 10 excl 40
+  move 10 down
+  move 10 aside_right
+  face 10 down
+  sfx rumble
+  shake 24
+  emote player excl 40
   text "Something unrolls from around the mast stump: plate after grey plate, legs by the dozen, feelers as long as oars."
   text "Osk: Bilge Queen. A sea louse that never stopped growing. They live in wrecks and eat whatever falls in."
   text "Mira: Then she's eaten her last."
+  hide 10
   music none
   battle bilge_queen
   setflag QUEEN_DEAD
@@ -546,6 +568,11 @@ script w_teo
   text "Teo: Osk! Get me out from under this!"
   end
 free:
+  party osk 10 here down
+  move 10 aside_right
+  face 10 down
+  pose 1 hurt
+  wait 20
   text "Osk heaves the crates off his partner. Teo's leg is bad, but he is alive, and furious, and talking."
   text "Teo: A day and a night! A whole night I listened to that thing chewing on the hull, waiting for me to stop moving."
   text "Osk: You said easy money."
@@ -554,12 +581,14 @@ free:
   text "Osk pulls out a damp page torn from a ledger. The cargo is listed only as STORES, SEALED."
   text "Teo: Read the bottom. 'Abbey of the Rock, to be landed by Varrin boats at night. Remainder to Fort Corvane. Received for the Admiralty: Commodore Vash.'"
   text "Teo: Varrin boats, Osk. Ours. Did you know?"
+  emote 10 dots 60
   text "Osk says nothing, very loudly."
   text "Mira: The abbey. Where Father was going."
   text "Osk: Can you walk?"
   text "Teo: No."
   text "Osk picks him up as if he weighs nothing."
   text "Osk: Then we carry you. Mira, the ladder. We're going back to Gallow."
+  hide 10
   setflag TEO_SAVED
   fadeout
   warp gallow_office 6 9 up

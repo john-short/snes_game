@@ -18,6 +18,9 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 3. Flags are created on first use. The build warns about a flag that's tested but never set. List a chapter's flags in the header comment of its .evt.
 4. Write for the box: about 3 short lines. Use `Name: ` to give a box a speaker header, and break pages with `\p`. The build rejects stranded fragments.
 5. Puzzle state that changes tiles (`copytile`) must be re-applied by the map's init script when the player comes back.
+6. Stage it: whoever speaks should be on screen. `party osk 10 9 20 up` + `move 10 up3` walks a member in; `emote`,
+   `pose`, `pan`, `fadewhite`/`whitein` and `boxtop on` (when the speakers stand low on the screen) do the rest
+   (TOOLCHAIN.md). Hide spawned party actors before the scene ends. Look at it with tools/emu/stage_test.py.
 
 ## A portrait
 1. Paint the face as a 48x48 PNG: opaque (draw the background and frame in the picture; the window navy is
@@ -85,6 +88,15 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
+   Tower identities (towers r1, Dec 14): wall kinds are dispatched through `ts_tower.WALLS` (`_wall_strip_z`); a
+   tower file adds its own kind there and installs the dispatcher in its build function (and preview):
+   `columns` (basalt columns: Skerry isle and tower rooms), `glass` (ts_tower_lantern: night panes in brass
+   mullions over a marble plinth), `reedbound` (ts_tower_mire: lashed reed bundles over a drowned stone foot),
+   `icewall` (ts_tower_rime: snow cap, icicles, glazed ashlar, rime feathers). A wall strip may use only the
+   wall palette (2): a rope or glass colour from another palette splits the 8x8 tiles. Floors `emberflags`
+   (basalt with ember joints: zone it round lava), `rimeflags` and `glaze` (Rime), feature `ember_window`
+   (a forge-lit arched window), Mire `drowned=[(x, y)]` (a drowned column, ground palette only). Smooth
+   ellipse zones cost ~40-90 tiles; noise-edged zones cost 3-4x that (skerry_mid hit 1005 of 1024).
    The Mire Light has its own layer, tools/art/ts_tower_mire.py (`mire` dressing; json build/gfx/mire_rooms.json;
    maps tools/maps/ch6_mire.py with its own `room_map()`): floor kind `bog` is the room's plain floor (open water
    costs no tiles), `land` shapes become `peat` zones and, with `boards`, the only walkable part (paint_mire
@@ -93,6 +105,18 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    are sunken boards (a dithered ghost in the base room, painted up in the alternate, `tw_<room>_<g>`); `posts`
    are marker posts (solid; ch6_mire adds a sign and an `if` lantern NPC). Tile budget: rounded-rectangle rooms
    cost about half the wall tiles of ellipses (mire_1: 292 vs 581), and diagonal board runs are the main cost.
+   The Seabed Gate (Ch7) re-dresses that kit: tools/art/ts_tower_gate.py (`gate`/`gate_cave` dressing, json
+   build/gfx/gate_rooms.json, maps tools/maps/ch7.py). Its islands are `clockstone` (swapped in for `peat`) with a
+   verdigris clock-face ring on each big ellipse (`clock=False` for gull_4's wet rock); `sluice` groups are two-way
+   (`<g>1` risen, `<g>0` sunk; no ghost of the sunk slabs: that cost 250 tiles) and ch7.py writes one
+   `tw_<room>_sync` that copies each group's state from its flag; `levers` and `hull` are decals. Budget: a
+   36x32 room with five islands came to 1,348 tiles; four smaller islands with no scum or wall slits fit under 1,024.
+
+   Interior floors (ts_interior): `board_field` paints a 64x32 board field cut into cells `fw<x%4><y%2>`
+   (dark boards `fd..`, top-row shade `fws..`/`fds..`, window light `fwl..`) with every floor prop as a combo
+   `fw..+<prop>`. mapkit.floor_field (called by Map.write) swaps plain `floor`/`floor_sh`/`floor_lit`/
+   `floord` cells and props on boards for them, so map code keeps writing `floor`. Dither: STYLE_GUIDE
+   allows only a one-step checker band; use `artkit.cheq` where older code used `bayer`.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:

@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.join(HERE, 'data'))
 
 import gamedata  # noqa: E402
 
-SPILL_BANKS = [0x89, 0xFF]                # free banks scripts and strings continue in after $BF ($87 holds a tileset; $FE holds battle FX)
+SPILL_BANKS = [0x89, 0xFF, 0xFB, 0xFA]   # free banks scripts and strings continue in after $BF ($87 holds a tileset; $FE is battle FX; $FA-FB freed by LZSS tiles)
 
 OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'give', 'take', 'ifitem', 'gold', 'ifgold', 'takegold', 'warp', 'battle',
@@ -37,10 +37,19 @@ OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'inn', 'save', 'copytile', 'move', 'face', 'show', 'hide', 'fadeout',
        'fadein', 'spawn', 'call', 'ret', 'shake', 'ifresult', 'setpos', 'ask',
        'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader',
-       'flood', 'drain', 'slide', 'haul', 'follow', 'rise', 'ifwet', 'relight']
+       'flood', 'drain', 'slide', 'haul', 'follow', 'rise', 'ifwet', 'relight',
+       'stage']
 OP = {n: i for i, n in enumerate(OPS)}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
+# Cutscene staging (field/stage.asm): each is `stage SUB args`, written by its own name
+STAGE = {'party': 0, 'emote': 1, 'pose': 2, 'pan': 3, 'fadewhite': 4, 'whitein': 5,
+         'lightbeam': 6, 'vista': 7, 'tint': 8, 'boxtop': 9, 'ring': 10, 'sky': 11, 'calm': 12}
+EMOTES = {'excl': 0, 'question': 1, 'dots': 2, 'sweat': 3, 'anger': 4, 'music': 5, 'heart': 6, 'zzz': 7}
+POSES = {'kneel': 0, 'sit': 1, 'lie': 2, 'armsup': 3, 'lookup': 4, 'hurt': 5, 'bow': 6, 'surprise': 7,
+         'none': 255}    # PoseFrame order (tools/art/emotes.py, build/gfx/poses.inc)
+VISTAS = {'skerry': 0, 'gale': 1, 'mire': 2, 'lantern': 3, 'rime': 4, 'five': 5}
+TINTS = {'off': 0, 'sepia': 1, 'night': 2}
 # Dialogue box text area (variable-width font, tools/art/font.py)
 LINE_PX = 206            # usable width in pixels
 LINES_PER_PAGE = 3
@@ -353,8 +362,59 @@ class Compiler:
             raise ScriptError(f'{where}: expected -> label')
         return ('ref', toks[i + 1])
 
+    def stage(self, t, out, where):
+        c, a = t[0], t[1:]
+        out.append(bytes([OP['stage'], STAGE[c]]))
+
+        def b(v):
+            if not 0 <= v <= 255:
+                raise ScriptError(f'{where}: {c}: value {v} out of range')
+            out.append(bytes([v]))
+        try:
+            if c == 'party':                       # party MEMBER SLOT X Y DIR | party MEMBER SLOT here DIR
+                b(MEMBERS[a[0]]); b(int(a[1]))
+                if a[2] == 'here':
+                    b(255); b(0); b(DIRS[a[3]])
+                else:
+                    b(int(a[2])); b(int(a[3])); b(DIRS[a[4]])
+            elif c == 'emote':                     # emote ACTOR KIND [FRAMES]
+                b(self.actor(a[0], where)); b(EMOTES[a[1]]); b(int(a[2]) if len(a) > 2 else 60)
+            elif c == 'pose':                      # pose ACTOR KIND
+                b(self.actor(a[0], where)); b(POSES[a[1]])
+            elif c == 'pan':                       # pan X Y [SPEED] | pan player [SPEED]
+                if a[0] == 'player':
+                    b(255); b(0); b(int(a[1]) if len(a) > 1 else 2)
+                else:
+                    b(int(a[0])); b(int(a[1])); b(int(a[2]) if len(a) > 2 else 2)
+            elif c in ('fadewhite', 'whitein'):    # FRAMES
+                b(int(a[0]) if a else 24)
+            elif c == 'lightbeam':                 # lightbeam X Y [SPEED] | lightbeam off
+                if a[0] == 'off':
+                    b(255); b(0); b(0)
+                elif a[0] == 'above':                # lightbeam above ROWS [SPEED]: down onto the player
+                    b(254); b(int(a[1])); b(int(a[2]) if len(a) > 2 else 0)
+                else:
+                    b(int(a[0])); b(int(a[1])); b(int(a[2]) if len(a) > 2 else 160)   # 256ths of a turn a frame / 256
+            elif c == 'vista':
+                b(VISTAS[a[0]])
+            elif c == 'tint':
+                b(TINTS[a[0]])
+            elif c == 'ring':                      # ring X Y [AMP]: a bell's shock ring
+                b(int(a[0])); b(int(a[1])); b(int(a[2]) if len(a) > 2 else 6)
+            elif c == 'sky':                       # sky N [steady|fade|flicker] | sky off: the Net through a glass
+                if a[0] == 'off':
+                    b(0); b(0)
+                else:
+                    b(int(a[0])); b({'steady': 0, 'fade': 1, 'flicker': 2}[a[1] if len(a) > 1 else 'steady'])
+            elif c == 'boxtop':                    # boxtop on|off
+                b({'on': 1, 'off': 0}[a[0]])
+        except (IndexError, KeyError, ValueError) as e:
+            raise ScriptError(f'{where}: bad arguments for {c}: {e}')
+
     def command(self, t, out, where):
         c = t[0]
+        if c in STAGE:
+            return self.stage(t, out, where)
         if c not in OP:
             raise ScriptError(f'{where}: unknown command {c}')
         if c == 'call':          # resolved in expand(): local label, or another script inlined

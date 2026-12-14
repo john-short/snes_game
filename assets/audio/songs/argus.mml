@@ -10,6 +10,7 @@
 ;   C  (25-32) build, brass returns           Em Em Bm Bm | G G A F#
 ; ~51 s loop.
 #tempo 150
+#gain -0.8            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 2 40 26 22 1
 #slot battle
 #sfxvoices 7 8

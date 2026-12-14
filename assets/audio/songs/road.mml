@@ -5,6 +5,7 @@
 ; B 8 (G major: a choir hums a line of the abbey's Tide Hymn), A' 8 (the flute
 ; takes the tune up an octave). ~107 s loop.
 #tempo 100
+#gain -1.2            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 5 56 38 34 1
 #def BE e b > e < b
 #def BC c g > c < g

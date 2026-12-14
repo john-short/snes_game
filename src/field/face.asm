@@ -14,7 +14,6 @@
 ; ---------------------------------------------------------------------------
 FACE_TILE   = 256
 FACE_X      = (TEXT_X + 1) * 8
-FACE_Y      = (TEXT_Y + 1) * 8
 FACE_OBJPAL = 3
 FACE_PALBUF = pal_buf + (128 + FACE_OBJPAL * 16) * 2
 FACE_TEXT_X0 = 52           ; text pen x (canvas px) beside a face; tools/scriptc.py FACE_LINE_PX matches
@@ -24,6 +23,16 @@ FACE_ATTR   = $3100 | (FACE_OBJPAL << 9)    ; priority 3, palette, name table 2 
 FaceShow:
  php
  AI16
+ pha
+ jsr TextRowY            ; the box may sit at the top (boxtop): the face follows it
+ inc a
+ sta face_row
+ asl a
+ asl a
+ asl a
+ dec a
+ sta face_ypix
+ pla
  inc a
  cmp face_cur
  bne +
@@ -191,7 +200,7 @@ FaceHole:
 FaceCells:
  .ai16
  sta t7
- lda #TEXT_Y + 1
+ lda face_row
  sta t6                  ; screen row
  stz t5                  ; canvas row
 @row:
@@ -282,7 +291,7 @@ FaceDraw:
  asl a
  asl a
  clc
- adc #FACE_Y - 1
+ adc face_ypix
  sta t1
  tya
  asl a
