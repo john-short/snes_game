@@ -410,6 +410,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Art changes shift the bot's RNG.** Map/tile changes change load timing and so later fights. play_ch6_mire
   near-wiped on mire4 at L31 after an art-only change; heal_at now limps to the shrine with encounters held
   off (logged) when two or more are down. Watch for that log line: it means Mire floor 1 is tight.
+
 ## Battle effects (battle FX r1, Dec 14)
 - **The CPU multiplier's operands are 8-bit.** `$4202`/`$4203` take 0-255; 256 is written as 0 and the product is 0.
   FxGrow returned 256 at full size and every letterbox/column vanished after 8 frames. Cap scale factors at 255.
