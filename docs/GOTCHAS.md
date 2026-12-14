@@ -476,6 +476,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Bots: a 1-frame direction tap does not always turn a standing player (the field loop can lag a frame), so
   `Nav.talk` checks `actor_dir` and retries with longer holds. The Gull Cave shrines' left-hand cells are blocked
   by their light rim although `Nav.path` thinks they are free: play_ch1 talks to them from below.
+- `pad_pressed` used to come only from `WaitFrame`'s own edge test, so a short tap during a multi-frame redraw
+  vanished (battle list scrolls took ~5-10 frames and dropped 8-frame taps). The NMI latch (`pad_latch`) fixes it;
+  keep `stz pad_latch` right after the read in `WaitFrame`.
+- Battle list scrolls repaint the rows only (`BtDrawRows`: `VwfClear` + text, no `VwfOpen` wait, no frame redraw).
 - BG3 has no free VWF tiles left in battle (234-255 went to the description strip): a new battle canvas has to
   share a range that is never on screen at the same time (as the list and the message bar do).
 

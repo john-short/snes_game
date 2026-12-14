@@ -139,7 +139,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - DMA queue: `DmaQueueVram`, `DmaQueueVramCol`, `DmaQueueCgram`. Entry = vaddr.w, src.l, len.w, flags.
   Use `FlushQueueNow` during forced blank.
 - After NMI, `WaitFrame` reads the joypad: `pad_held`, `pad_pressed` (new this frame), and `pad_repeat`
-  (pressed plus d-pad auto-repeat: 16 frames, then every 4).
+  (pressed plus d-pad auto-repeat: 16 frames, then every 4). Every NMI (lag frames too) also latches new presses
+  into `pad_latch` (edge against `pad_lprev`), and `WaitFrame` ORs that into `pad_pressed`: a tap shorter than a
+  slow main-loop frame is no longer lost (two taps of one button in one slow frame still count as one).
 - When `hdmaen_shadow` bit 3 is set, `WaitFrame` first calls `LightBuild`. It runs outside NMI but inside
   WaitFrame, so it must not touch `t0-t7` or X.
 

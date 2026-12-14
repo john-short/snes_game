@@ -105,8 +105,10 @@ bd_m:          .res 2
 bd_ph:         .res 2
 bd_w:          .res 2
 bd_wsave:      .res 2     ; water_on saved across a battle
+pad_latch:     .res 2     ; buttons newly pressed at any vblank since the last WaitFrame (NMI sets, WaitFrame ORs into pad_pressed)
+pad_lprev:     .res 2     ; JOY1L at the last vblank (for pad_latch)
 .endv
-.assert bd_wsave + 2 <= $0100, "engine vars overflow into $0100"
+.assert pad_lprev + 2 <= $0100, "engine vars overflow into $0100"
 
 ; OAM shadow (544 bytes)
 .virtual $0200

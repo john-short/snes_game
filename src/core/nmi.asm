@@ -199,7 +199,20 @@ Nmi:
  sta INIDISP
  stz nmi_ready
 @done:
+ ; latch presses every vblank, also in lag frames (a press shorter than a slow
+ ; main-loop frame was lost: battle list scrolls dropped 8-frame taps)
+-
+ lda HVBJOY
+ and #$01
+ bne -
  A16
+ lda pad_lprev
+ eor #$FFFF
+ and JOY1L
+ ora pad_latch
+ sta pad_latch
+ lda JOY1L
+ sta pad_lprev
  inc frame_count
  rep #$30
  pld
@@ -393,6 +406,8 @@ WaitFrame:
  sta pad_held
  eor pad_prev
  and pad_held
+ ora pad_latch           ; + presses the NMI saw since the last WaitFrame
+ stz pad_latch
  sta pad_pressed
  sta pad_repeat
  lda pad_held

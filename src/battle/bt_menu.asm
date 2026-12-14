@@ -376,6 +376,10 @@ BtListMenu:
  stz bt_top
 @redraw:
  jsr BtDrawList
+ bra @loop
+@scroll:
+ jsr BtDrawRows          ; rows only: no frame redraw, no upload wait (input keeps flowing)
+ jsr BtDrawDesc
 @loop:
  lda bt_cursor
  sec
@@ -402,7 +406,7 @@ BtListMenu:
  cmp #BTL_ROWS
  bcc @loop
  inc bt_top
- bra @redraw
+ bra @scroll
 +
  bit #PAD_UP
  beq +
@@ -414,7 +418,7 @@ BtListMenu:
  cmp bt_top
  bcs @loop
  sta bt_top
- bra @redraw
+ bra @scroll
 +
  lda pad_pressed
  bit #PAD_B
@@ -529,6 +533,24 @@ BtDrawList:
  sta t3
  lda #TEXT_ATTR
  jsl VwfOpen
+ bra BtListRows
+
+; Repaint the list rows on the open list canvas (a scroll): VwfClear + text, no wait.
+BtDrawRows:
+ .ai16
+ stz vwf_base
+ lda #28
+ sta vwf_w
+ asl a
+ asl a
+ asl a
+ asl a
+ sta vwf_rowoff
+ lda #6
+ sta vwf_h
+ stz vwf_mode
+ jsl VwfClear
+BtListRows:
  stz bt_temp+4           ; visible row
 @row:
  lda bt_temp+4
