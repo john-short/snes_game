@@ -130,7 +130,9 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    tower file adds its own kind there and installs the dispatcher in its build function (and preview):
    `columns` (basalt columns: Skerry isle and tower rooms), `glass` (ts_tower_lantern: night panes in brass
    mullions over a marble plinth), `reedbound` (ts_tower_mire: lashed reed bundles over a drowned stone foot),
-   `icewall` (ts_tower_rime: snow cap, icicles, glazed ashlar, rime feathers). A wall strip may use only the
+   `icewall` (ts_tower_rime: snow cap, icicles, glazed ashlar, rime feathers), `seapane` (ts_tower_gate: ashlar piers
+   with verdigris-barred sea-glass panes, Ch7 stair/causeway/sluice) and `tiderock` (ts_tower_gate: wet rock ledges
+   lit from above, a pale old tide line, weed; gull_4). Gate rooms take Mire `drowned=[...]` too. A wall strip may use only the
    wall palette (2): a rope or glass colour from another palette splits the 8x8 tiles. Floors `emberflags`
    (basalt with ember joints: zone it round lava), `rimeflags` and `glaze` (Rime), feature `ember_window`
    (a forge-lit arched window), Mire `drowned=[(x, y)]` (a drowned column, ground palette only). Smooth
@@ -319,7 +321,9 @@ Weapons are drawn 2 px wide (`weapon()` adds a shade pixel on the perpendicular)
    light-well strays (`wisp:stray`, `golem:cog`, `robed:lost`), the Regulator (`engine_boss:governor`), the Warden and her
    four phase-1 arms (`warden_arm:brass|frost|iron|glass`) in `tools/art/painted_ch8.py`. No sculpt placeholder is left
    in a built formation. Humans stay within 1.35x hero height (style guide).
-   Chapter 6's scenes are in `tools/art/bdscenes_ch6.py` (it registers into `bdscenes.SCENES`; backdrops.py imports it). Its kit: `tower_room()` (round-tower interior: curved irregular courses, helix stair, transparent lancets that show the HDMA sky; returns the window mask), `ring_floor()` (curved flagstone rings), `only(s, mask, painter, ...)` (keep a painter's result inside a mask, e.g. clouds inside windows), `fire_coral`, `steam`, `plume` (solid smoke column), `lava_ribbon`, `reeds`, `frost_fern`, `icicles`, `far_tower`, `sand_floor`. Heat shimmer and aurora ripple are `s.band(y0, y1, wob=1, wobf=n)` above line 100; interiors keep their wobble (finish() only zeroes their sway).
+   Chapter 6's scenes are in `tools/art/bdscenes_ch6.py` (it registers into `bdscenes.SCENES`; backdrops.py imports it). Its kit: `tower_room()` (round-tower interior: curved irregular courses, helix stair, transparent lancets that show the HDMA sky; returns the window mask), `ring_floor()` (curved flagstone rings), `only(s, mask, painter, ...)` (keep a painter's result inside a mask, e.g. clouds inside windows), `fire_coral`, `steam`, `plume` (solid smoke column), `lava_ribbon`, `reeds`, `frost_fern`, `icicles`, `far_tower`, `sand_floor`. Chapter 7's scenes are in `tools/art/bdscenes_ch7.py` (same registration): `seabed` is the sluice hall under
+   the sea (tower_room with sea-teal windows, kelp, verdigris bars, held water, caustic dapples via `caustics()`),
+   matched to the gate field rooms (in game L 0.36/S 0.46 vs field 0.28-0.34/0.49-0.55). Heat shimmer and aurora ripple are `s.band(y0, y1, wob=1, wobf=n)` above line 100; interiors keep their wobble (finish() only zeroes their sway).
 3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
    `pos=[(x, y), ...]` places the pictures by hand (top-left tile) instead of `datac.layout`. `m7=True` makes it a
    Mode 7 battle (battle/bt_mode7.asm): its enemies use `m7:` arts, empty placeholders whose palettes are colour
