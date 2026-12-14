@@ -229,6 +229,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   parallax + FX in one frame), a 2-frame hold was never seen and the bot picked the wrong command or target. `Driver.tap`
   now holds until `pad_held` shows the button and releases until it clears; the chain prints a `lag:` line for fights
   where a tap had to wait 4+ frames. Treat that line as a performance bug, not test noise.
+- **Battle RAM is `.virtual $1800` and the field reuses it.** After a fight, `b_hp`/`b_flags` hold whatever the map put
+  there (a new map's data made the bots think a won fight was a wipe). Read party HP from the `chars` records
+  (`Play.hp`) once the battle song has stopped.
 - **Don't trust one scripted boss fight for balance.** A single run is one seed. Use `tools/emu/boss_balance.py` (many
   seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
