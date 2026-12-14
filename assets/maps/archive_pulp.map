@@ -194,94 +194,97 @@ legend:
   ν archive_pulp_5_10
   ξ archive_pulp_6_10
   ο archive_pulp_7_10
-  π archive_pulp_10_10
-  ρ archive_pulp_11_10
-  ς archive_pulp_12_10
-  σ archive_pulp_13_10
-  τ archive_pulp_14_10
-  υ archive_pulp_15_10
-  φ archive_pulp_16_10
-  χ archive_pulp_17_10
-  ψ archive_pulp_18_10
-  ω archive_pulp_19_10
-  一 archive_pulp_20_10
-  丁 archive_pulp_21_10
-  丂 archive_pulp_0_11
-  七 archive_pulp_1_11
-  丄 archive_pulp_2_11
-  丅 archive_pulp_3_11
-  丆 archive_pulp_4_11
-  万 archive_pulp_5_11
-  丈 archive_pulp_6_11
-  三 archive_pulp_7_11
-  上 archive_pulp_10_11
-  下 archive_pulp_11_11
-  丌 archive_pulp_12_11
-  不 archive_pulp_13_11
-  与 archive_pulp_14_11
-  丏 archive_pulp_15_11
-  丐 archive_pulp_16_11
-  丑 archive_pulp_17_11
-  丒 archive_pulp_18_11
-  专 archive_pulp_19_11
-  且 archive_pulp_20_11
-  丕 archive_pulp_21_11
-  世 archive_pulp_1_12
-  丗 archive_pulp_2_12
-  丘 archive_pulp_3_12
-  丙 archive_pulp_4_12
-  业 archive_pulp_5_12
-  丛 archive_pulp_6_12+cart
-  东 archive_pulp_7_12
-  丝 archive_pulp_8_12
-  丞 archive_pulp_9_12
-  丟 archive_pulp_10_12
-  丠 archive_pulp_11_12
-  両 archive_pulp_12_12
-  丢 archive_pulp_13_12
-  丣 archive_pulp_14_12
-  两 archive_pulp_15_12+bookpile
-  严 archive_pulp_16_12
-  並 archive_pulp_17_12
-  丧 archive_pulp_18_12
-  丨 archive_pulp_19_12
-  丩 archive_pulp_20_12
-  个 archive_pulp_1_13
-  丫 archive_pulp_2_13
-  丬 archive_pulp_3_13
-  中 archive_pulp_4_13
-  丮 archive_pulp_5_13
-  丯 archive_pulp_6_13
-  丰 archive_pulp_7_13
-  丱 archive_pulp_8_13
-  串 archive_pulp_9_13
-  丳 archive_pulp_10_13
-  临 archive_pulp_11_13
-  丵 archive_pulp_12_13
-  丶 archive_pulp_13_13
-  丷 archive_pulp_14_13
-  丸 archive_pulp_15_13
-  丹 archive_pulp_16_13
-  为 archive_pulp_17_13
-  主 archive_pulp_18_13
-  丼 archive_pulp_19_13
-  丽 archive_pulp_20_13
-  举 archive_pulp_3_14
-  丿 archive_pulp_4_14
-  乀 archive_pulp_5_14
-  乁 archive_pulp_6_14
-  乂 archive_pulp_7_14
-  乃 archive_pulp_8_14
-  乄 archive_pulp_9_14
-  久 archive_pulp_10_14
-  乆 archive_pulp_11_14
-  乇 archive_pulp_12_14
-  么 archive_pulp_13_14
-  义 archive_pulp_14_14
-  乊 archive_pulp_15_14
-  之 archive_pulp_16_14
-  乌 archive_pulp_17_14
-  乍 archive_pulp_18_14
+  π archive_pulp_8_10
+  ρ archive_pulp_10_10
+  ς archive_pulp_11_10
+  σ archive_pulp_12_10
+  τ archive_pulp_13_10
+  υ archive_pulp_14_10
+  φ archive_pulp_15_10
+  χ archive_pulp_16_10
+  ψ archive_pulp_17_10
+  ω archive_pulp_18_10
+  一 archive_pulp_19_10
+  丁 archive_pulp_20_10
+  丂 archive_pulp_21_10
+  七 archive_pulp_0_11
+  丄 archive_pulp_1_11
+  丅 archive_pulp_2_11
+  丆 archive_pulp_3_11
+  万 archive_pulp_4_11
+  丈 archive_pulp_5_11
+  三 archive_pulp_6_11
+  上 archive_pulp_7_11
+  下 archive_pulp_8_11
+  丌 archive_pulp_9_11
+  不 archive_pulp_10_11
+  与 archive_pulp_11_11
+  丏 archive_pulp_12_11
+  丐 archive_pulp_13_11
+  丑 archive_pulp_14_11
+  丒 archive_pulp_15_11
+  专 archive_pulp_16_11
+  且 archive_pulp_17_11
+  丕 archive_pulp_18_11
+  世 archive_pulp_19_11
+  丗 archive_pulp_20_11
+  丘 archive_pulp_21_11
+  丙 archive_pulp_1_12
+  业 archive_pulp_2_12
+  丛 archive_pulp_3_12
+  东 archive_pulp_4_12
+  丝 archive_pulp_5_12
+  丞 archive_pulp_6_12+cart
+  丟 archive_pulp_7_12
+  丠 archive_pulp_8_12
+  両 archive_pulp_9_12
+  丢 archive_pulp_10_12
+  丣 archive_pulp_11_12
+  两 archive_pulp_12_12
+  严 archive_pulp_13_12
+  並 archive_pulp_14_12
+  丧 archive_pulp_15_12+bookpile
+  丨 archive_pulp_16_12
+  丩 archive_pulp_17_12
+  个 archive_pulp_18_12
+  丫 archive_pulp_19_12
+  丬 archive_pulp_20_12
+  中 archive_pulp_1_13
+  丮 archive_pulp_2_13
+  丯 archive_pulp_3_13
+  丰 archive_pulp_4_13
+  丱 archive_pulp_5_13
+  串 archive_pulp_6_13
+  丳 archive_pulp_7_13
+  临 archive_pulp_8_13
+  丵 archive_pulp_9_13
+  丶 archive_pulp_10_13
+  丷 archive_pulp_11_13
+  丸 archive_pulp_12_13
+  丹 archive_pulp_13_13
+  为 archive_pulp_14_13
+  主 archive_pulp_15_13
+  丼 archive_pulp_16_13
+  丽 archive_pulp_17_13
+  举 archive_pulp_18_13
+  丿 archive_pulp_19_13
+  乀 archive_pulp_20_13
+  乁 archive_pulp_3_14
+  乂 archive_pulp_4_14
+  乃 archive_pulp_5_14
+  乄 archive_pulp_6_14
+  久 archive_pulp_7_14
+  乆 archive_pulp_8_14
+  乇 archive_pulp_9_14
+  么 archive_pulp_10_14
+  义 archive_pulp_11_14
+  乊 archive_pulp_12_14
+  之 archive_pulp_13_14
+  乌 archive_pulp_14_14
+  乍 archive_pulp_15_14
+  乎 archive_pulp_16_14
+  乏 archive_pulp_17_14
+  乐 archive_pulp_18_14
 map:
   ...,:;!=+*%&@$?/\|-...
   .._~^<>()[]{}0123456..
@@ -293,11 +296,11 @@ map:
   ÉÊËÌ°±®±®°ÍÎÏÐÑÒÓÔÕÖ×Ø
   ÙÚÛÜ±®®®®®ÝΑΒΓΔΕΖΗΘΙΚΛ
   ΜΝΞΟΠΡΣΤ®®ΥΦΧΨΩαβγδεζη
-  θικλμνξο±®πρςστυφχψω一丁
-  丂七丄丅丆万丈三®±上下丌不与丏丐丑丒专且丕
-  .世丗丘丙业丛东丝丞丟丠両丢丣两严並丧丨丩.
-  .个丫丬中丮丯丰丱串丳临丵丶丷丸丹为主丼丽.
-  ...举丿乀乁乂乃乄久乆乇么义乊之乌乍...
+  θικλμνξοπ±ρςστυφχψω一丁丂
+  七丄丅丆万丈三上下丌不与丏丐丑丒专且丕世丗丘
+  .丙业丛东丝丞丟丠両丢丣两严並丧丨丩个丫丬.
+  .中丮丯丰丱串丳临丵丶丷丸丹为主丼丽举丿乀.
+  ...乁乂乃乄久乆乇么义乊之乌乍乎乏乐...
   ......................
 npcs:
   5 6 lantern down still a_shrine

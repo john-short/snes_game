@@ -664,7 +664,7 @@ def plaque_face(seed):
 # rooms inside ('abbey_in') get their own set, each dropping the other's props
 OUT_ONLY = {'garth', 'ashlar', 'col_down', 'fall_s', 'ashlar_arc', 'brazier', 'column', 'driftwood', 'eave', 'fire', 'garden_bed', 'net', 'rack',
             'roof', 'roof2', 'skiff', 'spire', 'tent', 'totem'}
-IN_ONLY = {'bell_down', 'boards_hole', 'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
+IN_ONLY = {'hanger_empty', 'bell_down', 'boards_hole', 'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
            'boards', 'boards2', 'books', 'candles', 'candles_out', 'cauldron', 'desk', 'desk_tip', 'stool', 'stool_tip', 'table_tip', 'glow', 'hearth', 'hearth2',
            'lectern', 'pew', 'pew_broken', 'pew_l', 'pew_r', 'ropes', 'rose', 'rose2', 'runner_l', 'runner_r',
            'shelf', 'shelf2', 'shelfb', 'shelfb2', 'skulls', 'skullwall', 'skullwall2', 'snuffers', 'stairs_dn',
@@ -674,7 +674,7 @@ IN_ONLY = {'bell_down', 'boards_hole', 'altar', 'pew_heap', 'fall_e', 'fall_e2',
 # the dark rooms below (crypt, ossuary, vault: 'abbey_dk') split from the lit
 # rooms ('abbey_in') so each has room for the 128x128 paving block (art-r8)
 DK_ONLY = {'silt', 'skulls', 'skullwall', 'skullwall2', 'snuffers'}
-LIT_ONLY = {'altar', 'beam', 'bell_cracked', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards', 'boards2',
+LIT_ONLY = {'hanger_empty', 'bell_down', 'boards_hole', 'altar', 'beam', 'bell_cracked', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards', 'boards2',
             'books', 'cauldron', 'desk', 'desk_tip', 'font', 'hearth', 'hearth2', 'lectern', 'pew',
             'pew_broken', 'pew_heap', 'pew_l', 'pew_r', 'ropes', 'rose', 'rose2', 'runner_l', 'runner_r', 'shelf', 'shelf2',
             'shelfb', 'shelfb2', 'stool', 'stool_tip', 'table', 'table_bowls', 'table_l', 'table_r', 'table_tip',
@@ -688,7 +688,7 @@ CL_ONLY = {'garth', 'col_down', 'tomb', 'font'}
 
 # the upper floors (scriptorium, belfry: 'abbey_up', plank floors) split from the
 # paved rooms below so both have room for alternate paving stones (art-r9)
-UP_ONLY = {'bell_down', 'boards_hole', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards',
+UP_ONLY = {'hanger_empty', 'bell_down', 'boards_hole', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards',
            'boards2', 'desk_tip', 'fall_e2', 'ropes'}
 LOW_ONLY = {'altar', 'cauldron', 'fall_e', 'font', 'glow', 'hearth', 'hearth2', 'pew', 'pew_broken', 'pew_heap', 'pew_l',
             'pew_r', 'rose', 'rose2', 'runner_l', 'runner_r', 'stairs_flood', 'table', 'table_bowls', 'table_l',
@@ -1357,6 +1357,19 @@ def build_abbey(outdir=None, name='abbey'):
     K.drop_shadow(bd, None, B_OUT)
     bd = _one_pal_per_block(bd, prefer=5)
     ts.add_picture('bell_down', bd, attrs=['##', '##'], base='boards')
+    # the fifth bell's hanger, empty (art-r11): its beam, the iron strap torn
+    # open and a frayed rope end hanging over the hole
+    hg = Canvas(48, 16)
+    hg.rect(2, 3, 44, 5, WOOD[2]); hg.hline(2, 3, 44, WOOD[4]); hg.hline(2, 7, 44, WOOD[0])
+    for x in (12, 30):
+        hg.set(x, 5, WOOD[0]); hg.set(x + 1, 5, WOOD[0])             # old peg holes
+    hg.rect(21, 2, 6, 7, D_OUT); hg.rect(22, 3, 4, 5, WOOD[1])        # the strap
+    hg.line(21, 9, 18, 13, D_OUT); hg.line(26, 9, 29, 12, D_OUT)     # torn open
+    hg.line(24, 8, 25, 14, WOOD[3]); hg.set(24, 15, WOOD[1]); hg.set(26, 15, WOOD[1])   # the rope end
+    hg.outline(D_OUT)
+    K.drop_shadow(hg, None, D_OUT)
+    hg = _one_pal_per_block(hg, D_OUT // 16)
+    ts.add_picture('hanger_empty', hg, attrs=['###'], base='boards')
 
     # faces: a bookcase (scriptorium), a kitchen hearth, an ossuary wall of skulls
     def coping(c):

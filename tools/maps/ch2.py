@@ -46,6 +46,7 @@ def al4(v):
 FLATS_FROM_CAVE = (9, 14)          # below Gull Cave's mouth
 FLATS_FROM_GALLOW = (62, 12)       # below the quay steps
 FLATS_FROM_WRECK = (38, 50)        # below the Halvard's breach
+WEST_DY = 1                        # the Hollow's west arm sits this many rows below the east one
 MAWLINE_Y = 30                     # row of the Varrin stepping stones
 MAWLINE_X = (70, 71, 72, 73)
 
@@ -195,7 +196,7 @@ def hollow_caps(m):
                     if want is None:
                         continue
                     if side == 'w':
-                        x, want = 77 - x, flip(want)
+                        x, y, want = 77 - x, y + WEST_DY, flip(want)
                     have = m.get(x, y)
                     ok = have in MUDS or have.startswith('mud') if want == 'mud' else have == want
                     assert ok, f'hollow cap {tag}/{side}: ({x},{y}) is {have}, painted over {want}: update HOLLOW_CAPS'
@@ -398,8 +399,15 @@ def flats():
     ring_w = coast_rows(44, [('v', 1), ('dr2', 5), ('dr12', 4), ('dr12', 4), ('v', 8)], lo=0, hi=78)  # mirrored: x = 78 - e
     ring_e = coast_rows(44, [('v', 1), ('dr2', 6), ('dr12', 4), ('v', 11)], lo=0, hi=78)
     ring_rim_w, ring_rim_e = {}, {}
+    # the west arm sits one row lower than the east one (WEST_DY, art-r11):
+    # the walls are mirror images, so they share the painted caps, but the
+    # funnel no longer reads as an exact mirror
+    def rw(y):
+        return ring_w[min(max(y - 34 - WEST_DY, 0), len(ring_w) - 1)]
     for y in range(34, 56):
-        (ew, tw), (ee, te) = ring_w[y - 34], ring_e[y - 34]
+        (ew, tw), (ee, te) = rw(y), ring_e[y - 34]
+        if y < 34 + WEST_DY:
+            ew, tw = 39, None                                # (no west arm yet: x from 39)
         for x in range(78 - ew, ee):
             m.set(x, y, 'isle')
         if tw:
@@ -419,7 +427,8 @@ def flats():
     wslope, eslope = {}, {}
     for y in range(36, 56):
         i = y - 38
-        wl, wt = west[min(max(i, 0), len(west) - 1)] if i >= 0 else (36, None)
+        iw = i - WEST_DY
+        wl, wt = west[min(max(iw, 0), len(west) - 1)] if iw >= 0 else (36, None)
         em, et = east[min(max(i, 0), len(east) - 1)] if i >= 0 else (36, None)
         wr = 78 - em                                     # first plateau cell east
         for x in range(wl - 8, wr + 8):
@@ -427,9 +436,9 @@ def flats():
             if wl <= x < wr:
                 if cur == 'isle':
                     m.set(x, y, 'mud_flat')
-            elif cur == 'mud_flat' and 78 - ring_w[y - 34][0] <= x < ring_e[y - 34][0]:
+            elif cur == 'mud_flat' and 78 - rw(y)[0] <= x < ring_e[y - 34][0]:
                 m.set(x, y, 'isle')                      # inside the ring's outer edge only
-        if 0 <= i < len(west) and wt:
+        if 0 <= iw < len(west) and wt:
             wslope[y] = (wl, wt[0], wt[1])
         if 0 <= i < len(east) and et:
             eslope[y] = (wr, et[0], et[1])
@@ -441,7 +450,7 @@ def flats():
     # 1:2 run (a narrower face, east wall in coast_rows) rounds the corner
     # instead of a vertical seam
     ring_rim_e[34] = (ring_e[0][0], 'r2', 0)
-    ring_rim_w[34] = (78 - ring_w[0][0], 'r2', 0)
+    ring_rim_w[34 + WEST_DY] = (78 - ring_w[0][0], 'r2', 0)
     rim_slopes(m, ring_rim_e)
     rim_slopes(m, ring_rim_w, mirror=True)
     # the reef wall's east edge below the cave: one continuous coast that
