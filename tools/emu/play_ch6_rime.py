@@ -166,6 +166,7 @@ def play_tower(p):
 
 if __name__ == '__main__':
     p = Play.from_state('build/ch6_lantern.state', 'build/ch6_lantern.rom', 'tools/emu/play_ch6_lantern.py')
+    p.auto_heal_pct = 40     # patch up from the menu after a fight (the Rime frost packs wipe a worn party, as in Ch6)
     d = p.d
     ok = True
     try:
