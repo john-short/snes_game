@@ -293,11 +293,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   (`m6_lamp_<n><g>`): lighting one raises its sunken boards and thins the fog (thick, thick, thin, clear). Bog-lights
   (moving lantern sprites) hang over false spurs; one spur ends in an ambush, one in a chest. Floor 2 is the
   feeding room (the well, the baskets: forty years of feeding the thing in the bog); floor 3 is Mother Sallow.
-- The lamp room: the Mire Mother (L30, 3.2x HP, ~93-95% at party L29-30 in balance.py) comes up through the cistern
+- The lamp room: the Mire Mother (L33, 3.2x HP, ~93-95% at party L32-34 in balance.py; the party arrives at L32-34 after Gale Rock) comes up through the cistern
   grate. New status `swallow` (ST_SWALLOW, enemy art Swallow): the member vanishes, can't be targeted, takes the
   poison tick each round, keeps acting; any fire hit on an enemy frees them. Sallow lights the lamp with Mira's
   hand on hers; MIRE_LIT, FLOAT_HULL (the world map does not read FLOAT_HULL yet).
-- Mire enemies raised to L28-30 (Bog Toad, Mire Leech, Peat Shambler); group `mire_quiet` for the isle and lamp room.
+- Mire enemies raised to L31-33 (Bog Toad, Mire Leech, Peat Shambler); group `mire_quiet` for the isle and lamp room.
 - Test: tools/emu/play_ch6_mire.py (`play_mire(p)` for play_ch6.py; on its own it runs from ch6_end.state).
 - Not done: the optional `mire_hollow`; a dedicated wisp sprite (bog-lights reuse the lantern sprite); Wren and
   Sallow's lines after the relight on the world map; the fog's lantern disc reads slightly darker than the misty

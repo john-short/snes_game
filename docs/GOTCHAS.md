@@ -332,3 +332,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   door row instead. Get it wrong and the copytile sources show on screen.
 - **A fog map's lantern disc has no colour math**, so on a bright scene with thin fog it reads as a dark disc (a
   shadow) round the player. Keep fog to dark rooms; the Mire isle is not a fog map for that reason.
+- **`sta` sets no flags, and a subroutine that ends in `plp` hands back the caller's flags**: `jsr FogLevel / sta fog_lv /
+  beq` branched on stale flags (fog maps with every lamp lit went dark). Re-load or `cmp #0` before branching.

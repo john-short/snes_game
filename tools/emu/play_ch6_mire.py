@@ -7,7 +7,8 @@ sunken boards, which this file opens in the walker's grid from the tileset's
 attributes), the feeding room, Mother Sallow, the Mire Mother and the
 relighting. play_ch6.py calls it after the world-map sail; it can also be run
 on its own, from build/ch6_end.state (Gale Rock lit): it walks down Gale Rock,
-boards, sails to the Mire and plays it.
+boards, moves the yacht onto the Sump (the real route comes with Interlude A),
+docks at the Mire and plays it.
 
 Exit status 0 = the Mire Light lit (saves build/ch6_mire.state).
 """
@@ -22,7 +23,7 @@ from playkit import GameOver, save_state  # noqa: E402
 import mapc  # noqa: E402
 from nav import BLOCK, ROOT  # noqa: E402
 
-MIRE_DOCK = (444, 936)
+MIRE_DOCK = (444, 932)
 ROOMS = json.load(open(os.path.join(ROOT, 'build', 'gfx', 'mire_rooms.json'))) if os.path.exists(
     os.path.join(ROOT, 'build', 'gfx', 'mire_rooms.json')) else {}
 
@@ -50,10 +51,19 @@ def play_mire(p):
         if not flag(name):
             raise GameOver(f'{what} did not happen (at {n.map_name()} {d.pos()})')
 
+    def beside(x, y):
+        """A free cell next to (x, y) and the way to face from it."""
+        grid = n.grid(n.map_name())
+        for (dx, dy, face) in ((0, 1, 'up'), (-1, 0, 'right'), (1, 0, 'left'), (0, -1, 'down')):
+            if 0 <= y + dy < len(grid) and 0 <= x + dx < len(grid[0]) and not grid[y + dy][x + dx]:
+                yield x + dx, y + dy, face
+
     def shrine(x, y):
         for _ in range(3):
-            go(x, y + 1)
-            p.talk_through('up', presses=60)
+            for (sx, sy, face) in beside(x, y):
+                if go(sx, sy):
+                    p.talk_through(face, presses=60)
+                    break
             if not low(99):
                 return
         print('  (shrine did not heal)')
@@ -70,19 +80,20 @@ def play_mire(p):
     def light(room, g):
         """Walk next to marker post g and light it."""
         px, py = ROOMS[room + ':posts'][g]
-        grid = n.grid(room)
-        for (dx, dy, face) in ((0, 1, 'up'), (-1, 0, 'right'), (1, 0, 'left'), (0, -1, 'down')):
-            x, y = px + dx, py + dy
-            if 0 <= y < len(grid) and 0 <= x < len(grid[0]) and not grid[y][x] and go(x, y):
-                p.talk_through(face, presses=60)
-                break
         nm = 'M6_' + room[5:].upper() + g.upper()
+        for _try in range(4):                         # a battle can eat the first try
+            for (x, y, face) in beside(px, py):
+                if go(x, y):
+                    p.talk_through(face, presses=60)
+                    break
+            if flag(nm):
+                break
         need(nm, f'the marker lamp {room} {g}')
         rise(room, g)
         print(f'  lit {room} {g}: fog {d.r8("fog_lv")}  lv {[lv(m) for m in party()]}')
 
     def heal_at(x, y):
-        if low(60):
+        if low(75):
             shrine(x, y)
 
     # ---- the isle ----
@@ -100,6 +111,7 @@ def play_mire(p):
     heal_at(17, 29)
     light('mire_1', 'b')
     heal_at(17, 29)
+    heal_at(17, 29)
     light('mire_1', 'c')
     go(26, 25); p.talk_through('down')                # the chest at the end of the false spur
     p.snap('mire floor 1 (clear)')
@@ -108,7 +120,7 @@ def play_mire(p):
     # ---- floor 2 ----
     scene(lambda: flag('M6_F2'), 100)
     light('mire_2', 'a')
-    scene(lambda: True, 5)
+    heal_at(19, 25)
     light('mire_2', 'b')
     heal_at(19, 25)
     light('mire_2', 'c')
@@ -124,6 +136,7 @@ def play_mire(p):
     scene(lambda: flag('M6_SALLOW'), 200)
     need('M6_SALLOW', 'Mother Sallow on the third floor')
     light('mire_3', 'a')
+    heal_at(15, 25)
     light('mire_3', 'b')
     heal_at(15, 25)
     light('mire_3', 'c')
@@ -170,6 +183,11 @@ if __name__ == '__main__':
         p.warp_to(3, 9, 'gale_2', 'down')
         p.warp_to(4, 23, 'gale_1', 'down')
         p.warp_to(14, 25, 'gale_isle', 'down')
+        for _ in range(3):                                   # the isle's shrine lamp: heal before sailing
+            p.go(12, 14)
+            p.talk_through('up', presses=60)
+            if not p.low(99):
+                break
         p.go(17, 26)
         for _ in range(3):
             d.step('down')
@@ -183,6 +201,14 @@ if __name__ == '__main__':
             raise GameOver('could not board at Gale Rock')
         d.wait(60)
         print(f'  sailing to the Mire from {d.r16("w_x") // 64},{d.r16("w_y") // 64}')
+        # Standalone only: the route from Gale Rock to the Sump belongs to Interlude A
+        # (the storm sail), so the test puts the yacht on the Sump sand west of the
+        # tower and sails the last stretch.
+        w = d.e.wram
+        for nm, v in (('w_x', 404 * 64), ('w_y', 932 * 64)):
+            a = d.sym[nm]
+            w[a], w[a + 1] = v & 255, v >> 8
+        d.wait(10)
         p.sail(*MIRE_DOCK)
         d.wait(60)
         n.finish()

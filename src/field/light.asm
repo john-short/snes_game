@@ -68,6 +68,7 @@ LightRestoreCore:
  bpl +
  jsr FogLevel            ; fog map: thickness from its unlit marker lamps
  sta fog_lv
+ lda fog_lv              ; (FogLevel's plp left the caller's flags: test again)
  beq +
  jmp @dark
 +

@@ -173,10 +173,10 @@ ENEMIES = [
     E('Tempest Roc',  28, 'roc_boss:storm', (3.0, 1.0, 1.2, 0.8, 1.2, 1.0), weak='frost', resist='storm', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (1, 'Gale'), (2, 'Peck')], ai2=[(3, 'attack'), (1, 'Thunderclap'), (1, 'Gale'), (1, 'Peck')], drop=('Rifled Pistol', 256)),
     # Mire Light
-    E('Bog Toad',     28, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 80)),
-    E('Mire Leech',   29, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Kelp Wrap', 40)),
-    E('Peat Shambler', 30, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Strong Tonic', 70)),
-    E('Mire Mother',  30, 'toad_boss:mire', (3.2, 1.0, 1.1, 1.0, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
+    E('Bog Toad',     31, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 80)),
+    E('Mire Leech',   32, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Kelp Wrap', 40)),
+    E('Peat Shambler', 33, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Strong Tonic', 70)),
+    E('Mire Mother',  33, 'toad_boss:mire', (3.2, 1.0, 1.1, 1.0, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (1, 'Swallow'), (1, 'Regrow')], drop=('Leviathan Tine', 256)),
     # Glass Tower
     E('Prism Wisp',   26, 'wisp:prism',   (0.9, 0.8, 1.0, 1.4, 1.5, 1.4), weak='dark', resist='light', ai=[(1, 'attack'), (2, 'Glare')], drop=('Oil Cask', 50)),
