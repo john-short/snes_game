@@ -1165,8 +1165,26 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$F7`; `$F8-$FD` belong to tilesets).
 - In-emulator check (all ten fights): project files milestones/ch6-art/.
 
+## Cutscene staging r1 (presentation review r1, project files milestones/presentation-r1; shots milestones/staging-r1, Dec 14)
+- New `stage` op family (field/stage.asm; ARCHITECTURE.md "Cutscene staging"): party walk-ins, emote bubbles, poses
+  (pose table comes from the portraits thread's emotes.py; a stub of no poses until it lands), camera pans, white
+  fades, sepia/night tints, box at the top, lighthouse beam, bell ring, telescope sky, Mode 7 vista.
+- The relighting set piece: walk up, white-out, then the Mode 7 night sea pulls back from the tower as its beam
+  sweeps and the tide floods back into the basin, then back to the lamp room with the beam turning. All five
+  relightings use it (Skerry, Gale, Mire, Veil Lantern, Rime); the Rime finale (`vista five`) pulls far back and
+  the other four towers answer in turn. Lit lamp rooms keep their beam on later visits.
+- Restaged: Skerry top (party and elders walk up, the Matron), Gale Rock (Roc approach, Corvane walks in, camera pans
+  to the telescope, the Net through the glass, "Seven... Six"), Mire top (Sallow, Wren), Veil Lantern top, the Rime
+  finale (party climbs in, "Look up": three stars and a fourth flickering), the belfry bell (Osk on the rope, the
+  shock ring, the treble and middle bells ring smaller), the Shoals capture (a searchlight finds the party, white-out).
+- Brindle morning (Interlude B) heals the party (Mira slept round the clock); the chain bot met a sea fight on the way
+  to the Rime with Tamsin at 74 HP and lost.
+- Open: Ch1-5 talk scenes still mostly text (Halvard hold, Durrow's office, the Abbess, Codex reveal, Hob after Argus,
+  Skerry names, Lantern square); Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora.
+
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).
+- Done since: #2 bell shock ring and the relight beam + Mode 7 vista (stage.asm, Dec 14).
 - Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
   (Ch3), #3 flats sky + heat haze (Ch2), #4 translucent shades and road fog (Ch4).
 - Planned with new chapters: #8 Mode 7 sand-yacht

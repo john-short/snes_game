@@ -61,6 +61,7 @@ FX_BANK = $FE
 .org $868000
 .include "field/world.asm"
 .include "field/storm.asm"
+.include "field/stage.asm"
 
 .org $838000
 .include "menu/menu_core.asm"

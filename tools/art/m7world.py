@@ -799,6 +799,24 @@ def marker():
     return c
 
 
+def flare(r):
+    """A lit lamp's glow for the relighting vista (palette 2): a white core,
+    yellow halo and four short rays, 16x16."""
+    c = canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            d = math.hypot(dx, dy)
+            ray = (abs(dx) < 0.8 or abs(dy) < 0.8) and d < r + 0.5
+            if d < r * 0.35:
+                c[y, x] = 15
+            elif d < r * 0.6:
+                c[y, x] = 8
+            elif d < r * 0.85 or ray:
+                c[y, x] = 13 if not ray or d < r * 0.85 else 7
+    return c
+
+
 def shrink(c, w, h, pal):
     """Area-average a paletted canvas down to w x h, back to the palette."""
     rgb = np.array(OBJ_PALS[pal], np.float32)[c]
@@ -833,6 +851,8 @@ def obj_sheet():
     tiny[8:16, 4:12] = shrink(tw, 8, 8, 3)
     put(tiny, 10, 4)                                # small at (10,4)
     put(marker(), 2, 6)                             # dock marker 16x16 at (2,6)
+    put(flare(7.5), 8, 6)                           # lamp flare, big (the vista, field/stage.asm) at (8,6)
+    put(flare(5.0), 10, 6)                          # and small at (10,6): the two alternate
     tiles = []
     for ty in range(8):
         for tx in range(16):
@@ -1003,7 +1023,13 @@ def write(d):
                 L.append(' .dw 0')
                 continue
             _, _, cells, labs, ccls = items[0]
-            reg = d['region'][cells]
+            # deepest first: the relighting vista (field/stage.asm) brings a step in cell by cell
+            # in list order, so the water spreads out from the basin floor; WorldTideApply doesn't care
+            order = sorted(range(len(cells)), key=lambda i: (float(d['e'][(int(cells[i]) // C) * 8 + 4, (int(cells[i]) % C) * 8 + 4]), i))
+            cells = [cells[i] for i in order]
+            labs = [labs[i] for i in order]
+            ccls = [ccls[i] for i in order]
+            reg = [d['region'][int(c)] for c in cells]
             L.append(f' .dw {len(cells)}')
             body = bytearray()
             for c, t, k, r in zip(cells, labs, ccls, reg):
