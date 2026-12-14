@@ -17,7 +17,7 @@ script p_prologue
   fadein
   wait 60
   text "Every island in the Lantern Sea keeps a light.\pAnd every light, the old songs say, keeps the tide."
-  text "On Brindle Isle, the keeper was Hob Tolle.\pHe trimmed the wick at dusk and sang to the lamp, as his mother had."
+  text "On Brindle Isle, the keeper was Hob Tolle.\pHe trimmed the wick at dusk and sang to the lamp, as his mother Edda had before him."
   hide 1
   show 2
   wait 40
@@ -60,9 +60,10 @@ s6:
 script h_dresser
   if PIN -> pinned
   setflag PIN
-  text "Mira's things. A shell comb, Father's old sea charts, and her mother's lantern pin, tarnished silver."
+  text "Mira's things. A shell comb, Father's old sea charts, and her mother's lantern pin, plain tin, worn smooth."
   text "Mira pins it to her collar. She doesn't know why. It just feels like a day for it."
   text "Under the charts should be the one Father won at cards years ago. A reef chart in faded Varrin ink.\pA line of stones drawn across a trench. He never lets her touch it. It's gone."
+  text "On the back of the top chart, in a quick, slanting hand that isn't Father's: Back before the ice sets. Keep the lamp lit for me. L."
   end
 pinned:
   text "A shell comb and a stack of Father's sea charts. The Varrin reef chart is missing from the pile."
@@ -147,6 +148,7 @@ script b_child
 script b_elder
   if LAMP_SEEN -> later
   text "Old Ennis: When I was a boy, my gran said the sea was wound like a clock.\pThe lanterns turn the key, and the tides tick in and out."
+  text "Old Ennis: And somebody minds the works. The first keeper, Orla, who loved her lamp so much she went down to keep it forever."
   text "Old Ennis: Silly story. But look out there, Mira. Something has stopped."
   end
 later:
@@ -157,6 +159,7 @@ script b_boatman
   text "Corin: There are fish flapping in the puddles out here. I've been throwing them back into the deep ones."
   text "Corin: Doesn't feel right, letting them die. Doesn't feel right any of this."
   text "Corin: And the harbour lanterns are gone off their posts, every one. Something dragged them down the beach in the night. You can see the marks."
+  text "Corin: Keep off the black patch past the harbour wall. My gran's gran watched the Admiralty pour lead into a hole there, a hundred years back. The drowning hole, she called it."
   end
 
 script b_gossip
@@ -184,6 +187,7 @@ script i_rhee
   text "Rhee: If you're going after him, take these. And come back for a hot meal, you hear?"
   ifnot PIN -> gift
   text "Rhee: ...That's your mother's pin. Oh, love. She'd have gone up those stairs after him too."
+  text "Rhee: Tolle women. Hob's mother, Edda, rowed clean out to the Skerry in the great storm. You've got her chin."
 gift:
   give tonic 3
   sfx chest
@@ -220,7 +224,7 @@ script c_keeper
   end
 
 script c_mourner
-  text "Liss: I'm praying for the tide. Wren can say what she likes."
+  text "Widow Marl: I'm praying for the tide. Wren can say what she likes."
   end
 
 script c_altar
@@ -245,7 +249,6 @@ script l_lens
 script l_lamp_scene
   if LAMP_SEEN -> done
   setflag LAMP_SEEN
-  text "Mira: The lamp room. He never let me past that door after dusk."
   text "Mira: Father? ...He's not here."
   text "Mira: The lens... it's split in two. What could do that?"
   shake 12

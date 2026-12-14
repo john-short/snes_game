@@ -153,13 +153,7 @@ MnFileScreen:
  stz m_mcur
  jsr MnPortraitsClear
  MWIN 0, 0, 32, 4
- lda m_mode
- bne +
- MPRINT MStrSaveWhich, 2, 1
- bra ++
-+
- MPRINT MStrLoadWhich, 2, 1
-++
+ jsr MnFileHeader
  stz m_slot
 -
  jsr MnDrawFile
@@ -213,7 +207,16 @@ MnFileScreen:
  beq @loop
  lda m_mode
  bne @load
- ; save
+ ; save; a used file asks first (UI review r1 P1 #5)
+ lda m_slot
+ jsr MnSlotValid
+ bcs +
+ jsr MnSfxConfirm
+ jsr MnConfirmOverwrite
+ bcc +
+ jsr MnFileHeader
+ jmp @loop
++
  lda m_slot
  jsr MnWriteSlot
  lda #SFX_SAVE
@@ -244,6 +247,95 @@ MnFileScreen:
  lda m_slot
  jsr MnReadSlot
  clc
+ rts
+
+; The header line: "Save to which file?" / "Continue which journey?"
+MnFileHeader:
+ .ai16
+ lda #1
+ sta t0
+ sta t1
+ lda #30
+ sta t2
+ lda #2
+ sta t3
+ jsl Bg3FillRect
+ lda m_mode
+ bne +
+ MPRINT MStrSaveWhich, 2, 1
+ rts
++
+ MPRINT MStrLoadWhich, 2, 1
+ rts
+
+; "Overwrite File n?  Yes  No" in the header. Carry clear = Yes.
+; The file's own cursor stays where it is (the header cursor is separate).
+MnConfirmOverwrite:
+ .ai16
+ lda #1
+ sta t0
+ sta t1
+ lda #30
+ sta t2
+ lda #2
+ sta t3
+ jsl Bg3FillRect
+ MPRINT MStrOverwrite, 2, 1
+ lda m_slot
+ inc a
+ clc
+ adc #'0'
+ jsl PrintChar
+ lda #'?'
+ jsl PrintChar
+ MPRINT MStrYes, 23, 1
+ MPRINT MStrNo, 28, 1
+ jsr MnCursorKeep        ; leave the file's cursor drawn
+ stz m_tmp
+@loop:
+ lda m_tmp
+ asl a
+ asl a
+ clc
+ adc m_tmp
+ clc
+ adc #22                 ; col 22 (Yes) or 27 (No): a blank column after the cursor
+ sta t0
+ lda #1
+ sta t1
+ jsr MnCursor
+ jsr MnFrame
+ lda pad_repeat
+ bit #PAD_LEFT | PAD_RIGHT | PAD_UP | PAD_DOWN
+ beq +
+ lda m_tmp
+ eor #1
+ sta m_tmp
+ jsr MnSfxCursor
+ bra @loop
++
+ lda pad_pressed
+ bit #PAD_B
+ bne @no
+ bit #PAD_A
+ beq @loop
+ lda m_tmp
+ bne @no
+ jsr MnCursorOff
+ clc
+ rts
+@no:
+ jsr MnSfxCancel
+ jsr MnCursorOff
+ ; put the file cursor back for the caller's loop
+ lda #1
+ sta t0
+ lda m_slot
+ jsr MnFileRow
+ inc a
+ sta t1
+ jsr MnCursor
+ sec
  rts
 
 ; first row of file A's window
@@ -541,3 +633,6 @@ MStrLoadWhich: .db "Continue which journey?", 0
 MStrSaved: .db "Your journey has been saved.", 0
 MStrFile: .db "File ", 0
 MStrEmpty: .db "- Empty -", 0
+MStrOverwrite: .db "Overwrite File ", 0
+MStrYes: .db "Yes", 0
+MStrNo: .db "No", 0

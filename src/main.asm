@@ -64,6 +64,7 @@
 .include "menu/menu_save.asm"
 .include "menu/menu_shop.asm"
 .include "menu/title.asm"
+.include "menu/menu_opts.asm"
 
 ; ---------------- data ----------------
 .include "data/gamedata.asm"

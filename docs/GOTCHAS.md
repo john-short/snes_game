@@ -386,4 +386,29 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
+- Field sprite hand touches (`CUSTOM_FRAMES`) patch fixed pixel rows, so anything that moves rows (the walk bob)
+  must run after them: `sprites.sheet_frames` does. A hooded face's eyes sit next to the hood outline at x 5/10 and
+  vanish into it: `make_body_frame` moves them to x 6/9 for `hair='hood'`.
+- Battle party slots must not overlap even mid-attack: the step-forward moves a member left by 14 px. Changing
+  `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
+- The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
+  40-90 tiles, so a three-picture formation fits, but keep new ones near that size.
+- **The world map's camera distance is in code too.** WorldCamera (field/world.asm) offsets the camera by
+  M7Sin * BACK / 256; it used `ror` for BACK = 128. Changing m7world.YACHT_BACK without it puts the yacht off
+  its own cell (it floated over the plane edge).
+- **k-means over a painting makes Mode 7 mush.** 16,384 painted cells into 256 chars averages every char;
+  a per-pixel repaint still gave 10,599 distinct blocks. Design the chars (class bases + corner transitions)
+  and place them by key (m7world.kit_cells).
+- **Combo metatiles for props on a big ground block.** A prop drawn over a 16 px ground tile breaks a 64 px
+  block's cracks; ts_village adds `bay<xy>+<prop>` (the prop's upper layer over the exact block cell), no tiles.
+
+## Menus and text canvases (UI review r1 fixes, Dec 14)
+- Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the
+  pending upload range; the old values drop the new canvas's tiles and the cells show whatever was in VRAM (the
+  battle names showed the field menu's "Options" and backdrop tiles).
+- `Bg3Offset` is a bank `$80` `rts` routine: battle code (bank `$82`) can't `jsr` it; compute `(row*32+col)*2` inline.
+- `DrawWindow` overwrites the cells under it, so a canvas mapped inside a window that is redrawn often (the battle
+  status box) must map its cells again after each redraw (`BtDrawNames` does it without `VwfOpen`'s wait).
+- `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
+- `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
 

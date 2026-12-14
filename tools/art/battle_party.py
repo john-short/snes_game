@@ -105,6 +105,23 @@ POSES = [
 ]
 
 
+# Each hero's own idle stance (sprite review r1, P2-9: all four shared one
+# silhouette). Merged over pose 0; the other poses stay shared.
+IDLE = {
+    'mira': dict(dy=1, fa=((14, 14), (12, 19), (9, 21)),             # knife low and ready, knees bent
+                 fl=((14, 22), (11, 26), (9, 30)), bl=((18, 22), (21, 26), (23, 30))),
+    'osk': dict(dy=2, head=(-2, 1), fa=((13, 14), (11, 19), (8, 23)),  # hunched, the hook held low
+                ba=((18, 14), (20, 19), (18, 23)),
+                fl=((14, 22), (10, 26), (8, 30)), bl=((18, 22), (21, 26), (24, 30))),
+    'pell': dict(head=(1, 0), fa=((14, 14), (12, 11), (10, 7)),        # wand up, ready to cast
+                 ba=((19, 14), (20, 18), (18, 21)),
+                 fl=((14, 22), (13, 26), (12, 30)), bl=((18, 22), (19, 26), (20, 30))),
+    'tamsin': dict(dx=1, fa=((13, 14), (9, 14), (5, 13)),              # side-on, pistol levelled
+                   ba=((18, 14), (19, 18), (17, 21)),
+                   fl=((14, 22), (12, 26), (10, 30)), bl=((18, 22), (20, 26), (22, 30))),
+}
+
+
 def limb(c, pts, width, col, end_col, end_len, outline=True):
     """Draw a limb through the joint points on a temp layer, outline it, blit."""
     t = Canvas(c.w, c.h)
@@ -308,6 +325,8 @@ def build():
     for hero in HEROES:
         fr = []
         for i, p in enumerate(POSES):
+            if i == 0:
+                p = pose(**IDLE.get(hero[0], {}))
             fr.append(ko_frame(hero) if p is None else draw_pose(hero, p, i))
         frames.append(fr)
     return frames
