@@ -425,6 +425,20 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
 
+## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
+- The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
+  selective outline) at about 40 px (3 heads) in 48x48 frames, 11 poses each (idle breath added; BtMemberPose
+  alternates it with idle every 32 frames, phase by slot). Each has its own silhouette: Mira's cutlass and
+  ponytail, Osk's wolf head, digitigrade legs, tail (lashes on strike/victory, tucks when hurt, ears flatten),
+  Pell's academy robe, spiky hair and sea-glass wand, Tamsin's cutaway jacket, epaulettes, white breeches, pistol.
+- Own battle palettes (`BATTLE_PAL`), tinted 20% toward each backdrop's key colour at build time (`BattlePartyTint`).
+- Party rows 20 px apart (feet 98-158) so same-column figures don't touch.
+- Human enemies re-painted to at most 1.35x a hero (54 px); human bosses (Vash, the Proctor-General, Captain Orme)
+  to 60 px (`painted.HUMAN_HEIGHT`).
+- Menu fix: every big menu portrait showed Mira's frame in the other heroes' colours (`MnSetPortraitBig` dropped the
+  char id). The menu now shows a 32x32 bust of each painted hero until the portraits thread's faces replace it.
+- Open: sculpt placeholders (Ch7-8 Drowned Marine, Admiral Corvane) are not scaled; set their height when painted.
+
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
   Volt Jelly, Gale Harpy, Prism Wisp/Reflection, Glass Golem, Mirror Knight, Bog Toad, Mire Leech, Peat Shambler)

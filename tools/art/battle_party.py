@@ -171,13 +171,13 @@ IDLE = {
                 bh=(27, 32), fk=(21, 39), ff=(18, 46), bk=(29, 39), bf=(31, 46), w=28),
     'pell': dict(pel=(25, 31), nk=(25, 20), hd=(24, 14), tilt=-0.05, fe=(20, 26), fh=(16, 28), be=(29, 26),
                  bh=(29, 31), fk=(23, 38), ff=(22, 46), bk=(27, 38), bf=(28, 46), w=35),
-    'tamsin': dict(pel=(26, 31), nk=(26, 20), hd=(25, 14), fe=(21, 24), fh=(14, 23), be=(29, 26),
+    'tamsin': dict(pel=(26, 31), nk=(26, 20), hd=(25, 14), fe=(21, 25), fh=(14, 25), be=(29, 26),
                    bh=(28, 31), fk=(23, 38), ff=(22, 46), bk=(28, 38), bf=(30, 46), w=0),
 }
 
 # Per-hero tweaks for some shared poses (weapon angles that suit the weapon).
 POSE_EXTRA = {
-    'tamsin': {1: dict(fe=(18, 24), fh=(11, 23), w=0), 3: dict(fe=(16, 23), fh=(9, 22), w=5),
+    'tamsin': {1: dict(fe=(18, 25), fh=(11, 25), w=0), 3: dict(fe=(16, 25), fh=(9, 25), w=5),
                2: dict(w=95)},
     'pell': {3: dict(fe=(16, 20), fh=(10, 16), w=40), 1: dict(fe=(18, 22), fh=(13, 19), w=50)},
     'osk': {3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10)},
