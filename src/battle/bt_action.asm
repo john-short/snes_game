@@ -375,11 +375,15 @@ BtActArt:
  jsr BtWait
  jmp BtActionEnd
 +
+ ; physical arts: an enemy lunges first (its motion), then every art plays its
+ ; own effect script; a hero's script carries its wind-up and strike poses
  lda bt_kind
  cmp #AK_PHYS
  bne +
+ ldx bt_cur
+ cpx #SLOT_ENEMY*2
+ bcc +
  jsr BtAttackAnim
- bra @go
 +
  jsr BtCastAnim
 @go:
@@ -561,9 +565,46 @@ BtActionEnd:
  .ai16
  lda #36
  jsr BtWait
+ jsr BtBossDeaths
  jsr MsgHide
  jsr BtClearPopups
  jsr BtDrawStatus
+ rts
+
+; Bosses killed by this action die now, one at a time, each with its own
+; sequence (battle_fx.py BOSS_DEATH: sink, burn, shatter, ghost, blown, generic).
+BtBossDeaths:
+ .ai16
+ ldx #SLOT_ENEMY*2
+@e:
+ lda b_fmode,x
+ and #FM_PEND
+ beq @next
+ stz b_fmode,x
+ stx fx_slot
+ phx
+ jsl FxDeathScript
+ jsl FxStart
+ jsr BtFxWait
+ ; a script that ends on a dissolve: let it finish
+-
+ lda 1,s
+ tax
+ lda b_fade,x
+ beq +
+ jsr BtFrame
+ bra -
++
+ plx
+ lda b_flags,x
+ and #BF_GONE
+ bne @next
+ jsr BtEraseEnemy
+@next:
+ inx
+ inx
+ cpx #NB*2
+ bne @e
  rts
 
 ; ---------------------------------------------------------------------------
@@ -604,6 +645,10 @@ BtAttackAnim:
  plx
  lda #1
  jsr BtStartFx
+ ldx bt_cur
+ lda b_id,x              ; each hero's own spark (knife, hook, rod, pistol)
+ and #$0003
+ jsr BtHitSpark
  lda #12
  jsr BtWait
  ldx bt_cur
@@ -614,7 +659,16 @@ BtAttackAnim:
 @enemy:
  lda #12
  sta b_flash,x
- lda #14
+ ldy #5                  ; lunge at the party: 10 px over 5 frames (sprite review r1, P3-10)
+-
+ lda b_offx,x
+ clc
+ adc #2
+ sta b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ lda #9
  jsr BtWait
  ldx bt_cur
  lda b_flags,x
@@ -629,41 +683,78 @@ BtAttackAnim:
  jsl SpcSfx
  lda #1
  jsr BtStartFx
- lda #10
+ ldx bt_cur
+ lda b_flags,x
+ and #BF_BEAST
+ beq +
+ lda #FX_HIT_BEAST
+ bra ++
++
+ lda #FX_HIT_ENEMY
+++
+ jsr BtHitSpark
+ ldx bt_cur              ; and back (the lunge)
+ ldy #5
+-
+ lda b_offx,x
+ sec
+ sbc #2
+ sta b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ stz b_offx,x
+ lda #5
  jsr BtWait
  rts
 
-; Arts / items: sparkle over the targets with a coloured screen tint.
+; Arts / items: the Art's own effect script (bt_fx.asm, tools/art/battle_fx.py):
+; particles, window shapes and colour math per element and Art. Blocks until
+; the script ends.
 BtCastAnim:
  .ai16
  ldx bt_cur
- cpx #SLOT_ENEMY*2
- bcs +
- lda #POSE_CAST
- sta b_pose,x
- bra ++
+ lda b_cmd,x
+ cmp #CMD_ITEM
+ beq @item
+ lda b_arg,x
+ jsl FxArtScript
+ bra @run
+@item:
+ lda bt_kind
+ cmp #AK_MAGIC
+ bne +
+ lda #ART_SPARK          ; a fire bomb looks like Spark
+ jsl FxArtScript
+ bra @run
 +
- lda #12
- sta b_flash,x
-++
- lda bt_elem                 ; the art's element picks its sound
- asl a
- tax
- lda.l ElemSfx,x
- ldx #1
- jsl SpcSfx
- jsr BtTint
- lda #2
- jsr BtStartFx
- lda #16
- jsr BtWait
- jsr BtUntint
+ lda #FX_ITEM
+ jsl FxHitScript
+@run:
+ jsl FxStart
+ jsr BtFxWait
  ldx bt_cur
  cpx #SLOT_ENEMY*2
  bcs +
  lda #POSE_IDLE
  sta b_pose,x
 +
+ rts
+
+; Run battle frames until the effect script ends.
+BtFxWait:
+ .ai16
+-
+ jsr BtFrame
+ lda fx_on
+ bne -
+ rts
+
+; Start the hit spark for the current attacker (non-blocking): A = HitFxTable entry.
+BtHitSpark:
+ .ai16
+ jsl FxHitScript
+ jsl FxStart
  rts
 
 ; Colour-math tint by element (fixed colour added to backdrop + enemies).
@@ -723,6 +814,7 @@ BtResolveOne:
  .ai16
  sty bt_temp+2
  stz bt_heal
+ stz bt_crit
  lda bt_kind
  cmp #AK_PHYS
  bne +
@@ -816,6 +908,7 @@ BtHitPhys:
  clc
  adc bt_dmg
  sta bt_dmg
+ inc bt_crit
  phx
  lda #SFX_CRIT              ; on the other channel, over the swing's sound
  ldx #0
@@ -1049,6 +1142,14 @@ BtElemScale:
 ; Show and apply bt_dmg to target bt_temp+2; statuses from bt_stat.
 BtDealDamage:
  .ai16
+ lda bt_crit             ; critical: burst, white flash, a 6-frame freeze, gold number
+ beq +
+ lda #FX_CRIT
+ jsl FxHitScript
+ jsl FxStart
+ lda #6
+ jsr BtWait
++
  lda bt_temp+2
  lsr a
  jsr BtShowNumberOn
@@ -1061,6 +1162,8 @@ BtDealDamage:
 +
  lda #8
  sta b_flash,x
+ lda #12                 ; and it recoils: BG1 shakes over its band (bt_motion.asm)
+ sta b_shk,x
 ++
  lda bt_dmg
  jsr BtApplyDamageTo

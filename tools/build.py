@@ -30,6 +30,7 @@ def main():
     run(PY, 'tools/art/backdrops.py')
     run(PY, 'tools/art/title.py')
     run(PY, 'tools/art/battle_obj.py')
+    run(PY, 'tools/art/battle_fx.py')
     run(PY, 'tools/art/wingrad.py')
     run(PY, 'tools/art/lantern.py')
     run(PY, 'tools/art/clouds.py')

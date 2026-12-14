@@ -154,6 +154,8 @@ b_tick:    .res 16       ; turns asleep etc.
 b_fade:    .res 16       ; enemy death fade timer
 b_flash:   .res 16       ; enemy hit flash timer
 b_fly:     .res 16       ; enemy: picture hovers (small shadow drawn below)
+b_fdur:    .res 16       ; enemy: frames of its scanline dissolve (bt_fx.asm FxShred; 0 = none)
+b_fmode:   .res 16       ; enemy: dissolve order (0 random, 1 top down, 2 bottom up); FM_BOSS = boss death pending
 b_end:
 
 bt_form:     .res 2
@@ -226,8 +228,85 @@ m7_s3:       .res 2
 bt_try:      .res 2      ; BtRandomPartyTarget: tries left before a swallowed member may be picked
 bt_avg_lv:   .res 2      ; victory: the formation's average enemy level (XP gap scale, BtGainXp)
 bt_xp_mem:   .res 4      ; victory: one member's share of bt_xp_sum after the gap scale
+bt_crit:     .res 2      ; nonzero: the hit being resolved is a critical (gold number, burst, freeze)
+; battle FX engine (bt_fx.asm)
+fx_on:       .res 2      ; a script runs
+fx_pc:       .res 2      ; script pointer (bank FX_BANK)
+fx_wait:     .res 2
+fx_ret:      .res 2      ; 'sub' return address (0 = none)
+fx_slot:     .res 2      ; battler*2 a death script works on
+fx_add:      .res 2      ; CGADSUB for the tint (0 = no tint)
+fx_cgw:      .res 2      ; CGWSEL for the tint
+fx_cr:       .res 6      ; fixed colour r, g, b (8.8)
+fx_cd:       .res 6      ; per-frame change (8.8, signed)
+fx_ct:       .res 6      ; target (0-31)
+fx_cn:       .res 2      ; frames of the ramp left
+fx_coff:     .res 2      ; nonzero: colour math off when the ramp ends
+fx_qa:       .res 2      ; quake amplitude, frames
+fx_qt:       .res 2
+fx_mos:      .res 2      ; mosaic size (8.8), step, frames
+fx_mosd:     .res 2
+fx_mosn:     .res 2
+fx_cyc:      .res 2      ; fire colour cycling on
+fx_flt:      .res 2      ; white flash frames, strength
+fx_fls:      .res 2
+fx_wk:       .res 2      ; window shape (W_* in battle_fx.py), its parameters, its clock
+fx_wp1:      .res 2
+fx_wp2:      .res 2
+fx_wt:       .res 2
+fx_wbuf:     .res 2      ; window table buffer offset (0 / $400)
+fx_wva:      .res 2      ; wave amplitude (8.8), frames left, phase
+fx_wvn:      .res 2
+fx_wvp:      .res 2
+fx_snk:      .res 2      ; sink: current px (8.8), step, frames
+fx_snkd:     .res 2
+fx_snkn:     .res 2
+fx_pk:       .res 2      ; paltint: frame, frames, colour (BGR555)
+fx_pn:       .res 2
+fx_pcol:     .res 2
+fx_blend:    .res 2
+fx_vb1:      .res 2      ; BG1/BG2 VOFS before the quake
+fx_vb2:      .res 2
+fx_lim:      .res 2      ; window lines drawn (160 in battle, 224 for the entry wipe)
+fx_s:        .res 32     ; FX scratch (FxTick runs inside BtFrame: t0-t7 belong to callers)
+; enemy motion (bt_motion.asm; EmBuild runs inside WaitFrame, so its own scratch, no t0-t7)
+b_shk:       .res 16     ; per slot: frames left of the hit shake
+em_y0:       .res 16     ; per enemy slot: first scanline of its band
+em_y1:       .res 16     ; one past the last scanline (0 = no band)
+em_bot:      .res 16     ; picture bottom (scanline)
+em_th1:      .res 16     ; breathing: lines more than th1 / th2 above the bottom rise 1 / 2 px
+em_th2:      .res 16
+em_hv:       .res 16     ; BG1HOFS delta (lunge, shake)
+em_fv:       .res 16     ; hover bob (BG1VOFS delta) for flyers
+em_mode:     .res 16     ; 0 breathe, 1 hover
+em_t:        .res 2
+em_buf:      .res 2
+em_y:        .res 2
+em_h:        .res 2
+em_v:        .res 2
+em_rh:       .res 2
+em_rv:       .res 2
+em_cnt:      .res 2
+em_s0:       .res 2
+em_s1:       .res 2
+em_s2:       .res 2
 bt_ram_end:
 .endv
 .assert bt_ram_end <= $1E00, "battle RAM overflows into stack"
 
+; battle FX in bank $7E (bt_fx.asm): $7E8000-$7E8FFF
+FX_WTBL  = $7E8000                   ; ch6 window tables, two 899-byte buffers ($8000, $8400)
+FX_PART  = $7E8800                   ; particle arrays (FXN words each)
+FX_WAVEH = $7E8C00                   ; per-line BG1 HOFS add (signed bytes, 224), read by the motion hook
+FX_WAVEV = $7E8D00                   ; per-line BG1 VOFS add (signed bytes, 224)
+FM_BOSS  = $4000                     ; b_fmode: a scripted dissolve (no palette work, erased at the end)
+FM_PEND  = $2000                     ; b_fmode: boss death script still to run (BtActionEnd)
+FX_HIT_ENEMY = 4                     ; HitFxTable entries (battle_fx.py)
+FX_HIT_BEAST = 5
+FX_CRIT = 6
+FX_ITEM = 7
+FX_BOSS_IN = 8
+FX_BOSS_OUT = 9
+FX_VICTORY = 10
+ART_SPARK = 12                       ; gamedata.ARTS index (a fire bomb item plays Spark's effect)
 BT_BG1MAP = $7E6800                  ; 32x32 BG1 tilemap shadow (2 KB; after mt_tiles, which ends at $7E6200)

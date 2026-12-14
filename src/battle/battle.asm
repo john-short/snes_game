@@ -14,6 +14,7 @@ StartBattle:
  sta bt_form
  jsr BtTransition
  jsr BtInit
+ jsl FxInit
  pla
  and #$8000
  sta bt_canlose          ; (battle RAM was cleared by BtInit)
@@ -32,7 +33,9 @@ StartBattle:
  jsl FadeIn
  jsr BtLoop
  jsl FadeOut
+ jsl FxOff
  jsr BdOff
+ jsr EmOff
  stz m7_on
  jsr BtWriteBack
  ; defeat without 'canlose': straight to the game over screen
@@ -56,7 +59,8 @@ StartBattle:
  plp
  rtl
 
-; Field -> battle: the map breaks into growing mosaic blocks and fades out.
+; Field -> battle: FxEntry's wipe, or (world map, dark maps) the map breaks into
+; growing mosaic blocks and fades out.
 BtTransition:
  .ai16
  lda #SFX_ENCOUNTER
@@ -64,6 +68,19 @@ BtTransition:
  ldx #1
  jsl SpcSfx
  plx
+ ; a lantern iris (random fights) or a tearing burn-out (bosses): bt_fx.asm
+ lda bt_form
+ asl a
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l FormationTable+1,x
+ and #$0001
+ jsl FxEntry
+ bcs +
+ rts
++
  ldx #0
 -
  txa
@@ -123,8 +140,11 @@ BtInit:
  lda #$80
  sta INIDISP
  sta inidisp_shadow
- lda #$F0
+ lda #$10
  sta hdmaen_shadow       ; window gradient on
+ A16
+ jsl WinGradSetupL       ; and its table pointers again: an emulator state saved by an older
+ A8                      ; build keeps stale ones (bank $80 shifts), which scribbles CGRAM
  lda #$09
  sta BGMODE
  lda #(VRAM_BG1_MAP >> 8) & $FC          ; 32x32
@@ -190,6 +210,7 @@ BtInit:
  sta bt_active
  jsr BtDrawStatus
  jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)
+ jsr EmOn                ; enemy motion (not in Mode 7)
  jsr BtDrawSprites
  ; music: the formation's own song, else boss/battle by the boss flag
  lda bt_form
@@ -861,6 +882,7 @@ BtLoadObj:
  sta t0
  lda #128 + PAL_FX * 16
  jsl PaletteLoad
+ jsl FxLoadGfx
  LPTR BattleHurtPal, ptr0
  lda #32
  sta t0
@@ -975,6 +997,24 @@ BtIntroMessage:
  LPTR StrEnemies, ptr0
  jsr MsgStr
 @show:
+ ; a boss: letterbox bars close in, the stage shakes, a longer hold on its name
+ lda bt_bflags
+ and #$0001
+ beq @plain
+ lda m7_on
+ bne @plain
+ lda #FX_BOSS_IN
+ jsl FxHitScript
+ jsl FxStart
+ jsr MsgShow
+ lda #96
+ jsr BtWait
+ jsr MsgHide
+ lda #FX_BOSS_OUT
+ jsl FxHitScript
+ jsl FxStart
+ jmp BtFxWait
+@plain:
  jsr MsgShow
  lda #60
  jsr BtWait
@@ -1180,6 +1220,18 @@ BtVictory:
  inx
  cpx #NB_PARTY*2
  bne -
+ ; a beat on the winners before any text: stars rise from the party (and the
+ ; Argus finishes toppling)
+ lda m7_on
+ beq +
+ lda #60
+ jsr BtWait
++
+ jsr BtVictoryTargets
+ lda #FX_VICTORY
+ jsl FxHitScript
+ jsl FxStart
+ jsr BtFxWait
  ; totals
  stz bt_xp_sum
  stz bt_xp_sum+2
@@ -1295,6 +1347,28 @@ BtVictory:
  cpx #NB_PARTY*2
  bne @p
  jsr MsgHide
+ rts
+
+; bt_targets = the living party (for the victory sparkle).
+BtVictoryTargets:
+ .ai16
+ stz bt_ntargets
+ ldx #0
+-
+ lda b_flags,x
+ and #BF_ALIVE
+ beq +
+ lda bt_ntargets
+ asl a
+ tay
+ txa
+ sta bt_targets,y
+ inc bt_ntargets
++
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
  rts
 
 ; The level-up gains as their own message after "X reached level N!":

@@ -583,36 +583,57 @@ def make_body_frame(direction, step, spec, slotmap=None):
         torso = _widen(torso)
         legs = _widen(legs) if d != 'left' else legs
     elif body == 'stooped':
-        hy, ty, ly = 2, 12, 19
-        head_dx = -1 if d == 'left' else 0
+        # a real stoop (sprite review r1, P2-5): the head sinks 3 px into raised
+        # shoulders and, in profile, juts 2 px forward of a rounded back
+        hy, ty, ly = 3, 12, 19
+        head_dx = -2 if d == 'left' else 0
         legs = legs[:4] + [legs[4]]
     # head and hair
-    def paint_shift(rows, y0, dx):
+    def paint_shift(rows, y0, dx, cv=None):
+        cv = cv or c
         for y, r in enumerate(rows):
             for x, ch in enumerate(r):
                 if ch == '.':
                     continue
                 if ch == 'x':
-                    c.set(x + dx, y0 + y, 0)
+                    cv.set(x + dx, y0 + y, 0)
                     continue
-                c.set(x + dx, y0 + y, slotmap[ch])
+                cv.set(x + dx, y0 + y, slotmap[ch])
     wolf = spec.get('head') == 'wolf'
-    if wolf and d != 'up':
-        c.blit(wolf_tail(d, step, slotmap), 0, 0)              # behind the body
-    if wolf:
-        c.blit(wolf_head(d, slotmap=slotmap), head_dx, hy)
-    else:
-        paint_shift(HEAD[d], hy, head_dx)
+
+    def draw_head(cv):
+        if wolf:
+            cv.blit(wolf_head(d, slotmap=slotmap), head_dx, hy)
+            return
+        paint_shift(HEAD[d], hy, head_dx, cv)
         if d == 'down':                                    # a 2 px mouth (sprite review r1, P2-5)
-            c.set(7 + head_dx, hy + 9, slotmap['S']); c.set(8 + head_dx, hy + 9, slotmap['S'])
+            cv.set(7 + head_dx, hy + 9, slotmap['S']); cv.set(8 + head_dx, hy + 9, slotmap['S'])
             if hair == 'hood':                             # eyes in from the hood's edge, or they merge with it
                 for y in (hy + 6, hy + 7):
-                    c.set(5, y, slotmap['s']); c.set(10, y, slotmap['s'])
-                    c.set(6, y, slotmap['e']); c.set(9, y, slotmap['e'])
+                    cv.set(5, y, slotmap['s']); cv.set(10, y, slotmap['s'])
+                    cv.set(6, y, slotmap['e']); cv.set(9, y, slotmap['e'])
         if 'beard' in extras and BEARD[d]:
-            _overlay_rows(c, BEARD[d], head_dx, hy, slotmap)
-        paint_shift(HAIR[hair][d], hy, head_dx)
+            _overlay_rows(cv, BEARD[d], head_dx, hy, slotmap)
+        paint_shift(HAIR[hair][d], hy, head_dx, cv)
+    if wolf and d != 'up':
+        c.blit(wolf_tail(d, step, slotmap), 0, 0)              # behind the body
+    stooped = body == 'stooped'
+    if not stooped:
+        draw_head(c)
     paint_shift(torso, ty, 0)
+    if stooped:                                            # hunched shoulders, rounded back
+        cl, o = slotmap['c'], slotmap['o']
+        if d == 'left':
+            for (x, y) in ((11, ty - 1), (12, ty - 1), (12, ty), (13, ty), (13, ty + 1), (13, ty + 2)):
+                c.set(x, y, cl)
+            for (x, y) in ((11, ty - 2), (12, ty - 2), (13, ty - 1), (14, ty), (14, ty + 1), (14, ty + 2)):
+                c.set(x, y, o)
+        else:
+            for x in range(4, 12):
+                c.set(x, ty - 1, cl)
+            for x in range(3, 13):
+                c.set(x, ty - 2, o)
+            c.set(3, ty - 1, o); c.set(12, ty - 1, o)
     if 'shawl' in extras:
         sh = {'down': [(3, 0, "oaaaaaaaaao"), (2, 1, "oaAaaaaaaAao"), (2, 2, "oA........Ao")],
               'up': [(3, 0, "oaaaaaaaaao"), (2, 1, "oaaaaaaaaaao"), (2, 2, "oAaaaaaaaaAo"), (4, 3, "oAAAAAAo")],
@@ -630,6 +651,10 @@ def make_body_frame(direction, step, spec, slotmap=None):
         ap = {'down': [(5, 2, "wwwwww"), (5, 3, "wwwwww"), (5, 4, "wwwwww")],
               'left': [(4, 2, "www"), (4, 3, "www"), (4, 4, "www")]}[d]
         _overlay_rows(c, ap, 0, ty, slotmap)
+    if stooped:                                            # the head over the raised shoulders
+        hc = Canvas(16, 24)
+        draw_head(hc)
+        c.blit(hc, 0, 0)
     # lower body
     dd = 'down' if d == 'up' else d
     if 'coat' in extras or spec.get('dress'):

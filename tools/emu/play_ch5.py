@@ -124,6 +124,7 @@ try:
     go(4, 10)
     warp_to(30, 8, 'fort_kennels', 'up')
     go(19, 6)
+    print(f'  field heal before the kennel fight: {p.field_heal()} dose(s)')   # a set fight, no retreat
     p.talk_through('up', presses=60)
     scene(lambda: flag('OSK_FREED'))
     need('OSK_FREED', 'Osk')
@@ -134,8 +135,11 @@ try:
     go(2, 18)
     scene(lambda: flag('YARD_SEEN'))
     snap('the yard')
+    if low(60):
+        bunk()                                            # rest before the chart room's set fight
     warp_to(7, 9, 'fort_chartroom', 'up')
     go(12, 13)
+    print(f'  field heal before the chart room fight: {p.field_heal()} dose(s)')
     d.step('up'); d.wait(30)
     scene(lambda: flag('PELL_FREED'))
     need('PELL_FREED', 'Pell')

@@ -13,7 +13,7 @@ MnBegin:
  lda #1
  sta m_pitch
  A8
- lda #$F0
+ lda #$10
  sta hdmaen_shadow       ; window gradient (lantern light off)
  stz cgwsel_shadow
  stz cgadsub_shadow
