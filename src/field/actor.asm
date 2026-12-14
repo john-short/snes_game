@@ -422,7 +422,7 @@ NpcThink:
  jmp @next
 +
  lda #90
- jsl RandRange
+ jsl RandRangeFx
  clc
  adc #50
  sta actor_mtimer,x
@@ -438,13 +438,13 @@ NpcThink:
  jmp @next
 @face:
  lda #4
- jsl RandRange
+ jsl RandRangeFx
  sta actor_dir,x
  jsr ActorSetFrame
  jmp @next
 @wander:
  lda #4
- jsl RandRange
+ jsl RandRangeFx
  pha
  ; stay within 3 tiles of home
  asl a

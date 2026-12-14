@@ -1198,7 +1198,7 @@ FxRandPm:
  pha
  asl a
  inc a
- jsl RandRange
+ jsl RandRangeFx
  sec
  sbc 1,s
  sta 1,s
@@ -1257,7 +1257,7 @@ FxOrigin:
  asl a
  asl a
  asl a
- jsl RandRange
+ jsl RandRangeFx
  sta s_x
  lda b_tx,x
  asl a
@@ -1270,7 +1270,7 @@ FxOrigin:
  asl a
  asl a
  asl a
- jsl RandRange
+ jsl RandRangeFx
  clc
  adc b_y,x
  sta s_y
@@ -1326,7 +1326,7 @@ FxOrigin:
  pha
  and #PF_FLIPR
  beq +
- jsl Rand
+ jsl RandFx
  and #$4000
  ora 3,s
  sta 3,s
