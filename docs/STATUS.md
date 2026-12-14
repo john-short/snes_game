@@ -592,7 +592,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   foot at fixed fractions), ends in a 1-px outline and drops its rubble, and lone grass pixels are removed at the
   tip. Cloud shadows are lens-shaped (half-width (1 - t^2)^0.9), so tops and bottoms close to points instead of
   long 2-line steps. Seabed 1019/1024, Flats 506/512 metatiles (damp_b no longer flipped upside down: metatiles).
-  The funnel is symmetric again (the price of the free mirrored caps). play_ch5 grinds to 23 before Vash.
+  The funnel is symmetric again (the price of the free mirrored caps). play_ch5 grinds to 23 before Vash (25 since the Shoals polish).
 - Art r11 nits: the west arm sits one row below the east one (`ch2.WEST_DY`; caps placed one row lower), so the
   funnel is no longer an exact mirror; at the corners the lip and foot lines fade to dark grass where the face
   dies out and the side ledge is not drawn under the fillet (no black hook). Open: the trail is a straight strip
