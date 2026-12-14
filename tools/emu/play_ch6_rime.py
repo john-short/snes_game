@@ -214,6 +214,8 @@ def play_tower(p):
     go(26, 16); p.talk_through('up')                          # brazier 2: the ice wall thaws
     need('R6_THAW', 'the thaw')
     p.open_cells('rime_1', [(x, y) for x in range(21, 25) for y in range(11, 14)] + [(22, 10), (23, 10)])   # copytiled in: nav can't see it
+    if low(60):
+        shrine(10, 23)                                        # the floor's own lamp, before the next floor's fights
     warp_to(22, 10, 'rime_2', 'up')
     scene(lambda: flag('R6_F2'), 100)
     shrine(8, 20)

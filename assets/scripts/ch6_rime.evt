@@ -190,6 +190,7 @@ script r6_seal
   leave tamsin
   text "Tamsin: We'll be right here, keeper! Right here!"
   text "Mira goes up alone."
+  calm
 done:
   end
 
@@ -243,6 +244,7 @@ drop:
   end
 
 script r6_top_init
+  if RIME_LIT -> lit
   if HOARFROST_BEATEN -> seen
   spawn 10 hoarfrost 14 15 up
 seen:
@@ -252,6 +254,9 @@ seen:
   text "The lamp room of the Rime Light."
   text "The great lens is white with frost, every prism of it furred like a winter branch. And the chair beside it is not empty."
 done:
+  end
+lit:
+  lightbeam 10 13 150
   end
 
 script r6_hoarfrost
@@ -304,32 +309,78 @@ cold:
   end
 
 script r6_relight
+  close
+  sfx rumble
+  shake 10
   text "Below, the ice on the stair groans and runs, and Osk comes up into the lamp room at a run, Tamsin and Pell on his heels."
+  spawn 10 osk 10 22 up
+  speed 10 3
+  move 10 up6
+  spawn 11 tamsin 11 22 up
+  speed 11 3
+  move 11 up5
+  spawn 12 pell 10 22 up
+  move 12 up4
+  face player down
+  emote 10 excl 40
   text "Osk: The seal went, all at once... Mira. Are you hurt?"
+  move player down2 left3
+  face player left
+  face 10 right
   text "Mira: It's gone. It's all right. Help me with the lamp."
   join osk
   join pell
   join tamsin
-  fadeout
+  face player left
+  move 10 up face_right
+  move 12 up2 face_up
+  move 11 up right face_up
   text "Mira sets the shard in the lens. Pell scrapes the frost off the prisms with his sleeve. Tamsin fills the reservoir from the last cask in the store, the Admiralty's own oil, eleven years old and still good. Osk trims the wick."
+  emote player music 90
   text "Mira strikes the flint, and sings the last verse while it catches."
+  close
+  wait 30
   sfx puzzle
-  flash
+  fadewhite 16
   music relit
-  text "The Rime Light burns."
+  vista five
   setflag RIME_LIT
+  lightbeam 10 13 150
+  wait 40
   text "The beam goes out white over the frozen sea, and round, and far to the south, very small, four towers answer: red from the Skerry, white from Gale Rock, green from the Mire, gold from the Lantern."
   text "Five lights on the Lantern Sea, for the first time since the night the sea went."
+  face player down
+  pose player sit
+  emote player dots 60
+  move 11 up face_up
   text "It goes out of Mira with the beam, the way it always does. More this time. Much more. She sits down on the step of the dais, very carefully, and Tamsin sits down next to her so she can lean."
+  face 12 down
+  emote 12 excl 40
   text "Pell: The ice. Mira, look at the ice."
   text "Out in the beam the frozen sea is cracking, long black lines running south, and through them, slow and heavy, comes water. The sea, coming home from the north."
+  face 10 down
   text "Osk: There. And there. All down the Shelf. It's the tide. The whole sea's breathing in."
+  face 11 up
+  pose 11 lookup
   text "Tamsin: ...Look up."
+  pose player lookup
+  face 10 up
+  face 12 up
+  wait 30
   text "Above the lamp room, through the frosted panes, the sky over the outer reefs. Mira counts. She doesn't want to, and she counts anyway."
+  close
+  sky 4 flicker
+  wait 60
   text "Low in the east, the Net. Three stars. A fourth flickers, and steadies, and flickers, like a lamp in a draught. It doesn't go out. Not yet."
   text "Tamsin: Three. He'll have counted three tonight, on the Meridian. Over the Gate."
   text "Mira: Four. There are four. Look. It's only faint."
+  close
+  sky off
+  emote player excl 40
   music keeper
+  close
+  fadeout
+  lightbeam off
   text "And far to the south, under Brindle, where the deep channel runs past the harbour wall and down into the dark, something very old and very large turns over in its sleep, and a door that has been shut a hundred years comes open on the seabed."
   text "Nobody on the Rime Light hears it. Mira is asleep."
   setflag CH6_END
