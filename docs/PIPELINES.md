@@ -211,6 +211,22 @@ than cutting the art: that is per-map tile streaming at no engine cost.
 3. Check it by rendering `chars.body_frames(spec)` with `Canvas.to_image` (scaled 6x), and in-game.
 4. Hand touches on top of the generated frames go in `CUSTOM_FRAMES` (sprites.py): Corvane's gold piping, cockade, white facings and gold hem; Tamsin's white crossbelt.
 
+## A dialogue portrait (tools/art/portraits.py)
+
+48x48, 15 colours plus a flat navy background and 1 px frame (`facekit.background`), facing right toward
+the text, light from the upper left (STYLE_GUIDE section 8). Add a function to `FACES`; build writes bank $F7.
+- Humans: `planeface.py` (flat planes on a shared 3/4 face template).
+- Animal heads (Osk, and Elder Maro by recolour): build the view from anatomy, then hand-clean pixels.
+  `wolfhead.py` is a landmark armature measured from a real grey wolf (muzzle a little under half the head
+  length, short wide-set ears, oblique eyes at the stop, a neck as wide as the cheeks). `osk_construct.py OUTDIR`
+  turns it to a view (yaw/pitch/roll per candidate), paints flat planes between landmarks at 8x, writes the
+  hi-res painting, a construction sheet and a 48x48 reduction as a character map. The shipped portrait is the
+  hand-edited map in `osk_portrait.py` (candidate G, yaw 33): edit that map, not the generator. Keep its index
+  layout, because `maro()` recolours it.
+- Judge candidates with blind readers (fresh subagents told nothing of the intent or earlier feedback): ask for
+  species, facing, build and anything odd. Values that differ by less than about 40 in luma (the old fur light vs
+  cream) merge at 1x, so separate muzzle planes by at least two ramp steps.
+
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
 Check `build/battle_party_preview.png`. The menu portrait is pose 0.
