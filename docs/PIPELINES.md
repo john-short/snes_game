@@ -159,6 +159,23 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    `floord` cells and props on boards for them, so map code keeps writing `floor`. Dither: STYLE_GUIDE
    allows only a one-step checker band; use `artkit.cheq` where older code used `bayer`.
 
+## A painted town (tools/art/vc_kit.py; Veil city, Dec 14)
+For a town that must not look tiled, paint it whole and let the cutter find the tiles:
+- `vc_kit.Scene` holds three RGB layers the size of the map: `base` (ground, BG lower), `mid` (props,
+  windows, chimneys, prop shadows: BG upper without priority) and `over` (canopies, awnings, lamp heads:
+  BG upper with priority), plus cell attributes. `to_tileset` packs the colours into 7 palettes
+  (`pack_palettes`, greedy + refinement; flame colours pinned to palette 7 for the lamp cycle), cuts 16x16
+  cells, dedupes them and returns the grid; `add_anim` frames get their own tiles.
+- Tile budget rules that made it fit (1024 tiles, 512 metatiles a map): textures periodic in world
+  coordinates (16 or 32 px) so plain ground dedupes; props, windows and doors on `mid`, snapped to the 8 px
+  grid (windows to y = 6 mod 16), so every instance shares tiles whatever is under it; building shadows
+  darken only the ground (`apply_shadow` skips solid pixels); prop shadows are a flat checker on `mid`.
+- Too big for one tileset: paint the whole town once (`painted()` caches it) and cut windows
+  (`ts_veil_city.WINDOWS`, `vc_kit.sub_scene`) into separate maps with their own tilesets, joined by warps.
+- Plan in `veil_layout.py` (districts, buildings with `roof`/`face`/`building`, props, animations); map
+  code `ch4.city()` reads `build/gfx/<map>_city.json`. Previews: `build/room_<map>_snes.png` (what the PPU
+  shows), `python3 tools/art/ts_veil_city.py` writes `build/room_veil_city.png` and `_dbg.png`.
+
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
 1. **45-degree auto-tiling.** `mapc.auto_cases` turns a one-cell staircase of a terrain into a slanted boundary

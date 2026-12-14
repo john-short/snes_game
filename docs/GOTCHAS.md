@@ -163,6 +163,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   are blank when a test loads an old `build/chN_end.state`. Copy them in from build/gfx/font.chr after
   `load_state`, or let the chain make a fresh state.
 
+- Veil is two maps (`veil` north of the canal, `veil_quay` south, Dec 14). Anything that enters Veil from
+  outside (the pilgrim road, the yacht dock, first-arrival scenes) lands on `veil_quay`; the Academy, the inn,
+  the garden door and the frigate scene are on `veil`. Bots cross with `play_ch6_lantern.cross_canal`. The
+  north map holds at most nine NPCs: the Ch6 scenes use party slots 10-11 and spawn 12-15.
+- A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
+  is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
+
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
 - Song slots are 2 KB each (field `$D000`, battle `$D800`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
