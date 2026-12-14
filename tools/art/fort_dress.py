@@ -742,3 +742,79 @@ def plank_bed(seed=0, blanket=GREY):
         cv.hline(2 + max(0, off), y, 12 - abs(off), blanket[(y // 3) % 2])
     cv.rect(0, 28, 2, 2, WOOD[1]); cv.rect(16, 28, 2, 2, WOOD[1])
     return Piece(cv, block=(0, 3, 18, 29), sh=2)
+
+
+def rowboat(seed=0, w=40):
+    """A station boat hauled up on the rock, keel to the south-east, oars across the thwarts."""
+    cv = Canvas(w, 20)
+    for y in range(2, 18):
+        half = (w / 2 - 2) * math.sqrt(max(0.0, 1 - ((y - 10) / 8.5) ** 2))
+        for x in range(int(w / 2 - half), int(w / 2 + half)):
+            cv.set(x, y, WOOD[2])
+    for y in range(4, 16):
+        half = (w / 2 - 5) * math.sqrt(max(0.0, 1 - ((y - 10) / 6.5) ** 2))
+        for x in range(int(w / 2 - half), int(w / 2 + half)):
+            cv.set(x, y, WOOD[1] if (x // 3) % 2 else D_OUT)
+    for x in (w // 2 - 7, w // 2 + 6):
+        cv.vline(x, 4, 12, WOOD[3]); cv.vline(x + 1, 4, 12, WOOD[4])
+    cv.line(4, 6, w - 6, 13, WOOD[4]); cv.line(4, 7, w - 6, 14, WOOD[2])
+    for x in range(2, w - 2):
+        y = int(10 - 8 * math.sqrt(max(0.0, 1 - ((x - w / 2) / (w / 2 - 2)) ** 2)))
+        cv.set(x, y + 1, WOOD[5])
+    return Piece(cv, block=(2, 5, w - 2, 18), sh=3)
+
+
+def mast(seed=0, h=60, flag=True):
+    """The station's signal mast: a tarred spar, a yard, stays, the Admiralty colour streaming east."""
+    cv = Canvas(36, h + 6)
+    cv.vline(10, 0, h, WOOD[2]); cv.vline(11, 0, h, WOOD[1]); cv.vline(9, 0, h, WOOD[3])
+    cv.hline(3, 12, 16, WOOD[2]); cv.hline(3, 13, 16, WOOD[1])
+    cv.line(10, 2, 0, h, CANVAS[0]); cv.line(11, 2, 22, h, CANVAS[0])
+    cv.ellipse(10, h + 1, 5, 2.5, IRON[2]); cv.rect(8, h - 2, 5, 3, IRON[3])
+    if flag:
+        for y in range(1, 9):
+            for x in range(12, 33):
+                wave = int(1.6 * math.sin((x - 12) * 0.45 + seed))
+                if 1 <= y + wave <= 8:
+                    cv.set(x, y + wave, NAVY[2] if y < 5 else NAVY[1])
+        cv.set(17, 4, GOLD[1]); cv.set(18, 4, GOLD[1]); cv.set(17, 5, GOLD[0])
+    return Piece(cv, block=(5, h - 3, 16, h + 4), sh=6)
+
+
+def tarp_stack(seed=0):
+    """Crates under a lashed tarpaulin, ropes over it."""
+    cv = Canvas(34, 24)
+    K.lit_ellipse(cv, 17, 11, 16, 9, [OLIVE[0], OLIVE[0], OLIVE[1], OLIVE[1]])
+    cv.rect(2, 13, 30, 9, OLIVE[0]); cv.hline(2, 13, 30, OLIVE[1])
+    for x in (9, 24):
+        cv.vline(x, 2, 20, CANVAS[1])
+    cv.line(2, 8, 32, 16, CANVAS[1])
+    return Piece(cv, block=(1, 8, 33, 23), sh=4)
+
+
+def lifebuoy(seed=0):
+    cv = Canvas(14, 14)
+    cv.ellipse(7, 7, 6, 6, RED[1]); cv.ellipse(7, 7, 3, 3, 0)
+    for (x, y) in ((7, 1), (7, 12), (1, 7), (12, 7)):
+        cv.rect(x - 1, y - 1, 2, 2, SAIL[2])
+    return Piece(cv, flat=True)
+
+
+def oil_cask(seed=0):
+    p = barrel(seed)
+    p.cv.rect(5, 11, 6, 3, GOLD[0]); p.cv.set(7, 12, D_OUT)
+    return p
+
+
+def wick_spool(seed=0):
+    cv = Canvas(12, 10)
+    cv.ellipse(6, 5, 5, 3.5, WOOD[3]); cv.ellipse(6, 5, 3.5, 2.2, LINEN); cv.ellipse(6, 5, 1.2, 0.8, WOOD[1])
+    return Piece(cv, block=None, sh=1)
+
+
+def merlon(seed=0):
+    """A raised block of the gallery parapet: whitewashed top, its face dropping towards the sea."""
+    cv = Canvas(14, 14)
+    cv.rect(0, 0, 14, 7, GRAN[5]); cv.hline(0, 0, 14, GRAN[5]); cv.rect(0, 5, 14, 2, GRAN[3])
+    cv.rect(0, 7, 14, 6, GRAN[2]); cv.vline(13, 1, 12, GRAN[1]); cv.hline(0, 13, 14, W_OUT)
+    return Piece(cv, block=(0, 0, 14, 7), sh=2, out=W_OUT)
