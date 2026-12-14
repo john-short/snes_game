@@ -362,7 +362,7 @@ BtCloseList:
  sta t1
  lda #32
  sta t2
- lda #4
+ lda #7                  ; rest of the list window and the description strip
  sta t3
  jsl Bg3ClearRect
  rts
@@ -383,6 +383,7 @@ BtListMenu:
  cmp bt_lcur
  beq +
  jsr BtListCursor
+ jsr BtDrawDesc
 +
  lda #$FFFE
  sta bt_mcur              ; "menu up, cursor in the list cursor canvas"
@@ -495,6 +496,29 @@ BtDrawList:
  lda #8
  sta t3
  jsl DrawWindow
+ ; description strip under the list (rows 8-10): its own canvas, filled by
+ ; BtDrawDesc as the cursor moves
+ stz t0
+ lda #8
+ sta t1
+ lda #32
+ sta t2
+ lda #3
+ sta t3
+ jsl DrawWindow
+ lda #BTD_TILE
+ sta vwf_base
+ lda #2
+ sta t0
+ lda #9
+ sta t1
+ lda #BTD_W
+ sta t2
+ lda #1
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ stz vwf_base
  lda #2
  sta t0
  lda #1
@@ -590,6 +614,54 @@ BtDrawList:
  rts
 
 StrLP: .db "LP", 0
+
+; Description of the entry under the list cursor (UI review r1: battle lists
+; had none) on the strip under the list: VWF tiles 234-255, cols 2-23, row 9.
+; Item descriptions (ItemDescTable) or Art ones (ArtDescTable) by bt_temp.
+BTD_TILE = 234
+BTD_W = 22                  ; 176 px: the longest description is 148
+BtDrawDesc:
+ .ai16
+ phx
+ phy
+ lda #BTD_TILE
+ sta vwf_base
+ lda #BTD_W
+ sta vwf_w
+ asl a
+ asl a
+ asl a
+ asl a
+ sta vwf_rowoff
+ lda #1
+ sta vwf_h
+ stz vwf_mode
+ jsl VwfClear            ; 22 tiles: one NMI, no wait
+ stz vwf_x
+ stz vwf_x0
+ stz vwf_y
+ lda bt_cursor
+ asl a
+ tax
+ lda bt_list,x
+ and #$00FF
+ asl a
+ tax
+ lda bt_temp
+ bne +
+ lda.l ArtDescTable,x
+ bra ++
++
+ lda.l ItemDescTable,x
+++
+ sta ptr0
+ lda #^ItemDescTable
+ sta ptr0+2
+ jsl VwfPrintStr
+ stz vwf_base
+ ply
+ plx
+ rts
 
 ; Target selection. A = mode (0 one foe, 1 all foes, 2 one ally, 3 all allies,
 ; 4 self). Returns carry clear + A = target, or carry set if cancelled.
