@@ -227,6 +227,14 @@ that reviewers should look at. It is a work in progress, not a final report.
   party talk and camps, the 75-minute length,
   Pell's burnt-fingers weaker Spark, the optional *Kestrel* interior and side quest, an Argus turret prop on the
   yard map, Mode 7 floor under the lens.
+- Shoals redraw (ch5-r2 item 2, Dec 14): own tileset `seabed_shoals` (the road set plus the Flats' slanted
+  faces and rim cells, dune-coloured plateau tops, `causeway_s1/s2` edge pieces, the 8x3 `kestrel` picture, `ts.night`).
+  The fort's rock and both reefs are one authored coast each (ch2.coast_rows: flat, 2:1 and 1:2 runs with
+  slope_faces / rim_slopes), the causeway is one continuous 2-wide road of straight, 2:1 and 1:2 runs
+  (mapkit.slope_run t='causeway'), the south-west channel has 1:2 banks (mapkit.river) with a sandbar on the
+  inside of its bend, props cluster round the landmarks. Cells other code uses are constants in ch5.py:
+  `KESTREL` (8,17), `KESTREL_HATCH` (11,19, the one walkable cell, for the cabin warp), `SHRINE` (44,32).
+  Open: the causeway reads as neat paving rather than broken slabs; the dune tops are plain at night.
 
 ## Chapter 5 review r1 fixes (docs/reviews/ch5-r1.md, Dec 14)
 - Fix 1, battle palette corruption (blue dots / green lines on fort backdrops with a party of four): the first
@@ -255,8 +263,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Fix 8 (part): the blue compass rose is gone from the yard (an iron traverse ring) and the keep hall (a striped
   runner); Corvane's quarters get a small plain cloth, the barracks straw instead of a rug (the chart room keeps
   the Admiralty lattice rug); each halyard shows its flag folded on the cleat; the Argus lens has a crack, a soot
-  streak, a maker's plate and two lost rivets so the turn reads. Not done: the Shoals' 16 px road and channel,
-  an Argus tower on the yard wall, pipe-like rims, room clutter, signal floors 2/top look alike.
+  streak, a maker's plate and two lost rivets so the turn reads. Not done: an Argus tower on the yard wall, pipe-like rims, room clutter, signal floors 2/top look alike.
 - Fix 7 (part): four marines' bunks in the barracks tell night nought from below (letter, dice, Bryce's boots,
   a whittled lamp). SFX: bell for the alarm and the wrong hoist, fire for Pell's page, new `chain` (portcullis,
   lever) and `cannon` (the Meridian's gun). Still short of the 75-minute plan: see "Not done yet" above.

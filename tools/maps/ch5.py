@@ -27,6 +27,9 @@ VEIL_FROM_SHOALS = (42, 43)
 GATE_FROM_SHOALS = (16, 28)
 YARD_FROM_CELLS = (1, 18)
 CELLS_FROM_YARD = (34, 12)
+KESTREL = (8, 17)                   # the beached cutter's top-left cell (8x3)
+KESTREL_HATCH = (11, 19)            # its hatch: the one walkable cell (a door)
+SHRINE = (44, 32)                   # the halfway shrine's lantern (actor 1)
 
 
 def tileset_of(room):
@@ -83,89 +86,155 @@ def props(m, items):
 # ---------------------------------------------------------------------------
 def shoals():
     """The Shoals: the dry sea between Veil and the fort, at night. The
-    Admiralty's marker road (the old causeway) runs from Veil's dry harbour
+    Admiralty's marker road (the old causeway) winds from Veil's dry harbour
     north to the fort's rock; off the road lie the beached cutter Kestrel,
-    a whale's ribs, kelp and tide pools."""
-    from ch2 import mud_field, scatter, tidy, MUDS, mud_pattern, al4
-    sys.path.insert(0, os.path.join(ROOT, 'tools', 'art'))
-    from pixel import value_noise
+    a whale's ribs, kelp and tide pools.
+
+    Drawn like the Flats (art ch5-r2): the fort's rock and the west and east
+    reefs are one coast each, authored per row as flat, 2:1 and 1:2 runs
+    (ch2.coast_rows) with slanted faces (slope_faces) and rim cells
+    (rim_slopes), dune tops (seabed_shoals palette); the causeway is one
+    continuous 2-wide road of straight, 2:1 and 1:2 runs with its own edge
+    pieces (mapkit.slope_run, 'causeway_s1/s2'); the south-west channel has
+    1:2 banks (mapkit.river) round a sandbar; props cluster round the
+    landmarks (wreck, whale, shrine, picket, channel) instead of an even
+    scatter."""
+    from ch2 import mud_field, tidy, MUDS, mud_pattern, al4, coast_rows, slope_faces, rim_slopes
+    from mapkit import slope_run, bank_cols, river
     rnd = random.Random(51)
-    m = Map('shoals', 'seabed_road', 60, 46, 'mud', music='SONG_SHOALS', encounters='shoals', flags='night',
+    W, H = 60, 46
+    m = Map('shoals', 'seabed_shoals', W, H, 'mud', music='SONG_SHOALS', encounters='shoals', flags='night',
             title='The Shoals')
     mud_field(m, 23)
-    nz = value_noise(m.w, m.h, 5, seed=31, wrap=False)
-    # the fort's rock across the north, cut by the causeway's ramp
-    for x in range(m.w):
-        depth = 4.5 + 1.8 * math.sin(x * 0.21) + 1.3 * math.sin(x * 0.53 + 2) + 2.2 * nz[2][x]
-        if 26 <= x <= 34:
-            depth = min(depth, 2 + abs(x - 30) * 0.9)
-        for y in range(int(depth)):
-            if not (28 <= x <= 32):
+
+    # ---- the coasts: the fort's rock comes down both sides of the gate ramp
+    # (x 28-32 open at row 0) and runs on south as the west and east reefs ----
+    west = coast_rows(28, [('v', 1), ('dl2', 2), ('dl12', 4), ('dl2', 2), ('dl12', 4), ('dr12', 4), ('v', 3),
+                           ('dr2', 1), ('dr12', 2), ('v', 2), ('dl2', 2), ('v', 4), ('dr12', 4), ('v', 2),
+                           ('dl12', 2), ('v', 4)], lo=2, hi=30)
+    east = coast_rows(27, [('v', 1), ('dl12', 4), ('dl2', 2), ('dl12', 4), ('dl2', 2), ('dr12', 4), ('v', 3),
+                           ('dl12', 2), ('dr2', 1), ('dr12', 4), ('v', 3), ('dl2', 1), ('v', 8)],
+                      lo=2, hi=30)                     # mirrored: first plateau cell x = 60 - e
+    assert len(west) >= H and len(east) >= H, (len(west), len(east))
+    ws, wr, es, er = {}, {}, {}, {}
+    for y in range(H):
+        (ew, tw), (ee, te) = west[y], east[y]
+        xe = W - ee
+        for x in range(W):
+            if x < ew or x >= xe:
                 m.set(x, y, 'isle')
-    # the Veil cliffs in the south-east corner and a reef along the west
-    for y in range(m.h):
-        w = 3.5 + 2.2 * math.sin(y * 0.19 + 1) + 1.4 * math.sin(y * 0.47) + 1.5 * nz[y][4]
-        for x in range(int(w)):
-            m.set(x, y, 'isle')
-    tidy(m, 'isle', passes=4)
-    # the deep channel cutting across the south-west (straight and 45-degree runs)
-    y0, runs = 46, [(5, 0), (3, -1), (4, 0), (3, -1), (6, 0), (2, -1), (5, 0)]
-    x = 6
-    for n, d in runs:
-        for _ in range(n):
-            for yy in range(y0 - 3, m.h):
-                if m.get(x, yy) in MUDS:
-                    m.set(x, yy, 'trench')
-            x += 1
-            y0 += d
-    # the Admiralty marker road: the old causeway, three slabs wide, sunk in places
-    pts = [(52, 45), (52, 38), (46, 32), (46, 25), (38, 17), (38, 10), (31, 3), (30, 2), (30, 0)]
-    cells = []
-    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-        n = max(abs(bx - ax), abs(by - ay))
-        for k in range(n + 1):
-            cells.append((round(ax + (bx - ax) * k / n), round(ay + (by - ay) * k / n)))
-    sunk = set(range(34, 36)) | set(range(20, 22))
-    for (cx, cy) in cells:
-        if cy in sunk:
-            for dx in (-1, 0, 1):
-                if rnd.random() < 0.35 and m.get(cx + dx, cy) in MUDS:
-                    m.set(cx + dx, cy, rnd.choice(('slab', 'slab_1', 'slab_2')))
-            continue
-        for dx in (-1, 0, 1):
-            m.set(cx + dx, cy, 'causeway')
-    for (cx, cy) in cells[3::6]:                       # the Admiralty's marker posts
-        if 3 < cy < 43 and cy not in sunk:
-            for side in (-2, 2):
-                if m.get(cx + side, cy) in MUDS:
-                    m.set(cx + side, cy, 'post')
-                    break
-    # a side trail west to the beached cutter
-    m.curve([(39, 15), (30, 14), (22, 17), (15, 20)], 'trail', width=2.0, on=MUDS)
-    # painted stamps (64-px ground grid)
-    for nm, (sx, sy) in (('islet_r', (20, 6)), ('islet_s', (48, 12)), ('islet_s', (10, 38)), ('pond_r', (24, 28)),
-                         ('pond_c', (40, 36)), ('bar_a', (13, 31)), ('bar_b', (55, 22)), ('wetp_a', (32, 24)),
-                         ('wetp_b', (44, 6)), ('wetp_a', (22, 40))):
+        if tw:
+            (ws if tw[0][0] == 's' else wr)[y] = (ew, tw[0], tw[1])
+        if te:
+            (es if te[0][0] == 's' else er)[y] = (xe, te[0], te[1])
+    tidy(m, 'isle', passes=1)
+    slope_faces(m, ws)
+    rim_slopes(m, wr)
+    slope_faces(m, es, mirror=True)
+    rim_slopes(m, er, mirror=True)
+
+    # ---- the south-west channel: the last of the tide drains out through it;
+    # each bank its own run of straight and 1:2 stretches, round a sandbar ----
+    left = bank_cols([('v', 1), ('l', 2), ('v', 2), ('l', 2), ('v', 2), ('r', 1), ('v', 2), ('r', 1), ('v', 3)],
+                     30, 16)
+    right = bank_cols([('v', 1), ('r', 1), ('v', 2), ('l', 2), ('v', 1), ('l', 1), ('v', 2), ('r', 2), ('v', 2),
+                       ('r', 1), ('v', 4)], 30, 18)
+    river(m, 'trench', left, right, keep=('isle',))
+
+    # ---- the causeway: the Admiralty marker road, one continuous road of
+    # broken slabs from the gate ramp to Veil's harbour ----
+    CW = MUDS + ('trench',)
+    p = m.runs((29, 0), [(4, 0, 1)], 'causeway', on=CW)
+    p = slope_run(m, *p, 4, 1, 2, t='causeway', on=CW)
+    p = m.runs(p, [(3, 0, 1)], 'causeway', on=CW)
+    p = slope_run(m, *p, 3, 1, 1, t='causeway', on=CW)
+    p = m.runs(p, [(4, 0, 1)], 'causeway', on=CW)
+    p = slope_run(m, *p, 3, 1, 2, t='causeway', on=CW)
+    p = slope_run(m, *p, 2, 1, 1, t='causeway', on=CW)
+    p = m.runs(p, [(4, 0, 1)], 'causeway', on=CW)
+    p = slope_run(m, *p, 5, 1, 2, t='causeway', on=CW)
+    assert p == (51, 44), p
+    for (cx, cy) in ((28, 0), (31, 0), (28, 1), (31, 1), (50, 45), (53, 45)):
+        m.set(cx, cy, 'causeway')                    # the ends widen where the road meets ramp and harbour
+
+    # ---- the side trail to the Kestrel ----
+    TR = MUDS
+    p = m.runs((11, 20), [(4, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 2, 1, -1, on=TR)
+    p = m.runs(p, [(4, 1, 0)], 'trail', on=TR)
+    p = slope_run(m, *p, 2, 1, -1, on=TR)
+    p = m.runs(p, [(4, 1, 0)], 'trail', on=TR)
+
+    # ---- landmarks ----
+    pic(m, 'kestrel', KESTREL[0], KESTREL[1])          # Tamsin's first cutter, beached (hatch: KESTREL_HATCH)
+    pic(m, 'whale', 24, 32)                           # a whale's ribs above the channel
+    pic(m, 'bar_a', 19, 39)                           # a sandbar on the inside of the channel's bend
+    pic(m, 'smack', 50, 19)                           # a fishing smack under the east reef
+    for nm, (sx, sy) in (('pond_r', (20, 26)), ('pond_c', (52, 24)), ('islet_s', (36, 36)),
+                         ('bar_b', (24, 4))):
         pic(m, nm, al4(sx), al4(sy))
-    # the Kestrel (Tamsin's first cutter) beached on her side; a whale's ribs
-    pic(m, 'smack', 12, 18)
-    pic(m, 'whale', 30, 37)
-    scatter(m, rnd, ('kelp', 'kelp', 'kelp_b', 'coral', 'staghorn', 'seafan', 'anemone', 'shells', 'fishbones'),
-            90, 5, 4, 52, 38)
-    scatter(m, rnd, ('boulder', 'spire', 'boulder'), 14, 6, 6, 50, 36, clear=2)
-    for (cx, cy) in ((52, 44), (52, 45), (51, 44), (53, 44), (51, 45), (53, 45), (30, 1), (29, 1), (31, 1),
-                     (30, 0), (29, 0), (31, 0), (39, 15), (38, 15)):
-        m.set(cx, cy, 'causeway')
-    # the halfway shrine: a lantern on a rock ring
-    for (cx, cy) in ((42, 28), (44, 27), (41, 30), (45, 30)):
+
+    def put(x, y, t):
+        if m.get(x, y) in MUDS and (x, y) not in keep:
+            m.set(x, y, t)
+    # props in clusters round the landmarks, a few strays between
+    clusters = [
+        (KESTREL[0] + 4, KESTREL[1] + 1, 4, ('barrel', 'crate', 'anchor', 'barrel', 'shells', 'fishbones'), 7),
+        (26, 34, 4, ('fishbones', 'shells', 'boulder', 'shells', 'kelp_b'), 6),        # the whale
+        (44, 32, 3, ('boulder', 'spire', 'cairn'), 3),                                # the shrine
+        (37, 11, 3, ('crate', 'barrel', 'crate'), 3),                                 # the picket's camp
+        (17, 34, 4, ('kelp', 'kelp_b', 'kelp_c', 'seafan', 'anemone'), 9),            # channel head
+        (23, 44, 4, ('kelp', 'kelp_d', 'kelp_e', 'staghorn'), 6),                     # channel mouth
+        (51, 31, 4, ('kelp', 'kelp_b', 'coral', 'seafan'), 6),                        # under the east reef
+        (32, 22, 4, ('staghorn', 'coral', 'seafan', 'shells'), 6),
+        (12, 12, 3, ('shells', 'fishbones', 'kelp_c'), 4),
+        (8, 28, 3, ('coral', 'staghorn', 'anemone', 'kelp_f'), 6),                    # under the west reef
+        (19, 11, 3, ('kelp', 'kelp_b', 'shells', 'spire'), 6),
+        (31, 27, 3, ('boulder', 'kelp', 'kelp_c'), 4),
+    ]
+    keep = {(16, 23), (6, 21), (55, 28), (22, 7), (13, 22), (14, 22), (16, 24), SHRINE, (SHRINE[0], SHRINE[1] + 1),
+            (KESTREL_HATCH[0], KESTREL_HATCH[1] + 1), (36, 12), (35, 12), (37, 12)}   # chests, sign, people
+    for cx, cy, r, tiles, n in clusters:
+        for _ in range(n * 30):
+            if n <= 0:
+                break
+            a, d = rnd.uniform(0, 6.283), r * rnd.random() ** 0.7
+            x, y = round(cx + d * math.cos(a)), round(cy + d * 0.8 * math.sin(a))
+            if (x, y) not in keep and all(m.get(x + dx, y + dy) in MUDS + tuple(tiles) and (dx == dy == 0 or m.get(x + dx, y + dy) in MUDS)
+                   for dx in (-1, 0, 1) for dy in (-1, 0, 1)):
+                m.set(x, y, rnd.choice(tiles)); n -= 1
+    for (x, y) in ((40, 20), (44, 40), (14, 14), (35, 31), (48, 13), (27, 20), (9, 40)):
+        put(x, y, rnd.choice(('kelp', 'shells', 'boulder', 'kelp_b')))
+    # dune tops: thrift, lichen, gorse and the odd cairn, kept off the lip
+    irnd = random.Random(57)
+    for y in range(1, H - 3):
+        for x in range(1, W - 1):
+            if all(m.get(x + dx, y + dy) == 'isle' for dx in (-1, 0, 1) for dy in (-1, 0, 1, 2, 3)):
+                r = irnd.random()
+                if r < 0.06:
+                    m.set(x, y, 'thrift')
+                elif r < 0.10:
+                    m.set(x, y, 'ilichen')
+                elif r < 0.13:
+                    m.set(x, y, 'gorse')
+                elif r < 0.14:
+                    m.set(x, y, 'cairn')
+    # the road's marker posts and slabs broken off where it sinks into the mud
+    for (x, y) in ((28, 5), (36, 14), (38, 21), (41, 26), (45, 33), (49, 39)):
+        put(x, y, 'post')
+    for (x, y) in ((32, 9), (35, 12), (44, 27), (48, 35), (50, 41), (31, 3), (37, 18)):
+        put(x, y, rnd.choice(('slab', 'slab_1', 'slab_2')))
+
+    # the halfway shrine: a lantern on a rock ring beside the road
+    for (cx, cy) in ((43, 31), (42, 32), (43, 33)):
         m.set(cx, cy, 'boulder')
-    m.set(43, 29, 'causeway'); m.set(43, 30, 'causeway'); m.set(42, 29, 'causeway'); m.set(44, 29, 'causeway')
-    m.npc(43, 29, 'lantern', 'down', 'still', 'a_shrine')               # 1
-    m.npc(36, 12, 'soldier', 'left', 'pace_h', 's5_patrol')             # 2 (an Admiralty picket)
-    m.set(14, 21, 'mcairn'); m.sign(14, 21, 's5_kestrel')
-    m.chest(16, 22, 'strong_tonic', 2)
-    m.chest(9, 17, 'oil_cask')
-    m.chest(57, 30, 'tide_draught')
+    m.set(SHRINE[0], SHRINE[1], 'slab'); m.set(SHRINE[0] + 1, SHRINE[1], 'slab_1')
+    m.npc(SHRINE[0], SHRINE[1], 'lantern', 'down', 'still', 'a_shrine')     # 1
+    m.npc(36, 12, 'soldier', 'left', 'pace_h', 's5_patrol')                 # 2 (an Admiralty picket)
+    m.set(13, 22, 'mcairn'); m.sign(13, 22, 's5_kestrel')
+    m.chest(16, 23, 'strong_tonic', 2)
+    m.chest(6, 21, 'oil_cask')
+    m.chest(55, 28, 'tide_draught')
     m.chest(22, 7, 'storm_jar', 2)
     for wx in range(49, 56):
         m.trigger(wx, 45, 's5_back')                   # Veil is behind them (Solenne sends them out by boat)
