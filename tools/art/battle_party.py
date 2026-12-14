@@ -192,7 +192,9 @@ POSE_EXTRA = {
     'tamsin': {1: dict(fe=(18, 25), fh=(11, 25), w=0), 3: dict(fe=(16, 25), fh=(9, 25), w=5),
                2: dict(w=95)},
     'pell': {3: dict(fe=(16, 20), fh=(10, 16), w=40), 1: dict(fe=(18, 22), fh=(13, 19), w=50)},
-    'osk': {3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10)},
+    'osk': {3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
+            2: dict(fe=(24, 21), fh=(29, 17)), 4: dict(fe=(19, 22), fh=(16, 17), be=(26, 22), bh=(22, 17)),
+            7: dict(fe=(19, 21), fh=(16, 17))},
 }
 
 
@@ -479,9 +481,9 @@ def draw_osk(h):
         path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 3)]
     else:
         path = [base, (base[0] + 5, base[1] + 1), (base[0] + 10, base[1] + 3), (base[0] + 13, base[1] + 8)]
-    pt.tube(path, 1.9, 2.4, HR)
+    pt.tube(path, 1.5, 2.0, HR)
     ex, ey = path[-1]
-    pt.blob(ex, ey, 1.7, 1.7, [HR[1], HR[2], LT])                    # pale tip
+    pt.blob(ex, ey, 1.4, 1.4, [HR[1], HR[2], LT])                    # pale tip
     arm(h, h.bs, p['be'], p['bh'], True, CO, HR, r0=2.6, fist=2.0, cuff=[HR[0], HR[0], HR[1]])
     leg(h, h.bhip, p['bk'], p['bf'], True, TR, TR, r0=3.1, digi=True)
     coat_skirt(h, CO, 7, 1.0, hem=CO[0])
@@ -638,6 +640,8 @@ def draw(name, i):
         for k in ('hd', 'nk', 'fe', 'be'):
             x, y = p[k]
             p[k] = (x, y - 1)
+    if i in (1, 3):                        # forward poses: keep the reaching weapon inside the frame
+        p = shifted(p, 4, 0)
     h = Hero(name, p, i)
     DRAW[name](h)
     return h.paint.finish()

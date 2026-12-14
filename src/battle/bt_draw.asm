@@ -128,7 +128,7 @@ BtDrawSprites:
  clc
  adc b_y,x
  sec
- sbc #40                 ; above the head (painted heroes are ~39 px tall)
+ sbc #34                 ; just above the head (painted heroes are ~40 px tall)
  sta t1
  lda #OBJ_MARK | (PAL_UI << 9) | $3000
  sta t2
