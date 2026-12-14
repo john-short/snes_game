@@ -75,8 +75,8 @@ script h_father_desk
   sfx confirm
   text "A note in Father's square hand:"
   text "\"Mira - the lamp died in the night, and no storm did that. Gone up to look. Don't follow. - H\""
-  text "Mira: \"Don't follow.\" He knows me better than that."
-  text "Mira: Seventeen years in a lighthouse, and he's never let me past the lamp-room door after dark. Not this time, Father."
+  text "Mira[happy]: \"Don't follow.\" He knows me better than that."
+  text "Mira[angry]: Seventeen years in a lighthouse, and he's never let me past the lamp-room door after dark. Not this time, Father."
   end
 again:
   text "\"Gone up to look. Don't follow. - H\"\pThe ink is smudged, as if written in a hurry."
@@ -106,7 +106,7 @@ script b_net_door
 script b_marker
   text "A weathered stone: \"For those the sea kept, and the light that brought the rest home.\""
   text "Low on the back, cut small: LISS TOLLE, KEEPER OF THE RIME LIGHT. LOST ON THE ICE."
-  text "Mira: Mother. Father won't talk about her, or the north, or the ice. He just brings her a sprig of thrift every spring."
+  text "Mira[sad]: Mother. Father won't talk about her, or the north, or the ice. He just brings her a sprig of thrift every spring."
   end
 
 script b_harbour_bell
@@ -249,12 +249,12 @@ script l_lens
 script l_lamp_scene
   if LAMP_SEEN -> done
   setflag LAMP_SEEN
-  text "Mira: Father? ...He's not here."
-  text "Mira: The lens... it's split in two. What could do that?"
+  text "Mira[sad]: Father? ...He's not here."
+  text "Mira[surprised]: The lens... it's split in two. What could do that?"
   shake 12
   sfx hit
   text "A deep thrum rises through the floor, like something huge turning over far below."
-  text "Mira: There's a draught coming up the stairs. From underneath the tower?\pThe storeroom! Under all those crates."
+  text "Mira[surprised]: There's a draught coming up the stairs. From underneath the tower?\pThe storeroom! Under all those crates."
 done:
   end
 
@@ -350,7 +350,7 @@ script g_boss
   shake 20
   text "The shell heap at the back of the den shifts. And rises."
   text "A crab the size of a rowboat unfolds its legs, its shell crusted with bottles, bells and broken lanterns."
-  text "Mira: The harbour lanterns... so that's where they went. Father came down here. If you've hurt him..."
+  text "Mira[angry]: The harbour lanterns... so that's where they went. Father came down here. If you've hurt him..."
   battle hermit_king
   setflag HERMIT_DEAD
   hide 2
@@ -358,7 +358,7 @@ script g_boss
   music cave
   text "The Hermit King's shell cracks open, spilling bottles and bent lantern frames across the den."
   text "Among the junk, something brown and soaked: a leather journal."
-  text "Mira: No... that's Father's. Inside that thing?"
+  text "Mira[surprised]: No... that's Father's. Inside that thing?"
 done:
   end
 
@@ -383,18 +383,18 @@ script g_journal
   text "Mira found Hob's Journal!"
   text "Mira's hands shake as she opens it. No blood. The pages are wet, but whole."
   text "Wedged in the spine is a crab's claw tip, pried off with a knife. Father's knife."
-  text "Mira: He fought it. It snatched his bag... and he got away. He got away."
+  text "Mira[happy]: He fought it. It snatched his bag... and he got away. He got away."
   text "\"The lamp did not fail. It was smothered. The inspector's guard had shut over the wick like a jaw: black iron, stamped with a fouled anchor. No hand closed it.\""
   text "\"Who would put out a light on purpose? The hum runs east, toward the abbey on its rock. The bells answer the Clock. The answer is there.\""
   text "\"The Sunken Abbey lies east of Port Gallow, past the Mawline. If the sea is truly gone, I can walk it. I still have the Varrin chart.\""
-  text "Mira: Walk to the abbey, across the seabed, with a crab after his oil. Of course he would."
-  text "Mira: 'Don't follow.' You don't get to keep me out of this one, Father."
+  text "Mira[happy]: Walk to the abbey, across the seabed, with a crab after his oil. Of course he would."
+  text "Mira[angry]: 'Don't follow.' You don't get to keep me out of this one, Father."
 done:
   end
 
 script g_exit
   if JOURNAL -> out
-  text "Mira: Daylight! ...But Father came this way for a reason. I should search the den first."
+  text "Mira[happy]: Daylight! ...But Father came this way for a reason. I should search the den first."
   move player up
   end
 out:
