@@ -443,7 +443,7 @@ def belfry():
         m.set(x + w // 2, y + h, 'ropes')
         m.sign(x + w // 2, y + h, sc)
     pic(m, 'fall_e2', 17, 13, flip=True)               # part of the louvre roof came down
-    pic(m, 'bell_fallen', 13, 14)                      # a fifth bell, fallen with it long ago
+    pic(m, 'bell_down', 13, 14)                        # a fifth bell, fallen with it long ago
     pic(m, 'boards_hole', 8, 12)                       # ... through the floor where it hung
     for (x, y, t) in ((3, 15, 'beam'), (10, 15, 'beam'), (20, 11, 'crate'), (7, 14, 'bell_small'), (20, 5, 'bones'),
                       (11, 12, 'pages'), (6, 11, 'stool_tip'), (16, 11, 'bones')):

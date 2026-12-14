@@ -107,8 +107,21 @@ WaterBuild:
  eor #$0280
  sta water_buf
  tax
- ; screen line of the surface, clamped to 0..224
- lda water_y
+ ; screen line of the surface, clamped to 0..224; it rises and falls a
+ ; line or two with a slow swell (art-r10: the line was dead straight)
+ lda frame_count
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ and #$000F
+ asl a
+ phx
+ tax
+ lda.l WaterSine,x
+ plx
+ clc
+ adc water_y
  sec
  sbc cam_y
  bpl +
@@ -257,10 +270,12 @@ WaterBuild:
  lda water_wl            ; the first line adds the sub screen (BG1) instead
  ora #$02
  sta.l WATER_CTBL+1-5,x
- lda #1
- sta.l WATER_CTBL,x
- lda #$E2
+ lda #1                  ; then a darker line just under it (fixed-colour
+ sta.l WATER_CTBL,x      ; SUBTRACT: black void stays black), the water's depth
+ lda #$E6
  jsr @csurf1
+ lda #$83
+ sta.l WATER_CTBL+2-5,x
  A16
  lda water_n
  sec

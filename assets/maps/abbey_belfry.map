@@ -45,20 +45,18 @@ legend:
   a fall_e2_1_0~h
   b fall_e2_0_0~h
   c bell_small
-  d bell_fallen_0_0
-  e bell_fallen_1_0
-  f bell_fallen_2_0
-  g fall_e2_2_1~h
-  h fall_e2_1_1~h
-  i fall_e2_0_1~h
-  j beam
-  k bell_fallen_0_1
-  l bell_fallen_1_1
-  m bell_fallen_2_1
-  n fall_e2_2_2~h
-  o fall_e2_1_2~h
-  p fall_e2_0_2~h
-  q stairs_dn
+  d bell_down_0_0
+  e bell_down_1_0
+  f fall_e2_2_1~h
+  g fall_e2_1_1~h
+  h fall_e2_0_1~h
+  i beam
+  j bell_down_0_1
+  k bell_down_1_1
+  l fall_e2_2_2~h
+  m fall_e2_1_2~h
+  n fall_e2_0_2~h
+  o stairs_dn
 map:
   ........................
   ........................
@@ -74,10 +72,10 @@ map:
   ...===0++===+===@===1...
   ...===+=2345+=+++====...
   ...====+678===+==9ab=...
-  ...+=++c==+=+def=ghi=...
-  ...j+=====j+=klm+nop=...
+  ...+=++c==+=+de==fgh=...
+  ...i+=====i+=jk=+lmn=...
   ...=+==+==+++==+++===...
-  ...+====+==+q+=+=+===...
+  ...+====+==+o+=+=+===...
   ........................
   ........................
 npcs:

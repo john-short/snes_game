@@ -483,7 +483,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   tileset `abbey_up` to make room. Nave shaft brighter (BRIGHT 4); scriptorium shaft from the east window.
   Belfry has a splintered floor hole (`boards_hole`). Then: cloister on its own tileset `abbey_cl` with a squarish
   `garth` (court keeps `garden_bed`), drift stamps drift_c (long tongue) and drift_d (small heap; not in abbey_in),
-  two tents flipped, crypt tombs staggered. Open: more furniture, a second tent stamp
+  two tents flipped, crypt tombs staggered.
+  r11: crypt surface swells +-2 lines (WaterSine), with a fixed-colour SUBTRACT line under the bright one for
+  depth (void stays black). Rubble blocks darker (lit top, mid face, dark front) with a 3-5 px floor shadow.
+  Belfry has its own fallen bell (`bell_down`) and the floor hole shows plank thickness, joists and the room
+  below. Paving pixel match ~52%/46%: a third fill would not fit the 1024-tile sets (the floor of shared edge
+  stones plus the 4-tone palette puts even different fills near 38%). Open: more furniture, a second tent stamp
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
