@@ -7,13 +7,18 @@ panes holding back the sea (green-blue, kelp and a passing shoal, the light
 from above), held water over pale silt on the floor (colour 0: the sky table
 below the floor line is the water), a round slab platform with verdigris
 rings, and caustic light drifting over stone and water.
+
+gate_cave (gull_4, the drained deep of Gull Cave): no daylight mouth as the upper cave
+has, only black-grey wet rock under a pale old tide line, weed below it, a cut
+Clockwright arch at the back with the Gate's sea-green glow beyond, and the
+drained pools in the floor (colour 0: the sky table below the floor line).
 """
 import math
 
 import numpy as np
 
 from bdkit import *  # noqa: F401,F403
-from bdscenes import SCENES, light_cone  # noqa: F401
+from bdscenes import SCENES, light_cone, stalactites  # noqa: F401
 from bdscenes_ch6 import tower_room, skyarr
 
 STONE = ['#1a2830', '#283a44', '#3a5058', '#52686e', '#6e8488', '#90a4a4']   # the field's gate palette 2
@@ -101,3 +106,71 @@ def seabed():
 
 
 SCENES['seabed'] = seabed
+
+
+def gate_cave():
+    s = Scene('gate_cave')
+    FL = 112
+    s.sky = [(0, '#081418'), (60, '#0a1a20'), (FL - 1, '#06100e'),
+             (FL, '#1a4a50'), (150, '#123a40'), (223, '#0c2a30')]          # the drained pools below
+    fl_top = FL + 3 * wave(X, 41) + 2 * wave(X * 4 % W, 42)
+    # the cut arch at the back: dressed stone round a dark way through, sea-green light beyond
+    ax, ay, aw, ah = 128, 54, 26, 50
+    inner = (np.abs(X - ax) < aw) & (Y > ay) & (Y < FL - 4) & ((Y > ay + aw) | (ell_d(ax, ay + aw, aw, aw) < 1))
+    frame = (np.abs(X - ax) < aw + 7) & (Y > ay - 7) & (Y < FL - 2) & \
+        ((Y > ay + aw) | (ell_d(ax, ay + aw, aw + 7, aw + 7) < 1)) & ~inner
+    t = np.clip((Y - ay) / (FL - ay), 0, 1)
+    s.put(inner, ramp(1 - t, ['#0a2a2c', '#145048', '#2a7a6a', '#5ab09a']), dith=0.7, hint=0)
+    # wet rock walls and ceiling round it, weakly lit by that glow
+    wall = (Y < fl_top + 4) & ~inner & ~frame
+    l = relief(wall, 2, 26, 8, 0.9, (-0.5, -0.7))
+    near = np.clip(1 - np.hypot(wrapdx(X, ax) * 0.75, (Y - 92)) / 150, 0, 1) ** 1.3
+    tt = np.clip(l * 0.8 + near * 0.6 - 0.25, 0, 1)
+    s.put(wall, ramp(tt, ['#040608', '#101416', '#1c2226', '#2c3438', '#44504e', '#6a8480']), dith=0.5, hint=1)
+    # the old tide line high on the walls, weed hanging under it, wet below
+    tide = 40 + 7 * wave(X, 43)
+    s.put(wall & (np.abs(Y - tide) < 1.0) & (hash01(X.astype(int) // 5, 47) > 0.25), '#8e968c', hint=1)
+    s.put(wall & (np.abs(Y - tide + 1) < 0.6) & (hash01(X.astype(int) // 3, 48) > 0.6), '#c8ccc0', hint=1)
+    weed = wall & (Y > tide + 1) & (Y < tide + 6 + 5 * (hash01(X.astype(int) // 2, 44) > 0.6)) & \
+        (hash01(X.astype(int), 45) > 0.45)
+    s.put(weed, '#34482a', hint=1)
+    s.put(weed & (hash01(X.astype(int) + Y.astype(int) * 7, 46) > 0.7), '#4a6236', hint=1)
+    s.shade(wall & (Y > tide + 6), ('#1a4a50', 0.3 * np.clip((Y - tide) / 50, 0, 1)))
+    # the arch's dressed stone, lit from the way through
+    st = np.clip(1 - np.abs(X - ax) / (aw + 7), 0, 1)
+    s.put(frame, ramp(np.clip(0.35 + 0.4 * st, 0, 1), ['#1c2024', '#30363c', '#464e54', '#5e666c', '#787f84']), dith=0.5, hint=1)
+    joints = frame & ((((Y - ay) % 9) < 1) | ((np.abs(X - ax) - aw) % 7 < 0.8))
+    s.put(joints, '#101214', hint=1)
+    s.put(frame & ~np.roll(frame, 1, 1) & inner.any(), '#949a9c', hint=1)
+    s.put(inner & (np.abs(X - ax) > aw - 2), '#3a7a6c', hint=0)
+    sl = stalactites(s, lambda x: 4 + 8 * ridge(np.asarray(x, float), 14), 26, 15, None, maxlen=30)
+    l2 = relief(sl, 16, 8, 2, 0.3, (-0.6, -0.8))
+    s.put(sl & ~inner & ~frame, ramp(np.clip(l2 * 0.8, 0, 1), ['#040506', '#121416', '#2a2e32', '#4c5258']), hint=1)
+    for xd in (40, 92, 200, 236):
+        s.put((np.abs(wrapdx(X, xd)) < 0.6) & (Y > 36) & (Y < 39), '#8ab8b0', hint=1)
+    s.band(0, FL, depth=2)
+    # floor: drained black rock shelves, silt, pools holding the arch's green
+    fl = Y >= fl_top
+    p = persp(Y, FL)
+    sh = (vnoise((64, 10), 17, 4) - 0.5) * 0.7
+    s.put(fl, ramp(np.clip(0.5 - p * 0.3 + sh, 0, 1), ['#06080a', '#121416', '#1c1f22', '#2a2e32', '#4c5258']), dith=0.7, hint=2)
+    v = vnoise((64, 10), 18, 3)
+    lip = fl & (np.abs(v - 0.5) < 0.006 + p * 0.008)
+    s.put(lip, '#3a4044', hint=2)
+    s.put(fl & np.roll(lip, 1, 0) & ~lip, '#040506', hint=2)
+    s.put(fl & (Y < fl_top + 1.5), '#4c5258', hint=2)
+    sw = 16 + (Y - FL) * 1.0
+    spill = fl & (np.abs(wrapdx(X, ax)) < sw)
+    s.shade(spill, ('#5ab09a', 0.22 * (1 - p) * smooth(1 - np.abs(wrapdx(X, ax)) / sw) * 1.6))
+    for (cx, cy, rx) in ((52, 136, 30), (226, 150, 22), (150, 196, 26)):
+        sc = 0.5 + persp(cy, FL)
+        dd = ell_d(cx, cy, rx, rx * 0.2 * sc) + (vnoise(8, cx) - 0.5) * 0.25
+        s.put((dd < 1.15) & (dd >= 1), '#040506', hint=2)
+        s.clear(dd < 1)
+        s.put((dd < 0.9) & (np.abs(Y - cy) < 0.6) & (hash01(X.astype(int) // 2, cx) > 0.7), '#4a8c94', hint=2)
+    s.floor = FL
+    stage_light(s, 0.2, '#a8c8c0')
+    return s
+
+
+SCENES['gate_cave'] = gate_cave

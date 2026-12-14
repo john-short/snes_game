@@ -28,7 +28,7 @@ ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 SRC = os.path.join(ROOT, 'assets', 'portraits')
 
 FACE_BANK = 0xF7
-FACE_BANK2 = 0xEF     # tiles of the faces that do not fit $F7 (bit 15 of a record's palette word)
+FACE_BANK2 = 0xED     # tiles of the faces that do not fit $F7 (bit 15 of a record's palette word)
 FACE_TILES = 36
 W = H = 48
 

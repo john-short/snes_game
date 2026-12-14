@@ -57,7 +57,7 @@ The generator named in each heading is the source of truth: change it and the 65
 - Portraits (bank `$F7`, tools/art/portraits.py): `FacePals` (32 bytes per distinct palette), then `FaceTable`: per
   face `FACE_REC` = 74 bytes, one word palette offset and 36 words of absolute tile addresses (6 rows of 6 tiles,
   row-major) into `FaceTiles`, a deduped pool of 4bpp tiles. Faces that no longer fit `$F7` keep their tiles in
-  `FaceTiles2` (bank `$EF`, its own deduped pool); bit 15 of the palette word says so (FaceShow masks it off and picks
+  `FaceTiles2` (bank `$ED`, its own deduped pool); bit 15 of the palette word says so (FaceShow masks it off and picks
   the DMA source bank from it). Source art: `assets/portraits/<key>[_<expr>].png` +
   `faces.txt`.
 - Strings are stored **pair-compressed** (scriptc `compress`, Re-Pair / multi-level DTE). `TextDict` (512 bytes, at
