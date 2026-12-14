@@ -193,6 +193,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   copy. Run it with `PYTHONDONTWRITEBYTECODE=1` when sweeping values.
 
 ## Testing traps
+- **Lag frames eat presses.** The pad is read once per game loop (end of WaitFrame). If the loop's work runs past
+  vblank, the game runs at 30 fps or less and a 1-2 frame tap (drive.tap) can fall between reads. Dec 14: battles ran
+  at 15-30 fps (BdBuild about a scanline per line, plus EmBuild, FX and sprites), and Rime isle ran at 30 (aurora build).
+  The bots lost "easy" fights and missed the Rime shrine. Measure before blaming balance: count `bt_frame` (or `hw_t`)
+  per 60 NMIs, or patch `lda #1 / sta nmi_ready` in WaitFrame with a jsl to a hook that latches `$2137` and stores
+  `OPVCT` (`$213D`) to WRAM (end-of-work scanline; 225+ or a wrap = over budget). Any per-line table build
+  (224 lines) must be split over several frames into a back buffer.
 - Enemy names become `ENEMY_*` symbols; datac.py turns anything that isn't a letter, digit or `_` into `_` (`Proctor-General` -> `ENEMY_PROCTOR_GENERAL`).
 - A scripted fight takes its backdrop from the map's encounter group. A boss room with no encounters still needs a quiet group with the right backdrop (`archive_quiet`), or the fight is on the beach.
 - Don't tap A blindly during battle rounds in a scripted player: a stray A picks a command the instant the menu opens. Wait for `bt_mcur` (nonzero = a menu is waiting for input).
@@ -476,6 +483,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Mode 7 with text**: the plane must stay in colours 32+ and chars only (VRAM `$0000-$3FFF`); BG3 (tiles `$4000`,
   map `$4C00`) and colours 0-31 are untouched, so a per-line BGMODE split gives a working dialogue box under it.
   AnimTick must not run (it DMAs tile frames into the plane's chars).
+- **The aurora table (112 entries, two ribbons) costs more than a frame**: AurBuild builds it a quarter a frame
+  (`hw_al` next line, `hw_at` frozen time, `hw_ax`/`hw_ay` offsets, `hw_ab` buffer); HwRestore sets `hw_afull`
+  for one whole build.
 - **Keep the backdrop out of an add tint that shares the screen with the letterbox** (CGADSUB `$13`, not `$33`):
   the bars are backdrop colour and showed the aurora's green.
 

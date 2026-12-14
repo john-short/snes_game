@@ -302,6 +302,7 @@ HwRestore:
  beq @done
  lda #1
  sta hw_live
+ sta hw_afull            ; (aurora: the whole table at once)
  jsl HwBuild             ; tables for the first frame
  A8
  lda hw_en
@@ -762,34 +763,54 @@ GlowBlankN:
 ; The world anchors it loosely (half the camera), so it hangs in the sky.
 AurBuild:
  .ai16
+ ; 112 two-line entries cost more than a frame, so the table is built a
+ ; quarter at a time (56 lines a frame) into the back buffer, and shown when
+ ; complete: the ribbons move at 15 Hz, the field keeps 60.
+ lda hw_afull
+ bne @setup
  lda hw_t
- and #1
- beq +                   ; every other frame
- rts
+ and #3
+ beq @setup
+ lda hw_al
+ cmp #224
+ bcc +
+ rts                     ; (built already: wait for the next quarter 0)
 +
- lda hw_buf
+ ldx hw_ax
+ ldy hw_ay
+ bra @chunk
+@setup:
+ lda hw_ab
+ eor #1
+ sta hw_ab
  xba
  asl a
  asl a
  sta hw_o5
+ tax
  lsr a
  sta hw_o6
- clc
- adc #HW_T6 & $FFFF
- sta hw_p6
- lda hw_o5
- clc
- adc #HW_T5 & $FFFF
- sta hw_p5
- ldx hw_o5
- ldy hw_o6
+ tay
+ lda hw_t
+ sta hw_at
  lda bg1_vofs
  lsr a
  sta hw_d                ; world anchor (y)
  lda bg1_hofs
  lsr a
  sta hw_e                ; (x)
- stz hw_l
+ stz hw_al
+@chunk:
+ lda hw_al
+ sta hw_l
+ clc
+ adc #56
+ sta hw_n                ; this frame's last line (+2)
+ lda hw_afull
+ beq +
+ lda #224
+ sta hw_n
++
  stz hw_k
 @line:
  lda hw_l
@@ -799,7 +820,7 @@ AurBuild:
  ; ribbon 1: x = 48 + yy / 2 + 20 sin(2 yy + t) - camx/2, width 16 + 8 sin(3 yy - 2 t)
  asl a
  clc
- adc hw_t
+ adc hw_at
  jsr @sin
  jsr @asr2               ; +-31
  sta hw_a
@@ -818,9 +839,9 @@ AurBuild:
  clc
  adc hw_y
  sec
- sbc hw_t
+ sbc hw_at
  sec
- sbc hw_t
+ sbc hw_at
  jsr @sin
  jsr @asr4               ; +-7
  clc
@@ -833,7 +854,7 @@ AurBuild:
  clc
  adc hw_y
  sec
- sbc hw_t
+ sbc hw_at
  jsr @sin
  jsr @asr2
  sta hw_a
@@ -853,11 +874,11 @@ AurBuild:
  lda hw_y
  asl a
  clc
- adc hw_t
+ adc hw_at
  clc
- adc hw_t
+ adc hw_at
  clc
- adc hw_t
+ adc hw_at
  jsr @sin
  jsr @asr4
  clc
@@ -868,7 +889,7 @@ AurBuild:
  phx
  lda hw_y
  clc
- adc hw_t
+ adc hw_at
  lsr a
  lsr a
  and #$003F
@@ -903,9 +924,16 @@ AurBuild:
  clc
  adc #2
  sta hw_l
- cmp #224
+ cmp hw_n
  bcs +
  jmp @line
++
+ sta hw_al
+ stx hw_ax
+ sty hw_ay
+ cmp #224
+ bcs +
+ rts
 +
  A8
  lda #0
@@ -913,6 +941,15 @@ AurBuild:
  tyx
  sta.l HW_T6,x
  A16
+ stz hw_afull
+ lda hw_o6               ; complete: show it
+ clc
+ adc #HW_T6 & $FFFF
+ sta hw_p6
+ lda hw_o5
+ clc
+ adc #HW_T5 & $FFFF
+ sta hw_p5
  rts
 @span:                   ; window k (hw_k 0 / 2) = [cx - w, cx + w] in screen px (cx 0-511, off screen past 255)
  phx

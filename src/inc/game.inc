@@ -150,6 +150,15 @@ hw_w:          .res 2
 hw_a:          .res 2
 hw_b:          .res 2
 hw_k:          .res 2
+hw_al:         .res 2     ; aurora: next line to build (the table is built over four frames)
+hw_at:         .res 2     ; ... time frozen for this table
+hw_ax:         .res 2     ; ... ch5 / ch6 write offsets carried between the frames
+hw_ay:         .res 2
+hw_ab:         .res 2     ; ... buffer being built (0/1)
+hw_afull:      .res 2     ; nonzero: build the whole table now (HwRestore's first frame)
+bd_half:       .res 2     ; battle backdrop parallax (bt_backdrop.asm): 0 = next build is lines 0-111, 1 = 112-223
+bd_sway:       .res 2     ; ... this table's camera sway (M7A operand)
+bd_x:          .res 2     ; ... table write offset carried to the second half
 ch_t:          .res 2     ; the Codex chart (hwchart.asm): frame, phase, frames in the phase
 ch_ph:         .res 2
 ch_pt:         .res 2
