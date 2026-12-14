@@ -159,7 +159,7 @@ ENEMIES = [
     E('Cinder Matron', 28, 'matron_boss:fire', (3.0, 1.1, 1.25, 0.9, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Coral Mail', 256)),
     # Frost Spire
-    E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.4, 1.4, 1.4), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
+    E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.15, 1.4, 1.3), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
     E('Rime Seal',    39, 'seal:white',   (1.4, 1.1, 1.1, 1.0, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(3, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
     E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Strong Tonic', 60)),
     # The Hoarfrost (the Rime Light, Mira alone): a light-taker; blows and light barely touch it, and it is

@@ -136,6 +136,7 @@ script b6_home
   ifnot IB_STOOD -> out
   if IB_DONE -> out
   setflag IB_DONE
+  heal
   spawn 10 hob 8 6 left
   spawn 11 rhee 4 7 up
   music home

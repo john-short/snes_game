@@ -338,7 +338,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   talked down by name with the Kestrel's crew list (`KESTREL_LOG` -> `IB_TALKED`) or fought (`kestrel_crew`: two
   Kestrel Hands L38 + the Bosun L39); the Meridian is anchored across the Seabed Gate; Tamsin reads Corvane's letter
   to Imogen aloud; Hannah Rook gives the way over the ice. Then the Brindle morning (`b6_home`, called from
-  `s6_tolle_init`): Mira has slept round the clock and half again, Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
+  `s6_tolle_init`): Mira has slept round the clock and half again (the party is healed), Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
 - **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,300 words; tools/art/ts_tower_rime.py, tilesets
   `rime_out/in/mid/glass/hi` (+ `rime_shelf`); maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
   `W_ICE_MAX` in world.asm). Isle (the station house with Mira's mitten), floor 1 (two braziers thaw the ice wall:
@@ -351,7 +351,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
 - Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
-  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp, Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
+  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp 38, MAG 1.15 since three of them wiped a healed L41 party in the chain; Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
 - Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
   build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks
   `GLASS_PATH` and slides `ICE_ROUTE`. `LS_IB_FIGHT=1` clears `KESTREL_LOG` first so the *Tern*'s picket is fought
