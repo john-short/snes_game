@@ -59,6 +59,8 @@ def room_map(room, music='SONG_FLATS', encounters='ENC_NONE', title=None, flags=
                 m.set(x, y, fl + '~h')
             elif ch == 'm':
                 m.set(x, y, 'void')
+            elif 'A' <= ch <= 'P':                      # shared sheet cells (ts_tower_rime.lay_ice)
+                m.set(x, y, f'{room}_ice_{ch}')
             else:
                 m.set(x, y, f'{room}_{x}_{y}')
     # alternate states: sources in the hidden rows, and a script per state
@@ -259,9 +261,9 @@ def rime():
     m = room_map('rime_2', music=M, title=T, encounters='frost')
     m.warp(4, 23, 'rime_1', 22, 11, 'down')
     m.warp(5, 23, 'rime_1', 23, 11, 'down')
-    m.warp(21, 10, 'rime_3', 12, 22, 'up')
-    m.warp(22, 10, 'rime_3', 13, 22, 'up')
-    m.warp(23, 10, 'rime_3', 13, 22, 'up')
+    m.warp(21, 10, 'rime_glass', 12, 21, 'up')
+    m.warp(22, 10, 'rime_glass', 12, 21, 'up')
+    m.warp(23, 10, 'rime_glass', 12, 21, 'up')
     for x in range(15, 24):                     # the seal: every way to the stair crosses rows 11-12
         for y in (11, 12):
             m.trigger(x, y, 'r6_seal', 'unless R6_SEAL')
@@ -273,12 +275,30 @@ def rime():
     m.init = 'r6_f2_init'
     m.write()
 
-    m = room_map('rime_3', music=M, title=T, encounters='rime_solo')      # Mira alone
+    # the mirror floor (Mira alone): the ice remembers the room; off the remembered runner it is
+    # thin (a trigger on every such cell drops her back to the stair foot)
+    import ts_tower_rime as TR
+    m = room_map('rime_glass', music=M, title=T)
+    m.warp(11, 23, 'rime_2', 22, 11, 'down')
     m.warp(12, 23, 'rime_2', 22, 11, 'down')
-    m.warp(13, 23, 'rime_2', 22, 11, 'down')
+    m.warp(15, 10, 'rime_3', 12, 22, 'up')
+    m.warp(16, 10, 'rime_3', 12, 22, 'up')
+    m.warp(17, 10, 'rime_3', 13, 22, 'up')
+    for x in (11, 12):                          # the ice closes over the stair behind her until the lamp burns
+        m.trigger(x, 22, 'r6_down', 'unless RIME_LIT')
+    for (x, y) in TR.GLASS_FLOOR:
+        if (x, y) not in TR.GLASS_PATH:
+            m.trigger(x, y, 'r6_thin')
+    m.init = 'r6_glass_init'
+    m.write()
+
+    m = room_map('rime_3', music=M, title=T, encounters='rime_solo')      # Mira alone
+    m.warp(12, 23, 'rime_glass', 16, 11, 'down')
+    m.warp(13, 23, 'rime_glass', 16, 11, 'down')
     m.warp(4, 10, 'rime_top', 10, 22, 'up')
     m.warp(5, 10, 'rime_top', 11, 22, 'up')
-    m.npc(13, 19, 'lantern', 'down', 'still', 'r6_shrine')
+    m.npc(9, 21, 'lantern', 'down', 'still', 'r6_shrine')     # on the dry entry flags, off the ice
+    m.npc(3, 11, 'lantern', 'down', 'still', 'r6_shrine')     # and on the stair landing, before the lamp room
     m.init = 'r6_f3_init'
     m.write()
 
@@ -293,22 +313,14 @@ def rime():
 
 
 def shelf():
-    """Interlude B: the Rime Shelf edge, where the seabed runs up under the ice cliff and the Tern's
-    picket lies hove to (first pass: the Shoals tileset at night; the ice cliff is the 'isle' rock)."""
-    from ch2 import mud_field, tidy
-    W, H = 32, 24
-    m = Map('shelf_edge', 'seabed_shoals', W, H, 'mud', music='SONG_SHOALS', encounters='ENC_NONE',
-            flags='night', title='The Rime Shelf')
-    mud_field(m, 61)
-    rnd = random.Random(62)
-    edge = [5 + int(1.5 * math.sin(x * 0.45)) + rnd.choice((0, 0, 1)) for x in range(W)]
-    for x in range(W):
-        for y in range(edge[x]):
-            m.set(x, y, 'isle')
-    tidy(m, 'isle', passes=1)
+    """Interlude B: the Rime Shelf edge, where the drained seabed runs up to the foot of the ice shelf
+    and the Tern's picket lies hove to (painted whole: ts_tower_rime 'shelf_edge')."""
+    m = room_map('shelf_edge', music='SONG_SHOALS', flags='night', title='The Rime Shelf',
+                 encounters='shelf_quiet')                     # no random fights; the Tern's uses the shelf backdrop
     sail_row(m, 13, 19, 23, 'w6_sail_shelf')
     for x in range(11, 22):
         m.trigger(x, 20, 'b6_tern', 'unless IB_STOOD')        # the picket hails them
+    m.set(13, 11, 'brazier')                                   # the picket's fire
     m.npc(15, 9, 'officer', 'down', 'still', 'b6_wick', 'if IB_STOOD')       # Wick Aldous, acting captain
     m.npc(20, 12, 'fishwife', 'left', 'still', 'b6_hannah', 'if IB_STOOD')   # Hannah Rook, cook
     m.npc(12, 11, 'sailor', 'right', 'still', 'b6_crew', 'if IB_STOOD')

@@ -429,6 +429,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Combo metatiles for props on a big ground block.** A prop drawn over a 16 px ground tile breaks a 64 px
   block's cracks; ts_village adds `bay<xy>+<prop>` (the prop's upper layer over the exact block cell), no tiles.
 
+- **Sliding ice and the bot's nav.** The nav grid (tools/emu/nav.py) knows nothing of `MT_ICE`: `p.go()` across ice
+  ends somewhere else. Drive ice rooms with explicit taps and wait for the player to stand still (play_ch6_rime.py
+  `slide`/`settle`); a random fight mid-slide is fine, the slide resumes after it. Keep shrines and NPCs off the ice
+  (an NPC on the ice is a pillar the route did not plan for) and re-run the dead-end check when a pillar moves.
+- **Same-name cells in a painted room are separate metatiles.** `room_cells` names every painted cell by position, so
+  a floor sheet laid over 200 cells costs 200 metatiles (512 per map). Shared cells need their own names in the
+  layout rows (ts_tower_rime `lay_ice` letters `A`-`P`).
 - **Combos on a rug punch holes in it.** mapkit.floor_field turns props on boards into `fw..+<prop>` combos;
   a combo is a plain cell to mapc, so a table on a rug became a board patch and the rug auto-tiled round it
   (a U). Props with a terrain neighbour stay overlays: mapc's overlay ground vote puts the rug under them.
