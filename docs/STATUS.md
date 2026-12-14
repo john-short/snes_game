@@ -757,7 +757,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   `rimeshelf` appended. Per-line effects: heat shimmer over the Skerry lava and the Skerries horizon, aurora
   ripple (wobble) at the Rime Light and on the Rime Shelf, fast-driving storm cloud on two drift classes over
   the Squall Banks, drifting fog in the Sump; lava fissures, bog water and ice glaze are transparent so the
-  colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$FD`).
+  colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$F7`; `$F8-$FD` belong to tilesets).
 - In-emulator check (all ten fights): project files milestones/ch6-art/.
 
 ## Hardware showcase (DESIGN.md 6c)
