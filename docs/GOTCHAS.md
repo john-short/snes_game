@@ -535,3 +535,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   release of a loud kick or tom is itself a step. Fix fast drum re-keys in the arrangement (fewer, slower hits).
 - `song_report` clk counts sharp percussive onsets too: a woodblock or pizz at 152 bpm reads as ~10 clicks/min in a
   sparse mix and disappears once a sustained layer masks it. Find the source with per-channel mutes before changing gates.
+
+- **Frame overruns eat the bots' taps (and players' presses).** The pad is read once per game loop in WaitFrame; when a
+  loop's work (WaitFrame's HDMA builds: EmBuild, BdBuild, FX) runs past vblank the loop drops to 30/20/15 fps and a
+  2-frame `drive.tap` can fall between two reads. Bots then pick the wrong command or target and lose "easy" fights
+  (Dec 14: Bellwraith, the frigate, Rime packs). Keep per-frame builds cheap (EmBuild skips unchanged frames; BdBuild
+  builds a quarter per frame). A game-wide NMI pad latch fixes the drops but changes bot behaviour elsewhere (play_ch5
+  and play_ch6 broke): the UI thread's latch is gated by `pad_buf` (list menus only).

@@ -530,7 +530,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Ch7-8 pictures (Dec 14): the seabed four, Admiral Corvane (human cap), the five clock enemies, three light-well
   strays, the Regulator, the Warden (Orla in the keeper's chair) and her four arms painted (painted_ch7b.py,
   painted_ch8.py); P3-11: the rays redrawn as kites seen from above (sand/mire/night follow), knights' barnacles
-  as crusts. Open: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the Folio Golem's stripes.
+  as crusts. Open: emote frames (P2-6) and portraits (P2-7) are the portraits thread's. The Folio Golem's stripes are fixed (field cast r1): standing spines with tooled bands and uneven tops in three shelves, flat stacks with ruled page blocks for legs.
   Enemy gfx banks ~90% full before Ch8's new keys (governor, strays, arms add ~9.5 KB).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
