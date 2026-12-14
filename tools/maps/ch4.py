@@ -244,7 +244,7 @@ def stacks():
 def reading_room():
     """The Reading Room: parquet, an oval rug ringed by reading tables, the
     four readers' lamps on its four sides, lit windows in the north wall."""
-    m = Map('archive_2', 'archive_read', 30, 26, 'void', music='SONG_ARCHIVE', encounters='archive', flags='encall',
+    m = Map('archive_2', 'archive_read', 30, 26, 'void', music='SONG_ARCHIVE', encounters='archive_read', flags='encall',
             title='The Reading Room')
     shell(m, 'archive_2')
     # reading tables, chairs, the desk and the carts: ts_archive.FURNITURE (laid by shell with their shadows)

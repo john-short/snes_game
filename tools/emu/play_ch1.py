@@ -29,6 +29,7 @@ reading = playkit.Reading(d.e, S)
 playkit._READING[0] = reading
 FIGHT_SONGS = {S['SONG_BATTLE'], S['SONG_BOSS']}
 stats = {'battles': 0, 'won': 0, 'lost': 0, 'tonics': 0, 'inn': 0, 'frames0': 0}
+fights = playkit.Fights(d, FIGHT_SONGS, stats, n.map_name)
 shots = []
 t_start = time.time()
 
@@ -46,8 +47,7 @@ def snap(tag):
     print(f'  [snap {len(shots)}] {tag}: {n.map_name()} {d.pos()} lv {lv()} hp {hp()}')
 
 
-class GameOver(Exception):
-    pass
+GameOver = playkit.GameOver
 
 
 def command(row):
@@ -59,6 +59,13 @@ def command(row):
 
 
 def battle():
+    """Fight one battle, seeded and replayed after a loss like every chain script
+    (playkit.Fights; docs/WORKFLOW.md "Deterministic tests")."""
+    return fights.run(battle_once, d.r16('bt_form'), lambda: [0], lambda m: hp(), lambda m: lv(),
+                      boss=d.r8('spc_song') == S['SONG_BOSS'])
+
+
+def battle_once():
     """Fight one battle to the end. Returns True if won."""
     stats['battles'] += 1
     boss = d.r8('spc_song') == S['SONG_BOSS']
@@ -346,8 +353,9 @@ frames = d.r16('play_frames') + (d.r16('play_frames', 2) << 16)
 print(f'reading: {reading.secs / 60:.1f} min ({playkit.READ_WPM} wpm + {playkit.READ_BOX:.0f} s a box); '
       f'with reading {frames / 3600 + reading.secs / 60:.1f} min')
 print(f'result: {"END OF CHAPTER" if ok else "GAME OVER"}  lv {lv()}  battles {stats["battles"]} '
-      f'(won {stats["won"]})  tonics used {stats["tonics"]}  inn {stats["inn"]}  '
+      f'(won {stats["won"]})  tonics used {stats["tonics"]}  inn {stats["inn"]}  retries {stats.get("retries", 0)}  '
       f'play time {frames / 60 / 60:.1f} min (scripted, text skipped)  wall {time.time() - t_start:.0f}s')
+fights.report()
 try:
     from PIL import Image
     o = Image.new('RGB', (256 * 4, 224 * ((len(shots) + 3) // 4)))

@@ -208,6 +208,11 @@ def head(v, p, spec):
         drape = v.pts([(-9.4, 0.0, 0.0), (-10.4, 8.0, -2.0), (-10.0 * flare, dl, -2.0), (10.0 * flare, dl, -2.0),
                        (10.2, 6.0, -1.0), (9.2, 0.0, 0.0)])
         p.blob(WH.hull(big + drape), VR, 'veil', 1.0)
+        # folds: two dark creases falling from the crown, a lit edge on the near side
+        for pts, col in (([(-6.4, -9.0, 4.0), (-8.6, 0.0, 0.6), (-9.4, dl - 2.0, -1.0)], VR[0]),
+                         ([(-3.2, -11.4, 4.0), (-7.2, -4.0, 3.0), (-6.4, dl - 1.0, 1.0)], VR[0]),
+                         ([(-4.8, -10.6, 4.4), (-8.4, -3.0, 2.0), (-8.8, dl - 3.0, 0.0)], VR[2])):
+            p.line(v.pts(pts), col, 0.8, clip='veil')
     # ear (near side), under the hair edge
     if hair not in ('hood', 'veil', 'wimple', 'long'):
         p.fill(v.pts(['ear_top_n', 'ear_back_n', (-7.6, 3.0, -2.0), 'ear_bot_n', (-6.6, 3.2, 0.6),
@@ -600,7 +605,7 @@ CAST = {
                     ['#142a20', '#2c5a44', '#4e8a68'], '#d8b050'),
         face=HH.Face(jaw=0.9, chin=1.0, nose=1.1, length=1.02, width=0.96), hair='bun',
         bun_at=(0.0, -9.6, -7.4), age=2, eye=DEEP, spectacles=True, mouth='smirk', body=dict(neck=(17.5, 29.5), open_v=False),
-        view=dict(yaw=30, pitch=8, roll=-4)),
+        view=dict(yaw=16, pitch=6, roll=-3)),
     'ilse': dict(
         speakers=('Abbess Ilse',),
         pal=palette(['#7a4038', '#b46c5e', '#d8957e', '#eeb69c'], ['#8a8a8e', '#c4c4c8', '#f4f4f0'],
@@ -645,9 +650,56 @@ CAST = {
         fringe=[(-7.0, -2.0, 3.6), (-6.0, -5.6, 6.0), (-4.0, -4.4, 7.6), (-2.6, -6.0, 8.4), (-0.4, -4.8, 8.8),
                 (2.0, -6.2, 8.4), (4.4, -4.6, 7.0), (7.0, -2.6, 3.6), (7.2, -8.4, 3.0), (0.0, -11.0, 4.6),
                 (-7.2, -8.4, 3.0)]),
+    # --- Ch6 to Ch8 speakers -------------------------------------------------
+    'orla': dict(
+        speakers=('Orla',),
+        pal=palette(['#8a5438', '#c8865c', '#eeb48a', '#fde0c0'], ['#a07a28', '#dcb450', '#fae69a'],
+                    ['#123a3c', '#22686a', '#3e9894'], '#f0c850', deep='#3a2810'),
+        face=HH.Face(jaw=0.9, chin=1.0, nose=0.9, length=0.94, width=0.98), hair='long', eye=12, mouth='smirk',
+        mood='happy', body=dict(neck=(17.5, 29.5), open_v=False), view=dict(yaw=26, pitch=-2), epaulettes=True),
+    'tobiah': dict(
+        speakers=('Tobiah',),
+        pal=palette(['#6c4434', '#a4705a', '#cc9a80', '#e8c0a6'], ['#8e8e96', '#c8c8cc', '#f4f4f0'],
+                    ['#3a2a20', '#5e4634', '#8a6c50'], '#c8a048', deep='#20160e'),
+        face=HH.Face(jaw=1.0, chin=1.0, nose=1.3, length=1.04, width=1.0), hair='balding', beard='short', age=3,
+        eye=DEEP, mouth='neutral', mood='sad', shawl=True, body=dict(neck=(17, 30)), view=dict(yaw=16, roll=3)),
+    'brannock': dict(
+        speakers=('Brannock', 'Sergeant Brannock'),
+        pal=palette(['#6e3c2c', '#a86a4e', '#d09474', '#eab896'], ['#6a6a70', '#9c9ca2', '#cfcfd2'],
+                    ['#101830', '#24345e', '#40548a'], '#d8b048', deep='#0c0a12'),
+        face=HH.Face(jaw=1.22, chin=1.1, nose=1.15, length=1.04, width=1.12), hair='short', hair_vol=0.3, age=3,
+        eye=DEEP, mouth='stern', mood='angry', brow_thick=True, brow=H1, lip=False,
+        body=dict(neck=(16, 31), open_v=False, wide=1.5), view=dict(yaw=20), epaulettes=True),
+    'hannah': dict(
+        speakers=('Hannah',),
+        pal=palette(['#7a3e30', '#b46a50', '#da9676', '#f2bc9a'], ['#1e1414', '#3a2620', '#5e4236'],
+                    ['#3a3044', '#5e5068', '#8a7a94'], '#4a7aa0', deep='#5a2a1a'),
+        face=HH.Face(jaw=1.08, chin=0.95, nose=1.0, length=0.96, width=1.1), hair='bun', bun_at=(0.0, -11.6, -4.4),
+        age=2, eye=DEEP, mouth='smile', shawl=True, body=dict(neck=(17.5, 29.5)), view=dict(yaw=18)),
+    'fenwick': dict(
+        speakers=('Proctor Fenwick', 'Fenwick'),
+        pal=palette(['#7a4a38', '#b47c60', '#dca686', '#f4caaa'], ['#5a3e2a', '#8a6444', '#b48e66'],
+                    ['#2a2e3a', '#4a5264', '#727c90'], '#d0a848', deep='#141018'),
+        face=HH.Face(jaw=0.86, chin=1.1, nose=1.2, length=1.12, width=0.9), hair='short', hat='proctor',
+        hat_ramp=(INK, C0, C1), age=1, eye=DEEP, spectacles=True, mouth='pursed', mood='sad',
+        body=dict(neck=(18, 29), open_v=False), view=dict(yaw=24), bands=True),
+    'orme': dict(
+        speakers=('Captain Orme',),
+        pal=palette(['#74442e', '#ae7452', '#d69e78', '#eec29e'], ['#3a2618', '#5e4028', '#8a6440'],
+                    ['#0e1430', '#222e5e', '#3e4c8a'], '#e0b848', deep='#0c0a14'),
+        face=HH.Face(jaw=1.06, chin=1.15, nose=1.1, length=1.06, width=1.0), hair='short', hat='peaked',
+        hat_ramp=(INK, DEEP, C0), hat_top=WHITE, badge=True, age=1, eye=DEEP, stubble=True, mouth='smirk', scar=True,
+        mood='angry', body=dict(neck=(17, 30), open_v=False), view=dict(yaw=28, top=4.0, roll=-3)),
+    'tidewife': dict(
+        speakers=('Tidewife',),
+        pal=palette(['#4e2c20', '#7e4a32', '#a87050', '#cc966c'], ['#1e4a48', '#2e7470', '#5aa29a'],
+                    ['#4a3a2a', '#6e5a40', '#9a8460'], '#d8c070', deep='#142a28'),
+        face=HH.Face(jaw=1.0, chin=0.95, nose=1.0, length=0.98, width=1.04), hair='veil', drape=16.0,
+        veil_ramp=(H0, H1, H2), veil_rim=ACC, age=1, eye=DEEP, mouth='smile', mood='happy',
+        body=dict(neck=(17.5, 29.5)), view=dict(yaw=14)),
 }
 
-EXPR_CAST = ('mira', 'pell', 'tamsin')     # the party (Osk's are hand maps in osk_portrait.py)
+EXPR_CAST = ('mira', 'pell', 'tamsin', 'hob', 'solenne', 'sallow', 'corvane')     # the party (Osk's are hand maps in osk_portrait.py)
 EXPRESSIONS = ('happy', 'sad', 'angry', 'surprised')
 
 EDITS = {}    # per-face hand edits: key -> [(y, x, 'chars')], see EDIT_CHARS
@@ -693,6 +745,12 @@ def build_face(key, spec, expr=None):
         cx, cy = v.P['alar_n']
         for dx, dy in ((-3, -2), (-5, -1), (-2, -1)):
             img[int(cy) + dy][int(cx) + dx] = S1
+    if spec.get('scar'):            # a pale scar through the near brow
+        ex, ey = v.P['eye_n']
+        x, y = int(round(ex - 0.5)), int(round(ey - 0.5))
+        for dx, dy in ((-2, -4), (-1, -3), (0, -2), (-2, 1), (-3, 2)):
+            if img[y + dy][x + dx] not in (INK, WHITE):
+                img[y + dy][x + dx] = S3
     if spec.get('stubble'):
         for k in ('jaw_f_n', 'chin', 'jaw_f_f'):
             x, y = v.P[k]
