@@ -356,7 +356,7 @@ map:
   乼τττττττττυττττττυυτττττυτυυττυτ
   乽υυτυυυτττττυττυτττυτυυττυυτυυτυ
 npcs:
-  15 9 officer down still b6_wick if IB_STOOD
+  15 9 wick down still b6_wick if IB_STOOD
   20 12 fishwife left still b6_hannah if IB_STOOD
   12 11 sailor right still b6_crew if IB_STOOD
 triggers:

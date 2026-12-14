@@ -47,3 +47,10 @@ docs/         this knowledge base
 2. Look at `build/maps_png/*.png`, `build/battle_party_preview.png` and `build/title_preview.png` to see the content.
 3. Run `python3 tools/emu/play_ch1.py` .. `play_ch4.py`, then look at `build/play_ch1.png` .. `build/play_ch4.png`.
 4. Read GOTCHAS.md before writing assembly.
+
+## Before you push
+Many threads merge into `dev`. Before every push, merge origin/dev and run `python3 tools/gate.py`: it runs
+`tools/check.sh` (full build + pytest) and then the smoke chain (play_ch1, play_ch2); push only on `gate PASS`
+(WORKFLOW.md "Pre-push gate"; `--full` for engine, battle, script, map or timing changes; a docs-only change may
+use `tools/check.sh` alone). After merging someone else's branch, run it again before pushing: two branches that each build can overflow
+a bank together (backdrops `BANKS`, `TS_BANKS`, enemy gfx, script spill; the bank map is ARCHITECTURE.md, owned by the main build thread: ask it for new banks).
