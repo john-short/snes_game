@@ -603,6 +603,12 @@ def make_body_frame(direction, step, spec, slotmap=None):
         c.blit(wolf_head(d, slotmap=slotmap), head_dx, hy)
     else:
         paint_shift(HEAD[d], hy, head_dx)
+        if d == 'down':                                    # a 2 px mouth (sprite review r1, P2-5)
+            c.set(7 + head_dx, hy + 9, slotmap['S']); c.set(8 + head_dx, hy + 9, slotmap['S'])
+            if hair == 'hood':                             # eyes in from the hood's edge, or they merge with it
+                for y in (hy + 6, hy + 7):
+                    c.set(5, y, slotmap['s']); c.set(10, y, slotmap['s'])
+                    c.set(6, y, slotmap['e']); c.set(9, y, slotmap['e'])
         if 'beard' in extras and BEARD[d]:
             _overlay_rows(c, BEARD[d], head_dx, hy, slotmap)
         paint_shift(HAIR[hair][d], hy, head_dx)
