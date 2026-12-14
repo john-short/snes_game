@@ -513,19 +513,37 @@ def room_cells(name, spec):
     finally:
         TF.paint_room = saved
     base = paint_mire(spec)['col']
-    for g in spec.get('risen', {}):
+    groups = sorted(spec.get('risen', {}))
+    touched = {}                                      # cell -> groups that change it
+    for g in groups:
         ra = paint_mire(spec, risen=(g,))
         for cy in range(spec['h']):
             for cx in range(spec['w']):
                 sl = (slice(cy * 16, cy * 16 + 16), slice(cx * 16, cx * 16 + 16))
-                if (ra['col'][sl] == base[sl]).all():
-                    continue
-                cv = Canvas(16, 16)
-                cv.px = ra['col'][sl].tolist()
-                blocked = 1.0 - ra['walk'][sl].mean()
-                low = 1.0 - ra['walk'][cy * 16 + 6:cy * 16 + 16, cx * 16:cx * 16 + 16].mean()
-                cells[f'{name}_{g}_{cx}_{cy}'] = (cv, TF.SOLID if (blocked > 0.45 or low > 0.3) else 0)
-                ALTS.setdefault(name, {}).setdefault(g, []).append((cx, cy))
+                if not (ra['col'][sl] == base[sl]).all():
+                    touched.setdefault((cx, cy), []).append(g)
+
+    def put(key, risen, cell_list):
+        ra = paint_mire(spec, risen=tuple(risen))
+        for (cx, cy) in cell_list:
+            sl = (slice(cy * 16, cy * 16 + 16), slice(cx * 16, cx * 16 + 16))
+            cv = Canvas(16, 16)
+            cv.px = ra['col'][sl].tolist()
+            blocked = 1.0 - ra['walk'][sl].mean()
+            low = 1.0 - ra['walk'][cy * 16 + 6:cy * 16 + 16, cx * 16:cx * 16 + 16].mean()
+            cells[f'{name}_{key}_{cx}_{cy}'] = (cv, TF.SOLID if (blocked > 0.45 or low > 0.3) else 0)
+            ALTS.setdefault(name, {}).setdefault(key, []).append((cx, cy))
+    # a cell only one group changes: that group's alt. A cell two or three groups share
+    # (boards that meet) gets a variant per lit set ('mix_ab'...), or lighting the second
+    # lamp would paint over the first one's boards (art review r1: the sawtooth tear)
+    for g in groups:
+        put(g, (g,), sorted(c for c, t in touched.items() if t == [g]))
+    shared = sorted(c for c, t in touched.items() if len(t) > 1)
+    if shared:
+        import itertools
+        for k in range(1, len(groups) + 1):
+            for lit in itertools.combinations(groups, k):
+                put('mix_' + ''.join(lit), lit, shared)
     return rows, cells
 
 

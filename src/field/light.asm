@@ -39,7 +39,7 @@ DAWN_B     = 16
 ; only the fog shows there: colour 0 is set to FOG_C0), 1 thin (no mask:
 ; the whole scene washed pale by the fog), 0 clear (a lit map).
 FOG_TBL    = $7E3400       ; fog banks: two $200 buffers (the old lantern table)
-FOG_C0     = (19 << 10) | (21 << 5) | 18   ; backdrop behind thick fog (BGR); the banks add 1-8 to it
+FOG_C0     = (10 << 10) | (13 << 5) | 10   ; backdrop behind thick fog (BGR): a dark green-grey (art review r1); the banks add up to 10
 NPOOL_R    = 7             ; a lamp's pool of light on a baked-night map (warm firelight)
 NPOOL_G    = 4
 NPOOL_B    = 1
@@ -172,7 +172,7 @@ LightRestoreCore:
  lda #$7E
  sta $4334
  sta $4324
- lda #$00                ; ch2: one register, COLDATA
+ lda #$02                ; ch2: COLDATA written twice a line: green, then red + blue (a green-grey fog)
  sta $4320
  lda #$32
  sta $4321
@@ -800,7 +800,13 @@ FogBands:
  sta light_line
  lda fog_lv
  and #$0003
- sta light_hw            ; grey under the profile: 1, 2, 3 (lv 1-3): the ring only mists
+ tax
+ lda.l FogLift,x
+ and #$00FF
+ sta light_hw            ; added under the profile: thin 0, thick 3 / 5 (a clear step per level)
+ lda light_buf
+ lsr a
+ tax
  A8
  lda light_line          ; first band: the rest of a 2-line step
  and #$01
@@ -823,12 +829,22 @@ FogBands:
  plx
  clc
  adc light_hw
- ora #$00E0
+ sta light_vm            ; green
+ lsr a
+ lsr a
+ eor #$FFFF
+ sec
+ adc light_vm            ; red and blue: 3/4 of it
+ ora #$00A0
  A8
+ sta.l FOG_TBL+2,x
+ lda light_vm
+ ora #$40
  sta.l FOG_TBL+1,x
  lda #2
- sta.l FOG_TBL+2,x
+ sta.l FOG_TBL+3,x
  A16
+ inx
  inx
  inx
  inc light_line
@@ -845,6 +861,9 @@ FogBands:
  sta water_cptr
  plp
  rts
+
+FogLift:                  ; fog_lv 0-3 -> added under the profile
+ .byte 0, 0, 3, 5
 
 ; fog bank profile: 0-5 per 2 lines, soft swells of uneven length (one
 ; whole cycle = 256 world rows)

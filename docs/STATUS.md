@@ -347,6 +347,12 @@ that reviewers should look at. It is a work in progress, not a final report.
   Mire Light's builder.
 
 ## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
+- Art review r1 fixes (Dec 14): the mire_2 sawtooth boards were an engine bug (mt_buf, GOTCHAS); boards two lamps
+  share get a variant per lit set (`mix_*` alts, a flag tree in tw_mire_<n>_<g>); thick fog is a dark green-grey
+  (FOG_C0, ch2 mode 2), thin adds nothing under the banks, thick 3/5 (`FogLift`); still NPCs with a script and
+  chests farther than `FOG_SEE` (72 px) from Mira are not drawn on fog maps (lit marker posts and bog-lights are).
+  Sallow's "every day this month" fixed. Still open: soft lantern edge, x-varied banks, the wall rim in fog, mud
+  wallpaper, the lamp-room lamp (lamp_decal('mire') from the art thread).
 - 5 painted rooms (tools/art/ts_tower_mire.py, five tilesets `mire_out/in/mid/hi/lamp`), maps tools/maps/ch6_mire.py,
   script assets/scripts/ch6_mire.evt (~3,000 words, flags in its header), dock `mire` in m7world DOCKS.
 - The isle: the round tower stump standing in the bog, a causeway to the jetty, Sister Wren waiting, a shrine.

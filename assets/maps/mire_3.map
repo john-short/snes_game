@@ -50,48 +50,48 @@ name: The Mire Light
 flags: fog encall
 legend:
   . mire_3_a_7_17
-  , mire_3_a_8_17
-  : mire_3_a_9_17
-  ; mire_3_a_10_17
-  ! mire_3_a_11_17
-  = mire_3_a_12_17
-  + mire_3_a_7_18
-  * mire_3_a_8_18
-  % mire_3_a_9_18
-  & mire_3_a_10_18
-  @ mire_3_a_11_18
-  $ mire_3_a_12_18
-  ? mire_3_a_7_19
-  / mire_3_a_8_19
-  \ mire_3_a_9_19
-  | mire_3_a_10_19
-  - mire_3_a_11_19
+  , mire_3_a_7_18
+  : mire_3_a_7_19
+  ; mire_3_a_8_17
+  ! mire_3_a_8_18
+  = mire_3_a_8_19
+  + mire_3_a_9_17
+  * mire_3_a_9_18
+  % mire_3_a_9_19
+  & mire_3_a_10_17
+  @ mire_3_a_10_18
+  $ mire_3_a_10_19
+  ? mire_3_a_11_17
+  / mire_3_a_11_18
+  \ mire_3_a_11_19
+  | mire_3_a_12_17
+  - mire_3_a_12_18
   _ mire_3_a_12_19
   ~ mire_3_b_15_17
-  ^ mire_3_b_16_17
-  < mire_3_b_17_17
-  > mire_3_b_18_17
-  ( mire_3_b_19_17
-  ) mire_3_b_20_17
-  [ mire_3_b_15_18
-  ] mire_3_b_16_18
-  { mire_3_b_17_18
-  } mire_3_b_18_18
-  0 mire_3_b_19_18
-  1 mire_3_b_20_18
-  2 mire_3_b_15_19
-  3 mire_3_b_16_19
-  4 mire_3_b_17_19
-  5 mire_3_b_18_19
-  6 mire_3_b_19_19
+  ^ mire_3_b_15_18
+  < mire_3_b_15_19
+  > mire_3_b_16_17
+  ( mire_3_b_16_18
+  ) mire_3_b_16_19
+  [ mire_3_b_17_17
+  ] mire_3_b_17_18
+  { mire_3_b_17_19
+  } mire_3_b_18_17
+  0 mire_3_b_18_18
+  1 mire_3_b_18_19
+  2 mire_3_b_19_17
+  3 mire_3_b_19_18
+  4 mire_3_b_19_19
+  5 mire_3_b_20_17
+  6 mire_3_b_20_18
   7 mire_3_b_20_19
   8 mire_3_c_13_13
-  9 mire_3_c_14_13
-  a mire_3_c_13_14
-  b mire_3_c_14_14
-  c mire_3_c_13_15
-  d mire_3_c_14_15
-  e mire_3_c_13_16
+  9 mire_3_c_13_14
+  a mire_3_c_13_15
+  b mire_3_c_13_16
+  c mire_3_c_14_13
+  d mire_3_c_14_14
+  e mire_3_c_14_15
   f mire_3_c_14_16
   g void
   h mire_3_12_6

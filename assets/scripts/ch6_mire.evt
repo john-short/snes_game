@@ -362,7 +362,6 @@ script m6_top
   text "Mother Sallow: That is what we called the sea."
   text "Tamsin: Fire, everyone. It's a bog thing. It'll be soft to fire."
   text "Pell: If it swallows anyone, hit it with fire until it changes its mind."
-  music boss
   battle mire_mother
   setflag MOTHER_BEATEN
   music sorrow
