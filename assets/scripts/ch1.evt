@@ -60,9 +60,10 @@ s6:
 script h_dresser
   if PIN -> pinned
   setflag PIN
-  text "Mira's things. A shell comb, Father's old sea charts, and her mother's lantern pin, tarnished silver."
+  text "Mira's things. A shell comb, Father's old sea charts, and her mother's lantern pin, plain tin, worn smooth."
   text "Mira pins it to her collar. She doesn't know why. It just feels like a day for it."
   text "Under the charts should be the one Father won at cards years ago. A reef chart in faded Varrin ink.\pA line of stones drawn across a trench. He never lets her touch it. It's gone."
+  text "On the back of the top chart, in a quick, slanting hand that isn't Father's: Back before the ice sets. Keep the lamp lit for me. L."
   end
 pinned:
   text "A shell comb and a stack of Father's sea charts. The Varrin reef chart is missing from the pile."
@@ -220,7 +221,7 @@ script c_keeper
   end
 
 script c_mourner
-  text "Liss: I'm praying for the tide. Wren can say what she likes."
+  text "Widow Marl: I'm praying for the tide. Wren can say what she likes."
   end
 
 script c_altar

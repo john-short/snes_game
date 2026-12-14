@@ -20,6 +20,7 @@ BtFrame:
 BtWait:
  .ai16
  phx
+ jsr BtSpeedScale
  tax
 -
  jsr BtFrame
@@ -28,10 +29,37 @@ BtWait:
  plx
  rts
 
+; A frames scaled by the battle speed option (cfg_bspd: 0 half, 1 as is, 2 x1.5); at least 1.
+BtSpeedScale:
+ .ai16
+ pha
+ lda cfg_bspd
+ and #$00FF
+ beq @fast
+ cmp #2
+ beq @slow
+ pla
+ rts
+@fast:
+ pla
+ lsr a
+ bne +
+ inc a
++
+ rts
+@slow:
+ pla
+ sta t7
+ lsr a
+ clc
+ adc t7
+ rts
+
 ; Wait A frames or until A/B is pressed.
 BtWaitOrButton:
  .ai16
  phx
+ jsr BtSpeedScale
  tax
 -
  jsr BtFrame
@@ -1069,13 +1097,13 @@ BtDrawStatus:
  sta text_attr
  lda #21
  sta t1
- lda #17
+ lda #19
  sta t0
  lda #'H'
  jsl PrintChar
  lda #'P'
  jsl PrintChar
- lda #25
+ lda #28
  sta t0
  lda #'L'
  jsl PrintChar
@@ -1106,31 +1134,20 @@ BtDrawStatus:
  lda #TILE_RARROW + $20     ; PrintChar subtracts $20
  jsl PrintChar
 +
- lda #10
- sta t0
+ ; (the name is drawn in the variable-width font by BtDrawNames)
  lda b_flags,x
  and #BF_ALIVE
  bne +
  lda #TEXT_ATTR | $0400   ; palette 1 (grey) for KO members
  sta text_attr
 +
- phx
- lda b_id,x
- jsr BtCharNamePtr
- jsl PrintStr
- plx
- lda b_flags,x
- and #BF_ALIVE
- beq +
- lda #TEXT_ATTR
- sta text_attr
-+
- ; HP cur/max ("cur" right-aligned, "max" left-aligned)
- lda #16
+ ; HP cur/max ("cur" right-aligned, "max" left-aligned), 4 digits each, a
+ ; space after a 6-letter name (UI review r1 P1 #2: "Tamsin355/355")
+ lda #17
  sta t0
  lda b_hp,x
  phx
- ldx #3
+ ldx #4
  jsl PrintNum
  plx
  lda #'/'
@@ -1141,7 +1158,7 @@ BtDrawStatus:
  jsl PrintNum
  plx
  ; LP
- lda #24
+ lda #27
  sta t0
  lda b_lp,x
  phx
@@ -1149,7 +1166,7 @@ BtDrawStatus:
  jsl PrintNum
  plx
  ; status marker
- lda #29
+ lda #30
  sta t0
  lda #' '
  sta t6
@@ -1188,8 +1205,128 @@ BtDrawStatus:
  beq +
  jmp @m
 +
+ jsr BtDrawNames
  ply
  plx
+ rts
+
+; Party names in the status window in the variable-width font, like the
+; command box beside it (UI review r1 P2 #7): a 6x4 canvas (VWF tiles 210-233)
+; over cols 10-15, rows 22-25, one row a member; gold for the active member,
+; grey when fallen. DrawWindow just covered the cells, so they are mapped again
+; here and the canvas repainted without waiting (24 tiles: one NMI). The pen
+; state of other canvases is saved and put back.
+BTN_TILE = 210
+BtDrawNames:
+ .ai16
+ ldx #0
+-
+ lda vwf_x,x
+ pha
+ inx
+ inx
+ cpx #vwf_base + 2 - vwf_x
+ bne -
+ lda #BTN_TILE
+ sta vwf_base
+ stz vwf_mode
+ lda #6
+ sta vwf_w
+ lda #4
+ sta vwf_h
+ lda #6*16
+ sta vwf_rowoff
+ jsl VwfClear
+ ldx #0
+@m:
+ phx
+ txa
+ lsr a
+ sta t5                  ; row
+ ; map the 6 cells of this row: palette by state
+ lda #TEXT_ATTR
+ sta t4
+ lda b_flags,x
+ and #BF_PRESENT
+ beq @next
+ lda b_flags,x
+ and #BF_ALIVE
+ bne +
+ lda #TEXT_ATTR | $0400
+ sta t4
++
+ cpx bt_active
+ bne +
+ lda #TEXT_ATTR | $0800
+ sta t4
++
+ lda t5
+ clc
+ adc #22                 ; row 22 + member
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #10                 ; col 10
+ asl a
+ tax
+ lda t5
+ asl a
+ sta t6
+ asl a
+ clc
+ adc t6                  ; row * 6
+ clc
+ adc #VWF_TILE0 + BTN_TILE
+ ora t4
+ ldy #6
+-
+ sta bg3_buf,x
+ inc a
+ inx
+ inx
+ dey
+ bne -
+ ; the name
+ lda #1
+ sta vwf_x
+ lda t5
+ asl a
+ asl a
+ asl a
+ sta vwf_y
+ lda 1,s
+ tax
+ lda b_id,x
+ jsr BtCharNamePtr
+ jsl VwfPrintStr
+@next:
+ plx
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne @m
+ A8
+ lda #1
+ sta bg3_dirty
+ A16
+ lda vwf_lo              ; keep this canvas's pending upload range
+ sta t6
+ lda vwf_hi
+ sta t7
+ ldx #vwf_base - vwf_x
+-
+ pla
+ sta vwf_x,x
+ dex
+ dex
+ bpl -
+ lda t6
+ sta vwf_lo
+ lda t7
+ sta vwf_hi
  rts
 
 ; ptr0 = name of character A.

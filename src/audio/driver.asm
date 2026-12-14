@@ -23,6 +23,7 @@
 ;    cmd $04 FADE  p2 = speed (master volume decrement per timer tick / 256)
 ;    cmd $05 MVOL  p2 = master music volume (0-255)
 ;    cmd $06 RESUME slot A where it stopped, with a short fade-in
+;    cmd $07 MONO  p2 = 1: every voice centred (Options > Sound: Mono), 0: stereo
 ;
 ;  Song header (24 bytes): +0 tempo, +1 echo delay (EDL), +2 echo feedback,
 ;  +3 echo volume L, +4 echo FIR preset, +5 echo volume R, +6..+21 eight
@@ -98,6 +99,7 @@ cur_voice: .res 1      ; voice number of channel being processed
 cur_dsp:   .res 1      ; voice << 4
 owned:     .res 1      ; nonzero when channel may write its voice
 set_base:  .res 1      ; 0 = slot A playing, 10 = slot B
+mono:      .res 1      ; nonzero: WriteVolume ignores pan (cmd $07)
 set_end:   .res 1
 load_set:  .res 1
 wflag:     .res 1
@@ -291,8 +293,14 @@ Command:
  bra @ack
 @c6:
  cmp a,#$06
- bne @ack
+ bne @c7
  call CmdResume
+ bra @ack
+@c7:
+ cmp a,#$07
+ bne @ack
+ mov a,$f6
+ mov mono,a
 @ack:
  mov a,last_seq
  mov $f4,a
@@ -1532,21 +1540,30 @@ WriteVolume:
  mov a,!ch_vol+x
 @pan:
  mov tmp1,a
- mov a,!ch_pan+x
- mov y,a
+ call PanOf
  mov a,!PanTableL+y
  mov y,tmp1
  mul ya
  mov a,cur_dsp
  mov $f2,a             ; VOLL
  mov $f3,y
- mov a,!ch_pan+x
- mov y,a
+ call PanOf
  mov a,!PanTableR+y
  mov y,tmp1
  mul ya
  inc $f2               ; VOLR
  mov $f3,y
+ ret
+
+; Y = the channel's pan (0-20), or the centre (10) in mono
+PanOf:
+ mov a,mono
+ beq +
+ mov y,#10
+ ret
++
+ mov a,!ch_pan+x
+ mov y,a
  ret
 
 ; write base pitch + detune (+ vibrato offset in tmp1, signed 16) to voice

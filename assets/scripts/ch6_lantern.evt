@@ -293,7 +293,7 @@ script l6_relight
   setflag VEIL_LIT
   call tw_lantern_top_lens1
   text "All down the dome, through the oculus and the mirrors and the prisms, the light runs floor by floor, and every crystal in the building burns white."
-  text "Again something goes out of Mira along the beam. Pell gets an arm under hers, awkwardly, with his elbow in the wrong place. It works anyway."
+  text "Again something goes out of Mira along the beam, more than the last time, and the floor tilts gently under her. Pell gets an arm under hers, awkwardly, with his elbow in the wrong place. It works anyway."
   music keeper
   text "Solenne: Now. While it's burning. Pell, your yacht. Bring me a lamp from it, and a lens blank from the store."
   text "Solenne and Pell work at the bench by the cage for an hour, grinding a lens by the Lantern's own light, while the others watch the boats crawl across the mud toward the quay."

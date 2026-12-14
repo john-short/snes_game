@@ -369,7 +369,7 @@ script vs_solenne
   text "Osk: Filed."
   text "Solenne: I don't care to know where."
   text "Solenne: And Ambry, our Proctor-General, has his orders from the Admiralty: seal the tower and burn the Clockwright papers. He's down in the Stacks now with a box of matches and a clear conscience."
-  text "Solenne: He came at midnight, half-drowned, and was taken before he reached the Codex. I'm sorry, Miss Tolle. I'm an old woman with a library card. I couldn't stop them."
+  text "Solenne: He came at midnight, half-dead from the pilgrim road, and was taken before he reached the Codex. I'm sorry, Miss Tolle. I'm an old woman with a library card. I couldn't stop them."
   text "Solenne: But I can do this much."
   give archive_pass 1
   sfx keyitem
@@ -695,7 +695,7 @@ script al_letter
   text "Mira is quiet for a long moment."
   text "Osk: He sounds like you."
   text "Mira: He knew they would catch him. He came up here anyway."
-  text "Pell: I was at the window when they did. I could have shouted. ...Never mind. The chest."
+  text "Pell: ...The chest, he says. Let's see what he left you."
   music archive
   end
 again:

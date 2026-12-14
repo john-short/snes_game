@@ -214,3 +214,14 @@ SpcFade:
 +
  plp
  rtl
+
+; Sound output: A = 0 stereo, 1 mono (driver cmd $07; Options > Sound)
+SpcMono:
+ php
+ AI16
+ and #$00FF
+ tax
+ lda #$0007
+ jsl SpcCommand
+ plp
+ rtl
