@@ -137,10 +137,34 @@ MARO = ['#181018', '#203058',
         '#1e3828', '#2e5a3e', '#4c8058', '#7aa87a', '#c88a2a', '#8a5a5a', '#fcf8ec']
 
 
+# Hask's other two elders. Senn: sandy fur, a heavy chin ruff and the good
+# blanket; Ash: charcoal fur, both ears up, a grey muzzle.
+SENN = ['#181018', '#203058',
+        '#4a3420', '#7a5834', '#a6804e', '#c8a46c', '#e4c896', '#f4e8cc',
+        '#4a1a1a', '#7c2c26', '#a84a34', '#d07a48', '#d89a30', '#9a6670', '#fcf4e0']
+SENN_EDITS = [(34, 26, 'wwwwwk'), (35, 26, 'ewwwk'), (36, 27, 'ewk'), (2, 13, '.....'), (3, 13, '.....'),
+              (4, 13, '.cddk'), (5, 13, 'cdbadk')]
+ASH = ['#181018', '#203058',
+       '#141418', '#26262c', '#3a3a42', '#54545e', '#727280', '#b4b2b0',
+       '#1c2430', '#2e3a4c', '#465870', '#6a7e98', '#e0a020', '#8a5a64', '#f0ece4']
+
+ASH_EDITS = [(14, 21, 'ee'), (15, 20, 'eee'), (16, 21, 'ee'), (17, 21, 'e'), (19, 22, 'w'), (20, 22, 'w'),
+             (21, 23, 'w'), (22, 23, 'w'), (23, 24, 'e'), (9, 22, 'ee'), (10, 23, 'ee')]
+
+
+def pixels_edit(edits):
+    img = pixels()
+    for y, x, st in edits:
+        for i, ch in enumerate(st):
+            img[y][x + i] = CHARS.index(ch)
+    return img
+
+
 if __name__ == '__main__':
     import os
     root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-    jobs = [('osk', PALETTE, None), ('maro', MARO, pixels_maro())]
+    jobs = [('osk', PALETTE, None), ('maro', MARO, pixels_maro()), ('senn', SENN, pixels_edit(SENN_EDITS)),
+            ('ash', ASH, pixels_edit(ASH_EDITS))]
     jobs += [('osk_' + e, PALETTE, pixels_expr(e)) for e in OSK_EXPR]
     for key, pal, img in jobs:
         out = os.path.join(root, 'assets', 'portraits', key + '.png')

@@ -130,7 +130,7 @@ StormTick:
  dec storm_t
  bne @done
  lda #200
- jsl RandRange
+ jsl RandRangeFx
  clc
  adc #180
  sta storm_t

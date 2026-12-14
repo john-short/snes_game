@@ -868,7 +868,7 @@ def gallow_interiors(gm):
     m.set(6, 5, 'desk'); m.set(6, 4, 'chair')
     m.set(3, 4, 'shelf_top'); m.set(3, 5, 'shelf_bot'); m.set(10, 5, 'trunk')
     m.set(3, 8, 'barrel'); m.set(10, 9, 'crate'); m.rect(5, 7, 3, 2, 'rug_c')
-    m.npc(8, 5, 'officer', 'down', 'still', 'go_durrow')
+    m.npc(8, 5, 'durrow', 'down', 'still', 'go_durrow')
     m.init = 'go_init'
     m.write()
     # the Gristle's cabin: low, cluttered, everything lashed down

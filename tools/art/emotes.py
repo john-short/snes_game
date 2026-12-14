@@ -28,7 +28,11 @@ POSE_SHEETS = ('mira', 'osk', 'pell', 'tamsin', 'hob', 'corvane', 'abbess', 'sol
 
 W, H = 16, 24
 INK, SKIN, SKIN_D, SLEEVE, SLEEVE_D, EYE = 1, 2, 3, 6, 7, 10
-HEAD_ROWS = 12          # rows 0-11 are the head in every body frame
+import fieldcast  # noqa: E402
+
+HEAD_ROWS = fieldcast.HEAD_ROWS     # rows 0-9 are the head in every body frame (field cast r1)
+WAIST = fieldcast.WAIST_ROW         # the belt row; legs below it
+ARM_X = (0, 1, 2, 3, 12, 13, 14, 15)  # columns the hanging arms (and their ink) can take
 
 
 def _blank():
@@ -82,7 +86,7 @@ def _outline(px):
 def kneel(down, side, up):
     feet = _feet_row(down)
     out = _blank()
-    body_end = 17                                     # head and torso: rows 0-16
+    body_end = WAIST + 1                              # head and torso down to the belt
     for y in range(body_end):
         out[y + 4][:] = down[y][:]
     for k, sy in enumerate((feet - 3, feet - 1, feet)):   # knees, shins folded under, the shadow
@@ -94,8 +98,9 @@ def kneel(down, side, up):
 def sit(down, side, up):
     feet = _feet_row(side)
     out = _blank()
-    for y in range(17):
-        out[y + 4][:] = side[y][:]
+    drop = 21 - (WAIST + 1)                           # the hips come down to row 20
+    for y in range(WAIST + 1):
+        out[y + drop][:] = side[y][:]
     # the thighs out in front (the frame faces left), a boot at the end, on the ground row
     trouser = next((c for c in side[feet - 3] if c not in (0, INK)), 8)
     boot = next((c for c in side[feet - 1] if c not in (0, INK)), 11)
@@ -111,9 +116,10 @@ def sit(down, side, up):
 
 
 def lie(down, side, up):
-    # keep the head (12 rows), 2 torso rows and 2 leg rows: 16 rows; turn clockwise so the face points up
+    # keep the head, 4 torso rows and 2 leg rows: 16 rows; turn clockwise so the face points up
     feet = _feet_row(side)
-    rows = side[0:12] + [side[13], side[16], side[feet - 2], side[feet - 1]]
+    rows = side[0:HEAD_ROWS] + [side[HEAD_ROWS + 1], side[HEAD_ROWS + 3], side[WAIST], side[WAIST + 2],
+                                side[feet - 2], side[feet - 1]]
     turned = [[rows[15 - x][y] for x in range(16)] for y in range(16)]   # rotate 90 degrees clockwise
     out = _blank()
     for y in range(16):
@@ -124,14 +130,15 @@ def lie(down, side, up):
 def armsup(down, side, up):
     out = _copy(down)
     # take the hanging arms off: anything outside the torso columns below the head
-    for y in range(HEAD_ROWS, 20):
-        for x in (0, 1, 2, 13, 14, 15):
+    for y in range(HEAD_ROWS, WAIST + 1):
+        for x in ARM_X:
             out[y][x] = 0
-    for x0, x1 in ((0, 1), (15, 14)):                    # outline column, sleeve column
-        for y in range(4, 14):
+    for x0, x1, x2 in ((0, 1, 2), (15, 14, 13)):          # outline column, sleeve column, shoulder
+        for y in range(3, HEAD_ROWS + 3):
             out[y][x0] = INK
-            out[y][x1] = SLEEVE if y > 6 else SKIN
-        out[3][x1] = INK
+            out[y][x1] = SLEEVE if y > 5 else SKIN
+        out[2][x1] = INK
+        out[HEAD_ROWS + 1][x2] = SLEEVE                  # the arm meets the shoulder
     return _outline(out)
 
 
@@ -176,12 +183,12 @@ def bow(down, side, up):
 
 def surprise(down, side, up):
     out = _shift(down, dy=-2)
-    for y in range(HEAD_ROWS, 18):
-        for x in (0, 1, 14, 15):
+    for y in range(HEAD_ROWS - 2, WAIST - 1):
+        for x in ARM_X:
             out[y][x] = 0
-    for y in (13, 14):                                  # arms flung out, palms open
-        for x in (0, 1, 14, 15):
-            out[y][x] = SLEEVE if x in (1, 14) else SKIN
+    for y in (HEAD_ROWS, HEAD_ROWS + 1):                # arms flung out, palms open
+        for x in ARM_X:
+            out[y][x] = SLEEVE if x in (2, 3, 12, 13) else SKIN
     return _outline(out)
 
 
