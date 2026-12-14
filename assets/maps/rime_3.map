@@ -79,103 +79,127 @@ legend:
   H rime_3_8_10
   I rime_3_9_10
   J rime_3_10_10
-  K rime_3_15_10
-  L rime_3_16_10
-  M rime_3_17_10
-  N rime_3_18_10
-  O rime_3_19_10
-  P rime_3_20_10
-  Q rime_3_21_10
-  R rime_3_22_10
-  S rime_3_23_10
-  T rime_3_1_11
-  U rime_3_2_11
-  V rime_3_3_11
-  W rime_3_6_11
-  X rime_3_19_11
-  Y rime_3_20_11
-  Z rime_3_21_11
-  ¡ rime_3_22_11
-  ¢ rime_3_23_11
-  £ rime_3_24_11
-  ¤ rime_3_1_12
-  ¥ rime_3_2_12
-  ¦ rime_3_3_12
-  § rime_3_4_12
-  ¨ rime_3_21_12
-  © rime_3_22_12
-  ª rime_3_23_12
-  « rime_3_24_12
-  ¬ rime_3_1_13
-  ® rime_3_2_13
-  ¯ rime_3_3_13
-  ° rime_3_8_13
-  ± rime_3_17_13
-  ² rime_3_22_13
-  ³ rime_3_23_13
-  ´ rime_3_24_13
-  µ rime_3_1_14
-  ¶ rime_3_2_14
-  · rime_3_8_14
-  ¸ rime_3_17_14
-  ¹ rime_3_23_14
-  º rime_3_24_14
-  » rime_3_1_15
-  ¼ rime_3_24_15
-  ½ rime_3_1_16
-  ¾ rime_3_6_16
-  ¿ rime_3_19_16
-  À rime_3_24_16
-  Á rime_3_1_17
-  Â rime_3_2_17
-  Ã rime_3_6_17
-  Ä rime_3_19_17
-  Å rime_3_23_17
-  Æ rime_3_24_17
-  Ç rime_3_1_18
-  È rime_3_2_18
-  É rime_3_9_18
-  Ê rime_3_16_18
-  Ë rime_3_23_18
-  Ì rime_3_24_18
-  Í rime_3_2_19
-  Î rime_3_3_19
-  Ï rime_3_9_19
-  Ð rime_3_16_19
-  Ñ rime_3_22_19
-  Ò rime_3_23_19
-  Ó rime_3_3_20
-  Ô rime_3_4_20
-  Õ rime_3_5_20
-  Ö rime_3_20_20
-  × rime_3_21_20
-  Ø rime_3_22_20
-  Ù rime_3_4_21
-  Ú rime_3_5_21
-  Û rime_3_6_21
-  Ü rime_3_7_21
-  Ý rime_3_8_21
-  Α rime_3_17_21
-  Β rime_3_18_21
-  Γ rime_3_19_21
-  Δ rime_3_20_21
-  Ε rime_3_21_21
-  Ζ rime_3_6_22
-  Η rime_3_7_22
-  Θ rime_3_8_22
-  Ι rime_3_9_22
-  Κ rime_3_10_22
-  Λ rime_3_11_22
-  Μ rime_3_12_22
-  Ν rime_3_14_22
-  Ξ rime_3_15_22
-  Ο rime_3_16_22
-  Π rime_3_17_22
-  Ρ rime_3_18_22
-  Σ rime_3_19_22
-  Τ rime_3_11_23
-  Υ rime_3_12_23
-  Φ rime_3_14_23
+  K rime_3_ice_L
+  L rime_3_ice_I
+  M rime_3_ice_J
+  N rime_3_ice_K
+  O rime_3_15_10
+  P rime_3_16_10
+  Q rime_3_17_10
+  R rime_3_18_10
+  S rime_3_19_10
+  T rime_3_20_10
+  U rime_3_21_10
+  V rime_3_22_10
+  W rime_3_23_10
+  X rime_3_1_11
+  Y rime_3_2_11
+  Z rime_3_3_11
+  ¡ rime_3_5_11
+  ¢ rime_3_6_11
+  £ rime_3_7_11
+  ¤ rime_3_8_11
+  ¥ rime_3_ice_N
+  ¦ rime_3_ice_O
+  § rime_3_ice_P
+  ¨ rime_3_ice_M
+  © rime_3_19_11
+  ª rime_3_20_11
+  « rime_3_21_11
+  ¬ rime_3_22_11
+  ® rime_3_23_11
+  ¯ rime_3_24_11
+  ° rime_3_1_12
+  ± rime_3_2_12
+  ² rime_3_3_12
+  ³ rime_3_4_12
+  ´ rime_3_5_12
+  µ rime_3_6_12
+  ¶ rime_3_ice_D
+  · rime_3_ice_A
+  ¸ rime_3_ice_B
+  ¹ rime_3_ice_C
+  º rime_3_19_12
+  » rime_3_21_12
+  ¼ rime_3_22_12
+  ½ rime_3_23_12
+  ¾ rime_3_24_12
+  ¿ rime_3_1_13
+  À rime_3_2_13
+  Á rime_3_3_13
+  Â rime_3_ice_E
+  Ã rime_3_ice_F
+  Ä rime_3_ice_G
+  Å rime_3_ice_H
+  Æ rime_3_19_13
+  Ç rime_3_20_13
+  È rime_3_22_13
+  É rime_3_23_13
+  Ê rime_3_24_13
+  Ë rime_3_1_14
+  Ì rime_3_2_14
+  Í rime_3_23_14
+  Î rime_3_24_14
+  Ï rime_3_1_15
+  Ð rime_3_20_15
+  Ñ rime_3_24_15
+  Ò rime_3_1_16
+  Ó rime_3_6_16
+  Ô rime_3_20_16
+  Õ rime_3_21_16
+  Ö rime_3_24_16
+  × rime_3_1_17
+  Ø rime_3_2_17
+  Ù rime_3_6_17
+  Ú rime_3_7_17
+  Û rime_3_14_17
+  Ü rime_3_23_17
+  Ý rime_3_24_17
+  Α rime_3_1_18
+  Β rime_3_2_18
+  Γ rime_3_14_18
+  Δ rime_3_15_18
+  Ε rime_3_23_18
+  Ζ rime_3_24_18
+  Η rime_3_2_19
+  Θ rime_3_3_19
+  Ι rime_3_14_19
+  Κ rime_3_15_19
+  Λ rime_3_16_19
+  Μ rime_3_22_19
+  Ν rime_3_23_19
+  Ξ rime_3_3_20
+  Ο rime_3_4_20
+  Π rime_3_5_20
+  Ρ rime_3_20_20
+  Σ rime_3_21_20
+  Τ rime_3_22_20
+  Υ rime_3_4_21
+  Φ rime_3_5_21
+  Χ rime_3_6_21
+  Ψ rime_3_7_21
+  Ω rime_3_8_21
+  α rime_3_17_21
+  β rime_3_18_21
+  γ rime_3_19_21
+  δ rime_3_20_21
+  ε rime_3_21_21
+  ζ rime_3_6_22
+  η rime_3_7_22
+  θ rime_3_8_22
+  ι rime_3_9_22
+  κ rime_3_10_22
+  λ rime_3_11_22
+  μ rime_3_12_22
+  ν rime_3_14_22
+  ξ rime_3_15_22
+  ο rime_3_16_22
+  π rime_3_17_22
+  ρ rime_3_18_22
+  ς rime_3_19_22
+  σ rime_3_11_23
+  τ rime_3_12_23
+  υ rime_3_14_23
 map:
   ..........................
   ..........................
@@ -187,25 +211,26 @@ map:
   ..+*%&@$?/\|-_~^<>()......
   ..[]{}0123456789abcdef....
   ..ghijklmnopqrstuvwxyzA...
-  ..BCDEFGHIJEDDDKLMNOPQRS..
-  .TUVDEWDDEDEDDEDEEDXYZ¡¢£.
-  .¤¥¦§DDEDDDDDDDDDDDDD¨©ª«.
-  .¬®¯EDDD°EEDDEEED±EDDD²³´.
-  .µ¶EEDDD·DEDDDEDD¸DDEDD¹º.
-  .»DDDEEDDDDEEDEDDEDDDDED¼.
-  .½EEEE¾EDDDDEDDDDDD¿DDDDÀ.
-  .ÁÂDDDÃDEEEEDEDDDDEÄDDDÅÆ.
-  .ÇÈDDDDDDÉEDDDDDÊDDDEDDËÌ.
-  ..ÍÎDEDDDÏEDEDDDÐEEDDDÑÒ..
-  ...ÓÔÕDDDDDDEEDEDEEDÖ×Ø...
-  ....ÙÚÛÜÝDDEDEEDDΑΒΓΔΕ....
-  ......ΖΗΘΙΚΛΜEΝΞΟΠΡΣ......
-  ...........ΤΥEΦ...........
+  ..BCDEFGHIJKLMNOPQRSTUVW..
+  .XYZE¡¢£¤¥¦§¨¥¦§¨¥¦©ª«¬®¯.
+  .°±²³´µ¶·¸¹¶·¸¹¶·¸¹º·»¼½¾.
+  .¿ÀÁÂÃÄÅÂÃÄÅÂÃÄÅÂÃÄÆÇÃÈÉÊ.
+  .ËÌKLMNKLMNKLMNKLMNKLMNÍÎ.
+  .Ï¦§¨¥¦§¨¥¦§¨¥¦§¨¥¦§Ð¥¦§Ñ.
+  .Ò¹¶·¸Ó¶·¸¹¶·¸¹¶·¸¹¶ÔÕ¹¶Ö.
+  .×ØÅÂÃÙÚÂÃÄÅÂÃÛÅÂÃÄÅÂÃÄÜÝ.
+  .ΑΒKLMNKLMNKLMΓΔLMNKLMNΕΖ.
+  ..ΗΘ¨¥¦§¨¥¦§¨¥ΙΚΛ¥¦§¨¥ΜΝ..
+  ...ΞΟΠ¹¶·¸¹¶·¸¹¶·¸¹¶ΡΣΤ...
+  ....ΥΦΧΨΩDDDDEDDEαβγδε....
+  ......ζηθικλμDνξοπρς......
+  ...........στEυ...........
 npcs:
-  13 19 lantern down still r6_shrine
+  9 21 lantern down still r6_shrine
+  3 11 lantern down still r6_shrine
 warps:
-  12 23 rime_2 22 11 down
-  13 23 rime_2 22 11 down
+  12 23 rime_glass 16 11 down
+  13 23 rime_glass 16 11 down
   4 10 rime_top 10 22 up
   5 10 rime_top 11 22 up
 init: r6_f3_init
