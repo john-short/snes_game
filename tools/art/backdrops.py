@@ -26,7 +26,7 @@ import bdscenes_ch7  # noqa: E402,F401  (registers the Chapter 7 scenes)
 
 W, H = 256, 160          # legacy builders draw 256x160; legacy_scene extends them to 224
 FIRST_BANK, LAST_BANK = 0xC0, 0xCF
-BANKS = list(range(0xC0, 0xD0)) + list(range(0xF0, 0xF6))   # $F6 sprite sheets (sprites.py), $F7 portraits (portraits.py); $D0-DF, $E7-EF, $F8-FD tilesets; $E0-E6 Mode 7; $FE-FF enemy pictures
+BANKS = list(range(0xC0, 0xD0)) + list(range(0xF0, 0xF6)) + [0xFC]   # $F6 sprite sheets (sprites.py), $F7 portraits (portraits.py); $D0-DF, $E7-EF, $F8-FD tilesets; $E0-E6 Mode 7; $FE-FF enemy pictures
 ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'skerry', 'rime', 'gale', 'mire',
          'lantern', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals',
              'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf']
@@ -927,8 +927,9 @@ def main():
     for i, n in enumerate(ORDER):
         tail = f' .dl Bd{i}_d' if n in DAWN else ' .db 0, 0, 0'     # dawn record (palette + sky) or none
         L.append(f' .dl Bd{i}_c\n .dw Bd{i}_ce - Bd{i}_c\n .dl Bd{i}_m, Bd{i}_p, Bd{i}_s, Bd{i}_x\n' + tail)
-    bank, used = FIRST_BANK, 20 * len(ORDER)
-    previews = []
+    # first-fit decreasing (towers r1): big backdrops take a bank each and the small ones fill the gaps;
+    # packing in ORDER wasted most of a bank after every small scene and ran out at $F5
+    items, previews = [], []
     for i, n in enumerate(ORDER):
         if only and n not in only:
             continue
@@ -938,28 +939,41 @@ def main():
         para = bdkit.para_table(s)
         dawn = dawn_record(n, cv, s) if n in DAWN else b''
         size = len(cv['tiles']) + 2 * len(cv['map']) + len(cv['pal']) + len(sky) + len(para) + len(dawn)
-        if used + size > 0x8000:
-            if bank == BANKS[-1]:
-                raise SystemExit('backdrops overflow their banks')
-            bank = BANKS[BANKS.index(bank) + 1]
-            L.append(f'.org ${bank:02X}8000')
-            used = 0
-        used += size
-        L.append(f'Bd{i}_c:')
-        L.append(db(cv['tiles']))
-        L.append(f'Bd{i}_ce:')
-        L.append(f'Bd{i}_m:')
-        L.append(db(gfx.words_bytes(cv['map'])))
-        L.append(f'Bd{i}_p:')
-        L.append(db(cv['pal']))
-        L.append(f'Bd{i}_s:')
-        L.append(db(sky))
-        L.append(f'Bd{i}_x:')
-        L.append(db(para))
-        if dawn:
-            L.append(f'Bd{i}_d:')
-            L.append(db(dawn))
+        items.append((size, i, cv, sky, para, dawn))
         previews.append((n, bdkit.render(cv, s), cv['ntiles'], cv['nuniq'], len(cv.get('misfits', []))))
+    free = {bk: 0x8000 for bk in BANKS}
+    free[FIRST_BANK] -= 20 * len(ORDER)                  # the table heads the first bank
+    placed = {bk: [] for bk in BANKS}
+    for it in sorted(items, key=lambda t: -t[0]):
+        bk = next((bk for bk in BANKS if free[bk] >= it[0]), None)
+        if bk is None:
+            raise SystemExit('backdrops overflow their banks')
+        free[bk] -= it[0]
+        placed[bk].append(it)
+    bank = FIRST_BANK
+    for bk in BANKS:
+        if not placed[bk]:
+            continue
+        bank = bk
+        if bk != FIRST_BANK:
+            L.append(f'.org ${bk:02X}8000')
+        for (size, i, cv, sky, para, dawn) in placed[bk]:
+            L.append(f'Bd{i}_c:')
+            L.append(db(cv['tiles']))
+            L.append(f'Bd{i}_ce:')
+            L.append(f'Bd{i}_m:')
+            L.append(db(gfx.words_bytes(cv['map'])))
+            L.append(f'Bd{i}_p:')
+            L.append(db(cv['pal']))
+            L.append(f'Bd{i}_s:')
+            L.append(db(sky))
+            L.append(f'Bd{i}_x:')
+            L.append(db(para))
+            if dawn:
+                L.append(f'Bd{i}_d:')
+                L.append(db(dawn))
+    nfree = sum(1 for bk in BANKS if not placed[bk])
+    print(f'backdrop banks: {len(BANKS) - nfree} of {len(BANKS)} used, {sum(free.values()) // 1024} KB free')
     if not only:
         open(os.path.join(out, 'backdrops.asm'), 'w').write('\n'.join(L) + '\n')
         # scene key colour per backdrop (mean of the picture): battle_party.py

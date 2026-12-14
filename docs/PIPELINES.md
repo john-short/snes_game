@@ -374,6 +374,7 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
 ## Items, arts, shops, characters (tools/data/gamedata.py)
 `CONSUMABLES`, `KEY_ITEMS`, `WEAPONS`, `ARMOUR`, `CHARMS` (names give ids), `ITEM_DESC`, `ARTS` + `ART_DESC`, `CHARACTERS`, `SHOPS`.
 Scripts refer to items, arts, shops and formations by name. The compiler normalises case and spaces.
+Append new items and shops at the end of their lists (ids are positions; saves and `shop` ops use them). Where each shop and gear tier sits, and the drop/heal policy: [ECONOMY.md](ECONOMY.md).
 
 ## A song
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
@@ -415,8 +416,9 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
    char (class, tone from hill shade, one of 4 micro-textures) or a corner transition (two classes, 4-bit
    corner mask, edge bent inside the cell, foam on water, a dark lip on the higher ground, haze by checker);
    `build` keeps every base key and the most used transitions up to 256 chars (rare ones fall back to the
-   majority class's base char) and places them by key, so nothing is averaged. A 12th kit class is the rim
-   haze; char 0 is its tile (M7SEL `$C0` repeats it past the edge). `paint`/`paint_px` are the old painters,
+   majority class's base char) and places them by key, so nothing is averaged. The rim (26 px) is deep
+   sea and char 0 is its commonest tile, so M7SEL `$C0` repeats open sea past the edge; the fog table
+   (COLDATA, from HORIZON) brings deep sea up to `HAZE`, the sky's last line (early-art r2). `paint`/`paint_px` are the old painters,
    kept for reference. KS 136 / YACHT_BACK 256: 1:1 at the yacht (world.asm's camera uses BACK = 256).
 2. Docks: add a row to `DOCKS` (world x, y, map, arrival cell and dir, condition, launch cell). The build
    checks the launch cell is sailable and writes the `w6_sail_<place>` script; a map's landing row is a row of

@@ -117,7 +117,8 @@ def item_table():
         names[i * 16:(i + 1) * 16] = name16(name)
     for i, it in enumerate(G.CONSUMABLES):
         name, price, kind, power, target = it
-        put(1 + i, price, 1, CONS_KIND[kind], power, 0, ITEM_TARGET[target], name)
+        p2 = ELEM[G.DAMAGE_ELEM.get(name, 'none')]          # damage items: element
+        put(1 + i, price, 1, CONS_KIND[kind], power, p2, ITEM_TARGET[target], name)
     for i, n in enumerate(G.KEY_ITEMS):
         put(50 + i, 0, 2, 0, 0, 0, 0, n)
     for i, it in enumerate(G.WEAPONS):

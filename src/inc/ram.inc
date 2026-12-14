@@ -105,8 +105,11 @@ bd_m:          .res 2
 bd_ph:         .res 2
 bd_w:          .res 2
 bd_wsave:      .res 2     ; water_on saved across a battle
+pad_latch:     .res 2     ; buttons newly pressed at any vblank since the last WaitFrame (NMI sets, WaitFrame ORs into pad_pressed)
+pad_lprev:     .res 2     ; JOY1L at the last vblank (for pad_latch)
+pad_buf:       .res 2     ; nonzero: WaitFrame adds pad_latch to pad_pressed (battle Arts/Item lists; elsewhere the old edge test only)
 .endv
-.assert bd_wsave + 2 <= $0100, "engine vars overflow into $0100"
+.assert pad_buf + 2 <= $0100, "engine vars overflow into $0100"
 
 ; OAM shadow (544 bytes)
 .virtual $0200
@@ -182,6 +185,18 @@ oam_size:      .res 2
 oam_x8:        .res 2
 narr_mode:     .res 1     ; 1 = text shown over black after a fadeout (BG3 only lit)
 .endv
+
+; menu text in the variable-width font (core/text.asm MvPrintStr): free bytes of the $01xx page
+mv_on   = $0126            ; nonzero: PrintStr draws in the VWF from the tile pool (menus)
+mv_lcol = $0118            ; line start column
+mv_n    = $011A            ; tiles in this line
+mv_t    = $011C            ; first pool tile of this line
+mv_y    = $011E            ; string index
+mv_c    = $012C            ; cell offset scratch
+mv_k    = $012E            ; loop scratch
+MV_CELL = $7EA000          ; 32x32 bytes: pool tile + 1 shown in each BG3 cell (0 = none); clear of battle FX ($7E8000-$8FFF) and motion ($7E9000-$97FF)
+MV_USED = $7EA400          ; 256 bytes: nonzero = pool tile in use
+MV_FIRST = 1               ; pool: VWF tiles 1-255 (tile 0 never handed out)
 
 ; player options (menu/menu_opts.asm): kept in SRAM at CFG_SRAM, not in the save files
 .virtual $0128
