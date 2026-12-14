@@ -24,6 +24,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `tax`/`tay` with an 8-bit A and 16-bit X copy the hidden B byte too. Clear it first (`lda #0` in A16, or `and #$00FF`).
 - `mvn`/`mvp` operands are `src,dst` in our assembler (the opposite of some other assemblers).
 - Size tracking is static. After a branch that merges paths with different M/X, restate `.a8`/`.a16`.
+  This includes a branch *target* below an `A16`: StTintRegs' `@night` (8-bit) sat after the sepia path's `A16 / rts`,
+  so its `lda #imm` assembled 16-bit and `tint night` crashed into the world map. Put `.a8` at the label.
 
 ## RAM traps
 - Check new `$7E` buffers against everything else there (the ARCHITECTURE RAM table). `BT_BG1MAP` once overlapped the end of `mt_tiles` once maps went to 512 metatiles.
@@ -197,6 +199,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   the emulator at 99% simulated wins. Check an enemy's status arts by hand when the emulator disagrees.
 - balance.py imports enemies.py through `__pycache__`: two edits of the same size within one second read the stale
   copy. Run it with `PYTHONDONTWRITEBYTECODE=1` when sweeping values.
+
+- Ch8 Warden phase 3 (`sing` formation) skips every hero but Mira, so a fallen Mira leaves nobody to act: the script
+  `heal`s before `battle warden_song`. Keep that if you reorder the fight.
+- The epilogue maps `ep_*` are generated copies (tools/maps/ch8_end.py); edit the source map or ch8_end.py, not
+  assets/maps/ep_*.map. Adding maps whose names sort early shifts every map id after them (ids are alphabetical),
+  which is fine for code (symbols) but invalidates saved states and old saves' map ids.
 
 ## Testing traps
 - Enemy names become `ENEMY_*` symbols; datac.py turns anything that isn't a letter, digit or `_` into `_` (`Proctor-General` -> `ENEMY_PROCTOR_GENERAL`).
@@ -591,6 +599,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **A per-map look for a shared kit = a tileset variant.** The Halvard decks are `wreck`, `wreck_tar` and
   `wreck_wet` (ts_wreck.build_wreck(name): deck palette and plank direction differ, everything else is the
   same art), so hull edges and props always sit on the right deck.
+- Painted rooms (ts_tower_mire / ts_tower_gate): the walk mask `paint_*()['walk']` is per pixel, but the game's
+  collision comes from the built metatiles and is coarser at the edges (a ship's rail ring loses a whole cell at the
+  ends). Place warps and triggers by the nav grid (`Nav.grid(map)`, which reads the built tileset), not by the
+  paint mask (Ch7 M2: the stern warp at x31 was solid).
+- A `warp` right after `fadewhite` lands on a black screen: the next map's init must `whitein 1` then `fadein`
+  (c7_mouth_init).
 - A new battle backdrop name goes in three lists: backdrops.ORDER, datac.BACKDROPS (same order, append at the end)
   and an ENCOUNTER_GROUPS entry that names it; the map's `encounters=` picks the group. A fresh scene is ~20 KB, a
   bank each: the backdrop banks (`backdrops.BANKS`) must have a whole free bank, gaps don't help.

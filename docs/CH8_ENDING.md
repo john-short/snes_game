@@ -36,8 +36,9 @@ the Regulator, five field sprites, tools/emu/play_ch8.py. See STATUS.md "Chapter
 review's fixes (project files milestones/ch8-script-review) are in ch8.evt: Osk's well on Arren, the one-winder gear
 puzzle, Hob about forty, the mitten on the chair back, Sallow's plaque, Tamsin's well on the Article Nine seal,
 Pell's "unwound" line, Osk looks for his father at the Varrin plinth, Mira's well solo with its own fight, Hall
-reactions trimmed. Still drafts: the ending, epilogue and credits (drafts/ending.evt, credits.txt); after the
-Warden the game returns to the title for now. Where this doc and ch8.evt differ on the gear puzzle (section 5.2),
+reactions trimmed. M2 built the Warden's three phases with the Sing command, the ending and epilogue
+(assets/scripts/ending.evt, on stage maps ep_* from tools/maps/ch8_end.py), the credits roll
+(assets/scripts/credits.txt -> tools/credits.py -> src/menu/credits.asm) and the clear save. Where this doc and ch8.evt differ on the gear puzzle (section 5.2),
 ch8.evt wins: one winder at the entrance, pawls on islands AB and BC.
 
 ## 1. What Chapter 8 has to pay off
