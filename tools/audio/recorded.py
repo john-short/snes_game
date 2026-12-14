@@ -181,7 +181,7 @@ def played_cents(inst, kind):
     """Pitch error (cents) of the instrument played at its native note: the loop
     for a sustained one (what a held note sounds), the first 0.3 s for a one-shot.
     Matches tools/audio/tuning.py's emulator measurement within a cent."""
-    from pitch import harmonic_pitch
+    from pitch import instrument_pitch
     x = np.asarray(inst.samples, dtype=np.float64) / 32768
     if inst.loop is not None:
         lp = x[inst.loop:]
@@ -193,7 +193,7 @@ def played_cents(inst, kind):
         seg = np.tile(lp, max(2, int(synth.SR * 0.5 / len(lp)) + 1))
     else:
         seg = x[int(0.03 * synth.SR):int(0.33 * synth.SR)]
-    f, _, _ = harmonic_pitch(seg, f_exp, hmax=1 if inst.name in FUNDAMENTAL_ONLY else 8)
+    f, _, _ = instrument_pitch(inst.name, seg, f_exp, hmax=1 if inst.name in FUNDAMENTAL_ONLY else 8)
     return 1200 * math.log2(f / f_exp) if f else 0.0
 
 

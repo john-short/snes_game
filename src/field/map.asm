@@ -332,6 +332,18 @@ MapSet:
 DrawMetatileNow:
  php
  AI16
+ ; mt_buf is queued by address: a second cell in the same frame would overwrite the
+ ; first one's words before NMI copies them (every copied cell came out as the last
+ ; one: the Mire's sawtooth boards). Wait for the frame to go out first.
+ lda frame_count
+ inc a
+ cmp mt_frame
+ bne +
+ jsl WaitFrame
++
+ lda frame_count
+ inc a
+ sta mt_frame
  lda t0
  pha
  lda t1

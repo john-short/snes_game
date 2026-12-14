@@ -535,7 +535,6 @@ script k6_matron
   text "Pell: I have a strongly worded essay on thermodynamics."
   text "Osk: Pell."
   text "Pell: And frost! I have frost. Mostly frost."
-  music boss
   battle cinder_matron
   setflag MATRON_BEATEN
   music sorrow
@@ -824,7 +823,6 @@ script q6_roc
   text "Osk: It's stayed dark long enough."
   text "Mira: The shard's in the nest. I can see the case. It's sitting on the case like an egg."
   text "Pell: It is generating its own weather. That is not something birds should do."
-  music boss
   battle tempest_roc
   setflag ROC_BEATEN
   music sorrow

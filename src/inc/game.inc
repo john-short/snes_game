@@ -48,6 +48,7 @@ actor_cond:    .res NUM_ACTORS*2   ; spawn condition (for re-checking)
 col_buf:       .res 4*64           ; 4 columns of 32 words (bg2 L, bg2 R, bg1 L, bg1 R)
 row_buf:       .res 4*128          ; 4 rows of 64 words (bg2 T, bg2 B, bg1 T, bg1 B)
 mt_buf:        .res 16
+mt_frame:      .res 2              ; frame_count + 1 when mt_buf was last queued (0 = free)
 stream_col:    .res 2              ; pending column (-1 none)
 stream_row:    .res 2
 ; ---- tileset animation (field/anim.asm) ----

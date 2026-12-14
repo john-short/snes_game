@@ -77,13 +77,35 @@ def room_map(room, door_row, encounters='mire', flags='', seed=1):
             raise SystemExit(f'{room}: {need} sunken-board cells but {len(slots)} hidden cells')
         m.reach_open = sorted({tuple(c) for cells in alts.values() for c in cells})
         i = 0
+        copies = {}
         for g, cells in sorted(alts.items()):
-            gen_lines.append(f'script tw_{room}_{g}')
+            copies[g] = []
             for (x, y) in cells:
                 sx, sy = slots[i]
                 i += 1
                 m.set(sx, sy, f'{room}_{g}_{x}_{y}')
-                gen_lines.append(f'  copytile {x} {y} {sx} {sy}')
+                copies[g].append(f'  copytile {x} {y} {sx} {sy}')
+        groups = sorted(g for g in alts if not g.startswith('mix_'))
+        mixes = [g for g in alts if g.startswith('mix_')]
+
+        def tree(k, lit, out, tag):
+            """Copy the shared cells' variant for the lamps lit now (a flag decision tree)."""
+            if k == len(groups):
+                key = 'mix_' + ''.join(lit)
+                out.extend(copies.get(key, []))
+                out.append(f'  goto mx_end')
+                return
+            g = groups[k]
+            out.append(f'  ifnot {lamp_flag(room, g)} -> mx_{tag}n')
+            tree(k + 1, lit + [g], out, tag + 'y')
+            out.append(f'mx_{tag}n:')
+            tree(k + 1, lit, out, tag + 'n')
+        for g in groups:
+            gen_lines.append(f'script tw_{room}_{g}')
+            gen_lines.extend(copies[g])
+            if mixes:
+                tree(0, [], gen_lines, 't')
+                gen_lines.append('mx_end:')
             gen_lines.append('  ret')
             gen_lines.append('')
     # marker posts: the sign lights it, the lantern sprite shows it lit

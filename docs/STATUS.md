@@ -364,6 +364,12 @@ that reviewers should look at. It is a work in progress, not a final report.
   Mire Light's builder.
 
 ## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
+- Art review r1 fixes (Dec 14): the mire_2 sawtooth boards were an engine bug (mt_buf, GOTCHAS); boards two lamps
+  share get a variant per lit set (`mix_*` alts, a flag tree in tw_mire_<n>_<g>); thick fog is a dark green-grey
+  (FOG_C0, ch2 mode 2), thin adds nothing under the banks, thick 3/5 (`FogLift`); still NPCs with a script and
+  chests farther than `FOG_SEE` (72 px) from Mira are not drawn on fog maps (lit marker posts and bog-lights are).
+  Sallow's "every day this month" fixed. Still open: soft lantern edge, x-varied banks, the wall rim in fog, mud
+  wallpaper, the lamp-room lamp (lamp_decal('mire') from the art thread).
 - 5 painted rooms (tools/art/ts_tower_mire.py, five tilesets `mire_out/in/mid/hi/lamp`), maps tools/maps/ch6_mire.py,
   script assets/scripts/ch6_mire.evt (~3,000 words, flags in its header), dock `mire` in m7world DOCKS.
 - The isle: the round tower stump standing in the bog, a causeway to the jetty, Sister Wren waiting, a shrine.
@@ -642,6 +648,12 @@ Fix order steps 1-6 done (re-review requested):
   veil's harp plays the waltz (root, two chord tones), the inn's chords are a music box. Ambience beds from
   tools/audio/ambience.py: surf in the village, wind on the flats and the road (high-clock noise through the
   echo), fire crackle in camp (hi-hat sample at random pitches). Wreck lighter (cello/pad down, bells up).
+- Veil review audio (milestones/veil-review, item 6): the bell is tuned and checked on its nominal partial
+  (pitch.PITCH_PARTIAL; the harmonic fit had pulled it 27 c flat by ear). New songs `siege` (the Veil while
+  L6_SIEGE, from l6_veil_init; `music veil` after the landing party) and `flood` (abbey court, cloister and nave
+  inits while IA_RACE; `music abbey` once safe in the chancel). `music boss` before the Cinder Matron, the Tempest
+  Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`). Still open:
+  after a tower boss the field song resumes for ~0.5 s before the script's `music sorrow`.
 - Ch6 audio review fixes (milestones/ch6-audio-review): the driver's vibrato tested stale flags (`pop a` /
   `mov tmp2,a` / `bpl`: neither sets flags on the SPC700), so every `V` bent only downward and leads sat 17-20 cents
   flat on average (38 of 45 songs). Fixed; tuning.py now plays every sustained instrument with vibrato and gates it.

@@ -14,6 +14,7 @@ MT_WANDER = 1
 MT_PACEH  = 2
 MT_PACEV  = 3
 MT_FACE   = 4
+FOG_SEE   = 72              ; fog maps: still actors farther than this (octagon, px) are not drawn
 MT_CHEST  = 5               ; treasure chest: cond flag = opened (shows 'up' frame)
 
 
@@ -583,6 +584,49 @@ DrawActors:
 ; X = actor*2
 DrawOneActor:
  .ai16
+ ; fog maps (Mire Light): a still NPC or chest out past the lantern's light is lost in
+ ; the fog (OBJ palettes 0-3 skip colour math, so it would float bright over it).
+ ; Moving actors (bog-lights) and the party stay drawn. Art review r1 item 2.
+ cpx #2
+ bcc @seen
+ lda map_flags
+ and #128
+ beq @seen
+ lda actor_mtype,x
+ and #$00FF
+ cmp #MT_CHEST
+ beq @fogtest
+ cmp #MT_STILL
+ bne @seen
+ lda actor_script,x      ; a lit marker post (a still lantern with no script) stays vivid
+ beq @seen
+@fogtest:
+ lda actor_x,x
+ sec
+ sbc actor_x
+ bpl +
+ eor #$FFFF
+ inc a
++
+ sta t0
+ cmp #FOG_SEE
+ bcs @lost
+ lda actor_y,x
+ sec
+ sbc actor_y
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp #FOG_SEE
+ bcs @lost
+ clc
+ adc t0
+ cmp #FOG_SEE * 3 / 2
+ bcc @seen
+@lost:
+ rts
+@seen:
  lda actor_x,x
  sec
  sbc cam_x

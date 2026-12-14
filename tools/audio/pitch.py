@@ -83,3 +83,19 @@ def stray_partial_db(seg, f0, RATE=RATE):
     if not len(hp) or not len(sp):
         return -99.0
     return 10 * math.log10(max(sp.max(), 1e-20) / max(hp.max(), 1e-20))
+
+
+# Bells are heard at their nominal partial, which sits near 2 x the written note
+# (an octave up), not at the series the harmonic fit finds: the fit left the bell
+# 27 cents flat by ear (Veil review: partials 1.205, 1.970, 2.88, 3.94, 5.09).
+PITCH_PARTIAL = {'bell': 2}
+
+
+def instrument_pitch(name, seg, f_exp, width=150, RATE=RATE, hmax=8):
+    """harmonic_pitch, but on the partial the ear tracks for instruments in
+    PITCH_PARTIAL (returned divided back to the written note)."""
+    k = PITCH_PARTIAL.get(name)
+    if k:
+        f, inh, jdb = harmonic_pitch(seg, f_exp * k, width=width, RATE=RATE, hmax=1)
+        return (f / k if f else None), inh, jdb
+    return harmonic_pitch(seg, f_exp, width=width, RATE=RATE, hmax=hmax)

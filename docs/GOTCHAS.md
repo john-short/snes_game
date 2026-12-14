@@ -343,6 +343,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **A map init, NPC or trigger script must end with `end`, never a top-level `ret`.** `ret` with no caller pops
   garbage and runs it (it started a garbled battle on entering the Veil Lantern). `ret` is for scripts that are
   only ever inlined by `call`.
+- **`DrawMetatileNow` (MapSet, script `copytile`) queues `mt_buf` by address.** Two cells in one frame used to
+  both upload the second cell's words (the Mire's sawtooth boards, wrong mirror tiles). It now waits a frame when
+  `mt_buf` is still queued (`mt_frame`), so N copied cells take N frames: keep big swaps behind a fade.
 - **A beam set may hold at most two spans per 2-px row** (HDMA ch3 has two windows). ch6_lantern checks every mirror
   state; three beams crossing one row need a block cell to cut one short.
 - **The map flags byte is full.** Flags 1-128 sit in header byte +5; `storm` 256 and any newer flag go in the high flags byte at +31 (mapc writes `fl >> 8`, map.asm ORs it into the high byte of `map_flags`). Test such flags in 16-bit A (`and #256`); an 8-bit `bpl`/`bit` only sees bits 0-7 (fog 128 uses that).
@@ -377,3 +380,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Mode 7 M7SEL `$C0` also fills the sky.** The lines above the world map's horizon point off the plane too, so a
   plain `$C0` paints character 0 over the sky gradient. world.asm switches M7SEL per line (HDMA ch6): `$80` above
   `WORLD_HORIZON`, `$C0` below. m7world.py swaps the rim's commonest tile into character 0.
+- A bell is heard at its nominal partial (about 2 x the written note), not at the series a harmonic fit finds: the
+  closed-loop retune tuned the bell 27 c flat by ear. pitch.instrument_pitch measures PITCH_PARTIAL instruments on
+  that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
+- A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
+  formation's song a frame or so later.
+
