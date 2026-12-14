@@ -289,9 +289,16 @@ try:
     def ready():                            # what a careful player wants before a long walk
         return not low(75) and d.r16('chars', 10) >= 10
     hub_heal()
-    while not go(40, 4, careful=True):
-        hub_heal()
-    n.talk('up', 1, 50); n.finish()
+    for _ in range(4):                      # the sluice wheel (a fight on the way can eat the talk)
+        while not go(40, 4, careful=True):
+            hub_heal()
+        d.tap('up', hold=6, after=30)       # turn to the wheel: a 1-frame tap doesn't turn a standing player
+        if d.r8('spc_song') in FIGHT_SONGS:  # (pushing at the wall can start a fight)
+            battle()
+            continue
+        n.talk('up', 1, 50); n.finish()
+        if d.r8('flags', S['F_DRAINED'] // 8) & (1 << (S['F_DRAINED'] % 8)):
+            break
     if not ready():
         hub_heal()
     while not go(30, 20, careful=True):
