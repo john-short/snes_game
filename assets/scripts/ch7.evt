@@ -2,8 +2,9 @@
 # drained deep, the Drowned Stair, the causeway, the sluice halls).
 # Maps: tools/maps/ch7.py; rooms painted by tools/art/ts_tower_gate.py.
 #
-# Day ledger: the morning after the Rime Light (all five towers lit, CH6_END).
-# In the night the tide surged in over the flats as far as the harbour wall,
+# Day ledger: day 42, the first morning home (the Rime Light burned on night 40;
+# the Gristle ran south all night 40 and day 41; all five towers lit, CH6_END).
+# In the night (night 41) the tide surged in over the flats as far as the harbour wall,
 # then went out again, further than it has ever gone: the Gate's basin under
 # Brindle has drained, and the Meridian has gone down the deep channel into it.
 #
@@ -31,7 +32,8 @@ script c7_home
   text "In the night the tide came back. It came in over the flats in one long breath, all the way to the harbour wall, and the boats lifted on their mud and knocked together like bells."
   text "Then it went out again. Further than it has ever gone."
   text "Rhee: Durrow's boys were up on the headland at dawn. They say there's a hole in the sea where the deep channel was. They say the Meridian's gone down into it, stern lights and all."
-  text "Hob: Not a hole. A basin. My grandmother called it the Gate. She said Brindle was built on its lid."
+  text "Hob: Not a hole. A basin. My mother called it the Gate. She said Brindle was built on its lid."
+  text "Mira: The drowning hole. Corin said the Admiralty poured lead into it, a hundred years ago."
   text "Pell: That's not the kind of thing you say to children."
   text "Hob: It was the kind of thing she said. ...The cave under the light goes down further than the den, Mira. There's a crack in the floor where the old king slept. It was always full of black water. I'd look now."
   text "Mira: You're not coming."
@@ -78,10 +80,10 @@ done:
   end
 
 script c7_shrine
-  text "A keepers' lamp on an iron hook, set into the rock by someone who came this far once and meant to come back. The oil in it is fresh."
+  text "A keepers' lamp on an iron hook, set into the rock by someone who came this far once and meant to come back. The oil in it is old, and still good."
   heal
   sfx heal
-  text "Mira: Somebody's been keeping it. ...Father."
+  text "Mira: Somebody kept it, once. ...Father. All those mornings he said he was going down to check the cave."
   ask "Record your journey?"
   choice -> no
   save
@@ -134,7 +136,7 @@ script c7_marine
   text "Marine: The Admiral. At muster, last night. He said: when Hale comes, let her pass. Anyone who can't do that goes below and stays there."
   text "Marine: Half of us went below. Half of those came out again after dark, and they didn't come out right. Wet through. Quiet. Walking on the bottom."
   text "Pell: The drowned ones. On the stair."
-  text "Marine: I was on watch with two of them. Mattock and Lisle. I'd know their coats anywhere."
+  text "Marine: I was on watch with two of them. Mattock and Varley. I'd know their coats anywhere."
   ask "Tell him to go home?"
   choice -> stay
   text "Tamsin: Go up the stair, sailor. Follow the lamps. Brindle's at the top, and there's a woman there who makes broth whether you want it or not."
