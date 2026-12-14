@@ -299,12 +299,70 @@ def admiral_corvane():
     return p.finish(), pal
 
 
+# ===========================================================================
+# The Meridian's deck (Ch7 M2): the loyal marines
+# ===========================================================================
+def deck_captain():
+    """The Meridian's marine captain, loyal to the ship: painted_ch5's marine
+    captain, coat salt-faded after the drained-sea nights and sash darkened
+    with spray, so he is not the fort's officer (who shares the drawing)."""
+    from painted_ch5 import marine_captain
+    c, pal = marine_captain()
+    pal = list(pal)
+    for i, h in {2: '#141a2a', 3: '#20304a', 4: '#30486a', 5: '#46628a', 6: '#6a88aa',
+                 8: '#c06a50', 13: '#6a2028'}.items():
+        pal[i] = (int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16))
+    return c, pal
+
+
+def signal_bosun():
+    """A signal bosun: a broad, short sailor in a tarred jacket and striped
+    shirt, knitted cap, a bosun's call on a lanyard at his lips, a furled
+    signal flag on its staff swung like a club. Hero proportions (~46 px)."""
+    pal = _pal([INK,
+                '#181820', '#262838', '#363c50', '#4a5470',              # 2-5 tarred jacket
+                '#e8e0d0', '#283878',                                  # 6-7 shirt stripes (white, navy)
+                '#a06848', '#d09870', '#f0c8a0',                       # 8-10 skin
+                '#8a2a2a', '#c84a3a',                                  # 11-12 knitted cap, flag red
+                '#e0b040', '#f0d890',                                  # 13-14 brass call, flag yellow
+                '#604028'])                                            # 15 staff wood
+    C = [2, 3, 4, 5]
+    S = [8, 9, 10]
+    p = Paint(50, 50, [C, S])
+    # legs: wide-planted, canvas trousers, bare feet
+    p.tube([(18, 32), (15, 41), (13, 46)], 3.8, 3.2, [3, 4, 5])
+    p.tube([(26, 32), (29, 41), (31, 46)], 4.0, 3.4, [3, 4, 5])
+    p.blob(12, 47, 3.4, 1.6, S); p.blob(32, 47, 3.6, 1.6, S)
+    # body: broad, jacket open over a striped shirt
+    p.blob(22, 24, 9.5, 10, C, rim=5)
+    p.poly([(19, 16), (25, 16), (26, 32), (18, 32)], lambda x, y: 6 if y % 3 else 7)
+    p.line(14, 31, 30, 31, 1)                                       # belt
+    # head: weathered, side-whiskers, knitted cap
+    p.blob(23, 9, 5.2, 5.4, S, rim=8)
+    p.set(25, 8, 1); p.line(24, 7, 26, 7, 2)                        # eye, brow
+    p.line(19, 9, 19, 13, 2); p.set(20, 13, 2)                      # side-whiskers
+    p.blob(22, 4, 5.6, 3, [11, 11, 12]); p.set(21, 2, 12); p.line(17, 6, 27, 6, 11)
+    # far arm up to the bosun's call at his lips (lanyard down to the chest)
+    p.tube([(16, 17), (19, 20), (25, 15)], 2.8, 2.4, C)
+    p.blob(26, 13, 1.8, 1.6, S)
+    p.line(27, 11, 30, 11, 13); p.set(31, 10, 14); p.set(30, 12, 13)
+    p.line(25, 14, 22, 20, 14)
+    # near arm: the furled flag staff swung over the shoulder toward the party
+    p.tube([(29, 18), (34, 21), (36, 16)], 3.2, 2.8, C, rim=5)
+    p.blob(36, 15, 2.0, 1.8, S)
+    p.line(33, 22, 46, 4, 15); p.line(34, 22, 47, 5, 1)
+    p.poly([(40, 8), (47, 2), (48, 7), (43, 13)], lambda x, y: 12 if (x + y) % 6 < 3 else 14)
+    return p.finish(), pal
+
+
 PAINTED_CH7B = {
     'angler:abyss': abyss_angler,
     'crab:abyss': trench_crab,
     'eel:abyss': deep_eel,
     'soldier:drowned': drowned_marine,
     'admiral_boss:navy': admiral_corvane,
+    'captain:marine': deck_captain,
+    'sailor:bosun': signal_bosun,
 }
 
 
