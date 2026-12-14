@@ -63,17 +63,6 @@ PALETTES = [
     chars.palette('#e4b494', '#3a2a20', '#2a3466', '#d8d4c8', '#26242e', boots='#121016'),
     # 21 the fort's watch hounds: black coat, grey muzzle, red collar with a brass tag, amber eyes
     chars.palette('#5a5650', '#2a2830', '#a02a20', '#2a2830', '#d8b048', boots='#0c0a0e', eyes='#e8a020'),
-<<<<<<< HEAD
-    # --- Chapter 8: the Deep Clock (docs/CH8_ENDING.md) ---
-    # 22 Orla, the first keeper, as the memories show her: pale gold, a coat of a cut nobody wears now
-    chars.palette('#f8e4c4', '#f0d488', '#e0cc94', '#8c7448', '#fff8e0', boots='#6c5438', eyes='#4c3c2c'),
-    # 23 Clockwrights: hooded brown robes; the memory keeps no faces (skin and eyes one shadow)
-    chars.palette('#4c3828', '#2c2018', '#5c4430', '#3a2a1e', '#c09048', boots='#1c140e', eyes='#4c3828'),
-    # 24 Hollow Keepers: an old long keeper's coat, empty; a thin grey light where the face was
-    chars.palette('#b4c0cc', '#3c4250', '#34405c', '#262c3c', '#8c98a8', boots='#181c24', eyes='#d8e0e8'),
-    # 25 Liss Tolle: Mira's auburn, the Rime Light's navy keeper's coat, a tin pin
-    chars.palette('#f4cca4', '#a8442c', '#28406c', '#3a3a44', '#c8ccd4', boots='#2a1c18'),
-=======
     # 22 Hask Varrin, brown: tawny muzzle, brown fur, a moss-green knit jumper, brown cord trousers
     chars.palette('#e0c8a8', '#8a5a34', '#5a7a3a', '#5a4434', '#c8a060', boots='#2a1c14', eyes='#e8b030'),
     # 23 Hask Varrin, silver: white muzzle, silver fur, a rust-red wool smock, slate trousers
@@ -82,7 +71,15 @@ PALETTES = [
     chars.palette('#a8a098', '#3a3640', '#2a6a8a', '#22222a', '#e8d070', boots='#141418', eyes='#e8c040'),
     # 25 Hask elders: grey muzzle, grizzled grey-brown fur, a heather-plum robe, bone beads
     chars.palette('#d8d0c4', '#8a8074', '#6a3a5a', '#4a3040', '#e8e0c8', boots='#2a2024', eyes='#d8a030'),
->>>>>>> 205a4e1c2bb47136d3f48159688b53e7ca0eb965
+    # --- Chapter 8: the Deep Clock (docs/CH8_ENDING.md) ---
+    # 26 Orla, the first keeper, as the memories show her: pale gold, a coat of a cut nobody wears now
+    chars.palette('#f8e4c4', '#f0d488', '#e0cc94', '#8c7448', '#fff8e0', boots='#6c5438', eyes='#4c3c2c'),
+    # 27 Clockwrights: hooded brown robes; the memory keeps no faces (skin and eyes one shadow)
+    chars.palette('#4c3828', '#2c2018', '#5c4430', '#3a2a1e', '#c09048', boots='#1c140e', eyes='#4c3828'),
+    # 28 Hollow Keepers: an old long keeper's coat, empty; a thin grey light where the face was
+    chars.palette('#b4c0cc', '#3c4250', '#34405c', '#262c3c', '#8c98a8', boots='#181c24', eyes='#d8e0e8'),
+    # 29 Liss Tolle: Mira's auburn, the Rime Light's navy keeper's coat, a tin pin
+    chars.palette('#f4cca4', '#a8442c', '#28406c', '#3a3a44', '#c8ccd4', boots='#2a1c18'),
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -118,22 +115,17 @@ SHEETS = [
     ('marine', 20, dict(hair='cap', extras=('buttons',))),            # Admiralty marine (Ch5 field)
     ('hound', 21, dict(hair='short')),                                 # a fort watch hound (hound_frames)
     ('vash', 10, dict(hair='bald', body='broad', extras=('beard', 'coat', 'epaulettes'))),   # Commodore Vash (Ch5)
-<<<<<<< HEAD
-    ('varrin', 1, dict(hair='short', head='wolf')),                                   # Hask townsfolk (Ch6)
-    ('varrin_elder', 1, dict(hair='short', body='stooped', head='wolf', extras=('cane',))),   # Hask elders (Ch6)
-    # Chapter 8: the Deep Clock
-    ('orla', 22, dict(hair='long', extras=('coat',))),                 # the first keeper (Hall memories)
-    ('robed', 23, dict(hair='hood', dress=True)),                      # the Clockwrights (memory)
-    ('hollow', 24, dict(hair='hood', extras=('coat',))),               # a Hollow Keeper: an empty coat
-    ('liss', 25, dict(hair='long', extras=('coat', 'buttons'))),       # Liss Tolle (the Rime memory)
-=======
     # Hask townsfolk (Ch6): 'grey and brown and silver', slimmer than Osk and not in his oilskin (sprite review r1)
     ('varrin', 22, dict(hair='short', head='wolf', extras=('apron',))),                # brown: the fisher
     ('varrin_elder', 25, dict(hair='short', dress=True, body='stooped', head='wolf', extras=('cane',))),   # Hask elders (Ch6)
     ('varrin_silver', 23, dict(hair='short', head='wolf', extras=('shawl',))),        # silver: the netmender
     ('varrin_dark', 24, dict(hair='short', head='wolf', extras=('buttons',))),        # dark: the diver
     ('varrin_elder2', 22, dict(hair='short', dress=True, body='stooped', head='wolf', extras=('shawl', 'cane'))),   # brown elder
->>>>>>> 205a4e1c2bb47136d3f48159688b53e7ca0eb965
+    # Chapter 8: the Deep Clock
+    ('orla', 26, dict(hair='long', extras=('coat',))),                 # the first keeper (Hall memories)
+    ('robed', 27, dict(hair='hood', dress=True)),                      # the Clockwrights (memory)
+    ('hollow', 28, dict(hair='hood', extras=('coat',))),               # a Hollow Keeper: an empty coat
+    ('liss', 29, dict(hair='long', extras=('coat', 'buttons'))),       # Liss Tolle (the Rime memory)
 ]
 
 FRAMES_PER_SHEET = 9

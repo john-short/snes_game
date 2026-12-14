@@ -61,12 +61,9 @@ TILESETS = [
 ] + [(nm, (lambda out, nm=nm: ts_tower_mire.build_mire(nm, out))) for nm in ts_tower_mire.ROOM_SETS
 ] + [(nm, (lambda out, nm=nm: ts_tower_lantern.build_lantern(nm, out))) for nm in ts_tower_lantern.ROOM_SETS
 ] + [(nm, (lambda out, nm=nm: ts_tower_rime.build_rime(nm, out))) for nm in ts_tower_rime.ROOM_SETS
-<<<<<<< HEAD
+] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS
 # Chapter 8: the Deep Clock (ts_clock.ROOM_SETS)
 ] + [(nm, (lambda out, nm=nm: ts_clock.build_clock(nm, out))) for nm in ts_clock.ROOM_SETS]
-=======
-] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS]
->>>>>>> 205a4e1c2bb47136d3f48159688b53e7ca0eb965
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))

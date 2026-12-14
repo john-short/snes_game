@@ -367,7 +367,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - **Encounters** (enemies.py): Ch8 block re-levelled to L41-45 (Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper
   42; Light Eater 43; xp 0.55), the Regulator (L43 boss, `engine_boss:governor`, weak storm, song tower_boss), the
   Warden L45 (HP x6, first pass). Groups `clock` (+clock6), `clock_solo`, `clock_quiet`.
-- **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 22-25), bob (a prop).
+- **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 26-29), bob (a prop).
 - Test: tools/emu/play_ch8.py (standalone until Chapter 7's way down exists: New Game, the party set to L41 with
   tier-6 gear, warp to the escapement; reads collision live from WRAM so copytiled doors and spokes are seen).
 - Open: needs Chapter 7's LZSS tile packing to fit (the seven tilesets are ~75 KB); the warp from gate_mouth (Ch7 M2);
