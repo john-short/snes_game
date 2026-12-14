@@ -213,8 +213,18 @@ ENEMIES = [
     E('Drowned Marine', 39, 'soldier:drowned', (1.15, 0.95, 1.0, 1.0, 1.1, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
     E('Deep Eel',     40, 'eel:abyss',    (1.15, 1.0, 1.0, 0.8, 1.0, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
     E('Caustic Ray',  39, 'ray:caustic',  (1.0, 0.95, 0.9, 1.1, 1.2, 1.3), weak='frost dark', resist='water light', ai=[(3, 'attack'), (1, 'Glare')], drop=('Tide Draught', 20)),
-    E('Admiral Corvane', 33, 'admiral_boss:navy', (11.0, 1.3, 1.3, 1.3, 1.3, 1.2), boss=True, xp=6, gold=6,
-      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Corvane Arms', 256)),
+    # the Meridian's loyal crew (gun deck, encounter group 'meridian')
+    E('Deck Captain', 39, 'captain:marine', (1.3, 1.05, 1.1, 1.0, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Deep Tonic', 30), xp=0.9),
+    E('Meridian Bosun', 38, 'sailor:bosun', (1.15, 1.0, 1.0, 1.0, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare')], drop=('Oil Cask', 40), xp=0.9),
+    E('Meridian Marine', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Tide Draught', 20), xp=0.9),
+    # boss 1: the Meridian's starboard battery, run out at the gangway (three guns, a gun captain behind them)
+    E('Long Gun',     40, 'sledgegun:iron', (1.3, 1.05, 1.4, 1.0, 1.0, 0.6), weak='storm water', boss=True, xp=1.2, gold=1.5,
+      ai=[(2, 'attack'), (1, 'Cannon')], drop=('Keeper Ring', 256)),
+    E('Gun Captain',  40, 'captain:marine', (1.6, 1.1, 1.1, 1.0, 1.0, 1.0), weak='storm', boss=True, xp=1.5, gold=1.5,
+      ai=[(2, 'attack'), (1, 'Command'), (1, 'Rally Cry')], drop=('Deep Tonic', 256)),
+    # boss 2: the duel on the quarterdeck (the Corvane Arms come from the scene after it)
+    E('Admiral Corvane', 41, 'admiral_boss:navy', (2.6, 1.0, 1.15, 1.1, 1.15, 1.2), boss=True, xp=6, gold=6,
+      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Tidewarden', 256)),
 
     # ---- chapter 8: the Deep Clock (lv 41-45; docs/CH8_ENDING.md 8). The party arrives ~L41 ----
     E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40), xp=0.55),
@@ -408,7 +418,11 @@ FORMATIONS = [
     F('gate4', ['Abyss Angler', 'Trench Crab']),
     F('gate5', ['Caustic Ray', 'Caustic Ray']),
     F('gate6', ['Caustic Ray', 'Trench Crab']),
-    F('corvane', ['Admiral Corvane'], boss=True),
+    F('meridian1', ['Meridian Marine', 'Deck Captain', 'Meridian Marine']),
+    F('meridian2', ['Meridian Bosun', 'Meridian Marine']),
+    F('meridian3', ['Deck Captain', 'Meridian Bosun']),
+    F('meridian_guns', ['Long Gun', 'Gun Captain', 'Long Gun'], boss=True, song='meridian_guns'),
+    F('corvane', ['Admiral Corvane'], boss=True, song='corvane_duel'),
     F('clock1', ['Gear Sentinel', 'Clock Wisp']),
     F('clock2', ['Clock Wisp', 'Clock Wisp']),
     F('clock3', ['Pendulum', 'Pendulum']),
@@ -466,6 +480,7 @@ ENCOUNTER_GROUPS = {
     'gate':      ('seabed', ['gate1', 'gate5', 'gate2', 'gate6', 'gate3', 'gate4', 'gate5']),   # Ch7: the Seabed Gate
     'gate_cave': ('cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
     'gate_quiet': ('seabed', []),
+    'meridian':  ('seabed', ['meridian1', 'meridian2', 'meridian3', 'meridian2']),   # the Meridian's gun deck (loyal crew)
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),
     'clock_solo': ('clock', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone
     'clock_quiet': ('clock', []),               # Hall, wells, crown, heart: scripted fights only

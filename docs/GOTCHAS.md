@@ -568,3 +568,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- Painted rooms (ts_tower_mire / ts_tower_gate): the walk mask `paint_*()['walk']` is per pixel, but the game's
+  collision comes from the built metatiles and is coarser at the edges (a ship's rail ring loses a whole cell at the
+  ends). Place warps and triggers by the nav grid (`Nav.grid(map)`, which reads the built tileset), not by the
+  paint mask (Ch7 M2: the stern warp at x31 was solid).
+- A `warp` right after `fadewhite` lands on a black screen: the next map's init must `whitein 1` then `fadein`
+  (c7_mouth_init).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chapter 7 maps: the Seabed Gate (milestone 1: the way down to the Meridian).
+"""Chapter 7 maps: the Seabed Gate (the way down, the Meridian, the Gate's mouth).
 
 Run: python3 tools/maps/ch7.py   (build.py runs it after ch6_lantern.py; writes
 assets/maps/gull_4.map, gate_*.map and build/scripts/gen_ch7.evt)
@@ -135,6 +135,7 @@ def gate():
     for x in (17, 18):
         m.warp(x, 33 + PAD, 'gate_causeway', 8 + (x - 17), 10, 'down')
         m.trigger(x, 11 + PAD, 'c7_way_on')
+        m.warp(x, 10 + PAD, 'gate_meridian_1', 16 + (x - 17), 21, 'up')   # the gangway out to the gun deck
     data = json.load(open(ROOMS_JSON))
     for k, (lx, ly) in sorted(data['gate_sluice:levers'].items()):
         m.sign(lx, ly + PAD, f'c7_lever_{k}')
@@ -144,8 +145,46 @@ def gate():
     m.write()
 
 
+def meridian():
+    # ---- the Meridian's gun deck: the loyal crew; the starboard battery at the stern ladder ----
+    m = room_map('gate_meridian_1', 8, encounters='meridian', music='SONG_MERIDIAN', title='The Meridian')
+    for x in (15, 16, 17, 18):
+        m.warp(x, 23, 'gate_sluice', 17 + (x > 16), 15, 'down')
+    for y in (13, 14, 15):
+        m.trigger(29, y, 'c7_guns')                 # the battery, across the stern ladder's foot
+        m.warp(30, y, 'gate_meridian_top', 4, 15, 'right')
+    m.npc(7, 16, 'lantern', 'down', 'still', 'c7_shrine')                       # actor 1
+    m.npc(10, 19, 'marine', 'up', 'still', 'c7_m_down', 'unless G7_DECK')      # 2, 3: the marines who lay down arms
+    m.npc(23, 18, 'marine', 'left', 'still', 'c7_m_down', 'unless G7_DECK')
+    m.npc(20, 13, 'officer', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 4: Lieutenant Brask
+    m.init = 'c7_deck_init'
+    m.write()
+
+    # ---- the quarterdeck: the great lamp; Corvane ----
+    m = room_map('gate_meridian_top', 8, encounters='gate_quiet', music='SONG_MERIDIAN', title='The Meridian')
+    for y in (14, 15):
+        m.warp(3, y, 'gate_meridian_1', 28, 15, 'left')
+    for x in (14, 15, 16):
+        m.trigger(x, 14, 'c7_duel')                 # the lamp's foot
+    m.npc(15, 16, 'corvane', 'down', 'still', 'c7_corvane', 'unless C7_DUEL')
+    m.init = 'c7_qd_init'
+    m.write()
+
+    # ---- the Gate's mouth: the camp, and the way down ----
+    m = room_map('gate_mouth', 8, encounters='gate_quiet', music='SONG_CAMP', title="The Gate's Mouth")
+    for x in (12, 13):
+        m.warp(x, 8, 'clock_escapement', 3, 12, 'down')
+    for x in (11, 12, 13, 14):
+        m.warp(x, 29, 'gate_meridian_top', 15, 19, 'up')
+    m.npc(16, 21, 'lantern', 'down', 'still', 'c7_shrine')
+    m.npc(8, 24, 'sailor', 'right', 'still', 'c7_sutler')
+    m.init = 'c7_mouth_init'
+    m.write()
+
+
 def main():
     gate()
+    meridian()
     os.makedirs(os.path.dirname(GEN), exist_ok=True)
     open(GEN, 'w').write('\n'.join(gen_lines) + '\n')
 
