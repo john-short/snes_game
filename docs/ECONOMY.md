@@ -46,7 +46,7 @@ STATUS.md ("Economy fix pass").
 | `gallow` | Gallow shop, Ch2 | Padded Vest, Gull Feather, Anchor Pin, Oilskin (no Harpoon: three chests hold it) |
 | `abbey` | Tidewife trader, Ch3 | tier 3: Reef Sabre, Whaler Spear, Scale Jerkin |
 | `veil`, `veil_arms` | Veil, Ch4 | tier 4: Leviathan Tine, Coral Mail. No Keeper Blade / Prism Staff: the Archive's chests give both |
-| `kestrel` | Tamsin's sea chest, fort barracks (sign 29,9; after TAMSIN_JOINED), Ch5 | Deep Tonic, Tide Draught, Storm Jar, salts |
+| `kestrel` | Tamsin's sea chest, fort barracks (sign 28,8, from the east; after TAMSIN_JOINED), Ch5 | Deep Tonic, Tide Draught, Storm Jar, salts |
 | `hask` | the Hask smith (net-house sign 33,22), Ch6 from the start | tier 5 weapons, Deep Tonic, Sea Salve |
 | `veil_late` | Veil outfitter after IA_DONE, Ch6 tier 2 | tier 5 armour, Gale Charm, Steady Hand |
 | `gate_camp` | Ch7 gate camp sutler (the main builder places the NPC) | tier 6 gear, Starwater |

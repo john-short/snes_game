@@ -95,7 +95,7 @@ def hask():
     m = room_map('hask', music='SONG_VARRIN', title='Hask')
     sail_row(m, 14, 22, 35, 'w6_sail_hask')
     for (x, y, s) in ((6, 10, 'h6_door'), (18, 9, 'h6_door_net'), (30, 10, 'h6_door'), (38, 12, 'h6_door_smoke'),
-                      (6, 21, 'h6_door'), (33, 22, 'h6_door_net')):
+                      (6, 21, 'h6_door'), (33, 22, 'h6_smith')):
         m.sign(x, y, s)
     for x in (19, 20):
         m.sign(x, 20, 'h6_roundhouse')
