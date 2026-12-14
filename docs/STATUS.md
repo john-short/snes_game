@@ -287,8 +287,8 @@ that reviewers should look at. It is a work in progress, not a final report.
   Floors furnished (Ch6 art review P2 4-5, Dec 14): basalt flag floors, fire coral, slag heaps, pipe runs to the
   valves, steam vents, crusted lava with floes, real carved treads on skerry_3; the lamp room holds the coral-wrapped
   lens (`great_lamp('coral')`), Gale's lamp room the clear Fresnel lens; the reed lamp for the Mire is in ts_tower
-  for the main thread to place. skerry_top got its own tileset `skerry_lamp` (bank $FE, taken from the script
-  spill). Tiles: skerry_in 734, skerry_mid 846, skerry_hi 651, skerry_lamp 625, gale_top 621 of 1024.
+  for the main thread to place. skerry_top got its own tileset `skerry_lamp` (first-fit
+  bank packing found it room). Tiles: skerry_in 734, skerry_mid 846, skerry_hi 651, skerry_lamp 625, gale_top 621 of 1024.
   Bombard is now a painted sledge-mounted swivel gun (`sledgegun:iron`, painted_ch6.bombard), not the Gun Drone.
   World-map edge (review P1 3): off the plane now repeats the rim's haze tile below the horizon (HDMA ch6
   M7SEL). Gale departures still launch facing east: facing south or west costs the turn, and the bot then loses
