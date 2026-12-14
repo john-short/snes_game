@@ -586,3 +586,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- A new battle backdrop name goes in three lists: backdrops.ORDER, datac.BACKDROPS (same order, append at the end)
+  and an ENCOUNTER_GROUPS entry that names it; the map's `encounters=` picks the group. A fresh scene is ~20 KB, a
+  bank each: the backdrop banks (`backdrops.BANKS`) must have a whole free bank, gaps don't help.
