@@ -27,6 +27,7 @@ EmOn:
  bne @no
  stz em_t
  stz em_buf
+ stz em_ok               ; the first EmBuild always writes a table
  A8
  lda #$03                ; mode 3: BG1HOFS x2, BG1VOFS x2
  sta $4330
@@ -204,6 +205,52 @@ EmBuild:
  beq +
  jmp @slot
 +
+ ; ---- skip the rebuild when nothing moved: a hash of every band, offset and
+ ; threshold plus the BG1 scroll; equal to last frame's (and no FX wave
+ ; running) -> last frame's table still stands (most frames: breathing steps
+ ; every 16 frames, the bob every 8). Saves the segment walk.
+ lda fx_wvn
+ ora fx_wva
+ ora fx_snkn
+ ora fx_snk
+ bne @build
+ lda bg1_hofs
+ eor bg1_vofs
+ sta em_s2
+ ldy #SLOT_ENEMY*2
+@hash:
+ lda em_s2
+ asl a
+ adc #0                  ; rotate left 1 (carry from the asl)
+ eor em_y0,y
+ eor em_y1,y
+ clc
+ adc em_hv,y
+ eor em_fv,y
+ clc
+ adc em_th1,y
+ eor em_th2,y
+ sta em_s2
+ iny
+ iny
+ cpy #NB*2
+ bne @hash
+ lda em_ok
+ beq +
+ lda em_s2
+ cmp em_sig
+ bne +
+ ply
+ plx
+ pla
+ plp
+ rtl
++
+ lda em_s2
+ sta em_sig
+ lda #1
+ sta em_ok
+@build:
  ; ---- the table: one run per segment of lines with equal (HOFS, VOFS), found
  ; from the band edges and breathing thresholds (not line by line: that cost
  ; half a frame and made battles run at 30 fps)
