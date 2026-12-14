@@ -1,19 +1,33 @@
 #!/usr/bin/env python3
-"""Battle sprites for the four playable characters (32x32, facing left).
+"""Battle sprites for the four playable characters, painted (style review r1, S1).
 
-Each figure is a small puppet: the field sprite's side-view head and hair on
-top of a taller body whose arms and legs are drawn as outlined limb segments
-between joint points, so every pose is just a list of joints. Weapons follow
-the front forearm. Uses the same palette slots as the field sheets
-(see chars.py), so a member keeps its field palette in battle.
+Each hero is a painted figure about 38 px tall (3 heads) in a 48x48 frame,
+facing left toward the enemies, drawn with the same rules as the painted
+enemies (docs/ART_STYLE.md): lit volumes in 3-tone hue-shifted ramps, light
+from the upper left, a reflected rim lower right, and a selective outline
+(ink on shadow edges, the material's darkest tone on lit edges).
+
+Every pose is a skeleton (pelvis, neck, head and its tilt, elbows and hands,
+knees and feet). The body parts are painted along it with painted_ch1.Paint,
+so the lying KO pose is just a skeleton laid on the ground. Heroes have their
+own 15-colour battle palettes (BATTLE_PAL, not the field sheet palettes);
+the same index layout in all four, so PAL_HURT works for every hero:
+  1 ink | 2-4 skin (Osk: muzzle and chest) | 5-7 hair (Osk: fur) |
+  8-10 coat | 11-12 trousers | 13-14 accent | 15 highlight / steel
 
 Poses (frame index = b_pose):
   0 idle  1 ready  2 wind-up  3 strike  4 cast  5 hurt  6 KO  7 victory
-  8 guard 9 weak (kneeling, low HP)
+  8 guard 9 weak (kneeling, low HP)  10 idle breath (BtMemberPose alternates
+  it with 0 every 32 frames)
 
-Output: build/gfx/battle_party.chr (4 chars x 10 frames x 512 bytes; each
-frame is 4 rows of 4 tiles, row-major), build/gfx/battle_party.asm,
-build/battle_party_preview.png
+Scene light: tint_palettes() blends the hero palettes toward each backdrop's
+key colour (bt_backdrop's BattleBgTint table, built by backdrops.py) -- the
+blend is done at build time, one set of 4 palettes per backdrop.
+
+Output: build/gfx/battle_party_<hero>.chr (11 frames x 1152 bytes; a frame is
+6 rows of 6 tiles, row-major; Mira and Osk in bank $A5 with the tint table and
+menu busts, Pell and Tamsin in $AB), build/gfx/battle_party.asm,
+build/gfx/battle_party.pal, build/battle_party_preview.png
 """
 import math
 import os
@@ -23,305 +37,748 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 import gfx  # noqa: E402
-import chars  # noqa: E402
-from pixel import Canvas  # noqa: E402
+from pixel import Canvas, hexcol  # noqa: E402
+from painted_ch1 import Paint as _Paint  # noqa: E402
 
-O, SK, SKS, HR, HRS, CL, CLS, PA, PAS, EYE, BT, WH, AC, ACS, HRL = range(1, 16)
+# Paint.blob's default LIGHT actually lights normals pointing down-right
+# (GOTCHAS, "Graphics traps"); the heroes follow the style guide instead:
+# lit from the upper left, rim on the lower right.
+HERO_LIGHT = (0.62, 0.78)
 
-NPOSES = 10
-HEROES = [
-    # name, hair, palette index, weapon, coat tails
-    ('mira', 'long', 0, 'knife', True),
-    ('osk', 'short', 1, 'hook', True),
-    ('pell', 'spiky', 2, 'wand', True),
-    ('tamsin', 'bun', 3, 'pistol', False),
-]
 
-TORSO = [
-    "..occcco..",
-    ".occaacco.",
-    "occcccccCo",
-    "occcccccCo",
-    "occcccccCo",
-    "occcccCCCo",
-    "oCccccCCCo",
-    "oaaaaaaAAo",
-    "opppppppPo",
-    ".oppppPPo.",
-]
-TAILS = [          # coat tails over the hips (drawn after legs)
-    "occcccCCCo",
-    "oCccccCCCCo",
-    ".oCCCCCCCCo",
-    "..ooooooooo",
-]
-LETTER = {'o': O, 's': SK, 'S': SKS, 'h': HR, 'H': HRS, 'c': CL, 'C': CLS, 'p': PA,
-          'P': PAS, 'e': EYE, 'b': BT, 'w': WH, 'a': AC, 'A': ACS, 'g': HRL}
+class Paint(_Paint):
+    def _blob(self, cx, cy, rx, ry, ramp, rot=0.0, light=HERO_LIGHT, *a, **kw):
+        super()._blob(cx, cy, rx, ry, ramp, rot, light, *a, **kw)
 
-# Joints per pose (body shift applied by dx/dy). Points: (x, y) on the 32x32
-# canvas before the shift. fa/ba = front/back arm (shoulder, elbow, hand),
-# fl/bl = front/back leg (hip, knee, foot). head = head offset from (8, 0).
-BASE = {
-    'dx': 0, 'dy': 0, 'head': (0, 0), 'eyes': 'open', 'tails': True,
-    'fa': ((14, 14), (11, 18), (8, 20)),
-    'ba': ((19, 14), (21, 18), (20, 22)),
-    'fl': ((14, 22), (12, 26), (11, 30)),
-    'bl': ((18, 22), (19, 26), (21, 30)),
-    'weapon_angle': None,
+    def finish(self):
+        # selective outline gives lit edges the material's darkest tone; on
+        # skin that reads as a beard along the face, so lit skin edges take
+        # the middle tone instead (battle-party review r1)
+        c = super().finish()
+        src = c.copy()
+        for y in range(c.h):
+            for x in range(c.w):
+                if src.px[y][x] == SK[0] and (src.get(x - 1, y) == 0 or src.get(x, y - 1) == 0):
+                    c.px[y][x] = SK[1]
+        return c
+
+W = H = 48
+NPOSES = 11
+FRAME_TILES = 6
+FRAME_SIZE = FRAME_TILES * FRAME_TILES * 32
+
+O = 1
+SK = [2, 3, 4]
+HR = [5, 6, 7]
+CO = [8, 9, 10]
+TR = [11, 12]
+AC = [13, 14]
+LT = 15
+
+HEROES = ['mira', 'osk', 'pell', 'tamsin']
+
+# Hue-shifted ramps (shadows toward blue-violet, lights toward warm yellow).
+BATTLE_PAL = {
+    'mira': ['#181018',
+             '#a04c3c', '#e09468', '#f6d0a8',          # skin
+             '#5c1c24', '#b0402c', '#e47c4c',          # auburn hair
+             '#1c2850', '#3464ac', '#78a8d8',          # sea-blue coat
+             '#2c2434', '#5c4c48',                     # trousers, boots
+             '#8c4820', '#e0b040',                     # brass
+             '#f4ecdc'],
+    'osk': ['#181018',
+            '#7c7078', '#c4b8a8', '#ece4d0',           # pale muzzle, chest, throat
+            '#4c4c60', '#848898', '#b8bcc8',           # grey fur, silvering
+            '#4c3418', '#94702c', '#d4ac54',           # oilskin
+            '#242434', '#48485c',                      # trousers
+            '#6c3c1c', '#e8a428',                      # harpoon wood / amber eyes
+            '#e8e8f0'],                                # silver muzzle, steel
+    'pell': ['#181018',
+             '#a85c48', '#eaa880', '#f8dcc0',          # skin
+             '#8c6424', '#dcbc58', '#f8eca8',          # blond
+             '#183428', '#357048', '#74ac68',          # academy green robe
+             '#2c2830', '#5c5048',                     # trousers / boots / satchel
+             '#6c4428', '#b48850',                     # wand wood, satchel leather
+             '#e8fcf8'],                               # wand light
+    'tamsin': ['#181018',
+               '#a05c48', '#e0a880', '#f6d4b4',        # skin
+               '#141020', '#2c2840', '#545070',        # black hair, boots
+               '#1a2660', '#3654a8', '#7090d8',        # lieutenant's blue
+               '#9c9cb4', '#e8e8e0',                   # white breeches
+               '#8c5c1c', '#e8c050',                   # gold
+               '#fcfcf4'],
 }
 
 
-def pose(**kw):
-    p = dict(BASE)
+def pal16(name):
+    return [(0, 0, 0)] + [hexcol(c) for c in BATTLE_PAL[name]]
+
+
+# ---------------------------------------------------------------------------
+# skeleton
+# ---------------------------------------------------------------------------
+# Points on the 48x48 canvas. Feet rest on y 46. pel/nk = pelvis and neck base,
+# hd = head centre, tilt = head roll (radians, + = forward/down toward the
+# enemy), fe/fh = front elbow/hand (the near arm, weapon arm), be/bh = back
+# arm, fk/ff = front knee/foot, bk/bf = back leg. w = weapon angle (deg,
+# 0 = pointing left, 90 = up) or None to follow the forearm.
+BASE = dict(pel=(25, 31), nk=(25, 20), hd=(24, 14), tilt=0.0,
+            fe=(21, 26), fh=(18, 30), be=(29, 26), bh=(29, 31),
+            fk=(22, 38), ff=(21, 46), bk=(28, 38), bf=(30, 46),
+            w=None, eyes='open', mouth=None, tail='rest')
+
+
+def P(base=None, **kw):
+    p = dict(base or BASE)
     p.update(kw)
     return p
 
 
+def shifted(p, dx, dy):
+    q = dict(p)
+    for k, v in p.items():
+        if isinstance(v, tuple) and len(v) == 2 and k not in ('w',):
+            q[k] = (v[0] + dx, v[1] + dy)
+    return q
+
+
 POSES = [
-    pose(),                                                            # 0 idle
-    pose(dx=-2, fa=((14, 14), (10, 16), (6, 16)),                     # 1 ready
-         fl=((14, 22), (11, 26), (9, 30)), bl=((18, 22), (20, 26), (23, 30))),
-    pose(dx=1, head=(1, 0), fa=((15, 14), (17, 10), (20, 7)),         # 2 wind-up
-         ba=((19, 14), (22, 17), (24, 20)),
-         fl=((14, 22), (12, 26), (10, 30)), bl=((18, 22), (20, 26), (22, 30))),
-    pose(dx=-3, dy=1, head=(-1, 1), fa=((13, 14), (9, 16), (5, 17)),  # 3 strike
-         ba=((18, 14), (21, 17), (23, 19)),
-         fl=((14, 22), (9, 25), (6, 30)), bl=((18, 22), (21, 26), (25, 30))),
-    pose(fa=((14, 14), (10, 11), (8, 7)), ba=((18, 14), (15, 10), (12, 7)),  # 4 cast
-         fl=((14, 22), (12, 26), (11, 30)), bl=((18, 22), (19, 26), (21, 30))),
-    pose(dx=2, head=(1, 1), eyes='shut', fa=((15, 14), (12, 12), (10, 9)),   # 5 hurt
-         ba=((19, 14), (22, 12), (25, 10)),
-         fl=((15, 22), (14, 26), (12, 30)), bl=((19, 22), (21, 26), (22, 30))),
-    None,                                                              # 6 KO (rotated hurt)
-    pose(fa=((14, 14), (13, 9), (12, 4)), ba=((19, 14), (21, 18), (21, 22)),  # 7 victory
-         fl=((14, 22), (13, 26), (12, 30)), bl=((18, 22), (19, 26), (20, 30))),
-    pose(dy=2, head=(-1, 0), fa=((14, 14), (10, 16), (11, 12)),       # 8 guard
-         ba=((18, 14), (15, 18), (11, 15)),
-         fl=((14, 22), (10, 25), (9, 30)), bl=((18, 22), (21, 25), (23, 30))),
-    pose(dy=5, head=(-1, 1), eyes='tired', fa=((14, 14), (12, 18), (9, 21)),  # 9 weak
-         ba=((18, 14), (20, 18), (19, 21)),
-         fl=((14, 22), (10, 22), (9, 26)), bl=((18, 22), (19, 26), (24, 26)),
-         tails=False),
+    # 0 idle: weight on both feet, weapon ready low
+    P(),
+    # 1 ready: lean in, weapon forward
+    P(pel=(24, 31), nk=(22, 20), hd=(20, 14), fe=(17, 24), fh=(12, 25), be=(27, 26), bh=(25, 30),
+      fk=(19, 38), ff=(16, 46), bk=(28, 39), bf=(32, 46)),
+    # 2 wind-up: weapon raised behind the head, body coiled back
+    P(pel=(26, 31), nk=(27, 20), hd=(26, 14), tilt=-0.1, fe=(28, 20), fh=(33, 15), be=(31, 26), bh=(33, 29),
+      fk=(22, 38), ff=(19, 46), bk=(29, 39), bf=(32, 46), w=125),
+    # 3 strike: lunge, weapon swept forward and down
+    P(pel=(22, 32), nk=(18, 22), hd=(16, 16), tilt=0.15, fe=(13, 25), fh=(8, 28), be=(23, 27), bh=(27, 31),
+      fk=(15, 38), ff=(10, 46), bk=(28, 40), bf=(34, 46), w=-25, tail='lash', mouth='open'),
+    # 4 cast: both hands raised forward, chin up
+    P(nk=(24, 20), hd=(24, 14), tilt=-0.12, fe=(19, 23), fh=(14, 20), be=(25, 24), bh=(18, 22), w=55,
+      mouth='open'),
+    # 5 hurt: knocked back, arms flung, eyes shut
+    P(pel=(27, 31), nk=(29, 21), hd=(30, 15), tilt=-0.3, fe=(26, 28), fh=(22, 33), be=(33, 24), bh=(36, 21),
+      fk=(24, 38), ff=(22, 46), bk=(30, 38), bf=(32, 46), eyes='shut', tail='tuck', w=215, mouth='open'),
+    # 6 KO: lying on the ground, head toward the enemy
+    P(pel=(30, 40), nk=(21, 39), hd=(15, 40), tilt=0.9, fe=(17, 44), fh=(12, 46), be=(25, 43), bh=(28, 46),
+      fk=(25, 44), ff=(33, 46), bk=(27, 45), bf=(36, 46), eyes='shut', tail='flat', w=180),
+    # 7 victory: weapon thrust up
+    P(nk=(25, 20), hd=(24, 14), tilt=-0.08, fe=(19, 18), fh=(15, 13), be=(29, 25), bh=(31, 29), w=72,
+      fk=(22, 38), ff=(20, 46), bk=(28, 38), bf=(31, 46), tail='lash', mouth='smile'),
+    # 8 guard: crouched, forearm across the body, weapon up as a bar
+    P(pel=(25, 33), nk=(23, 23), hd=(21, 17), tilt=0.12, fe=(19, 30), fh=(15, 29), be=(27, 29), bh=(20, 30),
+      fk=(19, 39), ff=(17, 46), bk=(30, 40), bf=(33, 46), w=15),
+    # 9 weak: down on one knee, head bowed, eyes heavy
+    P(pel=(26, 37), nk=(23, 27), hd=(21, 21), tilt=-0.22, fe=(20, 33), fh=(17, 38), be=(28, 32), bh=(27, 38),
+      fk=(19, 38), ff=(18, 46), bk=(29, 45), bf=(37, 46), eyes='tired', tail='tuck', w=-70),
 ]
 
 
-# Each hero's own idle stance (sprite review r1, P2-9: all four shared one
-# silhouette). Merged over pose 0; the other poses stay shared.
+# Each hero's own stance for idle (merged over pose 0 and the breath frame).
 IDLE = {
-    'mira': dict(dy=1, fa=((14, 14), (12, 19), (9, 21)),             # knife low and ready, knees bent
-                 fl=((14, 22), (11, 26), (9, 30)), bl=((18, 22), (21, 26), (23, 30))),
-    'osk': dict(dy=2, head=(-2, 1), fa=((13, 14), (11, 19), (8, 23)),  # hunched, the hook held low
-                ba=((18, 14), (20, 19), (18, 23)),
-                fl=((14, 22), (10, 26), (8, 30)), bl=((18, 22), (21, 26), (24, 30))),
-    'pell': dict(head=(1, 0), fa=((14, 14), (12, 11), (10, 7)),        # wand up, ready to cast
-                 ba=((19, 14), (20, 18), (18, 21)),
-                 fl=((14, 22), (13, 26), (12, 30)), bl=((18, 22), (19, 26), (20, 30))),
-    'tamsin': dict(dx=1, fa=((13, 14), (9, 14), (5, 13)),              # side-on, pistol levelled
-                   ba=((18, 14), (19, 18), (17, 21)),
-                   fl=((14, 22), (12, 26), (10, 30)), bl=((18, 22), (20, 26), (22, 30))),
+    'mira': dict(pel=(25, 31), nk=(24, 20), hd=(23, 14), fe=(20, 26), fh=(16, 29), be=(28, 26), bh=(29, 31),
+                 fk=(21, 38), ff=(19, 46), bk=(28, 39), bf=(31, 46), w=15),
+    'osk': dict(pel=(25, 32), nk=(23, 21), hd=(20, 16), tilt=0.12, fe=(19, 28), fh=(16, 32), be=(28, 27),
+                bh=(27, 32), fk=(21, 39), ff=(18, 46), bk=(29, 39), bf=(31, 46), w=28),
+    'pell': dict(pel=(25, 31), nk=(25, 20), hd=(24, 14), tilt=-0.05, fe=(20, 26), fh=(16, 28), be=(29, 26),
+                 bh=(29, 31), fk=(23, 38), ff=(22, 46), bk=(27, 38), bf=(28, 46), w=35),
+    'tamsin': dict(pel=(26, 31), nk=(26, 20), hd=(25, 14), fe=(21, 25), fh=(14, 25), be=(29, 26),
+                   bh=(28, 31), fk=(23, 38), ff=(22, 46), bk=(28, 38), bf=(30, 46), w=0),
+}
+
+# Per-hero tweaks for some shared poses (weapon angles that suit the weapon).
+POSE_EXTRA = {
+    'mira': {1: dict(fe=(17, 26), fh=(12, 27), w=8)},
+    'tamsin': {1: dict(fe=(18, 25), fh=(11, 25), w=0), 3: dict(fe=(16, 25), fh=(9, 25), w=5),
+               2: dict(w=95)},
+    'pell': {3: dict(fe=(16, 20), fh=(10, 16), w=40), 1: dict(fe=(18, 22), fh=(13, 19), w=50)},
+    'osk': {3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
+            2: dict(fe=(28, 22), fh=(32, 18)), 4: dict(fe=(19, 25), fh=(14, 22), be=(26, 25), bh=(19, 24)),
+            7: dict(fe=(19, 21), fh=(16, 17)), 6: dict(tilt=0.15, hd=(14, 41)), 8: dict(fe=(22, 30), fh=(19, 29), w=25)},
 }
 
 
-def limb(c, pts, width, col, end_col, end_len, outline=True):
-    """Draw a limb through the joint points on a temp layer, outline it, blit."""
-    t = Canvas(c.w, c.h)
-    r = width / 2.0
-    segs = list(zip(pts, pts[1:]))
-    for si, ((x0, y0), (x1, y1)) in enumerate(segs):
-        n = max(abs(x1 - x0), abs(y1 - y0)) * 2 + 1
-        for i in range(n + 1):
-            f = i / n
-            x = x0 + (x1 - x0) * f
-            y = y0 + (y1 - y0) * f
-            for yy in range(int(y - r - 1), int(y + r + 2)):
-                for xx in range(int(x - r - 1), int(x + r + 2)):
-                    if (xx + 0.5 - (x + 0.5)) ** 2 + (yy + 0.5 - (y + 0.5)) ** 2 <= r * r + 0.25:
-                        t.set(xx, yy, col)
-    # end cap (hand / boot)
-    if end_col is not None:
-        (x0, y0), (x1, y1) = pts[-2], pts[-1]
-        L = math.hypot(x1 - x0, y1 - y0) or 1
-        ux, uy = (x1 - x0) / L, (y1 - y0) / L
-        for k in range(end_len):
-            x = x1 - ux * k
-            y = y1 - uy * k
-            for yy in range(int(y - r), int(y + r + 1)):
-                for xx in range(int(x - r), int(x + r + 1)):
-                    if t.get(xx, yy):
-                        t.set(xx, yy, end_col)
-    if outline:
-        t.outline(O)
-    c.blit(t, 0, 0)
+# ---------------------------------------------------------------------------
+# geometry helpers
+# ---------------------------------------------------------------------------
+def unit(a, b):
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    L = math.hypot(dx, dy) or 1
+    return dx / L, dy / L
 
 
-def boot(c, foot, back, front_dir=-1):
-    """Boot at the foot point, toes pointing left."""
-    x, y = foot
-    col = BT
-    t = Canvas(c.w, c.h)
-    t.rect(x - 2, y - 2, 4, 3, col)
-    t.rect(x - 3, y - 1, 2, 2, col)
-    t.outline(O)
-    c.blit(t, 0, 0)
+def add(a, u, k):
+    return (a[0] + u[0] * k, a[1] + u[1] * k)
 
 
-def paint(c, rows, x0, y0):
-    for y, r in enumerate(rows):
-        for x, ch in enumerate(r):
-            if ch in '.':
-                continue
-            if ch == 'x':
-                c.set(x0 + x, y0 + y, 0)
-                continue
-            c.set(x0 + x, y0 + y, LETTER[ch])
+class Hero:
+    """Draws one hero in one pose."""
+    def __init__(self, name, p, pose_i):
+        self.name = name
+        self.p = p
+        self.pi = pose_i
+        self.paint = Paint(W, H, [SK, HR, CO, TR, AC])
+        big = name == 'osk'
+        self.big = big
+        self.brow = HR[0]
+        u = unit(p['pel'], p['nk'])            # up the spine
+        self.up = u
+        self.side = (-u[1], u[0])              # toward the back (right when upright)
+        sw = 3.6 if big else 2.6               # half shoulder span
+        hw = 2.4 if big else 1.8
+        nk, pel = p['nk'], p['pel']
+        self.fs = add(add(nk, self.side, -sw * 0.6), u, -1.5)   # front shoulder
+        self.bs = add(add(nk, self.side, sw), u, -1.5)          # back shoulder
+        self.fhip = add(pel, self.side, -hw)
+        self.bhip = add(pel, self.side, hw)
+
+    # head-local transform: dx < 0 is the face side (toward the enemy)
+    def H(self, dx, dy):
+        t = self.p['tilt']
+        c, s = math.cos(t), math.sin(t)
+        hx, hy = self.p['hd']
+        return (hx + dx * c - dy * s, hy + dx * s + dy * c)
+
+    def hset(self, dx, dy, col):
+        x, y = self.H(dx, dy)
+        self.paint.set(x, y, col)
+
+    def hblob(self, dx, dy, rx, ry, ramp, rot=0.0, **kw):
+        x, y = self.H(dx, dy)
+        self.paint.blob(x, y, rx, ry, ramp, rot=rot + self.p['tilt'], **kw)
+
+    def hpoly(self, pts, col):
+        self.paint.poly([self.H(*q) for q in pts], col)
 
 
-def head_canvas(hair, eyes, wolf=False):
-    if wolf:        # Osk: Varrin wolf-folk; ears lie flat when he's hurt or down
-        h = chars.wolf_head('left', flat=(eyes != 'open'))
+# ---------------------------------------------------------------------------
+# body parts
+# ---------------------------------------------------------------------------
+def leg(h, hip, knee, foot, back, trouser, boot, r0=2.7, digi=False):
+    pt = h.paint
+    tr = trouser if not back else [trouser[0]] * 2 + [trouser[-1]] if len(trouser) == 2 else trouser[:2]
+    tr = [trouser[0], trouser[0], trouser[-1]] if back else trouser
+    bt = [boot[0], boot[0], boot[-1]] if back else boot
+    if digi:
+        # Varrin hind leg: thigh to the knee, shin back to a raised hock, then the long foot
+        hock = (foot[0] + 3, foot[1] - 4)
+        pt.tube([hip, knee], r0, r0 - 0.5, tr)
+        pt.tube([knee, hock], r0 - 0.6, 1.6, tr)
+        pt.tube([hock, (foot[0] + 1, foot[1] - 1)], 1.6, 1.5, [HR[0], HR[0], HR[1]] if back else HR)
+        pt.blob(foot[0] - 0.5, foot[1] - 0.8, 2.8, 1.5, [HR[0], HR[0], HR[1]] if back else HR)
+        for k in (0, 2):                                    # claws
+            pt.set(foot[0] - 3 + k * 0.0, foot[1] - 0.3 - k * 0.5, O)
+        return
+    pt.tube([hip, knee], r0, r0 - 0.4, tr)
+    kx, ky = knee
+    ux, uy = unit(knee, foot)
+    boot_top = add(knee, (ux, uy), 3.0)
+    pt.tube([knee, boot_top], r0 - 0.4, r0 - 0.6, tr)
+    pt.tube([boot_top, (foot[0], foot[1] - 1.5)], r0 - 0.4, r0 - 0.5, bt)
+    pt.blob(foot[0] - 1.2, foot[1] - 1.0, 3.0, 1.6, bt)       # boot foot, toe to the left
+
+
+def arm(h, sh, elbow, hand, back, sleeve, skin, r0=2.2, fist=1.7, cuff=None):
+    pt = h.paint
+    sl = [sleeve[0], sleeve[0], sleeve[1]] if back else sleeve
+    sk = [skin[0], skin[0], skin[1]] if back else skin
+    pt.tube([sh, elbow], r0, r0 - 0.3, sl)
+    wrist = add(hand, unit(hand, elbow), 1.4)
+    pt.tube([elbow, wrist], r0 - 0.3, r0 - 0.6, sl)
+    if cuff:
+        x, y = wrist
+        pt.blob(x, y, r0 - 0.5, r0 - 0.5, cuff)
+    pt.blob(hand[0], hand[1], fist, fist, sk)
+
+
+def torso(h, ramp, top_r, bot_r, rim=None):
+    p = h.p
+    h.paint.tube([add(p['nk'], h.up, -0.5), add(p['pel'], h.up, 1.0)], top_r, bot_r, ramp, rim=rim)
+
+
+def coat_skirt(h, ramp, length, flare, front=True, back=True, hem=None):
+    """Coat tails / robe below the belt: a trapezoid hanging from the hips along
+    the body axis, banded by x (lit side left)."""
+    p = h.p
+    u = h.up
+    d = (-u[0], -u[1])                       # down the body
+    s = h.side
+    w0 = 3.4 if not h.big else 4.4
+    top_f = add(p['pel'], s, -w0)
+    top_b = add(p['pel'], s, w0)
+    bot_f = add(add(p['pel'], d, length), s, -w0 - flare * (1 if front else 0.2))
+    bot_b = add(add(p['pel'], d, length), s, w0 + flare)
+    cx = p['pel'][0]
+
+    def col(x, y):
+        rel = (x - cx) / (w0 + flare + 0.1)
+        if rel < -0.35:
+            return ramp[2]
+        if rel < 0.35:
+            return ramp[1]
+        return ramp[0]
+    h.paint.poly([top_f, top_b, bot_b, bot_f], col)
+    if hem:
+        h.paint.line(bot_f[0], bot_f[1] - 0.5, bot_b[0], bot_b[1] - 0.5, hem)
+
+
+def eye(h, dx, dy, iris, closed=None):
+    if closed == 'shut':
+        h.hset(dx, dy + 1, O)
+        h.hset(dx + 1, dy + 1, O)
+        return
+    if closed == 'tired':
+        h.hset(dx, dy + 1, O)
+        h.hset(dx + 1, dy + 1, O)
+        h.hset(dx, dy, SK[0])
+        h.hset(dx + 1, dy, SK[0])
+        return
+    h.hset(dx, dy, LT)                   # catchlight top-left
+    h.hset(dx + 1, dy, iris)
+    h.hset(dx, dy + 1, iris)
+    h.hset(dx + 1, dy + 1, O)
+
+
+def human_face(h):
+    """Head volume for a person in three-quarter view facing left (the
+    features go on after the hair: face_features)."""
+    p = h.p
+    h.hblob(0, 0.2, 5.2, 5.8, SK, rim=SK[1])
+    h.hblob(-3.0, 2.6, 2.8, 2.6, [SK[1], SK[2], SK[2]])     # cheek and jaw forward, in the light
+    h.hset(-2.0, 5.2, SK[0]); h.hset(-1.0, 5.0, SK[0])     # shadow under the chin only
+    nx, ny = h.H(0.8, 5.5)
+    h.paint.tube([(nx, ny), p['nk']], 1.9, 2.1, [SK[0], SK[0], SK[1]])
+
+
+def face_features(h, iris=None):
+    p = h.p
+    iris = iris or O
+    st = p['eyes'] if p['eyes'] != 'open' else None
+    h.hset(-4.6, -1.2, h.brow)                                    # brows
+    h.hset(-1.6, -1.4, h.brow); h.hset(-0.6, -1.4, h.brow)
+    if st:                                                 # far eye: 1 px wide (three-quarter view)
+        h.hset(-4.3, 1, O)
     else:
-        h = Canvas(16, 12)
-        paint(h, chars.HEAD['left'], 0, 0)
-        paint(h, chars.HAIR[hair]['left'], 0, 0)
-    if eyes != 'open':
-        for y in range(12):
-            for x in range(16):
-                if h.get(x, y) == EYE:
-                    h.set(x, y, SKS if (eyes == 'tired' and y == 6) else O if eyes == 'shut' else SK)
-        if eyes == 'tired':
-            pass
-    return h
+        h.hset(-4.3, 0, iris); h.hset(-4.3, 1, O)
+    eye(h, -1.4, 0, iris, st)
+    h.hset(-6.0, 2.2, SK[1])                               # nose tip
+    m = p.get('mouth')
+    if m == 'open':
+        h.hset(-4.4, 4.2, O); h.hset(-3.4, 4.2, O); h.hset(-4.0, 5.0, SK[0])
+    elif m == 'smile':
+        h.hset(-4.8, 3.8, SK[0]); h.hset(-3.8, 4.3, O); h.hset(-2.8, 4.0, SK[0])
+    else:
+        h.hset(-4.2, 4.2, SK[0]); h.hset(-3.2, 4.2, SK[0])
+    h.hset(-1.0, 3.2, SK[2])                               # cheek light
 
 
-def weapon(c, kind, elbow, hand):
-    ex, ey = elbow
-    hx, hy = hand
-    L = math.hypot(hx - ex, hy - ey) or 1
-    ux, uy = (hx - ex) / L, (hy - ey) / L
-    t = Canvas(c.w, c.h)
+# ---------------------------------------------------------------------------
+# weapons
+# ---------------------------------------------------------------------------
+def weapon_dir(h):
+    p = h.p
+    if p['w'] is None:
+        return unit(p['fe'], p['fh'])
+    a = math.radians(p['w'])
+    return (-math.cos(a), -math.sin(a))
 
-    # weapons are 2 px wide (sprite review r1, P2-9: 1 px lines vanished):
-    # the lit side takes `col`, the side away from the upper-left light `shade`
-    nx, ny = (-uy, ux) if ux * -uy + uy * ux <= 0 else (uy, -ux)
-    if nx + ny < 0:
-        nx, ny = -nx, -ny
 
-    def ray(length, col, start=1, tipcol=None, shade=None):
-        pts = []
-        for k in range(start, start + length):
-            x, y = int(round(hx + ux * k)), int(round(hy + uy * k))
-            pts.append((x, y))
-            sx, sy = int(round(x + nx)), int(round(y + ny))
-            if t.get(sx, sy) == 0:
-                t.set(sx, sy, shade if shade is not None else col)
-            t.set(x, y, col)
-        if tipcol and pts:
-            t.set(*pts[-1], tipcol)
-        return pts
-    if kind == 'knife':
-        ray(1, BT, 1, shade=BT)
-        ray(5, WH, 2, shade=ACS)
-    elif kind == 'hook':
-        # long pole held in the middle: extends both ways
-        for k in range(-7, 9):
-            x, y = int(round(hx + ux * k)), int(round(hy + uy * k))
-            t.set(x, y, ACS if k < 0 else AC)
-            sx, sy = int(round(x + nx)), int(round(y + ny))
-            if t.get(sx, sy) == 0:
-                t.set(sx, sy, ACS)
-        x, y = int(round(hx + ux * 8)), int(round(hy + uy * 8))
-        # hook: two pixels bent back perpendicular
-        px, py = -uy, ux
-        t.set(int(round(x + px)), int(round(y + py)), WH)
-        t.set(int(round(x + px * 2 - ux)), int(round(y + py * 2 - uy)), WH)
-        t.set(x, y, WH)
+def ray(pt, start, u, a, b, col, width=1, side=None, col2=None):
+    for k in range(int(a * 2), int(b * 2) + 1):
+        x, y = add(start, u, k / 2)
+        pt.set(x, y, col)
+        if width > 1 and side is not None:
+            pt.set(x + side[0], y + side[1], col2 if col2 is not None else col)
+
+
+def draw_weapon(h, kind):
+    pt = h.paint
+    u = weapon_dir(h)
+    hand = h.p['fh']
+    perp = (u[1], -u[0])                    # 'upper' side of the blade for a left-pointing weapon
+    if perp[1] > 0:
+        perp = (-perp[0], -perp[1])
+    if kind == 'cutlass':
+        guard = add(hand, u, 1.6)
+        ray(pt, hand, u, -2.5, 0.5, AC[0])                             # grip and pommel
+        pt.set(*add(hand, u, -3.0), AC[1])
+        for k in (-1.5, -0.5, 0.5, 1.5):                               # brass guard
+            pt.set(*add(guard, perp, k), AC[1] if k < 0 else AC[0])
+        ray(pt, guard, u, 1, 11, LT, 2, (round(-perp[0]), round(-perp[1])), CO[2])  # blade, lit edge up
+        pt.set(*add(guard, u, 11.5), CO[2])
+    elif kind == 'harpoon':
+        ray(pt, hand, u, -9, 11, AC[0], 2, (round(perp[0]), round(perp[1])), AC[1])
+        tip = add(hand, u, 11)
+        ray(pt, tip, u, 0.5, 5, LT, 2, (round(-perp[0]), round(-perp[1])), HR[1])   # iron head
+        pt.set(*add(add(tip, u, 2.5), perp, 2), LT)                   # barbs swept back
+        pt.set(*add(add(tip, u, 1.5), perp, 2.5), HR[1])
+        pt.set(*add(add(tip, u, 2.5), perp, -2), HR[1])
+        pt.set(*add(add(tip, u, 1.5), perp, -2.5), HR[0])
+        pt.set(*add(hand, u, -9.5), HR[2])                            # rope ring at the butt
     elif kind == 'wand':
-        ray(5, AC, 1, shade=ACS)
-        ray(2, WH, 6, shade=WH)
+        ray(pt, hand, u, -1.5, 7, AC[0], 2, (round(perp[0]), round(perp[1])), AC[1])
+        tip = add(hand, u, 8.5)
+        pt.blob(tip[0], tip[1], 1.6, 1.6, [CO[2], LT, LT])            # sea-glass light
+        pt.set(tip[0] - 2, tip[1] - 2, LT)
+        pt.set(tip[0] + 2, tip[1] - 2, CO[2])
     elif kind == 'pistol':
-        ray(2, BT, 0, shade=BT)
-        ray(4, ACS, 2, tipcol=AC, shade=BT)
-        # grip down from the hand
-        t.set(hx, hy + 1, BT)
-    t.outline(O)
-    c.blit(t, 0, 0)
+        ray(pt, hand, u, 0.5, 6.0, CO[2], 2, (round(-perp[0]), round(-perp[1])), HR[2])  # steel barrel
+        pt.set(*add(hand, u, 6.5), O)                                  # muzzle
+        lock = add(hand, u, 1.5)
+        pt.set(*add(lock, perp, 1), AC[1])                             # brass lock
+        pt.set(*add(lock, perp, 2), AC[0])
+        ray(pt, hand, (-u[0] * 0.4 - perp[0] * 0.9, -u[1] * 0.4 - perp[1] * 0.9), 0, 3, AC[0])  # stock
+    h.paint.c = h.paint.c
 
 
-def wolf_tail(c, dx, dy, mode):
-    """Bushy tail out behind the hip (heroes face left, so it trails right).
-    mode: 'rest' hangs low, 'lash' whips up (crits / victory), 'tuck' (hurt)."""
-    t = Canvas(32, 32)
-    path = {'rest': [(19, 20), (22, 22), (25, 24), (27, 27)],
-            'lash': [(19, 19), (22, 17), (24, 14), (25, 10)],
-            'tuck': [(19, 20), (21, 23), (22, 26), (21, 28)]}[mode]
-    path = [(x + dx, y + dy) for x, y in path]
-    for i, ((x0, y0), (x1, y1)) in enumerate(zip(path, path[1:])):
-        t.line(x0, y0, x1, y1, HR)
-        t.line(x0, y0 + 1, x1, y1 + 1, HRS)
-        if i:                      # fuller in the middle
-            t.line(x0 + 1, y0, x1 + 1, y1, HR)
+# ---------------------------------------------------------------------------
+# heroes
+# ---------------------------------------------------------------------------
+def draw_mira(h):
+    p, pt = h.p, h.paint
+    # long auburn hair behind (ponytail swings back)
+    sway = {3: 3, 5: -2, 2: 2, 6: 0}.get(h.pi, 0)
+    tx, ty = h.H(4, -1)
+    pt.tube([(tx, ty), (tx + 3, ty + 4 - sway * 0.3), (tx + 5 + sway, ty + 9)], 2.6, 1.4, HR)
+    arm(h, h.bs, p['be'], p['bh'], True, CO, SK, cuff=[AC[0], AC[0], AC[1]])
+    leg(h, h.bhip, p['bk'], p['bf'], True, TR, [TR[0], TR[0], TR[1]])
+    coat_skirt(h, CO, 9, 1.5, hem=CO[0])
+    leg(h, h.fhip, p['fk'], p['ff'], False, TR, [TR[0], TR[1], TR[1]])
+    torso(h, CO, 4.2, 3.6, rim=CO[1])
+    # belt and buttons
+    bx, by = add(p['pel'], h.up, 1.5)
+    pt.tube([add((bx, by), h.side, -4), add((bx, by), h.side, 3.5)], 1.0, 1.0, [TR[0], TR[0], TR[1]])
+    pt.set(*add((bx, by), h.side, -2.5), AC[1])
+    for k in (4.5, 7.5):
+        pt.set(*add(add(p['pel'], h.up, k), h.side, -2.6), AC[1])
+    # collar
+    cx, cy = add(p['nk'], h.up, -0.5)
+    pt.blob(cx - 0.5, cy, 3.4, 1.6, CO)
+    human_face(h)
+    # lantern pin on the collar
+    pt.set(*add(add(p['nk'], h.up, -2.5), h.side, -3), AC[1])
+    # hair: crown, side lock and fringe
+    h.hblob(1.4, -3.2, 5.0, 3.6, HR, rot=0.25)
+    h.hpoly([(-5.6, -3.2), (-1, -6.8), (0.5, -2.8), (-2.5, -2.4), (-4.8, -1.8)], HR[1])   # fringe
+    h.hpoly([(-5.2, -3.2), (-2.5, -5.8), (-2, -4.2), (-4.4, -2.6)], HR[2])
+    h.hpoly([(1, -3), (5.5, -2), (5.5, 4), (3, 6), (1.5, 2)], HR[0])               # hair over the ear
+    h.hpoly([(1.5, -3), (4, -2.6), (3, 1), (1.8, 0)], HR[1])
+    face_features(h, iris=CO[0])
+    draw_weapon(h, 'cutlass')
+    arm(h, h.fs, p['fe'], p['fh'], False, CO, SK, cuff=[AC[0], AC[1], AC[1]])
+
+
+def draw_osk(h):
+    p, pt = h.p, h.paint
+    # bushy tail out behind the hip
+    base = add(p['pel'], h.side, 4)
+    mode = p.get('tail', 'rest')
+    if mode == 'lash':
+        path = [base, (base[0] + 5, base[1] - 2), (base[0] + 10, base[1] - 5), (base[0] + 14, base[1] - 6)]
+    elif mode == 'tuck':
+        path = [base, (base[0] + 3, base[1] + 4), (base[0] + 3, base[1] + 9)]
+    elif mode == 'flat':
+        path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 3)]
+    else:
+        path = [base, (base[0] + 5, base[1] + 1), (base[0] + 10, base[1] + 3), (base[0] + 13, base[1] + 8)]
+    pt.tube(path, 1.5, 2.0, HR)
     ex, ey = path[-1]
-    for ox, oy in ((0, 0), (1, 0), (0, 1), (1, 1)):
-        t.set(ex + ox, ey + oy, HRL)               # pale tip
-    t.outline(O)
-    c.blit(t, 0, 0)
+    pt.blob(ex, ey, 1.4, 1.4, [HR[1], HR[2], LT])                    # pale tip
+    arm(h, h.bs, p['be'], p['bh'], True, CO, HR, r0=2.6, fist=2.0, cuff=[HR[0], HR[0], HR[1]])
+    leg(h, h.bhip, p['bk'], p['bf'], True, TR, TR, r0=3.1, digi=True)
+    coat_skirt(h, CO, 7, 1.0, hem=CO[0])
+    leg(h, h.fhip, p['fk'], p['ff'], False, TR, TR, r0=3.1, digi=True)
+    torso(h, CO, 5.4, 4.4, rim=CO[1])
+    # pale chest fur in the open collar
+    cx, cy = add(add(p['nk'], h.up, -2.5), h.side, -2)
+    pt.blob(cx, cy, 2.4, 3.0, SK)
+    # oilskin seams and a knife belt
+    bx, by = add(p['pel'], h.up, 1.5)
+    pt.tube([add((bx, by), h.side, -5), add((bx, by), h.side, 4.5)], 1.1, 1.1, [TR[0], TR[0], TR[1]])
+    pt.set(*add((bx, by), h.side, -1), AC[1])
+    pt.set(*add((bx, by), h.side, 0), AC[0])
+    # shoulder fur ruff
+    rx, ry = add(p['nk'], h.up, -0.5)
+    pt.blob(rx + 0.5, ry, 4.2, 2.2, HR)
+    # --- wolf head ---
+    flat = p['eyes'] != 'open'
+    # ears (behind the skull): near ear notched
+    if not flat:
+        h.hpoly([(1.0, -3.5), (3.6, -10.5), (5.6, -3.0)], HR[0])       # far ear
+        h.hpoly([(-2.5, -4.0), (-1.4, -11.0), (2.6, -4.2)], HR[1])     # near ear
+        h.hpoly([(-1.6, -5.2), (-1.2, -9.0), (0.8, -5.2)], SK[0])      # inner ear
+        h.hset(-1.4, -11.0, HR[2])
+        h.hset(0.6, -8.6, 0); h.hset(1.2, -8.0, 0); h.hset(0.6, -8.0, 0)   # the notch, cut in the back edge
+    else:
+        h.hpoly([(0.5, -3.0), (7.0, -5.5), (5.0, -1.5)], HR[0])        # ears laid flat
+        h.hpoly([(-1.5, -3.6), (5.5, -6.8), (3.0, -2.2)], HR[1])
+    h.hblob(0.5, -0.4, 4.8, 4.8, HR, rim=HR[1])                        # skull, a stop above the eye
+    h.hblob(-2.6, -1.8, 2.2, 1.6, HR)                                  # brow ridge
+    h.hblob(2.6, 3.2, 3.6, 3.0, [HR[1], HR[2], LT])                    # silver cheek ruff
+    # muzzle: tapered, forward and a little down; silver chin underneath
+    h.hpoly([(-2.5, -0.6), (-8.2, 0.4), (-8.6, 1.6), (-7.5, 2.6), (-2.5, 3.4)], HR[1])
+    h.hpoly([(-2.5, -0.6), (-7.6, 0.3), (-5.0, 1.0), (-2.5, 1.0)], HR[2])   # lit bridge
+    h.hpoly([(-7.4, 2.4), (-2.5, 3.2), (-2.5, 4.4), (-5.5, 3.8)], [LT, SK[2]][0])   # silver chin
+    h.hset(-8.8, 0.6, O)                                               # nose
+    h.hset(-8.8, 1.4, O)
+    h.hset(-8.2, 0.2, LT)
+    if p.get('mouth') == 'open':
+        for k in range(4):
+            h.hset(-7.6 + k, 2.6 + k * 0.15, O)
+        h.hset(-6.6, 3.4, LT)                                          # fang
+    else:
+        for k in range(3):
+            h.hset(-7.2 + k, 2.4 + k * 0.2, HR[0])
+    if p['eyes'] == 'open':                                            # amber eye, 2x2 with a lit pixel
+        h.hset(-3.4, -0.6, AC[1]); h.hset(-2.4, -0.6, AC[1]); h.hset(-3.4, 0.4, AC[0]); h.hset(-2.4, 0.4, O)
+        h.hset(-3.4, -0.6, LT)
+        h.hset(-3.4, -1.6, HR[0]); h.hset(-2.4, -1.6, HR[0])
+    else:
+        h.hset(-3.4, 0.0, O); h.hset(-2.4, -0.2, O)
+    draw_weapon(h, 'harpoon')
+    arm(h, h.fs, p['fe'], p['fh'], False, CO, HR, r0=2.6, fist=2.0, cuff=[HR[0], HR[1], HR[1]])
 
 
-def draw_pose(hero, p, pi=0):
-    name, hair, pal, wkind, coat = hero
-    c = Canvas(32, 32)
-    dx, dy = p['dx'], p['dy']
-    wolf = name == 'osk'
-    if wolf:
-        wolf_tail(c, dx, dy, 'lash' if pi in (3, 7) else 'tuck' if pi in (5, 9) else 'rest')
-
-    def sh(pts):
-        return [(x + dx, y + dy) for x, y in pts]
-    fa, ba, fl, bl = sh(p['fa']), sh(p['ba']), sh(p['fl']), sh(p['bl'])
-    # back arm and back leg (shaded)
-    limb(c, ba, 3, CLS, SKS, 2)
-    limb(c, bl, 3, PAS, BT, 2)
-    boot(c, bl[-1], True)
-    # front leg
-    limb(c, fl, 3, PA, BT, 2)
-    boot(c, fl[-1], False)
-    # torso (x 11-20, rows 12-21)
-    t = Canvas(32, 32)
-    paint(t, TORSO, 11 + dx, 12 + dy)
-    if coat and p['tails']:
-        paint(t, TAILS, 11 + dx, 20 + dy)
-    c.blit(t, 0, 0)
-    # head
-    hx, hy = p['head']
-    c.blit(head_canvas(hair, p['eyes'], wolf), 8 + dx + hx, 0 + dy + hy)
-    # weapon (behind the front hand) then the front arm
-    weapon(c, wkind, fa[1], fa[2])
-    limb(c, fa, 3, CL, SK, 2)
-    return c
-
-
-def rotate_cw(c):
-    r = Canvas(c.h, c.w)
-    for y in range(c.h):
-        for x in range(c.w):
-            r.set(c.h - 1 - y, x, c.get(x, y))
-    return r
+def draw_pell(h):
+    p, pt = h.p, h.paint
+    # satchel on the back hip
+    sx, sy = add(add(p['pel'], h.side, 4.5), h.up, 1)
+    pt.blob(sx, sy, 2.6, 3.0, [TR[0], TR[0], AC[1]])
+    arm(h, h.bs, p['be'], p['bh'], True, CO, SK, r0=2.3)
+    leg(h, h.bhip, p['bk'], p['bf'], True, TR, [TR[0], TR[0], TR[1]], r0=2.3)
+    leg(h, h.fhip, p['fk'], p['ff'], False, TR, [TR[0], TR[1], TR[1]], r0=2.3)
+    coat_skirt(h, CO, 11, 2.8, hem=AC[1])                              # academy robe to the shins
+    torso(h, CO, 3.8, 3.6, rim=CO[1])
+    # satchel strap across the chest, sash
+    a = add(add(p['nk'], h.up, -1), h.side, 2.5)
+    b = add(add(p['pel'], h.up, 2), h.side, -3)
+    pt.line(a[0], a[1], b[0], b[1], AC[0])
+    bx, by = add(p['pel'], h.up, 1.5)
+    pt.tube([add((bx, by), h.side, -3.5), add((bx, by), h.side, 3.5)], 0.9, 0.9, [AC[0], AC[1], AC[1]])
+    # high collar
+    cx, cy = add(p['nk'], h.up, -0.3)
+    pt.blob(cx - 0.3, cy, 3.0, 1.5, CO)
+    human_face(h)
+    # spiky blond hair
+    h.hblob(0.8, -2.8, 5.4, 3.8, HR, rot=0.1)
+    for (bx_, by_, tx_, ty_) in ((-5, -2, -7.5, -3.5), (-2.5, -5, -4, -7.5), (1, -5.5, 2, -8),
+                                 (4.5, -3, 7, -4), (4, 1, 6, 2)):
+        h.hpoly([(bx_ - 1.6, by_ + 0.5), (tx_, ty_), (bx_ + 1.6, by_ + 0.8)], HR[1] if ty_ < -6 else HR[0])
+    h.hpoly([(-6, -2.5), (-2, -6.0), (-1, -3), (-4.5, -1.2)], HR[2])
+    h.hset(-3, -7, HR[2]); h.hset(1, -7.5, HR[2])
+    face_features(h, iris=CO[0])
+    draw_weapon(h, 'wand')
+    arm(h, h.fs, p['fe'], p['fh'], False, CO, SK, r0=2.3)
 
 
-def ko_frame(hero):
-    p = dict(POSES[5])
-    p['eyes'] = 'shut'
-    base = draw_pose(hero, p, 5)
-    r = rotate_cw(base)
-    # move to the bottom of the canvas
-    ys = [y for y in range(32) for x in range(32) if r.get(x, y)]
-    xs = [x for y in range(32) for x in range(32) if r.get(x, y)]
-    out = Canvas(32, 32)
-    out.blit(r, (32 - (max(xs) - min(xs) + 1)) // 2 - min(xs), 31 - max(ys))
-    return out
+def draw_tamsin(h):
+    p, pt = h.p, h.paint
+    arm(h, h.bs, p['be'], p['bh'], True, CO, SK, cuff=[LT, LT, LT])
+    WB = [TR[0], TR[1], TR[1], TR[1]]
+    BOOT = [HR[0], HR[1], HR[2]]
+    leg(h, h.bhip, p['bk'], p['bf'], True, [TR[0], TR[0], TR[1], TR[1]], [HR[0], HR[0], HR[1]])
+    coat_skirt(h, CO, 5, 0.5, front=False, hem=AC[0])                # cutaway jacket tails, above the knee
+    leg(h, h.fhip, p['fk'], p['ff'], False, WB, BOOT)
+    torso(h, CO, 4.0, 3.4, rim=CO[1])
+    # white facings and gold buttons down the front
+    for k in range(0, 9):
+        q = add(add(p['nk'], h.up, -1.5 - k), h.side, -2.6)
+        pt.set(*q, TR[1] if k < 7 else TR[0])
+        if k in (2, 5):
+            pt.set(*add(q, h.side, 1), AC[1])
+    bx, by = add(p['pel'], h.up, 1.5)
+    pt.tube([add((bx, by), h.side, -3.8), add((bx, by), h.side, 3.4)], 1.0, 1.0, [TR[0], TR[1], TR[1]])
+    # epaulettes
+    for s, r in ((h.fs, AC), (h.bs, [AC[0], AC[0], AC[1]])):
+        pt.blob(s[0], s[1] - 0.5, 2.4, 1.3, [r[0], r[1], r[-1]])
+    pt.set(h.fs[0] - 1, h.fs[1] + 1, AC[1]); pt.set(h.fs[0] + 1, h.fs[1] + 1, AC[0])
+    # stock collar
+    cx, cy = add(p['nk'], h.up, -0.4)
+    pt.blob(cx - 0.4, cy, 2.6, 1.4, [TR[0], TR[1], TR[1]])
+    human_face(h)
+    # black hair, pinned in a bun at the back
+    h.hblob(0.8, -2.4, 5.3, 3.9, HR, rot=0.15)
+    h.hblob(5.4, -3.6, 2.4, 2.0, HR)                                   # bun, pinned high at the back
+    h.hset(4.8, -4.6, HR[2]); h.hset(5.8, -4.6, HR[2])                 # its highlight
+    h.hpoly([(-5.2, -2.0), (-2, -5.6), (1.5, -5.8), (-0.5, -2.6), (-3.5, -1.2)], HR[1])   # smooth swept crown
+    h.hpoly([(-4.6, -2.6), (-2.0, -5.0), (0.5, -5.2), (-2.0, -4.0)], HR[2])
+    h.hpoly([(1, -2.5), (4.5, -1), (3.5, 3.5), (1.6, 1)], HR[0])
+    face_features(h, iris=CO[0])
+    draw_weapon(h, 'pistol')
+    arm(h, h.fs, p['fe'], p['fh'], False, CO, SK, cuff=[LT, LT, LT])
+
+
+DRAW = {'mira': draw_mira, 'osk': draw_osk, 'pell': draw_pell, 'tamsin': draw_tamsin}
+
+
+def pose_for(name, i):
+    if i == 0 or i == 10:
+        p = P(**IDLE.get(name, {}))
+        if i == 10:            # breath: shoulders and head settle a pixel
+            for k in ('nk', 'hd', 'fe', 'be', 'fh', 'bh'):
+                x, y = p[k]
+                p[k] = (x, y + 1)
+        return p
+    p = dict(POSES[i])
+    p.update(POSE_EXTRA.get(name, {}).get(i, {}))
+    return p
+
+
+def skeleton_points(name, i):
+    """The pose's joint points after the per-hero settles (battle_rig.py
+    converts these to bone rotations and IK targets)."""
+    p = pose_for(name, i)
+    if i != 6:                             # settle the figure 2 px (about 40 px tall, style guide 4)
+        for k, dy in (('hd', 2), ('nk', 2), ('fe', 2), ('be', 2), ('fh', 2), ('bh', 2), ('pel', 1),
+                      ('fk', 0.5), ('bk', 0.5)):
+            x, y = p[k]
+            p[k] = (x, y + dy)
+    if name == 'pell' and i != 6:          # the youngest stands a little shorter
+        p = shifted(p, 0, 0)
+        for k in ('hd', 'nk', 'fe', 'fh', 'be', 'bh'):
+            x, y = p[k]
+            p[k] = (x, y + 1)
+    if name == 'osk' and i not in (6,):    # the big one: head and shoulders a little higher
+        for k in ('hd', 'nk', 'fe', 'be'):
+            x, y = p[k]
+            p[k] = (x, y - 1)
+    if i in (1, 3):                        # forward poses: keep the reaching weapon inside the frame
+        p = shifted(p, 4, 0)
+    return p
+
+
+def draw(name, i):
+    p = skeleton_points(name, i)
+    h = Hero(name, p, i)
+    DRAW[name](h)
+    return h.paint.finish()
 
 
 def frame_bytes(c):
+    out = bytearray()
+    for ty in range(FRAME_TILES):
+        for tx in range(FRAME_TILES):
+            px = []
+            for y in range(8):
+                px += c.px[ty * 8 + y][tx * 8:tx * 8 + 8]
+            out += gfx.encode_tile(px, 4)
+    return bytes(out)
+
+
+def build():
+    """The shipped frames come from the rig (battle_rig.py: fixed bone
+    lengths, 8x cel render, reduce, cleanup, hand edits). draw() is the
+    earlier direct 1x painter, kept for before/after sheets."""
+    import battle_rig
+    out = []
+    for fr in battle_rig.frames():
+        row = []
+        for f in fr:
+            c = Canvas(W, H)
+            c.px = f
+            row.append(c)
+        out.append(row)
+    return out
+
+
+def hurt_palette():
+    """Every slot a red tone by brightness (ink stays dark); index roles match."""
+    lums = []
+    for i in range(16):
+        ls = []
+        for n in HEROES:
+            r, g, b = pal16(n)[i]
+            ls.append((r * 3 + g * 6 + b) / 10)
+        lums.append(sum(ls) / len(ls))
+    hurt = [(0, 0, 0)]
+    for i in range(1, 16):
+        lum = lums[i]
+        hurt.append((40, 0, 8) if i == O else (min(255, int(90 + lum * 0.75)), int(lum * 0.25), int(lum * 0.2)))
+    return hurt
+
+
+def tinted(name, key, amount, darken=0.0):
+    """Hero palette blended toward a backdrop key colour (style guide 7)."""
+    out = [(0, 0, 0)]
+    kr, kg, kb = key
+    for i, (r, g, b) in enumerate(pal16(name)[1:], 1):
+        a = amount if i != O else amount * 0.5
+        r = r + (kr - r) * a
+        g = g + (kg - g) * a
+        b = b + (kb - b) * a
+        f = 1 - darken
+        out.append((int(r * f), int(g * f), int(b * f)))
+    return out
+
+
+def preview(frames, path, bg=(120, 150, 190), scale=3):
+    from PIL import Image
+    im = Image.new('RGB', (W * NPOSES * scale, H * len(HEROES) * scale), bg)
+    for hi, fr in enumerate(frames):
+        pal = pal16(HEROES[hi])
+        for fi, f in enumerate(fr):
+            for y in range(H):
+                for x in range(W):
+                    v = f.px[y][x]
+                    if v:
+                        im.paste(pal[v], ((fi * W + x) * scale, (hi * H + y) * scale,
+                                          (fi * W + x + 1) * scale, (hi * H + y + 1) * scale))
+    im.save(path)
+
+
+TINT = 0.25          # share of the backdrop key colour in a hero palette
+
+
+def scene_keys(out):
+    import json
+    path = os.path.join(out, 'gfx', 'bd_keys.json')
+    if not os.path.exists(path):
+        return [(128, 128, 128)]
+    return [tuple(k) for k in json.load(open(path))['keys']]
+
+
+def key_light(key):
+    """Backdrop mean colour -> the colour the heroes are pulled toward: the
+    scene's hue at its own brightness, nudged a little toward the middle so
+    a black void doesn't crush the heroes and a white sky doesn't wash them."""
+    r, g, b = key
+    lum = (r * 3 + g * 6 + b) / 10
+    tgt = 70 + lum * 0.55
+    f = tgt / max(1.0, lum)
+    return tuple(min(255, int(v * f)) for v in (r, g, b))
+
+
+def cell_mask(c):
+    """Bit per 16x16 cell (row-major) that has any pixel."""
+    m = 0
+    for cy in range(3):
+        for cx in range(3):
+            if any(c.px[y][x] for y in range(cy * 16, cy * 16 + 16) for x in range(cx * 16, cx * 16 + 16)):
+                m |= 1 << (cy * 3 + cx)
+    return m
+
+
+def menu_bust(name, frame):
+    """32x32 bust (head and shoulders) for the menu's big portrait, in the
+    hero's FIELD palette (the menu loads those): nearest-colour remap.
+    The portraits thread replaces these with painted faces."""
+    import sprites
+    fpal = sprites.PALETTES[HEROES.index(name)]
+    bpal = pal16(name)
+    remap = {0: 0}
+    for i in range(1, 16):
+        r, g, b = bpal[i]
+        remap[i] = min(range(1, 16), key=lambda j: (fpal[j][0] - r) ** 2 * 3 + (fpal[j][1] - g) ** 2 * 4
+                       + (fpal[j][2] - b) ** 2 * 2)
+    hx, hy = pose_for(name, 0)['hd']
+    x0 = max(0, min(W - 32, int(hx) - 15))
+    y0 = max(0, int(hy) - 12 if name != 'osk' else int(hy) - 14)
+    c = Canvas(32, 32)
+    for y in range(32):
+        for x in range(32):
+            if y0 + y < H:
+                c.px[y][x] = remap[frame.px[y0 + y][x0 + x]]
     out = bytearray()
     for ty in range(4):
         for tx in range(4):
@@ -332,55 +789,51 @@ def frame_bytes(c):
     return bytes(out)
 
 
-def build():
-    frames = []
-    for hero in HEROES:
-        fr = []
-        for i, p in enumerate(POSES):
-            if i == 0:
-                p = pose(**IDLE.get(hero[0], {}))
-            fr.append(ko_frame(hero) if p is None else draw_pose(hero, p, i))
-        frames.append(fr)
-    return frames
-
-
 def main():
-    import sprites
     frames = build()
     out = os.path.join(HERE, '..', '..', 'build')
-    data = b''.join(frame_bytes(f) for fr in frames for f in fr)
-    open(os.path.join(out, 'gfx', 'battle_party.chr'), 'wb').write(data)
-    with open(os.path.join(out, 'gfx', 'battle_party.asm'), 'w') as f:
-        f.write('; generated by tools/art/battle_party.py\n.org $AB8000\n')
-        f.write('BattlePartyChr:\n.incbin "gfx/battle_party.chr"\n')
+    os.makedirs(os.path.join(out, 'gfx'), exist_ok=True)
+    g = os.path.join(out, 'gfx')
+    datas = [b''.join(frame_bytes(f) for f in fr) for fr in frames]
+    for n, d in zip(HEROES, datas):
+        open(os.path.join(g, f'battle_party_{n}.chr'), 'wb').write(d)
+    open(os.path.join(g, 'battle_hurt.pal'), 'wb').write(gfx.palette_bytes(hurt_palette()))
+    keys = scene_keys(out)
+    tint = b''
+    for k in keys:
+        kl = key_light(k)
+        lum = (k[0] * 3 + k[1] * 6 + k[2]) / 10
+        dark = 0.12 if lum < 60 else 0.06 if lum < 90 else 0.0   # night and dark scenes: a step lower (guide 7)
+        tint += b''.join(gfx.palette_bytes(tinted(n, kl, TINT, dark)) for n in HEROES)
+    open(os.path.join(g, 'battle_party_tint.pal'), 'wb').write(tint)
+    open(os.path.join(g, 'battle_party_menu.chr'), 'wb').write(
+        b''.join(menu_bust(n, fr[0]) for n, fr in zip(HEROES, frames)))
+    mask = b''.join(cell_mask(f).to_bytes(2, 'little') for fr in frames for f in fr)
+    open(os.path.join(g, 'battle_party_mask.bin'), 'wb').write(mask)
+    with open(os.path.join(g, 'battle_party.asm'), 'w') as f:
+        f.write('; generated by tools/art/battle_party.py\n')
+        f.write(f'BP_FRAME_SIZE = {FRAME_SIZE}\nBP_CHAR_SIZE = {FRAME_SIZE * NPOSES}\nBP_NPOSES = {NPOSES}\n')
+        f.write('.org $A58000\n')
+        for n in HEROES[:2]:
+            f.write(f'BattleParty_{n}:\n.incbin "gfx/battle_party_{n}.chr"\n')
+        f.write('; hero palettes 0-3 tinted toward each backdrop\'s key colour, 128 bytes per backdrop\n')
+        f.write('BattlePartyTint:\n.incbin "gfx/battle_party_tint.pal"\n')
+        f.write('; 32x32 busts for the menu (field palettes), 512 bytes per hero\n')
+        f.write('BattlePartyMenuChr:\n.incbin "gfx/battle_party_menu.chr"\n')
+        f.write('.org $AB8000\n')
+        for n in HEROES[2:]:
+            f.write(f'BattleParty_{n}:\n.incbin "gfx/battle_party_{n}.chr"\n')
         f.write('BattleHurtPal:\n.incbin "gfx/battle_hurt.pal"\n')
-        f.write(f'BP_FRAME_SIZE = 512\nBP_CHAR_SIZE = {512 * NPOSES}\n')
-    # hurt flash palette: every slot a red tone by brightness (outline stays dark)
-    base = sprites.PALETTES[0]
-    hurt = [(0, 0, 0)]
-    for i, (r, g, b) in enumerate(base[1:], 1):
-        lum = (r * 3 + g * 6 + b) / 10
-        hurt.append((min(255, int(90 + lum * 0.75)), int(lum * 0.25), int(lum * 0.2)) if i != O else (40, 0, 0))
-    open(os.path.join(out, 'gfx', 'battle_hurt.pal'), 'wb').write(gfx.palette_bytes(hurt))
-    # preview (3x)
+        f.write('; per hero x pose: bit per 16x16 cell (row-major 3x3) that is not empty\n')
+        f.write('BattlePartyMask:\n.incbin "gfx/battle_party_mask.bin"\n')
+        f.write('; long pointers to each hero\'s frames (4 bytes per hero id)\nBattlePartyPtr:\n')
+        for n in HEROES:
+            f.write(f' .dl BattleParty_{n}\n .db 0\n')
     try:
-        from PIL import Image
-        S = 3
-        im = Image.new('RGB', (32 * NPOSES * S, 32 * len(HEROES) * S), (120, 150, 190))
-        for hi, fr in enumerate(frames):
-            pal = sprites.PALETTES[HEROES[hi][2]]
-            for fi, f in enumerate(fr):
-                for y in range(32):
-                    for x in range(32):
-                        v = f.px[y][x]
-                        if v:
-                            for yy in range(S):
-                                for xx in range(S):
-                                    im.putpixel(((fi * 32 + x) * S + xx, (hi * 32 + y) * S + yy), tuple(pal[v]))
-        im.save(os.path.join(out, 'battle_party_preview.png'))
+        preview(frames, os.path.join(out, 'battle_party_preview.png'))
     except ImportError:
         pass
-    print(f'battle party: {len(data)} bytes')
+    print(f'battle party: {sum(len(d) for d in datas)} bytes, {len(keys)} backdrop tints')
 
 
 if __name__ == '__main__':
