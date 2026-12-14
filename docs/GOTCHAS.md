@@ -410,6 +410,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Combo metatiles for props on a big ground block.** A prop drawn over a 16 px ground tile breaks a 64 px
   block's cracks; ts_village adds `bay<xy>+<prop>` (the prop's upper layer over the exact block cell), no tiles.
 
+- **Backdrop floors: no diagonal lines.** The floor below the horizon is converted for the perspective
+  scroll, so a long diagonal (spokes of a floor rose, a slanted inlay) comes out as a zigzag. Use rings
+  (ellipses) and horizontal bands; the Archive backdrop lost its spokes for this.
+- **Field vs battle colour check.** Compare in-game shots, not map renders: the night maps are tinted by colour
+  math and the Mire by its fog (milestones/towers-r1/scripts: cap.py fields by warp poke, capbt.py one forced
+  fight per backdrop from a hask boot, pairs.py the numbers). Target |dL| and |dS| <= 0.12.
+
 ## Battle effects (battle FX r1, Dec 14)
 - **The CPU multiplier's operands are 8-bit.** `$4202`/`$4203` take 0-255; 256 is written as 0 and the product is 0.
   FxGrow returned 256 at full size and every letterbox/column vanished after 8 frames. Cap scale factors at 255.
@@ -421,6 +428,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Old save states and HDMA:** a state saved before the window gradient moved to one channel still has ch5-7 on,
   pointing at the old tables: the field turns garish. Fresh boots are fine; capture tools must clear `hdmaen_shadow`
   bits 5-7 before the first frame.
+- **FxWave's amplitude must not live in `s_n` (fx_s+12)**: the line loop counts in fx_s+12, so the wave grew with the
+  line number (a diagonal smear once bt_motion read FX_WAVEH). It is fx_s+16 now.
+- **The sink is per line only** (FX_WAVEV via bt_motion's EmBuild); FxQuake must not also subtract it from
+  bg1_vofs or the boss sinks twice as far.
 - **Clear `coldata2/3_shadow` before an entry wipe**: a map's own tint channels otherwise colour the white burn.
 
 ## Menus and text canvases (UI review r1 fixes, Dec 14)

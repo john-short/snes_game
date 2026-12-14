@@ -269,6 +269,14 @@ fx_vb1:      .res 2      ; BG1/BG2 VOFS before the quake
 fx_vb2:      .res 2
 fx_lim:      .res 2      ; window lines drawn (160 in battle, 224 for the entry wipe)
 fx_s:        .res 32     ; FX scratch (FxTick runs inside BtFrame: t0-t7 belong to callers)
+bt_vexp:     .res 2      ; victory panel (BtVicPanel): EXP and gold shown while counting up
+bt_vgold:    .res 2
+bt_vxt:      .res 2      ; EXP to show (bt_xp_sum capped at 65535)
+bt_vlv:      .res 8      ; each party slot's level before the EXP
+bt_vgain:    .res 40     ; per slot: HP, LP, Str, Def, Mag gained over all its level-ups
+bt_varts:    .res 24     ; per slot: up to 3 arts learned (ids)
+bt_vnart:    .res 8      ; per slot: arts learned
+bt_vline:    .res 2      ; panel line being written
 ; enemy motion (bt_motion.asm; EmBuild runs inside WaitFrame, so its own scratch, no t0-t7)
 b_shk:       .res 16     ; per slot: frames left of the hit shake
 em_y0:       .res 16     ; per enemy slot: first scanline of its band

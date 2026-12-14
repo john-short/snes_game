@@ -111,7 +111,7 @@ legend:
   ¦ skerry_3_3_13
   § skerry_3_4_13
   ¨ skerry_3_5_13
-  © basaltflags2
+  © skerry_3_6_13
   ª skerry_3_7_13
   « skerry_3_8_13
   ¬ skerry_3_9_13
@@ -122,117 +122,187 @@ legend:
   ² skerry_3_14_13
   ³ skerry_3_15_13
   ´ skerry_3_16_13
-  µ skerry_3_18_13
-  ¶ skerry_3_19_13
-  · skerry_3_20_13
-  ¸ skerry_3_21_13
-  ¹ skerry_3_22_13
-  º skerry_3_1_14
-  » skerry_3_2_14
-  ¼ skerry_3_3_14
-  ½ skerry_3_4_14
-  ¾ skerry_3_5_14
-  ¿ skerry_3_7_14
-  À skerry_3_8_14
-  Á skerry_3_9_14
-  Â skerry_3_10_14
-  Ã skerry_3_11_14
-  Ä skerry_3_12_14
-  Å skerry_3_13_14
-  Æ skerry_3_14_14
-  Ç skerry_3_15_14
-  È skerry_3_16_14
-  É skerry_3_18_14
-  Ê skerry_3_19_14
-  Ë skerry_3_20_14
-  Ì skerry_3_21_14
-  Í skerry_3_22_14
-  Î skerry_3_1_15
-  Ï skerry_3_2_15
-  Ð skerry_3_4_15
-  Ñ skerry_3_5_15
-  Ò skerry_3_7_15
-  Ó skerry_3_8_15
-  Ô skerry_3_9_15
-  Õ skerry_3_10_15
-  Ö skerry_3_11_15
-  × skerry_3_12_15
-  Ø skerry_3_13_15
-  Ù skerry_3_14_15
-  Ú skerry_3_15_15
-  Û skerry_3_16_15
-  Ü skerry_3_18_15
-  Ý skerry_3_19_15
-  Α skerry_3_21_15
-  Β skerry_3_22_15
-  Γ skerry_3_1_16
-  Δ skerry_3_2_16
-  Ε skerry_3_21_16
-  Ζ skerry_3_22_16
-  Η skerry_3_1_17
-  Θ skerry_3_2_17
-  Ι skerry_3_21_17
-  Κ skerry_3_22_17
-  Λ skerry_3_1_18
-  Μ skerry_3_2_18
-  Ν skerry_3_3_18
-  Ξ skerry_3_20_18
-  Ο skerry_3_21_18
-  Π skerry_3_22_18
-  Ρ skerry_3_1_19
-  Σ skerry_3_22_19
-  Τ skerry_3_1_20
-  Υ skerry_3_2_20
-  Φ skerry_3_21_20
-  Χ skerry_3_22_20
-  Ψ skerry_3_1_21
-  Ω skerry_3_2_21
-  α skerry_3_21_21
-  β skerry_3_22_21
-  γ skerry_3_2_22
-  δ skerry_3_3_22
-  ε skerry_3_5_22
-  ζ skerry_3_6_22
-  η skerry_3_20_22
-  θ skerry_3_21_22
-  ι skerry_3_3_23
-  κ skerry_3_4_23
-  λ skerry_3_5_23
-  μ skerry_3_8_23
-  ν skerry_3_9_23
-  ξ skerry_3_19_23
-  ο skerry_3_20_23
-  π skerry_3_4_24
-  ρ skerry_3_5_24
-  ς skerry_3_6_24
-  σ skerry_3_17_24
-  τ skerry_3_18_24
-  υ skerry_3_19_24
-  φ skerry_3_5_25
-  χ skerry_3_6_25
-  ψ skerry_3_7_25
-  ω skerry_3_8_25
-  一 skerry_3_9_25
-  丁 skerry_3_10_25
-  丂 skerry_3_11_25
-  七 skerry_3_12_25
-  丄 skerry_3_13_25
-  丅 skerry_3_14_25
-  丆 skerry_3_15_25
-  万 skerry_3_16_25
-  丈 skerry_3_17_25
-  三 skerry_3_18_25
-  上 skerry_3_8_26
-  下 skerry_3_9_26
-  丌 skerry_3_10_26
-  不 skerry_3_11_26
-  与 skerry_3_12_26
-  丏 skerry_3_13_26
-  丐 skerry_3_14_26
-  丑 skerry_3_15_26
-  丒 skerry_3_10_27
-  专 skerry_3_11_27
-  且 skerry_3_13_27
+  µ skerry_3_17_13
+  ¶ skerry_3_18_13
+  · skerry_3_19_13
+  ¸ skerry_3_20_13
+  ¹ skerry_3_21_13
+  º skerry_3_22_13
+  » skerry_3_1_14
+  ¼ skerry_3_2_14
+  ½ skerry_3_3_14
+  ¾ skerry_3_4_14
+  ¿ skerry_3_5_14
+  À skerry_3_6_14
+  Á skerry_3_7_14
+  Â skerry_3_8_14
+  Ã skerry_3_9_14
+  Ä skerry_3_10_14
+  Å skerry_3_11_14
+  Æ skerry_3_12_14
+  Ç skerry_3_13_14
+  È skerry_3_14_14
+  É skerry_3_15_14
+  Ê skerry_3_16_14
+  Ë skerry_3_17_14
+  Ì skerry_3_18_14
+  Í skerry_3_19_14
+  Î skerry_3_20_14
+  Ï skerry_3_21_14
+  Ð skerry_3_22_14
+  Ñ skerry_3_1_15
+  Ò skerry_3_2_15
+  Ó basaltflags2
+  Ô skerry_3_4_15
+  Õ skerry_3_5_15
+  Ö skerry_3_7_15
+  × skerry_3_8_15
+  Ø skerry_3_9_15
+  Ù skerry_3_10_15
+  Ú skerry_3_11_15
+  Û skerry_3_12_15
+  Ü skerry_3_13_15
+  Ý skerry_3_14_15
+  Α skerry_3_15_15
+  Β skerry_3_16_15
+  Γ skerry_3_18_15
+  Δ skerry_3_19_15
+  Ε skerry_3_21_15
+  Ζ skerry_3_22_15
+  Η skerry_3_1_16
+  Θ skerry_3_2_16
+  Ι skerry_3_21_16
+  Κ skerry_3_22_16
+  Λ skerry_3_1_17
+  Μ skerry_3_2_17
+  Ν skerry_3_4_17
+  Ξ skerry_3_5_17
+  Ο skerry_3_6_17
+  Π skerry_3_7_17
+  Ρ skerry_3_8_17
+  Σ skerry_3_9_17
+  Τ skerry_3_10_17
+  Υ skerry_3_11_17
+  Φ skerry_3_12_17
+  Χ skerry_3_13_17
+  Ψ skerry_3_14_17
+  Ω skerry_3_15_17
+  α skerry_3_16_17
+  β skerry_3_17_17
+  γ skerry_3_18_17
+  δ skerry_3_19_17
+  ε skerry_3_21_17
+  ζ skerry_3_22_17
+  η skerry_3_1_18
+  θ skerry_3_2_18
+  ι skerry_3_3_18
+  κ skerry_3_4_18
+  λ skerry_3_5_18
+  μ skerry_3_6_18
+  ν skerry_3_7_18
+  ξ skerry_3_8_18
+  ο skerry_3_9_18
+  π skerry_3_10_18
+  ρ skerry_3_11_18
+  ς skerry_3_12_18
+  σ skerry_3_13_18
+  τ skerry_3_14_18
+  υ skerry_3_15_18
+  φ skerry_3_16_18
+  χ skerry_3_17_18
+  ψ skerry_3_18_18
+  ω skerry_3_19_18
+  一 skerry_3_20_18
+  丁 skerry_3_21_18
+  丂 skerry_3_22_18
+  七 skerry_3_1_19
+  丄 skerry_3_3_19
+  丅 skerry_3_4_19
+  丆 skerry_3_5_19
+  万 skerry_3_6_19
+  丈 skerry_3_7_19
+  三 skerry_3_8_19
+  上 skerry_3_9_19
+  下 skerry_3_10_19
+  丌 skerry_3_11_19
+  不 skerry_3_12_19
+  与 skerry_3_13_19
+  丏 skerry_3_14_19
+  丐 skerry_3_15_19
+  丑 skerry_3_16_19
+  丒 skerry_3_17_19
+  专 skerry_3_18_19
+  且 skerry_3_19_19
+  丕 skerry_3_20_19
+  世 skerry_3_22_19
+  丗 skerry_3_1_20
+  丘 skerry_3_2_20
+  丙 skerry_3_4_20
+  业 skerry_3_5_20
+  丛 skerry_3_6_20
+  东 skerry_3_7_20
+  丝 skerry_3_8_20
+  丞 skerry_3_9_20
+  丟 skerry_3_10_20
+  丠 skerry_3_11_20
+  両 skerry_3_12_20
+  丢 skerry_3_13_20
+  丣 skerry_3_14_20
+  两 skerry_3_15_20
+  严 skerry_3_16_20
+  並 skerry_3_17_20
+  丧 skerry_3_18_20
+  丨 skerry_3_19_20
+  丩 skerry_3_21_20
+  个 skerry_3_22_20
+  丫 skerry_3_1_21
+  丬 skerry_3_2_21
+  中 skerry_3_21_21
+  丮 skerry_3_22_21
+  丯 skerry_3_2_22
+  丰 skerry_3_3_22
+  丱 skerry_3_5_22
+  串 skerry_3_6_22
+  丳 skerry_3_20_22
+  临 skerry_3_21_22
+  丵 skerry_3_3_23
+  丶 skerry_3_4_23
+  丷 skerry_3_5_23
+  丸 skerry_3_8_23
+  丹 skerry_3_9_23
+  为 skerry_3_19_23
+  主 skerry_3_20_23
+  丼 skerry_3_4_24
+  丽 skerry_3_5_24
+  举 skerry_3_6_24
+  丿 skerry_3_17_24
+  乀 skerry_3_18_24
+  乁 skerry_3_19_24
+  乂 skerry_3_5_25
+  乃 skerry_3_6_25
+  乄 skerry_3_7_25
+  久 skerry_3_8_25
+  乆 skerry_3_9_25
+  乇 skerry_3_10_25
+  么 skerry_3_11_25
+  义 skerry_3_12_25
+  乊 skerry_3_13_25
+  之 skerry_3_14_25
+  乌 skerry_3_15_25
+  乍 skerry_3_16_25
+  乎 skerry_3_17_25
+  乏 skerry_3_18_25
+  乐 skerry_3_8_26
+  乑 skerry_3_9_26
+  乒 skerry_3_10_26
+  乓 skerry_3_11_26
+  乔 skerry_3_12_26
+  乕 skerry_3_13_26
+  乖 skerry_3_14_26
+  乗 skerry_3_15_26
+  乘 skerry_3_10_27
+  乙 skerry_3_11_27
+  乚 skerry_3_13_27
 map:
   .,:;!=+*%%%%%%%%%%%%%%%%
   %%%%%%%%%%%%%%%%%%%%%%%%
@@ -247,21 +317,21 @@ map:
   %%%%bcdefghijklmnopq%%%%
   %%%rstuvwxyzABCDEFGHI%%%
   %%JKLMNOPQRSTUVWXYZ¡¢£%%
-  %¤¥¦§¨©ª«¬®¯°±²³´©µ¶·¸¹%
-  %º»¼½¾j¿ÀÁÂÃÄÅÆÇÈjÉÊËÌÍ%
-  %ÎÏjÐÑjÒÓÔÕÖ×ØÙÚÛ©ÜÝjΑΒ%
-  %ΓΔj©j©jj©j©©jjj©jjjjΕΖ%
-  %ΗΘjjjjjjjjj©jjj©©jj©ΙΚ%
-  %ΛΜΝ©©j©jjj©©jjjj©jjΞΟΠ%
-  %Ρj©jjjj©jjjjj©©jjjj©©Σ%
-  %ΤΥj©jj©jjjj©j©©©©©jjΦΧ%
-  %ΨΩjj©jjjjjjjjjjjjjj©αβ%
-  %%γδ©εζ©©j©jjjj©jjjjηθ%%
-  %%%ικλjjμνjjj©jjjjjξο%%%
-  %%%%πρςjjj©jjj©jjστυ%%%%
-  %%%%%φχψω一丁丂七丄丅丆万丈三%%%%%
-  %%%%%%%%上下丌不与丏丐丑%%%%%%%%
-  %%%%%%%%%%丒专j且%%%%%%%%%%
+  %¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º%
+  %»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐ%
+  %ÑÒÓÔÕÓÖ×ØÙÚÛÜÝΑΒjΓΔjΕΖ%
+  %ΗΘjjÓjjÓjÓjjÓjÓÓjjjÓΙΚ%
+  %ΛΜjΝΞΟΠΡΣΤΥΦΧΨΩαβγδjεζ%
+  %ηθικλμνξοπρςστυφχψω一丁丂%
+  %七j丄丅丆万丈三上下丌不与丏丐丑丒专且丕j世%
+  %丗丘j丙业丛东丝丞丟丠両丢丣两严並丧丨j丩个%
+  %丫丬jjjjjjjÓjjjÓÓjjÓÓÓ中丮%
+  %%丯丰j丱串ÓjjjÓÓjjjjÓjj丳临%%
+  %%%丵丶丷jÓ丸丹jjjjÓjjjj为主%%%
+  %%%%丼丽举jÓÓjjjjÓÓj丿乀乁%%%%
+  %%%%%乂乃乄久乆乇么义乊之乌乍乎乏%%%%%
+  %%%%%%%%乐乑乒乓乔乕乖乗%%%%%%%%
+  %%%%%%%%%%乘乙Ó乚%%%%%%%%%%
 npcs:
   16 22 lantern down still k6_shrine
 warps:

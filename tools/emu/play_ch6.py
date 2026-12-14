@@ -213,6 +213,10 @@ try:
         for x in range(4, 28):
             g[y][x] = True
     go(2, 14); p.talk_through('up')                           # chest (2,13)
+    if low(70):                                               # the stove is upstairs: heal at the isle lamp first
+        warp_to(14, 25, 'gale_isle', 'down')                  # (fights drift with any timing change)
+        shrine(12, 13)
+        warp_to(17, 10, 'gale_1', 'up')
     warp_to(4, 11, 'gale_2', 'up')
     scene(lambda: flag('G6_F2'), 100)
     shrine(8, 12)
