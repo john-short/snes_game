@@ -165,7 +165,9 @@ def court():
     m.npc(14, 31, 'wren', 'right', 'still', 'a6_wren', 'if IA_RACE')
     m.npc(8, 30, 'tidewife', 'right', 'still', 'a6_sister', 'if IA_RACE')
     m.npc(30, 16, 'tidewife', 'up', 'still', 'a6_sister2', 'if IA_RACE')
-    m.npc(2, 26, 'chest', 'down', 'still', 'a6_cache1', 'if IA_RACE')
+    m.npc(26, 33, 'tidewife', 'down', 'still', 'a6_sister3', 'if IA_RACE')
+    m.npc(2, 16, 'chest', 'down', 'still', 'a6_cache1', 'if IA_RACE')
+    m.trigger(35, 12, 'a6_arch', 'if IA_RACE')        # the cloister arch waits for the three sisters
     m.chest(36, 13, 'remedy', 2)
     m.chest(3, 34, 'lamp_oil', 2)
     for x in range(18, 22):
@@ -221,6 +223,8 @@ def cloister():
         m.warp(x, 29, 'abbey_court', COURT_FROM_CLOISTER[0], COURT_FROM_CLOISTER[1], 'down')
     m.npc(4, 22, 'lantern', 'down', 'still', 'a_shrine')               # actor 1: a lantern shrine
     m.npc(4, 6, 'chest', 'down', 'still', 'a6_cache2', 'if IA_RACE')   # Interlude A (Ch6)
+    m.npc(30, 20, 'child', 'left', 'still', 'a6_child', 'if IA_RACE')  # Bel, hiding in the east walk
+    m.trigger(17, 5, 'a6_cl_door', 'if IA_RACE')                         # the church door waits for Bel
     m.chest(29, 21, 'strong_tonic')
     m.chest(13, 16, 'smelling_salts', 2)
     m.init = 'a6_cloister_init'                   # Interlude A's flood (ch6_interlude.evt); nothing in Ch3
