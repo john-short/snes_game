@@ -411,4 +411,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   status box) must map its cells again after each redraw (`BtDrawNames` does it without `VwfOpen`'s wait).
 - `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
 - `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
+- In menus `PrintStr` is VWF (`MvPrintStr`): spaces no longer line things up, and `t0` after a string is narrower
+  than its length. Print each column as its own string at its own col (`MStrShopBuy/Sell/Leave`, inn Stay/Leave).
+- `MvFreeRect` uses `mv_c` as scratch: keep anything held in `mv_c` on the stack across it (it hung the file
+  screen: the draw loop ran past the run's end).
+- Strings passed to `PrintStr` in menus may hold UI glyphs (`$7F+`): `MvPrintStr` prints them as fixed cells
+  between VWF runs; `VwfFont` only covers `$20-$7F`.
+- BG3 has no free VWF tiles left in battle (234-255 went to the description strip): a new battle canvas has to
+  share a range that is never on screen at the same time (as the list and the message bar do).
 
