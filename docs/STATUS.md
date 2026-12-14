@@ -618,6 +618,28 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   seam, the rooms are symmetric (props break it up), and dark rooms show the floor dimmed outside the lantern.
 - Shots: project files milestones/art-archive/ (capture script there).
 
+## Chapter 6 art: enemies and backdrops (Dec 14)
+- Enemies hand-composed (tools/art/painted_ch6.py; preview `python3 tools/art/painted_ch6.py out.png`):
+  basin enemies Cinder Gull (soot gull, smouldering wing edges, `gull:cinder`), Wreck Picker (spider crab
+  wearing a split cask, a ship's bell and a lantern, `picker:wreck`), Rot Heron (kelp-draped heron on one
+  leg, `heron:rot`), Glass Scorpion (faceted kiln glass, prism sting, `scorpion:glass`), Frost Hare (rime
+  spikes, coiled to spring, `hare:frost`); their `E()` lines are in enemies.py (levels 25/25/29/29/32, no
+  formations yet: the Ch6 builder adds the world groups). Bosses replace the sculpt placeholders under the
+  same keys: Cinder Matron (`matron_boss:fire`, fire-coral queen with the lamp cage in her crown), Tempest Roc
+  (`roc_boss:storm`, wings spread, lightning in the flight feathers), Mire Mother (`toad_boss:mire`, the fed
+  toad with the Tidewives' shells and votive lamp), The Prime Lens (`crystal_boss:glass`, Fresnel lens in brass
+  gimbals, hovers), The Hoarfrost (`golem_boss:ice`, a keeper's frozen coat with an empty hood and a lantern
+  that drinks light). Enemy gfx now ends at `$A7` (32% full); `$FE-$FF` are spare enemy banks.
+- Backdrops (tools/art/bdscenes_ch6.py): five tower interiors on one round-tower kit (`tower_room`: curved
+  irregular courses, a helix stair, lancets left transparent so the HDMA sky is the weather; `ring_floor`:
+  curved flagstone rings) and five basins. `ember`, `frost`, `glass` were renamed in place to `skerry`,
+  `rime`, `lantern` (same ids); `gale`, `mire` repainted; `skerries`, `squall`, `sump`, `veilreach`,
+  `rimeshelf` appended. Per-line effects: heat shimmer over the Skerry lava and the Skerries horizon, aurora
+  ripple (wobble) at the Rime Light and on the Rime Shelf, fast-driving storm cloud on two drift classes over
+  the Squall Banks, drifting fog in the Sump; lava fissures, bog water and ice glaze are transparent so the
+  colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$FD`).
+- In-emulator check (all ten fights): project files milestones/ch6-art/.
+
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).
 - Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
@@ -635,7 +657,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Each uses 3 sub-palettes (5-7), up to 639 tiles, all 224 lines (fixes the wrap below y=160), an HDMA sky
   gradient and per-line parallax. ROM grew to 4 MB; backdrops live in `$C0+`.
 - The `gallow` and `veil` maps use the `gallow_quiet` / `veil_quiet` groups (no random fights; scripted fights there get the port and Veil backdrops).
-- Still to do: the Chapter 5-8 backdrops (fort, ember, frost, gale, mire, glass, seabed, clock) are the old
+- Still to do: the Chapter 7-8 backdrops (seabed, clock) are the old
   one-palette pictures, extended to 224 lines (their lines 160-223 are never seen); backdrop animation (drips, candles, kelp) is not done; boss
   rooms share their area's backdrop.
 
