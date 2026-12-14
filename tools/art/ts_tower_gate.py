@@ -21,6 +21,7 @@ What this file adds:
 Layout goes to build/gfx/gate_rooms.json.
 """
 import itertools
+import math
 import os
 import random
 import sys
@@ -46,7 +47,9 @@ DRESS = {
         # 1 ground: outline, mortar, Clockwright stone (5, pale blue-grey), verdigris (3),
         #   held water + glint, deep water, silt, shell
         H('#060a0c', '#18222a', '#3a4650', '#56646c', '#728088', '#909ea2', '#b0bcbc', '#3a6a5e',
-          '#4e8a76', '#76ae96', '#14424e', '#5ab4be', '#082832', '#6a7a6a', '#dce6dc'),
+          '#4e8a76', '#76ae96', '#1e4a50', '#3a7a7c', '#102c34', '#2e5c5c', '#dce6dc'),
+        # (towers r1 / Ch7 art: held water calmer and greyer, saturation ~0.45 not 0.65, as the battle;
+        #  glint + silt flecks kept close to the water so the bay reads as water, not a starfield)
         # 2 wall: Clockwright ashlar (6), glass panes (5, sea green behind), mortar, verdigris (2)
         H('#06080a', '#182028', '#2e3a44', '#46545e', '#64727a', '#8694a0', '#aab8c0', '#0c2a30',
           '#14424a', '#1e5c62', '#2e7a7c', '#6ac2c0', '#101820', '#3a6a5e', '#76ae96'),
@@ -62,7 +65,7 @@ DRESS = {
     'gate_cave': [
         # 1 ground: black wet rock (5), weed (3), drained pools + glint, deep, silt, tide-white
         H('#040506', '#121416', '#1c1f22', '#2a2e32', '#3a3f44', '#4c5258', '#60666c', '#22301e',
-          '#34482a', '#4a6236', '#0e2a30', '#4a8c94', '#061418', '#4a4a3e', '#c8ccc0'),
+          '#34482a', '#4a6236', '#0e2a30', '#22545a', '#061418', '#1e3a3c', '#c8ccc0'),
         H('#040506', '#101214', '#1c1f22', '#2a2e32', '#3a3f44', '#4c5258', '#60666c', '#1a1a14',
           '#2a2a20', '#3c3c2e', '#545444', '#c8ccc0', '#0c0e10', '#22301e', '#34482a'),
         TF.PALS[2],
@@ -173,11 +176,96 @@ def hull_decal(w, h, seed):
 
 
 # ---------------------------------------------------------------------------
+# Ch7 art (style guide): the Gate's own walls. Clockwright halls are ashlar with tall sea panes holding back
+# the sea (verdigris glazing bars, the green-blue water behind, as the seabed battle backdrop); gull_4 is
+# wet black rock with the old tide marks far up it. Wall kinds 'seapane' and 'tiderock' (ts_tower.WALLS,
+# installed by build_gate). Periods of 48/64 px keep the faces cheap: gate_lo and gate_hi run near 1,024 tiles.
+def seapane_strip(w, seed, fh):
+    P_ = 48
+    r = random.Random(seed + 19)
+    c = TF._Wrap(P_, fh)
+    GL = TF.BRICK                       # [deep sea .. light] glass slots of the gate wall palette
+    VG = TF.WMOSS                       # verdigris [dark, light]
+    base = fh - 9
+    for x in range(P_):
+        c.set(x, 0, TF.GRAN[5]); c.set(x, 1, TF.GRAN[4]); c.set(x, 2, TF.GRAN[2]); c.set(x, 3, TF.W_OUT)
+        px = x % 16
+        for y in range(4, base):
+            if px in (0, 1, 2, 13, 14, 15):                       # ashlar pier between panes
+                blk = ((y - 4) % 7 == 0) or ((x + 8 * (((y - 4) // 7) % 2)) % 16 == 0)
+                col = TF.WMORT if blk else TF.GRAN[3] if px in (0, 1) else TF.GRAN[2]
+            elif px == 3:
+                col = VG[1]                                       # frame, lit side
+            elif px == 12:
+                col = VG[0]
+            elif y < 7 and (px - 7.5) ** 2 / 20 + (7 - y) ** 2 / 9 > 1:
+                col = TF.GRAN[3]                                  # the pane's rounded head
+            elif y in (7, 15, 23) or px == 8:
+                col = VG[0]                                       # glazing bars
+            else:
+                t = (y - 4) / max(1, base - 4) + TF.K.bayer(x, y) * 0.3
+                col = GL[3] if t < 0.3 else GL[2] if t < 0.7 else GL[1]
+                if (x * 3 + y * 5 + seed) % 29 == 0:
+                    col = GL[4]                                   # a fleck of light in the sea
+            c.set(x, y, col)
+        for y in range(base, fh - 1):                             # the sill and wet plinth, tide-stained
+            col = TF.GRAN[4] if y == base else TF.GRAN[1] if (x + y) % 5 else TF.GRAN[0]
+            if y == base + 3 and r.random() < 0.6:
+                col = VG[0]
+            c.set(x, y, col)
+        c.set(x, fh - 1, TF.W_OUT)
+    out = Canvas(w, fh)
+    for y in range(fh):
+        for x in range(w):
+            out.px[y][x] = c.px[y][x % P_] or TF.GRAN[2]
+    return out
+
+
+def tiderock_strip(w, seed, fh):
+    """gull_4: black wet rock in rough ledges, a pale tide line high up, weed below it, dripping."""
+    P_ = 64
+    r = random.Random(seed + 23)
+    c = TF._Wrap(P_, fh)
+    ledges = [r.randrange(6, 12), r.randrange(16, 22)]
+    tide = 9
+    for x in range(P_):
+        c.set(x, 0, TF.GRAN[3]); c.set(x, 1, TF.GRAN[2]); c.set(x, 2, TF.W_OUT)
+        for y in range(3, fh - 1):
+            n = (math.sin(x * 0.7 + y * 0.3 + seed) + math.sin(x * 0.23 - y * 0.9)) * 0.5
+            n2 = (math.sin(x * 0.7 + (y - 1) * 0.3 + seed) + math.sin(x * 0.23 - (y - 1) * 0.9)) * 0.5
+            col = TF.GRAN[1] if n < -0.45 else TF.GRAN[2] if n < 0.05 else TF.GRAN[3]
+            if n > 0.05 and n - n2 > 0.12:
+                col = TF.GRAN[4]                                  # the lit top of a rock lump (key light above)
+            if any(y == l + int(2 * math.sin(x / 7 + l)) for l in ledges):
+                col = TF.GRAN[4]                                  # a ledge catching the light
+            elif any(y == l + 1 + int(2 * math.sin(x / 7 + l)) for l in ledges):
+                col = TF.W_OUT
+            if y == tide:
+                col = TF.BRICK[4] if x % 4 else TF.BRICK[3]       # the old tide line
+            elif y > tide and y < tide + 4 and (x * 7 + y) % 5 < 2:
+                col = TF.WMOSS[(x + y) % 2]                       # weed hanging under it
+            c.set(x, y, col)
+        if r.random() < 0.15:
+            for k in range(r.randrange(2, 6)):
+                c.set(x, tide + 4 + k, TF.BRICK[2])               # a wet streak
+        c.set(x, fh - 1, TF.W_OUT)
+    out = Canvas(w, fh)
+    for y in range(fh):
+        for x in range(w):
+            out.px[y][x] = c.px[y][x % P_] or TF.GRAN[2]
+    return out
+
+
+TT.WALLS['seapane'] = seapane_strip
+TT.WALLS['tiderock'] = tiderock_strip
+
+
+# ---------------------------------------------------------------------------
 def rooms():
     R = {}
     # ---- gull_4: under the Depths, newly drained (the old tide marks far up the walls) ----
     R['gull_4'] = dict(
-        w=36, h=32, seed=701, kind='bog', wall='brick', clock=False,   # wet rock, not Clockwright work
+        w=36, h=32, seed=701, kind='bog', wall='tiderock', clock=False,   # wet rock, not Clockwright work
         floor=[('rrect', C(1.5), C(9), C(34.5), C(31), 80), ('rect', C(16), C(7), C(19), C(10)),
                ('rect', C(16), C(30), C(19), C(32))],
         land=[('ell', C(17.5), C(11.5), C(5), C(2.6)), ('rect', C(16), C(7), C(19), C(11)),
@@ -186,12 +274,13 @@ def rooms():
               ('ell', C(17.5), C(25), C(5.4), C(2.8))],
         boards=[(B((14, 13.4), (11, 15)), BW), (B((21, 13.6), (23.4, 16.2)), BW),
                 (B((10.6, 19.2), (13.8, 23)), BW), (B((24.6, 21), (21.6, 22.8)), BW)],
+        drowned=[(C(6), C(27)), (C(30), C(27))],
         features=[(C(16.5), 'arch', C(9))],
         doors=[(17, 8), (18, 8)],
     )
     # ---- the Drowned Stair: down under a dome of held-back sea ----
     R['gate_stair'] = dict(
-        w=28, h=40, seed=703, kind='bog', wall='brick',
+        w=28, h=40, seed=703, kind='bog', wall='seapane',
         floor=[('rrect', C(1.5), C(9), C(26.5), C(39), 96), ('rect', C(12), C(38), C(16), C(40))],
         land=[('rect', C(12), C(9), C(16), C(14)), ('ell', C(14), C(14.5), C(4.5), C(2)),
               ('ell', C(14), C(37), C(5), C(2.4)), ('rect', C(12), C(37), C(16), C(40)),
@@ -199,12 +288,13 @@ def rooms():
         boards=[(B((14, 16), (14, 19), (8.4, 21)), BW + 2), (B((7, 24), (10, 26.5), (19.6, 27.4)), BW + 2),
                 (B((22, 30.4), (20, 33), (15.2, 35.4)), BW + 2)],
         scum=[(C(20), C(19), 40, 10), (C(6), C(31), 36, 10)],
-        features=[(C(13), 'arch', C(9)), (C(5), 'window_moon'), (C(21), 'window_moon')],
+        drowned=[(C(21), C(16)), (C(7), C(33)), (C(23), C(36))],
+        features=[(C(13), 'arch', C(9))],
         doors=[(13, 8), (14, 8)],
     )
     # ---- the Clockwright causeway; the Meridian's hull fills the east ----
     R['gate_causeway'] = dict(
-        w=48, h=32, seed=705, kind='bog', wall='brick',
+        w=48, h=32, seed=705, kind='bog', wall='seapane',
         floor=[('rrect', C(1.5), C(9), C(46.5), C(31), 64), ('rect', C(4), C(30), C(7), C(32))],
         land=[('rect', C(2), C(26), C(8), C(32)), ('ell', C(5), C(25), C(3.4), C(1.8)),
               ('ell', C(21), C(19), C(4), C(2.4)), ('ell', C(9), C(12), C(4), C(2.4)),
@@ -214,12 +304,13 @@ def rooms():
                 (B((24.8, 19.4), (36.6, 19.4)), BW + 4)],
         hull=(C(37), C(14), C(9), C(6)),
         scum=[(C(14), C(25), 36, 10), (C(28), C(27), 40, 12), (C(4), C(15), 24, 8)],
-        features=[(C(8), 'arch', C(9)), (C(18), 'window_moon'), (C(26), 'window_moon')],
+        drowned=[(C(30), C(27)), (C(16), C(28)), (C(42), C(26))],
+        features=[(C(8), 'arch', C(9))],
         doors=[(8, 8), (9, 8)],
     )
     # ---- the sluice halls: three levers, two basins ----
     R['gate_sluice'] = dict(
-        w=36, h=34, seed=707, kind='bog', wall='brick',
+        w=36, h=34, seed=707, kind='bog', wall='seapane',
         floor=[('rrect', C(1.5), C(9), C(34.5), C(33), 72), ('rect', C(17), C(32), C(19), C(34))],
         land=[('ell', C(18), C(30.5), C(5), C(2.2)), ('rect', C(17), C(31), C(19), C(34)),
               ('ell', C(6.5), C(21), C(3.4), C(2.6)),            # the west island (lever 2)
@@ -231,7 +322,8 @@ def rooms():
                 'n': [(B((28.4, 14.2), (24, 12.2), (21.8, 11.8)), BW)]},          # the lock shut: the north walk
         levers={'1': (20, 29), '2': (5, 19), '3': (31, 15)},
         scum=[(C(27), C(25), 34, 10)],
-        features=[(C(17), 'arch', C(11)), (C(7), 'slit'), (C(28), 'slit')],
+        drowned=[(C(10), C(14)), (C(27), C(27)), (C(31), C(24))],
+        features=[(C(17), 'arch', C(11))],
         doors=[(17, 10), (18, 10)],
     )
     return R
@@ -362,6 +454,8 @@ def build_gate(name, outdir=None):
              TF.FLOORS.get('peat'))
     TF.PALS = DRESS['gate_cave' if name == 'gate_cave' else 'gate']
     TF.DARK, TF.LIGHT = TF._shift_maps()
+    saved_ws = TF.wall_strip
+    TF.wall_strip = TT._wall_strip_z(M._ORIG_WS)
     if name != 'gate_cave':
         TF.FLOORS['peat'] = clockstone_tex       # the islands are Clockwright stone here
     specs = rooms()
@@ -385,11 +479,13 @@ def build_gate(name, outdir=None):
     finally:
         (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells, peat) = saved
         TF.FLOORS['peat'] = peat
+        TF.wall_strip = saved_ws
 
 
 if __name__ == '__main__':
     # preview: python3 tools/art/ts_tower_gate.py [room] -> /tmp/gate_<room>.png
     from PIL import Image
+    TF.wall_strip = TT._wall_strip_z(M._ORIG_WS)
     specs = rooms()
     for rn in (sys.argv[1:] or list(specs)):
         TF.PALS = DRESS['gate_cave' if rn == 'gull_4' else 'gate']

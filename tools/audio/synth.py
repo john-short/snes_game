@@ -404,7 +404,7 @@ def build_instruments():
         return a * (0.4 + 0.6 * ramp(t, 2000))
     x, st, L = wave(57, 2048, 2000, choir_amp, fmax=6000, seed=17)
     x[:st] += att_noise(1500, st, 0.03, 1500, 6000, 27, 0.08)
-    sustained('choir', x, st, 57, a=10, d=7, sl=7, sr=0)
+    sustained('choir', x, st, 57, a=9, d=7, sl=7, sr=0)
     # 8 brass: "blat" attack, the spectrum opens up over ~60 ms
     att = 2000
     x, st, L = wave(55, 1024, att, lambda h, t: (1.0 / h ** 0.85) * ramp(t, att * (0.15 + h / 24.0)) * (1 + 0.4 * (1 - ramp(t, att))) if h <= 24 else 0,

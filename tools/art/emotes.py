@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Body poses for cutscenes: 8 extra field frames per main character.
+
+Each pose is derived from the character's own shipped frames (sprites.sheet_frames,
+after the walk bob), so it keeps the sheet's palette, outline and costume:
+
+  kneel     down view, 4 px lower: the legs fold under (head and torso kept)
+  sit       side view (facing left), lowered, the thighs out in front
+  lie       on the back, face up: the side frame shortened to 16 rows and turned
+  armsup    down view, both arms raised beside the head
+  lookup    down view, eyes raised a pixel
+  hurt      down view, head knocked a pixel aside and down, eyes squeezed shut
+  bow       down view, the head dipped 3 px showing its crown (the up frame's head)
+  surprise  down view, a 2 px hop with the arms flung out
+
+The frames are appended after a sheet's 9 walk frames (frames 9-16), so the field
+engine's `sheet base + frame*192` reaches them unchanged. `PoseFrame` (written into
+build/gfx/sprites.asm by sprites.py) is one byte per sheet and pose,
+PoseFrame[sheet*8 + pose] = frame number, $FF where a sheet has no poses; the
+script op `pose ACTOR KIND` reads it. build/gfx/poses.inc holds POSE_* ids.
+"""
+
+POSES = ['kneel', 'sit', 'lie', 'armsup', 'lookup', 'hurt', 'bow', 'surprise']
+
+# sheets that get poses (sprites.SHEETS names): the party and the key NPCs
+POSE_SHEETS = ('mira', 'osk', 'pell', 'tamsin', 'hob', 'corvane', 'abbess', 'solenne', 'sallow', 'wren',
+               'teo', 'rhee')
+
+W, H = 16, 24
+INK, SKIN, SKIN_D, SLEEVE, SLEEVE_D, EYE = 1, 2, 3, 6, 7, 10
+HEAD_ROWS = 12          # rows 0-11 are the head in every body frame
+
+
+def _blank():
+    return [[0] * W for _ in range(H)]
+
+
+def _copy(px):
+    return [row[:] for row in px]
+
+
+def _canvas(px):
+    from pixel import Canvas
+    c = Canvas(W, H)
+    c.px = px
+    return c
+
+
+def _shift(px, dy=0, dx=0):
+    out = _blank()
+    for y in range(H):
+        for x in range(W):
+            sy, sx = y - dy, x - dx
+            if 0 <= sy < H and 0 <= sx < W:
+                out[y][x] = px[sy][sx]
+    return out
+
+
+def _feet_row(px):
+    """The lowest non-empty row (the feet or the shadow)."""
+    for y in range(H - 1, -1, -1):
+        if any(px[y]):
+            return y
+    return H - 1
+
+
+def _outline(px):
+    """Ink round any filled pixel that touches the empty background."""
+    out = _copy(px)
+    for y in range(H):
+        for x in range(W):
+            if px[y][x]:
+                continue
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                a, b = x + dx, y + dy
+                if 0 <= a < W and 0 <= b < H and px[b][a] not in (0, INK):
+                    out[y][x] = INK
+                    break
+    return out
+
+
+def kneel(down, side, up):
+    feet = _feet_row(down)
+    out = _blank()
+    body_end = 17                                     # head and torso: rows 0-16
+    for y in range(body_end):
+        out[y + 4][:] = down[y][:]
+    for k, sy in enumerate((feet - 3, feet - 1, feet)):   # knees, shins folded under, the shadow
+        if 0 <= sy < H and body_end + 4 + k < H:
+            out[body_end + 4 + k][:] = [c if c else out[body_end + 4 + k][i] for i, c in enumerate(down[sy])]
+    return out
+
+
+def sit(down, side, up):
+    feet = _feet_row(side)
+    out = _blank()
+    for y in range(17):
+        out[y + 4][:] = side[y][:]
+    # the thighs out in front (the frame faces left), a boot at the end, on the ground row
+    trouser = next((c for c in side[feet - 3] if c not in (0, INK)), 8)
+    boot = next((c for c in side[feet - 1] if c not in (0, INK)), 11)
+    for y in (20, 21):
+        for x in range(2, 10):
+            if not out[y][x] or out[y][x] == INK:
+                out[y][x] = trouser
+    for y in (20, 21, 22):
+        out[y][1] = boot
+    for x in range(3, 13):
+        out[22][x] = out[22][x] or 0
+    return _outline(out)
+
+
+def lie(down, side, up):
+    # keep the head (12 rows), 2 torso rows and 2 leg rows: 16 rows; turn clockwise so the face points up
+    feet = _feet_row(side)
+    rows = side[0:12] + [side[13], side[16], side[feet - 2], side[feet - 1]]
+    turned = [[rows[15 - x][y] for x in range(16)] for y in range(16)]   # rotate 90 degrees clockwise
+    out = _blank()
+    for y in range(16):
+        out[y + 8][:] = turned[y][:]
+    return _outline(out)
+
+
+def armsup(down, side, up):
+    out = _copy(down)
+    # take the hanging arms off: anything outside the torso columns below the head
+    for y in range(HEAD_ROWS, 20):
+        for x in (0, 1, 2, 13, 14, 15):
+            out[y][x] = 0
+    for x0, x1 in ((0, 1), (15, 14)):                    # outline column, sleeve column
+        for y in range(4, 14):
+            out[y][x0] = INK
+            out[y][x1] = SLEEVE if y > 6 else SKIN
+        out[3][x1] = INK
+    return _outline(out)
+
+
+def lookup(down, side, up):
+    out = _copy(down)
+    for x in range(W):
+        ys = [y for y in range(1, HEAD_ROWS) if down[y][x] == EYE]
+        if not ys:
+            continue
+        top, bot = min(ys), max(ys)
+        out[top - 1][x] = EYE                          # each eye column one row higher
+        out[bot][x] = down[top - 1][x]                  # its old lowest pixel takes the colour above
+    return out
+
+
+def hurt(down, side, up):
+    out = _copy(down)
+    head = _shift([row[:] if i < HEAD_ROWS else [0] * W for i, row in enumerate(down)], dy=1, dx=-1)
+    for y in range(HEAD_ROWS + 1):
+        for x in range(W):
+            if head[y][x]:
+                out[y][x] = head[y][x]
+            elif y < HEAD_ROWS:
+                out[y][x] = 0
+    for y in range(HEAD_ROWS + 1):                      # eyes squeezed shut: a dark dash
+        for x in range(W):
+            if out[y][x] == EYE:
+                out[y][x] = SKIN_D if (y + 1 < H and out[y + 1][x] == EYE) else INK
+    return _outline(out)
+
+
+def bow(down, side, up):
+    out = _copy(down)
+    for y in range(HEAD_ROWS):                         # clear the head, then the crown 3 px lower
+        out[y] = [0] * W
+    for y in range(HEAD_ROWS):
+        for x in range(W):
+            if up[y][x] and y + 3 < H:
+                out[y + 3][x] = up[y][x]
+    return _outline(out)
+
+
+def surprise(down, side, up):
+    out = _shift(down, dy=-2)
+    for y in range(HEAD_ROWS, 18):
+        for x in (0, 1, 14, 15):
+            out[y][x] = 0
+    for y in (13, 14):                                  # arms flung out, palms open
+        for x in (0, 1, 14, 15):
+            out[y][x] = SLEEVE if x in (1, 14) else SKIN
+    return _outline(out)
+
+
+BUILDERS = [kneel, sit, lie, armsup, lookup, hurt, bow, surprise]
+
+
+def pose_frames(name, frames):
+    """frames: the sheet's 9 shipped frames (down 0-2, up 3-5, left 6-8).
+    Returns 8 Canvas frames, or [] if the sheet has no poses."""
+    if name not in POSE_SHEETS:
+        return []
+    down, up, side = frames[0].px, frames[3].px, frames[6].px
+    return [_canvas(b(down, side, up)) for b in BUILDERS]
+
+
+def pose_table(sheet_names):
+    """PoseFrame bytes: per sheet 8 entries, frame 9+i or $FF."""
+    out = []
+    for name in sheet_names:
+        has = name in POSE_SHEETS
+        out += [(9 + i) if has else 0xFF for i in range(len(POSES))]
+    return out
+
+
+def write_inc(path):
+    with open(path, 'w') as f:
+        f.write('; generated by tools/art/emotes.py\n')
+        for i, p in enumerate(POSES):
+            f.write(f'POSE_{p.upper()} = {i}\n')
+        f.write(f'POSE_COUNT = {len(POSES)}\n')

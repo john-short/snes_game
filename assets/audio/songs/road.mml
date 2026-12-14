@@ -6,7 +6,7 @@
 ; takes the tune up an octave). ~107 s loop.
 #tempo 100
 #gain -1.2            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 5 56 38 34 1
+#echo 4 56 38 34 1
 #def BE e b > e < b
 #def BC c g > c < g
 #def BD d a > d < a
@@ -14,7 +14,7 @@
 #def BB < b > f+ b f+
 #def BG < g > d g d
 #ch 1
-@reed v88 p8 o4 l8 E1 V26,7,32
+@reed v88 p8 o4 l8 E1 V24,6,32
 r1 r1
 L
 e4 g4 b4. a | g4 f+ e f+2 | e4 g4 > c4. < b | a2. r4 |
@@ -24,7 +24,7 @@ g4 b4 > d4. c < | b4 a > c < a2 | f+4 d+ f+ b2 | e2. r4 |
 r1 r1 r1 r1 r1 r1 r1 r1
 r1 r1 r1 r1 r1 r1 r1 r1
 #ch 2
-@flute v70 p15 o5 l8 E1 V36,7,32
+@flute v70 p15 o5 l8 E1 V22,6,32
 r1 r1
 L
 w63,192 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1

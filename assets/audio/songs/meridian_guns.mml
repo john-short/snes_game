@@ -1,0 +1,71 @@
+#title The Meridian's Guns
+; The Meridian's broadside (Chapter 7 set piece, showcase #10: the gun ports run
+; out and recoil). B minor, 4/4, 168 bpm. Every bar fires: kick and timpani
+; together on 1 and the and-of-2 (the guns), the snare answers. The trumpet
+; hammers a repeated-note riff; B gives the horn a broad line over brass stabs;
+; A' doubles the riff with the horn an octave down. A 8 (Bm Bm G A | Bm Bm F#
+; F#), B 8 (G A Bm F# | G A F# F#), A' 8. Intro 2 bars of guns. ~36 s.
+#tempo 168
+#gain 1.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#echo 2 30 24 20 1
+#slot battle
+#sfxvoices 8 7
+#def RA o4 b8 b8 r8 b8 r8 a8 b4 | o5 d8 d8 r8 d8 r8 c+8 d4 | o4 b8 b8 r8 b8 r8 a8 g4 | o4 a8 a8 r8 a8 r8 b8 o5 c+4 | o4 b8 b8 r8 b8 r8 a8 b4 | o5 f+8 f+8 r8 f+8 r8 e8 d4 | o5 c+8 c+8 r8 c+8 r8 o4 b8 a+4 | o4 f+2. r4 |
+#def OS c c > c < c c > c < c c
+#def BS c c > c < c c > c < c c
+#def SA k-1{OS} k-1{OS} k-5{OS} k-3{OS} k-1{OS} k-1{OS} k-6{OS} k-6{OS}
+#def SB k-5{OS} k-3{OS} k-1{OS} k-6{OS} k-5{OS} k-3{OS} k-6{OS} k-6{OS}
+#def LA k-1{BS} k-1{BS} k-5{BS} k-3{BS} k-1{BS} k-1{BS} k-6{BS} k-6{BS}
+#def LB k-5{BS} k-3{BS} k-1{BS} k-6{BS} k-5{BS} k-3{BS} k-6{BS} k-6{BS}
+#def GUN c4. c8 r2
+#ch 1
+@brass v82 p9 l4 q8 E1
+r1 r1
+L
+{RA}
+o4 g8 r8 r4 r8 g8 r4 | a8 r8 r4 r8 a8 r4 | f+8 r8 r4 r8 f+8 r4 | f+8 r8 r4 r8 f+8 r4 |
+o4 g8 r8 r4 r8 g8 r4 | a8 r8 r4 r8 a8 r4 | c+8 r8 r4 r8 c+8 r4 | c+8 r8 r4 r8 c+8 r4 |
+{RA}
+#ch 2
+@horn q8 v48 p13 l1 E1 V24,7,48
+o4 f+ f+
+L
+o4 f+ ^ d e f+ ^ c+ ^
+v84 l2 o4 b o5 d | c+ e | d c+4 o4 b4 | a+1 | b2 o5 d2 | e f+ | f+ e4 c+4 | c+1 |
+v76 l4 k-12 {RA} k0 v48 l1
+#ch 3
+@strings v52 p4 o4 l8 q5 E1
+k-1{OS} k-1{OS}
+L
+{SA} {SB} {SA} k0
+#ch 4
+@bass v72 p10 o2 l8 q6
+k-1{BS} k-1{BS}
+L
+{LA} {LB} {LA} k0
+#ch 5
+; the guns: timpani on the chord root with the kick
+@timpani v76 p8 l8
+o3 b4. b8 r2 b4. b8 r2
+L
+o3 b4. b8 r2 b4. b8 r2 g4. g8 r2 a4. a8 r2 b4. b8 r2 b4. b8 r2 f+4. f+8 r2 f+4. f+8 f+16 f+16 f+16 f+16 f+8 f+8
+o3 g4. g8 r2 a4. a8 r2 b4. b8 r2 f+4. f+8 r2 g4. g8 r2 a4. a8 r2 f+4. f+8 r2 f+4. f+8 f+16 f+16 f+16 f+16 f+8 f+8
+o3 b4. b8 r2 b4. b8 r2 g4. g8 r2 a4. a8 r2 b4. b8 r2 b4. b8 r2 f+4. f+8 r2 f+4. f+8 f+16 f+16 f+16 f+16 f+8 f+8
+#ch 6
+; the kick doubles the guns; toms roll at each section's end
+@kick v90 p10 o5 l8
+{GUN} {GUN}
+L
+[{GUN}]7 @tom v96 o5 c4 o4 a4 f4 d4 o5 @kick v90
+[{GUN}]7 @tom v96 o5 c4 o4 a4 f4 d4 o5 @kick v90
+[{GUN}]7 @tom v96 o5 c4 o4 a4 f4 d4 o5 @kick v90
+#ch 7
+@snare v72 p12 o5 l8
+r1 r2 c16 c16 c16 c16 c8 c8
+L
+[r4 c4 r4 c8 c8]7 r1 [r4 c4 r4 c8 c8]7 r1 [r4 c4 r4 c8 c8]7 r1
+#ch 8
+@hihat p16 o5 l8
+[v64 c v32 c]8
+L
+[v64 c v32 c]96

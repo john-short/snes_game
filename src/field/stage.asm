@@ -1268,6 +1268,7 @@ StTint:
  .ai16
  jsl ScrFetchL
  sta st_tint
+ cmp #0                  ; ScrFetch's flags are its `inc scr_ptr`'s, not the operand's
  beq +
  jsr StTintRegs
  rts
