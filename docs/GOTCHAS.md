@@ -393,6 +393,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
 - The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
   40-90 tiles, so a three-picture formation fits, but keep new ones near that size.
+- **Emulator states from an older build scribble battle colours.** The window-gradient HDMA table pointers (ch4-7 then,
+  ch4 since battle FX r1) are set only by WinGradSetup (boot, world map). A `.state` saved by an older build keeps the old pointers; when bank
+  `$80` code grew by a non-multiple of 5 bytes the channels read the gradient tables misaligned and wrote junk to
+  CGRAM every frame (green/red patches over the backdrop, not fixed by a palette upload). BtInit now re-arms them
+  (`WinGradSetupL`). Any channel set up once at boot has the same trap for capture scripts that load old states.
 - **The world map's camera distance is in code too.** WorldCamera (field/world.asm) offsets the camera by
   M7Sin * BACK / 256; it used `ror` for BACK = 128. Changing m7world.YACHT_BACK without it puts the yacht off
   its own cell (it floated over the plane edge).
@@ -409,3 +414,27 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Same-name cells in a painted room are separate metatiles.** `room_cells` names every painted cell by position, so
   a floor sheet laid over 200 cells costs 200 metatiles (512 per map). Shared cells need their own names in the
   layout rows (ts_tower_rime `lay_ice` letters `A`-`P`).
+
+## Battle effects (battle FX r1, Dec 14)
+- **The CPU multiplier's operands are 8-bit.** `$4202`/`$4203` take 0-255; 256 is written as 0 and the product is 0.
+  FxGrow returned 256 at full size and every letterbox/column vanished after 8 frames. Cap scale factors at 255.
+- **bt_fx.asm scratch `fx_s`:** the particle spawner owns `fx_s+0..+14` (`s_x`, `s_y`, `s_n` = +4/+6/+12); window
+  shapes and the death shred use `+16..+28`. Reusing `s_x`/`s_y` as line counters inside a shape broke the dissolve.
+- **Art shapes and death dissolves share W1/W2.** FxShredLines would mask the boss inside a ray shape; a dissolve
+  now pauses (BtUpdateEnemyPals) while `fx_wk` is set.
+- **A whole-screen `tint` must be `untint`ed before `end`.** bd_generic left ADD white on through victory.
+- **Old save states and HDMA:** a state saved before the window gradient moved to one channel still has ch5-7 on,
+  pointing at the old tables: the field turns garish. Fresh boots are fine; capture tools must clear `hdmaen_shadow`
+  bits 5-7 before the first frame.
+- **Clear `coldata2/3_shadow` before an entry wipe**: a map's own tint channels otherwise colour the white burn.
+
+## Menus and text canvases (UI review r1 fixes, Dec 14)
+- Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the
+  pending upload range; the old values drop the new canvas's tiles and the cells show whatever was in VRAM (the
+  battle names showed the field menu's "Options" and backdrop tiles).
+- `Bg3Offset` is a bank `$80` `rts` routine: battle code (bank `$82`) can't `jsr` it; compute `(row*32+col)*2` inline.
+- `DrawWindow` overwrites the cells under it, so a canvas mapped inside a window that is redrawn often (the battle
+  status box) must map its cells again after each redraw (`BtDrawNames` does it without `VwfOpen`'s wait).
+- `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
+- `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
+

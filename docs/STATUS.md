@@ -381,7 +381,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   (`r6_down` triggers on row 22, the rime_2 stair lands her on row 21), so she can't walk out alone; shelf_edge uses
   group `shelf_quiet` (no random fights, the rimeshelf backdrop for the *Tern* fight); the lamp room has the frosted
   great lens (`frozen_lamp`) and the keeper's chair, and the Hoarfrost sits in it as a field actor (sprite sheet
-  `hoarfrost`, palette 26) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
+  `hoarfrost`, palette 27) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
 - Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
   the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
   opens on the snow south of the camp (the cliff shows once the party walks north).
@@ -409,6 +409,46 @@ that reviewers should look at. It is a work in progress, not a final report.
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
 
+## Battle FX r1 (presentation review r1, battle part; milestones/battle-fx-r1/, Dec 14)
+- Every Art has its own effect (27 party Arts, enemy Arts, items): HDMA window shapes (Glimmer column, Radiance rays,
+  Lighthouse beam), colour-math tints with ramps, mosaic, per-line wave, quake, palette cycling, 61 particle
+  templates over 25 new effect sprites. Per-hero hit sparks, enemy claw/bite sparks, crit burst + freeze + gold number.
+- Deaths: the black-strip row erase is gone; enemies whiten and dissolve bottom-up by scanline with dust. Bosses have
+  scripted deaths: sink (Hermit King, Bilge Queen, Mire Mother), burn (Cinder Matron), shatter (Hoarfrost, Prime Lens,
+  Warden), ghost (Bellwraith, Proctor-General), blown (Tempest Roc), generic machine/soldier explosion (others).
+- Battle entry: iris onto the leader (normal), torn shear + mosaic + white burn (bosses); world map and dark maps keep
+  the mosaic fade. Boss intro letterbox + quake. Victory sparkles on the party before the results text.
+- Open: shatter has no live boss in Ch1-5 to verify in play (tested on a forced Hermit King); Mode 7 Argus keeps its
+  own effects plus particles (no ch6 shapes there); the results panel is still text in the message bar; party
+  motion (bt_motion, sprites thread) can add `fx_wave` per line later.
+
+## UI review r1 fixes (milestones/ui-r1, fixes and shots in milestones/ui-fix-r1, Dec 14)
+- P1-1 title: New Game / Continue / Options and the credits are VWF canvases; the credits are two light-grey lines
+  10 px apart at rows 24-26, the menu items 16 px apart at rows 17-21. Nothing overlaps.
+- P1-2 battle status: names in the VWF (`BtDrawNames`), HP `cur/max` 4 digits each from col 17, LP at 27-29,
+  ailment letter at col 30. "Tamsin 355/355" has room.
+- P1-3 status screen: rows 16 px apart in the header (name + Lv, title, HP / Exp, LP / Next), stats and equipment
+  every other row, a 48x48 face cell; L/R order fixed (P2-14).
+- P1-4 shops: only joined members who can use a piece of gear, gold when it raises their stat total, white when
+  equal, grey when lower; "Owned 15" spacing (P2-15); the quantity popup sits over the price column (P2-13 part).
+- P1-5 saving over a used file asks "Overwrite File n?  Yes  No".
+- P1-6 Options (field menu and title): Message speed (Instant / Fast = old speed / Normal / Slow), Battle speed
+  (message pauses x0.5 / x1 / x1.5), Sound Stereo / Mono (new driver command `$07`), Window colour (Blue, Teal,
+  Plum, Slate, Umber; live). Saved in SRAM `$70:1800`, apart from the files. Checked in bsnes (persists over reset).
+- P2-7 (part): VWF now on the title, the field Yes/No box and the battle names. Field menus, shops, the inn box and
+  the save screen still use the fixed 8x8 font.
+- P2-8 (part): main menu, status and equip have a blank row between groups; equip compare is "129 > 115" with
+  spaces. Battle status and the battle Arts/Item lists still use 8 px rows (no tile rows to spare).
+- P2-9: the window gradient's top is darker (white text 7:1, was 3.9:1), so the battle Arts/Item windows read.
+- P2-10: main menu fits 4 members (6 rows each, LP off the frame), Options command, map name in its own strip.
+- P2-12: key items are listed after everything else in Items.
+- Open from the review: one portrait source (P2-11, the portraits thread puts 48x48 faces in the cells left for
+  them: main menu cols 1-6 rows slot*6+1..+6, status x 8-55 y 16-63), the rest of P2-7/P2-8, item target picker
+  still covers names (P2-13), battle descriptions (P2-16), overscan margins on the shop/desc windows at row 0
+  (P2-17), P3-18 to P3-21.
+- Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
+  overwrite prompt (No keeps, Yes writes), load after a reset.
+
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
   Volt Jelly, Gale Harpy, Prism Wisp/Reflection, Glass Golem, Mirror Knight, Bog Toad, Mire Leech, Peat Shambler)
@@ -421,9 +461,12 @@ that reviewers should look at. It is a work in progress, not a final report.
   Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
 - P2-5 (part): a 2 px mouth on every down frame; hooded eyes moved in from the hood. P2-8 (part): Proctor-General
   redrawn at 66x88 (was the Proctor recoloured), Captain Orme has his own picture (`captain:orme`).
-- Open from the review: emote frames (P2-6), menu/dialogue portraits (P2-7), separate battle idle stances and
-  2 px weapons (P2-9), a real stoop, Vash's beard, Ambry's cap, the hound's down view (P2-5), Index Engine 3/4
-  view and Bilge Queen (P2-8), enemy motion (P3-10), the rays and knights' barnacles (P3-11).
+- Part 2 (Dec 14): battle weapons 2 px wide; a real stoop (head sunk and forward, hump); Vash's beard open at the
+  mouth; Ambry a black scholar's cap and crimson coat (palette 26); the hound's front view is a dog (drop ears,
+  muzzle); the Index Engine redrawn as a 3/4-view brass cabinet (104x100) and the Bilge Queen reared in an arch;
+  enemy motion (P3-10): breathing, hover bob, attack lunge and hit shake via HDMA ch3 (bt_motion.asm).
+- Open from the review: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the rays and
+  knights' barnacles (P3-11). The battle party is being redrawn in painted style (another thread).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
 - P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the

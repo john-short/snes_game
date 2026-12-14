@@ -17,15 +17,14 @@ script r6_isle_init
   setflag R6_ARRIVED
   fadein
   wait 20
-  text "The Rime Light. Three nights over the ice, sailing by the lantern mast, with the cracks showing black ahead of them in its beam and the runners singing on the frozen sea."
-  text "The tower stands on a knuckle of grey granite, with the frozen sea all round it as far as the dark goes. It's taller than the Skerry and plainer than Gale Rock, and every course of it is rimed white."
+  text "The Rime Light. Three nights over the ice by the lantern mast, the cracks showing black in its beam, the runners singing."
+  text "The tower stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
   text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
   text "Mira stops on the landing with the snow over her boots and doesn't say anything at all."
   text "Osk: ...This was hers."
-  text "Mira: Father said she kept it twelve years. He said you could see it from Brindle on the clearest nights in winter, if you climbed up on the lamp gallery and knew where to look. A white star on the edge of the world."
-  text "Pell: The cook at the Shelf said the same. That folk read by it in their beds."
-  text "Tamsin: It was an Admiralty station, then. Supplied from Gale Rock. They'd have sent the coal and the oil by sledge, and the inspector once a year."
-  text "Tamsin: ...Your mother's name will be in the Gale Rock ledgers. In somebody's careful hand."
+  text "Mira: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."
+  text "Pell: The almanacs say it was the brightest on the sea. Folk on the Shelf read by it in bed."
+  text "Tamsin: An Admiralty station, supplied by sledge from Gale Rock. ...Your mother's name will be in the Gale Rock ledgers. In somebody's careful hand."
   text "Mira: Then I'll ask you to read it to me, after."
   text "Mira: Come on. It's colder standing still."
 done:
@@ -39,7 +38,7 @@ script r6_house
   end
 
 script r6_shrine
-  text "A keeper's lamp in a niche, left burning low on a long wick, the way a keeper leaves a lamp for the next one up the stair. Somebody has kept it lit. It shouldn't be possible."
+  text "A keeper's lamp in a niche, burning low on a long wick, the way a keeper leaves one for the next up the stair. It shouldn't still be lit."
   heal
   sfx heal
   text "The flame is small and very warm. The cold backs off a step."
@@ -65,7 +64,7 @@ first:
   if R6_F1 -> done
   setflag R6_F1
   fadein
-  text "Inside, the store: casks and sledges, a stove gone cold years ago, and the smell of old frost. Across the far side of the hall, where the stair goes up, the meltwater from the lamp room has run down and frozen in a wall of blue ice."
+  text "The store: casks, sledges, a stove gone cold years ago. Across the hall, meltwater from the lamp room has run down the stair and frozen in a wall of blue ice."
   text "Osk: That's solid. All the way up. You'd need a week with a pick."
   text "Pell: Or heat. There are braziers on the walls. Iron, Admiralty pattern. If there's anything left in them..."
 done:
@@ -175,13 +174,13 @@ script r6_seal
   text "Pell: Another brazier? There's no brazier. Why is there no..."
   text "Mira: Because the keeper doesn't need one."
   text "She takes the Tower Lens out of her coat and holds it up, and the brass ring warms in her hand, and the little lantern pin at her collar warms with it."
-  text "Where the light from the lens falls on the ice, the ice goes clear, and then it goes soft, and then it isn't there: a hole melting through it the shape of a lamp flame, just as wide as a girl's shoulders."
+  text "Where the lens's light falls, the ice goes clear, then soft, then isn't there: a hole the shape of a lamp flame, as wide as a girl's shoulders."
   call tw_rime_2_open
   text "Mira steps through. Behind her, Osk steps after her, and the ice closes on his boot like a hand. He wrenches it free with a yell."
   text "Osk: It's freezing shut! Mira, it's closing behind you!"
   text "Tamsin: It's letting the keeper through. Nobody else. Of course it is. It's her mother's tower."
-  text "Pell: Then we'll find another way up. There's always another way up. Outside, the gallery, a rope..."
-  text "Mira: There isn't, Pell. You know there isn't."
+  text "Pell: Then we'll find another way up. The gallery, a rope..."
+  text "Mira: There isn't, Pell."
   text "Mira: It's all right. Father said it. Every keeper climbs the last stair on her own. I just didn't think he meant it."
   text "Osk: ...Take this. You'll need it more than me."
   text "Osk pushes a tonic through the gap before the ice closes over it. Then the gap is gone, and there's only blue ice, and three dark shapes on the other side of it."
@@ -258,10 +257,10 @@ done:
 script r6_hoarfrost
   if HOARFROST_BEATEN -> done
   text "Something sits in the keeper's chair beside the dark lamp, with its back to the stair."
-  text "It wears a keeper's shape. Long coat, a hood, hands folded on its knees. But the coat is frost, and the hands are ice, and where the face should be there's only the cold blue glow that Liss wrote about in the log: something drinking."
+  text "It wears a keeper's shape: long coat, hood, hands folded. But the coat is frost, the hands are ice, and where the face should be is the cold blue glow from the log. Something drinking."
   move 10 face_down
   wait 20
-  text "It turns its head. Mira's lantern gutters in her hand, and the flame goes blue, and she feels the warmth pulled out of her, a breath at a time, like a draught under a door."
+  text "It turns its head. Mira's lantern gutters blue, and the warmth goes out of her a breath at a time."
   text "Mira: You're what took her. You're what was in the lamp."
   text "The Hoarfrost rises out of the chair, and it's taller than the lamp."
   text "It reaches for her light. Not to put it out. To keep it."
@@ -306,8 +305,8 @@ cold:
   end
 
 script r6_relight
-  text "Below, the ice on the stair groans, and then runs, and then there are boots on the steps, and Osk comes up into the lamp room at a run with his axe in one hand and Tamsin and Pell on his heels."
-  text "Osk: The seal went! It just went! All at once, like a candle... Mira. Are you hurt? Is it..."
+  text "Below, the ice on the stair groans and runs, and Osk comes up into the lamp room at a run, Tamsin and Pell on his heels."
+  text "Osk: The seal went, all at once... Mira. Are you hurt?"
   text "Mira: It's gone. It's all right. Help me with the lamp."
   join osk
   join pell
@@ -320,12 +319,11 @@ script r6_relight
   music relit
   text "The Rime Light burns."
   setflag RIME_LIT
-  text "The beam goes out white over the frozen sea, and round, and round, and every prism of the great lens throws it on, and far away to the south, very small, the four other towers answer it: red from the Skerry, white from Gale Rock, green from the Mire, gold from the Lantern."
+  text "The beam goes out white over the frozen sea, and round, and far to the south, very small, four towers answer: red from the Skerry, white from Gale Rock, green from the Mire, gold from the Lantern."
   text "Five lights on the Lantern Sea, for the first time since the night the sea went."
   text "It goes out of Mira with the beam, the way it always does. More this time. Much more. She sits down on the step of the dais, very carefully, and Tamsin sits down next to her so she can lean."
   text "Pell: The ice. Mira, look at the ice."
-  text "Out in the beam, the frozen sea is cracking, long black lines running away south in the dark, and through them, slow and heavy, something is moving that isn't ice."
-  text "Water. The sea, coming home from the north."
+  text "Out in the beam the frozen sea is cracking, long black lines running south, and through them, slow and heavy, comes water. The sea, coming home from the north."
   text "Osk: There. And there. All down the Shelf. It's the tide. The whole sea's breathing in."
   text "Tamsin: ...Look up."
   text "Above the lamp room, through the frosted panes, the sky over the outer reefs. Mira counts. She doesn't want to, and she counts anyway."
@@ -337,7 +335,6 @@ script r6_relight
   text "Nobody on the Rime Light hears it. Mira is asleep."
   setflag CH6_END
   heal
-  text "They carry her down the stair between them, and out over the ice to the Gristle, and the Gristle runs south all that night and all the next day on a sea that's coming home under her keel."
-  text "Mira sleeps the whole way. She doesn't wake until Brindle."
+  text "They carry her down to the Gristle, and the Gristle runs south all night and all the next day on a sea coming home under her keel. Mira sleeps the whole way."
   warp tolle_2f 3 6 right
   ret

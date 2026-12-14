@@ -10,6 +10,7 @@ BtFrame:
  phy
  inc bt_frame
  jsr BtUpdateEnemyPals
+ jsl FxTick
  jsr BtDrawSprites
  jsl WaitFrame
  ply
@@ -20,6 +21,7 @@ BtFrame:
 BtWait:
  .ai16
  phx
+ jsr BtSpeedScale
  tax
 -
  jsr BtFrame
@@ -28,10 +30,37 @@ BtWait:
  plx
  rts
 
+; A frames scaled by the battle speed option (cfg_bspd: 0 half, 1 as is, 2 x1.5); at least 1.
+BtSpeedScale:
+ .ai16
+ pha
+ lda cfg_bspd
+ and #$00FF
+ beq @fast
+ cmp #2
+ beq @slow
+ pla
+ rts
+@fast:
+ pla
+ lsr a
+ bne +
+ inc a
++
+ rts
+@slow:
+ pla
+ sta t7
+ lsr a
+ clc
+ adc t7
+ rts
+
 ; Wait A frames or until A/B is pressed.
 BtWaitOrButton:
  .ai16
  phx
+ jsr BtSpeedScale
  tax
 -
  jsr BtFrame
@@ -108,6 +137,7 @@ BtDrawSprites:
 @nomark:
  jsr BtDrawPopups
  jsr BtDrawFx
+ jsl FxDraw
  ; party, front row (last slot) first so it overlaps the row behind
  ldx #NB_PARTY*2-2
 -
@@ -188,6 +218,8 @@ BtDrawShadows:
  lda b_x,x
  sec
  sbc t3
+ clc
+ adc b_offx,x            ; follows the lunge
  sta t0
  lda b_ty,x
  clc
@@ -497,6 +529,11 @@ BtShowNumberOn:
  sta pop_t,x
  lda #(PAL_UI << 9) | $3000
  sta pop_pal,x
+ lda bt_crit              ; a critical hit: gold digits (battle FX palette 4: outline, gold, amber)
+ beq +
+ lda #(4 << 9) | $3000
+ sta pop_pal,x
++
  lda bt_heal
  beq +
  lda #(PAL_FX << 9) | $3000
@@ -747,12 +784,27 @@ BtUpdateEnemyPals:
  beq @next
  lda b_fade,x
  beq @noflash_fade
+ lda b_fdur,x            ; a dissolve waits while an Art's window shape is up
+ beq ++                  ; (both would share W1/W2: bt_fx.asm FxWindows)
+ lda fx_wk
+ beq ++
+ jmp @next
+++
  dec b_fade,x
  bne +
- jsr BtEraseEnemy
+ jsr BtEraseEnemy        ; the dissolve is over: clear its tiles
+ stz b_fdur,x
  bra @next
 +
- ; death: white flash (t 32-25), then darken while rows vanish from the top
+ lda b_fmode,x           ; a boss death script runs its own dissolve
+ and #FM_BOSS
+ beq +
+ jmp @noflash_fade
++
+ ; death: white flash (t 32-25), then the picture dissolves line by line from
+ ; the feet up (bt_fx.asm FxShredLines, HDMA ch6 windows masking BG1) while a
+ ; dust puff rises; the colours stay (it used to darken to black while whole
+ ; tile rows vanished from the top, leaving a black strip: review r1)
  lda b_fade,x
  cmp #25
  bcc +
@@ -765,24 +817,27 @@ BtUpdateEnemyPals:
  jsr BtWhitenEnemyPal
  bra @next
 +
- eor #$FFFF
- sec
- adc #24                 ; 24 - t (0..23)
- sta t5
- jsr BtFadeEnemyPal
- lda b_fade,x
- and #$0003
- bne @next
+ cmp #24
+ bne +
  lda #24
- sec
- sbc b_fade,x
+ sta b_fdur,x
+ lda #2                  ; bottom up
+ sta b_fmode,x
+ jsl FxDust
+ lda b_fade,x
++
+ ; fade the white back to a pale ghost of itself
  lsr a
- lsr a                   ; row (0..5)
- jsr BtEraseEnemyRow
+ clc
+ adc #4
+ sta t5
+ jsr BtWhitenEnemyPal
  bra @next
 @noflash_fade:
  lda b_flash,x
- beq @next
+ bne +
+ jmp @next
++
  dec b_flash,x
  beq @restore
  and #$0004
@@ -989,6 +1044,123 @@ BtEraseEnemy:
  plx
  rts
 
+; jsl entries for bt_fx.asm
+BtEraseEnemyL:
+ php
+ AI16
+ jsr BtEraseEnemy
+ plp
+ rtl
+
+; Enemy X's palette moved t5/32 of the way to colour t6 (BGR555), per component.
+BtLerpEnemyPalL:
+ php
+ AI16
+ phx
+ phy
+ jsr BtEnemyPalPtr
+ sty t7
+ ldy #2
+@c:
+ lda [ptr0],y
+ sta t4                  ; source colour
+ stz t3                  ; result
+ sty t2
+ ldx #0                  ; shift 0, 5, 10
+-
+ jsr @comp
+ inx
+ inx
+ inx
+ inx
+ inx
+ cpx #15
+ bne -
+ phy
+ tya
+ clc
+ adc t7
+ tax
+ lda t3
+ sta pal_buf,x
+ ply
+ iny
+ iny
+ cpy #32
+ bne @c
+ A8
+ lda #1
+ sta pal_dirty
+ A16
+ ply
+ plx
+ plp
+ rtl
+; component at shift X: t3 |= (cur + (tgt - cur) * t5 / 32) << X
+@comp:
+ phx
+ lda t4
+ jsr @down
+ sta t1                  ; cur 0-31
+ lda t6
+ jsr @down
+ sec
+ sbc t1                  ; tgt - cur
+ php
+ bcs +
+ eor #$FFFF
+ inc a
++
+ sta t0
+ lda #0
+ ldy t5
+ beq ++
+-
+ clc
+ adc t0
+ dey
+ bne -
+++
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ plp
+ bcs +
+ eor #$FFFF
+ inc a
++
+ clc
+ adc t1
+ and #$001F
+ plx
+ phx
+ cpx #0
+ beq +
+-
+ asl a
+ dex
+ bne -
++
+ ora t3
+ sta t3
+ plx
+ ldy t2                  ; (restore Y: the colour offset)
+ rts
+@down:                    ; A >> X, & 31
+ cpx #0
+ beq +
+ phx
+-
+ lsr a
+ dex
+ bne -
+ plx
++
+ and #$001F
+ rts
+
 ; Erase tilemap row A of enemy X (its own palette entries only).
 BtEraseEnemyRow:
  .ai16
@@ -1034,11 +1206,23 @@ BtEraseEnemyRow:
  plx
  rts
 
-; Start the death fade of enemy X.
+; Start the death of enemy X: a boss waits for its own sequence (BtActionEnd
+; runs it once the action is over); others flash and dissolve.
 BtKillEnemy:
  .ai16
+ lda b_flags,x
+ and #BF_BOSS
+ beq +
+ lda m7_on               ; the Argus topples in Mode 7 (BtM7Kill) instead
+ bne +
+ lda #FM_PEND
+ sta b_fmode,x
+ stz b_flash,x
+ rts
++
  lda #32
  sta b_fade,x
+ stz b_fmode,x
  stz b_flash,x
  jsr BtM7Kill
  lda #SFX_DISSOLVE
@@ -1069,13 +1253,13 @@ BtDrawStatus:
  sta text_attr
  lda #21
  sta t1
- lda #17
+ lda #19
  sta t0
  lda #'H'
  jsl PrintChar
  lda #'P'
  jsl PrintChar
- lda #25
+ lda #28
  sta t0
  lda #'L'
  jsl PrintChar
@@ -1106,31 +1290,20 @@ BtDrawStatus:
  lda #TILE_RARROW + $20     ; PrintChar subtracts $20
  jsl PrintChar
 +
- lda #10
- sta t0
+ ; (the name is drawn in the variable-width font by BtDrawNames)
  lda b_flags,x
  and #BF_ALIVE
  bne +
  lda #TEXT_ATTR | $0400   ; palette 1 (grey) for KO members
  sta text_attr
 +
- phx
- lda b_id,x
- jsr BtCharNamePtr
- jsl PrintStr
- plx
- lda b_flags,x
- and #BF_ALIVE
- beq +
- lda #TEXT_ATTR
- sta text_attr
-+
- ; HP cur/max ("cur" right-aligned, "max" left-aligned)
- lda #16
+ ; HP cur/max ("cur" right-aligned, "max" left-aligned), 4 digits each, a
+ ; space after a 6-letter name (UI review r1 P1 #2: "Tamsin355/355")
+ lda #17
  sta t0
  lda b_hp,x
  phx
- ldx #3
+ ldx #4
  jsl PrintNum
  plx
  lda #'/'
@@ -1141,7 +1314,7 @@ BtDrawStatus:
  jsl PrintNum
  plx
  ; LP
- lda #24
+ lda #27
  sta t0
  lda b_lp,x
  phx
@@ -1149,7 +1322,7 @@ BtDrawStatus:
  jsl PrintNum
  plx
  ; status marker
- lda #29
+ lda #30
  sta t0
  lda #' '
  sta t6
@@ -1188,8 +1361,128 @@ BtDrawStatus:
  beq +
  jmp @m
 +
+ jsr BtDrawNames
  ply
  plx
+ rts
+
+; Party names in the status window in the variable-width font, like the
+; command box beside it (UI review r1 P2 #7): a 6x4 canvas (VWF tiles 210-233)
+; over cols 10-15, rows 22-25, one row a member; gold for the active member,
+; grey when fallen. DrawWindow just covered the cells, so they are mapped again
+; here and the canvas repainted without waiting (24 tiles: one NMI). The pen
+; state of other canvases is saved and put back.
+BTN_TILE = 210
+BtDrawNames:
+ .ai16
+ ldx #0
+-
+ lda vwf_x,x
+ pha
+ inx
+ inx
+ cpx #vwf_base + 2 - vwf_x
+ bne -
+ lda #BTN_TILE
+ sta vwf_base
+ stz vwf_mode
+ lda #6
+ sta vwf_w
+ lda #4
+ sta vwf_h
+ lda #6*16
+ sta vwf_rowoff
+ jsl VwfClear
+ ldx #0
+@m:
+ phx
+ txa
+ lsr a
+ sta t5                  ; row
+ ; map the 6 cells of this row: palette by state
+ lda #TEXT_ATTR
+ sta t4
+ lda b_flags,x
+ and #BF_PRESENT
+ beq @next
+ lda b_flags,x
+ and #BF_ALIVE
+ bne +
+ lda #TEXT_ATTR | $0400
+ sta t4
++
+ cpx bt_active
+ bne +
+ lda #TEXT_ATTR | $0800
+ sta t4
++
+ lda t5
+ clc
+ adc #22                 ; row 22 + member
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #10                 ; col 10
+ asl a
+ tax
+ lda t5
+ asl a
+ sta t6
+ asl a
+ clc
+ adc t6                  ; row * 6
+ clc
+ adc #VWF_TILE0 + BTN_TILE
+ ora t4
+ ldy #6
+-
+ sta bg3_buf,x
+ inc a
+ inx
+ inx
+ dey
+ bne -
+ ; the name
+ lda #1
+ sta vwf_x
+ lda t5
+ asl a
+ asl a
+ asl a
+ sta vwf_y
+ lda 1,s
+ tax
+ lda b_id,x
+ jsr BtCharNamePtr
+ jsl VwfPrintStr
+@next:
+ plx
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne @m
+ A8
+ lda #1
+ sta bg3_dirty
+ A16
+ lda vwf_lo              ; keep this canvas's pending upload range
+ sta t6
+ lda vwf_hi
+ sta t7
+ ldx #vwf_base - vwf_x
+-
+ pla
+ sta vwf_x,x
+ dex
+ dex
+ bpl -
+ lda t6
+ sta vwf_lo
+ lda t7
+ sta vwf_hi
  rts
 
 ; ptr0 = name of character A.

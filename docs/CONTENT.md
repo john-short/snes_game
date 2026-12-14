@@ -132,6 +132,12 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   "Every keeper climbs the last stair on her own."
 - The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
   three and a flickering fourth after the Rime.
+- Ch8 canon seeded in Ch1-4 (keep these consistent): Edda named in the prologue and by Rhee (the Skerry); Old Ennis's
+  gran names Orla, the first keeper who went down to mind the works; Corin's "drowning hole" past Brindle's harbour
+  wall, leaded by the Admiralty "a hundred years back"; Gallow's old man: keepers once went down to sit up with the
+  Clock in a long winter; Archive orrery: a thumb-sized brass woman on the hub; the pulp ledger's first page: "The Rite
+  of the Long Night. Struck out as superstition, under the Lamp Act", a hundred and three years ago; Ilse: "the first
+  verse is his to give".
 - Names used once only: Pike is the Gale Rock private (the fort's sleeping sentry is Crake); the Ch1 chapel mourner is
   Widow Marl. Liss is only Mira's mother.
 

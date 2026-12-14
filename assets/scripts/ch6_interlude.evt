@@ -56,7 +56,7 @@ script a6_tide_call
   ifnot GALE_LIT -> out
   if IA_STARTED -> out
   setflag IA_STARTED
-  text "Mira has slept since Gale Rock and still feels the lamp in her: her hands are slow on the rope, and she has to think about each step down to the shore."
+  text "Mira has slept since Gale Rock and still feels the lamp in her: slow hands on the rope, each step down to the shore an effort."
   text "Osk stops with one foot on the Gristle's runner and doesn't move. He's looking at the sand under the hull."
   text "It's dark. Wet. As they watch, a thread of water comes along a rut in the mud, bright as wire, and fills the print of Mira's boot."
   text "Osk: That's not rain."
@@ -163,6 +163,7 @@ wait:
 
 script a6_ama_walk
   text "Novice Ama: My feet are wet. My feet haven't been wet since I was nine."
+  text "Osk: Mine have been wet since the day I was born. You get used to it."
   end
 
 # The caches: a sister's bundle, left where it fell. Lost if the water reaches it first.

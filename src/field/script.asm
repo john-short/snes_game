@@ -1238,11 +1238,19 @@ TextShow:
  cmp #$0C
  beq @page
  jsl VwfPutChar
- ; typewriter: one char per frame unless A/B held
+ ; typewriter: cfg_msg frames a character (Options > Message speed; 0 = the
+ ; whole page at once) unless A/B is held
  lda pad_held
  and #PAD_A | PAD_B
  bne @loop
+ lda cfg_msg
+ and #$00FF
+ beq @loop
+ sta text_speed
+-
  jsl ScriptFrame
+ dec text_speed
+ bne -
  bra @loop
 @nl:
  lda vwf_x0
@@ -1407,9 +1415,21 @@ TextWaitConfirm:
  rtl
 
 ; Yes/No choice box above the dialogue window. Returns A = 0 yes, 1 no (Z flag).
+; Drawn in the variable-width font like the dialogue beside it (UI review r1
+; P2 #7), on its own canvas (VWF tiles 168-191); the dialogue canvas's pen
+; state is saved and put back.
+CHOICE_TILE = 168
 ChoiceYesNo:
  php
  AI16
+ ldx #0
+-
+ lda vwf_x,x             ; vwf_x .. vwf_base (16 words)
+ pha
+ inx
+ inx
+ cpx #vwf_base + 2 - vwf_x
+ bne -
  lda #22
  sta t0
  lda #13
@@ -1419,41 +1439,61 @@ ChoiceYesNo:
  lda #6
  sta t3
  jsl DrawWindow
+ stz vwf_mode
+ lda #CHOICE_TILE
+ sta vwf_base
+ lda #23
+ sta t0
+ lda #14
+ sta t1
+ lda #6
+ sta t2
+ lda #4
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ stz choice_val
+@draw:
+ lda #CHOICE_TILE
+ sta vwf_base
+ jsl VwfClear
+ lda #11
+ sta vwf_x0
+ sta vwf_x
+ lda #4
+ sta vwf_y
+ lda #14
+ sta vwf_pitch
  lda #ChoiceYesText & $ffff
  sta ptr0
  A8
  lda #^ChoiceYesText
  sta ptr0+2
  A16
- lda #25
- sta t0
- lda #14
- sta t1
- jsl PrintStr
- stz choice_val
-@loop:
- ; cursor
- lda #23
- sta t0
- lda #14
- sta t1
+ jsl VwfPrintStr
+ lda #3
+ sta vwf_x
  lda choice_val
  beq +
- lda #16
- sta t1
+ lda #14
 +
- jsr DrawCursorAt
+ clc
+ adc #4
+ sta vwf_y
+ lda #$7F                ; cursor glyph
+ jsl VwfPutChar
+@loop:
  jsl ScriptFrame
  lda pad_pressed
  and #PAD_UP | PAD_DOWN
  beq @nomove
- jsr EraseChoiceCursor
  lda choice_val
  eor #1
  sta choice_val
  lda #SFX_CURSOR
  ldx #1
  jsl SpcSfx
+ bra @draw
 @nomove:
  lda pad_pressed
  and #PAD_A
@@ -1476,18 +1516,26 @@ ChoiceYesNo:
  lda #6
  sta t3
  jsl Bg3ClearRect
+ lda vwf_lo              ; keep this canvas's pending upload range
+ sta t6
+ lda vwf_hi
+ sta t7
+ ldx #vwf_base - vwf_x
+-
+ pla
+ sta vwf_x,x
+ dex
+ dex
+ bpl -
+ lda t6
+ sta vwf_lo
+ lda t7
+ sta vwf_hi
  lda choice_val
  plp
  cmp #0
  rtl
-EraseChoiceCursor:
- .ai16
- lda #TILE_WIN_C | TEXT_ATTR
- ldx #(14*32+23)*2
- sta bg3_buf,x
- ldx #(16*32+23)*2
- sta bg3_buf,x
- rts
+
 ; draw cursor glyph at (t0,t1)
 DrawCursorAt:
  .ai16
@@ -1510,4 +1558,4 @@ DrawCursorAt:
  rts
 
 ChoiceYesText:
- .db "Yes", $0A, $0A, "No", 0
+ .db "Yes", $0A, "No", 0
