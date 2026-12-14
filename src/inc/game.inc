@@ -168,6 +168,9 @@ vs_sv_on:      .res 2
 vs_sv_ox:      .res 2
 vs_sv_oy:      .res 2
 vs_sv_spd:     .res 2
+text_top:      .res 2      ; nonzero: the dialogue box at the top of the screen (stage op boxtop; reset when a script ends)
+vs_px:         .res 2      ; the vista tower's screen spot (offset from the centre)
+vs_py:         .res 2
 dbg_script:    .res 2      ; test hook: FieldMain runs script n - 1 (tools/emu/stage_test.py); never set by the game
 stage_ram_end:
 .endv

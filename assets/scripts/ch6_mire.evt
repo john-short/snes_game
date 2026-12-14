@@ -353,11 +353,18 @@ script m6_sallow_top
 
 script m6_top
   if MIRE_LIT -> done
+  party osk 9 here up
+  move 9 down left face_up
+  party pell 10 here up
+  move 10 down right face_up
+  party tamsin 11 here up
+  move 11 down2 face_up
   text "Mother Sallow: My mother told me the sea has teeth, and you keep it quiet by feeding it. I never once asked what was eating."
   text "Mother Sallow: Every day since the storm I've meant to come up here and put this lamp out, keeper's girl. And the one night I did, I stood here and couldn't."
   sfx rumble
   shake 24
   text "The grate heaves. Water comes up through the bars, black and warm, and after the water a back like a hill of wet peat, and two eyes as wide as cartwheels."
+  emote 9 anger 40
   text "Osk: That's what you've been feeding."
   text "Mother Sallow: That is what we called the sea."
   text "Tamsin: Fire, everyone. It's a bog thing. It'll be soft to fire."
@@ -375,23 +382,44 @@ done:
   end
 
 script m6_relight
-  fadeout
+  face player up
+  move player up3
   text "Mira sets the shard in the lens, and holds out her lantern."
+  move 1 down face_down
   text "Sallow doesn't take it from her. She puts her old hand over Mira's young one, and they lift the flame to the wick together."
   sfx puzzle
-  flash
+  close
+  wait 20
+  fadewhite 14
   music relit
+  vista mire
   text "The wick catches. The shard takes the light and throws it into the lens, and the lens throws it out over the Sump, and the Mire Light burns."
   setflag MIRE_LIT
+  lightbeam 9 9 140
+  wait 40
   text "Out in the fog the beam swings round, and the fog parts in front of it like a curtain, and all down the tower the marker lamps answer it, one after another, floor by floor."
+  emote 1 music 60
   text "Mother Sallow: There. Now it can come back. The sea. Let it come."
+  pose player kneel
+  emote player dots 50
+  move 9 up2 face_up
   text "Again something goes out of Mira along the beam, and more of it than the last time: warmth, weight, and for a moment the colour out of everything. Osk is at her shoulder before she sways."
+  pose player none
   music keeper
+  spawn 12 wren 9 19 up
+  move 12 up3
   text "Sister Wren comes up the stair and stands with them at the rail. Far below, the bog is shining. Wet, and getting wetter."
   text "Sister Wren: Our reed boats float on a hand's depth of water. Take their floats, Mira. Lash them to your yacht's hull. Wherever the tide comes back, you'll sail over it."
   setflag FLOAT_HULL
   text "The Gristle can now sail on shallow water."
   text "Mother Sallow: And Wren. When you go back down... take the baskets with you. Give the fish to the children."
   heal
-  fadein
+  move 12 down3
+  hide 12
+  move 9 down2
+  hide 9
+  move 10 down2
+  hide 10
+  move 11 down2
+  hide 11
   end

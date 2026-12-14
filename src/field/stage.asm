@@ -17,6 +17,8 @@
 ;  7 vista ID                   the Mode 7 sea seen from above (the relighting pull-back):
 ;                               0 skerry 1 gale 2 mire 3 lantern 4 rime 5 five (finale)
 ;  8 tint KIND                  0 off, 1 sepia memory (half add of a warm grey), 2 night blue
+;  9 boxtop ON                  the dialogue box at the top (1) or the bottom (0); a script's
+;                               end puts it back at the bottom
 ;
 ; The beam wedge (StageBuild, from WaitFrame while st_lb_on): two edge rays
 ; from the origin at angle +- STAGE_HALF, walked line by line outward (16 *
@@ -49,7 +51,7 @@ StageOp:                     ; A = sub-op (from OpStage, bank $81)
 
 StageOps:
  .dw StParty, StEmote, StPose, StPan, StFadeWhite, StWhiteIn, StLightBeam, StVista
- .dw StTint
+ .dw StTint, StBoxTop
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -870,6 +872,14 @@ StSpan:
  rts
 
 ; ---------------------------------------------------------------------------
+StBoxTop:
+ .ai16
+ jsl TextClose           ; (an open box is closed where it is first)
+ jsl ScrFetchL
+ sta text_top
+ rts
+
+; ---------------------------------------------------------------------------
 ; Tints: 1 sepia (memory: half of the scene plus half a warm grey), 2 night blue.
 StTint:
  .ai16
@@ -923,27 +933,46 @@ StTintRegs:
 ; out to the whole sea, then the five towers light in turn, each with its beam.
 ; Enter with the screen white or black; leaves the field redrawn, fading in
 ; from white. Blocks; the script goes on after it.
-VS_SIZE = 24
-VS_TEND = 20
-VistaTable:              ; x0 y0 s0 r0  x1 y1 s1 r1  kind tide tower tend
- .dw 880, 860, 256, 0,  880, 860, 720, 22,  0, WorldTide_0_1 & $FFFF, 0, 330
- .dw 870, 200, 256, 0,  870, 200, 720, 22,  0, WorldTide_1_1 & $FFFF, 1, 330
- .dw 440, 950, 256, 0,  440, 950, 720, 22,  0, WorldTide_2_2 & $FFFF, 2, 330
- .dw 600, 300, 256, 0,  600, 300, 720, 22,  0, WorldTide_3_1 & $FFFF, 3, 330
- .dw 380,  70, 256, 0,  380,  70, 720, 22,  0, WorldTide_4_1 & $FFFF, 4, 330
- .dw 380,  70, 256, 0,  600, 480, 1229, 0,  1, 0, 4, 620
-VS_FIVE_S = 1229
+;  Each: the tower T (plane px), where it stands on screen P (offset from the
+;  centre) at the start and at the end, scale s (plane px per screen px, 8.8)
+;  and turn r at the start and end, kind (0 one tower, 1 the finale), its tide
+;  step list, the last frame. The camera's centre is T - M * P: the tower holds
+;  P on screen while the view pulls back (toward the open sea, so the plane's
+;  edge stays off screen). The finale moves P out to the Rime's spot on the
+;  whole-sea chart (VS_FIVE_*: no turn), then lights the other four.
+VS_SIZE = 26
+VS_TX = 0
+VS_TY = 2
+VS_P0X = 4               ; (each start/end pair adjacent: VistaCamera @lerp)
+VS_P1X = 6
+VS_P0Y = 8
+VS_P1Y = 10
+VS_S0 = 12
+VS_S1 = 14
+VS_R0 = 16
+VS_R1 = 18
+VS_KIND = 20
+VS_TIDE = 22
+VS_TEND = 24
+VS_FIVE_S = 1229         ; the finale's last frame: scale, and the sea's centre
 VS_FIVE_X = 600
 VS_FIVE_Y = 480
-; the five towers' screen positions at the finale's last frame (rotation 0)
-VistaFive:               ; x, y (the lamp), lighting order: Skerry, Gale, Mire, Lantern, Rime
+VistaTable:              ; T, P0x P1x, P0y P1y, s0 s1, r0 r1, kind, tide, end
+ .dw 880, 860,  90, 90,  60, 60,  256, 480,  0, 4,  0, WorldTide_0_1 & $FFFF, 330
+ .dw 870, 200,  90, 90,  -40 & $FFFF, -40 & $FFFF,  256, 420,  0, 4,  0, WorldTide_1_1 & $FFFF, 330
+ .dw 440, 950,  0, 0,  90, 95,  256, 400,  0, 4,  0, WorldTide_2_2 & $FFFF, 330
+ .dw 600, 300,  0, 0,  0, -10 & $FFFF,  256, 600,  0, 4,  0, WorldTide_3_1 & $FFFF, 330
+ .dw 380,  70,  0, 0,  0, -80 & $FFFF,  256, 480,  0, 4,  0, WorldTide_4_1 & $FFFF, 330
+ .dw 380,  70,  0, (380 - VS_FIVE_X) * 256 / VS_FIVE_S & $FFFF,  0, (70 - VS_FIVE_Y) * 256 / VS_FIVE_S & $FFFF,  256, VS_FIVE_S,  0, 0,  1, WorldTide_4_1 & $FFFF, 540
+; the finale's towers on screen at its last frame (the lamp): the Rime first, then the four answering
+VistaFive:
+ .dw 128 + (380 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (70 - VS_FIVE_Y) * 256 / VS_FIVE_S
  .dw 128 + (880 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (860 - VS_FIVE_Y) * 256 / VS_FIVE_S
  .dw 128 + (870 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (200 - VS_FIVE_Y) * 256 / VS_FIVE_S
  .dw 128 + (440 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (950 - VS_FIVE_Y) * 256 / VS_FIVE_S
  .dw 128 + (600 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (300 - VS_FIVE_Y) * 256 / VS_FIVE_S
- .dw 128 + (380 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (70 - VS_FIVE_Y) * 256 / VS_FIVE_S
-VS_FIVE_T0 = 262         ; first tower lights
-VS_FIVE_DT = 56          ; frames between towers
+VS_FIVE_T0 = 280         ; the second tower answers (the camera has stopped at 256)
+VS_FIVE_DT = 50          ; frames between towers
 NIGHT_SR = 11            ; the night sea: subtracted outside the beam
 NIGHT_SG = 9
 NIGHT_SB = 4
@@ -953,12 +982,16 @@ StVista:
  jsl ScrFetchL
  sta st_t0
  asl a
+ sta st_t1               ; * 2
  asl a
  asl a
- sta st_t1
  asl a
+ sta st_t2               ; * 16
+ lsr a
  clc
- adc st_t1               ; * 24
+ adc st_t1               ; + * 8
+ clc
+ adc st_t2               ; = * 26
  sta vs_id
  lda st_lb_on            ; a field beam comes back after
  sta vs_sv_on
@@ -969,9 +1002,9 @@ StVista:
  lda st_lb_spd
  sta vs_sv_spd
  ldx vs_id
- lda.l VistaTable+16,x
+ lda.l VistaTable+VS_KIND,x
  sta vs_kind
- lda.l VistaTable+18,x
+ lda.l VistaTable+VS_TIDE,x
  sta vs_tptr
  lda.l VistaTable+VS_TEND,x
  sta vs_tend
@@ -1006,7 +1039,7 @@ StVista:
  A8
  lda #$07
  sta BGMODE
- lda #$C0                ; off the plane: character 0 repeats (the rim haze)
+ lda #$80                ; off the plane: transparent (the backdrop: black, the night)
  sta M7SEL
  lda #(VRAM_OBJ_TILES >> 13) | $60
  sta OBSEL
@@ -1037,10 +1070,6 @@ StVista:
  sta st_lb_ph
  lda #640
  sta st_lb_spd
- lda #128
- sta st_lb_ox
- lda #112
- sta st_lb_oy
  jsr VistaCamera
  jsr VistaColour
  jsl OamClear
@@ -1062,26 +1091,33 @@ StVista:
  lda vs_t
  cmp vs_tend
  bcc @frame
- ; out: to white, then back to the field
- lda #SFX_WARP
- ldx #0
- jsl SpcSfx
+ ; out: the night closes over it (brightness down), then back to the field
 -
  jsr VistaCamera
- jsr VistaColour
+ jsr VistaEvents
+ jsr VistaTide
  jsl OamClear
  jsr VistaSprites
+ lda vs_t
+ sec
+ sbc vs_tend
+ lsr a
+ eor #$000F              ; 15 .. 0 over 32 frames
+ A8
+ sta inidisp_shadow
+ A16
  jsl WaitFrame
  inc vs_t
  lda vs_t
  sec
  sbc vs_tend
- cmp #20
+ cmp #32
  bcc -
  jsr VistaLeave
  rts
 
-; Camera for frame vs_t: ease the centre, scale and turn; the matrix.
+; Camera for frame vs_t: ease scale, turn and the tower's screen spot; the
+; matrix; the centre that keeps the tower on its spot.
 VistaCamera:
  .ai16
  lda vs_t
@@ -1093,53 +1129,29 @@ VistaCamera:
  lda.l StageEase,x
  and #$00FF
  sta vs_f
- ldx vs_id
- lda.l VistaTable+8,x    ; x1 - x0
- sec
- sbc.l VistaTable+0,x
+ ldy #VS_S0
  jsr @lerp
- clc
- adc.l VistaTable+0,x
- sta m7_x
- sec
- sbc #128
- sta bg1_hofs
- ldx vs_id
- lda.l VistaTable+10,x
- sec
- sbc.l VistaTable+2,x
- jsr @lerp
- clc
- adc.l VistaTable+2,x
- sta m7_y
- sec
- sbc #112
- sta bg1_vofs
- ldx vs_id
- lda.l VistaTable+12,x
- sec
- sbc.l VistaTable+4,x
- jsr @lerp
- clc
- adc.l VistaTable+4,x
  sta vs_s
- ldx vs_id
- lda.l VistaTable+14,x
- sec
- sbc.l VistaTable+6,x
+ ldy #VS_R0
  jsr @lerp
- clc
- adc.l VistaTable+6,x
  sta vs_r
- lda vs_t                ; and a slow drift all through (a unit every 16 frames)
- lsr a
- lsr a
- lsr a
- lsr a
+ lda vs_t                ; and a slow drift all through (a unit every 128 frames)
+ xba
+ asl a
+ and #$00FF
+ ldx vs_kind
+ bne +                   ; (not the finale: a chart lies square)
  clc
  adc vs_r
  sta vs_r
- ; matrix: a = d = s cos r, b = s sin r, c = -s sin r
++
+ ldy #VS_P0X
+ jsr @lerp
+ sta vs_px
+ ldy #VS_P0Y
+ jsr @lerp
+ sta vs_py
+ ; matrix: a = d = s cos r, b = s sin r, c = -s sin r (screen offset -> plane offset)
  lda vs_r
  and #$00FF
  asl a
@@ -1164,26 +1176,77 @@ VistaCamera:
  jsr WorldSMul
  sta m7_a
  sta m7_d
+ ; centre = T - M * P
+ ldy vs_px
+ lda m7_a
+ jsr WorldSMul
+ sta vs_tmp
+ ldy vs_py
+ lda m7_b
+ jsr WorldSMul
+ clc
+ adc vs_tmp
+ eor #$FFFF
+ inc a
+ ldx vs_id
+ clc
+ adc.l VistaTable+VS_TX,x
+ sta m7_x
+ sec
+ sbc #128
+ sta bg1_hofs
+ ldy vs_px
+ lda m7_c
+ jsr WorldSMul
+ sta vs_tmp
+ ldy vs_py
+ lda m7_d
+ jsr WorldSMul
+ clc
+ adc vs_tmp
+ eor #$FFFF
+ inc a
+ ldx vs_id
+ clc
+ adc.l VistaTable+VS_TY,x
+ sta m7_y
+ sec
+ sbc #112
+ sta bg1_vofs
+ ; the first tower's beam turns from its spot (the finale moves it to each in turn)
+ lda vs_lit
+ cmp #2
+ bcs +
+ lda vs_px
+ clc
+ adc #128
+ sta st_lb_ox
+ lda vs_py
+ clc
+ adc #112
+ sta st_lb_oy
++
  rts
-@lerp:                   ; A = delta -> delta * vs_f / 256 (signed)
+@lerp:                   ; Y = field offset (start; the end is 2 words on) -> start + (end - start) * f / 256
+ tya
+ clc
+ adc vs_id
+ tax
+ lda.l VistaTable+2,x
+ sec
+ sbc.l VistaTable,x
+ phx
  ldy vs_f
- jmp WorldSMul
+ jsr WorldSMul
+ plx
+ clc
+ adc.l VistaTable,x
+ rts
 
 ; Colour math for frame vs_t: white -> day -> night outside the beam; white again at the end.
 VistaColour:
  .ai16
  lda vs_t
- cmp vs_tend
- bcc +
- sec
- sbc vs_tend             ; leaving: white up over 16 frames
- asl a
- cmp #31
- bcc ++
- lda #31
-++
- bra @white
-+
  cmp #16
  bcs @night
  asl a
@@ -1256,11 +1319,9 @@ VistaColour:
  lsr a
  rts
 
-; Timed events: the lamp lights, the beam starts, the finale's towers in turn.
+; Timed events: the lamp lights and its beam starts; the finale's four answer in turn.
 VistaEvents:
  .ai16
- lda vs_kind
- bne @five
  lda vs_t
  cmp #18
  bne +
@@ -1276,13 +1337,15 @@ VistaEvents:
  lda #1
  sta st_lb_on
 +
+ lda vs_kind
+ bne @five
  rts
 @five:
  lda vs_t
  sec
  sbc #VS_FIVE_T0
  bmi @done
- ldx #0
+ ldx #1
 -
  cmp #VS_FIVE_DT
  bcc +
@@ -1294,10 +1357,10 @@ VistaEvents:
  bcs @done
  cmp #0
  bne @done
- ; tower X lights: its beam turns from its lamp
- inx
- stx vs_lit
- dex
+ ; tower X answers: lit, and the beam turns from its lamp now
+ txa
+ inc a
+ sta vs_lit
  txa
  asl a
  asl a
@@ -1306,8 +1369,6 @@ VistaEvents:
  sta st_lb_ox
  lda.l VistaFive+2,x
  sta st_lb_oy
- lda #1
- sta st_lb_on
  lda #SFX_PUZZLE
  ldx #0
  jsl SpcSfx
@@ -1353,18 +1414,27 @@ VistaTide:
 @done:
  rts
 
-; Sprites: the tower at the centre (one tower), or the five once the camera has stopped.
+; Sprites: the first tower on its spot (medium, 16x32; in the finale small, once
+; the camera stands back), then the finale's other four once the camera has stopped.
 VistaSprites:
  .ai16
- lda vs_kind
- bne @five
- lda #128 - 8            ; medium tower 16x32, its lamp on the centre
- sta t0
- lda #112 - 6
- sta t1
  lda vs_lit
  beq +
+ lda st_lb_ox            ; (vs_lit 1: the first tower's spot is the beam's)
+ pha
+ lda st_lb_oy
+ pha
+ lda vs_px
+ clc
+ adc #128 - 8
+ sta t0
+ lda vs_py
+ clc
+ adc #112 - 10
+ sta t1
  jsr @flare
+ pla
+ pla
 +
  ldy #$3200              ; dark: palette 1
  lda vs_lit
@@ -1372,30 +1442,51 @@ VistaSprites:
  ldy #$3400              ; lit: palette 2
 +
  sty vs_tmp
- lda #128 - 8
+ lda vs_px
+ clc
+ adc #128 - 8
  sta t0
- lda #112 - 6
+ lda vs_py
+ clc
+ adc #112 - 6
  sta t1
+ lda vs_kind
+ beq @medium
+ lda vs_t
+ cmp #200
+ bcc @medium
+ lda #$42                ; small: the chart's scale
+ ora vs_tmp
+ sta t2
+ lda #0
+ jsl OamPut
+ bra @others
+@medium:
  lda #$40
  ora vs_tmp
  sta t2
  lda #0
  jsl OamPut
- lda #112 + 10
+ lda t1
+ clc
+ adc #16
  sta t1
  lda #$60
  ora vs_tmp
  sta t2
  lda #0
  jsl OamPut
+@others:
+ lda vs_kind
+ bne +
  rts
-@five:
++
  lda vs_t
- cmp #VS_FIVE_T0 - 6
+ cmp #250
  bcs +
  rts
 +
- ldx #0
+ ldx #1
 -
  phx
  txa
@@ -1408,7 +1499,7 @@ VistaSprites:
  sta t0
  lda.l VistaFive+2,x
  sec
- sbc #4
+ sbc #6
  sta t1
  lda 1,s
  cmp vs_lit
@@ -1432,7 +1523,7 @@ VistaSprites:
  sta t0
  lda.l VistaFive+2,x
  sec
- sbc #4
+ sbc #6
  sta t1
  lda #$42                ; small tower 16x16
  ora vs_tmp
@@ -1444,7 +1535,7 @@ VistaSprites:
  cpx #5
  bcc -
  rts
-@flare:                  ; t0, t1 = sprite top-left; the glow over the lamp, pulsing
+@flare:                  ; t0, t1 = the tower sprite's top-left; the glow over its lamp, pulsing
  lda t0
  pha
  lda t1
@@ -1518,30 +1609,9 @@ VistaLeave:
  jsl DrawFullScreen
  jsl OamClear
  jsl DrawActors
- jsl LightRestore
- lda #31 * 16
- sta st_t1
- jsr StWhiteSet
- A8
- lda #$0F
- sta inidisp_shadow
- A16
- lda #2
- sta st_t2
-@lp:
- lda st_t1
- sec
- sbc st_t2
- bpl +
- lda #0
-+
- sta st_t1
- jsr StWhiteSet
- jsl ScriptFrame
- lda st_t1
- bne @lp
  stz st_white
  jsl LightRestore
+ jsl FadeIn
  rts
 
 .include "gfx/stage.asm"
