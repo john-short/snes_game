@@ -663,6 +663,42 @@ def build_veil(outdir=None):
             dl.set(x, y, MARB[5] if (x in (7, 8) or y == 11) else MARB[3] if y > 11 else MARB[4])
     dl.vline(7, 9, 6, S_OUT); dl.hline(5, 11, 6, S_OUT)
     ts.add('dormer_lit', dl, attr=SOLID)
+    # more roof materials, so the roofscape is not one slate sheet (early-art r1 P1 5): terracotta
+    # pantiles (wood palette: rounded tiles in 4-px columns, lit on their left flank) and green
+    # copper with standing seams (green palette), each with its own eave
+    def pantile(seed):
+        c = Canvas(16, 16)
+        rr = random.Random(seed)
+        R = [D_OUT, WOOD[1], BRED[0], BRED[1], WOOD[4]]
+        for row in range(4):
+            y0 = row * 4
+            for x in range(16):
+                col = (x + (2 if row % 2 else 0)) % 4
+                k = (3, 2, 1, 0)[col] if rr.random() > 0.06 else 1
+                for yy in range(y0, y0 + 4):
+                    kk = k + (1 if yy == y0 + 3 and k == 3 else 0) - (1 if yy == y0 else 0)
+                    c.set(x, yy, R[max(0, min(4, kk))])
+        return c
+
+    def copper(seed):
+        c = Canvas(16, 16)
+        rr = random.Random(seed)
+        R = [G_OUT, WAT[0], WAT[1], KERB[0]]
+        for y in range(16):
+            for x in range(16):
+                sx = (x + seed) % 8
+                k = 3 if sx == 0 else 0 if sx == 1 else 2 if sx < 4 else 1
+                if rr.random() < 0.05:
+                    k = 2
+                c.set(x, y, R[k])
+        return c
+    for nm, tex in (('roofr', pantile(1)), ('roofr2', pantile(6)), ('roofc', copper(0)), ('roofc2', copper(3))):
+        ts.add(nm, tex, attr=SOLID)
+    for nm, tex in (('eaver', pantile(2)), ('eavec', copper(1))):
+        for x in range(16):
+            tex.set(x, 11, MARB[5]); tex.set(x, 12, MARB[3]); tex.set(x, 13, MARB[1]); tex.set(x, 14, MASS[0])
+            tex.set(x, 15, S_OUT)
+        ts.add(nm, one_pal(tex, 4 if nm == 'eaver' else 3), attr=SOLID)
     ash = Canvas(16, 16)
     ashlar(ash, 0, 0, 16, 16, 41)
     ts.add('ashlar', ash, attr=SOLID)
@@ -754,19 +790,26 @@ def build_veil(outdir=None):
     ts.add_picture('stall', ms, attrs=['###', 'ccc'], base='pave')
     # the Academy dome seen over the rooftops (4x3): gilded copper, a lantern cupola
     dm = Canvas(64, 48)
-    for y in range(10, 48):
+    for y in range(36, 48):                          # the drum: a ring of piers and lit windows
+        for x in range(6, 58):
+            t = (x - 31.5) / 26
+            k = 4 if t < -0.5 else 3 if t < 0.2 else 2
+            if (x - 6) % 7 in (3, 4) and 38 <= y <= 44:
+                dm.set(x, y, FLAME[1] if y > 40 else FLAME[0])
+            else:
+                dm.set(x, y, BRASS[k] if y in (36, 47) else IRON[2] if k > 2 else IRON[1])
+    for y in range(12, 37):                          # the dome, ribbed, lit from the left
         for x in range(64):
-            dy = (y - 46) / 36
-            dx = (x - 31.5) / 30
+            dy = (y - 36) / 25
+            dx = (x - 31.5) / 26
             if dx * dx + dy * dy < 1:
-                t = (x - 31.5) / 30
-                k = 4 if t < -0.5 else 3 if t < -0.1 else 2 if t < 0.4 else 1
-                if (x - 2) % 8 == 0:
+                t = (x - 31.5) / 26
+                k = 4 if t < -0.55 else 3 if t < -0.1 else 2 if t < 0.45 else 1
+                if abs(((x - 31.5) / max(0.2, (1 - dy * dy) ** 0.5)) % 9) < 1:
                     k = max(0, k - 1)
                 dm.set(x, y, BRASS[k])
-    dm.rect(27, 2, 10, 10, MARB[4]); dm.rect(29, 4, 6, 6, FLAME[1]); dm.vline(31, 4, 6, MARB[3])
-    dm.hline(26, 1, 12, BRASS[3]); dm.rect(30, 0, 4, 1, BRASS[4])
-    dm.hline(0, 47, 64, MARB[3])
+    dm.rect(28, 4, 8, 9, MARB[4]); dm.rect(30, 6, 4, 6, FLAME[1]); dm.vline(31, 6, 6, MARB[3])   # lantern
+    dm.hline(27, 3, 10, BRASS[3]); dm.hline(28, 2, 8, BRASS[4]); dm.rect(31, 0, 2, 2, BRASS[4])
     dm.outline(B_OUT)
     dm = one_pal(dm, 5)
     ts.add_picture('dome', dm, attrs=['####', '####', '####'], base='roof', ground=None)

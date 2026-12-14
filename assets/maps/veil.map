@@ -5,135 +5,141 @@ encounters: veil_quiet
 name: Veil
 flags: save
 legend:
-  . roof
-  , roof2
-  : chimney
-  ; ridge
-  ! dome_0_0
-  = dome_1_0
-  + dome_2_0
-  * dome_3_0
-  % dome_0_1
-  & dome_1_1
-  @ dome_2_1
-  $ dome_3_1
-  ? dome_0_2
-  / dome_1_2
-  \ dome_2_2
-  | dome_3_2
-  - dormer
-  _ dormer_lit
-  ~ eave
-  ^ stone
-  < window_lit2
-  > window2
-  ( vplaque2
-  ) banner2
-  [ gate2_0
-  ] gate2_1
-  { door2
-  } window_lit
-  0 window
-  1 vplaque
-  2 banner
-  3 gate_0
-  4 gate_1
-  5 door
-  6 pave3
-  7 pave
-  8 pave2
-  9 statue_0_0
-  a statue_1_0
-  b notice
-  c statue_0_1
-  d statue_1_1
-  e lamppost_0_0
-  f statue_0_2
-  g statue_1_2
-  h lamppost_0_1
-  i fountain_0_0
-  j fountain_1_0
-  k fountain_2_0
-  l shop2
-  m planter
-  n fountain_0_1
-  o fountain_1_1
-  p fountain_2_1
-  q window_ivy2
-  r shop
-  s fountain_0_2
-  t fountain_1_2
-  u fountain_2_2
-  v window_ivy
-  w tree_0_0
-  x tree_1_0
-  y bench
-  z tree_0_1
-  A tree_1_1
-  B stall_0_0
-  C stall_1_0
-  D stall_2_0
-  E stall_0_1
-  F stall_1_1
-  G stall_2_1
-  H crate
-  I barrel
-  J bollard
-  K canal
-  L bridge_v
-  M lawn
-  N ivy2
-  O hedge
-  P ivy
-  Q signpost
-  R steps
+  . roofr
+  , roofr2
+  : roof
+  ; roof2
+  ! chimney
+  = roofc
+  + roofc2
+  * ridge
+  % dome_0_0
+  & dome_1_0
+  @ dome_2_0
+  $ dome_3_0
+  ? dome_0_1
+  / dome_1_1
+  \ dome_2_1
+  | dome_3_1
+  - dome_0_2
+  _ dome_1_2
+  ~ dome_2_2
+  ^ dome_3_2
+  < dormer
+  > dormer_lit
+  ( eave
+  ) stone
+  [ window_lit2
+  ] window2
+  { vplaque2
+  } banner2
+  0 gate2_0
+  1 gate2_1
+  2 door2
+  3 window_lit
+  4 window
+  5 vplaque
+  6 banner
+  7 gate_0
+  8 gate_1
+  9 door
+  a pave3
+  b pave
+  c pave2
+  d statue_0_0
+  e statue_1_0
+  f notice
+  g barrel
+  h tree_0_0
+  i tree_1_0
+  j statue_0_1
+  k statue_1_1
+  l lamppost_0_0
+  m tree_0_1
+  n tree_1_1
+  o statue_0_2
+  p statue_1_2
+  q lamppost_0_1
+  r fountain_0_0
+  s fountain_1_0
+  t fountain_2_0
+  u bench
+  v eaver
+  w shop2
+  x planter
+  y fountain_0_1
+  z fountain_1_1
+  A fountain_2_1
+  B window_ivy2
+  C shop
+  D fountain_0_2
+  E fountain_1_2
+  F fountain_2_2
+  G window_ivy
+  H stall_0_0
+  I stall_1_0
+  J stall_2_0
+  K crate
+  L stall_0_1
+  M stall_1_1
+  N stall_2_1
+  O bollard
+  P canal
+  Q bridge_v
+  R lawn
+  S eavec
+  T ivy2
+  U hedge
+  V ivy
+  W signpost
+  X steps
 map:
-  ...........,:,..:.,:,...,.,..,.,,.,,.,.,......:.
-  ........;;;;;;;;;;;;;;!=+*;;;;;;;;;;;:;;........
-  .........,:,,,..,,..,,%&@$.,.,.,.,,,............
-  ........,......,.,.,..?/\|.,....,,....,,........
-  ........,..,.-,...,,._..-...,-.,-,.,:,..........
-  ........~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~........
-  ...:.:..^^^<^^>^^<^()^^[]^^)^^<^^>^{^^^^........
-  ........^^^}^^0^^}^12^^34^^2^^}^^0^5^^^^........
-  .:,..:.:67787877777878877777877877766877....::,.
-  ;;;;;;;;7779a77777787777777b87777779a667;;;;;;;;
-  .,,..,..677cd77787e7887777787e88786cd787,,,,,.,.
-  ,..,,...767fg77878h7878777778h77786fg777.......,
-  ~~~~~~~~78777777778777ijk688776778877787~~~~~~~~
-  ^^<^l^>^7767877m877787nop7867888m7877887^>^l^^q^
-  ^^}^r^0^78878777878887stu776777878777767^0^r^^v^
-  887778787777877877878777777876688768777768677778
-  777777787wx878878676y77777y8787877867wx778876777
-  886878776zA8687767e7787776877e6888787zA888766778
-  78777877877BCD6877h7787778778h778BCD777786886777
-  77876787877EFG6777788787788668888EFG778777867877
-  78887878687777HI7777878777776777H877678776778787
-  77667867J78776J88777777777886777J87778J777887777
-  KKKKLKKKKKKKKKKKKKKKKKKLLKKKKKKKKKKKKKKKKKKLKKKK
-  KKKKLKKKKKKKKKKKKKKKKKKLLKKKKKKKKKKKKKKKKKKLKKKK
-  KKKKLKKKKKKKKKKKKKKKKKKLLKKKKKKKKKKKKKKKKKKLKKKK
-  7677786878J887787887J7877787J7687777J67887778787
-  667787777777788778876878877777788787777777877777
-  788777787777767768777877787777768778788777886777
-  ..,......,.,.,,,.,.wx787877wx...,......,,..,,,.,
-  ;;;;;;;;;;;;;;;;;;;zA788777zA;;;;;;;;;;;;;;;;;;;
-  ..-.._...,...-.,,,,MM887777MM.,.,,...._,.....-..
-  ~~~~~~~~~~~~~~~~~~~MM788787MM~~~~~~~~~~~~~~~~~~~
-  ^N>^^{^^q^^^>^N{^>^OM777787MO^q^^{^^>^^^<^^{^^>^
-  ^P0^^5^^v^^^0^P5^0^MM677678MM^v^^5^^0^^^}^^5^^0^
-  878868877787877787787778787786777877777778788777
-  678e7778778e877777H778777788777e7778767e78877777
-  7I7h6677786h7788877787868Q78778h8867778h77776HI7
-  878877777887777776887777887778777788867787786667
-  ^^^^^^^^^^^^^^J877767888888868787J^^^^^^^^^^^^^^
-  ^^^^^^^^^^^^^^87678777777766877777^^^^^^^^^^^^^^
-  ^^^^^^^^^^^^^^77776687887777888788^^^^^^^^^^^^^^
-  KKKKKKKKKKKKKK7HI876787787777777H6KKKKKKKKKKKKKK
-  KKKKKKKKKKKKKK7778J7776688878J8I86KKKKKKKKKKKKKK
-  KKKKKKKKKKKKKK^^^^^^RRRRRRRR^^^^^^KKKKKKKKKKKKKK
-  KKKKKKKKKKKKKK^^^^^^RRRRRRRR^^^^^^KKKKKKKKKKKKKK
-  KKKKKKKKKKKKKKKKKKKKRRRRRRRRKKKKKKKKKKKKKKKKKKKK
+  ..,.:;:;:::;:;::!:;!;:::;:;::;:;;:!;:;:;=+==+++=
+  ,...:;::**************%&@$***********!**+===+++=
+  ,..,:;:;:;!;;;::;;::;;?/\|:;:;:;:;;;::::==+====+
+  ,..,;;:;;::::::;:;:;::-_~^:;::::;;::::;;...=++==
+  .,,,;::;;::;:<;:::;;:>::<:::;<:;<;:;:;::....!,,.
+  :::;:;;:((((((((((((((((((((((((((((((((,...,...
+  ;;;;;::;)))[))]))[){}))01))}))[))])2)))),...,...
+  ;;;;::::)))3))4))3)56))78))6))3))4)9)))),,.,.,..
+  :!::;!:;abbcbcbbbbbcbccbbbbbcbbcbbbaacbb.....,,.
+  ********bbbdebbbbbbcbbbbbbbfcbbgbbbhibaa,,...,,,
+  ::::....babjkbbbbclbbccbbbbbcbccbcamnbcb,,,,,.,.
+  ;:;:..,.babopbbcbcqbcbcbbbbbcblbbcabbbbc.....!.,
+  ((((((((bbbbbbbbcbbbacrstcbbabqbccbububcvvvvvvvv
+  ))[)w)])bbbabcbxbcbbbcyzAbbcabcccbcbbccb)])w))B)
+  ))3)C)4)bccbxcbbbcbcccDEFbbbabbbcbcbbbba)4)C))G)
+  bccbbbcbcbbbbcbbcbbcbcbbbcbbcbaaccxbacbbbbacabbb
+  bcbbbbbbbhicbcbccbcaubabbbubbcbcbcbbcabbbccbabbb
+  ccacbcbbamncacbbalbbbcbbbacbbaccHIJcbcgKbcccbaab
+  bcbcbbbcbbcHIJbbaqcbbbbbbcccblbcLMNbbcKbbbbcacca
+  bbbbbcbabcbLMNcbbabbbbcbbcbbcqcaaccccbbcbbbcabcb
+  bbcccbcbcacbbbKgbbbbbcbbbbbbbabbKbcbbabcbbabbcbc
+  bbbaabcaObbcbbOaccbbbbbbbcbccabbObcbbbOcbbbccbbb
+  PPPPQPPPPPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPQPPPP
+  PPPPQPPPPPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPQPPPP
+  PPPPQPPPPPPPPPPPPPPPPPPQQPPPPPPPPPPPPPPPPPPQPPPP
+  bbabbbcacbOcccbbcbccObbcbbbcObbacbbbObabccbbbcbc
+  baabbcbbbbbbbbccbbccbacbccbbbbbbccbcbbbbbbbcbbbb
+  bbccbbbbcbbbbbabbacbbbcbbbcbbbbbacbbcbccbbbccabb
+  ..,.......,......,,hibbcbcbb==!====!=++,.....,.!
+  ,.,.,,,.,******.,,.mnbccbbbg==+==+===++...,..,..
+  .<....!,.+..,.,..,.RRccbbbbK+<=<=======,>...,.,.
+  vvvvvvvvv((((((vvvvRRbccbcbbSSSSSSSSSSSvvvvvvvvv
+  ))]))2)TB)))]T)2)])URbbbcbab))BT)2)T]T))[))2))])
+  ))4))9)VG)))4V)9)4)RRbabccbO))GV)9)V4V))3))9))4)
+  ccaccbbbcbcbbbcbbcbbbcbcbbcabbbcbbbbbbbcbccbbbab
+  cbblbcbbccblbbbbbbKcbbbbccbbbbblbcbabbclcbbbbbbb
+  agaqbbbcabbqcccbbbcbcacbcWbbcccqabbbcbbqbbabcKgb
+  ccbbbbbccbbbbbbaccbbbbccbbbcbbbbcccabbcbbcaaabcb
+  ))))))))))))))ObbabcccccccacbcbcbO))))))))))))))
+  ))))))))))))))abcbbbbbbbaacbbbbbbb))))))))))))))
+  ))))))))))))))bbaacbccbbbbcccbccbc))))))))))))))
+  PPPPPPPPPPPPPPbKgabcbbcbbbbbbbabKbPPPPPPPPPPPPPP
+  PPPPPPPPPPPPPPbcbbObaacccbcccOagbbPPPPPPPPPPPPPP
+  PPPPPPPPPPPPPP))))))XXXXXXXX))))))PPPPPPPPPPPPPP
+  PPPPPPPPPPPPPP))))))XXXXXXXX))))))PPPPPPPPPPPPPP
+  PPPPPPPPPPPPPPPPPPPPXXXXXXXXPPPPPPPPPPPPPPPPPPPP
 npcs:
   23 8 proctor down still v_gateguard unless IA_DONE
   24 8 proctor down still v_gateguard unless IA_DONE
@@ -168,8 +174,6 @@ signs:
   27 9 v_wanted
   11 11 v_statue
   12 11 v_statue
-  35 11 v_statue
-  36 11 v_statue
   16 21 v_canal
   30 25 v_canal
   5 33 v_house
