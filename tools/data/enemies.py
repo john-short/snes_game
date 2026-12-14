@@ -369,7 +369,7 @@ FORMATIONS = [
     F('frost2', ['Rime Seal', 'Rime Seal']),
     F('frost3', ['Rime Walker', 'Ice Wisp']),
     F('frost4', ['Ice Wisp', 'Rime Seal', 'Ice Wisp']),
-    F('hoarfrost', ['The Hoarfrost'], boss=True, song='tower_boss'),
+    F('hoarfrost', ['The Hoarfrost'], boss=True, song='hoarfrost'),
     F('kestrel_crew', ['Kestrel Hand', 'Kestrel Bosun', 'Kestrel Hand'], boss=True),
     F('rime1', ['Frost Hare', 'Frost Hare', 'Frost Hare']),       # the Rime Shelf (world map) and the Rime Light
     F('rime2', ['Rime Seal', 'Ice Wisp']),

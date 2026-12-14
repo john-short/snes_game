@@ -4,6 +4,7 @@
 ; (16 bars, the D minor turn: the Academy's doors are shut), C (16 bars,
 ; B-flat: the Lantern Square at evening, the marimba sings, the reed joins). ~83 s.
 #tempo 104
+#gain -1.7            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 40 30 26 1
 ; the harp plays the waltz: root, then two chord tones (signature texture, r3 M6)
 #def HF f4 > a4 c4 <

@@ -391,4 +391,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A battle in a script returns to the map's song before the next script line runs, so `music X` after `battle`
   used to let the map song play for half a second. OpBattle peeks past setflag/clrflag for that `music`
   (OP_MUSIC is hard-coded in script.asm; tests/test_script_ops.py keeps it in step with scriptc.OPS).
-
+- Song loudness is set per song with `#gain` (dB) against the bands in tools/audio/loudness.py, measured over 90 s
+  (`song_report.py --loud`). A 60 s render reads 1-1.5 LU quieter for songs that build (corvane, shoals), so always
+  measure at 90 s. A `#gain` that pushes any v or w over 127 is a compile error, not a clamp: lower the loudest v.
+  Fights sit about 12 dB peak-over-LUFS, which is why the boss band stops at -14 LUFS (peaks reach -1.3 dBFS).
+- Legato strings at o5-o6 click at note changes even quietly (corvane's soft double at v40, q8 or not); put a high
+  doubling line on the choir or the fiddle instead.

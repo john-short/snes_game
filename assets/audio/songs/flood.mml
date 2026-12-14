@@ -5,6 +5,7 @@
 ; like water over flagstones; the fiddle's line goes round twice, the second
 ; time with a flute an octave over it, and the whole band swells. Em D/F# G Am Em/B C B B7. ~28 s.
 #tempo 138
+#gain -2.7            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 44 30 26 1
 #sfxvoices 7 8
 #dyn 192 0:0.75 4:0.85,192 8:0.95,192 12:1.0,192

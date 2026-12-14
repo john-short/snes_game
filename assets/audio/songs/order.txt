@@ -47,3 +47,4 @@ frigate
 tower_boss
 siege
 flood
+hoarfrost

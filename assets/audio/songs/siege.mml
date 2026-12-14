@@ -7,6 +7,7 @@
 ; quieter: Dm A Gm A | Dm F Gm A), C 16 (the horn sings the waltz's own D minor
 ; theme low, the drums march: Dm A Gm A Dm F Gm A | Bb C Am Dm Gm C F A). ~55 s.
 #tempo 132
+#gain -0.6            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 40 30 26 1
 #sfxvoices 8 7
 #dyn 144 0:1.0 16:0.7,144 24:0.9,144

@@ -3,6 +3,7 @@
 ; fiddle drone on open fifths, a low tom heartbeat and an accordion that
 ; breathes on the off-beat. 16 bars, ~38 s.
 #tempo 76
+#gain 0.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #dyn 144 0:0.7 6:1.0,255 8:0.55,144 12:0.75 14:1.0,255
 #echo 3 40 30 26 1
 #def OA r e r r e r

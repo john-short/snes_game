@@ -7,6 +7,7 @@
 ; Generated once from a chord list, then kept as plain MML.
 ; levels x0.84 (audio review r3 m4: peaked at -1.5 dBFS)
 #tempo 160
+#gain 0.9            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 50 28 24 2
 #slot battle
 #sfxvoices 8 5
