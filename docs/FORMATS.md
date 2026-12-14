@@ -90,6 +90,18 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
 - parallax: 4 drift speeds (signed, 1/16 px a frame), 224 depth bytes (signed: px of offset at full camera
   sway), 224 mode bytes (bits 0-1 drift class, 2-3 wobble amplitude 0-3 px, 4-7 wobble phase step per line).
 
+## Battle effect scripts (tools/art/battle_fx.py -> build/gfx/battle_fx.asm, src/battle/bt_fx.asm)
+- `FX['name'] = S(ops...)`: each op is an opcode byte then its arguments (`OPS` table in battle_fx.py: name -> (code, arg kinds
+  b/w/t/s)). Ops: `end`, `wait n`, `sfx`, `pose`, `tint add cgw r g b frames` / `untint frames` (CGADSUB, CGWSEL, COLDATA ramp),
+  `spawn template`, `rect template count stagger` (spread over the target's picture), `win shape p1 p2 p3` / `winoff`
+  (ch6 shapes: 1 column, 2 beam, 3 rays, 4 letterbox, 6 cone), `quake amp frames`, `mosaic size frames`, `wave amp frames`,
+  `hitflash`, `flash level frames`, `flashslot frames`, `cycle on`, `paltint r g b frames` (enemy palette lerp), `shred frames mode`
+  (0 random, 1 top down, 2 bottom up, 3 sinking), `sink px frames`, `erase`, `shake`.
+- Particle templates `T(...)`: OBJ tile, size (8/16/32), frames and rate, origin (target, caster, rect, screen...), x/y spread,
+  velocity, gravity, life, count, flags (`F_ONCE` play frames once over the life, `F_BLINK`, `F_SMALL`, `F_FLIPR`, `F_BACK`).
+- `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/generic).
+  New art without an entry falls back to the element's generic script; the build prints counts.
+
 ## Songs (tools/audio/mml.py)
 Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset
 (0 flat, 1 soft, 2 hall, 3 deep), +5 echo volume R, +6..+21 eight word channel pointers (0 = unused), +22 mask of
