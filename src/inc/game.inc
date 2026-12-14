@@ -145,10 +145,10 @@ st_t6:         .res 2
 st_white:      .res 2      ; nonzero: the screen is held white (fadewhite)
 st_tint:       .res 2      ; 0 none, 1 sepia, 2 night blue
 st_vista:      .res 2      ; set while the vista loads: WorldTideApply leaves the terrain bytes alone
-em_act:        .res 4      ; two emote bubbles: actor * 2, kind, frames left, age
-em_kind:       .res 4
-em_t:          .res 4
-em_age:        .res 4
+bub_act:        .res 4      ; two emote bubbles: actor * 2, kind, frames left, age
+bub_kind:       .res 4
+bub_t:          .res 4
+bub_age:        .res 4
 cam_lock:      .res 2      ; nonzero: CameraFollow centres on cam_cx/cam_cy, not the player
 cam_cx:        .res 2
 cam_cy:        .res 2

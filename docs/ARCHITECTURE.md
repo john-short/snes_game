@@ -214,7 +214,7 @@ One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` tabl
 its own command (TOOLCHAIN.md). Data comes from tools/art/stage_art.py (build/gfx/stage.asm, included at the end of
 stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFrame` stub.
 - **party / emote / pose**: `StParty` spawns a party member's field sprite in an actor slot (skipped if they're
-  not in the party). Emote bubbles: two slots (`em_*`), 16x16 OBJ at tiles 100/102 (+16 row), drawn by
+  not in the party). Emote bubbles: two slots (`bub_*`), 16x16 OBJ at tiles 100/102 (+16 row), drawn by
   `StageDraw` (from ScriptFrame and FieldFrame, after OamClear, before DrawActors) above the actor with a 5-frame
   pop. Poses: frame = `PoseFrame[actor_gfx*8 + pose]` (long label; `$FF` = no pose), held by actor flag `AF_POSE`
   ($20) so walk/face code leaves it alone; `move`/`face` clear it.

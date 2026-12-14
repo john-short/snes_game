@@ -114,26 +114,26 @@ StEmote:
  sta st_t2               ; frames
  ; slot: the one already on this actor, else a free one, else slot 0
  ldx #0
- lda em_t
+ lda bub_t
  beq @use
- lda em_act
+ lda bub_act
  cmp st_t0
  beq @use
  ldx #2
- lda em_t+2
+ lda bub_t+2
  beq @use
- lda em_act+2
+ lda bub_act+2
  cmp st_t0
  beq @use
  ldx #0
 @use:
  lda st_t0
- sta em_act,x
+ sta bub_act,x
  lda st_t1
- sta em_kind,x
+ sta bub_kind,x
  lda st_t2
- sta em_t,x
- stz em_age,x
+ sta bub_t,x
+ stz bub_age,x
  ; upload the bubble's two tile rows into the slot's tiles
  lda st_t1
  xba
@@ -196,14 +196,14 @@ StageDraw:
  plp
  rtl
 @one:
- lda em_t,x
+ lda bub_t,x
  bne +
  rts
 +
- dec em_t,x
- inc em_age,x
+ dec bub_t,x
+ inc bub_age,x
  phx
- lda em_act,x
+ lda bub_act,x
  tay                     ; actor * 2
  lda actor_flags,y
  and #AF_VISIBLE
@@ -222,7 +222,7 @@ StageDraw:
  sec
  sbc #26
  sta t1
- lda em_age,x            ; pop: rises 4 px into place over its first frames
+ lda bub_age,x            ; pop: rises 4 px into place over its first frames
  cmp #5
  bcs +
  eor #$FFFF
@@ -614,8 +614,8 @@ StageReset:
  AI16
  stz st_sky
  stz st_lb_on
- stz em_t
- stz em_t+2
+ stz bub_t
+ stz bub_t+2
  stz cam_lock
  stz st_tint
  stz st_white
@@ -1977,8 +1977,8 @@ VistaLeave:
  inx
  cpx #NUM_ACTORS*2
  bne -
- stz em_t
- stz em_t+2
+ stz bub_t
+ stz bub_t+2
  stz st_lb_mode
  lda vs_sv_ox
  sta st_lb_ox
