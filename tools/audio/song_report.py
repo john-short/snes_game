@@ -128,7 +128,8 @@ def measure(x, rate=RATE):
     lra = float(np.percentile(w3, 95) - np.percentile(w3, 10)) if w3 else 0.0
     win = [math.sqrt((body[i:i + rate * 4] ** 2).mean()) * 32768
            for i in range(0, len(body) - rate * 4, rate * 4)]
-    return dict(db=20 * math.log10(max(rms, 1e-9)), peak=20 * math.log10(max(peak, 1e-9)),
+    import loudness
+    return dict(lufs=loudness.lufs(x[first:], rate), db=20 * math.log10(max(rms, 1e-9)), peak=20 * math.log10(max(peak, 1e-9)),
                 intro=first / rate, cent=cent, hi3=hi3, hi8=hi8, width=width, dips=dips, windows=win,
                 clicks=len(clk) / mins, big=big / mins, lra=lra)
 
@@ -203,6 +204,8 @@ def main():
     ap.add_argument('--audition', action='store_true', help='render every instrument at C3-C6')
     ap.add_argument('--tune', action='store_true', help='tuning check: cents per instrument and octave in the '
                     'emulator output (tools/audio/tuning.py); exit 1 past +-10 cents')
+    ap.add_argument('--loud', action='store_true', help='loudness plan check: LUFS of each song against its band '
+                    '(tools/audio/loudness.py) and the #gain that centres it; exit 1 if any is outside')
     a = ap.parse_args()
     ids = song_ids()
     rom = open(os.path.join(ROOT, 'build', 'lantern.sfc'), 'rb').read()
@@ -216,6 +219,8 @@ def main():
         bad = tuning.table(tuning.render(), 10.0)
         print(f'{len(bad)} pitched notes off by more than 10 cents')
         return 1 if bad else 0
+    if a.loud:
+        return loud_table(rom, off, ids, a)
     for name in a.songs or [k for k in ids if k not in ('none', 'test')]:
         e = render(rom, off, ids[name], a.secs)
         pcm = bytes(e.audio or b'')
@@ -230,7 +235,7 @@ def main():
             continue
         w = ' '.join(f'{int(v / 100):d}' for v in mm['windows'])
         dips = ', '.join(f'{t:g}' for t in mm['dips'][:8]) + (' ...' if len(mm['dips']) > 8 else '')
-        print(f'{name:11s} {mm["db"]:6.1f} dBFS  peak {mm["peak"]:5.1f}  cent {mm["cent"]:5.0f}  >3k {mm["hi3"]:5.2f}%  '
+        print(f'{name:11s} {mm["lufs"]:6.1f} LUFS {mm["db"]:6.1f} dBFS  peak {mm["peak"]:5.1f}  cent {mm["cent"]:5.0f}  >3k {mm["hi3"]:5.2f}%  '
               f'width {mm["width"]:.2f}  lra {mm["lra"]:4.1f}  clk {mm["clicks"]:4.1f}/{mm["big"]:.1f}  dips {len(mm["dips"])}{" at " + dips if dips else ""}  | per 4s: {w}', flush=True)
         warn = brightness_warning(name, mm)
         if warn:
@@ -242,6 +247,42 @@ def main():
             os.makedirs(a.spec, exist_ok=True)
             spectrogram_png(x[int(mm['intro'] * RATE):], os.path.join(a.spec, name + '.png'),
                             f'{name}: {mm["db"]:.1f} dBFS, centroid {mm["cent"]:.0f} Hz, >3k {mm["hi3"]:.1f}%, width {mm["width"]:.2f}')
+
+
+def song_gain(name):
+    p = os.path.join(ROOT, 'assets', 'audio', 'songs', name + '.mml')
+    if not os.path.exists(p):
+        return 0.0
+    for line in open(p):
+        m = re.match(r'\s*#gain\s+(-?[\d.]+)', line)
+        if m:
+            return float(m.group(1))
+    return 0.0
+
+
+def loud_table(rom, off, ids, a):
+    """Game-wide loudness check (story/music review r1): every song's LUFS
+    against its band in loudness.py, and the #gain (dB) that would centre it."""
+    import loudness
+    bad = 0
+    names = a.songs or sorted(k for k in ids if k not in loudness.SKIP)
+    for name in names:
+        e = render(rom, off, ids[name], min(a.secs, 90))
+        x = to_array(bytes(e.audio or b''))
+        e.close()
+        mm = measure(x)
+        if mm is None:
+            print(f'{name:13s} silent', flush=True)
+            bad += 1
+            continue
+        c, hw = loudness.band(name)
+        g = song_gain(name)
+        out = abs(mm['lufs'] - c) > hw
+        bad += out
+        print(f'{name:13s} {mm["lufs"]:6.1f} LUFS  band {c - hw:6.2f}..{c + hw:6.2f} ({loudness.GROUP.get(name, "field"):6s})  '
+              f'#gain {g:+5.1f} -> {g + c - mm["lufs"]:+5.1f}  peak {mm["peak"]:5.1f}{"  OUT" if out else ""}', flush=True)
+    print(f'{bad} songs outside their loudness band')
+    return 1 if bad else 0
 
 
 def render_audition(rom, off, a):

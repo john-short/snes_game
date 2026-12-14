@@ -3,6 +3,7 @@
 ; with a wink of borrowed chords (A-flat minor, G7, C7), a walking pizzicato
 ; bass, music-box chimes on the off-beats. 16 bars, ~42 s.
 #tempo 92
+#gain -1.0            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #dyn 192 0:0.75 6:1.0,255 8:0.55,192 12:0.7 14:1.0,255
 #echo 2 30 26 22 1
 #ch 1

@@ -239,6 +239,58 @@ that reviewers should look at. It is a work in progress, not a final report.
   `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
   Open: the causeway texture still repeats every 16 px on long straight runs.
 
+## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
+- Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
+  into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.
+- Brindle's drained bay: tileset `village` lost the open sea (Brindle has none) and tpool_c; palette 5 is the
+  seabed's (`BAY`): a 64-px wet-mud block (`bay64_tex`, the Flats crack network, soft damp seams) laid as
+  `bay<x%4><y%4>` by ch1.bay_ground, props on it as combo metatiles `bay..+<prop>`, dull grey-blue rain
+  pools on the block's 4-cell phase, a granite quay wall face (`quay_f0/f1/fl/fr`, weed fringe, tide mark),
+  the pier on pilings (`pierp`), hulls with shadows, wrack instead of square kelp. Fisher Tam stands on the
+  mud at 18,25 (the quay face is solid).
+- Mode 7 world map: a designed pixel-art tile kit (PIPELINES world map) instead of k-means over an airbrushed
+  painting; KS 136 and the camera 256 px back (1:1 at the yacht, was 2x); distance haze capped so the
+  horizon is not white.
+- Interiors: ts_interior styles (`STYLE`: Brindle whitewash, Gallow brick and tar, Veil plaster and arched
+  windows), rugs `rug_b` (striped) and `rug_c` (medallion), a stone threshold doorway. Only Brindle's set is
+  built so far; `interior_port`/`interior_veil` go into build_tilesets once tile compression frees banks.
+- Veil city: roofs in three materials (ch4 `ROOF_MAT`: slate, clay pantiles `roofr*`/`eaver`, copper
+  `roofc*`/`eavec`), the south terraces split into separate houses, the roofscape broken into houses of
+  mixed material, the east of the square no longer mirrors the west, the dome on a drum with a lantern.
+- Flats: the lone salt pan moved off the trail (12,25).
+- Style r1 additions (batch 2): no dither fills (artkit.cheq, a 2-step checker band, replaces Bayer in
+  ts_interior/ts_village/ts_veil and the world-map haze edge; window light is a solid patch with a checker
+  rim); the prologue night is violet (tileset.storm_night_colour) on a wet-shingle shore; the abbey shafts
+  fall down-right from west windows (nave: the west chapel's red window; scriptorium: the west lancet);
+  abbey_up's wood (scriptorium, belfry) pulled to <0.35 saturation (ts_abbey.WOOD_CALM). Interior floors
+  are painted board fields (ts_interior.board_field, 64x32, cells `fw<x%4><y%2>`/`fd..`, shade `fws..`,
+  window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
+  Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
+  stores (oil cans, wick rope, a spare lens wheel).
+- Open: Gallow/Veil interiors on their own sets (waiting for tile compression), wall depth in rooms,
+  Brindle scale (style r1 S16).
+
+## Tower identities and field/battle match (style review r1 S3/S4, Dec 14, milestones/towers-r1/)
+- The four tower interiors are no longer one cobble room in four tints. Each has its own walls, floor,
+  palette and props, taken from its battle backdrop:
+  - Skerry Light (dressing `skerry_tower`; the isle keeps `skerry`): warm red-brown basalt flags, ring walls of
+    upright basalt columns (`columns`), arched windows glowing with forge light (`ember_window`), ember-lit
+    joints round the lava (`emberflags` zones) and round the Matron's dais.
+  - Mire Light: walls of reed bundles lashed with rope over the old stone foot, black with wet up to a weed
+    tide line (`reedbound`); drowned moss-furred columns in the bog (`drowned`). In play the Mire is mostly
+    seen through its fog: its colours are the main build's (light.asm FOG_*).
+  - Veil Lantern: by night, as its battle: polished indigo marble with glass-teal veins, glass walls (night
+    panes in brass mullions over a marble plinth, `glass`) instead of limestone and barred windows; the battle
+    backdrop's floor and walls use the same marble.
+  - Rime Light: frost-glazed granite under a snow cap with icicles and rime feathers (`icewall`), big
+    frost-grey flags (`rimeflags`) with sheets of re-frozen glaze (`glaze` zones) on rime_1 and rime_2;
+    rime_3 gets the walls (its ice sheet and pillars are the build thread's).
+- Backdrops repainted to show the field's place and time: Archive (a pale stone drum with tall windows,
+  low curved bookcases, pale terrazzo with gold rings, as archive_1..3), fort casemate (cooler stone, a
+  bluer night; the after-signal dawn is a grey-violet first light, not a warm dusk), Shoals (a moonlit night,
+  lighter and greyer). In-game mean luma/saturation field vs battle now within 0.12 for Skerry, Lantern,
+  Rime, fort, Shoals and Archive (milestones/towers-r1/pairs.png). The Mire's gap is its pale fog.
+
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
   round turrets, slate roofs; rock-lip coast with surf; the boat hauled up, the signal mast, stores under a
@@ -332,27 +384,38 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Chapter 6: Interlude B and the Rime Light (first pass, built Dec 14)
 - **Interlude B** (assets/scripts/ch6_interlude_b.evt, prefix `b6_`, ~2,300 words). Any boarding once `MIRE_LIT` and
   `VEIL_LIT` both burn sets `IB_READY` (the generated `w6_sail_*` scripts, m7world.check_docks), which opens dock
-  `shelf` (world 424,214) to `shelf_edge` (first pass: the Shoals tileset at night, the ice cliff drawn as isle rock).
+  `shelf` (world 424,214) to `shelf_edge` (painted whole in ts_tower_rime, tileset `rime_shelf`: the ice cliff of the shelf, the *Tern* on
+  her runners, the picket's tents and fire).
   Beach triggers run `b6_tern`, because a warp in a map's init script never fires: the *Tern*'s picket under Wick Aldous,
   talked down by name with the Kestrel's crew list (`KESTREL_LOG` -> `IB_TALKED`) or fought (`kestrel_crew`: two
   Kestrel Hands L38 + the Bosun L39); the Meridian is anchored across the Seabed Gate; Tamsin reads Corvane's letter
   to Imogen aloud; Hannah Rook gives the way over the ice. Then the Brindle morning (`b6_home`, called from
-  `s6_tolle_init`): Mira has slept round the clock and half again, Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
-- **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,000 words; tools/art/ts_tower_rime.py, 4 tilesets
-  `rime_out/in/mid/hi`; maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
+  `s6_tolle_init`): Mira has slept round the clock and half again (the party is healed), Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
+- **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,300 words; tools/art/ts_tower_rime.py, tilesets
+  `rime_out/in/mid/glass/hi` (+ `rime_shelf`); maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
   `W_ICE_MAX` in world.asm). Isle (the station house with Mira's mitten), floor 1 (two braziers thaw the ice wall:
   alt `thaw`), floor 2 (Liss's coat, bunk and log; the ice seal lets the keeper through: alt `open`, Osk, Pell and
-  Tamsin leave), floor 3 and the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
+  Tamsin leave), the mirror floor (`rime_glass`: the ice shows the hall as Liss kept it, a red runner under the ice;
+  `GLASS_PATH` in ts_tower_rime is the safe way, every other ice cell has an `r6_thin` trigger that cracks and drops
+  Mira back to the stair foot), the gallery (`rime_3`: one sheet of sliding ice, `MT_ICE` cells, eight pillars; the
+  route is 11 slides, checked dead-end free; shrines on the dry entry flags and the stair landing), the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
   Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
 - Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
-  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp, Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
+  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp 38, MAG 1.15 since three of them wiped a healed L41 party in the chain; Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
 - Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
-  build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`).
-- Open: shelf_edge has no art of its own (Shoals tiles, no snow or ice cliff); the mirror floor (rime_mirror) and the
-  sliding ice from the plan are not built; Hannah Rook's walk to the tower ("I'll tell you about her on the way") is
-  only promised; Interlude B's fight path (no crew list) is not bot-tested; the frozen sea round the isle reads as water.
+  build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks
+  `GLASS_PATH` and slides `ICE_ROUTE`. `LS_IB_FIGHT=1` clears `KESTREL_LOG` first so the *Tern*'s picket is fought
+  (saves no state).
+- Review r1 fixes (milestones/rime-r1): the ice closes over the rime_glass stair behind Mira until `RIME_LIT`
+  (`r6_down` triggers on row 22, the rime_2 stair lands her on row 21), so she can't walk out alone; shelf_edge uses
+  group `shelf_quiet` (no random fights, the rimeshelf backdrop for the *Tern* fight); the lamp room has the frosted
+  great lens (`frozen_lamp`) and the keeper's chair, and the Hoarfrost sits in it as a field actor (sprite sheet
+  `hoarfrost`, palette 27) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
+- Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
+  the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
+  opens on the snow south of the camp (the cliff shows once the party walks north).
 
 ## Chapter 8: the Deep Clock (first pass, building; docs/CH8_ENDING.md)
 - **Rooms** (tools/art/ts_clock.py, seven tilesets `clock_esc/gear/pend/hall/well/top/face`; maps tools/maps/ch8.py,
@@ -360,14 +423,14 @@ that reviewers should look at. It is a work in progress, not a final report.
   beat, the sun doors and the moon doors take turns; alts `tick`/`tock`), the gears (three gears over a pit, one
   winder, two pawls; alts `a_ns`..`c_ew`, `pa_*`, `pb_*`; flags `GR_A/B/C` = that spoke lies E-W; the worked
   solution needs both pawls and two walks back), the pendulum shaft (bob ledges: `bob` NPCs with `pace_h+watch`,
-  the Regulator), the Hall of Keepers (memories in order with `tint warm`: Orla, Tobiah, Liss, Hob and verse 1, then
+  the Regulator), the Hall of Keepers (memories in order with `stage tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
   the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
   fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
   (shrine, last talk), the heart (Orla in the chair, `battle warden`).
 - **Encounters** (enemies.py): Ch8 block re-levelled to L41-45 (Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper
   42; Light Eater 43; xp 0.55), the Regulator (L43 boss, `engine_boss:governor`, weak storm, song tower_boss), the
   Warden L45 (HP x6, first pass). Groups `clock` (+clock6), `clock_solo`, `clock_quiet`.
-- **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 26-29), bob (a prop).
+- **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 28-31), bob (a prop).
 - Test: tools/emu/play_ch8.py (standalone until Chapter 7's way down exists: New Game, the party set to L41 with
   tier-6 gear, warp to the escapement; reads collision live from WRAM so copytiled doors and spokes are seen).
 - Open: needs Chapter 7's LZSS tile packing to fit (the seven tilesets are ~75 KB); the warp from gate_mouth (Ch7 M2);
@@ -397,6 +460,48 @@ that reviewers should look at. It is a work in progress, not a final report.
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
 
+## Battle FX r1 (presentation review r1, battle part; milestones/battle-fx-r1/, Dec 14)
+- Every Art has its own effect (27 party Arts, enemy Arts, items): HDMA window shapes (Glimmer column, Radiance rays,
+  Lighthouse beam), colour-math tints with ramps, mosaic, per-line wave, quake, palette cycling, 61 particle
+  templates over 25 new effect sprites. Per-hero hit sparks, enemy claw/bite sparks, crit burst + freeze + gold number.
+- Deaths: the black-strip row erase is gone; enemies whiten and dissolve bottom-up by scanline with dust. Bosses have
+  scripted deaths: sink (Hermit King, Bilge Queen, Mire Mother), burn (Cinder Matron), shatter (Hoarfrost, Prime Lens,
+  Warden), ghost (Bellwraith, Proctor-General), blown (Tempest Roc), generic machine/soldier explosion (others).
+- Battle entry: iris onto the leader (normal), torn shear + mosaic + white burn (bosses); world map and dark maps keep
+  the mosaic fade. Boss intro letterbox + quake. Victory sparkles on the party before the results text.
+- Victory results panel (r1b): EXP/gold count-up, drop, party rows with level and EXP to next, a page per level-up
+  with stat gains and new Arts (replaces the message-bar sequence).
+- Open: Mode 7 Argus keeps its
+  own effects plus particles (no ch6 shapes there). Waves (Riptide, Maelstrom, ghost/blown deaths) and the
+  boss sink now reach BG1 per line through bt_motion's EmBuild.
+
+## UI review r1 fixes (milestones/ui-r1, fixes and shots in milestones/ui-fix-r1, Dec 14)
+- P1-1 title: New Game / Continue / Options and the credits are VWF canvases; the credits are two light-grey lines
+  10 px apart at rows 24-26, the menu items 16 px apart at rows 17-21. Nothing overlaps.
+- P1-2 battle status: names in the VWF (`BtDrawNames`), HP `cur/max` 4 digits each from col 17, LP at 27-29,
+  ailment letter at col 30. "Tamsin 355/355" has room.
+- P1-3 status screen: rows 16 px apart in the header (name + Lv, title, HP / Exp, LP / Next), stats and equipment
+  every other row, a 48x48 face cell; L/R order fixed (P2-14).
+- P1-4 shops: only joined members who can use a piece of gear, gold when it raises their stat total, white when
+  equal, grey when lower; "Owned 15" spacing (P2-15); the quantity popup sits over the price column (P2-13 part).
+- P1-5 saving over a used file asks "Overwrite File n?  Yes  No".
+- P1-6 Options (field menu and title): Message speed (Instant / Fast = old speed / Normal / Slow), Battle speed
+  (message pauses x0.5 / x1 / x1.5), Sound Stereo / Mono (new driver command `$07`), Window colour (Blue, Teal,
+  Plum, Slate, Umber; live). Saved in SRAM `$70:1800`, apart from the files. Checked in bsnes (persists over reset).
+- P2-7 (part): VWF now on the title, the field Yes/No box and the battle names. Field menus, shops, the inn box and
+  the save screen still use the fixed 8x8 font.
+- P2-8 (part): main menu, status and equip have a blank row between groups; equip compare is "129 > 115" with
+  spaces. Battle status and the battle Arts/Item lists still use 8 px rows (no tile rows to spare).
+- P2-9: the window gradient's top is darker (white text 7:1, was 3.9:1), so the battle Arts/Item windows read.
+- P2-10: main menu fits 4 members (6 rows each, LP off the frame), Options command, map name in its own strip.
+- P2-12: key items are listed after everything else in Items.
+- Open from the review: one portrait source (P2-11, the portraits thread puts 48x48 faces in the cells left for
+  them: main menu cols 1-6 rows slot*6+1..+6, status x 8-55 y 16-63), the rest of P2-7/P2-8, item target picker
+  still covers names (P2-13), battle descriptions (P2-16), overscan margins on the shop/desc windows at row 0
+  (P2-17), P3-18 to P3-21.
+- Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
+  overwrite prompt (No keeps, Yes writes), load after a reset.
+
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
   Volt Jelly, Gale Harpy, Prism Wisp/Reflection, Glass Golem, Mirror Knight, Bog Toad, Mire Leech, Peat Shambler)
@@ -409,9 +514,12 @@ that reviewers should look at. It is a work in progress, not a final report.
   Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
 - P2-5 (part): a 2 px mouth on every down frame; hooded eyes moved in from the hood. P2-8 (part): Proctor-General
   redrawn at 66x88 (was the Proctor recoloured), Captain Orme has his own picture (`captain:orme`).
-- Open from the review: emote frames (P2-6), menu/dialogue portraits (P2-7), separate battle idle stances and
-  2 px weapons (P2-9), a real stoop, Vash's beard, Ambry's cap, the hound's down view (P2-5), Index Engine 3/4
-  view and Bilge Queen (P2-8), enemy motion (P3-10), the rays and knights' barnacles (P3-11).
+- Part 2 (Dec 14): battle weapons 2 px wide; a real stoop (head sunk and forward, hump); Vash's beard open at the
+  mouth; Ambry a black scholar's cap and crimson coat (palette 26); the hound's front view is a dog (drop ears,
+  muzzle); the Index Engine redrawn as a 3/4-view brass cabinet (104x100) and the Bilge Queen reared in an arch;
+  enemy motion (P3-10): breathing, hover bob, attack lunge and hit shake via HDMA ch3 (bt_motion.asm).
+- Open from the review: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the rays and
+  knights' barnacles (P3-11). The battle party is being redrawn in painted style (another thread).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
 - P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the
@@ -446,6 +554,15 @@ that reviewers should look at. It is a work in progress, not a final report.
   portcullis and mirrors, review r2 P1); open water (`bog`) is SOLID, so the Mire's plain bog cells can't be walked
   on any more; the Lantern dock opens on MIRE_LIT (taking it first wiped at L32-33); fog maps hide distant chests and
   NPCs only while fog_lv > 0 (a fully lit Mire floor showed nothing). Seabed packs retuned (angler, eel, marine).
+- Chain fixes (Dec 14): the sluice halls nearly wiped a L42 party, so the Angler, Marine and Caustic Ray are gentler
+  (no more poison Sting), gate3 is two Marines, and there are two shrines: by the gangway (21,34) and on the Turn
+  lever's island (4,25), which is cut off once the west walk sinks. Mira's long sleep before the Rime (b6_home) heals.
+- Veil/Mire r2 (Dec 14): Mire fog steps per lamp, darker outside: 3 lamps out = FOG_C0D (deep), 2 = FOG_C0, 1 = thin,
+  0 = clear (FogLift all 0). lantern_2 has four mirrors laid out by search so that turning mirrors one at a time,
+  keeping only turns that light more, never solves it (veil r1 "trivial mirrors"); lantern_3 (two prisms) still has
+  no such layout (a 4-mirror search found none); the Lantern bot rests at each floor's shrine.
+- Banks: LZSS freed TS_BANKS' tail: `$FA-FB` are script spill (scriptc SPILL_BANKS), battle effects took
+  `$FE` (so it left SPILL_BANKS). Art rules: docs/ART_STYLE.md (style review r1).
 
 ## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
 - Art review r1 fixes (Dec 14): the mire_2 sawtooth boards were an engine bug (mt_buf, GOTCHAS); boards two lamps
@@ -737,6 +854,16 @@ Fix order steps 1-6 done (re-review requested):
   L6_SIEGE, from l6_veil_init; `music veil` after the landing party) and `flood` (abbey court, cloister and nave
   inits while IA_RACE; `music abbey` once safe in the chancel). `music boss` before the Cinder Matron, the Tempest
   Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`).
+- Story/music review r1 audio (milestones/story-music-r1): a game-wide loudness plan. Every song has a band in
+  tools/audio/loudness.py (quiet rooms -19.5, field -17.25, set pieces -16.75, title -16, random battle -14.75,
+  bosses and guardians -14 LUFS, integrated BS.1770 over 90 s) and a `#gain` dB line set from `song_report.py
+  --loud`; all 45 songs are in band (before: battle 1 LU under the Flats, tower_boss level with the towers, field
+  songs over 5.3 LU). corvane's lead moved from strings at o5-o6 (22.8 % over 3 kHz, 2 clicks/min) to the horn an
+  octave down, with a soft choir on the tune and cello for the tenor (4.6 %, 0 clicks). New song `hoarfrost`
+  (Mira's fight at the Rime Light: the Keeper's Song head on the music box over tower_boss's 3+3+2 drive, major on
+  the fiddle in B, the lament bass in C); the stray `music boss` before it is gone. tower_rime keeps a soft string
+  and cello line under the verse (9 holes in 90 s -> 1). Held same-octave semitones fixed in battle (strings G under
+  the brass F#), boss (bell takes A-flat), shoals, engine and wreck.
 - Veil/Mire audio review r2 (milestones/veil-mire-audio-r2): after a scripted battle the field song came back
   for 0.55 s before `music sorrow`; OpBattle now peeks for a following `music` and BattleExitToField plays it.
   SFX door, warp, thud, rumble and cannon played the kick/tom 2-3 octaves under their pitch (all sub-bass, 30-50 dB
@@ -1055,8 +1182,26 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$F7`; `$F8-$FD` belong to tilesets).
 - In-emulator check (all ten fights): project files milestones/ch6-art/.
 
+## Cutscene staging r1 (presentation review r1, project files milestones/presentation-r1; shots milestones/staging-r1, Dec 14)
+- New `stage` op family (field/stage.asm; ARCHITECTURE.md "Cutscene staging"): party walk-ins, emote bubbles, poses
+  (pose table comes from the portraits thread's emotes.py; a stub of no poses until it lands), camera pans, white
+  fades, sepia/night tints, box at the top, lighthouse beam, bell ring, telescope sky, Mode 7 vista.
+- The relighting set piece: walk up, white-out, then the Mode 7 night sea pulls back from the tower as its beam
+  sweeps and the tide floods back into the basin, then back to the lamp room with the beam turning. All five
+  relightings use it (Skerry, Gale, Mire, Veil Lantern, Rime); the Rime finale (`vista five`) pulls far back and
+  the other four towers answer in turn. Lit lamp rooms keep their beam on later visits.
+- Restaged: Skerry top (party and elders walk up, the Matron), Gale Rock (Roc approach, Corvane walks in, camera pans
+  to the telescope, the Net through the glass, "Seven... Six"), Mire top (Sallow, Wren), Veil Lantern top, the Rime
+  finale (party climbs in, "Look up": three stars and a fourth flickering), the belfry bell (Osk on the rope, the
+  shock ring, the treble and middle bells ring smaller), the Shoals capture (a searchlight finds the party, white-out).
+- Brindle morning (Interlude B) heals the party (Mira slept round the clock); the chain bot met a sea fight on the way
+  to the Rime with Tamsin at 74 HP and lost.
+- Open: Ch1-5 talk scenes still mostly text (Halvard hold, Durrow's office, the Abbess, Codex reveal, Hob after Argus,
+  Skerry names, Lantern square); Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora.
+
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).
+- Done since: #2 bell shock ring and the relight beam + Mode 7 vista (stage.asm, Dec 14).
 - Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
   (Ch3), #3 flats sky + heat haze (Ch2), #4 translucent shades and road fog (Ch4).
 - Planned with new chapters: #8 Mode 7 sand-yacht

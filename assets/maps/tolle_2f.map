@@ -16,40 +16,48 @@ legend:
   & wardrobe_top
   @ shelf_top
   $ jars
-  ? floor_sh
-  / bed_top
-  \ dresser_shells
-  | wardrobe_bot
-  - shelf_bot
-  _ bedr_top
-  ~ desk
-  ^ chair
-  < wstairs_down
-  > floor
-  ( bed_bot
-  ) bedr_bot
-  [ floor_lit
-  ] rug
-  { plant
-  } lamp
-  0 trunk
-  1 crate
-  2 wall_bot_l
-  3 wall_bot
-  4 wall_bot_r
+  ? fws20
+  / fws30+bed_top
+  \ fw00+dresser_shells
+  | fws10+wardrobe_bot
+  - fws30+shelf_bot
+  _ fws00
+  ~ fws10+bedr_top
+  ^ fw20+desk
+  < fw30+chair
+  > wstairs_down
+  ( fw21
+  ) fw31+bed_bot
+  [ fw01
+  ] fw11
+  { fw31
+  } fw11+bedr_bot
+  0 fw20
+  1 fw30
+  2 fw00
+  3 fw10
+  4 fwl30
+  5 rug_c
+  6 fw31+plant
+  7 fw01+lamp
+  8 fw31+trunk
+  9 fw01+crate
+  a wall_bot_l
+  b wall_bot
+  c wall_bot_r
 map:
   ...............
   .,:::::::::::;.
   .,!!=!!+!!*!!;.
   .,%%%&%@%%%$%;.
-  .,?/\|?-?_~^<;.
-  .,>(>>>>>)>>>;.
-  .,>>>>>[>>>>>;.
-  .,>>]]]>>>>>>;.
-  .,>>]]]>>>>>>;.
-  .,>{>>>>}>>01;.
-  .,>>>>>>>>>>>;.
-  .2333333333334.
+  .,?/\|?-_~^<>;.
+  .,()[]({[}({[;.
+  .,01230423012;.
+  .,({555{[]({[;.
+  .,01555123012;.
+  .,(6[]({7](89;.
+  .,01230123012;.
+  .abbbbbbbbbbbc.
   ...............
 warps:
   12 4 tolle_1f 12 5 down

@@ -18,6 +18,9 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 3. Flags are created on first use. The build warns about a flag that's tested but never set. List a chapter's flags in the header comment of its .evt.
 4. Write for the box: about 3 short lines. Use `Name: ` to give a box a speaker header, and break pages with `\p`. The build rejects stranded fragments.
 5. Puzzle state that changes tiles (`copytile`) must be re-applied by the map's init script when the player comes back.
+6. Stage it: whoever speaks should be on screen. `party osk 10 9 20 up` + `move 10 up3` walks a member in; `emote`,
+   `pose`, `pan`, `fadewhite`/`whitein` and `boxtop on` (when the speakers stand low on the screen) do the rest
+   (TOOLCHAIN.md). Hide spawned party actors before the scene ends. Look at it with tools/emu/stage_test.py.
 
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
@@ -80,6 +83,21 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
+   The Rime Light has its own layer too, tools/art/ts_tower_rime.py (`rime` dressing; json build/gfx/rime_rooms.json;
+   maps in tools/maps/ch6.py `rime()`/`shelf()`). A room may list `ice` cells: `lay_ice` lays the 64-px `ice_sheet`
+   over their plain-floor pixels; cells that come out as pure sheet share 16 metatiles (layout letters `A`-`P`,
+   `<room>_ice_<letter>`), edge cells stay `<room>_x_y`; every ice cell gets attribute `ICE` (sliding, unless the room
+   sets `slick=False`). `glass` cells (the mirror floor) are painted by `glass_cell` in the cloth palette: the runner
+   reflected under the ice.
+   Tower identities (towers r1, Dec 14): wall kinds are dispatched through `ts_tower.WALLS` (`_wall_strip_z`); a
+   tower file adds its own kind there and installs the dispatcher in its build function (and preview):
+   `columns` (basalt columns: Skerry isle and tower rooms), `glass` (ts_tower_lantern: night panes in brass
+   mullions over a marble plinth), `reedbound` (ts_tower_mire: lashed reed bundles over a drowned stone foot),
+   `icewall` (ts_tower_rime: snow cap, icicles, glazed ashlar, rime feathers). A wall strip may use only the
+   wall palette (2): a rope or glass colour from another palette splits the 8x8 tiles. Floors `emberflags`
+   (basalt with ember joints: zone it round lava), `rimeflags` and `glaze` (Rime), feature `ember_window`
+   (a forge-lit arched window), Mire `drowned=[(x, y)]` (a drowned column, ground palette only). Smooth
+   ellipse zones cost ~40-90 tiles; noise-edged zones cost 3-4x that (skerry_mid hit 1005 of 1024).
    The Mire Light has its own layer, tools/art/ts_tower_mire.py (`mire` dressing; json build/gfx/mire_rooms.json;
    maps tools/maps/ch6_mire.py with its own `room_map()`): floor kind `bog` is the room's plain floor (open water
    costs no tiles), `land` shapes become `peat` zones and, with `boards`, the only walkable part (paint_mire
@@ -94,6 +112,12 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    (`<g>1` risen, `<g>0` sunk; no ghost of the sunk slabs: that cost 250 tiles) and ch7.py writes one
    `tw_<room>_sync` that copies each group's state from its flag; `levers` and `hull` are decals. Budget: a
    36x32 room with five islands came to 1,348 tiles; four smaller islands with no scum or wall slits fit under 1,024.
+
+   Interior floors (ts_interior): `board_field` paints a 64x32 board field cut into cells `fw<x%4><y%2>`
+   (dark boards `fd..`, top-row shade `fws..`/`fds..`, window light `fwl..`) with every floor prop as a combo
+   `fw..+<prop>`. mapkit.floor_field (called by Map.write) swaps plain `floor`/`floor_sh`/`floor_lit`/
+   `floord` cells and props on boards for them, so map code keeps writing `floor`. Dither: STYLE_GUIDE
+   allows only a one-step checker band; use `artkit.cheq` where older code used `bayer`.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -230,6 +254,9 @@ than cutting the art: that is per-map tile streaming at no engine cost.
    `sheet_frames`, not `body_frames`, when you want what ships.
 6. No two named people share a sheet (sprite review r1): change the hair, extras or palette, or add a custom touch.
    The Hask Varrin use palettes 22-25 (brown, silver, dark, grizzled), never Osk's palette 1.
+   Palette 26 is Ambry's crimson coat. Stooped bodies (`body='stooped'`) sink the head 3 px and push it 2 px forward
+   in profile, with a hump; `vash_frames`, `ambry_frames` and `hound_frames` in sprites.py are hand touches (beard
+   open at the mouth, scholar's cap, the hound's down view with drop ears and a muzzle).
 
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
@@ -237,6 +264,7 @@ Check `build/battle_party_preview.png`. The menu portrait is pose 0.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows 18 px
 apart, feet on the backdrop floor (y 104-158). A figure is 32x32 (up to 22 px wide), so keep the column gap at least
 the step-forward (`BtAttackAnim`, 14 px) plus the figure width, or a back-column striker walks through a neighbour.
+Weapons are drawn 2 px wide (`weapon()` adds a shade pixel on the perpendicular).
 
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
@@ -253,6 +281,9 @@ the step-forward (`BtAttackAnim`, 14 px) plus the figure width, or a back-column
    segments of the Mode 7 picture (tools/art/m7_argus.py: the Argus lens is slot 0 = colours 17-31, the three
    shutters colours 33-79), so place them with `pos` over the parts of the picture they stand for. The picture has
    at most 255 unique 8x8 tiles (Mode 7 has 256 chars) and must not use colours 0-15 (the text layer's).
+   Enemies move by themselves (battle/bt_motion.asm, ARCHITECTURE "HDMA channels"): pictures breathe from the feet,
+   `b_fly` ones bob, attackers lunge 10 px and the hit one shakes. Nothing to add per enemy; the band is the
+   picture's rows, so keep two enemies' pictures from sharing many rows where you can (the first slot owns a shared line).
 4. Check with `tools/data/balance.py --group <g> --level <n> --party mira,...`, then in the emulator.
 
 ## Items, arts, shops, characters (tools/data/gamedata.py)
@@ -294,7 +325,14 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
 ## The world map (tools/art/m7world.py)
 1. Geography is code: `BASINS` (centre, radii, depth, region), `PLACES`, sailing lanes, the lava zone and the rime
    edge, all on fbm noise; `classify` turns height into terrain classes (sand, mud, salt, wet, water, rock,
-   lane, lava, ice...). `paint` gives each class a painted look; k-means packs the plane into 256 8x8 chars.
+   lane, lava, ice...). The plane is a designed tile kit, not a painting (early-art r1): `RAMPS` gives each
+   class a 4-step ramp; `kit_cells` reads the class at every cell corner and keys each 8x8 cell as a base
+   char (class, tone from hill shade, one of 4 micro-textures) or a corner transition (two classes, 4-bit
+   corner mask, edge bent inside the cell, foam on water, a dark lip on the higher ground, haze by checker);
+   `build` keeps every base key and the most used transitions up to 256 chars (rare ones fall back to the
+   majority class's base char) and places them by key, so nothing is averaged. A 12th kit class is the rim
+   haze; char 0 is its tile (M7SEL `$C0` repeats it past the edge). `paint`/`paint_px` are the old painters,
+   kept for reference. KS 136 / YACHT_BACK 256: 1:1 at the yacht (world.asm's camera uses BACK = 256).
 2. Docks: add a row to `DOCKS` (world x, y, map, arrival cell and dir, condition, launch cell). The build
    checks the launch cell is sailable and writes the `w6_sail_<place>` script; a map's landing row is a row of
    triggers running it (ch6.py `sail_row`). Landmarks: `MARKS` (towers light up when their flag is set).

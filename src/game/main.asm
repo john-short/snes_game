@@ -3,8 +3,10 @@
 ; ---------------------------------------------------------------------------
 GameMain:
  AI16
+ jsl CfgLoad             ; options from SRAM (window colour, sound, speeds)
  jsr WinGradSetup
  jsl SpcBoot
+ jsl CfgApplySound
  jml TitleScreen
 
 ; jsl entry (the world map gives the channels back)
@@ -15,51 +17,31 @@ WinGradSetupL:
  plp
  rtl
 
-; HDMA channels 4-7: window colour gradient (tables in bank $80).
+; HDMA channel 4: window colour gradient (tables in bank $80, tools/art/wingrad.py),
+; the table for the window colour in cfg_win (Options; THEMES). One 1-line entry
+; per scanline rotates through the four text palettes' colour 3, so channels 5-7
+; stay free (battle FX use 5 and 6). A new pointer takes effect from the next frame.
 WinGradSetup:
  .ai16
- lda #0                  ; B = 0: tax below copies all 16 bits
+ lda cfg_win
+ and #$00FF
+ cmp #WIN_THEMES
+ bcc +
+ lda #0
++
+ asl a
+ tay
+ lda WinGradPtrs,y
+ sta $4342               ; source address (bank $80 below)
  A8
- ldx #0
--
  lda #$03                ; mode 3: two registers, each written twice
- sta $4340,x
+ sta $4340
  lda #$21                ; CGADD / CGDATA
- sta $4341,x
+ sta $4341
  lda #$80
- sta $4344,x
- txa
- lsr a
- lsr a
- lsr a
- lsr a                   ; channel - 4
- asl a
- phx
- tax
- lda.l WinGradPtrs,x
- plx
- sta $4342,x
- phx
- txa
- lsr a
- lsr a
- lsr a
- lsr a
- asl a
- tax
- lda.l WinGradPtrs+1,x
- plx
- sta $4343,x
- txa
- clc
- adc #$10
- tax
- cpx #$40
- bne -
+ sta $4344
  A16
  rts
-WinGradPtrs:
- .dw WinGrad0, WinGrad1, WinGrad2, WinGrad3
 
 ; BG3 text palettes 0-3: white, grey, gold text; 3 = window frame (cream,
 ; navy). Colour 2 is the near-black navy text shadow; colour 3 the window

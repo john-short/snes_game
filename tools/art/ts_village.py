@@ -23,7 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Canvas, hexcol, value_noise  # noqa: E402
-from tileset import Tileset, terrain_quadrants, template_quadrants, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
+from tileset import Tileset, terrain_quadrants, template_quadrants, SOLID, WATER, DOOR, ENCOUNT, storm_night_colour  # noqa: E402
 import artkit as K  # noqa: E402
 import stamps as S  # noqa: E402
 
@@ -144,7 +144,7 @@ def shade_tex(base):
     m = {G_LT: G_MD, G_MD: G_DK, G_DK: G_SH, G_HI: G_LT}
     for y in range(16):
         for x in range(16):
-            if y < 9 or K.bayer(x, y) > (y - 9) / 7:
+            if y < 9 or K.cheq(x, y) > (y - 9) / 7:
                 c.px[y][x] = m.get(c.px[y][x], c.px[y][x])
     return c
 
@@ -259,9 +259,9 @@ def shingle_roof(c, x0, y0, w, h, ramp, out, seed=0, ridge=True, rows=4):
     for yy in range(y0, y0 + h):
         for xx in range(x0, x0 + w):
             t = (xx - x0) / max(1, w - 1)
-            if c.get(xx, yy) == md and t < 0.18 and K.bayer(xx, yy) > t / 0.18:
+            if c.get(xx, yy) == md and t < 0.18 and K.cheq(xx, yy) > t / 0.18:
                 c.set(xx, yy, lt)
-            elif c.get(xx, yy) == md and t > 0.8 and K.bayer(xx, yy) < (t - 0.8) / 0.2:
+            elif c.get(xx, yy) == md and t > 0.8 and K.cheq(xx, yy) < (t - 0.8) / 0.2:
                 c.set(xx, yy, dk)
     if ridge:
         c.rect(x0, y0, w, 3, lt)
@@ -297,7 +297,7 @@ def thatch_roof(c, x0, y0, w, h, ramp, out, seed=0):
     for yy in range(y0, y0 + h):
         for xx in range(x0, x0 + w):
             t = (xx - x0) / max(1, w - 1)
-            if c.get(xx, yy) == md and t > 0.75 and K.bayer(xx, yy) < (t - 0.75) / 0.25:
+            if c.get(xx, yy) == md and t > 0.75 and K.cheq(xx, yy) < (t - 0.75) / 0.25:
                 c.set(xx, yy, dk)
     # ridge bundle and fat eave
     c.hline(x0 + 3, y0 + 2, w - 6, lt)
@@ -483,12 +483,53 @@ def signboard(c, x, y, glyph):
 
 
 # ---------------------------------------------------------------------------
-def build_village(outdir=None):
-    ts = Tileset('village')
-    for i, pal in enumerate((GROUND, NATURE, COTTAGE, TIMBER, SEA, TOWER, HARBOUR), 1):
+# Brindle's drained bay (early-art r1 P2): no open sea on the map, so palette 5 is the seabed's:
+# dull grey-blue puddles, the foam slots become mud tones, slot 15 the crack colour
+BAY = H('#1e2a30', '#3a4a58', '#4e6272', '#5a7080', '#647a8a', '#5a7080',
+        '#cbb88a', '#5e4e38', '#86735a', '#7c6a4e', '#9c8662', '#bca67a',
+        '#7a90a0', '#a8bcc8', '#3e3224')
+MUD_PALE, DAMP_DK, DAMP_MD, CRACK = P(5, 7), P(5, 8), P(5, 9), P(5, 15)
+
+
+def bay64_tex(seed=4):
+    """The drained bay's ground: one 64-px tileable block (ts_seabed.mud64_tex's crack
+    network) recoloured to wet sand, with damp hollows; laid in 4x4-cell blocks."""
+    import ts_seabed as SB
+    keep = SB.MUD, SB.CRACK
+    SB.MUD, SB.CRACK = [DAMP_DK, WET[0], WET[1], WET[2], MUD_PALE], CRACK
+    try:
+        c = SB.mud64_tex(seed)
+    finally:
+        SB.MUD, SB.CRACK = keep
+    # wet mud, not baked clay: cracks are soft damp seams (the heavy ones keep a dark core),
+    # the lit lips dimmed, so the plates read as silt rather than desert
+    for y in range(64):
+        for x in range(64):
+            col = c.px[y][x]
+            if col == CRACK:
+                heavy = c.px[y][(x + 1) % 64] == CRACK or c.px[(y + 1) % 64][x] == CRACK
+                c.px[y][x] = CRACK if heavy and (x + y) % 2 else DAMP_DK
+            elif col == DAMP_DK:
+                c.px[y][x] = DAMP_MD
+            elif col == WET[2] and (x * 3 + y) % 4 == 0:
+                c.px[y][x] = WET[1]
+    return c
+
+
+def build_village(outdir=None, name='village'):
+    """name 'village': Brindle (drained bay, no sea). 'headland': the prologue's storm night
+    (the open sea, the night baked into the palettes, map flag storm)."""
+    head = name == 'headland'
+    ts = Tileset(name)
+    if head:
+        ts.night = storm_night_colour
+    # the headland's shore is wet shingle, not pale beach sand (a bright rim read as pale blocks at night)
+    ground = GROUND[:10] + [hexcol(c) for c in ('#4a443c', '#5c5448', '#706656')] + GROUND[13:] if head else GROUND
+    for i, pal in enumerate((ground, NATURE, COTTAGE, TIMBER, SEA if head else BAY, TOWER, HARBOUR), 1):
         ts.palette(i, pal)
-    ts.cycle(5, 4, 3, 12)       # wave glints travel
-    ts.cycle(5, 7, 3, 9)        # foam rolls in
+    ts.cycle(5, 4, 3, 12)       # wave glints travel (in Brindle's puddles too, dimly)
+    if head:
+        ts.cycle(5, 7, 3, 9)    # foam rolls in
 
     # ---- ground ----
     g0 = grass_tex(1)
@@ -678,6 +719,8 @@ def build_village(outdir=None):
         'h_b': ('cottage', 5, 2, 1, 3, [(1, 'cross')], 1, ()),
         'h_net': ('thatch', 4, 2, 1, 1, [(3, 'plain')], None, ()),
     }
+    if head:                    # the prologue's headland has no village on it
+        houses = {}
     for i, (nm, (kit, w, rr, wr, dc, wins, chim, ex)) in enumerate(houses.items()):
         c, attrs = house_picture(kit, w, rr, wr, dc, wins, chim, seed=i * 5 + 1, extras=ex)
         if nm == 'h_inn':
@@ -704,7 +747,8 @@ def build_village(outdir=None):
         ch.rect(wx, 38, 8, 14, C_OUT); ch.rect(wx + 1, 39, 6, 12, C_GLASS)
         ch.ellipse(wx + 4, 40, 3, 2, C_GLASS); ch.vline(wx + 4, 39, 12, C_TRIM)
         ch.set(wx + 2, 41, C_GLASS_L)
-    ts.add_picture('h_chapel', ch, attrs=['#####'] * 3 + ['##D##'], base='grass')
+    if not head:
+        ts.add_picture('h_chapel', ch, attrs=['#####'] * 3 + ['##D##'], base='grass')
 
     # ---- lighthouse with plinth (palette 6) ----
     for lit in (False, True):
@@ -746,7 +790,7 @@ def build_village(outdir=None):
         att = ['...'] * 2 + ['.#.', '###', '###', '###', '###', '.D.']
         ts.add_picture('lhl' if lit else 'lh', lh, attrs=att, pri=['111', '111'] + ['000'] * 6, base='hill')
         if not lit:                 # prologue: no high priority, so the lamp-glow sprite shows over it
-            ts.add_picture('lhn', lh, attrs=att, pri=['000'] * 8, base='hill')
+            ts.add_picture('lhn', lh, attrs=att, pri=['000'] * 8, base='grass' if head else 'hill')
     pave = Canvas(16, 16)
     for y in range(16):
         for x in range(16):
@@ -770,41 +814,52 @@ def build_village(outdir=None):
 
     # ---- beach, wet sand, sea (palette 5) ----
     wet = wet_tex(1)
-    ts.add('wet', wet, attr=ENCOUNT)            # the drained seabed: stranded beasts
-    ts.add('wet_b', wet_tex(4), attr=ENCOUNT)
-    ts.add('wet_c', wet_tex(8, ripples=False), attr=ENCOUNT)
+    bay = None
+    if head:
+        ts.add('wet', wet, attr=ENCOUNT)
+    else:
+        # the drained seabed: one 64-px block, cells 'bay<bx><by>' by map cell mod 4 (ch1.bay_ground);
+        # stranded beasts (ENCOUNT)
+        bay = bay64_tex()
+        for by in range(4):
+            for bx in range(4):
+                ts.add(f'bay{bx}{by}', bay.sub(bx * 16, by * 16, 16, 16), attr=ENCOUNT)
+        wet = bay.sub(0, 0, 16, 16)
+        ts.add('wet', wet, attr=ENCOUNT)
     # tide line: dry sand (palette 1) above meets wet sand: the wet piece's top
     # rows use its lightest tone, dithered down
     tide = wet_tex(12, ripples=False)
     for y in range(6):
         for x in range(16):
-            if K.bayer(x, y) > y / 6:
+            if K.cheq(x, y) > y / 6:
                 tide.px[y][x] = WET[2]
     for x in range(16):
         tide.set(x, 0, WET[2])
         if (x * 3) % 5 == 0:
             tide.set(x, 6 + (x % 3), WET[0])
     ts.add('tideline', tide)
-    sea = sea_tex(3)
-    foam_edge = None  # noqa: F841
-    sq = K.soft_quadrants(sea, wet, depth=3, radius=4, soft=1.0, edge=FOAM[0], edge2=FOAM[1], seed=5, variants=1)
-    # spread the foam colours along the edge in phase so they roll
-    for case, cv in sq.items():
-        for y in range(16):
-            for x in range(16):
-                if cv.px[y][x] in FOAM[:2]:
-                    cv.px[y][x] = FOAM[(x // 2 + y // 3 + (0 if cv.px[y][x] == FOAM[0] else 1)) % 3]
-    ts.add_terrain('sea', sq, attr=SOLID | WATER)
-    pool = pool_tex(2)
-    wrim = wet.copy().replace({WET[2]: WET[1], WET[1]: WET[0]})
-    # harbour tide pools: painted stamps (tools/art/stamps.py), name -> (cells w, h, lobes, seed)
-    for nm, (cw, ch, lobes, sd) in {
-            'tpool_a': (3, 2, [(1.5, 1.0, 1.25, 0.75)], 3),
-            'tpool_b': (4, 3, [(2.0, 1.5, 1.6, 1.0), (2.8, 1.1, 0.9, 0.7)], 5),
-            'tpool_c': (5, 3, [(2.5, 1.5, 2.2, 1.0), (1.6, 1.8, 1.1, 0.8)], 9)}.items():
-        cv, mask = S.water_stamp(cw, ch, lobes, sd, pool, wet, wrim, SE_OUT, POOL_SKY, WAVE[0], sparkle=(POOL_HI,),
-                                 rim_w=3.0, shallow_w=3.0)
-        ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.45), ground=cv)
+    if head:
+        sea = sea_tex(3)
+        sq = K.soft_quadrants(sea, wet, depth=3, radius=4, soft=1.0, edge=FOAM[0], edge2=FOAM[1], seed=5,
+                              variants=1)
+        # spread the foam colours along the edge in phase so they roll
+        for case, cv in sq.items():
+            for y in range(16):
+                for x in range(16):
+                    if cv.px[y][x] in FOAM[:2]:
+                        cv.px[y][x] = FOAM[(x // 2 + y // 3 + (0 if cv.px[y][x] == FOAM[0] else 1)) % 3]
+        ts.add_terrain('sea', sq, attr=SOLID | WATER)
+    else:
+        # Brindle's tide pools: dull grey-blue rainwater over mud, a dark wet rim, a pale sky glint;
+        # painted on the bay block itself (stamps sit on its 4-cell phase, ch1.bay_ground)
+        pool = K.tex(16, 16, [SE_DEEP, SE_MID, SE_MID, WAVE[0]], scale=8, seed=2, contrast=0.5)
+        wrim = bay.copy().replace({WET[2]: DAMP_MD, WET[1]: DAMP_MD, WET[0]: DAMP_DK, MUD_PALE: DAMP_MD})
+        for nm, (cw, ch, lobes, sd) in {
+                'tpool_a': (3, 2, [(1.5, 1.0, 1.25, 0.75)], 3),
+                'tpool_b': (4, 3, [(2.0, 1.5, 1.6, 1.0), (2.8, 1.1, 0.9, 0.7)], 5)}.items():
+            cv, mask = S.water_stamp(cw, ch, lobes, sd, pool, bay, wrim, SE_OUT, DAMP_DK, POOL_SKY,
+                                     sparkle=(POOL_HI,), rim_w=3.5, shallow_w=2.0)
+            ts.add_picture(nm, Canvas(cv.w, cv.h), attrs=S.cell_attrs(mask, cw, ch, 'w', 'e', frac=0.45), ground=cv)
 
     # ---- harbour props (palette 7, overlays) ----
     def obj(nm, draw, base='wet', attr=SOLID):
@@ -829,12 +884,18 @@ def build_village(outdir=None):
             cv.vline(x, 5, 9, HWOOD[1])
         cv.hline(2, 13, 12, HWOOD[0])
 
-    def d_kelp(cv):
+    def d_kelp(cv):                     # a stranded tangle: wrack fronds curling out from a holdfast
         r = random.Random(4)
-        for k in range(4):
-            x = 3 + k * 3
-            for y in range(4, 14):
-                cv.set(x + (1 if (y + k) % 4 < 2 else 0), y, KELP[k % 2])
+        for k in range(6):
+            ang = -2.6 + k * 0.95 + r.uniform(-0.3, 0.3)
+            x, y = 8.0, 10.0
+            for st in range(r.randrange(4, 8)):
+                ang += r.uniform(-0.45, 0.45)
+                x += math.cos(ang) * 0.9; y += math.sin(ang) * 0.6
+                cv.set(int(x), int(y), KELP[(st + k) % 2])
+                if st < 3:
+                    cv.set(int(x), int(y) + 1, KELP[0])
+        cv.ellipse(8, 10, 1.5, 1, KELP[0])
 
     def d_mussels(cv):
         r = random.Random(6)
@@ -934,6 +995,11 @@ def build_village(outdir=None):
             hull.set(x, yy - 1, PAINT_W)
     hull.rect(18, 2, 2, 12, HWOOD[0]); hull.hline(12, 4, 14, HWOOD[1])    # broken mast
     hull.outline(H_OUT)
+    for y in range(20, 32):                     # its shadow on the mud, to the lower right
+        for x in range(10, 48):
+            dx, dy = (x - 26) / 20, (y - 23 + (x - 26) * 0.12) / 9
+            if dx * dx + dy * dy <= 1 and hull.get(x, y) == 0 and (x + y) % 2 == 0:
+                hull.set(x, y, H_OUT)
     for x in range(42, 47):
         hull.set(x, 22 + (x - 42) // 2, ROPE)
     ts.add_picture('hull', hull, attrs=['###', '###'], base='wet')
@@ -955,6 +1021,74 @@ def build_village(outdir=None):
         pier_h.hline(0, y, 16, HWOOD[0])
         pier_h.hline(0, y + 1, 16, HWOOD[3])
     ts.add('pier_h', pier_h)
+
+    if not head:
+        # the quay's wall face where the paving meets the seabed: coursed granite, a lit
+        # coping, a dark tide mark and a weed fringe at the foot (32-px period: two cells)
+        def quay_face(off, end=None):
+            cv = Canvas(16, 16, HIRON[0])
+            r = random.Random(17 + off)
+            for y in range(16):
+                for x in range(16):
+                    gx = x + off
+                    course = y // 5
+                    jx = (gx + course * 7) % 11
+                    col = HIRON[1] if (y % 5) else H_OUT
+                    if jx == 0 and y % 5:
+                        col = H_OUT
+                    elif (y % 5) == 1 and jx not in (0, 1):
+                        col = PAINT_W if (gx + course) % 3 else HIRON[1]
+                    cv.px[y][x] = col
+            for x in range(16):                     # coping lip, then a shadow under it
+                cv.px[0][x] = PAINT_W; cv.px[1][x] = HIRON[1]; cv.px[2][x] = H_OUT if (x + off) % 2 else HIRON[0]
+            for y in range(9, 16):                  # tide mark: darker below, dithered
+                for x in range(16):
+                    if cv.px[y][x] in (HIRON[1], PAINT_W) and K.cheq(x + off, y) < (y - 8) / 5:
+                        cv.px[y][x] = HIRON[0]
+            for x in range(16):                     # weed fringe hanging at the foot
+                h = 2 + int(2.5 * (0.5 + 0.5 * math.sin((x + off) * 1.7 + r.random())))
+                for y in range(16 - h, 16):
+                    cv.px[y][x] = KELP[(x + y) % 2] if y > 16 - h else KELP[0]
+            if end in ('l', 'r'):                   # the wall returns: a lit or shaded end
+                for y in range(16):
+                    for x in range(4):
+                        xx = x if end == 'l' else 15 - x
+                        cv.px[y][xx] = (PAINT_W if x == 3 else HIRON[1]) if end == 'l' else (H_OUT if x == 3 else HIRON[0])
+            return cv
+        ts.add('quay_f0', quay_face(0), attr=SOLID)
+        ts.add('quay_f1', quay_face(16), attr=SOLID)
+        ts.add('quay_fl', quay_face(0, 'l'), attr=SOLID)
+        ts.add('quay_fr', quay_face(16, 'r'), attr=SOLID)
+        # the pier on pilings: planks 11 px wide over the mud, its shadow to the east, a piling
+        # pair every cell (an overlay, so it sits on whichever bay cell is under it)
+        pp = Canvas(16, 16)
+        for y in range(16):
+            for x in range(14, 16):
+                if (x + y) % 2 == 0:
+                    pp.set(x, y, H_OUT)
+            pp.set(13, y, H_OUT)
+        for y in range(16):
+            for x in range(2, 13):
+                pp.set(x, y, HWOOD[2] if (y % 4) else HWOOD[0])
+                if y % 4 == 1:
+                    pp.set(x, y, HWOOD[3])
+            pp.set(2, y, HWOOD[3]); pp.set(12, y, HWOOD[1])
+        for y in (6, 7):
+            pp.set(1, y, HWOOD[1]); pp.set(13, y, HWOOD[0]); pp.set(14, y + 1, HWOOD[0])
+        ts.add('pierp', wet, upper=pp, attr=0, upper_pri=False, base='wet')
+        # props over the bay: combo metatiles '<bay cell>+<prop>' (the prop's overlay over the exact
+        # ground under it; no new tiles)
+        props = [n for n in ('barrel_w', 'crate_w', 'kelp', 'mussels', 'fish', 'bottle', 'anchor', 'post',
+                             'rowboat', 'pierp') if n in ts.metatiles]
+        props += [n for n in ts.metatiles if n.startswith(('hull_', 'tpool_'))]
+        for nm in props:
+            lo, up, attr = ts.metatiles[nm]
+            for by in range(4):
+                for bx in range(4):
+                    blo = ts.metatiles[f'bay{bx}{by}'][0]
+                    if nm.startswith('tpool_'):
+                        continue
+                    ts.metatiles[f'bay{bx}{by}+{nm}'] = [list(blo), list(up) if up else up, attr]
 
     if outdir:
         ts.build(outdir)

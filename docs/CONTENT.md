@@ -22,7 +22,7 @@ level on arrival.
 Written for Chapter 5 (in the table below): shoals, fort, corvane, tamsin, keeper,
 argus. Written for Chapter 6: yacht, varrin, the shared tower tune in five
 arrangements (tower_skerry, tower_gale, tower_mire, tower_lantern, tower_rime),
-relit, tidal, frigate, tower_boss, siege (the Veil under fire), flood (Interlude A's
+relit, tidal, frigate, tower_boss, hoarfrost, siege (the Veil under fire), flood (Interlude A's
 precinct). Planned (still to write): seabed, clock, warden
 (final boss), ending, credits.
 
@@ -71,7 +71,7 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | gameover | D minor | 6/4 | flute | party defeated |
 | shoals | E-flat minor | 4/4 | guitar | the night crossing of the dry sea to the fort (wind bed) |
 | fort | C minor | 4/4 | horn (fiddle double) | Fort Corvane interiors and yard; B section for the cells |
-| corvane | E minor | 4/4 | strings (fiddle double), brass in B | Admiral Corvane's theme, first at the interview |
+| corvane | E minor | 4/4 | horn an octave down (choir on the tune), brass in B | Admiral Corvane's theme, first at the interview |
 | tamsin | G minor (B-flat B) | 4/4 | tin whistle as fife, flute double | Tamsin's leitmotif |
 | keeper | B-flat major | 3/4 | horn (Hob), then flute (Mira) | the Keeper's Song: the title melody, the oubliette scene |
 | argus | B minor | 4/4 | brass, choir; square/marimba ostinato | the Argus (Mode 7 boss) |
@@ -85,7 +85,8 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | relit | E major | 4/4, 4 bars, no loop | brass | a tower relit (5.4 set piece, ~10 s) |
 | tidal | F minor | 4/4 | fiddle (flute double) | Interlude A, the race against the tide |
 | frigate | C-sharp minor | 4/4 | brass (fiddle double) | the frigate captain and bombard (minor boss, battle slot) |
-| tower_boss | B-flat minor | 4/4 (3+3+2) | brass; horn sings the Keeper's head in B | the five tower guardians (battle slot) |
+| tower_boss | B-flat minor | 4/4 (3+3+2) | brass; horn sings the Keeper's head in B | four tower guardians (battle slot) |
+| hoarfrost | B-flat minor | 4/4 (3+3+2) | music box (the Keeper's head in minor); fiddle in B (major) | the Hoarfrost, Mira alone at the Rime Light (battle slot) |
 | siege | D minor | 3/4 march | brass (the Veil waltz's head); reed in B | the Veil under the frigate's guns (L6_SIEGE) |
 | flood | E minor | 4/4, bass climbing a step a bar | fiddle (second pass an octave up), harp in sixteenths | Interlude A: the flooding court, cloister and nave |
 
@@ -101,7 +102,7 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
 | When | The world | Hob | Mira |
 |---|---|---|---|
 | Days -5..-1 | Brindle's flame burns blue five nights. Admiralty lamp inspectors fit "flame guards" (Clockwright snuffers out of the abbey's crates) to every keeper's lamp; the lieutenant from Gallow (Tamsin) does Brindle on the 3rd night. | Logs the blue flame and the inspector. | |
-| Night 0 | The storm. Marines lift the shards from the five great towers at one hour; the chain goes slack and every guard on the sea snaps shut at once. The tide stops. The Index Engine goes strange and files two Proctors. Marines chain the abbey doors by morning. | | |
+| Night 0 | The storm. Marines lift the shards from the five great towers at one hour; the chain goes slack and every guard on the sea snaps shut at once. The tide stops. The Index Engine goes strange and files two Proctors. Marines chain the abbey doors by morning. Tamsin times the stroke from the fort's signal tower (her cutter *Kestrel* lies dark off the fort); every tower's order says "night nought, at the first hour". | | |
 | Day 1 | Harbours are mud, hollows still wet; the sea drains over three nights. Teo goes into the *Halvard* at first light. | Leaves before dawn (Rhee), Gull Cave, the flats. Night 1: crosses the Mawline by the Varrin stones (his Varrin chart). | Wakes, Gull Cave, out in the afternoon; Gallow at dusk (Durrow, Osk); sleeps at the Salt & Lantern. |
 | Day 2 | | Reaches the abbey; the Abbess takes him in. | The *Halvard* at first light; Teo; Corvane in Durrow's office; the Mawline; sleeps on the sand. |
 | Day 3 | By now the abbey's rock stands dry. | Before dawn: the bells ring wrong, out by the sea-gate (the Abbess floods the crypt behind him), the pilgrim road all day, Veil after dark: Solenne, the Lost Works, a note and a letter. Taken on the Academy steps that night by marines led by the lieutenant. | Climbs the rock at first light; the bells; the crypt drains. |
@@ -118,6 +119,28 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
 | Day 35-36 | The Mire and the Veil tides in; the Veilreach floats the Meridian off her mud bar. | | Interlude B: the *Tern*'s picket on the Rime Shelf edge (Wick Aldous, Hannah Rook), Corvane's letter (four stars in the Net), the night run south; Mira sleeps round the clock and half again. |
 | Day 37 | | | The Brindle morning: Hob up with a stick, the third verse. The Gristle sails north. |
 | Day 40-41 | Night 40: the Rime Light burns, the north ice cracks and the sea comes home from the north; the Seabed Gate opens under Brindle. | | Three nights over the ice to the Rime Light; Mira climbs the last two floors alone; the Hoarfrost; Liss's book; all five lights; home asleep. |
+
+## Fixed facts (story canon; Ch7-8 and the ending obey these)
+- Mira is seventeen. Liss Tolle kept the Rime Light twelve years and was lost there **eleven years ago**, when Mira was six.
+  The Brindle stone says LOST ON THE ICE (Hob's story); the Rime log shows she sat up with "something in the lamp". Mira
+  has seen Liss's hand once, on the back of one of Hob's charts (Ch1 dresser: "Back before the ice sets...").
+- Liss's lantern pin is **tin**, not silver. Hob's mother, Edda Tolle, kept Brindle; she rowed out and lit the Varrin's
+  Skerry in the great storm, the winter its Varrin keeper lay sick (Interlude B; her Hall statue in Ch8).
+- The Varrin chart: Hob told Mira he won it at cards; Maro sold it to him in the spring (Mira says so at Hask).
+- The Keeper's Song has four verses (texts in CH8_ENDING.md 2.6): the first, the morning verse, Hob sings to the lamp
+  but has never taught Mira ("you'll have it when the lamp's yours: I promised your mother"); she learns it in Ch8's
+  Hall of Keepers. The second is the Abbess's (Ch3), the third Hob's (day 37), the last the Rime Light's own. Liss's saying, which Hob passes on:
+  "Every keeper climbs the last stair on her own."
+- The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
+  three and a flickering fourth after the Rime.
+- Ch8 canon seeded in Ch1-4 (keep these consistent): Edda named in the prologue and by Rhee (the Skerry); Old Ennis's
+  gran names Orla, the first keeper who went down to mind the works; Corin's "drowning hole" past Brindle's harbour
+  wall, leaded by the Admiralty "a hundred years back"; Gallow's old man: keepers once went down to sit up with the
+  Clock in a long winter; Archive orrery: a thumb-sized brass woman on the hub; the pulp ledger's first page: "The Rite
+  of the Long Night. Struck out as superstition, under the Lamp Act", a hundred and three years ago; Ilse: "the first
+  verse is his to give".
+- Names used once only: Pike is the Gale Rock private (the fort's sleeping sentry is Crake); the Ch1 chapel mourner is
+  Widow Marl. Liss is only Mira's mother.
 
 ## Style sheet (names and spellings)
 - "the pilgrim road" (never Sea Road or Sea Lane); "the seabed" (not sea bed or sea floor); "the abbey" in lower

@@ -35,11 +35,13 @@ The generator named in each heading is the source of truth: change it and the 65
   An inlined script may not use a local `call` itself.
 - `relight` (no arguments): re-run `LightRestore`, so a lit map's light set is looked up again (the Veil Lantern
   turns a mirror flag, then `relight` swaps the beam set: `BeamMaps` below).
-- `tint warm|off` (Chapter 8, the Hall of Keepers' memories): `warm` half-adds a parchment brown (`TINT_R/G/B` in
-  field/script.asm) to everything but the text layer, the night tint's trick with a warm colour, and turns the ch2/ch3
-  HDMA tables off; `off` re-runs `LightRestore`. One operand byte (0 off, 1 warm).
 - Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`; scriptc `nxt()`).
   Unused since strings are pair-compressed (they end in `$BD` now).
+- `stage SUB args`: opcode `stage` + sub-op byte + byte arguments (src/field/stage.asm `StageOps`):
+  0 party member slot x y dir (x 255 = the player's cell), 1 emote actor kind frames, 2 pose actor kind (255 none),
+  3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed
+  (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
+  8 tint 0/1/2, 9 boxtop 0/1, 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`).
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
 - `rise ROW RATE` (after `flood ROW0`): the flood surface rises in the background to map row ROW, one pixel every
   RATE frames (`RiseTick`, water.asm, from FieldFrame); the map gets no random fights while it rises (enc_table
@@ -56,6 +58,11 @@ The generator named in each heading is the source of truth: change it and the 65
 
 ## Save files (src/menu/menu_save.asm)
 - SRAM `$70:0000`, 3 files x `$800` bytes. Each file is `"LNSA"`, checksum (word), ~checksum (word), then a copy of `save_start..save_end`.
+- Options at `$70:1800` (menu/menu_opts.asm `CFG_SRAM`; not in any file, so they hold for every file and the title):
+  `"LSCF"`, the `cfg_msg..cfg_end` bytes (ram.inc `$0128`: message speed 0-3, battle speed 0-2, sound 0 stereo /
+  1 mono, window colour = wingrad.py `THEMES` index), then (sum of those bytes) ^ `$A5`. A bad magic, checksum or
+  out-of-range value loads the defaults (fast text, normal battle, stereo, blue). Adding an option: append a byte
+  in ram.inc, a row in `OptLabels/OptChoices/OptCounts/OptHelp`, a range check in `CfgLoad`; old SRAM still loads.
 - The save block's layout is in ram.inc/game.inc (`flags` 128 bytes = 1024 flags, `gold` 4, `play_frames` 4, `party` 4,
   `inventory` 256 counts, `save_map/x/y/dir`, `chars` 4 x 64). **Any change to the save block breaks old saves.** Bump the magic if you change it.
 
@@ -87,6 +94,18 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
   changes never fall on lines `y % 4 == 0`, where the window-gradient channels transfer.
 - parallax: 4 drift speeds (signed, 1/16 px a frame), 224 depth bytes (signed: px of offset at full camera
   sway), 224 mode bytes (bits 0-1 drift class, 2-3 wobble amplitude 0-3 px, 4-7 wobble phase step per line).
+
+## Battle effect scripts (tools/art/battle_fx.py -> build/gfx/battle_fx.asm, src/battle/bt_fx.asm)
+- `FX['name'] = S(ops...)`: each op is an opcode byte then its arguments (`OPS` table in battle_fx.py: name -> (code, arg kinds
+  b/w/t/s)). Ops: `end`, `wait n`, `sfx`, `pose`, `tint add cgw r g b frames` / `untint frames` (CGADSUB, CGWSEL, COLDATA ramp),
+  `spawn template`, `rect template count stagger` (spread over the target's picture), `win shape p1 p2 p3` / `winoff`
+  (ch6 shapes: 1 column, 2 beam, 3 rays, 4 letterbox, 6 cone), `quake amp frames`, `mosaic size frames`, `wave amp frames`,
+  `hitflash`, `flash level frames`, `flashslot frames`, `cycle on`, `paltint r g b frames` (enemy palette lerp), `shred frames mode`
+  (0 random, 1 top down, 2 bottom up, 3 sinking), `sink px frames`, `erase`, `shake`.
+- Particle templates `T(...)`: OBJ tile, size (8/16/32), frames and rate, origin (target, caster, rect, screen...), x/y spread,
+  velocity, gravity, life, count, flags (`F_ONCE` play frames once over the life, `F_BLINK`, `F_SMALL`, `F_FLIPR`, `F_BACK`).
+- `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/generic).
+  New art without an entry falls back to the element's generic script; the build prints counts.
 
 ## Songs (tools/audio/mml.py)
 Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset

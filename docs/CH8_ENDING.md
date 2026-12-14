@@ -32,7 +32,7 @@ Contents
 ## 0. Build status (Dec 14)
 
 Built (first pass): the seven Deep Clock rooms, ch8.evt from the escapement to the Warden fight, the encounters and
-the Regulator, the `tint` op, five field sprites, tools/emu/play_ch8.py. See STATUS.md "Chapter 8". The script
+the Regulator, five field sprites, tools/emu/play_ch8.py. See STATUS.md "Chapter 8". The script
 review's fixes (project files milestones/ch8-script-review) are in ch8.evt: Osk's well on Arren, the one-winder gear
 puzzle, Hob about forty, the mitten on the chair back, Sallow's plaque, Tamsin's well on the Article Nine seal,
 Pell's "unwound" line, Osk looks for his father at the Varrin plinth, Mira's well solo with its own fight, Hall
@@ -509,7 +509,7 @@ gap, a `#` line = a section heading in gold), runs the beam wedge HDMA (the Ch5
 searchlight table code), plays `credits`, ends on "The End" held until a button,
 then the clear-save prompt.
 
-12.3 **Memory tint.** A script op `tint warm|off` (or a map flag) that sets
+12.3 **Memory tint.** Built as `stage tint sepia|off` (field/stage.asm, the cutscene thread), which sets
 colour math to add a warm fixed colour (sepia-ish: R+6, G+3) over BG1/BG2/OBJ and
 drops saturation by blending palette 0-7 towards grey in CGRAM (once, not per
 frame). Used by the five Hall memories.

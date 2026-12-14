@@ -4,6 +4,7 @@
 ; semitones, a bell rings tritones, and a flute lets fragments slide away.
 ; 4/4, 16 bars, ~53 s.
 #tempo 72
+#gain -1.2            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #dyn 192 0:0.75 4:0.95,192 8:0.6,192 12:1.1,192
 #echo 5 60 40 -24 1
 #ch 1

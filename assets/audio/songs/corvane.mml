@@ -7,6 +7,7 @@
 ; G | C Am | G D | D ; Em Am | C D | Em B | Em), B 8 (the first and last
 ; phrases again, brass under the tune and timpani: the Admiralty's hymn). ~87 s.
 #tempo 66
+#gain -1.6            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 4 50 34 30 2
 #dyn 192 0:0.72 8:0.85,192 12:0.95,192 16:1.0,192 22:0.95,192
 #sfxvoices 8 6
@@ -27,7 +28,9 @@
 #def B3 o1 g1 | o2 c2 o1 a2 | g2 f+2 | o2 d1 |
 #def B4 o2 e2 o1 a2 | o2 c2 o1 f+2 | g2 b2 | o2 e1 |
 #ch 1
-@strings q8 v80 p10 l4 E1 V30,7,48
+; the tune on the horn an octave down (story/music review r1: the strings lead
+; at o5-o6 was the harshest sound in the game, 22.8 % over 3 kHz)
+@horn q8 v88 p10 l4 E1 V24,7,48 k-12
 r1 r1
 L
 {M1} {M2} {M3} {M4}
@@ -39,7 +42,7 @@ L
 {A1} {A2} {A3} {A4}
 {A1} {A4}
 #ch 3
-@horn q8 v52 p15 l1 E1
+@cello q8 v56 p15 l1 E1
 o3 b o3 b
 L
 {T1} {T2} {T3} {T4}
@@ -65,8 +68,9 @@ c1 r1 r1 r2 [c32]16 c1 r1 r1 r2 [c32]16
 r1 r1 r1 r1 r1 r1 r1 r2 [c32]16
 v68 o2 e1 r1 r1 o1 b2 [b32]16 o2 e1 r1 o1 b2 [b32]16 o2 e2 r2 v54
 #ch 7
-; fiddle doubling ch1 for the bright band (r3 M1)
-@fiddle v30 p13 l4 E1 V24,7,48
+; a soft choir on the tune at pitch, an octave over the horn (strings at o5-o6
+; click at note changes, GOTCHAS)
+@choir q8 v44 p13 l4 E1
 r1 r1
 L
 {M1} {M2} {M3} {M4}

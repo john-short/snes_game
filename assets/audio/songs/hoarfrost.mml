@@ -1,0 +1,88 @@
+#title The Hoarfrost
+; Mira alone against the Hoarfrost at the Rime Light (story/music review r1
+; item 8): the tower guardians' song made cold and personal. The 3+3+2 drive and
+; the falling lament bass are tower_boss's, but the hook is the Keeper's Song
+; head itself (title.mml, moved to B-flat), on the music box: the tune Liss kept,
+; now in the minor, played by the thing in her lamp. B is the same tune in
+; B-flat major, low on the fiddle with the music box above it (Father's verse:
+; "give the lamp what light you keep"); C drops the snare for the lament bass
+; under the choir, the music box picking out falling seconds like dripping ice.
+; A 8 (Bbm F Gb F | Bbm Ebm Gb F), B 8 (Bb F Gm F | Bb Eb Cm F), C 8 (bass Bb A
+; Ab G Gb F Gb F). 152 bpm, ~38 s loop.
+#tempo 152
+#echo 4 50 32 28 2
+#slot battle
+#gain 2.3            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#dyn 192 0:1.0 8:0.7,96 16:0.85,96 23:1.0,192
+#sfxvoices 8 6
+#def OS > c < c c > c < c c > c < c
+#def BS c c > c < c c > c < c c
+#def KA k-2{OS} k5{OS} k6{OS} k5{OS} k-2{OS} k3{OS} k6{OS} k5{OS}
+#def KB k-2{OS} k5{OS} k7{OS} k5{OS} k-2{OS} k3{OS} k0{OS} k5{OS}
+#def KC k10{OS} k9{OS} k8{OS} k7{OS} k6{OS} k5{OS} k6{OS} k5{OS}
+#def LA k-2{BS} k5{BS} k6{BS} k5{BS} k-2{BS} k3{BS} k6{BS} k5{BS}
+#def LB k-2{BS} k5{BS} k7{BS} k5{BS} k-2{BS} k3{BS} k0{BS} k5{BS}
+#def LC k10{BS} k9{BS} k8{BS} k7{BS} k6{BS} k5{BS} k6{BS} k5{BS}
+#ch 1
+; the Keeper's Song head: minor on the music box (A), major on the fiddle (B)
+@musicbox v94 p9 l4 E1
+r1 r1
+L
+o5 f4. b-4. o6 d-4 | c2. o5 a4 | b-4. o6 d-4. g-4 | f1 |
+o5 f4. b-4. o6 d-4 | e-4. d-4. c4 | o5 b-4. g-4. o6 c4 | o5 a1 |
+@fiddle v70 V28,7,40
+o4 f4. b-4. o5 d4 | c2. o4 a4 | b-4. o5 d4. g4 | f1 |
+o4 f4. b-4. o5 d4 | e-4. d4. c4 | o4 b-4. g4. o5 c4 | o4 a1 |
+@musicbox v92 V0
+r1 | o6 f4. e4. r4 | r1 | o5 b-4. a4. r4 |
+r1 | o5 g-4. f4. r4 | r1 | r1 |
+#ch 2
+@horn q8 v50 p13 l1 E1 V20,7,40
+o4 d- d-
+L
+o4 d- c d- c d- g- o3 b- o4 c
+o4 d c d c d o3 g o4 e- c
+v62 o4 d- c c o3 b- b- a b- a v50
+#ch 3
+@strings v44 p4 o4 l8 q5 E1
+k-2{OS} k-2{OS}
+L
+{KA} w30,96 {KB} w48,96 {KC} k0 v44
+#ch 4
+@bass v76 p10 o2 l8 q6
+k-2{BS} k-2{BS}
+L
+{LA} {LB} {LC} k0
+#ch 5
+@choir q8 v40 p16 o4 l1 E1
+r r
+L
+w40,96 f f g- f f e- g- f
+w48,96 f f g f f g g f
+w58,96 f f f e- d- c d- c
+#ch 6
+@timpani v66 p7 l8
+o3 b-4. b-4. r4 b-4. b-4. r4
+L
+o3 b-4. b-4. r4 f4. f4. r4 g-4. g-4. r4 f4. f4. r4
+b-4. b-4. r4 e-4. e-4. r4 g-4. g-4. r4 f4. f4. r4
+v58 b-4. b-4. r4 f4. f4. r4 g4. g4. r4 f4. f4. r4
+b-4. b-4. r4 e-4. e-4. r4 o4 c4. c4. r4 o3 f4. f4. r4 v66
+[b-32]8 r2. [a32]8 r2. [a-32]8 r2. [g32]8 r2.
+[g-32]8 r2. [f32]8 r2. [g-32]8 r2. [f32]8 r2.
+#ch 7
+@snare v66 p12 o5 l8
+r1 r1
+L
+[ r4. c r4 c r ]8 [ r2 c4 r4 ]8 [r1]7 r4. c c16 c16 c c c
+#ch 8
+; ice: a shaker under A and C, the music box an octave over Mira in B
+@shaker v44 p17 o4 l8
+[c]16
+L
+[c]64
+@musicbox v40 p17 l4 E1
+o5 f4. b-4. o6 d4 | c2. o5 a4 | b-4. o6 d4. g4 | f1 |
+o5 f4. b-4. o6 d4 | e-4. d4. c4 | o5 b-4. g4. o6 c4 | o5 a1 |
+@shaker v34 o4 l8
+[c]64

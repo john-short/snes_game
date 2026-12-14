@@ -1,6 +1,6 @@
 #title The Tower Guardians
-; Shared boss song for the five towers' guardians (Cinder Matron, Tempest Roc,
-; Mire Mother, Prime Lens, the Hoarfrost), distinct from `boss`: no organ,
+; Shared boss song for four of the towers' guardians (Cinder Matron, Tempest Roc,
+; Mire Mother, Prime Lens; the Hoarfrost has hoarfrost.mml), distinct from `boss`: no organ,
 ; B-flat minor, 160 bpm, 4/4 driven as 3+3+2 (string and bass eighths leap on
 ; 1, 4 and 7; the snare answers on 4 and 7). The brass hook is the tower tune
 ; bent into that limp (c f a- on the 3+3+2), the B section is the Keeper's
@@ -11,6 +11,7 @@
 ; Timpani follow the chord roots; the choir takes the third (A) under the brass's
 ; D-flat appoggiatura in bar 4, so no held semitone (Ch6 audio review P3).
 #tempo 160
+#gain 2.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 40 30 26 1
 #slot battle
 #sfxvoices 8 6

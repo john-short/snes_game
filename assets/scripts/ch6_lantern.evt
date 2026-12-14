@@ -259,11 +259,18 @@ lit:
 
 script l6_top
   if VEIL_LIT -> done
+  party osk 9 here up
+  move 9 down left face_up
+  party pell 10 here up
+  move 10 down right face_up
+  party tamsin 11 here up
+  move 11 down2 face_up
   text "The lantern room. The great lens stands in its brass cage at the top of the dome, cold. And the cables are here: dozens of them, coming up through the floor and into the cage, into the lens itself."
   text "In the empty socket where the shard should sit, a second lens is turning. Smaller. Faceted like a fly's eye. Every face of it holds a little piece of light, and keeps it."
   text "Pell: That's the Engine's master lens. The Prime Lens. It read the Lantern's light the way the Engine read the books. Shelved it."
   text "Prime Lens: ALL LIGHT MUST BE KEPT. ALL KEPT LIGHT IS SAFE."
   text "Mira: It's the same as the Warden. A thing that was built to keep the light, keeping it from everyone."
+  emote 9 dots 40
   text "Osk: Smaller, though."
   text "Tamsin: Don't hit it with light. It'll drink it. Dark, or plain steel."
   battle prime_lens
@@ -281,29 +288,47 @@ script l6_relight
   setflag L6_SOLENNE_UP
   spawn 12 solenne 9 28 up
   move 12 up2
+  face player down
   text "Solenne comes up the last of the stair, out of breath, with a leather case of tools under her arm."
   text "Solenne: The shelling's stopped. They've put boats down. Whatever you're going to do, do it before they reach the square."
+  face player up
+  move player up3
+  move 10 up2 face_left
   text "Mira sets the shard in the lens, and holds out her lantern to Pell."
+  emote 10 question 40
   text "Pell: Me?"
   text "Mira: It's a scholars' light. Hob said the tower knows the hand. Put yours on mine."
   sfx puzzle
-  flash
+  close
+  wait 20
+  fadewhite 14
   music relit
+  vista lantern
   text "They lift the flame together. The shard takes the light and throws it into the lens, and the lens throws it out over Veil and the dry sea, and the Veil Lantern burns."
   setflag VEIL_LIT
   call tw_lantern_top_lens1
+  lightbeam 9 19 150
+  wait 40
   text "All down the dome, through the oculus and the mirrors and the prisms, the light runs floor by floor, and every crystal in the building burns white."
-  text "Again something goes out of Mira along the beam. Pell gets an arm under hers, awkwardly, with his elbow in the wrong place. It works anyway."
+  pose player kneel
+  emote player dots 50
+  text "Again something goes out of Mira along the beam, more than the last time, and the floor tilts gently under her. Pell gets an arm under hers, awkwardly, with his elbow in the wrong place. It works anyway."
+  pose player none
   music keeper
+  move 12 up3 right face_up
   text "Solenne: Now. While it's burning. Pell, your yacht. Bring me a lamp from it, and a lens blank from the store."
   text "Solenne and Pell work at the bench by the cage for an hour, grinding a lens by the Lantern's own light, while the others watch the boats crawl across the mud toward the quay."
   text "Solenne: A lantern mast for the Gristle. A light of her own. Where the sun doesn't come, up on the Rime Shelf, you'll need it."
   setflag LANTERN_MAST
   text "The Gristle can now sail in the polar dark."
+  move 11 down4 face_down
+  emote 11 excl 40
   text "Tamsin: The boats are at the quay. Marines, and something on a sledge. A bombard."
+  face 9 down
   text "Osk: Then let's go and say hello."
   heal
   fadeout
+  lightbeam off
   warp veil 23 10 down
 done:
   end
@@ -320,26 +345,48 @@ script l6_frigate
   spawn 12 marine 21 13 up
   spawn 13 officer 23 13 up
   spawn 14 marine 25 13 up
+  # Tamsin and Pell beside Mira (slots 10-11; the town's NPCs hold 1-9)
+  party tamsin 10 22 10 down
+  party pell 11 24 10 down
+  move 12 up
+  move 13 up
+  move 14 up
   text "The Lantern Square. The Proctors have pulled back to the Academy steps. Coming up from Canal Street, in good order: a dozen marines, and a bombard on a sledge, and a captain in a blue coat with a speaking trumpet."
   text "Captain Orme: Lieutenant Hale. They said you'd gone over. I didn't believe it."
+  move 10 down face_down
   text "Tamsin: Captain Orme. You've been shelling a school."
   text "Captain Orme: I've been obeying an order. So did you, once. Stand aside and let my men put out that lamp, and I'll write that you were taken under duress."
   text "Tamsin: Write what you like. You've got one landing in you, Captain, and you know it. Your gun's been firing short for a day. You're down to chain."
+  emote 13 anger 40
   text "Captain Orme: ...Then I'll make the one landing count. Bombard! Load!"
+  hide 10
+  hide 11
   battle frigate
   setflag L6_FRIGATE
   clrflag L6_SIEGE
   music veil
   hide 12
   hide 14
+  party pell 11 24 10 down
+  party tamsin 10 22 11 down
   text "The bombard lies on its side in the fountain. The marines are already walking backwards toward Canal Street with their hands where everyone can see them."
   text "Captain Orme: I'll take my people home. I'd ask you not to fire on my boats."
   text "Tamsin: We don't have anything to fire, Captain. Go home. Tell them the Lantern's lit."
+  move 13 down2
   hide 13
+  spawn 12 ambry 25 7 down
+  move 12 down2 face_left
+  face 11 right
   text "Ambry comes down the Academy steps. His good coat is grey with plaster dust. He stands beside Pell and looks up at the dome, where the light goes round."
   text "Ambry: The offer stands, Quine. The room with the window. When you've finished whatever this is."
   text "Pell: I'll think about it, sir. When I've finished."
   text "Ambry: ...That's a better answer than I'd have given, at your age."
+  face 12 up
+  wait 20
   sfx bell
+  emote 11 music 60
   text "Somewhere in the Academy, someone starts ringing the noon bell, though it's long past noon. Then the scholars come up out of the cellars, one by one, blinking, carrying their books."
+  hide 10
+  hide 11
+  hide 12
   end

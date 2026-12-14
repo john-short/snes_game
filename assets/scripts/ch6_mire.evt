@@ -284,7 +284,7 @@ script m6_baskets
   text "Pell: Something has been fattened on purpose in the foundations of a lighthouse. Wonderful."
   text "Sister Wren: Not on purpose. Out of fear. I think that's worse."
   text "Osk: When did it start? The baskets."
-  text "Sister Wren: Forty years. When the Mire Light went out the first time, and the Admiralty didn't come to mend it, and the sisters were frightened of the dark."
+  text "Sister Wren: Since before I took the veil. When the Mire Light went out the first time, and the Admiralty didn't come to mend it, and the sisters were frightened of the dark."
   end
 again:
   text "Baskets of fish heads and kelp, waiting by the well. Nobody touches them."
@@ -322,8 +322,8 @@ script m6_sallow
   text "Sister Wren: Mother. Your boards are sinking under you too."
   text "Mother Sallow: Wren. You walked them up here."
   text "Sister Wren: I walked them up here. The sea isn't resting. It's being drunk. You heard the Abbess's bells. You heard what the keeper said."
-  text "Sister Wren: And I saw the baskets. Forty years of baskets, Mother."
-  text "Mother Sallow: And if the lamp burns and that thing wakes? It has eaten for forty years. What does it eat when we stop?"
+  text "Sister Wren: And I saw the baskets. A lifetime of baskets, Mother."
+  text "Mother Sallow: And if the lamp burns and that thing wakes? It has eaten since my mother's time. What does it eat when we stop?"
   text "Mira: Us, probably. So we'll be ready for it."
   text "For a long moment Sallow says nothing. The fog moves between them."
   text "Mother Sallow: ...Then be ready."
@@ -338,13 +338,16 @@ done:
 # The lamp room: the Mire Mother, the relighting
 # ===========================================================================
 script m6_top_init
-  if MIRE_LIT -> done
+  if MIRE_LIT -> lit
   if M6_TOP -> done
   setflag M6_TOP
   fadein
   text "The lamp room. The lens stands cold in its cage, and in front of it the floor is an iron grate over the bog itself: the tower's heart is hollow all the way down."
   text "Mother Sallow is standing at the lamp with the snuffer cap in her hands."
 done:
+  end
+lit:
+  lightbeam 9 9 150
   end
 
 script m6_sallow_top
@@ -353,11 +356,18 @@ script m6_sallow_top
 
 script m6_top
   if MIRE_LIT -> done
+  party osk 9 here up
+  move 9 down left face_up
+  party pell 10 here up
+  move 10 down right face_up
+  party tamsin 11 here up
+  move 11 down2 face_up
   text "Mother Sallow: My mother told me the sea has teeth, and you keep it quiet by feeding it. I never once asked what was eating."
   text "Mother Sallow: Every day since the storm I've meant to come up here and put this lamp out, keeper's girl. And the one night I did, I stood here and couldn't."
   sfx rumble
   shake 24
   text "The grate heaves. Water comes up through the bars, black and warm, and after the water a back like a hill of wet peat, and two eyes as wide as cartwheels."
+  emote 9 anger 40
   text "Osk: That's what you've been feeding."
   text "Mother Sallow: That is what we called the sea."
   text "Tamsin: Fire, everyone. It's a bog thing. It'll be soft to fire."
@@ -369,29 +379,50 @@ script m6_top
   text "Where she lay, caught in the bars, a brass case gleams under the weed. Inside it, a shard of pale glass."
   give mire_shard
   text "Mira takes the Mire Shard."
-  text "Mother Sallow: Forty years of baskets. And when the fish ran out, it would have had my sisters next."
+  text "Mother Sallow: All those baskets. And when the fish ran out, it would have had my sisters next."
   call m6_relight
 done:
   end
 
 script m6_relight
-  fadeout
+  face player up
+  move player up3
   text "Mira sets the shard in the lens, and holds out her lantern."
+  move 1 down face_down
   text "Sallow doesn't take it from her. She puts her old hand over Mira's young one, and they lift the flame to the wick together."
   sfx puzzle
-  flash
+  close
+  wait 20
+  fadewhite 14
   music relit
+  vista mire
   text "The wick catches. The shard takes the light and throws it into the lens, and the lens throws it out over the Sump, and the Mire Light burns."
   setflag MIRE_LIT
+  lightbeam 9 9 140
+  wait 40
   text "Out in the fog the beam swings round, and the fog parts in front of it like a curtain, and all down the tower the marker lamps answer it, one after another, floor by floor."
+  emote 1 music 60
   text "Mother Sallow: There. Now it can come back. The sea. Let it come."
-  text "Again, something goes out of Mira along the beam, a little warmth, a little weight. Osk is at her shoulder before she sways."
+  pose player kneel
+  emote player dots 50
+  move 9 up2 face_up
+  text "Again something goes out of Mira along the beam, and more of it than the last time: warmth, weight, and for a moment the colour out of everything. Osk is at her shoulder before she sways."
+  pose player none
   music keeper
+  spawn 12 wren 9 19 up
+  move 12 up3
   text "Sister Wren comes up the stair and stands with them at the rail. Far below, the bog is shining. Wet, and getting wetter."
   text "Sister Wren: Our reed boats float on a hand's depth of water. Take their floats, Mira. Lash them to your yacht's hull. Wherever the tide comes back, you'll sail over it."
   setflag FLOAT_HULL
   text "The Gristle can now sail on shallow water."
   text "Mother Sallow: And Wren. When you go back down... take the baskets with you. Give the fish to the children."
   heal
-  fadein
+  move 12 down3
+  hide 12
+  move 9 down2
+  hide 9
+  move 10 down2
+  hide 10
+  move 11 down2
+  hide 11
   end

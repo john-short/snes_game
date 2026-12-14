@@ -271,6 +271,8 @@ script rf_novice
   give tonic 3
   sfx chest
   text "Received 3 Tonics."
+  text "Osk: Keep the ladle."
+  text "Novice Ama: I wasn't going to give it to you."
   end
 again:
   text "Novice Ama: The scriptorium's up the stair in the chapter house. The key's on the precentor's desk. Be careful."
@@ -359,12 +361,23 @@ script b_great
 ring:
   ask "Ring it?"
   choice -> no
+  close
+  party osk 10 here up
+  move player aside_left face_right
+  move 10 face_up
   text "Osk hauls on the rope with his whole weight."
+  close
+  pose 10 armsup
+  wait 10
   sfx bell
-  shake 20
+  ring 9 6 7
+  emote player excl 40
   text "BOOOMMM. The note goes down through the floor and keeps on going, like something falling into a well."
   setflag BELL1
   clrflag BELL2
+  pose 10 none
+  move 10 aside_down
+  hide 10
 no:
   end
 done:
@@ -377,6 +390,7 @@ script b_treble
   ask "Ring it?"
   choice -> no
   sfx bell
+  ring 5 8 3
   text "Ting-ting-ting. The little bell chatters, bright and quick."
   ifnot BELL1 -> wrong
   if BELL2 -> wrong
@@ -403,6 +417,7 @@ script b_mid
   ask "Ring it?"
   choice -> no
   sfx bell
+  ring 18 7 5
   text "Dong. Dong. A long, level note that hangs in the tower."
   ifnot BELL2 -> wrong
   sfx rumble
@@ -522,6 +537,10 @@ done:
 script k_abbess
   ifnot WRAITH_DEAD -> weak
   music sorrow
+  # Osk kneels in on Mira's other side
+  party osk 10 here left
+  move 10 aside_down
+  face 10 left
   text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
   text "Abbess Ilse: You rang them. In the right order. I heard."
   text "Mira: You're Ilse. The Abbess. My father, Hob Tolle, was he with you?"
@@ -531,12 +550,19 @@ script k_abbess
   text "Mira: I'll tell him. I promise."
   text "Abbess Ilse: The song I sang them... your father's song. Every keeper knows it. Did he teach you?"
   text "Mira: He said I'd learn it when the lamp was mine."
-  text "Abbess Ilse: Then it's yours now. Listen. This is the verse that holds them."
+  text "Abbess Ilse: Then the first verse is his to give. This one is mine. Listen. This is the verse that holds them."
+  pose player kneel
   text "Her voice is almost nothing. Mira bends close and learns it, line by line: \"Hold fast the light, and let it go; the sea comes home to those who know.\""
   text "Abbess Ilse: Good. Veil remembers... what the bells forgot."
+  pose 1 lie
+  wait 60
   text "Her hands go still on the bell."
+  emote player dots 60
   text "Mira: Rest now, Abbess. I'll carry your message. And I'll keep the verse."
+  pose player none
+  pose 10 bow
   text "Osk: She held them a day and a night, on her own, in the dark."
+  wait 30
   setflag ABBESS_DEAD
   fadeout
   warp abbey_court 20 23 up

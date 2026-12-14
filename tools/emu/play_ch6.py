@@ -26,6 +26,7 @@ from playkit import Play, GameOver, save_state  # noqa: E402
 from play_ch6_mire import play_mire, leave_mire  # noqa: E402
 
 p = Play.from_state('build/ch5_end.state', 'build/ch5_end.rom', 'tools/emu/play_ch5.py')
+p.auto_heal_pct = 40     # patch up from the menu after a fight (Gale jelly pairs and Mire packs wipe a worn party)
 d, n, S = p.d, p.n, p.S
 go, warp_to, snap, low, party, lv = p.go, p.warp_to, p.snap, p.low, p.party, p.lv
 
@@ -66,6 +67,19 @@ def shrine(x, y, facing='up'):
         if not low(99):
             return
     print('  (shrine did not heal)')
+
+
+def grind_floor(target, a, b, rest, limit=420):
+    """Walk between a and b on this floor until everyone is at `target` (the world-map
+    grind points can't be sailed to); `rest` when someone is low."""
+    t0 = time.time()
+    p.home = rest
+    while min(lv(m) for m in party()) < target and time.time() - t0 < limit:
+        if not (go(*a, careful=True) and go(*b, careful=True)) or low(55):
+            rest()
+    p.home = None
+    rest()
+    print(f'  floor grind done: lv {[lv(m) for m in party()]}')
 
 
 def board(x0, x1, y):
@@ -197,6 +211,10 @@ try:
         for x in range(4, 28):
             g[y][x] = True
     go(2, 14); p.talk_through('up')                           # chest (2,13)
+    if low(70):                                               # the stove is upstairs: heal at the isle lamp first
+        warp_to(14, 25, 'gale_isle', 'down')                  # (fights drift with any timing change)
+        shrine(12, 13)
+        warp_to(17, 10, 'gale_1', 'up')
     warp_to(4, 11, 'gale_2', 'up')
     scene(lambda: flag('G6_F2'), 100)
     shrine(8, 12)
@@ -204,12 +222,15 @@ try:
     need('G6_ORDERS', 'the order book')
     go(12, 15); p.talk_through('up', presses=60)
     scene(lambda: flag('G6_M2'), 100)
+    if low(60):
+        shrine(8, 12)                                         # gale2 packs hit hard: full HP before the chest run
     go(24, 19); p.talk_through('up')                          # chest
     shrine(8, 12)
     go(21, 13); p.talk_through('up', presses=60)
     scene(lambda: flag('G6_M3'), 100)
     need('G6_M3', 'the sergeant')
     shrine(8, 12)
+    grind_floor(31, (9, 13), (20, 13), lambda: shrine(8, 12))   # the Mire wants ~31-33
     warp_to(21, 10, 'gale_gallery', 'up')
     scene(lambda: flag('G6_GALLERY'), 100)
     snap('gallery')
@@ -229,6 +250,7 @@ try:
     scene(lambda: flag('G6_CORVANE') and flag('GALE_LIT'), 700)
     need('GALE_LIT', 'the Gale relighting')
     snap('gale lit')
+    print(f'  field heal after the Roc: {p.field_heal(70)} dose(s)')
 
     # ---- Interlude A: the tide comes back ----
     warp_to(10, 23, 'gale_gallery', 'down')

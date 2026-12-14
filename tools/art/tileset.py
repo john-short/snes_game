@@ -21,6 +21,7 @@ import gfx  # noqa: E402
 from pixel import Canvas  # noqa: E402
 
 SOLID, WATER, COUNTER, ENCOUNT, DOOR = 0x01, 0x02, 0x04, 0x08, 0x10
+ICE = 0x20   # sliding ice (field.asm PlayerSlide)
 CASES = ('full', 'inner', 'hedge', 'vedge', 'outer')
 # 45-degree cases (mapc picks them along diagonal staircases): dh/dv are the
 # hedge/vedge pieces cut by a slanted boundary that runs from the cell edge to
@@ -41,6 +42,17 @@ def night_colour(c):
     r, g, b = (r + lum) / 2, (g + lum) / 2, (b + lum) / 2        # half the saturation
     k = (lum / 255) ** 0.25                                     # darks go darker: contrast kept
     return (min(255, int(r * 0.62 * k + 4)), min(255, int(g * 0.70 * k + 6)), min(255, int(b * 0.92 * k + 16)))
+
+
+def storm_night_colour(c):
+    """The prologue's storm night (ts.night = storm_night_colour): darker than night_colour and
+    leaning violet, so it follows on from the title's purple night instead of reading as a dim
+    teal day (style r1 S15). Lightning (map flag `storm`) lifts it in flashes."""
+    r, g, b = c
+    lum = 0.30 * r + 0.59 * g + 0.11 * b
+    r, g, b = (r + 2 * lum) / 3, (g + 2 * lum) / 3, (b + 2 * lum) / 3   # a third of the saturation
+    k = (lum / 255) ** 0.35
+    return (min(255, int(r * 0.50 * k + 10)), min(255, int(g * 0.42 * k + 5)), min(255, int(b * 0.72 * k + 18)))
 
 
 class Tileset:
@@ -235,7 +247,8 @@ class Tileset:
         for i in range(1, 8):
             cols = self.palettes.get(i, [(0, 0, 0)] * 16)
             if getattr(self, 'night', False) and i not in getattr(self, 'night_keep', ()):
-                cols = [night_colour(c) for c in cols]
+                nf = self.night if callable(self.night) else night_colour
+                cols = [nf(c) for c in cols]
             pal += gfx.palette_bytes(cols)
         os.makedirs(outdir, exist_ok=True)
         base = os.path.join(outdir, f'ts_{self.name}')

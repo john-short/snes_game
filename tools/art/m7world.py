@@ -47,11 +47,11 @@ NCOL = 126               # terrain colours 1..126 (127 left free)
 # ---- perspective (field/world.asm relies on these) ----
 HORIZON = 40             # first ground line
 SKY_LINES = 49           # lines 0..48 drawn as sky (matrix points off the plane)
-KS = 68                  # scale (plane px per screen px) on line l = KS / (l - HORIZON)
+KS = 136                 # scale (plane px per screen px) on line l = KS / (l - HORIZON): 1:1 at the yacht
 FOCAL = 256              # distance ahead of the camera on line l = scale * FOCAL
 VOFS_PAD = 100           # BG1VOFS = cam_y + VOFS_PAD, so (line + 100) never hits 0
 HEADINGS = 64
-YACHT_BACK = 128         # the yacht sits this far ahead of the camera: screen line 176
+YACHT_BACK = 256         # the yacht sits this far ahead of the camera: screen line 176 (KS * FOCAL / BACK + 40)
 SCALE_MAX = 8.0
 
 # ---- terrain classes (low nibble of a terrain byte) ----
@@ -261,6 +261,102 @@ def paint(e, moist, cls, rim):
     return np.clip(img, 0, 255)
 
 
+# ---- pixel-art painting (early-art r1 P1 3): a designed palette, hard colour steps with an
+# ordered dither between them, periodic per-class micro-texture, crisp coasts. Chars are then
+# exact 8x8 blocks (most repeat exactly), merged by weighted k-means with a per-pixel MODE (not a
+# mean) only when there are more than NCHR, so nothing is ever averaged into a blur.
+RAMPS = {
+    SAND: [(146, 120, 82), (176, 148, 102), (202, 176, 126), (226, 204, 156)],
+    MUD: [(70, 54, 40), (94, 74, 54), (118, 94, 68), (144, 118, 86)],
+    SALT: [(170, 162, 146), (204, 198, 182), (228, 224, 210), (246, 244, 234)],
+    WET: [(84, 70, 52), (108, 90, 66), (132, 112, 82), (156, 134, 98)],
+    WATER: [(26, 60, 92), (40, 86, 118), (58, 114, 142), (92, 150, 170)],
+    DEEP: [(14, 32, 60), (20, 46, 80), (28, 60, 96), (40, 80, 116)],
+    LAND: [(40, 56, 34), (66, 88, 46), (94, 116, 60), (126, 144, 76)],
+    ROCK: [(58, 50, 48), (84, 76, 68), (112, 102, 90), (146, 136, 118)],
+    LANE: [(190, 176, 140), (216, 204, 170), (236, 228, 202), (250, 246, 230)],
+    LAVA: [(26, 20, 24), (44, 34, 36), (66, 50, 46), (92, 66, 54)],
+    ICE: [(140, 160, 184), (178, 198, 218), (208, 222, 236), (236, 244, 252)],
+}
+FOAM_C = (206, 226, 222)
+GLINT_C = (150, 196, 208)
+LAVA_GLOW = [(196, 78, 28), (242, 150, 58)]
+TREE_C = [(28, 42, 26), (52, 74, 40)]
+BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) / 16 + 1 / 32
+
+
+def palette_rgb():
+    cols = []
+    for k in sorted(RAMPS):
+        cols += RAMPS[k]
+    return cols + [FOAM_C, GLINT_C] + LAVA_GLOW + TREE_C + [HAZE]
+
+
+def paint_px(e, moist, cls, rim):
+    """The plane as crisp pixel art: (N, N, 3) uint8 from palette_rgb() only."""
+    bay = np.tile(BAYER4, (N // 4, N // 4))
+    # level 0..3 per pixel: class mid tone, hill shade, a low-frequency mottle, then the dither
+    shade = np.zeros((N, N), np.float32)
+    shade[1:-1, 1:-1] = (e[:-2, :-2] - e[2:, 2:]) * 22
+    mott = fbm(43, 3, 16) - 0.5
+    lvl = 1.6 + np.clip(shade, -1.4, 1.4) + 0.9 * mott
+    water = (cls == WATER) | (cls == DEEP)
+    depth = np.clip((WATER_L[2] - e) / 0.16, 0, 1)
+    lvl[water] = 2.6 - 2.6 * depth[water] + 0.5 * mott[water]
+    lowfloor = ~water & (cls != LAND) & (cls != ROCK) & (cls != ICE)
+    lvl[lowfloor] -= 1.2 * smooth((0.36 - e) / 0.22)[lowfloor]        # the old sea floor darkens
+    # periodic micro-texture (16 px), so flat ground repeats exactly and costs few chars
+    yy, xx = YY.astype(int), XX.astype(int)
+    tx, ty = xx % 16, yy % 16
+    ripple = ((ty * 2 + (tx // 4) % 2) % 8 == 0)                       # sand ripples, 1:2
+    speck = (((tx * 7 + ty * 13) % 23) == 0)
+    lvl[(cls == SAND) & ripple] += 0.7
+    lvl[(cls == MUD) & speck] -= 0.8
+    lvl[(cls == LANE) & speck] += 1.0
+    lvl[(cls == ICE) & ripple] -= 0.6
+    q = np.clip(np.floor(lvl + bay - 0.5 + 0.5), 0, 3).astype(int)
+    out = np.zeros((N, N, 3), np.uint8)
+    for k, ramp in RAMPS.items():
+        m = cls == k
+        if m.any():
+            out[m] = np.array(ramp, np.uint8)[q[m]]
+    # salt and ice cracks, lava glow seams
+    crack = np.abs(fbm(44, 3, 24) - 0.5) < 0.016
+    out[(cls == SALT) & crack] = RAMPS[SALT][0]
+    out[(cls == ICE) & crack] = RAMPS[ICE][0]
+    lc = np.abs(fbm(45, 4, 16) - 0.5) < 0.03
+    out[(cls == LAVA) & lc] = LAVA_GLOW[0]
+    out[(cls == LAVA) & lc & (bay < 0.3)] = LAVA_GLOW[1]
+    # island tops: tree clumps (a 16-px pattern, chosen per 16 px block by noise)
+    land = cls == LAND
+    tree = ((tx - 5) ** 2 + (ty - 6) ** 2 < 10) | ((tx - 12) ** 2 + (ty - 12) ** 2 < 7) | ((tx - 13) ** 2 + (ty - 3) ** 2 < 5)
+    grove = fbm(48, 2, 32) > 0.5
+    t_on = land & tree & grove
+    out[t_on] = TREE_C[1]
+    t_dark = land & grove & (((tx - 6) ** 2 + (ty - 7) ** 2 < 4) | ((tx - 13) ** 2 + (ty - 13) ** 2 < 3))
+    out[t_dark] = TREE_C[0]
+    # water glints (sparse, periodic) and a crisp foam line where water meets ground
+    out[water & ((tx * 5 + ty * 11) % 37 == 0)] = GLINT_C
+    nb = np.zeros((N, N), bool)
+    nb[1:-1, 1:-1] = water[1:-1, 1:-1] & ~(water[:-2, 1:-1] & water[2:, 1:-1] & water[1:-1, :-2] & water[1:-1, 2:])
+    out[nb] = FOAM_C
+    shore = np.zeros((N, N), bool)
+    shore[1:-1, 1:-1] = ~water[1:-1, 1:-1] & (water[:-2, 1:-1] | water[2:, 1:-1] | water[1:-1, :-2] | water[1:-1, 2:])
+    for k, ramp in RAMPS.items():
+        m = shore & (cls == k)
+        out[m] = ramp[0]
+    # rock outcrops get a dark outline against lower ground
+    rock = cls == ROCK
+    ro = np.zeros((N, N), bool)
+    ro[1:-1, 1:-1] = ~rock[1:-1, 1:-1] & rock[:-2, 1:-1] & ~water[1:-1, 1:-1]
+    out[ro] = RAMPS[ROCK][0]
+    # the rim: an ordered dither into the haze colour (no new colours), so the plane runs on
+    # into the haze beyond its edge (M7SEL $C0 repeats a haze char there)
+    h = smooth((60 - rim) / 50)
+    out[bay < h] = HAZE
+    return out
+
+
 def tide_states():
     """(basin index, step) for every raised tide state that gets drawn."""
     out = []
@@ -312,37 +408,230 @@ def nearest(pal, px):
     return d.argmin(1)
 
 
+def iblocks(ii, cells=None):
+    b = ii.reshape(C, 8, C, 8).transpose(0, 2, 1, 3).reshape(C * C, 64)
+    return b if cells is None else b[cells]
+
+
 def blocks_of(img, cells=None):
     b = img.reshape(C, 8, C, 8, 3).transpose(0, 2, 1, 3, 4).reshape(C * C, 192)
     return b if cells is None else b[cells]
+
+
+def to_index(img, pal):
+    """(N, N, 3) image of palette colours -> (N, N) indices."""
+    key = (img[..., 0].astype(np.int32) << 16) | (img[..., 1].astype(np.int32) << 8) | img[..., 2]
+    lut = {(r << 16) | (g << 8) | b: i for i, (r, g, b) in enumerate(pal)}
+    uk, inv = np.unique(key, return_inverse=True)
+    miss = [hex(k) for k in uk if int(k) not in lut]
+    if miss:
+        raise SystemExit(f'm7world: colours outside the palette: {miss[:5]}')
+    return np.array([lut[int(k)] for k in uk], np.int32)[inv].reshape(img.shape[:2])
+
+
+def chars_from_blocks(blocks, pal, k):
+    """blocks: (n, 64) palette indices -> (chars (k, 64), labels (n,)). Exact blocks when they
+    fit; otherwise a weighted k-means in RGB whose chars are each cluster's per-pixel MODE."""
+    ub, inv, cnt = np.unique(blocks, axis=0, return_inverse=True, return_counts=True)
+    inv = inv.reshape(-1)
+    print(f'  world map: {len(ub)} distinct 8x8 blocks')
+    if len(ub) <= k:
+        chars = np.zeros((k, 64), np.int32)
+        chars[:len(ub)] = ub
+        return chars, inv
+    palf = np.array(pal, np.float32)
+    feats = palf[ub].reshape(len(ub), 192)
+    w = cnt.astype(np.float32)
+    order = np.argsort(-w)
+    cent = feats[order[:k]].copy()                       # seed with the most used blocks
+    fn = (feats ** 2).sum(1)
+    for _ in range(10):
+        dist = fn[:, None] - 2 * feats @ cent.T + (cent ** 2).sum(1)[None, :]
+        lab = dist.argmin(1)
+        for j in range(k):
+            m = lab == j
+            if m.any():
+                cent[j] = (feats[m] * w[m, None]).sum(0) / w[m].sum()
+    dist = fn[:, None] - 2 * feats @ cent.T + (cent ** 2).sum(1)[None, :]
+    lab = dist.argmin(1)
+    chars = np.zeros((k, 64), np.int32)
+    npal = len(pal)
+    for j in range(k):
+        m = np.nonzero(lab == j)[0]
+        if not len(m):
+            continue
+        votes = np.zeros((64, npal), np.float32)
+        for i in m:
+            votes[np.arange(64), ub[i]] += w[i]
+        chars[j] = votes.argmax(1)
+    return chars, lab[inv]
+
+
+HAZE_K = 11                     # a 12th kit class: the rim, dithered into the haze colour
+KIT_PRI = [DEEP, WATER, WET, LAVA, MUD, SAND, LANE, SALT, ICE, ROCK, LAND, HAZE_K]   # low to high
+
+
+def _ramp(k):
+    return [HAZE] * 4 if k == HAZE_K else RAMPS[k]
+
+
+def _base_char(k, tone, var):
+    """One 8x8 char of class k: tone 0 shade, 1 mid, 2 lit; var picks a micro-texture.
+    Patterns are periodic in 8 px so equal neighbours join seamlessly."""
+    r = _ramp(k)
+    c = np.zeros((8, 8, 3), np.uint8)
+    lv = [0, 1, 2][tone] if k not in (DEEP,) else tone
+    for y in range(8):
+        for x in range(8):
+            l = lv + (1 if (x + y * 3 + var * 5) % 16 == 0 else 0)
+            if k in (SAND, ICE) and (y * 2 + x // 4 + var) % 8 == 0:
+                l += 1                                          # ripples, 1:2
+            if k in (MUD, WET) and (x * 5 + y * 3 + var * 7) % 13 == 0:
+                l -= 1                                          # pits and specks
+            if k == LANE and (x * 7 + y * 5 + var) % 9 == 0:
+                l = 3                                           # shell grit
+            if k == ROCK and (x + var) % 8 == (y * 3) % 8:
+                l -= 1                                          # strata
+            if k == LAND and var % 2 == 1:
+                d1 = (x - 3) ** 2 + (y - 3) ** 2
+                if d1 < 6:
+                    c[y, x] = TREE_C[1] if d1 > 1 else TREE_C[0]
+                    continue
+            c[y, x] = r[max(0, min(3, l))]
+            if k in (WATER, DEEP) and (x * 5 + y * 11 + var * 3) % 29 == 0:
+                c[y, x] = GLINT_C
+            if k == SALT and var % 2 and (x == (y * 2 + 3) % 8):
+                c[y, x] = RAMPS[SALT][0]
+            if k == LAVA and (x * 3 + y * 5 + var * 7) % 17 == 0:
+                c[y, x] = LAVA_GLOW[0]
+                if (x + var) % 3 == 0:
+                    c[y, x] = LAVA_GLOW[1]
+            if k == HAZE_K:
+                c[y, x] = HAZE
+    return c
+
+
+def _trans_char(a, b, mask, var=0):
+    """Corner transition: corners in mask (bits TL 1, TR 2, BL 4, BR 8) are class b, the rest a.
+    The edge bends inside the cell (no wobble on the cell border, so neighbours join) and
+    carries a foam line on water or a dark lip on the higher ground."""
+    ca = _base_char(a, 1, var)
+    cb = _base_char(b, 1, var)
+    v = [(mask >> i) & 1 for i in range(4)]
+    out = ca.copy()
+    wet_a = a in (WATER, DEEP)
+    wet_b = b in (WATER, DEEP)
+    for y in range(8):
+        for x in range(8):
+            u, w = (x + 0.5) / 8, (y + 0.5) / 8
+            f = (v[0] * (1 - u) * (1 - w) + v[1] * u * (1 - w) + v[2] * (1 - u) * w + v[3] * u * w)
+            f += 0.22 * math.sin(math.pi * u) * math.sin(math.pi * w) * math.sin(x * 1.9 + y * 2.7 + mask)
+            if f >= 0.5:
+                out[y, x] = cb[y, x]
+                if f < 0.62:
+                    if wet_b and not wet_a:
+                        out[y, x] = FOAM_C
+                    elif not wet_b and not wet_a and b != HAZE_K:
+                        out[y, x] = _ramp(b)[0] if KIT_PRI.index(b) > KIT_PRI.index(a) else out[y, x]
+            elif f > 0.38:
+                if wet_a and not wet_b:
+                    out[y, x] = FOAM_C
+                elif not wet_a and not wet_b and a != HAZE_K and KIT_PRI.index(a) > KIT_PRI.index(b):
+                    out[y, x] = _ramp(a)[0]
+    if a == HAZE_K or b == HAZE_K:              # haze edges: solid haze, one checker band, then ground
+        for y in range(8):
+            for x in range(8):
+                u, w = (x + 0.5) / 8, (y + 0.5) / 8
+                f = (v[0] * (1 - u) * (1 - w) + v[1] * u * (1 - w) + v[2] * (1 - u) * w + v[3] * u * w)
+                hz = f if b == HAZE_K else 1 - f
+                base = cb if b != HAZE_K else ca
+                chk = (x + y) & 1
+                out[y, x] = HAZE if hz > 0.62 or (hz > 0.38 and chk) else base[y, x]
+    return out
+
+
+def kit_cells(e, cls, rim):
+    """Per cell (C x C): corner classes -> (key per cell). key = ('b', k, tone, var) or
+    ('t', a, b, mask)."""
+    vy = np.clip(np.arange(C + 1) * 8, 0, N - 1)
+    vc = cls[vy][:, vy].astype(np.int32)                    # (C+1, C+1) vertex classes
+    rimv = rim[vy][:, vy]
+    vc[rimv < 26] = HAZE_K
+    pri = np.zeros(12, np.int32)
+    for i, k in enumerate(KIT_PRI):
+        pri[k] = i
+    shade = np.zeros((N, N), np.float32)
+    shade[1:-1, 1:-1] = (e[:-2, :-2] - e[2:, 2:]) * 22
+    sc = shade.reshape(C, 8, C, 8).mean(axis=(1, 3))
+    keys = []
+    for cy in range(C):
+        for cx in range(C):
+            q = [vc[cy, cx], vc[cy, cx + 1], vc[cy + 1, cx], vc[cy + 1, cx + 1]]
+            u = sorted(set(q), key=lambda k: pri[k])
+            h = (cx * 73856093 ^ cy * 19349663) & 0xFFFF
+            if len(u) == 1:
+                k = u[0]
+                t = sc[cy, cx]
+                tone = 0 if t < -0.5 else 2 if t > 0.5 else 1
+                keys.append(('b', k, tone, h % 4))
+            else:
+                a, b = u[0], u[-1]                       # lowest and highest; middles go to the nearer
+                q2 = [b if pri[k] >= (pri[a] + pri[b]) / 2 else a for k in q]
+                mask = sum(1 << i for i, k in enumerate(q2) if k == b)
+                keys.append(('t', a, b, mask))
+    return keys
 
 
 def build():
     e, moist, basin, region, rim = fields()
     base_tide = [0] * len(BASINS)
     cls0 = classify(e, moist, basin, base_tide)
-    img0 = paint(e, moist, cls0, rim)
-    cellcls = lambda cls: cell_class(cls)
+    pal_l = palette_rgb()
+    assert len(pal_l) <= NCOL, len(pal_l)
+    keys0 = kit_cells(e, cls0, rim)
     states = []
     for bi, step in tide_states():
         t = list(base_tide)
         t[bi] = step
         cls = classify(e, moist, basin, t)
-        img = paint(e, moist, cls, rim)
-        diff = np.abs(img - img0).reshape(C, 8, C, 8, 3).max(axis=(1, 3, 4)) > 1
-        cells = np.nonzero(diff.reshape(-1))[0]
-        states.append((bi, step, cells, blocks_of(img, cells), cellcls(cls)[cells]))
-    allb = np.concatenate([blocks_of(img0)] + [s[3] for s in states]).astype(np.float32)
-    cent, lab = kmeans_tiles(allb, NCHR)
-    pal = make_palette(cent.reshape(-1, 3).astype(np.uint8), NCOL)
-    chars = nearest(pal, cent.reshape(-1, 3)).reshape(NCHR, 64) + 1       # colours 1..126
-    base_map = lab[:C * C]
-    tide = []
-    off = C * C
-    for bi, step, cells, _, ccls in states:
-        n = len(cells)
-        tide.append((bi, step, cells, lab[off:off + n], ccls))
-        off += n
+        ks = kit_cells(e, cls, rim)
+        cells = np.array([i for i in range(C * C) if ks[i] != keys0[i]], np.int64)
+        states.append((bi, step, cells, [ks[i] for i in cells], cell_class(cls)[cells]))
+    # the kit: every base char, then transitions by how often they are used; rare ones fall
+    # back to the base char of their majority class
+    from collections import Counter
+    use = Counter(keys0)
+    for st in states:
+        use.update(st[3])
+    bases = sorted({k for k in use if k[0] == 'b'}, key=lambda k: -use[k])
+    trans = sorted({k for k in use if k[0] == 't'}, key=lambda k: -use[k])
+    kit = bases[:NCHR]
+    kit += trans[:max(0, NCHR - len(kit))]
+    slot = {k: i for i, k in enumerate(kit)}
+    print(f'  world map kit: {len(bases)} base, {len(trans)} transition keys; {len(kit)} chars, '
+          f'{sum(use[k] for k in trans[NCHR - len(bases):]) if len(bases) < NCHR else 0} cells fall back')
+
+    def lab_of(k):
+        if k in slot:
+            return slot[k]
+        _, a, b, mask = k
+        maj = b if bin(mask).count('1') >= 2 else a
+        for tone in (1, 0, 2):
+            for var in range(4):
+                if ('b', maj, tone, var) in slot:
+                    return slot[('b', maj, tone, var)]
+        return 0
+    imgs = []
+    for k in kit:
+        imgs.append(_base_char(*k[1:]) if k[0] == 'b' else _trans_char(*k[1:]))
+    while len(imgs) < NCHR:
+        imgs.append(imgs[0])
+    cimg = np.array(imgs)                                     # (NCHR, 8, 8, 3)
+    chars = to_index(cimg.reshape(NCHR * 8, 8, 3), pal_l).reshape(NCHR, 64) + 1
+    pal = np.array(pal_l + [(0, 0, 0)] * (NCOL - len(pal_l)), np.float32)
+    base_map = np.array([lab_of(k) for k in keys0], np.int64)
+    tide = [(bi, step, cells, np.array([lab_of(k) for k in ks], np.int64), ccls) for bi, step, cells, ks, ccls in states]
+    img0 = cimg[base_map].reshape(C, C, 8, 8, 3).transpose(0, 2, 1, 3, 4).reshape(N, N, 3)
     # character 0 is what Mode 7 repeats outside the plane (world.asm M7SEL $C0): make it the
     # rim's haze tile, the commonest one on the outer ring, so the plane runs on to the horizon
     ring = base_map.reshape(C, C)
@@ -510,6 +799,24 @@ def marker():
     return c
 
 
+def flare(r):
+    """A lit lamp's glow for the relighting vista (palette 2): a white core,
+    yellow halo and four short rays, 16x16."""
+    c = canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            d = math.hypot(dx, dy)
+            ray = (abs(dx) < 0.8 or abs(dy) < 0.8) and d < r + 0.5
+            if d < r * 0.35:
+                c[y, x] = 15
+            elif d < r * 0.6:
+                c[y, x] = 8
+            elif d < r * 0.85 or ray:
+                c[y, x] = 13 if not ray or d < r * 0.85 else 7
+    return c
+
+
 def shrink(c, w, h, pal):
     """Area-average a paletted canvas down to w x h, back to the palette."""
     rgb = np.array(OBJ_PALS[pal], np.float32)[c]
@@ -544,6 +851,8 @@ def obj_sheet():
     tiny[8:16, 4:12] = shrink(tw, 8, 8, 3)
     put(tiny, 10, 4)                                # small at (10,4)
     put(marker(), 2, 6)                             # dock marker 16x16 at (2,6)
+    put(flare(7.5), 8, 6)                           # lamp flare, big (the vista, field/stage.asm) at (8,6)
+    put(flare(5.0), 10, 6)                          # and small at (10,6): the two alternate
     tiles = []
     for ty in range(8):
         for tx in range(16):
@@ -607,8 +916,8 @@ def fog_table():
     rows = []
     for l in range(SKY_LINES, 224):
         d = line_scale(l) * FOCAL
-        t = max(0.0, min(1.0, (d - 260) / 900))
-        rg = int(round(t * 11)); b = int(round(t * 14))
+        t = max(0.0, min(1.0, (d - 420) / 1300))
+        rg = int(round(t * 5)); b = int(round(t * 6))      # capped: on the haze colour it would go white
         rows.append(bytes([0x60 | rg, 0x80 | b]))
     out.append(SKY_LINES); out += bytes([0x60, 0x80])
     for chunk in (rows[:127], rows[127:]):
@@ -714,7 +1023,13 @@ def write(d):
                 L.append(' .dw 0')
                 continue
             _, _, cells, labs, ccls = items[0]
-            reg = d['region'][cells]
+            # deepest first: the relighting vista (field/stage.asm) brings a step in cell by cell
+            # in list order, so the water spreads out from the basin floor; WorldTideApply doesn't care
+            order = sorted(range(len(cells)), key=lambda i: (float(d['e'][(int(cells[i]) // C) * 8 + 4, (int(cells[i]) % C) * 8 + 4]), i))
+            cells = [cells[i] for i in order]
+            labs = [labs[i] for i in order]
+            ccls = [ccls[i] for i in order]
+            reg = [d['region'][int(c)] for c in cells]
             L.append(f' .dw {len(cells)}')
             body = bytearray()
             for c, t, k, r in zip(cells, labs, ccls, reg):
