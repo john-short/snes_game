@@ -240,7 +240,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - **Hask** (painted, `hask`): the Varrin stilt town; the elders' scene (Tamsin's confession to them; two elders
   sail along). Song `SONG_VARRIN`.
 - **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam closed by four
-  vent valves (room alternates copied in with `copytile`, re-applied by each floor's init), the carved name steps,
+  vent valves (room alternates copied in with `copytile`, re-applied by each floor's init), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
   the Cinder Matron (L26) nesting in the lens, the relighting (`SONG_RELIT`, `SKERRY_LIT`; the reef tide rises).
 - **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
   field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down

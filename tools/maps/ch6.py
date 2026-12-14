@@ -124,6 +124,7 @@ def skerry():
     m.warp(12, 11, 'skerry_2', 12, 28, 'up')
     m.warp(13, 11, 'skerry_2', 13, 28, 'up')
     m.sign(4, 22, 'k6_valve1')
+    m.npc(8, 25, 'lantern', 'down', 'still', 'k6_shrine')
     m.chest(21, 22, 'tonic', 3)
     m.init = 'k6_f1_init'
     m.write()
@@ -134,6 +135,7 @@ def skerry():
     m.warp(3, 11, 'skerry_3', 11, 26, 'up')
     m.warp(4, 11, 'skerry_3', 12, 26, 'up')
     m.sign(13, 14, 'k6_valve2')
+    m.npc(16, 24, 'lantern', 'down', 'still', 'k6_shrine')
     m.chest(15, 23, 'strong_tonic', 2)
     m.init = 'k6_f2_init'
     m.write()

@@ -393,6 +393,8 @@ map:
   BBBBBBB乌乍乎乏乐乑·乒乓乔乕乖BBBBBBB
   BBBBBBBBBBB乗乘·乙BBBBBBBBBBB
   BBBBBBBBBBB乚乛Ë乜BBBBBBBBBBB
+npcs:
+  16 24 lantern down still k6_shrine
 warps:
   12 29 skerry_1 12 12 down
   13 29 skerry_1 13 12 down

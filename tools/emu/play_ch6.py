@@ -91,8 +91,15 @@ def grind_world(target, limit=900):
     pts = [(780, 820), (700, 860), (820, 760)]
     k = 0
     while min(lv(m) for m in party()) < target and time.time() - t0 < limit:
-        p.sail(*pts[k % len(pts)], dock=False)
+        try:
+            p.sail(*pts[k % len(pts)], dock=False)
+        except GameOver as e:
+            if 'no way' not in str(e):
+                raise
+            print('  (grind point not sailable:', e, ')')
         k += 1
+        if k > 30:
+            break
     print(f'  grind done: lv {[lv(m) for m in party()]}')
 
 
@@ -124,6 +131,7 @@ try:
     snap('hask elders')
     board(14, 22, 35)
     # ---- the Skerry Light ----
+    grind_world(27)
     sail('skerry')
     scene(lambda: flag('K6_ARRIVED'), 200)
     shrine(15, 14)
@@ -132,15 +140,18 @@ try:
     need('SK_V1', 'valve 1')
     p.open_cells('skerry_1', [(x, y) for x in range(2, 25) for y in (17, 18)])
     go(21, 23); p.talk_through('up')                          # chest
+    shrine(8, 25)
     warp_to(12, 11, 'skerry_2', 'up')
     go(13, 15); p.talk_through('up')
     need('SK_V2', 'valve 2')
+    shrine(16, 24)
     p.open_cells('skerry_2', [(x, y) for x in (6, 7) for y in range(11, 26)])  # row 26 is the rim
     g = n.grid('skerry_2')
     for y in range(11, 27):
         for x in (18, 19):
             g[y][x] = True
     warp_to(3, 11, 'skerry_3', 'up')
+    shrine(16, 22)
     go(3, 19); p.talk_through('up')
     go(20, 19); p.talk_through('up')
     need('SK_V4', 'valves 3 and 4')
