@@ -338,13 +338,16 @@ done:
 # The lamp room: the Mire Mother, the relighting
 # ===========================================================================
 script m6_top_init
-  if MIRE_LIT -> done
+  if MIRE_LIT -> lit
   if M6_TOP -> done
   setflag M6_TOP
   fadein
   text "The lamp room. The lens stands cold in its cage, and in front of it the floor is an iron grate over the bog itself: the tower's heart is hollow all the way down."
   text "Mother Sallow is standing at the lamp with the snuffer cap in her hands."
 done:
+  end
+lit:
+  lightbeam 9 9 150
   end
 
 script m6_sallow_top

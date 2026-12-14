@@ -13,12 +13,16 @@
 ;  4 fadewhite FRAMES           fade everything to white (fixed colour add)
 ;  5 whitein FRAMES             back from white to the map's own light
 ;  6 lightbeam X Y SPEED        a lighthouse beam turning from map cell (X,Y) (colour
-;                               window wedge, HDMA ch1); X = 255: off
+;                               window wedge, HDMA ch1); X = 255: off; X = 254: from Y rows
+;                               straight above the player (SPEED 0: a searchlight standing on them)
 ;  7 vista ID                   the Mode 7 sea seen from above (the relighting pull-back):
 ;                               0 skerry 1 gale 2 mire 3 lantern 4 rime 5 five (finale)
 ;  8 tint KIND                  0 off, 1 sepia memory (half add of a warm grey), 2 night blue
 ;  9 boxtop ON                  the dialogue box at the top (1) or the bottom (0); a script's
 ;                               end puts it back at the bottom
+; 10 ring X Y AMP               a bell's shock ring from map cell (X,Y): a band of per-line
+;                               BG1/BG2 H-scroll ripple running out from the bell's line up and
+;                               down the screen, AMP px at first, and a white pulse (blocks ~1 s)
 ;
 ; The beam wedge (StageBuild, from WaitFrame while st_lb_on): two edge rays
 ; from the origin at angle +- STAGE_HALF, walked line by line outward (16 *
@@ -51,7 +55,7 @@ StageOp:                     ; A = sub-op (from OpStage, bank $81)
 
 StageOps:
  .dw StParty, StEmote, StPose, StPan, StFadeWhite, StWhiteIn, StLightBeam, StVista
- .dw StTint, StBoxTop
+ .dw StTint, StBoxTop, StRing
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -491,6 +495,25 @@ StLightBeam:
  jsl LightRestore
  rts
 +
+ cmp #254                ; 254: straight down onto the player from Y rows above them
+ bne +
+ lda actor_x
+ clc
+ adc #8
+ sta st_lb_ox
+ lda st_t1
+ asl a
+ asl a
+ asl a
+ asl a
+ eor #$FFFF
+ sec
+ adc actor_y
+ clc
+ adc #8
+ sta st_lb_oy
+ bra @on
++
  asl a
  asl a
  asl a
@@ -506,6 +529,7 @@ StLightBeam:
  clc
  adc #8
  sta st_lb_oy
+@on:
  stz st_lb_mode          ; map coordinates
  lda st_lb_on
  bne +
@@ -529,6 +553,22 @@ StBeamRegs:
  sta $4314
  lda #$20                ; colour window = window 1
  sta WOBJSEL
+ lda map_flags
+ and #$08                ; a night map whose night is colour math (not baked into the palettes):
+ beq @add                ; inside the beam the math is switched off, so it shows the true colours
+ jsl NightBaked
+ bcs @add
+ A8
+ lda #$20
+ sta cgwsel_shadow
+ lda hdmaen_shadow
+ and #$F1
+ ora #$02
+ sta hdmaen_shadow
+ A16
+ rts
+@add:
+ A8
  lda #$10                ; colour math only inside it
  sta cgwsel_shadow
  lda #$33                ; add: BG1 BG2 OBJ backdrop
@@ -869,6 +909,177 @@ StSpan:
  ror a
  cmp #$8000
  ror a
+ rts
+
+; ---------------------------------------------------------------------------
+; The bell's shock ring: HDMA ch1 BG1HOFS and ch2 BG2HOFS (mode 2), one
+; table (BEAM_TBL, double buffered: beam.asm's layout, a word a line). Lines
+; within 10 px of the ring's radius (distance from the bell's line) are
+; pushed sideways by a sine of the line, fading as the ring runs out.
+RING_FRAMES = 48
+StRing:
+ .ai16
+ jsl ScrFetchL
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #8
+ sta st_t0               ; bell x (map px): not used yet (lines only)
+ jsl ScrFetchL
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #8
+ sta st_t1               ; bell y (map px)
+ jsl ScrFetchL
+ sta st_t4               ; amplitude
+ A8
+ lda #$02
+ sta $4310
+ sta $4320
+ lda #$0D                ; BG1HOFS
+ sta $4311
+ lda #$0F                ; BG2HOFS
+ sta $4321
+ lda #$7E
+ sta $4314
+ sta $4324
+ lda hdmaen_shadow
+ and #$F1                ; no light, fog or flood under it
+ ora #$06
+ sta hdmaen_shadow
+ stz cgwsel_shadow
+ lda #$33
+ sta cgadsub_shadow
+ A16
+ stz st_t2               ; frame
+@frame:
+ ; white pulse: 10 down to 0 over the first 20 frames
+ lda #20
+ sec
+ sbc st_t2
+ bpl +
+ lda #0
++
+ lsr a
+ A8
+ ora #$E0
+ sta coldata_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
+ A16
+ ; radius and amplitude now
+ lda st_t2
+ asl a
+ asl a
+ clc
+ adc st_t2               ; 5 px a frame
+ sta st_t3
+ lda st_t4               ; amp * (frames left) / RING_FRAMES, roughly
+ sta st_t5
+ lda #RING_FRAMES
+ sec
+ sbc st_t2
+ cmp #RING_FRAMES / 2
+ bcs +
+ lsr st_t5
++
+ cmp #RING_FRAMES / 4
+ bcs +
+ lsr st_t5
++
+ ; the bell's line on screen
+ lda st_t1
+ sec
+ sbc cam_y
+ sta st_sy
+ ; build: flip, headers
+ lda st_lb_buf
+ eor #$0280
+ sta st_lb_buf
+ tax
+ A8
+ lda #$80 | 112
+ sta.l BEAM_TBL,x
+ sta.l BEAM_TBL+225,x
+ lda #0
+ sta.l BEAM_TBL+450,x
+ A16
+ inx
+ stx st_t6               ; write pointer
+ stz st_y
+@line:
+ lda st_y
+ cmp #112
+ bne +
+ inc st_t6               ; skip the second header
++
+ lda st_y
+ sec
+ sbc st_sy
+ bpl +
+ eor #$FFFF
+ inc a
++
+ sec
+ sbc st_t3               ; distance from the ring
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp #10
+ bcs @flat
+ lda st_y                ; sine of the line, moving with the ring
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc st_t3
+ adc st_t3
+ and #$00FF
+ asl a
+ tax
+ lda.l M7Sin,x
+ tay
+ lda st_t5
+ jsr WorldSMul           ; amp * sin / 256
+ bra @put
+@flat:
+ lda #0
+@put:
+ clc
+ adc cam_x
+ ldx st_t6
+ sta.l BEAM_TBL,x
+ inx
+ inx
+ stx st_t6
+ inc st_y
+ lda st_y
+ cmp #224
+ bne @line
+ lda st_lb_buf
+ clc
+ adc #BEAM_TBL & $FFFF
+ sta water_ptr
+ sta water_cptr
+ jsl ScriptFrame
+ inc st_t2
+ lda st_t2
+ cmp #RING_FRAMES
+ bcc @frame
+ A8
+ lda hdmaen_shadow
+ and #$F9
+ sta hdmaen_shadow
+ A16
+ jsl LightRestore
  rts
 
 ; ---------------------------------------------------------------------------

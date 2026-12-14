@@ -519,6 +519,7 @@ done:
 # The lamp room: the Cinder Matron
 # ===========================================================================
 script k6_top_init
+  if SKERRY_LIT -> lit
   if MATRON_BEATEN -> done
   if K6_TOP -> done
   setflag K6_TOP
@@ -526,6 +527,9 @@ script k6_top_init
   text "The lamp room. The great lens stands in its brass cage at the centre, cold and dark, and wrapped around it, grown up the cage and over the lens and into the empty socket where the shard should sit, is fire coral."
   text "It glows. It breathes. It's alive."
 done:
+  end
+lit:
+  lightbeam 10 12 150
   end
 
 script k6_matron
@@ -869,6 +873,7 @@ done:
   end
 
 script q6_top_init
+  if GALE_LIT -> lit
   if ROC_BEATEN -> done
   if G6_TOP -> done
   setflag G6_TOP
@@ -876,6 +881,9 @@ script q6_top_init
   text "The lamp room. Every pane whole, every pane streaming with rain. The lens stands dark in its cage, and on top of the cage, woven out of rope and sailcloth and the bones of gulls, there is a nest the size of a longboat."
   text "Something in the nest is asleep. Every time the lightning flashes, its feathers stand up and crackle blue."
 done:
+  end
+lit:
+  lightbeam 10 11 150
   end
 
 script q6_roc

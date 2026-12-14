@@ -209,12 +209,16 @@ done:
   end
 
 script r6_top_init
+  if RIME_LIT -> lit
   if R6_TOP -> done
   setflag R6_TOP
   fadein
   text "The lamp room of the Rime Light."
   text "The great lens is white with frost, every prism of it furred like a winter branch. And the dais under it is not empty."
 done:
+  end
+lit:
+  lightbeam 10 13 150
   end
 
 script r6_hoarfrost
