@@ -49,98 +49,113 @@ legend:
   d fort_signal_1_6_5
   e fort_signal_1_7_5
   f flags
-  g flags~h
-  h fort_signal_1_12_5
-  i fort_signal_1_13_5
-  j fort_signal_1_14_5
-  k fort_signal_1_15_5
-  l fort_signal_1_16_5
-  m fort_signal_1_17_5
-  n fort_signal_1_2_6
-  o fort_signal_1_3_6
-  p fort_signal_1_4_6
-  q fort_signal_1_5_6
+  g fort_signal_1_12_5
+  h fort_signal_1_13_5
+  i fort_signal_1_14_5
+  j fort_signal_1_15_5
+  k fort_signal_1_16_5
+  l fort_signal_1_17_5
+  m fort_signal_1_2_6
+  n fort_signal_1_3_6
+  o fort_signal_1_4_6
+  p fort_signal_1_5_6
+  q flags2
   r siglamp
-  s flags2
-  t fort_signal_1_14_6
-  u fort_signal_1_15_6
-  v fort_signal_1_16_6
-  w fort_signal_1_17_6
-  x fort_signal_1_2_7
-  y fort_signal_1_3_7
-  z fort_signal_1_4_7
-  A fort_signal_1_15_7
-  B fort_signal_1_16_7
-  C fort_signal_1_17_7
-  D fort_signal_1_2_8
-  E fort_signal_1_3_8
-  F fort_signal_1_16_8
-  G fort_signal_1_17_8
-  H fort_signal_1_2_9
-  I fort_signal_1_9_9
-  J fort_signal_1_10_9
-  K fstairs_up
-  L fort_signal_1_17_9
-  M fort_signal_1_2_10
-  N fort_signal_1_9_10
-  O fort_signal_1_10_10
-  P fort_signal_1_17_10
-  Q fort_signal_1_2_11
-  R fort_signal_1_3_11
-  S crate
-  T fort_signal_1_16_11
-  U fort_signal_1_17_11
-  V fort_signal_1_2_12
-  W fort_signal_1_3_12
-  X fort_signal_1_16_12
-  Y fort_signal_1_17_12
-  Z fort_signal_1_3_13
-  ¡ fort_signal_1_4_13
-  ¢ fort_signal_1_15_13
-  £ fort_signal_1_16_13
-  ¤ fort_signal_1_4_14
-  ¥ fort_signal_1_5_14
-  ¦ fort_signal_1_6_14
-  § fort_signal_1_13_14
-  ¨ fort_signal_1_14_14
-  © fort_signal_1_15_14
-  ª fort_signal_1_5_15
-  « fort_signal_1_6_15
-  ¬ fort_signal_1_7_15
-  ® fort_signal_1_8_15
-  ¯ fort_signal_1_9_15
-  ° fort_signal_1_10_15
-  ± fort_signal_1_11_15
-  ² fort_signal_1_12_15
-  ³ fort_signal_1_13_15
-  ´ fort_signal_1_14_15
-  µ fort_signal_1_8_16
-  ¶ fort_signal_1_9_16
-  · fort_signal_1_10_16
-  ¸ fort_signal_1_11_16
-  ¹ fort_signal_1_8_17
-  º fort_signal_1_9_17
-  » fort_signal_1_10_17
-  ¼ fort_signal_1_11_17
+  s fort_signal_1_14_6
+  t fort_signal_1_15_6
+  u fort_signal_1_16_6
+  v fort_signal_1_17_6
+  w fort_signal_1_2_7
+  x fort_signal_1_3_7
+  y fort_signal_1_4_7
+  z fort_signal_1_15_7
+  A fort_signal_1_16_7
+  B fort_signal_1_17_7
+  C fort_signal_1_2_8
+  D fort_signal_1_3_8
+  E fort_signal_1_4_8
+  F fort_signal_1_5_8
+  G fort_signal_1_11_8
+  H fort_signal_1_12_8
+  I fort_signal_1_16_8
+  J fort_signal_1_17_8
+  K fort_signal_1_2_9
+  L fort_signal_1_3_9
+  M fort_signal_1_4_9
+  N fort_signal_1_5_9
+  O fort_signal_1_11_9
+  P fort_signal_1_12_9
+  Q fstairs_up
+  R fort_signal_1_17_9
+  S fort_signal_1_2_10
+  T fort_signal_1_3_10
+  U fort_signal_1_4_10
+  V fort_signal_1_5_10
+  W fort_signal_1_17_10
+  X fort_signal_1_2_11
+  Y fort_signal_1_3_11
+  Z fort_signal_1_16_11
+  ¡ fort_signal_1_17_11
+  ¢ fort_signal_1_2_12
+  £ fort_signal_1_3_12
+  ¤ fort_signal_1_5_12
+  ¥ fort_signal_1_6_12
+  ¦ fort_signal_1_12_12
+  § fort_signal_1_13_12
+  ¨ fort_signal_1_14_12
+  © fort_signal_1_16_12
+  ª fort_signal_1_17_12
+  « fort_signal_1_3_13
+  ¬ fort_signal_1_4_13
+  ® fort_signal_1_5_13
+  ¯ fort_signal_1_6_13
+  ° fort_signal_1_7_13
+  ± fort_signal_1_12_13
+  ² fort_signal_1_13_13
+  ³ fort_signal_1_14_13
+  ´ fort_signal_1_15_13
+  µ fort_signal_1_16_13
+  ¶ fort_signal_1_4_14
+  · fort_signal_1_5_14
+  ¸ fort_signal_1_6_14
+  ¹ fort_signal_1_7_14
+  º fort_signal_1_13_14
+  » fort_signal_1_14_14
+  ¼ fort_signal_1_15_14
+  ½ fort_signal_1_5_15
+  ¾ fort_signal_1_6_15
+  ¿ fort_signal_1_7_15
+  À fort_signal_1_8_15
+  Á fort_signal_1_9_15
+  Â fort_signal_1_11_15
+  Ã fort_signal_1_12_15
+  Ä fort_signal_1_13_15
+  Å fort_signal_1_14_15
+  Æ fort_signal_1_8_16
+  Ç fort_signal_1_9_16
+  È fort_signal_1_11_16
+  É fort_signal_1_8_17
+  Ê fort_signal_1_9_17
+  Ë fort_signal_1_11_17
 map:
   ....................
   ....................
   .....,:;!=+*%&@.....
   ....$?/\|-_~^<>(....
   ...)[]{}012345678...
-  ..9abcdeffgghijklm..
-  ..nopqfrssggrgtuvw..
-  ..xyzrffffggggrABC..
-  ..DEssfsffggggggFG..
-  ..HffffffIJggggKgL..
-  ..MsssfffNOggggggP..
-  ..QRSsffsfggggggTU..
-  ..VWffffsfggggggXY..
-  ...Z¡ffffsggggg¢£...
-  ....¤¥¦ffsggg§¨©....
-  .....ª«¬®¯°±²³´.....
-  ........µ¶·¸........
-  ........¹º»¼........
+  ..9abcdeffffghijkl..
+  ..mnopqrffffrqstuv..
+  ..wxyrfqffffffrzAB..
+  ..CDEFfqqqfGHfffIJ..
+  ..KLMNqffqfOPffQfR..
+  ..STUVqfffffqffqfW..
+  ..XYffffqffqqfffZ¡..
+  ..¢£f¤¥fffff¦§¨f©ª..
+  ...«¬®¯°qqff±²³´µ...
+  ....¶·¸¹ffqffº»¼....
+  .....½¾¿ÀÁfÂÃÄÅ.....
+  ........ÆÇfÈ........
+  ........ÉÊfË........
 warps:
   15 9 fort_signal_2 15 10 left
   9 17 fort_yard 39 13 down

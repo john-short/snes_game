@@ -75,13 +75,13 @@ legend:
   D fort_cells_2_2_6
   E fort_cells_2_3_6
   F brazier
-  G fort_cells_2_13_6
-  H fort_cells_2_14_6
+  G fort_cells_2_12_6
+  H fort_cells_2_13_6
   I fort_cells_2_17_6
   J fort_cells_2_2_7
   K fort_cells_2_3_7
-  L fort_cells_2_13_7
-  M fort_cells_2_14_7
+  L fort_cells_2_12_7
+  M fort_cells_2_13_7
   N fort_cells_2_17_7
   O fort_cells_2_18_7
   P fort_cells_2_2_8
@@ -168,83 +168,102 @@ legend:
   Λ fort_cells_2_3_13
   Μ fort_cells_2_4_13
   Ν fort_cells_2_5_13
-  Ξ seachest
-  Ο fort_cells_2_9_13
-  Π fort_cells_2_10_13
-  Ρ fort_cells_2_11_13
-  Σ fort_cells_2_12_13
-  Τ fort_cells_2_13_13
-  Υ fort_cells_2_22_13
-  Φ fort_cells_2_23_13
-  Χ fort_cells_2_24_13
-  Ψ fort_cells_2_3_14
-  Ω table
-  α chair
-  β fort_cells_2_10_14
-  γ fort_cells_2_11_14
-  δ fort_cells_2_12_14
-  ε chains
-  ζ fort_cells_2_23_14
-  η fort_cells_2_24_14
-  θ fort_cells_2_3_15
-  ι fort_cells_2_10_15
-  κ fort_cells_2_11_15
-  λ fort_cells_2_12_15
-  μ fort_cells_2_16_15
-  ν fort_cells_2_17_15
-  ξ fort_cells_2_18_15
-  ο fort_cells_2_19_15
-  π fort_cells_2_24_15
-  ρ fort_cells_2_3_16
-  ς fort_cells_2_4_16
-  σ fort_cells_2_9_16
-  τ fort_cells_2_10_16
-  υ fort_cells_2_11_16
-  φ fort_cells_2_12_16
-  χ fort_cells_2_15_16
-  ψ fort_cells_2_16_16
-  ω fort_cells_2_17_16
-  一 fort_cells_2_18_16
-  丁 fort_cells_2_19_16
-  丂 fort_cells_2_20_16
-  七 fort_cells_2_24_16
-  丄 fort_cells_2_4_17
-  丅 fort_cells_2_5_17
-  丆 fort_cells_2_6_17
-  万 fort_cells_2_7_17
-  丈 fort_cells_2_8_17
-  三 fort_cells_2_9_17
-  上 fort_cells_2_11_17
-  下 fort_cells_2_12_17
-  丌 fort_cells_2_16_17
-  不 fort_cells_2_17_17
-  与 fort_cells_2_18_17
-  丏 fort_cells_2_19_17
-  丐 fort_cells_2_20_17
-  丑 fort_cells_2_23_17
-  丒 fort_cells_2_24_17
-  专 fort_cells_2_11_18
-  且 fort_cells_2_12_18
-  丕 fort_cells_2_13_18
-  世 fort_cells_2_19_18
-  丗 fort_cells_2_20_18
-  丘 fort_cells_2_22_18
-  丙 fort_cells_2_23_18
-  业 fort_cells_2_24_18
-  丛 fort_cells_2_12_19
-  东 fort_cells_2_13_19
-  丝 fort_cells_2_14_19
-  丞 fort_cells_2_21_19
-  丟 fort_cells_2_22_19
-  丠 fort_cells_2_23_19
-  両 fort_cells_2_14_20
-  丢 fort_cells_2_15_20
-  丣 fort_cells_2_16_20
-  两 fort_cells_2_17_20
-  严 fort_cells_2_18_20
-  並 fort_cells_2_19_20
-  丧 fort_cells_2_20_20
-  丨 fort_cells_2_21_20
+  Ξ fort_cells_2_6_13
+  Ο fort_cells_2_7_13
+  Π fort_cells_2_8_13
+  Ρ fort_cells_2_9_13
+  Σ fort_cells_2_10_13
+  Τ fort_cells_2_11_13
+  Υ fort_cells_2_12_13
+  Φ fort_cells_2_13_13
+  Χ fort_cells_2_22_13
+  Ψ fort_cells_2_23_13
+  Ω fort_cells_2_24_13
+  α fort_cells_2_3_14
+  β fort_cells_2_4_14
+  γ fort_cells_2_5_14
+  δ fort_cells_2_6_14
+  ε fort_cells_2_7_14
+  ζ fort_cells_2_8_14
+  η fort_cells_2_9_14
+  θ fort_cells_2_10_14
+  ι fort_cells_2_11_14
+  κ fort_cells_2_12_14
+  λ fort_cells_2_15_14
+  μ fort_cells_2_16_14
+  ν fort_cells_2_21_14
+  ξ fort_cells_2_22_14
+  ο fort_cells_2_23_14
+  π fort_cells_2_24_14
+  ρ fort_cells_2_3_15
+  ς fort_cells_2_5_15
+  σ fort_cells_2_6_15
+  τ fort_cells_2_7_15
+  υ fort_cells_2_10_15
+  φ fort_cells_2_11_15
+  χ fort_cells_2_12_15
+  ψ fort_cells_2_15_15
+  ω fort_cells_2_16_15
+  一 fort_cells_2_17_15
+  丁 fort_cells_2_18_15
+  丂 fort_cells_2_19_15
+  七 fort_cells_2_21_15
+  丄 fort_cells_2_22_15
+  丅 fort_cells_2_24_15
+  丆 fort_cells_2_3_16
+  万 fort_cells_2_4_16
+  丈 fort_cells_2_9_16
+  三 fort_cells_2_10_16
+  上 fort_cells_2_11_16
+  下 fort_cells_2_12_16
+  丌 fort_cells_2_15_16
+  不 fort_cells_2_16_16
+  与 fort_cells_2_17_16
+  丏 fort_cells_2_18_16
+  丐 fort_cells_2_19_16
+  丑 fort_cells_2_20_16
+  丒 fort_cells_2_21_16
+  专 fort_cells_2_22_16
+  且 fort_cells_2_24_16
+  丕 fort_cells_2_4_17
+  世 fort_cells_2_5_17
+  丗 fort_cells_2_6_17
+  丘 fort_cells_2_7_17
+  丙 fort_cells_2_8_17
+  业 fort_cells_2_9_17
+  丛 fort_cells_2_11_17
+  东 fort_cells_2_12_17
+  丝 fort_cells_2_14_17
+  丞 fort_cells_2_15_17
+  丟 fort_cells_2_16_17
+  丠 fort_cells_2_17_17
+  両 fort_cells_2_18_17
+  丢 fort_cells_2_19_17
+  丣 fort_cells_2_20_17
+  两 fort_cells_2_23_17
+  严 fort_cells_2_24_17
+  並 fort_cells_2_11_18
+  丧 fort_cells_2_12_18
+  丨 fort_cells_2_13_18
+  丩 fort_cells_2_19_18
+  个 fort_cells_2_20_18
+  丫 fort_cells_2_22_18
+  丬 fort_cells_2_23_18
+  中 fort_cells_2_24_18
+  丮 fort_cells_2_12_19
+  丯 fort_cells_2_13_19
+  丰 fort_cells_2_14_19
+  丱 fort_cells_2_21_19
+  串 fort_cells_2_22_19
+  丳 fort_cells_2_23_19
+  临 fort_cells_2_14_20
+  丵 fort_cells_2_15_20
+  丶 fort_cells_2_16_20
+  丷 fort_cells_2_17_20
+  丸 fort_cells_2_18_20
+  丹 fort_cells_2_19_20
+  为 fort_cells_2_20_20
+  主 fort_cells_2_21_20
 map:
   ..,:;!=.....................
   ..+*%%&.....................
@@ -252,21 +271,21 @@ map:
   ..]{??}0123456789a..........
   ..bc?%defghijklmno..........
   ..pq?%rstuvwxyzABC..........
-  ..DE?%F?????%GH?%I..........
-  ..JK?%??%%???LM??NO.........
+  ..DE?%F?????GH%?%I..........
+  ..JK?%??%%??LM???NO.........
   ..PQ%????%%??R%%STU.........
   ..VWXYZ¡¢£¤¥¦§¨??©ª«¬®......
   ....¯°±²³´..µ¶·¸?¹º»¼½¾¿....
   ...ÀÁÂÃÄÅÆÇÈÉÊËÌÍ?ÎÏÐÑÒÓÔ...
   ...ÕÖ×ØÙÚÛÜÝΑΒΓΔ??%ΕΖΗΘΙΚ...
-  ...ΛΜΝ??ΞΟΠΡΣΤ??????%?ΥΦΧ...
-  ...Ψ?Ωα?%?βγδε???%??%?%ζη...
-  ...θ?%%?%?ικλ%%?μνξο?%??π...
-  ...ρς%??%στυφ??χψω一丁丂???七...
-  ....丄丅丆万丈三.上下??%丌不与丏丐??丑丒...
-  ...........专且丕%????世丗?丘丙业...
-  ............丛东丝??%??%丞丟丠....
-  ..............両丢丣两严並丧丨......
+  ...ΛΜΝΞΟΠΡΣΤΥΦ????????ΧΨΩ...
+  ...αβγδεζηθικ%?λμ?%??νξοπ...
+  ...ρ%ςστ??υφχ??ψω一丁丂?七丄%丅...
+  ...丆万??%?丈三上下%?丌不与丏丐丑丒专%且...
+  ....丕世丗丘丙业.丛东%丝丞丟丠両丢丣?%两严...
+  ...........並丧丨?%%??丩个%丫丬中...
+  ............丮丯丰??%??%丱串丳....
+  ..............临丵丶丷丸丹为主......
   ............................
 npcs:
   19 17 hob up still f5_hob unless HOB_FREED

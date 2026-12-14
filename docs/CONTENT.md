@@ -14,7 +14,7 @@ level on arrival.
 | port | Port Gallow town (stone quay, warehouses, beached ships) |
 | abbey | Sunken Abbey (wet flagstones, pews, stained glass, bells) |
 | academy | Veil Academy city and Archive Tower (marble, bookcases, brass) |
-| fort_out, fort_yard, fort_cells, fort_deep, fort_quarters, fort_tower, fort_keep, fort_sea | Fort Corvane: rooms painted whole by ts_fort.py (granite and brick faces, cobbles, flags, planks; cells, kennels, oubliette, chart room, barracks, armoury, signal tower, keep, sea-gate) |
+| fort_out, fort_yard, fort_cells, fort_kennels, fort_deep, fort_quarters, fort_barracks, fort_armoury, fort_tower, fort_tower_top, fort_keep, fort_admiral, fort_sea | Fort Corvane: rooms painted whole by ts_fort.py (granite and brick faces, cobbles, flags, planks; cells, kennels, oubliette, chart room, barracks, armoury, signal tower, keep, sea-gate) |
 | tower | the five lantern towers (one layout set, five palettes) |
 | clock | Deep Clock (gears, brass, glowing conduits) |
 

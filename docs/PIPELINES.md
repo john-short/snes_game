@@ -42,6 +42,14 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    `copytile`s them in. Hidden cells must be where the camera never looks: the camera top is `actor_y - 104`, so
    rows 0-1 show whenever the player stands above row 9 (fort_cells_1 keeps its sources at the top right).
    Preview: `python3 tools/art/ts_fort.py [rooms]` writes build/room_<room>.png.
+   Fort furniture is painted into the room too (`dress`: `(x, y, piece)` with pieces from tools/art/fort_dress.py:
+   tables, chairs in four facings and knocked over, bunks with stories, desks, stove, cot, cannon, racks, rugs,
+   straw...). `_dress` pastes rugs (`flat`) first, then one union of every piece's shadow (two steps dark next to
+   it, one further out: overlaps never stack), then the pieces lowest first; it blocks each piece's `block` rect
+   (default: the lower 55 %) and folds each 8x8 tile's piece pixels to one palette, so a tile mixes at most the
+   floor and one palette (unify then builds palette 7 per tileset, which is why dressed rooms have a tileset each).
+   `glow` inlays lighten the floor round a fire. Big wall features: `portrait_*` (32 px), `starchart_big/_wide`,
+   `fireplace_big` (48 px). Keep script objects (signs, chests, NPC spots, triggers) on free or matching cells.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
