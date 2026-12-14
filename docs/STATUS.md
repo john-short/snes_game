@@ -220,8 +220,8 @@ that reviewers should look at. It is a work in progress, not a final report.
   Captain, Signal Bosun; bosses Commodore Vash (L23) and the Argus (L24, with three Argus Shutters). Items:
   Argus Prism (charm), Naval Pistol and Officer Coat in the armoury.
 - Test: `tools/emu/play_ch5.py` chains from ch4_end.state (now saved on the Shoals) and plays to `CH5_END`.
-  Last run (review r1 fixes): Ch5 L23 -> L26, 17 fights, no grind; Tamsin patches the party up (`heal`) after
-  the lever. Chain scripted play time 28.1 min (Ch5 3.6 min: fewer fights since the yard went quiet).
+  Last run (review r1 fixes): Ch5 L23 -> L26, 19 fights, no grind; Tamsin patches the party up (`heal`) after
+  the lever. Chain scripted play time 29.7 min (Ch5 3.8 min: fewer fights since the yard went quiet).
 - Not done yet (next pass): guard sight cones in the cells and barracks (guards fight only when spoken to), Hob
   as a walking follower (he appears in scenes only), the mid-fight Hob cutscene (it plays before the Argus fight),
   party talk and camps, the 75-minute length,
@@ -260,7 +260,9 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Fix 7 (part): four marines' bunks in the barracks tell night nought from below (letter, dice, Bryce's boots,
   a whittled lamp). SFX: bell for the alarm and the wrong hoist, fire for Pell's page, new `chain` (portcullis,
   lever) and `cannon` (the Meridian's gun). Still short of the 75-minute plan: see "Not done yet" above.
-- Test: chain Ch1-5 passes (exit 0); play_ch5 L23 -> L26 in 17 fights with no grind, Argus won with all four up.
+- Test: chain Ch1-5 passes (exit 0, after merging dev); play_ch5 L23 -> L26 in 19 fights with no grind, the Argus
+  won with all four up. play_ch4 turns back to the shelter at 75% HP (was 65%): the road packs wiped the pair once
+  the RNG shifted.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
