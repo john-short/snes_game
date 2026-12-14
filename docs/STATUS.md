@@ -251,7 +251,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   deck, a workbench, flag bins and the signal book, the log desk. Cells, kennels, oubliette: beds, straw,
   trough, the kennel-master's block, chain stakes, the guards' tables.
 - Tilesets now one per dressed room: fort_keep, fort_admiral (keep_2), fort_quarters (chart room),
-  fort_barracks, fort_armoury, fort_cells, fort_kennels, fort_tower (signal 1-2), fort_tower_top (banks to $DC).
+  fort_barracks, fort_armoury, fort_cells, fort_kennels, fort_tower (signal 1-2), fort_tower_top (tileset banks now reach $DD with seabed_shoals; $DE-$DF are the last free ones before the Mode 7 bank $E0).
 - Not done: palette-cycled light pools (the `glow` is a floor lighten), the yard/gate/sea-gate (Ch5 fix thread).
 
 ## Chapter 5 review r1 fixes (docs/reviews/ch5-r1.md, Dec 14)
