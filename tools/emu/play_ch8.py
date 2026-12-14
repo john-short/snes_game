@@ -2,7 +2,7 @@
 """Normal-settings playthrough of Chapter 8, the Deep Clock, in the emulator.
 
 Chains from build/ch7.state (Chapter 7's end at the gate_mouth camp) when it
-exists for this ROM. Until Chapter 7's way down is built, it starts a New Game,
+exists for this ROM, walking the camp's north arch. Otherwise (or with CH8_FROM) it starts a New Game,
 lets the prologue's opening play, then sets the party up as Chapter 7 leaves
 it (all four, level CH8_LEVEL (default 41), tier-6 gear, a bag of medicine)
 and warps them to the foot of the escapement stair. That set-up is a test
@@ -361,13 +361,17 @@ def ending(p, snap):
 if __name__ == '__main__':
     chain = os.path.exists('build/ch7.state') and os.path.exists('build/ch7.rom') \
         and open('build/ch7.rom').read() == rom_hash()
-    if chain:
-        p = Play.from_state('build/ch7.state', 'build/ch7.rom', 'tools/emu/play_ch7.py')
-        raise SystemExit('chain from ch7.state: the gate_mouth -> escapement walk is not written yet')
     start = os.environ.get('CH8_FROM')
-    p = start_standalone(start)
+    if chain and not start:
+        p = Play.from_state('build/ch7.state', 'build/ch7.rom', 'tools/emu/play_ch7.py')
+        p.auto_heal_pct = 40
+    else:
+        p = start_standalone(start)
     ok = True
     try:
+        if chain and not start:                  # the camp at the Gate's mouth: through the north arch
+            p.warp_to(12, 8, 'clock_escapement')
+            p.n.finish()
         play_clock(p, start)
     except GameOver as e:
         ok = False
