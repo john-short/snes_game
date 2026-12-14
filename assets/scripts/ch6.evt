@@ -37,9 +37,11 @@ script s6_tolle_init
   wait 20
   text "Brindle. The Tolle house, nineteen days after the fort."
   text "Father is sitting up in his own bed for the first time, propped on every pillow in the house and two from the inn. The burn on his side is a long pink map of the Argus's beam."
+  pose 10 sit
   text "Rhee: There. Upright. If you fall over sideways I'll leave you there, Hob Tolle."
   text "Hob: You've been leaving me there for three weeks."
   text "Rhee: I have been feeding you broth for three weeks with a spoon, like a baby bird. A big ungrateful bird with a beard."
+  emote player heart 50
   text "Hob: Mira. Come where I can see you. I'm told I've been asleep for most of a month and you've been eating my aunt's pies the whole time."
   text "Mira: Your sister's pies, Father. Rhee's your sister."
   text "Hob: Is she? Explains a great deal."
@@ -47,16 +49,19 @@ script s6_tolle_init
   text "Rhee: He's himself again. Lady help us all."
   text "Mira: Nineteen days. Tamsin, you said a fortnight. At the fort, you said he'd reach the Gate in a fortnight."
   text "Tamsin: If the channel held. It didn't. Durrow's men have seen the Meridian's stern lights every night since, in the same place, out in the deep channel. She's aground on a mud bar, waiting for a tide that isn't coming."
+  emote 13 anger 40
   text "Pell: So the only thing slowing him down is the thing he did. There's a word for that. Several. None of them are polite."
   text "Tamsin: He'll dig her off. A ship that size, with that crew, a week. Maybe two. Not more."
   text "Hob: Right. Before she takes the pillows back. You said five towers, on the mud, coming home. I heard that much before I went under. Do you know what you're asking?"
   text "Mira: The Admiral capped every lamp on the sea. You told me the great towers wind the Clock. If they're dark, nothing winds it. So we light them again."
   text "Hob: You light them again. Just like that."
   text "Mira: Not just like that. That's why I'm asking you."
+  wait 30
   text "Hob looks at her a long time. Then he holds out his hand, palm up, and Rhee, without being asked, puts his old brass lens into it."
   text "Hob: Every great tower has a heart. Not the oil, not the wick. A shard, a piece of the first lamp, set in the lens where the light passes through it. That's what the light remembers. That's what turns the Clock."
   text "Hob: On the night the sea went, the night we're calling night nought now, the Admiral's men went up all five towers and lifted the shards out. Capped the lamps, and took the hearts."
   text "Tamsin: Night nought. The boats' orders said 'recover the lenses for inspection'. And the week before, I fitted the guard on your wick myself."
+  emote 14 sweat 50
   text "Hob: I know you did. Your signature's in my logbook. I read it every morning for a week, trying to hate it."
   text "Tamsin: Did it work?"
   text "Hob: Not well. You've got a kind hand. Loops on your g's."
@@ -71,8 +76,10 @@ script s6_tolle_init
   text "Hob: The shard has to be set by a keeper's hand, and lit by one. That's the rite. Old, older than the Admiralty, older than Veil. The tower knows the hand."
   text "Rhee: Hob."
   text "Hob: It's true, Rhee."
+  emote 11 anger 50
   text "Rhee: It's true and it's not the whole of it. Tell her the rest of the rite or I will."
   text "Hob: ...The keeper gives the lamp a little of herself when she lights it. Every keeper does. You feel it as tiredness. You sleep heavy a night or two and then you're fine."
+  emote 10 dots 50
   text "Rhee: Liss slept for three days after she lit the Rime Light the first time. Three days, Hob. I sat with her."
   text "Mira's hand goes to the pin at her collar. The tin lantern. Her mother's."
   text "Hob: That was the Rime Light. That's the farthest tower, and the coldest, and the hardest. The others are kinder."
@@ -139,10 +146,13 @@ script b6_teo
   text "The Gristle sits on the mud past the jetty. She is not the boat Osk left at Gallow."
   text "She has a mast now, taller than she is long, and a great patched sail of Gallow canvas. Under her hull, two long runners of tarred oak shod with iron, braced out wide on a crossbeam like a pond skater's legs."
   text "Teo: Osk! Look! Look at her!"
+  cast osk pell
+  emote osk question 40
   text "Osk: Teo. What have you done to my boat?"
   text "Teo: Made her go! The Varrin shipwrights at Gallow did the runners. Durrow found the mast off the Halvard. I did the sail. Well, I did the sewing. Well, I watched the sewing. I came round from Gallow in one night, Osk. One night! It's two days' walk!"
   text "Osk: It's my boat."
   text "Teo: It's your boat that goes forty knots on salt flat! Wait till you feel it. I nearly died twice."
+  emote pell question 40
   text "Pell: You nearly died twice?"
   text "Teo: Only twice. Sit down, I'll show you how she handles."
   text "Teo: Left and right on the tiller to turn her. Hold B, or push forward, and the sail takes the wind and she runs. Y or back to brake. She's quickest on the salt pans, slowest in the mud, and she won't go on water, not yet, or up a rock, or over the lava past Hask, so don't try."
@@ -156,6 +166,7 @@ again:
   choice -> no
   call w6_sail_brindle
 no:
+  uncast
   end
 
 script g6_shipwright
@@ -182,14 +193,17 @@ script h6_init
   text "Hask. The Varrin town stands on its stilts above the reef, as it has for three hundred years. Only now there is no sea under it, only white coral, dry and crumbling, and the smell of everything that lived in it."
   text "Nets hang empty from the walkways. Boats sit on the coral below the houses, tied to stilts that used to stand in water."
   text "People come out onto the walkways to look. Wolf-folk, grey and brown and silver, the young ones with their ears up and the old ones with their ears down."
+  cast osk pell tamsin
   text "Osk: Don't stare back. They'll take it as a challenge."
   text "Pell: They're all staring at you, actually."
   text "Osk: I know."
+  emote tamsin question 40
   text "Tamsin: Is that a bad thing?"
   text "Osk: I left eleven years ago. I didn't say goodbye. I took a boat. Whether it's a bad thing is what we're going to find out."
   text "Mira: The elders?"
   text "Osk: The round house, at the end of the walk. They'll be outside it. They're always outside it, where they can see who's coming."
 done:
+  uncast
   end
 
 script h6_elder_a
@@ -197,6 +211,9 @@ script h6_elder_a
   setflag ELDERS_DONE
   text "Three elders sit on a bench outside the round house, wrapped in blankets despite the heat off the coral. The one in the middle has a white muzzle and a necklace of ship's nails."
   text "Elder Maro: Oskar Varr. Eleven years, and you come back on a boat with legs."
+  cast osk pell tamsin
+  move osk up
+  face osk up
   text "Osk: Elder Maro. Elder Senn. Elder Ash."
   text "Elder Senn: He remembers our names. He forgot the way home, but he remembers our names."
   text "Osk: I didn't come home. I came to ask you something, and you're going to answer it in front of my friends."
@@ -205,12 +222,16 @@ script h6_elder_a
   text "Elder Maro: ...Then we have something in common, lieutenant. Sit, all of you. You'll ask your question, Oskar, and we'll answer it. That's owed."
   text "Osk: On the Mawline cairn there was a keeper's chalk. Hob Tolle's lantern, on the Varrin stones, the night the sea went. He crossed by our road. He had one of our charts. Charts like that don't get lost at cards."
   text "Osk: And in the abbey crypt, a hold full of Admiralty crates. Iron snuffers, every one. Somebody rowed them out to that rock before the sea went. Varrin boats. Varrin hands. Somebody took the Admiralty's coin."
+  emote osk excl 40
   text "Elder Senn: It was a fair price."
   text "Elder Maro: Senn."
   text "Elder Senn: It was a fair price, Maro, and I won't pretend it wasn't. Twelve crowns a crate, and no questions. The fish had been going for years. Sealed crates. We didn't open them."
+  emote osk question 40
   text "Osk: And the chart?"
   text "Elder Maro: That was me. Your keeper came here in the spring, worried about his flame going blue, and asked for the old road to the abbey, in case he ever needed it with the sea out. I sold it to him. The first keeper who ever asked."
+  emote player dots 50
   text "Mira: He told me he won it at cards. ...He told me that so I'd never go looking for it."
+  emote osk anger 50
   text "Osk: You rowed their crates. You sold the road."
   text "Elder Maro: We did. And we took the coin. And that is not the whole of it, so let me tell you the rest before Senn makes it worse."
   text "Elder Maro: The Admiral came himself. Corvane. He sat where you're sitting. He told us that the sea would go. Not if. When. He told us the night."
@@ -220,24 +241,30 @@ script h6_elder_a
   text "Elder Ash: And we did."
   text "Osk: Brindle didn't get a warning. Gallow didn't. The Tidewives didn't. Teo, my partner, was inside the Halvard when the water went. He nearly died in there. He's the nearest thing to a brother I've got, and he nearly died, and you knew."
   text "Elder Ash: We knew."
+  wait 40
   text "Long silence. Somewhere down in the coral, a gull is fighting another gull over something dead."
   text "Mira: Osk..."
   text "Osk: No. I'm not going to forgive you. I'm not going to shout at you either, it's too hot. I'm going to ask you for something, and I don't care if you think it's fair."
   text "Osk: The Skerry Light is Varrin work. Our names are on the lamp-room steps, every diver the reef took. My father's name is on those steps. The Admiral's men took the light's heart out and left it in a box."
   text "Osk: Mira's a keeper. She can set the shard. But the Skerry Light's ours, and it should be Varrin who carry the light up. Come with us. Come and light it. That's what you owe. Not me. Them."
+  emote self sweat 40
   text "Elder Senn: Climb the reef tower? At my age? In this heat?"
+  wait 20
   text "Elder Maro: ...Yes, Senn. At your age. In this heat."
   text "Elder Maro stands up, slowly, one hand on her cane, the nails at her neck clinking."
   text "Elder Maro: Ash, you'll mind the town. Senn and I go. We sold the road. We'll walk it back."
   text "Elder Senn: ...Gods of the deep. Fine. Somebody get my good blanket."
+  emote osk dots 40
   text "Osk: ...Thank you."
   text "Elder Maro: Don't thank us, Oskar. We haven't done it yet."
   setflag SKERRY_ELDERS
   setflag ELDERS_AWAY
   text "Elder Maro: The Skerry Light stands on the outer reef, south and east, past the fire coral. The vents have been throwing steam since the water left. Bring water-skins. And bring that boat round to the shore below the town. We'll be waiting."
+  uncast
   end
 after:
   text "Elder Maro: I sang on those steps till my voice went. Your father's name is the eleventh from the top, Oskar. I touched it on the way down. I thought you'd want to know somebody had."
+  uncast
   end
 
 script h6_elder_b
@@ -380,9 +407,12 @@ hot:
   setflag K6_F1
   fadein
   text "Inside, the ground floor is one round hall. A channel cut across it once carried seawater in from the reef to cool the vents. It carries lava now: a slow orange river, crusting and cracking, between the door and the stair."
+  cast pell osk
+  emote pell question 40
   text "Pell: That's... Is that rock? Liquid rock? Inside a lighthouse?"
   text "Osk: The vents feed into the channels. The old keepers turned the water through with valve wheels. Look, there's one, by the wall."
 done:
+  uncast
   end
 
 script k6_valve1
@@ -396,14 +426,17 @@ script k6_valve1
   text "Osk throws his weight on it. It groans, sticks, and turns."
   call tw_skerry_1_cold
   text "Somewhere under the floor, a sluice gate drops. The lava in the channel slows, sinks, and stops, and its skin goes black and hard. Above, inside the walls, something begins to rush and hiss."
+  cast tamsin osk pell
   text "Tamsin: That went somewhere. Lava doesn't just stop."
   text "Osk: It went up. The channels run all through the tower. We've sent it to the next floor."
   text "Pell: So the next floor is now... worse."
   text "Osk: Probably."
 no:
+  uncast
   end
 done:
   text "The wheel is turned as far as it goes. The channel lies black and still."
+  uncast
   end
 
 script k6_f2_init
@@ -416,8 +449,10 @@ hot:
   setflag K6_F2
   fadein
   text "The second floor. Two channels run down the hall from the walls, west and east. The western one runs bright with the lava the valve below sent up, right across the way to the stair."
+  cast osk
   text "Osk: There. In the middle. Another wheel."
 done:
+  uncast
   end
 
 script k6_valve2
@@ -455,9 +490,11 @@ c:
   fadein
   text "The third floor is a wide sweep of steps climbing to the lamp-room stair. Across the top step, three vents fire jets of steam, one after another, so fast and so hot that the air in front of them wavers."
   text "Two valve wheels, one on each side of the hall."
+  cast tamsin osk
   text "Tamsin: Two wheels, two people. Or one person running."
   text "Osk: Those steps..."
 done:
+  uncast
   end
 
 script k6_valve3
@@ -690,10 +727,12 @@ script q6_isle_init
   fadein
   text "Gale Rock Station squats on its ridge like a fist. Admiralty granite, whitewashed, a navy band painted round it at every floor, and on top a lamp room with every pane still whole and every pane dark."
   text "The wind never stops here. It comes over the Squall Banks off the dry reefs, full of grit, and somewhere above the station it has found a storm to bring with it."
+  cast tamsin osk
   text "Tamsin: My first posting. Sixteen years old. I scrubbed that step every morning for a year."
   text "Osk: It's a clean step."
   text "Tamsin: It was a cleaner step. ...There's a sentry. They kept a watch. Of course they kept a watch."
 done:
+  uncast
   end
 
 script q6_door
@@ -704,6 +743,7 @@ script q6_door
 script q6_sentry
   if G6_M1 -> done
   text "Sentry: Halt. This station is closed by order of the Admiral. Turn your boat round and sail on."
+  cast tamsin
   text "Tamsin: Corporal Dunne. You've grown a moustache. It isn't working."
   text "Sentry: ...Cadet Hale? Ma'am. Lieutenant, I mean. They said you'd gone over. They said at the fort you'd shot a man and run off with prisoners."
   text "Tamsin: I didn't shoot anyone. The rest is true."
@@ -721,11 +761,13 @@ lie:
   text "Mira: We're the repair crew. From Gallow. The Admiralty sent for us."
   text "Sentry: With a Varrin and a lieutenant who's on every wanted board from here to the Veil? ...No, miss. I'm sorry."
   text "He raises his rifle. Behind him, the door opens and two more marines come out into the rain."
+  uncast
   battle gale_m1
 passed:
   setflag G6_M1
   hide 2
 done:
+  uncast
   end
 
 script q6_shrine
@@ -749,9 +791,11 @@ east:
   setflag G6_F1
   fadein
   text "The ground floor is one round hall, built to vent the gale through the station instead of letting it batter the walls. A draught howls across it from a grille in the west wall to a great iron vane in the east."
+  cast pell osk
   text "Pell: Clever. The whole station breathes. The vane is set by hand, to whichever way the wind wants to go."
   text "Osk: The stair's on the far side of that draught."
 done:
+  uncast
   end
 
 script q6_gust
@@ -784,11 +828,13 @@ script q6_lever
   call tw_gale_1_lever
   call tw_gale_1_west
   text "Somewhere in the walls a chain runs out. The great vane groans round on its axle, and the draught stops, and catches its breath, and starts again the other way."
+  cast tamsin
   text "Tamsin: There. Now it'll carry us to the stair instead of away from it."
   goto no
 done:
   text "The lever is thrown. The draught blows west, toward the stair."
 no:
+  uncast
   end
 
 # ---- floor 2: the barracks ----
@@ -811,7 +857,9 @@ done:
 script q6_board
   text "The station notice board. Watch rota, mess roster, and pinned over all of it, newer than the rest:"
   text "NOTICE. The lamp at Gale Rock is out of service owing to storm damage. Relighting is forbidden until the Admiralty's engineers attend. By order."
+  cast tamsin
   text "Tamsin: Storm damage. On a clear night. I was there."
+  uncast
   end
 
 script q6_orders
@@ -819,13 +867,17 @@ script q6_orders
   text "Tucked into the back cover, its seal cut, a sheet of heavy Admiralty paper."
   text "By the hand of the Admiral. On night nought, at the first hour, when the signal lamps show, the keeper's shard is to be lifted from the lens and delivered to the Meridian. Should it fail aboard, it is to be returned to its lamp room under seal, the case locked. The lamp is to stay dark. The station is to be held. No explanation is to be given to the men. Corvane."
   setflag G6_ORDERS
+  cast tamsin
   text "Tamsin: That's the same hand that wrote the boats' orders on night nought. The same hour, the same words. He wrote them all himself, one each. This one sent the shard back here under seal, after."
+  uncast
   end
 
 script q6_m2
   if G6_M2 -> done
   text "Marine: Stay there! Stay where you are! I'll, I'll call the sergeant!"
   text "He's sixteen at the outside. His rifle's older than he is, and it's shaking."
+  cast tamsin
+  emote tamsin question 40
   text "Tamsin: Private. Look at me. What's your name?"
   text "Marine: Pike, ma'am. Private Pike."
   ask "Let Tamsin give him an order?"
@@ -833,11 +885,14 @@ script q6_m2
   text "Tamsin: Private Pike. Ground your rifle. That's an order."
   text "Pike: You're not my officer, ma'am. You're, they said you're a traitor, ma'am."
   text "He's crying. He fires. The shot goes into the ceiling, and the stove door bangs open, and he comes at them with the bayonet like a boy swinging a stick."
+  uncast
   battle gale_m2
   text "Pike sits on the floor, winded, holding his arm. Nobody's badly hurt. He won't look at Tamsin."
+  cast tamsin
   text "Tamsin: An order. Of course I gave him an order. That's the one thing I know how to do, and it was the wrong thing."
   goto passed
 mira:
+  emote player question 40
   text "Mira: Pike. It's all right. We're only here to light the lamp. Have you been up there since it went dark?"
   text "Pike: ...Nobody's allowed. The sergeant says. But I go up the gallery at night. You can see all the way to the Skerry Light from there. ...It came on. Two nights ago. It came back on. I thought I dreamed it."
   text "Mira: You didn't dream it. That was us."
@@ -847,6 +902,7 @@ passed:
   setflag G6_M2
   hide self
 done:
+  uncast
   end
 
 script q6_stair
@@ -854,6 +910,8 @@ script q6_stair
   text "Sergeant: That's far enough, lieutenant."
   text "Sergeant Brannock. Thirty years in, grey to the eyebrows, the sergeant who taught every cadet on this station to tie a bowline and stand a watch, Tamsin among them."
   text "Brannock: I heard the corporal let you in. I heard the boy. I'm not the corporal and I'm not the boy. The Admiral left me an order and I've kept it."
+  cast tamsin
+  emote tamsin question 40
   text "Tamsin: Do you know what's in it, sergeant?"
   text "Brannock: No. That's the point of a sealed order."
   if G6_ORDERS -> proof
@@ -861,17 +919,21 @@ script q6_stair
   text "Brannock: You'll tell me what you like. You've had a month to work out a good story."
   ask "Push past him?"
   choice -> wait
+  uncast
   battle gale_m3
   text "The sergeant goes down on one knee, breathing hard, and stays there. He doesn't reach for his rifle."
   text "Brannock: Go on, then. Go and break the Admiral's lamp. I'll be here when he asks me why."
   goto passed
 wait:
+  cast tamsin
   text "Tamsin: ...Give me a minute, sergeant. There'll be something in this station with the Admiral's own hand on it. He never trusted anyone else to write an order."
+  uncast
   end
 proof:
   text "Tamsin puts the order in his hand. He reads it twice. He reads the signature three times."
   text "Brannock: The shard is to be lifted. The lamp is to stay dark. No explanation is to be given to the men."
   text "Brannock: ...Thirty years. He could have told me. I'd have held this rock dark for him if he'd only told me why."
+  cast tamsin
   text "Tamsin: He didn't tell me either, sergeant. I found out when I saw the sea go."
   text "He stands aside. He hands back the order, and then, after a moment, his keys."
   text "Brannock: The roof door sticks in the wet. Lift it as you push. And lieutenant, there's something up there. Nesting. We hear it at night. We don't go up."
@@ -884,6 +946,7 @@ passed:
 one:
   hide 2
 done:
+  uncast
   end
 
 # ---- the gallery, and the lamp room ----
@@ -892,10 +955,12 @@ script q6_gallery_init
   setflag G6_GALLERY
   fadein
   text "The gallery runs round the outside of the tower, a rail and a ledge and nothing else. The storm has arrived. Rain comes sideways off the Squall Banks, and every few breaths the whole sky goes white."
+  cast osk pell tamsin
   text "Osk: I'm a wolf. I'm built for weather. I still hate this."
   text "Pell: Lightning seeks the highest point. We are walking round the highest point, holding a great deal of iron."
   text "Tamsin: Then walk faster, Pell."
 done:
+  uncast
   end
 
 script q6_top_init

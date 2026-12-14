@@ -85,6 +85,48 @@ StParty:
  lda actor_ty
  sta st_t3
 +
+ lda st_t1
+ bne +
+ lda st_t0               ; slot 0: the member's last cast slot if that sprite is still up,
+ asl a
+ tax
+ lda cast_slot,x
+ beq ++
+ tax
+ lda actor_flags,x
+ and #AF_ACTIVE
+ beq ++
+ txa
+ lsr a
+ sta st_t1
+ bra +
+++
+ jsl StFreeSlotL         ; else the highest idle slot
+ txa
+ lsr a
+ sta st_t1
++
+ lda st_t0
+ asl a
+ tax
+ lda st_t1
+ asl a
+ sta cast_slot,x         ; script actor $E0+member finds it
+ lda st_t2
+ cmp #253
+ bne @placed
+ jsr StNear              ; near: the first free cell around the player
+ bcc @placed
+ lda actor_tx            ; boxed in: on her cell
+ sta st_t2
+ lda actor_ty
+ sta st_t3
+@placed:
+ lda st_t4
+ cmp #4
+ bcc +
+ jsr StFacePlayer        ; dir 4: face the player
++
  lda st_t2
  sta t0
  lda st_t3
@@ -105,8 +147,7 @@ StParty:
 ; ---------------------------------------------------------------------------
 StEmote:
  .ai16
- jsl ScrFetchL
- asl a
+ jsl ScrActorL
  sta st_t0               ; actor * 2
  jsl ScrFetchL
  sta st_t1               ; kind
@@ -250,11 +291,123 @@ StageDraw:
  plx
  rts
 
+; X = actor * 2 of the highest inactive slot (15 if every slot is busy).
+StFreeSlotL:
+ php
+ AI16
+ ldx #(NUM_ACTORS - 1) * 2
+-
+ lda actor_flags,x
+ and #AF_ACTIVE
+ beq +
+ dex
+ dex
+ bne -
+ ldx #(NUM_ACTORS - 1) * 2
++
+ plp
+ rtl
+
+; party ... near: st_t2/st_t3 = the first cell of NearCells (around the player) that is free.
+; Carry set if none is.
+StNear:
+ .ai16
+ ldx #0
+@try:
+ lda.l NearCells,x
+ cmp #$8080
+ beq @none
+ phx
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00              ; signed byte
++
+ clc
+ adc actor_tx
+ sta st_t2
+ sta t0
+ lda.l NearCells,x
+ xba
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ clc
+ adc actor_ty
+ sta st_t3
+ sta t1
+ lda st_t1
+ asl a
+ tax                     ; (the slot itself doesn't count)
+ jsl TileBlocked
+ plx
+ bcc @ok
+ inx
+ inx
+ bra @try
+@ok:
+ clc
+ rts
+@none:
+ sec
+ rts
+
+; behind and beside the player first, then further out (dx, dy as signed bytes)
+NearCells:
+ .db $FF, 0,  1, 0,  0, 1,  $FF, 1,  1, 1,  $FE, 0,  2, 0,  0, 2,  $FF, $FF,  1, $FF,  $FE, 1,  2, 1,  0, $FF
+ .dw $8080
+
+; st_t4 = the direction from (st_t2, st_t3) toward the player (0 down 1 up 2 left 3 right).
+StFacePlayer:
+ .ai16
+ lda actor_tx
+ sec
+ sbc st_t2
+ sta st_t5               ; dx
+ lda actor_ty
+ sec
+ sbc st_t3               ; dy
+ sta st_t6
+ ; the larger axis wins; ties go to the side (people stand side by side)
+ lda st_t5
+ bpl +
+ eor #$FFFF
+ inc a
++
+ sta st_t4
+ lda st_t6
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp st_t4
+ bcc @side
+ beq @side
+ lda st_t6
+ bmi +
+ stz st_t4               ; player below: down
+ rts
++
+ lda #1
+ sta st_t4
+ rts
+@side:
+ lda st_t5
+ bmi +
+ lda #3
+ sta st_t4
+ rts
++
+ lda #2
+ sta st_t4
+ rts
+
 ; ---------------------------------------------------------------------------
 StPose:
  .ai16
- jsl ScrFetchL
- asl a
+ jsl ScrActorL
  sta st_t0
  jsl ScrFetchL
  ldx st_t0
@@ -613,6 +766,10 @@ StageReset:
  php
  AI16
  stz st_sky
+ stz cast_slot
+ stz cast_slot+2
+ stz cast_slot+4
+ stz cast_slot+6
  stz st_lb_on
  stz bub_t
  stz bub_t+2

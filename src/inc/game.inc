@@ -177,6 +177,7 @@ st_sky_t:      .res 2
 st_sky_tm:     .res 2      ; saved tm / hdmaen / beam while the sky shows
 st_sky_hd:     .res 2
 st_sky_lb:     .res 2
+cast_slot:     .res 8      ; per party member: actor * 2 of its `cast` sprite (0 = none); script actor $E0+member
 dbg_script:    .res 2      ; test hook: FieldMain runs script n - 1 (tools/emu/stage_test.py); never set by the game
 stage_ram_end:
 .endv

@@ -59,6 +59,7 @@ script a6_tide_call
   text "Mira has slept since Gale Rock and still feels the lamp in her: slow hands on the rope, each step down to the shore an effort."
   text "Osk stops with one foot on the Gristle's runner and doesn't move. He's looking at the sand under the hull."
   text "It's dark. Wet. As they watch, a thread of water comes along a rut in the mud, bright as wire, and fills the print of Mira's boot."
+  cast osk pell tamsin
   text "Osk: That's not rain."
   text "Pell: Two towers lit. Two basins. Hob said the tide would come back a step for every tower..."
   text "Osk: A step. That's what a keeper calls it. A Varrin calls it a tide, and a tide comes in fast over flat ground. Faster than you can walk."
@@ -72,6 +73,7 @@ script a6_tide_call
   sfx puzzle
   text "Sail to the abbey before the tide reaches it. The water is filling the Sump behind you."
 out:
+  uncast
   ret
 
 # ===========================================================================
@@ -98,6 +100,7 @@ meet:
   text "Mother Sallow: The sea comes back to its own house. I told them it would. I told them it was only resting."
   text "Sister Wren: Mother, it isn't resting. It's coming in. The children are in the tents."
   text "Mother Sallow: Then take the children up. I'll sit with the fire. I've waited a long time to hear it."
+  cast osk
   text "Osk: With respect, Mother, I'm not leaving you here, and I can carry you, and I will."
   text "Sallow looks at him, and at the gate, and at the water coming through it. Then she gets up on her own, slowly, with her stick."
   text "Mother Sallow: Varrin. You always did think you could carry the sea about on your backs."
@@ -113,6 +116,7 @@ high:
   flood 13
   rise 9 2
 out:
+  uncast
   ret
 
 script a6_sallow
@@ -163,7 +167,9 @@ wait:
 
 script a6_ama_walk
   text "Novice Ama: My feet are wet. My feet haven't been wet since I was nine."
+  cast osk
   text "Osk: Mine have been wet since the day I was born. You get used to it."
+  uncast
   end
 
 # The caches: a sister's bundle, left where it fell. Lost if the water reaches it first.

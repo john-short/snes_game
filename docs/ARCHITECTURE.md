@@ -222,6 +222,8 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
   `StageDraw` (from ScriptFrame and FieldFrame, after OamClear, before DrawActors) above the actor with a 5-frame
   pop. Poses: frame = `PoseFrame[actor_gfx*8 + pose]` (long label; `$FF` = no pose), held by actor flag `AF_POSE`
   ($20) so walk/face code leaves it alone; `move`/`face` clear it.
+- **cast**: `party` with slot 0 / x 253 (StFreeSlotL, StNear, StFacePlayer); `cast_slot[member]` lets script
+  actor `$E0+member` find the sprite (ScrActor). StageReset clears it.
 - **pan**: `cam_lock` + `cam_cx/cam_cy` replace the player as CameraFollow's target; `pan player` eases back and
   unlocks.
 - **fadewhite / whitein / tint**: fixed-colour ADD on everything (`st_white`), and two full-screen tints

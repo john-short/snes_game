@@ -32,30 +32,50 @@ later:
 # the picket (triggers across the beach, row 20): an init script can't warp, this one ends at Brindle
 script b6_tern
   if IB_STOOD -> done
+  pan 16 16 2
+  cast osk pell tamsin
+  emote 10 excl 40
   text "Voice: That's far enough! Admiralty picket, Rime Shelf! Heave to and show your colours!"
+  move player up4
+  move tamsin up4
+  move osk up4
+  move pell up4
+  emote tamsin excl 50
   text "Tamsin stops dead on the sand."
   text "Tamsin: ...Wick?"
+  move 10 down2
   text "The man at the front is broad and grey-bearded, in a lieutenant's coat that doesn't fit him across the shoulders. He lowers his glass very slowly."
   text "Wick: Lieutenant Hale."
   text "Tamsin: Wick Aldous. You're wearing a lieutenant's coat."
   text "Wick: Acting captain of the Tern. They gave me her and the coat the week after they paid us off, and the old crew, the ones I could find. Orders are to hold the Shelf edge."
   text "Wick: Against a keeper's girl on a Varrin boat, the orders say. And you, ma'am. I said Hale's in a cell or drowned. Ness said she'd be the one steering."
+  emote 13 music 40
   text "Ness: I said she'd be the one arguing with whoever was steering."
+  emote osk dots 40
   text "Osk: She was."
+  move tamsin up
+  face tamsin up
   text "Tamsin: Stand aside, Wick. We're going up to the Rime Light."
   text "Wick: I can't do that, ma'am. You know I can't. You taught me I can't. It's in the book. You read it to us off the Shoals every Sunday."
   if KESTREL_LOG -> talk
   # ---- no crew list: they fight, and are stood down after ----
   text "Tamsin: Then I'm sorry, Wick."
+  emote 10 anger 40
   text "Wick: So am I, ma'am. Tern's company! Clear for action!"
+  uncast
   battle kestrel_crew
+  cast osk pell tamsin
+  pose 10 kneel
   text "The last of the Tern's hands goes down on one knee in the snow. Wick puts his cutlass point first into the sand, and leans on it, breathing hard."
   text "Wick: That's... that's the book, then. We held. We were beaten. That's an honest page, ma'am. I can write that one."
   text "Tamsin: Get up, Wick. All of you. Nobody's writing anything."
+  pose 10 none
   goto stood
 talk:
   # ---- the crew list (Ch5, the Kestrel's log): Tamsin talks them down ----
   text "Tamsin: Then I'll read you something else. Pell. The back of your notebook."
+  emote pell dots 40
+  wait 20
   text "Pell hands it over without a word. Tamsin turns to the last page, where he copied out six names in his smallest hand."
   text "Tamsin: Wick Aldous, bosun, of Gallow. Who carried me up the Fort stair the night I broke my ankle on it, and told the surgeon I'd fallen off a horse to spare my pride."
   text "Tamsin: Jenna Marr, of Veil. Who can splice a line in the dark with her eyes shut, and does, to show off."
@@ -66,51 +86,67 @@ talk:
   text "Tamsin: I wrote down where you lived, every one of you, on the day they paid you off. I wrote it in the log so I could find you again when this was done. It isn't done. But I found you."
   text "Tamsin: The Admiral capped the lamps. I fitted the guards on the wicks myself, I did, along this coast. And the keeper's girl is going up the last tower to take the last cap off, because it's Hannah's home and Mira's mother's lamp, and because it's right."
   text "Tamsin: That's not in the book, Wick. I've looked. I'm asking you anyway."
+  wait 40
   text "A long silence. The Tern's masthead lamp ticks in the cold."
   text "Hannah: ...My mother lived under that light all her life. She used to say you could read by it in your bed at the Shelf, the winter nights. She was sorry for the folk who couldn't."
   text "Hannah Rook unbuckles her cutlass and drops it in the snow."
+  move 14 left
   text "Hannah: I'm going home, Wick. You can put it in the book."
   text "Dace Fell, who never says a word, drops his too, and goes and stands next to Hannah."
+  move 15 right2
+  emote 10 sweat 50
   text "Wick: ...Ah, damn the book."
   text "Wick: Tern's company. Stand down. ...Welcome aboard, Lieutenant. Captain. Whatever you are now."
   text "Tamsin: Just Tamsin. For now."
+  cast osk pell tamsin
   setflag IB_TALKED
 stood:
   setflag IB_STOOD
   music camp
   text "A fire on the sand in the Tern's lee. Hannah Rook makes a stew out of the Tern's hold and Osk's pack, and nobody asks which is which."
   text "Wick: Something you'd better see, Lieu... Tamsin. We stopped a runner from the Meridian two nights ago. Her mate said the Meridian came off the mud bar on the new water. She's anchored across the Seabed Gate now, the deep hole south of Brindle, every gun run out."
+  emote player excl 40
   text "Mira: The Gate. Under Brindle."
   text "Osk: Under your house. All this time."
   text "Pell: The black pin on the fort's sea table. I thought it was the middle of the sea. It was the middle of ours."
   text "Wick: And this was in her bag. Sealed, in the Admiral's own hand. I didn't know whose it was to open."
   text "He holds out a letter. Tamsin takes it, and turns it over, and goes very still."
+  emote tamsin dots 60
   text "Tamsin: Miss Imogen Corvane. The Admiralty House, Gallow."
   text "Pell: The desk in his quarters. The letter he never sent. 'My dear Imogen'. You told me to leave it."
   text "Mira: It isn't ours, Tamsin."
   text "Tamsin: No. ...But he's out there across the Gate with every gun run out, and his daughter is going to get this letter or she isn't, and I'd like to know which kind of man I'm going to stop."
+  wait 30
   text "She breaks the seal."
   music tamsin
   text "Tamsin: 'My dear Imogen. I am writing this at the chart table with the stern lights out, so it will be a crooked letter, and you will laugh at it, and I would give a great deal to hear that.'"
   text "Tamsin: 'You will have heard what I did to the sea. I expect they are saying it in the streets. I expect some of them are saying it to you. I am sorry for that more than for anything else, and I am not sorry for the rest.'"
   text "Tamsin: 'When you were small I took you up to the roof of the Admiralty House on clear nights and taught you the Net. Seven stars, low, east of north. You could never find the seventh. Tonight there are four.'"
+  emote tamsin dots 60
+  wait 30
   text "Her voice catches on the number. She waits, and goes on."
   text "Tamsin: 'Something under the sea is eating the light, Imogen. It has been eating it since before I was born and it is getting hungrier. The lamps feed it, every one, the way a fire draws air. I put them out so the sky would last until you are old.'"
   text "Tamsin: 'A girl is lighting them again. A keeper's daughter; you would like her; she is about your age and has no manners at all. She thinks a sea is worth more than a sky. I cannot tell you she is wrong. I can only tell you I have done the sum the other way, and I am going to see it through.'"
   text "Tamsin: 'If I do not come home, ask Mrs. Pruett for the key to my desk. There is a chart in it with all the stars on it as they were the year you were born. Keep it. Show it to somebody. Do not let anyone tell you it was always like this.'"
   text "Tamsin: 'Your loving father. P.S. Practise the seventh star. It is still there. It is only faint.'"
   text "She folds it along its creases, very carefully, and puts it inside her coat."
+  wait 50
   text "Nobody says anything. The fire spits."
+  face osk up
   text "Osk: ...Four. At Gale Rock, through his telescope, there were six."
   text "Pell: Two since. The Mire, and the Lantern. He's counting us."
+  emote player anger 40
   text "Mira: I know he is. I watched the star go out myself. It doesn't make him right."
   text "Tamsin: It doesn't make him wrong, either. That's what I can't stand about him. That's what I could never stand."
   text "Tamsin: I'll give it to her myself. When this is done. Whatever this is when it's done."
+  move 14 down2
   text "Hannah: Keeper. The Rime Light's three days over the ice, and the ice is rotten at the edges. It bears a light boat at night, when it's coldest. Sail by night with your lantern mast lit, and keep the tower on your bow."
   text "Hannah: And keeper. Go home first. I've seen that look on Liss Tolle. Go home and sleep in your own bed, one night, before the Rime."
+  emote player question 50
   text "Mira: You knew my mother?"
   text "Hannah: Everybody on the Shelf knew your mother. I was the cook at her station, the last winter. Go home. Then come and find me, and I'll tell you about her on the way."
   fadeout
+  uncast
   text "The Tern's company stays on the Shelf edge, a picket that has stopped picketing. The Gristle runs south through the dark, all night, on a falling wind."
   text "Mira falls asleep at the tiller sometime after midnight, and Osk takes it without waking her."
   warp tolle_2f 3 6 right

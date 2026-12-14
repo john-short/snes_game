@@ -28,7 +28,9 @@ script c_init
   text "Mother Sallow: I told my sisters the sea was resting. That the lights had kept it chained, and now it was free."
   text "Mother Sallow: But the Abbess didn't go down there to free anything. She went down to keep something shut."
   text "Mira: She let the Admiralty store those caps in her crypt. Then she found out what they were for, and she tried to make it right."
+  cast osk
   text "Osk: And I rowed them here. Whatever comes of that, I'll see it through, Mira. To Veil, or wherever your father's gone."
+  emote player dots 40
   text "Mira: ...Thank you, Osk."
   text "Mother Sallow: Then go with the tide's blessing, whatever the tide is now. We will bury her with the bells."
   setflag CH3_END
@@ -36,9 +38,12 @@ script c_init
   text "Sister Wren: I'll walk you to the gate. Go with the tide, Mira."
   text "The Tidewives bind their cuts and fill their packs before they go."
   heal
+  uncast
   fadeout
+  uncast
   warp pilgrim_road 17 69 up
 done:
+  uncast
   end
 
 script c_arrive
@@ -47,10 +52,12 @@ script c_arrive
   text "The Sunken Abbey stands on its black rock above the drowned town. Below, the town's roofs lie bare on the mud for the first time in three hundred years."
   text "The abbey's own stones are crusted to the sills with barnacles. Every storm for three centuries has thrown the sea over these walls."
   text "In the precinct court, among the fallen stones, there are tents: patched sailcloth hung with kelp-green bunting, and a fire."
+  cast osk
   text "Osk: Tidewives. They've been telling every port the dry sea is a blessing."
   text "Mira: Sister Wren was one of them. She was kind to me, on Brindle."
   text "Osk: Kind people believe strange things. Keep your hand near your knife anyway."
 done:
+  uncast
   end
 
 script c_sallow
@@ -84,24 +91,31 @@ script c_wren
   setflag MET_WREN
   text "Sister Wren: Mira? Mira Tolle! Oh, child, you walked all this way?"
   text "Sister Wren: Mother Sallow called every Tidewife out here when the sea went. Some Varrin took us over the Mawline on their old stones, a coin each. Your Osk's cousins, I'd wager."
+  cast osk
   text "Osk: ...A coin each. My people will sell anything this month."
   text "Sister Wren: The sisters here say your father came up yesterday, so tired. He kept saying the abbey bells answer the Clock, the Clock under the sea."
   text "Sister Wren: The Abbess was the only one who didn't laugh. She kept the old bell music in her scriptorium, from before the town drowned."
   text "Sister Wren: I told you the sea had gone home to rest. I think now I was wrong. I think it was taken."
+  uncast
   end
 again:
   text "Sister Wren: The Abbess's rooms are off the cloister. The chapter house, and the scriptorium above it. If she left any word, it's there."
+  uncast
   end
 after:
   text "Sister Wren: She knew it would cost her, going down there. She went anyway. I hope I'm that brave, one day."
+  uncast
   end
 road:
   text "Sister Wren: The pilgrim road to Veil is clear, if you mean to go back. I'll walk you to the sea-gate."
   ask "Take the pilgrim road to Veil?"
   choice -> stay
+  uncast
   fadeout
+  uncast
   warp pilgrim_road 17 69 up
 stay:
+  uncast
   end
 
 script c_rest
@@ -151,10 +165,14 @@ script c_doors
   text "The great doors of the abbey, black oak gone hard as stone. A new iron chain is wound through the handles."
   text "The padlock is stamped with a fouled anchor."
   text "Mira: The same mark as the crates in the Halvard. And the cap on Father's lamp."
+  cast osk
+  emote osk dots 40
   text "Osk: ...Cloister gate's to the east."
+  uncast
   end
 again:
   text "Chained shut, with a fouled anchor on the lock."
+  uncast
   end
 
 script c_plaque
@@ -217,7 +235,9 @@ no:
 script ch_writ
   text "Pinned to the desk: a writ on heavy paper, with a red wax seal."
   text "\"By the Admiralty of the Lantern Sea: stores to be held under seal in the crypt of the Abbey of the Rock. Not to be opened. By order, Admiral Corvane.\""
+  cast osk
   text "Osk: Corvane. Our sad friend from Durrow's office."
+  uncast
   end
 
 # ===========================================================================
@@ -242,15 +262,20 @@ script sc_key
   text "As Mira reaches for it, the ink on every page in the room begins to run, and pools, and stands up."
   sfx rumble
   shake 20
+  cast osk
+  emote osk excl 40
   text "Osk: The monks! They're still copying!"
+  uncast
   battle scribes
   give ringers_key 1
   sfx keyitem
   text "Received the Ringer's Key."
   setflag RINGER_KEY
+  uncast
   end
 done:
   text "The nail where the belfry key hung is empty."
+  uncast
   end
 
 # ===========================================================================
@@ -265,23 +290,29 @@ script rf_novice
   text "Novice Ama: Don't! Oh. Oh, you're people. Real people."
   text "Novice Ama: I'm Ama. I'm the only one left. The Abbess told me to hide in the pantry and not come out till the bells rang right."
   text "Novice Ama: She took the keeper down to the crypt, and then the water came up the stairs and the singing started."
+  emote player question 40
   text "Mira: Can we ring the bells? Is there a way up to the belfry?"
   text "Novice Ama: The belfry's locked. The precentor kept the key in the scriptorium, above the chapter house. But the monks are up there. The drowned ones."
   text "Novice Ama: Here. Take these. I've eaten nothing but salt fish since the bells went wrong."
   give tonic 3
   sfx chest
   text "Received 3 Tonics."
+  cast osk
   text "Osk: Keep the ladle."
   text "Novice Ama: I wasn't going to give it to you."
+  uncast
   end
 again:
   text "Novice Ama: The scriptorium's up the stair in the chapter house. The key's on the precentor's desk. Be careful."
+  uncast
   end
 key:
   text "Novice Ama: You got the key! The hymn's in the scriptorium too, if you didn't read it. And don't ring the cracked one."
+  uncast
   end
 after:
   text "Novice Ama: Mother Sallow says I can walk with the Tidewives now. I don't know if I believe what they believe. But I'll walk."
+  uncast
   end
 
 # ===========================================================================
@@ -318,7 +349,10 @@ script n_missal
 script n_altar
   text "The altar lamp is gilt and beautiful.\pAn iron cap has snapped shut over its wick, out of a guard clamped to the burner."
   text "A red wax seal on the cap bears a fouled anchor. Nobody's hand is on it. It closed by itself."
+  cast osk
+  emote osk question 40
   text "Osk: They capped a lamp in a church on a rock in the sea. Who were they afraid would see it?"
+  uncast
   end
 
 script n_cryptstair
@@ -423,11 +457,14 @@ script b_mid
   sfx rumble
   shake 60
   text "For a moment nothing happens. Then, deep under the abbey, something gives way: a long sucking roar, like the sea drawing breath."
+  cast osk
   text "Osk: Hear that? Water, running out. The sluices are open."
+  emote player excl 40
   text "Mira: The crypt. Come on!"
   setflag CRYPT_DRAINED
   clrflag BELL1
   clrflag BELL2
+  uncast
   end
 wrong:
   sfx rumble
@@ -435,12 +472,16 @@ wrong:
   text "Somewhere below, the sluice gears grind and jam. The notes jar and die in a sour hum, and up in the rafters, something wakes at the noise."
   clrflag BELL1
   clrflag BELL2
+  uncast
   battle belfry_imps
+  uncast
   end
 no:
+  uncast
   end
 done:
   text "The middle bell hums faintly, long after anyone touched her."
+  uncast
   end
 
 script b_cracked
@@ -485,14 +526,17 @@ script k_snuffers
   text "Racks and racks of iron caps, each sized for a lamp wick, each with a red wax seal: the fouled anchor of the Admiralty."
   text "Mira: There must be a thousand of them. Enough for every light in the Lantern Sea."
   text "Osk is very still."
+  cast osk
   text "Osk: ...I've seen these crates before. A month back, Admiralty men paid Varrin crews to row sealed cargo out to this rock by night. No lanterns. No questions."
   text "Osk: I pulled an oar on one of those boats. I thought it was powder, or a tax dodge. I never looked inside."
   text "Mira: You didn't know."
   text "Osk: I didn't ask. That's not the same thing."
   text "Osk: My elders took that coin. And then they packed up the boats and went inland. I want to know what else they took."
+  uncast
   end
 again:
   text "Iron snuffers by the hundred, sealed with the fouled anchor."
+  uncast
   end
 
 # ===========================================================================
@@ -525,13 +569,17 @@ script k_wraith
   shake 30
   text "Cold rolls out of the bell's mouth like fog. Something rises from it: robes of drowned cloth, a face of nothing, and the bell's own bronze worn over it like a hood."
   text "Abbess Ilse: The ringers. When the altar lamp was capped, their grief came loose. All of it, all at once."
+  cast osk
+  emote osk excl 40
   text "Osk: It's coming!"
   music none
+  uncast
   battle bellwraith
   setflag WRAITH_DEAD
   music crypt
   text "The Bellwraith tolls one last time, a clean, true note, and comes apart like mist in the sun."
 done:
+  uncast
   end
 
 script k_abbess
@@ -586,6 +634,8 @@ script k_crypt
   sfx rumble
   drain 34 2
   flood off
+  cast osk
   text "Osk: A day under black water, and that smell is still tar and lead. Whatever's stored down here, somebody sealed it to keep."
 done:
+  uncast
   end

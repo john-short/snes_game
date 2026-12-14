@@ -115,6 +115,11 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
     near it free of other BG1 art (put ground detail in BG2 cells); columns on screen are redrawn after. The map still
     holds the picture: `copytile` ground over it next, and again in the map's init on later visits (Gallow g_init).
   - endings: `gameover`, `ending`
+  - `cast osk pell ...` / `uncast`: put those party members beside Mira (first free cell around her, facing her, in
+    the highest idle actor slot; nobody who isn't in the party), and hide them again. After a cast, `osk`, `pell` and
+    `tamsin` are actor names for any actor operand (`move osk up`, `emote pell question`): script actor `$E0+member`,
+    resolved at run time through `cast_slot` (an uncast member resolves to an idle slot, so the op touches nobody).
+    A `party` op records the member's slot the same way. Hide them before a `battle` and cast again after it.
   - staging (one `stage` opcode, field/stage.asm; ARCHITECTURE.md "Cutscene staging"):
     `party MEMBER SLOT X Y DIR` / `party MEMBER SLOT here DIR` (a party member's sprite, only if they're in the party),
     `emote ACTOR excl|question|dots|sweat|anger|music|heart|zzz [FRAMES=60]`,

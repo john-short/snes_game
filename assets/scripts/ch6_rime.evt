@@ -21,6 +21,8 @@ script r6_isle_init
   text "The tower stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
   text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
   text "Mira stops on the landing with the snow over her boots and doesn't say anything at all."
+  cast osk pell tamsin
+  emote osk dots 40
   text "Osk: ...This was hers."
   text "Mira: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."
   text "Pell: The almanacs say it was the brightest on the sea. Folk on the Shelf read by it in bed."
@@ -28,6 +30,7 @@ script r6_isle_init
   text "Mira: Then I'll ask you to read it to me, after."
   text "Mira: Come on. It's colder standing still."
 done:
+  uncast
   end
 
 script r6_house
@@ -110,10 +113,13 @@ script r6_thaw
   shake 16
   text "Between the two fires, the ice wall over the stair groans, cracks from top to bottom with a sound like a gun, and slumps down into slush and a spreading black puddle."
   call tw_rime_1_thaw
+  cast tamsin
   text "Tamsin: Stair's clear."
+  uncast
   ret
 one:
   text "The ice by the stair glistens, but it doesn't give. One fire isn't enough."
+  uncast
   ret
 
 script r6_icewall
@@ -159,36 +165,52 @@ script r6_log
   text "She stops."
   text "Mira: Father said the ice. He always said she went out on the ice."
   text "The rest of the page is empty."
+  cast pell
   text "Pell: Mira..."
   text "Mira: That's the night. That's the last night. It's all right. I'm all right. I just... I don't want to read the next page down here."
+  uncast
   end
 again:
   text "Liss Tolle's log. Mira doesn't open it again. Not here."
+  uncast
   end
 
 script r6_seal
   if R6_SEAL -> done
   setflag R6_SEAL
   text "The stair to the lamp room is gone behind a curtain of ice: icicles as thick as masts, fused into one blue wall from the ceiling to the steps."
+  cast osk pell tamsin
+  emote osk sweat 40
   text "Osk sets his shoulder to it. It doesn't so much as creak."
+  emote pell question 40
   text "Pell: Another brazier? There's no brazier. Why is there no..."
   text "Mira: Because the keeper doesn't need one."
+  face player up
+  pose player armsup
   text "She takes the Tower Lens out of her coat and holds it up, and the brass ring warms in her hand, and the little lantern pin at her collar warms with it."
   text "Where the lens's light falls, the ice goes clear, then soft, then isn't there: a hole the shape of a lamp flame, as wide as a girl's shoulders."
   call tw_rime_2_open
+  pose player none
+  move player up
+  face player down
+  emote osk excl 40
   text "Mira steps through. Behind her, Osk steps after her, and the ice closes on his boot like a hand. He wrenches it free with a yell."
   text "Osk: It's freezing shut! Mira, it's closing behind you!"
+  emote tamsin dots 50
   text "Tamsin: It's letting the keeper through. Nobody else. Of course it is. It's her mother's tower."
   text "Pell: Then we'll find another way up. The gallery, a rope..."
+  emote pell sweat 40
   text "Mira: There isn't, Pell."
   text "Mira: It's all right. Father said it. Every keeper climbs the last stair on her own. I just didn't think he meant it."
   text "Osk: ...Take this. You'll need it more than me."
+  wait 20
   text "Osk pushes a tonic through the gap before the ice closes over it. Then the gap is gone, and there's only blue ice, and three dark shapes on the other side of it."
   give tonic
   leave osk
   leave pell
   leave tamsin
   text "Tamsin: We'll be right here, keeper! Right here!"
+  face player up
   text "Mira goes up alone."
   calm
 done:
