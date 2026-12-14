@@ -4,7 +4,7 @@
 Outputs (in build/audio/):
   spc_image.bin   bytes to upload to ARAM $0400 (driver padded to DIR_ADDR, then
                   tables and samples). Over 32 KB it continues in the next ROM bank.
-  song_<name>.bin compiled songs (relocated to their slot: A $C800 field, B $D000 battle)
+  song_<name>.bin compiled songs (relocated to their slot: A $D000 field, B $D800 battle)
   audio.inc       65816 constants (SONG_*, SFX_*) and data includes
 """
 
@@ -26,7 +26,7 @@ DIR_ADDR = 0x1400
 INST_TABLE = 0x1500
 SFX_TABLE = 0x1680
 SAMPLE_BASE = 0x1800
-SAMPLE_LIMIT = 0xC800      # song slot A starts here
+SAMPLE_LIMIT = 0xD000      # song slot A starts here
 
 
 def sfx_demo_song(text, names, outdir):
@@ -94,6 +94,22 @@ def vibrato_song(insts, outdir):
     return '#title Vibrato\n#tempo 120\n#slot battle\n#ch 1\n' + '\n'.join(lines) + '\n'
 
 
+SUSTAINED = ['flute', 'reed', 'horn', 'brass', 'fiddle', 'strings', 'cello', 'choir']   # wind, bowed, voice
+SUS_NOTES = ['o4 c', 'o4 a', 'o5 e']
+
+
+def sustain_song(insts, outdir):
+    """Every wind, bowed and voice instrument holds C4, A4 and E5 for two seconds
+    with no V: sustain.py measures the attack time and any tremolo or pitch wobble
+    the recording and its loop add by themselves (the flute's 66 ms loop warbled
+    at 15 Hz: "a drunk violin")."""
+    import json
+    names = [i.name for i in insts if i.name in SUSTAINED]
+    lines = [f'@{n} q8 v100 l4 ' + ' '.join(f'{t}1 ^1 r4' for t in SUS_NOTES) for n in names]
+    json.dump({'tempo_bpm': 120, 'notes': SUS_NOTES, 'names': names}, open(os.path.join(outdir, 'sustain.json'), 'w'))
+    return '#title Sustain\n#tempo 120\n#slot battle\n#ch 1\n' + '\n'.join(lines) + '\n'
+
+
 def build(root, outdir):
     os.makedirs(outdir, exist_ok=True)
     insts = synth.instruments()
@@ -155,20 +171,23 @@ def build(root, outdir):
     audition = audition_song(insts, outdir)
     tuning = tuning_song(insts, outdir)
     vibrato = vibrato_song(insts, outdir)
-    for path in paths + ([None] if demo else []) + ['__audition', '__tuning', '__vibrato']:
+    sustain = sustain_song(insts, outdir)
+    for path in paths + ([None] if demo else []) + ['__audition', '__tuning', '__vibrato', '__sustain']:
         if path == '__audition':
             name, text = 'audition', audition
         elif path == '__tuning':
             name, text = 'tuning', tuning
         elif path == '__vibrato':
             name, text = 'vibrato', vibrato
+        elif path == '__sustain':
+            name, text = 'sustain', sustain
         elif path is None:
             name, text = 'sfxdemo', demo
         else:
             name = os.path.splitext(os.path.basename(path))[0]
             text = open(path).read()
         binary, meta = mml.compile_song(text, names, None, name,
-                                         natives=None if name in ('audition', 'tuning', 'vibrato') else [i.native for i in insts])
+                                         natives=None if name in ('audition', 'tuning', 'vibrato', 'sustain') else [i.native for i in insts])
         open(os.path.join(outdir, f'song_{name}.bin'), 'wb').write(binary)
         songs.append((name, len(binary), meta['slot']))
 

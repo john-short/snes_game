@@ -11,7 +11,9 @@ the title screen says "Instruments: VSCO 2 CE (CC0)" (src/menu/title.asm, DESIGN
 | piano.wav | `Keys/Upright Piano/Player_dyn2_rr1_028.wav` | 1.6 s |
 | strings.wav | `Strings/Violin Section/susVib/VlnEns_susVib_F#3_v2.wav` | 1.6 s |
 | cello.wav | `Strings/Cello Section/susvib/susvib_D2_v3_1.wav` | 1.6 s |
-| flute.wav | `Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav` | 1.6 s |
+| flute_lo.wav | `Woodwinds/Flute/susNV/LDFlute_susNV_C4_v1_1.wav` | 1.6 s |
+| flute.wav | `Woodwinds/Flute/susNV/LDFlute_susNV_A4_v1_1.wav` | 1.6 s |
+| flute_hi.wav | `Woodwinds/Flute/susNV/LDFlute_susNV_E5_v1_1.wav` | 1.6 s |
 | reed.wav | `Woodwinds/Oboe/Vib/Oboe_Vib_F4_v3_Main.wav` | 1.6 s |
 | horn.wav | `Brass/F Horn/sus/MOHorn_sus_C3_v3_1.wav` | 1.6 s |
 | brass.wav | `Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav` | 1.6 s |
