@@ -59,67 +59,63 @@ legend:
   l pillar_0_1
   m pages
   n tomb_0_0
-  o tomb_0_1
-  p fall_e_0_0
-  q fall_e_1_0
-  r fall_e_2_0
-  s fall_e_3_0
-  t fall_e_0_1
-  u fall_e_1_1
-  v fall_e_2_1
-  w fall_e_3_1
-  x puddle
-  y fall_e_0_2
-  z fall_e_1_2
-  A fall_e_2_2
-  B fall_e_3_2
-  C window_g2
-  D fall_e_0_3
-  E fall_e_1_3
-  F fall_e_2_3
-  G fall_e_3_3
-  H window_g
-  I pew_broken
-  J fall_e_0_4
-  K fall_e_1_4
-  L fall_e_2_4
-  M fall_e_3_4
-  N fall_e_0_5
-  O fall_e_1_5
-  P fall_e_2_5
-  Q fall_e_3_5
-  R urn
-  S font
-  T pew_heap_0_0
-  U pew_heap_1_0
-  V pew_heap_2_0
-  W pew_heap_3_0
-  X pew_heap_0_1
-  Y pew_heap_1_1
-  Z pew_heap_2_1
-  ¡ pew_heap_3_1
-  ¢ bones
-  £ pew_heap_0_2
-  ¤ pew_heap_1_2
-  ¥ pew_heap_2_2
-  ¦ pew_heap_3_2
-  § stairs_up
-  ¨ stairs_dn
-  © stairs_flood
-  ª rubble
-  « drift_b_0_0
-  ¬ drift_b_1_0
-  ® drift_b_2_0
-  ¯ drift_b_0_1
-  ° drift_b_1_1
-  ± drift_b_2_1
-  ² drift_b_0_2
-  ³ drift_b_1_2
-  ´ drift_b_2_2
-  µ drift_b_0_3
-  ¶ drift_b_1_3
-  · drift_b_2_3
-  ¸ kelp
+  o drift_c_0_0
+  p drift_c_1_0
+  q drift_c_2_0
+  r drift_c_3_0
+  s tomb_0_1
+  t drift_c_0_1
+  u drift_c_1_1
+  v drift_c_2_1
+  w drift_c_3_1
+  x fall_e_0_0
+  y fall_e_1_0
+  z fall_e_2_0
+  A fall_e_3_0
+  B fall_e_0_1
+  C fall_e_1_1
+  D fall_e_2_1
+  E fall_e_3_1
+  F puddle
+  G fall_e_0_2
+  H fall_e_1_2
+  I fall_e_2_2
+  J fall_e_3_2
+  K window_g2
+  L fall_e_0_3
+  M fall_e_1_3
+  N fall_e_2_3
+  O fall_e_3_3
+  P window_g
+  Q pew_broken
+  R fall_e_0_4
+  S fall_e_1_4
+  T fall_e_2_4
+  U fall_e_3_4
+  V fall_e_0_5
+  W fall_e_1_5
+  X fall_e_2_5
+  Y fall_e_3_5
+  Z urn
+  ¡ font
+  ¢ pew_heap_0_0
+  £ pew_heap_1_0
+  ¤ pew_heap_2_0
+  ¥ pew_heap_3_0
+  ¦ pew_heap_0_1
+  § pew_heap_1_1
+  ¨ pew_heap_2_1
+  © pew_heap_3_1
+  ª bones
+  « pew_heap_0_2
+  ¬ pew_heap_1_2
+  ® pew_heap_2_2
+  ¯ pew_heap_3_2
+  ° stairs_up
+  ± stairs_dn
+  ² stairs_flood
+  ³ rubble
+  ´ kelp
 map:
   ..............................
   ..............................
@@ -137,29 +133,29 @@ map:
   ...e.f@@g&hijc]{&cc&$g$@&.e...
   ...k.c@$l&@&&@]{&hijcl@m@.k...
   ..&&@@@&&@@&cd]{@&&&&&&$&&@@..
-  ..&n&&&@@&hij&]{@$$c&@$@@@n@..
-  ..&o$@&&&&@&&&]{&hij@&&@&&o@..
-  ..@&$&&@g@&&@@]{&&&&c&pqrs&@..
-  .....&&@l&hij@]{dc&@&&tuvw....
-  .....@x&$&@&&@]{<>()[&yzAB....
-  ...C.&&c@&@c&&]{}0123&DEFGC...
-  ...H.&@$&$hIj@]{6789a&JKLMH...
-  ..@c&c&&g&&@@$]{@hij&gNOPQc$..
-  ..&Rc&@&l&&&&d]{&&@@&lc&@$S@..
-  ..@@&@&@@TUVW&]{&@@c&@&&$@@@..
-  ..@&^&&&&XYZ¡@]{@hij@@&c&¢@@..
-  .....@@&c£¤¥¦@]{&@@&&$x@&.....
+  ..&nopqr@&hij&]{@$$copqr@@n@..
+  ..&stuvw&&@&&&]{&hijtuvw&&s@..
+  ..@&$&&@g@&&@@]{&&&&c&xyzA&@..
+  .....&&@l&hij@]{dc&@&&BCDE....
+  .....@F&$&@&&@]{&@@&c&GHIJ....
+  ...K.&&c@&@c&&]{&&@&&&LMNOK...
+  ...P.&@$&$hQj@]{@&@$&&RSTUP...
+  ..@c&c&&g&&@@$]{@hij&gVWXYc$..
+  ..&Zc&@&l&&&&d]{&&@@&lc&@$¡@..
+  ..@@&@&@@¢£¤¥&]{&@@c&@&&$@@@..
+  ..@&^&&&&¦§¨©@]{@hij@@&c&ª@@..
+  .....@@&c«¬®¯@]{&@@&&$F@&.....
   .....&$&g&c$$&]{&@&c&g@&$.....
-  .....&&cl@@&@&]{&hIj&l@@c.....
-  .&§&¨@&@&&&&&&]{&&&@$&@&@@©©c.
-  .&&&ªc&@&&hij&]{&&&&@&&@@&@&&.
-  .@c&&&&&«¬®$&@]{@hij&&&&&&&c@.
-  .@&@@&@&¯°±$@@]{&c&&&&ªc$&@&R.
-  .....&¢&²³´@&&]{@@$&@&c&&.....
-  .....@&&µ¶·&&&]{&&&&&&&&f.....
-  .........&¸&@$&&@&&&&.........
-  .........R@@&@&&&$&&R.........
-  .........@&$c@@&c@&&c.........
+  .....&&cl@@&@&]{&hQj&l@@c.....
+  .&°&±@&@&&&&&&]{&&&@$&@&@@²²c.
+  .&&&³c&@&&hij&]{&&&&@&&@@&@&&.
+  .@c&&&&&&&&$&@]{@hij&&&&&&&c@.
+  .@&@@&@&$$@$@@]{&c&&&&³c$&@&Z.
+  .....&ª&$c&@&&]{@@$&@&c&&.....
+  .....@&&&@&&&&]{&&&&&&&&f.....
+  .........&´&<>()[&&&&.........
+  .........Z@@}0123$&&Z.........
+  .........@&$6789a@&&c.........
   ..............@$&.............
 npcs:
   11 36 lantern down still a_shrine

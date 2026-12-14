@@ -662,7 +662,7 @@ def plaque_face(seed):
 
 # per-map tile streaming by tileset: the court and cloister ('abbey') and the
 # rooms inside ('abbey_in') get their own set, each dropping the other's props
-OUT_ONLY = {'ashlar', 'col_down', 'fall_s', 'ashlar_arc', 'brazier', 'column', 'driftwood', 'eave', 'fire', 'garden_bed', 'net', 'rack',
+OUT_ONLY = {'garth', 'ashlar', 'col_down', 'fall_s', 'ashlar_arc', 'brazier', 'column', 'driftwood', 'eave', 'fire', 'garden_bed', 'net', 'rack',
             'roof', 'roof2', 'skiff', 'spire', 'tent', 'totem'}
 IN_ONLY = {'boards_hole', 'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
            'boards', 'boards2', 'books', 'candles', 'candles_out', 'cauldron', 'desk', 'desk_tip', 'stool', 'stool_tip', 'table_tip', 'glow', 'hearth', 'hearth2',
@@ -681,6 +681,11 @@ LIT_ONLY = {'altar', 'beam', 'bell_cracked', 'bell_great', 'bell_mid', 'bell_sma
             'window_g', 'window_g2', 'stairs_flood'}
 
 
+# the court ('abbey') and the cloister ('abbey_cl') split (art-r9: room for the garth and drift variants)
+COURT_ONLY = {'ashlar', 'ashlar_arc', 'brazier', 'column', 'driftwood', 'eave', 'fall_s', 'fire', 'gdoor', 'gdoor2', 'net',
+              'rack', 'roof', 'roof2', 'skiff', 'spire', 'tent', 'totem', 'garden_bed'}
+CL_ONLY = {'garth', 'col_down', 'tomb', 'font'}
+
 # the upper floors (scriptorium, belfry: 'abbey_up', plank floors) split from the
 # paved rooms below so both have room for alternate paving stones (art-r9)
 UP_ONLY = {'boards_hole', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards',
@@ -689,12 +694,12 @@ LOW_ONLY = {'altar', 'cauldron', 'fall_e', 'font', 'glow', 'hearth', 'hearth2', 
             'pew_r', 'rose', 'rose2', 'runner_l', 'runner_r', 'stairs_flood', 'table', 'table_bowls', 'table_l',
             'table_r', 'table_tip'}
 # tilesets whose paving has an alternate 128x96 block (same edge stones, new interior)
-ALT_BLOCK = {'abbey', 'abbey_in', 'abbey_dk'}
+ALT_BLOCK = {'abbey', 'abbey_cl', 'abbey_in', 'abbey_dk'}
 
 
 def build_abbey(outdir=None, name='abbey'):
     ts = Tileset(name)
-    skip = {'abbey': IN_ONLY | DK_ONLY, 'abbey_in': OUT_ONLY | DK_ONLY | UP_ONLY,
+    skip = {'abbey': IN_ONLY | DK_ONLY | CL_ONLY, 'abbey_cl': IN_ONLY | DK_ONLY | COURT_ONLY, 'abbey_in': OUT_ONLY | DK_ONLY | UP_ONLY | {'drift_d'},
             'abbey_dk': OUT_ONLY | LIT_ONLY, 'abbey_up': OUT_ONLY | DK_ONLY | LOW_ONLY}[name]
 
     def skipped(nm):
@@ -757,8 +762,13 @@ def build_abbey(outdir=None, name='abbey'):
     for nm, (cw, ch, lobes, sd, tex, edge, at) in {
             'drift_a': (5, 3, [(2.5, 1.5, 2.3, 1.1), (1.4, 1.9, 1.2, 0.8), (3.8, 1.2, 1.0, 0.7)], 41, silt, None, '.'),
             'drift_b': (3, 4, [(1.5, 2.0, 1.2, 1.8), (1.9, 3.0, 0.9, 0.8)], 43, silt, None, '.'),
+            'drift_c': (4, 2, [(1.6, 1.1, 1.5, 0.6), (2.9, 0.9, 1.0, 0.5)], 49, silt, None, '.'),   # a long low tongue
+            'drift_d': (2, 2, [(1.0, 1.0, 0.9, 0.8)], 53, silt, None, '.'),                         # a small heap
             'garden_bed': (8, 5, [(4.0, 2.5, 3.6, 2.1), (2.2, 3.0, 1.8, 1.4), (6.0, 2.0, 1.6, 1.4)], 47, grass,
-                           F_OUT, 'e')}.items():
+                           F_OUT, 'e'),
+            # the cloister garth: a squarish lawn gone ragged at the corners, not the court's blob (art-r9)
+            'garth': (6, 6, [(3.0, 3.0, 2.6, 2.6), (1.4, 1.5, 1.2, 1.1), (4.7, 1.4, 1.1, 1.0), (1.3, 4.6, 1.0, 1.1),
+                             (4.6, 4.7, 1.2, 1.1)], 59, grass, F_OUT, 'e')}.items():
         cv, mask = S.patch_stamp(cw, ch, lobes, sd, tex, FB, soft=3.0 if tex is silt else 1.5, edge=edge)
         if tex is silt:
             drift_form(cv, mask, sd)

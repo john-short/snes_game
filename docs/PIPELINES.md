@@ -223,6 +223,6 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
 - Pattern `alts` (name -> alternate cell): an alternate fill of the block. ts_abbey's flag128_tex(alt=True) keeps
   every stone that touches the block's edge and re-lays the interior, so main and alternate blocks join seamlessly
   in any mix; mapc picks the alternate per block (hash of block x, y). Costs only the cells that differ.
-- Abbey tilesets: `abbey` (court, cloister), `abbey_in` (chapter, refectory, nave), `abbey_up` (scriptorium,
+- Abbey tilesets: `abbey` (court), `abbey_cl` (cloister; COURT_ONLY / CL_ONLY skip sets), `abbey_in` (chapter, refectory, nave), `abbey_up` (scriptorium,
   belfry), `abbey_dk` (crypt, ossuary, vault); skip sets OUT_ONLY / IN_ONLY / UP_ONLY / LOW_ONLY / DK_ONLY /
   LIT_ONLY in ts_abbey.py decide which props each one builds.

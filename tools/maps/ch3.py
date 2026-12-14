@@ -62,7 +62,9 @@ def place(m, nm, x, y):
 
 def drifts(m, rnd, n, gap=10):
     """n painted silt drifts wherever the floor is wide enough, spread apart."""
-    spots = [(nm, x, y) for y in range(0, m.h, 4) for x in range(0, m.w, 4) for nm in ('drift_a', 'drift_b')]
+    have = tileset_data(m.tileset)['pictures']
+    kinds = [nm for nm in ('drift_a', 'drift_b', 'drift_c', 'drift_d') if nm in have]
+    spots = [(nm, x, y) for y in range(0, m.h, 4) for x in range(0, m.w, 4) for nm in kinds]
     rnd.shuffle(spots)
     done = []
     for (nm, x, y) in spots:
@@ -128,9 +130,9 @@ def court():
     m.sign(4, 11, 'c_plaque')
     # the Tidewife camp, round its fire, pitched where the ground is driest
     pic(m, 'tent', 4, 28)
-    pic(m, 'tent', 11, 31)
+    pic(m, 'tent', 11, 31, flip=True)
     pic(m, 'tent', 24, 29)
-    pic(m, 'tent', 32, 24)
+    pic(m, 'tent', 32, 24, flip=True)
     m.set(20, 27, 'fire')
     pic(m, 'skiff', 13, 34)                            # the boat they rowed out in, before
     for (x, y, t) in ((17, 27, 'driftwood'), (23, 28, 'driftwood'), (17, 24, 'totem'), (23, 24, 'totem'),
@@ -172,13 +174,13 @@ CLOISTER_REFECTORY = (27, 4)   # the arch to the refectory (north walk, east)
 
 def cloister():
     rnd = random.Random(32)
-    m = Map('abbey_cloister', 'abbey', 34, 30, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall',
+    m = Map('abbey_cloister', 'abbey_cl', 34, 30, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall',
             title='The Cloister')
     m.rect(3, 5, 28, 22, 'flag')
     m.rect(15, 27, 3, 3, 'flag')                       # the way out to the court
     floor(m, 5)
     # the garth: paving gone over to a ragged bed of dead sea-grass and a drift
-    place(m, 'garden_bed', 16, 16)
+    place(m, 'garth', 16, 16)
     place(m, 'drift_a', 12, 12)
     for x in (8, 12, 16, 20, 25):                      # the arcade round the garth
         if x != 16:
@@ -481,8 +483,8 @@ def crypt():
     for (x, y) in ((11, 28), (30, 26), (6, 13), (21, 9)):
         m.set(x, y, 'kelp')
     # tombs and bone shelves
-    for x in (10, 12, 14):
-        pic(m, 'tomb', x, 15)
+    for (x, y) in ((10, 15), (13, 17), (15, 14)):     # the old tombs, shifted when the sea came in
+        pic(m, 'tomb', x, y)
     for (x, y, t) in ((9, 18, 'skulls'), (16, 18, 'skulls'), (16, 14, 'urn'), (9, 14, 'bones'),
                       (20, 14, 'snuffers'), (21, 14, 'snuffers'), (23, 14, 'snuffers'), (24, 14, 'crate'),
                       (25, 14, 'crate'), (28, 17, 'crate'), (20, 17, 'snuffers'), (22, 18, 'snuffers'),
