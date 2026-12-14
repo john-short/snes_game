@@ -133,7 +133,8 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    mullions over a marble plinth), `reedbound` (ts_tower_mire: lashed reed bundles over a drowned stone foot),
    `icewall` (ts_tower_rime: snow cap, icicles, glazed ashlar, rime feathers), `seapane` (ts_tower_gate: ashlar piers
    with verdigris-barred sea-glass panes, Ch7 stair/causeway/sluice) and `tiderock` (ts_tower_gate: wet rock ledges
-   lit from above, a pale old tide line, weed; gull_4). Gate rooms take Mire `drowned=[...]` too. A wall strip may use only the
+   lit from above, a pale old tide line, weed; gull_4). Gate rooms take Mire `drowned=[...]` too. Gate wall feature `clock_gate`
+   (48 px arch, wall palette); Meridian pieces `wheel`, hatch (`grating`), `fire` (campfire, palette 5), `bedroll` (palette 6). A wall strip may use only the
    wall palette (2): a rope or glass colour from another palette splits the 8x8 tiles. Floors `emberflags`
    (basalt with ember joints: zone it round lava), `rimeflags` and `glaze` (Rime), feature `ember_window`
    (a forge-lit arched window), Mire `drowned=[(x, y)]` (a drowned column, ground palette only). Smooth

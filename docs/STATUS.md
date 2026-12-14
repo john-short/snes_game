@@ -341,13 +341,17 @@ What changed and why: docs/ECONOMY.md.
   `cave`, dS +0.19, early-art thread); abbey_crypt measured S 0.90 green in a hask-boot warp (flood state wrong; recheck
   from a real Ch3 save); fort_cells_2/fort_kennels can't be warp-captured (an entry scene plays). Borderline 0.11-0.13:
   ossuary, scriptorium, brindle, fort_signal, shoals, clock_escapement.
-- Meridian (Ch7 M2 art pass): `meridian` battle backdrop (bdscenes_ch7.meridian: oak deck strakes, a listing
-  bulwark with guns run out, mainmast and shrouds, the Gate's sea-glass hall behind, caustics, warm lamp glow from
-  upper left) for groups `meridian` (gun deck) and `meridian_quiet` (gate_meridian_top: the battery, Corvane's duel);
-  in game L 0.30/S 0.52 vs field 0.27/0.60. Moon windows off the Meridian rooms and slits off gate_mouth. A painted
-  hull side under the south rail was tried and dropped (gate_ship goes 987 -> 1139 tiles; stepped, it read as stairs):
-  the deck redraw is the main build's. Still open: battery showcase #10 (engine), a stern-battery backdrop (no backdrop
-  bank left: the next scene needs a bank from the main build).
+- Meridian (Ch7 M2 art pass, review milestones/ch7-m2-art-r1): `meridian` battle backdrop (bdscenes_ch7.meridian:
+  oak deck strakes, a listing bulwark with guns run out, mainmast and shrouds, the Gate's sea-glass hall behind,
+  caustics, warm lamp glow upper left) for group `meridian`; `meridian_qd` (quarter=True: the great lamp in its
+  brass cage above the wheel, strong warm glow) for `meridian_quiet` = gate_meridian_top (battery, Corvane's duel).
+  Field: gate_ship wood to the style guide's warm-wood ramp (sat ~0.35), `deck_tex` (4 px strakes, darker-wood seams,
+  no ink nail dots), a hatch coaming for the round grate, the wheel by the lamp (flat pieces: walk grid unchanged),
+  no moon windows. gate_mouth: `campfire_piece` (palette 5, flames cycle), three bedrolls, `clock_gate` wall
+  feature (48 px Clockwright arch with a geared keystone and the Gate's green light) for the way into the Deep Clock.
+  A painted hull side under the south rail was tried and dropped (gate_ship 987 -> 1139 tiles; stepped, it read as
+  stairs). Still open from the review: hull shape with bow/stern (needs room in the map), the HDMA list, a lamp glow
+  pool in the field (colour math), battery showcase #10 (engine), the camp's warm glow on actors.
 
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
