@@ -384,27 +384,38 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Chapter 6: Interlude B and the Rime Light (first pass, built Dec 14)
 - **Interlude B** (assets/scripts/ch6_interlude_b.evt, prefix `b6_`, ~2,300 words). Any boarding once `MIRE_LIT` and
   `VEIL_LIT` both burn sets `IB_READY` (the generated `w6_sail_*` scripts, m7world.check_docks), which opens dock
-  `shelf` (world 424,214) to `shelf_edge` (first pass: the Shoals tileset at night, the ice cliff drawn as isle rock).
+  `shelf` (world 424,214) to `shelf_edge` (painted whole in ts_tower_rime, tileset `rime_shelf`: the ice cliff of the shelf, the *Tern* on
+  her runners, the picket's tents and fire).
   Beach triggers run `b6_tern`, because a warp in a map's init script never fires: the *Tern*'s picket under Wick Aldous,
   talked down by name with the Kestrel's crew list (`KESTREL_LOG` -> `IB_TALKED`) or fought (`kestrel_crew`: two
   Kestrel Hands L38 + the Bosun L39); the Meridian is anchored across the Seabed Gate; Tamsin reads Corvane's letter
   to Imogen aloud; Hannah Rook gives the way over the ice. Then the Brindle morning (`b6_home`, called from
-  `s6_tolle_init`): Mira has slept round the clock and half again, Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
-- **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,000 words; tools/art/ts_tower_rime.py, 4 tilesets
-  `rime_out/in/mid/hi`; maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
+  `s6_tolle_init`): Mira has slept round the clock and half again (the party is healed), Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
+- **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,300 words; tools/art/ts_tower_rime.py, tilesets
+  `rime_out/in/mid/glass/hi` (+ `rime_shelf`); maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
   `W_ICE_MAX` in world.asm). Isle (the station house with Mira's mitten), floor 1 (two braziers thaw the ice wall:
   alt `thaw`), floor 2 (Liss's coat, bunk and log; the ice seal lets the keeper through: alt `open`, Osk, Pell and
-  Tamsin leave), floor 3 and the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
+  Tamsin leave), the mirror floor (`rime_glass`: the ice shows the hall as Liss kept it, a red runner under the ice;
+  `GLASS_PATH` in ts_tower_rime is the safe way, every other ice cell has an `r6_thin` trigger that cracks and drops
+  Mira back to the stair foot), the gallery (`rime_3`: one sheet of sliding ice, `MT_ICE` cells, eight pillars; the
+  route is 11 slides, checked dead-end free; shrines on the dry entry flags and the stair landing), the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
   Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
 - Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
-  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp, Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
+  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp 38, MAG 1.15 since three of them wiped a healed L41 party in the chain; Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
 - Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
-  build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`).
-- Open: shelf_edge has no art of its own (Shoals tiles, no snow or ice cliff); the mirror floor (rime_mirror) and the
-  sliding ice from the plan are not built; Hannah Rook's walk to the tower ("I'll tell you about her on the way") is
-  only promised; Interlude B's fight path (no crew list) is not bot-tested; the frozen sea round the isle reads as water.
+  build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks
+  `GLASS_PATH` and slides `ICE_ROUTE`. `LS_IB_FIGHT=1` clears `KESTREL_LOG` first so the *Tern*'s picket is fought
+  (saves no state).
+- Review r1 fixes (milestones/rime-r1): the ice closes over the rime_glass stair behind Mira until `RIME_LIT`
+  (`r6_down` triggers on row 22, the rime_2 stair lands her on row 21), so she can't walk out alone; shelf_edge uses
+  group `shelf_quiet` (no random fights, the rimeshelf backdrop for the *Tern* fight); the lamp room has the frosted
+  great lens (`frozen_lamp`) and the keeper's chair, and the Hoarfrost sits in it as a field actor (sprite sheet
+  `hoarfrost`, palette 27) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
+- Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
+  the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
+  opens on the snow south of the camp (the cliff shows once the party walks north).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at
@@ -1170,8 +1181,26 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$F7`; `$F8-$FD` belong to tilesets).
 - In-emulator check (all ten fights): project files milestones/ch6-art/.
 
+## Cutscene staging r1 (presentation review r1, project files milestones/presentation-r1; shots milestones/staging-r1, Dec 14)
+- New `stage` op family (field/stage.asm; ARCHITECTURE.md "Cutscene staging"): party walk-ins, emote bubbles, poses
+  (pose table comes from the portraits thread's emotes.py; a stub of no poses until it lands), camera pans, white
+  fades, sepia/night tints, box at the top, lighthouse beam, bell ring, telescope sky, Mode 7 vista.
+- The relighting set piece: walk up, white-out, then the Mode 7 night sea pulls back from the tower as its beam
+  sweeps and the tide floods back into the basin, then back to the lamp room with the beam turning. All five
+  relightings use it (Skerry, Gale, Mire, Veil Lantern, Rime); the Rime finale (`vista five`) pulls far back and
+  the other four towers answer in turn. Lit lamp rooms keep their beam on later visits.
+- Restaged: Skerry top (party and elders walk up, the Matron), Gale Rock (Roc approach, Corvane walks in, camera pans
+  to the telescope, the Net through the glass, "Seven... Six"), Mire top (Sallow, Wren), Veil Lantern top, the Rime
+  finale (party climbs in, "Look up": three stars and a fourth flickering), the belfry bell (Osk on the rope, the
+  shock ring, the treble and middle bells ring smaller), the Shoals capture (a searchlight finds the party, white-out).
+- Brindle morning (Interlude B) heals the party (Mira slept round the clock); the chain bot met a sea fight on the way
+  to the Rime with Tamsin at 74 HP and lost.
+- Open: Ch1-5 talk scenes still mostly text (Halvard hold, Durrow's office, the Abbess, Codex reveal, Hob after Argus,
+  Skerry names, Lantern square); Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora.
+
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).
+- Done since: #2 bell shock ring and the relight beam + Mode 7 vista (stage.asm, Dec 14).
 - Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
   (Ch3), #3 flats sky + heat haze (Ch2), #4 translucent shades and road fog (Ch4).
 - Planned with new chapters: #8 Mode 7 sand-yacht

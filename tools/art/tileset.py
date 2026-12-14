@@ -21,6 +21,7 @@ import gfx  # noqa: E402
 from pixel import Canvas  # noqa: E402
 
 SOLID, WATER, COUNTER, ENCOUNT, DOOR = 0x01, 0x02, 0x04, 0x08, 0x10
+ICE = 0x20   # sliding ice (field.asm PlayerSlide)
 CASES = ('full', 'inner', 'hedge', 'vedge', 'outer')
 # 45-degree cases (mapc picks them along diagonal staircases): dh/dv are the
 # hedge/vedge pieces cut by a slanted boundary that runs from the cell edge to

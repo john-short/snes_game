@@ -6,7 +6,7 @@ reference: read it before you change the tool, and keep this summary in step.
 
 ## Build order (tools/build.py)
 font, then the SPC driver (asm, raw at `$0400`), soundbank (instruments + songs + SFX), tilesets, field sprites,
-enemy gfx, the Mode 7 data (m7_argus.py), backdrops, title, battle effect sprites, window gradient, lantern sprite, battle party frames,
+enemy gfx, the Mode 7 data (m7_argus.py), backdrops, title, battle effect sprites, window gradient, lantern sprite, battle party frames, stage art (stage_art.py: bubbles, beam/ease/sky tables, pose stub),
 the data compiler, map authoring (`tools/maps/ch1.py` to `ch5.py`), chest scripts (`mapc --evt`), `start.inc`, scriptc, mapc,
 reach check, map renders, and finally the 65816 assembly with the checksum fixed.
 Any tool exiting non-zero stops the build.
@@ -122,6 +122,15 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
     near it free of other BG1 art (put ground detail in BG2 cells); columns on screen are redrawn after. The map still
     holds the picture: `copytile` ground over it next, and again in the map's init on later visits (Gallow g_init).
   - endings: `gameover`, `ending`
+  - staging (one `stage` opcode, field/stage.asm; ARCHITECTURE.md "Cutscene staging"):
+    `party MEMBER SLOT X Y DIR` / `party MEMBER SLOT here DIR` (a party member's sprite, only if they're in the party),
+    `emote ACTOR excl|question|dots|sweat|anger|music|heart|zzz [FRAMES=60]`,
+    `pose ACTOR kneel|sit|lie|armsup|lookup|hurt|bow|surprise|none` (held until the actor moves or turns),
+    `pan X Y [SPEED=2]` / `pan player [SPEED]`, `fadewhite [FRAMES=24]`, `whitein [FRAMES=24]`,
+    `lightbeam X Y [SPEED=160]` / `lightbeam above ROWS [SPEED]` / `lightbeam off`,
+    `vista skerry|gale|mire|lantern|rime|five` (blocks until the set piece ends), `tint sepia|night|off`,
+    `boxtop on|off`, `ring X Y [AMP=6]`, `sky N [steady|fade|flicker]` / `sky off`,
+    `calm` (no more random fights on this map until it is left: a scene's walk-off, Mira alone after the Rime seal).
 - `move` steps: `left`, `up3` (repeat), `face_down`, `aside_left` (go that way, or the opposite way if blocked).
   The actor is `player`, `self` (the NPC that started the script), `follower` (the party's follower, field/sight.asm), or a number. Actors 1, 2... go to the map's npcs (and chests, which are actors too) in order, **but an NPC whose condition fails at map load takes no slot**, so later numbers shift. To keep numbers stable, put conditional NPCs last, or spawn them unconditionally and use show/hide.
 - Text: `\p` new box, `\n` new line. `Name: text` at the start of a box shows a gold speaker header.
@@ -145,4 +154,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   It assumes full HP at the start of each fight, so it reads easier than real play. Confirm balance with the emulator playthrough.
 
 ## Emulator harness: tools/emu/
+`stage_test.py OUT MAP X Y SCRIPT [--flags A,B] [--party mira,osk] [--every N] [--max F]` boots a new game, warps to
+MAP, sets flags/party and runs one script through the `dbg_script` hook, saving deduped frames to OUT (exit 0 = the
+script ended): the fast way to look at a staged scene.
 See WORKFLOW.md. `emu.py` drives libretro cores (snes9x or bsnes, built in `/home/user/ext`) headless from Python.

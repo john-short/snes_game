@@ -37,6 +37,11 @@ The generator named in each heading is the source of truth: change it and the 65
   turns a mirror flag, then `relight` swaps the beam set: `BeamMaps` below).
 - Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`; scriptc `nxt()`).
   Unused since strings are pair-compressed (they end in `$BD` now).
+- `stage SUB args`: opcode `stage` + sub-op byte + byte arguments (src/field/stage.asm `StageOps`):
+  0 party member slot x y dir (x 255 = the player's cell), 1 emote actor kind frames, 2 pose actor kind (255 none),
+  3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed
+  (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
+  8 tint 0/1/2, 9 boxtop 0/1, 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`).
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
 - `rise ROW RATE` (after `flood ROW0`): the flood surface rises in the background to map row ROW, one pixel every
   RATE frames (`RiseTick`, water.asm, from FieldFrame); the map gets no random fights while it rises (enc_table

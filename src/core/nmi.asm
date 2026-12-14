@@ -109,6 +109,7 @@ Nmi:
  lda bg3_vofs+1
  sta BG3VOFS
  lda m7_on               ; Mode 7 battle: matrix and centre (bt_mode7.asm)
+ ora vista_on            ; or the cutscene vista (field/stage.asm)
  beq +
  lda m7_a
  sta M7A
@@ -128,7 +129,8 @@ Nmi:
  sta M7D
 +
  lda m7_on
- ora world_on            ; Mode 7 centre: the Argus battle or the world map
+ ora world_on            ; Mode 7 centre: the Argus battle, the world map or the vista
+ ora vista_on
  beq +
  lda m7_x
  sta M7X
@@ -368,6 +370,11 @@ WaitFrame:
  lda beam_on
  beq +
  jsl BeamBuild           ; the yard searchlight
+ A8
++
+ lda st_lb_on
+ beq +
+ jsl StageBuild          ; a cutscene's lighthouse beam (stage.asm)
  A8
 +
  lda #$01

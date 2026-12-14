@@ -45,6 +45,7 @@ RunScript:
  bcc @loop
 @end:
  jsl TextClose
+ stz text_top            ; the box goes back to the bottom (stage op boxtop)
  stz field_mode
  plp
  rtl
@@ -88,6 +89,7 @@ ScrOps:
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
  .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow, OpRise, OpIfWet, OpRelight
+ .dw OpStage
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -416,6 +418,9 @@ ScrActor:
  rts
 OpMove:                ; actor, dirs..., $FF
  jsr ScrActor
+ lda actor_flags,x       ; walking ends a held pose (stage op pose)
+ and #~AF_POSE & $FFFF
+ sta actor_flags,x
  phx                    ; actor index (ScriptFrame clobbers the temporaries)
 @next:
  jsr ScrFetch
@@ -471,6 +476,9 @@ OpMove:                ; actor, dirs..., $FF
  rts
 OpFace:
  jsr ScrActor
+ lda actor_flags,x
+ and #~AF_POSE & $FFFF
+ sta actor_flags,x
  jsr ScrFetch
  sta actor_dir,x
  jsr ActorSetFrame
@@ -1107,6 +1115,16 @@ OpRelight:             ; re-apply the map's light (a mirror turned: light.asm pi
  jsl LightRestore
  clc
  rts
+OpStage:               ; sub-op, args: cutscene staging (field/stage.asm, bank $86)
+ jsr ScrFetch
+ jsl StageOp
+ rts
+ScrFetchL:             ; long entries for stage.asm
+ jsr ScrFetch
+ rtl
+ActorSetFrameL:
+ jsr ActorSetFrame
+ rtl
 OpSetLeader:           ; change player sprite to party leader's
  lda party
  and #$00FF
@@ -1149,6 +1167,7 @@ ScriptFrame:
  jsl CameraFollow
  jsl StreamMap
  jsl OamClear
+ jsl StageDraw          ; emote bubbles (stage.asm), in front of the actors
  jsl DrawActors
  jsl AnimTick
  jsl WaitFrame
@@ -1176,6 +1195,34 @@ ScreenFlash:
 ; ---------------------------------------------------------------------------
 ; Dialogue box
 ; ---------------------------------------------------------------------------
+; The box's top row: TEXT_Y, or TEXT_Y_TOP while a script has said `boxtop on`
+; (stage.asm; small rooms where the box would hide the actors).
+TEXT_Y_TOP = 1
+TextRowY:
+ .ai16
+ lda text_top
+ beq +
+ lda #TEXT_Y_TOP
+ rts
++
+ lda #TEXT_Y
+ rts
+TextArrowX:              ; X = bg3_buf offset of the box's bottom-right inner cell
+ .ai16
+ jsr TextRowY
+ clc
+ adc #TEXT_H-2
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #TEXT_X+TEXT_W-2
+ asl a
+ tax
+ rts
+
 TextOpen:
  php
  AI16
@@ -1183,7 +1230,7 @@ TextOpen:
  bne @done
  lda #TEXT_X
  sta t0
- lda #TEXT_Y
+ jsr TextRowY
  sta t1
  lda #TEXT_W
  sta t2
@@ -1203,7 +1250,7 @@ TextClose:
  beq @done
  lda #TEXT_X
  sta t0
- lda #TEXT_Y
+ jsr TextRowY
  sta t1
  lda #TEXT_W
  sta t2
@@ -1221,7 +1268,8 @@ TextClearInterior:
  AI16
  lda #TEXT_X+1
  sta t0
- lda #TEXT_Y+1
+ jsr TextRowY
+ inc a
  sta t1
  lda #TEXT_W-2
  sta t2
@@ -1346,7 +1394,8 @@ TextCanvas:
  .ai16
  lda #TEXT_X+1
  sta t0
- lda #TEXT_Y+1
+ jsr TextRowY
+ inc a
  sta t1
  lda #TEXT_CW
  sta t2
@@ -1365,7 +1414,8 @@ TextPageStart:
  sta vwf_x
  lda #TEXT_X+1
  sta t0
- lda #TEXT_Y+1
+ jsr TextRowY
+ inc a
  sta t1
  lda [text_ptr]
  and #$00FF
@@ -1389,7 +1439,8 @@ TextPageStart:
  jsl VwfPutChar
  bra -
 +
- lda #TEXT_Y+1
+ jsr TextRowY
+ inc a
  sta t1
  lda #0
  ldx #TEXT_ATTR | $0800  ; gold
@@ -1423,7 +1474,9 @@ TextWaitConfirm:
 +
  lda #TILE_ARROW | TEXT_ATTR | $0800
 @draw:
- ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-2)*2
+ pha
+ jsr TextArrowX
+ pla
  sta bg3_buf,x
  A8
  lda #1
@@ -1433,8 +1486,8 @@ TextWaitConfirm:
  lda pad_pressed
  and #PAD_A | PAD_B
  beq @wait
+ jsr TextArrowX
  lda #TEXT_ARROW_TILE | TEXT_ATTR
- ldx #((TEXT_Y+TEXT_H-2)*32 + TEXT_X+TEXT_W-2)*2
  sta bg3_buf,x
  A8
  lda #1
@@ -1461,6 +1514,10 @@ ChoiceYesNo:
  lda #22
  sta t0
  lda #13
+ ldx text_top
+ beq +
+ lda #TEXT_Y_TOP + TEXT_H
++
  sta t1
  lda #8
  sta t2
@@ -1473,6 +1530,10 @@ ChoiceYesNo:
  lda #23
  sta t0
  lda #14
+ ldx text_top
+ beq +
+ lda #TEXT_Y_TOP + TEXT_H + 1
++
  sta t1
  lda #6
  sta t2
@@ -1538,6 +1599,10 @@ ChoiceYesNo:
  lda #22
  sta t0
  lda #13
+ ldx text_top
+ beq +
+ lda #TEXT_Y_TOP + TEXT_H
++
  sta t1
  lda #8
  sta t2
