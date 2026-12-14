@@ -182,6 +182,13 @@ ENEMIES = [
     E('The Faceted',  29, 'crystal_boss:glass', (10.0, 1.2, 1.3, 1.4, 1.4, 1.0), weak='dark', resist='light', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(1, 'Glare'), (2, 'Prism Ray'), (1, 'Regrow')], drop=('Archivist Rod', 256)),
 
+    # World-map basins (sand-yacht fights; pictures in tools/art/painted_ch6.py)
+    E('Cinder Gull',  25, 'gull:cinder',  (0.9, 1.1, 0.8, 1.1, 1.0, 1.5), weak='frost water', resist='fire', ai=[(2, 'attack'), (1, 'Ember Spit'), (1, 'Peck')], drop=('Firecracker', 30)),
+    E('Wreck Picker', 25, 'picker:wreck', (1.3, 1.1, 1.4, 0.7, 0.9, 0.8), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Pinch'), (1, 'Gnaw')], drop=('Strong Tonic', 50)),
+    E('Rot Heron',    29, 'heron:rot',    (1.1, 1.2, 0.9, 1.0, 1.0, 1.3), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Bog Spit')], drop=('Remedy', 60)),
+    E('Glass Scorpion', 29, 'scorpion:glass', (1.1, 1.1, 1.5, 1.0, 0.7, 1.0), weak='storm dark', resist='light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 15)),
+    E('Frost Hare',   32, 'hare:frost',   (1.0, 1.1, 0.9, 1.0, 1.1, 1.6), weak='fire', resist='frost', ai=[(2, 'attack'), (1, 'Icicle'), (1, 'Frost Breath')], drop=('Oil Cask', 40)),
+
     # ---- chapter 7: Seabed Gate (lv 28-32) ----
     E('Abyss Angler', 29, 'angler:abyss', (1.3, 1.2, 1.0, 1.2, 1.1, 1.0), weak='light', resist='water dark', ai=[(2, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
     E('Trench Crab',  30, 'crab:abyss',   (1.3, 1.2, 1.6, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 25)),
@@ -389,11 +396,11 @@ ENCOUNTER_GROUPS = {
     'fort_quiet': ('fort', []),                                   # keep, signal top, seagate: scripted fights only
     'shoals':    ('shoals', ['sh1', 'sh2', 'sh3', 'sh5', 'sh1', 'sh2', 'sh4']),
     'shoals_quiet': ('shoals', []),
-    'ember':     ('ember', ['ember1', 'ember2', 'ember3', 'ember4']),
-    'frost':     ('frost', ['frost1', 'frost2', 'frost3', 'frost4']),
+    'ember':     ('skerry', ['ember1', 'ember2', 'ember3', 'ember4']),
+    'frost':     ('rime', ['frost1', 'frost2', 'frost3', 'frost4']),
     'gale':      ('gale', ['gale1', 'gale2', 'gale3', 'gale4']),
     'mire':      ('mire', ['mire1', 'mire2', 'mire3', 'mire4']),
-    'glass':     ('glass', ['glass1', 'glass2', 'glass3', 'glass4']),
+    'glass':     ('lantern', ['glass1', 'glass2', 'glass3', 'glass4']),
     'seabed':    ('seabed', ['gate1', 'gate2', 'gate3', 'gate4']),
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5']),
     'gallow_quiet': ('gallow', []),            # Port Gallow: scripted fights only

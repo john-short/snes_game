@@ -463,7 +463,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   (pattern `mirror`, mapc) so the 128x64 block no longer repeats exactly. Rubble lit toward the crest, second
   heap `fall_e2`, flipped placements. Belfry bells at different heights + roof fall; ossuary west-bay fall and
   bone clusters. Nave shaft moved to tools/art/shafts.py (two pieces, soft pool at the foot; the `shaft` map flag
-  is now unused). Open: garden/garth share one blob shape, drifts one shape, more furniture
+  is now unused).
+  r8 round: dark rooms split to tileset `abbey_dk` (crypt, ossuary, vault; TS bank 16 of 21) so the paving is a
+  128x96 block (mirrored columns dropped: they showed a seam). Rubble = lit stone bed + blocks, ragged S_OUT rim,
+  cast shadow only on the floor. Ossuary east bay buried by a collapse; belfry has a fallen fifth bell. Crypt
+  surface line adds the sub screen (BG1 on TS while flooded), so it lights floor and walls but not the void.
+  Open: belfry floor hole, garden/garth share one blob shape, drifts one shape, more furniture
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
@@ -504,6 +509,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   pond_c, salt_a, damp_a, damp_b). Cloud shadows are a few wide flat cumulus shapes (up to ~210x58 px) with a
   smooth lobed rim instead of a per-row random one (clouds.py). 16 tiles freed (trench's unused diagonal cases),
   seabed 1008/1024; Flats 483/512 metatiles.
+- Art r9 Flats: shape variants without tiles or metatiles (`ch2.SPLICE`: a stamp re-laid from its own columns and
+  rows, repeated or left out, e.g. `salt_a:long`): salt pans in four outlines, pools, damp and islets in two or
+  three. Hollow ring end caps: the 2:1 rim starts one row higher so the grass at the gap comes to a point, and the
+  east face ends in a short 1:2 run that tapers into the plateau's straight side instead of a vertical seam
+  (ring widened to x 60, islet and pool moved east). Open: the ring's far (east/west) vertical edges show no face
+  (correct for a wall facing away, but read as thin); drifts are not on the Flats.
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
@@ -609,6 +620,11 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Art r8 fixes: dithered contact shadows under desks, reading tables, chairs, carts and globes (`contact=` in
   ts_veil.add_props; Veil town uses none of these props); the Gallery's floor rings sit 40 px south of the orrery
   (eccentric, like orbits) and the Index rings spread from the Engine in the north wall.
+- Art r9 fixes: free-standing furniture (tables, chairs, desks, carts, globes, piles) is listed in
+  `ts_archive.FURNITURE`, not ch4.py: each piece is a combo metatile `<cell>+<prop>` over the exact painted cell under
+  it (the Gallery desks showed the floor from before the rings moved) and casts a shadow painted into the floor (a
+  two-step dark band below and right, spilling into the next cells). Reading tables come bare, with books or with an
+  open ledger. The `contact=` dither is no longer used by any prop.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
@@ -617,6 +633,28 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   Reading Room parquet reads as horizontal boards, mirrored floor cells under copied lamps can show a 1-px parquet
   seam, the rooms are symmetric (props break it up), and dark rooms show the floor dimmed outside the lantern.
 - Shots: project files milestones/art-archive/ (capture script there).
+
+## Chapter 6 art: enemies and backdrops (Dec 14)
+- Enemies hand-composed (tools/art/painted_ch6.py; preview `python3 tools/art/painted_ch6.py out.png`):
+  basin enemies Cinder Gull (soot gull, smouldering wing edges, `gull:cinder`), Wreck Picker (spider crab
+  wearing a split cask, a ship's bell and a lantern, `picker:wreck`), Rot Heron (kelp-draped heron on one
+  leg, `heron:rot`), Glass Scorpion (faceted kiln glass, prism sting, `scorpion:glass`), Frost Hare (rime
+  spikes, coiled to spring, `hare:frost`); their `E()` lines are in enemies.py (levels 25/25/29/29/32, no
+  formations yet: the Ch6 builder adds the world groups). Bosses replace the sculpt placeholders under the
+  same keys: Cinder Matron (`matron_boss:fire`, fire-coral queen with the lamp cage in her crown), Tempest Roc
+  (`roc_boss:storm`, wings spread, lightning in the flight feathers), Mire Mother (`toad_boss:mire`, the fed
+  toad with the Tidewives' shells and votive lamp), The Prime Lens (`crystal_boss:glass`, Fresnel lens in brass
+  gimbals, hovers), The Hoarfrost (`golem_boss:ice`, a keeper's frozen coat with an empty hood and a lantern
+  that drinks light). Enemy gfx now ends at `$A7` (32% full); `$FE-$FF` are spare enemy banks.
+- Backdrops (tools/art/bdscenes_ch6.py): five tower interiors on one round-tower kit (`tower_room`: curved
+  irregular courses, a helix stair, lancets left transparent so the HDMA sky is the weather; `ring_floor`:
+  curved flagstone rings) and five basins. `ember`, `frost`, `glass` were renamed in place to `skerry`,
+  `rime`, `lantern` (same ids); `gale`, `mire` repainted; `skerries`, `squall`, `sump`, `veilreach`,
+  `rimeshelf` appended. Per-line effects: heat shimmer over the Skerry lava and the Skerries horizon, aurora
+  ripple (wobble) at the Rime Light and on the Rime Shelf, fast-driving storm cloud on two drift classes over
+  the Squall Banks, drifting fog in the Sump; lava fissures, bog water and ice glaze are transparent so the
+  colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$FD`).
+- In-emulator check (all ten fights): project files milestones/ch6-art/.
 
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).
@@ -635,7 +673,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Each uses 3 sub-palettes (5-7), up to 639 tiles, all 224 lines (fixes the wrap below y=160), an HDMA sky
   gradient and per-line parallax. ROM grew to 4 MB; backdrops live in `$C0+`.
 - The `gallow` and `veil` maps use the `gallow_quiet` / `veil_quiet` groups (no random fights; scripted fights there get the port and Veil backdrops).
-- Still to do: the Chapter 5-8 backdrops (fort, ember, frost, gale, mire, glass, seabed, clock) are the old
+- Still to do: the Chapter 7-8 backdrops (seabed, clock) are the old
   one-palette pictures, extended to 224 lines (their lines 160-223 are never seen); backdrop animation (drips, candles, kelp) is not done; boss
   rooms share their area's backdrop.
 

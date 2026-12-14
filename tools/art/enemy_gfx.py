@@ -22,13 +22,13 @@ import enemy_art  # noqa: E402
 import painted  # noqa: E402
 from enemies import ENEMIES  # noqa: E402
 
-BANKS = [0x91, 0x92, 0x93, 0xA6, 0xA7]   # $94-97 are backdrops; songs may grow from $A1 up to $A5
+BANKS = [0x91, 0x92, 0x93, 0xA6, 0xA7, 0xFE, 0xFF]   # $94-97 are tilesets; songs may grow from $A1 up to $A5; $FE-FF after the backdrops
 FIRST_BANK = BANKS[0]
 
 
 # pictures that hover: their ground shadow is small and drawn below them
 FLYERS = {'bat', 'gull', 'harpy', 'moth', 'owl', 'wisp', 'ghost', 'jelly', 'drone', 'imp',
-          'roc_boss', 'wraith_boss', 'ray'}
+          'roc_boss', 'wraith_boss', 'ray', 'crystal_boss'}
 
 
 def art_list():
@@ -130,7 +130,8 @@ def main():
             raise SystemExit(f"formation {f['name']}: {need} enemy tiles > 384 (BT_ENEMY_TILE0 = 640)")
     total = sum(c['ntiles'] for c in conv)
     big = max(c['ntiles'] for c in conv)
-    print(f'enemy gfx: {len(arts)} pictures, {total} tiles (largest {big}), banks ${FIRST_BANK:02X}-${bank:02X}')
+    print(f'enemy gfx: {len(arts)} pictures, {total} tiles (largest {big}), banks ${FIRST_BANK:02X}-${bank:02X}'
+          f' (${bank:02X} {used * 100 // 0x8000}% full)')
 
 
 if __name__ == '__main__':

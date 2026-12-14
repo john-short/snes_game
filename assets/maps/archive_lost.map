@@ -78,142 +78,147 @@ legend:
   G archive_lost_2_4
   H archive_lost_3_4
   I parquet
-  J cart
-  K parquet_b
-  L globe
-  M archive_lost_16_4
-  N archive_lost_17_4
-  O archive_lost_18_4
-  P archive_lost_19_4
-  Q archive_lost_0_5
-  R archive_lost_1_5
-  S archive_lost_2_5
-  T bookpile_p
-  U desk
-  V rlamp
-  W chair
-  X archive_lost_17_5
-  Y archive_lost_18_5
-  Z archive_lost_19_5
-  ¡ archive_lost_0_6
-  ¢ archive_lost_1_6
-  £ archive_lost_2_6
-  ¤ archive_lost_8_6
-  ¥ archive_lost_9_6
-  ¦ archive_lost_10_6
-  § archive_lost_11_6
-  ¨ archive_lost_17_6
-  © archive_lost_18_6
-  ª archive_lost_19_6
-  « archive_lost_0_7
-  ¬ archive_lost_1_7
-  ® archive_lost_2_7
-  ¯ archive_lost_3_7
-  ° archive_lost_4_7
-  ± archive_lost_5_7
-  ² archive_lost_6_7
-  ³ archive_lost_7_7
-  ´ archive_lost_8_7
-  µ archive_lost_9_7
-  ¶ archive_lost_10_7
-  · archive_lost_11_7
-  ¸ archive_lost_17_7
-  ¹ archive_lost_18_7
-  º archive_lost_19_7
-  » archive_lost_0_8
-  ¼ archive_lost_1_8
-  ½ archive_lost_2_8
-  ¾ archive_lost_3_8
-  ¿ archive_lost_4_8
-  À archive_lost_5_8
-  Á archive_lost_6_8
-  Â archive_lost_7_8
-  Ã archive_lost_8_8
-  Ä archive_lost_9_8
-  Å archive_lost_10_8
-  Æ archive_lost_11_8
-  Ç archive_lost_12_8
-  È archive_lost_13_8
-  É archive_lost_14_8
-  Ê archive_lost_17_8
-  Ë archive_lost_18_8
-  Ì archive_lost_19_8
-  Í archive_lost_0_9
-  Î archive_lost_1_9
-  Ï archive_lost_2_9
-  Ð archive_lost_3_9
-  Ñ archive_lost_4_9
-  Ò archive_lost_5_9
-  Ó archive_lost_6_9
-  Ô archive_lost_12_9
-  Õ archive_lost_13_9
-  Ö archive_lost_14_9
-  × archive_lost_15_9
-  Ø archive_lost_17_9
-  Ù archive_lost_18_9
-  Ú archive_lost_19_9
-  Û archive_lost_0_10
-  Ü archive_lost_1_10
-  Ý archive_lost_2_10
-  Α archive_lost_3_10
-  Β archive_lost_5_10
-  Γ archive_lost_6_10
-  Δ archive_lost_7_10
-  Ε papers
-  Ζ archive_lost_12_10
-  Η archive_lost_13_10
-  Θ archive_lost_14_10
-  Ι archive_lost_15_10
-  Κ archive_lost_16_10
-  Λ archive_lost_17_10
-  Μ archive_lost_18_10
-  Ν archive_lost_19_10
-  Ξ archive_lost_1_11
-  Ο archive_lost_2_11
-  Π archive_lost_3_11
-  Ρ archive_lost_4_11
-  Σ archive_lost_5_11
-  Τ archive_lost_6_11
-  Υ archive_lost_7_11
-  Φ archive_lost_8_11
-  Χ archive_lost_9_11
-  Ψ archive_lost_10_11
-  Ω archive_lost_11_11
-  α archive_lost_12_11
-  β archive_lost_13_11
-  γ archive_lost_14_11
-  δ archive_lost_15_11
-  ε archive_lost_16_11
-  ζ archive_lost_17_11
-  η archive_lost_18_11
-  θ archive_lost_3_12
-  ι archive_lost_4_12
-  κ archive_lost_5_12
-  λ archive_lost_6_12
-  μ archive_lost_7_12
-  ν archive_lost_8_12
-  ξ archive_lost_9_12
-  ο archive_lost_10_12
-  π archive_lost_11_12
-  ρ archive_lost_12_12
-  ς archive_lost_13_12
-  σ archive_lost_14_12
-  τ archive_lost_15_12
-  υ archive_lost_16_12
+  J archive_lost_5_4+cart
+  K archive_lost_6_4
+  L parquet_b
+  M archive_lost_15_4+globe
+  N archive_lost_16_4
+  O archive_lost_17_4
+  P archive_lost_18_4
+  Q archive_lost_19_4
+  R archive_lost_0_5
+  S archive_lost_1_5
+  T archive_lost_2_5
+  U archive_lost_5_5
+  V archive_lost_6_5
+  W archive_lost_9_5+bookpile_p
+  X archive_lost_10_5+desk
+  Y rlamp
+  Z archive_lost_12_5+chair
+  ¡ archive_lost_15_5
+  ¢ archive_lost_17_5
+  £ archive_lost_18_5
+  ¤ archive_lost_19_5
+  ¥ archive_lost_0_6
+  ¦ archive_lost_1_6
+  § archive_lost_2_6
+  ¨ archive_lost_8_6
+  © archive_lost_9_6
+  ª archive_lost_10_6
+  « archive_lost_11_6
+  ¬ archive_lost_12_6
+  ® archive_lost_17_6
+  ¯ archive_lost_18_6
+  ° archive_lost_19_6
+  ± archive_lost_0_7
+  ² archive_lost_1_7
+  ³ archive_lost_2_7
+  ´ archive_lost_3_7
+  µ archive_lost_4_7
+  ¶ archive_lost_5_7
+  · archive_lost_6_7
+  ¸ archive_lost_7_7
+  ¹ archive_lost_8_7
+  º archive_lost_9_7
+  » archive_lost_10_7
+  ¼ archive_lost_11_7
+  ½ archive_lost_17_7
+  ¾ archive_lost_18_7
+  ¿ archive_lost_19_7
+  À archive_lost_0_8
+  Á archive_lost_1_8
+  Â archive_lost_2_8
+  Ã archive_lost_3_8
+  Ä archive_lost_4_8
+  Å archive_lost_5_8
+  Æ archive_lost_6_8
+  Ç archive_lost_7_8
+  È archive_lost_8_8
+  É archive_lost_9_8
+  Ê archive_lost_10_8
+  Ë archive_lost_11_8
+  Ì archive_lost_12_8
+  Í archive_lost_13_8
+  Î archive_lost_14_8
+  Ï archive_lost_17_8
+  Ð archive_lost_18_8
+  Ñ archive_lost_19_8
+  Ò archive_lost_0_9
+  Ó archive_lost_1_9
+  Ô archive_lost_2_9
+  Õ archive_lost_3_9
+  Ö archive_lost_4_9
+  × archive_lost_5_9
+  Ø archive_lost_6_9
+  Ù archive_lost_12_9
+  Ú archive_lost_13_9
+  Û archive_lost_14_9
+  Ü archive_lost_15_9
+  Ý archive_lost_17_9
+  Α archive_lost_18_9
+  Β archive_lost_19_9
+  Γ archive_lost_0_10
+  Δ archive_lost_1_10
+  Ε archive_lost_2_10
+  Ζ archive_lost_3_10
+  Η archive_lost_5_10
+  Θ archive_lost_6_10
+  Ι archive_lost_7_10
+  Κ parquet_b+papers
+  Λ archive_lost_12_10
+  Μ archive_lost_13_10
+  Ν archive_lost_14_10
+  Ξ archive_lost_15_10
+  Ο archive_lost_16_10
+  Π archive_lost_17_10
+  Ρ archive_lost_18_10
+  Σ archive_lost_19_10
+  Τ archive_lost_1_11
+  Υ archive_lost_2_11
+  Φ archive_lost_3_11
+  Χ archive_lost_4_11
+  Ψ archive_lost_5_11
+  Ω archive_lost_6_11
+  α archive_lost_7_11
+  β archive_lost_8_11
+  γ archive_lost_9_11
+  δ archive_lost_10_11
+  ε archive_lost_11_11
+  ζ archive_lost_12_11
+  η archive_lost_13_11
+  θ archive_lost_14_11
+  ι archive_lost_15_11
+  κ archive_lost_16_11
+  λ archive_lost_17_11
+  μ archive_lost_18_11
+  ν archive_lost_3_12
+  ξ archive_lost_4_12
+  ο archive_lost_5_12
+  π archive_lost_6_12
+  ρ archive_lost_7_12
+  ς archive_lost_8_12
+  σ archive_lost_9_12
+  τ archive_lost_10_12
+  υ archive_lost_11_12
+  φ archive_lost_12_12
+  χ archive_lost_13_12
+  ψ archive_lost_14_12
+  ω archive_lost_15_12
+  一 archive_lost_16_12
 map:
   ...,:;!=+*%&@$?/\...
   ..|-_~^<>()[]{}012..
   .3456789abcdefghijk.
   lmnopqrstuvwxyzABCD.
-  EFGHIJIKIKIKIKILMNOP
-  QRSKIKIKITUVWKIKIXYZ
-  ¡¢£KIKIK¤¥¦§IKIKI¨©ª
-  «¬®¯°±²³´µ¶·IKIKI¸¹º
-  »¼½¾¿ÀÁÂÃÄÅÆÇÈÉKIÊËÌ
-  ÍÎÏÐÑÒÓKIKIKÔÕÖ×IØÙÚ
-  ÛÜÝΑIΒΓΔIΕIKΖΗΘΙΚΛΜΝ
-  .ΞΟΠΡΣΤΥΦΧΨΩαβγδεζη.
-  ...θικλμνξοπρςστυ...
+  EFGHIJKLILILILIMNOPQ
+  RSTLIUVLIWXYZLI¡I¢£¤
+  ¥¦§LILIL¨©ª«¬LILI®¯°
+  ±²³´µ¶·¸¹º»¼ILILI½¾¿
+  ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎLIÏÐÑ
+  ÒÓÔÕÖ×ØLILILÙÚÛÜIÝΑΒ
+  ΓΔΕΖIΗΘΙIΚILΛΜΝΞΟΠΡΣ
+  .ΤΥΦΧΨΩαβγδεζηθικλμ.
+  ...νξοπρςστυφχψω一...
   ....................
 warps:
   0 6 archive_3 27 18 left

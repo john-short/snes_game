@@ -24,9 +24,15 @@ WaterRestore:
  lda hdmaen_shadow
  and #$F9
  sta hdmaen_shadow
+ lda ts_shadow
+ and #$FE
+ sta ts_shadow
  plp
  rtl
 +
+ lda ts_shadow           ; BG1 on the sub screen: the surface line adds the
+ ora #$01                ; floor to itself, so it lights floor and walls but
+ sta ts_shadow           ; leaves the black void black (art-r8)
  lda #$03                ; ch1: two registers, each written twice
  sta $4310
  lda #$0D                ; BG1HOFS, BG1VOFS
@@ -248,9 +254,12 @@ WaterBuild:
  and #$03
  ora #$EC
  jsr @csurf1
+ lda water_wl            ; the first line adds the sub screen (BG1) instead
+ ora #$02
+ sta.l WATER_CTBL+1-5,x
  lda #1
  sta.l WATER_CTBL,x
- lda #$E6
+ lda #$E2
  jsr @csurf1
  A16
  lda water_n
