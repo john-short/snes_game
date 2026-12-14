@@ -31,6 +31,18 @@ an MML channel drift, a missing legend or metatile, or a failed `.assert`.
 Run play_ch1 .. play_ch6, play_ch6_lantern, play_ch6_rime, play_ch7 and play_ch8 after any change to the field, battle, scripts, maps or balance. Each new chapter gets a playthrough script that starts from the previous one's end state (`play_chN.py` writes `build/chN_end.state` + `.rom` hash).
 **Don't rebuild while an emulator script runs**: nav reads `build/` and `assets/maps`.
 
+## Pre-push gate (mandatory for every push to dev)
+About 17 threads merge into `dev`; one red push stalls all of them. Before **every** push to `dev`:
+1. `git fetch origin dev && git merge origin/dev` on your branch (the gate must test what dev will become).
+2. `python3 tools/gate.py`: build, pytest and the smoke chain (play_ch1, play_ch2), about 8 minutes.
+   Add `--full` (whole chain, about 35 minutes) or `--from play_chN` (the chapter you touched to the end) when you
+   change the battle or field engine, scripts, maps, balance, the NMI/WaitFrame path, or anything that changes timing.
+3. Push only on `gate PASS`. Quote the summary from `build/gate.txt` in your report or merge commit body.
+4. If dev was already red before your merge (the same step fails on plain `origin/dev`), say so to the dev-health
+   thread (memory ownership.md) instead of pushing a fix for someone else's area.
+The gate lists `retried:` and `lag:` lines as warnings. A retry means a fight was lost on its first seed: tell the
+economy/difficulty owner if it's a boss, with `tools/emu/boss_balance.py` numbers.
+
 ## Deterministic tests
 Fifteen threads merge into `dev`, and any timing change (audio, FX, enemy motion, menus) used to shift the one shared
 RNG and flip scripted boss fights. The chain is now built so a fight's outcome depends only on the fight:
@@ -89,7 +101,7 @@ RNG and flip scripted boss fights. The chain is now built so a fight's outcome d
 - Look at screenshots yourself: a passing script doesn't prove the screen looks right.
 
 ## Commit checklist
-1. Build passes, then pytest, then play_ch1 (and any chapter scripts).
+1. `python3 tools/gate.py` passes on the tree merged with origin/dev (see "Pre-push gate"; `--full` for engine changes).
 2. **Update the docs in the same commit**: the doc for the system you touched, STATUS.md (what works now, what's left),
    GOTCHAS.md for any trap you hit, and DESIGN.md or CONTENT.md if the content plan changed.
 3. Commit to `dev` with the attribution trailer the session gives; push with `git push -u origin dev`.
