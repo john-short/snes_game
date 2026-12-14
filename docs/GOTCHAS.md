@@ -76,6 +76,18 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   the lit band is where `-(n . LIGHT)` is large, i.e. normals pointing down-right, and `rim=` lands on the upper-left
   edge. Every enemy picture is drawn that way, so keep the default for consistency; pass `light=` only for a part that
   must read lit from above (Vash's bald head uses `light=(-0.5, 0.6)`, or it reads as dark hair).
+- A long NMI can end after vblank; an HDMA channel that the NMI enables then (HDMAEN is written near the end)
+  starts mid-frame from stale pointers, and a CGADD/CGDATA channel (the backdrop sky, the window gradient)
+  scribbles over random colours. CGRAM is only rewritten when `pal_dirty` is set, so the damage stays. Battle
+  start now waits two frames under black and re-uploads the palette before the fade-in. (Ch5 review r1: fort
+  battles with a party of four opened with blue dots and green lines on the backdrop; a forced palette upload
+  cleared them, which is how it was found.) PPU window registers (W12SEL, W34SEL, WOBJSEL, WBGLOG/WOBJLOG,
+  WH0-WH3, TSW) have no shadows either: `BtInit` clears them, MOSAIC and SETINI.
+- A Mode 7 band has no BG3: anything BG3 draws must sit in a Mode 1 band. The Argus split keeps lines 0-31 (0-63
+  while a list is up) in Mode 1 for the top message window; a new Mode 7 screen needs the same or its text vanishes.
+- The `night` tint is a half ADD (c/2 + fixed/2), not a subtract: a subtract clips every dark value to black and
+  made the Ch5 night maps unreadable. Sprites only take colour math in palettes 4-7 (palette n XOR 4 puts a map's
+  first four sprite palettes there).
 - `ts.unify(..., 7)` rebuilds palette 7 from scratch on every call: pass every canvas that needs it in one call.
 - Map legends: `mapkit.CHARS` limits the distinct cell names per map (stamps add one name per cell); it now includes a CJK block.
 - mapc packs maps into banks by an estimated size: keep `compile_map`'s `size` formula in step with the header it writes
@@ -253,6 +265,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   catches it ("trigger ... unreachable"). Keep x 65-68 open below the ring.
 - A seabed tile can't mix palette 1 (mud) and palette 2 (island/cliff): "tile uses several sub-palettes". Painted
   island cells use the stone-tinted mud (`imud`) for their ground.
+- Squeezing a 32-px face texture into a few pixels point-samples its 1-px lines into stray dots: hollow_caps
+  draws a lowered face from fractions (face_px) instead. The Flats is at 506/512 metatiles and 1019/1024 tiles.
 - `ts_seabed.HOLLOW_CAPS` is painted over fixed map cells: if the Hollow ring moves, `ch2.hollow_caps` asserts;
   re-dump the cells and update the spec (and `CAP_LIP`/`CAP_TCOL` if the east wall's run moved).
 - A 1:2 cliff wall shows only a thin kerb from the 3/4 view (its face is ~12 px wide): where a face must read, use 2:1.

@@ -17,6 +17,18 @@ StartBattle:
  pla
  and #$8000
  sta bt_canlose          ; (battle RAM was cleared by BtInit)
+ ; Let the setup's uploads and the new HDMA channels settle while the screen
+ ; is still black, then upload the palette again: the first frames after
+ ; BtInit carry a long NMI (OAM, BG3 map, the DMA queue), and a channel the
+ ; NMI enables late starts mid-frame from stale table pointers and scribbles
+ ; CGADD/CGDATA (Ch5 review r1: blue dots and green lines on fort backdrops
+ ; with a party of four). A clean palette upload after that repairs CGRAM.
+ jsl WaitFrame
+ jsl WaitFrame
+ A8
+ lda #1
+ sta pal_dirty
+ A16
  jsl FadeIn
  jsr BtLoop
  jsl FadeOut
@@ -124,6 +136,22 @@ BtInit:
  stz ts_shadow
  stz cgwsel_shadow
  stz cgadsub_shadow
+ ; no windows from the field (the yard searchlight leaves WOBJSEL = colour
+ ; window 1 and WH0/WH1 at its last line; the lantern leaves W12SEL)
+ stz W12SEL
+ stz W34SEL
+ stz WOBJSEL
+ stz WBGLOG
+ stz WOBJLOG
+ stz tmw_shadow
+ stz TSW
+ stz WH0
+ lda #$FF
+ sta WH1                 ; window 1 = the whole line, harmless if anything enables it
+ stz WH2
+ sta WH3
+ stz MOSAIC
+ stz SETINI
  stz coldata2_shadow
  stz coldata3_shadow
  lda #$E0

@@ -147,97 +147,73 @@ legend:
   Ô fort_barracks_30_7
   Õ fort_barracks_1_8
   Ö fort_barracks_2_8
-  × fort_barracks_12_8
-  Ø fort_barracks_13_8
-  Ù fort_barracks_14_8
-  Ú fort_barracks_15_8
-  Û fort_barracks_16_8
-  Ü fort_barracks_17_8
-  Ý fort_barracks_18_8
-  Α fort_barracks_19_8
-  Β fort_barracks_29_8
-  Γ fort_barracks_30_8
-  Δ fort_barracks_1_9
-  Ε fort_barracks_2_9
-  Ζ fort_barracks_12_9
-  Η fort_barracks_13_9
-  Θ fort_barracks_14_9
-  Ι fort_barracks_15_9
-  Κ fort_barracks_16_9
-  Λ fort_barracks_17_9
-  Μ fort_barracks_18_9
-  Ν fort_barracks_19_9
-  Ξ fort_barracks_29_9
-  Ο fort_barracks_30_9
-  Π fort_barracks_1_10
-  Ρ fort_barracks_2_10
-  Σ fort_barracks_12_10
-  Τ fort_barracks_13_10
-  Υ fort_barracks_14_10
-  Φ fort_barracks_15_10
-  Χ fort_barracks_16_10
-  Ψ fort_barracks_17_10
-  Ω fort_barracks_18_10
-  α fort_barracks_19_10
-  β fort_barracks_29_10
-  γ fort_barracks_30_10
-  δ fort_barracks_1_11
-  ε fort_barracks_2_11
-  ζ fort_barracks_12_11
-  η fort_barracks_13_11
-  θ fort_barracks_14_11
-  ι fort_barracks_15_11
-  κ fort_barracks_16_11
-  λ fort_barracks_17_11
-  μ fort_barracks_18_11
-  ν fort_barracks_19_11
-  ξ fort_barracks_29_11
-  ο fort_barracks_30_11
-  π fort_barracks_1_12
-  ρ fort_barracks_2_12
-  ς fort_barracks_29_12
-  σ fort_barracks_30_12
-  τ fort_barracks_1_13
-  υ fort_barracks_2_13
-  φ seachest
-  χ fort_barracks_29_13
-  ψ fort_barracks_30_13
-  ω fort_barracks_1_14
-  一 fort_barracks_2_14
-  丁 fort_barracks_29_14
-  丂 fort_barracks_30_14
-  七 fort_barracks_1_15
-  丄 fort_barracks_2_15
-  丅 fort_barracks_3_15
-  丆 fort_barracks_4_15
-  万 fort_barracks_5_15
-  丈 fort_barracks_6_15
-  三 fort_barracks_7_15
-  上 fort_barracks_8_15
-  下 fort_barracks_9_15
-  丌 fort_barracks_10_15
-  不 fort_barracks_11_15
-  与 fort_barracks_12_15
-  丏 fort_barracks_13_15
-  丐 fort_barracks_14_15
-  丑 fort_barracks_17_15
-  丒 fort_barracks_18_15
-  专 fort_barracks_19_15
-  且 fort_barracks_20_15
-  丕 fort_barracks_21_15
-  世 fort_barracks_22_15
-  丗 fort_barracks_23_15
-  丘 fort_barracks_24_15
-  丙 fort_barracks_25_15
-  业 fort_barracks_26_15
-  丛 fort_barracks_27_15
-  东 fort_barracks_28_15
-  丝 fort_barracks_29_15
-  丞 fort_barracks_30_15
-  丟 fort_barracks_14_16
-  丠 fort_barracks_17_16
-  両 fort_barracks_14_17
-  丢 fort_barracks_17_17
+  × fort_barracks_29_8
+  Ø fort_barracks_30_8
+  Ù fort_barracks_1_9
+  Ú fort_barracks_2_9
+  Û fort_barracks_29_9
+  Ü fort_barracks_30_9
+  Ý fort_barracks_1_10
+  Α fort_barracks_2_10
+  Β fort_barracks_29_10
+  Γ fort_barracks_30_10
+  Δ fort_barracks_1_11
+  Ε fort_barracks_2_11
+  Ζ fort_barracks_8_11
+  Η fort_barracks_9_11
+  Θ fort_barracks_22_11
+  Ι fort_barracks_23_11
+  Κ fort_barracks_29_11
+  Λ fort_barracks_30_11
+  Μ fort_barracks_1_12
+  Ν fort_barracks_2_12
+  Ξ fort_barracks_8_12
+  Ο fort_barracks_9_12
+  Π fort_barracks_22_12
+  Ρ fort_barracks_23_12
+  Σ fort_barracks_29_12
+  Τ fort_barracks_30_12
+  Υ fort_barracks_1_13
+  Φ fort_barracks_2_13
+  Χ seachest
+  Ψ fort_barracks_29_13
+  Ω fort_barracks_30_13
+  α fort_barracks_1_14
+  β fort_barracks_2_14
+  γ fort_barracks_29_14
+  δ fort_barracks_30_14
+  ε fort_barracks_1_15
+  ζ fort_barracks_2_15
+  η fort_barracks_3_15
+  θ fort_barracks_4_15
+  ι fort_barracks_5_15
+  κ fort_barracks_6_15
+  λ fort_barracks_7_15
+  μ fort_barracks_8_15
+  ν fort_barracks_9_15
+  ξ fort_barracks_10_15
+  ο fort_barracks_11_15
+  π fort_barracks_12_15
+  ρ fort_barracks_13_15
+  ς fort_barracks_14_15
+  σ fort_barracks_17_15
+  τ fort_barracks_18_15
+  υ fort_barracks_19_15
+  φ fort_barracks_20_15
+  χ fort_barracks_21_15
+  ψ fort_barracks_22_15
+  ω fort_barracks_23_15
+  一 fort_barracks_24_15
+  丁 fort_barracks_25_15
+  丂 fort_barracks_26_15
+  七 fort_barracks_27_15
+  丄 fort_barracks_28_15
+  丅 fort_barracks_29_15
+  丆 fort_barracks_30_15
+  万 fort_barracks_14_16
+  丈 fort_barracks_17_16
+  三 fort_barracks_14_17
+  上 fort_barracks_17_17
 map:
   ................................
   .,:;!=+*%&@$?/\|-_~^<>()[]{}012.
@@ -247,16 +223,16 @@ map:
   .ÁÂÃÄÅÄÃÆÄÆÆÆÆÆÆÇÈÈÈÈÈÈÈÃÈÅÈÃÉÊ.
   .ËÌÄÆÆÆÆÆÄÆÆÍÎÆÆÈÈÎÍÈÈÈÈÈÈÈÈÈÏÐ.
   .ÑÒÆÆÆÆÆÆÄÆÆÆÄÆÆÈÈÈÈÈÈÈÈÈÈÈÈÈÓÔ.
-  .ÕÖÄÆÄÄÆÆÄÆÄ×ØÙÚÛÜÝΑÈÈÈÈÈÈÈÈÈΒΓ.
-  .ΔΕÆÆÄÄÄÆÆÆÆΖΗΘΙΚΛΜΝÈÈÈÈÈÈÈÈÅΞΟ.
-  .ΠΡÆÆÄÆÄÆÆÆÆΣΤΥΦΧΨΩαÈÈÈÈÈÈÈÈÈβγ.
-  .δεÆÆÆÄÄÆÆÆÆζηθικλμνÈÈÈÈÈÈÈÈÈξο.
-  .πρÄÆÄÆÆÄÆÆÆÆÆÆÆÈÈÈÈÈÈÈÈÈÈÈÈÈςσ.
-  .τυÃÆÅÆÃÆÆφÆÄÄÆÆÈÈÈÈÈφÈÈÃÈÅÈÃχψ.
-  .ω一ÆÆÆÄÆÄÆÄÆÄÆÄÄÈÈÈÈÈÈÈÈÈÈÈÈÈ丁丂.
-  .七丄丅丆万丈三上下丌不与丏丐ÄÈ丑丒专且丕世丗丘丙业丛东丝丞.
-  ..............丟ÆÈ丠..............
-  ..............両ÆÈ丢..............
+  .ÕÖÄÆÄÄÆÆÄÆÄÆÆÄÄÈÈÈÈÈÈÈÈÈÈÈÈÈ×Ø.
+  .ÙÚÄÆÆÆÆÆÆÄÆÄÆÆÆÈÈÈÈÈÈÈÈÈÈÈÈÅÛÜ.
+  .ÝΑÆÆÆÆÄÄÆÆÆÆÄÆÄÈÈÈÈÈÈÈÈÈÈÈÈÈΒΓ.
+  .ΔΕÆÆÄÆÆΖΗÆÆÆÆÆÆÈÈÈÈÈÈΘΙÈÈÈÈÈΚΛ.
+  .ΜΝÆÆÆÆÆΞΟÆÄÆÄÄÆÈÈÈÈÈÈΠΡÈÈÈÈÈΣΤ.
+  .ΥΦÃÆÅÆÃÆÄΧÄÆÄÆÄÈÈÈÈÈΧÈÈÃÈÅÈÃΨΩ.
+  .αβÄÄÆÆÄÆÆÆÆÆÆÆÆÈÈÈÈÈÈÈÈÈÈÈÈÈγδ.
+  .εζηθικλμνξοπρςÆÈστυφχψω一丁丂七丄丅丆.
+  ..............万ÆÈ丈..............
+  ..............三ÆÈ上..............
 npcs:
   5 9 soldier right still f5_sleeper
 warps:
@@ -266,3 +242,7 @@ signs:
   28 9 f5_tamsin_bunk
   11 3 f5_roster
   20 3 f5_orders
+  3 5 f5_bunk_letter
+  24 5 f5_bunk_dice
+  7 13 f5_bunk_boots
+  26 13 f5_bunk_lamp

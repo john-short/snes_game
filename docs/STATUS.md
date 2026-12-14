@@ -203,15 +203,15 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Scenes: the capture at the gate (Vash takes Mira's lantern; Osk and Pell `leave`), Mira alone in the cell,
   the interview in irons (Corvane to Hob's face: the dying stars, "A dry sea can be crossed. A dark sky cannot
   be relit.", Liss's pin; Hob cuts him off), Tamsin opens the cell and confesses the flame guards and night 0
-  (joins at L20), Osk in the kennels (silent at Tamsin; they settle it at her bunk), Pell burns the Gate page,
+  (joins at the party's level), Osk in the kennels (silent at Tamsin; they settle it at her bunk), Pell burns the Gate page,
   the keeper's portrait (young Corvane beside a keeper of the Rime Light), Vash on the stair (Cell Key, the
   lantern back), the oubliette (Hob and Mira's first real scene: the Abbess's message, Liss Tolle, the Rime
-  Light), the Argus (Hob takes the beam meant for Mira; she shuts the turret down), Durrow's men at the sea-gate
+  Light), the Argus (Hob takes the beam meant for Mira; she walks the broken beam to the turret lever), Durrow's men at the sea-gate
   (Teo talked).
 - Puzzles: the signal flags (roster code in the barracks, code book in the chart room, five halyards in the
   signal tower; a wrong hoist calls a patrol and changes the code), the keep portcullis, the Cell Key grate.
 - Hardware: **the Argus is a Mode 7 boss** (battle/bt_mode7.asm, art tools/art/m7_argus.py): the lens on the
-  Mode 7 plane over a mid-screen BGMODE split (HDMA ch1: Mode 7 above line 160, Mode 1 with the windows below),
+  Mode 7 plane over a BGMODE split (HDMA ch1: Mode 1 for the top message band, Mode 7 to line 160, Mode 1 with the windows below),
   turning a full eased turn every 512 frames, breathing, zoom punch when it acts, three shutters whose hit
   flash and death fade come free from the enemy palette code, and a topple (spin, shrink, drop) when the lens
   dies. **The yard searchlight** (field/beam.asm): an HDMA window wedge sweeps the night yard and shows it in
@@ -220,12 +220,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   Captain, Signal Bosun; bosses Commodore Vash (L23) and the Argus (L24, with three Argus Shutters). Items:
   Argus Prism (charm), Naval Pistol and Officer Coat in the armoury.
 - Test: `tools/emu/play_ch5.py` chains from ch4_end.state (now saved on the Shoals) and plays to `CH5_END`.
-  Last run (after merging dev): Ch5 L24 -> L27, 33 fights, the Argus won with three of four down, so Tamsin
-  patches the party up (`heal`) after it; a yard fight on the walk to the sea-gate used to wipe them (balance.py:
-  84% at L23, 98% at L25; the bots arrive about L24 from play_ch4, the plan expects L20). Chain play time 28.7 min. The night tint on the Shoals
-  and the yard is very dark navy: worth an art-review look.
+  Last run (review r1 fixes): Ch5 L23 -> L26, 19 fights, no grind; Tamsin patches the party up (`heal`) after
+  the lever. Chain scripted play time 29.7 min (Ch5 3.8 min: fewer fights since the yard went quiet).
 - Not done yet (next pass): guard sight cones in the cells and barracks (guards fight only when spoken to), Hob
   as a walking follower (he appears in scenes only), the mid-fight Hob cutscene (it plays before the Argus fight),
+  party talk and camps, the 75-minute length,
   Pell's burnt-fingers weaker Spark, the optional *Kestrel* interior and side quest, an Argus turret prop on the
   yard map, Mode 7 floor under the lens.
 
@@ -256,6 +255,42 @@ that reviewers should look at. It is a work in progress, not a final report.
   gallery reads as a room, not a ledge over the sea (no parapet or drop); the lava and wind bands are still
   straight runs; Hob is not talkable as a spawned actor (signs on his bed instead); the Leviathan's Ribs,
   Interlude A/B, tier 2 (Mire Light, Veil Lantern) and the Rime Light are parts 2-3.
+
+## Chapter 5 review r1 fixes (docs/reviews/ch5-r1.md, Dec 14)
+- Fix 1, battle palette corruption (blue dots / green lines on fort backdrops with a party of four): the first
+  frames after `BtInit` carry a long NMI, and an HDMA channel enabled late starts mid-frame and scribbles CGRAM.
+  `StartBattle` now waits two frames under black and re-uploads the palette before `FadeIn`; `BtInit` also clears
+  the window registers, MOSAIC and SETINI (GOTCHAS).
+- Fix 2, Mode 7 banner: lines 0-31 (0-63 while a list is up) stay Mode 1, so "Enemies appear!", art, action
+  (Beam Sweep) and target names show; the lens moved down to line 97 and the formation's positions with it.
+- Fix 3, night tint: half ADD toward a deep blue-grey (c/2 + fixed/2) on BG1 BG2 OBJ, so detail survives and
+  sprites in palettes 4-7 are tinted with the scene; after the signal the same maps use a paler dawn. The
+  prologue (also `night`) gets the new look. Not done: light pools around lamps.
+- Fix 4, story: five towers / five boatloads of marines (not twelve lamps); dawn is real (dawn tint after
+  `SIGNAL_DONE`, "the last stars ... already paling" after the Argus); Hob crawls behind a gun carriage himself,
+  so Osk fighting is right; Tamsin stands silent by the door at the interview; Hob heard about the Archive from
+  the marines ("Vash talks most"); Vash says three nights.
+- Fix 5, climax in play: the Argus fight now ends with `ARGUS_BROKEN`; the broken beam keeps sweeping and the
+  player walks to the turret stair by the keep door (yard 22,9 / 25,9; the west and north walls are the safe
+  route, the beam throws you back to the west wall if it catches you) and hauls the lever three times
+  (`f5_lever`, `ARGUS_BEATEN`). Hob's wound is still staged before the fight (the mid-fight cutscene needs a
+  battle-script hook).
+- Fix 6, balance: `PartyJoin` raises a late joiner to the party's average level (`PartyCatchUp`); PLAN section 2
+  re-banded (Ch5 L24-28, Ch6+ +4); Ch5 enemies' xp 0.55 -> 1.0 because fix 9 removed the yard's random fights;
+  the Argus HP x3.0 -> x2.7.
+- Fix 9/10: the yard is `fort_quiet` (the beam is the only source of yard fights); the beam holds still while a
+  script runs and restarts from its left end after.
+- Fix 8 (part): the blue compass rose is gone from the yard (an iron traverse ring) and the keep hall (a striped
+  runner); Corvane's quarters get a small plain cloth, the barracks straw instead of a rug (the chart room keeps
+  the Admiralty lattice rug); each halyard shows its flag folded on the cleat; the Argus lens has a crack, a soot
+  streak, a maker's plate and two lost rivets so the turn reads. Not done: the Shoals' 16 px road and channel,
+  an Argus tower on the yard wall, pipe-like rims, room clutter, signal floors 2/top look alike.
+- Fix 7 (part): four marines' bunks in the barracks tell night nought from below (letter, dice, Bryce's boots,
+  a whittled lamp). SFX: bell for the alarm and the wrong hoist, fire for Pell's page, new `chain` (portcullis,
+  lever) and `cannon` (the Meridian's gun). Still short of the 75-minute plan: see "Not done yet" above.
+- Test: chain Ch1-5 passes (exit 0, after merging dev); play_ch5 L23 -> L26 in 19 fights with no grind, the Argus
+  won with all four up. play_ch4 turns back to the shelter at 75% HP (was 65%): the road packs wiped the pair once
+  the RNG shifted.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
@@ -505,7 +540,13 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   128x96 block (mirrored columns dropped: they showed a seam). Rubble = lit stone bed + blocks, ragged S_OUT rim,
   cast shadow only on the floor. Ossuary east bay buried by a collapse; belfry has a fallen fifth bell. Crypt
   surface line adds the sub screen (BG1 on TS while flooded), so it lights floor and walls but not the void.
-  Open: belfry floor hole, garden/garth share one blob shape, drifts one shape, more furniture
+  r9 round: rubble shaded from a height field lit from the upper left (crest bright, front mid), rounded toe,
+  dithered floor shadow. Paving has an alternate 128x96 block (edge stones shared, interior re-laid) mixed per
+  block by mapc (pattern `alts`); court repeat match 61% -> 52% at 128 px. Scriptorium and belfry moved to
+  tileset `abbey_up` to make room. Nave shaft brighter (BRIGHT 4); scriptorium shaft from the east window.
+  Belfry has a splintered floor hole (`boards_hole`). Then: cloister on its own tileset `abbey_cl` with a squarish
+  `garth` (court keeps `garden_bed`), drift stamps drift_c (long tongue) and drift_d (small heap; not in abbey_in),
+  two tents flipped, crypt tombs staggered. Open: more furniture, a second tent stamp
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
@@ -558,6 +599,13 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   nothing (no 1:2 rail, no 8-px notch). pond_b dropped (pools are pond_c variants: small/long/tall/big/wide) to pay
   for the caps; damp patches are no longer spliced (the seams broke the crack network), only flipped. Seabed
   1002/1024 tiles.
+- Art r10 nits: the Hollow funnel's west wall is now the east wall mirrored (one 2:1 run each), so its ends
+  take the same painted caps flipped (no 1:2 rail beside the trail, no tiles); the strip's straight west side below
+  each corner is painted with a +-6 px wobble (cap 'v'); a lowered face keeps its strata (bedding planes, tide line,
+  foot at fixed fractions), ends in a 1-px outline and drops its rubble, and lone grass pixels are removed at the
+  tip. Cloud shadows are lens-shaped (half-width (1 - t^2)^0.9), so tops and bottoms close to points instead of
+  long 2-line steps. Seabed 1019/1024, Flats 506/512 metatiles (damp_b no longer flipped upside down: metatiles).
+  The funnel is symmetric again (the price of the free mirrored caps). play_ch5 grinds to 23 before Vash.
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
@@ -668,6 +716,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   it (the Gallery desks showed the floor from before the rings moved) and casts a shadow painted into the floor (a
   two-step dark band below and right, spilling into the next cells). Reading tables come bare, with books or with an
   open ledger. The `contact=` dither is no longer used by any prop.
+- Art r10 fixes: furniture shadows are unioned per room before darkening (overlaps no longer stack to near-black;
+  painted once as a union, `paint_room`). Orrery dais is a slate disc with a porphyry wedge and a tilted brass
+  orbit with three planets, no concentric rings. New props `rtable_t` (books slid off) and `chair_t` (chair knocked
+  over); desks mix bare/open-ledger/books/toppled; the stranded A3 chair now sits at its desk or lies toppled. Pulping
+  Room: ink flood from the vat and a fallen drying line (`fallen_line`, papers trail). Stacks south: books trail from
+  the broken case. Stacks map ~510/512 metatiles.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
