@@ -32,12 +32,21 @@ later:
 # the picket (triggers across the beach, row 20): an init script can't warp, this one ends at Brindle
 script b6_tern
   if IB_STOOD -> done
+  setpos player 16 20
+  face player up
+  spawn 7 tamsin 15 21 up
+  spawn 8 osk 17 21 up
+  spawn 9 pell 16 22 up
+  move player up4
+  move 7 up4
+  move 8 up4
+  move 9 up4
   text "Voice: That's far enough! Admiralty picket, Rime Shelf! Heave to and show your colours!"
   text "Tamsin stops dead on the sand."
-  text "Tamsin: ...Wick?"
+  text "Tamsin[surprised]: ...Wick?"
   text "The man at the front is broad and grey-bearded, in a lieutenant's coat that doesn't fit him across the shoulders. He lowers his glass very slowly."
   text "Wick: Lieutenant Hale."
-  text "Tamsin: Wick Aldous. You're wearing a lieutenant's coat."
+  text "Tamsin[surprised]: Wick Aldous. You're wearing a lieutenant's coat."
   text "Wick: Acting captain of the Tern. They gave me her and the coat the week after they paid us off, and the old crew, the ones I could find. Orders are to hold the Shelf edge."
   text "Wick: Against a keeper's girl on a Varrin boat, the orders say. And you, ma'am. I said Hale's in a cell or drowned. Ness said she'd be the one steering."
   text "Ness: I said she'd be the one arguing with whoever was steering."
@@ -46,12 +55,12 @@ script b6_tern
   text "Wick: I can't do that, ma'am. You know I can't. You taught me I can't. It's in the book. You read it to us off the Shoals every Sunday."
   if KESTREL_LOG -> talk
   # ---- no crew list: they fight, and are stood down after ----
-  text "Tamsin: Then I'm sorry, Wick."
+  text "Tamsin[sad]: Then I'm sorry, Wick."
   text "Wick: So am I, ma'am. Tern's company! Clear for action!"
   battle kestrel_crew
   text "The last of the Tern's hands goes down on one knee in the snow. Wick puts his cutlass point first into the sand, and leans on it, breathing hard."
   text "Wick: That's... that's the book, then. We held. We were beaten. That's an honest page, ma'am. I can write that one."
-  text "Tamsin: Get up, Wick. All of you. Nobody's writing anything."
+  text "Tamsin[sad]: Get up, Wick. All of you. Nobody's writing anything."
   goto stood
 talk:
   # ---- the crew list (Ch5, the Kestrel's log): Tamsin talks them down ----
@@ -63,9 +72,9 @@ talk:
   text "Tamsin: Ness Corley, of Gale Rock. And Hannah Rook, cook, of the Rime Shelf. Whose home is that way."
   move 14 face_up
   text "Tamsin points past the Tern at the ice, and the cliff, and the dark."
-  text "Tamsin: I wrote down where you lived, every one of you, on the day they paid you off. I wrote it in the log so I could find you again when this was done. It isn't done. But I found you."
-  text "Tamsin: The Admiral capped the lamps. I fitted the guards on the wicks myself, I did, along this coast. And the keeper's girl is going up the last tower to take the last cap off, because it's Hannah's home and Mira's mother's lamp, and because it's right."
-  text "Tamsin: That's not in the book, Wick. I've looked. I'm asking you anyway."
+  text "Tamsin[sad]: I wrote down where you lived, every one of you, on the day they paid you off. I wrote it in the log so I could find you again when this was done. It isn't done. But I found you."
+  text "Tamsin[sad]: The Admiral capped the lamps. I fitted the guards on the wicks myself, I did, along this coast. And the keeper's girl is going up the last tower to take the last cap off, because it's Hannah's home and Mira's mother's lamp, and because it's right."
+  text "Tamsin[sad]: That's not in the book, Wick. I've looked. I'm asking you anyway."
   text "A long silence. The Tern's masthead lamp ticks in the cold."
   text "Hannah: ...My mother lived under that light all her life. She used to say you could read by it in your bed at the Shelf, the winter nights. She was sorry for the folk who couldn't."
   text "Hannah Rook unbuckles her cutlass and drops it in the snow."
@@ -73,21 +82,31 @@ talk:
   text "Dace Fell, who never says a word, drops his too, and goes and stands next to Hannah."
   text "Wick: ...Ah, damn the book."
   text "Wick: Tern's company. Stand down. ...Welcome aboard, Lieutenant. Captain. Whatever you are now."
-  text "Tamsin: Just Tamsin. For now."
+  text "Tamsin[happy]: Just Tamsin. For now."
   setflag IB_TALKED
 stood:
   setflag IB_STOOD
+  fadeout
+  setpos player 14 12
+  face player up
+  setpos 7 13 12
+  face 7 up
+  setpos 8 15 12
+  face 8 left
+  setpos 9 12 12
+  face 9 right
   music camp
+  fadein
   text "A fire on the sand in the Tern's lee. Hannah Rook makes a stew out of the Tern's hold and Osk's pack, and nobody asks which is which."
   text "Wick: Something you'd better see, Lieu... Tamsin. We stopped a runner from the Meridian two nights ago. Her mate said the Meridian came off the mud bar on the new water. She's anchored across the Seabed Gate now, the deep hole south of Brindle, every gun run out."
-  text "Mira: The Gate. Under Brindle."
-  text "Osk: Under your house. All this time."
+  text "Mira[surprised]: The Gate. Under Brindle."
+  text "Osk[surprised]: Under your house. All this time."
   text "Pell: The black pin on the fort's sea table. I thought it was the middle of the sea. It was the middle of ours."
   text "Wick: And this was in her bag. Sealed, in the Admiral's own hand. I didn't know whose it was to open."
   text "He holds out a letter. Tamsin takes it, and turns it over, and goes very still."
   text "Tamsin: Miss Imogen Corvane. The Admiralty House, Gallow."
-  text "Pell: The desk in his quarters. The letter he never sent. 'My dear Imogen'. You told me to leave it."
-  text "Mira: It isn't ours, Tamsin."
+  text "Pell[surprised]: The desk in his quarters. The letter he never sent. 'My dear Imogen'. You told me to leave it."
+  text "Mira[sad]: It isn't ours, Tamsin."
   text "Tamsin: No. ...But he's out there across the Gate with every gun run out, and his daughter is going to get this letter or she isn't, and I'd like to know which kind of man I'm going to stop."
   text "She breaks the seal."
   music tamsin
@@ -101,14 +120,14 @@ stood:
   text "Tamsin: 'Your loving father. P.S. Practise the seventh star. It is still there. It is only faint.'"
   text "She folds it along its creases, very carefully, and puts it inside her coat."
   text "Nobody says anything. The fire spits."
-  text "Osk: ...Four. At Gale Rock, through his telescope, there were six."
+  text "Osk[sad]: ...Four. At Gale Rock, through his telescope, there were six."
   text "Pell: Two since. The Mire, and the Lantern. He's counting us."
-  text "Mira: I know he is. I watched the star go out myself. It doesn't make him right."
-  text "Tamsin: It doesn't make him wrong, either. That's what I can't stand about him. That's what I could never stand."
-  text "Tamsin: I'll give it to her myself. When this is done. Whatever this is when it's done."
+  text "Mira[angry]: I know he is. I watched the star go out myself. It doesn't make him right."
+  text "Tamsin[sad]: It doesn't make him wrong, either. That's what I can't stand about him. That's what I could never stand."
+  text "Tamsin[sad]: I'll give it to her myself. When this is done. Whatever this is when it's done."
   text "Hannah: Keeper. The Rime Light's three days over the ice, and the ice is rotten at the edges. It bears a light boat at night, when it's coldest. Sail by night with your lantern mast lit, and keep the tower on your bow."
   text "Hannah: And keeper. Go home first. I've seen that look on Liss Tolle. Go home and sleep in your own bed, one night, before the Rime."
-  text "Mira: You knew my mother?"
+  text "Mira[surprised]: You knew my mother?"
   text "Hannah: Everybody on the Shelf knew your mother. I was the cook at her station, the last winter. Go home. Then come and find me, and I'll tell you about her on the way."
   fadeout
   text "The Tern's company stays on the Shelf edge, a picket that has stopped picketing. The Gristle runs south through the dark, all night, on a falling wind."
@@ -141,9 +160,9 @@ script b6_home
   wait 30
   text "Brindle. The Tolle house, the next morning. Or the morning after that."
   text "Rhee: Mira. Mira. Mira Tolle, open your eyes or I'm fetching the bucket."
-  text "Mira: ...Mm. I'm up. I'm awake."
+  text "Mira[sad]: ...Mm. I'm up. I'm awake."
   text "Rhee: You are lying in your boots where Osk put you at dawn yesterday, and you have slept round the clock and half again."
-  text "Mira: Yesterday?"
+  text "Mira[surprised]: Yesterday?"
   text "Rhee: I shook you at noon. I shook you at supper. I sat on the end of your bed half the night, the way I sat with your mother."
   move player up
   text "Across the room, Father is out of bed: in a chair by the window, a stick across his knees, his bad side held carefully away from the arm."
@@ -159,16 +178,16 @@ script b6_home
   text "Mira sits by the window. Outside, the bay is still mud as far as the point, but there's a gleam in the channel past the harbour wall, a long flat silver line that wasn't there a month ago."
   text "Hob: Four. Four towers. I counted them from this window, nights. I can see the Lantern from here, if I lean, and the Skerry's a red star south-east, low."
   text "Hob: Osk says you fell asleep at the tiller and never stirred when he took it. Osk can't take a tiller from a sleeping cat without waking it."
-  text "Mira: I was tired. It was a long way."
+  text "Mira[sad]: I was tired. It was a long way."
   text "Hob: It's a little more each time. Isn't it."
-  text "Mira: ...A little."
+  text "Mira[sad]: ...A little."
   text "Hob: Your mother was the same. Each lamp she lit, she slept heavier after. She never minded it. She said it was like giving blood: you've plenty, it comes back."
   text "Hob: It came back. Every time. Until the Rime."
-  text "Mira: I'm going to the Rime Light, Father."
+  text "Mira[angry]: I'm going to the Rime Light, Father."
   text "Hob: I know you are. I'm not going to say don't. I said it once, on a note on my desk, and look where it got me."
   text "He laughs, and it turns into a cough, and he holds his side until it passes."
   text "Hob: There's a third verse. To the song. Ilse gave you the second, the one that holds the bells. I've been lying here a month deciding whether to give you the third."
-  text "Mira: Why wouldn't you?"
+  text "Mira[surprised]: Why wouldn't you?"
   text "Hob: Because it's the true one. The first verse is the one we sing to the lamp of a morning. The second is the one that holds. The third's the one that says what it costs."
   text "Hob: My mother sang it to me the night before she rowed out to light the Skerry in the great storm, the winter its Varrin keeper lay sick. Liss sang it on this bed, the night before the Rime. I've never sung it since."
   text "He closes his eyes. And then, quietly, in a voice that was a good voice once, Father sings."
@@ -178,11 +197,11 @@ script b6_home
   text "Mira sings it back, line by line. She gets the last line wrong the first time, and right the second."
   text "Mira learned the third verse of the Keeper's Song."
   text "Hob: That's all of it I can give you. The first you'll have when the lamp's yours: I promised your mother. The last I don't know. Liss said it was the Rime Light's, and you learn it up there or not at all. Every keeper climbs the last stair on her own, she said."
-  text "Mira: Then I'll learn it up there."
+  text "Mira[angry]: Then I'll learn it up there."
   text "Hob: You will. And then you'll come back down, and you'll sleep as long as you like, and I'll sit on the end of the bed and Rhee can do the porridge."
-  text "Mira: Promise?"
+  text "Mira[sad]: Promise?"
   text "Hob: I don't make promises I can't keep, girl. ...That's why I'm making you make it. Come back from the Rime."
-  text "Mira: I'll come back."
+  text "Mira[happy]: I'll come back."
   text "Downstairs, something hisses and smells of smoke, and Rhee says a word Mira didn't know she knew."
   text "Hob: There. Somebody's burned the porridge. Go on. Your crew's on the beach. Go and find Liss's tower."
   setflag S6_TOLD
