@@ -27,27 +27,35 @@ legend:
   ^ bones
   < cauldron
   > stool
-  ( table_l
-  ) table
-  [ table_bowls
-  ] table_r
-  { stool_tip
-  } table_tip
-  0 puddle
-  1 pew_heap_0_0
-  2 pew_heap_1_0
-  3 pew_heap_2_0
-  4 pew_heap_3_0
-  5 pew_heap_0_1
-  6 pew_heap_1_1
-  7 pew_heap_2_1
-  8 pew_heap_3_1
-  9 rubble
-  a kelp
-  b pew_heap_0_2
-  c pew_heap_1_2
-  d pew_heap_2_2
-  e pew_heap_3_2
+  ( drift_c_0_0
+  ) drift_c_1_0
+  [ drift_c_2_0
+  ] drift_c_3_0
+  { table_l
+  } table
+  0 table_bowls
+  1 table_r
+  2 drift_c_0_1
+  3 drift_c_1_1
+  4 drift_c_2_1
+  5 drift_c_3_1
+  6 stool_tip
+  7 table_tip
+  8 puddle
+  9 pew_heap_0_0
+  a pew_heap_1_0
+  b pew_heap_2_0
+  c pew_heap_3_0
+  d pew_heap_0_1
+  e pew_heap_1_1
+  f pew_heap_2_1
+  g pew_heap_3_1
+  h rubble
+  i kelp
+  j pew_heap_0_2
+  k pew_heap_1_2
+  l pew_heap_2_2
+  m pew_heap_3_2
 map:
   .......................,:.,...
   .......................;!.;...
@@ -57,12 +65,12 @@ map:
   ..++=?=+=+~~?=+=++++?==~++=+..
   ..?/++=+==~=^~=<+$=+=+?++=+=..
   ..+=++=++=++++++?====++~++$+..
-  ..++=>++++>+=?+=~+?++++??$+=..
-  ..==()[))[)]+++~+++={++++=+?..
-  ..++~==+>+=~++=+>+++?==}=+==..
-  ..=~=+=+0=++{=+([]==++1234=+..
-  ..+++()]==+=+=++=?{}==5678==..
-  ..=9++>+=}++++a=~?+++}bcde++..
+  ..++=>++++>+()[]~+?++++??$+=..
+  ..=={}0}}0}12345+++=6++++=+?..
+  ..++~==+>+=~++=+>+++?==7=+==..
+  ..=~=+=+8=++6=+{01==++9abc=+..
+  ..+++{}1==+=+=++=?67==defg==..
+  ..=h++>+=7++++i=~?+++7jklm++..
   ..==+~+=+=+?=++=++++====+=++..
   .............?+~..............
   .............?++..............

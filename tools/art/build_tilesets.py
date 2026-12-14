@@ -29,6 +29,7 @@ TILESETS = [
     ('port', ts_port.build_port),
     ('wreck', ts_wreck.build_wreck),
     ('abbey', ts_abbey.build_abbey),
+    ('abbey_cl', lambda out: ts_abbey.build_abbey(out, 'abbey_cl')),
     ('abbey_in', lambda out: ts_abbey.build_abbey(out, 'abbey_in')),
     ('abbey_dk', lambda out: ts_abbey.build_abbey(out, 'abbey_dk')),
     ('abbey_up', lambda out: ts_abbey.build_abbey(out, 'abbey_up')),
