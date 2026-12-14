@@ -23,6 +23,8 @@ TextInit:
  lda #1                  ; no variable-width tiles pending
  sta vwf_lo
  stz vwf_hi
+ sta vwf_lo2
+ stz vwf_hi2
  jsl Bg3Clear
  plp
  rtl

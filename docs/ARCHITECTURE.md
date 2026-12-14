@@ -110,6 +110,9 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
 
+The battle status canvas has a second dirty range (`vwf_lo2/hi2`): `VwfNmiUpload` sends it only when the main
+range is empty (and `bg3_alt` is set), and `VwfSync` never waits for it.
+
 A routine that draws on its own canvas while another is open (Yes/No over the dialogue, the battle names) pushes the
 pen vars `vwf_x..vwf_base` and pops them after, **except `vwf_lo`/`vwf_hi`**: those hold the pending upload range,
 and putting the old range back drops the new canvas's tiles (they show stale VRAM: GOTCHAS).

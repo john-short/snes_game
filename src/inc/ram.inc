@@ -109,8 +109,10 @@ pad_latch:     .res 2     ; buttons newly pressed at any vblank since the last W
 pad_lprev:     .res 2     ; JOY1L at the last vblank (for pad_latch)
 pad_buf:       .res 2     ; nonzero: WaitFrame adds pad_latch to pad_pressed (battle Arts/Item lists; elsewhere the old edge test only)
 bg3_alt:       .res 2     ; nonzero: BG3 map at VRAM_BG3_MAP_BT (battle); NMI uploads bg3_buf there
+vwf_lo2:       .res 2     ; second dirty VWF range: the battle status canvas (BtStatusCanvas), uploaded
+vwf_hi2:       .res 2     ; only when vwf_lo..vwf_hi is empty and bg3_alt is set; VwfSync doesn't wait for it
 .endv
-.assert bg3_alt + 2 <= $0100, "engine vars overflow into $0100"
+.assert vwf_hi2 + 2 <= $0100, "engine vars overflow into $0100"
 
 ; OAM shadow (544 bytes)
 .virtual $0200

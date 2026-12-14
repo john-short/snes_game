@@ -1291,6 +1291,10 @@ BTS_PITCH = 12
 .assert BTS_TILE + BTS_W * BTS_H <= VWF_MAX_TILES, "battle status canvas past the VWF tiles"
 BtStatusCanvas:
  .ai16
+ lda vwf_lo              ; the main dirty range stays as it was (this canvas has its own)
+ pha
+ lda vwf_hi
+ pha
  ldx #0
 -
  lda vwf_x,x
@@ -1434,10 +1438,6 @@ BtStatusCanvas:
  lda #1
  sta bg3_dirty
  A16
- lda vwf_lo              ; keep this canvas's pending upload range
- sta t6
- lda vwf_hi
- sta t7
  ldx #vwf_base - vwf_x
 -
  pla
@@ -1445,10 +1445,17 @@ BtStatusCanvas:
  dex
  dex
  bpl -
- lda t6
- sta vwf_lo
- lda t7
+ pla
  sta vwf_hi
+ pla
+ sta vwf_lo
+ ; the whole canvas goes up through the second range (VwfNmiUpload), so a
+ ; status redraw never holds up VwfSync for the message or list canvases:
+ ; taps that landed while those waited on it were lost
+ lda #BTS_TILE
+ sta vwf_lo2
+ lda #BTS_TILE + BTS_W * BTS_H - 1
+ sta vwf_hi2
  rts
 
 ; ptr0 = name of character A.

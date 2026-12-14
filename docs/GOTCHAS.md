@@ -523,6 +523,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Event flag numbers come from scriptc's first-use order and shift when scripts change, so an SRAM save from an
   older build reads the wrong flags (the file screen showed "Chapter 8" at the Rime Light). Test the file screen
   with saves made from states of the same build (`mksave`-style), not an old `.srm`.
+- `VwfSync` (inside every `VwfOpen`) waits for the whole dirty range, and a tap that lands during that wait is
+  lost (WaitFrame consumes it). The battle status canvas (126 tiles at 256+) merged into the message range made
+  each sync ~8 frames and the bots' boss win rates fell (Vash 100% -> 44%). It now has its own range
+  (`vwf_lo2/hi2`), uploaded only when the main range is empty: keep big, often-redrawn canvases out of the main range.
 - Menu RAM (`$1800+`, menu.inc) is shared with battle RAM, so after a fight every menu var holds battle data. A
   var that a per-frame routine reads (like `m_faces` in `MnDrawPortraits`) must be cleared in `MnBegin`: a stale
   `m_faces` drew junk faces and clobbered t4-t6 under other menus' loops.
