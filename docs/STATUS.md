@@ -43,6 +43,13 @@ that reviewers should look at. It is a work in progress, not a final report.
   Played start to the cave mouth in snes9x with tools/emu/nav.py; the boss was
   checked with a test build (LS_LEVEL) and balanced with tools/data/balance.py.
 
+## Dialogue portraits (engine, Dec 14)
+- Engine in place: a page whose speaker has a portrait shows a 48x48 face at the left of the box (src/field/face.asm,
+  bank `$F7`), and its text wraps beside it. Source art is PNG drop-in (`assets/portraits/`, PIPELINES "A portrait").
+- **No portrait art yet.** The first painted set (procedural, then flat planes) was rejected by John (Osk read as
+  wonky and heavy); a new thread is redoing the art from scratch. Until then `faces.txt` is empty and no face shows.
+- Not done yet: menu portraits (main menu/status 48x48 cells), hero expressions.
+
 ## Chapter 2: the Dry Flats and Port Gallow (first pass, built Dec 13)
 - Three new tilesets: `seabed` (cracked mud, wet sand, salt pans, the shell-grit
   Varrin trail with no encounters, island plateaus with two-cell tide-line

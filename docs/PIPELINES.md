@@ -22,6 +22,18 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    `pose`, `pan`, `fadewhite`/`whitein` and `boxtop on` (when the speakers stand low on the screen) do the rest
    (TOOLCHAIN.md). Hide spawned party actors before the scene ends. Look at it with tools/emu/stage_test.py.
 
+## A portrait
+1. Paint the face as a 48x48 PNG: opaque (draw the background and frame in the picture; the window navy is
+   `#203058`), at most 15 colours, the face turned right toward the text, light from the upper left
+   (milestones/style-r1/STYLE_GUIDE.md). Save it as `assets/portraits/<key>.png`; an expression is
+   `<key>_<expr>.png`.
+2. Add `<key>: Speaker Name, Other Name` to `assets/portraits/faces.txt`. The names must match the dialogue's
+   `Name:` headers exactly.
+3. Build. portraits.py packs bank `$F7` and fails on a wrong size, a transparent pixel or more than 15 colours;
+   scriptc then gives every page of that speaker the face byte and wraps it narrower.
+4. Check it in the game: `FACE_SHOTS_MAX=2 python3 tools/emu/face_shots.py play_ch2.py` saves a 2x shot of every
+   face that appears (build/face_shots/).
+
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
@@ -250,6 +262,10 @@ than cutting the art: that is per-map tile streaming at no engine cost.
    Palette 26 is Ambry's crimson coat. Stooped bodies (`body='stooped'`) sink the head 3 px and push it 2 px forward
    in profile, with a hump; `vash_frames`, `ambry_frames` and `hound_frames` in sprites.py are hand touches (beard
    open at the mouth, scholar's cap, the hound's down view with drop ears and a muzzle).
+7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
+   sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
+   (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
+   build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
 
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
