@@ -82,8 +82,11 @@ class Material:
     spec adds a hard highlight (the last ramp colour) where N.L is high;
     tex(x, y) adds to the luminance (pixel coordinates)."""
 
+    default_dither = 0.07          # crisp clusters (style guide: dither only in narrow transitions)
+
     def __init__(self, ramp, amb=0.18, diff=0.95, spec=0.0, spec_at=0.93, tex=None, bias=0.0,
-                 dither=0.16, out=None, sel=None):
+                 dither=None, out=None, sel=None):
+        dither = Material.default_dither if dither is None else dither
         self.ramp = list(ramp)
         self.amb, self.diff, self.spec, self.spec_at = amb, diff, spec, spec_at
         self.tex, self.bias, self.dither = tex, bias, dither
@@ -368,15 +371,15 @@ class Scene:
         return out
 
 
-def background(img, dark, mid, frame, light=None):
-    """Fill the empty pixels: a vertical dither from `mid` (top) to `dark`
-    (bottom) and a 1 px rounded frame in `frame`."""
+def background(img, fill, frame, _unused=None):
+    """Fill the empty pixels with one flat colour (style guide: flat navy, no
+    gradient) and draw a 1 px frame with the corners rounded by a pixel."""
+    if _unused is not None:           # old call shape background(img, dark, mid, frame)
+        fill, frame = fill, _unused
     for y in range(H):
         for x in range(W):
-            if img[y][x]:
-                continue
-            t = (y - 14) / 16.0
-            img[y][x] = dark if t > bayer(x, y) else mid
+            if not img[y][x]:
+                img[y][x] = fill
     for y in range(H):
         for x in range(W):
             if x in (0, W - 1) or y in (0, H - 1):
@@ -411,3 +414,93 @@ def to_image(img, pal, scale=1):
     if scale != 1:
         im = im.resize((w * scale, h * scale), Image.NEAREST)
     return im
+
+
+# ---------------------------------------------------------------------------
+# 3D heads: primitives placed in a head's own space, then turned (yaw, pitch)
+# and projected orthographically, so a three-quarter view foreshortens
+# correctly (the snout shortens as it points at the viewer, the far eye slides
+# behind the bridge of the nose). Head space: x right, y down, z toward the
+# viewer when yaw = 0; yaw > 0 turns the face to the viewer's right.
+# ---------------------------------------------------------------------------
+class Head:
+    def __init__(self, scene, cx, cy, yaw=35.0, pitch=0.0, z0=0.0, scale=1.0):
+        self.s, self.cx, self.cy, self.z0, self.k = scene, cx, cy, z0, scale
+        ya, pa = math.radians(yaw), math.radians(pitch)
+        cyw, syw, cp, sp = math.cos(ya), math.sin(ya), math.cos(pa), math.sin(pa)
+        # R = Ry(yaw) * Rx(pitch): pitch > 0 tips the face down
+        self.R = [[cyw, syw * sp, syw * cp],
+                  [0.0, cp, -sp],
+                  [-syw, cyw * sp, cyw * cp]]
+
+    def rot(self, v, R=None):
+        R = R or self.R
+        return (R[0][0] * v[0] + R[0][1] * v[1] + R[0][2] * v[2],
+                R[1][0] * v[0] + R[1][1] * v[1] + R[1][2] * v[2],
+                R[2][0] * v[0] + R[2][1] * v[1] + R[2][2] * v[2])
+
+    def project(self, p):
+        """Head-space point -> (screen x, screen y, depth)."""
+        x, y, z = self.rot(p)
+        k = self.k
+        return self.cx + x * k, self.cy + y * k, self.z0 + z * k
+
+    def depth_at(self, x, y):
+        """Nearest surface depth drawn so far at screen pixel (x, y) (centre sample)."""
+        S = SS
+        k = (int(y * S) + S // 2) * self.s.w * S + int(x * S) + S // 2
+        return self.s.z[k]
+
+    def ellipsoid(self, c, r, mat, tilt=(0.0, 0.0, 0.0), obj=None, clip=None):
+        """An ellipsoid in head space: centre c, radii r, local tilt (rx, ry, rz degrees)."""
+        s = self.s
+        obj = s._new_obj(obj)
+        ax, ay, az = (math.radians(t) for t in tilt)
+        # local rotation L = Rz * Ry * Rx, then the head's R
+        def mat_mul(A, B):
+            return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+        Rx = [[1, 0, 0], [0, math.cos(ax), -math.sin(ax)], [0, math.sin(ax), math.cos(ax)]]
+        Ry = [[math.cos(ay), 0, math.sin(ay)], [0, 1, 0], [-math.sin(ay), 0, math.cos(ay)]]
+        Rz = [[math.cos(az), -math.sin(az), 0], [math.sin(az), math.cos(az), 0], [0, 0, 1]]
+        M = mat_mul(self.R, mat_mul(Rz, mat_mul(Ry, Rx)))           # local -> screen
+        Mt = [[M[j][i] for j in range(3)] for i in range(3)]          # screen -> local
+        pcx, pcy, pcz = self.project(c)
+        r = [v * self.k for v in r]
+        rmax = max(r)
+        S = SS
+        x0, x1 = max(0, int((pcx - rmax - 1) * S)), min(s.w * S, int((pcx + rmax + 1) * S))
+        y0, y1 = max(0, int((pcy - rmax - 1) * S)), min(s.h * S, int((pcy + rmax + 1) * S))
+        B = [Mt[i][2] / r[i] for i in range(3)]                       # d(local)/dz, scaled
+        bb = sum(b * b for b in B)
+        for sy in range(y0, y1):
+            py = (sy + 0.5) / S
+            for sx in range(x0, x1):
+                px = (sx + 0.5) / S
+                d = (px - pcx, py - pcy, 0.0)
+                A = [(Mt[i][0] * d[0] + Mt[i][1] * d[1]) / r[i] for i in range(3)]
+                ab = sum(A[i] * B[i] for i in range(3))
+                aa = sum(a * a for a in A)
+                disc = ab * ab - bb * (aa - 1.0)
+                if disc < 0:
+                    continue
+                t = (-ab + math.sqrt(disc)) / bb                     # nearest (largest z)
+                if clip and not clip(px, py):
+                    continue
+                q = [A[i] + B[i] * t for i in range(3)]               # unit-sphere point
+                nl = [q[i] / r[i] for i in range(3)]
+                n = (M[0][0] * nl[0] + M[0][1] * nl[1] + M[0][2] * nl[2],
+                     M[1][0] * nl[0] + M[1][1] * nl[1] + M[1][2] * nl[2],
+                     M[2][0] * nl[0] + M[2][1] * nl[1] + M[2][2] * nl[2])
+                s._write(sy * s.w * S + sx, pcz + t, _norm(*n), mat, obj)
+        return obj
+
+    def flat(self, pts, mat, h=2.0, r=2.0, obj=None, smooth=0):
+        """A pillow polygon from head-space points (ears, tufts); depth = their mean."""
+        pr = [self.project(p) for p in pts]
+        z = sum(p[2] for p in pr) / len(pr)
+        return self.s.pillow([(p[0], p[1]) for p in pr], mat, h=h, r=r, z0=z - h, obj=obj, smooth=smooth)
+
+    def visible(self, p, slack=0.8):
+        """Is head-space point p on the visible surface (not hidden behind something nearer)?"""
+        x, y, z = self.project(p)
+        return z >= self.depth_at(x, y) - slack
