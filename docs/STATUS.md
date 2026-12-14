@@ -571,6 +571,13 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   nothing (no 1:2 rail, no 8-px notch). pond_b dropped (pools are pond_c variants: small/long/tall/big/wide) to pay
   for the caps; damp patches are no longer spliced (the seams broke the crack network), only flipped. Seabed
   1002/1024 tiles.
+- Art r10 nits: the Hollow funnel's west wall is now the east wall mirrored (one 2:1 run each), so its ends
+  take the same painted caps flipped (no 1:2 rail beside the trail, no tiles); the strip's straight west side below
+  each corner is painted with a +-6 px wobble (cap 'v'); a lowered face keeps its strata (bedding planes, tide line,
+  foot at fixed fractions), ends in a 1-px outline and drops its rubble, and lone grass pixels are removed at the
+  tip. Cloud shadows are lens-shaped (half-width (1 - t^2)^0.9), so tops and bottoms close to points instead of
+  long 2-line steps. Seabed 1019/1024, Flats 506/512 metatiles (damp_b no longer flipped upside down: metatiles).
+  The funnel is symmetric again (the price of the free mirrored caps). play_ch5 grinds to 23 before Vash.
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
@@ -681,6 +688,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   it (the Gallery desks showed the floor from before the rings moved) and casts a shadow painted into the floor (a
   two-step dark band below and right, spilling into the next cells). Reading tables come bare, with books or with an
   open ledger. The `contact=` dither is no longer used by any prop.
+- Art r10 fixes: furniture shadows are unioned per room before darkening (overlaps no longer stack to near-black;
+  painted once as a union, `paint_room`). Orrery dais is a slate disc with a porphyry wedge and a tilted brass
+  orbit with three planets, no concentric rings. New props `rtable_t` (books slid off) and `chair_t` (chair knocked
+  over); desks mix bare/open-ledger/books/toppled; the stranded A3 chair now sits at its desk or lies toppled. Pulping
+  Room: ink flood from the vat and a fallen drying line (`fallen_line`, papers trail). Stacks south: books trail from
+  the broken case. Stacks map ~510/512 metatiles.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
