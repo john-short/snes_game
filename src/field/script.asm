@@ -332,7 +332,9 @@ OpHeal:
  rts
 OpShop:
  jsr ScrFetch
- jsl TextClose
+ pha                     ; TextClose clobbers A when a box is open: every shop
+ jsl TextClose           ; after a line of text opened shop 0 (Brindle's stock)
+ pla
  jsl ShopMenu
  clc
  rts

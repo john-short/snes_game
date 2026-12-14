@@ -156,10 +156,10 @@ ENEMIES = [
     E('Magma Crab',   26, 'crab:magma',   (1.1, 1.1, 1.5, 0.8, 0.9, 0.7), weak='frost water', resist='fire', ai=[(3, 'attack'), (1, 'Ember Spit')], drop=('Deep Tonic', 24)),
     E('Salamander',   26, 'lizard:fire',  (1.1, 1.1, 1.0, 1.2, 1.0, 1.2), weak='frost water', resist='fire', ai=[(2, 'attack'), (2, 'Ember Spit')], drop=('Firecracker', 60)),
     E('Coral Golem',  27, 'golem:coral',  (1.7, 1.2, 1.4, 0.6, 0.9, 0.5), weak='storm', resist='fire water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Sea Salve', 20)),
-    E('Cinder Matron', 28, 'matron_boss:fire', (4.6, 1.45, 1.25, 0.9, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
-      ai=[(3, 'attack'), (2, 'Ember Spit'), (2, 'Flame Wave')], ai2=[(2, 'attack'), (2, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Cinder Scale', 256)),
+    E('Cinder Matron', 28, 'matron_boss:fire', (4.2, 1.3, 1.25, 0.9, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
+      ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (2, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Cinder Scale', 256)),
     # Frost Spire
-    E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.4, 1.4, 1.4), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
+    E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.15, 1.4, 1.3), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
     E('Rime Seal',    39, 'seal:white',   (1.4, 1.1, 1.1, 1.0, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(3, 'attack'), (1, 'Frost Breath')], drop=('Sea Salve', 20)),
     E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 24)),
     # The Hoarfrost (the Rime Light, Mira alone): a light-taker; blows and light barely touch it, and it is
@@ -178,27 +178,27 @@ ENEMIES = [
     E('Gale Harpy',   28, 'harpy:storm',  (1.2, 1.2, 1.0, 1.1, 1.0, 1.4), weak='frost', resist='storm', ai=[(3, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Oil Cask', 40)),
     E('Station Marine', 28, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=0.6),
     E('Station Sergeant', 29, 'soldier:red', (1.6, 1.15, 1.2, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 100), xp=0.8),
-    E('Tempest Roc',  30, 'roc_boss:storm', (4.8, 1.3, 1.2, 0.85, 1.2, 1.05), weak='frost', resist='storm', boss=True, xp=5, gold=5,
+    E('Tempest Roc',  30, 'roc_boss:storm', (4.5, 1.2, 1.2, 0.85, 1.2, 1.05), weak='frost', resist='storm', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (1, 'Gale'), (2, 'Peck')], ai2=[(3, 'attack'), (2, 'Thunderclap'), (1, 'Gale'), (1, 'Peck')], drop=('Rifled Pistol', 256)),
     # Mire Light
     E('Bog Toad',     31, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 16)),
     E('Mire Leech',   32, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Sea Salve', 20)),
     E('Peat Shambler', 33, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Deep Tonic', 28)),
-    E('Mire Mother',  33, 'toad_boss:mire', (4.8, 1.3, 1.1, 1.0, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
+    E('Mire Mother',  33, 'toad_boss:mire', (5.5, 1.38, 1.1, 1.15, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Tidal Rush'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (2, 'Swallow'), (1, 'Regrow')], drop=('Reed Ring', 256)),
     # The Veil Lantern (Ch6 tier 2; either order with the Mire: the bots arrive L32-36)
-    E('Prism Wisp',   34, 'wisp:prism',   (0.8, 0.8, 0.9, 0.85, 1.2, 1.2), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare')], drop=('Oil Cask', 50)),
-    E('Glass Golem',  36, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 28)),
-    E('Mirror Knight', 35, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
+    E('Prism Wisp',   33, 'wisp:prism',   (0.8, 0.8, 0.9, 0.85, 1.2, 1.2), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare')], drop=('Oil Cask', 50)),
+    E('Glass Golem',  35, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 28)),
+    E('Mirror Knight', 34, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
     # boss: the Index Engine's master lens; its Reflection takes the blows meant for it
-    E('The Prime Lens', 37, 'crystal_boss:glass', (2.6, 0.95, 1.0, 0.7, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
+    E('The Prime Lens', 36, 'crystal_boss:glass', (2.6, 0.95, 1.0, 0.7, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(2, 'Glare'), (1, 'Prism Ray'), (1, 'Lens Flare'), (1, 'attack')], drop=('Aurora Staff', 256)),
-    E('Reflection',   35, 'wisp:prism',   (0.6, 0.7, 0.9, 1.0, 1.1, 1.1), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),
+    E('Reflection',   34, 'wisp:prism',   (0.6, 0.7, 0.9, 1.0, 1.1, 1.1), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),
     # the frigate Sable's landing party in the Lantern Square (minor boss)
-    E('Sable Marine', 35, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=0.6),
-    E('Captain Orme', 36, 'captain:orme', (2.2, 1.1, 1.2, 1.0, 1.1, 1.05), weak='storm', boss=True, xp=3, gold=4,
+    E('Sable Marine', 34, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=0.6),
+    E('Captain Orme', 35, 'captain:orme', (2.2, 1.1, 1.2, 1.0, 1.1, 1.05), weak='storm', boss=True, xp=3, gold=4,
       ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (1, 'Command'), (1, 'Volley')], drop=('Tide Draught', 256)),
-    E('Bombard',      35, 'sledgegun:iron',(1.5, 1.2, 1.6, 1.0, 1.0, 0.6), weak='storm water', ai=[(1, 'attack'), (2, 'Cannon')], xp=0.8),
+    E('Bombard',      34, 'sledgegun:iron',(1.5, 1.2, 1.6, 1.0, 1.0, 0.6), weak='storm water', ai=[(1, 'attack'), (2, 'Cannon')], xp=0.8),
 
     # World-map basins (sand-yacht fights; pictures in tools/art/painted_ch6.py)
     E('Cinder Gull',  24, 'gull:cinder',  (0.9, 1.1, 0.8, 1.1, 1.0, 1.5), weak='frost water', resist='fire', ai=[(2, 'attack'), (1, 'Ember Spit'), (1, 'Peck')], drop=('Firecracker', 30)),

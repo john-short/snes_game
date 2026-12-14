@@ -12,8 +12,9 @@ pass (Dec 14).
   member gets the whole formation's XP (no split).
 - **Gap scale** (`BtGainXp`, battle/battle.asm): at victory the formation's average
   enemy level goes to `bt_avg_lv` (an enemy's `b_luck` holds its level). Each member
-  gets full XP up to 3 levels over that, then 60% at +4, 35% at +5, 20% at +6 and 10%
-  at +7 or more (`XpGapScale`, shares of 256; never below 1 XP). Being under-levelled
+  gets full XP up to 2 levels over that, then 80% at +3, 55% at +4, 35% at +5, 20% at
+  +6 and 10% at +7 or more (the review's "full to +3" let the Mire's 29 fights carry
+  the party from 31 to 37) (`XpGapScale`, shares of 256; never below 1 XP). Being under-levelled
   gives no bonus. The victory text still shows the unscaled total.
 - So the levels follow the zones, not the number of fights, and the Mire / Veil
   Lantern order stops mattering. Replay a log with a different table:
@@ -28,12 +29,12 @@ pass (Dec 14).
 | Ch4 road, Archive | 16-18 | Proctor-General 16, Index Engine 18 |
 | Ch5 Shoals, fort | 22-25 | Vash 23 (the Ch5 peak), Argus 26 |
 | Ch6 tier 1 (world, Ember, Gale) | 24-29 | Matron 28, Roc 30 |
-| Ch6 Mire / Veil Lantern | 31-33 / 34-36 | Mire Mother 33, Prime Lens 37, Orme 36 |
+| Ch6 Mire / Veil Lantern | 31-33 / 33-35 | Mire Mother 33, Prime Lens 36, Orme 35 |
 | Ch6 Rime | 36-39 | Hoarfrost 40 (Mira alone) |
 | Ch7 Seabed Gate | 38-40 | (main builder) |
 | Ch8 Deep Clock | plan 43-47 (rows still placeholders) | Warden |
 
-Ch3-5 were raised 2 levels and the Lantern 3 in the fix pass; the bosses of Ch3-5
+Ch3-5 and the Veil Lantern were raised 2 levels in the fix pass (the Lantern at +3 cost 30-50% HP a fight); the bosses of Ch3-5
 were left where they were (raising them with the party ~1 level lower made Vash and
 the Index Engine far too hard). Expected party levels with the scale: about Ch2 11,
 Ch3 15, Ch4 21, Ch5 25-26, Mire 35-36, Lantern 37, Rime 39. Check the chain numbers in

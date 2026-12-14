@@ -398,3 +398,4 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
   40-90 tiles, so a three-picture formation fits, but keep new ones near that size.
 >>>>>>> origin/dev
+- `TextClose` returns with A clobbered when a text box was open (it only keeps A when none was). Save an op's operand across it (OpShop: every shop after a line of dialogue opened shop 0, Brindle's stock, until the economy pass).

@@ -1346,7 +1346,7 @@ StrGMag: .db "Mag", 0
 
 ; Battler X (party) gains bt_xp_sum, scaled by the level gap; handles
 ; level-ups and new arts. The gap d = member level - bt_avg_lv: full XP up to
-; d = +3, then XpGapScale (60/35/20/10%) for d = 4..7+, so farming a zone the
+; d = +2, then XpGapScale (80/55/35/20/10%) for d = 3..7+, so farming a zone the
 ; party has outgrown stops paying (economy review r1, P1-1).
 BtGainXp:
  .ai16
@@ -1362,14 +1362,14 @@ BtGainXp:
  sec
  sbc bt_avg_lv
  bmi @add
- cmp #4
+ cmp #3
  bcc @add
  cmp #8
  bcc +
  lda #7
 +
  sec
- sbc #4
+ sbc #3
  tax
  lda.l XpGapScale,x
  and #$00FF
@@ -1482,9 +1482,9 @@ BtGainXp:
 @done:
  rts
 
-; XP share (of 256) for a level gap of +4, +5, +6, +7 and over (BtGainXp)
+; XP share (of 256) for a level gap of +3, +4, +5, +6, +7 and over (BtGainXp)
 XpGapScale:
- .db 154, 90, 51, 26
+ .db 205, 141, 90, 51, 26
 
 ; Y = record offset (level already raised): set new max stats, raise HP/LP.
 BtApplyLevelStats:
