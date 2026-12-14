@@ -766,6 +766,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   (Ch3), #3 flats sky + heat haze (Ch2), #4 translucent shades and road fog (Ch4).
 - Planned with new chapters: #8 Mode 7 sand-yacht
   world map that floods at the ending (Ch6/8), #9 Mode 7 clock-face final boss.
+- #11 Mire fog (Ch6, Mire Light): engine done (map flag `fog`, light.asm @fog/FogBands, tools/art/fog.py),
+  checked in snes9x on a stand-in map; not yet on any map (the Mire maps come with the Ch6 tower kit). Still to
+  check in bsnes.
 
 ## Battle backdrops upgrade (graphics review round 2, P1-5)
 - 12 backdrops repainted in true colour (tools/art/bdscenes.py): beach (Brindle shore and lighthouse),
