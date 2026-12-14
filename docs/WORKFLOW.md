@@ -34,7 +34,8 @@ Run play_ch1 .. play_ch6, play_ch6_lantern, play_ch6_rime, play_ch7 and play_ch8
 ## Pre-push gate (mandatory for every push to dev)
 About 17 threads merge into `dev`; one red push stalls all of them. Before **every** push to `dev`:
 1. `git fetch origin dev && git merge origin/dev` on your branch (the gate must test what dev will become).
-2. `python3 tools/gate.py`: build, pytest and the smoke chain (play_ch1, play_ch2), about 8 minutes.
+2. `python3 tools/gate.py`: `tools/check.sh` (build + pytest), then the smoke chain (play_ch1, play_ch2), about 8 minutes.
+   A docs-only change may run `tools/check.sh` alone.
    Add `--full` (whole chain, about 35 minutes) or `--from play_chN` (the chapter you touched to the end) when you
    change the battle or field engine, scripts, maps, balance, the NMI/WaitFrame path, or anything that changes timing.
 3. Push only on `gate PASS`. Quote the summary from `build/gate.txt` in your report or merge commit body.

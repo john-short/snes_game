@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Pre-push gate for dev: run it on the merged tree before every push to dev.
+It runs tools/check.sh (build + pytest) first, then the chain scripts.
 
     git fetch origin dev && git merge origin/dev     # merge first: the gate tests what dev will be
-    python3 tools/gate.py                            # build, pytest, smoke chain (Ch1-2), ~8 min
+    python3 tools/gate.py                            # check.sh, then the smoke chain (Ch1-2), ~8 min
     python3 tools/gate.py --full                     # build, pytest, the whole chain, ~35 min
     python3 tools/gate.py --from play_ch5 --to play_ch6_rime   # build, pytest, a stretch of the chain
     python3 tools/gate.py --no-build                 # reuse build/lantern.sfc (only if nothing changed)
@@ -43,7 +44,7 @@ def run(name, cmd, timeout):
         except subprocess.TimeoutExpired:
             rc = 'timeout'
     lines = open(log, errors='replace').read().splitlines()
-    tail = next((ln for ln in reversed(lines) if ln.startswith('result:')), lines[-1] if lines else '')
+    tail = next((ln for ln in reversed(lines) if ln.startswith(('result:', 'check:'))), lines[-1] if lines else '')
     warn = [ln for ln in lines if ln.startswith(('retried:', 'lag:'))]
     ok = rc == 0
     print(f'   {"ok" if ok else "FAILED (" + str(rc) + ")"} in {time.time() - t0:.0f}s: {tail[:200]}', flush=True)
@@ -74,9 +75,10 @@ def main():
                            capture_output=True, text=True).stdout.strip()
     steps = []
     py = sys.executable
-    if not a.no_build:
-        steps.append(('build', [py, 'tools/build.py'], 1200))
-    steps.append(('pytest', [py, '-m', 'pytest', '-q'], 300))
+    if a.no_build:
+        steps.append(('pytest', [py, '-m', 'pytest', '-q'], 300))
+    else:
+        steps.append(('check', ['sh', 'tools/check.sh'], 1500))     # build + pytest (the quick required step)
     steps += [(s, [py, f'tools/emu/{s}.py'], 3600) for s in chain]
 
     results, warns, ok_all = [], [], True
