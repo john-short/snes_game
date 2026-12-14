@@ -96,6 +96,267 @@ def basalt_tex(seed):
 TF.FLOORS['sand'] = sand_tex
 TF.FLOORS['basalt'] = basalt_tex
 
+
+# ---- outdoor kit (the Skerry isle and Hask): organic crags and stilt houses ----
+# The fort kit paints one wall kind per room and fills everything off the floor
+# with one mass; outdoors a room needs several. Specs may give
+#   wall_zones=[(shape, kind)]: the faces inside the shape painted as that wall
+#     kind (the room is painted once per kind and composited; walls 'columns',
+#     'stilts' and 'reef' are added here);
+#   mass_zones=[(shape, mass)] (kit): other mass textures ('hexbasalt',
+#     'thatch', 'coralhead' added here); the kit's void_mass draws the
+#     tileset's 'void' metatile (full mass cells) with the room's own mass.
+def _periodic_voronoi(pts, size=16):
+    """(owner, gap to the second nearest, second owner) per pixel of a size x size tile
+    for jittered points, distances wrapped so the texture tiles."""
+    out = []
+    for y in range(size):
+        row = []
+        for x in range(size):
+            d = sorted((min(abs(x + .5 - px), size - abs(x + .5 - px)) ** 2
+                        + min(abs(y + .5 - py), size - abs(y + .5 - py)) ** 2, i) for i, (px, py) in enumerate(pts))
+            row.append((d[0][1], math.sqrt(d[1][0]) - math.sqrt(d[0][0]), d[1][1]))
+        out.append(row)
+    return out
+
+
+def hexbasalt_tex():
+    """Basalt column tops seen from above: three big five- and six-sided heads
+    per tile, close tones (no scale pattern), lit north-west edges, dark joints."""
+    pts = [(4.0, 4.5), (12.5, 2.0), (9.5, 11.5), (1.5, 13.5)]
+    tone = [1, 2, 1, 2]
+    vor = _periodic_voronoi(pts)
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            i, gap, _ = vor[y][x]
+            if gap < 0.7:
+                c.set(x, y, TF.W_OUT)
+                continue
+            up = vor[(y - 1) % 16][x][1] < 0.7 or vor[y][(x - 1) % 16][1] < 0.7
+            dn = vor[(y + 1) % 16][x][1] < 0.7 or vor[y][(x + 1) % 16][1] < 0.7
+            t = tone[i]
+            c.set(x, y, TF.GRAN[t + 1] if up else TF.GRAN[t - 1] if dn else TF.GRAN[t])
+    return c
+
+
+def thatch_tex():
+    """A thatched roof from above: bleached reed in staggered courses, each
+    course's butt ends lit, the shadow of the next course under it."""
+    c = Canvas(16, 16)
+    r = random.Random(81)
+    for row in range(4):
+        y0 = row * 4
+        for x in range(16):
+            ln = r.choice((0, 0, 1))
+            for y in range(4):
+                k = 2 if y == 0 else 1 if y < 3 else 0
+                if (x * 7 + row * 3) % 5 == 0 and y < 3:
+                    k -= 1
+                c.set(x, y0 + y, (TF.CANVAS[0], TF.CANVAS[1], TF.CANVAS[2])[max(0, min(2, k + ln * (y == 0)))])
+            if (x + row * 5) % 9 == 0:
+                c.set(x, y0 + 3, TF.WOOD[1])
+    return c
+
+
+def coralhead_tex():
+    """Dry coral heads crowded together seen from above (Hask's reef bank):
+    rounded brain and branch heads, sun-bleached tops, dark gaps."""
+    pts = [(4.0, 4.0), (12.5, 2.5), (9.0, 10.5), (1.5, 11.5), (14.5, 13.0)]
+    vor = _periodic_voronoi(pts)
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            i, gap, _ = vor[y][x]
+            if gap < 1.2:
+                c.set(x, y, TF.GRAN[0] if gap < 0.6 else TF.GRAN[1])
+                continue
+            up = vor[(y - 1) % 16][x][1] < 2.0 and vor[(y - 1) % 16][x][0] != i or vor[(y - 1) % 16][x][1] < 1.2
+            ridge = (x * 3 + y * 2 + i * 5) % 7 < 2 and i % 2 == 0     # brain-coral ridges
+            c.set(x, y, TF.GRAN[5] if up else TF.GRAN[2] if ridge else TF.GRAN[4] if gap > 2.4 else TF.GRAN[3])
+    return c
+
+
+def _wrap(P_, fh):
+    return TF._Wrap(P_, fh)
+
+
+def columns_strip(w, seed, fh):
+    """A basalt crag face: upright columns of uneven width, lit on their west
+    sides, cut by fracture joints at odd heights; rounded column heads at the
+    top, fire coral clinging near the foot, scree at the bottom."""
+    P_ = 80
+    r = random.Random(seed + 3)
+    c = _wrap(P_, fh)
+    x = 0
+    while x < P_:
+        cw = r.choice((5, 6, 6, 7, 8))
+        if P_ - x - cw < 5:
+            cw = P_ - x
+        t = r.choice((1, 2, 2, 3))
+        joints = sorted(r.sample(range(6, fh - 6), 2))
+        head = r.randrange(0, 3)
+        for yy in range(fh):
+            for xx in range(x, x + cw):
+                lx = xx - x
+                if yy < head:
+                    col = 0
+                elif yy == head:
+                    col = TF.GRAN[min(5, t + 3)] if 0 < lx < cw - 1 else TF.W_OUT
+                elif lx == 0:
+                    col = TF.W_OUT
+                elif lx == 1:
+                    col = TF.GRAN[min(5, t + 2)]
+                elif lx == cw - 1:
+                    col = TF.GRAN[max(0, t - 1)]
+                else:
+                    col = TF.GRAN[t] if (yy + lx * 3) % 7 else TF.GRAN[min(5, t + 1)]
+                if yy in joints and lx > 0:
+                    col = TF.W_OUT
+                elif yy - 1 in joints and lx > 0:
+                    col = TF.GRAN[min(5, t + 2)]
+                if col:
+                    c.set(xx, yy, col)
+        x += cw
+    for _ in range(P_ // 10):                          # fire coral at the foot
+        cx, h = r.randrange(P_), r.randrange(4, 9)
+        for k in range(h):
+            yy = fh - 2 - k
+            dx = int(round(math.sin(k * 0.9 + cx) * 1.2))
+            c.set(cx + dx, yy, TF.BRICK[2 + (k % 2)])
+            if k % 3 == 2:
+                c.set(cx + dx + 1, yy, TF.BRICK[3]); c.set(cx + dx - 1, yy - 1, TF.BRICK[1])
+    for x in range(P_):
+        c.set(x, fh - 1, TF.W_OUT)
+        if r.random() < 0.4:
+            c.set(x, fh - 2, TF.GRAN[r.randrange(0, 2)])
+    out = Canvas(w, fh)
+    for y in range(fh):
+        for x in range(w):
+            v = c.px[y][x % P_]
+            out.px[y][x] = v if v else TF.GRAN[3]
+    return out
+
+
+def stilts_strip(w, seed, fh):
+    """A stilt house's front: a plank wall (weathered teal paint, grey board
+    ends) over the dark space under the floor, its stilts and cross braces."""
+    P_ = 64
+    r = random.Random(seed + 5)
+    c = _wrap(P_, fh)
+    wall_h = fh - 13
+    x = 0
+    while x < P_:                                      # vertical boards
+        bw = r.choice((3, 4, 4, 5))
+        if P_ - x - bw < 3:
+            bw = P_ - x
+        teal = r.random() < 0.6
+        for yy in range(wall_h):
+            for xx in range(x, x + bw):
+                lx = xx - x
+                if teal:
+                    col = TF.BRICK[2] if lx == 0 else TF.BRICK[1] if lx == bw - 1 else TF.BRICK[2 + ((yy * 5 + xx) % 9 == 0)]
+                    if (yy * 3 + xx * 7) % 11 == 0:
+                        col = TF.GRAN[3]                # paint flaked off
+                else:
+                    col = TF.GRAN[4] if lx == 0 else TF.GRAN[2] if lx == bw - 1 else TF.GRAN[3]
+                c.set(xx, yy, col)
+        c.set(x, 0, TF.GRAN[5])
+        x += bw
+    for xx in range(P_):
+        c.set(xx, 0, TF.GRAN[5]); c.set(xx, 1, TF.W_OUT)
+        c.set(xx, wall_h, TF.W_OUT); c.set(xx, wall_h + 1, TF.GRAN[4])   # the floor beam
+        for yy in range(wall_h + 2, fh):
+            c.set(xx, yy, TF.GRAN[0] if yy < fh - 3 or (xx + yy) % 2 else TF.W_OUT)
+    for sx in range(4, P_, 16):                        # stilts and braces
+        for yy in range(wall_h + 2, fh):
+            c.set(sx, yy, TF.GRAN[4]); c.set(sx + 1, yy, TF.GRAN[2])
+        for k in range(8):
+            yy = wall_h + 3 + k * (fh - wall_h - 4) // 8
+            c.set(sx + 2 + k, yy, TF.GRAN[2])
+    out = Canvas(w, fh)
+    for y in range(fh):
+        for x in range(w):
+            out.px[y][x] = c.px[y][x % P_]
+    return out
+
+
+def reef_strip(w, seed, fh):
+    """The coral bank's face: rounded heads stacked over one another, lit tops,
+    undercut shadows, a band of dry weed at the foot."""
+    P_ = 64
+    r = random.Random(seed + 7)
+    c = _wrap(P_, fh)
+    for xx in range(P_):
+        for yy in range(fh):
+            c.set(xx, yy, TF.GRAN[1])
+    for _ in range(26):
+        cx, cy, rad = r.randrange(P_), r.randrange(2, fh - 4), r.uniform(3, 7)
+        for yy in range(int(cy - rad), int(cy + rad) + 1):
+            for dx in range(-int(rad), int(rad) + 1):
+                d = math.hypot(dx, (yy - cy) * 1.3) / rad
+                if d <= 1 and 0 <= yy < fh:
+                    k = 5 if (yy - cy) < -rad * 0.5 else 4 if (yy - cy) < 0 else 3 if d < 0.8 else 2
+                    if d > 0.9:
+                        k = 1 if yy > cy else 0
+                    c.set(cx + dx, yy, TF.GRAN[k])
+    for xx in range(P_):
+        c.set(xx, fh - 1, TF.W_OUT)
+        if r.random() < 0.5:
+            c.set(xx, fh - 2, TF.WMOSS[r.randrange(2)])
+    out = Canvas(w, fh)
+    for y in range(fh):
+        for x in range(w):
+            out.px[y][x] = c.px[y][x % P_]
+    return out
+
+
+WALLS = {'columns': columns_strip, 'stilts': stilts_strip, 'reef': reef_strip}
+TF.MASSES.update({'hexbasalt': hexbasalt_tex, 'thatch': thatch_tex, 'coralhead': coralhead_tex})
+
+
+def coral_tex(seed):
+    """Dry coral ground: pale coral sand, soft, one faint branch fragment (a
+    strong glyph would repeat every 16 px and read as a grid)."""
+    n = TF.K.tex(16, 16, [TF.COB[1], TF.COB[2], TF.COB[2], TF.COB[2], TF.COB[3]], scale=5, seed=seed, contrast=0.3)
+    r = random.Random(seed + 9)
+    x, y = r.randrange(16), r.randrange(16)
+    dx = r.choice((-1, 1))
+    for k in range(4):
+        xx, yy = (x + k * dx) % 16, (y - k // 2) % 16
+        n.set(xx, yy, TF.COB[3])
+        if k % 2:
+            n.set(xx, (yy + 1) % 16, TF.COB[1])
+    return n
+
+
+TF.FLOORS['coral'] = coral_tex
+
+
+def _wall_strip_z(orig):
+    def ws(w, seed, kind='brick', period=None, fh=TF.FH):
+        if kind in WALLS:
+            return WALLS[kind](w, seed, fh)
+        return orig(w, seed, kind, period, fh=fh)
+    return ws
+
+
+def _paint_room_z(orig):
+    """paint_room with wall_zones (one paint per wall kind, composited)."""
+    def pr(spec):
+        zones = spec.get('wall_zones')
+        base = orig({k: v for k, v in spec.items() if k != 'wall_zones'})
+        if not zones:
+            return base
+        W, Hh = spec['w'] * 16, spec['h'] * 16
+        xs, ys = TF.grid(Hh, W)
+        for (sh, kind) in zones:
+            alt = orig({**{k: v for k, v in spec.items() if k != 'wall_zones'}, 'wall': kind})
+            m = TF.shape_mask(sh, xs, ys) & (base['cls'] == 2)
+            base['col'][m] = alt['col'][m]
+        return base
+    return pr
+
 # Gale Rock Station: Admiralty work. Pale granite, whitewash with a navy band, tarred timber,
 # navy and white cloth with the red of the service.
 DRESS['gale'] = [
@@ -292,27 +553,81 @@ def telescope_decal():
     return c
 
 
+def smooth_outline(pts, seed, wob=5.0, per=6, closed=True):
+    """A closed (or open) Catmull-Rom curve through cell points, sampled per
+    segment and nudged by smooth noise (px): an organic coast, no facets."""
+    r = random.Random(seed)
+    P_ = [(C(x), C(y)) for x, y in pts]
+    n = len(P_)
+    out = []
+    ph = [r.uniform(0, 6.283) for _ in range(3)]
+    segs = n if closed else n - 1
+    for i in range(segs):
+        p0, p1, p2, p3 = P_[(i - 1) % n], P_[i], P_[(i + 1) % n], P_[(i + 2) % n]
+        if not closed:
+            p0 = P_[max(i - 1, 0)]; p3 = P_[min(i + 2, n - 1)]
+        for k in range(per):
+            u = k / per
+            pt = [0.5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
+                         + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)]
+            t = (i + u) / segs * 6.283
+            d = wob * (0.6 * math.sin(3 * t + ph[0]) + 0.3 * math.sin(7 * t + ph[1]) + 0.2 * math.sin(13 * t + ph[2]))
+            out.append((pt[0] + d * 0.7, pt[1] + d * 0.5))
+    if not closed:
+        out.append(P_[-1])
+    return out
+
+
+def vent_decal(seed, w=20, h=26):
+    """A steam vent: a crusted hole in the basalt, its warm lip, and a plume of
+    steam rising and thinning (dithered) above it."""
+    rng = random.Random(seed)
+    out = np.zeros((h, w), int)
+    cx = w // 2
+    for y in range(h - 6):                         # the plume: widening, thinning upward
+        t = 1 - y / (h - 6)
+        half = 2 + (1 - t) * (w / 2 - 3)
+        sway = math.sin(y * 0.35 + seed) * 2.0 * (1 - t)
+        for x in range(w):
+            dx = abs(x - cx - sway)
+            if dx <= half and rng.random() < 0.15 + 0.55 * t * (1 - dx / (half + 1)):
+                out[y, x] = P(1, 15) if rng.random() < 0.6 else P(1, 14)
+    for y in range(h - 6, h):                       # the hole and its crust
+        for x in range(w):
+            e = math.hypot((x - cx) / 6.0, (y - (h - 3)) / 2.6)
+            if e <= 1:
+                out[y, x] = CRUST[0] if e < 0.55 else CRUST[2] if y < h - 3 else CRUST[1]
+            elif e <= 1.25:
+                out[y, x] = P(1, 13)
+    return _np_canvas(out)
+
+
 def rooms():
+    import fort_dress as D
     R = {}
     # ---- Hask: the Varrin stilt town on the dry coral ----
+    # outdoor kit: stilt longhouses (plank fronts over their stilts, thatched
+    # roofs from above) on dry coral; the reef bank behind the town is a ridge
+    # of coral heads with an organic edge, not a straight wall
+    houses = [('rrect', C(3), C(5), C(11), C(10.5), 22), ('rrect', C(14), C(4), C(24), C(9.5), 24),
+              ('rrect', C(27), C(5), C(34), C(10.5), 22), ('rrect', C(36), C(8), C(42), C(13), 18),
+              ('rrect', C(4), C(17), C(10), C(21.5), 18), ('rrect', C(30), C(18), C(37), C(22.5), 20),
+              ('ell', C(20), C(18), C(4.5), C(3.2))]
+    bank = smooth_outline([(-1, 7.2), (3.5, 6.4), (7.0, 6.0), (11.6, 6.6), (13.2, 5.4), (17.0, 5.0), (24.6, 5.6),
+                           (26.2, 6.6), (30.0, 6.2), (34.8, 7.0), (36.2, 8.4), (39.5, 8.6), (42.5, 9.6), (45, 9.0),
+                           (45, 37), (-1, 37)], 11, wob=4.0, closed=True)
     R['hask'] = dict(
-        w=44, h=36, seed=61, kind='sand', wall='brick', mass='roof', fh=32,
-        floor=[('rect', 0, C(6), C(44), C(36))],
-        cut=[('rrect', C(3), C(5), C(11), C(10.5), 10),        # longhouses (roofs from above)
-             ('rrect', C(14), C(4), C(24), C(9.5), 12),
-             ('rrect', C(27), C(5), C(34), C(10.5), 10),
-             ('rrect', C(36), C(8), C(42), C(13), 8),
-             ('rrect', C(4), C(17), C(10), C(21.5), 8),
-             ('rrect', C(30), C(18), C(37), C(22.5), 10),
-             ('ell', C(20), C(18), C(4.5), C(3.2))],            # the elders' round house
+        w=44, h=36, seed=61, kind='coral', wall='reef', mass='coralhead', void_mass='coralhead', fh=32,
+        floor=[('poly', bank)],
+        cut=houses,
+        wall_zones=[(h, 'stilts') for h in houses],
+        mass_zones=[(h, 'thatch') for h in houses],
+        # (tile budget: the organic bank, stilts and thatch cost ~300 tiles over the old
+        # rectangles, so the boardwalks stay straight and the coral flats carry no inlays)
         zones=[(('path', [(C(2), C(13)), (C(20), C(12.5)), (C(42), C(15))], C(2.4)), 'planks', 3),
                (('path', [(C(20), C(12)), (C(20), C(15))], C(2.2)), 'planks', 4),
                (('path', [(C(13), C(13)), (C(13), C(30)), (C(18), C(34))], C(2.2)), 'planks', 5),
-               (('path', [(C(33), C(14)), (C(34), C(26))], C(2.2)), 'planks', 6),
-               (('ell', C(24), C(28), C(9), C(4)), 'rock', 7)],
-        inlays=[('puddle', C(25), C(29), 30, 10), ('puddle', C(7), C(27), 18, 6), ('puddle', C(39), C(29), 14, 5),
-                ('rocks', ('rect', C(0), C(24), C(44), C(35)), 9, 4, 11, 61),
-                ('straw', C(8), C(14.5), 18, 5, 61)],
+               (('path', [(C(33), C(14)), (C(34), C(26))], C(2.2)), 'planks', 6)],
         features=[(C(6), 'door', C(10.5)), (C(9), 'window_lit', C(10.5)), (C(18), 'door', C(9.5)),
                   (C(15.5), 'window_lit', C(9.5)), (C(21.5), 'banner', C(9.5)), (C(30), 'door', C(10.5)),
                   (C(38.5), 'door', C(13)), (C(6.5), 'door', C(21.5)), (C(33), 'door', C(22.5)),
@@ -320,16 +635,31 @@ def rooms():
         doors=[(6, 10), (18, 9), (30, 10), (38, 12), (6, 21), (33, 22), (19, 20), (20, 20)],
     )
     # ---- The Skerry Light: the isle ----
+    # an organic basalt isle (outdoor kit): black crags of columns ring the
+    # landing and the climb, their tops hexagonal column heads; the tower's
+    # round foot of fire-coral masonry rises out of them at the north
+    VENTS = [(C(6) + 4, C(18)), (C(29), C(19) + 4), (C(12) + 8, C(21)), (C(24), C(12) + 8), (C(9), C(24) + 4)]
+    tower = ('ell', C(18), C(7.4), C(6.5), C(3.6))
+    isle = [(12.6, 30.6), (12.2, 27.8), (8.2, 27.0), (4.8, 24.8), (3.0, 20.8), (3.6, 16.8), (6.0, 14.0),
+            (9.4, 11.8), (10.8, 9.6), (12.2, 8.0), (18.0, 7.6), (24.0, 8.0), (25.4, 9.8), (28.6, 11.4), (32.0, 13.6),
+            (33.4, 17.2), (33.0, 20.8), (30.6, 23.8), (26.2, 26.2), (23.0, 27.6), (22.4, 30.6)]
+    isle = smooth_outline(isle, 7, wob=7.0)
     R['skerry_isle'] = dict(
-        w=36, h=30, seed=71, kind='basalt', wall='brick', mass='void', fh=48,
-        floor=[('rect', 0, C(11), C(36), C(30))],
-        cut=[('ell', C(18), C(7.4), C(6.5), C(3.6))],            # the tower's round foot
-        zones=[(('ell', C(10), C(24), C(9), C(4)), 'sand', 71, 0.45), (('ell', C(28), C(25), C(8), C(4)), 'sand', 73, 0.4),
-               (('path', [(C(18), C(12)), (C(18.5), C(19)), (C(17), C(30))], C(2.6)), 'flags', 74)],
-        inlays=[('puddle', C(7), C(16), 20, 8), ('puddle', C(29), C(17), 16, 7), ('puddle', C(25), C(23), 10, 4),
-                ('rocks', ('rect', C(0), C(12), C(13), C(29)), 6, 5, 13, 71),
-                ('rocks', ('rect', C(23), C(12), C(36), C(29)), 6, 5, 13, 72)],
-        features=[(C(17), 'door', C(11.5)), (C(13.5), 'slit', C(11.5)), (C(21.5), 'slit', C(11.5))],
+        w=36, h=30, seed=71, kind='basalt', wall='columns', mass='hexbasalt', void_mass='hexbasalt', fh=32,
+        floor=[('poly', isle)],
+        cut=[tower],
+        wall_zones=[(('ell', C(18), C(7.4), C(7.0), C(4.2)), 'brick')],
+        mass_zones=[(('ell', C(18), C(7.4), C(6.5), C(3.6)), 'rampart')],
+        # (black-sand zones cost ~220 tiles on an organic floor: only the beach at the landing)
+        zones=[(('ell', C(17.5), C(29.6), C(5.0), C(1.6)), 'sand', 71),
+               (('path', [(C(17.5), C(11.6)), (C(17.0), C(15)), (C(18.6), C(19)), (C(19.0), C(23)),
+                          (C(17.6), C(27)), (C(17.6), C(30))], C(2.4)), 'flags', 74)],
+        inlays=[('puddle', C(9), C(15.5), 18, 7), ('puddle', C(27.5), C(15), 14, 6), ('puddle', C(24.5), C(22.5), 10, 4),
+                ('rocks', ('poly', [(C(3), C(16)), (C(12), C(13)), (C(12), C(27)), (C(4), C(24))]), 6, 5, 12, 71),
+                ('rocks', ('poly', [(C(23), C(13)), (C(33), C(15)), (C(32), C(22)), (C(23), C(26))]), 6, 5, 12, 72)],
+        features=[(C(17), 'door', C(11.5)), (C(13.5), 'slit', C(11.0)), (C(21.5), 'slit', C(11.0))],
+        decals=[(x, y, vent_decal(k + 3)) for k, (x, y) in enumerate(VENTS)],
+        block=[(x + 4, y + 20, x + 16, y + 26) for (x, y) in VENTS],
         doors=[(17, 10), (18, 10)],
     )
     # ---- floor 1: the lava ring ----
@@ -389,18 +719,34 @@ def rooms():
         block=[(C(10), C(14), C(12), C(15.5))],
     )
     # ==== Gale Rock Station (Admiralty): granite, whitewash, navy courses ====
+    # art pass (Dec 14): the station is a block on a rocky islet in the storm sea, not a wall across the
+    # map: a central gatehouse front, wings set back, two round turrets, slate roofs; the coast gets a
+    # surf rim and a low rock drop instead of faces; the boat hauled up, the mast, stores under a tarp
+    station = [('rrect', C(14), C(4), C(22), C(11), 8), ('rrect', C(9.5), C(4), C(26.5), C(9.5), 10),
+               ('ell', C(12), C(9.4), C(1.9), C(1.6)), ('ell', C(24), C(9.4), C(1.9), C(1.6))]
     R['gale_isle'] = dict(
-        w=36, h=28, seed=81, kind='flags', wall='brick', mass='void', fh=48,
-        floor=[('rect', 0, C(11), C(36), C(28))],
-        cut=[('rrect', C(11), C(5), C(25), C(11), 14)],          # the station block
-        zones=[(('ell', C(7), C(20), C(8), C(5)), 'rock', 83, 0.4), (('ell', C(30), C(22), C(7), C(5)), 'rock', 84, 0.45),
-               (('path', [(C(18), C(12)), (C(18), C(20)), (C(17), C(28))], C(2.8)), 'cobble', 85)],
-        inlays=[('puddle', C(9), C(14), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5),
-                ('rocks', ('rect', C(0), C(12), C(12), C(27)), 7, 5, 13, 81),
-                ('rocks', ('rect', C(24), C(12), C(36), C(27)), 7, 5, 13, 82)],
-        features=[(C(17.5), 'gate', C(11)), (C(13), 'window', C(11)), (C(22), 'window', C(11)),
-                  (C(15), 'banner', C(11)), (C(20.5), 'board', C(11))],
+        w=36, h=28, seed=81, kind='basalt', wall='brick', mass='sea', void_mass='sea', fh=48,
+        floor=[('poly', [(C(x), C(y)) for (x, y) in (
+            (1.4, 14.5), (2.2, 12), (3.6, 10.6), (5.8, 9.8), (7, 8.4), (9.4, 7.6), (12, 7), (24, 7), (26.6, 7.8),
+            (28.2, 7.4), (30.4, 8.8), (32.6, 10.2), (33.4, 12.4), (34.8, 14), (34.4, 16.6), (35, 18.4), (33.8, 21),
+            (32.4, 22.2), (31, 24.6), (28.6, 25.4), (26.2, 26.8), (22.6, 27), (22.6, 28), (13, 28), (13, 27),
+            (10.4, 26.4), (8, 26.8), (5.6, 25.2), (4.4, 23.4), (2.6, 22.4), (2.2, 19.6), (1, 17.6))])],
+        cut=station, face_in=station, drop=(12, 'rock'), coast=True,
+        mass_zones=[(sh, 'roof') for sh in station],
+        zones=[(('ell', C(18), C(12.4), C(10.5), C(3)), 'flags', 83),            # the paved forecourt
+               (('path', [(C(18), C(11)), (C(18.3), C(16)), (C(17.4), C(21)), (C(17.5), C(28))], C(2.8)), 'cobble', 85)],
+        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5),
+                ('rocks', ('rect', C(2), C(16), C(12), C(25)), 4, 5, 12, 81),
+                ('rocks', ('rect', C(24), C(16), C(34), C(24)), 3, 5, 12, 82)],
+        features=[(C(17), 'gate', C(11)), (C(15), 'window_lit', C(11)), (C(20.5), 'board', C(11)),
+                  (C(10.2), 'window', C(9.5)), (C(14.2), 'banner', C(9.5)), (C(21.6), 'banner', C(9.5)),
+                  (C(25.2), 'window', C(9.5)), (C(11.5), 'slit', C(11)), (C(23.5), 'slit', C(11))],
         doors=[(17, 10), (18, 10)],
+        dress=[(C(4), C(21) + 4, D.rowboat(1, 44)), (C(8) + 4, C(23) + 6, D.Piece(TF._coil_cv(5), flat=True)),
+               (C(27) - 10, C(15) - 58, D.mast(2, 60)),
+               (C(21) + 8, C(12) + 4, D.tarp_stack(3)), (C(24) + 6, C(13) + 6, D.oil_cask(4)),
+               (C(25) + 8, C(12) + 10, D.oil_cask(5)), (C(7) + 6, C(12) + 4, D.crate(20, 20, seed=6)),
+               (C(9) + 2, C(12) + 10, D.crate(18, 18, seed=7, stencil=TF.RED[1])), (C(8) + 2, C(14) + 6, D.oil_cask(6))],
     )
     band = (C(4), C(15), C(24), C(3))                     # the draught across the wind hall (x, y, w, h)
     R['gale_1'] = dict(
@@ -411,6 +757,15 @@ def rooms():
         decals=[(band[0], band[1], wind_decal(band[2], band[3], 1, east=True)),
                 (C(22), C(11.5), vane_decal(C(6), C(3.5), 2)), (C(25), C(20) - 8, lever_decal())],
         block=[(C(22), C(11.5), C(28), C(15)), (C(25), C(20) + 4, C(26), C(21))],
+        # art pass: kit kept off the draught (rows 15-17) and the lever: the weather desk and stores north,
+        # tarp, casks, sandbags and the fitter's bench south
+        dress=[(C(8), C(11) + 6, D.desk(40, 20, seed=11, things=[('openbook', 4, 2), ('ink', 18, 4), ('lamp', 30, -2)])),
+               (C(9) + 2, C(10) + 4, D.chair('s')), (C(17) + 4, C(11) + 8, D.crate(20, 20, seed=12)),
+               (C(19) + 2, C(12) + 4, D.oil_cask(13)), (C(13), C(12) + 6, D.Piece(TF._coil_cv(5), flat=True)),
+               (C(4) + 4, C(18) + 6, D.tarp_stack(14)), (C(7) + 8, C(19) + 6, D.oil_cask(15)), (C(8) + 10, C(20) + 4, D.oil_cask(16)),
+               (C(10) + 4, C(21) + 2, D.Piece(TF._coil_cv(4), flat=True)),
+               (C(17) + 8, C(18) + 8, D.workbench(40, seed=17, things=[('tools', 4, 6), ('rag', 22, 10)])),
+               (C(21) + 6, C(21) + 4, D.sacks(18, n=3)), (C(19) + 6, C(22) + 6, D.bucket(19))],
         doors=[(4, 11), (5, 11)],
         alts=[('west', dict(decals=[(band[0], band[1], wind_decal(band[2], band[3], 1, east=False))]),
                [(x, y) for x in range(4, 28) for y in (15, 16, 17)], 'walk'),
@@ -422,15 +777,37 @@ def rooms():
                ('rect', C(21), C(9), C(23), C(11))],
         features=[(C(21), 'arch', C(11)), (C(6), 'rack'), (C(9), 'window'), (C(12), 'board'),
                   (C(15), 'banner'), (C(18), 'rack')],
+        # art pass: the marines' floor of a storm station: the stove (its lamp is the q6_stove actor),
+        # bunks along the south curve, the mess table, oilskins on a stand, a bucket under a leak
+        inlays=[('glow', C(8), C(12), 40, 22), ('puddle', C(17), C(19) + 4, 14, 5)],
+        dress=[(C(7) - 2, C(12) - 28 - 22, D.stove(21, pipe=22)),
+               (C(8) + 4, C(17) + 6, D.bunk(22, blanket=TF.NAVY[1:3], kind='sleeper')),
+               (C(10) + 2, C(18) + 2, D.bunk(23, blanket=TF.NAVY[1:3], kind='rumpled')),
+               (C(12) + 6, C(18) + 8, D.bunk(24, blanket=TF.NAVY[1:3], kind='made', things=[('book', 6, 22, TF.RED[1])])),
+               (C(20) + 2, C(18) + 4, D.bunk(25, blanket=TF.NAVY[1:3], kind='stripped')),
+               (C(8) + 6, C(16), D.footlocker(26)), (C(12) + 8, C(17) + 2, D.kitbag(27)),
+               (C(14) + 4, C(15) + 2, D.long_table(64, 22, seed=28, things=[('mug', 8, 5), ('plate', 24, 9),
+                                                                          ('cards', 44, 8, 4), ('mug', 52, 4)])),
+               (C(15), C(14) + 4, D.stool()), (C(17) + 6, C(14) + 2, D.stool()), (C(16) + 2, C(16) + 14, D.stool()),
+               (C(23), C(13) + 4, D.coatstand(coat=TF.OLIVE)), (C(17) + 4, C(18) + 10, D.bucket(29)),
+               (C(4) + 6, C(14) + 4, D.sea_chest(30, w=22)), (C(25), C(15) + 4, D.crate(18, 18, seed=31))],
         doors=[(21, 10), (22, 10)],
     )
+    # the gallery: a ledge round the outside of the tower with a parapet over the storm sea (the south
+    # edge's coping is the parapet, the outer wall drops 40 px to the sea); the chest sits in a lookout bay
     R['gale_gallery'] = dict(
-        w=36, h=18, seed=90, kind='flags', wall='brick', fh=48,
-        floor=[('rrect', C(1), C(10), C(35), C(17), 18)],
+        w=36, h=18, seed=90, kind='flags', wall='brick', fh=48, drop=(40, 'brick'),
+        floor=[('rrect', C(1), C(10), C(35), C(14.6), 10), ('ell', C(18.5), C(14.6), C(3.2), C(1.9))],
+        mass_zones=[(('rect', 0, C(13), C(36), C(18)), 'sea')],
         features=[(C(3), 'arch', C(10)), (C(31), 'arch', C(10)), (C(9), 'window'), (C(17), 'window'),
                   (C(25), 'window')],
-        inlays=[('puddle', C(8), C(14), 30, 6), ('puddle', C(20), C(15), 22, 5), ('puddle', C(28), C(13), 16, 5)],
+        inlays=[('puddle', C(8), C(12.6), 30, 5), ('puddle', C(22), C(13.2), 22, 4), ('puddle', C(28), C(12), 16, 4)],
         doors=[(3, 9), (4, 9), (31, 9), (32, 9)],
+        dress=[(x, C(14.6) - 7, D.merlon(k)) for k, x in enumerate(range(C(1) + 14, C(35) - 14, 34))
+               if not C(15.4) < x < C(21.2)] + [
+               (C(6) + 4, C(12) + 4, D.tarp_stack(41)), (C(11) + 4, C(13) + 2, D.lifebuoy()),
+               (C(25) + 6, C(13), D.Piece(TF._coil_cv(5), flat=True)), (C(28) + 4, C(12) + 10, D.oil_cask(42)),
+               (C(13) + 2, C(13) + 4, D.bucket(43))],
     )
     R['gale_top'] = dict(
         w=22, h=24, seed=92, kind='flags', wall='brick',
@@ -438,6 +815,12 @@ def rooms():
         features=[(C(4), 'window_moon'), (C(8), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon')],
         decals=[(C(11) - 22, C(13.5) - 18, dais_decal()), (C(16), C(17), telescope_decal())],
         block=[(C(10), C(13), C(12), C(14.5)), (C(16), C(17) + 8, C(17) + 8, C(18) + 8)],
+        # art pass: the lamp room's keep: oil casks, the log desk, wick spools and rags by the dais,
+        # oilskins on a stand; rows 19-22 (the roc, Corvane's walk) stay clear
+        dress=[(C(3) + 6, C(14) - 4, D.oil_cask(51)), (C(4) + 8, C(15), D.oil_cask(52)), (C(3) + 4, C(16) + 6, D.barrel(53, lying=True)),
+               (C(13) + 6, C(11) + 4, D.desk(34, 18, seed=54, things=[('openbook', 3, 2), ('ink', 16, 4), ('lamp', 24, -2)])),
+               (C(14) + 6, C(10) + 2, D.chair('s')), (C(8) + 6, C(15) + 6, D.wick_spool()),
+               (C(13) + 4, C(15) + 8, D.Piece(TF._rag_cv(), flat=True)), (C(18) + 2, C(14) + 4, D.coatstand(coat=TF.OLIVE))],
     )
     return R
 
@@ -484,15 +867,17 @@ ROOM_SETS = {
     'skerry_hi': ('skerry_3', 'skerry_top'),
     'gale_out': ('gale_isle',),
     'gale_in': ('gale_1',),
-    'gale_mid': ('gale_2', 'gale_top'),
+    'gale_mid': ('gale_2',),
+    'gale_top': ('gale_top',),
     'gale_gal': ('gale_gallery',),
 }
 DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry', 'skerry_mid': 'skerry', 'skerry_hi': 'skerry',
-            'gale_out': 'gale', 'gale_in': 'gale', 'gale_mid': 'gale', 'gale_gal': 'gale'}
+            'gale_out': 'gale', 'gale_in': 'gale', 'gale_mid': 'gale', 'gale_top': 'gale',
+            'gale_gal': 'gale'}
 PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench', 'brazier'},
          'skerry_out': {'brazier', 'crate'}, 'skerry_in': {'brazier', 'crate', 'keg'}, 'skerry_mid': {'brazier', 'crate', 'keg'},
          'skerry_hi': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg'}, 'gale_in': {'crate'},
-         'gale_mid': {'crate', 'crates', 'table', 'bench', 'keg'}, 'gale_gal': set()}
+         'gale_mid': {'crate', 'crates', 'table', 'bench', 'keg'}, 'gale_top': set(), 'gale_gal': set()}
 
 
 
@@ -501,6 +886,9 @@ PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench',
 def build_tower(name, outdir=None):
     """Build one tileset with the fort kit under this file's rooms and dressing."""
     saved = (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells)
+    saved2 = (TF.wall_strip, TF.paint_room, TF.mass_tex, TF.MASSES['void'])
+    TF.wall_strip = _wall_strip_z(saved2[0])
+    TF.paint_room = _paint_room_z(saved2[1])
     TF.PALS = DRESS[DRESSING[name]]
     TF.DARK, TF.LIGHT = TF._shift_maps()
     specs = rooms()
@@ -529,3 +917,4 @@ def build_tower(name, outdir=None):
         return ts
     finally:
         TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells = saved
+        TF.wall_strip, TF.paint_room, TF.mass_tex, TF.MASSES['void'] = saved2

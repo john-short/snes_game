@@ -86,7 +86,7 @@ ScrOps:
  .dw OpInn, OpSave, OpCopyTile, OpMove, OpFace, OpShow, OpHide, OpFadeOut
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
- .dw OpFlood, OpDrain, OpSlide, OpHaul
+ .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -365,7 +365,7 @@ OpCopyTile:            ; dx dy sx sy
  jsl MapSet
  clc
  rts
-; actor operand: 0 = player, 1-15 = slot, $FE = triggering actor
+; actor operand: 0 = player, 1-15 = slot, $FE = triggering actor, $FD = the follower
 ScrActor:
  .ai16
  jsr ScrFetch
@@ -373,6 +373,14 @@ ScrActor:
  bne +
  lda scr_actor
  tax
+ rts
++
+ cmp #$FD
+ bne +
+ ldx follow_slot
+ bne ++
+ ldx #(NUM_ACTORS - 1) * 2   ; no follower: a slot no script of that scene uses
+++
  rts
 +
  asl a
@@ -550,6 +558,10 @@ HAUL_X    = 8            ; the window (BG3 cells)
 HAUL_Y    = 15           ; (just above the dialogue box, clear of the tower)
 TILE_BAR_FULL  = $6E     ; font.py UI tiles 'bar_full' / 'bar_empty'
 TILE_BAR_EMPTY = $6F
+OpFollow:              ; re-check FollowerTable now (field/sight.asm)
+ jsl FollowSpawn
+ clc
+ rts
 OpHaul:
  jsr ScrFetch
  sta haul_gain

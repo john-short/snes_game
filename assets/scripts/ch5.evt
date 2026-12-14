@@ -14,7 +14,7 @@
 # Flags: S5_INTRO, S5_PICKET, CAPTURED, CELL_WOKE, INTERVIEW_DONE,
 # TAMSIN_JOINED, GUARD_A, GUARDS_GONE, KENNEL_SEEN, OSK_FREED, PELL_FREED,
 # YARD_SEEN, OSK_TALKED, DRONE_BEATEN, SIG_SEEN, HOIST1, HOIST2, CODE2,
-# SIGNAL_DONE, MERIDIAN_SEEN, KEEP_SEEN, VASH_BEATEN, GRATE_OPEN, HOB_FREED,
+# SIGNAL_DONE, MERIDIAN_SEEN, KEEP_SEEN, VASH_BEATEN, GRATE_OPEN, HOB_FREED, HOB_W1, HOB_W2,
 # ARGUS_BROKEN, ARGUS_BEATEN, CH5_END. Side and talk (r2): K_NEST, KESTREL_LOG (the
 # Kestrel crew quest: read by later chapters), CAMP2, CAMP3, TALK_WALLS, TALK_TOWER.
 #
@@ -848,6 +848,7 @@ script f5_oubliette
   text "Hob: Come on, then, keeper. Get your old father out of here."
   hide 10
   setflag HOB_FREED
+  follow
   text "Hob follows them up out of the dark, keeping his candle cupped in his hand."
   music fort
 done:
@@ -857,12 +858,32 @@ script f5_hob
   text "Down in the pit, a candle in a tin cup and a man beside it, singing under his breath."
   end
 
+script f5_hob_walk
+  # Hob walks behind the party from the oubliette to the yard (field/sight.asm FollowerTable)
+  if HOB_W2 -> w3
+  if HOB_W1 -> w2
+  setflag HOB_W1
+  text "Hob: Don't mind me. I'll keep behind. Thirty years of following a lamp up a stair; I can follow a keeper across a yard."
+  text "Mira: Stay close, then. And keep that candle down. They have a light up on the wall that sees everything."
+  text "Hob: The Argus. I could hear it from the pit, turning. Every night, round and round, like a lighthouse with nothing to keep."
+  end
+w2:
+  setflag HOB_W2
+  text "Hob: That's Tamsin Hale, isn't it? The inspector who came to Brindle with the snuffer."
+  text "Tamsin: It is. I'm sorry, keeper. I didn't know what it was for."
+  text "Hob: Nobody did. That was the point of it. ...You came back for my girl's friends, and for me. That squares a lot."
+  end
+w3:
+  text "Hob: Go on. I'm right behind you."
+  end
+
 # ===========================================================================
 # The Argus, and the sea-gate
 # ===========================================================================
 script f5_argus
   if ARGUS_BROKEN -> done
   ifnot HOB_FREED -> done
+  hide follower
   spawn 10 hob 1 18 right
   text "Out into the yard, Hob behind them. The beam goes over, and over the guns, and on."
   music none

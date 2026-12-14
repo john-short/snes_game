@@ -13,7 +13,7 @@ The generator named in each heading is the source of truth: change it and the 65
 - RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
   The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
 - Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.
-- NPC list: a count byte, then 9 bytes each: x, y, sprite, dir, move type, condition (word), script (word).
+- NPC list: a count byte, then 9 bytes each: x, y, sprite, dir, move type (bit 7 = watch: a sight cone, mapc `pace_h+watch`), condition (word), script (word).
   Chests are appended as NPCs with move type 5. A chest's flag means "opened", and chests always spawn.
 - Condition word: 0 = always; otherwise a flag id, with the high bit meaning "unless" (see `CheckCondition`).
 - Warps (7 bytes): x, y, map (word), dest x, dest y, dir. Triggers (6): x, y, condition (word), script (word). Signs (4): x, y, script (word).
@@ -26,7 +26,8 @@ The generator named in each heading is the source of truth: change it and the 65
 
 ## Event script bytecode (tools/scriptc.py, src/field/script.asm)
 - `ScriptTable` at the start of the bank after the last map (`$B98000` now): a 3-byte pointer per script id (id 0 = none). Each script is a series of opcode bytes and arguments, ended by 0.
-- Arguments: flag = word, label = word (same bank), string = 3-byte pointer, item/member/actor = byte, warp = map word + x, y, dir bytes.
+- Arguments: flag = word, label = word (same bank), string = 3-byte pointer, item/member/actor = byte (actor 0 player, 1-15 slot, `$FE` self, `$FD` follower), warp = map word + x, y, dir bytes.
+- Each text/ask string operand is followed by a label `ScrT_n` in the listing; scriptc writes `build/scripts/text_ops.json` = {`ScrT_n`: [words, boxes]} for the reading-time measure (tools/emu/playkit.py `Reading`).
   A `move` list ends with `$FF`: a step is `0-3` (dir), `$10+dir` (face), or `$20+dir` (aside).
 - `call X`: if X is a label in the same script, a real call (`ret` returns). If X is another script, the compiler
   inlines that script there (its labels renamed, its `ret` turned into a jump past the copy, its `end` kept), so
@@ -59,7 +60,9 @@ The codes for kinds, targets, elements and statuses are listed in datac.py's doc
 
 ## Battle backdrops (tools/art/backdrops.py, src/battle/bt_backdrop.asm)
 `BackdropTable` (bank `$C0`), 20 bytes per backdrop in `ORDER`: chr ptr (3), chr bytes (2), map ptr (3),
-palette ptr (3), sky ptr (3), parallax ptr (3), 0 (3).
+palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
+- dawn (only scenes in backdrops.py `DAWN`, the fort casemate): 96 palette bytes (the night palette refitted to the
+  dawn painting, `dawn_record`) then a sky table; bt_backdrop.asm loads them instead when `F_SIGNAL_DONE` is set.
 - chr: 4bpp tiles uploaded from BG tile 1 (at most 639). map: 32x28 words for BG2 rows 0-27 (palettes 5-7,
   flips). palette: 3 x 16 colours (colour 0 of each unused).
 - sky: HDMA table for mode 3 to CGADD/CGDATA: entries `count, 0, 0, lo, hi` (non-repeat), then `0`. Colour

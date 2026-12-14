@@ -13,6 +13,7 @@ import hashlib
 import os
 import subprocess
 import sys
+import json
 import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -34,6 +35,58 @@ class Detour(Exception):
     pass
 
 
+# ---- reading time -------------------------------------------------------
+# The bots tap through dialogue, so play_frames ("scripted" time) leaves out the
+# time a player spends reading. Reading counts every dialogue box the scripts
+# show (scriptc labels each text op ScrT_n; build/scripts/text_ops.json gives
+# its words and boxes) at READ_WPM words a minute plus READ_BOX seconds a box
+# to take it in and press on, and carries the total from chapter to chapter in
+# <state>.read beside each chain state.
+READ_WPM = 180
+READ_BOX = 1.0
+
+
+class Reading:
+    def __init__(self, e, sym):
+        self.e = e
+        info = json.load(open(os.path.join(os.path.dirname(ROM), 'scripts', 'text_ops.json')))
+        self.cost = {}
+        for lab, (words, boxes) in info.items():
+            if lab in sym:
+                self.cost[sym[lab] & 0xFFFFFF] = words * 60.0 / READ_WPM + boxes * READ_BOX
+        self.ptr = sym['scr_ptr'] & 0x1FFFF
+        self.secs = 0.0
+        self.base = 0.0
+        self.last = None
+        orig = e.run
+
+        def run(frames=1, buttons=None):
+            if buttons is not None:
+                e.set_buttons(*buttons)
+            w = e.wram
+            for _ in range(frames):
+                orig(1)
+                v = w[self.ptr] | (w[self.ptr + 1] << 8) | (w[self.ptr + 2] << 16)
+                if v != self.last:
+                    self.last = v
+                    c = self.cost.get(v)
+                    if c:
+                        self.secs += c
+        e.run = run
+
+    def total(self):
+        return self.base + self.secs
+
+
+_READING = [None]
+
+
+def save_reading(state):
+    r = _READING[0]
+    if r is not None:
+        open(state + '.read', 'w').write(f'{r.total():.1f}')
+
+
 def rom_hash():
     return hashlib.sha1(open(ROM, 'rb').read()).hexdigest()
 
@@ -53,6 +106,7 @@ def ensure_state(state, stamp, script):
 def save_state(d, state, stamp):
     open(state, 'wb').write(d.e.save_state())
     open(stamp, 'w').write(rom_hash())
+    save_reading(state)
 
 
 class Play:
@@ -73,6 +127,9 @@ class Play:
         self.homing = False
         self._step = d.step
         d.step = self.step
+        self.reading = Reading(d.e, S)
+        _READING[0] = self.reading
+        self.f0 = None                # play_frames at the chapter's start (from_state)
 
     @classmethod
     def from_state(cls, state, stamp, script):
@@ -81,7 +138,11 @@ class Play:
         n = Nav(d)
         d.e.load_state(open(state, 'rb').read())
         d.wait(10)
-        return cls(d, n)
+        p = cls(d, n)
+        if os.path.exists(state + '.read'):
+            p.reading.base = float(open(state + '.read').read() or 0)
+        p.f0 = p.frames()
+        return p
 
     # ---- party ----
     def lv(self, i=0):
@@ -413,6 +474,11 @@ class Play:
         return self.d.r16('play_frames') + (self.d.r16('play_frames', 2) << 16)
 
     def report(self, ok, sheet):
+        r = self.reading
+        ch = (self.frames() - (self.f0 or 0)) / 3600
+        print(f'reading: {r.secs / 60:.1f} min this chapter ({READ_WPM} wpm + {READ_BOX:.0f} s a box); '
+              f'this chapter with reading {ch + r.secs / 60:.1f} min; '
+              f'total with reading {self.frames() / 3600 + r.total() / 60:.1f} min')
         st = self.stats
         print(f'result: {"END OF CHAPTER" if ok else "FAILED"}  lv {[self.lv(m) for m in self.party()]}  '
               f'battles {st["battles"]} (won {st["won"]})  tonics {st["tonics"]}  mends {st["mend"]}  '

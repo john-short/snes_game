@@ -24,7 +24,7 @@ OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'inn', 'save', 'copytile', 'move', 'face', 'show', 'hide', 'fadeout',
        'fadein', 'spawn', 'call', 'ret', 'shake', 'ifresult', 'setpos', 'ask',
        'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader',
-       'flood', 'drain', 'slide', 'haul']
+       'flood', 'drain', 'slide', 'haul', 'follow']
 OP = {n: i for i, n in enumerate(OPS)}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
@@ -157,6 +157,7 @@ class Compiler:
         self.flag_used = {}
         self.scripts = []        # (name, [items])  items: bytes or ('label', n) or ('ref', n) or ('str', idx)
         self.strings = []
+        self.text_ops = []
         self.string_index = {}
 
     def flag(self, name, where, setting=False):
@@ -184,6 +185,8 @@ class Compiler:
             return 0
         if tok == 'self':
             return 0xFE
+        if tok == 'follower':                # the party's follower (field/sight.asm)
+            return 0xFD
         try:
             v = int(tok)
         except ValueError:
@@ -246,7 +249,7 @@ class Compiler:
             out.append(('sym8', name))
         try:
             if c in ('end', 'close', 'heal', 'save', 'fadeout', 'fadein', 'ret', 'gameover',
-                     'ending', 'recalc', 'flash', 'setleader'):
+                     'ending', 'recalc', 'flash', 'setleader', 'follow'):
                 pass
             elif c in ('text', 'ask'):
                 out.append(('str', self.string(a[0])))
@@ -433,6 +436,10 @@ class Compiler:
                     lines.append(f' .dw ScrL_{name}_{it[1]}')
                 elif it[0] == 'str':
                     lines.append(f' .dl Str_{it[1]}')
+                    # the address scr_ptr holds once this text op has fetched its string:
+                    # playkit's reading-time measure counts the box when the script gets here
+                    lines.append(f'ScrT_{len(self.text_ops)}:')
+                    self.text_ops.append(it[1])
                 elif it[0] == 'sym16':
                     lines.append(f' .dw {it[1]}')
                 elif it[0] == 'sym8':
@@ -455,6 +462,14 @@ class Compiler:
         if bank > 0xBF:
             raise ScriptError(f'scripts and strings run to bank ${bank:02X}, past $BF')
         open(path, 'w').write('\n'.join(lines) + '\n')
+        # reading-time data (tools/emu/playkit.Reading): per text op, its words and boxes
+        import json as _json
+        info = {}
+        for k, si in enumerate(self.text_ops):
+            st = self.strings[si]
+            body = re.sub('\x0e[^\x0f]*\x0f', '', st)
+            info[f'ScrT_{k}'] = [len(body.split()), st.count('\x0c') + 1]
+        _json.dump(info, open(os.path.join(os.path.dirname(path), 'text_ops.json'), 'w'))
         for name, where in self.flag_used.items():
             if name not in self.flag_set and not name.startswith('X_'):
                 print(f'warning: flag {name} is tested but never set ({where})', file=sys.stderr)

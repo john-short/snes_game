@@ -244,7 +244,7 @@ def shoals():
         m.set(cx, cy, 'boulder')
     m.set(SHRINE[0], SHRINE[1], 'slab'); m.set(SHRINE[0] + 1, SHRINE[1], 'slab_1')
     m.npc(SHRINE[0], SHRINE[1], 'lantern', 'down', 'still', 'a_shrine')     # 1
-    m.npc(36, 12, 'marine', 'left', 'pace_h', 's5_patrol')                 # 2 (an Admiralty picket)
+    m.npc(36, 12, 'marine', 'left', 'pace_h+watch', 's5_patrol')                 # 2 (an Admiralty picket)
     m.set(13, 22, 'mcairn'); m.sign(13, 22, 's5_kestrel')
     m.chest(16, 23, 'strong_tonic', 2)
     m.chest(6, 21, 'oil_cask')
@@ -314,9 +314,9 @@ def yard():
         m.trigger(x, 10, 'f5_talk_tower', 'unless TALK_TOWER')    # party talk below the chart room door (Ch5 r2)
     m.trigger(2, 18, 'f5_yard_first', 'unless YARD_SEEN')
     m.trigger(2, 19, 'f5_yard_first', 'unless YARD_SEEN')
-    m.npc(24, 16, 'marine', 'right', 'pace_h', 'f5_yard_marine')        # 1
-    m.npc(14, 27, 'marine', 'down', 'pace_v', 'f5_yard_marine')         # 2
-    m.npc(41, 28, 'marine', 'left', 'pace_v', 'f5_yard_marine')         # 3
+    m.npc(24, 16, 'marine', 'right', 'pace_h+watch', 'f5_yard_marine')        # 1
+    m.npc(14, 27, 'marine', 'down', 'pace_v+watch', 'f5_yard_marine')         # 2
+    m.npc(41, 28, 'marine', 'left', 'pace_v+watch', 'f5_yard_marine')         # 3
     m.init = 'f5_yard_init'
     m.write()
 
@@ -341,8 +341,8 @@ def cells_1():
     m.sign(10, 9, 'f5_prisoner1'); m.sign(17, 9, 'f5_prisoner2')          # talk through the bars
     m.npc(10, 6, 'sailor', 'down', 'still', 'f5_prisoner1')             # 1 a Gallow mud-salvager
     m.npc(18, 5, 'elder', 'down', 'still', 'f5_prisoner2')              # 2 an old lamp-keeper from Skerry
-    m.npc(12, 12, 'marine', 'right', 'pace_h', 'f5_guard', 'unless GUARDS_GONE')      # 3
-    m.npc(24, 11, 'marine', 'left', 'pace_h', 'f5_guard', 'unless GUARDS_GONE')       # 4
+    m.npc(12, 12, 'marine', 'right', 'pace_h+watch', 'f5_guard', 'unless GUARDS_GONE')      # 3
+    m.npc(24, 11, 'marine', 'left', 'pace_h+watch', 'f5_guard', 'unless GUARDS_GONE')       # 4
     m.init = 'f5_cells_init'
     m.write()
     reach_skip(m, [(10, 6), (18, 5)])

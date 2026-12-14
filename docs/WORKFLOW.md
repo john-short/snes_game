@@ -39,6 +39,10 @@ Run play_ch1 .. play_ch6 after any change to the field, battle, scripts, maps or
 - `nav.py`: `Nav(driver)` with `goto(x, y)` (BFS over map collision and NPCs), `talk(dir)`, `finish()` (advance dialogue), `busy()`, `map_name()`.
   Nav knows the map source, not runtime changes like copytile: mark opened cells passable in `n.grid(map)` (`Play.open_cells`).
   Paths never cross a warp cell unless it is the target (so walking past a stair doesn't change maps).
+- Reading time: every play script prints a `reading:` line before `result:`, the dialogue a player reads on the way at
+  `READ_WPM` 180 words a minute plus `READ_BOX` 1 s per box (playkit `Reading` watches `scr_ptr` for the `ScrT_n`
+  labels in `build/scripts/text_ops.json`, one count per box shown, so repeats count). It carries through the chain in
+  `build/chN_end.state.read`; add it to scripted time for an honest play length.
 - `playkit.py`: `Play` wraps a Driver/Nav with the party battle policy (Mend, tonics, Glimmer, Undertow; no Arts when silenced), `go` (fights on the way, `careful` retreats), `warp_to`, `talk_through`, `open_cells`, `snap`, `report`, and `home` (a callable that walks to a healing spot whenever someone drops under `home_pct`). `ensure_state`/`save_state` chain chapter scripts by ROM hash.
 - The bots never use items in the field. playkit auto-equips the best gear before each fight. play_ch2 still grinds near Gallow
   to L7 before the Halvard; play_ch3 (since revision 1) and play_ch4's route do not grind except play_ch4's archive top-up.

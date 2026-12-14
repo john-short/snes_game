@@ -744,7 +744,14 @@ def roof_tex():
     return c
 
 
-MASSES = {'void': mass_tex, 'rampart': rampart_tex, 'roof': roof_tex}
+def sea_tex(seed=3):
+    """The sea far below a ledge or round a rock in a storm: dark swell, broken whitecaps
+    (ground palette: puddle blues, pale foam)."""
+    n = K.tex(16, 16, [F_SH, F_SH, PUD[0], PUD[0], F_SH], scale=5, seed=seed, contrast=0.35)
+    return n
+
+
+MASSES = {'void': mass_tex, 'rampart': rampart_tex, 'roof': roof_tex, 'sea': sea_tex}
 
 
 def _noise(h, w, seed, scale=20, octaves=2):
@@ -948,6 +955,12 @@ def paint_room(spec):
     fh = spec.get('fh', FH)
     v = height_above(F, fh)
     face = v > 0
+    if spec.get('face_in'):                   # faces only where a building stands (an islet's coast gets none)
+        fm = np.zeros((Hh, W), bool)
+        for sh in spec['face_in']:
+            fm |= shape_mask(sh, xs, ys)
+        face &= fm
+        v = np.where(face, v, 0)
     strip = _arr(wall_strip(W, seed, spec.get('wall', 'brick'), fh=fh))
     fy, fx_ = np.nonzero(face)
     col[fy, fx_] = strip[fh - v[fy, fx_], fx_]
@@ -986,6 +999,14 @@ def paint_room(spec):
     rim_cols = {1: W_OUT, 2: GRAN[3], 3: GRAN[5], 4: GRAN[4], 5: GRAN[3], 6: GRAN[2], 7: W_OUT}
     for k, c in rim_cols.items():
         col[rim & (drim == k)] = c
+    if spec.get('coast'):                     # an islet's edge: a rock lip and surf, not a granite kerb
+        near_face = dist_to(face, 10) > 0
+        coast = rim & ~near_face & ~face
+        lip = {1: F_OUT, 2: COB[2], 3: COB[1], 4: COB[0], 5: F_OUT, 6: F_SH, 7: F_SH}
+        for k, c in lip.items():
+            col[coast & (drim == k)] = c
+        spray = coast & (drim >= 5) & (_noise(Hh, W, seed + 3, scale=5) > 0.55)
+        col[spray] = np.where(bay[spray] < 0.4, PALE, PUD[1])
     mass = ~(solid_all | rim)
     mt = tiled(MASSES[spec.get('mass', 'void')](), Hh, W)
     col[mass] = mt[mass]
@@ -993,6 +1014,29 @@ def paint_room(spec):
         mz = mass & shape_mask(sh, xs, ys)
         mt = tiled(MASSES[mk](), Hh, W)
         col[mz] = mt[mz]
+    if spec.get('mass') == 'sea' or any(mk == 'sea' for _, mk in spec.get('mass_zones', ())):
+        # surf: broken foam on the sea near any rock or wall, thinning out with distance
+        dsurf = dist_to(solid_all | rim, 9)
+        nz = _noise(Hh, W, seed + 5, scale=6)
+        sea_px = mass & np.isin(col, [F_SH, PUD[0]])
+        foam = sea_px & (dsurf > 0) & (nz > 0.35 + dsurf / 9 * 0.5)
+        col[foam] = np.where(nz[foam] > 0.62 + dsurf[foam] / 30, PALE, PUD[1])
+    if spec.get('drop'):                      # the outer face falling away below a ledge's edge (to the sea)
+        dh, dkind = spec['drop']
+        src = solid_all | rim
+        below = height_above(src[::-1], dh)[::-1]
+        dm = mass & (below > 0)
+        yy, xx = np.nonzero(dm)
+        if dkind == 'rock':                   # a rock cliff: the rock itself, darker as it falls
+            rt = tiled(rock_tex(seed + 7), Hh, W)
+            col[yy, xx] = rt[yy, xx]
+        else:
+            dstrip = _arr(wall_strip(W, seed + 7, dkind, fh=dh + 4))
+            col[yy, xx] = dstrip[below[yy, xx] - 1 + 4, xx]
+        fade = dm & (below > dh * 0.55) & (bay < (below - dh * 0.55) / (dh * 0.45))
+        col[fade] = DARK[col[fade]]
+        foot = dm & (below >= dh - 1) & (bay < 0.55)
+        col[foot] = PALE
 
     # floor shadows: under the wall face (deep), east of west walls
     up = np.zeros((Hh, W), np.int32)
@@ -1203,6 +1247,7 @@ def room_cells(name, spec):
     col, walk, cls, plain, floor0 = r['col'], r['walk'], r['cls'], r['plain'], r['floor0']
     w, h = spec['w'], spec['h']
     doors = set(spec.get('doors', ()))
+    vt = tiled(MASSES[spec['void_mass']](), h * 16, w * 16) if spec.get('void_mass') else None
     rows = []
     cells = {}
     for cy in range(h):
@@ -1215,7 +1260,7 @@ def room_cells(name, spec):
             if plain[sl].all() and (col[sl] == floor0[sl][:, ::-1]).all():
                 row += 'g'
                 continue
-            if (cls[sl] == 0).all():
+            if (cls[sl] == 0).all() and (vt is None or (col[sl] == vt[sl]).all()):
                 row += 'm'
                 continue
             blocked = 1.0 - walk[sl].mean()
@@ -1562,7 +1607,7 @@ def build_fort(name, outdir=None):
     ts.night = name in NIGHT_SETS
     ts.night_keep = {5}
     specs = rooms()
-    ts.add('void', mass_tex(), attr=SOLID)
+    ts.add('void', MASSES[specs[ROOM_SETS[name][0]].get('void_mass', 'void')](), attr=SOLID)
     kinds = sorted({specs[rn].get('kind', 'flags') for rn in ROOM_SETS[name]} | {'flags'})
     grounds = {}
     for k in kinds:

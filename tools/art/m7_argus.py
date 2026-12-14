@@ -9,6 +9,9 @@ Writes build/gfx/m7.asm (bank $E0):
   M7ArgusPal  colours 16-127 (224 bytes), loaded over CGRAM 16-127
   M7Sin       256 signed words: sin(a * 2 pi / 256) * 256
   BeamCot     128 signed words for the yard searchlight (field/beam.asm)
+  M7TurretHdma  HDMA ch3 table (WH0-WH3 per line): the turret that holds the
+              lens, as a colour-window silhouette over the sky (bt_mode7.asm)
+  M7WedgeHdma   the same for the lens's beam: a cone from the lens to the right
 and build/gfx/m7_argus.png (preview, plus the picture turned and zoomed).
 
 Colour plan (the battle code relies on it):
@@ -210,6 +213,77 @@ def preview(img, pal, path):
     sheet.save(path)
 
 
+SCREEN_X, SCREEN_Y, LENS_R = 88, 97, 63    # bt_mode7.asm M7_SCREEN_X/Y; the lens radius at rest zoom
+
+
+def turret_lines():
+    """Per screen line (WH0, WH1, WH2, WH3): window 1 and window 2 spans (left > right = empty).
+
+    The turret is drawn by colour math on the backdrop only, so the lens (BG1)
+    covers whatever of it lies behind the glass. Two spans a line at most: the
+    yoke arms (square capitals, a trunnion pin at the lens's axis), then the gallery,
+    its corbels and the tapering drum, with a mortar line every 7 rows."""
+    E = (255, 0)
+    cx, cy, r = SCREEN_X, SCREEN_Y, LENS_R
+    rows = []
+    for y in range(224):
+        a = b = E
+        if 80 <= y <= 123:                          # yoke arms
+            out = r + 9 + max(0, y - cy) // 5
+            inn = r + 2
+            if y <= 83:                             # square capital
+                out += 2
+                inn -= 0 if y > 81 else -1
+            elif y == 84:                           # a line of sky under the capital
+                out, inn = out - 1, inn + 1
+            if abs(y - cy) <= 2:                    # the trunnion pin into the lens's ring
+                inn = r - 4
+                out += 3
+            a = (max(0, cx - out), cx - inn)
+            b = (cx + inn, min(255, cx + out))
+        elif 125 <= y <= 159:
+            if y <= 129:
+                hw = 84                             # gallery
+            elif y <= 133:
+                hw = 84 - (y - 129) * 6             # corbels
+            else:
+                hw = 50 + (y - 134) * 2 // 3        # drum, flaring to the ground
+            if y in (130, 141, 148, 155):            # courses
+                hw = -1
+            if hw >= 0:
+                a = (max(0, cx - hw), min(255, cx + hw))
+        rows.append(a + b)
+    return rows
+
+
+def wedge_lines():
+    """The beam: lines 32-159 (the Mode 7 band), a 22-degree cone opening right from the lens."""
+    E = (255, 0)
+    t = math.tan(math.radians(22))
+    rows = []
+    for y in range(224):
+        a = E
+        if 32 <= y <= 159:
+            x0 = SCREEN_X + int(abs(y - SCREEN_Y) / t)
+            if x0 <= 255:
+                a = (x0, 255)
+        rows.append(a + E)
+    return rows
+
+
+def hdma4(rows):
+    """HDMA mode 4 table: runs of equal lines (count, 4 bytes), 0 at the end."""
+    out = []
+    i = 0
+    while i < len(rows):
+        n = 1
+        while i + n < len(rows) and rows[i + n] == rows[i] and n < 127:
+            n += 1
+        out += [n] + list(rows[i])
+        i += n
+    return bytes(out + [0])
+
+
 def main():
     img = draw()
     pal = palette()
@@ -227,7 +301,9 @@ def main():
          '; the yard searchlight (field/beam.asm): cot(a * 2 pi / 256) * 16 for a = 0..127, clamped to +-64',
          'BeamCot:', db(gfx.words_bytes([max(-64, min(64, int(round(16 * math.cos(a * math.pi / 128) /
                                                                        max(1e-6, math.sin(a * math.pi / 128))))))
-                                         & 0xFFFF for a in range(128)]))]
+                                         & 0xFFFF for a in range(128)])),
+         '; the turret under the lens and the beam cone (HDMA ch3, WH0-WH3; bt_mode7.asm)',
+         'M7TurretHdma:', db(hdma4(turret_lines())), 'M7WedgeHdma:', db(hdma4(wedge_lines()))]
     open(os.path.join(out, 'm7.asm'), 'w').write('\n'.join(L) + '\n')
     preview(img, pal, os.path.join(out, 'm7_argus.png'))
     print(f'm7 argus: {len(tiles)} tiles')

@@ -239,6 +239,15 @@ that reviewers should look at. It is a work in progress, not a final report.
   `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
   Open: the causeway texture still repeats every 16 px on long straight runs.
 
+## Gale Rock art pass (Dec 14)
+- `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
+  round turrets, slate roofs; rock-lip coast with surf; the boat hauled up, the signal mast, stores under a
+  tarp, oil casks). `gale_gallery`: a ledge round the tower with merlons and a 40 px drop to the sea, the chest
+  in a lookout bay. `gale_1` (weather desk, stores, fitter's bench; the draught rows 15-17 kept clear),
+  `gale_2` (stove with its pipe, navy-blanket bunks, mess table, oilskins, a bucket under a leak), `gale_top`
+  (oil casks, log desk, wick spools; rows 19-22 kept clear for the roc and Corvane's walk). gale_top has its
+  own tileset now; gale_out is at 1002/1024 tiles.
+
 ## Fort interiors dressed (ch5-r2 item 4, Dec 14)
 - Every indoor fort room is furnished with painted pieces (`ts_fort` `dress`, `tools/art/fort_dress.py`), with
   contact shadows painted as one union, and none is mirrored any more. Keep hall: a long table off-centre west
@@ -267,10 +276,14 @@ that reviewers should look at. It is a work in progress, not a final report.
   basins whose tide rises a step as each tower is lit, region encounter groups (`skerries`, `squall`, ...), docks
   with an A prompt. Song `SONG_YACHT`.
 - **Hask** (painted, `hask`): the Varrin stilt town; the elders' scene (Tamsin's confession to them; two elders
-  sail along). Song `SONG_VARRIN`.
+  sail along). Song `SONG_VARRIN`. Outdoor redraw (Dec 14): stilt houses (plank fronts over stilts, thatched roofs
+  from above) on dry coral, the reef bank behind the town an organic ridge of coral heads (PIPELINES outdoor kit).
+  Open: boardwalks still straight, no tidepools or rocks (tile budget 1011/1024).
 - **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam closed by four
   vent valves (room alternates copied in with `copytile`, re-applied by each floor's init), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
   the Cinder Matron (L26) nesting in the lens, the relighting (`SONG_RELIT`, `SKERRY_LIT`; the reef tide rises).
+  The isle (Dec 14): an organic basalt isle ringed by column crags (hexagonal heads from above), the tower's round
+  fire-coral foot, five steam vents, a winding flagstone climb. Open: the isle floor is wide and plain (964/1024 tiles).
 - **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
   field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down
   (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall
@@ -360,8 +373,34 @@ that reviewers should look at. It is a work in progress, not a final report.
   marines (formation `pos`).
 - Split: the Shoals map redraw is done by the Flats/cave art thread, the fort interiors' furnishing by the archive
   art thread.
-- Still open from r2: Hob's wound mid-fight (needs a battle-script hook), guard sight cones, a painted turret under
-  the Mode 7 lens and a Beam Sweep wedge, the casemate backdrop still starry after dawn.
+- Still open from r2: Hob's wound mid-fight (needs a battle-script hook).
+
+## Chapter 5 review r2 fixes, part 2 (Dec 14)
+- Guard sight cones (field/sight.asm, mapc `+watch`): the yard marines, the cell guards and the Shoals picket look
+  up to 4 cells ahead in a cone (one cell wide at 2, two at 4); crates, guns and walls on the line hide the party.
+  Spotted, the guard's script runs (a fight, the guard sent off), then 3 s grace. No visible cone: read a guard by
+  which way it faces.
+- Hob follows the party from the oubliette until the Argus scene (`FollowerTable`, a non-solid actor in the highest
+  free slot that steps into the cell the player left). Talking to him: two short exchanges (`f5_hob_walk`, HOB_W1/2).
+- The Argus turret: a colour-window silhouette (yoke arms with square capitals and trunnion pins, gallery, coursed
+  drum) darkened out of the sky by HDMA ch3 under the Mode 7 lens. Beam Sweep and Lens Flare light a cone from the
+  lens to the party instead of whitening the screen.
+- The casemate backdrop has a dawn version (bdscenes `fort(dawn=True)`, backdrops `dawn_record`): after SIGNAL_DONE
+  fort fights show a dawn sky with no stars (same tiles, refitted palette + sky table).
+- Reading time: every play script now prints `reading:` (180 wpm + 1 s a box, counted from the text boxes the run
+  actually shows) and the total carries through the chain. Chain on this build (scripted field time excludes battles):
+
+  | Chapter | scripted | reading | with reading | fights |
+  |---|---|---|---|---|
+  | 1 | 7.0 | 8.7 | 15.7 | 53 |
+  | 2 | 5.6 | 13.6 | 19.2 | 29 |
+  | 3 | 6.2 | 16.9 | 23.1 | 52 |
+  | 4 | 5.1 | 24.1 | 29.3 | 45 |
+  | 5 | 4.0 | 49.6 | 53.6 | 26 |
+  | Ch1-5 | 27.9 | 112.9 | 140.9 | 205 |
+
+  Battles come on top (a human fight is roughly 30-60 s, so 200 fights add ~1.5-3 h). Ch5 is ~54 min plus 26
+  fights (~15-25 min) against the plan's 75 min. Reading varies by a few minutes between runs (catches, retreats).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white

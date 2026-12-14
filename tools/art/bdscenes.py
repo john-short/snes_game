@@ -1380,10 +1380,15 @@ def sky_beam(s, x0, y0, xa, ya, xb, yb, col, a=0.45, mask=None):
 # Fort Corvane: a brick-and-iron casemate at night, a gun at its port,
 # the Argus beam crossing the sky through the arch
 # =====================================================================
-def fort():
+def fort(dawn=False):
+    """dawn=True: the same casemate after the signal (backdrops.py DAWN): no stars,
+    a grey-rose dawn sky, the beam gone; it only gives a second palette and sky
+    for the same tiles (backdrops.dawn_record), so the geometry must not change."""
     s = Scene('fort')
     FL = 108
     s.sky = [(0, '#05081a'), (40, '#0c1430'), (80, '#1a2448'), (96, '#26305a'), (223, '#26305a')]
+    if dawn:
+        s.sky = [(0, '#2a3458'), (34, '#4a5078'), (62, '#8a7488'), (84, '#c8907c'), (96, '#d8a080'), (223, '#d8a080')]
     BRICK = ['#1c0e0e', '#301a16', '#46261c', '#5c3424', '#74462e']
     MORT = '#1a100c'
     # ---- the arch: a segmental opening onto the night, a stone sill below
@@ -1422,7 +1427,8 @@ def fort():
     s.shade(wall & (ell_d(LX, LY, 70, 60) < 1), ('#ffa040', 0.5 * smooth(1 - ell_d(LX, LY, 70, 60)) ** 1.2))
     s.shade(wall, ('#4a5a8a', 0.14 * smooth(1 - np.abs(wrapdx(X, AX - 20)) / (HALF + 50))))
     # ---- the view out: stars, the far curtain wall, the Argus tower and its beam
-    stars(s, opening & (Y < 80), 204, density=0.012)
+    if not dawn:
+        stars(s, opening & (Y < 80), 204, density=0.012)
     far = opening & (Y >= 74 + 3 * (np.abs(wrapdx(X, 100)) // 8 % 2 == 0) * (X < 150))
     cren = opening & (Y >= 70) & (((X.astype(int) - 64) % 12) < 7) & (X < 150)
     s.put(far | cren, ramp(np.clip((Y - 70) / 22, 0, 1), ['#1a2036', '#121628']), hint=0)
@@ -1438,7 +1444,8 @@ def fort():
     s.put(opening & (np.abs(wrapdx(X, TX)) < 4 - (Y - 31) * -0.6) & (Y >= 26) & (Y < 32), '#1a1e30', hint=0)
     s.put(opening & (np.abs(wrapdx(X, TX)) < 8) & (Y >= 40) & (Y < 42), '#3a405a', hint=0)
     s.shade(opening & (ell_d(TX, 36, 20, 14) < 1), ('#fff0c0', 0.35 * smooth(1 - ell_d(TX, 36, 20, 14))))
-    sky_beam(s, TX - 4, 35, 40, 8, 52, 46, '#eef4ff', a=0.55, mask=opening & ~tower)
+    if not dawn:
+        sky_beam(s, TX - 4, 35, 40, 8, 52, 46, '#eef4ff', a=0.55, mask=opening & ~tower)
     # ---- iron: tie-plates on the piers, a gun port's iron shutter hook
     for px in (34, 222):
         plate = (np.abs(wrapdx(X, px)) < 7) & (Y >= 54) & (Y < 66)

@@ -43,7 +43,7 @@ that overflows is reported by the assembler.
 | `$0000-$004F` | direct page: scratch `t0-t7` and `ptr0-3` (not preserved across calls), NMI scratch, `scr_ptr`, `text_ptr` |
 | `$0050-$00FF` | engine: frame counter, pads, PPU shadows (scroll, TM/TS, colour math, mosaic, HDMAEN), DMA queue args, fade, light vars; full to `$00FF` |
 | `$0100-$014F` | text, numbers, SPC sequence, OAM helpers, VWF pen state |
-| `$0150-$01FF` | Mode 7 matrix shadows (`m7_*`) and the searchlight (`beam_*`); free above `beam_r` |
+| `$0150-$01FF` | Mode 7 matrix shadows (`m7_*`), the searchlight (`beam_*`), sight cones (`sight_*`) and `follow_slot`; free above `follow_slot` |
 | `$0200-$041F` | OAM shadow (544 bytes, DMA'd every frame) |
 | `$0420-$05FF` | DMA queue (24 entries x 8 bytes) |
 | `$0600-$07FF` | palette shadow (uploaded when `pal_dirty`) |
@@ -120,6 +120,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | 1 | field: flood ripple (mode 3 at `$0D`: BG1HOFS x2 + BG1VOFS x2, so only BG1 ripples; water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood); the fort yard's searchlight (WH0/WH1 per line, mode 1 to `$26`, beam.asm, same buffers; never on a flood map). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`); in a Mode 7 battle, BGMODE per line instead (1 on lines 0-31 for the top message window, 0-63 while a list is up; 7 down to line 159; 1 below; bt_mode7.asm) |
 | 2 | field: flood tint and surface line (mode 4 at `$30`: CGWSEL, CGADSUB, COLDATA, SETINI=0 per entry; the surface is one line adding the sub screen (BG1 is put on TS while flooded) and one faint fixed-colour line, clipped to the lantern disc on dark maps; tables `$7E6700`/`$7E6780`); fog banks on `fog` maps (mode 0 to COLDATA: one all-channel grey every 2 lines from `FogProfile`, scrolled by cam_y + frame/4, tables `$7E3400`/`$7E3600` paired with the light buffer; FogBands in light.asm, pointer via `water_cptr`, so never on a flooded map). LightRestoreCore turns ch2 off first; @fog or WaterRestore turn it back on. Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
 | 3 | lantern light on dark maps: WH0-WH3 every line (DMAP `$04` to `$26`), double-buffered table in CLOUD_TBL (`$7E2800/$2C00`; dark maps never have clouds). Window 1 = outer circle (`LIGHT_RO`), window 2 = inner circle (`LIGHT_RI`), each edge jittered 0-2 px per line (`LightRim`). BG1/BG2/OBJ are masked outside window 1 (W12SEL `$33`, WOBJSEL `$83`, TMW via `tmw_shadow` = `$13`): black. Colour math (subtract `LIGHT_DARK`) is prevented inside the colour window = window 2: full light inside, a dim ring between. NMI writes TMW from `tmw_shadow` only while HDMA ch3 is on, so battle, menus and lit maps are never masked. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10`. Lit maps listed in `ShaftMaps` (build/shafts.inc from tools/art/shafts.py) get light shafts instead: the same per-line windows from static, map-anchored shapes (`ShapeSets` set N, `light_set` = N*32; set 0 is the clouds) and a warm colour-math ADD on BG1/BG2/OBJ (CGADSUB `$13`, `SUN_R/G/B`; the abbey nave's map flag `shaft` is a separate single band, ShaftBuild) |
+| 3 (battle) | Mode 7 battle only: the turret under the Argus lens, WH0-WH3 per line from the static ROM table `M7TurretHdma` (m7_argus.py `turret_lines`), colour window = W1 OR W2 (WOBJSEL `$A0`), CGWSEL `$10`, CGADSUB `$E0` (subtract + half, backdrop only, COLDATA `$E3`): the sky is darkened into a silhouette and the lens (BG1) covers its middle. While a light art tints the screen `BtM7Tick` swaps in `M7WedgeHdma` (a 22-degree cone from the lens to the party) and keeps the tint inside it; other elements tint the whole screen as usual |
 | 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |
 
 ## Lighting (field/light.asm)
@@ -188,7 +189,16 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
   palette n XOR 4, so the first four (the leader and early NPCs) are in palettes 4-7, which colour math affects:
   cloud shadows, night and darkness shade them like the ground.
-  NPC movement types: still, wander, pace_h, pace_v, face.
+  NPC movement types: still, wander, pace_h, pace_v, face; `+watch` (bit 7 of the move byte, `AF_WATCH`) gives
+  any of them a sight cone (field/sight.asm `SightCheck`, main loop after `BeamCheck`): up to 4 cells ahead,
+  |sideways| x 2 <= ahead, and every cell on the line between must be open (solid metatiles hide the player).
+  Spotted, the guard's own script runs as if spoken to (`scr_actor` = the guard), then 180 frames' grace.
+- Follower (field/sight.asm): `FollowerTable` rows (condition a, condition b, sprite, talk script) name who walks
+  behind the party (Hob, `HOB_FREED` until `ARGUS_BROKEN`). `FollowSpawn` (map entry after `SpawnMapNpcs`, and
+  script op `follow`) puts a non-solid actor in the highest free slot (`follow_slot`); `FollowStep` (each player
+  step start in `PlayerControl`) moves it into the cell the player just left at the player's speed, or puts it
+  there if it got separated. Script actor token `follower` ($FD) addresses it (`hide follower` before a scene
+  spawns the same character).
 - Event-script VM (field/script.asm): bytecode with a jump table `ScrOps`. Scripts run to completion
   while the field keeps animating (`ScriptFrame`). Ops are listed in TOOLCHAIN.md under scriptc.
 - Dialogue: a VWF canvas in a BG3 window with 3 lines per box, an optional gold speaker name, and a bobbing continue arrow.
@@ -216,6 +226,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   palettes 1-4 are the picture's colour segments, so hit flashes and death fades need no new code. `BtM7Tick`
   (WaitFrame, `m7_on`) computes the matrix with the CPU multiplier; the NMI writes `m7_a..m7_y` to M7A-M7D/M7X/M7Y.
   An enemy art punches the zoom (`BtM7Punch`); the lens dying topples it and kills the shutters (`BtM7Kill`).
+  The turret under the lens is HDMA ch3 colour-window math over the sky (see the channel table); `BtM7Tick`
+  re-asserts it every frame because `BtTint`/`BtUntint` (bt_action.asm) rewrite CGADSUB/COLDATA around each art.
 - Battlers are parallel word arrays indexed slot*2: slots 0-3 party, 4-7 enemies (`NB=8`).
   Flags, status and buffs are defined in battle/battle.inc.
 - The round loop picks commands (Fight, Arts, Item, Guard, Run), orders turns by agi + rand, and runs actions

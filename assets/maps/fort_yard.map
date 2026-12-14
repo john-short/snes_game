@@ -731,9 +731,9 @@ map:
   :::::::::俅俆俇俈俉俊俋俌俍俎俏俐俑俒俓俔俕俖俗俘俙俚俛俜保俞俟俠信俢:::::::::
   :::::::::::::::::::::俣俤俥俦俧俨:::::::::::::::::::::
 npcs:
-  24 16 marine right pace_h f5_yard_marine
-  14 27 marine down pace_v f5_yard_marine
-  41 28 marine left pace_v f5_yard_marine
+  24 16 marine right pace_h+watch f5_yard_marine
+  14 27 marine down pace_v+watch f5_yard_marine
+  41 28 marine left pace_v+watch f5_yard_marine
 warps:
   0 18 fort_cells_1 34 12 left
   0 19 fort_cells_1 34 12 left
