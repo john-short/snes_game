@@ -4,7 +4,8 @@
     p = Play.from_state('build/ch2_end.state', 'build/ch2_end.rom', 'tools/emu/play_ch2.py')
     p.go(x, y); p.warp_to(x, y, 'map', 'up'); p.talk_through('up'); p.snap('tag')
 
-Battle policy for the party: heal whoever is under 50% (Mira's Mend, otherwise
+Battle policy for the party (a random fight with no heal left and everyone under
+35% runs, as a player would): heal whoever is under 50% (Mira's Mend, otherwise
 a Tonic or Strong Tonic), Mira casts Glimmer while LP lasts, Osk uses
 Undertow (free), Pell casts Blaze (all foes) or Spark while LP lasts,
 otherwise Fight. Silenced heroes don't use Arts. Every step checks for a fight.
@@ -249,6 +250,11 @@ class Play:
                         d.tap('down', after=12)
                     d.tap('a', after=24)
                     self.stats['tonics'] += 1
+                elif not boss and not tonic and (who != 0 or lp < 4) and all(
+                        d.r16('b_hp', 2 * k) * 100 < d.r16('b_mhp', 2 * k) * 35
+                        for k in range(size) if d.r16('b_hp', 2 * k)):
+                    self.command(4)                                                  # Run: no heals left,
+                    self.stats['runs'] = self.stats.get('runs', 0) + 1               # everyone under 35%
                 elif who == 0 and lp >= 12:
                     self.command(1); d.tap('a', after=24); d.tap('a', after=24)       # Glimmer
                 elif who == 1 and not d.r16('b_status', 2 * me) & 0x0008:

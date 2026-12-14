@@ -8,6 +8,8 @@
 ; the thing in the lamp), the C section a lament bass falling by semitones
 ; under the choir. A 8 (Bbm F Ebm F | Bbm Bbm F Bbm), B 8 (Db Ab Bbm Gb | Db
 ; Ab Gb Ab), C 8 (Bb A Ab G Gb F Gb F in the bass), A 8. ~48 s loop.
+; Timpani follow the chord roots; the choir takes the third (A) under the brass's
+; D-flat appoggiatura in bar 4, so no held semitone (Ch6 audio review P3).
 #tempo 160
 #echo 3 40 30 26 1
 #slot battle
@@ -52,25 +54,25 @@ L
 @choir q8 v44 p16 o4 l1 E1 k5
 r r
 L
-w44,96 a- g f g a- a- g a-
+w44,96 a- g f e a- a- g a-
 w52,96 e- e- f f e- e- f e-
 w60,96 a- a- a- a- a- g a- g
-w44,96 a- g f g a- a- g a-
+w44,96 a- g f e a- a- g a-
 #ch 6
 @timpani v66 p7 l8
 o3 b-4. b-4. r4 r1
 L
-[ o3 b-4. b-4. r4 r1 ]4
-[ o4 d-4. d-4. r4 r1 ]4
-[ o3 f4. f4. r4 r1 ]4
-[ o3 b-4. b-4. r4 r1 ]4
+o3 b-4. b-4. r4 r1 e-4. e-4. r4 r1 b-4. b-4. r4 r1 f4. f4. r4 r1
+o4 d-4. d-4. r4 r1 d-4. d-4. r4 r1 d-4. d-4. r4 r1 d-4. d-4. r4 r1
+o3 b-4. b-4. r4 r1 a-4. a-4. r4 r1 g-4. g-4. r4 r1 g-4. g-4. r4 r1
+o3 b-4. b-4. r4 r1 e-4. e-4. r4 r1 b-4. b-4. r4 r1 f4. f4. r4 r1
 #ch 7
-@snare v54 p12 o4 l8
+@snare v68 p12 o5 l8
 r1 r1
 L
 [ r4. c r4 c r ]8 [ r4. c r4 c r ]8 [ r4. c r4 c r ]8 [ r4. c r4 c r ]7 r4. c c16 c16 c c c
 #ch 8
 @hihat p17 o5 l8
-[v36 c v18 c]8
+[v72 c v36 c]8
 L
-[v36 c v18 c]32 [v36 c v18 c]32 [v36 c v18 c]32 [v36 c v18 c]32
+[v72 c v36 c]32 [v72 c v36 c]32 [v72 c v36 c]32 [v72 c v36 c]32

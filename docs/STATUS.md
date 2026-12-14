@@ -584,6 +584,14 @@ Fix order steps 1-6 done (re-review requested):
   at its pitch (brass started 90 c flat, cello 70, flute 25 sharp; flute and oboe loops jumped 20-30 c at every seam
   because the player's vibrato ran through them). The music box's 5.69 x f0 partial (louder than the note, a
   tritone off) is cut (recorded.TOP_PARTIAL); tuning.py fails on any off-harmonic partial over the note.
+  Snare: the sample is stored at half rate (div=2, native 72), but every song played it at o4: an octave low, a
+  thud with nothing over 4 kHz. Songs now play it at o5. Ch6 mix: shaker, woodblock, open hat and hihat up 6-8 dB,
+  snare up 2 dB; Gale wind down 7.5 dB, Rime wind 4.4 dB; Hask gets a solo violin an octave over the accordion
+  (>3 kHz 2.1 -> 3.3 %), frigate's violin double up 3 dB; tower_rime's verse swells in at the loop point. Clashes:
+  tower_boss timpani follow the chord roots and the choir takes the third under the brass's D-flat (12 held
+  semitone/major-7th clashes -> 0); tower_gale timpani follow the roots and the strings avoid the passing
+  notes (18 -> 5, all short melodic neighbour notes of the shared tower tune, kept). The mire/tidal/lantern
+  clashes the review lists are passing notes of a quarter over a held bass; kept.
 - Tuning pass (owner, Dec 13: "many instruments badly out of tune and harsh"; our metrics missed it). New
   tools/audio/tuning.py (`song_report.py --tune`) measures every instrument C2-C6 in the emulator output. Before:
   113 notes off by over 10 cents (music box -46, pizz +37, timpani +23, guitar +19, oboe -17, violin -16, strings -11,

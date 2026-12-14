@@ -51,7 +51,7 @@ L
 L
 [c4 r c c4 r4]8 [c4 r c c4 r4]8 [c4 r c c4 r4]8 [c4 r c c4 r4]8
 #ch 6
-@snare v54 p12 o4 l8
+@snare v68 p12 o5 l8
 r1 r2 r4 c c
 L
 [ r4 c4 r4 c4 ]7 r4 c4 r4 c c
@@ -60,9 +60,9 @@ L
 [ r4 c4 r4 c4 ]7 r4 c4 c c c c
 #ch 7
 @hihat p5 o5 l8
-[v40 c v22 c]8
+[v80 c v44 c]8
 L
-[v40 c v22 c]32 [v40 c v22 c]32 [v40 c v22 c]32 [v40 c v22 c]32
+[v80 c v44 c]32 [v80 c v44 c]32 [v80 c v44 c]32 [v80 c v44 c]32
 #ch 8
 ; the tide rising under B
 @horn q8 v60 p14 o4 l1 E1

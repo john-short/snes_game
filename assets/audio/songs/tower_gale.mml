@@ -14,7 +14,7 @@
 #def TA c4 f4 a-2 | g4. f8 e4 c4 | d-4 f4 b-2 | a-4. g8 f2 | f4 a-4 > c4 < b-8 a-8 | g4 > d-4 c2 < | b-8 a-8 g8 f8 e4 g4 | f1 |
 #def TB > d-2 < a-4 f4 | g2. e4 | f4 e-4 d-4 c4 | d-2 < a-2 > | b-4 a-4 g4 f4 | e4 f4 g4 a-4 | b-2 a-4 b-4 | > c1 < |
 #def TK c4 f4 a-2 | g2. e4 | f4 a-4 > d-2 < | c1 | c4 f4 a-2 | b-4 a-4 g2 | f4 d-4 g2 | e1 |
-#def SN v50 c8 v26 c16 c16 v40 c8 v26 c8 v46 c8. v26 c16 v36 c8 v26 c8
+#def SN v62 c8 v32 c16 c16 v50 c8 v32 c8 v58 c8. v32 c16 v45 c8 v32 c8
 #def BS c4 c4 < g4 > c4
 #def BA k-5{BS} k2{BS} k0{BS} k-5{BS} k-5{BS} k2{BS} k2{BS} k-5{BS}
 #ch 1
@@ -48,8 +48,8 @@ o4 v56 {TA}
 r r r r
 L
 w32,96 a- g f a- a- g e a-
-w38,96 a- g f a- f g f e
-w46,192 a- g a- a- a- g f e
+w38,96 a- g f a- f c f e
+w46,192 a- g a- a- a- e f e
 w34,96 a- g f a- a- g e a-
 #ch 4
 @bass v76 p10 o3 q6
@@ -60,21 +60,25 @@ k3{BS} k2{BS} k0{BS} k3{BS} k0{BS} k2{BS} k0{BS} k2{BS}
 k-5{BS} k2{BS} k3{BS} k-5{BS} k-5{BS} k2{BS} k0{BS} k2{BS}
 {BA} k0
 #ch 5
-@snare p11 o4
+@snare p11 o5
 {SN} {SN} {SN} {SN}
 L
 [{SN}]32
 #ch 6
 @timpani v58 p9 o3 l4
-[g r d r]4
+o3 g r d r | o3 c r o2 g r | o3 g r d r | o3 e- r o2 b- r
 L
-[g r d r]32
+; the roots of each bar (it held G and D throughout: Ch6 audio review P3)
+o3 g r d r | o3 d r o2 a r | o3 c r o2 g r | o3 g r d r | o3 g r d r | o3 d r o2 a r | o3 d r o2 a r | o3 g r d r
+o3 e- r o2 b- r | o3 d r o2 a r | o3 c r o2 g r | o3 e- r o2 b- r | o3 c r o2 g r | o3 d r o2 a r | o3 c r o2 g r | o3 d r o2 a r
+o3 g r d r | o3 d r o2 a r | o3 e- r o2 b- r | o3 g r d r | o3 g r d r | o3 d r o2 a r | o3 c r o2 g r | o3 d r o2 a r
+o3 g r d r | o3 d r o2 a r | o3 c r o2 g r | o3 g r d r | o3 g r d r | o3 d r o2 a r | o3 d r o2 a r | o3 g r d r
 #ch 8
 ; ambience bed: wind (tools/audio/ambience.py)
-@square q8 v5 n28 l4 E1
+@square q8 v2 n28 l4 E1
 r1 r1 r1 r1
 L
-w22,240 c1 ^4 w5,240 ^1 ^4 w17,192 c1 w5,192 ^1 w23,240 c1 ^4 w5,240 ^1 ^4 w23,144 c2. w5,144 ^2.
-w20,192 c1 w5,192 ^1 w15,144 c2. w5,144 ^2. w17,144 c2. w5,144 ^2. w16,240 c1 ^4 w5,240 ^1 ^4
-w20,240 c1 ^4 w5,240 ^1 ^4 w15,144 c2. w5,144 ^2. w14,192 c1 w5,192 ^1 w15,240 c1 ^4 w5,240 ^1 ^4
-w23,240 c1 ^4 w5,240 ^1 ^4 w15,144 c2. w5,144 ^2. w23,192 c1 w5,192 ^1 w18,144 c2. w5,144 ^2.
+w9,240 c1 ^4 w2,240 ^1 ^4 w7,192 c1 w2,192 ^1 w10,240 c1 ^4 w2,240 ^1 ^4 w10,144 c2. w2,144 ^2.
+w8,192 c1 w2,192 ^1 w6,144 c2. w2,144 ^2. w7,144 c2. w2,144 ^2. w7,240 c1 ^4 w2,240 ^1 ^4
+w8,240 c1 ^4 w2,240 ^1 ^4 w6,144 c2. w2,144 ^2. w6,192 c1 w2,192 ^1 w6,240 c1 ^4 w2,240 ^1 ^4
+w10,240 c1 ^4 w2,240 ^1 ^4 w6,144 c2. w2,144 ^2. w10,192 c1 w2,192 ^1 w8,144 c2. w2,144 ^2.

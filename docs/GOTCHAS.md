@@ -355,4 +355,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   otherwise the phase jumps at each seam (a 20-30 c blip every loop). recorded.flatten_attack does both.
 - Fixed-step note timing in a long emulator render drifts (the driver tempo isn't exactly the nominal bpm):
   after ~15 instruments tuning.py was reading the release of one note and calling it drift. Find each onset.
+- An instrument with `div=2` (kick, snare, tom) is stored at half rate and its native note is an octave higher
+  (72): play it at o5 to hear it as designed. The snare at o4 sounded an octave low with no crack for months.
+- double_lead.py's transpose goes on the `@inst` line; it once landed on a leading comment and did nothing.
 
