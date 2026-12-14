@@ -133,6 +133,7 @@ PartyJoin:
  lda t6
  sta party,x
  A16
+ jsr PartyCatchUp         ; a late joiner arrives at the party's level
  ; joining members arrive fully healed
  lda t6
  jsl CharOffset
@@ -143,6 +144,137 @@ PartyJoin:
 @done:
  plp
  rtl
+
+; A member who joins below the party's average level (of the others, rounded
+; down) is raised to it, as if they had levelled with the party: level, XP,
+; stats from CharStatTable and every art up to that level (standard catch-up;
+; Ch5 review r1: Tamsin's fixed JOIN_LEVEL left her four levels behind).
+; t6 = member, already in the party. Uses t0-t4 and the art loop's t6/t7
+; (LearnArt), so t6 is restored before returning.
+PartyCatchUp:
+ .ai16
+ lda t6
+ sta t3                  ; member (LearnArt clobbers t6)
+ stz t0                  ; sum of levels
+ stz t1                  ; count
+ ldy #0
+-
+ lda party,y
+ and #$00FF
+ cmp #$00FF
+ beq +
+ cmp t3
+ beq +
+ jsl CharOffset
+ lda chars+CHR_LEVEL,x
+ clc
+ adc t0
+ sta t0
+ inc t1
++
+ iny
+ cpy #4
+ bne -
+ lda t1
+ beq @done
+ stz t2                  ; average = sum / count
+-
+ lda t0
+ cmp t1
+ bcc +
+ sbc t1
+ sta t0
+ inc t2
+ bra -
++
+ lda t3
+ jsl CharOffset
+ txy                     ; Y = record offset
+ lda chars+CHR_LEVEL,y
+ cmp t2
+ bcs @done
+ lda t2
+ sta chars+CHR_LEVEL,y
+ asl a
+ asl a
+ tax                     ; XpTable[level]: total xp to reach it
+ lda.l XpTable,x
+ sta chars+CHR_XP,y
+ lda.l XpTable+2,x
+ sta chars+CHR_XP+2,y
+ ; CharStatTable + (member * 50 + level - 1) * 16
+ lda t3
+ asl a
+ sta t4                  ; member * 2
+ asl a
+ asl a
+ asl a
+ clc
+ adc t4                  ; * 18
+ sta t4
+ lda t3
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a                   ; * 32
+ clc
+ adc t4                  ; * 50
+ clc
+ adc t2
+ dec a
+ asl a
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l CharStatTable,x
+ sta chars+CHR_MHP,y
+ lda.l CharStatTable+2,x
+ sta chars+CHR_MLP,y
+ lda.l CharStatTable+4,x
+ sta chars+CHR_STR,y
+ lda.l CharStatTable+6,x
+ sta chars+CHR_DEF,y
+ lda.l CharStatTable+8,x
+ sta chars+CHR_MAG,y
+ lda.l CharStatTable+10,x
+ sta chars+CHR_RES,y
+ lda.l CharStatTable+12,x
+ sta chars+CHR_AGI,y
+ lda.l CharStatTable+14,x
+ sta chars+CHR_LUCK,y
+ ; arts up to the new level
+ stz t4
+@art:
+ lda t4
+ asl a
+ asl a
+ asl a
+ tax
+ lda.l ArtTable+AR_USER,x
+ and #$00FF
+ cmp t3
+ bne @next
+ ldx t4
+ lda.l ArtLevel,x
+ and #$00FF
+ cmp t2
+ beq +
+ bcs @next
++
+ ldx t3
+ lda t4
+ jsl LearnArt
+@next:
+ inc t4
+ lda t4
+ cmp #NUM_ARTS
+ bne @art
+@done:
+ lda t3
+ sta t6
+ rts
 
 ; Remove member A from the party (compacts the list).
 PartyLeave:

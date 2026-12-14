@@ -25,6 +25,13 @@ SHAFT_B    = 1
 SUN_R      = 4             ; colour added inside a sunlight shaft (maps in tools/art/shafts.py)
 SUN_G      = 3
 SUN_B      = 1
+; night maps (flag 'night' = 8): colour = c / 2 + fixed / 2 on BG1 BG2 OBJ
+NIGHT_R    = 4             ; lift toward a deep blue-grey
+NIGHT_G    = 7
+NIGHT_B    = 16
+DAWN_R     = 12            ; Fort Corvane after the signal: a paler grey-violet
+DAWN_G     = 11
+DAWN_B     = 16
 
 ; Turn the light on or off to match the current map's flags (and re-apply a
 ; scripted flood on top, field/water.asm).
@@ -47,18 +54,38 @@ LightRestoreCore:
  lda map_flags
  and #$08
  beq @off
- ; night: everything but sprites and text tinted dark blue
+ ; night: everything but the text layer goes half-bright and is lifted
+ ; toward a blue-grey (half ADD of a fixed colour: c / 2 + fixed / 2). Values
+ ; keep their order, so detail survives where the old subtract crushed the
+ ; darks to black, and sprites in palettes 4-7 (the leader and the map's
+ ; first NPCs; sprite palettes are n XOR 4) are tinted with the scene.
+ ; After the signal at Fort Corvane (F_SIGNAL_DONE) the night maps use a
+ ; paler dawn: a brighter grey-violet lift.
  lda hdmaen_shadow
  and #$F7
  sta hdmaen_shadow
  stz cgwsel_shadow
- lda #$A3                ; subtract: BG1 BG2 backdrop
+ lda #$73                ; half add: BG1 BG2 OBJ backdrop
  sta cgadsub_shadow
- lda #$20 | 17           ; red
+ A16
+ lda #F_SIGNAL_DONE
+ jsl TestFlag
+ A8
+ bne @dawn
+ lda #$20 | NIGHT_R
  sta coldata_shadow
- lda #$40 | 13           ; green
+ lda #$40 | NIGHT_G
  sta coldata2_shadow
- lda #$80 | 5            ; blue
+ lda #$80 | NIGHT_B
+ sta coldata3_shadow
+ plp
+ rtl
+@dawn:
+ lda #$20 | DAWN_R
+ sta coldata_shadow
+ lda #$40 | DAWN_G
+ sta coldata2_shadow
+ lda #$80 | DAWN_B
  sta coldata3_shadow
  plp
  rtl

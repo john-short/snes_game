@@ -3,8 +3,12 @@
 ;
 ; The great lens (tools/art/m7_argus.py, bank $E0) is one 128x128 picture on
 ; the Mode 7 plane; the party stays on sprites. The screen is split: HDMA ch1
-; writes BGMODE 7 for lines 0-159 and BGMODE 1 for 160-223, where the text
-; layer (BG3) shows the command and status windows as usual.
+; writes BGMODE 1 for lines 0-31 (the top message window on BG3: "Enemies
+; appear!", art and action names such as Beam Sweep, target names), BGMODE 7
+; for lines 32-159 and BGMODE 1 for 160-223, where the text layer shows the
+; command and status windows as usual. While an arts/items list is up (top
+; window rows 0-7) the top band grows to 64 lines (M7ModeList; BtM7Tick picks
+; the table every frame from bt_mcur).
 ;  - VRAM words $0000-$3FFF (the BG1/BG2 tile area of a normal battle) hold
 ;    the plane: map in the low bytes, 8bpp chars in the high bytes. Plane row
 ;    0 is empty and char 0 is blank, so BG1 in the Mode 1 part (whose tile 0
@@ -25,7 +29,7 @@
 ; lens itself dies it topples: spins faster and faster, shrinks and drops.
 ; ---------------------------------------------------------------------------
 M7_SCREEN_X = 88             ; where the lens centre sits on screen
-M7_SCREEN_Y = 74
+M7_SCREEN_Y = 97             ; below the 32-line message band (lens radius 62)
 M7_INV_REST = 250            ; 1/zoom at rest (8.8): about 1.02x
 
 ; Called at the end of BtInit (screen off). Nothing unless formation flag 2.
@@ -150,9 +154,12 @@ BtM7Init:
  jsl BtM7Tick
  rts
 
-; HDMA ch1: BGMODE 7 on lines 0-159, 1 with BG3 on top from line 160
+; HDMA ch1: BGMODE 1 (BG3 on top) on lines 0-31, 7 on 32-159, 1 from 160
 M7ModeTable:
- .db $7F, $07, $21, $07, $01, $09, $00
+ .db $20, $09, $7F, $07, $01, $07, $01, $09, $00
+; the same while a list fills top window rows 0-7: Mode 1 on lines 0-63
+M7ModeList:
+ .db $40, $09, $60, $07, $01, $09, $00
 
 ; An enemy announces an art: punch the zoom in (called from BtAnnounceArt).
 BtM7Punch:
@@ -209,6 +216,13 @@ BtM7Tick:
  AI16
  phx
  phy
+ lda #M7ModeTable & $FFFF ; the top band: 32 lines, 64 while a list is up
+ ldx bt_mcur
+ cpx #$FFFE
+ bne +
+ lda #M7ModeList & $FFFF
++
+ sta water_ptr
  inc m7_t
  lda m7_t
  and #$01FF

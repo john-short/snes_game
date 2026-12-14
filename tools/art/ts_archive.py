@@ -536,8 +536,21 @@ def paint_room(spec):
             _, cx, cy, rr = inl
             dd = np.hypot((xs - cx), (ys - cy))
             m = F & (dd <= rr)
-            ring = np.floor(dd[m] / 5) % 3
-            col[m] = np.where(ring == 0, SLATE_C[1], np.where(ring == 1, PORPH, SLATE_C[2]))
+            # art r10: no bullseye. A slate disc with one tilted brass orbit off the centre,
+            # three planets on it and a porphyry wedge on one side (the season the orrery shows)
+            col[m] = SLATE_C[1]
+            ang = np.degrees(np.arctan2(ys - cy, xs - cx)) % 360
+            col[m & (ang > 200) & (ang < 250) & (dd > 8)] = PORPH
+            ca, sa = math.cos(math.radians(28)), math.sin(math.radians(28))
+            ox, oy = cx + 3, cy - 2
+            u = (xs - ox) * ca + (ys - oy) * sa
+            w = -(xs - ox) * sa + (ys - oy) * ca
+            e = np.hypot(u / (rr * 0.72), w / (rr * 0.38))
+            col[m & (np.abs(e - 1) < 0.07)] = GOLD[1]
+            for t, pc in ((40, GOLD[2]), (160, BRED[0]), (285, SLATE_C[2])):
+                pu, pw = rr * 0.72 * math.cos(math.radians(t)), rr * 0.38 * math.sin(math.radians(t))
+                px, py = ox + pu * ca - pw * sa, oy + pu * sa + pw * ca
+                col[m & (np.hypot(xs - px, ys - py) <= 2.2)] = pc
             col[m & (dd > rr - 4)] = FL[5]
             col[m & (dd > rr - 2)] = FL[4]
             edge = F & (dd > rr) & (dd <= rr + 3) & (ys > cy)
@@ -685,8 +698,13 @@ def paint_room(spec):
     # after the mirror: what makes each room its own (art r5 R3)
     for case in sorted(spec.get('post_cases', ()), key=order):
         draw_case(col, walk, special, cls == 1, xs, ys, bay, cstrip, case)
+    shm = np.zeros(F.shape, bool)                      # union first: overlapping shadows never stack (art r10)
+    shc = np.zeros(F.shape, bool)
     for (fx, fy, kind) in FURNITURE.get(spec.get('name', ''), ()):
-        furniture_shadow(col, special, F, fx, fy, kind)
+        furniture_shadow(shm, shc, F, fx, fy, kind)
+    col[shm] = DARK[DARK[col[shm]]]
+    col[shc & shm] = DARK[col[shc & shm]]
+    special |= shm
     for (x0, y0, cv, *blk) in spec.get('post', ()):
         put_decal(col, walk, special, x0, y0, cv, bool(blk and blk[0]))
     return dict(col=col, walk=walk, cls=cls, plain=(cls == 1) & ~special)
@@ -1100,6 +1118,30 @@ def trough(w=60):
     return cv
 
 
+def fallen_line(w=70, seed=9):
+    """A second drying line whose far post gave way: the post on the floor,
+    the line slack to the ground, sheets dropped in a trail, one in the ink."""
+    r = random.Random(seed)
+    cv = Canvas(w + 10, 40)
+    cv.rect(2, 4, 2, 26, WOOD[2]); cv.vline(2, 4, 26, WOOD[4]); cv.set(2, 30, D_OUT); cv.set(3, 30, D_OUT)
+    for t in range(22):                                 # the fallen post, lying at a slant
+        x, y = w - 18 + t, 28 + t // 5
+        cv.set(x, y, WOOD[4]); cv.set(x, y + 1, WOOD[2])
+    for x in range(4, w - 16):                          # the line sagging down to the post
+        t = (x - 4) / (w - 20)
+        cv.set(x, int(6 + 22 * t * t), WOOD[4])
+    for k in range(7):                                  # the sheets, dropped where they fell
+        x = 8 + k * (w - 20) // 7 + r.randrange(-2, 3)
+        y = int(10 + 18 * ((x - 4) / (w - 20)) ** 2) + r.randrange(6, 12)
+        for yy in range(y, y + 4):
+            for xx in range(x, x + 5):
+                cv.set(xx, yy, PAPER[1] if (xx + yy) % 5 else PAPER[0])
+        cv.set(x + 1, y + 1, INK[0])
+    cv.outline(D_OUT)
+    _shadow_right(cv)
+    return cv
+
+
 def drying_line(w=76, seed=4):
     """Pages pegged out to dry on a line between two posts, their shadows on the floor."""
     r = random.Random(seed)
@@ -1222,7 +1264,8 @@ def rooms():
               (C(5), C(21), collapsed_stack(2), True),
               (C(23), C(24), fallen_ladder(58, -16)),
               (C(9), C(21) - 4, broken_case(4), True),
-              (C(10) + 4, C(26) - 2, book_cart(6), True)],
+              (C(10) + 4, C(26) - 2, book_cart(6), True),
+              (C(15) - 4, C(22), _spill_books(9))],          # art r10: books trailing from the broken case
     )
     # The Reading Room: chevron parquet, an oval rug ringed by reading tables, lit windows
     R['archive_2'] = dict(
@@ -1244,7 +1287,7 @@ def rooms():
         # art r8: the floor rings are eccentric to the orrery (centred 40 px south of it), like orbits
         panels=dict(c=(c3[0], c3[1] + 40), rings=[66, 126], spokes=10, spokes_to=1, tones=[0, (0, 1), 2]),
         border=(('rrect', C(2) + 22, C(3) + 26, C(28) - 22, C(27) - 22, 74), 1),
-        inlays=[('dais', *c3, 30), ('ring', *c3, 72, 3)],
+        inlays=[('dais', *c3, 30)],                    # art r10: no concentric brass ring round it
         cases=[(*c3, 100, 214, 248), (*c3, 124, 112, 148)],
         mirror=('L', [(C(26), C(16), C(30), C(22)), (C(16), C(3), C(22), C(9)),
                       (C(6), 0, C(24), C(6)), (C(6), C(24), C(24), C(28))]),
@@ -1271,10 +1314,13 @@ def rooms():
         floor=[('rrect', C(2), C(3), C(20), C(14), 64), ('rect', 0, C(7), C(3), C(9))],
         panels=dict(c=(C(13) + 14, C(9) + 14), rings=[30, 58], spokes=10, spokes_to=1, tones=[1, (0, 1), 0]),
         border=(('rrect', C(2) + 18, C(3) + 22, C(20) - 18, C(14) - 18, 46), 2),
-        inlays=[('spill', C(15), C(11), 16, 7), ('spill', C(12), C(12) + 6, 9, 4)],
+        # art r10: the vat has slopped over (a wide ink flood running from its foot) and the second
+        # drying line came down
+        inlays=[('spill', C(15), C(11), 16, 7), ('spill', C(12), C(12) + 6, 9, 4),
+                ('spill', C(12) + 2, C(11) + 2, 22, 6)],
         cases=[],
         post=[(C(12) + 4, C(7) + 2, vat(), True), (C(3) + 4, C(9) + 2, drying_line(76)),
-              (C(14) + 8, C(10) - 2, trough(56), True)],
+              (C(14) + 8, C(10) - 2, trough(56), True), (C(7), C(12) + 4, fallen_line(70))],
     )
     # The Lost Works: parquet, a worn rug, Hob's desk
     R['archive_lost'] = dict(
@@ -1384,17 +1430,17 @@ def build_archive(name, outdir=None):
 # shadow painted into the floor below and to the right (paint_room). Lamps, grilles and cabinets that the
 # scripts copytile stay in ch4.py.
 FURNITURE = {
-    'archive_2': [(17, 9, 'rtable_o'), (20, 10, 'rtable'), (23, 9, 'rtable_e'), (18, 13, 'rtable_p'),
-                  (21, 14, 'rtable_o'), (19, 17, 'rtable'), (22, 18, 'rtable_e'), (8, 14, 'rtable_p'),
-                  (11, 13, 'rtable'), (17, 10, 'chair'), (24, 10, 'chair'), (21, 15, 'chair'), (20, 17, 'chair'),
+    'archive_2': [(17, 9, 'rtable_o'), (20, 10, 'rtable_t'), (23, 9, 'rtable_e'), (18, 13, 'rtable_p'),
+                  (21, 14, 'rtable_o'), (19, 17, 'rtable_e'), (22, 18, 'rtable_t'), (8, 14, 'rtable_o'),
+                  (11, 13, 'rtable'), (17, 10, 'chair'), (24, 10, 'chair_t'), (21, 15, 'chair'), (20, 17, 'chair'),
                   (8, 15, 'chair'), (12, 14, 'chair'), (14, 4, 'desk'), (6, 4, 'bookpile_p'), (24, 5, 'cart'),
                   (3, 18, 'globe'), (25, 18, 'bookpile_p'), (9, 21, 'cart')],
     'archive_3': [(11, 24, 'papers'), (19, 4, 'ink'), (24, 24, 'gearpile'), (7, 4, 'bookpile'), (27, 11, 'cart'),
-                  (11, 14, 'globe'), (18, 15, 'bookpile'), (10, 9, 'rtable'), (20, 8, 'rtable_o'),
-                  (10, 10, 'chair'), (22, 9, 'chair'), (4, 21, 'cart'), (25, 20, 'bookpile')],
+                  (11, 14, 'globe'), (18, 15, 'bookpile'), (10, 9, 'rtable_t'), (20, 8, 'rtable_o'),
+                  (10, 10, 'chair'), (21, 9, 'chair_t'), (4, 21, 'cart'), (25, 20, 'bookpile')],
     'archive_top': [(6, 17, 'gearpile'), (18, 9, 'gearpile'), (8, 9, 'papers'), (15, 10, 'papers'), (14, 15, 'ink')],
     'archive_pulp': [(10, 6, 'desk'), (4, 4, 'bookpile'), (5, 4, 'bookpile'), (16, 4, 'cart'), (8, 4, 'gearpile'),
-                     (3, 6, 'bookpile'), (12, 12, 'papers'), (6, 12, 'cart'), (15, 12, 'bookpile'), (17, 7, 'ink'),
+                     (3, 6, 'bookpile'), (6, 12, 'cart'), (15, 12, 'bookpile'), (17, 7, 'ink'),
                      (13, 4, 'gearpile')],
     'archive_lost': [(10, 5, 'desk'), (9, 5, 'bookpile_p'), (5, 4, 'cart'), (15, 4, 'globe'), (9, 10, 'papers'),
                      (12, 5, 'chair')],
@@ -1408,12 +1454,13 @@ SHADOWS = {
 }
 
 
-def furniture_shadow(col, special, F, x, y, kind):
+def furniture_shadow(shm, shc, F, x, y, kind):
+    """Add one piece's shadow to the masks shm (the shadow) and shc (its core)."""
     k = kind.split('_')[0]
     sh = SHADOWS.get(k)
     if not sh:
         return
-    Hh, W = col.shape
+    Hh, W = shm.shape
     yy, xx = np.mgrid[0:Hh, 0:W]
     x0, y0 = x * 16, y * 16
     if sh[0] == 'band':                                   # rounded-end band, 2 px darker core
@@ -1424,21 +1471,18 @@ def furniture_shadow(col, special, F, x, y, kind):
     else:
         _, a, c, rx, ry = sh
         e = ((xx + 0.5 - x0 - a) / rx) ** 2 + ((yy + 0.5 - y0 - c) / ry) ** 2
-    m = F & (e <= 1)                                     # two shade steps, three in the core: it must read at 1x
-    col[m] = DARK[DARK[col[m]]]
-    core = F & (e <= 0.4)
-    col[core] = DARK[col[core]]
-    special |= m
+    shm |= F & (e <= 1)                                  # two shade steps, three in the core: it must read at 1x
+    shc |= F & (e <= 0.4)
 
 
-PROPS_ALL = {'bookpile', 'bookpile_p', 'papers', 'ink', 'desk', 'rtable', 'rtable_p', 'rtable_e', 'rtable_o', 'chair', 'cart', 'globe',
+PROPS_ALL = {'bookpile', 'bookpile_p', 'papers', 'ink', 'desk', 'rtable', 'rtable_p', 'rtable_e', 'rtable_o', 'rtable_t', 'chair', 'chair_t', 'cart', 'globe',
              'rlamp', 'rlamp_out', 'gearpile', 'candles', 'grille'}
 # the props each room's map uses (tools/maps/ch4.py), plus a spare or two: tiles are tight in the Stacks
 PROPS_FOR = {
     'archive': {'rlamp', 'rtable', 'rtable_p', 'chair'},
-    'archive_read': {'rtable', 'rtable_p', 'rtable_e', 'rtable_o', 'chair', 'rlamp', 'rlamp_out', 'desk', 'grille', 'bookpile_p', 'cart',
+    'archive_read': {'rtable', 'rtable_p', 'rtable_e', 'rtable_o', 'rtable_t', 'chair', 'chair_t', 'rlamp', 'rlamp_out', 'desk', 'grille', 'bookpile_p', 'cart',
                      'globe', 'papers'},
-    'archive_hi': {'rlamp', 'papers', 'ink', 'gearpile', 'bookpile', 'cart', 'globe', 'rtable', 'rtable_o',
+    'archive_hi': {'rlamp', 'papers', 'ink', 'gearpile', 'bookpile', 'cart', 'globe', 'rtable_t', 'rtable_o', 'chair_t',
                    'chair'},
     'archive_top': {'gearpile', 'papers', 'ink', 'bookpile', 'candles'},
     'archive_pulp': {'bookpile', 'cart', 'gearpile', 'papers', 'ink', 'desk', 'rlamp'},

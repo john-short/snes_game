@@ -749,13 +749,20 @@ def paint_room(spec):
         if k == 'rug':                        # navy rug, gold border (oval or rounded rect)
             _, cx, cy, rx, ry = inl[:5]
             sq = len(inl) > 5 and inl[5] == 'rect'
+            style = inl[6] if len(inl) > 6 else 'lattice'
             if sq:
                 e = np.maximum(np.abs(xs - cx) / rx, np.abs(ys - cy) / ry)
             else:
                 e = np.hypot((xs - cx) / rx, (ys - cy) / ry)
             m = F & (e <= 1)
             band = np.minimum(rx, ry) * (1 - e)
-            field = np.where((((xs + ys) % 10) < 1) | (((xs - ys) % 10) < 1), NAVY[2], NAVY[1])
+            if style == 'stripe':             # a runner: gold-edged navy bands along its length
+                long_ = (ys - cy) if ry >= rx else (xs - cx)
+                field = np.where((np.abs(long_) % 24) < 2, GOLD[1], np.where((np.abs(long_) % 24) < 5, NAVY[2], NAVY[1]))
+            elif style == 'plain':            # a plain navy cloth, worn paler in the middle
+                field = np.where(e < 0.45, NAVY[2], NAVY[1])
+            else:                             # the Admiralty lattice (the chart room)
+                field = np.where((((xs + ys) % 10) < 1) | (((xs - ys) % 10) < 1), NAVY[2], NAVY[1])
             col[m] = field[m]
             col[m & (band < 6)] = NAVY[0]
             col[m & (band < 4) & (band >= 3)] = GOLD[1]
@@ -1000,7 +1007,7 @@ def rooms():
              ('ell', C(39.5), C(9.6), C(4.6), C(3.4))],            # the signal tower's foot
         zones=[(('ell', C(24), C(25), C(7), C(5)), 'flags', 13),   # the parade square
                (('path', [(C(24), C(29)), (C(24), C(36))], C(3.4)), 'flags', 13)],
-        inlays=[('compass', C(24), C(25), 40), ('puddle', C(12), C(28), 14, 5), ('puddle', C(38), C(30), 10, 4),
+        inlays=[('ring', C(24), C(25), 18), ('puddle', C(12), C(28), 14, 5), ('puddle', C(38), C(30), 10, 4),
                 ('ring', C(30), C(12), 7)],
         features=[(C(7), 'door', C(9)), (C(4), 'window_lit', C(9)), (C(10), 'window', C(9)), (C(13), 'banner', C(9)),
                   (C(17), 'board', C(9)), (C(23), 'gate', C(9)), (C(20), 'window_lit', C(9)),
@@ -1065,7 +1072,7 @@ def rooms():
         floor=[('rrect', C(2), C(4), C(30), C(15), 14), ('rect', C(14.5), C(15), C(17.5), C(18))],
         features=[(C(4), 'rack'), (C(7), 'window_moon'), (C(11), 'board'), (C(15), 'banner'),
                   (C(20), 'board'), (C(24), 'window_moon'), (C(27), 'rack')],
-        inlays=[('rug', C(16), C(10), 54, 22, 'rect')],
+        inlays=[('straw', C(26), C(11), 20, 8, 16), ('puddle', C(9), C(12), 10, 3)],
         mirror=('L', [(C(10), C(2), C(22), C(5))]),
     )
     R['fort_armoury'] = dict(
@@ -1099,7 +1106,7 @@ def rooms():
         features=[(C(5), 'portrait'), (C(8), 'window_lit'), (C(11), 'portrait'), (C(14), 'banner'),
                   (C(16.5), 'fireplace'), (C(19), 'banner'), (C(22), 'portrait_keeper'), (C(25), 'window_lit'),
                   (C(28), 'portrait')],
-        inlays=[('rug', C(17), C(13.5), 120, 56), ('compass', C(17), C(13.5), 30)],
+        inlays=[('rug', C(17), C(13.5), 26, 116, 'rect', 'stripe')],   # a runner from the door to the hearth
         mirror=('L', [(C(21), C(2), C(24), C(6)), (C(30), C(10), C(34), C(14))]),
     )
     R['fort_keep_2'] = dict(
@@ -1107,7 +1114,7 @@ def rooms():
         floor=[('rrect', C(2), C(4), C(24), C(15), 20), ('rect', C(2), C(15), C(5), C(18))],
         features=[(C(4), 'starchart'), (C(7), 'window_moon'), (C(10), 'starchart'), (C(12), 'banner'),
                   (C(14), 'starchart'), (C(17), 'window_moon'), (C(20), 'starchart')],
-        inlays=[('rug', C(13), C(10), 96, 44)],
+        inlays=[('rug', C(13), C(9.5), 60, 30, 'rect', 'plain')],
         mirror=('L', [(0, C(14), C(6), C(18)), (C(20), C(14), C(26), C(18))]),
     )
     R['fort_seagate'] = dict(
@@ -1335,6 +1342,15 @@ def add_props(ts, grounds, only=None):
             else:
                 cv.hline(9, 1, 6, c2)
         prop(f'hoist_{i}', flag, prefer=6)
+
+        def folded(cv, c1=c1, c2=c2, i=i):         # the flag folded on the cleat, so its colour shows
+            halyard(cv)
+            cv.rect(3, 9, 10, 4, c1)
+            cv.hline(3, 9, 10, c2)
+            if i == 4:
+                cv.rect(3, 9, 5, 4, c2); cv.rect(8, 9, 5, 2, c1)
+            cv.hline(3, 13, 10, IRON[1])
+        prop(f'halyard_{i}', folded, prefer=6)
 
     def lamp(cv):                                    # a signal lamp on a tripod, shuttered
         cv.line(4, 15, 7, 9, IRON[1]); cv.line(12, 15, 9, 9, IRON[1]); cv.vline(8, 9, 6, IRON[1])

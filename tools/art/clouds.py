@@ -16,38 +16,33 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 # Heights stay at or under 64 lines: light.asm keeps a cloud whose top row is
 # at most 64 lines above the screen, so a taller one would vanish early as the
 # camera scrolls down. art-r6: wide, flat cumulus shadows (few and large,
-# not small blots) with a smooth, slowly wavering rim instead of per-row jitter
-SHAPES = {'A': (11, 232, 62), 'B': (23, 176, 48), 'C': (37, 208, 56)}
+# not small blots) with a smooth, slowly wavering rim instead of per-row jitter.
+# art-r10: rounder (about 2.5:1), because each 2-line row holds one span, so a
+# flat top or bottom shows as long horizontal steps
+SHAPES = {'A': (11, 190, 64), 'B': (23, 150, 54), 'C': (37, 172, 60)}
 MAX_LINES = 64
 
 
 def blob(seed, w, h):
-    """Rows (left, right) of a cloud: an ellipse w x h whose radius wavers
-    with a few slow lobes (a cumulus outline), traced as one polygon so the
-    ends come out round and the rim smooth (art-r6: the old per-row random rim
-    read as a hard dithered edge)."""
+    """Rows (left, right) of a cloud w x h. Each row's half-width follows
+    (1 - t^2) ** 0.9 (t = -1 at the top, 1 at the bottom), so the top and
+    bottom close to narrow points instead of long flat steps (one span per
+    2-line row: a flat edge reads as stair steps, art-r10), widened by slow
+    lobes, with the row centre meandering a little so the halves differ."""
     rnd = random.Random(seed)
-    lobes = [(k, rnd.uniform(0.04, 0.10) / (1 + 0.3 * k), rnd.uniform(0, 2 * math.pi)) for k in (2, 3, 5, 7)]
-    pts = []
-    for i in range(2048):
-        t = 2 * math.pi * i / 2048
-        r = 1 + sum(a * math.sin(k * t + p) for k, a, p in lobes)
-        y = h / 2 * r * math.sin(t)
-        if y > 0:
-            y *= 0.8                    # flatter underside
-        pts.append((w / 2 * r * math.cos(t), y))
-    top = min(y for x, y in pts)
-    bot = max(y for x, y in pts)
+    lob = [(rnd.uniform(0.06, 0.12), rnd.uniform(2.0, 4.5), rnd.uniform(0, 6.3)) for _ in range(2)]
+    mea = (rnd.uniform(4, 9), rnd.uniform(1.0, 2.2), rnd.uniform(0, 6.3))
+    n = h // 2
     rows = []
-    y = top
-    while y < bot:
-        xs = [x for x, py in pts if y <= py < y + 2]
-        if xs and max(xs) - min(xs) >= 6:
-            rows.append((max(-127, int(round(min(xs)))), min(127, int(round(max(xs))))))
-        elif rows:
-            break
-        y += 2
-    # each row holds one span: the polygon's left and right edge in that band
+    for r in range(n):
+        t = (r + 0.5) / n * 2 - 1
+        base = (1 - t * t) ** 0.9
+        k = 1 + sum(a * math.sin(f * t + p) for a, f, p in lob)
+        half = w / 2 * base * k
+        c = mea[0] * math.sin(mea[1] * t + mea[2])
+        lo, hi = c - half * (1 + 0.08 * math.sin(3.1 * t + lob[0][2])), c + half * (1 + 0.08 * math.sin(2.7 * t + lob[1][2]))
+        if hi - lo >= 6:
+            rows.append((max(-127, int(round(lo))), min(127, int(round(hi)))))
     assert len(rows) * 2 <= MAX_LINES, (seed, len(rows) * 2)
     return rows
 

@@ -251,7 +251,7 @@ script f5_kennels_init
   setflag KENNEL_SEEN
   fadein
   text "A long low room that smells of wet dog and blood. Bowls, chains, straw. Something big moves in the dark at the far end."
-  text "Black hounds rise out of the straw, one, two, three, ears flat, without a sound. Admiralty watch hounds are bred not to bark."
+  text "In the cages along the wall, black hounds lift their heads, one, two, three, ears flat, without a sound. Admiralty watch hounds are bred not to bark."
   text "Chained to the far wall, in the corner, sits Osk, very still, with a hound's toothmarks on his forearm and a look that could curdle milk."
 done:
   end
@@ -288,7 +288,7 @@ script f5_pell
   text "Pell: It's about the Seabed Gate. Where it is. How you open it. I've read it twice. I don't think anyone should open it."
   text "Pell: I didn't stop them taking Hob. I stood on the steps and watched. I've been very good at watching, my whole life."
   flash
-  sfx magic
+  sfx fire
   text "He picks up the page and holds it in the candle flame. It goes up all at once, Clockwright ink burning blue, and he doesn't let go until it's ash in his fist."
   text "Pell: Ow. Ow. That was the only copy. Ow."
   text "Captain: You idiot boy!"
@@ -352,12 +352,21 @@ done:
 
 script f5_beam
   # field/beam.asm runs this when the Argus's beam catches the player out of shadow
+  if ARGUS_BROKEN -> broken
   flash
-  sfx rumble
+  sfx bell
   text "The beam stops dead on them. Up on the wall a bell starts to clang."
   text "Marine: There! In the light! Lieutenant, is that you?"
   battle fort3
   text "Tamsin: Into the shadows when it comes round. Behind the crates, under the guns. It can't see through iron."
+  end
+broken:
+  flash
+  sfx hit
+  shake 10
+  text "The broken beam hits her like a wave over a sea wall, white and roaring, and she goes down on the stones."
+  text "Tamsin: Back! Back to the west wall, and keep under the north one!"
+  warp fort_yard 2 16 down
   end
 
 script f5_yard_marine
@@ -427,6 +436,33 @@ script f5_orders
   text "Tamsin: No keeper is to be harmed. He wrote that, and he meant it. He just didn't count a keeper's lamp as part of the keeper."
   end
 
+script f5_bunk_letter
+  text "Under a pillow, a letter that was never sent, in a careful, crooked hand."
+  text "Mam. On the night they rowed us out to the big tower and we stood by the great lamp with our hands ready, and on the whistle we all reached in at once. Nobody told us what for."
+  text "The flame went blue and then it went out and the sea went with it. Corporal says it's for the best. I don't sleep good. Don't tell Da."
+  text "Mira: ...He didn't know either."
+  text "Tamsin: None of them did. That was the point of a whistle."
+  end
+
+script f5_bunk_dice
+  text "Dice, and a tally scratched into the bunk post. Two columns: THE KEEPER and THE COMMODORE. The Commodore's column is longer."
+  text "Osk: They were betting on who'd crack first. Your father's three to one."
+  text "Mira: Then somebody's going to lose a lot of money."
+  end
+
+script f5_bunk_boots
+  text "A pair of sea boots stood together under the bunk, still caked to the knee with grey mud from the Shoals."
+  text "Tamsin: Bryce's. He rowed the Skerry boat on night nought. When he came back he didn't say a word for a week. Then he asked for the Shoals picket, so he could be out of the fort at night."
+  text "Pell: Is he out there now?"
+  text "Tamsin: You fought him, on the road. He'll live. He'll hate me for it, and he'll live."
+  end
+
+script f5_bunk_lamp
+  text "On the shelf over the bunk, a little lamp whittled out of driftwood, with a wick of twine that has never been lit."
+  text "Mira: Somebody carved a lighthouse. In here."
+  text "Osk: Sailors miss the lights. Even the ones who put them out."
+  end
+
 script f5_tamsin_bunk
   if OSK_TALKED -> rest
   ifnot OSK_FREED -> rest
@@ -475,7 +511,7 @@ script f5_sig1_init
   setflag SIG_SEEN
   fadein
   text "The base of the signal tower. Great shuttered lamps on iron stands, aimed out through slits in the wall, toward the sea."
-  text "Tamsin: These lamps timed night nought. One long, two short, at the first hour, and twelve men put their hands into twelve great lamps at once."
+  text "Tamsin: These lamps timed night nought. One long, two short, at the first hour, and out on the five great towers, five boatloads of marines put their hands into five great lamps at once."
   text "Tamsin: I stood here and counted the flashes for the Brindle boat. I was proud of how clean it went."
   text "Mira: And then?"
   text "Tamsin: And then every light on the sea went out. All of them. I watched it from the top of this tower, like a hand closing."
@@ -576,7 +612,7 @@ script f5_vash
   hide 12
   setflag VASH_BEATEN
   text "Vash goes down on one knee on the stair, breathing hard. He unhooks the lantern and holds it out to Mira, handle first, the way a gentleman hands back a sword."
-  text "Vash: Take it. And the key. The oubliette, under the cells. Your father's been singing down there for two nights. It's driving the men mad."
+  text "Vash: Take it. And the key. The oubliette, under the cells. Your father's been singing down there for three nights. It's driving the men mad."
   give cell_key 1
   sfx keyitem
   text "Mira received the Cell Key, and Hob's lantern."
@@ -596,6 +632,7 @@ script f5_keep2_init
   spawn 12 soldier 11 13 up
   spawn 13 soldier 14 13 up
   spawn 14 vash 18 12 left
+  spawn 15 tamsin 5 15 up
   music corvane
   fadein
   wait 30
@@ -603,6 +640,7 @@ script f5_keep2_init
   text "In one sits the Admiral. In the other, a lean grey man in a keeper's coat, his wrists in irons on the table, his beard grown wild."
   text "Mira: ...Father."
   text "Hob doesn't turn round. His shoulders go still, which is how she knows he heard."
+  text "At the back of the room, by the door, stands a young lieutenant in a dark Admiralty coat. She doesn't look at Mira. She looks at the floor."
   text "Corvane: Miss Tolle. Forgive the irons; the Commodore has views about doors. Stand there, please. I won't keep you long. I want your father to say what he has to say with you in the room."
   text "Hob: You've nothing to show her."
   text "Corvane: I've everything to show her. You came all this way to stop me, Tolle. Your daughter came all this way to fetch you. Both of you ought to know what you're stopping."
@@ -673,7 +711,7 @@ script f5_oubliette
   text "Osk lifts the grating; Tamsin lowers a rope. Hob comes up it slowly, a stub of candle in a tin cup held in his teeth so it won't go out, and stands in front of his daughter."
   spawn 10 hob 17 12 up
   text "He looks at her for a long time. Then he puts his arms round her, irons scraping, and holds on."
-  text "Hob: You climbed the Archive. Solenne gave you the letter. You came over the Shoals in the dark into the brightest light there is."
+  text "Hob: The marines talk. Vash talks most, and loudest. You climbed the Archive. Solenne gave you the letter. You came over the Shoals in the dark into the brightest light there is."
   text "Mira: You said take a friend. I took three."
   text "Hob: So you did."
   text "Mira: Father. The Abbess. Abbess Ilse. She died holding the ringers back so we could get out. She asked me to tell you..."
@@ -708,7 +746,7 @@ script f5_hob
 # The Argus, and the sea-gate
 # ===========================================================================
 script f5_argus
-  if ARGUS_BEATEN -> done
+  if ARGUS_BROKEN -> done
   ifnot HOB_FREED -> done
   spawn 10 hob 1 18 right
   text "Out into the yard, Hob behind them. The beam goes over, and over the guns, and on."
@@ -732,21 +770,54 @@ script f5_argus
   text "His hand finds hers and pushes something into it: his tin cup, the cold candle in it. Then he closes her fingers round it."
   text "Hob: Keep it lit."
   text "Mira stands up. Up on the tower, the lens is turning toward her."
-  text "Mira: Osk, get him behind the guns. Pell, Tamsin, with me."
+  text "Mira: Father, get behind the guns. Stay there. Don't you dare stand up."
+  text "Hob drags himself into the shadow of a gun carriage, his back to the wheel. For once in his life, he does as he's told."
+  move 10 left
+  hide 10
+  text "Mira: Osk. Pell. Tamsin. With me."
   music argus
   battle argus
-  setflag ARGUS_BEATEN
+  setflag ARGUS_BROKEN
   sfx rumble
   shake 40
-  text "The lens is cracked through and the shutters hang from their hinges, but the engine is still turning it, grinding, beam guttering on and off."
-  text "Mira doesn't wait. She runs for the tower stair and the turret, straight into the guttering light, and climbs the rail to the engine."
-  flash
+  text "The lens is cracked through and the shutters hang from their hinges, but the engine is still turning it, grinding, the beam guttering on and off across the yard."
+  text "Tamsin: It won't stop on its own. The engine's in the turret, over the keep door. There's a stair up the inside of the wall beside it."
+  text "Pell: Through that? Into the light?"
+  text "Mira: Under the wall. Its own wall is the one shadow it can't reach."
+done:
+  end
+
+script f5_lever
+  # the turret stair beside the keep door (yard 22,9 and 25,9), after the fight
+  if ARGUS_BEATEN -> done
+  ifnot ARGUS_BROKEN -> done
+  sfx door
+  text "A narrow stair climbs the inside of the wall to the turret. At the top, the engine: iron wheels as tall as Osk, still turning, still hauling the broken lens round on its track."
   text "There's a lever, a big brass one, with a keeper's mark on its handle. Clockwright work. She knows what it is without being told: a lamp's shutter, the biggest she'll ever see."
-  text "She hauls on it. It doesn't move. She hauls again, with her whole weight."
-  sfx puzzle
+haul:
+  ask "Haul on the lever?"
+  choice -> no
+  sfx thud
+  shake 12
+  if LEVER2 -> three
+  if LEVER1 -> two
+  setflag LEVER1
+  text "She hauls on it. It doesn't move. Over her head the beam goes round, and the turret floor shivers under her feet."
+  goto haul
+two:
+  setflag LEVER2
   flash
-  text "The shutter falls across the lens like an eyelid closing. The engine coughs, and slows, and stops."
-  text "In the sudden dark, the stars come out over the fort. Fewer than there should be."
+  text "She hauls again, with her whole weight, and it gives a finger's width. The beam stutters, goes out, comes back."
+  text "Pell: Again! It's going!"
+  goto haul
+three:
+  clrflag LEVER1
+  clrflag LEVER2
+  setflag ARGUS_BEATEN
+  sfx chain
+  flash
+  text "The lever comes down all at once. The shutter falls across the lens like an eyelid closing. The engine coughs, and slows, and stops."
+  text "In the sudden dark, the last stars hang over the fort, already paling in the east. Fewer than there should be."
   music sorrow
   text "When she comes back down, Osk has Hob on his back like a sack of nets, and Hob is awake, and swearing quietly at the stars."
   text "Hob: You shut it."
@@ -755,6 +826,10 @@ script f5_argus
   text "Tamsin passes her flask round, hauls Osk up by the collar, and binds the worst of the cuts with strips of a marine's cloak. Nobody argues with her."
   heal
   text "Tamsin: The sea-gate, now. The stair east. Before Vash finds his feet."
+  music fort
+  end
+no:
+  text "Mira holds the rail. The engine grinds on, and the beam goes round."
 done:
   end
 
@@ -824,17 +899,18 @@ right:
   clrflag HOIST2
   setflag SIGNAL_DONE
   sfx puzzle
+  sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
   text "Tamsin: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
-  sfx rumble
+  sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
-  sfx hit
+  sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
   text "Tamsin: Wrong signal. They'll know someone is up here who can't read a code book."
   battle signalpatrol
@@ -878,17 +954,18 @@ right:
   clrflag HOIST2
   setflag SIGNAL_DONE
   sfx puzzle
+  sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
   text "Tamsin: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
-  sfx rumble
+  sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
-  sfx hit
+  sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
   text "Tamsin: Wrong signal. They'll know someone is up here who can't read a code book."
   battle signalpatrol
@@ -930,17 +1007,18 @@ right:
   clrflag HOIST2
   setflag SIGNAL_DONE
   sfx puzzle
+  sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
   text "Tamsin: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
-  sfx rumble
+  sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
-  sfx hit
+  sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
   text "Tamsin: Wrong signal. They'll know someone is up here who can't read a code book."
   battle signalpatrol
@@ -984,17 +1062,18 @@ right:
   clrflag HOIST2
   setflag SIGNAL_DONE
   sfx puzzle
+  sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
   text "Tamsin: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
-  sfx rumble
+  sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
-  sfx hit
+  sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
   text "Tamsin: Wrong signal. They'll know someone is up here who can't read a code book."
   battle signalpatrol
@@ -1038,17 +1117,18 @@ right:
   clrflag HOIST2
   setflag SIGNAL_DONE
   sfx puzzle
+  sfx chain
   text "Three flags stand out above the tower. Far below in the yard, a chain begins to rattle, and goes on rattling."
   text "Tamsin: Gate open. That's the keep's portcullis going up. Vash will hear it too."
   wait 30
-  sfx rumble
+  sfx cannon
   text "Out past the sea-gate a single gun fires, once, flat across the Shoals. The sky in the east has gone grey."
   text "Tamsin: That's the Meridian's gun. Dawn. The Admiral is sailing."
   end
 wrong:
   clrflag HOIST1
   clrflag HOIST2
-  sfx hit
+  sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
   text "Tamsin: Wrong signal. They'll know someone is up here who can't read a code book."
   battle signalpatrol
