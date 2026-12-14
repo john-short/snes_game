@@ -33,7 +33,7 @@
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
 | `$E7-EF`, `$F8-F9`, `$FC-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
-| `$FA-FB` | dialogue spill after `$FF` (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
+| `$FA-FB`, `$FD` | dialogue spill after `$FF` (scriptc SPILL_BANKS, in that order; $FA-FB freed from TS_BANKS by LZSS tiles, $FD taken from TS_BANKS when Ch8 text overflowed $FA, Dec 14) |
 | `$F0-F5` | more battle backdrops (after `$CF`; `$FC` takes the overflow; `$F8`, `$F9`, `$FD` are tileset banks) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles |

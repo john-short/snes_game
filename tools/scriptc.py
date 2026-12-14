@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.join(HERE, 'data'))
 
 import gamedata  # noqa: E402
 
-SPILL_BANKS = [0x89, 0xFF, 0xFB, 0xFA]   # free banks scripts and strings continue in after $BF ($87 holds a tileset; $FE is battle FX; $FA-FB freed by LZSS tiles)
+SPILL_BANKS = [0x89, 0xFF, 0xFB, 0xFA, 0xFD]   # free banks scripts and strings continue in after $BF ($87 holds a tileset; $FE is battle FX; $FA-FB freed by LZSS tiles; $FD taken from TS_BANKS when Ch8 text filled $FA)
 
 OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'give', 'take', 'ifitem', 'gold', 'ifgold', 'takegold', 'warp', 'battle',
