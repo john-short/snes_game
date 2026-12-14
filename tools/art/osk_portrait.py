@@ -49,7 +49,7 @@ k.........acccddcccccdddddddddccck.............k
 k.........accdddcccccccdddddddccck.............k
 k.........acdddccccccbbcccddddccck.............k
 k..........adddccccckkkkccccdccckk.............k
-k..........adddcccccYYkkcddddcckkk.............k
+k..........adddcccccYHkkcddddcckkk.............k
 k..........addcccccccYYckweddccYYk.............k
 k........addddedccccccccdeeeedddcc.............k
 k........adddddeddcccccdwweeeddccbk............k
@@ -95,9 +95,9 @@ MARO_EDITS = [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdb
 # Near eye: rows 20-22, columns 20-23; far eye row 22, columns 31-32; brow
 # row 19; mouth line row 32, lower jaw row 33.
 OSK_EXPR = {
-    'happy': [(20, 20, 'ckkc'), (21, 20, 'kYYk'), (22, 20, 'cccc'), (22, 31, 'kk'), (21, 31, 'kk'),
+    'happy': [(20, 20, 'cccc'), (21, 20, 'ckkc'), (22, 20, 'kccb'), (23, 21, 'bb'), (22, 31, 'kk'), (21, 31, 'kk'),
               (31, 23, 'k'), (33, 24, 'kPPPPPPkk'), (34, 24, 'dkkkkkk')],
-    'sad': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (19, 18, 'aabc'), (18, 21, 'aaa'), (17, 23, 'aa'), (21, 20, 'kkkk'), (22, 20, 'cYYc'), (22, 31, 'kY'),
+    'sad': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (19, 18, 'aabc'), (18, 21, 'aaa'), (17, 23, 'aa'), (21, 20, 'kkkk'), (22, 20, 'kYYc'), (23, 20, 'bbb'), (22, 31, 'kY'),
             (32, 22, 'kk'), (33, 21, 'kk'), (31, 33, 'kc'), (32, 33, 'c')],
     'angry': [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'), (3, 35, '.'), (4, 34, '..'), (5, 34, 'ak'), (19, 20, 'bbcc'), (20, 19, 'bkkkkkk'), (21, 24, 'k'), (24, 23, 'dd'), (25, 25, 'dd'), (26, 27, 'd'),
               (32, 24, 'kwwwwwwwkk'), (33, 24, 'kkkkkwkkk'), (22, 30, 'kkY')],

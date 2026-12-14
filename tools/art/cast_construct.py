@@ -277,7 +277,13 @@ def head(v, p, spec):
         if hair in ('short', 'spiky', 'bun', 'cap_under'):
             # sideburn down to the ear top
             p.fill(v.pts([(-6.4, -4.6, 3.4), (-6.8, -1.0, 1.8), (-6.0, -0.8, 2.8), (-5.6, -4.0, 4.4)]), H0)
+    if hair in ('short', 'long', 'bun', 'spiky', 'cap_under', 'balding'):
+        # strands: two lit locks on the near-top, dark partings between, all following the skull
+        for xo, col in ((-5.6, H0), (-3.6, H2), (-1.6, H0), (0.6, H2), (3.0, H0)):
+            p.line(v.pts([(xo * 0.5, -12.4, 0.0), (xo * 0.85, -10.6, 4.6), (xo, -7.6, 7.4)]), col, 0.8, clip='hair')
     if hair == 'long':
+        for xo, col in ((-7.6, H0), (-8.4, H2)):
+            p.line(v.pts([(xo, -5.0, 2.0), (xo - 0.4, 2.0, -0.4), (xo + 0.2, 10.0, -2.0)]), col, 0.8, clip='hair')
         p.blob(v.pts([(-7.4, -6.0, 3.0), (-6.2, -8.6, 5.0), (-2.0, -9.0, 7.0), (-0.6, -6.4, 8.4),
                       (-4.8, -4.8, 6.2), (-7.0, -1.0, 2.6), (-8.0, 4.0, -1.0), (-8.6, 2.0, -2.0)]), HR, 'hair', 0.8)
         p.blob(v.pts([(3.0, -8.6, 6.6), (6.6, -7.0, 4.2), (7.4, -1.0, 2.0), (6.8, 3.0, 1.6), (6.0, -3.0, 4.6),
@@ -357,21 +363,22 @@ BROW_F = {'neutral': [(0, -3), (1, -3)], 'happy': [(0, -4), (1, -3)], 'angry': [
 
 
 def _eye_n(expr, eye, big):
-    lo = (0, 1, eye) if big else (0, 1, None)
+    lo = [(0, 1, eye), (1, 1, eye), (-1, 1, S1), (2, 1, S1)] if big else []
     if expr == 'happy':           # a smiling, half-closed eye: the lower lid rises
         return [(-1, -1, S1), (0, -1, INK), (1, -1, INK), (2, -1, S1), (-1, 0, INK), (0, 0, eye), (1, 0, S2),
                 (2, 0, INK), (0, 1, S2), (1, 1, S2)]
     if expr == 'angry':           # the upper lid drops over the white
         return [(-1, -1, INK), (0, -1, INK), (1, -1, INK), (2, -1, INK), (-1, 0, INK), (0, 0, eye), (1, 0, INK),
-                (2, 0, S1)] + ([lo] if big else [])
+                (2, 0, S1)] + lo
     if expr == 'surprised':       # white above and round the iris
         return [(-1, -2, INK), (0, -2, INK), (1, -2, INK), (2, -2, INK), (-1, -1, WHITE), (0, -1, eye),
                 (1, -1, WHITE), (-1, 0, WHITE), (0, 0, eye), (1, 0, INK), (2, -1, S1), (2, 0, S1), (0, 1, S2)]
     if expr == 'sad':             # the outer lid droops
         return [(-1, -1, S0), (0, -1, INK), (1, -1, INK), (2, -1, INK), (-1, 0, WHITE), (0, 0, eye), (1, 0, INK),
-                (2, 0, S1)] + ([lo] if big else [])
-    return [(-1, -1, INK), (0, -1, INK), (1, -1, INK), (2, -1, INK), (-1, 0, WHITE), (0, 0, eye), (1, 0, INK),
-            (2, 0, S1)] + ([lo] if big else [])
+                (2, 0, S1)] + lo
+    # resting eye: lid line, white, a 2x2 iris with a catchlight above the pupil
+    return [(-1, -1, INK), (0, -1, INK), (1, -1, INK), (2, -1, INK), (-2, -1, S0), (-1, 0, WHITE), (0, 0, eye),
+            (1, 0, WHITE), (2, 0, S2)] + ([(-1, 1, S1), (0, 1, INK), (1, 1, eye), (2, 1, S1)] if big else [])
 
 
 def _eye_f(expr, eye):
@@ -381,7 +388,7 @@ def _eye_f(expr, eye):
         return [(0, -2, INK), (1, -2, INK), (0, -1, eye), (1, -1, WHITE), (0, 0, eye), (1, 0, INK)]
     if expr == 'angry':
         return [(0, -1, INK), (1, -1, INK), (0, 0, eye), (1, 0, INK), (-1, -1, INK)]
-    return [(0, -1, INK), (1, -1, INK), (0, 0, eye), (1, 0, INK)]
+    return [(0, -1, INK), (1, -1, INK), (2, -1, INK), (0, 0, eye), (1, 0, INK), (0, 1, eye), (1, 1, S1)]
 
 
 def _mouth(img, xs, y, shape, put, lip=True, col=S0):
@@ -454,7 +461,7 @@ def stamp_features(img, v, spec, expr=None):
     brow = spec.get('brow', H0)
     ex, ey = v.P['eye_n']
     x, y = int(round(ex - 0.5)), int(round(ey - 0.5))
-    for dx, dy, c in _eye_n(mood, eye, spec.get('big_eyes')):
+    for dx, dy, c in _eye_n(mood, eye, spec.get('big_eyes', True)):
         put(x + dx, y + dy, c)
     for dx, dy in BROW_N.get(mood, BROW_N['neutral']):
         put(x + dx, y + dy, brow)
@@ -634,7 +641,7 @@ CAST = {
         pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#6e5430', '#a6844c', '#d4b47a'],
                     ['#141c3a', '#2a3a6c', '#4a5c94'], '#c8a048', deep='#0c1024'),
         face=HH.Face(jaw=0.95, chin=0.98, nose=1.2, length=1.0, width=0.97), hair='short', eye=DEEP, hair_vol=1.4,
-        mouth='smirk', mood='happy', stubble=True, neckerchief=True, body=dict(neck=(17.5, 29.5), wide=2.0), view=dict(yaw=22),
+        mouth='smirk', stubble=True, neckerchief=True, body=dict(neck=(17.5, 29.5), wide=2.0), view=dict(yaw=22),
         fringe=[(-7.0, -2.0, 3.6), (-6.0, -5.6, 6.0), (-4.0, -4.4, 7.6), (-2.6, -6.0, 8.4), (-0.4, -4.8, 8.8),
                 (2.0, -6.2, 8.4), (4.4, -4.6, 7.0), (7.0, -2.6, 3.6), (7.2, -8.4, 3.0), (0.0, -11.0, 4.6),
                 (-7.2, -8.4, 3.0)]),
