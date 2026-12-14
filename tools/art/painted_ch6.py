@@ -663,7 +663,7 @@ def hoarfrost():
     a lantern held out that drinks light (black core, pale rim), and frost
     spreading over the floor from its hem."""
     pal = _pal(['#04060c',                                    # 1 outline
-                '#121c2c', '#1e2e44', '#2e4460', '#466282', '#6888a8',   # 2-6 frozen coat
+                '#2a4a6c', '#46709a', '#6a98c2', '#94bcdc', '#bcd8ee',   # 2-6 frozen coat (frost white over ice blue)
                 '#a8c4dc', '#e4f0fa',                        # 7-8 rime
                 '#000000',                                   # 9 void (the lantern's core)
                 '#8ad8ff', '#d0f4ff',                        # 10-11 cold light
@@ -694,8 +694,8 @@ def hoarfrost():
     # shoulders and the hood: empty, two cold points inside
     p.blob(40, 30, 14, 7, CO, rim=10)
     p.blob(42, 18, 10, 12, CO, rim=10)
-    p.blob(44, 19, 6.4, 8, [1, 1, 2], flat=0.0)                  # the dark inside the hood
-    p.set(45, 18, 11); p.set(49, 18, 11); p.set(45, 19, 10); p.set(49, 19, 10)
+    p.blob(44, 19, 6.4, 8, [10, 10, 11], flat=0.0)               # no face: the cold blue glow from the log
+    p.blob(45, 19, 3.2, 4, [11, 15], flat=0.0)
     for x in range(34, 52, 2):                                    # rime on the hood's edge
         p.set(x, 8 + abs(x - 42) * 0.4, 8)
     # far arm hanging, icicle fingers
