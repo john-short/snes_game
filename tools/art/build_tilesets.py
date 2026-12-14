@@ -55,7 +55,9 @@ TILESETS = [
     (nm, (lambda out, nm=nm: ts_tower.build_tower(nm, out))) for nm in ts_tower.ROOM_SETS
 ] + [(nm, (lambda out, nm=nm: ts_tower_mire.build_mire(nm, out))) for nm in ts_tower_mire.ROOM_SETS
 ] + [(nm, (lambda out, nm=nm: ts_tower_lantern.build_lantern(nm, out))) for nm in ts_tower_lantern.ROOM_SETS
-] + [(nm, (lambda out, nm=nm: ts_tower_rime.build_rime(nm, out))) for nm in ts_tower_rime.ROOM_SETS]
+] + [(nm, (lambda out, nm=nm: ts_tower_rime.build_rime(nm, out))) for nm in ts_tower_rime.ROOM_SETS] + [
+    ('headland', lambda out: ts_village.build_village(out, 'headland')),   # the prologue's storm night (early-art r1)
+]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))

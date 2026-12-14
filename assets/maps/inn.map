@@ -6,28 +6,28 @@ name: Brindle Inn
 legend:
   . void
   , side_l
-  : wallpcap
+  : wallcap
   ; side_r
-  ! wallp_hi
+  ! wall_hi
   = wlamp
   + win
   * hearth_0_0
   % hearth_1_0
   & pic
-  @ wallp_lo
+  @ wall_lo
   $ jars
   ? hearth_0_1
   / hearth_1_1
-  \ floord_sh
+  \ floor_sh
   | keg
   - bed_top
   _ lamp
-  ~ floord
+  ~ floor
   ^ counter_l
   < counter_taps
   > counter_r
   ( bed_bot
-  ) rug
+  ) rug_b
   [ table_meal
   ] stool
   { table_mugs

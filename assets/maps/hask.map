@@ -748,12 +748,12 @@ map:
   俷SSS¥SSS¥SS¥¥S¥¥S俸俹SS¥S¥¥S¥SSSSSSS¥¥SS¥SSSSS
 npcs:
   10 14 varrin down wander h6_fisher
-  27 13 varrin left still h6_netmender
+  27 13 varrin_silver left still h6_netmender
   35 16 child down pace_h h6_child
-  24 27 varrin up still h6_diver
-  12 25 varrin_elder right still h6_oldwife
+  24 27 varrin_dark up still h6_diver
+  12 25 varrin_elder2 right still h6_oldwife
   18 23 varrin_elder down still h6_elder_a unless ELDERS_AWAY
-  21 23 varrin_elder down still h6_elder_b
+  21 23 varrin_elder2 down still h6_elder_b
   20 24 varrin_elder down still h6_elder_c unless ELDERS_AWAY
 triggers:
   14 35 w6_sail_hask
