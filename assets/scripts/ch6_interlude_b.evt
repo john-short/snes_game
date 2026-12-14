@@ -137,6 +137,8 @@ script b6_home
   ifnot IB_STOOD -> out
   if IB_DONE -> out
   setflag IB_DONE
+  # slept round the clock and half again: everyone is rested
+  heal
   spawn 10 hob 8 6 left
   spawn 11 rhee 4 7 up
   music home

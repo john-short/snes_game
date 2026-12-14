@@ -412,3 +412,18 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
 - `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
 
+
+## Cutscene staging (stage.asm, Dec 14)
+- **OBJ palettes 0-3 take no colour math.** Field sprite slots map to OBJ palettes 4-7, so they tint with the scene;
+  anything drawn with palettes 0-3 (bubbles use the actor's) stays at full colour under a fade or night.
+- **The beam, ring and sky borrow HDMA ch1/ch2 through `water_ptr`/`water_cptr`.** Never stage them on a flooded or
+  fog map while the flood/fog runs. They turn ch3 (lantern circle) off: don't put a lightbeam in an init of a map
+  that needs its lantern light or its mirror beams (the Veil Lantern's lit init has none for this reason).
+- **FadeIn ramps from 0 when `inidisp` isn't $0F.** After a vista or a white-out, fade to black and `FadeIn`; going
+  straight from white to the field flashes black for a frame.
+- **Vista rows: lerped pairs must be adjacent.** `VistaCamera`'s `@lerp` reads (field, field+2); a reordered row
+  lerps the wrong values (the tower drifts off screen).
+- **A shell script with `set -e` stops at a false `[ ... ] && ...`.** A quick-rebuild script used it for an optional
+  step and silently stopped before the assembler, so tests ran on an old ROM. Use `if ...; then ...; fi`.
+- **Party actors under the box.** A spawned actor standing in the bottom 64 px of the screen is behind the dialogue
+  box: stand them higher, `pan` up, or use `boxtop on`.

@@ -51,7 +51,8 @@ that overflows is reported by the assembler.
 | `$0420-$05FF` | DMA queue (24 entries x 8 bytes) |
 | `$0600-$07FF` | palette shadow (uploaded when `pal_dirty`) |
 | `$0800-$0DFF` | field: map state, 16 actors (parallel word arrays, index = actor*2), stream buffers, tile animation |
-| `$0E00-$0FFF` | script VM state, warp request, sprite palette slots |
+| `$0E00-$0EFF` | script VM state, warp request, sprite palette slots (`script_ram_end` asserted <= `$0F00`) |
+| `$0F00-$0FFF` | cutscene staging (`stage.asm`): beam, vista, emotes, camera lock, sky, `text_top`, test hook `dbg_script` (game.inc, `stage_ram_end` asserted <= `$1000`) |
 | `$1000-$17FF` | **save block** `save_start..save_end`: flags (1024), gold, play time, party, inventory, position, 4 x 64-byte char records |
 | `$1800-` | battle RAM, **shared with menu RAM** (menus never run during battles) |
 | stack | top at `$1FFF` |
@@ -61,6 +62,7 @@ that overflows is reported by the assembler.
 | `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
 | `$7E6800` | battle: BG1 tilemap shadow (2 KB; must stay clear of `mt_tiles`, which ends at `$7E6200`) |
+| `$7E6200-$7E647F` | stage beam / bell-ring HDMA tables (`BEAM_TBL`, two buffers of `$140`; field only, battle reuses `$7E6200`) |
 | `$7E7000` | VWF canvas buffer (256 tiles x 16 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
 
@@ -130,6 +132,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | 2 | field: flood tint and surface line (mode 4 at `$30`: CGWSEL, CGADSUB, COLDATA, SETINI=0 per entry; the surface is one line adding the sub screen (BG1 is put on TS while flooded) and one faint fixed-colour line, clipped to the lantern disc on dark maps; tables `$7E6700`/`$7E6780`); fog banks on `fog` maps (mode 2 to COLDATA: green, then red + blue at 3/4, every 2 lines from `FogProfile` + `FogLift` per thickness, scrolled by cam_y + frame/4, tables `$7E3400`/`$7E3600` paired with the light buffer; FogBands in light.asm, pointer via `water_cptr`, so never on a flooded map). LightRestoreCore turns ch2 off first; @fog or WaterRestore turn it back on. Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
 | 3 | lantern light on dark maps: WH0-WH3 every line (DMAP `$04` to `$26`), double-buffered table in CLOUD_TBL (`$7E2800/$2C00`; dark maps never have clouds). Window 1 = outer circle (`LIGHT_RO`), window 2 = inner circle (`LIGHT_RI`), each edge jittered 0-2 px per line (`LightRim`). BG1/BG2/OBJ are masked outside window 1 (W12SEL `$33`, WOBJSEL `$83`, TMW via `tmw_shadow` = `$13`): black. Colour math (subtract `LIGHT_DARK`) is prevented inside the colour window = window 2: full light inside, a dim ring between. NMI writes TMW from `tmw_shadow` only while HDMA ch3 is on, so battle, menus and lit maps are never masked. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10`. Lit maps listed in `ShaftMaps` (build/shafts.inc from tools/art/shafts.py) get light shafts instead: the same per-line windows from static, map-anchored shapes (`ShapeSets` set N, `light_set` = N*32; set 0 is the clouds) and a warm colour-math ADD on BG1/BG2/OBJ (CGADSUB `$13`, `SUN_R/G/B`; the abbey nave's map flag `shaft` is a separate single band, ShaftBuild). **Beams** (the Veil Lantern): `BeamMaps` rows (map, state-0 offset, bytes per state, up to 4 mirror flags, `$FFFF` = none) pick a set by mirror state (bit n = flag n set): `light_set` = base + state * stride, `light_len` = stride (32 on other maps); CloudBuild walks `light_set .. light_set + light_len`; `@put` merges a span into one already on that line in the same window (min left, max right). RAM `light_len`/`light_mg` after `storm_f` |
 | 3 (battle) | Mode 7 battle only: the turret under the Argus lens, WH0-WH3 per line from the static ROM table `M7TurretHdma` (m7_argus.py `turret_lines`), colour window = W1 OR W2 (WOBJSEL `$A0`), CGWSEL `$10`, CGADSUB `$E0` (subtract + half, backdrop only, COLDATA `$E3`): the sky is darkened into a silhouette and the lens (BG1) covers its middle. While a light art tints the screen `BtM7Tick` swaps in `M7WedgeHdma` (a 22-degree cone from the lens to the party) and keeps the tint inside it; other elements tint the whole screen as usual |
+| 1-2 (stage) | `stage.asm` borrows ch1/ch2 for a scene (pointers through `water_ptr`/`water_cptr`, so never on a flooded or fog map while it runs): `lightbeam` = WH0/WH1 per line (ch1, the lighthouse wedge, rebuilt every frame by `StageBuild` from WaitFrame); `ring` = BG1HOFS (ch1) + BG2HOFS (ch2) wobble band; `sky` = eyepiece window (ch1, ROM `SkyEyeHdma`) + colour-0 sky gradient (ch2 mode 3, ROM `SkyGradHdma`); the Mode 7 `vista` uses ch1 for its beam. Each turns ch3 (lantern) off and puts it back through `LightRestore` |
 | 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |
 
 ## Lighting (field/light.asm)
@@ -199,6 +202,40 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   seed table and the camera (no per-drop RAM), and lightning every 3-8 s: a double flash of fixed-colour ADD on
   BG1, BG2, OBJ and backdrop (`cgadsub_shadow $33`, COLDATA white decaying, `StormFlash`) with `SFX_STORM`.
   Storm maps must not use `night`, `dark`, `clouds` or `beam` (they share the colour-math shadows).
+
+## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
+One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as
+its own command (TOOLCHAIN.md). Data comes from tools/art/stage_art.py (build/gfx/stage.asm, included at the end of
+stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFrame` stub.
+- **party / emote / pose**: `StParty` spawns a party member's field sprite in an actor slot (skipped if they're
+  not in the party). Emote bubbles: two slots (`em_*`), 16x16 OBJ at tiles 100/102 (+16 row), drawn by
+  `StageDraw` (from ScriptFrame and FieldFrame, after OamClear, before DrawActors) above the actor with a 5-frame
+  pop. Poses: frame = `PoseFrame[actor_gfx*8 + pose]` (long label; `$FF` = no pose), held by actor flag `AF_POSE`
+  ($20) so walk/face code leaves it alone; `move`/`face` clear it.
+- **pan**: `cam_lock` + `cam_cx/cam_cy` replace the player as CameraFollow's target; `pan player` eases back and
+  unlocks.
+- **fadewhite / whitein / tint**: fixed-colour ADD on everything (`st_white`), and two full-screen tints
+  (sepia = half add warm grey, night blue). `LightRestore` ends in `StageLight`, which re-applies beam/tint, so a
+  map's own light and the stage's coexist.
+- **lightbeam**: the lighthouse wedge. `StageBuild` turns `phase` into a centre angle, looks up `RelCot` for both
+  edges (+-`STAGE_HALF`) and writes WH0/WH1 per line into the `BEAM_TBL` double buffer; the colour window =
+  window 1 and colour math adds the warm `LB_R/G/B` inside it (on a night map whose night is colour math, the math
+  is switched off inside instead, so the beam shows true colours). `above ROWS` hangs the source over the player
+  (the Shoals searchlight).
+- **vista NAME**: the relighting set piece. Loads the Mode 7 world plane (`WorldLoadGfx`, `WorldTideApply` with
+  `st_vista` so the field's map buffer is untouched), runs `vs_tend` frames of eased camera (`VistaCamera`: the
+  tower holds screen spot P while scale/rotation pull back; centre = T - M*P), white then night colour math
+  (`VistaColour`), events (light-up SFX, beam on, the finale's towers answering in turn from `VistaFive`), tide
+  cells uploaded 5 a frame (`VistaTide`) and tower/flare sprites; then fades to black and `VistaLeave` rebuilds
+  the field. Rows are 13 words (`VS_*` offsets): target, P0/P1 pairs, scale, rotation, kind, tide list, length.
+  Lerped pairs must stay adjacent (`@lerp` reads field, field+2).
+- **ring X Y AMP**: the bell shock ring, 48 frames of a growing wobble band on BG1/BG2 + a white pulse.
+- **sky N MODE**: looking up through a glass. TM = BG3 + OBJ, black outside the eyepiece circle (CGWSEL clip
+  outside the colour window), sky gradient on colour 0, the Net's first N stars as 8x8 OBJ (tiles 104/105).
+  DrawActors draws nothing while `st_sky` is set; a lightbeam is parked and comes back with `sky off`.
+- **boxtop on|off**: `text_top`; `TextRowY` gives the dialogue box row for every text path (choice boxes too).
+  Reset when a script ends.
+- `StageReset` (FieldEnterMap) clears beam, emotes, camera lock, tint, white and sky.
 
 ## Field engine (bank $81)
 - Maps are made of 16x16 metatiles (up to 512 per map), each with a lower layer (BG2), an upper layer (BG1),
