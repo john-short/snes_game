@@ -429,15 +429,23 @@ that reviewers should look at. It is a work in progress, not a final report.
   the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
   fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
   (shrine, last talk), the heart (Orla in the chair, `battle warden`).
-- **Encounters** (enemies.py): Ch8 block re-levelled to L41-45 (Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper
-  42; Light Eater 43; xp 0.55), the Regulator (L43 boss, `engine_boss:governor`, weak storm, song tower_boss), the
-  Warden L45 (HP x6, first pass). Groups `clock` (+clock6), `clock_solo`, `clock_quiet`.
+- **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
+  Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
+  first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
+  shaft and the foot of its last ramp. A bob's catch alternates a fight and a duck (`PD_DUCK`). The Regulator (L43
+  boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
+  for one hero. The Warden L45, HP x2.6, no Rewind for now (its heal of power 200 undid ~1,400 HP in one cast).
+  Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
 - **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 28-31), bob (a prop).
-- Test: tools/emu/play_ch8.py (standalone until Chapter 7's way down exists: New Game, the party set to L41 with
-  tier-6 gear, warp to the escapement; reads collision live from WRAM so copytiled doors and spokes are seen).
-- Open: needs Chapter 7's LZSS tile packing to fit (the seven tilesets are ~75 KB); the warp from gate_mouth (Ch7 M2);
-  songs (clock, warden: mystery/keeper/camp stand in; `engine` is a boss song, so the bots read it as a fight); enemy and boss art is the old procedural set; the Warden's
-  three phases and the Sing command; the ending, epilogue, credits and clear save (drafts/ending.evt, credits.txt).
+- Test: tools/emu/play_ch8.py, exit 0 on dev (Dec 14): 31 fights won, L41 -> 44, the Warden beaten with the party at
+  ~30% HP; ~43 min with reading. Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
+  tier-6 gear (a fixture, not a save), warp to the escapement. It reads collision live from WRAM (`live_grid`) so
+  copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
+- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; songs (`clock`, `regulator`, `warden`,
+  `keeper_v1-4` are on the audio branch: mystery/keeper/camp/tower_boss stand in; `engine` is a boss song, so the
+  bots read it as a fight); the Warden's three phases, its arms and the Sing command; after the Warden the game
+  returns to the title (EndingSequence is a stub): the ending, epilogue, credits and clear save are drafts
+  (drafts/ending.evt, credits.txt).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at

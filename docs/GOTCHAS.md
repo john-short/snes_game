@@ -503,3 +503,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Random cave dressing can block a bot's shrine approach.** `cave_dress` put a boulder at gull_3 (21, 4), the cell
   play_ch1 stood on to face the top shrine; the talk did nothing and the bot died in the Depths. Bots now
   approach from (22, 5); check a shrine's approach cell after any map dressing change.
+- **mapc's map size estimate must match the header.** The header grew a flags high byte (32 bytes) but `size`
+  still counted 31, so maps packed one byte per map past a bank end ("bank overflow at BBFFE2" once Chapter 8's
+  seven maps went in). Keep `size` in compile_map in step with every `.db/.dw/.dl` added to the header.
+- **ScrFetch's flags are not the operand's.** It ends with `inc scr_ptr`, so a `beq`/`bne` straight after
+  `jsr ScrFetch` / `jsl ScrFetchL` tests the pointer. `cmp #0` first (StTint: `tint off` skipped LightRestore and a
+  few boxes later the party was on the Mode 7 world map).
+- **A boss song as a map's stand-in music makes the bots think every step is a fight** (playkit FIGHT includes
+  every formation `song=`): Chapter 8 used `engine` (the Index Engine's) and play_ch8 hung in battle() at once.
