@@ -196,20 +196,14 @@ FxInit:
  stz fx_pn
  stz fx_blend
  stz fx_wbuf
+ lda #FX_STAGE_BOT
+ sta fx_lim
  lda bg1_vofs
  sta fx_vb1
  lda bg2_vofs
  sta fx_vb2
- ; window table headers: two runs of 112 lines in each buffer
+ jsr FxTblInit
  A8
- lda #$F0
- sta.l FX_WTBL
- sta.l FX_WTBL + 449
- sta.l FX_WTBL + $400
- sta.l FX_WTBL + $400 + 449
- lda #0
- sta.l FX_WTBL + 898
- sta.l FX_WTBL + $400 + 898
  stz fx_w12
  stz fx_wobj
  stz fx_h6on
@@ -233,6 +227,354 @@ FxInit:
  sta fx_h6ptr
  plp
  rtl
+
+; window table headers: two runs of 112 lines in each buffer
+FxTblInit:
+ .ai16
+ A8
+ lda #$F0
+ sta.l FX_WTBL
+ sta.l FX_WTBL + 449
+ sta.l FX_WTBL + $400
+ sta.l FX_WTBL + $400 + 449
+ lda #0
+ sta.l FX_WTBL + 898
+ sta.l FX_WTBL + $400 + 898
+ A16
+ rts
+
+; ---------------------------------------------------------------------------
+; Field -> battle wipes (jsl from BtTransition, field still on screen).
+; A = 0: a lantern iris closes on the leader (ch6 window circle, everything
+; outside it clipped to black by CGWSEL). A = 1 (boss): the whole map tears
+; into a growing sine (BG1/BG2 HOFS per line on ch5/ch6), the mosaic swells and
+; it burns out to white. On the world map (Mode 7, ch4-6 busy) and dark maps
+; (the lantern owns the windows) the old mosaic fade is used instead (carry
+; set on return: the caller does it).
+; ---------------------------------------------------------------------------
+FxEntry:
+ php
+ AI16
+ sta fx_s+30
+ lda world_on
+ bne @old
+ A8
+ lda hdmaen_shadow
+ and #$08
+ A16
+ beq +
+ lda tmw_shadow           ; the lantern masks the map: dark map
+ and #$00FF
+ bne @old
++
+ A8
+ lda hdmaen_shadow        ; clouds / shafts give their windows up
+ and #$B7
+ sta hdmaen_shadow
+ stz W12SEL
+ stz tmw_shadow
+ A16
+ stz fx_wbuf
+ lda fx_s+30
+ bne @boss
+ jsr FxIris
+ plp
+ clc
+ rtl
+@boss:
+ jsr FxTear
+ plp
+ clc
+ rtl
+@old:
+ plp
+ sec
+ rtl
+
+FxIris:
+ .ai16
+ jsr FxTblInit
+ lda #224
+ sta fx_lim
+ A8
+ lda #$04
+ sta $4360
+ lda #$26
+ sta $4361
+ lda #$7E
+ sta $4364
+ lda #1
+ sta fx_h6on
+ stz fx_w12
+ lda #$20                 ; colour window = W1
+ sta fx_wobj
+ lda #$40                 ; main screen clipped to black outside the colour window
+ sta cgwsel_shadow
+ stz cgadsub_shadow
+ A16
+ ; the leader's centre on screen
+ lda actor_x
+ sec
+ sbc cam_x
+ clc
+ adc #8
+ sta fx_s+8
+ lda actor_y
+ sec
+ sbc cam_y
+ sta fx_s+10
+ ldx #0
+@f:
+ phx
+ ; radius 200 * (1 - (f/24)^2): fast at the end
+ txa
+ sta $4202
+ A8
+ lda 1,s
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216                ; f*f (0-529)
+ sta $4204
+ A8
+ lda #3
+ sta $4206                ; / 3 -> 0-176
+ A16
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ lda #200
+ sec
+ sbc $4214
+ bpl +
+ lda #0
++
+ sta fx_s+22
+ lda fx_wbuf
+ eor #$0400
+ sta fx_wbuf
+ jsr FxClearLines
+ lda fx_s+22
+ beq +
+ jsr FxCircle
++
+ lda fx_wbuf
+ clc
+ adc #FX_WTBL & $FFFF
+ sta fx_h6ptr
+ A8
+ lda hdmaen_shadow
+ ora #$40
+ sta hdmaen_shadow
+ A16
+ jsl WaitFrame
+ plx
+ inx
+ cpx #24
+ bne @f
+ A8
+ lda #$80
+ sta inidisp_shadow
+ A16
+ jsl WaitFrame
+ jmp FxWipeOff
+
+; boss tear: HOFS per line on ch5 (BG1) and ch6 (BG2), mode 2, from the camera
+FxTear:
+ .ai16
+ ; headers: 112-line repeat runs of 2-byte entries
+ A8
+ lda #$F0
+ sta.l FX_WTBL
+ sta.l FX_WTBL + 225
+ sta.l FX_WTBL + $400
+ sta.l FX_WTBL + $400 + 225
+ lda #0
+ sta.l FX_WTBL + 450
+ sta.l FX_WTBL + $400 + 450
+ lda #$02                 ; mode 2: one register written twice
+ sta $4350
+ sta $4360
+ lda #$0D                 ; BG1HOFS
+ sta $4351
+ lda #$0F                 ; BG2HOFS
+ sta $4361
+ lda #$7E
+ sta $4354
+ sta $4364
+ A16
+ lda #(FX_WTBL + $400) & $FFFF
+ sta $4352
+ lda #FX_WTBL & $FFFF
+ sta fx_h6ptr
+ A8
+ lda #1
+ sta fx_h6on
+ stz fx_w12
+ stz fx_wobj
+ lda hdmaen_shadow
+ ora #$60
+ sta hdmaen_shadow
+ lda #$33                 ; white burns in at the end
+ sta cgadsub_shadow
+ stz cgwsel_shadow
+ A16
+ ldx #0
+@f:
+ phx
+ ; amplitude 2f, phase 6f
+ txa
+ asl a
+ sta fx_s+12
+ ldy #0
+@l:
+ tya
+ asl a
+ asl a
+ sta fx_s+10
+ lda 1,s
+ asl a
+ asl a
+ asl a
+ clc
+ adc fx_s+10
+ and #$00FF
+ tax
+ lda.l FxSin,x
+ and #$00FF
+ cmp #$80
+ bcc +
+ ora #$FF00
++
+ sta fx_s+14             ; signed sine
+ ; sin * amp / 128 (amp <= 64): shift instead of multiply
+ lda fx_s+14
+ ldx fx_s+12
+ jsr FxScaleS
+ sta fx_s+14
+ ; line offset in a 2-byte-entry table
+ tya
+ asl a
+ cpy #112
+ bcc +
+ inc a
++
+ inc a
+ tax
+ lda bg1_hofs
+ clc
+ adc fx_s+14
+ sta.l FX_WTBL + $400,x
+ lda bg2_hofs
+ sec
+ sbc fx_s+14              ; BG2 the other way: the picture shears apart
+ sta.l FX_WTBL,x
+ iny
+ cpy #224
+ bne @l
+ plx
+ phx
+ ; mosaic swells (BG1 BG2), white creeps in over the last 10 frames
+ txa
+ lsr a
+ cmp #16
+ bcc +
+ lda #15
++
+ asl a
+ asl a
+ asl a
+ asl a
+ ora #$0003
+ A8
+ sta mosaic_shadow
+ A16
+ lda 1,s
+ sec
+ sbc #20
+ bpl +
+ lda #0
++
+ asl a
+ asl a
+ asl a
+ cmp #32
+ bcc +
+ lda #31
++
+ ora #$E0
+ A8
+ sta coldata_shadow
+ A16
+ jsl WaitFrame
+ plx
+ inx
+ cpx #30
+ beq +
+ jmp @f
++
+ A8
+ lda #$80
+ sta inidisp_shadow
+ A16
+ jsl WaitFrame
+FxWipeOff:
+ .ai16
+ A8
+ stz fx_h6on
+ lda hdmaen_shadow
+ and #$9F
+ sta hdmaen_shadow
+ stz cgwsel_shadow
+ stz cgadsub_shadow
+ lda #$E0
+ sta coldata_shadow
+ stz mosaic_shadow
+ stz WOBJSEL
+ A16
+ lda #FX_STAGE_BOT
+ sta fx_lim
+ rts
+
+; A (signed) * X / 128, X <= 127
+FxScaleS:
+ .ai16
+ php
+ stx fx_s+28
+ cmp #$8000
+ bcc @p
+ eor #$FFFF
+ inc a
+ jsr @m
+ eor #$FFFF
+ inc a
+ plp
+ rts
+@p:
+ jsr @m
+ plp
+ rts
+@m:
+ sta $4202
+ A8
+ lda fx_s+28
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ asl a
+ xba
+ and #$00FF
+ rts
 
 ; Battle end: hand ch6 and the windows back.
 FxOff:
@@ -1462,8 +1804,20 @@ FxColour:
 
 FxQuake:
  .ai16
+ ; BG1 / BG2 VOFS = their battle values + the quake; BG1 also - the sink
  lda fx_qt
- beq @rest
+ ora fx_qa
+ ora fx_snk
+ bne +
+ lda fx_vb1
+ sta bg1_vofs
+ lda fx_vb2
+ sta bg2_vofs
+ rts
++
+ stz s_x
+ lda fx_qt
+ beq @nq
  dec fx_qt
  lda fx_qa
  ldx fx_qt
@@ -1474,31 +1828,29 @@ FxQuake:
  sta s_x
  lda fx_qt
  and #$0002
- beq +
+ beq @nq
  lda s_x
  eor #$FFFF
  inc a
  sta s_x
-+
- lda fx_vb1
- clc
- adc s_x
- sta bg1_vofs
- lda fx_vb2
- clc
- adc s_x
- sta bg2_vofs
- rts
-@rest:
- lda fx_qa
+@nq:
+ lda fx_qt
  bne +
- rts
-+
  stz fx_qa
- lda fx_vb1
- sta bg1_vofs
++
  lda fx_vb2
+ clc
+ adc s_x
  sta bg2_vofs
+ lda fx_snk
+ xba
+ and #$00FF
+ eor #$FFFF
+ sec
+ adc s_x                  ; quake - sink
+ clc
+ adc fx_vb1
+ sta bg1_vofs
  rts
 
 FxMosaic:
@@ -1798,7 +2150,7 @@ FxLineOff:
 ; Put span s_x..s_y (left, right) on line A; window 1 if free, else 2 (merged).
 FxSpan:
  .ai16
- cmp #FX_STAGE_BOT
+ cmp fx_lim
  bcc +
  rts
 +
@@ -1935,13 +2287,14 @@ FxWindows:
 FxShapes:
  .dw 0, FxShColumn, FxShBeam, FxShRays, FxShLetter, 0, FxShCone
 
-; growth 0-256 over the first 8 frames
+; growth 0-255 over the first 8 frames (a multiplier operand: never 256)
 FxGrow:
  .ai16
  lda fx_wt
  cmp #8
  bcc +
- lda #8
+ lda #255
+ rts
 +
  xba
  lsr a
@@ -2278,6 +2631,9 @@ FxShCone:
  rts
 +
  sta fx_s+22               ; radius
+; circle of radius fx_s+22 at (fx_s+8, fx_s+10) into the window table
+FxCircle:
+ .ai16
  lda fx_s+10
  sec
  sbc fx_s+22
@@ -2287,7 +2643,7 @@ FxShCone:
  sta fx_s+20               ; line
 @l:
  lda fx_s+20
- cmp #FX_STAGE_BOT
+ cmp fx_lim
  bcs @done
  sec
  sbc fx_s+10
@@ -2422,6 +2778,27 @@ FxShredLines:
  lda b_fmode,x
  and #$0003
  sta fx_s+8               ; mode
+ cmp #3
+ bne +
+ ; mode 3 (a sinking boss): everything below its feet is hidden
+ lda b_h,x
+ asl a
+ asl a
+ asl a
+ clc
+ adc b_y,x
+-
+ cmp fx_lim
+ bcs ++
+ pha
+ jsr FxSpan
+ pla
+ inc a
+ bra -
+++
+ plx
+ jmp @next
++
  lda b_y,x
  sec
  sbc #4                   ; the motion bob can lift it a little

@@ -872,8 +872,8 @@ FX['bd_generic'] = S(   # machine / soldier: explosions, wave, mosaic, white-out
     *boss_common_end())
 FX['bd_sink'] = S(      # crab / toad / isopod: shudders and sinks into sand or water
     ('flashslot', 30), ('sfx', 'CRIT'), ('rect', 'bspark', 5, 6), ('quake', 2, 30), ('wait', 24),
-    ('sfx', 'DISSOLVE'), ('sink', 64, 50), ('rect', 'dustbig', 1, 0), ('rect', 'bbubble', 8, 5),
-    ('paltint', 4, 4, 8, 40), ('wait', 50), ('shred', 1, 0), ('wait', 2), ('erase',), ('sink', 0, 1),
+    ('sfx', 'DISSOLVE'), ('shred', 70, 3), ('sink', 72, 60), ('quake', 1, 60), ('rect', 'dustbig', 2, 10),
+    ('rect', 'bbubble', 10, 5), ('paltint', 14, 11, 7, 50), ('wait', 62), ('erase',), ('sink', 0, 1),
     ('wait', 20), ('end',))
 FX['bd_burn'] = S(      # fire: flames climb it, it burns away from the feet up
     ('flashslot', 24), ('sfx', 'FIRE'), ('cycle', 1), ('rect', 'bflame', 12, 4),

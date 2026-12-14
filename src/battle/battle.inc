@@ -265,6 +265,7 @@ fx_pcol:     .res 2
 fx_blend:    .res 2
 fx_vb1:      .res 2      ; BG1/BG2 VOFS before the quake
 fx_vb2:      .res 2
+fx_lim:      .res 2      ; window lines drawn (160 in battle, 224 for the entry wipe)
 fx_s:        .res 32     ; FX scratch (FxTick runs inside BtFrame: t0-t7 belong to callers)
 bt_ram_end:
 .endv

@@ -43,6 +43,7 @@ def main():
     ap.add_argument('--frames', type=int, default=9000)
     ap.add_argument('--every', type=int, default=2)
     ap.add_argument('--strip', action='store_true')
+    ap.add_argument('--enemy-hp', type=int, default=0, help='set every enemy to this HP once the fight starts')
     a = ap.parse_args()
     S = json.load(open(a.rom[:-4] + '.sym'))
     os.makedirs(a.out, exist_ok=True)
@@ -101,6 +102,11 @@ def main():
     else:
         print('no fight'); sys.exit(1)
     party = [m for m in (d.r8('party', k) for k in range(4)) if m != 0xFF]
+    if a.enemy_hp:
+        rec(40)
+        for k in range(4, 8):
+            if d.r16('b_hp', 2 * k):
+                poke16('b_hp', a.enemy_hp, 2 * k)
     print('party', party, 'levels', [lv(m) for m in party], 'form', d.r16('bt_form'))
     log = open(f'{a.out}/log.txt', 'w')
     turn = {m: 0 for m in party}
