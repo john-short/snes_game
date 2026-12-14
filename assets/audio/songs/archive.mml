@@ -5,9 +5,9 @@
 ; reading room: C major, the flute finds the tune), C 8 (the gears: marimba in
 ; sixteenths over D minor and a B-flat, flute fragments, E back to A). ~101 s.
 #tempo 76
-#echo 5 64 40 36 1
+#echo 4 64 40 36 1
 #ch 1
-@flute v72 p13 o5 l8 E1 V31,7,32
+@flute v72 p13 o5 l8 E1 V22,6,32
 r1 r1
 L
 e4. d c4 < b4 > | c2 < a2 | r4 a > c e d c4 | < b1 > |

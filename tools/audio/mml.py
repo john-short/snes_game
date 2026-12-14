@@ -48,6 +48,19 @@ WHOLE = 192
 NOTE_BASE = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
 
 
+# Multi-sampled instruments (compile-time key zones): a song names the instrument
+# (@flute) and each note plays the zone recorded nearest to it, so no note is
+# stretched far from a real recording (audio r3 M2; the flute was one A4 note
+# across three octaves). Entries: (zone instrument, highest note it plays, in
+# MML note numbers o*12+n before k); the last zone takes everything above. An
+# instrument switch is emitted only when the zone changes, and again after
+# loop marks (the state there depends on the pass). Zones missing from the
+# bank are skipped.
+ZONES = {
+    'flute': [('flute_lo', 63), ('flute', 72), ('flute_hi', None)],   # C5 | A5 | E6 recordings
+}
+
+
 class MMLError(Exception):
     pass
 
@@ -84,8 +97,20 @@ class Track:
         self.vol = None        # last v (unscaled)
         self.natives = None    # instrument index -> native note, for the pitch-range check
         self.cur_inst = None
+        self.hw_inst = None    # instrument the driver last got (a zone of cur_inst)
         self.transp = 0
         self.used = []         # (instrument, semitones over its native note) per note, with natives
+
+    def zone_for(self, note):
+        """The zone instrument index for a note of the current instrument, or None."""
+        name = getattr(self, 'cur_name', None)
+        if name not in ZONES:
+            return None
+        n = note + self.transp
+        for zname, top in ZONES[name]:
+            if (top is None or n <= top) and zname in self.inst:
+                return self.inst[zname]
+        return self.inst.get(name)
 
     def level(self, v):
         """v scaled by #dyn and #gain. Over 127 is an error rather than a
@@ -192,9 +217,13 @@ class Track:
                 note = self.octave * 12 + n
                 if not 0 <= note < 96:
                     self.err('note out of range')
+                z = self.zone_for(note)
+                if z is not None and z != self.hw_inst:
+                    self.out += [0xE2, z]
+                    self.hw_inst = z
                 if self.natives and self.cur_inst is not None:
-                    idx = note + 72 - self.natives[self.cur_inst] + self.transp
-                    self.used.append((self.cur_inst, idx - 72))
+                    idx = note + 72 - self.natives[z if z is not None else self.cur_inst] + self.transp
+                    self.used.append((z if z is not None else self.cur_inst, idx - 72))
                     if idx > 96:
                         self.err(f'note o{note // 12} {["c","c+","d","d+","e","f","f+","g","g+","a","a+","b"][note % 12]} is {idx - 72} semitones over the sample\'s pitch: the DSP '
                                  'pitch register stops at +24 (PitchTable clamps, so the note plays flat); move it down')
@@ -223,7 +252,12 @@ class Track:
                 if idx is None:
                     self.err(f'unknown instrument {name}')
                 self.cur_inst = idx
-                self.out += [0xE2, idx]
+                self.cur_name = name
+                if name not in ZONES:
+                    self.out += [0xE2, idx]
+                    self.hw_inst = idx
+                else:
+                    self.hw_inst = None        # the first note picks its zone
             elif lc == 'v':
                 self.vol = min(127, self.number())
                 self.out += [0xE3, max(1, self.level(self.vol)) if self.vol else 0]
@@ -284,6 +318,8 @@ class Track:
                 self.out += [0xF7, clk]
             elif c == '[':
                 self.out += [0xE6, None]
+                if getattr(self, 'cur_name', None) in ZONES:
+                    self.hw_inst = None
                 self.loop_stack.append((len(self.out) - 1, self.cur_dur, self.time, self.pos - 1))
                 if len(self.loop_stack) > 2:
                     self.err('loops nest at most 2 deep')
@@ -298,10 +334,14 @@ class Track:
                 self.out.append(0xE7)
                 # duration state after a loop is ambiguous; force re-emit
                 self.cur_dur = None
+                if getattr(self, 'cur_name', None) in ZONES:
+                    self.hw_inst = None
             elif c == 'L':
                 self.loop_point = len(self.out)
                 self.time_at_loop = self.time
                 self.cur_dur = None
+                if getattr(self, 'cur_name', None) in ZONES:
+                    self.hw_inst = None
             else:
                 self.err(f'unexpected {c!r}')
         if self.loop_stack:
@@ -408,9 +448,9 @@ class _AnyInst(dict):
         return 0
 
 
-SONG_BASES = {'field': 0xC800, 'battle': 0xD000}
+SONG_BASES = {'field': 0xD000, 'battle': 0xD800}
 SONG_MAX = {'field': 0x800, 'battle': 0x800}
-MAX_EDL = 5          # echo buffer $D800-$FFFF (driver.asm ARAM map)
+MAX_EDL = 4          # echo buffer $E000-$FFFF (driver.asm ARAM map; 5 until the flute zones needed the room)
 
 
 def song_slot(text):

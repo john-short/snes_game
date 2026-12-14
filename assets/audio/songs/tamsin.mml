@@ -20,7 +20,7 @@
 #def DF c8 c16 c16 c8 c8 c8 c16 c16 c16 c16 c16 c16
 #def DR c8 c16 c16 c8 c8 c16 c16 c8 c8 c8
 #ch 1
-@whistle v76 p9 l8 E1 V30,7,48
+@whistle v76 p9 l8 E1 V22,6,48
 r1 r1
 L
 {FA} {FA} {FB} {FA}
@@ -56,7 +56,7 @@ o4 f2 b-2 | a1 | b-2 g2 | f1 | g1 | f1 | e-2 d2 | d1 |
 o3 b- b- b-2 o4 c2 o3 a b- g2 a2 a b-
 #ch 7
 ; a second fife an octave up (flute), for the bright band
-@flute v40 p5 l8 E1 V24,7,48 k12
+@flute v40 p5 l8 E1 V22,6,48 k12
 r1 r1
 L
 {FA} {FA} {FB} {FA}

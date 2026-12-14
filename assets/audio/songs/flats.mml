@@ -17,7 +17,7 @@
 #def AM < g4 > d a+ d a+
 #def AJ < a4 > d f+ d f+
 #ch 1
-@fiddle v80 p10 o5 l4 E1 V42,7,32
+@fiddle v80 p10 o5 l4 E1 V30,7,32
 r2. r2.
 L
 a2 > d4 < | > c2 < g4 | b2 a8 g8 | a2. |
@@ -67,7 +67,7 @@ w95,192 d2 f4 | a2 g4 | b-2 a4 | f2. | g4 a b- | a2 g4 | f2 e4 | d2. |
 w77,192 r2. r2. r2. r2. r2. r2. r2. r2.
 #ch 7
 ; flute doubling the fiddle lead, soft (r3 M1, M6: the fiddle took the lead)
-@flute v40 p4 o5 l4 E1 V24,7,40
+@flute v40 p4 o5 l4 E1 V22,6,40
 r2. r2.
 L
 a2 > d4 < | > c2 < g4 | b2 a8 g8 | a2. |

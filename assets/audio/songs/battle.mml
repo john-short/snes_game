@@ -19,7 +19,7 @@
 #def XK e e r e e r > e < e
 #def XL f f r f f r > f < f
 #ch 1
-@brass v86 p10 o4 l8 q8 E1 V26,7,32
+@brass v86 p10 o4 l8 q8 E1 V24,7,32
 r1 r1
 L
 w86,192 o4 e8 e16 e16 b4 a8 g8 a8 b8 | o4 g4 f+8 e8 f+4. d8 |
@@ -55,7 +55,7 @@ L
 e e e d e e c d+ | e e e d e e d+ d+ |
 e f+ d e e f+ d+ < b > | e f e f e e d+ d+
 #ch 8
-@horn q8 v66 p14 o4 l2 E1 V30,7,48
+@horn q8 v66 p14 o4 l2 E1 V24,7,48
 r1 r1
 L
 w66,192 r1 r1 r1 r1 r1 r1 r1 r1

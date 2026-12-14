@@ -12,7 +12,7 @@
 #def GA < a4 > e c4 e
 #def GB7 < b4 > a d+4 f+
 #ch 1
-@flute v92 p8 o5 l8 E1 V36,7,32
+@flute v92 p8 o5 l8 E1 V22,6,32
 r2.
 L
 w71,192 d4 g b4 a | g4 d e4 d | c4 e g4 f+ | e4. d4. |

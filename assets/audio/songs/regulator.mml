@@ -1,0 +1,58 @@
+#title The Regulator
+; The Regulator at the foot of the pendulum shaft (Chapter 8): the Clock's
+; governor, a machine guarding the beat. A minor, 4/4, 152 bpm. The pizzicato and
+; woodblock run the escapement at four times the Deep Clock's speed; the trumpet
+; hook is the Warden's motif (the Keeper's rise turned to falling fourths: a e,
+; f c, d a), stamped out like a press. B gives the horn a line over it.
+; A 8 (Am F Dm E | Am F Dm E), B 8 (F G Em Am | F E Am E). Intro 1 bar. ~25 s.
+#tempo 152
+#gain 2.6            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#echo 2 36 26 22 1
+#slot battle
+#sfxvoices 8 7
+#dyn 192 0:0.95 8:0.75,192 15:1.0,192
+#def P c g > c < g c g > c < g
+#def PA k-3{P} k-7{P} k2{P} k4{P} k-3{P} k-7{P} k2{P} k4{P}
+#def PB k-7{P} k-5{P} k4{P} k-3{P} k-7{P} k4{P} k-3{P} k4{P}
+#def B8 c c > c < c c c > c < c
+#def BA k-3{B8} k-7{B8} k2{B8} k4{B8} k-3{B8} k-7{B8} k2{B8} k4{B8}
+#def BB k-7{B8} k-5{B8} k4{B8} k-3{B8} k-7{B8} k4{B8} k-3{B8} k4{B8}
+#ch 1
+@brass q8 v84 p9 l4 E1
+r1
+L
+o4 a4 e4 r8 a8 e4 | f4 c4 r8 f8 c4 | d4 o3 a4 r8 o4 d8 o3 a4 | o4 e4 o3 b4 o4 g+4 b4 |
+o4 a4 e4 r8 a8 e4 | f4 c4 r8 f8 c4 | d4 o3 a4 r8 o4 d8 f4 | e2 r2 |
+[r1]8
+#ch 2
+@horn q8 v50 p13 l1 E1 V20,7,40
+o4 c
+L
+o4 c ^ d o3 b o4 c ^ d o3 b
+v84 l4 o4 c2 a4 f4 | d2 o3 b4 g4 | e2 g4 b4 | a2. r4 | o4 f2 a4 o5 c4 | o4 b2 g+4 e4 | a4 c4 e4 a4 | g+1 | v50 l1
+#ch 3
+@pizz v70 p5 o3 l8
+k-3{P}
+L
+{PA} {PB} k0
+#ch 4
+@bass v82 p10 o2 l8 q6
+k-3{B8}
+L
+{BA} {BB} k0
+#ch 5
+@woodblock v44 p14 o4 l16
+[c r c c]4
+L
+[c r c c]64
+#ch 6
+@timpani v70 p8 l4
+o3 a r a r
+L
+o3 a r a r f r f r d r d r e r e r a r a r f r f r d r d r e e e e
+o3 f r f r g r g r e r e r a r a r f r f r e r e r a r a r e8 e8 e8 e8 e e
+#ch 7
+@snare v66 p12 o5 l8
+r1
+L
+[r4 c4 r4 c c]7 c16 c16 c16 c16 c c c c c c [r4 c4 r4 c c]7 c c c c c16 c16 c16 c16 c c
