@@ -65,7 +65,9 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 - `audio/song_report.py`: renders songs and measures level, peak, brightness (centroid, % above 3 kHz), stereo
   width, holes (`dips`), loudness range (`lra`, under ~3 dB = no dynamics) and hard-step clicks per minute
   (`clk all/big`, drum and bright attacks excluded); `--spec DIR` writes spectrograms, `--audition` renders every instrument at C3-C6
-  (attack, ring, centroid per note), `--sfx` renders every SFX. soundbank.py adds two dev songs for this,
+  (attack, ring, centroid per note), `--sfx` renders every SFX with its A-weighted level (exit 1, "INAUDIBLE", when
+  that is over 10 dB under its plain RMS: sub-bass a TV or phone can't play). A song with over 2 % of its energy
+  above 8 kHz gets a "^ SHRILL" line. soundbank.py adds two dev songs for this,
   `sfxdemo` and `audition` (battle slot; not used by the game). A field song under 1.5 % above 3 kHz, or under a
   700 Hz centroid without 3 % above 3 kHz, gets a "^ DARK" line unless its .mml has a `; dark: why` line.
 - `audio/ranges.py`: for each recorded instrument, the notes the songs play (lowest, p10, median, p90, highest,
@@ -98,7 +100,8 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
     (`call` only reaches labels in the same script)
   - items and gold: `give ITEM [n]`, `take ITEM [n]`, `ifitem ITEM -> L`, `gold n`, `takegold n`, `ifgold n -> L`
   - movement and maps: `warp map x y dir`, `copytile dx dy sx sy`, `setpos actor x y`
-  - battle: `battle FORMATION [canlose]`, `ifresult win|lose|fled -> L`
+  - battle: `battle FORMATION [canlose]`, `ifresult win|lose|fled -> L`. A `music SONG` right after it (only
+    setflag/clrflag lines between) is played on the way back to the field instead of the map's song (after_song)
   - sound: `music SONG`, `sfx NAME`
   - party and services: `join`/`leave member`, `ifparty member -> L`, `learn member ART`, `heal`, `shop SHOP`, `inn price`, `save`
   - actors: `move actor steps...`, `face actor dir`, `show actor`, `hide actor`, `spawn slot SPRITE x y dir`, `speed actor n`, `setleader`, `follow` (re-check field/sight.asm `FollowerTable` now, e.g. right after the flag that starts a follower)

@@ -644,8 +644,14 @@ Fix order steps 1-6 done (re-review requested):
   (pitch.PITCH_PARTIAL; the harmonic fit had pulled it 27 c flat by ear). New songs `siege` (the Veil while
   L6_SIEGE, from l6_veil_init; `music veil` after the landing party) and `flood` (abbey court, cloister and nave
   inits while IA_RACE; `music abbey` once safe in the chancel). `music boss` before the Cinder Matron, the Tempest
-  Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`). Still open:
-  after a tower boss the field song resumes for ~0.5 s before the script's `music sorrow`.
+  Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`).
+- Veil/Mire audio review r2 (milestones/veil-mire-audio-r2): after a scripted battle the field song came back
+  for 0.55 s before `music sorrow`; OpBattle now peeks for a following `music` and BattleExitToField plays it.
+  SFX door, warp, thud, rumble and cannon played the kick/tom 2-3 octaves under their pitch (all sub-bass, 30-50 dB
+  quieter as heard): rebuilt, the cannon as a noise crack, a boom and a falling noise roll; `--sfx` gates on the
+  A-weighted level. flood's second pass keeps the fiddle at o5 with a flute an octave over it (o6 fiddle: 24 %
+  over 8 kHz). siege: strings +6 dB, snare +5, brass -3, a violin an octave over the brass, and a C section (the
+  Veil waltz's D minor theme on the horn, 16 bars; loop ~55 s). tower_mire's choir held two semitones in B: fixed.
 - Ch6 audio review fixes (milestones/ch6-audio-review): the driver's vibrato tested stale flags (`pop a` /
   `mov tmp2,a` / `bpl`: neither sets flags on the SPC700), so every `V` bent only downward and leads sat 17-20 cents
   flat on average (38 of 45 songs). Fixed; tuning.py now plays every sustained instrument with vibrato and gates it.

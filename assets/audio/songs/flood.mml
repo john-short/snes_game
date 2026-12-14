@@ -3,7 +3,7 @@
 ; IA_RACE). E minor, 4/4, 138 bpm, with a bass that climbs a step every bar
 ; (E F# G A B C B B): the water coming up the rock. A harp runs in sixteenths
 ; like water over flagstones; the fiddle's line goes round twice, the second
-; time an octave higher, and the whole band swells. Em D/F# G Am Em/B C B B7. ~28 s.
+; time with a flute an octave over it, and the whole band swells. Em D/F# G Am Em/B C B B7. ~28 s.
 #tempo 138
 #echo 3 44 30 26 1
 #sfxvoices 7 8
@@ -20,8 +20,8 @@ r1
 L
 b2 a g | f+2 e d | g a b > d < | > c2 < b a |
 b2 g2 | a g e c | d+2 f+2 | f+2 a2 |
-> b2 a g | f+2 e d | g a b > d < | > c2 < b a |
-b2 g2 | a g e c | d+2 f+2 | f+2 a2 < <
+b2 a g | f+2 e d | g a b > d < | > c2 < b a |
+b2 g2 | a g e c | d+2 f+2 | f+2 a2
 #ch 2
 @harp v62 p4 o4 l16 E1
 {HE}{HE}
@@ -46,6 +46,15 @@ r1
 L
 [r1]8
 e r e r | f+ r f+ r | g r g r | a r a r | b r b r | > c r c r < | b r b r | l16 b b b b b b b b b b b b b b b b l4 |
+#ch 7
+; the second pass: a flute an octave over the fiddle (the fiddle itself at o6
+; was shrill: half its energy over 5 kHz, review r2 P1)
+@flute v0 p13 o6 l4 E1 V24,7,40
+r1
+L
+[r1]8
+v64 b2 a g | f+2 e d | g a b > d < | > c2 < b a |
+b2 g2 | a g e c | d+2 f+2 | f+2 a2
 #ch 6
 @choir q8 v46 p11 o4 l1 E1
 r

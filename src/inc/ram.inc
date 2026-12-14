@@ -282,4 +282,10 @@ light_len:     .res 2     ; CloudBuild: bytes of shape entries in this map's set
 light_mg:      .res 2     ; CloudBuild @put scratch: merged window word
 .endv
 .assert light_mg + 2 <= $0200, "beam vars overflow into OAM shadow"
+; the song a scripted battle hands over to (script.asm OpBattle: a `music` op right
+; after `battle`), so the field song doesn't come back for half a second first
+.virtual light_mg + 2
+after_song:    .res 2     ; 0 = resume the map's song
+.endv
+.assert after_song + 2 <= $0200, "after_song overflows into OAM shadow"
 

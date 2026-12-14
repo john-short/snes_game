@@ -377,4 +377,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
+- SFX are judged by peak level, but a sound that is all 20-60 Hz peaks high and is silent on a TV: check
+  `song_report --sfx`'s A-weighted column. The kick, tom and snare (div=2) are an octave lower per octave under o5.
+- A battle in a script returns to the map's song before the next script line runs, so `music X` after `battle`
+  used to let the map song play for half a second. OpBattle peeks past setflag/clrflag for that `music`
+  (OP_MUSIC is hard-coded in script.asm; tests/test_script_ops.py keeps it in step with scriptc.OPS).
 
