@@ -512,6 +512,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Event flag numbers come from scriptc's first-use order and shift when scripts change, so an SRAM save from an
   older build reads the wrong flags (the file screen showed "Chapter 8" at the Rime Light). Test the file screen
   with saves made from states of the same build (`mksave`-style), not an old `.srm`.
+- Menu RAM (`$1800+`, menu.inc) is shared with battle RAM, so after a fight every menu var holds battle data. A
+  var that a per-frame routine reads (like `m_faces` in `MnDrawPortraits`) must be cleared in `MnBegin`: a stale
+  `m_faces` drew junk faces and clobbered t4-t6 under other menus' loops.
 - The title's dusk gradient uses HDMA ch5/ch6 (COLDATA, CGADSUB) and colour math; `MnBegin` turns HDMA back to
   ch4 only, and `TitleBack` turns the gradient on again (`TitleScrimOn`).
 
