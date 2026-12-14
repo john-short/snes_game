@@ -818,22 +818,26 @@ def gallow():
 
 def gallow_interiors(gm):
     targets = {}
-    # The Salt & Lantern: long room, bar along the back, a hearth, sea charts
+    # The Salt & Lantern: a long tarry taproom. One long bar down the west half of the back wall,
+    # the hearth in the east corner, and trestle tables with benches where the crews drink
     m, dx = interior('gallow_inn', 17, 13, 'The Salt & Lantern', exit_to=gout('gallow_inn'), door_x=8,
                      wall='wallp', floor='floord', music='SONG_INN', tileset='interior_port')
     targets['gallow_inn'] = (dx, 11)
-    pic(m, 'hearth', 3, 2)
-    m.set(5, 2, 'chart'); m.set(6, 2, 'wlamp'); m.set(7, 2, 'win'); m.set(9, 2, 'win'); m.set(10, 2, 'wlamp')
-    m.set(12, 2, 'bottles'); m.set(13, 2, 'pic'); m.set(14, 2, 'win')
-    m.block(9, 5, [['counter_l', 'counter_taps', 'counter', 'counter_r']])
-    m.set(9, 4, 'keg'); m.set(13, 4, 'keg'); m.set(14, 5, 'barrel')
-    m.rect(5, 7, 6, 3, 'rug_b')
-    m.set(7, 8, 'table_mugs'); m.set(6, 8, 'stool'); m.set(8, 8, 'stool')
-    m.set(3, 8, 'table_meal'); m.set(3, 9, 'bench'); m.set(12, 9, 'table_mugs'); m.set(13, 9, 'stool')
-    m.set(14, 10, 'crate'); m.set(3, 10, 'plant')
-    m.npc(11, 4, 'villager_f', 'down', 'still', 'gi_keeper')
-    m.npc(6, 9, 'sailor', 'up', 'still', 'gi_drinker')
-    m.npc(12, 8, 'villager_m2', 'down', 'still', 'gi_varrin_talk')
+    m.set(3, 2, 'bottles'); m.set(4, 2, 'wlamp'); m.set(5, 2, 'chart'); m.set(6, 2, 'bottles')
+    m.set(8, 2, 'win'); m.set(10, 2, 'pic'); m.set(11, 2, 'wlamp')
+    pic(m, 'hearth', 12, 2)
+    m.block(3, 5, [['counter_l', 'counter_taps', 'counter', 'counter_taps', 'counter_r']])
+    m.set(3, 4, 'keg'); m.set(7, 4, 'keg'); m.set(6, 4, 'bottles')
+    m.rect(11, 4, 4, 2, 'rug_b')
+    m.set(12, 5, 'stool'); m.set(14, 4, 'barrel'); m.set(14, 5, 'keg')
+    for (tx, ty) in ((10, 7), (3, 8)):                       # two trestles, a bench either side
+        m.block(tx, ty, [['table_l', 'table_mugs', 'table_r']])
+        for bx in range(tx, tx + 3):
+            m.set(bx, ty - 1, 'bench'); m.set(bx, ty + 1, 'bench')
+    m.set(14, 9, 'crate'); m.set(14, 8, 'sacks'); m.set(6, 9, 'plant')
+    m.npc(5, 4, 'villager_f', 'down', 'still', 'gi_keeper')
+    m.npc(6, 8, 'sailor', 'left', 'still', 'gi_drinker')
+    m.npc(13, 7, 'villager_m2', 'left', 'still', 'gi_varrin_talk')
     window_light(m)
     m.write()
     # the chandlery: rope, lamps, oil, a diving helmet in the window

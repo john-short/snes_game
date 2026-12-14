@@ -329,23 +329,25 @@ def tolle_house():
 
 
 def small_interiors():
-    # inn (Aunt Rhee): dark panelling, bar with taps, a hearth, two guest beds
+    # inn (Aunt Rhee): a fisher cottage's front room. Hearth in the middle of the back wall with
+    # the fireside chairs, guest beds tucked along the west wall, Rhee's little bar in the
+    # east corner by the door (the three inns each have their own plan: early-art r2)
     m, dx = interior('inn', 15, 13, 'Brindle Inn', exit_to=out('inn'), door_x=7)
-    m.set(3, 3, 'jars'); m.set(4, 2, 'wlamp'); m.set(5, 2, 'win')
+    m.set(3, 2, 'win'); m.set(5, 2, 'wlamp')
     pic(m, 'hearth', 7, 2)
-    m.set(10, 2, 'pic'); m.set(12, 2, 'win'); m.set(11, 2, 'wlamp')
-    m.block(3, 5, [['counter_l', 'counter_taps', 'counter_r']])
-    m.set(3, 4, 'keg'); m.set(5, 4, 'keg')
-    for bx in (10, 12):
-        m.set(bx, 4, 'bed_top'); m.set(bx, 5, 'bed_bot')
-    m.set(11, 4, 'lamp')
-    m.rect(6, 7, 5, 3, 'rug_b')
-    m.set(8, 8, 'table_mugs'); m.set(7, 8, 'stool'); m.set(9, 8, 'stool')
-    m.set(3, 8, 'table_meal'); m.set(3, 9, 'bench')
-    m.set(3, 10, 'plant'); m.set(12, 10, 'barrel'); m.set(12, 9, 'keg'); m.set(11, 10, 'crate')
+    m.set(9, 2, 'wlamp'); m.set(10, 2, 'pic'); m.set(12, 2, 'win')
+    m.rect(6, 4, 4, 2, 'rug_b')
+    m.set(6, 5, 'chair'); m.set(9, 5, 'chair'); m.block(7, 5, [['table_l', 'table_r']])
+    for by in (4, 7):                                        # two guest beds along the west wall
+        m.set(3, by, 'bed_top'); m.set(3, by + 1, 'bed_bot')
+    m.set(3, 6, 'lamp'); m.set(4, 4, 'trunk')
+    m.block(10, 7, [['counter_l', 'counter_taps', 'counter_r']])   # Rhee's bar
+    m.set(10, 6, 'keg'); m.set(12, 6, 'jars'); m.set(12, 4, 'barrel'); m.set(12, 5, 'keg')
+    m.set(5, 8, 'table_mugs'); m.set(5, 9, 'stool')
+    m.set(12, 9, 'plant'); m.set(3, 9, 'basket')
     window_light(m)
-    m.npc(4, 4, 'rhee', 'down', 'still', 'i_rhee')
-    m.npc(10, 9, 'sailor', 'left', 'still', 'i_sailor')
+    m.npc(11, 6, 'rhee', 'down', 'still', 'i_rhee')
+    m.npc(4, 9, 'sailor', 'up', 'still', 'i_sailor')
     m.write()
     # Bram's general store: shelves of goods behind the counter
     m, dx = interior('shop', 13, 12, "Bram's Store", exit_to=out('shop'), door_x=6, music='SONG_HOME',

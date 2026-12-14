@@ -675,19 +675,38 @@ def build_interior(outdir=None, name='interior'):
 
     # ---- doors and stairs ----
     def mat_draw(cv):
-        cv.rect(2, 5, 12, 9, RUG[0]); cv.rect(3, 6, 10, 7, RUG[1])
-        for x in range(4, 12, 2):
-            cv.vline(x, 7, 5, RUG_GOLD)
+        # daylight spilling in through the open door below: a warm wedge on the boards, widest at
+        # the threshold and broken into a checker band as it fades (STYLE_GUIDE: dither as edges)
+        for y in range(16):
+            half = 4 + y * 4 // 15
+            for x in range(16):
+                d = abs(x * 2 - 15) // 2
+                if d < half and (y >= 5 or K.cheq(x, y) < (y + 1) / 6):
+                    if cv.px[y][x] == 0 and not (d == half - 1 and (x + y) & 1):
+                        cv.px[y][x] = PL_HI
+        cv.rect(4, 8, 8, 7, RUG[0]); cv.rect(5, 9, 6, 5, RUG[1])     # a small door mat in the light
+        for x in range(6, 10, 2):
+            cv.vline(x, 10, 3, RUG_GOLD)
     m = Canvas(16, 16); mat_draw(m)
     ts.add('mat', wood, upper=m, attr=DOOR, upper_pri=False, base='floor')
-    for pre, top, out, day in (('', WTOP, W_OUT, GLASS[1]), ('s', STOP, S_OUT, S_LIGHT)):
+    for pre, top, out, pave, sill in (('', WTOP, W_OUT, [WTOP[0], WTOP[1], PLAS[0]], TRIM), ('s', STOP, S_OUT, STN[1:], [STN[2], STN[3]])):
+        # the open doorway, looked down into: a worn sill, the door leaf swung back against the
+        # west jamb, and beyond it the sunlit street paving (no more flat pale fill)
         dw = Canvas(16, 16, top[0])
-        dw.rect(2, 0, 12, 16, out)                            # opening
-        for y in range(3, 16):                                # the day outside: a flat, bright doorway
+        dw.rect(2, 0, 12, 16, out)
+        for y in range(4, 16):                                # outside: lit paving, joints every 6 px
             for x in range(3, 13):
-                dw.px[y][x] = day if y > 5 or K.cheq(x, y) < (y - 2) / 4 else out
-        dw.rect(2, 0, 12, 3, top[1]); dw.hline(2, 2, 12, out)  # lintel shadow
-        dw.rect(1, 13, 14, 3, top[1]); dw.hline(1, 13, 14, out)   # stone threshold
+                joint = (y - 4) % 6 == 5 or (x + ((y - 4) // 6) * 3) % 7 == 0
+                c = pave[0] if joint else (pave[2] if y > 6 else pave[1])
+                if y in (4, 5) and K.cheq(x, y) < 0.5:        # the jamb's shadow breaks up into light
+                    c = pave[0]
+                dw.px[y][x] = c
+        dw.rect(2, 0, 12, 4, sill[0]); dw.hline(2, 0, 12, sill[1])   # the sill step, lit edge on top
+        dw.hline(2, 3, 12, out)
+        for y in range(4, 15):                                # the door leaf, open against the west jamb
+            dw.hline(3, y, 2, top[1] if y % 4 else out)
+        dw.vline(5, 4, 11, out)
+        dw.px[9][4] = W_BRASS if pre == '' else STN[3]
         dw.vline(1, 0, 16, out); dw.vline(14, 0, 16, out)
         dw.hline(0, 0, 2, out); dw.hline(14, 0, 2, out)
         ts.add(pre + 'doorway', dw, attr=DOOR)

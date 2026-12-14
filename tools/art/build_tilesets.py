@@ -16,7 +16,8 @@ import ts_seabed  # noqa: E402
 import ts_port  # noqa: E402
 import ts_wreck  # noqa: E402
 import ts_abbey  # noqa: E402
-import ts_veil  # noqa: E402
+import ts_veil  # noqa: E402,F401  (its palettes and helpers serve the Archive)
+import ts_veil_city  # noqa: E402
 import ts_archive  # noqa: E402
 import ts_fort  # noqa: E402
 import ts_tower  # noqa: E402
@@ -41,7 +42,7 @@ TILESETS = [
     ('abbey_in', lambda out: ts_abbey.build_abbey(out, 'abbey_in')),
     ('abbey_dk', lambda out: ts_abbey.build_abbey(out, 'abbey_dk')),
     ('abbey_up', lambda out: ts_abbey.build_abbey(out, 'abbey_up')),
-    ('veil', ts_veil.build_veil),
+    ('veil', lambda out: ts_veil_city.build_veil(out, 'veil')),    # Veil painted whole, cut at the canal
     ('seabed_road', lambda out: ts_seabed.build_seabed(out, 'seabed_road')),
     ('seabed_shoals', lambda out: ts_seabed.build_seabed(out, 'seabed_shoals')),
     # the Archive Tower's rooms, painted whole (ts_archive.ROOM_SETS)
@@ -63,7 +64,9 @@ TILESETS = [
     ('headland', lambda out: ts_village.build_village(out, 'headland')),
     ('interior_port', lambda out: ts_interior.build_interior(out, 'interior_port')),   # Gallow (early-art r1)
     ('interior_veil', lambda out: ts_interior.build_interior(out, 'interior_veil')),   # Veil (early-art r1)   # the prologue's storm night (early-art r1)
-] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS]
+] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS] + [
+    ('veil_quay', lambda out: ts_veil_city.build_veil(out, 'veil_quay')),   # Veil south of the canal
+]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))

@@ -940,7 +940,7 @@ DOCKS = [
     ('mire', 444, 932, 'mire_isle', 17, 26, 'up', 'IA_DONE', (55, 116, 'up')),
     # Interlude A only: the Tidewife camp in the abbey's precinct court (the race's goal)
     ('abbey', 562, 742, 'abbey_court', 19, 34, 'up', 'IA_RACE', (70, 93, 'down')),
-    ('lantern', 604, 386, 'veil', 23, 43, 'up', 'MIRE_LIT', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
+    ('lantern', 604, 386, 'veil_quay', 23, 21, 'up', 'MIRE_LIT', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
     # Interlude A, the race lost: world.asm docks here by force when the last WorldCreep cell goes in
     # (IA_SLOW); Gale Rock's isle init tells it and the race starts again from its landing
     ('race_lost', 868, 236, 'gale_isle', 17, 26, 'up', 'IA_SLOW', (110, 29, 'right')),

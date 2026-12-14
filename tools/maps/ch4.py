@@ -18,7 +18,7 @@ PAVES = ('pave',) * 6 + ('pave2',) * 3 + ('pave3',)
 MARBLES = ('marble',) * 5 + ('marble2',)
 
 # connections (scripts in assets/scripts/ch4.evt use these too)
-VEIL_FROM_ROAD = (23, 43)          # arriving up the sea road from the abbey
+VEIL_FROM_ROAD = (23, 21)          # arriving up the sea road from the abbey (on veil_quay)
 ROAD_FROM_ABBEY = (17, 69)         # the pilgrim road's south end (the abbey's sea-gate)
 ROAD_FROM_VEIL = (18, 2)           # its north end, below Veil's quay steps
 VEIL_INN_DOOR = (4, 14)
@@ -77,160 +77,97 @@ def shelves(m, rnd, x, y, w, kinds=('shelf', 'shelf', 'shelf', 'shelf_b', 'shelf
 
 
 # ---------------------------------------------------------------------------
+# Veil is painted whole (tools/art/ts_veil_city.py, plan in tools/art/veil_layout.py) and cut at the
+# Little Canal into two maps with a tileset each: `veil` (the Academy, the Lantern Square, the north half
+# of the canal; city coordinates) and `veil_quay` (the canal again, Canal Street, the south quarter, the
+# fish quay; y = city y - QUAY_DY). The bridges carry you across: the north map's bridge cells in row 22
+# lead to row 2 of the quays, the quays' row 1 back to row 21 of the square.
+QUAY_DY = 22
+BRIDGES = (4, 23, 24, 43)
+
+
+def city(m, name):
+    grid = json.load(open(os.path.join(ROOT, 'build', 'gfx', f'{name}_city.json')))['grid']
+    for y, row in enumerate(grid):
+        for x, nm in enumerate(row):
+            m.set(x, y, nm)
+
+
 def veil():
-    rnd = random.Random(41)
-    m = Map('veil', 'veil', 48, 46, 'roof', music='SONG_VEIL', encounters='veil_quiet', flags='save', title='Veil')
-    # the Academy across the north, its gilded dome over the roofs
-    fy = building(m, rnd, 8, 0, 32, 5)                 # face rows 6 (upper) and 7 (lower)
-    for xx in range(8, 40):
-        m.set(xx, 6, 'stone')
-    m.rect(8, 6, 32, 2, 'stone')
-    pic(m, 'dome', 22, 1)
-    m.set(10, 2, 'chimney'); m.set(37, 1, 'chimney')
-    m.rect(8, 8, 32, 14, 'pave')                       # the Lantern Square
-    for (x, k) in ((11, 'window_lit'), (14, 'window'), (17, 'window_lit'), (30, 'window_lit'), (33, 'window'),
-                   (20, 'banner'), (27, 'banner'), (19, 'vplaque')):
-        face(m, x, 7, k)
-    m.set(23, 6, 'gate2_0'); m.set(24, 6, 'gate2_1')
-    m.set(23, 7, 'gate_0'); m.set(24, 7, 'gate_1')
-    face(m, VEIL_GARDEN_DOOR[0], VEIL_GARDEN_DOOR[1], 'door')             # Solenne's garden door (east wing)
+    m = Map('veil', 'veil', 48, 23, 'void', music='SONG_VEIL', encounters='veil_quiet', flags='save', title='Veil')
+    city(m, 'veil')
+    # the Academy: its plaque, the studded gate (open in Ch6), Solenne's garden door
     m.sign(19, 7, 'v_acad_plaque')
     m.sign(23, 7, 'v_gate'); m.sign(24, 7, 'v_gate')
     m.trigger(23, 7, 'v_gate', 'if L6_ARRIVED'); m.trigger(24, 7, 'v_gate', 'if L6_ARRIVED')   # the doorway is open in Ch6
-    # west: the Lamplighter's Rest; east: a bookbinder's, shut
-    building(m, rnd, 0, 8, 8, 4)                       # faces rows 13-14... lower row 14
-    m.rect(0, 15, 8, 7, 'pave')
-    face(m, 4, 14, 'shop'); face(m, 2, 14, 'window_lit'); face(m, 6, 14, 'window')
-    m.warp(4, 14, 'veil_inn', 7, 8, 'up')
-    building(m, rnd, 40, 8, 8, 4, mat='clay')
-    m.rect(40, 15, 8, 7, 'pave')
-    face(m, 43, 14, 'shop'); face(m, 41, 14, 'window'); face(m, 46, 14, 'window_ivy')
-    m.sign(43, 14, 'v_closed')
-    # the square: fountain, the First Archivist, lamps, trees, benches, the wanted board
-    pic(m, 'fountain', 22, 12)
-    pic(m, 'statue', 11, 9)
-    pic(m, 'tree', 35, 9)                              # the east side is a shady corner, not a mirror
-    for (x, y) in ((18, 10), (30, 11), (17, 17), (29, 18)):
-        pic(m, 'lamppost', x, y)
-    pic(m, 'tree', 9, 16)
-    for (x, y, t) in ((20, 16, 'bench'), (26, 16, 'bench'), (27, 9, 'notice'), (15, 13, 'planter'),
-                      (34, 15, 'planter'), (14, 20, 'crate'), (15, 20, 'barrel'), (32, 20, 'crate'),
-                      (35, 12, 'bench'), (37, 12, 'bench'), (38, 17, 'barrel'), (39, 17, 'crate'), (38, 18, 'crate'),
-                      (12, 14, 'planter'), (31, 9, 'barrel')):
-        m.set(x, y, t)
+    m.trigger(VEIL_GARDEN_DOOR[0], VEIL_GARDEN_DOOR[1], 'v_garden')
+    m.warp(VEIL_INN_DOOR[0], VEIL_INN_DOOR[1], 'veil_inn', 7, 8, 'up')
     m.sign(27, 9, 'v_wanted')
     m.sign(11, 11, 'v_statue'); m.sign(12, 11, 'v_statue')
-    pic(m, 'stall', 11, 18)
-    pic(m, 'stall', 32, 17)
-    # the dry canal and its three bridges
-    m.rect(0, 22, 48, 3, 'canal')
-    for x in (4, 23, 24, 43):
-        for y in range(22, 25):
-            m.set(x, y, 'bridge_v')
-    m.rect(0, 25, 48, 3, 'pave')                       # Canal Street
-    for (x, y) in ((8, 21), (14, 21), (32, 21), (38, 21), (10, 25), (20, 25), (28, 25), (36, 25)):
-        m.set(x, y, 'bollard')
-    m.sign(16, 21, 'v_canal'); m.sign(30, 25, 'v_canal')
-    # the south quarter: two terraces either side of the Sea Lane, a little garden
-    fy = building(m, rnd, 0, 28, 9, 3, ivy=0.15, mat='clay')    # face lower row 33: three houses,
-    building(m, rnd, 9, 28, 6, 3, ivy=0.1)                     # each its own roof
-    building(m, rnd, 15, 28, 4, 3, mat='clay')
-    m.rect(0, 34, 21, 4, 'pave')
-    for (x, k) in ((2, 'window'), (5, 'door'), (8, 'window_ivy'), (12, 'window'), (15, 'door'), (17, 'window')):
-        face(m, x, 33, k)
-    m.sign(5, 33, 'v_house'); m.sign(15, 33, 'v_house')
-    fy = building(m, rnd, 28, 28, 11, 3, ivy=0.15, mat='copper')   # the guild hall, copper-roofed
-    building(m, rnd, 39, 28, 9, 3, mat='clay')
-    m.rect(27, 34, 21, 4, 'pave')
-    for (x, k) in ((30, 'window_ivy'), (33, 'door'), (36, 'window'), (40, 'window_lit'), (43, 'door'), (46, 'window')):
-        face(m, x, 33, k)
-    m.sign(33, 33, 'v_house'); m.sign(43, 33, 'v_house')
-    m.rect(21, 28, 6, 12, 'pave')                      # the Sea Lane
-    m.rect(19, 28, 2, 6, 'lawn')                       # one little garden, west of the lane
-    pic(m, 'tree', 19, 28)
-    m.set(19, 32, 'hedge')
-    m.rect(27, 28, 1, 6, 'pave')
-    for (x, y, t) in ((27, 29, 'barrel'), (27, 30, 'crate'), (27, 33, 'bollard')):
-        m.set(x, y, t)
-    for (x, y) in ((3, 36), (11, 36), (31, 36), (39, 36)):
-        pic(m, 'lamppost', x, y - 1)
-    for (x, y, t) in ((1, 36, 'barrel'), (18, 35, 'crate'), (46, 36, 'barrel'), (45, 36, 'crate'),
-                      (25, 36, 'signpost')):
-        m.set(x, y, t)
-    m.sign(25, 36, 'v_signpost')
-    # the island's edge: a sea wall, and below it the dry sea bed
-    m.rect(0, 38, 48, 3, 'stone')
-    m.rect(0, 41, 48, 5, 'canal')
-    m.rect(14, 43, 6, 2, 'stone'); m.rect(28, 43, 6, 2, 'stone')
-    # the south quay: steps down to the sea road
-    m.rect(14, 38, 20, 5, 'pave')
-    m.rect(20, 43, 8, 3, 'steps')
-    for (x, y, t) in ((14, 38, 'bollard'), (33, 38, 'bollard'), (15, 41, 'crate'), (16, 41, 'barrel'),
-                      (32, 41, 'crate'), (31, 42, 'barrel'), (18, 42, 'bollard'), (29, 42, 'bollard')):
-        m.set(x, y, t)
-    for x in range(20, 24):
-        m.warp(x, 45, 'pilgrim_road', ROAD_FROM_VEIL[0], ROAD_FROM_VEIL[1], 'down')
-    for x in range(24, 28):                            # east half of the steps: the road, or the Shoals once Ch4 is over
-        m.trigger(x, 45, 'v4_south')
-    # the open roofscape round the edges: separate houses (blocks of 4-7 cells), each its own
-    # material, so it is not one slate sheet; the Academy keeps its slate
-    bx = 0
-    mats = ['clay', 'slate', 'clay', 'copper', 'slate', 'clay']
-    k = 0
-    while bx < m.w:
-        bw = rnd.randrange(4, 8)
-        by = 0
-        while by < m.h:
-            bh = rnd.randrange(3, 6)
-            mat = mats[(k * 5 + bx + by) % len(mats)]
-            k += 1
-            r1, r2, _ = ROOF_MAT[mat]
-            for yy in range(by, min(m.h, by + bh)):
-                for xx in range(bx, min(m.w, bx + bw)):
-                    if m.get(xx, yy) in ('roof', 'roof2') and not (8 <= xx < 40 and yy < 6):
-                        m.set(xx, yy, r1 if rnd.random() < 0.65 else r2)
-            by += bh
-        bx += bw
-    for yy in range(m.h):                              # chimneys on the open roofscape
-        for xx in range(m.w):
-            if m.get(xx, yy) in ('roof', 'roof2', 'roofr', 'roofr2') and rnd.random() < 0.025:
-                m.set(xx, yy, 'chimney')
-    vary(m, 5, PAVES, ('pave',))
-    for t in ('pave2', 'pave3'):                       # the processional way, swept
-        m.replace(t, 'pave', 23, 8, 2, 14)
-    # people
+    m.sign(43, 14, 'v_closed')
+    m.sign(16, 22, 'v_canal')
+    for x in BRIDGES:                                  # over the canal to Canal Street
+        m.warp(x, 22, 'veil_quay', x, 24 - QUAY_DY, 'down')
+    # people (nine at most: the Ch6 scenes put party members in slots 10-11 and spawn 12-15)
     m.npc(23, 8, 'proctor', 'down', 'still', 'v_gateguard', 'unless IA_DONE')   # 1 (on the barricade from Ch6)
     m.npc(24, 8, 'proctor', 'down', 'still', 'v_gateguard', 'unless IA_DONE')   # 2
-    m.npc(15, 15, 'elder', 'down', 'wander', 'v_scholar')              # 3
-    m.npc(31, 15, 'scholar', 'left', 'wander', 'v_student')            # 4
-    m.npc(10, 20, 'villager_f', 'right', 'still', 'v_vendor')          # 5: apothecary stall
-    m.npc(36, 20, 'villager_m', 'left', 'still', 'v_outfitter')        # 6: outfitter stall
-    m.npc(10, 26, 'proctor', 'right', 'wander', 'v_proctor')           # 7
-    m.npc(34, 26, 'sailor', 'down', 'still', 'v_canalman')             # 8
-    m.npc(5, 18, 'child', 'down', 'wander', 'v_child')                 # 9
-    m.npc(18, 40, 'fishwife', 'right', 'still', 'v_quay')              # 10
-    m.npc(40, 36, 'villager_f2', 'up', 'still', 'v_student2')              # 11
-    m.trigger(VEIL_GARDEN_DOOR[0], VEIL_GARDEN_DOOR[1], 'v_garden')
+    m.npc(13, 13, 'elder', 'down', 'wander', 'v_scholar')              # 3: by Ottoline's statue
+    m.npc(31, 17, 'scholar', 'left', 'wander', 'v_student')            # 4: in the book market
+    m.npc(10, 18, 'villager_f', 'down', 'still', 'v_vendor')           # 5: the apothecary's stall
+    m.npc(36, 18, 'villager_m', 'down', 'still', 'v_outfitter')        # 6: the outfitter's stall
+    m.npc(4, 17, 'child', 'down', 'wander', 'v_child')                 # 7: by the well
+    m.npc(30, 15, 'villager_m2', 'down', 'still', 'v_bookseller')      # 8: the book stall
+    m.npc(6, 16, 'villager_m', 'left', 'still', 'v_lamplighter')       # 9: the lamplighter, by his cart
     m.init = 'v_init'
+    m.write()
+
+
+def veil_quay():
+    dy = QUAY_DY
+    m = Map('veil_quay', 'veil_quay', 48, 24, 'void', music='SONG_VEIL', encounters='veil_quiet', flags='save',
+            title='Veil Quays')
+    city(m, 'veil_quay')
+    for x in BRIDGES:                                  # back over the canal to the square
+        m.warp(x, 23 - dy, 'veil', x, 21, 'up')
+    m.sign(30, 25 - dy, 'v_canal')
+    for (x, y) in ((5, 33), (15, 33), (33, 33), (43, 33)):
+        m.sign(x, y - dy, 'v_house')
+    m.sign(25, 36 - dy, 'v_signpost')
+    # the quay steps down to the pilgrim road (west half) or, after Chapter 4, the Shoals and the yacht
+    for x in range(20, 24):
+        m.warp(x, 45 - dy, 'pilgrim_road', ROAD_FROM_VEIL[0], ROAD_FROM_VEIL[1], 'down')
+    for x in range(24, 28):
+        m.trigger(x, 45 - dy, 'v4_south')
+    m.npc(12, 26 - dy, 'proctor', 'right', 'wander', 'v_proctor')      # 1: Canal Street
+    m.npc(31, 25 - dy, 'sailor', 'up', 'still', 'v_canalman')          # 2: at his lock
+    m.npc(18, 40 - dy, 'fishwife', 'right', 'still', 'v_quay')         # 3: the fish quay
+    m.npc(40, 36 - dy, 'villager_f2', 'up', 'still', 'v_student2')     # 4
+    m.npc(30, 40 - dy, 'sailor', 'left', 'still', 'vq_nets')           # 5: mending nets
+    m.npc(24, 31 - dy, 'child', 'down', 'wander', 'vq_child')          # 6: under the washing
+    m.init = 'vq_init'
     m.write()
 
 
 def inn():
     m = Map('veil_inn', 'interior_veil', 15, 13, 'void', music='SONG_VEILINN', title="The Lamplighter's Rest")
+    # a scholars' lodging: bookcases along the back wall, a reading table under the lamp, the
+    # guest beds in a row down the east wall, Corran's desk-and-taps by the door
     room(m, 2, 4, 11, 6, floor='floor', wall='wallw')
     m.set(7, 10, 'doorway'); m.set(7, 9, 'mat')
     m.warp(7, 10, 'veil', VEIL_INN_DOOR[0], VEIL_INN_DOOR[1] + 1, 'down')
-    m.set(3, 2, 'win'); m.set(6, 2, 'pic'); m.set(9, 2, 'clock'); m.set(11, 2, 'win')
-    m.block(3, 5, [['counter_l', 'counter_taps', 'counter_r']])
-    m.set(3, 4, 'keg'); m.set(5, 4, 'jars')
-    for bx in (9, 11):
-        m.set(bx, 4, 'bed_top'); m.set(bx, 5, 'bed_bot')
-    m.set(10, 4, 'lamp')
-    m.rect(6, 7, 4, 2, 'rug_c')
-    m.set(8, 8, 'table_mugs'); m.set(7, 8, 'stool'); m.set(9, 8, 'stool')
-    m.set(3, 8, 'plant'); m.set(12, 8, 'barrel'); m.set(12, 7, 'crate'); m.set(11, 8, 'trunk')
-    m.npc(4, 4, 'villager_m2', 'down', 'still', 'vi_keeper')           # 1: Corran the innkeep
-    m.npc(10, 7, 'pell', 'down', 'still', 'vi_pell', 'unless PELL_JOINED')   # 2
+    for x in (3, 4, 5):
+        m.set(x, 3, 'shelf_top'); m.set(x, 4, 'shelf_bot')
+    m.set(7, 2, 'win'); m.set(9, 2, 'clock'); m.set(11, 2, 'win')
+    m.rect(6, 5, 4, 3, 'rug_c')
+    m.block(6, 6, [['table_l', 'table', 'table_r']])
+    m.set(7, 5, 'candles'); m.set(9, 5, 'chair')
+    for by in (4, 7):
+        m.set(12, by, 'bedr_top'); m.set(12, by + 1, 'bedr_bot')
+    m.set(12, 6, 'lamp'); m.set(11, 9, 'trunk')
+    m.block(3, 8, [['counter_l', 'counter_taps', 'counter_r']])
+    m.set(3, 7, 'keg'); m.set(3, 6, 'books'); m.set(3, 9, 'plant')
+    m.npc(4, 7, 'villager_m2', 'down', 'still', 'vi_keeper')           # 1: Corran the innkeep
+    m.npc(10, 8, 'pell', 'down', 'still', 'vi_pell', 'unless PELL_JOINED')   # 2
     m.init = 'vi_init'
     window_light(m)
     m.write()
@@ -457,7 +394,7 @@ def pilgrim_road():
     for x in range(15, 20):
         m.warp(x, 71, 'abbey_court', 20, 35, 'up')
     for x in range(16, 21):
-        m.warp(x, 0, 'veil', VEIL_FROM_ROAD[0], VEIL_FROM_ROAD[1], 'up')
+        m.warp(x, 0, 'veil_quay', VEIL_FROM_ROAD[0], VEIL_FROM_ROAD[1], 'up')
     m.npc(25, 33, 'lantern', 'down', 'still', 'a_shrine')              # 1
     m.npc(24, 34, 'elder', 'left', 'still', 'pr_pilgrim')              # 2
     m.chest(27, 53, 'kelp_wrap', 2)
@@ -508,6 +445,7 @@ def lost_works():
 def main():
     pilgrim_road()
     veil()
+    veil_quay()
     inn()
     study()
     stacks()
