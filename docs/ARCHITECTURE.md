@@ -16,7 +16,7 @@
 | `$84-85` | title art: tiles in `$84`, maps, palettes and logo in `$85` |
 | `$88+` | game database (build/data/gamedata.asm) |
 | `$90` | fixed font, VWF glyphs, battle effect sprites |
-| `$91-93`, then `$A6-A7`, `$FE-FF` | enemy pictures (`BANKS` in enemy_gfx.py) |
+| `$91-93`, then `$A6-A7` | enemy pictures (`BANKS` in enemy_gfx.py) |
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
@@ -34,7 +34,7 @@
 | `$F0-F7` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
 | `$FE` | dialogue spill (scriptc SPILL_BANKS); enemy pictures stop at `$A7` |
-| `FF` | dialogue spill (see the script row above); formerly spare enemy pictures (`BANKS` in enemy_gfx.py, after `$A7`) |
+| `$FF` | dialogue spill (see the script row above) |
 
 The exact addresses are in `build/lantern.sym` and `build/lantern.lst`. A bank
 that overflows is reported by the assembler.

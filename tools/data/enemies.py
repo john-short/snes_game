@@ -284,7 +284,7 @@ FORMATIONS = [
     F('flats4', ['Sand Ray', 'Flats Crab']),
     F('flats5', ['Stranded Eel', 'Mudskipper']),
     F('flats6', ['Dune Slime', 'Mudskipper']),
-    F('flats7', ['Sand Ray', 'Sand Ray']),
+    F('flats7', ['Sand Ray']),          # two rays wiped a solo L7 Mira at the start of Ch2 (poison + 15 a hit)
     F('wreck1', ['Ship Rat', 'Ship Rat']),
     F('wreck2', ['Sea Louse', 'Ship Rat']),
     F('wreck3', ['Barnacle Lurker']),
