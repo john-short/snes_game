@@ -657,7 +657,16 @@ BtAttackAnim:
 @enemy:
  lda #12
  sta b_flash,x
- lda #14
+ ldy #5                  ; lunge at the party: 10 px over 5 frames (sprite review r1, P3-10)
+-
+ lda b_offx,x
+ clc
+ adc #2
+ sta b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ lda #9
  jsr BtWait
  ldx bt_cur
  lda b_flags,x
@@ -682,7 +691,18 @@ BtAttackAnim:
  lda #FX_HIT_ENEMY
 ++
  jsr BtHitSpark
- lda #10
+ ldx bt_cur              ; and back (the lunge)
+ ldy #5
+-
+ lda b_offx,x
+ sec
+ sbc #2
+ sta b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ stz b_offx,x
+ lda #5
  jsr BtWait
  rts
 
@@ -1140,6 +1160,8 @@ BtDealDamage:
 +
  lda #8
  sta b_flash,x
+ lda #12                 ; and it recoils: BG1 shakes over its band (bt_motion.asm)
+ sta b_shk,x
 ++
  lda bt_dmg
  jsr BtApplyDamageTo

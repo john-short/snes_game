@@ -275,6 +275,27 @@ bt_vgain:    .res 40     ; per slot: HP, LP, Str, Def, Mag gained over all its l
 bt_varts:    .res 24     ; per slot: up to 3 arts learned (ids)
 bt_vnart:    .res 8      ; per slot: arts learned
 bt_vline:    .res 2      ; panel line being written
+; enemy motion (bt_motion.asm; EmBuild runs inside WaitFrame, so its own scratch, no t0-t7)
+b_shk:       .res 16     ; per slot: frames left of the hit shake
+em_y0:       .res 16     ; per enemy slot: first scanline of its band
+em_y1:       .res 16     ; one past the last scanline (0 = no band)
+em_bot:      .res 16     ; picture bottom (scanline)
+em_th1:      .res 16     ; breathing: lines more than th1 / th2 above the bottom rise 1 / 2 px
+em_th2:      .res 16
+em_hv:       .res 16     ; BG1HOFS delta (lunge, shake)
+em_fv:       .res 16     ; hover bob (BG1VOFS delta) for flyers
+em_mode:     .res 16     ; 0 breathe, 1 hover
+em_t:        .res 2
+em_buf:      .res 2
+em_y:        .res 2
+em_h:        .res 2
+em_v:        .res 2
+em_rh:       .res 2
+em_rv:       .res 2
+em_cnt:      .res 2
+em_s0:       .res 2
+em_s1:       .res 2
+em_s2:       .res 2
 bt_ram_end:
 .endv
 .assert bt_ram_end <= $1E00, "battle RAM overflows into stack"

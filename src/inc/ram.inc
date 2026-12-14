@@ -307,3 +307,8 @@ fx_pad:        .res 1
 fx_h6ptr:      .res 2     ; ch6 table address in bank $7E
 .endv
 .assert fx_h6ptr + 2 <= $0200, "fx vars overflow into OAM shadow"
+; enemy motion in battle (battle/bt_motion.asm): read by WaitFrame, so it lives outside battle RAM
+.virtual fx_h6ptr + 2
+em_on:         .res 2     ; nonzero: EmBuild rebuilds HDMA ch3 (BG1 scroll per line) in WaitFrame
+.endv
+.assert em_on + 2 <= $0200, "em_on overflows into OAM shadow"
