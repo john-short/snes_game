@@ -166,7 +166,7 @@ try:
     warp_to(15, 10, 'fort_signal_1', 'right')
     warp_to(9, 16, 'fort_yard', 'down')
     bunk()
-    grind_yard(22)
+    grind_yard(23)          # a level more than strictly needed: Vash can leave two down, and the walk back crosses the yard
     bunk()
     # ---- the keep: Vash ----
     warp_to(23, 9, 'fort_keep_1', 'up')

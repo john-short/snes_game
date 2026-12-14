@@ -474,6 +474,8 @@ HOLLOW_CAPS = {
         ['isle_s2f6~h', 'isle_s2f5~h', 'isle_s2f4~h', 'isle_s2f3~h', 'isle'],
         ['mud', 'mud', 'isle_s2f6~h', 'isle_s2f5~h', 'isle'],
         ['mud', 'mud', 'mud', 'mud', None]]},
+    # the strip's straight west side below the corner: wobbled +-6 px (art-r10)
+    'v': {'x0': 51, 'y0': 42, 'above': 'mud', 'cells': [['isle']] * 6},
 }
 CAP_LIP = 236.5      # the run's lip: v = Y - X / 2 - CAP_LIP (screen px; ch2 east wall)
 CAP_TCOL = 703       # its face texture column: (CAP_TCOL - X) % 32
@@ -531,6 +533,17 @@ def hollow_caps(ts, M, imud, imud32, scrub, ledge, rimmask):
             def hmax(X):
                 t = min(1.0, max(0.0, (X - seam) / 44))
                 return 32 * t ** 0.8
+        elif tag == 'v':
+            def xe(Y):
+                t = (Y - Y0) / PH
+                return X0 + 6 + math.sin(math.pi * t) * (4.0 * math.sin(Y * 0.09 + 1) + 2.5 * math.sin(Y * 0.23))
+            def T(X, Y):
+                if not (Y0 <= Y < Y0 + PH):
+                    return X >= X0 + 6 and Y >= Y0
+                return X >= xe(Y)
+            def hmax(X):
+                return 0
+            xa = X0 - 16
         else:
             # the corner: the strip's side sits ~6 px inside its first column
             # (the auto-tiler's edge); a fillet from the lip into that side
@@ -550,6 +563,42 @@ def hollow_caps(ts, M, imud, imud32, scrub, ledge, rimmask):
             def hmax(X):
                 t = min(1.0, max(0.0, (xs - X) / 40))
                 return 32 * t ** 0.9
+        # no lone grass pixels at the tip: keep a plateau pixel only if at
+        # least two of its four neighbours are plateau too (art-r10)
+        T_raw, memo = T, {}
+        def T(X, Y):
+            key = (X, Y)
+            if key not in memo:
+                memo[key] = T_raw(X, Y) and sum(T_raw(X + dx, Y + dy) for dx, dy in
+                                                ((1, 0), (-1, 0), (0, 1), (0, -1))) >= 2
+            return memo[key]
+        def face_px(d, hm, tcol, X):
+            # a lowered face keeps its strata: the bedding planes, tide line and
+            # dark foot sit at fixed fractions of its height, the body shades
+            # top to bottom, no thin feature is sampled away into stray dots
+            if hm >= 31.5:
+                return tex[min(31, d)][tcol]
+            if d >= hmax(X - 1 if tag == 'n' else X + 1) - 1.5:
+                return I_OUT                    # the outline closing the face's end
+            if hm >= 22:
+                return tex[min(31, int(d * 32 / hm))][tcol]
+            hi = int(math.ceil(hm)) - 1
+            if d == hi:
+                return ST[0]
+            if d == 0:
+                return tex[0][tcol]
+            lines = {}
+            if hm >= 10:
+                for fr in (9 / 32, 17 / 32):
+                    r0 = int(round(fr * hm))
+                    lines[r0], lines[r0 + 1] = ST[0], ST[3]
+            if hm >= 5:
+                r0 = int(round(22 / 32 * hm))
+                lines[r0], lines[r0 + 1] = ALG[1], ALG[0]
+            if d in lines and d < hi:
+                return lines[d]
+            t = 0.85 - (d / hm) * 32 / 38
+            return ST[3 if t > 0.7 else 2 if t > 0.45 else 1 if t > 0.2 else 0]
         res = {}
         for cy in range(H):
             for cx in range(W):
@@ -576,6 +625,8 @@ def hollow_caps(ts, M, imud, imud32, scrub, ledge, rimmask):
                                 col = I_OUT
                             elif dd <= 5:
                                 col = ledge.px[j][si]
+                            elif tag == 'v' and dl == 1:
+                                col = SCRUB[0]
                             elif (du == 1 or dl == 1) and o not in SCRUB:
                                 col = SCRUB[0]
                             else:
@@ -591,13 +642,13 @@ def hollow_caps(ts, M, imud, imud32, scrub, ledge, rimmask):
                                 ground = o
                             tcol = (CAP_TCOL - X) % 32
                             k = 1                   # beside the strip's side: its rock ledge (the auto-tiler's rim)
-                            while tag == 's' and k <= 6 and not T(X + k, Y):
+                            while tag in 's' + 'v' and k <= 6 and not T(X + k, Y):
                                 k += 1
                             if h <= 40 and hm > 0.5 and h - 1 < hm:
-                                col = tex[min(31, int((h - 1) * 32 / hm))][tcol]
-                            elif tag == 's' and k <= 5 and X >= xa:
+                                col = face_px(h - 1, hm, tcol, X)
+                            elif tag in 's' + 'v' and k <= 5 and X >= xa:
                                 col = I_OUT if k == 5 else ledge.px[j][si]
-                            elif h <= 40 and 0 <= h - 1 - hm < 5:
+                            elif h <= 40 and 0 <= h - 1 - hm < 5 and hm >= 24:   # no stray stones where it lowers
                                 col = rubble.get((32 + int(h - 1 - hm), tcol), ground)
                             elif cells[cy][cx][:9] in ('isle_s2a', 'isle_s2b') and not plateau(X, Y):
                                 col = o                 # the rim's own ledge above the plateau

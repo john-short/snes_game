@@ -183,18 +183,25 @@ def hollow_caps(m):
     the cap cells."""
     from ts_seabed import HOLLOW_CAPS
     mt = tileset_data('seabed')['metatiles']
-    for tag, sp in HOLLOW_CAPS.items():
-        for cy, row in enumerate(sp['cells']):
-            for cx, want in enumerate(row):
-                x, y = sp['x0'] + cx, sp['y0'] + cy
-                have = m.get(x, y)
-                if want is None:
-                    continue
-                ok = have in MUDS or have.startswith('mud') if want == 'mud' else have == want
-                assert ok, f'hollow cap {tag}: ({x},{y}) is {have}, painted over {want}: update HOLLOW_CAPS'
-                nm = f'isle_s2cap{tag}_{cx}_{cy}'
-                if nm in mt:
-                    m.set(x, y, nm)
+    def flip(n):
+        return n[:-2] if n.endswith('~h') else n if n in ('mud', 'isle') else n + '~h'
+    # the west wall is the east wall mirrored (x -> 77 - x, the same runs), so
+    # its ends take the same caps flipped: no tiles
+    for side in ('e', 'w'):
+        for tag, sp in HOLLOW_CAPS.items():
+            for cy, row in enumerate(sp['cells']):
+                for cx, want in enumerate(row):
+                    x, y = sp['x0'] + cx, sp['y0'] + cy
+                    if want is None:
+                        continue
+                    if side == 'w':
+                        x, want = 77 - x, flip(want)
+                    have = m.get(x, y)
+                    ok = have in MUDS or have.startswith('mud') if want == 'mud' else have == want
+                    assert ok, f'hollow cap {tag}/{side}: ({x},{y}) is {have}, painted over {want}: update HOLLOW_CAPS'
+                    nm = f'isle_s2cap{tag}_{cx}_{cy}'
+                    if nm in mt:
+                        m.set(x, y, nm + ('~h' if side == 'w' else ''))
 
 
 def damp_patches(m, spots):
@@ -407,7 +414,7 @@ def flats():
     # (mirrored) at 2:1 then 1:2, with the west coast's full-height slanted
     # faces (slope_faces) and a short straight jog at the bend; below the
     # bends the walls run straight down to the map edge
-    west = coast_rows(36, [('dl12', 4), ('dl2', 1)], lo=20, hi=40)
+    west = coast_rows(36, [('dl2', 2)], lo=20, hi=40)
     east = coast_rows(36, [('dl2', 2)], lo=20, hi=40)                 # mirrored about x = 39
     wslope, eslope = {}, {}
     for y in range(36, 56):
@@ -591,10 +598,10 @@ def flats():
     pic(m, 'smack', 13, 46)
     pic(m, 'buoy', 30, 15)                               # beside the trail: the dead lantern buoy
 
-    damp_patches(m, [('damp_a', 26, 31, 0), ('damp_b', 35, 26, 1),               # round the west pools
-                     ('damp_a', 46, 11, 1), ('damp_b', 39, 9, 1),                # the north chain
-                     ('damp_a', 64, 16, 0), ('damp_b', 63, 21, 1), ('damp_b', 62, 37, 0), ('damp_a', 63, 42, 1),
-                     ('damp_b', 21, 47, 1), ('damp_a', 36, 48, 1), ('damp_b', 56, 34, 0)])
+    damp_patches(m, [('damp_a', 26, 31, 0), ('damp_b', 35, 26, 0),               # round the west pools
+                     ('damp_a', 46, 11, 1), ('damp_b', 39, 9, 0),                # the north chain
+                     ('damp_a', 64, 16, 0), ('damp_b', 63, 21, 0), ('damp_b', 62, 37, 0), ('damp_a', 63, 42, 1),
+                     ('damp_b', 21, 47, 0), ('damp_a', 36, 48, 1), ('damp_b', 56, 34, 0)])
 
     # ---- dressing: kelp beds (fights), coral and rock on the open mud ----
     for (x, y, w, h) in ((14, 26, 6, 3), (30, 31, 6, 3), (52, 33, 5, 3), (18, 48, 5, 3), (11, 34, 3, 5)):

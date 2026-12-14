@@ -237,6 +237,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   catches it ("trigger ... unreachable"). Keep x 65-68 open below the ring.
 - A seabed tile can't mix palette 1 (mud) and palette 2 (island/cliff): "tile uses several sub-palettes". Painted
   island cells use the stone-tinted mud (`imud`) for their ground.
+- Squeezing a 32-px face texture into a few pixels point-samples its 1-px lines into stray dots: hollow_caps
+  draws a lowered face from fractions (face_px) instead. The Flats is at 506/512 metatiles and 1019/1024 tiles.
 - `ts_seabed.HOLLOW_CAPS` is painted over fixed map cells: if the Hollow ring moves, `ch2.hollow_caps` asserts;
   re-dump the cells and update the spec (and `CAP_LIP`/`CAP_TCOL` if the east wall's run moved).
 - A 1:2 cliff wall shows only a thin kerb from the 3/4 view (its face is ~12 px wide): where a face must read, use 2:1.

@@ -535,6 +535,13 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   nothing (no 1:2 rail, no 8-px notch). pond_b dropped (pools are pond_c variants: small/long/tall/big/wide) to pay
   for the caps; damp patches are no longer spliced (the seams broke the crack network), only flipped. Seabed
   1002/1024 tiles.
+- Art r10 nits: the Hollow funnel's west wall is now the east wall mirrored (one 2:1 run each), so its ends
+  take the same painted caps flipped (no 1:2 rail beside the trail, no tiles); the strip's straight west side below
+  each corner is painted with a +-6 px wobble (cap 'v'); a lowered face keeps its strata (bedding planes, tide line,
+  foot at fixed fractions), ends in a 1-px outline and drops its rubble, and lone grass pixels are removed at the
+  tip. Cloud shadows are lens-shaped (half-width (1 - t^2)^0.9), so tops and bottoms close to points instead of
+  long 2-line steps. Seabed 1019/1024, Flats 506/512 metatiles (damp_b no longer flipped upside down: metatiles).
+  The funnel is symmetric again (the price of the free mirrored caps). play_ch5 grinds to 23 before Vash.
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
