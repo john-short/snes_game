@@ -1426,6 +1426,9 @@ To replace the guess with a measurement:
   costs a solo Mira 25-50% HP), Hermit King at L4-5 (97-100% with Mend/tonics,
   about 12-14 rounds; A-mashing without healing loses).
 - `tools/emu/nav.py`: BFS walker for scripted playtests (goto, talk, finish).
+- Deterministic chain (Dec 14): looks use their own RNG stream (`RandFx`), the bots seed each fight at its first
+  menu, replay a lost fight with the next seed (max 3, logged), and wait for the game to read each tap (lag no longer
+  eats presses). `tools/emu/boss_balance.py` measures each boss over many seeds. Docs: WORKFLOW.md "Deterministic tests".
 
 ## Testing hooks (test village; no longer reachable from New Game)
 - Random encounters: the tall-grass patch west of the start (rows 12-13) uses the
