@@ -150,8 +150,8 @@ Nmi:
  sta TM
  lda ts_shadow
  sta TS
- lda hdmaen_shadow       ; lantern window masking (light.asm): only while ch3 runs,
- and #$08                ; so battle, menus and lit maps are never masked
+ lda hdmaen_shadow       ; window masking: the lantern (light.asm, ch3) or battle FX
+ and #$48                ; (bt_fx.asm, ch6) only, so menus and lit maps are never masked
  beq +
  lda tmw_shadow
 +
@@ -178,6 +178,19 @@ Nmi:
  sta $4322
  lda water_cptr+1
  sta $4323
+ lda fx_h6on             ; battle FX (bt_fx.asm): ch6 window table + window selects
+ beq +
+ lda fx_h6ptr
+ sta $4362
+ lda fx_h6ptr+1
+ sta $4363
+ lda fx_w12
+ sta W12SEL
+ lda fx_wobj
+ sta WOBJSEL
+ stz WBGLOG
+ stz WOBJLOG
++
  lda hdmaen_shadow
  sta HDMAEN
  lda mosaic_shadow

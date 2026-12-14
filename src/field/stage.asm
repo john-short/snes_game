@@ -1957,7 +1957,7 @@ VistaLeave:
  jsl WinGradSetupL
  jsl FieldSetupPPU
  A8
- lda #$F0
+ lda #$10                ; the window gradient (ch4)
  sta hdmaen_shadow
  A16
  jsl LoadTileset
