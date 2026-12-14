@@ -62,9 +62,9 @@ def room_map(room, music=M_CLOCK, encounters='ENC_NONE', title=T, flags='', seed
                 m.set(x, y, f'{room}_{x}_{y}')
     alts = data.get(room + ':alts', {})
     if alts:
-        top = min(y for y, row in enumerate(rows) if 'f' in row or 'g' in row or 'p' in row and y > 0
-                  and any(c != 'm' for c in row))
-        top = min(y for y, row in enumerate(rows) if 'f' in row or 'g' in row)
+        top = data.get(room + ':top')
+        if top is None:
+            top = min(y for y, row in enumerate(rows) if 'f' in row or 'g' in row)
         hidden = top - 7                       # the camera shows from 6.5 rows above the top floor row
         slots = [(x, y) for y in range(max(0, hidden)) for x in range(m.w)]
         need = sum(len(v) for v in alts.values())

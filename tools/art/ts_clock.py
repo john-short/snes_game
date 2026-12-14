@@ -1,25 +1,47 @@
 """The Deep Clock (Chapter 8): the Clockwrights' machine under the seabed.
 
-Painted whole room by room with the fort kit (ts_fort, through ts_tower's
-wrappers), like the five towers. Three dressings that dim as the party goes
-down (docs/CH8_ENDING.md 4): **brass** (the escapement and the gear pit: warm
-brass plate, verdigris), **conduit** (the pendulum shaft, the Hall of Keepers,
-the wells: darker bronze, blue-green light in the pipes), **ember** (the
-crown and the heart: low gold, the clock face).
+Its own kit (art fix r1, after ch8-art-r1 scored the first pass 4/10): the
+rooms are still painted whole through the fort kit's room painter (ts_fort's
+paint_room, wrapped as the towers do), but every material is the Clock's own.
 
-Everything painted on a floor (shutters, gear discs, winders, statues, wells,
-the dial, the face) is drawn in the ground palette (1) so tiles never mix
-palettes; the ground palette carries brass plate tones (COB slots), stone
-greys for the statues (FLAG slots) and the conduit glow (PUD slots).
+Three dressings that get darker and warmer-to-colder the deeper the party goes
+(docs/CH8_ENDING.md 4, STYLE_GUIDE 2): **brass** (the escapement and the gear
+pit: lit, warm), **conduit** (the pendulum shaft, the Hall of Keepers, the
+wells: dark bronze, the light carried by blue-green glass pipes), **ember**
+(the crown and the heart: near black, low gold). Ground saturation stays near
+0.3; saturated brass is kept for the things to look at (gears, winders, lamps).
+
+Palettes (the same roles in every dressing):
+  1 ground   ink, seam, plate ramp (5, quiet), brass (3, saturated), glow (2),
+             shadow, polished wear, glint
+  2 wall     outline, iron frame ramp (6), panel ramp (4), pipe light (4: cycled,
+             the conduit pulse running along every pipe)
+  3 machine  ink, dark iron (4), brass ramp (6: gears, winders, the pit's
+             machinery), teeth (4: cycled, so the wall gears and the gears in the
+             pit turn a quarter tooth at a time, the Clock's tick)
+  4 stone    the keepers' statues and plinths: outline, stone ramp (6), bronze
+             (3), the plinth flames (3: cycled), soot, two spare
+  5 lamp     the fort's fire palette (lamp stands, the kept lamps)
+  6 cloth    the Hall's runner and the heart's face gold
+Tiles that mix palettes go to palette 7 (Tileset.unify).
 
 What this file adds to the kit:
-  - floor `plate` (riveted brass plate, staggered seams), mass `pit` (the dark
-    under the machine, with a faint glint), wall kind `machine` (brass panels
-    in iron frames, rivets, a verdigris/glow line at the foot).
-  - wall features `gearwall` (a gear in relief) and `conduit` (a glowing pipe).
-  - decals: shutters (the escapement's doors), gear discs with one spoke
-    bridge (N-S or E-W), winders, pawls, statues on plinths, light wells, the
-    dial and the lift, the keeper's chair, the clock face.
+  - floor `plate` (16 px base, unused on maps) and the real floor, painted per
+    room by `plate_floor`: 32x16 riveted plates, staggered, seams one step
+    darker, rivets at the corners, a bevel lit upper left, polished wear by the
+    doors and winders, quiet in the middle; `tread` (cast lozenge plate) for
+    ramps and walkways; `runner` (the Hall's carpet).
+  - mass `pit`: machinery falling away into the dark (big gears, shafts, chains)
+    in place of the old diamond wallpaper; plain ink in rooms with no depth.
+  - wall kinds `machine` (iron frames, brass panels, gauges, pipes),
+    `pipes` (bundles of conduit pipes), `works` (exposed gear trains).
+  - wall features `gearwall` (a turning gear in relief), `conduit` (a glowing
+    pipe), `alcove` (a recess with a lit lip), `dialwall` (a small dial).
+  - decals: shutters, partitions, great gears (rim with depth, teeth, six
+    spokes, one spoke bridge, the pit seen between the spokes, a cast shadow),
+    winders (person-sized crank wheels), pawls, statues (fourteen kinds),
+    wells (lit and dark), the dial, the lift, the chair, the lamp stands, the
+    clock face, the Regulator at rest.
   - alternate states with their own blocks (`alts` entries (name, changes,
     cells, 'set')): every listed cell is copied for every state, so a script
     can go from any state to any other (the gears' even/odd, tick/tock).
@@ -34,7 +56,6 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Canvas  # noqa: E402
-import artkit as K  # noqa: E402
 import ts_fort as TF  # noqa: E402
 import ts_tower as TT  # noqa: E402
 
@@ -43,55 +64,102 @@ C = TF.C
 P = TF.P
 H = TT.H
 
-# ---- the three dressings (the fort kit's six palette roles) ----
+
+# ---------------------------------------------------------------------------
+# the three dressings
+def _dress(g, w, m, s, lamp, cl):
+    return [H(*g), H(*w), H(*m), H(*s), H(*lamp), H(*cl)]
+
+
+# lamp palette: the fort's fire palette (5) with its flames (6-8, cycled)
+LAMP = ('#100804', '#4a2c10', '#7a5020', '#b08030', '#e0b850', '#f89838', '#f8d070', '#fff4c0',
+        '#1a1a1e', '#3a3a40', '#c03020', '#80d0e0', '#4a6a70', '#e86a20', '#f0f0e0')
+
 DRESS = {
-    'brass': [
-        # 1 ground: outline, seam, brass plate (5: dark to bright), stone greys (3), conduit glow (2),
-        # shadow, verdigris, glint
-        H('#0c0804', '#2c1e0e', '#4a3418', '#6a4c22', '#8c6a30', '#b08a42', '#d4b060', '#4a4642',
-          '#6a6660', '#8e8a82', '#1e5a5a', '#4ab0a0', '#1e1408', '#3e7a5a', '#f8e8b0'),
-        # 2 wall: iron frames (6 dark to light), brass panels (5), seam, verdigris (2)
-        H('#06050a', '#14121a', '#24202a', '#36303a', '#4a424a', '#625860', '#7e7478', '#4a3418',
-          '#6a4c22', '#8c6a30', '#b08a42', '#d0aa58', '#2a1e10', '#3e6a52', '#5e9a72'),
-        TF.PALS[2],
-        TF.PALS[3],
-        TF.PALS[4],
-        TF.PALS[5],
-    ],
-    'conduit': [
-        H('#06080a', '#1a1a16', '#2e2a20', '#463c28', '#605030', '#806a3c', '#a08850', '#3e4448',
-          '#5a6268', '#7e868a', '#14505a', '#48c0c0', '#0e100e', '#2e6a5a', '#c8f0e8'),
-        H('#040608', '#0e1016', '#1a1c24', '#282a34', '#383a46', '#4c4e5a', '#646672', '#2e2a20',
-          '#463c28', '#605030', '#806a3c', '#a08850', '#1c1a14', '#1e7a80', '#58d0d0'),
-        TF.PALS[2],
-        TF.PALS[3],
-        TF.PALS[4],
-        TF.PALS[5],
-    ],
-    'ember': [
-        H('#0a0604', '#2a1608', '#46280c', '#6a3e12', '#90581c', '#b8782a', '#e0a844', '#3e3430',
-          '#5a4c44', '#7a6a5c', '#5a3a10', '#f0c050', '#140a04', '#6a4a1a', '#fff0b0'),
-        H('#060404', '#140e0c', '#221814', '#32241c', '#463226', '#5c4430', '#765a3e', '#46280c',
-          '#6a3e12', '#90581c', '#b8782a', '#d89a3a', '#24140a', '#a0701c', '#f0c050'),
-        TF.PALS[2],
-        TF.PALS[3],
-        TF.PALS[4],
-        TF.PALS[5],
-    ],
+    'brass': _dress(
+        # 1 ground: ink, seam, plate (5), brass (3), glow (2), shadow, wear, glint
+        ('#100c18', '#2a221e', '#3e352e', '#51463b', '#65594a', '#7b6d5a', '#93836c', '#70481c',
+         '#b0802e', '#e4be66', '#1a5a5e', '#5ccabc', '#1c1618', '#a49478', '#f0e0b0'),
+        # 2 wall: outline, iron (6), panels (4), pipe light (4, cycled)
+        ('#0c0a10', '#1a1820', '#2a2730', '#3c3840', '#524c52', '#6a6266', '#847a7a', '#4a3a26',
+         '#5e4a30', '#76603e', '#92784e', '#164c52', '#24808a', '#58d0c8', '#24808a'),
+        # 3 machine: ink, dark iron (4), brass (6), teeth (4, cycled)
+        ('#100c18', '#1e1a22', '#2e2a2e', '#423c3a', '#5a5048', '#5a3a14', '#7e5520', '#a8762c',
+         '#cc9a3e', '#e8c066', '#f8e4a4', '#e8c066', '#a8762c', '#2e2a2e', '#100c18'),
+        # 4 stone: outline, stone (6), bronze (3), flame (3, cycled), soot, spare
+        ('#1a1418', '#3a343a', '#524c50', '#6c6668', '#888282', '#a6a09c', '#c8c2ba', '#3c2a1a',
+         '#6a4a28', '#9a7444', '#f89838', '#f8d070', '#fff4c0', '#241c1c', '#7a5020'),
+        LAMP,
+        # 6 cloth: outline, runner (4: deep red), gold (2), spare
+        ('#100810', '#3a1418', '#521e20', '#6e2a26', '#8a3a2e', '#a87a34', '#d8b05a', '#2a2a30',
+         '#40404a', '#5a5a66', '#7a7a86', '#9a9aa6', '#c0c0ca', '#e0e0e8', '#f0e8d0'),
+    ),
+    'conduit': _dress(
+        ('#0c0a14', '#1c1a1c', '#2a2726', '#373230', '#46403b', '#57504a', '#6a625a', '#5e3e18',
+         '#987028', '#cca856', '#145a62', '#48d8d0', '#121014', '#7e7464', '#d8f0e8'),
+        ('#08080e', '#121218', '#1c1c24', '#282830', '#36363e', '#46464e', '#585860', '#2e2a26',
+         '#3c3630', '#4c443a', '#5e5446', '#0e4048', '#1a7078', '#50e0d8', '#1a7078'),
+        ('#0c0a14', '#16141c', '#222026', '#302c2e', '#423c3a', '#4e3414', '#6c4c1c', '#906828',
+         '#b08838', '#d0ac5c', '#ecd8a0', '#d0ac5c', '#906828', '#222026', '#0c0a14'),
+        ('#121016', '#2a282e', '#3c3a40', '#504e54', '#68666a', '#848082', '#a29e9c', '#302418',
+         '#5a4226', '#86683e', '#f89838', '#f8d070', '#fff4c0', '#1a1618', '#6a4a20'),
+        LAMP,
+        ('#0c0810', '#2a1018', '#3e161e', '#561e24', '#70282c', '#94702e', '#c8a050', '#202028',
+         '#32323c', '#46465a', '#5e5e70', '#7a7a8a', '#9e9eac', '#c4c4d0', '#e0dcd0'),
+    ),
+    'ember': _dress(
+        ('#0a0610', '#1a1210', '#251a16', '#30221c', '#3e2c22', '#4e382a', '#604632', '#6a3a10',
+         '#b07024', '#f0b848', '#7a3a10', '#f0a040', '#0e0a0c', '#7a5c40', '#fff0b0'),
+        ('#08060a', '#120c0e', '#1c1416', '#281c1c', '#342624', '#42302c', '#543e34', '#3a2414',
+         '#4e301a', '#663e20', '#7e4e28', '#5a2a0e', '#9a5418', '#f0a840', '#9a5418'),
+        ('#0a0610', '#160e10', '#221816', '#30221c', '#402e24', '#5a3410', '#7e4c18', '#a86c24',
+         '#d0903a', '#f0b858', '#fff0b0', '#f0b858', '#a86c24', '#221816', '#0a0610'),
+        ('#100c10', '#282024', '#3a3034', '#4e4446', '#665a58', '#80726c', '#9e8e84', '#30200e',
+         '#5a3c1a', '#8a6230', '#f89838', '#f8d070', '#fff4c0', '#160e0e', '#6a4420'),
+        LAMP,
+        ('#0a0608', '#2a0e10', '#3e1416', '#561c1c', '#702822', '#a86a20', '#f0b848', '#1a1416',
+         '#2a2024', '#3c3034', '#504246', '#685a5c', '#867674', '#a8968c', '#e8d8b8'),
+    ),
 }
 
 # ground palette roles (index into palette 1)
 OUT, SEAM = P(1, 1), P(1, 2)
-BR = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]      # brass plate, dark -> bright
-ST = [P(1, 8), P(1, 9), P(1, 10)]                        # stone greys
-GLOW = [P(1, 11), P(1, 12)]                              # conduit light
-SH, VERD, GLINT = P(1, 13), P(1, 14), P(1, 15)
+PL = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]       # plate, dark -> light (quiet)
+BR = [P(1, 8), P(1, 9), P(1, 10)]                         # brass, saturated (things to look at)
+GLOW = [P(1, 11), P(1, 12)]                               # conduit light
+SH, WEAR, GLINT = P(1, 13), P(1, 14), P(1, 15)
 # wall palette roles
 W_OUT = P(2, 1)
 IRONW = [P(2, 2), P(2, 3), P(2, 4), P(2, 5), P(2, 6), P(2, 7)]
-PANEL = [P(2, 8), P(2, 9), P(2, 10), P(2, 11), P(2, 12)]
-WSEAM = P(2, 13)
-WGLOW = [P(2, 14), P(2, 15)]
+PANEL = [P(2, 8), P(2, 9), P(2, 10), P(2, 11)]
+PULSE = [P(2, 12), P(2, 13), P(2, 14), P(2, 15)]          # cycled
+# machine palette roles
+M_INK = P(3, 1)
+MI = [P(3, 2), P(3, 3), P(3, 4), P(3, 5)]                 # dark iron
+MB = [P(3, 6), P(3, 7), P(3, 8), P(3, 9), P(3, 10), P(3, 11)]   # brass ramp
+TEETH = [P(3, 12), P(3, 13), P(3, 14), P(3, 15)]          # cycled
+# stone palette roles
+S_OUT = P(4, 1)
+ST = [P(4, 2), P(4, 3), P(4, 4), P(4, 5), P(4, 6), P(4, 7)]
+BZ = [P(4, 8), P(4, 9), P(4, 10)]
+FLM = [P(4, 11), P(4, 12), P(4, 13)]                      # cycled
+SOOT = P(4, 14)
+# lamp palette roles (the fort's fire palette)
+L_OUT = P(5, 1)
+LBR = [P(5, 2), P(5, 3), P(5, 4), P(5, 5)]
+LFL = [P(5, 6), P(5, 7), P(5, 8)]                          # cycled
+LIRON = [P(5, 9), P(5, 10)]
+# cloth palette roles
+CL_OUT = P(6, 1)
+RUN = [P(6, 2), P(6, 3), P(6, 4), P(6, 5)]
+GOLD = [P(6, 6), P(6, 7)]
+FACE = [P(6, 8), P(6, 9), P(6, 10), P(6, 11), P(6, 12), P(6, 13), P(6, 14), P(6, 15)]
+
+# palette cycles: (palette, first slot, count, period in frames)
+CYCLES = [(2, 12, 4, 6),     # the conduit pulse along every pipe
+          (3, 12, 4, 20),    # gear teeth: a quarter tooth a step
+          (4, 11, 3, 7),     # plinth flames
+          (5, 6, 3, 7)]      # lamp flames
 
 
 def _np_canvas(arr):
@@ -100,310 +168,791 @@ def _np_canvas(arr):
     return cv
 
 
+def _grid(h, w):
+    ys, xs = np.mgrid[0:h, 0:w].astype(float)
+    return xs + 0.5, ys + 0.5
+
+
+BAYER4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0
+
+
+def _bay(h, w):
+    return np.tile(BAYER4, (h // 4 + 1, w // 4 + 1))[:h, :w]
+
+
+def _shade(mask, xs, ys, cx, cy, rx, ry):
+    """Light from the upper left on a rounded form: 0 (shadow) .. 1 (lit)."""
+    nx = (xs - cx) / max(rx, 1)
+    ny = (ys - cy) / max(ry, 1)
+    return np.clip(0.55 - 0.5 * nx - 0.45 * ny, 0, 1)
+
+
 # ---------------------------------------------------------------------------
-# floor, mass, wall
+# floors
 def plate_tex(seed):
-    """Cast brass tread plate: raised lozenges in staggered diagonal rows (period 8,
-    so it never shows the 16-px grid), lit on their upper left, over a softly
-    mottled ground; a little wear."""
-    r = random.Random(seed)
-    n = K.tex(16, 16, [BR[1], BR[1], BR[2], BR[2], BR[2], BR[3]], scale=6, seed=seed, contrast=0.5)
+    """The ground metatile (16 px, rarely used: every room paints its own
+    floor with plate_floor)."""
     c = Canvas(16, 16)
-    c.px = [row[:] for row in n.px]
     for y in range(16):
         for x in range(16):
-            lx, ly = x % 8, y % 8
-            if (y // 8) % 2:
-                lx = (x + 4) % 8
-            # a lozenge leaning NE: two pixels long, on a diagonal
-            if (lx, ly) in ((2, 4), (3, 3), (4, 2)):
-                c.set(x, y, BR[4] if (lx, ly) == (2, 4) else BR[3])
-            elif (lx, ly) in ((3, 4), (4, 3), (5, 2)):
-                c.set(x, y, BR[0])
-    for _ in range(3):
-        c.set(r.randrange(16), r.randrange(16), SEAM)
+            c.set(x, y, PL[2])
+    for x in range(16):
+        c.set(x, 15, PL[0])
     return c
 
 
+def tread_tex(seed):
+    """Cast tread plate (ramps, walkways): raised lozenges in staggered rows."""
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            c.set(x, y, PL[1])
+            lx, ly = x % 8, y % 8
+            if (y // 8) % 2:
+                lx = (x + 4) % 8
+            if (lx, ly) in ((2, 4), (3, 3), (4, 2)):
+                c.set(x, y, PL[3] if (lx, ly) != (2, 4) else PL[4])
+            elif (lx, ly) in ((3, 4), (4, 3), (5, 2)):
+                c.set(x, y, PL[0])
+    return c
+
+
+def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None):
+    """A whole room's floor: riveted plates pw x ph in staggered rows, seams one
+    step darker than the plate, rivets at the corners (lit dot over a dark
+    dot), a bevel (top and left edges one step lighter, bottom and right one
+    darker), a few plates a step darker or lighter, polished wear round
+    wear_pts ((x, y, radius) in px)."""
+    r = random.Random(seed)
+    xs, ys = _grid(H_, W_)
+    bay = _bay(H_, W_)
+    out = np.full((H_, W_), PL[2], int)
+    row = (ys // ph).astype(int)
+    off = np.where(row % 2 == 1, 0, 0)
+    lx = ((xs + off) % pw).astype(int)
+    ly = (ys % ph).astype(int)
+    col = ((xs + off) // pw).astype(int)
+    # per-plate tone: mostly the middle step, some a step off
+    tones = {}
+    for rr in range(H_ // ph + 2):
+        for cc in range(W_ // pw + 3):
+            t = r.random()
+            tones[(rr, cc)] = 1 if t < 0.10 else (3 if t < 0.18 else 2)
+    tone = np.vectorize(lambda a, b: tones.get((a, b), 2))(row, col)
+    base = np.array(PL)[tone]
+    lighter = np.array(PL)[np.minimum(tone + 1, 4)]
+    darker = np.array(PL)[np.maximum(tone - 1, 0)]
+    out[:] = base
+    out[(ly == 1) | (lx == 1)] = lighter[(ly == 1) | (lx == 1)]
+    out[(ly == ph - 2) | (lx == pw - 2)] = darker[(ly == ph - 2) | (lx == pw - 2)]
+    out[(ly == 0) | (lx == 0)] = SEAM
+    # rivets just inside each corner
+    for (rx, ry) in ((3, 3), (pw - 4, 3), (3, ph - 4), (pw - 4, ph - 4), (pw // 2, 3), (pw // 2, ph - 4)):
+        m = (lx == rx) & (ly == ry)
+        out[m] = PL[4]
+        m2 = (lx == rx + 1) & (ly == ry + 1)
+        out[m2] = PL[0]
+    # wear: polished where feet go (dithered edge)
+    for (wx, wy, wr) in wear_pts:
+        d = np.hypot((xs - wx) / wr, (ys - wy) / (wr * 0.7))
+        m = (d < 1) & (bay < (1 - d) * 1.2) & (out != SEAM)
+        out[m] = np.where(out[m] >= PL[3], WEAR, np.array(PL)[np.minimum(np.searchsorted(PL, out[m]) + 1, 4)])
+    # a few scratches and dents on some plates, never in the quiet middle
+    for _ in range(W_ * H_ // 2200):
+        x0, y0 = r.randrange(W_), r.randrange(H_)
+        if quiet is not None and quiet[min(H_ - 1, y0), min(W_ - 1, x0)]:
+            continue
+        ln = r.randrange(3, 7)
+        for i in range(ln):
+            x, y = x0 + i, y0 + (i // 3)
+            if 0 <= x < W_ and 0 <= y < H_ and out[y, x] != SEAM:
+                out[y, x] = PL[0] if i % 2 else PL[1]
+    return out
+
+
+def runner_paint(col, F, xs, ys, x0, x1, y0, y1):
+    """The Hall's runner: deep red with a gold border and a woven step."""
+    m = F & (xs >= x0) & (xs < x1) & (ys >= y0) & (ys < y1)
+    e = np.minimum(np.minimum(xs - x0, x1 - xs), np.minimum(ys - y0, y1 - ys))
+    field = np.where(((xs.astype(int) // 4 + ys.astype(int) // 4) % 2) == 0, RUN[1], RUN[2])
+    field = np.where((ys.astype(int) % 16) == 8, RUN[3], field)
+    col[m] = field[m]
+    col[m & (e < 4)] = RUN[0]
+    col[m & (e < 3) & (e >= 2)] = GOLD[1]
+    col[m & (e < 2) & (e >= 1)] = GOLD[0]
+    col[m & (e < 1)] = CL_OUT
+    return m
+
+
 def pit_tex():
-    """The dark under the machine: near-black iron with the odd far glint."""
-    n = K.tex(16, 16, [W_OUT, W_OUT, W_OUT, IRONW[0], IRONW[0], IRONW[1]], scale=4, seed=11, contrast=0.5)
-    n.set(5, 9, WGLOW[0])
-    return n
+    """The 16 px void (out-of-map mass in rooms without depth): plain ink."""
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            c.set(x, y, OUT)
+    return c
 
 
+def gear_px(R, teeth, spokes=6, hub=None, rim=None, depth=0, cycling=False, dim=0, spoke_w=3):
+    """A gear seen from above, as (colour array, mask): toothed rim lit upper
+    left, spokes, hub with an axle cap; depth px of rim side showing below
+    (the gear's thickness, seen a little from the south). dim steps the brass
+    down (for gears deep in the pit). cycling: teeth in the TEETH slots so the
+    palette cycle turns it."""
+    hub = hub or max(3, R // 5)
+    rim = rim or max(3, R // 6)
+    S = 2 * R + 6
+    h = S + depth
+    xs, ys = _grid(h, S)
+    cx = cy = S / 2
+    dx, dy = xs - cx, ys - cy
+    d = np.hypot(dx, dy)
+    a = np.arctan2(dy, dx)
+    out = np.zeros((h, S), int)
+    B = [MB[max(0, i - dim)] for i in range(6)]
+    tooth_t = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 2) % 2) == 0
+    toothm = (d > R - 0.5) & (d <= R + 2.5) & tooth_t
+    body = d <= R
+    # the side of the gear (its thickness) below the face
+    if depth:
+        for k in range(depth, 0, -1):
+            m = (np.hypot(dx, dy - k) <= R + (2.5 if True else 0)) & ~(body | toothm)
+            tt = (np.floor((np.arctan2(dy - k, dx) + math.pi) / (2 * math.pi) * teeth * 2) % 2) == 0
+            m &= (np.hypot(dx, dy - k) <= R) | tt
+            out[m & (out == 0)] = MI[1] if k < depth else M_INK
+    lit = _shade(body, xs, ys, cx, cy, R, R)
+    ring = body & (d > R - rim)
+    out[ring] = np.where(lit[ring] > 0.62, B[4], np.where(lit[ring] > 0.4, B[3], np.where(lit[ring] > 0.22, B[2], B[1])))
+    out[ring & (d > R - 1.2)] = B[1]
+    out[ring & (d < R - rim + 1.2)] = B[0]
+    if cycling:
+        k4 = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 4) % 4).astype(int)
+        tc = np.array(TEETH)[k4]
+        tz = (d > R - 0.5) & (d <= R + 2.5)
+        out[tz] = tc[tz]
+    else:
+        out[toothm] = np.where(lit[toothm] > 0.45, B[3], B[1])
+    # spokes
+    inner = body & (d <= R - rim)
+    sp = np.zeros_like(inner)
+    for k in range(spokes):
+        t = k * 2 * math.pi / spokes + 0.3
+        across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
+        along = dx * math.cos(t) + dy * math.sin(t)
+        sp |= inner & (across < spoke_w / 2 + 0.3) & (along > 0)
+    out[sp] = np.where(lit[sp] > 0.5, B[3], B[2])
+    edge = sp & ~(np.roll(sp, 1, 0) & np.roll(sp, -1, 0) & np.roll(sp, 1, 1) & np.roll(sp, -1, 1))
+    out[edge & (ys > cy)] = B[1]
+    hubm = d <= hub
+    out[hubm] = np.where(lit[hubm] > 0.5, B[4], B[2])
+    out[d <= hub * 0.45] = MI[0]
+    out[(d <= hub * 0.45) & (dx < 0) & (dy < 0)] = B[5]
+    mask = out != 0
+    return out, mask
+
+
+def pit_mass(H_, W_, seed, lights=()):
+    """The dark under the machine: big gears and shafts falling away into ink,
+    a cool glint here and there. Periodic in 128 px so it costs few tiles.
+    lights: (x, y, r) of conduit glow seen far below."""
+    P_ = 128
+    r = random.Random(seed)
+    tile = np.full((P_, P_), M_INK, int)
+    xs, ys = _grid(P_, P_)
+    # shafts and chains (vertical), far down
+    for k in range(3):
+        x0 = r.randrange(P_)
+        for dxx, cc in ((0, MI[0]), (1, MI[1]), (2, MI[0])):
+            tile[:, (x0 + dxx) % P_] = cc
+    # gears at three depths: far (dim, small), mid, near (big)
+    placed = []
+    for depth_, n, rmin, rmax in ((2, 4, 8, 12), (1, 3, 14, 20), (0, 2, 22, 30)):
+        for _ in range(n):
+            R = r.randrange(rmin, rmax)
+            gx, gy = r.randrange(P_), r.randrange(P_)
+            arr, m = gear_px(R, teeth=max(8, R // 2), spokes=r.choice((4, 5, 6)), dim=min(5, 3 + depth_),
+                             cycling=False)
+            # everything down there is in shadow: iron, the near ones' teeth still catch light
+            if depth_ == 2:
+                arr = np.where(m, MI[0], 0)
+                arr[m & (np.roll(m, 1, 0) == 0)] = MI[1]
+            elif depth_ == 1:
+                arr = np.where(m & ~np.isin(arr, TEETH), np.where(arr >= MB[3], MI[1], MI[0]), arr)
+                arr[m & np.isin(arr, TEETH)] = MI[0]
+            else:
+                arr = np.where(m & ~np.isin(arr, TEETH), np.where(arr >= MB[4], MI[3], np.where(arr >= MB[2], MI[2], MI[1])), arr)
+            hh, ww = arr.shape
+            for oy in (0, -P_, P_):
+                for ox in (0, -P_, P_):
+                    y0, x0 = gy - hh // 2 + oy, gx - ww // 2 + ox
+                    ya, yb = max(0, y0), min(P_, y0 + hh)
+                    xa, xb = max(0, x0), min(P_, x0 + ww)
+                    if ya >= yb or xa >= xb:
+                        continue
+                    sub = arr[ya - y0:yb - y0, xa - x0:xb - x0]
+                    sm = m[ya - y0:yb - y0, xa - x0:xb - x0]
+                    tile[ya:yb, xa:xb][sm] = sub[sm]
+            placed.append((gx, gy, R))
+    # a few far glints
+    for _ in range(6):
+        tile[r.randrange(P_), r.randrange(P_)] = MI[2]
+    out = np.tile(tile, (H_ // P_ + 2, W_ // P_ + 2))[:H_, :W_]
+    return out
+
+
+# ---------------------------------------------------------------------------
+# walls (fh tall strips, periodic)
 def machine_strip(w, seed, fh):
     """A wall of the Clock: brass panels in iron frames, rivets along the frames,
-    a pipe every so often, a glow line at the foot (verdigris in the brass rooms,
-    conduit light in the deep ones)."""
-    P_ = 64
+    gauges on some panels, a pipe of conduit light every so often (its light
+    pulses: PULSE is cycled), a dark plinth at the foot."""
+    P_ = 96
     r = random.Random(seed + 9)
     c = TT._wrap(P_, fh)
     for x in range(P_):
         c.set(x, 0, IRONW[5]); c.set(x, 1, IRONW[4]); c.set(x, 2, IRONW[2]); c.set(x, 3, W_OUT)
     x = 0
     while x < P_:
-        pw = r.choice((14, 16, 18, 20))
+        pw = r.choice((14, 18, 20, 24))
         if P_ - x - pw < 12:
             pw = P_ - x
-        for yy in range(4, fh - 3):
+        for yy in range(4, fh - 4):
             for xx in range(x, x + pw):
                 lx = xx - x
-                if lx in (0, 1) or yy in (4, 5, fh - 5, fh - 4):
-                    col = IRONW[3] if lx == 1 or yy == 5 else IRONW[1]
+                if lx in (0, 1) or yy in (4, 5, fh - 6, fh - 5):
+                    col = IRONW[3] if (lx == 1 or yy == 5) else IRONW[1]
                 else:
-                    t = 2 + (1 if lx == 2 or yy == 6 else 0) - (1 if lx == pw - 1 or yy == fh - 6 else 0)
-                    col = PANEL[max(0, min(4, t))]
+                    t = 1 + (1 if lx == 2 or yy == 6 else 0) - (1 if lx == pw - 1 or yy == fh - 7 else 0)
+                    if (yy - 6) < (fh - 12) * 0.4:
+                        t += 1                                   # the upper half catches the light
+                    col = PANEL[max(0, min(3, t))]
                 c.set(xx, yy, col)
-        for yy in range(8, fh - 6, 6):                       # rivets down the frame
-            c.set(x + 1, yy, PANEL[4])
-        if r.random() < 0.4 and pw >= 16:                     # a gauge or a grille on some panels
-            gx, gy = x + pw // 2, 4 + (fh - 8) // 2
-            for a in range(0, 360, 30):
-                c.set(int(gx + 3 * math.cos(math.radians(a))), int(gy + 3 * math.sin(math.radians(a))), IRONW[4])
-            c.set(gx, gy, IRONW[0]); c.set(gx + 1, gy - 1, IRONW[0])
+        for yy in range(8, fh - 7, 5):
+            c.set(x + 1, yy, IRONW[5])
+        kind = r.random()
+        if kind < 0.3 and pw >= 18:                             # a gauge: glass, needle, bezel
+            gx, gy = x + pw // 2, 4 + (fh - 8) // 2 - 1
+            for yy in range(gy - 5, gy + 6):
+                for xx in range(gx - 5, gx + 6):
+                    dd = math.hypot(xx - gx, yy - gy)
+                    if dd <= 5.2:
+                        c.set(xx, yy, IRONW[1] if dd > 4.2 else (PANEL[3] if dd > 3.4 else IRONW[5]))
+            for k in range(4):
+                c.set(gx - k // 2, gy - k, IRONW[0])
+            c.set(gx, gy, W_OUT)
+        elif kind < 0.5 and pw >= 16:                           # a louvred grille
+            for yy in range(8, fh - 9, 3):
+                for xx in range(x + 4, x + pw - 3):
+                    c.set(xx, yy, IRONW[0]); c.set(xx, yy + 1, PANEL[2])
         x += pw
-    for k in range(2):                                          # pipes
+    for k in range(2):                                          # pipes with light in them
         px = r.randrange(P_)
-        for yy in range(4, fh - 2):
-            c.set(px, yy, IRONW[2]); c.set(px + 1, yy, IRONW[4]); c.set(px + 2, yy, IRONW[1])
+        for yy in range(3, fh - 3):
+            c.set(px - 1, yy, IRONW[1]); c.set(px + 3, yy, W_OUT)
+            for j in range(3):
+                c.set(px + j, yy, PULSE[(yy + 3 - j) % 4] if j == 1 else PULSE[(yy + j) % 4 // 2])
+        for yy in (6, fh - 8):
+            for xx in range(px - 2, px + 5):
+                c.set(xx, yy, IRONW[4]); c.set(xx, yy + 1, IRONW[1])
     for x in range(P_):
-        c.set(x, fh - 3, WGLOW[1] if (x // 3) % 2 else WGLOW[0])
+        c.set(x, fh - 4, IRONW[2])
+        c.set(x, fh - 3, IRONW[1])
         c.set(x, fh - 2, IRONW[0])
         c.set(x, fh - 1, W_OUT)
+    return _tile_strip(c, w, fh, P_)
+
+
+def pipes_strip(w, seed, fh):
+    """A wall of conduit pipes: glass tubes in iron clamps, side by side, the
+    light pulsing along them (the deep rooms: the light is the pipes')."""
+    P_ = 64
+    r = random.Random(seed + 5)
+    c = TT._wrap(P_, fh)
+    for x in range(P_):
+        for y in range(fh):
+            c.set(x, y, IRONW[0] if y > 3 else IRONW[3 - min(3, y)])
+        c.set(x, 3, W_OUT)
+    x = 1
+    while x < P_ - 3:
+        tw = r.choice((4, 5, 6))
+        if x + tw > P_ - 1:
+            break
+        ph = r.randrange(4)
+        for y in range(4, fh - 4):
+            c.set(x, y, IRONW[2])
+            for j in range(1, tw - 1):
+                core = j == (tw - 1) // 2
+                c.set(x + j, y, PULSE[(y // 2 + ph + (0 if core else 2)) % 4] if core else PULSE[0])
+            c.set(x + tw - 1, y, W_OUT)
+        x += tw + r.choice((1, 2, 3))
+    for yy in (7, 8, fh // 2, fh // 2 + 1, fh - 9, fh - 8):
+        for xx in range(P_):
+            if yy in (7, fh // 2, fh - 9):
+                c.set(xx, yy, IRONW[4])
+            else:
+                c.set(xx, yy, IRONW[1])
+    for x in range(P_):
+        c.set(x, fh - 4, IRONW[2]); c.set(x, fh - 3, IRONW[1]); c.set(x, fh - 2, IRONW[0]); c.set(x, fh - 1, W_OUT)
+    return _tile_strip(c, w, fh, P_)
+
+
+def works_strip(w, seed, fh):
+    """Exposed clockwork in the wall: a train of gears meshing behind an iron
+    frame, their teeth turning with the tick (TEETH cycle)."""
+    P_ = 128
+    r = random.Random(seed + 2)
+    c = TT._wrap(P_, fh)
+    for x in range(P_):
+        for y in range(fh):
+            c.set(x, y, IRONW[0])
+        c.set(x, 0, IRONW[5]); c.set(x, 1, IRONW[4]); c.set(x, 2, IRONW[2]); c.set(x, 3, W_OUT)
+    arr = np.zeros((fh, P_), int)
+    x = 6
+    while x < P_ - 6:
+        R = r.choice((7, 9, 11, 12))
+        g, m = gear_px(R, teeth=max(8, R), spokes=r.choice((4, 5, 6)), cycling=True, spoke_w=2)
+        hh, ww = g.shape
+        y0 = 4 + (fh - 8 - hh) // 2 + r.randrange(-2, 3)
+        for yy in range(hh):
+            for xx in range(ww):
+                if m[yy, xx] and 4 <= y0 + yy < fh - 4:
+                    arr[y0 + yy, (x + xx) % P_] = g[yy, xx]
+        x += ww - 2
+    for y in range(fh):
+        for x in range(P_):
+            if arr[y, x]:
+                c.set(x, y, int(arr[y, x]))
+    for x in range(P_):
+        c.set(x, fh - 4, IRONW[3]); c.set(x, fh - 3, IRONW[1]); c.set(x, fh - 2, IRONW[0]); c.set(x, fh - 1, W_OUT)
+    for x in range(0, P_, 32):
+        for y in range(4, fh - 4):
+            c.set(x, y, IRONW[3]); c.set(x + 1, y, IRONW[1])
+    return _tile_strip(c, w, fh, P_)
+
+
+def _tile_strip(c, w, fh, P_):
     out = Canvas(w, fh)
     for y in range(fh):
         for x in range(w):
             v = c.px[y][x % P_]
-            out.px[y][x] = v if v else PANEL[1]
+            out.px[y][x] = v if v else IRONW[0]
     return out
 
 
 # ---------------------------------------------------------------------------
 # wall features (32 px tall)
 def gearwall_face(seed):
-    """A great gear in relief in the wall: rim, teeth, spokes, a dark hub."""
+    """A great gear turning in a round housing in the wall (its teeth cycle)."""
     c = Canvas(32, 32)
-    cx, cy = 16, 16
+    g, m = gear_px(12, teeth=14, spokes=6, cycling=True)
+    ox = (32 - g.shape[1]) // 2
     for y in range(32):
         for x in range(32):
-            d = math.hypot(x - cx + 0.5, y - cy + 0.5)
-            a = math.atan2(y - cy + 0.5, x - cx + 0.5)
-            tooth = (math.cos(a * 12) > 0.3)
-            if d <= 13 + (2 if tooth else 0):
-                if d > 11:
-                    col = PANEL[3] if (x + y) < 30 else PANEL[1]
-                elif d > 9.5:
-                    col = IRONW[1]
-                elif d < 3.5:
-                    col = IRONW[0] if d < 2 else PANEL[2]
-                elif min(abs(math.sin(a * 3)), 1) < 0.22:
-                    col = PANEL[2] if x < cx else PANEL[1]
-                else:
-                    col = IRONW[0]
-                c.set(x, y, col)
-    c.outline(W_OUT)
+            d = math.hypot(x - 15.5, y - 15.5)
+            if d <= 15.5:
+                c.set(x, y, IRONW[0] if d < 14.5 else (IRONW[4] if x + y < 31 else IRONW[1]))
+    for y in range(g.shape[0]):
+        for x in range(g.shape[1]):
+            if m[y, x] and 0 <= y + 1 < 32:
+                c.set(x + ox, y + 1, int(g[y, x]))
     return c
 
 
 def conduit_face(seed):
-    """A glass pipe of conduit light running up the wall in an iron clamp."""
+    """A fat glass pipe of conduit light up the wall, in iron clamps; its light
+    pulses upward (PULSE cycled)."""
     c = Canvas(12, 32)
     for y in range(32):
-        c.set(2, y, IRONW[1]); c.set(9, y, IRONW[1])
+        c.set(1, y, W_OUT); c.set(2, y, IRONW[2]); c.set(9, y, IRONW[1]); c.set(10, y, W_OUT)
         for x in range(3, 9):
-            c.set(x, y, WGLOW[1] if 4 <= x <= 6 else WGLOW[0])
-    for y in (6, 18, 28):
-        for x in range(1, 11):
-            c.set(x, y, IRONW[3]); c.set(x, y + 1, IRONW[1])
+            core = 4 <= x <= 6
+            c.set(x, y, PULSE[(y // 2 + (0 if core else 2)) % 4] if core else PULSE[0])
+        c.set(4, y, PULSE[(y // 2 + 1) % 4])
+    for y in (4, 16, 27):
+        for x in range(0, 12):
+            c.set(x, y, IRONW[4]); c.set(x, y + 1, IRONW[2]); c.set(x, y + 2, W_OUT)
+    return c
+
+
+def alcove_face(seed):
+    """A recess in the shaft wall: dark inside, an iron arch lit on its upper
+    left (the pendulum swings past it)."""
+    c = Canvas(32, 32)
+    for y in range(32):
+        for x in range(32):
+            dx = x - 15.5
+            top = 6 + (dx * dx) / 30
+            if y >= top and 3 <= x <= 28:
+                c.set(x, y, W_OUT if (y > top + 2 and 5 <= x <= 26) else (IRONW[5] if dx < 0 else IRONW[2]))
+            if y >= top + 3 and 6 <= x <= 25:
+                c.set(x, y, W_OUT if y < 20 else IRONW[0])
+    return c
+
+
+def dialwall_face(seed):
+    """A small dial set in the wall: twelve ticks and two hands."""
+    c = Canvas(24, 32)
+    for y in range(32):
+        for x in range(24):
+            d = math.hypot(x - 11.5, y - 14.5)
+            if d <= 10.5:
+                c.set(x, y, IRONW[1] if d > 9.5 else (PANEL[3] if d > 8.5 else PANEL[1]))
+    for k in range(12):
+        a = k * math.pi / 6
+        c.set(int(11.5 + 7.5 * math.cos(a)), int(14.5 + 7.5 * math.sin(a)), PANEL[3])
+    for t in range(6):
+        c.set(11, 14 - t, IRONW[0])
+    for t in range(4):
+        c.set(11 + t, 14 + t // 2, IRONW[0])
     return c
 
 
 TF.FEATURES['gearwall'] = gearwall_face
 TF.FEATURES['conduit'] = conduit_face
+TF.FEATURES['alcove'] = alcove_face
+TF.FEATURES['dialwall'] = dialwall_face
 
 
 # ---------------------------------------------------------------------------
-# decals (ground palette)
+# decals
 def shutter_decal(w, h, horizontal=False, open_=False):
     """A brass shutter across a doorway: heavy bars in a frame; open = only the
     frame's two posts (or lintels) and a slot in the floor."""
     out = np.zeros((h, w), int)
     if horizontal:
-        out[:3, :] = BR[1]; out[h - 3:, :] = BR[1]
-        out[0, :] = OUT; out[h - 1, :] = OUT
+        out[:3, :] = MB[1]; out[h - 3:, :] = MB[1]
+        out[0, :] = M_INK; out[h - 1, :] = M_INK
+        out[1, :] = MB[3]
         if open_:
             out[3:h - 3, :] = 0
-            out[h // 2, :] = SH
+            out[h // 2, :] = SEAM
         else:
             for x in range(0, w, 4):
-                out[3:h - 3, x:x + 3] = BR[3]
-                out[3:h - 3, x + 2] = BR[1]
-                out[3, x:x + 3] = BR[4]
+                out[3:h - 3, x:x + 3] = MB[2]
+                out[3:h - 3, x + 2] = MB[0]
+                out[3, x:x + 3] = MB[4]
     else:
-        out[:, :3] = BR[1]; out[:, w - 3:] = BR[1]
-        out[:, 0] = OUT; out[:, w - 1] = OUT
+        out[:, :3] = MB[1]; out[:, w - 3:] = MB[1]
+        out[:, 0] = M_INK; out[:, w - 1] = M_INK
+        out[:, 1] = MB[3]
         if open_:
             out[:, 3:w - 3] = 0
-            out[:, w // 2] = SH
+            out[:, w // 2] = SEAM
         else:
             for y in range(0, h, 4):
-                out[y:y + 3, 3:w - 3] = BR[3]
-                out[y + 2, 3:w - 3] = BR[1]
-                out[y, 3:w - 3] = BR[4]
+                out[y:y + 3, 3:w - 3] = MB[2]
+                out[y + 2, 3:w - 3] = MB[0]
+                out[y, 3:w - 3] = MB[4]
+            out[h // 2 - 1:h // 2 + 2, 5:w - 5] = MI[3]            # the shutter's lock bar
     return _np_canvas(out)
 
 
 def partition_decal(h):
-    """A fixed brass grille across the hall (16 px wide): posts, bars, a sill."""
+    """A fixed iron grille across the hall (16 px wide): posts, bars, a sill."""
     out = np.zeros((h, 16), int)
-    out[:, 1:15] = SH
+    out[:, 1:15] = MI[0]
     for y in range(0, h, 6):
-        out[y:y + 4, 2:14] = BR[2]
-        out[y, 2:14] = BR[4]
-        out[y + 3, 2:14] = BR[0]
-    out[:, 0] = OUT; out[:, 15] = OUT
-    out[:, 1] = BR[1]; out[:, 14] = BR[1]
+        out[y:y + 4, 2:14] = MI[2]
+        out[y, 2:14] = MI[3]
+        out[y + 3, 2:14] = MI[1]
+    out[:, 0] = M_INK; out[:, 15] = M_INK
+    out[:, 1] = MB[2]; out[:, 14] = MB[0]
     return _np_canvas(out)
 
 
 def gear_disc(r_cells=2.5, spoke='ns'):
-    """A great gear lying flat in the pit, seen from above: toothed rim, a dark
-    grating you can't stand on, one spoke bridge through the hub (one cell wide)."""
+    """A great gear lying flat in the pit, seen from above: a thick toothed rim
+    with its side showing below, six spokes, the pit seen between them, the
+    hub, and one wide spoke bridge (one cell, plated, railed) through the hub
+    that the party walks. Its shadow falls down-right onto the machinery."""
     R = int(r_cells * 16)
     w = h = 2 * R
-    ys, xs = np.mgrid[0:h, 0:w].astype(float) + 0.5
-    d = np.hypot(xs - R, ys - R)
-    a = np.arctan2(ys - R, xs - R)
+    xs, ys = _grid(h, w)
+    dx, dy = xs - R, ys - R
+    d = np.hypot(dx, dy)
+    a = np.arctan2(dy, dx)
     out = np.zeros((h, w), int)
-    tooth = np.cos(a * 16) > 0.2
-    rim = (d <= R - 1) & ((d > R - 7) | ((d > R - 9) & ~tooth))
-    inner = d <= R - 7
-    out[inner] = SH
-    grate = inner & ((((xs.astype(int)) % 6) == 0) | (((ys.astype(int)) % 6) == 0))
-    out[grate] = OUT
-    out[rim] = np.where((xs[rim] + ys[rim]) < 2 * R, BR[3], BR[1])
-    out[(d > R - 1.6) & (d <= R)] = OUT
+    lit = np.clip(0.55 - 0.5 * dx / R - 0.45 * dy / R, 0, 1)
+    rim_in = R - 8
+    teeth = 22
+    tooth = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 2) % 2) == 0
+    face = d <= R - 3
+    out[face & (d > rim_in)] = np.where(lit[face & (d > rim_in)] > 0.6, MB[4],
+                                        np.where(lit[face & (d > rim_in)] > 0.38, MB[3], MB[2]))
+    out[face & (d > rim_in) & (d < rim_in + 1.3)] = MB[1]
+    out[face & (d > R - 4.3)] = MB[1]
+    tz = (d > R - 3) & (d <= R) & tooth
+    out[tz] = np.where(lit[tz] > 0.5, MB[3], MB[1])
+    out[(d > R - 3) & (d <= R) & ~tooth] = 0
+    # spokes (5 decorative, the 6th is the bridge)
+    inner = d <= rim_in
+    bridge_t = math.pi / 2 if spoke == 'ns' else 0.0
+    for k in range(6):
+        t = bridge_t + k * math.pi / 3
+        across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
+        along = dx * math.cos(t) + dy * math.sin(t)
+        sm = inner & (across < 3.2) & (along > 0)
+        out[sm] = np.where(lit[sm] > 0.5, MB[2], MB[1])
+        out[sm & (across > 2.2)] = MB[0]
+    # the bridge: a full-width plated spoke through the hub, railed both sides
     if spoke == 'ns':
-        sm = (np.abs(xs - R) < 8) & (d <= R)
+        along, across = dy, dx
     else:
-        sm = (np.abs(ys - R) < 8) & (d <= R)
-    out[sm] = BR[2]
-    if spoke == 'ns':
-        edge = sm & ((np.abs(xs - R) > 6.5))
-        lit = sm & (xs - R < -5.5) & (xs - R > -6.5)
-        rivet = sm & (np.abs(xs - R) < 4.6) & (np.abs(xs - R) > 3.4) & ((ys.astype(int) % 8) == 3)
-    else:
-        edge = sm & ((np.abs(ys - R) > 6.5))
-        lit = sm & (ys - R < -5.5) & (ys - R > -6.5)
-        rivet = sm & (np.abs(ys - R) < 4.6) & (np.abs(ys - R) > 3.4) & ((xs.astype(int) % 8) == 3)
-    out[edge] = OUT
-    out[lit] = BR[4]
-    out[rivet] = BR[0]
-    hub = d <= 5
-    out[hub] = BR[4]
-    out[d <= 2.5] = BR[0]
+        along, across = dx, dy
+    bm = (np.abs(across) < 8) & (d <= R - 1)
+    out[bm] = PL[2]
+    out[bm & (((along + 64).astype(int) % 16) == 0)] = SEAM
+    out[bm & (np.abs(across) > 6.5)] = MB[1]
+    out[bm & (across < -6.5) & (across > -7.5)] = MB[4]
+    out[bm & (np.abs(across) > 7.5)] = M_INK
+    hub = d <= 7
+    out[hub] = np.where(lit[hub] > 0.5, MB[4], MB[2])
+    out[d <= 3.5] = MB[0]
+    out[(d <= 2.2) & (dx < 0) & (dy < 0)] = MB[5]
+    out[(d > R - 0.9) & (d <= R) & tooth] = M_INK
     return _np_canvas(out)
 
 
+def gear_shadow(R):
+    """The pixels a great gear's face shades on the pit below it (down-right)."""
+    return R
+
+
 def winder_decal():
-    """A brass winding crank on a pedestal: the drum, the arm, the handle."""
-    c = Canvas(16, 20)
-    c.rect(5, 12, 6, 7, BR[1]); c.rect(4, 18, 8, 2, BR[0])
-    for a in range(0, 360, 15):
-        x = 8 + 4.5 * math.cos(math.radians(a)); y = 9 + 3.5 * math.sin(math.radians(a))
-        c.set(int(round(x)), int(round(y)), BR[3] if a > 180 else BR[2])
-    c.rect(7, 8, 3, 3, BR[4])
-    for k in range(6):
-        c.set(9 + k, 9 - k // 2, BR[2])
-    c.rect(14, 4, 2, 4, ST[2])
-    c.outline(OUT)
+    """A winding crank as tall as a person: a spoked hand wheel on an iron
+    column, its handle out to the side, a brass ratchet drum at the foot."""
+    c = Canvas(24, 28)
+    cx, cy = 12, 9
+    for y in range(28):
+        for x in range(24):
+            d = math.hypot(x - cx + 0.5, (y - cy + 0.5) * 1.15)
+            if 6.2 <= d <= 8.2:
+                lit = (x - cx) + (y - cy) < 0
+                c.set(x, y, MB[4] if (lit and d < 7.4) else (MB[2] if lit else MB[1]))
+    for k in range(4):
+        t = k * math.pi / 2 + 0.4
+        for rr in range(1, 7):
+            c.set(int(round(cx + rr * math.cos(t))), int(round(cy + rr * math.sin(t) / 1.15)), MB[2])
+    c.rect(cx - 2, cy - 2, 4, 4, MB[4]); c.set(cx - 1, cy - 1, MB[5])
+    c.rect(cx + 7, cy - 6, 2, 5, MI[3]); c.rect(cx + 7, cy - 7, 3, 2, MB[3])       # the handle
+    c.rect(cx - 2, cy + 6, 4, 14, MI[2]); c.rect(cx - 2, cy + 6, 1, 14, MI[3])       # the column
+    c.rect(cx - 6, 20, 12, 5, MB[1]); c.rect(cx - 6, 20, 12, 1, MB[3])              # ratchet drum
+    for x in range(cx - 5, cx + 6, 2):
+        c.set(x, 22, MB[0])
+    c.rect(cx - 7, 25, 14, 2, MI[1])
+    c.outline(M_INK)
     return c
 
 
 def pawl_decal(down=False):
-    """A pawl lever beside a gear: a curved iron tooth on a post, up or dropped."""
+    """A pawl lever beside a gear: a heavy curved iron tooth on a post, up
+    (raised, the gear free) or dropped into the teeth (locked)."""
     c = Canvas(16, 20)
-    c.rect(6, 10, 4, 8, ST[0]); c.rect(4, 17, 8, 3, ST[0])
+    c.rect(6, 9, 4, 9, MI[2]); c.rect(6, 9, 1, 9, MI[3]); c.rect(3, 17, 10, 3, MI[1])
     ang = 250 if down else 300
-    for r in range(1, 9):
-        x = 8 + r * math.cos(math.radians(ang)); y = 11 + r * math.sin(math.radians(ang))
-        c.set(int(round(x)), int(round(y)), ST[2]); c.set(int(round(x)) + 1, int(round(y)), ST[1])
-    x = 8 + 9 * math.cos(math.radians(ang)); y = 11 + 9 * math.sin(math.radians(ang))
-    c.rect(int(round(x)) - 1, int(round(y)) - 1, 3, 3, BR[4])
-    c.outline(OUT)
+    for rr in range(1, 9):
+        x = 8 + rr * math.cos(math.radians(ang)); y = 10 + rr * math.sin(math.radians(ang))
+        c.set(int(round(x)), int(round(y)), MB[3]); c.set(int(round(x)) + 1, int(round(y)), MB[1])
+    x = 8 + 9 * math.cos(math.radians(ang)); y = 10 + 9 * math.sin(math.radians(ang))
+    c.rect(int(round(x)) - 1, int(round(y)) - 1, 3, 3, MB[4])
+    c.rect(5, 8, 6, 3, MB[2]); c.set(5, 8, MB[4])
+    c.outline(M_INK)
     return c
 
 
-def statue_decal(seed, big=False, empty=False, lamp=False):
-    """A keeper in stone on a plinth (seen from the front, 3/4 view): coat, hood
-    or hair, one arm holding a lamp up or a book; a little brass flame cup at
-    the foot of the plinth. empty=True: the plinth only."""
-    r = random.Random(seed)
-    W, Hh = (32, 52) if big else (24, 40)
-    c = Canvas(W, Hh)
-    py = Hh - 14                                      # plinth top
-    c.rect(1, py, W - 2, 11, ST[1])
-    c.rect(1, py, W - 2, 2, ST[2])
-    c.rect(1, py + 9, W - 2, 2, ST[0])
-    c.rect(3, py + 4, W - 6, 3, ST[0])                 # the name band
-    c.rect(4, py + 5, W - 8, 1, ST[1])
+def lever_decal(thrown=False):
+    """The reset lever: an iron quadrant on a post, a brass handle."""
+    c = Canvas(16, 24)
+    c.rect(6, 12, 4, 10, MI[2]); c.rect(4, 21, 8, 3, MI[1])
+    for a in range(200, 341, 10):
+        x = 8 + 6 * math.cos(math.radians(a)); y = 13 + 6 * math.sin(math.radians(a))
+        c.set(int(round(x)), int(round(y)), MB[2])
+    ang = 240 if thrown else 300
+    for rr in range(1, 10):
+        x = 8 + rr * math.cos(math.radians(ang)); y = 13 + rr * math.sin(math.radians(ang))
+        c.set(int(round(x)), int(round(y)), MI[3]); c.set(int(round(x)) + 1, int(round(y)), MI[1])
+    x = 8 + 10 * math.cos(math.radians(ang)); y = 13 + 10 * math.sin(math.radians(ang))
+    c.rect(int(round(x)) - 1, int(round(y)) - 1, 3, 3, MB[4])
+    c.outline(M_INK)
+    return c
+
+
+# ---- the keepers in stone -------------------------------------------------
+STATUE_KINDS = {
+    # name: (coat flare, hood, hat, arm, extra, tall)
+    'orla':    dict(flare=7, hood=False, hat=None, arm='lamp_high', extra='crown', tall=1.0),
+    'edda':    dict(flare=3, hood=False, hat=None, arm='lamp', extra='shawl', tall=0.95),
+    'gale':    dict(flare=2, hood=False, hat='bicorne', arm='glass', extra='epaulette', tall=1.0),
+    'tobiah':  dict(flare=2, hood=False, hat='cap', arm='rope', extra='beard', tall=0.9),
+    'varrin':  dict(flare=3, hood=False, hat='ears', arm='staff', extra='tail', tall=1.05),
+    'liss':    dict(flare=5, hood=True, hat=None, arm='lamp', extra='scarf', tall=0.95),
+    'veil':    dict(flare=6, hood=True, hat=None, arm='book', extra=None, tall=1.0),
+    'mire':    dict(flare=5, hood=False, hat='shawl', arm='basket', extra=None, tall=0.9),
+    'ilse':    dict(flare=6, hood=False, hat='wimple', arm='staff', extra='cord', tall=1.0),
+    'hob':     dict(flare=2, hood=False, hat=None, arm='stick', extra='young', tall=0.92),
+    'k1':      dict(flare=4, hood=False, hat='brim', arm='lamp', extra=None, tall=0.95),
+    'k2':      dict(flare=3, hood=True, hat=None, arm='book', extra='beard', tall=0.9),
+    'k3':      dict(flare=5, hood=False, hat=None, arm='child', extra='shawl', tall=0.95),
+    'k4':      dict(flare=2, hood=False, hat='cap', arm='oar', extra=None, tall=1.0),
+}
+
+
+def statue_decal(kind='k1', big=False, empty=False, lamp=False):
+    """A keeper in stone on a plinth (3/4 view, lit from the upper left): each
+    kind its own silhouette (hood, hat, wolf ears, what they hold), a flame in
+    a cup carved in the plinth's face (FLM cycled). empty=True: the plinth only
+    (lamp=True: the small lamp left on Mira's plinth for the clear save)."""
+    k = STATUE_KINDS.get(kind, STATUE_KINDS['k1'])
+    W, Hh = (40, 84) if big else (28, 58)
+    pl_h = 14 if big else 12
+    cv = np.zeros((Hh, W), int)
+    xs, ys = _grid(Hh, W)
+    py = Hh - pl_h                                         # plinth top
+    # plinth: a lit top, the face, a name band, a dark foot
+    cv[py:Hh - 1, 1:W - 1] = ST[2]
+    cv[py:py + 2, 1:W - 1] = ST[4]
+    cv[py + 2, 1:W - 1] = ST[3]
+    cv[py:Hh - 1, 1:3] = ST[3]
+    cv[py:Hh - 1, W - 3:W - 1] = ST[1]
+    cv[Hh - 3:Hh - 1, 1:W - 1] = ST[0]
+    cv[py + pl_h - 6, 4:W - 4] = ST[0]                   # the name band
+    # the flame cup, carved in the plinth's face
+    fx = W // 2
+    fy = py + 4
+    cv[fy + 2:fy + 5, fx - 3:fx + 3] = BZ[1]
+    cv[fy + 2, fx - 3:fx + 3] = BZ[2]
+    cv[fy + 4, fx - 3:fx + 3] = BZ[0]
+    cv[fy + 1, fx - 2:fx + 2] = FLM[0]
+    cv[fy, fx - 1:fx + 1] = FLM[1]
+    cv[fy - 1, fx - 1] = FLM[2]
+    cv[fy + 1, fx - 1] = FLM[2]
     if not empty:
-        cx = W // 2
-        top = 2 if big else 1
-        hd = 4 if big else 3
-        # head
-        for y in range(top, top + hd * 2):
-            for x in range(cx - hd, cx + hd):
-                if (x - cx + 0.5) ** 2 + (y - top - hd + 0.5) ** 2 <= hd * hd:
-                    c.set(x, y, ST[2] if x < cx else ST[1])
-        if r.random() < 0.5:                           # hood or hair
-            for x in range(cx - hd - 1, cx + hd + 1):
-                c.set(x, top, ST[0]); c.set(x, top + 1, ST[0])
-        # coat: a long trapezoid
-        y0 = top + hd * 2
-        for y in range(y0, py):
-            t = (y - y0) / max(1, py - y0)
-            half = int((hd + 1) + t * (hd + 2))
-            for x in range(cx - half, cx + half):
-                c.set(x, y, ST[2] if x < cx - half + 2 else (ST[0] if x > cx + half - 3 else ST[1]))
-        # arm: a lamp held high, or a book held at the chest
-        if lamp or big or r.random() < 0.5:
-            for y in range(top - 1 if top else 0, y0 + 4):
-                c.set(cx + hd + 1, y, ST[2]); c.set(cx + hd + 2, y, ST[1])
-            c.rect(cx + hd, max(0, top - 2), 4, 4, BR[3])
-            c.set(cx + hd + 1, max(0, top - 1), GLINT)
-        else:
-            c.rect(cx - 3, y0 + 3, 6, 4, ST[0])
-            c.rect(cx - 2, y0 + 4, 4, 2, ST[2])
-    # the flame cup
-    fx = W // 2 - 2
-    c.rect(fx, Hh - 3, 5, 3, BR[1])
-    c.set(fx + 2, Hh - 4, BR[4]); c.set(fx + 1, Hh - 4, BR[3]); c.set(fx + 3, Hh - 4, BR[3])
-    c.set(fx + 2, Hh - 5, GLINT)
-    if lamp and empty:                                 # the clear save: a small lamp on Mira's plinth
-        c.rect(W // 2 - 3, py - 8, 6, 8, BR[2]); c.rect(W // 2 - 2, py - 7, 4, 4, GLINT)
-    c.outline(OUT)
-    return c
+        s = (1.75 if big else 1.32) * k['tall']
+        cx = W / 2 - 0.5
+        foot = py
+        head_r = 3.2 * s
+        head_cy = foot - 27 * s
+        if big:
+            head_cy = foot - 50 * k['tall']
+            head_r = 5.2
+        sh_y = head_cy + head_r + 1
+        mask = np.zeros((Hh, W), bool)
+        # coat: from shoulders to the foot, widening (flare)
+        t = np.clip((ys - sh_y) / max(1, foot - sh_y), 0, 1)
+        half = (4.0 * s + 0.6) + t * (k['flare'] * 0.55 * s + 1)
+        coat = (ys >= sh_y) & (ys < foot) & (np.abs(xs - cx) <= half)
+        mask |= coat
+        head = np.hypot(xs - cx, (ys - head_cy) * 1.05) <= head_r
+        mask |= head
+        neck = (np.abs(xs - cx) < 1.6 * s) & (ys >= head_cy) & (ys < sh_y + 1)
+        mask |= neck
+        hood = k['hood'] or k['hat'] in ('wimple', 'shawl')
+        if hood:
+            mask |= (np.hypot(xs - cx, (ys - head_cy + 0.5) * 1.0) <= head_r + 1.6) & (ys < sh_y + 3)
+        hat = k['hat']
+        if hat == 'bicorne':
+            mask |= (np.abs(xs - cx) <= head_r + 3.5) & (ys >= head_cy - head_r - 1.5) & \
+                    (ys < head_cy - head_r + 1.2 + np.abs(xs - cx) * 0.25)
+        elif hat == 'cap':
+            mask |= (np.abs(xs - cx - 0.8) <= head_r + 1.2) & (ys >= head_cy - head_r - 1) & (ys < head_cy - head_r + 1.6)
+        elif hat == 'brim':
+            mask |= (np.abs(xs - cx) <= head_r + 3) & (np.abs(ys - (head_cy - head_r + 0.8)) < 0.9)
+            mask |= (np.abs(xs - cx) <= head_r) & (ys >= head_cy - head_r - 2) & (ys < head_cy - head_r + 1)
+        elif hat == 'ears':                                  # wolf-folk
+            for sx in (-1, 1):
+                ex = cx + sx * head_r * 0.7
+                mask |= (np.abs(xs - ex) <= (ys - (head_cy - head_r - 4)) * 0.55) & \
+                        (ys >= head_cy - head_r - 4) & (ys < head_cy - head_r + 1)
+            mask |= (np.hypot(xs - cx, ys - head_cy) <= head_r) | \
+                    ((np.abs(xs - cx + head_r * 0.6) < 2) & (np.abs(ys - head_cy - 1) < 1.5))   # muzzle
+        elif hat == 'wimple':
+            mask |= (np.abs(xs - cx) <= head_r + 2) & (ys >= head_cy - 1) & (ys < sh_y + 4)
+        if k['extra'] == 'crown':
+            for kx in (-2, 0, 2):
+                mask |= (np.abs(xs - cx - kx) < 0.9) & (ys >= head_cy - head_r - 3) & (ys < head_cy - head_r)
+        if k['extra'] == 'tail':
+            mask |= (np.hypot(xs - (cx - half - 1.5), ys - (foot - 5)) <= 2.2)
+        # arms and what they hold
+        arm = k['arm']
+        ax = cx + 4.2 * s
+        held = np.zeros_like(mask)
+        if arm in ('lamp_high', 'lamp'):
+            top = head_cy - (head_r + 6 if arm == 'lamp_high' else -4)
+            mask |= (np.abs(xs - ax - 0.5) < 1.3) & (ys >= top) & (ys < sh_y + 8)
+            held |= (np.abs(xs - ax - 0.5) <= 2.6) & (ys >= top - 6) & (ys < top)
+        elif arm == 'staff' or arm == 'stick' or arm == 'oar':
+            x0 = cx - half.min() - 1.5 if arm == 'staff' else ax + 1
+            top = head_cy - head_r - (5 if arm != 'stick' else -8)
+            held |= (np.abs(xs - x0) < 0.9) & (ys >= top) & (ys < foot)
+            if arm == 'oar':
+                held |= (np.abs(xs - x0) < 2.2) & (ys >= top) & (ys < top + 7)
+        elif arm == 'book':
+            held |= (np.abs(xs - cx) < 3.2 * s) & (np.abs(ys - (sh_y + 7 * s)) < 2.2 * s)
+        elif arm == 'basket':
+            held |= (np.abs(xs - (cx + half.max() * 0.2 + 3)) < 3.4) & (np.abs(ys - (sh_y + 12 * s)) < 2.6)
+        elif arm == 'child':
+            held |= np.hypot(xs - (cx - 5 * s), (ys - (sh_y + 10 * s)) * 0.8) <= 3.3 * s
+            held |= np.hypot(xs - (cx - 5 * s), ys - (sh_y + 4.5 * s)) <= 1.9 * s
+        elif arm == 'glass':                                  # a telescope under the arm
+            held |= (np.abs((ys - (sh_y + 6)) - (xs - cx) * 0.35) < 1.2) & (np.abs(xs - cx - 2) < 7)
+        elif arm == 'rope':
+            held |= (np.hypot(xs - (cx + 4 * s), ys - (sh_y + 12 * s)) <= 3.4) & \
+                    (np.hypot(xs - (cx + 4 * s), ys - (sh_y + 12 * s)) > 1.6)
+        mask |= held
+        # shade the figure: lit upper left, a core shadow down the right, a darker hem
+        lit = np.clip(0.7 - 0.55 * (xs - cx) / max(3, half.max()) - 0.25 * (ys - head_cy) / max(10, foot - head_cy), 0, 1)
+        tone = np.where(lit > 0.72, 5, np.where(lit > 0.52, 4, np.where(lit > 0.32, 3, 2)))
+        if k['extra'] == 'young':
+            tone = np.minimum(tone + 1, 5)                     # newer stone: Hob's is young
+        fig = np.array(ST)[tone]
+        cv[mask] = fig[mask]
+        # folds in the coat: vertical grooves on the shadow side
+        groove = coat & ~held & ((np.round(xs - cx).astype(int) % 3) == 1) & (xs > cx) & (ys > sh_y + 4)
+        cv[groove] = np.array(ST)[np.maximum(tone - 1, 0)][groove]
+        cv[held] = np.where(lit[held] > 0.45, BZ[2], BZ[1])
+        if arm in ('lamp_high', 'lamp') and held.any():
+            lamp_m = held & (np.abs(ys - (ys[held].min() + 3)) < 1.6) & (np.abs(xs - ax - 0.5) < 1.6)
+            cv[lamp_m] = FLM[1]
+        # edge: the darkest stone on the silhouette (style 3: own darkest step, not ink)
+        e = mask & ~(np.roll(mask, 1, 0) & np.roll(mask, -1, 0) & np.roll(mask, 1, 1) & np.roll(mask, -1, 1))
+        cv[e & ((xs > cx) | (ys > foot - 3))] = S_OUT
+        cv[e & (xs <= cx) & (ys <= foot - 3)] = np.array(ST)[np.minimum(tone + 1, 5)][e & (xs <= cx) & (ys <= foot - 3)]
+    elif lamp:
+        cv[py - 9:py, W // 2 - 3:W // 2 + 3] = BZ[1]
+        cv[py - 8:py - 3, W // 2 - 2:W // 2 + 2] = FLM[1]
+        cv[py - 7, W // 2 - 1] = FLM[2]
+    # plinth outline
+    cv[py:Hh, 0] = S_OUT; cv[py:Hh, W - 1] = S_OUT; cv[Hh - 1, :] = S_OUT
+    return _np_canvas(cv)
+
+
+def statue_shadow(col, F, x0, y0, w, h):
+    """The statue's cast shadow on the floor, down-right of the plinth."""
+    pass
 
 
 def well_decal(lit=True):
-    """A light well seen from above: a brass collar round a shaft of dark, a chain."""
+    """A light well seen from above: a brass collar round a shaft going down,
+    the counterweight chain; lit = conduit light rising out of it (pulsing),
+    dark = nothing at all, the collar only."""
     w = h = 32
-    ys, xs = np.mgrid[0:h, 0:w].astype(float) + 0.5
+    xs, ys = _grid(h, w)
     d = np.hypot(xs - 16, (ys - 16) * 1.15)
     out = np.zeros((h, w), int)
-    out[d <= 15] = BR[1]
-    out[d <= 13] = BR[3]
-    out[(d <= 13) & (ys < 14)] = BR[4]
-    out[d <= 11] = OUT
+    out[d <= 15] = MB[1]
+    out[(d <= 14) & (xs + ys < 30)] = MB[3]
+    out[(d <= 14) & (xs + ys >= 30)] = MB[2]
+    out[(d <= 13.2) & (d > 12.2)] = MB[4]
+    out[d <= 12] = M_INK
     if lit:
-        out[d <= 7] = GLOW[0]
-        out[d <= 3.5] = GLOW[1]
+        out[d <= 11] = MI[0]
+        out[d <= 8.5] = PULSE[0]
+        out[d <= 6] = PULSE[1]
+        out[d <= 3.5] = PULSE[2]
     else:
-        out[d <= 9] = SH
-    out[(np.abs(xs - 16) < 1.1) & (d <= 11)] = ST[2]
-    out[(d > 14.4) & (d <= 15)] = OUT
+        out[(d <= 11.5) & (ys < 12)] = MI[0]                # just the inner lip, then nothing
+    out[(np.abs(xs - 16) < 1.1) & (d <= 12)] = MI[3] if lit else MI[1]
+    out[(d > 14.4) & (d <= 15)] = M_INK
     return _np_canvas(out)
 
 
@@ -411,118 +960,241 @@ def dial_decal(r=40, lift_open=False):
     """The wells' great dial in the floor: rings of Clockwright figures (tick
     marks) round the lift's square cage; the cage drops when the lift rises."""
     w = h = 2 * r
-    ys, xs = np.mgrid[0:h, 0:w].astype(float) + 0.5
+    xs, ys = _grid(h, w)
     d = np.hypot(xs - r, ys - r)
     a = np.arctan2(ys - r, xs - r)
+    lit = np.clip(0.55 - 0.5 * (xs - r) / r - 0.45 * (ys - r) / r, 0, 1)
     out = np.zeros((h, w), int)
-    out[d <= r - 1] = BR[1]
-    out[d <= r - 4] = BR[2]
+    out[d <= r - 1] = MB[1]
+    out[d <= r - 4] = np.where(lit[d <= r - 4] > 0.5, MB[2], MB[1])
     for ring, nmarks in ((r - 7, 48), (r - 14, 24)):
         band = (d <= ring) & (d > ring - 4)
-        out[band] = BR[1]
+        out[band] = MI[1]
         mk = band & ((np.floor((a + math.pi) / (2 * math.pi) * nmarks * 2) % 2) == 0)
-        out[mk] = BR[4]
-    out[(d > r - 1.5) & (d <= r)] = OUT
+        out[mk] = MB[4]
+    for k in range(4):                                       # the four quarter marks: the four wells
+        t = k * math.pi / 2
+        m = (np.abs(-(xs - r) * math.sin(t) + (ys - r) * math.cos(t)) < 2.5) & \
+            ((xs - r) * math.cos(t) + (ys - r) * math.sin(t) > r - 18) & (d < r - 3)
+        out[m] = MB[5]
+    out[(d > r - 1.5) & (d <= r)] = M_INK
     sq = (np.abs(xs - r) <= 14) & (np.abs(ys - r) <= 14)
-    out[sq] = SH if not lift_open else OUT
+    out[sq] = MI[0] if not lift_open else M_INK
     bars = sq & ((np.abs(xs - r) > 12) | (np.abs(ys - r) > 12) | ((xs.astype(int) % 5) == 0))
     if not lift_open:
-        out[bars] = BR[3]
-        out[sq & (np.abs(xs - r) <= 4) & (np.abs(ys - r) <= 4)] = BR[4]
+        out[bars] = MB[2]
+        out[sq & (np.abs(ys - r) > 12) & (ys < r)] = MB[4]
+        out[sq & (np.abs(xs - r) <= 4) & (np.abs(ys - r) <= 4)] = MB[4]
     else:
-        out[sq & ((np.abs(xs - r) > 12) | (np.abs(ys - r) > 12))] = BR[0]
-        out[sq & (np.abs(xs - r) <= 10) & (np.abs(ys - r) <= 10)] = GLOW[0]
+        out[sq & ((np.abs(xs - r) > 12) | (np.abs(ys - r) > 12))] = MB[0]
+        out[sq & (np.abs(xs - r) <= 10) & (np.abs(ys - r) <= 10)] = PULSE[1]
+        out[sq & (np.abs(xs - r) <= 5) & (np.abs(ys - r) <= 5)] = PULSE[2]
     return _np_canvas(out)
 
 
 def lift_decal(down=False):
     """The crown's lift cage, seen from above: a brass box of bars over a shaft."""
     out = np.zeros((32, 32), int)
-    out[:, :] = BR[1]
-    out[3:29, 3:29] = OUT if down else SH
+    out[:, :] = MB[1]
+    out[3:29, 3:29] = M_INK if down else MI[0]
     for x in range(3, 29, 5):
-        out[3:29, x] = BR[3]
-    out[0, :] = OUT; out[-1, :] = OUT; out[:, 0] = OUT; out[:, -1] = OUT
-    out[1, 1:31] = BR[4]
+        out[3:29, x] = MB[2]
+    out[0, :] = M_INK; out[-1, :] = M_INK; out[:, 0] = M_INK; out[:, -1] = M_INK
+    out[1, 1:31] = MB[4]
+    out[2:31, 1] = MB[3]
     return _np_canvas(out)
 
 
 def chair_decal():
-    """The keeper's chair at the heart: a plain wooden chair worn pale on the arms,
-    drawn in the ground palette's brass and stone so it sits on the gold face."""
-    c = Canvas(20, 24)
-    c.rect(4, 2, 12, 10, BR[1]); c.rect(5, 3, 10, 8, BR[2])          # back
-    for x in (6, 9, 12):
-        c.rect(x, 3, 1, 8, BR[0])
-    c.rect(3, 11, 14, 5, BR[3]); c.rect(3, 11, 14, 1, BR[4])         # seat
-    c.rect(2, 9, 2, 7, ST[2]); c.rect(16, 9, 2, 7, ST[2])           # the arms, worn pale
-    for x in (3, 15):
-        c.rect(x, 16, 2, 7, BR[0])
-    c.outline(OUT)
+    """The keeper's chair at the heart: a plain high-backed wooden chair worn
+    pale on the arms (stone palette's bronze and greys)."""
+    c = Canvas(22, 28)
+    c.rect(5, 1, 12, 13, BZ[0]); c.rect(6, 2, 10, 11, BZ[1])
+    for x in (8, 11, 14):
+        c.rect(x, 3, 1, 10, BZ[0])
+    c.rect(6, 2, 10, 1, BZ[2])
+    c.rect(3, 13, 16, 6, BZ[1]); c.rect(3, 13, 16, 1, BZ[2])
+    c.rect(2, 10, 3, 8, ST[4]); c.rect(17, 10, 3, 8, ST[3])
+    c.rect(2, 10, 3, 1, ST[5])
+    for x in (4, 16):
+        c.rect(x, 19, 2, 8, BZ[0])
+    c.outline(S_OUT)
     return c
 
 
 def lampstand_decal(lit=False):
-    """An iron lamp stand at a quarter of the face, its lamp dark or lit."""
-    c = Canvas(12, 26)
-    c.rect(5, 8, 2, 16, ST[0]); c.rect(2, 23, 8, 3, ST[0])
-    c.rect(3, 2, 6, 7, BR[2])
-    c.rect(4, 3, 4, 5, GLINT if lit else SH)
-    c.rect(4, 1, 4, 1, BR[3])
-    c.outline(OUT)
+    """An iron lamp stand at a quarter of the face: a tall post, a glass lamp,
+    dark or lit (its flame cycles)."""
+    c = Canvas(14, 34)
+    c.rect(6, 10, 2, 21, LIRON[1]); c.rect(6, 10, 1, 21, LIRON[0])
+    c.rect(3, 30, 8, 3, LIRON[0]); c.rect(3, 30, 8, 1, LIRON[1])
+    c.rect(3, 2, 8, 9, LBR[1])
+    c.rect(4, 3, 6, 7, LFL[1] if lit else LIRON[0])
+    if lit:
+        c.rect(5, 4, 4, 5, LFL[2]); c.set(6, 6, LFL[0])
+    c.rect(3, 1, 8, 1, LBR[3]); c.rect(5, 0, 4, 1, LBR[2])
+    c.outline(L_OUT)
     return c
 
 
+ROMAN = {
+    'XII': ['X..X.XXX.XXX', '.XX...X...X.', '.XX...X...X.', 'X..X.XXX.XXX'],
+    'III': ['XXX.XXX.XXX', '.X...X...X.', '.X...X...X.', 'XXX.XXX.XXX'],
+    'VI': ['X...X.XXX', 'X...X..X.', '.X.X...X.', '..X...XXX'],
+    'IX': ['XXX.X..X', '.X...XX.', '.X...XX.', 'XXX.X..X'],
+}
+
+
 def face_decal(r=128):
-    """The clock face the Warden fights on: gold and black, a ring of hour marks
-    (bars, not numerals, so the four quadrants mirror and share tiles), the minute
-    ticks, a rim of brass. Symmetric about both axes."""
+    """The clock face the Warden fights on: a brass bezel, a black ground with
+    a gold chapter ring, Roman numerals at XII, III, VI and IX, bar marks at
+    the other hours, minute ticks, the two hands stopped at a quarter to
+    twelve, the centre boss the chair stands on. Mostly symmetric so the
+    quarters share tiles."""
     w = h = 2 * r
-    ys, xs = np.mgrid[0:h, 0:w].astype(float) + 0.5
-    dx, dy = np.abs(xs - r), np.abs(ys - r)
+    xs, ys = _grid(h, w)
+    dx, dy = xs - r, ys - r
+    adx, ady = np.abs(dx), np.abs(dy)
     d = np.hypot(dx, dy)
-    a = np.arctan2(dy, dx)                               # 0..pi/2 in the quadrant: mirrored
+    a = np.arctan2(ady, adx)
     out = np.zeros((h, w), int)
-    out[d <= r - 1] = BR[1]
-    out[d <= r - 5] = SH
-    out[d <= r - 22] = BR[0]
-    inner_ring = (d <= r - 40) & (d > r - 44)
-    out[inner_ring] = BR[2]
-    out[d <= r - 44] = SH
-    # hour bars: at 0, 30, 60, 90 degrees in the quadrant
-    for deg in (0, 30, 60, 90):
+    lit = np.clip(0.55 - 0.5 * dx / r - 0.45 * dy / r, 0, 1)
+    out[d <= r - 1] = np.where(lit[d <= r - 1] > 0.5, GOLD[1], GOLD[0])     # the bezel
+    out[(d <= r - 1) & (d > r - 3)] = RUN[0]
+    out[d <= r - 6] = FACE[0]
+    ring = (d <= r - 8) & (d > r - 22)
+    out[ring] = FACE[1]
+    out[(d <= r - 9) & (d > r - 10)] = GOLD[0]
+    out[(d <= r - 21) & (d > r - 22)] = GOLD[0]
+    # minute ticks in the chapter ring
+    tk = ring & (d > r - 13) & (d < r - 10) & ((np.floor(a / (math.pi / 2) * 15 + 0.5) % 1) == 0) & \
+        (np.abs((a / (math.pi / 2) * 15) - np.round(a / (math.pi / 2) * 15)) < 0.12 * 15 / np.maximum(d, 1) * 3)
+    out[tk] = GOLD[1]
+    # hour bars at 30 and 60 degrees in each quadrant
+    for deg in (30, 60):
         t = math.radians(deg)
+        along = adx * math.cos(t) + ady * math.sin(t)
+        across = np.abs(-adx * math.sin(t) + ady * math.cos(t))
+        bar = (along > r - 20) & (along < r - 13) & (across < 2.6)
+        out[bar] = GOLD[1]
+        out[bar & (across > 1.6)] = GOLD[0]
+    # inner field: a faint engine-turned pattern of rings
+    inner = d <= r - 24
+    out[inner] = np.where(((d[inner].astype(int) // 6) % 2) == 0, FACE[0], FACE[2])
+    out[(d <= r - 44) & (d > r - 46)] = GOLD[0]
+    # numerals (not mirrored)
+    def stamp(word, cx, cy, sc=2):
+        rows = ROMAN[word]
+        ww, hh = len(rows[0]) * sc, len(rows) * sc
+        x0, y0 = int(cx - ww / 2), int(cy - hh / 2)
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch == 'X':
+                    out[y0 + j * sc:y0 + (j + 1) * sc, x0 + i * sc:x0 + (i + 1) * sc] = GOLD[1]
+                    out[y0 + (j + 1) * sc - 1, x0 + i * sc:x0 + (i + 1) * sc] = GOLD[0]
+    stamp('XII', r, 15 + 2); stamp('VI', r, h - 17); stamp('IX', 17, r); stamp('III', w - 17, r)
+    # hands: hour hand to XII-ish, minute hand to IX (a quarter to twelve)
+    def hand(ang_deg, length, width, col, colk):
+        t = math.radians(ang_deg)
         along = dx * math.cos(t) + dy * math.sin(t)
         across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
-        bar = (along > r - 20) & (along < r - 7) & (across < (5 if deg % 90 == 0 else 3))
-        out[bar] = BR[4]
-        out[bar & (across > (3.5 if deg % 90 == 0 else 2))] = BR[2]
-    ticks = (d > r - 12) & (d < r - 6) & ((np.floor(a / (math.pi / 2) * 15) % 1) == 0) & \
-        ((np.floor(a / (math.pi / 2) * 30) % 2) == 0)
-    out[ticks & (out == SH)] = BR[3]
-    out[(d > r - 1.6) & (d <= r)] = OUT
-    # the centre boss (the chair stands on it)
-    out[d <= 20] = BR[2]
-    out[d <= 16] = BR[3]
-    out[(d <= 16) & (d > 14)] = BR[1]
+        wid = width * np.clip(1 - along / length, 0.25, 1)
+        m = (along > -10) & (along < length) & (across < wid)
+        out[m] = col
+        out[m & (across > wid - 1)] = colk
+    hand(-100, r - 50, 5, GOLD[1], GOLD[0])
+    hand(180, r - 28, 3.5, GOLD[1], GOLD[0])
+    # the centre boss
+    out[d <= 22] = GOLD[0]
+    out[(d <= 20) & (lit > 0.5)] = GOLD[1]
+    out[d <= 14] = FACE[3]
+    out[(d > r - 1.6) & (d <= r)] = CL_OUT
     return _np_canvas(out)
 
 
 def spindle_decal():
     """The Regulator at rest (field): a brass spindle with two balls hanging slack."""
     c = Canvas(40, 48)
-    c.rect(18, 0, 4, 40, BR[2]); c.rect(19, 0, 1, 40, BR[4])
-    c.rect(12, 38, 16, 8, BR[1]); c.rect(12, 38, 16, 2, BR[3])
+    c.rect(18, 0, 4, 40, MB[2]); c.rect(18, 0, 1, 40, MB[4]); c.rect(21, 0, 1, 40, MB[1])
+    c.rect(12, 38, 16, 8, MB[1]); c.rect(12, 38, 16, 2, MB[3])
     for side in (-1, 1):
         for k in range(14):
-            c.set(20 + side * (2 + k // 2), 10 + k, ST[1])
+            c.set(20 + side * (2 + k // 2), 10 + k, MI[3])
         bx = 20 + side * 10
         for y in range(22, 32):
             for x in range(bx - 5, bx + 5):
-                if (x - bx + 0.5) ** 2 + (y - 27 + 0.5) ** 2 <= 22:
-                    c.set(x, y, BR[3] if x < bx else BR[2])
-    c.outline(OUT)
+                dd = (x - bx + 0.5) ** 2 + (y - 27 + 0.5) ** 2
+                if dd <= 22:
+                    c.set(x, y, MB[4] if (x < bx and y < 27) else (MB[2] if x < bx + 2 else MB[1]))
+    c.outline(M_INK)
     return c
+
+
+# ---------------------------------------------------------------------------
+# post-paint: the real floors, the pit's machinery, shadows of the big things
+def _post(spec, r):
+    col, walk, cls = r['col'], r['walk'], r['cls']
+    H_, W_ = col.shape
+    floor0 = r['floor0']
+    F = cls == 1
+    xs, ys = _grid(H_, W_)
+    # 1. the floor: replace the base texture by riveted plates, keeping each
+    #    pixel's light (floor shadow = DARK, light pools = LIGHT)
+    big = plate_floor(H_, W_, spec.get('seed', 1) + 5, wear_pts=spec.get('wear', ()),
+                      quiet=None)
+    for z in spec.get('treads', ()):
+        m = TF.shape_mask(z, xs, ys)
+        tt = TF.tiled(tread_tex(0), H_, W_)
+        big[m] = tt[m]
+    DK, LT = TF.DARK, TF.LIGHT
+    m0 = F & (col == floor0)
+    m1 = F & (col == DK[floor0]) & ~m0
+    m2 = F & (col == LT[floor0]) & ~m0
+    col[m0] = big[m0]
+    col[m1] = DK[big[m1]]
+    col[m2] = LT[big[m2]]
+    if spec.get('runner'):
+        x0, y0, x1, y1 = spec['runner']
+        runner_paint(col, F & (m0 | m1 | m2), xs, ys, x0, x1, y0, y1)
+    # 2. the pit: machinery below in every mass cell (or plain ink)
+    mass = cls == 0
+    if spec.get('mass') == 'pit_deep':
+        pm = pit_mass(H_, W_, spec.get('seed', 1) + 11)
+        mass = mass & (col == OUT)                 # not the drop faces under the ledges
+        col[mass] = pm[mass]
+        # depth: the machinery fades toward the ink a little way from any edge
+        near = np.zeros_like(mass)
+        solid = ~mass
+        for k in range(1, 9):
+            near |= mass & (np.roll(solid, k, 0) | np.roll(solid, k, 1) | np.roll(solid, -k, 1))
+        fade = mass & near & (_bay(H_, W_) < 0.7)
+        col[fade] = M_INK
+    # 3. decals drawn after the floor so they keep their own colours
+    for (x0, y0, cv) in spec.get('post_decals', ()):
+        a = np.array(cv.px, dtype=np.int32)
+        hh, ww = a.shape
+        sub = col[y0:y0 + hh, x0:x0 + ww]
+        m = (a % 16) != 0
+        sub[m[:sub.shape[0], :sub.shape[1]]] = a[:sub.shape[0], :sub.shape[1]][m[:sub.shape[0], :sub.shape[1]]]
+    for (x0, y0, w, h, strength) in spec.get('cast', ()):
+        # a cast shadow (down-right), only on floor and pit
+        sh = (xs >= x0 + 3) & (xs < x0 + w + 3) & (ys >= y0 + 3) & (ys < y0 + h + 3)
+        sh &= (_bay(H_, W_) < strength)
+        sh &= (F | mass)
+        col[sh & F] = DK[col[sh & F]]
+        col[sh & mass] = M_INK
+    r['plain'][:] = False
+    return r
+
+
+def _paint_room_clock(orig):
+    def pr(spec):
+        sp = {k: v for k, v in spec.items() if k not in ('post_decals', 'cast', 'wear', 'treads', 'runner')}
+        if sp.get('mass') == 'pit_deep':
+            sp['mass'] = 'pit'
+        r = orig(sp)
+        return _post(spec, r)
+    return pr
 
 
 # ---------------------------------------------------------------------------
@@ -533,8 +1205,8 @@ def rooms():
     gates = {'T1': 10, 'K1': 17, 'T2': 24}
     partitions = []
     for nm, gx in gates.items():
-        partitions += [(C(gx), C(13), partition_decal(C(13) - C(13) + C(3))),          # rows 13-15 above the door
-                       (C(gx), C(18), partition_decal(C(6)))]                          # rows 18-23 below it
+        partitions += [(C(gx), C(13), partition_decal(C(3))),          # rows 13-15 above the door
+                       (C(gx), C(18), partition_decal(C(6)))]          # rows 18-23 below it
     blocks = []
     for gx in gates.values():
         blocks += [(C(gx), C(13), C(gx + 1), C(16)), (C(gx), C(18), C(gx + 1), C(24))]
@@ -555,16 +1227,20 @@ def rooms():
     tick_dec, tick_blk = door_decals('tick')
     tock_dec, tock_blk = door_decals('tock')
     door_cells = [(gx, y) for gx in gates.values() for y in (16, 17)] + [(13, 12), (14, 12)]
+    winders = [(5, 14), (15, 19), (22, 14)]
     R['clock_escapement'] = dict(
         w=36, h=26, seed=811, kind='plate', wall='machine', mass='pit', void_mass='pit',
         floor=[('rect', C(1), C(13), C(32), C(24)), ('rect', C(12), C(9), C(16), C(13)),
                ('rect', C(32), C(16), C(36), C(18)), ('rect', C(2), C(10), C(5), C(13))],
-        features=[(C(2), 'arch', C(13)), (C(6), 'gearwall'), (C(19), 'gearwall'), (C(27), 'gearwall'),
-                  (C(8), 'conduit'), (C(21), 'conduit'), (C(30), 'conduit'), (C(12) + 8, 'conduit', C(9))],
-        decals=partitions + tick_dec + [(C(5), C(14) - 4, winder_decal()), (C(15), C(19) - 4, winder_decal()),
-                                        (C(22), C(14) - 4, winder_decal())],
+        wall_zones=[(('rect', C(10), 0, C(26), C(13)), 'works')],
+        features=[(C(2), 'arch', C(13)), (C(6), 'gearwall'), (C(27), 'gearwall'),
+                  (C(8), 'conduit'), (C(30), 'conduit'), (C(12) + 8, 'conduit', C(9)), (C(32) + 4, 'dialwall')],
+        decals=partitions + tick_dec + [(C(x) - 4, C(y) - 12, winder_decal()) for (x, y) in winders],
         block=blocks + tick_blk + [(C(5), C(14), C(6), C(15)), (C(15), C(19), C(16), C(20)), (C(22), C(14), C(23), C(15))],
         inlays=[('glow', C(3), C(15), 30, 14)],
+        wear=[(C(x) + 8, C(y) + 12, 20) for (x, y) in winders] + [(C(gx) + 8, C(17), 18) for gx in gates.values()]
+             + [(C(3), C(14), 22), (C(34), C(17), 18)],
+        treads=[('rect', C(32), C(16), C(36), C(18))],
         alts=[('tock', dict(decals=tock_dec, block=tock_blk), door_cells, 'set'),
               ('tick', dict(decals=tick_dec, block=tick_blk), door_cells, 'set')],
     )
@@ -585,15 +1261,15 @@ def rooms():
         dec, blk, _ = gear_state(g, base_par[g])
         decals.append(dec)
         block += blk
-    winders = [(4, 18)]                                  # one winder, at the entrance (review r1)
-    for (x, y) in winders:
-        decals.append((C(x), C(y) - 4, winder_decal()))
+    gw = [(4, 18)]                                       # one winder, at the entrance (review r1)
+    for (x, y) in gw:
+        decals.append((C(x) - 4, C(y) - 12, winder_decal()))
         block.append((C(x), C(y), C(x + 1), C(y + 1)))
     pawls = {'pa': (13, 18), 'pb': (22, 18)}
     for nm, (x, y) in pawls.items():
         decals.append((C(x), C(y) - 4, pawl_decal(False)))
         block.append((C(x), C(y), C(x + 1), C(y + 1)))
-    decals.append((C(2), C(18) - 8, TT.lever_decal(5, False)))          # the reset lever
+    decals.append((C(2), C(18) - 8, lever_decal(False)))          # the reset lever
     block.append((C(2), C(18), C(3), C(19)))
     alts = []
     for g in G:
@@ -606,7 +1282,7 @@ def rooms():
             alts.append((f'{nm}_{"down" if down else "up"}', dict(decals=[(C(x), C(y) - 4, pawl_decal(down))]),
                          [(x, y - 1), (x, y)], 'set'))
     R['clock_gears'] = dict(
-        w=37, h=34, seed=821, kind='plate', wall='machine', mass='pit', void_mass='pit', drop=(24, 'machine'),
+        w=37, h=34, seed=821, kind='plate', wall='machine', mass='pit_deep', void_mass='pit_deep', drop=(24, 'works'),
         face_in=[('rect', C(25), C(11), C(30), C(13.5))],
         floor=[('rect', C(0), C(17), C(7), C(22)), ('rect', C(12), C(17), C(16), C(22)),
                ('rect', C(21), C(17), C(25), C(22)), ('rect', C(30), C(17), C(37), C(22)),
@@ -617,11 +1293,16 @@ def rooms():
               + [('ell', C(G[g] + 0.5), C(19.5), C(2.5), C(2.5)) for g in G],
         features=[(C(26) + 8, 'arch', C(13))],
         decals=decals, block=block,
+        treads=[('rect', C(3), C(22), C(11), C(25)), ('rect', C(22), C(22), C(29), C(25)),
+                ('rect', C(8), C(13), C(11), C(17)), ('rect', C(26), C(13), C(29), C(17))],
+        wear=[(C(4) + 8, C(18) + 12, 18), (C(1), C(19), 20), (C(36), C(19), 20)],
         alts=alts,
     )
     # ==== the pendulum shaft: three ledges joined by ramps, alcoves in the wall, the Regulator's floor ====
+    alc = [(C(8), C(7), C(10), C(9)), (C(15), C(7), C(17), C(9)), (C(9), C(16), C(11), C(18)),
+           (C(14), C(25), C(16), C(27)), (C(3), C(6), C(5), C(9))]
     R['clock_pendulum'] = dict(
-        w=26, h=40, seed=831, kind='plate', wall='machine', mass='pit', void_mass='pit', drop=(20, 'machine'),
+        w=26, h=40, seed=831, kind='plate', wall='pipes', mass='pit_deep', void_mass='pit_deep', drop=(28, 'works'),
         floor=[('rect', C(3), C(9), C(23), C(13)), ('rect', C(19), C(13), C(23), C(18)),
                ('rect', C(3), C(18), C(23), C(22)), ('rect', C(3), C(22), C(7), C(27)),
                ('rect', C(3), C(27), C(23), C(31)), ('rect', C(19), C(31), C(23), C(34)),
@@ -633,7 +1314,11 @@ def rooms():
         features=[(C(12), 'conduit'), (C(20), 'conduit'), (C(3) + 4, 'arch', C(6))],
         decals=[(C(14) - 4, C(34) - 20, spindle_decal())],
         block=[(C(14) - 4 + 12, C(34) + 12, C(14) - 4 + 28, C(34) + 28)],
-        inlays=[('glow', C(14), C(36), 40, 20)],
+        inlays=[('glow', C(14), C(36), 40, 20)] + [('glow', (a[0] + a[2]) // 2, (a[1] + a[3]) // 2 + 4, 18, 10)
+                                                   for a in alc],
+        treads=[('rect', C(19), C(13), C(23), C(18)), ('rect', C(3), C(22), C(7), C(27)),
+                ('rect', C(19), C(31), C(23), C(34))] + [('rect',) + a for a in alc],
+        wear=[(C(4), C(8), 14), (C(22), C(34), 16)],
     )
     # ==== the Hall of Keepers: two rows of statues, THE FIRST at the west, the empty plinth at the east,
     # the great door (shut until the plinth) at the east end ====
@@ -641,26 +1326,30 @@ def rooms():
     sblock = []
     top_row = [(x, 12) for x in range(8, 33, 4)]
     bot_row = [(x, 19) for x in range(8, 33, 4)]
-    for i, (x, y) in enumerate(top_row + bot_row):
-        empty = (x, y) == (32, 19)
-        cv = statue_decal(900 + i, empty=empty)
-        statues.append((C(x) - 4, C(y) + 16 - cv.h, cv))
+    top_k = ['edda', 'gale', 'tobiah', 'varrin', 'liss', 'veil', 'mire']
+    bot_k = ['k1', 'ilse', 'k2', 'k3', 'hob', 'k4', None]
+    for (x, y), kind in zip(top_row + bot_row, top_k + bot_k):
+        empty = kind is None
+        cv = statue_decal(kind or 'k1', empty=empty)
+        statues.append((C(x) - 6, C(y) + 16 - cv.h, cv))
         sblock.append((C(x) - 2, C(y) - 8, C(x) + 18, C(y) + 14))
-    big = statue_decal(899, big=True, lamp=True)
-    statues.append((C(4) - 8, C(16) + 4 - big.h, big))
+    big = statue_decal('orla', big=True)
+    statues.append((C(4) - 12, C(16) + 4 - big.h, big))
     sblock.append((C(4) - 6, C(16) - 24, C(4) + 22, C(16) + 2))
     door_shut = [(C(37), C(14), shutter_decal(16, 32, open_=False))]
     door_open = [(C(37), C(14), shutter_decal(16, 32, open_=True))]
     R['clock_keepers'] = dict(
-        w=40, h=26, seed=841, kind='plate', wall='machine', mass='pit', void_mass='pit',
+        w=40, h=26, seed=841, kind='plate', wall='pipes', mass='pit', void_mass='pit',
         floor=[('rect', C(1), C(10), C(38), C(23)), ('rect', C(0), C(14), C(1), C(16)),
                ('rect', C(38), C(14), C(40), C(16))],
         features=[(C(x) - 4, 'conduit') for x in range(6, 36, 4)],
         decals=statues + door_shut,
         block=sblock + [(C(37), C(14), C(38), C(16))],
-        inlays=[('glow', C(4), C(15), 40, 24)] + [('glow', C(x) + 8, C(y) + 12, 20, 10) for (x, y) in top_row + bot_row],
+        inlays=[('glow', C(4), C(15), 44, 26)] + [('glow', C(x) + 8, C(y) + 14, 22, 10) for (x, y) in top_row + bot_row],
+        runner=(C(1), C(14) + 2, C(37), C(16) - 2),
+        cast=[(C(x) - 4, C(y) + 16 - 50, 26, 50, 0.45) for (x, y) in top_row + bot_row[:-1]],
         alts=[('open', dict(decals=door_open, block=sblock), [(37, 14), (37, 15)], 'set'),
-              ('clear', dict(decals=[(C(32) - 4, C(19) + 16 - 40, statue_decal(913, empty=True, lamp=True))]),
+              ('clear', dict(decals=[(C(32) - 6, C(19) + 16 - 58, statue_decal(empty=True, lamp=True))]),
                [(32, 17), (32, 18), (32, 19), (33, 17), (33, 18), (33, 19)], 'set')],
     )
     # ==== the light wells: a round chamber round the dial, four corridors to the four wells ====
@@ -668,7 +1357,7 @@ def rooms():
     wdec = [(C(x) - 8, C(y) - 8, well_decal(lit=(k != 'w'))) for k, (x, y) in wells.items()]
     wblk = [(C(x) - 6, C(y) - 6, C(x) + 22, C(y) + 20) for (x, y) in wells.values()]
     R['clock_wells'] = dict(
-        w=32, h=34, seed=851, kind='plate', wall='machine', mass='pit', void_mass='pit', drop=(16, 'machine'),
+        w=32, h=34, seed=851, kind='plate', wall='pipes', mass='pit', void_mass='pit', drop=(16, 'machine'),
         floor=[('ell', C(16), C(20), C(6.5), C(6.5)),
                ('rect', C(14), C(9), C(18), C(14)), ('rect', C(14), C(26), C(18), C(31)),
                ('rect', C(3), C(18), C(10), C(22)), ('rect', C(22), C(18), C(29), C(22)),
@@ -676,36 +1365,44 @@ def rooms():
         features=[(C(14) + 4, 'conduit', C(9)), (C(13), 'gearwall', C(14))],
         decals=wdec + [(C(16) - 40, C(20) - 40, dial_decal(40))],
         block=wblk + [(C(15), C(19), C(17), C(21))],
+        inlays=[('glow', C(x) + 8, C(y) + 8, 30, 22) for k, (x, y) in wells.items() if k != 'w'],
+        treads=[('rect', C(14), C(9), C(18), C(14)), ('rect', C(14), C(26), C(18), C(31)),
+                ('rect', C(3), C(18), C(10), C(22)), ('rect', C(22), C(18), C(29), C(22))],
         alts=[('lift', dict(decals=[(C(16) - 40, C(20) - 40, dial_decal(40, lift_open=True))],
                             block=wblk), [(x, y) for x in range(14, 18) for y in range(18, 22)], 'set')],
     )
     # ==== the crown: the last shrine, the lift, the door to the heart ====
     R['clock_crown'] = dict(
-        w=22, h=22, seed=861, kind='plate', wall='machine', mass='pit', void_mass='pit',
+        w=22, h=22, seed=861, kind='plate', wall='works', mass='pit', void_mass='pit',
         floor=[('ell', C(11), C(15), C(8), C(5.5)), ('rect', C(10), C(8), C(12), C(11))],
         features=[(C(10), 'arch', C(9)), (C(4), 'gearwall'), (C(15), 'gearwall'), (C(8), 'conduit'),
                   (C(13) + 4, 'conduit')],
         decals=[(C(5), C(15) - 8, lift_decal())],
         block=[(C(5), C(15), C(7), C(17))],
         inlays=[('glow', C(11), C(15), 60, 30)],
+        wear=[(C(11), C(10), 14), (C(15), C(14), 16)],
     )
     # ==== the heart: the clock face, the keeper's chair, four lamp stands ====
     face = face_decal(128)
     stands = [(16, 9), (24, 18), (16, 26), (8, 18)]
     R['clock_heart'] = dict(
-        w=32, h=34, seed=871, kind='plate', wall='machine', mass='pit', void_mass='pit',
+        w=32, h=34, seed=871, kind='plate', wall='works', mass='pit', void_mass='pit',
         floor=[('ell', C(16.5), C(18.5), C(9), C(9)), ('rect', C(15), C(27), C(18), C(34))],
         features=[(C(9), 'gearwall'), (C(21), 'gearwall'), (C(15), 'conduit'), (C(17) + 4, 'conduit')],
-        decals=[(C(16.5) - 128, C(18.5) - 128, face), (C(16) + 6, C(18) - 8, chair_decal())]
-               + [(C(x) + 2, C(y) - 10, lampstand_decal()) for (x, y) in stands],
+        decals=[(C(16.5) - 128, C(18.5) - 128, face), (C(16) + 5, C(18) - 12, chair_decal())]
+               + [(C(x) + 1, C(y) - 18, lampstand_decal()) for (x, y) in stands],
         block=[(C(16) + 6, C(18), C(17) + 10, C(19) + 8)] + [(C(x), C(y), C(x + 1), C(y + 1)) for (x, y) in stands],
+        treads=[('rect', C(15), C(27), C(18), C(34))],
     )
     return R
 
 
 TF.FLOORS['plate'] = plate_tex
 TF.MASSES['pit'] = pit_tex
+TF.MASSES['pit_deep'] = pit_tex
 TT.WALLS['machine'] = machine_strip
+TT.WALLS['pipes'] = pipes_strip
+TT.WALLS['works'] = works_strip
 
 
 ALTS = {}
@@ -749,14 +1446,35 @@ DRESSING = {'clock_esc': 'brass', 'clock_gear': 'brass', 'clock_pend': 'conduit'
 PROPS = {k: set() for k in ROOM_SETS}
 
 
-def build_clock(name, outdir=None):
-    """Build one Deep Clock tileset with the fort kit under this file's rooms and dressing."""
+def _floor_top(spec):
+    """The first cell row with floor in it (ch8.py hides alternates above it)."""
+    ys = []
+    for sh in spec['floor']:
+        if sh[0] == 'rect':
+            ys.append(sh[2])
+        elif sh[0] == 'ell':
+            ys.append(sh[2] - sh[4])
+    return int(min(ys) // 16)
+
+
+def _install(name):
+    """Swap the fort kit's globals for this dressing; returns a restore function."""
     saved = (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells)
     saved2 = (TF.wall_strip, TF.paint_room, TF.mass_tex, TF.MASSES['void'])
     TF.wall_strip = TT._wall_strip_z(saved2[0])
-    TF.paint_room = TT._paint_room_z(saved2[1])
+    TF.paint_room = _paint_room_clock(TT._paint_room_z(saved2[1]))
     TF.PALS = DRESS[DRESSING[name]]
     TF.DARK, TF.LIGHT = TF._shift_maps()
+
+    def restore():
+        TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells = saved
+        TF.wall_strip, TF.paint_room, TF.mass_tex, TF.MASSES['void'] = saved2
+    return saved, restore
+
+
+def build_clock(name, outdir=None):
+    """Build one Deep Clock tileset with the fort kit under this file's rooms and dressing."""
+    saved, restore = _install(name)
     specs = rooms()
     base_cells = saved[6]
 
@@ -771,49 +1489,56 @@ def build_clock(name, outdir=None):
     TF.ROOMS_JSON = ROOMS_JSON
     TF.room_cells = room_cells
     TF.PROP_SETS[name] = PROPS.get(name, set())
+    saved_cycle = TF.Tileset.cycle
     try:
+        def cyc(self, pal, first, count, period):         # the fort's one cycle -> the Clock's four
+            if (pal, first) == (5, 6) and not getattr(self, '_clock_cyc', False):
+                self._clock_cyc = True
+                for c in CYCLES:
+                    saved_cycle(self, *c)
+            elif (pal, first) != (5, 6):
+                saved_cycle(self, pal, first, count, period)
+        TF.Tileset.cycle = cyc
         ts = TF.build_fort(name, outdir)
+        ts.void = [OUT, M_INK]
         if outdir:
             import json
             path = os.path.join(outdir, ROOMS_JSON)
             data = json.load(open(path))
             for rn in ROOM_SETS[name]:
                 data[rn + ':alts'] = ALTS.get(rn, {})
+                data[rn + ':top'] = _floor_top(specs[rn])
             json.dump(data, open(path, 'w'), indent=0)
         return ts
     finally:
-        TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells = saved
-        TF.wall_strip, TF.paint_room, TF.mass_tex, TF.MASSES['void'] = saved2
+        TF.Tileset.cycle = saved_cycle
+        restore()
 
 
-def preview(names=None, out=None):
-    """Paint rooms to build/room_<name>.png for a look without the full build."""
+def preview(names=None, out=None, sheet=None):
+    """Paint rooms to build/room_<name>.png for a look without the full build
+    (the cycled colours shown at phase 0)."""
     from PIL import Image
     out = out or os.path.join(os.path.dirname(__file__), '..', '..', 'build')
     for set_name, rns in ROOM_SETS.items():
-        TF.PALS = DRESS[DRESSING[set_name]]
-        TF.DARK, TF.LIGHT = TF._shift_maps()
-        saved = TF.paint_room
-        TF.paint_room = TT._paint_room_z(saved)
-        saved_ws = TF.wall_strip
-        TF.wall_strip = TT._wall_strip_z(saved_ws)
-        specs = rooms()
         for rn in rns:
             if names and rn not in names:
                 continue
-            r = TF.paint_room({k: v for k, v in specs[rn].items() if k != 'alts'})
+            saved, restore = _install(set_name)
+            try:
+                specs = rooms()
+                r = TF.paint_room({k: v for k, v in specs[rn].items() if k != 'alts'})
+            finally:
+                restore()
             col = r['col']
-            img = Image.new('RGB', (col.shape[1], col.shape[0]))
-            pal = TF.PALS
-            px = img.load()
-            for y in range(col.shape[0]):
-                for x in range(col.shape[1]):
-                    v = int(col[y, x])
-                    px[x, y] = pal[v // 16 - 1][v % 16] if v % 16 else (0, 0, 0)
+            pal = DRESS[DRESSING[set_name]]
+            lut = np.zeros((128, 3), np.uint8)
+            for v in range(16, 112):
+                if v % 16:
+                    lut[v] = pal[v // 16 - 1][v % 16]
+            img = Image.fromarray(lut[np.clip(col, 0, 127)])
             img.resize((img.width * 2, img.height * 2), Image.NEAREST).save(os.path.join(out, f'room_{rn}.png'))
             print('wrote', rn)
-        TF.paint_room = saved
-        TF.wall_strip = saved_ws
 
 
 if __name__ == '__main__':

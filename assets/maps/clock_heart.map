@@ -351,29 +351,41 @@ legend:
   云 clock_heart_13_27
   互 clock_heart_14_27
   亓 clock_heart_15_27
-  五 plate
-  井 plate2
+  五 clock_heart_16_27
+  井 clock_heart_17_27
   亖 clock_heart_18_27
   亗 clock_heart_19_27
   亘 clock_heart_20_27
   亙 clock_heart_14_28
   亚 clock_heart_15_28
-  些 clock_heart_18_28
-  亜 clock_heart_14_29
-  亝 clock_heart_15_29
-  亞 clock_heart_18_29
-  亟 clock_heart_14_30
-  亠 clock_heart_15_30
-  亡 clock_heart_18_30
-  亢 clock_heart_14_31
-  亣 clock_heart_15_31
-  交 clock_heart_18_31
-  亥 clock_heart_14_32
-  亦 clock_heart_15_32
-  产 clock_heart_18_32
-  亨 clock_heart_14_33
-  亩 clock_heart_15_33
-  亪 clock_heart_18_33
+  些 clock_heart_16_28
+  亜 clock_heart_17_28
+  亝 clock_heart_18_28
+  亞 clock_heart_14_29
+  亟 clock_heart_15_29
+  亠 clock_heart_16_29
+  亡 clock_heart_17_29
+  亢 clock_heart_18_29
+  亣 clock_heart_14_30
+  交 clock_heart_15_30
+  亥 clock_heart_16_30
+  亦 clock_heart_17_30
+  产 clock_heart_18_30
+  亨 clock_heart_14_31
+  亩 clock_heart_15_31
+  亪 clock_heart_16_31
+  享 clock_heart_17_31
+  京 clock_heart_18_31
+  亭 clock_heart_14_32
+  亮 clock_heart_15_32
+  亯 clock_heart_16_32
+  亰 clock_heart_17_32
+  亱 clock_heart_18_32
+  亲 clock_heart_14_33
+  亳 clock_heart_15_33
+  亴 clock_heart_16_33
+  亵 clock_heart_17_33
+  亶 clock_heart_18_33
 map:
   ................................
   ................................
@@ -403,12 +415,12 @@ map:
   .........乴乵乶乷乸乹乺乻乼乽乾乿亀亁亂........
   ..........亃亄亅了亇予争亊事二亍于亏.........
   ............亐云互亓五井亖亗亘...........
-  ..............亙亚井五些.............
-  ..............亜亝五五亞.............
-  ..............亟亠五井亡.............
-  ..............亢亣五五交.............
-  ..............亥亦井五产.............
-  ..............亨亩井五亪.............
+  ..............亙亚些亜亝.............
+  ..............亞亟亠亡亢.............
+  ..............亣交亥亦产.............
+  ..............亨亩亪享京.............
+  ..............亭亮亯亰亱.............
+  ..............亲亳亴亵亶.............
 warps:
   15 33 clock_crown 10 9 down
   16 33 clock_crown 10 9 down
