@@ -367,6 +367,8 @@ map:
   -------------乞也hhh习乡乢乣乤乥--------
   -------------书乧hhh乨乩乪乫乬乭--------
   -------------乮乯ohh买-------------
+npcs:
+  11 23 lantern down still w8_shrine
 warps:
   14 33 clock_keepers 38 14 left
   15 33 clock_keepers 38 14 left

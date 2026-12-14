@@ -909,7 +909,9 @@ npcs:
   4 25 lantern down still c7_shrine
 warps:
   17 37 gate_causeway 8 10 down
+  17 14 gate_meridian_1 16 21 up
   18 37 gate_causeway 9 10 down
+  18 14 gate_meridian_1 17 21 up
 triggers:
   17 15 c7_way_on
   18 15 c7_way_on

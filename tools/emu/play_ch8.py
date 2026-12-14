@@ -18,6 +18,7 @@ Exit status 0 = the Warden beaten (WARDEN_BEATEN); saves build/ch8.state just
 before the heart.
 
 Run from the repo root after a plain build:  python3 tools/emu/play_ch8.py
+CH8_FROM=heart starts at the heart's door instead (the Warden only; a few minutes).
 """
 import os
 import struct
@@ -112,7 +113,7 @@ def warp(p, name, x, y, facing='down'):
     d.wait(60)
 
 
-def start_standalone():
+def start_standalone(start=None):
     d = Driver()
     n = Nav(d)
     p = Play(d, n)
@@ -122,11 +123,16 @@ def start_standalone():
     n.finish(limit=200)
     setup_party(p)
     p.f0 = p.frames()
-    warp(p, 'clock_escapement', 3, 12, 'down')
+    if start == 'heart':
+        for f in ('C8_ARRIVED', 'REGULATOR_BEATEN', 'WL_MIRA', 'CL_LIFT', 'CL_CROWN'):
+            setflag(p, f)
+        warp(p, 'clock_heart', 16, 31, 'up')
+    else:
+        warp(p, 'clock_escapement', 3, 12, 'down')
     return p
 
 
-def play_clock(p):
+def play_clock(p, start=None):
     d, n = p.d, p.n
     go, snap = p.go, p.snap
 
@@ -177,6 +183,10 @@ def play_clock(p):
             print(f'  home: the kept lamp at {x},{y}')
             use(x, y, facing)
         return home
+
+    if start == 'heart':                  # CH8_FROM=heart: only the heart (a quick test of the fight)
+        heart(p, walk, snap)
+        return
 
     # ---- the escapement ----
     scene(lambda: flag(p, 'C8_ARRIVED'), 200)
@@ -273,11 +283,16 @@ def play_clock(p):
     save_state(d, 'build/ch8.state', 'build/ch8.rom')
     leave_by(10, 9, 'up', 'clock_heart')
 
-    # ---- the heart ----
+    heart(p, walk, snap)
+
+
+def heart(p, walk, snap):
+    """The heart: the lead-in and the Warden's three phases (arms, face, song)."""
+    d, n = p.d, p.n
     snap('heart')
     print(f'  before the Warden: lv {[p.lv(m) for m in p.party()]} hp {[p.hp(m) for m in p.party()]}')
     walk(16, 28)
-    d.step('up')
+    d.step('up')                           # h8_start walks the party up to the chair
     d.wait(30)
     # the flag is set right after the fight; the scene then ends at the title (EndingSequence is
     # still a stub), which clears RAM, so look for it before tapping on
@@ -285,8 +300,8 @@ def play_clock(p):
     for _ in range(900):
         if d.r8('spc_song') in p.FIGHT:
             p.battle()                     # raises GameOver if the party falls
-            if p.form_name() == 'warden':
-                won = True                 # battle() taps on through the scene to the title
+            if p.form_name() == 'warden_song':
+                won = True                 # the song (phase 3) won: the scene then ends at the title
                 break
             continue
         if flag(p, 'WARDEN_BEATEN'):
@@ -296,21 +311,65 @@ def play_clock(p):
     if not won:
         raise GameOver(f'the Warden did not happen (at {n.map_name()} {d.pos()})')
     snap('warden beaten')
-    for _ in range(120):
-        d.tap('a', after=30)
-    snap('after the Warden')
+    ending(p, snap)
 
+
+def ending(p, snap):
+    """The ending: e8_after, the night, the epilogue maps, the credits, the clear save.
+    Taps A through it all, snapping each new map and a few credit pages; A at the
+    clear-save prompt saves to File 1 (Yes to an overwrite), then the title."""
+    d, n = p.d, p.n
+    S = p.S
+    seen, credits, pages = set(), False, 0
+    for i in range(6000):
+        song = p.song_name(d.r8('spc_song'))
+        if song == 'title' and credits:
+            break
+        if song == 'credits':
+            if not credits:
+                credits = True
+                print('  credits roll')
+            if i % 12 == 0 and pages < 10:
+                pages += 1
+                snap(f'credits {pages}')
+        elif not credits:
+            name = n.map_name()
+            if name not in seen:
+                seen.add(name)
+                d.wait(60)
+                snap(f'ending: {name}')
+        d.tap('a', after=40)
+    else:
+        raise GameOver(f'the ending did not reach the title (song {song}, map {n.map_name()})')
+    snap('title after the credits')
+    want = [m for m in ('clock_heart', 'ep_night', 'ep_morning', 'ep_gallow', 'ep_hask', 'ep_abbey', 'ep_road',
+                        'ep_veil', 'ep_fort', 'ep_roof', 'ep_home', 'ep_brindle', 'ep_dusk') if m not in seen]
+    if want:
+        raise GameOver(f'ending maps never shown: {want}')
+    # File 1 holds the cleared journey: Mira's room, GAME_CLEAR set, the Warden waiting again
+    sram = d.e.sram
+    if bytes(sram[0:4]) != b'LNSA':
+        raise GameOver('no clear save in File 1')
+    base = 8 - S['save_start']
+    rd = lambda name, off=0: sram[base + S[name] + off]
+    fl = lambda nm: bool(rd('flags', S['F_' + nm] // 8) & (1 << (S['F_' + nm] % 8)))
+    print(f"  clear save: map {rd('save_map')} ({S['MAP_TOLLE_2F']}) at {rd('save_x')},{rd('save_y')} "
+          f"GAME_CLEAR {fl('GAME_CLEAR')} WARDEN_BEATEN {fl('WARDEN_BEATEN')}")
+    if rd('save_map') != S['MAP_TOLLE_2F'] or not fl('GAME_CLEAR') or fl('WARDEN_BEATEN'):
+        raise GameOver('the clear save is wrong')
 
 if __name__ == '__main__':
     chain = os.path.exists('build/ch7.state') and os.path.exists('build/ch7.rom') \
         and open('build/ch7.rom').read() == rom_hash()
     if chain:
-        p = Play.from_state('build/ch7.state', 'build/ch7.rom', 'tools/emu/play_ch7.py')
-        raise SystemExit('chain from ch7.state: the gate_mouth -> escapement walk is not written yet')
-    p = start_standalone()
+        # the gate_mouth -> escapement walk is not written yet: play the standalone fixture until it is
+        # (play_ch7 writes ch7.state, so exiting here made every full gate fail)
+        print('  (build/ch7.state exists, but the gate_mouth -> escapement walk is not written yet: standalone start)')
+    start = os.environ.get('CH8_FROM')
+    p = start_standalone(start)
     ok = True
     try:
-        play_clock(p)
+        play_clock(p, start)
     except GameOver as e:
         ok = False
         print('stopped:', e)

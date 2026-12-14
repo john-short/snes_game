@@ -24,6 +24,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `tax`/`tay` with an 8-bit A and 16-bit X copy the hidden B byte too. Clear it first (`lda #0` in A16, or `and #$00FF`).
 - `mvn`/`mvp` operands are `src,dst` in our assembler (the opposite of some other assemblers).
 - Size tracking is static. After a branch that merges paths with different M/X, restate `.a8`/`.a16`.
+  This includes a branch *target* below an `A16`: StTintRegs' `@night` (8-bit) sat after the sepia path's `A16 / rts`,
+  so its `lda #imm` assembled 16-bit and `tint night` crashed into the world map. Put `.a8` at the label.
 
 ## RAM traps
 - Check new `$7E` buffers against everything else there (the ARCHITECTURE RAM table). `BT_BG1MAP` once overlapped the end of `mt_tiles` once maps went to 512 metatiles.
@@ -107,6 +109,19 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   the lit band is where `-(n . LIGHT)` is large, i.e. normals pointing down-right, and `rim=` lands on the upper-left
   edge. Every enemy picture is drawn that way, so keep the default for consistency; pass `light=` only for a part that
   must read lit from above (Vash's bald head uses `light=(-0.5, 0.6)`, or it reads as dark hair).
+  The painted battle heroes (battle_party.py) follow the style guide instead: their `Paint` subclass defaults to
+  `HERO_LIGHT = (0.62, 0.78)`, lit from the upper left with the rim lower right.
+- Rig tool (tools/art/rig): a 1 px line drawn at 8x covers an eighth of each block and the average reducer drops it,
+  so weapons, eyes and mouths are stamped at 1x after the reduction. Stamp weapons before `cleanup.outline` (they
+  need the outline to read) and put the front fist back over the grip afterwards.
+- Rig at 16x24 (field_rig.py): two-step cel ramps from render.Hi muddy a 16 px figure (half the body goes to the shade
+  step, then lightpass shades the rims again); draw flat base colours and let `fieldcast.lightpass` shade.
+- battle_party pose `tilt` > 0 rolls the face UP (screen rotation, y down), not down: a bowed head needs a negative tilt.
+- `wolfhead.turn` yaw > 0 turns the face to the viewer's RIGHT; the battle heroes face left, so Osk's near side is the
+  `_f` landmarks (x > 0), the opposite of the portraits.
+- Battle party frames are 1152 bytes; four queued in one video frame overrun `DMA_BUDGET` and `DmaQueueVram` waits a
+  frame in the middle of the OAM build (flicker). `BtDrawMember` queues at most one frame per video frame
+  (`bt_upl_busy`) and keeps drawing the old one (`b_upl`) until its turn.
 - A long NMI can end after vblank; an HDMA channel that the NMI enables then (HDMAEN is written near the end)
   starts mid-frame from stale pointers, and a CGADD/CGDATA channel (the backdrop sky, the window gradient)
   scribbles over random colours. CGRAM is only rewritten when `pal_dirty` is set, so the damage stays. Battle
@@ -198,6 +213,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - balance.py imports enemies.py through `__pycache__`: two edits of the same size within one second read the stale
   copy. Run it with `PYTHONDONTWRITEBYTECODE=1` when sweeping values.
 
+- Ch8 Warden phase 3 (`sing` formation) skips every hero but Mira, so a fallen Mira leaves nobody to act: the script
+  `heal`s before `battle warden_song`. Keep that if you reorder the fight.
+- The epilogue maps `ep_*` are generated copies (tools/maps/ch8_end.py); edit the source map or ch8_end.py, not
+  assets/maps/ep_*.map. Adding maps whose names sort early shifts every map id after them (ids are alphabetical),
+  which is fine for code (symbols) but invalidates saved states and old saves' map ids.
+
 ## Testing traps
 - Enemy names become `ENEMY_*` symbols; datac.py turns anything that isn't a letter, digit or `_` into `_` (`Proctor-General` -> `ENEMY_PROCTOR_GENERAL`).
 - A scripted fight takes its backdrop from the map's encounter group. A boss room with no encounters still needs a quiet group with the right backdrop (`archive_quiet`), or the fight is on the beach.
@@ -221,10 +242,15 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   parallax + FX in one frame), a 2-frame hold was never seen and the bot picked the wrong command or target. `Driver.tap`
   now holds until `pad_held` shows the button and releases until it clears; the chain prints a `lag:` line for fights
   where a tap had to wait 4+ frames. Treat that line as a performance bug, not test noise.
+- **Battle RAM is `.virtual $1800` and the field reuses it.** After a fight, `b_hp`/`b_flags` hold whatever the map put
+  there (a new map's data made the bots think a won fight was a wipe). Read party HP from the `chars` records
+  (`Play.hp`) once the battle song has stopped.
 - **Don't trust one scripted boss fight for balance.** A single run is one seed. Use `tools/emu/boss_balance.py` (many
   seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
 ## Content conventions
+- A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
+  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
   (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
@@ -601,6 +627,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- Painted rooms (ts_tower_mire / ts_tower_gate): the walk mask `paint_*()['walk']` is per pixel, but the game's
+  collision comes from the built metatiles and is coarser at the edges (a ship's rail ring loses a whole cell at the
+  ends). Place warps and triggers by the nav grid (`Nav.grid(map)`, which reads the built tileset), not by the
+  paint mask (Ch7 M2: the stern warp at x31 was solid).
+- A `warp` right after `fadewhite` lands on a black screen: the next map's init must `whitein 1` then `fadein`
+  (c7_mouth_init).
 - A new battle backdrop name goes in three lists: backdrops.ORDER, datac.BACKDROPS (same order, append at the end)
   and an ENCOUNTER_GROUPS entry that names it; the map's `encounters=` picks the group. A fresh scene is ~20 KB, a
   bank each: the backdrop banks (`backdrops.BANKS`) must have a whole free bank, gaps don't help.

@@ -486,19 +486,30 @@ What changed and why: docs/ECONOMY.md.
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
-  shaft and the foot of its last ramp. A bob's catch alternates a fight and a duck (`PD_DUCK`). The Regulator (L43
+  shaft and the foot of its last ramp. A bob's catch is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. The Regulator (L43
   boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
-  for one hero. The Warden L45, HP x2.6, no Rewind for now (its heal of power 200 undid ~1,400 HP in one cast).
+  for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
+- **The Warden** (`h8_start`, M2): three fights back to back. Phase 1 `warden_arms`: the four arms (brass, frost,
+  iron, glass; one weakness each), won when two fall (formation rule `win=2`). Phase 2 `warden`: the face, won at a
+  quarter HP (`stop`), HP x2.2, Rewind back at weight 1. Then `heal` and phase 3 `warden_song`: Orla alone, every
+  other hero's turn skipped, Mira's only command is **Sing**; each verse is a page of BtSay text and the next
+  `keeper_vN` song, and the fourth frees Orla (ghost fade). All three are `quiet` (no victory screen). Each arm and
+  boss can say a last line (`E(..., last=)`).
+- **Ending** (assets/scripts/ending.evt, M2): e8_after (the party at the lamps), e8_chair, the night (ep_night), the
+  morning in Brindle's lamp room, then the epilogue round the sea: Gallow, Hask, the abbey, the pilgrim road, Veil,
+  Fort Corvane (`tint night`), the Admiralty roof (`sky 7 fade`), Tolle House, Brindle, dusk; then `ending` runs the
+  credits (src/menu/credits.asm, pages from assets/scripts/credits.txt by tools/credits.py, song `credits`) and the
+  clear save: A saves the journey with GAME_CLEAR to a file in Mira's room (the Warden waits again), B goes to the
+  title. The ep_* maps are copies of the real maps made by tools/maps/ch8_end.py (no NPCs, warps or encounters).
 - **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 28-31), bob (a prop).
-- Test: tools/emu/play_ch8.py, exit 0 on dev (Dec 14): 31 fights won, L41 -> 44, the Warden beaten with the party at
-  ~30% HP; ~43 min with reading. Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
+- Test: tools/emu/play_ch8.py, exit 0 (Dec 14, M2): the chapter, the Warden's three phases, every ending map, the
+  credits and the clear save in File 1. `CH8_FROM=heart` starts at the heart's door (about 4 minutes). Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
   tier-6 gear (a fixture, not a save), warp to the escapement. It reads collision live from WRAM (`live_grid`) so
   copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
-- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; phase 3's `keeper_v1-4` and the `ending`/`credits` songs are not used yet (the clock maps play `clock`, the Regulator
-  `regulator`, the Warden `warden`, the Hall memories and the crown `keeper`/`camp`); the Warden's three phases, its arms and the Sing command; after the Warden the game
-  returns to the title (EndingSequence is a stub): the ending, epilogue, credits and clear save are drafts
-  (drafts/ending.evt, credits.txt).
+- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; the Mode 7 face for phase 2 (art
+  thread); what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
+  (milestones/ch8-play-r1).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at
@@ -580,6 +591,29 @@ What changed and why: docs/ECONOMY.md.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
 
+## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
+- The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
+  selective outline) at about 40 px (3 heads) in 48x48 frames, 11 poses each (idle breath added; BtMemberPose
+  alternates it with idle every 32 frames, phase by slot). Each has its own silhouette: Mira's cutlass and
+  ponytail, Osk's wolf head, digitigrade legs, tail (lashes on strike/victory, tucks when hurt, ears flatten),
+  Pell's academy robe, spiky hair and sea-glass wand, Tamsin's cutaway jacket, epaulettes, white breeches, pistol.
+- Own battle palettes (`BATTLE_PAL`), tinted 20% toward each backdrop's key colour at build time (`BattlePartyTint`).
+- Party columns at x 186/224 (Osk's tail stays 10 px inside the screen in every pose) and rows about 21 px apart (feet 94, 116, 138, 158) so same-column figures don't touch.
+- Human enemies re-painted to at most 1.35x a hero (54 px); human bosses (Vash, the Proctor-General, Captain Orme)
+  to 60 px (`painted.HUMAN_HEIGHT`).
+- Menu fix: every big menu portrait showed Mira's frame in the other heroes' colours (`MnSetPortraitBig` dropped the
+  char id). The menu now shows a 32x32 bust of each painted hero until the portraits thread's faces replace it.
+- Ch7-8 humans (painted_ch7b/ch8) measured after the merge: all within the cap except the deck captain ('captain:marine', 64 px), now scaled to 60.
+- Rig rebuild (milestones/battle-party-r1/rig): the frames now come from the shared rig tool (tools/art/rig/,
+  PIPELINES.md "Rig tool"): one skeleton per hero with fixed bone lengths, 8x cel render, reduce, cleanup, stamps,
+  hand edits. Osk's head is the portraits' wolf armature. Fresh-eyes read: 6.6 vs 5.8 for the direct painter. Raised
+  hands and weapons moved off the faces (wind-up behind the head, cast at chest height, guard lower), weak pose bows
+  the head. Open: KO poses read as piles (no face), Osk's hurt head, Tamsin's pistol is small; no hand edits yet.
+- Field heroes from the rig (milestones/battle-party-r1/field): `field_rig.py` builds all 9 frames of the four;
+  a fresh-eyes compare shipped the rig only where it won (Osk up/left: snout and ears from the wolf armature; Pell
+  down/left: robe outline, strap, eyes clear). Mira and Tamsin stay on fieldcast letters (B scored 5 and 4 vs 7).
+  Open: Osk's rig profile is slimmer than his broad front; the rig's step frames move the feet too little.
+
 ## Field cast r1 (milestones/field-cast-r1, Dec 14)
 - Every field person redrawn by `tools/art/fieldcast.py` to the style guide: about 2.4 heads (10-row head, legs
   16-22), full ink outline, one light from the upper left via a lighting pass (shade on right rims and lower-right
@@ -599,7 +633,7 @@ What changed and why: docs/ECONOMY.md.
   are painted in `tools/art/painted_ch6b.py`, and so is the Rime frost trio (Ice Wisp and Rime Walker are rimed
   recolours of the Prism Wisp and Mirror Knight, the Rime Seal is new). Still sculpt and not reachable: seabed and
   clock groups, Admiral Corvane, the Warden (Ch7-8 builders).
-- P1-2: battle party in a 2-column checker (`PartyPosX` 192/230, feet 92/113/134/152 since the UI round 3 relayout, was 104-158); step-forward 14 px.
+- P1-2: battle party in a 2-column checker (`PartyPosX` 186/224, feet 92/113/134/152 since the UI round 3 relayout); step-forward 14 px.
 - P1-3: skirts and coats walk on 3 frames (`chars._hem_step`), all grown-ups bob 1 px (`chars.bob`).
 - P1-4: Teo has a diver's mask and his own build (not Pell's sheet), Wren a white veil (not Sallow's hood), Ada and
   Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
@@ -627,6 +661,27 @@ What changed and why: docs/ECONOMY.md.
   Corvane's repeated line; the debug `w6_tower_flags` script removed. Mire items (P1 7, P3 15/16/21) are with the
   Mire Light's builder.
 
+## Chapter 7: the Seabed Gate, milestone 2 (first pass, built Dec 14)
+- Rooms (ts_tower_gate.py; tilesets `gate_ship`, `gate_mouth`): `gate_meridian_1` (the gun deck: an oak ellipse in
+  the held sea, rails, six cannons run out north, the gangway from the sluice halls' north door) and
+  `gate_meridian_top` (the quarterdeck, the great lamp `lamp_decal('mire')`), both on the `gate_ship` dress (planks
+  through `TF.FLOORS['peat']`, rail ring from `ship=True`, gangway gap from `gaps`); `gate_mouth` (two islands, the
+  camp fire, kitbags; the north arch warps to clock_escapement 3,12).
+- Script (ch7.evt `c7_deck_init`..`c7_sutler`): Lieutenant Brask stands his marines down (two answers, G7_DECK); the
+  stern battery (formation `meridian_guns`: two Long Guns + a Gun Captain, drops Keeper Ring) at the stern ladder;
+  Corvane's duel (L41, `corvane`, song corvane_duel, drops Tidewarden), then the Key Light: he gives Tamsin his
+  pistols (`give corvane_arms`) and asks her to hand Imogen the letter herself, opens the lamp into the Gate's mouth
+  (lightbeam, fadewhite) and stays with his ship. He learns that starving the thing made it hungrier; he does not
+  say why the Gate was sealed (Ch8 canon). The camp at the mouth (whole party, the longest camp), shrine, sutler
+  (`shop gate_camp`), C7_END.
+- Enemies: `meridian` group (Meridian Marine, Deck Captain, Meridian Bosun, L38-39) on the gun deck.
+- Test: play_ch7.py runs `play_meridian` after the sluice halls and saves build/ch7.state (for play_ch8);
+  `LS_CH7_M2=1 python3 tools/emu/play_ch7.py` runs milestone 2 alone from a New Game fixture at L40 (play_ch8's set-up).
+  Standalone: 5 fights, battery and Corvane won, party leaves at L41; ~12 min with reading.
+- Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now); a deck
+  backdrop (the Meridian fights use `seabed`); Corvane's half-HP lamp phase; the optional reliquary; the deck isn't
+  listing; play_ch8 should chain from ch7.state (it still starts standalone).
+
 ## Chapter 7: the Seabed Gate, milestone 1 (first pass, built Dec 14)
 - Opening: `c7_home` (assets/scripts/ch7.evt), called from s6_tolle_init after `b6_home` once CH6_END is set (the
   Ch6 builder adds the call): the tide surged and went out further; the Meridian has gone down into the Gate's basin.
@@ -639,7 +694,7 @@ What changed and why: docs/ECONOMY.md.
   the Mire Ray, tools/art/painted_ch7.py); groups `gate`, `gate_cave`, `gate_quiet`.
 - Test: tools/emu/play_ch7.py (chains from ch6_rime.state when play_ch6_rime.py exists; until then from
   ch6_lantern.state with CH6_END set by hand, sailing to Brindle). Ends at the gangway (C7_M1), saves ch7_m1.state.
-- Not done (milestone 2): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
+- Not done in milestone 1 (milestone 2 above did the decks, guns, duel and camp): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
   gate_mouth camp, the optional reliquary; lever sprites don't show their state; the seabed backdrop is still the
   old one-palette picture; the Caustic Ray is not translucent yet. The stair, causeway and sluice play `gate` (audio thread, Dec 14); `meridian`, `meridian_guns` and `corvane_duel` are ready for M2.
 - ROM space: the Rime and Gate tilesets didn't fit the tileset banks, so tiles are LZSS-compressed now (decoded at

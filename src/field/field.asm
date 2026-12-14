@@ -894,7 +894,7 @@ EncResetLong:
  plp
  rtl
 
-; enc_counter = 12 + rand(20) steps
+; enc_counter = 12 + rand(20) steps (twice that on a map flagged encrare, 2048)
 EncResetCounter:
  .ai16
  lda #20
@@ -902,4 +902,9 @@ EncResetCounter:
  clc
  adc #12
  sta enc_counter
+ lda map_flags
+ and #$0800
+ beq +
+ asl enc_counter
++
  rts
