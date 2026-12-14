@@ -24,7 +24,7 @@ WORLD_TERR = $7F0000         ; terrain bytes (shares the field's MAP_BUF: no map
 W_TURN = 2                   ; heading units (of 256) a frame
 W_ACCEL = 1                  ; speed units (1/64 px a frame) a frame
 W_BRAKE = 4
-W_ENC_MIN = 30000            ; fight counter (1/16 px sailed)
+W_ENC_MIN = 10000            ; fight counter (1/16 px sailed): a fight every 625-1390 px
 
 ; From DoWarp: warp_x, warp_y = plane cell, warp_dir = facing. Never returns.
 WorldEnter:
@@ -599,14 +599,12 @@ WorldEncReset:
  and #$00FF
  sta t0
  asl a
- asl a
  clc
- adc t0                  ; * 5
+ adc t0                  ; * 3
  asl a
  asl a
  asl a
- asl a
- asl a                   ; * 160: 0..40800
+ asl a                   ; * 48: 0..12240
  clc
  adc #W_ENC_MIN
  bcc +

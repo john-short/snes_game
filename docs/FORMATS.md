@@ -9,7 +9,7 @@ The generator named in each heading is the source of truth: change it and the 65
 +6 RLE data ptr  +9 NPC list ptr  +12 warp list ptr  +15 trigger list ptr  +18 sign list ptr
 +21 init script id (word)  +23 metatile table ptr  +26 attribute table ptr  +29 metatile count (word)
 ```
-- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, now unused: the nave shaft moved to tools/art/shafts.py), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard).
+- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, now unused: the nave shaft moved to tools/art/shafts.py), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard), `storm 128` (rain sprites and lightning flashes, field/storm.asm; Gale Rock).
 - RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
   The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
 - Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.
@@ -25,9 +25,14 @@ The generator named in each heading is the source of truth: change it and the 65
 - `TsVoidTable`: 4 bytes per tileset id, CGRAM indices of its void colours (`ts.void`), 0 = unused. field/light.asm blacks them on dark maps.
 
 ## Event script bytecode (tools/scriptc.py, src/field/script.asm)
-- `ScriptTable` at `$B88000`: a 3-byte pointer per script id (id 0 = none). Each script is a series of opcode bytes and arguments, ended by 0.
+- `ScriptTable` at the start of the bank after the last map (`$B98000` now): a 3-byte pointer per script id (id 0 = none). Each script is a series of opcode bytes and arguments, ended by 0.
 - Arguments: flag = word, label = word (same bank), string = 3-byte pointer, item/member/actor = byte, warp = map word + x, y, dir bytes.
   A `move` list ends with `$FF`: a step is `0-3` (dir), `$10+dir` (face), or `$20+dir` (aside).
+- `call X`: if X is a label in the same script, a real call (`ret` returns). If X is another script, the compiler
+  inlines that script there (its labels renamed, its `ret` turned into a jump past the copy, its `end` kept), so
+  shared scenes and the generated `tw_<room>_<alt>` / `w6_sail_<place>` scripts can be called from anywhere.
+  An inlined script may not use a local `call` itself.
+- `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
 - Strings are latin-1 and zero-terminated. `\x0e Name \x0f` at the start of a box is the speaker header; the compiler emits box and line breaks as control bytes.
 
 ## Save files (src/menu/menu_save.asm)
@@ -81,3 +86,11 @@ written out in full (a loop that sets `o`/`l` or moves the octave is refused).
 Sample directory at ARAM `$1400` (start, loop per sample). Instrument table at `$1500`, 6 bytes each: sample
 number, ADSR1, ADSR2, GAIN, pitch shift (72 - native note), flags (bit 0 `ring`: gates and rests don't key off;
 the sample's looped tail fades under the ADSR sustain rate). SFX pointer table at `$1680`.
+
+## World map data (tools/art/m7world.py -> build/gfx/world.asm)
+- `WorldDocks`: 12 bytes per dock: world x, y (words), condition flag (word, 0 = always), map id (word), arrival
+  x, y, dir (bytes), pad. Each `DOCKS` entry in m7world.py also names its launch cell; check_docks() validates it
+  and writes the `w6_sail_<place>` scripts (build/scripts/gen_world.evt: `warp world X Y dir`).
+- `WorldMarks`: 8 bytes: x, y, kind (0 tower, 1 town), lit flag. `WorldRegions`: one encounter-group word per
+  region (`REGIONS`). `WorldTideTable`: 8 bytes per basin (two list pointers, two flags).
+- `WorldHdma`: 6 bytes per heading (bank, M7A/B table address, M7C/D table address, pad).

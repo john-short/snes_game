@@ -135,7 +135,7 @@ try:
     warp_to(12, 11, 'skerry_2', 'up')
     go(13, 15); p.talk_through('up')
     need('SK_V2', 'valve 2')
-    p.open_cells('skerry_2', [(x, y) for x in (6, 7) for y in range(11, 27)])
+    p.open_cells('skerry_2', [(x, y) for x in (6, 7) for y in range(11, 26)])  # row 26 is the rim
     g = n.grid('skerry_2')
     for y in range(11, 27):
         for x in (18, 19):
