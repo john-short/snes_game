@@ -626,6 +626,11 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Art r8 fixes: dithered contact shadows under desks, reading tables, chairs, carts and globes (`contact=` in
   ts_veil.add_props; Veil town uses none of these props); the Gallery's floor rings sit 40 px south of the orrery
   (eccentric, like orbits) and the Index rings spread from the Engine in the north wall.
+- Art r9 fixes: free-standing furniture (tables, chairs, desks, carts, globes, piles) is listed in
+  `ts_archive.FURNITURE`, not ch4.py: each piece is a combo metatile `<cell>+<prop>` over the exact painted cell under
+  it (the Gallery desks showed the floor from before the rings moved) and casts a shadow painted into the floor (a
+  two-step dark band below and right, spilling into the next cells). Reading tables come bare, with books or with an
+  open ledger. The `contact=` dither is no longer used by any prop.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
