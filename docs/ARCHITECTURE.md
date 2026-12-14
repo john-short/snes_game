@@ -287,7 +287,9 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
 
 ## Field engine (bank $81)
 - Maps are made of 16x16 metatiles (up to 512 per map), each with a lower layer (BG2), an upper layer (BG1),
-  and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16`). Maps are RLE-compressed.
+  and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16, MT_ICE 32`). An `MT_ICE` cell carries the player
+  on: PlayerControl's idle path calls `PlayerSlide` (field.asm), which starts another fast step in the facing direction
+  while the player stands on ice and the next cell is free, ignoring the pad (a fight or a trigger mid-slide resumes it). Maps are RLE-compressed.
   BG1 and BG2 maps are 64x32 tiles, streamed a column or row at a time as the camera moves (`StreamMap`).
 - Actors: 16 slots, actor 0 = player. 16x24 sprite frames (192 bytes) are DMA'd when the shown frame changes.
   Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
@@ -384,8 +386,8 @@ Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy a
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
   match `soundbank.py`: driver `$0400-$13FF`, sample directory `$1400`, instrument table `$1500`,
-  SFX table `$1680`, channel arrays `$0200` and `$1700`, samples `$1800-$C7FF`, song slot A `$C800`
-  (field songs, 2 KB), slot B `$D000` (battle songs, 2 KB), echo buffer `$D800-$FFFF` (EDL at most 5).
+  SFX table `$1680`, channel arrays `$0200` and `$1700`, samples `$1800-$CFFF`, song slot A `$D000`
+  (field songs, 2 KB), slot B `$D800` (battle songs, 2 KB), echo buffer `$E000-$FFFF` (EDL at most 4; 5 until Dec 14, when the flute's key zones needed the room).
 - **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
   slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into
   B, so after a fight the field song resumes where it stopped, with a short fade-in (audio review M7).

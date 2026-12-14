@@ -38,7 +38,7 @@ g g g g | > c c c c < | d d d d | g g g g | d+ d+ d+ d+ | > c c c c < | d d d d 
 a+ a+ a+ a+ | f f f f | g g g g | d d d d | d+ d+ d+ d+ | f f f f | d d d d | d8 d8 d8 d8 d8 d8 d8 d8 |
 #ch 4
 ; brass: the rule
-@brass v78 p11 o4 l4 E1 V28,7,40
+@brass v78 p11 o4 l4 E1 V24,7,40
 r1
 L
 g2 a+2 | > c2 < a+4 a4 | a2. f+4 | g1 |

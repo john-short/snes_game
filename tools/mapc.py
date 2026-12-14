@@ -604,7 +604,7 @@ def compile_map(path, autotile=None):
     a.append(f'{lab}_rle:')
     for i in range(0, len(packed), 32):
         a.append(' .db ' + ', '.join(str(b) for b in packed[i:i + 32]))
-    size = 31 + 17 * len(mts) + 1 + 9 * len(npcs) + 1 + 7 * len(warps) + 1 + 6 * len(trigs) + 1 + 4 * len(signs) + len(packed)
+    size = 32 + 17 * len(mts) + 1 + 9 * len(npcs) + 1 + 7 * len(warps) + 1 + 6 * len(trigs) + 1 + 4 * len(signs) + len(packed)   # header: 6 + 15 + 2 + 6 + 2 + 1 (flags high byte) = 32
     return name, '\n'.join(a) + '\n', size
 
 

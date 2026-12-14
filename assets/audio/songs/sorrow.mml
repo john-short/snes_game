@@ -13,7 +13,7 @@
 #def SFM r8 c f a- f r8
 #def SEB r8 < b- > e- g e- r8
 #ch 1
-@cello v92 p9 o4 l4 E1 V40,7,48
+@cello v92 p9 o4 l4 E1 V26,7,48
 r2.
 L
 o3 g o4 c e- | o4 d2 o3 b4 | o4 c e- a- | o4 g2. |

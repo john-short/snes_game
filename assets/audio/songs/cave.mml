@@ -10,7 +10,7 @@
 #gain -2.1            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 4 60 36 -24 1
 #ch 1
-@horn v84 p8 o4 l4 E1 q8 V36,7,40
+@horn v84 p8 o4 l4 E1 q8 V24,7,40
 r1 r1
 L
 r1 | r1 | e2 d+ c+ | c+2. < b > | c+2 e f+ | a2 g+2 | g+ f+ d+ c | d+1 |

@@ -1,0 +1,59 @@
+#title The Deep Clock
+; The Deep Clock (Chapter 8), under the Seabed Gate: the machine that winds the
+; sea, almost stopped. A minor, 4/4, 64 bpm, one beat = one tick: pizzicato on 1
+; and 3, a woodblock on 2 and 4 (the escapement). A soft organ holds the chords;
+; the music box catches the light off the gears. Hidden in the cello: the
+; Warden's motif, the Keeper's Song's opening rise turned upside down (falling
+; fourths: a e, f c, d a). B gives the oboe a long, patient line.
+; A 8 (Am F Dm E | Am F Dm E), B 8 (F C Dm Am | F G E E). ~60 s.
+#tempo 64
+#gain 2.0            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#echo 4 56 36 32 3
+#sfxvoices 8 7
+#ch 1
+; the oboe, B only
+@reed v0 p9 l4 E1 V18,6,40
+r1
+L
+[r1]8
+v76 o5 c2. o4 a4 | g2. e4 | f2 a2 | e2. r4 |
+o4 f2 a2 | b2 o5 d2 | c4 o4 b4 g+4 b4 | e2. r4 |
+#ch 2
+@organ q8 v34 p6 o4 l1 E1
+r1
+L
+c a f g+ c a f g+
+a e f c a b g+ g+
+#ch 3
+@organ q8 v30 p14 l1 E1
+r1
+L
+o4 e o5 c o4 a b e o5 c o4 a b
+o5 c o4 g a e o5 c d o4 b b
+#ch 4
+; the tick: pizzicato on the chord root, beats 1 and 3
+@pizz v66 p8 o3 l4
+a r a r
+L
+a r a r f r f r d r d r e r e r a r a r f r f r d r d r e r e r
+f r f r c r c r d r d r a r a r f r f r g r g r e r e r e r e r
+#ch 5
+; the tock: woodblock on 2 and 4
+@woodblock v40 p12 o4 l4
+r c r c
+L
+[r c r c]16
+#ch 6
+; the Warden's motif, hidden in the bass: falling fourths
+@cello q8 v52 p10 l2 E1
+o2 a1
+L
+o2 a e | f c | d o1 a | o2 e1 | o2 a e | f c | d o1 a | o2 e1 |
+o2 f c | c o1 g | o2 d o1 a | o2 a e | f c | g d | e o1 b | o2 e1 |
+#ch 7
+; light off the gears: the music box, A only
+@musicbox v40 p17 l8 E1
+r1
+L
+o6 e r r4 r2 | r1 | r4 o5 a r r2 | r1 | r2 o6 c r r4 | r1 | o5 f r r4 r2 | r1 |
+[r1]8

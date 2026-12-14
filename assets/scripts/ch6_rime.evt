@@ -204,20 +204,58 @@ script r6_f3_init
   if R6_F3 -> done
   setflag R6_F3
   fadein
-  text "The gallery under the lamp room. Ice pillars stand in a ring where the meltwater came down and froze, and the windows are white with frost from the inside."
+  text "The gallery under the lamp room. The whole floor is one sheet of ice, polished like a lens, and the meltwater froze in pillars where it came down. The windows are white with frost from the inside."
+  text "Mira puts one boot on it, and the boot keeps going. Out here a step doesn't stop until something stops it."
   text "It's very quiet. Mira can hear her own breath, and the tick of the ice, and far below, very faint, Osk arguing with somebody."
   text "Mira: ...Hold fast the light, and let it go."
   text "Her voice is very small in the cold. She says it again anyway, louder, and the ice seems to listen."
 done:
   end
 
+# ---- the mirror floor (rime_glass): the ice keeps the room as it was ----
+script r6_glass_init
+  fadein
+  if R6_GLASS -> done
+  setflag R6_GLASS
+  text "The stair comes up into a long hall floored with black ice, clear as window glass, and something under it."
+  text "No. In it. Mira kneels. In the ice there's the hall as it was: a red runner down the boards, brass lamps lit, warm. The room the way someone kept it."
+  text "The ice round the runner is thin. She can hear the water under it, moving."
+  text "Mira: You walked here every night. Go on, then. Show me."
+done:
+  end
+
+script r6_down
+  text "The ice has closed over the stair behind her, thick as a door. Osk's knocking comes up through it, faint and steady."
+  text "Mira: ...Up, then."
+  setpos player 12 21
+  end
+
+script r6_thin
+  sfx thud
+  shake 8
+  if R6_CRACK -> again
+  setflag R6_CRACK
+  text "The ice cracks like a shot under Mira's boot, a white star with black water welling in its heart."
+  text "She throws herself back and slides on her front all the way to the stair foot, and lies there with her heart going."
+  text "Mira: ...Not there. The runner. Keep to where the room remembers."
+  goto drop
+again:
+  text "The ice gives with a crack, and Mira scrambles back to the stair foot."
+drop:
+  fadeout
+  warp rime_glass 12 21 up
+  end
+
 script r6_top_init
   if RIME_LIT -> lit
+  if HOARFROST_BEATEN -> seen
+  spawn 10 hoarfrost 14 15 up
+seen:
   if R6_TOP -> done
   setflag R6_TOP
   fadein
   text "The lamp room of the Rime Light."
-  text "The great lens is white with frost, every prism of it furred like a winter branch. And the dais under it is not empty."
+  text "The great lens is white with frost, every prism of it furred like a winter branch. And the chair beside it is not empty."
 done:
   end
 lit:
@@ -228,6 +266,8 @@ script r6_hoarfrost
   if HOARFROST_BEATEN -> done
   text "Something sits in the keeper's chair beside the dark lamp, with its back to the stair."
   text "It wears a keeper's shape: long coat, hood, hands folded. But the coat is frost, the hands are ice, and where the face should be is the cold blue glow from the log. Something drinking."
+  move 10 face_down
+  wait 20
   text "It turns its head. Mira's lantern gutters blue, and the warmth goes out of her a breath at a time."
   text "Mira: You're what took her. You're what was in the lamp."
   text "The Hoarfrost rises out of the chair, and it's taller than the lamp."
@@ -236,6 +276,7 @@ script r6_hoarfrost
   text "(Tip: Mend can be cast on a foe. On the ally cursor, press Left.)"
   battle hoarfrost
   setflag HOARFROST_BEATEN
+  hide 10
   music sorrow
   text "Mira pours the last of her light into it, the way you'd pour water into sand, and the Hoarfrost holds it, and holds it, and can't hold it, and comes apart."
   text "It doesn't shatter. It thaws. It slumps into the chair and runs down off it in a sheet of meltwater, across the dais, and out under the door, and is gone."

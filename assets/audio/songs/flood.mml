@@ -50,7 +50,7 @@ e r e r | f+ r f+ r | g r g r | a r a r | b r b r | > c r c r < | b r b r | l16 
 #ch 7
 ; the second pass: a flute an octave over the fiddle (the fiddle itself at o6
 ; was shrill: half its energy over 5 kHz, review r2 P1)
-@flute v0 p13 o6 l4 E1 V24,7,40
+@flute v0 p13 o6 l4 E1 V22,6,40
 r1
 L
 [r1]8
