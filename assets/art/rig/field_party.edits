@@ -1,0 +1,2 @@
+# Hand edits for the rigged field heroes (tools/art/field_rig.py). Keys "<hero> <down|up|left> <step 0-2>".
+# Format and workflow: tools/art/rig/edits.py; python3 tools/art/rig/edit.py dump field_rig "osk left 0"
