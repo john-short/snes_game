@@ -22,7 +22,11 @@ WaterRestore:
  lda water_on
  bne +
  lda hdmaen_shadow
- and #$F9
+ and #$FD                ; ch1 off; ch2 too unless a fog map's banks use it
+ ldx fog_lv
+ bne ++
+ and #$FB
+++
  sta hdmaen_shadow
  lda ts_shadow
  and #$FE

@@ -253,6 +253,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   an octave lower than feels natural (o5 for the glockenspiel). At o6 with k5 the Rime melody had a 5 kHz centroid.
 - ts_seabed builds `seabed` (Flats), `seabed_road` (pilgrim road, daytime) and `seabed_shoals` (the Shoals: `road` is
   true for both road sets, `shoals` only for the Shoals; Flats pieces the Shoals need are gated `if not road or shoals`).
+  Palette 2 slot 1 is I_OUT (outline), SCRUB is slots 2-5: recolour `pal[2:6]`, not `pal[1:5]`. `isle_b` has its
+  own texture (`ts.add('isle_b', ...)`): change it with `isle`'s, or plain squares show along slope faces.
+  A 16 px texture with one strong feature per tile (a lost slab, a dark sunk slab) reads as a grid at map scale:
+  put such features in the map (overlays, holes) instead.
   Anything added to `build_seabed` or to a
   stamp in `BOTH_SET` changes the road too. Gate Flats-only art with `if not road`. Palette 1's WET slots (8-9)
   are recoloured for the Flats only (damp mud); the road keeps the originals for its wet_tex stamps.
@@ -305,3 +309,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   first (f5_argus), and `spawn 15` during a follower's stretch would overwrite it.
 - play_chN reading time counts each text op once per pass of `scr_ptr` over its `ScrT_n` label; a script that
   re-reads a box in a loop counts it each time, like a player would.
+
+- **HDMA ch2 is shared by the flood and the Mire fog.** WaterRestore with no flood used to clear ch1 and ch2; it now
+  clears ch2 only when `fog_lv` is 0, and LightRestoreCore clears ch2 itself before choosing a light mode. A new
+  ch2 user must fit that order (LightRestoreCore, then WaterRestore, then BeamRestore).
+- **Fog colour math is a plain ADD on BG1/BG2/OBJ/backdrop** with the colour window (window 2 = inner lantern circle)
+  blocking it. Thick fog masks BG1/BG2 (not OBJ) outside the outer circle, so what shows there is colour 0 + the bank
+  grey: @fog sets colour 0 to `FOG_C0` and `fog_was` puts it back to black on the next non-fog map. OBJ palettes 0-3
+  get no math, so wisps and lamp sprites in those palettes stay vivid through the fog.
