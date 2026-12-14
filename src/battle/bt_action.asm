@@ -588,11 +588,11 @@ BtAttackAnim:
  bne -
  lda #POSE_STRIKE
  sta b_pose,x
- ldy #5
+ ldy #4                  ; 6 + 4*2 = 14 px: stays clear of the left column
 -
  lda b_offx,x
  sec
- sbc #3
+ sbc #2
  sta b_offx,x
  jsr BtFrame
  dey

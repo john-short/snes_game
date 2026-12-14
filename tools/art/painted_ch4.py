@@ -128,6 +128,8 @@ def proctor():
     return p.finish(), pal
 
 
+# The Proctor-General's battle picture is drawn in painted_ch6b.proctor_general (sprite review r1);
+# this recolour is kept only as a reference.
 proctor_general = recolour(proctor, ['#08080c', '#2a0e14', '#44141e', '#62202a', '#842e36', '#a8464a',
                                      '#f0e8c8', '#9a6e50', '#c89a78', '#ecc6a4', '#0c0c10',
                                      '#8a6a20', '#d8b048', '#fff0a0', '#6a2a2a'])
@@ -324,7 +326,6 @@ PAINTED_CH4 = {
     'slime:ink': inkling,
     'moth:paper': book_moth,
     'robed:proctor': proctor,
-    'robed:ambry': proctor_general,
     'owl:brass': brass_owl,
     'golem:paper': folio_golem,
     'engine_boss:brass': index_engine,

@@ -418,11 +418,15 @@ BtSetupEnemy:
 
 ; X = slot*2: upload the enemy's picture (shared if already loaded) and
 ; write it into the BG1 shadow map with palette (slot-2).
-; party slot positions: centre x and feet y (slot 0 at the back)
+; party slot positions: centre x and feet y (slot 0 at the top). A checker of
+; two columns 38 px apart, rows 18 px apart, all feet on the backdrop floor
+; (y 100-158). A figure is 32 tall and up to 22 wide, so same-column members
+; (36 px apart) never touch, and a right-column member's 14 px step forward
+; (BtAttackAnim) stops short of the left column (sprite review r1).
 PartyPosX:
- .dw 190, 212, 180, 222
+ .dw 192, 230, 192, 230
 PartyPosFeet:
- .dw 122, 134, 146, 157
+ .dw 104, 122, 140, 158
 
 BtPlaceEnemyGfx:
  .ai16
