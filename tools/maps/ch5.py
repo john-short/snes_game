@@ -238,7 +238,7 @@ def cells_1():
     # Mira's cell door: copied open from the hidden painted alternate in Tamsin's scene
     m.set(34, 0, 'fort_cells_1_open_4_8'); m.set(35, 0, 'fort_cells_1_open_4_9')   # row 0: seen only from the kennel door
     props(m, [(3, 5, 'bucket'), (6, 7, 'chains'), (9, 5, 'bucket'), (25, 5, 'chains'), (20, 13, 'brazier'),
-              (8, 13, 'bench'), (16, 11, 'table'), (17, 11, 'chair'), (28, 14, 'brazier')])
+              (8, 13, 'bench'), (28, 14, 'brazier')])                # the guards' table is painted (ts_fort)
     # the grate at the head of the lower stair (opened with the Cell Key)
     props(m, [(29, 17, 'bars'), (30, 17, 'bars'), (31, 17, 'bars_door'), (32, 17, 'bars')])
     m.reach_open = [(31, 17)]
@@ -273,8 +273,7 @@ def kennels():
 
 def cells_2():
     m = fort_map('fort_cells_2', music='SONG_FORT', encounters='fort_solo', seed=6)
-    props(m, [(6, 6, 'brazier'), (13, 8, 'bucket'), (5, 14, 'table'), (6, 14, 'chair'), (8, 13, 'seachest'),
-              (13, 14, 'chains')])
+    props(m, [(6, 6, 'brazier'), (13, 8, 'bucket')])                  # furniture is painted (ts_fort dress)
     for x in (4, 5):
         m.warp(x, 0, 'fort_cells_1', 31, 16, 'up')
     m.npc(19, 17, 'hob', 'up', 'still', 'f5_hob', 'unless HOB_FREED')     # 1
@@ -286,9 +285,7 @@ def cells_2():
 
 def chartroom():
     m = fort_map('fort_chartroom', seed=7)
-    pic(m, 'maptable', 12, 7)
-    props(m, [(4, 5, 'table'), (5, 5, 'chair'), (20, 5, 'table'), (21, 5, 'chair'), (3, 11, 'seachest'),
-              (22, 11, 'candle'), (16, 5, 'fdesk'), (9, 11, 'chair')])
+    # the sea table, the code-book desk and the rest are painted into the room (ts_fort dress)
     m.sign(16, 5, 'f5_codebook')
     m.sign(12, 7, 'f5_maptable'); m.sign(13, 7, 'f5_maptable'); m.sign(12, 8, 'f5_maptable'); m.sign(13, 8, 'f5_maptable')
     for x in (12, 13):
@@ -302,12 +299,9 @@ def chartroom():
 
 def barracks():
     m = fort_map('fort_barracks', seed=8)
-    beds = [(3, 5), (5, 5), (7, 5), (24, 5), (26, 5), (28, 5), (3, 13), (5, 13), (7, 13), (24, 13), (26, 13), (28, 13)]
-    for i, (x, y) in enumerate(beds):
-        m.set(x, y, 'bunk_z' if i % 3 != 1 else 'bunk')
-    props(m, [(12, 6, 'table'), (13, 6, 'bench'), (19, 6, 'table'), (18, 6, 'bench'), (10, 13, 'seachest'),
-              (21, 13, 'seachest'), (16, 5, 'brazier')])
-    m.set(28, 9, 'bunk'); m.sign(28, 9, 'f5_tamsin_bunk')
+    # bunks, lockers, the mess and card tables are painted into the room (ts_fort dress); the signs sit
+    # on the painted bunks
+    m.sign(28, 9, 'f5_tamsin_bunk')
     m.sign(11, 3, 'f5_roster'); m.sign(20, 3, 'f5_orders')
     for (x, y), sc in zip(((3, 5), (24, 5), (7, 13), (26, 13)), ('f5_bunk_letter', 'f5_bunk_dice', 'f5_bunk_boots', 'f5_bunk_lamp')):
         m.sign(x, y, sc)                                            # the marines' bunks: night nought, from below
@@ -319,7 +313,7 @@ def barracks():
 
 def armoury():
     m = fort_map('fort_armoury', seed=9)
-    props(m, [(4, 6, 'keg'), (5, 6, 'keg'), (16, 6, 'shot'), (17, 6, 'cannon'), (8, 9, 'crate'), (14, 9, 'crate')])
+    # kegs, the gun, shot, racks, crates and the bench are painted into the room (ts_fort dress)
     m.chest(3, 9, 'naval_pistol')
     m.chest(18, 9, 'officer_coat')
     m.chest(11, 5, 'firecracker', 3)
@@ -334,7 +328,7 @@ def signal(n):
     m = fort_map(nm, encounters='fort' if n < 2 else 'fort_quiet', seed=10 + n)
     if n == 0:
         m.set(15, 9, 'fstairs_up'); m.warp(15, 9, 'fort_signal_2', 15, 10, 'left')
-        props(m, [(5, 7, 'siglamp'), (7, 6, 'siglamp'), (12, 6, 'siglamp'), (14, 7, 'siglamp'), (4, 11, 'crate')])
+        props(m, [(5, 7, 'siglamp'), (7, 6, 'siglamp'), (12, 6, 'siglamp'), (14, 7, 'siglamp')])
         m.sign(5, 4, 'f5_sigboard'); m.sign(6, 4, 'f5_sigboard')
         m.sign(7, 6, 'f5_siglamps'); m.sign(12, 6, 'f5_siglamps')
         for x in (9, 10):
@@ -347,7 +341,7 @@ def signal(n):
             m.sign(x, 6, f'f5_halyard{i}')
     else:
         m.set(3, 10, 'fstairs_dn'); m.warp(3, 10, 'fort_signal_2', 4, 10, 'right')
-        props(m, [(8, 6, 'siglamp'), (11, 6, 'siglamp'), (14, 8, 'telescope'), (6, 12, 'crate')])
+        props(m, [(8, 6, 'siglamp'), (11, 6, 'siglamp'), (14, 8, 'telescope')])
         m.sign(14, 8, 'f5_telescope')
         m.sign(8, 6, 'f5_argus_engine'); m.sign(11, 6, 'f5_argus_engine')
     m.init = ('f5_sig1_init', 'f5_sig2_init', 'f5_sigtop_init')[n]
@@ -356,8 +350,7 @@ def signal(n):
 
 def keep_1():
     m = fort_map('fort_keep_1', music='SONG_FORT', seed=13)
-    props(m, [(6, 7, 'brazier'), (27, 7, 'brazier'), (6, 18, 'brazier'), (27, 18, 'brazier'),
-              (10, 6, 'chair'), (23, 6, 'chair')])
+    # the long table, braziers, hearth corner and card game are painted into the room (ts_fort dress)
     for i, x in enumerate((5, 11, 22, 28)):
         m.sign(x, 4, 'f5_portrait_keeper' if x == 22 else f'f5_portrait{i}')
     for x in (16, 17):
@@ -371,8 +364,7 @@ def keep_1():
 
 def keep_2():
     m = fort_map('fort_keep_2', music='SONG_CORVANE', seed=14)
-    pic(m, 'maptable', 12, 7)
-    props(m, [(19, 6, 'fdesk'), (20, 6, 'chair'), (5, 6, 'seachest'), (21, 12, 'candle'), (4, 12, 'candle')])
+    # the sea table, desk, stove, cot and the rest are painted into the room (ts_fort dress)
     for i, x in enumerate((4, 10, 14, 20)):
         m.sign(x, 3, 'f5_starchart')
     m.sign(19, 6, 'f5_letter')

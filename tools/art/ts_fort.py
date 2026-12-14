@@ -277,7 +277,23 @@ def mud_tex(seed):
     return n
 
 
-FLOORS = {'cobble': lambda s: cobble_tex(s), 'flags': flags_tex, 'planks': planks_tex,
+def deck_tex(seed):
+    """The signal top's floor: riveted iron plates (the turret deck under the Argus), worn bright in places."""
+    r = random.Random(seed)
+    c = Canvas(16, 16, IRON[1])
+    for (x0, y0, w, h) in ((0, 0, 10, 8), (10, 0, 6, 8), (0, 8, 5, 8), (5, 8, 11, 8)):
+        tone = r.choice((1, 1, 2))
+        c.rect(x0, y0, w, h, IRON[tone]); c.hline(x0, y0, w, IRON[tone + 1]); c.vline(x0, y0, h, I_OUT)
+        c.hline(x0, y0 + h - 1, w, I_OUT)
+        for (rx, ry) in ((x0 + 2, y0 + 2), (x0 + w - 2, y0 + 2)):
+            if 0 <= rx < 16:
+                c.set(rx, ry, IRON[4])
+    for _ in range(3):
+        c.set(r.randrange(16), r.randrange(16), RUST[0])
+    return c
+
+
+FLOORS = {'cobble': lambda s: cobble_tex(s), 'flags': flags_tex, 'planks': planks_tex, 'deck': deck_tex,
           'rock': rock_tex, 'mud': mud_tex}
 
 
@@ -599,7 +615,103 @@ def gate_face(seed, open_=False):
     return one_pal(c, 2) if open_ else force_pal(one_pal(c, 3), 3)
 
 
+def _figure(c, x, y, coat, hair, wig=False, h=14, arm=None):
+    """A painted standing figure in a portrait, feet at y + h."""
+    c.rect(x - 2, y + 5, 5, h - 5, coat); c.vline(x - 2, y + 5, h - 5, NAVY[3] if coat in NAVY[:3] else coat)
+    c.hline(x - 1, y + 6, 3, SAIL[2] if coat != SAIL[2] else SAIL[0])            # stock / collar
+    c.rect(x - 1, y + 1, 3, 4, SAIL[1]); c.set(x, y + 3, RED[0])
+    c.hline(x - 1, y, 3, hair)
+    if wig:
+        c.set(x - 2, y + 1, SAIL[2]); c.set(x + 2, y + 1, SAIL[2]); c.set(x - 2, y + 2, SAIL[2]); c.set(x + 2, y + 2, SAIL[2])
+    c.set(x - 1, y + 8, GOLD[1]); c.set(x + 1, y + 8, GOLD[1])
+    if arm:
+        c.line(x + 2, y + 7, x + 2 + arm[0], y + 7 + arm[1], coat)
+
+
+def portrait_big(seed, kind='burning'):
+    """A big gilt-framed portrait, 32 px wide, readable at 1x."""
+    c = Canvas(32, FH)
+    c.rect(2, 2, 28, 25, GOLD[0]); c.hline(2, 2, 28, GOLD[1]); c.vline(2, 2, 25, GOLD[1])
+    c.rect(4, 4, 24, 21, C_OUT)
+    bg = {'burning': NAVY[0], 'telescope': NAVY[1], 'dog': RED[0], 'keeper': GREY[0], 'corvane': C_OUT}[kind]
+    c.rect(5, 5, 22, 19, bg)
+    if kind == 'burning':
+        for y in range(9, 21):                                     # the ship on fire behind him
+            c.hline(17, y, 9 - abs(y - 15) // 2, RED[1] if y > 15 else RED[2])
+        c.rect(16, 18, 11, 3, NAVY[2]); c.vline(21, 7, 11, C_OUT)
+        for (x, y) in ((19, 8), (22, 10), (24, 7), (20, 12), (25, 12)):
+            c.set(x, y, GOLD[1]); c.set(x, y + 1, RED[2])
+        _figure(c, 11, 8, NAVY[2], SAIL[2], wig=True)
+    elif kind == 'telescope':
+        c.rect(5, 18, 22, 6, NAVY[2]); c.hline(5, 18, 22, NAVY[3])
+        _figure(c, 10, 7, NAVY[2], SAIL[2], wig=True, arm=(6, -3))
+        c.line(13, 11, 21, 6, GOLD[1]); c.line(13, 12, 21, 7, GOLD[0])
+    elif kind == 'dog':
+        _figure(c, 10, 6, NAVY[2], GREY[1], wig=True, h=16)
+        c.rect(15, 15, 9, 5, GREY[1]); c.hline(15, 15, 9, SAIL[1]); c.rect(22, 12, 4, 4, GREY[1])
+        c.set(25, 13, C_OUT); c.set(23, 13, C_OUT); c.vline(16, 20, 3, GREY[0]); c.vline(22, 20, 3, GREY[0])
+        c.set(14, 14, GREY[1]); c.set(13, 13, GREY[1]); c.set(21, 12, GREY[0])
+    elif kind == 'keeper':
+        _figure(c, 11, 7, NAVY[2], C_OUT, h=15)                     # the young officer, Corvane's face
+        _figure(c, 20, 8, SAIL[2], RED[0], h=14)                    # the keeper, laughing
+        c.hline(18, 21, 5, SAIL[0]); c.set(19, 22, SAIL[0]); c.set(21, 22, SAIL[0])
+        c.set(21, 13, GOLD[1])                                     # the lantern pin
+        c.set(20, 11, C_OUT); c.set(19, 10, C_OUT)                 # the laugh
+        c.rect(12, 27, 8, 3, GOLD[0]); c.line(13, 28, 18, 28, C_OUT)   # the scratched plaque
+    elif kind == 'corvane':
+        _figure(c, 16, 7, GREY[0], GREY[1], h=16)
+        c.rect(14, 12, 5, 11, GREY[1]); c.vline(14, 12, 11, GREY[0])
+    c = force_pal(c, 6)
+    return one_pal(c, 6)
+
+
+def starchart_big(seed, w=48):
+    """A wide star chart in a gold frame: constellations joined in fine lines, some crossed out."""
+    r = random.Random(seed)
+    c = Canvas(w, FH)
+    c.rect(1, 3, w - 2, 24, GOLD[0]); c.hline(1, 3, w - 2, GOLD[1])
+    c.rect(3, 5, w - 6, 20, NAVY[0])
+    stars = [(r.randrange(5, w - 5), r.randrange(7, 23)) for _ in range(w // 3)]
+    for i, (x, y) in enumerate(stars):
+        c.set(x, y, SAIL[2] if i % 3 else GOLD[1])
+    for a, b in zip(stars[::2], stars[1::2]):
+        if abs(a[0] - b[0]) < 14 and abs(a[1] - b[1]) < 10:
+            c.line(a[0], a[1], b[0], b[1], NAVY[2])
+    for (x, y) in stars[:3]:
+        c.set(x - 1, y - 1, RED[2]); c.set(x + 1, y + 1, RED[2]); c.set(x + 1, y - 1, RED[2]); c.set(x - 1, y + 1, RED[2])
+    c.ellipse(w // 2, 15, 7, 7, NAVY[1], fill=False)
+    c = force_pal(c, 6)
+    return one_pal(c, 6)
+
+
+def fireplace_big(seed):
+    """The keep's hearth, 48 px wide: a granite surround and mantel, logs and a fire (flames cycle)."""
+    c = Canvas(48, FH)
+    c.rect(2, 4, 44, 28, GRAN[3]); c.hline(0, 4, 48, GRAN[5]); c.rect(0, 5, 48, 3, GRAN[4]); c.hline(0, 8, 48, W_OUT)
+    c.vline(2, 8, 24, GRAN[5]); c.vline(45, 8, 24, GRAN[1])
+    for y in range(11, 32):
+        for x in range(8, 40):
+            if y >= 18 or ((x - 23.5) / 16) ** 2 + ((y - 18) / 7) ** 2 < 1:
+                c.set(x, y, W_OUT)
+    c.rect(12, 27, 24, 3, WOOD[1]); c.rect(14, 25, 20, 2, WOOD[2])
+    r = random.Random(seed)
+    for _ in range(46):
+        x, y = r.randrange(13, 35), r.randrange(15, 26)
+        if abs(x - 24) < (y - 13) * 1.1:
+            c.set(x, y, FLAME[(x + y) % 3])
+    c.hline(10, 31, 28, EMBER)
+    for (x, y) in ((6, 2), (20, 2), (34, 2)):                       # things on the mantel
+        c.rect(x, y, 3, 3, BRASS[2])
+    c.rect(26, 1, 6, 3, WOOD[3])
+    return c
+
+
 FEATURES = {
+    'fireplace_big': fireplace_big,
+    'portrait_burning': lambda s: portrait_big(s, 'burning'), 'portrait_telescope': lambda s: portrait_big(s, 'telescope'),
+    'portrait_dog': lambda s: portrait_big(s, 'dog'), 'portrait_keeper_big': lambda s: portrait_big(s, 'keeper'),
+    'portrait_corvane': lambda s: portrait_big(s, 'corvane'), 'starchart_big': lambda s: starchart_big(s),
+    'starchart_wide': lambda s: starchart_big(s, 64),
     'gate': gate_face, 'gate_open': lambda s: gate_face(s, open_=True),
     'slit': slit_face, 'window': window_face, 'window_lit': lambda s: window_face(s, lit=True),
     'window_moon': lambda s: window_face(s, moon=True), 'door': door_face,
@@ -788,6 +900,12 @@ def paint_room(spec):
             core = m & (e <= 0.75)
             col[core | soft] = LIGHT[col[core | soft]]
             special |= F & (e <= 1)
+        elif k == 'glow':                     # a pool of warm light round a fire or a lamp (same palette)
+            _, cx, cy, rx, ry = inl
+            e = np.hypot((xs - cx) / rx, (ys - cy) / ry)
+            m = F & (e <= 1) & (bay < np.clip((1 - e) * 1.5, 0, 0.75))
+            col[m] = LIGHT[col[m]]
+            special |= F & (e <= 1)
         elif k == 'puddle':
             _, cx, cy, rx, ry = inl
             e = np.hypot((xs - cx) / rx, (ys - cy) / ry) + 0.12 * np.sin(xs * 0.6 + ys * 0.4)
@@ -887,6 +1005,9 @@ def paint_room(spec):
     col[sh] = DARK[col[sh]]
     special |= sh
 
+    if spec.get('dress'):
+        _dress(spec['dress'], col, walk, special, F)
+
     for (x0, y0, cv) in spec.get('decals', ()):
         a = _arr(cv)
         sub = col[y0:y0 + a.shape[0], x0:x0 + a.shape[1]]
@@ -913,6 +1034,95 @@ def paint_room(spec):
             outs.append(b)
         col, walk, cls, plain_floor = outs
     return dict(col=col, walk=walk, cls=cls, plain=plain_floor, floor0=floor0)
+
+
+def _dress(items, col, walk, special, F):
+    """Paste painted furniture (fort_dress pieces): rugs first, then one union
+    of every piece's shadow (two steps dark next to the piece, one further
+    out, never stacked), then the pieces lowest last; block their footprints;
+    fold every 8x8 tile's piece pixels to one palette."""
+    Hh, W = col.shape
+    pm = np.zeros((Hh, W), bool)
+    pk = np.zeros((Hh, W), bool)                  # pixels of solid pieces (rugs count as floor below)
+    solid = np.zeros((Hh, W), bool)
+    shade = np.zeros((Hh, W), np.int8)
+
+    def place(x0, y0, pc):
+        a = _arr(pc.cv)
+        h, w = a.shape
+        xa, ya = max(0, -x0), max(0, -y0)
+        xb, yb = min(w, W - x0), min(h, Hh - y0)
+        return a[ya:yb, xa:xb], (slice(y0 + ya, y0 + yb), slice(x0 + xa, x0 + xb))
+    order = sorted(items, key=lambda it: (not it[2].flat, it[1] + it[2].cv.h))
+    for (x0, y0, pc) in order:
+        if not pc.flat:
+            continue
+        a, sl = place(x0, y0, pc)
+        m = (a % 16) != 0
+        col[sl][m] = a[m]
+        pm[sl] |= m
+    for (x0, y0, pc) in order:
+        if pc.flat:
+            continue
+        a, sl = place(x0, y0, pc)
+        m = np.zeros((Hh, W), bool)
+        m[sl] = (a % 16) != 0
+        solid |= m
+        for k in range(1, pc.sh + 1):
+            sm = shift_from(m, -k, -k)
+            shade[sm & (shade == 0)] = 1
+            if k <= 2:
+                shade[sm] = 2
+    shade[~F | solid] = 0
+    shmask = shade > 0
+    dk = DARK.copy()
+    dk[GOLD[1]], dk[GOLD[0]] = GOLD[0], GREY[0]          # gold in shade stays gold, then goes dark (not red)
+    for _ in range(2):
+        s1 = shade > 0
+        col[s1] = dk[col[s1]]
+        shade[s1] -= 1
+    for (x0, y0, pc) in order:
+        if pc.flat:
+            continue
+        a, sl = place(x0, y0, pc)
+        m = (a % 16) != 0
+        col[sl][m] = a[m]
+        pm[sl] |= m
+        pk[sl] |= m
+        h, w = pc.cv.h, pc.cv.w
+        bx0, by0, bx1, by1 = pc.block if pc.block else (0, int(h * 0.45), w, h)
+        walk[max(0, y0 + by0):max(0, y0 + by1), max(0, x0 + bx0):max(0, x0 + bx1)] = False
+    special |= pm | shmask
+    # one palette per tile among the piece pixels
+    for by in range(0, Hh, 8):
+        for bx in range(0, W, 8):
+            blk = pk[by:by + 8, bx:bx + 8]
+            if not blk.any():
+                continue
+            c = col[by:by + 8, bx:bx + 8]
+            pals = c[blk] // 16
+            vals, cnt = np.unique(pals, return_counts=True)
+            if len(vals) < 2:
+                continue
+            best = int(vals[np.argmax(cnt)])
+            targets = [P(best, s_) for s_ in range(1, 16) if PALS[best - 1][s_] != (0, 0, 0)]
+            for (yy, xx) in zip(*np.nonzero(blk & ((c // 16) != best))):
+                rgb = _rgb(int(c[yy, xx]))
+                c[yy, xx] = min(targets, key=lambda t: sum((p_ - q) ** 2 for p_, q in zip(_rgb(t), rgb)))
+
+
+def _rag_cv():
+    cv = Canvas(10, 6)
+    cv.rect(1, 1, 7, 3, CANVAS[1]); cv.set(8, 2, CANVAS[1]); cv.set(2, 2, TAR[0]); cv.set(5, 3, TAR[0])
+    return cv
+
+
+def _coil_cv(rr):
+    import fort_dress as D
+    cv = Canvas(int(rr * 2 + 10), int(rr * 2 + 4))
+    D.coil(cv, rr + 2, rr + 1, rr)
+    cv.outline(D_OUT)
+    return cv
 
 
 def room_cells(name, spec):
@@ -973,6 +1183,7 @@ def rooms():
     """Fort Corvane, room by room. Pixel coordinates (C(n) = cell n).
     features: (x, name) or (x, name, foot_y); doors: lower face cells that
     are walkable doors (the warps in tools/maps/ch5.py sit on them)."""
+    import fort_dress as D
     R = {}
     # ---- outside: the causeway, the curtain wall and the gatehouse ----
     R['fort_gate'] = dict(
@@ -1034,7 +1245,14 @@ def rooms():
                   (C(13.5), 'board', C(10)), (C(27), 'window_moon', C(10)), (C(30), 'door', C(8)),
                   (C(5.5), 'window_moon', C(4)), (C(17), 'window_moon', C(4))],
         inlays=[('straw', C(5), C(6.5), 14, 6, 1), ('straw', C(17), C(6.5), 12, 6, 2),
-                ('puddle', C(9), C(13.5), 12, 4)],
+                ('puddle', C(9), C(13.5), 12, 4), ('straw', C(23), C(6.6), 14, 7, 3)],
+        # art (ch5-r2): a bed in each cell, the guards' table in the alcove, kit along the corridor
+        dress=[(C(5) + 12, C(4) + 4, D.plank_bed(1)), (C(11) + 2, C(4) + 8, D.plank_bed(2)),
+               (C(14) + 10, C(4) + 4, D.plank_bed(3, blanket=OLIVE)), (C(22) + 6, C(6) + 4, D.chain_stake(1)),
+               (C(15) + 6, C(13) + 4, D.table(32, 14, seed=5, things=[('dice', 6, 4), ('keys', 14, 3), ('mug', 24, 3)])),
+               (C(18) + 6, C(13) + 6, D.stool()), (C(14) + 4, C(13) + 8, D.stool()),
+               (C(2) + 6, C(12) + 6, D.sacks(5, n=2)), (C(26) + 2, C(13) + 2, D.barrel(9)),
+               (C(25), C(13) + 10, D.bucket(3))],
         doors=[(30, 7)],
         alts=[('open', [(C(4), 'cell_open', C(10))], [(4, 8), (4, 9)], [(4, 8), (4, 9)])],
     )
@@ -1044,8 +1262,14 @@ def rooms():
                ('rect', C(11), C(13.5), C(14), C(16))],
         features=[(C(3), 'cage'), (C(5), 'cage'), (C(7), 'cage'), (C(14), 'cage'), (C(16), 'cage'),
                   (C(10.5), 'board'), (C(19), 'cage')],
-        inlays=[('straw', C(8), C(9), 26, 12, 11), ('straw', C(19), C(10), 18, 10, 12),
-                ('puddle', C(14), C(11), 12, 4)],
+        inlays=[('straw', C(4), C(6.5), 34, 9, 11), ('straw', C(15), C(6.4), 24, 8, 12),
+                ('straw', C(19.5), C(6.5), 20, 8, 13), ('puddle', C(14), C(11), 12, 4)],
+        # art (ch5-r2): straw thrown down under the cages, the water trough, the kennel-master's block,
+        # chain stakes, feed sacks; the middle is left open for the hounds
+        dress=[(C(2) + 2, C(8) + 6, D.trough(36)), (C(20) + 4, C(8) + 10, D.chopping_block()),
+               (C(8) + 4, C(7) + 6, D.chain_stake(2)), (C(16), C(8) + 2, D.chain_stake(3)),
+               (C(18) + 6, C(11) + 2, D.sacks(6, n=3)), (C(7) + 6, C(11) + 6, D.barrel(10)),
+               (C(9) + 2, C(12) + 4, D.bucket(4))],
     )
     # ---- the lower block and the oubliette ----
     R['fort_cells_2'] = dict(
@@ -1056,34 +1280,102 @@ def rooms():
                ('ell', C(18), C(16), C(6.2), C(4.6)),                # the oubliette
                ('ell', C(7), C(15), C(3.5), C(2.6))],                # the guard room
         features=[(C(8), 'cell', C(5)), (C(11), 'cell', C(5)), (C(14), 'window_moon', C(5))],
-        inlays=[('moon', C(18), C(16.4), 34, 22), ('straw', C(20), C(18), 14, 6, 21),
-                ('ring', C(14), C(7.2), 6)],
+        inlays=[('moon', C(18), C(16.4), 34, 22), ('straw', C(20), C(18), 14, 6, 21)],
+        # art (ch5-r2): Hob's corner of the oubliette (his plank bed, his bowl, the chain), the guard
+        # room's table; the moonlight through the grate above stays the only light down here
+        dress=[(C(21) + 4, C(15) - 2, D.plank_bed(4, blanket=OLIVE)), (C(14) + 4, C(17) + 4, D.chain_stake(4)),
+               (C(15) + 10, C(14) + 2, D.bucket(5)),
+               (C(5) - 2, C(14) - 4, D.table(34, 14, seed=7, things=[('cards', 10, 4, 4), ('lamp', 24, -2), ('mug', 4, 3)])),
+               (C(5) + 2, C(15) + 2, D.stool()), (C(8) + 2, C(13), D.sea_chest(3, w=20)),
+               (C(12) + 2, C(6) + 6, D.sacks(7, n=2))],
     )
     R['fort_chartroom'] = dict(
         w=26, h=16, seed=13, kind='planks',
         floor=[('rrect', C(2), C(4), C(24), C(13), 18), ('rect', C(11.5), C(13), C(14.5), C(16))],
         features=[(C(4), 'chart'), (C(6.5), 'window_moon'), (C(9), 'chart'), (C(15), 'chart'),
                   (C(17.5), 'window_moon'), (C(20), 'chart'), (C(12), 'banner')],
-        inlays=[('rug', C(13), C(9), 72, 28, 'rect')],
-        mirror=('L', [(C(11), C(2), C(15), C(5))]),
+        # art (ch5-r2): the sea table (the five towers ruled on it), the code-book desk, a drafting table,
+        # chart rolls and the plan chest; no centred rug, not mirrored
+        dress=[(C(3) + 2, C(8) - 2, D.rug(56, 30, field=RED, border=GOLD, seed=21, worn=0.5, turned='ne')),
+               (C(11) + 5, C(7) - 2, D.map_table(54, 40, seed=9, kind="towers")),
+               (C(15) + 4, C(4) + 8, D.desk(42, 20, seed=6, things=[
+                   ('openbook', 4, 3), ('ink', 18, 5), ('papers', 26, 4, 3), ('lamp', 34, 0)])),
+               (C(16), C(4) - 2, D.chair('s')),
+               (C(3) + 4, C(4) + 10, D.table(34, 18, seed=14, things=[('dividers', 8, 2), ('chart', 14, 2, 16, 11)])),
+               (C(4) + 6, C(6) + 4, D.chair('n')),
+               (C(20) + 2, C(4) + 10, D.lectern(2)), (C(22) + 2, C(7), D.chart_rolls(5)),
+               (C(3) + 2, C(10) + 4, D.sea_chest(9, w=28)), (C(21) + 6, C(10), D.candle_stand()),
+               (C(8) + 6, C(10) + 4, D.chair('x')), (C(18) + 4, C(10) + 2, D.chart_rolls(6)),
+               (C(6) + 2, C(8) + 2, D.chair('e'))],
     )
     R['fort_barracks'] = dict(
         w=32, h=18, seed=15, kind='planks',
         floor=[('rrect', C(2), C(4), C(30), C(15), 14), ('rect', C(14.5), C(15), C(17.5), C(18))],
         features=[(C(4), 'rack'), (C(7), 'window_moon'), (C(11), 'board'), (C(15), 'banner'),
                   (C(20), 'board'), (C(24), 'window_moon'), (C(27), 'rack')],
-        inlays=[('straw', C(26), C(11), 20, 8, 16), ('puddle', C(9), C(12), 10, 3)],
-        mirror=('L', [(C(10), C(2), C(22), C(5))]),
+        # art (ch5-r2): full-size bunks in uneven rows (heads to the walls), each with its own story (the
+        # letter, the dice, the boots, the lamp: the sign cells in ch5.py), lockers and kit at their feet,
+        # the mess table, a card game, Tamsin's squared-away officer's bunk; not mirrored
+        inlays=[('glow', C(18) + 4, C(9) + 10, 40, 24)],
+        dress=[(C(3) - 2, C(4), D.bunk(1, kind='sleeper', things=[('papers', 7, 20, 2)])),
+               (C(4) + 12, C(4), D.bunk(2, kind='rumpled')), (C(6) + 10, C(4), D.bunk(3, kind='sleeper')),
+               (C(9) + 2, C(4) + 2, D.bunk(4, kind='stripped')),
+               (C(24) - 2, C(4), D.bunk(5, kind='made', things=[('dice', 8, 22)])),
+               (C(25) + 12, C(4), D.bunk(6, kind='sleeper')),
+               (C(2) + 4, C(12) - 2, D.bunk(7, kind='sleeper')), (C(4) + 6, C(12) - 2, D.bunk(8, kind='made')),
+               (C(7) - 2, C(12) - 4, D.bunk(9, kind='rumpled')), (C(24) + 4, C(12) - 2, D.bunk(10, kind='sleeper')),
+               (C(26) - 2, C(12) - 2, D.bunk(11, kind='made')), (C(27) + 10, C(12) - 4, D.bunk(12, kind='stripped')),
+               (C(28) - 2, C(8), D.bunk(13, kind='officer')),
+               (C(3), C(6) + 4, D.footlocker(1, things=[('mug', 6, 4)])), (C(6) + 12, C(6) + 6, D.footlocker(2)),
+               (C(24), C(6) + 4, D.footlocker(3, things=[('cards', 8, 5, 3)])),
+               (C(7) + 6, C(11), D.boots()), (C(26) + 4, C(11) + 2, D.lantern(lit=True)),
+               (C(4) + 10, C(11) - 2, D.kitbag(1)), (C(22) + 8, C(12), D.kitbag(2)),
+               (C(10) + 8, C(6) + 6, D.long_table(100, 24, seed=3, things=[
+                   ('plate', 10, 6), ('mug', 22, 4), ('bread', 36, 10), ('mug', 52, 6), ('plate', 70, 11),
+                   ('bottle_down', 82, 5)])),
+               (C(11), C(6) - 2, D.stool()), (C(13) + 4, C(6) - 4, D.stool()), (C(10) + 14, C(8) + 6, D.stool()),
+               (C(15), C(8) + 8, D.stool()),
+               (C(18), C(9) + 2, D.table(30, 18, seed=8, round_=True, things=[
+                   ('cards', 11, 5, 5), ('coins', 18, 8, 6), ('dice', 6, 7), ('mug', 22, 3)])),
+               (C(17) - 2, C(10) + 4, D.stool()), (C(20), C(9) + 6, D.stool()), (C(19), C(11) + 4, D.stool()),
+               (C(19) + 6, C(9) - 2, D.lantern()),
+               (C(16) + 2, C(4) + 4, D.brazier(4)), (C(12) + 4, C(12) + 4, D.bucket(1, mop=True)),
+               (C(21) + 6, C(13) + 4, D.Piece(D.Canvas(16, 16), flat=True)),
+               (C(10) + 2, C(13), D.sea_chest(6)), (C(21), C(5), D.barrel(2)),
+               (C(22) + 4, C(8) + 4, D.Piece(_coil_cv(5), flat=True)), (C(21), C(10), D.crate(18, 18, seed=4)),
+               (C(22) + 4, C(9) + 6, D.Piece(_coil_cv(4), flat=True))],
     )
     R['fort_armoury'] = dict(
         w=22, h=14, seed=17, kind='flags',
         floor=[('rrect', C(2), C(4), C(20), C(11.5), 12), ('rect', C(9.5), C(11.5), C(12.5), C(14))],
-        features=[(C(3), 'rack'), (C(5), 'rack'), (C(7), 'rack'), (C(10), 'banner'),
-                  (C(13), 'rack'), (C(15), 'rack'), (C(17), 'rack')],
-        inlays=[('ring', C(11), C(8), 6)],
-        mirror=('L', []),
+        features=[(C(3), 'rack'), (C(5), 'rack'), (C(7.5), 'board'), (C(10), 'banner'),
+                  (C(14), 'rack'), (C(16.5), 'rack'), (C(18.5), 'window')],
+        # art (ch5-r2): powder kegs in the corner, a gun on its carriage half cleaned, shot piled, a rack
+        # with a musket missing, an opened crate of new muskets in straw, the armourer's bench
+        dress=[(C(2) + 4, C(4) + 6, D.barrel(1, powder=True)), (C(3) + 4, C(4) + 10, D.barrel(2, powder=True)),
+               (C(2) + 2, C(6) + 6, D.barrel(3, lying=True)),
+               (C(4) + 4, C(7) + 2, D.cannon('e')), (C(6) + 8, C(6) + 2, D.bucket(2, mop=True)),
+               (C(15) + 6, C(4) + 8, D.shot_pile(4)), (C(18), C(6) + 6, D.shot_pile(3)),
+               (C(12) + 6, C(6) + 4, D.rack(3, gap=2)),
+               (C(6) + 6, C(9) + 4, D.crate(22, 20, seed=7, lid_off=True, straw=True)),
+               (C(14) + 2, C(9) + 2, D.workbench(40, seed=5, things=[('tools', 4, 6), ('musket', 14, 9, 18), ('rag', 6, 11)])),
+               (C(8) + 4, C(4) + 8, D.crate(18, 18, seed=8, stencil=RED[1])),
+               (C(7) + 8, C(7) + 4, D.Piece(_rag_cv(), flat=True))],
     )
-    # ---- the signal tower: three round floors ----
+    # ---- the signal tower: three round floors, each its own room (art ch5-r2: not mirrored, no ring) ----
+    dress = {
+        'fort_signal_1': [(C(3) + 2, C(8) + 6, D.workbench(36, seed=7, things=[('tools', 3, 5), ('lamp', 22, 2), ('rag', 14, 10)])),
+                          (C(5) + 4, C(12) + 2, D.barrel(5)), (C(6) + 8, C(13) + 2, D.barrel(6, lying=True)),
+                          (C(11) + 2, C(8) + 8, D.Piece(_coil_cv(5), flat=True)), (C(12) + 6, C(12) + 2, D.sacks(4, n=2))],
+        'fort_signal_2': [(C(4) + 4, C(8) + 6, D.flag_bin(1, (RED, GOLD, NAVY))),
+                          (C(12) + 6, C(11) + 4, D.flag_bin(2, (SAIL, RED, GOLD))),
+                          (C(7), C(12) + 2, D.flags_on_table(3)), (C(14) + 2, C(7) + 6, D.lectern(4)),
+                          (C(5) + 8, C(11) + 2, D.Piece(_coil_cv(4), flat=True)), (C(9) + 6, C(13) + 8, D.stool())],
+        'fort_signal_top': [(C(4) + 6, C(7) + 2, D.desk(34, 18, seed=9, things=[('openbook', 4, 2), ('lamp', 22, -1)])),
+                            (C(5) + 2, C(6) - 4, D.chair('s')), (C(12) + 4, C(11) + 2, D.barrel(7)),
+                            (C(13) + 10, C(11) + 6, D.barrel(8)), (C(9) + 2, C(12) + 6, D.lantern()),
+                            (C(15) + 4, C(10) + 2, D.Piece(_coil_cv(5), flat=True))],
+    }
     for nm, sd, feats in (('fort_signal_1', 19, [(C(5), 'board'), (C(9.5), 'window_moon'), (C(14), 'locker')]),
                           ('fort_signal_2', 21, [(C(4), 'locker'), (C(6.5), 'locker'), (C(9.5), 'window_moon'),
                                                  (C(12.5), 'locker'), (C(15), 'locker')]),
@@ -1093,29 +1385,65 @@ def rooms():
         if nm == 'fort_signal_1':
             fl.append(('rect', C(9), C(15), C(11), C(18)))
         R[nm] = dict(
-            w=20, h=18, seed=sd, kind='planks' if nm != 'fort_signal_1' else 'flags', wall='granite',
-            floor=fl, features=feats,
-            inlays=[('ring', C(10), C(10), 10)] if nm == 'fort_signal_1' else [],
-            mirror=('L', []),
+            w=20, h=18, seed=sd, wall='granite',
+            kind={'fort_signal_1': 'flags', 'fort_signal_2': 'planks', 'fort_signal_top': 'deck'}[nm],
+            floor=fl, features=feats, dress=dress[nm],
         )
     # ---- the keep ----
     R['fort_keep_1'] = dict(
         w=34, h=24, seed=25, kind='flags',
         floor=[('rrect', C(3), C(5), C(31), C(21), 28), ('rect', C(15.5), C(21), C(18.5), C(24)),
                ('rect', C(31), C(11), C(34), C(13))],
-        features=[(C(5), 'portrait'), (C(8), 'window_lit'), (C(11), 'portrait'), (C(14), 'banner'),
-                  (C(16.5), 'fireplace'), (C(19), 'banner'), (C(22), 'portrait_keeper'), (C(25), 'window_lit'),
-                  (C(28), 'portrait')],
-        inlays=[('rug', C(17), C(13.5), 26, 116, 'rect', 'stripe')],   # a runner from the door to the hearth
-        mirror=('L', [(C(21), C(2), C(24), C(6)), (C(30), C(10), C(34), C(14))]),
+        # art (ch5-r2): big readable portraits, no runner; a long table off-centre west, the hearth corner
+        # with an armchair and the dog's basket, the guards' card game in the south-east, braziers that light
+        features=[(C(5) - 8, 'portrait_burning'), (C(8), 'window_lit'), (C(11) - 8, 'portrait_telescope'),
+                  (C(14), 'banner'), (C(15.5), 'fireplace_big'), (C(19), 'banner'), (C(22) - 8, 'portrait_keeper_big'),
+                  (C(25), 'window_lit'), (C(28) - 8, 'portrait_dog')],
+        inlays=[('glow', C(17), C(5) + 4, 64, 30)],
+        dress=[(C(13) + 6, C(5) + 6, D.rug(84, 34, seed=3, turned='se')),
+               (C(5), C(10) + 4, D.long_table(176, 30, seed=7, things=[
+                   ('plate', 12, 8), ('cup', 20, 5), ('plate', 40, 18), ('bread', 30, 14), ('candles', 52, 4),
+                   ('chart', 70, 4, 34, 18), ('dagger', 82, 12), ('plate', 116, 9), ('cup_down', 124, 15),
+                   ('bottle', 104, 4), ('candles', 140, 6), ('plate', 158, 17), ('keys', 150, 8)])),
+               (C(5) + 6, C(9) + 6, D.chair('s')), (C(7) + 2, C(9) + 4, D.chair('s')),
+               (C(10) + 6, C(9) + 8, D.chair('s')), (C(13) + 4, C(9) + 6, D.chair('s')),
+               (C(6) - 2, C(12) + 8, D.chair('n')), (C(9) + 4, C(13), D.chair('n')),
+               (C(12), C(12) + 10, D.chair('n')), (C(14) + 6, C(13) + 4, D.chair('x')),
+               (C(4) - 2, C(10) + 10, D.chair('e')),
+               (C(14) + 4, C(6) + 6, D.armchair('e')), (C(16) + 4, C(7) + 4, D.side_table(5, things=[
+                   ('bottle', 3, 2), ('cup', 10, 4), ('pipe', 8, 8)])),
+               (C(19) + 10, C(6) + 4, D.dog_bed()),
+               (C(4) - 2, C(7) + 6, D.brazier(1)), (C(28), C(8) + 8, D.brazier(2)), (C(26), C(16) - 4, D.brazier(3)),
+               (C(21) + 4, C(16) + 4, D.table(30, 18, seed=9, round_=True, things=[
+                   ('cards', 12, 6, 6), ('coins', 18, 9, 5), ('mug', 5, 5), ('mug', 22, 4)])),
+               (C(20) + 6, C(17) + 6, D.stool()), (C(23) + 10, C(16) + 2, D.stool()), (C(22) + 8, C(18) + 4, D.stool()),
+               (C(24) + 4, C(18) + 8, D.lantern()),
+               (C(3) + 6, C(15) + 2, D.table(40, 16, seed=11, things=[
+                   ('bottle', 4, 3), ('bottle', 9, 2), ('bottle_down', 24, 6), ('cup', 16, 6)])),
+               (C(4) + 2, C(18) + 2, D.sea_chest(4)), (C(27) + 12, C(14) + 4, D.coatstand(coat=NAVY[1:3])),
+               (C(22) + 4, C(9) + 2, D.globe()), (C(24) + 6, C(8) + 10, D.lectern()),
+               (C(28) - 4, C(12) + 10, D.crate(20, 20, seed=5)), (C(29) + 2, C(13) + 6, D.sacks(2, n=2))],
     )
     R['fort_keep_2'] = dict(
         w=26, h=18, seed=27, kind='planks',
         floor=[('rrect', C(2), C(4), C(24), C(15), 20), ('rect', C(2), C(15), C(5), C(18))],
-        features=[(C(4), 'starchart'), (C(7), 'window_moon'), (C(10), 'starchart'), (C(12), 'banner'),
-                  (C(14), 'starchart'), (C(17), 'window_moon'), (C(20), 'starchart')],
-        inlays=[('rug', C(13), C(9.5), 60, 30, 'rect', 'plain')],
-        mirror=('L', [(0, C(14), C(6), C(18)), (C(20), C(14), C(26), C(18))]),
+        # art (ch5-r2): the star-chart wall, the sea table with two chairs facing across it, Corvane's
+        # desk, the stove in the corner, his cot, globe and telescope; nothing centred, nothing mirrored
+        features=[(C(2.5), 'starchart_wide'), (C(7), 'window_moon'), (C(9), 'starchart_big'),
+                  (C(13), 'starchart_big'), (C(17), 'window_moon'), (C(20), 'starchart')],
+        inlays=[('glow', C(23), C(8), 44, 28)],
+        dress=[(C(9) + 4, C(7) - 4, D.rug(100, 54, field=NAVY, border=GOLD, seed=12, worn=0.45, turned='sw')),
+               (C(11) + 5, C(7) - 2, D.map_table(54, 40, seed=6)),
+               (C(10) - 4, C(8) - 6, D.chair('e')), (C(15) + 3, C(8) - 4, D.chair('w')),
+               (C(18) + 2, C(5) + 8, D.desk(46, 22, seed=4, things=[
+                   ('papers', 6, 3, 4), ('openbook', 16, 4), ('ink', 30, 6), ('lamp', 38, 0), ('hat', 2, 10)])),
+               (C(19) + 4, C(4) + 4, D.chair('s', seat=NAVY[1])),
+               (C(22) + 2, C(7) + 8 - 28 - 44, D.stove(1, pipe=44)),
+               (C(21) + 2, C(10) + 4, D.cot(blanket=GREY)), (C(19) + 10, C(13) + 2, D.footlocker(things=[('book', 4, 3)])),
+               (C(3) + 4, C(7) + 10, D.globe()), (C(7) - 4, C(5) + 2, D.telescope()),
+               (C(4) + 4, C(5) + 6, D.sea_chest(2, open_=True)), (C(16) + 2, C(4) + 6, D.coatstand(coat=GREY)),
+               (C(4) + 2, C(11) + 2, D.candle_stand()), (C(15), C(11) + 10, D.chart_rolls(3)),
+               (C(6) + 4, C(12), D.table(36, 16, seed=13, things=[('book', 3, 3, NAVY[2]), ('book', 11, 2), ('papers', 25, 4, 2)]))],
     )
     R['fort_seagate'] = dict(
         w=30, h=20, seed=29, kind='rock', wall='granite',
@@ -1134,14 +1462,19 @@ def rooms():
 ROOM_SETS = {
     'fort_out': ('fort_gate',),
     'fort_yard': ('fort_yard',),
-    'fort_cells': ('fort_cells_1', 'fort_kennels'),
+    'fort_cells': ('fort_cells_1',),
+    'fort_kennels': ('fort_kennels',),
     'fort_deep': ('fort_cells_2',),
-    'fort_quarters': ('fort_chartroom', 'fort_barracks', 'fort_armoury'),
-    'fort_tower': ('fort_signal_1', 'fort_signal_2', 'fort_signal_top'),
-    'fort_keep': ('fort_keep_1', 'fort_keep_2'),
+    'fort_quarters': ('fort_chartroom',),
+    'fort_barracks': ('fort_barracks',),
+    'fort_armoury': ('fort_armoury',),
+    'fort_tower': ('fort_signal_1', 'fort_signal_2'),
+    'fort_tower_top': ('fort_signal_top',),
+    'fort_keep': ('fort_keep_1',),
+    'fort_admiral': ('fort_keep_2',),
     'fort_sea': ('fort_seagate',),
 }
-FLOOR_NAMES = {'flags': 'flags', 'cobble': 'cobble', 'planks': 'planks', 'rock': 'rock', 'mud': 'mud'}
+FLOOR_NAMES = {'deck': 'deck', 'flags': 'flags', 'cobble': 'cobble', 'planks': 'planks', 'rock': 'rock', 'mud': 'mud'}
 
 
 def build_fort(name, outdir=None):
