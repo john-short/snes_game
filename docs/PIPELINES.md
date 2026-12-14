@@ -209,16 +209,26 @@ than cutting the art: that is per-map tile streaming at no engine cost.
 2. Add a sheet to `SHEETS`: `(name, palette, dict(hair=..., body='adult|broad|child|stooped', dress=, extras=(...), head='wolf'))`.
    Hair styles, extras and the wolf parts are in `tools/art/chars.py`. Use `SPR_<NAME>` in maps and `spawn`.
 3. Check it by rendering `chars.body_frames(spec)` with `Canvas.to_image` (scaled 6x), and in-game.
-4. Hand touches on top of the generated frames go in `CUSTOM_FRAMES` (sprites.py): Corvane's gold piping, cockade, white facings and gold hem; Tamsin's white crossbelt.
+4. Hand touches on top of the generated frames go in `CUSTOM_FRAMES` (sprites.py): Corvane's gold piping, cockade, white facings and gold hem; Tamsin's white crossbelt; Teo's diver's mask and Wren's veil band (`_hairline`).
+5. Walk frames: steps 1 and 2 must differ (the engine plays 1,0,2,0). Legs come from `LEGS`; skirts and coats get
+   `chars._hem_step` (hem swings toward the planted foot, the other foot lifts to the hem; in profile a stride then
+   a passing pose). `sprites.sheet_frames` then adds `chars.bob` (head and torso 1 px lower on the step frames) to
+   every grown-up sheet, after `CUSTOM_FRAMES`, because those patch fixed rows. Always build frames through
+   `sheet_frames`, not `body_frames`, when you want what ships.
+6. No two named people share a sheet (sprite review r1): change the hair, extras or palette, or add a custom touch.
+   The Hask Varrin use palettes 22-25 (brown, silver, dark, grizzled), never Osk's palette 1.
 
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
 Check `build/battle_party_preview.png`. The menu portrait is pose 0.
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows 18 px
+apart, feet on the backdrop floor (y 104-158). A figure is 32x32 (up to 22 px wide), so keep the column gap at least
+the step-forward (`BtAttackAnim`, 14 px) plus the figure width, or a back-column striker walks through a neighbour.
 
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
    Stats come from the level curve times the multipliers.
-2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py). Chapter 3's are in painted_ch3.py, Chapter 4's in painted_ch4.py, Chapter 5's in painted_ch5.py, Chapter 6's in painted_ch6.py (run one to write a preview sheet; painted_ch5's sheet also shows the 1x play size under each picture). A drawing can exist before its enemy: only arts used in enemies.py are converted and packed.
+2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py). Chapter 3's are in painted_ch3.py, Chapter 4's in painted_ch4.py, Chapter 5's in painted_ch5.py, Chapter 6's in painted_ch6.py, and the Ch6 tower trash, the Rime frost trio and the redrawn Proctor-General and Captain Orme in painted_ch6b.py (run one to write a preview sheet; painted_ch5's sheet also shows the 1x play size under each picture). A drawing can exist before its enemy: only arts used in enemies.py are converted and packed.
    Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7, then $FE-FF); the build stops with 'enemy graphics overflow' when they're full.
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
@@ -271,7 +281,14 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
 ## The world map (tools/art/m7world.py)
 1. Geography is code: `BASINS` (centre, radii, depth, region), `PLACES`, sailing lanes, the lava zone and the rime
    edge, all on fbm noise; `classify` turns height into terrain classes (sand, mud, salt, wet, water, rock,
-   lane, lava, ice...). `paint` gives each class a painted look; k-means packs the plane into 256 8x8 chars.
+   lane, lava, ice...). The plane is a designed tile kit, not a painting (early-art r1): `RAMPS` gives each
+   class a 4-step ramp; `kit_cells` reads the class at every cell corner and keys each 8x8 cell as a base
+   char (class, tone from hill shade, one of 4 micro-textures) or a corner transition (two classes, 4-bit
+   corner mask, edge bent inside the cell, foam on water, a dark lip on the higher ground, haze by checker);
+   `build` keeps every base key and the most used transitions up to 256 chars (rare ones fall back to the
+   majority class's base char) and places them by key, so nothing is averaged. A 12th kit class is the rim
+   haze; char 0 is its tile (M7SEL `$C0` repeats it past the edge). `paint`/`paint_px` are the old painters,
+   kept for reference. KS 136 / YACHT_BACK 256: 1:1 at the yacht (world.asm's camera uses BACK = 256).
 2. Docks: add a row to `DOCKS` (world x, y, map, arrival cell and dir, condition, launch cell). The build
    checks the launch cell is sailable and writes the `w6_sail_<place>` script; a map's landing row is a row of
    triggers running it (ch6.py `sail_row`). Landmarks: `MARKS` (towers light up when their flag is set).

@@ -207,11 +207,12 @@ script h6_elder_a
   text "Elder Senn: It was a fair price, Maro, and I won't pretend it wasn't. Twelve crowns a crate, and no questions. The fish had been going for years. Sealed crates. We didn't open them."
   text "Osk: And the chart?"
   text "Elder Maro: That was me. Your keeper came here in the spring, worried about his flame going blue, and asked for the old road to the abbey, in case he ever needed it with the sea out. I sold it to him. The first keeper who ever asked."
+  text "Mira: He told me he won it at cards. ...He told me that so I'd never go looking for it."
   text "Osk: You rowed their crates. You sold the road."
   text "Elder Maro: We did. And we took the coin. And that is not the whole of it, so let me tell you the rest before Senn makes it worse."
   text "Elder Maro: The Admiral came himself. Corvane. He sat where you're sitting. He told us that the sea would go. Not if. When. He told us the night."
   text "Mira: He warned you."
-  text "Elder Maro: He warned us. He said, pull your boats up off the reef, bring in your nets, put your old ones somewhere high. He said it as if he were sorry. He said we were the only people on the sea he could tell, because we'd sold him the road and so we'd keep our mouths shut."
+  text "Elder Maro: He warned us. He said, pull your boats up off the reef, bring in your nets, put your old ones somewhere high. He said it as if he were sorry. He said we were the only people on the sea he could tell, because we'd rowed his crates and so we'd keep our mouths shut."
   text "Osk: And you did."
   text "Elder Ash: And we did."
   text "Osk: Brindle didn't get a warning. Gallow didn't. The Tidewives didn't. Teo, my partner, was inside the Halvard when the water went. He nearly died in there. He's the nearest thing to a brother I've got, and he nearly died, and you knew."
@@ -325,7 +326,7 @@ script k6_isle_init
   ifnot SKERRY_ELDERS -> done
   if SKERRY_LIT -> done
   spawn 10 varrin_elder 16 25 up
-  spawn 11 varrin_elder 19 25 up
+  spawn 11 varrin_elder2 19 25 up
   if K6_ARRIVED -> done
   setflag K6_ARRIVED
   fadein
@@ -726,9 +727,9 @@ script q6_board
 script q6_orders
   text "The order book, chained to the sergeant's desk. Most pages are the dull business of a station: water, powder, a man on report for singing on watch."
   text "Tucked into the back cover, its seal cut, a sheet of heavy Admiralty paper."
-  text "By the hand of the Admiral. On the night of the new moon, at the second bell, the keeper's shard is to be lifted from the lens and delivered to the Meridian. Should it fail aboard, it is to be returned to its lamp room under seal, the case locked. The lamp is to stay dark. The station is to be held. No explanation is to be given to the men. Corvane."
+  text "By the hand of the Admiral. On night nought, at the first hour, when the signal lamps show, the keeper's shard is to be lifted from the lens and delivered to the Meridian. Should it fail aboard, it is to be returned to its lamp room under seal, the case locked. The lamp is to stay dark. The station is to be held. No explanation is to be given to the men. Corvane."
   setflag G6_ORDERS
-  text "Tamsin: That's the same hand that wrote the boats' orders on night nought, word for word. He wrote them all himself, one each. This one sent the shard back here under seal, after."
+  text "Tamsin: That's the same hand that wrote the boats' orders on night nought. The same hour, the same words. He wrote them all himself, one each. This one sent the shard back here under seal, after."
   end
 
 script q6_m2

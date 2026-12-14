@@ -121,8 +121,8 @@ script s5_k_chest
 
 script s5_k_log
   if KESTREL_LOG -> again
-  text "The ship's log, chained to the table, kept in a small upright hand. Most of it is weather and stores. Wind south-west, fresh. Carried the lamp inspector to Brindle. To Hask. To the Mire."
-  text "Then a heavy line ruled across the page, and no date. \"All lights out at the stroke. Kestrel ordered to stand off Gale Rock and show no lamp. Did so.\" Under it, smaller: \"God help me, I did so. T.H.\""
+  text "The ship's log, chained to the table, kept in a small upright hand. Most of it is weather and stores. Wind south-west, fresh. Lamp inspection: Brindle. Hask. The Mire."
+  text "Then a heavy line ruled across the page, and under it: \"Night nought. Kestrel ordered to lie off the fort and show no lamp. Lieutenant ashore to the signal tower. All lights out at the stroke. Did so.\" Under it, smaller: \"God help me, I did so. T.H.\""
   text "\"Day one. The sea falling faster than any tide. Aground on the Shoals by the second bell. Commodore Vash signals: abandon her, crew to the fort.\""
   text "\"Day two. Crew paid off and sent home by order. They were good hands, every one. I have written down where each of them lives, so I can find them again when this is done.\""
   text "Six names follow, each with a port: Wick Aldous, bosun, of Gallow. Jenna Marr of Veil. Old Pim, who signs with a fish, of the abbey rock. Dace Fell, who never says a word, of Hask. Ness Corley of Gale Rock. And Hannah Rook, cook, of the Rime Shelf."
@@ -343,7 +343,7 @@ script f5_osk
   text "Osk rejoined the party!"
   setflag OSK_FREED
   text "Mira: Osk, this is Tamsin. She got me out."
-  text "Osk says nothing, very loudly."
+  text "Osk looks at Tamsin's coat, and then at her face, and says nothing at all."
   text "Tamsin: That's all right. I wouldn't talk to me either."
   end
 
@@ -492,7 +492,7 @@ done:
 script f5_sleeper
   text "A marine sits on his stool by the wall, chin on his chest, snoring with great dedication."
   text "Pell: Should we... do something about him?"
-  text "Tamsin: That's Pike. He's been asleep at that post for two years. Leave him; he's the best sentry we have, for our purposes."
+  text "Tamsin: That's Crake. He's been asleep at that post for two years. Leave him; he's the best sentry we have, for our purposes."
   end
 
 script f5_roster
@@ -999,7 +999,7 @@ script f5_seagate_init
   text "Mira: He's asleep. Keep walking. Quietly."
   wait 30
   text "Two days later, Durrow's boats come over the last of the mud into Brindle, and Aunt Rhee meets them on the beach with her sleeves already rolled up."
-  text "Nineteen days after that, Hob Tolle wakes up properly, and asks for his daughter."
+  text "Seventeen days after that, Hob Tolle wakes up properly, and asks for his daughter."
   warp tolle_2f 8 6 right
 done:
   end

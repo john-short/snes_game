@@ -79,7 +79,7 @@ script r6_brazier1
   setflag R6_B1
   sfx fire
   spawn 8 lantern 5 13 down
-  text "Pell: Spark. ...There. It's catching. Keep back from it, it's had twenty years to think about this."
+  text "Pell: Spark. ...There. It's catching. Keep back from it, it's had eleven years to think about this."
   call r6_thaw
 no:
   end
@@ -154,10 +154,11 @@ script r6_bunk
 script r6_log
   if R6_LOG -> again
   setflag R6_LOG
-  text "The station log, chained to the desk. The last entries are in a quick, slanting hand that Mira has only ever seen on the back of one letter."
+  text "The station log, chained to the desk. The last entries are in a quick, slanting hand that Mira has only ever seen on the back of one of Father's charts."
   text "\"Wind north, falling. Ice making in the sound. Oil enough for the winter. M. asked again today why the light has to go round. Told her: so everybody gets a turn.\""
   text "Mira reads the next line aloud. \"Something in the lamp tonight. Cold in the lens, and the flame burning low and blue, as if something were drinking it. I will sit up with it.\""
   text "She stops."
+  text "Mira: Father said the ice. He always said she went out on the ice."
   text "The rest of the page is empty."
   text "Pell: Mira..."
   text "Mira: That's the night. That's the last night. It's all right. I'm all right. I just... I don't want to read the next page down here."
@@ -270,7 +271,7 @@ script r6_relight
   join pell
   join tamsin
   fadeout
-  text "Mira sets the shard in the lens. Pell scrapes the frost off the prisms with his sleeve. Tamsin fills the reservoir from the last cask in the store, the Admiralty's own oil, twenty years old and still good. Osk trims the wick."
+  text "Mira sets the shard in the lens. Pell scrapes the frost off the prisms with his sleeve. Tamsin fills the reservoir from the last cask in the store, the Admiralty's own oil, eleven years old and still good. Osk trims the wick."
   text "Mira strikes the flint, and sings the last verse while it catches."
   sfx puzzle
   flash
