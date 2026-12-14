@@ -106,6 +106,7 @@ script s6_tolle_init
   setflag S6_TOLD
   ret
 again:
+  call b6_home
   ret
 
 script s6_hob_bed

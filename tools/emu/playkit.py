@@ -256,6 +256,10 @@ class Play:
                         for k in range(size) if d.r16('b_hp', 2 * k)):    # any(): all([]) is True
                     self.command(4)                                                  # Run: no heals left,
                     self.stats['runs'] = self.stats.get('runs', 0) + 1               # everyone under 35%
+                elif who == 0 and lp >= 4 and self.form_name() == 'hoarfrost':
+                    self.command(1); d.tap('down', after=12); d.tap('a', after=24)     # Mend on the foe:
+                    d.tap('left', after=12); d.tap('a', after=24)                      # a heal burns it
+                    self.stats['mend'] += 1
                 elif who == 0 and lp >= 12:
                     self.command(1); d.tap('a', after=24); d.tap('a', after=24)       # Glimmer
                 elif who == 1 and not d.r16('b_status', 2 * me) & 0x0008:
@@ -292,12 +296,17 @@ class Play:
     W_OPEN = {0, 1, 2, 3, 7}          # terrain classes the yacht can cross (WorldClassMax > 0)
 
     def w_open(self):
-        """Classes the yacht crosses now: shallow water too once it has the float hull (w_float)."""
+        """Classes the yacht crosses now: shallow water once it has the float hull (w_float), ice with the
+        lantern mast (w_mast)."""
         try:
             fl = self.d.r16('w_float')
         except Exception:
             fl = 0
-        return self.W_OPEN | {4} if fl else self.W_OPEN
+        try:
+            mast = self.d.r16('w_mast')
+        except Exception:
+            mast = 0
+        return self.W_OPEN | ({4} if fl else set()) | ({9} if mast else set())   # ice with the lantern mast
 
     def world_path(self, tx, ty):
         """Cells (128x128, 8 px) from the yacht to world pixel (tx, ty), kept off the shore."""

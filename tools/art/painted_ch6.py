@@ -721,7 +721,81 @@ def hoarfrost():
     return p.finish(), pal
 
 
+# ---------------------------------------------------------------------------
+# Bombard (Gale Rock basin): an Admiralty swivel gun on a salt sledge
+# ---------------------------------------------------------------------------
+def bombard():
+    """Bombard: no drone, a crewless Admiralty swivel gun bolted to a salt
+    sledge. Long curved runners, a plank bed, an iron barrel on a trunnion
+    carriage, a powder keg and shot lashed behind, a lit fuse at the vent and
+    a clockwork snuffer-drum that drives it. Faces right, muzzle at the party."""
+    pal = _pal(['#0a0a0c',                                    # 1 outline
+                '#1e2228', '#363c46', '#566070', '#7c8898', '#b4c0cc',   # 2-6 iron
+                '#3a2414', '#5e3c22', '#86603a', '#b08a5a',   # 7-10 wood
+                '#d8c490',                                   # 11 rope
+                '#8a6a2a', '#d0a848',                        # 12-13 brass
+                '#ff9030', '#fff0a0'])                       # 14 fuse glow, 15 spark
+    IR = [2, 3, 4, 5, 6]
+    WD = [7, 8, 9, 10]
+    p = Paint(80, 60, [IR, WD])
+    # far runner, behind
+    p.tube([(8, 50), (40, 52), (66, 51)], 1.6, 1.6, [7, 7, 8])
+    p.tube([(66, 51), (72, 48), (74, 44)], 1.6, 1.2, [7, 8])
+    # sledge bed: a plank deck in 1:2 perspective with plank seams
+    p.poly([(6, 46), (62, 44), (70, 48), (14, 51)], lambda x, y: 8 if (x // 9 + (y > 48)) % 2 else 9)
+    for k in range(7):
+        x = 12 + k * 8.5
+        p.line(x, 45.5 - k * 0.2, x + 4, 50.5 - k * 0.2, 7)
+    p.line(6, 46, 62, 44, 10)                                          # lit edge
+    p.line(14, 51, 70, 48, 7); p.line(14, 52, 70, 49, 1)               # shadow edge
+    # near runner, curling up at the front, iron shod
+    p.tube([(4, 55), (40, 57), (64, 56)], 2.2, 2.2, WD)
+    p.tube([(64, 56), (72, 53), (77, 47), (76, 43)], 2.2, 1.4, WD)
+    p.line(6, 57.5, 64, 58.2, 3); p.line(64, 58, 73, 55, 3); p.line(73, 55, 78, 48, 4)
+    for x in (16, 36, 56):                                              # stanchions
+        p.tube([(x, 50), (x + 1, 55)], 1.3, 1.3, [7, 8])
+    # carriage cheeks (trunnion block)
+    p.poly([(26, 44), (30, 32), (44, 30), (50, 44)], lambda x, y: 8 if x < 38 else 9)
+    p.line(26, 44, 30, 32, 7); p.line(30, 32, 44, 30, 10)
+    p.blob(37, 37, 2.2, 2.2, [12, 13], gloss=0.3)                       # brass pivot boss
+    # barrel: tapering iron tube, breech knob left, muzzle swell right
+    p.tube([(16, 30), (40, 27), (64, 23)], 6.2, 4.0, IR, gloss=0.25)
+    p.blob(66, 22.5, 3.2, 5.8, IR, rot=-0.15, rim=4)                   # muzzle swell
+    p.blob(67.5, 22.2, 1.6, 3.4, [1, 1], rot=-0.15)                    # bore
+    p.blob(11, 31, 3.2, 3.2, IR, gloss=0.3)                            # cascabel knob
+    for (x, y) in ((22, 29.2), (34, 27.6), (52, 25)):                  # reinforcing bands
+        for dx in (0, 1):
+            for d in range(-7, 8):
+                if p.get(x + dx, y + d) in IR:
+                    p.set(x + dx, y + d, 13 if (d < -2 and dx == 0) else 12)
+    for x in range(14, 62):                                            # top sheen
+        y = 30 - (x - 16) * (7 / 48.0) - (5.6 - (x - 16) * 1.9 / 48.0)
+        if p.get(x, y) in IR and p.get(x, y) != 12 and x % 7:
+            p.set(x, y, 6 if x < 40 else 5)
+    # touch-hole fuse: smoking, lit
+    p.line(24, 23, 22, 18, 11); p.line(22, 18, 24, 14, 11)
+    p.set(24, 13, 14); p.set(25, 12, 15); p.set(23, 12, 14); p.set(24, 11, 15)
+    p.set(26, 10, 14); p.set(21, 10, 14)
+    # powder keg + shot behind the carriage
+    p.blob(13, 41, 6, 5, WD, rim=7)
+    for yb in (38, 44):
+        p.line(7, yb, 19, yb, 12)
+    p.line(8, 36, 17, 46, 11); p.line(17, 36, 8, 46, 11)               # lashing
+    for (x, y) in ((54, 41), (59, 42), (56.5, 38.5)):
+        p.blob(x, y, 2.4, 2.4, IR, gloss=0.4)
+    # clockwork snuffer drum: the thing that drives it (Clockwright work)
+    p.blob(45, 40, 4.5, 4.5, [12, 12, 13], gloss=0.3)
+    for a in range(8):
+        t = a * math.pi / 4
+        p.set(45 + 5.2 * math.cos(t), 40 + 5.2 * math.sin(t), 12)
+    p.line(45, 40, 47, 37, 1); p.set(45, 40, 1)
+    # tow rope trailing off the front runner
+    p.line(76, 43, 79, 46, 11)
+    return p.finish(), pal
+
+
 PAINTED_CH6 = {
+    'sledgegun:iron': bombard,
     'gull:cinder': cinder_gull,
     'picker:wreck': wreck_picker,
     'heron:rot': rot_heron,
