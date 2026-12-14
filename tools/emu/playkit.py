@@ -5,7 +5,8 @@
     p.go(x, y); p.warp_to(x, y, 'map', 'up'); p.talk_through('up'); p.snap('tag')
 
 Battle policy for the party (a random fight with no heal left and everyone under
-35% runs, as a player would): heal whoever is under 50% (Mira's Mend, otherwise
+35% runs, as a player would): two or more under 50% and Mira at L26+: Lighthouse;
+heal whoever is under 50% (Mira's Mend, otherwise
 a Tonic or Strong Tonic), Mira casts Glimmer while LP lasts, Osk uses
 Undertow (free), Pell casts Blaze (all foes) or Spark while LP lasts,
 otherwise Fight. Silenced heroes don't use Arts. Every step checks for a fight.
@@ -292,7 +293,13 @@ class Play:
                     lp = 0
                 tonic = next((t for t in ('ITEM_DEEP_TONIC', 'ITEM_STRONG_TONIC', 'ITEM_TONIC')
                               if d.r8('inventory', S[t]) > 0), None)           # strongest first
-                if hurt and who == 0 and lp >= 4:
+                if len(hurt) >= 2 and who == 0 and lp >= 24 and self.lv(0) >= 26:
+                    self.command(1)                                                  # Arts: Lighthouse
+                    for _ in range(5):                                               # (6th: party heal,
+                        d.tap('down', after=12)                                      # as a player would)
+                    d.tap('a', after=24); d.tap('a', after=24)
+                    self.stats['mend'] += 1
+                elif hurt and who == 0 and lp >= 4:
                     self.command(1); d.tap('down', after=12); d.tap('a', after=24)     # Arts: Mend
                     for _ in range((hurt[0] - me) % size):
                         d.tap('down', after=12)

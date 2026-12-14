@@ -104,12 +104,12 @@ ENEMIES = [
       ai=[(3, 'attack'), (2, 'Gnaw'), (1, 'Bubble Jet')], ai2=[(4, 'attack'), (2, 'Gnaw'), (1, 'Tidal Rush')], drop=('Anchor Pin', 256)),
 
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----
-    E('Acolyte',      11, 'robed:tide',    (1.0, 0.9, 0.9, 1.0, 1.1, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 20)),
-    E('Sexton Beetle', 10, 'beetle:sexton', (0.9, 0.85, 1.1, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Remedy', 16)),
-    E('Bell Imp',     11, 'imp:bronze',    (0.8, 0.85, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 20)),
-    E('Drowned Monk', 11, 'ghost:sea',     (1.0, 0.85, 0.8, 1.1, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
-    E('Barnacle Knight', 12, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
-    E('Abbey Jelly',  11, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
+    E('Acolyte',      10, 'robed:tide',    (1.0, 0.9, 0.9, 1.0, 1.1, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 20)),
+    E('Sexton Beetle', 9, 'beetle:sexton', (0.9, 0.85, 1.1, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Remedy', 16)),
+    E('Bell Imp',     10, 'imp:bronze',    (0.8, 0.85, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 20)),
+    E('Drowned Monk', 10, 'ghost:sea',     (1.0, 0.85, 0.8, 1.1, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
+    E('Barnacle Knight', 11, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
+    E('Abbey Jelly',  10, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
     # boss 2
     E('Bellwraith',   12, 'wraith_boss:bell', (2.8, 1.0, 1.15, 1.15, 1.25, 0.9), weak='light', resist='dark water', boss=True, undead=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Toll'), (1, 'Dirge')], ai2=[(1, 'attack'), (2, 'Toll'), (1, 'Drain'), (1, 'Dirge')], drop=('Night Lamp', 256)),
@@ -191,7 +191,7 @@ ENEMIES = [
     E('Glass Golem',  35, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 28)),
     E('Mirror Knight', 34, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
     # boss: the Index Engine's master lens; its Reflection takes the blows meant for it
-    E('The Prime Lens', 36, 'crystal_boss:glass', (2.6, 0.95, 1.0, 0.7, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
+    E('The Prime Lens', 36, 'crystal_boss:glass', (3.5, 1.2, 1.0, 0.88, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(2, 'Glare'), (1, 'Prism Ray'), (1, 'Lens Flare'), (1, 'attack')], drop=('Aurora Staff', 256)),
     E('Reflection',   34, 'wisp:prism',   (0.6, 0.7, 0.9, 1.0, 1.1, 1.1), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),
     # the frigate Sable's landing party in the Lantern Square (minor boss)
