@@ -352,6 +352,7 @@ TitleCredits:
 TitleBack:
  .ai16
  jsl Bg3Clear
+ stz mv_on
  jsl OamClear
  jsl WaitFrame
  A8

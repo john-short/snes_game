@@ -10,7 +10,7 @@ CONSUMABLES = [
     # name,           price, kind,      power, target
     ('Tonic',           20, 'heal_hp',    60, 'ally'),
     ('Strong Tonic',    90, 'heal_hp',   240, 'ally'),
-    ('Tide Draught',   400, 'heal_hp',  9999, 'ally'),
+    ('Tide Draught',   900, 'heal_hp',  9999, 'ally'),
     ('Lamp Oil',        60, 'heal_lp',    20, 'ally'),
     ('Oil Cask',       250, 'heal_lp',    80, 'ally'),
     ('Smelling Salts', 120, 'revive',     25, 'ally'),
@@ -18,9 +18,14 @@ CONSUMABLES = [
     ('Kelp Wrap',      150, 'heal_hp',   120, 'party'),
     ('Smoke Pot',       50, 'escape',      0, 'none'),
     ('Firecracker',     80, 'damage',     90, 'enemies'),
-    ('Storm Jar',      300, 'damage',    260, 'enemies'),
-    ('Starwater',     1200, 'full',        0, 'party'),
+    ('Storm Jar',      400, 'damage',    400, 'enemies'),
+    ('Starwater',     3000, 'full',        0, 'party'),
+    # economy r1 (P1-3): heals that keep pace with Ch5+ HP; appended so older item ids stay put
+    ('Deep Tonic',     300, 'heal_hp',   600, 'ally'),
+    ('Sea Salve',      700, 'heal_hp',   300, 'party'),
 ]
+# element of each 'damage' item (ItemTable p2 byte; bt_action.asm @damage reads it)
+DAMAGE_ELEM = {'Firecracker': 'fire', 'Storm Jar': 'storm'}
 KEY_ITEMS = [
     "Hob's Journal", "Ringer's Key", 'Admiralty Seal', 'Archive Pass', 'Cell Key',
     'Skerry Shard', 'Rime Shard', 'Gale Shard', 'Mire Shard', 'Veil Shard',
@@ -37,19 +42,30 @@ WEAPONS = [
     ('Archivist Rod', 2800, 24, 4), ('Starglass',      0,  34, 4),
     ('Flintlock',       0,  12, 8), ('Naval Pistol', 1200, 28, 8), ('Rifled Pistol', 2900, 42, 8),
     ('Corvane Arms',    0,  60, 8),
+    # economy r1: tier 5 (Hask trader, Ch6) and tier 6 (Ch7 gate camp; Aurora Staff is the Prime Lens's drop)
+    ('Squall Sabre',  4200, 48, 1), ('Narwhal Pike',  4400, 52, 2), ('Lamplight Rod', 3800, 28, 4),
+    ('Long Musket',   4000, 48, 8),
+    ('Lantern Edge',  7000, 54, 1), ('Deepwater Fork', 7400, 58, 2), ('Aurora Staff',  6500, 31, 4),
+    ('Sea Carbine',   7000, 55, 8),
 ]
 # armour: name, price, defense, resist, users
 ARMOUR = [
     ('Wool Coat',       0,   4,  2, 15), ('Oilskin',      150,  9,  4, 15), ('Padded Vest', 500, 15,  7, 15),
     ('Scale Jerkin',  1300, 23, 10, 3), ('Scholar Robe', 600, 10, 16, 4), ('Officer Coat', 1500, 22, 14, 8),
-    ('Coral Mail',    2800, 32, 16, 3), ('Lumen Robe',   2700, 20, 30, 4), ('Tidewarden',     0, 40, 34, 15),
+    ('Coral Mail',    2800, 32, 16, 3), ('Lumen Robe',   2700, 20, 30, 4), ('Tidewarden',     0, 46, 40, 15),
+    # economy r1: tier 5 (Veil outfitter after Interlude A) and tier 6 (Ch7 gate camp)
+    ('Reefplate',     3800, 36, 18, 3), ('Tidesilk Robe', 3600, 24, 36, 4), ('Signal Coat',  3600, 30, 22, 8),
+    ('Abyssal Mail',  6800, 41, 22, 3),
 ]
 # charms: name, price, effect, value
 CHARMS = [
     ('Shell Charm',   200, 'def', 5), ('Gull Feather', 400, 'agi', 6), ('Ember Bead',  600, 'mag', 8),
     ('Anchor Pin',    600, 'str', 8), ('Clean Locket', 800, 'nopoison', 0), ('Night Lamp', 900, 'nosleep', 0),
-    ('Lucky Coin',   1500, 'luck', 20), ('Keeper Ring',   0, 'all', 6),
+    ('Lucky Coin',    900, 'luck', 20), ('Keeper Ring',   0, 'all', 6),
     ('Argus Prism',     0, 'mag', 12),
+    # economy r1: unique Ch6 boss drops and the Veil late stock
+    ('Cinder Scale',    0, 'def', 10), ('Reed Ring',       0, 'str', 10), ('Rime Heart',    0, 'all', 4),
+    ('Gale Charm',   2500, 'agi', 12), ('Steady Hand',  3000, 'str', 14),
 ]
 
 ITEM_NAMES = {}
@@ -168,13 +184,24 @@ def formation_id(name):
 SHOPS = {
     'brindle': ['Tonic', 'Lamp Oil', 'Remedy', 'Smoke Pot', 'Cutlass', 'Oilskin', 'Shell Charm'],
     'gallow': ['Tonic', 'Strong Tonic', 'Lamp Oil', 'Remedy', 'Smelling Salts', 'Firecracker',
-               'Harpoon', 'Padded Vest', 'Gull Feather', 'Anchor Pin'],
+               'Oilskin', 'Padded Vest', 'Gull Feather', 'Anchor Pin'],   # no Harpoon: three chests hold it
     'abbey': ['Tonic', 'Strong Tonic', 'Lamp Oil', 'Oil Cask', 'Remedy', 'Smelling Salts', 'Kelp Wrap',
               'Reef Sabre', 'Whaler Spear', 'Scale Jerkin', 'Clean Locket'],
     'veil': ['Tonic', 'Strong Tonic', 'Lamp Oil', 'Oil Cask', 'Remedy', 'Smelling Salts', 'Kelp Wrap', 'Storm Jar',
              'Night Lamp', 'Ember Bead'],
-    'veil_arms': ['Prism Staff', 'Keeper Blade', 'Leviathan Tine', 'Scholar Robe', 'Coral Mail', 'Gull Feather',
-                  'Lucky Coin'],
+    # economy r1: no Keeper Blade / Prism Staff here (the Archive's chests give both)
+    'veil_arms': ['Leviathan Tine', 'Scholar Robe', 'Coral Mail', 'Gull Feather', 'Lucky Coin'],
+    # Ch5: the purser's slops in Tamsin's sea chest (fort barracks, after Tamsin joins)
+    'kestrel': ['Strong Tonic', 'Deep Tonic', 'Oil Cask', 'Smelling Salts', 'Remedy', 'Storm Jar', 'Tide Draught'],
+    # Ch6 tier 1: Hask's whaler-smith (from the Ch6 start)
+    'hask': ['Squall Sabre', 'Narwhal Pike', 'Lamplight Rod', 'Long Musket', 'Deep Tonic', 'Sea Salve', 'Oil Cask',
+             'Tide Draught', 'Smelling Salts', 'Smoke Pot'],
+    # Ch6 tier 2: the Veil outfitter's late stock (after Interlude A, IA_DONE)
+    'veil_late': ['Reefplate', 'Tidesilk Robe', 'Signal Coat', 'Leviathan Tine', 'Coral Mail', 'Gale Charm',
+                  'Steady Hand', 'Lucky Coin'],
+    # Ch7: the gate camp sutler (gate_mouth)
+    'gate_camp': ['Lantern Edge', 'Deepwater Fork', 'Sea Carbine', 'Abyssal Mail', 'Deep Tonic', 'Sea Salve',
+                  'Oil Cask', 'Tide Draught', 'Starwater', 'Smelling Salts'],
 }
 
 
@@ -198,6 +225,8 @@ ITEM_DESC = {
     'Firecracker': 'Blasts all foes with fire.',
     'Storm Jar': 'Lightning strikes all foes.',
     'Starwater': 'Revives and heals the party.',
+    'Deep Tonic': 'Restores 600 HP to one ally.',
+    'Sea Salve': 'Restores 300 HP to party.',
     "Hob's Journal": "Hob's notes on the lights.",
     "Ringer's Key": 'Opens the abbey belfry.',
     'Admiralty Seal': 'Proof of Admiralty rank.',
