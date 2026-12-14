@@ -674,7 +674,9 @@ def main():
                 f.write(f'.org ${bank:02X}8000\n')
             f.write(body)
             used += size
-    print(f'maps: {len(ids)} compiled')
+    with open(os.path.join(outdir, 'last_bank'), 'w') as f:     # scriptc starts in the next bank
+        f.write(str(bank))
+    print(f'maps: {len(ids)} compiled (banks $B0-${bank:02X})')
 
 
 if __name__ == '__main__':

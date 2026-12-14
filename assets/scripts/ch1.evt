@@ -42,6 +42,7 @@ script p_none
 
 # ---- Tolle House ----
 script h_wake
+  if CH5_END -> s6
   if WOKE -> done
   setflag WOKE
   fadein
@@ -51,6 +52,9 @@ script h_wake
   text "Mira: Father? He'd usually be singing by now. Maybe he's still up at the lamp."
   text "Mira: He sings that song to the lamp every morning, and he's never once taught me the words. 'When the lamp's yours,' he says."
 done:
+  end
+s6:
+  call s6_tolle_init
   end
 
 script h_dresser

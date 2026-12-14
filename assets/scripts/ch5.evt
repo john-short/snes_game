@@ -788,7 +788,10 @@ script f5_seagate_init
   text "Hob: ...Five towers. She's been reading. Ilse would be... pleased."
   text "Pell: He's asleep. Is he asleep? He's asleep."
   text "Mira: He's asleep. Keep walking. Quietly."
-  text "End of Chapter 5. The journey continues in the next build."
+  wait 30
+  text "Two days later, Durrow's boats come over the last of the mud into Brindle, and Aunt Rhee meets them on the beach with her sleeves already rolled up."
+  text "Nineteen days after that, Hob Tolle wakes up properly, and asks for his daughter."
+  warp tolle_2f 8 6 right
 done:
   end
 

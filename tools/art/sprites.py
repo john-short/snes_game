@@ -92,6 +92,8 @@ SHEETS = [
     ('ambry', 10, dict(hair='cap', body='broad', extras=('coat', 'epaulettes'))),   # Proctor-General Ambry
     ('solenne', 16, dict(hair='bun', dress=True, body='stooped', extras=('shawl',))),
     ('vash', 10, dict(hair='bald', body='broad', extras=('beard', 'coat', 'epaulettes'))),   # Commodore Vash (Ch5)
+    ('varrin', 1, dict(hair='short', head='wolf')),                                   # Hask townsfolk (Ch6)
+    ('varrin_elder', 1, dict(hair='short', body='stooped', head='wolf', extras=('cane',))),   # Hask elders (Ch6)
 ]
 
 FRAMES_PER_SHEET = 9

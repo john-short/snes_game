@@ -357,6 +357,7 @@ npcs:
   31 23 sailor down still g_sailor
   21 14 villager_m2 up still g_ropeseller
   8 31 osk left still g_osk unless OSK_JOINED
+  6 33 varrin right still g6_shipwright if S6_TOLD
 warps:
   18 37 flats 62 12 down
   19 37 flats 62 12 down

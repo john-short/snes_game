@@ -47,8 +47,8 @@ def main():
     smap, sx, sy, sd = (os.environ.get('LS_START') or 'prologue,7,7,0').split(',')
     with open(os.path.join(B, 'start.inc'), 'w') as f:
         f.write(f'START_MAP = MAP_{smap.upper()}\nSTART_X = {sx}\nSTART_Y = {sy}\nSTART_DIR = {sd}\n')
+    run(PY, 'tools/mapc.py')        # before scriptc: scripts go in the bank after the last map
     run(PY, 'tools/scriptc.py')
-    run(PY, 'tools/mapc.py')
     run(PY, 'tools/maps/reach.py')
     run(PY, 'tools/maps/render.py')
     run(PY, 'tools/asm/asm.py', 'src/main.asm', '-o', 'build/lantern.sfc', '--size', '4M',
