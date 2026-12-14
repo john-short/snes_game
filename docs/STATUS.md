@@ -284,6 +284,15 @@ that reviewers should look at. It is a work in progress, not a final report.
   the Cinder Matron (L26) nesting in the lens, the relighting (`SONG_RELIT`, `SKERRY_LIT`; the reef tide rises).
   The isle (Dec 14): an organic basalt isle ringed by column crags (hexagonal heads from above), the tower's round
   fire-coral foot, five steam vents, a winding flagstone climb. Open: the isle floor is wide and plain (964/1024 tiles).
+  Floors furnished (Ch6 art review P2 4-5, Dec 14): basalt flag floors, fire coral, slag heaps, pipe runs to the
+  valves, steam vents, crusted lava with floes, real carved treads on skerry_3; the lamp room holds the coral-wrapped
+  lens (`great_lamp('coral')`), Gale's lamp room the clear Fresnel lens; the reed lamp for the Mire is in ts_tower
+  for the main thread to place. skerry_top got its own tileset `skerry_lamp` (first-fit
+  bank packing found it room). Tiles: skerry_in 734, skerry_mid 846, skerry_hi 651, skerry_lamp 625, gale_top 621 of 1024.
+  Bombard is now a painted sledge-mounted swivel gun (`sledgegun:iron`, painted_ch6.bombard), not the Gun Drone.
+  World-map edge (review P1 3): off the plane now repeats the rim's haze tile below the horizon (HDMA ch6
+  M7SEL). Gale departures still launch facing east: facing south or west costs the turn, and the bot then loses
+  Interlude A's tide race (creep rate 7), so the race has under a second of margin. Shots milestones/ch6-art-r2/.
 - **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
   field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down
   (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall
@@ -299,7 +308,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Known weak spots (first pass): the world-map terrain is k-means chars and reads blocky up close; the Gale
   gallery reads as a room, not a ledge over the sea (no parapet or drop); the lava and wind bands are still
   straight runs; Hob is not talkable as a spawned actor (signs on his bed instead); the Leviathan's Ribs,
-  Interlude A/B, tier 2 (Mire Light, Veil Lantern) and the Rime Light are parts 2-3.
+  Interlude A/B, tier 2 (Mire Light, Veil Lantern) and the Rime Light are built (sections below).
 
 ## Chapter 6: the Veil Lantern (tier 2, first pass, built Dec 14)
 - The Veil under siege after Interlude A (`L6_ARRIVED`, `L6_SIEGE`, gated `IA_DONE`): Sable frigate shelling, barricades,
@@ -319,6 +328,31 @@ that reviewers should look at. It is a work in progress, not a final report.
   h 30 (rows 0-8 hide the lit lens; toggle 'lens', tw_lantern_top_lens1 at the relight). Siege props: fire/rubble sprites
   (actors 13-15, l6_siege_props). Chain fixes elsewhere: flats7 is one Sand Ray (two wiped solo Mira in Ch2), road5 two enemies,
   Thunderclap 80 -> 55 (two Volt Jellies wiped a full L29 party at Gale Rock). The relighting heals before the frigate.
+
+## Chapter 6: Interlude B and the Rime Light (first pass, built Dec 14)
+- **Interlude B** (assets/scripts/ch6_interlude_b.evt, prefix `b6_`, ~2,300 words). Any boarding once `MIRE_LIT` and
+  `VEIL_LIT` both burn sets `IB_READY` (the generated `w6_sail_*` scripts, m7world.check_docks), which opens dock
+  `shelf` (world 424,214) to `shelf_edge` (first pass: the Shoals tileset at night, the ice cliff drawn as isle rock).
+  Beach triggers run `b6_tern`, because a warp in a map's init script never fires: the *Tern*'s picket under Wick Aldous,
+  talked down by name with the Kestrel's crew list (`KESTREL_LOG` -> `IB_TALKED`) or fought (`kestrel_crew`: two
+  Kestrel Hands L38 + the Bosun L39); the Meridian is anchored across the Seabed Gate; Tamsin reads Corvane's letter
+  to Imogen aloud; Hannah Rook gives the way over the ice. Then the Brindle morning (`b6_home`, called from
+  `s6_tolle_init`): Mira has slept round the clock and half again, Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
+- **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,000 words; tools/art/ts_tower_rime.py, 4 tilesets
+  `rime_out/in/mid/hi`; maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
+  `W_ICE_MAX` in world.asm). Isle (the station house with Mira's mitten), floor 1 (two braziers thaw the ice wall:
+  alt `thaw`), floor 2 (Liss's coat, bunk and log; the ice seal lets the keeper through: alt `open`, Osk, Pell and
+  Tamsin leave), floor 3 and the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
+  Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
+  foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
+  (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
+- Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
+  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp, Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
+- Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
+  build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`).
+- Open: shelf_edge has no art of its own (Shoals tiles, no snow or ice cliff); the mirror floor (rime_mirror) and the
+  sliding ice from the plan are not built; Hannah Rook's walk to the tower ("I'll tell you about her on the way") is
+  only promised; Interlude B's fight path (no crew list) is not bot-tested; the frozen sea round the isle reads as water.
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at

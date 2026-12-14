@@ -628,6 +628,7 @@ BtSelectTarget2:
 +
  cmp #2
  beq @ally
+@foe_start:
  ; one foe: start at the first living enemy
  ldx #SLOT_ENEMY*2
  stx bt_sel
@@ -704,6 +705,16 @@ BtSelectTarget2:
  sta cursor_on
  jsr BtTargetName
  jsr BtFrame
+ ; a heal on a foe: Left jumps to the foes while a living undead one is out
+ ; (healing burns it: BtHeal in bt_action.asm; the Hoarfrost is one)
+ lda pad_pressed
+ bit #PAD_LEFT
+ beq +
+ jsr BtUndeadFoe
+ bcc +
+ jsr BtSfxCursor
+ jmp @foe_start
++
  lda pad_repeat
  bit #PAD_DOWN | PAD_RIGHT
  beq +
@@ -809,6 +820,25 @@ StrAllFoes: .db "All enemies", 0
 StrAllAllies: .db "All allies", 0
 
 ; bt_sel = first living enemy at or after bt_sel (wrapping)
+; carry set if a living undead enemy is on the field
+BtUndeadFoe:
+ .ai16
+ ldx #SLOT_ENEMY*2
+-
+ lda b_flags,x
+ and #BF_ALIVE | BF_UNDEAD
+ cmp #BF_ALIVE | BF_UNDEAD
+ beq +
+ inx
+ inx
+ cpx #NB*2
+ bcc -
+ clc
+ rts
++
+ sec
+ rts
+
 BtNextFoe0:
  .ai16
  ldx bt_sel

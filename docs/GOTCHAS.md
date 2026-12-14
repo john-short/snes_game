@@ -49,6 +49,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A `COUNTER` prop (veil `desk`, shop counters) passes the talk to the cell beyond it. A sign on a desk needs a second sign on the cell behind it.
 - Sign cells on a walkable prop (ropes, pages) let the player stand on the sign and talk to nothing. Make sign props SOLID.
 - `warp` ends the running script. A scene that continues after a warp belongs in the destination map's init script (which may `fadein` and talk; see `go_init`).
+- `LoadMap` skips the tileset upload when `tileset_id` already matches. Any mode that overwrites the field's VRAM (the Mode 7 world map) must set `tileset_id` to `$FFFF` on the way out (`WorldLeave`), or docking back at the map you boarded from (the lost tide race at Gale Rock) shows garbage tiles.
+- A `warp` inside a map's init script never fires (the scene plays, the party stays put). A scene that must end somewhere else runs from a trigger or sign on the map instead (Interlude B: `b6_tern` on the Rime Shelf beach).
+- The bots' nav grid is the map as built: cells a script opens with `copytile` (a thawed wall, an opened seal) stay solid to `Play.go`/`warp_to` until the bot calls `p.open_cells(map, cells)`.
+- A solo floor needs its own small enemies: one regular L38 foe beats a lone L40 Mira (balance.py 0%). Check solo formations with `--party mira`.
 - Triggers fire when the player steps onto a cell, never on arrival by warp. Put a first-visit trigger on the cells around the arrival point.
 - Stairs, ladders or a cave mouth placed by hand in a terrain's face rows must be listed in that terrain's `JOINS` set (tools/mapc.py), or the cell above them gets a cliff face too.
 - Companions join at `JOIN_LEVEL` (gamedata.py), not at the leader's level: set it from the level the chapter expects.
@@ -372,6 +376,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 - **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.
 - **Field flood + map init.** `stz water_on` / `stz rise_rate` run on every map load (field.asm), so a flood that should carry on across maps (Interlude A) is set again by each map's init script (`flood ROW` then `rise`).
+- **Painted tower rooms: one lamp Piece is ~130 tiles.** skerry_3 + skerry_top together hit 1247 tiles; a lamp room
+  wants its own tileset. Basalt flags from random voronoi points make thin spikes; use fixed jittered points.
+- **Mode 7 M7SEL `$C0` also fills the sky.** The lines above the world map's horizon point off the plane too, so a
+  plain `$C0` paints character 0 over the sky gradient. world.asm switches M7SEL per line (HDMA ch6): `$80` above
+  `WORLD_HORIZON`, `$C0` below. m7world.py swaps the rim's commonest tile into character 0.
 - A bell is heard at its nominal partial (about 2 x the written note), not at the series a harmonic fit finds: the
   closed-loop retune tuned the bell 27 c flat by ear. pitch.instrument_pitch measures PITCH_PARTIAL instruments on
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.

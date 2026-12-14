@@ -59,7 +59,7 @@ The generator named in each heading is the source of truth: change it and the 65
 ## Game database (tools/data/datac.py)
 `CharInitTable`, `CharStatTable` ([char][level] 8 words), `XpTable`, `ItemTable` (256 x 8), `ItemNames` (16 bytes each),
 `ArtTable` (8 bytes), `ArtNames`, `EnemyTable` (32 bytes, offsets `ENEMY_*` in battle.inc), `EnemyNames`,
-`EnemyTable` flags byte (+23): 1 boss, 2 undead, 4 beast (attack plays SFX_CLAW; `BEAST_ARTS` in enemies.py).
+`EnemyTable` flags byte (+23): 1 boss, 2 undead (a heal burns it; on the ally cursor Left jumps to the foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), 4 beast (attack plays SFX_CLAW; `BEAST_ARTS` in enemies.py).
 `FormationTable` (16 bytes: count, flags (1 = boss), song (0 = battle or boss by the flag, else a SONG_* id from `F(..., song=)`), 0, 4 x enemy/x/y), `EncGroupTable`.
 The codes for kinds, targets, elements and statuses are listed in datac.py's docstring.
 
