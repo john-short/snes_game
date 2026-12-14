@@ -22,10 +22,11 @@ import numpy as np  # noqa: E402
 import bdkit  # noqa: E402
 import bdscenes  # noqa: E402
 import bdscenes_ch6  # noqa: E402,F401  (registers the Chapter 6 scenes)
+import bdscenes_ch7  # noqa: E402,F401  (registers the Chapter 7 scenes)
 
 W, H = 256, 160          # legacy builders draw 256x160; legacy_scene extends them to 224
 FIRST_BANK, LAST_BANK = 0xC0, 0xCF
-BANKS = list(range(0xC0, 0xD0)) + list(range(0xF0, 0xF8))   # $D0-DF, $E7-EF, $F8-FD tilesets; $E0-E6 Mode 7; $FE-FF enemy pictures
+BANKS = list(range(0xC0, 0xD0)) + list(range(0xF0, 0xF6))   # $F6 sprite sheets (sprites.py), $F7 portraits (portraits.py); $D0-DF, $E7-EF, $F8-FD tilesets; $E0-E6 Mode 7; $FE-FF enemy pictures
 ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'skerry', 'rime', 'gale', 'mire',
          'lantern', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals',
              'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf']

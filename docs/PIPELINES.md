@@ -22,6 +22,43 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    `pose`, `pan`, `fadewhite`/`whitein` and `boxtop on` (when the speakers stand low on the screen) do the rest
    (TOOLCHAIN.md). Hide spawned party actors before the scene ends. Look at it with tools/emu/stage_test.py.
 
+## A portrait
+1. Paint the face as a 48x48 PNG: opaque (draw the background and frame in the picture; the window navy is
+   `#203058`), at most 15 colours, the face turned right toward the text, light from the upper left
+   (milestones/style-r1/STYLE_GUIDE.md). Save it as `assets/portraits/<key>.png`; an expression is
+   `<key>_<expr>.png`.
+2. Add `<key>: Speaker Name, Other Name` to `assets/portraits/faces.txt`. The names must match the dialogue's
+   `Name:` headers exactly.
+3. Build. portraits.py packs bank `$F7` and fails on a wrong size, a transparent pixel or more than 15 colours;
+   scriptc then gives every page of that speaker the face byte and wraps it narrower.
+4. Check it in the game: `FACE_SHOTS_MAX=2 python3 tools/emu/face_shots.py play_ch2.py` saves a 2x shot of every
+   face that appears (build/face_shots/).
+
+How Osk's face was made (the method for the rest of the cast): build the view from anatomy, then clean pixels by
+hand. `tools/art/wolfhead.py` is a landmark armature measured from a real grey wolf (muzzle a little under half the
+head length, short wide-set ears, oblique eyes at the stop, a neck as wide as the cheeks). `osk_construct.py OUTDIR`
+turns it to candidate views (yaw/pitch/roll), paints flat planes between the landmarks at 8x, and writes a
+construction sheet, the hi-res painting and a 48x48 reduction as a character map. The shipped face is the
+hand-edited map in `osk_portrait.py` (candidate H, yaw 33); run that file to rewrite `assets/portraits/osk.png`.
+The rest of the cast uses the same method: `humanhead.py` (landmarks from adult head proportions, per-person
+`Face` knobs: jaw, chin, nose, face length, width) and `cast_construct.py` (`CAST`: palette, face knobs, hair or
+headwear style, body, view; `EDITS`: per-face hand edits in `EDIT_CHARS`). Running it rewrites every human
+`assets/portraits/<key>.png`; Elder Maro is Osk's map with `osk_portrait.MARO` colours and `MARO_EDITS`.
+Each face has its own resting look: `CAST` keys `mood` (brows and eyes: neutral, happy, sad, angry, surprised)
+and `mouth` (smile, grin, smirk, stern, sad, pursed, grimace, neutral, plus the expression shapes), drawn by
+`stamp_features` from the `BROW_N`/`BROW_F` tables and `_eye_n`/`_eye_f`/`_mouth`. Faces in `EXPR_CAST` (the party)
+also get `<key>_<expr>.png` for every name in `EXPRESSIONS`, for `Name[expr]:` headers. Osk's variants are hand
+edits on his map (`osk_portrait.OSK_EXPR`: eyes, brows, mouth, and ears folded back for sad and angry).
+Vary `view` yaw/pitch/roll per face so the set is not one template, but a roll squashes tall hats (keep the
+bicorne untilted). The neck leans forward 1.5 px and `View.cx` is 25.5 so heads sit ahead of the shoulders;
+centred heads looked pulled back. Sad needs the inner brow raised as well as the mouth, or readers call it neutral.
+Eyes are a lid line, one white pixel and a 2x2 iris with a white catchlight over an ink pupil; without the
+catchlight readers called every face sleepy. Hair gets strand lines (`p.line(..., clip='hair')`, width 0.8 or the
+8x8 majority reduction drops them): lit locks in H2, partings in H0, following the skull.
+Judge candidates with blind readers given only the image (no intent, no earlier feedback), at 5x and at game size;
+ask for species, facing, build and anything odd. Ramp steps closer than about 40 in luma merge at 1x, so keep the
+cheek a step darker than the muzzle or the face's direction gets lost.
+
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
@@ -93,7 +130,9 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    tower file adds its own kind there and installs the dispatcher in its build function (and preview):
    `columns` (basalt columns: Skerry isle and tower rooms), `glass` (ts_tower_lantern: night panes in brass
    mullions over a marble plinth), `reedbound` (ts_tower_mire: lashed reed bundles over a drowned stone foot),
-   `icewall` (ts_tower_rime: snow cap, icicles, glazed ashlar, rime feathers). A wall strip may use only the
+   `icewall` (ts_tower_rime: snow cap, icicles, glazed ashlar, rime feathers), `seapane` (ts_tower_gate: ashlar piers
+   with verdigris-barred sea-glass panes, Ch7 stair/causeway/sluice) and `tiderock` (ts_tower_gate: wet rock ledges
+   lit from above, a pale old tide line, weed; gull_4). Gate rooms take Mire `drowned=[...]` too. A wall strip may use only the
    wall palette (2): a rope or glass colour from another palette splits the 8x8 tiles. Floors `emberflags`
    (basalt with ember joints: zone it round lava), `rimeflags` and `glaze` (Rime), feature `ember_window`
    (a forge-lit arched window), Mire `drowned=[(x, y)]` (a drowned column, ground palette only). Smooth
@@ -257,6 +296,10 @@ than cutting the art: that is per-map tile streaming at no engine cost.
    Palette 26 is Ambry's crimson coat. Stooped bodies (`body='stooped'`) sink the head 3 px and push it 2 px forward
    in profile, with a hump; `vash_frames`, `ambry_frames` and `hound_frames` in sprites.py are hand touches (beard
    open at the mouth, scholar's cap, the hound's down view with drop ears and a muzzle).
+7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
+   sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
+   (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
+   build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
 
 ## A playable hero's battle look
 Battle frames are built with the rig tool (below) in `tools/art/battle_rig.py`; `tools/art/battle_party.py` keeps the
@@ -314,7 +357,9 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
    light-well strays (`wisp:stray`, `golem:cog`, `robed:lost`), the Regulator (`engine_boss:governor`), the Warden and her
    four phase-1 arms (`warden_arm:brass|frost|iron|glass`) in `tools/art/painted_ch8.py`. No sculpt placeholder is left
    in a built formation. Humans stay within 1.35x hero height (style guide).
-   Chapter 6's scenes are in `tools/art/bdscenes_ch6.py` (it registers into `bdscenes.SCENES`; backdrops.py imports it). Its kit: `tower_room()` (round-tower interior: curved irregular courses, helix stair, transparent lancets that show the HDMA sky; returns the window mask), `ring_floor()` (curved flagstone rings), `only(s, mask, painter, ...)` (keep a painter's result inside a mask, e.g. clouds inside windows), `fire_coral`, `steam`, `plume` (solid smoke column), `lava_ribbon`, `reeds`, `frost_fern`, `icicles`, `far_tower`, `sand_floor`. Heat shimmer and aurora ripple are `s.band(y0, y1, wob=1, wobf=n)` above line 100; interiors keep their wobble (finish() only zeroes their sway).
+   Chapter 6's scenes are in `tools/art/bdscenes_ch6.py` (it registers into `bdscenes.SCENES`; backdrops.py imports it). Its kit: `tower_room()` (round-tower interior: curved irregular courses, helix stair, transparent lancets that show the HDMA sky; returns the window mask), `ring_floor()` (curved flagstone rings), `only(s, mask, painter, ...)` (keep a painter's result inside a mask, e.g. clouds inside windows), `fire_coral`, `steam`, `plume` (solid smoke column), `lava_ribbon`, `reeds`, `frost_fern`, `icicles`, `far_tower`, `sand_floor`. Chapter 7's scenes are in `tools/art/bdscenes_ch7.py` (same registration): `seabed` is the sluice hall under
+   the sea (tower_room with sea-teal windows, kelp, verdigris bars, held water, caustic dapples via `caustics()`),
+   matched to the gate field rooms (in game L 0.36/S 0.46 vs field 0.28-0.34/0.49-0.55). Heat shimmer and aurora ripple are `s.band(y0, y1, wob=1, wobf=n)` above line 100; interiors keep their wobble (finish() only zeroes their sway).
 3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
    `pos=[(x, y), ...]` places the pictures by hand (top-left tile) instead of `datac.layout`. `m7=True` makes it a
    Mode 7 battle (battle/bt_mode7.asm): its enemies use `m7:` arts, empty placeholders whose palettes are colour
