@@ -23,20 +23,37 @@ def _pal(cols):
     return [(0, 0, 0)] + [hexcol(c) for c in cols] + [(0, 0, 0)] * (15 - len(cols))
 
 
+# Drawing scale for every Paint made while it is set (painted.scaled): the
+# human enemies are composed at their old size and redrawn smaller (style
+# review r1, S1: humans at most 1.35x the painted heroes' height). Positions
+# and radii scale; single pixels (eyes, buttons) and line widths stay 1 px.
+PAINT_SCALE = [1.0]
+
+
 class Paint:
     def __init__(self, w, h, ramps, out=1):
-        self.c = Canvas(w, h)
+        self.k = k = PAINT_SCALE[0]
+        self.c = Canvas(int(math.ceil(w * k)) + 1, int(math.ceil(h * k)) + 1) if k != 1 else Canvas(w, h)
         self.ramps = ramps          # lists of colour indices, dark -> light
         self.out = out
 
-    # ---- primitives ----
+    # ---- primitives (public ones take composition coordinates) ----
     def set(self, x, y, col):
-        self.c.set(int(round(x)), int(round(y)), col)
+        k = self.k
+        self.c.set(int(round(x * k)), int(round(y * k)), col)
 
     def get(self, x, y):
-        return self.c.get(int(round(x)), int(round(y)))
+        k = self.k
+        return self.c.get(int(round(x * k)), int(round(y * k)))
 
     def blob(self, cx, cy, rx, ry, ramp, rot=0.0, light=LIGHT, rim=None, gloss=0.0, mask=None, flat=0.6):
+        k = self.k
+        if k != 1 and mask is not None:
+            m0 = mask
+            mask = lambda x, y: m0(x / k, y / k)  # noqa: E731
+        self._blob(cx * k, cy * k, max(0.6, rx * k), max(0.6, ry * k), ramp, rot, light, rim, gloss, mask, flat)
+
+    def _blob(self, cx, cy, rx, ry, ramp, rot=0.0, light=LIGHT, rim=None, gloss=0.0, mask=None, flat=0.6):
         """Lit ellipse in clean bands. rim: colour for reflected light on the
         far side. gloss > 0 adds a hard specular spot of ramp[-1]."""
         ca, sa = math.cos(rot), math.sin(rot)
@@ -70,20 +87,33 @@ class Paint:
 
     def tube(self, pts, r0, r1, ramp, steps=None, **kw):
         """Tapered limb through points (radius r0 -> r1)."""
+        k = self.k
+        if k != 1:
+            pts = [(x * k, y * k) for x, y in pts]
+            r0, r1 = max(0.6, r0 * k), max(0.6, r1 * k)
+            if kw.get('mask') is not None:
+                m0 = kw['mask']
+                kw['mask'] = lambda x, y: m0(x / k, y / k)  # noqa: E731
         segs = list(zip(pts, pts[1:]))
         total = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in segs) or 1
         acc = 0.0
         for (x0, y0), (x1, y1) in segs:
             L = math.hypot(x1 - x0, y1 - y0)
             n = max(1, int(L * 1.5))
-            for k in range(n + 1):
-                t = k / n
+            for i in range(n + 1):
+                t = i / n
                 r = r0 + (r1 - r0) * (acc + L * t) / total
-                self.blob(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r, r, ramp, **kw)
+                self._blob(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r, r, ramp, **kw)
             acc += L
 
     def poly(self, pts, col_fn):
         """Fill polygon; col_fn(x, y) -> colour (or a constant)."""
+        k = self.k
+        if k != 1:
+            pts = [(x * k, y * k) for x, y in pts]
+            if callable(col_fn):
+                f0 = col_fn
+                col_fn = lambda x, y: f0(x / k, y / k)  # noqa: E731
         ys = [p[1] for p in pts]
         for y in range(int(min(ys)), int(max(ys)) + 1):
             yc = y + 0.5
@@ -99,20 +129,26 @@ class Paint:
                         self.c.set(x, y, col)
 
     def line(self, x0, y0, x1, y1, col):
+        k = self.k
+        x0, y0, x1, y1 = x0 * k, y0 * k, x1 * k, y1 * k
         n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
-        for k in range(n + 1):
-            t = k / n
-            self.set(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, col)
+        for i in range(n + 1):
+            t = i / n
+            self.c.set(int(round(x0 + (x1 - x0) * t)), int(round(y0 + (y1 - y0) * t)), col)
 
     def eye(self, x, y, iris, pupil, glint, size=2):
-        """Eye: size x size iris with a pupil and a catchlight."""
+        """Eye: size x size iris with a pupil and a catchlight (stays full size
+        when scaled, so faces keep their eyes)."""
+        k = self.k
+        x, y = int(round(x * k)), int(round(y * k))
+        c = self.c
         for yy in range(size + 1):
             for xx in range(size + 1):
-                self.set(x + xx, y + yy, iris)
-        self.set(x + size, y + 1, pupil)
-        self.set(x + size, y + size, pupil)
-        self.set(x + size - 1, y + size, pupil)
-        self.set(x, y, glint)
+                c.set(x + xx, y + yy, iris)
+        c.set(x + size, y + 1, pupil)
+        c.set(x + size, y + size, pupil)
+        c.set(x + size - 1, y + size, pupil)
+        c.set(x, y, glint)
 
     # ---- finish ----
     def finish(self):

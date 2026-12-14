@@ -22,9 +22,10 @@
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
 |  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (tools/lzss.py, 16 KB chunks; about 64% of raw), `LzTilesUpload` (field/map.asm) decodes each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
-| `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
+| `$A0-A4` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A4`) |
+| `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
 | `$A8-AA`, `$F6` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` follows `SpriteSheetTable` in `$A8`) |
-| `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
+| `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`, then `$FC`, `$EF`, `$EE`, `$E9`; packed first-fit largest first, not in ORDER; `$EE-EF` given from TS_BANKS Dec 14 for gate_cave and archive_read, `$E9` for meridian/meridian_qd) |
@@ -304,7 +305,8 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 ## Battle (bank $82)
 - Mode 1: backdrop on BG2 (palettes 5-7, BG tiles 1-639, all 28 rows so it fills 224 lines; lines 160-223 sit behind
   the command and status windows, so they are a free mirrored copy of lines 144-159), enemies on BG1
-  (tiles from 640, `BT_ENEMY_TILE0`), party as 32x32 OBJ frames, text and windows on BG3.
+  (tiles from 640, `BT_ENEMY_TILE0`), party as 48x48 OBJ frames (nine 16x16 OBJ each, OBJ tiles 0-127 for slots 0-1
+  and 256-351 for slots 2-3, `BtMemberTile`; battle effect tiles are 128-255 and 352+), text and windows on BG3.
 - Backdrop hardware (battle/bt_backdrop.asm): HDMA ch2 rewrites CGRAM colour 0 every line from the backdrop's
   sky table, so every transparent backdrop pixel shows a sky, sea, void or puddle-reflection gradient. HDMA ch1
   writes BG2HOFS per line: each line has a depth (it moves with a slow camera sway, `MPYM` of M7A=sway x M7B=depth),
