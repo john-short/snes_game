@@ -289,8 +289,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall
   (a draught across the hall carries you to the wall: triggers run `q6_gust`; the vane lever flips it); the
   Tempest Roc (L28); Corvane arrives by launch and shows Mira a star going out through the station telescope.
-- Level bands raised for Ch6 (Skerry enemies L27-28, Gale L29-31, world basins L26). The two bosses came from the old
-  plan at 9x HP and won 0% in balance.py at any level; now Matron L26 (3.5x HP) 98%, Roc L28 (3x HP) 92% at party L28.
+- Levels in code (Ch6 review fixes, Dec 14): Skerry trash L26-27 (Magma Crab, Salamander 26; Coral Golem 27), the
+  Cinder Matron L28 (3.0x HP, ATK 1.1) with a Salamander; Gale trash L27-28 (Storm Gull, Volt Jelly 27; Gale Harpy, Station
+  Marine 28), Station Sergeant L29, the Tempest Roc L30 (4x HP) with a Storm Gull; world basins L24-26. balance.py,
+  party of four with 4 tonics: Matron 96% at L28 (~59% HP left; the emulator is harsher: 3.7x with two Salamanders and 3.3x with one both wiped the bot), Roc 99% at L29 (~52% left); trash ~92-98%
+  HP left, so each boss is now the hardest fight of its tower.
   World-map fights every 625-1390 px sailed (`W_ENC_MIN` in world.asm).
 - Test: `tools/emu/play_ch6.py` chains from ch5_end.state and plays to both towers lit (`build/ch6_end.state`).
 - Known weak spots (first pass): the world-map terrain is k-means chars and reads blocky up close; the Gale
@@ -322,17 +325,23 @@ that reviewers should look at. It is a work in progress, not a final report.
   the Skerry or Gale landing with both tier 1 towers lit (`a6_board_*` wrap the sail scripts): Osk reads the tide
   running for the Sump; `IA_RACE`.
 - The race (world map): the Sump's first tide step comes in cell by cell, deepest first, while you sail
-  (`WorldCreep`, ARCHITECTURE world map), music `tidal`; dock at the abbey (only during the race). Losing the race
-  (`IA_SLOW`) changes the landing text only.
-- The flooding precinct: the Ch3 court, cloister and nave, each with the flood rising from the south edge (new script
-  ops `rise` / `ifwet`, FORMATS), no random fights while it rises, one cache per map lost if the water reaches it
-  first, Novice Ama following the party (FollowerTable). The Ch3 court people hide from `IA_STARTED`.
-- The chancel: Sallow and Wren argue (sets up the Mire Light); the Gristle floats, just; `IA_DONE` keeps the Sump's
+  (`WorldCreep`, ARCHITECTURE world map), music `tidal`; dock at the abbey (only during the race). The tide takes
+  ~29 s of sailing (fights pause it; the bot needs ~19 s). Lost (every cell in first): `IA_SLOW`, the Gristle is put
+  ashore at Gale Rock by force (dock `race_lost`), `a6_race_lost` says so, and boarding starts the race again.
+- The flooding precinct (review fixes, Dec 14): the Ch3 court, cloister and nave, each with the flood rising from
+  below the south edge (ops `rise` / `ifwet`, FORMATS), `tidal` playing, no random fights while it rises. The court:
+  rouse three sisters still in the camp before the cloister arch lets you through (`a6_arch`); the cloister: find
+  Bel hiding in the east walk before the church door (`a6_cl_door`); one cache per map, lost if the water gets
+  there first (the court's now sits high on the west side). Novice Ama follows the party (FollowerTable). The Ch3
+  court people hide from `IA_STARTED`.
+- The chancel: the Tidewives gathered on the chancel and the water held two steps below it (`flood 14`); Sallow and
+  Wren argue (sets up the Mire Light); the Gristle floats, just; `IA_DONE` keeps the Sump's
   first step in and opens the Mire dock. The world map now reads `FLOAT_HULL` (water sails at speed 56).
 - Gale Rock's dock now opens on `SKERRY_LIT` (story review r1 P1 5: the towers were written Skerry-first). The
   storm gallery has no random fights now (`gale_quiet`): the bot was wiped there walking back to the stove lamp.
 - Open: the precinct water is a straight horizontal line (the flood effect), no splash or wade sound; the race has no
-  on-screen timer; the court's south gate still warps to the Ch2 flats.
+  on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
+  down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
 - P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the

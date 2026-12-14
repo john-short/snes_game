@@ -162,9 +162,13 @@ try:
     go(20, 19); p.talk_through('up')
     need('SK_V4', 'valves 3 and 4')
     p.open_cells('skerry_3', [(x, y) for x in range(9, 15) for y in (11, 12)])
-    shrine(16, 22)
-    print(f'before the Matron: lv {[lv(m) for m in party()]}')
     go(12, 15); scene(lambda: flag('SK_NAMES'), 120)
+    for _ in range(4):                                        # heal, walk to the stair; a fight on the way: back
+        shrine(16, 22)
+        go(11, 12)
+        if not low(80):
+            break
+    print(f'before the Matron: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]}')
     warp_to(11, 11, 'skerry_top', 'up')
     go(10, 20)
     d.step('up'); d.wait(30)
@@ -243,10 +247,16 @@ try:
     need('IA_LEAD', 'the camp scene')
     print(f'  race: {(p.frames() - t_race) / 60:.0f} s, tide {"first" if flag("IA_SLOW") else "behind"}')
     snap('camp')
-    go(3, 26); p.talk_through('left')                         # a sister's bundle (lost if slow)
+    go(26, 34); p.talk_through('up')                          # the three sisters in the camp
+    go(9, 30); p.talk_through('left')
+    go(3, 16); p.talk_through('left')                         # a sister's bundle (lost if slow)
+    go(30, 17); p.talk_through('up')
+    need('IA_R3', 'rousing the sisters')
     warp_to(35, 11, 'abbey_cloister', 'up')
     scene(lambda: flag('IA_CLOISTER'), 60)
     snap('cloister flood')
+    go(29, 20); p.talk_through('right')                       # Bel
+    need('IA_CHILD', 'finding Bel')
     go(4, 7); p.talk_through('up')                            # the oil cask
     warp_to(17, 4, 'abbey_nave', 'up')
     scene(lambda: flag('IA_NAVE'), 60)

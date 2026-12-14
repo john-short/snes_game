@@ -127,6 +127,7 @@ map:
 npcs:
   4 22 lantern down still a_shrine
   4 6 chest down still a6_cache2 if IA_RACE
+  30 20 child left still a6_child if IA_RACE
 warps:
   17 4 abbey_nave 15 37 up
   6 4 abbey_chapter 12 19 up
@@ -134,6 +135,8 @@ warps:
   15 29 abbey_court 35 12 down
   16 29 abbey_court 35 12 down
   17 29 abbey_court 35 12 down
+triggers:
+  17 5 a6_cl_door if IA_RACE
 signs:
   20 4 cl_plaque
 chests:
