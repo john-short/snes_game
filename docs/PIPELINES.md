@@ -90,7 +90,7 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    run's lip line (`CAP_LIP`, `CAP_TCOL`): a plateau mask (rounded or filleted), the face extruded below it with its
    height tapering (the face texture squeezed into the lower wall), the rim/ledge style redrawn on the new edges.
    Spec 'v' wobbles a straight terrain side (the strip below the corner). A mirrored wall reuses the caps with
-   '~h' (ch2.hollow_caps does both walls; x -> 77 - x). Each spec lists the cells it was painted over; `ch2.hollow_caps` asserts them, so moving the ring fails the build
+   '~h' (ch2.hollow_caps does both walls; x -> 77 - x, y -> y + WEST_DY). Each spec lists the cells it was painted over; `ch2.hollow_caps` asserts them, so moving the ring fails the build
    until the spec is updated. Island cells use palette 2: ground in a tile that also holds cliff must be the
    stone-tinted mud (`imud`/`imud32`), and a tile left with only ground goes back to the palette-1 mud. Each new orientation of a stamp costs its cells in metatiles (a map holds 512),
    further copies in an orientation already used are free: ration orientations, don't give every stamp four.

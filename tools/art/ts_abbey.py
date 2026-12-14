@@ -289,14 +289,14 @@ def rubble_fan(cw, ch, apex, seed):
     def shade(x, y):
         hh = H[y][x]
         up = H[y - 1][x - 1] if x > 0 and y > 0 else 0.0
-        return hh + 6.0 * (hh - up)                      # facing the light (upper left) is brighter
+        return hh + 10.0 * (hh - up)                     # facing the light (upper left) is brighter
     for y in range(h):
         for x in range(w):
             if inside[y][x] is None:
                 continue
-            k = 1 + int(2.2 * shade(x, y) + 0.5 * nz[y][x])
-            if r.random() < 0.08:
-                k -= 1
+            k = int(0.6 + 2.8 * shade(x, y) + 0.6 * nz[y][x])
+            if r.random() < 0.12:
+                k -= 1                                     # gaps between stones
             c.set(x, y, LIME[max(0, min(4, k))])
     lifted = []
     for (x, y, rad) in blocks:
@@ -315,22 +315,22 @@ def rubble_fan(cw, ch, apex, seed):
                 for xx in range(int(x - rad - 2), int(x + rad + 2)):
                     u, v = (xx - x) * ca + (yy - y) * sa, -(xx - x) * sa + (yy - y) * ca
                     if abs(u) <= rad and abs(v) <= rad * 0.7:
-                        k = 4 if v < -rad * 0.4 else 2 if v > rad * 0.4 else 3
+                        k = 3 if v < -rad * 0.3 else 1 if v > rad * 0.3 else 2   # lit top, mid face, dark front
                         if abs(u) > rad - 1 or abs(v) > rad * 0.7 - 1:
                             k = 0
-                        elif ht > 0.5 and k < 4:             # high on the heap: catches the light
+                        elif ht > 0.6 and k >= 2:            # high on the heap: catches the light
                             k += 1
                         c.set(xx, yy, LIME[k])
         else:
-            K.lit_ellipse(c, x, y, rad, rad * 0.75, LIME[2:] if ht > 0.55 else LIME[1:], outline=S_OUT)
+            K.lit_ellipse(c, x, y, rad, rad * 0.75, LIME[1:] if ht > 0.6 else LIME[:4], outline=S_OUT)
     c.outline(S_OUT)                                      # a ragged dark rim round the heap
     src = [row[:] for row in c.px]
     for y in range(h):                                    # then a dithered shadow on the floor, down-right
         for x in range(w):
             if src[y][x] != 0:
                 continue
-            near = any(0 <= x - o < w and 0 <= y - o < h and src[y - o][x - o] not in (0, MASS[0]) for o in (1, 2))
-            far = 0 <= x - 3 < w and 0 <= y - 3 < h and src[y - 3][x - 3] not in (0, MASS[0])
+            near = any(0 <= x - o < w and 0 <= y - o < h and src[y - o][x - o] not in (0, MASS[0]) for o in (1, 2, 3))
+            far = any(0 <= x - o < w and 0 <= y - o < h and src[y - o][x - o] not in (0, MASS[0]) for o in (4, 5))
             if near or (far and (x + y) % 2 == 0):
                 c.set(x, y, MASS[0])
     attrs = []
@@ -664,7 +664,7 @@ def plaque_face(seed):
 # rooms inside ('abbey_in') get their own set, each dropping the other's props
 OUT_ONLY = {'garth', 'ashlar', 'col_down', 'fall_s', 'ashlar_arc', 'brazier', 'column', 'driftwood', 'eave', 'fire', 'garden_bed', 'net', 'rack',
             'roof', 'roof2', 'skiff', 'spire', 'tent', 'totem'}
-IN_ONLY = {'boards_hole', 'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
+IN_ONLY = {'hanger_empty', 'bell_down', 'boards_hole', 'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
            'boards', 'boards2', 'books', 'candles', 'candles_out', 'cauldron', 'desk', 'desk_tip', 'stool', 'stool_tip', 'table_tip', 'glow', 'hearth', 'hearth2',
            'lectern', 'pew', 'pew_broken', 'pew_l', 'pew_r', 'ropes', 'rose', 'rose2', 'runner_l', 'runner_r',
            'shelf', 'shelf2', 'shelfb', 'shelfb2', 'skulls', 'skullwall', 'skullwall2', 'snuffers', 'stairs_dn',
@@ -674,7 +674,7 @@ IN_ONLY = {'boards_hole', 'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bel
 # the dark rooms below (crypt, ossuary, vault: 'abbey_dk') split from the lit
 # rooms ('abbey_in') so each has room for the 128x128 paving block (art-r8)
 DK_ONLY = {'silt', 'skulls', 'skullwall', 'skullwall2', 'snuffers'}
-LIT_ONLY = {'altar', 'beam', 'bell_cracked', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards', 'boards2',
+LIT_ONLY = {'hanger_empty', 'bell_down', 'boards_hole', 'altar', 'beam', 'bell_cracked', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards', 'boards2',
             'books', 'cauldron', 'desk', 'desk_tip', 'font', 'hearth', 'hearth2', 'lectern', 'pew',
             'pew_broken', 'pew_heap', 'pew_l', 'pew_r', 'ropes', 'rose', 'rose2', 'runner_l', 'runner_r', 'shelf', 'shelf2',
             'shelfb', 'shelfb2', 'stool', 'stool_tip', 'table', 'table_bowls', 'table_l', 'table_r', 'table_tip',
@@ -688,7 +688,7 @@ CL_ONLY = {'garth', 'col_down', 'tomb', 'font'}
 
 # the upper floors (scriptorium, belfry: 'abbey_up', plank floors) split from the
 # paved rooms below so both have room for alternate paving stones (art-r9)
-UP_ONLY = {'boards_hole', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards',
+UP_ONLY = {'hanger_empty', 'bell_down', 'boards_hole', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards',
            'boards2', 'desk_tip', 'fall_e2', 'ropes'}
 LOW_ONLY = {'altar', 'cauldron', 'fall_e', 'font', 'glow', 'hearth', 'hearth2', 'pew', 'pew_broken', 'pew_heap', 'pew_l',
             'pew_r', 'rose', 'rose2', 'runner_l', 'runner_r', 'stairs_flood', 'table', 'table_bowls', 'table_l',
@@ -832,10 +832,24 @@ def build_abbey(outdir=None, name='abbey'):
                 hole.set(x, top + jag - 1, WOOD[0])          # the broken plank end, in shade
             if bot - jag < 31:
                 hole.set(x, bot - jag, WOOD[4])              # the far lip catches the light
-    for jy in (13, 21):                                     # joists far below
-        for x in range(8, 40):
-            if hole.get(x, jy) == D_OUT and hole.get(x, jy - 1) == D_OUT:
-                hole.set(x, jy, WOOD[0])
+    # depth (art-r10): the cut planks' thickness under the near (top) lip, two
+    # joists crossing below with a lit top, and the floor of the room beneath,
+    # dim, at the bottom of the hole
+    for x in range(48):
+        ys = [y for y in range(32) if hole.get(x, y) == D_OUT]
+        if not ys:
+            continue
+        y0, y1 = ys[0], ys[-1]
+        for y in range(y0, min(y1, y0 + 3)):
+            hole.set(x, y, WOOD[1] if y < y0 + 2 else WOOD[0])
+        for y in range(max(y0 + 3, y1 - 5), y1 + 1):
+            if (x // 4) % 2 == 0 and y > y0 + 3:
+                hole.set(x, y, WOOD[0])                       # boards of the floor below, far off
+    for jx in (17, 31):                                     # joists far below, running north-south
+        for y in range(32):
+            for x in (jx, jx + 1, jx + 2):
+                if hole.get(x, y) == D_OUT:
+                    hole.set(x, y, WOOD[1] if x == jx else WOOD[0])
     ts.add_picture('boards_hole', hole, attrs=['###', '###'], base='boards')
     ts.canon.update({'boards2': 'boards', 'boards_sh': 'boards'})
     ts.shadows.update({'boards': 'boards_sh', 'boards2': 'boards_sh'})
@@ -1320,6 +1334,42 @@ def build_abbey(outdir=None, name='abbey'):
     K.drop_shadow(of, None, B_OUT)
     of = _one_pal_per_block(of, prefer=5)
     ts.add_picture('bell_fallen', of, attrs=['###', '###'], base='flag')
+    # the belfry's own fallen bell (art-r10: not the vault's stamp): smaller,
+    # mouth to the west, lip dented where it hit the planks, no verdigris yet
+    bd = Canvas(32, 32)
+    for y in range(3, 30):
+        for x in range(3, 30):
+            t = (29 - x) / 26
+            hw = 11 * (0.4 + 0.6 * t ** 1.4)
+            if abs(y - 16) <= hw:
+                ly = (y - (16 - hw)) / max(1, 2 * hw)
+                bd.set(x, y, BRONZE[3 if ly < 0.22 else 2 if ly < 0.6 else 1 if ly < 0.88 else 0])
+    bd.ellipse(4, 16, 2.5, 10, MASS[0])                # the mouth, facing west
+    for y in range(6, 13):                             # the dent in the lip
+        bd.set(5 + (y - 6) // 3, y, BRONZE[0])
+    bd.rect(28, 13, 3, 6, BRONZE[1]); bd.hline(28, 13, 3, BRONZE[3])   # the crown loop
+    for x in range(9, 27, 6):                          # cast bands
+        for y in range(3, 30):
+            if bd.get(x, y) in BRONZE[1:]:
+                bd.set(x, y, BRONZE[0] if bd.get(x, y) != BRONZE[3] else BRONZE[2])
+    bd = _one_pal_per_block(bd, prefer=5)
+    bd.outline(B_OUT)
+    K.drop_shadow(bd, None, B_OUT)
+    bd = _one_pal_per_block(bd, prefer=5)
+    ts.add_picture('bell_down', bd, attrs=['##', '##'], base='boards')
+    # the fifth bell's hanger, empty (art-r11): its beam, the iron strap torn
+    # open and a frayed rope end hanging over the hole
+    hg = Canvas(48, 16)
+    hg.rect(2, 3, 44, 5, WOOD[2]); hg.hline(2, 3, 44, WOOD[4]); hg.hline(2, 7, 44, WOOD[0])
+    for x in (12, 30):
+        hg.set(x, 5, WOOD[0]); hg.set(x + 1, 5, WOOD[0])             # old peg holes
+    hg.rect(21, 2, 6, 7, D_OUT); hg.rect(22, 3, 4, 5, WOOD[1])        # the strap
+    hg.line(21, 9, 18, 13, D_OUT); hg.line(26, 9, 29, 12, D_OUT)     # torn open
+    hg.line(24, 8, 25, 14, WOOD[3]); hg.set(24, 15, WOOD[1]); hg.set(26, 15, WOOD[1])   # the rope end
+    hg.outline(D_OUT)
+    K.drop_shadow(hg, None, D_OUT)
+    hg = _one_pal_per_block(hg, D_OUT // 16)
+    ts.add_picture('hanger_empty', hg, attrs=['###'], base='boards')
 
     # faces: a bookcase (scriptorium), a kitchen hearth, an ossuary wall of skulls
     def coping(c):

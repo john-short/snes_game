@@ -578,13 +578,13 @@ def hollow_caps(ts, M, imud, imud32, scrub, ledge, rimmask):
             # top to bottom, no thin feature is sampled away into stray dots
             if hm >= 31.5:
                 return tex[min(31, d)][tcol]
-            if d >= hmax(X - 1 if tag == 'n' else X + 1) - 1.5:
+            if hm >= 8 and d >= hmax(X - 1 if tag == 'n' else X + 1) - 1.5:
                 return I_OUT                    # the outline closing the face's end
             if hm >= 22:
                 return tex[min(31, int(d * 32 / hm))][tcol]
             hi = int(math.ceil(hm)) - 1
             if d == hi:
-                return ST[0]
+                return ST[0] if hm >= 12 else ST[1] if hm >= 6 else SCRUB[0]   # the foot line fades out
             if d == 0:
                 return tex[0][tcol]
             lines = {}
@@ -622,7 +622,9 @@ def hollow_caps(ts, M, imud, imud32, scrub, ledge, rimmask):
                             while dl <= 2 and T(X - dl, Y):
                                 dl += 1
                             if dd == 1:
-                                col = I_OUT
+                                # where the face has shrunk to nothing the lip is no
+                                # pen line: dark grass, not black (art-r11)
+                                col = SCRUB[0] if tag == 's' and hmax(X) < 6 else I_OUT
                             elif dd <= 5:
                                 col = ledge.px[j][si]
                             elif tag == 'v' and dl == 1:
@@ -646,7 +648,7 @@ def hollow_caps(ts, M, imud, imud32, scrub, ledge, rimmask):
                                 k += 1
                             if h <= 40 and hm > 0.5 and h - 1 < hm:
                                 col = face_px(h - 1, hm, tcol, X)
-                            elif tag in 's' + 'v' and k <= 5 and X >= xa:
+                            elif tag in 's' + 'v' and k <= 5 and X >= xa and (tag == 'v' or Y >= yb - 6):   # the side only, not under the fillet
                                 col = I_OUT if k == 5 else ledge.px[j][si]
                             elif h <= 40 and 0 <= h - 1 - hm < 5 and hm >= 24:   # no stray stones where it lowers
                                 col = rubble.get((32 + int(h - 1 - hm), tcol), ground)
