@@ -407,8 +407,10 @@ that reviewers should look at. It is a work in progress, not a final report.
   Warden), ghost (Bellwraith, Proctor-General), blown (Tempest Roc), generic machine/soldier explosion (others).
 - Battle entry: iris onto the leader (normal), torn shear + mosaic + white burn (bosses); world map and dark maps keep
   the mosaic fade. Boss intro letterbox + quake. Victory sparkles on the party before the results text.
-- Open: shatter has no live boss in Ch1-5 to verify in play (tested on a forced Hermit King); Mode 7 Argus keeps its
-  own effects plus particles (no ch6 shapes there); the results panel is still text in the message bar; party
+- Victory results panel (r1b): EXP/gold count-up, drop, party rows with level and EXP to next, a page per level-up
+  with stat gains and new Arts (replaces the message-bar sequence).
+- Open: Mode 7 Argus keeps its
+  own effects plus particles (no ch6 shapes there); party
   motion (bt_motion, sprites thread) can add `fx_wave` per line later.
 
 ## UI review r1 fixes (milestones/ui-r1, fixes and shots in milestones/ui-fix-r1, Dec 14)

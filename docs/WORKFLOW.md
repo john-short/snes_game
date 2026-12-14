@@ -49,7 +49,7 @@ Run play_ch1 .. play_ch6, play_ch6_lantern and play_ch6_rime after any change to
   to L7 before the Halvard; play_ch3 (since revision 1) and play_ch4's route do not grind except play_ch4's archive top-up.
 - Battle effects: `python3 tools/emu/fx_shots.py STATE FORMATION BACKDROP OUT 'mira:Glimmer,Radiance;osk:Riptide'` forces a
   formation from a saved state and casts named Arts each turn (`--levels N`, `--enemy-hp N` to make a fight last or end,
-  `--entry` records the field-to-battle wipe in OUT/entry/, `--rom` another build, `--strip`). `FXDUMP=sym,sym+2` writes
+  `--entry` records the field-to-battle wipe in OUT/entry/, `--near-level` sets everyone 3 EXP short of a level (victory panel), `--rom` another build, `--strip`). `FXDUMP=sym,sym+2` writes
   those words every frame to OUT/dump.txt (e.g. `bt_cur,fx_on,b_cmd+0`). It clears the FX NMI bytes and HDMA ch5-7 in
   states saved by builds before battle FX r1 (else the old gradient channels scribble CGRAM).
 - Songs: `python3 tools/audio/song_report.py [--spec DIR] [names]` renders each through the emulator and prints level,
