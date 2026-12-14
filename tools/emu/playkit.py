@@ -145,8 +145,10 @@ class Fights:
         self.log = []
         self.boss_states = os.environ.get('PLAY_BOSS_STATES', '1') != '0'
         self.path = os.path.join(os.path.dirname(ROM), 'fights', self.script + '.jsonl')
-        if os.path.exists(self.path):
+        try:
             os.remove(self.path)
+        except FileNotFoundError:
+            pass
 
     def seed_for(self, *tag):
         return seed16(self.SEED, self.script, *tag)
