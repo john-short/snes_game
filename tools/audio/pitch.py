@@ -65,3 +65,21 @@ def harmonic_pitch(seg, f_exp, width=150, RATE=RATE, hmax=8):
     junk = F[band & ~mask].sum()
     jdb = 10 * math.log10(max(junk, 1e-20) / max(harm, 1e-20))
     return f0, inh, jdb
+
+
+def stray_partial_db(seg, f0, RATE=RATE):
+    """Loudest spectral peak more than 40 cents from every harmonic of f0, in dB
+    against the loudest harmonic (up to 12 kHz). Over 0 dB: an off-key partial
+    leads the note (the music box's 5.69 x f0 ping, Ch6 audio review P2)."""
+    F, f = spectrum(seg, RATE=RATE)
+    mask = np.zeros_like(F, dtype=bool)
+    h = 1
+    while h * f0 < min(12000, RATE / 2):
+        lo, hi = h * f0 * 2 ** (-40 / 1200), h * f0 * 2 ** (40 / 1200)
+        mask[np.searchsorted(f, lo):np.searchsorted(f, hi)] = True
+        h += 1
+    band = (f > 0.6 * f0) & (f < 12000)
+    hp, sp = F[band & mask], F[band & ~mask]
+    if not len(hp) or not len(sp):
+        return -99.0
+    return 10 * math.log10(max(sp.max(), 1e-20) / max(hp.max(), 1e-20))

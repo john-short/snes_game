@@ -1658,6 +1658,7 @@ Effects:
  ; |tri| * amp >> 6
  pop a
  mov tmp2,a
+ mov a,tmp2            ; POP and MOV dp,A set no flags: reload so bpl tests the sign
  bpl +
  eor a,#$ff
  inc a

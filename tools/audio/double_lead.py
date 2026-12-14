@@ -30,9 +30,9 @@ def main():
     body = re.sub(r'(?<![\w])w(\d+),', lambda g: f'w{max(1, min(127, round(int(g.group(1)) * scale)))},', body)
     body = re.sub(r'(?<![\w])p\d+', f'p{pan}', body, count=1)
     body = re.sub(r'(?<![\w])V\d+,\d+(,\d+)?', 'V24,7,40', body)
+    if tr:      # on the instrument line (the body may open with a comment)
+        body = re.sub(r'(?m)^(@\w+[^\n]*)', lambda g: g.group(1) + f' k{tr}', body, count=1)
     first, rest = body.split('\n', 1)
-    if tr:
-        first += f' k{tr}'
     if not text.endswith('\n'):
         text += '\n'
     text += f'#ch {dst}\n; {inst} doubling ch{src}' + (f' {tr:+d} semitones' if tr else '') + \

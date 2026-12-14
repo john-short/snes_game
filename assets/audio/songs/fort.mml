@@ -50,7 +50,7 @@ o4 e- c e- o3 b | o4 e- c a- o3 b2 o4 e-2 | o4 c g a- o3 b | o4 c2 d2 e- a-2 o3 
 o4 a- a- f f e- e- d d c c f o3 b
 o4 e- c e- o3 b | o4 c2 d2 e- a-2 o3 b2 | o4 e-
 #ch 5
-@snare v60 p12 o4 l8
+@snare v60 p12 o5 l8
 {SN} v40 [c32]8 v46 [c32]8 v52 [c32]8 v58 [c32]8 v60
 L
 [{SN}]8 [{SN}]8

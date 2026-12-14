@@ -50,13 +50,23 @@ w66,96 a-1 e-1 b-1 > c1 < a-1 b-1 f1 > c1 <
 L
 [{DR}]8 [{DR}]8 [{DR}]8
 #ch 6
-@woodblock v30 p14 o5 l8
+@woodblock v66 p14 o5 l8
 r1 r1
 L
 [ r c r r c r c r ]8 [ r c r r c r c r ]8 [ r c r r c r c r ]8
 #ch 7
-@shaker v22 p17 o4 l16
+@shaker v55 p17 o4 l16
 r1 r1
 L
 [r1]8
-[ v22 c v12 c v18 c v12 c ]32 [ v22 c v12 c v18 c v12 c ]32
+[ v55 c v30 c v45 c v30 c ]32 [ v55 c v30 c v45 c v30 c ]32
+#ch 8
+; fiddle doubling ch1 +12 semitones for the bright band (r3 M1)
+; the reed (accordion) tune
+@fiddle v35 p13 o4 l8 E1 V24,7,40 k12
+r1 r1
+L
+{TA}
+{TA}
+e-4. c4. e-4 | b-4. g8 e-2 | f4. d4. f4 | g4. e-8 c2 |
+a-4. > c4. e-4 < | > d4. c8 < b-2 | a-4. g4. f4 | e2 g2 |

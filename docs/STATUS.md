@@ -618,6 +618,21 @@ Fix order steps 1-6 done (re-review requested):
   veil's harp plays the waltz (root, two chord tones), the inn's chords are a music box. Ambience beds from
   tools/audio/ambience.py: surf in the village, wind on the flats and the road (high-clock noise through the
   echo), fire crackle in camp (hi-hat sample at random pitches). Wreck lighter (cello/pad down, bells up).
+- Ch6 audio review fixes (milestones/ch6-audio-review): the driver's vibrato tested stale flags (`pop a` /
+  `mov tmp2,a` / `bpl`: neither sets flags on the SPC700), so every `V` bent only downward and leads sat 17-20 cents
+  flat on average (38 of 45 songs). Fixed; tuning.py now plays every sustained instrument with vibrato and gates it.
+  The recordings were also re-pitched: recorded.flatten_attack holds the first 0.6 s of each sustained recording
+  at its pitch (brass started 90 c flat, cello 70, flute 25 sharp; flute and oboe loops jumped 20-30 c at every seam
+  because the player's vibrato ran through them). The music box's 5.69 x f0 partial (louder than the note, a
+  tritone off) is cut (recorded.TOP_PARTIAL); tuning.py fails on any off-harmonic partial over the note.
+  Snare: the sample is stored at half rate (div=2, native 72), but every song played it at o4: an octave low, a
+  thud with nothing over 4 kHz. Songs now play it at o5. Ch6 mix: shaker, woodblock, open hat and hihat up 6-8 dB,
+  snare up 2 dB; Gale wind down 7.5 dB, Rime wind 4.4 dB; Hask gets a solo violin an octave over the accordion
+  (>3 kHz 2.1 -> 3.3 %), frigate's violin double up 3 dB; tower_rime's verse swells in at the loop point. Clashes:
+  tower_boss timpani follow the chord roots and the choir takes the third under the brass's D-flat (12 held
+  semitone/major-7th clashes -> 0); tower_gale timpani follow the roots and the strings avoid the passing
+  notes (18 -> 5, all short melodic neighbour notes of the shared tower tune, kept). The mire/tidal/lantern
+  clashes the review lists are passing notes of a quarter over a held bass; kept.
 - Tuning pass (owner, Dec 13: "many instruments badly out of tune and harsh"; our metrics missed it). New
   tools/audio/tuning.py (`song_report.py --tune`) measures every instrument C2-C6 in the emulator output. Before:
   113 notes off by over 10 cents (music box -46, pizz +37, timpani +23, guitar +19, oboe -17, violin -16, strings -11,

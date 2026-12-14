@@ -24,7 +24,7 @@ r1 r1
 L
 {FA} {FA} {FB} {FA}
 #ch 2
-@snare v56 p12 o4 l8
+@snare v56 p12 o5 l8
 v44 {DR1} {DR1} v56
 L
 [{DR1} {DF}]4 [{DR} {DF}]4 [{DR}]8 [{DR} {DF}]3 {DR} c16 c16 c16 c16 c16 c16 c16 c16 c8 c8 c8 c8

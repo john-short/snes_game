@@ -74,7 +74,10 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   INST (volumes scaled, new pan, optional transpose): the quick way to add a bright doubling of a tune.
 - `audio/tuning.py [inst ...]` (also `song_report.py --tune`): renders the generated `tuning` song (every instrument
   C2 G2 ... C6) in the emulator and prints cents per note, pitch drift, inharmonicity and off-harmonic energy; exit 1
-  past +-10 cents within two octaves of the sample's pitch. Run it after any instrument change. `audio/pitch.py` holds
+  past +-10 cents within two octaves of the sample's pitch, or when a partial off every harmonic is louder than the
+  loudest harmonic (stray dB). It then renders the generated `vibrato` song (C4 and C5 held with V30,7) and fails
+  when vibrato moves the mean pitch over 3 cents or swings off-centre. Notes are found by onset (the driver tempo
+  drifts from the nominal 1.5 s step). Run it after any instrument or driver pitch/vibrato change. `audio/pitch.py` holds
   the harmonic pitch fit it shares with recorded.py; tests/test_tuning.py is the fast offline version.
 - `audio/notecheck.py [--tol 4] SONG ...`: per-note tuning check: every distinct (instrument, sounding note) the
   songs play, `k` included, is rendered in the emulator (as a temporary test.mml; restored and the ROM rebuilt

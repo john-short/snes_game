@@ -20,7 +20,7 @@ r1 r1
 L
 {TA} {TB} {TA} {TB}
 #ch 8
-@fiddle v40 p13 o5 l4 E1 V24,7,40
+@fiddle v56 p13 o5 l4 E1 V24,7,40
 r1 r1
 L
 [r1]16
@@ -44,7 +44,7 @@ L
 [ k1{BS} k-3{BS} k6{BS} k-4{BS} k1{BS} k-3{BS} k-4{BS} k1{BS}
   k-3{BS} k-1{BS} k-4{BS} k1{BS} k6{BS} k-4{BS} k-3{BS} k-4{BS} ]2 k0
 #ch 5
-@snare v52 p12 o4 l8
+@snare v65 p12 o5 l8
 r1 r2 c c c c
 L
 [ r4 c4 r4 c4 ]7 r4 c c16 c16 c c c c
@@ -59,6 +59,6 @@ L
 [ o4 c+4 r4 r2 r1 r1 o3 g+ g+ g+4 r2 ]2 [ o4 c+4 r4 r2 r1 r1 o3 g+ g+ g+4 r2 ]2 [ o4 c+4 r4 r2 r1 r1 o3 g+ g+ g+4 r2 ]2 [ o4 c+4 r4 r2 r1 r1 o3 g+ g+ g+4 r2 ]2
 #ch 7
 @hihat p16 o5 l8
-[v38 c v20 c]8
+[v76 c v40 c]8
 L
-[v38 c v20 c]32 [v38 c v20 c]32 [v38 c v20 c]32 [v38 c v20 c]32
+[v76 c v40 c]32 [v76 c v40 c]32 [v76 c v40 c]32 [v76 c v40 c]32
