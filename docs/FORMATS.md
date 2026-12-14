@@ -92,9 +92,22 @@ The codes for kinds, targets, elements and statuses are listed in datac.py's doc
 - Pixel slots: 1 outline, 2 skin, 3 skin shade, 4 hair, 5 hair shade, 6 clothes, 7 clothes shade, 8 pants, 9 pants shade,
   10 eye, 11 boots, 12 white, 13 accent, 14 accent shade, 15 hair highlight. Battle frames use the same slots.
 
-## Battle party frames (tools/art/battle_party.py)
-32x32 4bpp, 512 bytes per frame, 10 poses per hero in `HEROES` order:
-0 idle, 1 ready, 2 wind-up, 3 strike, 4 cast, 5 hurt, 6 KO, 7 victory, 8 guard, 9 weak.
+## Battle party frames (tools/art/battle_party.py, art from battle_rig.py)
+48x48 4bpp, 1152 bytes per frame (6 rows of 6 tiles, row-major), 11 poses per hero (`BP_NPOSES`), one block per
+hero at `BattlePartyPtr[id]` (4 bytes each, `HEROES` order Mira, Osk, Pell, Tamsin):
+0 idle, 1 ready, 2 wind-up, 3 strike, 4 cast, 5 hurt, 6 KO, 7 victory, 8 guard, 9 weak, 10 idle breath.
+- Feet on frame row 46, body centre column 24; drawn at (b_x - 24, b_y - 23).
+- `BattlePartyMask`: one word per hero x pose, bit n = 16x16 cell n (row-major 3x3) is not empty (BtDrawMember skips empty cells).
+- Battle palettes (`BATTLE_PAL`, own 15 colours, not the field sheet's), same slots for every hero: 1 ink, 2-4 skin
+  (Osk: muzzle/chest), 5-7 hair (Osk: fur), 8-10 coat, 11-12 trousers, 13-14 accent, 15 highlight/steel.
+- `BattlePartyTint`: per backdrop (`ORDER`), the four hero palettes (128 bytes) blended 20% toward the backdrop's key
+  colour (mean of the picture, from build/gfx/bd_keys.json written by backdrops.py). BtLoadPal loads entry `battle_bg`.
+- `BattlePartyMenuChr`: 32x32 bust per hero (512 bytes) in the FIELD palette, for the menu's big portrait.
+
+## Rig hand-edit files (assets/art/rig/*.edits, tools/art/rig/edits.py)
+Text. `#` starts a comment. `[key]` starts a frame (battle party: `<hero> <pose>`). `@ x y` starts a patch grid at
+(x, y): one row per line, a hex digit is a palette slot (`0` transparent), `.` leaves the pixel; a blank line ends it.
+`px x y slot` sets one pixel. Applied in file order after every automatic pass.
 
 ## Battle backdrops (tools/art/backdrops.py, src/battle/bt_backdrop.asm)
 `BackdropTable` (bank `$C0`), 20 bytes per backdrop in `ORDER`: chr ptr (3), chr bytes (2), map ptr (3),
