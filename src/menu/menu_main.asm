@@ -1,8 +1,9 @@
 ; ---------------------------------------------------------------------------
 ; Field menu: party overview, Items, Arts, Equip, Status, Order, Save.
 ; ---------------------------------------------------------------------------
-MAIN_CMDS = 6
-CMD_COL = 24
+MAIN_CMDS = 7
+CMD_COL = 22                     ; cursor column; labels at CMD_COL+2
+CMD_SAVE = 6
 
 ; Field entry point (jsl). Opens the main menu until the player closes it.
 OpenFieldMenu:
@@ -81,7 +82,7 @@ MnMainMenu:
  bit #PAD_A
  beq @loop
  lda m_main
- cmp #5
+ cmp #CMD_SAVE
  bne +
  lda m_flags
  and #1
@@ -98,9 +99,10 @@ MnMainMenu:
 
 MnMainJump:
  .dw MnItems & $FFFF, MnArts & $FFFF, MnEquip & $FFFF, MnStatus & $FFFF
- .dw MnOrder & $FFFF, MnSaveFromMenu & $FFFF
+ .dw MnOrder & $FFFF, MnOptions & $FFFF, MnSaveFromMenu & $FFFF
 
-; Main screen: party window, commands, time / gold, location.
+; Main screen: party window (cols 0-20, rows 0-25), commands (cols 21-31,
+; rows 0-16), time / gold (rows 16-25), location (rows 25-27).
 MnDrawMain:
  .ai16
  jsl Bg3Clear
@@ -108,19 +110,19 @@ MnDrawMain:
  jsr MnPortraitsClear
  stz m_pcol
  jsr MnDrawPartyWin
- MWIN 22, 0, 10, 15
- MPRINT MStrMainCmds, CMD_COL+1, 2
+ MWIN 21, 0, 11, 17
+ MPRINT MStrMainCmds, CMD_COL+2, 2
  lda m_flags
  and #1
  bne +
  MATTR PAL_GREY
- MPRINT MStrSave, CMD_COL+1, 12
+ MPRINT MStrSave, CMD_COL+2, 2+CMD_SAVE*2
  MATTR PAL_WHITE
 +
- MWIN 22, 15, 10, 9
+ MWIN 21, 16, 11, 10
  MATTR PAL_GOLD
- MPRINT MStrTime, 23, 16
- MPRINT MStrGold, 23, 19
+ MPRINT MStrTime, 23, 17
+ MPRINT MStrGold, 23, 20
  MATTR PAL_WHITE
  lda play_frames
  sta m_total
@@ -128,7 +130,7 @@ MnDrawMain:
  sta m_total+2
  lda #24
  sta t0
- lda #17
+ lda #18
  sta t1
  jsr MnPrintTime
  lda gold
@@ -137,23 +139,18 @@ MnDrawMain:
  sta m_total+2
  lda #24
  sta t0
- lda #20
+ lda #21
  sta t1
  jsr MnNum32
- ; location
- MWIN 0, 24, 32, 4
- MATTR PAL_GOLD
- MPRINT MStrLocation, 2, 25
- MATTR PAL_WHITE
+ ; location (the map's name, up to 23 letters, one row)
+ MWIN 0, 25, 32, 3
  lda map_id
  jsr MnMapNamePtr
- lda #11
+ lda #2
  sta t0
- lda #25
+ lda #26
  sta t1
- lda #20                 ; cols 11-30, two rows (25-26)
- sta t2
- jsr MnPrintWrap
+ jsl PrintStr
  rts
 
 ; ptr0 = name of map A
@@ -168,23 +165,30 @@ MnMapNamePtr:
  rts
 
 ; ---------------------------------------------------------------------------
-; Party window at column m_pcol (width 22 at col 0, 20 elsewhere), rows 0-23.
-; Member blocks start at row 1 + slot*6.
+; Party window. m_pcol = 0: the main screen, cols 0-20, rows 0-25, a 48x48
+; face cell per member (cols 1-6, rows slot*6+1 .. +6). m_pcol != 0: the
+; target picker over Items / Arts, cols m_pcol..m_pcol+20, rows 4-26, 5 rows
+; a member. In both, a member's text starts at col m_pcol+8 on its "name row"
+; (MnSlotRow): name + Lv, then status, HP, LP (main screen: a blank row before LP); the cursor sits at m_pcol+7 on
+; the name row, the 32x32 portrait at x = (m_pcol+2)*8, y = name row * 8.
+; (UI review r1 P2 #10: the old 4th member's LP row sat on the frame.)
 ; ---------------------------------------------------------------------------
 MnDrawPartyWin:
  .ai16
  lda m_pcol
  sta t0
- stz t1
- lda #22
- ldx m_pcol
- beq +
- lda #32
- sec
- sbc m_pcol
-+
+ lda #21
  sta t2
- lda #24
+ lda m_pcol
+ bne +
+ stz t1
+ lda #26
+ bra ++
++
+ lda #4
+ sta t1
+ lda #23
+++
  sta t3
  jsl DrawWindow
  stz m_tmp+10            ; slot*2
@@ -198,14 +202,28 @@ MnDrawPartyWin:
  bne -
  rts
 
-; Row of party slot A (slot*2) block -> A
+; Name row of party slot A (slot*2) -> A
 MnSlotRow:
  .ai16
  sta t7
+ lda m_pcol
+ bne +
+ lda t7
  asl a
  clc
  adc t7                  ; slot*6
  inc a
+ inc a
+ rts
++
+ lda t7
+ asl a
+ asl a
+ clc
+ adc t7
+ lsr a                   ; slot*5
+ clc
+ adc #5
  rts
 
 ; Draw one member block (A = slot*2); also sets its portrait.
@@ -213,20 +231,21 @@ MnDrawMember:
  .ai16
  sta m_tmp+8
  jsr MnSlotRow
- sta m_tmp+6             ; block row
- ; clear block interior
+ sta m_tmp+6             ; name row
+ ; clear the text rows (cursor column on)
  lda m_pcol
- inc a
+ clc
+ adc #7
  sta t0
  lda m_tmp+6
  sta t1
- lda #18
- ldx m_pcol
- bne +
- lda #20
-+
+ lda #13
  sta t2
  lda #5
+ ldx m_pcol
+ beq +
+ dec a
++
  sta t3
  jsl Bg3FillRect
  lda m_tmp+8
@@ -239,7 +258,7 @@ MnDrawMember:
 +
  sta m_tmp+4             ; char id
  stx m_tmp+2             ; record offset
- ; portrait (32x32 battle idle frame), right of the cursor column
+ ; portrait (32x32 battle idle frame)
  lda m_pcol
  inc a
  inc a
@@ -251,8 +270,6 @@ MnDrawMember:
  asl a
  asl a
  asl a
- clc
- adc #6
  sta t1
  ldx m_tmp+8
  lda m_tmp+4
@@ -260,7 +277,7 @@ MnDrawMember:
  ; name
  lda m_pcol
  clc
- adc #6
+ adc #8
  sta t0
  lda m_tmp+6
  sta t1
@@ -269,7 +286,7 @@ MnDrawMember:
  ; level
  lda m_pcol
  clc
- adc #14
+ adc #15
  sta t0
  lda m_tmp+6
  sta t1
@@ -296,7 +313,11 @@ MnDrawMember:
  jsr MnPrintGauge
  lda m_tmp+6
  clc
- adc #4
+ adc #3
+ ldx m_pcol
+ bne +
+ inc a                   ; main screen: a blank row between HP and LP
++
  sta t1
  LPTR MStrLP, ptr0
  ldx m_tmp+2
@@ -308,7 +329,7 @@ MnDrawMember:
  ; status (under the name)
  lda m_pcol
  clc
- adc #6
+ adc #8
  sta t0
  lda m_tmp+6
  inc a
@@ -332,19 +353,20 @@ MnDrawMember:
 +
  rts
 
-; "HP  cur/ max" at col m_pcol+5, row t1; label ptr0, values m_tmp+12/14
+; "HP cur/max" at col m_pcol+8, row t1 (values from col m_pcol+11, 4 digits
+; each); label ptr0, values m_tmp+12/14
 MnPrintGauge:
  .ai16
  lda m_pcol
  clc
- adc #6
+ adc #8
  sta t0
  MATTR PAL_GOLD
  jsl PrintStr
  MATTR PAL_WHITE
  lda m_pcol
  clc
- adc #9
+ adc #11
  sta t0
  lda m_tmp+12
  ldx #4
@@ -368,13 +390,12 @@ MnPickMember:
  stz m_member
 @loop:
  lda m_pcol
- inc a
+ clc
+ adc #7
  sta t0
  lda m_member
  asl a
  jsr MnSlotRow
- inc a
- inc a
  sta t1
  jsr MnCursor
  jsr MnFrame
@@ -560,15 +581,33 @@ MnItems:
  jsr MnSfxCancel
  bra @list
 
-; Inventory -> m_list (ids with count > 0), m_count.
+; Inventory -> m_list (ids with count > 0), m_count: everything else first,
+; then the key items (type 2) at the end (UI review r1 P2 #12).
 MnBuildItemList:
  .ai16
  stz m_count
+ stz m_tmp+2             ; pass 0: not key items; pass 1: key items
+@pass:
  ldx #1
 -
  lda inventory,x
  and #$00FF
  beq +
+ phx
+ txa
+ jsr MnItemOff
+ lda.l ItemTable+IT_TYPE,x
+ and #$00FF
+ plx
+ cmp #2
+ beq @key
+ lda m_tmp+2
+ bne +
+ bra @add
+@key:
+ lda m_tmp+2
+ beq +
+@add:
  txa
  phx
  ldx m_count
@@ -584,6 +623,11 @@ MnBuildItemList:
  inx
  cpx #256
  bne -
+ lda m_tmp+2
+ bne +
+ inc m_tmp+2
+ bra @pass
++
  rts
 
 MnItemRow:
@@ -635,7 +679,7 @@ MnItemMoved:
 ; Use item m_id from the field: pick a target in a party window.
 MnUseItem:
  .ai16
- lda #12
+ lda #11
  sta m_pcol
  jsr MnDrawPartyWin
  lda m_id
@@ -712,12 +756,11 @@ MnCursorAll:
 -
  phx
  lda m_pcol
- inc a
+ clc
+ adc #7
  sta t0
  txa
  jsr MnSlotRow
- inc a
- inc a
  sta t1
  lda #TILE_CURSOR + $20
  jsl PrintChar
@@ -1165,7 +1208,7 @@ MnArtMoved:
 ; Cast healing art m_id from m_chr on a target chosen in a party window.
 MnCastArt:
  .ai16
- lda #12
+ lda #11
  sta m_pcol
  jsr MnDrawPartyWin
  lda m_id
@@ -1487,11 +1530,11 @@ MnEquip:
  stz m_top
  lda #1
  sta m_lx
- lda #17
+ lda #19
  sta m_ly
  lda #30
  sta m_lw
- lda #5
+ lda #4
  sta m_vis
  lda #2
  sta m_pitch
@@ -1513,23 +1556,47 @@ MnEquip:
  ; clear the candidate list
  lda #1
  sta t0
- lda #17
+ lda #19
  sta t1
  lda #30
  sta t2
- lda #10
+ lda #8
  sta t3
  jsl Bg3FillRect
  jsr MnEquipSlots
  jmp @slots
 
 ; L/R: next present party member
+; L / Left goes back, R / Right forward (pad_pressed), from the shown member
+; m_chr (UI review r1 P2 #14: L went forward, the first press used a stale slot).
 MnNextMember:
  .ai16
+ and #PAD_L | PAD_LEFT
+ beq +
+ lda #3                  ; -1 mod 4
++
+ bne +
+ lda #1
++
+ sta m_tmp+8
  jsr MnSfxCursor
+ ; the slot of the member on screen
+ ldx #0
+-
+ lda party,x
+ and #$00FF
+ cmp m_chr
+ beq +
+ inx
+ cpx #4
+ bne -
+ ldx #0
++
+ stx m_member
 -
  lda m_member
- inc a
+ clc
+ adc m_tmp+8
  and #3
  sta m_member
  asl a
@@ -1545,9 +1612,9 @@ MnEquipScreen:
  stz m_mcur
  jsr MnPortraitsClear
  jsr MnDescWin
- MWIN 0, 4, 18, 12
- MWIN 18, 4, 14, 12
- MWIN 0, 16, 32, 12
+ MWIN 0, 4, 18, 14
+ MWIN 18, 4, 14, 14
+ MWIN 0, 18, 32, 10
  lda #2
  sta t0
  lda #5
@@ -1557,7 +1624,7 @@ MnEquipScreen:
  jsr MnPrintCharName
  MATTR PAL_WHITE
  MATTR PAL_GOLD
- MPRINT MStrStatNames, 19, 6
+ MPRINT MStrStatNames, 19, 5
  MATTR PAL_WHITE
  jsr MnEquipSlots
  rts
@@ -1649,14 +1716,16 @@ MnEquipStats:
  lda m_chr
  jsr MnCalcStats
 +
- ; rows 5..10: name at col 18, current at col 23, arrow, new at col 28
+ ; rows 5, 7 .. 15: name at col 19, current at cols 22-24, arrow at 26, new at
+ ; cols 28-30 (UI review r1 P2 #8: a space each side of the arrow, a row between stats)
  stz m_tmp+12
 @row:
  lda m_tmp+12
+ asl a
  clc
- adc #6
+ adc #5
  sta t1
- lda #23
+ lda #22
  sta t0
  lda m_tmp+12
  asl a
@@ -1677,12 +1746,15 @@ MnEquipStats:
  jsl PrintChar
  lda #' '
  jsl PrintChar
+ lda #' '
+ jsl PrintChar
  bra @next
 +
  lda #26
  sta t0
  lda #TILE_RARROW + $20
  jsl PrintChar
+ inc t0
  lda m_tmp+12
  asl a
  tax
@@ -1855,24 +1927,29 @@ MnStatus:
  jsr MnSfxCancel
  rts
 
+; Status. Header window rows 0-11: a 48x48 face cell (x 8-55, y 16-63; the
+; field sprite sits in it for now), name + Lv on row 2, title row 4, HP row 6,
+; LP row 8, Exp. / Next on rows 6 / 8 at the right. Stats (rows 14-24, every
+; other row) bottom left, equipment bottom right (label, then the item a row
+; lower and one col in). UI review r1 P1 #3: the old rows were 8 px apart.
 MnStatusScreen:
  .ai16
  jsl Bg3Clear
  stz m_mcur
  jsr MnPortraitsClear
- MWIN 0, 0, 32, 8
- MWIN 0, 8, 16, 20
- MWIN 16, 8, 16, 20
- lda #16
+ MWIN 0, 0, 32, 12
+ MWIN 0, 12, 16, 16
+ MWIN 16, 12, 16, 16
+ lda #24
  sta t0
- lda #16
+ lda #28
  sta t1
  ldx #0
  lda m_chr
  jsr MnSetPortrait
- lda #5
+ lda #8
  sta t0
- lda #1
+ lda #2
  sta t1
  lda m_chr
  jsr MnPrintCharName
@@ -1884,58 +1961,43 @@ MnStatusScreen:
  sta ptr0
  lda #^CharTitles
  sta ptr0+2
- lda #5
+ lda #8
  sta t0
- lda #2
+ lda #4
  sta t1
  MATTR PAL_BLUE
  jsl PrintStr
  MATTR PAL_GOLD
- MPRINT MStrStatusTop, 5, 4
- MPRINT MStrXpLabels, 20, 1
+ MPRINT MStrLv, 16, 2
+ MPRINT MStrStatusTop, 8, 6
+ MPRINT MStrXpLabels, 20, 6
  MATTR PAL_WHITE
  lda m_chr
  jsl CharOffset
  stx m_tmp+14
  ; level
- lda #8
+ lda #19
  sta t0
- lda #4
+ lda #2
  sta t1
  lda chars+CHR_LEVEL,x
  ldx #2
  jsl PrintNum
  ; HP / LP
- lda #8
- sta t0
- lda #5
+ lda #6
  sta t1
  ldx m_tmp+14
  lda chars+CHR_MHP,x
  pha
  lda chars+CHR_HP,x
- ldx #4
- jsl PrintNum
- lda #'/'
- jsl PrintChar
- pla
- ldx #0
- jsl PrintNum
+ jsr MnStatusGauge
  lda #8
- sta t0
- lda #6
  sta t1
  ldx m_tmp+14
  lda chars+CHR_MLP,x
  pha
  lda chars+CHR_LP,x
- ldx #4
- jsl PrintNum
- lda #'/'
- jsl PrintChar
- pla
- ldx #0
- jsl PrintNum
+ jsr MnStatusGauge
  ; XP and next
  ldx m_tmp+14
  lda chars+CHR_XP,x
@@ -1944,7 +2006,7 @@ MnStatusScreen:
  sta m_total+2
  lda #24
  sta t0
- lda #2
+ lda #6
  sta t1
  jsr MnNum32
  ldx m_tmp+14
@@ -1974,13 +2036,13 @@ MnStatusScreen:
 ++
  lda #24
  sta t0
- lda #5
+ lda #8
  sta t1
  jsr MnNum32
  ; stats
  MATTR PAL_GOLD
- MPRINT MStrStatNames2, 2, 10
- MPRINT MStrSlotNames, 17, 10
+ MPRINT MStrStatNames2, 2, 14
+ MPRINT MStrSlotNames3, 18, 14
  MATTR PAL_WHITE
  lda m_chr
  jsr MnCalcStatsBase
@@ -1989,9 +2051,9 @@ MnStatusScreen:
  lda m_tmp+12
  asl a
  clc
- adc #10
+ adc #14
  sta t1
- lda #10
+ lda #11
  sta t0
  lda m_tmp+12
  asl a
@@ -2003,15 +2065,16 @@ MnStatusScreen:
  lda m_tmp+12
  cmp #6
  bne -
- ; equipment names under slot labels
+ ; equipment names under slot labels (rows 15, 18, 21)
  stz m_tmp+12
 -
  lda m_tmp+12
  asl a
  clc
- adc #11
+ adc m_tmp+12
+ adc #15
  sta t1
- lda #17
+ lda #19
  sta t0
  lda m_tmp+12
  clc
@@ -2030,6 +2093,24 @@ MnStatusScreen:
  lda m_tmp+12
  cmp #3
  bne -
+ rts
+
+; "cur/max" from col 11, row t1: A = cur, max on the stack (under the return)
+MnStatusGauge:
+ .ai16
+ pha
+ lda #11
+ sta t0
+ pla
+ ldx #4
+ jsl PrintNum
+ lda #'/'
+ jsl PrintChar
+ lda 3,s
+ ldx #0
+ jsl PrintNum
+ pla                     ; return address
+ sta 1,s                 ; over the max: the caller's pha is consumed
  rts
 
 ; ---------------------------------------------------------------------------
@@ -2072,7 +2153,7 @@ MnOrder:
 ; ---------------------------------------------------------------------------
 MStrMainCmds:
  .db "Items", $0A, $0A, "Arts", $0A, $0A, "Equip", $0A, $0A, "Status", $0A, $0A
- .db "Order", $0A, $0A, "Save", 0
+ .db "Order", $0A, $0A, "Options", $0A, $0A, "Save", 0
 MStrSave: .db "Save", 0
 MStrTime: .db "Time", 0
 MStrGold: .db "Gold", 0
@@ -2085,13 +2166,13 @@ MStrPoison: .db "Poisoned", 0
 MStrItems: .db "Items", 0
 MStrNone: .db "-", 0
 MStrRemove: .db "(Remove)", 0
-MStrStatNames: .db "Atk", $0A, "Def", $0A, "Mag", $0A, "Res", $0A, "Agi", $0A, "Luck", 0
+MStrStatNames: .db "Atk", $0A, $0A, "Def", $0A, $0A, "Mag", $0A, $0A, "Res", $0A, $0A, "Agi", $0A, $0A, "Luck", 0
 MStrStatNames2: .db "Attack", $0A, $0A, "Defense", $0A, $0A, "Magic", $0A, $0A, "Resist", $0A, $0A
  .db "Agility", $0A, $0A, "Luck", 0
 MStrSlotNames: .db "Weapon", $0A, $0A, "Armor", $0A, $0A, "Charm", 0
 MStrSlotNames3: .db "Weapon", $0A, $0A, $0A, "Armor", $0A, $0A, $0A, "Charm", 0
-MStrStatusTop: .db "Lv", $0A, "HP", $0A, "LP", 0
-MStrXpLabels: .db "Exp.", $0A, $0A, $0A, "Next", 0
+MStrStatusTop: .db "HP", $0A, $0A, "LP", 0
+MStrXpLabels: .db "Exp", $0A, $0A, "Next", 0
 
 CharTitles:
  .dw TitleMira & $FFFF, TitleOsk & $FFFF, TitlePell & $FFFF, TitleTamsin & $FFFF

@@ -20,6 +20,7 @@ BtFrame:
 BtWait:
  .ai16
  phx
+ jsr BtSpeedScale
  tax
 -
  jsr BtFrame
@@ -28,10 +29,37 @@ BtWait:
  plx
  rts
 
+; A frames scaled by the battle speed option (cfg_bspd: 0 half, 1 as is, 2 x1.5); at least 1.
+BtSpeedScale:
+ .ai16
+ pha
+ lda cfg_bspd
+ and #$00FF
+ beq @fast
+ cmp #2
+ beq @slow
+ pla
+ rts
+@fast:
+ pla
+ lsr a
+ bne +
+ inc a
++
+ rts
+@slow:
+ pla
+ sta t7
+ lsr a
+ clc
+ adc t7
+ rts
+
 ; Wait A frames or until A/B is pressed.
 BtWaitOrButton:
  .ai16
  phx
+ jsr BtSpeedScale
  tax
 -
  jsr BtFrame
@@ -1069,13 +1097,13 @@ BtDrawStatus:
  sta text_attr
  lda #21
  sta t1
- lda #17
+ lda #19
  sta t0
  lda #'H'
  jsl PrintChar
  lda #'P'
  jsl PrintChar
- lda #25
+ lda #28
  sta t0
  lda #'L'
  jsl PrintChar
@@ -1125,12 +1153,13 @@ BtDrawStatus:
  lda #TEXT_ATTR
  sta text_attr
 +
- ; HP cur/max ("cur" right-aligned, "max" left-aligned)
- lda #16
+ ; HP cur/max ("cur" right-aligned, "max" left-aligned), 4 digits each, a
+ ; space after a 6-letter name (UI review r1 P1 #2: "Tamsin355/355")
+ lda #17
  sta t0
  lda b_hp,x
  phx
- ldx #3
+ ldx #4
  jsl PrintNum
  plx
  lda #'/'
@@ -1141,7 +1170,7 @@ BtDrawStatus:
  jsl PrintNum
  plx
  ; LP
- lda #24
+ lda #27
  sta t0
  lda b_lp,x
  phx
@@ -1149,7 +1178,7 @@ BtDrawStatus:
  jsl PrintNum
  plx
  ; status marker
- lda #29
+ lda #30
  sta t0
  lda #' '
  sta t6
