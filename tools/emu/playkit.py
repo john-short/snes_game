@@ -125,6 +125,7 @@ class Play:
         self.careful = False
         self.home = None            # callable: walk to a healing spot (set per area)
         self.home_pct = 45
+        self.auto_heal_pct = None   # set: field_heal after any fight that leaves someone under this %
         self.homing = False
         self._step = d.step
         d.step = self.step
@@ -439,11 +440,94 @@ class Play:
         for _ in range(owned.index(item_id) if item_id in owned else 0):
             d.tap('down', after=10)
 
+    def field_heal(self, pct=60):
+        """Out of battle: a Tonic / Strong Tonic from the field menu (Items), else Mira's Mend (Arts),
+        for each member under pct% HP, as a player would before a set fight. Returns doses used."""
+        d, S = self.d, self.S
+        used = 0
+        party = self.party()
+        for slot, m in enumerate(party):
+          for _try in range(4):
+            cur, mx = self.hp(m)
+            if not cur and m != 0 and 0 in party and self.hp(0)[0]:
+                if not self._field_revive(slot, m):
+                    break
+                used += 1
+                continue
+            if not cur or cur * 100 >= mx * pct:
+                break
+            tonic = next((t for t in ('ITEM_STRONG_TONIC', 'ITEM_TONIC')
+                          if d.r8('inventory', S[t]) > 0), None)
+            before = cur
+            if not tonic:                                                  # Mira's Mend (Arts, 4 LP)
+                if 0 not in party:
+                    return used
+                d.tap('start', after=40); d.tap('down', after=10); d.tap('a', after=40)   # Arts
+                for _ in range(party.index(0)):
+                    d.tap('down', after=8)
+                d.tap('a', after=40); d.tap('down', after=10); d.tap('a', after=40)       # Mira, Mend
+                for _ in range(slot):
+                    d.tap('down', after=8)
+                d.tap('a', after=40)
+                for _ in range(4):
+                    d.tap('b', after=20)
+                d.wait(30)
+                if self.hp(m)[0] <= before:
+                    return used
+                used += 1
+                continue
+            owned = [i for i in range(1, 256) if d.r8('inventory', i) > 0]
+            d.tap('start', after=40); d.tap('a', after=30)                 # Items
+            for _ in range(owned.index(S[tonic])):
+                d.tap('down', after=8)
+            d.tap('a', after=30)                                           # the tonic
+            for _ in range(slot):
+                d.tap('down', after=8)
+            d.tap('a', after=40)                                           # on this member
+            for _ in range(4):
+                d.tap('b', after=20)
+            d.wait(30)
+            if self.hp(m)[0] <= before:
+                return used
+            used += 1
+        return used
+
+    def _field_revive(self, slot, m):
+        """A downed member: Smelling Salts from Items, else Mira's Restore (Arts row 5, 10 LP)."""
+        d, S = self.d, self.S
+        party = self.party()
+        salts = S.get('ITEM_SMELLING_SALTS')
+        if salts and d.r8('inventory', salts) > 0:
+            owned = [i for i in range(1, 256) if d.r8('inventory', i) > 0]
+            d.tap('start', after=40); d.tap('a', after=30)
+            for _ in range(owned.index(salts)):
+                d.tap('down', after=8)
+            d.tap('a', after=30)
+        elif self.d.r16('chars', 10) >= 10:                               # Mira's LP
+            d.tap('start', after=40); d.tap('down', after=10); d.tap('a', after=40)
+            for _ in range(party.index(0)):
+                d.tap('down', after=8)
+            d.tap('a', after=40)
+            for _ in range(4):
+                d.tap('down', after=8)
+            d.tap('a', after=40)
+        else:
+            return False
+        for _ in range(slot):
+            d.tap('down', after=8)
+        d.tap('a', after=40)
+        for _ in range(4):
+            d.tap('b', after=20)
+        d.wait(30)
+        return self.hp(m)[0] > 0
+
     # ---- walking ----
     def step(self, dn, *a, **k):
         r = self._step(dn, *a, **k)
         if self.d.r8('spc_song') in self.FIGHT:
             self.battle()
+            if self.auto_heal_pct and self.low(self.auto_heal_pct):
+                self.field_heal(self.auto_heal_pct + 15)        # patch up from the menu, as a player would
             if self.careful and self.low(55):
                 raise Retreat()
             if self.home and not self.homing and self.low(self.home_pct):

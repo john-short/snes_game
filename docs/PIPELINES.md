@@ -217,6 +217,9 @@ than cutting the art: that is per-map tile streaming at no engine cost.
    `sheet_frames`, not `body_frames`, when you want what ships.
 6. No two named people share a sheet (sprite review r1): change the hair, extras or palette, or add a custom touch.
    The Hask Varrin use palettes 22-25 (brown, silver, dark, grizzled), never Osk's palette 1.
+   Palette 26 is Ambry's crimson coat. Stooped bodies (`body='stooped'`) sink the head 3 px and push it 2 px forward
+   in profile, with a hump; `vash_frames`, `ambry_frames` and `hound_frames` in sprites.py are hand touches (beard
+   open at the mouth, scholar's cap, the hound's down view with drop ears and a muzzle).
 
 ## A playable hero's battle look
 Battle frames are painted in `tools/art/battle_party.py` (style review r1, S1): each pose is a skeleton (`POSES`,
@@ -230,7 +233,7 @@ plus half a figure, or a back-column striker walks through a neighbour.
 Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
 at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
 picture smaller through `painted_ch1.PAINT_SCALE` (positions and radii scale, eyes and 1 px details stay 1 px), so
-compose a new human at any size and add its key there.
+compose a new human at any size and add its key there. Weapons are 2 px wide (a shaded edge).
 
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
@@ -247,6 +250,9 @@ compose a new human at any size and add its key there.
    segments of the Mode 7 picture (tools/art/m7_argus.py: the Argus lens is slot 0 = colours 17-31, the three
    shutters colours 33-79), so place them with `pos` over the parts of the picture they stand for. The picture has
    at most 255 unique 8x8 tiles (Mode 7 has 256 chars) and must not use colours 0-15 (the text layer's).
+   Enemies move by themselves (battle/bt_motion.asm, ARCHITECTURE "HDMA channels"): pictures breathe from the feet,
+   `b_fly` ones bob, attackers lunge 10 px and the hit one shakes. Nothing to add per enemy; the band is the
+   picture's rows, so keep two enemies' pictures from sharing many rows where you can (the first slot owns a shared line).
 4. Check with `tools/data/balance.py --group <g> --level <n> --party mira,...`, then in the emulator.
 
 ## Items, arts, shops, characters (tools/data/gamedata.py)

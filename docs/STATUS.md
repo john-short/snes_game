@@ -398,6 +398,19 @@ that reviewers should look at. It is a work in progress, not a final report.
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
 
+## Battle FX r1 (presentation review r1, battle part; milestones/battle-fx-r1/, Dec 14)
+- Every Art has its own effect (27 party Arts, enemy Arts, items): HDMA window shapes (Glimmer column, Radiance rays,
+  Lighthouse beam), colour-math tints with ramps, mosaic, per-line wave, quake, palette cycling, 61 particle
+  templates over 25 new effect sprites. Per-hero hit sparks, enemy claw/bite sparks, crit burst + freeze + gold number.
+- Deaths: the black-strip row erase is gone; enemies whiten and dissolve bottom-up by scanline with dust. Bosses have
+  scripted deaths: sink (Hermit King, Bilge Queen, Mire Mother), burn (Cinder Matron), shatter (Hoarfrost, Prime Lens,
+  Warden), ghost (Bellwraith, Proctor-General), blown (Tempest Roc), generic machine/soldier explosion (others).
+- Battle entry: iris onto the leader (normal), torn shear + mosaic + white burn (bosses); world map and dark maps keep
+  the mosaic fade. Boss intro letterbox + quake. Victory sparkles on the party before the results text.
+- Open: shatter has no live boss in Ch1-5 to verify in play (tested on a forced Hermit King); Mode 7 Argus keeps its
+  own effects plus particles (no ch6 shapes there); the results panel is still text in the message bar; party
+  motion (bt_motion, sprites thread) can add `fx_wave` per line later.
+
 ## UI review r1 fixes (milestones/ui-r1, fixes and shots in milestones/ui-fix-r1, Dec 14)
 - P1-1 title: New Game / Continue / Options and the credits are VWF canvases; the credits are two light-grey lines
   10 px apart at rows 24-26, the menu items 16 px apart at rows 17-21. Nothing overlaps.
@@ -451,9 +464,12 @@ that reviewers should look at. It is a work in progress, not a final report.
   Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
 - P2-5 (part): a 2 px mouth on every down frame; hooded eyes moved in from the hood. P2-8 (part): Proctor-General
   redrawn at 66x88 (was the Proctor recoloured), Captain Orme has his own picture (`captain:orme`).
-- Open from the review: emote frames (P2-6), menu/dialogue portraits (P2-7), separate battle idle stances and
-  2 px weapons (P2-9), a real stoop, Vash's beard, Ambry's cap, the hound's down view (P2-5), Index Engine 3/4
-  view and Bilge Queen (P2-8), enemy motion (P3-10), the rays and knights' barnacles (P3-11).
+- Part 2 (Dec 14): battle weapons 2 px wide; a real stoop (head sunk and forward, hump); Vash's beard open at the
+  mouth; Ambry a black scholar's cap and crimson coat (palette 26); the hound's front view is a dog (drop ears,
+  muzzle); the Index Engine redrawn as a 3/4-view brass cabinet (104x100) and the Bilge Queen reared in an arch;
+  enemy motion (P3-10): breathing, hover bob, attack lunge and hit shake via HDMA ch3 (bt_motion.asm).
+- Open from the review: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the rays and
+  knights' barnacles (P3-11). The battle party is being redrawn in painted style (another thread).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
 - P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the
