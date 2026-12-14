@@ -343,6 +343,17 @@ def build():
         n = len(cells)
         tide.append((bi, step, cells, lab[off:off + n], ccls))
         off += n
+    # character 0 is what Mode 7 repeats outside the plane (world.asm M7SEL $C0): make it the
+    # rim's haze tile, the commonest one on the outer ring, so the plane runs on to the horizon
+    ring = base_map.reshape(C, C)
+    ring = np.concatenate([ring[0], ring[-1], ring[:, 0], ring[:, -1]])
+    a = int(np.bincount(ring, minlength=NCHR).argmax())
+    if a:
+        swap = np.arange(NCHR)
+        swap[[0, a]] = [a, 0]
+        chars[[0, a]] = chars[[a, 0]]
+        base_map = swap[base_map]
+        tide = [(bi, step, cells, swap[labs], ccls) for bi, step, cells, labs, ccls in tide]
     terr = cell_class(cls0)
     reg_cells = region.reshape(C, 8, C, 8)[:, 4, :, 4].reshape(-1)
     return dict(e=e, cls0=cls0, img0=img0, pal=pal, chars=chars, map=base_map, tide=tide,
@@ -616,14 +627,14 @@ DOCKS = [
     ('gallow', 318, 668, 'gallow', 8, 33, 'up', '', (40, 86, 'down')),
     ('hask', 712, 736, 'hask', 18, 34, 'up', '', (89, 95, 'down')),
     ('skerry', 876, 900, 'skerry_isle', 17, 28, 'up', '', (107, 115, 'left')),
-    ('gale', 868, 236, 'gale_isle', 17, 26, 'up', 'SKERRY_LIT', (110, 29, 'right')),
+    ('gale', 868, 236, 'gale_isle', 17, 26, 'up', 'SKERRY_LIT', (110, 29, 'down')),
     ('mire', 444, 932, 'mire_isle', 17, 26, 'up', 'IA_DONE', (55, 116, 'up')),
     # Interlude A only: the Tidewife camp in the abbey's precinct court (the race's goal)
     ('abbey', 562, 742, 'abbey_court', 19, 34, 'up', 'IA_RACE', (70, 93, 'down')),
     ('lantern', 604, 386, 'veil', 23, 43, 'up', 'IA_DONE', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
     # Interlude A, the race lost: world.asm docks here by force when the last WorldCreep cell goes in
     # (IA_SLOW); Gale Rock's isle init tells it and the race starts again from its landing
-    ('race_lost', 868, 236, 'gale_isle', 17, 26, 'up', 'IA_SLOW', (110, 29, 'right')),
+    ('race_lost', 868, 236, 'gale_isle', 17, 26, 'up', 'IA_SLOW', (110, 29, 'down')),
 ]
 # landmark: world x, y, kind (0 tower, 1 town), flag that lights a tower ('' never)
 MARKS = [

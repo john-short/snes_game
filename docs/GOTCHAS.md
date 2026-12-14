@@ -374,3 +374,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   A 55th tileset needs another free bank (ARCHITECTURE bank map).
 - **Painted tower rooms: one lamp Piece is ~130 tiles.** skerry_3 + skerry_top together hit 1247 tiles; a lamp room
   wants its own tileset. Basalt flags from random voronoi points make thin spikes; use fixed jittered points.
+- **Mode 7 M7SEL `$C0` also fills the sky.** The lines above the world map's horizon point off the plane too, so a
+  plain `$C0` paints character 0 over the sky gradient. world.asm switches M7SEL per line (HDMA ch6): `$80` above
+  `WORLD_HORIZON`, `$C0` below. m7world.py swaps the rim's commonest tile into character 0.

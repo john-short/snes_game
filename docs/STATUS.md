@@ -290,6 +290,8 @@ that reviewers should look at. It is a work in progress, not a final report.
   for the main thread to place. skerry_top got its own tileset `skerry_lamp` (bank $FE, taken from the script
   spill). Tiles: skerry_in 734, skerry_mid 846, skerry_hi 651, skerry_lamp 625, gale_top 621 of 1024.
   Bombard is now a painted sledge-mounted swivel gun (`sledgegun:iron`, painted_ch6.bombard), not the Gun Drone.
+  World-map edge (review P1 3): off the plane now repeats the rim's haze tile below the horizon (HDMA ch6
+  M7SEL), and Gale departures (and the race-lost return) launch facing south, inland. Shots milestones/ch6-art-r2/.
 - **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
   field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down
   (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall

@@ -8,8 +8,9 @@
 ;    colours 1-126; sprites keep CGRAM 128-255.
 ;  - Perspective: HDMA ch1 writes M7A/M7B and ch2 M7C/M7D every line from
 ;    tables in ROM, one pair per heading (64 headings; WorldHdma). Lines
-;    0-48 point far off the plane (M7SEL $80: transparent there), so colour
-;    0 shows: HDMA ch4 paints it as a sky gradient. HDMA ch5 adds a haze
+;    0-48 point far off the plane (M7SEL $80 above the horizon: transparent
+;    there), so colour 0 shows: HDMA ch4 paints it as a sky gradient. HDMA ch6
+;    sets M7SEL $C0 from the horizon down: off the plane repeats character 0 (rim haze). HDMA ch5 adds a haze
 ;    (COLDATA, colour math on BG1) that thickens toward the horizon.
 ;  - Camera: WORLD_BACK px behind the yacht, so the yacht always sits at
 ;    screen line WORLD_YACHT_LINE, centred. M7X/M7Y = camera, BG1HOFS =
@@ -259,7 +260,7 @@ WorldSetup:
  A8
  lda #$07
  sta BGMODE
- lda #$80                ; no wrap: outside the plane is transparent
+ lda #$80                ; above the horizon: transparent (HDMA ch6 sets $C0 below it)
  sta M7SEL
  lda #(VRAM_OBJ_TILES >> 13) | $60    ; 16x16 and 32x32 sprites
  sta OBSEL
@@ -306,7 +307,20 @@ WorldSetup:
  lda w_bank
  sta $4314
  sta $4324
- lda #$36                ; ch1, ch2, ch4, ch5
+ ; ch6: M7SEL per line. Above the horizon the plane stays transparent ($80) so the sky
+ ; gradient shows; from the horizon down, outside the plane repeats character 0, the
+ ; rim's haze tile (m7world.py), so a map edge runs on into haze, not a cut-off wall
+ lda #$00
+ sta $4360
+ lda #$1A
+ sta $4361
+ lda #^WorldSelHdma
+ sta $4364
+ A16
+ lda #WorldSelHdma & $FFFF
+ sta $4362
+ A8
+ lda #$76                ; ch1, ch2, ch4, ch5, ch6
  sta hdmaen_shadow
  A16
  jsl OamClear
@@ -1369,3 +1383,9 @@ WorldLeave:
  bne -
  plp
  rtl
+
+; M7SEL per line (HDMA ch6, mode 0): transparent sky, then the plane filled with character 0
+WorldSelHdma:
+ .db WORLD_HORIZON, $80
+ .db 1, $C0
+ .db 0
