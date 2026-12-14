@@ -410,6 +410,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Art changes shift the bot's RNG.** Map/tile changes change load timing and so later fights. play_ch6_mire
   near-wiped on mire4 at L31 after an art-only change; heal_at now limps to the shrine with encounters held
   off (logged) when two or more are down. Watch for that log line: it means Mire floor 1 is tight.
+
 ## Menus and text canvases (UI review r1 fixes, Dec 14)
 - Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the
   pending upload range; the old values drop the new canvas's tiles and the cells show whatever was in VRAM (the
