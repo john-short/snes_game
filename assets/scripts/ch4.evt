@@ -353,6 +353,7 @@ script vs_init
   ifnot CODEX_READ -> done
   if CH4_END -> done
   setflag CH4_END
+  cast pell osk
   fadein
   text "Solenne: Forty years I've wondered what the Clockwrights wrote at the end. I almost wish I still were."
   text "Solenne: A Warden that eats light. And an Admiral who thinks he can starve it before it eats the rest of us."
@@ -361,16 +362,20 @@ script vs_init
   text "Solenne: Half right, I expect. The worst people usually are.\pSolenne: The five towers wind the Clock, and every keeper's lamp carries their light down to it. What the tides do if it stops, the Codex doesn't say."
   text "Solenne: One more thing, Miss Tolle. Your father left this with me the night they took him. Only if you reached the top of my tower, he said. He was very sure you would."
   text "She takes a folded letter from under the tortoise paperweight and puts it into Mira's hands herself."
+  pose player none
+  tint sepia
   text "Hob's letter: Mira. If Solenne has given you this, you climbed her tower. I never doubted it. I only hoped you wouldn't have to."
   text "Hob's letter: For five nights before the dark, my flame burned blue. I think that was the Clock, pulling at my light like a child at a sleeve. Hungry."
   text "Hob's letter: I think the Admiral saw it too. He is afraid of the right thing, and doing the wrong thing about it."
   text "Hob's letter: There are marines on the Academy steps tonight. Don't come after me."
   text "Hob's letter: ...You will anyway. Then take a friend, and keep a lamp lit. Your father, Hob."
+  tint off
+  emote player dots 50
   text "Solenne: He wrote 'Don't come.' He knew perfectly well you'd read that as an invitation."
   text "Mira: He's spent my whole life telling me to stay out of the lamp room. And then he writes me this."
   text "Solenne: Keepers are bad at saying things. They would rather tend a thing than say it. Go and get him, Miss Tolle. He knew more than he told me, and I'd like a word."
+  emote pell excl 40
   text "Solenne: And take the boy. He's wasted on us."
-  cast pell osk
   text "Pell: That's the nicest thing you've ever said to me."
   text "Solenne: Don't get used to it."
   text "Solenne: The Admiralty took him north, to Fort Corvane, on its rock in the Shoals. You can walk there now, heaven help us. Six miles of mud."
