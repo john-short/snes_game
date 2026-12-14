@@ -270,10 +270,10 @@ go(3, 9); n.talk('up', 1, 50); n.finish(); snap('trapdoor')
 go(9, 10); shrine('up')
 warp_to(3, 8, 'gull_1')
 snap('gull 1')
-# level to 4 on floor 1, climbing back to the keepers' shrine when hurt
+# level to 5 on floor 1 (at 4, a RNG drift left Mira out of tonics on floor 3: dev cb1c880), climbing back to the keepers' shrine when hurt
 g1 = n.grid('gull_1')
 t0 = time.time()
-while lv() < 4 and time.time() - t0 < 1500:
+while lv() < 5 and time.time() - t0 < 1500:
     # RNG drifts with any timing change (audio included): heal whenever a careful
     # go() gave up after a costly fight, not only at the end of a full lap
     lap = go(15, 9, careful=True) and go(24, 12, careful=True) and go(15, 9, careful=True)

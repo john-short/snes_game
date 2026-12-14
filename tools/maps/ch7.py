@@ -108,7 +108,7 @@ def gate():
     m.write()
 
     # ---- the Drowned Stair ----
-    m = room_map('gate_stair', 8, music='SONG_MYSTERY', flags='clouds caustic')   # light through the held sea
+    m = room_map('gate_stair', 8, music='SONG_GATE', flags='clouds caustic')   # light through the held sea
     for x in (13, 14):
         m.warp(x, 8, 'gull_4', 17, 30, 'up')
         m.warp(x, 39, 'gate_causeway', 5, 30, 'up')
@@ -118,7 +118,7 @@ def gate():
     m.write()
 
     # ---- the causeway: the Meridian's hull in the east ----
-    m = room_map('gate_causeway', 8, music='SONG_MYSTERY')
+    m = room_map('gate_causeway', 8, music='SONG_GATE')
     for x in (4, 5, 6):
         m.warp(x, 31, 'gate_stair', 13, 38, 'up')
     for x in (8, 9):
@@ -131,7 +131,7 @@ def gate():
 
     # ---- the sluice halls (padded: the runs' alternate cells need 7 hidden rows) ----
     PAD = 4
-    m = room_map('gate_sluice', 10 + PAD, music='SONG_MYSTERY', pad=PAD)
+    m = room_map('gate_sluice', 10 + PAD, music='SONG_GATE', pad=PAD)
     for x in (17, 18):
         m.warp(x, 33 + PAD, 'gate_causeway', 8 + (x - 17), 10, 'down')
         m.trigger(x, 11 + PAD, 'c7_way_on')

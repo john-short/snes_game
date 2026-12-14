@@ -10,7 +10,7 @@
 ; A wind bed (tools/audio/ambience.py). ~87 s. The verse swells in at the loop
 ; point (it restarted 10 dB over the quiet ending: Ch6 audio review P5).
 #tempo 66
-#echo 5 56 40 36 2
+#echo 4 56 40 36 2
 #sfxvoices 8 7
 #def AF < f16 a16 > c16 f16 a4 f4
 #def AC < e16 g16 > c16 e16 g4 e4

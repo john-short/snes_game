@@ -28,12 +28,17 @@ DIR = os.path.join(ROOT, 'assets', 'audio', 'samples')
 TABLE = {
     'piano':    ('oneshot', 65, 0.20, 0.040, 9, dict(sr=13), 2.0),
     'strings':  ('sus', 54, 0.14, 0.100, 8, dict(a=12), 3.0),
-    'cello':    ('sus', 38, 0.14, 0.110, 17, dict(a=12), 2.4),
-    'flute':    ('sus', 69, 0.12, 0.080, 7, dict(a=14), 3.0),
-    'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=14), 2.0),
-    'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=13), 1.6),
-    'brass':    ('sus', 55, 0.12, 0.090, 8, dict(a=15), 3.0),
-    'fiddle':   ('sus', 57, 0.12, 0.080, 7, dict(a=14), 3.0),
+    'cello':    ('sus', 38, 0.14, 0.110, 17, dict(a=10), 2.4),
+    # the flute: three non-vibrato recordings as key zones (mml.ZONES), a soft
+    # 96 ms attack (a=8; at a=14 it spoke in 6 ms, "a drunk violin" with the loop warble)
+    'flute_lo': ('sus', 60, 0.10, 0.070, 12, dict(a=8), 2.4),
+    'flute':    ('sus', 69, 0.10, 0.070, 12, dict(a=8), 2.4),
+    'flute_hi': ('sus', 76, 0.10, 0.070, 10, dict(a=8), 2.0),
+    'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=9), 2.0),
+    'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=9), 1.6),
+    'brass':    ('sus', 55, 0.12, 0.090, 8, dict(a=12), 3.0),
+    'fiddle':   ('sus', 57, 0.12, 0.080, 8, dict(a=14), 3.0),
+    'fiddle_hi': ('sus', 57, 0.12, 0.080, 22, dict(a=14), 1.2),
     'harp':     ('oneshot', 47, 0.22, 0.032, 10, dict(sr=15), 2.0),
     'pizz':     ('oneshot', 36, 0.16, 0.024, 14, dict(sr=19), 1.8),
     'timpani':  ('oneshot', 30, 0.22, 0.040, 24, dict(sr=15), 1.8),
@@ -54,11 +59,19 @@ FUNDAMENTAL_ONLY = {'musicbox', 'timpani'}
 # recording): the music box's 5.69 x f0 partial (two octaves and a tritone, 30 c
 # sharp) was 9-10 dB louder than its fundamental, a shrill off-key ping over every
 # note (Ch6 audio review P2). Its 1.0 and 3.03 partials stay.
-TOP_PARTIAL = {'musicbox': (4.2, 5.2)}
+TOP_PARTIAL = {'musicbox': (4.2, 5.2),
+               # the violin's top (Ch7/8 music review P1): over G5 the A4 recording, with its
+               # treble emphasis, put 39-46 % of the note over 4 kHz. Harmonics 1-4 kept.
+               'fiddle_hi': (4.5, 7.0)}
+
+
+# Zones built from another zone's recording, with their own row (storage rate,
+# emphasis) and TOP_PARTIAL cut.
+SOURCE = {'fiddle_hi': 'fiddle'}
 
 
 def read(name):
-    w = wave.open(os.path.join(DIR, name + '.wav'))
+    w = wave.open(os.path.join(DIR, SOURCE.get(name, name) + '.wav'))
     x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float64) / 32768
     return x
 
@@ -164,6 +177,23 @@ def short_xfade_loop(y, a, L, period):
     pre = y[st - F:st]
     out[st + L - F:st + L] = tail * np.cos(w * np.pi / 2) + pre * np.sin(w * np.pi / 2)
     return out, st
+
+
+def level_loop(y, start, period):
+    """Make the loop's level flat, seam included (the envelope is taken round the
+    loop as a circle). What the loop still held of the player's swell, or the dip
+    of the cross-fade, came back every pass: a 2-3 dB tremolo at the loop rate on
+    every held note (5-24 Hz, faster up the range: the flute's "drunk violin").
+    sustain.py measures it in the emulator."""
+    y = np.asarray(y, dtype=np.float64).copy()
+    lp = y[start:]
+    L = len(lp)
+    w = max(8, int(round(4 * period)))
+    ext = np.concatenate([lp[-w:], lp, lp[:w]])
+    env = np.sqrt(np.maximum(np.convolve(ext * ext, np.ones(w) / w, mode='same'), 1e-12))[w:w + L]
+    g = env.mean() / env
+    y[start:] = lp * g
+    return y
 
 
 def flutter_db(inst, period):
@@ -285,6 +315,7 @@ def build_at(name, row, x, f0):
         a = max(int(secs * rate) // 16 * 16, L + 16)
         y = flatten(y[:a + L], a - L, a + L, period)
         y, start = short_xfade_loop(y, a, L, period)
+        y = level_loop(y, start, period)
         loop_rms = math.sqrt((y[start:] ** 2).mean())
         gain = min(0.25 / max(loop_rms, 1e-6), 0.95 / np.abs(y).max())
         y = y * gain
@@ -303,8 +334,19 @@ def build_at(name, row, x, f0):
     return inst, period, info
 
 
+# Extra key zones with no synth counterpart, appended after the bank in this
+# order (instrument numbers never shift).
+EXTRA = ['flute_lo', 'flute_hi', 'fiddle_hi']
+# Zones that borrow a recording already in the bank: name -> (recording, envelope
+# from). Low strings were the D3 cello's range stretched 2 octaves down from F#3;
+# the cello's top was its D3 recording a tenth up. Appended after EXTRA, in order.
+ALIAS = {'strings_lo': ('cello', 'strings'), 'cello_hi': ('fiddle', 'cello'),
+         'strings_hi': ('fiddle_hi', 'strings'), 'cello_top': ('fiddle_hi', 'cello')}   # over F#5 the strings were as shrill as the violin
+
+
 def apply(insts, report=None):
-    """Replace synth instruments by recorded ones where a sample exists."""
+    """Replace synth instruments by recorded ones where a sample exists, then
+    append the extra key zones."""
     out = []
     for ins in insts:
         row = TABLE.get(ins.name)
@@ -312,7 +354,24 @@ def apply(insts, report=None):
             out.append(build(ins.name, row, report))
         else:
             out.append(ins)
+    for name in EXTRA:
+        if os.path.exists(os.path.join(DIR, SOURCE.get(name, name) + '.wav')):
+            out.append(build(name, TABLE[name], report))
+    by = {i.name: i for i in out}
+    for name, (src, env) in ALIAS.items():
+        if src in by and env in by:
+            out.append(alias(name, by[src], by[env]))
     return out
+
+
+def alias(name, src, env):
+    """A key zone that plays another instrument's recording (no ARAM for samples:
+    soundbank.py shares the BRR) with this instrument's envelope."""
+    import copy
+    z = copy.copy(src)
+    z.name = name
+    z.adsr1, z.adsr2, z.gain, z.ring = env.adsr1, env.adsr2, env.gain, env.ring
+    return z
 
 
 if __name__ == '__main__':

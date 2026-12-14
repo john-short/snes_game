@@ -111,7 +111,7 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
 Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset
 (0 flat, 1 soft, 2 hall, 3 deep), +5 echo volume R, +6..+21 eight word channel pointers (0 = unused), +22 mask of
 voices SFX may borrow, +23 0. Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to
-their slot: field songs to ARAM `$C800` (at most 2 KB), `#slot battle` songs to `$D000` (at most 2 KB).
+their slot: field songs to ARAM `$D000` (at most 2 KB), `#slot battle` songs to `$D800` (at most 2 KB).
 In `SongTable` (3-byte pointer + length) bit 15 of the length marks a slot B song.
 Notes are `$01-$7F` duration then pitch; `$E1` ties the previous note on. Commands from `$E2`: inst, vol, pan, tempo,
 loop start/end, jump `$E8`, call, return, vibrato `$EB depth rate delay`, vib off, transpose, quant, echo, echo params,
@@ -143,3 +143,18 @@ the sample's looped tail fades under the ADSR sustain rate). SFX pointer table a
 decoded length (0 = end) and an LZSS stream: a control byte, then 8 tokens, bit n set = token n is a match.
 Literal = 1 byte. Match = `lo`, `hi`: offset `(lo | (hi >> 4) << 8) + 1` (1-4096), length `(hi & 15) + 3` (3-18).
 Back-references stay inside a chunk. `LzTilesUpload` (field/map.asm) decodes into `$7FC000` and uploads.
+
+### Key zones (multi-sampled instruments)
+
+`mml.ZONES` maps an instrument name to recorded zones: `'flute': [('flute_lo', 63), ('flute', 72), ('flute_hi', None)]`
+(highest MML note o*12+n each zone plays, before `k`; the last takes the rest). A song writes `@flute`; the compiler
+emits `$E2 zone` before a note only when the zone changes, and again after `[`, `]` and `L` (the state there depends on
+the pass). Zone instruments with no synth counterpart are appended to the bank after the synth instruments
+(recorded.EXTRA), so instrument numbers never shift.
+A zone can also borrow a recording already in the bank (recorded.ALIAS: name -> (recording, envelope from)); it
+costs a directory and instrument entry but no sample bytes, since soundbank.py places each distinct BRR once.
+`strings` plays the cello recording up to A#3 (`strings_lo`), and `cello` plays the violin from D4 (`cello_hi`).
+`fiddle` has a dark top zone from G#5 (`fiddle_hi`: the same violin recording, cut above its 4th-7th harmonic and
+stored at 9 kHz; recorded.SOURCE and TOP_PARTIAL), which `strings` and `cello` also borrow from G5 / G#5. A line
+stays in its zone within 2 semitones of a boundary (mml.ZONE_HYST), so a tune round G5 doesn't flip timbre every note.
+`mml.TOP` is the highest note a bright recording with no dark zone may play (the choir: G5); over it is a compile error.
