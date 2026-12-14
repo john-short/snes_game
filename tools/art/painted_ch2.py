@@ -96,10 +96,12 @@ def mudskipper():
 
 
 def sand_ray():
-    """Sand Ray: a stingray stranded on the flats, seen from the front and a
-    little above: a flat diamond of a body with the near wingtip curled up
-    off the mud, sand-speckled back, whip tail arched over with the barb
-    raised to strike."""
+    """Sand Ray: a stingray gliding low over the flats, seen from above and
+    behind its near wing so the whole kite of the body shows (sprite review
+    r1: the side-on hull read as a boat or a hat): a rounded diamond with a
+    pointed snout toward the party, the near wingtip curling up mid-beat,
+    eyes and spiracles on the head, sand-speckled back, the long whip tail
+    trailing with the barb raised."""
     pal = _pal(['#14100c',                                    # 1 outline
                 '#4a3c28', '#6e5a3c', '#968058', '#bca67a', '#dcc89c',   # 2-6 back
                 '#f2e8d0',                                   # 7 underside / glint
@@ -107,50 +109,74 @@ def sand_ray():
                 '#8a3a2a', '#c86040',                        # 10-11 barb
                 '#5e5040', '#c8b8a0'])                       # 12 shadow on the mud, 13 underside shade
     B = [2, 3, 4, 5, 6]
-    p = Paint(76, 48, [B, [10, 11]])
-    cx, cy = 36, 30
-    p.blob(cx, 42, 30, 4, [12, 12], flat=0.0)                 # its shadow
-    # tail: from the back of the body, arching up and over, barb raised
-    tail = [(cx - 6, cy - 2), (cx - 14, cy - 10), (cx - 10, cy - 22), (cx + 2, cy - 26), (cx + 10, cy - 22)]
-    p.tube(tail, 2.4, 1.0, B[:3])
-    p.poly([(cx + 9, cy - 24), (cx + 16, cy - 28), (cx + 12, cy - 19)], lambda x, y: 11 if y < cy - 23 else 10)
-    p.set(cx + 13, cy - 25, 7)
+    p = Paint(80, 56, [B, [10, 11]])
+    cx, cy = 44, 26
+    L, Wd = 30.0, 17.0                     # half-length along the body, half-span (foreshortened)
+    p.blob(cx - 2, 51, 26, 3.5, [12, 12], flat=0.0)          # its shadow on the mud below
 
-    # the disc: a diamond with bowed edges; the near (left) wingtip curls up
-    def inside(x, y):
-        dx, dy = (x - cx) / 34.0, (y - cy) / 9.0
-        lift = 0.0
-        if dx < -0.55:                       # near wingtip raised off the mud
-            lift = (-0.55 - dx) * 14
-        dy = (y - cy + lift) / 9.0
-        return abs(dx) ** 1.35 + abs(dy) ** 1.1 < 1.0
+    def half_span(u):                      # kite profile: pointed wingtips at u = 0.1
+        if u > 1 or u < -0.78:
+            return 0.0
+        if u >= 0.1:
+            return ((1 - u) / 0.9) ** 0.75
+        return ((u + 0.78) / 0.88) ** 1.5
 
-    def shade(x, y):
-        if not inside(x, y):
-            return 0
-        dx, dy = (x - cx) / 34.0, (y - cy) / 9.0
-        t = 0.62 - dy * 0.35 - dx * 0.18 + (0.18 if dx < -0.6 else 0)
-        if dy > 0.55:
-            return 13 if dy < 0.8 else 7     # the pale underside showing at the front lip
-        k = 4 if t > 0.78 else 3 if t > 0.58 else 2 if t > 0.4 else 1 if t > 0.25 else 0
-        return B[k]
-    for y in range(cy - 24, cy + 12):
-        for x in range(cx - 36, cx + 36):
-            col = shade(x, y)
-            if col:
-                p.c.set(x, y, col)
-    # the head bulge and its eyes on top, spiracles behind
-    p.blob(cx + 6, cy - 3, 9, 4.5, B, rim=2, flat=0.9)
-    for ex in (cx + 2, cx + 10):
-        p.blob(ex, cy - 5, 2.2, 1.7, [8, 8])
-        p.set(ex, cy - 6, 9); p.set(ex + 1, cy - 6, 9); p.set(ex - 1, cy - 6, 7)
-    p.set(cx, cy - 2, 1); p.set(cx + 12, cy - 2, 1)
-    # ripples along the wing edges and sand speckles on the back
-    for k in range(14):
-        x = cx - 30 + k * 4.4
-        p.set(x, cy + 3 + (k % 2), 6)
-    for (x, y) in ((-20, -2), (-12, -4), (-4, 1), (14, -1), (22, 0), (-16, 2), (18, 3), (-26, -6), (26, -2)):
-        p.set(cx + x, cy + y, 2); p.set(cx + x + 1, cy + y, 6)
+    def to_screen(u, v):                   # seen from above and in front: near side (v > 0) lower
+        x = cx + u * L + v * 7.0
+        y = cy - u * 5.0 + v * 15.0
+        if v > 0.6:                        # the near wingtip curls up mid-beat
+            y -= (v - 0.6) ** 1.3 * 12
+        return x, y
+
+    # tail first (behind): from the rear point, trailing left and arching up, barb raised
+    tx, ty = to_screen(-0.78, 0)
+    tail = [(tx + 2, ty), (tx - 8, ty + 3), (tx - 16, ty + 1), (tx - 21, ty - 6)]
+    p.tube(tail, 2.2, 0.9, B[:3])
+    p.poly([(tx - 20, ty - 7), (tx - 22, ty - 14), (tx - 17, ty - 8)], lambda x, y: 11 if x < tx - 19 else 10)
+    p.set(tx - 21, ty - 12, 7)
+
+    # the disc: forward-render a fine (u, v) grid so the outline is the true kite
+    for iu in range(-100, 101):
+        u = iu / 100
+        hs = half_span(u)
+        if hs <= 0:
+            continue
+        for iv in range(-100, 101):
+            v = iv / 100
+            if abs(v) > hs:
+                continue
+            x, y = to_screen(u, v)
+            n = v / hs if hs else 0                 # -1 far edge .. 1 near edge
+            dome = math.sqrt(max(0.0, 1 - n * n)) * (1 - abs(u) ** 2 * 0.5)
+            curl = max(0.0, v - 0.55) * 1.4         # the raised tip turns its back to the light
+            t = 0.18 + dome * 0.62 - n * 0.22 - u * 0.08 + curl
+            k = 4 if t > 0.78 else 3 if t > 0.6 else 2 if t > 0.44 else 1 if t > 0.3 else 0
+            col = B[k]
+            if n > 0.9 and v < 0.6:
+                col = 13                            # pale underside showing at the near edge
+            p.c.set(int(round(x)), int(round(y)), col)
+    # leading-edge ripple on the far wing (lit) and a darker trailing edge
+    for k in range(9):
+        u = 0.9 - k * 0.2
+        x, y = to_screen(u, -half_span(u) * 0.96)
+        p.set(x, y + 1, 6)
+    # head: a low bulge at the front, eyes set on top, spiracles behind them
+    hx, hy = to_screen(0.55, 0)
+    p.blob(hx, hy, 8, 4.5, B, rim=2, flat=0.9)
+    for dv in (-0.28, 0.24):
+        ex, ey = to_screen(0.58, dv)
+        p.blob(ex, ey, 1.9, 1.5, [8, 8])
+        p.set(ex, ey - 1, 9); p.set(ex + 1, ey - 1, 9); p.set(ex - 1, ey - 1, 7)
+        sx, sy = to_screen(0.38, dv * 1.1)
+        p.set(sx, sy, 1); p.set(sx + 1, sy, 2)
+    # a ridge down the spine to the tail
+    for k in range(10):
+        x, y = to_screen(0.3 - k * 0.13, 0)
+        p.set(x, y, 2)
+    # sand speckles on the back
+    for (u, v) in ((-0.5, -0.4), (-0.2, -0.6), (0.1, -0.3), (-0.6, 0.3), (0.2, 0.45), (-0.3, 0.2), (0.0, 0.7), (-0.75, -0.1)):
+        x, y = to_screen(u, v)
+        p.set(x, y, 2); p.set(x + 1, y, 6)
     return p.finish(), pal
 
 

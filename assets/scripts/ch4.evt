@@ -52,7 +52,7 @@ script pr_shelter_stone
 script pr_pilgrim
   if PILGRIM_MET -> again
   setflag PILGRIM_MET
-  text "Old Pilgrim: Visitors! Sit, sit. I've sailed over this road every spring for fifty years, and said a prayer for the pilgrims under it. Now I'm walking it."
+  text "Old Pilgrim: Visitors! Sit, sit. Fifty springs I sailed over this road and said a prayer for the pilgrims under it. Now I'm walking on them."
   text "Old Pilgrim: The old songs say the road was dry once before, and the drowned pilgrims walked it. I didn't believe that till this week."
   text "Mira: Have you seen a man come through? Grey beard, a lamp case on his back."
   text "Old Pilgrim: Yesterday, or the day before, near sundown. The days run together out here. In a terrible hurry, and polite about it. He asked the way to the Academy and gave me his last biscuit."
@@ -142,6 +142,7 @@ done:
 
 script v_statue
   text "Ottoline Vey, First Archivist. She holds up a lantern in one hand and a book in the other, and pigeons have had opinions about both."
+  text "Osk: The only critics on this island I'd trust."
   end
 
 script v_closed
@@ -278,8 +279,9 @@ script vi_init
   text "Pell: I don't know. But look at these. Half a score for bells, Clockwright music, the oldest in the Archive. The Proctor-General was going to burn it."
   text "Mira: Half? The Abbess said Father carried the other half out of the abbey. The music the Clock was tuned to."
   text "Pell: Then your father has the rest of this. I would very much like to meet your father."
-  text "Pell: The rest is in the Clockwright Codex, at the very top of the Archive Tower. Which the Proctors are sitting on."
-  text "Pell: Archivist Solenne has the Archive Pass. Her study has a garden door at the east end of the Academy, past the square. I can get us in. If you'll have me."
+  text "Pell: The rest is in the Clockwright Codex, at the top of the Archive Tower, which the Proctors are sitting on. Archivist Solenne has a pass, and a garden door at the east end of the Academy."
+  text "Mira: Solenne. S. 'Ask for S.'"
+  text "Pell: I can get us in. If you'll have me."
   text "Pell: I know I don't look like much. But I'm not useless. Watch."
   sfx magic
   flash
@@ -344,6 +346,8 @@ script vs_init
   text "Solenne: The Admiralty took him north, to Fort Corvane, on its rock in the Shoals. You can walk there now, heaven help us. Six miles of mud."
   text "Solenne: Go tonight. Marines see less in the dark. So, I'm told, do admirals."
   text "Pell: Tonight. Right. Good. I'll just find my other boot."
+  text "Osk: It's on your foot."
+  text "Pell: ...My other other boot."
   fadeout
   text "After dark the three of them go down Veil's harbour stair and out onto the seabed, toward a light on the northern horizon that turns, and turns."
   warp shoals 52 43 up
@@ -551,6 +555,9 @@ done:
 script ag_orrery
   text "An orrery, taller than Osk. But it isn't the heavens. Five little brass lamps circle a sixth thing at the centre: a clock face with a single hand."
   text "Pell: Five towers. Five lanterns. And the Clock in the middle. They built a model of it."
+  text "On the hub, no bigger than a thumb, sits a little brass woman holding up a lamp."
+  text "Pell: ...Who's she? She isn't in any catalogue I've read."
+  text "Osk: Whoever minds it."
   end
 
 script ag_cards_a
@@ -605,11 +612,22 @@ done:
 # ---- the Index ----
 script x_engine
   if ENGINE_DEAD -> done
+  # Pell and Osk come up the stair behind Mira
+  party pell 10 here up
+  move 10 down aside_left
+  face 10 up
+  party osk 11 here up
+  move 11 down aside_right
+  face 11 up
   text "The room ticks. Every wall is gears, turning slowly, and in the middle of the floor something unfolds itself out of a heap of brass drawers."
   text "Index Engine: READER. YOU ARE NOT CATALOGUED."
   text "Index Engine: ALL THINGS MUST BE SHELVED. ALL SHELVED THINGS ARE KEPT. ALL KEPT THINGS ARE SAFE."
+  emote 10 sweat 50
   text "Pell: It wants to file us. It actually wants to file us!"
+  emote 11 anger 40
   text "Osk: Let it try."
+  hide 10
+  hide 11
   battle index_engine
   setflag ENGINE_DEAD
   shake 8
@@ -626,19 +644,33 @@ done:
 script x_ledger
   if CODEX_READ -> again
   ifnot ENGINE_DEAD -> done
+  # Pell takes the lectern beside Mira; Osk reads over their shoulders
+  party pell 10 here up
+  move 10 aside_right
+  face 10 up
+  party osk 11 here up
+  move 11 down
+  face 11 up
+  wait 20
   text "The Clockwright Codex. The ink is sea-green and the hand is very small. Pell reads it aloud, slowly."
   text "'We have built the Clock beneath the sea to keep the tides, as a heart keeps the blood. We have set a Warden in it, a mind of brass and light, to tend its gears forever.'"
   text "'The Warden is wound by light. Five great lanterns on five towers wind it, and it turns their light to time: the tide and the turning season.'"
   text "'Each keeper's lamp on the sea is a link in the chain that carries their light down, as a rope carries the bell's pull.\pOne dark lamp weakens the chain. All dark at once, and the chain is cut.'"
   text "'Let the lanterns never fail. A Warden unwound does not stop. It hungers. It will take its light where it can find it: from the lamps of men, from the stars, from the living.'"
+  face 10 left
+  emote 10 sweat 50
   text "Pell: ...From the living."
+  emote player anger 40
   text "Mira: Then the Admiral put the lights out on purpose. Knowing that. Why would anyone do that?"
   text "Mira: A keeper gives her light away, every night, so the boats come home. This thing takes it."
   text "A folded paper is tucked between the pages: a dispatch, under a fouled-anchor seal."
   text "'To Proctor-General Ambry. The keeper Tolle is transferred to Fort Corvane for questioning. Seal the Archive. Let no one read the Codex. The Warden must starve. C.'"
+  emote 11 excl 40
   text "Osk: C. The sad man in Durrow's office. He looked right at you, Mira, and let you walk out."
   text "Mira: He didn't know then what I'd find. Then that's where we're going. Fort Corvane. We get my father back, and the Admiral can explain himself to my face."
+  emote 10 sweat 60
   text "Pell: Fort Corvane is on the Shoals. It's a fortress. Full of marines. With cannons. Lots of cannons."
+  face 11 right
   text "Osk: You coming or not, scholar?"
   text "Pell: ...Obviously I'm coming. Someone has to read the signs."
   setflag CODEX_READ
@@ -654,6 +686,7 @@ done:
 script ap_engine
   text "The pulping engine: a brass drum the size of a cart, with a hopper on top and a slot in the front that dribbles grey mush into a trough."
   text "Pell: That's where the books go. Ambry calls it 'returning them to paper'. He says it like it's a kindness."
+  text "Osk: The sea does that to wrecks. Nobody calls it kind."
   end
 
 script ap_ledger
@@ -661,6 +694,7 @@ script ap_ledger
   text "A ledger lies open by the hopper: the condemnation list, in a clerk's round hand. Each line is a title, a date, and a Proctor's initials."
   text "Mira: 'The Keepers' Lamp Tables, all editions. Condemned by order of the Admiralty.' Those are the tables Father trims the lamps by."
   text "Pell: They're pulping the instructions for the lights. Why would anyone..."
+  text "Pell: Look, the first page. The same list, a hundred and three years ago: 'The Rite of the Long Night. Struck out as superstition, under the Lamp Act.' They've been tidying keepers away for a century."
   sfx rumble
   shake 20
   text "The hopper heaves. Grey mush slops over the rim and pulls itself up into shapes: two great figures of wet paper, and a puddle of running ink."

@@ -77,6 +77,7 @@ light_vm:      .res 2     ; LightVoid: 0 = restore, else black
 light_sun:     .res 2     ; extra brightness of this map's sunlight shafts (ShaftMaps, shafts.py BRIGHT)
 light_set:     .res 2     ; CloudBuild: shape set * 32 (0 = drifting clouds, else a map's light shafts)
 light_end:     .res 2     ; CloudBuild scratch: end of the set
+light_rx:      .res 2     ; CloudBuild scratch: this row's centre x (light_cx + the caustic wobble)
 water_on:      .res 2     ; nonzero: flood effect on (field/water.asm), HDMA ch1 (ripple) + ch2 (tint)
 water_y:       .res 2     ; world y (px) of the water surface; everything below is under water
 water_ptr:     .res 2     ; HDMA ch1 table address, set by WaterBuild (NMI writes it)
@@ -305,3 +306,17 @@ after_song:    .res 2     ; 0 = resume the map's song
 .endv
 .assert after_song + 2 <= $0200, "after_song overflows into OAM shadow"
 
+; battle FX (battle/bt_fx.asm), read by the NMI: HDMA ch6 window table and the window selects
+.virtual after_song + 2
+fx_h6on:       .res 1     ; nonzero: a battle (not Mode 7) owns ch6 and the window registers
+fx_w12:        .res 1     ; W12SEL while fx_h6on (BG1 masked by W1/W2 for death dissolves)
+fx_wobj:       .res 1     ; WOBJSEL while fx_h6on (colour window W1/W2 for effect shapes)
+fx_pad:        .res 1
+fx_h6ptr:      .res 2     ; ch6 table address in bank $7E
+.endv
+.assert fx_h6ptr + 2 <= $0200, "fx vars overflow into OAM shadow"
+; enemy motion in battle (battle/bt_motion.asm): read by WaitFrame, so it lives outside battle RAM
+.virtual fx_h6ptr + 2
+em_on:         .res 2     ; nonzero: EmBuild rebuilds HDMA ch3 (BG1 scroll per line) in WaitFrame
+.endv
+.assert em_on + 2 <= $0200, "em_on overflows into OAM shadow"

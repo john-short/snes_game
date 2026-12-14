@@ -50,7 +50,7 @@ ENEMY_ARTS = [
     ('Abyss Gaze',   'dmg',  110, 'dark',  'all',  '-'),
     ('Tick',         'dmg',   60, 'dark',  'one',  '-'),
     ('Rewind',       'heal', 200, 'none',  'self', '-'),
-    ('Starve Light', 'drain', 90, 'dark',  'all',  '-'),
+    ('Starve Light', 'drain', 60, 'dark',  'all',  '-'),
     ('Pendulum',     'phys', 200, 'none',  'one',  '-'),
     ('Broadside',    'phys', 150, 'fire',  'all',  '-'),
     ('Command',      'buff',   0, 'none',  'self', '-'),
@@ -159,8 +159,8 @@ ENEMIES = [
     E('Cinder Matron', 28, 'matron_boss:fire', (3.0, 1.1, 1.25, 0.9, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Coral Mail', 256)),
     # Frost Spire
-    E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.4, 1.4, 1.4), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
-    E('Rime Seal',    39, 'seal:white',   (1.4, 1.1, 1.1, 1.0, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(3, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
+    E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.15, 1.4, 1.3), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
+    E('Rime Seal',    39, 'seal:white',   (1.15, 0.95, 1.1, 0.9, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(4, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
     E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Strong Tonic', 60)),
     # The Hoarfrost (the Rime Light, Mira alone): a light-taker; blows and light barely touch it, and it is
     # undead to the engine, so a heal burns it (Mend on a foe: Left from the ally cursor, bt_menu.asm)
@@ -207,22 +207,30 @@ ENEMIES = [
     E('Glass Scorpion', 31, 'scorpion:glass', (1.1, 1.1, 1.5, 1.0, 0.7, 1.0), weak='storm dark', resist='light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 15)),
     E('Frost Hare',   38, 'hare:frost',   (1.0, 1.1, 0.9, 1.0, 1.1, 1.6), weak='fire', resist='frost', ai=[(2, 'attack'), (1, 'Icicle'), (1, 'Frost Breath')], drop=('Oil Cask', 40)),
 
-    # ---- chapter 7: Seabed Gate (lv 28-32) ----
-    E('Abyss Angler', 29, 'angler:abyss', (1.3, 1.2, 1.0, 1.2, 1.1, 1.0), weak='light', resist='water dark', ai=[(2, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
-    E('Trench Crab',  30, 'crab:abyss',   (1.3, 1.2, 1.6, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 25)),
-    E('Drowned Marine', 30, 'soldier:drowned', (1.3, 1.2, 1.1, 1.0, 1.2, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
-    E('Deep Eel',     31, 'eel:abyss',    (1.3, 1.2, 1.0, 1.1, 1.0, 1.2), weak='storm', resist='water', ai=[(2, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
+    # ---- chapter 7: Seabed Gate (lv 38-41: the party comes down at 39-41) ----
+    E('Abyss Angler', 38, 'angler:abyss', (1.25, 0.9, 1.1, 0.85, 1.1, 1.0), weak='light', resist='water dark', ai=[(4, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
+    E('Trench Crab',  39, 'crab:abyss',   (1.25, 0.95, 1.5, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 25)),
+    E('Drowned Marine', 39, 'soldier:drowned', (1.15, 0.95, 1.0, 1.0, 1.1, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
+    E('Deep Eel',     40, 'eel:abyss',    (1.15, 1.0, 1.0, 0.8, 1.0, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
+    E('Caustic Ray',  39, 'ray:caustic',  (1.0, 0.95, 0.9, 1.1, 1.2, 1.3), weak='frost dark', resist='water light', ai=[(3, 'attack'), (1, 'Glare')], drop=('Tide Draught', 20)),
     E('Admiral Corvane', 33, 'admiral_boss:navy', (11.0, 1.3, 1.3, 1.3, 1.3, 1.2), boss=True, xp=6, gold=6,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Corvane Arms', 256)),
 
-    # ---- chapter 8: the Deep Clock (lv 32-40) ----
-    E('Gear Sentinel', 34, 'golem:gear',  (1.7, 1.3, 1.6, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40)),
-    E('Clock Wisp',   34, 'wisp:clock',   (1.0, 0.9, 1.1, 1.5, 1.5, 1.5), weak='light', resist='dark', ai=[(1, 'attack'), (2, 'Tick'), (1, 'Dirge')], drop=('Oil Cask', 70)),
-    E('Pendulum',     35, 'pendulum:brass', (1.4, 1.4, 1.4, 0.8, 1.0, 0.8), weak='storm', ai=[(2, 'attack'), (2, 'Pendulum')], drop=('Tide Draught', 40)),
-    E('Hollow Keeper', 36, 'robed:hollow', (1.4, 1.2, 1.2, 1.4, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Abyss Gaze')], drop=('Starwater', 15)),
-    E('Light Eater',  37, 'slime:void',   (1.6, 1.2, 1.1, 1.4, 1.4, 0.9), weak='light', resist='dark water', ai=[(2, 'attack'), (2, 'Starve Light')], drop=('Tide Draught', 50)),
-    E('The Warden',   40, 'warden_boss:clock', (14.0, 1.3, 1.4, 1.5, 1.5, 1.2), weak='light', resist='dark', boss=True, xp=0, gold=0,
-      ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(1, 'Starve Light'), (1, 'Last Light'), (1, 'Rewind'), (1, 'Abyss Gaze')]),
+    # ---- chapter 8: the Deep Clock (lv 41-45; docs/CH8_ENDING.md 8). The party arrives ~L41 ----
+    E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40), xp=0.55),
+    E('Clock Wisp',   41, 'wisp:clock',   (0.8, 0.9, 1.1, 1.0, 1.5, 1.5), weak='light', resist='dark', ai=[(2, 'attack'), (2, 'Tick')], drop=('Oil Cask', 70), xp=0.55),
+    E('Pendulum',     42, 'pendulum:brass', (1.1, 1.2, 1.3, 0.8, 1.0, 0.8), weak='storm', ai=[(2, 'attack'), (2, 'Pendulum')], drop=('Tide Draught', 40), xp=0.55),
+    E('Hollow Keeper', 42, 'robed:hollow', (1.1, 1.1, 1.2, 0.9, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (2, 'Drain'), (1, 'Tick')], drop=('Starwater', 15), xp=0.55),
+    E('Light Eater',  43, 'slime:void',   (1.1, 1.1, 1.1, 0.9, 1.4, 0.9), weak='light', resist='dark water', ai=[(3, 'attack'), (1, 'Starve Light')], drop=('Tide Draught', 50), xp=0.55),
+    # the light wells: one hero alone (like the Rime's solo foes, made for one)
+    E('Stray Wisp',   40, 'wisp:stray',   (0.45, 0.7, 0.8, 0.7, 1.0, 1.2), weak='light', resist='dark', ai=[(2, 'attack'), (1, 'Tick')], drop=('Oil Cask', 60), xp=0.6),
+    E('Stray Cog',    40, 'golem:cog',   (0.5, 0.75, 1.0, 0.6, 0.8, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60), xp=0.6),
+    E('Lost Keeper',  40, 'robed:lost', (0.5, 0.75, 0.9, 0.7, 1.0, 0.9), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain')], drop=('Starwater', 10), xp=0.6),
+    # the governor at the foot of the pendulum shaft (boss; storm fouls it)
+    E('The Regulator', 43, 'engine_boss:governor', (4.2, 1.2, 1.3, 1.1, 1.2, 0.9), weak='storm', resist='dark', boss=True, xp=4, gold=4,
+      ai=[(2, 'attack'), (1, 'Pendulum'), (1, 'Crush')], ai2=[(2, 'Pendulum'), (1, 'Tick'), (1, 'Rewind'), (1, 'Crush')], drop=('Starwater', 256)),
+    E('The Warden',   45, 'warden_boss:clock', (2.6, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
+      ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(2, 'Starve Light'), (2, 'Tick'), (1, 'Abyss Gaze')]),   # Rewind (heal 200) undid ~1,400 HP in the emulator: back with phase 2
 ]
 
 ENEMY_IDS = {e['name']: i for i, e in enumerate(ENEMIES)}
@@ -396,15 +404,23 @@ FORMATIONS = [
     F('frigate', ['Sable Marine', 'Captain Orme', 'Bombard'], boss=True, song='frigate'),
     F('gate1', ['Abyss Angler', 'Abyss Angler']),
     F('gate2', ['Trench Crab', 'Deep Eel']),
-    F('gate3', ['Drowned Marine', 'Drowned Marine', 'Drowned Marine']),
-    F('gate4', ['Deep Eel', 'Abyss Angler', 'Deep Eel']),
+    F('gate3', ['Drowned Marine', 'Drowned Marine']),
+    F('gate4', ['Abyss Angler', 'Trench Crab']),
+    F('gate5', ['Caustic Ray', 'Caustic Ray']),
+    F('gate6', ['Caustic Ray', 'Trench Crab']),
     F('corvane', ['Admiral Corvane'], boss=True),
     F('clock1', ['Gear Sentinel', 'Clock Wisp']),
-    F('clock2', ['Clock Wisp', 'Clock Wisp', 'Clock Wisp']),
+    F('clock2', ['Clock Wisp', 'Clock Wisp']),
     F('clock3', ['Pendulum', 'Pendulum']),
     F('clock4', ['Hollow Keeper', 'Light Eater']),
-    F('clock5', ['Light Eater', 'Gear Sentinel', 'Clock Wisp']),
-    F('warden', ['The Warden'], boss=True),
+    F('clock5', ['Light Eater', 'Clock Wisp']),
+    F('clock6', ['Hollow Keeper', 'Hollow Keeper']),
+    F('clock_hollow', ['Hollow Keeper']),                     # the first one, on the gears (scripted)
+    F('regulator', ['The Regulator'], boss=True, song='regulator'),
+    F('clock_solo1', ['Stray Wisp']),                         # the light wells: one hero alone
+    F('clock_solo2', ['Stray Cog']),
+    F('clock_solo3', ['Lost Keeper']),
+    F('warden', ['The Warden'], boss=True, song='warden'),
 ]
 
 # Encounter groups: name -> (backdrop, [formation names]); maps reference a group.
@@ -435,6 +451,7 @@ ENCOUNTER_GROUPS = {
     'rimeshelf': ('rimeshelf', ['rime1', 'frost2', 'rime2', 'rime1']),     # the Rime Shelf ice (world map)
     'rime_solo': ('rime', ['rime_solo1', 'rime_solo2', 'rime_solo1']),    # the Rime Light, Mira alone
     'rime_quiet': ('rime', []),
+    'shelf_quiet': ('rimeshelf', []),                                  # shelf_edge: scripted fights only (the Tern)
     'gale':      ('gale', ['gale1', 'gale2', 'gale3', 'gale4']),
     'ember_quiet': ('skerry', []),            # the Skerry isle and lamp room: scripted fights only
     'gale_quiet':  ('gale', []),              # Gale Rock's isle and lamp room
@@ -446,7 +463,12 @@ ENCOUNTER_GROUPS = {
     'mire':      ('mire', ['mire1', 'mire2', 'mire3', 'mire4']),
     'glass':     ('lantern', ['glass1', 'glass2', 'glass3', 'glass4']),
     'seabed':    ('seabed', ['gate1', 'gate2', 'gate3', 'gate4']),
-    'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5']),
+    'gate':      ('seabed', ['gate1', 'gate5', 'gate2', 'gate6', 'gate3', 'gate4', 'gate5']),   # Ch7: the Seabed Gate
+    'gate_cave': ('cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
+    'gate_quiet': ('seabed', []),
+    'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),
+    'clock_solo': ('clock', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone
+    'clock_quiet': ('clock', []),               # Hall, wells, crown, heart: scripted fights only
     'gallow_quiet': ('gallow', []),            # Port Gallow: scripted fights only
     'veil_quiet': ('veil', []),                # Veil streets and canals: scripted fights only
 }

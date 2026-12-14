@@ -12,6 +12,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mapkit import Map, pic, room, ROOT  # noqa: E402
+from ch1 import window_light  # noqa: E402
 
 PAVES = ('pave',) * 6 + ('pave2',) * 3 + ('pave3',)
 MARBLES = ('marble',) * 5 + ('marble2',)
@@ -215,7 +216,7 @@ def veil():
 
 
 def inn():
-    m = Map('veil_inn', 'interior', 15, 13, 'void', music='SONG_VEILINN', title="The Lamplighter's Rest")
+    m = Map('veil_inn', 'interior_veil', 15, 13, 'void', music='SONG_VEILINN', title="The Lamplighter's Rest")
     room(m, 2, 4, 11, 6, floor='floor', wall='wallw')
     m.set(7, 10, 'doorway'); m.set(7, 9, 'mat')
     m.warp(7, 10, 'veil', VEIL_INN_DOOR[0], VEIL_INN_DOOR[1] + 1, 'down')
@@ -225,17 +226,18 @@ def inn():
     for bx in (9, 11):
         m.set(bx, 4, 'bed_top'); m.set(bx, 5, 'bed_bot')
     m.set(10, 4, 'lamp')
-    m.rect(6, 7, 4, 2, 'rug')
+    m.rect(6, 7, 4, 2, 'rug_c')
     m.set(8, 8, 'table_mugs'); m.set(7, 8, 'stool'); m.set(9, 8, 'stool')
     m.set(3, 8, 'plant'); m.set(12, 8, 'barrel'); m.set(12, 7, 'crate'); m.set(11, 8, 'trunk')
     m.npc(4, 4, 'villager_m2', 'down', 'still', 'vi_keeper')           # 1: Corran the innkeep
     m.npc(10, 7, 'pell', 'down', 'still', 'vi_pell', 'unless PELL_JOINED')   # 2
     m.init = 'vi_init'
+    window_light(m)
     m.write()
 
 
 def study():
-    m = Map('veil_study', 'interior', 15, 13, 'void', music='SONG_SOLENNE', title="Solenne's Study")
+    m = Map('veil_study', 'interior_veil', 15, 13, 'void', music='SONG_SOLENNE', title="Solenne's Study")
     room(m, 2, 4, 11, 6, floor='floor', wall='wallp')
     m.set(7, 10, 'doorway'); m.set(7, 9, 'mat')
     m.warp(7, 10, 'veil', VEIL_GARDEN_DOOR[0], VEIL_GARDEN_DOOR[1] + 1, 'down')
@@ -244,12 +246,13 @@ def study():
         m.set(x, 3, 'shelf_top'); m.set(x, 4, 'shelf_bot')
     m.set(STUDY_STAIR[0], STUDY_STAIR[1], 'wstairs_up')
     m.set(6, 6, 'desk'); m.set(7, 6, 'chair')
-    m.rect(5, 7, 4, 2, 'rug')
+    m.rect(5, 7, 4, 2, 'rug_b')
     m.set(3, 8, 'plant'); m.set(12, 8, 'trunk'); m.set(11, 8, 'crate'); m.set(10, 4, 'lamp')
     m.npc(6, 5, 'solenne', 'down', 'still', 'vs_solenne')              # 1
     m.sign(6, 6, 'vs_desk')
     m.trigger(STUDY_STAIR[0], STUDY_STAIR[1], 'vs_stair')
     m.init = 'vs_init'
+    window_light(m)
     m.write()
 
 

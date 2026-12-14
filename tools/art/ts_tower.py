@@ -376,6 +376,57 @@ DRESS['gale'] = [
       '#8a2020', '#b83030', '#8a8c90', '#c8ccd2', '#eef0f2', '#303440', '#5a6070'),
 ]
 
+# The Skerry Light's tower rooms (towers r1, style review S3): the same Varrin work as the isle, but
+# seen by the fire inside it: basalt warmed red-brown by the lava light, ember in the joints near the
+# channels, ring walls of upright basalt columns, fire-coral courses and arched windows glowing like
+# the battle's forge. The isle keeps the grey daylight dressing above.
+DRESS['skerry_tower'] = [
+    # 1 ground: warm basalt flags; PUD slots are ember (glowing joints), MOSS a dull coal red
+    H('#120a0e', '#22141a', '#2e1c1e', '#422826', '#58362e', '#704634', '#8c5c3e', '#36201e',
+      '#4a2c26', '#603a2e', '#b04818', '#f08c30', '#1a1014', '#6a2a1c', '#f0d0a0'),
+    # 2 wall: basalt columns (GRAN, violet-black to warm grey), fire-coral courses (BRICK),
+    #    ember at the wall foot (WMOSS)
+    H('#0c0608', '#1c1216', '#2c1e20', '#402c2a', '#583c34', '#744e40', '#946650', '#5a1c18',
+      '#842a20', '#ac4028', '#d0603a', '#e88a5a', '#3a2420', '#a43c1a', '#e8782c'),
+    TF.PALS[2],
+    DRESS['skerry'][3],
+    TF.PALS[4],
+    DRESS['skerry'][5],
+]
+
+
+def ember_window(seed):
+    """A tall arched window glowing with the forge light (the battle's windows): basalt jambs,
+    the opening a flame gradient brightest at the sill."""
+    c = TF.face_col(seed, 'brick')
+    for y in range(3, 30):
+        for x in range(2, 14):
+            d = ((x - 7.5) / 5.5) ** 2 + ((y - 10) / 7) ** 2
+            if (y >= 10 and abs(x - 7.5) <= 5.5) or d < 1:
+                c.set(x, y, TF.GRAN[4] if x < 4 else TF.GRAN[1] if x > 11 else TF.W_OUT)
+            d2 = ((x - 7.5) / 3.8) ** 2 + ((y - 11) / 6) ** 2
+            if (y >= 11 and abs(x - 7.5) <= 3.8 and y < 28) or d2 < 1:
+                t = (y - 5) / 23.0 + TF.K.bayer(x, y) * 0.25
+                c.set(x, y, TF.FLAME[0] if t < 0.45 else TF.FLAME[1] if t < 0.8 else TF.FLAME[2])
+        if 28 <= y < 30:
+            for x in range(3, 13):
+                c.set(x, y, TF.GRAN[5] if y == 28 else TF.GRAN[2])
+    return TF.one_pal(TF.force_pal(c, 5), 5)
+
+
+TF.FEATURES['ember_window'] = ember_window
+
+
+def emberflags_tex(seed):
+    """basaltflags with the lava light in its joints: the floor near a channel."""
+    c = basaltflags_tex(seed)
+    for y in range(16):
+        for x in range(16):
+            if c.px[y][x] == TF.F_OUT:
+                c.set(x, y, TF.PUD[0] if (x * 3 + y * 5 + seed) % 4 else TF.PUD[1])
+    return c
+
+
 FLAME = TF.FLAME
 CRUST = [P(1, 1), P(1, 2), P(1, 3), P(1, 4)]
 
@@ -653,6 +704,7 @@ def basaltflags_tex(seed):
 
 
 TF.FLOORS['basaltflags'] = basaltflags_tex
+TF.FLOORS['emberflags'] = emberflags_tex
 
 
 def fire_coral(seed, w=22, h=20):
@@ -848,10 +900,11 @@ def rooms():
     # ---- floor 1: the lava ring ----
     lava1 = (C(2), C(17), C(22), C(2))       # x, y, w, h: the channel across the hall
     R['skerry_1'] = dict(
-        w=26, h=30, seed=73, kind='basaltflags', wall='brick',
+        w=26, h=30, seed=73, kind='basaltflags', wall='columns',
         floor=[('ell', C(13), C(19.5), C(11.5), C(8)), ('rect', C(11.5), C(27), C(14.5), C(30)),
                ('rect', C(12), C(9), C(14), C(12))],
-        features=[(C(12), 'arch', C(12)), (C(5), 'slit'), (C(20), 'slit'), (C(16), 'banner', C(13))],
+        features=[(C(12), 'arch', C(12)), (C(5), 'ember_window'), (C(20), 'ember_window'), (C(16), 'banner', C(13))],
+        zones=[(('ell', C(13), C(18), C(12.5), C(2.6)), 'emberflags', 74)],
         decals=[(lava1[0], lava1[1], lava_decal(lava1[2], lava1[3], 1)), (C(4), C(22), valve_decal())],
         block=[(lava1[0], lava1[1] + 4, lava1[0] + lava1[2], lava1[1] + lava1[3] - 2), (C(4), C(22) + 6, C(5), C(23))],
         doors=[(12, 11), (13, 11)],
@@ -870,10 +923,11 @@ def rooms():
     west = (C(6), C(11), C(2), C(16))
     east = (C(18), C(11), C(2), C(16))
     R['skerry_2'] = dict(
-        w=26, h=30, seed=75, kind='basaltflags', wall='brick',
+        w=26, h=30, seed=75, kind='basaltflags', wall='columns',
         floor=[('ell', C(13), C(19), C(11.5), C(8.5)), ('rect', C(12), C(27), C(14), C(30)),
                ('rect', C(3), C(9), C(5), C(13))],
-        features=[(C(3), 'arch', C(12.5)), (C(13), 'banner', C(10.6)), (C(9), 'slit'), (C(17), 'slit')],
+        features=[(C(3), 'arch', C(12.5)), (C(13), 'banner', C(10.6)), (C(9), 'ember_window'), (C(17), 'ember_window')],
+        zones=[(('ell', C(7), C(19), C(2.6), C(9.5)), 'emberflags', 76)],
         decals=[(west[0], west[1], lava_decal(west[2], west[3], 3)),
                 (east[0], east[1], lava_decal(east[2], east[3], 5, cold=True)),
                 (C(13), C(14), valve_decal())],
@@ -892,10 +946,13 @@ def rooms():
     )
     # ---- floor 3: the name steps and the steam ----
     R['skerry_3'] = dict(
-        w=24, h=28, seed=77, kind='basaltflags', wall='brick',
+        w=24, h=28, seed=77, kind='basaltflags', wall='columns',
         floor=[('ell', C(12), C(18.5), C(10.5), C(7.5)), ('rect', C(11), C(26), C(13), C(28)),
                ('rect', C(11), C(9), C(13), C(12))],
-        features=[(C(11), 'arch', C(12)), (C(5), 'slit'), (C(18), 'slit')],
+        features=[(C(11), 'arch', C(12)), (C(5), 'ember_window'), (C(18), 'ember_window')],
+        # the heat seam under the floor between the two steam valves, and the windows' light
+        zones=[(('ell', C(12), C(19), C(8.5), C(1.8)), 'emberflags', 78)],
+        inlays=[('glow', C(5) + 8, C(14), 30, 14), ('glow', C(18) + 8, C(14), 30, 14)],
         decals=[(C(7), C(12.5), names_decal(C(10), C(3), 7)), (C(9), C(11.5), steam_decal(C(6), C(1.5), 9)),
                 (C(3), C(18), valve_decal()), (C(20), C(18), valve_decal())],
         block=[(C(9), C(11.5), C(15), C(13)), (C(3), C(18) + 6, C(4), C(19)), (C(20), C(18) + 6, C(21), C(19))],
@@ -911,11 +968,13 @@ def rooms():
     )
     # ---- the lamp room ----
     R['skerry_top'] = dict(
-        w=22, h=26, seed=79, kind='basaltflags', wall='brick',
+        w=22, h=26, seed=79, kind='basaltflags', wall='columns',
         floor=[('ell', C(11), C(17), C(9.5), C(7)), ('rect', C(10), C(24), C(12), C(26))],
         features=[(C(4), 'window_moon'), (C(8), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon')],
         # art round: the great lens in its brass cage, fire coral grown over it (the Matron's nest), its glow
         inlays=[('glow', C(11), C(15), C(5), C(3))],
+        # the Matron's heat: ember in the joints round the dais
+        zones=[(('ell', C(11), C(16.2), C(5.5), C(2.6)), 'emberflags', 80)],
         dress=[(C(11) - 32, C(15.6) - 76, great_lamp('coral', 3)),
                (C(3) + 4, C(15) + 2, fire_coral(41)), (C(17) + 6, C(16), fire_coral(42)),
                (C(5), C(20) + 6, fire_coral(43, 18, 16))],
@@ -1080,7 +1139,8 @@ ROOM_SETS = {
     'gale_top': ('gale_top',),
     'gale_gal': ('gale_gallery',),
 }
-DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry', 'skerry_mid': 'skerry', 'skerry_hi': 'skerry', 'skerry_lamp': 'skerry',
+DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry_tower', 'skerry_mid': 'skerry_tower',
+            'skerry_hi': 'skerry_tower', 'skerry_lamp': 'skerry_tower',
             'gale_out': 'gale', 'gale_in': 'gale', 'gale_mid': 'gale', 'gale_top': 'gale',
             'gale_gal': 'gale'}
 PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench', 'brazier'},

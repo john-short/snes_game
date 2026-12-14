@@ -109,6 +109,7 @@ Nmi:
  lda bg3_vofs+1
  sta BG3VOFS
  lda m7_on               ; Mode 7 battle: matrix and centre (bt_mode7.asm)
+ ora vista_on            ; or the cutscene vista (field/stage.asm)
  beq +
  lda m7_a
  sta M7A
@@ -128,7 +129,8 @@ Nmi:
  sta M7D
 +
  lda m7_on
- ora world_on            ; Mode 7 centre: the Argus battle or the world map
+ ora world_on            ; Mode 7 centre: the Argus battle, the world map or the vista
+ ora vista_on
  beq +
  lda m7_x
  sta M7X
@@ -148,8 +150,8 @@ Nmi:
  sta TM
  lda ts_shadow
  sta TS
- lda hdmaen_shadow       ; lantern window masking (light.asm): only while ch3 runs,
- and #$08                ; so battle, menus and lit maps are never masked
+ lda hdmaen_shadow       ; window masking: the lantern (light.asm, ch3) or battle FX
+ and #$48                ; (bt_fx.asm, ch6) only, so menus and lit maps are never masked
  beq +
  lda tmw_shadow
 +
@@ -176,6 +178,19 @@ Nmi:
  sta $4322
  lda water_cptr+1
  sta $4323
+ lda fx_h6on             ; battle FX (bt_fx.asm): ch6 window table + window selects
+ beq +
+ lda fx_h6ptr
+ sta $4362
+ lda fx_h6ptr+1
+ sta $4363
+ lda fx_w12
+ sta W12SEL
+ lda fx_wobj
+ sta WOBJSEL
+ stz WBGLOG
+ stz WOBJLOG
++
  lda hdmaen_shadow
  sta HDMAEN
  lda mosaic_shadow
@@ -324,12 +339,19 @@ DmaQueueCommon:
 WaitFrame:
  php
  A8
+ lda em_on
+ beq +
+ jsl EmBuild             ; battle: enemies breathe, hover, lunge and shake (ch3, BG1 scroll per line)
+ A8
+ bra @nolight
++
  lda hdmaen_shadow
  and #$08
  beq +
  jsl LightBuild          ; lantern light follows the player
  A8
 +
+@nolight:
  lda water_on
  beq +
  jsl WaterBuild          ; flood water follows the camera
@@ -348,6 +370,11 @@ WaitFrame:
  lda beam_on
  beq +
  jsl BeamBuild           ; the yard searchlight
+ A8
++
+ lda st_lb_on
+ beq +
+ jsl StageBuild          ; a cutscene's lighthouse beam (stage.asm)
  A8
 +
  lda #$01

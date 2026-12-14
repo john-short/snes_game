@@ -8,6 +8,7 @@ AF_VISIBLE = $02
 AF_SOLID   = $04
 AF_FIXDIR  = $08
 AF_WATCH   = $10               ; a guard with a sight cone (sight.asm)
+AF_POSE    = $20               ; holding a pose frame (stage op pose): ActorSetFrame leaves actor_frame alone
 
 MT_STILL  = 0
 MT_WANDER = 1
@@ -213,6 +214,11 @@ ActorRepalette:
 ; Set actor_frame from direction and walk animation.
 ActorSetFrame:
  .ai16
+ lda actor_flags,x
+ and #AF_POSE
+ beq +
+ rts
++
  lda actor_dir,x
  asl a
  tay
@@ -515,6 +521,11 @@ NpcThink:
 DrawActors:
  php
  AI16
+ lda st_sky              ; looking up through a glass (stage op sky): no actors
+ beq +
+ plp
+ rtl
++
  ; build sort list
  ldx #0
  ldy #0
@@ -589,8 +600,8 @@ DrawOneActor:
  ; Moving actors (bog-lights) and the party stay drawn. Art review r1 item 2.
  cpx #2
  bcc @seen
- lda map_flags
- and #128
+ lda fog_lv              ; a fog map with every marker lamp lit (fog_lv 0) hides nothing
+ and #$00FF
  beq @seen
  lda actor_mtype,x
  and #$00FF

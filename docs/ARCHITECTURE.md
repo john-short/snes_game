@@ -20,21 +20,23 @@
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
+|  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (tools/lzss.py, 16 KB chunks; about 64% of raw), `LzTilesUpload` (field/map.asm) decodes each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
-| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`), unused since compression |
+| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
 | `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7-EF`, `$F8-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
+| `$E7-EF`, `$F8-F9`, `$FC-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
+| `$FA-FB` | dialogue spill after `$FF` (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
 | `$F0-F7` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
-| `$FE` | dialogue spill (scriptc SPILL_BANKS); enemy pictures stop at `$A7` |
+| `$FE` | battle effects code + data (bt_fx.asm, build/gfx/battle_fx.asm; `FX_BANK`) (scriptc SPILL_BANKS skips it) |
 | `$FF` | dialogue spill (see the script row above) |
 
 The exact addresses are in `build/lantern.sym` and `build/lantern.lst`. A bank
@@ -51,18 +53,23 @@ that overflows is reported by the assembler.
 | `$0420-$05FF` | DMA queue (24 entries x 8 bytes) |
 | `$0600-$07FF` | palette shadow (uploaded when `pal_dirty`) |
 | `$0800-$0DFF` | field: map state, 16 actors (parallel word arrays, index = actor*2), stream buffers, tile animation |
-| `$0E00-$0FFF` | script VM state, warp request, sprite palette slots |
+| `$0E00-$0EFF` | script VM state, warp request, sprite palette slots (`script_ram_end` asserted <= `$0F00`) |
+| `$0F00-$0FFF` | cutscene staging (`stage.asm`): beam, vista, emotes, camera lock, sky, `text_top`, test hook `dbg_script` (game.inc, `stage_ram_end` asserted <= `$1000`) |
 | `$1000-$17FF` | **save block** `save_start..save_end`: flags (1024), gold, play time, party, inventory, position, 4 x 64-byte char records |
 | `$1800-` | battle RAM, **shared with menu RAM** (menus never run during battles) |
 | stack | top at `$1FFF` |
 | `$7E2000` | BG3 tilemap shadow (2 KB) |
 | `$7E2800-$2FFF` | cloud-shadow HDMA tables (double-buffered at `$2800` and `$2C00`, 899 bytes each) |
 | `$7E3400-$37FF` | fog-bank HDMA tables (ch2, double-buffered at `$3400` and `$3600`; the lantern table moved to `$7E2800`) |
+| `$7E8000-$8FFF` | battle FX: ch6 window tables `$8000`/`$8400`, particles `$8800`, wave tables `$8C00`/`$8D00` |
+| `$7E9000-$97FF` | battle: enemy-motion HDMA ch3 tables (`EM_TBL`, double-buffered at `$9000` and `$9400`) |
 | `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
 | `$7E6800` | battle: BG1 tilemap shadow (2 KB; must stay clear of `mt_tiles`, which ends at `$7E6200`) |
+| `$7E6200-$7E647F` | stage beam / bell-ring HDMA tables (`BEAM_TBL`, two buffers of `$140`; field only, battle reuses `$7E6200`) |
 | `$7E7000` | VWF canvas buffer (256 tiles x 16 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
+| `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads |
 
 Character record offsets (`CHR_*`, src/game/party.asm): level 0, xp 2 (4 bytes), hp 6, mhp 8, lp 10, mlp 12,
 str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28, status 29, arts bitmask 30 (4 bytes).
@@ -79,6 +86,7 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | Tiles (`vwf_base`) | Canvas |
 |---|---|
 | 0-167 | field dialogue; battle message bar (30x2); battle arts/item list (28x6). Only one at a time |
+| 0-195 | battle victory panel (28x7, `BtVicPanel`) |
 | 168-203 | battle command box (6x6); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
 | 204-209 | battle list cursor column (1x6) |
 | 210-233 | battle status names (6x4, `BtDrawNames`) |
@@ -128,9 +136,14 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | 0 | general DMA (NMI uploads) |
 | 1 | field: flood ripple (mode 3 at `$0D`: BG1HOFS x2 + BG1VOFS x2, so only BG1 ripples; water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood); the fort yard's searchlight (WH0/WH1 per line, mode 1 to `$26`, beam.asm, same buffers; never on a flood map). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`); in a Mode 7 battle, BGMODE per line instead (1 on lines 0-31 for the top message window, 0-63 while a list is up; 7 down to line 159; 1 below; bt_mode7.asm) |
 | 2 | field: flood tint and surface line (mode 4 at `$30`: CGWSEL, CGADSUB, COLDATA, SETINI=0 per entry; the surface is one line adding the sub screen (BG1 is put on TS while flooded) and one faint fixed-colour line, clipped to the lantern disc on dark maps; tables `$7E6700`/`$7E6780`); fog banks on `fog` maps (mode 2 to COLDATA: green, then red + blue at 3/4, every 2 lines from `FogProfile` + `FogLift` per thickness, scrolled by cam_y + frame/4, tables `$7E3400`/`$7E3600` paired with the light buffer; FogBands in light.asm, pointer via `water_cptr`, so never on a flooded map). LightRestoreCore turns ch2 off first; @fog or WaterRestore turn it back on. Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
-| 3 | lantern light on dark maps: WH0-WH3 every line (DMAP `$04` to `$26`), double-buffered table in CLOUD_TBL (`$7E2800/$2C00`; dark maps never have clouds). Window 1 = outer circle (`LIGHT_RO`), window 2 = inner circle (`LIGHT_RI`), each edge jittered 0-2 px per line (`LightRim`). BG1/BG2/OBJ are masked outside window 1 (W12SEL `$33`, WOBJSEL `$83`, TMW via `tmw_shadow` = `$13`): black. Colour math (subtract `LIGHT_DARK`) is prevented inside the colour window = window 2: full light inside, a dim ring between. NMI writes TMW from `tmw_shadow` only while HDMA ch3 is on, so battle, menus and lit maps are never masked. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10`. Lit maps listed in `ShaftMaps` (build/shafts.inc from tools/art/shafts.py) get light shafts instead: the same per-line windows from static, map-anchored shapes (`ShapeSets` set N, `light_set` = N*32; set 0 is the clouds) and a warm colour-math ADD on BG1/BG2/OBJ (CGADSUB `$13`, `SUN_R/G/B`; the abbey nave's map flag `shaft` is a separate single band, ShaftBuild). **Beams** (the Veil Lantern): `BeamMaps` rows (map, state-0 offset, bytes per state, up to 4 mirror flags, `$FFFF` = none) pick a set by mirror state (bit n = flag n set): `light_set` = base + state * stride, `light_len` = stride (32 on other maps); CloudBuild walks `light_set .. light_set + light_len`; `@put` merges a span into one already on that line in the same window (min left, max right). RAM `light_len`/`light_mg` after `storm_f` |
+| 3 | lantern light on dark maps: WH0-WH3 every line (DMAP `$04` to `$26`), double-buffered table in CLOUD_TBL (`$7E2800/$2C00`; dark maps never have clouds). Window 1 = outer circle (`LIGHT_RO`), window 2 = inner circle (`LIGHT_RI`), each edge jittered 0-2 px per line (`LightRim`). BG1/BG2/OBJ are masked outside window 1 (W12SEL `$33`, WOBJSEL `$83`, TMW via `tmw_shadow` = `$13`): black. Colour math (subtract `LIGHT_DARK`) is prevented inside the colour window = window 2: full light inside, a dim ring between. NMI writes TMW from `tmw_shadow` only while HDMA ch3 is on, so battle, menus and lit maps are never masked. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10`. Lit maps listed in `ShaftMaps` (build/shafts.inc from tools/art/shafts.py) get light shafts instead: the same per-line windows from static, map-anchored shapes (`ShapeSets` set N, `light_set` = N*32; set 0 is the clouds) and a warm colour-math ADD on BG1/BG2/OBJ (CGADSUB `$13`, `SUN_R/G/B`; map flag `caustic` turns the clouds into an ADD of `CAUSTIC_R/G/B` with per-row wobble, `light_rx`; the abbey nave's map flag `shaft` is a separate single band, ShaftBuild). **Beams** (the Veil Lantern): `BeamMaps` rows (map, state-0 offset, bytes per state, up to 4 mirror flags, `$FFFF` = none) pick a set by mirror state (bit n = flag n set): `light_set` = base + state * stride, `light_len` = stride (32 on other maps); CloudBuild walks `light_set .. light_set + light_len`; `@put` merges a span into one already on that line in the same window (min left, max right). RAM `light_len`/`light_mg` after `storm_f` |
 | 3 (battle) | Mode 7 battle only: the turret under the Argus lens, WH0-WH3 per line from the static ROM table `M7TurretHdma` (m7_argus.py `turret_lines`), colour window = W1 OR W2 (WOBJSEL `$A0`), CGWSEL `$10`, CGADSUB `$E0` (subtract + half, backdrop only, COLDATA `$E3`): the sky is darkened into a silhouette and the lens (BG1) covers its middle. While a light art tints the screen `BtM7Tick` swaps in `M7WedgeHdma` (a 22-degree cone from the lens to the party) and keeps the tint inside it; other elements tint the whole screen as usual |
-| 4-7 | window colour gradient: writes CGADD/CGDATA per line so dialogue windows get a vertical gradient |
+| 1-2 (stage) | `stage.asm` borrows ch1/ch2 for a scene (pointers through `water_ptr`/`water_cptr`, so never on a flooded or fog map while it runs): `lightbeam` = WH0/WH1 per line (ch1, the lighthouse wedge, rebuilt every frame by `StageBuild` from WaitFrame); `ring` = BG1HOFS (ch1) + BG2HOFS (ch2) wobble band; `sky` = eyepiece window (ch1, ROM `SkyEyeHdma`) + colour-0 sky gradient (ch2 mode 3, ROM `SkyGradHdma`); the Mode 7 `vista` uses ch1 for its beam. Each turns ch3 (lantern) off and puts it back through `LightRestore` |
+| 3 (battle) | Mode 1 battles: enemy motion (battle/bt_motion.asm). Mode 3 at `$0D`: BG1HOFS x2 + BG1VOFS x2 per line, run-length table rebuilt every frame by `EmBuild` (segment by segment from the band edges and breathing thresholds, not line by line) (WaitFrame, while `em_on`) into `EM_TBL` (`$7E9000/$9400`); while a battle FX wave or sink runs (`fx_wvn`...) it writes one entry per line adding `FX_WAVEH`/`FX_WAVEV`; the NMI writes `light_ptr` to the channel. Each enemy's band of lines gets the base scroll (`bg1_hofs`/`bg1_vofs`) plus: breathing (lines above `em_th1`/`em_th2` from the feet rise 1/2 px on a 128-frame cycle, per-slot phase) or a +-2 px hover bob (`b_fly`), the attack lunge (HOFS = -`b_offx`, BtAttackAnim moves an attacker 10 px) and a hit shake (`b_shk,x` frames of +-2 px; BtDealDamage sets 12). A line belongs to the first slot whose band covers it. `EmOn` (after BtM7Init, skipped when `m7_on`) / `EmOff`; `em_on` lives in low RAM after `w_mast` because WaitFrame reads it |
+| 4 | window colour gradient: one channel (mode 3 to CGADD/CGDATA), one 1-line entry per scanline rotating through the four text palettes' colour 3 (CGRAM 3/7/11/15), so each changes every 4 lines; one table per window theme (`WinGradPtrs`, tools/art/wingrad.py). It used four channels (4-7) until battle FX r1 |
+| 5 (battle) | battle FX (bt_fx.asm): the boss entry tear (BG1HOFS per line, mode 2) only |
+| 6 (battle) | battle FX (bt_fx.asm, `fx_h6on`): WH0-WH3 per line (mode 4 to `$26`, double-buffered tables at `$7E8000`/`$8400`, 899 bytes, `$F0` headers at 0 and 449) for Art shapes (column, beam, rays, letterbox, cone/circle) and death dissolves; the NMI writes `fx_h6ptr`, `fx_w12` (W12SEL), `fx_wobj` (WOBJSEL) while `fx_h6on`. Also the entry iris, and BG2HOFS per line during the boss tear. Off in Mode 7 battles (ch1/ch3 belong to the lens) |
+| 7 | free |
 
 ## Lighting (field/light.asm)
 - Map flag `dark` (4): window 1 cuts a ragged, flickering circle (radius 60) around the player, and
@@ -200,9 +213,46 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   BG1, BG2, OBJ and backdrop (`cgadsub_shadow $33`, COLDATA white decaying, `StormFlash`) with `SFX_STORM`.
   Storm maps must not use `night`, `dark`, `clouds` or `beam` (they share the colour-math shadows).
 
+## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
+One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as
+its own command (TOOLCHAIN.md). Data comes from tools/art/stage_art.py (build/gfx/stage.asm, included at the end of
+stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFrame` stub.
+- **party / emote / pose**: `StParty` spawns a party member's field sprite in an actor slot (skipped if they're
+  not in the party). Emote bubbles: two slots (`bub_*`), 16x16 OBJ at tiles 100/102 (+16 row), drawn by
+  `StageDraw` (from ScriptFrame and FieldFrame, after OamClear, before DrawActors) above the actor with a 5-frame
+  pop. Poses: frame = `PoseFrame[actor_gfx*8 + pose]` (long label; `$FF` = no pose), held by actor flag `AF_POSE`
+  ($20) so walk/face code leaves it alone; `move`/`face` clear it.
+- **pan**: `cam_lock` + `cam_cx/cam_cy` replace the player as CameraFollow's target; `pan player` eases back and
+  unlocks.
+- **fadewhite / whitein / tint**: fixed-colour ADD on everything (`st_white`), and two full-screen tints
+  (sepia = half add warm grey, night blue). `LightRestore` ends in `StageLight`, which re-applies beam/tint, so a
+  map's own light and the stage's coexist.
+- **lightbeam**: the lighthouse wedge. `StageBuild` turns `phase` into a centre angle, looks up `RelCot` for both
+  edges (+-`STAGE_HALF`) and writes WH0/WH1 per line into the `BEAM_TBL` double buffer; the colour window =
+  window 1 and colour math adds the warm `LB_R/G/B` inside it (on a night map whose night is colour math, the math
+  is switched off inside instead, so the beam shows true colours). `above ROWS` hangs the source over the player
+  (the Shoals searchlight).
+- **vista NAME**: the relighting set piece. Loads the Mode 7 world plane (`WorldLoadGfx`, `WorldTideApply` with
+  `st_vista` so the field's map buffer is untouched), runs `vs_tend` frames of eased camera (`VistaCamera`: the
+  tower holds screen spot P while scale/rotation pull back; centre = T - M*P), white then night colour math
+  (`VistaColour`), events (light-up SFX, beam on, the finale's towers answering in turn from `VistaFive`), tide
+  cells uploaded 5 a frame (`VistaTide`) and tower/flare sprites; then fades to black and `VistaLeave` rebuilds
+  the field. Rows are 13 words (`VS_*` offsets): target, P0/P1 pairs, scale, rotation, kind, tide list, length.
+  Lerped pairs must stay adjacent (`@lerp` reads field, field+2).
+- **ring X Y AMP**: the bell shock ring, 48 frames of a growing wobble band on BG1/BG2 + a white pulse.
+- **sky N MODE**: looking up through a glass. TM = BG3 + OBJ, black outside the eyepiece circle (CGWSEL clip
+  outside the colour window), sky gradient on colour 0, the Net's first N stars as 8x8 OBJ (tiles 104/105).
+  DrawActors draws nothing while `st_sky` is set; a lightbeam is parked and comes back with `sky off`.
+- **boxtop on|off**: `text_top`; `TextRowY` gives the dialogue box row for every text path (choice boxes too).
+  Reset when a script ends.
+- **calm**: `enc_table` = 0 until the next map load (Mira's solo walk from the Rime seal).
+- `StageReset` (FieldEnterMap) clears beam, emotes, camera lock, tint, white and sky.
+
 ## Field engine (bank $81)
 - Maps are made of 16x16 metatiles (up to 512 per map), each with a lower layer (BG2), an upper layer (BG1),
-  and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16`). Maps are RLE-compressed.
+  and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16, MT_ICE 32`). An `MT_ICE` cell carries the player
+  on: PlayerControl's idle path calls `PlayerSlide` (field.asm), which starts another fast step in the facing direction
+  while the player stands on ice and the next cell is free, ignoring the pad (a fight or a trigger mid-slide resumes it). Maps are RLE-compressed.
   BG1 and BG2 maps are 64x32 tiles, streamed a column or row at a time as the camera moves (`StreamMap`).
 - Actors: 16 slots, actor 0 = player. 16x24 sprite frames (192 bytes) are DMA'd when the shown frame changes.
   Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
@@ -254,6 +304,29 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - The round loop picks commands (Fight, Arts, Item, Guard, Run), orders turns by agi + rand, and runs actions
   (bt_action.asm; the formulas are mirrored in tools/data/balance.py). Enemy AI uses weighted tables, with ai2 below half HP.
 - Victory: XP, gold, drops, level-ups and new arts are written back to the char records (`BtWriteBack`).
+  After the sparkle beat, `BtVicPanel` (battle.asm) shows a 9-row results window over the enemy side: a 28x7 VWF
+  canvas on tiles 0-195 (message/list canvas + the command box's tiles, both idle by then). Page 1: "Victory!",
+  EXP and gold counting up (A/B skips; `VpClearBox` clears just the number cells), the drop, one row per member
+  (Lv, EXP to the next level, Level up! / KO). `BtGainXp` no longer prints anything: it adds each level's gains
+  to `bt_vgain` (slot*10) and `BtLearnArts` notes new arts in `bt_varts` (slot*6, up to 3); then one page per
+  member who levelled (level, nonzero stat gains, New Art lines). In a Mode 7 battle `bt_mcur` = `$FFFD` makes
+  BtM7Tick use `M7ModePanel` (Mode 1 on lines 0-79).
+- **Battle effects** (battle/bt_fx.asm, bank `$FE`; data from tools/art/battle_fx.py into build/gfx/battle_fx.asm):
+  a bytecode effect player (`FxStart` A = script; `FxTick` in BtFrame, `FxDraw` in BtDrawSprites) with 24 OBJ
+  particles (templates `Tp_*`: origin, velocity, gravity, frames, life), colour-math tints with ramps, window
+  shapes on HDMA ch6, quake (BG1/BG2 VOFS), mosaic, per-line wave, palette cycling, flashes, enemy palette tints
+  and sinking. Every Art has its own script (`ArtFxTable` by art id, enemy arts too; `FxArtScript`), hits have
+  per-hero sparks (`HitFxTable`: `FX_HIT_ENEMY/BEAST`, `FX_CRIT`, `FX_ITEM`, boss intro/outro, victory). Effect
+  sprites are OBJ palette 4 and tiles 224-255 + 352-511 (+ 8x8 gaps 141-143, 157-159, 195-203, 206-207).
+- Deaths: an ordinary enemy whitens for 8 frames, then dissolves bottom-up over 24 frames by masking its BG1
+  lines with the ch6 windows (`b_fdur`/`b_fmode`, FxShredLines) under a puff of dust; its tiles are erased at the
+  end (the old row erase left a black strip). A boss (BF_BOSS, not Mode 7) is marked `FM_PEND` and its death
+  script runs after the action (`BtBossDeaths`): `EnemyDeathTable` picks sink, burn, shatter, ghost, blown or
+  generic per boss (battle_fx.py `BOSS_DEATH`). A dissolve waits while an Art's window shape is up (they share W1/W2).
+- Entry and intro: `BtTransition` calls `FxEntry`: an iris closing on the leader for normal fights, a torn
+  sideways shear + mosaic + white burn for bosses (ch5/ch6 per-line HOFS); the world map and dark maps keep the
+  old mosaic fade (carry set). Boss intro: letterbox bars + quake while the name shows (FX_BOSS_IN/OUT).
+  Critical hits: burst sprite, white flash, a 6-frame freeze and gold damage digits (`pop_pal` = OBJ palette 4).
 
 ## Menus (bank $83)
 Generic list engine (`m_*` vars, draw and move callbacks), party portraits (battle idle frames as OBJ),
@@ -267,7 +340,7 @@ Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy a
   L / Left goes back, R / Right forward (`MnNextMember` takes the pad bits; it starts from the member on screen).
 - Options (`menu_opts.asm`): from the main menu and the title. Message speed (`cfg_msg` frames a character in
   `TextShow`, 0 = the page at once), battle speed (`BtSpeedScale` halves or x1.5 every `BtWait`/`BtWaitOrButton`),
-  Stereo/Mono (driver cmd `$07`), window colour (`WinGradSetup` points HDMA 4-7 at the theme's tables, live).
+  Stereo/Mono (driver cmd `$07`), window colour (`WinGradSetup` points HDMA ch4 at the theme's table, live).
   `CfgLoad` runs at boot before `WinGradSetup`; `CfgApplySound` after `SpcBoot`.
 - Save over a used file asks "Overwrite File n?" (`MnConfirmOverwrite`). Shops list only joined members who can
   use a piece of gear, gold if it raises their stat total, grey if lower (`MnShopGain`). Items lists key items last.

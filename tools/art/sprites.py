@@ -71,6 +71,20 @@ PALETTES = [
     chars.palette('#a8a098', '#3a3640', '#2a6a8a', '#22222a', '#e8d070', boots='#141418', eyes='#e8c040'),
     # 25 Hask elders: grey muzzle, grizzled grey-brown fur, a heather-plum robe, bone beads
     chars.palette('#d8d0c4', '#8a8074', '#6a3a5a', '#4a3040', '#e8e0c8', boots='#2a2024', eyes='#d8a030'),
+    # 26 Proctor-General Ambry: grey hair, the crimson greatcoat of his battle picture, a black cap, gold
+    chars.palette('#e8b894', '#9a9aa2', '#8a2430', '#141418', '#e0b848', boots='#141418'),
+    # 27 the Hoarfrost (Ch6, the Rime lamp room): a keeper's coat and hood of frost, a cold blue glow for a face
+    chars.palette('#5ab0e8', '#d8e8f4', '#b4cce0', '#6a8aa8', '#9adcff', boots='#2a4058', eyes='#f0ffff',
+                  outline='#142030'),
+    # --- Chapter 8: the Deep Clock (docs/CH8_ENDING.md) ---
+    # 28 Orla, the first keeper, as the memories show her: pale gold, a coat of a cut nobody wears now
+    chars.palette('#f8e4c4', '#f0d488', '#e0cc94', '#8c7448', '#fff8e0', boots='#6c5438', eyes='#4c3c2c'),
+    # 29 Clockwrights: hooded brown robes; the memory keeps no faces (skin and eyes one shadow)
+    chars.palette('#4c3828', '#2c2018', '#5c4430', '#3a2a1e', '#c09048', boots='#1c140e', eyes='#4c3828'),
+    # 30 Hollow Keepers: an old long keeper's coat, empty; a thin grey light where the face was
+    chars.palette('#b4c0cc', '#3c4250', '#34405c', '#262c3c', '#8c98a8', boots='#181c24', eyes='#d8e0e8'),
+    # 31 Liss Tolle: Mira's auburn, the Rime Light's navy keeper's coat, a tin pin
+    chars.palette('#f4cca4', '#a8442c', '#28406c', '#3a3a44', '#c8ccd4', boots='#2a1c18'),
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -101,7 +115,7 @@ SHEETS = [
     ('novice', 18, dict(hair='hood', dress=True, body='child')),      # Novice Ama of the abbey
     ('scholar', 2, dict(hair='short', extras=('coat',))),
     ('proctor', 15, dict(hair='cap', extras=('coat',))),
-    ('ambry', 10, dict(hair='cap', body='broad', extras=('coat', 'epaulettes'))),   # Proctor-General Ambry
+    ('ambry', 26, dict(hair='cap', body='broad', extras=('coat', 'epaulettes'))),   # Proctor-General Ambry
     ('solenne', 16, dict(hair='bun', dress=True, body='stooped', extras=('shawl',))),
     ('marine', 20, dict(hair='cap', extras=('buttons',))),            # Admiralty marine (Ch5 field)
     ('hound', 21, dict(hair='short')),                                 # a fort watch hound (hound_frames)
@@ -111,7 +125,13 @@ SHEETS = [
     ('varrin_elder', 25, dict(hair='short', dress=True, body='stooped', head='wolf', extras=('cane',))),   # Hask elders (Ch6)
     ('varrin_silver', 23, dict(hair='short', head='wolf', extras=('shawl',))),        # silver: the netmender
     ('varrin_dark', 24, dict(hair='short', head='wolf', extras=('buttons',))),        # dark: the diver
+    ('hoarfrost', 27, dict(hair='hood', dress=True, extras=('coat',))),   # the thing in the keeper's chair (Ch6)
     ('varrin_elder2', 22, dict(hair='short', dress=True, body='stooped', head='wolf', extras=('shawl', 'cane'))),   # brown elder
+    # Chapter 8: the Deep Clock
+    ('orla', 28, dict(hair='long', extras=('coat',))),                 # the first keeper (Hall memories)
+    ('robed', 29, dict(hair='hood', dress=True)),                      # the Clockwrights (memory)
+    ('hollow', 30, dict(hair='hood', extras=('coat',))),               # a Hollow Keeper: an empty coat
+    ('liss', 31, dict(hair='long', extras=('coat', 'buttons'))),       # Liss Tolle (the Rime memory)
 ]
 
 FRAMES_PER_SHEET = 9
@@ -197,16 +217,27 @@ def hound_frames(spec):
                     c.rect(x, 19, 2, 4 - (1 if up_ else 0), FD)
                 c.ellipse(8, 17.5, 4.6, 3.4, F)
                 c.ellipse(9.5, 18.5, 2.6, 2.2, FD)                          # shade on the right
-                c.ellipse(8, 12.5, 4.0, 3.2, F)
-                for (x0, sx) in ((4, 1), (12, -1)):                         # ears
-                    c.line(x0, 8, x0 + sx, 11, FD); c.line(x0 + sx, 8, x0 + 2 * sx, 11, FD)
-                    c.set(x0, 9, FD); c.set(x0, 10, FD)
                 if d == 'down':
-                    c.ellipse(8, 14.6, 2.3, 1.5, S_)
-                    c.set(8, 14, B); c.set(7, 14, B)
-                    c.set(6, 12, E); c.set(10, 12, E)
-                    c.hline(5, 16, 7, C_); c.set(8, 17, A_)
-                    c.set(5, 11, FL); c.set(6, 10, FL)
+                    # a dog, not a cat (sprite review r1): a broad skull, ears
+                    # folded down at the sides, a long muzzle toward the camera
+                    c.ellipse(8, 11.5, 4.2, 3.0, F)
+                    for (x0, sx) in ((3, 1), (12, -1)):                     # drop ears
+                        c.line(x0 + sx, 9, x0, 13, FD); c.line(x0 + 2 * sx, 9, x0 + sx, 13, FD)
+                        c.set(x0, 14, FD)
+                    c.ellipse(8, 14.8, 1.9, 2.6, S_)                        # the muzzle
+                    c.set(7, 16, B); c.set(8, 16, B)                        # nose at its tip
+                    c.hline(6, 9, 5, FL)                                    # light on the skull
+                    c.set(8, 10, FL)
+                    c.set(5, 11, E); c.set(11, 11, E)
+                    c.set(5, 10, FL); c.set(11, 10, FL)                     # brows
+                    c.hline(4, 17, 2, C_); c.hline(11, 17, 2, C_); c.set(5, 18, A_)   # collar either side
+                else:
+                    c.ellipse(8, 12.5, 4.0, 3.2, F)
+                    for (x0, sx) in ((4, 1), (12, -1)):                     # ears
+                        c.line(x0, 8, x0 + sx, 11, FD); c.line(x0 + sx, 8, x0 + 2 * sx, 11, FD)
+                        c.set(x0, 9, FD); c.set(x0, 10, FD)
+                if d == 'down':
+                    pass
                 else:
                     c.line(8, 17, 9, 13 + (step % 2), FL)                     # the tail, wagging
                     c.set(9, 12 + (step % 2), FL)
@@ -272,7 +303,59 @@ def wren_frames(spec):
     return frames
 
 
-CUSTOM_FRAMES = {'teo': teo_frames, 'wren': wren_frames, 'corvane': corvane_frames, 'tamsin': tamsin_frames, 'marine': marine_frames,
+def vash_frames(spec):
+    """Commodore Vash: a full black beard read as a bandit's mask (sprite
+    review r1), so open it at the mouth: a moustache, skin and a 2 px mouth,
+    then the beard on the chin and jaw."""
+    frames = chars.body_frames(spec)
+    sk, S, h = chars.SLOT['s'], chars.SLOT['S'], chars.SLOT['h']
+    f = frames
+    for i in range(3):                                         # down frames
+        px = f[i].px
+        for x in range(5, 11):
+            if px[9][x] in (h, chars.SLOT['H']):
+                px[9][x] = sk
+        px[9][7] = S; px[9][8] = S
+    for i in range(6, 9):                                      # profile: a gap below the nose
+        px = f[i].px
+        for x in (3, 4):
+            if px[9][x] in (h, chars.SLOT['H']):
+                px[9][x] = sk
+    return frames
+
+
+def ambry_frames(spec):
+    """Proctor-General Ambry: the yellow cap read as a builder's hard hat, so
+    it becomes the tall black scholar's cap of his battle picture with a gold
+    band and no brim, and his coat turns crimson by palette 26."""
+    frames = chars.body_frames(spec)
+    a, A, p_, o = chars.SLOT['a'], chars.SLOT['A'], chars.SLOT['p'], chars.SLOT['o']
+    for i, f in enumerate(frames):
+        d = ('down', 'up', 'left')[i // 3]
+        px = f.px
+        for y in range(0, 4):
+            for x in range(16):
+                if px[y][x] == a:
+                    px[y][x] = p_
+        for x in range(16):                                     # brim -> gold band, no overhang
+            if px[4][x] == A:
+                px[4][x] = a
+        if d == 'down':
+            px[4][1] = 0; px[4][14] = 0; px[4][2] = o; px[4][13] = o
+        elif d == 'left':
+            px[4][0] = 0; px[4][1] = 0; px[4][2] = o
+        else:
+            pass
+        for x in range(5, 11):                                  # taller crown
+            if px[0][x] == o:
+                px[0][x] = p_
+        for x in range(4, 12):
+            if px[0][x] == 0:
+                pass
+    return frames
+
+
+CUSTOM_FRAMES = {'vash': vash_frames, 'ambry': ambry_frames, 'teo': teo_frames, 'wren': wren_frames, 'corvane': corvane_frames, 'tamsin': tamsin_frames, 'marine': marine_frames,
                  'hound': hound_frames}
 
 
@@ -517,6 +600,22 @@ def extra_sheets():
               crab(0, 'back'), crab(1, 'back'), crab(0, 'back'),
               crab(0, 'side'), crab(1, 'side'), crab(0, 'side')]
     sheets.append(('crab', 12, frames))
+
+    # the Deep Clock's pendulum bob riding its rod (palette 0 gold): a brass
+    # ball with a rod going up out of the frame; frames rock the shine
+    def bob(k):
+        c = Canvas(16, 24)
+        c.rect(7, 0, 2, 10, 14)                      # the rod
+        c.set(7, 0, 13)
+        c.ellipse(8, 15, 7, 7, 14)
+        c.ellipse(8, 15, 6, 6, 13)
+        c.ellipse(8 - (1 if k else 0), 13, 3, 3, 12)
+        c.set(5 + k, 11, 12)
+        c.hline(3, 20, 10, 14)
+        c.outline(1)
+        return c
+    b0, b1 = bob(0), bob(1)
+    sheets.append(('bob', 0, [b0, b1, b0, b0, b1, b0, b0, b1, b0]))
     return sheets
 
 

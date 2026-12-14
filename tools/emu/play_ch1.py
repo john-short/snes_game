@@ -263,10 +263,10 @@ go(3, 9); n.talk('up', 1, 50); n.finish(); snap('trapdoor')
 go(9, 10); shrine('up')
 warp_to(3, 8, 'gull_1')
 snap('gull 1')
-# level to 4 on floor 1, climbing back to the keepers' shrine when hurt
+# level to 5 on floor 1 (at 4, a RNG drift left Mira out of tonics on floor 3: dev cb1c880), climbing back to the keepers' shrine when hurt
 g1 = n.grid('gull_1')
 t0 = time.time()
-while lv() < 4 and time.time() - t0 < 1500:
+while lv() < 5 and time.time() - t0 < 1500:
     # RNG drifts with any timing change (audio included): heal whenever a careful
     # go() gave up after a costly fight, not only at the end of a full lap
     lap = go(15, 9, careful=True) and go(24, 12, careful=True) and go(15, 9, careful=True)
@@ -302,13 +302,19 @@ try:
         d.step('down')
     warp_to(21, 30, 'gull_3') or warp_to(22, 30, 'gull_3')
     snap('gull 3')
-    go(21, 4); shrine('right')
+    def top_heal():                        # the floor's top light; a fight on the way can eat the talk
+        for _ in range(4):                 # from below: the cave dressing put a boulder at (21, 4)
+            go(22, 5); shrine('up')
+            if not low(90):
+                return
+        print('  (gull 3 shrine did not heal)')
+    top_heal()
     while not go(21, 27, careful=True):    # hurt: heal at the nearer shrine (top, or the last light below)
-        up, down = n.path(21, 4), n.path(21, 27)
-        if up is not None and down is not None and len(down) < len(up):
-            go(21, 27)
+        up, down = n.path(22, 5), n.path(21, 27)
+        if up is not None and down is not None and len(down) < min(len(up), 8):
+            go(21, 27)                     # the den's light is only a few steps on
             break
-        go(21, 4); shrine('right')
+        top_heal()
     shrine('right')                        # the last light before the den
     go(19, 28)
     warp_to(19, 29, 'gull_boss') or warp_to(20, 29, 'gull_boss')

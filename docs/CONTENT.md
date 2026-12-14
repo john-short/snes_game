@@ -129,6 +129,7 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
 | Day 35-36 | The Mire and the Veil tides in; the Veilreach floats the Meridian off her mud bar. | | Interlude B: the *Tern*'s picket on the Rime Shelf edge (Wick Aldous, Hannah Rook), Corvane's letter (four stars in the Net), the night run south; Mira sleeps round the clock and half again. |
 | Day 37 | | | The Brindle morning: Hob up with a stick, the third verse. The Gristle sails north. |
 | Day 40-41 | Night 40: the Rime Light burns, the north ice cracks and the sea comes home from the north; the Seabed Gate opens under Brindle. | | Three nights over the ice to the Rime Light; Mira climbs the last two floors alone; the Hoarfrost; Liss's book; all five lights; home asleep. |
+| Day 42 | Night 41: the tide surges in to Brindle's harbour wall, then goes out further than ever: the Gate's basin under Brindle drains and the *Meridian* goes down the deep channel into it, grounding across the basin mouth. | Keeps Brindle's lamp, sitting down. | Ch7: the crack in Gull Cave's den, the drained deep, the Drowned Stair, the causeway, the sluice halls. |
 
 ## Fixed facts (story canon; Ch7-8 and the ending obey these)
 - Mira is seventeen. Liss Tolle kept the Rime Light twelve years and was lost there **eleven years ago**, when Mira was six.
@@ -143,6 +144,12 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   "Every keeper climbs the last stair on her own."
 - The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
   three and a flickering fourth after the Rime.
+- Ch8 canon seeded in Ch1-4 (keep these consistent): Edda named in the prologue and by Rhee (the Skerry); Old Ennis's
+  gran names Orla, the first keeper who went down to mind the works; Corin's "drowning hole" past Brindle's harbour
+  wall, leaded by the Admiralty "a hundred years back"; Gallow's old man: keepers once went down to sit up with the
+  Clock in a long winter; Archive orrery: a thumb-sized brass woman on the hub; the pulp ledger's first page: "The Rite
+  of the Long Night. Struck out as superstition, under the Lamp Act", a hundred and three years ago; Ilse: "the first
+  verse is his to give".
 - Names used once only: Pike is the Gale Rock private (the fort's sleeping sentry is Crake); the Ch1 chapel mourner is
   Widow Marl. Liss is only Mira's mother.
 
