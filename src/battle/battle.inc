@@ -114,6 +114,7 @@ POSE_KO = 6
 POSE_VICTORY = 7
 POSE_GUARD = 8
 POSE_WEAK = 9
+POSE_BREATH = 10                     ; idle, chest down (BtMemberPose alternates it with idle)
 PAL_HURT = 5                         ; sprite palette: party member flashing red
 PAL_FX = 6                           ; sprite palette for green digits / effects
 
@@ -309,6 +310,7 @@ em_s1:       .res 2
 em_s2:       .res 2
 em_sig:      .res 2      ; hash of last frame's bands and offsets (skip the rebuild when equal)
 em_ok:       .res 2      ; nonzero once a table was built this battle
+bt_upl_busy: .res 2      ; BtDrawMember: a party frame was queued this video frame
 bt_ram_end:
 .endv
 .assert bt_ram_end <= $1E00, "battle RAM overflows into stack"

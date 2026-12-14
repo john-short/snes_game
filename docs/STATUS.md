@@ -598,6 +598,29 @@ What changed and why: docs/ECONOMY.md.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
 
+## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
+- The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
+  selective outline) at about 40 px (3 heads) in 48x48 frames, 11 poses each (idle breath added; BtMemberPose
+  alternates it with idle every 32 frames, phase by slot). Each has its own silhouette: Mira's cutlass and
+  ponytail, Osk's wolf head, digitigrade legs, tail (lashes on strike/victory, tucks when hurt, ears flatten),
+  Pell's academy robe, spiky hair and sea-glass wand, Tamsin's cutaway jacket, epaulettes, white breeches, pistol.
+- Own battle palettes (`BATTLE_PAL`), tinted 20% toward each backdrop's key colour at build time (`BattlePartyTint`).
+- Party columns at x 186/224 (Osk's tail stays 10 px inside the screen in every pose) and rows about 21 px apart (feet 94, 116, 138, 158) so same-column figures don't touch.
+- Human enemies re-painted to at most 1.35x a hero (54 px); human bosses (Vash, the Proctor-General, Captain Orme)
+  to 60 px (`painted.HUMAN_HEIGHT`).
+- Menu fix: every big menu portrait showed Mira's frame in the other heroes' colours (`MnSetPortraitBig` dropped the
+  char id). The menu now shows a 32x32 bust of each painted hero until the portraits thread's faces replace it.
+- Ch7-8 humans (painted_ch7b/ch8) measured after the merge: all within the cap except the deck captain ('captain:marine', 64 px), now scaled to 60.
+- Rig rebuild (milestones/battle-party-r1/rig): the frames now come from the shared rig tool (tools/art/rig/,
+  PIPELINES.md "Rig tool"): one skeleton per hero with fixed bone lengths, 8x cel render, reduce, cleanup, stamps,
+  hand edits. Osk's head is the portraits' wolf armature. Fresh-eyes read: 6.6 vs 5.8 for the direct painter. Raised
+  hands and weapons moved off the faces (wind-up behind the head, cast at chest height, guard lower), weak pose bows
+  the head. Open: KO poses read as piles (no face), Osk's hurt head, Tamsin's pistol is small; no hand edits yet.
+- Field heroes from the rig (milestones/battle-party-r1/field): `field_rig.py` builds all 9 frames of the four;
+  a fresh-eyes compare shipped the rig only where it won (Osk up/left: snout and ears from the wolf armature; Pell
+  down/left: robe outline, strap, eyes clear). Mira and Tamsin stay on fieldcast letters (B scored 5 and 4 vs 7).
+  Open: Osk's rig profile is slimmer than his broad front; the rig's step frames move the feet too little.
+
 ## Field cast r1 (milestones/field-cast-r1, Dec 14)
 - Every field person redrawn by `tools/art/fieldcast.py` to the style guide: about 2.4 heads (10-row head, legs
   16-22), full ink outline, one light from the upper left via a lighting pass (shade on right rims and lower-right
@@ -617,7 +640,7 @@ What changed and why: docs/ECONOMY.md.
   are painted in `tools/art/painted_ch6b.py`, and so is the Rime frost trio (Ice Wisp and Rime Walker are rimed
   recolours of the Prism Wisp and Mirror Knight, the Rime Seal is new). Still sculpt and not reachable: seabed and
   clock groups, Admiral Corvane, the Warden (Ch7-8 builders).
-- P1-2: battle party in a 2-column checker (`PartyPosX` 192/230, feet 104-158 every 18 px); step-forward 14 px.
+- P1-2: battle party in a 2-column checker (`PartyPosX` 186/224, feet 104-158 every 18 px); step-forward 14 px.
 - P1-3: skirts and coats walk on 3 frames (`chars._hem_step`), all grown-ups bob 1 px (`chars.bob`).
 - P1-4: Teo has a diver's mask and his own build (not Pell's sheet), Wren a white veil (not Sallow's hood), Ada and
   Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.

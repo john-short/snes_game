@@ -237,6 +237,18 @@ def hound_frames(spec):
 CUSTOM_FRAMES = {'hound': hound_frames}
 
 
+def _rig_hero(name):
+    # field_rig.py: rig-built facings where they read better (Osk's back and profile, Pell's front and profile)
+    def run(spec):
+        import field_rig
+        return field_rig.shipped_frames(name, spec)
+    return run
+
+
+for _n in ('osk', 'pell'):
+    CUSTOM_FRAMES[_n] = _rig_hero(_n)
+
+
 NO_BOB = {'hound'}
 
 

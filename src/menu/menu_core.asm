@@ -237,11 +237,15 @@ MnSetPortrait:
  stz m_pt_pose,x
  rts
 
-; Show character A's 32x32 battle idle frame in slot X (slots 0-3 only) at (t0,t1).
+; Show character A's 32x32 bust (BattlePartyMenuChr) in slot X (slots 0-3 only)
+; at (t0,t1). m_pt_pose = $8000 | char id (it was $8000 alone, so every slot
+; showed Mira's frame in its own palette).
 MnSetPortraitBig:
  .ai16
+ pha
  jsr MnSetPortrait
- lda m_pt_pose,x
+ pla
+ and #$0003
  ora #$8000
  sta m_pt_pose,x
  rts
@@ -404,23 +408,19 @@ MnDrawBigPortrait:
  plx
  rts
 
-; Queue big portrait X: battle frame 0 of char (pose & 3), 4 rows of 4 tiles.
+; Queue big portrait X: the hero's 32x32 bust (pose & 3; battle_party.py
+; BattlePartyMenuChr, field palette), 4 rows of 4 tiles.
 MnUploadBigPortrait:
  .ai16
  phx
  lda m_pt_pose,x
  and #$0003
- tay
- lda #BattlePartyChr & $FFFF
--
- dey
- bmi +
+ xba
+ asl a                   ; *512
  clc
- adc #BP_CHAR_SIZE
- bra -
-+
+ adc #BattlePartyMenuChr & $FFFF
  sta t4
- lda #^BattlePartyChr
+ lda #^BattlePartyMenuChr
  sta t5
  lda 1,s
  and #$0006
