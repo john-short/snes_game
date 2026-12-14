@@ -37,7 +37,7 @@
 | `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`) |
-| `$EC` | battle backdrop overflow (backdrops.py `BANKS`, after `$EE`), taken from the unused tail of TS_BANKS Dec 14 |
+| `$EA` | battle backdrop overflow for the clock scenes (backdrops.py `BANKS`, after `$EE`), taken from the unused tail of TS_BANKS Dec 14 |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
 | `$FE` | battle effects code + data (bt_fx.asm, build/gfx/battle_fx.asm; `FX_BANK`) (scriptc SPILL_BANKS skips it) |
