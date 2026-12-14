@@ -14,6 +14,7 @@
 .include "maps/map_ids.inc"
 .include "data/data_ids.inc"
 .include "start.inc"
+.include "gfx/faces.inc"
 .dbank $80
 
 ; ---------------- bank $80: core engine ----------------
@@ -36,6 +37,7 @@
 .include "field/actor.asm"
 .include "field/field.asm"
 .include "field/script.asm"
+.include "field/face.asm"
 .include "field/anim.asm"
 .include "field/light.asm"
 .include "field/water.asm"
@@ -84,6 +86,7 @@ BattleObjPal:
 .include "gfx/tilesets.asm"
 .include "audio/audio_data.asm"
 .include "gfx/sprites.asm"
+.include "gfx/faces.asm"
 .include "gfx/battle_party.asm"
 LanternChr:
 .incbin "gfx/lantern.chr"

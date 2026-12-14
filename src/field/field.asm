@@ -343,6 +343,7 @@ FieldFrame:
  jsl CameraFollow
  jsl StreamMap
  jsl OamClear
+ jsl FaceDraw            ; dialogue portrait first in OAM (face.asm)
  jsl DrawActors
  jsl StormTick           ; rain sprites and lightning (storm.asm)
  jsl RiseTick            ; a rising flood (water.asm, script op rise)

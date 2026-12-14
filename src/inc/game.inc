@@ -102,6 +102,10 @@ slide_rs:      .res 2
 ; ---- dialogue decompression (field/script.asm TextGetc) ----
 text_dsp:      .res 2      ; bytes on text_dstk
 text_dstk:     .res TEXT_DSTK  ; pending right-hand symbols of the pair codes being expanded
+; ---- dialogue portraits (field/face.asm) ----
+face_cur:      .res 2      ; face id + 1 on show in the dialogue box (0 = none)
+face_tmw:      .res 2      ; tmw_shadow before the face (dark maps: OBJ is unmasked while it shows)
+face_psave:    .res 32     ; OBJ palette FACE_OBJPAL as it was before the face borrowed it
 script_ram_end:
 .endv
 ; script op `haul` (OpHaul) borrows the slide variables (the two never run together)

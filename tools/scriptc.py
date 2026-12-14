@@ -17,6 +17,7 @@ build. text_ops.json is measured from the uncompressed text.
 """
 
 import glob
+import json
 import os
 import re
 import shlex
@@ -45,7 +46,35 @@ LINE_PX = 206            # usable width in pixels
 LINES_PER_PAGE = 3
 SPEAKER = '\x0e'        # page starts with SPEAKER name SPEAKER_END: shown in gold above
 SPEAKER_END = '\x0f'
-_SPEAKER_RE = re.compile(r"^((?:[A-Z][A-Za-z']*)(?: [A-Z][A-Za-z']*)?): (.*)$", re.S)
+_SPEAKER_RE = re.compile(r"^((?:[A-Z][A-Za-z']*)(?: [A-Z][A-Za-z']*)?)(?:\[([a-z]+)\])?: (.*)$", re.S)
+# Dialogue portraits (tools/art/portraits.py -> build/gfx/faces.json, field/face.asm):
+# a speaker with a face gets byte FACE_BASE + id after SPEAKER ($FF = no face),
+# and the page's text wraps beside the 48 px face.
+FACE_BASE = 0x80
+FACE_NONE = 0xFF
+FACE_LINE_PX = LINE_PX - 48          # text starts at canvas x 52 instead of 4 (face.asm FACE_TEXT_X0)
+_FACES = None
+
+
+def _faces():
+    global _FACES
+    if _FACES is None:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'gfx', 'faces.json')
+        _FACES = json.load(open(p)) if os.path.exists(p) else {}
+    return _FACES
+
+
+def face_id(speaker, expr, where=''):
+    """Face byte for a speaker header ('neutral' when no expression is named)."""
+    f = _faces().get(speaker)
+    if not f:
+        if expr:
+            raise ScriptError(f'{where}: {speaker} has no portrait for [{expr}]')
+        return FACE_NONE
+    e = expr or 'neutral'
+    if e not in f:
+        raise ScriptError(f'{where}: {speaker} has no [{e}] portrait (has {", ".join(sorted(f))})')
+    return FACE_BASE + f[e]
 
 
 class ScriptError(Exception):
@@ -145,20 +174,28 @@ def wrap(text):
     '\\p' a new page. A page that starts with 'Name: ' gets the name as a
     speaker header (repeated on continuation pages). Long pages are split at
     sentence ends where possible."""
+    global LINE_PX
     f = _font()
     tw = f.text_width
     out_pages = []
-    for page in text.split('\\p'):
-        speaker = None
-        m = _SPEAKER_RE.match(page)
-        if m and len(m.group(1)) <= 14:
-            speaker, page = m.group(1), m.group(2)
-        boxes = _paginate(page, tw)
-        for i, box in enumerate(boxes):
-            if i and not boxes[i - 1].rstrip().endswith(_SENT_END) and tw(box) < LINE_PX * 0.3:
-                ORPHANS.append(box)
-            body = '\n'.join(_balanced(box, tw))
-            out_pages.append((SPEAKER + speaker + SPEAKER_END if speaker else '') + body)
+    full = LINE_PX
+    try:
+        for page in text.split('\\p'):
+            speaker = None
+            face = FACE_NONE
+            m = _SPEAKER_RE.match(page)
+            if m and len(m.group(1)) <= 14:
+                speaker, page = m.group(1), m.group(3)
+                face = face_id(speaker, m.group(2), repr(text[:40]))
+            LINE_PX = FACE_LINE_PX if face != FACE_NONE else full
+            boxes = _paginate(page, tw)
+            for i, box in enumerate(boxes):
+                if i and not boxes[i - 1].rstrip().endswith(_SENT_END) and tw(box) < LINE_PX * 0.3:
+                    ORPHANS.append(box)
+                body = '\n'.join(_balanced(box, tw))
+                out_pages.append((SPEAKER + chr(face) + speaker + SPEAKER_END if speaker else '') + body)
+    finally:
+        LINE_PX = full
     return '\x0c'.join(out_pages)
 
 
@@ -171,7 +208,13 @@ MAX_DEPTH = 12                               # pair nesting; TextGetc's stack ho
 def compress(strings):
     """Re-Pair: repeatedly replace the most frequent adjacent symbol pair with a
     new code. Returns (rules {code: (a, b)}, [encoded bytes per string, no 0])."""
-    seqs = [list(x.encode('latin-1')) for x in strings]
+    seqs = []
+    for x in strings:
+        q = list(x.encode('latin-1'))
+        for i in range(len(q) - 1):           # the face byte after SPEAKER: a token no pair may use
+            if q[i] == 0x0E:
+                q[i + 1] += 0x100
+        seqs.append(q)
     for q in seqs:
         for c in q:
             if c in CODES:
@@ -183,7 +226,7 @@ def compress(strings):
         for q in seqs:
             for i in range(len(q) - 1):
                 a, b = q[i], q[i + 1]
-                if a in RAW_ONLY or b in RAW_ONLY:
+                if a in RAW_ONLY or b in RAW_ONLY or a > 0xFF or b > 0xFF:
                     continue
                 cnt[(a, b)] = cnt.get((a, b), 0) + 1
         best = None
@@ -207,7 +250,7 @@ def compress(strings):
                     out.append(q[i])
                     i += 1
             seqs[k] = out
-    return rules, [bytes(q) for q in seqs]
+    return rules, [bytes(c & 0xFF for c in q) for q in seqs]
 
 
 def decompress(rules, data):
@@ -221,6 +264,11 @@ def decompress(rules, data):
                 break
             c = data[i]
             i += 1
+            if c == 0x0E and i < len(data):   # speaker: the face byte follows raw
+                out.append(c)
+                out.append(data[i])
+                i += 1
+                continue
         while c in rules:
             a, b = rules[c]
             stack.append(b)
@@ -252,7 +300,9 @@ class Compiler:
 
     def string(self, s):
         s = wrap(s)
-        for ch in s:
+        for k, ch in enumerate(s):
+            if k and s[k - 1] == '\x0e':
+                continue                      # the face byte
             if ch not in '\n\x0c\x0e\x0f' and not (32 <= ord(ch) < 127):
                 raise ScriptError(f'bad character {ch!r} in string')
         if s not in self.string_index:
