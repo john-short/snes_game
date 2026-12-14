@@ -195,6 +195,7 @@ def leave_veil(p):
 if __name__ == '__main__':
     from playkit import Play
     p = Play.from_state('build/ch6_end.state', 'build/ch6_end.rom', 'tools/emu/play_ch6.py')
+    p.auto_heal_pct = 40                                   # patch up from the menu after a hard fight
     d, n = p.d, p.n
     ok = True
     try:
