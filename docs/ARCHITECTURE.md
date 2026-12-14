@@ -30,7 +30,7 @@
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7-EF` | more tilesets (`TS_BANKS` continues here after `$DF`) |
+| `$E7-EF`, `$F8-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
 | `$F0-F7` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
 | `$FE-FF` | spare enemy-picture banks (`BANKS` in enemy_gfx.py, after `$A7`) |
 
