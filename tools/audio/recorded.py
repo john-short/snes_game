@@ -50,6 +50,11 @@ FIXED_F0 = {'timpani': 90.0, 'musicbox': 788.0}
 # fundamental alone (a glockenspiel's partials sit at 3.0x, 5.7x, 8.9x; the
 # harmonic fit read the music box 46 cents flat).
 FUNDAMENTAL_ONLY = {'musicbox', 'timpani'}
+# Cut a bar's high inharmonic partials (low-pass from lo x f0 to hi x f0 on the
+# recording): the music box's 5.69 x f0 partial (two octaves and a tritone, 30 c
+# sharp) was 9-10 dB louder than its fundamental, a shrill off-key ping over every
+# note (Ch6 audio review P2). Its 1.0 and 3.03 partials stay.
+TOP_PARTIAL = {'musicbox': (4.2, 5.2)}
 
 
 def read(name):
@@ -192,6 +197,42 @@ def played_cents(inst, kind):
     return 1200 * math.log2(f / f_exp) if f else 0.0
 
 
+def flatten_attack(x, f0, until=0.6, taper=0.07):
+    """Retune the start of a sustained recording to its steady pitch. Players scoop
+    into a note: the brass starts 90 cents flat and the cello 70 flat, the flute 25
+    sharp, for 50-150 ms, and the instrument plays the first ~0.13 s of the recording
+    before its loop, so every note started out of tune (Ch6 audio review). The pitch
+    is tracked in 20 ms frames; the samples are re-read at a varying speed (slower
+    where sharp) so the pitch holds, with the correction faded out by `until` s.
+    That span covers the loop too (it is cut from about 0.13-0.35 s): the player's
+    own vibrato caught in a loop jumped 20-30 cents at every seam (flute, cello),
+    so the loop holds one pitch and the songs' `V` supplies the vibrato."""
+    from pitch import harmonic_pitch
+    sr = synth.SR
+    fl, hop = int(0.02 * sr), int(0.0025 * sr)
+    ts, cs = [], []
+    for j in range(0, int((until + 0.05) * sr), hop):
+        g, _, _ = harmonic_pitch(x[j:j + fl], f0, width=150)
+        ts.append((j + fl / 2) / sr)
+        cs.append(1200 * math.log2(g / f0) if g else 0.0)
+    cs = np.array(cs)      # to f0 itself: the loop is cut as whole periods of f0, so a
+                           # loop that ran even 8 cents off it jumped phase at each seam
+    cs = np.array([np.median(cs[max(0, i - 2):i + 3]) for i in range(len(cs))])   # smooth
+    cs = np.clip(cs, -150, 150)
+    ts = np.array(ts)
+    w = np.clip((until - ts) / taper, 0, 1)
+    cs = cs * w
+    tau, out = 0.0, []
+    n = len(x)
+    while tau < n - 2:
+        i = int(tau)
+        fr = tau - i
+        out.append(x[i] * (1 - fr) + x[i + 1] * fr)
+        c = np.interp(tau / sr, ts, cs, right=0.0)
+        tau += 2 ** (-c / 1200)
+    return np.array(out)
+
+
 def build(name, row, report=None):
     """Build, then measure the pitch actually played and rebuild with the
     detected pitch corrected, until it is within half a cent. A sustained
@@ -202,15 +243,23 @@ def build(name, row, report=None):
     x = read(name)
     steady = (0.35, 1.2) if kind == 'sus' else (0.04, 0.35)
     f0 = FIXED_F0.get(name) or detect_f0(x, row[1], steady)
-    first = None
+    if kind == 'sus':
+        x = flatten_attack(x, f0)
+    if name in TOP_PARTIAL:
+        lo, hi = TOP_PARTIAL[name]
+        x = lowpass(x, synth.SR, lo * f0, hi * f0)
+    first = best = None
     for _ in range(5):
-        inst, period, info = build_at(name, row, x, f0)
-        c = played_cents(inst, kind)
+        got = build_at(name, row, x, f0)
+        c = played_cents(got[0], kind)
         if first is None:
             first = c
+        if best is None or abs(c) < abs(best[0]):
+            best = (c, got)           # an ensemble may not converge: keep the closest
         if abs(c) < 0.5:
             break
         f0 *= 2 ** (c / 1200)
+    c, (inst, period, info) = best
     if report is not None:
         report.append(info + f', tuned {first:+.1f} -> {c:+.1f} c'
                       + (f', loop flutter {flutter_db(inst, period):.1f} dB' if kind == 'sus' else ''))

@@ -347,3 +347,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   beq` branched on stale flags (fog maps with every lamp lit went dark). Re-load or `cmp #0` before branching.
 - Painted outdoor rooms (fort/tower kit): every cell on an organic edge or inside a noise zone is unique, so tiles
   run out fast (Hask went from ~830 to 1318 with curved boardwalks and inlays). Measure with build_tower per change.
+- SPC700: POP and MOV dp,A (and MOV dp,X/Y) set no flags. A `bpl`/`beq` after them tests whatever set the flags
+  before: reload (`mov a,dp`) or `cmp` first. This made every vibrato bend only downward, 30-50 cents.
+- A recorded note is pitch-checked on its held part, but the player scoops into it (brass 90 c flat for 100 ms):
+  the instrument plays only the first ~0.13 s before its loop, so that scoop is in every note. The loop is cut as
+  whole periods of f0, so the recording under it must sit on f0 exactly, not on its own average with vibrato:
+  otherwise the phase jumps at each seam (a 20-30 c blip every loop). recorded.flatten_attack does both.
+- Fixed-step note timing in a long emulator render drifts (the driver tempo isn't exactly the nominal bpm):
+  after ~15 instruments tuning.py was reading the release of one note and calling it drift. Find each onset.
+

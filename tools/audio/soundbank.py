@@ -76,6 +76,24 @@ def tuning_song(insts, outdir):
     return '#title Tuning\n#tempo 120\n#slot battle\n#ch 1\n' + '\n'.join(lines) + '\n'
 
 
+VIB_NOTES = ['o4 c', 'o5 c']
+VIB = (30, 7)          # V depth,rate as the leads use it
+
+
+def vibrato_song(insts, outdir):
+    """Every instrument holds C4 and C5 for a whole note with vibrato V30,7 (no
+    delay), a quarter rest between: tuning.py --vib checks the mean pitch and the
+    symmetry of the swing (the driver once bent only downward, 30-50 cents)."""
+    import json
+    lines = []
+    for ins in insts:
+        lines.append(f'@{ins.name} q8 v100 V{VIB[0]},{VIB[1]} ' + ' '.join(f'{n}1 r4' for n in VIB_NOTES))
+    json.dump({'tempo_bpm': 120, 'notes': VIB_NOTES, 'names': [i.name for i in insts],
+               'native': [i.native for i in insts], 'depth': VIB[0], 'rate': VIB[1]},
+              open(os.path.join(outdir, 'vibrato.json'), 'w'))
+    return '#title Vibrato\n#tempo 120\n#slot battle\n#ch 1\n' + '\n'.join(lines) + '\n'
+
+
 def build(root, outdir):
     os.makedirs(outdir, exist_ok=True)
     insts = synth.instruments()
@@ -136,18 +154,21 @@ def build(root, outdir):
     demo = sfx_demo_song(open(sfx_path).read(), names, outdir) if os.path.exists(sfx_path) else None
     audition = audition_song(insts, outdir)
     tuning = tuning_song(insts, outdir)
-    for path in paths + ([None] if demo else []) + ['__audition', '__tuning']:
+    vibrato = vibrato_song(insts, outdir)
+    for path in paths + ([None] if demo else []) + ['__audition', '__tuning', '__vibrato']:
         if path == '__audition':
             name, text = 'audition', audition
         elif path == '__tuning':
             name, text = 'tuning', tuning
+        elif path == '__vibrato':
+            name, text = 'vibrato', vibrato
         elif path is None:
             name, text = 'sfxdemo', demo
         else:
             name = os.path.splitext(os.path.basename(path))[0]
             text = open(path).read()
         binary, meta = mml.compile_song(text, names, None, name,
-                                         natives=None if name in ('audition', 'tuning') else [i.native for i in insts])
+                                         natives=None if name in ('audition', 'tuning', 'vibrato') else [i.native for i in insts])
         open(os.path.join(outdir, f'song_{name}.bin'), 'wb').write(binary)
         songs.append((name, len(binary), meta['slot']))
 
