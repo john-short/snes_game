@@ -73,6 +73,12 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
+   The Rime Light has its own layer too, tools/art/ts_tower_rime.py (`rime` dressing; json build/gfx/rime_rooms.json;
+   maps in tools/maps/ch6.py `rime()`/`shelf()`). A room may list `ice` cells: `lay_ice` lays the 64-px `ice_sheet`
+   over their plain-floor pixels; cells that come out as pure sheet share 16 metatiles (layout letters `A`-`P`,
+   `<room>_ice_<letter>`), edge cells stay `<room>_x_y`; every ice cell gets attribute `ICE` (sliding, unless the room
+   sets `slick=False`). `glass` cells (the mirror floor) are painted by `glass_cell` in the cloth palette: the runner
+   reflected under the ice.
    The Mire Light has its own layer, tools/art/ts_tower_mire.py (`mire` dressing; json build/gfx/mire_rooms.json;
    maps tools/maps/ch6_mire.py with its own `room_map()`): floor kind `bog` is the room's plain floor (open water
    costs no tiles), `land` shapes become `peat` zones and, with `boards`, the only walkable part (paint_mire

@@ -387,3 +387,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
 
+- **Sliding ice and the bot's nav.** The nav grid (tools/emu/nav.py) knows nothing of `MT_ICE`: `p.go()` across ice
+  ends somewhere else. Drive ice rooms with explicit taps and wait for the player to stand still (play_ch6_rime.py
+  `slide`/`settle`); a random fight mid-slide is fine, the slide resumes after it. Keep shrines and NPCs off the ice
+  (an NPC on the ice is a pillar the route did not plan for) and re-run the dead-end check when a pillar moves.
+- **Same-name cells in a painted room are separate metatiles.** `room_cells` names every painted cell by position, so
+  a floor sheet laid over 200 cells costs 200 metatiles (512 per map). Shared cells need their own names in the
+  layout rows (ts_tower_rime `lay_ice` letters `A`-`P`).
