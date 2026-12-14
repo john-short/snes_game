@@ -182,6 +182,17 @@ oam_x8:        .res 2
 narr_mode:     .res 1     ; 1 = text shown over black after a fadeout (BG3 only lit)
 .endv
 
+; player options (menu/menu_opts.asm): kept in SRAM at CFG_SRAM, not in the save files
+.virtual $0128
+cfg_msg:       .res 1     ; message speed: 0 instant, 1 fast (1 char a frame), 2 normal, 3 slow
+cfg_bspd:      .res 1     ; battle message pauses: 0 fast (half), 1 normal, 2 slow (x1.5)
+cfg_snd:       .res 1     ; 0 stereo, 1 mono (SPC driver cmd $07)
+cfg_win:       .res 1     ; window colour: tools/art/wingrad.py THEMES index
+cfg_end:
+.endv
+.assert cfg_end <= $0130, "options overrun the VWF pen vars"
+CFG_LEN = cfg_end - cfg_msg
+
 ; Mode 7 battle + yard searchlight (read by NMI/WaitFrame; $0150-$01FF, stack lives at $1FFF down)
 .virtual $0150
 m7_on:         .res 2     ; nonzero: Mode 7 battle (battle/bt_mode7.asm): NMI writes the matrix below, WaitFrame ticks it
@@ -287,8 +298,17 @@ light_mg:      .res 2     ; CloudBuild @put scratch: merged window word
 w_mast:        .res 2     ; nonzero: LANTERN_MAST (world.asm WorldSpeed)
 .endv
 .assert w_mast + 2 <= $0200, "w_mast overflows into OAM shadow"
-; enemy motion in battle (battle/bt_motion.asm): read by WaitFrame, so it lives outside battle RAM
+; battle FX (battle/bt_fx.asm), read by the NMI: HDMA ch6 window table and the window selects
 .virtual w_mast + 2
+fx_h6on:       .res 1     ; nonzero: a battle (not Mode 7) owns ch6 and the window registers
+fx_w12:        .res 1     ; W12SEL while fx_h6on (BG1 masked by W1/W2 for death dissolves)
+fx_wobj:       .res 1     ; WOBJSEL while fx_h6on (colour window W1/W2 for effect shapes)
+fx_pad:        .res 1
+fx_h6ptr:      .res 2     ; ch6 table address in bank $7E
+.endv
+.assert fx_h6ptr + 2 <= $0200, "fx vars overflow into OAM shadow"
+; enemy motion in battle (battle/bt_motion.asm): read by WaitFrame, so it lives outside battle RAM
+.virtual fx_h6ptr + 2
 em_on:         .res 2     ; nonzero: EmBuild rebuilds HDMA ch3 (BG1 scroll per line) in WaitFrame
 .endv
 .assert em_on + 2 <= $0200, "em_on overflows into OAM shadow"

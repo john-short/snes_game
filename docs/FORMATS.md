@@ -53,6 +53,11 @@ The generator named in each heading is the source of truth: change it and the 65
 
 ## Save files (src/menu/menu_save.asm)
 - SRAM `$70:0000`, 3 files x `$800` bytes. Each file is `"LNSA"`, checksum (word), ~checksum (word), then a copy of `save_start..save_end`.
+- Options at `$70:1800` (menu/menu_opts.asm `CFG_SRAM`; not in any file, so they hold for every file and the title):
+  `"LSCF"`, the `cfg_msg..cfg_end` bytes (ram.inc `$0128`: message speed 0-3, battle speed 0-2, sound 0 stereo /
+  1 mono, window colour = wingrad.py `THEMES` index), then (sum of those bytes) ^ `$A5`. A bad magic, checksum or
+  out-of-range value loads the defaults (fast text, normal battle, stereo, blue). Adding an option: append a byte
+  in ram.inc, a row in `OptLabels/OptChoices/OptCounts/OptHelp`, a range check in `CfgLoad`; old SRAM still loads.
 - The save block's layout is in ram.inc/game.inc (`flags` 128 bytes = 1024 flags, `gold` 4, `play_frames` 4, `party` 4,
   `inventory` 256 counts, `save_map/x/y/dir`, `chars` 4 x 64). **Any change to the save block breaks old saves.** Bump the magic if you change it.
 
@@ -84,6 +89,18 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
   changes never fall on lines `y % 4 == 0`, where the window-gradient channels transfer.
 - parallax: 4 drift speeds (signed, 1/16 px a frame), 224 depth bytes (signed: px of offset at full camera
   sway), 224 mode bytes (bits 0-1 drift class, 2-3 wobble amplitude 0-3 px, 4-7 wobble phase step per line).
+
+## Battle effect scripts (tools/art/battle_fx.py -> build/gfx/battle_fx.asm, src/battle/bt_fx.asm)
+- `FX['name'] = S(ops...)`: each op is an opcode byte then its arguments (`OPS` table in battle_fx.py: name -> (code, arg kinds
+  b/w/t/s)). Ops: `end`, `wait n`, `sfx`, `pose`, `tint add cgw r g b frames` / `untint frames` (CGADSUB, CGWSEL, COLDATA ramp),
+  `spawn template`, `rect template count stagger` (spread over the target's picture), `win shape p1 p2 p3` / `winoff`
+  (ch6 shapes: 1 column, 2 beam, 3 rays, 4 letterbox, 6 cone), `quake amp frames`, `mosaic size frames`, `wave amp frames`,
+  `hitflash`, `flash level frames`, `flashslot frames`, `cycle on`, `paltint r g b frames` (enemy palette lerp), `shred frames mode`
+  (0 random, 1 top down, 2 bottom up, 3 sinking), `sink px frames`, `erase`, `shake`.
+- Particle templates `T(...)`: OBJ tile, size (8/16/32), frames and rate, origin (target, caster, rect, screen...), x/y spread,
+  velocity, gravity, life, count, flags (`F_ONCE` play frames once over the life, `F_BLINK`, `F_SMALL`, `F_FLIPR`, `F_BACK`).
+- `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/generic).
+  New art without an entry falls back to the element's generic script; the build prints counts.
 
 ## Songs (tools/audio/mml.py)
 Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset

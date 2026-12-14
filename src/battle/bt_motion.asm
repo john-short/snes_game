@@ -3,19 +3,21 @@
 ; Enemies are one BG1 picture each, so they can't move as sprites; instead
 ; HDMA ch3 (free in a Mode 1 battle; Mode 7 battles use it for the turret)
 ; writes BG1HOFS and BG1VOFS on every line, from a table EmBuild rebuilds
-; each frame inside WaitFrame (double buffered in the field's fog tables,
-; which are idle in battle). Per enemy band of scanlines:
+; each frame inside WaitFrame (double buffered at EM_TBL, $7E9000/$9400).
+; Per enemy band of scanlines:
 ;   - breathing: the picture stretches up by 0-2 px from its feet and back,
 ;     on a 128-frame cycle (each slot's phase offset, so they don't pulse
 ;     together);
 ;   - hovering (b_fly pictures): the band bobs +-2 px;
 ;   - attack lunge: b_offx (BtAttackAnim moves an attacking enemy 10 px at
 ;     the party and back), HOFS = -b_offx;
-;   - hit shake: b_shk frames of +-2 px (BtDealDamage sets 12).
+;   - hit shake: b_shk frames of +-2 px (BtDealDamage sets 12);
+;   - battle FX waves/sinks: FX_WAVEH/FX_WAVEV signed bytes per line (bt_fx.asm
+;     FxWave) are added line by line while one runs.
 ; Bands share scanlines when enemies stand side by side: a line belongs to the
 ; first slot whose band covers it, so a neighbour on those lines moves too.
 ; ---------------------------------------------------------------------------
-EM_TBL = $7E3400                ; two $200-byte buffers (= the fog tables, field only)
+EM_TBL = $7E9000                ; two $400-byte buffers (battle FX owns $7E8000-$8FFF)
 
 ; Battle start (after BtM7Init): turn the channel on unless Mode 7 owns ch3.
 EmOn:
@@ -206,7 +208,7 @@ EmBuild:
  ; from the band edges and breathing thresholds (not line by line: that cost
  ; half a frame and made battles run at 30 fps)
  lda em_buf
- eor #$0200
+ eor #$0400
  sta em_buf
  tax
  stz em_y
@@ -317,6 +319,48 @@ EmBuild:
 @put:
  lda em_cnt
  sta em_s1               ; the run's end line
+ lda fx_wvn              ; a battle FX wave or sink (bt_fx.asm FxWave): one entry per line
+ ora fx_wva
+ ora fx_snkn
+ ora fx_snk
+ beq @runs
+ lda em_rh
+ sta em_h
+ lda em_rv
+ sta em_v
+@pl:
+ phx
+ lda em_y
+ tax
+ lda.l FX_WAVEH,x
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ clc
+ adc em_h
+ sta em_rh
+ lda.l FX_WAVEV,x
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ clc
+ adc em_v
+ sta em_rv
+ plx
+ lda #1
+ sta em_cnt
+ jsr EmEmit
+ inc em_y
+ lda em_y
+ cmp em_s1
+ bcc @pl
+ jmp @seg
+@runs:
+ lda em_s1
  sec
  sbc em_y
 @chunk:                         ; HDMA counts stop at 127 lines
