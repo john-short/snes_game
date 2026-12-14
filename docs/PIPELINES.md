@@ -36,7 +36,7 @@ hand. `tools/art/wolfhead.py` is a landmark armature measured from a real grey w
 head length, short wide-set ears, oblique eyes at the stop, a neck as wide as the cheeks). `osk_construct.py OUTDIR`
 turns it to candidate views (yaw/pitch/roll), paints flat planes between the landmarks at 8x, and writes a
 construction sheet, the hi-res painting and a 48x48 reduction as a character map. The shipped face is the
-hand-edited map in `osk_portrait.py` (candidate G, yaw 33); run that file to rewrite `assets/portraits/osk.png`.
+hand-edited map in `osk_portrait.py` (candidate H, yaw 33); run that file to rewrite `assets/portraits/osk.png`.
 Judge candidates with blind readers given only the image (no intent, no earlier feedback), at 5x and at game size;
 ask for species, facing, build and anything odd. Ramp steps closer than about 40 in luma merge at 1x, so keep the
 cheek a step darker than the muzzle or the face's direction gets lost.

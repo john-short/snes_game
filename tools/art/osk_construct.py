@@ -34,26 +34,27 @@ def hexrgb(h):
 
 
 class View:
-    def __init__(self, yaw, pitch, roll=0.0, scale=1.55, top=2.5, cx=21.0):
-        self.yaw, self.pitch, self.roll, self.s = yaw, pitch, roll, scale
+    def __init__(self, yaw, pitch, roll=0.0, scale=1.55, top=2.5, cx=21.0, sx=1.0):
+        """sx: extra horizontal scale (a broader head without a taller one)."""
+        self.yaw, self.pitch, self.roll, self.s, self.sx = yaw, pitch, roll, scale, sx
         L = WH.landmarks()
         raw = {k: WH.turn(p, yaw, pitch, roll) for k, p in L.items()}
         xs = [raw[k][0] for k in ('ear_tip_n', 'ruff_n', 'nose_tip')]
-        ox = cx - scale * (min(xs) + max(xs)) / 2
+        ox = cx - scale * sx * (min(xs) + max(xs)) / 2
         oy = top - scale * min(raw['ear_tip_n'][1], raw['ear_tip_f'][1])
         self.o = (ox, oy)
-        self.P = {k: (ox + scale * x, oy + scale * y) for k, (x, y, z) in raw.items()}
+        self.P = {k: (ox + scale * sx * x, oy + scale * y) for k, (x, y, z) in raw.items()}
         self.Z = {k: z for k, (x, y, z) in raw.items()}
 
     def pt(self, p3):
         x, y, z = WH.turn(p3, self.yaw, self.pitch, self.roll)
-        return (self.o[0] + self.s * x, self.o[1] + self.s * y)
+        return (self.o[0] + self.s * self.sx * x, self.o[1] + self.s * y)
 
     def pts(self, names):
         return [self.P[n] if isinstance(n, str) else self.pt(n) for n in names]
 
     def ell(self, c, r):
-        return [(self.o[0] + self.s * x, self.o[1] + self.s * y)
+        return [(self.o[0] + self.s * self.sx * x, self.o[1] + self.s * y)
                 for x, y in WH.ellipsoid_hull(c, r, self.yaw, self.pitch, self.roll)]
 
 
@@ -318,6 +319,8 @@ def construction(v, path, scale=10):
 
 
 CANDIDATES = {
+    'H': (dict(yaw=33, pitch=13, roll=6, scale=1.58, sx=1.1, cx=22.0, top=1.5),
+          dict(silver_bridge=False, neck=(15.5, 32), ruff=0.8, shoulder=36.5)),
     'G': (dict(yaw=33, pitch=13, roll=6, scale=1.44, cx=22.0, top=3.0), dict(silver_bridge=False, neck=(16.5, 31), ruff=0.8)),
     'F': (dict(yaw=44, pitch=8, roll=5, scale=1.44, cx=21.5), dict(silver_bridge=False, neck=(16, 30.5), ruff=0.9)),
     'D': (dict(yaw=36, pitch=12, roll=6, scale=1.44, cx=22.0), dict(silver_bridge=False, neck=(16.5, 30.5), ruff=0.9)),

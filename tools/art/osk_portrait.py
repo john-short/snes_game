@@ -5,8 +5,9 @@ How it was made (docs/PIPELINES.md, "Portraits"): wolfhead.py holds a wolf
 head armature measured from a real grey wolf (muzzle a little under half the
 head length, ears short and wide-set, eyes oblique at the stop, a neck about as
 wide as the cheeks). osk_construct.py turns it to a three-quarter view (yaw 33,
-pitch 13, roll 6), paints flat planes between the landmarks at 8x and reduces
-them to 48x48 (candidate 'G'). The map below is that reduction cleaned by hand:
+pitch 13, roll 6, head scale 1.58 and 1.1x wider: a smaller head read as too
+narrow for the shoulders), paints flat planes between the landmarks at 8x and
+reduces them to 48x48 (candidate 'H'). The map below is that reduction cleaned by hand:
 ear shapes and the notch in the near ear, the eyes, nose and mouth line, the
 cheek ruff tufts (kept a step darker than the muzzle so the silver muzzle is the
 brightest mass and the facing reads at 1x), the jaw's shadow on the neck and the
@@ -29,51 +30,51 @@ PALETTE = ['#181018', '#203058',
 MAP = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 kk............................................kk
-k..............................................k
-k...............a..............................k
-k...............ak...............b.............k
-k...............ack.............ck.............k
-k...............aak............cbk.............k
-k..............aPack..........cabk.............k
-k...............aPak..........cPbk.............k
-k..............aPPPbk........caPbk.............k
-k..............aPPPacccb....bcaabk.............k
-k.............abPPPPddeddcbacbbbbk.............k
-k.............aPPPPPcddeeccacbbbk..............k
-k............acPPcddeeeeedcccbbbk..............k
-k............accddddeeeeeddcccbbk..............k
-k...........acdccdcddeeeeeddcccck..............k
-k...........acccddccdddddddddcckk..............k
-k...........accddccccdddddddccck...............k
-k...........acdddccccccdddddccck...............k
-k...........kcddcccccbbccdddbbck...............k
-k............dddcccckkkkcccdkkkk...............k
-k............addccccYYkkkeddYYkk...............k
-k............addcccccYYckeddcYck...............k
-k...........addeddcccccdwweddcbk...............k
-k............addedddccdwwwweddcbk..............k
-k...........adddedddddwwwwwwweddkk.............k
-k...........adddddddeewwwwwwwwekckk............k
-k...........adddddddeewwwwwwwwwkkkk............k
-k............addddddeewwwwwwwwwwkk.............k
-k...........kkddccccddwwwwwwwwwwk..............k
-k.............abbbbbbbwwkkkkkkkk...............k
-k.............aacdeebbkkccccccck...............k
-k............krqcdeeddccbbbbbbk................k
-k...........krqqoceedddddddccbbopk.............k
-k...........orqqoceedddddddddbboppk............k
-k........oorrrrqbceeddddeedddbbboqqook.........k
-k....oorrrrrrrqqpbedeeeeeedddbbbpqqqqqok.......k
-k..orrrrropqqqqqqpddeeeeeedddbboppppqqqqook....k
-korrrrrqqpoqqqqqqqbdewwwwdddcboppppppppqqqqook.k
-krrrqqqqqqopqqqqqqqbdwwweddkkbopppppppppppqqqqok
-krrqqqqqqqooqqqqqqqodewweddk.opppppppppppppppqqk
-kqqqqqqqqqprrqqqqqqpcewwddkkoppopppppppppppppppk
-kqqqqppppqrHprqqqqqpcdweddk.oppooppppppppppppppk
-kqpppppppqrporqqqqqqbdwdddcoppoooppppppppppppppk
-kppppppppqqrrqqqqqqqodedddapppoooppppppppppppppk
-kpppppppppqqpoqqqqqqpcdddcoppooooopppppppppppppk
-kkppppppppqqpopqqqqqqbdddopppoooooppppppppppppkk
+k..............bk..............................k
+k..............ak..................k...........k
+k.............abck................ak...........k
+k.............aaadk...............ak...........k
+k.............aPPbk..............abk...........k
+k..............aPack............aPbk...........k
+k............abPPPadk..........aaPkk...........k
+k............abPPPPadccb......acbbk............k
+k............aPPPPPacddddccbaacbbbk............k
+k............aPPPPPPbdddddcaacbbbbk............k
+k...........abPPPPcdeeeeeedcccbbbbk............k
+k..........acabcdddeeeeeeeddcccbbbk............k
+k..........addddcdddeeeeeedddcccbck............k
+k.........acccccdccddeeeeeddddcccck............k
+k.........acccddccccddddddddddccckk............k
+k.........acccddcccccdddddddddccck.............k
+k.........accdddcccccccdddddddccck.............k
+k.........acdddccccccbbcccddddccck.............k
+k..........adddccccckkkkccccdccckk.............k
+k..........adddcccccYYkkcddddcckkk.............k
+k..........addcccccccYYckweddccYYk.............k
+k........addddedccccccccdeeeedddcc.............k
+k........adddddeddcccccdwweeeddccbk............k
+k.........dddddeddddccwwwwwweeddcbk............k
+k........addddedddddeewwwwwwwweddk.............k
+k.......adddddddddddeewwwwwwwwedkkk............k
+k........addddddddddeewwwwwwwwwwkckkk..........k
+k.........adddddddddeewwwwwwwwwwwkkkkk.........k
+k.........akkddcccccddwwwwwwwwwwwwkk...........k
+k............adcccbbbbbwwwwwwwwwwkk............k
+k............accdeecbbwwwkkkkkkkkkk............k
+k............accdeedbbbckcccccccck.............k
+k............accceeddddddbbbbbbbk..............k
+k...........oqbcceedddddddddddbbbbok...........k
+k.......oorrrrqbceeddddddeedddbbboqqok.........k
+k....oorrrrrrrqpbedeeeeeeeedddbbbpqqqqok.......k
+k..orrrrropqqqqqpddewwwwwwddddbbopppqqqqook....k
+korrrrrqqpoqqqqqqbddwwwwwedddcbopppppppqqqqook.k
+krrrqqqqqqopqqqqqqbdewwwwdddkkboppppppppppqqqqok
+krrqqqqqqqpoqqqqqqpddwwweddkk.oppppppppppppppqqk
+kqqqqqqqqqqrrqqqqqqbdewwdddk.oppoppppppppppppppk
+kqqqqppppqrHprqqqqqoddwedddboppooppppppppppppppk
+kqpppppppqrporqqqqqpcdedddcoppoooppppppppppppppk
+kpppppppppqrrqqqqqqqodddddapppoooppppppppppppppk
+kkppppppppqqpoqqqqqqpcdddbpppoooooppppppppppppkk
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 """
 
