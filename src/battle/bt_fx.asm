@@ -1952,11 +1952,11 @@ FxWave:
  xba
  and #$00FF
 +++
- sta s_n
+ sta fx_s+16
  bra @build
 @off:
  stz fx_wva
- stz s_n
+ stz fx_s+16
 @build:
  inc fx_wvp
  inc fx_wvp
@@ -1989,7 +1989,7 @@ FxWave:
 +
  sta $4202
  A8
- lda s_n
+ lda fx_s+16
  sta $4203
  A16
  nop

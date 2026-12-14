@@ -410,8 +410,8 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Victory results panel (r1b): EXP/gold count-up, drop, party rows with level and EXP to next, a page per level-up
   with stat gains and new Arts (replaces the message-bar sequence).
 - Open: Mode 7 Argus keeps its
-  own effects plus particles (no ch6 shapes there); party
-  motion (bt_motion, sprites thread) can add `fx_wave` per line later.
+  own effects plus particles (no ch6 shapes there). Waves (Riptide, Maelstrom, ghost/blown deaths) and the
+  boss sink now reach BG1 per line through bt_motion's EmBuild.
 
 ## UI review r1 fixes (milestones/ui-r1, fixes and shots in milestones/ui-fix-r1, Dec 14)
 - P1-1 title: New Game / Continue / Options and the credits are VWF canvases; the credits are two light-grey lines
