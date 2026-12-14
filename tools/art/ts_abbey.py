@@ -250,7 +250,8 @@ def rubble_fan(cw, ch, apex, seed):
         else:
             t, across, half = (w - 1 - x) / w, y - h / 2, h / 2
         spread = half * (0.35 + 0.65 * min(1.0, t * 1.6))
-        if abs(across) > spread * (0.8 + 0.4 * nz[y][x]) or t > 0.78 + 0.22 * nz[y][x]:
+        a2 = (across / half) ** 2                          # the toe rounds off toward the sides
+        if abs(across) > spread * (0.8 + 0.4 * nz[y][x]) or t + 0.35 * a2 > 0.8 + 0.2 * nz[y][x]:
             return None
         return t
     inside = [[depth(x, y) for x in range(w)] for y in range(h)]
@@ -263,18 +264,40 @@ def rubble_fan(cw, ch, apex, seed):
         rad = max(1.2, (1.0 - t) * 5.5 * r.uniform(0.6, 1.2))
         if all((x - bx) ** 2 + (y - by) ** 2 > (rad + br) ** 2 * 0.55 for bx, by, br in blocks):
             blocks.append((x, y, rad))
-    # the mound (art-r8): a lit bed of broken stone under the blocks, lightest at the
-    # crest by the breach, darker toward the toe; a cast shadow only on the floor
-    # beyond its edge, so nothing on the heap reads as a hole
+    # the mound (art-r9): a height field (distance to the heap's edge, higher toward
+    # the breach) lit from the upper left: the crest and the upper-left faces are
+    # brightest, the front edge mid, so it reads as a pile, not a dish
+    dist = [[0 if inside[y][x] is not None else -1 for x in range(w)] for y in range(h)]
+    frontier = [(x, y) for y in range(h) for x in range(w) if inside[y][x] is not None and
+                any(not (0 <= x + dx < w and 0 <= y + dy < h) or inside[y + dy][x + dx] is None
+                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+    for (x, y) in frontier:
+        dist[y][x] = 1
+    d = 1
+    while frontier:
+        nxt = []
+        for (x, y) in frontier:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                xx, yy = x + dx, y + dy
+                if 0 <= xx < w and 0 <= yy < h and dist[yy][xx] == 0:
+                    dist[yy][xx] = d + 1
+                    nxt.append((xx, yy))
+        frontier, d = nxt, d + 1
+    H = [[(min(1.0, dist[y][x] / 9.0) ** 0.6) * (0.55 + 0.45 * (1.0 - inside[y][x])) if dist[y][x] > 0 else 0.0
+          for x in range(w)] for y in range(h)]
+
+    def shade(x, y):
+        hh = H[y][x]
+        up = H[y - 1][x - 1] if x > 0 and y > 0 else 0.0
+        return hh + 6.0 * (hh - up)                      # facing the light (upper left) is brighter
     for y in range(h):
         for x in range(w):
-            t = inside[y][x]
-            if t is None:
+            if inside[y][x] is None:
                 continue
-            k = 1 + int(1.7 * (1.0 - t) + 0.8 * nz[y][x])
-            if r.random() < 0.10:
+            k = 1 + int(2.2 * shade(x, y) + 0.5 * nz[y][x])
+            if r.random() < 0.08:
                 k -= 1
-            c.set(x, y, LIME[max(0, min(3, k))])
+            c.set(x, y, LIME[max(0, min(4, k))])
     lifted = []
     for (x, y, rad) in blocks:
         if rad < 1.8:
@@ -284,8 +307,7 @@ def rubble_fan(cw, ch, apex, seed):
         lifted.append((x, max(rad + 1, y - lift), rad))
     blocks = sorted(lifted, key=lambda b: b[1])           # back to front
     for (x, y, rad) in blocks:
-        t0 = inside[int(y)][int(x)]
-        ht = 1.0 - t0 if t0 is not None else 0.6           # height on the heap (1 = at the breach)
+        ht = H[min(h - 1, int(y))][min(w - 1, int(x))]       # height on the heap
         if rad > 2.6 and r.random() < 0.75:               # a squared ashlar block, tilted
             a = r.uniform(-0.6, 0.6)
             ca, sa = math.cos(a), math.sin(a)
@@ -296,15 +318,20 @@ def rubble_fan(cw, ch, apex, seed):
                         k = 4 if v < -rad * 0.4 else 2 if v > rad * 0.4 else 3
                         if abs(u) > rad - 1 or abs(v) > rad * 0.7 - 1:
                             k = 0
-                        elif ht > 0.55 and k < 4:            # high on the heap: catches the light
+                        elif ht > 0.5 and k < 4:             # high on the heap: catches the light
                             k += 1
                         c.set(xx, yy, LIME[k])
         else:
             K.lit_ellipse(c, x, y, rad, rad * 0.75, LIME[2:] if ht > 0.55 else LIME[1:], outline=S_OUT)
     c.outline(S_OUT)                                      # a ragged dark rim round the heap
-    for y in range(h):                                    # then its shadow on the floor, down-right
+    src = [row[:] for row in c.px]
+    for y in range(h):                                    # then a dithered shadow on the floor, down-right
         for x in range(w):
-            if c.get(x, y) == 0 and 0 <= x - 2 < w and 0 <= y - 2 < h and c.get(x - 2, y - 2) not in (0, MASS[0]):
+            if src[y][x] != 0:
+                continue
+            near = any(0 <= x - o < w and 0 <= y - o < h and src[y - o][x - o] not in (0, MASS[0]) for o in (1, 2))
+            far = 0 <= x - 3 < w and 0 <= y - 3 < h and src[y - 3][x - 3] not in (0, MASS[0])
+            if near or (far and (x + y) % 2 == 0):
                 c.set(x, y, MASS[0])
     attrs = []
     for cy in range(ch):
@@ -408,7 +435,7 @@ def drift_form(cv, mask, seed):
     return cv
 
 
-def flag128_tex(seed, cols=None, grout=None, H=96):
+def flag128_tex(seed, cols=None, grout=None, H=96, alt=False):
     """The paving as one 128x64 block that tiles seamlessly: rows of 32-px
     squares with a random offset per row, each square split into one to four
     flagstones (squares and oblongs of mixed size), joints that wander a
@@ -422,53 +449,95 @@ def flag128_tex(seed, cols=None, grout=None, H=96):
     # random ashlar on a 4-px torus grid: greedy fill with stones of mixed size, so
     # joints stagger and no horizontal joint runs far (art-r6: no 32-px courses)
     GW, GH = W // 4, H // 4
-    occ = [[False] * GW for _ in range(GH)]
-    stones = []
-    for gy in range(GH):
-        for gx in range(GW):
-            if occ[gy][gx]:
-                continue
-            w = r.choice((3, 4, 4, 5, 5, 6, 7, 8))
-            h = r.choice((3, 3, 4, 4, 5, 6))
-            if r.random() < 0.5:
-                w, h = max(3, h), max(3, min(7, w))
-            ww = 0
-            while ww < w and not occ[gy][(gx + ww) % GW]:
-                ww += 1
-            hh = 0
-            while hh < h and all(not occ[(gy + hh) % GH][(gx + i) % GW] for i in range(ww)):
-                hh += 1
-            for yy in range(hh):
-                for xx in range(ww):
-                    occ[(gy + yy) % GH][(gx + xx) % GW] = True
-            stones.append((gx * 4, gy * 4, ww * 4, hh * 4))
+
+    def fill(occ, r, stones):
+        for gy in range(GH):
+            for gx in range(GW):
+                if occ[gy][gx]:
+                    continue
+                w = r.choice((3, 4, 4, 5, 5, 6, 7, 8))
+                h = r.choice((3, 3, 4, 4, 5, 6))
+                if r.random() < 0.5:
+                    w, h = max(3, h), max(3, min(7, w))
+                ww = 0
+                while ww < w and not occ[gy][(gx + ww) % GW]:
+                    ww += 1
+                hh = 0
+                while hh < h and all(not occ[(gy + hh) % GH][(gx + i) % GW] for i in range(ww)):
+                    hh += 1
+                for yy in range(hh):
+                    for xx in range(ww):
+                        occ[(gy + yy) % GH][(gx + xx) % GW] = True
+                stones.append((gx * 4, gy * 4, ww * 4, hh * 4))
+        return stones
+    stones = fill([[False] * GW for _ in range(GH)], r, [])
+
+    def on_border(st):                                    # covers a grid cell on the block's edge
+        x, y, rw, rh = st
+        xs = [(x // 4 + i) % GW for i in range(rw // 4)]
+        ys = [(y // 4 + i) % GH for i in range(rh // 4)]
+        return 0 in xs or GW - 1 in xs or 0 in ys or GH - 1 in ys
     wob = value_noise(W, H, 6, seed + 5)
     mott = value_noise(W, H, 9, seed + 3)
-    for (x, y, rw, rh) in stones:
-        tone = r.choice((1, 2, 2, 2, 3, 3))
-        worn = r.random() < 0.3
+
+    def hsh(xx, yy, k):                                   # per-pixel hash in [0, 1): same in every fill
+        v = (xx * 73856093) ^ (yy * 19349663) ^ (k * 83492791)
+        return ((v * 2654435761) & 0xFFFFFF) / 0x1000000
+
+    def paint(cv, i, st, rs, mk=1, win=None):  # noqa: win unused now
+        x, y, rw, rh = st
+        tone = rs.choice((1, 2, 2, 2, 3, 3))
+        worn = rs.random() < 0.3
         for yy in range(y, y + rh):
             for xx in range(x, x + rw):
                 k = tone + (1 if yy == y + 1 and x + 1 < xx < x + rw - 1 and tone < 3 else 0) \
                     - (1 if yy == y + rh - 1 else 0)
-                if worn and r.random() < 0.15:
+                if worn and rs.random() < 0.15:
                     k -= 1
+                if win is not None and (xx // 32, yy // 32) not in win:
+                    continue                               # alternate fill: only inside its windows
                 m = mott[yy % H][xx % W]
-                if r.random() < 0.22:                      # fine mottling, no lattice
+                if hsh(xx, yy, mk) < 0.22:                 # fine mottling, no lattice
                     k += 1 if m > 0.6 else -1 if m < 0.4 else 0
-                c.set(xx % W, yy % H, F[max(0, min(3, k))])
-        if r.random() < 0.18:                             # a crack
-            xx, yy = r.uniform(x + 2, x + rw - 2), y + 1
+                cv.set(xx % W, yy % H, F[max(0, min(3, k))])
+        if rs.random() < 0.22 and win is None:            # a crack, inside this one flag
+            xx, yy = rs.uniform(x + 2, x + rw - 2), y + 1
             while yy < y + rh - 1:
-                c.set(int(xx) % W, yy % H, G); xx += r.uniform(-1.2, 1.2); yy += 1
-    for (x, y, rw, rh) in stones:                         # joints, wandering a pixel
-        for xx in range(x, x + rw):
-            j = int(wob[y % H][xx % W] * 2.2) - 1
-            c.set(xx % W, (y + max(0, j)) % H, F[0] if r.random() < 0.85 else G)
-        for yy in range(y, y + rh):
-            j = int(wob[yy % H][x % W] * 2.2) - 1
-            c.set((x + max(0, j)) % W, yy % H, F[0])
-    return c
+                cv.set(int(xx) % W, yy % H, G); xx += rs.uniform(-1.2, 1.2); yy += 1
+
+    def joints(cv):                                       # joints, wandering a pixel
+        for (x, y, rw, rh) in stones:
+            for xx in range(x, x + rw):
+                j = int(wob[y % H][xx % W] * 2.2) - 1
+                cv.set(xx % W, (y + max(0, j)) % H, F[0] if hsh(xx, y, 2) < 0.85 else G)
+            for yy in range(y, y + rh):
+                j = int(wob[yy % H][x % W] * 2.2) - 1
+                cv.set((x + max(0, j)) % W, yy % H, F[0])
+    for i, st in enumerate(stones):
+        paint(c, i, st, random.Random(seed * 1000 + i))
+    joints(c)
+    if not alt:
+        return c
+    # an alternate block (art-r9): the stones that touch the block's edge stay,
+    # the interior is laid afresh, so the two fills join seamlessly in any mix
+    border = [st for st in stones if on_border(st)]
+    occ = [[False] * GW for _ in range(GH)]
+    for (x, y, rw, rh) in border:
+        for yy in range(rh // 4):
+            for xx in range(rw // 4):
+                occ[(y // 4 + yy) % GH][(x // 4 + xx) % GW] = True
+    inner = fill(occ, random.Random(seed * 7919), [])
+    c2 = Canvas(W, H, F[2])
+    for i, st in enumerate(stones):
+        if on_border(st):
+            paint(c2, i, st, random.Random(seed * 1000 + i))
+    for i, st in enumerate(inner):
+        paint(c2, i, st, random.Random(seed * 3571 + i))
+    saved = stones[:]
+    stones[:] = border + inner
+    joints(c2)
+    stones[:] = saved
+    return c, c2
 
 
 def ashlar(cv, x0, y0, w, h, seed, cols=LIME, out=S_OUT):
@@ -595,7 +664,7 @@ def plaque_face(seed):
 # rooms inside ('abbey_in') get their own set, each dropping the other's props
 OUT_ONLY = {'ashlar', 'col_down', 'fall_s', 'ashlar_arc', 'brazier', 'column', 'driftwood', 'eave', 'fire', 'garden_bed', 'net', 'rack',
             'roof', 'roof2', 'skiff', 'spire', 'tent', 'totem'}
-IN_ONLY = {'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
+IN_ONLY = {'boards_hole', 'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble',
            'boards', 'boards2', 'books', 'candles', 'candles_out', 'cauldron', 'desk', 'desk_tip', 'stool', 'stool_tip', 'table_tip', 'glow', 'hearth', 'hearth2',
            'lectern', 'pew', 'pew_broken', 'pew_l', 'pew_r', 'ropes', 'rose', 'rose2', 'runner_l', 'runner_r',
            'shelf', 'shelf2', 'shelfb', 'shelfb2', 'skulls', 'skullwall', 'skullwall2', 'snuffers', 'stairs_dn',
@@ -612,9 +681,21 @@ LIT_ONLY = {'altar', 'beam', 'bell_cracked', 'bell_great', 'bell_mid', 'bell_sma
             'window_g', 'window_g2', 'stairs_flood'}
 
 
+# the upper floors (scriptorium, belfry: 'abbey_up', plank floors) split from the
+# paved rooms below so both have room for alternate paving stones (art-r9)
+UP_ONLY = {'boards_hole', 'beam', 'bell_cracked', 'bell_fallen', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards',
+           'boards2', 'desk_tip', 'fall_e2', 'ropes'}
+LOW_ONLY = {'altar', 'cauldron', 'fall_e', 'font', 'glow', 'hearth', 'hearth2', 'pew', 'pew_broken', 'pew_heap', 'pew_l',
+            'pew_r', 'rose', 'rose2', 'runner_l', 'runner_r', 'stairs_flood', 'table', 'table_bowls', 'table_l',
+            'table_r', 'table_tip'}
+# tilesets whose paving has an alternate 128x96 block (same edge stones, new interior)
+ALT_BLOCK = {'abbey', 'abbey_in', 'abbey_dk'}
+
+
 def build_abbey(outdir=None, name='abbey'):
     ts = Tileset(name)
-    skip = {'abbey': IN_ONLY | DK_ONLY, 'abbey_in': OUT_ONLY | DK_ONLY, 'abbey_dk': OUT_ONLY | LIT_ONLY}[name]
+    skip = {'abbey': IN_ONLY | DK_ONLY, 'abbey_in': OUT_ONLY | DK_ONLY | UP_ONLY,
+            'abbey_dk': OUT_ONLY | LIT_ONLY, 'abbey_up': OUT_ONLY | DK_ONLY | LOW_ONLY}[name]
 
     def skipped(nm):
         b = nm.split(':')[0]
@@ -627,7 +708,7 @@ def build_abbey(outdir=None, name='abbey'):
     ts.cycle(3, 7, 3, 12)        # flood shimmer
     ts.cycle(5, 11, 3, 7)        # candle and fire flames
 
-    FB = flag128_tex(17)
+    FB, FB2 = flag128_tex(17, alt=True) if name in ALT_BLOCK else (flag128_tex(17), None)
     flag = FB.sub(0, 0, 16, 16)
     ts.add('void', Canvas(16, 16, F_OUT), attr=SOLID)
     # the paving: one 128x64 block laid continuously ('flag' is its top-left
@@ -644,7 +725,15 @@ def build_abbey(outdir=None, name='abbey'):
     ts.add('flag2', FB.sub(16, 0, 16, 16))
     ts.add('flag3', FB.sub(32, 16, 16, 16))
     ts.add('flag_wet', FB.sub(16, 32, 16, 16))
-    ts.patterns = {'flag': {'w': 8, 'h': FB.h // 16, 'names': names,
+    alts = {}
+    if FB2 is not None:                                   # the alternate block's cells, chosen per block by mapc
+        for qy in range(FB.h // 16):
+            for qx in range(8):
+                a, b = FB.sub(qx * 16, qy * 16, 16, 16), FB2.sub(qx * 16, qy * 16, 16, 16)
+                if a.px != b.px:
+                    ts.add(f'flag_a{qx}{qy}', b)
+                    alts[names[qy * 8 + qx]] = f'flag_a{qx}{qy}'
+    ts.patterns = {'flag': {'w': 8, 'h': FB.h // 16, 'names': names, 'alts': alts,
                             'members': ['flag', 'flag2', 'flag3', 'flag_wet'] + names[1:]}}
     sh = flag.copy()
     for y in range(7):
@@ -709,6 +798,35 @@ def build_abbey(outdir=None, name='abbey'):
             if y < 3 or K.bayer(x, y) > (y - 3) / 4:
                 bsh.px[y][x] = WOOD[0] if bsh.px[y][x] != D_OUT else D_OUT
     ts.add('boards_sh', bsh)
+
+    # a hole in the belfry floor where the fifth bell went through (art-r9): the
+    # planks end in splinters round it, the joists show in the dark below
+    hole = Canvas(48, 32)
+    for yy in range(0, 32, 16):
+        for xx in range(0, 48, 16):
+            hole.blit(boards_tex(2 + (xx // 16 + yy // 16) % 2 * 4), xx, yy, transparent=False)
+    hr = random.Random(91)
+    for col in range(12):
+        x0 = col * 4
+        cx = (x0 + 2 - 24) / 19.0
+        if abs(cx) >= 1:
+            continue
+        half = 11 * math.sqrt(1 - cx * cx)
+        top = int(16 - half + hr.randint(-2, 2))
+        bot = int(16 + half + hr.randint(-2, 2))
+        for x in range(x0, x0 + 4):
+            jag = hr.randint(0, 2) if x != x0 + 3 else 0
+            for y in range(max(1, top + jag), min(31, bot - jag)):
+                hole.set(x, y, D_OUT)
+            if top + jag - 1 > 0:
+                hole.set(x, top + jag - 1, WOOD[0])          # the broken plank end, in shade
+            if bot - jag < 31:
+                hole.set(x, bot - jag, WOOD[4])              # the far lip catches the light
+    for jy in (13, 21):                                     # joists far below
+        for x in range(8, 40):
+            if hole.get(x, jy) == D_OUT and hole.get(x, jy - 1) == D_OUT:
+                hole.set(x, jy, WOOD[0])
+    ts.add_picture('boards_hole', hole, attrs=['###', '###'], base='boards')
     ts.canon.update({'boards2': 'boards', 'boards_sh': 'boards'})
     ts.shadows.update({'boards': 'boards_sh', 'boards2': 'boards_sh'})
     # the red runner up the nave (2 cells wide, cloth edges on the tile grid)

@@ -210,3 +210,9 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
 - Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right
   ('<cell>~h', no new tiles). Seamless because a mirrored block meets its neighbours edge to matching edge, and the
   choice is the same down a column so the vertical joins match (abbey paving, art-r7).
+- Pattern `alts` (name -> alternate cell): an alternate fill of the block. ts_abbey's flag128_tex(alt=True) keeps
+  every stone that touches the block's edge and re-lays the interior, so main and alternate blocks join seamlessly
+  in any mix; mapc picks the alternate per block (hash of block x, y). Costs only the cells that differ.
+- Abbey tilesets: `abbey` (court, cloister), `abbey_in` (chapter, refectory, nave), `abbey_up` (scriptorium,
+  belfry), `abbey_dk` (crypt, ossuary, vault); skip sets OUT_ONLY / IN_ONLY / UP_ONLY / LOW_ONLY / DK_ONLY /
+  LIT_ONLY in ts_abbey.py decide which props each one builds.
