@@ -326,7 +326,7 @@ script k6_isle_init
   ifnot SKERRY_ELDERS -> done
   if SKERRY_LIT -> done
   spawn 10 varrin_elder 16 25 up
-  spawn 11 varrin_elder 19 25 up
+  spawn 11 varrin_elder2 19 25 up
   if K6_ARRIVED -> done
   setflag K6_ARRIVED
   fadein
