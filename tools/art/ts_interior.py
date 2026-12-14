@@ -146,6 +146,48 @@ def planks(seed, cols=None, board=4):
     return c
 
 
+def board_field(seed, cols=None, w=64, h=32, board=4):
+    """A painted w x h field of floor boards (tiles seamlessly): boards of uneven length with
+    staggered butt joints, one tone per board (worn, mid, dark), a light top edge, nails at
+    the ends, knots and grain runs, so a floor stops reading as one repeated 16 px tile
+    (style r1 S2). Rows keep planks()'s 4 px grid so rug edges still meet it."""
+    gap, dk, md, lt = cols or PL
+    r = random.Random(seed)
+    c = Canvas(w, h, md)
+    for row in range(h // board):
+        y0 = row * board
+        x = r.randrange(w)
+        joints = []
+        while len(joints) < 8:
+            joints.append(x % w)
+            x += r.choice((14, 18, 22, 26, 30, 36))
+            if x - joints[0] >= w - 10:
+                break
+        joints.sort()
+        for i, j0 in enumerate(joints):
+            j1 = joints[(i + 1) % len(joints)] + (w if i + 1 == len(joints) else 0)
+            tone = r.choice((lt, md, md, md, dk))
+            top = lt if tone != lt else md
+            for xx in range(j0, j1):
+                xw = xx % w
+                for yy in range(y0, y0 + board - 1):
+                    c.px[yy][xw] = tone
+                c.px[y0][xw] = top if tone != dk else md
+            c.vline(j0, y0, board - 1, gap)                       # butt joint, lit edge after it
+            c.set((j0 + 1) % w, y0 + 1, top)
+            if r.random() < 0.7:
+                c.set((j0 + 2) % w, y0 + 1, gap)                  # nail heads
+            if j1 - j0 > 16:
+                for _ in range(r.randrange(1, 3)):                # grain runs
+                    gx = r.randrange(j0 + 3, j1 - 5)
+                    c.hline(gx % w, y0 + 1 + r.randrange(board - 2), r.randrange(3, 6), dk if tone != dk else gap)
+                if r.random() < 0.3:                              # a knot
+                    kx = r.randrange(j0 + 4, j1 - 4) % w
+                    c.set(kx, y0 + 1, gap); c.set((kx + 1) % w, y0 + 1, dk); c.set(kx, y0 + 2, dk)
+        c.hline(0, y0 + board - 1, w, gap)
+    return c
+
+
 def flags(seed, cols=None):
     """Big irregular flagstones."""
     jt, dk, md, lt = cols or FS
@@ -170,7 +212,7 @@ def shade_top(base, col, rows=4):
     c = base.copy()
     for y in range(rows):
         for x in range(16):
-            if y < rows - 2 or K.bayer(x, y) > (y - (rows - 2)) / 2.0:
+            if y < rows - 2 or K.cheq(x, y) > (y - (rows - 2)) / 2.0:
                 c.px[y][x] = col
     return c
 
@@ -181,7 +223,8 @@ def lit(base, col):
     for y in range(16):
         for x in range(16):
             dx = x - 8 + (y - 8) * 0.5
-            if abs(dx) < 6 and 2 < y < 15 and K.bayer(x, y) < 0.55:
+            # solid patch, one checker pixel band round its edge (STYLE_GUIDE: no dither fills)
+            if (abs(dx) < 5 and 3 < y < 14) or (abs(dx) < 6 and 2 < y < 15 and (x + y) & 1):
                 if c.px[y][x] not in (PL[0], FS[0]):
                     c.px[y][x] = col
     return c
@@ -254,6 +297,17 @@ def build_interior(outdir=None, name='interior'):
     for nm in ('floor', 'floord', 'stone', 'tile'):
         ts.add(nm + '_sh', shade_top(floors[nm], F_DEEP if nm.startswith('floor') else FS[0]))
     ts.add('floor_lit', lit(wood, PL_HI))
+    # the painted board fields: cells '<pre><bx><by>' laid by map cell (mapkit.floor_field), plus the
+    # top-row shade and window-light versions, and every floor prop as a combo over each cell
+    FIELD = {'fw': ('floor', board_field(21)), 'fd': ('floord', board_field(23, [F_DEEP, PL[0], PL[1], PL[2]]))}
+    for pre, (base_nm, fld) in FIELD.items():
+        for by in range(2):
+            for bx in range(4):
+                cell = fld.sub(bx * 16, by * 16, 16, 16)
+                ts.add(f'{pre}{bx}{by}', cell)
+                ts.add(f'{pre}s{bx}{by}', shade_top(cell, F_DEEP))
+                if pre == 'fw':
+                    ts.add(f'{pre}l{bx}{by}', lit(cell, PL_HI))
     ts.add('stone_lit', lit(floors['stone'], STN[3]))
 
     rug = Canvas(16, 16, RUG[1])
@@ -602,7 +656,7 @@ def build_interior(outdir=None, name='interior'):
         for x in range(16):
             if y > 22:
                 pane.px[y][x] = SEA[0] if (x + y) % 5 else SEA[1]
-            elif y > 14 and K.bayer(x, y) < (y - 14) / 9:
+            elif y > 14 and K.cheq(x, y) < (y - 14) / 9:
                 pane.px[y][x] = NIGHT[1]
     for _ in range(7):
         pane.set(rr.randrange(1, 15), rr.randrange(1, 20), STAR[rr.randrange(2)])
@@ -631,7 +685,7 @@ def build_interior(outdir=None, name='interior'):
         dw.rect(2, 0, 12, 16, out)                            # opening
         for y in range(3, 16):                                # the day outside: a flat, bright doorway
             for x in range(3, 13):
-                dw.px[y][x] = day if y > 5 or K.bayer(x, y) < (y - 2) / 4 else out
+                dw.px[y][x] = day if y > 5 or K.cheq(x, y) < (y - 2) / 4 else out
         dw.rect(2, 0, 12, 3, top[1]); dw.hline(2, 2, 12, out)  # lintel shadow
         dw.rect(1, 13, 14, 3, top[1]); dw.hline(1, 13, 14, out)   # stone threshold
         dw.vline(1, 0, 16, out); dw.vline(14, 0, 16, out)
@@ -1025,6 +1079,18 @@ def build_interior(outdir=None, name='interior'):
         cv.outline(LN_OUT)
         rails[nm] = cv
         ts.add(nm, floors['stone'], upper=cv, attr=SOLID, upper_pri=False, base='stone')
+
+    # floor props as combos over each board-field cell (overlay over the exact ground; no new tiles)
+    flo = ts.metatiles['floor'][0]
+    props = [n for n, (lo, up, attr) in list(ts.metatiles.items()) if lo == flo and up and any(up)]
+    for pre in FIELD:
+        for by in range(2):
+            for bx in range(4):
+                for nm in props:
+                    for sfx in ('', 's'):
+                        blo = ts.metatiles[f'{pre}{sfx}{bx}{by}'][0]
+                        lo, up, attr = ts.metatiles[nm]
+                        ts.metatiles[f'{pre}{sfx}{bx}{by}+{nm}'] = [list(blo), list(up), attr]
 
     if outdir:
         ts.build(outdir)

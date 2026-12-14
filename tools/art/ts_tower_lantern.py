@@ -345,9 +345,10 @@ def rooms():
         inlays=[('rug', C(15), C(21), C(1.2), C(5), 'rect', 'stripe')],
         glass=[(C(10), C(22)), (C(22), C(13.4))],
         wfeat=[(C(5), 'banner'), (C(9), 'window_moon'), (C(19), 'window_moon'), (C(24), 'banner')])
-    # Floor 2, the Prism Hall: a prism splits the beam to two receivers
+    # Floor 2, the Prism Hall: a prism splits the beam to two receivers. Four mirrors, laid out by a
+    # search (veil-mire r2) so that no single turn from the start lights more: trying each mirror in turn fails
     R['lantern_2'] = room(30, 30, 203, 14, 14, dict(
-        src=(26, 26, 'l'), mirrors={'m1': (8, 26, 0), 'm2': (22, 18, 0), 'm3': (4, 18, 0)}, prisms=[(8, 18)],
+        src=(26, 26, 'l'), mirrors={'m1': (4, 18, 0), 'm2': (18, 18, 1), 'm3': (8, 26, 0), 'm4': (18, 13, 0)}, prisms=[(8, 18)],
         receivers={'r1': (22, 13), 'r2': (4, 13)}, block=[(4, 19)]),
         columns=[(4, 19), (12, 22), (18, 22), (26, 21)],
         cables=[[(C(2.6), C(29)), (C(2.6), C(22)), (C(1.8), C(13))], [(C(27.4), C(29)), (C(27.6), C(16))]],

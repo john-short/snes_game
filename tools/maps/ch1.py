@@ -299,7 +299,8 @@ def tolle_house():
     m.rect(4, 6, 5, 3, 'rug')
     m.block(5, 7, [['table_l', 'table_meal', 'table_r']])
     m.set(5, 8, 'chair'); m.set(7, 8, 'chair'); m.set(6, 6, 'stool')
-    m.set(11, 9, 'barrel'); m.set(12, 9, 'sacks'); m.set(12, 10, 'crate'); m.set(11, 10, 'bucket')
+    # a keeper's house: lamp oil, wick rope and a spare lens wheel by the stair, not an inn's stores
+    m.set(11, 9, 'barrel'); m.set(12, 9, 'oilcans'); m.set(12, 10, 'rope'); m.set(11, 10, 'wheel')
     m.set(3, 10, 'plant'); m.set(12, 6, 'pot'); m.set(3, 5, 'basket')
     m.set(9, 6, 'floor_lit')
     m.warp(12, 4, 'tolle_2f', 12, 5, 'down')
@@ -669,6 +670,9 @@ def gull_cave():
         m.trigger(x, 7, 'g_boss', 'unless HERMIT_DEAD')
     m.trigger(10, 23, 'g_exit')
     floor_blocks(m, 4)
+    # Chapter 7: the crack in the den floor that opens on the drained deep (gull_4)
+    m.set(17, 13, 'mouth')
+    m.trigger(17, 13, 'c7_crack')
     m.write()
 
 

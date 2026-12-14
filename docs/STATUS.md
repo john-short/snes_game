@@ -258,7 +258,17 @@ that reviewers should look at. It is a work in progress, not a final report.
   `roofc*`/`eavec`), the south terraces split into separate houses, the roofscape broken into houses of
   mixed material, the east of the square no longer mirrors the west, the dome on a drum with a lantern.
 - Flats: the lone salt pan moved off the trail (12,25).
-- Open: Gallow/Veil/Tolle interiors on their own sets, wall depth in rooms, Brindle scale (style r1 S16).
+- Style r1 additions (batch 2): no dither fills (artkit.cheq, a 2-step checker band, replaces Bayer in
+  ts_interior/ts_village/ts_veil and the world-map haze edge; window light is a solid patch with a checker
+  rim); the prologue night is violet (tileset.storm_night_colour) on a wet-shingle shore; the abbey shafts
+  fall down-right from west windows (nave: the west chapel's red window; scriptorium: the west lancet);
+  abbey_up's wood (scriptorium, belfry) pulled to <0.35 saturation (ts_abbey.WOOD_CALM). Interior floors
+  are painted board fields (ts_interior.board_field, 64x32, cells `fw<x%4><y%2>`/`fd..`, shade `fws..`,
+  window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
+  Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
+  stores (oil cans, wick rope, a spare lens wheel).
+- Open: Gallow/Veil interiors on their own sets (waiting for tile compression), wall depth in rooms,
+  Brindle scale (style r1 S16).
 
 ## Tower identities and field/battle match (style review r1 S3/S4, Dec 14, milestones/towers-r1/)
 - The four tower interiors are no longer one cobble room in four tints. Each has its own walls, floor,
@@ -428,9 +438,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   Warden), ghost (Bellwraith, Proctor-General), blown (Tempest Roc), generic machine/soldier explosion (others).
 - Battle entry: iris onto the leader (normal), torn shear + mosaic + white burn (bosses); world map and dark maps keep
   the mosaic fade. Boss intro letterbox + quake. Victory sparkles on the party before the results text.
-- Open: shatter has no live boss in Ch1-5 to verify in play (tested on a forced Hermit King); Mode 7 Argus keeps its
-  own effects plus particles (no ch6 shapes there); the results panel is still text in the message bar; party
-  motion (bt_motion, sprites thread) can add `fx_wave` per line later.
+- Victory results panel (r1b): EXP/gold count-up, drop, party rows with level and EXP to next, a page per level-up
+  with stat gains and new Arts (replaces the message-bar sequence).
+- Open: Mode 7 Argus keeps its
+  own effects plus particles (no ch6 shapes there). Waves (Riptide, Maelstrom, ghost/blown deaths) and the
+  boss sink now reach BG1 per line through bt_motion's EmBuild.
 
 ## UI review r1 fixes (milestones/ui-r1, fixes and shots in milestones/ui-fix-r1, Dec 14)
 - P1-1 title: New Game / Continue / Options and the credits are VWF canvases; the credits are two light-grey lines
@@ -489,6 +501,37 @@ that reviewers should look at. It is a work in progress, not a final report.
   "Father" not "Hob"; Private Ash renamed Pike; Master Quine; Tamsin's line after the order goes wrong; Mira notices
   Corvane's repeated line; the debug `w6_tower_flags` script removed. Mire items (P1 7, P3 15/16/21) are with the
   Mire Light's builder.
+
+## Chapter 7: the Seabed Gate, milestone 1 (first pass, built Dec 14)
+- Opening: `c7_home` (assets/scripts/ch7.evt), called from s6_tolle_init after `b6_home` once CH6_END is set (the
+  Ch6 builder adds the call): the tide surged and went out further; the Meridian has gone down into the Gate's basin.
+- The way down: a crack in the Hermit King's den (gull_boss 17,13, `c7_crack`), open once CH6_END is set.
+- Rooms (tools/art/ts_tower_gate.py, tilesets `gate_cave/lo/mid/hi`; maps tools/maps/ch7.py): gull_4 (the drained
+  deep, wet rock, shrine, chest), gate_stair (the Drowned Stair, caustic light: showcase #13), gate_causeway (the
+  Meridian's hull, a loyal marine Tamsin sends home, shrine), gate_sluice (three levers, two basins: Inflow, Turn,
+  Lock; west walk = L1 and not L2, east = L1 and L2, north = L3; any lever undoes itself, no softlock).
+- Enemies: the seabed set re-levelled to L38-40 (party arrives L39-41), new Caustic Ray (L39, sea-glass recolour of
+  the Mire Ray, tools/art/painted_ch7.py); groups `gate`, `gate_cave`, `gate_quiet`.
+- Test: tools/emu/play_ch7.py (chains from ch6_rime.state when play_ch6_rime.py exists; until then from
+  ch6_lantern.state with CH6_END set by hand, sailing to Brindle). Ends at the gangway (C7_M1), saves ch7_m1.state.
+- Not done (milestone 2): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
+  gate_mouth camp, the optional reliquary; lever sprites don't show their state; the seabed backdrop is still the
+  old one-palette picture; the Caustic Ray is not translucent yet; the Gate has no song of its own (mystery).
+- ROM space: the Rime and Gate tilesets didn't fit the tileset banks, so tiles are LZSS-compressed now (decoded at
+  map load into `$7FC000`): 33 of 55 banks, about 780 KB free for Chapter 8. Mire lamp room: the reed-bound lens.
+- Fixes in the same commit: copytile no longer draws off-screen cells into the wrapped tilemap (the Lantern's phantom
+  portcullis and mirrors, review r2 P1); open water (`bog`) is SOLID, so the Mire's plain bog cells can't be walked
+  on any more; the Lantern dock opens on MIRE_LIT (taking it first wiped at L32-33); fog maps hide distant chests and
+  NPCs only while fog_lv > 0 (a fully lit Mire floor showed nothing). Seabed packs retuned (angler, eel, marine).
+- Chain fixes (Dec 14): the sluice halls nearly wiped a L42 party, so the Angler, Marine and Caustic Ray are gentler
+  (no more poison Sting), gate3 is two Marines, and there are two shrines: by the gangway (21,34) and on the Turn
+  lever's island (4,25), which is cut off once the west walk sinks. Mira's long sleep before the Rime (b6_home) heals.
+- Veil/Mire r2 (Dec 14): Mire fog steps per lamp, darker outside: 3 lamps out = FOG_C0D (deep), 2 = FOG_C0, 1 = thin,
+  0 = clear (FogLift all 0). lantern_2 has four mirrors laid out by search so that turning mirrors one at a time,
+  keeping only turns that light more, never solves it (veil r1 "trivial mirrors"); lantern_3 (two prisms) still has
+  no such layout (a 4-mirror search found none); the Lantern bot rests at each floor's shrine.
+- Banks: LZSS freed TS_BANKS' tail: `$FA-FB` are script spill (scriptc SPILL_BANKS), battle effects took
+  `$FE` (so it left SPILL_BANKS). Art rules: docs/ART_STYLE.md (style review r1).
 
 ## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
 - Art review r1 fixes (Dec 14): the mire_2 sawtooth boards were an engine bug (mt_buf, GOTCHAS); boards two lamps
@@ -779,8 +822,24 @@ Fix order steps 1-6 done (re-review requested):
   (pitch.PITCH_PARTIAL; the harmonic fit had pulled it 27 c flat by ear). New songs `siege` (the Veil while
   L6_SIEGE, from l6_veil_init; `music veil` after the landing party) and `flood` (abbey court, cloister and nave
   inits while IA_RACE; `music abbey` once safe in the chancel). `music boss` before the Cinder Matron, the Tempest
-  Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`). Still open:
-  after a tower boss the field song resumes for ~0.5 s before the script's `music sorrow`.
+  Roc and the Prime Lens is gone: their formations play tower_boss (it cut in 34 frames after `boss`).
+- Story/music review r1 audio (milestones/story-music-r1): a game-wide loudness plan. Every song has a band in
+  tools/audio/loudness.py (quiet rooms -19.5, field -17.25, set pieces -16.75, title -16, random battle -14.75,
+  bosses and guardians -14 LUFS, integrated BS.1770 over 90 s) and a `#gain` dB line set from `song_report.py
+  --loud`; all 45 songs are in band (before: battle 1 LU under the Flats, tower_boss level with the towers, field
+  songs over 5.3 LU). corvane's lead moved from strings at o5-o6 (22.8 % over 3 kHz, 2 clicks/min) to the horn an
+  octave down, with a soft choir on the tune and cello for the tenor (4.6 %, 0 clicks). New song `hoarfrost`
+  (Mira's fight at the Rime Light: the Keeper's Song head on the music box over tower_boss's 3+3+2 drive, major on
+  the fiddle in B, the lament bass in C); the stray `music boss` before it is gone. tower_rime keeps a soft string
+  and cello line under the verse (9 holes in 90 s -> 1). Held same-octave semitones fixed in battle (strings G under
+  the brass F#), boss (bell takes A-flat), shoals, engine and wreck.
+- Veil/Mire audio review r2 (milestones/veil-mire-audio-r2): after a scripted battle the field song came back
+  for 0.55 s before `music sorrow`; OpBattle now peeks for a following `music` and BattleExitToField plays it.
+  SFX door, warp, thud, rumble and cannon played the kick/tom 2-3 octaves under their pitch (all sub-bass, 30-50 dB
+  quieter as heard): rebuilt, the cannon as a noise crack, a boom and a falling noise roll; `--sfx` gates on the
+  A-weighted level. flood's second pass keeps the fiddle at o5 with a flute an octave over it (o6 fiddle: 24 %
+  over 8 kHz). siege: strings +6 dB, snare +5, brass -3, a violin an octave over the brass, and a C section (the
+  Veil waltz's D minor theme on the horn, 16 bars; loop ~55 s). tower_mire's choir held two semitones in B: fixed.
 - Ch6 audio review fixes (milestones/ch6-audio-review): the driver's vibrato tested stale flags (`pop a` /
   `mov tmp2,a` / `bpl`: neither sets flags on the SPC700), so every `V` bent only downward and leads sat 17-20 cents
   flat on average (38 of 45 songs). Fixed; tuning.py now plays every sustained instrument with vibrato and gates it.
@@ -1140,7 +1199,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   punch, crypt repetition and water line, abbey focal point, road midground, field-vs-battle palette matches.
 
 ## Not started
-- Chapters 6-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
+- Chapter 7 milestone 2 and Chapter 8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
 - Ending and credits.
 
 ## Next: measure real play time (PLAN_CH5-8.md milestone 0, do before Chapter 5)
