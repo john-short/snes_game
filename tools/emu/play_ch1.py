@@ -309,14 +309,16 @@ try:
         d.step('down')
     warp_to(21, 30, 'gull_3') or warp_to(22, 30, 'gull_3')
     snap('gull 3')
-    go(21, 4); shrine('right')
-    while not go(21, 27, careful=True):    # hurt: heal at the nearer shrine (top, or the last light below)
-        up, down = n.path(21, 4), n.path(21, 27)
+    # the shrines stand at (22, 4) and (22, 27); the cell left of each is blocked by
+    # its light rim, so talk to them from below
+    go(22, 5); shrine('up')
+    while not go(22, 28, careful=True):    # hurt: heal at the nearer shrine (top, or the last light below)
+        up, down = n.path(22, 5), n.path(22, 28)
         if up is not None and down is not None and len(down) < len(up):
-            go(21, 27)
+            go(22, 28)
             break
-        go(21, 4); shrine('right')
-    shrine('right')                        # the last light before the den
+        go(22, 5); shrine('up')
+    shrine('up')                           # the last light before the den
     go(19, 28)
     warp_to(19, 29, 'gull_boss') or warp_to(20, 29, 'gull_boss')
     print(f'before boss: lv {lv()} hp {hp()} tonics {d.r8("inventory", S["ITEM_TONIC"])}')
