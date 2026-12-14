@@ -24,7 +24,7 @@ OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'inn', 'save', 'copytile', 'move', 'face', 'show', 'hide', 'fadeout',
        'fadein', 'spawn', 'call', 'ret', 'shake', 'ifresult', 'setpos', 'ask',
        'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader',
-       'flood', 'drain', 'slide', 'haul', 'follow']
+       'flood', 'drain', 'slide', 'haul', 'follow', 'rise', 'ifwet']
 OP = {n: i for i, n in enumerate(OPS)}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
@@ -291,6 +291,12 @@ class Compiler:
                 b(int(a[0]))
             elif c == 'flood':                       # flood ROW | flood off
                 b(255 if a[0] == 'off' else int(a[0]))
+            elif c == 'rise':                        # rise ROW FRAMES_PER_PX (background)
+                b(int(a[0]))
+                b(int(a[1]))
+            elif c == 'ifwet':                       # ifwet ROW -> label
+                b(int(a[0]))
+                out.append(self.target(a, 1, where))
             elif c == 'drain':                       # drain ROW [px per frame]
                 b(int(a[0]))
                 b(int(a[1]) if len(a) > 1 else 1)

@@ -347,3 +347,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   beq` branched on stale flags (fog maps with every lamp lit went dark). Re-load or `cmp #0` before branching.
 - Painted outdoor rooms (fort/tower kit): every cell on an organic edge or inside a noise zone is unique, so tiles
   run out fast (Hask went from ~830 to 1318 with curved boardwalks and inlays). Measure with build_tower per change.
+- **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.
+- **Field flood + map init.** `stz water_on` / `stz rise_rate` run on every map load (field.asm), so a flood that should carry on across maps (Interlude A) is set again by each map's init script (`flood ROW` then `rise`).

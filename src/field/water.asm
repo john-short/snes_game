@@ -15,6 +15,32 @@
 WATER_TBL  = $7E6200       ; ch1: two $280-byte buffers ($6200, $6480)
 WATER_CTBL = $7E6700       ; ch2: two $80-byte buffers ($6700, $6780)
 
+; Script op `rise`: every rise_rate frames the surface comes up a pixel, until
+; it reaches rise_tgt (Interlude A's flooding precinct). The tables follow
+; water_y on their own (rebuilt each frame).
+RiseTick:
+ php
+ AI16
+ lda rise_rate
+ beq @done
+ lda water_on
+ beq @done
+ dec rise_t
+ bne @done
+ lda rise_rate
+ sta rise_t
+ lda water_y
+ cmp rise_tgt
+ beq @stop
+ bcc @stop
+ dec water_y
+ bra @done
+@stop:
+ stz rise_rate
+@done:
+ plp
+ rtl
+
 ; Apply the flood state to the current screen: HDMA setup, colours, enable.
 WaterRestore:
  php
@@ -81,8 +107,8 @@ WaterRestore:
  A16
  lda #$E0E0
  sta water_ca
- lda #($80 | 4) << 8 | ($20 | 9)
- sta water_cb
+ lda #($40 | 3) << 8 | ($20 | 8)   ; lit maps (Interlude A's sea): take red and some green
+ sta water_cb                      ; out, so it reads as cold blue-grey sea water
  A8
  stz water_ws
  stz water_wl

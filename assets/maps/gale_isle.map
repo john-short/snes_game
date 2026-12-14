@@ -503,14 +503,14 @@ warps:
   17 10 gale_1 14 24 up
   18 10 gale_1 15 24 up
 triggers:
-  14 27 w6_sail_gale
-  15 27 w6_sail_gale
-  16 27 w6_sail_gale
-  17 27 w6_sail_gale
-  18 27 w6_sail_gale
-  19 27 w6_sail_gale
-  20 27 w6_sail_gale
-  21 27 w6_sail_gale
+  14 27 a6_board_gale
+  15 27 a6_board_gale
+  16 27 a6_board_gale
+  17 27 a6_board_gale
+  18 27 a6_board_gale
+  19 27 a6_board_gale
+  20 27 a6_board_gale
+  21 27 a6_board_gale
   17 11 q6_door unless G6_M1
   18 11 q6_door unless G6_M1
 init: q6_isle_init

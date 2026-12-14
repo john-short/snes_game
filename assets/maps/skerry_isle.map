@@ -448,14 +448,14 @@ warps:
   17 10 skerry_1 12 28 up
   18 10 skerry_1 13 28 up
 triggers:
-  14 29 w6_sail_skerry
-  15 29 w6_sail_skerry
-  16 29 w6_sail_skerry
-  17 29 w6_sail_skerry
-  18 29 w6_sail_skerry
-  19 29 w6_sail_skerry
-  20 29 w6_sail_skerry
-  21 29 w6_sail_skerry
+  14 29 a6_board_skerry
+  15 29 a6_board_skerry
+  16 29 a6_board_skerry
+  17 29 a6_board_skerry
+  18 29 a6_board_skerry
+  19 29 a6_board_skerry
+  20 29 a6_board_skerry
+  21 29 a6_board_skerry
   17 11 k6_door_shut unless ELDERS_DONE
   18 11 k6_door_shut unless ELDERS_DONE
 init: k6_isle_init

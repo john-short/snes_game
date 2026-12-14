@@ -100,16 +100,16 @@ def hask():
     m.npc(24, 27, 'varrin', 'up', 'still', 'h6_diver')
     m.npc(12, 25, 'varrin_elder', 'right', 'still', 'h6_oldwife')
     # the elders in front of the round house (the scene in h6_init talks to them)
-    m.npc(18, 23, 'varrin_elder', 'down', 'still', 'h6_elder_a')
-    m.npc(21, 23, 'varrin_elder', 'down', 'still', 'h6_elder_b')
-    m.npc(20, 24, 'varrin_elder', 'down', 'still', 'h6_elder_c', 'unless SKERRY_ELDERS')
+    m.npc(18, 23, 'varrin_elder', 'down', 'still', 'h6_elder_a', 'unless ELDERS_AWAY')   # Maro
+    m.npc(21, 23, 'varrin_elder', 'down', 'still', 'h6_elder_b')   # Ash: minds the town
+    m.npc(20, 24, 'varrin_elder', 'down', 'still', 'h6_elder_c', 'unless ELDERS_AWAY')   # Senn
     m.init = 'h6_init'
     m.write()
 
 
 def skerry():
     m = room_map('skerry_isle', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember_quiet')
-    sail_row(m, 14, 21, 29, 'w6_sail_skerry')
+    sail_row(m, 14, 21, 29, 'a6_board_skerry')   # Interlude A starts here once both towers burn
     m.warp(17, 10, 'skerry_1', 12, 28, 'up')
     m.warp(18, 10, 'skerry_1', 13, 28, 'up')
     m.npc(15, 14, 'lantern', 'down', 'still', 'k6_shrine')
@@ -166,7 +166,7 @@ def gale():
     T = 'Gale Rock Station'
     M = 'SONG_TOWER_GALE'
     m = room_map('gale_isle', music=M, title=T, flags='storm', encounters='gale_quiet')
-    sail_row(m, 14, 21, 27, 'w6_sail_gale')
+    sail_row(m, 14, 21, 27, 'a6_board_gale')
     m.warp(17, 10, 'gale_1', 14, 24, 'up')
     m.warp(18, 10, 'gale_1', 15, 24, 'up')
     m.trigger(17, 11, 'q6_door', 'unless G6_M1')
@@ -205,7 +205,7 @@ def gale():
     m.init = 'q6_f2_init'
     m.write()
 
-    m = room_map('gale_gallery', music=M, title=T, encounters='gale', flags='storm')
+    m = room_map('gale_gallery', music=M, title=T, encounters='gale_quiet', flags='storm')   # a set piece: rain, lightning, no fights
     m.warp(3, 9, 'gale_2', 21, 11, 'down')
     m.warp(4, 9, 'gale_2', 22, 11, 'down')
     m.warp(31, 9, 'gale_top', 10, 22, 'up')

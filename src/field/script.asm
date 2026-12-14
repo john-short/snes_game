@@ -86,7 +86,7 @@ ScrOps:
  .dw OpInn, OpSave, OpCopyTile, OpMove, OpFace, OpShow, OpHide, OpFadeOut
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
- .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow
+ .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow, OpRise, OpIfWet
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -558,6 +558,42 @@ HAUL_X    = 8            ; the window (BG3 cells)
 HAUL_Y    = 15           ; (just above the dialogue box, clear of the tower)
 TILE_BAR_FULL  = $6E     ; font.py UI tiles 'bar_full' / 'bar_empty'
 TILE_BAR_EMPTY = $6F
+OpRise:                ; row rate: the flood (set by `flood` first) rises to a row
+ jsr ScrFetch            ; in the background, one px every `rate` frames (RiseTick,
+ asl a                   ; water.asm); a rising map has no random fights
+ asl a
+ asl a
+ asl a
+ sta rise_tgt
+ jsr ScrFetch
+ sta rise_rate
+ sta rise_t
+ stz enc_table
+ clc
+ rts
+OpIfWet:               ; row label: jump if the water has reached that row's middle
+ jsr ScrFetch
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #8
+ sta t0
+ jsr ScrFetch16
+ sta t1
+ lda water_on
+ beq +
+ lda water_y
+ cmp t0
+ beq ++
+ bcs +
+++
+ lda t1
+ jmp ScrJumpTo
++
+ clc
+ rts
 OpFollow:              ; re-check FollowerTable now (field/sight.asm)
  jsl FollowSpawn
  clc
