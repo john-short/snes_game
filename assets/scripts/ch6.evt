@@ -107,6 +107,9 @@ script s6_tolle_init
   ret
 again:
   call b6_home
+  ifnot CH6_END -> home_end
+  call c7_home
+home_end:
   ret
 
 script s6_hob_bed

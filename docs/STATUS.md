@@ -389,6 +389,28 @@ that reviewers should look at. It is a work in progress, not a final report.
   Corvane's repeated line; the debug `w6_tower_flags` script removed. Mire items (P1 7, P3 15/16/21) are with the
   Mire Light's builder.
 
+## Chapter 7: the Seabed Gate, milestone 1 (first pass, built Dec 14)
+- Opening: `c7_home` (assets/scripts/ch7.evt), called from s6_tolle_init after `b6_home` once CH6_END is set (the
+  Ch6 builder adds the call): the tide surged and went out further; the Meridian has gone down into the Gate's basin.
+- The way down: a crack in the Hermit King's den (gull_boss 17,13, `c7_crack`), open once CH6_END is set.
+- Rooms (tools/art/ts_tower_gate.py, tilesets `gate_cave/lo/mid/hi`; maps tools/maps/ch7.py): gull_4 (the drained
+  deep, wet rock, shrine, chest), gate_stair (the Drowned Stair, caustic light: showcase #13), gate_causeway (the
+  Meridian's hull, a loyal marine Tamsin sends home, shrine), gate_sluice (three levers, two basins: Inflow, Turn,
+  Lock; west walk = L1 and not L2, east = L1 and L2, north = L3; any lever undoes itself, no softlock).
+- Enemies: the seabed set re-levelled to L38-40 (party arrives L39-41), new Caustic Ray (L39, sea-glass recolour of
+  the Mire Ray, tools/art/painted_ch7.py); groups `gate`, `gate_cave`, `gate_quiet`.
+- Test: tools/emu/play_ch7.py (chains from ch6_rime.state when play_ch6_rime.py exists; until then from
+  ch6_lantern.state with CH6_END set by hand, sailing to Brindle). Ends at the gangway (C7_M1), saves ch7_m1.state.
+- Not done (milestone 2): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
+  gate_mouth camp, the optional reliquary; lever sprites don't show their state; the seabed backdrop is still the
+  old one-palette picture; the Caustic Ray is not translucent yet; the Gate has no song of its own (mystery).
+- ROM space: the Rime and Gate tilesets didn't fit the tileset banks, so tiles are LZSS-compressed now (decoded at
+  map load into `$7FC000`): 33 of 55 banks, about 780 KB free for Chapter 8. Mire lamp room: the reed-bound lens.
+- Fixes in the same commit: copytile no longer draws off-screen cells into the wrapped tilemap (the Lantern's phantom
+  portcullis and mirrors, review r2 P1); open water (`bog`) is SOLID, so the Mire's plain bog cells can't be walked
+  on any more; the Lantern dock opens on MIRE_LIT (taking it first wiped at L32-33); fog maps hide distant chests and
+  NPCs only while fog_lv > 0 (a fully lit Mire floor showed nothing). Seabed packs retuned (angler, eel, marine).
+
 ## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
 - Art review r1 fixes (Dec 14): the mire_2 sawtooth boards were an engine bug (mt_buf, GOTCHAS); boards two lamps
   share get a variant per lit set (`mix_*` alts, a flag tree in tw_mire_<n>_<g>); thick fog is a dark green-grey
@@ -1045,7 +1067,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   punch, crypt repetition and water line, abbey focal point, road midground, field-vs-battle palette matches.
 
 ## Not started
-- Chapters 6-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
+- Chapter 7 milestone 2 and Chapter 8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
 - Ending and credits.
 
 ## Next: measure real play time (PLAN_CH5-8.md milestone 0, do before Chapter 5)

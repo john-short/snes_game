@@ -75,6 +75,19 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Painted rooms with alternate states (`alts`) keep their copytile sources in hidden rows: rows above
   `top floor row - 7` (the camera shows 6.5 rows above the top floor row). A room needs `(top - 7) * w` cells at
   least as many as its alternate cells; mark cells a puzzle opens with `m.reach_open` so reach.py counts them.
+  When a room has too few, pad it with void rows on top (tools/maps/ch7.py `room_map(pad=)`; the sluice halls
+  pad 4) and add the pad to every y in that map.
+- **Tileset tiles are LZSS-compressed** (tools/lzss.py). Never `.incbin` a `ts_*.chr` or DMA `TsChr_*` straight to
+  VRAM: it is a chunk stream, decoded by `LzTilesUpload`. build_tilesets caches each `.lz` by the tiles' hash
+  (`ts_<name>.lzkey`): the compressor is slow in Python (minutes for every tileset on a clean build).
+- **Plain floor cells of a water floor kind were walkable.** ts_fort.build_fort added each room's floor metatile
+  with no attribute, so the Mire's open bog (150-222 plain `f` cells a floor) could be walked on; only painted
+  cells got SOLID from the walk mask. Floor kinds in `ts_fort.WATER_FLOORS` (`bog`) are now SOLID. A bot that
+  opens alternate cells must open only the ones whose metatile is not SOLID (play_ch7 `opened`, play_ch6_mire `rise`).
+- **The field tilemap wraps every 16 cells down and 32 across.** `DrawMetatileNow` now draws only cells whose
+  row is in VRAM (`cam_row`..+15) and column within 32 of `cam_col`; others are only set in the map and drawn by
+  StreamMap when they scroll in. Before this, a copytile to an off-screen cell (init scripts re-applying puzzle
+  state, tw_* copies) landed on the visible cell 16 rows away: the phantom portcullis and mirrors on the Lantern floors.
 - Battle messages: the top banner is one centred VWF line (`MsgShow`). Never print fixed text into the same rows
   (the old level-up gains went to row 2 with PrintStr and overlapped the VWF line in every battle, Ch5 r2): make it
   a second message (`MsgClear`/`MsgStr`/`MsgNum`/`MsgShow`), at most ~30 characters.

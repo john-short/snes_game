@@ -9,7 +9,7 @@ The generator named in each heading is the source of truth: change it and the 65
 +6 RLE data ptr  +9 NPC list ptr  +12 warp list ptr  +15 trigger list ptr  +18 sign list ptr
 +21 init script id (word)  +23 metatile table ptr  +26 attribute table ptr  +29 metatile count (word)  +31 flags high byte
 ```
-- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, now unused: the nave shaft moved to tools/art/shafts.py), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard), `fog 128` (the Mire Light: Mira's lantern circles with rolling fog banks around them, thick/thin/clear by the map's unlit marker lamps in `FOG` of tools/art/fog.py; field/light.asm @fog), `storm 256` (rain sprites and lightning flashes, field/storm.asm; Gale Rock). Flags 256 and up live in the header's high flags byte at +31; the loader puts it in the high byte of `map_flags`.
+- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, now unused: the nave shaft moved to tools/art/shafts.py), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard), `fog 128` (the Mire Light: Mira's lantern circles with rolling fog banks around them, thick/thin/clear by the map's unlit marker lamps in `FOG` of tools/art/fog.py; field/light.asm @fog), `storm 256` (rain sprites and lightning flashes, field/storm.asm; Gale Rock), `caustic 512` (with `clouds`: the drifting shapes ADD a sea-green light, `CAUSTIC_R/G/B`, and CloudBuild wobbles each 2-line row -4..+3 px with a moving triangle wave; the Drowned Stair). Flags 256 and up live in the header's high flags byte at +31; the loader puts it in the high byte of `map_flags`.
 - RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
   The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
 - Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.
@@ -115,3 +115,9 @@ the sample's looped tail fades under the ADSR sustain rate). SFX pointer table a
   cells (cell word, char, terrain) ordered deepest first. The Sump's step 1 itself is flagged `IA_DONE`, step 2
   `MIRE_LIT`.
 - `WorldHdma`: 6 bytes per heading (bank, M7A/B table address, M7C/D table address, pad).
+
+## Tileset tiles (LZSS, tools/lzss.py)
+`TilesetTable` entries point at `TsChr_<name>`: chunks of at most 16 KB of 4bpp tiles, each a little-endian
+decoded length (0 = end) and an LZSS stream: a control byte, then 8 tokens, bit n set = token n is a match.
+Literal = 1 byte. Match = `lo`, `hi`: offset `(lo | (hi >> 4) << 8) + 1` (1-4096), length `(hi & 15) + 3` (3-18).
+Back-references stay inside a chunk. `LzTilesUpload` (field/map.asm) decodes into `$7FC000` and uploads.
