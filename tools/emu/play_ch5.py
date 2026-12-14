@@ -208,7 +208,11 @@ try:
     # the broken beam still sweeps: up the west wall (out of its reach), then
     # along the north wall (its own shadow) to the turret stair by the keep door
     for _ in range(4):
-        go(2, 10); go(21, 9); go(22, 9)            # the stair's trigger: three hauls (Yes)
+        go(2, 10); go(21, 9); go(22, 9)            # the stair's trigger: Yes, then three held-A hauls
+        for _ in range(160):                       # hold A (the haul bar), tap through the text between
+            if flag('ARGUS_BEATEN') and not n.busy():
+                break
+            d.e.set_buttons('a'); d.e.run(40); d.e.set_buttons(); d.e.run(4)
         scene(lambda: flag('ARGUS_BEATEN'))
         if flag('ARGUS_BEATEN'):
             break

@@ -99,6 +99,11 @@ slide_col:     .res 2
 slide_rs:      .res 2
 script_ram_end:
 .endv
+; script op `haul` (OpHaul) borrows the slide variables (the two never run together)
+haul_v    = slide_x0     ; how far the lever has come, 0 .. HAUL_FULL
+haul_t    = slide_x1     ; frames A has been held without a break
+haul_gain = slide_c0     ; added a frame while A is held
+haul_kick = slide_cw     ; taken back each time the engine jerks the lever (every 32 held frames)
 .assert script_ram_end <= $1000, "script RAM overflows into save RAM"
 
 
