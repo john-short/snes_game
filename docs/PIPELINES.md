@@ -22,6 +22,43 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    `pose`, `pan`, `fadewhite`/`whitein` and `boxtop on` (when the speakers stand low on the screen) do the rest
    (TOOLCHAIN.md). Hide spawned party actors before the scene ends. Look at it with tools/emu/stage_test.py.
 
+## A portrait
+1. Paint the face as a 48x48 PNG: opaque (draw the background and frame in the picture; the window navy is
+   `#203058`), at most 15 colours, the face turned right toward the text, light from the upper left
+   (milestones/style-r1/STYLE_GUIDE.md). Save it as `assets/portraits/<key>.png`; an expression is
+   `<key>_<expr>.png`.
+2. Add `<key>: Speaker Name, Other Name` to `assets/portraits/faces.txt`. The names must match the dialogue's
+   `Name:` headers exactly.
+3. Build. portraits.py packs bank `$F7` and fails on a wrong size, a transparent pixel or more than 15 colours;
+   scriptc then gives every page of that speaker the face byte and wraps it narrower.
+4. Check it in the game: `FACE_SHOTS_MAX=2 python3 tools/emu/face_shots.py play_ch2.py` saves a 2x shot of every
+   face that appears (build/face_shots/).
+
+How Osk's face was made (the method for the rest of the cast): build the view from anatomy, then clean pixels by
+hand. `tools/art/wolfhead.py` is a landmark armature measured from a real grey wolf (muzzle a little under half the
+head length, short wide-set ears, oblique eyes at the stop, a neck as wide as the cheeks). `osk_construct.py OUTDIR`
+turns it to candidate views (yaw/pitch/roll), paints flat planes between the landmarks at 8x, and writes a
+construction sheet, the hi-res painting and a 48x48 reduction as a character map. The shipped face is the
+hand-edited map in `osk_portrait.py` (candidate H, yaw 33); run that file to rewrite `assets/portraits/osk.png`.
+The rest of the cast uses the same method: `humanhead.py` (landmarks from adult head proportions, per-person
+`Face` knobs: jaw, chin, nose, face length, width) and `cast_construct.py` (`CAST`: palette, face knobs, hair or
+headwear style, body, view; `EDITS`: per-face hand edits in `EDIT_CHARS`). Running it rewrites every human
+`assets/portraits/<key>.png`; Elder Maro is Osk's map with `osk_portrait.MARO` colours and `MARO_EDITS`.
+Each face has its own resting look: `CAST` keys `mood` (brows and eyes: neutral, happy, sad, angry, surprised)
+and `mouth` (smile, grin, smirk, stern, sad, pursed, grimace, neutral, plus the expression shapes), drawn by
+`stamp_features` from the `BROW_N`/`BROW_F` tables and `_eye_n`/`_eye_f`/`_mouth`. Faces in `EXPR_CAST` (the party)
+also get `<key>_<expr>.png` for every name in `EXPRESSIONS`, for `Name[expr]:` headers. Osk's variants are hand
+edits on his map (`osk_portrait.OSK_EXPR`: eyes, brows, mouth, and ears folded back for sad and angry).
+Vary `view` yaw/pitch/roll per face so the set is not one template, but a roll squashes tall hats (keep the
+bicorne untilted). The neck leans forward 1.5 px and `View.cx` is 25.5 so heads sit ahead of the shoulders;
+centred heads looked pulled back. Sad needs the inner brow raised as well as the mouth, or readers call it neutral.
+Eyes are a lid line, one white pixel and a 2x2 iris with a white catchlight over an ink pupil; without the
+catchlight readers called every face sleepy. Hair gets strand lines (`p.line(..., clip='hair')`, width 0.8 or the
+8x8 majority reduction drops them): lit locks in H2, partings in H0, following the skull.
+Judge candidates with blind readers given only the image (no intent, no earlier feedback), at 5x and at game size;
+ask for species, facing, build and anything odd. Ramp steps closer than about 40 in luma merge at 1x, so keep the
+cheek a step darker than the muzzle or the face's direction gets lost.
+
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
@@ -62,6 +99,13 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    (one dressing per tower people), and it adds floors (`sand`, `basalt`), hazard decals (lava with wavy banks,
    steam, wind streaks: periodic so they cost few tiles), props (valve, lever, vane, dais, name steps, telescope)
    and `alts` with a mode (`walk`: blocks inside come off; `solid`: the cells block).
+   Chapter 8's Deep Clock is tools/art/ts_clock.py on the same kit: dressings `brass` (escapement, gears),
+   `conduit` (pendulum, Hall, wells) and `ember` (crown, heart); floor `plate` (diamond tread), mass `pit`, wall
+   `machine`, and painted decals for the clock's parts (gear discs with a spoke N-S or E-W, winders, pawls,
+   shutters, statues on plinths, wells, the dial, the lift, the chair, the face). One room per tileset (seven
+   sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
+   same cells, so a script can go from any state to any other (`tw_<room>_<alt>`, written by tools/maps/ch8.py).
+   Preview: `python3 tools/art/ts_clock.py [rooms]` writes build/room_<room>.png.
    **Outdoor kit** (ts_tower, Hask and the Skerry isle): `wall_zones=[(shape, kind)]` paints the faces inside a
    shape with another wall kind (the room is painted once per kind and composited by the `paint_room` wrapper
    that build_tower installs); wall kinds `columns` (basalt crags), `stilts` (plank fronts over stilts), `reef`
@@ -252,6 +296,10 @@ than cutting the art: that is per-map tile streaming at no engine cost.
    Palette 26 is Ambry's crimson coat. Stooped bodies (`body='stooped'`) sink the head 3 px and push it 2 px forward
    in profile, with a hump; `vash_frames`, `ambry_frames` and `hound_frames` in sprites.py are hand touches (beard
    open at the mouth, scholar's cap, the hound's down view with drop ears and a muzzle).
+7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
+   sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
+   (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
+   build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
 
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
