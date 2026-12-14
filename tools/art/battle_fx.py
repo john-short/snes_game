@@ -861,7 +861,8 @@ FX['crit'] = S(('flash', 18, 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('quak
 
 # boss deaths run with fx_slot = the boss; each ends erased
 def boss_common_end():
-    return [('flash', 31, 1), ('wait', 1), ('erase',), ('flash', 31, 14), ('wait', 16), ('mosaic', 0, 1), ('end',)]
+    return [('flash', 31, 1), ('wait', 1), ('erase',), ('flash', 31, 14), ('untint', 24), ('wait', 26),
+            ('mosaic', 0, 1), ('end',)]
 
 
 FX['bd_generic'] = S(   # machine / soldier: explosions, wave, mosaic, white-out

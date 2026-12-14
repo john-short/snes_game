@@ -41,6 +41,7 @@ def main():
     ap.add_argument('--levels', type=int, default=0)
     ap.add_argument('--party', default='')
     ap.add_argument('--frames', type=int, default=9000)
+    ap.add_argument('--entry', action='store_true', help='also record the battle entry wipe (OUT/entry/)')
     ap.add_argument('--every', type=int, default=2)
     ap.add_argument('--strip', action='store_true')
     ap.add_argument('--enemy-hp', type=int, default=0, help='set every enemy to this HP once the fight starts')
@@ -62,8 +63,12 @@ def main():
     open(romf, 'wb').write(rom)
     from drive import Driver
     d = Driver(rom=romf, sym=a.rom[:-4] + '.sym')
-    d.e.load_state(open(a.state, 'rb').read()); d.wait(5)
+    d.e.load_state(open(a.state, 'rb').read())
     w = d.e.wram
+    if 'fx_h6on' in S:   # states saved by an older ROM can hold junk in the FX NMI bytes,
+        w[S['fx_h6on']] = 0   # and the old four-channel window gradient on ch5-7 (poke
+        w[S['hdmaen_shadow']] &= 0x1F   # before any frame runs: it scribbles CGRAM)
+    d.wait(5)
 
     def poke16(n, v, off=0):
         w[S[n] + off] = v & 255; w[S[n] + off + 1] = (v >> 8) & 255
@@ -86,21 +91,38 @@ def main():
         lst = [x[0] for x in G.ARTS if x[6] == m and x[7] <= lv(m)]
         return lst.index(name) if name in lst else None
     fr = [0]
+    dump = [k for k in os.environ.get('FXDUMP', '').split(',') if k]
+    dumpf = open(f'{a.out}/dump.txt', 'w') if dump else None
 
     def rec(n):
         for _ in range(n):
             d.e.run(1); fr[0] += 1
             if fr[0] % a.every == 0:
                 d.e.screenshot(f'{a.out}/{fr[0]:05d}.png')
+            if dump:   # FXDUMP=sym,sym,...: their 16-bit values every frame in OUT/dump.txt
+                dumpf.write(f'{fr[0]} ' + ' '.join(f'{k}={d.r16(k):04x}' for k in dump) + '\n')
     poke16('enc_table', g); poke16('enc_counter', 1); poke16('battle_bg', ORDER.index(a.backdrop))
     w[S['map_flags']] |= 1
     fight = {S['SONG_BATTLE'], S['SONG_BOSS']} | {S['SONG_' + f['song'].upper()] for f in F if f.get('song')}
+    if a.entry:   # record the field-to-battle transition too, every frame, in OUT/entry/
+        os.makedirs(f'{a.out}/entry', exist_ok=True)
+        run0, ef = d.e.run, [0]
+
+        def run_rec(n):
+            for _ in range(n):
+                run0(1); ef[0] += 1
+                d.e.screenshot(f'{a.out}/entry/{ef[0]:05d}.png')
+        d.e.run = run_rec
     for k in range(80):
         d.step(['left', 'right', 'up', 'down'][k % 4])
         if d.r8('spc_song') in fight:
             break
     else:
         print('no fight'); sys.exit(1)
+    if a.entry:
+        for _ in range(150):
+            d.e.run(1)
+        d.e.run = run0
     party = [m for m in (d.r8('party', k) for k in range(4)) if m != 0xFF]
     if a.enemy_hp:
         rec(40)

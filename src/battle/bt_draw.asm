@@ -749,6 +749,12 @@ BtUpdateEnemyPals:
  beq @next
  lda b_fade,x
  beq @noflash_fade
+ lda b_fdur,x            ; a dissolve waits while an Art's window shape is up
+ beq ++                  ; (both would share W1/W2: bt_fx.asm FxWindows)
+ lda fx_wk
+ beq ++
+ jmp @next
+++
  dec b_fade,x
  bne +
  jsr BtEraseEnemy        ; the dissolve is over: clear its tiles

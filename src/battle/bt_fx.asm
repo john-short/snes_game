@@ -311,6 +311,8 @@ FxIris:
  lda #$40                 ; main screen clipped to black outside the colour window
  sta cgwsel_shadow
  stz cgadsub_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
  A16
  ; the leader's centre on screen
  lda actor_x
@@ -425,13 +427,16 @@ FxTear:
  lda #$33                 ; white burns in at the end
  sta cgadsub_shadow
  stz cgwsel_shadow
+ stz coldata2_shadow      ; a map's own tint channels would colour the burn
+ stz coldata3_shadow
  A16
  ldx #0
 @f:
  phx
- ; amplitude 2f, phase 6f
+ ; amplitude 3f, phase 6f
  txa
  asl a
+ adc 1,s
  sta fx_s+12
  ldy #0
 @l:
@@ -481,9 +486,13 @@ FxTear:
  bne @l
  plx
  phx
- ; mosaic swells (BG1 BG2), white creeps in over the last 10 frames
+ ; mosaic swells after the tear has opened (BG1 BG2), white creeps in over the last 10 frames
  txa
- lsr a
+ sec
+ sbc #10
+ bpl +
+ lda #0
++
  cmp #16
  bcc +
  lda #15
@@ -2218,19 +2227,23 @@ FxWindows:
  rts
 +
  ; anything to draw?
- stz fx_s+12              ; nonzero once a dissolve is running
+ stz fx_s+26              ; nonzero once a dissolve is running
  ldx #SLOT_ENEMY*2
 -
  lda b_fdur,x
  beq +
- inc fx_s+12
+ inc fx_s+26
 +
  inx
  inx
  cpx #NB*2
  bne -
+ lda fx_wk                ; a shape owns the windows: dissolves wait (BtUpdateEnemyPals)
+ beq +
+ stz fx_s+26
++
  lda fx_wk
- ora fx_s+12
+ ora fx_s+26
  bne @on
  A8
  lda hdmaen_shadow
@@ -2247,7 +2260,7 @@ FxWindows:
  sta fx_wbuf
  jsr FxClearLines
  inc fx_wt
- lda fx_s+12
+ lda fx_s+26
  beq +
  jsr FxShredLines
 +
@@ -2267,7 +2280,7 @@ FxWindows:
 +
  stz fx_w12
  stz tmw_shadow
- lda fx_s+12
+ lda fx_s+26
  beq +
  lda #$0A
  sta fx_w12
@@ -2787,8 +2800,12 @@ FxShredLines:
  asl a
  clc
  adc b_y,x
+ ldy fx_lim
+ phy
+ ldy #224                 ; to the screen bottom: the body slides below the stage
+ sty fx_lim
 -
- cmp fx_lim
+ cmp #224
  bcs ++
  pha
  jsr FxSpan
@@ -2796,6 +2813,8 @@ FxShredLines:
  inc a
  bra -
 ++
+ ply
+ sty fx_lim
  plx
  jmp @next
 +
