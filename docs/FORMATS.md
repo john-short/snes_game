@@ -34,6 +34,9 @@ The generator named in each heading is the source of truth: change it and the 65
   shared scenes and the generated `tw_<room>_<alt>` / `w6_sail_<place>` scripts can be called from anywhere.
   An inlined script may not use a local `call` itself.
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
+- `rise ROW RATE` (after `flood ROW0`): the flood surface rises in the background to map row ROW, one pixel every
+  RATE frames (`RiseTick`, water.asm, from FieldFrame); the map gets no random fights while it rises (enc_table
+  cleared). `ifwet ROW -> label`: jump if the water has reached the middle of that row (Interlude A's caches).
 - Strings are latin-1 and zero-terminated. `\x0e Name \x0f` at the start of a box is the speaker header; the compiler emits box and line breaks as control bytes (`$0A` line, `$0C` box).
 - Strings are stored **pair-compressed** (scriptc `compress`, Re-Pair / multi-level DTE). `TextDict` (512 bytes, at
   `$xx8000` of the first string bank, before `Str_0`) holds two bytes per byte value: left and right symbol, or `0, 0`
@@ -41,8 +44,8 @@ The generator named in each heading is the source of truth: change it and the 65
   (nesting at most `MAX_DEPTH` = 12). `$00 $0C $0E $0F` are never paired, so they are always raw in the stream;
   `$0A` may be. field/script.asm `TextGetc` expands codes (left symbol first, right symbols waiting on `text_dstk`,
   16 bytes). The dictionary is rebuilt from all strings each build; the compiler round-trips every string through
-  `decompress` (the Python mirror of TextGetc) and fails on a mismatch. Text was 151,450 bytes raw, 84,456 packed
-  (Dec 14, Ch1-6).
+  `decompress` (the Python mirror of TextGetc) and fails on a mismatch. Text was 161,102 bytes raw, 89,649 packed
+  (Dec 14, Ch1-6 with Interlude A: 71,453 saved).
 
 ## Save files (src/menu/menu_save.asm)
 - SRAM `$70:0000`, 3 files x `$800` bytes. Each file is `"LNSA"`, checksum (word), ~checksum (word), then a copy of `save_start..save_end`.
@@ -104,4 +107,7 @@ the sample's looped tail fades under the ADSR sustain rate). SFX pointer table a
   and writes the `w6_sail_<place>` scripts (build/scripts/gen_world.evt: `warp world X Y dir`).
 - `WorldMarks`: 8 bytes: x, y, kind (0 tower, 1 town), lit flag. `WorldRegions`: one encounter-group word per
   region (`REGIONS`). `WorldTideTable`: 8 bytes per basin (two list pointers, two flags).
+- `WorldCreep` (`WORLD_NCREEP` entries, `WORLD_CREEP_RATE` frames each): Interlude A's tide race, the Sump's step 1
+  cells (cell word, char, terrain) ordered deepest first. The Sump's step 1 itself is flagged `IA_DONE`, step 2
+  `MIRE_LIT`.
 - `WorldHdma`: 6 bytes per heading (bank, M7A/B table address, M7C/D table address, pad).

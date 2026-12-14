@@ -106,6 +106,10 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
 | Day 5 | | | The old pilgrim; Veil at dusk; Pell joins; the Archive that night. |
 | Day 6 | | Corvane interviews him in the keep that night, Mira in irons at the back. | Dawn in Solenne's study; Hob's letter. After dark: the Shoals; the Argus finds them at the gate near midnight; the cell. |
 | Day 7 | Dawn: the gate-open signal; Corvane sails on the *Meridian* for the Seabed Gate (the gun at dawn). | The oubliette; takes the Argus's beam for Mira; carried down the Shoals by Durrow's men. | Small hours: Tamsin opens the cell; Osk, Pell; Vash; the oubliette; she shuts the Argus down. Ch6 counts in weeks from here. |
+| Day 9 | | Brindle; put to bed (Rhee). | Brindle. |
+| Day 26 | The *Meridian* is aground on a mud bar in the deep channel (Durrow's men see her stern lights in one place every night); Tamsin reckons a week or two to dig her off. | Sits up; gives Mira the lens and the rite. | Hob's bed; Teo and the *Gristle*; Hask (the elders confess: Admiralty coin to row the snuffer crates, the chart sold to Hob in the spring, Corvane's warning); the Skerry Light that night. |
+| Day 27-30 | The Skerries' tide comes back a hand a day. | | Sleeps till dawn after the Skerry Light. Gale Rock (always after Skerry: its dock opens on SKERRY_LIT): the marines, the Roc; Corvane comes across the Banks on a launch (left the *Meridian* digging) and shows the Net: six stars. |
+| Day 31 | Two basins refilling; the water runs into the Sump from both sides. | | Interlude A: the tide race to the abbey rock, the Tidewives led up through the flooding precinct into the chancel; Sallow leaves for the Mire Light that night on the reed boats, Wren after her. |
 
 ## Style sheet (names and spellings)
 - "the pilgrim road" (never Sea Road or Sea Lane); "the seabed" (not sea bed or sea floor); "the abbey" in lower

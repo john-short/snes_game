@@ -410,4 +410,5 @@ FollowStep:
 ; flag | $8000 for "unless"), field sprite, script when spoken to. $FFFF ends.
 FollowerTable:
  .dw F_HOB_FREED, F_ARGUS_BROKEN | $8000, SPR_HOB, SCR_f5_hob_walk
+ .dw F_IA_LEAD, F_IA_DONE | $8000, SPR_NOVICE, SCR_a6_ama_walk   ; Interlude A: Novice Ama
  .dw $FFFF

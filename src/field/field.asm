@@ -77,6 +77,7 @@ FieldEnterMap:
  jsl Bg3Clear
  jsl DrawActors
  stz water_on            ; a flood belongs to one scene
+ stz rise_rate
  jsl LightRestore
  jsr CheckpointSave
  ; music
@@ -344,6 +345,7 @@ FieldFrame:
  jsl OamClear
  jsl DrawActors
  jsl StormTick           ; rain sprites and lightning (storm.asm)
+ jsl RiseTick            ; a rising flood (water.asm, script op rise)
  jsl AnimTick
  jsl WaitFrame
  A16

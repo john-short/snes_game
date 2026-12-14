@@ -8,8 +8,12 @@ Hob's bed scene in Brindle, boards the Gristle with Teo, sails to Hask (the
 elders), sails to the Skerry Light (four vent valves, the names, the Cinder
 Matron, the relighting), sails north to Gale Rock (the sentry, the wind hall
 and its vane, the barracks, the gallery, the Tempest Roc, Corvane at the
-telescope). Fights on the way are fought with the shared battle policy.
-Exit status 0 = both towers lit (saves build/ch6_end.state).
+telescope), then Interlude A (the tide call at the Gale landing, the race to
+the abbey, the flooding court, cloister and nave with their three caches,
+the chancel) and the Mire Light (tools/emu/play_ch6_mire.py). Fights on the
+way are fought with the shared battle policy. LS_SAVE_IA=1 stops at the start
+of the race and saves build/ch6_ia.state (for debugging the world map).
+Exit status 0 = the Mire Light lit (saves build/ch6_end.state).
 
 Run from the repo root after a plain build:  python3 tools/emu/play_ch6.py
 """
@@ -19,13 +23,15 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playkit import Play, GameOver, save_state  # noqa: E402
+from play_ch6_mire import play_mire, leave_mire  # noqa: E402
 
 p = Play.from_state('build/ch5_end.state', 'build/ch5_end.rom', 'tools/emu/play_ch5.py')
 d, n, S = p.d, p.n, p.S
 go, warp_to, snap, low, party, lv = p.go, p.warp_to, p.snap, p.low, p.party, p.lv
 
 # world-map docks (tools/art/m7world.py DOCKS)
-DOCK = {'brindle': (268, 924), 'gallow': (318, 668), 'hask': (712, 736), 'skerry': (876, 900), 'gale': (868, 236)}
+DOCK = {'brindle': (268, 924), 'gallow': (318, 668), 'hask': (712, 736), 'skerry': (876, 900), 'gale': (868, 236),
+        'abbey': (562, 742), 'mire': (444, 932)}
 
 
 def flag(name):
@@ -204,7 +210,11 @@ try:
     scene(lambda: flag('G6_GALLERY'), 100)
     snap('gallery')
     go(18, 16); p.talk_through('up')                          # chest
-    if low(80):                                               # back to the stove before the Roc
+    for _ in range(4):                                        # back to the stove before the Roc
+        if not low(80):
+            go(30, 10)
+            if not low(80):
+                break
         warp_to(3, 9, 'gale_2', 'up')
         shrine(8, 12)
         warp_to(21, 10, 'gale_gallery', 'up')
@@ -215,6 +225,43 @@ try:
     scene(lambda: flag('G6_CORVANE') and flag('GALE_LIT'), 700)
     need('GALE_LIT', 'the Gale relighting')
     snap('gale lit')
+
+    # ---- Interlude A: the tide comes back ----
+    warp_to(10, 23, 'gale_gallery', 'down')
+    warp_to(3, 9, 'gale_2', 'down')
+    warp_to(4, 23, 'gale_1', 'down')
+    warp_to(14, 25, 'gale_isle', 'down')
+    shrine(12, 13)
+    board(14, 21, 27)                                         # the tide call, then aboard
+    need('IA_RACE', 'the tide call')
+    if os.environ.get('LS_SAVE_IA'):                          # debugging: a state at the start of the race
+        save_state(d, 'build/ch6_ia.state', 'build/ch6_ia.rom')
+        sys.exit(0)
+    t_race = p.frames()
+    sail('abbey')
+    scene(lambda: flag('IA_LEAD'), 200)
+    need('IA_LEAD', 'the camp scene')
+    print(f'  race: {(p.frames() - t_race) / 60:.0f} s, tide {"first" if flag("IA_SLOW") else "behind"}')
+    snap('camp')
+    go(3, 26); p.talk_through('left')                         # a sister's bundle (lost if slow)
+    warp_to(35, 11, 'abbey_cloister', 'up')
+    scene(lambda: flag('IA_CLOISTER'), 60)
+    snap('cloister flood')
+    go(4, 7); p.talk_through('up')                            # the oil cask
+    warp_to(17, 4, 'abbey_nave', 'up')
+    scene(lambda: flag('IA_NAVE'), 60)
+    go(26, 15); p.talk_through('right')                       # the medicine chest
+    go(15, 12)
+    d.step('up'); d.wait(30)
+    scene(lambda: flag('IA_DONE') and d.r16('world_on'), 400)
+    need('IA_DONE', 'the chancel scene')
+    print(f'  caches: {[flag("IA_GOT%d" % i) for i in (1, 2, 3)]}')
+    d.wait(60)
+
+    # ---- the Mire Light (tools/emu/play_ch6_mire.py) ----
+    sail('mire')
+    play_mire(p)
+    leave_mire(p)
     save_state(d, 'build/ch6_end.state', 'build/ch6_end.rom')
 except GameOver as e:
     ok = False

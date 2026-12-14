@@ -140,8 +140,12 @@ def play_mire(p):
     light('mire_3', 'b')
     heal_at(15, 25)
     light('mire_3', 'c')
-    shrine(15, 25)
-    print(f'before the Mire Mother: lv {[lv(m) for m in party()]}')
+    for _ in range(4):                                # heal, then walk to the stair; fights on the way: back again
+        shrine(15, 25)
+        go(13, 13)
+        if not low(80):
+            break
+    print(f'before the Mire Mother: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]}')
     warp_to(13, 12, 'mire_top', 'up')
     # ---- the lamp room ----
     scene(lambda: flag('M6_TOP'), 100)
@@ -155,9 +159,19 @@ def play_mire(p):
 def leave_mire(p):
     """Back down the tower to the jetty and aboard the Gristle."""
     d, n = p.d, p.n
+
+    def rest(x, y):                                   # the floor's shrine lamp at (x, y), if anyone is hurt
+        for _ in range(3):
+            if not p.low(90):
+                return
+            p.go(x, y + 1)
+            p.talk_through('up', presses=60)
     p.warp_to(9, 19, 'mire_3', 'down')
+    rest(15, 25)
     p.warp_to(13, 27, 'mire_2', 'down')
+    rest(19, 25)
     p.warp_to(17, 27, 'mire_1', 'down')
+    rest(17, 29)
     p.warp_to(15, 31, 'mire_isle', 'down')
     p.go(17, 26)
     for _ in range(3):

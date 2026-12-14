@@ -393,5 +393,6 @@ script m6_relight
   setflag FLOAT_HULL
   text "The Gristle can now sail on shallow water."
   text "Mother Sallow: And Wren. When you go back down... take the baskets with you. Give the fish to the children."
+  heal
   fadein
   end

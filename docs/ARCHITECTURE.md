@@ -166,7 +166,14 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   ch4 paints colour 0 per line there (sky gradient, `WorldSky`); ch5 adds a haze with COLDATA (`WorldFog`,
   CGADSUB `$01`). HDMAEN `$36`. The camera is 128 px behind the yacht (yacht at screen line 176).
 - Terrain bytes (class | region<<4) are copied to `$7F0000` (shares MAP_BUF); `WorldClassMax` gives each class a
-  top speed (0 = can't sail). Lit towers raise their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
+  top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set). Lit towers raise
+  their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
+- Interlude A's tide race (`WorldRaceSetup`, `WorldCreepTick`): while `IA_RACE` is set and `IA_DONE` isn't, one
+  `WorldCreep` cell turns to water every `WORLD_CREEP_RATE` frames: terrain byte at once, plane byte through the
+  general DMA queue (one byte, VMDATAL). `w_creep` = byte offset of the next entry; `WorldEnter` asks for a fresh
+  start (`$FFFE`), `WorldReenter` (after a battle) keeps it and writes the cells reached so far back in with the
+  screen off. The last cell sets `IA_SLOW`. Music `tidal` while it runs. Docks have a condition flag: the abbey
+  dock exists only while `IA_RACE`, the Mire's only after `IA_DONE`, Gale Rock's after `SKERRY_LIT`.
 - Fights: a distance counter (`w_enc`, 1/16 px) and the region's encounter group (`WorldRegions`); `StartBattle`
   returns through `WorldReenter` while `world_on`. Docks: within 24 px of a dock, A runs `WorldDock` ->
   `WorldLeave` -> `FieldEnterMap` -> `FieldMain` (stack reset).
