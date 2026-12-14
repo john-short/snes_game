@@ -260,6 +260,27 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Flats: the lone salt pan moved off the trail (12,25).
 - Open: Gallow/Veil/Tolle interiors on their own sets, wall depth in rooms, Brindle scale (style r1 S16).
 
+## Tower identities and field/battle match (style review r1 S3/S4, Dec 14, milestones/towers-r1/)
+- The four tower interiors are no longer one cobble room in four tints. Each has its own walls, floor,
+  palette and props, taken from its battle backdrop:
+  - Skerry Light (dressing `skerry_tower`; the isle keeps `skerry`): warm red-brown basalt flags, ring walls of
+    upright basalt columns (`columns`), arched windows glowing with forge light (`ember_window`), ember-lit
+    joints round the lava (`emberflags` zones) and round the Matron's dais.
+  - Mire Light: walls of reed bundles lashed with rope over the old stone foot, black with wet up to a weed
+    tide line (`reedbound`); drowned moss-furred columns in the bog (`drowned`). In play the Mire is mostly
+    seen through its fog: its colours are the main build's (light.asm FOG_*).
+  - Veil Lantern: by night, as its battle: polished indigo marble with glass-teal veins, glass walls (night
+    panes in brass mullions over a marble plinth, `glass`) instead of limestone and barred windows; the battle
+    backdrop's floor and walls use the same marble.
+  - Rime Light: frost-glazed granite under a snow cap with icicles and rime feathers (`icewall`), big
+    frost-grey flags (`rimeflags`) with sheets of re-frozen glaze (`glaze` zones) on rime_1 and rime_2;
+    rime_3 gets the walls (its ice sheet and pillars are the build thread's).
+- Backdrops repainted to show the field's place and time: Archive (a pale stone drum with tall windows,
+  low curved bookcases, pale terrazzo with gold rings, as archive_1..3), fort casemate (cooler stone, a
+  bluer night; the after-signal dawn is a grey-violet first light, not a warm dusk), Shoals (a moonlit night,
+  lighter and greyer). In-game mean luma/saturation field vs battle now within 0.12 for Skerry, Lantern,
+  Rime, fort, Shoals and Archive (milestones/towers-r1/pairs.png). The Mire's gap is its pale fog.
+
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
   round turrets, slate roofs; rock-lip coast with surf; the boat hauled up, the signal mast, stores under a

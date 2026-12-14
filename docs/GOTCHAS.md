@@ -402,6 +402,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Combo metatiles for props on a big ground block.** A prop drawn over a 16 px ground tile breaks a 64 px
   block's cracks; ts_village adds `bay<xy>+<prop>` (the prop's upper layer over the exact block cell), no tiles.
 
+- **Backdrop floors: no diagonal lines.** The floor below the horizon is converted for the perspective
+  scroll, so a long diagonal (spokes of a floor rose, a slanted inlay) comes out as a zigzag. Use rings
+  (ellipses) and horizontal bands; the Archive backdrop lost its spokes for this.
+- **Field vs battle colour check.** Compare in-game shots, not map renders: the night maps are tinted by colour
+  math and the Mire by its fog (milestones/towers-r1/scripts: cap.py fields by warp poke, capbt.py one forced
+  fight per backdrop from a hask boot, pairs.py the numbers). Target |dL| and |dS| <= 0.12.
+
 ## Menus and text canvases (UI review r1 fixes, Dec 14)
 - Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the
   pending upload range; the old values drop the new canvas's tiles and the cells show whatever was in VRAM (the
