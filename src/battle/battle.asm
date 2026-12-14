@@ -446,7 +446,7 @@ BtSetupEnemy:
 ; feet above it, and a right-column member's 14 px step forward
 ; (BtAttackAnim) stops short of the left column (sprite review r1).
 PartyPosX:
- .dw 192, 230, 192, 230
+ .dw 186, 224, 186, 224
 PartyPosFeet:
  .dw 94, 116, 138, 158
 
