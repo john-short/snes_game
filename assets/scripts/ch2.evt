@@ -425,8 +425,8 @@ script go_init
   move 10 up
   wait 20
   boxtop on
+  face 1 down
   text "Back in Port Gallow, Teo is carried up the quay to the surgeon. Captain Durrow meets them at the tower door."
-  move 1 down face_left
 done:
   end
 
