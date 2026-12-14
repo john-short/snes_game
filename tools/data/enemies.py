@@ -320,7 +320,7 @@ FORMATIONS = [
     F('road2', ['Silt Louse', 'Pilgrim Shade']),
     F('road3', ['Pilgrim Shade', 'Pilgrim Shade']),
     F('road4', ['Reef Knight', 'Silt Louse']),
-    F('road5', ['Mire Ray', 'Silt Louse', 'Mire Ray']),
+    F('road5', ['Mire Ray', 'Silt Louse']),          # three wiped a two-member L17 party with no tonics left
     F('road6', ['Reef Knight']),
     F('arch7', ['Book Moth', 'Inkling']),
     F('fort1', ['Marine', 'Marine']),

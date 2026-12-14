@@ -284,12 +284,21 @@ class Play:
     # ---- the Mode 7 world map (Chapter 6 on) ----
     W_OPEN = {0, 1, 2, 3, 7}          # terrain classes the yacht can cross (WorldClassMax > 0)
 
+    def w_open(self):
+        """Classes the yacht crosses now: shallow water too once it has the float hull (w_float)."""
+        try:
+            fl = self.d.r16('w_float')
+        except Exception:
+            fl = 0
+        return self.W_OPEN | {4} if fl else self.W_OPEN
+
     def world_path(self, tx, ty):
         """Cells (128x128, 8 px) from the yacht to world pixel (tx, ty), kept off the shore."""
         import heapq
         w = self.d.e.wram
         cls = [w[0x10000 + i] & 15 for i in range(128 * 128)]
-        ok = [c in self.W_OPEN for c in cls]
+        opn = self.w_open()
+        ok = [c in opn for c in cls]
 
         def near(i):
             x, y = i % 128, i // 128
@@ -360,7 +369,7 @@ class Play:
                     cx, cy = ax + (bx - ax) * i / steps, ay + (by - ay) * i / steps
                     for o in (-3, 0, 3):
                         qx, qy = int(cx + nx * o) // 8, int(cy + ny * o) // 8
-                        if not (0 <= qx < 128 and 0 <= qy < 128) or (w[0x10000 + qy * 128 + qx] & 15) not in self.W_OPEN:
+                        if not (0 <= qx < 128 and 0 <= qy < 128) or (w[0x10000 + qy * 128 + qx] & 15) not in self.w_open():
                             return False
                 return True
             px, py = path[min(k, len(path) - 1)]

@@ -119,9 +119,11 @@ def play_lantern(p):
     p.snap('veil under the guns')
     go(23, 8)
     for _ in range(3):
-        p.talk_through('up', presses=80)                 # Solenne, then "Climb?" -> yes
+        p.go(23, 7)                                      # the open doorway: Solenne, then "Climb?" -> yes
+        scene(lambda: n.map_name() == 'lantern_1', 200)
         if n.map_name() == 'lantern_1':
             break
+        go(23, 8)
     if n.map_name() != 'lantern_1':
         raise GameOver(f'the Academy doors did not lead up (at {n.map_name()} {d.pos()})')
     n.finish()

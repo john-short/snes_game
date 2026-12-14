@@ -90,6 +90,7 @@ def veil():
     face(m, VEIL_GARDEN_DOOR[0], VEIL_GARDEN_DOOR[1], 'door')             # Solenne's garden door (east wing)
     m.sign(19, 7, 'v_acad_plaque')
     m.sign(23, 7, 'v_gate'); m.sign(24, 7, 'v_gate')
+    m.trigger(23, 7, 'v_gate', 'if L6_ARRIVED'); m.trigger(24, 7, 'v_gate', 'if L6_ARRIVED')   # the doorway is open in Ch6
     # west: the Lamplighter's Rest; east: a bookbinder's, shut
     building(m, rnd, 0, 8, 8, 4)                       # faces rows 13-14... lower row 14
     m.rect(0, 15, 8, 7, 'pave')
@@ -167,8 +168,8 @@ def veil():
     for t in ('pave2', 'pave3'):                       # the processional way, swept
         m.replace(t, 'pave', 23, 8, 2, 14)
     # people
-    m.npc(23, 8, 'proctor', 'down', 'still', 'v_gateguard', 'unless L6_ARRIVED')   # 1 (on the barricade from Ch6)
-    m.npc(24, 8, 'proctor', 'down', 'still', 'v_gateguard', 'unless L6_ARRIVED')   # 2
+    m.npc(23, 8, 'proctor', 'down', 'still', 'v_gateguard', 'unless IA_DONE')   # 1 (on the barricade from Ch6)
+    m.npc(24, 8, 'proctor', 'down', 'still', 'v_gateguard', 'unless IA_DONE')   # 2
     m.npc(15, 15, 'elder', 'down', 'wander', 'v_scholar')              # 3
     m.npc(31, 15, 'scholar', 'left', 'wander', 'v_student')            # 4
     m.npc(10, 20, 'villager_f', 'right', 'still', 'v_vendor')          # 5: apothecary stall

@@ -135,8 +135,8 @@ map:
   KKKKKKKKKKKKKK^^^^^^RRRRRRRR^^^^^^KKKKKKKKKKKKKK
   KKKKKKKKKKKKKKKKKKKKRRRRRRRRKKKKKKKKKKKKKKKKKKKK
 npcs:
-  23 8 proctor down still v_gateguard unless L6_ARRIVED
-  24 8 proctor down still v_gateguard unless L6_ARRIVED
+  23 8 proctor down still v_gateguard unless IA_DONE
+  24 8 proctor down still v_gateguard unless IA_DONE
   15 15 elder down wander v_scholar
   31 15 scholar left wander v_student
   10 20 villager_f right still v_vendor
@@ -153,6 +153,8 @@ warps:
   22 45 pilgrim_road 18 2 down
   23 45 pilgrim_road 18 2 down
 triggers:
+  23 7 v_gate if L6_ARRIVED
+  24 7 v_gate if L6_ARRIVED
   24 45 v4_south
   25 45 v4_south
   26 45 v4_south
