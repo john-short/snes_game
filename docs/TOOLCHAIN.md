@@ -135,6 +135,9 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 - `move` steps: `left`, `up3` (repeat), `face_down`, `aside_left` (go that way, or the opposite way if blocked).
   The actor is `player`, `self` (the NPC that started the script), `follower` (the party's follower, field/sight.asm), or a number. Actors 1, 2... go to the map's npcs (and chests, which are actors too) in order, **but an NPC whose condition fails at map load takes no slot**, so later numbers shift. To keep numbers stable, put conditional NPCs last, or spawn them unconditionally and use show/hide.
 - Text: `\p` new box, `\n` new line. `Name: text` at the start of a box shows a gold speaker header.
+  If `Name` has a portrait (assets/portraits/faces.txt, packed into build/gfx/faces.json) the box shows it on the left
+  and the text wraps 48 px narrower beside it. `Name[expr]: text` picks an expression (`<key>_<expr>.png`); an
+  unknown expression fails the build. Narrator boxes (`narr` mode) never show a face.
   Text is wrapped by pixel width with the VWF font, 3 lines per box, and split at sentence ends.
   **The build fails** on a stranded one- or two-word box (ORPHANS) and warns about flags that are tested but never set.
 - To add an opcode, add it to `OPS` in scriptc.py, `ScrOps` in field/script.asm, and this list.
