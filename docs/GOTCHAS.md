@@ -32,6 +32,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Field RAM ends at `$0E00` and script RAM at `$1000`. `.assert`s catch overflows.
 
 ## Field and script traps
+- The speaker header carries a raw face byte (`$0E F Name $0F`). Anything that walks a dialogue string (TextGetc
+  callers, scriptc's char checks, test decoders) must skip the byte after `$0E`; `F` = `$80+id` would otherwise
+  print as a glyph or be paired by the compressor.
+- A face borrows OBJ palette 3 and OBJ tiles 256+. Code that writes OBJ palette 3 during dialogue (storm maps
+  use it for rain) is undone by `FaceOff`, which restores the saved copy when the box closes; draw new OBJ art in
+  that palette only outside text boxes, or save/restore it the same way.
 - Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene Osk has joined, his Gristle NPC (10) is absent and the chests are 10-11, so the scene spawns 13-15 (and borrows the square's lieutenant, actor 2, with `setpos`).
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
@@ -399,6 +405,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
+
+- An enemy battler's `b_luck` holds its level (BtSetupEnemy), not luck; the victory XP gap scale reads it. Item ids are list positions in gamedata.py: append new items, never insert.
 - SFX are judged by peak level, but a sound that is all 20-60 Hz peaks high and is silent on a TV: check
   `song_report --sfx`'s A-weighted column. The kick, tom and snare (div=2) are an octave lower per octave under o5.
 - A battle in a script returns to the map's song before the next script line runs, so `music X` after `battle`
@@ -419,6 +427,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
 - The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
   40-90 tiles, so a three-picture formation fits, but keep new ones near that size.
+- `TextClose` returns with A clobbered when a text box was open (it only keeps A when none was). Save an op's operand across it (OpShop: every shop after a line of dialogue opened shop 0, Brindle's stock, until the economy pass).
 - **Emulator states from an older build scribble battle colours.** The window-gradient HDMA table pointers (ch4-7 then,
   ch4 since battle FX r1) are set only by WinGradSetup (boot, world map). A `.state` saved by an older build keeps the old pointers; when bank
   `$80` code grew by a non-multiple of 5 bytes the channels read the gradient tables misaligned and wrote junk to
@@ -481,6 +490,22 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   status box) must map its cells again after each redraw (`BtDrawNames` does it without `VwfOpen`'s wait).
 - `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
 - `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
+- In menus `PrintStr` is VWF (`MvPrintStr`): spaces no longer line things up, and `t0` after a string is narrower
+  than its length. Print each column as its own string at its own col (`MStrShopBuy/Sell/Leave`, inn Stay/Leave).
+- `MvFreeRect` uses `mv_c` as scratch: keep anything held in `mv_c` on the stack across it (it hung the file
+  screen: the draw loop ran past the run's end).
+- Strings passed to `PrintStr` in menus may hold UI glyphs (`$7F+`): `MvPrintStr` prints them as fixed cells
+  between VWF runs; `VwfFont` only covers `$20-$7F`.
+- Bots: a 1-frame direction tap does not always turn a standing player (the field loop can lag a frame), so
+  `Nav.talk` checks `actor_dir` and retries with longer holds. The Gull Cave shrines' left-hand cells are blocked
+  by their light rim although `Nav.path` thinks they are free: play_ch1 talks to them from below.
+- `pad_pressed` used to come only from `WaitFrame`'s own edge test, so a short tap during a multi-frame redraw
+  vanished (battle list scrolls took ~5-10 frames and dropped 8-frame taps). The NMI latch (`pad_latch`, used while
+  `pad_buf` is set) fixes it for the battle lists. Don't turn it on game-wide without re-running the bots: taps they
+  relied on being swallowed start to count.
+- Battle list scrolls repaint the rows only (`BtDrawRows`: `VwfClear` + text, no `VwfOpen` wait, no frame redraw).
+- BG3 has no free VWF tiles left in battle (234-255 went to the description strip): a new battle canvas has to
+  share a range that is never on screen at the same time (as the list and the message bar do).
 
 
 ## Cutscene staging (stage.asm, Dec 14)
@@ -521,6 +546,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Random cave dressing can block a bot's shrine approach.** `cave_dress` put a boulder at gull_3 (21, 4), the cell
   play_ch1 stood on to face the top shrine; the talk did nothing and the bot died in the Depths. Bots now
   approach from (22, 5); check a shrine's approach cell after any map dressing change.
+- **World map lines HORIZON..SKY_LINES-1 are plane, not sky.** M7SEL switches at WORLD_HORIZON (40) but the
+  sky table runs to SKY_LINES (49): the fog table must start at HORIZON or those lines show raw far sea.
+  Anything bright in a far char (glints, foam) aliases into grain or a white line near the horizon.
+- **Script-held scenes skip FieldFrame.** Dialogue waits call ScriptFrame, so per-frame field effects
+  (StormTick) must be called there too, or the rain freezes under the narration.
 - **mapc's map size estimate must match the header.** The header grew a flags high byte (32 bytes) but `size`
   still counted 31, so maps packed one byte per map past a bank end ("bank overflow at BBFFE2" once Chapter 8's
   seven maps went in). Keep `size` in compile_map in step with every `.db/.dw/.dl` added to the header.
@@ -529,3 +559,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   few boxes later the party was on the Mode 7 world map).
 - **A boss song as a map's stand-in music makes the bots think every step is a fight** (playkit FIGHT includes
   every formation `song=`): Chapter 8 used `engine` (the Index Engine's) and play_ch8 hung in battle() at once.
+
+- The DSP's key-off release takes 8 ms from full level. Keying a ringing drum off two ticks early at fast tempi (so
+  the release finishes before the next KON) made meridian_guns' clicks worse (big 3.5 -> 8.5/min): the forced
+  release of a loud kick or tom is itself a step. Fix fast drum re-keys in the arrangement (fewer, slower hits).
+- `song_report` clk counts sharp percussive onsets too: a woodblock or pizz at 152 bpm reads as ~10 clicks/min in a
+  sparse mix and disappears once a sustained layer masks it. Find the source with per-channel mutes before changing gates.
+- Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
+  into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
+  repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.

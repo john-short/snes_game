@@ -33,6 +33,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'emu'))
 import song_report as SR  # noqa: E402
+import mml  # noqa: E402
 from pitch import harmonic_pitch  # noqa: E402
 from tuning import onsets, midi_of  # noqa: E402
 
@@ -42,6 +43,7 @@ WOB_C = 8.0
 WOB_ENSEMBLE = 10.0    # sections (violins, cellos) chorus by nature
 ENSEMBLE = {'strings', 'cello'}
 ATTACK_MS = 30.0
+SHRILL_PCT = 25.0   # share of a held note's energy above 4 kHz (Ch7/8 music review P1: violin o5g+ 39 %)
 SOFT_ATTACK = {'flute', 'reed', 'strings', 'cello', 'choir', 'horn'}
 STEP = 4.5          # two wholes + a quarter at 120 bpm
 
@@ -90,7 +92,11 @@ def measure_note(x, s0, f_exp):
     tr = tr[~np.isnan(tr)]
     wob = float(np.percentile(tr, 95) - np.percentile(tr, 5)) if len(tr) > 20 else 0.0
     wrate = rate_of(tr, 200) if len(tr) > 20 else 0.0
-    return dict(attack=attack, trem=trem, trate=trate, wob=wob, wrate=wrate)
+    held_seg = x[s0 + int(0.4 * RATE):s0 + int(1.9 * RATE)]
+    P = np.abs(np.fft.rfft(held_seg * np.hanning(len(held_seg)))) ** 2
+    f = np.fft.rfftfreq(len(held_seg), 1 / RATE)
+    bright = float(100 * P[f > 4000].sum() / max(P[f > 30].sum(), 1e-12))
+    return dict(attack=attack, trem=trem, trate=trate, wob=wob, wrate=wrate, bright=bright)
 
 
 def render():
@@ -127,9 +133,12 @@ def main():
             flags.append('WOBBLE')
         if r['name'] in SOFT_ATTACK and r['attack'] < ATTACK_MS:
             flags.append('HARD ATTACK')
+        top = mml.TOP.get(r['name'])
+        if r['bright'] > SHRILL_PCT and (top is None or midi_of(r['note']) - 12 <= top):
+            flags.append('SHRILL')
         bad += bool(flags)
         print(f"{r['name']:8s} {r['note']:5s} attack {r['attack']:5.0f} ms  trem {r['trem']:4.1f} dB @{r['trate']:4.1f} Hz  "
-              f"wob {r['wob']:5.1f} c @{r['wrate']:4.1f} Hz  {' '.join(flags)}", flush=True)
+              f"wob {r['wob']:5.1f} c @{r['wrate']:4.1f} Hz  >4k {r['bright']:4.1f} %  {' '.join(flags)}", flush=True)
     print(f'{bad} held notes unsteady or too hard')
     return 1 if bad else 0
 

@@ -17,7 +17,7 @@ L
 o4 a2 g4 | f2 e4 | d2 g4 | f2. | f2 g4 | e2 c+4 | d2 f4 | e2. | a2 b-4 | a2 f4 | b-2 a4 | a2. | > d2 c4 < | b-2 a4 | a2 g4 | c+2. |
 v60 o4 l2. f f e f a a b- > c+ d < b- b- > c+ < f f e f l4
 v76 o4 l2. g g f f f f e e g g f f g g e e l4 v69
-r2. | r2. | r2. | r2. | r2. | r2. | r2. | r2. | v56 o4 l2. d f f g v69 g g e e l4
+[r2.]8 v56 o4 l2. d f f g v69 g g e e l4
 #ch 2
 @organ v55 p15 l4 q6
 L
@@ -33,7 +33,7 @@ r4 o5 d d | r4 o5 d d | r4 o4 a a | r4 o4 a a |
 r4 o4 f f | r4 o4 f f | r4 o5 e e | r4 o5 e e |
 r4 o5 d d | r4 o5 d d | r4 o4 a a | r4 o4 a a |
 r4 o4 b- b- | r4 o4 b- b- | r4 o5 e e | r4 o5 e e |
-r2. | r2. | r2. | r2. | r2. | r2. | r2. | r2. | v40 r4 o4 a a | r4 o4 a a | r4 o4 f f | r4 o4 g g | r4 o4 g g | r4 o4 g g | r4 o5 e e | r4 o5 e e | v55
+[r2.]8 v40 r4 o4 a a | r4 o4 a a | r4 o4 f f | r4 o4 g g | r4 o4 g g | r4 o4 g g | r4 o5 e e | r4 o5 e e | v55
 #ch 3
 @organ v52 p5 l4 q6
 L
@@ -49,7 +49,7 @@ r4 o4 b- b- | r4 o4 b- b- | r4 o4 f f | r4 o4 f f |
 r4 o4 d d | r4 o4 d d | r4 o5 c+ c+ | r4 o5 c+ c+ |
 r4 o4 b- b- | r4 o4 b- b- | r4 o4 f f | r4 o4 f f |
 r4 o4 g g | r4 o4 g g | r4 o5 c+ c+ | r4 o5 c+ c+ |
-r2. | r2. | r2. | r2. | r2. | r2. | r2. | r2. | v38 r4 o4 f f | r4 o4 f f | r4 o4 d d | r4 o4 e e | r4 o4 d d | r4 o4 e- e- | r4 o5 c+ c+ | r4 o5 c+ c+ | v52
+[r2.]8 v38 r4 o4 f f | r4 o4 f f | r4 o4 d d | r4 o4 e e | r4 o4 d d | r4 o4 e- e- | r4 o5 c+ c+ | r4 o5 c+ c+ | v52
 #ch 4
 @bass v86 p10 l4 q6
 L
@@ -98,11 +98,7 @@ v62 o5 a2 g4 | f2 e4 | d2 g4 | f2. | f2 g4 | e2 c+4 | d2 f4 | e2. | v54 o5 d2. |
 #ch 7
 @strings q8 v65 p2 l4 E1
 L
-r2. | r2. | r2. | r2. |
-r2. | r2. | r2. | r2. |
-r2. | r2. | r2. | r2. |
-r2. | r2. | r2. | r2. |
-v54 o3 l8 d d d d d d l4 | o3 l8 d d d d d d l4 | o3 l8 c c c c c c l4 | o3 l8 d d d d d d l4 |
+[r2.]16 v54 o3 l8 d d d d d d l4 | o3 l8 d d d d d d l4 | o3 l8 c c c c c c l4 | o3 l8 d d d d d d l4 |
 o3 l8 f f f f f f l4 | o3 l8 f f f f f f l4 | o3 l8 g g g g g g l4 | o3 l8 a a a a a a l4 |
 o3 l8 b- b- b- b- b- b- l4 | o3 l8 g g g g g g l4 | o3 l8 g g g g g g l4 | o3 l8 a a a a a a l4 |
 o3 l8 d d d d d d l4 | o3 l8 b- b- b- b- b- b- l4 | o3 l8 a a a a a a l4 | o3 l8 d d d d d d l4 |

@@ -29,7 +29,7 @@ script m6_isle_init
   text "The Mire Light stands in the middle of it, a stump of a tower wrapped in reed matting and strung with shells. No light. No sound but the bog breathing."
   text "Sister Wren is waiting at the end of the jetty with a reed lantern, her skirts black to the knee."
   text "Sister Wren: Mira! I came ahead on the reed boats. Mother Sallow went up before dawn. She took the long pole and the snuffer cap."
-  text "Mira: To stop us."
+  text "Mira[angry]: To stop us."
   text "Sister Wren: To stop the lamp. She thinks if it burns, the thing in the bog wakes hungry. She thinks a great many things. So did I, once."
   cast osk
   text "Osk: The thing in the bog."
@@ -75,7 +75,7 @@ script m6_lamp_1a
   call tw_mire_1_a
   text "Under the black water something pale stirs, and a run of old planks rises, streaming, to meet the light."
   cast pell
-  text "Pell: The boards float up to a lit lamp. Of course they do. Why wouldn't they."
+  text "Pell[surprised]: The boards float up to a lit lamp. Of course they do. Why wouldn't they."
   text "Sister Wren's voice, behind them in the fog: They were built to. The sisters sank them, so nobody would climb without a light."
 no:
   uncast
@@ -108,8 +108,8 @@ script m6_lamp_1c
   call tw_mire_1_c
   text "The last of the fog in the hall burns off like breath from a window. North of the middle island a short flight of boards rises to the stair."
   cast osk
-  text "Osk: Look back. You can see the whole way we came. Every lamp still burning."
-  text "Mira: That's all a keeper does, really. Leaves a light for the next one."
+  text "Osk[happy]: Look back. You can see the whole way we came. Every lamp still burning."
+  text "Mira[happy]: That's all a keeper does, really. Leaves a light for the next one."
 no:
   uncast
   end
@@ -290,11 +290,11 @@ script m6_baskets
   setflag M6_FEED
   text "Reed baskets around the well, full of fish heads and shellfish and rice cakes wrapped in kelp. Two have been tipped in. The rest are waiting."
   cast tamsin pell osk
-  text "Tamsin: These are fresh. Somebody's been coming up here every day with food."
+  text "Tamsin[surprised]: These are fresh. Somebody's been coming up here every day with food."
   text "Sister Wren comes up the stair behind them, out of breath, and stops when she sees the baskets."
   text "Sister Wren: We all did. Every new moon a sister carries a basket up and tips it in. Mother Sallow taught us. Her mother taught her."
   text "Sister Wren: We said we were feeding the sea. Keeping it resting. Something down there ate what we gave it, and it grew."
-  text "Pell: Something has been fattened on purpose in the foundations of a lighthouse. Wonderful."
+  text "Pell[angry]: Something has been fattened on purpose in the foundations of a lighthouse. Wonderful."
   text "Sister Wren: Not on purpose. Out of fear. I think that's worse."
   text "Osk: When did it start? The baskets."
   text "Sister Wren: Since before I took the veil. When the Mire Light went out the first time, and the Admiralty didn't come to mend it, and the sisters were frightened of the dark."
@@ -332,14 +332,14 @@ script m6_sallow
   spawn 11 wren 14 26 up
   text "Out in the fog, on the island in the middle of the floor, a dark figure leans on a pole with a brass cap on the end."
   text "Mother Sallow: Go back down, keeper's girl. Every lamp you light, I'll put out behind you. I've done it all morning."
-  text "Mira: Then we'll light them again. We have all day. Do you?"
+  text "Mira[angry]: Then we'll light them again. We have all day. Do you?"
   move 11 up
   text "Sister Wren: Mother. Your boards are sinking under you too."
   text "Mother Sallow: Wren. You walked them up here."
   text "Sister Wren: I walked them up here. The sea isn't resting. It's being drunk. You heard the Abbess's bells. You heard what the keeper said."
   text "Sister Wren: And I saw the baskets. A lifetime of baskets, Mother."
   text "Mother Sallow: And if the lamp burns and that thing wakes? It has eaten since my mother's time. What does it eat when we stop?"
-  text "Mira: Us, probably. So we'll be ready for it."
+  text "Mira[happy]: Us, probably. So we'll be ready for it."
   text "For a long moment Sallow says nothing. The fog moves between them."
   text "Mother Sallow: ...Then be ready."
   text "She turns and climbs, slowly, up into the fog. The pole knocks on the stair, once for each step. She does not snuff another lamp."
@@ -383,10 +383,10 @@ script m6_top
   shake 24
   text "The grate heaves. Water comes up through the bars, black and warm, and after the water a back like a hill of wet peat, and two eyes as wide as cartwheels."
   emote 9 anger 40
-  text "Osk: That's what you've been feeding."
+  text "Osk[angry]: That's what you've been feeding."
   text "Mother Sallow: That is what we called the sea."
   text "Tamsin: Fire, everyone. It's a bog thing. It'll be soft to fire."
-  text "Pell: If it swallows anyone, hit it with fire until it changes its mind."
+  text "Pell[angry]: If it swallows anyone, hit it with fire until it changes its mind."
   battle mire_mother
   setflag MOTHER_BEATEN
   music sorrow

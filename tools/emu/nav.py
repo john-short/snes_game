@@ -117,6 +117,11 @@ class Nav:
 
     def talk(self, d, presses=1, after=40):
         self.d.face(d)
+        want = {'down': 0, 'up': 1, 'left': 2, 'right': 3}.get(d)
+        for hold in (2, 4, 6):              # a 1-frame tap is lost when the field loop lags a frame
+            if want is None or self.d.r16('actor_dir') & 0xFF == want:
+                break
+            self.d.tap(d, hold=hold, after=4)
         for _ in range(presses):
             self.d.tap('a', after=after)
 

@@ -439,6 +439,113 @@ def dais_frozen(r=20):
     return _np_canvas(arr)
 
 
+# ---------------------------------------------------------------------------
+# towers r1 (style S3): the Rime Light's own architecture. The interiors were the fort's brick and
+# flags in blue; now the walls are frost-glazed granite under a snow cap with icicles hanging from
+# the coping and rime feathers at the foot, and the floors are big granite flags half glazed with ice.
+def rimeflags_tex(seed):
+    """Big granite flags (wrapped Voronoi, like the Skerry's basalt: no brick lattice), close frost-grey
+    tones, lit on the upper left, rime white in a few joints."""
+    r = random.Random(seed)
+    pts = [(4 + r.uniform(-1, 1), 4 + r.uniform(-1, 1)), (12 + r.uniform(-1, 1), 2 + r.uniform(-1, 1)),
+           (8 + r.uniform(-1, 1), 11 + r.uniform(-1, 1)), (15 + r.uniform(-0.5, 0.5), 12 + r.uniform(-1, 1))]
+    tone = [r.choice((0, 1, 1, 1)) for _ in pts]
+    vor = TT._periodic_voronoi(pts)
+    c = Canvas(16, 16)
+    FLAG = TF.FLAG
+    for y in range(16):
+        for x in range(16):
+            i, gap, _ = vor[y][x]
+            if gap < 0.8:
+                c.set(x, y, SNOW[0] if (x * 3 + y * 7 + seed) % 11 == 0 else P(1, 2))
+                continue
+            up = vor[(y - 1) % 16][x][1] < 0.8 or vor[y][(x - 1) % 16][1] < 0.8
+            t = tone[i]
+            c.set(x, y, FLAG[t + 1] if up else FLAG[t])
+    return c
+
+
+def glaze_tex(seed):
+    """A sheet of clear ice over the flags (meltwater frozen again): ice blue, the flags' joints a
+    shade darker beneath it, a few glints."""
+    base = rimeflags_tex(seed)
+    r = random.Random(seed + 1)
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            v = base.px[y][x]
+            c.set(x, y, P(1, 13) if v == P(1, 2) else ICE[1] if (x - y + seed) % 9 == 0 else ICE[0])
+    for _ in range(2):
+        c.set(r.randrange(16), r.randrange(16), ICE[2])
+    return c
+
+
+TF.FLOORS['glaze'] = glaze_tex
+TF.FLOORS['rimeflags'] = rimeflags_tex
+
+
+def icewall_strip(w, seed, fh):
+    """Frost-glazed granite: a snow cap on the coping with icicles hanging from it, ashlar under a
+    film of ice (navy-painted course showing through), rime feathers growing up from the foot."""
+    P_ = 64
+    r = random.Random(seed + 17)
+    c = TF._Wrap(P_, fh)
+    RIME = TF.WMOSS                                   # [rime blue-white, snow white] in this dressing
+    for x in range(P_):
+        bump = 1 if (x * 7 + seed) % 11 < 4 else 0
+        c.set(x, 0, RIME[1]); c.set(x, 1, RIME[1]); c.set(x, 2, RIME[0] if not bump else RIME[1])
+        c.set(x, 3, TF.W_OUT if not bump else RIME[0])
+    # ashlar: courses of 7 px, block lengths 10-16, each block a tone, glazed (rime streak) on top
+    y = 4
+    row = 0
+    while y < fh - 1:
+        hgt = 7 if y + 7 < fh - 1 else fh - 1 - y
+        x = r.randrange(8)
+        end = x + P_
+        while x < end:
+            bw = r.choice((10, 12, 14, 16))
+            if end - x - bw < 8:
+                bw = end - x
+            navy = row == 1
+            t = r.choice((2, 3, 3, 4))
+            for xx in range(x, x + bw):
+                for yy in range(y, min(fh - 1, y + hgt)):
+                    if xx == x or yy == y:
+                        col = TF.GRAN[1]
+                    elif navy:
+                        col = TF.BRICK[2] if yy > y + 1 else TF.BRICK[4]
+                    else:
+                        col = TF.GRAN[t + 1] if yy == y + 1 or xx == x + 1 else TF.GRAN[t]
+                    c.set(xx, yy, col)
+            x += bw
+        y += hgt
+        row += 1
+    # icicles from the coping: clusters, 2-11 px, lit on the left
+    x = r.randrange(5)
+    while x < P_:
+        ln = r.choice((2, 3, 4, 6, 8, 11))
+        for k in range(ln):
+            wdt = 2 if k < ln * 0.5 else 1
+            c.set(x, 4 + k, RIME[1] if k < ln - 1 else RIME[0])
+            if wdt == 2:
+                c.set(x + 1, 4 + k, RIME[0])
+        x += r.choice((2, 3, 3, 5, 7))
+    # rime feathers at the foot and the film of ice
+    for x in range(P_):
+        h_ = r.choice((0, 0, 1, 2, 3, 4))
+        for k in range(h_):
+            c.set(x + (k % 2), fh - 2 - k, RIME[0] if k else RIME[1])
+        c.set(x, fh - 1, TF.W_OUT)
+    out = Canvas(w, fh)
+    for yy in range(fh):
+        for xx in range(w):
+            out.px[yy][xx] = c.px[yy][xx % P_] or TF.GRAN[3]
+    return out
+
+
+TT.WALLS['icewall'] = icewall_strip
+
+
 def rooms():
     import fort_dress as D
     R = {}
@@ -558,6 +665,16 @@ def rooms():
                (C(16) + 6, C(10) + 2, D.chair('s')), (C(3) + 6, C(14) - 4, D.oil_cask(51)),
                (C(4) + 8, C(15), D.oil_cask(52)), (C(6) + 6, C(15) + 6, D.wick_spool())],
     )
+    # towers r1 (style S3): the Rime's own walls and floors: frost-glazed granite under a snow cap and
+    # icicles, big frost-grey flags, sheets of glaze where meltwater froze again
+    for rn in ('rime_1', 'rime_2'):
+        R[rn]['kind'] = 'rimeflags'
+    for rn in ('rime_1', 'rime_2', 'rime_3'):
+        R[rn]['wall'] = 'icewall'
+    R['rime_1']['zones'] = list(R['rime_1'].get('zones', ())) + [
+        (('ell', C(8), C(20.5), C(3.6), C(1.5)), 'glaze', 151), (('ell', C(22), C(15.5), C(3.0), C(1.2)), 'glaze', 152)]
+    R['rime_2']['zones'] = list(R['rime_2'].get('zones', ())) + [
+        (('ell', C(19), C(19.5), C(3.2), C(1.3)), 'glaze', 153)]
     return R
 
 

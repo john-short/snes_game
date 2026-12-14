@@ -362,7 +362,9 @@ OpHeal:
  rts
 OpShop:
  jsr ScrFetch
- jsl TextClose
+ pha                     ; TextClose clobbers A when a box is open: every shop
+ jsl TextClose           ; after a line of text opened shop 0 (Brindle's stock)
+ pla
  jsl ShopMenu
  clc
  rts
@@ -1185,8 +1187,10 @@ ScriptFrame:
  jsl CameraFollow
  jsl StreamMap
  jsl OamClear
+ jsl FaceDraw
  jsl StageDraw          ; emote bubbles (stage.asm), in front of the actors
  jsl DrawActors
+ jsl StormTick          ; rain and lightning keep going while a script holds the field (storm.asm)
  jsl AnimTick
  jsl WaitFrame
  plp
@@ -1195,7 +1199,8 @@ ScriptFrame:
 ScreenFlash:
  php
  A8
- lda #$FF              ; add white to all layers via fixed colour
+ lda #$F0              ; add half-white (16 of 31) to all layers via fixed colour: a lightning flash,
+                       ; not a full white-out (early-art r2: the prologue is the first gameplay screen)
  sta coldata_shadow
  stz coldata2_shadow
  stz coldata3_shadow
@@ -1264,6 +1269,7 @@ TextOpen:
 TextClose:
  php
  AI16
+ jsl FaceOff
  lda text_open
  beq @done
  lda #TEXT_X
@@ -1423,25 +1429,23 @@ TextCanvas:
  jsl VwfOpen
  rts
 
-; New page: speaker header if the page starts with $0E, then the pen at the
-; first text line.
+; New page: speaker header if the page starts with $0E (then a face byte,
+; $FF = none: field/face.asm), then the pen at the first text line.
 TextPageStart:
  .ai16
  lda #4
  sta vwf_x0
- sta vwf_x
- lda #TEXT_X+1
- sta t0
- jsr TextRowY
- inc a
- sta t1
  lda [text_ptr]
  and #$00FF
  cmp #$0E
  beq @speaker
+ jsl FaceOff
+ jsr TextPenRows
  lda #0
  ldx #TEXT_ATTR
  jsl VwfRowAttr
+ lda vwf_x0
+ sta vwf_x
  lda #4
  sta vwf_y
  lda #13
@@ -1449,6 +1453,28 @@ TextPageStart:
  rts
 @speaker:
  inc text_ptr
+ lda [text_ptr]          ; face byte (raw: never part of a pair)
+ inc text_ptr
+ and #$00FF
+ cmp #$FF
+ beq @noface
+ sec
+ sbc #$80                ; FACE_BASE (tools/scriptc.py)
+ tax
+ lda narr_mode           ; over black (BG3 only): no face
+ and #$00FF
+ bne @noface
+ txa
+ jsl FaceShow
+ jsl FaceHole
+ lda #FACE_TEXT_X0
+ sta vwf_x0
+ bra @name
+@noface:
+ jsl FaceOff
+@name:
+ lda vwf_x0
+ sta vwf_x
  stz vwf_y
 -
  jsr TextGetc
@@ -1457,9 +1483,7 @@ TextPageStart:
  jsl VwfPutChar
  bra -
 +
- jsr TextRowY
- inc a
- sta t1
+ jsr TextPenRows
  lda #0
  ldx #TEXT_ATTR | $0800  ; gold
  jsl VwfRowAttr
@@ -1469,6 +1493,15 @@ TextPageStart:
  sta vwf_y
  lda #12
  sta vwf_pitch
+ rts
+
+TextPenRows:
+ .ai16
+ lda #TEXT_X+1
+ sta t0
+ jsr TextRowY            ; the box's top row (boxtop moves it to the top)
+ inc a
+ sta t1
  rts
 
 ; Show a bobbing gold arrow and wait for A (or B).

@@ -58,7 +58,18 @@ NOTE_BASE = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
 # bank are skipped.
 ZONES = {
     'flute': [('flute_lo', 63), ('flute', 72), ('flute_hi', None)],   # C5 | A5 | E6 recordings
+    'strings': [('strings_lo', 46), ('strings', 66), ('strings_hi', None)],   # D3 cello to A#3 | F#4 strings | dark violin from G5
+    'cello': [('cello', 49), ('cello_hi', 67), ('cello_top', None)],   # D3 cello to C#4 | A4 violin | dark violin from G#5
+    'fiddle': [('fiddle', 67), ('fiddle_hi', None)],      # the A4 violin to G5 | the same, low-passed, from G#5
 }
+
+
+# Highest note (o*12+n, with k) each bright recording may play: above it over 25 %
+# of the note's energy is over 4 kHz and the centroid 6-9 kHz (Ch7/8 music review
+# P1: the violin at o5g 16 %, o5g+ 39 %, o6c up ~46 %). Measured in the emulator.
+ZONE_HYST = 2
+TOP = {'choir': 67}   # the violin and the strings have a darker top zone instead (fiddle_hi)
+NAMES12 = ['c', 'c+', 'd', 'd+', 'e', 'f', 'f+', 'g', 'g+', 'a', 'a+', 'b']
 
 
 class MMLError(Exception):
@@ -107,10 +118,20 @@ class Track:
         if name not in ZONES:
             return None
         n = note + self.transp
-        for zname, top in ZONES[name]:
-            if (top is None or n <= top) and zname in self.inst:
-                return self.inst[zname]
-        return self.inst.get(name)
+        zones = [(self.inst[z], top) for z, top in ZONES[name] if z in self.inst]
+        if not zones:
+            return self.inst.get(name)
+        # 2 semitones of hysteresis: a line that wanders round a boundary stays in
+        # the zone it is in, so the timbre doesn't flip every note (and no $E2 bytes)
+        for j, (zi, top) in enumerate(zones):
+            if zi == self.hw_inst:
+                lo = zones[j - 1][1] if j else None
+                if (top is None or n <= top + ZONE_HYST) and (lo is None or n > lo - ZONE_HYST):
+                    return zi
+        for zi, top in zones:
+            if top is None or n <= top:
+                return zi
+        return zones[-1][0]
 
     def level(self, v):
         """v scaled by #dyn and #gain. Over 127 is an error rather than a
@@ -217,6 +238,11 @@ class Track:
                 note = self.octave * 12 + n
                 if not 0 <= note < 96:
                     self.err('note out of range')
+                top = TOP.get(getattr(self, 'cur_name', None))
+                if top is not None and self.natives and note + self.transp > top:   # not the dev songs
+                    self.err(f'@{self.cur_name} above o{top // 12} {NAMES12[top % 12]} (here o{(note + self.transp) // 12} '
+                             f'{NAMES12[(note + self.transp) % 12]}, k included) is shrill: over 25 % of its energy above 4 kHz '
+                             f'(mml.TOP); take the line down an octave or give it to the flute')
                 z = self.zone_for(note)
                 if z is not None and z != self.hw_inst:
                     self.out += [0xE2, z]

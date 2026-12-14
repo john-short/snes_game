@@ -73,10 +73,11 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   `#gain` (dB, an .mml directive) that would centre it; exit 1 if any song is outside. After any mix change run
   `song_report.py --loud` and copy the suggested `#gain`. A field song under 1.5 % above 3 kHz, or under a
   700 Hz centroid without 3 % above 3 kHz, gets a "^ DARK" line unless its .mml has a `; dark: why` line.
-- `audio/sustain.py`: holds C4, A4 and E5 for 2 s on every wind, bowed and voice instrument (the generated
+- `audio/sustain.py`: holds C4, A4, E5, A#5 and D6 for 2 s on every wind, bowed and voice instrument (the generated
   `sustain` dev song, no V) and measures, in the emulator output, the attack (10-90 % of the first peak), tremolo
   (level wobble, dB, and its rate) and pitch wobble (cents, rate). Exit 1 past 1.5 dB, 8 c (10 c for the string
-  sections) or, for flute/oboe/horn/strings/cello/choir, an attack under 30 ms. Run it after any change to a
+  sections) or, for flute/oboe/horn/strings/cello/choir, an attack under 30 ms, or SHRILL: over 25 % of a held note's energy above 4 kHz (notes over mml.TOP excepted,
+  since the compiler refuses them). Run it after any change to a
   recorded instrument or its loop.
 - `audio/vibcheck.py [--fix]`: lints every song's `V depth,rate,delay` on winds, bowed and voice against
   LIMITS (flute at most V22,6,30); `--fix` rewrites them to the limits.
@@ -139,6 +140,9 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 - `move` steps: `left`, `up3` (repeat), `face_down`, `aside_left` (go that way, or the opposite way if blocked).
   The actor is `player`, `self` (the NPC that started the script), `follower` (the party's follower, field/sight.asm), or a number. Actors 1, 2... go to the map's npcs (and chests, which are actors too) in order, **but an NPC whose condition fails at map load takes no slot**, so later numbers shift. To keep numbers stable, put conditional NPCs last, or spawn them unconditionally and use show/hide.
 - Text: `\p` new box, `\n` new line. `Name: text` at the start of a box shows a gold speaker header.
+  If `Name` has a portrait (assets/portraits/faces.txt, packed into build/gfx/faces.json) the box shows it on the left
+  and the text wraps 48 px narrower beside it. `Name[expr]: text` picks an expression (`<key>_<expr>.png`); an
+  unknown expression fails the build. Narrator boxes (`narr` mode) never show a face.
   Text is wrapped by pixel width with the VWF font, 3 lines per box, and split at sentence ends.
   **The build fails** on a stranded one- or two-word box (ORPHANS) and warns about flags that are tested but never set.
 - To add an opcode, add it to `OPS` in scriptc.py, `ScrOps` in field/script.asm, and this list.

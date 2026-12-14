@@ -48,7 +48,18 @@ The generator named in each heading is the source of truth: change it and the 65
 - `rise ROW RATE` (after `flood ROW0`): the flood surface rises in the background to map row ROW, one pixel every
   RATE frames (`RiseTick`, water.asm, from FieldFrame); the map gets no random fights while it rises (enc_table
   cleared). `ifwet ROW -> label`: jump if the water has reached the middle of that row (Interlude A's caches).
-- Strings are latin-1 and zero-terminated. `\x0e Name \x0f` at the start of a box is the speaker header; the compiler emits box and line breaks as control bytes (`$0A` line, `$0C` box).
+- Strings are latin-1 and zero-terminated. `\x0e F Name \x0f` at the start of a box is the speaker header; the compiler emits box and line breaks as control bytes (`$0A` line, `$0C` box).
+  `F` is the **face byte**: `$80 + face id` shows that portrait (build/gfx/faces.inc, FaceTable in bank `$F7`), `$FF`
+  shows none. It is always raw: `compress` tokenises it as `byte + $100` so it is never paired, and `decompress` /
+  `TextGetc` copy the byte after `$0E` unchanged. Never read it as a character.
+- Field sprite sheets (sprites.asm): `SpriteSheetTable` has 4 bytes a sheet (24-bit address of frame 0, palette
+  id); a frame is 192 bytes (16x24, 3 rows of 2 4bpp tiles) at `base + frame*192`. Frames 0-8 are down, up and left
+  (idle, step 1, step 2); posed sheets add frames 9-16 (emotes.py `POSES`). `PoseFrame` follows the table: 8 bytes a
+  sheet, the frame for each pose or `$FF`.
+- Portraits (bank `$F7`, tools/art/portraits.py): `FacePals` (32 bytes per distinct palette), then `FaceTable`: per
+  face `FACE_REC` = 74 bytes, one word palette offset and 36 words of absolute tile addresses (6 rows of 6 tiles,
+  row-major) into `FaceTiles`, a deduped pool of 4bpp tiles. Source art: `assets/portraits/<key>[_<expr>].png` +
+  `faces.txt`.
 - Strings are stored **pair-compressed** (scriptc `compress`, Re-Pair / multi-level DTE). `TextDict` (512 bytes, at
   `$xx8000` of the first string bank, before `Str_0`) holds two bytes per byte value: left and right symbol, or `0, 0`
   for a literal. Codes are `$80-$FF` and the unused controls `$01-$09 $0B $0D $10-$1F`; a symbol may be a code again
@@ -153,3 +164,10 @@ Back-references stay inside a chunk. `LzTilesUpload` (field/map.asm) decodes int
 emits `$E2 zone` before a note only when the zone changes, and again after `[`, `]` and `L` (the state there depends on
 the pass). Zone instruments with no synth counterpart are appended to the bank after the synth instruments
 (recorded.EXTRA), so instrument numbers never shift.
+A zone can also borrow a recording already in the bank (recorded.ALIAS: name -> (recording, envelope from)); it
+costs a directory and instrument entry but no sample bytes, since soundbank.py places each distinct BRR once.
+`strings` plays the cello recording up to A#3 (`strings_lo`), and `cello` plays the violin from D4 (`cello_hi`).
+`fiddle` has a dark top zone from G#5 (`fiddle_hi`: the same violin recording, cut above its 4th-7th harmonic and
+stored at 9 kHz; recorded.SOURCE and TOP_PARTIAL), which `strings` and `cello` also borrow from G5 / G#5. A line
+stays in its zone within 2 semitones of a boundary (mml.ZONE_HYST), so a tune round G5 doesn't flip timbre every note.
+`mml.TOP` is the highest note a bright recording with no dark zone may play (the choir: G5); over it is a compile error.

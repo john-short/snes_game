@@ -26,7 +26,7 @@ done:
 script f_first
   if FLATS_SEEN -> done
   setflag FLATS_SEEN
-  text "Mira: Oh..."
+  text "Mira[surprised]: Oh..."
   text "The seabed runs away in every direction: cracked mud, salt crust, coral heads bleaching in the sun. Fish lie where the water left them."
   text "Mira: It's so quiet. No gulls, no surf. Just the wind."
   text "Mira: Father wrote east, past the Mawline. Port Gallow's island should be north-east, along the old shipping lane."
@@ -81,13 +81,13 @@ script f_mawline
   copytile 73 30 72 47
   wait 20
   text "As the water draws back, flat stones rise out of the dark: a path, laid by hand, worn smooth by a thousand bare feet."
-  text "Mira: Stepping stones! They were there the whole time?"
+  text "Mira[surprised]: Stepping stones! They were there the whole time?"
   text "Osk: Varrin laid them three hundred years ago. Nobody else ever looked down long enough to see them."
-  text "Mira: Osk, look. On the cairn."
+  text "Mira[surprised]: Osk, look. On the cairn."
   text "On the top stone, fresh in white chalk: a little lantern, and an arrow pointing east."
-  text "Mira: That's Father's mark! He came over here. He had an old Varrin chart, one he won at cards. It's gone from my dresser."
+  text "Mira[surprised]: That's Father's mark! He came over here. He had an old Varrin chart, one he won at cards. It's gone from my dresser."
   text "Osk's ears go flat against his skull."
-  text "Osk: A keeper on the Varrin road, with a Varrin chart. Charts like that don't get lost at cards. Who sold a keeper our road?"
+  text "Osk[angry]: A keeper on the Varrin road, with a Varrin chart. Charts like that don't get lost at cards. Who sold a keeper our road?"
   text "Osk: The abbey's a day's walk east, on its rock. I'll take you that far. After that... I want a look at that abbey myself."
   setflag MAWLINE
   hide 12
@@ -113,7 +113,7 @@ script f_east
   fadeout
   text "They walk east through the long afternoon, and sleep on the sand in the lee of a dead reef."
   uncast
-  text "Mira: Osk? Do Varrin snore?"
+  text "Mira[happy]: Osk? Do Varrin snore?"
   text "Osk: No."
   text "He does, all night, like a boat dragging her anchor. Mira sleeps anyway."
   text "At first light the abbey is there above them: a black rock in a dry sea, and a drowned town lying bare around its feet."
@@ -162,7 +162,7 @@ script g_init
   text "He turns to go, and his eye falls on Mira's collar, on the lantern pin. He stops for half a breath."
   move 13 left face_down
   text "Admiral: ...Where did you get that?"
-  text "Mira: It was my mother's."
+  text "Mira[sad]: It was my mother's."
   text "Admiral: Was it."
   move 13 face_right
   text "For a moment he looks very tired. Then he looks at Durrow instead."
@@ -189,7 +189,7 @@ script g_init
   text "Durrow: He's been through every port this week. Takes the lamps, the oil and the wicks, and leaves a very polite receipt."
   move player face_up
   text "Mira: He knew Mother's pin. How would an admiral know a keeper's pin?"
-  text "Osk: Sad men with cannons. My least favourite kind."
+  text "Osk[angry]: Sad men with cannons. My least favourite kind."
   move 15 face_left
   text "Durrow: The Mawline's due east of the harbour stair. Go before he thinks to ask your names."
   close
@@ -237,7 +237,7 @@ script g_notice
   text "A fresh bill, nailed over the old ones, with a red wax seal:"
   text "\"By order of the Admiralty: all lanterns, lamps and lights of the Lantern Sea are taken into Admiralty care until the tide returns.\""
   text "\"Lightkeepers will surrender their lamps to the officer of the port. Concealment is an offence.\""
-  text "Mira: Surrender them? Father would sooner surrender his own hands."
+  text "Mira[angry]: Surrender them? Father would sooner surrender his own hands."
   end
 
 script g_marine
@@ -247,7 +247,7 @@ script g_marine
 osk:
   text "Marine: Keep your Varrin on a short rope, miss. Orders are to watch them."
   cast osk
-  text "Osk: I'd like to see the rope."
+  text "Osk[angry]: I'd like to see the rope."
   uncast
   end
 
@@ -275,7 +275,7 @@ script g_fishwife
 osk:
   text "Fishwife: Fish! Fresh as yesterday. Well. The day before."
   cast osk
-  text "Osk: You said that about the eel."
+  text "Osk[happy]: You said that about the eel."
   text "Fishwife: And you ate the eel, Osk Varr."
   uncast
   end
@@ -299,7 +299,7 @@ script g_kid
 osk:
   text "Boy: Is he a wolf? Does he bite?"
   cast osk
-  text "Osk: Only boys who ask."
+  text "Osk[happy]: Only boys who ask."
   text "Boy: ...Worth it."
   uncast
   end
@@ -312,12 +312,12 @@ script g_gossip
 osk:
   text "Woman: Hmph."
   cast osk
-  text "Osk: Morning, Bessa. Your boy still owes me for that net."
+  text "Osk[happy]: Morning, Bessa. Your boy still owes me for that net."
   emote self anger 40
   text "Bessa: Your lot packed up their boats before the lights went, Osk Varr. Why was that?"
   emote osk dots 50
   text "Osk: Don't know."
-  text "Osk: Don't like not knowing."
+  text "Osk[angry]: Don't like not knowing."
   uncast
   end
 
@@ -346,10 +346,10 @@ asked:
   text "Varrin: ...Osk Varr. This is the Gristle. And I'm not going anywhere until my partner comes back."
   text "Osk: Teo went into the Halvard at first light, the hour the hollow came dry. She's an Admiralty hulk, sat in Wreck Hollow south of here. Salvage rights, he said. Easy money."
   emote player excl 40
-  text "Osk: He hasn't come out. And something's moving in there. I've heard it at night, clicking against the hull."
+  text "Osk[sad]: He hasn't come out. And something's moving in there. I've heard it at night, clicking against the hull."
   text "Mira: Then let's go and get him."
   emote self question 40
-  text "Osk: You?"
+  text "Osk[surprised]: You?"
   text "Mira: I'm a lightkeeper's daughter. I walked out of Gull Cave this afternoon past a crab the size of a cart. I can manage a wreck."
   wait 30
   text "Osk looks at her for a long moment. Then he shoulders a boat hook as long as Mira is tall."
@@ -405,7 +405,7 @@ script go_durrow
   text "Mira: I'm looking for my father, Hob Tolle, the keeper on Brindle. He's crossing the seabed to the Sunken Abbey."
   text "Durrow: Hob? Stubborn old goat. Haven't seen him, but if he's walking east he'll hit the Mawline."
   text "Durrow: And who's minding Brindle light while he's off walking?"
-  text "Mira: I am. I'm the keeper now."
+  text "Mira[happy]: I am. I'm the keeper now."
   text "Durrow laughs, not unkindly."
   text "Durrow: Are you, now. Then listen, keeper. That trench still has water in it, and it's deep. Only the Varrin ever crossed it on foot."
   text "Durrow: There's one down at the moorings: Osk Varr, on the Gristle. Surly as a wet cat. But he knows the old ways."
@@ -420,10 +420,10 @@ thanks:
   text "Durrow: The surgeon says he'll keep his leg. That's more than I'd have bet on."
   text "Mira: There were crates in the hold, Captain. Sealed with lead and stamped with a fouled anchor."
   text "Durrow: The Halvard was supply. Rope, powder, biscuit."
-  text "Mira: Father found that same stamp. On an iron cap clamped over our lamp the night it went out."
+  text "Mira[angry]: Father found that same stamp. On an iron cap clamped over our lamp the night it went out."
   emote 10 dots 50
   text "Durrow: ...Osk. You've gone quiet. You know that mark?"
-  text "Osk: I've seen it. Around. That's all."
+  text "Osk[sad]: I've seen it. Around. That's all."
   text "Durrow: Hm. Then I'd keep it to yourselves. Especially around anyone in a blue coat."
   text "Osk: I'm taking her across the Mawline. Whatever's in those crates, the answer's at the abbey."
   setflag DURROW_THANKS
@@ -476,12 +476,12 @@ script w_crates
   if SAW_STAMP -> done
   setflag SAW_STAMP
   text "The hold is stacked with crates, all stamped with the same black mark: an anchor tangled in its own rope."
-  text "Mira: The fouled anchor. That's the mark from Father's journal. The one on the cap they put over our lamp!"
+  text "Mira[angry]: The fouled anchor. That's the mark from Father's journal. The one on the cap they put over our lamp!"
   text "Osk says nothing. He runs a claw over the stencil, very slowly."
   emote player question 40
   text "Mira: Osk? Do you know this mark?"
   cast osk
-  text "Osk: ...Find Teo first. Talk later."
+  text "Osk[sad]: ...Find Teo first. Talk later."
 done:
   uncast
   end
@@ -489,13 +489,13 @@ done:
 script w_shrine
   text "A ship's lantern hangs from a beam, and against all reason its wick is still alight."
   cast osk
-  text "Osk: Varrin hang one in every hold they salvage. For luck. Teo's been here."
+  text "Osk[happy]: Varrin hang one in every hold they salvage. For luck. Teo's been here."
   if HUMMED -> rest
   setflag HUMMED
   emote player music 70
   text "Mira starts to hum Father's lamp song without meaning to. Two lines in, the tune runs out under her. She never learned the rest."
   text "Osk: Keeper's song?"
-  text "Mira: Half of one."
+  text "Mira[sad]: Half of one."
   emote osk dots 40
 rest:
   heal
@@ -532,7 +532,7 @@ bar:
   copytile 15 10 14 18
   setflag BOOM_SET
   text "With a crash the boom swings out and drops across the hole in the deck."
-  text "Osk: There's our bridge."
+  text "Osk[happy]: There's our bridge."
   uncast
   end
 done:
@@ -546,7 +546,7 @@ script w_manifest
   text "The captain's table has slid against the hull with everything still on it.\pA chart, dividers, and a ledger whose red wax seal is already broken."
   text "The last page has been torn out along the stitching. Not long ago: the torn edge is still white."
   cast osk
-  text "Osk: Teo. He came in here for the manifest. And he got it, the idiot."
+  text "Osk[angry]: Teo. He came in here for the manifest. And he got it, the idiot."
   uncast
   end
 again:
@@ -599,7 +599,7 @@ script w_queen
   emote player excl 40
   text "Something unrolls from around the mast stump: plate after grey plate, legs by the dozen, feelers as long as oars."
   text "Osk: Bilge Queen. A sea louse that never stopped growing. They live in wrecks and eat whatever falls in."
-  text "Mira: Then she's eaten her last."
+  text "Mira[angry]: Then she's eaten her last."
   hide 10
   music none
   battle bilge_queen
@@ -621,7 +621,7 @@ free:
   wait 20
   text "Osk heaves the crates off his partner. Teo's leg is bad, but he is alive, and furious, and talking."
   text "Teo: A day and a night! A whole night I listened to that thing chewing on the hull, waiting for me to stop moving."
-  text "Osk: You said easy money."
+  text "Osk[angry]: You said easy money."
   text "Teo: I did say that."
   text "Teo: Osk. Inside my shirt. I got what I came for."
   text "Osk pulls out a damp page torn from a ledger. The cargo is listed only as STORES, SEALED."

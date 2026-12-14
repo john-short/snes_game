@@ -46,10 +46,10 @@ script l6_veil_init
   cast tamsin pell osk
   text "Tamsin: That's a long eighteen. Frigate's gun. She's lying off the quay, out of sight in the haze."
   emote pell question 40
-  text "Pell: They're shelling Veil. They're shelling the Academy. Who shells an Academy?"
+  text "Pell[angry]: They're shelling Veil. They're shelling the Academy. Who shells an Academy?"
   text "Tamsin: Somebody with an order that says no great lamp is lit again. The Meridian left her escort behind to keep it."
-  text "Mira: Then they know we're coming here."
-  text "Osk: They've known since the Skerry Light. Every lamp we light, they hear it."
+  text "Mira[surprised]: Then they know we're coming here."
+  text "Osk[angry]: They've known since the Skerry Light. Every lamp we light, they hear it."
   goto done
 siege:
   ifnot L6_SIEGE -> done
@@ -81,9 +81,9 @@ script l6_gate
   spawn 12 solenne 23 8 down
   text "The great doors of the Academy stand a hand's width open. Solenne slips out between them with a lamp shielded in her sleeve."
   text "Solenne: Pell. Mira. I thought it would be you. Nobody else would sail into this."
-  text "Pell: Solenne! Is everyone... the students, the stacks?"
+  text "Pell[surprised]: Solenne! Is everyone... the students, the stacks?"
   text "Solenne: In the cellars, most of them, and the books with them. The Proctors are holding the square in case the frigate lands a party."
-  text "Mira: The Proctors are on your side?"
+  text "Mira[surprised]: The Proctors are on your side?"
   text "Solenne: Ambry read his dispatch. The one you found in the Codex, Pell. 'The Warden must starve.' He read it four times, and then he went very quiet, and then the first shell came through the Reading Room roof."
   text "Solenne: He's in the dome now. He's barred the Catalogue Stair. He won't let the shells reach the books, and he won't let anyone light the Lantern."
   text "Pell: He thinks if the dome stays dark, they'll stop."
@@ -131,7 +131,7 @@ script l6_f1_enter
   text "The first floor of the dome is a long gallery of white marble. Brass cables, thick as a man's arm, climb its walls and vanish into the ceiling: the Index Engine's, running up to the Lantern."
   text "From an oculus in the vault a single shaft of daylight drops onto a brass dish and is thrown sideways across the floor, a bar of light at knee height."
   cast pell
-  text "Pell: The Lantern's own light. Caught and sent down through every floor. The whole dome is an instrument."
+  text "Pell[surprised]: The Lantern's own light. Caught and sent down through every floor. The whole dome is an instrument."
   text "A Proctor is sitting against the wall in a coat gone stiff with old ink, polishing a hand mirror. He gets up when he sees Pell, and doesn't salute."
 done:
   uncast
@@ -141,12 +141,12 @@ script l6_proctor
   if L6_PROCTOR_UP -> done
   text "Proctor: Quine. They said you'd come back. I'm Fenwick. You pulled me out of a drawer in the Index. Filed under Q, for Quarrelsome."
   cast pell
-  text "Pell: Oh. Oh, it's you. You were very cross."
+  text "Pell[surprised]: Oh. Oh, it's you. You were very cross."
   text "Proctor Fenwick: I was cross-referenced. You'd be cross. ...I'm not, now. I've had a month to think about it."
   text "Proctor Fenwick: When you're inside the Engine you see everything it ever catalogued. Every mirror in this dome is in its index. I know how they're meant to stand."
   text "Proctor Fenwick: Each mirror turns two ways. Turn it and the light goes where its face points. A beam that hits a crystal makes it burn. Every crystal on a floor burning lifts the gate north."
   text "Proctor Fenwick: Turn the one by the dish first. Then follow the light with your eyes, not your feet."
-  text "Mira: You're helping us. Ambry barred the stair."
+  text "Mira[surprised]: You're helping us. Ambry barred the stair."
   text "Proctor Fenwick: Ambry stood on the Academy steps and watched the Admiralty take a keeper away. I was in a drawer under Q, or I'd have held the door for them. ...I'd like to hold a different door, this time."
   setflag L6_PROCTOR_UP
   hide 1
@@ -224,9 +224,9 @@ script l6_ambry
   text "Ambry: So. An offer. Your place back. Not a second-year: a fellowship. A room in the Archive with a window. Your name on the door. The wanted notices burned in the square, with the Proctors standing to attention."
   text "Ambry: All you have to do is stay. Sit down here, on the stair, with me. Let the keeper's daughter go home. Let the dome stay dark."
   text "Pell doesn't answer for a while. The cannon fires again, far away, and a little dust comes down off the vault."
-  text "Pell: A month ago you stood on the Academy steps and watched them put Hob Tolle in irons. I was behind you. I watched too. I held a book over my face."
-  text "Pell: I've watched my whole life, sir. Watched Proctors, watched the Engine, watched you. I've been the best watcher the Academy ever had. I'm done."
-  text "Pell: I don't want a room with a window. I want to go up there and see what the light does."
+  text "Pell[angry]: A month ago you stood on the Academy steps and watched them put Hob Tolle in irons. I was behind you. I watched too. I held a book over my face."
+  text "Pell[sad]: I've watched my whole life, sir. Watched Proctors, watched the Engine, watched you. I've been the best watcher the Academy ever had. I'm done."
+  text "Pell[happy]: I don't want a room with a window. I want to go up there and see what the light does."
   text "Ambry: ...And if she levels the town?"
   text "Tamsin: She won't. A frigate captain who promises to stop is a captain who's running short of shot. She'll try one landing, and then she'll go home."
   text "Ambry looks at Tamsin's coat for a long moment, at the place where the Admiralty badge used to be."
@@ -252,7 +252,7 @@ script l6_f4_init
   text "The top floor under the lantern room. The oculus is directly overhead here, and the dome's light comes straight down onto a prism that throws it both ways along the floor."
   text "Four crystals, four corners. Pell turns slowly round in the middle of the room, counting under his breath."
   cast pell
-  text "Pell: Four at once. One beam, three prisms, four mirrors. It's a proof. It's a beautiful proof."
+  text "Pell[happy]: Four at once. One beam, three prisms, four mirrors. It's a proof. It's a beautiful proof."
 done:
   uncast
   end
@@ -280,9 +280,9 @@ script l6_top
   text "In the empty socket where the shard should sit, a second lens is turning. Smaller. Faceted like a fly's eye. Every face of it holds a little piece of light, and keeps it."
   text "Pell: That's the Engine's master lens. The Prime Lens. It read the Lantern's light the way the Engine read the books. Shelved it."
   text "Prime Lens: ALL LIGHT MUST BE KEPT. ALL KEPT LIGHT IS SAFE."
-  text "Mira: It's the same as the Warden. A thing that was built to keep the light, keeping it from everyone."
+  text "Mira[angry]: It's the same as the Warden. A thing that was built to keep the light, keeping it from everyone."
   emote 9 dots 40
-  text "Osk: Smaller, though."
+  text "Osk[happy]: Smaller, though."
   text "Tamsin: Don't hit it with light. It'll drink it. Dark, or plain steel."
   battle prime_lens
   setflag PRIME_LENS_BEATEN
@@ -307,8 +307,8 @@ script l6_relight
   move 10 up2 face_left
   text "Mira sets the shard in the lens, and holds out her lantern to Pell."
   emote 10 question 40
-  text "Pell: Me?"
-  text "Mira: It's a scholars' light. Hob said the tower knows the hand. Put yours on mine."
+  text "Pell[surprised]: Me?"
+  text "Mira[happy]: It's a scholars' light. Hob said the tower knows the hand. Put yours on mine."
   sfx puzzle
   close
   wait 20
@@ -336,7 +336,7 @@ script l6_relight
   emote 11 excl 40
   text "Tamsin: The boats are at the quay. Marines, and something on a sledge. A bombard."
   face 9 down
-  text "Osk: Then let's go and say hello."
+  text "Osk[happy]: Then let's go and say hello."
   heal
   fadeout
   lightbeam off
@@ -365,9 +365,9 @@ script l6_frigate
   text "The Lantern Square. The Proctors have pulled back to the Academy steps. Coming up from Canal Street, in good order: a dozen marines, and a bombard on a sledge, and a captain in a blue coat with a speaking trumpet."
   text "Captain Orme: Lieutenant Hale. They said you'd gone over. I didn't believe it."
   move 10 down face_down
-  text "Tamsin: Captain Orme. You've been shelling a school."
+  text "Tamsin[angry]: Captain Orme. You've been shelling a school."
   text "Captain Orme: I've been obeying an order. So did you, once. Stand aside and let my men put out that lamp, and I'll write that you were taken under duress."
-  text "Tamsin: Write what you like. You've got one landing in you, Captain, and you know it. Your gun's been firing short for a day. You're down to chain."
+  text "Tamsin[angry]: Write what you like. You've got one landing in you, Captain, and you know it. Your gun's been firing short for a day. You're down to chain."
   emote 13 anger 40
   text "Captain Orme: ...Then I'll make the one landing count. Bombard! Load!"
   hide 10
@@ -382,7 +382,7 @@ script l6_frigate
   party tamsin 10 22 11 down
   text "The bombard lies on its side in the fountain. The marines are already walking backwards toward Canal Street with their hands where everyone can see them."
   text "Captain Orme: I'll take my people home. I'd ask you not to fire on my boats."
-  text "Tamsin: We don't have anything to fire, Captain. Go home. Tell them the Lantern's lit."
+  text "Tamsin[angry]: We don't have anything to fire, Captain. Go home. Tell them the Lantern's lit."
   move 13 down2
   hide 13
   spawn 12 ambry 25 7 down
@@ -390,7 +390,7 @@ script l6_frigate
   face 11 right
   text "Ambry comes down the Academy steps. His good coat is grey with plaster dust. He stands beside Pell and looks up at the dome, where the light goes round."
   text "Ambry: The offer stands, Quine. The room with the window. When you've finished whatever this is."
-  text "Pell: I'll think about it, sir. When I've finished."
+  text "Pell[happy]: I'll think about it, sir. When I've finished."
   text "Ambry: ...That's a better answer than I'd have given, at your age."
   face 12 up
   wait 20

@@ -354,6 +354,7 @@ FieldFrame:
  jsl CameraFollow
  jsl StreamMap
  jsl OamClear
+ jsl FaceDraw            ; dialogue portrait first in OAM (face.asm)
  jsl StageDraw           ; emote bubbles (stage.asm)
  jsl DrawActors
  jsl StormTick           ; rain sprites and lightning (storm.asm)

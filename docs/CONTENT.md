@@ -40,7 +40,7 @@ tower tune and the last verse) on the celesta. Item-get, save, inn and level-up 
 of 20 songs were in D and the flute led 9). Check this table before writing a new
 song and add the new row in the same commit. The main theme (title, `c f a | g2 e`)
 comes back in home (music box, section C), lighthouse (A minor), sorrow (C minor),
-victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the ending should bring it home in F.
+victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the ending brings it home in D major (keeper.mml in B-flat, the title at k-3).
 
 | song | key / mode | metre | lead | use |
 |---|---|---|---|---|
@@ -158,6 +158,8 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   case unless it is a full name (the Sunken Abbey, the Abbey of the Rock).
 - Mira says "Father", never "Dad". Hob is "Father" to her and "the keeper" to strangers.
 - Who calls Mira what: Wren "child"; the Abbess "keeper's girl"; Solenne "Miss Tolle"; Durrow "keeper" (half joking).
+- Portrait expressions: `Mira[happy]:` etc. (happy, sad, angry, surprised) for Mira, Osk, Pell and Tamsin, only where the
+  feeling is plain from the line; a dry joke is happy, determination is angry, shock or a discovery is surprised. Untagged = neutral.
 - "Forty years" belongs to Fisher Tam and Solenne only. Real weekday names are not used.
 - The lighting rule, said the same way everywhere: the five great towers wind the Clock; every keeper's lamp is a link
   in the chain that carries their light down to it. One dark lamp weakens the chain; all dark at once cuts it.
