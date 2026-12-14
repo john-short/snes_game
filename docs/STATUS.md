@@ -239,6 +239,26 @@ that reviewers should look at. It is a work in progress, not a final report.
   `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
   Open: the causeway texture still repeats every 16 px on long straight runs.
 
+## Economy fix pass (economy review r1 P1, Dec 14; project files milestones/economy-fix/)
+What changed and why: docs/ECONOMY.md.
+- XP gap scale in `BtGainXp` (full XP to +2 over the formation's average enemy level, then 80/55/35/20/10%).
+- Enemy levels: Archive, Ch5 and the Veil Lantern +2, the abbey +1, the pilgrim road unchanged; Ch3-5 bosses unchanged.
+- Shops: `kestrel` (Tamsin's sea chest, Ch5), `hask` (the smith, Ch6), `veil_late` (after IA_DONE), `gate_camp`
+  (Ch7 list; the main builder places the sutler). Tier 5 and 6 gear, Deep Tonic, Sea Salve; Tide Draught 900 and
+  Starwater 3,000 for sale; Keeper Blade and Prism Staff out of the Veil outfitter, Harpoon out of Gallow.
+- Bug: `OpShop` lost its shop id in `TextClose`, so every shop sold Brindle's stock. Fixed (GOTCHAS).
+- Unique Ch6 boss drops (Cinder Scale, Reed Ring, Aurora Staff, Rime Heart); Remedy/Lamp Oil drops cut; Storm Jar
+  is storm (item element in ItemTable p2). Ch6 bosses, the Argus and Prime Lens retuned; Ice Wisp magic 1.0.
+- Chain bots shop (`Play.buy`), wear charms and cast Lighthouse; `PLAY_NOBUY=1` runs a player who never shops.
+- Verified (final build, both chains Ch1 to the Rime, 0 fights lost): party levels at chapter ends 10 / 15 / 22 /
+  27 / 36 / 38 / 40 (was 11 / 16 / 23 / 27 / 37 / 39 / 41); gold at the Rime 11.7k for the buyer, 36k for the
+  never-shops run (was 30k with nothing to buy). Boss replays from saved states (10-30 RNG seeds each, party HP
+  lost): Index Engine 17%, Vash 26%, Argus 29%, Matron 23-40%, Roc 31-42%, Mire Mother 23-39%, Prime Lens 19-31%
+  (before: Matron, Mire Mother and Prime Lens left the party fuller).
+- Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
+  a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
+  change (UI thread).
+
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
   into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.

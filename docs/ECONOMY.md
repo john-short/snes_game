@@ -38,9 +38,9 @@ The Archive, Ch5 and the Veil Lantern were raised 2 levels in the fix pass and t
 wiped in the refectory at L12; the Lantern at +3 cost 30-50% HP a fight). The pilgrim road stayed at 15-16: with the gap
 scale the pair leaves the abbey at L14, and +2 cost 23% HP a fight; the bosses of Ch3-5
 were left where they were (raising them with the party ~1 level lower made Vash and
-the Index Engine far too hard). Expected party levels with the scale: about Ch2 11,
-Ch3 15, Ch4 21, Ch5 25-26, Mire 35-36, Lantern 37, Rime 39. Check the chain numbers in
-STATUS.md ("Economy fix pass").
+the Index Engine far too hard). Chain party levels at chapter ends (final build): Ch2 10, Ch3 15,
+Ch4 22, Ch5 27, Ch6 tier 1 + Mire 36, Lantern 38, Rime 40 (the bots grind Ch4 to 22 and the
+fort yard to 25). STATUS.md ("Economy fix pass") has the rest of the numbers.
 
 ## Shops
 | Shop (`SHOPS` key) | Where, when | What it is for |
