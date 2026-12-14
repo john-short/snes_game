@@ -66,6 +66,7 @@ out:
 # ===========================================================================
 script a6_court_init
   ifnot IA_RACE -> out
+  music flood
   if IA_CLOISTER -> high
   flood 37
   if IA_COURT -> again
@@ -172,6 +173,7 @@ empty:
 # ===========================================================================
 script a6_cloister_init
   ifnot IA_RACE -> out
+  music flood
   flood 29
   rise 3 2
   if IA_CLOISTER -> out
@@ -183,6 +185,7 @@ out:
 
 script a6_nave_init
   ifnot IA_RACE -> out
+  music flood
   flood 39
   rise 15 2
   if IA_NAVE -> out
@@ -198,6 +201,7 @@ script a6_safe
   if IA_DONE -> out
   setflag IA_DONE
   clrflag IA_RACE
+  music abbey
   text "The chancel. The Tidewives come up the steps behind Mira in ones and twos, wet to the knee, carrying children and pots and a goat, and sit down on the cold stone where the altar was."
   text "Below them the water comes up the nave, pew by pew, and stops two steps short of the top, as if somebody had told it where to."
   text "Nobody says anything for a while. Somewhere in the dark the old bells hum, very faintly, the way a glass sings when you run a wet finger round it."

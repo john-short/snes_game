@@ -1,0 +1,54 @@
+#title The Sea Comes Home
+; Interlude A: the flooding precinct (abbey court, cloister and nave while
+; IA_RACE). E minor, 4/4, 138 bpm, with a bass that climbs a step every bar
+; (E F# G A B C B B): the water coming up the rock. A harp runs in sixteenths
+; like water over flagstones; the fiddle's line goes round twice, the second
+; time an octave higher, and the whole band swells. Em D/F# G Am Em/B C B B7. ~28 s.
+#tempo 138
+#echo 3 44 30 26 1
+#sfxvoices 7 8
+#dyn 192 0:0.75 4:0.85,192 8:0.95,192 12:1.0,192
+#def HE e g b > e g e < b g
+#def HD f+ a > d f+ a f+ d < a
+#def HG g b > d g b g d < b
+#def HA a > c e a > c < a e c <
+#def HC g > c e g > c < g e c <
+#def HB f+ b > d+ f+ b f+ d+ < b
+#ch 1
+@fiddle v80 p8 o5 l4 E1 V24,7,40
+r1
+L
+b2 a g | f+2 e d | g a b > d < | > c2 < b a |
+b2 g2 | a g e c | d+2 f+2 | f+2 a2 |
+> b2 a g | f+2 e d | g a b > d < | > c2 < b a |
+b2 g2 | a g e c | d+2 f+2 | f+2 a2 < <
+#ch 2
+@harp v62 p4 o4 l16 E1
+{HE}{HE}
+L
+{HE}{HE} {HD}{HD} {HG}{HG} {HA}{HA} {HE}{HE} {HC}{HC} {HB}{HB} {HB}{HB}
+{HE}{HE} {HD}{HD} {HG}{HG} {HA}{HA} {HE}{HE} {HC}{HC} {HB}{HB} {HB}{HB}
+#ch 3
+@strings q8 v44 p15 o4 l1 E1
+r
+L
+g f+ g a g g f+ a
+b a b > e < b > c < b > d+ <
+#ch 4
+@bass v80 p10 o2 l2 q7
+e e
+L
+e e f+ f+ g g a a b b > c c < b b b b
+e e f+ f+ g g a a b b > c c < b b b b
+#ch 5
+@timpani v60 p7 o2 l4
+r1
+L
+[r1]8
+e r e r | f+ r f+ r | g r g r | a r a r | b r b r | > c r c r < | b r b r | l16 b b b b b b b b b b b b b b b b l4 |
+#ch 6
+@choir q8 v46 p11 o4 l1 E1
+r
+L
+e d d e e e d+ d+
+e d d e e e d+ d+

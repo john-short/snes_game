@@ -369,3 +369,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 - **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.
 - **Field flood + map init.** `stz water_on` / `stz rise_rate` run on every map load (field.asm), so a flood that should carry on across maps (Interlude A) is set again by each map's init script (`flood ROW` then `rise`).
+- A bell is heard at its nominal partial (about 2 x the written note), not at the series a harmonic fit finds: the
+  closed-loop retune tuned the bell 27 c flat by ear. pitch.instrument_pitch measures PITCH_PARTIAL instruments on
+  that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
+- A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
+  formation's song a frame or so later.
+

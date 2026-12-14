@@ -40,7 +40,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'emu'))
 import song_report as SR  # noqa: E402
-from pitch import harmonic_pitch, stray_partial_db  # noqa: E402
+from pitch import harmonic_pitch, instrument_pitch, stray_partial_db  # noqa: E402
 from recorded import FUNDAMENTAL_ONLY as FUND  # noqa: E402
 
 RATE = SR.RATE
@@ -120,7 +120,7 @@ def measure(x, t0, names, natives, notes, only=None):
                 cells.append(dict(note=tok, midi=m, silent=True))
                 continue
             hm = 1 if name in FUND else 8
-            f0, inh, jdb = harmonic_pitch(seg, f_exp, hmax=hm)
+            f0, inh, jdb = instrument_pitch(name, seg, f_exp, hmax=hm)
             if f0 is None:
                 cells.append(dict(note=tok, midi=m, silent=True))
                 continue
@@ -128,7 +128,7 @@ def measure(x, t0, names, natives, notes, only=None):
             frames = []
             fl = int(0.04 * RATE)
             for j in range(a, b - fl, fl):
-                g, _, _ = harmonic_pitch(x[j:j + fl], f0, width=60, hmax=hm)
+                g, _, _ = instrument_pitch(name, x[j:j + fl], f0, width=60, hmax=hm)
                 if g:
                     frames.append(1200 * math.log2(g / f0))
             drift = (max(frames) - min(frames)) if len(frames) > 2 else 0.0
@@ -188,7 +188,7 @@ def render_vib(only=None):
             fl, hop = int(0.02 * RATE), int(0.005 * RATE)
             tr = []
             for j in range(s0 + int(0.3 * RATE), s0 + int(1.9 * RATE) - fl, hop):
-                g, _, _ = harmonic_pitch(x[j:j + fl], f_exp, width=100, hmax=hm)
+                g, _, _ = instrument_pitch(name, x[j:j + fl], f_exp, width=100, hmax=hm)
                 if g:
                     tr.append(1200 * math.log2(g / f_exp))
             if len(tr) < 20:

@@ -34,6 +34,7 @@ script l6_veil_init
   if L6_ARRIVED -> siege
   setflag L6_ARRIVED
   setflag L6_SIEGE
+  music siege
   fadein
   text "Veil from the sea road: the marble terraces, the blue slate roofs, the gilded dome. Half the roofs are holed. Smoke stands up from the Canal Street in a slow grey column."
   sfx cannon
@@ -46,11 +47,14 @@ script l6_veil_init
   text "Osk: They've known since the Skerry Light. Every lamp we light, they hear it."
   goto done
 siege:
+  ifnot L6_SIEGE -> done
+  music siege
   sfx cannon
   shake 8
   goto done
 after:
   if L6_FRIGATE -> done
+  music siege
   call l6_frigate
 done:
   ret
@@ -247,7 +251,6 @@ script l6_top
   text "Mira: It's the same as the Warden. A thing that was built to keep the light, keeping it from everyone."
   text "Osk: Smaller, though."
   text "Tamsin: Don't hit it with light. It'll drink it. Dark, or plain steel."
-  music boss
   battle prime_lens
   setflag PRIME_LENS_BEATEN
   music sorrow
@@ -310,6 +313,7 @@ script l6_frigate
   battle frigate
   setflag L6_FRIGATE
   clrflag L6_SIEGE
+  music veil
   hide 12
   hide 14
   text "The bombard lies on its side in the fountain. The marines are already walking backwards toward Canal Street with their hands where everyone can see them."

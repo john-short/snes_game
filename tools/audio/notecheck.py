@@ -27,7 +27,7 @@ import mml                    # noqa: E402
 import synth                  # noqa: E402
 import song_report as SR      # noqa: E402
 import tuning as TU           # noqa: E402
-from pitch import harmonic_pitch            # noqa: E402
+from pitch import harmonic_pitch, instrument_pitch  # noqa: E402
 from recorded import FUNDAMENTAL_ONLY as FUND   # noqa: E402
 
 PCS = ['c', 'c+', 'd', 'd+', 'e', 'f', 'f+', 'g', 'g+', 'a', 'a+', 'b']
@@ -92,7 +92,7 @@ def main():
             s0 = t0 + int(k * 1.5 * rate)
             k += 1
             seg = x[s0 + int(0.12 * rate):s0 + int(0.62 * rate)]
-            f0, _, _ = harmonic_pitch(seg, f_exp, hmax=1 if n in FUND else 8)
+            f0, _, _ = instrument_pitch(n, seg, f_exp, hmax=1 if n in FUND else 8)
             tag = f'o{m48 // 12}{PCS[m48 % 12]}'
             if f0 is None:
                 cells.append(f'{tag}:?')
