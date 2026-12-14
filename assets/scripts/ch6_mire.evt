@@ -1,0 +1,397 @@
+# Chapter 6: the Mire Light (tier 2), the Tidewives' tower in the Sump.
+# Maps: tools/maps/ch6_mire.py; rooms painted by tools/art/ts_tower_mire.py.
+#
+# Day ledger: after Interlude A (the Tidewives evacuated up the abbey rock,
+# Sallow and Wren's argument). Wren comes ahead to the Mire on the reed boats;
+# Sallow went up the tower before dawn to put the lamp out for good.
+#
+# The puzzle: fog and the lamp path. Each fog floor has three marker posts
+# (a, b, c). Lighting one raises its sunken boards (call tw_mire_<n>_<g>, from
+# tools/maps/ch6_mire.py) and thins the fog (the flag is one of the floor's
+# FOG flags: light.asm FogLevel; `flash` re-applies the light). Bog-lights
+# (the moving lantern sprites, m6_wisp) hang over the false spurs.
+#
+# Flags: M6_ARRIVED, M6_WREN_UP, M6_1A, M6_1B, M6_1C, M6_AMBUSH1, M6_F1, M6_F2,
+# M6_FEED, M6_2A, M6_2B, M6_2C, M6_F3, M6_SALLOW, M6_3A, M6_3B, M6_3C, M6_TOP,
+# MOTHER_BEATEN, MIRE_LIT (the Sump's tide rises on the world map), FLOAT_HULL
+# (the Tidewives' reed floats: the yacht sails on shallow water).
+#
+# Actor numbers: spawned actors use 10 and up.
+
+# ===========================================================================
+# The isle
+# ===========================================================================
+script m6_isle_init
+  if M6_ARRIVED -> done
+  setflag M6_ARRIVED
+  fadein
+  text "The Sump is the lowest ground the Lantern Sea ever had. The water left it last and is coming back to it first: a bog of black peat and kelp-rot under a lid of fog."
+  text "The Mire Light stands in the middle of it, a stump of a tower wrapped in reed matting and strung with shells. No light. No sound but the bog breathing."
+  text "Sister Wren is waiting at the end of the jetty with a reed lantern, her skirts black to the knee."
+  text "Sister Wren: Mira! I came ahead on the reed boats. Mother Sallow went up before dawn. She took the long pole and the snuffer cap."
+  text "Mira: To stop us."
+  text "Sister Wren: To stop the lamp. She thinks if it burns, the thing in the bog wakes hungry. She thinks a great many things. So did I, once."
+  text "Osk: The thing in the bog."
+  text "Sister Wren: We'll come to it. Stay on the boards. In there the fog is so thick you'll see the planks only where your lantern falls."
+done:
+  end
+
+script m6_wren_jetty
+  text "Sister Wren: Every sister lit a marker lamp on her first climb. The boards come up to meet a lit lamp. That's the old way."
+  text "Sister Wren: We stopped climbing when we stopped lighting. I'll go up behind you. Somebody has to talk to her."
+  ifnot M6_WREN_UP -> once
+  end
+once:
+  setflag M6_WREN_UP
+  end
+
+script m6_sister
+  text "Tidewife: The fog's been in the tower since the sea went. It lies on the bog like a lid on a pot."
+  text "Tidewife: Mother Sallow says it's the sea's breath, and it means the sea is sleeping. Wren says the sea is being drunk. I say I'd like to see my feet again."
+  end
+
+script m6_shrine
+  text "A Tidewife shrine lamp: a scallop shell of oil on a pole, hung with kelp. Somebody has kept it lit."
+  heal
+  sfx heal
+  text "The fog draws back a little from the flame. The party rests a moment in its light."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+# ===========================================================================
+# Marker lamps (one script per post; the sign on the post)
+# ===========================================================================
+script m6_lamp_1a
+  if M6_1A -> lit
+  call m6_lamp_ask
+  if M6_NO -> no
+  setflag M6_1A
+  call m6_lamp_light
+  call tw_mire_1_a
+  text "Under the black water something pale stirs, and a run of old planks rises, streaming, to meet the light."
+  text "Pell: The boards float up to a lit lamp. Of course they do. Why wouldn't they."
+  text "Sister Wren's voice, behind them in the fog: They were built to. The sisters sank them, so nobody would climb without a light."
+no:
+  end
+lit:
+  call m6_lamp_lit
+  end
+
+script m6_lamp_1b
+  if M6_1B -> lit
+  call m6_lamp_ask
+  if M6_NO -> no
+  setflag M6_1B
+  call m6_lamp_light
+  call tw_mire_1_b
+  text "A long run of boards lifts out of the bog toward the middle of the hall, shedding weed. The fog thins: you can see the far wall now, and a third post on an island to the east."
+no:
+  end
+lit:
+  call m6_lamp_lit
+  end
+
+script m6_lamp_1c
+  if M6_1C -> lit
+  call m6_lamp_ask
+  if M6_NO -> no
+  setflag M6_1C
+  call m6_lamp_light
+  call tw_mire_1_c
+  text "The last of the fog in the hall burns off like breath from a window. North of the middle island a short flight of boards rises to the stair."
+  text "Osk: Look back. You can see the whole way we came. Every lamp still burning."
+  text "Mira: That's all a keeper does, really. Leaves a light for the next one."
+no:
+  end
+lit:
+  call m6_lamp_lit
+  end
+
+script m6_lamp_2a
+  if M6_2A -> lit
+  call m6_lamp_ask
+  if M6_NO -> no
+  setflag M6_2A
+  call m6_lamp_light
+  call tw_mire_2_a
+  text "Boards climb out of the bog toward the well in the middle of the room, slick and black."
+no:
+  end
+lit:
+  call m6_lamp_lit
+  end
+
+script m6_lamp_2b
+  if M6_2B -> lit
+  call m6_lamp_ask
+  if M6_NO -> no
+  setflag M6_2B
+  call m6_lamp_light
+  call tw_mire_2_b
+  text "A walk of planks rises from the well's island to the east side. The fog lifts off the water in rags."
+no:
+  end
+lit:
+  call m6_lamp_lit
+  end
+
+script m6_lamp_2c
+  if M6_2C -> lit
+  call m6_lamp_ask
+  if M6_NO -> no
+  setflag M6_2C
+  call m6_lamp_light
+  call tw_mire_2_c
+  text "West of the well the last boards surface, and run to the foot of the stair. The room is clear."
+no:
+  end
+lit:
+  call m6_lamp_lit
+  end
+
+script m6_lamp_3a
+  if M6_3A -> lit
+  call m6_lamp_ask
+  if M6_NO -> no
+  setflag M6_3A
+  call m6_lamp_light
+  call tw_mire_3_a
+  text "The boards rise toward the island in the middle, where the third post stands."
+no:
+  end
+lit:
+  call m6_lamp_lit
+  end
+
+script m6_lamp_3b
+  if M6_3B -> lit
+  call m6_lamp_ask
+  if M6_NO -> no
+  setflag M6_3B
+  call m6_lamp_light
+  call tw_mire_3_b
+  text "From the east, too, the boards rise toward the middle island."
+no:
+  end
+lit:
+  call m6_lamp_lit
+  end
+
+script m6_lamp_3c
+  if M6_3C -> lit
+  call m6_lamp_ask
+  if M6_NO -> no
+  setflag M6_3C
+  call m6_lamp_light
+  call tw_mire_3_c
+  text "The boards to the stair come up. Above, at the top of the tower, a door bangs."
+no:
+  end
+lit:
+  call m6_lamp_lit
+  end
+
+# shared parts of the lamp scripts
+script m6_lamp_ask
+  clrflag M6_NO
+  text "A marker post: an iron cage on a grey pole, hung with shell strings. The wick inside is dry and black."
+  ask "Light it from Mira's lantern?"
+  choice -> no
+  ret
+no:
+  setflag M6_NO
+  ret
+
+script m6_lamp_light
+  sfx puzzle
+  text "Mira opens her lantern and touches its flame to the wick. It takes."
+  flash
+  ret
+
+script m6_lamp_lit
+  text "The marker lamp burns in its cage. The fog keeps its distance."
+  ret
+
+script m6_wisp
+  text "A pale light hangs over the water, bobbing. When Mira reaches for it, it slides away over the bog, where no boards are."
+  text "Sister Wren's voice, somewhere in the fog: Bog-lights. They go where the boards used to be. Not where they are."
+  end
+
+script m6_bog_ambush
+  if M6_AMBUSH1 -> done
+  setflag M6_AMBUSH1
+  text "The boards end in open water. The bog-light winks out, and the black water heaves."
+  battle mire3
+  text "Pell: The lights lead you to the end of the boards and something waits there. That isn't a legend. That's a hunting strategy."
+done:
+  end
+
+# ===========================================================================
+# Floor 1: the causeway hall
+# ===========================================================================
+script m6_f1_init
+  ifnot M6_1A -> a
+  call tw_mire_1_a
+a:
+  ifnot M6_1B -> b
+  call tw_mire_1_b
+b:
+  ifnot M6_1C -> c
+  call tw_mire_1_c
+c:
+  if M6_F1 -> done
+  setflag M6_F1
+  fadein
+  text "Inside, the tower is drowned to the knee. The ground floor is a hall of black water, and the fog lies on it so thick that Mira's lantern makes a little room of light and nothing else."
+  text "Planks run out from the door into the murk. A few steps on, they stop."
+  text "Tamsin: Boardwalks to nowhere. Someone's lifted the planks."
+  text "Mira: Sunk them. There. A post, with a lamp cage on it. Let's see what the bog gives back."
+done:
+  end
+
+# ===========================================================================
+# Floor 2: the feeding room
+# ===========================================================================
+script m6_f2_init
+  ifnot M6_2A -> a
+  call tw_mire_2_a
+a:
+  ifnot M6_2B -> b
+  call tw_mire_2_b
+b:
+  ifnot M6_2C -> c
+  call tw_mire_2_c
+c:
+  if M6_F2 -> done
+  setflag M6_F2
+  fadein
+  text "The second floor smells of fish. Old fish, and new fish, and under them something else, sweet and wrong."
+  text "In the middle of the room, on an island of peat, a round well goes down into the bog. Rope ladders hang into it. Baskets stand around its rim."
+done:
+  end
+
+script m6_baskets
+  if M6_FEED -> again
+  setflag M6_FEED
+  text "Reed baskets around the well, full of fish heads and shellfish and rice cakes wrapped in kelp. Two have been tipped in. The rest are waiting."
+  text "Tamsin: These are fresh. Somebody's been coming up here every day with food."
+  text "Sister Wren comes up the stair behind them, out of breath, and stops when she sees the baskets."
+  text "Sister Wren: We all did. Every new moon a sister carries a basket up and tips it in. Mother Sallow taught us. Her mother taught her."
+  text "Sister Wren: We said we were feeding the sea. Keeping it resting. Something down there ate what we gave it, and it grew."
+  text "Pell: Something has been fattened on purpose in the foundations of a lighthouse. Wonderful."
+  text "Sister Wren: Not on purpose. Out of fear. I think that's worse."
+  text "Osk: When did it start? The baskets."
+  text "Sister Wren: Forty years. When the Mire Light went out the first time, and the Admiralty didn't come to mend it, and the sisters were frightened of the dark."
+  end
+again:
+  text "Baskets of fish heads and kelp, waiting by the well. Nobody touches them."
+  end
+
+# ===========================================================================
+# Floor 3: Mother Sallow
+# ===========================================================================
+script m6_f3_init
+  ifnot M6_3A -> a
+  call tw_mire_3_a
+a:
+  ifnot M6_3B -> b
+  call tw_mire_3_b
+b:
+  ifnot M6_3C -> c
+  call tw_mire_3_c
+c:
+  if M6_F3 -> done
+  setflag M6_F3
+  fadein
+  text "The third floor. The fog here is cold, and somewhere ahead of them, a long pole knocks against wood."
+done:
+  end
+
+script m6_sallow
+  if M6_SALLOW -> done
+  setflag M6_SALLOW
+  spawn 10 sallow 14 18 down
+  spawn 11 wren 14 26 up
+  text "Out in the fog, on the island in the middle of the floor, a dark figure leans on a pole with a brass cap on the end."
+  text "Mother Sallow: Go back down, keeper's girl. Every lamp you light, I'll put out behind you. I've done it all morning."
+  text "Mira: Then we'll light them again. We have all day. Do you?"
+  move 11 up
+  text "Sister Wren: Mother. Your boards are sinking under you too."
+  text "Mother Sallow: Wren. You walked them up here."
+  text "Sister Wren: I walked them up here. The sea isn't resting. It's being drunk. You heard the Abbess's bells. You heard what the keeper said."
+  text "Sister Wren: And I saw the baskets. Forty years of baskets, Mother."
+  text "Mother Sallow: And if the lamp burns and that thing wakes? It has eaten for forty years. What does it eat when we stop?"
+  text "Mira: Us, probably. So we'll be ready for it."
+  text "For a long moment Sallow says nothing. The fog moves between them."
+  text "Mother Sallow: ...Then be ready."
+  text "She turns and climbs, slowly, up into the fog. The pole knocks on the stair, once for each step. She does not snuff another lamp."
+  hide 10
+  text "Sister Wren: She's going to the lamp room. Whatever she means to do there, she won't do it to you. I know her that well."
+  hide 11
+done:
+  end
+
+# ===========================================================================
+# The lamp room: the Mire Mother, the relighting
+# ===========================================================================
+script m6_top_init
+  if MIRE_LIT -> done
+  if M6_TOP -> done
+  setflag M6_TOP
+  fadein
+  text "The lamp room. The lens stands cold in its cage, and in front of it the floor is an iron grate over the bog itself: the tower's heart is hollow all the way down."
+  text "Mother Sallow is standing at the lamp with the snuffer cap in her hands."
+done:
+  end
+
+script m6_sallow_top
+  call m6_top
+  end
+
+script m6_top
+  if MIRE_LIT -> done
+  text "Mother Sallow: My mother told me the sea has teeth, and you keep it quiet by feeding it. I never once asked what was eating."
+  text "Mother Sallow: I've come up here every day this month to put this lamp out, keeper's girl. And every day I stood here and couldn't."
+  sfx rumble
+  shake 24
+  text "The grate heaves. Water comes up through the bars, black and warm, and after the water a back like a hill of wet peat, and two eyes as wide as cartwheels."
+  text "Osk: That's what you've been feeding."
+  text "Mother Sallow: That is what we called the sea."
+  text "Tamsin: Fire, everyone. It's a bog thing. It'll be soft to fire."
+  text "Pell: If it swallows anyone, hit it with fire until it changes its mind."
+  music boss
+  battle mire_mother
+  setflag MOTHER_BEATEN
+  music sorrow
+  text "The Mire Mother sinks back through the grate, slowly, the way a great tree falls, and the bog closes over her. The water in the well-shaft goes still."
+  text "Where she lay, caught in the bars, a brass case gleams under the weed. Inside it, a shard of pale glass."
+  give mire_shard
+  text "Mira takes the Mire Shard."
+  text "Mother Sallow: Forty years of baskets. And when the fish ran out, it would have had my sisters next."
+  call m6_relight
+done:
+  end
+
+script m6_relight
+  fadeout
+  text "Mira sets the shard in the lens, and holds out her lantern."
+  text "Sallow doesn't take it from her. She puts her old hand over Mira's young one, and they lift the flame to the wick together."
+  sfx puzzle
+  flash
+  music relit
+  text "The wick catches. The shard takes the light and throws it into the lens, and the lens throws it out over the Sump, and the Mire Light burns."
+  setflag MIRE_LIT
+  text "Out in the fog the beam swings round, and the fog parts in front of it like a curtain, and all down the tower the marker lamps answer it, one after another, floor by floor."
+  text "Mother Sallow: There. Now it can come back. The sea. Let it come."
+  text "Again, something goes out of Mira along the beam, a little warmth, a little weight. Osk is at her shoulder before she sways."
+  music keeper
+  text "Sister Wren comes up the stair and stands with them at the rail. Far below, the bog is shining. Wet, and getting wetter."
+  text "Sister Wren: Our reed boats float on a hand's depth of water. Take their floats, Mira. Lash them to your yacht's hull. Wherever the tide comes back, you'll sail over it."
+  setflag FLOAT_HULL
+  text "The Gristle can now sail on shallow water."
+  text "Mother Sallow: And Wren. When you go back down... take the baskets with you. Give the fish to the children."
+  fadein
+  end

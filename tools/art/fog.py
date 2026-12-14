@@ -12,11 +12,15 @@ Output build/fog.inc: FogMaps: (map id, flag, flag, flag) words, $FFFF for
 no flag, $FFFF-terminated.
 """
 import os
+import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 
-# map constant: lamp flag constants (at most 3)
+# map constant: lamp flag constants (at most 3); the Mire's come from tools/maps/ch6_mire.py
 FOG = {}
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'maps'))
+from ch6_mire import FOG as _MIRE  # noqa: E402
+FOG.update(_MIRE)
 
 
 def main():

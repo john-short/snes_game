@@ -56,6 +56,14 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    and `alts` with a mode (`walk`: blocks inside come off; `solid`: the cells block). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
+   The Mire Light has its own layer, tools/art/ts_tower_mire.py (`mire` dressing; json build/gfx/mire_rooms.json;
+   maps tools/maps/ch6_mire.py with its own `room_map()`): floor kind `bog` is the room's plain floor (open water
+   costs no tiles), `land` shapes become `peat` zones and, with `boards`, the only walkable part (paint_mire
+   wraps ts_fort.paint_room and ANDs walk with them); `boards` are polylines painted with planks across the walk
+   (4-px planks in a 16-px tone cycle, so straight runs dedupe: keep runs straight, bends short); `risen` groups
+   are sunken boards (a dithered ghost in the base room, painted up in the alternate, `tw_<room>_<g>`); `posts`
+   are marker posts (solid; ch6_mire adds a sign and an `if` lantern NPC). Tile budget: rounded-rectangle rooms
+   cost about half the wall tiles of ellipses (mire_1: 292 vs 581), and diagonal board runs are the main cost.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:

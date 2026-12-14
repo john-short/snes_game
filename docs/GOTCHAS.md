@@ -327,3 +327,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   grey: @fog sets colour 0 to `FOG_C0` and `fog_was` puts it back to black on the next non-fog map. OBJ palettes 0-3
   get no math, so wisps and lamp sprites in those palettes stay vivid through the fog.
 - **The map flags byte is full.** Flags 1-128 sit in header byte +5; `storm` 256 and any newer flag go in the high flags byte at +31 (mapc writes `fl >> 8`, map.asm ORs it into the high byte of `map_flags`). Test such flags in 16-bit A (`and #256`); an 8-bit `bpl`/`bit` only sees bits 0-7 (fog 128 uses that).
+- **Painted-room alternate cells must sit above (lowest row the player can stand on) - 7.** ch6.room_map uses the
+  first plain-floor row; in the Mire the floor near the stair is peat (not plain), so ch6_mire.room_map takes the
+  door row instead. Get it wrong and the copytile sources show on screen.
+- **A fog map's lantern disc has no colour math**, so on a bright scene with thin fog it reads as a dark disc (a
+  shadow) round the player. Keep fog to dark rooms; the Mire isle is not a fog map for that reason.

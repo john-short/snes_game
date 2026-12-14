@@ -1,0 +1,197 @@
+#!/usr/bin/env python3
+"""The Mire Light section of the Chapter 6 playthrough (tools/maps/ch6_mire.py).
+
+play_mire(p) plays it from the Gristle docking at the Mire isle to MIRE_LIT:
+the jetty scene, the three fog floors (nine marker lamps; each one raises its
+sunken boards, which this file opens in the walker's grid from the tileset's
+attributes), the feeding room, Mother Sallow, the Mire Mother and the
+relighting. play_ch6.py calls it after the world-map sail; it can also be run
+on its own, from build/ch6_end.state (Gale Rock lit): it walks down Gale Rock,
+boards, sails to the Mire and plays it.
+
+Exit status 0 = the Mire Light lit (saves build/ch6_mire.state).
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.join(HERE, '..'))
+from playkit import GameOver, save_state  # noqa: E402
+import mapc  # noqa: E402
+from nav import BLOCK, ROOT  # noqa: E402
+
+MIRE_DOCK = (444, 936)
+ROOMS = json.load(open(os.path.join(ROOT, 'build', 'gfx', 'mire_rooms.json'))) if os.path.exists(
+    os.path.join(ROOT, 'build', 'gfx', 'mire_rooms.json')) else {}
+
+
+def play_mire(p):
+    d, n, S = p.d, p.n, p.S
+    go, warp_to, low, party, lv = p.go, p.warp_to, p.low, p.party, p.lv
+
+    def flag(name):
+        f = S['F_' + name]
+        return bool(d.r8('flags', f // 8) & (1 << (f % 8)))
+
+    def scene(until, limit=400):
+        for _ in range(limit):
+            if d.r8('spc_song') in p.FIGHT:
+                p.battle()
+                continue
+            if until() and not n.busy():
+                return True
+            d.tap('a', after=30)
+        n.finish()
+        return until()
+
+    def need(name, what):
+        if not flag(name):
+            raise GameOver(f'{what} did not happen (at {n.map_name()} {d.pos()})')
+
+    def shrine(x, y):
+        for _ in range(3):
+            go(x, y + 1)
+            p.talk_through('up', presses=60)
+            if not low(99):
+                return
+        print('  (shrine did not heal)')
+
+    def rise(room, g):
+        """Open the risen boards of group g in the walker's grid (solid or not, from the tileset)."""
+        s = mapc.parse(os.path.join(ROOT, 'assets', 'maps', f'{room}.map'))
+        tsd = json.load(open(os.path.join(ROOT, 'build', 'gfx', f'ts_{s["tileset"][0]}.json')))
+        grid = n.grid(room)
+        for (x, y) in ROOMS[room + ':alts'][g]:
+            c = mapc.cell_grid(room, [[f'{room}_{g}_{x}_{y}']], tsd)
+            grid[y][x] = bool(c[0][0][2] & BLOCK)
+
+    def light(room, g):
+        """Walk next to marker post g and light it."""
+        px, py = ROOMS[room + ':posts'][g]
+        grid = n.grid(room)
+        for (dx, dy, face) in ((0, 1, 'up'), (-1, 0, 'right'), (1, 0, 'left'), (0, -1, 'down')):
+            x, y = px + dx, py + dy
+            if 0 <= y < len(grid) and 0 <= x < len(grid[0]) and not grid[y][x] and go(x, y):
+                p.talk_through(face, presses=60)
+                break
+        nm = 'M6_' + room[5:].upper() + g.upper()
+        need(nm, f'the marker lamp {room} {g}')
+        rise(room, g)
+        print(f'  lit {room} {g}: fog {d.r8("fog_lv")}  lv {[lv(m) for m in party()]}')
+
+    def heal_at(x, y):
+        if low(60):
+            shrine(x, y)
+
+    # ---- the isle ----
+    scene(lambda: flag('M6_ARRIVED'), 200)
+    need('M6_ARRIVED', 'the Mire jetty scene')
+    p.snap('mire jetty')
+    go(16, 26)
+    p.talk_through('left', presses=40)                # Sister Wren (on the jetty)
+    shrine(15, 11)
+    warp_to(17, 10, 'mire_1', 'up')
+    # ---- floor 1 ----
+    scene(lambda: flag('M6_F1'), 100)
+    p.snap('mire floor 1 (fog)')
+    light('mire_1', 'a')
+    heal_at(17, 29)
+    light('mire_1', 'b')
+    heal_at(17, 29)
+    light('mire_1', 'c')
+    go(26, 25); p.talk_through('down')                # the chest at the end of the false spur
+    p.snap('mire floor 1 (clear)')
+    shrine(17, 29)
+    warp_to(15, 12, 'mire_2', 'up')
+    # ---- floor 2 ----
+    scene(lambda: flag('M6_F2'), 100)
+    light('mire_2', 'a')
+    scene(lambda: True, 5)
+    light('mire_2', 'b')
+    heal_at(19, 25)
+    light('mire_2', 'c')
+    scene(lambda: flag('M6_FEED'), 100)
+    if not flag('M6_FEED'):                           # walk onto the well's island for the baskets
+        go(14, 16); scene(lambda: flag('M6_FEED'), 100)
+    p.snap('the feeding room')
+    shrine(19, 25)
+    warp_to(4, 12, 'mire_3', 'up')
+    # ---- floor 3 ----
+    scene(lambda: flag('M6_F3'), 100)
+    go(13, 24)
+    scene(lambda: flag('M6_SALLOW'), 200)
+    need('M6_SALLOW', 'Mother Sallow on the third floor')
+    light('mire_3', 'a')
+    light('mire_3', 'b')
+    heal_at(15, 25)
+    light('mire_3', 'c')
+    shrine(15, 25)
+    print(f'before the Mire Mother: lv {[lv(m) for m in party()]}')
+    warp_to(13, 12, 'mire_top', 'up')
+    # ---- the lamp room ----
+    scene(lambda: flag('M6_TOP'), 100)
+    go(9, 17)
+    d.step('up'); d.wait(30)
+    scene(lambda: flag('MIRE_LIT'), 700)
+    need('MIRE_LIT', 'the Mire relighting')
+    p.snap('mire lit')
+
+
+def leave_mire(p):
+    """Back down the tower to the jetty and aboard the Gristle."""
+    d, n = p.d, p.n
+    p.warp_to(9, 19, 'mire_3', 'down')
+    p.warp_to(13, 27, 'mire_2', 'down')
+    p.warp_to(17, 27, 'mire_1', 'down')
+    p.warp_to(15, 31, 'mire_isle', 'down')
+    p.go(17, 26)
+    for _ in range(3):
+        d.step('down')
+        for _ in range(40):
+            if d.r16('world_on'):
+                break
+            d.tap('a', after=20)
+        if d.r16('world_on'):
+            d.wait(60)
+            return
+    raise GameOver(f'could not board at {n.map_name()} {d.pos()}')
+
+
+if __name__ == '__main__':
+    from playkit import Play
+    p = Play.from_state('build/ch6_end.state', 'build/ch6_end.rom', 'tools/emu/play_ch6.py')
+    d, n = p.d, p.n
+    ok = True
+    try:
+        # down from Gale Rock's lamp room and aboard
+        p.warp_to(10, 23, 'gale_gallery', 'down')
+        p.warp_to(3, 9, 'gale_2', 'down')
+        p.warp_to(4, 23, 'gale_1', 'down')
+        p.warp_to(14, 25, 'gale_isle', 'down')
+        p.go(17, 26)
+        for _ in range(3):
+            d.step('down')
+            for _ in range(40):
+                if d.r16('world_on'):
+                    break
+                d.tap('a', after=20)
+            if d.r16('world_on'):
+                break
+        if not d.r16('world_on'):
+            raise GameOver('could not board at Gale Rock')
+        d.wait(60)
+        print(f'  sailing to the Mire from {d.r16("w_x") // 64},{d.r16("w_y") // 64}')
+        p.sail(*MIRE_DOCK)
+        d.wait(60)
+        n.finish()
+        print(f'  ashore: {n.map_name()} {d.pos()}  lv {[p.lv(m) for m in p.party()]}')
+        play_mire(p)
+        save_state(d, 'build/ch6_mire.state', 'build/ch6_mire.rom')
+    except GameOver as e:
+        ok = False
+        print('stopped:', e)
+        p.snap('STOPPED')
+    p.report(ok, 'build/play_ch6_mire.png')
+    sys.exit(0 if ok else 1)

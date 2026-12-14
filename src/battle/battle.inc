@@ -22,6 +22,8 @@ ST_SLEEP   = $0002
 ST_BLIND   = $0004
 ST_SILENCE = $0008
 ST_WEAK    = $0010
+ELEM_FIRE  = 2             ; tools/data/datac.py ELEM
+ST_SWALLOW = $0020         ; inside the Mire Mother: not drawn, enemies can't target, digested each round; fire on any enemy frees
 
 ; b_buff
 BU_ATK     = $0001
@@ -221,6 +223,7 @@ m7_s0:       .res 2      ; BtM7Tick scratch (runs inside WaitFrame, so no t0-t7)
 m7_s1:       .res 2
 m7_s2:       .res 2
 m7_s3:       .res 2
+bt_try:      .res 2      ; BtRandomPartyTarget: tries left before a swallowed member may be picked
 bt_ram_end:
 .endv
 .assert bt_ram_end <= $1E00, "battle RAM overflows into stack"

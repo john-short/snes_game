@@ -14,7 +14,7 @@ Table formats (all little-endian):
                   kind: 0 magic 1 heal 2 buff 3 debuff 4 status 5 revive 6 phys 7 drain
                   target: 0 one foe 1 all foes 2 one ally 3 all allies 4 self
                   element: 0 none 1 light 2 fire 3 frost 4 storm 5 water 6 dark
-                  status: 0 none 1 poison 2 sleep 3 blind 4 silence 5 weak
+                  status: 0 none 1 poison 2 sleep 3 blind 4 silence 5 weak 6 swallow (party, one at a time)
                          (buff/debuff: 1 atk 2 def 3 agi+def)
                   user: 0-3 party member, $FF enemy; learn level in ArtLevel
   ArtNames        n x 16
@@ -36,7 +36,7 @@ import gamedata as G  # noqa: E402
 import enemies as EN  # noqa: E402
 
 ELEM = {'none': 0, 'light': 1, 'fire': 2, 'frost': 3, 'storm': 4, 'water': 5, 'dark': 6}
-STATUS = {'-': 0, 'none': 0, 'poison': 1, 'sleep': 2, 'blind': 3, 'silence': 4, 'weak': 5}
+STATUS = {'-': 0, 'none': 0, 'poison': 1, 'sleep': 2, 'blind': 3, 'silence': 4, 'weak': 5, 'swallow': 6}
 ART_KIND = {'dmg': 0, 'heal': 1, 'buff': 2, 'debuff': 3, 'status': 4, 'revive': 5, 'phys': 6, 'drain': 7}
 PARTY_TARGET = {'enemy': 0, 'enemies': 1, 'ally': 2, 'party': 3, 'self': 4}
 ENEMY_TARGET = {'one': 0, 'all': 1, 'self': 4}

@@ -1129,7 +1129,7 @@ BtEndRound:
  and #~BU_GUARD
  sta b_buff,x
  lda b_status,x
- and #ST_POISON
+ and #ST_POISON | ST_SWALLOW
  beq @next
  lda b_mhp,x
  lsr a

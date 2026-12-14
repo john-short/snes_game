@@ -617,6 +617,7 @@ DOCKS = [
     ('hask', 712, 736, 'hask', 18, 34, 'up', '', (89, 95, 'down')),
     ('skerry', 876, 900, 'skerry_isle', 17, 28, 'up', '', (107, 115, 'left')),
     ('gale', 868, 236, 'gale_isle', 17, 26, 'up', '', (110, 29, 'right')),
+    ('mire', 444, 936, 'mire_isle', 17, 26, 'up', '', (55, 116, 'up')),
 ]
 # landmark: world x, y, kind (0 tower, 1 town), flag that lights a tower ('' never)
 MARKS = [

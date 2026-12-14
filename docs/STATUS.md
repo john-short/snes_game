@@ -285,6 +285,24 @@ that reviewers should look at. It is a work in progress, not a final report.
   straight runs; Hob is not talkable as a spawned actor (signs on his bed instead); the Leviathan's Ribs,
   Interlude A/B, tier 2 (Mire Light, Veil Lantern) and the Rime Light are parts 2-3.
 
+## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
+- 5 painted rooms (tools/art/ts_tower_mire.py, five tilesets `mire_out/in/mid/hi/lamp`), maps tools/maps/ch6_mire.py,
+  script assets/scripts/ch6_mire.evt (~3,000 words, flags in its header), dock `mire` in m7world DOCKS.
+- The isle: the round tower stump standing in the bog, a causeway to the jetty, Sister Wren waiting, a shrine.
+- Fog floors (map flag `fog`, showcase #11): three floors of black bog with boardwalks; three marker posts each
+  (`m6_lamp_<n><g>`): lighting one raises its sunken boards and thins the fog (thick, thick, thin, clear). Bog-lights
+  (moving lantern sprites) hang over false spurs; one spur ends in an ambush, one in a chest. Floor 2 is the
+  feeding room (the well, the baskets: forty years of feeding the thing in the bog); floor 3 is Mother Sallow.
+- The lamp room: the Mire Mother (L30, 3.2x HP, ~93-95% at party L29-30 in balance.py) comes up through the cistern
+  grate. New status `swallow` (ST_SWALLOW, enemy art Swallow): the member vanishes, can't be targeted, takes the
+  poison tick each round, keeps acting; any fire hit on an enemy frees them. Sallow lights the lamp with Mira's
+  hand on hers; MIRE_LIT, FLOAT_HULL (the world map does not read FLOAT_HULL yet).
+- Mire enemies raised to L28-30 (Bog Toad, Mire Leech, Peat Shambler); group `mire_quiet` for the isle and lamp room.
+- Test: tools/emu/play_ch6_mire.py (`play_mire(p)` for play_ch6.py; on its own it runs from ch6_end.state).
+- Not done: the optional `mire_hollow`; a dedicated wisp sprite (bog-lights reuse the lantern sprite); Wren and
+  Sallow's lines after the relight on the world map; the fog's lantern disc reads slightly darker than the misty
+  ring around it (math is off inside the inner circle by design); bsnes check of the fog.
+
 ## Chapter 5 review r1 fixes (docs/reviews/ch5-r1.md, Dec 14)
 - Fix 1, battle palette corruption (blue dots / green lines on fort backdrops with a party of four): the first
   frames after `BtInit` carry a long NMI, and an HDMA channel enabled late starts mid-frame and scribbles CGRAM.
@@ -822,9 +840,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   (Ch3), #3 flats sky + heat haze (Ch2), #4 translucent shades and road fog (Ch4).
 - Planned with new chapters: #8 Mode 7 sand-yacht
   world map that floods at the ending (Ch6/8), #9 Mode 7 clock-face final boss.
-- #11 Mire fog (Ch6, Mire Light): engine done (map flag `fog`, light.asm @fog/FogBands, tools/art/fog.py),
-  checked in snes9x on a stand-in map; not yet on any map (the Mire maps come with the Ch6 tower kit). Still to
-  check in bsnes.
+- #11 Mire fog (Ch6, Mire Light): on the Mire's three floors (map flag `fog`, light.asm @fog/FogBands, lamp flags
+  from tools/maps/ch6_mire.py FOG via tools/art/fog.py). Checked in snes9x; still to check in bsnes.
 
 ## Battle backdrops upgrade (graphics review round 2, P1-5)
 - 12 backdrops repainted in true colour (tools/art/bdscenes.py): beach (Brindle shore and lighthouse),

@@ -39,7 +39,7 @@ DAWN_B     = 16
 ; only the fog shows there: colour 0 is set to FOG_C0), 1 thin (no mask:
 ; the whole scene washed pale by the fog), 0 clear (a lit map).
 FOG_TBL    = $7E3400       ; fog banks: two $200 buffers (the old lantern table)
-FOG_C0     = (13 << 10) | (15 << 5) | 12   ; backdrop behind thick fog (BGR); the banks add 4-11 to it
+FOG_C0     = (19 << 10) | (21 << 5) | 18   ; backdrop behind thick fog (BGR); the banks add 1-8 to it
 NPOOL_R    = 7             ; a lamp's pool of light on a baked-night map (warm firelight)
 NPOOL_G    = 4
 NPOOL_B    = 1
@@ -746,9 +746,7 @@ FogBands:
  sta light_line
  lda fog_lv
  and #$0003
- clc
- adc #3
- sta light_hw            ; grey under the profile: 4, 5, 6 (lv 1-3)
+ sta light_hw            ; grey under the profile: 1, 2, 3 (lv 1-3): the ring only mists
  A8
  lda light_line          ; first band: the rest of a 2-line step
  and #$01

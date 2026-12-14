@@ -96,6 +96,8 @@ BtEnemyChoose:
 BtRandomPartyTarget:
  .ai16
  phx
+ lda #16
+ sta bt_try
 -
  lda #NB_PARTY
  jsl RandRange
@@ -104,6 +106,12 @@ BtRandomPartyTarget:
  lda b_flags,x
  and #BF_ALIVE
  beq -
+ dec bt_try
+ bmi +
+ lda b_status,x          ; swallowed: out of reach (unless nobody else is)
+ and #ST_SWALLOW
+ bne -
++
  txa
  lsr a
  plx
@@ -998,6 +1006,13 @@ BtElemScale:
  ldy bt_temp+2
  lda bt_elem
  beq @guard
+ cmp #ELEM_FIRE
+ bne +
+ cpy #SLOT_ENEMY*2
+ bcc +
+ jsr BtFireFrees
+ lda bt_elem
++
  dec a
  tax
  lda.l BitMask8,x
@@ -1307,11 +1322,56 @@ BtSetStatus:
  lda #ST_SILENCE
  bra @set
 +
+ cmp #6
+ bne +
+ cpx #SLOT_ENEMY*2       ; swallow: party only, one member at a time
+ bcs @immune
+ jsr BtSwallowed
+ bne @immune
+ lda #ST_SWALLOW
+ bra @set
++
  lda #ST_WEAK
 @set:
  ora b_status,x
  sta b_status,x
 @immune:
+ rts
+
+; Z clear if any party member is swallowed (ST_SWALLOW). Keeps X.
+BtSwallowed:
+ .ai16
+ phx
+ ldx #NB_PARTY*2-2
+-
+ lda b_status,x
+ and #ST_SWALLOW
+ bne @yes
+ dex
+ dex
+ bpl -
+ plx
+ lda #0
+ rts
+@yes:
+ plx
+ lda #1
+ rts
+
+; Fire on an enemy frees whoever it swallowed (the Mire Mother): clear
+; ST_SWALLOW on the whole party. Called from BtElemScale with Y = target.
+BtFireFrees:
+ .ai16
+ phx
+ ldx #NB_PARTY*2-2
+-
+ lda b_status,x
+ and #~ST_SWALLOW
+ sta b_status,x
+ dex
+ dex
+ bpl -
+ plx
  rts
 
 ; Buff (status byte: 1 atk, 2 def, 3 both) on target.

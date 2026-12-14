@@ -59,6 +59,7 @@ ENEMY_ARTS = [
     ('Beam Sweep',   'dmg',   95, 'light', 'one',  '-'),
     ('Lens Flare',   'status', 0, 'light', 'all',  'blind'),
     ('Glint',        'dmg',   50, 'light', 'one',  '-'),
+    ('Swallow',      'status', 0, 'water', 'one',  'swallow'),   # the Mire Mother: fire on her frees them
 ]
 
 
@@ -172,11 +173,11 @@ ENEMIES = [
     E('Tempest Roc',  28, 'roc_boss:storm', (3.0, 1.0, 1.2, 0.8, 1.2, 1.0), weak='frost', resist='storm', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (1, 'Gale'), (2, 'Peck')], ai2=[(3, 'attack'), (1, 'Thunderclap'), (1, 'Gale'), (1, 'Peck')], drop=('Rifled Pistol', 256)),
     # Mire Light
-    E('Bog Toad',     24, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 80)),
-    E('Mire Leech',   25, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Kelp Wrap', 40)),
-    E('Peat Shambler', 26, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Strong Tonic', 70)),
-    E('Mire Mother',  27, 'toad_boss:mire', (10.0, 1.2, 1.2, 1.3, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
-      ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Drain')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (1, 'Regrow')], drop=('Leviathan Tine', 256)),
+    E('Bog Toad',     28, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 80)),
+    E('Mire Leech',   29, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Kelp Wrap', 40)),
+    E('Peat Shambler', 30, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Strong Tonic', 70)),
+    E('Mire Mother',  30, 'toad_boss:mire', (3.2, 1.0, 1.1, 1.0, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (1, 'Swallow'), (1, 'Regrow')], drop=('Leviathan Tine', 256)),
     # Glass Tower
     E('Prism Wisp',   26, 'wisp:prism',   (0.9, 0.8, 1.0, 1.4, 1.5, 1.4), weak='dark', resist='light', ai=[(1, 'attack'), (2, 'Glare')], drop=('Oil Cask', 50)),
     E('Glass Golem',  27, 'golem:glass',  (1.6, 1.2, 1.6, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 70)),
@@ -366,7 +367,7 @@ FORMATIONS = [
     F('mire2', ['Mire Leech', 'Mire Leech', 'Mire Leech']),
     F('mire3', ['Peat Shambler']),
     F('mire4', ['Bog Toad', 'Peat Shambler', 'Mire Leech']),
-    F('mire_mother', ['Mire Mother'], boss=True),
+    F('mire_mother', ['Mire Mother'], boss=True, song='tower_boss'),
     F('glass1', ['Prism Wisp', 'Prism Wisp', 'Prism Wisp']),
     F('glass2', ['Glass Golem']),
     F('glass3', ['Mirror Knight', 'Prism Wisp']),
@@ -413,6 +414,7 @@ ENCOUNTER_GROUPS = {
     'gale':      ('gale', ['gale1', 'gale2', 'gale3', 'gale4']),
     'ember_quiet': ('skerry', []),            # the Skerry isle and lamp room: scripted fights only
     'gale_quiet':  ('gale', []),              # Gale Rock's isle and lamp room
+    'mire_quiet':  ('mire', []),              # the Mire Light's isle and lamp room
     'skerries':  ('skerries', ['sk1', 'sk2', 'sk3', 'sk1', 'sk4']),     # world map basins (m7world REGIONS)
     'squall':    ('squall', ['sq1', 'sq2', 'gale1', 'sq1']),
     'mire':      ('mire', ['mire1', 'mire2', 'mire3', 'mire4']),

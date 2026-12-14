@@ -132,6 +132,9 @@ BtDrawShadows:
  lda b_flags,x
  and #BF_PRESENT
  beq +
+ lda b_status,x
+ and #ST_SWALLOW
+ bne +
  lda b_x,x
  sec
  sbc #12
@@ -249,6 +252,11 @@ BtShadow:
 ; (slot tiles slot*4 + {0, 2, 32, 34}). Feet at b_y + 23.
 BtDrawMember:
  .ai16
+ lda b_status,x          ; inside the Mire Mother
+ and #ST_SWALLOW
+ beq +
+ rts
++
  lda b_blink,x
  beq +
  dec b_blink,x
@@ -1155,6 +1163,12 @@ BtDrawStatus:
  and #ST_SLEEP
  beq +
  lda #'Z'
+ sta t6
++
+ lda b_status,x
+ and #ST_SWALLOW
+ beq +
+ lda #'S'
  sta t6
 +
  lda b_flags,x
