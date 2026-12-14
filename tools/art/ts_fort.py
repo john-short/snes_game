@@ -1036,6 +1036,78 @@ def paint_room(spec):
     return dict(col=col, walk=walk, cls=cls, plain=plain_floor, floor0=floor0)
 
 
+def argus_tower(y0=40):
+    """The Argus's tower seen over the yard's north wall (a decal on the roof
+    mass above the keep gate): a granite drum, an iron gallery, the lantern
+    house with the great lens facing south (its centre is beam.asm's
+    BEAM_OX/OY = world 392, 80), a conical cap. It rises from the wall top
+    over the keep gate (the drum ends at world y 112, just above the gate's
+    arch). The lens and its house are drawn in the fire palette (5), which the
+    night bake leaves alone, so the lens glows over the dark fort. 96 x
+    (112 - y0) px, placed at (344, y0)."""
+    W, Hh = 96, 112 - y0
+    a = np.zeros((Hh, W), np.int32)
+    xs, ys = grid(Hh, W)
+    bay = bayer_grid(Hh, W)
+    cx = 48
+    # the drum: shaded from the upper left, courses every 7 px, two slit windows
+    r = 30
+    body = (np.abs(xs - cx) <= r) & (ys >= 46)
+    t = (xs - cx) / r
+    tone = np.clip(np.round(3.2 - (t + 0.35) * 2.6 + (bay - 0.5) * 0.9), 0, 5).astype(int)
+    drum = np.array(GRAN)[tone]
+    drum = np.where(((ys - 46) % 7 == 0), np.array(GRAN)[np.maximum(tone - 2, 0)], drum)
+    joint = ((ys - 46) // 7 % 2 == 0) & (((xs - cx + 64) % 14) == 0) | ((ys - 46) // 7 % 2 == 1) & (((xs - cx + 71) % 14) == 0)
+    drum = np.where(joint & ((ys - 46) % 7 != 0), np.array(GRAN)[np.maximum(tone - 1, 0)], drum)
+    a[body] = drum[body]
+    for wx in (cx - 12, cx + 9):
+        sl = body & (np.abs(xs - wx) <= 1) & (ys >= 60) & (ys <= 70)
+        a[sl] = W_OUT
+    a[body & (np.abs(xs - cx) >= r - 0.5)] = W_OUT
+    a[(ys >= Hh - 2) & body] = W_OUT                                                 # its foot on the wall top
+    # the gallery: a wider iron ring with posts and a rail
+    gal = (np.hypot((xs - cx) / 40, (ys - 46) / 7) <= 1)
+    a[gal] = IRON[1]
+    a[gal & (ys < 46)] = IRON[2]
+    a[gal & (np.hypot((xs - cx) / 40, (ys - 46) / 7) > 0.86)] = I_OUT
+    rail = (np.abs(np.hypot((xs - cx) / 39, (ys - 41) / 6.5) - 1) < 0.05) & (ys >= 41)
+    for px_ in range(cx - 36, cx + 37, 8):
+        a[(xs == px_) & (ys >= 38) & (ys <= 47 + int(4 * (1 - ((px_ - cx) / 40) ** 2)))] = IRON[3]
+    a[rail] = IRON[4]
+    # the lantern house: brass-framed, grey panels, the lens to the south
+    hr = 24
+    house = (np.abs(xs - cx) <= hr) & (ys >= 16) & (ys <= 44)
+    th = np.clip(np.round(1.5 - (xs - cx) / hr * 1.2), 0, 1).astype(int)
+    a[house] = np.array(POWDER)[th][house]
+    for fx in (cx - hr, cx - 12, cx + 12, cx + hr):
+        a[house & (np.abs(xs - fx) <= 0.5)] = BRASS[1]
+    a[house & ((ys == 16) | (ys == 17))] = BRASS[2]
+    a[house & (ys == 44)] = BRASS[0]
+    e = np.hypot((xs - cx) / 15, (ys - 40) / 12)
+    lens = e <= 1
+    a[lens] = GLASS[1]
+    a[lens & (e < 0.78)] = GLASS[0]
+    ring = lens & (((np.hypot((xs - cx) / 15, (ys - 40) / 12) * 4) % 1) < 0.22)
+    a[ring] = GLASS[1]
+    a[lens & (e < 0.34)] = CREAM
+    a[lens & (np.hypot((xs - cx + 5) / 3, (ys - 35) / 2) <= 1)] = CREAM       # glint upper left
+    a[(e > 1) & (e <= 1.14) & house] = BRASS[3]
+    a[(e > 1.14) & (e <= 1.26) & house] = BRASS[0]
+    # the cap: a cone of dark lead with a brass finial and a soot streak
+    cone = (ys >= 3) & (ys < 17) & (np.abs(xs - cx) <= (ys - 3) / 14 * (hr + 4) + 1)
+    tc = np.clip(np.round(1.4 - (xs - cx) / (hr + 4) * 1.4 + (bay - 0.5) * 0.5), 0, 1).astype(int)
+    a[cone] = np.array(POWDER)[tc][cone]
+    a[cone & (np.abs(xs - cx) > (ys - 3) / 14 * (hr + 4) - 0.5)] = X_OUT
+    a[cone & (ys == 16)] = X_OUT
+    a[(np.abs(xs - cx) <= 1) & (ys < 4)] = BRASS[3]
+    a[(np.abs(xs - cx) <= 2) & (ys == 3)] = BRASS[2]
+    a[cone & (np.abs(xs - cx - 6) <= 1) & (ys > 8) & (bay < 0.5)] = X_OUT
+
+    class _D:
+        px = a.tolist()
+    return _D()
+
+
 def _dress(items, col, walk, special, F):
     """Paste painted furniture (fort_dress pieces): rugs first, then one union
     of every piece's shadow (two steps dark next to the piece, one further
@@ -1227,6 +1299,7 @@ def rooms():
                   (C(37), 'door', C(22)), (C(34), 'rack', C(22)), (C(40), 'slit', C(22)),
                   (C(39), 'door', C(13)), (C(43), 'window_lit', C(9))],
         doors=[(7, 8), (10, 21), (37, 21), (39, 12)],
+        decals=[(344, 40, argus_tower())],                        # the Argus on the north wall over the keep gate
         alts=[('open', [(C(23), 'gate_open', C(9))], [(23, 7), (24, 7), (23, 8), (24, 8)], [(23, 8), (24, 8)])],
     )
     # ---- the upper cell block ----
@@ -1474,6 +1547,10 @@ ROOM_SETS = {
     'fort_admiral': ('fort_keep_2',),
     'fort_sea': ('fort_seagate',),
 }
+# tilesets of the rooms seen only at night: the night is baked into their
+# palettes (tileset.night_colour), all but the fire palette (5), so colour math
+# stays free for the yard searchlight and the lamp pools (field/light.asm)
+NIGHT_SETS = {'fort_out', 'fort_yard', 'fort_sea'}
 FLOOR_NAMES = {'deck': 'deck', 'flags': 'flags', 'cobble': 'cobble', 'planks': 'planks', 'rock': 'rock', 'mud': 'mud'}
 
 
@@ -1482,6 +1559,8 @@ def build_fort(name, outdir=None):
     for i, pal in enumerate(PALS, 1):
         ts.palette(i, pal)
     ts.cycle(5, 6, 3, 7)          # flames
+    ts.night = name in NIGHT_SETS
+    ts.night_keep = {5}
     specs = rooms()
     ts.add('void', mass_tex(), attr=SOLID)
     kinds = sorted({specs[rn].get('kind', 'flags') for rn in ROOM_SETS[name]} | {'flags'})
@@ -1609,11 +1688,13 @@ def add_props(ts, grounds, only=None):
         cv.rect(7, 8, 2, 3, IRON[4])
     prop('seachest', chest, prefer=4)
 
-    def brazier(cv):
-        cv.line(4, 14, 7, 9, IRON[1]); cv.line(12, 14, 9, 9, IRON[1])
-        cv.ellipse(8, 9, 5, 2.2, IRON[2])
-        for (x, y) in ((6, 6), (8, 4), (10, 6), (7, 7), (9, 7), (8, 6)):
-            cv.set(x, y, FLAME[(x + y) % 3]); cv.set(x, y + 1, FLAME[(x + y + 1) % 3])
+    def brazier(cv):                                 # an iron fire basket on three legs, burning high
+        cv.line(4, 15, 6, 10, IRON[1]); cv.line(12, 15, 10, 10, IRON[1]); cv.vline(8, 11, 4, IRON[1])
+        cv.ellipse(8, 10, 5.5, 2.4, IRON[2]); cv.hline(3, 10, 11, IRON[3])
+        for (x, y0, hgt) in ((5, 9, 3), (6, 9, 5), (7, 9, 7), (8, 9, 8), (9, 9, 6), (10, 9, 4), (11, 9, 2)):
+            for k in range(hgt):
+                cv.set(x, y0 - k, FLAME[0] if k > hgt - 2 else FLAME[1] if k > hgt // 2 else FLAME[2])
+        cv.set(8, 4, FLAME[2]); cv.set(7, 6, FLAME[2])
     prop('brazier', brazier, out=I_OUT, prefer=5)
 
     def bars(cv, door=False):

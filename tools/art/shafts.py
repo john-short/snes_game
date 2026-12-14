@@ -40,8 +40,27 @@ def beam(w0, w1, length, drift, end=14):
     return rows
 
 
+def pool(rx, ry):
+    """A lamp's pool of light on a night map: an ellipse rx by ry, its rows
+    relative to the top centre (the entry's y is the top of the pool)."""
+    rows = []
+    for i in range(0, 2 * ry, 2):
+        t = (i + 1 - ry) / ry
+        hw = rx * math.sqrt(max(0.0, 1 - t * t))
+        if hw >= 1:
+            rows.append((-int(round(hw)), int(round(hw))))
+    return rows
+
+
+def lamp(x, y, win, rx=34, ry=24):
+    """A pool centred on map pixel (x, y)."""
+    return (x, y - ry, win, pool(rx, ry))
+
+
 # extra brightness per map (added to every channel of SUN_R/G/B)
-BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 4}
+BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 4,
+          # Ch5 night maps (palettes baked dark): light.asm @bpool adds NPOOL_R/G + this
+          'MAP_FORT_GATE': 1, 'MAP_FORT_SEAGATE': 1, 'MAP_SHOALS': 1}
 
 # map: list of (x, y, window, rows); x = the top centre in map pixels
 SHAFTS = {
@@ -59,6 +78,11 @@ SHAFTS = {
                        (274, 408, 2, beam(46, 66, 156, -70, end=34))],
     # The Scriptorium: daylight from the east window (x 320-336), narrow at the glass, soft where it lands
     'MAP_ABBEY_SCRIPTORIUM': [(328, 74, 0, beam(12, 42, 136, -54, end=28))],
+    # Fort Corvane at night (tilesets with the night baked in): the braziers' pools
+    'MAP_FORT_GATE': [lamp(200, 214, 0, 40, 28), lamp(440, 214, 2, 40, 28)],
+    # the Shoals: the halfway shrine's lantern (44, 32) and a lamp left burning on the Kestrel's hull
+    'MAP_SHOALS': [lamp(712, 522, 0, 44, 30), lamp(200, 292, 0, 30, 20)],
+    'MAP_FORT_SEAGATE': [lamp(88, 118, 0, 38, 26), lamp(408, 118, 2, 38, 26)],
     'MAP_ARCHIVE_3': [(214, 0, 0, beam(26, 54, 214, 30, end=22)),
                       (268, 0, 2, beam(8, 18, 206, 0, end=16))],
 }
