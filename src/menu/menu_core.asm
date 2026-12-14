@@ -8,6 +8,7 @@
 ; portrait sprites (priority 3) appear over the windows.
 MnBegin:
  .ai16
+ stz m_faces             ; menu RAM is shared with battle RAM: no stale file-screen faces
  lda #PAL_WHITE
  sta m_curattr
  lda #1

@@ -785,6 +785,12 @@ MnDrawFaces:
  bne +
  rts
 +
+ lda t4                  ; menu loops keep values in t4-t6 across MnFrame
+ pha
+ lda t5
+ pha
+ lda t6
+ pha
  ldx #0
 @m:
  lda m_faces
@@ -875,6 +881,12 @@ MnDrawFaces:
  inx
  cpx #8
  bcc @m
+ pla
+ sta t6
+ pla
+ sta t5
+ pla
+ sta t4
  rts
 
 FsBit:

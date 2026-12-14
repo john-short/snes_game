@@ -206,9 +206,12 @@ try:
     need('GRATE_OPEN', 'the grate')
     p.open_cells('fort_cells_1', [(31, 17)])
     warp_to(31, 17, 'fort_cells_2', 'down')
-    go(16, 10)
-    d.step('down'); d.wait(30)
-    scene(lambda: flag('HOB_FREED'))
+    for _ in range(3):                                    # a fight on (16, 10) can eat the step down
+        go(16, 10)
+        d.step('down'); d.wait(30)
+        scene(lambda: flag('HOB_FREED'))
+        if flag('HOB_FREED'):
+            break
     need('HOB_FREED', 'the Hob scene')
     snap('hob')
     warp_to(4, 1, 'fort_cells_1', 'up')
