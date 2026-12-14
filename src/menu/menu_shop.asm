@@ -86,14 +86,14 @@ MnShopScreen:
  jsl Bg3Clear
  stz m_mcur
  jsr MnPortraitsClear
- MWIN 0, 0, 32, 5
+ MWIN 0, 0, 32, 6               ; frames share a border row with the windows below (UI r1 P3-18)
  lda #3
  sta m_desch
- MWIN 0, 5, 22, 3
+ MWIN 0, 5, 23, 4
  MPRINT MStrShopBuy, 2, 6
  MPRINT MStrShopSell, 8, 6
  MPRINT MStrShopLeave, 14, 6
- MWIN 22, 5, 10, 3
+ MWIN 22, 5, 10, 4
  jsr MnShopGold
  MWIN 0, 8, 32, 20
  LPTR MStrWelcome, ptr0

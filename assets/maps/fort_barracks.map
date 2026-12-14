@@ -370,6 +370,7 @@ warps:
   16 17 fort_yard 10 22 down
 signs:
   28 9 f5_tamsin_bunk
+  28 8 f5_slops
   11 3 f5_roster
   20 3 f5_orders
   3 5 f5_bunk_letter

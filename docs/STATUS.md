@@ -246,6 +246,28 @@ that reviewers should look at. It is a work in progress, not a final report.
   `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
   Open: the causeway texture still repeats every 16 px on long straight runs.
 
+## Economy fix pass (economy review r1 P1, Dec 14; project files milestones/economy-fix/)
+What changed and why: docs/ECONOMY.md.
+- XP gap scale in `BtGainXp` (full XP to +2 over the formation's average enemy level, then 80/55/35/20/10%).
+- Enemy levels: Archive, fort and the Veil Lantern +2, the abbey and the Shoals +1, the pilgrim road unchanged; Ch3-5 bosses unchanged.
+- Shops: `kestrel` (Tamsin's sea chest, Ch5), `hask` (the smith, Ch6), `veil_late` (after IA_DONE), `gate_camp`
+  (Ch7 list; the main builder places the sutler). Tier 5 and 6 gear, Deep Tonic, Sea Salve; Tide Draught 900 and
+  Starwater 3,000 for sale; Keeper Blade and Prism Staff out of the Veil outfitter, Harpoon out of Gallow.
+- Bug: `OpShop` lost its shop id in `TextClose`, so every shop sold Brindle's stock. Fixed (GOTCHAS).
+- Unique Ch6 boss drops (Cinder Scale, Reed Ring, Aurora Staff, Rime Heart); Remedy/Lamp Oil drops cut; Storm Jar
+  is storm (item element in ItemTable p2). Ch6 bosses, the Argus and Prime Lens retuned; Bell Imp kept at L9 (the
+  Bell Imp pair wiped the never-shops run at 10); the Hoarfrost 900 HP (was 1,219, ~11 Mends; rime-r1).
+- Chain bots shop (`Play.buy`), wear charms and cast Lighthouse; `PLAY_NOBUY=1` runs a player who never shops.
+- Verified (merged with dev 5697757: buyer chain Ch1 to the end of Ch7, 305 fights, 0 lost): party levels at
+  chapter ends 7 / 10 / 15 / 22 / 27 / 37 / 39 (Lantern) / 41 (Rime) / 42 (Ch7) (was 11 / 16 / 23 / 27 / 37 / 39 / 41
+  through the Rime). The Bellwraith wins 20/20 seeded replays with the shopping bot (avg 40% party HP lost); gold at the Rime 11.7k for the buyer, 36k for the
+  never-shops run (was 30k with nothing to buy). Boss replays from saved states (10-30 RNG seeds each, party HP
+  lost): Index Engine 17%, Vash 26%, Argus 29%, Matron 23-40%, Roc 31-42%, Mire Mother 23-39%, Prime Lens 19-31%
+  (before: Matron, Mire Mother and Prime Lens left the party fuller).
+- Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
+  a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
+  change (UI thread).
+
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
   into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.
@@ -424,7 +446,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
-- Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
+- Balance (emulator, test start at L40 solo): the Hoarfrost took ~11 Mends at 1,219 HP (now 900 HP, economy pass), Mira ends at ~60% HP; the solo foes
   ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp 38, MAG 1.15 since three of them wiped a healed L41 party in the chain; Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
 - Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
   build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks
@@ -536,8 +558,8 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Open: 16 px rows in the battle status box (no BG3 tiles or screen rows to spare: the status box is 6 interior
   rows for a header + 4 members; needs a BG3 VRAM relayout in battle or dropping the header); overscan (P2-17):
   windows still start at row 0, but no text sits on row 0 or row 27, only window frames, so all text is inside
-  the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18) is left as
-  stacked frames.
+  the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18): stacked windows
+  now share one border row/column (shop, description windows) instead of doubled frames.
 - Round 2 tests: chain Ch1 to Rime exit 0 on the branch merged with dev 0fb9653 (levels 6/11/16/23/28/36/38/40);
   pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the

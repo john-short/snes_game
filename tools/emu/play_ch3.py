@@ -24,6 +24,7 @@ from playkit import Play, GameOver, save_state  # noqa: E402
 p = Play.from_state('build/ch2_end.state', 'build/ch2_end.rom', 'tools/emu/play_ch2.py')
 d, n, S = p.d, p.n, p.S
 go, warp_to, snap, low, party, lv = p.go, p.warp_to, p.snap, p.low, p.party, p.lv
+p.auto_heal_pct = 40     # patch up from the menu after a fight, as a player would (a worn pair walked into the refectory and wiped)
 
 
 def checkpoint(name):
@@ -83,6 +84,7 @@ try:
     go(20, 26); p.talk_through('up')
     snap('mother sallow')
     go(14, 32); p.talk_through('up')                     # Sister Wren
+    p.buy('Reef Sabre', 'Whaler Spear', 'Scale Jerkin', 'Strong Tonic', 'Strong Tonic', 'Clean Locket')   # the abbey trader
     court_rest()
     # ---- the cloister, the chapter house, the scriptorium ----
     warp_to(35, 12, 'abbey_cloister', 'up')
