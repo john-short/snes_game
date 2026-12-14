@@ -86,7 +86,7 @@ ScrOps:
  .dw OpInn, OpSave, OpCopyTile, OpMove, OpFace, OpShow, OpHide, OpFadeOut
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
- .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow
+ .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow, OpRise, OpIfWet
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -558,6 +558,42 @@ HAUL_X    = 8            ; the window (BG3 cells)
 HAUL_Y    = 15           ; (just above the dialogue box, clear of the tower)
 TILE_BAR_FULL  = $6E     ; font.py UI tiles 'bar_full' / 'bar_empty'
 TILE_BAR_EMPTY = $6F
+OpRise:                ; row rate: the flood (set by `flood` first) rises to a row
+ jsr ScrFetch            ; in the background, one px every `rate` frames (RiseTick,
+ asl a                   ; water.asm); a rising map has no random fights
+ asl a
+ asl a
+ asl a
+ sta rise_tgt
+ jsr ScrFetch
+ sta rise_rate
+ sta rise_t
+ stz enc_table
+ clc
+ rts
+OpIfWet:               ; row label: jump if the water has reached that row's middle
+ jsr ScrFetch
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #8
+ sta t0
+ jsr ScrFetch16
+ sta t1
+ lda water_on
+ beq +
+ lda water_y
+ cmp t0
+ beq ++
+ bcs +
+++
+ lda t1
+ jmp ScrJumpTo
++
+ clc
+ rts
 OpFollow:              ; re-check FollowerTable now (field/sight.asm)
  jsl FollowSpawn
  clc
@@ -1187,13 +1223,12 @@ TextShow:
  sta text_ptr
  lda ptr0+1
  sta text_ptr+1
+ stz text_dsp
  jsr TextCanvas
  jsr TextPageStart
 @loop:
- lda [text_ptr]
- and #$00FF
+ jsr TextGetc
  beq @done
- inc text_ptr
  cmp #$0A
  beq @nl
  cmp #$0C
@@ -1222,6 +1257,49 @@ TextShow:
 @done:
  plp
  rtl
+
+; Next character of the dialogue string (.ai16): A = byte, Z set at the end ($00).
+; Strings are pair-compressed (tools/scriptc.py compress): a byte with a nonzero
+; TextDict entry stands for two symbols, each a character or another code. The
+; right-hand symbols wait on text_dstk while the left one is expanded. $00, $0C,
+; $0E and $0F are never in a pair, so after a page break the stack is empty and
+; TextPageStart can peek at [text_ptr] for the speaker header.
+TextGetc:
+ .ai16
+ ldx text_dsp
+ beq @stream
+ dex
+ stx text_dsp
+ lda text_dstk,x
+ and #$00FF
+ bra @expand
+@stream:
+ lda [text_ptr]
+ and #$00FF
+ beq @out                 ; the end: leave text_ptr on the $00
+ inc text_ptr
+@expand:
+ asl a
+ tax
+ lda.l TextDict,x         ; lo = left symbol, hi = right symbol
+ beq @literal
+ pha
+ xba
+ and #$00FF
+ ldx text_dsp
+ sep #$20
+ sta text_dstk,x
+ rep #$20
+ inx
+ stx text_dsp
+ pla
+ and #$00FF
+ bra @expand
+@literal:
+ txa
+ lsr a                    ; Z clear: literals are never 0
+@out:
+ rts
 
 ; Point the dialogue window interior at a fresh canvas.
 TextCanvas:
@@ -1265,9 +1343,7 @@ TextPageStart:
  inc text_ptr
  stz vwf_y
 -
- lda [text_ptr]
- and #$00FF
- inc text_ptr
+ jsr TextGetc
  cmp #$0F
  beq +
  jsl VwfPutChar

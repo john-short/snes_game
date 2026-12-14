@@ -126,6 +126,7 @@ map:
   ...............@$@................
 npcs:
   4 22 lantern down still a_shrine
+  4 6 chest down still a6_cache2 if IA_RACE
 warps:
   17 4 abbey_nave 15 37 up
   6 4 abbey_chapter 12 19 up
@@ -138,3 +139,4 @@ signs:
 chests:
   29 21 strong_tonic 1
   13 16 smelling_salts 2
+init: a6_cloister_init

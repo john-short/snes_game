@@ -24,7 +24,7 @@
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
-| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`) and fails the build past `$BF` (`$B9-$BE` now) |
+| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`) and fails the build past `$BF` (`$BA-$BD` now; strings are pair-compressed, FORMATS.md) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
 | `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
@@ -166,7 +166,14 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   ch4 paints colour 0 per line there (sky gradient, `WorldSky`); ch5 adds a haze with COLDATA (`WorldFog`,
   CGADSUB `$01`). HDMAEN `$36`. The camera is 128 px behind the yacht (yacht at screen line 176).
 - Terrain bytes (class | region<<4) are copied to `$7F0000` (shares MAP_BUF); `WorldClassMax` gives each class a
-  top speed (0 = can't sail). Lit towers raise their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
+  top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set). Lit towers raise
+  their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
+- Interlude A's tide race (`WorldRaceSetup`, `WorldCreepTick`): while `IA_RACE` is set and `IA_DONE` isn't, one
+  `WorldCreep` cell turns to water every `WORLD_CREEP_RATE` frames: terrain byte at once, plane byte through the
+  general DMA queue (one byte, VMDATAL). `w_creep` = byte offset of the next entry; `WorldEnter` asks for a fresh
+  start (`$FFFE`), `WorldReenter` (after a battle) keeps it and writes the cells reached so far back in with the
+  screen off. The last cell sets `IA_SLOW`. Music `tidal` while it runs. Docks have a condition flag: the abbey
+  dock exists only while `IA_RACE`, the Mire's only after `IA_DONE`, Gale Rock's after `SKERRY_LIT`.
 - Fights: a distance counter (`w_enc`, 1/16 px) and the region's encounter group (`WorldRegions`); `StartBattle`
   returns through `WorldReenter` while `world_on`. Docks: within 24 px of a dock, A runs `WorldDock` ->
   `WorldLeave` -> `FieldEnterMap` -> `FieldMain` (stack reset).
@@ -202,6 +209,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - Event-script VM (field/script.asm): bytecode with a jump table `ScrOps`. Scripts run to completion
   while the field keeps animating (`ScriptFrame`). Ops are listed in TOOLCHAIN.md under scriptc.
 - Dialogue: a VWF canvas in a BG3 window with 3 lines per box, an optional gold speaker name, and a bobbing continue arrow.
+  `TextShow` reads characters only through `TextGetc`, which expands the compressed strings (FORMATS.md); any new
+  reader of dialogue text must do the same.
 
 ## Battle (bank $82)
 - Mode 1: backdrop on BG2 (palettes 5-7, BG tiles 1-639, all 28 rows so it fills 224 lines; lines 160-223 sit behind

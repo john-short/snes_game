@@ -298,6 +298,35 @@ that reviewers should look at. It is a work in progress, not a final report.
   straight runs; Hob is not talkable as a spawned actor (signs on his bed instead); the Leviathan's Ribs,
   Interlude A/B, tier 2 (Mire Light, Veil Lantern) and the Rime Light are parts 2-3.
 
+## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
+- Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at
+  the Skerry or Gale landing with both tier 1 towers lit (`a6_board_*` wrap the sail scripts): Osk reads the tide
+  running for the Sump; `IA_RACE`.
+- The race (world map): the Sump's first tide step comes in cell by cell, deepest first, while you sail
+  (`WorldCreep`, ARCHITECTURE world map), music `tidal`; dock at the abbey (only during the race). Losing the race
+  (`IA_SLOW`) changes the landing text only.
+- The flooding precinct: the Ch3 court, cloister and nave, each with the flood rising from the south edge (new script
+  ops `rise` / `ifwet`, FORMATS), no random fights while it rises, one cache per map lost if the water reaches it
+  first, Novice Ama following the party (FollowerTable). The Ch3 court people hide from `IA_STARTED`.
+- The chancel: Sallow and Wren argue (sets up the Mire Light); the Gristle floats, just; `IA_DONE` keeps the Sump's
+  first step in and opens the Mire dock. The world map now reads `FLOAT_HULL` (water sails at speed 56).
+- Gale Rock's dock now opens on `SKERRY_LIT` (story review r1 P1 5: the towers were written Skerry-first). The
+  storm gallery has no random fights now (`gale_quiet`): the bot was wiped there walking back to the stove lamp.
+- Open: the precinct water is a straight horizontal line (the flood effect), no splash or wade sound; the race has no
+  on-screen timer; the court's south gate still warps to the Ch2 flats.
+
+## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
+- P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the
+  Gale order matches); the Hask confession now matches Ch2 and canon C3/M5 (coin for rowing the snuffer crates, the
+  chart sold to Hob in the spring, Corvane's warning); the fortnight (the Meridian aground on a mud bar, Hob's bed
+  scene); Corvane says why he is at Gale Rock and "twice in a month"; Gale gated on SKERRY_LIT; "forty in nineteen
+  years".
+- P2/P3: Hob has a line after GALE_LIT (the stars); Hask elders each speak for themselves, Maro and Senn away until
+  the Skerry relight (`ELDERS_AWAY`); the lashed door explained; Tamsin's Brindle wording; Skerry relight fades in;
+  "Father" not "Hob"; Private Ash renamed Pike; Master Quine; Tamsin's line after the order goes wrong; Mira notices
+  Corvane's repeated line; the debug `w6_tower_flags` script removed. Mire items (P1 7, P3 15/16/21) are with the
+  Mire Light's builder.
+
 ## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
 - 5 painted rooms (tools/art/ts_tower_mire.py, five tilesets `mire_out/in/mid/hi/lamp`), maps tools/maps/ch6_mire.py,
   script assets/scripts/ch6_mire.evt (~3,000 words, flags in its header), dock `mire` in m7world DOCKS.
@@ -309,7 +338,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - The lamp room: the Mire Mother (L33, 3.2x HP, ~93-95% at party L32-34 in balance.py; the party arrives at L32-34 after Gale Rock) comes up through the cistern
   grate. New status `swallow` (ST_SWALLOW, enemy art Swallow): the member vanishes, can't be targeted, takes the
   poison tick each round, keeps acting; any fire hit on an enemy frees them. Sallow lights the lamp with Mira's
-  hand on hers; MIRE_LIT, FLOAT_HULL (the world map does not read FLOAT_HULL yet).
+  hand on hers; MIRE_LIT, FLOAT_HULL (the yacht sails on water from then on).
 - Mire enemies raised to L31-33 (Bog Toad, Mire Leech, Peat Shambler); group `mire_quiet` for the isle and lamp room.
 - Test: tools/emu/play_ch6_mire.py (`play_mire(p)` for play_ch6.py; on its own it runs from ch6_end.state).
 - Not done: the optional `mire_hollow`; a dedicated wisp sprite (bog-lights reuse the lantern sprite); Wren and

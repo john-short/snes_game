@@ -89,7 +89,8 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 
 ## Event scripts: tools/scriptc.py
 `assets/scripts/*.evt` (plus generated `build/scripts/gen_*.evt`) compile to `build/scripts/scripts.asm`
-(`SCR_<name>` ids, `F_<FLAG>` ids, bank `$B8+`).
+(`SCR_<name>` ids, `F_<FLAG>` ids, from the bank after the last map). Dialogue strings are stored pair-compressed
+(about 44 % smaller; format in FORMATS.md, decoder `TextGetc` in field/script.asm); scriptc prints raw and packed sizes.
 - Syntax: `script NAME`, `label:`, one command per line, `#` comments, shell-style quoting.
 - Commands and arguments:
   - text and choices: `text "..."`, `ask "..."`, `close`, `choice -> no_label`

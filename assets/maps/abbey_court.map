@@ -214,14 +214,19 @@ map:
   \\\\\\\\\\\\\\\\\\F122\\\\\\ΜΝΞΟΠΡΣΤ\\\\
   \\\\\\\\\\\\\\\\\\1b21\\\\\\\\\\\\\\\\\\
 npcs:
-  20 25 sallow down still c_sallow
-  14 31 wren down still c_wren
-  26 33 tidewife down still c_rest
-  29 27 tidewife left still c_trader
-  8 30 tidewife right wander c_sister1
-  27 21 tidewife up wander c_sister2
-  5 17 villager_m2 down still c_pilgrim
-  21 13 tidewife up still c_doorwatch
+  20 25 sallow down still c_sallow unless IA_STARTED
+  14 31 wren down still c_wren unless IA_STARTED
+  26 33 tidewife down still c_rest unless IA_STARTED
+  29 27 tidewife left still c_trader unless IA_STARTED
+  8 30 tidewife right wander c_sister1 unless IA_STARTED
+  27 21 tidewife up wander c_sister2 unless IA_STARTED
+  5 17 villager_m2 down still c_pilgrim unless IA_STARTED
+  21 13 tidewife up still c_doorwatch unless IA_STARTED
+  20 25 sallow down still a6_sallow if IA_RACE
+  14 31 wren right still a6_wren if IA_RACE
+  8 30 tidewife right still a6_sister if IA_RACE
+  30 16 tidewife up still a6_sister2 if IA_RACE
+  2 26 chest down still a6_cache1 if IA_RACE
 warps:
   35 11 abbey_cloister 16 26 up
   18 37 flats 78 30 left

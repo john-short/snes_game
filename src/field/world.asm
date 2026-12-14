@@ -24,6 +24,7 @@ WORLD_TERR = $7F0000         ; terrain bytes (shares the field's MAP_BUF: no map
 W_TURN = 2                   ; heading units (of 256) a frame
 W_ACCEL = 1                  ; speed units (1/64 px a frame) a frame
 W_BRAKE = 4
+W_FLOAT_MAX = 56             ; top speed on water with the float hull
 W_ENC_MIN = 10000            ; fight counter (1/16 px sailed): a fight every 625-1390 px
 
 ; From DoWarp: warp_x, warp_y = plane cell, warp_dir = facing. Never returns.
@@ -65,6 +66,8 @@ WorldEnter:
  sta w_h
  stz w_spd
  stz w_lean
+ lda #$FFFE              ; WorldRaceSetup: a fresh tide race if one is due
+ sta w_creep
  jsr WorldEncReset
  jsr WorldSetup
  jsl FadeIn
@@ -90,6 +93,7 @@ WorldMain:
  jsr WorldMove
  jsr WorldCamera
  jsr WorldSprites
+ jsr WorldCreepTick
  jsl WaitFrame
  A16
  inc play_frames
@@ -241,6 +245,7 @@ WorldSetup:
  sta MDMAEN
  A16
  jsr WorldTideApply
+ jsr WorldRaceSetup
  ; PPU registers
  A8
  lda #$07
@@ -298,7 +303,115 @@ WorldSetup:
  jsl OamClear
  jsr WorldSprites
  lda #SONG_YACHT
+ ldx w_creep
+ bmi +
+ lda #SONG_TIDAL         ; Interlude A: the tide race
++
  jsl SpcPlaySong
+ rts
+
+; Float hull from its flag. The tide race runs while IA_RACE is set and the
+; Sump's first step (IA_DONE) has not come in yet. WorldEnter asks for a fresh
+; start (w_creep = $FFFE: from the deepest cell again); after a battle the
+; race goes on where it was, so the cells it had reached go back in here
+; (the screen is off).
+WorldRaceSetup:
+ .ai16
+ lda #F_FLOAT_HULL
+ jsl TestFlag
+ sta w_float
+ lda w_creep
+ cmp #$FFFE
+ bne @keep
+ lda #$FFFF
+ sta w_creep
+ lda #F_IA_RACE
+ jsl TestFlag
+ beq @out
+ lda #F_IA_DONE
+ jsl TestFlag
+ bne @out
+ stz w_creep
+ lda #WORLD_CREEP_RATE
+ sta w_ctim
+@out:
+ rts
+@keep:
+ lda w_creep
+ bmi @out
+ beq @out
+ sta t1                  ; bytes of entries to put back
+ A8
+ stz VMAIN               ; increment after the low byte (one byte at a time)
+ A16
+ ldx #0
+-
+ lda.l WorldCreep,x      ; cell
+ sta VMADDL
+ sta t2
+ lda.l WorldCreep+2,x    ; char (low), terrain (high)
+ sta t3
+ A8
+ sta VMDATAL
+ A16
+ phx
+ ldx t2
+ lda t3
+ xba
+ A8
+ sta.l WORLD_TERR,x
+ A16
+ plx
+ inx
+ inx
+ inx
+ inx
+ cpx t1
+ bcc -
+ rts
+
+; Each frame of the race: every WORLD_CREEP_RATE frames one more cell of the
+; Sump turns to water: terrain byte now, the plane byte through the DMA queue
+; (one byte to the map's low byte; the queue sets the address per entry).
+; The last cell sets IA_SLOW: the tide reached the abbey rock first.
+WorldCreepTick:
+ .ai16
+ lda w_creep
+ cmp #WORLD_NCREEP * 4
+ bcs @done               ; off ($FFFF) or every cell in
+ dec w_ctim
+ bne @done
+ lda #WORLD_CREEP_RATE
+ sta w_ctim
+ ldx w_creep
+ lda.l WorldCreep,x      ; cell
+ sta dmaq_arg_vaddr
+ tay
+ lda.l WorldCreep+3,x    ; terrain
+ tyx
+ A8
+ sta.l WORLD_TERR,x
+ A16
+ lda w_creep
+ clc
+ adc #(WorldCreep + 2) & $FFFF
+ sta dmaq_arg_src
+ A8
+ lda #^WorldCreep
+ sta dmaq_arg_src+2
+ A16
+ lda #1
+ sta dmaq_arg_len
+ jsl DmaQueueVram
+ lda w_creep
+ clc
+ adc #4
+ sta w_creep
+ cmp #WORLD_NCREEP * 4
+ bcc @done
+ lda #F_IA_SLOW          ; (w_creep stays at the end: the race is lost, the cells stay in)
+ jsl SetFlag
+@done:
  rts
 
 ; Every basin whose tower is lit: its tide steps go into the plane and terrain.
@@ -441,6 +554,10 @@ WorldInput:
 ; Each axis separately so the yacht slides along a shore.
 WorldMove:
  .ai16
+ lda w_x                 ; where the yacht starts the frame: fights count real distance
+ sta w_ox
+ lda w_y
+ sta w_oy
  lda w_spd
  beq @still
  lda w_h
@@ -482,8 +599,7 @@ WorldMove:
  pha
  and #$000F
  tax
- lda.l WorldClassMax,x
- and #$00FF
+ jsr WorldSpeed
  sta w_max
  lda w_spd
  cmp w_max
@@ -506,7 +622,23 @@ WorldMove:
  and #$000F
  cmp #WC_LANE
  beq @nofight
- lda w_spd
+ lda w_x                 ; |dx| + |dy| actually sailed (pushing on a shore counts nothing)
+ sec
+ sbc w_ox
+ bpl +
+ eor #$FFFF
+ inc a
++
+ sta t0
+ lda w_y
+ sec
+ sbc w_oy
+ bpl +
+ eor #$FFFF
+ inc a
++
+ clc
+ adc t0
  lsr a
  lsr a                   ; 1/16 px this frame
  sta t0
@@ -580,13 +712,27 @@ WorldPassable:
  jsr WorldCell
  and #$000F
  tax
- lda.l WorldClassMax,x
- and #$00FF
+ jsr WorldSpeed
  beq +
  sec
  rts
 +
  clc
+ rts
+
+; X = terrain class -> A = top speed (0 = blocked; Z set then). Water is open
+; with the Tidewives' float hull (w_float, FLAG FLOAT_HULL).
+WorldSpeed:
+ .ai16
+ cpx #WC_WATER
+ bne +
+ lda w_float
+ beq +
+ lda #W_FLOAT_MAX
+ rts
++
+ lda.l WorldClassMax,x
+ and #$00FF
  rts
 
 ; top speed per terrain class (0 = blocked): sand mud salt wet water land rock lane lava ice deep
