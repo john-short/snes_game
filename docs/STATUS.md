@@ -512,7 +512,13 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   128x96 block (mirrored columns dropped: they showed a seam). Rubble = lit stone bed + blocks, ragged S_OUT rim,
   cast shadow only on the floor. Ossuary east bay buried by a collapse; belfry has a fallen fifth bell. Crypt
   surface line adds the sub screen (BG1 on TS while flooded), so it lights floor and walls but not the void.
-  Open: belfry floor hole, garden/garth share one blob shape, drifts one shape, more furniture
+  r9 round: rubble shaded from a height field lit from the upper left (crest bright, front mid), rounded toe,
+  dithered floor shadow. Paving has an alternate 128x96 block (edge stones shared, interior re-laid) mixed per
+  block by mapc (pattern `alts`); court repeat match 61% -> 52% at 128 px. Scriptorium and belfry moved to
+  tileset `abbey_up` to make room. Nave shaft brighter (BRIGHT 4); scriptorium shaft from the east window.
+  Belfry has a splintered floor hole (`boards_hole`). Then: cloister on its own tileset `abbey_cl` with a squarish
+  `garth` (court keeps `garden_bed`), drift stamps drift_c (long tongue) and drift_d (small heap; not in abbey_in),
+  two tents flipped, crypt tombs staggered. Open: more furniture, a second tent stamp
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
