@@ -54,119 +54,158 @@ legend:
   j gale_top_6_10
   k gale_top_7_10
   l gale_top_8_10
-  m flags
-  n flags2
-  o gale_top_13_10
-  p gale_top_14_10
-  q gale_top_15_10
-  r gale_top_16_10
-  s gale_top_17_10
-  t gale_top_18_10
-  u gale_top_19_10
-  v gale_top_1_11
-  w gale_top_2_11
-  x gale_top_3_11
-  y gale_top_4_11
-  z gale_top_5_11
-  A gale_top_13_11
-  B gale_top_14_11
-  C gale_top_15_11
-  D gale_top_16_11
-  E gale_top_17_11
-  F gale_top_18_11
-  G gale_top_19_11
-  H gale_top_20_11
-  I gale_top_1_12
-  J gale_top_2_12
-  K gale_top_3_12
-  L gale_top_10_12
-  M gale_top_11_12
-  N gale_top_13_12
-  O gale_top_14_12
-  P gale_top_15_12
-  Q gale_top_18_12
-  R gale_top_19_12
-  S gale_top_20_12
-  T gale_top_1_13
-  U gale_top_2_13
-  V gale_top_3_13
-  W gale_top_4_13
-  X gale_top_9_13
-  Y gale_top_10_13
-  Z gale_top_11_13
-  ¡ gale_top_12_13
-  ¢ gale_top_19_13
-  £ gale_top_20_13
-  ¤ gale_top_1_14
-  ¥ gale_top_2_14
-  ¦ gale_top_3_14
-  § gale_top_4_14
-  ¨ gale_top_9_14
-  © gale_top_10_14
-  ª gale_top_11_14
-  « gale_top_12_14
-  ¬ gale_top_18_14
-  ® gale_top_19_14
-  ¯ gale_top_20_14
-  ° gale_top_1_15
-  ± gale_top_3_15
-  ² gale_top_4_15
-  ³ gale_top_5_15
-  ´ gale_top_8_15
-  µ gale_top_9_15
-  ¶ gale_top_13_15
-  · gale_top_18_15
-  ¸ gale_top_19_15
-  ¹ gale_top_20_15
-  º gale_top_1_16
-  » gale_top_3_16
-  ¼ gale_top_4_16
-  ½ gale_top_5_16
-  ¾ gale_top_18_16
-  ¿ gale_top_19_16
-  À gale_top_20_16
-  Á gale_top_1_17
-  Â gale_top_2_17
-  Ã gale_top_3_17
-  Ä gale_top_4_17
-  Å gale_top_16_17
-  Æ gale_top_17_17
-  Ç gale_top_20_17
-  È gale_top_1_18
-  É gale_top_2_18
-  Ê gale_top_16_18
-  Ë gale_top_19_18
-  Ì gale_top_20_18
-  Í gale_top_2_19
-  Î gale_top_3_19
-  Ï gale_top_18_19
-  Ð gale_top_19_19
-  Ñ gale_top_2_20
-  Ò gale_top_3_20
-  Ó gale_top_4_20
-  Ô gale_top_17_20
-  Õ gale_top_18_20
-  Ö gale_top_19_20
-  × gale_top_4_21
-  Ø gale_top_5_21
-  Ù gale_top_6_21
-  Ú gale_top_7_21
-  Û gale_top_14_21
-  Ü gale_top_15_21
-  Ý gale_top_16_21
-  Α gale_top_17_21
-  Β gale_top_6_22
-  Γ gale_top_7_22
-  Δ gale_top_8_22
-  Ε gale_top_9_22
-  Ζ gale_top_10_22
-  Η gale_top_12_22
-  Θ gale_top_13_22
-  Ι gale_top_14_22
-  Κ gale_top_15_22
-  Λ gale_top_9_23
-  Μ gale_top_10_23
-  Ν gale_top_12_23
+  m gale_top_9_10
+  n gale_top_10_10
+  o gale_top_11_10
+  p gale_top_12_10
+  q gale_top_13_10
+  r gale_top_14_10
+  s gale_top_15_10
+  t gale_top_16_10
+  u gale_top_17_10
+  v gale_top_18_10
+  w gale_top_19_10
+  x gale_top_1_11
+  y gale_top_2_11
+  z gale_top_3_11
+  A gale_top_4_11
+  B gale_top_5_11
+  C flags
+  D flags2
+  E gale_top_8_11
+  F gale_top_9_11
+  G gale_top_10_11
+  H gale_top_11_11
+  I gale_top_12_11
+  J gale_top_13_11
+  K gale_top_14_11
+  L gale_top_15_11
+  M gale_top_16_11
+  N gale_top_17_11
+  O gale_top_18_11
+  P gale_top_19_11
+  Q gale_top_20_11
+  R gale_top_1_12
+  S gale_top_2_12
+  T gale_top_3_12
+  U gale_top_6_12
+  V gale_top_7_12
+  W gale_top_8_12
+  X gale_top_9_12
+  Y gale_top_10_12
+  Z gale_top_11_12
+  ¡ gale_top_12_12
+  ¢ gale_top_13_12
+  £ gale_top_14_12
+  ¤ gale_top_15_12
+  ¥ gale_top_18_12
+  ¦ gale_top_19_12
+  § gale_top_20_12
+  ¨ gale_top_1_13
+  © gale_top_2_13
+  ª gale_top_3_13
+  « gale_top_4_13
+  ¬ gale_top_6_13
+  ® gale_top_7_13
+  ¯ gale_top_8_13
+  ° gale_top_9_13
+  ± gale_top_10_13
+  ² gale_top_11_13
+  ³ gale_top_12_13
+  ´ gale_top_13_13
+  µ gale_top_14_13
+  ¶ gale_top_15_13
+  · gale_top_19_13
+  ¸ gale_top_20_13
+  ¹ gale_top_1_14
+  º gale_top_2_14
+  » gale_top_3_14
+  ¼ gale_top_4_14
+  ½ gale_top_6_14
+  ¾ gale_top_7_14
+  ¿ gale_top_8_14
+  À gale_top_9_14
+  Á gale_top_10_14
+  Â gale_top_11_14
+  Ã gale_top_12_14
+  Ä gale_top_13_14
+  Å gale_top_14_14
+  Æ gale_top_15_14
+  Ç gale_top_18_14
+  È gale_top_19_14
+  É gale_top_20_14
+  Ê gale_top_1_15
+  Ë gale_top_3_15
+  Ì gale_top_4_15
+  Í gale_top_5_15
+  Î gale_top_6_15
+  Ï gale_top_7_15
+  Ð gale_top_8_15
+  Ñ gale_top_9_15
+  Ò gale_top_10_15
+  Ó gale_top_11_15
+  Ô gale_top_12_15
+  Õ gale_top_13_15
+  Ö gale_top_14_15
+  × gale_top_15_15
+  Ø gale_top_18_15
+  Ù gale_top_19_15
+  Ú gale_top_20_15
+  Û gale_top_1_16
+  Ü gale_top_3_16
+  Ý gale_top_4_16
+  Α gale_top_5_16
+  Β gale_top_8_16
+  Γ gale_top_9_16
+  Δ gale_top_10_16
+  Ε gale_top_11_16
+  Ζ gale_top_12_16
+  Η gale_top_13_16
+  Θ gale_top_18_16
+  Ι gale_top_19_16
+  Κ gale_top_20_16
+  Λ gale_top_1_17
+  Μ gale_top_2_17
+  Ν gale_top_3_17
+  Ξ gale_top_4_17
+  Ο gale_top_16_17
+  Π gale_top_17_17
+  Ρ gale_top_20_17
+  Σ gale_top_1_18
+  Τ gale_top_2_18
+  Υ gale_top_16_18
+  Φ gale_top_19_18
+  Χ gale_top_20_18
+  Ψ gale_top_2_19
+  Ω gale_top_3_19
+  α gale_top_18_19
+  β gale_top_19_19
+  γ gale_top_2_20
+  δ gale_top_3_20
+  ε gale_top_4_20
+  ζ gale_top_17_20
+  η gale_top_18_20
+  θ gale_top_19_20
+  ι gale_top_4_21
+  κ gale_top_5_21
+  λ gale_top_6_21
+  μ gale_top_7_21
+  ν gale_top_14_21
+  ξ gale_top_15_21
+  ο gale_top_16_21
+  π gale_top_17_21
+  ρ gale_top_6_22
+  ς gale_top_7_22
+  σ gale_top_8_22
+  τ gale_top_9_22
+  υ gale_top_10_22
+  φ gale_top_12_22
+  χ gale_top_13_22
+  ψ gale_top_14_22
+  ω gale_top_15_22
+  一 gale_top_9_23
+  丁 gale_top_10_23
+  丂 gale_top_12_23
 map:
   ......................
   ......................
@@ -178,20 +217,20 @@ map:
   ......,:;!=+*%&@......
   ....$?/\|-_~^<>()[....
   ..]{}0123456789abcde..
-  ..fghijklmnnmopqrstu..
-  .vwxyzmmmnmmnABCDEFGH.
-  .IJKmnmmnmLMnNOPnmQRS.
-  .TUVWmmnmXYZ¡mmmmmm¢£.
-  .¤¥¦§mmmm¨©ª«mmnmm¬®¯.
-  .°m±²³nn´µmmn¶nnmn·¸¹.
-  .ºm»¼½mmnnmmmmnmmm¾¿À.
-  .ÁÂÃÄnmmmmnmmmmmÅÆnnÇ.
-  .ÈÉmmmmnnmnmmnmmÊmmËÌ.
-  ..ÍÎnmnnnnnmmmmnmmÏÐ..
-  ..ÑÒÓmmmmmmmmmmmmÔÕÖ..
-  ....×ØÙÚnnnnmnÛÜÝΑ....
-  ......ΒΓΔΕΖmΗΘΙΚ......
-  .........ΛΜmΝ.........
+  ..fghijklmnopqrstuvw..
+  .xyzABCDEFGHIJKLMNOPQ.
+  .RSTDCUVWXYZ¡¢£¤CC¥¦§.
+  .¨©ª«C¬®¯°±²³´µ¶DCC·¸.
+  .¹º»¼D½¾¿ÀÁÂÃÄÅÆCDÇÈÉ.
+  .ÊCËÌÍÎÏÐÑÒÓÔÕÖ×CDØÙÚ.
+  .ÛCÜÝΑDDΒΓΔΕΖΗCCCDΘΙΚ.
+  .ΛΜΝΞCCCCCCCCCCCΟΠCCΡ.
+  .ΣΤDCCCDDCCDDDCDΥCCΦΧ.
+  ..ΨΩCDDCCCCDCCCDCCαβ..
+  ..γδεCCDCCCCCDDCCζηθ..
+  ....ικλμCCDDCDνξοπ....
+  ......ρςστυCφχψω......
+  .........一丁C丂.........
 warps:
   10 23 gale_gallery 31 10 down
   11 23 gale_gallery 32 10 down

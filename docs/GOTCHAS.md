@@ -369,3 +369,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 - **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.
 - **Field flood + map init.** `stz water_on` / `stz rise_rate` run on every map load (field.asm), so a flood that should carry on across maps (Interlude A) is set again by each map's init script (`flood ROW` then `rise`).
+- **Bank $FE is a tileset now.** TS_BANKS ends `+ [0x87, 0xFE]` (54 tilesets since `skerry_lamp`), so scriptc
+  SPILL_BANKS is `[0x89, 0xFF]` and scripts already reach $BF: the next big batch of dialogue spills into $FF only.
+  A 55th tileset needs another free bank (ARCHITECTURE bank map).
+- **Painted tower rooms: one lamp Piece is ~130 tiles.** skerry_3 + skerry_top together hit 1247 tiles; a lamp room
+  wants its own tileset. Basalt flags from random voronoi points make thin spikes; use fixed jittered points.
