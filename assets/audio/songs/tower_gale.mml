@@ -1,0 +1,80 @@
+#title Gale Rock Station
+; Gale Rock Station, the Admiralty's storm tower, Tamsin's first posting
+; (Chapter 6). The shared tower tune in G minor (Tamsin's key), a march at
+; 116: fife (tin whistle, a flute doubling it) and snare, timpani for the bass
+; drum, brass and strings. The intro is the Fort Corvane march's head turned
+; upside down on the fife (the Admiralty march inverted: D A F G | A G F Eb |
+; D C D Eb | F G). A 8 (fife: Gm D Cm Gm | Gm D D Gm), B 8 (brass: Eb D Cm Eb |
+; Cm D Cm D), K 8 (the Keeper's Song's first eight bars in G minor on the
+; fife, strings swelling), A' 8 (fife with the brass an octave under).
+; A wind bed (tools/audio/ambience.py) for the gale. ~66 s loop.
+#tempo 116
+#echo 3 40 30 26 1
+#sfxvoices 8 6
+#def TA c4 f4 a-2 | g4. f8 e4 c4 | d-4 f4 b-2 | a-4. g8 f2 | f4 a-4 > c4 < b-8 a-8 | g4 > d-4 c2 < | b-8 a-8 g8 f8 e4 g4 | f1 |
+#def TB > d-2 < a-4 f4 | g2. e4 | f4 e-4 d-4 c4 | d-2 < a-2 > | b-4 a-4 g4 f4 | e4 f4 g4 a-4 | b-2 a-4 b-4 | > c1 < |
+#def TK c4 f4 a-2 | g2. e4 | f4 a-4 > d-2 < | c1 | c4 f4 a-2 | b-4 a-4 g2 | f4 d-4 g2 | e1 |
+#def SN v50 c8 v26 c16 c16 v40 c8 v26 c8 v46 c8. v26 c16 v36 c8 v26 c8
+#def BS c4 c4 < g4 > c4
+#def BA k-5{BS} k2{BS} k0{BS} k-5{BS} k-5{BS} k2{BS} k2{BS} k-5{BS}
+#ch 1
+; the fife
+@whistle v66 p8 o5 l4 E1 V20,7,40 k2
+o6 c4. o5 g8 e-4. f8 | g4 f4 e-4 d-4 | c4. < b-8 > c4 d-4 | e-2 f2 |
+L
+{TA}
+[r1]8
+v70 {TK}
+v66 {TA}
+#ch 7
+; a flute doubles the fife
+@flute v40 p12 o5 l4 E1 V30,7,40 k2
+o6 c4. o5 g8 e-4. f8 | g4 f4 e-4 d-4 | c4. < b-8 > c4 d-4 | e-2 f2 |
+L
+{TA}
+[r1]8
+{TK}
+{TA}
+#ch 2
+@brass v62 p13 o5 l4 E1 V20,7,40 k2
+r1 r1 r1 r1
+L
+[r1]8
+{TB}
+[r1]8
+o4 v56 {TA}
+#ch 3
+@strings q8 v32 p4 o4 l1 E1 k2
+r r r r
+L
+w32,96 a- g f a- a- g e a-
+w38,96 a- g f a- f g f e
+w46,192 a- g a- a- a- g f e
+w34,96 a- g f a- a- g e a-
+#ch 4
+@bass v76 p10 o3 q6
+k-5{BS} k0{BS} k-5{BS} k3{BS}
+L
+{BA}
+k3{BS} k2{BS} k0{BS} k3{BS} k0{BS} k2{BS} k0{BS} k2{BS}
+k-5{BS} k2{BS} k3{BS} k-5{BS} k-5{BS} k2{BS} k0{BS} k2{BS}
+{BA} k0
+#ch 5
+@snare p11 o4
+{SN} {SN} {SN} {SN}
+L
+[{SN}]32
+#ch 6
+@timpani v58 p9 o3 l4
+[g r d r]4
+L
+[g r d r]32
+#ch 8
+; ambience bed: wind (tools/audio/ambience.py)
+@square q8 v5 n28 l4 E1
+r1 r1 r1 r1
+L
+w22,240 c1 ^4 w5,240 ^1 ^4 w17,192 c1 w5,192 ^1 w23,240 c1 ^4 w5,240 ^1 ^4 w23,144 c2. w5,144 ^2.
+w20,192 c1 w5,192 ^1 w15,144 c2. w5,144 ^2. w17,144 c2. w5,144 ^2. w16,240 c1 ^4 w5,240 ^1 ^4
+w20,240 c1 ^4 w5,240 ^1 ^4 w15,144 c2. w5,144 ^2. w14,192 c1 w5,192 ^1 w15,240 c1 ^4 w5,240 ^1 ^4
+w23,240 c1 ^4 w5,240 ^1 ^4 w15,144 c2. w5,144 ^2. w23,192 c1 w5,192 ^1 w18,144 c2. w5,144 ^2.
