@@ -50,6 +50,18 @@ class Paint(_Paint):
     def _blob(self, cx, cy, rx, ry, ramp, rot=0.0, light=HERO_LIGHT, *a, **kw):
         super()._blob(cx, cy, rx, ry, ramp, rot, light, *a, **kw)
 
+    def finish(self):
+        # selective outline gives lit edges the material's darkest tone; on
+        # skin that reads as a beard along the face, so lit skin edges take
+        # the middle tone instead (battle-party review r1)
+        c = super().finish()
+        src = c.copy()
+        for y in range(c.h):
+            for x in range(c.w):
+                if src.px[y][x] == SK[0] and (src.get(x - 1, y) == 0 or src.get(x, y - 1) == 0):
+                    c.px[y][x] = SK[1]
+        return c
+
 W = H = 48
 NPOSES = 11
 FRAME_TILES = 6
@@ -76,7 +88,7 @@ BATTLE_PAL = {
              '#f4ecdc'],
     'osk': ['#181018',
             '#7c7078', '#c4b8a8', '#ece4d0',           # pale muzzle, chest, throat
-            '#343448', '#686c80', '#a0a4b0',           # grey fur
+            '#4c4c60', '#848898', '#b8bcc8',           # grey fur, silvering
             '#4c3418', '#94702c', '#d4ac54',           # oilskin
             '#242434', '#48485c',                      # trousers
             '#6c3c1c', '#e8a428',                      # harpoon wood / amber eyes
@@ -137,7 +149,7 @@ POSES = [
     P(pel=(24, 31), nk=(22, 20), hd=(20, 14), fe=(17, 24), fh=(12, 25), be=(27, 26), bh=(25, 30),
       fk=(19, 38), ff=(16, 46), bk=(28, 39), bf=(32, 46)),
     # 2 wind-up: weapon raised behind the head, body coiled back
-    P(pel=(26, 31), nk=(27, 20), hd=(27, 14), tilt=-0.1, fe=(24, 17), fh=(28, 11), be=(31, 26), bh=(33, 29),
+    P(pel=(26, 31), nk=(27, 20), hd=(27, 14), tilt=-0.1, fe=(24, 19), fh=(29, 14), be=(31, 26), bh=(33, 29),
       fk=(22, 38), ff=(19, 46), bk=(29, 39), bf=(32, 46), w=110),
     # 3 strike: lunge, weapon swept forward and down
     P(pel=(22, 32), nk=(18, 22), hd=(16, 16), tilt=0.15, fe=(13, 25), fh=(8, 28), be=(23, 27), bh=(27, 31),
@@ -149,10 +161,10 @@ POSES = [
     P(pel=(27, 31), nk=(29, 21), hd=(30, 15), tilt=-0.3, fe=(25, 26), fh=(23, 30), be=(33, 24), bh=(36, 21),
       fk=(24, 38), ff=(22, 46), bk=(30, 38), bf=(32, 46), eyes='shut', tail='tuck', w=215, mouth='open'),
     # 6 KO: lying on the ground, head toward the enemy
-    P(pel=(29, 41), nk=(18, 41), hd=(12, 40), tilt=1.35, fe=(16, 45), fh=(11, 46), be=(21, 45), bh=(25, 46),
-      fk=(36, 42), ff=(43, 45), bk=(35, 44), bf=(42, 46), eyes='shut', tail='flat', w=180),
+    P(pel=(30, 40), nk=(21, 39), hd=(15, 40), tilt=0.9, fe=(17, 44), fh=(12, 46), be=(25, 43), bh=(28, 46),
+      fk=(25, 44), ff=(33, 46), bk=(27, 45), bf=(36, 46), eyes='shut', tail='flat', w=180),
     # 7 victory: weapon thrust up
-    P(nk=(25, 20), hd=(24, 14), tilt=-0.08, fe=(19, 16), fh=(15, 10), be=(29, 25), bh=(31, 29), w=72,
+    P(nk=(25, 20), hd=(24, 14), tilt=-0.08, fe=(19, 18), fh=(15, 13), be=(29, 25), bh=(31, 29), w=72,
       fk=(22, 38), ff=(20, 46), bk=(28, 38), bf=(31, 46), tail='lash', mouth='smile'),
     # 8 guard: crouched, forearm across the body, weapon up as a bar
     P(pel=(25, 33), nk=(23, 23), hd=(21, 17), tilt=0.12, fe=(18, 27), fh=(17, 21), be=(27, 28), bh=(21, 25),
@@ -330,7 +342,8 @@ def human_face(h):
     features go on after the hair: face_features)."""
     p = h.p
     h.hblob(0, 0.2, 5.2, 5.8, SK, rim=SK[1])
-    h.hblob(-3.0, 2.6, 2.8, 2.6, SK)                       # cheek and jaw forward
+    h.hblob(-3.0, 2.6, 2.8, 2.6, [SK[1], SK[2], SK[2]])     # cheek and jaw forward, in the light
+    h.hset(-2.0, 5.2, SK[0]); h.hset(-1.0, 5.0, SK[0])     # shadow under the chin only
     nx, ny = h.H(0.8, 5.5)
     h.paint.tube([(nx, ny), p['nk']], 1.9, 2.1, [SK[0], SK[0], SK[1]])
 
@@ -339,12 +352,14 @@ def face_features(h, iris=None):
     p = h.p
     iris = iris or O
     st = p['eyes'] if p['eyes'] != 'open' else None
-    h.hset(-4.6, -1.2, h.brow); h.hset(-3.6, -1.4, h.brow)        # brows
-    h.hset(-1.2, -1.4, h.brow); h.hset(-0.2, -1.4, h.brow)
-    eye(h, -4.3, 0, iris, st)
-    eye(h, -1.0, 0, iris, st)
-    h.hset(-6.2, 2.0, SK[1])                               # nose tip
-    h.hset(-5.6, 2.8, SK[0])
+    h.hset(-4.6, -1.2, h.brow)                                    # brows
+    h.hset(-1.6, -1.4, h.brow); h.hset(-0.6, -1.4, h.brow)
+    if st:                                                 # far eye: 1 px wide (three-quarter view)
+        h.hset(-4.3, 1, O)
+    else:
+        h.hset(-4.3, 0, iris); h.hset(-4.3, 1, O)
+    eye(h, -1.4, 0, iris, st)
+    h.hset(-6.0, 2.2, SK[1])                               # nose tip
     m = p.get('mouth')
     if m == 'open':
         h.hset(-4.4, 4.2, O); h.hset(-3.4, 4.2, O); h.hset(-4.0, 5.0, SK[0])
@@ -390,14 +405,14 @@ def draw_weapon(h, kind):
         ray(pt, guard, u, 1, 11, LT, 2, (round(-perp[0]), round(-perp[1])), CO[2])  # blade, lit edge up
         pt.set(*add(guard, u, 11.5), CO[2])
     elif kind == 'harpoon':
-        ray(pt, hand, u, -10, 9, AC[0], 2, (round(perp[0]), round(perp[1])), AC[1])
-        tip = add(hand, u, 9)
+        ray(pt, hand, u, -9, 11, AC[0], 2, (round(perp[0]), round(perp[1])), AC[1])
+        tip = add(hand, u, 11)
         ray(pt, tip, u, 0.5, 5, LT, 2, (round(-perp[0]), round(-perp[1])), HR[1])   # iron head
         pt.set(*add(add(tip, u, 2.5), perp, 2), LT)                   # barbs swept back
         pt.set(*add(add(tip, u, 1.5), perp, 2.5), HR[1])
         pt.set(*add(add(tip, u, 2.5), perp, -2), HR[1])
         pt.set(*add(add(tip, u, 1.5), perp, -2.5), HR[0])
-        pt.set(*add(hand, u, -10.5), HR[2])                            # rope ring at the butt
+        pt.set(*add(hand, u, -9.5), HR[2])                            # rope ring at the butt
     elif kind == 'wand':
         ray(pt, hand, u, -1.5, 7, AC[0], 2, (round(perp[0]), round(perp[1])), AC[1])
         tip = add(hand, u, 8.5)
@@ -405,8 +420,8 @@ def draw_weapon(h, kind):
         pt.set(tip[0] - 2, tip[1] - 2, LT)
         pt.set(tip[0] + 2, tip[1] - 2, CO[2])
     elif kind == 'pistol':
-        ray(pt, hand, u, 0.5, 7.5, HR[2], 2, (round(-perp[0]), round(-perp[1])), HR[1])  # barrel
-        pt.set(*add(hand, u, 8), O)                                    # muzzle
+        ray(pt, hand, u, 0.5, 6.0, CO[2], 2, (round(-perp[0]), round(-perp[1])), HR[2])  # steel barrel
+        pt.set(*add(hand, u, 6.5), O)                                  # muzzle
         lock = add(hand, u, 1.5)
         pt.set(*add(lock, perp, 1), AC[1])                             # brass lock
         pt.set(*add(lock, perp, 2), AC[0])
@@ -457,16 +472,16 @@ def draw_osk(h):
     base = add(p['pel'], h.side, 4)
     mode = p.get('tail', 'rest')
     if mode == 'lash':
-        path = [base, (base[0] + 5, base[1] - 3), (base[0] + 8, base[1] - 9), (base[0] + 8, base[1] - 14)]
+        path = [base, (base[0] + 5, base[1] - 2), (base[0] + 10, base[1] - 5), (base[0] + 14, base[1] - 6)]
     elif mode == 'tuck':
         path = [base, (base[0] + 3, base[1] + 4), (base[0] + 3, base[1] + 9)]
     elif mode == 'flat':
-        path = [base, (base[0] + 6, base[1] + 1), (base[0] + 12, base[1] + 1)]
+        path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 3)]
     else:
         path = [base, (base[0] + 5, base[1] + 1), (base[0] + 10, base[1] + 3), (base[0] + 13, base[1] + 8)]
-    pt.tube(path, 2.6, 2.9, HR)
+    pt.tube(path, 1.9, 2.4, HR)
     ex, ey = path[-1]
-    pt.blob(ex, ey, 2.2, 2.2, [HR[1], HR[2], LT])                    # pale tip
+    pt.blob(ex, ey, 1.7, 1.7, [HR[1], HR[2], LT])                    # pale tip
     arm(h, h.bs, p['be'], p['bh'], True, CO, HR, r0=2.6, fist=2.0, cuff=[HR[0], HR[0], HR[1]])
     leg(h, h.bhip, p['bk'], p['bf'], True, TR, TR, r0=3.1, digi=True)
     coat_skirt(h, CO, 7, 1.0, hem=CO[0])
@@ -490,36 +505,34 @@ def draw_osk(h):
         h.hpoly([(1.0, -3.5), (3.6, -10.5), (5.6, -3.0)], HR[0])       # far ear
         h.hpoly([(-2.5, -4.0), (-1.4, -11.0), (2.6, -4.2)], HR[1])     # near ear
         h.hpoly([(-1.6, -5.2), (-1.2, -9.0), (0.8, -5.2)], SK[0])      # inner ear
-        h.hset(-0.6, -8.0, 0)                                          # the notch
-        h.hset(0.0, -7.6, 0)
         h.hset(-1.4, -11.0, HR[2])
+        h.hset(0.6, -8.6, 0); h.hset(1.2, -8.0, 0); h.hset(0.6, -8.0, 0)   # the notch, cut in the back edge
     else:
         h.hpoly([(0.5, -3.0), (7.0, -5.5), (5.0, -1.5)], HR[0])        # ears laid flat
         h.hpoly([(-1.5, -3.6), (5.5, -6.8), (3.0, -2.2)], HR[1])
-    h.hblob(0.5, 0.0, 4.8, 4.6, HR, rim=HR[1])                         # skull
-    h.hblob(2.5, 3.0, 3.6, 3.0, HR)                                    # jowl ruff
-    # muzzle: long, forward and a little down; pale underside
-    h.hblob(-5.0, 1.4, 4.2, 2.3, HR, rot=0.15)
-    h.hblob(-5.2, 3.0, 3.6, 1.3, SK, rot=0.15)
-    h.hset(-9.4, 0.6, O)                                               # nose
-    h.hset(-9.2, 1.4, O)
-    h.hset(-8.6, 0.2, HR[2])
+    h.hblob(0.5, -0.4, 4.8, 4.8, HR, rim=HR[1])                        # skull, a stop above the eye
+    h.hblob(-2.6, -1.8, 2.2, 1.6, HR)                                  # brow ridge
+    h.hblob(2.6, 3.2, 3.6, 3.0, [HR[1], HR[2], LT])                    # silver cheek ruff
+    # muzzle: tapered, forward and a little down; silver chin underneath
+    h.hpoly([(-2.5, -0.6), (-8.2, 0.4), (-8.6, 1.6), (-7.5, 2.6), (-2.5, 3.4)], HR[1])
+    h.hpoly([(-2.5, -0.6), (-7.6, 0.3), (-5.0, 1.0), (-2.5, 1.0)], HR[2])   # lit bridge
+    h.hpoly([(-7.4, 2.4), (-2.5, 3.2), (-2.5, 4.4), (-5.5, 3.8)], [LT, SK[2]][0])   # silver chin
+    h.hset(-8.8, 0.6, O)                                               # nose
+    h.hset(-8.8, 1.4, O)
+    h.hset(-8.2, 0.2, LT)
     if p.get('mouth') == 'open':
         for k in range(4):
-            h.hset(-8 + k, 2.4 + k * 0.15, O)
-        h.hset(-7, 3.2, LT)                                            # fang
+            h.hset(-7.6 + k, 2.6 + k * 0.15, O)
+        h.hset(-6.6, 3.4, LT)                                          # fang
     else:
         for k in range(3):
-            h.hset(-7.5 + k, 2.6, HR[0])
-    for k in range(3):                                                 # silver at the muzzle
-        h.hset(-6 + k, 0.0 - k * 0.2, LT)
-    h.hset(-3.6, -1.8, HR[0])                                          # brow
-    h.hset(-2.6, -2.0, HR[0])
-    if p['eyes'] == 'open':
-        h.hset(-3.0, -0.8, AC[1]); h.hset(-2.0, -0.8, AC[1]); h.hset(-2.0, 0.0, O); h.hset(-3.0, 0.0, AC[0])
-        h.hset(-3.2, -1.2, LT)
+            h.hset(-7.2 + k, 2.4 + k * 0.2, HR[0])
+    if p['eyes'] == 'open':                                            # amber eye, 2x2 with a lit pixel
+        h.hset(-3.4, -0.6, AC[1]); h.hset(-2.4, -0.6, AC[1]); h.hset(-3.4, 0.4, AC[0]); h.hset(-2.4, 0.4, O)
+        h.hset(-3.4, -0.6, LT)
+        h.hset(-3.4, -1.6, HR[0]); h.hset(-2.4, -1.6, HR[0])
     else:
-        h.hset(-3.0, -0.2, O); h.hset(-2.0, -0.4, O)
+        h.hset(-3.4, 0.0, O); h.hset(-2.4, -0.2, O)
     draw_weapon(h, 'harpoon')
     arm(h, h.fs, p['fe'], p['fh'], False, CO, HR, r0=2.6, fist=2.0, cuff=[HR[0], HR[1], HR[1]])
 
@@ -546,11 +559,11 @@ def draw_pell(h):
     human_face(h)
     # spiky blond hair
     h.hblob(0.8, -2.8, 5.4, 3.8, HR, rot=0.1)
-    for (bx_, by_, tx_, ty_) in ((-5, -2, -8, -4), (-3, -5, -4.5, -9), (0, -6, 1, -10), (3, -5, 5.5, -8),
-                                 (5, -2, 8, -3), (4, 1, 6.5, 2)):
+    for (bx_, by_, tx_, ty_) in ((-5, -2, -7.5, -3.5), (-2.5, -5, -4, -7.5), (1, -5.5, 2, -8),
+                                 (4.5, -3, 7, -4), (4, 1, 6, 2)):
         h.hpoly([(bx_ - 1.6, by_ + 0.5), (tx_, ty_), (bx_ + 1.6, by_ + 0.8)], HR[1] if ty_ < -6 else HR[0])
     h.hpoly([(-6, -2.5), (-2, -6.0), (-1, -3), (-4.5, -1.2)], HR[2])
-    h.hset(-3, -9, HR[2]); h.hset(1, -9.5, HR[2])
+    h.hset(-3, -7, HR[2]); h.hset(1, -7.5, HR[2])
     face_features(h, iris=CO[0])
     draw_weapon(h, 'wand')
     arm(h, h.fs, p['fe'], p['fh'], False, CO, SK, r0=2.3)
@@ -561,8 +574,8 @@ def draw_tamsin(h):
     arm(h, h.bs, p['be'], p['bh'], True, CO, SK, cuff=[LT, LT, LT])
     WB = [TR[0], TR[1], TR[1], TR[1]]
     BOOT = [HR[0], HR[1], HR[2]]
-    leg(h, h.bhip, p['bk'], p['bf'], True, WB, [HR[0], HR[0], HR[1]])
-    coat_skirt(h, CO, 8, 0.5, front=False, hem=AC[0])                # cutaway jacket tails
+    leg(h, h.bhip, p['bk'], p['bf'], True, [TR[0], TR[0], TR[1], TR[1]], [HR[0], HR[0], HR[1]])
+    coat_skirt(h, CO, 5, 0.5, front=False, hem=AC[0])                # cutaway jacket tails, above the knee
     leg(h, h.fhip, p['fk'], p['ff'], False, WB, BOOT)
     torso(h, CO, 4.0, 3.4, rim=CO[1])
     # white facings and gold buttons down the front
@@ -582,11 +595,11 @@ def draw_tamsin(h):
     pt.blob(cx - 0.4, cy, 2.6, 1.4, [TR[0], TR[1], TR[1]])
     human_face(h)
     # black hair, pinned in a bun at the back
-    h.hblob(0.8, -2.6, 5.3, 3.9, HR, rot=0.15)
-    h.hblob(5.0, -2.5, 2.6, 2.6, HR)                                   # bun
-    h.hset(5.0, -4.5, AC[1])                                           # pin
-    h.hpoly([(-5.4, -2.2), (-2, -6.0), (-0.5, -2.5), (-3.5, -0.6)], HR[1])
-    h.hpoly([(-5.0, -2.6), (-2.5, -5.4), (-2, -4.2), (-4.2, -2.2)], HR[2])
+    h.hblob(0.8, -2.4, 5.3, 3.9, HR, rot=0.15)
+    h.hblob(5.4, -3.6, 2.4, 2.0, HR)                                   # bun, pinned high at the back
+    h.hset(4.8, -4.6, HR[2]); h.hset(5.8, -4.6, HR[2])                 # its highlight
+    h.hpoly([(-5.2, -2.0), (-2, -5.6), (1.5, -5.8), (-0.5, -2.6), (-3.5, -1.2)], HR[1])   # smooth swept crown
+    h.hpoly([(-4.6, -2.6), (-2.0, -5.0), (0.5, -5.2), (-2.0, -4.0)], HR[2])
     h.hpoly([(1, -2.5), (4.5, -1), (3.5, 3.5), (1.6, 1)], HR[0])
     face_features(h, iris=CO[0])
     draw_weapon(h, 'pistol')
@@ -690,7 +703,7 @@ def preview(frames, path, bg=(120, 150, 190), scale=3):
     im.save(path)
 
 
-TINT = 0.2           # share of the backdrop key colour in a hero palette
+TINT = 0.25          # share of the backdrop key colour in a hero palette
 
 
 def scene_keys(out):
@@ -765,7 +778,9 @@ def main():
     tint = b''
     for k in keys:
         kl = key_light(k)
-        tint += b''.join(gfx.palette_bytes(tinted(n, kl, TINT)) for n in HEROES)
+        lum = (k[0] * 3 + k[1] * 6 + k[2]) / 10
+        dark = 0.12 if lum < 60 else 0.06 if lum < 90 else 0.0   # night and dark scenes: a step lower (guide 7)
+        tint += b''.join(gfx.palette_bytes(tinted(n, kl, TINT, dark)) for n in HEROES)
     open(os.path.join(g, 'battle_party_tint.pal'), 'wb').write(tint)
     open(os.path.join(g, 'battle_party_menu.chr'), 'wb').write(
         b''.join(menu_bust(n, fr[0]) for n, fr in zip(HEROES, frames)))

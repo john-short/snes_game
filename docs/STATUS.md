@@ -432,7 +432,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   ponytail, Osk's wolf head, digitigrade legs, tail (lashes on strike/victory, tucks when hurt, ears flatten),
   Pell's academy robe, spiky hair and sea-glass wand, Tamsin's cutaway jacket, epaulettes, white breeches, pistol.
 - Own battle palettes (`BATTLE_PAL`), tinted 20% toward each backdrop's key colour at build time (`BattlePartyTint`).
-- Party rows 20 px apart (feet 98-158) so same-column figures don't touch.
+- Party rows about 21 px apart (feet 96, 117, 138, 158) so same-column figures don't touch.
 - Human enemies re-painted to at most 1.35x a hero (54 px); human bosses (Vash, the Proctor-General, Captain Orme)
   to 60 px (`painted.HUMAN_HEIGHT`).
 - Menu fix: every big menu portrait showed Mira's frame in the other heroes' colours (`MnSetPortraitBig` dropped the
