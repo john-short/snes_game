@@ -392,6 +392,7 @@ def background(img, fill, frame, _unused=None):
 def put(img, pts, col):
     """Set pixels from a list of (x, y)."""
     for x, y in pts:
+        x, y = int(round(x)), int(round(y))
         if 0 <= x < W and 0 <= y < H:
             img[y][x] = col
 
