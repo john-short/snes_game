@@ -194,7 +194,7 @@ BtDoTurn:
  tax
  jmp (@cmds,x)
 @cmds:
- .dw BtActFight, BtActArt, BtActItem, BtActGuard, BtActRun
+ .dw BtActFight, BtActArt, BtActItem, BtActGuard, BtActRun, BtActSing
 
 StrWakes:  .db " wakes up!", 0
 StrAsleep: .db " is fast asleep.", 0
@@ -514,6 +514,100 @@ BtActGuard:
  jmp BtActionEnd
 StrGuards: .db " stands guard.", 0
 
+; ---- Sing (the Warden's last phase, RULE_SING; CH8_ENDING.md 7.2) ----
+; Mira sings the next verse: the Keeper's Song gains a layer (keeper_v1-4), the
+; verse's pages (lyrics, the hold line, Orla's answer) are shown one by one,
+; and a kept light rises out of Orla. After the fourth verse she fades and
+; BtCheckEnd ends the fight (bt_verse = 4).
+BtActSing:
+ .ai16
+ ldx bt_cur
+ lda #POSE_CAST
+ sta b_pose,x
+ lda bt_verse
+ inc a
+ sta bt_verse
+ cmp #2                  ; verse 1: the first layer is already playing (the formation's song)
+ bcc +
+ clc
+ adc #SONG_KEEPER_V1 - 1
+ jsl SpcPlaySong
++
+ lda #SFX_SHIMMER
+ ldx #1
+ jsl SpcSfx
+ lda bt_verse
+ dec a
+ asl a
+ tax
+ lda.l SingVerses,x
+ sta bt_temp+4           ; this verse's page list
+@page:
+ lda bt_temp+4
+ sta ptr0
+ lda #^SingVerses
+ sta ptr0+2
+ lda [ptr0]
+ beq @pages_done
+ sta ptr0
+ jsr BtSay
+ inc bt_temp+4
+ inc bt_temp+4
+ bra @page
+@pages_done:
+ ; a kept light leaves her: sparks rise from Orla
+ lda #1
+ sta bt_ntargets
+ lda #SLOT_ENEMY*2
+ sta bt_targets
+ lda #FX_VICTORY
+ jsl FxHitScript
+ jsl FxStart
+ jsr BtFxWait
+ ldx bt_cur
+ stz b_pose,x
+ lda bt_verse
+ cmp #4
+ bcc @more
+ ; the last verse: Orla's light goes out of the fight
+ ldx #SLOT_ENEMY*2
+ stz b_hp,x
+ lda b_flags,x
+ and #~BF_ALIVE
+ sta b_flags,x
+ jsr BtKillEnemy
+@more:
+ jmp BtActionEnd
+
+; The pages of each verse (strings in this bank, two lines at most, ~44
+; characters a line; tools/emu checks: play_ch8.py presses A through them).
+SingVerses:
+ .dw SingV1 & $FFFF, SingV2 & $FFFF, SingV3 & $FFFF, SingV4 & $FFFF
+SingV1:
+ .dw Sing1a & $FFFF, Sing1b & $FFFF, Sing1h & $FFFF, Sing1o & $FFFF, 0
+SingV2:
+ .dw Sing2a & $FFFF, Sing2h & $FFFF, Sing2o & $FFFF, 0
+SingV3:
+ .dw Sing3a & $FFFF, Sing3b & $FFFF, Sing3h & $FFFF, Sing3o & $FFFF, 0
+SingV4:
+ .dw Sing4a & $FFFF, Sing4c & $FFFF, Sing4b & $FFFF, Sing4o & $FFFF, Sing4z & $FFFF, 0
+Sing1a: .db $22, "Wake, little lamp, and look about;", $0A, "the night came in, the tide went out.", 0
+Sing1b: .db "Go round, go round for everyone,", $0A, "and I'll be here when day is done.", $22, 0
+Sing1h: .db "Osk stands beside her, not in front.", $0A, "He holds his ground.", 0
+Sing1o: .db "Orla: ...Hob's song. The morning one.", $0A, "I used to wait for it.", 0
+Sing2a: .db $22, "Hold fast the light, and let it go;", $0A, "the sea comes home to those who know.", $22, 0
+Sing2h: .db "Pell holds up his lamp, so she can see", $0A, "the words she doesn't need.", 0
+Sing2o: .db "Orla: Ilse sang that to her ringers.", $0A, "She held on for them, then let go.", 0
+Sing3a: .db $22, "Give the lamp what light you keep;", $0A, "it burns the longer while you sleep.", 0
+Sing3b: .db "And should you wake, then wake and go;", $0A, "and should you not, the sea will know", $22, 0
+Sing3h: .db "Tamsin lowers her flintlock.", $0A, "She holds her fire.", 0
+Sing3o: .db "Orla: I never slept. Not once. Every", $0A, "winter, someone was meant to come.", 0
+Sing4a: .db $22, "When the lamp burns low", $0A, "and the night is long,", 0
+Sing4c: .db "be the light yourself,", $0A, "and keep the song;", 0
+Sing4b: .db "and the sea will keep you", $0A, "while you're gone.", $22, 0
+Sing4o: .db "Orla: Liss. That's Liss's verse.", $0A, "The one she sang to me, all night.", 0
+Sing4z: .db "The black of the face turns gold from", $0A, "the middle out, like a sunrise.", 0
+
 ; ---- Run ----
 BtActRun:
  .ai16
@@ -598,8 +692,23 @@ BtBossDeaths:
  plx
  lda b_flags,x
  and #BF_GONE
- bne @next
+ bne +
  jsr BtEraseEnemy
++
+ ; a boss's last line (enemies.py last=: the Warden's arms)
+ lda b_id,x
+ asl a
+ phx
+ tax
+ lda.l EnemyLastLine,x
+ plx
+ cmp #0
+ beq @next
+ sta ptr0
+ lda #^EnemyLastLine
+ sta ptr0+2
+ jsr MsgHide
+ jsr BtSay
 @next:
  inx
  inx
