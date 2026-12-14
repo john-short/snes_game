@@ -56,7 +56,7 @@ ENEMY_ARTS = [
     ('Command',      'buff',   0, 'none',  'self', '-'),
     ('Last Light',   'dmg',  160, 'dark',  'all',  '-'),
     ('Flutter',      'dmg',   30, 'storm', 'all',  '-'),
-    ('Beam Sweep',   'dmg',  110, 'light', 'one',  '-'),
+    ('Beam Sweep',   'dmg',  100, 'light', 'one',  '-'),
     ('Lens Flare',   'status', 0, 'light', 'all',  'blind'),
     ('Glint',        'dmg',   50, 'light', 'one',  '-'),
     ('Swallow',      'status', 0, 'water', 'one',  'swallow'),   # the Mire Mother: fire on her frees them
@@ -148,7 +148,7 @@ ENEMIES = [
     E('The Argus',    26, 'm7:lens', (2.9, 1.0, 1.2, 1.1, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (2, 'Beam Sweep'), (1, 'Lens Flare')], ai2=[(1, 'attack'), (3, 'Beam Sweep'), (1, 'Cannon'), (1, 'Lens Flare')], drop=('Argus Prism', 256)),
     # the lens's three brass shutters (Mode 7 picture regions, see tools/art/m7_argus.py): each throws its own glint
-    E('Argus Shutter', 25, 'm7:shutter', (0.55, 0.8, 1.2, 0.7, 1.0, 0.8), weak='storm', resist='light', xp=0.5,
+    E('Argus Shutter', 23, 'm7:shutter', (0.55, 0.8, 1.2, 0.7, 1.0, 0.8), weak='storm', resist='light', xp=0.5,
       ai=[(3, 'attack'), (1, 'Glint')]),
 
     # ---- chapter 6: the five towers (lv 18-28) ----
@@ -159,7 +159,7 @@ ENEMIES = [
     E('Cinder Matron', 28, 'matron_boss:fire', (3.6, 1.15, 1.25, 0.72, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Cinder Scale', 256)),
     # Frost Spire
-    E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.15, 1.4, 1.3), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
+    E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.0, 1.4, 1.3), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
     E('Rime Seal',    39, 'seal:white',   (1.4, 1.1, 1.1, 1.0, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(3, 'attack'), (1, 'Frost Breath')], drop=('Sea Salve', 20)),
     E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 24)),
     # The Hoarfrost (the Rime Light, Mira alone): a light-taker; blows and light barely touch it, and it is

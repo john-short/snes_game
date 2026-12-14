@@ -27,7 +27,7 @@ pass (Dec 14).
 | Ch2 Flats, the Halvard | 4-8 | Bilge Queen 9 |
 | Ch3 abbey, crypt | 9-11 | Bellwraith 12 |
 | Ch4 road / Archive | 15-16 / 16-18 | Proctor-General 16, Index Engine 18 |
-| Ch5 Shoals, fort | 22-25 | Vash 23 (the Ch5 peak), Argus 26 |
+| Ch5 Shoals, fort | 22-25 | Vash 23 (the Ch5 peak), Argus 26 with shutters 23 |
 | Ch6 tier 1 (world, Ember, Gale) | 24-29 | Matron 28, Roc 30 |
 | Ch6 Mire / Veil Lantern | 31-33 / 33-35 | Mire Mother 33, Prime Lens 36, Orme 35 |
 | Ch6 Rime | 36-39 | Hoarfrost 40 (Mira alone) |
