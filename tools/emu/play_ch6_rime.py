@@ -72,6 +72,11 @@ def play_rime(p):
 
     # ---- Interlude B: the Rime Shelf edge ----
     if not d.r16('world_on'):
+        if FIGHT:                                             # rest first, as a player about to fight would
+            warp_to(4, 14, 'veil_inn', 'up')
+            go(4, 6); p.talk_through('up')                    # the innkeep
+            print(f'  rested: hp {[p.hp(m) for m in party()]}')
+            warp_to(7, 10, 'veil', 'down')
         leave_veil(p)                                         # ch6_lantern.state: the Lantern Square
     need('IB_READY', 'Interlude B opening (both tier-2 towers lit, then aboard)')
     if FIGHT:                                                 # the route without the Kestrel's crew list
