@@ -208,3 +208,42 @@ beam_w:        .res 2
 beam_r:        .res 2
 .endv
 .assert beam_r + 2 <= $0200, "m7/beam vars overflow into OAM shadow"
+
+; the sand-yacht world map (field/world.asm); world_on and w_bank are read by the NMI
+.virtual beam_r + 2
+world_on:      .res 2     ; nonzero: the world map runs (StartBattle returns through WorldReenter)
+w_bank:        .res 2     ; bank of this heading's HDMA tables (NMI writes $4314/$4324)
+w_x:           .res 2     ; yacht position, 1/64 px
+w_y:           .res 2
+w_h:           .res 2     ; heading 0-255 (0 north, clockwise)
+w_spd:         .res 2     ; speed, 1/64 px a frame
+w_max:         .res 2
+w_lean:        .res 2
+w_tick:        .res 2
+w_dock:        .res 2
+w_fight:       .res 2
+w_enc:         .res 2
+w_group:       .res 2
+w_hidx:        .res 2
+w_vh:          .res 2
+w_px:          .res 2
+w_py:          .res 2
+w_camx:        .res 2
+w_camy:        .res 2
+w_sin:         .res 2
+w_cos:         .res 2
+w_mi:          .res 2
+w_rx:          .res 2
+w_ry:          .res 2
+w_d:           .res 2
+w_lat:         .res 2
+w_line:        .res 2
+w_sx:          .res 2
+w_attr:        .res 2
+w_ma:          .res 2
+w_mb:          .res 2
+w_ms:          .res 2
+w_mt:          .res 2
+.endv
+.assert w_mt + 2 <= $0200, "world vars overflow into OAM shadow"
+

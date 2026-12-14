@@ -126,6 +126,10 @@ Nmi:
  sta M7D
  lda m7_d+1
  sta M7D
++
+ lda m7_on
+ ora world_on            ; Mode 7 centre: the Argus battle or the world map
+ beq +
  lda m7_x
  sta M7X
  lda m7_x+1
@@ -134,6 +138,11 @@ Nmi:
  sta M7Y
  lda m7_y+1
  sta M7Y
+ lda world_on            ; world map: this heading's perspective tables' bank
+ beq +
+ lda w_bank
+ sta $4314
+ sta $4324
 +
  lda tm_shadow
  sta TM

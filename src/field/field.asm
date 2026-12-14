@@ -33,6 +33,7 @@ FieldSetupPPU:
 FieldEnterMap:
  php
  AI16
+ stz world_on            ; any field map: not on the world map (also after Try Again or a load)
  pha
  lda t0
  sta warp_x
@@ -675,6 +676,12 @@ FindActorAt:
 DoWarp:
  php
  AI16
+ lda warp_map
+ cmp #MAP_WORLD
+ bne +
+ jsl FadeOut
+ jml WorldEnter          ; the sand-yacht world map (world.asm): never returns
++
  lda #SFX_WARP              ; doors, stairs and ladders (audio review: warps were silent)
  ldx #0
  jsl SpcSfx

@@ -51,6 +51,9 @@
 .include "battle/bt_mode7.asm"
 
 ; ---------------- bank $83: menus ----------------
+.org $868000
+.include "field/world.asm"
+
 .org $838000
 .include "menu/menu_core.asm"
 .include "menu/menu_main.asm"
@@ -87,6 +90,7 @@ LanternPal:
 .include "maps/maps.asm"
 .include "scripts/scripts.asm"
 .include "gfx/m7.asm"
+.include "gfx/world.asm"
 
 ; ---------------- header + vectors ----------------
 .org $80FFC0

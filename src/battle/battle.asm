@@ -33,7 +33,13 @@ StartBattle:
 +
  lda #0
  sta cursor_on
+ lda world_on
+ beq +
+ jsl WorldReenter        ; a fight on the world map (field/world.asm)
+ bra ++
++
  jsl BattleExitToField
+++
  lda bt_result
  plp
  rtl

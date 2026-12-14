@@ -1,0 +1,29 @@
+# Chapter 6: the sand-yacht and the Five Towers (part 1: Hask, the Skerry
+# Light, Gale Rock).
+#
+# Flags: SKERRY_LIT, GALE_LIT, MIRE_LIT, VEIL_LIT, RIME_LIT (a tower relit:
+# its basin's tide rises a step on the world map, field/world.asm).
+#
+# Boarding: `warp world X Y dir` puts the Gristle on the world map at plane
+# cell X, Y (8 px cells, tools/art/m7world.py DOCKS lists the docks).
+
+script w6_sail_hask
+  warp world 88 92 down
+  end
+
+script w6_sail_skerry
+  warp world 107 107 left
+  end
+
+script w6_sail_gale
+  warp world 106 32 left
+  end
+
+# not reached yet: the towers' relighting scenes set these
+script w6_tower_flags
+  setflag SKERRY_LIT
+  setflag GALE_LIT
+  setflag MIRE_LIT
+  setflag VEIL_LIT
+  setflag RIME_LIT
+  end
