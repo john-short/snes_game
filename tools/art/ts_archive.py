@@ -1315,12 +1315,12 @@ def rooms():
         panels=dict(c=(C(13) + 14, C(9) + 14), rings=[30, 58], spokes=10, spokes_to=1, tones=[1, (0, 1), 0]),
         border=(('rrect', C(2) + 18, C(3) + 22, C(20) - 18, C(14) - 18, 46), 2),
         # art r10: the vat has slopped over (a wide ink flood running from its foot) and the second
-        # drying line came down
+        # drying line came down (art r11: kept inside the floor rim; it hung over the void at C(12)+4)
         inlays=[('spill', C(15), C(11), 16, 7), ('spill', C(12), C(12) + 6, 9, 4),
                 ('spill', C(12) + 2, C(11) + 2, 22, 6)],
         cases=[],
         post=[(C(12) + 4, C(7) + 2, vat(), True), (C(3) + 4, C(9) + 2, drying_line(76)),
-              (C(14) + 8, C(10) - 2, trough(56), True), (C(7), C(12) + 4, fallen_line(70))],
+              (C(14) + 8, C(10) - 2, trough(56), True), (C(8), C(11) - 4, fallen_line(70))],
     )
     # The Lost Works: parquet, a worn rug, Hob's desk
     R['archive_lost'] = dict(

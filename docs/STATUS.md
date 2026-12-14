@@ -522,7 +522,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   r11: crypt surface swells +-2 lines (WaterSine), with a fixed-colour SUBTRACT line under the bright one for
   depth (void stays black). Rubble blocks darker (lit top, mid face, dark front) with a 3-5 px floor shadow.
   Belfry has its own fallen bell (`bell_down`) and the floor hole shows plank thickness, joists and the room
-  below. Paving pixel match ~52%/46%: a third fill would not fit the 1024-tile sets (the floor of shared edge
+  below, with its empty hanger (`hanger_empty`) above. Paving pixel match ~52%/46%: a third fill would not fit the 1024-tile sets (the floor of shared edge
   stones plus the 4-tone palette puts even different fills near 38%). Open: more furniture, a second tent stamp
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
@@ -702,7 +702,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   orbit with three planets, no concentric rings. New props `rtable_t` (books slid off) and `chair_t` (chair knocked
   over); desks mix bare/open-ledger/books/toppled; the stranded A3 chair now sits at its desk or lies toppled. Pulping
   Room: ink flood from the vat and a fallen drying line (`fallen_line`, papers trail). Stacks south: books trail from
-  the broken case. Stacks map ~510/512 metatiles.
+  the broken case. Stacks map ~510/512 metatiles. Art r11: the fallen line moved to (C(8), C(11)-4); at C(12)+4 it
+  hung over the floor rim onto the void. Post decals are not clipped to the floor: check their full canvas fits.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
