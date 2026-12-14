@@ -17,22 +17,22 @@ script e8_after
   text "Orla: I didn't know how to stop."
   text "Orla: Nobody came, so I held on. And then I couldn't let go. Every time I tried, I thought, if I let this go, it's gone forever. The tide. The stars. Your mother."
   text "Mira kneels down by the chair, so their faces are level."
-  text "Mira: You don't have to keep it any more."
-  text "Mira: That's the whole rite, isn't it. Somebody comes down, every long winter, and sits one night in the chair, so you can rest. That's all it ever was. Nobody's come for a hundred years."
-  text "Mira: Tonight it's me."
-  text "Osk: No."
-  text "Osk: No. Mira. Not alone. You said that at the Rime, 'every keeper climbs the last stair on her own', and the ice shut in my face, and I stood behind it for an hour. You promised me upstairs."
-  text "Mira: I'm not going alone. That's what I worked out. In the hall."
+  text "Mira[sad]: You don't have to keep it any more."
+  text "Mira[sad]: That's the whole rite, isn't it. Somebody comes down, every long winter, and sits one night in the chair, so you can rest. That's all it ever was. Nobody's come for a hundred years."
+  text "Mira[sad]: Tonight it's me."
+  text "Osk[angry]: No."
+  text "Osk[angry]: No. Mira. Not alone. You said that at the Rime, 'every keeper climbs the last stair on her own', and the ice shut in my face, and I stood behind it for an hour. You promised me upstairs."
+  text "Mira[sad]: I'm not going alone. That's what I worked out. In the hall."
   text "Mira: Father kept me out of the lamp room so nothing would take me. Mother went up on her own and nothing came back. Orla said she'd keep it all herself and look at her."
-  text "Mira: I don't want to hold on to it, Osk. I want to give it. And I want you to hold the lamps while I do."
-  text "Pell: One night. You don't know it's one night. Nobody's done it for a hundred years. The Clock's a hundred years behind. It might want a year. It might want..."
-  text "Mira: Then you'll have to come and wake me up, Pell. You'll think of something. You always do, eventually, after a lot of talking."
-  text "Pell: That isn't funny."
-  text "Mira: It's a bit funny."
+  text "Mira[sad]: I don't want to hold on to it, Osk. I want to give it. And I want you to hold the lamps while I do."
+  text "Pell[angry]: One night. You don't know it's one night. Nobody's done it for a hundred years. The Clock's a hundred years behind. It might want a year. It might want..."
+  text "Mira[happy]: Then you'll have to come and wake me up, Pell. You'll think of something. You always do, eventually, after a lot of talking."
+  text "Pell[angry]: That isn't funny."
+  text "Mira[happy]: It's a bit funny."
   text "Tamsin says nothing at all for a long moment. Then she straightens her coat."
-  text "Tamsin: Tell us what to hold."
-  text "Mira: The lamps. Twelve, three, six and nine. Light them and hold them till morning. Don't let them go out."
-  text "Osk: ...Three of us. Four lamps."
+  text "Tamsin[sad]: Tell us what to hold."
+  text "Mira[sad]: The lamps. Twelve, three, six and nine. Light them and hold them till morning. Don't let them go out."
+  text "Osk[sad]: ...Three of us. Four lamps."
   party osk 11 23 18 right
   party pell 12 16 25 down
   party tamsin 13 9 18 left
@@ -44,7 +44,7 @@ script e8_after
   text "She walks to the lamp at twelve, slowly, like somebody getting up after a long illness. She lifts it down from its stand, and holds it in both hands, and the wick catches."
   text "Orla: A lamp. I haven't held a lamp in a thousand years. I'd forgotten it's heavier when it's lit."
   text "Orla: Sit down, keeper. I'll hold this one. I'll give it back in the morning. I promise I will."
-  text "Mira: I know you will."
+  text "Mira[sad]: I know you will."
   call e8_chair
   end
 
@@ -111,45 +111,45 @@ script e8_morning
   move player face_up
   text "She goes to the lamp. The wick wants trimming. It's burned all night."
   text "She trims it. She shuts the lamp. And then, not loud, the way you'd talk to a dog you liked, she sings to it."
-  text "Mira: \"Wake, little lamp, and look about; the night came in, the tide went out...\""
+  text "Mira[happy]: \"Wake, little lamp, and look about; the night came in, the tide went out...\""
   pose 10 none
   move 10 face_right
   text "In the chair, Father opens his eyes."
-  text "Mira: \"Go round, go round for everyone...\""
+  text "Mira[happy]: \"Go round, go round for everyone...\""
   text "Hob: \"...and I'll be here when day is done.\""
   text "He sings the last line with her. His voice cracks on 'here'. Neither of them minds."
   text "Hob: Who taught you that one?"
-  text "Mira: You did. When I was a baby in a fish basket. You just didn't know I was listening."
+  text "Mira[happy]: You did. When I was a baby in a fish basket. You just didn't know I was listening."
   text "Hob: ...Huh."
   text "Hob: The lamp lit itself at midnight. I saw it from my bed. Rhee said I'd split my side open on the stair. I said I'd split it open in the bed if I didn't go. It took me an hour."
   text "Hob: And then at dawn you were on the floor. Just there. I didn't hear you come up the stair. I don't think you came up the stair."
-  text "Mira: I came up the chain. I was the light, Father. All night. And then I wasn't, and I was here."
+  text "Mira[sad]: I came up the chain. I was the light, Father. All night. And then I wasn't, and I was here."
   text "Hob looks at her for a long time, the way he looked at her in the oubliette, as if he's checking she's all there."
   text "Hob: You were the light for a night. Like the old keepers. Like the rite. Your mother said they used to do that, the old keepers, once in a long winter. I thought it was a story."
-  text "Mira: It isn't a story. It's a rite. And somebody'll have to go down again, some winter. It doesn't have to be me every time. That's the point. It goes round."
+  text "Mira[happy]: It isn't a story. It's a rite. And somebody'll have to go down again, some winter. It doesn't have to be me every time. That's the point. It goes round."
   text "Hob just looks at her, for a long moment, and doesn't say anything at all."
   text "He bends, carefully, and picks up his stick, and puts it across his knees. He doesn't get up."
   text "Hob: It's yours. The lamp. I'm not giving it to you. It was always going to be yours. I was only keeping it warm."
-  text "Mira: You'll still have to help. Your knees are terrible, but your hands are good."
+  text "Mira[happy]: You'll still have to help. Your knees are terrible, but your hands are good."
   text "Hob: My knees are fine."
   text "Voices on the stair below: boots, a lot of them, and someone arguing, and someone telling the someone to be quiet because she might be asleep."
-  text "Osk: She's not asleep. Listen. That's the song. She's singing."
-  text "Pell: She might be singing in her sleep. People do. It's documented."
-  text "Tamsin: Up. Both of you. Up the stair. Now."
+  text "Osk[surprised]: She's not asleep. Listen. That's the song. She's singing."
+  text "Pell[happy]: She might be singing in her sleep. People do. It's documented."
+  text "Tamsin[angry]: Up. Both of you. Up the stair. Now."
   party osk 11 6 9 up
   party pell 12 8 9 up
   party tamsin 13 7 9 up
   text "They come up into the lamp room all at once, wet to the knees, Osk with his ears flat and Pell with his spectacles fogged and Tamsin with her coat buttoned wrong."
-  text "Osk: The sea came up the Gate stair at dawn like somebody pulled a plug the wrong way. We'd have drowned on the steps, only Teo came round the point in the Gristle on the first tide, shouting."
-  text "Pell: The Clock let us go. The lamps went out in our hands at sunrise, all four at once, and the lift came up, and the hall was empty. All the statues. Just plinths."
-  text "Tamsin: And the twelve o'clock lamp was set back on its stand. Trimmed. Still warm."
-  text "Mira: She gave it back."
-  text "Tamsin: She gave it back."
+  text "Osk[surprised]: The sea came up the Gate stair at dawn like somebody pulled a plug the wrong way. We'd have drowned on the steps, only Teo came round the point in the Gristle on the first tide, shouting."
+  text "Pell[surprised]: The Clock let us go. The lamps went out in our hands at sunrise, all four at once, and the lift came up, and the hall was empty. All the statues. Just plinths."
+  text "Tamsin[sad]: And the twelve o'clock lamp was set back on its stand. Trimmed. Still warm."
+  text "Mira[sad]: She gave it back."
+  text "Tamsin[sad]: She gave it back."
   move player face_down
   emote 11 heart 50
   text "Osk crosses the lamp room in two strides and picks Mira up off the floor, and holds on, and doesn't say anything at all for a while, very loudly."
-  text "Osk: ...You promised. Upstairs. And you kept it."
-  text "Mira: I kept it. Put me down. Osk, put me down. Your ears are wet."
+  text "Osk[sad]: ...You promised. Upstairs. And you kept it."
+  text "Mira[happy]: I kept it. Put me down. Osk, put me down. Your ears are wet."
   fadeout
   wait 40
   warp ep_gallow 16 21 down
@@ -168,10 +168,10 @@ script e8_ep_gallow
   fadein
   text "The first spring tide comes a fortnight later, higher than anyone in Brindle can remember. It comes up over the harbour steps and into Rhee's cellar, and nobody minds at all."
   text "Port Gallow."
-  text "The ships that lay on their sides in the mud for a month are upright at the quay with the tide under them, and every one of them seems to have somebody on deck shouting about it."
+  text "The ships that lay on their sides in the mud for six weeks are upright at the quay with the tide under them, and every one of them seems to have somebody on deck shouting about it."
   text "Durrow: Tonics! Durrow's own! Fair price! I said fair, didn't I? Fair as the tide! Get your tonics here at a fair price, for once in your lives!"
   text "Teo: Look! Look at it! Don't need the stick! Well, I need the stick a bit. I need the brace. But look, I'm standing on a quay and it's got sea next to it!"
-  text "Bessa is mending her net on an upturned crate, with the water slapping at the quay below her boots, the way she has every morning of her life but thirty."
+  text "Bessa is mending her net on an upturned crate, with the water slapping at the quay below her boots, the way she has every morning of her life but the last forty-odd."
   text "Bessa: Varrin boats came in this morning. Floating. First time since the dark."
   text "Bessa: Fifty years I've mended nets on this quay. Never thought I'd miss the noise of water under it. Listen to it."
   ifnot IB_TALKED -> out
@@ -193,18 +193,18 @@ script e8_ep_hask
   text "The stilt-town stands in the sea again, the way it was built to, with water moving green between the stilts and the children diving off the walkways the moment the tide is high enough."
   text "On the elders' platform, three figures sit with their feet over the edge and lines in the water: Elder Maro, Elder Senn, and Osk Varr, fishing, badly."
   text "Elder Senn: You're holding it wrong."
-  text "Osk: I'm holding it fine."
+  text "Osk[angry]: I'm holding it fine."
   text "Elder Maro: He's holding it like his father did. His father never caught anything either."
-  text "Osk: ...I'll take that."
+  text "Osk[happy]: ...I'll take that."
   text "Elder Maro: And the tide? What does it do now? Does it stay?"
-  text "Osk: Don't know."
+  text "Osk[sad]: Don't know."
   text "He watches his float bob on the green water for a while."
-  text "Osk: Don't mind not knowing."
+  text "Osk[happy]: Don't mind not knowing."
   text "On the tallest stilt in Hask, where there used to be nothing, the elders have hung a lamp. Hask's own light. It's small. It's lit."
   text "Elder Maro: The keeper's girl says somebody has to go down, some winter. Sit the night in the chair."
-  text "Osk: Varrin can hold their breath. I'll go, one winter. Not every winter. That's the point. It goes round."
+  text "Osk[happy]: Varrin can hold their breath. I'll go, one winter. Not every winter. That's the point. It goes round."
   text "Elder Senn: You're going to be insufferable about this, aren't you."
-  text "Osk: Yes."
+  text "Osk[happy]: Yes."
   ifnot ELDER_TRIALS -> out
   text "On the wall of the elders' hut behind them, where everyone can see it, the old clan banner hangs dry for the first time in a hundred years, and under it, the Abyss Trident."
 out:
@@ -262,11 +262,11 @@ script e8_ep_veil
   fadein
   text "Veil."
   text "The canals are full. The roofs are mostly mended. In the Lantern Square, under the dome where the light is burning gold, a young man in a borrowed gown is teaching a class of first-years, out of doors, because the lecture hall still has a frigate's cannonball in it."
-  text "Pell: ...and the Clockwrights called it the escapement, because it, um. Because it lets the... it lets the time escape, one tooth at a time, which is, um..."
+  text "Pell[surprised]: ...and the Clockwrights called it the escapement, because it, um. Because it lets the... it lets the time escape, one tooth at a time, which is, um..."
   text "He turns over a page of his notes. Then another. Then the first one again."
-  text "Pell: I've lost my place."
+  text "Pell[sad]: I've lost my place."
   text "Student: You were on the escapement, Master Quine. It lets the time out one tooth at a time. You said that's what a keeper does, too. Lets the light out a bit at a time, so it lasts."
-  text "Pell: Did I? That's rather good. Write that down. ...I'll write that down."
+  text "Pell[happy]: Did I? That's rather good. Write that down. ...I'll write that down."
   text "At the back of the square, Archivist Solenne is sitting on the steps with a letter on her knee, reading it for the third time."
   text "Solenne: From Hob Tolle. Forty years I've waited for that man to write me one civil word. 'Dear Solenne, you were right about the Codex. You were wrong about the footnotes. Hob.'"
   text "Solenne: I'll write back tonight. It'll take me a week to be sufficiently rude."
@@ -290,7 +290,7 @@ script e8_ep_fort
   sfx fire
   flash
   text "The Argus lights, and its beam goes out over the Shoals, and round, and round. Not looking for anyone. Just showing the way in."
-  text "Tamsin: Log it. Fort Corvane light, lit at dusk. Bearing: everyone."
+  text "Tamsin[happy]: Log it. Fort Corvane light, lit at dusk. Bearing: everyone."
   ifnot IB_TALKED -> out
   text "Below on the quay, the Tern's crew stand in a ragged line and salute it, all six, Wick slightly out of time."
 out:
@@ -305,18 +305,18 @@ script e8_ep_roof
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
   text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin waits beside her."
   text "Imogen: He wrote that I'd laugh at it. Because it's crooked."
-  text "Tamsin: Did you?"
+  text "Tamsin[happy]: Did you?"
   text "Imogen: Once. At the bit about the keeper's girl having no manners. Then not."
   text "Imogen: Is it true? The P.S.? He used to bring me up here and I could never find the seventh star."
-  text "Tamsin: Let's look."
+  text "Tamsin[happy]: Let's look."
   text "They look. Low in the east, north of the harbour mouth, the old keepers' constellation: the Net."
   sky 7 fade
   text "Imogen: One. Two, three... four, five. Six."
   text "Imogen: ...Seven. There. It's very faint. But it's there."
-  text "Tamsin: He said it was still there. He said it was only faint."
+  text "Tamsin[sad]: He said it was still there. He said it was only faint."
   text "Imogen: Maybe it was waiting for someone."
   text "Imogen: I'm going to practise it. Every night. Like he said."
-  text "Tamsin: He'd have liked that."
+  text "Tamsin[sad]: He'd have liked that."
   text "They stay on the roof a long time, counting. It comes to seven every time."
   sky off
   fadeout
@@ -334,10 +334,10 @@ script e8_ep_home
   text "The Tolle house has never had so many people in its kitchen. There are not enough chairs. There are not enough bowls. Rhee doesn't care."
   text "Rhee: Soup. Everybody. No arguments. I've been making this soup since the night the lamp went out and not one of you has sat still long enough to eat it."
   text "Rhee: Hob, you're on the bench. Osk, mind your tail in the bread. Pell, take that book off the table or I'll put it in the pot."
-  text "Pell: It's a very important book."
+  text "Pell[angry]: It's a very important book."
   text "Rhee: It'll be a very important soup."
   text "Hob: It's good soup, Rhee."
-  text "Rhee: It is good soup. It was good soup a month ago, too."
+  text "Rhee: It is good soup. It was good soup six weeks ago, too."
   text "Out past the window, the harbour is full. Old Ennis is sitting on the wall with the rod he lost in the mud, which a child found and brought back to him, and he's caught nothing at all, and he looks happier than anyone has ever seen him."
   fadeout
   warp ep_brindle 36 9 up
@@ -350,7 +350,7 @@ script e8_ep_brindle
   text "Later, by the memorial stone at the top of the village."
   text "LISS TOLLE, it says, the way it always has. Under it, cut new and deep, in a keeper's careful hand that took two days over it: KEEPER OF THE RIME LIGHT. SHE KEPT THE SONG."
   text "Hob: There's nobody under it. There never was. But I thought it ought to be right."
-  text "Mira: It's right."
+  text "Mira[sad]: It's right."
   move player face_right
   text "She goes back to the lighthouse alone, up the stair, into the lamp room. On the hook by the door, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
   text "It's much too small for anyone. It stays there."
@@ -370,11 +370,11 @@ script e8_ep_dusk
   text "Mira trims the wick, the way a keeper does at dusk. Behind her, Father comes up the last steps of the stair, slowly, with his stick, and stops at the top to get his breath."
   move 10 up
   text "Hob: Keeper."
-  text "Mira: Keeper."
+  text "Mira[happy]: Keeper."
   text "Hob: I've got a question for you. Your mother's question. Every keeper gets asked it once, and then they're a keeper."
   text "Hob: Why does the light go round?"
   text "Mira looks out at the sea. At the Skerry, red, low in the south-east. At the Gale, white. At the far gold glow over Veil. At all the little lights on all the little islands, coming on one by one as the dark comes down, the way they have for a thousand years and are going to again."
-  text "Mira: So everybody gets a turn."
+  text "Mira[happy]: So everybody gets a turn."
   wait 90
   fadeout
   tint off
