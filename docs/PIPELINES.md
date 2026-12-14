@@ -43,7 +43,8 @@ hand-edited map in `osk_portrait.py` (candidate H, yaw 33); run that file to rew
 The rest of the cast uses the same method: `humanhead.py` (landmarks from adult head proportions, per-person
 `Face` knobs: jaw, chin, nose, face length, width) and `cast_construct.py` (`CAST`: palette, face knobs, hair or
 headwear style, body, view; `EDITS`: per-face hand edits in `EDIT_CHARS`). Running it rewrites every human
-`assets/portraits/<key>.png`; Elder Maro is Osk's map with `osk_portrait.MARO` colours and `MARO_EDITS`.
+`assets/portraits/<key>.png`; Elder Maro is Osk's map with `osk_portrait.MARO` colours and `MARO_EDITS`; Elders Senn and Ash likewise
+(`SENN`/`SENN_EDITS`, `ASH`/`ASH_EDITS`). Generic speakers get a face too when they speak a lot (`tidewife`).
 Each face has its own resting look: `CAST` keys `mood` (brows and eyes: neutral, happy, sad, angry, surprised)
 and `mouth` (smile, grin, smirk, stern, sad, pursed, grimace, neutral, plus the expression shapes), drawn by
 `stamp_features` from the `BROW_N`/`BROW_F` tables and `_eye_n`/`_eye_f`/`_mouth`. Faces in `EXPR_CAST` (the party)

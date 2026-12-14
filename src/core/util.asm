@@ -149,6 +149,63 @@ RandRange:
  plp
  rtl
 
+; RandFx / RandRangeFx: the same generator on a second state word (rng_state+2) for
+; looks only (battle FX particles, NPC wander, storm flashes, title embers). Game
+; logic (encounters, battle rolls, drops) keeps Rand, so a new effect or a changed
+; animation never shifts a fight's outcome (docs/WORKFLOW.md "Deterministic tests").
+RandFx:
+ php
+ A16
+ lda rng_state+2
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ eor rng_state+2
+ sta rng_state+2
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ eor rng_state+2
+ sta rng_state+2
+ xba
+ and #$FF00
+ eor rng_state+2
+ sta rng_state+2
+ plp
+ rtl
+
+; RandRange on the looks-only stream (see RandFx): (16-bit A on return, any size in)
+RandRangeFx:
+ php
+ AI16
+ and #$00FF
+ sta t7
+ jsl RandFx
+ A8
+ sta WRMPYA
+ lda t7
+ sta WRMPYB
+ nop
+ nop
+ nop
+ nop
+ A16
+ lda RDMPYL
+ xba
+ and #$00FF
+ plp
+ rtl
+
 ; 16x16 -> 32 bit unsigned multiply: t0 * t1 -> t2 (low), t3 (high)
 Mul16:
  php

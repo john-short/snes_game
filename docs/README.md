@@ -49,6 +49,8 @@ docs/         this knowledge base
 4. Read GOTCHAS.md before writing assembly.
 
 ## Before you push
-Many threads merge into `dev`. Before every push, run `tools/check.sh` (full build + pytest; exit 0 = OK).
-After merging someone else's branch, run it again before pushing: two branches that each build can overflow
-a bank together (backdrops `BANKS`, `TS_BANKS`, enemy gfx, script spill; the bank map is ARCHITECTURE.md).
+Many threads merge into `dev`. Before every push, merge origin/dev and run `python3 tools/gate.py`: it runs
+`tools/check.sh` (full build + pytest) and then the smoke chain (play_ch1, play_ch2); push only on `gate PASS`
+(WORKFLOW.md "Pre-push gate"; `--full` for engine, battle, script, map or timing changes; a docs-only change may
+use `tools/check.sh` alone). After merging someone else's branch, run it again before pushing: two branches that each build can overflow
+a bank together (backdrops `BANKS`, `TS_BANKS`, enemy gfx, script spill; the bank map is ARCHITECTURE.md, owned by the main build thread: ask it for new banks).
