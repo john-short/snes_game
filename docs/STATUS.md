@@ -481,8 +481,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   dithered floor shadow. Paving has an alternate 128x96 block (edge stones shared, interior re-laid) mixed per
   block by mapc (pattern `alts`); court repeat match 61% -> 52% at 128 px. Scriptorium and belfry moved to
   tileset `abbey_up` to make room. Nave shaft brighter (BRIGHT 4); scriptorium shaft from the east window.
-  Belfry has a splintered floor hole (`boards_hole`). Open: garden/garth share one blob shape, drifts one
-  shape, one tent stamp, crypt tombs in a row, more furniture
+  Belfry has a splintered floor hole (`boards_hole`). Then: cloister on its own tileset `abbey_cl` with a squarish
+  `garth` (court keeps `garden_bed`), drift stamps drift_c (long tongue) and drift_d (small heap; not in abbey_in),
+  two tents flipped, crypt tombs staggered. Open: more furniture, a second tent stamp
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).

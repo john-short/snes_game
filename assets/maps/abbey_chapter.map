@@ -26,52 +26,48 @@ legend:
   ~ lectern
   ^ candles_out
   < pew_l
-  > drift_b_0_0
-  ( drift_b_1_0
-  ) drift_b_2_0
-  [ drift_b_0_1
-  ] drift_b_1_1
-  { drift_b_2_1
-  } stool
-  0 pew_r
-  1 drift_b_0_2
-  2 drift_b_1_2
-  3 drift_b_2_2
-  4 pew_broken
-  5 drift_b_0_3
-  6 drift_b_1_3
-  7 drift_b_2_3
-  8 font
-  9 puddle
-  a stool_tip
-  b pages
-  c fall_e_0_0
-  d fall_e_1_0
-  e fall_e_2_0
-  f fall_e_3_0
-  g fall_e_0_1
-  h fall_e_1_1
-  i fall_e_2_1
-  j fall_e_3_1
-  k weeds
-  l fall_e_0_2
-  m fall_e_1_2
-  n fall_e_2_2
-  o fall_e_3_2
-  p fall_e_0_3
-  q fall_e_1_3
-  r fall_e_2_3
-  s fall_e_3_3
-  t rubble
-  u pew
-  v fall_e_0_4
-  w fall_e_1_4
-  x fall_e_2_4
-  y fall_e_3_4
-  z fall_e_0_5
-  A fall_e_1_5
-  B fall_e_2_5
-  C fall_e_3_5
+  > drift_c_0_0
+  ( drift_c_1_0
+  ) drift_c_2_0
+  [ drift_c_3_0
+  ] drift_c_0_1
+  { drift_c_1_1
+  } drift_c_2_1
+  0 drift_c_3_1
+  1 stool
+  2 pew_r
+  3 pew_broken
+  4 font
+  5 puddle
+  6 stool_tip
+  7 pages
+  8 fall_e_0_0
+  9 fall_e_1_0
+  a fall_e_2_0
+  b fall_e_3_0
+  c fall_e_0_1
+  d fall_e_1_1
+  e fall_e_2_1
+  f fall_e_3_1
+  g weeds
+  h fall_e_0_2
+  i fall_e_1_2
+  j fall_e_2_2
+  k fall_e_3_2
+  l fall_e_0_3
+  m fall_e_1_3
+  n fall_e_2_3
+  o fall_e_3_3
+  p rubble
+  q pew
+  r fall_e_0_4
+  s fall_e_1_4
+  t fall_e_2_4
+  u fall_e_3_4
+  v fall_e_0_5
+  w fall_e_1_5
+  x fall_e_2_5
+  y fall_e_3_5
 map:
   ........................
   ........................
@@ -81,17 +77,17 @@ map:
   ...&&@@&@&@&&@$&&&?&/...
   ...&&\&@?&&&&&?$?|&&&...
   ...????@&?-_@~^?@&$??...
-  ...?<&?@>()&&&&?&&&?&...
-  ...?&?&?[]{?&&$&}&?0@...
-  ...??&$?123?$?@&&$?$&...
-  ...&4$@&567&8?&$?&?&?...
-  ...$?&&?$?&&&&9@?&&0&...
-  ...?@?a?b&?&@&?&&cdef...
-  ...&??$&??&&&&&&?ghij...
-  ...&@<&&??k&$&&?@lmno...
-  ...&&&?&?&@&4&&??pqrs...
-  ...&@&t?u??&&&??&vwxy...
-  ...&&&&??&&&&&&??zABC...
+  ...?<&?@$??&>()[&&&?&...
+  ...?&?&???&?]{}01&?2@...
+  ...??&$?&&&?$?@&&$?$&...
+  ...&3$@&?$@&4?&$?&?&?...
+  ...$?&&?$?&&&&5@?&&2&...
+  ...?@?6?7&?&@&?&&89ab...
+  ...&??$&??&&&&&&?cdef...
+  ...&@<&&??g&$&&?@hijk...
+  ...&&&?&?&@&3&&??lmno...
+  ...&@&p?q??&&&??&rstu...
+  ...&&&&??&&&&&&??vwxy...
   ...........&?&..........
   ...........&&&..........
   ...........&?$..........
