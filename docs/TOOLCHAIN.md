@@ -73,6 +73,13 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   `#gain` (dB, an .mml directive) that would centre it; exit 1 if any song is outside. After any mix change run
   `song_report.py --loud` and copy the suggested `#gain`. A field song under 1.5 % above 3 kHz, or under a
   700 Hz centroid without 3 % above 3 kHz, gets a "^ DARK" line unless its .mml has a `; dark: why` line.
+- `audio/sustain.py`: holds C4, A4 and E5 for 2 s on every wind, bowed and voice instrument (the generated
+  `sustain` dev song, no V) and measures, in the emulator output, the attack (10-90 % of the first peak), tremolo
+  (level wobble, dB, and its rate) and pitch wobble (cents, rate). Exit 1 past 1.5 dB, 8 c (10 c for the string
+  sections) or, for flute/oboe/horn/strings/cello/choir, an attack under 30 ms. Run it after any change to a
+  recorded instrument or its loop.
+- `audio/vibcheck.py [--fix]`: lints every song's `V depth,rate,delay` on winds, bowed and voice against
+  LIMITS (flute at most V22,6,30); `--fix` rewrites them to the limits.
 - `audio/ranges.py`: for each recorded instrument, the notes the songs play (lowest, p10, median, p90, highest,
   tracking `k` transposes) against the recording's own note; warns past -12/+19 semitones at p10/p90.
 - `audio/double_lead.py SONG SRC DST INST VOLSCALE PAN [TRANSPOSE]`: appends channel DST as a copy of SRC played by

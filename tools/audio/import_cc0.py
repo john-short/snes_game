@@ -26,7 +26,11 @@ SOURCES = [
     ('piano',   'Keys/Upright Piano/Player_dyn2_rr1_028.wav', 1.6),
     ('strings', 'Strings/Violin Section/susVib/VlnEns_susVib_F#3_v2.wav', 1.6),
     ('cello',   'Strings/Cello Section/susvib/susvib_D2_v3_1.wav', 1.6),
-    ('flute',   'Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav', 1.6),
+    # the flute in three key zones, played without vibrato (the songs' V adds a
+    # gentle one); VSCO names flute notes an octave low: these sound C5, A5, E6
+    ('flute_lo', 'Woodwinds/Flute/susNV/LDFlute_susNV_C4_v1_1.wav', 1.6),
+    ('flute',   'Woodwinds/Flute/susNV/LDFlute_susNV_A4_v1_1.wav', 1.6),
+    ('flute_hi', 'Woodwinds/Flute/susNV/LDFlute_susNV_E5_v1_1.wav', 1.6),
     ('reed',    'Woodwinds/Oboe/Vib/Oboe_Vib_F4_v3_Main.wav', 1.6),
     ('horn',    'Brass/F Horn/sus/MOHorn_sus_C3_v3_1.wav', 1.6),
     ('brass',   'Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav', 1.6),

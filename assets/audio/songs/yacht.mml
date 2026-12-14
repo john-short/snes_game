@@ -42,7 +42,7 @@ v60 c+2. | < b2. | a2. | a2. | > c+2. | d4. c+4. | < b2. | b2. > |
 v84 {TA}
 #ch 2
 ; the flute: B, then Mira's answer in the Keeper's Song
-@flute v82 p8 o5 l8 E1 V36,7,32
+@flute v82 p8 o5 l8 E1 V22,6,32
 r2. r2.
 L
 [r2.]16
@@ -76,7 +76,7 @@ w40,96 e e f+ f+ e e f+ e
 w38,96 e f+ e e f+ f+ f+ e e f+ e f+ f+ e e e
 #ch 6
 ; the horn: under B, Hob's half of the Keeper's Song in C, a counter-line in A'
-@horn v70 p13 o4 l8 E1 V30,7,40
+@horn v70 p13 o4 l8 E1 V24,7,40
 r2. r2.
 L
 [r2.]16

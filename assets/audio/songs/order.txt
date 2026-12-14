@@ -48,3 +48,16 @@ tower_boss
 siege
 flood
 hoarfrost
+gate
+meridian
+meridian_guns
+corvane_duel
+clock
+regulator
+warden
+keeper_v1
+keeper_v2
+keeper_v3
+keeper_v4
+ending
+credits

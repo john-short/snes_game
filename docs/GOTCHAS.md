@@ -159,8 +159,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
-- Song slots are 2 KB each (field `$C800`, battle `$D000`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
-  room; the biggest song is ~1.5 KB); the echo buffer is `$D800-$FFFF`, so echo delay is at most 5 (mml.py enforces
+- Song slots are 2 KB each (field `$D000`, battle `$D800`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
+  room; the biggest song is ~1.5 KB); the echo buffer is `$E000-$FFFF`, so echo delay is at most 4 (mml.py enforces
   both). If a Ch5-8 song outgrows 2 KB, shorten it or trade sample space back. The SPC image is over 32 KB: it spans ROM banks `$A0-$A1`, songs start at `$A2`.
 - The driver's ARAM constants live in three places: `driver.asm`, `soundbank.py` (SAMPLE_LIMIT) and `mml.py`
   (SONG_BASES, SONG_MAX, MAX_EDL). Change all of them.
@@ -218,7 +218,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   inharmonic (timpani's heard pitch is its principal mode: set FIXED_F0). Check `python3 tools/audio/recorded.py`
   after changing a sample: a wrong octave puts the native note far from where songs play it, and a recording
   played 2+ octaves from its pitch sounds wrong (slowed attack and vibrato). Pick the source note near the middle
-  of the part's range. ARAM sample space ends at `$C800`: a bigger sample means a lower storage rate
+  of the part's range. ARAM sample space ends at `$D000`: a bigger sample means a lower storage rate
   (raise k) or a shorter attack elsewhere.
 - Colour math only touches OBJ palettes 4-7. Field sprite slots are mapped n XOR 4 (SprPalSlot) so the leader is shaded
   by cloud shadows and darkness; any new code that writes field OBJ palettes must use the same mapping.
@@ -405,6 +405,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   used to let the map song play for half a second. OpBattle peeks past setflag/clrflag for that `music`
   (OP_MUSIC is hard-coded in script.asm; tests/test_script_ops.py keeps it in step with scriptc.OPS).
 
+
+- Song loudness is set per song with `#gain` (dB) against the bands in tools/audio/loudness.py, measured over 90 s
+  (`song_report.py --loud`). A 60 s render reads 1-1.5 LU quieter for songs that build (corvane, shoals), so always
+  measure at 90 s. A `#gain` that pushes any v or w over 127 is a compile error, not a clamp: lower the loudest v.
+  Fights sit about 12 dB peak-over-LUFS, which is why the boss band stops at -14 LUFS (peaks reach -1.3 dBFS).
+- Legato strings at o5-o6 click at note changes even quietly (corvane's soft double at v40, q8 or not); put a high
+  doubling line on the choir or the fiddle instead.
 - Field sprite hand touches (`CUSTOM_FRAMES`) patch fixed pixel rows, so anything that moves rows (the walk bob)
   must run after them: `sprites.sheet_frames` does. A hooded face's eyes sit next to the hood outline at x 5/10 and
   vanish into it: `make_body_frame` moves them to x 6/9 for `hair='hood'`.
@@ -500,8 +507,25 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   Fights sit about 12 dB peak-over-LUFS, which is why the boss band stops at -14 LUFS (peaks reach -1.3 dBFS).
 - Legato strings at o5-o6 click at note changes even quietly (corvane's soft double at v40, q8 or not); put a high
   doubling line on the choir or the fiddle instead.
+
+- A short loop of a recorded note (66-140 ms) repeats any level change it caught as a tremolo at the loop rate, which
+  rises with pitch (the flute at E5 wobbled at 11 Hz: "a drunk violin"). recorded.level_loop flattens the loop round
+  its seam; `sustain.py` catches it in the emulator. A loop-flutter number from the samples alone is not enough.
+- Use non-vibrato recordings (VSCO `susNV`, `sus`) for leads: the songs' `V` adds the vibrato, and a recorded one
+  played higher runs faster. VSCO names flute notes an octave low (`susNV_A4` sounds A5).
+- An audio-only rebuild must assemble `src/audio/driver.asm` before `soundbank.py` when the driver changed (the SPC
+  image embeds build/audio/driver.bin): after moving the song slots, a stale driver played every song silent.
+- ARAM is full to within ~150 bytes of `$D000`. A new sample means a lower storage rate, a shorter attack or loop,
+  or dropping an instrument.
+
 - **Random cave dressing can block a bot's shrine approach.** `cave_dress` put a boulder at gull_3 (21, 4), the cell
   play_ch1 stood on to face the top shrine; the talk did nothing and the bot died in the Depths. Bots now
   approach from (22, 5); check a shrine's approach cell after any map dressing change.
-- **ScrFetch / ScrFetchL return the operand in A, but the flags are from the pointer bump.** `cmp #0` before
-  branching on the value (`tint off` skipped LightRestore and a few boxes later dropped the party onto the world map).
+- **mapc's map size estimate must match the header.** The header grew a flags high byte (32 bytes) but `size`
+  still counted 31, so maps packed one byte per map past a bank end ("bank overflow at BBFFE2" once Chapter 8's
+  seven maps went in). Keep `size` in compile_map in step with every `.db/.dw/.dl` added to the header.
+- **ScrFetch's flags are not the operand's.** It ends with `inc scr_ptr`, so a `beq`/`bne` straight after
+  `jsr ScrFetch` / `jsl ScrFetchL` tests the pointer. `cmp #0` first (StTint: `tint off` skipped LightRestore and a
+  few boxes later the party was on the Mode 7 world map).
+- **A boss song as a map's stand-in music makes the bots think every step is a fight** (playkit FIGHT includes
+  every formation `song=`): Chapter 8 used `engine` (the Index Engine's) and play_ch8 hung in battle() at once.
