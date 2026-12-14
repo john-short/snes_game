@@ -314,7 +314,51 @@ TitleSetup:
  jsl PaletteLoad
  jsr MnPortraitsClear
  jsr TitleDrawLogo
+ jsr TitleScrimOn
  jmp TitleCredits
+
+; HDMA ch5 + ch6: a dusk gradient over the lower screen (sea and rocks):
+; ch5 subtracts a fixed grey that deepens line by line, ch6 adds the halve
+; bit on the credit band (lines 188+), where the moon's reflection ran
+; through the two credit lines (title pass for the UI re-review). BG3 text
+; and the logo sprites stay out of the colour math.
+TitleScrimOn:
+ .ai16
+ lda #TitleScrim & $FFFF
+ sta $4352
+ lda #TitleScrimMath & $FFFF
+ sta $4362
+ A8
+ stz $4350               ; mode 0: one register
+ stz $4360
+ lda #<COLDATA
+ sta $4351
+ lda #<CGADSUB
+ sta $4361
+ lda #^TitleScrim
+ sta $4354
+ sta $4364
+ lda hdmaen_shadow
+ ora #$60
+ sta hdmaen_shadow
+ stz cgwsel_shadow       ; fixed colour, math everywhere
+ lda #$A3                ; subtract: BG1, BG2, backdrop
+ sta cgadsub_shadow
+ A16
+ rts
+
+; COLDATA per band: 0 down to line 119, then deepening to the credit band
+TitleScrim:
+ .db 120, $E0
+ .db 10, $E1, 10, $E2, 10, $E3, 10, $E4, 10, $E5, 10, $E6, 8, $E7
+ .db 36, $E4
+ .db 0
+; CGADSUB: plain subtract, then subtract-and-halve from line 188
+TitleScrimMath:
+ .db 127, $A3
+ .db 61, $A3
+ .db 36, $E3
+ .db 0
 
 ; The credits rule (DESIGN.md 6b): say plainly that the game is AI-made,
 ; credit Claude first and name the CC0 sample library. Two VWF lines 10 px
@@ -363,6 +407,7 @@ TitleBack:
  lda #$17
  sta tm_shadow
  A16
+ jsr TitleScrimOn
  jmp TitleCredits
 
 ; Carry set when m_main is Continue and there's no save to continue.

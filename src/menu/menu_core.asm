@@ -344,7 +344,7 @@ MnDrawPortraits:
  beq +
  jmp @loop
 +
- rts
+ jmp MnDrawFaces         ; the file screen's party faces (menu_save.asm)
 
 ; Big portrait X: four 16x16 sprites from OBJ tile 128 + (slot&3)*4.
 MnDrawBigPortrait:
