@@ -522,7 +522,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   r11: crypt surface swells +-2 lines (WaterSine), with a fixed-colour SUBTRACT line under the bright one for
   depth (void stays black). Rubble blocks darker (lit top, mid face, dark front) with a 3-5 px floor shadow.
   Belfry has its own fallen bell (`bell_down`) and the floor hole shows plank thickness, joists and the room
-  below. Paving pixel match ~52%/46%: a third fill would not fit the 1024-tile sets (the floor of shared edge
+  below, with its empty hanger (`hanger_empty`) above. Paving pixel match ~52%/46%: a third fill would not fit the 1024-tile sets (the floor of shared edge
   stones plus the 4-tone palette puts even different fills near 38%). Open: more furniture, a second tent stamp
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
