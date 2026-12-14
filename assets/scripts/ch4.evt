@@ -25,7 +25,7 @@ script pr_mile1
   if MILE1 -> seen
   setflag MILE1
   text "Under the carving, fresh in white chalk: a little lantern, and an arrow pointing north."
-  text "Mira: Father's mark, like on the Mawline cairn. He chalks it on the lighthouse stair so I'll know he's been up to trim the lamp."
+  text "Mira[happy]: Father's mark, like on the Mawline cairn. He chalks it on the lighthouse stair so I'll know he's been up to trim the lamp."
   text "Osk: Then he came this way. And he wanted somebody to know it."
   end
 seen:
@@ -37,7 +37,7 @@ script pr_mile2
   if MILE2 -> seen
   setflag MILE2
   text "The chalk lantern again, and under it, scrawled in a hurry: M. ACADEMY. ASK FOR S."
-  text "Mira: M is me. He knew I'd follow him."
+  text "Mira[happy]: M is me. He knew I'd follow him."
   text "Osk: Who's S?"
   text "Mira: I don't know. Somebody in Veil he trusted."
   end
@@ -79,7 +79,7 @@ script v_init
   text "At dusk on the second day the pilgrim road climbs out of the mud, up a flight of weed-black steps, onto Veil."
   text "Veil, the island of scholars: marble terraces, blue slate roofs, and over all of it the gilded dome of the Academy, catching the last of the light."
   text "Osk: Never been up here. Varrin aren't welcome where people read for a living."
-  text "Mira: The Abbess said Veil remembers what the bells forgot. If anyone here knows where my father went..."
+  text "Mira[sad]: The Abbess said Veil remembers what the bells forgot. If anyone here knows where my father went..."
   spawn 13 pell 23 34 down
   move 13 down4
   text "A boy comes pelting down the harbour steps with an armful of loose pages. His green Academy robe flaps round his knees."
@@ -109,7 +109,7 @@ script v_gateguard
   end
 pell:
   text "Proctor: Halt. You there, in the back. Lower your hood."
-  text "Pell: Achoo. Terrible cold. Very catching. Scholarly cold. You don't want it."
+  text "Pell[happy]: Achoo. Terrible cold. Very catching. Scholarly cold. You don't want it."
   text "Proctor: ...Move along."
   end
 after:
@@ -135,14 +135,14 @@ pell:
 script v_wanted
   text "A notice in fresh ink: WANTED, PELL QUINE, STUDENT, FOR THE THEFT OF ARCHIVE MATERIALS. FAIR HAIR. TALKS A GREAT DEAL."
   ifnot PELL_JOINED -> done
-  text "Pell: 'Talks a great deal.' That's slander. That's practically slander. I talk exactly the right amount."
+  text "Pell[angry]: 'Talks a great deal.' That's slander. That's practically slander. I talk exactly the right amount."
   text "Osk: Mm."
 done:
   end
 
 script v_statue
   text "Ottoline Vey, First Archivist. She holds up a lantern in one hand and a book in the other, and pigeons have had opinions about both."
-  text "Osk: The only critics on this island I'd trust."
+  text "Osk[happy]: The only critics on this island I'd trust."
   end
 
 script v_closed
@@ -181,7 +181,7 @@ script v_student
   end
 joined:
   text "Student: Pell! You're alive! Everyone in Natural Philosophy is taking bets. I said you'd escape to sea."
-  text "Pell: There isn't any sea, Lin."
+  text "Pell[sad]: There isn't any sea, Lin."
   text "Student: Then you're doing very well."
   end
 l6:
@@ -198,8 +198,13 @@ script v_vendor
   end
 
 script v_outfitter
+  if IA_DONE -> late
   text "Outfitter: Staves for scholars, steel for everyone else. Business has been very good since the Proctors started stopping people."
   shop veil_arms
+  end
+late:
+  text "Outfitter: Sea's coming back, and so are the boats. First cargo in a month: reef plate from Hask, silk from the south, and charms off a Gale Rock packet. Pay up before the Admiralty does."
+  shop veil_late
   end
 
 script v_proctor
@@ -219,7 +224,7 @@ script v_canalman
   text "Canalman: I've worked the locks on this canal for thirty years. Now I sit and watch the mud dry. It's a slow sort of show."
   text "Canalman: Marines came through two nights ago with a man in irons. Big fellow, grey beard. Marched him down to the old quay."
   ifnot PELL_JOINED -> done
-  text "Mira: That was my father."
+  text "Mira[sad]: That was my father."
   text "Canalman: Then I'm sorry, miss. He didn't look broken. He looked like he was thinking."
 done:
   end
@@ -257,10 +262,10 @@ script vi_init
   text "The boy folds himself into an empty cider barrel by the beds. Then, boots on the step. A rap at the door, hard."
   spawn 13 proctor 7 9 up
   text "Proctor: Proctors of the Academy. We seek a student, Pell Quine, fifteen, fair, in the robe of a second-year. A thief."
-  text "Osk: Only us here. Me, the girl, and my fleas. You're welcome to the fleas."
+  text "Osk[happy]: Only us here. Me, the girl, and my fleas. You're welcome to the fleas."
   text "Proctor: ...Varrin. Of course."
   text "Proctor: By order of the Proctor-General, anyone harbouring the thief Quine will be held for the Admiralty Commission."
-  text "Mira: The Admiralty? Since when does the Admiralty run a school?"
+  text "Mira[angry]: The Admiralty? Since when does the Admiralty run a school?"
   text "Proctor: Since the lights went out, girl. Good evening."
   move 13 down
   hide 13
@@ -268,28 +273,28 @@ script vi_init
   show 2
   text "The boy climbs out of the barrel, dripping, his pages clutched to his chest."
   text "Boy: That's my third barrel this week. I'm going to smell of apples for the rest of my life. Thank you. Really."
-  text "Pell: Pell Quine. Second-year, Faculty of Natural Philosophy. Former second-year, probably."
+  text "Pell[sad]: Pell Quine. Second-year, Faculty of Natural Philosophy. Former second-year, probably."
   text "Mira: Mira Tolle. This is Osk. Why are they hunting you?"
   text "Pell: Because I read the wrong book. The Proctor-General has orders to burn everything in the Archive about the Deep Clock. Orders with an Admiralty seal on them."
   text "Mira: The Deep Clock. My father wrote about it. 'The bells answer the Clock.' He went looking for it."
-  text "Pell: Your father... Tolle. Keeper Tolle, of Brindle light? He was here! Two nights ago. He came to see Archivist Solenne, in the middle of the night."
-  text "Pell: Marines took him away from the Academy steps. A young officer led them, a woman, and she wouldn't look at him once. I saw it from the library window."
-  text "Pell: I didn't do anything. I just watched."
+  text "Pell[surprised]: Your father... Tolle. Keeper Tolle, of Brindle light? He was here! Two nights ago. He came to see Archivist Solenne, in the middle of the night."
+  text "Pell[sad]: Marines took him away from the Academy steps. A young officer led them, a woman, and she wouldn't look at him once. I saw it from the library window."
+  text "Pell[sad]: I didn't do anything. I just watched."
   text "Mira: ...Where did they take him?"
   text "Pell: I don't know. But look at these. Half a score for bells, Clockwright music, the oldest in the Archive. The Proctor-General was going to burn it."
   text "Mira: Half? The Abbess said Father carried the other half out of the abbey. The music the Clock was tuned to."
-  text "Pell: Then your father has the rest of this. I would very much like to meet your father."
+  text "Pell[happy]: Then your father has the rest of this. I would very much like to meet your father."
   text "Pell: The rest is in the Clockwright Codex, at the top of the Archive Tower, which the Proctors are sitting on. Archivist Solenne has a pass, and a garden door at the east end of the Academy."
-  text "Mira: Solenne. S. 'Ask for S.'"
+  text "Mira[surprised]: Solenne. S. 'Ask for S.'"
   text "Pell: I can get us in. If you'll have me."
-  text "Pell: I know I don't look like much. But I'm not useless. Watch."
+  text "Pell[happy]: I know I don't look like much. But I'm not useless. Watch."
   sfx magic
   flash
   text "He snaps his fingers. A spark leaps from them and lights the innkeep's pipe from across the room."
   text "Innkeep: ...Huh. Obliged, lad."
   text "Osk: Can you do that to a Proctor?"
-  text "Pell: Bigger ones. In theory. I'm very good at theory."
-  text "Mira: Welcome aboard, Pell."
+  text "Pell[happy]: Bigger ones. In theory. I'm very good at theory."
+  text "Mira[happy]: Welcome aboard, Pell."
   join pell
   hide 2
   sfx chest
@@ -299,7 +304,7 @@ done:
   end
 
 script vi_pell
-  text "Pell: Shh! I'm a barrel. Barrels don't talk."
+  text "Pell[surprised]: Shh! I'm a barrel. Barrels don't talk."
   end
 
 script vi_keeper
@@ -338,16 +343,16 @@ script vs_init
   text "Hob's letter: There are marines on the Academy steps tonight. Don't come after me."
   text "Hob's letter: ...You will anyway. Then take a friend, and keep a lamp lit. Your father, Hob."
   text "Solenne: He wrote 'Don't come.' He knew perfectly well you'd read that as an invitation."
-  text "Mira: He's spent my whole life telling me to stay out of the lamp room. And then he writes me this."
+  text "Mira[sad]: He's spent my whole life telling me to stay out of the lamp room. And then he writes me this."
   text "Solenne: Keepers are bad at saying things. They would rather tend a thing than say it. Go and get him, Miss Tolle. He knew more than he told me, and I'd like a word."
   text "Solenne: And take the boy. He's wasted on us."
-  text "Pell: That's the nicest thing you've ever said to me."
+  text "Pell[surprised]: That's the nicest thing you've ever said to me."
   text "Solenne: Don't get used to it."
   text "Solenne: The Admiralty took him north, to Fort Corvane, on its rock in the Shoals. You can walk there now, heaven help us. Six miles of mud."
   text "Solenne: Go tonight. Marines see less in the dark. So, I'm told, do admirals."
-  text "Pell: Tonight. Right. Good. I'll just find my other boot."
-  text "Osk: It's on your foot."
-  text "Pell: ...My other other boot."
+  text "Pell[surprised]: Tonight. Right. Good. I'll just find my other boot."
+  text "Osk[happy]: It's on your foot."
+  text "Pell[sad]: ...My other other boot."
   fadeout
   text "After dark the three of them go down Veil's harbour stair and out onto the seabed, toward a light on the northern horizon that turns, and turns."
   warp shoals 52 43 up
@@ -359,7 +364,7 @@ script vs_solenne
   if GOT_PASS -> again
   text "An old woman sits among towers of paper, reading with her nose almost on the page. Her fingers are black with ink to the second knuckle."
   text "Solenne: Pell Quine. I told you to stay out of the Archive."
-  text "Pell: You told me to stay out of the Archive after I'd already been in the Archive. It felt more like advice."
+  text "Pell[happy]: You told me to stay out of the Archive after I'd already been in the Archive. It felt more like advice."
   text "Solenne: And you've brought a keeper's daughter, by the rope burns on her hands. And a Varrin. Well. Sit, if you can find a chair."
   text "Mira: My father is Hob Tolle. Pell says he came to see you."
   text "Solenne: He did. He asked me for the Clockwright Codex. I told him what I'll tell you. It's in the Index, at the top of the tower, and the Index is not safe."
@@ -394,7 +399,7 @@ script vs_desk
 
 script vs_stair
   if GOT_PASS -> go
-  text "Pell: We'd better talk to Solenne first. She hates it when people use her stairs without asking. She once fined a ghost."
+  text "Pell[happy]: We'd better talk to Solenne first. She hates it when people use her stairs without asking. She once fined a ghost."
   move player down
   end
 go:
@@ -411,9 +416,9 @@ script a1_ambry
   text "Smoke. In the aisle ahead, three Proctors are feeding books into a brazier one at a time, like men feeding ducks."
   text "Ambry: The Quine boy. And company. How efficient."
   text "Ambry: I am Proctor-General Ambry. By order of the Admiralty Commission the Archive is closed, and its dangerous materials are being retired."
-  text "Pell: Those are four-hundred-year-old tide tables! What's dangerous about tide tables?"
+  text "Pell[angry]: Those are four-hundred-year-old tide tables! What's dangerous about tide tables?"
   text "Ambry: They describe a machine the Admiral would prefer no one wound. Hand over the pages, Quine, and your friends may leave."
-  text "Mira: Where is my father? Hob Tolle. Your marines took him from the Academy steps."
+  text "Mira[angry]: Where is my father? Hob Tolle. Your marines took him from the Academy steps."
   text "Ambry: The keeper is the Admiral's guest now. As you will be."
   battle ambry
   setflag AMBRY_FOUGHT
@@ -423,7 +428,7 @@ script a1_ambry
   hide 7
   hide 8
   text "The Proctors flee down the stair. Pell stamps out the brazier and picks a charred book out of the ashes, very gently."
-  text "Pell: 'Tide Tables of the Outer Reefs, Volume Nine.' Nobody's read this in two hundred years. Nobody was going to. That isn't the point."
+  text "Pell[sad]: 'Tide Tables of the Outer Reefs, Volume Nine.' Nobody's read this in two hundred years. Nobody was going to. That isn't the point."
 done:
   end
 
@@ -556,23 +561,23 @@ script ag_orrery
   text "An orrery, taller than Osk. But it isn't the heavens. Five little brass lamps circle a sixth thing at the centre: a clock face with a single hand."
   text "Pell: Five towers. Five lanterns. And the Clock in the middle. They built a model of it."
   text "On the hub, no bigger than a thumb, sits a little brass woman holding up a lamp."
-  text "Pell: ...Who's she? She isn't in any catalogue I've read."
+  text "Pell[surprised]: ...Who's she? She isn't in any catalogue I've read."
   text "Osk: Whoever minds it."
   end
 
 script ag_cards_a
   text "A catalogue cabinet. Pell flicks through the drawers faster than Mira can read the labels."
-  text "Pell: 'CODEX, CLOCKWRIGHT. Restricted. See: CLOCKWRIGHTS, Lost Works Of.' Of course. It's never under the thing you want."
+  text "Pell[angry]: 'CODEX, CLOCKWRIGHT. Restricted. See: CLOCKWRIGHTS, Lost Works Of.' Of course. It's never under the thing you want."
   end
 
 script ag_cards_b
-  text "Pell: 'CLOCKWRIGHTS, Lost Works Of. Shelved with the tables of THE MOON, by order of the First Archivist.' Why the moon? Who shelves things under the moon?"
+  text "Pell[surprised]: 'CLOCKWRIGHTS, Lost Works Of. Shelved with the tables of THE MOON, by order of the First Archivist.' Why the moon? Who shelves things under the moon?"
   text "Osk: Someone who didn't want them found."
   end
 
 script ag_cards_c
   setflag CLUE_MOON
-  text "Pell: 'THE MOON, tables of. North wall, the fourth case from the west.' Got it!"
+  text "Pell[happy]: 'THE MOON, tables of. North wall, the fourth case from the west.' Got it!"
   end
 
 script ag_case_salt
@@ -623,9 +628,9 @@ script x_engine
   text "Index Engine: READER. YOU ARE NOT CATALOGUED."
   text "Index Engine: ALL THINGS MUST BE SHELVED. ALL SHELVED THINGS ARE KEPT. ALL KEPT THINGS ARE SAFE."
   emote 10 sweat 50
-  text "Pell: It wants to file us. It actually wants to file us!"
+  text "Pell[surprised]: It wants to file us. It actually wants to file us!"
   emote 11 anger 40
-  text "Osk: Let it try."
+  text "Osk[angry]: Let it try."
   hide 10
   hide 11
   battle index_engine
@@ -673,20 +678,20 @@ script x_ledger
   chart out
   face 10 left
   emote 10 sweat 50
-  text "Pell: ...From the living."
+  text "Pell[sad]: ...From the living."
   emote player anger 40
-  text "Mira: Then the Admiral put the lights out on purpose. Knowing that. Why would anyone do that?"
-  text "Mira: A keeper gives her light away, every night, so the boats come home. This thing takes it."
+  text "Mira[angry]: Then the Admiral put the lights out on purpose. Knowing that. Why would anyone do that?"
+  text "Mira[angry]: A keeper gives her light away, every night, so the boats come home. This thing takes it."
   text "A folded paper is tucked between the pages: a dispatch, under a fouled-anchor seal."
   text "'To Proctor-General Ambry. The keeper Tolle is transferred to Fort Corvane for questioning. Seal the Archive. Let no one read the Codex. The Warden must starve. C.'"
   emote 11 excl 40
-  text "Osk: C. The sad man in Durrow's office. He looked right at you, Mira, and let you walk out."
-  text "Mira: He didn't know then what I'd find. Then that's where we're going. Fort Corvane. We get my father back, and the Admiral can explain himself to my face."
+  text "Osk[angry]: C. The sad man in Durrow's office. He looked right at you, Mira, and let you walk out."
+  text "Mira[angry]: He didn't know then what I'd find. Then that's where we're going. Fort Corvane. We get my father back, and the Admiral can explain himself to my face."
   emote 10 sweat 60
-  text "Pell: Fort Corvane is on the Shoals. It's a fortress. Full of marines. With cannons. Lots of cannons."
+  text "Pell[surprised]: Fort Corvane is on the Shoals. It's a fortress. Full of marines. With cannons. Lots of cannons."
   face 11 right
-  text "Osk: You coming or not, scholar?"
-  text "Pell: ...Obviously I'm coming. Someone has to read the signs."
+  text "Osk[happy]: You coming or not, scholar?"
+  text "Pell[happy]: ...Obviously I'm coming. Someone has to read the signs."
   setflag CODEX_READ
   fadeout
   text "They carry the Codex down through the dark tower to Solenne, who reads it by her one good lamp until the dawn comes up grey over the dry sea."
@@ -699,16 +704,16 @@ done:
 # ---- the Pulping Room (off the Stacks) ----
 script ap_engine
   text "The pulping engine: a brass drum the size of a cart, with a hopper on top and a slot in the front that dribbles grey mush into a trough."
-  text "Pell: That's where the books go. Ambry calls it 'returning them to paper'. He says it like it's a kindness."
-  text "Osk: The sea does that to wrecks. Nobody calls it kind."
+  text "Pell[angry]: That's where the books go. Ambry calls it 'returning them to paper'. He says it like it's a kindness."
+  text "Osk[sad]: The sea does that to wrecks. Nobody calls it kind."
   end
 
 script ap_ledger
   if PULP_FOUGHT -> after
   text "A ledger lies open by the hopper: the condemnation list, in a clerk's round hand. Each line is a title, a date, and a Proctor's initials."
-  text "Mira: 'The Keepers' Lamp Tables, all editions. Condemned by order of the Admiralty.' Those are the tables Father trims the lamps by."
-  text "Pell: They're pulping the instructions for the lights. Why would anyone..."
-  text "Pell: Look, the first page. The same list, a hundred and three years ago: 'The Rite of the Long Night. Struck out as superstition, under the Lamp Act.' They've been tidying keepers away for a century."
+  text "Mira[angry]: 'The Keepers' Lamp Tables, all editions. Condemned by order of the Admiralty.' Those are the tables Father trims the lamps by."
+  text "Pell[angry]: They're pulping the instructions for the lights. Why would anyone..."
+  text "Pell[surprised]: Look, the first page. The same list, a hundred and three years ago: 'The Rite of the Long Night. Struck out as superstition, under the Lamp Act.' They've been tidying keepers away for a century."
   sfx rumble
   shake 20
   text "The hopper heaves. Grey mush slops over the rim and pulls itself up into shapes: two great figures of wet paper, and a puddle of running ink."
@@ -716,7 +721,7 @@ script ap_ledger
   battle pulpers
   setflag PULP_FOUGHT
   text "Pell tears the condemnation pages out of the ledger and stuffs them into his robe."
-  text "Pell: Evidence. Solenne will want this. And if anyone asks, I'm borrowing it."
+  text "Pell[happy]: Evidence. Solenne will want this. And if anyone asks, I'm borrowing it."
   end
 after:
   text "The ledger, minus its last few pages."
@@ -725,7 +730,7 @@ after:
 # ---- the Lost Works (off the Orrery Gallery) ----
 script al_lamp
   text "A keeper's lamp, trimmed short and burning clean. A tally mark is cut into its base."
-  text "Mira: Father's mark. He was here."
+  text "Mira[happy]: Father's mark. He was here."
   end
 
 script al_letter
@@ -736,8 +741,8 @@ script al_letter
   text "Hob's note: You followed the chalk. Good. My old blade is in the chest. Take it."
   text "Hob's note: The rest I've left with S. If they catch me up here, I'd rather the Proctors didn't read it. Keep a lamp lit. - H"
   text "Mira is quiet for a long moment."
-  text "Osk: He sounds like you."
-  text "Mira: He knew they would catch him. He came up here anyway."
+  text "Osk[happy]: He sounds like you."
+  text "Mira[sad]: He knew they would catch him. He came up here anyway."
   text "Pell: ...The chest, he says. Let's see what he left you."
   music archive
   end

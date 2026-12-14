@@ -27,14 +27,14 @@
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
-| `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
+| `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`, then `$FC`; backdrops fill `$C0-$CF`, `$F0-$F5` and spill into `$FC`) |
 | `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7-EF`, `$F8-F9`, `$FC-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
-| `$FA-FB` | dialogue spill after `$FF` (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
-| `$F0-F5` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
+| `$E7-EF`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DF`) |
+| `$FA-FB`, `$F9`, `$FD` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
+| `$F0-F5` | more battle backdrops (after `$CF`; `$FC` takes the overflow; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
@@ -71,6 +71,7 @@ that overflows is reported by the assembler.
 | `$7E6800` | battle: BG1 tilemap shadow (2 KB; must stay clear of `mt_tiles`, which ends at `$7E6200`) |
 | `$7E6200-$7E647F` | stage beam / bell-ring HDMA tables (`BEAM_TBL`, two buffers of `$140`; field only, battle reuses `$7E6200`) |
 | `$7E7000` | VWF canvas buffer (256 tiles x 16 bytes) |
+| `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
 | `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads |
 
@@ -85,7 +86,7 @@ when a page with a face opens) and borrow OBJ palette 3 (saved to `face_psave` a
 `TextClose` calls). `FaceDraw` puts nine 16x16 sprites at the box's left (called right after `OamClear` in
 ScriptFrame and FieldFrame), `FaceHole` blanks the 6x6 BG3 window cells under them, and on maps that mask OBJ from
 the main screen (TMW) the OBJ bit is cleared while a face is up. Text starts at `FACE_TEXT_X0` = 52 px on face pages.
-BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows; VWF canvases from tile `$80`.
+BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows, `$6E-$6F` haul bar, `$70-$73` battle status icons (poison, sleep, swallowed, KO); VWF canvases from tile `$80`.
 
 ## Variable-width text canvases (core/vwf.asm)
 A canvas is a rectangle of unique BG3 tiles mirrored in `vwf_buf`; glyphs are drawn at any pixel position and the
@@ -98,6 +99,8 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | 168-203 | battle command box (6x6); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
 | 204-209 | battle list cursor column (1x6) |
 | 210-233 | battle status names (6x4, `BtDrawNames`) |
+| 234-255 | battle list description strip (22x1, `BtDrawDesc`, rows 8-10 under the list). BG3 is now full in battle |
+| 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
 
 A routine that draws on its own canvas while another is open (Yes/No over the dialogue, the battle names) pushes the
@@ -108,6 +111,16 @@ and putting the old range back drops the new canvas's tiles (they show stale VRA
 open canvas, use `VwfClear` + drawing: that doesn't wait, so menus that repaint on cursor moves lose no input.
 `vwf_mode` 1 gives a clear background (colour 0) for text straight over art (title, game over); 0 is the window background (colour 3).
 Glyph `$7F` is the menu cursor (VWF only; fixed-font tile `$5F` stays empty). `VwfPrintNum` prints a right-aligned number.
+
+### Menu text pool (core/text.asm `MvPrintStr`)
+While `mv_on` is set (`MnBegin` .. `MnEnd`, `InnOffer`; `TextInit` and `TitleBack` clear it), `PrintStr` draws
+each line of a string in the VWF: it measures the run, takes that many tiles from a first-fit pool (VWF tiles
+1-255, `MV_USED` at `$7EA400`), draws them on a one-row canvas, maps the cells and advances `t0` by the run's
+width in cells. `MV_CELL` (`$7EA000`, one byte a BG3 cell) remembers which pool tile a cell shows, so anything
+that covers a cell gives its tile back: `PrintChar`, `Bg3FillRect`/`Bg3ClearRect`, `DrawWindow`, another
+`PrintStr`; `Bg3Clear` empties the pool. Characters `$7F+` (cursor, arrows, icons) stay fixed-font cells; numbers
+(`PrintNum` -> `PrintChar`) stay in the fixed font so digit columns line up; `text_attr & $0080` (clear-font
+text) skips the pool. If the pool has no run long enough, that run prints in the fixed font.
 
 ## Boot and game modes
 `Reset` (core/boot.asm) clears RAM and the PPU, enters native mode and FastROM, then calls `GameMain`:
@@ -134,7 +147,10 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - DMA queue: `DmaQueueVram`, `DmaQueueVramCol`, `DmaQueueCgram`. Entry = vaddr.w, src.l, len.w, flags.
   Use `FlushQueueNow` during forced blank.
 - After NMI, `WaitFrame` reads the joypad: `pad_held`, `pad_pressed` (new this frame), and `pad_repeat`
-  (pressed plus d-pad auto-repeat: 16 frames, then every 4).
+  (pressed plus d-pad auto-repeat: 16 frames, then every 4). Every NMI (lag frames too) also latches new presses
+  into `pad_latch` (edge against `pad_lprev`); while `pad_buf` is set (the battle Arts/Item list) `WaitFrame` ORs
+  that into `pad_pressed`, so a tap shorter than a slow repaint is not lost. Elsewhere it stays off: turning it on
+  game-wide changed what the chain bots' short taps do (play_ch6 lost its world-map grind).
 - When `hdmaen_shadow` bit 3 is set, `WaitFrame` first calls `LightBuild`. It runs outside NMI but inside
   WaitFrame, so it must not touch `t0-t7` or X.
 
@@ -348,7 +364,7 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   Flags, status and buffs are defined in battle/battle.inc.
 - The round loop picks commands (Fight, Arts, Item, Guard, Run), orders turns by agi + rand, and runs actions
   (bt_action.asm; the formulas are mirrored in tools/data/balance.py). Enemy AI uses weighted tables, with ai2 below half HP.
-- Victory: XP, gold, drops, level-ups and new arts are written back to the char records (`BtWriteBack`).
+- Victory: XP, gold, drops, level-ups and new arts are written back to the char records (`BtWriteBack`). Each member's XP is scaled by its level over the formation's average enemy level (`BtGainXp`, `XpGapScale`; docs/ECONOMY.md).
   After the sparkle beat, `BtVicPanel` (battle.asm) shows a 9-row results window over the enemy side: a 28x7 VWF
   canvas on tiles 0-195 (message/list canvas + the command box's tiles, both idle by then). Page 1: "Victory!",
   EXP and gold counting up (A/B skips; `VpClearBox` clears just the number cells), the drop, one row per member

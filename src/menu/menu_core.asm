@@ -34,6 +34,8 @@ MnBegin:
  sta t0
  lda #128
  jsl PaletteLoad
+ lda #1
+ sta mv_on               ; menu text in the VWF (core/text.asm MvPrintStr)
  jsl Bg3Clear
  jsr MnPortraitsClear
  stz m_mcur
@@ -52,6 +54,7 @@ MnBegin:
 MnEnd:
  .ai16
  jsl Bg3Clear
+ stz mv_on
  MATTR PAL_WHITE
  jsl OamClear
  ; field actors must re-upload their frames (portraits used the slots)

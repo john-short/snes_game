@@ -690,9 +690,7 @@ def prologue():
             half = 9.5 - max(0, y - 2) * 0.62
             d = abs(x + 0.5 - 8.0)
             if d > half + 1.0 or y >= 12:
-                m.set(x, y, 'sea')
-            elif d > half or y >= 11:
-                m.set(x, y, 'sand')
+                m.set(x, y, 'sea')       # grass to surf: a one-cell shingle ring stacked into dark boxes (r2)
     pic(m, 'lhn', 6, 0)
     m.hline(6, 8, 3, 'pave')
     m.path([(7, 9), (7, 10)], 'path')

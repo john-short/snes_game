@@ -246,6 +246,28 @@ that reviewers should look at. It is a work in progress, not a final report.
   `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
   Open: the causeway texture still repeats every 16 px on long straight runs.
 
+## Economy fix pass (economy review r1 P1, Dec 14; project files milestones/economy-fix/)
+What changed and why: docs/ECONOMY.md.
+- XP gap scale in `BtGainXp` (full XP to +2 over the formation's average enemy level, then 80/55/35/20/10%).
+- Enemy levels: Archive, fort and the Veil Lantern +2, the abbey and the Shoals +1, the pilgrim road unchanged; Ch3-5 bosses unchanged.
+- Shops: `kestrel` (Tamsin's sea chest, Ch5), `hask` (the smith, Ch6), `veil_late` (after IA_DONE), `gate_camp`
+  (Ch7 list; the main builder places the sutler). Tier 5 and 6 gear, Deep Tonic, Sea Salve; Tide Draught 900 and
+  Starwater 3,000 for sale; Keeper Blade and Prism Staff out of the Veil outfitter, Harpoon out of Gallow.
+- Bug: `OpShop` lost its shop id in `TextClose`, so every shop sold Brindle's stock. Fixed (GOTCHAS).
+- Unique Ch6 boss drops (Cinder Scale, Reed Ring, Aurora Staff, Rime Heart); Remedy/Lamp Oil drops cut; Storm Jar
+  is storm (item element in ItemTable p2). Ch6 bosses, the Argus and Prime Lens retuned; Bell Imp kept at L9 (the
+  Bell Imp pair wiped the never-shops run at 10); the Hoarfrost 900 HP (was 1,219, ~11 Mends; rime-r1).
+- Chain bots shop (`Play.buy`), wear charms and cast Lighthouse; `PLAY_NOBUY=1` runs a player who never shops.
+- Verified (merged with dev 5697757: buyer chain Ch1 to the end of Ch7, 305 fights, 0 lost): party levels at
+  chapter ends 7 / 10 / 15 / 22 / 27 / 37 / 39 (Lantern) / 41 (Rime) / 42 (Ch7) (was 11 / 16 / 23 / 27 / 37 / 39 / 41
+  through the Rime). The Bellwraith wins 20/20 seeded replays with the shopping bot (avg 40% party HP lost); gold at the Rime 11.7k for the buyer, 36k for the
+  never-shops run (was 30k with nothing to buy). Boss replays from saved states (10-30 RNG seeds each, party HP
+  lost): Index Engine 17%, Vash 26%, Argus 29%, Matron 23-40%, Roc 31-42%, Mire Mother 23-39%, Prime Lens 19-31%
+  (before: Matron, Mire Mother and Prime Lens left the party fuller).
+- Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
+  a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
+  change (UI thread).
+
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
   into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.
@@ -274,6 +296,14 @@ that reviewers should look at. It is a work in progress, not a final report.
   window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
   Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
   stores (oil cans, wick rope, a spare lens wheel).
+- Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
+  (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
+  storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
+  straight to the surf (the one-cell shingle ring stacked into boxes); world map: the rim is open sea, so
+  Mode 7 repeats sea past the edge (no void near Gallow), the fog covers the lines from HORIZON (the raw
+  sea band at 40-48) and is strong enough that deep sea + fog meets the sky's last line (HAZE), no glints
+  on deep water (grain far off). Veil city and the inns' furniture plans moved to the "Redraw Veil city"
+  thread.
 - Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
   have their own tilesets, rugs and window light.
 - Open: wall depth in rooms,
@@ -416,7 +446,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
-- Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
+- Balance (emulator, test start at L40 solo): the Hoarfrost took ~11 Mends at 1,219 HP (now 900 HP, economy pass), Mira ends at ~60% HP; the solo foes
   ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp 38, MAG 1.15 since three of them wiped a healed L41 party in the chain; Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
 - Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
   build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks
@@ -427,6 +457,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   group `shelf_quiet` (no random fights, the rimeshelf backdrop for the *Tern* fight); the lamp room has the frosted
   great lens (`frozen_lamp`) and the keeper's chair, and the Hoarfrost sits in it as a field actor (sprite sheet
   `hoarfrost`, palette 27) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
+- The Hoarfrost (rime-r1 P2 #9, #21): no longer resists light, so Radiance is a second answer beside Mend on the
+  foe (the tip says so); battle picture recoloured frost white over ice blue with the cold glow where the face should be.
+- Party on screen (rime-r1 P2 #7): Osk, Tamsin and Pell are spawned as actors 7-9 for the Tern's hail (they walk up
+  the sand with Mira), the camp by the fire, the arrival on the Rime isle and the ice seal (Osk's boot caught; the three
+  stay behind the ice as NPCs).
 - Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
   the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
   opens on the snow south of the camp (the cliff shows once the party walks north).
@@ -524,17 +559,24 @@ that reviewers should look at. It is a work in progress, not a final report.
 - P1-6 Options (field menu and title): Message speed (Instant / Fast = old speed / Normal / Slow), Battle speed
   (message pauses x0.5 / x1 / x1.5), Sound Stereo / Mono (new driver command `$07`), Window colour (Blue, Teal,
   Plum, Slate, Umber; live). Saved in SRAM `$70:1800`, apart from the files. Checked in bsnes (persists over reset).
-- P2-7 (part): VWF now on the title, the field Yes/No box and the battle names. Field menus, shops, the inn box and
-  the save screen still use the fixed 8x8 font.
+- P2-7 (part): VWF now on the title, the field Yes/No box and the battle names (round 2: everywhere, below).
 - P2-8 (part): main menu, status and equip have a blank row between groups; equip compare is "129 > 115" with
   spaces. Battle status and the battle Arts/Item lists still use 8 px rows (no tile rows to spare).
 - P2-9: the window gradient's top is darker (white text 7:1, was 3.9:1), so the battle Arts/Item windows read.
 - P2-10: main menu fits 4 members (6 rows each, LP off the frame), Options command, map name in its own strip.
 - P2-12: key items are listed after everything else in Items.
-- Open from the review: one portrait source (P2-11, the portraits thread puts 48x48 faces in the cells left for
-  them: main menu cols 1-6 rows slot*6+1..+6, status x 8-55 y 16-63), the rest of P2-7/P2-8, item target picker
-  still covers names (P2-13), battle descriptions (P2-16), overscan margins on the shop/desc windows at row 0
-  (P2-17), P3-18 to P3-21.
+- Round 2: P2-7 done: field menus, shops, the file screen, Options and the inn box draw their text in the VWF
+  from a tile pool (`MvPrintStr`; numbers stay fixed-width). P2-13: the Items/Arts target picker is narrower
+  (cols 14-31), item and Art names stay visible. P2-16: the battle Arts/Item lists show the description of the
+  entry under the cursor in a strip under the list. P3-20: the battle status shows icons for poison, sleep,
+  swallowed and KO. The inn's "HP and LP fully restored" box is VWF (P3-19).
+- Open: 16 px rows in the battle status box (no BG3 tiles or screen rows to spare: the status box is 6 interior
+  rows for a header + 4 members; needs a BG3 VRAM relayout in battle or dropping the header); overscan (P2-17):
+  windows still start at row 0, but no text sits on row 0 or row 27, only window frames, so all text is inside
+  the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18): stacked windows
+  now share one border row/column (shop, description windows) instead of doubled frames.
+- Round 2 tests: chain Ch1 to Rime exit 0 on the branch merged with dev 0fb9653 (levels 6/11/16/23/28/36/38/40);
+  pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
 

@@ -362,7 +362,9 @@ OpHeal:
  rts
 OpShop:
  jsr ScrFetch
- jsl TextClose
+ pha                     ; TextClose clobbers A when a box is open: every shop
+ jsl TextClose           ; after a line of text opened shop 0 (Brindle's stock)
+ pla
  jsl ShopMenu
  clc
  rts
@@ -1170,7 +1172,7 @@ ScriptFrame:
  jsl FaceDraw
  jsl StageDraw          ; emote bubbles (stage.asm), in front of the actors
  jsl DrawActors
- jsl StormTick           ; rain and lightning go on through a cutscene
+ jsl StormTick          ; rain and lightning keep going while a script holds the field (storm.asm)
  jsl AnimTick
  jsl WaitFrame
  plp
@@ -1180,7 +1182,8 @@ ScreenFlash:
  php
  jsl HwPause             ; (LightRestore below brings the glow back)
  A8
- lda #$FF              ; add white to all layers via fixed colour
+ lda #$F0              ; add half-white (16 of 31) to all layers via fixed colour: a lightning flash,
+                       ; not a full white-out (early-art r2: the prologue is the first gameplay screen)
  sta coldata_shadow
  stz coldata2_shadow
  stz coldata3_shadow

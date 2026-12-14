@@ -394,6 +394,7 @@ def barracks():
     # bunks, lockers, the mess and card tables are painted into the room (ts_fort dress); the signs sit
     # on the painted bunks
     m.sign(28, 9, 'f5_tamsin_bunk')
+    m.sign(28, 8, 'f5_slops')                       # the sea chest at the bunk's head: the Ch5 shop (economy r1)
     m.sign(11, 3, 'f5_roster'); m.sign(20, 3, 'f5_orders')
     for (x, y), sc in zip(((3, 5), (24, 5), (7, 13), (26, 13)), ('f5_bunk_letter', 'f5_bunk_dice', 'f5_bunk_boots', 'f5_bunk_lamp')):
         m.sign(x, y, sc)                                            # the marines' bunks: night nought, from below
