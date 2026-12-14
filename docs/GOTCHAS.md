@@ -546,6 +546,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Random cave dressing can block a bot's shrine approach.** `cave_dress` put a boulder at gull_3 (21, 4), the cell
   play_ch1 stood on to face the top shrine; the talk did nothing and the bot died in the Depths. Bots now
   approach from (22, 5); check a shrine's approach cell after any map dressing change.
+- **World map lines HORIZON..SKY_LINES-1 are plane, not sky.** M7SEL switches at WORLD_HORIZON (40) but the
+  sky table runs to SKY_LINES (49): the fog table must start at HORIZON or those lines show raw far sea.
+  Anything bright in a far char (glints, foam) aliases into grain or a white line near the horizon.
+- **Script-held scenes skip FieldFrame.** Dialogue waits call ScriptFrame, so per-frame field effects
+  (StormTick) must be called there too, or the rain freezes under the narration.
 - **mapc's map size estimate must match the header.** The header grew a flags high byte (32 bytes) but `size`
   still counted 31, so maps packed one byte per map past a bank end ("bank overflow at BBFFE2" once Chapter 8's
   seven maps went in). Keep `size` in compile_map in step with every `.db/.dw/.dl` added to the header.

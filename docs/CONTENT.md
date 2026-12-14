@@ -158,6 +158,8 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   case unless it is a full name (the Sunken Abbey, the Abbey of the Rock).
 - Mira says "Father", never "Dad". Hob is "Father" to her and "the keeper" to strangers.
 - Who calls Mira what: Wren "child"; the Abbess "keeper's girl"; Solenne "Miss Tolle"; Durrow "keeper" (half joking).
+- Portrait expressions: `Mira[happy]:` etc. (happy, sad, angry, surprised) for Mira, Osk, Pell and Tamsin, only where the
+  feeling is plain from the line; a dry joke is happy, determination is angry, shock or a discovery is surprised. Untagged = neutral.
 - "Forty years" belongs to Fisher Tam and Solenne only. Real weekday names are not used.
 - The lighting rule, said the same way everywhere: the five great towers wind the Clock; every keeper's lamp is a link
   in the chain that carries their light down to it. One dark lamp weakens the chain; all dark at once cuts it.
