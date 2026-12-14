@@ -16,7 +16,7 @@
 # reach: open 17 20
 # reach: open 17 21
 tileset: clock_well
-music: SONG_MYSTERY
+music: SONG_CLOCK
 encounters: clock_quiet
 name: The Deep Clock
 legend:

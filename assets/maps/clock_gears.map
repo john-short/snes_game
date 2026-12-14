@@ -79,7 +79,7 @@
 # reach: open 29 20
 # reach: open 29 21
 tileset: clock_gear
-music: SONG_MYSTERY
+music: SONG_CLOCK
 encounters: clock
 name: The Deep Clock
 flags: encall

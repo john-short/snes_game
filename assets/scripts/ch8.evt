@@ -36,7 +36,7 @@ doors:
   shake 4
   text "Then, from somewhere very deep: one tick. Slow and heavy, like a door closing a mile away."
   text "They wait for the next one. It doesn't come."
-  music mystery
+  music clock
   text "Pell: It's stopped. The Deep Clock's stopped."
   text "Osk: Then why did it tick?"
   text "Pell: ...Nearly stopped. A stopped clock doesn't do anything. This one's still trying. Every little while it gets enough to move one tooth, and it moves it."
@@ -338,7 +338,7 @@ script p8_regulator
   text "(Tip: the Regulator is a machine of spinning brass. Storm fouls it.)"
   battle regulator
   setflag REGULATOR_BEATEN
-  music mystery
+  music clock
   text "The governor shudders, and the balls drop, and the spindle runs down with a long falling whine and stops."
   text "The way west grinds open. Past it, a hall, and statues, and small flames, a long double row of them going away into the dark."
 done:
@@ -503,7 +503,7 @@ script k8_hob
   hide 11
   tint off
   wait 30
-  music mystery
+  music clock
   text "Mira stands with her hand still out toward the little flame. Then she says it over, once, carefully, the way she learned the others, and it fits the tune she's known all her life like a hand in a glove."
   setflag VERSE1
   sfx learn
@@ -537,7 +537,7 @@ script k8_plinth
   shake 16
   call tw_clock_keepers_open
   text "At the end of the hall, a shutter the height of a tower slides up, and blue light comes out from behind it."
-  music mystery
+  music clock
   text "Osk: No. That's... no. You're not going down there to stand on a box."
   text "Mira: I'm not going to stand on a box, Osk."
   text "Mira: I'm going to go down and tell her she can stop."

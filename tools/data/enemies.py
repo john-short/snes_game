@@ -416,11 +416,11 @@ FORMATIONS = [
     F('clock5', ['Light Eater', 'Clock Wisp']),
     F('clock6', ['Hollow Keeper', 'Hollow Keeper']),
     F('clock_hollow', ['Hollow Keeper']),                     # the first one, on the gears (scripted)
-    F('regulator', ['The Regulator'], boss=True, song='tower_boss'),
+    F('regulator', ['The Regulator'], boss=True, song='regulator'),
     F('clock_solo1', ['Stray Wisp']),                         # the light wells: one hero alone
     F('clock_solo2', ['Stray Cog']),
     F('clock_solo3', ['Lost Keeper']),
-    F('warden', ['The Warden'], boss=True),
+    F('warden', ['The Warden'], boss=True, song='warden'),
 ]
 
 # Encounter groups: name -> (backdrop, [formation names]); maps reference a group.

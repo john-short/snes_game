@@ -441,9 +441,8 @@ that reviewers should look at. It is a work in progress, not a final report.
   ~30% HP; ~43 min with reading. Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
   tier-6 gear (a fixture, not a save), warp to the escapement. It reads collision live from WRAM (`live_grid`) so
   copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
-- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; songs (`clock`, `regulator`, `warden`,
-  `keeper_v1-4` are on the audio branch: mystery/keeper/camp/tower_boss stand in; `engine` is a boss song, so the
-  bots read it as a fight); the Warden's three phases, its arms and the Sing command; after the Warden the game
+- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; phase 3's `keeper_v1-4` and the `ending`/`credits` songs are not used yet (the clock maps play `clock`, the Regulator
+  `regulator`, the Warden `warden`, the Hall memories and the crown `keeper`/`camp`); the Warden's three phases, its arms and the Sing command; after the Warden the game
   returns to the title (EndingSequence is a stub): the ending, epilogue, credits and clear save are drafts
   (drafts/ending.evt, credits.txt).
 

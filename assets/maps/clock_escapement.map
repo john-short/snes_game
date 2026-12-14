@@ -8,7 +8,7 @@
 # reach: open 24 16
 # reach: open 24 17
 tileset: clock_esc
-music: SONG_MYSTERY
+music: SONG_CLOCK
 encounters: clock
 name: The Deep Clock
 flags: encall
