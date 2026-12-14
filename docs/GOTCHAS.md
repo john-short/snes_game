@@ -169,6 +169,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   outside (the pilgrim road, the yacht dock, first-arrival scenes) lands on `veil_quay`; the Academy, the inn,
   the garden door and the frigate scene are on `veil`. Bots cross with `play_ch6_lantern.cross_canal`. The
   north map holds at most nine NPCs: the Ch6 scenes use party slots 10-11 and spawn 12-15.
+- Maps fill `$B0-$BF` exactly (Dec 14). scriptc then starts the ScriptTable in `SPILL_BANKS[0]`; before that fix it started at `$C0` and overlapped the backdrops ("overlapping output at C08000"). If the maps ever need a seventeenth bank, mapc must spill too.
 - A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
   is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 
