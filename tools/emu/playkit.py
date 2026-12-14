@@ -509,7 +509,7 @@ class Play:
             d.tap('down', after=10)
 
     def field_heal(self, pct=60):
-        """Out of battle: a Tonic / Strong Tonic from the field menu (Items), else Mira's Mend (Arts),
+        """Out of battle: a Deep / Strong Tonic or Tonic from the field menu (Items), else Mira's Mend (Arts),
         for each member under pct% HP, as a player would before a set fight. Returns doses used."""
         d, S = self.d, self.S
         used = 0
@@ -524,7 +524,7 @@ class Play:
                 continue
             if not cur or cur * 100 >= mx * pct:
                 break
-            tonic = next((t for t in ('ITEM_STRONG_TONIC', 'ITEM_TONIC')
+            tonic = next((t for t in ('ITEM_DEEP_TONIC', 'ITEM_STRONG_TONIC', 'ITEM_TONIC')
                           if d.r8('inventory', S[t]) > 0), None)
             before = cur
             if not tonic:                                                  # Mira's Mend (Arts, 4 LP)

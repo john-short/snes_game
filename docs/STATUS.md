@@ -242,7 +242,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Economy fix pass (economy review r1 P1, Dec 14; project files milestones/economy-fix/)
 What changed and why: docs/ECONOMY.md.
 - XP gap scale in `BtGainXp` (full XP to +2 over the formation's average enemy level, then 80/55/35/20/10%).
-- Enemy levels: Archive, Ch5 and the Veil Lantern +2, the abbey +1, the pilgrim road unchanged; Ch3-5 bosses unchanged.
+- Enemy levels: Archive, fort and the Veil Lantern +2, the abbey and the Shoals +1, the pilgrim road unchanged; Ch3-5 bosses unchanged.
 - Shops: `kestrel` (Tamsin's sea chest, Ch5), `hask` (the smith, Ch6), `veil_late` (after IA_DONE), `gate_camp`
   (Ch7 list; the main builder places the sutler). Tier 5 and 6 gear, Deep Tonic, Sea Salve; Tide Draught 900 and
   Starwater 3,000 for sale; Keeper Blade and Prism Staff out of the Veil outfitter, Harpoon out of Gallow.

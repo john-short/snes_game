@@ -27,14 +27,14 @@ pass (Dec 14).
 | Ch2 Flats, the Halvard | 4-8 | Bilge Queen 9 |
 | Ch3 abbey, crypt | 9-11 | Bellwraith 12 |
 | Ch4 road / Archive | 15-16 / 16-18 | Proctor-General 16, Index Engine 18 |
-| Ch5 Shoals, fort | 22-25 | Vash 23 (the Ch5 peak), Argus 26 with shutters 23 |
+| Ch5 Shoals / fort | 21-23 / 22-25 | Vash 23 (the Ch5 peak), Argus 26 with shutters 23 |
 | Ch6 tier 1 (world, Ember, Gale) | 24-29 | Matron 28, Roc 30 |
 | Ch6 Mire / Veil Lantern | 31-33 / 33-35 | Mire Mother 33, Prime Lens 36, Orme 35 |
 | Ch6 Rime | 36-39 | Hoarfrost 40 (Mira alone) |
 | Ch7 Seabed Gate | 38-40 | (main builder) |
 | Ch8 Deep Clock | plan 43-47 (rows still placeholders) | Warden |
 
-The Archive, Ch5 and the Veil Lantern were raised 2 levels in the fix pass and the abbey 1 (at +2 the never-shops pair
+The Archive, the fort and the Veil Lantern were raised 2 levels, the Shoals 1, in the fix pass and the abbey 1 (at +2 the never-shops pair
 wiped in the refectory at L12; the Lantern at +3 cost 30-50% HP a fight). The pilgrim road stayed at 15-16: with the gap
 scale the pair leaves the abbey at L14, and +2 cost 23% HP a fight; the bosses of Ch3-5
 were left where they were (raising them with the party ~1 level lower made Vash and

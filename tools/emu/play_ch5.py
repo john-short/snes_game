@@ -25,6 +25,7 @@ from playkit import Play, GameOver, save_state  # noqa: E402
 p = Play.from_state('build/ch4_end.state', 'build/ch4_end.rom', 'tools/emu/play_ch4.py')
 d, n, S = p.d, p.n, p.S
 go, warp_to, snap, low, party, lv = p.go, p.warp_to, p.snap, p.low, p.party, p.lv
+p.auto_heal_pct = 40     # patch up from the menu after a fight (the Shoals' three-fight stretch wiped a worn party)
 
 
 def flag(name):
