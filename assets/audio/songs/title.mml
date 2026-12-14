@@ -1,6 +1,7 @@
 #title Title
 ; "Lantern Sea" main theme. F major, 3/4. Flute melody over harp arpeggios.
 #tempo 84
+#gain -1.8            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 50 36 32 1
 ; the harp rolls each chord up in sixteenths and lets the top ring: the lantern catching (signature texture)
 #def AF < f16 a16 > c16 f16 a4 f4

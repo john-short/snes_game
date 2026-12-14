@@ -12,6 +12,9 @@ CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
 CLOUD_R    = 4             ; colour subtracted inside a cloud shadow (cool: more red off)
 CLOUD_G    = 3
 CLOUD_B    = 2
+CAUSTIC_R  = 2             ; colour added inside the caustic light (map flag 'caustic')
+CAUSTIC_G  = 7
+CAUSTIC_B  = 6
 ; light shaft (map flag 'shaft' = 32, the nave): a band of light leaning down
 ; to the left from the breach, colour-math ADD inside window 1
 SHAFT_X0   = 456           ; world x of the band's left edge at world y 0
@@ -39,7 +42,8 @@ DAWN_B     = 16
 ; only the fog shows there: colour 0 is set to FOG_C0), 1 thin (no mask:
 ; the whole scene washed pale by the fog), 0 clear (a lit map).
 FOG_TBL    = $7E3400       ; fog banks: two $200 buffers (the old lantern table)
-FOG_C0     = (10 << 10) | (13 << 5) | 10   ; backdrop behind thick fog (BGR): a dark green-grey (art review r1); the banks add up to 10
+FOG_C0     = (6 << 10) | (9 << 5) | 7   ; backdrop behind thick fog (BGR): a dark green-grey (art review r1); the banks add up to 10
+FOG_C0D    = (3 << 10) | (5 << 5) | 4      ; fog_lv 3 (no lamp lit): deeper, so 3 / 2 / 1 lamps out read as clear steps
 NPOOL_R    = 7             ; a lamp's pool of light on a baked-night map (warm firelight)
 NPOOL_G    = 4
 NPOOL_B    = 1
@@ -54,6 +58,7 @@ LightRestore:
  jsl WaterRestore
  jsl BeamRestore         ; the yard searchlight (beam.asm), after the night tint
  jsl StormRestore        ; rain and lightning (storm.asm)
+ jsl StageLight          ; a cutscene's lighthouse beam or tint on top (stage.asm)
  rtl
 
 LightRestoreCore:
@@ -195,8 +200,13 @@ LightRestoreCore:
  stz coldata3_shadow
  lda #$E0 | 12
  sta coldata_shadow
- A16
+ lda fog_lv              ; all three lamps out: a deeper backdrop (each lamp a clear step)
+ cmp #3
+ A16                     ; (rep keeps the carry)
  lda #FOG_C0
+ bcc +
+ lda #FOG_C0D
++
  sta pal_buf
  A8
  lda #1
@@ -388,6 +398,21 @@ LightRestoreCore:
  sta coldata2_shadow
  lda #$80 | CLOUD_B
  sta coldata3_shadow
+ lda map_flags+1
+ and #$02
+ beq +
+ ; 'caustic' (the Drowned Stair): the same drifting shapes are the sun coming
+ ; down through the held sea, so they ADD a sea-green light, and CloudBuild
+ ; wobbles each row's edges so they shake like light through moving water
+ lda #$33                ; add: BG1 BG2 OBJ backdrop
+ sta cgadsub_shadow
+ lda #$20 | CAUSTIC_R
+ sta coldata_shadow
+ lda #$40 | CAUSTIC_G
+ sta coldata2_shadow
+ lda #$80 | CAUSTIC_B
+ sta coldata3_shadow
++
  jsl LightBuild
  A8
  lda hdmaen_shadow
@@ -862,8 +887,8 @@ FogBands:
  plp
  rts
 
-FogLift:                  ; fog_lv 0-3 -> added under the profile
- .byte 0, 0, 3, 5
+FogLift:                  ; fog_lv 0-3 -> added under the profile: thicker fog is
+ .byte 0, 0, 0, 0          ; darker outside (3 lamps out = deep backdrop, no lift; review r2)
 
 ; fog bank profile: 0-5 per 2 lines, soft swells of uneven length (one
 ; whole cycle = 256 world rows)
@@ -1039,6 +1064,33 @@ CloudBuild:
  sta light_l                   ; rows left
  ldy #1
 @row:
+ lda light_cx
+ sta light_rx
+ A8
+ lda map_flags+1
+ and #$02
+ A16
+ beq @nowob
+ ; caustic wobble: a triangle wave down the shape, moving with the frame,
+ ; -4..+3 px on this row's centre
+ lda light_cy
+ asl a
+ asl a
+ clc
+ adc frame_count
+ lsr a
+ and #$001F
+ cmp #16
+ bcc +
+ eor #$001F
++
+ lsr a
+ sec
+ sbc #4
+ clc
+ adc light_rx
+ sta light_rx
+@nowob:
  lda [light_vp],y              ; left offset (signed byte)
  and #$00FF
  cmp #$0080
@@ -1046,7 +1098,7 @@ CloudBuild:
  ora #$FF00
 +
  clc
- adc light_cx
+ adc light_rx
  sta light_line                ; left (temp)
  iny
  lda [light_vp],y              ; right offset
@@ -1057,7 +1109,7 @@ CloudBuild:
 +
  iny
  clc
- adc light_cx
+ adc light_rx
  bmi @skip                     ; right < 0
  cmp #256
  bcc +

@@ -165,6 +165,11 @@ class Play:
               f'lv {[self.lv(m) for m in self.party()]} hp {[self.hp(m) for m in self.party()]}')
 
     # ---- battle ----
+    def song_name(self, sid):
+        """SONG_* name of a song id (the song playing after a boss: a script's
+        `music` right after `battle` should be playing, not the map's song)."""
+        return next((k[5:].lower() for k, v in self.S.items() if k.startswith('SONG_') and v == sid), str(sid))
+
     def command(self, row):
         d = self.d
         for _ in range(6):
@@ -289,7 +294,7 @@ class Play:
         self.stats['won'] += 1
         print(f'  battle {self.stats["battles"]} ({self.form_name()}) won on {self.n.map_name()} {d.pos()}: '
               f'lv {[self.lv(m) for m in self.party()]} hp {[self.hp(m) for m in self.party()]}'
-              + ('  (boss)' if boss else ''))
+              + (f'  (boss; then {self.song_name(d.r8("spc_song"))})' if boss else ''))
         self.n.finish()
         return True
 

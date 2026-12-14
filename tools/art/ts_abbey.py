@@ -65,6 +65,11 @@ PALS = [
       '#50b060', '#f0f0d8', '#b8d0e0', '#66645e', '#86827a', '#a49e92', '#000000'),
 ]
 
+# The boarded upper rooms (scriptorium, belfry): the wood ramp pulled toward grey, so whole floors of boards
+# sit with the grey-green stone instead of glowing orange (style r1 S11: ground below 0.35 saturation;
+# shadows lean violet, lights warm). Props elsewhere keep the warmer ramp.
+WOOD_CALM = H('#140c10', '#2e2428', '#463a30', '#5f503f', '#7b6a52', '#9a8866')
+
 # floor (palette 1)
 F_OUT, GROUT = P(1, 1), P(1, 2)
 FLAG = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]          # dark .. light
@@ -709,6 +714,8 @@ def build_abbey(outdir=None, name='abbey'):
         orig = getattr(ts, meth)
         setattr(ts, meth, (lambda o: lambda nm, *a, **k: None if skipped(nm) else o(nm, *a, **k))(orig))
     for i, pal in enumerate(PALS, 1):
+        if i == 4 and name == 'abbey_up':
+            pal = WOOD_CALM + pal[len(WOOD_CALM):]
         ts.palette(i, pal)
     ts.cycle(3, 7, 3, 12)        # flood shimmer
     ts.cycle(5, 11, 3, 7)        # candle and fire flames

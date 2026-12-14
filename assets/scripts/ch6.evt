@@ -107,6 +107,9 @@ script s6_tolle_init
   ret
 again:
   call b6_home
+  ifnot CH6_END -> home_end
+  call c7_home
+home_end:
   ret
 
 script s6_hob_bed
@@ -501,17 +504,40 @@ half:
 script k6_names
   if SK_NAMES -> done
   setflag SK_NAMES
+  # the party climbs up behind Mira (slots 10-12)
+  party osk 10 11 18 up
+  party pell 11 12 19 up
+  party tamsin 12 10 19 up
+  move 10 up3
+  move 11 up3
+  move 12 up3
   text "The steps are cut with names. Thousands of them, in the old Varrin letters, small and close, worn by feet, one name on top of the next where there was no more room."
+  emote 10 dots 50
   text "Osk stops."
   text "Osk: Every diver the reef took. Three hundred years. They carve the name on the steps up to the lamp, so the light walks over them every night on its way to the sea."
+  move 10 left up face_up
+  pose 10 kneel
+  wait 20
   text "He crouches. He doesn't have to look for it. He goes straight to a step two from the top, near the wall, and puts his hand flat on it."
   text "Osk: Arren Varr. My father. Reef took him the winter I turned twenty. The light was burning that night. Didn't help him."
+  face player left
   text "Mira: Osk..."
   text "Osk: I hated this tower. I thought, what's the use of a light that burns all night and still lets the reef take a man. So I left. Took his boat. Didn't say goodbye to anybody."
   text "Osk: ...He'd have hated it dark. He'd have hated it more than anything. He used to say the light was how the dead found their way home."
+  pose 11 bow
+  wait 30
   text "Pell, very quietly, takes off his hat."
+  move 12 up face_up
   text "Tamsin: Then let's get him home."
+  pose 11 none
+  pose 10 none
+  face 10 right
+  wait 20
   text "Osk: Yeah. ...Yeah."
+  move 10 right face_up
+  hide 10
+  hide 11
+  hide 12
 done:
   end
 
@@ -519,6 +545,7 @@ done:
 # The lamp room: the Cinder Matron
 # ===========================================================================
 script k6_top_init
+  if SKERRY_LIT -> lit
   if MATRON_BEATEN -> done
   if K6_TOP -> done
   setflag K6_TOP
@@ -527,24 +554,48 @@ script k6_top_init
   text "It glows. It breathes. It's alive."
 done:
   end
+lit:
+  lightbeam 10 12 150
+  end
 
 script k6_matron
   if MATRON_BEATEN -> done
+  # the party comes up the last steps behind Mira (slots 10-12; elders 13-14)
+  party osk 10 here up
+  move 10 down left face_up
+  party pell 11 here up
+  move 11 down right face_up
+  move 11 up face_up
+  party tamsin 12 here up
+  move 12 down2 face_up
+  shake 12
+  emote player excl 40
   text "The coral heaves. A shape lifts out of it, a great crusted queen with a body like a kiln and eyes like vent-holes, and the heat comes off her in a wall."
   text "Osk: The lamp's warm. It's been warm all month, with the vents under it. She's been nesting in it."
   text "Mira: The shard. Tamsin said it'd be in a locked case. She's grown right over it."
   text "Tamsin: Then we cut her off it. Frost if you have it. Pell, whatever cold you've got."
+  emote 11 sweat 50
   text "Pell: I have a strongly worded essay on thermodynamics."
+  face 10 right
+  emote 10 anger 40
   text "Osk: Pell."
   text "Pell: And frost! I have frost. Mostly frost."
   battle cinder_matron
   setflag MATRON_BEATEN
   music sorrow
   text "The Matron cracks. Her glow goes out section by section, like a town's windows going dark at night, and she settles into the cage, and is still, and is only coral."
+  face 10 up
   text "Under her, in the socket of the lens, a brass case, its lock already split by the heat. Inside, wrapped in an Admiralty inventory slip, a shard of pale glass the size of a child's hand."
   give skerry_shard
   text "Mira takes the Skerry Shard."
+  spawn 13 varrin_elder 10 24 up
+  spawn 14 varrin_elder2 11 24 up
+  speed 13 1
+  move 13 up4
   text "Footsteps on the stair. Elder Senn arrives first, wheezing, wrapped in his good blanket. Elder Maro behind him, slower, a clay jar of fish oil on her hip."
+  move 14 up4
+  face player down
+  emote 13 excl 40
   text "Elder Senn: We missed it. We missed the whole thing. Did it have teeth? It had teeth."
   text "Elder Maro: Keeper. It's yours to set. The oil is ours to give."
   call k6_relight
@@ -552,33 +603,72 @@ done:
   end
 
 script k6_relight
-  fadeout
+  face player up
+  move player up3
+  wait 20
   text "Mira sets the shard in the lens. It sits in the socket as if it had never left, and the old brass closes around it."
+  move 14 up2 right
+  move 10 up3 face_right
   text "Maro pours the oil. Osk trims the wick, the way his father showed him, the way every Varrin child is shown and never thinks they'll use."
+  wait 30
   text "Mira strikes the flint."
+  close
   sfx puzzle
-  flash
+  wait 20
+  fadewhite 14
   music relit
-  text "The flame catches. The shard takes the light and throws it into the lens, and the lens throws it out over the reef, and the Skerry Light burns."
-  text "It's like breathing out. Something goes out of Mira with it, out along the beam: a little warmth, a little weight. Her knees go soft and Tamsin catches her elbow without being asked."
+  vista skerry
   setflag SKERRY_LIT
+  lightbeam 10 12 150
+  wait 40
+  text "The flame catches. The shard takes the light and throws it into the lens, and the lens throws it out over the reef, and the Skerry Light burns."
+  pose player kneel
+  emote player dots 60
+  move 12 up4 face_up
+  text "It's like breathing out. Something goes out of Mira with it, out along the beam: a little warmth, a little weight. Her knees go soft and Tamsin catches her elbow without being asked."
   text "Out in the dark, far below, the beam swings across the dry reef and the white coral and the black vents, and as it passes, very faintly, the sand in the south channel darkens. Wet."
+  emote 14 music 90
   text "Elder Maro, very quietly, begins to sing. Not the Keeper's Song: an old Varrin diving song, the one they sing on the boats going out. Senn joins in, off-key."
+  emote 13 music 60
+  move 10 right2 face_down
+  wait 40
   text "Osk doesn't sing. He stands at the rail and watches the light go round, and every time it passes over the steps below, over the names, he nods once, as if somebody had said hello."
+  wait 30
   text "Osk: ...Hello, Da."
   music keeper
+  face 11 down
+  emote 11 excl 40
   text "Pell: The water's coming back. In the channel. Look. A hand's width. Less."
+  face 14 right
   text "Elder Maro: A hand a day, the old ones said. The reef will drink first. Then the town. We'll have to bring the boats down off the coral before they float away."
+  face 12 left
   text "Tamsin: Your people will have water under them again inside a month."
   text "Elder Maro: Inside a month. And the Admiral told us the sea would never come back. ...I don't know which of you to believe, lieutenant. I think I'd like to believe the girl."
+  face player down
+  pose player sit
+  emote player zzz 120
   text "Mira can't keep her eyes open. She sits down on the warm floor of the lamp room with her back against the lens cage, and the light goes round above her, and she's asleep before she knows it."
+  wait 60
   clrflag ELDERS_AWAY
+  fadeout
+  lightbeam off
+  hide 13
+  hide 14
+  hide 11
+  hide 12
+  setpos 10 10 16
+  face 10 left
+  pose player none
   fadein
+  emote player question 40
   text "When she wakes it's dawn, and Osk has put his coat over her."
   text "Mira: ...How long was I asleep?"
   text "Osk: All night. You snored."
+  emote player anger 40
   text "Mira: I don't snore."
   text "Osk: You do now. That's the lamp's fault. Hob said you'd sleep. ...Hob said to come back after. Come on, keeper. Let's go and let him see you."
+  move 10 left face_down
+  hide 10
   heal
   ret
 
@@ -809,6 +899,7 @@ done:
   end
 
 script q6_top_init
+  if GALE_LIT -> lit
   if ROC_BEATEN -> done
   if G6_TOP -> done
   setflag G6_TOP
@@ -817,10 +908,20 @@ script q6_top_init
   text "Something in the nest is asleep. Every time the lightning flashes, its feathers stand up and crackle blue."
 done:
   end
+lit:
+  lightbeam 10 11 150
+  end
 
 script q6_roc
   if ROC_BEATEN -> done
+  party osk 9 here up
+  move 9 down left face_up
+  party pell 10 here up
+  move 10 down right face_up
+  party tamsin 11 here up
+  move 11 down2 face_up
   text "The nest stirs. A head comes up out of it, a long hooked beak, eyes like storm lanterns, and then the wings open, one each side of the lamp room, wide enough to touch both walls."
+  emote 11 excl 40
   text "Tamsin: Tempest Roc. They follow storms. The old hands said one would nest on a dark lamp if it stayed dark long enough."
   text "Osk: It's stayed dark long enough."
   text "Mira: The shard's in the nest. I can see the case. It's sitting on the case like an egg."
@@ -837,28 +938,49 @@ done:
   end
 
 script q6_relight
+  face player up
+  move player up3
   text "Mira sets the shard in the lens. Her hands are wet and shaking with cold, and it still goes in the first time, as if it knows the way."
+  move 11 up2 left face_left
   text "There's no fish oil here. There's Admiralty lamp oil in a locked store, and Brannock's keys open it."
   text "Mira strikes the flint."
+  close
+  wait 20
   sfx puzzle
-  flash
+  fadewhite 12
   music relit
-  text "Gale Rock burns. The beam goes out into the rain and the rain lights up all along it like a thrown rope, and out on the Squall Banks the dry reefs show white and then dark and then white again as the light goes round."
-  text "Again that feeling of something leaving her along the beam. More this time, or she's more tired. Osk takes her arm before Tamsin can."
+  vista gale
   setflag GALE_LIT
+  lightbeam 10 11 170
+  wait 40
+  text "Gale Rock burns. The beam goes out into the rain and the rain lights up all along it like a thrown rope, and out on the Squall Banks the dry reefs show white and then dark and then white again as the light goes round."
+  pose player kneel
+  emote player dots 50
+  move 9 up3 face_up
+  text "Again that feeling of something leaving her along the beam. More this time, or she's more tired. Osk takes her arm before Tamsin can."
+  pose player none
+  move 10 down2 face_down
   text "Below, on the gallery, three marines have come out into the rain to look. Pike is waving his hat."
   call q6_corvane
   end
 
 script q6_corvane
   setflag G6_CORVANE
+  emote 10 excl 40
   text "And out on the Banks, coming in on the beam, a launch on runners, with a black sail, sledding over the wet mud faster than a horse."
+  face 11 down
+  emote 11 dots 50
   text "Tamsin: ...That's his launch."
-  fadeout
+  close
+  wait 60
   spawn 12 corvane 11 22 up
-  fadein
   music corvane
+  speed 12 1
   move 12 up3
+  face player down
+  face 9 down
+  face 10 down
+  face 11 down
   text "Admiral Corvane comes up the last stair with rain on his coat and his hat in his hand, the way a man comes into a church. He looks at the lens first. Then at Mira."
   text "Corvane: Keeper Tolle. Twice in a month. You do get about."
   text "Tamsin: Sir."
@@ -867,18 +989,31 @@ script q6_corvane
   text "Corvane: I left the Meridian digging herself off a mud bar, and came across the Banks on a launch, because this is one thing I will not take on report."
   text "Corvane: And I've come alone because I've run out of men I can spare, Master Varr, and because nobody else would believe what I've come to show you. Keeper. The telescope. If you'd be so good."
   move 12 right3 face_up
+  pan 14 17 2
   text "The station telescope stands on its tripod by the east window, pointed out over the dark side of the sea, away from the beam."
   text "Corvane: The constellation the old keepers called the Net. Seven stars, low on the horizon, east of north. Count them."
+  move player down3 right4 face_up
   text "Mira puts her eye to the glass. Rain, and dark, and then, sharp as needles, the Net. She counts."
+  close
+  sky 7
+  wait 50
   text "Mira: ...Seven."
   text "Corvane: Keep looking."
   text "Behind them the beam goes round. Once. Twice. The third time it passes over the window, something in the telescope flickers."
+  close
+  sky 7 fade
+  wait 120
   text "Mira: ...Six."
+  close
+  sky off
+  emote player excl 40
+  face 12 left
   text "Corvane: Six."
   text "Mira takes her eye from the glass. Nobody says anything. The rain is very loud."
   text "Corvane: Every tower you light, keeper, the Warden takes a star to pay for it. It has been eating them for a hundred years: slowly, once, one a decade, and now a little faster every year. I capped the lamps because a dry sea can be crossed. A dark sky cannot be relit."
   text "Mira: You said that at the fort. Word for word."
   text "Corvane: I've had nineteen years to get the words right, keeper. They haven't changed because they're true."
+  emote 10 anger 40
   text "Pell: You don't know that. Nobody knows that. Stars aren't lamps. You've watched one star go out, once, through one glass, in a storm..."
   text "Corvane: I've watched forty go out in nineteen years, Master Quine. I keep a log. You may read it, if you like. I'd be glad of a second pair of eyes that wasn't a frightened midshipman's."
   text "Mira: The water's coming back. On the Skerry reef. It's coming back for the Varrin. You saw it."
@@ -887,6 +1022,8 @@ script q6_corvane
   text "Corvane: I'm not going to stop you. I can't, and I find I don't want the men I have left to try. I'm going to ask you to count. That's all. Every time you strike the flint, count."
   text "Corvane: How many stars is a tide worth, keeper?"
   text "He goes down the stair. The marines on the gallery salute him as he passes, out of a habit older than any of them, and he returns it without looking."
+  pan player 2
+  move 12 left3 down4
   hide 12
   music keeper
   text "Tamsin: ...He meant it. All of it. He always means it. That's the worst of him."
@@ -894,6 +1031,12 @@ script q6_corvane
   text "Pell: He isn't lying. That's the worst of it. He may very well be wrong, but he isn't lying."
   text "Mira doesn't say anything. She stands at the telescope and doesn't look into it, and the beam goes round over all their heads."
   text "Mira: ...We'll go and tell Father. He'll know. He always knows what the old keepers knew."
+  move 9 down3 left
+  hide 9
+  move 10 down3
+  hide 10
+  move 11 down3
+  hide 11
   end
 
 script q6_scope

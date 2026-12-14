@@ -15,34 +15,46 @@ legend:
   % clock
   & wallp_lo
   @ shelf_top
-  $ floor_sh
-  ? shelf_bot
-  / lamp
-  \ wstairs_up
-  | floor
-  - desk
-  _ chair
-  ~ rug
-  ^ plant
-  < crate
-  > trunk
-  ( mat
-  ) wall_bot_l
-  [ wall_bot
-  ] doorway
-  { wall_bot_r
+  $ fws20
+  ? fws30+shelf_bot
+  / fws00+shelf_bot
+  \ fws10
+  | fws30
+  - fws00
+  _ fws10+shelf_bot
+  ~ fws20+lamp
+  ^ wstairs_up
+  < fw21
+  > fw31
+  ( fw01
+  ) fw11
+  [ fw20
+  ] fw30
+  { fw00
+  } fw10
+  0 desk
+  1 chair
+  2 rug
+  3 fw30+plant
+  4 fw30+crate
+  5 fw00+trunk
+  6 mat
+  7 wall_bot_l
+  8 wall_bot
+  9 doorway
+  a wall_bot_r
 map:
   ...............
   .,:::::::::::;.
   .,!=!+!!*!%!!;.
   .,&@@&&&&@&&&;.
-  .,$??$$$$?/$\;.
-  .,|||||||||||;.
-  .,||||-_|||||;.
-  .,|||~~~~||||;.
-  .,|^|~~~~||<>;.
-  .,|||||(|||||;.
-  .)[[[[[][[[[[{.
+  .,$?/\$|-_~|^;.
+  .,<>()<>()<>(;.
+  .,[]{}01{}[]{;.
+  .,<>(2222)<>(;.
+  .,[3{2222}[45;.
+  .,<>()<6()<>(;.
+  .788888988888a.
   ...............
   ...............
 npcs:

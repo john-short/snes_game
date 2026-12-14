@@ -29,6 +29,9 @@ Song directives
           in ticks (192 = 4/4, 144 = 6/8). Later v and w values are scaled by
           the scale in force. Loops in the looping part are unrolled, so
           watch the slot size. Bar 0 is the loop point (1.0 if not given).
+  #gain -2.5      song-wide gain in dB (game-wide loudness pass): every v and w
+          value, #dyn included, is multiplied by it. A value that would go
+          over 127 is an error. Set it from `song_report.py --loud`.
   #sfxvoices 7 8  channels sound effects may borrow (default: two unused
           channels, else 7 and 8). Never list a lead or a melody channel.
 Lengths: 1 2 4 8 16 32 (whole = 192 ticks), 3/6/12/24 triplets, dots allowed.
@@ -77,11 +80,20 @@ class Track:
         self.dyn_i = 0
         self.spans = []        # loops: (text start, text end, tick start, tick end)
         self.scale = 1.0
+        self.gain = 1.0        # song-wide gain from #gain (loudness pass)
         self.vol = None        # last v (unscaled)
         self.natives = None    # instrument index -> native note, for the pitch-range check
         self.cur_inst = None
         self.transp = 0
         self.used = []         # (instrument, semitones over its native note) per note, with natives
+
+    def level(self, v):
+        """v scaled by #dyn and #gain. Over 127 is an error rather than a
+        silent clamp, so a #gain that would flatten the loud notes fails."""
+        x = round(v * self.scale * self.gain)
+        if x > 127:
+            self.err(f'v{v} x dyn {self.scale:g} x gain {self.gain:.3f} = {x} > 127 (lower the #gain or the v)')
+        return x
 
     def err(self, msg):
         line = self.text.count('\n', 0, self.pos) + 1
@@ -138,7 +150,7 @@ class Track:
                 _, self.scale, ramp = self.dyn[self.dyn_i]
                 self.dyn_i += 1
                 if self.vol is not None:
-                    self.out += [0xF5, max(1, min(127, round(self.vol * self.scale))), ramp]
+                    self.out += [0xF5, max(1, self.level(self.vol)), ramp]
         self.time += ticks
         segs = []
         while ticks > 0:
@@ -214,7 +226,7 @@ class Track:
                 self.out += [0xE2, idx]
             elif lc == 'v':
                 self.vol = min(127, self.number())
-                self.out += [0xE3, max(1, min(127, round(self.vol * self.scale))) if self.vol else 0]
+                self.out += [0xE3, max(1, self.level(self.vol)) if self.vol else 0]
             elif lc == 'p':
                 self.out += [0xE4, max(0, min(20, self.number()))]
             elif lc == 't':
@@ -251,7 +263,7 @@ class Track:
                 if not (0 <= tgt <= 127 and 1 <= n <= 255):
                     self.err('w target 0-127, ticks 1-255')
                 self.vol = tgt
-                self.out += [0xF5, min(127, round(tgt * self.scale)), n]
+                self.out += [0xF5, self.level(tgt), n]
             elif lc == 's':
                 n = self.number()
                 semis = 0
@@ -337,6 +349,8 @@ def parse_song(text, inst_names, name='song'):
                 if any(not 1 <= r <= 255 for _, _, r in pts):
                     raise MMLError(f'{name}: #dyn ramp 1-255 ticks')
                 meta['dyn'] = pts
+            elif key == 'gain':
+                meta['gain'] = float(arg)
             elif key == 'sfxvoices':
                 meta['sfxvoices'] = [int(x) for x in arg.split()]
             elif key == 'ch':
@@ -447,6 +461,7 @@ def compile_song(text, inst_names, base=None, name='song', natives=None):
             continue
         tr = Track(chans[ch], inst_names, f'{name} ch{ch}')
         tr.dyn = meta.get('dyn', [])
+        tr.gain = 10 ** (meta.get('gain', 0.0) / 20)
         tr.natives = natives
         tr.compile()
         if tr.loop_point is not None:
