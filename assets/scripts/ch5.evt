@@ -15,7 +15,8 @@
 # TAMSIN_JOINED, GUARD_A, GUARDS_GONE, KENNEL_SEEN, OSK_FREED, PELL_FREED,
 # YARD_SEEN, OSK_TALKED, DRONE_BEATEN, SIG_SEEN, HOIST1, HOIST2, CODE2,
 # SIGNAL_DONE, MERIDIAN_SEEN, KEEP_SEEN, VASH_BEATEN, GRATE_OPEN, HOB_FREED,
-# ARGUS_BEATEN, CH5_END.
+# ARGUS_BROKEN, ARGUS_BEATEN, CH5_END. Side and talk (r2): K_NEST, KESTREL_LOG (the
+# Kestrel crew quest: read by later chapters), CAMP2, CAMP3, TALK_WALLS, TALK_TOWER.
 #
 # Actor numbers: spawned actors use 10 and up on every Ch5 map (no Ch5 map has
 # more than six NPCs and chests together).
@@ -68,6 +69,72 @@ script s5_kestrel
   text "Pell: Admiralty crews don't abandon cutters. Somebody ordered this one left to dry."
   end
 
+# ---------------------------------------------------------------------------
+# Party talk (Ch5 r2): short exchanges on the way, each once
+# ---------------------------------------------------------------------------
+script f5_talk_walls
+  setflag TALK_WALLS
+  text "The fort's wall goes up out of the mud like a cliff, black and wet. High on it, small windows show a yellow light."
+  text "Osk: Corvane built a fort on a rock in the sea. Now it's a rock in a field."
+  text "Pell: Granite on granite. No mortar in the lower courses. That's old work, older than the Admiralty. They built on top of something."
+  text "Mira: Then something was here first. Keep your voices down."
+  end
+
+script f5_talk_tower
+  ifnot PELL_FREED -> done
+  setflag TALK_TOWER
+  text "Pell stops dead in the yard and stares up at the great lens on the north wall."
+  text "Pell: That's wrong. A lighthouse lens throws light out. That one is ground the other way. It gathers the light in."
+  text "Tamsin: The Clockwrights built it to watch the sea. The Admiralty bolted a lamp in front of it and called it a searchlight."
+  text "Osk: Everybody bolts something onto the Clockwrights' things. Nobody ever asks what they were for."
+  text "Pell: It's an eye. They built an eye. ...I'm going to have nightmares."
+done:
+  end
+
+# ---------------------------------------------------------------------------
+# The Kestrel's cabin (side area, Ch5 r2): the log names her crew's home ports
+# (KESTREL_LOG: Tamsin's bunk pays it off; the crew quest, PLAN_CH5-8)
+# ---------------------------------------------------------------------------
+script s5_k_nest
+  text "Something clicks in the dark under the table. Then something else answers it from behind the barrels."
+  text "Osk: The sea went out and left its lodgers. Mind your ankles."
+  battle sh2
+  setflag K_NEST
+  text "Pell: Do you think they paid rent?"
+  text "Osk: They're paying it now."
+  end
+
+script s5_k_lamp
+  text "A ship's lamp, wired to a beam. The wick has been trimmed, and the oil is new. Somebody comes out here to keep it burning."
+  text "Mira: Out on the Shoals at night, with the marines walking the road? Somebody wants a light where this boat is."
+  end
+
+script s5_k_cot
+  text "A cot, slung square, the blanket folded with corners you could cut bread with. Under the pillow, a child's drawing of a cutter under full sail, signed in crayon: FOR THE LEFTENANT."
+  text "Pell: A crew that gives its officer drawings. That's not an Admiralty crew. That's a family."
+  end
+
+script s5_k_chest
+  text "The officer's chest is empty. Not robbed: emptied, neatly. A clean square in the dust where a sea bag stood."
+  text "Burned into the lid, a name: T. HALE."
+  end
+
+script s5_k_log
+  if KESTREL_LOG -> again
+  text "The ship's log, chained to the table, kept in a small upright hand. Most of it is weather and stores. Wind south-west, fresh. Carried the lamp inspector to Brindle. To Hask. To the Mire."
+  text "Then a heavy line ruled across the page, and no date. \"All lights out at the stroke. Kestrel ordered to stand off Gale Rock and show no lamp. Did so.\" Under it, smaller: \"God help me, I did so. T.H.\""
+  text "\"Day one. The sea falling faster than any tide. Aground on the Shoals by the second bell. Commodore Vash signals: abandon her, crew to the fort.\""
+  text "\"Day two. Crew paid off and sent home by order. They were good hands, every one. I have written down where each of them lives, so I can find them again when this is done.\""
+  text "Six names follow, each with a port: Wick Aldous, bosun, of Gallow. Jenna Marr of Veil. Old Pim, who signs with a fish, of the abbey rock. Dace Fell, who never says a word, of Hask. Ness Corley of Gale Rock. And Hannah Rook, cook, of the Rime Shelf."
+  text "Mira: Whoever T. Hale is, she did what Vash told her. And then she wrote down where her crew lived, so she could undo it."
+  text "Pell copies the list into the back of his notebook in his smallest hand."
+  setflag KESTREL_LOG
+  text "(Pell noted the Kestrel's crew and their home ports.)"
+  end
+again:
+  text "The Kestrel's log. Six names and six ports, copied into the back of Pell's notebook."
+  end
+
 # ===========================================================================
 # The gate: the Argus finds them
 # ===========================================================================
@@ -86,10 +153,10 @@ script f5_capture
   flash
   text "Light. White and total, like the sun falling on them. The beam has stopped, and it is standing on them."
   spawn 10 vash 19 10 down
-  spawn 11 soldier 17 11 down
-  spawn 12 soldier 22 11 down
-  spawn 13 soldier 16 18 up
-  spawn 14 soldier 23 18 up
+  spawn 11 marine 17 11 down
+  spawn 12 marine 22 11 down
+  spawn 13 marine 16 18 up
+  spawn 14 marine 23 18 up
   wait 20
   move 11 down2
   move 12 down2
@@ -251,9 +318,13 @@ script f5_kennels_init
   setflag KENNEL_SEEN
   fadein
   text "A long low room that smells of wet dog and blood. Bowls, chains, straw. Something big moves in the dark at the far end."
-  text "In the cages along the wall, black hounds lift their heads, one, two, three, ears flat, without a sound. Admiralty watch hounds are bred not to bark."
+  text "Black hounds lift their heads, one, two, three: two at the cage doors along the wall, one loose on a long chain in the middle of the floor. Ears flat, and not a sound. Admiralty watch hounds are bred not to bark."
   text "Chained to the far wall, in the corner, sits Osk, very still, with a hound's toothmarks on his forearm and a look that could curdle milk."
 done:
+  end
+
+script f5_hound
+  text "The hound watches you with yellow eyes. It doesn't growl. It doesn't need to."
   end
 
 script f5_osk
@@ -262,6 +333,9 @@ script f5_osk
   text "Osk: ..."
   text "Tamsin: The hounds first. Talk after."
   battle kennel
+  hide 2
+  hide 3
+  hide 4
   text "Tamsin finds the key on her ring and kneels to open Osk's shackles. He watches her hands the whole time and says nothing at all."
   hide 1
   join osk
@@ -454,6 +528,10 @@ script f5_bunk_boots
   text "A pair of sea boots stood together under the bunk, still caked to the knee with grey mud from the Shoals."
   text "Tamsin: Bryce's. He rowed the Skerry boat on night nought. When he came back he didn't say a word for a week. Then he asked for the Shoals picket, so he could be out of the fort at night."
   text "Pell: Is he out there now?"
+  if S5_PICKET -> fought
+  text "Tamsin: He was on the road tonight. You got past him, so he'll be on a charge in the morning. Better that than what Vash would do."
+  end
+fought:
   text "Tamsin: You fought him, on the road. He'll live. He'll hate me for it, and he'll live."
   end
 
@@ -464,7 +542,7 @@ script f5_bunk_lamp
   end
 
 script f5_tamsin_bunk
-  if OSK_TALKED -> rest
+  if OSK_TALKED -> camp2
   ifnot OSK_FREED -> rest
   setflag OSK_TALKED
   text "A bunk made up tight enough to bounce a coin. A sea chest at its foot with T. HALE stencilled on the lid."
@@ -479,6 +557,43 @@ script f5_tamsin_bunk
   text "Osk: Didn't ask doesn't cover you. Doesn't cover them. Doesn't cover me, either, if I just stand here hating you. ...Fine. Hand me your flask."
   text "Tamsin: How did you know I keep a flask?"
   text "Osk: You're Admiralty."
+  goto rest
+camp2:
+  if CAMP2 -> camp3
+  ifnot PELL_FREED -> rest
+  setflag CAMP2
+  text "They end up in a row on the lieutenant's bunk, the four of them, knees drawn up, like children hiding from a storm under the stairs."
+  text "Pell: Three days Vash had me copying the same page of Clockwright script. He kept saying I had the letters wrong."
+  text "Tamsin: You didn't. He can't read them, and it makes him angry that a boy can."
+  text "Pell: It was a lamp table. Five lights, five towers, the hour each one is wound. And a sixth line that nobody has filled in."
+  text "Tamsin: Then somebody means to fill it in. I'd wager the Admiral already has a name for it."
+  if KESTREL_LOG -> klog
+  text "Tamsin: You came out by the marker road. Did you pass a cutter on the way? Beached, west of the road, with her mast gone?"
+  text "Mira: We saw her. We didn't go aboard."
+  text "Tamsin: Good. ...No. I don't know if it's good. She was mine. Leave it there."
+  goto rest
+klog:
+  text "Mira: We went aboard the Kestrel."
+  text "Tamsin goes very still. Pell, who notices nothing and everything, opens his notebook at the back and holds it out."
+  text "Pell: Your crew. Wick Aldous, of Gallow. Jenna Marr, of Veil. Old Pim, who signs with a fish..."
+  text "Tamsin: You copied my log."
+  text "Pell: I copy everything. It's a condition."
+  text "She reads the list twice, her lips moving on the names. Then she gives the notebook back, carefully, as if it were the log itself."
+  text "Tamsin: The lamp on her is Bryce's doing. He trims it for me on his picket, so she's never dark. That's why he asked for the Shoals."
+  text "Tamsin: When this is done, I'm going to knock on six doors and tell six people I'm sorry. Keep that list, Pell. If I don't come back, somebody should knock for me."
+  text "Mira: You'll come back."
+  text "Tamsin: Inspectors always come back. It's the worst thing about us."
+  goto rest
+camp3:
+  if CAMP3 -> rest
+  ifnot SIG_SEEN -> rest
+  setflag CAMP3
+  text "Osk falls asleep sitting up, and then sideways, and then on Pell, who goes on writing underneath him. Mira and Tamsin keep the watch."
+  text "Mira: What was it like? Brindle. The night you came."
+  text "Tamsin: Your father made me tea. He knew what I was there for, I think, and he made me tea anyway, and showed me the wick the way you'd show someone a sleeping baby."
+  text "Tamsin: I fitted the guard while he watched. He asked my name. Nobody on the whole circuit asked my name. He said, the lamp will remember you, lieutenant. I thought it was a threat."
+  text "Mira: It wasn't. That's just how he talks about lamps."
+  text "Tamsin: I know that now. ...I'd like to hear him say it again. Even if it is a threat."
 rest:
   text "Tamsin's bunk. Nobody will search it."
   heal
@@ -597,8 +712,8 @@ script f5_vash
   if VASH_BEATEN -> done
   text "On the stair to the Admiral's quarters, a broad shape blocks the way, a lantern hanging from its belt."
   spawn 10 vash 31 11 left
-  spawn 11 soldier 32 10 left
-  spawn 12 soldier 32 13 left
+  spawn 11 marine 32 10 left
+  spawn 12 marine 32 13 left
   text "Vash: Lieutenant Hale. I wondered which way you'd break. I had a wager on it with myself, and I've lost."
   text "Tamsin: You'd have lost either way, Vash. You always bet on the Admiral."
   text "Vash: The Admiral sailed at dawn, girl. He left me the fort and the prisoners, and a very short list of things to do with them."
@@ -629,8 +744,8 @@ script f5_keep2_init
   if INTERVIEW_DONE -> done
   spawn 10 corvane 16 9 left
   spawn 11 hob 10 9 right
-  spawn 12 soldier 11 13 up
-  spawn 13 soldier 14 13 up
+  spawn 12 marine 11 13 up
+  spawn 13 marine 14 13 up
   spawn 14 vash 18 12 left
   spawn 15 tamsin 5 15 up
   music corvane

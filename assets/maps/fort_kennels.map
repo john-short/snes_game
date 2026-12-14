@@ -214,6 +214,9 @@ map:
   ..........ξοTTπ...........
 npcs:
   19 5 osk down still f5_osk unless OSK_FREED
+  5 5 hound down still f5_hound unless OSK_FREED
+  14 5 hound down face f5_hound unless OSK_FREED
+  10 9 hound right pace_h f5_hound unless OSK_FREED
 warps:
   11 15 fort_cells_1 30 8 down
   12 15 fort_cells_1 30 8 down

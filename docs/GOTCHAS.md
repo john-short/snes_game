@@ -124,6 +124,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - The searchlight (HDMA ch1, WH0/WH1) and the lamp pools / shafts (HDMA ch3, WH0-WH3) can't share a map: ch3 writes
   after ch1 and wins. `BeamRestore` turns ch3 off on a baked map.
 
+- A saved state restores VRAM: font or UI tiles added since the state was made (e.g. the haul bar, font.py $6E/$6F)
+  are blank when a test loads an old `build/chN_end.state`. Copy them in from build/gfx/font.chr after
+  `load_state`, or let the chain make a fresh state.
+
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
 - Song slots are 2 KB each (field `$C800`, battle `$D000`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples

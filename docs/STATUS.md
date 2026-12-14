@@ -292,7 +292,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   won with all four up. play_ch4 turns back to the shelter at 75% HP (was 65%): the road packs wiped the pair once
   the RNG shifted.
 
-## Chapter 5 review r2 fixes (milestones/ch5-r2 in project files, Dec 14; in progress)
+## Chapter 5 review r2 fixes (milestones/ch5-r2 in project files, Dec 14)
 
 - Level-up: the stat gains are a second banner message after "X reached level N!" (they were fixed text on row 2,
   under the VWF line, so they overlapped in every battle).
@@ -302,8 +302,20 @@ that reviewers should look at. It is a work in progress, not a final report.
   baked maps get a small dawn lift.
 - The Argus is drawn: a granite tower with a gallery, lantern house and the great lens, on the yard's north wall over
   the keep gate (`ts_fort.argus_tower`); the searchlight now sweeps from its lens (world 392,80).
+- The lever: three held-A hauls (new script op `haul GAIN KICK`: a 14-cell bar fills while A is held and sinks when
+  it isn't; every 32 held frames the engine jerks it back with a clank; the searchlight gutters more the further the
+  lever comes; the third haul is the whole party). Afterwards the yard reloads at dawn with the beam off.
+- Content: the Kestrel's cabin (side map `kestrel` through the beached cutter's hatch: a nest fight, the lamp Bryce
+  keeps lit, her log with the six crew and their ports, flag `KESTREL_LOG` for the crew quest); Tamsin's bunk has
+  three camp scenes (Osk; after Pell, the lamp table and the Kestrel, paid off if the log was read; after the
+  signal tower, Mira and Tamsin on Brindle); party talk on the causeway and below the chart room; three watch
+  hounds in the kennels (new field sprite, gone after the kennel fight); the marines wear the navy coat, black shako
+  and white crossbelts (new field sprite `marine`); Bryce's boots line follows `S5_PICKET`; Vash stands behind his
+  marines (formation `pos`).
 - Split: the Shoals map redraw is done by the Flats/cave art thread, the fort interiors' furnishing by the archive
   art thread.
+- Still open from r2: Hob's wound mid-fight (needs a battle-script hook), guard sight cones, a painted turret under
+  the Mode 7 lens and a Beam Sweep wedge, the casemate backdrop still starry after dawn.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white

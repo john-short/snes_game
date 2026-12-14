@@ -731,9 +731,9 @@ map:
   :::::::::俅俆俇俈俉俊俋俌俍俎俏俐俑俒俓俔俕俖俗俘俙俚俛俜保俞俟俠信俢:::::::::
   :::::::::::::::::::::俣俤俥俦俧俨:::::::::::::::::::::
 npcs:
-  24 16 soldier right pace_h f5_yard_marine
-  14 27 soldier down pace_v f5_yard_marine
-  41 28 soldier left pace_v f5_yard_marine
+  24 16 marine right pace_h f5_yard_marine
+  14 27 marine down pace_v f5_yard_marine
+  41 28 marine left pace_v f5_yard_marine
 warps:
   0 18 fort_cells_1 34 12 left
   0 19 fort_cells_1 34 12 left
@@ -761,6 +761,11 @@ triggers:
   3 18 f5_argus if HOB_FREED
   3 19 f5_argus if HOB_FREED
   3 20 f5_argus if HOB_FREED
+  5 10 f5_talk_tower unless TALK_TOWER
+  6 10 f5_talk_tower unless TALK_TOWER
+  7 10 f5_talk_tower unless TALK_TOWER
+  8 10 f5_talk_tower unless TALK_TOWER
+  9 10 f5_talk_tower unless TALK_TOWER
   2 18 f5_yard_first unless YARD_SEEN
   2 19 f5_yard_first unless YARD_SEEN
 init: f5_yard_init

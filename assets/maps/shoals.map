@@ -267,11 +267,12 @@ map:
   234\|lk\|lk\|ΓΓΓΓΞk\|lk\|lk\|lk\|lk\|lk\|lk\|lk\|l%\|%k\|l..
 npcs:
   44 32 lantern down still a_shrine
-  36 12 soldier left pace_h s5_patrol
+  36 12 marine left pace_h s5_patrol
 warps:
   29 0 fort_gate 16 28 up
   30 0 fort_gate 16 28 up
   31 0 fort_gate 16 28 up
+  11 19 kestrel 7 9 up
 triggers:
   49 45 s5_back
   50 45 s5_back
