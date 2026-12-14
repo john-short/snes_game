@@ -184,7 +184,7 @@ legend:
   γ archive_top_5_9
   δ archive_top_6_9
   ε archive_top_7_9
-  ζ papers
+  ζ marble_t2+papers
   η archive_top_9_9
   θ archive_top_10_9
   ι archive_top_13_9
@@ -192,7 +192,7 @@ legend:
   λ archive_top_15_9
   μ archive_top_16_9
   ν archive_top_17_9
-  ξ gearpile
+  ξ archive_top_18_9+gearpile
   ο archive_top_19_9
   π archive_top_20_9
   ρ archive_top_21_9
@@ -208,161 +208,164 @@ legend:
   丁 archive_top_10_10
   丂 archive_top_13_10
   七 archive_top_14_10
-  丄 archive_top_16_10
-  丅 archive_top_17_10
-  丆 archive_top_20_10
-  万 archive_top_21_10
-  丈 archive_top_22_10
-  三 archive_top_23_10
-  上 archive_top_0_11
-  下 archive_top_1_11
-  丌 archive_top_2_11
-  不 archive_top_3_11
-  与 archive_top_4_11
-  丏 archive_top_9_11
-  丐 archive_top_10_11
-  丑 archive_top_11_11
-  丒 archive_top_12_11
-  专 archive_top_13_11
-  且 archive_top_14_11
-  丕 archive_top_17_11
-  世 archive_top_19_11
-  丗 archive_top_20_11
-  丘 archive_top_21_11
-  丙 archive_top_22_11
-  业 archive_top_23_11
-  丛 archive_top_0_12
-  东 archive_top_1_12
-  丝 archive_top_2_12
-  丞 archive_top_4_12
-  丟 archive_top_5_12
-  丠 archive_top_6_12
-  両 archive_top_7_12
-  丢 archive_top_8_12
-  丣 archive_top_9_12
-  两 archive_top_14_12
-  严 archive_top_15_12
-  並 archive_top_17_12
-  丧 archive_top_18_12
-  丨 archive_top_19_12
-  丩 archive_top_21_12
-  个 archive_top_22_12
-  丫 archive_top_23_12
-  丬 archive_top_0_13
-  中 archive_top_1_13
-  丮 archive_top_2_13
-  丯 archive_top_5_13
-  丰 archive_top_6_13
-  丱 archive_top_7_13
-  串 archive_top_8_13
-  丳 archive_top_9_13
-  临 archive_top_11_13
-  丵 archive_top_12_13
-  丶 archive_top_14_13
-  丷 archive_top_15_13
-  丸 archive_top_16_13
-  丹 archive_top_17_13
-  为 archive_top_18_13
-  主 archive_top_21_13
-  丼 archive_top_22_13
-  丽 archive_top_23_13
-  举 archive_top_0_14
-  丿 archive_top_1_14
-  乀 archive_top_2_14
-  乁 archive_top_6_14
-  乂 archive_top_7_14
-  乃 archive_top_8_14
-  乄 archive_top_9_14
-  久 archive_top_10_14
-  乆 archive_top_11_14
-  乇 archive_top_12_14
-  么 archive_top_13_14
-  义 archive_top_14_14
-  乊 archive_top_15_14
-  之 archive_top_16_14
-  乌 archive_top_17_14
-  乍 archive_top_18_14
-  乎 archive_top_21_14
-  乏 archive_top_22_14
-  乐 archive_top_23_14
-  乑 archive_top_0_15
-  乒 archive_top_1_15
-  乓 archive_top_2_15
-  乔 archive_top_6_15
-  乕 archive_top_7_15
-  乖 archive_top_8_15
-  乗 archive_top_9_15
-  乘 archive_top_10_15
-  乙 archive_top_11_15
-  乚 archive_top_12_15
-  乛 archive_top_13_15
-  乜 ink
-  九 archive_top_15_15
-  乞 archive_top_21_15
-  也 archive_top_22_15
-  习 archive_top_23_15
-  乡 archive_top_0_16
-  乢 archive_top_1_16
-  乣 archive_top_2_16
-  乤 archive_top_3_16
-  乥 archive_top_7_16
-  书 archive_top_8_16
-  乧 archive_top_9_16
-  乨 archive_top_11_16
-  乩 archive_top_12_16
-  乪 archive_top_15_16
-  乫 archive_top_16_16
-  乬 archive_top_20_16
-  乭 archive_top_21_16
-  乮 archive_top_22_16
-  乯 archive_top_23_16
-  买 archive_top_1_17
-  乱 archive_top_2_17
-  乲 archive_top_3_17
-  乳 archive_top_4_17
-  乴 archive_top_7_17
-  乵 archive_top_8_17
-  乶 archive_top_9_17
-  乷 archive_top_16_17
-  乸 archive_top_19_17
-  乹 archive_top_20_17
-  乺 archive_top_21_17
-  乻 archive_top_22_17
-  乼 archive_top_2_18
-  乽 archive_top_3_18
-  乾 archive_top_4_18
-  乿 archive_top_5_18
-  亀 archive_top_6_18
-  亁 archive_top_7_18
-  亂 archive_top_8_18
-  亃 archive_top_9_18
-  亄 archive_top_10_18
-  亅 stairs_dn
-  了 archive_top_13_18
-  亇 archive_top_14_18
-  予 archive_top_15_18
-  争 archive_top_16_18
-  亊 archive_top_17_18
-  事 archive_top_18_18
-  二 archive_top_19_18
-  亍 archive_top_20_18
-  于 archive_top_21_18
-  亏 archive_top_4_19
-  亐 archive_top_5_19
-  云 archive_top_6_19
-  互 archive_top_7_19
-  亓 archive_top_8_19
-  五 archive_top_9_19
-  井 archive_top_10_19
-  亖 archive_top_11_19
-  亗 archive_top_12_19
-  亘 archive_top_13_19
-  亙 archive_top_14_19
-  亚 archive_top_15_19
-  些 archive_top_16_19
-  亜 archive_top_17_19
-  亝 archive_top_18_19
-  亞 archive_top_19_19
+  丄 archive_top_15_10+papers
+  丅 archive_top_16_10
+  丆 archive_top_17_10
+  万 archive_top_18_10
+  丈 archive_top_20_10
+  三 archive_top_21_10
+  上 archive_top_22_10
+  下 archive_top_23_10
+  丌 archive_top_0_11
+  不 archive_top_1_11
+  与 archive_top_2_11
+  丏 archive_top_3_11
+  丐 archive_top_4_11
+  丑 archive_top_9_11
+  丒 archive_top_10_11
+  专 archive_top_11_11
+  且 archive_top_12_11
+  丕 archive_top_13_11
+  世 archive_top_14_11
+  丗 archive_top_17_11
+  丘 archive_top_19_11
+  丙 archive_top_20_11
+  业 archive_top_21_11
+  丛 archive_top_22_11
+  东 archive_top_23_11
+  丝 archive_top_0_12
+  丞 archive_top_1_12
+  丟 archive_top_2_12
+  丠 archive_top_4_12
+  両 archive_top_5_12
+  丢 archive_top_6_12
+  丣 archive_top_7_12
+  两 archive_top_8_12
+  严 archive_top_9_12
+  並 archive_top_14_12
+  丧 archive_top_15_12
+  丨 archive_top_17_12
+  丩 archive_top_18_12
+  个 archive_top_19_12
+  丫 archive_top_21_12
+  丬 archive_top_22_12
+  中 archive_top_23_12
+  丮 archive_top_0_13
+  丯 archive_top_1_13
+  丰 archive_top_2_13
+  丱 archive_top_5_13
+  串 archive_top_6_13
+  丳 archive_top_7_13
+  临 archive_top_8_13
+  丵 archive_top_9_13
+  丶 archive_top_11_13
+  丷 archive_top_12_13
+  丸 archive_top_14_13
+  丹 archive_top_15_13
+  为 archive_top_16_13
+  主 archive_top_17_13
+  丼 archive_top_18_13
+  丽 archive_top_21_13
+  举 archive_top_22_13
+  丿 archive_top_23_13
+  乀 archive_top_0_14
+  乁 archive_top_1_14
+  乂 archive_top_2_14
+  乃 archive_top_6_14
+  乄 archive_top_7_14
+  久 archive_top_8_14
+  乆 archive_top_9_14
+  乇 archive_top_10_14
+  么 archive_top_11_14
+  义 archive_top_12_14
+  乊 archive_top_13_14
+  之 archive_top_14_14
+  乌 archive_top_15_14
+  乍 archive_top_16_14
+  乎 archive_top_17_14
+  乏 archive_top_18_14
+  乐 archive_top_21_14
+  乑 archive_top_22_14
+  乒 archive_top_23_14
+  乓 archive_top_0_15
+  乔 archive_top_1_15
+  乕 archive_top_2_15
+  乖 archive_top_6_15
+  乗 archive_top_7_15
+  乘 archive_top_8_15
+  乙 archive_top_9_15
+  乚 archive_top_10_15
+  乛 archive_top_11_15
+  乜 archive_top_12_15
+  九 archive_top_13_15
+  乞 marble_t1+ink
+  也 archive_top_15_15
+  习 archive_top_21_15
+  乡 archive_top_22_15
+  乢 archive_top_23_15
+  乣 archive_top_0_16
+  乤 archive_top_1_16
+  乥 archive_top_2_16
+  书 archive_top_3_16
+  乧 archive_top_7_16
+  乨 archive_top_8_16
+  乩 archive_top_9_16
+  乪 archive_top_11_16
+  乫 archive_top_12_16
+  乬 archive_top_15_16
+  乭 archive_top_16_16
+  乮 archive_top_20_16
+  乯 archive_top_21_16
+  买 archive_top_22_16
+  乱 archive_top_23_16
+  乲 archive_top_1_17
+  乳 archive_top_2_17
+  乴 archive_top_3_17
+  乵 archive_top_4_17
+  乶 archive_top_6_17+gearpile
+  乷 archive_top_7_17
+  乸 archive_top_8_17
+  乹 archive_top_9_17
+  乺 archive_top_16_17
+  乻 archive_top_19_17
+  乼 archive_top_20_17
+  乽 archive_top_21_17
+  乾 archive_top_22_17
+  乿 archive_top_2_18
+  亀 archive_top_3_18
+  亁 archive_top_4_18
+  亂 archive_top_5_18
+  亃 archive_top_6_18
+  亄 archive_top_7_18
+  亅 archive_top_8_18
+  了 archive_top_9_18
+  亇 archive_top_10_18
+  予 stairs_dn
+  争 archive_top_13_18
+  亊 archive_top_14_18
+  事 archive_top_15_18
+  二 archive_top_16_18
+  亍 archive_top_17_18
+  于 archive_top_18_18
+  亏 archive_top_19_18
+  亐 archive_top_20_18
+  云 archive_top_21_18
+  互 archive_top_4_19
+  亓 archive_top_5_19
+  五 archive_top_6_19
+  井 archive_top_7_19
+  亖 archive_top_8_19
+  亗 archive_top_9_19
+  亘 archive_top_10_19
+  亙 archive_top_11_19
+  亚 archive_top_12_19
+  些 archive_top_13_19
+  亜 archive_top_14_19
+  亝 archive_top_15_19
+  亞 archive_top_16_19
+  亟 archive_top_17_19
+  亠 archive_top_18_19
+  亡 archive_top_19_19
 map:
   ....,:;!=+*%&@$?/\|-....
   ..._~^<>()[]{}0123456...
@@ -374,16 +377,16 @@ map:
   ÌÍÎÏ¼ÐÑÒÓÔÕÖ×ØÙÚÛÜÝÈÈΑΒΓ
   ΔΕΖ¼ΗΘΙUUΚΛΜΝΞXΟXΠΡΣÈΤΥΦ
   ΧΨΩαβγδεζηθ«²ικλμνξοπρςσ
-  τυφχ«««ψω一丁«²丂七ζ丄丅²²丆万丈三
-  上下丌不与««««丏丐丑丒专且²²丕²世丗丘丙业
-  丛东丝«丞丟丠両丢丣ÏÏÈ¼两严«並丧丨²丩个丫
-  丬中丮««丯丰丱串丳¼临丵Ï丶丷丸丹为«²主丼丽
-  举丿乀«««乁乂乃乄久乆乇么义乊之乌乍«²乎乏乐
-  乑乒乓«««乔乕乖乗乘乙乚乛乜九««««²乞也习
-  乡乢乣乤«««乥书乧«乨乩««乪乫«««乬乭乮乯
-  .买乱乲乳«ξ乴乵乶««²«««乷««乸乹乺乻.
-  ..乼乽乾乿亀亁亂亃亄亅²了亇予争亊事二亍于..
-  ....亏亐云互亓五井亖亗亘亙亚些亜亝亞....
+  τυφχ«««ψω一丁«²丂七丄丅丆万²丈三上下
+  丌不与丏丐««««丑丒专且丕世²²丗²丘丙业丛东
+  丝丞丟«丠両丢丣两严ÏÏÈ¼並丧«丨丩个²丫丬中
+  丮丯丰««丱串丳临丵¼丶丷Ï丸丹为主丼«²丽举丿
+  乀乁乂«««乃乄久乆乇么义乊之乌乍乎乏«²乐乑乒
+  乓乔乕«««乖乗乘乙乚乛乜九乞也««««²习乡乢
+  乣乤乥书«««乧乨乩«乪乫««乬乭«««乮乯买乱
+  .乲乳乴乵«乶乷乸乹««²«««乺««乻乼乽乾.
+  ..乿亀亁亂亃亄亅了亇予²争亊事二亍于亏亐云..
+  ....互亓五井亖亗亘亙亚些亜亝亞亟亠亡....
 npcs:
   4 15 lantern down still a_shrine
 warps:

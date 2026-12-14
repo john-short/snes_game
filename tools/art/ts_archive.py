@@ -685,6 +685,8 @@ def paint_room(spec):
     # after the mirror: what makes each room its own (art r5 R3)
     for case in sorted(spec.get('post_cases', ()), key=order):
         draw_case(col, walk, special, cls == 1, xs, ys, bay, cstrip, case)
+    for (fx, fy, kind) in FURNITURE.get(spec.get('name', ''), ()):
+        furniture_shadow(col, special, F, fx, fy, kind)
     for (x0, y0, cv, *blk) in spec.get('post', ()):
         put_decal(col, walk, special, x0, y0, cv, bool(blk and blk[0]))
     return dict(col=col, walk=walk, cls=cls, plain=(cls == 1) & ~special)
@@ -1284,6 +1286,8 @@ def rooms():
         post=[(C(4) + 6, C(1) - 6, ladder(42)), (C(12) + 8, C(8) + 6, crate(), True),
               (C(5), C(10) + 4, _spill_books(5))],
     )
+    for k, v in R.items():
+        v['name'] = k
     return R
 
 
@@ -1347,6 +1351,21 @@ def build_archive(name, outdir=None):
             ts.add(nm, cv, attr=attr)
         layout[rn]['tiles'] = len(ts.chr) // 32 - n0
     _furniture(ts, tz, pq, name)
+    for rn in ROOM_SETS[name]:                   # furniture on the exact floor under it (combo metatiles)
+        rows, names = layout[rn]['rows'], layout[rn]['names']
+        placed = []
+        for (fx, fy, kind) in FURNITURE.get(rn, ()):
+            ch = rows[fy][fx]
+            cell = f'{rn}_{fx}_{fy}' if ch == 'p' else names.get(ch)
+            if cell is None or cell.endswith('~h') or kind not in ts.metatiles:
+                placed.append((fx, fy, kind))     # mass or a mirrored plain cell: an ordinary overlay
+                continue
+            lo, _, cat = ts.metatiles[cell]
+            _, up, pat = ts.metatiles[kind]
+            combo = f'{cell}+{kind}'
+            ts.metatiles[combo] = [list(lo), list(up), pat | (cat & SOLID)]
+            placed.append((fx, fy, combo))
+        layout[rn]['furniture'] = placed
     ts.layout = layout
     if outdir:
         ts.build(outdir)
@@ -1354,18 +1373,72 @@ def build_archive(name, outdir=None):
         old = json.load(open(path)) if os.path.exists(path) else {}
         old.update({k: v['rows'] for k, v in layout.items()})
         old.update({k + ':names': v['names'] for k, v in layout.items()})
+        old.update({k + ':furniture': v['furniture'] for k, v in layout.items()})
         json.dump(old, open(path, 'w'), indent=0)
     return ts
 
 
-PROPS_ALL = {'bookpile', 'bookpile_p', 'papers', 'ink', 'desk', 'rtable', 'rtable_p', 'chair', 'cart', 'globe',
+# Free-standing furniture per room (x, y, prop), laid by ch4.shell from archive_rooms.json. Each sits on its
+# own painted cell (a combo metatile '<cell>+<prop>': the overlay over the exact floor under it, art r9 bug:
+# mapc's overlays take the neighbours' ground, which no longer matched once the rings moved) and casts a
+# shadow painted into the floor below and to the right (paint_room). Lamps, grilles and cabinets that the
+# scripts copytile stay in ch4.py.
+FURNITURE = {
+    'archive_2': [(17, 9, 'rtable_o'), (20, 10, 'rtable'), (23, 9, 'rtable_e'), (18, 13, 'rtable_p'),
+                  (21, 14, 'rtable_o'), (19, 17, 'rtable'), (22, 18, 'rtable_e'), (8, 14, 'rtable_p'),
+                  (11, 13, 'rtable'), (17, 10, 'chair'), (24, 10, 'chair'), (21, 15, 'chair'), (20, 17, 'chair'),
+                  (8, 15, 'chair'), (12, 14, 'chair'), (14, 4, 'desk'), (6, 4, 'bookpile_p'), (24, 5, 'cart'),
+                  (3, 18, 'globe'), (25, 18, 'bookpile_p'), (9, 21, 'cart')],
+    'archive_3': [(11, 24, 'papers'), (19, 4, 'ink'), (24, 24, 'gearpile'), (7, 4, 'bookpile'), (27, 11, 'cart'),
+                  (11, 14, 'globe'), (18, 15, 'bookpile'), (10, 9, 'rtable'), (20, 8, 'rtable_o'),
+                  (10, 10, 'chair'), (22, 9, 'chair'), (4, 21, 'cart'), (25, 20, 'bookpile')],
+    'archive_top': [(6, 17, 'gearpile'), (18, 9, 'gearpile'), (8, 9, 'papers'), (15, 10, 'papers'), (14, 15, 'ink')],
+    'archive_pulp': [(10, 6, 'desk'), (4, 4, 'bookpile'), (5, 4, 'bookpile'), (16, 4, 'cart'), (8, 4, 'gearpile'),
+                     (3, 6, 'bookpile'), (12, 12, 'papers'), (6, 12, 'cart'), (15, 12, 'bookpile'), (17, 7, 'ink'),
+                     (13, 4, 'gearpile')],
+    'archive_lost': [(10, 5, 'desk'), (9, 5, 'bookpile_p'), (5, 4, 'cart'), (15, 4, 'globe'), (9, 10, 'papers'),
+                     (12, 5, 'chair')],
+}
+# the shadow each kind casts: ('band', x0, x1, y0, y1) in cell pixels (may spill into the next cells) or
+# ('ell', cx, cy, rx, ry)
+SHADOWS = {
+    'desk': ('band', 1, 20, 12, 19), 'rtable': ('band', 1, 20, 11, 18), 'chair': ('band', 3, 16, 11, 18),
+    'cart': ('band', 2, 18, 11, 18), 'globe': ('ell', 9.5, 15, 6.5, 3), 'bookpile': ('ell', 9.5, 14, 7.5, 3),
+    'gearpile': ('ell', 9, 14, 7.5, 3),
+}
+
+
+def furniture_shadow(col, special, F, x, y, kind):
+    k = kind.split('_')[0]
+    sh = SHADOWS.get(k)
+    if not sh:
+        return
+    Hh, W = col.shape
+    yy, xx = np.mgrid[0:Hh, 0:W]
+    x0, y0 = x * 16, y * 16
+    if sh[0] == 'band':                                   # rounded-end band, 2 px darker core
+        _, a, b, c, d = sh
+        cy, ry = y0 + (c + d) / 2, (d - c) / 2
+        cx, rx = x0 + (a + b) / 2, (b - a) / 2
+        e = ((xx + 0.5 - cx) / rx) ** 6 + ((yy + 0.5 - cy) / ry) ** 2
+    else:
+        _, a, c, rx, ry = sh
+        e = ((xx + 0.5 - x0 - a) / rx) ** 2 + ((yy + 0.5 - y0 - c) / ry) ** 2
+    m = F & (e <= 1)                                     # two shade steps, three in the core: it must read at 1x
+    col[m] = DARK[DARK[col[m]]]
+    core = F & (e <= 0.4)
+    col[core] = DARK[col[core]]
+    special |= m
+
+
+PROPS_ALL = {'bookpile', 'bookpile_p', 'papers', 'ink', 'desk', 'rtable', 'rtable_p', 'rtable_e', 'rtable_o', 'chair', 'cart', 'globe',
              'rlamp', 'rlamp_out', 'gearpile', 'candles', 'grille'}
 # the props each room's map uses (tools/maps/ch4.py), plus a spare or two: tiles are tight in the Stacks
 PROPS_FOR = {
     'archive': {'rlamp', 'rtable', 'rtable_p', 'chair'},
-    'archive_read': {'rtable', 'rtable_p', 'chair', 'rlamp', 'rlamp_out', 'desk', 'grille', 'bookpile_p', 'cart',
+    'archive_read': {'rtable', 'rtable_p', 'rtable_e', 'rtable_o', 'chair', 'rlamp', 'rlamp_out', 'desk', 'grille', 'bookpile_p', 'cart',
                      'globe', 'papers'},
-    'archive_hi': {'rlamp', 'papers', 'ink', 'gearpile', 'bookpile', 'cart', 'globe', 'rtable', 'rtable_p',
+    'archive_hi': {'rlamp', 'papers', 'ink', 'gearpile', 'bookpile', 'cart', 'globe', 'rtable', 'rtable_o',
                    'chair'},
     'archive_top': {'gearpile', 'papers', 'ink', 'bookpile', 'candles'},
     'archive_pulp': {'bookpile', 'cart', 'gearpile', 'papers', 'ink', 'desk', 'rlamp'},
@@ -1378,7 +1451,7 @@ def _furniture(ts, tz, pq, name=''):
     upstairs = name in ('archive_hi', 'archive_top')
     V.add_props(ts, tz, tz, pq, only=PROPS_FOR.get(name, PROPS_ALL))
     if upstairs:
-        V.add_archive_pictures(ts)             # orrery (Gallery), ledger (Index)
+        V.add_archive_pictures(ts, ('orrery',) if name == 'archive_hi' else ('ledger',))   # Gallery / Index
     mass = mass_tex()
     # stairs on the floor
     def stair(down):
@@ -1401,11 +1474,11 @@ def _furniture(ts, tz, pq, name=''):
     ts.add('stairs_up', stair(False), attr=DOOR)
     if not upstairs:
         return
-    for nm, fc in (('cards', V.cards_face(24)),):
+    for nm, fc in (('cards', V.cards_face(24)),) if name == 'archive_top' else ():
         ts.add(nm + '2', fc.sub(0, 0, 16, 16), attr=SOLID)
         ts.add(nm, tz, upper=fc.sub(0, 16, 16, 16), attr=SOLID, upper_pri=False, base='marble')
     # two-cell catalogue cabinets drawn whole (art r6: not one cabinet stamped twice)
-    for v, (seed, opened) in (('a', (3, False)), ('b', (8, True))):
+    for v, (seed, opened) in (('a', (3, False)), ('b', (8, True))) if name == 'archive_hi' else ():
         fc = cabinet(seed, opened)
         for half, x0 in (('l', 0), ('r', 16)):
             ts.add(f'cab{v}{half}2', fc.sub(x0, 0, 16, 16), attr=SOLID)
