@@ -1516,6 +1516,10 @@ ChoiceYesNo:
  lda #6
  sta t3
  jsl Bg3ClearRect
+ lda vwf_lo              ; keep this canvas's pending upload range
+ sta t6
+ lda vwf_hi
+ sta t7
  ldx #vwf_base - vwf_x
 -
  pla
@@ -1523,6 +1527,10 @@ ChoiceYesNo:
  dex
  dex
  bpl -
+ lda t6
+ sta vwf_lo
+ lda t7
+ sta vwf_hi
  lda choice_val
  plp
  cmp #0
