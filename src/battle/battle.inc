@@ -299,6 +299,8 @@ em_cnt:      .res 2
 em_s0:       .res 2
 em_s1:       .res 2
 em_s2:       .res 2
+em_sig:      .res 2      ; hash of last frame's bands and offsets (skip the rebuild when equal)
+em_ok:       .res 2      ; nonzero once a table was built this battle
 bt_upl_busy: .res 2      ; BtDrawMember: a party frame was queued this video frame
 bt_ram_end:
 .endv

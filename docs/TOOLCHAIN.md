@@ -33,7 +33,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 - `art/tileset.py`: the tileset builder (metatiles, pictures, auto-tile terrains with 45-degree and variant pieces, animations, colour cycles, `unify` for mixed-palette edge tiles), written to `ts_<name>.chr/.pal/.json`.
 - `art/stamps.py`: pixel-level terrain stamps (ponds, cliffed islets, soft patches); see PIPELINES.md "Organic shapes".
   The tilesets themselves are `ts_village.py`, `ts_interior.py` and `ts_cave.py` (variants `cave`, `cave_tide`, `cave_deep`), registered in `build_tilesets.py`.
-- `art/chars.py` + `sprites.py`: 16x24 field sprites from semantic pixel letters and parametric body specs, 14 palettes.
+- `art/fieldcast.py` + `sprites.py`: 16x24 field sprites from semantic pixel letters, parametric body specs and a lighting pass (field cast r1); `art/chars.py` is the old kit (old battle party, ts_port).
 - `art/battle_party.py`: 48x48 battle frames (11 poses, ~40 px heroes): pose table, battle palettes tinted per backdrop, menu busts; the art comes from `art/battle_rig.py`.
 - `art/rig/`: the rig tool (skeleton + IK, 8x cel render, reducers, cleanup, hand-edit files, `edit.py`, 3D head armatures); PIPELINES.md "Rig tool".
 - `art/sculpt.py` + `enemy_art.py` + `enemy_gfx.py`: enemy pictures from lit volumetric primitives (archetype:variant).

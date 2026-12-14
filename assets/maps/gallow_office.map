@@ -43,7 +43,7 @@ map:
   .,////<////;.
   .>(((()(((([.
 npcs:
-  8 5 officer down still go_durrow
+  8 5 durrow down still go_durrow
 warps:
   6 11 gallow 20 6 down
 init: go_init

@@ -47,3 +47,8 @@ docs/         this knowledge base
 2. Look at `build/maps_png/*.png`, `build/battle_party_preview.png` and `build/title_preview.png` to see the content.
 3. Run `python3 tools/emu/play_ch1.py` .. `play_ch4.py`, then look at `build/play_ch1.png` .. `build/play_ch4.png`.
 4. Read GOTCHAS.md before writing assembly.
+
+## Before you push
+Many threads merge into `dev`. Before every push, run `tools/check.sh` (full build + pytest; exit 0 = OK).
+After merging someone else's branch, run it again before pushing: two branches that each build can overflow
+a bank together (backdrops `BANKS`, `TS_BANKS`, enemy gfx, script spill; the bank map is ARCHITECTURE.md).
