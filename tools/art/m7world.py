@@ -204,7 +204,7 @@ PAL_BASE = {
     WATER: (52, 104, 128), LAND: (112, 120, 72), ROCK: (96, 86, 78), LANE: (232, 218, 178),
     LAVA: (44, 34, 34), ICE: (206, 220, 232), DEEP: (24, 56, 92),
 }
-HAZE = (176, 184, 196)
+HAZE = (132, 150, 178)          # the sky's last line = deep sea under full fog (r2: was a near-white band)
 
 
 def paint(e, moist, cls, rim):
@@ -498,7 +498,7 @@ def _base_char(k, tone, var):
                     c[y, x] = TREE_C[1] if d1 > 1 else TREE_C[0]
                     continue
             c[y, x] = r[max(0, min(3, l))]
-            if k in (WATER, DEEP) and (x * 5 + y * 11 + var * 3) % 29 == 0:
+            if k == WATER and (x * 5 + y * 11 + var * 3) % 29 == 0:     # no glints on the deep: they alias to grain far off
                 c[y, x] = GLINT_C
             if k == SALT and var % 2 and (x == (y * 2 + 3) % 8):
                 c[y, x] = RAMPS[SALT][0]
@@ -556,7 +556,7 @@ def kit_cells(e, cls, rim):
     vy = np.clip(np.arange(C + 1) * 8, 0, N - 1)
     vc = cls[vy][:, vy].astype(np.int32)                    # (C+1, C+1) vertex classes
     rimv = rim[vy][:, vy]
-    vc[rimv < 26] = HAZE_K
+    vc[rimv < 26] = DEEP          # the rim is open sea: Mode 7 repeats it past the edge (no void, r2)
     pri = np.zeros(12, np.int32)
     for i, k in enumerate(KIT_PRI):
         pri[k] = i
@@ -917,9 +917,13 @@ def fog_table():
     for l in range(SKY_LINES, 224):
         d = line_scale(l) * FOCAL
         t = max(0.0, min(1.0, (d - 420) / 1300))
-        rg = int(round(t * 5)); b = int(round(t * 6))      # capped: on the haze colour it would go white
+        rg = int(round(t * 12)); b = int(round(t * 11))    # deep sea + full fog ~ the sky's last line
         rows.append(bytes([0x60 | rg, 0x80 | b]))
-    out.append(SKY_LINES); out += bytes([0x60, 0x80])
+    # the plane starts at HORIZON, above SKY_LINES (M7SEL turns on there): those lines are the farthest
+    # sea and take the full haze too (they showed as a dark raw-sea band, r2)
+    full = rows[0]
+    out.append(HORIZON); out += bytes([0x60, 0x80])
+    out.append(0x80 | (SKY_LINES - HORIZON)); out += full * (SKY_LINES - HORIZON)
     for chunk in (rows[:127], rows[127:]):
         out.append(0x80 | len(chunk)); out += b''.join(chunk)
     out.append(0)

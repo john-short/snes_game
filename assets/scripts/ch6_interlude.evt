@@ -34,9 +34,9 @@ script a6_race_lost
   clrflag IA_SLOW
   fadein
   text "The tide gets there first. Ahead of the Gristle the Sump closes, a sheet of black water from the Skerries to the abbey rock, and there is no way round it on runners."
-  text "Osk: Back! Bring her about! We'll find another line!"
+  text "Osk[surprised]: Back! Bring her about! We'll find another line!"
   text "The wind and the water shove the Gristle all the way back north, and she grounds on Gale Rock's shingle with her sail in rags."
-  text "Osk: ...It's still coming. We've lost the short way, not the race. The court's higher than the Sump. Again, keeper. Faster, and don't stop for anything."
+  text "Osk[angry]: ...It's still coming. We've lost the short way, not the race. The court's higher than the Sump. Again, keeper. Faster, and don't stop for anything."
   text "(Board the Gristle and race the tide again.)"
 out:
   ret
@@ -59,15 +59,15 @@ script a6_tide_call
   text "Mira has slept since Gale Rock and still feels the lamp in her: slow hands on the rope, each step down to the shore an effort."
   text "Osk stops with one foot on the Gristle's runner and doesn't move. He's looking at the sand under the hull."
   text "It's dark. Wet. As they watch, a thread of water comes along a rut in the mud, bright as wire, and fills the print of Mira's boot."
-  text "Osk: That's not rain."
+  text "Osk[surprised]: That's not rain."
   text "Pell: Two towers lit. Two basins. Hob said the tide would come back a step for every tower..."
-  text "Osk: A step. That's what a keeper calls it. A Varrin calls it a tide, and a tide comes in fast over flat ground. Faster than you can walk."
+  text "Osk[angry]: A step. That's what a keeper calls it. A Varrin calls it a tide, and a tide comes in fast over flat ground. Faster than you can walk."
   text "Osk crouches and puts his palm flat on the mud, the way his grandmother taught him. The water runs against his fingers. Downhill. West."
   text "Osk: It's running for the Sump. From the Skerries and from the Banks both. Where it meets..."
   text "Mira: The abbey rock."
   text "Tamsin: The Tidewives. Their camp is in the court under the abbey. Below the doors."
-  text "Mira: They don't know. They think the sea's asleep. They'll be round their fire."
-  text "Osk: Then we race it. Get aboard, keeper. Don't let her stop for anything."
+  text "Mira[sad]: They don't know. They think the sea's asleep. They'll be round their fire."
+  text "Osk[angry]: Then we race it. Get aboard, keeper. Don't let her stop for anything."
   setflag IA_RACE
   sfx puzzle
   text "Sail to the abbey before the tide reaches it. The water is filling the Sump behind you."
@@ -93,12 +93,12 @@ late:
   text "In the court, the sisters are on their feet. One of the tents has gone over. Somebody is shouting for a child."
 meet:
   text "Sister Wren: Mira! What is it? The sand's gone dark all down the slope. The sisters say it's the dew."
-  text "Mira: It's the sea, Wren. Two of the lights are burning. It's coming back, and this is the low ground. Get everyone up. Up the rock, into the abbey. Now."
+  text "Mira[angry]: It's the sea, Wren. Two of the lights are burning. It's coming back, and this is the low ground. Get everyone up. Up the rock, into the abbey. Now."
   text "Mother Sallow does not get up. She sits by the fire with her stick across her knees and looks at the gate, where the light has gone strange."
   text "Mother Sallow: The sea comes back to its own house. I told them it would. I told them it was only resting."
   text "Sister Wren: Mother, it isn't resting. It's coming in. The children are in the tents."
   text "Mother Sallow: Then take the children up. I'll sit with the fire. I've waited a long time to hear it."
-  text "Osk: With respect, Mother, I'm not leaving you here, and I can carry you, and I will."
+  text "Osk[angry]: With respect, Mother, I'm not leaving you here, and I can carry you, and I will."
   text "Sallow looks at him, and at the gate, and at the water coming through it. Then she gets up on her own, slowly, with her stick."
   text "Mother Sallow: Varrin. You always did think you could carry the sea about on your backs."
   text "Novice Ama: I'll walk with you, Mira. I know the way through the cloister. I'll go where you go."
@@ -127,14 +127,14 @@ script a6_wren
 # the cloister arch (a6_arch) won't let Mira through until all three have gone.
 script a6_sister
   text "Tidewife: I came out here because the sea went. I never thought I'd have to run from it coming back."
-  text "Mira: Then run. Up the rock, the cloister gate, now. Leave the pots."
+  text "Mira[angry]: Then run. Up the rock, the cloister gate, now. Leave the pots."
   setflag IA_R1
   hide self
   end
 
 script a6_sister2
   text "Tidewife: My nets! Two seasons' mending in those nets..."
-  text "Mira: The sea's bringing you new ones. Go!"
+  text "Mira[angry]: The sea's bringing you new ones. Go!"
   text "Tidewife: ...The cloister gate's in the east corner, under the arch. Up the steps, and the church is at the top. I'm going, I'm going."
   setflag IA_R2
   hide self
@@ -143,7 +143,7 @@ script a6_sister2
 script a6_sister3
   text "An old Tidewife is sitting in her tent with her shoes in her lap, as if she has all the time in the world."
   text "Tidewife: I was born on a boat, child. I'll not run from a little water."
-  text "Mira: It's not a little. It's all of it, coming back at once. Please."
+  text "Mira[sad]: It's not a little. It's all of it, coming back at once. Please."
   text "Tidewife: ...All of it. Well. Then I'd best see it from somewhere high."
   setflag IA_R3
   hide self
@@ -157,13 +157,13 @@ script a6_arch
 ok:
   end
 wait:
-  text "Mira: Not yet. There are sisters still down in the camp. Nobody gets left in the court."
+  text "Mira[angry]: Not yet. There are sisters still down in the camp. Nobody gets left in the court."
   move player down
   end
 
 script a6_ama_walk
   text "Novice Ama: My feet are wet. My feet haven't been wet since I was nine."
-  text "Osk: Mine have been wet since the day I was born. You get used to it."
+  text "Osk[happy]: Mine have been wet since the day I was born. You get used to it."
   end
 
 # The caches: a sister's bundle, left where it fell. Lost if the water reaches it first.
@@ -232,9 +232,9 @@ out:
 script a6_child
   text "Behind a fallen urn in the east walk, a small girl in a Tidewife's shawl is sitting with her knees up and her eyes shut."
   text "Bel: If I can't see it, it can't see me."
-  text "Mira: That works for crabs. It doesn't work for the sea. Come on. Ama's waiting, and I've got a lantern."
+  text "Mira[happy]: That works for crabs. It doesn't work for the sea. Come on. Ama's waiting, and I've got a lantern."
   text "Bel: ...A real one?"
-  text "Mira: A real one."
+  text "Mira[happy]: A real one."
   setflag IA_CHILD
   hide self
   end
@@ -255,7 +255,7 @@ script a6_nave_init
   if IA_NAVE -> out
   setflag IA_NAVE
   text "The nave. Somewhere below them the crypt fills with a long hollow sound, like a breath being taken, and the water comes up the south steps behind them."
-  text "Mira: The chancel! Up the steps at the top, everyone. It's the highest floor on the rock."
+  text "Mira[surprised]: The chancel! Up the steps at the top, everyone. It's the highest floor on the rock."
 out:
   ret
 
@@ -289,11 +289,11 @@ script a6_safe
   text "Sister Wren: Mother, no..."
   text "Mother Sallow: Don't follow me, keeper. You've done enough. You've done far, far too much."
   text "She goes down the steps on her stick, to the west door, where the sisters keep the reed boats, and nobody stops her. Nobody quite knows how."
-  text "Mira: ...Wren. What sleeps in the Sump?"
+  text "Mira[sad]: ...Wren. What sleeps in the Sump?"
   text "Sister Wren: Come to the Mire, and I'll show you. I'll go ahead with the boats. I'm not letting her do this alone. And I'm not letting her be right."
-  text "Osk: The Gristle. Listen."
+  text "Osk[surprised]: The Gristle. Listen."
   text "From the west door, a long hollow knock, wood on stone. Then another. The Gristle has come off the slope on the new water and is bumping against the abbey steps, afloat, just, like a sledge in a puddle."
-  text "Osk: She floats. Barely. She'll never sail on it. Not without help."
+  text "Osk[sad]: She floats. Barely. She'll never sail on it. Not without help."
   text "Sister Wren: Our reed boats float on a hand's depth. When you come to the Mire... ask me about that."
   clrflag IA_LEAD
   follow
