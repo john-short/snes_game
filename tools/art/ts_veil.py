@@ -864,6 +864,18 @@ def add_props(ts, pave, marble, parq, only=None):
         cv.hline(5, 7, 2, PAPER[0]); cv.hline(8, 8, 2, PAPER[0])
     prop('rtable_o', table_open, base='marble', prefer=4)
 
+    def table_toppled(cv):                           # a stack of books slid over the edge
+        cv.rect(0, 5, 16, 7, WOOD[3]); cv.hline(0, 5, 16, WOOD[4]); cv.vline(1, 12, 3, WOOD[1]); cv.vline(14, 12, 3, WOOD[1])
+        for k, (x, y, pair) in enumerate(((2, 6, BRED), (6, 5, BBLUE), (10, 7, BGREEN), (12, 10, BRED))):
+            cv.rect(x, y, 4, 2, pair[0]); cv.hline(x, y, 4, pair[1])
+        cv.rect(11, 13, 4, 2, BBLUE[0]); cv.set(14, 13, PAPER[1])                # one on the floor
+    prop('rtable_t', table_toppled, base='marble', prefer=4)
+
+    def chair_down(cv):                              # a chair knocked onto its back
+        cv.rect(2, 8, 11, 4, WOOD[2]); cv.hline(2, 8, 11, WOOD[4]); cv.rect(10, 5, 4, 7, WOOD[3])
+        cv.hline(3, 12, 2, WOOD[1]); cv.hline(9, 12, 2, WOOD[1]); cv.rect(11, 6, 2, 4, BRED[0])
+    prop('chair_t', chair_down, base='marble', prefer=4)
+
     def chair(cv):
         cv.rect(4, 3, 8, 5, WOOD[2]); cv.hline(4, 3, 8, WOOD[4]); cv.rect(4, 8, 8, 3, WOOD[3])
         cv.vline(4, 11, 3, WOOD[1]); cv.vline(11, 11, 3, WOOD[1]); cv.rect(5, 9, 6, 1, BRED[0])

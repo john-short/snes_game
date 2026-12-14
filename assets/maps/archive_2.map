@@ -170,10 +170,10 @@ legend:
   Ν archive_2_2_10
   Ξ archive_2_17_10+chair
   Ο archive_2_18_10
-  Π archive_2_20_10+rtable
+  Π archive_2_20_10+rtable_t
   Ρ archive_2_21_10
   Σ archive_2_23_10
-  Τ archive_2_24_10+chair
+  Τ archive_2_24_10+chair_t
   Υ archive_2_27_10
   Φ archive_2_28_10
   Χ archive_2_29_10
@@ -238,7 +238,7 @@ legend:
   丟 archive_2_5_14
   丠 archive_2_6_14
   両 archive_2_7_14
-  丢 archive_2_8_14+rtable_p
+  丢 archive_2_8_14+rtable_o
   丣 archive_2_9_14
   两 archive_2_10_14
   严 archive_2_11_14
@@ -298,7 +298,7 @@ legend:
   乛 archive_2_9_17
   乜 archive_2_10_17
   九 archive_2_11_17
-  乞 archive_2_19_17+rtable
+  乞 archive_2_19_17+rtable_e
   也 archive_2_20_17+chair
   习 archive_2_22_17
   乡 archive_2_23_17
@@ -316,7 +316,7 @@ legend:
   乭 archive_2_19_18
   乮 archive_2_20_18
   乯 archive_2_21_18
-  买 archive_2_22_18+rtable_e
+  买 archive_2_22_18+rtable_t
   乱 archive_2_23_18
   乲 archive_2_25_18+bookpile_p
   乳 archive_2_26_18

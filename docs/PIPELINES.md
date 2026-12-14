@@ -146,7 +146,7 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    'p' painted, letters = plain floor via `<room>:names`) and `ch4.shell(m, room)` lays it. Props, stairs, doors and
    signs go on top as usual. Since art r5 a room costs 260-960 tiles, so each room has its own tileset (`ROOM_SETS`);
    watch the map's 512-metatile limit too (the Stacks sits at it). Free-standing furniture goes in `FURNITURE` (room -> (x, y, prop)): it is laid as `<cell>+<prop>` combo
-   metatiles with a shadow painted into the floor (`SHADOWS`); ch4.shell places it.
+   metatiles with a shadow painted into the floor (`SHADOWS`; all shadows of a room are unioned into one mask first, so overlaps do not stack); ch4.shell places it.
    `PROPS_FOR` lists the props each room's tileset carries (add a prop there before using it in ch4.py);
    `_furniture` adds the big fixtures (orrery,
    ledger, catalogue cabinets, arch) only to the upstairs tilesets that use them. Preview: `python3 tools/art/ts_archive.py`
