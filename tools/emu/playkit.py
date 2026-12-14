@@ -345,7 +345,29 @@ class Play:
             x, y = d.r16('w_x') / 64, d.r16('w_y') / 64
             while k < len(path) - 1 and math.hypot(path[k][0] - x, path[k][1] - y) < 14:
                 k += 1
-            px, py = path[min(k + 1, len(path) - 1)]
+            # passed a waypoint without touching it: take the nearest one of the next few
+            near = min(range(k, min(k + 10, len(path))), key=lambda j: math.hypot(path[j][0] - x, path[j][1] - y))
+            if near > k and math.hypot(path[near][0] - x, path[near][1] - y) < 24:
+                k = near
+            # aim at the farthest waypoint a few ahead that a straight run reaches without touching
+            # a blocked cell (3 px either side of the line), so the yacht doesn't cut a shore corner
+            w = d.e.wram
+            def clear(ax, ay, bx, by):
+                dist = math.hypot(bx - ax, by - ay)
+                steps = max(1, int(dist / 2))
+                nx, ny = (-(by - ay) / dist, (bx - ax) / dist) if dist else (0, 0)
+                for i in range(steps + 1):
+                    cx, cy = ax + (bx - ax) * i / steps, ay + (by - ay) * i / steps
+                    for o in (-3, 0, 3):
+                        qx, qy = int(cx + nx * o) // 8, int(cy + ny * o) // 8
+                        if not (0 <= qx < 128 and 0 <= qy < 128) or (w[0x10000 + qy * 128 + qx] & 15) not in self.W_OPEN:
+                            return False
+                return True
+            px, py = path[min(k, len(path) - 1)]
+            for j in range(min(k + 6, len(path) - 1), k - 1, -1):
+                if clear(x, y, *path[j]):
+                    px, py = path[j]
+                    break
             if math.hypot(tx - x, ty - y) < 16:
                 d.e.set_buttons()
                 d.wait(20)
@@ -367,6 +389,8 @@ class Play:
                 b.append('right')
             if abs(diff) < 40 or d.r16('w_spd') < 20:
                 b.append('b')
+            elif abs(diff) > 70 and d.r16('w_spd') > 24:
+                b.append('y')                                      # brake into a tight turn
             d.e.set_buttons(*b)
             d.e.run(4)
             f += 4

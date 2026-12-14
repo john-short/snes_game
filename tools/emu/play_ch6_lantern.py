@@ -185,22 +185,12 @@ def leave_veil(p):
 
 if __name__ == '__main__':
     from playkit import Play
-    from play_ch6_mire import leave_mire
-    p = Play.from_state('build/ch6_mire.state', 'build/ch6_mire.rom', 'tools/emu/play_ch6_mire.py')
+    p = Play.from_state('build/ch6_end.state', 'build/ch6_end.rom', 'tools/emu/play_ch6.py')
     d, n = p.d, p.n
     ok = True
     try:
-        leave_mire(p)
+        # ch6_end.state: Interlude A done, the Mire lit, the party back aboard the yacht.
         print(f'  sailing to Veil from {d.r16("w_x") // 64},{d.r16("w_y") // 64}')
-        # Standalone only: Interlude A is the Ch6 builder's; set its end flag and put the yacht
-        # on the sand south of Veil, then sail the last stretch to the quay.
-        f = p.S['F_IA_DONE']
-        a = d.sym['flags'] + f // 8
-        d.e.wram[a] |= 1 << (f % 8)
-        w = d.e.wram
-        for nm, v in (('w_x', 604 * 64), ('w_y', 430 * 64)):
-            a = d.sym[nm]
-            w[a], w[a + 1] = v & 255, v >> 8
         d.wait(10)
         p.sail(*VEIL_DOCK)
         d.wait(60)

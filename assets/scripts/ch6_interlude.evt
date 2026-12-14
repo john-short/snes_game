@@ -1,0 +1,229 @@
+# Chapter 6, Interlude A: the tide comes back.
+# Starts when the party boards the Gristle with both tier 1 towers lit (the
+# Skerry Light and Gale Rock): two basins are refilling, the water runs for
+# the Sump from both sides, and the Tidewife camp in the abbey's precinct
+# court is in its path.
+#   1. The race (world map): IA_RACE makes field/world.asm run the tide
+#      creep (the Sump's first tide step comes in cell by cell, deepest
+#      first) and plays `tidal`. Dock at the abbey (DOCKS 'abbey', only
+#      while IA_RACE). If the last cell goes in first, IA_SLOW: the water is
+#      at the gate when they land.
+#   2. The flooding precinct: court -> cloister -> nave of the Ch3 abbey,
+#      each with the flood rising from the south edge (script ops `flood`
+#      then `rise`; no random fights while it rises). One cache per map is
+#      lost if the water reaches it first (`ifwet`). Novice Ama follows the
+#      party (FollowerTable in field/sight.asm, IA_LEAD .. IA_DONE).
+#   3. The chancel: the Tidewives safe above the water; Sallow and Wren argue
+#      about whether the sea should come back at all (this sets up the Mire
+#      Light). The Gristle floats, just, on the new water; IA_DONE (the Sump's
+#      first step stays in; the Mire dock opens).
+#
+# Day ledger: day 31, the evening after Gale Rock (docs/CONTENT.md).
+# Flags: IA_STARTED, IA_RACE, IA_SLOW, IA_COURT, IA_LEAD, IA_CLOISTER,
+# IA_NAVE, IA_GOT1, IA_GOT2, IA_GOT3, IA_DONE.
+# Maps: tools/maps/ch3.py (the abbey; the IA NPCs and caches carry
+# 'if IA_RACE', the Ch3 court people 'unless IA_STARTED').
+
+# ===========================================================================
+# Boarding with both tier 1 towers lit (the landing rows of skerry_isle and
+# gale_isle run these)
+# ===========================================================================
+script a6_board_skerry
+  call a6_tide_call
+  call w6_sail_skerry
+  end
+
+script a6_board_gale
+  call a6_tide_call
+  call w6_sail_gale
+  end
+
+script a6_tide_call
+  ifnot SKERRY_LIT -> out
+  ifnot GALE_LIT -> out
+  if IA_STARTED -> out
+  setflag IA_STARTED
+  text "Mira has slept since Gale Rock and still feels the lamp in her: her hands are slow on the rope, and she has to think about each step down to the shore."
+  text "Osk stops with one foot on the Gristle's runner and doesn't move. He's looking at the sand under the hull."
+  text "It's dark. Wet. As they watch, a thread of water comes along a rut in the mud, bright as wire, and fills the print of Mira's boot."
+  text "Osk: That's not rain."
+  text "Pell: Two towers lit. Two basins. Hob said the tide would come back a step for every tower..."
+  text "Osk: A step. That's what a keeper calls it. A Varrin calls it a tide, and a tide comes in fast over flat ground. Faster than you can walk."
+  text "Osk crouches and puts his palm flat on the mud, the way his grandmother taught him. The water runs against his fingers. Downhill. West."
+  text "Osk: It's running for the Sump. From the Skerries and from the Banks both. Where it meets..."
+  text "Mira: The abbey rock."
+  text "Tamsin: The Tidewives. Their camp is in the court under the abbey. Below the doors."
+  text "Mira: They don't know. They think the sea's asleep. They'll be round their fire."
+  text "Osk: Then we race it. Get aboard, keeper. Don't let her stop for anything."
+  setflag IA_RACE
+  sfx puzzle
+  text "Sail to the abbey before the tide reaches it. The water is filling the Sump behind you."
+out:
+  ret
+
+# ===========================================================================
+# The court: the camp (abbey_court init calls this first)
+# ===========================================================================
+script a6_court_init
+  ifnot IA_RACE -> out
+  if IA_CLOISTER -> high
+  flood 37
+  if IA_COURT -> again
+  setflag IA_COURT
+  fadein
+  if IA_SLOW -> late
+  text "The Gristle runs up the old pilgrim slope under the abbey rock and stops with her runners in wet sand. Behind her, out on the Sump, the dark is moving."
+  text "The precinct gate is open. The Tidewives' fire is burning in the court, and the sisters are sitting round it, singing."
+  goto meet
+late:
+  text "The Gristle comes in through water to her runners and grounds on the pilgrim slope. The sea is already at the precinct gate, curling over the flagstones in thin bright sheets."
+  text "In the court, the sisters are on their feet. One of the tents has gone over. Somebody is shouting for a child."
+meet:
+  text "Sister Wren: Mira! What is it? The sand's gone dark all down the slope. The sisters say it's the dew."
+  text "Mira: It's the sea, Wren. Two of the lights are burning. It's coming back, and this is the low ground. Get everyone up. Up the rock, into the abbey. Now."
+  text "Mother Sallow does not get up. She sits by the fire with her stick across her knees and looks at the gate, where the light has gone strange."
+  text "Mother Sallow: The sea comes back to its own house. I told them it would. I told them it was only resting."
+  text "Sister Wren: Mother, it isn't resting. It's coming in. The children are in the tents."
+  text "Mother Sallow: Then take the children up. I'll sit with the fire. I've waited a long time to hear it."
+  text "Osk: With respect, Mother, I'm not leaving you here, and I can carry you, and I will."
+  text "Sallow looks at him, and at the gate, and at the water coming through it. Then she gets up on her own, slowly, with her stick."
+  text "Mother Sallow: Varrin. You always did think you could carry the sea about on your backs."
+  text "Novice Ama: I'll walk with you, Mira. I know the way through the cloister. I'll go where you go."
+  setflag IA_LEAD
+  follow
+  text "Lead the Tidewives up through the cloister to the abbey church. The water is rising."
+again:
+  rise 9 2
+  goto out
+high:
+  flood 13
+  rise 9 1
+out:
+  ret
+
+script a6_sallow
+  text "Mother Sallow: Go on, Varrin's keeper. I'm old, not slow. The sea and I have an understanding."
+  end
+
+script a6_wren
+  text "Sister Wren: I'll bring up the last of them. Go! Show them the way. They'll follow a lantern."
+  end
+
+script a6_sister
+  text "Tidewife: I came out here because the sea went. I never thought I'd have to run from it coming back."
+  end
+
+script a6_sister2
+  text "Tidewife: The cloister gate's in the east corner, under the arch. Up the steps, and the church is at the top."
+  end
+
+script a6_ama_walk
+  text "Novice Ama: My feet are wet. My feet haven't been wet since I was nine."
+  end
+
+# The caches: a sister's bundle, left where it fell. Lost if the water reaches it first.
+script a6_cache1
+  if IA_GOT1 -> empty
+  ifwet 26 -> lost
+  sfx chest
+  setflag IA_GOT1
+  give storm_jar 1
+  text "A sister's bundle, dropped in the rush. Inside: a Storm Jar. Wren will want it used."
+  hide self
+  end
+lost:
+  text "Whatever was dropped here, the water has it now."
+  end
+empty:
+  end
+
+script a6_cache2
+  if IA_GOT2 -> empty
+  ifwet 6 -> lost
+  sfx chest
+  setflag IA_GOT2
+  give oil_cask 1
+  text "The cloister lamp-oil, in a cask somebody meant to carry up. Found an Oil Cask!"
+  hide self
+  end
+lost:
+  text "The cask has floated off into the arcade. Gone."
+  end
+empty:
+  end
+
+script a6_cache3
+  if IA_GOT3 -> empty
+  ifwet 15 -> lost
+  sfx chest
+  setflag IA_GOT3
+  give strong_tonic 2
+  text "The abbey's medicine chest, wedged under a pew. Found 2 Strong Tonics!"
+  hide self
+  end
+lost:
+  text "The water is over the pews here. The medicine chest is somewhere under it."
+  end
+empty:
+  end
+
+# ===========================================================================
+# The cloister and the nave
+# ===========================================================================
+script a6_cloister_init
+  ifnot IA_RACE -> out
+  flood 29
+  rise 3 2
+  if IA_CLOISTER -> out
+  setflag IA_CLOISTER
+  text "The cloister. The water comes through the gate after them, quiet, flat and quick, and starts across the garth."
+  text "Novice Ama: The church door is at the north end. Straight up the walk. Don't stop to look at it."
+out:
+  ret
+
+script a6_nave_init
+  ifnot IA_RACE -> out
+  flood 39
+  rise 15 2
+  if IA_NAVE -> out
+  setflag IA_NAVE
+  text "The nave. Somewhere below them the crypt fills with a long hollow sound, like a breath being taken, and the water comes up the south steps behind them."
+  text "Mira: The chancel! Up the steps at the top, everyone. It's the highest floor on the rock."
+out:
+  ret
+
+# The chancel steps (abbey_nave row 11): safe
+script a6_safe
+  ifnot IA_RACE -> out
+  if IA_DONE -> out
+  setflag IA_DONE
+  clrflag IA_RACE
+  text "The chancel. The Tidewives come up the steps behind Mira in ones and twos, wet to the knee, carrying children and pots and a goat, and sit down on the cold stone where the altar was."
+  text "Below them the water comes up the nave, pew by pew, and stops two steps short of the top, as if somebody had told it where to."
+  text "Nobody says anything for a while. Somewhere in the dark the old bells hum, very faintly, the way a glass sings when you run a wet finger round it."
+  text "Sister Wren: Everyone. Everyone's here. Mother, everyone's here."
+  text "Mother Sallow: I can count, Wren."
+  text "Sister Wren: You'd have sat by that fire and let it take you."
+  text "Mother Sallow: I'd have sat by that fire and listened to the sea come home. I've waited twenty years to hear it. The Abbess drowned for it."
+  text "Sister Wren: The Abbess drowned to keep something shut! You said so yourself! You stood in the court and said it to Mira's face!"
+  text "Mother Sallow: And now they are opening the towers. Every light they kindle wakes it a little more. You know what sleeps in the Sump. Your grandmother knew."
+  text "Sister Wren: I know what sleeps in the Sump. I know it's hungry. I know the lamp at the Mire kept it fed on light instead of on us, and we let the lamp go out because you said the sea was resting."
+  text "Mother Sallow: ...Because I was tired. Because the sea went and nobody drowned. Do you know what that's like, girl, for a Tidewife? A year with nobody drowned?"
+  text "Nobody answers that. The water laps at the second step."
+  text "Mother Sallow: I'm going to the Mire Light. Tonight, on the reed boats, before this rises any further. I'll put the cap back on that lamp myself."
+  text "Sister Wren: Mother, no..."
+  text "Mother Sallow: Don't follow me, keeper. You've done enough. You've done far, far too much."
+  text "She goes down the steps on her stick, to the west door, where the sisters keep the reed boats, and nobody stops her. Nobody quite knows how."
+  text "Mira: ...Wren. What sleeps in the Sump?"
+  text "Sister Wren: Come to the Mire, and I'll show you. I'll go ahead with the boats. I'm not letting her do this alone. And I'm not letting her be right."
+  text "Osk: The Gristle. Listen."
+  text "From the west door, a long hollow knock, wood on stone. Then another. The Gristle has come off the slope on the new water and is bumping against the abbey steps, afloat, just, like a sledge in a puddle."
+  text "Osk: She floats. Barely. She'll never sail on it. Not without help."
+  text "Sister Wren: Our reed boats float on a hand's depth. When you come to the Mire... ask me about that."
+  clrflag IA_LEAD
+  follow
+  fadeout
+  text "Night falls on the Lantern Sea with water in it again, for the first time in a year. In the Sump the new tide lies flat and black, and out in the middle of it, very small, a reed lamp moves away towards the Mire."
+  call w6_sail_abbey
+out:
+  end

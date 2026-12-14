@@ -264,8 +264,20 @@ storm_f:       .res 2     ; frames left of the current flash
 .endv
 .assert storm_f + 2 <= $0200, "storm vars overflow into OAM shadow"
 
-; light beams (Veil Lantern; tools/art/shafts.py BEAMS, light.asm ShaftFind/CloudBuild)
+; the world map's float hull and Interlude A's tide race (field/world.asm)
 .virtual storm_f + 2
+w_float:       .res 2     ; nonzero: FLOAT_HULL, the yacht sails on shallow water
+w_creep:       .res 2     ; tide race: byte offset of the next WorldCreep entry ($FFFF = off)
+w_ctim:        .res 2     ; frames to the next creep cell
+rise_tgt:      .res 2     ; script op `rise`: the flood surface rises to this world y
+rise_rate:     .res 2     ; frames a px (0 = not rising)
+rise_t:        .res 2
+w_ox:          .res 2     ; the yacht's position at the start of the frame (world.asm: fights by distance)
+w_oy:          .res 2
+.endv
+.assert w_oy + 2 <= $0200, "world race vars overflow into OAM shadow"
+; light beams (Veil Lantern; tools/art/shafts.py BEAMS, light.asm ShaftFind/CloudBuild)
+.virtual w_oy + 2
 light_len:     .res 2     ; CloudBuild: bytes of shape entries in this map's set (32, or a beam state's stride)
 light_mg:      .res 2     ; CloudBuild @put scratch: merged window word
 .endv

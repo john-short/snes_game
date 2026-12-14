@@ -616,8 +616,10 @@ DOCKS = [
     ('gallow', 318, 668, 'gallow', 8, 33, 'up', '', (40, 86, 'down')),
     ('hask', 712, 736, 'hask', 18, 34, 'up', '', (89, 95, 'down')),
     ('skerry', 876, 900, 'skerry_isle', 17, 28, 'up', '', (107, 115, 'left')),
-    ('gale', 868, 236, 'gale_isle', 17, 26, 'up', '', (110, 29, 'right')),
-    ('mire', 444, 932, 'mire_isle', 17, 26, 'up', '', (55, 116, 'up')),
+    ('gale', 868, 236, 'gale_isle', 17, 26, 'up', 'SKERRY_LIT', (110, 29, 'right')),
+    ('mire', 444, 932, 'mire_isle', 17, 26, 'up', 'IA_DONE', (55, 116, 'up')),
+    # Interlude A only: the Tidewife camp in the abbey's precinct court (the race's goal)
+    ('abbey', 562, 742, 'abbey_court', 19, 34, 'up', 'IA_RACE', (70, 93, 'down')),
     ('lantern', 604, 386, 'veil', 23, 43, 'up', 'IA_DONE', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
 ]
 # landmark: world x, y, kind (0 tower, 1 town), flag that lights a tower ('' never)
@@ -626,9 +628,13 @@ MARKS = [
     (590, 175, 0, ''), (880, 860, 0, 'SKERRY_LIT'), (870, 200, 0, 'GALE_LIT'),
     (440, 950, 0, 'MIRE_LIT'), (600, 300, 0, 'VEIL_LIT'), (380, 70, 0, 'RIME_LIT'),
 ]
-TIDE_FLAGS = {'skerries': ['SKERRY_LIT', ''], 'squall': ['GALE_LIT', ''], 'sump': ['MIRE_LIT', ''],
+# the Sump's first step comes in during Interlude A (WorldCreep below runs it cell by cell
+# while the race is on); its second step comes with the Mire Light
+TIDE_FLAGS = {'skerries': ['SKERRY_LIT', ''], 'squall': ['GALE_LIT', ''], 'sump': ['IA_DONE', 'MIRE_LIT'],
               'veilreach': ['VEIL_LIT', ''], 'rime': ['RIME_LIT', ''], 'shoals': ['', '']}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
+CREEP_BASIN = 'sump'     # Interlude A: this basin's step 1 comes in while you sail (field/world.asm WorldCreep)
+CREEP_RATE = 8           # frames a cell
 
 
 def flag_ref(cond):
@@ -695,6 +701,19 @@ def write(d):
             for c, t, k, r in zip(cells, labs, ccls, reg):
                 body += bytes([int(c) & 0xFF, int(c) >> 8, int(t), (int(k) & 15) | (int(r) << 4)])
             L.append(db(body))
+    # Interlude A's tide race: the Sump's step 1 cells, from the deepest outward
+    bi = [b[0] for b in BASINS].index(CREEP_BASIN)
+    _, _, cells, labs, ccls = [t for t in d['tide'] if t[0] == bi and t[1] == 1][0]
+    order = sorted(range(len(cells)), key=lambda i: (float(d['e'][(cells[i] // C) * 8 + 4, (cells[i] % C) * 8 + 4]), i))
+    L.append(f'WORLD_NCREEP = {len(cells)}')
+    L.append('; creep: cell (word), char, terrain; the race applies one entry every WORLD_CREEP_RATE frames')
+    L.append(f'WORLD_CREEP_RATE = {CREEP_RATE}')
+    L.append('WorldCreep:')
+    body = bytearray()
+    for i in order:
+        c = int(cells[i])
+        body += bytes([c & 0xFF, c >> 8, int(labs[i]), (int(ccls[i]) & 15) | (int(d['region'][c]) << 4)])
+    L.append(db(body))
     # perspective tables: pack whole headings per bank from $E4
     L.append('; per heading: table bank (byte), ch1 table address, ch2 table address (words), pad')
     L.append('WorldHdma:')

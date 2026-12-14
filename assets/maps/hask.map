@@ -752,9 +752,9 @@ npcs:
   35 16 child down pace_h h6_child
   24 27 varrin up still h6_diver
   12 25 varrin_elder right still h6_oldwife
-  18 23 varrin_elder down still h6_elder_a
+  18 23 varrin_elder down still h6_elder_a unless ELDERS_AWAY
   21 23 varrin_elder down still h6_elder_b
-  20 24 varrin_elder down still h6_elder_c unless SKERRY_ELDERS
+  20 24 varrin_elder down still h6_elder_c unless ELDERS_AWAY
 triggers:
   14 35 w6_sail_hask
   15 35 w6_sail_hask

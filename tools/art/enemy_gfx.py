@@ -22,7 +22,7 @@ import enemy_art  # noqa: E402
 import painted  # noqa: E402
 from enemies import ENEMIES  # noqa: E402
 
-BANKS = [0x91, 0x92, 0x93, 0xA6, 0xA7, 0xFE]   # $94-97 are tilesets; songs may grow from $A1 up to $A5; $FE after the backdrops ($FF holds dialogue: scriptc SPILL_BANKS)
+BANKS = [0x91, 0x92, 0x93, 0xA6, 0xA7]   # $94-97 are tilesets; songs may grow from $A1 up to $A5; $FE and $FF hold dialogue (scriptc SPILL_BANKS)
 FIRST_BANK = BANKS[0]
 
 

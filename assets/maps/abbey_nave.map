@@ -159,6 +159,7 @@ map:
   ..............@$&.............
 npcs:
   11 36 lantern down still a_shrine
+  27 15 chest down still a6_cache3 if IA_RACE
 warps:
   26 30 abbey_crypt 17 4 down
   27 30 abbey_crypt 18 4 down
@@ -168,6 +169,18 @@ warps:
   16 39 abbey_cloister 17 5 down
 triggers:
   2 31 n_belfrylock unless RINGER_KEY
+  9 11 a6_safe if IA_RACE
+  10 11 a6_safe if IA_RACE
+  11 11 a6_safe if IA_RACE
+  12 11 a6_safe if IA_RACE
+  13 11 a6_safe if IA_RACE
+  14 11 a6_safe if IA_RACE
+  15 11 a6_safe if IA_RACE
+  16 11 a6_safe if IA_RACE
+  17 11 a6_safe if IA_RACE
+  18 11 a6_safe if IA_RACE
+  19 11 a6_safe if IA_RACE
+  20 11 a6_safe if IA_RACE
   13 34 n_acolytes unless NAVE_FOUGHT
   14 34 n_acolytes unless NAVE_FOUGHT
   15 34 n_acolytes unless NAVE_FOUGHT

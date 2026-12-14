@@ -19,6 +19,7 @@
 # The precinct court: the Tidewife camp
 # ===========================================================================
 script c_init
+  call a6_court_init
   if CH3_END -> done
   ifnot ABBESS_DEAD -> done
   fadein
@@ -285,6 +286,7 @@ after:
 # The nave
 # ===========================================================================
 script n_init
+  call a6_nave_init
   ifnot CRYPT_DRAINED -> done
   copytile 26 30 4 30
   copytile 27 30 4 30

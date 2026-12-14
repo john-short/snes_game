@@ -342,7 +342,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   only ever inlined by `call`.
 - **A beam set may hold at most two spans per 2-px row** (HDMA ch3 has two windows). ch6_lantern checks every mirror
   state; three beams crossing one row need a block cell to cut one short.
-- **Text banks are nearly full** (Dec 14: `$FF` ~450 bytes left after `$B9-$BF`, `$89`). New chapters need DTE
+- **Text banks are nearly full** (Dec 14: `$B9-$BF`, `$89`, `$FF` full, now spilling into `$FE`). New chapters need DTE
   compression or new spill banks.
 - **The map flags byte is full.** Flags 1-128 sit in header byte +5; `storm` 256 and any newer flag go in the high flags byte at +31 (mapc writes `fl >> 8`, map.asm ORs it into the high byte of `map_flags`). Test such flags in 16-bit A (`and #256`); an 8-bit `bpl`/`bit` only sees bits 0-7 (fog 128 uses that).
 - **Painted-room alternate cells must sit above (lowest row the player can stand on) - 7.** ch6.room_map uses the
@@ -354,3 +354,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   beq` branched on stale flags (fog maps with every lamp lit went dark). Re-load or `cmp #0` before branching.
 - Painted outdoor rooms (fort/tower kit): every cell on an organic edge or inside a noise zone is unique, so tiles
   run out fast (Hask went from ~830 to 1318 with curved boardwalks and inlays). Measure with build_tower per change.
+- **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.
+- **Field flood + map init.** `stz water_on` / `stz rise_rate` run on every map load (field.asm), so a flood that should carry on across maps (Interlude A) is set again by each map's init script (`flood ROW` then `rise`).

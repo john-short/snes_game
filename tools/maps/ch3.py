@@ -152,14 +152,20 @@ def court():
     for x in range(18, 22):
         m.warp(x, 37, 'flats', FLATS_FROM_COURT[0], FLATS_FROM_COURT[1], 'left')
     # people
-    m.npc(20, 25, 'sallow', 'down', 'still', 'c_sallow')              # actor 1
-    m.npc(14, 31, 'wren', 'down', 'still', 'c_wren')                  # 2: Sister Wren
-    m.npc(26, 33, 'tidewife', 'down', 'still', 'c_rest')               # 3: rest in her tent
-    m.npc(29, 27, 'tidewife', 'left', 'still', 'c_trader')             # 4: trader
-    m.npc(8, 30, 'tidewife', 'right', 'wander', 'c_sister1')           # 5
-    m.npc(27, 21, 'tidewife', 'up', 'wander', 'c_sister2')             # 6
-    m.npc(5, 17, 'villager_m2', 'down', 'still', 'c_pilgrim')          # 7: a Gallow man come to see
-    m.npc(21, 13, 'tidewife', 'up', 'still', 'c_doorwatch')            # 8: watches the doors
+    m.npc(20, 25, 'sallow', 'down', 'still', 'c_sallow', 'unless IA_STARTED')              # actor 1
+    m.npc(14, 31, 'wren', 'down', 'still', 'c_wren', 'unless IA_STARTED')                  # 2: Sister Wren
+    m.npc(26, 33, 'tidewife', 'down', 'still', 'c_rest', 'unless IA_STARTED')               # 3: rest in her tent
+    m.npc(29, 27, 'tidewife', 'left', 'still', 'c_trader', 'unless IA_STARTED')             # 4: trader
+    m.npc(8, 30, 'tidewife', 'right', 'wander', 'c_sister1', 'unless IA_STARTED')           # 5
+    m.npc(27, 21, 'tidewife', 'up', 'wander', 'c_sister2', 'unless IA_STARTED')             # 6
+    m.npc(5, 17, 'villager_m2', 'down', 'still', 'c_pilgrim', 'unless IA_STARTED')          # 7: a Gallow man come to see
+    m.npc(21, 13, 'tidewife', 'up', 'still', 'c_doorwatch', 'unless IA_STARTED')            # 8: watches the doors
+    # Interlude A (Ch6): the camp as the tide comes in (assets/scripts/ch6_interlude.evt)
+    m.npc(20, 25, 'sallow', 'down', 'still', 'a6_sallow', 'if IA_RACE')
+    m.npc(14, 31, 'wren', 'right', 'still', 'a6_wren', 'if IA_RACE')
+    m.npc(8, 30, 'tidewife', 'right', 'still', 'a6_sister', 'if IA_RACE')
+    m.npc(30, 16, 'tidewife', 'up', 'still', 'a6_sister2', 'if IA_RACE')
+    m.npc(2, 26, 'chest', 'down', 'still', 'a6_cache1', 'if IA_RACE')
     m.chest(36, 13, 'remedy', 2)
     m.chest(3, 34, 'lamp_oil', 2)
     for x in range(18, 22):
@@ -214,8 +220,10 @@ def cloister():
     for x in range(15, 18):
         m.warp(x, 29, 'abbey_court', COURT_FROM_CLOISTER[0], COURT_FROM_CLOISTER[1], 'down')
     m.npc(4, 22, 'lantern', 'down', 'still', 'a_shrine')               # actor 1: a lantern shrine
+    m.npc(4, 6, 'chest', 'down', 'still', 'a6_cache2', 'if IA_RACE')   # Interlude A (Ch6)
     m.chest(29, 21, 'strong_tonic')
     m.chest(13, 16, 'smelling_salts', 2)
+    m.init = 'a6_cloister_init'                   # Interlude A's flood (ch6_interlude.evt); nothing in Ch3
     m.write()
 
 
@@ -409,6 +417,9 @@ def nave():
     for x in range(14, 17):
         m.warp(x, 39, 'abbey_cloister', 17, 5, 'down')
     m.npc(11, 36, 'lantern', 'down', 'still', 'a_shrine')              # actor 1: by the south door
+    m.npc(27, 15, 'chest', 'down', 'still', 'a6_cache3', 'if IA_RACE')  # Interlude A (Ch6)
+    for x in range(9, 21):                                              # Interlude A: the chancel steps
+        m.trigger(x, 11, 'a6_safe', 'if IA_RACE')
     m.chest(2, 18, 'oil_cask')
     m.chest(27, 25, 'strong_tonic', 2)
     for x in range(13, 17):

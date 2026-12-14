@@ -24,7 +24,7 @@
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
-| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`) and continues in `SPILL_BANKS` (`$89`, then `$FF`) past `$BF`; full by Dec 14 (~450 bytes left in `$FF`) |
+| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`) and continues in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`) past `$BF`; `$FE` is the last free bank |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
 | `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
@@ -33,7 +33,7 @@
 | `$E7-EF`, `$F8-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
 | `$F0-F7` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
-| `$FE` | spare enemy-picture bank (`BANKS` in enemy_gfx.py ends at `$FE`; `$FF` is a script spill bank) |
+| `$FE` | dialogue spill (scriptc SPILL_BANKS); enemy pictures stop at `$A7` |
 | `FF` | dialogue spill (see the script row above); formerly spare enemy pictures (`BANKS` in enemy_gfx.py, after `$A7`) |
 
 The exact addresses are in `build/lantern.sym` and `build/lantern.lst`. A bank
@@ -168,7 +168,14 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   ch4 paints colour 0 per line there (sky gradient, `WorldSky`); ch5 adds a haze with COLDATA (`WorldFog`,
   CGADSUB `$01`). HDMAEN `$36`. The camera is 128 px behind the yacht (yacht at screen line 176).
 - Terrain bytes (class | region<<4) are copied to `$7F0000` (shares MAP_BUF); `WorldClassMax` gives each class a
-  top speed (0 = can't sail). Lit towers raise their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
+  top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set). Lit towers raise
+  their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
+- Interlude A's tide race (`WorldRaceSetup`, `WorldCreepTick`): while `IA_RACE` is set and `IA_DONE` isn't, one
+  `WorldCreep` cell turns to water every `WORLD_CREEP_RATE` frames: terrain byte at once, plane byte through the
+  general DMA queue (one byte, VMDATAL). `w_creep` = byte offset of the next entry; `WorldEnter` asks for a fresh
+  start (`$FFFE`), `WorldReenter` (after a battle) keeps it and writes the cells reached so far back in with the
+  screen off. The last cell sets `IA_SLOW`. Music `tidal` while it runs. Docks have a condition flag: the abbey
+  dock exists only while `IA_RACE`, the Mire's only after `IA_DONE`, Gale Rock's after `SKERRY_LIT`.
 - Fights: a distance counter (`w_enc`, 1/16 px) and the region's encounter group (`WorldRegions`); `StartBattle`
   returns through `WorldReenter` while `world_on`. Docks: within 24 px of a dock, A runs `WorldDock` ->
   `WorldLeave` -> `FieldEnterMap` -> `FieldMain` (stack reset).
