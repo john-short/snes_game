@@ -244,7 +244,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   the Cinder Matron (L26) nesting in the lens, the relighting (`SONG_RELIT`, `SKERRY_LIT`; the reef tide rises).
 - **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
   field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down
-  (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); the wind hall
+  (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall
   (a draught across the hall carries you to the wall: triggers run `q6_gust`; the vane lever flips it); the
   Tempest Roc (L28); Corvane arrives by launch and shows Mira a star going out through the station telescope.
 - Level bands raised for Ch6 (Skerry enemies L27-28, Gale L29-31, world basins L26). The two bosses came from the old

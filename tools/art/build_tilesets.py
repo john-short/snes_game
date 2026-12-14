@@ -53,7 +53,7 @@ TILESETS = [
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
-            + list(range(0xD0, 0xE0)))
+            + list(range(0xD0, 0xE0)) + list(range(0xE7, 0xF0)))    # $E7-EF: after the world map's $E1-E6
 
 
 def main():

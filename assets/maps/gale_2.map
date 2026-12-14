@@ -198,6 +198,7 @@ map:
   ...ÛÜJÝΑΒΓΔΕΖΗΘΙΚΛΜΝΞ.......
   ...ΟΠKΡ.....................
 npcs:
+  8 12 lantern down still q6_stove
   12 14 soldier down still q6_m2 unless G6_M2
   21 12 officer down still q6_stair unless G6_M3
 warps:

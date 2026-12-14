@@ -192,6 +192,7 @@ def gale():
     m.warp(5, 23, 'gale_1', 5, 12, 'down')
     m.warp(21, 10, 'gale_gallery', 3, 10, 'down')
     m.warp(22, 10, 'gale_gallery', 4, 10, 'down')
+    m.npc(8, 12, 'lantern', 'down', 'still', 'q6_stove')                    # actor 1: the barracks stove lamp
     m.npc(12, 14, 'soldier', 'down', 'still', 'q6_m2', 'unless G6_M2')
     m.npc(21, 12, 'officer', 'down', 'still', 'q6_stair', 'unless G6_M3')
     for x in (21, 22):

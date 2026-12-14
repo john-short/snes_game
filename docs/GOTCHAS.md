@@ -153,6 +153,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - On the Mode 7 world map, the bot (playkit `sail`) path-finds over the terrain copy at `$7F0000` and steers by
   heading; `world_on` drops to 0 when it docks.
 
+- tools/data/balance.py ignores status arts: a party-wide sleep (`Screech` on the Gale Harpy) wiped the bot in
+  the emulator at 99% simulated wins. Check an enemy's status arts by hand when the emulator disagrees.
+- balance.py imports enemies.py through `__pycache__`: two edits of the same size within one second read the stale
+  copy. Run it with `PYTHONDONTWRITEBYTECODE=1` when sweeping values.
+
 ## Testing traps
 - Enemy names become `ENEMY_*` symbols; datac.py turns anything that isn't a letter, digit or `_` into `_` (`Proctor-General` -> `ENEMY_PROCTOR_GENERAL`).
 - A scripted fight takes its backdrop from the map's encounter group. A boss room with no encounters still needs a quiet group with the right backdrop (`archive_quiet`), or the fight is on the beach.

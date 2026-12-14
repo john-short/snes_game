@@ -768,10 +768,10 @@ proof:
 passed:
   setflag G6_M3
   if G6_M2 -> one
-  hide 2
+  hide 3
   goto done
 one:
-  hide 1
+  hide 2
 done:
   end
 
@@ -880,4 +880,15 @@ script q6_scope
   end
 before:
   text "The station telescope, brass and old, pointed out over the dark side of the sea."
+  end
+
+script q6_stove
+  text "The barracks stove, and a storm lantern hung over it on a hook. Somebody has left a kettle on."
+  heal
+  sfx heal
+  text "Tea, and five minutes by the fire. Nobody says a word about whose tea it is."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
   end
