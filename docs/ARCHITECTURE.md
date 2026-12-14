@@ -32,8 +32,8 @@
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7-EC`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DF`) |
-| `$FA-FB`, `$F9`, `$FD` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
+| `$E7-EB`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DF`) |
+| `$FA-FB`, `$F9`, `$FD`, `$EC` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending) |
 | `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
@@ -134,6 +134,10 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
     `canlose` jumps to `GameOver`.
   - The field menu is `OpenFieldMenu` (bank `$83`). `MnBegin`/`MnEnd` save and restore the field screen.
   - After a battle or menu the field is rebuilt and `LightRestore` puts back the map's lighting.
+- **Credits** (menu/credits.asm `CreditsRoll`, bank $83; the script op `ending` -> `EndingSequence`): resets the stack,
+  a black BG3-only screen, the pages of build/data/credits.asm faded in and out, then the clear-save prompt (A: set
+  GAME_CLEAR, clear WARDEN_BEATEN/SEA_HOME/H8_SEEN, put the save in Mira's room (tolle_2f 7,7) and open the file
+  screen in save mode; B: title). Never returns: ends at `TitleScreen`.
 - **Game over** (title.asm `GameOver`): Try Again (`GoRetry`: restores CHECKPOINT, heals, re-enters the map),
   Continue (if a save exists), To Title.
 
