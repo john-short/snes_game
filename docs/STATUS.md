@@ -267,7 +267,9 @@ that reviewers should look at. It is a work in progress, not a final report.
   window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
   Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
   stores (oil cans, wick rope, a spare lens wheel).
-- Open: Gallow/Veil interiors on their own sets (waiting for tile compression), wall depth in rooms,
+- Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
+  have their own tilesets, rugs and window light.
+- Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
 ## Tower identities and field/battle match (style review r1 S3/S4, Dec 14, milestones/towers-r1/)

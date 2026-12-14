@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mapkit import Map, pic, door_of, tileset_data, slope_run, bank_cols, river  # noqa: E402
-from ch1 import interior  # noqa: E402
+from ch1 import interior, window_light  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
 from pixel import value_noise  # noqa: E402
@@ -820,24 +820,25 @@ def gallow_interiors(gm):
     targets = {}
     # The Salt & Lantern: long room, bar along the back, a hearth, sea charts
     m, dx = interior('gallow_inn', 17, 13, 'The Salt & Lantern', exit_to=gout('gallow_inn'), door_x=8,
-                     wall='wallp', floor='floord', music='SONG_INN')
+                     wall='wallp', floor='floord', music='SONG_INN', tileset='interior_port')
     targets['gallow_inn'] = (dx, 11)
     pic(m, 'hearth', 3, 2)
     m.set(5, 2, 'chart'); m.set(6, 2, 'wlamp'); m.set(7, 2, 'win'); m.set(9, 2, 'win'); m.set(10, 2, 'wlamp')
     m.set(12, 2, 'bottles'); m.set(13, 2, 'pic'); m.set(14, 2, 'win')
     m.block(9, 5, [['counter_l', 'counter_taps', 'counter', 'counter_r']])
     m.set(9, 4, 'keg'); m.set(13, 4, 'keg'); m.set(14, 5, 'barrel')
-    m.rect(5, 7, 6, 3, 'rug')
+    m.rect(5, 7, 6, 3, 'rug_b')
     m.set(7, 8, 'table_mugs'); m.set(6, 8, 'stool'); m.set(8, 8, 'stool')
     m.set(3, 8, 'table_meal'); m.set(3, 9, 'bench'); m.set(12, 9, 'table_mugs'); m.set(13, 9, 'stool')
     m.set(14, 10, 'crate'); m.set(3, 10, 'plant')
     m.npc(11, 4, 'villager_f', 'down', 'still', 'gi_keeper')
     m.npc(6, 9, 'sailor', 'up', 'still', 'gi_drinker')
     m.npc(12, 8, 'villager_m2', 'down', 'still', 'gi_varrin_talk')
+    window_light(m)
     m.write()
     # the chandlery: rope, lamps, oil, a diving helmet in the window
     m, dx = interior('gallow_shop', 13, 12, 'Chandlery', exit_to=gout('gallow_shop'), door_x=6, floor='floord',
-                     music='SONG_PORT')
+                     music='SONG_PORT', tileset='interior_port')
     targets['gallow_shop'] = (dx, 10)
     m.set(3, 3, 'goods'); m.set(4, 3, 'goods'); m.set(8, 3, 'goods')
     m.set(5, 2, 'rods'); m.set(6, 2, 'clock'); m.set(7, 2, 'nets'); m.set(9, 2, 'win'); m.set(10, 2, 'chart')
@@ -848,18 +849,18 @@ def gallow_interiors(gm):
     m.write()
     # harbourmaster's office, the ground floor of the tower
     m, dx = interior('gallow_office', 13, 12, "Harbourmaster's Office", exit_to=gout('gallow_office'),
-                     door_x=6, wall='swall', floor='stone', music='SONG_PORT')
+                     door_x=6, wall='swall', floor='stone', music='SONG_PORT', tileset='interior_port')
     targets['gallow_office'] = (dx, 10)
     m.set(3, 2, 'chart'); m.set(5, 2, 'clock'); m.set(7, 2, 'swin'); m.set(9, 2, 'chart'); m.set(10, 3, 'books')
     m.set(6, 5, 'desk'); m.set(6, 4, 'chair')
     m.set(3, 4, 'shelf_top'); m.set(3, 5, 'shelf_bot'); m.set(10, 5, 'trunk')
-    m.set(3, 8, 'barrel'); m.set(10, 9, 'crate'); m.rect(5, 7, 3, 2, 'rug')
+    m.set(3, 8, 'barrel'); m.set(10, 9, 'crate'); m.rect(5, 7, 3, 2, 'rug_c')
     m.npc(8, 5, 'officer', 'down', 'still', 'go_durrow')
     m.init = 'go_init'
     m.write()
     # the Gristle's cabin: low, cluttered, everything lashed down
     m, dx = interior('gristle', 11, 10, 'The Gristle', exit_to=gout('gristle'), door_x=5, floor='floord',
-                     music='SONG_PORT')
+                     music='SONG_PORT', tileset='interior_port')
     targets['gristle'] = (dx, 8)
     m.set(2, 2, 'nets'); m.set(4, 2, 'pegs'); m.set(6, 2, 'chart'); m.set(8, 2, 'rods')
     m.set(2, 4, 'bed_top'); m.set(2, 5, 'bed_bot')
