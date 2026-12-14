@@ -616,3 +616,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
+- Maps fill `$B0-$BE` and scripts start in the bank after the last map (build/maps/last_bank). When the maps
+  spill one more bank the build fails with "overlapping output at C08000" (scripts pushed to `$C0`, the
+  backdrops' bank). mapc now packs maps first-fit; if they still grow past `$BE`, ask the main build thread
+  for a bank.
