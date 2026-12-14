@@ -4,6 +4,7 @@
 ; A solo cello sings the main theme (title.mml) in the minor, over a low
 ; string bed and a harp that answers off the beat. 16 bars, ~50 s.
 #tempo 58
+#gain -0.6            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #dyn 144 0:0.7 5:1.0,255 8:0.5,144 12:0.65,144 14:1.0,255
 #echo 4 50 36 32 1
 #def SC r8 c g > c < g r8

@@ -6,6 +6,7 @@
 ; bombard: A B G#m C#m | F#m G# A G#), then both again with a violin doubling
 ; the brass. Original melody. ~53 s loop.
 #tempo 144
+#gain 1.8            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 36 28 24 1
 #slot battle
 #sfxvoices 7 6

@@ -761,10 +761,14 @@ BattleExitToField:
  jsl DrawActors
  lda #0
  sta spc_song            ; force the map song to restart
+ lda after_song          ; a scripted battle's next song (script.asm OpBattle)
+ bne +
  lda map_music
- beq +
- jsl SpcPlaySong
+ beq ++
 +
+ jsl SpcPlaySong
+++
+ stz after_song
  jsl LightRestore
  jsl FadeIn
  plp

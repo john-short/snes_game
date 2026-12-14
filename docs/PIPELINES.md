@@ -93,6 +93,12 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    are sunken boards (a dithered ghost in the base room, painted up in the alternate, `tw_<room>_<g>`); `posts`
    are marker posts (solid; ch6_mire adds a sign and an `if` lantern NPC). Tile budget: rounded-rectangle rooms
    cost about half the wall tiles of ellipses (mire_1: 292 vs 581), and diagonal board runs are the main cost.
+   The Seabed Gate (Ch7) re-dresses that kit: tools/art/ts_tower_gate.py (`gate`/`gate_cave` dressing, json
+   build/gfx/gate_rooms.json, maps tools/maps/ch7.py). Its islands are `clockstone` (swapped in for `peat`) with a
+   verdigris clock-face ring on each big ellipse (`clock=False` for gull_4's wet rock); `sluice` groups are two-way
+   (`<g>1` risen, `<g>0` sunk; no ghost of the sunk slabs: that cost 250 tiles) and ch7.py writes one
+   `tw_<room>_sync` that copies each group's state from its flag; `levers` and `hull` are decals. Budget: a
+   36x32 room with five islands came to 1,348 tiles; four smaller islands with no scum or wall slits fit under 1,024.
 
    Interior floors (ts_interior): `board_field` paints a 64x32 board field cut into cells `fw<x%4><y%2>`
    (dark boards `fd..`, top-row shade `fws..`/`fds..`, window light `fwl..`) with every floor prop as a combo

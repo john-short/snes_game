@@ -80,6 +80,7 @@ ScrJumpTo:             ; A = new address within bank
  rts
 
 ; Opcode table. Each handler: .ai16, returns carry set to stop the script.
+OP_MUSIC = 17          ; scriptc.OPS.index("music")
 ScrOps:
  .dw OpEnd, OpText, OpClose, OpSetFlag, OpClrFlag, OpIfFlag, OpIfNFlag, OpJump
  .dw OpGiveItem, OpTakeItem, OpIfItem, OpGiveGold, OpIfGold, OpTakeGold, OpWarp, OpBattle
@@ -255,6 +256,33 @@ OpWarp:
 OpBattle:
  jsr ScrFetch16
  pha
+ ; a `music` op right after the battle: play that song on the way back to the
+ ; field instead of resuming the map's song (it came back for 0.55 s before
+ ; `music sorrow`: Veil/Mire audio review r2 P3). The op then finds it playing.
+ ; setflag/clrflag lines (3 bytes each) may come between.
+ stz after_song
+ ldy #0
+@peek:
+ lda [scr_ptr],y
+ and #$00FF
+ cmp #3                 ; setflag
+ beq @skip
+ cmp #4                 ; clrflag
+ beq @skip
+ cmp #OP_MUSIC
+ bne @peeked
+ iny
+ lda [scr_ptr],y
+ and #$00FF
+ sta after_song
+ bra @peeked
+@skip:
+ iny
+ iny
+ iny
+ cpy #12
+ bcc @peek
+@peeked:
  jsl TextClose
  lda 1,s                ; bit 15 = 'canlose'
  jsl StartBattle        ; result in A
