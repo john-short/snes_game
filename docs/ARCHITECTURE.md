@@ -28,12 +28,12 @@
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`, then `$FC`, `$EF`, `$EE`; packed first-fit largest first, not in ORDER; `$EE-EF` given from TS_BANKS Dec 14 for gate_cave and archive_read) |
-| `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
+| `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7-EB`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DF`) |
-| `$FA-FB`, `$F9`, `$FD`, `$EC` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending) |
+| `$E7`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart, `$E9` Meridian backdrops) |
+| `$FA-FB`, `$F9`, `$FD`, `$EC`, `$E8` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending; `$E8` since the painted Deep Clock rooms filled the maps to `$BF`, and then scripts start straight in the spill) |
 | `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`) |
