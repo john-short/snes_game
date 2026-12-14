@@ -318,6 +318,17 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   tileset's one palette 7, so many mixed tiles across rooms crush each other's colours (a navy rug turned the map
   table's wood red). `_dress` folds each tile's piece pixels to one palette and rugs count as floor; keep dressed
   rooms one per tileset. DARK of gold is red in the cloth palette, so `_dress` maps gold shade to grey.
+- The same width trap inside one routine: a label reached only by a branch from A8 code but placed after an
+  A16 `bra` is assembled as A16 (`lda #$10` came out 3 bytes and the Argus fight went black). Put `.a8`/`.a16`
+  on every such label (bt_mode7.asm `@turret`).
+- In a battle, `BtTint`/`BtUntint` (bt_action.asm) write CGADSUB/COLDATA around every art and clear CGADSUB
+  afterwards: any standing colour-math effect (the Argus turret) must be re-asserted each frame (`BtM7Tick`),
+  and must clear its CGWSEL window clip while a tint runs, or the tint shows only inside the window.
+- MapGet clobbers X: save the actor index around it (`phx`/`plx`), as SightCheck does.
+- The follower takes the highest free actor slot, so a scene that spawns the same character must `hide follower`
+  first (f5_argus), and `spawn 15` during a follower's stretch would overwrite it.
+- play_chN reading time counts each text op once per pass of `scr_ptr` over its `ScrT_n` label; a script that
+  re-reads a box in a loop counts it each time, like a player would.
 
 - **HDMA ch2 is shared by the flood and the Mire fog.** WaterRestore with no flood used to clear ch1 and ch2; it now
   clears ch2 only when `fog_lv` is 0, and LightRestoreCore clears ch2 itself before choosing a light mode. A new

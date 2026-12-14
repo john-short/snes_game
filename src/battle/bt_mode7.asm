@@ -23,6 +23,12 @@
 ;  - BtM7Tick runs in WaitFrame (keeps off t0-t7) and computes the matrix;
 ;    the NMI writes it (m7_a..m7_y). The CPU multiplier is used, never
 ;    M7A/M7B (writing those mid-frame would bend the picture).
+; The turret: HDMA ch3 writes WH0-WH3 per line from M7TurretHdma (drawn in
+; m7_argus.py: yoke arms, trunnion hubs, gallery, drum) and colour math halves
+; the sky inside that window (backdrop only, so the glass covers its middle).
+; BtTint's element tint replaces it while an art plays; a light art (Beam
+; Sweep, Lens Flare) only lights the cone M7WedgeHdma from the lens to the
+; party instead of whitening the whole screen.
 ; Motion: the lens rests, breathing, then makes one full eased turn every
 ; 512 frames (the turret engine indexing round), so at rest the shutters are
 ; always where their targets are. An enemy art punches the zoom in. When the
@@ -31,6 +37,7 @@
 M7_SCREEN_X = 88             ; where the lens centre sits on screen
 M7_SCREEN_Y = 97             ; below the 32-line message band (lens radius 62)
 M7_INV_REST = 250            ; 1/zoom at rest (8.8): about 1.02x
+M7_TURRET_MATH = $E0         ; CGADSUB: subtract, half, backdrop only
 
 ; Called at the end of BtInit (screen off). Nothing unless formation flag 2.
 BtM7Init:
@@ -136,7 +143,24 @@ BtM7Init:
  lda hdmaen_shadow
  ora #$02
  sta hdmaen_shadow
+ ; HDMA ch3: the turret under the lens, a colour-window silhouette (WH0-WH3
+ ; per line, M7TurretHdma) where colour math halves the sky; BtM7Tick swaps
+ ; in the beam cone (M7WedgeHdma) while a light art tints the screen
+ lda #$04                ; four registers WH0-WH3
+ sta $4330
+ lda #<WH0
+ sta $4331
+ lda #^M7TurretHdma
+ sta $4334
+ lda #$A0                ; colour window = W1 or W2 (WOBJLOG 0 = OR)
+ sta WOBJSEL
+ stz WOBJLOG
+ lda hdmaen_shadow
+ ora #$08
+ sta hdmaen_shadow
  A16
+ lda #M7TurretHdma & $FFFF
+ sta light_ptr
  stz bd_on               ; no parallax rebuilds (ch1 is ours now)
  lda #M7ModeTable & $FFFF
  sta water_ptr
@@ -223,6 +247,39 @@ BtM7Tick:
  lda #M7ModeList & $FFFF
 +
  sta water_ptr
+ ; colour math: the turret (backdrop halved inside the window), unless an art
+ ; tints the screen (BtTint): a light art shines in the beam cone, any other
+ ; element tints the whole screen as in a normal battle
+ A8
+ lda cgadsub_shadow
+ beq @turret
+ cmp #M7_TURRET_MATH
+ beq @turret
+ stz cgwsel_shadow
+ lda bt_elem
+ cmp #1                  ; light (ElemSfx order)
+ bne @mathdone
+ lda #$10                ; no math outside the window: the cone only
+ sta cgwsel_shadow
+ A16
+ lda #M7WedgeHdma & $FFFF
+ sta light_ptr
+ bra @mathdone16
+@turret:
+ .a8
+ lda #$10
+ sta cgwsel_shadow
+ lda #M7_TURRET_MATH
+ sta cgadsub_shadow
+ lda #$E3                ; minus (3,3,3), then halved
+ sta coldata_shadow
+ A16
+ lda #M7TurretHdma & $FFFF
+ sta light_ptr
+ bra @mathdone16
+@mathdone:
+ A16
+@mathdone16:
  inc m7_t
  lda m7_t
  and #$01FF

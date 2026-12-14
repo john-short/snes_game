@@ -24,6 +24,9 @@ from nav import Nav  # noqa: E402
 d = Driver()
 n = Nav(d)
 S = d.sym
+import playkit  # noqa: E402
+reading = playkit.Reading(d.e, S)
+playkit._READING[0] = reading
 FIGHT_SONGS = {S['SONG_BATTLE'], S['SONG_BOSS']}
 stats = {'battles': 0, 'won': 0, 'lost': 0, 'tonics': 0, 'inn': 0, 'frames0': 0}
 shots = []
@@ -328,11 +331,14 @@ try:
     rom_hash = hashlib.sha1(open('build/lantern.sfc', 'rb').read()).hexdigest()
     open('build/ch1_end.state', 'wb').write(d.e.save_state())
     open('build/ch1_end.rom', 'w').write(rom_hash)
+    playkit.save_reading('build/ch1_end.state')
 except GameOver:
     ok = False
     snap('GAME OVER')
 
 frames = d.r16('play_frames') + (d.r16('play_frames', 2) << 16)
+print(f'reading: {reading.secs / 60:.1f} min ({playkit.READ_WPM} wpm + {playkit.READ_BOX:.0f} s a box); '
+      f'with reading {frames / 3600 + reading.secs / 60:.1f} min')
 print(f'result: {"END OF CHAPTER" if ok else "GAME OVER"}  lv {lv()}  battles {stats["battles"]} '
       f'(won {stats["won"]})  tonics used {stats["tonics"]}  inn {stats["inn"]}  '
       f'play time {frames / 60 / 60:.1f} min (scripted, text skipped)  wall {time.time() - t_start:.0f}s')

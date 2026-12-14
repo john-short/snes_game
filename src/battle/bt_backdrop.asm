@@ -11,7 +11,8 @@
 ; The NMI writes the ch1/ch2 table addresses from water_ptr / water_cptr, so
 ; battle points those at its own tables; water_on is parked in bd_wsave.
 ; BackdropTable entry (20 bytes): chr ptr (3), chr bytes (2), map ptr (3),
-;   pal ptr (3), sky ptr (3), parallax ptr (3), 0 (3).
+;   pal ptr (3), sky ptr (3), parallax ptr (3), dawn record ptr (3; 0 = none: 96 palette bytes
+;   then a sky table, used once F_SIGNAL_DONE is set).
 ; Parallax data: 4 drift speeds, 224 depth bytes, 224 mode bytes
 ;   (bits 0-1 drift class, 2-3 wobble amplitude, 4-7 wobble phase step).
 ; ---------------------------------------------------------------------------
@@ -75,6 +76,35 @@ BtLoadBackdrop:
  sta $4320
  lda #<CGADD
  sta $4321
+ ; a dawn record (backdrops.py DAWN: palette + sky for the same tiles) once the
+ ; signal is done: the fort's casemate without its stars (Ch5 r2)
+ A16
+ lda.l BackdropTable+19,x
+ and #$00FF
+ beq @nodawn
+ lda #F_SIGNAL_DONE
+ jsl TestFlag
+ beq @nodawn
+ lda.l BackdropTable+17,x
+ sta ptr0
+ lda.l BackdropTable+19,x
+ and #$00FF
+ sta ptr0+2
+ lda #96
+ sta t0
+ phx
+ lda #80
+ jsl PaletteLoad
+ plx
+ lda.l BackdropTable+17,x
+ clc
+ adc #96
+ sta water_cptr
+ A8
+ lda.l BackdropTable+19,x
+ sta $4324
+@nodawn:
+ A8
  ; ch1: parallax table in WRAM
  lda #$02                ; one register written twice
  sta $4310

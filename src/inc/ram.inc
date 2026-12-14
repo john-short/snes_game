@@ -206,6 +206,13 @@ beam_oy:       .res 2
 beam_py:       .res 2
 beam_w:        .res 2
 beam_r:        .res 2
+sight_cool:    .res 2     ; frames before a guard can spot the player again (field/sight.asm)
+sight_fwd:     .res 2     ; SightCheck scratch
+sight_lat:     .res 2
+sight_k:       .res 2
+sight_gx:      .res 2
+sight_gy:      .res 2
+follow_slot:   .res 2     ; actor*2 of the party's follower (field/sight.asm), 0 = none
 fog_lv:        .res 2     ; fog map thickness (light.asm FogLevel): unlit marker lamps, 0 = clear
 fog_was:       .res 2     ; nonzero: colour 0 was set for fog (put back to black off fog maps)
 .endv

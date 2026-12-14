@@ -40,6 +40,7 @@
 .include "field/light.asm"
 .include "field/water.asm"
 .include "field/beam.asm"
+.include "field/sight.asm"
 
 ; ---------------- bank $82: battle ----------------
 .org $828000

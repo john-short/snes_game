@@ -355,8 +355,34 @@ that reviewers should look at. It is a work in progress, not a final report.
   marines (formation `pos`).
 - Split: the Shoals map redraw is done by the Flats/cave art thread, the fort interiors' furnishing by the archive
   art thread.
-- Still open from r2: Hob's wound mid-fight (needs a battle-script hook), guard sight cones, a painted turret under
-  the Mode 7 lens and a Beam Sweep wedge, the casemate backdrop still starry after dawn.
+- Still open from r2: Hob's wound mid-fight (needs a battle-script hook).
+
+## Chapter 5 review r2 fixes, part 2 (Dec 14)
+- Guard sight cones (field/sight.asm, mapc `+watch`): the yard marines, the cell guards and the Shoals picket look
+  up to 4 cells ahead in a cone (one cell wide at 2, two at 4); crates, guns and walls on the line hide the party.
+  Spotted, the guard's script runs (a fight, the guard sent off), then 3 s grace. No visible cone: read a guard by
+  which way it faces.
+- Hob follows the party from the oubliette until the Argus scene (`FollowerTable`, a non-solid actor in the highest
+  free slot that steps into the cell the player left). Talking to him: two short exchanges (`f5_hob_walk`, HOB_W1/2).
+- The Argus turret: a colour-window silhouette (yoke arms with square capitals and trunnion pins, gallery, coursed
+  drum) darkened out of the sky by HDMA ch3 under the Mode 7 lens. Beam Sweep and Lens Flare light a cone from the
+  lens to the party instead of whitening the screen.
+- The casemate backdrop has a dawn version (bdscenes `fort(dawn=True)`, backdrops `dawn_record`): after SIGNAL_DONE
+  fort fights show a dawn sky with no stars (same tiles, refitted palette + sky table).
+- Reading time: every play script now prints `reading:` (180 wpm + 1 s a box, counted from the text boxes the run
+  actually shows) and the total carries through the chain. Chain on this build (scripted field time excludes battles):
+
+  | Chapter | scripted | reading | with reading | fights |
+  |---|---|---|---|---|
+  | 1 | 7.0 | 8.7 | 15.7 | 53 |
+  | 2 | 5.6 | 13.6 | 19.2 | 29 |
+  | 3 | 6.2 | 16.9 | 23.1 | 52 |
+  | 4 | 5.1 | 24.1 | 29.3 | 45 |
+  | 5 | 4.0 | 49.6 | 53.6 | 26 |
+  | Ch1-5 | 27.9 | 112.9 | 140.9 | 205 |
+
+  Battles come on top (a human fight is roughly 30-60 s, so 200 fights add ~1.5-3 h). Ch5 is ~54 min plus 26
+  fights (~15-25 min) against the plan's 75 min. Reading varies by a few minutes between runs (catches, retreats).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
