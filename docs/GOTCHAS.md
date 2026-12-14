@@ -235,6 +235,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   "624 unique metatiles (max 512)". Check `mapc` output after adding orientations.
 - Moving stamps beside the Hollow can block the walk from the east to the south exit (68,55): the build's reach check
   catches it ("trigger ... unreachable"). Keep x 65-68 open below the ring.
+- A seabed tile can't mix palette 1 (mud) and palette 2 (island/cliff): "tile uses several sub-palettes". Painted
+  island cells use the stone-tinted mud (`imud`) for their ground.
+- `ts_seabed.HOLLOW_CAPS` is painted over fixed map cells: if the Hollow ring moves, `ch2.hollow_caps` asserts;
+  re-dump the cells and update the spec (and `CAP_LIP`/`CAP_TCOL` if the east wall's run moved).
 - A 1:2 cliff wall shows only a thin kerb from the 3/4 view (its face is ~12 px wide): where a face must read, use 2:1.
 - Cloud shadows (clouds.py) must stay at most 64 lines tall: CloudBuild drops a cloud whose top row is more than
   64 lines above the screen, so a taller one vanishes while its lower part is still on screen. Widths up to ~250

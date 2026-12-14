@@ -124,10 +124,8 @@ def scatter(m, rnd, tiles, n, x, y, w, h, on=MUDS, clear=1):
 SPLICE = {
     'salt_a': {'small': ([0, 1, 2, 4, 5, 6], [0, 1, 3, 4]), 'long': ([0, 1, 2, 3, 3, 3, 4, 5, 6], None),
                'tall': ([0, 1, 3, 5, 6], [0, 1, 2, 2, 3, 4])},
-    'pond_b': {'long': ([0, 1, 2, 2, 2, 3, 4], None), 'tall': (None, [0, 1, 1, 2, 3])},
-    'pond_c': {'small': ([0, 1, 3], [0, 2]), 'long': ([0, 1, 1, 2, 2, 3], None)},
-    'damp_a': {'long': ([0, 1, 2, 2, 3, 4], None), 'small': ([0, 2, 4], [0, 2])},
-    'damp_b': {'tall': (None, [0, 1, 1, 2, 3]), 'small': ([0, 1, 3], [0, 1, 3])},
+    'pond_c': {'small': ([0, 1, 3], [0, 2]), 'long': ([0, 1, 1, 2, 2, 3], None), 'tall': (None, [0, 1, 1, 2]),
+               'big': ([0, 1, 1, 2, 2, 3], [0, 1, 1, 2]), 'wide': ([0, 1, 1, 1, 2, 2, 3], [0, 1, 1, 2])},
     'islet_b': {'wide': ([0, 1, 2, 2, 3, 4], None)},
     'islet_c': {'wide': ([0, 1, 2, 3, 3, 4, 5], None), 'narrow': ([0, 1, 4, 5], None)},
 }
@@ -177,6 +175,26 @@ def stamp_near(m, nm, x, y, hf=False, vf=False, reach=4):
         if stamp(m, nm, x + dx, y + dy, hf, vf):
             return True
     return False
+
+
+def hollow_caps(m):
+    """The Hollow ring east wall's painted end caps (ts_seabed.HOLLOW_CAPS,
+    art-r9): check the cells are the ones the caps were painted over, then set
+    the cap cells."""
+    from ts_seabed import HOLLOW_CAPS
+    mt = tileset_data('seabed')['metatiles']
+    for tag, sp in HOLLOW_CAPS.items():
+        for cy, row in enumerate(sp['cells']):
+            for cx, want in enumerate(row):
+                x, y = sp['x0'] + cx, sp['y0'] + cy
+                have = m.get(x, y)
+                if want is None:
+                    continue
+                ok = have in MUDS or have.startswith('mud') if want == 'mud' else have == want
+                assert ok, f'hollow cap {tag}: ({x},{y}) is {have}, painted over {want}: update HOLLOW_CAPS'
+                nm = f'isle_s2cap{tag}_{cx}_{cy}'
+                if nm in mt:
+                    m.set(x, y, nm)
 
 
 def damp_patches(m, spots):
@@ -371,7 +389,7 @@ def flats():
     # rim, then 2:1 and 1:2 runs widening down to straight sides, drawn with
     # the isle's rim cells (rim_slopes) instead of the auto-tiler's 45-degree steps
     ring_w = coast_rows(44, [('v', 1), ('dr2', 5), ('dr12', 4), ('dr12', 4), ('v', 8)], lo=0, hi=78)  # mirrored: x = 78 - e
-    ring_e = coast_rows(44, [('v', 1), ('dr2', 7), ('dr12', 6), ('v', 8)], lo=0, hi=78)
+    ring_e = coast_rows(44, [('v', 1), ('dr2', 6), ('dr12', 4), ('v', 11)], lo=0, hi=78)
     ring_rim_w, ring_rim_e = {}, {}
     for y in range(34, 56):
         (ew, tw), (ee, te) = ring_w[y - 34], ring_e[y - 34]
@@ -390,7 +408,7 @@ def flats():
     # faces (slope_faces) and a short straight jog at the bend; below the
     # bends the walls run straight down to the map edge
     west = coast_rows(36, [('dl12', 4), ('dl2', 1)], lo=20, hi=40)
-    east = coast_rows(36, [('dl2', 2), ('dl12', 2)], lo=20, hi=40)                 # mirrored about x = 39
+    east = coast_rows(36, [('dl2', 2)], lo=20, hi=40)                 # mirrored about x = 39
     wslope, eslope = {}, {}
     for y in range(36, 56):
         i = y - 38
@@ -493,7 +511,7 @@ def flats():
     # islets stand in three outlines each way: a variant (SPLICE) re-lays the
     # islet's own columns, wider or narrower, so no two caps match (art-r9)
     for nm, (x, y), flip in (('islet_c:wide', (24, 24), False), ('islet_b', (47, 20), False),
-                             ('islet_b', (13, 42), True), ('islet_c:narrow', (66, 46), True),
+                             ('islet_b', (13, 42), True), ('islet_c:narrow', (63, 46), True),
                              ('islet_d', (16, 31), False), ('islet_b:wide', (61, 24), False)):
         nm, _, var = nm.partition(':')
         w, h = tileset_data('seabed')['pictures'][nm]
@@ -530,11 +548,11 @@ def flats():
         [('salt_a:long', 25, 9, False, False), ('salt_a:small', 32, 12, True, True)],     # the big double pan in the north
         [('salt_a:tall', 14, 21, False, False)],                                     # by the trail, alone
         [('salt_a', 47, 27, True, True)],                                       # under islet_b's south face
-        [('pond_b:long', 29, 28, False, False), ('pond_c:small', 33, 32, True, False)],    # a pool and its overflow
+        [('pond_c:wide', 29, 28, False, False), ('pond_c:small', 33, 32, True, False)],    # a pool and its overflow
         [('pond_c:long', 54, 31, False, False)],
-        [('pond_b:tall', 15, 51, False, False)],
+        [('pond_c:tall', 15, 51, False, False)],
         [('pond_c', 63, 52, True, False)],
-        [('pond_b', 45, 7, False, False), ('pond_c:small', 40, 5, True, False), ('pond_c', 49, 9, True, False)],
+        [('pond_c:big', 45, 7, False, False), ('pond_c:small', 40, 5, True, False), ('pond_c', 49, 9, True, False)],
         [('pond_c', 33, 45, False, False)],
         [('pond_c:long', 45, 50, True, False)],
     ]
@@ -573,10 +591,10 @@ def flats():
     pic(m, 'smack', 13, 46)
     pic(m, 'buoy', 30, 15)                               # beside the trail: the dead lantern buoy
 
-    damp_patches(m, [('damp_a:long', 26, 31, 0), ('damp_b:small', 35, 26, 0),               # round the west pools
-                     ('damp_a', 46, 11, 1), ('damp_b:tall', 39, 9, 0),                # the north chain
-                     ('damp_a:small', 64, 16, 0), ('damp_b', 63, 21, 0), ('damp_b:tall', 62, 37, 0), ('damp_a:long', 63, 42, 1),
-                     ('damp_b:small', 21, 47, 0), ('damp_a', 36, 48, 1), ('damp_b', 56, 34, 0)])
+    damp_patches(m, [('damp_a', 26, 31, 0), ('damp_b', 35, 26, 1),               # round the west pools
+                     ('damp_a', 46, 11, 1), ('damp_b', 39, 9, 1),                # the north chain
+                     ('damp_a', 64, 16, 0), ('damp_b', 63, 21, 1), ('damp_b', 62, 37, 0), ('damp_a', 63, 42, 1),
+                     ('damp_b', 21, 47, 1), ('damp_a', 36, 48, 1), ('damp_b', 56, 34, 0)])
 
     # ---- dressing: kelp beds (fights), coral and rock on the open mud ----
     for (x, y, w, h) in ((14, 26, 6, 3), (30, 31, 6, 3), (52, 33, 5, 3), (18, 48, 5, 3), (11, 34, 3, 5)):
@@ -640,6 +658,7 @@ def flats():
     m.warp(wx, wy - 1, 'wreck_1', 10, 26, 'up')
     m.warp(wx + 1, wy - 1, 'wreck_1', 10, 26, 'up')
     m.init = 'f_init'
+    hollow_caps(m)
     mud_pattern(m, 0)
     m.write()
 
