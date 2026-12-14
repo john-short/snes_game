@@ -438,5 +438,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   lerps the wrong values (the tower drifts off screen).
 - **A shell script with `set -e` stops at a false `[ ... ] && ...`.** A quick-rebuild script used it for an optional
   step and silently stopped before the assembler, so tests ran on an old ROM. Use `if ...; then ...; fi`.
+- **A party change doesn't change the map's fights.** rime_2 rolls full `frost` packs even after the seal leaves
+  Mira alone; use `calm` (or a solo encounter group) whenever a scene ends with a smaller party on a fight map.
 - **Party actors under the box.** A spawned actor standing in the bottom 64 px of the screen is behind the dialogue
   box: stand them higher, `pan` up, or use `boxtop on`.

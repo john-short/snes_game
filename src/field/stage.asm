@@ -55,7 +55,7 @@ StageOp:                     ; A = sub-op (from OpStage, bank $81)
 
 StageOps:
  .dw StParty, StEmote, StPose, StPan, StFadeWhite, StWhiteIn, StLightBeam, StVista
- .dw StTint, StBoxTop, StRing, StSky
+ .dw StTint, StBoxTop, StRing, StSky, StCalm
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -1245,6 +1245,13 @@ StSkyDraw:
  ply
  dey
  bne @star
+ rts
+
+; ---------------------------------------------------------------------------
+; calm: no more random fights on this map until it is left (a scene's quiet walk-off).
+StCalm:
+ .ai16
+ stz enc_table
  rts
 
 ; ---------------------------------------------------------------------------

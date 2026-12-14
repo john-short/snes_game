@@ -191,6 +191,7 @@ script r6_seal
   leave tamsin
   text "Tamsin: We'll be right here, keeper! Right here!"
   text "Mira goes up alone."
+  calm
 done:
   end
 

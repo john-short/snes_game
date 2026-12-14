@@ -239,6 +239,7 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
   DrawActors draws nothing while `st_sky` is set; a lightbeam is parked and comes back with `sky off`.
 - **boxtop on|off**: `text_top`; `TextRowY` gives the dialogue box row for every text path (choice boxes too).
   Reset when a script ends.
+- **calm**: `enc_table` = 0 until the next map load (Mira's solo walk from the Rime seal).
 - `StageReset` (FieldEnterMap) clears beam, emotes, camera lock, tint, white and sky.
 
 ## Field engine (bank $81)
