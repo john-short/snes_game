@@ -28,11 +28,15 @@ DIR = os.path.join(ROOT, 'assets', 'audio', 'samples')
 TABLE = {
     'piano':    ('oneshot', 65, 0.20, 0.040, 9, dict(sr=13), 2.0),
     'strings':  ('sus', 54, 0.14, 0.100, 8, dict(a=12), 3.0),
-    'cello':    ('sus', 38, 0.14, 0.110, 17, dict(a=12), 2.4),
-    'flute':    ('sus', 69, 0.12, 0.080, 7, dict(a=14), 3.0),
-    'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=14), 2.0),
-    'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=13), 1.6),
-    'brass':    ('sus', 55, 0.12, 0.090, 8, dict(a=15), 3.0),
+    'cello':    ('sus', 38, 0.14, 0.110, 17, dict(a=10), 2.4),
+    # the flute: three non-vibrato recordings as key zones (mml.ZONES), a soft
+    # 96 ms attack (a=8; at a=14 it spoke in 6 ms, "a drunk violin" with the loop warble)
+    'flute_lo': ('sus', 60, 0.10, 0.070, 12, dict(a=8), 2.4),
+    'flute':    ('sus', 69, 0.10, 0.070, 12, dict(a=8), 2.4),
+    'flute_hi': ('sus', 76, 0.10, 0.070, 10, dict(a=8), 2.0),
+    'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=9), 2.0),
+    'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=9), 1.6),
+    'brass':    ('sus', 55, 0.12, 0.090, 8, dict(a=12), 3.0),
     'fiddle':   ('sus', 57, 0.12, 0.080, 7, dict(a=14), 3.0),
     'harp':     ('oneshot', 47, 0.22, 0.032, 10, dict(sr=15), 2.0),
     'pizz':     ('oneshot', 36, 0.16, 0.024, 14, dict(sr=19), 1.8),
@@ -166,6 +170,23 @@ def short_xfade_loop(y, a, L, period):
     return out, st
 
 
+def level_loop(y, start, period):
+    """Make the loop's level flat, seam included (the envelope is taken round the
+    loop as a circle). What the loop still held of the player's swell, or the dip
+    of the cross-fade, came back every pass: a 2-3 dB tremolo at the loop rate on
+    every held note (5-24 Hz, faster up the range: the flute's "drunk violin").
+    sustain.py measures it in the emulator."""
+    y = np.asarray(y, dtype=np.float64).copy()
+    lp = y[start:]
+    L = len(lp)
+    w = max(8, int(round(4 * period)))
+    ext = np.concatenate([lp[-w:], lp, lp[:w]])
+    env = np.sqrt(np.maximum(np.convolve(ext * ext, np.ones(w) / w, mode='same'), 1e-12))[w:w + L]
+    g = env.mean() / env
+    y[start:] = lp * g
+    return y
+
+
 def flutter_db(inst, period):
     """Level movement (p95 - p5, dB) over two passes of the loop."""
     x = np.asarray(inst.samples, dtype=np.float64)
@@ -285,6 +306,7 @@ def build_at(name, row, x, f0):
         a = max(int(secs * rate) // 16 * 16, L + 16)
         y = flatten(y[:a + L], a - L, a + L, period)
         y, start = short_xfade_loop(y, a, L, period)
+        y = level_loop(y, start, period)
         loop_rms = math.sqrt((y[start:] ** 2).mean())
         gain = min(0.25 / max(loop_rms, 1e-6), 0.95 / np.abs(y).max())
         y = y * gain
@@ -303,8 +325,14 @@ def build_at(name, row, x, f0):
     return inst, period, info
 
 
+# Extra key zones with no synth counterpart, appended after the bank in this
+# order (instrument numbers never shift).
+EXTRA = ['flute_lo', 'flute_hi']
+
+
 def apply(insts, report=None):
-    """Replace synth instruments by recorded ones where a sample exists."""
+    """Replace synth instruments by recorded ones where a sample exists, then
+    append the extra key zones."""
     out = []
     for ins in insts:
         row = TABLE.get(ins.name)
@@ -312,6 +340,9 @@ def apply(insts, report=None):
             out.append(build(ins.name, row, report))
         else:
             out.append(ins)
+    for name in EXTRA:
+        if os.path.exists(os.path.join(DIR, name + '.wav')):
+            out.append(build(name, TABLE[name], report))
     return out
 
 

@@ -21,7 +21,7 @@
 #def OOM c4 r4 < g4 > r4
 #def SN c4 c8. c16 c8 c16 c16 c8 c8
 #ch 1
-@horn v100 p9 o4 l4 E1 V30,7,40
+@horn v100 p9 o4 l4 E1 V24,7,40
 r1 r1
 L
 {MA} {MA2} {MB} {MB2}
