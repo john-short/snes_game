@@ -223,9 +223,9 @@ ENEMIES = [
     E('Hollow Keeper', 42, 'robed:hollow', (1.1, 1.1, 1.2, 0.9, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (2, 'Drain'), (1, 'Tick')], drop=('Starwater', 15), xp=0.55),
     E('Light Eater',  43, 'slime:void',   (1.1, 1.1, 1.1, 0.9, 1.4, 0.9), weak='light', resist='dark water', ai=[(3, 'attack'), (1, 'Starve Light')], drop=('Tide Draught', 50), xp=0.55),
     # the light wells: one hero alone (like the Rime's solo foes, made for one)
-    E('Stray Wisp',   40, 'wisp:clock',   (0.45, 0.7, 0.8, 0.7, 1.0, 1.2), weak='light', resist='dark', ai=[(2, 'attack'), (1, 'Tick')], drop=('Oil Cask', 60), xp=0.6),
-    E('Stray Cog',    40, 'golem:gear',   (0.5, 0.75, 1.0, 0.6, 0.8, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60), xp=0.6),
-    E('Lost Keeper',  40, 'robed:hollow', (0.5, 0.75, 0.9, 0.7, 1.0, 0.9), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain')], drop=('Starwater', 10), xp=0.6),
+    E('Stray Wisp',   40, 'wisp:stray',   (0.45, 0.7, 0.8, 0.7, 1.0, 1.2), weak='light', resist='dark', ai=[(2, 'attack'), (1, 'Tick')], drop=('Oil Cask', 60), xp=0.6),
+    E('Stray Cog',    40, 'golem:cog',   (0.5, 0.75, 1.0, 0.6, 0.8, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60), xp=0.6),
+    E('Lost Keeper',  40, 'robed:lost', (0.5, 0.75, 0.9, 0.7, 1.0, 0.9), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain')], drop=('Starwater', 10), xp=0.6),
     # the governor at the foot of the pendulum shaft (boss; storm fouls it)
     E('The Regulator', 43, 'engine_boss:governor', (4.2, 1.2, 1.3, 1.1, 1.2, 0.9), weak='storm', resist='dark', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (1, 'Pendulum'), (1, 'Crush')], ai2=[(2, 'Pendulum'), (1, 'Tick'), (1, 'Rewind'), (1, 'Crush')], drop=('Starwater', 256)),
