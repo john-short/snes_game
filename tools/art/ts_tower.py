@@ -604,6 +604,7 @@ def vent_decal(seed, w=20, h=26):
 
 
 def rooms():
+    import fort_dress as D
     R = {}
     # ---- Hask: the Varrin stilt town on the dry coral ----
     # outdoor kit: stilt longhouses (plank fronts over their stilts, thatched
@@ -721,18 +722,34 @@ def rooms():
         block=[(C(10), C(14), C(12), C(15.5))],
     )
     # ==== Gale Rock Station (Admiralty): granite, whitewash, navy courses ====
+    # art pass (Dec 14): the station is a block on a rocky islet in the storm sea, not a wall across the
+    # map: a central gatehouse front, wings set back, two round turrets, slate roofs; the coast gets a
+    # surf rim and a low rock drop instead of faces; the boat hauled up, the mast, stores under a tarp
+    station = [('rrect', C(14), C(4), C(22), C(11), 8), ('rrect', C(9.5), C(4), C(26.5), C(9.5), 10),
+               ('ell', C(12), C(9.4), C(1.9), C(1.6)), ('ell', C(24), C(9.4), C(1.9), C(1.6))]
     R['gale_isle'] = dict(
-        w=36, h=28, seed=81, kind='flags', wall='brick', mass='void', fh=48,
-        floor=[('rect', 0, C(11), C(36), C(28))],
-        cut=[('rrect', C(11), C(5), C(25), C(11), 14)],          # the station block
-        zones=[(('ell', C(7), C(20), C(8), C(5)), 'rock', 83, 0.4), (('ell', C(30), C(22), C(7), C(5)), 'rock', 84, 0.45),
-               (('path', [(C(18), C(12)), (C(18), C(20)), (C(17), C(28))], C(2.8)), 'cobble', 85)],
-        inlays=[('puddle', C(9), C(14), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5),
-                ('rocks', ('rect', C(0), C(12), C(12), C(27)), 7, 5, 13, 81),
-                ('rocks', ('rect', C(24), C(12), C(36), C(27)), 7, 5, 13, 82)],
-        features=[(C(17.5), 'gate', C(11)), (C(13), 'window', C(11)), (C(22), 'window', C(11)),
-                  (C(15), 'banner', C(11)), (C(20.5), 'board', C(11))],
+        w=36, h=28, seed=81, kind='basalt', wall='brick', mass='sea', void_mass='sea', fh=48,
+        floor=[('poly', [(C(x), C(y)) for (x, y) in (
+            (1.4, 14.5), (2.2, 12), (3.6, 10.6), (5.8, 9.8), (7, 8.4), (9.4, 7.6), (12, 7), (24, 7), (26.6, 7.8),
+            (28.2, 7.4), (30.4, 8.8), (32.6, 10.2), (33.4, 12.4), (34.8, 14), (34.4, 16.6), (35, 18.4), (33.8, 21),
+            (32.4, 22.2), (31, 24.6), (28.6, 25.4), (26.2, 26.8), (22.6, 27), (22.6, 28), (13, 28), (13, 27),
+            (10.4, 26.4), (8, 26.8), (5.6, 25.2), (4.4, 23.4), (2.6, 22.4), (2.2, 19.6), (1, 17.6))])],
+        cut=station, face_in=station, drop=(12, 'rock'), coast=True,
+        mass_zones=[(sh, 'roof') for sh in station],
+        zones=[(('ell', C(18), C(12.4), C(10.5), C(3)), 'flags', 83),            # the paved forecourt
+               (('path', [(C(18), C(11)), (C(18.3), C(16)), (C(17.4), C(21)), (C(17.5), C(28))], C(2.8)), 'cobble', 85)],
+        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5),
+                ('rocks', ('rect', C(2), C(16), C(12), C(25)), 4, 5, 12, 81),
+                ('rocks', ('rect', C(24), C(16), C(34), C(24)), 3, 5, 12, 82)],
+        features=[(C(17), 'gate', C(11)), (C(15), 'window_lit', C(11)), (C(20.5), 'board', C(11)),
+                  (C(10.2), 'window', C(9.5)), (C(14.2), 'banner', C(9.5)), (C(21.6), 'banner', C(9.5)),
+                  (C(25.2), 'window', C(9.5)), (C(11.5), 'slit', C(11)), (C(23.5), 'slit', C(11))],
         doors=[(17, 10), (18, 10)],
+        dress=[(C(4), C(21) + 4, D.rowboat(1, 44)), (C(8) + 4, C(23) + 6, D.Piece(TF._coil_cv(5), flat=True)),
+               (C(27) - 10, C(15) - 58, D.mast(2, 60)),
+               (C(21) + 8, C(12) + 4, D.tarp_stack(3)), (C(24) + 6, C(13) + 6, D.oil_cask(4)),
+               (C(25) + 8, C(12) + 10, D.oil_cask(5)), (C(7) + 6, C(12) + 4, D.crate(20, 20, seed=6)),
+               (C(9) + 2, C(12) + 10, D.crate(18, 18, seed=7, stencil=TF.RED[1])), (C(8) + 2, C(14) + 6, D.oil_cask(6))],
     )
     band = (C(4), C(15), C(24), C(3))                     # the draught across the wind hall (x, y, w, h)
     R['gale_1'] = dict(
@@ -743,6 +760,15 @@ def rooms():
         decals=[(band[0], band[1], wind_decal(band[2], band[3], 1, east=True)),
                 (C(22), C(11.5), vane_decal(C(6), C(3.5), 2)), (C(25), C(20) - 8, lever_decal())],
         block=[(C(22), C(11.5), C(28), C(15)), (C(25), C(20) + 4, C(26), C(21))],
+        # art pass: kit kept off the draught (rows 15-17) and the lever: the weather desk and stores north,
+        # tarp, casks, sandbags and the fitter's bench south
+        dress=[(C(8), C(11) + 6, D.desk(40, 20, seed=11, things=[('openbook', 4, 2), ('ink', 18, 4), ('lamp', 30, -2)])),
+               (C(9) + 2, C(10) + 4, D.chair('s')), (C(17) + 4, C(11) + 8, D.crate(20, 20, seed=12)),
+               (C(19) + 2, C(12) + 4, D.oil_cask(13)), (C(13), C(12) + 6, D.Piece(TF._coil_cv(5), flat=True)),
+               (C(4) + 4, C(18) + 6, D.tarp_stack(14)), (C(7) + 8, C(19) + 6, D.oil_cask(15)), (C(8) + 10, C(20) + 4, D.oil_cask(16)),
+               (C(10) + 4, C(21) + 2, D.Piece(TF._coil_cv(4), flat=True)),
+               (C(17) + 8, C(18) + 8, D.workbench(40, seed=17, things=[('tools', 4, 6), ('rag', 22, 10)])),
+               (C(21) + 6, C(21) + 4, D.sacks(18, n=3)), (C(19) + 6, C(22) + 6, D.bucket(19))],
         doors=[(4, 11), (5, 11)],
         alts=[('west', dict(decals=[(band[0], band[1], wind_decal(band[2], band[3], 1, east=False))]),
                [(x, y) for x in range(4, 28) for y in (15, 16, 17)], 'walk'),
@@ -754,15 +780,37 @@ def rooms():
                ('rect', C(21), C(9), C(23), C(11))],
         features=[(C(21), 'arch', C(11)), (C(6), 'rack'), (C(9), 'window'), (C(12), 'board'),
                   (C(15), 'banner'), (C(18), 'rack')],
+        # art pass: the marines' floor of a storm station: the stove (its lamp is the q6_stove actor),
+        # bunks along the south curve, the mess table, oilskins on a stand, a bucket under a leak
+        inlays=[('glow', C(8), C(12), 40, 22), ('puddle', C(17), C(19) + 4, 14, 5)],
+        dress=[(C(7) - 2, C(12) - 28 - 22, D.stove(21, pipe=22)),
+               (C(8) + 4, C(17) + 6, D.bunk(22, blanket=TF.NAVY[1:3], kind='sleeper')),
+               (C(10) + 2, C(18) + 2, D.bunk(23, blanket=TF.NAVY[1:3], kind='rumpled')),
+               (C(12) + 6, C(18) + 8, D.bunk(24, blanket=TF.NAVY[1:3], kind='made', things=[('book', 6, 22, TF.RED[1])])),
+               (C(20) + 2, C(18) + 4, D.bunk(25, blanket=TF.NAVY[1:3], kind='stripped')),
+               (C(8) + 6, C(16), D.footlocker(26)), (C(12) + 8, C(17) + 2, D.kitbag(27)),
+               (C(14) + 4, C(15) + 2, D.long_table(64, 22, seed=28, things=[('mug', 8, 5), ('plate', 24, 9),
+                                                                          ('cards', 44, 8, 4), ('mug', 52, 4)])),
+               (C(15), C(14) + 4, D.stool()), (C(17) + 6, C(14) + 2, D.stool()), (C(16) + 2, C(16) + 14, D.stool()),
+               (C(23), C(13) + 4, D.coatstand(coat=TF.OLIVE)), (C(17) + 4, C(18) + 10, D.bucket(29)),
+               (C(4) + 6, C(14) + 4, D.sea_chest(30, w=22)), (C(25), C(15) + 4, D.crate(18, 18, seed=31))],
         doors=[(21, 10), (22, 10)],
     )
+    # the gallery: a ledge round the outside of the tower with a parapet over the storm sea (the south
+    # edge's coping is the parapet, the outer wall drops 40 px to the sea); the chest sits in a lookout bay
     R['gale_gallery'] = dict(
-        w=36, h=18, seed=90, kind='flags', wall='brick', fh=48,
-        floor=[('rrect', C(1), C(10), C(35), C(17), 18)],
+        w=36, h=18, seed=90, kind='flags', wall='brick', fh=48, drop=(40, 'brick'),
+        floor=[('rrect', C(1), C(10), C(35), C(14.6), 10), ('ell', C(18.5), C(14.6), C(3.2), C(1.9))],
+        mass_zones=[(('rect', 0, C(13), C(36), C(18)), 'sea')],
         features=[(C(3), 'arch', C(10)), (C(31), 'arch', C(10)), (C(9), 'window'), (C(17), 'window'),
                   (C(25), 'window')],
-        inlays=[('puddle', C(8), C(14), 30, 6), ('puddle', C(20), C(15), 22, 5), ('puddle', C(28), C(13), 16, 5)],
+        inlays=[('puddle', C(8), C(12.6), 30, 5), ('puddle', C(22), C(13.2), 22, 4), ('puddle', C(28), C(12), 16, 4)],
         doors=[(3, 9), (4, 9), (31, 9), (32, 9)],
+        dress=[(x, C(14.6) - 7, D.merlon(k)) for k, x in enumerate(range(C(1) + 14, C(35) - 14, 34))
+               if not C(15.4) < x < C(21.2)] + [
+               (C(6) + 4, C(12) + 4, D.tarp_stack(41)), (C(11) + 4, C(13) + 2, D.lifebuoy()),
+               (C(25) + 6, C(13), D.Piece(TF._coil_cv(5), flat=True)), (C(28) + 4, C(12) + 10, D.oil_cask(42)),
+               (C(13) + 2, C(13) + 4, D.bucket(43))],
     )
     R['gale_top'] = dict(
         w=22, h=24, seed=92, kind='flags', wall='brick',
@@ -770,6 +818,12 @@ def rooms():
         features=[(C(4), 'window_moon'), (C(8), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon')],
         decals=[(C(11) - 22, C(13.5) - 18, dais_decal()), (C(16), C(17), telescope_decal())],
         block=[(C(10), C(13), C(12), C(14.5)), (C(16), C(17) + 8, C(17) + 8, C(18) + 8)],
+        # art pass: the lamp room's keep: oil casks, the log desk, wick spools and rags by the dais,
+        # oilskins on a stand; rows 19-22 (the roc, Corvane's walk) stay clear
+        dress=[(C(3) + 6, C(14) - 4, D.oil_cask(51)), (C(4) + 8, C(15), D.oil_cask(52)), (C(3) + 4, C(16) + 6, D.barrel(53, lying=True)),
+               (C(13) + 6, C(11) + 4, D.desk(34, 18, seed=54, things=[('openbook', 3, 2), ('ink', 16, 4), ('lamp', 24, -2)])),
+               (C(14) + 6, C(10) + 2, D.chair('s')), (C(8) + 6, C(15) + 6, D.wick_spool()),
+               (C(13) + 4, C(15) + 8, D.Piece(TF._rag_cv(), flat=True)), (C(18) + 2, C(14) + 4, D.coatstand(coat=TF.OLIVE))],
     )
     return R
 
@@ -817,15 +871,17 @@ ROOM_SETS = {
     'skerry_hi': ('skerry_3', 'skerry_top'),
     'gale_out': ('gale_isle',),
     'gale_in': ('gale_1',),
-    'gale_mid': ('gale_2', 'gale_top'),
+    'gale_mid': ('gale_2',),
+    'gale_top': ('gale_top',),
     'gale_gal': ('gale_gallery',),
 }
 DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry', 'skerry_mid': 'skerry', 'skerry_hi': 'skerry',
-            'gale_out': 'gale', 'gale_in': 'gale', 'gale_mid': 'gale', 'gale_gal': 'gale'}
+            'gale_out': 'gale', 'gale_in': 'gale', 'gale_mid': 'gale', 'gale_top': 'gale',
+            'gale_gal': 'gale'}
 PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench', 'brazier'},
          'skerry_out': {'brazier', 'crate'}, 'skerry_in': {'brazier', 'crate', 'keg'}, 'skerry_mid': {'brazier', 'crate', 'keg'},
          'skerry_hi': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg'}, 'gale_in': {'crate'},
-         'gale_mid': {'crate', 'crates', 'table', 'bench', 'keg'}, 'gale_gal': set()}
+         'gale_mid': {'crate', 'crates', 'table', 'bench', 'keg'}, 'gale_top': set(), 'gale_gal': set()}
 
 
 
