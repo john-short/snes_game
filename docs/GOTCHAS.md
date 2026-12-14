@@ -337,6 +337,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   blocking it. Thick fog masks BG1/BG2 (not OBJ) outside the outer circle, so what shows there is colour 0 + the bank
   grey: @fog sets colour 0 to `FOG_C0` and `fog_was` puts it back to black on the next non-fog map. OBJ palettes 0-3
   get no math, so wisps and lamp sprites in those palettes stay vivid through the fog.
+- **A map init, NPC or trigger script must end with `end`, never a top-level `ret`.** `ret` with no caller pops
+  garbage and runs it (it started a garbled battle on entering the Veil Lantern). `ret` is for scripts that are
+  only ever inlined by `call`.
+- **A beam set may hold at most two spans per 2-px row** (HDMA ch3 has two windows). ch6_lantern checks every mirror
+  state; three beams crossing one row need a block cell to cut one short.
+- **Text banks are nearly full** (Dec 14: `$FF` ~450 bytes left after `$B9-$BF`, `$89`). New chapters need DTE
+  compression or new spill banks.
 - **The map flags byte is full.** Flags 1-128 sit in header byte +5; `storm` 256 and any newer flag go in the high flags byte at +31 (mapc writes `fl >> 8`, map.asm ORs it into the high byte of `map_flags`). Test such flags in 16-bit A (`and #256`); an 8-bit `bpl`/`bit` only sees bits 0-7 (fog 128 uses that).
 - **Painted-room alternate cells must sit above (lowest row the player can stand on) - 7.** ch6.room_map uses the
   first plain-floor row; in the Mire the floor near the stair is peat (not plain), so ch6_mire.room_map takes the

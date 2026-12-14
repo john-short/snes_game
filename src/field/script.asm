@@ -86,7 +86,7 @@ ScrOps:
  .dw OpInn, OpSave, OpCopyTile, OpMove, OpFace, OpShow, OpHide, OpFadeOut
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
- .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow
+ .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow, OpRelight
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -1037,6 +1037,10 @@ OpRecalc:              ; re-evaluate NPC visibility conditions
  rts
 OpFlash:
  jsl ScreenFlash
+ clc
+ rts
+OpRelight:             ; re-apply the map's light (a mirror turned: light.asm picks the beam state again)
+ jsl LightRestore
  clc
  rts
 OpSetLeader:           ; change player sprite to party leader's

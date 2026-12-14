@@ -264,3 +264,10 @@ storm_f:       .res 2     ; frames left of the current flash
 .endv
 .assert storm_f + 2 <= $0200, "storm vars overflow into OAM shadow"
 
+; light beams (Veil Lantern; tools/art/shafts.py BEAMS, light.asm ShaftFind/CloudBuild)
+.virtual storm_f + 2
+light_len:     .res 2     ; CloudBuild: bytes of shape entries in this map's set (32, or a beam state's stride)
+light_mg:      .res 2     ; CloudBuild @put scratch: merged window word
+.endv
+.assert light_mg + 2 <= $0200, "beam vars overflow into OAM shadow"
+

@@ -167,8 +167,8 @@ def veil():
     for t in ('pave2', 'pave3'):                       # the processional way, swept
         m.replace(t, 'pave', 23, 8, 2, 14)
     # people
-    m.npc(23, 8, 'proctor', 'down', 'still', 'v_gateguard')            # 1
-    m.npc(24, 8, 'proctor', 'down', 'still', 'v_gateguard')            # 2
+    m.npc(23, 8, 'proctor', 'down', 'still', 'v_gateguard', 'unless L6_ARRIVED')   # 1 (on the barricade from Ch6)
+    m.npc(24, 8, 'proctor', 'down', 'still', 'v_gateguard', 'unless L6_ARRIVED')   # 2
     m.npc(15, 15, 'elder', 'down', 'wander', 'v_scholar')              # 3
     m.npc(31, 15, 'scholar', 'left', 'wander', 'v_student')            # 4
     m.npc(10, 20, 'villager_f', 'right', 'still', 'v_vendor')          # 5: apothecary stall

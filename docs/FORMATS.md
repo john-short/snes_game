@@ -33,6 +33,10 @@ The generator named in each heading is the source of truth: change it and the 65
   inlines that script there (its labels renamed, its `ret` turned into a jump past the copy, its `end` kept), so
   shared scenes and the generated `tw_<room>_<alt>` / `w6_sail_<place>` scripts can be called from anywhere.
   An inlined script may not use a local `call` itself.
+- `relight` (no arguments): re-run `LightRestore`, so a lit map's light set is looked up again (the Veil Lantern
+  turns a mirror flag, then `relight` swaps the beam set: `BeamMaps` below).
+- Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, then `$FF`; scriptc `nxt()`).
+  Bank `$FF` had ~450 bytes free on Dec 14: dialogue needs DTE compression or more banks soon.
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
 - Strings are latin-1 and zero-terminated. `\x0e Name \x0f` at the start of a box is the speaker header; the compiler emits box and line breaks as control bytes.
 

@@ -618,6 +618,7 @@ DOCKS = [
     ('skerry', 876, 900, 'skerry_isle', 17, 28, 'up', '', (107, 115, 'left')),
     ('gale', 868, 236, 'gale_isle', 17, 26, 'up', '', (110, 29, 'right')),
     ('mire', 444, 932, 'mire_isle', 17, 26, 'up', '', (55, 116, 'up')),
+    ('lantern', 604, 386, 'veil', 23, 43, 'up', 'IA_DONE', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
 ]
 # landmark: world x, y, kind (0 tower, 1 town), flag that lights a tower ('' never)
 MARKS = [

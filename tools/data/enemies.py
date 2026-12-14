@@ -178,12 +178,19 @@ ENEMIES = [
     E('Peat Shambler', 33, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Strong Tonic', 70)),
     E('Mire Mother',  33, 'toad_boss:mire', (3.2, 1.0, 1.1, 1.0, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (1, 'Swallow'), (1, 'Regrow')], drop=('Leviathan Tine', 256)),
-    # Glass Tower
-    E('Prism Wisp',   26, 'wisp:prism',   (0.9, 0.8, 1.0, 1.4, 1.5, 1.4), weak='dark', resist='light', ai=[(1, 'attack'), (2, 'Glare')], drop=('Oil Cask', 50)),
-    E('Glass Golem',  27, 'golem:glass',  (1.6, 1.2, 1.6, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 70)),
-    E('Mirror Knight', 28, 'knight:mirror', (1.4, 1.2, 1.3, 1.1, 1.4, 1.0), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
-    E('The Faceted',  29, 'crystal_boss:glass', (10.0, 1.2, 1.3, 1.4, 1.4, 1.0), weak='dark', resist='light', boss=True, xp=5, gold=5,
-      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(1, 'Glare'), (2, 'Prism Ray'), (1, 'Regrow')], drop=('Archivist Rod', 256)),
+    # The Veil Lantern (Ch6 tier 2; either order with the Mire: the bots arrive L32-36)
+    E('Prism Wisp',   32, 'wisp:prism',   (0.9, 0.8, 1.0, 1.4, 1.5, 1.4), weak='dark', resist='light', ai=[(1, 'attack'), (2, 'Glare')], drop=('Oil Cask', 50)),
+    E('Glass Golem',  33, 'golem:glass',  (1.6, 1.2, 1.6, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 70)),
+    E('Mirror Knight', 33, 'knight:mirror', (1.4, 1.2, 1.3, 1.1, 1.4, 1.0), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
+    # boss: the Index Engine's master lens; its two Reflections take the blows meant for it
+    E('The Prime Lens', 34, 'crystal_boss:glass', (3.4, 1.05, 1.25, 1.2, 1.3, 1.0), weak='dark', resist='light', boss=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(1, 'Glare'), (2, 'Prism Ray'), (1, 'Lens Flare'), (1, 'Regrow')], drop=('Archivist Rod', 256)),
+    E('Reflection',   32, 'wisp:prism',   (0.7, 0.8, 1.0, 1.1, 1.4, 1.3), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),
+    # the frigate Sable's landing party in the Lantern Square (minor boss)
+    E('Sable Marine', 32, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50), xp=0.6),
+    E('Captain Orme', 33, 'soldier:red', (2.2, 1.1, 1.2, 1.0, 1.1, 1.05), weak='storm', boss=True, xp=3, gold=4,
+      ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (1, 'Command'), (1, 'Volley')], drop=('Tide Draught', 256)),
+    E('Bombard',      32, 'drone:iron',   (1.5, 1.2, 1.6, 1.0, 1.0, 0.6), weak='storm water', ai=[(1, 'attack'), (2, 'Cannon')], xp=0.8),
 
     # World-map basins (sand-yacht fights; pictures in tools/art/painted_ch6.py)
     E('Cinder Gull',  24, 'gull:cinder',  (0.9, 1.1, 0.8, 1.1, 1.0, 1.5), weak='frost water', resist='fire', ai=[(2, 'attack'), (1, 'Ember Spit'), (1, 'Peck')], drop=('Firecracker', 30)),
@@ -372,7 +379,8 @@ FORMATIONS = [
     F('glass2', ['Glass Golem']),
     F('glass3', ['Mirror Knight', 'Prism Wisp']),
     F('glass4', ['Glass Golem', 'Mirror Knight']),
-    F('faceted', ['The Faceted'], boss=True),
+    F('prime_lens', ['Reflection', 'The Prime Lens', 'Reflection'], boss=True, song='tower_boss'),
+    F('frigate', ['Sable Marine', 'Captain Orme', 'Bombard'], boss=True, song='frigate'),
     F('gate1', ['Abyss Angler', 'Abyss Angler']),
     F('gate2', ['Trench Crab', 'Deep Eel']),
     F('gate3', ['Drowned Marine', 'Drowned Marine', 'Drowned Marine']),
@@ -415,6 +423,8 @@ ENCOUNTER_GROUPS = {
     'ember_quiet': ('skerry', []),            # the Skerry isle and lamp room: scripted fights only
     'gale_quiet':  ('gale', []),              # Gale Rock's isle and lamp room
     'mire_quiet':  ('mire', []),              # the Mire Light's isle and lamp room
+    'lantern':   ('lantern', ['glass1', 'glass2', 'glass3', 'glass4']),     # the Veil Lantern's floors
+    'lantern_quiet': ('lantern', []),          # the lantern room
     'skerries':  ('skerries', ['sk1', 'sk2', 'sk3', 'sk1', 'sk4']),     # world map basins (m7world REGIONS)
     'squall':    ('squall', ['sq1', 'sq2', 'gale1', 'sq1']),
     'mire':      ('mire', ['mire1', 'mire2', 'mire3', 'mire4']),

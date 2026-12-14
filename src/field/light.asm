@@ -425,6 +425,7 @@ NightBaked:
 ShaftFind:
  php
  AI16
+ phy
  ldx #0
 -
  lda.l ShaftMaps,x
@@ -444,10 +445,62 @@ ShaftFind:
  sta light_set
  lda.l ShaftMaps+4,x
  sta light_sun
+ lda #32
+ sta light_len
+ ; a light-beam map (Veil Lantern, shafts.py BEAMS)? Its set is base + state * stride,
+ ; the state being one bit per mirror flag that is set
+ ldx #0
+-
+ lda.l BeamMaps,x
+ cmp #$FFFF
+ beq @done
+ cmp map_id
+ beq @beam
+ txa
+ clc
+ adc #14
+ tax
+ bra -
+@beam:
+ lda.l BeamMaps+4,x
+ sta light_len               ; stride = bytes per state
+ lda #0
+ sta light_mg                ; state
+ lda.l BeamMaps+12,x
+ jsr @bit
+ lda.l BeamMaps+10,x
+ jsr @bit
+ lda.l BeamMaps+8,x
+ jsr @bit
+ lda.l BeamMaps+6,x
+ jsr @bit
+ lda.l BeamMaps+2,x          ; base offset
+ ldy light_mg
+ beq +
+-
+ clc
+ adc light_len
+ dey
+ bne -
++
+ sta light_set
+@done:
+ ply
  plp
  sec
  rts
+; light_mg = light_mg * 2 + (flag A set), $FFFF = no flag (adds 0)
+@bit:
+ asl light_mg
+ cmp #$FFFF
+ beq +
+ jsl TestFlag
+ beq +
+ inc light_mg
++
+ rts
 @no:
+ ply
  plp
  clc
  rts
@@ -902,9 +955,14 @@ CloudBuild:
  lda #^CloudShapeA
  sta light_vp+2
  A16
- lda light_set                 ; shape set * 32: four 8-byte entries
+ lda light_set                 ; shape set * 32: four 8-byte entries (a beam state: light_len bytes)
+ bne +
+ lda #32
+ sta light_len
+ lda #0
++
  clc
- adc #32
+ adc light_len
  sta light_end
  ldx light_set
 @cloud:
@@ -1043,7 +1101,27 @@ CloudBuild:
  bcc +
  inx                           ; past the second header
 +
+ lda.l CLOUD_TBL,x             ; a span already on this line in this window: merge them
+ cmp #$00FF
+ beq @pnew
+ sta light_mg
+ A8
+ lda light_vm                  ; left = the smaller
+ cmp light_mg
+ bcs +
+ sta light_mg
++
+ lda light_vm+1                ; right = the larger
+ cmp light_mg+1
+ bcc +
+ sta light_mg+1
++
+ A16
+ lda light_mg
+ bra @pst
+@pnew:
  lda light_vm
+@pst:
  sta.l CLOUD_TBL,x
  plx
 @pr:

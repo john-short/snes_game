@@ -189,6 +189,10 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
 6. **Light shafts** (`tools/art/shafts.py`, field/light.asm): warm colour-math shafts falling from windows, for lit
    maps. `SHAFTS` maps a map id to up to four shapes (top centre in map px, window 0/2, rows from `beam()`); at most
    two may share screen lines (one per window). Put a lit window feature in the wall where a shaft starts.
+   Beam maps: `beam_maps()` imports `tools/maps/ch6_lantern.beam_sets()`, which traces the light beam for every
+   mirror state on the cell grid (mirrors `/` and `\`, prisms split both ways, blocks stop it), turns the 3 px
+   half-width segments into (l, r) rows (at most two spans per 2-px row: window 1 then 2) and emits `BeamMaps`.
+   A puzzle state that needs three spans on one row is a build error: move a block or a mirror.
 Paths: `Map.curve(pts, t, width)` paints a Catmull-Rom curve instead of `path()`'s right angles.
 When one tileset runs out of tiles, give a map its own tileset from the same builder (one more `TILESETS` entry) rather
 than cutting the art: that is per-map tile streaming at no engine cost.

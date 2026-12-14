@@ -1,0 +1,324 @@
+# Chapter 6: the Veil Lantern (tier 2), the scholars' tower: the Academy's dome.
+# Maps: tools/maps/ch6_lantern.py; rooms painted by tools/art/ts_tower_lantern.py.
+# The Veil itself is tools/maps/ch4.py veil(): v_init calls l6_veil_init, v_gate
+# leads up the dome stair while L6_ARRIVED.
+#
+# Day ledger: tier 2, after Interlude A (about three weeks after Fort Corvane).
+# The Meridian's escort, the frigate Sable, lies off Veil's south quay and has
+# shelled the island since the Skerry Light burned: Corvane's standing order is
+# that no great lamp is lit again. Ambry read his own dispatch (the one Pell
+# found in the Codex: "The Warden must starve") and has thrown in with Solenne;
+# the Proctors hold the square against a landing. He still fears the light.
+#
+# The puzzle: light beams. A beam falls from an oculus in the dome onto a fixed
+# deflector on each floor; mirrors (signs: l6_mir_<room>_<m>, generated) turn
+# between two settings; prisms split a beam; when every receiver on a floor
+# burns, the portcullis north lifts (l6_gate_opens). The beams are HDMA windows
+# with colour math (light.asm, BeamMaps from tools/art/shafts.py).
+#
+# Flags: L6_ARRIVED, L6_SIEGE (the town under fire: cleared when the Sable's
+# landing party is beaten), L6_F1, L6_PROCTOR_UP, L6_PROCTOR2, L6_AMBRY,
+# L6_SOLENNE_UP, PRIME_LENS_BEATEN, VEIL_LIT, LANTERN_MAST (the yacht's lantern
+# mast: sailing in the polar dark), L6_FRIGATE; generated: L6_<n>_<M> (a mirror
+# turned from its default), L6_<n>_<R> (a receiver burning), L6_<n>_HIT,
+# L6_<n>_OPEN.
+#
+# Actor numbers: spawned actors use 12 and up (the Veil has eleven NPCs).
+
+# ===========================================================================
+# Veil under the guns
+# ===========================================================================
+script l6_veil_init
+  if VEIL_LIT -> after
+  ifnot IA_DONE -> done
+  if L6_ARRIVED -> siege
+  setflag L6_ARRIVED
+  setflag L6_SIEGE
+  fadein
+  text "Veil from the sea road: the marble terraces, the blue slate roofs, the gilded dome. Half the roofs are holed. Smoke stands up from the Canal Street in a slow grey column."
+  sfx cannon
+  shake 16
+  text "A flat bang rolls in off the dry sea, and a moment later a chimney on the south terrace folds up and slides into the street."
+  text "Tamsin: That's a long eighteen. Frigate's gun. She's lying off the quay, out of sight in the haze."
+  text "Pell: They're shelling Veil. They're shelling the Academy. Who shells an Academy?"
+  text "Tamsin: Somebody with an order that says no great lamp is lit again. The Meridian left her escort behind to keep it."
+  text "Mira: Then they know we're coming here."
+  text "Osk: They've known since the Skerry Light. Every lamp we light, they hear it."
+  goto done
+siege:
+  sfx cannon
+  shake 8
+  goto done
+after:
+  if L6_FRIGATE -> done
+  call l6_frigate
+done:
+  ret
+
+script l6_gate
+  if VEIL_LIT -> lit
+  if L6_SOLENNE -> in
+  setflag L6_SOLENNE
+  spawn 12 solenne 23 8 down
+  text "The great doors of the Academy stand a hand's width open. Solenne slips out between them with a lamp shielded in her sleeve."
+  text "Solenne: Pell. Mira. I thought it would be you. Nobody else would sail into this."
+  text "Pell: Solenne! Is everyone... the students, the stacks?"
+  text "Solenne: In the cellars, most of them, and the books with them. The Proctors are holding the square in case the frigate lands a party."
+  text "Mira: The Proctors are on your side?"
+  text "Solenne: Ambry read his dispatch. The one you found in the Codex, Pell. 'The Warden must starve.' He read it four times, and then he went very quiet, and then the first shell came through the Reading Room roof."
+  text "Solenne: He's in the dome now. He's barred the Catalogue Stair. He won't let the shells reach the books, and he won't let anyone light the Lantern."
+  text "Pell: He thinks if the dome stays dark, they'll stop."
+  text "Solenne: Their captain said as much, by boat, under a white flag. 'Keep Veil dark and Veil stands.'"
+  text "Solenne: The Lantern was built to wind the Clock, like the other four. The Index Engine was its catalogue: its cables run all the way up into the dome. The dome's mirrors are still set the way the Engine left them. Wrong."
+  text "Solenne: Go up. I'll see to the cellars and follow you when I can. One of my Proctors knows the mirrors. He spent a night inside the Engine."
+  hide 12
+in:
+  text "The Academy doors. Beyond them the dome stair climbs into the dark."
+  ask "Climb to the Veil Lantern?"
+  choice -> no
+  warp lantern_1 14 28 up
+no:
+  end
+lit:
+  text "The Academy doors stand open. High above, the Veil Lantern turns, and its light comes down the stairwell in slow white bars."
+  ask "Climb to the lantern room?"
+  choice -> no2
+  warp lantern_1 14 28 up
+no2:
+  end
+
+script l6_scholar
+  text "Scholar: We're carrying the incunabula down to the cellars. One crate at a time. If you've two free hands, take a crate. No? Then go and light that thing."
+  end
+
+script l6_barricade
+  text "Proctor: The Proctor-General says hold the square. So we hold the square. I've never held anything heavier than a ledger."
+  end
+
+script l6_fireline
+  text "A bucket line runs from the dry canal to a burning bookbinder's: scholars, Proctors, a woman in a nightgown, all passing buckets of canal mud."
+  end
+
+# ===========================================================================
+# Floor 1: the Lens Gallery
+# ===========================================================================
+script l6_f1_init
+  call l6_sync_lantern_1
+  end
+
+script l6_f1_enter
+  if L6_F1 -> done
+  setflag L6_F1
+  text "The first floor of the dome is a long gallery of white marble. Brass cables, thick as a man's arm, climb its walls and vanish into the ceiling: the Index Engine's, running up to the Lantern."
+  text "From an oculus in the vault a single shaft of daylight drops onto a brass dish and is thrown sideways across the floor, a bar of light at knee height."
+  text "Pell: The Lantern's own light. Caught and sent down through every floor. The whole dome is an instrument."
+  text "A Proctor is sitting against the wall in a coat gone stiff with old ink, polishing a hand mirror. He gets up when he sees Pell, and doesn't salute."
+done:
+  end
+
+script l6_proctor
+  if L6_PROCTOR_UP -> done
+  text "Proctor: Quine. They said you'd come back. I'm Fenwick. You pulled me out of a drawer in the Index. Filed under Q, for Quarrelsome."
+  text "Pell: Oh. Oh, it's you. You were very cross."
+  text "Proctor Fenwick: I was cross-referenced. You'd be cross. ...I'm not, now. I've had a month to think about it."
+  text "Proctor Fenwick: When you're inside the Engine you see everything it ever catalogued. Every mirror in this dome is in its index. I know how they're meant to stand."
+  text "Proctor Fenwick: Each mirror turns two ways. Turn it and the light goes where its face points. A beam that hits a crystal makes it burn. Every crystal on a floor burning lifts the gate north."
+  text "Proctor Fenwick: Turn the one by the dish first. Then follow the light with your eyes, not your feet."
+  text "Mira: You're helping us. Ambry barred the stair."
+  text "Proctor Fenwick: Ambry stood on the Academy steps and watched the Admiralty take a keeper away. So did I. I held the door. ...I'd like to hold a different door, this time."
+  setflag L6_PROCTOR_UP
+  hide 1
+done:
+  end
+
+script l6_proctor2
+  if L6_PROCTOR2 -> again
+  setflag L6_PROCTOR2
+  text "Proctor Fenwick: The prism splits a beam both ways at once. Two crystals here, so you need both halves going somewhere useful."
+  text "Proctor Fenwick: The Engine used to do this in a heartbeat. It took me an hour to work out on paper. I'll wait here and be useful in a quiet way."
+  end
+again:
+  text "Proctor Fenwick: Both halves, Quine. A prism doesn't choose. That's the trouble with them."
+  end
+
+# The mirrors, receivers and gates (called from the generated scripts)
+script l6_mirror_turn
+  sfx chain
+  text "The mirror turns on its pivot with a long brass groan."
+  ret
+
+script l6_receiver_dark
+  text "A crystal in a brass bowl. It's dark: no light reaches it."
+  ret
+
+script l6_receiver_lit
+  text "The crystal burns white. It's warm to stand near."
+  ret
+
+script l6_gate_opens
+  sfx magic
+  text "Every crystal on the floor is burning. Somewhere in the wall a counterweight drops, and the portcullis to the north grinds up into the stone."
+  sfx door
+  ret
+
+script l6_shrine
+  text "A reading lamp on a brass stand, its green shade cracked. Somebody has kept it lit through the shelling."
+  heal
+  sfx heal
+  text "The party rests a moment in its light."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+# ===========================================================================
+# Floor 2: the Prism Hall
+# ===========================================================================
+script l6_f2_init
+  call l6_sync_lantern_2
+  end
+
+# ===========================================================================
+# Floor 3: the Catalogue Stair (Ambry)
+# ===========================================================================
+script l6_f3_init
+  call l6_sync_lantern_3
+  end
+
+script l6_ambry
+  if L6_AMBRY -> done
+  setflag L6_AMBRY
+  face 12 down
+  text "Proctor-General Ambry is standing on the stair in his good coat with his hands behind his back, as if he were waiting for a lecture to begin."
+  text "Ambry: Quine."
+  text "Pell: Proctor-General."
+  sfx cannon
+  shake 8
+  text "Ambry: You hear that? She fires every quarter hour. Her captain is very regular. She has promised me that if this dome stays dark, she will stop, and sail home, and Veil will still be standing at the end of the month."
+  text "Ambry: I believed the Admiral about the sea. I believed him about the books. I don't know any more what I believe about the Clock. But I can count roofs, Quine. That I can still do."
+  text "Ambry: So. An offer. Your place back. Not a second-year: a fellowship. A room in the Archive with a window. Your name on the door. The wanted notices burned in the square, with the Proctors standing to attention."
+  text "Ambry: All you have to do is stay. Sit down here, on the stair, with me. Let the keeper's daughter go home. Let the dome stay dark."
+  text "Pell doesn't answer for a while. The cannon fires again, far away, and a little dust comes down off the vault."
+  text "Pell: Three weeks ago you stood on the Academy steps and watched them put Hob Tolle in irons. I was behind you. I watched too. I held a book over my face."
+  text "Pell: I've watched my whole life, sir. Watched Proctors, watched the Engine, watched you. I've been the best watcher the Academy ever had. I'm done."
+  text "Pell: I don't want a room with a window. I want to go up there and see what the light does."
+  text "Ambry: ...And if she levels the town?"
+  text "Tamsin: She won't. A frigate captain who promises to stop is a captain who's running short of shot. She'll try one landing, and then she'll go home."
+  text "Ambry looks at Tamsin's coat for a long moment, at the place where the Admiralty badge used to be."
+  text "Ambry: Then I had better go down and help hold the square."
+  text "He steps aside. As Pell passes he says, without looking at him: The left mirror on the upper landing. It has always stuck. Kick it."
+  hide 12
+done:
+  end
+
+script l6_ambry_talk
+  call l6_ambry
+  end
+
+# ===========================================================================
+# Floor 4: the Four Lights
+# ===========================================================================
+script l6_f4_init
+  call l6_sync_lantern_4
+  if L6_F4 -> done
+  setflag L6_F4
+  text "The top floor under the lantern room. The oculus is directly overhead here, and the dome's light comes straight down onto a prism that throws it both ways along the floor."
+  text "Four crystals, four corners. Pell turns slowly round in the middle of the room, counting under his breath."
+  text "Pell: Four at once. One beam, three prisms, four mirrors. It's a proof. It's a beautiful proof."
+done:
+  end
+
+# ===========================================================================
+# The lantern room: the Prime Lens
+# ===========================================================================
+script l6_top_init
+  if VEIL_LIT -> done
+  fadein
+done:
+  end
+
+script l6_top
+  if VEIL_LIT -> done
+  text "The lantern room. The great lens stands in its brass cage at the top of the dome, cold. And the cables are here: dozens of them, coming up through the floor and into the cage, into the lens itself."
+  text "In the empty socket where the shard should sit, a second lens is turning. Smaller. Faceted like a fly's eye. Every face of it holds a little piece of light, and keeps it."
+  text "Pell: That's the Engine's master lens. The Prime Lens. It read the Lantern's light the way the Engine read the books. Shelved it."
+  text "Prime Lens: ALL LIGHT MUST BE KEPT. ALL KEPT LIGHT IS SAFE."
+  text "Mira: It's the same as the Warden. A thing that was built to keep the light, keeping it from everyone."
+  text "Osk: Smaller, though."
+  text "Tamsin: Don't hit it with light. It'll drink it. Dark, or plain steel."
+  music boss
+  battle prime_lens
+  setflag PRIME_LENS_BEATEN
+  music sorrow
+  text "The Prime Lens cracks across every face at once. All the light it was keeping comes out of it in one breath, and for a moment the lantern room is brighter than noon."
+  text "When their eyes clear, the cables are hanging slack, and in the bottom of the cage, in a brass case with an Admiralty seal, lies a shard of pale glass."
+  give veil_shard
+  text "Mira takes the Veil Shard."
+  call l6_relight
+done:
+  end
+
+script l6_relight
+  setflag L6_SOLENNE_UP
+  spawn 12 solenne 9 20 up
+  move 12 up2
+  text "Solenne comes up the last of the stair, out of breath, with a leather case of tools under her arm."
+  text "Solenne: The shelling's stopped. They've put boats down. Whatever you're going to do, do it before they reach the square."
+  text "Mira sets the shard in the lens, and holds out her lantern to Pell."
+  text "Pell: Me?"
+  text "Mira: It's a scholars' light. Hob said the tower knows the hand. Put yours on mine."
+  sfx puzzle
+  flash
+  music relit
+  text "They lift the flame together. The shard takes the light and throws it into the lens, and the lens throws it out over Veil and the dry sea, and the Veil Lantern burns."
+  setflag VEIL_LIT
+  text "All down the dome, through the oculus and the mirrors and the prisms, the light runs floor by floor, and every crystal in the building burns white."
+  text "Again something goes out of Mira along the beam. Pell gets an arm under hers, awkwardly, with his elbow in the wrong place. It works anyway."
+  music keeper
+  text "Solenne: Now. While it's burning. Pell, your yacht. Bring me a lamp from it, and a lens blank from the store."
+  text "Solenne and Pell work at the bench by the cage for an hour, grinding a lens by the Lantern's own light, while the others watch the boats crawl across the mud toward the quay."
+  text "Solenne: A lantern mast for the Gristle. A light of her own. Where the sun doesn't come, up on the Rime Shelf, you'll need it."
+  setflag LANTERN_MAST
+  text "The Gristle can now sail in the polar dark."
+  text "Tamsin: The boats are at the quay. Marines, and something on a sledge. A bombard."
+  text "Osk: Then let's go and say hello."
+  fadeout
+  warp veil 23 10 down
+done:
+  end
+
+script l6_solenne_top
+  text "Solenne: A lens is only glass that someone has been patient with. Go on. They're waiting for you in the square."
+  end
+
+# ===========================================================================
+# The Lantern Square: the Sable's landing party
+# ===========================================================================
+script l6_frigate
+  fadein
+  spawn 12 marine 21 13 up
+  spawn 13 officer 23 13 up
+  spawn 14 marine 25 13 up
+  text "The Lantern Square. The Proctors have pulled back to the Academy steps. Coming up from Canal Street, in good order: a dozen marines, and a bombard on a sledge, and a captain in a blue coat with a speaking trumpet."
+  text "Captain Orme: Lieutenant Hale. They said you'd gone over. I didn't believe it."
+  text "Tamsin: Captain Orme. You've been shelling a school."
+  text "Captain Orme: I've been obeying an order. So did you, once. Stand aside and let my men put out that lamp, and I'll write that you were taken under duress."
+  text "Tamsin: Write what you like. You've got one landing in you, Captain, and you know it. Your gun's been firing short for a day. You're down to chain."
+  text "Captain Orme: ...Then I'll make the one landing count. Bombard! Load!"
+  battle frigate
+  setflag L6_FRIGATE
+  clrflag L6_SIEGE
+  hide 12
+  hide 14
+  text "The bombard lies on its side in the fountain. The marines are already walking backwards toward Canal Street with their hands where everyone can see them."
+  text "Captain Orme: I'll take my people home. I'd ask you not to fire on my boats."
+  text "Tamsin: We don't have anything to fire, Captain. Go home. Tell them the Lantern's lit."
+  hide 13
+  text "Ambry comes down the Academy steps. His good coat is grey with plaster dust. He stands beside Pell and looks up at the dome, where the light goes round."
+  text "Ambry: The offer stands, Quine. The room with the window. When you've finished whatever this is."
+  text "Pell: I'll think about it, sir. When I've finished."
+  text "Ambry: ...That's a better answer than I'd have given, at your age."
+  sfx bell
+  text "Somewhere in the Academy, someone starts ringing the noon bell, though it's long past noon. Then the scholars come up out of the cellars, one by one, blinking, carrying their books."
+  end

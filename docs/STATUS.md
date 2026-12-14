@@ -298,6 +298,18 @@ that reviewers should look at. It is a work in progress, not a final report.
   straight runs; Hob is not talkable as a spawned actor (signs on his bed instead); the Leviathan's Ribs,
   Interlude A/B, tier 2 (Mire Light, Veil Lantern) and the Rime Light are parts 2-3.
 
+## Chapter 6: the Veil Lantern (tier 2, first pass, built Dec 14)
+- The Veil under siege after Interlude A (`L6_ARRIVED`, `L6_SIEGE`, gated `IA_DONE`): Sable frigate shelling, barricades,
+  the gate scene with Solenne. Dock `lantern` in m7world DOCKS (Veil 23,43).
+- 4 marble floors + the lamp room (tools/art/ts_tower_lantern.py: tilesets `lantern_lo/hi/lamp`; maps
+  tools/maps/ch6_lantern.py; script assets/scripts/ch6_lantern.evt, ~2,500 words). Showcase #12: light beams.
+- Puzzles: turn brass mirrors (flags), prisms split the beam, receivers lit open the gate. Every mirror state is
+  traced at build time; generated scripts `l6_mir_*`, `l6_eval_*`, `l6_sync_*`, `tw_lantern_*`. Solutions unique.
+- Proctor Fenwick, Ambry on floor 3 (Pell refuses the fellowship), the Prime Lens (L34) in the lamp room, Solenne,
+  Pell and Mira relight it (`VEIL_LIT`, `LANTERN_MAST`); outside, Captain Orme's frigate party (L33) lifts the siege.
+- Test: tools/emu/play_ch6_lantern.py (`play_lantern(p)`, `leave_veil(p)`; alone it runs from ch6_mire.state).
+- Not done: beam colour per tower, mirrors are tile swaps (no turning animation).
+
 ## Chapter 6: the Mire Light (tier 2, first pass, built Dec 14)
 - 5 painted rooms (tools/art/ts_tower_mire.py, five tilesets `mire_out/in/mid/hi/lamp`), maps tools/maps/ch6_mire.py,
   script assets/scripts/ch6_mire.evt (~3,000 words, flags in its header), dock `mire` in m7world DOCKS.

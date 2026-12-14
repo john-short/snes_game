@@ -71,6 +71,7 @@ again:
 # Veil: arrival and the boy with the pages
 # ===========================================================================
 script v_init
+  call l6_veil_init
   if VEIL_SEEN -> done
   setflag VEIL_SEEN
   setflag PELL_MET
@@ -116,7 +117,11 @@ after:
   end
 
 script v_gate
+  if L6_ARRIVED -> l6
   text "The great doors of the Academy, studded with bronze. They are barred from the inside."
+  end
+l6:
+  call l6_gate
   end
 
 script v_acad_plaque
@@ -156,6 +161,7 @@ script v_canal
   end
 
 script v_scholar
+  if L6_SIEGE -> l6
   text "Old scholar: Thirty-one years I measured the tides of this island. Thirty-one years! And now there's nothing to measure. I may have to take up a hobby."
   if CODEX_READ -> after
   text "Old scholar: They've closed the Academy, did you hear? Proctors on the doors. Proctors in the Archive. Since when do we need guards for books?"
@@ -163,8 +169,12 @@ script v_scholar
 after:
   text "Old scholar: The Proctors are gone and Solenne is reading the Codex out loud to anyone who'll sit still. Strange days."
   end
+l6:
+  call l6_scholar
+  end
 
 script v_student
+  if L6_SIEGE -> l6
   if PELL_JOINED -> joined
   text "Student: Have you seen a boy, about this tall, never stops talking? He's not a thief. He's just... Pell."
   end
@@ -172,6 +182,9 @@ joined:
   text "Student: Pell! You're alive! Everyone in Natural Philosophy is taking bets. I said you'd escape to sea."
   text "Pell: There isn't any sea, Lin."
   text "Student: Then you're doing very well."
+  end
+l6:
+  call l6_scholar
   end
 
 script v_student2
@@ -189,20 +202,28 @@ script v_outfitter
   end
 
 script v_proctor
+  if L6_SIEGE -> l6
   if CODEX_READ -> after
   text "Proctor: Keep moving. No loitering. No reading in the street."
   end
 after:
   text "Proctor: Is it true? About the Proctor-General? ...I only took this job for the coat."
   end
+l6:
+  call l6_barricade
+  end
 
 script v_canalman
+  if L6_SIEGE -> l6
   text "Canalman: I've worked the locks on this canal for thirty years. Now I sit and watch the mud dry. It's a slow sort of show."
   text "Canalman: Marines came through two nights ago with a man in irons. Big fellow, grey beard. Marched him down to the old quay."
   ifnot PELL_JOINED -> done
   text "Mira: That was my father."
   text "Canalman: Then I'm sorry, miss. He didn't look broken. He looked like he was thinking."
 done:
+  end
+l6:
+  call l6_fireline
   end
 
 script v_child
@@ -288,10 +309,14 @@ script vi_keeper
 # Archivist Solenne
 # ===========================================================================
 script v4_south
+  if L6_ARRIVED -> sail
   ifnot CH4_END -> road
   warp shoals 52 44 up
 road:
   warp pilgrim_road 18 2 down
+  end
+sail:
+  call w6_sail_lantern
   end
 
 script vs_init

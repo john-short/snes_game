@@ -135,8 +135,8 @@ map:
   KKKKKKKKKKKKKK^^^^^^RRRRRRRR^^^^^^KKKKKKKKKKKKKK
   KKKKKKKKKKKKKKKKKKKKRRRRRRRRKKKKKKKKKKKKKKKKKKKK
 npcs:
-  23 8 proctor down still v_gateguard
-  24 8 proctor down still v_gateguard
+  23 8 proctor down still v_gateguard unless L6_ARRIVED
+  24 8 proctor down still v_gateguard unless L6_ARRIVED
   15 15 elder down wander v_scholar
   31 15 scholar left wander v_student
   10 20 villager_f right still v_vendor
