@@ -845,31 +845,42 @@ def add_props(ts, pave, marble, parq, only=None):
         cv.rect(0, 3, 16, 8, WOOD[3]); cv.hline(0, 3, 16, WOOD[4]); cv.rect(0, 11, 16, 3, WOOD[1])
         cv.rect(2, 4, 5, 3, PAPER[1]); cv.set(3, 5, D_OUT)
         cv.rect(10, 4, 3, 4, BRED[0]); cv.hline(10, 4, 3, BRED[1])
-    prop('desk', desk, attr=SOLID | COUNTER, base='marble', prefer=4, contact=(9, 15, 9, 2))
+    prop('desk', desk, attr=SOLID | COUNTER, base='marble', prefer=4)
 
     def table_books(cv):
         cv.rect(0, 5, 16, 7, WOOD[3]); cv.hline(0, 5, 16, WOOD[4]); cv.vline(1, 12, 3, WOOD[1]); cv.vline(14, 12, 3, WOOD[1])
         cv.rect(3, 6, 4, 3, PAPER[1]); cv.rect(8, 6, 5, 2, BBLUE[0]); cv.rect(8, 8, 4, 2, BGREEN[0])
-    prop('rtable', table_books, base='marble', prefer=4, contact=(8.5, 13.5, 8, 2.6))
-    prop('rtable_p', table_books, base='parquet', prefer=4, contact=(8.5, 13.5, 8, 2.6))
+    prop('rtable', table_books, base='marble', prefer=4)
+    prop('rtable_p', table_books, base='parquet', prefer=4)
+
+    def table_empty(cv):                             # a bare reading table (art r9: not one stamp)
+        cv.rect(0, 5, 16, 7, WOOD[3]); cv.hline(0, 5, 16, WOOD[4]); cv.vline(1, 12, 3, WOOD[1]); cv.vline(14, 12, 3, WOOD[1])
+        cv.hline(2, 8, 11, WOOD[2])
+    prop('rtable_e', table_empty, base='marble', prefer=4)
+
+    def table_open(cv):                              # an open ledger and an inkpot
+        cv.rect(0, 5, 16, 7, WOOD[3]); cv.hline(0, 5, 16, WOOD[4]); cv.vline(1, 12, 3, WOOD[1]); cv.vline(14, 12, 3, WOOD[1])
+        cv.rect(4, 6, 7, 4, PAPER[1]); cv.vline(7, 6, 4, PAPER[0]); cv.set(12, 7, INK[0]); cv.set(12, 6, D_OUT)
+        cv.hline(5, 7, 2, PAPER[0]); cv.hline(8, 8, 2, PAPER[0])
+    prop('rtable_o', table_open, base='marble', prefer=4)
 
     def chair(cv):
         cv.rect(4, 3, 8, 5, WOOD[2]); cv.hline(4, 3, 8, WOOD[4]); cv.rect(4, 8, 8, 3, WOOD[3])
         cv.vline(4, 11, 3, WOOD[1]); cv.vline(11, 11, 3, WOOD[1]); cv.rect(5, 9, 6, 1, BRED[0])
-    prop('chair', chair, base='marble', prefer=4, contact=(8.5, 13.5, 5, 2.2))
+    prop('chair', chair, base='marble', prefer=4)
 
     def cart(cv):                                    # a book trolley
         cv.rect(2, 5, 12, 6, WOOD[2]); cv.hline(2, 5, 12, WOOD[4])
         books_row(cv, 1, 4, 7, x0=3, x1=13)
         cv.ellipse(4, 13, 1.5, 1.5, IRON[1]); cv.ellipse(12, 13, 1.5, 1.5, IRON[1])
-    prop('cart', cart, base='marble', prefer=4, contact=(8.5, 13, 7, 2.5))
+    prop('cart', cart, base='marble', prefer=4)
 
     def globe(cv):
         cv.rect(7, 11, 2, 3, WOOD[2]); cv.hline(4, 14, 8, WOOD[1])
         K.lit_ellipse(cv, 8, 7, 4.5, 4.5, [BBLUE[0], BBLUE[1], BBLUE[1], PAPER[0]])
         cv.set(7, 5, BGREEN[1]); cv.set(9, 7, BGREEN[0]); cv.set(6, 8, BGREEN[1]); cv.set(8, 9, BGREEN[0])
         cv.ellipse(8, 7, 5.5, 5.5, GILT, fill=False)
-    prop('globe', globe, base='marble', prefer=4, contact=(8.5, 15, 5, 1.6))
+    prop('globe', globe, base='marble', prefer=4)
 
     def lamp_table(cv):                              # a brass reading lamp, lit
         cv.rect(7, 7, 2, 6, BRASS[2]); cv.hline(4, 13, 8, BRASS[1])
@@ -922,7 +933,7 @@ def add_props(ts, pave, marble, parq, only=None):
 
 
 
-def add_archive_pictures(ts):
+def add_archive_pictures(ts, only=('orrery', 'ledger')):
     """The orrery and the Index ledger (2x2 pictures on marble)."""
     # the orrery (2x2): brass rings and planets on a stand
     orr = Canvas(32, 32)
@@ -934,7 +945,8 @@ def add_archive_pictures(ts):
         orr.ellipse(x, y, 1.5, 1.5, c_)
     orr.outline(B_OUT)
     K.drop_shadow(orr, None, B_OUT)
-    ts.add_picture('orrery', orr, attrs=['##', '##'], base='marble')
+    if 'orrery' in only:
+        ts.add_picture('orrery', orr, attrs=['##', '##'], base='marble')
     # the great lectern of the Index (2x2): an open ledger chained to a brass stand
     gl = Canvas(32, 32)
     gl.rect(13, 14, 6, 15, BRASS[2]); gl.vline(13, 14, 15, BRASS[3]); gl.ellipse(16, 29, 8, 2, BRASS[1])
@@ -946,7 +958,8 @@ def add_archive_pictures(ts):
     gl.outline(D_OUT)
     K.drop_shadow(gl, None, D_OUT)
     gl = one_pal(gl, 4)
-    ts.add_picture('ledger', gl, attrs=['##', '##'], base='marble')
+    if 'ledger' in only:
+        ts.add_picture('ledger', gl, attrs=['##', '##'], base='marble')
 
 
 
