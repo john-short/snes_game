@@ -431,3 +431,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   image embeds build/audio/driver.bin): after moving the song slots, a stale driver played every song silent.
 - ARAM is full to within ~150 bytes of `$D000`. A new sample means a lower storage rate, a shorter attack or loop,
   or dropping an instrument.
+
+- The DSP's key-off release takes 8 ms from full level. Keying a ringing drum off two ticks early at fast tempi (so
+  the release finishes before the next KON) made meridian_guns' clicks worse (big 3.5 -> 8.5/min): the forced
+  release of a loud kick or tom is itself a step. Fix fast drum re-keys in the arrangement (fewer, slower hits).
+- `song_report` clk counts sharp percussive onsets too: a woodblock or pizz at 152 bpm reads as ~10 clicks/min in a
+  sparse mix and disappears once a sustained layer masks it. Find the source with per-channel mutes before changing gates.

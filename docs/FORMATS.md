@@ -131,3 +131,7 @@ the pass). Zone instruments with no synth counterpart are appended to the bank a
 A zone can also borrow a recording already in the bank (recorded.ALIAS: name -> (recording, envelope from)); it
 costs a directory and instrument entry but no sample bytes, since soundbank.py places each distinct BRR once.
 `strings` plays the cello recording up to A#3 (`strings_lo`), and `cello` plays the violin from D4 (`cello_hi`).
+`fiddle` has a dark top zone from G#5 (`fiddle_hi`: the same violin recording, cut above its 4th-7th harmonic and
+stored at 9 kHz; recorded.SOURCE and TOP_PARTIAL), which `strings` and `cello` also borrow from G5 / G#5. A line
+stays in its zone within 2 semitones of a boundary (mml.ZONE_HYST), so a tune round G5 doesn't flip timbre every note.
+`mml.TOP` is the highest note a bright recording with no dark zone may play (the choir: G5); over it is a compile error.

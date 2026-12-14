@@ -3,10 +3,10 @@
 ;
 ;  ARAM map (soundbank.py must agree: see its constants)
 ;    $0000-$00EF  direct page variables      $0100-$01FF stack
-;    $0200-$03FF  channel arrays, part 1     $0400-$13FF driver code + tables
-;    $1400-$14FF  sample directory (DIR=$14) $1500-$167F instrument table (6 bytes x 64)
-;    $1680-$16FF  sfx pointer table (64)     $1700-$17FF channel arrays, part 2
-;    $1800-$CFFF  samples + sfx data         $D000-$D7FF song slot A (field songs, 2 KB)
+;    $0200-$03FF  channel arrays, part 1     $0400-$10FF driver code + tables
+;    $1100-$11FF  channel arrays, part 2     $1200-$12FF sample directory (DIR=$12)
+;    $1300-$147F  instrument table (6 x 64)  $1480-$14FF sfx pointer table (64)
+;    $1500-$CFFF  samples + sfx data         $D000-$D7FF song slot A (field songs, 2 KB)
 ;    $D800-$DFFF  song slot B (battle songs, 2 KB)     $E000-$FFFF echo (EDL <= 4)
 ;
 ;  Two songs can be resident. Logical channels 0-7 play slot A, 10-17 slot B,
@@ -32,9 +32,10 @@
 
 .cpu spc700
 
-DIR_ADDR   = $1400
-INST_TABLE = $1500
-SFX_TABLE  = $1680
+ARRAYS2    = $1100
+DIR_ADDR   = $1200
+INST_TABLE = $1300
+SFX_TABLE  = $1480
 SONG_A     = $D000
 SONG_B     = $D800
 ECHO_BASE  = $E0          ; ESA page
@@ -140,7 +141,7 @@ ch_noise:   .res NCH     ; noise clock 0-31, $FF = off
 ch_vs_tgt:  .res NCH     ; volume slide target
 Arrays1End:
 .endv
-.virtual $1700
+.virtual ARRAYS2
 ch_vib_delay: .res NCH   ; 5 ms ticks from key-on to vibrato
 ch_vib_wait: .res NCH
 ch_sl_len:  .res NCH     ; pitch slide length (5 ms ticks), 0 = none
@@ -173,7 +174,7 @@ Start:
 -
  mov !$0200+x,a
  mov !$0300+x,a
- mov !$1700+x,a
+ mov !ARRAYS2+x,a
  inc x
  bne -
  ; DSP init
@@ -1702,6 +1703,6 @@ BitTable:
 .include "tables.inc"
 
 DriverEnd:
-.assert DriverEnd <= DIR_ADDR, "driver code too large"
+.assert DriverEnd <= ARRAYS2, "driver code too large"
 .assert Arrays1End <= $0400, "channel arrays (part 1) overflow"
-.assert Arrays2End <= $1800, "channel arrays (part 2) overflow"
+.assert Arrays2End <= DIR_ADDR, "channel arrays (part 2) overflow"

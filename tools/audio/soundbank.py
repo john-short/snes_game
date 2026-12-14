@@ -22,10 +22,11 @@ import synth  # noqa: E402
 
 # keep in step with src/audio/driver.asm
 DRIVER_BASE = 0x0400
-DIR_ADDR = 0x1400
-INST_TABLE = 0x1500
-SFX_TABLE = 0x1680
-SAMPLE_BASE = 0x1800
+DRIVER_LIMIT = 0x1100     # channel arrays part 2 from here
+DIR_ADDR = 0x1200
+INST_TABLE = 0x1300
+SFX_TABLE = 0x1480
+SAMPLE_BASE = 0x1500
 SAMPLE_LIMIT = 0xD000      # song slot A starts here
 
 
@@ -95,7 +96,7 @@ def vibrato_song(insts, outdir):
 
 
 SUSTAINED = ['flute', 'reed', 'horn', 'brass', 'fiddle', 'strings', 'cello', 'choir']   # wind, bowed, voice
-SUS_NOTES = ['o4 c', 'o4 a', 'o5 e']
+SUS_NOTES = ['o4 c', 'o4 a', 'o5 e', 'o5 a+', 'o6 d']   # the top two: the dark top zones (sustain.py SHRILL)
 
 
 def sustain_song(insts, outdir):
@@ -160,7 +161,7 @@ def build(root, outdir):
         raise SystemExit(f'sound bank too large: ends at ${end:04X}')
 
     driver = open(os.path.join(outdir, 'driver.bin'), 'rb').read()
-    if DRIVER_BASE + len(driver) > DIR_ADDR:
+    if DRIVER_BASE + len(driver) > DRIVER_LIMIT:
         raise SystemExit('driver too large')
     image = driver + bytes(DIR_ADDR - DRIVER_BASE - len(driver)) + bank + data
     open(os.path.join(outdir, 'spc_image.bin'), 'wb').write(image)

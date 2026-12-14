@@ -274,8 +274,8 @@ Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy a
 
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
-  match `soundbank.py`: driver `$0400-$13FF`, sample directory `$1400`, instrument table `$1500`,
-  SFX table `$1680`, channel arrays `$0200` and `$1700`, samples `$1800-$CFFF`, song slot A `$D000`
+  match `soundbank.py`: driver `$0400-$10FF`, channel arrays `$0200` and `$1100`, sample directory `$1200`,
+  instrument table `$1300`, SFX table `$1480`, samples `$1500-$CFFF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D000`
   (field songs, 2 KB), slot B `$D800` (battle songs, 2 KB), echo buffer `$E000-$FFFF` (EDL at most 4; 5 until Dec 14, when the flute's key zones needed the room).
 - **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
   slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into

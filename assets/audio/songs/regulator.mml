@@ -36,7 +36,7 @@ k-3{P}
 L
 {PA} {PB} k0
 #ch 4
-@bass v82 p10 o2 l8 q6
+@bass v70 p10 o2 l8 q8
 k-3{B8}
 L
 {BA} {BB} k0
@@ -56,3 +56,10 @@ o3 f r f r g r g r e r e r a r a r f r f r e r e r a r a r e8 e8 e8 e8 e e
 r1
 L
 [r4 c4 r4 c c]7 c16 c16 c16 c16 c c c c c c [r4 c4 r4 c c]7 c c c c c16 c16 c16 c16 c c
+#ch 8
+; the clockwork's bright tick: the pizz figure two octaves up on the marimba
+; (Ch7/8 music review P2: the mix sat under 1 % above 3 kHz)
+@marimba v50 p14 o5 l8
+r1
+L
+{PA} {PB} k0

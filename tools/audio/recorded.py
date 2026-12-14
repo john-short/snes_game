@@ -37,7 +37,8 @@ TABLE = {
     'reed':     ('sus', 65, 0.12, 0.080, 9, dict(a=9), 2.0),
     'horn':     ('sus', 48, 0.14, 0.100, 15, dict(a=9), 1.6),
     'brass':    ('sus', 55, 0.12, 0.090, 8, dict(a=12), 3.0),
-    'fiddle':   ('sus', 57, 0.12, 0.080, 7, dict(a=14), 3.0),
+    'fiddle':   ('sus', 57, 0.12, 0.080, 8, dict(a=14), 3.0),
+    'fiddle_hi': ('sus', 57, 0.12, 0.080, 22, dict(a=14), 1.2),
     'harp':     ('oneshot', 47, 0.22, 0.032, 10, dict(sr=15), 2.0),
     'pizz':     ('oneshot', 36, 0.16, 0.024, 14, dict(sr=19), 1.8),
     'timpani':  ('oneshot', 30, 0.22, 0.040, 24, dict(sr=15), 1.8),
@@ -58,11 +59,19 @@ FUNDAMENTAL_ONLY = {'musicbox', 'timpani'}
 # recording): the music box's 5.69 x f0 partial (two octaves and a tritone, 30 c
 # sharp) was 9-10 dB louder than its fundamental, a shrill off-key ping over every
 # note (Ch6 audio review P2). Its 1.0 and 3.03 partials stay.
-TOP_PARTIAL = {'musicbox': (4.2, 5.2)}
+TOP_PARTIAL = {'musicbox': (4.2, 5.2),
+               # the violin's top (Ch7/8 music review P1): over G5 the A4 recording, with its
+               # treble emphasis, put 39-46 % of the note over 4 kHz. Harmonics 1-4 kept.
+               'fiddle_hi': (4.5, 7.0)}
+
+
+# Zones built from another zone's recording, with their own row (storage rate,
+# emphasis) and TOP_PARTIAL cut.
+SOURCE = {'fiddle_hi': 'fiddle'}
 
 
 def read(name):
-    w = wave.open(os.path.join(DIR, name + '.wav'))
+    w = wave.open(os.path.join(DIR, SOURCE.get(name, name) + '.wav'))
     x = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(np.float64) / 32768
     return x
 
@@ -327,11 +336,12 @@ def build_at(name, row, x, f0):
 
 # Extra key zones with no synth counterpart, appended after the bank in this
 # order (instrument numbers never shift).
-EXTRA = ['flute_lo', 'flute_hi']
+EXTRA = ['flute_lo', 'flute_hi', 'fiddle_hi']
 # Zones that borrow a recording already in the bank: name -> (recording, envelope
 # from). Low strings were the D3 cello's range stretched 2 octaves down from F#3;
 # the cello's top was its D3 recording a tenth up. Appended after EXTRA, in order.
-ALIAS = {'strings_lo': ('cello', 'strings'), 'cello_hi': ('fiddle', 'cello')}
+ALIAS = {'strings_lo': ('cello', 'strings'), 'cello_hi': ('fiddle', 'cello'),
+         'strings_hi': ('fiddle_hi', 'strings'), 'cello_top': ('fiddle_hi', 'cello')}   # over F#5 the strings were as shrill as the violin
 
 
 def apply(insts, report=None):
@@ -345,7 +355,7 @@ def apply(insts, report=None):
         else:
             out.append(ins)
     for name in EXTRA:
-        if os.path.exists(os.path.join(DIR, name + '.wav')):
+        if os.path.exists(os.path.join(DIR, SOURCE.get(name, name) + '.wav')):
             out.append(build(name, TABLE[name], report))
     by = {i.name: i for i in out}
     for name, (src, env) in ALIAS.items():
