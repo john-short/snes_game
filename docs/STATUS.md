@@ -507,7 +507,9 @@ What changed and why: docs/ECONOMY.md.
   credits and the clear save in File 1. `CH8_FROM=heart` starts at the heart's door (about 4 minutes). Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
   tier-6 gear (a fixture, not a save), warp to the escapement. It reads collision live from WRAM (`live_grid`) so
   copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
-- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; the Mode 7 face for phase 2 (art
+- Chains from build/ch7.state (the gate_mouth north arch) when it matches the ROM; the full chain passes Ch1 to the
+  credits (Dec 14). The pendulum shaft has half the random fights (map flag encrare).
+- Open: the Mode 7 face for phase 2 (art
   thread); what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
   (milestones/ch8-play-r1).
 
