@@ -202,47 +202,141 @@ EmBuild:
  beq +
  jmp @slot
 +
- ; ---- the table: runs of equal (HOFS, VOFS) over lines 0-159
+ ; ---- the table: one run per segment of lines with equal (HOFS, VOFS), found
+ ; from the band edges and breathing thresholds (not line by line: that cost
+ ; half a frame and made battles run at 30 fps)
  lda em_buf
  eor #$0200
  sta em_buf
  tax
  stz em_y
- jsr EmLine
- lda em_h
- sta em_rh
- lda em_v
- sta em_rv
- lda #1
- sta em_cnt
-@line:
- inc em_y
+@seg:
  lda em_y
  cmp #160
- beq @flush
- jsr EmLine
- lda em_h
- cmp em_rh
- bne @emit
- lda em_v
- cmp em_rv
- bne @emit
- lda em_cnt
- cmp #127
- beq @emit
- inc em_cnt
- bra @line
-@emit:
- jsr EmEmit
- lda em_h
+ bcc +
+ jmp @done
++
+ ldy #SLOT_ENEMY*2       ; the owner: the first slot whose band covers em_y
+@own:
+ lda em_y1,y
+ beq @on
+ lda em_y
+ cmp em_y0,y
+ bcc @on
+ cmp em_y1,y
+ bcc @found
+@on:
+ iny
+ iny
+ cpy #NB*2
+ bne @own
+ lda bg1_hofs            ; no owner: the plain scroll until the next band starts
  sta em_rh
- lda em_v
+ lda bg1_vofs
  sta em_rv
- lda #1
+ lda #160
+ sta em_cnt              ; (em_cnt = the run's end line until @put)
+ ldy #SLOT_ENEMY*2
+@nx:
+ lda em_y1,y
+ beq @nxn
+ lda em_y0,y
+ cmp em_y
+ bcc @nxn
+ beq @nxn
+ cmp em_cnt
+ bcs @nxn
  sta em_cnt
- bra @line
-@flush:
+@nxn:
+ iny
+ iny
+ cpy #NB*2
+ bne @nx
+ jmp @put
+@found:
+ sty em_s0
+ lda bg1_hofs
+ clc
+ adc em_hv,y
+ sta em_rh
+ lda em_y1,y
+ sta em_cnt
+ lda em_mode,y
+ beq @br
+ lda bg1_vofs            ; hovering: the whole band
+ clc
+ adc em_fv,y
+ sta em_rv
+ bra @lower
+@br:
+ lda bg1_vofs            ; breathing: +2 above bot-th2, +1 above bot-th1
+ sta em_rv
+ lda em_bot,y
+ sec
+ sbc em_th2,y
+ bmi @b1
+ cmp em_y
+ beq @b1
+ bcc @b1
+ inc em_rv
+ inc em_rv
+ cmp em_cnt
+ bcs @lower
+ sta em_cnt
+ bra @lower
+@b1:
+ lda em_bot,y
+ sec
+ sbc em_th1,y
+ bmi @lower
+ cmp em_y
+ beq @lower
+ bcc @lower
+ inc em_rv
+ cmp em_cnt
+ bcs @lower
+ sta em_cnt
+@lower:                         ; a lower slot whose band starts inside this run takes over there
+ ldy #SLOT_ENEMY*2
+@lw:
+ cpy em_s0
+ beq @put
+ lda em_y1,y
+ beq @lwn
+ lda em_y0,y
+ cmp em_y
+ bcc @lwn
+ beq @lwn
+ cmp em_cnt
+ bcs @lwn
+ sta em_cnt
+@lwn:
+ iny
+ iny
+ bra @lw
+@put:
+ lda em_cnt
+ sta em_s1               ; the run's end line
+ sec
+ sbc em_y
+@chunk:                         ; HDMA counts stop at 127 lines
+ cmp #128
+ bcc +
+ sec
+ sbc #127
+ pha
+ lda #127
+ sta em_cnt
  jsr EmEmit
+ pla
+ bra @chunk
++
+ sta em_cnt
+ jsr EmEmit
+ lda em_s1
+ sta em_y
+ jmp @seg
+@done:
  lda bg1_hofs            ; below the battle field: the plain scroll
  sta em_rh
  lda bg1_vofs
@@ -263,56 +357,6 @@ EmBuild:
  pla
  plp
  rtl
-
-; em_y -> em_h, em_v: the scroll for that line (base + the owning enemy's motion).
-EmLine:
- .ai16
- lda bg1_hofs
- sta em_h
- lda bg1_vofs
- sta em_v
- ldy #SLOT_ENEMY*2
-@s:
- lda em_y1,y
- beq @n
- lda em_y
- cmp em_y0,y
- bcc @n
- cmp em_y1,y
- bcs @n
- lda em_h
- clc
- adc em_hv,y
- sta em_h
- lda em_mode,y
- beq @br
- lda em_v
- clc
- adc em_fv,y
- sta em_v
- rts
-@br:
- lda em_bot,y            ; d = lines above the feet
- sec
- sbc em_y
- sta em_s2
- cmp em_th1,y
- bcc @r
- beq @r
- inc em_v
- lda em_s2
- cmp em_th2,y
- bcc @r
- beq @r
- inc em_v
-@r:
- rts
-@n:
- iny
- iny
- cpy #NB*2
- bne @s
- rts
 
 ; Write one entry (em_cnt lines of em_rh, em_rv) at EM_TBL + X; X += 5.
 EmEmit:
