@@ -1539,7 +1539,7 @@ def shoals():
     s = Scene('shoals')
     HZ = 92
     # (towers r1, style S4: a moonlit night, as light as the field's baked night on the Shoals)
-    s.sky = [(0, '#10142a'), (30, '#1c2440'), (64, '#2c3654'), (84, '#3c4866'), (HZ, '#4a5672'),
+    s.sky = [(0, '#161a2e'), (30, '#222a44'), (64, '#323c58'), (84, '#424c6a'), (HZ, '#505a74'),
              # below the horizon colour 0 is only seen in pools: the night sky, mirrored
              (HZ + 1, '#424e6c'), (112, '#323c58'), (140, '#242c48'), (223, '#1a2038')]
     sky = Y < HZ
@@ -1592,7 +1592,7 @@ def shoals():
     z = 1 / (0.06 + p)
     rip = np.sin((X / (6 + p * 18) + vnoise((64, 8), 306, 3) * 6) * 0.9 + z * 1.6)
     mud = ramp(np.clip(0.18 + p * 0.38 + rip * 0.06 * (0.3 + p) + (vnoise((32, 6), 307, 3) - 0.5) * 0.25, 0, 1),
-               ['#1c2030', '#282c3a', '#363846', '#464652', '#58565e', '#6c6864'])
+               ['#22263a', '#303444', '#3e4252', '#4e5060', '#62626c', '#767476'])
     s.put(fl, mud, dith=0.5, hint=1)
     # dried mud plates cracking open toward the front
     d1, d2, _ = voronoi_strip(HZ + 22, STAGE, 22, 313)
@@ -1602,7 +1602,7 @@ def shoals():
     s.shade(fl & np.isfinite(d1) & ~crack & np.roll(crack, 1, 0), ('#6a5e54', 0.25))
     # moonless night: a cool wash on the far flats, the lens' glow on the mud under the rock
     s.shade(fl & (Y < HZ + 10), ('#3a4a6a', 0.4 * (1 - (Y - HZ) / 10)))
-    s.shade(fl, ('#8a9ac8', 0.12))                                   # the moon on the mud
+    s.shade(fl, ('#8a9ac8', 0.16))                                   # the moon on the mud
     s.shade(fl & (ell_d(FX, HZ + 2, 46, 8) < 1), ('#c8a070', 0.25 * smooth(1 - ell_d(FX, HZ + 2, 46, 8))))
     # pools of standing water, transparent (colour 0 shows the mirrored night)
     for (cx, cy, rx, sd) in ((56, 102, 22, 308), (150, 110, 30, 309), (224, 100, 14, 310), (100, 126, 26, 311),
