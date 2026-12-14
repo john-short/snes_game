@@ -246,6 +246,28 @@ that reviewers should look at. It is a work in progress, not a final report.
   `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
   Open: the causeway texture still repeats every 16 px on long straight runs.
 
+## Economy fix pass (economy review r1 P1, Dec 14; project files milestones/economy-fix/)
+What changed and why: docs/ECONOMY.md.
+- XP gap scale in `BtGainXp` (full XP to +2 over the formation's average enemy level, then 80/55/35/20/10%).
+- Enemy levels: Archive, fort and the Veil Lantern +2, the abbey and the Shoals +1, the pilgrim road unchanged; Ch3-5 bosses unchanged.
+- Shops: `kestrel` (Tamsin's sea chest, Ch5), `hask` (the smith, Ch6), `veil_late` (after IA_DONE), `gate_camp`
+  (Ch7 list; the main builder places the sutler). Tier 5 and 6 gear, Deep Tonic, Sea Salve; Tide Draught 900 and
+  Starwater 3,000 for sale; Keeper Blade and Prism Staff out of the Veil outfitter, Harpoon out of Gallow.
+- Bug: `OpShop` lost its shop id in `TextClose`, so every shop sold Brindle's stock. Fixed (GOTCHAS).
+- Unique Ch6 boss drops (Cinder Scale, Reed Ring, Aurora Staff, Rime Heart); Remedy/Lamp Oil drops cut; Storm Jar
+  is storm (item element in ItemTable p2). Ch6 bosses, the Argus and Prime Lens retuned; Bell Imp kept at L9 (the
+  Bell Imp pair wiped the never-shops run at 10); the Hoarfrost 900 HP (was 1,219, ~11 Mends; rime-r1).
+- Chain bots shop (`Play.buy`), wear charms and cast Lighthouse; `PLAY_NOBUY=1` runs a player who never shops.
+- Verified (merged with dev 5697757: buyer chain Ch1 to the end of Ch7, 305 fights, 0 lost): party levels at
+  chapter ends 7 / 10 / 15 / 22 / 27 / 37 / 39 (Lantern) / 41 (Rime) / 42 (Ch7) (was 11 / 16 / 23 / 27 / 37 / 39 / 41
+  through the Rime). The Bellwraith wins 20/20 seeded replays with the shopping bot (avg 40% party HP lost); gold at the Rime 11.7k for the buyer, 36k for the
+  never-shops run (was 30k with nothing to buy). Boss replays from saved states (10-30 RNG seeds each, party HP
+  lost): Index Engine 17%, Vash 26%, Argus 29%, Matron 23-40%, Roc 31-42%, Mire Mother 23-39%, Prime Lens 19-31%
+  (before: Matron, Mire Mother and Prime Lens left the party fuller).
+- Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
+  a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
+  change (UI thread).
+
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
   into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.
@@ -274,6 +296,14 @@ that reviewers should look at. It is a work in progress, not a final report.
   window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
   Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
   stores (oil cans, wick rope, a spare lens wheel).
+- Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
+  (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
+  storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
+  straight to the surf (the one-cell shingle ring stacked into boxes); world map: the rim is open sea, so
+  Mode 7 repeats sea past the edge (no void near Gallow), the fog covers the lines from HORIZON (the raw
+  sea band at 40-48) and is strong enough that deep sea + fog meets the sky's last line (HAZE), no glints
+  on deep water (grain far off). Veil city and the inns' furniture plans moved to the "Redraw Veil city"
+  thread.
 - Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
   have their own tilesets, rugs and window light.
 - Open: wall depth in rooms,
@@ -416,7 +446,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
-- Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
+- Balance (emulator, test start at L40 solo): the Hoarfrost took ~11 Mends at 1,219 HP (now 900 HP, economy pass), Mira ends at ~60% HP; the solo foes
   ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp 38, MAG 1.15 since three of them wiped a healed L41 party in the chain; Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
 - Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
   build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks
@@ -427,6 +457,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   group `shelf_quiet` (no random fights, the rimeshelf backdrop for the *Tern* fight); the lamp room has the frosted
   great lens (`frozen_lamp`) and the keeper's chair, and the Hoarfrost sits in it as a field actor (sprite sheet
   `hoarfrost`, palette 27) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
+- The Hoarfrost (rime-r1 P2 #9, #21): no longer resists light, so Radiance is a second answer beside Mend on the
+  foe (the tip says so); battle picture recoloured frost white over ice blue with the cold glow where the face should be.
+- Party on screen (rime-r1 P2 #7): Osk, Tamsin and Pell are spawned as actors 7-9 for the Tern's hail (they walk up
+  the sand with Mira), the camp by the fire, the arrival on the Rime isle and the ice seal (Osk's boot caught; the three
+  stay behind the ice as NPCs).
 - Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
   the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
   opens on the snow south of the camp (the cliff shows once the party walks north).
@@ -523,12 +558,25 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Open: 16 px rows in the battle status box (no BG3 tiles or screen rows to spare: the status box is 6 interior
   rows for a header + 4 members; needs a BG3 VRAM relayout in battle or dropping the header); overscan (P2-17):
   windows still start at row 0, but no text sits on row 0 or row 27, only window frames, so all text is inside
-  the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18) is left as
-  stacked frames.
+  the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18): stacked windows
+  now share one border row/column (shop, description windows) instead of doubled frames.
 - Round 2 tests: chain Ch1 to Rime exit 0 on the branch merged with dev 0fb9653 (levels 6/11/16/23/28/36/38/40);
   pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
+
+## Field cast r1 (milestones/field-cast-r1, Dec 14)
+- Every field person redrawn by `tools/art/fieldcast.py` to the style guide: about 2.4 heads (10-row head, legs
+  16-22), full ink outline, one light from the upper left via a lighting pass (shade on right rims and lower-right
+  undersides, hair light on the upper-left crown), hue-shifted palette steps (`fieldcast.palette`).
+- Heroes 0-3 use the battle party's ramps; named NPCs their portrait colours (Teo's red knit cap, Vash's skin and
+  grey beard, Sallow's blue-grey hood, Ama dark-skinned in a white veil (palette 32), Ilse's wimple, Corvane grey
+  under the bicorne, Ambry crimson = canon). Captain Durrow (33) and Wick Aldous (34) have their own sheets (were
+  `officer`). Ch8's orla/robed/hollow/liss keep palettes 28-31 in the new kit.
+- Pose frames (emotes.py) read `fieldcast.HEAD_ROWS`/`WAIST_ROW`; checked on all 12 pose sheets and in k_abbess.
+- Chain Ch1-7 passes on the field cast commit. Open: the right-facing frames are the left ones mirrored, so their
+  light comes from the upper right; child and stooped bodies are still small templates; no per-NPC faces beyond
+  hair, hats and beards.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -549,7 +597,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Ch7-8 pictures (Dec 14): the seabed four, Admiral Corvane (human cap), the five clock enemies, three light-well
   strays, the Regulator, the Warden (Orla in the keeper's chair) and her four arms painted (painted_ch7b.py,
   painted_ch8.py); P3-11: the rays redrawn as kites seen from above (sand/mire/night follow), knights' barnacles
-  as crusts. Open: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the Folio Golem's stripes.
+  as crusts. Open: emote frames (P2-6) and portraits (P2-7) are the portraits thread's. The Folio Golem's stripes are fixed (field cast r1): standing spines with tooled bands and uneven tops in three shelves, flat stacks with ruled page blocks for legs.
   Enemy gfx banks ~90% full before Ch8's new keys (governor, strays, arms add ~9.5 KB).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
@@ -896,6 +944,15 @@ Fix order steps 1-6 done (re-review requested):
   attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
   V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
   most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Fight-song brightness and SFX levels (Dec 14, renders milestones/sfx-r1): regulator (pizz up an octave,
+  woodblock o5, marimba tick, lighter bass and timpani) centroid 534 -> 674 Hz, meridian_guns (horn pad up an
+  octave, hats up, kick, bass and timpani down) 503 -> 644 Hz; both in the boss band. SFX levelled on the A-weighted
+  level `song_report.py --sfx` prints: hit (the snare at o4, an octave low: -35 dB) is a noise burst over a kick
+  (-23); door, warp, thud get a noise brush (-22); error up an octave (-24); debuff on the trumpet (-25); chain a
+  noise rattle (-23); claw, crit, dissolve, flee and storm down 2-3 dB (-19 to -20). All 40 sit at -17 to -29 dB
+  A-weighted, UI -21 to -24, strikes -19 to -23, long chimes (heal, revive, coin) -27 to -29; none shrill or
+  inaudible. Ambience: every `music none` in the scripts is a short stinger silence before a cue (fort gate,
+  oubliette, Deep Clock doors), so no new beds; surf, wind and fire beds stay where they were (ambience.py).
 - Ch7/8 music review r1 fixes (milestones/ch7-ch8-music-review, 7.5/10). P1, the violin shrill over G5 (39-46 %
   of the note above 4 kHz): a dark top zone `fiddle_hi` (same recording, harmonics 1-4 kept, 9 kHz storage, 1.1 KB),
   also used by strings and cello up there; now 10-16 %. Room: the driver tables moved down (arrays part 2 `$1100`,

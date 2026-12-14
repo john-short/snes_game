@@ -97,7 +97,7 @@ def hask():
     m = room_map('hask', music='SONG_VARRIN', title='Hask')
     sail_row(m, 14, 22, 35, 'w6_sail_hask')
     for (x, y, s) in ((6, 10, 'h6_door'), (18, 9, 'h6_door_net'), (30, 10, 'h6_door'), (38, 12, 'h6_door_smoke'),
-                      (6, 21, 'h6_door'), (33, 22, 'h6_door_net')):
+                      (6, 21, 'h6_door'), (33, 22, 'h6_smith')):
         m.sign(x, y, s)
     for x in (19, 20):
         m.sign(x, 20, 'h6_roundhouse')
@@ -321,7 +321,7 @@ def shelf():
     for x in range(11, 22):
         m.trigger(x, 20, 'b6_tern', 'unless IB_STOOD')        # the picket hails them
     m.set(13, 11, 'brazier')                                   # the picket's fire
-    m.npc(15, 9, 'officer', 'down', 'still', 'b6_wick', 'if IB_STOOD')       # Wick Aldous, acting captain
+    m.npc(15, 9, 'wick', 'down', 'still', 'b6_wick', 'if IB_STOOD')       # Wick Aldous, acting captain
     m.npc(20, 12, 'fishwife', 'left', 'still', 'b6_hannah', 'if IB_STOOD')   # Hannah Rook, cook
     m.npc(12, 11, 'sailor', 'right', 'still', 'b6_crew', 'if IB_STOOD')
     m.init = 'b6_shelf_init'

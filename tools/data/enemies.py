@@ -56,7 +56,7 @@ ENEMY_ARTS = [
     ('Command',      'buff',   0, 'none',  'self', '-'),
     ('Last Light',   'dmg',  160, 'dark',  'all',  '-'),
     ('Flutter',      'dmg',   30, 'storm', 'all',  '-'),
-    ('Beam Sweep',   'dmg',   95, 'light', 'one',  '-'),
+    ('Beam Sweep',   'dmg',  100, 'light', 'one',  '-'),
     ('Lens Flare',   'status', 0, 'light', 'all',  'blind'),
     ('Glint',        'dmg',   50, 'light', 'one',  '-'),
     ('Swallow',      'status', 0, 'water', 'one',  'swallow'),   # the Mire Mother: fire on her frees them
@@ -80,9 +80,9 @@ ENEMIES = [
     # ---- chapter 1: Brindle Isle and Gull Cave (lv 1-4) ----
     E('Shore Crab',   1, 'crab:red',      (1.0, 0.9, 1.4, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40)),
     E('Gull Raider',  1, 'gull:white',    (0.8, 1.0, 0.7, 0.5, 0.8, 1.4), weak='storm', ai=[(3, 'attack'), (1, 'Peck')], drop=('Tonic', 30)),
-    E('Brine Slime',  2, 'slime:green',   (1.2, 0.8, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(4, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 30)),
-    E('Cave Bat',     3, 'bat:brown',     (0.8, 0.85, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(6, 'attack'), (1, 'Screech')], drop=('Remedy', 30)),
-    E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 40)),
+    E('Brine Slime',  2, 'slime:green',   (1.2, 0.8, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(4, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 20)),
+    E('Cave Bat',     3, 'bat:brown',     (0.8, 0.85, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(6, 'attack'), (1, 'Screech')], drop=('Remedy', 16)),
+    E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 20)),
     E('Tide Eel',     4, 'eel:teal',      (1.0, 1.0, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50)),
     # boss 1
     E('Hermit King',  5, 'crab_boss:gold', (2.0, 1.0, 1.1, 0.8, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
@@ -91,12 +91,12 @@ ENEMIES = [
     # ---- chapter 2: Dry Flats (lv 4-7) ----
     E('Mudskipper',   4, 'fish:mud',      (1.0, 1.0, 0.9, 0.6, 0.8, 1.2), weak='frost', ai=[(1, 'attack')], drop=('Tonic', 40)),
     E('Flats Crab',   5, 'crab:sand',     (1.0, 1.0, 1.5, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40)),
-    E('Skua',         5, 'gull:brown',    (0.8, 1.0, 0.8, 0.5, 0.8, 1.5), weak='storm', ai=[(4, 'attack'), (2, 'Peck'), (1, 'Screech')], drop=('Remedy', 40)),
-    E('Sand Ray',     6, 'ray:sand',      (1.1, 1.0, 1.0, 1.0, 1.0, 1.0), weak='frost', ai=[(2, 'attack'), (1, 'Sting')], drop=('Lamp Oil', 40)),
+    E('Skua',         5, 'gull:brown',    (0.8, 1.0, 0.8, 0.5, 0.8, 1.5), weak='storm', ai=[(4, 'attack'), (2, 'Peck'), (1, 'Screech')], drop=('Remedy', 16)),
+    E('Sand Ray',     6, 'ray:sand',      (1.1, 1.0, 1.0, 1.0, 1.0, 1.0), weak='frost', ai=[(2, 'attack'), (1, 'Sting')], drop=('Lamp Oil', 20)),
     E('Stranded Eel', 6, 'eel:grey',      (1.3, 1.1, 0.9, 0.9, 0.8, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Strong Tonic', 20)),
-    E('Dune Slime',   6, 'slime:sand',    (1.2, 0.95, 0.8, 0.8, 1.0, 0.6), weak='frost', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
+    E('Dune Slime',   6, 'slime:sand',    (1.2, 0.95, 0.8, 0.8, 1.0, 0.6), weak='frost', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16)),
     # the Halvard
-    E('Ship Rat',     7, 'rat:brown',     (0.9, 0.95, 0.8, 0.5, 0.7, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 50)),
+    E('Ship Rat',     7, 'rat:brown',     (0.9, 0.95, 0.8, 0.5, 0.7, 1.5), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16)),
     E('Sea Louse',    7, 'louse:grey',    (1.1, 0.95, 1.2, 0.5, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 60)),
     E('Barnacle Lurker', 8, 'lurker:barnacle', (1.35, 0.95, 1.3, 0.8, 1.0, 0.5), weak='storm', resist='water', ai=[(4, 'attack'), (1, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),
     # boss 2
@@ -104,27 +104,27 @@ ENEMIES = [
       ai=[(3, 'attack'), (2, 'Gnaw'), (1, 'Bubble Jet')], ai2=[(4, 'attack'), (2, 'Gnaw'), (1, 'Tidal Rush')], drop=('Anchor Pin', 256)),
 
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----
-    E('Acolyte',      9, 'robed:tide',    (1.0, 0.9, 0.9, 1.0, 1.1, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 50)),
-    E('Sexton Beetle', 8, 'beetle:sexton', (0.9, 0.85, 1.1, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Remedy', 50)),
-    E('Bell Imp',     9, 'imp:bronze',    (0.8, 0.85, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 50)),
-    E('Drowned Monk', 9, 'ghost:sea',     (1.0, 0.85, 0.8, 1.1, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
-    E('Barnacle Knight', 10, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
-    E('Abbey Jelly',  9, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
+    E('Acolyte',      10, 'robed:tide',    (1.0, 0.9, 0.9, 1.0, 1.1, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 20)),
+    E('Sexton Beetle', 9, 'beetle:sexton', (0.9, 0.85, 1.1, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Remedy', 16)),
+    E('Bell Imp',     9,  'imp:bronze',    (0.8, 0.85, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 20)),
+    E('Drowned Monk', 10, 'ghost:sea',     (1.0, 0.85, 0.8, 1.1, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
+    E('Barnacle Knight', 11, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
+    E('Abbey Jelly',  10, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
     # boss 2
     E('Bellwraith',   12, 'wraith_boss:bell', (2.8, 1.0, 1.15, 1.15, 1.25, 0.9), weak='light', resist='dark water', boss=True, undead=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Toll'), (1, 'Dirge')], ai2=[(1, 'attack'), (2, 'Toll'), (1, 'Drain'), (1, 'Dirge')], drop=('Night Lamp', 256)),
 
     # ---- chapter 4: Veil and the Archive Tower (party arrives L14 with Pell, leaves ~L18) ----
     # ---- the pilgrim road, between the abbey and Veil (lv 15-16) ----
-    E('Mire Ray',     15, 'ray:mire',      (1.05, 0.85, 1.0, 1.0, 1.0, 1.0), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 40)),
+    E('Mire Ray',     15, 'ray:mire',      (1.05, 0.85, 1.0, 1.0, 1.0, 1.0), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 16)),
     E('Silt Louse',   15, 'louse:silt',    (1.0, 0.9, 1.2, 0.6, 0.8, 0.9), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Strong Tonic', 30)),
     E('Pilgrim Shade', 15, 'ghost:pilgrim', (0.85, 0.8, 0.8, 0.9, 1.2, 1.0), weak='light', resist='dark water', undead=True, ai=[(3, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
     E('Reef Knight',  16, 'knight:reef',   (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
-    E('Inkling',      14, 'slime:ink',    (1.0, 0.9, 0.8, 1.1, 1.1, 0.9), weak='light fire', resist='dark', ai=[(3, 'attack'), (1, 'Ink Spray')], drop=('Remedy', 60)),
-    E('Book Moth',    14, 'moth:paper',   (0.8, 0.85, 0.7, 1.0, 1.0, 1.5), weak='fire', ai=[(4, 'attack'), (1, 'Screech'), (1, 'Flutter')], drop=('Lamp Oil', 60)),
-    E('Proctor',      15, 'robed:proctor', (1.1, 1.0, 1.1, 1.0, 1.1, 1.0), weak='dark storm', ai=[(3, 'attack'), (1, 'Glare'), (1, 'Rally Cry')], drop=('Strong Tonic', 50)),
-    E('Brass Owl',    15, 'owl:brass',    (0.9, 0.95, 1.4, 0.9, 1.0, 1.3), weak='storm water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Screech')], drop=('Gull Feather', 12)),
-    E('Folio Golem',  16, 'golem:paper',  (1.5, 1.05, 1.2, 0.6, 0.8, 0.6), weak='fire', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60)),
+    E('Inkling',      16, 'slime:ink',    (1.0, 0.9, 0.8, 1.1, 1.1, 0.9), weak='light fire', resist='dark', ai=[(3, 'attack'), (1, 'Ink Spray')], drop=('Remedy', 16)),
+    E('Book Moth',    16, 'moth:paper',   (0.8, 0.85, 0.7, 1.0, 1.0, 1.5), weak='fire', ai=[(4, 'attack'), (1, 'Screech'), (1, 'Flutter')], drop=('Lamp Oil', 20)),
+    E('Proctor',      17, 'robed:proctor', (1.1, 1.0, 1.1, 1.0, 1.1, 1.0), weak='dark storm', ai=[(3, 'attack'), (1, 'Glare'), (1, 'Rally Cry')], drop=('Strong Tonic', 50)),
+    E('Brass Owl',    17, 'owl:brass',    (0.9, 0.95, 1.4, 0.9, 1.0, 1.3), weak='storm water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Screech')], drop=('Gull Feather', 12)),
+    E('Folio Golem',  18, 'golem:paper',  (1.5, 1.05, 1.2, 0.6, 0.8, 0.6), weak='fire', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60)),
     E('Proctor-General', 16, 'robed:ambry', (2.9, 1.0, 1.2, 1.1, 1.2, 1.0), weak='dark storm', boss=True, xp=4, gold=3,
       ai=[(3, 'attack'), (2, 'Glare'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 3
@@ -132,20 +132,20 @@ ENEMIES = [
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(2, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
 
     # ---- chapter 5: the Shoals and Fort Corvane (the bots arrive L24 and the yard's only fights are the beam's, so xp 1.0: ~5 fights a level, L24 -> ~28; PLAN_CH5-8.md 2) ----
-    E('Shoal Ray',    20, 'ray:night',     (1.05, 0.9, 1.0, 1.0, 1.0, 1.05), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 40), xp=1.0),
-    E('Brine Louse',  20, 'louse:brine',   (1.0, 0.9, 1.25, 0.6, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Strong Tonic', 30), xp=1.0),
-    E('Coral Knight', 21, 'knight:coral',  (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50), xp=1.0),
-    E('Shoal Shark',  22, 'shark:shoal',   (1.5, 1.1, 1.0, 0.7, 0.9, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Gnaw'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 30), xp=1.25),
-    E('Marine',       21, 'soldier:navy', (1.1, 1.0, 1.1, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50), xp=1.0),
-    E('Watch Hound',  20, 'hound:black',  (0.95, 1.05, 0.85, 0.5, 0.8, 1.4), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 60), xp=1.0),
-    E('Gun Drone',    22, 'drone:iron',   (1.0, 1.0, 1.4, 1.0, 1.0, 1.1), weak='storm water', ai=[(3, 'attack'), (1, 'Cannon')], drop=('Firecracker', 60), xp=1.0),
-    E('Marine Captain', 23, 'soldier:red', (1.4, 1.1, 1.15, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 40), xp=1.1),
-    E('Signal Bosun', 22, 'bosun:signal', (1.3, 1.05, 1.0, 1.0, 1.0, 0.9), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare'), (1, 'Rally Cry')], drop=('Lamp Oil', 60), xp=1.1),
+    E('Shoal Ray',    21, 'ray:night',     (1.05, 0.9, 1.0, 1.0, 1.0, 1.05), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 16), xp=1.0),
+    E('Brine Louse',  21, 'louse:brine',   (1.0, 0.9, 1.25, 0.6, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Strong Tonic', 30), xp=1.0),
+    E('Coral Knight', 22, 'knight:coral',  (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 20), xp=1.0),
+    E('Shoal Shark',  23, 'shark:shoal',   (1.5, 1.1, 1.0, 0.7, 0.9, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Gnaw'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 30), xp=1.25),
+    E('Marine',       23, 'soldier:navy', (1.1, 1.0, 1.1, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=1.0),
+    E('Watch Hound',  22, 'hound:black',  (0.95, 1.05, 0.85, 0.5, 0.8, 1.4), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16), xp=1.0),
+    E('Gun Drone',    24, 'drone:iron',   (1.0, 1.0, 1.4, 1.0, 1.0, 1.1), weak='storm water', ai=[(3, 'attack'), (1, 'Cannon')], drop=('Firecracker', 60), xp=1.0),
+    E('Marine Captain', 25, 'soldier:red', (1.4, 1.1, 1.15, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 40), xp=1.1),
+    E('Signal Bosun', 24, 'bosun:signal', (1.3, 1.05, 1.0, 1.0, 1.0, 0.9), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare'), (1, 'Rally Cry')], drop=('Lamp Oil', 20), xp=1.1),
     # boss 4: he spends his marines to rally himself
     E('Commodore Vash', 23, 'soldier_boss:gold', (4.4, 1.1, 1.2, 1.05, 1.05, 1.05), weak='storm', boss=True, xp=3.5, gold=4,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 5: the great lens on its turret (Mode 7 in battle, see battle/bt_mode7.asm)
-    E('The Argus',    24, 'm7:lens', (2.7, 1.0, 1.2, 1.1, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
+    E('The Argus',    26, 'm7:lens', (2.9, 1.0, 1.2, 1.1, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (2, 'Beam Sweep'), (1, 'Lens Flare')], ai2=[(1, 'attack'), (3, 'Beam Sweep'), (1, 'Cannon'), (1, 'Lens Flare')], drop=('Argus Prism', 256)),
     # the lens's three brass shutters (Mode 7 picture regions, see tools/art/m7_argus.py): each throws its own glint
     E('Argus Shutter', 23, 'm7:shutter', (0.55, 0.8, 1.2, 0.7, 1.0, 0.8), weak='storm', resist='light', xp=0.5,
@@ -153,57 +153,57 @@ ENEMIES = [
 
     # ---- chapter 6: the five towers (lv 18-28) ----
     # Ember Reef
-    E('Magma Crab',   26, 'crab:magma',   (1.1, 1.1, 1.5, 0.8, 0.9, 0.7), weak='frost water', resist='fire', ai=[(3, 'attack'), (1, 'Ember Spit')], drop=('Strong Tonic', 60)),
+    E('Magma Crab',   26, 'crab:magma',   (1.1, 1.1, 1.5, 0.8, 0.9, 0.7), weak='frost water', resist='fire', ai=[(3, 'attack'), (1, 'Ember Spit')], drop=('Deep Tonic', 24)),
     E('Salamander',   26, 'lizard:fire',  (1.1, 1.1, 1.0, 1.2, 1.0, 1.2), weak='frost water', resist='fire', ai=[(2, 'attack'), (2, 'Ember Spit')], drop=('Firecracker', 60)),
-    E('Coral Golem',  27, 'golem:coral',  (1.7, 1.2, 1.4, 0.6, 0.9, 0.5), weak='storm', resist='fire water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Kelp Wrap', 40)),
-    E('Cinder Matron', 28, 'matron_boss:fire', (3.0, 1.1, 1.25, 0.9, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
-      ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Coral Mail', 256)),
+    E('Coral Golem',  27, 'golem:coral',  (1.7, 1.2, 1.4, 0.6, 0.9, 0.5), weak='storm', resist='fire water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Sea Salve', 20)),
+    E('Cinder Matron', 28, 'matron_boss:fire', (3.6, 1.15, 1.25, 0.72, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
+      ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Cinder Scale', 256)),
     # Frost Spire
     E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.15, 1.4, 1.3), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
-    E('Rime Seal',    39, 'seal:white',   (1.15, 0.95, 1.1, 0.9, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(4, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
-    E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Strong Tonic', 60)),
+    E('Rime Seal',    39, 'seal:white',   (1.15, 0.95, 1.1, 0.9, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(4, 'attack'), (1, 'Frost Breath')], drop=('Sea Salve', 20)),
+    E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 24)),
     # The Hoarfrost (the Rime Light, Mira alone): a light-taker; blows and light barely touch it, and it is
     # undead to the engine, so a heal burns it (Mend on a foe: Left from the ally cursor, bt_menu.asm)
-    E('The Hoarfrost', 40, 'golem_boss:ice', (1.3, 0.6, 4.0, 0.7, 4.0, 0.7), weak='fire', resist='frost water light', boss=True, undead=True, xp=5, gold=5,
-      ai=[(2, 'attack'), (2, 'Drain'), (1, 'Icicle')], ai2=[(2, 'Drain'), (1, 'Icicle'), (1, 'attack')], drop=('Lumen Robe', 256)),
+    E('The Hoarfrost', 40, 'golem_boss:ice', (0.96, 0.6, 4.0, 0.7, 4.0, 0.7), weak='fire', resist='frost water', boss=True, undead=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Drain'), (1, 'Icicle')], ai2=[(2, 'Drain'), (1, 'Icicle'), (1, 'attack')], drop=('Rime Heart', 256)),
     # the Rime Light's top floors, Mira alone: one small foe at a time
-    E('Snow Wisp',    36, 'wisp:ice',     (0.5, 0.5, 0.8, 0.6, 1.0, 1.2), weak='fire light', resist='frost', ai=[(2, 'attack'), (1, 'Icicle')], drop=('Tonic', 80), xp=1.5),
-    E('Hoar Hare',    36, 'hare:frost',   (0.45, 0.5, 0.7, 0.6, 0.9, 1.4), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Tonic', 80), xp=1.5),
+    E('Snow Wisp',    36, 'wisp:ice',     (0.5, 0.5, 0.8, 0.6, 1.0, 1.2), weak='fire light', resist='frost', ai=[(2, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 40), xp=1.5),
+    E('Hoar Hare',    36, 'hare:frost',   (0.45, 0.5, 0.7, 0.6, 0.9, 1.4), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 40), xp=1.5),
     # Interlude B: the Tern's company on the Rime Shelf edge (fought only without the Kestrel's crew list)
-    E('Kestrel Hand', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 80), xp=0.6),
+    E('Kestrel Hand', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 32), xp=0.6),
     E('Kestrel Bosun', 39, 'soldier:red', (2.4, 1.1, 1.2, 1.0, 1.0, 1.0), weak='storm', boss=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 256), xp=2),
     # Gale Rock
     E('Storm Gull',   27, 'gull:storm',   (0.9, 1.1, 0.8, 1.0, 1.0, 1.3), resist='storm', weak='frost', ai=[(3, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Gull Feather', 20)),
     E('Volt Jelly',   27, 'jelly:yellow', (1.1, 0.8, 0.9, 1.0, 1.3, 0.9), weak='frost', resist='storm water', ai=[(4, 'Sting'), (1, 'Thunderclap')], drop=('Storm Jar', 30)),
     E('Gale Harpy',   28, 'harpy:storm',  (1.2, 1.2, 1.0, 1.1, 1.0, 1.4), weak='frost', resist='storm', ai=[(3, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Oil Cask', 40)),
-    E('Station Marine', 28, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50), xp=0.6),
+    E('Station Marine', 28, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=0.6),
     E('Station Sergeant', 29, 'soldier:red', (1.6, 1.15, 1.2, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 100), xp=0.8),
-    E('Tempest Roc',  30, 'roc_boss:storm', (4.0, 1.1, 1.2, 0.85, 1.2, 1.05), weak='frost', resist='storm', boss=True, xp=5, gold=5,
-      ai=[(3, 'attack'), (1, 'Gale'), (2, 'Peck')], ai2=[(3, 'attack'), (1, 'Thunderclap'), (1, 'Gale'), (1, 'Peck')], drop=('Rifled Pistol', 256)),
+    E('Tempest Roc',  30, 'roc_boss:storm', (4.5, 1.2, 1.2, 0.85, 1.2, 1.05), weak='frost', resist='storm', boss=True, xp=5, gold=5,
+      ai=[(3, 'attack'), (1, 'Gale'), (2, 'Peck')], ai2=[(3, 'attack'), (2, 'Thunderclap'), (1, 'Gale'), (1, 'Peck')], drop=('Rifled Pistol', 256)),
     # Mire Light
-    E('Bog Toad',     31, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 80)),
-    E('Mire Leech',   32, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Kelp Wrap', 40)),
-    E('Peat Shambler', 33, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Strong Tonic', 70)),
-    E('Mire Mother',  33, 'toad_boss:mire', (3.2, 1.0, 1.1, 1.0, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
-      ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (1, 'Swallow'), (1, 'Regrow')], drop=('Leviathan Tine', 256)),
+    E('Bog Toad',     31, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 16)),
+    E('Mire Leech',   32, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Sea Salve', 20)),
+    E('Peat Shambler', 33, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Deep Tonic', 28)),
+    E('Mire Mother',  33, 'toad_boss:mire', (5.5, 1.38, 1.1, 1.15, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Tidal Rush'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (2, 'Swallow'), (1, 'Regrow')], drop=('Reed Ring', 256)),
     # The Veil Lantern (Ch6 tier 2; either order with the Mire: the bots arrive L32-36)
-    E('Prism Wisp',   31, 'wisp:prism',   (0.8, 0.8, 0.9, 0.85, 1.2, 1.2), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare')], drop=('Oil Cask', 50)),
-    E('Glass Golem',  33, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 70)),
-    E('Mirror Knight', 32, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
+    E('Prism Wisp',   33, 'wisp:prism',   (0.8, 0.8, 0.9, 0.85, 1.2, 1.2), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare')], drop=('Oil Cask', 50)),
+    E('Glass Golem',  35, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 28)),
+    E('Mirror Knight', 34, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
     # boss: the Index Engine's master lens; its Reflection takes the blows meant for it
-    E('The Prime Lens', 34, 'crystal_boss:glass', (2.2, 0.8, 1.0, 0.7, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
-      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(2, 'Glare'), (1, 'Prism Ray'), (1, 'Lens Flare'), (1, 'attack')], drop=('Archivist Rod', 256)),
-    E('Reflection',   32, 'wisp:prism',   (0.6, 0.7, 0.9, 1.0, 1.1, 1.1), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),
+    E('The Prime Lens', 36, 'crystal_boss:glass', (3.5, 1.2, 1.0, 0.88, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
+      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(2, 'Glare'), (1, 'Prism Ray'), (1, 'Lens Flare'), (1, 'attack')], drop=('Aurora Staff', 256)),
+    E('Reflection',   34, 'wisp:prism',   (0.6, 0.7, 0.9, 1.0, 1.1, 1.1), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),
     # the frigate Sable's landing party in the Lantern Square (minor boss)
-    E('Sable Marine', 32, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50), xp=0.6),
-    E('Captain Orme', 33, 'captain:orme', (2.2, 1.1, 1.2, 1.0, 1.1, 1.05), weak='storm', boss=True, xp=3, gold=4,
+    E('Sable Marine', 34, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=0.6),
+    E('Captain Orme', 35, 'captain:orme', (2.2, 1.1, 1.2, 1.0, 1.1, 1.05), weak='storm', boss=True, xp=3, gold=4,
       ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (1, 'Command'), (1, 'Volley')], drop=('Tide Draught', 256)),
-    E('Bombard',      32, 'sledgegun:iron',(1.5, 1.2, 1.6, 1.0, 1.0, 0.6), weak='storm water', ai=[(1, 'attack'), (2, 'Cannon')], xp=0.8),
+    E('Bombard',      34, 'sledgegun:iron',(1.5, 1.2, 1.6, 1.0, 1.0, 0.6), weak='storm water', ai=[(1, 'attack'), (2, 'Cannon')], xp=0.8),
 
     # World-map basins (sand-yacht fights; pictures in tools/art/painted_ch6.py)
     E('Cinder Gull',  24, 'gull:cinder',  (0.9, 1.1, 0.8, 1.1, 1.0, 1.5), weak='frost water', resist='fire', ai=[(2, 'attack'), (1, 'Ember Spit'), (1, 'Peck')], drop=('Firecracker', 30)),
-    E('Wreck Picker', 24, 'picker:wreck', (1.3, 1.1, 1.4, 0.7, 0.9, 0.8), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Pinch'), (1, 'Gnaw')], drop=('Strong Tonic', 50)),
-    E('Rot Heron',    30, 'heron:rot',    (1.1, 1.2, 0.9, 1.0, 1.0, 1.3), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Bog Spit')], drop=('Remedy', 60)),
+    E('Wreck Picker', 24, 'picker:wreck', (1.3, 1.1, 1.4, 0.7, 0.9, 0.8), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Pinch'), (1, 'Gnaw')], drop=('Deep Tonic', 20)),
+    E('Rot Heron',    30, 'heron:rot',    (1.1, 1.2, 0.9, 1.0, 1.0, 1.3), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Bog Spit')], drop=('Remedy', 16)),
     E('Glass Scorpion', 31, 'scorpion:glass', (1.1, 1.1, 1.5, 1.0, 0.7, 1.0), weak='storm dark', resist='light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 15)),
     E('Frost Hare',   38, 'hare:frost',   (1.0, 1.1, 0.9, 1.0, 1.1, 1.6), weak='fire', resist='frost', ai=[(2, 'attack'), (1, 'Icicle'), (1, 'Frost Breath')], drop=('Oil Cask', 40)),
 

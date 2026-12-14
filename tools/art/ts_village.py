@@ -525,7 +525,11 @@ def build_village(outdir=None, name='village'):
         ts.night = storm_night_colour
     # the headland's shore is wet shingle, not pale beach sand (a bright rim read as pale blocks at night)
     ground = GROUND[:10] + [hexcol(c) for c in ('#4a443c', '#5c5448', '#706656')] + GROUND[13:] if head else GROUND
-    for i, pal in enumerate((ground, NATURE, COTTAGE, TIMBER, SEA if head else BAY, TOWER, HARBOUR), 1):
+    # the headland's sea: Brindle's sea-green rather than open-ocean blue, so the storm night keeps a hue
+    sea_g = H('#10302e', '#18504a', '#22685e', '#22685e', '#3c8c78', '#22685e',
+              '#eefcf4', '#a2dcc4', '#3c8c78', '#7c6a4e', '#9c8662', '#bca67a',
+              '#7cc4a8', '#d0f2e2', '#34402e')
+    for i, pal in enumerate((ground, NATURE, COTTAGE, TIMBER, sea_g if head else BAY, TOWER, HARBOUR), 1):
         ts.palette(i, pal)
     ts.cycle(5, 4, 3, 12)       # wave glints travel (in Brindle's puddles too, dimly)
     if head:

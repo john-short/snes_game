@@ -15,18 +15,24 @@
 script r6_isle_init
   if R6_ARRIVED -> done
   setflag R6_ARRIVED
+  spawn 7 osk 19 32 up
+  spawn 8 tamsin 21 32 up
+  spawn 9 pell 20 33 up
   fadein
   wait 20
   text "The Rime Light. Three nights over the ice by the lantern mast, the cracks showing black in its beam, the runners singing."
   text "The tower stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
   text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
   text "Mira stops on the landing with the snow over her boots and doesn't say anything at all."
-  text "Osk: ...This was hers."
-  text "Mira: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."
+  text "Osk[sad]: ...This was hers."
+  text "Mira[sad]: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."
   text "Pell: The almanacs say it was the brightest on the sea. Folk on the Shelf read by it in bed."
   text "Tamsin: An Admiralty station, supplied by sledge from Gale Rock. ...Your mother's name will be in the Gale Rock ledgers. In somebody's careful hand."
-  text "Mira: Then I'll ask you to read it to me, after."
+  text "Mira[sad]: Then I'll ask you to read it to me, after."
   text "Mira: Come on. It's colder standing still."
+  hide 7
+  hide 8
+  hide 9
 done:
   end
 
@@ -34,7 +40,7 @@ script r6_house
   text "The station house. The snow has drifted right up over the door, and the door has frozen into its frame."
   text "Through the window, in the light of Mira's lantern: a table laid for two, the plates rimed white; a child's mitten on the chair back, very small, knitted in red."
   text "Mira looks at it for a long time."
-  text "Mira: ...That's mine. I left it. I was six."
+  text "Mira[sad]: ...That's mine. I left it. I was six."
   end
 
 script r6_shrine
@@ -143,7 +149,7 @@ done:
 script r6_coat
   text "Liss Tolle's keeper's coat, on its stand by the stair, where she'd hang it to put it on going up and take it off coming down."
   text "Mira puts her hand flat on the front of it. It's frozen stiff. It still smells, very faintly, of lamp oil and woodsmoke."
-  text "Mira: ...She was taller than me. Father always said she was little."
+  text "Mira[sad]: ...She was taller than me. Father always said she was little."
   end
 
 script r6_bunk
@@ -157,10 +163,10 @@ script r6_log
   text "\"Wind north, falling. Ice making in the sound. Oil enough for the winter. M. asked again today why the light has to go round. Told her: so everybody gets a turn.\""
   text "Mira reads the next line aloud. \"Something in the lamp tonight. Cold in the lens, and the flame burning low and blue, as if something were drinking it. I will sit up with it.\""
   text "She stops."
-  text "Mira: Father said the ice. He always said she went out on the ice."
+  text "Mira[sad]: Father said the ice. He always said she went out on the ice."
   text "The rest of the page is empty."
-  text "Pell: Mira..."
-  text "Mira: That's the night. That's the last night. It's all right. I'm all right. I just... I don't want to read the next page down here."
+  text "Pell[sad]: Mira..."
+  text "Mira[sad]: That's the night. That's the last night. It's all right. I'm all right. I just... I don't want to read the next page down here."
   end
 again:
   text "Liss Tolle's log. Mira doesn't open it again. Not here."
@@ -169,26 +175,34 @@ again:
 script r6_seal
   if R6_SEAL -> done
   setflag R6_SEAL
+  setpos player 22 12
+  face player up
+  spawn 7 osk 21 13 up
+  spawn 8 tamsin 23 13 up
+  spawn 9 pell 22 14 up
   text "The stair to the lamp room is gone behind a curtain of ice: icicles as thick as masts, fused into one blue wall from the ceiling to the steps."
   text "Osk sets his shoulder to it. It doesn't so much as creak."
   text "Pell: Another brazier? There's no brazier. Why is there no..."
-  text "Mira: Because the keeper doesn't need one."
+  text "Mira[happy]: Because the keeper doesn't need one."
   text "She takes the Tower Lens out of her coat and holds it up, and the brass ring warms in her hand, and the little lantern pin at her collar warms with it."
   text "Where the lens's light falls, the ice goes clear, then soft, then isn't there: a hole the shape of a lamp flame, as wide as a girl's shoulders."
   call tw_rime_2_open
+  move player up
+  move 7 up
   text "Mira steps through. Behind her, Osk steps after her, and the ice closes on his boot like a hand. He wrenches it free with a yell."
-  text "Osk: It's freezing shut! Mira, it's closing behind you!"
-  text "Tamsin: It's letting the keeper through. Nobody else. Of course it is. It's her mother's tower."
+  move 7 down
+  text "Osk[surprised]: It's freezing shut! Mira, it's closing behind you!"
+  text "Tamsin[sad]: It's letting the keeper through. Nobody else. Of course it is. It's her mother's tower."
   text "Pell: Then we'll find another way up. The gallery, a rope..."
-  text "Mira: There isn't, Pell."
-  text "Mira: It's all right. Father said it. Every keeper climbs the last stair on her own. I just didn't think he meant it."
-  text "Osk: ...Take this. You'll need it more than me."
+  text "Mira[sad]: There isn't, Pell."
+  text "Mira[sad]: It's all right. Father said it. Every keeper climbs the last stair on her own. I just didn't think he meant it."
+  text "Osk[sad]: ...Take this. You'll need it more than me."
   text "Osk pushes a tonic through the gap before the ice closes over it. Then the gap is gone, and there's only blue ice, and three dark shapes on the other side of it."
   give tonic
   leave osk
   leave pell
   leave tamsin
-  text "Tamsin: We'll be right here, keeper! Right here!"
+  text "Tamsin[angry]: We'll be right here, keeper! Right here!"
   text "Mira goes up alone."
   calm
 done:
@@ -217,7 +231,7 @@ script r6_glass_init
   text "The stair comes up into a long hall floored with black ice, clear as window glass, and something under it."
   text "No. In it. Mira kneels. In the ice there's the hall as it was: a red runner down the boards, brass lamps lit, warm. The room the way someone kept it."
   text "The ice round the runner is thin. She can hear the water under it, moving."
-  text "Mira: You walked here every night. Go on, then. Show me."
+  text "Mira[happy]: You walked here every night. Go on, then. Show me."
 done:
   end
 
@@ -234,7 +248,7 @@ script r6_thin
   setflag R6_CRACK
   text "The ice cracks like a shot under Mira's boot, a white star with black water welling in its heart."
   text "She throws herself back and slides on her front all the way to the stair foot, and lies there with her heart going."
-  text "Mira: ...Not there. The runner. Keep to where the room remembers."
+  text "Mira[surprised]: ...Not there. The runner. Keep to where the room remembers."
   goto drop
 again:
   text "The ice gives with a crack, and Mira scrambles back to the stair foot."
@@ -266,11 +280,11 @@ script r6_hoarfrost
   move 10 face_down
   wait 20
   text "It turns its head. Mira's lantern gutters blue, and the warmth goes out of her a breath at a time."
-  text "Mira: You're what took her. You're what was in the lamp."
+  text "Mira[angry]: You're what took her. You're what was in the lamp."
   text "The Hoarfrost rises out of the chair, and it's taller than the lamp."
   text "It reaches for her light. Not to put it out. To keep it."
-  text "Mira: (Father's verse. Give the lamp what light you keep... It doesn't want my light taken. It wants it kept. It can't hold light that's given.)"
-  text "(Tip: Mend can be cast on a foe. On the ally cursor, press Left.)"
+  text "Mira[surprised]: (Father's verse. Give the lamp what light you keep... It doesn't want my light taken. It wants it kept. It can't hold light that's given.)"
+  text "(Tip: light given burns it. Radiance reaches it, and Mend can be cast on a foe: on the ally cursor, press Left.)"
   battle hoarfrost
   setflag HOARFROST_BEATEN
   hide 10
@@ -298,7 +312,7 @@ script r6_liss_log
   text "Mira learned the last verse of the Keeper's Song."
   text "Under it, smaller: \"There's something in the lamp tonight. I'm going to sit up with it. If I'm still sitting up with it in the morning, M., I'm sorry about the mitten.\""
   text "Mira closes the book and holds it against her chest for a while."
-  text "Mira: ...I've got the mitten, Mother. It's downstairs. I'll take it home."
+  text "Mira[sad]: ...I've got the mitten, Mother. It's downstairs. I'll take it home."
   call r6_relight
   end
 again:
@@ -323,11 +337,11 @@ script r6_relight
   move 12 up4
   face player down
   emote 10 excl 40
-  text "Osk: The seal went, all at once... Mira. Are you hurt?"
+  text "Osk[surprised]: The seal went, all at once... Mira. Are you hurt?"
   move player down2 left3
   face player left
   face 10 right
-  text "Mira: It's gone. It's all right. Help me with the lamp."
+  text "Mira[happy]: It's gone. It's all right. Help me with the lamp."
   join osk
   join pell
   join tamsin
@@ -356,10 +370,10 @@ script r6_relight
   text "It goes out of Mira with the beam, the way it always does. More this time. Much more. She sits down on the step of the dais, very carefully, and Tamsin sits down next to her so she can lean."
   face 12 down
   emote 12 excl 40
-  text "Pell: The ice. Mira, look at the ice."
+  text "Pell[surprised]: The ice. Mira, look at the ice."
   text "Out in the beam the frozen sea is cracking, long black lines running south, and through them, slow and heavy, comes water. The sea, coming home from the north."
   face 10 down
-  text "Osk: There. And there. All down the Shelf. It's the tide. The whole sea's breathing in."
+  text "Osk[happy]: There. And there. All down the Shelf. It's the tide. The whole sea's breathing in."
   face 11 up
   pose 11 lookup
   text "Tamsin: ...Look up."
@@ -372,8 +386,8 @@ script r6_relight
   sky 4 flicker
   wait 60
   text "Low in the east, the Net. Three stars. A fourth flickers, and steadies, and flickers, like a lamp in a draught. It doesn't go out. Not yet."
-  text "Tamsin: Three. He'll have counted three tonight, on the Meridian. Over the Gate."
-  text "Mira: Four. There are four. Look. It's only faint."
+  text "Tamsin[sad]: Three. He'll have counted three tonight, on the Meridian. Over the Gate."
+  text "Mira[happy]: Four. There are four. Look. It's only faint."
   close
   sky off
   emote player excl 40

@@ -390,7 +390,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Fixed-step note timing in a long emulator render drifts (the driver tempo isn't exactly the nominal bpm):
   after ~15 instruments tuning.py was reading the release of one note and calling it drift. Find each onset.
 - An instrument with `div=2` (kick, snare, tom) is stored at half rate and its native note is an octave higher
-  (72): play it at o5 to hear it as designed. The snare at o4 sounded an octave low with no crack for months.
+  (72): play it at o5 to hear it as designed. The snare at o4 sounded an octave low with no crack for months, and so did the `hit` SFX (the commonest sound in a
+  fight, -35 dB A-weighted) until Dec 14. In an SFX a drum sample alone stays quiet as heard: a noise burst (`n`) gives it its bite.
 - double_lead.py's transpose goes on the `@inst` line; it once landed on a leading comment and did nothing.
 
 - **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.
@@ -405,6 +406,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
+
+- An enemy battler's `b_luck` holds its level (BtSetupEnemy), not luck; the victory XP gap scale reads it. Item ids are list positions in gamedata.py: append new items, never insert.
 - SFX are judged by peak level, but a sound that is all 20-60 Hz peaks high and is silent on a TV: check
   `song_report --sfx`'s A-weighted column. The kick, tom and snare (div=2) are an octave lower per octave under o5.
 - A battle in a script returns to the map's song before the next script line runs, so `music X` after `battle`
@@ -425,6 +428,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
 - The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
   40-90 tiles, so a three-picture formation fits, but keep new ones near that size.
+- `TextClose` returns with A clobbered when a text box was open (it only keeps A when none was). Save an op's operand across it (OpShop: every shop after a line of dialogue opened shop 0, Brindle's stock, until the economy pass).
 - **Emulator states from an older build scribble battle colours.** The window-gradient HDMA table pointers (ch4-7 then,
   ch4 since battle FX r1) are set only by WinGradSetup (boot, world map). A `.state` saved by an older build keeps the old pointers; when bank
   `$80` code grew by a non-multiple of 5 bytes the channels read the gradient tables misaligned and wrote junk to
@@ -543,6 +547,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Random cave dressing can block a bot's shrine approach.** `cave_dress` put a boulder at gull_3 (21, 4), the cell
   play_ch1 stood on to face the top shrine; the talk did nothing and the bot died in the Depths. Bots now
   approach from (22, 5); check a shrine's approach cell after any map dressing change.
+- **World map lines HORIZON..SKY_LINES-1 are plane, not sky.** M7SEL switches at WORLD_HORIZON (40) but the
+  sky table runs to SKY_LINES (49): the fog table must start at HORIZON or those lines show raw far sea.
+  Anything bright in a far char (glints, foam) aliases into grain or a white line near the horizon.
+- **Script-held scenes skip FieldFrame.** Dialogue waits call ScriptFrame, so per-frame field effects
+  (StormTick) must be called there too, or the rain freezes under the narration.
 - **mapc's map size estimate must match the header.** The header grew a flags high byte (32 bytes) but `size`
   still counted 31, so maps packed one byte per map past a bank end ("bank overflow at BBFFE2" once Chapter 8's
   seven maps went in). Keep `size` in compile_map in step with every `.db/.dw/.dl` added to the header.
@@ -557,6 +566,16 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   release of a loud kick or tom is itself a step. Fix fast drum re-keys in the arrangement (fewer, slower hits).
 - `song_report` clk counts sharp percussive onsets too: a woodblock or pizz at 152 bpm reads as ~10 clicks/min in a
   sparse mix and disappears once a sustained layer masks it. Find the source with per-channel mutes before changing gates.
+
+- **Frame overruns eat the bots' taps (and players' presses).** The pad is read once per game loop in WaitFrame; when a
+  loop's work (WaitFrame's HDMA builds: EmBuild, BdBuild, FX) runs past vblank the loop drops to 30/20/15 fps and a
+  2-frame `drive.tap` can fall between two reads. Bots then pick the wrong command or target and lose "easy" fights
+  (Dec 14: Bellwraith, the frigate, Rime packs). Keep per-frame builds cheap (EmBuild skips unchanged frames; BdBuild
+  builds a quarter per frame). A game-wide NMI pad latch fixes the drops but changes bot behaviour elsewhere (play_ch5
+  and play_ch6 broke): the UI thread's latch is gated by `pad_buf` (list menus only).
+- Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
+  into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
+  repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$EF` (taken out of
   `TS_BANKS`); `$FC` looked free in TS_BANKS but the backdrop packer had just claimed it on dev. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.

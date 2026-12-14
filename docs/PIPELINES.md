@@ -282,21 +282,35 @@ When one tileset runs out of tiles, give a map its own tileset from the same bui
 than cutting the art: that is per-map tile streaming at no engine cost.
 
 ## A field character
-1. Add a palette to `PALETTES` in `tools/art/sprites.py` if needed (`chars.palette(skin, hair, clothes, pants, accent, boots=, eyes=)`). Only 8 OBJ palettes can be live on one map; a 9th shares slot 7 and shows the wrong colours (count scene spawns too).
-2. Add a sheet to `SHEETS`: `(name, palette, dict(hair=..., body='adult|broad|child|stooped', dress=, extras=(...), head='wolf'))`.
-   Hair styles, extras and the wolf parts are in `tools/art/chars.py`. Use `SPR_<NAME>` in maps and `spawn`.
-3. Check it by rendering `chars.body_frames(spec)` with `Canvas.to_image` (scaled 6x), and in-game.
-4. Hand touches on top of the generated frames go in `CUSTOM_FRAMES` (sprites.py): Corvane's gold piping, cockade, white facings and gold hem; Tamsin's white crossbelt; Teo's diver's mask and Wren's veil band (`_hairline`).
-5. Walk frames: steps 1 and 2 must differ (the engine plays 1,0,2,0). Legs come from `LEGS`; skirts and coats get
-   `chars._hem_step` (hem swings toward the planted foot, the other foot lifts to the hem; in profile a stride then
-   a passing pose). `sprites.sheet_frames` then adds `chars.bob` (head and torso 1 px lower on the step frames) to
-   every grown-up sheet, after `CUSTOM_FRAMES`, because those patch fixed rows. Always build frames through
-   `sheet_frames`, not `body_frames`, when you want what ships.
-6. No two named people share a sheet (sprite review r1): change the hair, extras or palette, or add a custom touch.
-   The Hask Varrin use palettes 22-25 (brown, silver, dark, grizzled), never Osk's palette 1.
-   Palette 26 is Ambry's crimson coat. Stooped bodies (`body='stooped'`) sink the head 3 px and push it 2 px forward
-   in profile, with a hump; `vash_frames`, `ambry_frames` and `hound_frames` in sprites.py are hand touches (beard
-   open at the mouth, scholar's cap, the hound's down view with drop ears and a muzzle).
+Field cast r1 (Dec 14): the people are drawn by `tools/art/fieldcast.py` to the style guide (docs/ART_STYLE.md):
+about 2.4 heads (a 10-row head, shoulders to belt rows 10-15, legs 16-22, shadow 22-23), a full ink outline, one
+light from the upper left. `chars.py` is the old kit, kept only for the old battle-party code and `ts_port`.
+1. Add a palette to `PALETTES` in `tools/art/sprites.py` if needed: `P(skin, hair, clothes, pants, accent, boots=,
+   eyes=)` (`fieldcast.palette`). The shade and light steps are hue-shifted (shadows toward blue-violet and a little
+   more saturated, lights toward warm yellow); pass `skin_d=`, `hair_d=`, `hair_l=`, `clothes_d=`, `pants_d=`,
+   `accent_d=` to pin them. Heroes 0-3 take their steps from the battle party ramps (battle_party.py BATTLE_PAL:
+   mid + dark for skin and cloth, all three for hair); named NPCs take theirs from their portraits
+   (assets/portraits, tools/art/cast_construct.py). Only 8 OBJ palettes can be live on one map; a 9th shares slot 7
+   and shows the wrong colours (count scene spawns too). Palettes 0, 1, 7 and 12 also colour props in
+   `extra_sheets` (chest, crates, lamps, crab): check them when you change those.
+2. Add a sheet to `SHEETS`: `(name, palette, dict(hair=, body=, lower=, extras=, head=))`.
+   - hair: short crop long mane bun topknot spiky bald cap knit shako bicorne hood veil wimple
+   - body: adult broad child stooped; lower: trousers dress robe coat tails (an open coat over trousers)
+   - extras: beard moustache apron shawl cane epaulettes buttons facings crossbelt xbelts sash satchel collar
+     goggles tail-wolf; head: human or wolf
+   Use `SPR_<NAME>` in maps and `spawn`.
+3. Templates are flat letters (`fieldcast.SLOT`: o s S h H g c C p P e b w a A); symmetric rows are written as
+   left halves (`M`, `MR`) so the two sides can't drift. `fieldcast.lightpass` then puts the shade step on the right
+   rim and lower-right underside of every form and the light step on the upper-left of the hair, so new parts
+   stay lit the same way. Hair fringes must stop at row 4 and hoods must keep x5-x10 clear on rows 5-6 (the eyes).
+4. Check it with a quick render of `sprites.sheet_frames(name, spec)` (scaled 3-6x) and in-game.
+5. Walk frames: steps 1 and 2 must differ (the engine plays 1,0,2,0): `LEGS` lifts one leg (`_lift`), skirts get
+   `_hem_step`, coats `_coat_swing`; `sprites.sheet_frames` adds `fieldcast.bob` (everything above the hips 1 px
+   lower on the step frames). Always build frames through `sheet_frames` when you want what ships.
+6. No two named people share a sheet (sprite review r1): change the hair, extras or palette. The Hask Varrin use
+   palettes 22-25, never Osk's palette 1. Palette 26 is Ambry's crimson coat (canon, the portrait matches), 32 Novice
+   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`). `hound_frames` is the only
+   custom sheet left (`CUSTOM_FRAMES`).
 7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
    (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
@@ -339,6 +353,7 @@ Weapons are drawn 2 px wide (`weapon()` adds a shade pixel on the perpendicular)
 ## Items, arts, shops, characters (tools/data/gamedata.py)
 `CONSUMABLES`, `KEY_ITEMS`, `WEAPONS`, `ARMOUR`, `CHARMS` (names give ids), `ITEM_DESC`, `ARTS` + `ART_DESC`, `CHARACTERS`, `SHOPS`.
 Scripts refer to items, arts, shops and formations by name. The compiler normalises case and spaces.
+Append new items and shops at the end of their lists (ids are positions; saves and `shop` ops use them). Where each shop and gear tier sits, and the drop/heal policy: [ECONOMY.md](ECONOMY.md).
 
 ## A song
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
@@ -380,8 +395,9 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
    char (class, tone from hill shade, one of 4 micro-textures) or a corner transition (two classes, 4-bit
    corner mask, edge bent inside the cell, foam on water, a dark lip on the higher ground, haze by checker);
    `build` keeps every base key and the most used transitions up to 256 chars (rare ones fall back to the
-   majority class's base char) and places them by key, so nothing is averaged. A 12th kit class is the rim
-   haze; char 0 is its tile (M7SEL `$C0` repeats it past the edge). `paint`/`paint_px` are the old painters,
+   majority class's base char) and places them by key, so nothing is averaged. The rim (26 px) is deep
+   sea and char 0 is its commonest tile, so M7SEL `$C0` repeats open sea past the edge; the fog table
+   (COLDATA, from HORIZON) brings deep sea up to `HAZE`, the sky's last line (early-art r2). `paint`/`paint_px` are the old painters,
    kept for reference. KS 136 / YACHT_BACK 256: 1:1 at the yacht (world.asm's camera uses BACK = 256).
 2. Docks: add a row to `DOCKS` (world x, y, map, arrival cell and dir, condition, launch cell). The build
    checks the launch cell is sailable and writes the `w6_sail_<place>` script; a map's landing row is a row of

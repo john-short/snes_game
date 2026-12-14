@@ -16,6 +16,7 @@ the code wins: fix the doc.
 | [STATUS.md](STATUS.md) | You want to know what works, what's left, and which fixes came from which review |
 | [DESIGN.md](DESIGN.md) | Story, characters, world, systems design, credits rule |
 | [PLAN_CH5-8.md](PLAN_CH5-8.md) | You build Chapters 5-8, side content or the Ch1-4 depth pass: story canon decisions, character arcs, maps, puzzles, encounters, bosses, the world map, the hours and words budget, build order |
+| [ECONOMY.md](ECONOMY.md) | You touch gold, shops, gear tiers, drops, heals, enemy levels or XP: what each is for and how to check the curve |
 | [CH8_ENDING.md](CH8_ENDING.md) | You build Chapter 8, the ending, the epilogue or the credits: the Deep Clock maps and puzzles, the Warden, canon for the finale, the clear save, engine needs; draft dialogue in `assets/scripts/drafts/` |
 | [CONTENT.md](CONTENT.md) | The production list: every chapter's maps, events, tilesets and songs |
 | [reviews/](reviews/) | Past review rounds (findings and fix status) |
@@ -46,3 +47,8 @@ docs/         this knowledge base
 2. Look at `build/maps_png/*.png`, `build/battle_party_preview.png` and `build/title_preview.png` to see the content.
 3. Run `python3 tools/emu/play_ch1.py` .. `play_ch4.py`, then look at `build/play_ch1.png` .. `build/play_ch4.png`.
 4. Read GOTCHAS.md before writing assembly.
+
+## Before you push
+Many threads merge into `dev`. Before every push, run `tools/check.sh` (full build + pytest; exit 0 = OK).
+After merging someone else's branch, run it again before pushing: two branches that each build can overflow
+a bank together (backdrops `BANKS`, `TS_BANKS`, enemy gfx, script spill; the bank map is ARCHITECTURE.md).
