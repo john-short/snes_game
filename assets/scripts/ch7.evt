@@ -280,14 +280,17 @@ done:
 script c7_deck_init
   if C7_DECK -> done
   setflag C7_DECK
+  cast osk tamsin pell
   fadein
   text "The Meridian's gun deck, open to the dark. She lies with a list to larboard, and everything loose has slid into the scuppers: shot, buckets, a fiddle with no strings."
   text "Her guns are run in and lashed. Lanterns hang from the rigging, too many of them, as if somebody meant to keep every corner lit at once."
   text "Osk[sad]: Smells like a ship that's been ready to fight for a month. Sweat and slow-match."
   text "Tamsin[sad]: That's Brask on the quarterdeck ladder. Second lieutenant. He taught me knots."
   text "Pell: Does he still like you?"
+  emote pell dots 40
   text "Tamsin[sad]: We'll find out."
 done:
+  uncast
   end
 
 script c7_m_down
@@ -300,6 +303,8 @@ gone:
 
 script c7_m_lt
   text "Lieutenant Brask: Hale. You came down the stair. I told the Admiral you'd come down the stair, and he said, 'Then she'll come up the gangway, and you will let her.'"
+  cast tamsin
+  emote tamsin question 40
   text "Tamsin: And will you?"
   text "Lieutenant Brask: Half this deck thinks you're a mutineer. The other half thinks the Admiral's gone mad and you're the only one with the stomach to tell him. I don't know which half I'm in."
   ask "What does Tamsin say?"
@@ -314,6 +319,7 @@ down:
   setflag G7_DECK
   text "Lieutenant Brask: Not all of them will go, Hale. The gun crews were his own. They've run out the stern battery and they'll fire on anyone who goes aft."
   text "Lieutenant Brask: And mind the hold. Some of the lads who went below last night came back up wet."
+  uncast
   fadeout
   hide 2
   hide 3
@@ -324,16 +330,22 @@ down:
 script c7_guns
   if C7_GUNS -> done
   text "At the stern the deck rises toward the quarterdeck ladder, and across the foot of it the gun crews have hauled three long guns round to face inboard. Their own deck, their own guns."
+  cast tamsin osk
   text "Gun Captain: That's far enough, Lieutenant! The Admiral's not to be disturbed!"
+  emote tamsin anger 40
   text "Tamsin[angry]: Then he shouldn't have parked his flagship on a door!"
+  emote osk excl 30
   text "Osk[angry]: Down, everyone, they're going to fire!"
+  uncast
   sfx cannon
   shake 16
   battle meridian_guns
   setflag C7_GUNS
+  cast tamsin osk
   text "The last gun slews off its trucks and settles against the rail with a groan. The gun crews sit down where they are, black-faced, and one of them starts to laugh and can't stop."
   text "Gun Captain: ...Go on up, then. He's been waiting all night. He had us polish the lamp."
   heal
+  uncast
 done:
   end
 
@@ -423,17 +435,22 @@ done:
 script c7_mouth_init
   if C7_MOUTH -> camp
   setflag C7_MOUTH
+  cast osk tamsin pell
+  pose player kneel
   whitein 1
   fadein
   text "They come to themselves on wet stone, under a cold arch, with the sound of the sea a long way overhead."
   text "Behind them, back up the slope, the Meridian lies across the Gate's mouth, and every one of her ports is full of white light. She doesn't burn. She shines, the way a lamp shines, until there is nothing left to shine with."
   text "Then she's dark. And the Gate is open."
   wait 40
+  pose player none
+  emote osk dots 50
   text "Osk[sad]: He didn't come."
   text "Tamsin[sad]: He wasn't going to. He kept a ship the way your people keep a lamp, Osk. You don't leave it to go out on its own."
   text "Pell[sad]: He said it leaned. Toward the light. I've read everything the Clockwrights left and not one line of it says the thing could lean."
   text "Mira: Then they never tried giving it any."
   heal
+  uncast
 camp:
   if C7_END -> done
   setflag C7_END
@@ -443,6 +460,9 @@ camp:
   party pell 11 15 24 left
   party tamsin 12 14 22 down
   text "Nobody decides to camp. They just stop. Osk finds driftwood that has been down here so long it's gone to stone, and some that hasn't, and makes a fire on the Gate's own floor."
+  pose osk sit
+  pose pell sit
+  emote pell music 40
   text "Pell[happy]: I'd like it noted that we are, as far as I know, the first people to light a fire inside the Seabed Gate."
   text "Osk[happy]: Noted. By who?"
   text "Pell[happy]: By me. I'm the one with the book."
@@ -454,10 +474,12 @@ camp:
   text "Pell: Mira. Down there. Whatever it is, it's a keeper too. Isn't it? Somebody who held on."
   text "Mira[sad]: I think so. I think it's the first one. I think it's been holding on so long it forgot what to."
   text "Mira: When we get to the bottom, I don't want to fight it. I'll fight it if I have to. I just don't want it to be the first thing I do."
+  emote osk heart 40
   text "Osk[happy]: That's the most keeper thing you've ever said."
   text "Mira[happy]: Hob would say it's the most stubborn."
   text "Osk[happy]: Hob would be right. He's always right. It's very annoying."
   text "The fire burns down. Somebody keeps feeding it, and nobody notices who. Far below the arch, something enormous ticks, once, and waits, and ticks again."
+  emote pell dots 40
   text "Pell[sad]: It's slow. It's so slow."
   text "Mira: Then we'll go and wind it."
   wait 30
