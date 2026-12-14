@@ -59,6 +59,10 @@ PALETTES = [
     chars.palette('#f0c8a8', '#f0f0f4', '#4c78a8', '#2c4468', '#40c0b0', boots='#2a2a38'),
     # 19 Admiral Corvane: grey hair, deep admiral's navy, black felt bicorne, gold braid, white facings
     chars.palette('#e0b49c', '#b8b8c4', '#26306e', '#16141c', '#f4cc48', boots='#0c0c10'),
+    # 20 Admiralty marines (Ch5): black shako (the cap is drawn in the accent), navy coat, white trousers and crossbelts
+    chars.palette('#e4b494', '#3a2a20', '#2a3466', '#d8d4c8', '#26242e', boots='#121016'),
+    # 21 the fort's watch hounds: black coat, grey muzzle, red collar with a brass tag, amber eyes
+    chars.palette('#5a5650', '#2a2830', '#a02a20', '#2a2830', '#d8b048', boots='#0c0a0e', eyes='#e8a020'),
 ]
 
 # sheets: name -> (palette id, body spec)
@@ -91,6 +95,8 @@ SHEETS = [
     ('proctor', 15, dict(hair='cap', extras=('coat',))),
     ('ambry', 10, dict(hair='cap', body='broad', extras=('coat', 'epaulettes'))),   # Proctor-General Ambry
     ('solenne', 16, dict(hair='bun', dress=True, body='stooped', extras=('shawl',))),
+    ('marine', 20, dict(hair='cap', extras=('buttons',))),            # Admiralty marine (Ch5 field)
+    ('hound', 21, dict(hair='short')),                                 # a fort watch hound (hound_frames)
     ('vash', 10, dict(hair='bald', body='broad', extras=('beard', 'coat', 'epaulettes'))),   # Commodore Vash (Ch5)
 ]
 
@@ -147,7 +153,75 @@ def tamsin_frames(spec):
     return frames
 
 
-CUSTOM_FRAMES = {'corvane': corvane_frames, 'tamsin': tamsin_frames}
+def marine_frames(spec):
+    """An Admiralty marine: white crossbelts in an X over the navy coat."""
+    frames = chars.body_frames(spec)
+    for i, f in enumerate(frames):
+        d = ('down', 'up', 'left')[i // 3]
+        if d == 'left':
+            pts = ((7, 13), (7, 14), (8, 15), (8, 16))
+        else:
+            pts = ((5, 13), (6, 14), (7, 15), (9, 16), (10, 17), (10, 13), (9, 14), (8, 15), (6, 16), (5, 17))
+        for (x, y) in pts:
+            if f.px[y][x] in (_CLOTH, _CLOTHD):
+                f.px[y][x] = _WHITE
+    return frames
+
+
+def hound_frames(spec):
+    """A black Admiralty watch hound, drawn by hand (low to the ground: rows
+    8-23 of the 16x24 frame). Down: facing the camera; up: from behind, tail
+    up; left: in profile. Three walk steps each (legs move)."""
+    O, S_, B, F, FD, FL, E, C_, A_, W = 1, 2, 11, 4, 5, 15, 10, 6, 13, 12
+    frames = []
+    for d in ('down', 'up', 'left'):
+        for step in range(3):
+            c = Canvas(16, 24)
+            lift = (0, 1, -1)[step]
+            if d in ('down', 'up'):
+                for (x, up_) in ((5, lift == 1), (10, lift == -1)):         # front/back legs
+                    c.rect(x, 19, 2, 4 - (1 if up_ else 0), FD)
+                c.ellipse(8, 17.5, 4.6, 3.4, F)
+                c.ellipse(9.5, 18.5, 2.6, 2.2, FD)                          # shade on the right
+                c.ellipse(8, 12.5, 4.0, 3.2, F)
+                for (x0, sx) in ((4, 1), (12, -1)):                         # ears
+                    c.line(x0, 8, x0 + sx, 11, FD); c.line(x0 + sx, 8, x0 + 2 * sx, 11, FD)
+                    c.set(x0, 9, FD); c.set(x0, 10, FD)
+                if d == 'down':
+                    c.ellipse(8, 14.6, 2.3, 1.5, S_)
+                    c.set(8, 14, B); c.set(7, 14, B)
+                    c.set(6, 12, E); c.set(10, 12, E)
+                    c.hline(5, 16, 7, C_); c.set(8, 17, A_)
+                    c.set(5, 11, FL); c.set(6, 10, FL)
+                else:
+                    c.line(8, 17, 9, 13 + (step % 2), FL)                     # the tail, wagging
+                    c.set(9, 12 + (step % 2), FL)
+                    c.hline(5, 15, 7, C_)
+            else:
+                legs = ((4, 0), (6, 1), (11, 1), (13, 0))
+                for (x, ph) in legs:
+                    off = lift if ph else -lift
+                    c.rect(x, 19, 2, 4, FD if ph else F)
+                    if off > 0:
+                        c.set(x, 22, 0); c.set(x + 1, 22, 0)
+                    elif off < 0:
+                        c.set(x - 1, 22, FD if ph else F)
+                c.ellipse(9, 17, 5.6, 3.0, F)
+                c.hline(5, 19, 9, FD)
+                c.ellipse(4.5, 13, 3.0, 2.6, F)
+                c.rect(0, 13, 3, 2, S_); c.set(0, 13, B)
+                c.line(5, 9, 6, 11, FD); c.line(6, 9, 7, 11, FD)
+                c.set(3, 12, E)
+                c.vline(6, 13, 3, C_); c.set(6, 15, A_)
+                c.line(14, 16, 15, 12 + (step % 2), FL)
+                c.set(4, 11, FL); c.set(9, 15, FL); c.set(11, 15, FL)
+            c.outline(O)
+            frames.append(c)
+    return frames
+
+
+CUSTOM_FRAMES = {'corvane': corvane_frames, 'tamsin': tamsin_frames, 'marine': marine_frames,
+                 'hound': hound_frames}
 
 
 def frame_bytes(canvas):

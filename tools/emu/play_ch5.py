@@ -52,7 +52,7 @@ def need(name, what):
 
 def shrine(x, y):
     for _ in range(4):
-        go(x, y + 1); p.talk_through('up')
+        go(x + 1, y); p.talk_through('left')       # from the east: the rock ring closes the south side
         if not low(99):
             return
     print('  (shrine did not heal)')
@@ -97,6 +97,15 @@ try:
     shrine(44, 32)
     go(14, 22); p.talk_through('left')                   # the Kestrel's cairn
     go(16, 24); p.talk_through('up')                     # chest by the cutter
+    # the Kestrel's cabin (side area): the nest fight, the log (KESTREL_LOG), the chest
+    warp_to(11, 20, 'kestrel', 'up')
+    go(8, 6)                                             # crosses the nest trigger (row 7): a fight
+    n.finish()
+    go(8, 6); p.talk_through('up')                       # the log on the captain's table
+    go(13, 10); p.talk_through('up')                     # the chest
+    if not flag('KESTREL_LOG'):
+        print('  (the Kestrel log was not read)')
+    warp_to(7, 10, 'shoals', 'down')
     shrine(44, 32)
     go(37, 13)
     go(30, 3)
@@ -208,7 +217,11 @@ try:
     # the broken beam still sweeps: up the west wall (out of its reach), then
     # along the north wall (its own shadow) to the turret stair by the keep door
     for _ in range(4):
-        go(2, 10); go(21, 9); go(22, 9)            # the stair's trigger: three hauls (Yes)
+        go(2, 10); go(21, 9); go(22, 9)            # the stair's trigger: Yes, then three held-A hauls
+        for _ in range(160):                       # hold A (the haul bar), tap through the text between
+            if flag('ARGUS_BEATEN') and not n.busy():
+                break
+            d.e.set_buttons('a'); d.e.run(40); d.e.set_buttons(); d.e.run(4)
         scene(lambda: flag('ARGUS_BEATEN'))
         if flag('ARGUS_BEATEN'):
             break

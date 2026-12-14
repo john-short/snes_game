@@ -242,8 +242,8 @@ map:
   ...........丒º«专...........
 npcs:
   10 6 pell down still f5_pell_talk unless PELL_FREED
-  8 7 soldier right still f5_pell_talk unless PELL_FREED
-  15 9 soldier left still f5_pell_talk unless PELL_FREED
+  8 7 marine right still f5_pell_talk unless PELL_FREED
+  15 9 marine left still f5_pell_talk unless PELL_FREED
 warps:
   12 15 fort_yard 7 9 down
   13 15 fort_yard 7 9 down

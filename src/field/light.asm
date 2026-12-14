@@ -33,13 +33,19 @@ DAWN_G     = 11
 DAWN_B     = 16
 ; fog maps (flag 'fog' = 128, the Mire Light): the dark map's two lantern
 ; circles, but outside the inner circle colour math ADDS a grey that
-; HDMA ch2 rewrites every 4 lines (rolling fog banks, FogBands). The fog's
+; HDMA ch2 rewrites every 2 lines (rolling fog banks, FogBands). The fog's
 ; thickness (fog_lv) = the map's unlit marker lamps (FogMaps, build/fog.inc
 ; from tools/art/fog.py): 2+ thick (BG masked outside the outer circle, so
 ; only the fog shows there: colour 0 is set to FOG_C0), 1 thin (no mask:
 ; the whole scene washed pale by the fog), 0 clear (a lit map).
 FOG_TBL    = $7E3400       ; fog banks: two $200 buffers (the old lantern table)
 FOG_C0     = (13 << 10) | (15 << 5) | 12   ; backdrop behind thick fog (BGR); the banks add 4-11 to it
+NPOOL_R    = 7             ; a lamp's pool of light on a baked-night map (warm firelight)
+NPOOL_G    = 4
+NPOOL_B    = 1
+BDAWN_R    = 3             ; a baked-night map after the signal: a small lift
+BDAWN_G    = 3
+BDAWN_B    = 5
 
 ; Turn the light on or off to match the current map's flags (and re-apply a
 ; scripted flood on top, field/water.asm).
@@ -81,6 +87,10 @@ LightRestoreCore:
  lda map_flags
  and #$08
  beq @off
+ jsl NightBaked          ; the night already in the palettes (Fort Corvane, the Shoals)?
+ bcc +
+ jmp @baked
++
  ; night: everything but the text layer goes half-bright and is lifted
  ; toward a blue-grey (half ADD of a fixed colour: c / 2 + fixed / 2). Values
  ; keep their order, so detail survives where the old subtract crushed the
@@ -212,6 +222,7 @@ LightRestoreCore:
  bcc +
  jmp @sun
 +
+@plain:
  stz coldata2_shadow
  stz coldata3_shadow
  lda hdmaen_shadow
@@ -221,6 +232,67 @@ LightRestoreCore:
  stz cgadsub_shadow
  lda #$E0
  sta coldata_shadow
+ plp
+ rtl
+@baked:
+ ; a night map whose tileset has the night baked into its palettes: colour
+ ; math is free, so the lamps light pools of warm light around them (the
+ ; map's shafts.py entries, drawn like sunlight shafts) and sprites are lit as
+ ; they walk through them. After the signal (F_SIGNAL_DONE) the lamps pale in
+ ; a small dawn lift over the whole screen instead.
+ A16
+ lda #F_SIGNAL_DONE
+ jsl TestFlag
+ A8
+ bne @bdawn
+ jsr ShaftFind
+ bcs @bpool
+ jmp @plain
+@bpool:
+ ; the lamps' pools: the sunlight-shaft machinery with a warm firelight colour
+ lda #$04
+ sta $4330
+ lda #$26
+ sta $4331
+ lda #$7E
+ sta $4334
+ lda #$A0                ; colour window = window 1 OR window 2
+ sta WOBJSEL
+ stz $212B               ; WOBJLOG: OR
+ lda #$10                ; colour math only inside the colour window
+ sta cgwsel_shadow
+ lda #$13                ; add: BG1 BG2 OBJ (not BG3 text, not the backdrop)
+ sta cgadsub_shadow
+ lda light_sun
+ clc
+ adc #$20 | NPOOL_R
+ sta coldata_shadow
+ lda light_sun
+ clc
+ adc #$40 | NPOOL_G
+ sta coldata2_shadow
+ lda #$80 | NPOOL_B
+ sta coldata3_shadow
+ jsl LightBuild
+ A8
+ lda hdmaen_shadow
+ ora #$08
+ sta hdmaen_shadow
+ plp
+ rtl
+@bdawn:
+ lda hdmaen_shadow
+ and #$F7
+ sta hdmaen_shadow
+ stz cgwsel_shadow
+ lda #$33                ; add: BG1 BG2 OBJ backdrop
+ sta cgadsub_shadow
+ lda #$20 | BDAWN_R
+ sta coldata_shadow
+ lda #$40 | BDAWN_G
+ sta coldata2_shadow
+ lda #$80 | BDAWN_B
+ sta coldata3_shadow
  plp
  rtl
 @sun:
@@ -320,6 +392,30 @@ LightRestoreCore:
  ora #$08
  sta hdmaen_shadow
  plp
+ rtl
+
+; Carry set if the current tileset has the night baked into its palettes
+; (TsNightTable, tools/art/build_tilesets.py). Keeps A, X, Y.
+NightBaked:
+ php
+ AI16
+ pha
+ phx
+ ldx tileset_id
+ A8
+ lda.l TsNightTable,x
+ A16
+ beq @no
+ plx
+ pla
+ plp
+ sec
+ rtl
+@no:
+ plx
+ pla
+ plp
+ clc
  rtl
 
 ; Look the current map up in ShaftMaps (build/shafts.inc). Carry set and

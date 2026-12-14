@@ -1273,23 +1273,19 @@ BtVictory:
  jsr MsgHide
  rts
 
-; Second line of the level-up message: "HP+11 LP+2 Str+2 Def+1 Mag+1"
-; (zero gains left out).
+; The level-up gains as their own message after "X reached level N!":
+; "HP+11 LP+2 Str+2 Def+1 Mag+1" (zero gains left out). It used to be printed
+; in fixed text on row 2, inside the VWF line, so the two overlapped (Ch5 r2).
 BtShowGains:
  .ai16
  phx
  phy
- lda #2
- sta t0
- lda #2
- sta t1
+ jsr MsgClear
  ldy #0
 -
  lda bt_gain,y
  beq +
  phy
- lda #TEXT_ATTR | $0800
- sta text_attr
  tya
  asl a
  tax
@@ -1297,26 +1293,25 @@ BtShowGains:
  sta ptr0
  lda #^GainLabels
  sta ptr0+2
- jsl PrintStr
- lda #TEXT_ATTR
- sta text_attr
- lda #'+'
- jsl PrintChar
+ jsr MsgStr
+ LPTR StrPlus, ptr0
+ jsr MsgStr
  ply
  lda bt_gain,y
- phy
- ldx #0
- jsl PrintNum
- inc t0
- ply
+ jsr MsgNum
+ LPTR StrSpace2, ptr0
+ jsr MsgStr
 +
  iny
  iny
  cpy #10
  bne -
+ jsr MsgShow
  ply
  plx
  rts
+StrPlus:   .db "+", 0
+StrSpace2: .db " ", 0
 GainLabels:
  .dw StrGHp, 0, StrGLp, 0, StrGStr, 0, StrGDef, 0, StrGMag, 0
 StrGHp:  .db "HP", 0
@@ -1406,10 +1401,12 @@ BtGainXp:
  LPTR StrBang, ptr0
  jsr MsgStr
  jsr MsgShow
- jsr BtShowGains
  lda #SFX_LEVELUP
  ldx #0
  jsl SpcSfx
+ lda #60
+ jsr BtWaitOrButton
+ jsr BtShowGains
  lda #90
  jsr BtWaitOrButton
  phy

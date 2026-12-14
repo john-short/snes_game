@@ -59,6 +59,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Engine vars in `$0050-$00FF` are full (`.assert bd_wsave + 2 <= $0100`); the Mode 7 and searchlight vars moved to `$0150-$01FF` when dev filled the page. Put new WaitFrame-safe vars in `$01xx` (check every `.virtual $01..` in ram.inc first), never in battle/menu RAM.
   (not battle/menu RAM, which a WaitFrame hook would clobber while a menu is open).
 
+- Battle messages: the top banner is one centred VWF line (`MsgShow`). Never print fixed text into the same rows
+  (the old level-up gains went to row 2 with PrintStr and overlapped the VWF line in every battle, Ch5 r2): make it
+  a second message (`MsgClear`/`MsgStr`/`MsgNum`/`MsgShow`), at most ~30 characters.
+- A level-up test that lowers `CHR_LEVEL` only shows no gains: `BtApplyLevelStats` recomputes the same stats. Lower
+  the stats too. The play bots tap A through victory, so battle-end messages last ~10 frames in their screenshots.
+
 ## Graphics traps
 - Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
   Common traps: an auto-tile edge between two textures from different palettes (give the outer texture a copy in the inner palette, like `imud`/`wmud` in ts_seabed.py), a sign or awning drawn over a house in another palette, a prop with a stone base in the ground palette.
@@ -112,6 +118,15 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 - A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
+
+- A night map whose palettes are baked (`ts.night`) must keep any colour that has to glow (fire, the lens) in a
+  `ts.night_keep` palette; a tile that mixes palettes goes to the unify palette 7, which is baked too.
+- The searchlight (HDMA ch1, WH0/WH1) and the lamp pools / shafts (HDMA ch3, WH0-WH3) can't share a map: ch3 writes
+  after ch1 and wins. `BeamRestore` turns ch3 off on a baked map.
+
+- A saved state restores VRAM: font or UI tiles added since the state was made (e.g. the haul bar, font.py $6E/$6F)
+  are blank when a test loads an old `build/chN_end.state`. Copy them in from build/gfx/font.chr after
+  `load_state`, or let the chain make a fresh state.
 
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.

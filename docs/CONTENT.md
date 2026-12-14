@@ -252,12 +252,16 @@ short note and his blade.
 > decisions) is [PLAN_CH5-8.md](PLAN_CH5-8.md); update this list from it as
 > each chapter is built.
 
-## Chapter 5 — Fort Corvane (Lv 24-28, ~75 min planned; ~4 scripted min built) — first pass built, review r1 fixes in
+## Chapter 5 — Fort Corvane (Lv 23-27 in play: the chain arrives at 23, leaves at 26; plan band 24-28; ~75 min planned) — review r2 fixes in
 Maps (tools/maps/ch5.py; painted rooms from tools/art/ts_fort.py): shoals, fort_gate, fort_yard (hub, the
 Argus searchlight), fort_cells_1, fort_kennels, fort_cells_2 (oubliette), fort_chartroom, fort_barracks
 (Tamsin's bunk: heal and save), fort_armoury, fort_signal_1/2/top, fort_keep_1, fort_keep_2, fort_seagate.
 Events (assets/scripts/ch5.evt, prefixes `s5_` and `f5_`):
 1. Solenne sends them out after dark (ch4.evt `vs_init`); the Shoals by the marker road (picket, the Kestrel).
+   Side area `kestrel` (the cutter's cabin, through her hatch): a nest fight (sh2), her lamp kept lit (Bryce, on
+   his picket), and her log with the six crew and their ports (`KESTREL_LOG`: Wick Aldous of Gallow, Jenna Marr of
+   Veil, Old Pim of the abbey rock, Dace Fell of Hask, Ness Corley of Gale Rock, Hannah Rook of the Rime Shelf;
+   the Kestrel crew quest, PLAN_CH5-8). Party talk on the causeway (`f5_talk_walls`).
 2. The Argus catches them at the gate; Vash takes Mira's lantern; Osk to the kennels, Pell to the chart room.
 3. Mira wakes alone; brought up in irons to Corvane's quarters: the interview with Hob (the stars, the
    Warden, "A dry sea can be crossed. A dark sky cannot be relit.", Liss's pin, "Don't."). Corvane will sail
@@ -265,13 +269,17 @@ Events (assets/scripts/ch5.evt, prefixes `s5_` and `f5_`):
 4. Tamsin opens the cell and tells what she did (flame guards, night 0's signal lamps, the Academy steps). Joins at the party's average level.
 5. Kennels: hounds, then Osk (silent at Tamsin). Chart room: Pell burns the Gate page; the guards fight.
 6. Yard: Tamsin explains the Argus; keep to the shadows. Barracks: the roster code, night 0's standing orders,
-   Tamsin's bunk (Osk settles it with her). Armoury: Gun Drones; Naval Pistol, Officer Coat.
+   Tamsin's bunk: three camp scenes, one per rest as the night goes on (Osk settles it with her; after Pell is
+   freed, the lamp table's sixth line and the Kestrel: her crew list if `KESTREL_LOG`; after the signal tower, Mira
+   and Tamsin on Brindle and Hob's tea). Pell on the Argus lens below the chart room (`f5_talk_tower`).
+   Armoury: Gun Drones; Naval Pistol, Officer Coat.
 7. Signal tower: the lamps that timed night 0; the flag puzzle (code book + roster -> halyards). The keep's
    portcullis lifts; the Meridian's gun at dawn; from the top, her sails, and a patch of sky with no stars.
 8. Keep hall: the keeper's portrait (young Corvane beside a woman in a keeper's coat with Mira's pin; plaque:
    THE RIME LIGHT). Vash on the stair: the Cell Key and Hob's lantern.
 9. The grate, the oubliette: Hob (the Abbess's message delivered, Liss Tolle and the Rime Light told for the first time).
-10. The Argus turns on the yard: Hob takes the beam; Mode 7 boss; Mira walks the broken beam along the north wall and hauls the turret lever. The sea-gate: Durrow's
+10. The Argus turns on the yard: Hob takes the beam; Mode 7 boss; Mira walks the broken beam along the north wall and hauls the turret lever
+    (three held-A hauls, script op `haul`: the bar fills, the engine kicks back, the beam gutters; the third with the whole party). The sea-gate: Durrow's
     men (Teo talked) carry Hob home. Temporary end of Chapter 5.
 Signal codes: KESTREL, ANCHOR, DAWN (halyards 4, 1, 2); after a wrong hoist MERIDIAN, STORM, KESTREL (3, 0, 4).
 Flags: listed in the ch5.evt header.

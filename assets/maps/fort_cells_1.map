@@ -371,8 +371,8 @@ map:
 npcs:
   10 6 sailor down still f5_prisoner1
   18 5 elder down still f5_prisoner2
-  12 12 soldier right pace_h f5_guard unless GUARDS_GONE
-  24 11 soldier left pace_h f5_guard unless GUARDS_GONE
+  12 12 marine right pace_h f5_guard unless GUARDS_GONE
+  24 11 marine left pace_h f5_guard unless GUARDS_GONE
 warps:
   30 18 fort_cells_2 4 1 down
   31 18 fort_cells_2 4 1 down

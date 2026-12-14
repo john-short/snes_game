@@ -364,7 +364,7 @@ map:
   ..............争ÎÌ亊..............
   ..............事ÌÌ二..............
 npcs:
-  5 9 soldier right still f5_sleeper
+  5 9 marine right still f5_sleeper
 warps:
   15 17 fort_yard 10 22 down
   16 17 fort_yard 10 22 down

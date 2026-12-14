@@ -86,7 +86,7 @@ ScrOps:
  .dw OpInn, OpSave, OpCopyTile, OpMove, OpFace, OpShow, OpHide, OpFadeOut
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
- .dw OpFlood, OpDrain, OpSlide
+ .dw OpFlood, OpDrain, OpSlide, OpHaul
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -536,6 +536,163 @@ OpDrain:               ; row speed: lower the surface to a row, speed px per fra
  cmp t5
  bcc -
  clc
+ rts
+; ---------------------------------------------------------------------------
+; haul GAIN KICK: the player hauls on a lever by holding A (Ch5: the Argus's
+; shutter). A bar in a small window fills by GAIN a frame while A is held and
+; sinks by 3 a frame when it isn't; every 32 frames of a held haul the engine
+; jerks the lever back by KICK (a chain clank, the screen jumps). If the yard
+; searchlight is on it gutters, more often the further the lever has come
+; (its colour math switched off on random frames). Ends when the bar is full.
+; ---------------------------------------------------------------------------
+HAUL_FULL = 224          ; 14 bar cells of 16
+HAUL_X    = 8            ; the window (BG3 cells)
+HAUL_Y    = 15           ; (just above the dialogue box, clear of the tower)
+TILE_BAR_FULL  = $6E     ; font.py UI tiles 'bar_full' / 'bar_empty'
+TILE_BAR_EMPTY = $6F
+OpHaul:
+ jsr ScrFetch
+ sta haul_gain
+ jsr ScrFetch
+ sta haul_kick
+ stz haul_v
+ stz haul_t
+ lda #HAUL_X
+ sta t0
+ lda #HAUL_Y
+ sta t1
+ lda #16
+ sta t2
+ lda #3
+ sta t3
+ jsl DrawWindow
+@frame:
+ jsr HaulDraw
+ jsr HaulGutter
+ jsl ScriptFrame
+ lda pad_held
+ and #PAD_A
+ beq @rel
+ lda haul_v
+ clc
+ adc haul_gain
+ sta haul_v
+ inc haul_t
+ lda haul_t
+ and #$001F
+ bne @chk
+ lda #SFX_CHAIN          ; the engine fights back
+ ldx #0
+ jsl SpcSfx
+ lda haul_v
+ sec
+ sbc haul_kick
+ bcs +
+ lda #0
++
+ sta haul_v
+ lda cam_x
+ clc
+ adc #3
+ sta bg1_hofs
+ sta bg2_hofs
+ bra @chk
+@rel:
+ stz haul_t
+ lda haul_v
+ sec
+ sbc #3
+ bcs +
+ lda #0
++
+ sta haul_v
+@chk:
+ lda haul_v
+ cmp #HAUL_FULL
+ bcc @frame
+ lda #HAUL_FULL
+ sta haul_v
+ jsr HaulDraw
+ jsl ScriptFrame
+ lda #HAUL_X
+ sta t0
+ lda #HAUL_Y
+ sta t1
+ lda #16
+ sta t2
+ lda #3
+ sta t3
+ jsl Bg3ClearRect
+ jsr HaulBeam            ; the beam back to steady
+ clc
+ rts
+HaulDraw:
+ .ai16
+ lda #HAUL_X+1
+ sta t0
+ lda #HAUL_Y+1
+ sta t1
+ ldy #0
+-
+ tya
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #8                  ; a cell is full once the bar passes its middle
+ cmp haul_v
+ lda #TILE_BAR_FULL + $20
+ bcc +
+ lda #TILE_BAR_EMPTY + $20
++
+ jsl PrintChar
+ iny
+ cpy #14
+ bne -
+ rts
+HaulGutter:
+ .ai16
+ lda beam_on
+ beq @rts
+ lda haul_v
+ lsr a
+ sta t7                  ; off on about haul_v / 2 of every 128 frames
+ lda frame_count         ; a cheap scramble of the frame count
+ asl a
+ asl a
+ clc
+ adc frame_count
+ eor #$00A5
+ and #$007F
+ cmp t7
+ bcs @lit
+ A8
+ lda #$20                ; guttered: nothing added inside the wedge
+ sta coldata_shadow
+ lda #$40
+ sta coldata2_shadow
+ lda #$80
+ sta coldata3_shadow
+ A16
+@rts:
+ rts
+@lit:
+ A8
+ lda #$20 | 7            ; the baked-night beam colour (beam.asm BeamRestore)
+ sta coldata_shadow
+ lda #$40 | 7
+ sta coldata2_shadow
+ lda #$80 | 6
+ sta coldata3_shadow
+ A16
+ rts
+HaulBeam:
+ .ai16
+ lda beam_on
+ beq +
+ jsl BeamRestore
++
  rts
 ; ---------------------------------------------------------------------------
 ; slide x0 x1 y0 y1 dist speed: a BG1 picture slides off along the ground

@@ -289,6 +289,31 @@ that reviewers should look at. It is a work in progress, not a final report.
   won with all four up. play_ch4 turns back to the shelter at 75% HP (was 65%): the road packs wiped the pair once
   the RNG shifted.
 
+## Chapter 5 review r2 fixes (milestones/ch5-r2 in project files, Dec 14)
+
+- Level-up: the stat gains are a second banner message after "X reached level N!" (they were fixed text on row 2,
+  under the VWF line, so they overlapped in every battle).
+- Night: the fort's outdoor tilesets (and the Shoals' new seabed_shoals) bake the night into their palettes
+  (`ts.night`, ARCHITECTURE "Baked night"); the old half-add fog is gone there. Braziers and the Shoals shrine and
+  Kestrel lamps throw warm pools (shafts.py `lamp()`); braziers burn with a taller flame. After the signal the
+  baked maps get a small dawn lift.
+- The Argus is drawn: a granite tower with a gallery, lantern house and the great lens, on the yard's north wall over
+  the keep gate (`ts_fort.argus_tower`); the searchlight now sweeps from its lens (world 392,80).
+- The lever: three held-A hauls (new script op `haul GAIN KICK`: a 14-cell bar fills while A is held and sinks when
+  it isn't; every 32 held frames the engine jerks it back with a clank; the searchlight gutters more the further the
+  lever comes; the third haul is the whole party). Afterwards the yard reloads at dawn with the beam off.
+- Content: the Kestrel's cabin (side map `kestrel` through the beached cutter's hatch: a nest fight, the lamp Bryce
+  keeps lit, her log with the six crew and their ports, flag `KESTREL_LOG` for the crew quest); Tamsin's bunk has
+  three camp scenes (Osk; after Pell, the lamp table and the Kestrel, paid off if the log was read; after the
+  signal tower, Mira and Tamsin on Brindle); party talk on the causeway and below the chart room; three watch
+  hounds in the kennels (new field sprite, gone after the kennel fight); the marines wear the navy coat, black shako
+  and white crossbelts (new field sprite `marine`); Bryce's boots line follows `S5_PICKET`; Vash stands behind his
+  marines (formation `pos`).
+- Split: the Shoals map redraw is done by the Flats/cave art thread, the fort interiors' furnishing by the archive
+  art thread.
+- Still open from r2: Hob's wound mid-fight (needs a battle-script hook), guard sight cones, a painted turret under
+  the Mode 7 lens and a Beam Sweep wedge, the casemate backdrop still starry after dawn.
+
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
   crossbelts, cocked hat, musket and bayonet at the charge), Marine Captain
@@ -757,7 +782,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   `rimeshelf` appended. Per-line effects: heat shimmer over the Skerry lava and the Skerries horizon, aurora
   ripple (wobble) at the Rime Light and on the Rime Shelf, fast-driving storm cloud on two drift classes over
   the Squall Banks, drifting fog in the Sump; lava fissures, bog water and ice glaze are transparent so the
-  colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$FD`).
+  colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$F7`; `$F8-$FD` belong to tilesets).
 - In-emulator check (all ten fights): project files milestones/ch6-art/.
 
 ## Hardware showcase (DESIGN.md 6c)
