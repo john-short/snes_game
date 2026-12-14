@@ -449,7 +449,7 @@ BtListMenu2:
  rts
 
 BTL_ROWS = 5                ; visible list rows (9-px pitch in the 48-px interior)
-BTL_CUR_TILE = 204          ; VWF canvas tiles for the list cursor column
+BTL_CUR_TILE = 210          ; VWF canvas tiles for the list cursor column (210-215; the command box has 168-209)
 
 ; List cursor: a 1-tile-wide canvas left of the list; A = visible row or $FFFF.
 BtListCursor:

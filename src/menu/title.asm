@@ -247,6 +247,7 @@ TitleSetup:
  sta BG2SC
  lda #(VRAM_BG3_MAP >> 8) & $FC
  sta BG3SC
+ stz bg3_alt
  lda #(VRAM_BG12_TILES >> 12) | ((VRAM_BG12_TILES >> 12) << 4)
  sta BG12NBA
  lda #VRAM_BG3_TILES >> 12
@@ -595,6 +596,7 @@ GameOver:
  sta BGMODE
  lda #(VRAM_BG3_MAP >> 8) & $FC
  sta BG3SC
+ stz bg3_alt
  lda #VRAM_BG3_TILES >> 12
  sta BG34NBA
  lda #$14                ; BG3 + OBJ (lantern)

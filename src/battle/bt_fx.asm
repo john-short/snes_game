@@ -79,7 +79,7 @@ OR_SKY = 6
 OR_BURST = 7
 OR_RECT = 8
 
-FX_STAGE_BOT = 160
+FX_STAGE_BOT = 152          ; the status window top edge (bt_draw BTS_WROW * 8)
 P4 = pal_buf + (128 + 4 * 16) * 2     ; OBJ palette 4 in the palette shadow           ; windows never reach the status box
 
 ; scratch names

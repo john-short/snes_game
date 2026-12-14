@@ -151,6 +151,10 @@ BtInit:
  sta BG1SC
  lda #(VRAM_BG2_MAP >> 8) & $FC
  sta BG2SC
+ lda #(VRAM_BG3_MAP_BT >> 8) & $FC
+ sta BG3SC               ; BG3 map moves up: tiles 384-511 hold the status canvas
+ lda #1
+ sta bg3_alt
  lda #$17
  sta tm_shadow
  stz ts_shadow
@@ -447,7 +451,7 @@ BtSetupEnemy:
 PartyPosX:
  .dw 192, 230, 192, 230
 PartyPosFeet:
- .dw 104, 122, 140, 158
+ .dw 92, 113, 134, 152      ; feet rows; the last one sits on the status window top (bt_draw BTS_WROW)
 
 BtPlaceEnemyGfx:
  .ai16

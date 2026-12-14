@@ -304,8 +304,8 @@ than cutting the art: that is per-map tile streaming at no engine cost.
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
 Check `build/battle_party_preview.png`. The menu portrait is pose 0.
-Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows 18 px
-apart, feet on the backdrop floor (y 104-158). A figure is 32x32 (up to 22 px wide), so keep the column gap at least
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart, feet rows
+92, 113, 134, 152: the last stands on the status window's top edge (y 152, `BTS_WROW` in bt_draw.asm), so keep every foot row at or above it. A figure is 32x32 (up to 22 px wide), so keep the column gap at least
 the step-forward (`BtAttackAnim`, 14 px) plus the figure width, or a back-column striker walks through a neighbour.
 Weapons are drawn 2 px wide (`weapon()` adds a shade pixel on the perpendicular).
 

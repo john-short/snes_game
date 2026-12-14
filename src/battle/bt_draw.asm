@@ -1241,17 +1241,17 @@ BtDrawStatus:
  phy
  lda #8
  sta t0
- lda #20
+ lda #BTS_WROW
  sta t1
  lda #24
  sta t2
- lda #8
+ lda #9
  sta t3
  jsl DrawWindow
- ; gold column headers
+ ; gold column headers (fixed font, row above the canvas)
  lda #TEXT_ATTR | $0800
  sta text_attr
- lda #21
+ lda #BTS_WROW + 1
  sta t1
  lda #19
  sta t0
@@ -1259,121 +1259,37 @@ BtDrawStatus:
  jsl PrintChar
  lda #'P'
  jsl PrintChar
- lda #28
+ lda #25
  sta t0
  lda #'L'
  jsl PrintChar
  lda #'P'
  jsl PrintChar
- ldx #0
-@m:
- lda b_flags,x
- and #BF_PRESENT
- bne +
- jmp @next
-+
- ; row = 22 + slot
- txa
- lsr a
- clc
- adc #22
- sta t1
- ; active member: gold marker + gold name
  lda #TEXT_ATTR
  sta text_attr
- cpx bt_active
- bne +
- lda #9
- sta t0
- lda #TEXT_ATTR | $0800
- sta text_attr
- lda #TILE_RARROW + $20     ; PrintChar subtracts $20
- jsl PrintChar
-+
- ; (the name is drawn in the variable-width font by BtDrawNames)
- lda b_flags,x
- and #BF_ALIVE
- bne +
- lda #TEXT_ATTR | $0400   ; palette 1 (grey) for KO members
- sta text_attr
-+
- ; HP cur/max ("cur" right-aligned, "max" left-aligned), 4 digits each, a
- ; space after a 6-letter name (UI review r1 P1 #2: "Tamsin355/355")
- lda #17
- sta t0
- lda b_hp,x
- phx
- ldx #4
- jsl PrintNum
- plx
- lda #'/'
- jsl PrintChar
- lda b_mhp,x
- phx
- ldx #0
- jsl PrintNum
- plx
- ; LP
- lda #27
- sta t0
- lda b_lp,x
- phx
- ldx #3
- jsl PrintNum
- plx
- ; status marker
- lda #30
- sta t0
- lda #' '
- sta t6
- lda b_status,x
- and #ST_POISON
- beq +
- lda #TILE_IC_POISON + $20
- sta t6
-+
- lda b_status,x
- and #ST_SLEEP
- beq +
- lda #TILE_IC_SLEEP + $20
- sta t6
-+
- lda b_status,x
- and #ST_SWALLOW
- beq +
- lda #TILE_IC_SWALLOW + $20
- sta t6
-+
- lda b_flags,x
- and #BF_ALIVE
- bne +
- lda #TILE_IC_KO + $20
- sta t6
-+
- lda t6
- jsl PrintChar
- lda #TEXT_ATTR
- sta text_attr
-@next:
- inx
- inx
- cpx #NB_PARTY*2
- beq +
- jmp @m
-+
- jsr BtDrawNames
+ jsr BtStatusCanvas
  ply
  plx
  rts
 
-; Party names in the status window in the variable-width font, like the
-; command box beside it (UI review r1 P2 #7): a 6x4 canvas (VWF tiles 210-233)
-; over cols 10-15, rows 22-25, one row a member; gold for the active member,
-; grey when fallen. DrawWindow just covered the cells, so they are mapped again
-; here and the canvas repainted without waiting (24 tiles: one NMI). The pen
-; state of other canvases is saved and put back.
-BTN_TILE = 210
-BtDrawNames:
+; Party rows of the status window, all in the variable-width font on one
+; canvas (VWF tiles 256-381, only free in battle: bg3_alt moves the BG3 map
+; off them): 21x6 tiles over cols 9-29, rows 21-26, a member every 12 px
+; (UI review r1 P2: row spacing). Per row: cursor glyph for the active
+; member, name, HP cur/max, LP, ailment icon (VWF codes $80-$83). Rows are
+; 12 px apart, so they share tile rows: no per-row palette; the active member
+; has the cursor, a fallen one the KO icon. DrawWindow just covered the cells,
+; so they are mapped again here. The pen state of other canvases is saved and
+; put back; the canvas goes up in three NMIs (126 tiles).
+BTS_TILE = 256
+BTS_W = 21
+BTS_H = 6
+BTS_COL = 9
+BTS_WROW = 19                ; window rows 19-27 (top edge y = 152)
+BTS_ROW = BTS_WROW + 2       ; canvas rows 21-26 (header on row 20)
+BTS_PITCH = 12
+.assert BTS_TILE + BTS_W * BTS_H <= VWF_MAX_TILES, "battle status canvas past the VWF tiles"
+BtStatusCanvas:
  .ai16
  ldx #0
 -
@@ -1383,61 +1299,28 @@ BtDrawNames:
  inx
  cpx #vwf_base + 2 - vwf_x
  bne -
- lda #BTN_TILE
+ lda #BTS_TILE
  sta vwf_base
  stz vwf_mode
- lda #6
+ lda #BTS_W
  sta vwf_w
- lda #4
+ lda #BTS_H
  sta vwf_h
- lda #6*16
+ lda #BTS_W*16
  sta vwf_rowoff
  jsl VwfClear
- ldx #0
-@m:
- phx
- txa
- lsr a
- sta t5                  ; row
- ; map the 6 cells of this row: palette by state
- lda #TEXT_ATTR
- sta t4
- lda b_flags,x
- and #BF_PRESENT
- beq @next
- lda b_flags,x
- and #BF_ALIVE
- bne +
- lda #TEXT_ATTR | $0400
- sta t4
-+
- cpx bt_active
- bne +
- lda #TEXT_ATTR | $0800
- sta t4
-+
- lda t5
- clc
- adc #22                 ; row 22 + member
- asl a
- asl a
- asl a
- asl a
- asl a
- clc
- adc #10                 ; col 10
+ ; map the canvas cells
+ lda #BTS_ROW*32 + BTS_COL
  asl a
  tax
- lda t5
- asl a
+ lda #(VWF_TILE0 + BTS_TILE) | TEXT_ATTR
+ sta t4
+ lda #BTS_H
  sta t6
- asl a
- clc
- adc t6                  ; row * 6
- clc
- adc #VWF_TILE0 + BTN_TILE
- ora t4
- ldy #6
+@mr:
+ phx
+ ldy #BTS_W
+ lda t4
 -
  sta bg3_buf,x
  inc a
@@ -1445,25 +1328,108 @@ BtDrawNames:
  inx
  dey
  bne -
- ; the name
+ sta t4
+ plx
+ txa
+ clc
+ adc #64
+ tax
+ dec t6
+ bne @mr
+ ldx #0
+@m:
+ lda b_flags,x
+ and #BF_PRESENT
+ bne +
+ jmp @next
++
+ phx
+ txa
+ lsr a
+ sta t5
+ asl a
+ clc
+ adc t5                  ; slot * 3
+ asl a
+ asl a                   ; slot * 12
+ inc a
+ sta vwf_y
+ lda 1,s
+ cmp bt_active
+ bne +
  lda #1
  sta vwf_x
- lda t5
- asl a
- asl a
- asl a
- sta vwf_y
+ lda #$7F                ; cursor glyph
+ jsl VwfPutChar
++
+ lda #9
+ sta vwf_x
  lda 1,s
  tax
  lda b_id,x
  jsr BtCharNamePtr
  jsl VwfPrintStr
-@next:
+ lda 1,s
+ tax
+ lda b_hp,x
+ ldx #88
+ jsl VwfPrintNum
+ lda #90
+ sta vwf_x
+ lda #'/'
+ jsl VwfPutChar
+ lda 1,s
+ tax
+ lda b_mhp,x
+ ldx #120
+ jsl VwfPrintNum
+ lda 1,s
+ tax
+ lda b_lp,x
+ ldx #148
+ jsl VwfPrintNum
+ ; ailment icon (KO wins)
+ lda 1,s
+ tax
+ lda #0
+ sta t6
+ lda b_status,x
+ bit #ST_POISON
+ beq +
+ ldy #$80
+ sty t6
++
+ bit #ST_SLEEP
+ beq +
+ ldy #$81
+ sty t6
++
+ bit #ST_SWALLOW
+ beq +
+ ldy #$82
+ sty t6
++
+ lda b_flags,x
+ and #BF_ALIVE
+ bne +
+ lda #$83
+ sta t6
++
+ lda t6
+ beq +
+ lda #156
+ sta vwf_x
+ lda t6
+ jsl VwfPutChar
++
  plx
+@next:
  inx
  inx
  cpx #NB_PARTY*2
- bne @m
+ beq +
+ jmp @m
++
  A8
  lda #1
  sta bg3_dirty
@@ -1509,10 +1475,11 @@ CharNames:
 BtHideCommandBox:
  .ai16
  stz t0
- lda #20
+ lda #BTS_WROW
  sta t1
  lda #8
  sta t2
+ lda #9
  sta t3
  jsl Bg3ClearRect
  rts
@@ -1520,10 +1487,11 @@ BtHideCommandBox:
 BtDrawCommandBox:
  .ai16
  stz t0
- lda #20
+ lda #BTS_WROW
  sta t1
  lda #8
  sta t2
+ lda #9
  sta t3
  jsl DrawWindow
  rts
@@ -1535,10 +1503,12 @@ BtDrawCommands:
  lda #$FFFF
  jmp BtCmdCanvas
 
-; Command list in the variable-width font on its own canvas (tiles 168+, so
-; the message bar keeps its canvas): 9-px rows, cursor glyph ($7F) at row A
+; Command list in the variable-width font on its own canvas (tiles 168-209,
+; 6x7 over rows 20-26, so the message bar keeps its canvas): 11-px rows, cursor glyph ($7F) at row A
 ; ($FFFF = none).
 BTCMD_TILE = 168
+BTCMD_H = 7
+BTCMD_PITCH = 11
 BtCmdCanvas:
  .ai16
  phx
@@ -1548,17 +1518,18 @@ BtCmdCanvas:
  sta vwf_base
  lda #1
  sta t0
- lda #21
+ lda #BTS_WROW + 1
  sta t1
  lda #6
  sta t2
+ lda #BTCMD_H
  sta t3
  lda #TEXT_ATTR
  jsl VwfOpen
  bra BtCmdPaint
 
 ; Move the command cursor to row A ($FFFF none): repaint the open canvas
-; without waiting for vblank (36 tiles: one NMI upload), so no input is lost.
+; without waiting for vblank (42 tiles: one NMI upload), so no input is lost.
 BtCmdCursorTo:
  .ai16
  phx
@@ -1568,6 +1539,7 @@ BtCmdCursorTo:
  sta vwf_base
  lda #6
  sta vwf_w
+ lda #BTCMD_H
  sta vwf_h
  jsl VwfClear
 BtCmdPaint:
@@ -1576,7 +1548,7 @@ BtCmdPaint:
  sta vwf_x
  lda #2
  sta vwf_y
- lda #9
+ lda #BTCMD_PITCH
  sta vwf_pitch
  LPTR StrCommands, ptr0
  jsl VwfPrintStr
@@ -1588,6 +1560,8 @@ BtCmdPaint:
  asl a
  clc
  adc t0
+ adc t0
+ adc t0                  ; row * 11
  adc #2
  sta vwf_y
  lda #2
