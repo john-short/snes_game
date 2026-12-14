@@ -229,8 +229,8 @@ try:
     snap('argus beaten')
     # ---- the sea-gate ----
     go(46, 13)
-    warp_to(46, 13, 'fort_seagate', 'right')
-    scene(lambda: flag('CH5_END'))
+    d.step('right'); d.wait(80)               # the sea-gate scene ends with the walk home (warp tolle_2f)
+    scene(lambda: flag('CH5_END') and n.map_name() == 'tolle_2f')
     snap('end of chapter 5')
     need('CH5_END', 'the chapter 5 ending')
     save_state(d, 'build/ch5_end.state', 'build/ch5_end.rom')

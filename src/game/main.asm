@@ -7,6 +7,14 @@ GameMain:
  jsl SpcBoot
  jml TitleScreen
 
+; jsl entry (the world map gives the channels back)
+WinGradSetupL:
+ php
+ AI16
+ jsr WinGradSetup
+ plp
+ rtl
+
 ; HDMA channels 4-7: window colour gradient (tables in bank $80).
 WinGradSetup:
  .ai16

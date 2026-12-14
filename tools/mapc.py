@@ -7,7 +7,7 @@ Map file format (sections start with 'name:' lines):
     encounters: 0                (encounter group id / symbol)
     name: Brindle                (location name shown on save slots)
     flags: encall save           (encall: encounters on every tile; save: can save from menu;
-                                 dark night clouds shaft beam: see docs/FORMATS.md)
+                                 dark night clouds shaft beam storm: see docs/FORMATS.md)
     legend:
       . grass
       T tree_top
@@ -558,13 +558,14 @@ def compile_map(path, autotile=None):
     a.append(f'{lab}:')
     fl = 0
     for f in ' '.join(s.get('flags', [''])).split():
-        fl |= {'encall': 1, 'save': 2, 'dark': 4, 'night': 8, 'clouds': 16, 'shaft': 32, 'beam': 64, 'fog': 128}[f]
-    a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {enc_sym(s.get("encounters", ["0"])[0])}, {fl}')
+        fl |= {'encall': 1, 'save': 2, 'dark': 4, 'night': 8, 'clouds': 16, 'shaft': 32, 'beam': 64, 'fog': 128, 'storm': 256}[f]
+    a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {enc_sym(s.get("encounters", ["0"])[0])}, {fl & 255}')
     a.append(f' .dl {lab}_rle, {lab}_npcs, {lab}_warps, {lab}_trigs, {lab}_signs')
     init = s.get('init', [None])[0]
     a.append(f' .dw {("SCR_" + init) if init else 0}')
     a.append(f' .dl {lab}_mt, {lab}_attr')
     a.append(f' .dw {len(mts)}')
+    a.append(f' .db {fl >> 8}')  # +31 flags high byte (storm 256)
     # npcs (chests become NPCs using the chest sprite; their flag means "opened")
     npcs = list(s.get('npcs', []))
     for i, ch in enumerate(s.get('chests', [])):
@@ -683,7 +684,9 @@ def main():
                 f.write(f'.org ${bank:02X}8000\n')
             f.write(body)
             used += size
-    print(f'maps: {len(ids)} compiled')
+    with open(os.path.join(outdir, 'last_bank'), 'w') as f:     # scriptc starts in the next bank
+        f.write(str(bank))
+    print(f'maps: {len(ids)} compiled (banks $B0-${bank:02X})')
 
 
 if __name__ == '__main__':

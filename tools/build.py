@@ -26,6 +26,7 @@ def main():
     run(PY, 'tools/art/sprites.py')
     run(PY, 'tools/art/enemy_gfx.py')
     run(PY, 'tools/art/m7_argus.py')
+    run(PY, 'tools/art/m7world.py')
     run(PY, 'tools/art/backdrops.py')
     run(PY, 'tools/art/title.py')
     run(PY, 'tools/art/battle_obj.py')
@@ -41,13 +42,14 @@ def main():
     run(PY, 'tools/maps/ch3.py')
     run(PY, 'tools/maps/ch4.py')
     run(PY, 'tools/maps/ch5.py')
+    run(PY, 'tools/maps/ch6.py')
     run(PY, 'tools/mapc.py', '--evt')
     # new-game start position (override for testing: LS_START=map,x,y,dir)
     smap, sx, sy, sd = (os.environ.get('LS_START') or 'prologue,7,7,0').split(',')
     with open(os.path.join(B, 'start.inc'), 'w') as f:
         f.write(f'START_MAP = MAP_{smap.upper()}\nSTART_X = {sx}\nSTART_Y = {sy}\nSTART_DIR = {sd}\n')
+    run(PY, 'tools/mapc.py')        # before scriptc: scripts go in the bank after the last map
     run(PY, 'tools/scriptc.py')
-    run(PY, 'tools/mapc.py')
     run(PY, 'tools/maps/reach.py')
     run(PY, 'tools/maps/render.py')
     run(PY, 'tools/asm/asm.py', 'src/main.asm', '-o', 'build/lantern.sfc', '--size', '4M',

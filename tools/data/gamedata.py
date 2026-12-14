@@ -23,7 +23,7 @@ CONSUMABLES = [
 ]
 KEY_ITEMS = [
     "Hob's Journal", "Ringer's Key", 'Admiralty Seal', 'Archive Pass', 'Cell Key',
-    'Ember Shard', 'Frost Shard', 'Gale Shard', 'Mire Shard', 'Glass Shard',
+    'Skerry Shard', 'Rime Shard', 'Gale Shard', 'Mire Shard', 'Veil Shard',
     'Tower Lens', 'Old Chart', 'Brass Whistle', 'Capstan Bar',
 ]
 
@@ -203,12 +203,12 @@ ITEM_DESC = {
     'Admiralty Seal': 'Proof of Admiralty rank.',
     'Archive Pass': 'Admits you to the Archive.',
     'Cell Key': 'Opens the fort cells.',
-    'Ember Shard': 'A shard of the Ember Light.',
-    'Frost Shard': 'A shard of the Frost Light.',
-    'Gale Shard': 'A shard of the Gale Light.',
-    'Mire Shard': 'A shard of the Mire Light.',
-    'Glass Shard': 'A shard of the Glass Light.',
-    'Tower Lens': 'The great lens of the tower.',
+    'Skerry Shard': "Skerry Light's heart. Warm.",
+    'Rime Shard': "The Rime Light's heart.",
+    'Gale Shard': "Gale Rock's heart.",
+    'Mire Shard': "Mire Light's heart, in reed.",
+    'Veil Shard': "The Veil Lantern's heart.",
+    'Tower Lens': "Warms toward a dark shard.",
     'Old Chart': 'A chart of the drowned sea.',
     'Brass Whistle': 'Calls the ferry at docks.',
     'Capstan Bar': 'Levers a ship\'s capstan.',

@@ -23,12 +23,14 @@
 | `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
-| `$B0+` | maps |
-| `$B8+` | event scripts, then dialogue strings |
+| `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
+| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`) and fails the build past `$BF` (`$B9-$BE` now) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
 | `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
-| `$E1-EF` | kept for Mode 7 world-map data (Chapter 6 sand-yacht) |
+| `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
+| `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
+| `$E7-EF`, `$F8-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
 | `$F0-F7` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
 | `$FE-FF` | spare enemy-picture banks (`BANKS` in enemy_gfx.py, after `$A7`) |
 
@@ -154,6 +156,30 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   `slide_*` variables (game.inc `haul_*` aliases).
 - `LightRestore` applies the current map's mode. It's called on map entry, after battles and menus, and after `ScreenFlash`.
   Battle, menu, title and game over clear colour math and the coldata2/3 shadows themselves.
+
+## The sand-yacht world map (field/world.asm, bank $86; Chapter 6)
+- Entered by the script `warp world X Y dir` (cell coordinates on the 128x128 plane): `DoWarp` sees `MAP_WORLD`
+  (`$00FF`) and jumps to `WorldEnter`, which owns the frame loop (`WorldMain`) until the player docks.
+- Mode 7, 1024x1024 plane, 8bpp chars (colours 1-126), sprites in CGRAM 128-255. Perspective: HDMA ch1 (mode 3)
+  writes M7A/M7B and ch2 writes M7C/M7D per line from tables in `$E4-E6` (one pair per 64 headings; NMI
+  points `$4314/$4324` at the bank in `w_bank`). Lines 0-48 sit off the plane (M7SEL `$80`: transparent), and
+  ch4 paints colour 0 per line there (sky gradient, `WorldSky`); ch5 adds a haze with COLDATA (`WorldFog`,
+  CGADSUB `$01`). HDMAEN `$36`. The camera is 128 px behind the yacht (yacht at screen line 176).
+- Terrain bytes (class | region<<4) are copied to `$7F0000` (shares MAP_BUF); `WorldClassMax` gives each class a
+  top speed (0 = can't sail). Lit towers raise their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
+- Fights: a distance counter (`w_enc`, 1/16 px) and the region's encounter group (`WorldRegions`); `StartBattle`
+  returns through `WorldReenter` while `world_on`. Docks: within 24 px of a dock, A runs `WorldDock` ->
+  `WorldLeave` -> `FieldEnterMap` -> `FieldMain` (stack reset).
+- RAM: `world_on`, `w_*` at `$01xx` after the beam vars (ram.inc asserts they end below `$0200`).
+
+## Rain and lightning (field/storm.asm, map flag `storm` 256, in the header's high flags byte)
+- `StormRestore` (last in `LightRestore`) uploads two 8x8 drop tiles to OBJ tile 96 (field OBJ tiles 96+ are
+  free: actor slots use 0-95) and three colours to OBJ palette 3. `SprPalSlot` keeps that palette free on storm
+  maps (the 8th palette shares slot 6).
+- `StormTick` (in `FieldFrame`, after `DrawActors`): 28 drops whose positions come from `frame_count`, a ROM
+  seed table and the camera (no per-drop RAM), and lightning every 3-8 s: a double flash of fixed-colour ADD on
+  BG1, BG2, OBJ and backdrop (`cgadsub_shadow $33`, COLDATA white decaying, `StormFlash`) with `SFX_STORM`.
+  Storm maps must not use `night`, `dark`, `clouds` or `beam` (they share the colour-math shadows).
 
 ## Field engine (bank $81)
 - Maps are made of 16x16 metatiles (up to 512 per map), each with a lower layer (BG2), an upper layer (BG1),

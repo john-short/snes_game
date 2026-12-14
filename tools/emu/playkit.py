@@ -281,6 +281,98 @@ class Play:
         self.n.finish()
         return True
 
+    # ---- the Mode 7 world map (Chapter 6 on) ----
+    W_OPEN = {0, 1, 2, 3, 7}          # terrain classes the yacht can cross (WorldClassMax > 0)
+
+    def world_path(self, tx, ty):
+        """Cells (128x128, 8 px) from the yacht to world pixel (tx, ty), kept off the shore."""
+        import heapq
+        w = self.d.e.wram
+        cls = [w[0x10000 + i] & 15 for i in range(128 * 128)]
+        ok = [c in self.W_OPEN for c in cls]
+
+        def near(i):
+            x, y = i % 128, i // 128
+            return sum(1 for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                       if not (0 <= x + dx < 128 and 0 <= y + dy < 128) or not ok[(y + dy) * 128 + x + dx])
+        sx, sy = self.d.r16('w_x') // 512, self.d.r16('w_y') // 512
+        goal = (ty // 8) * 128 + tx // 8
+        dist, prev, q = {sy * 128 + sx: 0}, {}, [(0, sy * 128 + sx)]
+        while q:
+            c, i = heapq.heappop(q)
+            if i == goal:
+                break
+            if c > dist[i]:
+                continue
+            x, y = i % 128, i // 128
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < 128 and 0 <= ny < 128):
+                    continue
+                j = ny * 128 + nx
+                if not ok[j] or (dx and dy and not (ok[y * 128 + nx] and ok[ny * 128 + x])):
+                    continue
+                nc = c + (14 if dx and dy else 10) + 6 * near(j) + (0 if cls[j] == 2 else 3)
+                if nc < dist.get(j, 1 << 30):
+                    dist[j], prev[j] = nc, i
+                    heapq.heappush(q, (nc, j))
+        if goal not in dist:
+            raise GameOver(f'world: no way from {(sx, sy)} to cell {(tx // 8, ty // 8)}')
+        path, i = [], goal
+        while i in prev:
+            path.append((i % 128 * 8 + 4, i // 128 * 8 + 4))
+            i = prev[i]
+        return path[::-1]
+
+    def sail(self, tx, ty, dock=True, limit=20000):
+        """Steer the yacht to world pixel (tx, ty) (fighting on the way); dock there with A."""
+        import math
+        d, S = self.d, self.S
+        path = self.world_path(tx, ty)
+        k, f = 0, 0
+        while f < limit:
+            if d.r8('spc_song') in self.FIGHT:
+                d.e.set_buttons()
+                self.battle()
+                for _ in range(200):
+                    if d.r16('world_on') and d.r8('inidisp_shadow') == 15:
+                        break
+                    d.wait(5)
+                continue
+            if not d.r16('world_on'):
+                d.e.set_buttons()
+                return True
+            x, y = d.r16('w_x') / 64, d.r16('w_y') / 64
+            while k < len(path) - 1 and math.hypot(path[k][0] - x, path[k][1] - y) < 14:
+                k += 1
+            px, py = path[min(k + 1, len(path) - 1)]
+            if math.hypot(tx - x, ty - y) < 16:
+                d.e.set_buttons()
+                d.wait(20)
+                if not dock:
+                    return True
+                d.tap('a', after=30)
+                for _ in range(120):
+                    if not d.r16('world_on'):
+                        break
+                    d.wait(5)
+                self.n.finish()
+                return True
+            want = math.degrees(math.atan2(px - x, -(py - y))) * 256 / 360
+            diff = (want - d.r16('w_h') + 128) % 256 - 128
+            b = []
+            if diff < -3:
+                b.append('left')
+            elif diff > 3:
+                b.append('right')
+            if abs(diff) < 40 or d.r16('w_spd') < 20:
+                b.append('b')
+            d.e.set_buttons(*b)
+            d.e.run(4)
+            f += 4
+        d.e.set_buttons()
+        raise GameOver(f'world: did not reach {(tx, ty)} (at {d.r16("w_x") // 64},{d.r16("w_y") // 64})')
+
     def form_name(self):
         """Name of the formation fought last (from tools/data/enemies.py order)."""
         try:

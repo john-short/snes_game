@@ -290,6 +290,7 @@ npcs:
   38 11 villager_m down still b_guard_path unless NOTE
   39 12 villager_m left still b_guard_path if NOTE
   25 19 villager_f2 down wander b_gossip
+  21 30 teo left still b6_teo if S6_TOLD
 warps:
   7 7 tolle_1f 7 11 up
   15 6 chapel 7 12 up

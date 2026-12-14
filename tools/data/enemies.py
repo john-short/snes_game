@@ -37,7 +37,7 @@ ENEMY_ARTS = [
     ('Frost Breath', 'dmg',   70, 'frost', 'all',  '-'),
     ('Icicle',       'dmg',   65, 'frost', 'one',  '-'),
     ('Thunderclap',  'dmg',   80, 'storm', 'all',  '-'),
-    ('Gale',         'dmg',   55, 'storm', 'all',  '-'),
+    ('Gale',         'dmg',   30, 'storm', 'all',  '-'),
     ('Bog Spit',     'phys',  90, 'water', 'one',  'poison'),
     ('Glare',        'dmg',   75, 'light', 'one',  '-'),
     ('Prism Ray',    'dmg',   90, 'light', 'all',  '-'),
@@ -152,11 +152,11 @@ ENEMIES = [
 
     # ---- chapter 6: the five towers (lv 18-28) ----
     # Ember Reef
-    E('Magma Crab',   19, 'crab:magma',   (1.1, 1.1, 1.5, 0.8, 0.9, 0.7), weak='frost water', resist='fire', ai=[(3, 'attack'), (1, 'Ember Spit')], drop=('Strong Tonic', 60)),
-    E('Salamander',   20, 'lizard:fire',  (1.1, 1.1, 1.0, 1.2, 1.0, 1.2), weak='frost water', resist='fire', ai=[(2, 'attack'), (2, 'Ember Spit')], drop=('Firecracker', 60)),
-    E('Coral Golem',  21, 'golem:coral',  (1.7, 1.2, 1.4, 0.6, 0.9, 0.5), weak='storm', resist='fire water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Kelp Wrap', 40)),
-    E('Cinder Matron', 22, 'matron_boss:fire', (9.0, 1.1, 1.2, 1.4, 1.3, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
-      ai=[(2, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(1, 'attack'), (2, 'Flame Wave'), (1, 'Regrow')], drop=('Coral Mail', 256)),
+    E('Magma Crab',   24, 'crab:magma',   (1.1, 1.1, 1.5, 0.8, 0.9, 0.7), weak='frost water', resist='fire', ai=[(3, 'attack'), (1, 'Ember Spit')], drop=('Strong Tonic', 60)),
+    E('Salamander',   24, 'lizard:fire',  (1.1, 1.1, 1.0, 1.2, 1.0, 1.2), weak='frost water', resist='fire', ai=[(2, 'attack'), (2, 'Ember Spit')], drop=('Firecracker', 60)),
+    E('Coral Golem',  25, 'golem:coral',  (1.7, 1.2, 1.4, 0.6, 0.9, 0.5), weak='storm', resist='fire water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Kelp Wrap', 40)),
+    E('Cinder Matron', 25, 'matron_boss:fire', (3.5, 1.1, 1.2, 0.9, 1.3, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
+      ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Coral Mail', 256)),
     # Frost Spire
     E('Ice Wisp',     20, 'wisp:ice',     (0.8, 0.8, 1.0, 1.4, 1.4, 1.4), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
     E('Rime Seal',    21, 'seal:white',   (1.4, 1.1, 1.1, 1.0, 1.0, 0.8), weak='fire storm', resist='frost water', ai=[(3, 'attack'), (1, 'Frost Breath')], drop=('Kelp Wrap', 40)),
@@ -164,11 +164,13 @@ ENEMIES = [
     E('Hoarfrost Colossus', 23, 'golem_boss:ice', (10.0, 1.3, 1.5, 1.1, 1.2, 0.7), weak='fire', resist='frost water', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (1, 'Icicle'), (1, 'Crush')], ai2=[(2, 'attack'), (2, 'Frost Breath'), (1, 'Crush')], drop=('Lumen Robe', 256)),
     # Gale Rock
-    E('Storm Gull',   22, 'gull:storm',   (0.9, 1.1, 0.8, 1.0, 1.0, 1.6), resist='storm', weak='frost', ai=[(2, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Gull Feather', 20)),
-    E('Volt Jelly',   23, 'jelly:yellow', (1.1, 0.8, 0.9, 1.4, 1.3, 0.9), weak='frost', resist='storm water', ai=[(2, 'Sting'), (1, 'Thunderclap')], drop=('Storm Jar', 30)),
-    E('Gale Harpy',   24, 'harpy:storm',  (1.2, 1.2, 1.0, 1.1, 1.0, 1.4), weak='frost', resist='storm', ai=[(2, 'attack'), (1, 'Gale'), (1, 'Screech')], drop=('Oil Cask', 40)),
-    E('Tempest Roc',  25, 'roc_boss:storm', (9.5, 1.2, 1.2, 1.3, 1.2, 1.3), weak='frost', resist='storm', boss=True, xp=5, gold=5,
-      ai=[(2, 'attack'), (2, 'Gale'), (1, 'Peck')], ai2=[(1, 'attack'), (2, 'Thunderclap'), (1, 'Gale')], drop=('Rifled Pistol', 256)),
+    E('Storm Gull',   25, 'gull:storm',   (0.9, 1.1, 0.8, 1.0, 1.0, 1.3), resist='storm', weak='frost', ai=[(3, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Gull Feather', 20)),
+    E('Volt Jelly',   25, 'jelly:yellow', (1.1, 0.8, 0.9, 1.0, 1.3, 0.9), weak='frost', resist='storm water', ai=[(4, 'Sting'), (1, 'Thunderclap')], drop=('Storm Jar', 30)),
+    E('Gale Harpy',   26, 'harpy:storm',  (1.2, 1.2, 1.0, 1.1, 1.0, 1.4), weak='frost', resist='storm', ai=[(3, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Oil Cask', 40)),
+    E('Station Marine', 26, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50), xp=0.6),
+    E('Station Sergeant', 28, 'soldier:red', (1.6, 1.15, 1.2, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 100), xp=0.8),
+    E('Tempest Roc',  28, 'roc_boss:storm', (3.0, 1.0, 1.2, 0.8, 1.2, 1.0), weak='frost', resist='storm', boss=True, xp=5, gold=5,
+      ai=[(3, 'attack'), (1, 'Gale'), (2, 'Peck')], ai2=[(3, 'attack'), (1, 'Thunderclap'), (1, 'Gale'), (1, 'Peck')], drop=('Rifled Pistol', 256)),
     # Mire Light
     E('Bog Toad',     24, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 80)),
     E('Mire Leech',   25, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Kelp Wrap', 40)),
@@ -183,11 +185,11 @@ ENEMIES = [
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(1, 'Glare'), (2, 'Prism Ray'), (1, 'Regrow')], drop=('Archivist Rod', 256)),
 
     # World-map basins (sand-yacht fights; pictures in tools/art/painted_ch6.py)
-    E('Cinder Gull',  25, 'gull:cinder',  (0.9, 1.1, 0.8, 1.1, 1.0, 1.5), weak='frost water', resist='fire', ai=[(2, 'attack'), (1, 'Ember Spit'), (1, 'Peck')], drop=('Firecracker', 30)),
-    E('Wreck Picker', 25, 'picker:wreck', (1.3, 1.1, 1.4, 0.7, 0.9, 0.8), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Pinch'), (1, 'Gnaw')], drop=('Strong Tonic', 50)),
-    E('Rot Heron',    29, 'heron:rot',    (1.1, 1.2, 0.9, 1.0, 1.0, 1.3), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Bog Spit')], drop=('Remedy', 60)),
-    E('Glass Scorpion', 29, 'scorpion:glass', (1.1, 1.1, 1.5, 1.0, 0.7, 1.0), weak='storm dark', resist='light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 15)),
-    E('Frost Hare',   32, 'hare:frost',   (1.0, 1.1, 0.9, 1.0, 1.1, 1.6), weak='fire', resist='frost', ai=[(2, 'attack'), (1, 'Icicle'), (1, 'Frost Breath')], drop=('Oil Cask', 40)),
+    E('Cinder Gull',  24, 'gull:cinder',  (0.9, 1.1, 0.8, 1.1, 1.0, 1.5), weak='frost water', resist='fire', ai=[(2, 'attack'), (1, 'Ember Spit'), (1, 'Peck')], drop=('Firecracker', 30)),
+    E('Wreck Picker', 24, 'picker:wreck', (1.3, 1.1, 1.4, 0.7, 0.9, 0.8), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Pinch'), (1, 'Gnaw')], drop=('Strong Tonic', 50)),
+    E('Rot Heron',    30, 'heron:rot',    (1.1, 1.2, 0.9, 1.0, 1.0, 1.3), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Bog Spit')], drop=('Remedy', 60)),
+    E('Glass Scorpion', 31, 'scorpion:glass', (1.1, 1.1, 1.5, 1.0, 0.7, 1.0), weak='storm dark', resist='light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 15)),
+    E('Frost Hare',   34, 'hare:frost',   (1.0, 1.1, 0.9, 1.0, 1.1, 1.6), weak='fire', resist='frost', ai=[(2, 'attack'), (1, 'Icicle'), (1, 'Frost Breath')], drop=('Oil Cask', 40)),
 
     # ---- chapter 7: Seabed Gate (lv 28-32) ----
     E('Abyss Angler', 29, 'angler:abyss', (1.3, 1.2, 1.0, 1.2, 1.1, 1.0), weak='light', resist='water dark', ai=[(2, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
@@ -340,7 +342,13 @@ FORMATIONS = [
     F('ember2', ['Salamander', 'Salamander']),
     F('ember3', ['Coral Golem']),
     F('ember4', ['Salamander', 'Magma Crab', 'Salamander']),
-    F('cinder_matron', ['Cinder Matron'], boss=True),
+    F('cinder_matron', ['Cinder Matron'], boss=True, song='tower_boss'),
+    F('sk1', ['Cinder Gull', 'Cinder Gull']),                     # the Skerries basin (world map)
+    F('sk2', ['Wreck Picker', 'Cinder Gull']),
+    F('sk3', ['Wreck Picker', 'Wreck Picker']),
+    F('sk4', ['Cinder Gull', 'Magma Crab', 'Cinder Gull']),
+    F('sq1', ['Storm Gull', 'Cinder Gull']),                      # the Squall basin (world map)
+    F('sq2', ['Wreck Picker', 'Storm Gull', 'Wreck Picker']),
     F('frost1', ['Ice Wisp', 'Ice Wisp', 'Ice Wisp']),
     F('frost2', ['Rime Seal', 'Rime Seal']),
     F('frost3', ['Rime Walker', 'Ice Wisp']),
@@ -349,8 +357,11 @@ FORMATIONS = [
     F('gale1', ['Storm Gull', 'Storm Gull', 'Storm Gull']),
     F('gale2', ['Volt Jelly', 'Volt Jelly']),
     F('gale3', ['Gale Harpy', 'Storm Gull']),
-    F('gale4', ['Volt Jelly', 'Gale Harpy', 'Volt Jelly']),
-    F('tempest_roc', ['Tempest Roc'], boss=True),
+    F('gale4', ['Volt Jelly', 'Gale Harpy']),
+    F('gale_m1', ['Station Marine', 'Station Marine', 'Station Marine']),      # Gale Rock: talked down or fought
+    F('gale_m2', ['Station Marine']),
+    F('gale_m3', ['Station Marine', 'Station Sergeant', 'Station Marine']),
+    F('tempest_roc', ['Tempest Roc'], boss=True, song='tower_boss'),
     F('mire1', ['Bog Toad', 'Bog Toad']),
     F('mire2', ['Mire Leech', 'Mire Leech', 'Mire Leech']),
     F('mire3', ['Peat Shambler']),
@@ -400,6 +411,10 @@ ENCOUNTER_GROUPS = {
     'ember':     ('skerry', ['ember1', 'ember2', 'ember3', 'ember4']),
     'frost':     ('rime', ['frost1', 'frost2', 'frost3', 'frost4']),
     'gale':      ('gale', ['gale1', 'gale2', 'gale3', 'gale4']),
+    'ember_quiet': ('skerry', []),            # the Skerry isle and lamp room: scripted fights only
+    'gale_quiet':  ('gale', []),              # Gale Rock's isle and lamp room
+    'skerries':  ('skerries', ['sk1', 'sk2', 'sk3', 'sk1', 'sk4']),     # world map basins (m7world REGIONS)
+    'squall':    ('squall', ['sq1', 'sq2', 'gale1', 'sq1']),
     'mire':      ('mire', ['mire1', 'mire2', 'mire3', 'mire4']),
     'glass':     ('lantern', ['glass1', 'glass2', 'glass3', 'glass4']),
     'seabed':    ('seabed', ['gate1', 'gate2', 'gate3', 'gate4']),

@@ -257,6 +257,34 @@ that reviewers should look at. It is a work in progress, not a final report.
   fort_barracks, fort_armoury, fort_cells, fort_kennels, fort_tower (signal 1-2), fort_tower_top (tileset banks now reach $DD with seabed_shoals; $DE-$DF are the last free ones before the Mode 7 bank $E0).
 - Not done: palette-cycled light pools (the `glow` is a floor lighten), the yard/gate/sea-gate (Ch5 fix thread).
 
+## Chapter 6 part 1: the sand-yacht, the Skerry Light, Gale Rock (first pass, built Dec 14)
+- Story per PLAN_CH5-8.md section 4 (tier 1), ~9,000 words in `assets/scripts/ch6.evt` (flags in its header).
+  The Ch5 sea-gate now carries the party home (`warp tolle_2f`); `h_wake` runs `s6_tolle_init` once `CH5_END`
+  is set: Hob in bed, the tower lens, the keeper's cost. Teo (Brindle beach, `b6_teo`) teaches the Gristle and
+  boards it; Gallow's Varrin shipwright (`g6_shipwright`) is the second boarding point.
+- **The world map** (field/world.asm, tools/art/m7world.py; ARCHITECTURE "The sand-yacht world map"): Mode 7
+  perspective from per-heading HDMA tables, sky gradient and haze, landmark billboards (towers light up when lit),
+  basins whose tide rises a step as each tower is lit, region encounter groups (`skerries`, `squall`, ...), docks
+  with an A prompt. Song `SONG_YACHT`.
+- **Hask** (painted, `hask`): the Varrin stilt town; the elders' scene (Tamsin's confession to them; two elders
+  sail along). Song `SONG_VARRIN`.
+- **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam closed by four
+  vent valves (room alternates copied in with `copytile`, re-applied by each floor's init), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
+  the Cinder Matron (L26) nesting in the lens, the relighting (`SONG_RELIT`, `SKERRY_LIT`; the reef tide rises).
+- **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
+  field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down
+  (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall
+  (a draught across the hall carries you to the wall: triggers run `q6_gust`; the vane lever flips it); the
+  Tempest Roc (L28); Corvane arrives by launch and shows Mira a star going out through the station telescope.
+- Level bands raised for Ch6 (Skerry enemies L27-28, Gale L29-31, world basins L26). The two bosses came from the old
+  plan at 9x HP and won 0% in balance.py at any level; now Matron L26 (3.5x HP) 98%, Roc L28 (3x HP) 92% at party L28.
+  World-map fights every 625-1390 px sailed (`W_ENC_MIN` in world.asm).
+- Test: `tools/emu/play_ch6.py` chains from ch5_end.state and plays to both towers lit (`build/ch6_end.state`).
+- Known weak spots (first pass): the world-map terrain is k-means chars and reads blocky up close; the Gale
+  gallery reads as a room, not a ledge over the sea (no parapet or drop); the lava and wind bands are still
+  straight runs; Hob is not talkable as a spawned actor (signs on his bed instead); the Leviathan's Ribs,
+  Interlude A/B, tier 2 (Mire Light, Veil Lantern) and the Rime Light are parts 2-3.
+
 ## Chapter 5 review r1 fixes (docs/reviews/ch5-r1.md, Dec 14)
 - Fix 1, battle palette corruption (blue dots / green lines on fort backdrops with a party of four): the first
   frames after `BtInit` carry a long NMI, and an HDMA channel enabled late starts mid-frame and scribbles CGRAM.

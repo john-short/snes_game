@@ -794,6 +794,7 @@ def gallow():
     m.npc(31, 23, 'sailor', 'down', 'still', 'g_sailor')           # 8 the brig's mate
     m.npc(21, 14, 'villager_m2', 'up', 'still', 'g_ropeseller')    # 9
     m.npc(8, 31, 'osk', 'left', 'still', 'g_osk', 'unless OSK_JOINED')   # 10
+    m.npc(6, 33, 'varrin', 'right', 'still', 'g6_shipwright', 'if S6_TOLD')   # Ch6: Kell by the Gristle's mooring
     m.sign(26, 11, 'g_notice'); m.sign(27, 11, 'g_notice')
     m.chest(46, 35, 'kelp_wrap')
     m.chest(0, 21, 'gold', 80)

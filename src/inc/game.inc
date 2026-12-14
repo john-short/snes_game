@@ -135,6 +135,7 @@ mt_tiles:      .res 512*16        ; metatile tilemap entries: bg2 TL TR BL BR, b
 
 MAP_BUF = $7F0000                 ; decompressed map, metatile index low bytes (w*h)
 MAP_HI  = $7F8000                 ; ... and high bytes (maps up to $4000 cells)
+MAP_WORLD = $00FF                 ; warp target: the sand-yacht world map (field/world.asm), X Y = plane cells
 
 ; metatile attribute bits
 MT_SOLID   = $01

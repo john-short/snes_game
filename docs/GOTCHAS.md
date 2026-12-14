@@ -39,7 +39,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A `DOOR` cell is just walkable. A door face with no warp lets the player walk into the wall: give every door a warp or a trigger (a locked door is a trigger that says so and steps the player back).
 - `copytile dst_x dst_y src_x src_y` copies the source cell's metatile and attributes. Keep an untouched source on the map (a lit lamp in a corner, the real doorway) and reapply in the map's init.
 - Init scripts run before the fade-in, so don't `fadein` twice. Scripts that start on a black screen do their own `fadein`.
-- `call` only reaches labels in the same script. Share code by duplicating it, or by moving it into one script with labels.
+- `call <other script>` inlines the other script (scriptc `expand`): its `ret` jumps past the copy. Calling a script that itself uses a local `call` fails the build. Big shared scenes cost their size at every call site.
+- Never put a `#` comment after a command on the same line: shlex reads an apostrophe in it as an open quote.
+- A trigger script's `self` is not an NPC. A script run by both an NPC and a trigger must `hide N` by actor number (count only the NPCs present: absent conditional ones take no slot).
 - Tile changes made with `copytile` are lost when the map reloads. Re-apply them in the map's init script, conditional on the puzzle flag.
 - Nav (tests) reads collision from the map source, so it doesn't know about tiles a puzzle opened. Step through those cells by hand in test scripts.
 - After `fadeout` the screen is in forced blank. `TextShow` notices and shows the box over black (narration mode, `narr_mode`); the next `FadeIn` restores the layers. `FadeOut` returns at once if already blanked.
@@ -59,6 +61,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Engine vars in `$0050-$00FF` are full (`.assert bd_wsave + 2 <= $0100`); the Mode 7 and searchlight vars moved to `$0150-$01FF` when dev filled the page. Put new WaitFrame-safe vars in `$01xx` (check every `.virtual $01..` in ram.inc first), never in battle/menu RAM.
   (not battle/menu RAM, which a WaitFrame hook would clobber while a menu is open).
 
+- Maps grew past `$B7` into the script bank once ("overlapping output at B88000"). Scripts now start after the
+  last map bank (mapc writes build/maps/last_bank, so build.py runs mapc before scriptc) and must end by `$BF`.
+- tools/maps/reach.py exits non-zero, so a reach problem stops build.py before the assembler: the ROM in build/
+  is then the old one. Read the whole build log, not just the tail.
+- Painted rooms with alternate states (`alts`) keep their copytile sources in hidden rows: rows above
+  `top floor row - 7` (the camera shows 6.5 rows above the top floor row). A room needs `(top - 7) * w` cells at
+  least as many as its alternate cells; mark cells a puzzle opens with `m.reach_open` so reach.py counts them.
 - Battle messages: the top banner is one centred VWF line (`MsgShow`). Never print fixed text into the same rows
   (the old level-up gains went to row 2 with PrintStr and overlapped the VWF line in every battle, Ch5 r2): make it
   a second message (`MsgClear`/`MsgStr`/`MsgNum`/`MsgShow`), at most ~30 characters.
@@ -151,6 +160,17 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A note's explicit length (`d8`) does not change the default; only `l8` does. A line like `d8 d d` is an eighth then two `l` notes.
 - The channel-drift error reports lengths in whole notes ("bars" of 4/4): a 3/4 song of 48 bars shows as 36.
 - An MML duration byte holds at most 127 ticks, so mml.py splits long notes into tied segments. The driver's gate (dur*q/8) used to key off each segment early, chopping sustained notes. mml.py now wraps tied runs in `$F3` Hold / `$F4` Unhold (FORMATS.md).
+
+- A periodic decal (lava, wind streaks) only saves tiles if its period is a multiple of 8 and of the floor
+  texture's period under it (flags are 16 px): skerry_1+2 went to 1049 tiles with a 32-px lava wobble over a
+  16-px floor until each room got its own tileset.
+- On the Mode 7 world map, the bot (playkit `sail`) path-finds over the terrain copy at `$7F0000` and steers by
+  heading; `world_on` drops to 0 when it docks.
+
+- tools/data/balance.py ignores status arts: a party-wide sleep (`Screech` on the Gale Harpy) wiped the bot in
+  the emulator at 99% simulated wins. Check an enemy's status arts by hand when the emulator disagrees.
+- balance.py imports enemies.py through `__pycache__`: two edits of the same size within one second read the stale
+  copy. Run it with `PYTHONDONTWRITEBYTECODE=1` when sweeping values.
 
 ## Testing traps
 - Enemy names become `ENEMY_*` symbols; datac.py turns anything that isn't a letter, digit or `_` into `_` (`Proctor-General` -> `ENEMY_PROCTOR_GENERAL`).
@@ -317,3 +337,4 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   blocking it. Thick fog masks BG1/BG2 (not OBJ) outside the outer circle, so what shows there is colour 0 + the bank
   grey: @fog sets colour 0 to `FOG_C0` and `fog_was` puts it back to black on the next non-fog map. OBJ palettes 0-3
   get no math, so wisps and lamp sprites in those palettes stay vivid through the fog.
+- **The map flags byte is full.** Flags 1-128 sit in header byte +5; `storm` 256 and any newer flag go in the high flags byte at +31 (mapc writes `fl >> 8`, map.asm ORs it into the high byte of `map_flags`). Test such flags in 16-bit A (`and #256`); an 8-bit `bpl`/`bit` only sees bits 0-7 (fog 128 uses that).

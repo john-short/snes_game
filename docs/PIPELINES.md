@@ -50,6 +50,12 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    floor and one palette (unify then builds palette 7 per tileset, which is why dressed rooms have a tileset each).
    `glow` inlays lighten the floor round a fire. Big wall features: `portrait_*` (32 px), `starchart_big/_wide`,
    `fireplace_big` (48 px). Keep script objects (signs, chests, NPC spots, triggers) on free or matching cells.
+   Chapter 6's towers and Hask reuse the kit through tools/art/ts_tower.py: `DRESS[...]` swaps the six palettes
+   (one dressing per tower people), and it adds floors (`sand`, `basalt`), hazard decals (lava with wavy banks,
+   steam, wind streaks: periodic so they cost few tiles), props (valve, lever, vane, dais, name steps, telescope)
+   and `alts` with a mode (`walk`: blocks inside come off; `solid`: the cells block). tools/maps/ch6.py
+   `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
+   (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -230,6 +236,17 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
 - Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right
   ('<cell>~h', no new tiles). Seamless because a mirrored block meets its neighbours edge to matching edge, and the
   choice is the same down a column so the vertical joins match (abbey paving, art-r7).
+
+## The world map (tools/art/m7world.py)
+1. Geography is code: `BASINS` (centre, radii, depth, region), `PLACES`, sailing lanes, the lava zone and the rime
+   edge, all on fbm noise; `classify` turns height into terrain classes (sand, mud, salt, wet, water, rock,
+   lane, lava, ice...). `paint` gives each class a painted look; k-means packs the plane into 256 8x8 chars.
+2. Docks: add a row to `DOCKS` (world x, y, map, arrival cell and dir, condition, launch cell). The build
+   checks the launch cell is sailable and writes the `w6_sail_<place>` script; a map's landing row is a row of
+   triggers running it (ch6.py `sail_row`). Landmarks: `MARKS` (towers light up when their flag is set).
+3. Tides: `TIDE_FLAGS` maps each basin to its tower's flag; each lit tower floods its basin one state.
+4. Previews: build/gfx/world_plane*.png (the plane per tide state), world_obj.png (sprites).
+
 - Pattern `alts` (name -> alternate cell): an alternate fill of the block. ts_abbey's flag128_tex(alt=True) keeps
   every stone that touches the block's edge and re-lays the interior, so main and alternate blocks join seamlessly
   in any mix; mapc picks the alternate per block (hash of block x, y). Costs only the cells that differ.

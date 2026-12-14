@@ -226,6 +226,7 @@ def brindle():
     m.npc(38, 11, 'villager_m', 'down', 'still', 'b_guard_path', 'unless NOTE')
     m.npc(39, 12, 'villager_m', 'left', 'still', 'b_guard_path', 'if NOTE')   # stands aside once Mira has the note
     m.npc(25, 19, 'villager_f2', 'down', 'wander', 'b_gossip')
+    m.npc(21, 30, 'teo', 'left', 'still', 'b6_teo', 'if S6_TOLD')   # Ch6: the Gristle on the beach
     m.chest(44, 8, 'tonic', 2)
     m.chest(1, 23, 'gold', 30)
     # the mud is too soft past the boats
@@ -290,6 +291,7 @@ def tolle_house():
     m.set(7, 6, 'floor_lit')
     m.warp(12, 4, 'tolle_1f', 12, 5, 'down')
     m.sign(10, 4, 'h_father_desk')
+    m.sign(9, 4, 's6_hob_bed'); m.sign(9, 5, 's6_hob_bed')
     m.sign(4, 4, 'h_dresser')
     m.init = 'h_wake'
     m.write()
