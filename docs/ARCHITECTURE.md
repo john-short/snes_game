@@ -32,7 +32,8 @@
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
 | `$E7-EF`, `$F8-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
-| `$F0-F7` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
+| `$F0-F6` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
+| `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
 | `$FE` | dialogue spill (scriptc SPILL_BANKS); enemy pictures stop at `$A7` |
 | `$FF` | dialogue spill (see the script row above) |
@@ -70,6 +71,11 @@ str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28,
 ## VRAM (src/inc/vram.inc, word addresses)
 `$0000` BG1/BG2 4bpp tiles (1024) · `$4000` BG3 2bpp tiles · `$4C00` BG3 map 32x32 ·
 `$5000` BG1 map 64x32 · `$5800` BG2 map 64x32 · `$6000` OBJ tiles (512).
+Dialogue portraits (src/field/face.asm) use OBJ tiles 256+ (the second name table, 36 tiles, uploaded by DMA queue
+when a page with a face opens) and borrow OBJ palette 3 (saved to `face_psave` and restored by `FaceOff`, which
+`TextClose` calls). `FaceDraw` puts nine 16x16 sprites at the box's left (called right after `OamClear` in
+ScriptFrame and FieldFrame), `FaceHole` blanks the 6x6 BG3 window cells under them, and on maps that mask OBJ from
+the main screen (TMW) the OBJ bit is cleared while a face is up. Text starts at `FACE_TEXT_X0` = 52 px on face pages.
 BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows; VWF canvases from tile `$80`.
 
 ## Variable-width text canvases (core/vwf.asm)

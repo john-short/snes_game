@@ -19,6 +19,18 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 4. Write for the box: about 3 short lines. Use `Name: ` to give a box a speaker header, and break pages with `\p`. The build rejects stranded fragments.
 5. Puzzle state that changes tiles (`copytile`) must be re-applied by the map's init script when the player comes back.
 
+## A portrait
+1. Paint the face as a 48x48 PNG: opaque (draw the background and frame in the picture; the window navy is
+   `#203058`), at most 15 colours, the face turned right toward the text, light from the upper left
+   (milestones/style-r1/STYLE_GUIDE.md). Save it as `assets/portraits/<key>.png`; an expression is
+   `<key>_<expr>.png`.
+2. Add `<key>: Speaker Name, Other Name` to `assets/portraits/faces.txt`. The names must match the dialogue's
+   `Name:` headers exactly.
+3. Build. portraits.py packs bank `$F7` and fails on a wrong size, a transparent pixel or more than 15 colours;
+   scriptc then gives every page of that speaker the face byte and wraps it narrower.
+4. Check it in the game: `FACE_SHOTS_MAX=2 python3 tools/emu/face_shots.py play_ch2.py` saves a 2x shot of every
+   face that appears (build/face_shots/).
+
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
    Use `add` for metatiles, `add_picture` for multi-cell art, `add_terrain` for auto-tiling, and `add_anim`/`cycle` for animation.
