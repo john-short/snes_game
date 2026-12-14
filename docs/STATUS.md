@@ -515,6 +515,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   east face ends in a short 1:2 run that tapers into the plateau's straight side instead of a vertical seam
   (ring widened to x 60, islet and pool moved east). Open: the ring's far (east/west) vertical edges show no face
   (correct for a wall facing away, but read as thin); drifts are not on the Flats.
+- Art r9 follow-up: the Hollow east wall's two ends are painted per pixel (`ts_seabed.hollow_caps`, specs in
+  `HOLLOW_CAPS`, set by `ch2.hollow_caps`): at the gap the grass ends in a rounded tip and the face lowers to
+  nothing over ~3 cells; at the corner a fillet turns the lip into the strip's side while the face narrows to
+  nothing (no 1:2 rail, no 8-px notch). pond_b dropped (pools are pond_c variants: small/long/tall/big/wide) to pay
+  for the caps; damp patches are no longer spliced (the seams broke the crack network), only flipped. Seabed
+  1002/1024 tiles.
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
