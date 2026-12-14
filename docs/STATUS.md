@@ -565,6 +565,19 @@ What changed and why: docs/ECONOMY.md.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
 
+## Field cast r1 (milestones/field-cast-r1, Dec 14)
+- Every field person redrawn by `tools/art/fieldcast.py` to the style guide: about 2.4 heads (10-row head, legs
+  16-22), full ink outline, one light from the upper left via a lighting pass (shade on right rims and lower-right
+  undersides, hair light on the upper-left crown), hue-shifted palette steps (`fieldcast.palette`).
+- Heroes 0-3 use the battle party's ramps; named NPCs their portrait colours (Teo's red knit cap, Vash's skin and
+  grey beard, Sallow's blue-grey hood, Ama dark-skinned in a white veil (palette 32), Ilse's wimple, Corvane grey
+  under the bicorne, Ambry crimson = canon). Captain Durrow (33) and Wick Aldous (34) have their own sheets (were
+  `officer`). Ch8's orla/robed/hollow/liss keep palettes 28-31 in the new kit.
+- Pose frames (emotes.py) read `fieldcast.HEAD_ROWS`/`WAIST_ROW`; checked on all 12 pose sheets and in k_abbess.
+- Chain Ch1-7 passes on the field cast commit. Open: the right-facing frames are the left ones mirrored, so their
+  light comes from the upper right; child and stooped bodies are still small templates; no per-NPC faces beyond
+  hair, hats and beards.
+
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
   Volt Jelly, Gale Harpy, Prism Wisp/Reflection, Glass Golem, Mirror Knight, Bog Toad, Mire Leech, Peat Shambler)
