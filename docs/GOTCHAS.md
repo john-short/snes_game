@@ -165,6 +165,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   a ring of cases costs almost nothing, and straight north/south wall runs painted unmirrored (keep rects) repeat.
 - A painted floor's repeat multiplies every tile that mixes floor with anything else: a 48-px herringbone took the
   Reading Room from 600 to 1600 tiles; 32x16 px costs about 10% more than 16x16. Keep floor repeats dividing 16 down.
+- mapc gives an overlay prop the commonest ground of its four neighbours. On a painted room that is a different
+  painted cell, so the prop shows a square of the wrong floor. Archive furniture uses combo metatiles
+  `<cell>+<prop>` (ts_archive.FURNITURE) instead; lamps the scripts copytile stay plain overlays.
 - Light shafts have one span per line per window: two shafts on the same screen lines must use window 1 and
   window 2. A third on those lines overwrites one of them.
 - `LS_START` (build.py) drops the player on the cell even if it is solid; pick a floor cell for shots.

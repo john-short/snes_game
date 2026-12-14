@@ -234,6 +234,8 @@ def shell(m, room):
         for x, ch in enumerate(row):
             m.set(x, y, names.get(ch, f'{room}_{x}_{y}'))
     vary(m, len(room), TERRAZZO, ('marble',))
+    for (x, y, nm) in data.get(room + ':furniture', ()):   # tables, chairs, carts... on their own floor
+        m.set(x, y, nm)
 
 
 def props(m, items):
@@ -272,20 +274,13 @@ def reading_room():
     m = Map('archive_2', 'archive_read', 30, 26, 'void', music='SONG_ARCHIVE', encounters='archive', flags='encall',
             title='The Reading Room')
     shell(m, 'archive_2')
-    # reading tables east of the rug (art r6: no ring of desks round a centred rug), set at odd spacings
-    for (x, y, t) in ((17, 9, 'rtable_p'), (20, 10, 'rtable'), (23, 9, 'rtable'), (18, 13, 'rtable'),
-                      (21, 14, 'rtable_p'), (19, 17, 'rtable'), (22, 18, 'rtable'), (8, 14, 'rtable_p'),
-                      (11, 13, 'rtable')):
-        m.set(x, y, t)
-    for (x, y) in ((17, 10), (23, 10), (21, 15), (20, 17), (8, 15), (12, 14)):     # chairs, not all tucked in
-        m.set(x, y, 'chair')
+    # reading tables, chairs, the desk and the carts: ts_archive.FURNITURE (laid by shell with their shadows)
     # the four readers' lamps: north, east, south, west (unlit; the puzzle lights them)
     for (x, y) in ((14, 6), (25, 13), (14, 20), (4, 13)):
         m.set(x, y, 'rlamp_out')
     m.set(6, 21, 'rlamp_out')                          # never lit: the copytile source of an unlit lamp
     m.sign(14, 6, 'r_lamp_n'); m.sign(25, 13, 'r_lamp_e'); m.sign(14, 20, 'r_lamp_s'); m.sign(4, 13, 'r_lamp_w')
     m.set(15, 4, 'rlamp')                              # the desk lamp: the copytile source of a lit lamp
-    m.set(14, 4, 'desk')
     m.sign(14, 4, 'r_rules'); m.sign(14, 3, 'r_rules')
     # the way up: a stair behind an iron grille (north-east)
     m.set(22, 3, 'stairs_up')
@@ -294,7 +289,6 @@ def reading_room():
     m.warp(22, 3, 'archive_3', 22, 3, 'down')
     m.set(15, 23, 'stairs_dn')
     m.warp(15, 23, 'archive_1', 15, 4, 'down')
-    props(m, ((6, 4, 'bookpile_p'), (24, 5, 'cart'), (3, 18, 'globe'), (25, 18, 'bookpile_p'), (9, 21, 'cart')))
     m.npc(4, 20, 'lantern', 'down', 'still', 'a_shrine')               # 1
     m.chest(25, 20, 'strong_tonic', 2)
     m.chest(8, 4, 'archivist_rod')
@@ -320,10 +314,7 @@ def gallery():
         m.set(x, y - 1, f'cab{v}l2'); m.set(x, y, f'cab{v}l')
         m.set(x + 1, y - 1, f'cab{v}r2'); m.set(x + 1, y, f'cab{v}r')
         m.sign(x, y, s); m.sign(x + 1, y, s)
-    props(m, ((8, 12, 'rlamp'), (21, 12, 'rlamp'), (11, 24, 'papers'), (19, 4, 'ink'), (24, 24, 'gearpile'),
-              (7, 4, 'bookpile'), (27, 11, 'cart'), (11, 14, 'globe'), (18, 15, 'bookpile'),
-              (10, 9, 'rtable'), (19, 9, 'rtable_p'), (10, 10, 'chair'), (20, 10, 'chair'),
-              (4, 21, 'cart'), (25, 20, 'bookpile'), (13, 24, 'rlamp')))
+    props(m, ((8, 12, 'rlamp'), (21, 12, 'rlamp'), (13, 24, 'rlamp')))      # the rest: ts_archive.FURNITURE
     for y in (18, 19):
         m.warp(29, y, 'archive_lost', 1, y - 12, 'right')
     m.npc(25, 22, 'lantern', 'down', 'still', 'a_shrine')              # 1
@@ -341,8 +332,7 @@ def index_room():
     shell(m, 'archive_top')
     pic(m, 'ledger', 11, 4)
     m.sign(11, 5, 'x_ledger'); m.sign(12, 5, 'x_ledger')
-    props(m, ((6, 17, 'gearpile'), (18, 9, 'gearpile'), (8, 9, 'papers'), (15, 10, 'papers'),
-              (6, 3, 'cards2'), (6, 4, 'cards'), (17, 3, 'cards2'), (17, 4, 'cards'), (14, 15, 'ink')))
+    props(m, ((6, 3, 'cards2'), (6, 4, 'cards'), (17, 3, 'cards2'), (17, 4, 'cards')))
     m.set(11, 18, 'stairs_dn')
     m.warp(11, 18, 'archive_3', 16, 3, 'down')
     m.npc(4, 15, 'lantern', 'down', 'still', 'a_shrine')               # 1
@@ -450,11 +440,10 @@ def pulping_room():
             title='The Pulping Room')
     shell(m, 'archive_pulp')
     m.sign(10, 2, 'ap_engine'); m.sign(11, 2, 'ap_engine')
-    m.set(10, 6, 'desk'); m.sign(10, 6, 'ap_ledger'); m.sign(10, 5, 'ap_ledger')   # desks are COUNTERs: talk reaches past them
+    m.sign(10, 6, 'ap_ledger'); m.sign(10, 5, 'ap_ledger')   # desks are COUNTERs: talk reaches past them
     m.set(11, 6, 'rlamp')
     # the vat, the soaking trough and the drying line are painted in (ts_archive.py)
-    props(m, ((4, 4, 'bookpile'), (5, 4, 'bookpile'), (16, 4, 'cart'), (8, 4, 'gearpile'), (3, 6, 'bookpile'),
-              (12, 12, 'papers'), (6, 12, 'cart'), (15, 12, 'bookpile'), (17, 7, 'ink'), (13, 4, 'gearpile')))
+    # the desk (10,6) and the clutter: ts_archive.FURNITURE
     for y in (7, 8):
         m.warp(0, y, 'archive_1', 29, y + 4, 'left')
     m.npc(5, 6, 'lantern', 'down', 'still', 'a_shrine')                # 1: a lamp by the door
@@ -470,10 +459,9 @@ def lost_works():
     m = Map('archive_lost', 'archive_lost', 20, 14, 'void', music='SONG_ARCHIVE', encounters='archive_quiet', flags='dark',
             title='The Lost Works')
     shell(m, 'archive_lost')
-    m.set(10, 5, 'desk'); m.sign(10, 5, 'al_letter'); m.sign(10, 4, 'al_letter')
+    m.sign(10, 5, 'al_letter'); m.sign(10, 4, 'al_letter')
     m.set(11, 5, 'rlamp'); m.sign(11, 5, 'al_lamp')
-    m.set(9, 5, 'bookpile_p')
-    props(m, ((5, 4, 'cart'), (15, 4, 'globe'), (9, 10, 'papers'), (12, 5, 'chair')))
+    # the desk (10,5), books, cart, globe, chair: ts_archive.FURNITURE
     for y in (6, 7):
         m.warp(0, y, 'archive_3', 27, y + 12, 'left')
     m.chest(16, 9, 'keeper_blade')
