@@ -137,8 +137,10 @@ def play_lantern(p):
     p.snap('lantern floor 1 solved')
     warp_to(14, 10, 'lantern_2', 'up')
     # ---- floor 2 ----
+    heal_at(18, 28)
     use(12, 16)
     floor('lantern_2')
+    heal_at(18, 28)
     p.snap('lantern floor 2 solved')
     warp_to(14, 10, 'lantern_3', 'up')
     # ---- floor 3: Ambry ----
@@ -157,9 +159,9 @@ def play_lantern(p):
     heal_at(12, 27)
     warp_to(9, 10, 'lantern_top', 'up')
     # ---- the lantern room ----
-    go(9, 18)
+    go(9, 26)
     p.snap('prime lens')
-    go(9, 17)
+    go(9, 25)
     scene(lambda: flag('VEIL_LIT'), 700)
     need('PRIME_LENS_BEATEN', 'the Prime Lens fight')
     need('VEIL_LIT', 'the relighting')

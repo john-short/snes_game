@@ -44,7 +44,7 @@ H = TT.H
 DRESS = {
     'lantern': [
         # 1 ground: pale veined marble flags, joints, brass inlay pick-outs, glass glint
-        H('#14121a', '#4a4650', '#6c6870', '#86828a', '#a09ca0', '#bab6b6', '#d2cec8', '#9a96a0',
+        H('#14121a', '#4a4650', '#6c6870', '#86828a', '#a09ca0', '#968e86', '#aaa298', '#9a96a0',
           '#b4b0b4', '#cecac6', '#3a5a6a', '#8ac0cc', '#5a5662', '#6a7a56', '#ece8e0'),
         # 2 wall: white marble ashlar (granite slots), brass courses (brick slots), verdigris
         H('#100e14', '#3c3a44', '#5e5c66', '#82808a', '#a8a6ae', '#cac8cc', '#e6e4e2', '#4a3418',
@@ -83,7 +83,8 @@ def marble_tex(seed):
         x = (x0 + i) % 16
         y = (k + i // 2) % 16
         n.set(x, y, MARB[2] if i % 3 else MARB[1])
-    n.set(r.randrange(14), r.randrange(14), P(1, 15))
+    if seed % 4 == 0:
+        n.set(r.randrange(14), r.randrange(14), MARB[4])
     return n
 
 
@@ -167,6 +168,41 @@ def receiver_decal(lit=False):
                     c.set(x, y, GLASS[1] if x > 8 else SOOT[1] if x > 7 else GLASS[0] if y < 7 else SOOT[1])
     if lit:
         for (x, y) in ((2, 6), (13, 5), (3, 12), (12, 11), (8, 1)):
+            c.set(x, y, FLAME[1])
+    c.outline(X_OUT)
+    return c
+
+
+def lens_decal(lit=False):
+    """The Veil Lantern's great lens in its brass cage, 40x52, standing on the dais:
+    rings of glass (a Fresnel lens) behind six cage bars; dark, or burning white-gold."""
+    c = Canvas(40, 52)
+    cx, cy = 20, 22
+    c.ellipse(cx, 48, 17, 4, SOOT[0])                                     # shadow on the dais
+    c.ellipse(cx, 46, 15, 3.4, BRASS[1]); c.ellipse(cx, 45.4, 13, 2.4, BRASS[2])   # the cage's foot ring
+    for y in range(4, 42):                                                # the lens: an upright oval
+        for x in range(40):
+            u, v = (x - cx) / 13.0, (y - cy) / 18.0
+            e = u * u + v * v
+            if e > 1.0:
+                continue
+            ring = int((e ** 0.5) * 5)                                    # Fresnel rings
+            if lit:
+                col = FLAME[2] if ring <= 1 else FLAME[1] if ring % 2 == 0 else CREAM
+            else:
+                shade = (x - cx) * 0.6 + (y - cy) * 0.4
+                col = GLASS[0] if ring % 2 == 0 and shade < 0 else GLASS[1] if shade < 4 else SOOT[1]
+                if ring == 0 and y < cy:
+                    col = CREAM
+            c.set(x, y, col)
+    for bx in (5, 11, 17, 23, 29, 35):                                    # cage bars over the glass
+        top = 6 + abs(bx - cx) // 3
+        c.vline(bx, top, 46 - top, BRASS[1])
+        c.vline(bx, top, 3, BRASS[3])
+    c.ellipse(cx, 4, 10, 2.2, BRASS[2]); c.hline(cx - 9, 3, 18, BRASS[3])   # the cage's crown
+    c.hline(cx - 15, 24, 30, BRASS[1]); c.hline(cx - 15, 23, 30, BRASS[3])  # a band round its middle
+    if lit:
+        for (x, y) in ((1, 10), (38, 12), (2, 32), (37, 30), (20, 0), (8, 2), (32, 3)):
             c.set(x, y, FLAME[1])
     c.outline(X_OUT)
     return c
@@ -262,7 +298,7 @@ def rooms():
         wfeat=[(C(5), 'banner'), (C(9), 'window_moon'), (C(19), 'window_moon'), (C(24), 'banner')])
     # Floor 2, the Prism Hall: a prism splits the beam to two receivers
     R['lantern_2'] = room(30, 30, 203, 14, 14, dict(
-        src=(26, 26, 'l'), mirrors={'m1': (8, 26, 0), 'm2': (22, 18, 1), 'm3': (4, 18, 0)}, prisms=[(8, 18)],
+        src=(26, 26, 'l'), mirrors={'m1': (8, 26, 0), 'm2': (22, 18, 0), 'm3': (4, 18, 0)}, prisms=[(8, 18)],
         receivers={'r1': (22, 13), 'r2': (4, 13)}, block=[(4, 19)]),
         columns=[(4, 19), (12, 22), (18, 22), (26, 21)],
         cables=[[(C(2.6), C(29)), (C(2.6), C(22)), (C(1.8), C(13))], [(C(27.4), C(29)), (C(27.6), C(16))]],
@@ -271,7 +307,7 @@ def rooms():
         wfeat=[(C(6), 'window_moon'), (C(10), 'banner'), (C(19), 'banner'), (C(23), 'window_moon')])
     # Floor 3, the Catalogue Stair: two prisms, a column that eats a branch
     R['lantern_3'] = room(30, 28, 205, 16, 14, dict(
-        src=(3, 24, 'r'), mirrors={'m1': (9, 24, 1), 'm2': (20, 14, 1), 'm3': (4, 18, 0)},
+        src=(3, 24, 'r'), mirrors={'m1': (9, 24, 1), 'm2': (20, 14, 1), 'm3': (4, 18, 1)},
         prisms=[(9, 18), (20, 18)], receivers={'r1': (4, 13), 'r2': (25, 14)}, block=[(14, 14), (4, 19)]),
         columns=[(14, 14), (4, 19), (25, 22)],
         cables=[[(C(27.2), C(27)), (C(27.2), C(17)), (C(23), C(12.8))]],
@@ -280,7 +316,7 @@ def rooms():
         wfeat=[(C(7), 'window_moon'), (C(11), 'banner'), (C(21), 'banner'), (C(24), 'window_moon')])
     # Floor 4, the Four Lights: one beam from the oculus, three prisms, four receivers at once
     R['lantern_4'] = room(28, 30, 207, 9, 13, dict(
-        src=(14, 12, 'd'), mirrors={'ma': (6, 15, 1), 'mb': (11, 22, 0), 'mc': (22, 15, 0), 'md': (17, 22, 1)},
+        src=(14, 12, 'd'), mirrors={'ma': (6, 15, 1), 'mb': (11, 22, 1), 'mc': (22, 15, 1), 'md': (17, 22, 1)},
         prisms=[(14, 15), (6, 22), (22, 22)],
         receivers={'ra': (3, 22), 'rb': (11, 27), 'rc': (25, 22), 'rd': (17, 27)},
         block=[(6, 14), (22, 14), (11, 21), (17, 21)]),
@@ -290,13 +326,15 @@ def rooms():
         wfeat=[(C(4), 'window_moon'), (C(13), 'banner'), (C(17), 'window_moon'), (C(22), 'banner')])
     # The lantern room: the great lens in its cage, the Engine's cables coming up through the floor
     R['lantern_top'] = dict(
-        w=20, h=22, seed=209, kind='marble', wall='granite',
-        floor=[('ell', C(10), C(14.5), C(8.5), C(6)), ('rect', C(9), C(19), C(11), C(22))],
+        # h 30 with the room in rows 8-29: rows 0-7 are never on screen and hold the lit lens's cells
+        w=20, h=30, seed=209, kind='marble', wall='granite',
+        floor=[('ell', C(10), C(22.5), C(8.5), C(6)), ('rect', C(9), C(27), C(11), C(30))],
         features=[(C(3.5), 'window_moon'), (C(7.5), 'window_moon'), (C(12), 'window_moon'), (C(15.5), 'window_moon')],
-        decals=[(C(10) - 22, C(11.6) - 18, TT.dais_decal())],
-        block=[(C(9), C(11), C(11), C(12.6))],
-        cables=[[(C(3), C(17)), (C(7), C(14)), (C(9.4), C(13))], [(C(17), C(17)), (C(13), C(14)), (C(10.6), C(13))]],
-        glass=[(C(5), C(16)), (C(13), C(18))],
+        decals=[(C(10) - 22, C(19.6) - 18, TT.dais_decal())],
+        block=[(C(9), C(19), C(11), C(20.6))],
+        cables=[[(C(3), C(25)), (C(7), C(22)), (C(9.4), C(21))], [(C(17), C(25)), (C(13), C(22)), (C(10.6), C(21))]],
+        glass=[(C(5), C(24)), (C(13), C(26))],
+        lens=(C(10), C(20.4)),
     )
     for k, v in R.items():
         if 'wfeat' in v:
@@ -305,7 +343,7 @@ def rooms():
 
 
 # ---------------------------------------------------------------------------
-CUSTOM = {'puzzle', 'columns', 'cables', 'glass', 'gate'}
+CUSTOM = {'puzzle', 'columns', 'cables', 'glass', 'gate', 'lens'}
 _ORIG_PAINT = TF.paint_room
 
 
@@ -329,6 +367,10 @@ def paint_lantern(spec, sel=None):
     for (x0, y0) in spec.get('glass', ()):
         decals.append((x0 - 12, y0 - 6, glass_decal(x0 * 3 + y0)))
     solid = []
+    if spec.get('lens'):
+        lx, ly = spec['lens']
+        lc = lens_decal(bool(sel.get('lens')))
+        decals.append((lx - lc.w // 2, ly - lc.h + 6, lc))
     if pz:
         oculus_glow(spec, col, special, xs, ys, bay)
         sx, sy = pz['src'][:2]
@@ -364,7 +406,7 @@ def toggles(spec):
     """(name, base value) of every toggle on a floor."""
     pz = spec.get('puzzle')
     if not pz:
-        return []
+        return [('lens', 0)] if spec.get('lens') else []
     t = [(n, v[2]) for n, v in sorted(pz['mirrors'].items())]
     t += [(n, 0) for n in sorted(pz['receivers'])]
     t.append(('gate', 0))

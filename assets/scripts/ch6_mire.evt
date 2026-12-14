@@ -354,7 +354,7 @@ script m6_sallow_top
 script m6_top
   if MIRE_LIT -> done
   text "Mother Sallow: My mother told me the sea has teeth, and you keep it quiet by feeding it. I never once asked what was eating."
-  text "Mother Sallow: I've come up here every day this month to put this lamp out, keeper's girl. And every day I stood here and couldn't."
+  text "Mother Sallow: Every day since the storm I've meant to come up here and put this lamp out, keeper's girl. And the one night I did, I stood here and couldn't."
   sfx rumble
   shake 24
   text "The grate heaves. Water comes up through the bars, black and warm, and after the water a back like a hill of wet peat, and two eyes as wide as cartwheels."

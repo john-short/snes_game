@@ -335,6 +335,7 @@ map:
   00主丼丽举丿乀乁乂乃乄久乆乇Å么义乊之乌乍乎乏乐乑乒乓00
 npcs:
   12 16 proctor down still l6_proctor2 if L6_PROCTOR_UP
+  18 28 lantern down still l6_shrine
 warps:
   14 29 lantern_1 14 11 down
   15 29 lantern_1 15 11 down
