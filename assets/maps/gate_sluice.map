@@ -116,7 +116,7 @@
 # reach: open 28 18
 # reach: open 29 17
 tileset: gate_hi
-music: SONG_MYSTERY
+music: SONG_GATE
 encounters: gate
 name: The Seabed Gate
 flags: encall

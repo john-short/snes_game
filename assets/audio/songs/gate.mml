@@ -1,0 +1,83 @@
+#title The Seabed Gate
+; The Seabed Gate (Chapter 7): the stair, the causeway and the sluice at the
+; bottom of the drained sea, lit by sea-green light through the water above.
+; F-sharp minor, 3/4, 76 bpm. The oboe sings over a harp that rolls like slow
+; water; the music box drips a chord tone every other bar. B is the Gate
+; itself: the horn takes a broad Clockwright phrase over cello and timpani.
+; Intro 2 bars; A 16 (F#m D E A | F#m Bm C# C# | F#m A D E | Bm F#m C# F#m),
+; B 8 (D E C#m F#m | D E C# C#). A sea rumble under it all (noise). ~80 s.
+#tempo 76
+#gain -1.2            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#echo 4 56 36 32 2
+#sfxvoices 8 7
+#dyn 144 0:0.8 8:0.95,144 16:1.1,144 22:0.85,144
+#def HFM o4 f+ o5 c+ f+ a f+ c+
+#def HD o4 d a o5 d f+ d o4 a
+#def HE o4 e b o5 e g+ e o4 b
+#def HA o4 a o5 e a o6 c+ o5 a e
+#def HBM o4 b o5 f+ b o6 d o5 b f+
+#def HCS o4 c+ g+ o5 c+ e+ c+ o4 g+
+#def HCM o4 c+ g+ o5 c+ e c+ o4 g+
+#ch 1
+; the oboe: A twice, then rests under the horn
+@reed v84 p9 l4 E1 V24,6,40
+r2. r2.
+L
+o4 f+4 a4 o5 c+4 | d2 c+4 | o4 b4 a4 g+4 | a2. |
+o4 f+4 a4 o5 c+4 | d4 f+4 e4 | e+4 d4 c+4 | c+2. |
+o5 c+4. o4 b8 a4 | a4 b4 o5 c+4 | d2 f+4 | e2. |
+o5 d4 c+4 o4 b4 | a4 b4 o5 c+4 | c+4 o4 b4 g+4 | f+2. |
+[r2.]8
+#ch 2
+@harp v62 p14 l8 E1
+{HFM} {HFM}
+L
+{HFM} {HD} {HE} {HA} {HFM} {HBM} {HCS} {HCS}
+{HFM} {HA} {HD} {HE} {HBM} {HFM} {HCS} {HFM}
+v54 {HD} {HE} {HCM} {HFM} {HD} {HE} {HCS} {HCS} v62
+#ch 3
+@pad q8 v30 p4 l2. E1
+o4 c+ ^
+L
+o4 c+ f+ e ^ c+ d e+ ^
+o4 c+ e f+ e d c+ e+ c+
+o3 a b o4 c+ ^ o3 a b o4 c+ ^
+#ch 4
+@cello q8 v58 p7 l2. E1
+o2 f+ ^
+L
+o2 f+ d e a f+ b c+ ^
+o2 f+ a d e b f+ c+ f+
+v66 o2 d e c+ f+ d e c+ ^ v58
+#ch 5
+; the Gate: a broad horn phrase in B
+; a solo violin an octave over the oboe's second A (the bright layer), then the horn in B
+@fiddle v40 p11 l4 E1 V24,7,40
+r2. r2.
+L
+[r2.]8
+o6 c+4. o5 b8 a4 | a4 b4 o6 c+4 | d2 f+4 | e2. |
+o6 d4 c+4 o5 b4 | a4 b4 o6 c+4 | c+4 o5 b4 g+4 | f+2 r4 |
+@horn q8 v86 V24,7,48
+o4 f+2. | g+2. | e2 g+4 | a2. |
+o4 f+2 a4 | b2 g+4 | e+2. | e+2 g+4 |
+#ch 6
+@timpani v54 p8 l4
+r2. r2.
+L
+[r2.]16
+o3 d4 r2 e4 r2 c+4 r2 f+4 r2 d4 r2 e4 r2 c+4 r2 [c+32]8 r2
+#ch 7
+; water dripping from the roof: one chord tone every other bar
+@musicbox v46 p17 l4 E1
+r2. r2.
+L
+o6 r4 c+8 r8 r4 | r2. | r4 o5 b8 r8 r4 | r2. | r4 o6 f+8 r8 r4 | r2. | r4 o5 g+8 r8 r4 | r2. |
+o6 r4 c+8 r8 r4 | r2. | r4 o5 a8 r8 r4 | r2. | r4 o5 b8 r8 r4 | r2. | r4 o5 g+8 r8 r4 | r2. |
+o5 r4 a8 r8 r4 | r2. | r4 o5 g+8 r8 r4 | r2. | r4 o5 f+8 r8 r4 | r2. | r4 o5 e+8 r8 r4 | r2. |
+#ch 8
+; the sea's weight overhead: a low noise swell (ambience bed)
+@square q8 v3 n26 l4 E1
+r2. r2.
+L
+[w5,144 c2. w2,144 ^2.]12

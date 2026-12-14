@@ -11,7 +11,7 @@
 #def AA < e16 a16 > c16 e16 a4 e4
 #def AG < d16 g16 b-16 > d16 g4 d4
 #ch 1
-@flute v96 p8 o5 l4 E1 V47,7,32
+@flute v96 p8 o5 l4 E1 V22,6,32
 r2. r2.
 L
 c f a | g2 e | f a > d < | c2. |
