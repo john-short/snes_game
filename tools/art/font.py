@@ -149,9 +149,16 @@ UI.update({
     # the haul bar (script op `haul`): a lit cell and an empty slot
     'bar_full': ['33333333', '22222222', '21111112', '21111112', '21212112', '21212122', '22222222', '33333333'],
     'bar_empty': ['33333333', '22222222', '23333332', '23232332', '23333332', '23232332', '22222222', '33333333'],
+    # battle status icons (bt_draw BtDrawStatus col 30; UI review r1 P3: were letters P/Z/S/X)
+    'ic_poison': ['33313333', '33313333', '33111333', '31121133', '31211133', '31111133', '33111333', '33333333'],
+    'ic_sleep': ['33331113', '33333133', '33331113', '11111333', '33313333', '33133333', '31333333', '11111333'],
+    'ic_swallow': ['33333333', '11111113', '13131313', '33333333', '33333333', '31313133', '11111113', '33333333'],
+    'ic_ko': ['33111333', '31111133', '11111113', '13113113', '11111113', '31131133', '31313133', '33333333'],
 })
 UI_ORDER = ['win_tl', 'win_t', 'win_tr', 'win_l', 'win_c', 'win_r', 'win_bl', 'win_b', 'win_br',
-            'cursor', 'arrow_down', 'blank_fill', 'arrow_right', 'arrow_down2', 'bar_full', 'bar_empty']
+            'cursor', 'arrow_down', 'blank_fill', 'arrow_right', 'arrow_down2', 'bar_full', 'bar_empty',
+            'ic_poison', 'ic_sleep', 'ic_swallow', 'ic_ko']
+assert len(UI_ORDER) <= 31, 'UI tiles run into the clear-font copy at $80 ($7F stays empty)'
 
 
 def glyph_pixels(rows, fill=0):
