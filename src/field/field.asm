@@ -34,6 +34,7 @@ FieldEnterMap:
  php
  AI16
  stz world_on            ; any field map: not on the world map (also after Try Again or a load)
+ jsl StageReset          ; no beam, bubble, pan or tint carries over (stage.asm)
  pha
  lda t0
  sta warp_x
@@ -303,7 +304,12 @@ FlagAddr:
 CameraFollow:
  php
  AI16
+ phy
  lda actor_x
+ ldy cam_lock            ; a scripted pan (stage op pan) holds the camera on cam_cx/cam_cy
+ beq +
+ lda cam_cx
++
  sec
  sbc #120
  bpl +
@@ -315,6 +321,10 @@ CameraFollow:
 +
  sta cam_x
  lda actor_y
+ ldy cam_lock
+ beq +
+ lda cam_cy
++
  sec
  sbc #104
  bpl +
@@ -332,6 +342,7 @@ CameraFollow:
  dec a
  sta bg1_vofs
  sta bg2_vofs
+ ply
  plp
  rtl
 
@@ -343,6 +354,7 @@ FieldFrame:
  jsl CameraFollow
  jsl StreamMap
  jsl OamClear
+ jsl StageDraw           ; emote bubbles (stage.asm)
  jsl DrawActors
  jsl StormTick           ; rain sprites and lightning (storm.asm)
  jsl RiseTick            ; a rising flood (water.asm, script op rise)
@@ -362,6 +374,12 @@ FieldFrame:
 FieldMain:
  AI16
 @loop:
+ lda dbg_script          ; test hook (tools/emu/stage_test.py pokes a script number + 1)
+ beq +
+ stz dbg_script
+ dec a
+ jsl RunScript
++
  jsl PlayerControl
  jsl FieldFrame
  jsl BeamCheck           ; the yard searchlight (beam.asm)
@@ -397,6 +415,8 @@ PlayerControl:
  bra @idle2
 @idle:
 @idle2:
+ jsr PlayerSlide         ; on ice: carried on, no input
+ bcs @done
  lda pad_pressed
  and #PAD_A
  beq @nointeract
@@ -452,6 +472,37 @@ PlayerControl:
 @bump:
  plp
  rtl
+
+; Sliding ice: if the player stands on an MT_ICE cell and the next cell in
+; the facing direction is free, start another step that way (fast, input
+; ignored). Carry set = a slide step started. Runs from PlayerControl's idle
+; path, so it also resumes a slide after a fight or a trigger script.
+PlayerSlide:
+ .ai16
+ lda actor_tx
+ sta t0
+ lda actor_ty
+ sta t1
+ jsl MapGet
+ tax
+ lda mt_attr,x
+ and #MT_ICE
+ beq @no
+ ldx #0
+ lda actor_dir
+ jsl ActorTryMove
+ bcs @no
+ lda #4
+ sta actor_speed
+ jsl FollowStep
+ ldx #0
+ jsl ActorStep
+ sec
+ rts
+@no:
+ ldx #0
+ clc
+ rts
 
 ; Player finished a step: warps, triggers, encounters.
 PlayerArrived:

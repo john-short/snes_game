@@ -111,6 +111,79 @@ haul_gain = slide_c0     ; added a frame while A is held
 haul_kick = slide_cw     ; taken back each time the engine jerks the lever (every 32 held frames)
 .assert script_ram_end <= $1000, "script RAM overflows into save RAM"
 
+; cutscene staging (field/stage.asm, script op `stage`); NMI and WaitFrame read vista_on / st_lb_on
+.virtual $0F00
+vista_on:      .res 2      ; nonzero: the stage vista (Mode 7 sea): NMI writes the m7_* matrix and centre
+st_lb_on:      .res 2      ; nonzero: the lighthouse beam wedge (WaitFrame -> StageBuild, HDMA ch1)
+st_lb_mode:    .res 2      ; 0: origin in map px (the field), 1: in screen px (the vista)
+st_lb_ox:      .res 2
+st_lb_oy:      .res 2
+st_lb_ph:      .res 2      ; turn, 8.8 (high byte = centre angle, 256ths)
+st_lb_spd:     .res 2
+st_lb_buf:     .res 2
+st_e1:         .res 2      ; StageBuild scratch (inside WaitFrame: no t0-t7)
+st_e2:         .res 2
+st_c1:         .res 2
+st_c2:         .res 2
+st_x1:         .res 2
+st_x2:         .res 2
+st_sx:         .res 2
+st_sy:         .res 2
+st_y:          .res 2
+st_cr:         .res 2
+st_dir:        .res 2
+st_h:          .res 2
+st_l:          .res 2
+st_r:          .res 2
+st_t0:         .res 2      ; op scratch (kept across ScriptFrame, unlike t0-t7)
+st_t1:         .res 2
+st_t2:         .res 2
+st_t3:         .res 2
+st_t4:         .res 2
+st_t5:         .res 2
+st_t6:         .res 2
+st_white:      .res 2      ; nonzero: the screen is held white (fadewhite)
+st_tint:       .res 2      ; 0 none, 1 sepia, 2 night blue
+st_vista:      .res 2      ; set while the vista loads: WorldTideApply leaves the terrain bytes alone
+bub_act:        .res 4      ; two emote bubbles: actor * 2, kind, frames left, age
+bub_kind:       .res 4
+bub_t:          .res 4
+bub_age:        .res 4
+cam_lock:      .res 2      ; nonzero: CameraFollow centres on cam_cx/cam_cy, not the player
+cam_cx:        .res 2
+cam_cy:        .res 2
+vs_id:         .res 2      ; the vista: table offset, kind, frame, end frame, ease, scale, turn
+vs_kind:       .res 2
+vs_t:          .res 2
+vs_tend:       .res 2
+vs_f:          .res 2
+vs_s:          .res 2
+vs_r:          .res 2
+vs_lit:        .res 2
+vs_tptr:       .res 2
+vs_tn:         .res 2
+vs_tmp:        .res 2
+vs_tmp2:       .res 2
+vs_sv_on:      .res 2
+vs_sv_ox:      .res 2
+vs_sv_oy:      .res 2
+vs_sv_spd:     .res 2
+text_top:      .res 2      ; nonzero: the dialogue box at the top of the screen (stage op boxtop; reset when a script ends)
+vs_px:         .res 2      ; the vista tower's screen spot (offset from the centre)
+vs_py:         .res 2
+st_sky:        .res 2      ; stage op sky: stars lit (0 = off)
+st_sky_m:      .res 2      ; 0 steady, 1 last star flickers and goes, 2 flickers and stays
+st_sky_t:      .res 2
+st_sky_tm:     .res 2      ; saved tm / hdmaen / beam while the sky shows
+st_sky_hd:     .res 2
+st_sky_lb:     .res 2
+dbg_script:    .res 2      ; test hook: FieldMain runs script n - 1 (tools/emu/stage_test.py); never set by the game
+stage_ram_end:
+.endv
+.assert script_ram_end <= $0F00, "script RAM overflows into stage RAM"
+.assert stage_ram_end <= $1000, "stage RAM overflows into save RAM"
+
+
 
 ; ---- persistent game data (saved to SRAM) ----
 .virtual $1000
@@ -148,3 +221,4 @@ MT_WATER   = $02
 MT_COUNTER = $04                  ; can talk across
 MT_ENCOUNT = $08                  ; random encounters
 MT_DOOR    = $10
+MT_ICE     = $20                  ; sliding ice: the player is carried on until blocked (field.asm PlayerSlide)

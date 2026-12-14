@@ -18,6 +18,9 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 3. Flags are created on first use. The build warns about a flag that's tested but never set. List a chapter's flags in the header comment of its .evt.
 4. Write for the box: about 3 short lines. Use `Name: ` to give a box a speaker header, and break pages with `\p`. The build rejects stranded fragments.
 5. Puzzle state that changes tiles (`copytile`) must be re-applied by the map's init script when the player comes back.
+6. Stage it: whoever speaks should be on screen. `party osk 10 9 20 up` + `move 10 up3` walks a member in; `emote`,
+   `pose`, `pan`, `fadewhite`/`whitein` and `boxtop on` (when the speakers stand low on the screen) do the rest
+   (TOOLCHAIN.md). Hide spawned party actors before the scene ends. Look at it with tools/emu/stage_test.py.
 
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
@@ -73,6 +76,12 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
+   The Rime Light has its own layer too, tools/art/ts_tower_rime.py (`rime` dressing; json build/gfx/rime_rooms.json;
+   maps in tools/maps/ch6.py `rime()`/`shelf()`). A room may list `ice` cells: `lay_ice` lays the 64-px `ice_sheet`
+   over their plain-floor pixels; cells that come out as pure sheet share 16 metatiles (layout letters `A`-`P`,
+   `<room>_ice_<letter>`), edge cells stay `<room>_x_y`; every ice cell gets attribute `ICE` (sliding, unless the room
+   sets `slick=False`). `glass` cells (the mirror floor) are painted by `glass_cell` in the cloth palette: the runner
+   reflected under the ice.
    Tower identities (towers r1, Dec 14): wall kinds are dispatched through `ts_tower.WALLS` (`_wall_strip_z`); a
    tower file adds its own kind there and installs the dispatcher in its build function (and preview):
    `columns` (basalt columns: Skerry isle and tower rooms), `glass` (ts_tower_lantern: night panes in brass

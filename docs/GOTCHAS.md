@@ -426,6 +426,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Combo metatiles for props on a big ground block.** A prop drawn over a 16 px ground tile breaks a 64 px
   block's cracks; ts_village adds `bay<xy>+<prop>` (the prop's upper layer over the exact block cell), no tiles.
 
+- **Sliding ice and the bot's nav.** The nav grid (tools/emu/nav.py) knows nothing of `MT_ICE`: `p.go()` across ice
+  ends somewhere else. Drive ice rooms with explicit taps and wait for the player to stand still (play_ch6_rime.py
+  `slide`/`settle`); a random fight mid-slide is fine, the slide resumes after it. Keep shrines and NPCs off the ice
+  (an NPC on the ice is a pillar the route did not plan for) and re-run the dead-end check when a pillar moves.
+- **Same-name cells in a painted room are separate metatiles.** `room_cells` names every painted cell by position, so
+  a floor sheet laid over 200 cells costs 200 metatiles (512 per map). Shared cells need their own names in the
+  layout rows (ts_tower_rime `lay_ice` letters `A`-`P`).
 - **Combos on a rug punch holes in it.** mapkit.floor_field turns props on boards into `fw..+<prop>` combos;
   a combo is a plain cell to mapc, so a table on a rug became a board patch and the rug auto-tiled round it
   (a U). Props with a terrain neighbour stay overlays: mapc's overlay ground vote puts the rug under them.
@@ -468,9 +475,31 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
 - `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
 
+
+## Cutscene staging (stage.asm, Dec 14)
+- **OBJ palettes 0-3 take no colour math.** Field sprite slots map to OBJ palettes 4-7, so they tint with the scene;
+  anything drawn with palettes 0-3 (bubbles use the actor's) stays at full colour under a fade or night.
+- **The beam, ring and sky borrow HDMA ch1/ch2 through `water_ptr`/`water_cptr`.** Never stage them on a flooded or
+  fog map while the flood/fog runs. They turn ch3 (lantern circle) off: don't put a lightbeam in an init of a map
+  that needs its lantern light or its mirror beams (the Veil Lantern's lit init has none for this reason).
+- **FadeIn ramps from 0 when `inidisp` isn't $0F.** After a vista or a white-out, fade to black and `FadeIn`; going
+  straight from white to the field flashes black for a frame.
+- **Vista rows: lerped pairs must be adjacent.** `VistaCamera`'s `@lerp` reads (field, field+2); a reordered row
+  lerps the wrong values (the tower drifts off screen).
+- **A shell script with `set -e` stops at a false `[ ... ] && ...`.** A quick-rebuild script used it for an optional
+  step and silently stopped before the assembler, so tests ran on an old ROM. Use `if ...; then ...; fi`.
+- **A party change doesn't change the map's fights.** rime_2 rolls full `frost` packs even after the seal leaves
+  Mira alone; use `calm` (or a solo encounter group) whenever a scene ends with a smaller party on a fight map.
+- **Party actors under the box.** A spawned actor standing in the bottom 64 px of the screen is behind the dialogue
+  box: stand them higher, `pan` up, or use `boxtop on`.
+
+## Song loudness (Dec 14)
 - Song loudness is set per song with `#gain` (dB) against the bands in tools/audio/loudness.py, measured over 90 s
   (`song_report.py --loud`). A 60 s render reads 1-1.5 LU quieter for songs that build (corvane, shoals), so always
   measure at 90 s. A `#gain` that pushes any v or w over 127 is a compile error, not a clamp: lower the loudest v.
   Fights sit about 12 dB peak-over-LUFS, which is why the boss band stops at -14 LUFS (peaks reach -1.3 dBFS).
 - Legato strings at o5-o6 click at note changes even quietly (corvane's soft double at v40, q8 or not); put a high
   doubling line on the choir or the fiddle instead.
+- **Random cave dressing can block a bot's shrine approach.** `cave_dress` put a boulder at gull_3 (21, 4), the cell
+  play_ch1 stood on to face the top shrine; the talk did nothing and the bot died in the Depths. Bots now
+  approach from (22, 5); check a shrine's approach cell after any map dressing change.
