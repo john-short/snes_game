@@ -514,17 +514,24 @@ that reviewers should look at. It is a work in progress, not a final report.
 - P1-6 Options (field menu and title): Message speed (Instant / Fast = old speed / Normal / Slow), Battle speed
   (message pauses x0.5 / x1 / x1.5), Sound Stereo / Mono (new driver command `$07`), Window colour (Blue, Teal,
   Plum, Slate, Umber; live). Saved in SRAM `$70:1800`, apart from the files. Checked in bsnes (persists over reset).
-- P2-7 (part): VWF now on the title, the field Yes/No box and the battle names. Field menus, shops, the inn box and
-  the save screen still use the fixed 8x8 font.
+- P2-7 (part): VWF now on the title, the field Yes/No box and the battle names (round 2: everywhere, below).
 - P2-8 (part): main menu, status and equip have a blank row between groups; equip compare is "129 > 115" with
   spaces. Battle status and the battle Arts/Item lists still use 8 px rows (no tile rows to spare).
 - P2-9: the window gradient's top is darker (white text 7:1, was 3.9:1), so the battle Arts/Item windows read.
 - P2-10: main menu fits 4 members (6 rows each, LP off the frame), Options command, map name in its own strip.
 - P2-12: key items are listed after everything else in Items.
-- Open from the review: one portrait source (P2-11, the portraits thread puts 48x48 faces in the cells left for
-  them: main menu cols 1-6 rows slot*6+1..+6, status x 8-55 y 16-63), the rest of P2-7/P2-8, item target picker
-  still covers names (P2-13), battle descriptions (P2-16), overscan margins on the shop/desc windows at row 0
-  (P2-17), P3-18 to P3-21.
+- Round 2: P2-7 done: field menus, shops, the file screen, Options and the inn box draw their text in the VWF
+  from a tile pool (`MvPrintStr`; numbers stay fixed-width). P2-13: the Items/Arts target picker is narrower
+  (cols 14-31), item and Art names stay visible. P2-16: the battle Arts/Item lists show the description of the
+  entry under the cursor in a strip under the list. P3-20: the battle status shows icons for poison, sleep,
+  swallowed and KO. The inn's "HP and LP fully restored" box is VWF (P3-19).
+- Open: 16 px rows in the battle status box (no BG3 tiles or screen rows to spare: the status box is 6 interior
+  rows for a header + 4 members; needs a BG3 VRAM relayout in battle or dropping the header); overscan (P2-17):
+  windows still start at row 0, but no text sits on row 0 or row 27, only window frames, so all text is inside
+  the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18) is left as
+  stacked frames.
+- Round 2 tests: chain Ch1 to Rime exit 0 on the branch merged with dev 0fb9653 (levels 6/11/16/23/28/36/38/40);
+  pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
 
