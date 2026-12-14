@@ -57,7 +57,8 @@ NOTE_OFS = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
 
 def midi_of(tok):
     o, n = tok.split()
-    return (int(o[1:]) + 1) * 12 + NOTE_OFS[n]
+    acc = n.count('+') - n.count('-')
+    return (int(o[1:]) + 1) * 12 + NOTE_OFS[n.rstrip('+-')] + acc
 
 
 def acf_pitch(seg, lo=25, hi=3000):

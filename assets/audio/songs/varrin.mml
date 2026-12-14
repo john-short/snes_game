@@ -23,7 +23,7 @@ e-4. c4. e-4 | b-4. g8 e-2 | f4. d4. f4 | g4. e-8 c2 |
 a-4. > c4. e-4 < | > d4. c8 < b-2 | a-4. g4. f4 | e2 g2 |
 #ch 2
 ; Osk's tin whistle over the second A
-@whistle v50 p13 o5 l8 E1 V24,7,40
+@whistle v50 p13 o5 l8 E1 V22,6,40
 r1 r1
 L
 r1 r1 r1 r1 r1 r1 r1 r1

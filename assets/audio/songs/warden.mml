@@ -1,0 +1,72 @@
+#title The Warden
+; The Warden at the Clock's heart, phases 1 and 2 (CH8_ENDING.md 7.2): Orla,
+; the first keeper, who held on. The Deep Clock's tick at double speed under the
+; Keeper's Song turned upside down: every rise of Hob's tune falls here (the
+; head c f a becomes e b g), on the trumpet over driving string eighths and the
+; escapement's woodblock. B is the clock face turning (Mode 7): the bass falls
+; by semitones under the choir and a lone violin, no drums but timpani rolls.
+; E minor, 3/4, 160 bpm. A 16 (Em Am G Em | Em D G Am | D G D D | Em B Em Em),
+; B 8 (bass E D# D C# C B C B). Intro 2 bars of the tick. ~30 s.
+#tempo 160
+#gain 3.6            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#echo 3 44 30 26 2
+#slot battle
+#sfxvoices 8 7
+#dyn 144 0:0.85 8:1.0,144 16:0.7,144
+#def O c g > c < g c g
+#def OA k4{O} k-3{O} k-5{O} k4{O} k4{O} k2{O} k-5{O} k-3{O} k2{O} k-5{O} k2{O} k2{O} k4{O} k-1{O} k4{O} k4{O}
+#def OB k4{O} k3{O} k2{O} k1{O} k0{O} k-1{O} k0{O} k-1{O}
+#def Q c4 r8 c8 c4
+#def QA k4{Q} k-3{Q} k-5{Q} k4{Q} k4{Q} k2{Q} k-5{Q} k-3{Q} k2{Q} k-5{Q} k2{Q} k2{Q} k4{Q} k-1{Q} k4{Q} k4{Q}
+#def QB k4{Q} k3{Q} k2{Q} k1{Q} k0{Q} k-1{Q} k0{Q} k-1{Q}
+#ch 1
+; the Keeper's Song inverted, on the trumpet (q8: short gates click on it)
+@brass q8 v84 p9 l4 E1 V20,7,40
+r2. r2.
+L
+o5 e4 o4 b4 g4 | a2 o5 c4 | o4 b4 g4 d4 | e2. |
+o5 e4 o4 b4 g4 | f+4 g4 a4 | b4 o5 d4 o4 a4 | o5 c2. |
+o5 d4 o4 a4 f+4 | g2 b4 | a4 f+4 c4 | d2. |
+o5 e4 o4 b4 g4 | f+4 e4 d+4 | e4 g4 b4 | e2. |
+@fiddle v56 V24,7,40
+o5 b2. a2. ^2. g2. ^2. f+2. g2. f+2. @brass v84 V20,7,40
+#ch 2
+@horn q8 v50 p13 l2. E1
+r r
+L
+o3 b o4 c d o3 b b o4 a d c a b a f+ g f+ g g
+[r]8
+#ch 3
+@strings v48 p4 o3 l8 q5 E1
+k4{O} k4{O}
+L
+{OA} w34,96 {OB} w48,96 k0
+#ch 4
+@bass v84 p10 o2 l8 q6
+k4{Q} k4{Q}
+L
+{QA} {QB} k0
+#ch 5
+@timpani v70 p8 l4
+o3 e r r e r r
+L
+o3 e r r a r r g r r e r r e r r d r r g r r a r r d r r g r r d r r d d d e r r o2 b r r o3 e r r e e e
+v56 [e32]8 r2 [d+32]8 r2 [d32]8 r2 [c+32]8 r2 [c32]8 r2 [o2 b32]8 r2 [o3 c32]8 r2 [o2 b32]8 o3 r2 v70
+#ch 6
+; the escapement: tick-tock on 2 and 3
+@woodblock v42 p12 o4 l4
+r c c r c c
+L
+[r c c]24
+#ch 7
+@snare v62 p11 o5 l8
+r2. r2.
+L
+[r4 c c r4]15 c16 c16 c16 c16 c c c c [r2.]8
+#ch 8
+; the clock face turns: choir in B, a lone violin over it
+@choir q8 v0 p16 l2. E1
+r r
+L
+[r]16
+v52 o4 g f+ f+ e e d+ e d+ v0

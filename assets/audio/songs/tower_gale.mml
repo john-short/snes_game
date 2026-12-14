@@ -9,6 +9,7 @@
 ; fife, strings swelling), A' 8 (fife with the brass an octave under).
 ; A wind bed (tools/audio/ambience.py) for the gale. ~66 s loop.
 #tempo 116
+#gain -1.9            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 40 30 26 1
 #sfxvoices 8 6
 #def TA c4 f4 a-2 | g4. f8 e4 c4 | d-4 f4 b-2 | a-4. g8 f2 | f4 a-4 > c4 < b-8 a-8 | g4 > d-4 c2 < | b-8 a-8 g8 f8 e4 g4 | f1 |
@@ -19,7 +20,7 @@
 #def BA k-5{BS} k2{BS} k0{BS} k-5{BS} k-5{BS} k2{BS} k2{BS} k-5{BS}
 #ch 1
 ; the fife
-@whistle v66 p8 o5 l4 E1 V20,7,40 k2
+@whistle v66 p8 o5 l4 E1 V20,6,40 k2
 o6 c4. o5 g8 e-4. f8 | g4 f4 e-4 d-4 | c4. < b-8 > c4 d-4 | e-2 f2 |
 L
 {TA}
@@ -28,7 +29,7 @@ v70 {TK}
 v66 {TA}
 #ch 7
 ; a flute doubles the fife
-@flute v40 p12 o5 l4 E1 V30,7,40 k2
+@flute v40 p12 o5 l4 E1 V22,6,40 k2
 o6 c4. o5 g8 e-4. f8 | g4 f4 e-4 d-4 | c4. < b-8 > c4 d-4 | e-2 f2 |
 L
 {TA}

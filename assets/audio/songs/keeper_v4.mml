@@ -1,0 +1,66 @@
+#title The Keeper's Song, verse 4
+; The Warden, phase 3 (CH8_ENDING.md 7.2): Mira sings the four verses and each
+; Sing switches to the next of keeper_v1..v4, all in B-flat, 3/4, 72 bpm, the
+; title's melody (title.mml first pass) at k5 as keeper.mml has it. Each adds a
+; layer. This is verse 4: the whole band, horn on the tune, harp, cello, timpani and a violin above. 16 bars, looping, ~40 s.
+#tempo 72
+#echo 4 50 34 30 1
+#slot battle
+#sfxvoices 8 7
+#def AF < f16 a16 > c16 f16 a4 f4
+#def AC < e16 g16 > c16 e16 g4 e4
+#def AD < d16 f16 a16 > d16 f4 d4
+#def AB < < b-16 > d16 f16 b-16 > d4 < b-4 >
+#def AA < e16 a16 > c16 e16 a4 e4
+#def AG < d16 g16 b-16 > d16 g4 d4
+
+#ch 1
+@musicbox v84 p10 o5 l4 E1 k5
+r2.
+L
+c f a | g2 e | f a > d < | c2. |
+c f a | b- a g | f d g | e2. |
+d f a | > c2 < a | b- a g | a2 f |
+g b- > d < | c < b- g | a2 g | f2. |
+#ch 2
+@pad q8 v20 p4 o4 l2. E1 k5
+r
+L
+a g f d a g d e f e d c d e c ^
+#ch 3
+@strings q8 v46 p14 o4 l2. E1 k5
+r
+L
+f e d f f e f g a a f a b- g a ^
+#ch 4
+@cello q8 v60 p6 o2 l2. E1 k5
+r
+L
+f c d o1 b- o2 f c o1 b- o2 c d o1 a b- o2 f o1 g o2 c f ^
+#ch 5
+@choir q8 v40 p16 o4 l2. E1 k5
+r
+L
+c c a b- c c d c a c d c b- g c ^
+#ch 6
+@horn q8 v80 p9 o4 l4 E1 V20,7,40 k5
+r2.
+L
+c f a | g2 e | f a > d < | c2. |
+c f a | b- a g | f d g | e2. |
+d f a | > c2 < a | b- a g | a2 f |
+g b- > d < | c < b- g | a2 g | f2. |
+#ch 7
+@harp v54 p15 o4 l8 E1 k5
+{AF}
+L
+{AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
+{AD} {AA} {AB} {AF} {AG} {AC} {AF} {AF}
+#ch 8
+@fiddle v40 p13 o5 l4 E1 V24,7,40 k5
+r2.
+L
+c f a | g2 e | f a > d < | c2. |
+c f a | b- a g | f d g | e2. |
+d f a | > c2 < a | b- a g | a2 f |
+g b- > d < | c < b- g | a2 g | f2. |

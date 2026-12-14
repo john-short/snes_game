@@ -210,8 +210,31 @@ def play_tower(p):
     shrine(23, 17)
     warp_to(17, 12, 'rime_1', 'up')
     scene(lambda: flag('R6_F1'), 100)
-    go(5, 14); p.talk_through('up')                           # brazier 1
-    go(26, 16); p.talk_through('up')                          # brazier 2: the ice wall thaws
+    def rest():
+        # RNG drift (any audio timing change) can leave the party low after rime_1's
+        # fights: walk back out to the isle's shrine rather than press on
+        if not low(60):
+            return
+        print(f'  low on rime_1 (hp {[p.hp(m) for m in party()]}): back to the shrine')
+        go(14, 24)
+        d.step('down'); d.wait(80); n.finish()
+        if n.map_name() != 'rime_isle':
+            print(f'  (no way out from {n.map_name()} {d.pos()})')
+            return
+        shrine(23, 17)
+        warp_to(17, 12, 'rime_1', 'up')
+
+    def reach(x, y):
+        for _ in range(8):                  # one fight at a time; rest when hurt
+            if go(x, y, tries=1, careful=True) or d.pos() == (x, y):
+                return
+            rest()
+        go(x, y)
+
+    rest()
+    reach(5, 14); p.talk_through('up')                        # brazier 1
+    rest()
+    reach(26, 16); p.talk_through('up')                       # brazier 2: the ice wall thaws
     need('R6_THAW', 'the thaw')
     p.open_cells('rime_1', [(x, y) for x in range(21, 25) for y in range(11, 14)] + [(22, 10), (23, 10)])   # copytiled in: nav can't see it
     if low(60):

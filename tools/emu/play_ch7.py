@@ -127,12 +127,19 @@ def play_gate(p):
         p.open_cells('gate_sluice', [(x, y + PAD) for (x, y) in alts[g + '1']
                                      if not mt[f'gate_sluice_{g}1_{x}_{y}'][2] & 1])
 
+    def sunk(g):
+        # a walk going back under: its cells are water again in the walker's grid
+        grid = n.grid('gate_sluice')
+        for (x, y) in alts[g + '1']:
+            grid[y + PAD][x] = True
+
     lev = {k: (x, y + PAD) for k, (x, y) in data['gate_sluice:levers'].items()}
     use(*lev['1'])
     need('G7_SW', 'the west walk rising')
     opened('w')
     use(*lev['2'])
     need('G7_SE', 'the east walk rising')
+    sunk('w')                                    # Turn: the west walk goes under as the east one rises
     opened('e')
     use(*lev['3'])
     need('G7_SN', 'the north walk rising')

@@ -27,6 +27,7 @@ import lzss  # noqa: E402
 import ts_tower_gate  # noqa: E402
 import ts_tower_lantern  # noqa: E402
 import ts_tower_rime  # noqa: E402
+import ts_clock  # noqa: E402   (Chapter 8)
 
 TILESETS = [
     ('village', ts_village.build_village),
@@ -64,13 +65,15 @@ TILESETS = [
     ('headland', lambda out: ts_village.build_village(out, 'headland')),
     ('interior_port', lambda out: ts_interior.build_interior(out, 'interior_port')),   # Gallow (early-art r1)
     ('interior_veil', lambda out: ts_interior.build_interior(out, 'interior_veil')),   # Veil (early-art r1)   # the prologue's storm night (early-art r1)
-] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS] + [
+] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS
+# Chapter 8: the Deep Clock (ts_clock.ROOM_SETS)
+] + [(nm, (lambda out, nm=nm: ts_clock.build_clock(nm, out))) for nm in ts_clock.ROOM_SETS] + [
     ('veil_quay', lambda out: ts_veil_city.build_veil(out, 'veil_quay')),   # Veil south of the canal
 ]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
-            + list(range(0xD0, 0xE0)) + list(range(0xE7, 0xF0)) + [0xF8, 0xF9, 0xFC, 0xFD]  # after the world map ($E1-E6) and backdrops ($F0-F7); $FA-FB are script spill, $FE battle FX
+            + list(range(0xD0, 0xE0)) + list(range(0xE7, 0xF0)) + [0xF8, 0xF9, 0xFD]  # after the world map ($E1-E6) and backdrops ($F0-F7); $FA-FB are script spill, $FE battle FX
             + [0x87, 0xF6, 0xF7])                                         # $F6-F7: past the last backdrop ($F5)                                                     # then the free $87 (scripts spill into $89, $FF, $FE)
 
 

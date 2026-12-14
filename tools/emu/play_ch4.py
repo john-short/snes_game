@@ -107,6 +107,7 @@ try:
     # ---- Veil: across the square to Solenne's garden door ----
     warp_to(7, 10, 'veil', 'down')
     snap('veil')
+    p.buy('Leviathan Tine', 'Coral Mail', 'Night Lamp', 'Coral Mail', 'Strong Tonic', 'Strong Tonic')   # Veil
     go(27, 10); p.talk_through('up')                     # the wanted poster
     go(35, 8)
     d.step('up'); d.wait(60)

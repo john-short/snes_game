@@ -23,8 +23,8 @@ Written for Chapter 5 (in the table below): shoals, fort, corvane, tamsin, keepe
 argus. Written for Chapter 6: yacht, varrin, the shared tower tune in five
 arrangements (tower_skerry, tower_gale, tower_mire, tower_lantern, tower_rime),
 relit, tidal, frigate, tower_boss, hoarfrost, siege (the Veil under fire), flood (Interlude A's
-precinct). Planned (still to write): seabed, clock, warden
-(final boss), ending, credits.
+precinct). Ch7: gate, meridian, meridian_guns, corvane_duel. Ch8: clock, regulator, warden
+(final boss, phases 1-2), keeper_v1..v4 (phase 3, one per verse), ending, credits.
 
 **The tower tune** (Chapter 6) is one original melody whose first bar is the Keeper's
 Song's head (`c f a`), so every tower carries the song. Each arrangement holds three
@@ -40,7 +40,7 @@ tower tune and the last verse) on the celesta. Item-get, save, inn and level-up 
 of 20 songs were in D and the flute led 9). Check this table before writing a new
 song and add the new row in the same commit. The main theme (title, `c f a | g2 e`)
 comes back in home (music box, section C), lighthouse (A minor), sorrow (C minor),
-victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the ending should bring it home in F.
+victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the ending brings it home in D major (keeper.mml in B-flat, the title at k-3).
 
 | song | key / mode | metre | lead | use |
 |---|---|---|---|---|
@@ -89,6 +89,16 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | hoarfrost | B-flat minor | 4/4 (3+3+2) | music box (the Keeper's head in minor); fiddle in B (major) | the Hoarfrost, Mira alone at the Rime Light (battle slot) |
 | siege | D minor | 3/4 march | brass (the Veil waltz's head); reed in B | the Veil under the frigate's guns (L6_SIEGE) |
 | flood | E minor | 4/4, bass climbing a step a bar | fiddle (second pass an octave up), harp in sixteenths | Interlude A: the flooding court, cloister and nave |
+| gate | F-sharp minor | 3/4 | oboe; violin double in A2; horn in B | Ch7: the Seabed Gate stair, causeway and sluice |
+| meridian | G minor | 4/4 march | trumpet low with a violin above; horn in C | Ch7: the Meridian's decks |
+| meridian_guns | B minor | 4/4, kick + timpani on 1 and the and-of-2 | trumpet riff; horn line in B (battle slot) | Ch7: the Meridian's guns (showcase #10) |
+| corvane_duel | E minor | 4/4 | trumpet on Corvane's hymn; violin and choir in B (battle slot) | Ch7: the quarterdeck duel |
+| clock | A minor | 4/4 tick (pizz 1 and 3, woodblock 2 and 4) | organ chords, oboe in B; the Warden's motif (falling fourths) in the cello | Ch8: the Deep Clock's maps |
+| regulator | A minor | 4/4 | trumpet stamping the falling-fourths motif; horn in B (battle slot) | Ch8: the Regulator |
+| warden | E minor | 3/4, 160 | trumpet: the Keeper's Song inverted; violin and choir in B (battle slot) | Ch8: the Warden, phases 1-2 |
+| keeper_v1..v4 | B-flat major | 3/4, 72 | music box on the Keeper's Song, a layer per verse (strings, choir, band) (battle slot) | Ch8: the Warden, phase 3 (Sing switches to the next) |
+| ending | D major | 3/4, 80 | horn, then violin with the band | Ch8: the flood and the Brindle morning |
+| credits | F, A, F minor, A-flat, B-flat | medley | flute, violin, accordion, horn, then the band | the credits |
 
 Gaps to fill with Chapters 7-8: Chapter 6 used A major, F dorian, A-flat, F-sharp
 minor, E major, F minor, C-sharp minor and B-flat minor, and gave the fiddle (yacht,
@@ -148,6 +158,8 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   case unless it is a full name (the Sunken Abbey, the Abbey of the Rock).
 - Mira says "Father", never "Dad". Hob is "Father" to her and "the keeper" to strangers.
 - Who calls Mira what: Wren "child"; the Abbess "keeper's girl"; Solenne "Miss Tolle"; Durrow "keeper" (half joking).
+- Portrait expressions: `Mira[happy]:` etc. (happy, sad, angry, surprised) for Mira, Osk, Pell and Tamsin, only where the
+  feeling is plain from the line; a dry joke is happy, determination is angry, shock or a discovery is surprised. Untagged = neutral.
 - "Forty years" belongs to Fisher Tam and Solenne only. Real weekday names are not used.
 - The lighting rule, said the same way everywhere: the five great towers wind the Clock; every keeper's lamp is a link
   in the chain that carries their light down to it. One dark lamp weakens the chain; all dark at once cuts it.
