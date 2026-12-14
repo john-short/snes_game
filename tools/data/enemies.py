@@ -106,7 +106,7 @@ ENEMIES = [
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----
     E('Acolyte',      10, 'robed:tide',    (1.0, 0.9, 0.9, 1.0, 1.1, 1.0), weak='light', ai=[(2, 'attack'), (2, 'Bubble Jet'), (1, 'Dirge')], drop=('Lamp Oil', 20)),
     E('Sexton Beetle', 9, 'beetle:sexton', (0.9, 0.85, 1.1, 0.5, 0.7, 1.1), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Remedy', 16)),
-    E('Bell Imp',     10, 'imp:bronze',    (0.8, 0.85, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 20)),
+    E('Bell Imp',     9,  'imp:bronze',    (0.8, 0.85, 1.1, 0.95, 1.1, 1.2), weak='storm', ai=[(3, 'attack'), (1, 'Toll')], drop=('Lamp Oil', 20)),
     E('Drowned Monk', 10, 'ghost:sea',     (1.0, 0.85, 0.8, 1.1, 1.4, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Dirge')], drop=('Smelling Salts', 40)),
     E('Barnacle Knight', 11, 'knight:barnacle', (1.25, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50)),
     E('Abbey Jelly',  10, 'jelly:violet', (1.0, 0.8, 0.8, 1.05, 1.2, 0.8), weak='storm', resist='water dark', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Drain')], drop=('Oil Cask', 20)),
@@ -164,7 +164,7 @@ ENEMIES = [
     E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 24)),
     # The Hoarfrost (the Rime Light, Mira alone): a light-taker; blows and light barely touch it, and it is
     # undead to the engine, so a heal burns it (Mend on a foe: Left from the ally cursor, bt_menu.asm)
-    E('The Hoarfrost', 40, 'golem_boss:ice', (1.3, 0.6, 4.0, 0.7, 4.0, 0.7), weak='fire', resist='frost water light', boss=True, undead=True, xp=5, gold=5,
+    E('The Hoarfrost', 40, 'golem_boss:ice', (0.96, 0.6, 4.0, 0.7, 4.0, 0.7), weak='fire', resist='frost water light', boss=True, undead=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Drain'), (1, 'Icicle')], ai2=[(2, 'Drain'), (1, 'Icicle'), (1, 'attack')], drop=('Rime Heart', 256)),
     # the Rime Light's top floors, Mira alone: one small foe at a time
     E('Snow Wisp',    36, 'wisp:ice',     (0.5, 0.5, 0.8, 0.6, 1.0, 1.2), weak='fire light', resist='frost', ai=[(2, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 40), xp=1.5),

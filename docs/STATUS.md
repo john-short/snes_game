@@ -248,10 +248,12 @@ What changed and why: docs/ECONOMY.md.
   Starwater 3,000 for sale; Keeper Blade and Prism Staff out of the Veil outfitter, Harpoon out of Gallow.
 - Bug: `OpShop` lost its shop id in `TextClose`, so every shop sold Brindle's stock. Fixed (GOTCHAS).
 - Unique Ch6 boss drops (Cinder Scale, Reed Ring, Aurora Staff, Rime Heart); Remedy/Lamp Oil drops cut; Storm Jar
-  is storm (item element in ItemTable p2). Ch6 bosses, the Argus and Prime Lens retuned; Ice Wisp magic 1.0.
+  is storm (item element in ItemTable p2). Ch6 bosses, the Argus and Prime Lens retuned; Bell Imp kept at L9 (the
+  Bell Imp pair wiped the never-shops run at 10); the Hoarfrost 900 HP (was 1,219, ~11 Mends; rime-r1).
 - Chain bots shop (`Play.buy`), wear charms and cast Lighthouse; `PLAY_NOBUY=1` runs a player who never shops.
-- Verified (final build, both chains Ch1 to the Rime, 0 fights lost): party levels at chapter ends 10 / 15 / 22 /
-  27 / 36 / 38 / 40 (was 11 / 16 / 23 / 27 / 37 / 39 / 41); gold at the Rime 11.7k for the buyer, 36k for the
+- Verified (merged with dev 5697757: buyer chain Ch1 to the end of Ch7, 305 fights, 0 lost): party levels at
+  chapter ends 7 / 10 / 15 / 22 / 27 / 37 / 39 (Lantern) / 41 (Rime) / 42 (Ch7) (was 11 / 16 / 23 / 27 / 37 / 39 / 41
+  through the Rime). The Bellwraith wins 20/20 seeded replays with the shopping bot (avg 40% party HP lost); gold at the Rime 11.7k for the buyer, 36k for the
   never-shops run (was 30k with nothing to buy). Boss replays from saved states (10-30 RNG seeds each, party HP
   lost): Index Engine 17%, Vash 26%, Argus 29%, Matron 23-40%, Roc 31-42%, Mire Mother 23-39%, Prime Lens 19-31%
   (before: Matron, Mire Mother and Prime Lens left the party fuller).
@@ -424,7 +426,7 @@ What changed and why: docs/ECONOMY.md.
   Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
-- Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
+- Balance (emulator, test start at L40 solo): the Hoarfrost took ~11 Mends at 1,219 HP (now 900 HP, economy pass), Mira ends at ~60% HP; the solo foes
   ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp 38, MAG 1.15 since three of them wiped a healed L41 party in the chain; Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
 - Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
   build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks

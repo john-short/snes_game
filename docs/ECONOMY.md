@@ -34,7 +34,7 @@ pass (Dec 14).
 | Ch7 Seabed Gate | 38-40 | (main builder) |
 | Ch8 Deep Clock | plan 43-47 (rows still placeholders) | Warden |
 
-The Archive, the fort and the Veil Lantern were raised 2 levels, the Shoals 1, in the fix pass and the abbey 1 (at +2 the never-shops pair
+The Archive, the fort and the Veil Lantern were raised 2 levels, the Shoals 1, in the fix pass and the abbey 1 except the Bell Imp, kept at 9 (its pair wiped the never-shops run at 10; at +2 the never-shops pair
 wiped in the refectory at L12; the Lantern at +3 cost 30-50% HP a fight). The pilgrim road stayed at 15-16: with the gap
 scale the pair leaves the abbey at L14, and +2 cost 23% HP a fight; the bosses of Ch3-5
 were left where they were (raising them with the party ~1 level lower made Vash and
