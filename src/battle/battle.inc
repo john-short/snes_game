@@ -307,6 +307,8 @@ em_cnt:      .res 2
 em_s0:       .res 2
 em_s1:       .res 2
 em_s2:       .res 2
+em_sig:      .res 2      ; hash of last frame's bands and offsets (skip the rebuild when equal)
+em_ok:       .res 2      ; nonzero once a table was built this battle
 bt_ram_end:
 .endv
 .assert bt_ram_end <= $1E00, "battle RAM overflows into stack"

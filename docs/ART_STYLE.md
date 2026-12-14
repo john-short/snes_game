@@ -96,7 +96,7 @@ linked from docs/PIPELINES.md.
 ## 8. Portraits
 
 - Painted rules (section 3 selective outline, 4-6 step ramps, light upper left, rim lower right).
-- Same colours as the hero's sprite palette for hair, skin, clothes and accent (chars.palette values),
+- Same colours as the hero's sprite palette for hair, skin, clothes and accent (sprites.PALETTES, built by fieldcast.palette),
   stepped into ramps with section 2.
 - Three-quarter view facing right (toward the text), shoulders in frame, same head size for all.
 - Background: none or a flat navy matching the window, never a gradient.
