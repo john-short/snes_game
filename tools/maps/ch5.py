@@ -189,7 +189,7 @@ def gate():
 
 
 def yard():
-    m = fort_map('fort_yard', encounters='fort', flags='night beam', seed=3)
+    m = fort_map('fort_yard', encounters='fort_quiet', flags='night beam', seed=3)   # the beam is the only source of yard fights
     # copytile sources (rows 0-1 are never on screen): the keep's raised portcullis
     m.set(0, 0, 'fort_yard_open_23_7'); m.set(1, 0, 'fort_yard_open_24_7')
     m.set(0, 1, 'fort_yard_open_23_8'); m.set(1, 1, 'fort_yard_open_24_8')
@@ -219,6 +219,9 @@ def yard():
         m.trigger(x, 9, 'f5_keepgate', 'unless SIGNAL_DONE')
     for x in range(22, 26):
         m.trigger(x, 34, 'f5_maingate')
+    # after the Argus fight: the turret stair beside the keep door, and the lever
+    for x in (22, 25):
+        m.trigger(x, 9, 'f5_lever', 'if ARGUS_BROKEN')
     for y in (17, 18, 19, 20):
         m.trigger(3, y, 'f5_argus', 'if HOB_FREED')
     m.trigger(2, 18, 'f5_yard_first', 'unless YARD_SEEN')
@@ -306,6 +309,8 @@ def barracks():
               (21, 13, 'seachest'), (16, 5, 'brazier')])
     m.set(28, 9, 'bunk'); m.sign(28, 9, 'f5_tamsin_bunk')
     m.sign(11, 3, 'f5_roster'); m.sign(20, 3, 'f5_orders')
+    for (x, y), sc in zip(((3, 5), (24, 5), (7, 13), (26, 13)), ('f5_bunk_letter', 'f5_bunk_dice', 'f5_bunk_boots', 'f5_bunk_lamp')):
+        m.sign(x, y, sc)                                            # the marines' bunks: night nought, from below
     for x in (15, 16):
         m.warp(x, 17, 'fort_yard', 10, 22, 'down')
     m.npc(5, 9, 'soldier', 'right', 'still', 'f5_sleeper')      # 1 a marine on watch, asleep at his post
@@ -338,7 +343,7 @@ def signal(n):
         m.set(16, 10, 'fstairs_dn'); m.warp(16, 10, 'fort_signal_1', 14, 9, 'left')
         m.set(3, 10, 'fstairs_up'); m.warp(3, 10, 'fort_signal_top', 4, 10, 'right')
         for i, x in enumerate((5, 7, 9, 11, 13)):
-            m.set(x, 6, 'halyard')
+            m.set(x, 6, f'halyard_{i}')                 # each with its flag folded on the cleat
             m.sign(x, 6, f'f5_halyard{i}')
     else:
         m.set(3, 10, 'fstairs_dn'); m.warp(3, 10, 'fort_signal_2', 4, 10, 'right')

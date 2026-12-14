@@ -228,7 +228,7 @@ short note and his blade.
 > decisions) is [PLAN_CH5-8.md](PLAN_CH5-8.md); update this list from it as
 > each chapter is built.
 
-## Chapter 5 — Fort Corvane (Lv 20-24, ~75 min) — first pass built
+## Chapter 5 — Fort Corvane (Lv 24-28, ~75 min planned; ~4 scripted min built) — first pass built, review r1 fixes in
 Maps (tools/maps/ch5.py; painted rooms from tools/art/ts_fort.py): shoals, fort_gate, fort_yard (hub, the
 Argus searchlight), fort_cells_1, fort_kennels, fort_cells_2 (oubliette), fort_chartroom, fort_barracks
 (Tamsin's bunk: heal and save), fort_armoury, fort_signal_1/2/top, fort_keep_1, fort_keep_2, fort_seagate.
@@ -238,7 +238,7 @@ Events (assets/scripts/ch5.evt, prefixes `s5_` and `f5_`):
 3. Mira wakes alone; brought up in irons to Corvane's quarters: the interview with Hob (the stars, the
    Warden, "A dry sea can be crossed. A dark sky cannot be relit.", Liss's pin, "Don't."). Corvane will sail
    at dawn and orders Vash to hold them.
-4. Tamsin opens the cell and tells what she did (flame guards, night 0's signal lamps, the Academy steps). Joins at L20.
+4. Tamsin opens the cell and tells what she did (flame guards, night 0's signal lamps, the Academy steps). Joins at the party's average level.
 5. Kennels: hounds, then Osk (silent at Tamsin). Chart room: Pell burns the Gate page; the guards fight.
 6. Yard: Tamsin explains the Argus; keep to the shadows. Barracks: the roster code, night 0's standing orders,
    Tamsin's bunk (Osk settles it with her). Armoury: Gun Drones; Naval Pistol, Officer Coat.
@@ -247,7 +247,7 @@ Events (assets/scripts/ch5.evt, prefixes `s5_` and `f5_`):
 8. Keep hall: the keeper's portrait (young Corvane beside a woman in a keeper's coat with Mira's pin; plaque:
    THE RIME LIGHT). Vash on the stair: the Cell Key and Hob's lantern.
 9. The grate, the oubliette: Hob (the Abbess's message delivered, Liss Tolle and the Rime Light told for the first time).
-10. The Argus turns on the yard: Hob takes the beam; Mode 7 boss; Mira shuts the lens. The sea-gate: Durrow's
+10. The Argus turns on the yard: Hob takes the beam; Mode 7 boss; Mira walks the broken beam along the north wall and hauls the turret lever. The sea-gate: Durrow's
     men (Teo talked) carry Hob home. Temporary end of Chapter 5.
 Signal codes: KESTREL, ANCHOR, DAWN (halyards 4, 1, 2); after a wrong hoist MERIDIAN, STORM, KESTREL (3, 0, 4).
 Flags: listed in the ch5.evt header.

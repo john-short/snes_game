@@ -8,7 +8,9 @@ stale). Crosses the Shoals by the marker road (shrine, picket), is caught by
 the Argus at the gate, sits through the interview and Tamsin's rescue, frees
 Osk (kennels) and Pell (chart room), rests at Tamsin's bunk, takes the
 armoury, raises the gate-open signal, beats Commodore Vash for the Cell Key,
-finds Hob in the oubliette, beats the Argus and reaches the sea-gate.
+finds Hob in the oubliette, beats the Argus (Mira, Pell and Tamsin; Osk stays
+with Hob), walks the north wall under the broken beam to the turret lever and
+reaches the sea-gate.
 Exit status 0 = reached the end of the chapter (saves build/ch5_end.state).
 
 Run from the repo root after a plain build:  python3 tools/emu/play_ch5.py
@@ -200,8 +202,17 @@ try:
     print(f'before the Argus: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]}')
     go(2, 18)
     d.step('right'); d.wait(30)
-    scene(lambda: flag('ARGUS_BEATEN'))
-    need('ARGUS_BEATEN', 'the Argus fight')
+    scene(lambda: flag('ARGUS_BROKEN'))
+    need('ARGUS_BROKEN', 'the Argus fight')
+    snap('argus broken')
+    # the broken beam still sweeps: up the west wall (out of its reach), then
+    # along the north wall (its own shadow) to the turret stair by the keep door
+    for _ in range(4):
+        go(2, 10); go(21, 9); go(22, 9)            # the stair's trigger: three hauls (Yes)
+        scene(lambda: flag('ARGUS_BEATEN'))
+        if flag('ARGUS_BEATEN'):
+            break
+    need('ARGUS_BEATEN', 'the lever')
     snap('argus beaten')
     # ---- the sea-gate ----
     go(46, 13)

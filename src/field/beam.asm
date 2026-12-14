@@ -3,7 +3,7 @@
 ; Argus is beaten).
 ;
 ; A wedge of light sweeps the night yard from the Argus tower beyond the north
-; wall. The map is at night (light.asm: subtractive colour math everywhere);
+; wall. The map is at night (light.asm: half-add colour math everywhere);
 ; inside the wedge colour math is switched off by the colour window, so the
 ; beam shows the yard in its true colours.
 ;  - HDMA ch1 (the field flood's channel; never both on one map) writes
@@ -90,11 +90,15 @@ BeamBuild:
 +
  phx
  phy
- ; sweep: centre angle 64 (straight down) +- 32 (45 degrees)
+ ; sweep: centre angle 64 (straight down) +- 32 (45 degrees). The beam
+ ; holds still while a script runs (it has stopped dead on the player).
  lda beam_ph
+ ldx field_mode
+ bne +
  clc
  adc beam_spd
  sta beam_ph
++
  lsr a
  lsr a
  lsr a
@@ -304,8 +308,6 @@ BeamCheck:
  ; caught: the sweep starts over, a little faster
  lda #240
  sta beam_cool
- lda #$6000              ; the sweep starts over from its left end, not on top of them
- sta beam_ph
  lda beam_spd
  cmp #112
  bcs +
@@ -314,7 +316,9 @@ BeamCheck:
  sta beam_spd
 +
  lda #SCR_f5_beam
- jsl RunScript
+ jsl RunScript           ; the beam holds on them through the scene (BeamBuild)
+ lda #$6000              ; then starts over from its left end, not on top of them
+ sta beam_ph
 @done:
  plp
  rtl

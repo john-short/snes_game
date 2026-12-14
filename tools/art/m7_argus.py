@@ -119,6 +119,38 @@ def draw():
     for a in (30, 150, 270):
         strut = (r >= 58) & (r < 64) & (np.abs(ang_diff(th, a)) * np.radians(1) * r < 3.2)
         img[strut] = I0 + np.clip(np.round(3 + light[strut] * 2), 1, 6).astype(int)
+    # ---- asymmetric marks, so the turn reads (Ch5 review r1): a crack across
+    # the lower-left glass, a soot streak, a maker's plate on the ring and two
+    # lost rivets on the iron ring ----
+    rng = np.random.RandomState(5)
+    pts, ang, rad = [], 205.0, 11.0
+    while rad < 45:
+        pts.append((rad, ang))
+        rad += 2.2
+        ang += rng.uniform(-4.5, 6.0)
+    for (r0, a0), (r1, a1) in zip(pts, pts[1:]):
+        for t in np.linspace(0, 1, 8):
+            rr, aa = r0 + (r1 - r0) * t, math.radians(a0 + (a1 - a0) * t)
+            px, py = c + rr * math.cos(aa), c - rr * math.sin(aa)
+            dd = np.hypot(xx - px, yy - py)
+            img[(dd < 0.75) & glass] = I0 + 0
+            img[(dd >= 0.75) & (dd < 1.4) & glass & (yy < py)] = G0 + 9
+    for (r0, a0) in pts[5::4]:                                     # short side splinters
+        for t in np.linspace(0, 1, 5):
+            aa = math.radians(a0 + 2 + t * 10)
+            rr = r0 + t * 3
+            px, py = c + rr * math.cos(aa), c - rr * math.sin(aa)
+            img[(np.hypot(xx - px, yy - py) < 0.6) & glass] = I0 + 0
+    soot = glass & (np.abs(ang_diff(th, 300)) < 9) & (r > 20) & (r < 44)
+    img[soot] = np.maximum(G0, img[soot] - 3)
+    plate = (r >= 51) & (r < 60) & (np.abs(ang_diff(th, 52)) * np.radians(1) * r < 6)
+    img[plate] = I0 + 5
+    img[plate & ((r < 52) | (r > 59) | (np.abs(ang_diff(th, 52)) * np.radians(1) * r > 5))] = I0 + 2
+    img[plate & (np.abs(r - 55.5) < 0.6) & (np.abs(ang_diff(th, 52)) * np.radians(1) * r < 3.5)] = I0 + 1
+    for a in (195, 240):
+        rx, ry = c + 47.2 * math.cos(math.radians(a)), c - 47.2 * math.sin(math.radians(a))
+        d = np.hypot(xx - rx, yy - ry)
+        img[(d < 1.9) & iron] = I0 + 1
     # ---- the three brass shutters ----
     for k, a in enumerate(SHUTTERS):
         base = S0 + 16 * k

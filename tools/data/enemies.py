@@ -130,21 +130,21 @@ ENEMIES = [
     E('Index Engine', 18, 'engine_boss:brass', (3.9, 1.0, 1.3, 1.1, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(2, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
 
-    # ---- chapter 5: the Shoals and Fort Corvane (party arrives L20, leaves ~L24; xp 0.55: ~8 fights a level) ----
-    E('Shoal Ray',    20, 'ray:night',     (1.05, 0.9, 1.0, 1.0, 1.0, 1.05), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 40), xp=0.55),
-    E('Brine Louse',  20, 'louse:brine',   (1.0, 0.9, 1.25, 0.6, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Strong Tonic', 30), xp=0.55),
-    E('Coral Knight', 21, 'knight:coral',  (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50), xp=0.55),
-    E('Shoal Shark',  22, 'shark:shoal',   (1.5, 1.1, 1.0, 0.7, 0.9, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Gnaw'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 30), xp=0.7),
-    E('Marine',       21, 'soldier:navy', (1.1, 1.0, 1.1, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50), xp=0.55),
-    E('Watch Hound',  20, 'hound:black',  (0.95, 1.05, 0.85, 0.5, 0.8, 1.4), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 60), xp=0.55),
-    E('Gun Drone',    22, 'drone:iron',   (1.0, 1.0, 1.4, 1.0, 1.0, 1.1), weak='storm water', ai=[(3, 'attack'), (1, 'Cannon')], drop=('Firecracker', 60), xp=0.55),
-    E('Marine Captain', 23, 'soldier:red', (1.4, 1.1, 1.15, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 40), xp=0.6),
-    E('Signal Bosun', 22, 'bosun:signal', (1.3, 1.05, 1.0, 1.0, 1.0, 0.9), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare'), (1, 'Rally Cry')], drop=('Lamp Oil', 60), xp=0.6),
+    # ---- chapter 5: the Shoals and Fort Corvane (the bots arrive L24 and the yard's only fights are the beam's, so xp 1.0: ~5 fights a level, L24 -> ~28; PLAN_CH5-8.md 2) ----
+    E('Shoal Ray',    20, 'ray:night',     (1.05, 0.9, 1.0, 1.0, 1.0, 1.05), weak='frost', ai=[(3, 'attack'), (1, 'Sting')], drop=('Remedy', 40), xp=1.0),
+    E('Brine Louse',  20, 'louse:brine',   (1.0, 0.9, 1.25, 0.6, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Strong Tonic', 30), xp=1.0),
+    E('Coral Knight', 21, 'knight:coral',  (1.2, 0.95, 1.3, 0.6, 0.8, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 50), xp=1.0),
+    E('Shoal Shark',  22, 'shark:shoal',   (1.5, 1.1, 1.0, 0.7, 0.9, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Gnaw'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 30), xp=1.25),
+    E('Marine',       21, 'soldier:navy', (1.1, 1.0, 1.1, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Strong Tonic', 50), xp=1.0),
+    E('Watch Hound',  20, 'hound:black',  (0.95, 1.05, 0.85, 0.5, 0.8, 1.4), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 60), xp=1.0),
+    E('Gun Drone',    22, 'drone:iron',   (1.0, 1.0, 1.4, 1.0, 1.0, 1.1), weak='storm water', ai=[(3, 'attack'), (1, 'Cannon')], drop=('Firecracker', 60), xp=1.0),
+    E('Marine Captain', 23, 'soldier:red', (1.4, 1.1, 1.15, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 40), xp=1.1),
+    E('Signal Bosun', 22, 'bosun:signal', (1.3, 1.05, 1.0, 1.0, 1.0, 0.9), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare'), (1, 'Rally Cry')], drop=('Lamp Oil', 60), xp=1.1),
     # boss 4: he spends his marines to rally himself
     E('Commodore Vash', 23, 'soldier_boss:gold', (4.4, 1.1, 1.2, 1.05, 1.05, 1.05), weak='storm', boss=True, xp=3.5, gold=4,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 5: the great lens on its turret (Mode 7 in battle, see battle/bt_mode7.asm)
-    E('The Argus',    24, 'm7:lens', (3.0, 1.0, 1.2, 1.1, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
+    E('The Argus',    24, 'm7:lens', (2.7, 1.0, 1.2, 1.1, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (2, 'Beam Sweep'), (1, 'Lens Flare')], ai2=[(1, 'attack'), (3, 'Beam Sweep'), (1, 'Cannon'), (1, 'Lens Flare')], drop=('Argus Prism', 256)),
     # the lens's three brass shutters (Mode 7 picture regions, see tools/art/m7_argus.py): each throws its own glint
     E('Argus Shutter', 23, 'm7:shutter', (0.55, 0.8, 1.2, 0.7, 1.0, 0.8), weak='storm', resist='light', xp=0.5,
@@ -327,7 +327,7 @@ FORMATIONS = [
     F('vash', ['Marine', 'Commodore Vash', 'Marine'], boss=True),
     # Mode 7: the lens at screen (88, 74), the shutters at 90, 210 and 330 degrees around it (bt_mode7.asm)
     F('argus', ['The Argus', 'Argus Shutter', 'Argus Shutter', 'Argus Shutter'], boss=True, song='argus',
-      pos=[(7, 5), (9, 0), (3, 11), (15, 11)], m7=True),
+      pos=[(7, 8), (9, 3), (3, 14), (15, 14)], m7=True),
     F('ember1', ['Magma Crab', 'Magma Crab']),
     F('ember2', ['Salamander', 'Salamander']),
     F('ember3', ['Coral Golem']),

@@ -85,20 +85,26 @@ chapter plan against its budget before building it.
 
 ## 2. Level bands, XP and fight counts
 
-Ch4 ends at L20 today (play_ch4 last run). Tamsin's `JOIN_LEVEL` is 20 in
-gamedata.py (the old docs said 18; 20 is right now that Ch4 ends at 20).
-The placeholder enemies already in enemies.py (Marine L16 ... the Warden L40)
-are shifted up by the bands below.
+**Re-banded after the Ch5 review r1 (Dec 14).** The chained bots reach Ch5
+at L24 (Mira/Osk) and L22-23 (Pell), not L20, and trimming Ch1-4 XP would mean
+re-tuning four chapters. So L24 is the real arrival and every band from Ch5
+on moves up by 4. Late joiners no longer use a fixed level: `PartyJoin` raises
+anyone who joins below the party's average level to that average (level, XP,
+stats and arts; `PartyCatchUp` in game/party.asm), so Tamsin's `JOIN_LEVEL`
+20 is only a floor. Ch5's enemies stay at L20-24 with their `xp` multiplier
+raised from 0.55 to 1.0 (the yard's random encounters are gone, so the main
+path has ~20 fights, not 35, and still carries the party from 24 to ~28). The
+Ch6+ placeholder enemies in enemies.py move up by the bands below.
 
 | Stretch | Arrive | Leave | Main-path fights | Notes |
 |---|---|---|---|---|
-| Ch5 Fort Corvane | 20 | 24 | ~35 | split party early (solo fights are short) |
-| Ch6 tier 1 (Skerry Light, Gale Rock Station, either order) | 24 | 28 | ~45 | |
-| Ch6 tier 2 (Mire Light, Veil Lantern, either order) | 28 | 31 | ~40 | |
-| Ch6 the Rime Light | 31 | 34 | ~25 | Mira solo for two floors: one-enemy fights |
-| Ch7 Seabed Gate | 34 | 37 | ~25 | |
-| Ch8 Deep Clock | 37 | 42 | ~35 | the Warden at 40-42 |
-| Superbosses | 44-50 | | | optional |
+| Ch5 Fort Corvane | 24 | 28 | ~35 | split party early (solo fights are short) |
+| Ch6 tier 1 (Skerry Light, Gale Rock Station, either order) | 28 | 32 | ~45 | |
+| Ch6 tier 2 (Mire Light, Veil Lantern, either order) | 32 | 35 | ~40 | |
+| Ch6 the Rime Light | 35 | 38 | ~25 | Mira solo for two floors: one-enemy fights |
+| Ch7 Seabed Gate | 38 | 41 | ~25 | |
+| Ch8 Deep Clock | 41 | 46 | ~35 | the Warden at 44-46 |
+| Superbosses | 48-50 | | | optional |
 
 With the current `curve()` and two to three enemies a fight, a level costs
 about 4-5 fights in this range (sim: 20->24 needs 8,067 XP, ~412 XP a
@@ -201,7 +207,7 @@ end Corvane gives her his arms and his letter.
 | 1 | The inspector line in Hob's logbook (unnamed). |
 | 2 | The notice-board cameo (exists). |
 | 4 | Pell's description: the officer on the Academy steps who wouldn't look at him. |
-| 5 | Opens Mira's cell. "I put the guard on your father's wick. I'd like to take it off." Joins at L20. |
+| 5 | Opens Mira's cell. "I put the guard on your father's wick. I'd like to take it off." Joins at the party's level. |
 | 6 | Gale Rock was her first posting; the marines there know her. Interlude B: her old crew on the *Kestrel*. |
 | 7 | Corvane gives her the Corvane Arms and his letter to his daughter. |
 
@@ -291,7 +297,7 @@ Systems that carry the words:
 
 ---
 
-## 4. Chapter 5: Fort Corvane (L20-24, main 1:15, optional 0:15)
+## 4. Chapter 5: Fort Corvane (L24-28 after the r1 re-band, main 1:15, optional 0:15)
 
 > **Built (first pass, Dec 13):** see STATUS.md "Chapter 5" for what was built and what is left (guard sight
 > cones, Hob follower, the Kestrel interior). Differences from this plan: the Argus has three shutters (four
@@ -367,7 +373,7 @@ in enemies.py (pictures to hand-compose); re-level them to L20-23.
 | **The Argus** (showcase #7) | 24 | The great lens on its iron turret, on **Mode 7** (rotation and zoom), party on sprites. Its beam sweeps one member a turn, telegraphed by a glint; break four brass shutters (sprite targets) to stop the sweep, then the lens. Hob's wound is a cutscene *before* the last phase: from then on Mira fights it with Hob's lamp in her hand (her Arts cost no LP for that phase: she is keeping his light). When it falls the turret topples (Mode 7 scale + rotate). |
 
 ### Party and characters
-- **Tamsin Hale joins at L20** (`JOIN_LEVEL`). Flintlock + Officer Coat.
+- **Tamsin Hale joins at the party's average level** (`JOIN_LEVEL` 20 is the floor; `PartyCatchUp`). Flintlock + Officer Coat.
 - **Split party**: Mira alone, Mira+Tamsin, +Osk, +Pell. Each reunion is a
   short scene (Osk's silence at Tamsin; Pell's burnt fingers). Engine:
   `party_set` script command (remove/restore members, keep their stats).

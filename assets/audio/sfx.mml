@@ -90,3 +90,7 @@
 @brass v100 o4 l16 q8 g > c e g8. e16 g2
 #sfx puzzle
 @musicbox v100 o5 l32 c e g b > d4
+#sfx chain
+@shaker v110 o4 l32 c c @woodblock v70 o5 c @shaker v100 o4 c c @woodblock v60 o5 c @shaker v90 o4 c c c @woodblock v50 o5 c @shaker v70 o4 c c
+#sfx cannon
+@kick v127 o3 l16 c @tom v120 o2 l8 c @snare v70 o3 l16 c
