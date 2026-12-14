@@ -257,7 +257,9 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 
 ## Field engine (bank $81)
 - Maps are made of 16x16 metatiles (up to 512 per map), each with a lower layer (BG2), an upper layer (BG1),
-  and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16`). Maps are RLE-compressed.
+  and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16, MT_ICE 32`). An `MT_ICE` cell carries the player
+  on: PlayerControl's idle path calls `PlayerSlide` (field.asm), which starts another fast step in the facing direction
+  while the player stands on ice and the next cell is free, ignoring the pad (a fight or a trigger mid-slide resumes it). Maps are RLE-compressed.
   BG1 and BG2 maps are 64x32 tiles, streamed a column or row at a time as the camera moves (`StreamMap`).
 - Actors: 16 slots, actor 0 = player. 16x24 sprite frames (192 bytes) are DMA'd when the shown frame changes.
   Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ

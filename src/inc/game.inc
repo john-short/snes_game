@@ -227,3 +227,4 @@ MT_WATER   = $02
 MT_COUNTER = $04                  ; can talk across
 MT_ENCOUNT = $08                  ; random encounters
 MT_DOOR    = $10
+MT_ICE     = $20                  ; sliding ice: the player is carried on until blocked (field.asm PlayerSlide)
