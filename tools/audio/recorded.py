@@ -328,6 +328,10 @@ def build_at(name, row, x, f0):
 # Extra key zones with no synth counterpart, appended after the bank in this
 # order (instrument numbers never shift).
 EXTRA = ['flute_lo', 'flute_hi']
+# Zones that borrow a recording already in the bank: name -> (recording, envelope
+# from). Low strings were the D3 cello's range stretched 2 octaves down from F#3;
+# the cello's top was its D3 recording a tenth up. Appended after EXTRA, in order.
+ALIAS = {'strings_lo': ('cello', 'strings'), 'cello_hi': ('fiddle', 'cello')}
 
 
 def apply(insts, report=None):
@@ -343,7 +347,21 @@ def apply(insts, report=None):
     for name in EXTRA:
         if os.path.exists(os.path.join(DIR, name + '.wav')):
             out.append(build(name, TABLE[name], report))
+    by = {i.name: i for i in out}
+    for name, (src, env) in ALIAS.items():
+        if src in by and env in by:
+            out.append(alias(name, by[src], by[env]))
     return out
+
+
+def alias(name, src, env):
+    """A key zone that plays another instrument's recording (no ARAM for samples:
+    soundbank.py shares the BRR) with this instrument's envelope."""
+    import copy
+    z = copy.copy(src)
+    z.name = name
+    z.adsr1, z.adsr2, z.gain, z.ring = env.adsr1, env.adsr2, env.gain, env.ring
+    return z
 
 
 if __name__ == '__main__':

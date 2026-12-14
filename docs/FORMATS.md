@@ -128,3 +128,6 @@ the sample's looped tail fades under the ADSR sustain rate). SFX pointer table a
 emits `$E2 zone` before a note only when the zone changes, and again after `[`, `]` and `L` (the state there depends on
 the pass). Zone instruments with no synth counterpart are appended to the bank after the synth instruments
 (recorded.EXTRA), so instrument numbers never shift.
+A zone can also borrow a recording already in the bank (recorded.ALIAS: name -> (recording, envelope from)); it
+costs a directory and instrument entry but no sample bytes, since soundbank.py places each distinct BRR once.
+`strings` plays the cello recording up to A#3 (`strings_lo`), and `cello` plays the violin from D4 (`cello_hi`).

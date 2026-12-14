@@ -754,6 +754,12 @@ Fix order steps 1-6 done (re-review requested):
   attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
   V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
   most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Stretched recordings (audio r3 M2): ARAM has about 150 bytes left, so the new zones reuse recordings already in the
+  bank (recorded.ALIAS, no sample bytes): low strings (A#3 and down, the battle and boss ostinatos) play the D3 cello
+  recording with the strings' envelope instead of the F#4 strings 2 octaves down, and the cello from D4 up plays the
+  A4 violin instead of its D3 recording a tenth up. Strings now span -7..+21 semitones from a recording, cello
+  -22..+11. Harp, pizz and marimba keep one recording (the owner hears the plucked strings as fine); new
+  recordings for them, the oboe's low notes or the violin's top would need ARAM (the echo at EDL 3 would free 2 KB).
 - Ch7 and Ch8 music (Dec 14, renders milestones/ch7-ch8-music): gate (the Seabed Gate, F# minor 3/4, oboe),
   meridian (the ship, G minor march), meridian_guns (the guns boss, B minor 168, trumpet riff at q8),
   corvane_duel (E minor hymn battle), clock (the Deep Clock: A minor tick on pizz and woodblock, organ, the

@@ -120,6 +120,7 @@ def build(root, outdir):
 
     bank = bytearray(SAMPLE_BASE - DIR_ADDR)   # dir + inst + sfx tables
     data = bytearray()
+    placed = {}
     for idx, ins in enumerate(insts):
         # cache BRR encodes keyed on sample content
         import hashlib
@@ -130,9 +131,13 @@ def build(root, outdir):
         else:
             enc = brr.encode(ins.samples, ins.loop)
             open(cp, 'wb').write(enc)
-        start = SAMPLE_BASE + len(data)
-        loop = start + (ins.loop // 16) * 9 if ins.loop is not None else start
-        data += enc
+        if h in placed:               # a zone sharing another instrument's recording
+            start, loop = placed[h]
+        else:
+            start = SAMPLE_BASE + len(data)
+            loop = start + (ins.loop // 16) * 9 if ins.loop is not None else start
+            data += enc
+            placed[h] = (start, loop)
         o = idx * 4
         bank[o:o + 4] = bytes([start & 0xFF, start >> 8, loop & 0xFF, loop >> 8])
         shift = (72 - ins.native) & 0xFF

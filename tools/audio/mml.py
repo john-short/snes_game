@@ -58,6 +58,8 @@ NOTE_BASE = {'c': 0, 'd': 2, 'e': 4, 'f': 5, 'g': 7, 'a': 9, 'b': 11}
 # bank are skipped.
 ZONES = {
     'flute': [('flute_lo', 63), ('flute', 72), ('flute_hi', None)],   # C5 | A5 | E6 recordings
+    'strings': [('strings_lo', 46), ('strings', None)],   # the D3 cello up to A#2 | F#3 strings
+    'cello': [('cello', 49), ('cello_hi', None)],         # D3 cello to C#4 | the A4 violin from D4
 }
 
 
