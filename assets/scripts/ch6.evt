@@ -310,6 +310,15 @@ script h6_door_net
   text "A net-house. Racks of empty nets, and floats, and coils of line, all dry, all waiting."
   end
 
+# economy r1: Hask's whaler-smith (the net-house by the east walk), open from the Ch6 start
+script h6_smith
+  text "The east net-house has a forge in it now. A broad Varrin smith is beating a harpoon head on an anvil made from a ship's anchor."
+  text "Smith: No fish, no whales, so I make spears for people with somewhere to go. Narwhal steel, the old way. Oskar Varr's friends pay the same as anyone. More, if he still owes my father for that boat."
+  text "Osk: I don't."
+  text "Smith: Then it's the same price. Look, buy, or get out of my light."
+  shop hask
+  end
+
 script h6_door_smoke
   text "The smokehouse. The racks are empty. Somebody has chalked on the door: NOTHING TO SMOKE. GO AWAY."
   end

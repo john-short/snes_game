@@ -387,3 +387,4 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
 
+- An enemy battler's `b_luck` holds its level (BtSetupEnemy), not luck; the victory XP gap scale reads it. Item ids are list positions in gamedata.py: append new items, never insert.

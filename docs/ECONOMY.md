@@ -1,0 +1,89 @@
+# Economy, gear and the level curve
+
+How gold, shops, gear, items and XP are meant to fit together, and how to check
+them. The numbers live in `tools/data/gamedata.py` (items, shops) and
+`tools/data/enemies.py` (enemy levels, drops). This file says what they are for.
+Set by the economy review r1 (project files `milestones/economy-r1/`) and its fix
+pass (Dec 14).
+
+## XP and the level gap
+- Enemy XP grows with level squared (`enemies.curve`); `gamedata.xp_for_level` grows
+  as (L-1)^2.35. Fighting on level, a level takes 4-6 fights all game. Every living
+  member gets the whole formation's XP (no split).
+- **Gap scale** (`BtGainXp`, battle/battle.asm): at victory the formation's average
+  enemy level goes to `bt_avg_lv` (an enemy's `b_luck` holds its level). Each member
+  gets full XP up to 3 levels over that, then 60% at +4, 35% at +5, 20% at +6 and 10%
+  at +7 or more (`XpGapScale`, shares of 256; never below 1 XP). Being under-levelled
+  gives no bonus. The victory text still shows the unscaled total.
+- So the levels follow the zones, not the number of fights, and the Mire / Veil
+  Lantern order stops mattering. Replay a log with a different table:
+  `milestones/economy-r1/scripts/xpscale.py`.
+
+## Level bands (enemy levels; bosses keep their own)
+| Zone | Enemies | Boss |
+|---|---|---|
+| Ch1 Brindle, Gull Cave | 1-4 | Hermit King 5 |
+| Ch2 Flats, the Halvard | 4-8 | Bilge Queen 9 |
+| Ch3 abbey, crypt | 10-12 | Bellwraith 12 |
+| Ch4 road, Archive | 16-18 | Proctor-General 16, Index Engine 18 |
+| Ch5 Shoals, fort | 22-25 | Vash 23 (the Ch5 peak), Argus 26 |
+| Ch6 tier 1 (world, Ember, Gale) | 24-29 | Matron 28, Roc 30 |
+| Ch6 Mire / Veil Lantern | 31-33 / 34-36 | Mire Mother 33, Prime Lens 37, Orme 36 |
+| Ch6 Rime | 36-39 | Hoarfrost 40 (Mira alone) |
+| Ch7 Seabed Gate | 38-40 | (main builder) |
+| Ch8 Deep Clock | plan 43-47 (rows still placeholders) | Warden |
+
+Ch3-5 were raised 2 levels and the Lantern 3 in the fix pass; the bosses of Ch3-5
+were left where they were (raising them with the party ~1 level lower made Vash and
+the Index Engine far too hard). Expected party levels with the scale: about Ch2 11,
+Ch3 15, Ch4 21, Ch5 25-26, Mire 35-36, Lantern 37, Rime 39. Check the chain numbers in
+STATUS.md ("Economy fix pass").
+
+## Shops
+| Shop (`SHOPS` key) | Where, when | What it is for |
+|---|---|---|
+| `brindle` | Bram's store, Ch1 | Cutlass, Oilskin, tonics |
+| `gallow` | Gallow shop, Ch2 | Padded Vest, Gull Feather, Anchor Pin, Oilskin (no Harpoon: three chests hold it) |
+| `abbey` | Tidewife trader, Ch3 | tier 3: Reef Sabre, Whaler Spear, Scale Jerkin |
+| `veil`, `veil_arms` | Veil, Ch4 | tier 4: Leviathan Tine, Coral Mail. No Keeper Blade / Prism Staff: the Archive's chests give both |
+| `kestrel` | Tamsin's sea chest, fort barracks (sign 29,9; after TAMSIN_JOINED), Ch5 | Deep Tonic, Tide Draught, Storm Jar, salts |
+| `hask` | the Hask smith (net-house sign 33,22), Ch6 from the start | tier 5 weapons, Deep Tonic, Sea Salve |
+| `veil_late` | Veil outfitter after IA_DONE, Ch6 tier 2 | tier 5 armour, Gale Charm, Steady Hand |
+| `gate_camp` | Ch7 gate camp sutler (the main builder places the NPC) | tier 6 gear, Starwater |
+
+Append new shops at the end of `SHOPS` (scripts compile `shop NAME` to its index).
+Item names must be 14 characters or fewer (the shop list prints the price at column 22).
+
+## Gear tiers
+| Tier | Mira | Osk | Pell | Tamsin | Armour |
+|---|---|---|---|---|---|
+| 3 (Ch3) | Reef Sabre 26 | Whaler Spear 31 | Prism Staff 15 (chest) | - | Scale Jerkin 23 |
+| 4 (Ch4) | Keeper Blade 40 (chest) | Leviathan Tine 46 | Archivist Rod 24 (chest) | Naval Pistol 28 (chest) | Coral Mail 32, Lumen Robe 20/30 |
+| Ch6 Gale | | | | Rifled Pistol 42 (Roc) | |
+| 5 (Ch6) | Squall Sabre 48 | Narwhal Pike 52 | Lamplight Rod 28 | Long Musket 48 | Reefplate 36/18, Tidesilk Robe 24/36, Signal Coat 30/22 |
+| 6 (Ch7) | Lantern Edge 54 | Deepwater Fork 58 | Aurora Staff 31 (Prime Lens) | Sea Carbine 55 | Abyssal Mail 41/22 |
+| end | Dawnsteel 58 | Abyss Trident 64 | Starglass 34 | Corvane Arms 60 | Tidewarden 46/40 |
+
+Boss drops are unique: Matron Cinder Scale (def +10), Mire Mother Reed Ring (str +10),
+Prime Lens Aurora Staff, Hoarfrost Rime Heart (all +4). Gold check: Ch4-6 pay about
+25k; the tier 5 set costs about 31k, so a player chooses who to upgrade first.
+
+## Items
+- Heals: Tonic 60, Strong Tonic 240, Deep Tonic 600 (Ch5+), Kelp Wrap 120 to all,
+  Sea Salve 300 to all (Ch5+), Tide Draught full (900 g, Ch5+), Starwater (3,000 g, Ch7).
+- Drops: Remedy at most 16/256 and Lamp Oil 20/256 (they used to pile up: 38
+  Remedies unused at the Rime). From L23 Strong Tonic drops became Deep Tonic, and
+  from L26 Kelp Wrap became Sea Salve. Append new consumables at the end of
+  `CONSUMABLES` so saved ids stay put.
+- Damage items carry an element in the ItemTable p2 byte (`gamedata.DAMAGE_ELEM`):
+  Storm Jar storm (400), Firecracker fire. `bt_action.asm @damage` reads it.
+
+## Checking it
+The chain bots model a player who shops: `Play.buy(...)` in tools/emu/playkit.py pays
+shop prices straight into WRAM at the shop points in each `play_chN.py` (it models
+the purchase, not the shop screen), then equips the best gear and hands out charms
+(`auto_charms`). `PLAY_NOBUY=1` runs the chain as a player who never shops.
+Log a run with `milestones/economy-r1/scripts/runner.py` around each play script
+(`chain.sh`), then `an.py` for per-area gold, levels and HP loss. Targets: every
+tower boss costs 30-50% party HP, Vash stays the Ch5 peak, gold left at the Rime
+under ~5k for a buyer, no wipes in normal order.

@@ -72,6 +72,7 @@ try:
     print('party', party())
     if 1 not in party():
         raise GameOver('Osk did not join')
+    p.buy('Cutlass', 'Padded Vest', 'Padded Vest', 'Strong Tonic', 'Strong Tonic', 'Gull Feather', 'Oilskin')   # a buyer (Brindle + Gallow stock)
     gallow_inn()
     # ---- out to Wreck Hollow (no grinding: the fights on the way are enough) ----
     warp_to(24, 37, 'flats', 'down')

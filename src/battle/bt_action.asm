@@ -471,7 +471,9 @@ BtActItem:
  sta bt_kind
  lda #$8000
  tsb bt_power
- lda #2                  ; fire
+ ldx bt_cur              ; element from the item's p2 byte (Storm Jar storm,
+ lda b_arg,x             ; Firecracker fire; gamedata.DAMAGE_ELEM)
+ jsr BtItemP2
  sta bt_elem
  bra @go
 @full:

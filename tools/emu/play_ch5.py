@@ -146,6 +146,7 @@ try:
     warp_to(10, 22, 'fort_barracks', 'up')
     go(11, 4); p.talk_through('up')                      # the roster: today's code
     go(28, 10); p.talk_through('up', presses=80)         # Tamsin's bunk (Osk and Tamsin), heal, save
+    p.buy('Deep Tonic', 'Deep Tonic', 'Deep Tonic', 'Deep Tonic', 'Tide Draught')   # Tamsin's sea chest (shop kestrel)
     warp_to(15, 16, 'fort_yard', 'down')
     # ---- armoury ----
     warp_to(37, 22, 'fort_armoury', 'up')

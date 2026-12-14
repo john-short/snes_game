@@ -197,8 +197,13 @@ script v_vendor
   end
 
 script v_outfitter
+  if IA_DONE -> late
   text "Outfitter: Staves for scholars, steel for everyone else. Business has been very good since the Proctors started stopping people."
   shop veil_arms
+  end
+late:
+  text "Outfitter: Sea's coming back, and so are the boats. First cargo in a month: reef plate from Hask, silk from the south, and charms off a Gale Rock packet. Pay up before the Admiralty does."
+  shop veil_late
   end
 
 script v_proctor

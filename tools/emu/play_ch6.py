@@ -135,6 +135,8 @@ try:
     scene(lambda: flag('ELDERS_DONE'), 200)
     need('ELDERS_DONE', 'the elders')
     snap('hask elders')
+    p.buy('Narwhal Pike', 'Squall Sabre', 'Long Musket', 'Lamplight Rod', 'Deep Tonic', 'Deep Tonic', 'Deep Tonic',
+          'Sea Salve', 'Sea Salve')   # the Hask smith (shop hask)
     board(14, 22, 35)
     # ---- the Skerry Light ----
     grind_world(27)
@@ -265,6 +267,8 @@ try:
     d.step('up'); d.wait(30)
     scene(lambda: flag('IA_DONE') and d.r16('world_on'), 400)
     need('IA_DONE', 'the chancel scene')
+    p.buy('Reefplate', 'Reefplate', 'Signal Coat', 'Tidesilk Robe', 'Steady Hand', 'Deep Tonic', 'Deep Tonic',
+          'Sea Salve')   # a sail back to Veil (shop veil_late)
     print(f'  caches: {[flag("IA_GOT%d" % i) for i in (1, 2, 3)]}')
     d.wait(60)
 

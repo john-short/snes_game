@@ -198,6 +198,63 @@ class Play:
                     name = next(k for k, v in G.ITEM_IDS.items() if v == best)
                     print(f'  (equipped {name} on member {m})')
 
+    # charm scores per member (0 Mira, 1 Osk, 2 Pell, 3 Tamsin): what a player would wear
+    CHARM_SCORE = {'str': (1, 1, 0.2, 1), 'mag': (0.6, 0.1, 1, 0.3), 'def': (0.8, 0.8, 0.8, 0.8),
+                   'agi': (0.6, 0.6, 0.6, 0.7), 'all': (5, 5, 5, 5), 'luck': (0.1, 0.1, 0.1, 0.1),
+                   'nopoison': (2, 2, 2, 2), 'nosleep': (3, 3, 3, 3)}
+
+    def auto_charms(self):
+        """Hand out the bag's charms the way a player would (best score first; the
+        economy review r1 found the bots never wore any)."""
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+        import gamedata as G
+        w, S = self.d.e.wram, self.S
+        inv = S['inventory']
+        info = {G.ITEM_IDS[c[0]]: c for c in G.CHARMS}
+        party = self.party()
+        for m in party:                                   # take everything off, then deal out again
+            rec = S['chars'] + m * 64
+            if w[rec + 28]:
+                w[inv + w[rec + 28]] += 1
+                w[rec + 28] = 0
+        options = []
+        for iid, (name, price, eff, val) in info.items():
+            for _ in range(w[inv + iid]):
+                for m in party:
+                    options.append((self.CHARM_SCORE[eff][m] * max(val, 1), iid, m))
+        options.sort(reverse=True)
+        worn = set()
+        for score, iid, m in options:
+            if m in worn or not w[inv + iid]:
+                continue
+            w[inv + iid] -= 1
+            w[S['chars'] + m * 64 + 28] = iid
+            worn.add(m)
+
+    def buy(self, *names):
+        """Test shortcut for a player who shops: pay the shop price for each item that
+        is still affordable, in order, straight into WRAM (the shop screen is the UI
+        thread's; this models the purchase, not the menu). Used by the chain so the
+        economy can be checked with gear a buyer would own. PLAY_NOBUY=1 skips it
+        (a player who never shops)."""
+        if os.environ.get('PLAY_NOBUY'):
+            return
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+        import gamedata as G
+        w, S = self.d.e.wram, self.S
+        price = {it[0]: it[1] for it in G.CONSUMABLES + G.WEAPONS + G.ARMOUR + G.CHARMS}
+        g = w[S['gold']] | w[S['gold'] + 1] << 8 | w[S['gold'] + 2] << 16
+        got = []
+        for n in names:
+            if price[n] <= g and w[S['inventory'] + G.ITEM_IDS[n]] < 99:
+                g -= price[n]
+                w[S['inventory'] + G.ITEM_IDS[n]] += 1
+                got.append(n)
+        w[S['gold']], w[S['gold'] + 1], w[S['gold'] + 2] = g & 255, g >> 8 & 255, g >> 16
+        print(f'  (bought {", ".join(got) or "nothing"}; {g} gold left)')
+        self.auto_equip()
+        self.auto_charms()
+
     def battle(self):
         d, S = self.d, self.S
         self.auto_equip()
@@ -233,8 +290,8 @@ class Play:
                 lp = d.r16('b_lp', 2 * me)
                 if d.r16('b_status', 2 * me) & 0x0008:          # silenced: no Arts
                     lp = 0
-                tonic = next((t for t in ('ITEM_TONIC', 'ITEM_STRONG_TONIC')
-                              if d.r8('inventory', S[t]) > 0), None)
+                tonic = next((t for t in ('ITEM_DEEP_TONIC', 'ITEM_STRONG_TONIC', 'ITEM_TONIC')
+                              if d.r8('inventory', S[t]) > 0), None)           # strongest first
                 if hurt and who == 0 and lp >= 4:
                     self.command(1); d.tap('down', after=12); d.tap('a', after=24)     # Arts: Mend
                     for _ in range((hurt[0] - me) % size):
@@ -243,8 +300,7 @@ class Play:
                     self.stats['mend'] += 1
                 elif hurt and tonic and (who != 0 or lp < 4):
                     self.command(2)                                                  # Item
-                    if tonic == 'ITEM_STRONG_TONIC':
-                        self.pick_item(S[tonic])
+                    self.pick_item(S[tonic])
                     d.tap('a', after=24)
                     for _ in range((hurt[0] - me) % size):
                         d.tap('down', after=12)

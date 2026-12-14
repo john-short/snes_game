@@ -235,6 +235,7 @@ Check `build/battle_party_preview.png`. The menu portrait is pose 0.
 ## Items, arts, shops, characters (tools/data/gamedata.py)
 `CONSUMABLES`, `KEY_ITEMS`, `WEAPONS`, `ARMOUR`, `CHARMS` (names give ids), `ITEM_DESC`, `ARTS` + `ART_DESC`, `CHARACTERS`, `SHOPS`.
 Scripts refer to items, arts, shops and formations by name. The compiler normalises case and spaces.
+Append new items and shops at the end of their lists (ids are positions; saves and `shop` ops use them). Where each shop and gear tier sits, and the drop/heal policy: [ECONOMY.md](ECONOMY.md).
 
 ## A song
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).

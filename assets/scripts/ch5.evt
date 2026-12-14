@@ -541,6 +541,18 @@ script f5_bunk_lamp
   text "Osk: Sailors miss the lights. Even the ones who put them out."
   end
 
+# economy r1: the Kestrel's purser stores in Tamsin's sea chest, sold for the crew (Ch5 shop)
+script f5_slops
+  ifnot TAMSIN_JOINED -> shut
+  text "The sea chest stencilled T. HALE. Inside, packed tight: tonics, oil, salts, and a ledger in the same upright hand as the Kestrel's log."
+  text "Tamsin: The Kestrel's slops. The purser's stores, signed out to me when they paid off the crew. Take what you need and put the coin in the tin."
+  text "Tamsin: It goes to six people in six ports. I'll see they get every penny."
+  shop kestrel
+  end
+shut:
+  text "A sea chest with T. HALE stencilled on the lid. It is locked."
+  end
+
 script f5_tamsin_bunk
   if OSK_TALKED -> camp2
   ifnot OSK_FREED -> rest

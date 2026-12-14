@@ -247,7 +247,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   Flags, status and buffs are defined in battle/battle.inc.
 - The round loop picks commands (Fight, Arts, Item, Guard, Run), orders turns by agi + rand, and runs actions
   (bt_action.asm; the formulas are mirrored in tools/data/balance.py). Enemy AI uses weighted tables, with ai2 below half HP.
-- Victory: XP, gold, drops, level-ups and new arts are written back to the char records (`BtWriteBack`).
+- Victory: XP, gold, drops, level-ups and new arts are written back to the char records (`BtWriteBack`). Each member's XP is scaled by its level over the formation's average enemy level (`BtGainXp`, `XpGapScale`; docs/ECONOMY.md).
 
 ## Menus (bank $83)
 Generic list engine (`m_*` vars, draw and move callbacks), party portraits (battle idle frames as OBJ),

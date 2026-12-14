@@ -224,6 +224,8 @@ m7_s1:       .res 2
 m7_s2:       .res 2
 m7_s3:       .res 2
 bt_try:      .res 2      ; BtRandomPartyTarget: tries left before a swallowed member may be picked
+bt_avg_lv:   .res 2      ; victory: the formation's average enemy level (XP gap scale, BtGainXp)
+bt_xp_mem:   .res 4      ; victory: one member's share of bt_xp_sum after the gap scale
 bt_ram_end:
 .endv
 .assert bt_ram_end <= $1E00, "battle RAM overflows into stack"
