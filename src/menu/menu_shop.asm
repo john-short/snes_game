@@ -284,12 +284,16 @@ MnShopMoved:
  LPTR MStrOwned, ptr0
  jsl PrintStr
  MATTR PAL_WHITE
+ inc t0                  ; "Owned 15" (UI review r1 P2 #15)
  ldx m_tmp+10
  lda inventory,x
  and #$00FF
  ldx #2
  jsl PrintNum
- ; equipment: show who can use it
+ ; equipment: the party members who have joined and can use it, each name
+ ; gold if it would raise their stats (sum of all six), white if no change,
+ ; grey if lower (UI review r1 P1 #4: it listed everyone, even Tamsin before
+ ; she joins, and cut her name to "Tamsi")
  lda m_tmp+10
  jsr MnItemOff
  lda.l ItemTable+IT_TYPE,x
@@ -298,27 +302,88 @@ MnShopMoved:
  bcs +
  rts
 +
+ sec
+ sbc #3
+ sta m_tmp+6             ; slot
  lda.l ItemTable+IT_USERS,x
  and #$000F
  sta m_tmp+12
  lda #13
  sta t0
- ldy #0
--
+ stz m_tmp+8             ; party slot
+@who:
+ ldx m_tmp+8
+ lda party,x
+ and #$00FF
+ cmp #4
+ bcs @next
+ tay
  lda m_tmp+12
  and BitMask8,y
  and #$00FF
- beq ++
- phy
+ beq @next
  tya
- ; only show members who have joined (any record with level > 0 joins later;
- ; show all names for simplicity)
+ sta m_tmp+4             ; char id
+ lda t0
+ pha
+ lda m_tmp+4
+ jsr MnShopGain
+ tay
+ pla
+ sta t0
+ lda #3
+ sta t1
+ MATTR PAL_WHITE
+ tya
+ beq ++
+ bmi +
+ MATTR PAL_GOLD
+ bra ++
++
+ MATTR PAL_GREY
+++
+ lda m_tmp+4
  jsr MnPrintCharName
  inc t0
- ply
-++
- iny
- cpy #4
+ MATTR PAL_WHITE
+@next:
+ inc m_tmp+8
+ lda m_tmp+8
+ cmp #4
+ bne @who
+ rts
+
+; A = char id: (sum of stats wearing item m_tmp+10 in slot m_tmp+6) - (sum now), signed
+MnShopGain:
+ .ai16
+ pha
+ jsr MnCalcStatsBase
+ jsr MnStatSum
+ sta m_tmp+2
+ lda m_tmp+6
+ sta m_ovs
+ lda m_tmp+10
+ sta m_ovi
+ pla
+ jsr MnCalcStats
+ lda #$FFFF
+ sta m_ovs
+ jsr MnStatSum
+ sec
+ sbc m_tmp+2
+ rts
+
+; A = sum of m_stat (6 words)
+MnStatSum:
+ .ai16
+ ldx #0
+ lda #0
+-
+ clc
+ adc m_stat,x
+ inx
+ inx
+ cpx #12
  bne -
  rts
 
@@ -429,11 +494,12 @@ MnQuantity:
  .ai16
  lda #1
  sta m_qty
- MWIN 8, 12, 18, 5
- MPRINT MStrQty, 10, 13
- MPRINT MStrTotal, 10, 15
+ ; over the price column, clear of the item names (UI review r1 P2 #13)
+ MWIN 16, 12, 15, 5
+ MPRINT MStrQty, 18, 13
+ MPRINT MStrTotal, 18, 15
 @draw:
- lda #19
+ lda #27
  sta t0
  lda #13
  sta t1
@@ -449,7 +515,7 @@ MnQuantity:
  sta m_total
  lda t3
  sta m_total+2
- lda #16
+ lda #22
  sta t0
  lda #15
  sta t1
@@ -521,11 +587,11 @@ MnQuantity:
 MnQtyClose:
  .ai16
  ; repaint the list window area under the picker
- lda #8
+ lda #16
  sta t0
  lda #12
  sta t1
- lda #18
+ lda #15
  sta t2
  lda #5
  sta t3
@@ -700,7 +766,7 @@ MStrShopModes: .db "Buy   Sell  Leave", 0
 MStrWelcome: .db "Welcome! Take a look.", 0
 MStrOwned: .db "Owned", 0
 MStrQty: .db "Quantity", 0
-MStrTotal: .db "Total", 0
+MStrTotal: .db "Cost", 0
 MStrInn1: .db "A night's rest: ", 0
 MStrInn2: .db "G.", 0
 MStrInnChoice: .db "Stay    Leave", 0

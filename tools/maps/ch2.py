@@ -562,7 +562,7 @@ def flats():
     # the first of their group, so a group reads as one larger pan or a chain.
     groups = [
         [('salt_a:long', 25, 9, False, False), ('salt_a:small', 32, 12, True, True)],     # the big double pan in the north
-        [('salt_a:tall', 14, 21, False, False)],                                     # by the trail, alone
+        [('salt_a:tall', 12, 25, False, False)],                                      # by the trail, alone (clear of it)
         [('salt_a', 47, 27, True, True)],                                       # under islet_b's south face
         [('pond_c:wide', 29, 28, False, False), ('pond_c:small', 33, 32, True, False)],    # a pool and its overflow
         [('pond_c:long', 54, 31, False, False)],

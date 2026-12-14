@@ -239,6 +239,27 @@ that reviewers should look at. It is a work in progress, not a final report.
   `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
   Open: the causeway texture still repeats every 16 px on long straight runs.
 
+## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
+- Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
+  into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.
+- Brindle's drained bay: tileset `village` lost the open sea (Brindle has none) and tpool_c; palette 5 is the
+  seabed's (`BAY`): a 64-px wet-mud block (`bay64_tex`, the Flats crack network, soft damp seams) laid as
+  `bay<x%4><y%4>` by ch1.bay_ground, props on it as combo metatiles `bay..+<prop>`, dull grey-blue rain
+  pools on the block's 4-cell phase, a granite quay wall face (`quay_f0/f1/fl/fr`, weed fringe, tide mark),
+  the pier on pilings (`pierp`), hulls with shadows, wrack instead of square kelp. Fisher Tam stands on the
+  mud at 18,25 (the quay face is solid).
+- Mode 7 world map: a designed pixel-art tile kit (PIPELINES world map) instead of k-means over an airbrushed
+  painting; KS 136 and the camera 256 px back (1:1 at the yacht, was 2x); distance haze capped so the
+  horizon is not white.
+- Interiors: ts_interior styles (`STYLE`: Brindle whitewash, Gallow brick and tar, Veil plaster and arched
+  windows), rugs `rug_b` (striped) and `rug_c` (medallion), a stone threshold doorway. Only Brindle's set is
+  built so far; `interior_port`/`interior_veil` go into build_tilesets once tile compression frees banks.
+- Veil city: roofs in three materials (ch4 `ROOF_MAT`: slate, clay pantiles `roofr*`/`eaver`, copper
+  `roofc*`/`eavec`), the south terraces split into separate houses, the roofscape broken into houses of
+  mixed material, the east of the square no longer mirrors the west, the dome on a drum with a lantern.
+- Flats: the lone salt pan moved off the trail (12,25).
+- Open: Gallow/Veil/Tolle interiors on their own sets, wall depth in rooms, Brindle scale (style r1 S16).
+
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
   round turrets, slate roofs; rock-lip coast with surf; the boat hauled up, the signal mast, stores under a
@@ -376,6 +397,33 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Open: the precinct water is a straight horizontal line (the flood effect), no splash or wade sound; the race has no
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
+
+## UI review r1 fixes (milestones/ui-r1, fixes and shots in milestones/ui-fix-r1, Dec 14)
+- P1-1 title: New Game / Continue / Options and the credits are VWF canvases; the credits are two light-grey lines
+  10 px apart at rows 24-26, the menu items 16 px apart at rows 17-21. Nothing overlaps.
+- P1-2 battle status: names in the VWF (`BtDrawNames`), HP `cur/max` 4 digits each from col 17, LP at 27-29,
+  ailment letter at col 30. "Tamsin 355/355" has room.
+- P1-3 status screen: rows 16 px apart in the header (name + Lv, title, HP / Exp, LP / Next), stats and equipment
+  every other row, a 48x48 face cell; L/R order fixed (P2-14).
+- P1-4 shops: only joined members who can use a piece of gear, gold when it raises their stat total, white when
+  equal, grey when lower; "Owned 15" spacing (P2-15); the quantity popup sits over the price column (P2-13 part).
+- P1-5 saving over a used file asks "Overwrite File n?  Yes  No".
+- P1-6 Options (field menu and title): Message speed (Instant / Fast = old speed / Normal / Slow), Battle speed
+  (message pauses x0.5 / x1 / x1.5), Sound Stereo / Mono (new driver command `$07`), Window colour (Blue, Teal,
+  Plum, Slate, Umber; live). Saved in SRAM `$70:1800`, apart from the files. Checked in bsnes (persists over reset).
+- P2-7 (part): VWF now on the title, the field Yes/No box and the battle names. Field menus, shops, the inn box and
+  the save screen still use the fixed 8x8 font.
+- P2-8 (part): main menu, status and equip have a blank row between groups; equip compare is "129 > 115" with
+  spaces. Battle status and the battle Arts/Item lists still use 8 px rows (no tile rows to spare).
+- P2-9: the window gradient's top is darker (white text 7:1, was 3.9:1), so the battle Arts/Item windows read.
+- P2-10: main menu fits 4 members (6 rows each, LP off the frame), Options command, map name in its own strip.
+- P2-12: key items are listed after everything else in Items.
+- Open from the review: one portrait source (P2-11, the portraits thread puts 48x48 faces in the cells left for
+  them: main menu cols 1-6 rows slot*6+1..+6, status x 8-55 y 16-63), the rest of P2-7/P2-8, item target picker
+  still covers names (P2-13), battle descriptions (P2-16), overscan margins on the shop/desc windows at row 0
+  (P2-17), P3-18 to P3-21.
+- Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
+  overwrite prompt (No keeps, Yes writes), load after a reset.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

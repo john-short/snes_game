@@ -80,8 +80,14 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | Tiles (`vwf_base`) | Canvas |
 |---|---|
 | 0-167 | field dialogue; battle message bar (30x2); battle arts/item list (28x6). Only one at a time |
-| 168-203 | battle command box (6x6); title "Press Start" (16x2) and game-over lines (24x3) use 168+ too |
+| 168-203 | battle command box (6x6); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
 | 204-209 | battle list cursor column (1x6) |
+| 210-233 | battle status names (6x4, `BtDrawNames`) |
+| 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
+
+A routine that draws on its own canvas while another is open (Yes/No over the dialogue, the battle names) pushes the
+pen vars `vwf_x..vwf_base` and pops them after, **except `vwf_lo`/`vwf_hi`**: those hold the pending upload range,
+and putting the old range back drops the new canvas's tiles (they show stale VRAM: GOTCHAS).
 
 `VwfOpen` maps the tilemap and waits for the blank canvas to upload (use it once per window draw). To repaint an
 open canvas, use `VwfClear` + drawing: that doesn't wait, so menus that repaint on cursor moves lose no input.
@@ -170,7 +176,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   transparent), and ch4 paints colour 0 per line there (sky gradient, `WorldSky`); ch5 adds a haze with COLDATA
   (`WorldFog`, CGADSUB `$01`); ch6 (mode 0, `WorldSelHdma`) switches M7SEL to `$C0` from `WORLD_HORIZON` down,
   so off the plane repeats character 0, which m7world.py makes the rim's haze tile (a map edge fades into haze
-  instead of ending in a wall with sky under it). HDMAEN `$76`. The camera is 128 px behind the yacht (yacht at screen line 176).
+  instead of ending in a wall with sky under it). HDMAEN `$76`. The camera is 256 px behind the yacht (WORLD_BACK; WorldCamera adds sin/cos * 256 >> 8 unscaled), KS 136, yacht at screen line 176.
 - Terrain bytes (class | region<<4) are copied to `$7F0000` (shares MAP_BUF); `WorldClassMax` gives each class a
   top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set, and ice at `W_ICE_MAX` once `LANTERN_MAST` is: `w_float`, `w_mast`). Lit towers raise
   their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
@@ -253,7 +259,20 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 
 ## Menus (bank $83)
 Generic list engine (`m_*` vars, draw and move callbacks), party portraits (battle idle frames as OBJ),
-Items, Arts, Equip with stat preview, Status, Order, Save, shops (buy and sell), title, game over.
+Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy and sell), title, game over.
+- Main screen (UI review r1): party window cols 0-20 rows 0-25, one 48x48 face cell per member (cols 1-6, rows
+  slot*6+1..+6; the 32x32 portrait sits at x 16, y = name row * 8); text from col 8 on the "name row" (`MnSlotRow`:
+  slot*6+2): name + Lv, status, HP, (blank), LP. Commands cols 21-31 rows 0-16 (cursor col 22, labels col 24),
+  time/gold rows 16-25, the map name rows 25-27. With `m_pcol` != 0 (the Items/Arts target picker) the party window
+  is cols m_pcol..+20, rows 4-26, 5 rows a member, the same column offsets.
+- Status: header rows 0-11 (48x48 face cell x 8-55, y 16-63), stats and equipment every other row from row 14.
+  L / Left goes back, R / Right forward (`MnNextMember` takes the pad bits; it starts from the member on screen).
+- Options (`menu_opts.asm`): from the main menu and the title. Message speed (`cfg_msg` frames a character in
+  `TextShow`, 0 = the page at once), battle speed (`BtSpeedScale` halves or x1.5 every `BtWait`/`BtWaitOrButton`),
+  Stereo/Mono (driver cmd `$07`), window colour (`WinGradSetup` points HDMA 4-7 at the theme's tables, live).
+  `CfgLoad` runs at boot before `WinGradSetup`; `CfgApplySound` after `SpcBoot`.
+- Save over a used file asks "Overwrite File n?" (`MnConfirmOverwrite`). Shops list only joined members who can
+  use a piece of gear, gold if it raises their stat total, grey if lower (`MnShopGain`). Items lists key items last.
 
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
@@ -275,5 +294,5 @@ Items, Arts, Equip with stat preview, Status, Order, Save, shops (buy and sell),
 - 65816 side (spc.asm): IPL upload at boot (the image spans banks `$A0`-`$A1`: SpcBoot switches source bank
   at 32 KB), then commands. Args go in ports 1-3, then a new sequence number in port 0, and the driver
   echoes it back. `$01` LOAD song (length in p2/p3, p3 bit 7 = slot B; streamed 3 bytes per handshake),
-  `$02` SFX, `$03` STOP, `$04` FADE, `$05` master volume, `$06` RESUME slot A. `SpcPlaySong` sends RESUME
+  `$02` SFX, `$03` STOP, `$04` FADE, `$05` master volume, `$06` RESUME slot A, `$07` MONO (p2 = 1: `WriteVolume` uses the centre pan for every voice; Options > Sound, `SpcMono`). `SpcPlaySong` sends RESUME
   by itself when asked for the field song slot A still holds (`spc_song_a`).

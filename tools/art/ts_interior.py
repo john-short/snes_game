@@ -188,9 +188,40 @@ def lit(base, col):
 
 
 # ---------------------------------------------------------------------------
-def build_interior(outdir=None):
-    ts = Tileset('interior')
-    for i, pal in enumerate((FLOOR, WARM, STONE, FURN, LIGHT, NATURE, LENS), 1):
+# Per-town materials (early-art r1 P1 4): the same furniture, each town's own walls, floor and
+# rugs. Slots stay put; only palettes 1 (floor, rug) and 2 (walls, trim, glass) change.
+STYLE = {'interior': 'brindle', 'interior_port': 'gallow', 'interior_veil': 'veil'}
+TOWN_FLOOR = {
+    # whitewashed fisher cottage: pale scrubbed boards, an indigo rag rug
+    'brindle': H('#1a1014', '#4a3624', '#74583c', '#94744e', '#b49464',
+                 '#3a3a48', '#545664', '#6e707c', '#8a8a94',
+                 '#1e3048', '#2e4c6c', '#4a7092', '#d8c8a0', '#2a1e1a', '#cbb084'),
+    # port tavern: tarred dark boards, a green and ochre runner
+    'gallow': H('#140c0c', '#2a1a14', '#3e281c', '#563826', '#6e4a30',
+                '#3a3a48', '#545664', '#6e707c', '#8a8a94',
+                '#2a3a22', '#44582e', '#6a7a3a', '#c09a48', '#1a1210', '#8a6440'),
+    # Veil: honey boards under an Archive-blue rug with brass
+    'veil': H('#1a1014', '#3e2a1c', '#664630', '#87603e', '#a87c50',
+              '#3a3a48', '#545664', '#6e707c', '#8a8a94',
+              '#1a2444', '#2c4478', '#4a68a4', '#d0aa4c', '#24181a', '#c49a68'),
+}
+TOWN_WALL = {
+    'brindle': H('#1a1014', '#3a3430', '#5a524c', '#cfc8bc', '#e6e0d4', '#f6f2ea',
+                 '#5a4a3a', '#7a664e', '#9a8466', '#3a5c8c', '#6a90c0', '#8cc0e0', '#d8f0fa',
+                 '#c8a050', '#a43a32'),
+    'gallow': H('#120c0c', '#2a2020', '#463634', '#6a2e24', '#8e4030', '#b05a40',
+                '#1e1a1a', '#2e2826', '#4a3e36', '#3a5c8c', '#6a90c0', '#8cc0e0', '#d8f0fa',
+                '#c8a050', '#a43a32'),
+    'veil': H('#141420', '#2a2a36', '#4a4a58', '#b8b0a0', '#d0c8b6', '#e4dccc',
+              '#6a6a78', '#8a8a96', '#aaaab4', '#2c4880', '#4a6aa8', '#8ab0e0', '#e0f0fa',
+              '#c8a040', '#8a2e30'),
+}
+
+
+def build_interior(outdir=None, name='interior'):
+    style = STYLE[name]
+    ts = Tileset(name)
+    for i, pal in enumerate((TOWN_FLOOR[style], TOWN_WALL[style], STONE, FURN, LIGHT, NATURE, LENS), 1):
         ts.palette(i, pal)
     ts.cycle(5, 1, 3, 6)          # hearth flames
     ts.cycle(7, 7, 2, 23)         # stars twinkle
@@ -233,6 +264,26 @@ def build_interior(outdir=None):
             elif (x + y) % 8 == 4 and (x - y) % 8 == 4:
                 rug.px[y][x] = RUG_GOLD
     ts.add_terrain('rug', terrain_quadrants(rug, wood, edge_col=RUG_GOLD, edge2_col=RUG[0], depth=2, radius=2))
+    # two more rugs so no two rooms share one: a striped rag rug and a bordered field
+    rug_b = Canvas(16, 16, RUG[1])
+    for y in range(16):
+        for x in range(16):
+            band = (y // 2) % 4
+            rug_b.px[y][x] = (RUG[0], RUG[1], RUG[2], RUG[1])[band]
+            if band == 2 and (x + y) % 4 == 0:
+                rug_b.px[y][x] = RUG_GOLD
+    ts.add_terrain('rug_b', terrain_quadrants(rug_b, wood, edge_col=RUG[0], edge2_col=RUG[2], depth=2, radius=3))
+    rug_c = Canvas(16, 16, RUG[0])
+    for y in range(16):
+        for x in range(16):
+            d = abs(x - 7.5) + abs(y - 7.5)
+            if d < 3:
+                rug_c.px[y][x] = RUG_GOLD
+            elif d < 5:
+                rug_c.px[y][x] = RUG[2]
+            elif (x + y) % 2 == 0 and d > 9:
+                rug_c.px[y][x] = RUG[1]
+    ts.add_terrain('rug_c', terrain_quadrants(rug_c, wood, edge_col=RUG_GOLD, edge2_col=RUG[0], depth=2, radius=2))
     runner = Canvas(16, 16, SG[0])
     for y in range(16):
         runner.set(3, y, STOP[1]); runner.set(12, y, STOP[1])
@@ -244,8 +295,21 @@ def build_interior(outdir=None):
     # ---- wall kits ----
     def face_plaster(r, row):
         c = Canvas(16, 16, PLAS[1])
-        for _ in range(8):
-            c.set(r.randrange(16), r.randrange(16), PLAS[0])
+        if style == 'gallow':                 # brick in stretcher bond, tarred posts
+            for y in range(16):
+                for x in range(16):
+                    bx = (x + (4 if (y // 4) % 2 else 0)) % 8
+                    c.px[y][x] = PLAS[0] if (y % 4 == 3 or bx == 7) else (PLAS[2] if y % 4 == 0 else PLAS[1])
+        elif style == 'veil':                 # dressed plaster in big ashlar blocks, a faint joint
+            for y in range(16):
+                for x in range(16):
+                    if y == 7 or (x == (0 if y < 7 else 8)):
+                        c.px[y][x] = PLAS[0]
+                    elif y in (0, 8):
+                        c.px[y][x] = PLAS[2]
+        else:                                 # lime-washed rubble: blotches where the wash is thin
+            for _ in range(8):
+                c.set(r.randrange(16), r.randrange(16), PLAS[0])
         for _ in range(5):
             c.set(r.randrange(16), r.randrange(16), PLAS[2])
         if row == 0:                 # timber posts break the plaster
@@ -378,6 +442,12 @@ def build_interior(outdir=None):
         ts.add(nm, lower, upper=cv, attr=SOLID, upper_pri=False, base=base)
 
     def win(cv):
+        if style == 'veil':                   # tall arched sash, stone surround
+            cv.rect(3, 4, 10, 11, W_OUT); cv.ellipse(7.5, 4, 5, 3.5, W_OUT)
+            cv.rect(4, 5, 8, 9, GLASS[0]); cv.ellipse(7.5, 5, 4, 2.5, GLASS[0])
+            cv.rect(4, 4, 3, 5, GLASS[1]); cv.vline(7, 2, 12, TIMB[2]); cv.hline(4, 9, 8, TIMB[2])
+            cv.rect(2, 14, 12, 2, TIMB[2]); cv.hline(2, 15, 12, W_OUT)
+            return
         cv.rect(2, 2, 12, 12, W_OUT); cv.rect(3, 3, 10, 10, TIMB[1])
         cv.rect(4, 4, 8, 8, GLASS[0]); cv.rect(4, 4, 4, 4, GLASS[1]); cv.set(9, 9, GLASS[1])
         cv.vline(7, 4, 8, TIMB[1]); cv.hline(4, 7, 8, TIMB[1])
@@ -559,10 +629,11 @@ def build_interior(outdir=None):
     for pre, top, out, day in (('', WTOP, W_OUT, GLASS[1]), ('s', STOP, S_OUT, S_LIGHT)):
         dw = Canvas(16, 16, top[0])
         dw.rect(2, 0, 12, 16, out)                            # opening
-        for y in range(4, 16):                                # daylight on the step
+        for y in range(3, 16):                                # the day outside: a flat, bright doorway
             for x in range(3, 13):
-                if K.bayer(x, y) < (y - 4) / 12:
-                    dw.px[y][x] = day
+                dw.px[y][x] = day if y > 5 or K.bayer(x, y) < (y - 2) / 4 else out
+        dw.rect(2, 0, 12, 3, top[1]); dw.hline(2, 2, 12, out)  # lintel shadow
+        dw.rect(1, 13, 14, 3, top[1]); dw.hline(1, 13, 14, out)   # stone threshold
         dw.vline(1, 0, 16, out); dw.vline(14, 0, 16, out)
         dw.hline(0, 0, 2, out); dw.hline(14, 0, 2, out)
         ts.add(pre + 'doorway', dw, attr=DOOR)
