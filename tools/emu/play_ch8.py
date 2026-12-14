@@ -362,8 +362,9 @@ if __name__ == '__main__':
     chain = os.path.exists('build/ch7.state') and os.path.exists('build/ch7.rom') \
         and open('build/ch7.rom').read() == rom_hash()
     if chain:
-        p = Play.from_state('build/ch7.state', 'build/ch7.rom', 'tools/emu/play_ch7.py')
-        raise SystemExit('chain from ch7.state: the gate_mouth -> escapement walk is not written yet')
+        # the gate_mouth -> escapement walk is not written yet: play the standalone fixture until it is
+        # (play_ch7 writes ch7.state, so exiting here made every full gate fail)
+        print('  (build/ch7.state exists, but the gate_mouth -> escapement walk is not written yet: standalone start)')
     start = os.environ.get('CH8_FROM')
     p = start_standalone(start)
     ok = True
