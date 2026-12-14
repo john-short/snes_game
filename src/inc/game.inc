@@ -164,6 +164,7 @@ hw_ab:         .res 2     ; ... buffer being built (0/1)
 hw_afull:      .res 2     ; nonzero: build the whole table now (HwRestore's first frame)
 bd_half:       .res 2     ; battle backdrop parallax (bt_backdrop.asm): 0 = next build is lines 0-111, 1 = 112-223
 bd_sway:       .res 2     ; ... this table's camera sway (M7A operand)
+bt_wworld:     .res 2     ; world_on saved across a fight (battle.asm: the NMI's world-map HDMA bank write must not run in battle)
 bd_x:          .res 2     ; ... table write offset carried to the second half
 ch_t:          .res 2     ; the Codex chart (hwchart.asm): frame, phase, frames in the phase
 ch_ph:         .res 2

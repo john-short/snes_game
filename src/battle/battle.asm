@@ -14,6 +14,13 @@ StartBattle:
  sta bt_form
  jsl HwPause             ; the field's glow / swell / letterbox channels off (hwfx.asm)
  jsr BtTransition
+ ; a fight from the world map: world_on off for the battle, or the NMI keeps
+ ; pointing ch1/ch2 at the world's perspective bank (w_bank): the backdrop
+ ; parallax reads garbage and the sky gradient scribbles CGRAM (party sprites
+ ; and the horizon garbled). Back on before WorldReenter is chosen.
+ lda world_on
+ sta bt_wworld
+ stz world_on
  jsr BtInit
  jsl FxInit
  pla
@@ -49,7 +56,8 @@ StartBattle:
 +
  lda #0
  sta cursor_on
- lda world_on
+ lda bt_wworld
+ sta world_on
  beq +
  jsl WorldReenter        ; a fight on the world map (field/world.asm)
  bra ++
@@ -148,6 +156,18 @@ BtInit:
  A8                      ; build keeps stale ones (bank $80 shifts), which scribbles CGRAM
  lda #$09
  sta BGMODE
+ ; the field's VRAM layout and sprite sizes: a fight from the Mode 7 world map
+ ; would otherwise keep its 16x16/32x32 sprites (party garbled) and M7SEL
+ lda #VRAM_OBJ_TILES >> 13      ; 8x8 / 16x16 sprites
+ sta OBSEL
+ lda #(VRAM_BG12_TILES >> 12) | ((VRAM_BG12_TILES >> 12) << 4)
+ sta BG12NBA
+ lda #VRAM_BG3_TILES >> 12
+ sta BG34NBA
+ lda #(VRAM_BG3_MAP >> 8) & $FC
+ sta BG3SC
+ stz M7SEL
+ stz mosaic_shadow
  lda #(VRAM_BG1_MAP >> 8) & $FC          ; 32x32
  sta BG1SC
  lda #(VRAM_BG2_MAP >> 8) & $FC

@@ -470,6 +470,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   fight per backdrop from a hask boot, pairs.py the numbers). Target |dL| and |dS| <= 0.12.
 
 ## Battle effects (battle FX r1, Dec 14)
+- **A fight from the world map must not keep `world_on` set**: the NMI writes `w_bank` into ch1/ch2's source bank
+  while it is, so the battle's parallax read garbage and its sky gradient scribbled CGRAM (garbled party, magenta
+  horizon; the Rime bot's first sea fight). StartBattle saves it in `bt_wworld` and clears it after the transition;
+  it is restored before WorldReenter is chosen. BtInit also resets OBSEL (the world uses 16x16/32x32 sprites),
+  BG12NBA/BG34NBA/BG3SC and M7SEL to the field's values.
 - **The CPU multiplier's operands are 8-bit.** `$4202`/`$4203` take 0-255; 256 is written as 0 and the product is 0.
   FxGrow returned 256 at full size and every letterbox/column vanished after 8 frames. Cap scale factors at 255.
 - **bt_fx.asm scratch `fx_s`:** the particle spawner owns `fx_s+0..+14` (`s_x`, `s_y`, `s_n` = +4/+6/+12); window
