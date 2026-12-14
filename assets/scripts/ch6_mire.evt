@@ -284,7 +284,7 @@ script m6_baskets
   text "Pell: Something has been fattened on purpose in the foundations of a lighthouse. Wonderful."
   text "Sister Wren: Not on purpose. Out of fear. I think that's worse."
   text "Osk: When did it start? The baskets."
-  text "Sister Wren: Forty years. When the Mire Light went out the first time, and the Admiralty didn't come to mend it, and the sisters were frightened of the dark."
+  text "Sister Wren: Since before I took the veil. When the Mire Light went out the first time, and the Admiralty didn't come to mend it, and the sisters were frightened of the dark."
   end
 again:
   text "Baskets of fish heads and kelp, waiting by the well. Nobody touches them."
@@ -322,8 +322,8 @@ script m6_sallow
   text "Sister Wren: Mother. Your boards are sinking under you too."
   text "Mother Sallow: Wren. You walked them up here."
   text "Sister Wren: I walked them up here. The sea isn't resting. It's being drunk. You heard the Abbess's bells. You heard what the keeper said."
-  text "Sister Wren: And I saw the baskets. Forty years of baskets, Mother."
-  text "Mother Sallow: And if the lamp burns and that thing wakes? It has eaten for forty years. What does it eat when we stop?"
+  text "Sister Wren: And I saw the baskets. A lifetime of baskets, Mother."
+  text "Mother Sallow: And if the lamp burns and that thing wakes? It has eaten since my mother's time. What does it eat when we stop?"
   text "Mira: Us, probably. So we'll be ready for it."
   text "For a long moment Sallow says nothing. The fog moves between them."
   text "Mother Sallow: ...Then be ready."
@@ -369,7 +369,7 @@ script m6_top
   text "Where she lay, caught in the bars, a brass case gleams under the weed. Inside it, a shard of pale glass."
   give mire_shard
   text "Mira takes the Mire Shard."
-  text "Mother Sallow: Forty years of baskets. And when the fish ran out, it would have had my sisters next."
+  text "Mother Sallow: All those baskets. And when the fish ran out, it would have had my sisters next."
   call m6_relight
 done:
   end
@@ -385,7 +385,7 @@ script m6_relight
   setflag MIRE_LIT
   text "Out in the fog the beam swings round, and the fog parts in front of it like a curtain, and all down the tower the marker lamps answer it, one after another, floor by floor."
   text "Mother Sallow: There. Now it can come back. The sea. Let it come."
-  text "Again, something goes out of Mira along the beam, a little warmth, a little weight. Osk is at her shoulder before she sways."
+  text "Again something goes out of Mira along the beam, and more of it than the last time: warmth, weight, and for a moment the colour out of everything. Osk is at her shoulder before she sways."
   music keeper
   text "Sister Wren comes up the stair and stands with them at the rail. Far below, the bog is shining. Wet, and getting wetter."
   text "Sister Wren: Our reed boats float on a hand's depth of water. Take their floats, Mira. Lash them to your yacht's hull. Wherever the tide comes back, you'll sail over it."

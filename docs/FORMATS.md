@@ -53,6 +53,11 @@ The generator named in each heading is the source of truth: change it and the 65
 
 ## Save files (src/menu/menu_save.asm)
 - SRAM `$70:0000`, 3 files x `$800` bytes. Each file is `"LNSA"`, checksum (word), ~checksum (word), then a copy of `save_start..save_end`.
+- Options at `$70:1800` (menu/menu_opts.asm `CFG_SRAM`; not in any file, so they hold for every file and the title):
+  `"LSCF"`, the `cfg_msg..cfg_end` bytes (ram.inc `$0128`: message speed 0-3, battle speed 0-2, sound 0 stereo /
+  1 mono, window colour = wingrad.py `THEMES` index), then (sum of those bytes) ^ `$A5`. A bad magic, checksum or
+  out-of-range value loads the defaults (fast text, normal battle, stereo, blue). Adding an option: append a byte
+  in ram.inc, a row in `OptLabels/OptChoices/OptCounts/OptHelp`, a range check in `CfgLoad`; old SRAM still loads.
 - The save block's layout is in ram.inc/game.inc (`flags` 128 bytes = 1024 flags, `gold` 4, `play_frames` 4, `party` 4,
   `inventory` 256 counts, `save_map/x/y/dir`, `chars` 4 x 64). **Any change to the save block breaks old saves.** Bump the magic if you change it.
 

@@ -287,7 +287,14 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
 ## The world map (tools/art/m7world.py)
 1. Geography is code: `BASINS` (centre, radii, depth, region), `PLACES`, sailing lanes, the lava zone and the rime
    edge, all on fbm noise; `classify` turns height into terrain classes (sand, mud, salt, wet, water, rock,
-   lane, lava, ice...). `paint` gives each class a painted look; k-means packs the plane into 256 8x8 chars.
+   lane, lava, ice...). The plane is a designed tile kit, not a painting (early-art r1): `RAMPS` gives each
+   class a 4-step ramp; `kit_cells` reads the class at every cell corner and keys each 8x8 cell as a base
+   char (class, tone from hill shade, one of 4 micro-textures) or a corner transition (two classes, 4-bit
+   corner mask, edge bent inside the cell, foam on water, a dark lip on the higher ground, haze by checker);
+   `build` keeps every base key and the most used transitions up to 256 chars (rare ones fall back to the
+   majority class's base char) and places them by key, so nothing is averaged. A 12th kit class is the rim
+   haze; char 0 is its tile (M7SEL `$C0` repeats it past the edge). `paint`/`paint_px` are the old painters,
+   kept for reference. KS 136 / YACHT_BACK 256: 1:1 at the yacht (world.asm's camera uses BACK = 256).
 2. Docks: add a row to `DOCKS` (world x, y, map, arrival cell and dir, condition, launch cell). The build
    checks the launch cell is sailable and writes the `w6_sail_<place>` script; a map's landing row is a row of
    triggers running it (ch6.py `sail_row`). Landmarks: `MARKS` (towers light up when their flag is set).

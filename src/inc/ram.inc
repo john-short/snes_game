@@ -183,6 +183,17 @@ oam_x8:        .res 2
 narr_mode:     .res 1     ; 1 = text shown over black after a fadeout (BG3 only lit)
 .endv
 
+; player options (menu/menu_opts.asm): kept in SRAM at CFG_SRAM, not in the save files
+.virtual $0128
+cfg_msg:       .res 1     ; message speed: 0 instant, 1 fast (1 char a frame), 2 normal, 3 slow
+cfg_bspd:      .res 1     ; battle message pauses: 0 fast (half), 1 normal, 2 slow (x1.5)
+cfg_snd:       .res 1     ; 0 stereo, 1 mono (SPC driver cmd $07)
+cfg_win:       .res 1     ; window colour: tools/art/wingrad.py THEMES index
+cfg_end:
+.endv
+.assert cfg_end <= $0130, "options overrun the VWF pen vars"
+CFG_LEN = cfg_end - cfg_msg
+
 ; Mode 7 battle + yard searchlight (read by NMI/WaitFrame; $0150-$01FF, stack lives at $1FFF down)
 .virtual $0150
 m7_on:         .res 2     ; nonzero: Mode 7 battle (battle/bt_mode7.asm): NMI writes the matrix below, WaitFrame ticks it
