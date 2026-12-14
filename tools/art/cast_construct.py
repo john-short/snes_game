@@ -618,7 +618,7 @@ CAST = {
     'ambry': dict(
         speakers=('Ambry',),
         pal=palette(['#6c4232', '#a4705a', '#cc9a7e', '#e8bea0'], ['#121018', '#2a2832', '#4a4856'],
-                    ['#22262e', '#454c5a', '#6e7686'], '#e0b040', deep='#c6122a'),
+                    ['#4a0c16', '#86182a', '#bc3442'], '#e0b040', deep='#1e0a10'),
         face=HH.Face(jaw=1.14, chin=1.05, nose=1.1, length=1.0, width=1.06), hair='short', hat='proctor',
         hat_ramp=(INK, H0, H1), age=1, eye=H0, mouth='smirk', mood='angry', body=dict(neck=(16.5, 30.5), open_v=False),
         view=dict(yaw=22, top=4.0), bands=True, tabs=True),
