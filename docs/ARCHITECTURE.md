@@ -23,7 +23,7 @@
 |  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (tools/lzss.py, 16 KB chunks; about 64% of raw), `LzTilesUpload` (field/map.asm) decodes each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
-| `$A8-AA`, `$F6` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` follows `SpriteSheetTable` in `$A8`) |
+| `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
@@ -37,7 +37,7 @@
 | `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
-| `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
+| `$87` | field sprite sheets since field cast r2 (was the last TS_BANKS entry; tilesets have 279 KB free without it) |
 | `$FE` | battle effects code + data (bt_fx.asm, build/gfx/battle_fx.asm; `FX_BANK`) (scriptc SPILL_BANKS skips it) |
 | `$FF` | dialogue spill (see the script row above) |
 

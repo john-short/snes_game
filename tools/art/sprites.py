@@ -95,7 +95,7 @@ PALETTES = [
       outline='#142030'),
     # --- Chapter 8: the Deep Clock (docs/CH8_ENDING.md) ---
     # 28 Orla, the first keeper, as the memories show her: pale gold, a coat of a cut nobody wears now
-    P('#f8e4c4', '#f0d488', '#e0cc94', '#8c7448', '#fff8e0', boots='#6c5438', eyes='#4c3c2c'),
+    P('#f8e4c4', '#f0d488', '#b89c5c', '#8c7448', '#c89838', boots='#6c5438', eyes='#4c3c2c', white='#fff8e0'),
     # 29 Clockwrights: hooded brown robes; the memory keeps no faces (skin and eyes one shadow)
     P('#4c3828', '#2c2018', '#5c4430', '#3a2a1e', '#c09048', boots='#1c140e', eyes='#4c3828'),
     # 30 Hollow Keepers: an old long keeper's coat, empty; a thin grey light where the face was
@@ -111,6 +111,8 @@ PALETTES = [
     # 34 Wick Aldous (portrait): fair hair, navy coat, brass
     P('#f2c6a0', '#d4b47a', '#2a3a6c', '#141c3a', '#c8a048', boots='#0c1024', skin_d='#d8a07a',
       hair_d='#a6844c', clothes_d='#141c3a'),
+    # 35 Lieutenant Brask (Ch7, the Meridian's deck): grizzled brown hair, the marines' navy, white breeches, gold
+    P('#e0ac88', '#7a6656', '#2a3466', '#d8d4c8', '#e0b848', boots='#121016', skin_d='#b87c5c'),
 ]
 
 # sheets: name -> (palette id, fieldcast spec)
@@ -154,18 +156,19 @@ SHEETS = [
     ('hoarfrost', 27, dict(hair='hood', lower='robe')),   # the thing in the keeper's chair (Ch6)
     ('varrin_elder2', 22, dict(head='wolf', lower='robe', body='stooped', extras=('shawl', 'cane', 'tail-wolf'))),
     # Chapter 8: the Deep Clock
-    ('orla', 28, dict(hair='long', lower='coat')),                         # the first keeper (Hall memories)
+    ('orla', 28, dict(hair='long', lower='coat', extras=('lamp',))),                         # the first keeper (Hall memories)
     ('robed', 29, dict(hair='hood', lower='robe')),                        # the Clockwrights (memory)
     ('hollow', 30, dict(hair='hood', lower='coat')),                       # a Hollow Keeper: an empty coat
     ('liss', 31, dict(hair='long', lower='coat', extras=('buttons',))),    # Liss Tolle (the Rime memory)
     ('durrow', 33, dict(hair='cap', lower='tails', extras=('beard', 'epaulettes', 'buttons'))),   # Captain Durrow
     ('wick', 34, dict(hair='short', lower='tails', extras=('epaulettes', 'buttons'))),            # Wick Aldous
+    ('brask', 35, dict(hair='crop', lower='tails', extras=('moustache', 'epaulettes', 'crossbelt'))),   # Lt Brask (Ch7)
 ]
 
 FRAMES_PER_SHEET = 9
 # banks the sheets are packed into, in order (a sheet never straddles two); $F6 (taken from the backdrops) holds
 # the overflow since the cutscene poses (emotes.py) ($AB is the battle party, $A2-$A5 songs, $FE battle FX)
-SPRITE_BANKS = [0xA8, 0xA9, 0xAA, 0xF6]
+SPRITE_BANKS = [0xA8, 0xA9, 0xAA, 0xF6, 0x87]   # $87 from TS_BANKS for the right-facing frames (field cast r2)
 
 # slot indices in a character palette (chars.palette / chars.SLOT)
 _CLOTH, _CLOTHD, _FELTD, _WHITE, _GOLD = 6, 7, 9, 12, 13
@@ -244,6 +247,17 @@ def sheet_frames(name, spec):
     """A sheet's 9 frames as they ship: the body (or custom) frames, then the
     1 px walk bob on the step frames (fieldcast.bob) for grown-up bodies."""
     frames = CUSTOM_FRAMES.get(name, fieldcast.frames)(spec)
+    if name not in NO_BOB and spec.get('body') != 'child':
+        for i, f in enumerate(frames):
+            if i % 3:
+                fieldcast.bob(f)
+    return frames
+
+
+def right_frames(name, spec):
+    """The sheet's 3 right-facing frames, relit (fieldcast.right_frames), with
+    the same walk bob as the left ones."""
+    frames = fieldcast.right_frames(spec)
     if name not in NO_BOB and spec.get('body') != 'child':
         for i, f in enumerate(frames):
             if i % 3:
@@ -501,9 +515,13 @@ def build(outdir):
     os.makedirs(outdir, exist_ok=True)
     data = bytearray()
     table = []
+    right = {}                                                 # sheet -> first right-facing frame
     for name, pal, spec in SHEETS:
         frames = sheet_frames(name, spec)
         frames = frames + emotes.pose_frames(name, frames)     # cutscene poses: frames 9-16 (emotes.py)
+        if name not in CUSTOM_FRAMES:                          # relit right-facing frames (field cast r2)
+            right[name] = len(frames)
+            frames = frames + right_frames(name, spec)
         table.append((name, pal, len(data)))
         for f in frames:
             data += frame_bytes(f)
@@ -527,7 +545,7 @@ def build(outdir):
         f.write('SpriteSheetTable:\n')
         # pointer to frame 0 of each sheet + palette (sheets never straddle banks)
         layout = []
-        bank_used = 32 * len(PALETTES) + 4 * len(table) + 8 * len(table)
+        bank_used = 32 * len(PALETTES) + 4 * len(table) + 8 * len(table) + len(table)
         banks = list(SPRITE_BANKS)
         bank = banks.pop(0)
         chunks = []
@@ -556,11 +574,16 @@ def build(outdir):
         pt = emotes.pose_table([name for (name, _, _) in table])
         for i in range(0, len(pt), 8):
             f.write(' .db ' + ', '.join(f'${v:02X}' for v in pt[i:i + 8]) + '\n')
+        # right-facing frames: RightFrame[sheet] = first of 3 (stand, step 1, step 2), $FF = mirror the left ones
+        f.write('RightFrame:\n')
+        rt = [right.get(name, 0xFF) for (name, _, _) in table]
+        for i in range(0, len(rt), 16):
+            f.write(' .db ' + ', '.join(f'${v:02X}' for v in rt[i:i + 16]) + '\n')
         for i, (bank, chunk) in enumerate(chunks):
             fn = f'sprites_{i}.chr'
             open(os.path.join(outdir, fn), 'wb').write(chunk)
             if i == 0:
-                f.write(f".org ${bank:02X}{0x8000 + 32 * len(PALETTES) + 12 * len(table):04X}\n")
+                f.write(f".org ${bank:02X}{0x8000 + 32 * len(PALETTES) + 13 * len(table):04X}\n")
             else:
                 f.write(f'.org ${bank:02X}8000\n')
             f.write(f' .incbin "gfx/{fn}"\n')

@@ -592,9 +592,11 @@ What changed and why: docs/ECONOMY.md.
   under the bicorne, Ambry crimson = canon). Captain Durrow (33) and Wick Aldous (34) have their own sheets (were
   `officer`). Ch8's orla/robed/hollow/liss keep palettes 28-31 in the new kit.
 - Pose frames (emotes.py) read `fieldcast.HEAD_ROWS`/`WAIST_ROW`; checked on all 12 pose sheets and in k_abbess.
-- Chain Ch1-7 passes on the field cast commit. Open: the right-facing frames are the left ones mirrored, so their
-  light comes from the upper right; child and stooped bodies are still small templates; no per-NPC faces beyond
-  hair, hats and beards.
+- Chain Ch1-7 passes on the field cast commit. Open: child and stooped bodies are still small templates; no per-NPC
+  faces beyond hair, hats and beards.
+- r2: right-facing frames are relit, not mirrored (`RightFrame`, 3 frames a sheet in bank `$87`); Lieutenant Brask
+  has his own sheet (palette 35: grizzled, crossbelt, moustache; was `officer`); Orla carries a lit hand lamp
+  (`lamp` extra) in a darker gold coat so she reads against her hair.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
