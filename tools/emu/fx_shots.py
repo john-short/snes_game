@@ -88,7 +88,8 @@ def main():
         return d.r8('chars', m * 64)
 
     def artidx(m, name):
-        lst = [x[0] for x in G.ARTS if x[6] == m and x[7] <= lv(m)]
+        lst = [x[0] for x in sorted((x for x in G.ARTS if x[6] == m and x[7] <= lv(m)),
+                                    key=lambda x: x[7])]   # the menu lists them by level learned
         return lst.index(name) if name in lst else None
     fr = [0]
     dump = [k for k in os.environ.get('FXDUMP', '').split(',') if k]
@@ -100,7 +101,7 @@ def main():
             if fr[0] % a.every == 0:
                 d.e.screenshot(f'{a.out}/{fr[0]:05d}.png')
             if dump:   # FXDUMP=sym,sym,...: their 16-bit values every frame in OUT/dump.txt
-                dumpf.write(f'{fr[0]} ' + ' '.join(f'{k}={d.r16(k):04x}' for k in dump) + '\n')
+                dumpf.write(f'{fr[0]} ' + ' '.join(f'{k}={d.r16(k.split("+")[0], int(k.split("+")[1]) if "+" in k else 0):04x}' for k in dump) + '\n')
     poke16('enc_table', g); poke16('enc_counter', 1); poke16('battle_bg', ORDER.index(a.backdrop))
     w[S['map_flags']] |= 1
     fight = {S['SONG_BATTLE'], S['SONG_BOSS']} | {S['SONG_' + f['song'].upper()] for f in F if f.get('song')}
@@ -136,14 +137,19 @@ def main():
 
     def tap(b, after):
         d.e.set_buttons(b); rec(2); d.e.set_buttons(); rec(after)
+    idle = 0
     while fr[0] < a.frames:
         rec(2)
+        idle += 2
+        if idle > 400:   # a target cursor the bot missed: confirm it
+            tap('a', 10); idle = 0
         song = d.r8('spc_song')
         if song not in fight:
             if song == S['SONG_VICTORY']:
                 rec(30); tap('a', 40); continue
             rec(200); break
         if d.r16('bt_mcur'):
+            idle = 0
             me = d.r16('bt_member') // 2; m = party[me]
             lst = want.get(m, []); t = turn[m]; turn[m] += 1
             name = lst[t] if t < len(lst) else None
