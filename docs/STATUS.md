@@ -267,10 +267,14 @@ that reviewers should look at. It is a work in progress, not a final report.
   basins whose tide rises a step as each tower is lit, region encounter groups (`skerries`, `squall`, ...), docks
   with an A prompt. Song `SONG_YACHT`.
 - **Hask** (painted, `hask`): the Varrin stilt town; the elders' scene (Tamsin's confession to them; two elders
-  sail along). Song `SONG_VARRIN`.
+  sail along). Song `SONG_VARRIN`. Outdoor redraw (Dec 14): stilt houses (plank fronts over stilts, thatched roofs
+  from above) on dry coral, the reef bank behind the town an organic ridge of coral heads (PIPELINES outdoor kit).
+  Open: boardwalks still straight, no tidepools or rocks (tile budget 1011/1024).
 - **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam closed by four
   vent valves (room alternates copied in with `copytile`, re-applied by each floor's init), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
   the Cinder Matron (L26) nesting in the lens, the relighting (`SONG_RELIT`, `SKERRY_LIT`; the reef tide rises).
+  The isle (Dec 14): an organic basalt isle ringed by column crags (hexagonal heads from above), the tower's round
+  fire-coral foot, five steam vents, a winding flagstone climb. Open: the isle floor is wide and plain (964/1024 tiles).
 - **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
   field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down
   (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall

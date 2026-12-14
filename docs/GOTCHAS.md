@@ -327,3 +327,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   grey: @fog sets colour 0 to `FOG_C0` and `fog_was` puts it back to black on the next non-fog map. OBJ palettes 0-3
   get no math, so wisps and lamp sprites in those palettes stay vivid through the fog.
 - **The map flags byte is full.** Flags 1-128 sit in header byte +5; `storm` 256 and any newer flag go in the high flags byte at +31 (mapc writes `fl >> 8`, map.asm ORs it into the high byte of `map_flags`). Test such flags in 16-bit A (`and #256`); an 8-bit `bpl`/`bit` only sees bits 0-7 (fog 128 uses that).
+- Painted outdoor rooms (fort/tower kit): every cell on an organic edge or inside a noise zone is unique, so tiles
+  run out fast (Hask went from ~830 to 1318 with curved boardwalks and inlays). Measure with build_tower per change.

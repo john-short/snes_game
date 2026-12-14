@@ -53,7 +53,15 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    Chapter 6's towers and Hask reuse the kit through tools/art/ts_tower.py: `DRESS[...]` swaps the six palettes
    (one dressing per tower people), and it adds floors (`sand`, `basalt`), hazard decals (lava with wavy banks,
    steam, wind streaks: periodic so they cost few tiles), props (valve, lever, vane, dais, name steps, telescope)
-   and `alts` with a mode (`walk`: blocks inside come off; `solid`: the cells block). tools/maps/ch6.py
+   and `alts` with a mode (`walk`: blocks inside come off; `solid`: the cells block).
+   **Outdoor kit** (ts_tower, Hask and the Skerry isle): `wall_zones=[(shape, kind)]` paints the faces inside a
+   shape with another wall kind (the room is painted once per kind and composited by the `paint_room` wrapper
+   that build_tower installs); wall kinds `columns` (basalt crags), `stilts` (plank fronts over stilts), `reef`
+   (coral bank); masses `hexbasalt`, `thatch`, `coralhead`; floor `coral`; `VOID[room] = mass` draws the
+   tileset's 'void' metatile (full mass cells) with that mass, and full mass cells inside a `mass_zones` shape
+   (a roof) stay painted; `smooth_outline(pts, seed)` turns cell points into a wobbly Catmull-Rom coast for a
+   `('poly', ...)` floor; `vent_decal` is a steam vent. Organic edges and zones cost tiles fast: Skerry isle
+   964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
 
