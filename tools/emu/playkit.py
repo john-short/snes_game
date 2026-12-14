@@ -531,9 +531,10 @@ class Play:
                 d.wait(10); f += 10; waited += 1
                 continue
             d.tap('a', after=8); f += 10
-        if all(d.r16('b_hp', 2 * k) == 0 for k in range(len(self.party()))) or \
-                d.r8('spc_song') == S['SONG_GAMEOVER']:
-            raise GameOver(f'party down after battle (b_hp {[d.r16("b_hp", 2 * k) for k in range(4)]}, '
+        # the fight is over: read the party's field records, not b_hp (battle RAM is .virtual $1800 and the
+        # field reuses it, so b_hp after a fight is whatever the map put there)
+        if all(self.hp(m)[0] == 0 for m in self.party()) or d.r8('spc_song') == S['SONG_GAMEOVER']:
+            raise GameOver(f'party down after battle (hp {[self.hp(m) for m in self.party()]}, '
                            f'song {d.r8("spc_song")}, formation {self.form_name()})')
         self.stats['won'] += 1
         print(f'  battle {self.stats["battles"]} ({self.form_name()}) won on {self.n.map_name()} {d.pos()}: '

@@ -486,19 +486,30 @@ What changed and why: docs/ECONOMY.md.
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
-  shaft and the foot of its last ramp. A bob's catch alternates a fight and a duck (`PD_DUCK`). The Regulator (L43
+  shaft and the foot of its last ramp. A bob's catch is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. The Regulator (L43
   boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
-  for one hero. The Warden L45, HP x2.6, no Rewind for now (its heal of power 200 undid ~1,400 HP in one cast).
+  for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
+- **The Warden** (`h8_start`, M2): three fights back to back. Phase 1 `warden_arms`: the four arms (brass, frost,
+  iron, glass; one weakness each), won when two fall (formation rule `win=2`). Phase 2 `warden`: the face, won at a
+  quarter HP (`stop`), HP x2.2, Rewind back at weight 1. Then `heal` and phase 3 `warden_song`: Orla alone, every
+  other hero's turn skipped, Mira's only command is **Sing**; each verse is a page of BtSay text and the next
+  `keeper_vN` song, and the fourth frees Orla (ghost fade). All three are `quiet` (no victory screen). Each arm and
+  boss can say a last line (`E(..., last=)`).
+- **Ending** (assets/scripts/ending.evt, M2): e8_after (the party at the lamps), e8_chair, the night (ep_night), the
+  morning in Brindle's lamp room, then the epilogue round the sea: Gallow, Hask, the abbey, the pilgrim road, Veil,
+  Fort Corvane (`tint night`), the Admiralty roof (`sky 7 fade`), Tolle House, Brindle, dusk; then `ending` runs the
+  credits (src/menu/credits.asm, pages from assets/scripts/credits.txt by tools/credits.py, song `credits`) and the
+  clear save: A saves the journey with GAME_CLEAR to a file in Mira's room (the Warden waits again), B goes to the
+  title. The ep_* maps are copies of the real maps made by tools/maps/ch8_end.py (no NPCs, warps or encounters).
 - **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 28-31), bob (a prop).
-- Test: tools/emu/play_ch8.py, exit 0 on dev (Dec 14): 31 fights won, L41 -> 44, the Warden beaten with the party at
-  ~30% HP; ~43 min with reading. Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
+- Test: tools/emu/play_ch8.py, exit 0 (Dec 14, M2): the chapter, the Warden's three phases, every ending map, the
+  credits and the clear save in File 1. `CH8_FROM=heart` starts at the heart's door (about 4 minutes). Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
   tier-6 gear (a fixture, not a save), warp to the escapement. It reads collision live from WRAM (`live_grid`) so
   copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
-- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; phase 3's `keeper_v1-4` and the `ending`/`credits` songs are not used yet (the clock maps play `clock`, the Regulator
-  `regulator`, the Warden `warden`, the Hall memories and the crown `keeper`/`camp`); the Warden's three phases, its arms and the Sing command; after the Warden the game
-  returns to the title (EndingSequence is a stub): the ending, epilogue, credits and clear save are drafts
-  (drafts/ending.evt, credits.txt).
+- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; the Mode 7 face for phase 2 (art
+  thread); what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
+  (milestones/ch8-play-r1).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at
@@ -634,6 +645,27 @@ What changed and why: docs/ECONOMY.md.
   Corvane's repeated line; the debug `w6_tower_flags` script removed. Mire items (P1 7, P3 15/16/21) are with the
   Mire Light's builder.
 
+## Chapter 7: the Seabed Gate, milestone 2 (first pass, built Dec 14)
+- Rooms (ts_tower_gate.py; tilesets `gate_ship`, `gate_mouth`): `gate_meridian_1` (the gun deck: an oak ellipse in
+  the held sea, rails, six cannons run out north, the gangway from the sluice halls' north door) and
+  `gate_meridian_top` (the quarterdeck, the great lamp `lamp_decal('mire')`), both on the `gate_ship` dress (planks
+  through `TF.FLOORS['peat']`, rail ring from `ship=True`, gangway gap from `gaps`); `gate_mouth` (two islands, the
+  camp fire, kitbags; the north arch warps to clock_escapement 3,12).
+- Script (ch7.evt `c7_deck_init`..`c7_sutler`): Lieutenant Brask stands his marines down (two answers, G7_DECK); the
+  stern battery (formation `meridian_guns`: two Long Guns + a Gun Captain, drops Keeper Ring) at the stern ladder;
+  Corvane's duel (L41, `corvane`, song corvane_duel, drops Tidewarden), then the Key Light: he gives Tamsin his
+  pistols (`give corvane_arms`) and asks her to hand Imogen the letter herself, opens the lamp into the Gate's mouth
+  (lightbeam, fadewhite) and stays with his ship. He learns that starving the thing made it hungrier; he does not
+  say why the Gate was sealed (Ch8 canon). The camp at the mouth (whole party, the longest camp), shrine, sutler
+  (`shop gate_camp`), C7_END.
+- Enemies: `meridian` group (Meridian Marine, Deck Captain, Meridian Bosun, L38-39) on the gun deck.
+- Test: play_ch7.py runs `play_meridian` after the sluice halls and saves build/ch7.state (for play_ch8);
+  `LS_CH7_M2=1 python3 tools/emu/play_ch7.py` runs milestone 2 alone from a New Game fixture at L40 (play_ch8's set-up).
+  Standalone: 5 fights, battery and Corvane won, party leaves at L41; ~12 min with reading.
+- Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now); a deck
+  backdrop (the Meridian fights use `seabed`); Corvane's half-HP lamp phase; the optional reliquary; the deck isn't
+  listing; play_ch8 should chain from ch7.state (it still starts standalone).
+
 ## Chapter 7: the Seabed Gate, milestone 1 (first pass, built Dec 14)
 - Opening: `c7_home` (assets/scripts/ch7.evt), called from s6_tolle_init after `b6_home` once CH6_END is set (the
   Ch6 builder adds the call): the tide surged and went out further; the Meridian has gone down into the Gate's basin.
@@ -646,7 +678,7 @@ What changed and why: docs/ECONOMY.md.
   the Mire Ray, tools/art/painted_ch7.py); groups `gate`, `gate_cave`, `gate_quiet`.
 - Test: tools/emu/play_ch7.py (chains from ch6_rime.state when play_ch6_rime.py exists; until then from
   ch6_lantern.state with CH6_END set by hand, sailing to Brindle). Ends at the gangway (C7_M1), saves ch7_m1.state.
-- Not done (milestone 2): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
+- Not done in milestone 1 (milestone 2 above did the decks, guns, duel and camp): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
   gate_mouth camp, the optional reliquary; lever sprites don't show their state; the seabed backdrop is still the
   old one-palette picture; the Caustic Ray is not translucent yet. The stair, causeway and sluice play `gate` (audio thread, Dec 14); `meridian`, `meridian_guns` and `corvane_duel` are ready for M2.
 - ROM space: the Rime and Gate tilesets didn't fit the tileset banks, so tiles are LZSS-compressed now (decoded at

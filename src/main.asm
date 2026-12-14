@@ -75,6 +75,8 @@ FX_BANK = $FE
 .include "menu/menu_shop.asm"
 .include "menu/title.asm"
 .include "menu/menu_opts.asm"
+.include "menu/credits.asm"
+.include "data/credits.asm"
 
 ; ---------------- data ----------------
 .include "data/gamedata.asm"

@@ -284,6 +284,9 @@ BtLoadEnemies:
  lda.l FormationTable+1,x
  and #$00FF
  sta bt_bflags
+ lda.l FormationTable+3,x
+ and #$00FF
+ sta bt_rule
  lda.l FormationTable,x
  and #$00FF
  sta bt_temp             ; count
@@ -944,7 +947,15 @@ BtLoop:
 @over:
  lda bt_result
  bne +
+ lda bt_rule
+ and #RULE_QUIET
+ bne @quiet
  jsr BtVictory
+ rts
+@quiet:                  ; a phase of the Warden: a beat on the field, then back to the script
+ jsr MsgHide
+ lda #50
+ jsr BtWait
  rts
 +
  cmp #1
@@ -1046,6 +1057,45 @@ BtCheckEnd:
  lda bt_result
  cmp #2
  beq @yes
+ ; the formation's own end rules (the Warden's phases)
+ lda bt_rule
+ and #RULE_STOP
+ beq @nostop
+ lda b_flags+SLOT_ENEMY*2
+ and #BF_ALIVE
+ beq @nostop
+ lda b_mhp+SLOT_ENEMY*2
+ lsr a
+ lsr a
+ cmp b_hp+SLOT_ENEMY*2
+ bcc @nostop             ; hp > mhp/4
+ bra @won
+@nostop:
+ lda bt_rule
+ and #RULE_WIN
+ beq @nowin
+ sta t0
+ ldx #SLOT_ENEMY*2
+-
+ lda b_flags,x
+ and #BF_PRESENT | BF_ALIVE
+ cmp #BF_PRESENT          ; present and down
+ bne +
+ dec t0
+ beq @won
++
+ inx
+ inx
+ cpx #NB*2
+ bne -
+@nowin:
+ lda bt_rule
+ and #RULE_SING
+ beq @norule
+ lda bt_verse
+ cmp #4
+ bcs @won
+@norule:
  ; any enemy alive?
  ldx #SLOT_ENEMY*2
 -
@@ -1056,6 +1106,7 @@ BtCheckEnd:
  inx
  cpx #NB*2
  bne -
+@won:
  stz bt_result
  sec
  rts
@@ -1081,6 +1132,19 @@ BtCheckEnd:
 ; Enemies choose actions.
 BtEnemyPhase:
  .ai16
+ lda bt_rule
+ and #RULE_SING          ; the song: she only listens
+ beq ++
+ ldx #SLOT_ENEMY*2
+-
+ lda #CMD_NONE
+ sta b_cmd,x
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ rts
+++
  ldx #SLOT_ENEMY*2
 -
  lda b_flags,x

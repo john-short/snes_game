@@ -904,7 +904,7 @@ DEATH_STYLE = {'generic': 'bd_generic', 'sink': 'bd_sink', 'burn': 'bd_burn', 's
 BOSS_DEATH = {   # enemy name -> style (bosses not listed: generic)
     'Hermit King': 'sink', 'Bilge Queen': 'sink', 'Bellwraith': 'ghost', 'Index Engine': 'generic',
     'Commodore Vash': 'generic', 'Cinder Matron': 'burn', 'The Hoarfrost': 'shatter',
-    'Tempest Roc': 'blown', 'Mire Mother': 'sink', 'The Prime Lens': 'shatter', 'The Warden': 'shatter',
+    'Tempest Roc': 'blown', 'Mire Mother': 'sink', 'The Prime Lens': 'shatter', 'The Warden': 'shatter', 'Orla': 'ghost',
     'Proctor-General': 'ghost', 'Admiral Corvane': 'generic', 'Captain Orme': 'generic',
     'Kestrel Bosun': 'generic',
 }
