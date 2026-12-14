@@ -34,6 +34,7 @@ FieldEnterMap:
  php
  AI16
  stz world_on            ; any field map: not on the world map (also after Try Again or a load)
+ jsl StageReset          ; no beam, bubble, pan or tint carries over (stage.asm)
  pha
  lda t0
  sta warp_x
@@ -303,7 +304,12 @@ FlagAddr:
 CameraFollow:
  php
  AI16
+ phy
  lda actor_x
+ ldy cam_lock            ; a scripted pan (stage op pan) holds the camera on cam_cx/cam_cy
+ beq +
+ lda cam_cx
++
  sec
  sbc #120
  bpl +
@@ -315,6 +321,10 @@ CameraFollow:
 +
  sta cam_x
  lda actor_y
+ ldy cam_lock
+ beq +
+ lda cam_cy
++
  sec
  sbc #104
  bpl +
@@ -332,6 +342,7 @@ CameraFollow:
  dec a
  sta bg1_vofs
  sta bg2_vofs
+ ply
  plp
  rtl
 
@@ -343,6 +354,7 @@ FieldFrame:
  jsl CameraFollow
  jsl StreamMap
  jsl OamClear
+ jsl StageDraw           ; emote bubbles (stage.asm)
  jsl DrawActors
  jsl StormTick           ; rain sprites and lightning (storm.asm)
  jsl RiseTick            ; a rising flood (water.asm, script op rise)
@@ -362,6 +374,12 @@ FieldFrame:
 FieldMain:
  AI16
 @loop:
+ lda dbg_script          ; test hook (tools/emu/stage_test.py pokes a script number + 1)
+ beq +
+ stz dbg_script
+ dec a
+ jsl RunScript
++
  jsl PlayerControl
  jsl FieldFrame
  jsl BeamCheck           ; the yard searchlight (beam.asm)

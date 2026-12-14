@@ -612,11 +612,22 @@ done:
 # ---- the Index ----
 script x_engine
   if ENGINE_DEAD -> done
+  # Pell and Osk come up the stair behind Mira
+  party pell 10 here up
+  move 10 down aside_left
+  face 10 up
+  party osk 11 here up
+  move 11 down aside_right
+  face 11 up
   text "The room ticks. Every wall is gears, turning slowly, and in the middle of the floor something unfolds itself out of a heap of brass drawers."
   text "Index Engine: READER. YOU ARE NOT CATALOGUED."
   text "Index Engine: ALL THINGS MUST BE SHELVED. ALL SHELVED THINGS ARE KEPT. ALL KEPT THINGS ARE SAFE."
+  emote 10 sweat 50
   text "Pell: It wants to file us. It actually wants to file us!"
+  emote 11 anger 40
   text "Osk: Let it try."
+  hide 10
+  hide 11
   battle index_engine
   setflag ENGINE_DEAD
   shake 8
@@ -633,19 +644,33 @@ done:
 script x_ledger
   if CODEX_READ -> again
   ifnot ENGINE_DEAD -> done
+  # Pell takes the lectern beside Mira; Osk reads over their shoulders
+  party pell 10 here up
+  move 10 aside_right
+  face 10 up
+  party osk 11 here up
+  move 11 down
+  face 11 up
+  wait 20
   text "The Clockwright Codex. The ink is sea-green and the hand is very small. Pell reads it aloud, slowly."
   text "'We have built the Clock beneath the sea to keep the tides, as a heart keeps the blood. We have set a Warden in it, a mind of brass and light, to tend its gears forever.'"
   text "'The Warden is wound by light. Five great lanterns on five towers wind it, and it turns their light to time: the tide and the turning season.'"
   text "'Each keeper's lamp on the sea is a link in the chain that carries their light down, as a rope carries the bell's pull.\pOne dark lamp weakens the chain. All dark at once, and the chain is cut.'"
   text "'Let the lanterns never fail. A Warden unwound does not stop. It hungers. It will take its light where it can find it: from the lamps of men, from the stars, from the living.'"
+  face 10 left
+  emote 10 sweat 50
   text "Pell: ...From the living."
+  emote player anger 40
   text "Mira: Then the Admiral put the lights out on purpose. Knowing that. Why would anyone do that?"
   text "Mira: A keeper gives her light away, every night, so the boats come home. This thing takes it."
   text "A folded paper is tucked between the pages: a dispatch, under a fouled-anchor seal."
   text "'To Proctor-General Ambry. The keeper Tolle is transferred to Fort Corvane for questioning. Seal the Archive. Let no one read the Codex. The Warden must starve. C.'"
+  emote 11 excl 40
   text "Osk: C. The sad man in Durrow's office. He looked right at you, Mira, and let you walk out."
   text "Mira: He didn't know then what I'd find. Then that's where we're going. Fort Corvane. We get my father back, and the Admiral can explain himself to my face."
+  emote 10 sweat 60
   text "Pell: Fort Corvane is on the Shoals. It's a fortress. Full of marines. With cannons. Lots of cannons."
+  face 11 right
   text "Osk: You coming or not, scholar?"
   text "Pell: ...Obviously I'm coming. Someone has to read the signs."
   setflag CODEX_READ
