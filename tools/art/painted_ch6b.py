@@ -770,6 +770,151 @@ def peat_shambler():
     return p.finish(), pal
 
 
+# ===========================================================================
+# Bosses that read as bosses (sprite review r1, P2-8)
+# ===========================================================================
+def proctor_general():
+    """Proctor-General Ambry: a head and a half taller and twice as broad as
+    his Proctors. A crimson greatcoat to the ankles with an ermine collar and
+    gold-fringed epaulettes, the gold chain of office with the Academy seal,
+    a tall square scholar's cap with a gold tassel, grey side-whiskers. One
+    hand raises the staff of office, its lens-lantern glaring at the party;
+    the other clamps the great chained Register to his hip."""
+    pal = _pal(['#0a0608',                                   # 1 outline
+                '#2a0a12', '#4a121e', '#6e1e2a', '#962c36', '#c04a4a',   # 2-6 crimson coat
+                '#f0ece0', '#b8b4a8',                        # 7-8 ermine, ermine shade
+                '#9a6e50', '#c89a78', '#ecc6a4',             # 9-11 skin
+                '#141018',                                   # 12 cap, boots
+                '#8a6a20', '#d8b048', '#fff0a0'])            # 13-15 gold
+    C = [2, 3, 4, 5, 6]
+    S = [9, 10, 11]
+    G = [13, 14, 15]
+    p = Paint(66, 88, [C, S, G])
+    # the hem of the greatcoat: a broad bell to the floor, boots peeking
+    p.blob(22, 85, 6, 2.2, [12, 12, 2]); p.blob(36, 85, 6.5, 2.2, [12, 12, 2])
+    p.poly([(16, 40), (40, 40), (48, 84), (8, 84)], 3)
+    p.blob(28, 58, 18, 26, C, rot=0.03, rim=2, flat=0.5, mask=lambda x, y: y > 38)
+    for x in (16, 22, 34, 40):                                    # heavy folds
+        p.line(28 + (x - 28) * 0.5, 44, x + (x - 28) * 0.25, 84, 2)
+    p.line(29, 38, 30, 84, 7)                                     # ermine-edged front
+    p.line(30, 38, 31, 84, 8)
+    for x in range(10, 47):                                       # gold hem lace
+        if p.get(x, 83):
+            p.set(x, 83, 14)
+    # the Register: a huge book on a chain at the far hip
+    p.poly([(6, 46), (20, 44), (21, 62), (7, 64)], lambda x, y: 4 if x > 8 else 2)
+    p.line(7, 47, 7, 63, 7); p.line(8, 47, 8, 63, 8)               # page edges
+    for y in (50, 58):
+        p.line(9, y, 20, y - 1, 14)                               # brass corner bands
+    p.line(20, 52, 26, 42, 13); p.line(21, 52, 27, 42, 14)         # the chain
+    # torso and shoulders: broad
+    p.blob(28, 34, 15, 11, C, rim=2)
+    p.blob(13, 28, 6.5, 4.5, G, rim=13); p.blob(43, 28, 6.5, 4.5, G, rim=13)   # epaulettes
+    for x in range(8, 19, 2):
+        p.line(x, 31, x, 34, 14)                                  # gold fringe
+    for x in range(38, 49, 2):
+        p.line(x, 31, x, 34, 14)
+    # ermine collar
+    p.blob(28, 25, 11, 4.5, [8, 7, 7])
+    for x in (22, 26, 30, 34):
+        p.set(x, 25, 12)                                          # ermine tails
+    # the chain of office and the seal
+    for k in range(13):
+        a = math.pi * (0.15 + 0.7 * k / 12)
+        p.set(28 + math.cos(a) * 10, 27 + math.sin(a) * 8, 14 if k % 2 else 15)
+    p.blob(28, 36, 3.4, 3.4, G, flat=0.0); p.set(27, 35, 15); p.set(28, 36, 13)
+    # far arm clamping the book
+    p.tube([(15, 30), (12, 40), (18, 46)], 4.4, 3.8, C, rim=2)
+    p.blob(19, 46, 2.6, 2.2, S)
+    # head: heavy-jowled, stern, grey whiskers, facing right
+    p.blob(31, 17, 7.5, 8, S, rim=9)
+    p.poly([(36, 17), (40, 19), (36, 21)], 10)                    # nose
+    p.blob(26, 20, 3, 4, [8, 8, 7]); p.blob(36, 22, 3.6, 2.6, [8, 7])   # side-whiskers, moustache
+    p.line(32, 14, 37, 15, 12)                                    # a hard brow
+    p.set(35, 16, 12); p.set(36, 16, 1)
+    p.line(34, 25, 38, 24, 9)                                     # thin mouth
+    # the tall square cap with a gold band and a tassel
+    p.poly([(23, 2), (39, 1), (39, 11), (23, 12)], lambda x, y: 12 if y < 9 else 14)
+    p.line(22, 2, 40, 0, 12); p.line(22, 1, 40, -1, 12)
+    p.tube([(24, 2), (19, 6), (18, 12)], 1.0, 0.8, [13, 14])
+    p.blob(18, 13, 1.6, 1.6, G)
+    # near arm raising the staff of office, lantern-lens at the top
+    p.tube([(42, 30), (50, 28), (53, 18)], 4.6, 3.6, C, rim=2)
+    p.blob(53, 17, 2.8, 2.4, S)
+    p.line(50, 58, 57, 6, 13); p.line(51, 58, 58, 6, 14)
+    p.blob(58, 7, 5.5, 6, [13, 13], flat=0.0)
+    p.blob(58, 7, 4.0, 4.4, [14, 15, 15], flat=0.0)
+    p.set(57, 5, 7)
+    for (dx, dy) in ((7, -4), (8, 1), (7, 6), (1, -7)):            # the glare
+        p.set(58 + dx, 7 + dy, 15)
+    return p.finish(), pal
+
+
+def captain_orme():
+    """Captain Orme of the frigate Sable: a lean, weathered sea captain, not
+    a marine. A long black-teal coat with silver frogging, a boat-cloak
+    flung back on its chain showing the oxblood lining, a fore-and-aft
+    bicorne with silver lace, a grizzled black beard, a cutlass raised high
+    and a brass spyglass at the belt."""
+    pal = _pal(['#06080a',                                   # 1 outline
+                '#0a1a1c', '#12282c', '#1e3e42', '#2e5a5c', '#4a7c7a',   # 2-6 black-teal coat
+                '#d8dce0', '#8a9098',                        # 7-8 silver lace, steel shade
+                '#9a6a4c', '#c8946e', '#ecbe98',             # 9-11 skin
+                '#141014',                                   # 12 hat, boots, beard
+                '#4a1418', '#8a2a2a',                        # 13-14 oxblood lining
+                '#d0a040'])                                  # 15 brass
+    C = [2, 3, 4, 5, 6]
+    S = [9, 10, 11]
+    p = Paint(68, 80, [C, S, [13, 14]])
+    # the boat-cloak flung back behind, billowing left, lining showing
+    p.poly([(26, 22), (8, 26), (2, 62), (10, 70), (22, 60)], lambda x, y: 13 if x > 10 + (y - 26) * 0.1 else 2)
+    p.poly([(22, 26), (12, 30), (8, 60), (16, 64), (22, 56)], 14)
+    for y in range(30, 66, 6):
+        p.line(4 + (y - 26) * 0.05, y, 14, y + 4, 13)
+    # legs: a wide fighting stance, tall boots
+    p.tube([(26, 50), (20, 62), (16, 74)], 4.2, 3.4, [3, 4, 4])
+    p.tube([(34, 50), (40, 62), (44, 74)], 4.4, 3.6, C[:4])
+    p.tube([(18, 66), (16, 75)], 3.8, 3.6, [12, 12, 2]); p.blob(14, 77, 5, 2.2, [12, 12, 2])
+    p.tube([(42, 66), (44, 75)], 4.0, 3.8, [12, 12, 2]); p.blob(47, 77, 5.2, 2.2, [12, 12, 2])
+    # long coat: body and skirts
+    p.poly([(22, 40), (40, 40), (46, 64), (38, 60), (30, 54), (22, 60), (16, 62)], lambda x, y: 3 if x < 30 else 4)
+    p.blob(30, 34, 9, 12, C, rot=0.1, rim=2)
+    for y in (28, 32, 36, 40):                                    # silver frogging across the chest
+        p.line(27, y, 34, y, 7); p.set(26, y, 8); p.set(35, y, 8)
+    p.line(30, 42, 30, 54, 7)                                     # coat edge
+    # belt, sword belt and the spyglass
+    p.line(21, 44, 39, 45, 12); p.set(30, 44, 15)
+    p.poly([(36, 46), (46, 50), (45, 52), (35, 48)], 15)
+    p.set(45, 51, 12); p.set(36, 47, 7)
+    # far arm, fist on the hip
+    p.tube([(22, 28), (18, 37), (24, 43)], 3.6, 3.2, C, rim=2)
+    p.blob(25, 43, 2.4, 2.0, S)
+    # head: lean, weathered, beard, a scar, facing right
+    p.blob(33, 18, 6, 7, S, rim=9)
+    p.poly([(37, 17), (41, 20), (37, 21)], 10)                    # nose
+    p.blob(34, 23, 4.6, 3.6, [12, 12, 2])                          # grizzled black beard
+    for (x, y) in ((33, 22), (35, 24), (31, 24)):
+        p.set(x, y, 8)
+    p.set(36, 16, 12); p.set(37, 16, 1); p.line(34, 14, 38, 14, 12)
+    p.line(32, 13, 35, 20, 9)                                     # an old scar
+    # bicorne worn fore-and-aft with silver lace and a black cockade
+    p.poly([(22, 12), (30, 3), (38, 2), (46, 11), (34, 9)], 12)
+    p.line(22, 12, 34, 9, 7); p.line(34, 9, 46, 11, 7)
+    p.line(33, 4, 33, 8, 7); p.set(32, 5, 8); p.set(34, 5, 8)    # silver loop and button
+    # near arm: cutlass raised high over the head toward the party
+    p.tube([(38, 28), (46, 22), (48, 12)], 3.8, 3.2, C, rim=2)
+    p.line(43, 25, 46, 22, 7)                                     # silver cuff
+    p.blob(48, 11, 2.6, 2.4, S)
+    p.blob(49, 10, 3.2, 2.0, [15, 15], flat=0.0)                   # brass basket hilt
+    for k in range(17):                                           # curved blade, edge lit
+        t = k / 16
+        x = 50 + t * 14
+        y = 9 - t * 8 + t * t * 6
+        p.set(x, y, 7); p.set(x, y + 1, 8)
+    p.set(64, 7, 7)
+    return p.finish(), pal
+
+
 PAINTED_CH6B = {
     'crab:magma': magma_crab,
     'lizard:fire': salamander,
@@ -783,6 +928,8 @@ PAINTED_CH6B = {
     'toad:bog': bog_toad,
     'eel:mire': mire_leech,
     'golem:peat': peat_shambler,
+    'robed:ambry': proctor_general,     # replaces painted_ch4's recoloured Proctor
+    'captain:orme': captain_orme,
 }
 
 
