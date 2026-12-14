@@ -226,7 +226,8 @@ npcs:
   14 31 wren right still a6_wren if IA_RACE
   8 30 tidewife right still a6_sister if IA_RACE
   30 16 tidewife up still a6_sister2 if IA_RACE
-  2 26 chest down still a6_cache1 if IA_RACE
+  26 33 tidewife down still a6_sister3 if IA_RACE
+  2 16 chest down still a6_cache1 if IA_RACE
 warps:
   35 11 abbey_cloister 16 26 up
   18 37 flats 78 30 left
@@ -234,6 +235,7 @@ warps:
   20 37 flats 78 30 left
   21 37 flats 78 30 left
 triggers:
+  35 12 a6_arch if IA_RACE
   18 33 c_arrive unless COURT_SEEN
   19 33 c_arrive unless COURT_SEEN
   20 33 c_arrive unless COURT_SEEN

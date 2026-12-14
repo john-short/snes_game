@@ -96,6 +96,15 @@ WorldMain:
  jsr WorldCreepTick
  jsl WaitFrame
  A16
+ lda w_creep             ; the tide race lost: every cell in. Ashore at Gale Rock by force,
+ cmp #WORLD_NCREEP * 4   ; where the isle's init says so and the race can start again
+ bne +
+ lda #WORLD_DOCK_RACE_LOST
+ sta w_dock
+ lda #$FFFF
+ sta w_creep
+ jmp WorldDock
++
  inc play_frames
  bne +
  inc play_frames+2
@@ -409,7 +418,7 @@ WorldCreepTick:
  sta w_creep
  cmp #WORLD_NCREEP * 4
  bcc @done
- lda #F_IA_SLOW          ; (w_creep stays at the end: the race is lost, the cells stay in)
+ lda #F_IA_SLOW          ; lost: WorldMain docks at Gale Rock by force (DOCKS 'race_lost')
  jsl SetFlag
 @done:
  rts

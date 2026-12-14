@@ -593,6 +593,7 @@ script k6_relight
 # G6_GALLERY, G6_TOP, ROC_BEATEN, GALE_LIT, G6_CORVANE.
 # ===========================================================================
 script q6_isle_init
+  call a6_race_lost
   if G6_ARRIVED -> done
   setflag G6_ARRIVED
   fadein
@@ -700,7 +701,13 @@ no:
   end
 
 # ---- floor 2: the barracks ----
+# q6_f2_init notes whether the private was gone when gale_2 loaded (G6_PRIV_GONE):
+# q6_stair hides the sergeant by actor number, which shifts when the private is absent.
 script q6_f2_init
+  clrflag G6_PRIV_GONE
+  ifnot G6_M2 -> here
+  setflag G6_PRIV_GONE
+here:
   if G6_M3 -> done
   if G6_F2 -> done
   setflag G6_F2
@@ -780,7 +787,7 @@ proof:
   setflag G6_TALK3
 passed:
   setflag G6_M3
-  if G6_M2 -> one
+  if G6_PRIV_GONE -> one
   hide 3
   goto done
 one:

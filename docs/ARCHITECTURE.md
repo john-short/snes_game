@@ -174,7 +174,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   `WorldCreep` cell turns to water every `WORLD_CREEP_RATE` frames: terrain byte at once, plane byte through the
   general DMA queue (one byte, VMDATAL). `w_creep` = byte offset of the next entry; `WorldEnter` asks for a fresh
   start (`$FFFE`), `WorldReenter` (after a battle) keeps it and writes the cells reached so far back in with the
-  screen off. The last cell sets `IA_SLOW`. Music `tidal` while it runs. Docks have a condition flag: the abbey
+  screen off. The last cell sets `IA_SLOW` and `WorldMain` docks at once at `WORLD_DOCK_RACE_LOST` (the `race_lost` entry: Gale
+  Rock's isle), so a lost race starts over from there. Music `tidal` while it runs. Docks have a condition flag: the abbey
   dock exists only while `IA_RACE`, the Mire's only after `IA_DONE`, Gale Rock's after `SKERRY_LIT`.
 - Fights: a distance counter (`w_enc`, 1/16 px) and the region's encounter group (`WorldRegions`); `StartBattle`
   returns through `WorldReenter` while `world_on`. Docks: within 24 px of a dock, A runs `WorldDock` ->

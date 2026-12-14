@@ -28,6 +28,19 @@
 # Boarding with both tier 1 towers lit (the landing rows of skerry_isle and
 # gale_isle run these)
 # ===========================================================================
+# Back at Gale Rock's landing after losing the race (world.asm docks here by force, IA_SLOW)
+script a6_race_lost
+  ifnot IA_SLOW -> out
+  clrflag IA_SLOW
+  fadein
+  text "The tide gets there first. Ahead of the Gristle the Sump closes, a sheet of black water from the Skerries to the abbey rock, and there is no way round it on runners."
+  text "Osk: Back! Bring her about! We'll find another line!"
+  text "The wind and the water shove the Gristle all the way back north, and she grounds on Gale Rock's shingle with her sail in rags."
+  text "Osk: ...It's still coming. We've lost the short way, not the race. The court's higher than the Sump. Again, keeper. Faster, and don't stop for anything."
+  text "(Board the Gristle and race the tide again.)"
+out:
+  ret
+
 script a6_board_skerry
   call a6_tide_call
   call w6_sail_skerry
@@ -66,12 +79,12 @@ out:
 # ===========================================================================
 script a6_court_init
   ifnot IA_RACE -> out
+  music tidal
   if IA_CLOISTER -> high
-  flood 37
+  flood 40
   if IA_COURT -> again
   setflag IA_COURT
   fadein
-  if IA_SLOW -> late
   text "The Gristle runs up the old pilgrim slope under the abbey rock and stops with her runners in wet sand. Behind her, out on the Sump, the dark is moving."
   text "The precinct gate is open. The Tidewives' fire is burning in the court, and the sisters are sitting round it, singing."
   goto meet
@@ -91,13 +104,14 @@ meet:
   text "Novice Ama: I'll walk with you, Mira. I know the way through the cloister. I'll go where you go."
   setflag IA_LEAD
   follow
-  text "Lead the Tidewives up through the cloister to the abbey church. The water is rising."
+  text "Sister Wren: Three of the sisters are still in the tents, packing, the fools. I'll take Mother. Mira, get them moving, all three, and then the cloister gate."
+  text "Rouse the three sisters still in the camp, then lead everyone up through the cloister gate (the arch in the east corner). The water is rising."
 again:
-  rise 9 2
+  rise 9 4
   goto out
 high:
   flood 13
-  rise 9 1
+  rise 9 2
 out:
   ret
 
@@ -109,12 +123,42 @@ script a6_wren
   text "Sister Wren: I'll bring up the last of them. Go! Show them the way. They'll follow a lantern."
   end
 
+# The three sisters still in the camp: each one roused goes up ahead (IA_R1-3);
+# the cloister arch (a6_arch) won't let Mira through until all three have gone.
 script a6_sister
   text "Tidewife: I came out here because the sea went. I never thought I'd have to run from it coming back."
+  text "Mira: Then run. Up the rock, the cloister gate, now. Leave the pots."
+  setflag IA_R1
+  hide self
   end
 
 script a6_sister2
-  text "Tidewife: The cloister gate's in the east corner, under the arch. Up the steps, and the church is at the top."
+  text "Tidewife: My nets! Two seasons' mending in those nets..."
+  text "Mira: The sea's bringing you new ones. Go!"
+  text "Tidewife: ...The cloister gate's in the east corner, under the arch. Up the steps, and the church is at the top. I'm going, I'm going."
+  setflag IA_R2
+  hide self
+  end
+
+script a6_sister3
+  text "An old Tidewife is sitting in her tent with her shoes in her lap, as if she has all the time in the world."
+  text "Tidewife: I was born on a boat, child. I'll not run from a little water."
+  text "Mira: It's not a little. It's all of it, coming back at once. Please."
+  text "Tidewife: ...All of it. Well. Then I'd best see it from somewhere high."
+  setflag IA_R3
+  hide self
+  end
+
+script a6_arch
+  ifnot IA_RACE -> ok
+  ifnot IA_R1 -> wait
+  ifnot IA_R2 -> wait
+  ifnot IA_R3 -> wait
+ok:
+  end
+wait:
+  text "Mira: Not yet. There are sisters still down in the camp. Nobody gets left in the court."
+  move player down
   end
 
 script a6_ama_walk
@@ -124,7 +168,7 @@ script a6_ama_walk
 # The caches: a sister's bundle, left where it fell. Lost if the water reaches it first.
 script a6_cache1
   if IA_GOT1 -> empty
-  ifwet 26 -> lost
+  ifwet 16 -> lost
   sfx chest
   setflag IA_GOT1
   give storm_jar 1
@@ -172,19 +216,41 @@ empty:
 # ===========================================================================
 script a6_cloister_init
   ifnot IA_RACE -> out
-  flood 29
-  rise 3 2
+  music tidal
+  flood 31
+  rise 3 3
   if IA_CLOISTER -> out
   setflag IA_CLOISTER
   text "The cloister. The water comes through the gate after them, quiet, flat and quick, and starts across the garth."
-  text "Novice Ama: The church door is at the north end. Straight up the walk. Don't stop to look at it."
+  text "Novice Ama: The church door is at the north end. Straight up the walk. Don't stop to look at... wait. Where's Bel? Little Bel, she was playing in the garth. She hides when she's scared."
 out:
   ret
 
+# Bel, the camp's youngest, hiding in the east walk (IA_CHILD); the church door
+# (a6_cl_door, in front of the nave warp) waits for her.
+script a6_child
+  text "Behind a fallen urn in the east walk, a small girl in a Tidewife's shawl is sitting with her knees up and her eyes shut."
+  text "Bel: If I can't see it, it can't see me."
+  text "Mira: That works for crabs. It doesn't work for the sea. Come on. Ama's waiting, and I've got a lantern."
+  text "Bel: ...A real one?"
+  text "Mira: A real one."
+  setflag IA_CHILD
+  hide self
+  end
+
+script a6_cl_door
+  ifnot IA_RACE -> ok
+  if IA_CHILD -> ok
+  text "Novice Ama: Mira, Bel! We can't go up without Bel. She'll be in the walks somewhere, she always hides by the urns."
+  move player down
+ok:
+  end
+
 script a6_nave_init
   ifnot IA_RACE -> out
-  flood 39
-  rise 15 2
+  music tidal
+  flood 41
+  rise 15 3
   if IA_NAVE -> out
   setflag IA_NAVE
   text "The nave. Somewhere below them the crypt fills with a long hollow sound, like a breath being taken, and the water comes up the south steps behind them."
@@ -198,6 +264,13 @@ script a6_safe
   if IA_DONE -> out
   setflag IA_DONE
   clrflag IA_RACE
+  flood 14
+  spawn 10 sallow 12 8 down
+  spawn 11 wren 14 8 down
+  spawn 12 tidewife 10 9 down
+  spawn 13 tidewife 17 9 down
+  spawn 14 child 15 7 down
+  spawn 15 tidewife 19 8 left
   text "The chancel. The Tidewives come up the steps behind Mira in ones and twos, wet to the knee, carrying children and pots and a goat, and sit down on the cold stone where the altar was."
   text "Below them the water comes up the nave, pew by pew, and stops two steps short of the top, as if somebody had told it where to."
   text "Nobody says anything for a while. Somewhere in the dark the old bells hum, very faintly, the way a glass sings when you run a wet finger round it."
