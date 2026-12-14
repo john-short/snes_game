@@ -238,6 +238,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   an octave lower than feels natural (o5 for the glockenspiel). At o6 with k5 the Rime melody had a 5 kHz centroid.
 - ts_seabed builds `seabed` (Flats), `seabed_road` (pilgrim road, daytime) and `seabed_shoals` (the Shoals: `road` is
   true for both road sets, `shoals` only for the Shoals; Flats pieces the Shoals need are gated `if not road or shoals`).
+  Palette 2 slot 1 is I_OUT (outline), SCRUB is slots 2-5: recolour `pal[2:6]`, not `pal[1:5]`. `isle_b` has its
+  own texture (`ts.add('isle_b', ...)`): change it with `isle`'s, or plain squares show along slope faces.
+  A 16 px texture with one strong feature per tile (a lost slab, a dark sunk slab) reads as a grid at map scale:
+  put such features in the map (overlays, holes) instead.
   Anything added to `build_seabed` or to a
   stamp in `BOTH_SET` changes the road too. Gate Flats-only art with `if not road`. Palette 1's WET slots (8-9)
   are recoloured for the Flats only (damp mud); the road keeps the originals for its wet_tex stamps.

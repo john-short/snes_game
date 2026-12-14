@@ -234,7 +234,10 @@ that reviewers should look at. It is a work in progress, not a final report.
   (mapkit.slope_run t='causeway'), the south-west channel has 1:2 banks (mapkit.river) with a sandbar on the
   inside of its bend, props cluster round the landmarks. Cells other code uses are constants in ch5.py:
   `KESTREL` (8,17), `KESTREL_HATCH` (11,19, the one walkable cell, for the cabin warp), `SHRINE` (44,32).
-  Open: the causeway reads as neat paving rather than broken slabs; the dune tops are plain at night.
+  Follow-up: the causeway is `ts_seabed.broken_slab_tex` (two courses of uneven slabs per 16 px, lifted, sunk
+  and cracked, mud in opened joints) with 14 lost slabs and 12 fallen ones along the road (ch5.py); the dune tops are
+  `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
+  Open: the causeway texture still repeats every 16 px on long straight runs.
 
 ## Chapter 5 review r1 fixes (docs/reviews/ch5-r1.md, Dec 14)
 - Fix 1, battle palette corruption (blue dots / green lines on fort backdrops with a party of four): the first

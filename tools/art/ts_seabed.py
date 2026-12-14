@@ -314,6 +314,31 @@ def scrub_tex(seed):
     return c
 
 
+def dune_tex(seed=4):
+    """The Shoals' dune tops: wind ripples on sand, tileable at 16 px. Two
+    ripples per tile run at 1:2 down to the right (spaced 8 px, so each one
+    carries on as the other in the next tile), sinuous and broken into dashes,
+    each a lit crest over a shadowed lee: the palette's ends, so they survive
+    the night palette."""
+    c = K.tex(16, 16, [SCRUB[1], SCRUB[2], SCRUB[2], SCRUB[2]], scale=6, seed=seed, contrast=0.5)
+    r = random.Random(seed)
+    for k in range(2):
+        base, gap0 = 3 + 8 * k, r.randrange(16)
+        for x in range(16):
+            if (x - gap0) % 16 < 3 and k == 0 or (x - gap0 - 7) % 16 < 2 and k == 1:
+                continue                                 # the ripple breaks
+            y = int(round(base + 0.5 * x + 0.9 * math.sin(2 * math.pi * x / 16 + k)))
+            c.set(x, y % 16, SCRUB[3])                   # crest, lit from the north-west
+            c.set(x, (y + 1) % 16, SCRUB[0])             # lee shadow
+            if x % 3:
+                c.set(x, (y + 2) % 16, SCRUB[1])         # soft lee
+    for _ in range(3):                                   # shell grit and a dark pebble
+        x, y = r.randrange(16), r.randrange(16)
+        if c.px[y][x] == SCRUB[2]:
+            c.set(x, y, ST[4] if r.random() < 0.6 else ST[1])
+    return c
+
+
 def scrub32():
     """Islet tops: 32-px scrub with irregular tufts and bare patches (no 16-px dot lattice)."""
     c = K.tex(32, 32, [SCRUB[0], SCRUB[1], SCRUB[1], SCRUB[2]], scale=9, seed=17, contrast=0.8)
@@ -834,6 +859,42 @@ def slab_tex():
     return c
 
 
+def broken_slab_tex(ground):
+    """The Shoals' causeway: two courses of slabs of uneven width per 16 px
+    (no brick lattice), each its own tone and set at its own tilt: lifted ones
+    with a lit north lip and a dark drop, one sunk with the shadow of its
+    neighbour across it, one split by a crack, corners broken off into the mud
+    (ground), which also fills the opened joints."""
+    c = Canvas(16, 16)
+    courses = [(0, [(0, 6), (6, 10)]), (8, [(3, 9), (12, 7)])]          # (y0, [(x0, width)])
+    look = {(0, 0): (3, 'lift'), (0, 1): (4, 'lift'), (1, 0): (2, 'sunk'), (1, 1): (3, 'crack')}
+    for ci, (y0, slabs) in enumerate(courses):
+        for si, (x0, wd) in enumerate(slabs):
+            t, how = look[(ci, si)]
+            for ly in range(8):
+                for lx in range(wd):
+                    x, y = (x0 + lx) % 16, y0 + ly
+                    if lx == 0 or ly == 0:
+                        col = ST[0]                                   # the joint
+                    elif how == 'sunk':
+                        col = ST[0] if ly == 1 else ST[1] if ly == 2 else ST[t] if (lx + ly) % 4 else ST[t - 1]
+                    else:
+                        col = ST[4] if ly == 1 else ST[1] if ly == 7 else ST[t] if (lx * 3 + ly) % 7 else ST[t - 1]
+                    c.set(x, y, col)
+            if how == 'crack':
+                yy = y0 + 3
+                for lx in range(1, wd):
+                    c.set((x0 + lx) % 16, yy, ST[0])
+                    if lx % 3 == 0:
+                        yy += 1 if yy < y0 + 5 else -1
+                    c.set((x0 + lx) % 16, yy + 1, ST[4] if lx % 2 else ST[3])
+    # opened joints and broken corners: mud showing through
+    for (x, y) in ((5, 6), (6, 6), (5, 7), (6, 7), (6, 5), (14, 0), (15, 0), (15, 1), (3, 15), (4, 15), (3, 14),
+                   (11, 9), (11, 10), (12, 9)):
+        c.set(x, y, ground.px[y][x])
+    return c
+
+
 def imud_dark(imud):
     d = imud.copy()
     for y in range(16):
@@ -890,7 +951,7 @@ def build_seabed(outdir=None, name='seabed'):
             pal = pal[:8] + [hexcol('#5a3c20'), hexcol('#7a5832')] + pal[10:]
         if i == 2 and shoals:
             # the Shoals' edges are dunes and shingle, not meadow (ch5-r2 item 2)
-            pal = pal[:1] + [hexcol('#4a4232'), hexcol('#6e644c'), hexcol('#968a6a'), hexcol('#bcb08c')] + pal[5:]
+            pal = pal[:2] + [hexcol('#4a3a28'), hexcol('#7e6a4e'), hexcol('#a8926c'), hexcol('#dcc898')] + pal[6:]
         ts.palette(i, pal)
     ts.cycle(3, 8, 3, 9)          # water shimmer
 
@@ -925,7 +986,7 @@ def build_seabed(outdir=None, name='seabed'):
     ts.shadows = {n: 'mud_sh' for n in MUD_NAMES}
 
     # islands: scrub plateau with two-cell cliff faces
-    scrub = scrub_tex(4)
+    scrub = dune_tex(4) if shoals else scrub_tex(4)
     imud = mud.copy().replace({CRACK: ST[0], MUD[0]: ST[1], MUD[1]: ST[2], MUD[2]: ST[3], MUD[3]: ST[4],
                                MUD[4]: DIRT, G_OUT: I_OUT})
     imud32 = M.copy().replace({CRACK: ST[0], MUD[0]: ST[1], MUD[1]: ST[2], MUD[2]: ST[3], MUD[3]: ST[4],
@@ -951,7 +1012,7 @@ def build_seabed(outdir=None, name='seabed'):
                                   edge=SCRUB[0], rim=ledge, rim_w=4.5, rim_out=I_OUT).items():
             if nm[-3:] in ('s2a', 's2b', 's1c', 's1d'):
                 ts.add(nm, c, attr=ENCOUNT)
-    ts.add('isle_b', scrub_tex(11), attr=SOLID)
+    ts.add('isle_b', dune_tex(11) if shoals else scrub_tex(11), attr=SOLID)
     ts.canon['isle_b'] = 'isle'
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
         for v, (seed, foot) in enumerate(((3, 27), (14, 29))):   # variants mapc picks by column
@@ -1025,7 +1086,7 @@ def build_seabed(outdir=None, name='seabed'):
     tsl = {k: v for k, v in slope_pieces(deep_tex(), mud, soft=0.8, wobble=1.6, seed=9, prefix='trench', depth=4,
                                           edge=W_OUT, edge2=W_RIM, rim=wmud, rim_w=4.0).items() if '_s1' in k}
     if road:
-        ts.add_terrain('causeway', K.soft_quadrants(slab_tex(), imud, depth=2, radius=3, soft=0.0, edge=I_OUT,
+        ts.add_terrain('causeway', K.soft_quadrants(broken_slab_tex(imud) if shoals else slab_tex(), imud, depth=2, radius=3, soft=0.0, edge=I_OUT,
                                                     seed=71, wobble=2.0, variants=3, rim=imud_dark(imud),
                                                     rim_w=2.0), attr=0)
         for k in range(3):
@@ -1033,7 +1094,7 @@ def build_seabed(outdir=None, name='seabed'):
                    base='mud')
     if shoals:
         # the Shoals' causeway runs at 2:1 and 1:2 (mapkit.slope_run t='causeway'), not in 16-px stairs
-        for nm, c in slope_pieces(slab_tex(), imud, soft=0.0, wobble=2.0, seed=71, prefix='causeway', depth=2,
+        for nm, c in slope_pieces(broken_slab_tex(imud), imud, soft=0.0, wobble=2.0, seed=71, prefix='causeway', depth=2,
                                   edge=I_OUT, rim=imud_dark(imud), rim_w=2.0).items():
             ts.add(nm, c, attr=0)
     # tide pool stamps: whole painted ponds (stamps.py), name -> (cells w, h, lobes, seed)
