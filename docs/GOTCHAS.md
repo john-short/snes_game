@@ -68,6 +68,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Painted rooms with alternate states (`alts`) keep their copytile sources in hidden rows: rows above
   `top floor row - 7` (the camera shows 6.5 rows above the top floor row). A room needs `(top - 7) * w` cells at
   least as many as its alternate cells; mark cells a puzzle opens with `m.reach_open` so reach.py counts them.
+- Battle messages: the top banner is one centred VWF line (`MsgShow`). Never print fixed text into the same rows
+  (the old level-up gains went to row 2 with PrintStr and overlapped the VWF line in every battle, Ch5 r2): make it
+  a second message (`MsgClear`/`MsgStr`/`MsgNum`/`MsgShow`), at most ~30 characters.
+- A level-up test that lowers `CHR_LEVEL` only shows no gains: `BtApplyLevelStats` recomputes the same stats. Lower
+  the stats too. The play bots tap A through victory, so battle-end messages last ~10 frames in their screenshots.
 
 ## Graphics traps
 - Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
@@ -122,6 +127,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 - A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
+
+- A night map whose palettes are baked (`ts.night`) must keep any colour that has to glow (fire, the lens) in a
+  `ts.night_keep` palette; a tile that mixes palettes goes to the unify palette 7, which is baked too.
+- The searchlight (HDMA ch1, WH0/WH1) and the lamp pools / shafts (HDMA ch3, WH0-WH3) can't share a map: ch3 writes
+  after ch1 and wins. `BeamRestore` turns ch3 off on a baked map.
 
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
@@ -257,7 +267,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   their name order (proctor sits between keeper and shoals) or their ids shift.
 - Glockenspiel (`musicbox`) and tubular bell are judged by tuning.py only up to +12 over their recording; write them
   an octave lower than feels natural (o5 for the glockenspiel). At o6 with k5 the Rime melody had a 5 kHz centroid.
-- ts_seabed builds both `seabed` (Flats) and `seabed_road` (pilgrim road): anything added to `build_seabed` or to a
+- ts_seabed builds `seabed` (Flats), `seabed_road` (pilgrim road, daytime) and `seabed_shoals` (the Shoals: `road` is
+  true for both road sets, `shoals` only for the Shoals; Flats pieces the Shoals need are gated `if not road or shoals`).
+  Anything added to `build_seabed` or to a
   stamp in `BOTH_SET` changes the road too. Gate Flats-only art with `if not road`. Palette 1's WET slots (8-9)
   are recoloured for the Flats only (damp mud); the road keeps the originals for its wet_tex stamps.
 - A mirrored stamp (`pic(flip=True)`) mirrors its painted ground border too, which breaks the 64-px crack network:
@@ -294,3 +306,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Never seed art (or anything that lands in the ROM) with `hash()` of a string: Python randomises it per process, so every build differed (enemy_art.py did this for the Ch6-8 placeholders). Use `zlib.crc32`. Two plain builds must give the same ROM.
 - Backdrop ids are positions in `backdrops.ORDER` and `datac.BACKDROPS` (two copies of one list: keep them identical). Rename a backdrop in place (Chapter 6 turned ember/frost/glass into skerry/rime/lantern) and fix the `ENCOUNTER_GROUPS` strings; append new ones at the end.
 - A painted tower window is a transparent hole: anything painted into it before `tower_room()` is cleared. Paint the outside view after, inside the returned window mask (`only(s, win, painter, ...)` for painters that paint everywhere, like `clouds`).
+- Painted fort furniture (ts_fort `dress`): every tile that mixes palettes goes through `Tileset.unify` into the
+  tileset's one palette 7, so many mixed tiles across rooms crush each other's colours (a navy rug turned the map
+  table's wood red). `_dress` folds each tile's piece pixels to one palette and rugs count as floor; keep dressed
+  rooms one per tileset. DARK of gold is red in the cloth palette, so `_dress` maps gold shade to grey.

@@ -127,160 +127,234 @@ legend:
   À fort_keep_1_3_6
   Á flags
   Â flags2
-  Ã chair
-  Ä fort_keep_1_15_6
-  Å fort_keep_1_16_6
-  Æ fort_keep_1_17_6
-  Ç fort_keep_1_18_6
-  È flags~h
-  É fort_keep_1_30_6
-  Ê fort_keep_1_31_6
-  Ë fort_keep_1_2_7
-  Ì fort_keep_1_3_7
-  Í brazier
-  Î fort_keep_1_15_7
-  Ï fort_keep_1_16_7
-  Ð fort_keep_1_17_7
-  Ñ fort_keep_1_18_7
-  Ò fort_keep_1_30_7
-  Ó fort_keep_1_31_7
-  Ô fort_keep_1_2_8
-  Õ fort_keep_1_3_8
-  Ö fort_keep_1_15_8
-  × fort_keep_1_16_8
-  Ø fort_keep_1_17_8
-  Ù fort_keep_1_18_8
-  Ú fort_keep_1_30_8
-  Û fort_keep_1_31_8
-  Ü fort_keep_1_2_9
-  Ý fort_keep_1_3_9
-  Α fort_keep_1_15_9
-  Β fort_keep_1_16_9
-  Γ fort_keep_1_17_9
-  Δ fort_keep_1_18_9
-  Ε fort_keep_1_30_9
-  Ζ fort_keep_1_31_9
-  Η fort_keep_1_2_10
-  Θ fort_keep_1_3_10
-  Ι fort_keep_1_15_10
-  Κ fort_keep_1_16_10
-  Λ fort_keep_1_17_10
-  Μ fort_keep_1_18_10
-  Ν fort_keep_1_31_10
-  Ξ fort_keep_1_32_10
-  Ο fort_keep_1_33_10
-  Π fort_keep_1_2_11
-  Ρ fort_keep_1_3_11
-  Σ fort_keep_1_15_11
-  Τ fort_keep_1_16_11
-  Υ fort_keep_1_17_11
-  Φ fort_keep_1_18_11
-  Χ fort_keep_1_31_11
-  Ψ fort_keep_1_32_11
-  Ω fort_keep_1_33_11
-  α fort_keep_1_2_12
-  β fort_keep_1_3_12
-  γ fort_keep_1_15_12
-  δ fort_keep_1_16_12
-  ε fort_keep_1_17_12
-  ζ fort_keep_1_18_12
-  η fort_keep_1_2_13
-  θ fort_keep_1_3_13
-  ι fort_keep_1_15_13
-  κ fort_keep_1_16_13
-  λ fort_keep_1_17_13
-  μ fort_keep_1_18_13
-  ν fort_keep_1_31_13
-  ξ fort_keep_1_32_13
-  ο fort_keep_1_33_13
-  π fort_keep_1_2_14
-  ρ fort_keep_1_3_14
-  ς fort_keep_1_15_14
-  σ fort_keep_1_16_14
-  τ fort_keep_1_17_14
-  υ fort_keep_1_18_14
-  φ fort_keep_1_30_14
-  χ fort_keep_1_31_14
-  ψ fort_keep_1_2_15
-  ω fort_keep_1_3_15
-  一 fort_keep_1_15_15
-  丁 fort_keep_1_16_15
-  丂 fort_keep_1_17_15
-  七 fort_keep_1_18_15
-  丄 fort_keep_1_30_15
-  丅 fort_keep_1_31_15
-  丆 fort_keep_1_2_16
-  万 fort_keep_1_3_16
-  丈 fort_keep_1_15_16
-  三 fort_keep_1_16_16
-  上 fort_keep_1_17_16
-  下 fort_keep_1_18_16
-  丌 fort_keep_1_30_16
-  不 fort_keep_1_31_16
-  与 fort_keep_1_2_17
-  丏 fort_keep_1_3_17
-  丐 fort_keep_1_15_17
-  丑 fort_keep_1_16_17
-  丒 fort_keep_1_17_17
-  专 fort_keep_1_18_17
-  且 fort_keep_1_30_17
-  丕 fort_keep_1_31_17
-  世 fort_keep_1_2_18
-  丗 fort_keep_1_3_18
-  丘 fort_keep_1_15_18
-  丙 fort_keep_1_16_18
-  业 fort_keep_1_17_18
-  丛 fort_keep_1_18_18
-  东 fort_keep_1_30_18
-  丝 fort_keep_1_31_18
-  丞 fort_keep_1_2_19
-  丟 fort_keep_1_3_19
-  丠 fort_keep_1_15_19
-  両 fort_keep_1_16_19
-  丢 fort_keep_1_17_19
-  丣 fort_keep_1_18_19
-  两 fort_keep_1_30_19
-  严 fort_keep_1_31_19
-  並 fort_keep_1_2_20
-  丧 fort_keep_1_3_20
-  丨 fort_keep_1_4_20
-  丩 fort_keep_1_15_20
-  个 fort_keep_1_16_20
-  丫 fort_keep_1_17_20
-  丬 fort_keep_1_18_20
-  中 fort_keep_1_29_20
-  丮 fort_keep_1_30_20
-  丯 fort_keep_1_31_20
-  丰 fort_keep_1_3_21
-  丱 fort_keep_1_4_21
-  串 fort_keep_1_5_21
-  丳 fort_keep_1_6_21
-  临 fort_keep_1_7_21
-  丵 fort_keep_1_8_21
-  丶 fort_keep_1_9_21
-  丷 fort_keep_1_10_21
-  丸 fort_keep_1_11_21
-  丹 fort_keep_1_12_21
-  为 fort_keep_1_13_21
-  主 fort_keep_1_14_21
-  丼 fort_keep_1_15_21
-  丽 fort_keep_1_18_21
-  举 fort_keep_1_19_21
-  丿 fort_keep_1_20_21
-  乀 fort_keep_1_21_21
-  乁 fort_keep_1_22_21
-  乂 fort_keep_1_23_21
-  乃 fort_keep_1_24_21
-  乄 fort_keep_1_25_21
-  久 fort_keep_1_26_21
-  乆 fort_keep_1_27_21
-  乇 fort_keep_1_28_21
-  么 fort_keep_1_29_21
-  义 fort_keep_1_30_21
-  乊 fort_keep_1_15_22
-  之 fort_keep_1_18_22
-  乌 fort_keep_1_15_23
-  乍 fort_keep_1_18_23
+  Ã fort_keep_1_13_6
+  Ä fort_keep_1_14_6
+  Å fort_keep_1_15_6
+  Æ fort_keep_1_16_6
+  Ç fort_keep_1_17_6
+  È fort_keep_1_18_6
+  É fort_keep_1_19_6
+  Ê fort_keep_1_20_6
+  Ë fort_keep_1_21_6
+  Ì fort_keep_1_30_6
+  Í fort_keep_1_31_6
+  Î fort_keep_1_2_7
+  Ï fort_keep_1_3_7
+  Ð fort_keep_1_4_7
+  Ñ fort_keep_1_13_7
+  Ò fort_keep_1_14_7
+  Ó fort_keep_1_15_7
+  Ô fort_keep_1_16_7
+  Õ fort_keep_1_17_7
+  Ö fort_keep_1_18_7
+  × fort_keep_1_19_7
+  Ø fort_keep_1_20_7
+  Ù fort_keep_1_21_7
+  Ú fort_keep_1_31_7
+  Û fort_keep_1_2_8
+  Ü fort_keep_1_3_8
+  Ý fort_keep_1_4_8
+  Α fort_keep_1_5_8
+  Β fort_keep_1_16_8
+  Γ fort_keep_1_17_8
+  Δ fort_keep_1_24_8
+  Ε fort_keep_1_25_8
+  Ζ fort_keep_1_28_8
+  Η fort_keep_1_31_8
+  Θ fort_keep_1_32_8
+  Ι fort_keep_1_33_8
+  Κ fort_keep_1_2_9
+  Λ fort_keep_1_3_9
+  Μ fort_keep_1_4_9
+  Ν fort_keep_1_5_9
+  Ξ fort_keep_1_6_9
+  Ο fort_keep_1_7_9
+  Π fort_keep_1_8_9
+  Ρ fort_keep_1_10_9
+  Σ fort_keep_1_11_9
+  Τ fort_keep_1_13_9
+  Υ fort_keep_1_14_9
+  Φ fort_keep_1_22_9
+  Χ fort_keep_1_23_9
+  Ψ fort_keep_1_24_9
+  Ω fort_keep_1_25_9
+  α fort_keep_1_28_9
+  β fort_keep_1_29_9
+  γ fort_keep_1_31_9
+  δ fort_keep_1_32_9
+  ε fort_keep_1_33_9
+  ζ fort_keep_1_2_10
+  η fort_keep_1_3_10
+  θ fort_keep_1_4_10
+  ι fort_keep_1_5_10
+  κ fort_keep_1_6_10
+  λ fort_keep_1_7_10
+  μ fort_keep_1_8_10
+  ν fort_keep_1_9_10
+  ξ fort_keep_1_10_10
+  ο fort_keep_1_11_10
+  π fort_keep_1_12_10
+  ρ fort_keep_1_13_10
+  ς fort_keep_1_14_10
+  σ fort_keep_1_15_10
+  τ fort_keep_1_16_10
+  υ fort_keep_1_22_10
+  φ fort_keep_1_23_10
+  χ fort_keep_1_24_10
+  ψ fort_keep_1_25_10
+  ω fort_keep_1_28_10
+  一 fort_keep_1_29_10
+  丁 fort_keep_1_31_10
+  丂 fort_keep_1_32_10
+  七 fort_keep_1_33_10
+  丄 fort_keep_1_2_11
+  丅 fort_keep_1_3_11
+  丆 fort_keep_1_4_11
+  万 fort_keep_1_5_11
+  丈 fort_keep_1_6_11
+  三 fort_keep_1_7_11
+  上 fort_keep_1_8_11
+  下 fort_keep_1_9_11
+  丌 fort_keep_1_10_11
+  不 fort_keep_1_11_11
+  与 fort_keep_1_12_11
+  丏 fort_keep_1_13_11
+  丐 fort_keep_1_14_11
+  丑 fort_keep_1_15_11
+  丒 fort_keep_1_16_11
+  专 fort_keep_1_31_11
+  且 fort_keep_1_32_11
+  丕 fort_keep_1_33_11
+  世 fort_keep_1_2_12
+  丗 fort_keep_1_3_12
+  丘 fort_keep_1_5_12
+  丙 fort_keep_1_6_12
+  业 fort_keep_1_7_12
+  丛 fort_keep_1_8_12
+  东 fort_keep_1_9_12
+  丝 fort_keep_1_10_12
+  丞 fort_keep_1_11_12
+  丟 fort_keep_1_12_12
+  丠 fort_keep_1_13_12
+  両 fort_keep_1_14_12
+  丢 fort_keep_1_15_12
+  丣 fort_keep_1_16_12
+  两 fort_keep_1_27_12
+  严 fort_keep_1_28_12
+  並 fort_keep_1_29_12
+  丧 fort_keep_1_2_13
+  丨 fort_keep_1_3_13
+  丩 fort_keep_1_5_13
+  个 fort_keep_1_6_13
+  丫 fort_keep_1_9_13
+  丬 fort_keep_1_10_13
+  中 fort_keep_1_12_13
+  丮 fort_keep_1_14_13
+  丯 fort_keep_1_15_13
+  丰 fort_keep_1_27_13
+  丱 fort_keep_1_28_13
+  串 fort_keep_1_29_13
+  丳 fort_keep_1_30_13
+  临 fort_keep_1_31_13
+  丵 fort_keep_1_32_13
+  丶 fort_keep_1_33_13
+  丷 fort_keep_1_2_14
+  丸 fort_keep_1_3_14
+  丹 fort_keep_1_9_14
+  为 fort_keep_1_10_14
+  主 fort_keep_1_14_14
+  丼 fort_keep_1_15_14
+  丽 fort_keep_1_27_14
+  举 fort_keep_1_28_14
+  丿 fort_keep_1_29_14
+  乀 fort_keep_1_30_14
+  乁 fort_keep_1_31_14
+  乂 fort_keep_1_2_15
+  乃 fort_keep_1_3_15
+  乄 fort_keep_1_4_15
+  久 fort_keep_1_5_15
+  乆 fort_keep_1_6_15
+  乇 fort_keep_1_26_15
+  么 fort_keep_1_27_15
+  义 fort_keep_1_28_15
+  乊 fort_keep_1_31_15
+  之 fort_keep_1_2_16
+  乌 fort_keep_1_3_16
+  乍 fort_keep_1_4_16
+  乎 fort_keep_1_5_16
+  乏 fort_keep_1_6_16
+  乐 fort_keep_1_21_16
+  乑 fort_keep_1_22_16
+  乒 fort_keep_1_23_16
+  乓 fort_keep_1_24_16
+  乔 fort_keep_1_26_16
+  乕 fort_keep_1_27_16
+  乖 fort_keep_1_28_16
+  乗 fort_keep_1_31_16
+  乘 fort_keep_1_2_17
+  乙 fort_keep_1_3_17
+  乚 fort_keep_1_20_17
+  乛 fort_keep_1_21_17
+  乜 fort_keep_1_22_17
+  九 fort_keep_1_23_17
+  乞 fort_keep_1_26_17
+  也 fort_keep_1_27_17
+  习 fort_keep_1_31_17
+  乡 fort_keep_1_2_18
+  乢 fort_keep_1_3_18
+  乣 fort_keep_1_4_18
+  乤 fort_keep_1_5_18
+  乥 fort_keep_1_20_18
+  书 fort_keep_1_21_18
+  乧 fort_keep_1_22_18
+  乨 fort_keep_1_23_18
+  乩 fort_keep_1_24_18
+  乪 fort_keep_1_31_18
+  乫 fort_keep_1_2_19
+  乬 fort_keep_1_3_19
+  乭 fort_keep_1_4_19
+  乮 fort_keep_1_5_19
+  乯 fort_keep_1_22_19
+  买 fort_keep_1_23_19
+  乱 fort_keep_1_24_19
+  乲 fort_keep_1_30_19
+  乳 fort_keep_1_31_19
+  乴 fort_keep_1_2_20
+  乵 fort_keep_1_3_20
+  乶 fort_keep_1_4_20
+  乷 fort_keep_1_29_20
+  乸 fort_keep_1_30_20
+  乹 fort_keep_1_31_20
+  乺 fort_keep_1_3_21
+  乻 fort_keep_1_4_21
+  乼 fort_keep_1_5_21
+  乽 fort_keep_1_6_21
+  乾 fort_keep_1_7_21
+  乿 fort_keep_1_8_21
+  亀 fort_keep_1_9_21
+  亁 fort_keep_1_10_21
+  亂 fort_keep_1_11_21
+  亃 fort_keep_1_12_21
+  亄 fort_keep_1_13_21
+  亅 fort_keep_1_14_21
+  了 fort_keep_1_15_21
+  亇 fort_keep_1_18_21
+  予 fort_keep_1_19_21
+  争 fort_keep_1_20_21
+  亊 fort_keep_1_21_21
+  事 fort_keep_1_22_21
+  二 fort_keep_1_23_21
+  亍 fort_keep_1_24_21
+  于 fort_keep_1_25_21
+  亏 fort_keep_1_26_21
+  亐 fort_keep_1_27_21
+  云 fort_keep_1_28_21
+  互 fort_keep_1_29_21
+  亓 fort_keep_1_30_21
+  五 fort_keep_1_15_22
+  井 fort_keep_1_18_22
+  亖 fort_keep_1_15_23
+  亗 fort_keep_1_18_23
 map:
   ..................................
   ..................................
@@ -288,24 +362,24 @@ map:
   ..123456789abcdefghijklmnopqrstu..
   ..vwxyzABCDEFGHIJKLMNOPQRSTUVWXY..
   ..Z¡¢£¤¥¦§¨©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾..
-  ..¿ÀÁÁÁÂÁÁÃÁÂÁÁÄÅÆÇÈÈÈÈÃÈÈÈÈÈÈÉÊ..
-  ..ËÌÁÁÍÂÁÁÁÁÂÂÂÎÏÐÑÈÈÈÈÈÈÈÈÍÈÈÒÓ..
-  ..ÔÕÂÂÂÂÁÂÁÂÁÁÁÖ×ØÙÈÈÈÈÈÈÈÈÈÈÈÚÛ..
-  ..ÜÝÁÁÁÂÂÂÁÁÂÁÁΑΒΓΔÈÈÈÈÈÈÈÈÈÈÈΕΖ..
-  ..ΗΘÁÁÁÁÁÁÁÁÁÁÁΙΚΛΜÈÈÈÈÈÈÈÈÈÈÈÁΝΞΟ
-  ..ΠΡÁÁÁÁÂÁÂÂÁÁÂΣΤΥΦÈÈÈÈÈÈÈÈÈÈÈÂΧΨΩ
-  ..αβÁÁÁÂÂÂÁÂÁÂÁγδεζÈÈÈÈÈÈÈÈÈÈÈÂÁÂÁ
-  ..ηθÁÁÁÁÂÁÁÁÁÁÁικλμÈÈÈÈÈÈÈÈÈÈÈÁνξο
-  ..πρÁÁÁÁÁÁÁÁÂÁÁςστυÈÈÈÈÈÈÈÈÈÈÈφχ..
-  ..ψωÁÁÁÁÁÂÁÁÁÂÁ一丁丂七ÈÈÈÈÈÈÈÈÈÈÈ丄丅..
-  ..丆万ÁÁÁÁÁÂÂÁÁÂÁ丈三上下ÈÈÈÈÈÈÈÈÈÈÈ丌不..
-  ..与丏ÁÁÁÁÁÁÁÁÁÂÁ丐丑丒专ÈÈÈÈÈÈÈÈÈÈÈ且丕..
-  ..世丗ÁÂÍÁÁÁÁÁÁÂÁ丘丙业丛ÈÈÈÈÈÈÈÈÍÈÈ东丝..
-  ..丞丟ÂÁÁÁÁÁÁÁÂÂÁ丠両丢丣ÈÈÈÈÈÈÈÈÈÈÈ两严..
-  ..並丧丨ÁÁÂÁÂÁÁÁÁÂ丩个丫丬ÈÈÈÈÈÈÈÈÈÈ中丮丯..
-  ...丰丱串丳临丵丶丷丸丹为主丼ÁÈ丽举丿乀乁乂乃乄久乆乇么义...
-  ...............乊ÁÈ之...............
-  ...............乌ÁÈ乍...............
+  ..¿ÀÁÁÁÂÁÁÁÁÂÃÄÅÆÇÈÉÊËÁÁÁÁÁÂÁÁÌÍ..
+  ..ÎÏÐÁÁÂÂÂÂÂÂÑÒÓÔÕÖ×ØÙÂÁÂÁÂÁÁÁÁÚ..
+  ..ÛÜÝΑÁÁÂÂÂÁÁÂÁÁΒΓÁÁÁÁÁÁΔΕÁÁΖÁÁΗΘΙ
+  ..ΚΛΜΝΞΟΠÁΡΣÁΤΥÁÁÁÁÂÁÂΦΧΨΩÂÁαβÁγδε
+  ..ζηθικλμνξοπρςστÂÂÁÁÁυφχψÂÂω一Â丁丂七
+  ..丄丅丆万丈三上下丌不与丏丐丑丒ÁÂÁÂÁÂÁÂÁÁÁÁÁÂ专且丕
+  ..世丗Á丘丙业丛东丝丞丟丠両丢丣ÁÁÁÁÁÁÁÁÁÁ两严並ÁÁÁÁ
+  ..丧丨Â丩个ÁÁ丫丬Á中Á丮丯ÁÁÁÂÁÁÁÂÁÁÁ丰丱串丳临丵丶
+  ..丷丸ÁÁÁÂÂ丹为ÁÁÂ主丼ÁÁÁÁÁÁÁÁÁÁÂ丽举丿乀乁..
+  ..乂乃乄久乆ÁÁÂÁÁÁÁÁÁÁÂÁÂÁÁÁÁÁÁ乇么义ÁÂ乊..
+  ..之乌乍乎乏ÂÁÁÁÂÁÂÁÁÁÁÂÁÁ乐乑乒乓Á乔乕乖ÁÂ乗..
+  ..乘乙ÁÂÁÂÁÂÁÁÁÂÂÁÁÁÂÁ乚乛乜九ÁÂ乞也ÁÁÁ习..
+  ..乡乢乣乤ÁÂÁÂÂÂÂÁÁÂÂÁÂÁ乥书乧乨乩ÁÂÁÁÂÁ乪..
+  ..乫乬乭乮ÁÁÁÁÂÁÂÂÁÂÂÁÁÁÂÁ乯买乱ÁÁÁÁÁ乲乳..
+  ..乴乵乶ÁÂÁÁÁÁÂÁÁÂÁÂÁÁÂÁÂÁÂÁÁÁÂÁ乷乸乹..
+  ...乺乻乼乽乾乿亀亁亂亃亄亅了ÁÁ亇予争亊事二亍于亏亐云互亓...
+  ...............五ÁÁ井...............
+  ...............亖ÁÁ亗...............
 warps:
   16 23 fort_yard 23 9 down
   17 23 fort_yard 24 9 down

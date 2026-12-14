@@ -42,6 +42,14 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    `copytile`s them in. Hidden cells must be where the camera never looks: the camera top is `actor_y - 104`, so
    rows 0-1 show whenever the player stands above row 9 (fort_cells_1 keeps its sources at the top right).
    Preview: `python3 tools/art/ts_fort.py [rooms]` writes build/room_<room>.png.
+   Fort furniture is painted into the room too (`dress`: `(x, y, piece)` with pieces from tools/art/fort_dress.py:
+   tables, chairs in four facings and knocked over, bunks with stories, desks, stove, cot, cannon, racks, rugs,
+   straw...). `_dress` pastes rugs (`flat`) first, then one union of every piece's shadow (two steps dark next to
+   it, one further out: overlaps never stack), then the pieces lowest first; it blocks each piece's `block` rect
+   (default: the lower 55 %) and folds each 8x8 tile's piece pixels to one palette, so a tile mixes at most the
+   floor and one palette (unify then builds palette 7 per tileset, which is why dressed rooms have a tileset each).
+   `glow` inlays lighten the floor round a fire. Big wall features: `portrait_*` (32 px), `starchart_big/_wide`,
+   `fireplace_big` (48 px). Keep script objects (signs, chests, NPC spots, triggers) on free or matching cells.
    Chapter 6's towers and Hask reuse the kit through tools/art/ts_tower.py: `DRESS[...]` swaps the six palettes
    (one dressing per tower people), and it adds floors (`sand`, `basalt`), hazard decals (lava with wavy banks,
    steam, wind streaks: periodic so they cost few tiles), props (valve, lever, vane, dais, name steps, telescope)
@@ -99,6 +107,7 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    (sy=2, sx=+-1) run of a 2-cell trail with its own edge cells (`ts_seabed.slope_pieces`: `trail_s2a-d`,
    `trail_s1a-d`); it takes and returns the 2x2 brush position `Map.runs` uses, so straight, 45-degree and slope
    runs chain. mapc counts `<t>_s1*`/`<t>_s2*` cells as the terrain itself.
+   `t='causeway'` (seabed_shoals only: `causeway_s1/s2a-d`) draws the Shoals' road the same way.
    **Rivers:** `mapkit.river(m, t, left, right)` fills a terrain between two banks given as `bank_cols` polylines
    (straight runs and 1:2 drifts) and draws each drift with the terrain's `<t>_s1a-d` cells (slope_pieces with the
    terrain's depth, edge colours and rim; the Mawline uses `trench_s1*`), so banks never notch at 45 degrees.

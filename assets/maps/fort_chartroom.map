@@ -101,125 +101,145 @@ legend:
   ¥ fort_chartroom_24_4
   ¦ fort_chartroom_1_5
   § fort_chartroom_2_5
-  ¨ planks
-  © table
-  ª chair
-  « planks~h
-  ¬ fdesk
-  ® fort_chartroom_23_5
-  ¯ fort_chartroom_24_5
-  ° fort_chartroom_1_6
-  ± fort_chartroom_2_6
-  ² planks2
-  ³ fort_chartroom_23_6
-  ´ fort_chartroom_24_6
-  µ fort_chartroom_1_7
-  ¶ fort_chartroom_2_7
-  · fort_chartroom_8_7
-  ¸ fort_chartroom_9_7
-  ¹ fort_chartroom_10_7
-  º fort_chartroom_11_7
-  » maptable_0_0
-  ¼ maptable_1_0
-  ½ fort_chartroom_14_7
-  ¾ fort_chartroom_15_7
-  ¿ fort_chartroom_16_7
-  À fort_chartroom_17_7
-  Á fort_chartroom_23_7
-  Â fort_chartroom_24_7
-  Ã fort_chartroom_1_8
-  Ä fort_chartroom_2_8
-  Å fort_chartroom_8_8
-  Æ fort_chartroom_9_8
-  Ç fort_chartroom_10_8
-  È fort_chartroom_11_8
-  É maptable_0_1
-  Ê maptable_1_1
-  Ë fort_chartroom_14_8
-  Ì fort_chartroom_15_8
-  Í fort_chartroom_16_8
-  Î fort_chartroom_17_8
-  Ï fort_chartroom_23_8
-  Ð fort_chartroom_24_8
-  Ñ fort_chartroom_1_9
-  Ò fort_chartroom_2_9
-  Ó fort_chartroom_8_9
-  Ô fort_chartroom_9_9
-  Õ fort_chartroom_10_9
-  Ö fort_chartroom_11_9
-  × fort_chartroom_12_9
-  Ø fort_chartroom_13_9
-  Ù fort_chartroom_14_9
-  Ú fort_chartroom_15_9
-  Û fort_chartroom_16_9
-  Ü fort_chartroom_17_9
-  Ý fort_chartroom_23_9
-  Α fort_chartroom_24_9
-  Β fort_chartroom_1_10
-  Γ fort_chartroom_2_10
-  Δ fort_chartroom_8_10
-  Ε fort_chartroom_9_10
-  Ζ fort_chartroom_10_10
-  Η fort_chartroom_11_10
-  Θ fort_chartroom_12_10
-  Ι fort_chartroom_13_10
-  Κ fort_chartroom_14_10
-  Λ fort_chartroom_15_10
-  Μ fort_chartroom_16_10
-  Ν fort_chartroom_17_10
-  Ξ fort_chartroom_23_10
-  Ο fort_chartroom_24_10
-  Π fort_chartroom_1_11
-  Ρ fort_chartroom_2_11
-  Σ seachest
-  Τ candle
-  Υ fort_chartroom_23_11
-  Φ fort_chartroom_24_11
-  Χ fort_chartroom_1_12
-  Ψ fort_chartroom_2_12
-  Ω fort_chartroom_23_12
-  α fort_chartroom_24_12
-  β fort_chartroom_2_13
-  γ fort_chartroom_3_13
-  δ fort_chartroom_4_13
-  ε fort_chartroom_5_13
-  ζ fort_chartroom_6_13
-  η fort_chartroom_7_13
-  θ fort_chartroom_8_13
-  ι fort_chartroom_9_13
-  κ fort_chartroom_10_13
-  λ fort_chartroom_11_13
-  μ fort_chartroom_14_13
-  ν fort_chartroom_15_13
-  ξ fort_chartroom_16_13
-  ο fort_chartroom_17_13
-  π fort_chartroom_18_13
-  ρ fort_chartroom_19_13
-  ς fort_chartroom_20_13
-  σ fort_chartroom_21_13
-  τ fort_chartroom_22_13
-  υ fort_chartroom_23_13
-  φ fort_chartroom_11_14
-  χ fort_chartroom_14_14
-  ψ fort_chartroom_11_15
-  ω fort_chartroom_14_15
+  ¨ fort_chartroom_3_5
+  © fort_chartroom_4_5
+  ª fort_chartroom_5_5
+  « planks
+  ¬ fort_chartroom_15_5
+  ® fort_chartroom_16_5
+  ¯ fort_chartroom_17_5
+  ° fort_chartroom_18_5
+  ± fort_chartroom_20_5
+  ² fort_chartroom_21_5
+  ³ fort_chartroom_23_5
+  ´ fort_chartroom_24_5
+  µ fort_chartroom_1_6
+  ¶ fort_chartroom_2_6
+  · fort_chartroom_3_6
+  ¸ fort_chartroom_4_6
+  ¹ fort_chartroom_5_6
+  º planks2
+  » fort_chartroom_11_6
+  ¼ fort_chartroom_12_6
+  ½ fort_chartroom_13_6
+  ¾ fort_chartroom_14_6
+  ¿ fort_chartroom_15_6
+  À fort_chartroom_16_6
+  Á fort_chartroom_17_6
+  Â fort_chartroom_18_6
+  Ã fort_chartroom_20_6
+  Ä fort_chartroom_21_6
+  Å fort_chartroom_24_6
+  Æ fort_chartroom_1_7
+  Ç fort_chartroom_2_7
+  È fort_chartroom_3_7
+  É fort_chartroom_4_7
+  Ê fort_chartroom_5_7
+  Ë fort_chartroom_6_7
+  Ì fort_chartroom_11_7
+  Í fort_chartroom_12_7
+  Î fort_chartroom_13_7
+  Ï fort_chartroom_14_7
+  Ð fort_chartroom_22_7
+  Ñ fort_chartroom_23_7
+  Ò fort_chartroom_24_7
+  Ó fort_chartroom_1_8
+  Ô fort_chartroom_2_8
+  Õ fort_chartroom_3_8
+  Ö fort_chartroom_4_8
+  × fort_chartroom_5_8
+  Ø fort_chartroom_6_8
+  Ù fort_chartroom_7_8
+  Ú fort_chartroom_11_8
+  Û fort_chartroom_12_8
+  Ü fort_chartroom_13_8
+  Ý fort_chartroom_14_8
+  Α fort_chartroom_22_8
+  Β fort_chartroom_23_8
+  Γ fort_chartroom_24_8
+  Δ fort_chartroom_1_9
+  Ε fort_chartroom_2_9
+  Ζ fort_chartroom_3_9
+  Η fort_chartroom_4_9
+  Θ fort_chartroom_5_9
+  Ι fort_chartroom_6_9
+  Κ fort_chartroom_7_9
+  Λ fort_chartroom_11_9
+  Μ fort_chartroom_12_9
+  Ν fort_chartroom_13_9
+  Ξ fort_chartroom_14_9
+  Ο fort_chartroom_24_9
+  Π fort_chartroom_1_10
+  Ρ fort_chartroom_2_10
+  Σ fort_chartroom_3_10
+  Τ fort_chartroom_4_10
+  Υ fort_chartroom_5_10
+  Φ fort_chartroom_8_10
+  Χ fort_chartroom_9_10
+  Ψ fort_chartroom_18_10
+  Ω fort_chartroom_19_10
+  α fort_chartroom_21_10
+  β fort_chartroom_22_10
+  γ fort_chartroom_24_10
+  δ fort_chartroom_1_11
+  ε fort_chartroom_2_11
+  ζ fort_chartroom_3_11
+  η fort_chartroom_4_11
+  θ fort_chartroom_5_11
+  ι fort_chartroom_8_11
+  κ fort_chartroom_9_11
+  λ fort_chartroom_18_11
+  μ fort_chartroom_19_11
+  ν fort_chartroom_21_11
+  ξ fort_chartroom_22_11
+  ο fort_chartroom_24_11
+  π fort_chartroom_1_12
+  ρ fort_chartroom_2_12
+  ς fort_chartroom_21_12
+  σ fort_chartroom_22_12
+  τ fort_chartroom_23_12
+  υ fort_chartroom_24_12
+  φ fort_chartroom_2_13
+  χ fort_chartroom_3_13
+  ψ fort_chartroom_4_13
+  ω fort_chartroom_5_13
+  一 fort_chartroom_6_13
+  丁 fort_chartroom_7_13
+  丂 fort_chartroom_8_13
+  七 fort_chartroom_9_13
+  丄 fort_chartroom_10_13
+  丅 fort_chartroom_11_13
+  丆 fort_chartroom_14_13
+  万 fort_chartroom_15_13
+  丈 fort_chartroom_16_13
+  三 fort_chartroom_17_13
+  上 fort_chartroom_18_13
+  下 fort_chartroom_19_13
+  丌 fort_chartroom_20_13
+  不 fort_chartroom_21_13
+  与 fort_chartroom_22_13
+  丏 fort_chartroom_23_13
+  丐 fort_chartroom_11_14
+  丑 fort_chartroom_14_14
+  丒 fort_chartroom_11_15
+  专 fort_chartroom_14_15
 map:
   ..........................
   ..,:;!=+*%&@$?/\|-_~^<>(..
   .)[]{}0123456789abcdefghi.
   .jklmnopqrstuvwxyzABCDEFG.
   .HIJKLMNOPQRSTUVWXYZ¡¢£¤¥.
-  .¦§¨©ª¨¨¨¨¨¨¨«««¬«««©ª«®¯.
-  .°±¨¨¨²¨¨¨²¨¨««««««««««³´.
-  .µ¶²¨²¨¨·¸¹º»¼½¾¿À«««««ÁÂ.
-  .ÃÄ¨¨²¨¨ÅÆÇÈÉÊËÌÍÎ«««««ÏÐ.
-  .ÑÒ¨¨¨¨¨ÓÔÕÖ×ØÙÚÛÜ«««««ÝΑ.
-  .ΒΓ¨¨¨¨¨ΔΕΖΗΘΙΚΛΜΝ«««««ΞΟ.
-  .ΠΡΣ¨²¨¨¨ª²²¨«««««««««ΤΥΦ.
-  .ΧΨ²¨¨²¨¨¨¨²¨««««««««««Ωα.
-  ..βγδεζηθικλ²«μνξοπρςστυ..
-  ...........φ¨«χ...........
-  ...........ψ¨«ω...........
+  .¦§¨©ª«««««««««¬®¯°«±²«³´.
+  .µ¶·¸¹««º««»¼½¾¿ÀÁÂ«ÃÄº«Å.
+  .ÆÇÈÉÊË«º«ºÌÍÎÏ««««º««ÐÑÒ.
+  .ÓÔÕÖ×ØÙ«««ÚÛÜÝ«««««««ΑΒΓ.
+  .ΔΕΖΗΘΙΚ««ºΛΜΝΞ««««ºº«º«Ο.
+  .ΠΡΣΤΥ«ºΦΧ««««º«º«ΨΩ«αβ«γ.
+  .δεζηθ««ικºº«««º«ºλμºνξ«ο.
+  .πρ«««««««º«««º«««ºººςστυ.
+  ..φχψω一丁丂七丄丅««丆万丈三上下丌不与丏..
+  ...........丐«º丑...........
+  ...........丒º«专...........
 npcs:
   10 6 pell down still f5_pell_talk unless PELL_FREED
   8 7 soldier right still f5_pell_talk unless PELL_FREED

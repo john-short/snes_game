@@ -19,19 +19,19 @@
 | `$91-93`, then `$A6-A7`, `$FE-FF` | enemy pictures (`BANKS` in enemy_gfx.py) |
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
-| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
+| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
 | `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`) and fails the build past `$BF` (`$B9-$BE` now) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
-| `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py) |
+| `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
 | `$E7-EF` | more tilesets (`TS_BANKS` continues here after `$DF`) |
-| `$F0-FD` | more battle backdrops (after `$CF`) |
+| `$F0-F7` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
 | `$FE-FF` | spare enemy-picture banks (`BANKS` in enemy_gfx.py, after `$A7`) |
 
 The exact addresses are in `build/lantern.sym` and `build/lantern.lst`. A bank
@@ -132,9 +132,17 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - Map flag `night` (8): a half-add tint, colour = c/2 + fixed/2 on BG1 BG2 OBJ and the backdrop (cgadsub `$73`, fixed
   colour `NIGHT_R/G/B` via `coldata2/3_shadow`): values keep their order instead of crushing to black, and sprites in
   palettes 4-7 are tinted with the scene. Once `F_SIGNAL_DONE` is set the same maps use the paler `DAWN_R/G/B`.
+- Baked night (Ch5 r2): a tileset with `ts.night = True` (fort_out, fort_yard, fort_sea, seabed_shoals) has the night
+  baked into its palettes at build time (`tileset.night_colour`: half saturation, a gamma that keeps the darks dark,
+  a navy lift; palettes in `ts.night_keep` stay as painted, the fort's fire palette 5, so flames and the Argus lens
+  glow). `TsNightTable` (one byte per tileset, build_tilesets.py) marks them and `NightBaked` (light.asm) tests the
+  current tileset. A night map on such a tileset skips the half-add fog: `@bpool` draws the map's lamp pools
+  (tools/art/shafts.py `lamp()` entries, the sunlight-shaft machinery on HDMA ch3) with a warm add `NPOOL_R/G/B` +
+  `BRIGHT`, sprites included; after `F_SIGNAL_DONE` `@bdawn` lifts the whole screen a little (`BDAWN_R/G/B`).
 - The fort yard's searchlight (field/beam.asm, maps with flag `beam` (the fort yard) until `F_ARGUS_BEATEN`): HDMA ch1 draws a wedge in
-  window 1 from the Argus (world 392,40) that sweeps +-45 degrees; WOBJSEL `$20` and CGWSEL `$20` turn the night tint
-  off inside it. `BeamBuild` (in WaitFrame, `beam_on`) walks the two edges down the screen with `BeamCot` and notes
+  window 1 from the Argus (world 392,80: the lens of `ts_fort.argus_tower`, drawn on the north wall over the keep
+  gate) that sweeps +-45 degrees; WOBJSEL `$20` and CGWSEL `$20` turn the night tint off inside it (on a baked-night
+  tileset instead CGWSEL `$10` + an add of 7,7,6 light the wedge, and HDMA ch3 goes off: ch1 owns WH0/WH1). `BeamBuild` (in WaitFrame, `beam_on`) walks the two edges down the screen with `BeamCot` and notes
   whether the player's line puts them inside (`beam_hit`); `BeamCheck` (main loop) runs `f5_beam` unless the cell
   north of the player is solid (a shadow). The sweep holds still while a script runs (`field_mode`), so the beam stays
   on the player through "the beam stops dead on them", and restarts from its left end afterwards. After the Argus

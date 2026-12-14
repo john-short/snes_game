@@ -196,7 +196,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Maps (`tools/maps/ch5.py`): `shoals` (60x46, night: the Admiralty marker road on the old causeway, the
   beached cutter *Kestrel* with Tamsin's name on her rail, a whale, a halfway keeper's lamp, a picket, 4 chests)
   and 14 fort rooms painted whole by `tools/art/ts_fort.py` (the Archive approach: 3/4-view faces, rims and
-  masses, cells unique only where needed, one tileset per one to three rooms in banks `$D0-$D7`): `fort_gate`,
+  masses, cells unique only where needed, one tileset per one to three rooms in banks `$D0-$DC`): `fort_gate`,
   `fort_yard` (hub), `fort_cells_1`, `fort_kennels`, `fort_cells_2` (the oubliette), `fort_chartroom`,
   `fort_barracks`, `fort_armoury`, `fort_signal_1/2/top`, `fort_keep_1`, `fort_keep_2` (Corvane's quarters),
   `fort_seagate`. Opened doors are painted alternates (`alts`), copied in with `copytile` from hidden cells.
@@ -227,6 +227,32 @@ that reviewers should look at. It is a work in progress, not a final report.
   party talk and camps, the 75-minute length,
   Pell's burnt-fingers weaker Spark, the optional *Kestrel* interior and side quest, an Argus turret prop on the
   yard map, Mode 7 floor under the lens.
+- Shoals redraw (ch5-r2 item 2, Dec 14): own tileset `seabed_shoals` (the road set plus the Flats' slanted
+  faces and rim cells, dune-coloured plateau tops, `causeway_s1/s2` edge pieces, the 8x3 `kestrel` picture, `ts.night`).
+  The fort's rock and both reefs are one authored coast each (ch2.coast_rows: flat, 2:1 and 1:2 runs with
+  slope_faces / rim_slopes), the causeway is one continuous 2-wide road of straight, 2:1 and 1:2 runs
+  (mapkit.slope_run t='causeway'), the south-west channel has 1:2 banks (mapkit.river) with a sandbar on the
+  inside of its bend, props cluster round the landmarks. Cells other code uses are constants in ch5.py:
+  `KESTREL` (8,17), `KESTREL_HATCH` (11,19, the one walkable cell, for the cabin warp), `SHRINE` (44,32).
+  Open: the causeway reads as neat paving rather than broken slabs; the dune tops are plain at night.
+
+## Fort interiors dressed (ch5-r2 item 4, Dec 14)
+- Every indoor fort room is furnished with painted pieces (`ts_fort` `dress`, `tools/art/fort_dress.py`), with
+  contact shadows painted as one union, and none is mirrored any more. Keep hall: a long table off-centre west
+  (plates, candlesticks, a chart pinned by a dagger, a spilled goblet, a chair knocked over), four big portraits
+  (the burning ship, the telescope, the keeper and the officer, the dog), a 48-px hearth with a worn rug, an
+  armchair and the dog's basket, the guards' card game, braziers, globe and lectern; the navy runner is gone.
+  Corvane's quarters: the star-chart wall, the sea table on a worn rug with two chairs facing across it, his
+  desk, the stove with its pipe up the wall, his cot, globe, telescope, coat stand. Barracks: full-size bunks in
+  uneven rows (sleepers, rumpled, stripped; the letter, dice, boots and lamp bunks), lockers, kit bags, the mess
+  table, a card table, Tamsin's squared officer's bunk. Chart room: the five towers ringed on the sea table,
+  the code-book desk, drafting table, chart rolls. Armoury: powder kegs, a gun half cleaned, shot piles, a rack
+  missing a musket, a crate of new muskets in straw, the bench. Signal tower: flags / planks / a riveted iron
+  deck, a workbench, flag bins and the signal book, the log desk. Cells, kennels, oubliette: beds, straw,
+  trough, the kennel-master's block, chain stakes, the guards' tables.
+- Tilesets now one per dressed room: fort_keep, fort_admiral (keep_2), fort_quarters (chart room),
+  fort_barracks, fort_armoury, fort_cells, fort_kennels, fort_tower (signal 1-2), fort_tower_top (tileset banks now reach $DD with seabed_shoals; $DE-$DF are the last free ones before the Mode 7 bank $E0).
+- Not done: palette-cycled light pools (the `glow` is a floor lighten), the yard/gate/sea-gate (Ch5 fix thread).
 
 ## Chapter 6 part 1: the sand-yacht, the Skerry Light, Gale Rock (first pass, built Dec 14)
 - Story per PLAN_CH5-8.md section 4 (tier 1), ~9,000 words in `assets/scripts/ch6.evt` (flags in its header).
@@ -283,14 +309,26 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Fix 8 (part): the blue compass rose is gone from the yard (an iron traverse ring) and the keep hall (a striped
   runner); Corvane's quarters get a small plain cloth, the barracks straw instead of a rug (the chart room keeps
   the Admiralty lattice rug); each halyard shows its flag folded on the cleat; the Argus lens has a crack, a soot
-  streak, a maker's plate and two lost rivets so the turn reads. Not done: the Shoals' 16 px road and channel,
-  an Argus tower on the yard wall, pipe-like rims, room clutter, signal floors 2/top look alike.
+  streak, a maker's plate and two lost rivets so the turn reads. Not done: an Argus tower on the yard wall, pipe-like rims, room clutter, signal floors 2/top look alike.
 - Fix 7 (part): four marines' bunks in the barracks tell night nought from below (letter, dice, Bryce's boots,
   a whittled lamp). SFX: bell for the alarm and the wrong hoist, fire for Pell's page, new `chain` (portcullis,
   lever) and `cannon` (the Meridian's gun). Still short of the 75-minute plan: see "Not done yet" above.
 - Test: chain Ch1-5 passes (exit 0, after merging dev); play_ch5 L23 -> L26 in 19 fights with no grind, the Argus
   won with all four up. play_ch4 turns back to the shelter at 75% HP (was 65%): the road packs wiped the pair once
   the RNG shifted.
+
+## Chapter 5 review r2 fixes (milestones/ch5-r2 in project files, Dec 14; in progress)
+
+- Level-up: the stat gains are a second banner message after "X reached level N!" (they were fixed text on row 2,
+  under the VWF line, so they overlapped in every battle).
+- Night: the fort's outdoor tilesets (and the Shoals' new seabed_shoals) bake the night into their palettes
+  (`ts.night`, ARCHITECTURE "Baked night"); the old half-add fog is gone there. Braziers and the Shoals shrine and
+  Kestrel lamps throw warm pools (shafts.py `lamp()`); braziers burn with a taller flame. After the signal the
+  baked maps get a small dawn lift.
+- The Argus is drawn: a granite tower with a gallery, lantern house and the great lens, on the yard's north wall over
+  the keep gate (`ts_fort.argus_tower`); the searchlight now sweeps from its lens (world 392,80).
+- Split: the Shoals map redraw is done by the Flats/cave art thread, the fort interiors' furnishing by the archive
+  art thread.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
@@ -760,7 +798,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   `rimeshelf` appended. Per-line effects: heat shimmer over the Skerry lava and the Skerries horizon, aurora
   ripple (wobble) at the Rime Light and on the Rime Shelf, fast-driving storm cloud on two drift classes over
   the Squall Banks, drifting fog in the Sump; lava fissures, bog water and ice glaze are transparent so the
-  colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$FD`).
+  colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$F7`; `$F8-$FD` belong to tilesets).
 - In-emulator check (all ten fights): project files milestones/ch6-art/.
 
 ## Hardware showcase (DESIGN.md 6c)

@@ -31,6 +31,18 @@ DIAG_CASES = ('dh', 'dv', 'dout', 'dinner')
 VAR_CASES = ('hedge', 'vedge', 'outer')
 
 
+def night_colour(c):
+    """A colour as the night sees it (tilesets with ts.night = True: the night is
+    baked into the palette, so field/light.asm keeps colour math free for the
+    searchlight and lamp pools). Values keep their order and most of their
+    range: red and green dimmed hard, blue less, shadows lifted to a deep navy."""
+    r, g, b = c
+    lum = 0.30 * r + 0.59 * g + 0.11 * b
+    r, g, b = (r + lum) / 2, (g + lum) / 2, (b + lum) / 2        # half the saturation
+    k = (lum / 255) ** 0.25                                     # darks go darker: contrast kept
+    return (min(255, int(r * 0.62 * k + 4)), min(255, int(g * 0.70 * k + 6)), min(255, int(b * 0.92 * k + 16)))
+
+
 class Tileset:
     def __init__(self, name):
         self.name = name
@@ -221,7 +233,10 @@ class Tileset:
             raise ValueError(f'{self.name}: {ntiles} tiles > 1024')
         pal = bytearray()
         for i in range(1, 8):
-            pal += gfx.palette_bytes(self.palettes.get(i, [(0, 0, 0)] * 16))
+            cols = self.palettes.get(i, [(0, 0, 0)] * 16)
+            if getattr(self, 'night', False) and i not in getattr(self, 'night_keep', ()):
+                cols = [night_colour(c) for c in cols]
+            pal += gfx.palette_bytes(cols)
         os.makedirs(outdir, exist_ok=True)
         base = os.path.join(outdir, f'ts_{self.name}')
         open(base + '.chr', 'wb').write(self.chr)

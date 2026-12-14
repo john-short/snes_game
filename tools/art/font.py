@@ -146,9 +146,12 @@ UI.update({
     'blank_fill': ['33333333'] * 8,
     'arrow_right': ['31333333', '31133333', '31113333', '31111333', '31113333', '31133333', '31333333', '32333333'],
     'arrow_down2': ['33333333', '33333333', '33333333', '21111123', '32111233', '33212333', '33323333', '33333333'],
+    # the haul bar (script op `haul`): a lit cell and an empty slot
+    'bar_full': ['33333333', '22222222', '21111112', '21111112', '21212112', '21212122', '22222222', '33333333'],
+    'bar_empty': ['33333333', '22222222', '23333332', '23232332', '23333332', '23232332', '22222222', '33333333'],
 })
 UI_ORDER = ['win_tl', 'win_t', 'win_tr', 'win_l', 'win_c', 'win_r', 'win_bl', 'win_b', 'win_br',
-            'cursor', 'arrow_down', 'blank_fill', 'arrow_right', 'arrow_down2']
+            'cursor', 'arrow_down', 'blank_fill', 'arrow_right', 'arrow_down2', 'bar_full', 'bar_empty']
 
 
 def glyph_pixels(rows, fill=0):

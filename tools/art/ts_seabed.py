@@ -873,8 +873,11 @@ def build_seabed(outdir=None, name='seabed'):
     """name 'seabed' = the Dry Flats set; 'seabed_road' = the pilgrim road's
     own set (same ground, its own stamps and the causeway): per-map tile
     streaming by tileset, so neither runs out of the 1024 tiles."""
-    road = name == 'seabed_road'
+    road = name in ('seabed_road', 'seabed_shoals')      # the road's stamps and the causeway
+    shoals = name == 'seabed_shoals'   # Chapter 5's Shoals (road set + the Flats' slopes, dunes, the Kestrel)
     ts = Tileset(name)
+    if shoals:
+        ts.night = True                # night-only map: the night is baked into the palettes (tileset.py)
 
     def want(nm):
         if not road and nm in FLATS_DROP:
@@ -885,6 +888,9 @@ def build_seabed(outdir=None, name='seabed'):
             # the Flats use palette 1's WET slots for damp mud only (wet_tex stamps are road-only):
             # warmer, more saturated dark browns so seepage doesn't read as cloud shade (art-r5 D2)
             pal = pal[:8] + [hexcol('#5a3c20'), hexcol('#7a5832')] + pal[10:]
+        if i == 2 and shoals:
+            # the Shoals' edges are dunes and shingle, not meadow (ch5-r2 item 2)
+            pal = pal[:1] + [hexcol('#4a4232'), hexcol('#6e644c'), hexcol('#968a6a'), hexcol('#bcb08c')] + pal[5:]
         ts.palette(i, pal)
     ts.cycle(3, 8, 3, 9)          # water shimmer
 
@@ -938,7 +944,7 @@ def build_seabed(outdir=None, name='seabed'):
     for c in ('s2out', 's1out', 'dhout_a', 'dhout_b'):
         iq[c], iq[c + '_h'], iq[c + '_v'] = iq['dout'], iq['dh'], iq['dv']
     ts.add_terrain('isle', iq, attr=SOLID)
-    if not road:
+    if not road or shoals:
         # the plateau's rim along 1:2 and 2:1 runs that widen downward (seen from
         # above: lip only), so the west coast's down-right runs don't step
         for nm, c in slope_pieces(scrub, imud, soft=0.0, wobble=2.4, seed=22, prefix='isle', depth=6,
@@ -954,7 +960,7 @@ def build_seabed(outdir=None, name='seabed'):
             vs = f'@{v}' if v else ''
             ts.add('isle_face2' + sfx + vs, isle_face(le, re_, 0, seed, imud, foot), attr=SOLID)
             ts.add('isle_face' + sfx + vs, isle_face(le, re_, 1, seed, imud, foot), attr=SOLID)
-    for kind in ('s2', 's1') if not road else ():               # 2:1 and 1:2 slanted faces (ch2.slope_faces)
+    for kind in ('s2', 's1') if not road or shoals else ():     # 2:1 and 1:2 slanted faces (ch2.slope_faces)
         for k, c in isle_slope(kind, 3, scrub, imud, ledge).items():
             ts.add(f'isle_{kind}f{k}', c, attr=ENCOUNT if k == 6 else SOLID)
     if not road:
@@ -1025,6 +1031,11 @@ def build_seabed(outdir=None, name='seabed'):
         for k in range(3):
             ts.add('slab' + ('_' + str(k) if k else ''), imud, upper=sunk_slab(k), attr=0, upper_pri=False,
                    base='mud')
+    if shoals:
+        # the Shoals' causeway runs at 2:1 and 1:2 (mapkit.slope_run t='causeway'), not in 16-px stairs
+        for nm, c in slope_pieces(slab_tex(), imud, soft=0.0, wobble=2.0, seed=71, prefix='causeway', depth=2,
+                                  edge=I_OUT, rim=imud_dark(imud), rim_w=2.0).items():
+            ts.add(nm, c, attr=0)
     # tide pool stamps: whole painted ponds (stamps.py), name -> (cells w, h, lobes, seed)
     pond_cvs = {}
     for nm, (cw, ch, lobes, sd) in POND_STAMPS.items():
@@ -1082,7 +1093,7 @@ def build_seabed(outdir=None, name='seabed'):
                           if all(cv.px[cy * 16 + y][cx * 16 + x] in grass for y in range(16) for x in range(16))]
     deep = deep_tex()
     for c in ('dh', 'dv', 'dout', 'dinner'):   # the banks are straight or 1:2 (mapkit.river): no 45-degree cases
-        if not road:                             # (mapc falls back to the classic ones; frees 16 tiles)
+        if not road or shoals:                   # (mapc falls back to the classic ones; frees 16 tiles)
             tq.pop(c, None)
     ts.add_terrain('trench', tq, attr=SOLID | WATER)
     for nm, c in tsl.items():
@@ -1327,6 +1338,47 @@ def build_seabed(outdir=None, name='seabed'):
     hs.rect(18, 18, 6, 4, X_OUT)                                                       # a stove-in plank
     hs.outline(X_OUT)
     ts.add_picture('smack', hs, attrs=['###', '###'], base='mud')
+    if shoals:
+        # the Kestrel: Tamsin's first cutter, beached on her side (8x3, ch5-r2 item 2).
+        # Keel along the top, her deck facing us along the bottom with the
+        # companion hatch open (cell 3,2: walkable, the way into her cabin),
+        # bow to the east, a square transom west, the mast lying across the mud.
+        kc = Canvas(128, 48)
+        for x in range(6, 120):
+            t = (x - 6) / 113                              # 0 = transom, 1 = stem
+            top = int(9 + 3 * (1 - t) ** 2 + 14 * max(0.0, t - 0.78) ** 1.6 * 9)
+            bot = int(41 - 12 * max(0.0, t - 0.8) ** 1.3 * 5)
+            if bot - top < 3:
+                continue
+            for y in range(top, bot):
+                u = (y - top) / max(1, bot - top)
+                k = 4 if u < 0.1 else 3 if u < 0.4 else 2 if u < 0.75 else 1
+                kc.set(x, y, WOOD[k])
+            for y in range(top + 5, bot - 6, 5):           # strakes
+                if (x + y * 3) % 29:
+                    kc.set(x, y, WOOD[1] if y < 30 else WOOD[0])
+            kc.set(x, top, X_OUT); kc.set(x, top + 1, IRON)        # tarred keel
+            if bot - top > 10:
+                kc.set(x, bot - 4, WOOD[4]); kc.set(x, bot - 3, WOOD[0])   # the rail
+                if x % 7 == 0:
+                    kc.vline(x, bot - 3, 3, WOOD[3])
+        for y in range(10, 41):                            # the transom, square and painted
+            kc.set(6, y, X_OUT); kc.set(7, y, PAINT[0]); kc.set(8, y, PAINT[1] if y % 6 else PAINT[0])
+        for x in range(14, 26, 3):                         # her name board, letters long gone
+            kc.hline(x, 15, 2, BONE[0])
+        kc.rect(50, 32, 14, 9, X_OUT)                      # the companion hatch, open (cell 3,2)
+        kc.hline(50, 31, 14, WOOD[4]); kc.vline(49, 31, 10, WOOD[3]); kc.vline(64, 31, 10, WOOD[0])
+        kc.rect(53, 36, 8, 5, IRON)
+        for (x, y) in ((22, 22), (31, 26), (72, 20), (84, 24), (95, 21), (40, 19)):   # barnacles
+            kc.set(x, y, BONE[0]); kc.set(x + 1, y, BONE[1]); kc.set(x, y + 1, BONE[1])
+        for x in range(10, 110):                           # weed line where she lay in water
+            if (x * 5) % 7 < 3:
+                kc.set(x, 13 + int(2 * ((x - 60) / 50) ** 2), ALG[0] if False else RUST[0])
+        kc.line(70, 40, 18, 47, WOOD[1]); kc.line(70, 41, 18, 47, WOOD[3])   # the mast, fallen west
+        kc.line(66, 38, 100, 47, ROPE); kc.line(40, 44, 26, 47, ROPE)
+        kc.outline(X_OUT)
+        K.drop_shadow(kc, None, X_OUT)
+        ts.add_picture('kestrel', kc, attrs=['########', '########', '###D####'], base='mud')
 
     # the whale: a ribcage arching over the mud (4x3), walk-through between ribs
     wh = Canvas(64, 48)

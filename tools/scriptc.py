@@ -24,7 +24,7 @@ OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'inn', 'save', 'copytile', 'move', 'face', 'show', 'hide', 'fadeout',
        'fadein', 'spawn', 'call', 'ret', 'shake', 'ifresult', 'setpos', 'ask',
        'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader',
-       'flood', 'drain', 'slide']
+       'flood', 'drain', 'slide', 'haul']
 OP = {n: i for i, n in enumerate(OPS)}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
@@ -295,6 +295,8 @@ class Compiler:
                 for v in a[:4]:
                     b(int(v))
                 w(int(a[4])); b(int(a[5]))
+            elif c == 'haul':                        # haul GAIN KICK: hold A to fill a bar
+                b(int(a[0])); b(int(a[1]))
             elif c in ('join', 'leave'):
                 b(MEMBERS[a[0]])
             elif c == 'shop':

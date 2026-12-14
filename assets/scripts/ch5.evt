@@ -794,25 +794,22 @@ script f5_lever
   sfx door
   text "A narrow stair climbs the inside of the wall to the turret. At the top, the engine: iron wheels as tall as Osk, still turning, still hauling the broken lens round on its track."
   text "There's a lever, a big brass one, with a keeper's mark on its handle. Clockwright work. She knows what it is without being told: a lamp's shutter, the biggest she'll ever see."
-haul:
   ask "Haul on the lever?"
   choice -> no
+  text "She sets both hands on the brass and leans back. (Hold A to haul.)"
+  haul 2 20
   sfx thud
   shake 12
-  if LEVER2 -> three
-  if LEVER1 -> two
-  setflag LEVER1
-  text "She hauls on it. It doesn't move. Over her head the beam goes round, and the turret floor shivers under her feet."
-  goto haul
-two:
-  setflag LEVER2
-  flash
-  text "She hauls again, with her whole weight, and it gives a finger's width. The beam stutters, goes out, comes back."
+  text "It gives a hand's width and sticks. Over her head the beam stutters, goes out, comes back. The engine bangs like a heart that's missed."
   text "Pell: Again! It's going!"
-  goto haul
-three:
-  clrflag LEVER1
-  clrflag LEVER2
+  text "(Hold A to haul.)"
+  haul 2 30
+  flash
+  shake 8
+  text "Halfway. The wheels shriek on their track. Somewhere below, a marine is shouting that the light has gone mad."
+  text "Then Osk's hand closes over hers on the handle, and Tamsin's over his, and Pell hangs his whole small weight off the end of it."
+  text "Osk: On three. One. Two..."
+  haul 3 40
   setflag ARGUS_BEATEN
   sfx chain
   flash
@@ -827,6 +824,7 @@ three:
   heal
   text "Tamsin: The sea-gate, now. The stair east. Before Vash finds his feet."
   music fort
+  warp fort_yard 22 10 down
   end
 no:
   text "Mira holds the rail. The engine grinds on, and the beam goes round."

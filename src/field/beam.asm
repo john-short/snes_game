@@ -18,8 +18,8 @@
 ; The beam goes out for good once the Argus is beaten (F_ARGUS_BEATEN).
 ; ---------------------------------------------------------------------------
 BEAM_TBL  = $7E6200          ; = WATER_TBL: two $280-byte buffers
-BEAM_OX   = 392              ; world position of the lens (beyond the north wall)
-BEAM_OY   = 40
+BEAM_OX   = 392              ; world position of the lens (ts_fort.argus_tower, over the keep gate)
+BEAM_OY   = 80   
 BEAM_HALF = 3                ; half the beam's angle (256 a turn)
 
 ; Map loaded or battle over: beam on if the map has the 'beam' flag (and the Argus still stands).
@@ -51,8 +51,28 @@ BeamRestore:
  sta $4314
  lda #$20                ; colour window = window 1
  sta WOBJSEL
+ jsl NightBaked
+ bcs @baked
  lda #$20                ; no colour math inside the colour window: the beam is lit
  sta cgwsel_shadow
+ bra @lit
+@baked:
+ ; the night is in the palettes: the beam adds a cold white light inside
+ ; the window (and nowhere else), so the lamp pools' channel 3 goes off
+ lda #$10                ; colour math only inside the colour window
+ sta cgwsel_shadow
+ lda #$33                ; add: BG1 BG2 OBJ backdrop
+ sta cgadsub_shadow
+ lda #$20 | 7
+ sta coldata_shadow
+ lda #$40 | 7
+ sta coldata2_shadow
+ lda #$80 | 6
+ sta coldata3_shadow
+ lda hdmaen_shadow
+ and #$F7
+ sta hdmaen_shadow
+@lit:
  lda hdmaen_shadow
  ora #$02
  sta hdmaen_shadow
