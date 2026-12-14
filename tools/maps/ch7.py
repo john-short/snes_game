@@ -161,7 +161,7 @@ def meridian():
     m.write()
 
     # ---- the quarterdeck: the great lamp; Corvane ----
-    m = room_map('gate_meridian_top', 8, encounters='gate_quiet', music='SONG_MERIDIAN', title='The Meridian')
+    m = room_map('gate_meridian_top', 8, encounters='meridian_quiet', music='SONG_MERIDIAN', title='The Meridian')
     for y in (14, 15):
         m.warp(3, y, 'gate_meridian_1', 28, 15, 'left')
     for x in (14, 15, 16):

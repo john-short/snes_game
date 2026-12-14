@@ -29,7 +29,7 @@ FIRST_BANK, LAST_BANK = 0xC0, 0xCF
 BANKS = list(range(0xC0, 0xD0)) + list(range(0xF0, 0xF6)) + [0xFC, 0xEF, 0xEE]   # $F6 sprite sheets (sprites.py), $F7 portraits (portraits.py); $D0-DF, $E7-EF, $F8-FD tilesets; $E0-E6 Mode 7; $FE-FF enemy pictures
 ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'skerry', 'rime', 'gale', 'mire',
          'lantern', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals',
-             'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf', 'gate_cave', 'archive_read']
+             'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf', 'gate_cave', 'archive_read', 'meridian']
 
 
 def grad(c, y0, y1, cols, period=4):

@@ -371,7 +371,6 @@ def rooms():
         land=[ship1, ('rect', C(15), C(19), C(19), C(24))],           # the gangway from the sluice halls
         gaps=[('rect', C(15), C(19), C(19), C(21))],
         boards=[],
-        features=[(C(5), 'window_moon'), (C(12), 'window_moon'), (C(22), 'window_moon'), (C(29), 'window_moon')],
         dress=_dressed([(C(6), C(11) + 4, 'cannon_n'), (C(10), C(11) - 2, 'cannon_n'), (C(14), C(10) + 6, 'cannon_n'),
                (C(20), C(10) + 6, 'cannon_n'), (C(24), C(11) - 2, 'cannon_n'), (C(28), C(11) + 4, 'cannon_n'),
                (C(8), C(16), 'shot'), (C(22), C(17), 'shot'), (C(12), C(17) + 4, 'barrel'),
@@ -386,7 +385,6 @@ def rooms():
         land=[ship2],
         gaps=[],
         boards=[],
-        features=[(C(5), 'window_moon'), (C(22), 'window_moon')],
         dress=_dressed([(C(13), C(9) + 8, 'lamp'), (C(7), C(17), 'coil'), (C(20), C(18), 'barrel'), (C(4), C(13), 'shot')]),
         doors=[],
     )
@@ -398,7 +396,7 @@ def rooms():
               ('ell', C(13), C(12.5), C(6), C(3.4)), ('rect', C(11), C(8), C(15), C(12))],
         boards=[(B((13, 17.6), (13, 15.6)), BW + 8)],
         dress=_dressed([(C(13) - 8, C(23) - 4, 'fire'), (C(7), C(22), 'kit'), (C(18), C(24), 'kit')]),
-        features=[(C(11.5), 'arch', C(8)), (C(4), 'slit'), (C(21), 'slit')],
+        features=[(C(11.5), 'arch', C(8))],
         doors=[(12, 7), (13, 7)],
     )
     return R
