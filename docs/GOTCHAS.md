@@ -487,6 +487,22 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   status box) must map its cells again after each redraw (`BtDrawNames` does it without `VwfOpen`'s wait).
 - `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
 - `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
+- In menus `PrintStr` is VWF (`MvPrintStr`): spaces no longer line things up, and `t0` after a string is narrower
+  than its length. Print each column as its own string at its own col (`MStrShopBuy/Sell/Leave`, inn Stay/Leave).
+- `MvFreeRect` uses `mv_c` as scratch: keep anything held in `mv_c` on the stack across it (it hung the file
+  screen: the draw loop ran past the run's end).
+- Strings passed to `PrintStr` in menus may hold UI glyphs (`$7F+`): `MvPrintStr` prints them as fixed cells
+  between VWF runs; `VwfFont` only covers `$20-$7F`.
+- Bots: a 1-frame direction tap does not always turn a standing player (the field loop can lag a frame), so
+  `Nav.talk` checks `actor_dir` and retries with longer holds. The Gull Cave shrines' left-hand cells are blocked
+  by their light rim although `Nav.path` thinks they are free: play_ch1 talks to them from below.
+- `pad_pressed` used to come only from `WaitFrame`'s own edge test, so a short tap during a multi-frame redraw
+  vanished (battle list scrolls took ~5-10 frames and dropped 8-frame taps). The NMI latch (`pad_latch`, used while
+  `pad_buf` is set) fixes it for the battle lists. Don't turn it on game-wide without re-running the bots: taps they
+  relied on being swallowed start to count.
+- Battle list scrolls repaint the rows only (`BtDrawRows`: `VwfClear` + text, no `VwfOpen` wait, no frame redraw).
+- BG3 has no free VWF tiles left in battle (234-255 went to the description strip): a new battle canvas has to
+  share a range that is never on screen at the same time (as the list and the message bar do).
 
 
 ## Cutscene staging (stage.asm, Dec 14)
