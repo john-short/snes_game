@@ -73,13 +73,15 @@ SHAFTS = {
     'MAP_ARCHIVE_1': [(152, 26, 0, beam(14, 36, 168, 80)),
                       (344, 26, 2, beam(14, 36, 168, 80))],
     # The Orrery Gallery: a skylight high above, two rays onto the orrery dais
-    # The nave: one long slanting shaft from the aisle breach to the floor in front of the west pews, in two
-    # pieces (rows are signed bytes from the entry x), ending in a soft pool (art-r7; was the flat-cut
-    # band of the `shaft` map flag)
-    'MAP_ABBEY_NAVE': [(350, 256, 0, beam(40, 46, 152, -76, end=1)),
-                       (274, 408, 2, beam(46, 66, 156, -70, end=34))],
-    # The Scriptorium: daylight from the east window (x 320-336), narrow at the glass, soft where it lands
-    'MAP_ABBEY_SCRIPTORIUM': [(328, 74, 0, beam(12, 42, 136, -54, end=28))],
+    # The nave: one long slanting shaft from the west chapel's red window (3, 14) down-right across the
+    # aisle to the floor in front of the west pews, in two pieces (rows are signed bytes from the entry x),
+    # ending in a soft pool. Light comes from the upper left game-wide (STYLE_GUIDE.md), so every shaft
+    # drifts right (style r1 S6; was from the east breach, drifting left)
+    'MAP_ABBEY_NAVE': [(58, 240, 0, beam(30, 46, 152, 76, end=1)),
+                       (134, 392, 2, beam(46, 66, 156, 70, end=34))],
+    # The Scriptorium: daylight from the west lancet of the north wall (x 208-224), narrow at the glass,
+    # soft where it lands, drifting right (style r1 S6)
+    'MAP_ABBEY_SCRIPTORIUM': [(216, 74, 0, beam(12, 42, 136, 54, end=28))],
     # Fort Corvane at night (tilesets with the night baked in): the braziers' pools
     'MAP_FORT_GATE': [lamp(200, 214, 0, 40, 28), lamp(440, 214, 2, 40, 28)],
     # the Shoals: the halfway shrine's lantern (44, 32) and a lamp left burning on the Kestrel's hull

@@ -14,31 +14,40 @@ legend:
   * chart
   % rods
   & wall_lo
-  @ bed_top
-  $ floord_sh
-  ? table
-  / trunk
-  \ bed_bot
-  | floord
-  - rope
-  _ lobster_pot
-  ~ barrel
-  ^ mat
-  < wall_bot_l
-  > wall_bot
-  ( doorway
-  ) wall_bot_r
+  @ fds20+bed_top
+  $ fds30
+  ? fds00
+  / fds10
+  \ fds20+table
+  | fds00+trunk
+  - fd21+bed_bot
+  _ fd31
+  ~ fd01
+  ^ fd11
+  < fd21
+  > fd01+rope
+  ( fd20
+  ) fd30
+  [ fd00
+  ] fd10
+  { fd21+lobster_pot
+  } fd01+barrel
+  0 fd10+mat
+  1 wall_bot_l
+  2 wall_bot
+  3 doorway
+  4 wall_bot_r
 map:
   ...........
   .,:::::::;.
   .,!=+=*=%;.
   .,&&&&&&&;.
-  .,@$$$?$/;.
-  .,\|||||-;.
-  .,|||||||;.
-  .,_|||||~;.
-  .,|||^|||;.
-  .<>>>(>>>).
+  .,@$?/\$|;.
+  .,-_~^<_>;.
+  .,()[]()[;.
+  .,{_~^<_};.
+  .,()[0()[;.
+  .122232224.
 npcs:
   3 6 teo up still gr_teo if TEO_SAVED
 warps:

@@ -402,3 +402,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Combo metatiles for props on a big ground block.** A prop drawn over a 16 px ground tile breaks a 64 px
   block's cracks; ts_village adds `bay<xy>+<prop>` (the prop's upper layer over the exact block cell), no tiles.
 
+- **Combos on a rug punch holes in it.** mapkit.floor_field turns props on boards into `fw..+<prop>` combos;
+  a combo is a plain cell to mapc, so a table on a rug became a board patch and the rug auto-tiled round it
+  (a U). Props with a terrain neighbour stay overlays: mapc's overlay ground vote puts the rug under them.
+- **Bayer is out (STYLE_GUIDE).** Use artkit.cheq(x, y) in `cheq < g` tests: none / 50% checker / solid,
+  so a ramp becomes a one-step checker band. A constant threshold (`bayer < 0.55`) is a dither fill.
+- **Art changes shift the bot's RNG.** Map/tile changes change load timing and so later fights. play_ch6_mire
+  near-wiped on mire4 at L31 after an art-only change; heal_at now limps to the shrine with encounters held
+  off (logged) when two or more are down. Watch for that log line: it means Mire floor 1 is tight.

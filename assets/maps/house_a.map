@@ -14,36 +14,46 @@ legend:
   * win
   % wallw_lo
   & jars
-  @ floor_sh
-  $ bed_top
-  ? barrel
-  / floor
-  \ bed_bot
-  | table_l
-  - table_r
-  _ chair
-  ~ lobster_pot
-  ^ crate
-  < fishbox
-  > rope
-  ( mat
-  ) wall_bot_l
-  [ wall_bot
-  ] doorway
-  { wall_bot_r
+  @ fws20
+  $ fws30+bed_top
+  ? fws00
+  / fws10
+  \ fws30
+  | fws20+barrel
+  - fw21
+  _ fw31+bed_bot
+  ~ fw01
+  ^ fw11
+  < fw31+table_l
+  > fw01+table_r
+  ( fw11+chair
+  ) fw20
+  [ fw30
+  ] fw00
+  { fw10
+  } fw31
+  0 fw30+lobster_pot
+  1 fw20+crate
+  2 fw31+fishbox
+  3 fw21+rope
+  4 fw20+mat
+  5 wall_bot_l
+  6 wall_bot
+  7 doorway
+  8 wall_bot_r
 map:
   .............
   .,:::::::::;.
   .,!=!+!!!*!;.
   .,%%%%%&%%%;.
-  .,@$@@@@@@?;.
-  .,/\///|-_/;.
-  .,/////////;.
-  .,/////////;.
-  .,/~//////^;.
-  .,/<//////>;.
-  .,////(////;.
-  .)[[[[][[[[{.
+  .,@$?/@\?/|;.
+  .,-_~^-<>(-;.
+  .,)[]{)[]{);.
+  .,-}~^-}~^-;.
+  .,)0]{)[]{1;.
+  .,-2~^-}~^3;.
+  .,)[]{4[]{);.
+  .56666766668.
 npcs:
   8 7 fishwife left still a_fisher_wife
 warps:
