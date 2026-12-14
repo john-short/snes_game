@@ -64,7 +64,12 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    that build_tower installs); wall kinds `columns` (basalt crags), `stilts` (plank fronts over stilts), `reef`
    (coral bank); masses `hexbasalt`, `thatch`, `coralhead`; floor `coral` (the kit's `void_mass` makes full cells of
    the room's own mass the 'void' metatile; other full mass cells, a roof, stay painted); `smooth_outline(pts, seed)` turns cell points into a wobbly Catmull-Rom coast for a
-   `('poly', ...)` floor; `vent_decal` is a steam vent. Organic edges and zones cost tiles fast: Skerry isle
+   `('poly', ...)` floor; `vent_decal` is a steam vent. Tower furniture (Dec 14): floor `basaltflags` (big voronoi
+   flags on 4 jittered fixed points: random points cluster into spikes), dress Pieces `fire_coral`, `slag_heap`,
+   `pipe_run(pts)` -> (x0, y0, Piece), and `great_lamp(kind)` / `lamp_decal(kind)` = the lamp itself, 64x76 px
+   (Fresnel lens in a brass cage on a pedestal; kind 'coral' Skerry, 'clear' Gale, 'reed'/'mire' Mire); place it
+   as dress `(C(cx)-32, C(cy+0.6)-76, great_lamp(...))` with a glow inlay under it. `lava_decal` has a broken
+   crust bank and cooled floes; `names_decal` draws real treads (nosing, riser, cheek stones). Organic edges and zones cost tiles fast: Skerry isle
    964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.

@@ -376,6 +376,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 - **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.
 - **Field flood + map init.** `stz water_on` / `stz rise_rate` run on every map load (field.asm), so a flood that should carry on across maps (Interlude A) is set again by each map's init script (`flood ROW` then `rise`).
+- **Painted tower rooms: one lamp Piece is ~130 tiles.** skerry_3 + skerry_top together hit 1247 tiles; a lamp room
+  wants its own tileset. Basalt flags from random voronoi points make thin spikes; use fixed jittered points.
+- **Mode 7 M7SEL `$C0` also fills the sky.** The lines above the world map's horizon point off the plane too, so a
+  plain `$C0` paints character 0 over the sky gradient. world.asm switches M7SEL per line (HDMA ch6): `$80` above
+  `WORLD_HORIZON`, `$C0` below. m7world.py swaps the rim's commonest tile into character 0.
 - A bell is heard at its nominal partial (about 2 x the written note), not at the series a harmonic fit finds: the
   closed-loop retune tuned the bell 27 c flat by ear. pitch.instrument_pitch measures PITCH_PARTIAL instruments on
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.

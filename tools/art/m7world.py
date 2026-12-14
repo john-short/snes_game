@@ -343,6 +343,17 @@ def build():
         n = len(cells)
         tide.append((bi, step, cells, lab[off:off + n], ccls))
         off += n
+    # character 0 is what Mode 7 repeats outside the plane (world.asm M7SEL $C0): make it the
+    # rim's haze tile, the commonest one on the outer ring, so the plane runs on to the horizon
+    ring = base_map.reshape(C, C)
+    ring = np.concatenate([ring[0], ring[-1], ring[:, 0], ring[:, -1]])
+    a = int(np.bincount(ring, minlength=NCHR).argmax())
+    if a:
+        swap = np.arange(NCHR)
+        swap[[0, a]] = [a, 0]
+        chars[[0, a]] = chars[[a, 0]]
+        base_map = swap[base_map]
+        tide = [(bi, step, cells, swap[labs], ccls) for bi, step, cells, labs, ccls in tide]
     terr = cell_class(cls0)
     reg_cells = region.reshape(C, 8, C, 8)[:, 4, :, 4].reshape(-1)
     return dict(e=e, cls0=cls0, img0=img0, pal=pal, chars=chars, map=base_map, tide=tide,

@@ -409,7 +409,10 @@ def lava_decal(w, h, seed, mask_fn=None, cold=False):
     wob = lambda ph: 2.6 + 1.6 * np.sin(along * 2 * np.pi / 32 + ph) + 0.8 * np.sin(along * 2 * np.pi / 16 + 2 * ph)
     lo, hi = wob(seed * 1.3), size - wob(seed * 2.1 + 1.7)
     m &= (across >= lo) & (across < hi)
-    edge = m & ((across < lo + 2) | (across >= hi - 2))
+    # art round: a broken crust bank (2-4 px, its outer pixel lit), not a 2-px line
+    bw = 2.0 + 2.0 * (n / n.max())
+    edge = m & ((across < lo + bw) | (across >= hi - bw))
+    lip = m & ((across < lo + 1) | (across >= hi - 1))
     if w < h:
         edge |= m & ((yy < 2) | (yy >= h - 2))
     if cold:
@@ -422,7 +425,13 @@ def lava_decal(w, h, seed, mask_fn=None, cold=False):
         k = np.clip(((flow + 2) / 4 * 3 + n * 0.6).astype(int), 0, 2)
         out[m] = np.array(FLAME)[k][m]
         out[m & (n > 1.15)] = TF.EMBER
+        floe = m & ~edge & (n > 1.28)                    # cooled floes riding the flow
+        out[floe] = CRUST[1]
+        out[floe & (n > 1.36)] = CRUST[2]
     out[edge] = CRUST[0]
+    out[edge & ~lip & (n < 0.55)] = CRUST[1]
+    out[lip] = CRUST[2]
+    out[lip & (n > 1.0)] = CRUST[3]
     return _np_canvas(out)
 
 
@@ -469,15 +478,34 @@ def dais_decal(r=20):
 
 
 def names_decal(w, h, seed):
-    """Lamp-room steps cut with names: step lines, and short carved strokes."""
+    """The lamp-room steps cut with names (art round: real treads): each 8-px
+    step a lit nosing, a worn tread with short carved strokes (the names), a
+    shadowed riser; dark cheek stones close both ends so the flight sits in
+    the floor instead of hovering over it."""
     rng = random.Random(seed)
     out = np.zeros((h, w), int)
     for y in range(0, h, 8):
-        out[y, :] = TF.F_OUT
-        out[y + 1, :] = TF.FLAG[2]
-        for x in range(rng.randrange(4), w - 4, rng.choice((5, 6, 7))):
-            for k in range(rng.randrange(2, 4)):
-                out[y + 3 + rng.randrange(3), x + k] = TF.F_OUT
+        out[y:y + 8, :] = TF.COB[3]
+        out[y, :] = TF.PALE                              # the nosing, lit
+        out[y + 1, :] = TF.COB[4]
+        out[y + 6, :] = TF.COB[1]                        # the riser below, in shade
+        out[y + 7, :] = TF.F_OUT
+        x = rng.randrange(6, 10)
+        while x < w - 10:                                # names: short carved words
+            ln = rng.randrange(5, 12)
+            yy = y + 3 + rng.randrange(2)
+            for k in range(ln):
+                if rng.random() < 0.8:
+                    out[yy, x + k] = TF.F_OUT
+                    if rng.random() < 0.3:
+                        out[yy - 1, x + k] = TF.COB[1]
+            x += ln + rng.randrange(4, 8)
+        for k in range(8):                               # worn hollow in the middle of each tread
+            if rng.random() < 0.5:
+                out[y + 2 + k % 3, w // 2 - 12 + rng.randrange(24)] = TF.COB[2]
+    out[:, :4] = TF.COB[0]; out[:, 4] = TF.F_OUT         # cheek stones
+    out[:, -4:] = TF.COB[0]; out[:, -5] = TF.F_OUT
+    out[::8, :5] = TF.COB[2]; out[::8, -5:] = TF.COB[2]
     return _np_canvas(out)
 
 
@@ -602,6 +630,161 @@ def vent_decal(seed, w=20, h=26):
     return _np_canvas(out)
 
 
+# ---- the Skerry tower's furniture (art round, Ch6 review r1 item 4/5) ----
+def basaltflags_tex(seed):
+    """Tower floors: big irregular basalt flags (a wrapped Voronoi: no brick
+    lattice, no 16-px light patch), dark joints, each flag its own tone."""
+    r = random.Random(seed)
+    pts = [(4 + r.uniform(-1, 1), 4 + r.uniform(-1, 1)), (12 + r.uniform(-1, 1), 2 + r.uniform(-1, 1)),
+           (8 + r.uniform(-1, 1), 11 + r.uniform(-1, 1)), (15 + r.uniform(-0.5, 0.5), 12 + r.uniform(-1, 1))]
+    tone = [r.choice((1, 2, 2, 3)) for _ in pts]
+    vor = _periodic_voronoi(pts)
+    c = Canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            i, gap, _ = vor[y][x]
+            if gap < 0.8:
+                c.set(x, y, TF.F_OUT)
+                continue
+            up = vor[(y - 1) % 16][x][1] < 0.8 or vor[y][(x - 1) % 16][1] < 0.8
+            t = tone[i]
+            c.set(x, y, TF.COB[min(4, t + 1)] if up else TF.COB[t] if (x * 5 + y * 3 + i) % 11 else TF.COB[max(0, t - 1)])
+    return c
+
+
+TF.FLOORS['basaltflags'] = basaltflags_tex
+
+
+def fire_coral(seed, w=22, h=20):
+    """A clump of fire coral seen from above and in front: forked red branches
+    with orange tips, a dark root (fire palette: seal red, ember, dark brass)."""
+    import fort_dress as D
+    r = random.Random(seed)
+    cv = Canvas(w, h)
+    base = (w // 2, h - 2)
+    for k in range(r.randrange(4, 7)):
+        a = -math.pi / 2 + r.uniform(-1.0, 1.0)
+        x, y = base
+        ln = r.uniform(h * 0.45, h * 0.85)
+        for s in range(int(ln)):
+            x += math.cos(a); y += math.sin(a)
+            a += r.uniform(-0.25, 0.25)
+            cv.set(int(round(x)), int(round(y)), TF.SEAL if s < ln * 0.7 else TF.EMBER)
+            cv.set(int(round(x)) + 1, int(round(y)), TF.BRASS[0] if s < ln * 0.3 else TF.SEAL)
+            if s > 3 and r.random() < 0.18:                    # a fork
+                bx, by, ba = x, y, a + r.choice((-0.7, 0.7))
+                for t in range(r.randrange(2, 5)):
+                    bx += math.cos(ba); by += math.sin(ba)
+                    cv.set(int(round(bx)), int(round(by)), TF.EMBER if t > 1 else TF.SEAL)
+    cv.rect(base[0] - 3, base[1] - 1, 7, 2, TF.BRASS[0])
+    return D.Piece(cv, block=(base[0] - 4, h - 6, base[0] + 5, h), sh=2, out=TF.X_OUT)
+
+
+def slag_heap(seed, w=24, h=12):
+    """A heap of cooled slag: black clinker lumps, a lit rim on each."""
+    import fort_dress as D
+    r = random.Random(seed)
+    cv = Canvas(w, h)
+    for _ in range(9):
+        cx, cy = r.uniform(4, w - 4), r.uniform(4, h - 3)
+        rx, ry = r.uniform(2.5, 5), r.uniform(2, 3.5)
+        cv.ellipse(cx, cy, rx, ry, CRUST[1])
+        cv.ellipse(cx - 0.6, cy - 0.8, rx * 0.6, ry * 0.5, CRUST[2])
+        cv.set(int(cx - rx * 0.5), int(cy - ry * 0.6), CRUST[3])
+    return D.Piece(cv, block=(2, h // 2, w - 2, h), sh=2, out=TF.F_OUT)
+
+
+def pipe_run(pts, seed=0):
+    """Iron steam pipe along a polyline of (x, y) px points, flanged at the
+    joints; flat (walk over it), so the valves read as machines."""
+    import fort_dress as D
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    x0, y0 = min(xs) - 4, min(ys) - 4
+    cv = Canvas(max(xs) - x0 + 5, max(ys) - y0 + 5)
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        n = max(abs(bx - ax), abs(by - ay))
+        for k in range(n + 1):
+            x = ax + (bx - ax) * k // max(n, 1) - x0
+            y = ay + (by - ay) * k // max(n, 1) - y0
+            if ay == by:
+                cv.set(x, y - 1, TF.IRON[4]); cv.set(x, y, TF.IRON[2]); cv.set(x, y + 1, TF.IRON[0])
+            else:
+                cv.set(x - 1, y, TF.IRON[4]); cv.set(x, y, TF.IRON[2]); cv.set(x + 1, y, TF.IRON[0])
+    for (x, y) in pts:
+        cv.rect(x - x0 - 2, y - y0 - 2, 5, 5, TF.IRON[3]); cv.set(x - x0 - 1, y - y0 - 1, TF.IRON[5])
+    return (x0, y0, D.Piece(cv, flat=True))
+
+
+def great_lamp(kind='coral', seed=0):
+    """The lamp room's great lens (64 x 76 px): a beehive of Fresnel rings in
+    a brass cage on a pedestal, the socket for the shard at its heart.
+    kind 'coral': fire coral grown up the cage and over the lens (Skerry, the
+    Matron's nest); 'clear': every pane whole and polished (Gale);
+    'reed': bound with reed and peat-stained (Mire)."""
+    import fort_dress as D
+    r = random.Random(seed)
+    w, h = 64, 76
+    cv = Canvas(w, h)
+    cx = w / 2
+    # pedestal and floor ring
+    cv.ellipse(cx, h - 7, 26, 6, TF.BRASS[0]); cv.ellipse(cx, h - 8, 24, 5, TF.BRASS[1])
+    cv.rect(int(cx) - 12, h - 20, 24, 12, TF.BRASS[1]); cv.vline(int(cx) - 12, h - 20, 12, TF.BRASS[3])
+    cv.hline(int(cx) - 12, h - 20, 24, TF.BRASS[3]); cv.vline(int(cx) + 11, h - 20, 12, TF.BRASS[0])
+    # the lens: stacked Fresnel rings, a beehive narrowing up
+    top, bot = 8, h - 22
+    for y in range(top, bot):
+        t = (y - top) / (bot - top)
+        half = 10 + 14 * math.sin(math.pi * min(1.0, t * 0.85 + 0.15))
+        for x in range(int(cx - half), int(cx + half) + 1):
+            u = (x - cx) / half
+            band = (y - top) % 6
+            col = TF.GLASS[1] if band == 0 else TF.GLASS[0] if (band in (1, 2) and u < 0.3) else TF.GLASS[1]
+            if kind == 'clear' and band in (1, 2) and u < -0.2:
+                col = TF.CREAM
+            if kind == 'reed' and band == 5:
+                col = TF.BRASS[0]
+            cv.set(x, y, col)
+        cv.set(int(cx - half), y, TF.BRASS[2]); cv.set(int(cx + half), y, TF.BRASS[0])
+    # the socket at the heart (dark: the shard is gone)
+    cv.ellipse(cx, (top + bot) / 2 + 2, 4, 3, TF.X_OUT); cv.ellipse(cx - 0.5, (top + bot) / 2 + 1.5, 2, 1.5, TF.BRASS[3])
+    # the cage: brass uprights and hoops over the lens, a cap and finial
+    for k in range(-3, 4):
+        x = int(cx + k * 7.2)
+        for y in range(top - 2, bot + 2):
+            if cv.get(x, y) != 0 or abs(k) < 3:
+                cv.set(x, y, TF.BRASS[3] if k < 0 else TF.BRASS[2] if k == 0 else TF.BRASS[1])
+    for y in (top + 4, (top + bot) // 2, bot - 2):
+        for x in range(w):
+            if cv.get(x, y) in (TF.GLASS[0], TF.GLASS[1], TF.CREAM):
+                cv.set(x, y, TF.BRASS[2])
+    cv.ellipse(cx, top - 2, 12, 4, TF.BRASS[1]); cv.ellipse(cx, top - 3, 10, 3, TF.BRASS[2])
+    cv.vline(int(cx), 0, top - 4, TF.BRASS[3]); cv.set(int(cx), 0, TF.CREAM)
+    if kind == 'coral':                     # fire coral up the cage and over the lens
+        for k in range(7):
+            x, y = r.uniform(cx - 26, cx + 26), r.uniform(bot - 6, h - 10)
+            a = -math.pi / 2 + r.uniform(-0.5, 0.5)
+            for s in range(r.randrange(14, 40)):
+                x += math.cos(a) * 0.9; y += math.sin(a) * 0.9
+                a += r.uniform(-0.35, 0.35)
+                if 0 <= x < w and 0 <= y < h:
+                    cv.set(int(x), int(y), TF.SEAL if s % 5 else TF.EMBER)
+                    cv.set(int(x) + 1, int(y), TF.BRASS[0])
+                if r.random() < 0.08:
+                    for t in range(3):
+                        cv.set(int(x) - t, int(y) - t, TF.EMBER)
+    elif kind == 'reed':
+        for y in range(bot - 10, bot + 4, 3):
+            for x in range(int(cx - 26), int(cx + 27)):
+                if cv.get(x, y) != 0 and (x + y) % 4:
+                    cv.set(x, y, TF.BRASS[0])
+    return D.Piece(cv, block=(4, h - 14, w - 4, h), sh=5, out=TF.X_OUT)
+
+
+def lamp_decal(kind='coral', seed=0):
+    """The great lens as a dress Piece (see great_lamp): 'coral' Skerry, 'clear' Gale, 'mire' Mire."""
+    return great_lamp({'mire': 'reed'}.get(kind, kind), seed)
+
+
 def rooms():
     import fort_dress as D
     R = {}
@@ -665,13 +848,20 @@ def rooms():
     # ---- floor 1: the lava ring ----
     lava1 = (C(2), C(17), C(22), C(2))       # x, y, w, h: the channel across the hall
     R['skerry_1'] = dict(
-        w=26, h=30, seed=73, kind='flags', wall='brick',
+        w=26, h=30, seed=73, kind='basaltflags', wall='brick',
         floor=[('ell', C(13), C(19.5), C(11.5), C(8)), ('rect', C(11.5), C(27), C(14.5), C(30)),
                ('rect', C(12), C(9), C(14), C(12))],
         features=[(C(12), 'arch', C(12)), (C(5), 'slit'), (C(20), 'slit'), (C(16), 'banner', C(13))],
         decals=[(lava1[0], lava1[1], lava_decal(lava1[2], lava1[3], 1)), (C(4), C(22), valve_decal())],
         block=[(lava1[0], lava1[1] + 4, lava1[0] + lava1[2], lava1[1] + lava1[3] - 2), (C(4), C(22) + 6, C(5), C(23))],
         doors=[(12, 11), (13, 11)],
+        # art round: the lava's glow on the flags, coral on the curved walls, slag the keepers raked out,
+        # a vent, and the valve's pipe running to the wall
+        inlays=[('glow', C(13), C(18), C(12), 30)],
+        dress=[(C(2) + 6, C(13) + 2, fire_coral(1)), (C(21) + 2, C(12) + 8, fire_coral(2)),
+               (C(20) + 4, C(25) + 2, fire_coral(3, 18, 16)), (C(4), C(25) + 4, fire_coral(4, 18, 16)),
+               (C(6), C(15) + 2, slag_heap(5)), (C(18), C(20) + 2, slag_heap(6, 20, 10)),
+               pipe_run([(C(4) + 8, C(22) + 8), (C(2) + 8, C(22) + 8), (C(2) + 8, C(20) + 4), (C(1) + 10, C(20) + 4)])],
         alts=[('cold', dict(decals=[(lava1[0], lava1[1], lava_decal(lava1[2], lava1[3], 1, cold=True)),
                                     (C(4), C(22), valve_decal(turned=True))]),
                [(x, y) for x in range(2, 24) for y in (17, 18)] + [(4, 22)], 'walk')],
@@ -680,7 +870,7 @@ def rooms():
     west = (C(6), C(11), C(2), C(16))
     east = (C(18), C(11), C(2), C(16))
     R['skerry_2'] = dict(
-        w=26, h=30, seed=75, kind='flags', wall='brick',
+        w=26, h=30, seed=75, kind='basaltflags', wall='brick',
         floor=[('ell', C(13), C(19), C(11.5), C(8.5)), ('rect', C(12), C(27), C(14), C(30)),
                ('rect', C(3), C(9), C(5), C(13))],
         features=[(C(3), 'arch', C(12.5)), (C(13), 'banner', C(10.6)), (C(9), 'slit'), (C(17), 'slit')],
@@ -689,6 +879,11 @@ def rooms():
                 (C(13), C(14), valve_decal())],
         block=[(west[0] + 2, west[1], west[0] + west[2] - 2, west[1] + west[3]), (C(13), C(14) + 6, C(14), C(15))],
         doors=[(3, 11), (4, 11)],
+        inlays=[('glow', C(7), C(19), 34, C(9)), ('glow', C(19), C(19), 30, C(9))],
+        dress=[(C(9) + 6, C(11) + 8, fire_coral(11)), (C(22) + 2, C(13) + 6, fire_coral(12)),
+               (C(22), C(22), fire_coral(13, 18, 16)), (C(9) + 8, C(25) + 2, fire_coral(14, 18, 16)),
+               (C(9), C(19) + 4, slag_heap(15)), (C(20) + 8, C(25) + 6, slag_heap(16, 20, 10)),
+               pipe_run([(C(13) + 8, C(14) + 8), (C(13) + 8, C(12) + 2), (C(11) + 2, C(12) + 2), (C(11) + 2, C(10) + 12)])],
         alts=[('wcold', dict(decals=[(west[0], west[1], lava_decal(west[2], west[3], 3, cold=True))]),
                [(x, y) for x in (6, 7) for y in range(11, 27)], 'walk'),
               ('ehot', dict(decals=[(east[0], east[1], lava_decal(east[2], east[3], 5))]),
@@ -697,7 +892,7 @@ def rooms():
     )
     # ---- floor 3: the name steps and the steam ----
     R['skerry_3'] = dict(
-        w=24, h=28, seed=77, kind='flags', wall='brick',
+        w=24, h=28, seed=77, kind='basaltflags', wall='brick',
         floor=[('ell', C(12), C(18.5), C(10.5), C(7.5)), ('rect', C(11), C(26), C(13), C(28)),
                ('rect', C(11), C(9), C(13), C(12))],
         features=[(C(11), 'arch', C(12)), (C(5), 'slit'), (C(18), 'slit')],
@@ -705,6 +900,10 @@ def rooms():
                 (C(3), C(18), valve_decal()), (C(20), C(18), valve_decal())],
         block=[(C(9), C(11.5), C(15), C(13)), (C(3), C(18) + 6, C(4), C(19)), (C(20), C(18) + 6, C(21), C(19))],
         doors=[(11, 11), (12, 11)],
+        dress=[(C(4) + 2, C(14) + 6, fire_coral(21)), (C(18) + 6, C(14) + 4, fire_coral(22)),
+               (C(5), C(22) + 2, fire_coral(23, 18, 16)), (C(8) + 4, C(23) + 4, slag_heap(24, 20, 10)),
+               pipe_run([(C(3) + 8, C(18) + 8), (C(2) + 4, C(18) + 8), (C(2) + 4, C(16))]),
+               pipe_run([(C(20) + 8, C(18) + 8), (C(21) + 12, C(18) + 8), (C(21) + 12, C(16))])],
         alts=[('clear', dict(decals=[(C(7), C(12.5), names_decal(C(10), C(3), 7))]),
                [(x, 12) for x in range(9, 15)] + [(x, 11) for x in range(9, 15)], 'walk'),
               ('v3', dict(decals=[(C(3), C(18), valve_decal(turned=True))]), [(3, 18)], 'solid'),
@@ -712,11 +911,14 @@ def rooms():
     )
     # ---- the lamp room ----
     R['skerry_top'] = dict(
-        w=22, h=26, seed=79, kind='flags', wall='brick',
+        w=22, h=26, seed=79, kind='basaltflags', wall='brick',
         floor=[('ell', C(11), C(17), C(9.5), C(7)), ('rect', C(10), C(24), C(12), C(26))],
         features=[(C(4), 'window_moon'), (C(8), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon')],
-        decals=[(C(11) - 22, C(14.5) - 18, dais_decal())],
-        block=[(C(10), C(14), C(12), C(15.5))],
+        # art round: the great lens in its brass cage, fire coral grown over it (the Matron's nest), its glow
+        inlays=[('glow', C(11), C(15), C(5), C(3))],
+        dress=[(C(11) - 32, C(15.6) - 76, great_lamp('coral', 3)),
+               (C(3) + 4, C(15) + 2, fire_coral(41)), (C(17) + 6, C(16), fire_coral(42)),
+               (C(5), C(20) + 6, fire_coral(43, 18, 16))],
     )
     # ==== Gale Rock Station (Admiralty): granite, whitewash, navy courses ====
     # art pass (Dec 14): the station is a block on a rocky islet in the storm sea, not a wall across the
@@ -813,15 +1015,21 @@ def rooms():
         w=22, h=24, seed=92, kind='flags', wall='brick',
         floor=[('ell', C(11), C(16), C(9.5), C(6.5)), ('rect', C(10), C(22), C(12), C(24))],
         features=[(C(4), 'window_moon'), (C(8), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon')],
-        decals=[(C(11) - 22, C(13.5) - 18, dais_decal()), (C(16), C(17), telescope_decal())],
-        block=[(C(10), C(13), C(12), C(14.5)), (C(16), C(17) + 8, C(17) + 8, C(18) + 8)],
+        decals=[(C(16), C(17), telescope_decal())],
+        block=[(C(16), C(17) + 8, C(17) + 8, C(18) + 8)],
+        inlays=[('glow', C(11), C(14), C(4.5), C(2.6))],
         # art pass: the lamp room's keep: oil casks, the log desk, wick spools and rags by the dais,
         # oilskins on a stand; rows 19-22 (the roc, Corvane's walk) stay clear
-        dress=[(C(3) + 6, C(14) - 4, D.oil_cask(51)), (C(4) + 8, C(15), D.oil_cask(52)), (C(3) + 4, C(16) + 6, D.barrel(53, lying=True)),
+        dress=[(C(11) - 32, C(14.6) - 76, great_lamp('clear', 4)),
+               (C(3) + 6, C(14) - 4, D.oil_cask(51)), (C(4) + 8, C(15), D.oil_cask(52)), (C(3) + 4, C(16) + 6, D.barrel(53, lying=True)),
                (C(13) + 6, C(11) + 4, D.desk(34, 18, seed=54, things=[('openbook', 3, 2), ('ink', 16, 4), ('lamp', 24, -2)])),
                (C(14) + 6, C(10) + 2, D.chair('s')), (C(8) + 6, C(15) + 6, D.wick_spool()),
                (C(13) + 4, C(15) + 8, D.Piece(TF._rag_cv(), flat=True)), (C(18) + 2, C(14) + 4, D.coatstand(coat=TF.OLIVE))],
     )
+    # art round: a steam vent on floors 1 and 2 (decals + block; alts keep them: other positions)
+    for rn, (x, y), sd in (('skerry_1', (C(16) + 4, C(23)), 31), ('skerry_2', (C(15) + 8, C(18) + 6), 32)):
+        R[rn]['decals'] = list(R[rn]['decals']) + [(x, y, vent_decal(sd))]
+        R[rn]['block'] = list(R[rn]['block']) + [(x + 4, y + 20, x + 16, y + 26)]
     return R
 
 
@@ -864,19 +1072,20 @@ ROOM_SETS = {
     'skerry_out': ('skerry_isle',),
     'skerry_in': ('skerry_1',),
     'skerry_mid': ('skerry_2',),
-    'skerry_hi': ('skerry_3', 'skerry_top'),
+    'skerry_hi': ('skerry_3',),
+    'skerry_lamp': ('skerry_top',),             # own set since the art round (the lens, coral: tiles)
     'gale_out': ('gale_isle',),
     'gale_in': ('gale_1',),
     'gale_mid': ('gale_2',),
     'gale_top': ('gale_top',),
     'gale_gal': ('gale_gallery',),
 }
-DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry', 'skerry_mid': 'skerry', 'skerry_hi': 'skerry',
+DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry', 'skerry_mid': 'skerry', 'skerry_hi': 'skerry', 'skerry_lamp': 'skerry',
             'gale_out': 'gale', 'gale_in': 'gale', 'gale_mid': 'gale', 'gale_top': 'gale',
             'gale_gal': 'gale'}
 PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench', 'brazier'},
          'skerry_out': {'brazier', 'crate'}, 'skerry_in': {'brazier', 'crate', 'keg'}, 'skerry_mid': {'brazier', 'crate', 'keg'},
-         'skerry_hi': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg'}, 'gale_in': {'crate'},
+         'skerry_hi': {'brazier'}, 'skerry_lamp': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg'}, 'gale_in': {'crate'},
          'gale_mid': {'crate', 'crates', 'table', 'bench', 'keg'}, 'gale_top': set(), 'gale_gal': set()}
 
 
