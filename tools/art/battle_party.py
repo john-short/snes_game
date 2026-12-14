@@ -180,6 +180,7 @@ POSE_EXTRA = {
     'tamsin': {1: dict(fe=(18, 24), fh=(11, 23), w=0), 3: dict(fe=(16, 23), fh=(9, 22), w=5),
                2: dict(w=95)},
     'pell': {3: dict(fe=(16, 20), fh=(10, 16), w=40), 1: dict(fe=(18, 22), fh=(13, 19), w=50)},
+    'osk': {3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10)},
 }
 
 
@@ -389,14 +390,14 @@ def draw_weapon(h, kind):
         ray(pt, guard, u, 1, 11, LT, 2, (round(-perp[0]), round(-perp[1])), CO[2])  # blade, lit edge up
         pt.set(*add(guard, u, 11.5), CO[2])
     elif kind == 'harpoon':
-        ray(pt, hand, u, -11, 12, AC[0], 2, (round(perp[0]), round(perp[1])), AC[1])
-        tip = add(hand, u, 12)
+        ray(pt, hand, u, -10, 9, AC[0], 2, (round(perp[0]), round(perp[1])), AC[1])
+        tip = add(hand, u, 9)
         ray(pt, tip, u, 0.5, 5, LT, 2, (round(-perp[0]), round(-perp[1])), HR[1])   # iron head
         pt.set(*add(add(tip, u, 2.5), perp, 2), LT)                   # barbs swept back
         pt.set(*add(add(tip, u, 1.5), perp, 2.5), HR[1])
         pt.set(*add(add(tip, u, 2.5), perp, -2), HR[1])
         pt.set(*add(add(tip, u, 1.5), perp, -2.5), HR[0])
-        pt.set(*add(hand, u, -11.5), HR[2])                            # rope ring at the butt
+        pt.set(*add(hand, u, -10.5), HR[2])                            # rope ring at the butt
     elif kind == 'wand':
         ray(pt, hand, u, -1.5, 7, AC[0], 2, (round(perp[0]), round(perp[1])), AC[1])
         tip = add(hand, u, 8.5)

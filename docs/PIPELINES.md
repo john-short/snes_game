@@ -224,8 +224,8 @@ Battle frames are painted in `tools/art/battle_party.py` (style review r1, S1): 
 (clean bands, light upper left, rim, selective outline), about 40 px tall in a 48x48 frame. Palettes are `BATTLE_PAL`
 (hue-shifted ramps, same slot layout for all four so `PAL_HURT` works). Check `build/battle_party_preview.png`
 (all 4 x 11 frames) or render a zoom with `battle_party.draw(name, pose)`.
-Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows 18 px
-apart, feet on the backdrop floor (y 104-158). Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows 20 px
+apart (40 px within a column, the height of a figure), feet on the backdrop floor (y 98-158). Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
 plus half a figure, or a back-column striker walks through a neighbour.
 Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
 at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the

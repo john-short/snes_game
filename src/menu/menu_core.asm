@@ -233,11 +233,15 @@ MnSetPortrait:
  stz m_pt_pose,x
  rts
 
-; Show character A's 32x32 battle idle frame in slot X (slots 0-3 only) at (t0,t1).
+; Show character A's 32x32 bust (BattlePartyMenuChr) in slot X (slots 0-3 only)
+; at (t0,t1). m_pt_pose = $8000 | char id (it was $8000 alone, so every slot
+; showed Mira's frame in its own palette).
 MnSetPortraitBig:
  .ai16
+ pha
  jsr MnSetPortrait
- lda m_pt_pose,x
+ pla
+ and #$0003
  ora #$8000
  sta m_pt_pose,x
  rts

@@ -420,14 +420,14 @@ BtSetupEnemy:
 ; write it into the BG1 shadow map with palette (slot-2).
 ; party slot positions: centre x and feet y (slot 0 at the top). A checker of
 ; two columns 38 px apart, rows 18 px apart, all feet on the backdrop floor
-; (y 100-158). The painted figures (battle_party.py) are ~39 px tall in a
-; 48x48 frame, so a same-column member's head tucks 3 px behind the feet of
-; the one above (drawn in front), and a right-column member's 14 px step
-; forward (BtAttackAnim) stops short of the left column (sprite review r1).
+; (y 98-158). The painted figures (battle_party.py) are ~40 px tall in a
+; 48x48 frame; same-column members are 40 px apart so a head never meets the
+; feet above it, and a right-column member's 14 px step forward
+; (BtAttackAnim) stops short of the left column (sprite review r1).
 PartyPosX:
  .dw 192, 230, 192, 230
 PartyPosFeet:
- .dw 104, 122, 140, 158
+ .dw 98, 118, 138, 158
 
 BtPlaceEnemyGfx:
  .ai16
