@@ -31,6 +31,7 @@ TILESETS = [
     ('abbey', ts_abbey.build_abbey),
     ('abbey_in', lambda out: ts_abbey.build_abbey(out, 'abbey_in')),
     ('abbey_dk', lambda out: ts_abbey.build_abbey(out, 'abbey_dk')),
+    ('abbey_up', lambda out: ts_abbey.build_abbey(out, 'abbey_up')),
     ('veil', ts_veil.build_veil),
     ('seabed_road', lambda out: ts_seabed.build_seabed(out, 'seabed_road')),
     # the Archive Tower's rooms, painted whole (ts_archive.ROOM_SETS)

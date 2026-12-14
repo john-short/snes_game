@@ -78,7 +78,14 @@ The grid is storage, not a drawing constraint (graphics review round 2). Four to
    skipping its plain-mud cells, and refuses (returns False) if a painted cell would land off mud;
    `stamp_near` tries nearby spots. Shape variants cost nothing: `ch2.SPLICE[stamp][variant] = (cols, rows)` re-lays the
    stamp's own cells (a column listed twice widens it, one left out narrows it; None keeps all), named
-   `'stamp:variant'`. Cut through the middle where the outline runs straight; seams in the crack ground show a little. Each new orientation of a stamp costs its cells in metatiles (a map holds 512),
+   `'stamp:variant'`. Cut through the middle where the outline runs straight. Don't splice stamps whose inside is the
+   crack network (damp): the repeated columns show as a comb of parallel cracks.
+   **Painted cliff ends:** `ts_seabed.hollow_caps` repaints a few cells of a slanted run pixel by pixel from the
+   run's lip line (`CAP_LIP`, `CAP_TCOL`): a plateau mask (rounded or filleted), the face extruded below it with its
+   height tapering (the face texture squeezed into the lower wall), the rim/ledge style redrawn on the new edges.
+   Each spec lists the cells it was painted over; `ch2.hollow_caps` asserts them, so moving the ring fails the build
+   until the spec is updated. Island cells use palette 2: ground in a tile that also holds cliff must be the
+   stone-tinted mud (`imud`/`imud32`), and a tile left with only ground goes back to the palette-1 mud. Each new orientation of a stamp costs its cells in metatiles (a map holds 512),
    further copies in an orientation already used are free: ration orientations, don't give every stamp four.
    `patch_stamp(halo=tex, halo_w=px)` lays a fading ring of another ground round a patch (the salt pans' bleach).
    **Shallow and steep paths:** `mapkit.slope_run(m, x, y, n, sx, sy)` draws n periods of a 2:1 (sy=+-1) or 1:2
@@ -164,11 +171,12 @@ Check `build/battle_party_preview.png`. The menu portrait is pose 0.
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
    Stats come from the level curve times the multipliers.
-2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py). Chapter 3's are in painted_ch3.py, Chapter 4's in painted_ch4.py, Chapter 5's in painted_ch5.py (run one to write a preview sheet; painted_ch5's sheet also shows the 1x play size under each picture). A drawing can exist before its enemy: only arts used in enemies.py are converted and packed.
-   Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7); the build stops with 'enemy graphics overflow' when they're full.
+2. The picture: hand-compose it with the `Paint` kit in `tools/art/painted_ch1.py` (one file per chapter, merged into `painted.PAINTED` by its `'archetype:variant'` key). A recolour reuses a drawing with a new palette (`recolour()` in painted_ch2.py). Chapter 3's are in painted_ch3.py, Chapter 4's in painted_ch4.py, Chapter 5's in painted_ch5.py, Chapter 6's in painted_ch6.py (run one to write a preview sheet; painted_ch5's sheet also shows the 1x play size under each picture). A drawing can exist before its enemy: only arts used in enemies.py are converted and packed.
+   Pictures pack into `BANKS` in enemy_gfx.py ($91-93, then $A6-A7, then $FE-FF); the build stops with 'enemy graphics overflow' when they're full.
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
    A new battle backdrop is a painted function in `tools/art/bdscenes.py` returning a `bdkit.Scene` (256x224, true colour; register it in `SCENES`), and its name goes at the end of `ORDER` in backdrops.py and `BACKDROPS` in datac.py. Paint with numpy masks and the helpers (`ramp`, `vnoise`, `ridge`, `relief`, `rock`, `cumulus`, `clouds`, `flagstones`, `rubble`, `light_cone`, `town_skyline`...). Leave sky/void pixels transparent and set `s.sky` (colour 0 per line; below the horizon it is what puddles reflect). Set parallax with `s.band(y0, y1, depth, drift, wob)` for layers above line 100 only, set `s.floor` (the first floor line), `s.outdoor = True` for scenes whose far layers may sway, and optionally `s.calm_k` (how much floor detail `calm()` keeps, default 0.55). Compose everything in lines 0-159 (`bdkit.STAGE`). In dark scenes call `stage_light(s, a, col)` for a soft pool of light where the battlers stand. `backdrops.scene()` runs `bdkit.finish()` on every painted scene (floor calming, sway rules, the free filler below 160). Check `python3 tools/art/backdrops.py <name>` (writes build/backdrops_preview.png) and `python3 tools/emu/bd_shots.py <name>` (in-emulator shots).
+   Chapter 6's scenes are in `tools/art/bdscenes_ch6.py` (it registers into `bdscenes.SCENES`; backdrops.py imports it). Its kit: `tower_room()` (round-tower interior: curved irregular courses, helix stair, transparent lancets that show the HDMA sky; returns the window mask), `ring_floor()` (curved flagstone rings), `only(s, mask, painter, ...)` (keep a painter's result inside a mask, e.g. clouds inside windows), `fire_coral`, `steam`, `plume` (solid smoke column), `lava_ribbon`, `reeds`, `frost_fern`, `icicles`, `far_tower`, `sand_floor`. Heat shimmer and aurora ripple are `s.band(y0, y1, wob=1, wobf=n)` above line 100; interiors keep their wobble (finish() only zeroes their sway).
 3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
    `pos=[(x, y), ...]` places the pictures by hand (top-left tile) instead of `datac.layout`. `m7=True` makes it a
    Mode 7 battle (battle/bt_mode7.asm): its enemies use `m7:` arts, empty placeholders whose palettes are colour
@@ -198,6 +206,7 @@ Scripts refer to items, arts, shops and formations by name. The compiler normali
    layer (fiddle, glockenspiel, shaker, a high double from `double_lead.py`) so it passes song_report's DARK gate.
    A field song with a spare channel can carry an ambience bed (`ambience.py`: surf, wind, fire).
    After changing any instrument, run `python3 tools/audio/song_report.py --tune` (must print 0 notes off).
+   For a new song, run `python3 tools/audio/notecheck.py SONG` too (every note it plays within 4 cents).
 4. A boss can have its own song: `F('name', [...], boss=True, song='<name>')` in enemies.py.
 5. Songs must fit their slot: 2 KB for field songs and for `#slot battle` (mml.py checks).
 
@@ -211,3 +220,9 @@ Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or das
 - Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right
   ('<cell>~h', no new tiles). Seamless because a mirrored block meets its neighbours edge to matching edge, and the
   choice is the same down a column so the vertical joins match (abbey paving, art-r7).
+- Pattern `alts` (name -> alternate cell): an alternate fill of the block. ts_abbey's flag128_tex(alt=True) keeps
+  every stone that touches the block's edge and re-lays the interior, so main and alternate blocks join seamlessly
+  in any mix; mapc picks the alternate per block (hash of block x, y). Costs only the cells that differ.
+- Abbey tilesets: `abbey` (court, cloister), `abbey_in` (chapter, refectory, nave), `abbey_up` (scriptorium,
+  belfry), `abbey_dk` (crypt, ossuary, vault); skip sets OUT_ONLY / IN_ONLY / UP_ONLY / LOW_ONLY / DK_ONLY /
+  LIT_ONLY in ts_abbey.py decide which props each one builds.

@@ -1,0 +1,62 @@
+#title Hask
+; Hask, the Varrin stilt town on the dry outer reefs (Chapter 6). F dorian,
+; 4/4 felt as 3+3+2. The low reed is the accordion (its first lead) over a
+; drone pad and cello fifths and Varrin hand drums (tom, woodblock, shaker).
+; Intro 2 bars (drone and drums), A 8 (the reed tune), A 8 again with Osk's
+; tin whistle an octave over it (his people's tune), B 8 (a lift through A-flat,
+; E-flat and B-flat to C major, which turns home to F). Original melody. ~63 s.
+#tempo 92
+#echo 4 40 30 28 1
+#sfxvoices 7 8
+#dyn 192 0:0.82 8:1.0,192 16:1.12,192
+#def TA f4. g4. a-4 | > c4. < b-8 a-4 g4 | f4. e-4. c4 | d2 r4 c d | f4. g4. a-4 | b-4. a-8 b-4 > c4 | d4. c8 < b-4 a-4 | g4. a-8 f2 |
+#def DR v44 c v18 c c v34 c v18 c c v38 c v22 c
+#ch 1
+; the reed (accordion) tune
+@accordion v78 p9 o4 l8 E1 V20,7,48
+r1 r1
+L
+{TA}
+{TA}
+e-4. c4. e-4 | b-4. g8 e-2 | f4. d4. f4 | g4. e-8 c2 |
+a-4. > c4. e-4 < | > d4. c8 < b-2 | a-4. g4. f4 | e2 g2 |
+#ch 2
+; Osk's tin whistle over the second A
+@whistle v50 p13 o5 l8 E1 V24,7,40
+r1 r1
+L
+r1 r1 r1 r1 r1 r1 r1 r1
+{TA}
+r1 r1 r1 r1 r1 r1 r1 r1
+#ch 3
+; the drone pad
+@pad q8 v40 p6 o4 l1 E1
+f f
+L
+w40,96 f f f f f f f f
+w46,96 f f f f f f f f
+w52,96 e- e- d e- e- d c e
+#ch 4
+@cello q8 v56 p12 o3 l2 E1
+f c f c
+L
+w56,96 [f c]8
+w60,96 [f c]8
+w66,96 a-1 e-1 b-1 > c1 < a-1 b-1 f1 > c1 <
+#ch 5
+; the hand drum, 3+3+2
+@tom v44 p8 o3 l8
+{DR} {DR}
+L
+[{DR}]8 [{DR}]8 [{DR}]8
+#ch 6
+@woodblock v30 p14 o5 l8
+r1 r1
+L
+[ r c r r c r c r ]8 [ r c r r c r c r ]8 [ r c r r c r c r ]8
+#ch 7
+@shaker v22 p17 o4 l16
+r1 r1
+L
+[r1]8
+[ v22 c v12 c v18 c v12 c ]32 [ v22 c v12 c v18 c v12 c ]32

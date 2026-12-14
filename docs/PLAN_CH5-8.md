@@ -538,7 +538,11 @@ then a camp beat where Mira is slower to wake (3.3).
   lullaby from `camp` in a minor key; Veil Lantern the `archive` ostinato
   in glass bells; Rime the Keeper's Song on celesta, alone), `relit`
   (10-second fanfare), `tidal` (Interlude A race), `frigate` (minor boss),
-  `tower_boss` (shared, distinct from `boss`).
+  `tower_boss` (shared, distinct from `boss`). **Written** (Dec 14): the five
+  arrangements are `tower_skerry`, `tower_gale`, `tower_mire`, `tower_lantern`,
+  `tower_rime` (SONG_TOWER_SKERRY ...); `relit` plays once and stops (field slot),
+  `frigate` and `tower_boss` are `#slot battle` (use `song='frigate'` /
+  `song='tower_boss'` on the formations). Keys and leads: CONTENT.md song table.
 - Tilesets: `tower` kit + 5 dressings, `hask` (stilts, nets, dry coral),
   `veil_siege` overlay.
 - Backdrops: one per tower and one per basin, with HDMA sky gradients.

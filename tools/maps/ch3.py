@@ -258,7 +258,7 @@ def chapter():
 def scriptorium():
     """Up under the roof: desks, shelves, the hymnal, the precentor's key."""
     rnd = random.Random(37)
-    m = Map('abbey_scriptorium', 'abbey_in', 30, 18, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall',
+    m = Map('abbey_scriptorium', 'abbey_up', 30, 18, 'wall', music='SONG_ABBEY', encounters='abbey', flags='encall',
             title='The Scriptorium')
     m.rect(2, 5, 26, 11, 'boards')
     for y in range(5, 16):
@@ -419,7 +419,7 @@ def nave():
 def belfry():
     """The ringing chamber: four bells, no names on them. The hymn says which
     voice rings when (b_* scripts)."""
-    m = Map('abbey_belfry', 'abbey_in', 24, 20, 'wall', music='SONG_ABBEY', encounters='belfry',
+    m = Map('abbey_belfry', 'abbey_up', 24, 20, 'wall', music='SONG_ABBEY', encounters='belfry',
             title='The Belfry')
     m.rect(3, 4, 18, 14, 'boards')
     rnd = random.Random(34)
@@ -442,8 +442,9 @@ def belfry():
         m.sign(x + w // 2, y + h, sc)
     pic(m, 'fall_e2', 17, 13, flip=True)               # part of the louvre roof came down
     pic(m, 'bell_fallen', 13, 14)                      # a fifth bell, fallen with it long ago
+    pic(m, 'boards_hole', 8, 12)                       # ... through the floor where it hung
     for (x, y, t) in ((3, 15, 'beam'), (10, 15, 'beam'), (20, 11, 'crate'), (7, 14, 'bell_small'), (20, 5, 'bones'),
-                      (11, 12, 'pages'), (6, 11, 'stool_tip'), (15, 11, 'bones')):
+                      (11, 12, 'pages'), (6, 11, 'stool_tip'), (16, 11, 'bones')):
         m.set(x, y, t)
     m.set(12, 17, 'stairs_dn')
     m.warp(12, 17, 'abbey_nave', 2, 31, 'down')

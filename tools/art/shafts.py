@@ -41,7 +41,7 @@ def beam(w0, w1, length, drift, end=14):
 
 
 # extra brightness per map (added to every channel of SUN_R/G/B)
-BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 1}
+BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 4}
 
 # map: list of (x, y, window, rows); x = the top centre in map pixels
 SHAFTS = {
@@ -57,8 +57,8 @@ SHAFTS = {
     # band of the `shaft` map flag)
     'MAP_ABBEY_NAVE': [(350, 256, 0, beam(40, 46, 152, -76, end=1)),
                        (274, 408, 2, beam(46, 66, 156, -70, end=34))],
-    # The Scriptorium: daylight through the hole in the roof onto the fallen masonry
-    'MAP_ABBEY_SCRIPTORIUM': [(258, 82, 0, beam(22, 44, 120, -46, end=18))],
+    # The Scriptorium: daylight from the east window (x 320-336), narrow at the glass, soft where it lands
+    'MAP_ABBEY_SCRIPTORIUM': [(328, 74, 0, beam(12, 42, 136, -54, end=28))],
     'MAP_ARCHIVE_3': [(214, 0, 0, beam(26, 54, 214, 30, end=22)),
                       (268, 0, 2, beam(8, 18, 206, 0, end=16))],
 }
