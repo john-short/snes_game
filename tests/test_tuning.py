@@ -30,7 +30,7 @@ def test_instruments_in_tune():
             continue
         f_exp = synth.note_freq(ins.native)
         hm = 1 if ins.name in recorded.FUNDAMENTAL_ONLY else 8
-        f, _, junk = pitch.harmonic_pitch(played(ins), f_exp, hmax=hm)
+        f, _, junk = pitch.instrument_pitch(ins.name, played(ins), f_exp, hmax=hm)
         c = 1200 * math.log2(f / f_exp)
         if abs(c) > 5:
             bad.append(f'{ins.name} {c:+.1f} c')

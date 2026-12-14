@@ -22,7 +22,8 @@ level on arrival.
 Written for Chapter 5 (in the table below): shoals, fort, corvane, tamsin, keeper,
 argus. Written for Chapter 6: yacht, varrin, the shared tower tune in five
 arrangements (tower_skerry, tower_gale, tower_mire, tower_lantern, tower_rime),
-relit, tidal, frigate, tower_boss. Planned (still to write): seabed, clock, warden
+relit, tidal, frigate, tower_boss, siege (the Veil under fire), flood (Interlude A's
+precinct). Planned (still to write): seabed, clock, warden
 (final boss), ending, credits.
 
 **The tower tune** (Chapter 6) is one original melody whose first bar is the Keeper's
@@ -85,6 +86,8 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | tidal | F minor | 4/4 | fiddle (flute double) | Interlude A, the race against the tide |
 | frigate | C-sharp minor | 4/4 | brass (fiddle double) | the frigate captain and bombard (minor boss, battle slot) |
 | tower_boss | B-flat minor | 4/4 (3+3+2) | brass; horn sings the Keeper's head in B | the five tower guardians (battle slot) |
+| siege | D minor | 3/4 march | brass (the Veil waltz's head); reed in B | the Veil under the frigate's guns (L6_SIEGE) |
+| flood | E minor | 4/4, bass climbing a step a bar | fiddle (second pass an octave up), harp in sixteenths | Interlude A: the flooding court, cloister and nave |
 
 Gaps to fill with Chapters 7-8: Chapter 6 used A major, F dorian, A-flat, F-sharp
 minor, E major, F minor, C-sharp minor and B-flat minor, and gave the fiddle (yacht,
