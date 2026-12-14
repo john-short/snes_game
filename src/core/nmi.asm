@@ -337,12 +337,19 @@ DmaQueueCommon:
 WaitFrame:
  php
  A8
+ lda em_on
+ beq +
+ jsl EmBuild             ; battle: enemies breathe, hover, lunge and shake (ch3, BG1 scroll per line)
+ A8
+ bra @nolight
++
  lda hdmaen_shadow
  and #$08
  beq +
  jsl LightBuild          ; lantern light follows the player
  A8
 +
+@nolight:
  lda water_on
  beq +
  jsl WaterBuild          ; flood water follows the camera
