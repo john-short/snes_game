@@ -26,7 +26,7 @@
 | `$B0+` | maps |
 | `$B8+` | event scripts, then dialogue strings |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
-| `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py) |
+| `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$E1-EF` | kept for Mode 7 world-map data (Chapter 6 sand-yacht) |
 | `$F0-FD` | more battle backdrops (after `$CF`) |

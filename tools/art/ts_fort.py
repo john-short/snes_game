@@ -1434,7 +1434,7 @@ def rooms():
         inlays=[('glow', C(23), C(8), 44, 28)],
         dress=[(C(9) + 4, C(7) - 4, D.rug(100, 54, field=NAVY, border=GOLD, seed=12, worn=0.45, turned='sw')),
                (C(11) + 5, C(7) - 2, D.map_table(54, 40, seed=6)),
-               (C(10) - 4, C(8) - 6, D.chair('e')), (C(15) + 3, C(8) - 4, D.chair('w')),
+               (C(10) - 4, C(8) - 6, D.chair('e')), (C(16) + 1, C(8) - 6, D.chair('w')),
                (C(18) + 2, C(5) + 8, D.desk(46, 22, seed=4, things=[
                    ('papers', 6, 3, 4), ('openbook', 16, 4), ('ink', 30, 6), ('lamp', 38, 0), ('hat', 2, 10)])),
                (C(19) + 4, C(4) + 4, D.chair('s', seat=NAVY[1])),

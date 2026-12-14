@@ -194,8 +194,8 @@ def _things(cv, things, seed):
 def coil(cv, x, y, rr=4):
     """A coil of rope seen from above."""
     for k in range(int(rr), 0, -1):
-        cv.ellipse(x, y, k + 0.6, (k + 0.6) * 0.7, CANVAS[0] if k % 2 else CANVAS[1], fill=False)
-    cv.set(x, y, CANVAS[0]); cv.line(x + rr, y, x + rr + 4, y + 2, CANVAS[1])
+        cv.ellipse(x, y, k + 0.6, (k + 0.6) * 0.7, WOOD[3] if k % 2 else WOOD[5], fill=False)
+    cv.set(x, y, WOOD[1]); cv.line(x + rr, y, x + rr + 4, y + 2, WOOD[4])
 
 
 # ---------------------------------------------------------------------------
