@@ -374,6 +374,17 @@ BtListMenu:
  .ai16
  stz bt_cursor
  stz bt_top
+ stz pad_latch
+ lda #1
+ sta pad_buf             ; taps during a slow scroll repaint still count
+ jsr BtListMenu2
+ php
+ stz pad_buf
+ plp
+ rts
+
+BtListMenu2:
+ .ai16
 @redraw:
  jsr BtDrawList
  bra @loop

@@ -140,8 +140,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   Use `FlushQueueNow` during forced blank.
 - After NMI, `WaitFrame` reads the joypad: `pad_held`, `pad_pressed` (new this frame), and `pad_repeat`
   (pressed plus d-pad auto-repeat: 16 frames, then every 4). Every NMI (lag frames too) also latches new presses
-  into `pad_latch` (edge against `pad_lprev`), and `WaitFrame` ORs that into `pad_pressed`: a tap shorter than a
-  slow main-loop frame is no longer lost (two taps of one button in one slow frame still count as one).
+  into `pad_latch` (edge against `pad_lprev`); while `pad_buf` is set (the battle Arts/Item list) `WaitFrame` ORs
+  that into `pad_pressed`, so a tap shorter than a slow repaint is not lost. Elsewhere it stays off: turning it on
+  game-wide changed what the chain bots' short taps do (play_ch6 lost its world-map grind).
 - When `hdmaen_shadow` bit 3 is set, `WaitFrame` first calls `LightBuild`. It runs outside NMI but inside
   WaitFrame, so it must not touch `t0-t7` or X.
 

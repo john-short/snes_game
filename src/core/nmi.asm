@@ -406,9 +406,14 @@ WaitFrame:
  sta pad_held
  eor pad_prev
  and pad_held
- ora pad_latch           ; + presses the NMI saw since the last WaitFrame
- stz pad_latch
  sta pad_pressed
+ lda pad_buf
+ beq +
+ lda pad_latch           ; + presses the NMI saw since the last WaitFrame (pad_buf: battle lists)
+ tsb pad_pressed
++
+ stz pad_latch
+ lda pad_pressed
  sta pad_repeat
  lda pad_held
  sta pad_prev
