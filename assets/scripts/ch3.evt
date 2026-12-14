@@ -537,6 +537,10 @@ done:
 script k_abbess
   ifnot WRAITH_DEAD -> weak
   music sorrow
+  # Osk kneels in on Mira's other side
+  party osk 10 here left
+  move 10 aside_down
+  face 10 left
   text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
   text "Abbess Ilse: You rang them. In the right order. I heard."
   text "Mira: You're Ilse. The Abbess. My father, Hob Tolle, was he with you?"
@@ -547,11 +551,18 @@ script k_abbess
   text "Abbess Ilse: The song I sang them... your father's song. Every keeper knows it. Did he teach you?"
   text "Mira: He said I'd learn it when the lamp was mine."
   text "Abbess Ilse: Then the first verse is his to give. This one is mine. Listen. This is the verse that holds them."
+  pose player kneel
   text "Her voice is almost nothing. Mira bends close and learns it, line by line: \"Hold fast the light, and let it go; the sea comes home to those who know.\""
   text "Abbess Ilse: Good. Veil remembers... what the bells forgot."
+  pose 1 lie
+  wait 60
   text "Her hands go still on the bell."
+  emote player dots 60
   text "Mira: Rest now, Abbess. I'll carry your message. And I'll keep the verse."
+  pose player none
+  pose 10 bow
   text "Osk: She held them a day and a night, on her own, in the dark."
+  wait 30
   setflag ABBESS_DEAD
   fadeout
   warp abbey_court 20 23 up

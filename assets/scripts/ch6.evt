@@ -501,17 +501,40 @@ half:
 script k6_names
   if SK_NAMES -> done
   setflag SK_NAMES
+  # the party climbs up behind Mira (slots 10-12)
+  party osk 10 11 18 up
+  party pell 11 12 19 up
+  party tamsin 12 10 19 up
+  move 10 up3
+  move 11 up3
+  move 12 up3
   text "The steps are cut with names. Thousands of them, in the old Varrin letters, small and close, worn by feet, one name on top of the next where there was no more room."
+  emote 10 dots 50
   text "Osk stops."
   text "Osk: Every diver the reef took. Three hundred years. They carve the name on the steps up to the lamp, so the light walks over them every night on its way to the sea."
+  move 10 left up face_up
+  pose 10 kneel
+  wait 20
   text "He crouches. He doesn't have to look for it. He goes straight to a step two from the top, near the wall, and puts his hand flat on it."
   text "Osk: Arren Varr. My father. Reef took him the winter I turned twenty. The light was burning that night. Didn't help him."
+  face player left
   text "Mira: Osk..."
   text "Osk: I hated this tower. I thought, what's the use of a light that burns all night and still lets the reef take a man. So I left. Took his boat. Didn't say goodbye to anybody."
   text "Osk: ...He'd have hated it dark. He'd have hated it more than anything. He used to say the light was how the dead found their way home."
+  pose 11 bow
+  wait 30
   text "Pell, very quietly, takes off his hat."
+  move 12 up face_up
   text "Tamsin: Then let's get him home."
+  pose 11 none
+  pose 10 none
+  face 10 right
+  wait 20
   text "Osk: Yeah. ...Yeah."
+  move 10 right face_up
+  hide 10
+  hide 11
+  hide 12
 done:
   end
 

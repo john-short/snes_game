@@ -345,26 +345,48 @@ script l6_frigate
   spawn 12 marine 21 13 up
   spawn 13 officer 23 13 up
   spawn 14 marine 25 13 up
+  # Tamsin and Pell beside Mira (slots 10-11; the town's NPCs hold 1-9)
+  party tamsin 10 22 10 down
+  party pell 11 24 10 down
+  move 12 up
+  move 13 up
+  move 14 up
   text "The Lantern Square. The Proctors have pulled back to the Academy steps. Coming up from Canal Street, in good order: a dozen marines, and a bombard on a sledge, and a captain in a blue coat with a speaking trumpet."
   text "Captain Orme: Lieutenant Hale. They said you'd gone over. I didn't believe it."
+  move 10 down face_down
   text "Tamsin: Captain Orme. You've been shelling a school."
   text "Captain Orme: I've been obeying an order. So did you, once. Stand aside and let my men put out that lamp, and I'll write that you were taken under duress."
   text "Tamsin: Write what you like. You've got one landing in you, Captain, and you know it. Your gun's been firing short for a day. You're down to chain."
+  emote 13 anger 40
   text "Captain Orme: ...Then I'll make the one landing count. Bombard! Load!"
+  hide 10
+  hide 11
   battle frigate
   setflag L6_FRIGATE
   clrflag L6_SIEGE
   music veil
   hide 12
   hide 14
+  party pell 11 24 10 down
+  party tamsin 10 22 11 down
   text "The bombard lies on its side in the fountain. The marines are already walking backwards toward Canal Street with their hands where everyone can see them."
   text "Captain Orme: I'll take my people home. I'd ask you not to fire on my boats."
   text "Tamsin: We don't have anything to fire, Captain. Go home. Tell them the Lantern's lit."
+  move 13 down2
   hide 13
+  spawn 12 ambry 25 7 down
+  move 12 down2 face_left
+  face 11 right
   text "Ambry comes down the Academy steps. His good coat is grey with plaster dust. He stands beside Pell and looks up at the dome, where the light goes round."
   text "Ambry: The offer stands, Quine. The room with the window. When you've finished whatever this is."
   text "Pell: I'll think about it, sir. When I've finished."
   text "Ambry: ...That's a better answer than I'd have given, at your age."
+  face 12 up
+  wait 20
   sfx bell
+  emote 11 music 60
   text "Somewhere in the Academy, someone starts ringing the noon bell, though it's long past noon. Then the scholars come up out of the cellars, one by one, blinking, carrying their books."
+  hide 10
+  hide 11
+  hide 12
   end

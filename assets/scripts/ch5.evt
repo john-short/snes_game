@@ -901,21 +901,34 @@ script f5_argus
   ifnot HOB_FREED -> done
   hide follower
   spawn 10 hob 1 18 right
+  # the party comes out of the passage with Mira (slots 11-13)
+  party osk 11 1 17 right
+  party pell 12 1 19 right
+  party tamsin 13 1 20 right
+  move 11 right
+  move 12 right
+  move 13 right
   text "Out into the yard, Hob behind them. The beam goes over, and over the guns, and on."
   music none
+  emote 12 question 50
   text "Then it stops."
   sfx rumble
   shake 30
+  face player up
   text "Up on its tower the great lens grinds round, all the way round, until it faces down into the yard. Brass shutters flick open around it like eyelids."
+  emote 13 excl 40
   text "Tamsin: Vash's orders. It's going to fire."
-  flash
+  fadewhite 6
+  whitein 12
   text "Hob: Mira, down!"
   move 10 right
-  flash
+  fadewhite 4
   sfx hit
   shake 20
-  flash
+  pose 10 hurt
+  whitein 48
   text "White. Hob is in front of her, and the light hits him full in the chest and throws him back across the stones like a doll."
+  emote player excl 40
   text "Mira: Father!"
   text "He is breathing. His coat is scorched black down the front. His candle has gone out."
   text "Hob: ...Old fool. Never... stand in front of a lens. First thing... you learn."
@@ -923,10 +936,16 @@ script f5_argus
   text "Hob: Keep it lit."
   text "Mira stands up. Up on the tower, the lens is turning toward her."
   text "Mira: Father, get behind the guns. Stay there. Don't you dare stand up."
-  text "Hob drags himself into the shadow of a gun carriage, his back to the wheel. For once in his life, he does as he's told."
+  pose 10 none
   move 10 left
-  hide 10
+  pose 10 sit
+  text "Hob drags himself into the shadow of a gun carriage, his back to the wheel. For once in his life, he does as he's told."
+  face player right
   text "Mira: Osk. Pell. Tamsin. With me."
+  hide 10
+  hide 11
+  hide 12
+  hide 13
   music argus
   battle argus
   setflag ARGUS_BROKEN
