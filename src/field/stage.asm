@@ -55,7 +55,7 @@ StageOp:                     ; A = sub-op (from OpStage, bank $81)
 
 StageOps:
  .dw StParty, StEmote, StPose, StPan, StFadeWhite, StWhiteIn, StLightBeam, StVista
- .dw StTint, StBoxTop, StRing
+ .dw StTint, StBoxTop, StRing, StSky
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -185,6 +185,10 @@ StEmote:
 StageDraw:
  php
  AI16
+ lda st_sky
+ beq +
+ jsr StSkyDraw
++
  ldx #0
  jsr @one
  ldx #2
@@ -608,6 +612,7 @@ StageLight:
 StageReset:
  php
  AI16
+ stz st_sky
  stz st_lb_on
  stz em_t
  stz em_t+2
@@ -1080,6 +1085,166 @@ StRing:
  sta hdmaen_shadow
  A16
  jsl LightRestore
+ rts
+
+; ---------------------------------------------------------------------------
+; sky N MODE: the view up through a glass. The field layers go, the eyepiece is a
+; window (ch1 WH0/WH1 from SkyEyeHdma, outside clipped to black), the sky is a
+; colour-0 gradient (ch2 SkyGradHdma) and the Net's first N stars are 8x8 OBJs.
+; MODE 1: the last star flickers and goes out; 2: it flickers and holds. N=0: off.
+SKY_TILE = 104                  ; field OBJ tiles 104 (star) / 105 (dim star)
+StSky:
+ .ai16
+ jsl ScrFetchL
+ pha
+ jsl ScrFetchL
+ sta st_sky_m
+ pla
+ bne +
+ jmp StSkyOff
++
+ ldx st_sky
+ sta st_sky
+ stz st_sky_t
+ cpx #0
+ beq +
+ rts                     ; already up: just a new count / mode
++
+ lda st_lb_on            ; the beam shares ch1: park it
+ sta st_sky_lb
+ stz st_lb_on
+ A8
+ lda tm_shadow
+ sta st_sky_tm
+ lda hdmaen_shadow
+ sta st_sky_hd
+ lda #$14                ; BG3 (the box) + OBJ
+ sta tm_shadow
+ stz tmw_shadow
+ lda #$01
+ sta $4310
+ lda #$26
+ sta $4311
+ lda #^SkyEyeHdma
+ sta $4314
+ lda #$03                ; ch2: CGADD twice, CGDATA twice
+ sta $4320
+ lda #$21
+ sta $4321
+ lda #^SkyGradHdma
+ sta $4324
+ lda #$20                ; colour window = window 1
+ sta WOBJSEL
+ lda #$40                ; outside it: black
+ sta cgwsel_shadow
+ stz cgadsub_shadow
+ lda hdmaen_shadow
+ and #$F1
+ ora #$06
+ sta hdmaen_shadow
+ A16
+ lda #SkyEyeHdma & $FFFF
+ sta water_ptr
+ lda #SkyGradHdma & $FFFF
+ sta water_cptr
+ lda #VRAM_OBJ_TILES + SKY_TILE * 16
+ sta dmaq_arg_vaddr
+ lda #StarChr & $FFFF
+ sta dmaq_arg_src
+ lda #64
+ sta dmaq_arg_len
+ A8
+ lda #^StarChr
+ sta dmaq_arg_src+2
+ A16
+ jsl DmaQueueVram
+ rts
+
+StSkyOff:
+ .ai16
+ lda st_sky
+ bne +
+ rts
++
+ stz st_sky
+ A8
+ lda st_sky_tm
+ sta tm_shadow
+ lda st_sky_hd
+ and #$F9
+ sta hdmaen_shadow
+ lda #1
+ sta pal_dirty           ; colour 0 back from the palette buffer
+ A16
+ lda st_sky_lb
+ sta st_lb_on
+ jsl LightRestore
+ rts
+
+StSkyDraw:
+ .ai16
+ inc st_sky_t
+ lda st_sky_m
+ beq @all
+ ; the last star: flickers for 96 frames (on 3 of 4 eight-frame beats, dim between)
+ lda st_sky_t
+ cmp #96
+ bcc @flick
+ lda st_sky_m
+ cmp #1
+ bne @all
+ lda st_sky              ; mode 1: gone (the count drops for good)
+ dec a
+ sta st_sky
+ stz st_sky_m
+ bne @all
+ inc st_sky              ; (never to zero: off is only by `sky 0`)
+ bra @all
+@flick:
+ lda st_sky_t
+ and #$18
+ cmp #$18
+ bne @all
+ lda #1                  ; this beat: the last star is dim
+ bra @draw
+@all:
+ lda #0
+@draw:
+ sta st_t5               ; 1: the last star dim
+ ldx #0
+ ldy st_sky
+@star:
+ phy
+ phx
+ txa
+ asl a
+ tax
+ lda.l SkyNet,x
+ sec
+ sbc #4
+ sta t0
+ lda.l SkyNet+2,x
+ sec
+ sbc #4
+ sta t1
+ lda actor_pal           ; the leader's palette: colour 12 white
+ and #$0E00
+ ora #$3000 | SKY_TILE
+ sta t2
+ cpy #1
+ bne +
+ lda st_t5
+ beq +
+ inc t2                  ; dim tile
++
+ lda #0
+ jsl OamPut
+ plx
+ inx
+ inx
+ ply
+ dey
+ bne @star
  rts
 
 ; ---------------------------------------------------------------------------

@@ -331,10 +331,15 @@ script r6_relight
   face 12 up
   wait 30
   text "Above the lamp room, through the frosted panes, the sky over the outer reefs. Mira counts. She doesn't want to, and she counts anyway."
+  close
+  sky 4 flicker
+  wait 60
   text "Low in the east, the Net. Three stars. A fourth flickers, and steadies, and flickers, like a lamp in a draught. It doesn't go out. Not yet."
   text "Tamsin: Three. He'll have counted three tonight, on the Meridian. Over the Gate."
-  emote player excl 40
   text "Mira: Four. There are four. Look. It's only faint."
+  close
+  sky off
+  emote player excl 40
   music keeper
   close
   fadeout

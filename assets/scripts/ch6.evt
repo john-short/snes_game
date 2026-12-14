@@ -968,11 +968,19 @@ script q6_corvane
   text "Corvane: The constellation the old keepers called the Net. Seven stars, low on the horizon, east of north. Count them."
   move player down3 right4 face_up
   text "Mira puts her eye to the glass. Rain, and dark, and then, sharp as needles, the Net. She counts."
+  close
+  sky 7
+  wait 50
   text "Mira: ...Seven."
   text "Corvane: Keep looking."
   text "Behind them the beam goes round. Once. Twice. The third time it passes over the window, something in the telescope flickers."
-  emote player excl 40
+  close
+  sky 7 fade
+  wait 120
   text "Mira: ...Six."
+  close
+  sky off
+  emote player excl 40
   face 12 left
   text "Corvane: Six."
   text "Mira takes her eye from the glass. Nobody says anything. The rain is very loud."

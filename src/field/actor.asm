@@ -521,6 +521,11 @@ NpcThink:
 DrawActors:
  php
  AI16
+ lda st_sky              ; looking up through a glass (stage op sky): no actors
+ beq +
+ plp
+ rtl
++
  ; build sort list
  ldx #0
  ldy #0

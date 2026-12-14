@@ -198,6 +198,69 @@ def ease_table():
     return out
 
 
+STAR = [
+    "...w....",
+    "...w....",
+    ".wwwww..",
+    "...w....",
+    "...w....",
+    "........",
+    "........",
+    "........"]
+STAR_DIM = [
+    "........",
+    "...w....",
+    "..www...",
+    "...w....",
+    "........",
+    "........",
+    "........",
+    "........"]
+# the Net: seven stars low in the east, as Mira sees them through the glass (screen px)
+NET = [(86, 106), (102, 90), (115, 104), (131, 84), (146, 100), (162, 88), (174, 106)]
+EYE_CX, EYE_CY, EYE_R = 128, 78, 64      # the telescope's round view (clear of the text box)
+EYE_BOX = 150                            # from this line down: no clipping (the dialogue box)
+
+
+def eye_table():
+    """HDMA ch1 (WH0, WH1 a line, mode 1): window 1 = the eyepiece circle; lines from
+    EYE_BOX down are all inside (not clipped), lines with no circle get $FF,$00."""
+    out = bytearray()
+    rows = []
+    for y in range(224):
+        if y >= EYE_BOX:
+            rows.append((0, 255))
+            continue
+        dy = y + 0.5 - EYE_CY
+        if abs(dy) >= EYE_R:
+            rows.append((255, 0))
+            continue
+        hw = (EYE_R * EYE_R - dy * dy) ** 0.5
+        rows.append((max(0, int(EYE_CX - hw)), min(255, int(EYE_CX + hw))))
+    for start in (0, 112):
+        out.append(0x80 | 112)
+        for l, r in rows[start:start + 112]:
+            out += bytes([l, r])
+    out.append(0)
+    return bytes(out)
+
+
+def sky_table():
+    """HDMA ch2 (mode 3: CGADD twice, CGDATA twice): colour 0 a night-sky gradient
+    in the eyepiece, black from the dialogue box down."""
+    out = bytearray()
+    for y0 in range(0, 224, 8):
+        if y0 >= EYE_BOX - 6:
+            r, g, b = 0, 0, 0
+        else:
+            t = y0 / EYE_BOX
+            r, g, b = int(1 + 3 * t), int(2 + 5 * t), int(7 + 7 * t)   # deep blue, paler to the horizon
+        c = r | (g << 5) | (b << 10)
+        out += bytes([8, 0, 0, c & 0xFF, c >> 8])
+    out.append(0)
+    return bytes(out)
+
+
 def db(data, per=32):
     data = bytes(data)
     return '\n'.join(' .db ' + ', '.join(f'${b:02X}' for b in data[i:i + per]) for i in range(0, len(data), per))
@@ -215,6 +278,11 @@ def main():
     for i in range(0, 256, 16):
         L.append(' .dw ' + ', '.join(f'${v:04X}' for v in cot[i:i + 16]))
     L += ['StageEase:', db(ease_table())]
+    star = lambda rows: gfx.encode_tile([SLOT[ch] for r in rows for ch in r], 4)
+    L += ['StarChr:', db(star(STAR) + star(STAR_DIM)),
+          '; the Net: x, y (screen px) of its seven stars',
+          'SkyNet:'] + [f' .dw {x}, {y}' for x, y in NET]
+    L += ['SkyEyeHdma:', db(eye_table()), 'SkyGradHdma:', db(sky_table())]
     if not os.path.exists(os.path.join(HERE, 'emotes.py')):
         import sprites
         n = len(sprites.SHEETS)

@@ -43,7 +43,7 @@ DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
 # Cutscene staging (field/stage.asm): each is `stage SUB args`, written by its own name
 STAGE = {'party': 0, 'emote': 1, 'pose': 2, 'pan': 3, 'fadewhite': 4, 'whitein': 5,
-         'lightbeam': 6, 'vista': 7, 'tint': 8, 'boxtop': 9, 'ring': 10}
+         'lightbeam': 6, 'vista': 7, 'tint': 8, 'boxtop': 9, 'ring': 10, 'sky': 11}
 EMOTES = {'excl': 0, 'question': 1, 'dots': 2, 'sweat': 3, 'anger': 4, 'music': 5, 'heart': 6, 'zzz': 7}
 POSES = {'kneel': 0, 'sit': 1, 'lie': 2, 'armsup': 3, 'lookup': 4, 'hurt': 5, 'bow': 6, 'surprise': 7,
          'none': 255}    # PoseFrame order (tools/art/emotes.py, build/gfx/poses.inc)
@@ -351,6 +351,11 @@ class Compiler:
                 b(TINTS[a[0]])
             elif c == 'ring':                      # ring X Y [AMP]: a bell's shock ring
                 b(int(a[0])); b(int(a[1])); b(int(a[2]) if len(a) > 2 else 6)
+            elif c == 'sky':                       # sky N [steady|fade|flicker] | sky off: the Net through a glass
+                if a[0] == 'off':
+                    b(0); b(0)
+                else:
+                    b(int(a[0])); b({'steady': 0, 'fade': 1, 'flicker': 2}[a[1] if len(a) > 1 else 'steady'])
             elif c == 'boxtop':                    # boxtop on|off
                 b({'on': 1, 'off': 0}[a[0]])
         except (IndexError, KeyError, ValueError) as e:
