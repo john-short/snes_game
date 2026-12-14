@@ -82,7 +82,7 @@ tileset: clock_gear
 music: SONG_CLOCK
 encounters: clock
 name: The Deep Clock
-flags: encall
+flags: encrare encall
 legend:
   . clock_gears_a_ns_7_17
   , clock_gears_a_ns_7_18

@@ -1,4 +1,7 @@
-; LANTERN SEA credits roll. DRAFT data for the credits mode (docs/CH8_ENDING.md 10, 12.2).
+; LANTERN SEA credits roll, read by tools/credits.py (build/data/credits.asm) for the credits
+; mode (src/menu/credits.asm; docs/CH8_ENDING.md 10, 12.2). Shown as pages: a block of lines
+; between blank lines is one page (a heading and up to four lines; longer blocks continue on
+; another page under the same heading).
 ; Format, one entry per line:
 ;   ; comment (ignored)
 ;   @ text     title line (large, or gold and doubled in height if there is no large font)
@@ -36,7 +39,8 @@ Claude (Anthropic)
 Claude (Anthropic)
 
 # Music
-Composed and arranged by Claude (Anthropic)
+Composed and arranged
+by Claude (Anthropic)
 
 # Sound effects and sound driver
 Claude (Anthropic)
@@ -46,8 +50,8 @@ Claude (Anthropic)
 
 
 # Instrument recordings
-VS Chamber Orchestra
-Community Edition (CC0)
+VS Chamber Orchestra:
+Community Edition (VSCO 2 CE), CC0
 vis.versilstudios.net/
 vsco-community.html
 
@@ -83,6 +87,9 @@ Mother Sallow
 Sister Wren
 Novice Ama
 
+# The pilgrim road
+The Old Pilgrim
+
 # Veil
 Archivist Solenne
 Proctor-General Ambry
@@ -94,6 +101,7 @@ Commodore Vash
 Sergeant Brannock
 Wick Aldous and the Tern's company
 Hannah Rook
+Imogen Corvane
 
 # Hask
 Elder Maro

@@ -20,6 +20,8 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(HERE, '..', 'maps'))
 from playkit import GameOver, Play, save_state  # noqa: E402
+from drive import Driver  # noqa: E402
+from nav import Nav  # noqa: E402
 from nav import ROOT  # noqa: E402
 
 BRINDLE_DOCK = (268, 924)
@@ -187,6 +189,75 @@ def to_den(p):
     warp_to(19, 29, 'gull_boss') or warp_to(20, 29, 'gull_boss')
 
 
+def play_meridian(p):
+    """Milestone 2: the gangway, the gun deck (Brask), the stern battery, the
+    quarterdeck (Corvane), the Gate's mouth camp (C7_END)."""
+    d, n, S = p.d, p.n, p.S
+    go, warp_to, low = p.go, p.warp_to, p.low
+
+    def flag(name):
+        f = S['F_' + name]
+        return bool(d.r8('flags', f // 8) & (1 << (f % 8)))
+
+    def need(name, what):
+        if not flag(name):
+            raise GameOver(f'{what} did not happen (at {n.map_name()} {d.pos()})')
+
+    def scene(limit=300):
+        for _ in range(limit):
+            if d.r8('spc_song') in p.FIGHT:
+                p.battle()
+                continue
+            if not n.busy():
+                return
+            d.tap('a', after=30)
+
+    def shrine_heal(x, y):
+        for _ in range(3):
+            if go(x, y + 1):
+                p.talk_through('up', presses=60)
+            if not low(99):
+                return
+
+    if n.map_name() == 'gate_sluice':
+        warp_to(17, 15, 'gate_meridian_1', then='up')
+    scene()
+    print(f'  gun deck: {d.pos()}')
+    # Brask on the quarterdeck ladder (20, 13): talk from below
+    for _ in range(3):
+        if go(20, 14):
+            p.talk_through('up', presses=80)
+        if flag('G7_DECK'):
+            break
+    need('G7_DECK', 'Brask standing his marines down')
+    shrine_heal(7, 16)
+    # the stern battery, across the ladder foot (30, 14-15)
+    go(28, 15)
+    d.step('right')
+    d.wait(40)
+    scene(400)
+    need('C7_GUNS', 'the stern battery')
+    print(f'  battery beaten: lv {[p.lv(m) for m in p.party()]}')
+    shrine_heal(7, 16)
+    warp_to(29, 15, 'gate_meridian_top', then='right')
+    scene()
+    # the duel: the lamp's foot
+    go(14, 15)
+    d.step('up')
+    d.wait(40)
+    scene(600)
+    need('C7_DUEL', 'the duel with Corvane')
+    for _ in range(60):
+        if n.map_name() == 'gate_mouth' and not n.busy():
+            break
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()
+        d.tap('a', after=30)
+    scene(400)
+    need('C7_END', 'the camp at the Gate\'s mouth')
+    print(f'  camp: {n.map_name()} {d.pos()} lv {[p.lv(m) for m in p.party()]}')
+
+
 def _door(src, dest):
     """The first warp cell on map `src` that leads to `dest` (from its .map file)."""
     import mapc
@@ -197,6 +268,42 @@ def _door(src, dest):
             return int(parts[0]), int(parts[1]), dest
     raise GameOver(f'no warp from {src} to {dest}')
 
+
+def standalone_m2():
+    """LS_CH7_M2=1: a New Game set up as the sluice halls leave the party (play_ch8's fixture at L40),
+    warped onto the gangway: tests milestone 2 without the whole chain."""
+    import play_ch8 as P8
+    P8.LEVEL = int(os.environ.get('CH7_LEVEL') or 40)
+    P8.GEAR[3] = ('Sea Carbine', 'Officer Coat', 'Gull Feather')
+    P8.GEAR[0] = ('Keeper Blade', 'Coral Mail', 'Anchor Pin')
+    d = Driver()
+    n = Nav(d)
+    p = Play(d, n)
+    d.wait(200)
+    d.tap('start', after=30)
+    d.tap('a', after=60)
+    n.finish(limit=200)
+    P8.setup_party(p)
+    for f in ('CH6_END', 'C7_HOME', 'C7_M1', 'G7_MARINE'):
+        P8.setflag(p, f)
+    p.f0 = p.frames()
+    P8.warp(p, 'gate_meridian_1', 16, 21, 'up')
+    return p
+
+
+if __name__ == '__main__' and os.environ.get('LS_CH7_M2'):
+    p = standalone_m2()
+    p.auto_heal_pct = 40
+    ok = True
+    try:
+        play_meridian(p)
+        save_state(p.d, 'build/ch7.state', 'build/ch7.rom')
+    except GameOver as e:
+        ok = False
+        print('stopped:', e)
+        p.snap('STOPPED')
+    p.report(ok, 'build/play_ch7.png')
+    sys.exit(0 if ok else 1)
 
 if __name__ == '__main__':
     rime = os.path.exists(os.path.join(HERE, 'play_ch6_rime.py'))
@@ -219,6 +326,8 @@ if __name__ == '__main__':
         to_den(p)
         play_gate(p)
         save_state(d, 'build/ch7_m1.state', 'build/ch7_m1.rom')
+        play_meridian(p)
+        save_state(d, 'build/ch7.state', 'build/ch7.rom')
     except GameOver as e:
         ok = False
         print('stopped:', e)

@@ -70,10 +70,12 @@ ENEMY_ARTS = [
 # action: 'attack' or an enemy art name. ai2 (optional) is used below 50% HP.
 # ---------------------------------------------------------------------------
 def E(name, level, art, mult=(1, 1, 1, 1, 1, 1), weak='', resist='', ai=None, drop=None,
-      ai2=None, boss=False, xp=1.0, gold=1.0, undead=False):
+      ai2=None, boss=False, xp=1.0, gold=1.0, undead=False, last=None):
+    """last: a boss's last line, shown in a story box after its death (the Warden's arms; up to two
+    lines of ~38 characters, '\n' between them)."""
     return dict(name=name, level=level, art=art, mult=mult, weak=weak, resist=resist,
                 ai=ai or [(1, 'attack')], ai2=ai2, drop=drop, boss=boss, xp=xp, gold=gold,
-                undead=undead)
+                undead=undead, last=last)
 
 
 ENEMIES = [
@@ -213,13 +215,23 @@ ENEMIES = [
     E('Drowned Marine', 39, 'soldier:drowned', (1.15, 0.95, 1.0, 1.0, 1.1, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
     E('Deep Eel',     40, 'eel:abyss',    (1.15, 1.0, 1.0, 0.8, 1.0, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
     E('Caustic Ray',  39, 'ray:caustic',  (1.0, 0.95, 0.9, 1.1, 1.2, 1.3), weak='frost dark', resist='water light', ai=[(3, 'attack'), (1, 'Glare')], drop=('Tide Draught', 20)),
-    E('Admiral Corvane', 33, 'admiral_boss:navy', (11.0, 1.3, 1.3, 1.3, 1.3, 1.2), boss=True, xp=6, gold=6,
-      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Corvane Arms', 256)),
+    # the Meridian's loyal crew (gun deck, encounter group 'meridian')
+    E('Deck Captain', 39, 'captain:marine', (1.3, 1.05, 1.1, 1.0, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Deep Tonic', 30), xp=0.9),
+    E('Meridian Bosun', 38, 'sailor:bosun', (1.15, 1.0, 1.0, 1.0, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare')], drop=('Oil Cask', 40), xp=0.9),
+    E('Meridian Marine', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Tide Draught', 20), xp=0.9),
+    # boss 1: the Meridian's starboard battery, run out at the gangway (three guns, a gun captain behind them)
+    E('Long Gun',     40, 'sledgegun:iron', (1.3, 1.05, 1.4, 1.0, 1.0, 0.6), weak='storm water', boss=True, xp=1.2, gold=1.5,
+      ai=[(2, 'attack'), (1, 'Cannon')], drop=('Keeper Ring', 256)),
+    E('Gun Captain',  40, 'captain:marine', (1.6, 1.1, 1.1, 1.0, 1.0, 1.0), weak='storm', boss=True, xp=1.5, gold=1.5,
+      ai=[(2, 'attack'), (1, 'Command'), (1, 'Rally Cry')], drop=('Deep Tonic', 256)),
+    # boss 2: the duel on the quarterdeck (the Corvane Arms come from the scene after it)
+    E('Admiral Corvane', 41, 'admiral_boss:navy', (2.6, 1.0, 1.15, 1.1, 1.15, 1.2), boss=True, xp=6, gold=6,
+      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Tidewarden', 256)),
 
     # ---- chapter 8: the Deep Clock (lv 41-45; docs/CH8_ENDING.md 8). The party arrives ~L41 ----
     E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40), xp=0.55),
     E('Clock Wisp',   41, 'wisp:clock',   (0.8, 0.9, 1.1, 1.0, 1.5, 1.5), weak='light', resist='dark', ai=[(2, 'attack'), (2, 'Tick')], drop=('Oil Cask', 70), xp=0.55),
-    E('Pendulum',     42, 'pendulum:brass', (1.1, 1.2, 1.3, 0.8, 1.0, 0.8), weak='storm', ai=[(2, 'attack'), (2, 'Pendulum')], drop=('Tide Draught', 40), xp=0.55),
+    E('Pendulum',     42, 'pendulum:brass', (1.1, 1.1, 1.3, 0.8, 1.0, 0.8), weak='storm', ai=[(3, 'attack'), (1, 'Pendulum')], drop=('Tide Draught', 40), xp=0.55),
     E('Hollow Keeper', 42, 'robed:hollow', (1.1, 1.1, 1.2, 0.9, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (2, 'Drain'), (1, 'Tick')], drop=('Starwater', 15), xp=0.55),
     E('Light Eater',  43, 'slime:void',   (1.1, 1.1, 1.1, 0.9, 1.4, 0.9), weak='light', resist='dark water', ai=[(3, 'attack'), (1, 'Starve Light')], drop=('Tide Draught', 50), xp=0.55),
     # the light wells: one hero alone (like the Rime's solo foes, made for one)
@@ -229,8 +241,21 @@ ENEMIES = [
     # the governor at the foot of the pendulum shaft (boss; storm fouls it)
     E('The Regulator', 43, 'engine_boss:governor', (4.2, 1.2, 1.3, 1.1, 1.2, 0.9), weak='storm', resist='dark', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (1, 'Pendulum'), (1, 'Crush')], ai2=[(2, 'Pendulum'), (1, 'Tick'), (1, 'Rewind'), (1, 'Crush')], drop=('Starwater', 256)),
-    E('The Warden',   45, 'warden_boss:clock', (2.6, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
-      ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(2, 'Starve Light'), (2, 'Tick'), (1, 'Abyss Gaze')]),   # Rewind (heal 200) undid ~1,400 HP in the emulator: back with phase 2
+    E('The Warden',   45, 'warden_boss:clock', (2.2, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
+      ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(3, 'Starve Light'), (3, 'Tick'), (2, 'Abyss Gaze'), (1, 'Rewind')]),
+    # The Warden's phases (CH8_ENDING.md 7.2): 1 the four arms (any two broken ends it), 2 the face (The Warden
+    # above, stopped at 25%), 3 the song (Orla: she doesn't act; Mira sings four verses). Each arm guards
+    # against one hero's best damage: brass vs Osk's blows, frost vs Pell's elements, iron vs Tamsin's shot,
+    # glass vs Mira's light.
+    E('Arm of Brass', 45, 'warden_arm:brass', (0.6, 0.6, 2.2, 0.6, 1.0, 0.8), weak='storm', resist='water', boss=True, xp=0, gold=0,
+      ai=[(3, 'attack'), (1, 'Crush')], last="Orla: The brass one. That one wound the\nsprings. I made it myself."),
+    E('Arm of Frost', 45, 'warden_arm:frost', (0.6, 0.6, 1.0, 0.9, 2.0, 0.9), weak='light', resist='fire frost storm', boss=True, xp=0, gold=0,
+      ai=[(2, 'attack'), (2, 'Icicle'), (1, 'Frost Breath')], last="Orla: The frost one. It kept the cold out\nof the gears for a thousand winters."),
+    E('Arm of Iron',  45, 'warden_arm:iron',  (0.6, 0.7, 2.0, 0.6, 1.2, 0.7), weak='water', resist='fire', boss=True, xp=0, gold=0,
+      ai=[(3, 'attack'), (1, 'Pendulum')], last="Orla: The iron one. Nobody was ever\nmeant to get past the iron one."),
+    E('Arm of Glass', 45, 'warden_arm:glass', (0.6, 0.6, 0.9, 1.0, 1.6, 1.0), weak='storm', resist='light dark', boss=True, xp=0, gold=0,
+      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Lens Flare')], last="Orla: Not the glass one. That one held\nthe light. That one was mine."),
+    E('Orla',         45, 'warden_boss:clock', (9.0, 0.1, 9.0, 0.1, 9.0, 0.1), boss=True, xp=0, gold=0, ai=[(1, 'attack')]),
 ]
 
 ENEMY_IDS = {e['name']: i for i, e in enumerate(ENEMIES)}
@@ -273,10 +298,16 @@ def stats(e):
 # x,y = top-left tile of the enemy picture. Flags: boss (no escape), noflee.
 # If x is None the compiler lays the enemies out automatically.
 # ---------------------------------------------------------------------------
-def F(name, enemies, boss=False, song=None, pos=None, m7=False):
+def F(name, enemies, boss=False, song=None, pos=None, m7=False, win=0, stop=False, sing=False, quiet=False):
     """pos: [(x, y)] top-left tiles to override datac.layout; m7: a Mode 7
-    battle (battle/bt_mode7.asm, formation flag 2)."""
-    return dict(name=name, enemies=enemies, boss=boss, song=song, pos=pos, m7=m7)
+    battle (battle/bt_mode7.asm, formation flag 2).
+    End rules (the Warden's phases, CH8_ENDING.md 7.2; formation byte 3):
+    win=n: won once n enemies are down (the rest withdraw); stop: won when the
+    first enemy drops to 25% HP (it doesn't die); sing: Mira's only command is
+    Sing, the others hold, the enemies don't act, won on the fourth verse;
+    quiet: no fanfare, no EXP or gold (the script carries on)."""
+    return dict(name=name, enemies=enemies, boss=boss, song=song, pos=pos, m7=m7, win=win, stop=stop,
+                sing=sing, quiet=quiet)
 
 
 FORMATIONS = [
@@ -408,7 +439,11 @@ FORMATIONS = [
     F('gate4', ['Abyss Angler', 'Trench Crab']),
     F('gate5', ['Caustic Ray', 'Caustic Ray']),
     F('gate6', ['Caustic Ray', 'Trench Crab']),
-    F('corvane', ['Admiral Corvane'], boss=True),
+    F('meridian1', ['Meridian Marine', 'Deck Captain', 'Meridian Marine']),
+    F('meridian2', ['Meridian Bosun', 'Meridian Marine']),
+    F('meridian3', ['Deck Captain', 'Meridian Bosun']),
+    F('meridian_guns', ['Long Gun', 'Gun Captain', 'Long Gun'], boss=True, song='meridian_guns'),
+    F('corvane', ['Admiral Corvane'], boss=True, song='corvane_duel'),
     F('clock1', ['Gear Sentinel', 'Clock Wisp']),
     F('clock2', ['Clock Wisp', 'Clock Wisp']),
     F('clock3', ['Pendulum', 'Pendulum']),
@@ -420,7 +455,9 @@ FORMATIONS = [
     F('clock_solo1', ['Stray Wisp']),                         # the light wells: one hero alone
     F('clock_solo2', ['Stray Cog']),
     F('clock_solo3', ['Lost Keeper']),
-    F('warden', ['The Warden'], boss=True, song='warden'),
+    F('warden_arms', ['Arm of Brass', 'Arm of Frost', 'Arm of Iron', 'Arm of Glass'], boss=True, song='warden', win=2, quiet=True),
+    F('warden', ['The Warden'], boss=True, song='warden', stop=True, quiet=True),
+    F('warden_song', ['Orla'], boss=True, song='keeper_v1', sing=True, quiet=True),
 ]
 
 # Encounter groups: name -> (backdrop, [formation names]); maps reference a group.
@@ -467,6 +504,7 @@ ENCOUNTER_GROUPS = {
     'gate':      ('seabed', ['gate1', 'gate5', 'gate2', 'gate6', 'gate3', 'gate4', 'gate5']),   # Ch7: the Seabed Gate
     'gate_cave': ('gate_cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
     'gate_quiet': ('seabed', []),
+    'meridian':  ('seabed', ['meridian1', 'meridian2', 'meridian3', 'meridian2']),   # the Meridian's gun deck (loyal crew)
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),
     'clock_solo': ('clock', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone
     'clock_quiet': ('clock', []),               # Hall, wells, crown, heart: scripted fights only

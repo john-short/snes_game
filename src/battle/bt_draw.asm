@@ -1626,6 +1626,11 @@ BtCmdPaint:
  lda #9
  sta vwf_pitch
  LPTR StrCommands, ptr0
+ lda bt_rule
+ and #RULE_SING          ; the Warden's song: Mira's only command
+ beq +
+ LPTR StrSingCmd, ptr0
++
  jsl VwfPrintStr
  lda bt_ccur
  bmi +
@@ -1648,6 +1653,7 @@ BtCmdPaint:
  rts
 
 StrCommands: .db "Fight", $0A, "Arts", $0A, "Item", $0A, "Guard", $0A, "Run", 0
+StrSingCmd:  .db "Sing", 0
 
 ; ---------------------------------------------------------------------------
 ; message line (top window rows 0-3)
@@ -1806,6 +1812,64 @@ MsgShow:
  lda #4
  sta vwf_y
  jsl VwfPrintStr
+ ply
+ plx
+ rts
+
+; A page of story in battle (the Warden's song): [ptr0] in a 6-row window
+; over the top of the screen, up to two lines ($0A between them), held until
+; A is pressed (at least 20 frames), then cleared.
+BtSay:
+ .ai16
+ phx
+ phy
+ lda ptr0
+ pha
+ lda ptr0+2
+ pha
+ stz t0
+ stz t1
+ lda #32
+ sta t2
+ lda #6
+ sta t3
+ jsl DrawWindow
+ lda #1
+ sta t0
+ sta t1
+ lda #30
+ sta t2
+ lda #4
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ lda #8
+ sta vwf_x0
+ sta vwf_x
+ lda #6
+ sta vwf_y
+ lda #13
+ sta vwf_pitch
+ pla
+ sta ptr0+2
+ pla
+ sta ptr0
+ jsl VwfPrintStr
+ lda #20
+ jsr BtWait
+-
+ jsr BtFrame
+ lda pad_pressed
+ bit #PAD_A
+ beq -
+ jsr BtSfxCursor
+ stz t0
+ stz t1
+ lda #32
+ sta t2
+ lda #6
+ sta t3
+ jsl Bg3ClearRect
  ply
  plx
  rts
