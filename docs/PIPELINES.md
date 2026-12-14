@@ -50,6 +50,11 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    floor and one palette (unify then builds palette 7 per tileset, which is why dressed rooms have a tileset each).
    `glow` inlays lighten the floor round a fire. Big wall features: `portrait_*` (32 px), `starchart_big/_wide`,
    `fireplace_big` (48 px). Keep script objects (signs, chests, NPC spots, triggers) on free or matching cells.
+   Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
+   texture of the map's shared `void` metatile; a cell becomes `m` only if it matches it, so roofs over a sea map
+   stay painted), `face_in` (faces only inside these shapes: a building on an islet; the coast gets none),
+   `coast` (rim = rock lip and spray instead of a granite kerb), `drop=(px, kind)` (the outer face falling away
+   below a floor edge: 'rock' cliff or a wall strip, darkening to the sea: a ledge over the sea).
    Chapter 6's towers and Hask reuse the kit through tools/art/ts_tower.py: `DRESS[...]` swaps the six palettes
    (one dressing per tower people), and it adds floors (`sand`, `basalt`), hazard decals (lava with wavy banks,
    steam, wind streaks: periodic so they cost few tiles), props (valve, lever, vane, dais, name steps, telescope)

@@ -239,6 +239,15 @@ that reviewers should look at. It is a work in progress, not a final report.
   `dune_tex` (1:2 wind ripples, crest and lee at the palette's ends, so they survive the night tint).
   Open: the causeway texture still repeats every 16 px on long straight runs.
 
+## Gale Rock art pass (Dec 14)
+- `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
+  round turrets, slate roofs; rock-lip coast with surf; the boat hauled up, the signal mast, stores under a
+  tarp, oil casks). `gale_gallery`: a ledge round the tower with merlons and a 40 px drop to the sea, the chest
+  in a lookout bay. `gale_1` (weather desk, stores, fitter's bench; the draught rows 15-17 kept clear),
+  `gale_2` (stove with its pipe, navy-blanket bunks, mess table, oilskins, a bucket under a leak), `gale_top`
+  (oil casks, log desk, wick spools; rows 19-22 kept clear for the roc and Corvane's walk). gale_top has its
+  own tileset now; gale_out is at 1002/1024 tiles.
+
 ## Fort interiors dressed (ch5-r2 item 4, Dec 14)
 - Every indoor fort room is furnished with painted pieces (`ts_fort` `dress`, `tools/art/fort_dress.py`), with
   contact shadows painted as one union, and none is mirrored any more. Keep hall: a long table off-centre west
