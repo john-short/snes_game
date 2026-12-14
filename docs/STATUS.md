@@ -630,6 +630,27 @@ What changed and why: docs/ECONOMY.md.
   Corvane's repeated line; the debug `w6_tower_flags` script removed. Mire items (P1 7, P3 15/16/21) are with the
   Mire Light's builder.
 
+## Chapter 7: the Seabed Gate, milestone 2 (first pass, built Dec 14)
+- Rooms (ts_tower_gate.py; tilesets `gate_ship`, `gate_mouth`): `gate_meridian_1` (the gun deck: an oak ellipse in
+  the held sea, rails, six cannons run out north, the gangway from the sluice halls' north door) and
+  `gate_meridian_top` (the quarterdeck, the great lamp `lamp_decal('mire')`), both on the `gate_ship` dress (planks
+  through `TF.FLOORS['peat']`, rail ring from `ship=True`, gangway gap from `gaps`); `gate_mouth` (two islands, the
+  camp fire, kitbags; the north arch warps to clock_escapement 3,12).
+- Script (ch7.evt `c7_deck_init`..`c7_sutler`): Lieutenant Brask stands his marines down (two answers, G7_DECK); the
+  stern battery (formation `meridian_guns`: two Long Guns + a Gun Captain, drops Keeper Ring) at the stern ladder;
+  Corvane's duel (L41, `corvane`, song corvane_duel, drops Tidewarden), then the Key Light: he gives Tamsin his
+  pistols (`give corvane_arms`) and asks her to hand Imogen the letter herself, opens the lamp into the Gate's mouth
+  (lightbeam, fadewhite) and stays with his ship. He learns that starving the thing made it hungrier; he does not
+  say why the Gate was sealed (Ch8 canon). The camp at the mouth (whole party, the longest camp), shrine, sutler
+  (`shop gate_camp`), C7_END.
+- Enemies: `meridian` group (Meridian Marine, Deck Captain, Meridian Bosun, L38-39) on the gun deck.
+- Test: play_ch7.py runs `play_meridian` after the sluice halls and saves build/ch7.state (for play_ch8);
+  `LS_CH7_M2=1 python3 tools/emu/play_ch7.py` runs milestone 2 alone from a New Game fixture at L40 (play_ch8's set-up).
+  Standalone: 5 fights, battery and Corvane won, party leaves at L41; ~12 min with reading.
+- Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now); a deck
+  backdrop (the Meridian fights use `seabed`); Corvane's half-HP lamp phase; the optional reliquary; the deck isn't
+  listing; play_ch8 should chain from ch7.state (it still starts standalone).
+
 ## Chapter 7: the Seabed Gate, milestone 1 (first pass, built Dec 14)
 - Opening: `c7_home` (assets/scripts/ch7.evt), called from s6_tolle_init after `b6_home` once CH6_END is set (the
   Ch6 builder adds the call): the tide surged and went out further; the Meridian has gone down into the Gate's basin.
@@ -642,7 +663,7 @@ What changed and why: docs/ECONOMY.md.
   the Mire Ray, tools/art/painted_ch7.py); groups `gate`, `gate_cave`, `gate_quiet`.
 - Test: tools/emu/play_ch7.py (chains from ch6_rime.state when play_ch6_rime.py exists; until then from
   ch6_lantern.state with CH6_END set by hand, sailing to Brindle). Ends at the gangway (C7_M1), saves ch7_m1.state.
-- Not done (milestone 2): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
+- Not done in milestone 1 (milestone 2 above did the decks, guns, duel and camp): the Meridian's decks, the guns boss (showcase #10), Corvane's duel and his sacrifice, the
   gate_mouth camp, the optional reliquary; lever sprites don't show their state; the seabed backdrop is still the
   old one-palette picture; the Caustic Ray is not translucent yet. The stair, causeway and sluice play `gate` (audio thread, Dec 14); `meridian`, `meridian_guns` and `corvane_duel` are ready for M2.
 - ROM space: the Rime and Gate tilesets didn't fit the tileset banks, so tiles are LZSS-compressed now (decoded at
