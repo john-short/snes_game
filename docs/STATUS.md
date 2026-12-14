@@ -309,6 +309,9 @@ that reviewers should look at. It is a work in progress, not a final report.
   Pell and Mira relight it (`VEIL_LIT`, `LANTERN_MAST`); outside, Captain Orme's frigate party (L33) lifts the siege.
 - Test: tools/emu/play_ch6_lantern.py (`play_lantern(p)`, `leave_veil(p)`; chains from ch6_end.state).
 - Not done: beam colour per tower, mirrors are tile swaps (no turning animation).
+- Balance (Dec 14, from the chain): glass packs ~94-100% win in balance.py at L37, Prime Lens 2.2x HP ~88% (the party
+  arrives at L38-39). Chain fixes elsewhere: flats7 is one Sand Ray (two wiped solo Mira in Ch2), road5 two enemies,
+  Thunderclap 80 -> 55 (two Volt Jellies wiped a full L29 party at Gale Rock). The relighting heals before the frigate.
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at

@@ -283,6 +283,7 @@ script l6_relight
   text "The Gristle can now sail in the polar dark."
   text "Tamsin: The boats are at the quay. Marines, and something on a sledge. A bombard."
   text "Osk: Then let's go and say hello."
+  heal
   fadeout
   warp veil 23 10 down
 done:

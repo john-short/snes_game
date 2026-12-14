@@ -250,9 +250,10 @@ class Play:
                         d.tap('down', after=12)
                     d.tap('a', after=24)
                     self.stats['tonics'] += 1
-                elif not boss and not tonic and (who != 0 or lp < 4) and all(
+                elif not boss and not tonic and (who != 0 or lp < 4) and any(
+                        d.r16('b_hp', 2 * k) for k in range(size)) and all(
                         d.r16('b_hp', 2 * k) * 100 < d.r16('b_mhp', 2 * k) * 35
-                        for k in range(size) if d.r16('b_hp', 2 * k)):
+                        for k in range(size) if d.r16('b_hp', 2 * k)):    # any(): all([]) is True
                     self.command(4)                                                  # Run: no heals left,
                     self.stats['runs'] = self.stats.get('runs', 0) + 1               # everyone under 35%
                 elif who == 0 and lp >= 12:
