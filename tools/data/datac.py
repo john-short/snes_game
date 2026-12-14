@@ -44,7 +44,7 @@ CONS_KIND = {'heal_hp': 0, 'heal_lp': 1, 'revive': 2, 'cure': 3, 'escape': 4, 'd
 ITEM_TARGET = {'ally': 2, 'party': 3, 'enemies': 1, 'none': 4}
 BACKDROPS = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'skerry', 'rime', 'gale', 'mire',
              'lantern', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals',
-             'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf']
+             'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf', 'clock_conduit', 'heart']
 CHARM_EFFECT = {'def': 1, 'agi': 2, 'mag': 3, 'str': 4, 'nopoison': 5, 'nosleep': 6, 'luck': 7, 'all': 8}
 
 # special party art effects (status byte for buffs/debuffs/status arts)

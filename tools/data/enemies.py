@@ -466,9 +466,11 @@ ENCOUNTER_GROUPS = {
     'gate':      ('seabed', ['gate1', 'gate5', 'gate2', 'gate6', 'gate3', 'gate4', 'gate5']),   # Ch7: the Seabed Gate
     'gate_cave': ('cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
     'gate_quiet': ('seabed', []),
-    'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),
-    'clock_solo': ('clock', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone
-    'clock_quiet': ('clock', []),               # Hall, wells, crown, heart: scripted fights only
+    'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),   # escapement, gears (brass)
+    'clock_shaft': ('clock_conduit', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),  # the pendulum shaft (the Regulator)
+    'clock_solo': ('clock_conduit', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone
+    'clock_quiet': ('clock_conduit', []),       # Hall, wells, crown: scripted fights only
+    'heart_quiet': ('heart', []),               # the heart: the Warden on the clock face
     'gallow_quiet': ('gallow', []),            # Port Gallow: scripted fights only
     'veil_quiet': ('veil', []),                # Veil streets and canals: scripted fights only
 }

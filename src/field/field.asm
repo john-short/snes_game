@@ -357,6 +357,7 @@ FieldFrame:
  jsl FaceDraw            ; dialogue portrait first in OAM (face.asm)
  jsl StageDraw           ; emote bubbles (stage.asm)
  jsl DrawActors
+ jsl ClockFrame          ; the Deep Clock's pendulums and tick (clockfx.asm)
  jsl StormTick           ; rain sprites and lightning (storm.asm)
  jsl RiseTick            ; a rising flood (water.asm, script op rise)
  jsl AnimTick
@@ -385,6 +386,7 @@ FieldMain:
  jsl FieldFrame
  jsl BeamCheck           ; the yard searchlight (beam.asm)
  jsl SightCheck          ; guards who watch (sight.asm)
+ jsl ClockCheck          ; a pendulum reaching the player (clockfx.asm)
  lda warp_pending
  beq @loop
  stz warp_pending

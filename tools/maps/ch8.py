@@ -125,12 +125,14 @@ def gears():
 
 
 def pendulum():
-    m = room_map('clock_pendulum', encounters='clock')
+    m = room_map('clock_pendulum', encounters='clock_shaft')
     m.warp(3, 6, 'clock_gears', 35, 19, 'left')
     m.warp(4, 6, 'clock_gears', 35, 19, 'left')
     m.warp(0, 36, 'clock_keepers', 2, 14, 'right')
     m.warp(0, 37, 'clock_keepers', 2, 15, 'right')
     # the bob sweeps each ledge (a sight cone: seen = a Pendulum fight, then it swings on)
+    # (move 'swing', field/clockfx.asm, is the real pendulum: the Ch8 build thread switches these
+    # to m.npc(13, y, 'bob', dir, 'swing', 'p8_bob') together with the bot's timing)
     m.npc(12, 11, 'bob', 'right', 'pace_h+watch', 'p8_bob')
     m.npc(12, 20, 'bob', 'left', 'pace_h+watch', 'p8_bob')
     m.npc(12, 29, 'bob', 'right', 'pace_h+watch', 'p8_bob')
@@ -203,7 +205,7 @@ def crown():
 
 
 def heart():
-    m = room_map('clock_heart', music=M_HALL, encounters='clock_quiet')
+    m = room_map('clock_heart', music=M_HALL, encounters='heart_quiet')
     for x in (15, 16, 17):
         m.warp(x, 33, 'clock_crown', 10, 9, 'down')
     for x in (15, 16, 17):

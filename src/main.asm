@@ -60,6 +60,11 @@ FX_BANK = $FE
 .include "battle/bt_fx.asm"
 .include "gfx/battle_fx.asm"
 
+.org $EF8000                ; the Deep Clock's field effects (Chapter 8)
+.include "field/clockfx.asm"
+.include "gfx/clockfx.asm"
+.include "gfx/m7_clock.asm"          ; the Mode 7 clock face (tools/art/m7_clock.py)
+
 .org $868000
 .include "field/world.asm"
 .include "field/storm.asm"

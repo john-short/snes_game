@@ -27,6 +27,8 @@ def main():
     run(PY, 'tools/art/portraits.py')
     run(PY, 'tools/art/enemy_gfx.py')
     run(PY, 'tools/art/m7_argus.py')
+    run(PY, 'tools/art/clockfx_art.py')
+    run(PY, 'tools/art/m7_clock.py')
     run(PY, 'tools/art/m7world.py')
     run(PY, 'tools/art/backdrops.py')
     run(PY, 'tools/art/title.py')
