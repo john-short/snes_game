@@ -130,9 +130,17 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - Map flag `night` (8): a half-add tint, colour = c/2 + fixed/2 on BG1 BG2 OBJ and the backdrop (cgadsub `$73`, fixed
   colour `NIGHT_R/G/B` via `coldata2/3_shadow`): values keep their order instead of crushing to black, and sprites in
   palettes 4-7 are tinted with the scene. Once `F_SIGNAL_DONE` is set the same maps use the paler `DAWN_R/G/B`.
+- Baked night (Ch5 r2): a tileset with `ts.night = True` (fort_out, fort_yard, fort_sea, seabed_shoals) has the night
+  baked into its palettes at build time (`tileset.night_colour`: half saturation, a gamma that keeps the darks dark,
+  a navy lift; palettes in `ts.night_keep` stay as painted, the fort's fire palette 5, so flames and the Argus lens
+  glow). `TsNightTable` (one byte per tileset, build_tilesets.py) marks them and `NightBaked` (light.asm) tests the
+  current tileset. A night map on such a tileset skips the half-add fog: `@bpool` draws the map's lamp pools
+  (tools/art/shafts.py `lamp()` entries, the sunlight-shaft machinery on HDMA ch3) with a warm add `NPOOL_R/G/B` +
+  `BRIGHT`, sprites included; after `F_SIGNAL_DONE` `@bdawn` lifts the whole screen a little (`BDAWN_R/G/B`).
 - The fort yard's searchlight (field/beam.asm, maps with flag `beam` (the fort yard) until `F_ARGUS_BEATEN`): HDMA ch1 draws a wedge in
-  window 1 from the Argus (world 392,40) that sweeps +-45 degrees; WOBJSEL `$20` and CGWSEL `$20` turn the night tint
-  off inside it. `BeamBuild` (in WaitFrame, `beam_on`) walks the two edges down the screen with `BeamCot` and notes
+  window 1 from the Argus (world 392,80: the lens of `ts_fort.argus_tower`, drawn on the north wall over the keep
+  gate) that sweeps +-45 degrees; WOBJSEL `$20` and CGWSEL `$20` turn the night tint off inside it (on a baked-night
+  tileset instead CGWSEL `$10` + an add of 7,7,6 light the wedge, and HDMA ch3 goes off: ch1 owns WH0/WH1). `BeamBuild` (in WaitFrame, `beam_on`) walks the two edges down the screen with `BeamCot` and notes
   whether the player's line puts them inside (`beam_hit`); `BeamCheck` (main loop) runs `f5_beam` unless the cell
   north of the player is solid (a shadow). The sweep holds still while a script runs (`field_mode`), so the beam stays
   on the player through "the beam stops dead on them", and restarts from its left end afterwards. After the Argus

@@ -88,6 +88,10 @@ def main():
         v = list(getattr(ts, 'void', []))
         assert len(v) <= 4, f'{name}: at most 4 void colours'
         lines.append(' .db ' + ', '.join(str(c) for c in v + [0] * (4 - len(v))))
+    # 1 = the night is baked into this tileset's palettes (tileset.night_colour):
+    # a night map on it uses colour math only for lamp pools (field/light.asm)
+    lines.append('TsNightTable:')
+    lines.append(' .db ' + ', '.join('1' if getattr(ts, 'night', False) else '0' for _, ts in built))
     if len(built) > len(TS_BANKS):
         raise SystemExit(f'{len(built)} tilesets but only {len(TS_BANKS)} tileset banks')
     for (name, ts), bank in zip(built, TS_BANKS):

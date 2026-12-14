@@ -264,6 +264,19 @@ that reviewers should look at. It is a work in progress, not a final report.
   won with all four up. play_ch4 turns back to the shelter at 75% HP (was 65%): the road packs wiped the pair once
   the RNG shifted.
 
+## Chapter 5 review r2 fixes (milestones/ch5-r2 in project files, Dec 14; in progress)
+
+- Level-up: the stat gains are a second banner message after "X reached level N!" (they were fixed text on row 2,
+  under the VWF line, so they overlapped in every battle).
+- Night: the fort's outdoor tilesets (and the Shoals' new seabed_shoals) bake the night into their palettes
+  (`ts.night`, ARCHITECTURE "Baked night"); the old half-add fog is gone there. Braziers and the Shoals shrine and
+  Kestrel lamps throw warm pools (shafts.py `lamp()`); braziers burn with a taller flame. After the signal the
+  baked maps get a small dawn lift.
+- The Argus is drawn: a granite tower with a gallery, lantern house and the great lens, on the yard's north wall over
+  the keep gate (`ts_fort.argus_tower`); the searchlight now sweeps from its lens (world 392,80).
+- Split: the Shoals map redraw is done by the Flats/cave art thread, the fort interiors' furnishing by the archive
+  art thread.
+
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
   crossbelts, cocked hat, musket and bayonet at the charge), Marine Captain
