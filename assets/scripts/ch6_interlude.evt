@@ -204,11 +204,11 @@ script a6_safe
   text "Sister Wren: Everyone. Everyone's here. Mother, everyone's here."
   text "Mother Sallow: I can count, Wren."
   text "Sister Wren: You'd have sat by that fire and let it take you."
-  text "Mother Sallow: I'd have sat by that fire and listened to the sea come home. I've waited twenty years to hear it. The Abbess drowned for it."
+  text "Mother Sallow: I'd have sat by that fire and listened to the sea come home. I've lain awake every night since the storm waiting to hear it. The Abbess drowned for it."
   text "Sister Wren: The Abbess drowned to keep something shut! You said so yourself! You stood in the court and said it to Mira's face!"
   text "Mother Sallow: And now they are opening the towers. Every light they kindle wakes it a little more. You know what sleeps in the Sump. Your grandmother knew."
   text "Sister Wren: I know what sleeps in the Sump. I know it's hungry. I know the lamp at the Mire kept it fed on light instead of on us, and we let the lamp go out because you said the sea was resting."
-  text "Mother Sallow: ...Because I was tired. Because the sea went and nobody drowned. Do you know what that's like, girl, for a Tidewife? A year with nobody drowned?"
+  text "Mother Sallow: ...Because I was tired. Because the sea went and nobody drowned. Do you know what that's like, girl, for a Tidewife? A whole month with nobody drowned?"
   text "Nobody answers that. The water laps at the second step."
   text "Mother Sallow: I'm going to the Mire Light. Tonight, on the reed boats, before this rises any further. I'll put the cap back on that lamp myself."
   text "Sister Wren: Mother, no..."
@@ -223,7 +223,7 @@ script a6_safe
   clrflag IA_LEAD
   follow
   fadeout
-  text "Night falls on the Lantern Sea with water in it again, for the first time in a year. In the Sump the new tide lies flat and black, and out in the middle of it, very small, a reed lamp moves away towards the Mire."
+  text "Night falls on the Lantern Sea with water in it again, for the first time since the night the sea went. In the Sump the new tide lies flat and black, and out in the middle of it, very small, a reed lamp moves away towards the Mire."
   call w6_sail_abbey
 out:
   end

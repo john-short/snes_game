@@ -3,7 +3,9 @@
 # The Veil itself is tools/maps/ch4.py veil(): v_init calls l6_veil_init, v_gate
 # leads up the dome stair while L6_ARRIVED.
 #
-# Day ledger: tier 2, after Interlude A (about three weeks after Fort Corvane).
+# Day ledger: tier 2, day 32 or later, after Interlude A (nearly four weeks
+# after Fort Corvane, a month after Hob was taken on the Academy steps).
+# Fenwick was filed on Night 0 and let out on day 5: he never saw the arrest.
 # The Meridian's escort, the frigate Sable, lies off Veil's south quay and has
 # shelled the island since the Skerry Light burned: Corvane's standing order is
 # that no great lamp is lit again. Ambry read his own dispatch (the one Pell
@@ -70,7 +72,7 @@ script l6_gate
   text "Pell: He thinks if the dome stays dark, they'll stop."
   text "Solenne: Their captain said as much, by boat, under a white flag. 'Keep Veil dark and Veil stands.'"
   text "Solenne: The Lantern was built to wind the Clock, like the other four. The Index Engine was its catalogue: its cables run all the way up into the dome. The dome's mirrors are still set the way the Engine left them. Wrong."
-  text "Solenne: Go up. I'll see to the cellars and follow you when I can. One of my Proctors knows the mirrors. He spent a night inside the Engine."
+  text "Solenne: Go up. I'll see to the cellars and follow you when I can. One of my Proctors knows the mirrors. He spent five nights inside the Engine."
   hide 12
 in:
   text "The Academy doors. Beyond them the dome stair climbs into the dark."
@@ -125,7 +127,7 @@ script l6_proctor
   text "Proctor Fenwick: Each mirror turns two ways. Turn it and the light goes where its face points. A beam that hits a crystal makes it burn. Every crystal on a floor burning lifts the gate north."
   text "Proctor Fenwick: Turn the one by the dish first. Then follow the light with your eyes, not your feet."
   text "Mira: You're helping us. Ambry barred the stair."
-  text "Proctor Fenwick: Ambry stood on the Academy steps and watched the Admiralty take a keeper away. So did I. I held the door. ...I'd like to hold a different door, this time."
+  text "Proctor Fenwick: Ambry stood on the Academy steps and watched the Admiralty take a keeper away. I was in a drawer under Q, or I'd have held the door for them. ...I'd like to hold a different door, this time."
   setflag L6_PROCTOR_UP
   hide 1
 done:
@@ -200,7 +202,7 @@ script l6_ambry
   text "Ambry: So. An offer. Your place back. Not a second-year: a fellowship. A room in the Archive with a window. Your name on the door. The wanted notices burned in the square, with the Proctors standing to attention."
   text "Ambry: All you have to do is stay. Sit down here, on the stair, with me. Let the keeper's daughter go home. Let the dome stay dark."
   text "Pell doesn't answer for a while. The cannon fires again, far away, and a little dust comes down off the vault."
-  text "Pell: Three weeks ago you stood on the Academy steps and watched them put Hob Tolle in irons. I was behind you. I watched too. I held a book over my face."
+  text "Pell: A month ago you stood on the Academy steps and watched them put Hob Tolle in irons. I was behind you. I watched too. I held a book over my face."
   text "Pell: I've watched my whole life, sir. Watched Proctors, watched the Engine, watched you. I've been the best watcher the Academy ever had. I'm done."
   text "Pell: I don't want a room with a window. I want to go up there and see what the light does."
   text "Ambry: ...And if she levels the town?"
