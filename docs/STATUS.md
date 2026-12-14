@@ -565,6 +565,19 @@ What changed and why: docs/ECONOMY.md.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
 
+## Field cast r1 (milestones/field-cast-r1, Dec 14)
+- Every field person redrawn by `tools/art/fieldcast.py` to the style guide: about 2.4 heads (10-row head, legs
+  16-22), full ink outline, one light from the upper left via a lighting pass (shade on right rims and lower-right
+  undersides, hair light on the upper-left crown), hue-shifted palette steps (`fieldcast.palette`).
+- Heroes 0-3 use the battle party's ramps; named NPCs their portrait colours (Teo's red knit cap, Vash's skin and
+  grey beard, Sallow's blue-grey hood, Ama dark-skinned in a white veil (palette 32), Ilse's wimple, Corvane grey
+  under the bicorne, Ambry crimson = canon). Captain Durrow (33) and Wick Aldous (34) have their own sheets (were
+  `officer`). Ch8's orla/robed/hollow/liss keep palettes 28-31 in the new kit.
+- Pose frames (emotes.py) read `fieldcast.HEAD_ROWS`/`WAIST_ROW`; checked on all 12 pose sheets and in k_abbess.
+- Chain Ch1-7 passes on the field cast commit. Open: the right-facing frames are the left ones mirrored, so their
+  light comes from the upper right; child and stooped bodies are still small templates; no per-NPC faces beyond
+  hair, hats and beards.
+
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
   Volt Jelly, Gale Harpy, Prism Wisp/Reflection, Glass Golem, Mirror Knight, Bog Toad, Mire Leech, Peat Shambler)
@@ -584,7 +597,7 @@ What changed and why: docs/ECONOMY.md.
 - Ch7-8 pictures (Dec 14): the seabed four, Admiral Corvane (human cap), the five clock enemies, three light-well
   strays, the Regulator, the Warden (Orla in the keeper's chair) and her four arms painted (painted_ch7b.py,
   painted_ch8.py); P3-11: the rays redrawn as kites seen from above (sand/mire/night follow), knights' barnacles
-  as crusts. Open: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the Folio Golem's stripes.
+  as crusts. Open: emote frames (P2-6) and portraits (P2-7) are the portraits thread's. The Folio Golem's stripes are fixed (field cast r1): standing spines with tooled bands and uneven tops in three shelves, flat stacks with ruled page blocks for legs.
   Enemy gfx banks ~90% full before Ch8's new keys (governor, strays, arms add ~9.5 KB).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
@@ -931,6 +944,15 @@ Fix order steps 1-6 done (re-review requested):
   attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
   V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
   most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Fight-song brightness and SFX levels (Dec 14, renders milestones/sfx-r1): regulator (pizz up an octave,
+  woodblock o5, marimba tick, lighter bass and timpani) centroid 534 -> 674 Hz, meridian_guns (horn pad up an
+  octave, hats up, kick, bass and timpani down) 503 -> 644 Hz; both in the boss band. SFX levelled on the A-weighted
+  level `song_report.py --sfx` prints: hit (the snare at o4, an octave low: -35 dB) is a noise burst over a kick
+  (-23); door, warp, thud get a noise brush (-22); error up an octave (-24); debuff on the trumpet (-25); chain a
+  noise rattle (-23); claw, crit, dissolve, flee and storm down 2-3 dB (-19 to -20). All 40 sit at -17 to -29 dB
+  A-weighted, UI -21 to -24, strikes -19 to -23, long chimes (heal, revive, coin) -27 to -29; none shrill or
+  inaudible. Ambience: every `music none` in the scripts is a short stinger silence before a cue (fort gate,
+  oubliette, Deep Clock doors), so no new beds; surf, wind and fire beds stay where they were (ambience.py).
 - Ch7/8 music review r1 fixes (milestones/ch7-ch8-music-review, 7.5/10). P1, the violin shrill over G5 (39-46 %
   of the note above 4 kHz): a dark top zone `fiddle_hi` (same recording, harmonics 1-4 kept, 9 kHz storage, 1.1 KB),
   also used by strings and cello up there; now 10-16 %. Room: the driver tables moved down (arrays part 2 `$1100`,

@@ -16,6 +16,7 @@ Quick facts:
 - Current state and known weaknesses: [docs/STATUS.md](docs/STATUS.md). Story and design: [docs/DESIGN.md](docs/DESIGN.md).
 - Dialogue strings are pair-compressed by scriptc and expanded by `TextGetc` (docs/FORMATS.md "Event script bytecode"); never read `Str_n` bytes raw.
 - Branch `dev` is the working branch; PRs go from `dev` to `main` at milestones.
+- Before every push to dev run `tools/check.sh` (build + pytest); see docs/README.md "Before you push".
 
 Rules:
 - **Docs are part of every change.** When you add or change a system, format,
