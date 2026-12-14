@@ -632,3 +632,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A bot "stuck" at a gated passage usually means the gate's talk never ran, not a map change: on gull_2 the bot reached
   the sluice (40,4) facing right, the turn-up tap was dropped, and the cut stayed flooded ("warp -> gull_2 (30,20)
   (expected gull_3)" loops). play_ch1 now checks F_DRAINED and retries the talk; check the gate flag in any new bot step.
+- A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
+  header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).

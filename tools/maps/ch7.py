@@ -164,9 +164,9 @@ def meridian():
     m = room_map('gate_meridian_top', 8, encounters='gate_quiet', music='SONG_MERIDIAN', title='The Meridian')
     for y in (14, 15):
         m.warp(3, y, 'gate_meridian_1', 28, 15, 'left')
-    for x in (14, 15, 16):
-        m.trigger(x, 14, 'c7_duel')                 # the lamp's foot
-    m.npc(15, 16, 'corvane', 'down', 'still', 'c7_corvane', 'unless C7_DUEL')
+    for y in range(10, 20):
+        m.trigger(11, y, 'c7_duel')                 # halfway aft: he hears them on the deck
+    m.npc(15, 14, 'corvane', 'up', 'still', 'c7_corvane', 'unless C7_DUEL')   # at the lamp's cage, looking north
     m.init = 'c7_qd_init'
     m.write()
 
