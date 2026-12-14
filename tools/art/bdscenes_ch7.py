@@ -16,7 +16,7 @@ from bdkit import *  # noqa: F401,F403
 from bdscenes import SCENES, light_cone  # noqa: F401
 from bdscenes_ch6 import tower_room, skyarr
 
-STONE = ['#2e3a44', '#46545e', '#64727a', '#8694a0', '#aab8c0', '#ccd6d8']   # the field's gate palette 2
+STONE = ['#1a2830', '#283a44', '#3a5058', '#52686e', '#6e8488', '#90a4a4']   # the field's gate palette 2
 VERD = ['#1e3a34', '#3a6a5e', '#4e8a76', '#76ae96']
 
 
@@ -58,7 +58,7 @@ def seabed():
     s.put(bars, VERD[1], hint=0)
     s.put(bars & ~np.roll(bars, 1, 1), VERD[3], hint=0)
     # ---- the wall: wet toward the foot, a tide line, verdigris streaks from the bars, caustics
-    s.shade(wall & ~win, ('#3a8a88', 0.12 + 0.18 * smooth((Y - 50) / 50)))
+    s.shade(wall & ~win, ('#2a8a88', 0.22 + 0.2 * smooth((Y - 50) / 50)))
     tide = wall & ~win & (np.abs(Y - (FL - 14) + 0.0011 * wrapdx(X, 128) ** 2 * 0) < 1)
     s.put(tide & (hash01(X.astype(int), 704) > 0.2), '#ccd6d8', hint=1)
     s.shade(wall & ~win & (Y > FL - 14), 0.72)
@@ -83,7 +83,7 @@ def seabed():
     ring = np.floor(e * 4)
     ang = np.arctan2((Y - cyp) * rxp / ryp, X - cxp)
     sid = (ring * 37 + np.floor(ang / (np.pi / (6 + ring * 3)))).astype(int)
-    tone = 0.4 + p * 0.3 + hash01(sid, 708) * 0.2 + (vnoise((32, 8), 709, 2) - 0.5) * 0.15
+    tone = 0.3 + p * 0.3 + hash01(sid, 708) * 0.2 + (vnoise((32, 8), 709, 2) - 0.5) * 0.15
     s.put(plat, ramp(np.clip(tone, 0, 1), STONE), dith=0.4, hint=2)
     s.put(plat & (np.abs(e * 4 - np.round(e * 4)) < 0.06 + 0.04 * (1 - p)), '#182028', hint=2)
     for rr in (0.5, 0.98):
