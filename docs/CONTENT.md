@@ -23,8 +23,8 @@ Written for Chapter 5 (in the table below): shoals, fort, corvane, tamsin, keepe
 argus. Written for Chapter 6: yacht, varrin, the shared tower tune in five
 arrangements (tower_skerry, tower_gale, tower_mire, tower_lantern, tower_rime),
 relit, tidal, frigate, tower_boss, hoarfrost, siege (the Veil under fire), flood (Interlude A's
-precinct). Planned (still to write): seabed, clock, warden
-(final boss), ending, credits.
+precinct). Ch7: gate, meridian, meridian_guns, corvane_duel. Ch8: clock, regulator, warden
+(final boss, phases 1-2), keeper_v1..v4 (phase 3, one per verse), ending, credits.
 
 **The tower tune** (Chapter 6) is one original melody whose first bar is the Keeper's
 Song's head (`c f a`), so every tower carries the song. Each arrangement holds three

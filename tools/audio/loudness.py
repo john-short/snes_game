@@ -46,6 +46,9 @@ GROUP = {
     'tower_boss': 'boss', 'argus': 'boss', 'hoarfrost': 'boss',
     'flood': 'scene', 'keeper': 'scene', 'corvane': 'scene', 'siege': 'scene', 'tamsin': 'scene',
     'tidal': 'scene', 'osk': 'scene', 'relit': 'scene',
+    'meridian_guns': 'boss', 'corvane_duel': 'boss', 'regulator': 'boss', 'warden': 'boss',
+    'keeper_v1': 'quiet', 'keeper_v2': 'scene', 'keeper_v3': 'scene', 'keeper_v4': 'boss',
+    'ending': 'scene', 'credits': 'scene',
 }
 SKIP = {'sfxdemo', 'none', 'test', 'victory', 'gameover', 'tuning', 'vibrato', 'audition', 'sustain'}   # jingles and tool songs
 

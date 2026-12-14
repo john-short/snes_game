@@ -7,6 +7,7 @@
 ; at pitch over the brass. A 16 (Em | C | Am D | B ; C Am | G | Am Em | D ;
 ; G | C Am | G D | D ; Em Am | C D | Em B | Em), B 8. Intro 2 bars. ~42 s.
 #tempo 150
+#gain 1.6            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 3 40 30 26 1
 #slot battle
 #sfxvoices 8 6

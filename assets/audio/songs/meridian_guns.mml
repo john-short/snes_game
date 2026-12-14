@@ -6,6 +6,7 @@
 ; A' doubles the riff with the horn an octave down. A 8 (Bm Bm G A | Bm Bm F#
 ; F#), B 8 (G A Bm F# | G A F# F#), A' 8. Intro 2 bars of guns. ~36 s.
 #tempo 168
+#gain 1.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 2 30 24 20 1
 #slot battle
 #sfxvoices 8 7
@@ -52,12 +53,12 @@ o3 g4. g8 r2 a4. a8 r2 b4. b8 r2 f+4. f+8 r2 g4. g8 r2 a4. a8 r2 f+4. f+8 r2 f+4
 o3 b4. b8 r2 b4. b8 r2 g4. g8 r2 a4. a8 r2 b4. b8 r2 b4. b8 r2 f+4. f+8 r2 f+4. f+8 f+16 f+16 f+16 f+16 f+8 f+8
 #ch 6
 ; the kick doubles the guns; toms roll at each section's end
-@kick v110 p10 o5 l8
+@kick v104 p10 o5 l8
 {GUN} {GUN}
 L
-[{GUN}]7 @tom v96 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 @kick v110
-[{GUN}]7 @tom v96 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 @kick v110
-[{GUN}]7 @tom v96 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 @kick v110
+[{GUN}]7 @tom v96 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 @kick v104
+[{GUN}]7 @tom v96 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 @kick v104
+[{GUN}]7 @tom v96 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 @kick v104
 #ch 7
 @snare v72 p12 o5 l8
 r1 r2 c16 c16 c16 c16 c8 c8
