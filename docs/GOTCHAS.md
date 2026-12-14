@@ -386,4 +386,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
-
+- Field sprite hand touches (`CUSTOM_FRAMES`) patch fixed pixel rows, so anything that moves rows (the walk bob)
+  must run after them: `sprites.sheet_frames` does. A hooded face's eyes sit next to the hood outline at x 5/10 and
+  vanish into it: `make_body_frame` moves them to x 6/9 for `hair='hood'`.
+- Battle party slots must not overlap even mid-attack: the step-forward moves a member left by 14 px. Changing
+  `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
+- The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
+  40-90 tiles, so a three-picture formation fits, but keep new ones near that size.

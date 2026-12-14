@@ -377,6 +377,22 @@ that reviewers should look at. It is a work in progress, not a final report.
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
 
+## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
+- P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
+  Volt Jelly, Gale Harpy, Prism Wisp/Reflection, Glass Golem, Mirror Knight, Bog Toad, Mire Leech, Peat Shambler)
+  are painted in `tools/art/painted_ch6b.py`, and so is the Rime frost trio (Ice Wisp and Rime Walker are rimed
+  recolours of the Prism Wisp and Mirror Knight, the Rime Seal is new). Still sculpt and not reachable: seabed and
+  clock groups, Admiral Corvane, the Warden (Ch7-8 builders).
+- P1-2: battle party in a 2-column checker (`PartyPosX` 192/230, feet 104-158 every 18 px); step-forward 14 px.
+- P1-3: skirts and coats walk on 3 frames (`chars._hem_step`), all grown-ups bob 1 px (`chars.bob`).
+- P1-4: Teo has a diver's mask and his own build (not Pell's sheet), Wren a white veil (not Sallow's hood), Ada and
+  Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
+- P2-5 (part): a 2 px mouth on every down frame; hooded eyes moved in from the hood. P2-8 (part): Proctor-General
+  redrawn at 66x88 (was the Proctor recoloured), Captain Orme has his own picture (`captain:orme`).
+- Open from the review: emote frames (P2-6), menu/dialogue portraits (P2-7), separate battle idle stances and
+  2 px weapons (P2-9), a real stoop, Vash's beard, Ambry's cap, the hound's down view (P2-5), Index Engine 3/4
+  view and Bilge Queen (P2-8), enemy motion (P3-10), the rays and knights' barnacles (P3-11).
+
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
 - P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the
   Gale order matches); the Hask confession now matches Ch2 and canon C3/M5 (coin for rowing the snuffer crates, the

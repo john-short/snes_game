@@ -100,13 +100,13 @@ def hask():
     for x in (19, 20):
         m.sign(x, 20, 'h6_roundhouse')
     m.npc(10, 14, 'varrin', 'down', 'wander', 'h6_fisher')
-    m.npc(27, 13, 'varrin', 'left', 'still', 'h6_netmender')
+    m.npc(27, 13, 'varrin_silver', 'left', 'still', 'h6_netmender')
     m.npc(35, 16, 'child', 'down', 'pace_h', 'h6_child')
-    m.npc(24, 27, 'varrin', 'up', 'still', 'h6_diver')
-    m.npc(12, 25, 'varrin_elder', 'right', 'still', 'h6_oldwife')
+    m.npc(24, 27, 'varrin_dark', 'up', 'still', 'h6_diver')
+    m.npc(12, 25, 'varrin_elder2', 'right', 'still', 'h6_oldwife')
     # the elders in front of the round house (the scene in h6_init talks to them)
     m.npc(18, 23, 'varrin_elder', 'down', 'still', 'h6_elder_a', 'unless ELDERS_AWAY')   # Maro
-    m.npc(21, 23, 'varrin_elder', 'down', 'still', 'h6_elder_b')   # Ash: minds the town
+    m.npc(21, 23, 'varrin_elder2', 'down', 'still', 'h6_elder_b')   # Ash: minds the town
     m.npc(20, 24, 'varrin_elder', 'down', 'still', 'h6_elder_c', 'unless ELDERS_AWAY')   # Senn
     m.init = 'h6_init'
     m.write()
