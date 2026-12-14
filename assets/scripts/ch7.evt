@@ -39,7 +39,7 @@ script c7_home
   text "Mira[sad]: You're not coming."
   text "Hob: I'm keeping a lamp. Somebody has to, and I can do it sitting down. Go on. Rhee will feed me broth until you're back."
   text "Rhee: I will, and he'll complain about it."
-  text "Tamsin[sad]: If Corvane went down there with the Meridian, he went down to open it. Whatever's under it, he means to feed it or free it. He never told us which."
+  text "Tamsin[sad]: If Corvane went down there with the Meridian, he's gone down to hold the lid on it. Whatever's under it, he means to starve it to death or die watching."
   text "Osk[angry]: Then we ask him."
   heal
 done:
@@ -261,7 +261,7 @@ script c7_deck_init
   text "The Meridian's gun deck, open to the dark. She lies with a list to larboard, and everything loose has slid into the scuppers: shot, buckets, a fiddle with no strings."
   text "Her guns are run in and lashed. Lanterns hang from the rigging, too many of them, as if somebody meant to keep every corner lit at once."
   text "Osk[sad]: Smells like a ship that's been ready to fight for a month. Sweat and slow-match."
-  text "Tamsin[sad]: That's Brask on the quarterdeck ladder. Second lieutenant. He taught me knots."
+  text "Tamsin[sad]: That's Brask on the quarterdeck ladder. Second lieutenant. He signed my first watch bill."
   text "Pell: Does he still like you?"
   text "Tamsin[sad]: We'll find out."
 done:
@@ -301,7 +301,7 @@ down:
 script c7_guns
   if C7_GUNS -> done
   text "At the stern the deck rises toward the quarterdeck ladder, and across the foot of it the gun crews have hauled three long guns round to face inboard. Their own deck, their own guns."
-  text "Gun Captain: That's far enough, Lieutenant! The Admiral's not to be disturbed!"
+  text "Gun Captain: That's far enough, Lieutenant! The Admiral said let you pass. He never said let you take him!"
   text "Tamsin[angry]: Then he shouldn't have parked his flagship on a door!"
   text "Osk[angry]: Down, everyone, they're going to fire!"
   sfx cannon
@@ -337,18 +337,19 @@ script c7_duel
   move 12 left2 face_down
   face player down
   face 1 up
-  text "Admiral Corvane: Lieutenant Hale. Miss Tolle. Mr Quine. And the Varrin. I'd hoped for fewer of you, and I'm glad there aren't."
+  text "Admiral Corvane: Lieutenant Hale. Miss Tolle. Master Quine. Master Varr. I'd hoped for fewer of you, and I'm glad there aren't."
   text "Tamsin: Sir. Let us past."
-  text "Admiral Corvane: Past to what? Do you know what's down there, Hale? I do. I've counted it for twenty years. Every star it eats, I wrote down. I starved it. I put out every lamp on this coast so it would have nothing to eat."
+  text "Admiral Corvane: Past to what? Do you know what's down there, Hale? I do. I've counted it for nineteen years. Every star it eats, I wrote down. I starved it. I put out every lamp on this coast so it would have nothing to eat."
   text "Mira[angry]: And it ate the stars instead."
   text "Admiral Corvane: ...Yes. It did that."
   text "Admiral Corvane: You lit the five. You've fed it the best light this coast has had in a hundred years, and now it's awake and the sea's going out of the world. And you want to go down and shake its hand."
   text "Mira: I want to go down and keep its lamp. The way my mother kept hers."
   emote 1 dots 60
-  text "Admiral Corvane: Your mother. ...Your mother was the best keeper I ever saw, and the lamp ate her anyway. I wrote the report. I wrote 'lost on the ice' so you'd have a stone to visit."
-  text "Admiral Corvane: I won't write another one. Hale. Draw, or go home."
+  text "Admiral Corvane: Your mother. ...Your mother was the finest keeper I ever saw. I'd hoped you'd be less like her."
+  text "Admiral Corvane: At Gale Rock I asked you to count, Hale. You counted, and you lit the Rime anyway. So I'm done asking. Draw, or go home."
   text "Tamsin[sad]: I'm sorry, sir."
   text "Admiral Corvane: Don't be sorry. Be quick."
+  text "Admiral Corvane: All of you, then. I'd expect nothing less of a keeper's crew."
   music none
   battle corvane
   setflag C7_DUEL
@@ -356,20 +357,20 @@ script c7_duel
   pose 1 kneel
   text "Corvane goes down on one knee by the lamp's cage. His sword lies on the deck where it fell, and he doesn't reach for it."
   text "Admiral Corvane: ...Well taught, Hale. I taught you some of that."
-  text "Behind him, as the lamp's cage swings, its light falls for a moment through the Gate's mouth and down. Something down there turns toward it. Not hungry. Not angry. Turning the way a sleeper turns toward a window."
+  text "Behind him, as he lets go of the cage, the lamp's light falls for a moment through the Gate's mouth and down. Something down there turns toward it. Not hungry. Not angry. Turning the way a sleeper turns toward a window."
   sfx bell
   ring 14 12 6
   text "Admiral Corvane: Did you see that? It leaned. It leaned toward the light like a child."
-  text "Pell[sad]: It was never starving because it was greedy, sir. It's starving because it's unwound. You can't starve a clock into stopping. You only make it run down wrong."
-  text "Admiral Corvane: ...Twenty years. Every star in the book, Quine. I put my name to every one of them."
+  text "Pell[sad]: The Codex never said starving, sir. It said 'a Warden unwound'. I never knew what that meant. I'm not sure you did either."
+  text "Admiral Corvane: ...Nineteen years. Every star in the book, Quine. I put my name to every one of them."
   pose 1 none
   face 1 up
   text "Corvane gets up. Slowly. He puts his hand on the lamp's cage the way a man puts his hand on a horse he is about to sell."
-  text "Admiral Corvane: The Meridian's lamp was cast for this mouth. The old charts call it the Key Light. They sent a flagship to lie across the Gate because a flagship carries one. I was meant to open it. I used it as a doorstop."
+  text "Admiral Corvane: The old charts call the Meridian's lamp the Key Light, cast in a Clockwright foundry for this mouth. I read that as a midshipman and thought it meant a lock. So I brought her here and sat her on it. I used a key as a doorstop."
   text "Tamsin[surprised]: Sir. If you turn the full lamp into the lock, the ship will..."
   text "Admiral Corvane: The ship has been aground for a day, Lieutenant. She's done sailing. Let her do one useful thing."
   face 1 down
-  text "Admiral Corvane: Hale. In my coat. The letter you read aloud to a boatload of mutineers, I'm told."
+  text "Admiral Corvane: Hale. In your coat, I expect: a letter of mine that never reached Gallow. I can guess who stopped the runner."
   text "Tamsin[sad]: ...Yes, sir."
   text "Admiral Corvane: Give it to her yourself. Imogen. Don't post it. Tell her I practised the seventh star."
   give corvane_arms
@@ -403,6 +404,7 @@ script c7_mouth_init
   whitein 1
   fadein
   text "They come to themselves on wet stone, under a cold arch, with the sound of the sea a long way overhead."
+  text "Nobody remembers the ladder. Somebody had hold of somebody's collar the whole way down."
   text "Behind them, back up the slope, the Meridian lies across the Gate's mouth, and every one of her ports is full of white light. She doesn't burn. She shines, the way a lamp shines, until there is nothing left to shine with."
   text "Then she's dark. And the Gate is open."
   wait 40
@@ -428,8 +430,8 @@ camp:
   text "Tamsin[sad]: I'll tell her all of it. The stars too. She ought to have the whole thing. He'd have hated that."
   text "Tamsin[happy]: ...He'd have hated it and he'd have checked my figures."
   text "Osk: My mother used to say a keeper is somebody who'd rather be cold than let the lamp be. I always thought it was a nice thing to say. I didn't know it was a description."
-  text "Pell: Mira. Down there. Whatever it is, it's a keeper too. Isn't it? Somebody who held on."
-  text "Mira[sad]: I think so. I think it's the first one. I think it's been holding on so long it forgot what to."
+  text "Pell[sad]: Mira. Down there. Do you think it knows we're coming?"
+  text "Mira[sad]: I think it's been listening for a long time. Longer than anybody's been talking."
   text "Mira: When we get to the bottom, I don't want to fight it. I'll fight it if I have to. I just don't want it to be the first thing I do."
   text "Osk[happy]: That's the most keeper thing you've ever said."
   text "Mira[happy]: Hob would say it's the most stubborn."
@@ -441,7 +443,7 @@ camp:
   hide 10
   hide 11
   hide 12
-  text "(Chapter 7 is complete. The way down through the north arch leads into the Deep Clock. A lamp-shrine and the Admiralty sutler are here at the camp.)"
+  text "Beyond the north arch, the stair goes on down into the Deep Clock. By the fire there is a lamp-shrine, and the Admiralty sutler has set his crates out on a rock as if he were expecting custom."
 done:
   end
 
