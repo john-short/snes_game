@@ -13,7 +13,8 @@ half the head's height, 3.2 cm either side of the midline; the brow ridge a
 third of the way down the face, the nose base two thirds, the mouth a third of
 the way from nose base to chin; ears from brow line to nose base, behind the
 jaw's midline; the neck about two thirds of the head's width.
-Per-person knobs (Face): jaw width, chin, nose length, face length, age.
+Per-person knobs (Face): jaw width, chin, nose length, face length, age; and for the skull
+itself: crown height, cheekbone width, brow ridge, nose width, the jaw angle's drop.
 """
 
 _PAIRS = {
@@ -56,8 +57,18 @@ SKULL = ((0.0, -3.2, -0.6), (7.5, 8.6, 9.6))     # centre, radii
 
 class Face:
     """Per-person shape knobs (multipliers around 1.0)."""
-    def __init__(self, jaw=1.0, chin=1.0, nose=1.0, length=1.0, width=1.0, age=0):
+    def __init__(self, jaw=1.0, chin=1.0, nose=1.0, length=1.0, width=1.0, age=0, crown=1.0, cheek=1.0,
+                 brow=0.0, nose_w=1.0, jaw_drop=0.0, square=0.0):
         self.jaw, self.chin, self.nose, self.length, self.width, self.age = jaw, chin, nose, length, width, age
+        self.crown, self.cheek, self.brow, self.nose_w, self.jaw_drop = crown, cheek, brow, nose_w, jaw_drop
+        self.square = square    # 0 tapered; 1 a broad square jaw and chin; negative: a narrow, pointed one
+
+
+def skull(f=None):
+    """SKULL for one face: a taller or lower crown, and the face's width."""
+    f = f or Face()
+    (cx, cy, cz), (rx, ry, rz) = SKULL
+    return (cx, cy - (f.crown - 1.0) * 4.0, cz), (rx * f.width, ry + (f.crown - 1.0) * 4.0, rz)
 
 
 def landmarks(f=None):
@@ -66,6 +77,22 @@ def landmarks(f=None):
     for k, (x, y, z) in _PAIRS.items():
         if k in ('jaw', 'jaw_f', 'cheek_lo'):
             x *= f.jaw
+        if k in ('cheek', 'temple'):
+            x *= f.cheek
+        if k == 'alar':
+            x *= f.nose_w
+        if k == 'jaw':
+            y += f.jaw_drop
+        if k == 'jaw_f':                    # the chin's corners: wide and low on a square jaw
+            x *= 1.0 + 0.45 * f.square
+            y += 0.9 * f.square
+            z -= 0.6 * f.square
+        if k == 'cheek_lo':
+            x *= 1.0 + 0.15 * f.square
+        if k in ('brow_in', 'brow'):
+            z += f.brow
+        if y < -4:
+            y = -4 + (y + 4) * f.crown
         x *= f.width * 1.04
         if y > 4:
             y = 4 + (y - 4) * f.length
@@ -77,7 +104,11 @@ def landmarks(f=None):
             y = 1.0 + (y - 1.0) * f.nose
         if k in ('chin', 'chin_lo'):
             z = 7.0 + (z - 7.0) * f.chin
+        if k == 'glabella':
+            z += f.brow
         if y > 4:
             y = 4 + (y - 4) * f.length
+        if y < -4:
+            y = -4 + (y + 4) * f.crown
         out[k] = (x, y, z)
     return out

@@ -19,6 +19,12 @@ BtCommandPhase:
  lda b_status,x
  and #ST_SLEEP
  bne @skip
+ lda bt_rule
+ and #RULE_SING          ; the song: only Mira acts (the others hold, in her verses)
+ beq +
+ lda b_id,x
+ bne @skip
++
  lda #POSE_READY
  sta b_pose,x
  stx bt_active
@@ -62,6 +68,28 @@ BtCommandPhase:
 ; Command menu for bt_member. Carry set = cancelled (B on the first menu).
 BtCommandMenu:
  .ai16
+ lda bt_rule
+ and #RULE_SING
+ beq @menu
+ ; the Warden's song: one command, Sing
+ jsr BtDrawCommands
+ stz bt_cursor
+ lda #0
+ jsr BtCmdCursorTo
+ lda #$FFFF
+ sta bt_mcur
+-
+ jsr BtFrame
+ lda pad_pressed
+ bit #PAD_A
+ beq -
+ jsr BtSfxConfirm
+ ldx bt_member
+ lda #CMD_SING
+ sta b_cmd,x
+ clc
+ rts
+@menu:
  jsr BtDrawCommands
  stz bt_mcur
  stz bt_cursor
@@ -800,7 +828,7 @@ BtSelectTarget2:
  ldx bt_sel
  lda b_x,x
  sec
- sbc #30
+ sbc #38                 ; left of the painted hero's weapon
  sta cursor_x
  lda b_y,x
  clc

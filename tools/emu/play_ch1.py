@@ -123,7 +123,7 @@ def battle_once():
             d.wait(10); f += 10; waited += 1
             continue
         d.tap('a', after=8); f += 10
-    if d.r16('b_hp', 0) == 0 or d.r8('spc_song') == S['SONG_GAMEOVER']:
+    if hp()[0] == 0 or d.r8('spc_song') == S['SONG_GAMEOVER']:      # field record: b_hp is reused after a fight
         stats['lost'] += 1
         raise GameOver()
     stats['won'] += 1

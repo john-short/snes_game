@@ -9,7 +9,7 @@ The generator named in each heading is the source of truth: change it and the 65
 +6 RLE data ptr  +9 NPC list ptr  +12 warp list ptr  +15 trigger list ptr  +18 sign list ptr
 +21 init script id (word)  +23 metatile table ptr  +26 attribute table ptr  +29 metatile count (word)  +31 flags high byte
 ```
-- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, now unused: the nave shaft moved to tools/art/shafts.py), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard), `fog 128` (the Mire Light: Mira's lantern circles with rolling fog banks around them, thick/thin/clear by the map's unlit marker lamps in `FOG` of tools/art/fog.py; field/light.asm @fog), `storm 256` (rain sprites and lightning flashes, field/storm.asm; Gale Rock), `caustic 512` (with `clouds`: the drifting shapes ADD a sea-green light, `CAUSTIC_R/G/B`, and CloudBuild wobbles each 2-line row -4..+3 px with a moving triangle wave; the Drowned Stair). Flags 256 and up live in the header's high flags byte at +31; the loader puts it in the high byte of `map_flags`.
+- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, now unused: the nave shaft moved to tools/art/shafts.py), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard), `fog 128` (the Mire Light: Mira's lantern circles with rolling fog banks around them, thick/thin/clear by the map's unlit marker lamps in `FOG` of tools/art/fog.py; field/light.asm @fog), `storm 256` (rain sprites and lightning flashes, field/storm.asm; Gale Rock), `caustic 512` (with `clouds`: the drifting shapes ADD a sea-green light, `CAUSTIC_R/G/B`, and CloudBuild wobbles each 2-line row -4..+3 px with a moving triangle wave; the Drowned Stair), `encrare 2048` (half as many random fights: EncResetCounter doubles the step count; the Deep Clock gears). Flags 256 and up live in the header's high flags byte at +31; the loader puts it in the high byte of `map_flags`.
 - RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
   The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
 - Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.
@@ -83,7 +83,7 @@ The generator named in each heading is the source of truth: change it and the 65
 `CharInitTable`, `CharStatTable` ([char][level] 8 words), `XpTable`, `ItemTable` (256 x 8), `ItemNames` (16 bytes each),
 `ArtTable` (8 bytes), `ArtNames`, `EnemyTable` (32 bytes, offsets `ENEMY_*` in battle.inc), `EnemyNames`,
 `EnemyTable` flags byte (+23): 1 boss, 2 undead (a heal burns it; on the ally cursor Left jumps to the foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), 4 beast (attack plays SFX_CLAW; `BEAST_ARTS` in enemies.py).
-`FormationTable` (16 bytes: count, flags (1 = boss), song (0 = battle or boss by the flag, else a SONG_* id from `F(..., song=)`), 0, 4 x enemy/x/y), `EncGroupTable`.
+`FormationTable` (16 bytes: count, flags (1 = boss), song (0 = battle or boss by the flag, else a SONG_* id from `F(..., song=)`), rule, 4 x enemy/x/y; rule bits from `F(win=, stop=, sing=, quiet=)`: 0-2 win when that many enemies are down, 8 stop (won when the first enemy is at a quarter HP), 16 sing (Mira's only command is Sing, won at verse 4; the enemies don't act), 32 quiet (no victory screen); battle.inc `RULE_*`), `EnemyLastLine` (a word pointer per enemy, 0 = none: the line BtSay shows when a boss dies, from `E(..., last=)`, two lines of up to 42 characters), `EncGroupTable`.
 The codes for kinds, targets, elements and statuses are listed in datac.py's docstring.
 
 ## Field sprites (tools/art/sprites.py)
@@ -92,9 +92,22 @@ The codes for kinds, targets, elements and statuses are listed in datac.py's doc
 - Pixel slots: 1 outline, 2 skin, 3 skin shade, 4 hair, 5 hair shade, 6 clothes, 7 clothes shade, 8 pants, 9 pants shade,
   10 eye, 11 boots, 12 white, 13 accent, 14 accent shade, 15 hair highlight. Battle frames use the same slots.
 
-## Battle party frames (tools/art/battle_party.py)
-32x32 4bpp, 512 bytes per frame, 10 poses per hero in `HEROES` order:
-0 idle, 1 ready, 2 wind-up, 3 strike, 4 cast, 5 hurt, 6 KO, 7 victory, 8 guard, 9 weak.
+## Battle party frames (tools/art/battle_party.py, art from battle_rig.py)
+48x48 4bpp, 1152 bytes per frame (6 rows of 6 tiles, row-major), 11 poses per hero (`BP_NPOSES`), one block per
+hero at `BattlePartyPtr[id]` (4 bytes each, `HEROES` order Mira, Osk, Pell, Tamsin):
+0 idle, 1 ready, 2 wind-up, 3 strike, 4 cast, 5 hurt, 6 KO, 7 victory, 8 guard, 9 weak, 10 idle breath.
+- Feet on frame row 46, body centre column 24; drawn at (b_x - 24, b_y - 23).
+- `BattlePartyMask`: one word per hero x pose, bit n = 16x16 cell n (row-major 3x3) is not empty (BtDrawMember skips empty cells).
+- Battle palettes (`BATTLE_PAL`, own 15 colours, not the field sheet's), same slots for every hero: 1 ink, 2-4 skin
+  (Osk: muzzle/chest), 5-7 hair (Osk: fur), 8-10 coat, 11-12 trousers, 13-14 accent, 15 highlight/steel.
+- `BattlePartyTint`: per backdrop (`ORDER`), the four hero palettes (128 bytes) blended 20% toward the backdrop's key
+  colour (mean of the picture, from build/gfx/bd_keys.json written by backdrops.py). BtLoadPal loads entry `battle_bg`.
+- `BattlePartyMenuChr`: 32x32 bust per hero (512 bytes) in the FIELD palette, for the menu's big portrait.
+
+## Rig hand-edit files (assets/art/rig/*.edits, tools/art/rig/edits.py)
+Text. `#` starts a comment. `[key]` starts a frame (battle party: `<hero> <pose>`). `@ x y` starts a patch grid at
+(x, y): one row per line, a hex digit is a palette slot (`0` transparent), `.` leaves the pixel; a blank line ends it.
+`px x y slot` sets one pixel. Applied in file order after every automatic pass.
 
 ## Battle backdrops (tools/art/backdrops.py, src/battle/bt_backdrop.asm)
 `BackdropTable` (bank `$C0`), 20 bytes per backdrop in `ORDER`: chr ptr (3), chr bytes (2), map ptr (3),
