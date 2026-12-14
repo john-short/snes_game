@@ -1011,6 +1011,169 @@ def captain_orme():
     return p.finish(), pal
 
 
+def index_engine():
+    """The Index Engine in three-quarter view: a room-high brass catalogue
+    cabinet turned toward the party. The front face is a wall of mahogany
+    drawers with brass pulls; the side face recedes left, open on a turning
+    orrery of gears; the top carries the great lamp-glass eye in a brass
+    cowl; two telescoping arms reach out with card-sorting claws, index
+    cards spilling. Replaces painted_ch4's flat front-on cabinet."""
+    pal = _pal(['#080604',                                   # 1 outline
+                '#3a2810', '#64461c', '#94702e', '#c49c48', '#ecd078',   # 2-6 brass
+                '#fff4c8',                                   # 7 shine
+                '#2a140c', '#4e2a18', '#7a4426', '#a8663a',  # 8-11 mahogany
+                '#e8dcc0',                                   # 12 cards
+                '#2a2c34',                                   # 13 iron / shadow
+                '#60f0f8', '#e8ffff'])                       # 14-15 eye light
+    B = [2, 3, 4, 5, 6]
+    M = [8, 9, 10, 11]
+    p = Paint(104, 100, [B, M])
+    # the cabinet's corners: side face from x 14..42 (recedes up-left),
+    # front face x 42..84, top face above both
+    FL_, FR_ = 42, 84               # front face left/right
+    top_f, bot = 30, 92             # front top / bottom (y)
+    SK = 10                         # how much the side face rises as it recedes
+    side = [(14, top_f - SK), (FL_, top_f), (FL_, bot), (14, bot - SK)]
+    front = [(FL_, top_f), (FR_, top_f), (FR_, bot), (FL_, bot)]
+    top = [(14, top_f - SK), (FL_ + 2, top_f - SK - 8), (FR_ + 0, top_f - 8 + 0), (FR_, top_f), (FL_, top_f)]
+    top = [(14, top_f - SK), (42, top_f - SK - 6), (FR_ + 4, top_f - 6), (FR_, top_f), (FL_, top_f)]
+    # side face: shadowed brass frame with an opening on the gears
+    p.poly(side, 3)
+    open_ = [(18, top_f - SK + 6), (FL_ - 4, top_f + 4), (FL_ - 4, bot - 8), (18, bot - SK - 6)]
+    p.poly(open_, 13)
+    for (gx, gy, r) in ((26, 46, 7), (34, 62, 6), (24, 70, 5), (36, 42, 4)):    # the orrery of gears
+        for k in range(10):
+            a = k * math.pi / 5
+            p.set(gx + math.cos(a) * (r + 1), gy + math.sin(a) * (r + 1), 4)
+        p.blob(gx, gy, r, r, [2, 3, 4, 5], flat=0.3)
+        p.blob(gx, gy, r * 0.35, r * 0.35, [13, 13])
+        p.set(gx - r * 0.5, gy - r * 0.5, 7)
+    p.line(26, 46, 34, 62, 5); p.line(34, 62, 24, 70, 4)       # spindles
+    # front face: a wall of drawers lit from the upper left
+    p.poly(front, 4)
+    for r_ in range(6):
+        for col in range(4):
+            x0 = FL_ + 3 + col * 10
+            y0 = top_f + 4 + r_ * 9
+            p.poly([(x0, y0), (x0 + 8, y0), (x0 + 8, y0 + 7), (x0, y0 + 7)], 10 if (r_ + col) % 3 else 9)
+            p.line(x0, y0, x0 + 8, y0, 11)
+            p.line(x0, y0 + 7, x0 + 8, y0 + 7, 8)
+            p.set(x0 + 4, y0 + 3, 6); p.set(x0 + 4, y0 + 4, 3)       # brass pull
+            if (r_, col) in ((1, 3), (3, 1), (4, 3)):                 # drawers jutting open, cards
+                p.poly([(x0 + 1, y0 + 7), (x0 + 9, y0 + 7), (x0 + 10, y0 + 9), (x0 + 2, y0 + 9)], 11)
+                p.line(x0 + 3, y0 + 6, x0 + 8, y0 + 6, 12)
+    p.line(FL_, top_f, FL_, bot, 6)                              # the lit corner edge
+    p.line(FR_, top_f, FR_, bot, 2)
+    p.line(FL_, bot, FR_, bot, 2); p.line(14, bot - SK, FL_, bot, 2)
+    # brass feet
+    for (x, y) in ((16, bot - SK + 2), (FL_, bot + 3), (FR_ - 2, bot + 3)):
+        p.blob(x, y, 4, 2.6, B)
+    # top face and the eye's cowl
+    p.poly(top, 5)
+    p.line(14, top_f - SK, 42, top_f - SK - 6, 6); p.line(42, top_f - SK - 6, FR_ + 4, top_f - 6, 6)
+    p.blob(56, 16, 17, 14, B, rim=13, mask=lambda x, y: y < 26)  # the cowl
+    p.blob(60, 17, 12, 11, [13, 13, 2])
+    p.blob(62, 18, 9.5, 9, [14, 14, 15], flat=0.0)               # the great lamp-glass eye
+    p.blob(64, 18, 4.2, 6.5, [13, 13])                           # its iris shutter, looking right
+    p.set(58, 13, 15); p.set(59, 12, 15); p.set(57, 14, 7)
+    for a in range(0, 360, 30):                                   # cowl rivets
+        r = math.radians(a)
+        if math.sin(r) < 0.2:
+            p.set(60 + math.cos(r) * 15, 17 + math.sin(r) * 13, 7)
+    # telescoping arms reaching toward the party, card-sorting claws
+    for (base, mid, tip, sz) in (((FR_ - 2, 44), (92, 38), (99, 46), 1.0), ((FR_ - 2, 70), (93, 74), (100, 66), 0.9)):
+        p.tube([base, mid], 3.0 * sz, 2.6 * sz, B)
+        p.tube([mid, tip], 2.2 * sz, 1.8 * sz, B)
+        for (a, b) in ((base, mid), (mid, tip)):
+            p.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 2, 7)
+        tx, ty = tip
+        p.line(tx, ty, tx + 4, ty - 3, 13); p.line(tx, ty, tx + 4, ty + 2, 13)
+        p.poly([(tx + 2, ty - 5), (tx + 6, ty - 4), (tx + 5, ty + 1), (tx + 1, ty)], 12)   # a card in the claw
+    for (x, y) in ((96, 86), (88, 94), (100, 92), (6, 90)):         # cards spilled on the floor
+        p.poly([(x, y), (x + 5, y - 1), (x + 6, y + 2), (x + 1, y + 3)], 12)
+    return p.finish(), pal
+
+
+def bilge_queen():
+    """The Bilge Queen: a giant sea-louse risen out of the bilge water, her
+    plated body arched high over the party in a curl, the tail plates still
+    in the water, the head reared at the top with two great compound eyes,
+    grasping mandibles and a fringe of legs raking forward; a brood of young
+    clinging to her back plates. Replaces painted_ch2's coil round the mast
+    (it read as a centipede beside a fence post)."""
+    pal = _pal(['#0a0a0e',                                   # 1 outline
+                '#222630', '#363c4a', '#4e5664', '#6a7482', '#8e98a4', '#b6c0c8',   # 2-7 plates
+                '#e4ecee',                                   # 8 sheen
+                '#5a4a3a', '#846e56', '#b09a7a',             # 9-11 legs / belly
+                '#7a2a26', '#c0402e', '#ff8a50',             # 12-14 eyes, mouth
+                '#1a2a2a'])                                  # 15 bilge water
+    S = [2, 3, 4, 5, 6, 7]
+    L = [9, 10, 11]
+    p = Paint(104, 84, [S, L])
+    # bilge water at the base
+    p.blob(44, 80, 44, 4, [15, 15], flat=0.0)
+    for x in range(4, 86, 4):
+        p.set(x, 77 + (x % 3), 4)
+    # the body: plates along an arch from the tail (left, low) to the head (right, high)
+    n = 11
+    spine = []
+    P0, P1, P2 = (10, 72), (26, 8), (76, 22)          # tail in the water, arching up to the head
+    for k in range(n):
+        t = k / (n - 1)
+        spine.append(((1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0],
+                      (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1]))
+    # legs first (under the body), raking forward toward the party
+    for k in range(2, n - 1):
+        x, y = spine[k]
+        for side in (0, 1):
+            L1 = 9 + k * 0.6
+            ang = 0.4 + 0.12 * k + side * 0.35
+            kx, ky = x + 4 + math.cos(ang) * L1 * 0.6, y + 6 + math.sin(ang) * L1 * 0.5
+            p.tube([(x + 2, y + 6), (kx, ky), (kx + 6, ky + 4 - side * 2)], 1.5, 0.8, L if side else L[:2])
+    # pale belly showing under the arch
+    for k in range(1, n - 1):
+        x, y = spine[k]
+        p.blob(x + 3, y + 7, 7, 3.2, L, rot=0.3)
+    # plates: overlapping, each with a lit front rim and a dark seam
+    for k in range(n):
+        x, y = spine[k]
+        r = 7 + 5 * math.sin(math.pi * min(1, k / (n - 2)))
+        ang = math.atan2(spine[min(k + 1, n - 1)][1] - spine[max(k - 1, 0)][1],
+                         spine[min(k + 1, n - 1)][0] - spine[max(k - 1, 0)][0])
+        p.blob(x, y, r * 0.62, r * 1.35, S, rot=ang, rim=2)
+        # seam to the next plate
+        sx, sy = x + math.cos(ang) * r * 0.55, y + math.sin(ang) * r * 0.55
+        px_, py_ = -math.sin(ang), math.cos(ang)
+        p.line(sx - px_ * r * 0.9, sy - py_ * r * 0.9, sx + px_ * r * 0.6, sy + py_ * r * 0.6, 1)
+        p.set(x - px_ * r * 0.5, y - py_ * r * 0.5, 8)
+    # the brood on her back
+    for k in (3, 5, 7):
+        x, y = spine[k]
+        bx, by = x - 4, y - 10
+        p.blob(bx, by, 3.4, 2.2, S[2:], rot=0.3)
+        p.line(bx - 3, by, bx + 3, by, 3); p.set(bx + 3, by - 1, 12)
+    # the head: reared at the top right, facing the party
+    hx, hy = spine[-1][0] + 8, spine[-1][1] + 6
+    p.blob(hx, hy, 11, 9, S, rim=2)
+    p.blob(hx + 4, hy - 4, 4.2, 3.8, [12, 13, 14], flat=0.0)      # compound eyes
+    p.blob(hx - 4, hy - 5, 3.4, 3.0, [12, 13, 14], flat=0.0)
+    for (ex, ey) in ((hx + 4, hy - 4), (hx - 4, hy - 5)):
+        p.set(ex - 1, ey - 1, 8); p.set(ex + 1, ey, 12)
+    # antennae like oars, swept back
+    p.tube([(hx - 2, hy - 8), (hx - 10, hy - 20), (hx - 24, hy - 24)], 1.4, 0.8, S[1:4])
+    p.tube([(hx + 2, hy - 8), (hx + 6, hy - 20), (hx - 2, hy - 28)], 1.4, 0.8, S[1:4])
+    # mandibles open toward the party
+    p.tube([(hx + 7, hy + 4), (hx + 14, hy + 6), (hx + 16, hy + 2)], 2.2, 1.0, [12, 13])
+    p.tube([(hx + 6, hy + 7), (hx + 13, hy + 11), (hx + 17, hy + 9)], 2.2, 1.0, [12, 13])
+    p.blob(hx + 8, hy + 6, 2.4, 2.0, [12, 12])
+    # forelegs raking at the party under the head
+    for k, (dx, dy) in enumerate(((6, 12), (2, 15), (-3, 17))):
+        x0, y0 = hx + dx - 6, hy + dy - 4
+        p.tube([(x0, y0), (x0 + 10, y0 + 4), (x0 + 16, y0 + 12 + k)], 1.8, 1.0, L)
+        p.set(x0 + 16, y0 + 13 + k, 1)
+    return p.finish(), pal
+
+
 PAINTED_CH6B = {
     'crab:magma': magma_crab,
     'lizard:fire': salamander,
@@ -1029,6 +1192,8 @@ PAINTED_CH6B = {
     'seal:white': rime_seal,
     'robed:ambry': proctor_general,     # replaces painted_ch4's recoloured Proctor
     'captain:orme': captain_orme,
+    'engine_boss:brass': index_engine,    # replaces painted_ch4's flat cabinet
+    'isopod_boss:bilge': bilge_queen,     # replaces painted_ch2's coil round the mast
 }
 
 
