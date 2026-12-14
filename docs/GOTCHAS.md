@@ -24,6 +24,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `tax`/`tay` with an 8-bit A and 16-bit X copy the hidden B byte too. Clear it first (`lda #0` in A16, or `and #$00FF`).
 - `mvn`/`mvp` operands are `src,dst` in our assembler (the opposite of some other assemblers).
 - Size tracking is static. After a branch that merges paths with different M/X, restate `.a8`/`.a16`.
+  This includes a branch *target* below an `A16`: StTintRegs' `@night` (8-bit) sat after the sepia path's `A16 / rts`,
+  so its `lda #imm` assembled 16-bit and `tint night` crashed into the world map. Put `.a8` at the label.
 
 ## RAM traps
 - Check new `$7E` buffers against everything else there (the ARCHITECTURE RAM table). `BT_BG1MAP` once overlapped the end of `mt_tiles` once maps went to 512 metatiles.
@@ -198,6 +200,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - balance.py imports enemies.py through `__pycache__`: two edits of the same size within one second read the stale
   copy. Run it with `PYTHONDONTWRITEBYTECODE=1` when sweeping values.
 
+- Ch8 Warden phase 3 (`sing` formation) skips every hero but Mira, so a fallen Mira leaves nobody to act: the script
+  `heal`s before `battle warden_song`. Keep that if you reorder the fight.
+- The epilogue maps `ep_*` are generated copies (tools/maps/ch8_end.py); edit the source map or ch8_end.py, not
+  assets/maps/ep_*.map. Adding maps whose names sort early shifts every map id after them (ids are alphabetical),
+  which is fine for code (symbols) but invalidates saved states and old saves' map ids.
+
 ## Testing traps
 - Enemy names become `ENEMY_*` symbols; datac.py turns anything that isn't a letter, digit or `_` into `_` (`Proctor-General` -> `ENEMY_PROCTOR_GENERAL`).
 - A scripted fight takes its backdrop from the map's encounter group. A boss room with no encounters still needs a quiet group with the right backdrop (`archive_quiet`), or the fight is on the beach.
@@ -221,6 +229,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   parallax + FX in one frame), a 2-frame hold was never seen and the bot picked the wrong command or target. `Driver.tap`
   now holds until `pad_held` shows the button and releases until it clears; the chain prints a `lag:` line for fights
   where a tap had to wait 4+ frames. Treat that line as a performance bug, not test noise.
+- **Battle RAM is `.virtual $1800` and the field reuses it.** After a fight, `b_hp`/`b_flags` hold whatever the map put
+  there (a new map's data made the bots think a won fight was a wipe). Read party HP from the `chars` records
+  (`Play.hp`) once the battle song has stopped.
 - **Don't trust one scripted boss fight for balance.** A single run is one seed. Use `tools/emu/boss_balance.py` (many
   seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
