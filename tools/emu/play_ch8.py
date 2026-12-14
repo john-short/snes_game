@@ -54,7 +54,7 @@ def live_grid(p):
     d, S = p.d, p.S
     w = d.e.wram
     mw, mh = d.r16('map_w'), d.r16('map_h')
-    attr = S['mt_attr']
+    attr = S['mt_attr'] & 0x1FFFF
     g = []
     for y in range(mh):
         row = []
@@ -63,9 +63,11 @@ def live_grid(p):
             mt = w[0x10000 + i] | (w[0x18000 + i] << 8)
             row.append(bool(w[attr + mt] & 1))
         g.append(row)
-    p.n._cache[p.n.map_name()] = g
-    p.n.grid(p.n.map_name())                # (re)reads the map's warps
-    p.n._cache[p.n.map_name()] = g
+    name = p.n.map_name()
+    if name not in getattr(p.n, '_warps', {}):
+        p.n._cache.pop(name, None)
+        p.n.grid(name)                       # reads the map's warps once
+    p.n._cache[name] = g
     return g
 
 
@@ -152,9 +154,15 @@ def play_clock(p):
 
     def use(x, y, facing):
         """Stand next to cell (x, y) facing it and read/press it (A through prompts: Yes)."""
-        dx, dy = {'up': (0, 1), 'down': (0, -1), 'left': (1, 0), 'right': (-1, 0)}[facing]
-        walk(x + dx, y + dy)
-        p.talk_through(facing, presses=80)
+        back = {'up': (0, 1), 'down': (0, -1), 'left': (1, 0), 'right': (-1, 0)}
+        for f in [facing] + [k for k in back if k != facing]:     # the given side first, then any other
+            dx, dy = back[f]
+            live_grid(p)
+            if go(x + dx, y + dy):
+                break
+        else:
+            raise GameOver(f'could not stand next to {x},{y} on {n.map_name()} (at {d.pos()})')
+        p.talk_through(f, presses=80)
         live_grid(p)
 
     def leave_by(x, y, step, expect):
@@ -164,12 +172,20 @@ def play_clock(p):
         scene(lambda: True, 200)
         live_grid(p)
 
+    def homing(x, y, facing):
+        def home():
+            print(f'  home: the kept lamp at {x},{y}')
+            use(x, y, facing)
+        return home
+
     # ---- the escapement ----
     scene(lambda: flag(p, 'C8_ARRIVED'), 200)
     need('C8_ARRIVED', 'the arrival')
     snap('escapement')
     use(2, 14, 'up')                                          # the kept lamp: heal, save
+    p.home, p.home_pct = homing(2, 14, 'up'), 55
     walk(13, 17)                                              # through the open sun door (x10)
+    p.home = None                                             # past the doors: the next kept lamp is at the gears
     use(15, 19, 'up')                                         # winder 2: tock (moon doors open)
     need('CL_TOCK', 'the second winder')
     walk(20, 17)                                              # through the moon door (x17)
@@ -179,6 +195,8 @@ def play_clock(p):
     # ---- the gears ----
     need('GR_SEEN', 'the gears')
     snap('gears')
+    p.home = homing(1, 21, 'left')                            # the kept lamp at the pit's edge
+    use(1, 21, 'left')
     use(4, 18, 'up')                                          # wind: A E-W, B N-S, C E-W
     walk(13, 19)                                              # across A (the first Hollow Keeper)
     need('GR_HOLLOW', 'the Hollow Keeper')
@@ -194,8 +212,19 @@ def play_clock(p):
 
     # ---- the pendulum shaft and the Regulator ----
     need('PD_SEEN', 'the pendulum shaft')
+    p.home = None
     snap('pendulum')
-    use(10, 16, 'up')                                         # the kept lamp
+    use(4, 7, 'up')                                         # the kept lamp at the top
+
+    def pend_home():
+        print('  home: the nearest kept lamp in the shaft')
+        if d.pos()[1] >= 28:
+            use(22, 33, 'right')
+        else:
+            use(4, 7, 'up')
+    p.home = pend_home
+    walk(21, 32)
+    use(22, 33, 'right')                                      # the kept lamp before the Regulator
     walk(12, 36)
     walk(8, 36)                                               # x9: the Regulator
     scene(lambda: flag(p, 'REGULATOR_BEATEN'), 600)
@@ -203,6 +232,7 @@ def play_clock(p):
     snap('regulator beaten')
     leave_by(1, 36, 'left', 'clock_keepers')
 
+    p.home = None
     # ---- the Hall of Keepers ----
     need('K8_SEEN', 'the Hall')
     use(5, 15, 'left')                                        # Orla (sign cells x4-5)
@@ -212,18 +242,18 @@ def play_clock(p):
     need('K8_TOBIAH', 'Tobiah')
     use(24, 12, 'up')                                         # Liss
     need('K8_LISS', 'Liss')
-    use(24, 19, 'down')                                       # Hob: verse 1
+    use(24, 19, 'up')                                       # Hob: verse 1
     need('VERSE1', 'the first verse')
-    use(32, 19, 'down')                                       # the empty plinth
+    use(32, 19, 'up')                                       # the empty plinth
     need('K8_PLINTH', 'the plinth')
     leave_by(38, 14, 'right', 'clock_wells')
 
     # ---- the light wells ----
     need('W8_SEEN', 'the wells')
     snap('wells')
-    for who, sign, face, done in (('osk', (15, 11), 'up', 'WL_OSK'), ('pell', (25, 19), 'right', 'WL_PELL'),
-                                  ('tamsin', (19, 28), 'right', 'WL_TAM'), ('mira', (5, 19), 'left', 'WL_MIRA')):
-        use(16, 19, 'up')                                     # the dial: the next hero goes
+    for who, sign, face, done in (('osk', (15, 10), 'up', 'WL_OSK'), ('pell', (26, 19), 'right', 'WL_PELL'),
+                                  ('tamsin', (20, 28), 'right', 'WL_TAM'), ('mira', (5, 19), 'left', 'WL_MIRA')):
+        use(16, 20, 'up')                                     # the dial: the next hero goes
         if not flag(p, 'W8_ON'):
             raise GameOver(f'the dial did not send {who}')
         print(f'  {who} alone: party {p.party()}')
@@ -232,7 +262,7 @@ def play_clock(p):
         if p.party() != [0, 1, 2, 3]:
             raise GameOver(f'party not rejoined after {who}: {p.party()}')
     need('CL_LIFT', 'the lift')
-    use(16, 19, 'up')                                         # ride the lift down
+    use(16, 20, 'up')                                         # ride the lift down
     d.wait(60)
     scene(lambda: n.map_name() == 'clock_crown', 200)
 
@@ -246,12 +276,29 @@ def play_clock(p):
     # ---- the heart ----
     snap('heart')
     print(f'  before the Warden: lv {[p.lv(m) for m in p.party()]} hp {[p.hp(m) for m in p.party()]}')
-    walk(16, 27)
+    walk(16, 28)
     d.step('up')
     d.wait(30)
-    scene(lambda: flag(p, 'WARDEN_BEATEN'), 800)
-    need('WARDEN_BEATEN', 'the Warden')
+    # the flag is set right after the fight; the scene then ends at the title (EndingSequence is
+    # still a stub), which clears RAM, so look for it before tapping on
+    won = False
+    for _ in range(900):
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()                     # raises GameOver if the party falls
+            if p.form_name() == 'warden':
+                won = True                 # battle() taps on through the scene to the title
+                break
+            continue
+        if flag(p, 'WARDEN_BEATEN'):
+            won = True
+            break
+        d.tap('a', after=30)
+    if not won:
+        raise GameOver(f'the Warden did not happen (at {n.map_name()} {d.pos()})')
     snap('warden beaten')
+    for _ in range(120):
+        d.tap('a', after=30)
+    snap('after the Warden')
 
 
 if __name__ == '__main__':

@@ -371,7 +371,7 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Test: tools/emu/play_ch8.py (standalone until Chapter 7's way down exists: New Game, the party set to L41 with
   tier-6 gear, warp to the escapement; reads collision live from WRAM so copytiled doors and spokes are seen).
 - Open: needs Chapter 7's LZSS tile packing to fit (the seven tilesets are ~75 KB); the warp from gate_mouth (Ch7 M2);
-  songs (clock, warden: engine/keeper/camp stand in); enemy and boss art is the old procedural set; the Warden's
+  songs (clock, warden: mystery/keeper/camp stand in; `engine` is a boss song, so the bots read it as a fight); enemy and boss art is the old procedural set; the Warden's
   three phases and the Sing command; the ending, epilogue, credits and clear save (drafts/ending.evt, credits.txt).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)

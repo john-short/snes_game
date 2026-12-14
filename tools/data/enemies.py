@@ -50,7 +50,7 @@ ENEMY_ARTS = [
     ('Abyss Gaze',   'dmg',  110, 'dark',  'all',  '-'),
     ('Tick',         'dmg',   60, 'dark',  'one',  '-'),
     ('Rewind',       'heal', 200, 'none',  'self', '-'),
-    ('Starve Light', 'drain', 90, 'dark',  'all',  '-'),
+    ('Starve Light', 'drain', 60, 'dark',  'all',  '-'),
     ('Pendulum',     'phys', 200, 'none',  'one',  '-'),
     ('Broadside',    'phys', 150, 'fire',  'all',  '-'),
     ('Command',      'buff',   0, 'none',  'self', '-'),
@@ -217,16 +217,20 @@ ENEMIES = [
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Corvane Arms', 256)),
 
     # ---- chapter 8: the Deep Clock (lv 41-45; docs/CH8_ENDING.md 8). The party arrives ~L41 ----
-    E('Gear Sentinel', 41, 'golem:gear',  (1.7, 1.3, 1.6, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40), xp=0.55),
-    E('Clock Wisp',   41, 'wisp:clock',   (1.0, 0.9, 1.1, 1.5, 1.5, 1.5), weak='light', resist='dark', ai=[(1, 'attack'), (2, 'Tick'), (1, 'Dirge')], drop=('Oil Cask', 70), xp=0.55),
-    E('Pendulum',     42, 'pendulum:brass', (1.4, 1.4, 1.4, 0.8, 1.0, 0.8), weak='storm', ai=[(2, 'attack'), (2, 'Pendulum')], drop=('Tide Draught', 40), xp=0.55),
-    E('Hollow Keeper', 42, 'robed:hollow', (1.4, 1.2, 1.2, 1.4, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain'), (1, 'Abyss Gaze')], drop=('Starwater', 15), xp=0.55),
-    E('Light Eater',  43, 'slime:void',   (1.6, 1.2, 1.1, 1.4, 1.4, 0.9), weak='light', resist='dark water', ai=[(2, 'attack'), (2, 'Starve Light')], drop=('Tide Draught', 50), xp=0.55),
+    E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40), xp=0.55),
+    E('Clock Wisp',   41, 'wisp:clock',   (0.8, 0.9, 1.1, 1.0, 1.5, 1.5), weak='light', resist='dark', ai=[(2, 'attack'), (2, 'Tick')], drop=('Oil Cask', 70), xp=0.55),
+    E('Pendulum',     42, 'pendulum:brass', (1.1, 1.2, 1.3, 0.8, 1.0, 0.8), weak='storm', ai=[(2, 'attack'), (2, 'Pendulum')], drop=('Tide Draught', 40), xp=0.55),
+    E('Hollow Keeper', 42, 'robed:hollow', (1.1, 1.1, 1.2, 0.9, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (2, 'Drain'), (1, 'Tick')], drop=('Starwater', 15), xp=0.55),
+    E('Light Eater',  43, 'slime:void',   (1.1, 1.1, 1.1, 0.9, 1.4, 0.9), weak='light', resist='dark water', ai=[(3, 'attack'), (1, 'Starve Light')], drop=('Tide Draught', 50), xp=0.55),
+    # the light wells: one hero alone (like the Rime's solo foes, made for one)
+    E('Stray Wisp',   40, 'wisp:clock',   (0.45, 0.7, 0.8, 0.7, 1.0, 1.2), weak='light', resist='dark', ai=[(2, 'attack'), (1, 'Tick')], drop=('Oil Cask', 60), xp=0.6),
+    E('Stray Cog',    40, 'golem:gear',   (0.5, 0.75, 1.0, 0.6, 0.8, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60), xp=0.6),
+    E('Lost Keeper',  40, 'robed:hollow', (0.5, 0.75, 0.9, 0.7, 1.0, 0.9), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain')], drop=('Starwater', 10), xp=0.6),
     # the governor at the foot of the pendulum shaft (boss; storm fouls it)
     E('The Regulator', 43, 'engine_boss:governor', (4.2, 1.2, 1.3, 1.1, 1.2, 0.9), weak='storm', resist='dark', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (1, 'Pendulum'), (1, 'Crush')], ai2=[(2, 'Pendulum'), (1, 'Tick'), (1, 'Rewind'), (1, 'Crush')], drop=('Starwater', 256)),
-    E('The Warden',   45, 'warden_boss:clock', (6.0, 1.3, 1.4, 1.5, 1.5, 1.2), weak='light', resist='dark', boss=True, xp=0, gold=0,
-      ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(1, 'Starve Light'), (1, 'Last Light'), (1, 'Rewind'), (1, 'Abyss Gaze')]),
+    E('The Warden',   45, 'warden_boss:clock', (2.6, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
+      ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(2, 'Starve Light'), (2, 'Tick'), (1, 'Abyss Gaze')]),   # Rewind (heal 200) undid ~1,400 HP in the emulator: back with phase 2
 ]
 
 ENEMY_IDS = {e['name']: i for i, e in enumerate(ENEMIES)}
@@ -406,16 +410,16 @@ FORMATIONS = [
     F('gate6', ['Caustic Ray', 'Trench Crab']),
     F('corvane', ['Admiral Corvane'], boss=True),
     F('clock1', ['Gear Sentinel', 'Clock Wisp']),
-    F('clock2', ['Clock Wisp', 'Clock Wisp', 'Clock Wisp']),
+    F('clock2', ['Clock Wisp', 'Clock Wisp']),
     F('clock3', ['Pendulum', 'Pendulum']),
     F('clock4', ['Hollow Keeper', 'Light Eater']),
-    F('clock5', ['Light Eater', 'Gear Sentinel', 'Clock Wisp']),
+    F('clock5', ['Light Eater', 'Clock Wisp']),
     F('clock6', ['Hollow Keeper', 'Hollow Keeper']),
     F('clock_hollow', ['Hollow Keeper']),                     # the first one, on the gears (scripted)
     F('regulator', ['The Regulator'], boss=True, song='tower_boss'),
-    F('clock_solo1', ['Clock Wisp']),                         # the light wells: one hero alone
-    F('clock_solo2', ['Gear Sentinel']),
-    F('clock_solo3', ['Hollow Keeper']),
+    F('clock_solo1', ['Stray Wisp']),                         # the light wells: one hero alone
+    F('clock_solo2', ['Stray Cog']),
+    F('clock_solo3', ['Lost Keeper']),
     F('warden', ['The Warden'], boss=True),
 ]
 

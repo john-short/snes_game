@@ -67,7 +67,7 @@ TILESETS = [
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
-            + list(range(0xD0, 0xE0)) + list(range(0xE7, 0xF0)) + list(range(0xF8, 0xFE))  # after the world map ($E1-E6) and backdrops ($F0-F7)
+            + list(range(0xD0, 0xE0)) + list(range(0xE7, 0xF0)) + [0xF8, 0xF9, 0xFC, 0xFD]  # ($FA-FB: script spill) after the world map ($E1-E6) and backdrops ($F0-F7)
             + [0x87, 0xF6, 0xF7])                                         # $F6-F7: past the last backdrop ($F5)                                                     # then the free $87 (scripts spill into $89, $FF, $FE)
 
 
