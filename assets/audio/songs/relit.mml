@@ -6,6 +6,7 @@
 ; cymbal, a glockenspiel runs up the chord, and everything fades as the
 ; light sweeps out over the sea.
 #tempo 96
+#gain -2.7            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 4 50 36 32 2
 #sfxvoices 8 7
 #ch 1

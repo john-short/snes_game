@@ -451,7 +451,7 @@ def build_veil(outdir=None):
         sh = base.copy()
         for y in range(7):
             for x in range(16):
-                if y < 3 or K.bayer(x, y) > (y - 3) / 4:
+                if y < 3 or K.cheq(x, y) > (y - 3) / 4:
                     sh.px[y][x] = shade if sh.px[y][x] not in keep else F_OUT
         return sh
     ts.add('pave_sh', shaded(pave, F_SH, (GROUT,)))
@@ -461,7 +461,7 @@ def build_veil(outdir=None):
     msh = marble.copy()
     for y in range(7):
         for x in range(16):
-            if y < 3 or K.bayer(x, y) > (y - 3) / 4:
+            if y < 3 or K.cheq(x, y) > (y - 3) / 4:
                 v = msh.px[y][x]
                 msh.px[y][x] = SLATEF[0] if v in SETT or v in INLAY else F_OUT
     ts.add('marble_sh', msh)
@@ -533,7 +533,7 @@ def build_veil(outdir=None):
     psh = parq.copy()
     for y in range(7):
         for x in range(16):
-            if y < 3 or K.bayer(x, y) > (y - 3) / 4:
+            if y < 3 or K.cheq(x, y) > (y - 3) / 4:
                 psh.px[y][x] = WOOD[0] if psh.px[y][x] != D_OUT else D_OUT
     ts.add('parquet_sh', psh)
     ts.canon['parquet_sh'] = 'parquet'
@@ -716,7 +716,7 @@ def build_veil(outdir=None):
         if down:
             for y in range(8, 16):
                 for x in range(16):
-                    if K.bayer(x, y) < (y - 8) / 8:
+                    if K.cheq(x, y) < (y - 8) / 8:
                         c.set(x, y, F_OUT)
         c.vline(0, 0, 16, F_OUT); c.vline(15, 0, 16, F_OUT)
         return c

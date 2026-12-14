@@ -12,39 +12,50 @@ legend:
   = tapestry
   + win
   * wall_lo
-  % floor_sh
+  % fws20
   & loom_0_0
   @ loom_1_0
-  $ bed_top
-  ? bedr_top
-  / floor
-  \ loom_0_1
-  | loom_1_1
-  - basket
-  _ bed_bot
-  ~ bedr_bot
-  ^ wheel
-  < table_l
-  > table_r
-  ( plant
-  ) mat
-  [ wall_bot_l
-  ] wall_bot
-  { doorway
-  } wall_bot_r
+  $ fws10
+  ? fws30
+  / fws00
+  \ fws10+bed_top
+  | fw20+bedr_top
+  - fw21
+  _ loom_0_1
+  ~ loom_1_1
+  ^ fw11+basket
+  < fw31
+  > fw01
+  ( fw11+bed_bot
+  ) fw21+bedr_bot
+  [ fw20
+  ] fw30
+  { fw00
+  } fw10
+  0 fw11
+  1 fw30+wheel
+  2 fw10+table_l
+  3 fw20+table_r
+  4 fw20+plant
+  5 fw21+basket
+  6 fw20+mat
+  7 wall_bot_l
+  8 wall_bot
+  9 doorway
+  a wall_bot_r
 map:
   .............
   .,:::::::::;.
   .,!!=!=!!+!;.
   .,*********;.
-  .,%&@%%%%$?;.
-  .,/\|-///_~;.
-  .,/////////;.
-  .,/////////;.
-  .,/^/<>///(;.
-  .,////////-;.
-  .,////)////;.
-  .[]]]]{]]]]}.
+  .,%&@$%?/\|;.
+  .,-_~^-<>();.
+  .,[]{}[]{}[;.
+  .,-<>0-<>0-;.
+  .,[1{23]{}4;.
+  .,-<>0-<>05;.
+  .,[]{}6]{}[;.
+  .7888898888a.
 npcs:
   6 7 villager_f3 down wander b_weaver
   8 9 child up still b_weaver_kid

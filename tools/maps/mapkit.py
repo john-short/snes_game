@@ -144,6 +144,7 @@ class Map:
 
     # ---- output ----
     def write(self):
+        floor_field(self)
         names = []
         for row in self.g:
             for t in row:
@@ -179,6 +180,47 @@ class Map:
 # Pictures (multi-cell objects sliced by the tileset: <name>_<cx>_<cy>)
 # ---------------------------------------------------------------------------
 _TS = {}
+
+
+FIELD_OF = {'floor': 'fw', 'floor_sh': 'fws', 'floor_lit': 'fwl', 'floord': 'fd', 'floord_sh': 'fds'}
+
+
+def floor_field(m):
+    """Interior sets (ts_interior.board_field): plain board cells become the painted field cell
+    for their map position ('fw<x%4><y%2>' ...), and a prop on boards becomes the combo
+    '<field cell>+<prop>', so floors stop repeating every 16 px. A no-op on other tilesets."""
+    try:
+        mt = tileset_data(m.tileset)['metatiles']
+    except (OSError, ValueError):
+        return
+    if 'fw00' not in mt:
+        return
+    flo = mt['floor'][0]
+    terr = tileset_data(m.tileset)['terrains']
+    orig = [row[:] for row in m.g]
+
+    def near(x, y):
+        return [orig[yy][xx] for (xx, yy) in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
+                if 0 <= xx < m.w and 0 <= yy < m.h and isinstance(orig[yy][xx], str)]
+    for y in range(m.h):
+        for x in range(m.w):
+            t = orig[y][x]
+            if not isinstance(t, str):
+                continue
+            pos = f'{x % 4}{y % 2}'
+            if t in FIELD_OF and FIELD_OF[t] + pos in mt:
+                m.set(x, y, FIELD_OF[t] + pos)
+            elif t in mt and mt[t][0] == flo and t != 'floor':
+                # a prop on boards: over the field cell its neighbours use (dark boards, top-row shade)
+                nb = near(x, y)
+                if any(n in terr for n in nb):
+                    continue                    # on a rug: mapc's overlay ground (the rug) is right
+                pre = 'fd' if any(n.startswith('floord') for n in nb) else 'fw'
+                sfx = 's' if any(n.endswith('_sh') for n in (orig[y][x - 1] if x else '', orig[y][x + 1] if x + 1 < m.w else '')
+                                 if isinstance(n, str)) else ''
+                c = f'{pre}{sfx}{pos}+{t}'
+                if c in mt:
+                    m.set(x, y, c)
 
 
 def tileset_data(name):

@@ -222,6 +222,8 @@ try:
     need('G6_ORDERS', 'the order book')
     go(12, 15); p.talk_through('up', presses=60)
     scene(lambda: flag('G6_M2'), 100)
+    if low(60):
+        shrine(8, 12)                                         # gale2 packs hit hard: full HP before the chest run
     go(24, 19); p.talk_through('up')                          # chest
     shrine(8, 12)
     go(21, 13); p.talk_through('up', presses=60)

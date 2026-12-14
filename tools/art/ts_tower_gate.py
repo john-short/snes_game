@@ -1,0 +1,410 @@
+"""The Seabed Gate (Chapter 7): the deep basin under Brindle, the Drowned Stair,
+the Clockwright causeway and the sluice halls.
+
+The Mire kit (ts_tower_mire: water floor, islands from shapes, walks laid as
+slabs across their line, sunken runs that rise) re-dressed: the water is the
+held-back sea, clear and green-blue over pale silt; the islands are smooth
+Clockwright stone (its own zone texture, swapped in for the Mire's peat while
+these tilesets build); the walks are grey stone slabs.
+
+What this file adds:
+  - DRESS 'gate' (and 'gate_cave' for gull_4: wet black rock, old tide marks).
+  - 'clockstone' zone texture: pale stone, soft veins, silt in the pores, no
+    16 px joints (a joint grid reads as graph paper).
+  - two-way runs ('sluice'): a group's slabs can sink again. room_cells writes
+    each group's risen cells (`<g>1`) and sunken cells (`<g>0`), and cells two
+    groups share get a variant for every risen set (`mix_<set>`, `mix_` for none).
+    tools/maps/ch7.py writes `tw_<room>_sync`, which copies the state the
+    group flags (`G7_<ROOM>_<G>`) ask for.
+  - decals: sluice levers, the Meridian's hull (a picture across cells), glass
+    dome ribs.
+Layout goes to build/gfx/gate_rooms.json.
+"""
+import itertools
+import os
+import random
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(__file__))
+from pixel import Canvas  # noqa: E402
+import artkit as K  # noqa: E402
+import ts_fort as TF  # noqa: E402
+import ts_tower as TT  # noqa: E402
+import ts_tower_mire as M  # noqa: E402
+
+ROOMS_JSON = 'gate_rooms.json'
+C = TF.C
+P = TF.P
+H = TT.H
+B = M.B
+BW = 30
+
+DRESS = {
+    'gate': [
+        # 1 ground: outline, mortar, Clockwright stone (5, pale blue-grey), verdigris (3),
+        #   held water + glint, deep water, silt, shell
+        H('#060a0c', '#18222a', '#3a4650', '#56646c', '#728088', '#909ea2', '#b0bcbc', '#3a6a5e',
+          '#4e8a76', '#76ae96', '#14424e', '#5ab4be', '#082832', '#6a7a6a', '#dce6dc'),
+        # 2 wall: Clockwright ashlar (6), glass panes (5, sea green behind), mortar, verdigris (2)
+        H('#06080a', '#182028', '#2e3a44', '#46545e', '#64727a', '#8694a0', '#aab8c0', '#0c2a30',
+          '#14424a', '#1e5c62', '#2e7a7c', '#6ac2c0', '#101820', '#3a6a5e', '#76ae96'),
+        TF.PALS[2],
+        # 4 slabs: grey stone walk slabs, iron, rust, weed, pale
+        H('#0a0c0e', '#1c2024', '#30363c', '#464e54', '#5e666c', '#787f84', '#949a9c', '#6e7470',
+          '#9aa09a', '#c4c8c0', '#241e1a', '#4a3424', '#2a3a2a', '#4a6a44', '#e4e8e0'),
+        TF.PALS[4],
+        # 6 cloth: Admiralty navy (4), brass (2), red (3), sailcloth (3), grey (2)
+        H('#06080e', '#101c34', '#1c2e50', '#2c446e', '#43608e', '#a88a3a', '#e0c46a', '#4a1414',
+          '#7a2020', '#ac3628', '#8a8270', '#c8bea8', '#ece4d0', '#38403c', '#68706a'),
+    ],
+    'gate_cave': [
+        # 1 ground: black wet rock (5), weed (3), drained pools + glint, deep, silt, tide-white
+        H('#040506', '#121416', '#1c1f22', '#2a2e32', '#3a3f44', '#4c5258', '#60666c', '#22301e',
+          '#34482a', '#4a6236', '#0e2a30', '#4a8c94', '#061418', '#4a4a3e', '#c8ccc0'),
+        H('#040506', '#101214', '#1c1f22', '#2a2e32', '#3a3f44', '#4c5258', '#60666c', '#1a1a14',
+          '#2a2a20', '#3c3c2e', '#545444', '#c8ccc0', '#0c0e10', '#22301e', '#34482a'),
+        TF.PALS[2],
+        H('#0a0c0e', '#1c2024', '#30363c', '#464e54', '#5e666c', '#787f84', '#949a9c', '#6e7470',
+          '#9aa09a', '#c4c8c0', '#241e1a', '#4a3424', '#2a3a2a', '#4a6a44', '#e4e8e0'),
+        TF.PALS[4],
+        H('#06080e', '#101c34', '#1c2e50', '#2c446e', '#43608e', '#a88a3a', '#e0c46a', '#4a1414',
+          '#7a2020', '#ac3628', '#8a8270', '#c8bea8', '#ece4d0', '#38403c', '#68706a'),
+    ],
+}
+
+G_OUT = M.G_OUT
+STONE = M.PEAT                     # the same ground slots, read as stone under this dress
+VERD = M.MOSSP
+
+
+def clockstone_tex(seed):
+    """Smooth Clockwright stone: soft clouding, a hair vein on some cells, silt
+    in a few pores. No joints."""
+    n = K.tex(16, 16, [STONE[1], STONE[2], STONE[2], STONE[3], STONE[3]], scale=5, seed=seed % 50, contrast=0.55)
+    r = random.Random(seed)
+    if seed % 3 == 0:
+        x, y = r.randrange(16), r.randrange(16)
+        for i in range(6):
+            n.set(x % 16, y % 16, STONE[1])
+            x += 1; y += r.choice((0, 0, 1))
+    for _ in range(2):
+        n.set(r.randrange(16), r.randrange(16), STONE[1])
+    if seed % 5 == 0:
+        n.set(r.randrange(16), r.randrange(16), VERD[1])
+    return n
+
+
+def lever_decal(on=False):
+    """A sluice lever: an iron post with a brass handle, thrown up (on) or down."""
+    c = Canvas(16, 28)
+    c.ellipse(8, 25, 6, 2.2, M.G_OUT)
+    c.rect(6, 12, 4, 13, TF.WOOD[1] if hasattr(TF, 'WOOD') else STONE[1])
+    c.vline(6, 12, 13, STONE[4])
+    c.ellipse(8, 12, 4, 2, STONE[3])
+    if on:
+        c.line(8, 12, 13, 2, TF.GOLD[0]); c.line(9, 12, 14, 2, TF.GOLD[1])
+        c.ellipse(14, 2, 1.5, 1.5, TF.GOLD[1])
+    else:
+        c.line(8, 12, 3, 20, TF.GOLD[0]); c.line(9, 12, 4, 20, TF.GOLD[1])
+        c.ellipse(3, 20, 1.5, 1.5, TF.GOLD[1])
+    c.outline(M.G_OUT)
+    return c
+
+
+def hull_decal(w, h, seed):
+    """The Meridian lying on her side in the held water, seen from above and the
+    south: a long curved flank (planks following the curve), the black-and-white
+    gun streak with closed ports, copper sheathing gone green at the turn of the
+    bilge, a bow that sweeps up off the west end, weed and a wet line where she
+    meets the water."""
+    c = Canvas(w, h)
+    r = random.Random(seed)
+    import math
+    for x in range(w):
+        u = x / (w - 1)
+        # the deck edge: low at the bow (west), rising aft; the bow curls in
+        top = int(h * (0.10 + 0.22 * (1 - u) ** 3))
+        bot = int(h * (0.86 - 0.08 * math.sin(u * math.pi)))      # the waterline bows outward
+        if u < 0.12:                                               # the bow: the flank closes
+            k = (0.12 - u) / 0.12
+            top += int(k * k * h * 0.30)
+            bot -= int(k * h * 0.12)
+        for y in range(top, bot):
+            v = (y - top) / max(1, bot - top)
+            sag = int(3 * math.sin(u * math.pi))                   # planks follow the curve
+            yy = y - sag
+            if v < 0.06:
+                col = STONE[4]                                     # the rail, lit
+            elif v < 0.42:
+                col = STONE[0] if (yy // 3) % 2 else STONE[1]      # tarred planking
+                if 0.24 < v < 0.32:
+                    col = STONE[4] if v < 0.29 else STONE[3]       # the gun streak
+            elif v < 0.66:
+                col = STONE[1] if (yy // 3) % 2 else STONE[0]
+            elif v < 0.9:
+                col = VERD[1] if (x * 3 + yy * 5) % 7 else VERD[2]   # sheathing, green
+                if (x + (yy // 2) * 4) % 8 == 0:
+                    col = VERD[0]                                  # sheet seams, staggered
+            else:
+                col = VERD[0] if r.random() < 0.7 else STONE[0]    # weed at the waterline
+            c.set(x, y, col)
+        c.set(x, bot, G_OUT)                                       # wet line
+        if bot + 1 < h and r.random() < 0.5:
+            c.set(x, bot + 1, STONE[4])                            # a glint where she meets the water
+    for k in range(4):                                             # gun ports, lids shut
+        u = 0.3 + 0.17 * k
+        px = int(w * u) - 5
+        top = int(h * (0.10 + 0.22 * (1 - u) ** 3))
+        bot = int(h * (0.86 - 0.08 * math.sin(u * math.pi)))
+        py = top + int((bot - top) * 0.33) - int(3 * math.sin(u * math.pi))
+        c.rect(px, py, 9, 6, G_OUT)
+        c.rect(px + 1, py + 1, 7, 4, STONE[1])
+        c.hline(px + 1, py + 1, 7, STONE[3])
+    for _ in range(w // 4):                                        # weed trailing down into the water
+        x = r.randrange(int(w * 0.14), w)
+        bot = int(h * (0.86 - 0.08 * math.sin(x / (w - 1) * math.pi)))
+        for i in range(r.randrange(2, 5)):
+            if bot - i > 0:
+                c.set(x + (i % 2), bot - i, VERD[0])
+    c.outline(G_OUT)
+    return c
+
+
+# ---------------------------------------------------------------------------
+def rooms():
+    R = {}
+    # ---- gull_4: under the Depths, newly drained (the old tide marks far up the walls) ----
+    R['gull_4'] = dict(
+        w=36, h=32, seed=701, kind='bog', wall='brick', clock=False,   # wet rock, not Clockwright work
+        floor=[('rrect', C(1.5), C(9), C(34.5), C(31), 80), ('rect', C(16), C(7), C(19), C(10)),
+               ('rect', C(16), C(30), C(19), C(32))],
+        land=[('ell', C(17.5), C(11.5), C(5), C(2.6)), ('rect', C(16), C(7), C(19), C(11)),
+              ('rect', C(16), C(27), C(19), C(32)),
+              ('ell', C(9), C(17), C(4.4), C(2.6)), ('ell', C(25), C(18.5), C(4.6), C(2.8)),
+              ('ell', C(17.5), C(25), C(5.4), C(2.8))],
+        boards=[(B((14, 13.4), (11, 15)), BW), (B((21, 13.6), (23.4, 16.2)), BW),
+                (B((10.6, 19.2), (13.8, 23)), BW), (B((24.6, 21), (21.6, 22.8)), BW)],
+        features=[(C(16.5), 'arch', C(9))],
+        doors=[(17, 8), (18, 8)],
+    )
+    # ---- the Drowned Stair: down under a dome of held-back sea ----
+    R['gate_stair'] = dict(
+        w=28, h=40, seed=703, kind='bog', wall='brick',
+        floor=[('rrect', C(1.5), C(9), C(26.5), C(39), 96), ('rect', C(12), C(38), C(16), C(40))],
+        land=[('rect', C(12), C(9), C(16), C(14)), ('ell', C(14), C(14.5), C(4.5), C(2)),
+              ('ell', C(14), C(37), C(5), C(2.4)), ('rect', C(12), C(37), C(16), C(40)),
+              ('ell', C(6), C(22), C(3.4), C(2.4)), ('ell', C(22), C(28), C(3.4), C(2.4))],
+        boards=[(B((14, 16), (14, 19), (8.4, 21)), BW + 2), (B((7, 24), (10, 26.5), (19.6, 27.4)), BW + 2),
+                (B((22, 30.4), (20, 33), (15.2, 35.4)), BW + 2)],
+        scum=[(C(20), C(19), 40, 10), (C(6), C(31), 36, 10)],
+        features=[(C(13), 'arch', C(9)), (C(5), 'window_moon'), (C(21), 'window_moon')],
+        doors=[(13, 8), (14, 8)],
+    )
+    # ---- the Clockwright causeway; the Meridian's hull fills the east ----
+    R['gate_causeway'] = dict(
+        w=48, h=32, seed=705, kind='bog', wall='brick',
+        floor=[('rrect', C(1.5), C(9), C(46.5), C(31), 64), ('rect', C(4), C(30), C(7), C(32))],
+        land=[('rect', C(2), C(26), C(8), C(32)), ('ell', C(5), C(25), C(3.4), C(1.8)),
+              ('ell', C(21), C(19), C(4), C(2.4)), ('ell', C(9), C(12), C(4), C(2.4)),
+              ('rect', C(7), C(9), C(11), C(12))],
+        boards=[(B((5, 23.6), (5, 21), (9, 19.2), (17.4, 19.2)), BW + 4),
+                (B((21, 16.8), (21, 14), (13, 12.4)), BW + 4),
+                (B((24.8, 19.4), (36.6, 19.4)), BW + 4)],
+        hull=(C(37), C(14), C(9), C(6)),
+        scum=[(C(14), C(25), 36, 10), (C(28), C(27), 40, 12), (C(4), C(15), 24, 8)],
+        features=[(C(8), 'arch', C(9)), (C(18), 'window_moon'), (C(26), 'window_moon')],
+        doors=[(8, 8), (9, 8)],
+    )
+    # ---- the sluice halls: three levers, two basins ----
+    R['gate_sluice'] = dict(
+        w=36, h=34, seed=707, kind='bog', wall='brick',
+        floor=[('rrect', C(1.5), C(9), C(34.5), C(33), 72), ('rect', C(17), C(32), C(19), C(34))],
+        land=[('ell', C(18), C(30.5), C(5), C(2.2)), ('rect', C(17), C(31), C(19), C(34)),
+              ('ell', C(6.5), C(21), C(3.4), C(2.6)),            # the west island (lever 2)
+              ('ell', C(29.5), C(16.5), C(3.4), C(2.6)),         # the east island (lever 3)
+              ('ell', C(18), C(11.6), C(4.4), C(2)), ('rect', C(17), C(9), C(19), C(12))],
+        boards=[],
+        sluice={'w': [(B((14.4, 29.4), (9, 26.2), (7, 23.8)), BW)],               # west basin full
+                'e': [(B((9.6, 19.6), (18, 19.6), (26.4, 17.2)), BW)],            # east basin full
+                'n': [(B((28.4, 14.2), (24, 12.2), (21.8, 11.8)), BW)]},          # the lock shut: the north walk
+        levers={'1': (20, 29), '2': (5, 19), '3': (31, 15)},
+        scum=[(C(27), C(25), 34, 10)],
+        features=[(C(17), 'arch', C(11)), (C(7), 'slit'), (C(28), 'slit')],
+        doors=[(17, 10), (18, 10)],
+    )
+    return R
+
+
+# ---------------------------------------------------------------------------
+CUSTOM = {'sluice', 'levers', 'hull', 'clock'}
+
+
+def paint_gate(spec, risen=()):
+    """The Mire paint with this file's extras: sluice runs (as Mire 'risen'
+    groups), levers, the hull picture."""
+    sp = {k: v for k, v in spec.items() if k not in CUSTOM}
+    if 'sluice' in spec:
+        sp['risen'] = spec['sluice']
+    pb = M.paint_boards
+    # sunk slabs lie out of sight under the held water (a ghost per state costs
+    # a tile per pixel row it crosses: the sluice hall ran 250 tiles over)
+    M.paint_boards = lambda *a, **k: None if k.get('ghost') else pb(*a, **k)
+    try:
+        r = M.paint_mire(sp, risen=risen)
+    finally:
+        M.paint_boards = pb
+    col, walk = r['col'], r['walk']
+    Hh, W = col.shape
+    special = ~r['plain']
+    ys, xs = np.mgrid[0:Hh, 0:W]
+    walkable = walk.copy()
+    for sh in spec.get('land', ()):
+        if sh[0] != 'ell' or sh[3] < C(3.2) or not spec.get('clock', True):
+            continue
+        _, cx, cy, rx, ry = sh
+        d = np.hypot((xs - cx) / rx, (ys - cy) / ry)
+        inside = d <= 1.0
+        # a lit rim along the north edge and a dark cut face under the south one
+        rim = inside & (d > 0.9) & (ys < cy)
+        col[rim] = STONE[4]
+        # the clock-face inlay: a verdigris ring and twelve hour marks
+        ring = (np.abs(d - 0.7) < 0.035 * max(1.0, C(4) / ry)) & inside
+        col[ring] = VERD[1]
+        ang = np.arctan2((ys - cy) / ry, (xs - cx) / rx)
+        hours = (np.abs(((ang / (2 * np.pi) * 12) + 0.5) % 1 - 0.5) < 0.06) & (d > 0.74) & (d < 0.86)
+        col[hours] = VERD[0]
+        special |= rim | ring | hours
+    del walkable
+    decals = []
+    for g, (lx, ly) in spec.get('levers', {}).items():
+        decals.append((C(lx), C(ly) - 12, lever_decal(False)))
+        walk[C(ly):C(ly) + 16, C(lx):C(lx) + 16] = False
+    if 'hull' in spec:
+        x0, y0, w, h = spec['hull']
+        decals.append((x0, y0, hull_decal(w, h, spec['seed'])))
+        walk[y0:y0 + h, x0:x0 + w] = False
+    for (x0, y0, cv) in decals:
+        a = np.array(cv.px, dtype=np.int32)
+        y1, x1 = min(Hh, y0 + a.shape[0]), min(W, x0 + a.shape[1])
+        ya, xa = max(0, y0), max(0, x0)
+        sub = a[ya - y0:y1 - y0, xa - x0:x1 - x0]
+        m = (sub % 16) != 0
+        col[ya:y1, xa:x1][m] = sub[m]
+        special[ya:y1, xa:x1] |= m
+    r['col'], r['walk'] = col, walk
+    r['plain'] = r['plain'] & ~special
+    return r
+
+
+ALTS = {}
+
+
+def room_cells(name, spec):
+    """Kit cells with paint_gate, plus each sluice group's risen and sunken cells,
+    and cells two groups share in every risen set."""
+    saved = TF.paint_room
+    TF.paint_room = lambda s: paint_gate(s)
+    try:
+        rows, cells = _BASE_CELLS(name, dict(spec))
+    finally:
+        TF.paint_room = saved
+    groups = sorted(spec.get('sluice', {}))
+    if not groups:
+        return rows, cells
+    base = paint_gate(spec)['col']
+    touched = {}
+    for g in groups:
+        ra = paint_gate(spec, risen=(g,))
+        for cy in range(spec['h']):
+            for cx in range(spec['w']):
+                sl = (slice(cy * 16, cy * 16 + 16), slice(cx * 16, cx * 16 + 16))
+                if not (ra['col'][sl] == base[sl]).all():
+                    touched.setdefault((cx, cy), []).append(g)
+
+    def put(key, risen, cell_list):
+        ra = paint_gate(spec, risen=tuple(risen))
+        for (cx, cy) in cell_list:
+            sl = (slice(cy * 16, cy * 16 + 16), slice(cx * 16, cx * 16 + 16))
+            cv = Canvas(16, 16)
+            cv.px = ra['col'][sl].tolist()
+            blocked = 1.0 - ra['walk'][sl].mean()
+            low = 1.0 - ra['walk'][cy * 16 + 6:cy * 16 + 16, cx * 16:cx * 16 + 16].mean()
+            cells[f'{name}_{key}_{cx}_{cy}'] = (cv, TF.SOLID if (blocked > 0.45 or low > 0.3) else 0)
+            ALTS.setdefault(name, {}).setdefault(key, []).append((cx, cy))
+    for g in groups:
+        own = sorted(c for c, t in touched.items() if t == [g])
+        put(g + '1', (g,), own)
+        put(g + '0', (), own)
+    shared = sorted(c for c, t in touched.items() if len(t) > 1)
+    if shared:
+        for k in range(0, len(groups) + 1):
+            for lit in itertools.combinations(groups, k):
+                put('mix_' + ''.join(lit), lit, shared)
+    return rows, cells
+
+
+_BASE_CELLS = TF.room_cells
+
+ROOM_SETS = {
+    'gate_cave': ('gull_4',),
+    'gate_lo': ('gate_stair',),
+    'gate_mid': ('gate_causeway',),
+    'gate_hi': ('gate_sluice',),
+}
+PROPS = {k: set() for k in ROOM_SETS}
+
+
+def build_gate(name, outdir=None):
+    """Build one Seabed Gate tileset with the fort kit under this file's rooms and dressing."""
+    saved = (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells,
+             TF.FLOORS.get('peat'))
+    TF.PALS = DRESS['gate_cave' if name == 'gate_cave' else 'gate']
+    TF.DARK, TF.LIGHT = TF._shift_maps()
+    if name != 'gate_cave':
+        TF.FLOORS['peat'] = clockstone_tex       # the islands are Clockwright stone here
+    specs = rooms()
+    TF.rooms = lambda: specs
+    TF.ROOM_SETS = ROOM_SETS
+    TF.ROOMS_JSON = ROOMS_JSON
+    TF.room_cells = room_cells
+    TF.PROP_SETS[name] = PROPS.get(name, set())
+    try:
+        ts = TF.build_fort(name, outdir)
+        if outdir:
+            import json
+            path = os.path.join(outdir, ROOMS_JSON)
+            data = json.load(open(path))
+            for rn in ROOM_SETS[name]:
+                data[rn + ':alts'] = ALTS.get(rn, {})
+                data[rn + ':levers'] = specs[rn].get('levers', {})
+                data[rn + ':groups'] = sorted(specs[rn].get('sluice', {}))
+            json.dump(data, open(path, 'w'), indent=0)
+        return ts
+    finally:
+        (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells, peat) = saved
+        TF.FLOORS['peat'] = peat
+
+
+if __name__ == '__main__':
+    # preview: python3 tools/art/ts_tower_gate.py [room] -> /tmp/gate_<room>.png
+    from PIL import Image
+    specs = rooms()
+    for rn in (sys.argv[1:] or list(specs)):
+        TF.PALS = DRESS['gate_cave' if rn == 'gull_4' else 'gate']
+        TF.DARK, TF.LIGHT = TF._shift_maps()
+        peat = TF.FLOORS['peat']
+        if rn != 'gull_4':
+            TF.FLOORS['peat'] = clockstone_tex
+        for tag, risen in (('base', ()), ('risen', tuple(specs[rn].get('sluice', {})))):
+            r = paint_gate(specs[rn], risen=risen)
+            pal = [c for p in TF.PALS for c in p]
+            col = r['col']
+            rgb = np.zeros(col.shape + (3,), np.uint8)
+            for i in np.unique(col):
+                if i >= 16 and (i - 16) < len(pal):
+                    rgb[col == i] = pal[i - 16]
+            Image.fromarray(rgb).save(f'/tmp/gate_{rn}_{tag}.png')
+            print(rn, tag)
+        TF.FLOORS['peat'] = peat

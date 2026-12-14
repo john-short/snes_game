@@ -13,6 +13,13 @@ def bayer(x, y):
     return (BAYER4[y % 4][x % 4] + 0.5) / 16.0
 
 
+def cheq(x, y):
+    """Drop-in for bayer() in `cheq(x, y) < g` tests that follows STYLE_GUIDE.md: a ramp g gives
+    none (g <= 0.25), a plain 50% checker (0.25 < g <= 0.75) or solid, so a gradient becomes a
+    2-step transition band with one checker step, never a Bayer fill."""
+    return 0.25 if (x + y) & 1 else 0.75
+
+
 def soft_quadrants(inner, outer, depth=3, radius=5, soft=2.0, edge=None, edge2=None, seed=0,
                    variants=3, wobble=1.6, rim=None, rim_w=4.0, rim_out=None, rim_e=0.0, rim_e_tex=None):
     """Auto-tile pieces like tileset.terrain_quadrants, but the boundary is

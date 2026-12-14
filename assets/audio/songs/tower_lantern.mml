@@ -8,6 +8,7 @@
 ; in C major on tubular bells over strings: C G Am F | C G F G); A' 8 (flute
 ; with a violin double). ~91 s.
 #tempo 84
+#gain 0.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 5 56 38 34 1
 #sfxvoices 7 8
 #def TA c4 f4 a-2 | g4. f8 e4 c4 | d-4 f4 b-2 | a-4. g8 f2 | f4 a-4 > c4 < b-8 a-8 | g4 > d-4 c2 < | b-8 a-8 g8 f8 e4 g4 | f1 |
