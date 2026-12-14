@@ -14,13 +14,8 @@ StartBattle:
  sta bt_form
  jsl HwPause             ; the field's glow / swell / letterbox channels off (hwfx.asm)
  jsr BtTransition
- ; a fight from the world map: world_on off for the battle, or the NMI keeps
- ; pointing ch1/ch2 at the world's perspective bank (w_bank): the backdrop
- ; parallax reads garbage and the sky gradient scribbles CGRAM (party sprites
- ; and the horizon garbled). Back on before WorldReenter is chosen.
- lda world_on
- sta bt_wworld
- stz world_on
+ lda #1
+ sta bt_on               ; the NMI leaves ch1/ch2's bank to the battle (world-map fights)
  jsr BtInit
  jsl FxInit
  pla
@@ -45,6 +40,7 @@ StartBattle:
  jsr BdOff
  jsr EmOff
  stz m7_on
+ stz bt_on               ; (before the game over jump too)
  jsr BtWriteBack
  ; defeat without 'canlose': straight to the game over screen
  lda bt_result
@@ -56,8 +52,7 @@ StartBattle:
 +
  lda #0
  sta cursor_on
- lda bt_wworld
- sta world_on
+ lda world_on
  beq +
  jsl WorldReenter        ; a fight on the world map (field/world.asm)
  bra ++

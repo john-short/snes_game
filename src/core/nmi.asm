@@ -142,6 +142,8 @@ Nmi:
  sta M7Y
  lda world_on            ; world map: this heading's perspective tables' bank
  beq +
+ lda bt_on               ; (not in a fight from the world map: the battle's own ch1/ch2
+ bne +                   ; tables are in $7E; w_bank there garbled backdrop and party)
  lda w_bank
  sta $4314
  sta $4324
