@@ -246,6 +246,10 @@ from painted_ch6b import PAINTED_CH6B  # noqa: E402
 PAINTED.update(PAINTED_CH6B)
 from painted_ch7 import PAINTED_CH7  # noqa: E402
 PAINTED.update(PAINTED_CH7)
+from painted_ch7b import PAINTED_CH7B  # noqa: E402
+PAINTED.update(PAINTED_CH7B)
+from painted_ch8 import PAINTED_CH8  # noqa: E402
+PAINTED.update(PAINTED_CH8)
 
 
 # ---------------------------------------------------------------------------
@@ -260,7 +264,7 @@ HUMAN_HEIGHT = {
     'knight:barnacle': 54, 'knight:reef': 54, 'knight:coral': 54,
     'knight:mirror': 54, 'knight:ice': 54,
     'soldier:navy': 54, 'soldier:red': 54, 'bosun:signal': 54,
-    'soldier_boss:gold': 60, 'robed:ambry': 60, 'captain:orme': 60,
+    'soldier_boss:gold': 60, 'robed:ambry': 60, 'captain:orme': 60, 'captain:marine': 60,
 }
 
 

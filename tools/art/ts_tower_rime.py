@@ -116,6 +116,318 @@ def seal_decal(w, h, seed, open_=False):
     return _np_canvas(out)
 
 
+SHEET = 64                                              # the ice sheet repeats every 4x4 cells
+
+
+def ice_sheet(seed=0):
+    """Polished floor ice, SHEET px square and seamless: dark steel-blue ice under broad soft
+    sheen bands (2:1, lit from the north-west windows) that fade through an ordered dither, a few
+    long hair cracks with a pale lip, rare glints. Ground palette only."""
+    rng = random.Random(900 + seed)
+    n = SHEET
+    ys, xs = np.mgrid[0:n, 0:n].astype(float)
+    bay = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0)[
+        ys.astype(int) % 4, xs.astype(int) % 4]
+    u = (xs * 2 + ys) / n * 2 * math.pi                  # periodic along the 2:1 sheen
+    v = (ys * 2 - xs) / n * 2 * math.pi
+    sheen = 0.55 * np.sin(u + 0.7) + 0.25 * np.sin(2 * u + 2.1) + 0.2 * np.sin(v + 1.3)
+    out = np.full((n, n), P(1, 11), int)
+    out[sheen + 0.5 * bay > 0.55] = P(1, 12)
+    out[(sheen > 0.78) & (bay < 0.2)] = P(1, 10)
+    # hair cracks: long thin walks, wrapped so the repeat stays seamless; a pale lip below
+    for _ in range(4):
+        x, y = rng.randrange(n), rng.randrange(n)
+        dx = rng.choice((1, -1))
+        for _ in range(rng.randrange(10, 22)):
+            out[y % n, x % n] = P(1, 13)
+            if out[(y + 1) % n, x % n] != P(1, 13):
+                out[(y + 1) % n, x % n] = P(1, 10)
+            x += dx if rng.random() < 0.7 else 0
+            y += rng.choice((0, 0, 1, -1))
+    for _ in range(6):
+        out[rng.randrange(n), rng.randrange(n)] = ICE[2]
+    return out
+
+
+def ice_pillar(seed):
+    """An ice pillar standing on the sheet, 18x32 px: frosted, lit on the left, snow on its
+    head, a dark contact shadow round its foot (the decal sits one cell up from its cell)."""
+    rng = random.Random(seed)
+    w, h = 18, 32
+    out = np.zeros((h, w), int)
+    ys, xs = np.mgrid[0:h, 0:w].astype(float)
+    shadow = ((xs - 9.5) / 8.5) ** 2 + ((ys - 29) / 2.6) ** 2 <= 1
+    out[shadow] = P(1, 13)
+    for y in range(3, 30):
+        wob = int(round(math.sin(y * 0.6 + seed) * 0.6))
+        x0, x1 = 3 + wob, 15 + wob
+        for x in range(x0, x1):
+            f = (x - x0) / (x1 - x0)
+            c = P(1, 6) if f < 0.18 else P(1, 5) if f < 0.36 else P(1, 12) if f < 0.7 else P(1, 11)
+            if 0.36 <= f < 0.7 and (x + y * 3 + seed) % 7 == 0:
+                c = P(1, 10)
+            out[y, x] = c
+        out[y, x0] = P(1, 13); out[y, x1 - 1] = P(1, 1)
+    for _ in range(3):                                   # facets
+        y = rng.randrange(8, 26); x = rng.randrange(6, 12)
+        out[y, x:x + 3] = P(1, 10)
+    out[1:4, 4:14] = P(1, 7); out[0, 6:12] = P(1, 7); out[4, 4:14] = P(1, 6)
+    out[1, 4] = out[1, 13] = 0
+    out[29, 3:15] = P(1, 1)
+    return _np_canvas(out)
+
+
+# ---- the mirror floor (rime_glass): the ice remembers the room ----
+# The safe path across the frozen hall, cell by cell from the entry (12,20) to the stair recess (16,10).
+# On it the ice shows the gallery as Liss kept it: a red runner, brass lamp-light, reflected and
+# rippled; everywhere else the ice is thin (tools/maps/ch6.py puts a drop-back trigger on each cell).
+GLASS_PATH = [(12, 20), (12, 19), (12, 18), (11, 18), (10, 18), (9, 18), (8, 18), (7, 18), (6, 18), (6, 17),
+              (6, 16), (6, 15), (6, 14), (7, 14), (8, 14), (9, 14), (10, 14), (10, 15), (10, 16), (11, 16),
+              (12, 16), (13, 16), (14, 16), (15, 16), (15, 15), (15, 14), (15, 13), (16, 13), (17, 13), (18, 13),
+              (18, 12), (18, 11), (17, 11), (16, 11)]
+GLASS_FLOOR = [(x, y) for y in range(11, 21) for x in range(3, 21)]     # the frozen hall
+
+
+def glass_cell(cx, cy, path, seed=0):
+    """One cell of the remembered runner, in the cloth palette (6): the reflection is deeper and
+    warmer than the ice round it. The runner joins the neighbouring path cells; ripples break it
+    into short horizontal dashes, brass lamp-light glints at its edges."""
+    rng = random.Random(seed * 1000 + cx * 37 + cy)
+    # cloth palette: 2-5 navy, 6-7 brass, 8-10 keeper red
+    out = np.full((16, 16), P(6, 3), int)                 # navy ice depth
+    ys, xs = np.mgrid[0:16, 0:16]
+    rip = ((ys + (cx * 5 + cy * 3)) % 4 == 0)
+    out[rip & ((xs + ys * 3 + cx) % 5 < 3)] = P(6, 4)
+    n = {(dx, dy) for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)) if (cx + dx, cy + dy) in path}
+    run = np.zeros((16, 16), bool)
+    run[3:13, 3:13] = True
+    if (0, -1) in n: run[0:3, 3:13] = True
+    if (0, 1) in n: run[13:16, 3:13] = True
+    if (-1, 0) in n: run[3:13, 0:3] = True
+    if (1, 0) in n: run[3:13, 13:16] = True
+    # seen through the ice: the runner's red comes up in ripple-broken bands over the dark
+    band = ((ys + cx * 3 + cy) % 4 < 2)
+    red = np.where(band, np.where((xs + ys) % 2 == 0, P(6, 9), P(6, 8)), np.where((xs + ys) % 3 == 0, P(6, 8), P(6, 2)))
+    out[run] = red[run]
+    edge = run & ~np.roll(run, 1, 0) | run & ~np.roll(run, -1, 0) | run & ~np.roll(run, 1, 1) | run & ~np.roll(run, -1, 1)
+    out[edge & band] = P(6, 6)                            # the brass binding, broken by ripples
+    out[edge & ~band] = P(6, 2)
+    for _ in range(2):
+        y, x = rng.randrange(16), rng.randrange(16)
+        if not run[y, x]:
+            out[y, x] = P(6, 7)                           # lamp-light caught in the ice
+
+    return _np_canvas(out)
+
+
+ICE_CH = 'ABCDEFGHIJKLMNOP'                             # layout chars of the shared sheet cells
+
+
+def lay_ice(spec, rows, cells, rn):
+    """Lay the ice sheet over the room's 'ice' cells: pixels of plain floor become ice, the rest
+    (contact shadows, the foot of a wall, a pillar's base) stay as painted. Cells that come out as
+    pure sheet share SHEET/16 squared metatiles (ICE_CH letters in the layout rows); edge cells keep their own.
+    Every ice cell gets the ICE attribute (field.asm PlayerSlide)."""
+    from tileset import ICE as A_ICE
+    ice = set(spec.get('ice', ()))
+    if not ice:
+        return rows, cells
+    r = TF.paint_room({k: v for k, v in spec.items() if k not in ('alts', 'ice', 'glass', 'slick')})
+    col, plain, floor0 = r['col'], r['plain'], r['floor0']
+    sheet = ice_sheet(spec.get('seed', 0))
+    slick = A_ICE if spec.get('slick', True) else 0
+    k = SHEET // 16
+    rows = [list(row) for row in rows]
+    for j in range(k * k):
+        ox, oy = (j % k) * 16, (j // k) * 16
+        cells[f'{rn}_ice_{ICE_CH[j]}'] = (_np_canvas(sheet[oy:oy + 16, ox:ox + 16]), slick)
+    for (cx, cy) in sorted(ice):
+        if rows[cy][cx] == 'm':
+            continue
+        sl = (slice(cy * 16, cy * 16 + 16), slice(cx * 16, cx * 16 + 16))
+        j = (cy % k) * k + cx % k
+        ox, oy = (cx % k) * 16, (cy % k) * 16
+        sh = sheet[oy:oy + 16, ox:ox + 16]
+        floorish = plain[sl] & ((col[sl] == floor0[sl]) | (col[sl] == floor0[sl][:, ::-1]))
+        px = np.where(floorish, sh, col[sl])
+        nm = f'{rn}_{cx}_{cy}'
+        if (px == sh).all():
+            rows[cy][cx] = ICE_CH[j]
+            cells.pop(nm, None)
+        else:
+            attr = cells[nm][1] if nm in cells else 0
+            cells[nm] = (_np_canvas(px), attr | slick)
+            rows[cy][cx] = 'p'
+    glass = list(spec.get('glass', ()))
+    for (cx, cy) in glass:                                    # the remembered runner (walkable, no ICE)
+        sl = (slice(cy * 16, cy * 16 + 16), slice(cx * 16, cx * 16 + 16))
+        gc = np.array(glass_cell(cx, cy, set(glass), spec.get('seed', 0)).px)
+        floorish = plain[sl] & ((col[sl] == floor0[sl]) | (col[sl] == floor0[sl][:, ::-1]))
+        if not floorish.all():                                # a wall's foot or shadow: keep it, in pal 1
+            gc = np.where(floorish, gc, col[sl])
+        nm = f'{rn}_{cx}_{cy}'
+        cells[nm] = (_np_canvas(gc), cells[nm][1] if nm in cells else 0)
+        rows[cy][cx] = 'p'
+    return [''.join(row) for row in rows], cells
+
+
+def ice_cliff(w, h, seed=0):
+    """The Rime Shelf's edge seen from the drained seabed below it: the shelf top (snow, a lip of
+    icicles), a face of old blue ice in vertical flutes lit from the left, a dark crevice or two, the
+    foot ragged where it meets the snow, a cold shadow on the snow. Repeats every 128 px across so
+    its tiles are shared. Ground palette only."""
+    rng = random.Random(400 + seed)
+    out = np.zeros((h, w), int)
+    xs = np.arange(w)
+    ph = 2 * math.pi * xs / 128
+    foot = (h - 14 + 5 * np.sin(ph + seed) + 3 * np.sin(2 * ph + 1.7) + 2 * np.sin(4 * ph + 0.3)).astype(int)
+    lip = (26 + 3 * np.sin(ph * 1 + 2.2) + 2 * np.sin(3 * ph)).astype(int)
+    # flutes of uneven width (6-22 px), the pattern wrapping every 128 px
+    fpos = np.zeros(128)
+    x, widths = 0, []
+    while x < 128:
+        fw = rng.choice((6, 8, 10, 12, 14, 18, 22))
+        fw = min(fw, 128 - x) if 128 - x >= 6 else fw
+        widths.append((x, fw)); x += fw
+    for x0, fw in widths:
+        for k in range(fw):
+            if x0 + k < 128:
+                fpos[x0 + k] = k / fw
+    for x in range(w):
+        out[:lip[x], x] = P(1, 6) if (x // 3 + seed) % 5 else P(1, 7)          # the shelf top, snow
+        out[max(0, lip[x] - 2):lip[x], x] = P(1, 5)
+        f = fpos[x % 128]
+        for y in range(lip[x], foot[x]):
+            depth = (y - lip[x]) / max(1, foot[x] - lip[x])
+            if f < 0.18:
+                c = P(1, 5)
+            elif f < 0.5:
+                c = P(1, 12)
+            elif f < 0.85:
+                c = P(1, 11)
+            else:
+                c = P(1, 13)
+            if depth > 0.75 and c == P(1, 12):
+                c = P(1, 11)
+            if depth > 0.85 and c == P(1, 11) and (x + y) % 2:
+                c = P(1, 13)
+            out[y, x] = c
+        # icicles off the lip
+        ln = int(3 + 6 * abs(math.sin(x * 0.9 + seed))) if x % 3 else 0
+        for y in range(lip[x], min(foot[x], lip[x] + ln)):
+            out[y, x] = P(1, 7) if y < lip[x] + ln - 1 else P(1, 15)
+        out[foot[x]:foot[x] + 2, x] = P(1, 13)                                  # the foot
+        for y in range(foot[x] + 2, min(h, foot[x] + 8)):                         # cold shadow, dithered
+            if (x + y) % 2 == 0 or y < foot[x] + 4:
+                out[y, x] = P(1, 9)
+    for _ in range(2):                                                          # crevices
+        x0 = rng.randrange(0, 128)
+        for k in range(2):
+            x = x0 + k * 128
+            if x >= w:
+                continue
+            y = lip[x] + 4
+            while y < foot[min(w - 1, x)] - 2:
+                out[y, x] = P(1, 1)
+                if x + 1 < w:
+                    out[y, x + 1] = P(1, 13)
+                y += 1
+                if rng.random() < 0.2:
+                    x = min(w - 2, x + rng.choice((-1, 1)))
+    for x in range(0, w, 1):                                                    # glints
+        if (x * 37) % 53 == 0:
+            out[lip[x] + 10, x] = P(1, 15)
+    return _np_canvas(out), foot
+
+
+def sand_runner(seed=0):
+    """The Tern: a Kestrel tender, a sand-runner lying hove to on the ice with her sail furled on
+    the boom. Seen from the south and above (3/4), bow to the west: a long hull on a cross-plank
+    whose ends ride on two iron runners, a third runner under the bow, a tall mast with stays."""
+    import fort_dress as D
+    W_, H_ = 120, 92
+    cv = Canvas(W_, H_)
+    cy = 66                                                           # the hull's waterline
+    # the cross-plank (runs north-south under the hull), its runners at each end
+    cv.rect(62, cy - 22, 6, 36, D.WOOD[2]); cv.vline(62, cy - 22, 36, D.WOOD[4]); cv.vline(67, cy - 22, 36, D.WOOD[1])
+    for ry in (cy - 24, cy + 13):
+        cv.rect(46, ry, 38, 3, D.IRON[1]); cv.hline(46, ry, 38, D.IRON[3])
+        cv.set(45, ry + 1, D.IRON[2]); cv.set(84, ry + 1, D.IRON[2])
+    cv.rect(6, cy + 6, 22, 3, D.IRON[1]); cv.hline(6, cy + 6, 22, D.IRON[3])      # the bow runner
+    # hull: a long narrow boat, bow west
+    for x in range(4, 116):
+        t = (x - 4) / 112
+        half = int(11 * math.sin(math.pi * min(1, t * 1.1 + 0.06)) ** 0.55)
+        if half < 1:
+            continue
+        for y in range(cy - half, cy + half):
+            u = (y - (cy - half)) / (2 * half)
+            c = D.WOOD[4] if u < 0.25 else D.WOOD[3] if u < 0.6 else D.WOOD[2] if u < 0.85 else D.WOOD[1]
+            if (y - cy) % 4 == 0 and 0.2 < u < 0.8 and x % 23:
+                c = D.WOOD[2]
+            cv.set(x, y, c)
+        cv.set(x, cy - half, D.WOOD[5])
+        cv.set(x, cy + half - 1, D.TAR[0])
+        if 0.15 < t < 0.85:
+            cv.set(x, cy + half - 3, D.NAVY[2] if x % 11 else D.GOLD[0])
+    cv.rect(80, cy - 5, 22, 9, D.WOOD[1]); cv.rect(81, cy - 4, 20, 7, D.WOOD[0])   # the cockpit
+    # mast, stays, boom with the furled sail
+    mx = 50
+    cv.ellipse(mx, cy - 2, 3, 2, D.IRON[2])
+    cv.vline(mx, 2, cy - 3, D.WOOD[2]); cv.vline(mx + 1, 2, cy - 3, D.WOOD[1]); cv.vline(mx - 1, 3, cy - 4, D.WOOD[3])
+    cv.hline(mx - 6, 20, 13, D.WOOD[2])                                             # the crosstree
+    cv.line(mx, 3, 5, cy - 4, D.CANVAS[0]); cv.line(mx + 1, 3, 114, cy - 4, D.CANVAS[0])
+    cv.line(mx - 6, 20, mx - 9, cy - 6, D.CANVAS[0]); cv.line(mx + 6, 20, mx + 9, cy - 6, D.CANVAS[0])
+    for x in range(mx + 1, 104):
+        y = cy - 8 + (x - mx) // 14
+        cv.set(x, y, D.WOOD[2])
+        for k in range(1, 5):
+            cv.set(x, y - k, D.SAIL[2] if k < 2 else D.SAIL[1] if k < 4 else D.SAIL[0])
+        if (x - mx) % 9 == 0:
+            for k in range(0, 5):
+                cv.set(x, y - k, D.CANVAS[1])
+    for y in range(3, 9):                                             # a Kestrel pennant, streaming east
+        for x in range(mx + 2, mx + 16 - y):
+            cv.set(x, y + int(math.sin(x * 0.5 + seed)), D.RED[1] if y < 6 else D.RED[0])
+    return D.Piece(cv, block=(4, cy - 26, 116, cy + 17), sh=6)
+
+
+def tent(seed=0):
+    """A ridge tent of sailcloth, its door flap tied back, snow on the windward side."""
+    import fort_dress as D
+    cv = Canvas(40, 30)
+    for y in range(4, 28):
+        half = int((y - 4) * 0.75) + 2
+        for x in range(20 - half, 20 + half):
+            c = D.SAIL[2] if x < 20 else D.SAIL[1]
+            if x < 20 - half + 2:
+                c = D.SAIL[0]
+            cv.set(x, y, c)
+    for y in range(14, 28):
+        cv.set(20, y, D.TAR[0]); cv.set(21, y, D.TAR[0])
+    for y in range(18, 28):
+        for x in range(21, 21 + (y - 18) // 2):
+            cv.set(x, y, D.WOOD[0])
+    cv.vline(20, 1, 4, D.WOOD[2])
+    return D.Piece(cv, block=(2, 10, 38, 29), sh=4)
+
+
+def frozen_lamp(seed=5):
+    """The Rime Light's great lens, white with frost: the kit's clear lens (ts_tower.great_lamp) with
+    every prism furred over, frost thickest on the upper rings, rime on the brass cage."""
+    pc = TT.great_lamp('clear', seed)
+    arr = np.array(pc.cv.px)
+    rng = np.random.RandomState(seed)
+    h = arr.shape[0]
+    solid = (arr != 0) & (arr % 16 != 1)
+    ys = np.arange(h)[:, None] * np.ones_like(arr)
+    p = 0.55 - 0.4 * ys / h                                   # thicker at the top
+    frost = solid & (rng.rand(*arr.shape) < p) & (ys < 0.62 * h)      # the lens, not the pedestal
+    arr[frost] = np.where(rng.rand(*arr.shape) < 0.6, SNOW[1], SNOW[2])[frost]
+    pc.cv.px = arr.tolist()
+    return pc
+
+
 def dais_frozen(r=20):
     """The Rime Light's lamp dais, rimed over: a ring of brass under frost."""
     c = TT.dais_decal(r)
@@ -190,28 +502,59 @@ def rooms():
         alts=[('open', dict(decals=[(seal[0], seal[1], seal_decal(seal[2] - seal[0], seal[3] - seal[1], 3, open_=True))]),
                [(x, y) for x in range(20, 25) for y in (9, 10, 11)], 'walk')],
     )
-    # ==== floor 3: the frozen gallery (Mira alone): a ring of ice pillars, braziers dark ====
-    R['rime_3'] = dict(
+    # ==== floor 3: the frozen gallery (Mira alone): the floor is one sheet of ice and a step on it
+    # carries you until something stops you; eight ice pillars to stop against, the stair landing
+    # (north-west) and the entry (south) are dry flags. The route (tools/emu/play_ch6_rime.py,
+    # checked for dead ends by the bot): up, right, down, right, up, left, up, left, up, left. ====
+    pillars = ((5, 12), (6, 17), (7, 11), (14, 18), (14, 19), (15, 19), (19, 13), (20, 16))
+    gallery = dict(
         w=26, h=24, seed=140, kind='flags', wall='brick',
         floor=[('ell', C(13), C(16), C(11.5), C(6.5)), ('rect', C(12), C(22), C(14), C(24)),
                ('rect', C(3), C(9), C(6), C(12))],
         features=[(C(4), 'arch', C(11)), (C(9), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon'),
                   (C(21), 'window_moon')],
-        decals=[(C(x), C(y) - 8, ice_wall_decal(16, 22, 10 + i))
-                for i, (x, y) in enumerate(((8, 14), (17, 14), (6, 17), (19, 17), (9, 19), (16, 19)))],
-        block=[(C(x), C(y) - 2, C(x) + 16, C(y) + 14)
-               for (x, y) in ((8, 14), (17, 14), (6, 17), (19, 17), (9, 19), (16, 19))],
+        decals=[(C(x) - 1, C(y) - 16, ice_pillar(10 + i)) for i, (x, y) in enumerate(pillars)],
+        block=[(C(x), C(y) - 2, C(x) + 16, C(y) + 14) for (x, y) in pillars],
         doors=[(4, 10), (5, 10)],
+    )
+    R['rime_3'] = gallery
+    R['rime_3']['ice'] = [(x, y) for y in range(10, 21) for x in range(2, 24)
+                          if (x, y) not in pillars and not (x <= 5 and y <= 11)]
+    # ==== the mirror floor (Mira alone, between the keeper's rooms and the gallery): a long frozen
+    # hall whose ice remembers the room as Liss kept it; the remembered runner is the safe way ====
+    R['rime_glass'] = dict(
+        w=24, h=24, seed=144, kind='flags', wall='brick',
+        floor=[('rect', C(3), C(11), C(21), C(21)), ('rect', C(11), C(21), C(13), C(24)),
+               ('rect', C(15), C(9), C(18), C(11))],
+        features=[(C(15), 'arch', C(11)), (C(5), 'window_moon'), (C(9), 'banner'), (C(19.5), 'window_moon')],
+        doors=[(15, 10), (16, 10), (17, 10)],
+    )
+    R['rime_glass']['ice'] = [c for c in GLASS_FLOOR if c not in GLASS_PATH]
+    R['rime_glass']['glass'] = GLASS_PATH
+    R['rime_glass']['slick'] = False                      # thin, not slippery: a wrong step drops you back
+    # ==== Interlude B: the Rime Shelf edge. The drained seabed runs up to the foot of the ice
+    # shelf; the Tern lies hove to under it, her crew camped by a fire ====
+    cliff, _foot = ice_cliff(C(32), C(6) + 10, 3)
+    R['shelf_edge'] = dict(
+        w=32, h=24, seed=150, kind='sand', wall='brick',
+        floor=[('rect', 0, 0, C(32), C(24))],
+        decals=[(0, 0, cliff)],
+        block=[(0, 0, C(32), C(5) + 6)],
+        inlays=[('puddle', C(5), C(15), 30, 8), ('puddle', C(8), C(19), 18, 5), ('puddle', C(27), C(21), 22, 6)],
+        dress=[(C(22), C(10) - 2, sand_runner(1)),
+               (C(7), C(8) - 6, tent(2)), (C(10) - 4, C(7), tent(3)),
+               (C(4), C(10), D.sacks(155, n=3)), (C(18) + 4, C(8), D.crate(20, 20, seed=156)),
+               (C(19) + 6, C(8) + 10, D.barrel(157, lying=True)), (C(5), C(12), D.oil_cask(158))],
     )
     # ==== the lamp room: the frozen dais, the keeper's chair, Liss's log ====
     R['rime_top'] = dict(
         w=22, h=24, seed=142, kind='flags', wall='brick',
         floor=[('ell', C(11), C(16), C(9.5), C(6.5)), ('rect', C(10), C(22), C(12), C(24))],
         features=[(C(4), 'window_moon'), (C(8), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon')],
-        decals=[(C(11) - 22, C(13.5) - 18, dais_frozen())],
-        block=[(C(10), C(13), C(12), C(14.5))],
         inlays=[('puddle', C(6), C(18), 12, 4), ('puddle', C(16), C(19), 10, 4)],
-        dress=[(C(15) + 6, C(11) + 4, D.desk(34, 18, seed=54, things=[('openbook', 3, 2), ('lamp', 24, -2)])),
+        dress=[(C(11) - 32, C(14.6) - 76, frozen_lamp(5)),
+               (C(14) + 1, C(15) - 2, D.chair('n')),            # the keeper's chair: the Hoarfrost sits in it
+               (C(15) + 6, C(11) + 4, D.desk(34, 18, seed=54, things=[('openbook', 3, 2), ('lamp', 24, -2)])),
                (C(16) + 6, C(10) + 2, D.chair('s')), (C(3) + 6, C(14) - 4, D.oil_cask(51)),
                (C(4) + 8, C(15), D.oil_cask(52)), (C(6) + 6, C(15) + 6, D.wick_spool())],
     )
@@ -220,11 +563,14 @@ def rooms():
 
 ROOM_SETS = {
     'rime_out': ('rime_isle',),
+    'rime_shelf': ('shelf_edge',),
     'rime_in': ('rime_1',),
     'rime_mid': ('rime_2',),
-    'rime_hi': ('rime_3', 'rime_top'),
+    'rime_glass': ('rime_glass',),
+    'rime_hi': ('rime_3',),
+    'rime_lamp': ('rime_top',),
 }
-PROPS = {'rime_out': {'crate'}, 'rime_in': {'crate', 'keg', 'brazier'}, 'rime_mid': set(), 'rime_hi': set()}
+PROPS = {'rime_out': {'crate'}, 'rime_shelf': {'brazier'}, 'rime_in': {'crate', 'keg', 'brazier'}, 'rime_mid': set(), 'rime_glass': set(), 'rime_hi': set(), 'rime_lamp': set()}
 
 
 def build_rime(name, outdir=None):
@@ -239,9 +585,10 @@ def build_rime(name, outdir=None):
     base_cells = saved[6]
 
     def room_cells(rn, spec):
-        sp = {k: v for k, v in spec.items() if k != 'alts'}
+        sp = {k: v for k, v in spec.items() if k not in ('alts', 'ice', 'glass', 'slick')}
         rows, cells = base_cells(rn, sp)
-        for nm, cv, attr in TT.paint_alts(rn, spec):
+        rows, cells = lay_ice(spec, rows, cells, rn)
+        for nm, cv, attr in TT.paint_alts(rn, {k: v for k, v in spec.items() if k not in ('ice', 'glass', 'slick')}):
             cells[nm] = (cv, attr)
         return rows, cells
     TF.rooms = lambda: specs

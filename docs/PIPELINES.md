@@ -76,6 +76,12 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    964, Hask 1011 of 1024 (noise zones, curved boardwalks and inlays were what had to go). tools/maps/ch6.py
    `room_map()` puts each alternate's cells in hidden rows and writes `tw_<room>_<alt>` scripts
    (build/scripts/gen_ch6.evt) that copy them in; the floor's init calls them to re-apply puzzle state.
+   The Rime Light has its own layer too, tools/art/ts_tower_rime.py (`rime` dressing; json build/gfx/rime_rooms.json;
+   maps in tools/maps/ch6.py `rime()`/`shelf()`). A room may list `ice` cells: `lay_ice` lays the 64-px `ice_sheet`
+   over their plain-floor pixels; cells that come out as pure sheet share 16 metatiles (layout letters `A`-`P`,
+   `<room>_ice_<letter>`), edge cells stay `<room>_x_y`; every ice cell gets attribute `ICE` (sliding, unless the room
+   sets `slick=False`). `glass` cells (the mirror floor) are painted by `glass_cell` in the cloth palette: the runner
+   reflected under the ice.
    Tower identities (towers r1, Dec 14): wall kinds are dispatched through `ts_tower.WALLS` (`_wall_strip_z`); a
    tower file adds its own kind there and installs the dispatcher in its build function (and preview):
    `columns` (basalt columns: Skerry isle and tower rooms), `glass` (ts_tower_lantern: night panes in brass
@@ -297,6 +303,10 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
    Follow the style rules in that file's docstring: clean bands, selective outline, 48-64 px normals, readable eyes, facing right.
    Preview with `python3 tools/art/painted_ch1.py out.png`. The sculpt archetypes in `enemy_art.py` are placeholders for chapters not yet built.
    A new battle backdrop is a painted function in `tools/art/bdscenes.py` returning a `bdkit.Scene` (256x224, true colour; register it in `SCENES`), and its name goes at the end of `ORDER` in backdrops.py and `BACKDROPS` in datac.py. Paint with numpy masks and the helpers (`ramp`, `vnoise`, `ridge`, `relief`, `rock`, `cumulus`, `clouds`, `flagstones`, `rubble`, `light_cone`, `town_skyline`...). Leave sky/void pixels transparent and set `s.sky` (colour 0 per line; below the horizon it is what puddles reflect). Set parallax with `s.band(y0, y1, depth, drift, wob)` for layers above line 100 only, set `s.floor` (the first floor line), `s.outdoor = True` for scenes whose far layers may sway, and optionally `s.calm_k` (how much floor detail `calm()` keeps, default 0.55). Compose everything in lines 0-159 (`bdkit.STAGE`). In dark scenes call `stage_light(s, a, col)` for a soft pool of light where the battlers stand. `backdrops.scene()` runs `bdkit.finish()` on every painted scene (floor calming, sway rules, the free filler below 160). Check `python3 tools/art/backdrops.py <name>` (writes build/backdrops_preview.png) and `python3 tools/emu/bd_shots.py <name>` (in-emulator shots).
+   Chapter 7's seabed enemies, Admiral Corvane and the Meridian's deck crew (`captain:marine`, `sailor:bosun`) are in `tools/art/painted_ch7b.py`; Chapter 8's clock enemies, the
+   light-well strays (`wisp:stray`, `golem:cog`, `robed:lost`), the Regulator (`engine_boss:governor`), the Warden and her
+   four phase-1 arms (`warden_arm:brass|frost|iron|glass`) in `tools/art/painted_ch8.py`. No sculpt placeholder is left
+   in a built formation. Humans stay within 1.35x hero height (style guide).
    Chapter 6's scenes are in `tools/art/bdscenes_ch6.py` (it registers into `bdscenes.SCENES`; backdrops.py imports it). Its kit: `tower_room()` (round-tower interior: curved irregular courses, helix stair, transparent lancets that show the HDMA sky; returns the window mask), `ring_floor()` (curved flagstone rings), `only(s, mask, painter, ...)` (keep a painter's result inside a mask, e.g. clouds inside windows), `fire_coral`, `steam`, `plume` (solid smoke column), `lava_ribbon`, `reeds`, `frost_fern`, `icicles`, `far_tower`, `sand_floor`. Heat shimmer and aurora ripple are `s.band(y0, y1, wob=1, wobf=n)` above line 100; interiors keep their wobble (finish() only zeroes their sway).
 3. Add the formation `F(name, [enemies], boss=, song=)` and add it to an `ENCOUNTER_GROUPS` entry `(backdrop, [formations])`. Maps refer to the group by name.
    `pos=[(x, y), ...]` places the pictures by hand (top-left tile) instead of `datac.layout`. `m7=True` makes it a

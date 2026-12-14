@@ -267,7 +267,9 @@ that reviewers should look at. It is a work in progress, not a final report.
   window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
   Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
   stores (oil cans, wick rope, a spare lens wheel).
-- Open: Gallow/Veil interiors on their own sets (waiting for tile compression), wall depth in rooms,
+- Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
+  have their own tilesets, rugs and window light.
+- Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
 ## Tower identities and field/battle match (style review r1 S3/S4, Dec 14, milestones/towers-r1/)
@@ -384,27 +386,38 @@ that reviewers should look at. It is a work in progress, not a final report.
 ## Chapter 6: Interlude B and the Rime Light (first pass, built Dec 14)
 - **Interlude B** (assets/scripts/ch6_interlude_b.evt, prefix `b6_`, ~2,300 words). Any boarding once `MIRE_LIT` and
   `VEIL_LIT` both burn sets `IB_READY` (the generated `w6_sail_*` scripts, m7world.check_docks), which opens dock
-  `shelf` (world 424,214) to `shelf_edge` (first pass: the Shoals tileset at night, the ice cliff drawn as isle rock).
+  `shelf` (world 424,214) to `shelf_edge` (painted whole in ts_tower_rime, tileset `rime_shelf`: the ice cliff of the shelf, the *Tern* on
+  her runners, the picket's tents and fire).
   Beach triggers run `b6_tern`, because a warp in a map's init script never fires: the *Tern*'s picket under Wick Aldous,
   talked down by name with the Kestrel's crew list (`KESTREL_LOG` -> `IB_TALKED`) or fought (`kestrel_crew`: two
   Kestrel Hands L38 + the Bosun L39); the Meridian is anchored across the Seabed Gate; Tamsin reads Corvane's letter
   to Imogen aloud; Hannah Rook gives the way over the ice. Then the Brindle morning (`b6_home`, called from
-  `s6_tolle_init`): Mira has slept round the clock and half again, Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
-- **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,000 words; tools/art/ts_tower_rime.py, 4 tilesets
-  `rime_out/in/mid/hi`; maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
+  `s6_tolle_init`): Mira has slept round the clock and half again (the party is healed), Hob up with a stick, the third verse; `IB_DONE` opens dock `rime`.
+- **The Rime Light** (assets/scripts/ch6_rime.evt, prefix `r6_`, ~3,300 words; tools/art/ts_tower_rime.py, tilesets
+  `rime_out/in/mid/glass/hi` (+ `rime_shelf`); maps in tools/maps/ch6.py `rime()`). The yacht sails on ice with the lantern mast (`w_mast`,
   `W_ICE_MAX` in world.asm). Isle (the station house with Mira's mitten), floor 1 (two braziers thaw the ice wall:
   alt `thaw`), floor 2 (Liss's coat, bunk and log; the ice seal lets the keeper through: alt `open`, Osk, Pell and
-  Tamsin leave), floor 3 and the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
+  Tamsin leave), the mirror floor (`rime_glass`: the ice shows the hall as Liss kept it, a red runner under the ice;
+  `GLASS_PATH` in ts_tower_rime is the safe way, every other ice cell has an `r6_thin` trigger that cracks and drops
+  Mira back to the stair foot), the gallery (`rime_3`: one sheet of sliding ice, `MT_ICE` cells, eight pillars; the
+  route is 11 slides, checked dead-end free; shrines on the dry entry flags and the stair landing), the lamp room alone (`rime_solo`: one Snow Wisp or Hoar Hare at a time, L36), the
   Hoarfrost (L40, undead, resists light/frost/water: Mend cast on it burns it; Left on the ally cursor jumps to the
   foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), Liss's book (the last verse), the relighting
   (`RIME_LIT`), the five lights, the Seabed Gate opening under Brindle, `CH6_END`, home to `tolle_2f` (3,6).
 - Balance (emulator, test start at L40 solo): the Hoarfrost takes ~11 Mends, Mira ends at ~60% HP; the solo foes
-  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp, Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
+  ~99% in balance.py with ~60% HP left. Rime trash (Ice Wisp 38, MAG 1.15 since three of them wiped a healed L41 party in the chain; Frost Hare 38; Rime Seal, Rime Walker 39) for the party of four.
 - Test: tools/emu/play_ch6_rime.py (`play_rime(p)`, `play_tower(p)`; chains from ch6_lantern.state, saves
-  build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`).
-- Open: shelf_edge has no art of its own (Shoals tiles, no snow or ice cliff); the mirror floor (rime_mirror) and the
-  sliding ice from the plan are not built; Hannah Rook's walk to the tower ("I'll tell you about her on the way") is
-  only promised; Interlude B's fight path (no crew list) is not bot-tested; the frozen sea round the isle reads as water.
+  build/ch6_rime.state). The bot casts Mend on the Hoarfrost (playkit battle policy, formation `hoarfrost`), walks
+  `GLASS_PATH` and slides `ICE_ROUTE`. `LS_IB_FIGHT=1` clears `KESTREL_LOG` first so the *Tern*'s picket is fought
+  (saves no state).
+- Review r1 fixes (milestones/rime-r1): the ice closes over the rime_glass stair behind Mira until `RIME_LIT`
+  (`r6_down` triggers on row 22, the rime_2 stair lands her on row 21), so she can't walk out alone; shelf_edge uses
+  group `shelf_quiet` (no random fights, the rimeshelf backdrop for the *Tern* fight); the lamp room has the frosted
+  great lens (`frozen_lamp`) and the keeper's chair, and the Hoarfrost sits in it as a field actor (sprite sheet
+  `hoarfrost`, palette 27) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
+- Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
+  the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
+  opens on the snow south of the camp (the cliff shows once the party walks north).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at
@@ -483,7 +496,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   to 60 px (`painted.HUMAN_HEIGHT`).
 - Menu fix: every big menu portrait showed Mira's frame in the other heroes' colours (`MnSetPortraitBig` dropped the
   char id). The menu now shows a 32x32 bust of each painted hero until the portraits thread's faces replace it.
-- Open: sculpt placeholders (Ch7-8 Drowned Marine, Admiral Corvane) are not scaled; set their height when painted.
+- Ch7-8 humans (painted_ch7b/ch8) measured after the merge: all within the cap except the deck captain ('captain:marine', 64 px), now scaled to 60.
 - Rig rebuild (milestones/battle-party-r1/rig): the frames now come from the shared rig tool (tools/art/rig/,
   PIPELINES.md "Rig tool"): one skeleton per hero with fixed bone lengths, 8x cel render, reduce, cleanup, stamps,
   hand edits. Osk's head is the portraits' wolf armature. Fresh-eyes read: 6.6 vs 5.8 for the direct painter. Raised
@@ -506,8 +519,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   mouth; Ambry a black scholar's cap and crimson coat (palette 26); the hound's front view is a dog (drop ears,
   muzzle); the Index Engine redrawn as a 3/4-view brass cabinet (104x100) and the Bilge Queen reared in an arch;
   enemy motion (P3-10): breathing, hover bob, attack lunge and hit shake via HDMA ch3 (bt_motion.asm).
-- Open from the review: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the rays and
-  knights' barnacles (P3-11). The battle party is being redrawn in painted style (another thread).
+- Ch7-8 pictures (Dec 14): the seabed four, Admiral Corvane (human cap), the five clock enemies, three light-well
+  strays, the Regulator, the Warden (Orla in the keeper's chair) and her four arms painted (painted_ch7b.py,
+  painted_ch8.py); P3-11: the rays redrawn as kites seen from above (sand/mire/night follow), knights' barnacles
+  as crusts. Open: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the Folio Golem's stripes.
+  Enemy gfx banks ~90% full before Ch8's new keys (governor, strays, arms add ~9.5 KB).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
 - P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the
