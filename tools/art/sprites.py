@@ -226,6 +226,20 @@ CUSTOM_FRAMES = {'corvane': corvane_frames, 'tamsin': tamsin_frames, 'marine': m
                  'hound': hound_frames}
 
 
+NO_BOB = {'hound'}
+
+
+def sheet_frames(name, spec):
+    """A sheet's 9 frames as they ship: the body (or custom) frames, then the
+    1 px walk bob on the step frames (chars.bob) for grown-up bodies."""
+    frames = CUSTOM_FRAMES.get(name, chars.body_frames)(spec)
+    if name not in NO_BOB and spec.get('body') != 'child':
+        for i, f in enumerate(frames):
+            if i % 3:
+                chars.bob(f)
+    return frames
+
+
 def frame_bytes(canvas):
     """16x24 canvas (palette-local indices 0-15) -> 192 bytes: 3 rows of 2 tiles."""
     out = bytearray()
@@ -461,7 +475,7 @@ def build(outdir):
     data = bytearray()
     table = []
     for name, pal, spec in SHEETS:
-        frames = CUSTOM_FRAMES.get(name, chars.body_frames)(spec)
+        frames = sheet_frames(name, spec)
         table.append((name, pal, len(data)))
         for f in frames:
             data += frame_bytes(f)

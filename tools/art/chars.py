@@ -628,13 +628,11 @@ def make_body_frame(direction, step, spec, slotmap=None):
     dd = 'down' if d == 'up' else d
     if 'coat' in extras or spec.get('dress'):
         rows = (COAT if 'coat' in extras else DRESS)[dd]
-        if step:
-            last = rows[4]
-            rows = rows[:4] + [last.replace('obbo..obbo', '.obbooobbo').replace('obbo...obbo', '.obbo.obbo.')
-                               if dd == 'down' else last.replace('obbo.obbo', 'obbbobbbo')]
         if body == 'broad':
             rows = _widen(rows)
         paint_shift(rows, ly, 0)
+        if step:
+            _hem_step(c, ly, dd, step, slotmap)
         if 'apron' in extras and d != 'up':
             ap = [(5, 0, "wwwwww"), (5, 1, "wwwwww"), (5, 2, "wwwwww")] if d == 'down' else \
                  [(4, 0, "www"), (4, 1, "www"), (4, 2, "www")]
@@ -653,6 +651,71 @@ def make_body_frame(direction, step, spec, slotmap=None):
         c.px[23][x] = 0 if c.px[23][x] == slotmap['o'] and body != 'adult' else c.px[23][x]
     _shadow(c, w=5 if body == 'child' else 6)
     return c
+
+
+def _hem_step(c, ly, d, step, slotmap):
+    """Walk frames for long skirts and coats (sprite review r1, P1-3): steps 1
+    and 2 used to be the same picture, so the 1,0,2,0 cycle was a 2-frame
+    twitch. Facing the camera: the hem swings toward the planted foot, the
+    other foot lifts to the hem line. In profile: step 1 is a stride with the
+    feet apart under a flared hem, step 2 the passing pose, feet together."""
+    o, b = slotmap['o'], slotmap['b']
+    px = c.px
+    ly = min(ly + 4, c.h - 1) - 4             # child bodies are clipped at the bottom
+    if d == 'down':
+        dx = -1 if step == 1 else 1                    # hem leans toward the planted foot
+        for y in (ly + 2, ly + 3):
+            row = px[y][:]
+            px[y] = [0] * 16
+            for x in range(16):
+                if row[x] and 0 <= x + dx < 16:
+                    px[y][x + dx] = row[x]
+        feet = px[ly + 4][:]
+        keep = range(0, 8) if step == 1 else range(8, 16)
+        lift = range(8, 16) if step == 1 else range(0, 8)
+        px[ly + 4] = [feet[x] if x in keep else 0 for x in range(16)]
+        for x in lift:                                 # the lifted boot shows at the hem
+            if feet[x] == b:
+                px[ly + 3][x] = b
+            elif feet[x] == o and px[ly + 3][x] == 0:
+                px[ly + 3][x] = o
+    else:
+        if step == 1:                                  # stride: hem flares, feet apart
+            for y in (ly + 2, ly + 3):
+                row = px[y][:]
+                xs = [x for x in range(16) if row[x]]
+                if not xs:
+                    continue
+                mid = (xs[0] + xs[-1]) // 2
+                px[y] = [0] * 16
+                for x in xs:
+                    nx = x - 1 if x <= mid else x + 1
+                    if 0 <= nx < 16:
+                        px[y][nx] = row[x]
+                for x in range(xs[0], xs[-1] + 1):     # close the gap the spread left
+                    if px[y][x] == 0:
+                        px[y][x] = row[mid] or o
+            px[ly + 4] = [0] * 16
+            for x, v in zip(range(2, 7), (o, b, b, o, 0)):
+                px[ly + 4][x] = v
+            for x, v in zip(range(10, 14), (o, b, b, o)):
+                px[ly + 4][x] = v
+        else:                                          # passing: feet together under the hem
+            px[ly + 4] = [0] * 16
+            for x, v in zip(range(5, 11), (o, b, b, b, b, o)):
+                px[ly + 4][x] = v
+
+
+def bob(c, ly=19):
+    """Walk bob: on the step frames the head and torso sit 1 px lower (the
+    hips take it), so the cycle reads as weight, not sliding. Applied by
+    sprites.build after any CUSTOM_FRAMES patching (which uses fixed rows)."""
+    px = c.px
+    hip, waist = px[ly][:], px[ly - 1][:]
+    for y in range(ly - 1, 0, -1):
+        px[y] = px[y - 1][:]
+    px[0] = [0] * 16
+    px[ly] = [waist[x] if waist[x] else hip[x] for x in range(16)]
 
 
 def body_frames(spec):
