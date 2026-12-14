@@ -347,6 +347,93 @@ class Compiler:
                     b(int(a[0])); b(int(a[1])); b(int(a[2]) if len(a) > 2 else 160)   # 256ths of a turn a frame / 256
             elif c == 'vista':
                 b(VISTAS[a[0]])
+            elif c == 'tint':
+                b(TINTS[a[0]])
+            elif c == 'ring':                      # ring X Y [AMP]: a bell's shock ring
+                b(int(a[0])); b(int(a[1])); b(int(a[2]) if len(a) > 2 else 6)
+            elif c == 'sky':                       # sky N [steady|fade|flicker] | sky off: the Net through a glass
+                if a[0] == 'off':
+                    b(0); b(0)
+                else:
+                    b(int(a[0])); b({'steady': 0, 'fade': 1, 'flicker': 2}[a[1] if len(a) > 1 else 'steady'])
+            elif c == 'boxtop':                    # boxtop on|off
+                b({'on': 1, 'off': 0}[a[0]])
+        except (IndexError, KeyError, ValueError) as e:
+            raise ScriptError(f'{where}: bad arguments for {c}: {e}')
+
+    def command(self, t, out, where):
+        c = t[0]
+        if c in STAGE:
+            return self.stage(t, out, where)
+        if c not in OP:
+            raise ScriptError(f'{where}: unknown command {c}')
+        if c == 'call':          # resolved in expand(): local label, or another script inlined
+            out.append(('call', t[1], where))
+            return
+        if c == 'ret':
+            out.append(('ret',))
+            return
+        out.append(bytes([OP[c]]))
+        a = t[1:]
+
+        def b(v):
+            out.append(bytes([v & 0xFF]))
+
+        def w(v):
+            out.append(bytes([v & 0xFF, (v >> 8) & 0xFF]))
+
+        def sym16(name):
+            out.append(('sym16', name))
+
+        def sym8(name):
+            out.append(('sym8', name))
+        try:
+            if c in ('end', 'close', 'heal', 'save', 'fadeout', 'fadein', 'ret', 'gameover',
+                     'ending', 'recalc', 'flash', 'setleader', 'follow', 'relight'):
+                pass
+            elif c in ('text', 'ask'):
+                out.append(('str', self.string(a[0])))
+            elif c in ('setflag', 'clrflag'):
+                w(self.flag(a[0], where, setting=(c == 'setflag')))
+            elif c in ('if', 'ifnot'):
+                w(self.flag(a[0], where))
+                out.append(self.target(a, 1, where))
+            elif c == 'goto' or c == 'call':
+                out.append(('ref', a[0]))
+            elif c in ('give', 'take'):
+                b(gamedata.item_id(a[0]))
+                b(int(a[1]) if len(a) > 1 else 1)
+            elif c == 'ifitem':
+                b(gamedata.item_id(a[0]))
+                out.append(self.target(a, 1, where))
+            elif c in ('gold', 'takegold'):
+                w(int(a[0]))
+            elif c == 'ifgold':
+                w(int(a[0]))
+                out.append(self.target(a, 1, where))
+            elif c == 'warp':
+                sym16('MAP_' + a[0].upper())
+                b(int(a[1])); b(int(a[2])); b(DIRS[a[3]])
+            elif c == 'battle':
+                # 'battle <formation> [canlose]': losing a battle is a game over
+                # unless canlose is given (the script then checks ifresult lose)
+                w(gamedata.formation_id(a[0]) | (0x8000 if 'canlose' in a[1:] else 0))
+            elif c == 'ifresult':
+                b({'win': 0, 'lose': 1, 'fled': 2}.get(a[0], None) if not a[0].isdigit() else int(a[0]))
+                out.append(self.target(a, 1, where))
+            elif c == 'choice':
+                out.append(self.target(a, 0, where))
+            elif c == 'music':
+                sym8('SONG_' + a[0].upper())
+            elif c == 'sfx':
+                sym8('SFX_' + a[0].upper())
+            elif c in ('wait', 'shake'):
+                b(int(a[0]))
+            elif c == 'flood':                       # flood ROW | flood off
+                b(255 if a[0] == 'off' else int(a[0]))
+            elif c == 'rise':                        # rise ROW FRAMES_PER_PX (background)
+                b(int(a[0]))
+                b(int(a[1]))
             elif c == 'ifwet':                       # ifwet ROW -> label
                 b(int(a[0]))
                 out.append(self.target(a, 1, where))

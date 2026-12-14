@@ -509,7 +509,7 @@ gap, a `#` line = a section heading in gold), runs the beam wedge HDMA (the Ch5
 searchlight table code), plays `credits`, ends on "The End" held until a button,
 then the clear-save prompt.
 
-12.3 **Memory tint.** Built as `stage tint sepia|off` (field/stage.asm, the cutscene thread), which sets
+12.3 **Memory tint.** Built as `tint sepia|off` (field/stage.asm, the cutscene thread), which sets
 colour math to add a warm fixed colour (sepia-ish: R+6, G+3) over BG1/BG2/OBJ and
 drops saturation by blending palette 0-7 towards grey in CGRAM (once, not per
 frame). Used by the five Hall memories.

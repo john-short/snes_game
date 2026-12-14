@@ -423,7 +423,7 @@ that reviewers should look at. It is a work in progress, not a final report.
   beat, the sun doors and the moon doors take turns; alts `tick`/`tock`), the gears (three gears over a pit, one
   winder, two pawls; alts `a_ns`..`c_ew`, `pa_*`, `pb_*`; flags `GR_A/B/C` = that spoke lies E-W; the worked
   solution needs both pawls and two walks back), the pendulum shaft (bob ledges: `bob` NPCs with `pace_h+watch`,
-  the Regulator), the Hall of Keepers (memories in order with `stage tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
+  the Regulator), the Hall of Keepers (memories in order with `tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
   the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
   fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
   (shrine, last talk), the heart (Orla in the chair, `battle warden`).
