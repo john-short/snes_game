@@ -87,6 +87,7 @@ ScrOps:
  .dw OpFadeIn, OpSpawn, OpCall, OpRet, OpShake, OpIfResult, OpSetPos, OpAsk
  .dw OpIfParty, OpGameOver, OpEnding, OpLearn, OpSpeed, OpRecalc, OpFlash, OpSetLeader
  .dw OpFlood, OpDrain, OpSlide, OpHaul, OpFollow, OpRise, OpIfWet, OpRelight
+ .dw OpStage
 ScrOpsEnd:
 SCRIPT_OPCOUNT = (ScrOpsEnd - ScrOps) / 2
 
@@ -388,6 +389,9 @@ ScrActor:
  rts
 OpMove:                ; actor, dirs..., $FF
  jsr ScrActor
+ lda actor_flags,x       ; walking ends a held pose (stage op pose)
+ and #~AF_POSE & $FFFF
+ sta actor_flags,x
  phx                    ; actor index (ScriptFrame clobbers the temporaries)
 @next:
  jsr ScrFetch
@@ -443,6 +447,9 @@ OpMove:                ; actor, dirs..., $FF
  rts
 OpFace:
  jsr ScrActor
+ lda actor_flags,x
+ and #~AF_POSE & $FFFF
+ sta actor_flags,x
  jsr ScrFetch
  sta actor_dir,x
  jsr ActorSetFrame
@@ -1079,6 +1086,16 @@ OpRelight:             ; re-apply the map's light (a mirror turned: light.asm pi
  jsl LightRestore
  clc
  rts
+OpStage:               ; sub-op, args: cutscene staging (field/stage.asm, bank $86)
+ jsr ScrFetch
+ jsl StageOp
+ rts
+ScrFetchL:             ; long entries for stage.asm
+ jsr ScrFetch
+ rtl
+ActorSetFrameL:
+ jsr ActorSetFrame
+ rtl
 OpSetLeader:           ; change player sprite to party leader's
  lda party
  and #$00FF
@@ -1121,6 +1138,7 @@ ScriptFrame:
  jsl CameraFollow
  jsl StreamMap
  jsl OamClear
+ jsl StageDraw          ; emote bubbles (stage.asm), in front of the actors
  jsl DrawActors
  jsl AnimTick
  jsl WaitFrame

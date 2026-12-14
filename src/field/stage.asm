@@ -1,0 +1,1547 @@
+; ---------------------------------------------------------------------------
+; Cutscene staging (script op `stage`, bank $86). docs/ARCHITECTURE.md
+; "Cutscene staging" has the overview; scriptc compiles these sub-ops from
+; their own command names (tools/scriptc.py STAGE).
+;
+;  0 party MEMBER SLOT X Y DIR  a party member as an actor (only if in the party);
+;                               X = 255: on the player's tile
+;  1 emote ACTOR KIND FRAMES    a bubble over an actor (non-blocking, 2 at once)
+;  2 pose ACTOR KIND            hold a pose frame (PoseFrame, portraits thread);
+;                               KIND 255 = back to walking frames. move/face clear it
+;  3 pan X Y SPEED              camera glides to centre map cell (X,Y) and stays;
+;                               X = 255: back to the player, then follows again
+;  4 fadewhite FRAMES           fade everything to white (fixed colour add)
+;  5 whitein FRAMES             back from white to the map's own light
+;  6 lightbeam X Y SPEED        a lighthouse beam turning from map cell (X,Y) (colour
+;                               window wedge, HDMA ch1); X = 255: off
+;  7 vista ID                   the Mode 7 sea seen from above (the relighting pull-back):
+;                               0 skerry 1 gale 2 mire 3 lantern 4 rime 5 five (finale)
+;  8 tint KIND                  0 off, 1 sepia memory (half add of a warm grey), 2 night blue
+;
+; The beam wedge (StageBuild, from WaitFrame while st_lb_on): two edge rays
+; from the origin at angle +- STAGE_HALF, walked line by line outward (16 *
+; cot per line, RelCot), saturated off screen. A line one edge reaches but not
+; the other (the wedge crosses the horizontal) runs to the screen edge on the
+; side the beam points. Table layout = beam.asm's (BEAM_TBL, two runs of 112).
+; ---------------------------------------------------------------------------
+STAGE_HALF  = 4              ; half the beam's angle (256ths of a turn)
+STAGE_SAT   = 16384          ; edge x saturation (1/16 px)
+BUBBLE_TILE = 100            ; field OBJ tiles 100-103 / 116-119: the two bubble slots (storm uses 96-97)
+LB_R = 12                    ; colour added inside the field beam (warm white)
+LB_G = 11
+LB_B = 7
+
+StageOp:                     ; A = sub-op (from OpStage, bank $81)
+ php
+ AI16
+ cmp #STAGE_NOPS
+ bcs @bad
+ asl a
+ tax
+ jsr (StageOps,x)
+ plp
+ clc
+ rtl
+@bad:
+ plp
+ clc
+ rtl
+
+StageOps:
+ .dw StParty, StEmote, StPose, StPan, StFadeWhite, StWhiteIn, StLightBeam, StVista
+ .dw StTint
+StageOpsEnd:
+STAGE_NOPS = (StageOpsEnd - StageOps) / 2
+
+; ---------------------------------------------------------------------------
+StParty:
+ .ai16
+ jsl ScrFetchL
+ sta st_t0               ; member
+ jsl ScrFetchL
+ sta st_t1               ; slot
+ jsl ScrFetchL
+ sta st_t2               ; x
+ jsl ScrFetchL
+ sta st_t3               ; y
+ jsl ScrFetchL
+ sta st_t4               ; dir
+ lda st_t0
+ jsl PartyHas
+ bcs +
+ rts                     ; not in the party: no actor
++
+ lda st_t2
+ cmp #255
+ bne +
+ lda actor_tx
+ sta st_t2
+ lda actor_ty
+ sta st_t3
++
+ lda st_t2
+ sta t0
+ lda st_t3
+ sta t1
+ lda st_t4
+ sta t2
+ ldx st_t0
+ lda.l PartyFieldSprite,x
+ and #$00FF
+ pha
+ lda st_t1
+ asl a
+ tax
+ pla
+ jsl ActorSpawn
+ rts
+
+; ---------------------------------------------------------------------------
+StEmote:
+ .ai16
+ jsl ScrFetchL
+ asl a
+ sta st_t0               ; actor * 2
+ jsl ScrFetchL
+ sta st_t1               ; kind
+ jsl ScrFetchL
+ sta st_t2               ; frames
+ ; slot: the one already on this actor, else a free one, else slot 0
+ ldx #0
+ lda em_t
+ beq @use
+ lda em_act
+ cmp st_t0
+ beq @use
+ ldx #2
+ lda em_t+2
+ beq @use
+ lda em_act+2
+ cmp st_t0
+ beq @use
+ ldx #0
+@use:
+ lda st_t0
+ sta em_act,x
+ lda st_t1
+ sta em_kind,x
+ lda st_t2
+ sta em_t,x
+ stz em_age,x
+ ; upload the bubble's two tile rows into the slot's tiles
+ lda st_t1
+ xba
+ lsr a                   ; kind * 128
+ clc
+ adc #BubbleChr & $FFFF
+ sta st_t3
+ txa
+ clc
+ adc #BUBBLE_TILE        ; slot 0: tile 100, slot 1: tile 102
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #VRAM_OBJ_TILES
+ sta st_t4
+ sta dmaq_arg_vaddr
+ lda st_t3
+ sta dmaq_arg_src
+ lda #64
+ sta dmaq_arg_len
+ A8
+ lda #^BubbleChr
+ sta dmaq_arg_src+2
+ A16
+ jsl DmaQueueVram
+ lda st_t4
+ clc
+ adc #16 * 16
+ sta dmaq_arg_vaddr
+ lda st_t3
+ clc
+ adc #64
+ sta dmaq_arg_src
+ lda #64
+ sta dmaq_arg_len
+ A8
+ lda #^BubbleChr
+ sta dmaq_arg_src+2
+ A16
+ jsl DmaQueueVram
+ lda #SFX_CURSOR
+ ldx #0
+ jsl SpcSfx
+ rts
+
+; Each field/script frame, before the actors (bubbles in front of them in OAM).
+StageDraw:
+ php
+ AI16
+ ldx #0
+ jsr @one
+ ldx #2
+ jsr @one
+ plp
+ rtl
+@one:
+ lda em_t,x
+ bne +
+ rts
++
+ dec em_t,x
+ inc em_age,x
+ phx
+ lda em_act,x
+ tay                     ; actor * 2
+ lda actor_flags,y
+ and #AF_VISIBLE
+ beq @skip
+ lda actor_x,y
+ sec
+ sbc cam_x
+ clc
+ adc #5
+ cmp #240
+ bcs @skip
+ sta t0
+ lda actor_y,y
+ sec
+ sbc cam_y
+ sec
+ sbc #26
+ sta t1
+ lda em_age,x            ; pop: rises 4 px into place over its first frames
+ cmp #5
+ bcs +
+ eor #$FFFF
+ clc
+ adc #5
+ clc
+ adc t1
+ sta t1
++
+ lda t1
+ cmp #224
+ bcs @skip
+ lda actor_pal,y
+ and #$0E00              ; the actor's palette
+ ora #$3000              ; priority 3
+ sta t2
+ txa
+ clc
+ adc #BUBBLE_TILE
+ ora t2
+ sta t2
+ lda #1
+ jsl OamPut
+@skip:
+ plx
+ rts
+
+; ---------------------------------------------------------------------------
+StPose:
+ .ai16
+ jsl ScrFetchL
+ asl a
+ sta st_t0
+ jsl ScrFetchL
+ ldx st_t0
+ cmp #255
+ beq @clear
+ sta st_t1
+ lda actor_gfx,x
+ asl a
+ asl a
+ asl a
+ clc
+ adc st_t1
+ tax
+ lda.l PoseFrame,x
+ and #$00FF
+ cmp #$00FF
+ beq @clear              ; no such pose on this sheet: stand
+ ldx st_t0
+ sta actor_frame,x
+ lda actor_flags,x
+ ora #AF_POSE
+ sta actor_flags,x
+ rts
+@clear:
+ ldx st_t0
+ lda actor_flags,x
+ and #~AF_POSE & $FFFF
+ sta actor_flags,x
+ stz actor_move,x
+ jsl ActorSetFrameL
+ rts
+
+; ---------------------------------------------------------------------------
+; Camera: CameraFollow centres on (cam_cx, cam_cy) while cam_lock.
+StPan:
+ .ai16
+ jsl ScrFetchL
+ sta st_t0
+ jsl ScrFetchL
+ sta st_t1
+ jsl ScrFetchL
+ bne +
+ lda #2
++
+ sta st_t2               ; speed, px a frame
+ lda cam_lock
+ bne +
+ lda actor_x
+ sta cam_cx
+ lda actor_y
+ sta cam_cy
+ lda #1
+ sta cam_lock
++
+ stz st_t5
+ lda st_t0
+ cmp #255
+ bne +
+ inc st_t5               ; back to the player
+ bra @loop
++
+ asl a
+ asl a
+ asl a
+ asl a
+ sta st_t0
+ lda st_t1
+ asl a
+ asl a
+ asl a
+ asl a
+ sta st_t1
+@loop:
+ lda st_t5
+ beq +
+ lda actor_x             ; the player may still be walking
+ sta st_t0
+ lda actor_y
+ sta st_t1
++
+ stz st_t3               ; moved this frame
+ lda st_t0
+ sta st_t6
+ lda cam_cx
+ jsr @step
+ sta cam_cx
+ lda st_t1
+ sta st_t6
+ lda cam_cy
+ jsr @step
+ sta cam_cy
+ jsl ScriptFrame
+ lda st_t3
+ bne @loop
+ lda st_t5
+ beq +
+ stz cam_lock
++
+ rts
+@step:                   ; A = current -> A moved toward st_t6 by up to st_t2
+ cmp st_t6
+ beq @same
+ bcs @down
+ clc
+ adc st_t2
+ cmp st_t6
+ bcc +
+ lda st_t6
++
+ inc st_t3
+ rts
+@down:
+ sec
+ sbc st_t2
+ bmi @clamp
+ cmp st_t6
+ bcs +
+@clamp:
+ lda st_t6
++
+ inc st_t3
+@same:
+ rts
+
+; ---------------------------------------------------------------------------
+; White fades: fixed colour added to BG1 BG2 OBJ and the backdrop (not BG3: a
+; text box stays readable). Sprites in OBJ palettes 0-3 take no colour math,
+; so the sprites go while the screen is white.
+StFadeWhite:
+ .ai16
+ jsl ScrFetchL
+ jsr StFadeSteps
+ stz st_t1
+@lp:
+ lda st_t1
+ clc
+ adc st_t2
+ cmp #31 * 16
+ bcc +
+ lda #31 * 16
++
+ sta st_t1
+ jsr StWhiteSet
+ jsl ScriptFrame
+ lda st_t1
+ cmp #31 * 16
+ bne @lp
+ A8
+ lda tm_shadow
+ and #$EF                ; full white: sprites off too
+ sta tm_shadow
+ A16
+ lda #1
+ sta st_white
+ rts
+
+StWhiteIn:
+ .ai16
+ jsl ScrFetchL
+ jsr StFadeSteps
+ lda #31 * 16
+ sta st_t1
+ A8
+ lda tm_shadow
+ ora #$10
+ sta tm_shadow
+ A16
+@lp:
+ lda st_t1
+ sec
+ sbc st_t2
+ bpl +
+ lda #0
++
+ sta st_t1
+ jsr StWhiteSet
+ jsl ScriptFrame
+ lda st_t1
+ bne @lp
+ stz st_white
+ jsl LightRestore
+ rts
+
+StFadeSteps:             ; A = frames -> st_t2 = level step (level in 1/16)
+ .ai16
+ bne +
+ lda #16
++
+ sta st_t0
+ lda #31 * 16
+ ldx #0
+-
+ cmp st_t0
+ bcc +
+ sec
+ sbc st_t0
+ inx
+ bra -
++
+ txa
+ bne +
+ inc a
++
+ sta st_t2
+ rts
+
+StWhiteSet:              ; st_t1 = level * 16
+ .ai16
+ lda st_t1
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ A8
+ ora #$E0                ; all three channels
+ sta coldata_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
+ stz cgwsel_shadow
+ lda #$33                ; add: BG1 BG2 OBJ backdrop
+ sta cgadsub_shadow
+ lda hdmaen_shadow
+ and #$F1                ; no light / fog / flood HDMA under the white (ch4-7 stay)
+ sta hdmaen_shadow
+ stz tmw_shadow
+ A16
+ rts
+
+; ---------------------------------------------------------------------------
+StLightBeam:
+ .ai16
+ jsl ScrFetchL
+ sta st_t0
+ jsl ScrFetchL
+ sta st_t1
+ jsl ScrFetchL
+ sta st_lb_spd
+ lda st_t0
+ cmp #255
+ bne +
+ stz st_lb_on
+ jsl LightRestore
+ rts
++
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #8
+ sta st_lb_ox
+ lda st_t1
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #8
+ sta st_lb_oy
+ stz st_lb_mode          ; map coordinates
+ lda st_lb_on
+ bne +
+ lda #$4000              ; starts pointing down-left
+ sta st_lb_ph
++
+ lda #1
+ sta st_lb_on
+ jsr StBeamRegs
+ rts
+
+; Field beam registers (also from LightRestore while the beam is on).
+StBeamRegs:
+ .ai16
+ A8
+ lda #$01                ; ch1: WH0, WH1 once a line
+ sta $4310
+ lda #$26
+ sta $4311
+ lda #$7E
+ sta $4314
+ lda #$20                ; colour window = window 1
+ sta WOBJSEL
+ lda #$10                ; colour math only inside it
+ sta cgwsel_shadow
+ lda #$33                ; add: BG1 BG2 OBJ backdrop
+ sta cgadsub_shadow
+ lda #$20 | LB_R
+ sta coldata_shadow
+ lda #$40 | LB_G
+ sta coldata2_shadow
+ lda #$80 | LB_B
+ sta coldata3_shadow
+ stz tmw_shadow
+ lda hdmaen_shadow
+ and #$F1                ; the lamp is lit: no lantern circle, fog or flood
+ ora #$02
+ sta hdmaen_shadow
+ A16
+ rts
+
+; LightRestore tail: put the stage's light back over the map's (beam, tint).
+StageLight:
+ php
+ AI16
+ lda vista_on
+ bne @done
+ lda st_lb_on
+ beq +
+ jsr StBeamRegs
++
+ lda st_tint
+ beq @done
+ jsr StTintRegs
+@done:
+ plp
+ rtl
+
+; New map: no stage state carries over.
+StageReset:
+ php
+ AI16
+ stz st_lb_on
+ stz em_t
+ stz em_t+2
+ stz cam_lock
+ stz st_tint
+ stz st_white
+ plp
+ rtl
+
+; ---------------------------------------------------------------------------
+; The beam's window table: from WaitFrame (keeps off t0-t7).
+StageBuild:
+ php
+ AI16
+ phx
+ phy
+ lda st_lb_ph
+ clc
+ adc st_lb_spd
+ sta st_lb_ph
+ xba
+ and #$00FF              ; centre angle
+ sta st_y
+ sec
+ sbc #STAGE_HALF
+ and #$00FF
+ sta st_e1
+ asl a
+ tax
+ lda.l RelCot,x
+ sta st_c1
+ lda st_y
+ clc
+ adc #STAGE_HALF
+ and #$00FF
+ sta st_e2
+ asl a
+ tax
+ lda.l RelCot,x
+ sta st_c2
+ ; which way the beam points: right (cos > 0) when the centre is in 192..63
+ lda st_y
+ clc
+ adc #64
+ and #$00FF
+ cmp #128
+ lda #0
+ bcs +
+ inc a
++
+ sta st_cr
+ ; origin on screen
+ lda st_lb_ox
+ ldx st_lb_mode
+ bne +
+ sec
+ sbc cam_x
++
+ sta st_sx
+ lda st_lb_oy
+ ldx st_lb_mode
+ bne +
+ sec
+ sbc cam_y
++
+ sta st_sy
+ ; flip buffers, headers, every line dark
+ lda st_lb_buf
+ eor #$0280
+ sta st_lb_buf
+ tax
+ A8
+ lda #$80 | 112
+ sta.l BEAM_TBL,x
+ sta.l BEAM_TBL+225,x
+ lda #0
+ sta.l BEAM_TBL+450,x
+ A16
+ inx
+ ldy #112
+ lda #$00FF
+-
+ sta.l BEAM_TBL,x
+ inx
+ inx
+ dey
+ bne -
+ inx
+ ldy #112
+-
+ sta.l BEAM_TBL,x
+ inx
+ inx
+ dey
+ bne -
+ ; down: lines below the origin, edges pointing down (angle 1-127)
+ lda st_sx
+ asl a
+ asl a
+ asl a
+ asl a
+ sta st_x1
+ sta st_x2
+ lda st_sy
+ sta st_y
+ lda #1
+ sta st_dir
+@down:
+ lda st_y
+ inc a
+ sta st_y
+ cmp #224
+ bpl @downdone           ; (signed: the origin may be far above or below)
+ lda st_x1
+ clc
+ adc st_c1
+ jsr StSat
+ sta st_x1
+ lda st_x2
+ clc
+ adc st_c2
+ jsr StSat
+ sta st_x2
+ lda st_y
+ bmi @down
+ jsr StSpan
+ bra @down
+@downdone:
+ ; up: lines above, edges pointing up (angle 129-255)
+ lda st_sx
+ asl a
+ asl a
+ asl a
+ asl a
+ sta st_x1
+ sta st_x2
+ lda st_sy
+ sta st_y
+ stz st_dir
+@up:
+ lda st_y
+ dec a
+ sta st_y
+ bmi @updone
+ lda st_x1
+ sec
+ sbc st_c1
+ jsr StSat
+ sta st_x1
+ lda st_x2
+ sec
+ sbc st_c2
+ jsr StSat
+ sta st_x2
+ lda st_y
+ cmp #224
+ bpl @up
+ jsr StSpan
+ bra @up
+@updone:
+ lda st_lb_buf
+ clc
+ adc #BEAM_TBL & $FFFF
+ sta water_ptr
+ ply
+ plx
+ plp
+ rtl
+
+StSat:                   ; clamp A to +-STAGE_SAT
+ .ai16
+ bmi +
+ cmp #STAGE_SAT
+ bcc ++
+ lda #STAGE_SAT
+ rts
++
+ cmp #-STAGE_SAT & $FFFF
+ bcs ++
+ lda #-STAGE_SAT & $FFFF
+++
+ rts
+
+; One line (st_y, 0-223): the span between the edges that reach it.
+StSpan:
+ .ai16
+ stz st_h
+ lda st_e1
+ jsr @hits
+ bcc +
+ lda #1
+ tsb st_h
++
+ lda st_e2
+ jsr @hits
+ bcc +
+ lda #2
+ tsb st_h
++
+ lda st_h
+ bne +
+ rts                     ; neither edge: dark
++
+ lda st_x1
+ jsr @px
+ sta st_l
+ lda st_x2
+ jsr @px
+ sta st_r
+ lda st_h
+ cmp #3
+ beq @both
+ cmp #1
+ beq +
+ lda st_r                ; only edge 2
+ sta st_l
++
+ lda st_cr               ; one edge: open to the side the beam points
+ beq @left
+ lda #300
+ sta st_r
+ bra @clip
+@left:
+ lda st_l
+ sta st_r
+ lda #-50 & $FFFF
+ sta st_l
+ bra @clip
+@both:
+ lda st_l                ; order them
+ cmp st_r
+ bmi @clip
+ ldx st_r
+ sta st_r
+ stx st_l
+@clip:
+ lda st_r
+ bmi @dark
+ cmp #256
+ bmi +
+ lda #255
+ sta st_r
++
+ lda st_l
+ bpl +
+ lda #0
+ sta st_l
++
+ lda st_l
+ cmp #256
+ bpl @dark
+ cmp st_r
+ beq +
+ bpl @dark
++
+ ; table offset: 1 + 2y (+1 past line 112's header)
+ lda st_y
+ asl a
+ inc a
+ ldx st_y
+ cpx #112
+ bcc +
+ inc a
++
+ clc
+ adc st_lb_buf
+ tax
+ A8
+ lda st_l
+ sta.l BEAM_TBL,x
+ lda st_r
+ sta.l BEAM_TBL+1,x
+ A16
+@dark:
+ rts
+@hits:                   ; A = edge angle -> carry set if it points this pass's way
+ and #$00FF
+ beq @no
+ cmp #128
+ beq @no
+ ldx st_dir
+ beq @upw
+ cmp #128                ; down pass: 1-127
+ bcs @no
+ sec
+ rts
+@upw:
+ cmp #129                ; up pass: 129-255 -> carry set
+ rts
+@no:
+ clc
+ rts
+@px:                     ; 1/16 px -> px, signed
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ rts
+
+; ---------------------------------------------------------------------------
+; Tints: 1 sepia (memory: half of the scene plus half a warm grey), 2 night blue.
+StTint:
+ .ai16
+ jsl ScrFetchL
+ sta st_tint
+ beq +
+ jsr StTintRegs
+ rts
++
+ jsl LightRestore
+ rts
+
+StTintRegs:
+ .ai16
+ A8
+ lda hdmaen_shadow
+ and #$F1
+ sta hdmaen_shadow
+ stz tmw_shadow
+ stz cgwsel_shadow
+ lda #$73                ; half add: BG1 BG2 OBJ backdrop
+ sta cgadsub_shadow
+ lda st_tint
+ cmp #1
+ bne @night
+ lda #$20 | 20
+ sta coldata_shadow
+ lda #$40 | 15
+ sta coldata2_shadow
+ lda #$80 | 9
+ sta coldata3_shadow
+ A16
+ rts
+@night:
+ lda #$20 | 3
+ sta coldata_shadow
+ lda #$40 | 6
+ sta coldata2_shadow
+ lda #$80 | 14
+ sta coldata3_shadow
+ A16
+ rts
+
+; ---------------------------------------------------------------------------
+; The vista: the Mode 7 sea from above. The camera eases from (x0, y0) at
+; scale s0, turn r0 to (x1, y1, s1, r1) over 256 frames (StageEase); scale
+; is plane px per screen px (8.8). One tower: it stands at the centre, lights,
+; its beam turns (the wedge again, origin = the screen centre) over a night
+; sea (colour math subtracts outside the beam), and its basin's next tide step
+; comes in cell by cell, deepest first. The finale (5): from the Rime Light
+; out to the whole sea, then the five towers light in turn, each with its beam.
+; Enter with the screen white or black; leaves the field redrawn, fading in
+; from white. Blocks; the script goes on after it.
+VS_SIZE = 24
+VS_TEND = 20
+VistaTable:              ; x0 y0 s0 r0  x1 y1 s1 r1  kind tide tower tend
+ .dw 880, 860, 256, 0,  880, 860, 720, 22,  0, WorldTide_0_1 & $FFFF, 0, 330
+ .dw 870, 200, 256, 0,  870, 200, 720, 22,  0, WorldTide_1_1 & $FFFF, 1, 330
+ .dw 440, 950, 256, 0,  440, 950, 720, 22,  0, WorldTide_2_2 & $FFFF, 2, 330
+ .dw 600, 300, 256, 0,  600, 300, 720, 22,  0, WorldTide_3_1 & $FFFF, 3, 330
+ .dw 380,  70, 256, 0,  380,  70, 720, 22,  0, WorldTide_4_1 & $FFFF, 4, 330
+ .dw 380,  70, 256, 0,  600, 480, 1229, 0,  1, 0, 4, 620
+VS_FIVE_S = 1229
+VS_FIVE_X = 600
+VS_FIVE_Y = 480
+; the five towers' screen positions at the finale's last frame (rotation 0)
+VistaFive:               ; x, y (the lamp), lighting order: Skerry, Gale, Mire, Lantern, Rime
+ .dw 128 + (880 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (860 - VS_FIVE_Y) * 256 / VS_FIVE_S
+ .dw 128 + (870 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (200 - VS_FIVE_Y) * 256 / VS_FIVE_S
+ .dw 128 + (440 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (950 - VS_FIVE_Y) * 256 / VS_FIVE_S
+ .dw 128 + (600 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (300 - VS_FIVE_Y) * 256 / VS_FIVE_S
+ .dw 128 + (380 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (70 - VS_FIVE_Y) * 256 / VS_FIVE_S
+VS_FIVE_T0 = 262         ; first tower lights
+VS_FIVE_DT = 56          ; frames between towers
+NIGHT_SR = 11            ; the night sea: subtracted outside the beam
+NIGHT_SG = 9
+NIGHT_SB = 4
+
+StVista:
+ .ai16
+ jsl ScrFetchL
+ sta st_t0
+ asl a
+ asl a
+ asl a
+ sta st_t1
+ asl a
+ clc
+ adc st_t1               ; * 24
+ sta vs_id
+ lda st_lb_on            ; a field beam comes back after
+ sta vs_sv_on
+ lda st_lb_ox
+ sta vs_sv_ox
+ lda st_lb_oy
+ sta vs_sv_oy
+ lda st_lb_spd
+ sta vs_sv_spd
+ ldx vs_id
+ lda.l VistaTable+16,x
+ sta vs_kind
+ lda.l VistaTable+18,x
+ sta vs_tptr
+ lda.l VistaTable+VS_TEND,x
+ sta vs_tend
+ stz vs_tn
+ lda vs_tptr
+ beq +
+ sta ptr0
+ lda #^WorldTideTable
+ sta ptr0+2
+ lda [ptr0]
+ sta vs_tn               ; cells left to come in
+ inc vs_tptr
+ inc vs_tptr
++
+ ; screen off, the plane in
+ A8
+ lda #$80
+ sta inidisp_shadow
+ stz hdmaen_shadow
+ A16
+ jsl WaitFrame
+ A8
+ lda #$80
+ sta INIDISP
+ stz HDMAEN
+ A16
+ lda #1
+ sta st_vista            ; WorldTideApply: plane only, the field's map buffer stays
+ jsr WorldLoadGfx
+ jsr WorldTideApply
+ stz st_vista
+ A8
+ lda #$07
+ sta BGMODE
+ lda #$C0                ; off the plane: character 0 repeats (the rim haze)
+ sta M7SEL
+ lda #(VRAM_OBJ_TILES >> 13) | $60
+ sta OBSEL
+ stz W12SEL
+ stz W34SEL
+ lda #$20                ; colour window = window 1 (the beam)
+ sta WOBJSEL
+ stz mosaic_shadow
+ lda #$11
+ sta tm_shadow
+ stz ts_shadow
+ stz tmw_shadow
+ lda #$01                ; ch1: the beam wedge
+ sta $4310
+ lda #$26
+ sta $4311
+ lda #$7E
+ sta $4314
+ A16
+ lda #1
+ sta vista_on
+ stz vs_t
+ stz vs_lit
+ stz st_lb_on
+ lda #1
+ sta st_lb_mode          ; screen coordinates
+ lda #$C000
+ sta st_lb_ph
+ lda #640
+ sta st_lb_spd
+ lda #128
+ sta st_lb_ox
+ lda #112
+ sta st_lb_oy
+ jsr VistaCamera
+ jsr VistaColour
+ jsl OamClear
+ A8
+ lda #$02
+ sta hdmaen_shadow
+ lda #$0F
+ sta inidisp_shadow
+ A16
+@frame:
+ jsr VistaCamera
+ jsr VistaColour
+ jsr VistaEvents
+ jsr VistaTide
+ jsl OamClear
+ jsr VistaSprites
+ jsl WaitFrame
+ inc vs_t
+ lda vs_t
+ cmp vs_tend
+ bcc @frame
+ ; out: to white, then back to the field
+ lda #SFX_WARP
+ ldx #0
+ jsl SpcSfx
+-
+ jsr VistaCamera
+ jsr VistaColour
+ jsl OamClear
+ jsr VistaSprites
+ jsl WaitFrame
+ inc vs_t
+ lda vs_t
+ sec
+ sbc vs_tend
+ cmp #20
+ bcc -
+ jsr VistaLeave
+ rts
+
+; Camera for frame vs_t: ease the centre, scale and turn; the matrix.
+VistaCamera:
+ .ai16
+ lda vs_t
+ cmp #255
+ bcc +
+ lda #255
++
+ tax
+ lda.l StageEase,x
+ and #$00FF
+ sta vs_f
+ ldx vs_id
+ lda.l VistaTable+8,x    ; x1 - x0
+ sec
+ sbc.l VistaTable+0,x
+ jsr @lerp
+ clc
+ adc.l VistaTable+0,x
+ sta m7_x
+ sec
+ sbc #128
+ sta bg1_hofs
+ ldx vs_id
+ lda.l VistaTable+10,x
+ sec
+ sbc.l VistaTable+2,x
+ jsr @lerp
+ clc
+ adc.l VistaTable+2,x
+ sta m7_y
+ sec
+ sbc #112
+ sta bg1_vofs
+ ldx vs_id
+ lda.l VistaTable+12,x
+ sec
+ sbc.l VistaTable+4,x
+ jsr @lerp
+ clc
+ adc.l VistaTable+4,x
+ sta vs_s
+ ldx vs_id
+ lda.l VistaTable+14,x
+ sec
+ sbc.l VistaTable+6,x
+ jsr @lerp
+ clc
+ adc.l VistaTable+6,x
+ sta vs_r
+ lda vs_t                ; and a slow drift all through (a unit every 16 frames)
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ clc
+ adc vs_r
+ sta vs_r
+ ; matrix: a = d = s cos r, b = s sin r, c = -s sin r
+ lda vs_r
+ and #$00FF
+ asl a
+ tax
+ lda.l M7Sin,x
+ tay
+ lda vs_s
+ jsr WorldSMul
+ sta m7_b
+ eor #$FFFF
+ inc a
+ sta m7_c
+ lda vs_r
+ clc
+ adc #64
+ and #$00FF
+ asl a
+ tax
+ lda.l M7Sin,x
+ tay
+ lda vs_s
+ jsr WorldSMul
+ sta m7_a
+ sta m7_d
+ rts
+@lerp:                   ; A = delta -> delta * vs_f / 256 (signed)
+ ldy vs_f
+ jmp WorldSMul
+
+; Colour math for frame vs_t: white -> day -> night outside the beam; white again at the end.
+VistaColour:
+ .ai16
+ lda vs_t
+ cmp vs_tend
+ bcc +
+ sec
+ sbc vs_tend             ; leaving: white up over 16 frames
+ asl a
+ cmp #31
+ bcc ++
+ lda #31
+++
+ bra @white
++
+ cmp #16
+ bcs @night
+ asl a
+ eor #$FFFF
+ clc
+ adc #31                 ; 31 .. 1
+@white:
+ A8
+ ora #$E0
+ sta coldata_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
+ stz cgwsel_shadow
+ lda #$31                ; add: BG1 OBJ backdrop
+ sta cgadsub_shadow
+ A16
+ rts
+@night:
+ sec
+ sbc #16                 ; night comes in over 32 frames
+ cmp #32
+ bcc +
+ lda #32
++
+ sta vs_f
+ A8
+ lda #$20                ; math only outside the colour window: the beam keeps the day
+ sta cgwsel_shadow
+ lda #$A1                ; subtract: BG1 backdrop
+ sta cgadsub_shadow
+ A16
+ lda vs_f
+ ldx #NIGHT_SR
+ jsr @lev
+ ora #$20
+ A8
+ sta coldata_shadow
+ A16
+ lda vs_f
+ ldx #NIGHT_SG
+ jsr @lev
+ ora #$40
+ A8
+ sta coldata2_shadow
+ A16
+ lda vs_f
+ ldx #NIGHT_SB
+ jsr @lev
+ ora #$80
+ A8
+ sta coldata3_shadow
+ A16
+ rts
+@lev:                    ; A = 0..32, X = full value -> A * X / 32
+ sta vs_tmp
+ stx vs_tmp2
+ lda #0
+ ldx vs_tmp2
+ beq +
+-
+ clc
+ adc vs_tmp
+ dex
+ bne -
++
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ rts
+
+; Timed events: the lamp lights, the beam starts, the finale's towers in turn.
+VistaEvents:
+ .ai16
+ lda vs_kind
+ bne @five
+ lda vs_t
+ cmp #18
+ bne +
+ lda #1
+ sta vs_lit
+ lda #SFX_PUZZLE
+ ldx #0
+ jsl SpcSfx
++
+ lda vs_t
+ cmp #22
+ bne +
+ lda #1
+ sta st_lb_on
++
+ rts
+@five:
+ lda vs_t
+ sec
+ sbc #VS_FIVE_T0
+ bmi @done
+ ldx #0
+-
+ cmp #VS_FIVE_DT
+ bcc +
+ sbc #VS_FIVE_DT
+ inx
+ bra -
++
+ cpx #5
+ bcs @done
+ cmp #0
+ bne @done
+ ; tower X lights: its beam turns from its lamp
+ inx
+ stx vs_lit
+ dex
+ txa
+ asl a
+ asl a
+ tax
+ lda.l VistaFive,x
+ sta st_lb_ox
+ lda.l VistaFive+2,x
+ sta st_lb_oy
+ lda #1
+ sta st_lb_on
+ lda #SFX_PUZZLE
+ ldx #0
+ jsl SpcSfx
+@done:
+ rts
+
+; The basin's tide: from frame 70, five cells a frame (the list runs deepest first).
+VistaTide:
+ .ai16
+ lda vs_tn
+ beq @done
+ lda vs_t
+ cmp #70
+ bcc @done
+ lda #5
+ sta vs_tmp
+-
+ lda vs_tptr
+ sta ptr0
+ lda #^WorldTideTable
+ sta ptr0+2
+ lda [ptr0]              ; cell
+ sta dmaq_arg_vaddr
+ lda vs_tptr
+ clc
+ adc #2
+ sta dmaq_arg_src        ; the char byte -> the cell's map (low) byte
+ lda #1
+ sta dmaq_arg_len
+ A8
+ lda #^WorldTideTable
+ sta dmaq_arg_src+2
+ A16
+ jsl DmaQueueVram
+ lda vs_tptr
+ clc
+ adc #4
+ sta vs_tptr
+ dec vs_tn
+ beq @done
+ dec vs_tmp
+ bne -
+@done:
+ rts
+
+; Sprites: the tower at the centre (one tower), or the five once the camera has stopped.
+VistaSprites:
+ .ai16
+ lda vs_kind
+ bne @five
+ lda #128 - 8            ; medium tower 16x32, its lamp on the centre
+ sta t0
+ lda #112 - 6
+ sta t1
+ lda vs_lit
+ beq +
+ jsr @flare
++
+ ldy #$3200              ; dark: palette 1
+ lda vs_lit
+ beq +
+ ldy #$3400              ; lit: palette 2
++
+ sty vs_tmp
+ lda #128 - 8
+ sta t0
+ lda #112 - 6
+ sta t1
+ lda #$40
+ ora vs_tmp
+ sta t2
+ lda #0
+ jsl OamPut
+ lda #112 + 10
+ sta t1
+ lda #$60
+ ora vs_tmp
+ sta t2
+ lda #0
+ jsl OamPut
+ rts
+@five:
+ lda vs_t
+ cmp #VS_FIVE_T0 - 6
+ bcs +
+ rts
++
+ ldx #0
+-
+ phx
+ txa
+ asl a
+ asl a
+ tax
+ lda.l VistaFive,x
+ sec
+ sbc #8
+ sta t0
+ lda.l VistaFive+2,x
+ sec
+ sbc #4
+ sta t1
+ lda 1,s
+ cmp vs_lit
+ bcs +                   ; not lit yet
+ jsr @flare
++
+ ldy #$3200
+ lda 1,s
+ cmp vs_lit
+ bcs +
+ ldy #$3400
++
+ sty vs_tmp
+ lda 1,s
+ asl a
+ asl a
+ tax
+ lda.l VistaFive,x
+ sec
+ sbc #8
+ sta t0
+ lda.l VistaFive+2,x
+ sec
+ sbc #4
+ sta t1
+ lda #$42                ; small tower 16x16
+ ora vs_tmp
+ sta t2
+ lda #0
+ jsl OamPut
+ plx
+ inx
+ cpx #5
+ bcc -
+ rts
+@flare:                  ; t0, t1 = sprite top-left; the glow over the lamp, pulsing
+ lda t0
+ pha
+ lda t1
+ pha
+ sec
+ sbc #4
+ sta t1
+ lda vs_t
+ and #$0008
+ lsr a
+ lsr a                   ; 0 or 2: big / small flare
+ clc
+ adc #$68
+ ora #$3400
+ sta t2
+ lda #0
+ jsl OamPut
+ pla
+ sta t1
+ pla
+ sta t0
+ rts
+
+; Back to the field (screen white -> off -> the map redrawn -> from white).
+VistaLeave:
+ .ai16
+ A8
+ lda #$80
+ sta inidisp_shadow
+ stz hdmaen_shadow
+ A16
+ stz st_lb_on
+ jsl WaitFrame
+ stz vista_on
+ jsl WaitFrame
+ A8
+ lda #$80
+ sta INIDISP
+ stz HDMAEN
+ stz M7SEL
+ stz WOBJSEL
+ A16
+ jsl WinGradSetupL
+ jsl FieldSetupPPU
+ A8
+ lda #$F0
+ sta hdmaen_shadow
+ A16
+ jsl LoadTileset
+ jsl SprPalRefresh
+ ldx #0
+ lda #$FFFF
+-
+ sta actor_upl,x
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne -
+ stz em_t
+ stz em_t+2
+ stz st_lb_mode
+ lda vs_sv_ox
+ sta st_lb_ox
+ lda vs_sv_oy
+ sta st_lb_oy
+ lda vs_sv_spd
+ sta st_lb_spd
+ lda vs_sv_on
+ sta st_lb_on
+ jsl CameraFollow
+ jsl DrawFullScreen
+ jsl OamClear
+ jsl DrawActors
+ jsl LightRestore
+ lda #31 * 16
+ sta st_t1
+ jsr StWhiteSet
+ A8
+ lda #$0F
+ sta inidisp_shadow
+ A16
+ lda #2
+ sta st_t2
+@lp:
+ lda st_t1
+ sec
+ sbc st_t2
+ bpl +
+ lda #0
++
+ sta st_t1
+ jsr StWhiteSet
+ jsl ScriptFrame
+ lda st_t1
+ bne @lp
+ stz st_white
+ jsl LightRestore
+ rts
+
+.include "gfx/stage.asm"

@@ -8,6 +8,7 @@ AF_VISIBLE = $02
 AF_SOLID   = $04
 AF_FIXDIR  = $08
 AF_WATCH   = $10               ; a guard with a sight cone (sight.asm)
+AF_POSE    = $20               ; holding a pose frame (stage op pose): ActorSetFrame leaves actor_frame alone
 
 MT_STILL  = 0
 MT_WANDER = 1
@@ -213,6 +214,11 @@ ActorRepalette:
 ; Set actor_frame from direction and walk animation.
 ActorSetFrame:
  .ai16
+ lda actor_flags,x
+ and #AF_POSE
+ beq +
+ rts
++
  lda actor_dir,x
  asl a
  tay

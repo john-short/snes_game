@@ -149,44 +149,8 @@ WorldSetup:
  stz bd_on
  lda #1
  sta world_on
- ; plane map: low bytes, increment after the low byte
+ jsr WorldLoadGfx
  A8
- stz VMAIN
- A16
- stz VMADDL
- A8
- lda #$00
- sta DMAP0
- lda #<VMDATAL
- sta BBAD0
- lda #^WorldMap
- sta A1B0
- A16
- lda #WorldMap & $FFFF
- sta A1T0L
- lda #16384
- sta DAS0L
- A8
- lda #$01
- sta MDMAEN
- ; chars: high bytes
- lda #$80
- sta VMAIN
- A16
- stz VMADDL
- A8
- lda #<VMDATAH
- sta BBAD0
- lda #^WorldChr
- sta A1B0
- A16
- lda #WorldChr & $FFFF
- sta A1T0L
- lda #16384
- sta DAS0L
- A8
- lda #$01
- sta MDMAEN
  ; terrain to WRAM
  stz WMADDL
  stz WMADDM
@@ -202,56 +166,6 @@ WorldSetup:
  lda #16384
  sta DAS0L
  A8
- lda #$01
- sta MDMAEN
- ; sprites: the sheet to VRAM_OBJ_TILES
- lda #$80
- sta VMAIN
- A16
- lda #VRAM_OBJ_TILES
- sta VMADDL
- A8
- lda #$01                ; two registers, write once (VMDATAL/H)
- sta DMAP0
- lda #<VMDATAL
- sta BBAD0
- lda #^WorldObj
- sta A1B0
- A16
- lda #WorldObj & $FFFF
- sta A1T0L
- lda #4096
- sta DAS0L
- A8
- lda #$01
- sta MDMAEN
- ; colours 1-126 and sprite palettes 0-4 (CGRAM 128-207)
- lda #1
- sta CGADD
- lda #$00
- sta DMAP0
- lda #<CGDATA
- sta BBAD0
- lda #^WorldPal
- sta A1B0
- A16
- lda #WorldPal & $FFFF
- sta A1T0L
- lda #WORLD_NCOLS * 2
- sta DAS0L
- A8
- lda #$01
- sta MDMAEN
- lda #128
- sta CGADD
- A16
- lda #WorldObjPal & $FFFF
- sta A1T0L
- lda #5 * 32
- sta DAS0L
- A8
- lda #^WorldObjPal
- sta A1B0
  lda #$01
  sta MDMAEN
  A16
@@ -332,6 +246,103 @@ WorldSetup:
  lda #SONG_TIDAL         ; Interlude A: the tide race
 +
  jsl SpcPlaySong
+ rts
+
+; Plane map + chars (VRAM $0000-$3FFF), the sprite sheet and every colour
+; (screen off). Shared by WorldSetup and the cutscene vista (stage.asm), which
+; must not touch the field's map buffer (the terrain bytes are WorldSetup's).
+WorldLoadGfx:
+ .ai16
+ A8
+ ; plane map: low bytes, increment after the low byte
+ A8
+ stz VMAIN
+ A16
+ stz VMADDL
+ A8
+ lda #$00
+ sta DMAP0
+ lda #<VMDATAL
+ sta BBAD0
+ lda #^WorldMap
+ sta A1B0
+ A16
+ lda #WorldMap & $FFFF
+ sta A1T0L
+ lda #16384
+ sta DAS0L
+ A8
+ lda #$01
+ sta MDMAEN
+ ; chars: high bytes
+ lda #$80
+ sta VMAIN
+ A16
+ stz VMADDL
+ A8
+ lda #<VMDATAH
+ sta BBAD0
+ lda #^WorldChr
+ sta A1B0
+ A16
+ lda #WorldChr & $FFFF
+ sta A1T0L
+ lda #16384
+ sta DAS0L
+ A8
+ lda #$01
+ sta MDMAEN
+ ; sprites: the sheet to VRAM_OBJ_TILES
+ lda #$80
+ sta VMAIN
+ A16
+ lda #VRAM_OBJ_TILES
+ sta VMADDL
+ A8
+ lda #$01                ; two registers, write once (VMDATAL/H)
+ sta DMAP0
+ lda #<VMDATAL
+ sta BBAD0
+ lda #^WorldObj
+ sta A1B0
+ A16
+ lda #WorldObj & $FFFF
+ sta A1T0L
+ lda #4096
+ sta DAS0L
+ A8
+ lda #$01
+ sta MDMAEN
+ ; colours 1-126 and sprite palettes 0-4 (CGRAM 128-207)
+ lda #1
+ sta CGADD
+ lda #$00
+ sta DMAP0
+ lda #<CGDATA
+ sta BBAD0
+ lda #^WorldPal
+ sta A1B0
+ A16
+ lda #WorldPal & $FFFF
+ sta A1T0L
+ lda #WORLD_NCOLS * 2
+ sta DAS0L
+ A8
+ lda #$01
+ sta MDMAEN
+ lda #128
+ sta CGADD
+ A16
+ lda #WorldObjPal & $FFFF
+ sta A1T0L
+ lda #5 * 32
+ sta DAS0L
+ A8
+ lda #^WorldObjPal
+ sta A1B0
+ lda #$01
+ sta MDMAEN
+ A16
  rts
 
 ; Float hull from its flag. The tide race runs while IA_RACE is set and the
@@ -506,8 +517,11 @@ WorldTideApply:
  lda [ptr0],y            ; char
  sta VMDATAL
  iny
+ lda st_vista            ; the vista: plane only (WORLD_TERR is the field's map buffer)
+ bne +
  lda [ptr0],y            ; terrain
  sta.l WORLD_TERR,x
++
  iny
  A16
  dec t1
