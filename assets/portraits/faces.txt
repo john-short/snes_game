@@ -20,3 +20,12 @@ vash: Vash
 durrow: Durrow, Captain Durrow
 wick: Wick
 maro: Elder Maro
+senn: Elder Senn
+ash: Elder Ash
+orla: Orla
+tobiah: Tobiah
+brannock: Brannock, Sergeant Brannock
+hannah: Hannah
+fenwick: Proctor Fenwick, Fenwick
+orme: Captain Orme
+tidewife: Tidewife
