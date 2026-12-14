@@ -111,6 +111,49 @@ haul_gain = slide_c0     ; added a frame while A is held
 haul_kick = slide_cw     ; taken back each time the engine jerks the lever (every 32 held frames)
 .assert script_ram_end <= $1000, "script RAM overflows into save RAM"
 
+.virtual script_ram_end
+; field hardware effects (field/hwfx.asm): NMI and WaitFrame read hw_live
+hw_live:       .res 2     ; nonzero: our channels run (NMI points ch5-7 at hw_p5-7, WaitFrame -> HwBuild)
+hw_en:         .res 2     ; HDMAEN bits we own now ($02 swell, $60 glow/aurora, $80 letterbox)
+hw_mode:       .res 2     ; colour math: 0 none, 1 glow, 2 aurora
+hw_glow:       .res 2     ; glow kind: 0 off, 1 warm, 2 cold, 3 dying
+hw_gkind:      .res 2     ; the kind a dying glow had
+hw_gx:         .res 2     ; glow centre (map px)
+hw_gy:         .res 2
+hw_gr:         .res 2     ; glow radius (px)
+hw_gcur:       .res 2     ; dying glow radius (8.8)
+hw_t:          .res 2     ; frame counter
+hw_buf:        .res 2     ; table buffer 0 / 1
+hw_swell:      .res 2     ; swell amplitude (0 off)
+hw_stop:       .res 2     ; first sea row (map px)
+hw_lb:         .res 2     ; letterbox bar height wanted ...
+hw_lbh:        .res 2     ; ... and now
+hw_aur:        .res 2     ; nonzero: the aurora by script (the map flag also turns it on)
+hw_chart:      .res 2     ; nonzero: the Codex chart is up (hwchart.asm)
+hw_p5:         .res 2     ; ch5 / ch6 / ch7 table pointers (bank $7E) for the NMI
+hw_p6:         .res 2
+hw_p7:         .res 2
+hw_o5:         .res 2     ; HwBuild scratch (runs inside WaitFrame: no t0-t7)
+hw_o6:         .res 2
+hw_cx:         .res 2
+hw_cy:         .res 2
+hw_r:          .res 2
+hw_lv:         .res 2
+hw_crg:        .res 2
+hw_cb:         .res 2
+hw_y:          .res 2
+hw_l:          .res 2
+hw_n:          .res 2
+hw_d:          .res 2
+hw_e:          .res 2
+hw_w:          .res 2
+hw_a:          .res 2
+hw_b:          .res 2
+hw_k:          .res 2
+hw_ram_end:
+.endv
+.assert hw_ram_end <= $0F00, "hw vars overflow into stage RAM"
+
 ; cutscene staging (field/stage.asm, script op `stage`); NMI and WaitFrame read vista_on / st_lb_on
 .virtual $0F00
 vista_on:      .res 2      ; nonzero: the stage vista (Mode 7 sea): NMI writes the m7_* matrix and centre

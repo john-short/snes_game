@@ -103,6 +103,11 @@ StormTick:
  cpx #STORM_DROPS*2
  bcc @drop
  ; ---- lightning ----
+ lda st_lb_on            ; (not over a cutscene's lighthouse beam: it owns the colour math)
+ beq +
+ plp
+ rtl
++
  lda storm_f
  beq @wait
  dec storm_f
@@ -117,12 +122,22 @@ StormTick:
  stz cgwsel_shadow
  lda #$33                ; add: BG1 BG2 OBJ backdrop
  sta cgadsub_shadow
+ lda hw_mode             ; a lamp's glow (hwfx.asm): its colour channels off for the flash
+ beq +
+ lda hdmaen_shadow
+ and #$9F
+ sta hdmaen_shadow
++
  plp
  rtl
 @dark:
  lda #$E0
  sta coldata_shadow
  stz cgadsub_shadow
+ lda hw_mode
+ beq +
+ jsl HwCmRegsL           ; the glow back
++
  plp
  rtl
 @wait:

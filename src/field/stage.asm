@@ -56,6 +56,7 @@ StageOp:                     ; A = sub-op (from OpStage, bank $81)
 StageOps:
  .dw StParty, StEmote, StPose, StPan, StFadeWhite, StWhiteIn, StLightBeam, StVista
  .dw StTint, StBoxTop, StRing, StSky, StCalm
+ .dw StGlow, StSwell, StLetterbox, StAurora, StMemory, StChart   ; 13-18: hwfx.asm
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -385,6 +386,7 @@ StPan:
 ; so the sprites go while the screen is white.
 StFadeWhite:
  .ai16
+ jsl HwPause             ; the glow's colour HDMA would eat the white
  jsl ScrFetchL
  jsr StFadeSteps
  stz st_t1
@@ -612,6 +614,7 @@ StageLight:
 StageReset:
  php
  AI16
+ jsl HwReset             ; and no hardware effect (hwfx.asm)
  stz st_sky
  stz st_lb_on
  stz bub_t
@@ -1998,3 +2001,4 @@ VistaLeave:
  rts
 
 .include "gfx/stage.asm"
+.include "field/hwfx.asm"

@@ -191,6 +191,21 @@ Nmi:
  stz WBGLOG
  stz WOBJLOG
 +
+ lda hw_live             ; field hardware effects (hwfx.asm): ch5-7 tables
+ beq +
+ lda hw_p5
+ sta $4352
+ lda hw_p5+1
+ sta $4353
+ lda hw_p6
+ sta $4362
+ lda hw_p6+1
+ sta $4363
+ lda hw_p7
+ sta $4372
+ lda hw_p7+1
+ sta $4373
++
  lda hdmaen_shadow
  sta HDMAEN
  lda mosaic_shadow
@@ -375,6 +390,11 @@ WaitFrame:
  lda st_lb_on
  beq +
  jsl StageBuild          ; a cutscene's lighthouse beam (stage.asm)
+ A8
++
+ lda hw_live
+ beq +
+ jsl HwBuild             ; field hardware effects (hwfx.asm)
  A8
 +
  lda #$01

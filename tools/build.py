@@ -38,6 +38,7 @@ def main():
     run(PY, 'tools/art/fog.py')
     run(PY, 'tools/art/battle_party.py')
     run(PY, 'tools/art/stage_art.py')
+    run(PY, 'tools/art/hwfx.py')
     run(PY, 'tools/data/datac.py')
     run(PY, 'tools/maps/ch1.py')
     run(PY, 'tools/maps/ch2.py')

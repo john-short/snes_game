@@ -1169,6 +1169,7 @@ ScriptFrame:
  jsl OamClear
  jsl StageDraw          ; emote bubbles (stage.asm), in front of the actors
  jsl DrawActors
+ jsl StormTick           ; rain and lightning go on through a cutscene
  jsl AnimTick
  jsl WaitFrame
  plp
@@ -1176,6 +1177,7 @@ ScriptFrame:
 
 ScreenFlash:
  php
+ jsl HwPause             ; (LightRestore below brings the glow back)
  A8
  lda #$FF              ; add white to all layers via fixed colour
  sta coldata_shadow

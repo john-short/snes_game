@@ -13,6 +13,10 @@
 script p_prologue
   hide player
   hide 2
+  # the first screen: the storm sea heaving under the headland, the lamp's
+  # warm flare breathing (hwfx.asm)
+  swell 46 3
+  glow 30 3 50 warm
   wait 30
   fadein
   wait 60
@@ -20,6 +24,7 @@ script p_prologue
   text "On Brindle Isle, the keeper was Hob Tolle.\pHe trimmed the wick at dusk and sang to the lamp, as his mother Edda had before him."
   hide 1
   show 2
+  glow 30 3 46 cold
   wait 40
   text "For five nights the flame had burned a strange, cold blue."
   flash
@@ -30,10 +35,12 @@ script p_prologue
   flash
   shake 30
   hide 2
+  glow die
   wait 50
   text "...the lamp went out.\pAll across the sea, at the same moment, every light went dark."
   wait 40
   fadeout
+  swell off
   warp tolle_2f 3 5 down
   end
 

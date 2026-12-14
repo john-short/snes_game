@@ -12,6 +12,7 @@ StartBattle:
  pha
  and #$7FFF
  sta bt_form
+ jsl HwPause             ; the field's glow / swell / letterbox channels off (hwfx.asm)
  jsr BtTransition
  jsr BtInit
  jsl FxInit
