@@ -215,6 +215,15 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   click; write a tie (`f+ ^`). Legato strings melodies at o6 also click at note changes (25 ms gate dip): give the
   high line to the fiddle. `#dyn` unrolls every loop, so it can push a song over its 2 KB slot: drop it for
   explicit `v` steps if so.
+- The recorded trumpet (`brass`, attack 15 = instant) clicks on legato re-keys when it leads high (o5-o6, +11..+20
+  over its recording): frigate had 1.4 big clicks/min. A brass lead an octave lower (o4) with a fiddle double on top
+  measured 0. `q7` changed nothing. A `w` slide takes at most 255 ticks (a 3/4 bar at 144 ticks x 2 is too long).
+- `#dyn` unrolls only the loops a point falls inside: split long drum loops (`[..]48` into `[..]16 [..]8 ...`) at the
+  section bars you give `#dyn`, or the unroll costs hundreds of bytes. A loop that sets `o` refuses to unroll.
+- order.txt: songs it doesn't list get ids in name order after it, so when appending earlier unlisted songs keep
+  their name order (proctor sits between keeper and shoals) or their ids shift.
+- Glockenspiel (`musicbox`) and tubular bell are judged by tuning.py only up to +12 over their recording; write them
+  an octave lower than feels natural (o5 for the glockenspiel). At o6 with k5 the Rime melody had a 5 kHz centroid.
 - ts_seabed builds both `seabed` (Flats) and `seabed_road` (pilgrim road): anything added to `build_seabed` or to a
   stamp in `BOTH_SET` changes the road too. Gate Flats-only art with `if not road`. Palette 1's WET slots (8-9)
   are recoloured for the Flats only (damp mud); the road keeps the originals for its wet_tex stamps.
@@ -244,3 +253,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - To light only real floor with colour math, add the *sub screen* (CGWSEL bit 1, BG1 on TS) instead of a fixed
   colour: the void is black, so it stays black, while a fixed-colour add turns it grey (crypt surface line).
 - Never seed art (or anything that lands in the ROM) with `hash()` of a string: Python randomises it per process, so every build differed (enemy_art.py did this for the Ch6-8 placeholders). Use `zlib.crc32`. Two plain builds must give the same ROM.
+- Backdrop ids are positions in `backdrops.ORDER` and `datac.BACKDROPS` (two copies of one list: keep them identical). Rename a backdrop in place (Chapter 6 turned ember/frost/glass into skerry/rime/lantern) and fix the `ENCOUNTER_GROUPS` strings; append new ones at the end.
+- A painted tower window is a transparent hole: anything painted into it before `tower_room()` is cleared. Paint the outside view after, inside the returned window mask (`only(s, win, painter, ...)` for painters that paint everywhere, like `clouds`).
