@@ -214,7 +214,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A scripted fight takes its backdrop from the map's encounter group. A boss room with no encounters still needs a quiet group with the right backdrop (`archive_quiet`), or the fight is on the beach.
 - Don't tap A blindly during battle rounds in a scripted player: a stray A picks a command the instant the menu opens. Wait for `bt_mcur` (nonzero = a menu is waiting for input).
 - `balance.py` ignores statuses (poison, weak, silence) as well, so it's optimistic. The emulator playthrough is the real test.
-- The bots never use items in the field. Long dead-end rooms need a lamp, or the bot must walk back to one (play_ch3's ossuary loop). playkit's `battle()` auto-equips the best gear first by writing WRAM, so new chest gear is used.
+- The bots use items in the field only through `Play.field_heal`. Long dead-end rooms need a lamp, or the bot must walk back to one (play_ch3's ossuary loop). playkit's `battle()` auto-equips the best gear first by writing WRAM, so new chest gear is used.
 - `balance.py` assumes full HP and Arts at the start of every fight, so it's optimistic. The emulator playthrough is the real test.
 - Test builds (`LS_START`, `LS_LEVEL`) change the ROM. Rebuild plainly before committing or running the real playthrough.
 - bsnes: no WRAM access from the harness. Use taps and screenshots only.
@@ -224,6 +224,16 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A silenced hero can't open Arts (the battle shows "Silenced" and returns to the menu). A bot that keeps choosing Arts loops forever: check `b_status` bit `$0008`.
 - `enemy_gfx.py` tile totals vary by a few tiles between runs (set/dict order in the converter): don't treat a small change in that number as an art change.
 - A scripted player that presses A too fast re-triggers NPCs and shrines. Wait until the dialogue isn't `busy()`.
+- **Looks use `RandFx`, game logic uses `Rand`.** Battle FX particles, NPC wander, storm flashes and title embers call
+  `RandFx`/`RandRangeFx` (the second state word, rng_state+2). Anything that decides an outcome (encounters, hit and
+  damage rolls, enemy choices, drops) calls `Rand`/`RandRange`. A new effect on `Rand` shifts every later battle roll and
+  flips scripted fights again (docs/WORKFLOW.md "Deterministic tests").
+- **Lag ate bot taps.** The game reads the pad once per game loop (WaitFrame). When a battle ran at 15-30 fps (backdrop
+  parallax + FX in one frame), a 2-frame hold was never seen and the bot picked the wrong command or target. `Driver.tap`
+  now holds until `pad_held` shows the button and releases until it clears; the chain prints a `lag:` line for fights
+  where a tap had to wait 4+ frames. Treat that line as a performance bug, not test noise.
+- **Don't trust one scripted boss fight for balance.** A single run is one seed. Use `tools/emu/boss_balance.py` (many
+  seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
 ## Content conventions
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
@@ -592,3 +602,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A new battle backdrop name goes in three lists: backdrops.ORDER, datac.BACKDROPS (same order, append at the end)
   and an ENCOUNTER_GROUPS entry that names it; the map's `encounters=` picks the group. A fresh scene is ~20 KB, a
   bank each: the backdrop banks (`backdrops.BANKS`) must have a whole free bank, gaps don't help.
+- Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
+  `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
+  bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
