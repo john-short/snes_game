@@ -37,6 +37,10 @@ head length, short wide-set ears, oblique eyes at the stop, a neck as wide as th
 turns it to candidate views (yaw/pitch/roll), paints flat planes between the landmarks at 8x, and writes a
 construction sheet, the hi-res painting and a 48x48 reduction as a character map. The shipped face is the
 hand-edited map in `osk_portrait.py` (candidate H, yaw 33); run that file to rewrite `assets/portraits/osk.png`.
+The rest of the cast uses the same method: `humanhead.py` (landmarks from adult head proportions, per-person
+`Face` knobs: jaw, chin, nose, face length, width) and `cast_construct.py` (`CAST`: palette, face knobs, hair or
+headwear style, body, view; `EDITS`: per-face hand edits in `EDIT_CHARS`). Running it rewrites every human
+`assets/portraits/<key>.png`; Elder Maro is Osk's map with `osk_portrait.MARO` colours and `MARO_EDITS`.
 Judge candidates with blind readers given only the image (no intent, no earlier feedback), at 5x and at game size;
 ask for species, facing, build and anything odd. Ramp steps closer than about 40 in luma merge at 1x, so keep the
 cheek a step darker than the muzzle or the face's direction gets lost.

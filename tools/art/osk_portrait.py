@@ -85,17 +85,38 @@ def pixels():
     return [[CHARS.index(ch) for ch in r] for r in rows]
 
 
-def image(palette=PALETTE):
+# Maro is told from Osk by more than colour: the near ear's tip folds over
+# (age), a long white chin tuft, no harness ring.
+MARO_EDITS = [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'),
+              (34, 27, 'wwwwk'), (35, 27, 'ewwk'), (36, 28, 'wk')]
+
+
+def pixels_maro():
+    img = pixels()
+    for y, x, s in MARO_EDITS:
+        for i, ch in enumerate(s):
+            img[y][x + i] = CHARS.index(ch)
+    return img
+
+
+def image(palette=PALETTE, img=None):
     from PIL import Image
     cols = [(0, 0, 0)] + [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in palette]
     im = Image.new('RGB', (48, 48))
-    im.putdata([cols[c] for r in pixels() for c in r])
+    im.putdata([cols[c] for r in (img or pixels()) for c in r])
     return im
+
+
+# Elder Maro of the Varrin: Osk's build, fur gone white, a kelp-dyed shawl for the oilskin.
+MARO = ['#181018', '#203058',
+        '#4a4850', '#76747c', '#a4a2a8', '#cecbcc', '#f0ece4', '#fcf8ec',
+        '#1e3828', '#2e5a3e', '#4c8058', '#7aa87a', '#c88a2a', '#8a5a5a', '#fcf8ec']
 
 
 if __name__ == '__main__':
     import os
     root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-    out = os.path.join(root, 'assets', 'portraits', 'osk.png')
-    image().save(out)
-    print('wrote', out)
+    for key, pal, img in (('osk', PALETTE, None), ('maro', MARO, pixels_maro())):
+        out = os.path.join(root, 'assets', 'portraits', key + '.png')
+        image(pal, img).save(out)
+        print('wrote', out)
