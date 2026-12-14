@@ -164,7 +164,7 @@ ENEMIES = [
     E('Rime Walker',  39, 'knight:ice',   (1.4, 1.2, 1.4, 0.8, 1.0, 0.8), weak='fire', resist='frost', ai=[(3, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 24)),
     # The Hoarfrost (the Rime Light, Mira alone): a light-taker; blows and light barely touch it, and it is
     # undead to the engine, so a heal burns it (Mend on a foe: Left from the ally cursor, bt_menu.asm)
-    E('The Hoarfrost', 40, 'golem_boss:ice', (0.96, 0.6, 4.0, 0.7, 4.0, 0.7), weak='fire', resist='frost water light', boss=True, undead=True, xp=5, gold=5,
+    E('The Hoarfrost', 40, 'golem_boss:ice', (0.96, 0.6, 4.0, 0.7, 4.0, 0.7), weak='fire', resist='frost water', boss=True, undead=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Drain'), (1, 'Icicle')], ai2=[(2, 'Drain'), (1, 'Icicle'), (1, 'attack')], drop=('Rime Heart', 256)),
     # the Rime Light's top floors, Mira alone: one small foe at a time
     E('Snow Wisp',    36, 'wisp:ice',     (0.5, 0.5, 0.8, 0.6, 1.0, 1.2), weak='fire light', resist='frost', ai=[(2, 'attack'), (1, 'Icicle')], drop=('Deep Tonic', 40), xp=1.5),

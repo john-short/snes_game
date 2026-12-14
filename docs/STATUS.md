@@ -449,6 +449,11 @@ What changed and why: docs/ECONOMY.md.
   group `shelf_quiet` (no random fights, the rimeshelf backdrop for the *Tern* fight); the lamp room has the frosted
   great lens (`frozen_lamp`) and the keeper's chair, and the Hoarfrost sits in it as a field actor (sprite sheet
   `hoarfrost`, palette 27) that turns before the fight and is gone after; rime_top has its own tileset `rime_lamp`.
+- The Hoarfrost (rime-r1 P2 #9, #21): no longer resists light, so Radiance is a second answer beside Mend on the
+  foe (the tip says so); battle picture recoloured frost white over ice blue with the cold glow where the face should be.
+- Party on screen (rime-r1 P2 #7): Osk, Tamsin and Pell are spawned as actors 7-9 for the Tern's hail (they walk up
+  the sand with Mira), the camp by the fire, the arrival on the Rime isle and the ice seal (Osk's boot caught; the three
+  stay behind the ice as NPCs).
 - Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
   the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
   opens on the snow south of the camp (the cliff shows once the party walks north).
