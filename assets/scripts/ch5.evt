@@ -42,7 +42,7 @@ script s5_init
   sfx rumble
   text "A white beam slides over the mud a long way off, over the posts and the slabs and the ribs of a whale, and swings on."
   text "Osk: Keep low, she says. On a floor as flat as a table."
-  text "Pell: I've been flatter. I was flatter in a drawer last night."
+  text "Pell: I've been flatter. I was flatter in a cider barrel last night."
 done:
   end
 
@@ -287,9 +287,9 @@ free:
   end
 
 script f5_prisoner2
-  text "An old man sits very straight on his bench, hands on his knees. There is a keeper's tally scratched on the wall beside him: thirty-one lines."
-  text "Old keeper: Skerry Light, girl. Forty-two years. They took the shard out of my lamp in front of me, and I tried to stop them with a lamp hook, and here I am."
-  text "Old keeper: You're Hob Tolle's. You have his look, the one he gets before he does something stupid. Go and do it, then."
+  text "An old man sits very straight on his bench, hands on his knees. There is a keeper's tally scratched on the wall beside him: six lines, one for every night since the dark."
+  text "Old keeper: Gale Rock, girl. Forty-two years. They took the shard out of my lamp in front of me, and I tried to stop them with a lamp hook, and here I am."
+  text "Old keeper: You're Hob Tolle's. You have his look, the one he gets before he does something stupid. Edda had it too, the night she rowed out to the Skerry in the great storm. Go and do it, then."
   end
 
 script f5_rota

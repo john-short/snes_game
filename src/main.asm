@@ -50,6 +50,7 @@
 .include "battle/bt_action.asm"
 .include "battle/bt_backdrop.asm"
 .include "battle/bt_mode7.asm"
+.include "battle/bt_motion.asm"
 
 ; ---------------- bank $83: menus ----------------
 .org $FE8000                ; battle effects (moves to $FC/$FD when the tilesets leave them)
