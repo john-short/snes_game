@@ -155,8 +155,10 @@ def veil():
     for (x, y, t) in ((14, 38, 'bollard'), (33, 38, 'bollard'), (15, 41, 'crate'), (16, 41, 'barrel'),
                       (32, 41, 'crate'), (31, 42, 'barrel'), (18, 42, 'bollard'), (29, 42, 'bollard')):
         m.set(x, y, t)
-    for x in range(20, 28):
+    for x in range(20, 24):
         m.warp(x, 45, 'pilgrim_road', ROAD_FROM_VEIL[0], ROAD_FROM_VEIL[1], 'down')
+    for x in range(24, 28):                            # east half of the steps: the road, or the Shoals once Ch4 is over
+        m.trigger(x, 45, 'v4_south')
     for yy in range(m.h):                              # chimneys on the open roofscape
         for xx in range(m.w):
             if m.get(xx, yy) in ('roof', 'roof2') and rnd.random() < 0.025:

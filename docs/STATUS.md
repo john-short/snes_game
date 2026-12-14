@@ -14,18 +14,21 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.
 - Sound driver (two resident songs, SFX voice lending, fixed-rate vibrato, slides, noise, echo FIR) with a
-  29-instrument synthesized set; 38 SFX. 25 songs plus a test song
+  29-instrument synthesized set; 38 SFX. 31 songs plus a test song
   (`assets/audio/songs/`; key and lead table in docs/CONTENT.md): title, home, village, lighthouse, cave,
   flats, port, inn (the Gallow inn), osk (Osk's theme), wreck, camp, abbey, crypt, road (the pilgrim road),
   veil, veilinn (the Veil inn), solenne (her study), archive, sorrow, mystery (night prologue), battle, boss,
-  bellwraith, victory, game over. Field loops run 50-116 s; the battle loop is 50 s.
+  bellwraith, victory, game over; Chapter 5: shoals (the night crossing), fort (Fort Corvane), corvane
+  (the Admiral's theme, the interview), tamsin (Tamsin's leitmotif, her rescue), keeper (the Keeper's Song,
+  the title melody's first full arrangement, the oubliette), argus (the Argus boss).
+  Field loops run 50-116 s; the battle loop is 50 s.
   `tools/audio/song_report.py` renders and measures them (levels, brightness, width, holes, spectrograms).
 - Field engine: map loading, metatiles with auto-tiling, scrolling, player walking,
   NPC movement, sign and NPC dialogue, yes/no choices, random encounters.
 - Battle engine: 4-member party vs up to 4 enemies, Fight/Arts/Item/Guard/Run,
   targeting, turn order, elemental weakness, status effects, enemy AI scripts,
   victory XP/gold/drops, level-ups and new arts, defeat -> game over.
-- 62 enemy pictures, 20 battle backdrops (12 painted: 3 palettes, HDMA sky, parallax; 8 old one-palette ones for Chapters 5-8), battle effect sprites.
+- 71 enemy pictures in the ROM (40 hand-composed, 31 sculpt placeholders for Chapters 6-8; 45 hand-composed drawings exist, 5 Chapter 5 ones wait for their enemies), 21 battle backdrops (14 painted: 3 palettes, HDMA sky, parallax; 7 old one-palette ones for Chapters 6-8), battle effect sprites.
 - Field menu: party overview with portraits, Items (use on party), Arts (field
   healing), Equip with stat preview, Status, Order, Save (where the map allows).
 - Save/load: 3 files in battery SRAM with checksums; file screen shows party,
@@ -184,6 +187,68 @@ that reviewers should look at. It is a work in progress, not a final report.
   of the pilgrim road). It walks the road, meets Pell, and plays the archive
   with no grinding: last run L15 -> L20, 29 fights, Ambry at L16, Index Engine
   beaten at L19 with Osk on 47 HP and Pell on 9.
+
+## Chapter 5: the Shoals and Fort Corvane (first pass, built Dec 13)
+- Story per PLAN_CH5-8.md section 4, ~6,700 words in `assets/scripts/ch5.evt` (flag ledger and day ledger in its
+  header). Solenne's send-off replaces the old "End of Chapter 4" line and walks the party out onto the Shoals
+  (the study offers the trip again if the scene is skipped; after `CH4_END` the east half of Veil's quay steps also walks to the Shoals, script `v4_south`). Ends at the sea-gate with a temporary
+  "End of Chapter 5" line (flag `CH5_END`).
+- Maps (`tools/maps/ch5.py`): `shoals` (60x46, night: the Admiralty marker road on the old causeway, the
+  beached cutter *Kestrel* with Tamsin's name on her rail, a whale, a halfway keeper's lamp, a picket, 4 chests)
+  and 14 fort rooms painted whole by `tools/art/ts_fort.py` (the Archive approach: 3/4-view faces, rims and
+  masses, cells unique only where needed, one tileset per one to three rooms in banks `$D0-$D7`): `fort_gate`,
+  `fort_yard` (hub), `fort_cells_1`, `fort_kennels`, `fort_cells_2` (the oubliette), `fort_chartroom`,
+  `fort_barracks`, `fort_armoury`, `fort_signal_1/2/top`, `fort_keep_1`, `fort_keep_2` (Corvane's quarters),
+  `fort_seagate`. Opened doors are painted alternates (`alts`), copied in with `copytile` from hidden cells.
+- Scenes: the capture at the gate (Vash takes Mira's lantern; Osk and Pell `leave`), Mira alone in the cell,
+  the interview in irons (Corvane to Hob's face: the dying stars, "A dry sea can be crossed. A dark sky cannot
+  be relit.", Liss's pin; Hob cuts him off), Tamsin opens the cell and confesses the flame guards and night 0
+  (joins at L20), Osk in the kennels (silent at Tamsin; they settle it at her bunk), Pell burns the Gate page,
+  the keeper's portrait (young Corvane beside a keeper of the Rime Light), Vash on the stair (Cell Key, the
+  lantern back), the oubliette (Hob and Mira's first real scene: the Abbess's message, Liss Tolle, the Rime
+  Light), the Argus (Hob takes the beam meant for Mira; she shuts the turret down), Durrow's men at the sea-gate
+  (Teo talked).
+- Puzzles: the signal flags (roster code in the barracks, code book in the chart room, five halyards in the
+  signal tower; a wrong hoist calls a patrol and changes the code), the keep portcullis, the Cell Key grate.
+- Hardware: **the Argus is a Mode 7 boss** (battle/bt_mode7.asm, art tools/art/m7_argus.py): the lens on the
+  Mode 7 plane over a mid-screen BGMODE split (HDMA ch1: Mode 7 above line 160, Mode 1 with the windows below),
+  turning a full eased turn every 512 frames, breathing, zoom punch when it acts, three shutters whose hit
+  flash and death fade come free from the enemy palette code, and a topple (spin, shrink, drop) when the lens
+  dies. **The yard searchlight** (field/beam.asm): an HDMA window wedge sweeps the night yard and shows it in
+  true colours; caught out of shadow (the cell north of you solid) = a patrol fight, and the sweep speeds up.
+- Enemies (L20-24): Shoal Ray, Brine Louse, Coral Knight, Shoal Shark, Marine, Watch Hound, Gun Drone, Marine
+  Captain, Signal Bosun; bosses Commodore Vash (L23) and the Argus (L24, with three Argus Shutters). Items:
+  Argus Prism (charm), Naval Pistol and Officer Coat in the armoury.
+- Test: `tools/emu/play_ch5.py` chains from ch4_end.state (now saved on the Shoals) and plays to `CH5_END`.
+  Last run (after merging dev): Ch5 L24 -> L27, 33 fights, the Argus won with three of four down, so Tamsin
+  patches the party up (`heal`) after it; a yard fight on the walk to the sea-gate used to wipe them (balance.py:
+  84% at L23, 98% at L25; the bots arrive about L24 from play_ch4, the plan expects L20). Chain play time 28.7 min. The night tint on the Shoals
+  and the yard is very dark navy: worth an art-review look.
+- Not done yet (next pass): guard sight cones in the cells and barracks (guards fight only when spoken to), Hob
+  as a walking follower (he appears in scenes only), the mid-fight Hob cutscene (it plays before the Argus fight),
+  Pell's burnt-fingers weaker Spark, the optional *Kestrel* interior and side quest, an Argus turret prop on the
+  yard map, Mode 7 floor under the lens.
+
+## Chapter 5 art: enemies and backdrops (branch ch5-art)
+- Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
+  crossbelts, cocked hat, musket and bayonet at the charge), Marine Captain
+  (red sash, gold epaulettes, sabre), Watch Hound (black mastiff, spiked collar,
+  broken chain), Gun Drone (Clockwright brass globe, iron barrel, lamp eye,
+  gimbal ring, clockwork rotor), Signal Bosun (flag pole and storm lantern),
+  Shoal Shark (breaching dry mud), Commodore Vash (boss, 97 px: bald, bearded,
+  boarding axe, pistol, Mira's lantern at his belt). Shoal Ray, Brine Louse and
+  Coral Knight are night recolours of the Ch4 Mire Ray, Silt Louse and Reef
+  Knight. Keys: `soldier:navy`, `soldier:red`, `hound:black`, `drone:iron`,
+  `bosun:signal`, `shark:shoal`, `ray:night`, `louse:brine`, `knight:coral`,
+  `soldier_boss:gold`. Enemy gfx still ends in `$A6` (about 25 KB used there
+  once all ten are in enemies.py; `$A7` free).
+- Backdrops: `fort` is now painted (a brick casemate at night: segmental arch onto
+  the stars, the Argus tower and its beam, a 24-pounder on its carriage, a lit
+  lantern bracket, powder kegs; 617 tiles). New `shoals` (last in ORDER/BACKDROPS):
+  the dry seabed under a star band with dark gaps where stars went out, the
+  fort's rock with its lit lens on the horizon and a faint beam, star pools,
+  cracked mud, kelp and marker posts (493 tiles, outdoor). Backdrops now fill
+  banks `$C0-$CE` of `$C0-$CF`: the next one or two may need more banks.
 
 ## Revision round 1: Chapters 2-3 (review /mnt/project-files/reviews/ch2-3-r1/)
 - C2 Osk's battle colours: battle and menus load hero palettes 0-3 into OBJ slots 0-3.
@@ -398,7 +463,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   (pattern `mirror`, mapc) so the 128x64 block no longer repeats exactly. Rubble lit toward the crest, second
   heap `fall_e2`, flipped placements. Belfry bells at different heights + roof fall; ossuary west-bay fall and
   bone clusters. Nave shaft moved to tools/art/shafts.py (two pieces, soft pool at the foot; the `shaft` map flag
-  is now unused). Open: garden/garth share one blob shape, drifts one shape, more furniture
+  is now unused).
+  r8 round: dark rooms split to tileset `abbey_dk` (crypt, ossuary, vault; TS bank 16 of 21) so the paving is a
+  128x96 block (mirrored columns dropped: they showed a seam). Rubble = lit stone bed + blocks, ragged S_OUT rim,
+  cast shadow only on the floor. Ossuary east bay buried by a collapse; belfry has a fallen fifth bell. Crypt
+  surface line adds the sub screen (BG1 on TS while flooded), so it lights floor and walls but not the void.
+  Open: belfry floor hole, garden/garth share one blob shape, drifts one shape, more furniture
   jitter in the scriptorium and refectory, collapses in the small rooms.
 - Abbey redraw (art-r4 rules) begun: the court paving is one 64-px block of irregular courses (ts_abbey
   flag64_tex, tileset pattern), silt drifts and the dead garden bed are painted stamps (drift_a/b, garden_bed).
@@ -439,6 +509,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   pond_c, salt_a, damp_a, damp_b). Cloud shadows are a few wide flat cumulus shapes (up to ~210x58 px) with a
   smooth lobed rim instead of a per-row random one (clouds.py). 16 tiles freed (trench's unused diagonal cases),
   seabed 1008/1024; Flats 483/512 metatiles.
+- Art r9 Flats: shape variants without tiles or metatiles (`ch2.SPLICE`: a stamp re-laid from its own columns and
+  rows, repeated or left out, e.g. `salt_a:long`): salt pans in four outlines, pools, damp and islets in two or
+  three. Hollow ring end caps: the 2:1 rim starts one row higher so the grass at the gap comes to a point, and the
+  east face ends in a short 1:2 run that tapers into the plateau's straight side instead of a vertical seam
+  (ring widened to x 60, islet and pool moved east). Open: the ring's far (east/west) vertical edges show no face
+  (correct for a wall facing away, but read as thin); drifts are not on the Flats.
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
@@ -559,10 +635,10 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Shots: project files milestones/art-archive/ (capture script there).
 
 ## Hardware showcase (DESIGN.md 6c)
-- Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble).
+- Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).
 - Scheduled into the current revision: #1 crypt water line, #2 bell shock ring
   (Ch3), #3 flats sky + heat haze (Ch2), #4 translucent shades and road fog (Ch4).
-- Planned with new chapters: #7 Mode 7 lens boss (Ch5), #8 Mode 7 sand-yacht
+- Planned with new chapters: #8 Mode 7 sand-yacht
   world map that floods at the ending (Ch6/8), #9 Mode 7 clock-face final boss.
 
 ## Battle backdrops upgrade (graphics review round 2, P1-5)
@@ -604,7 +680,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   punch, crypt repetition and water line, abbey focal point, road midground, field-vs-battle palette matches.
 
 ## Not started
-- Chapters 5-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
+- Chapters 6-8 (maps, tilesets, scripts and music). Plan: docs/PLAN_CH5-8.md.
 - Ending and credits.
 
 ## Next: measure real play time (PLAN_CH5-8.md milestone 0, do before Chapter 5)

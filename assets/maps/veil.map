@@ -152,11 +152,11 @@ warps:
   21 45 pilgrim_road 18 2 down
   22 45 pilgrim_road 18 2 down
   23 45 pilgrim_road 18 2 down
-  24 45 pilgrim_road 18 2 down
-  25 45 pilgrim_road 18 2 down
-  26 45 pilgrim_road 18 2 down
-  27 45 pilgrim_road 18 2 down
 triggers:
+  24 45 v4_south
+  25 45 v4_south
+  26 45 v4_south
+  27 45 v4_south
   35 7 v_garden
 signs:
   19 7 v_acad_plaque

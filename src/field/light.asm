@@ -31,6 +31,7 @@ SUN_B      = 1
 LightRestore:
  jsl LightRestoreCore
  jsl WaterRestore
+ jsl BeamRestore         ; the yard searchlight (beam.asm), after the night tint
  rtl
 
 LightRestoreCore:

@@ -39,6 +39,7 @@
 .include "field/anim.asm"
 .include "field/light.asm"
 .include "field/water.asm"
+.include "field/beam.asm"
 
 ; ---------------- bank $82: battle ----------------
 .org $828000
@@ -47,6 +48,7 @@
 .include "battle/bt_menu.asm"
 .include "battle/bt_action.asm"
 .include "battle/bt_backdrop.asm"
+.include "battle/bt_mode7.asm"
 
 ; ---------------- bank $83: menus ----------------
 .org $838000
@@ -84,6 +86,7 @@ LanternPal:
 .incbin "gfx/lantern.pal"
 .include "maps/maps.asm"
 .include "scripts/scripts.asm"
+.include "gfx/m7.asm"
 
 ; ---------------- header + vectors ----------------
 .org $80FFC0
