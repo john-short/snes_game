@@ -457,9 +457,12 @@ that reviewers should look at. It is a work in progress, not a final report.
   Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
 - P2-5 (part): a 2 px mouth on every down frame; hooded eyes moved in from the hood. P2-8 (part): Proctor-General
   redrawn at 66x88 (was the Proctor recoloured), Captain Orme has his own picture (`captain:orme`).
-- Open from the review: emote frames (P2-6), menu/dialogue portraits (P2-7), separate battle idle stances and
-  2 px weapons (P2-9), a real stoop, Vash's beard, Ambry's cap, the hound's down view (P2-5), Index Engine 3/4
-  view and Bilge Queen (P2-8), enemy motion (P3-10), the rays and knights' barnacles (P3-11).
+- Part 2 (Dec 14): battle weapons 2 px wide; a real stoop (head sunk and forward, hump); Vash's beard open at the
+  mouth; Ambry a black scholar's cap and crimson coat (palette 26); the hound's front view is a dog (drop ears,
+  muzzle); the Index Engine redrawn as a 3/4-view brass cabinet (104x100) and the Bilge Queen reared in an arch;
+  enemy motion (P3-10): breathing, hover bob, attack lunge and hit shake via HDMA ch3 (bt_motion.asm).
+- Open from the review: emote frames (P2-6) and portraits (P2-7) are the portraits thread's; the rays and
+  knights' barnacles (P3-11). The battle party is being redrawn in painted style (another thread).
 
 ## Chapter 6 story review r1 fixes (milestones/ch6-story-r1, Dec 14)
 - P1 1-6 in ch6.evt: the shards went to the Meridian, went dark aboard and were sent back under seal (Tamsin; the
