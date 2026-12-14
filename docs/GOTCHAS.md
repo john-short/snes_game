@@ -500,3 +500,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   Fights sit about 12 dB peak-over-LUFS, which is why the boss band stops at -14 LUFS (peaks reach -1.3 dBFS).
 - Legato strings at o5-o6 click at note changes even quietly (corvane's soft double at v40, q8 or not); put a high
   doubling line on the choir or the fiddle instead.
+- **Random cave dressing can block a bot's shrine approach.** `cave_dress` put a boulder at gull_3 (21, 4), the cell
+  play_ch1 stood on to face the top shrine; the talk did nothing and the bot died in the Depths. Bots now
+  approach from (22, 5); check a shrine's approach cell after any map dressing change.
