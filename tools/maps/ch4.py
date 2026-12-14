@@ -39,20 +39,25 @@ def face(m, x, y, kind):
     m.set(x, y, kind)
 
 
-def building(m, rnd, x, y, w, roof_rows, ivy=0.0):
-    """Roofs (roof_rows), an eave, then two rows of marble that become the face.
-    Returns the y of the face's lower row."""
+ROOF_MAT = {'slate': ('roof', 'roof2', 'eave'), 'clay': ('roofr', 'roofr2', 'eaver'),
+            'copper': ('roofc', 'roofc2', 'eavec')}
+
+
+def building(m, rnd, x, y, w, roof_rows, ivy=0.0, mat='slate'):
+    """Roofs (roof_rows) of one material (ROOF_MAT: slate, clay pantiles, green copper), an
+    eave, then two rows of marble that become the face. Returns the y of the face's lower row."""
+    r1, r2, eave = ROOF_MAT[mat]
     for yy in range(y, y + roof_rows):
         for xx in range(x, x + w):
-            m.set(xx, yy, 'roof' if rnd.random() < 0.65 else 'roof2')
-    if roof_rows >= 3:
+            m.set(xx, yy, r1 if rnd.random() < 0.65 else r2)
+    if roof_rows >= 3 and mat == 'slate':
         m.hline(x, y + 1, w, 'ridge')
     for xx in range(x + 1, x + w - 1):
         if rnd.random() < 0.12:
             m.set(xx, y + roof_rows - 1, rnd.choice(('dormer', 'dormer', 'dormer_lit')))
         elif rnd.random() < 0.06 and roof_rows >= 3:
             m.set(xx, y, 'chimney')
-    m.hline(x, y + roof_rows, w, 'eave')
+    m.hline(x, y + roof_rows, w, eave)
     m.rect(x, y + roof_rows + 1, w, 2, 'stone')
     fy = y + roof_rows + 2
     if ivy:
@@ -96,25 +101,26 @@ def veil():
     m.rect(0, 15, 8, 7, 'pave')
     face(m, 4, 14, 'shop'); face(m, 2, 14, 'window_lit'); face(m, 6, 14, 'window')
     m.warp(4, 14, 'veil_inn', 7, 8, 'up')
-    building(m, rnd, 40, 8, 8, 4)
+    building(m, rnd, 40, 8, 8, 4, mat='clay')
     m.rect(40, 15, 8, 7, 'pave')
     face(m, 43, 14, 'shop'); face(m, 41, 14, 'window'); face(m, 46, 14, 'window_ivy')
     m.sign(43, 14, 'v_closed')
     # the square: fountain, the First Archivist, lamps, trees, benches, the wanted board
     pic(m, 'fountain', 22, 12)
     pic(m, 'statue', 11, 9)
-    pic(m, 'statue', 35, 9)
-    for (x, y) in ((18, 10), (29, 10), (18, 17), (29, 17)):
+    pic(m, 'tree', 35, 9)                              # the east side is a shady corner, not a mirror
+    for (x, y) in ((18, 10), (30, 11), (17, 17), (29, 18)):
         pic(m, 'lamppost', x, y)
     pic(m, 'tree', 9, 16)
-    pic(m, 'tree', 37, 16)
     for (x, y, t) in ((20, 16, 'bench'), (26, 16, 'bench'), (27, 9, 'notice'), (15, 13, 'planter'),
-                      (32, 13, 'planter'), (14, 20, 'crate'), (15, 20, 'barrel'), (32, 20, 'crate')):
+                      (34, 15, 'planter'), (14, 20, 'crate'), (15, 20, 'barrel'), (32, 20, 'crate'),
+                      (35, 12, 'bench'), (37, 12, 'bench'), (38, 17, 'barrel'), (39, 17, 'crate'), (38, 18, 'crate'),
+                      (12, 14, 'planter'), (31, 9, 'barrel')):
         m.set(x, y, t)
     m.sign(27, 9, 'v_wanted')
-    m.sign(11, 11, 'v_statue'); m.sign(12, 11, 'v_statue'); m.sign(35, 11, 'v_statue'); m.sign(36, 11, 'v_statue')
+    m.sign(11, 11, 'v_statue'); m.sign(12, 11, 'v_statue')
     pic(m, 'stall', 11, 18)
-    pic(m, 'stall', 33, 18)
+    pic(m, 'stall', 32, 17)
     # the dry canal and its three bridges
     m.rect(0, 22, 48, 3, 'canal')
     for x in (4, 23, 24, 43):
@@ -125,21 +131,26 @@ def veil():
         m.set(x, y, 'bollard')
     m.sign(16, 21, 'v_canal'); m.sign(30, 25, 'v_canal')
     # the south quarter: two terraces either side of the Sea Lane, a little garden
-    fy = building(m, rnd, 0, 28, 19, 3, ivy=0.15)    # face lower row 33
+    fy = building(m, rnd, 0, 28, 9, 3, ivy=0.15, mat='clay')    # face lower row 33: three houses,
+    building(m, rnd, 9, 28, 6, 3, ivy=0.1)                     # each its own roof
+    building(m, rnd, 15, 28, 4, 3, mat='clay')
     m.rect(0, 34, 21, 4, 'pave')
     for (x, k) in ((2, 'window'), (5, 'door'), (8, 'window_ivy'), (12, 'window'), (15, 'door'), (17, 'window')):
         face(m, x, 33, k)
     m.sign(5, 33, 'v_house'); m.sign(15, 33, 'v_house')
-    fy = building(m, rnd, 28, 28, 20, 3, ivy=0.15)
+    fy = building(m, rnd, 28, 28, 11, 3, ivy=0.15, mat='copper')   # the guild hall, copper-roofed
+    building(m, rnd, 39, 28, 9, 3, mat='clay')
     m.rect(27, 34, 21, 4, 'pave')
     for (x, k) in ((30, 'window_ivy'), (33, 'door'), (36, 'window'), (40, 'window_lit'), (43, 'door'), (46, 'window')):
         face(m, x, 33, k)
     m.sign(33, 33, 'v_house'); m.sign(43, 33, 'v_house')
     m.rect(21, 28, 6, 12, 'pave')                      # the Sea Lane
-    m.rect(19, 28, 2, 6, 'lawn'); m.rect(27, 28, 2, 6, 'lawn')
+    m.rect(19, 28, 2, 6, 'lawn')                       # one little garden, west of the lane
     pic(m, 'tree', 19, 28)
-    pic(m, 'tree', 27, 28)
-    m.set(19, 32, 'hedge'); m.set(28, 32, 'hedge')
+    m.set(19, 32, 'hedge')
+    m.rect(27, 28, 1, 6, 'pave')
+    for (x, y, t) in ((27, 29, 'barrel'), (27, 30, 'crate'), (27, 33, 'bollard')):
+        m.set(x, y, t)
     for (x, y) in ((3, 36), (11, 36), (31, 36), (39, 36)):
         pic(m, 'lamppost', x, y - 1)
     for (x, y, t) in ((1, 36, 'barrel'), (18, 35, 'crate'), (46, 36, 'barrel'), (45, 36, 'crate'),
@@ -160,9 +171,28 @@ def veil():
         m.warp(x, 45, 'pilgrim_road', ROAD_FROM_VEIL[0], ROAD_FROM_VEIL[1], 'down')
     for x in range(24, 28):                            # east half of the steps: the road, or the Shoals once Ch4 is over
         m.trigger(x, 45, 'v4_south')
+    # the open roofscape round the edges: separate houses (blocks of 4-7 cells), each its own
+    # material, so it is not one slate sheet; the Academy keeps its slate
+    bx = 0
+    mats = ['clay', 'slate', 'clay', 'copper', 'slate', 'clay']
+    k = 0
+    while bx < m.w:
+        bw = rnd.randrange(4, 8)
+        by = 0
+        while by < m.h:
+            bh = rnd.randrange(3, 6)
+            mat = mats[(k * 5 + bx + by) % len(mats)]
+            k += 1
+            r1, r2, _ = ROOF_MAT[mat]
+            for yy in range(by, min(m.h, by + bh)):
+                for xx in range(bx, min(m.w, bx + bw)):
+                    if m.get(xx, yy) in ('roof', 'roof2') and not (8 <= xx < 40 and yy < 6):
+                        m.set(xx, yy, r1 if rnd.random() < 0.65 else r2)
+            by += bh
+        bx += bw
     for yy in range(m.h):                              # chimneys on the open roofscape
         for xx in range(m.w):
-            if m.get(xx, yy) in ('roof', 'roof2') and rnd.random() < 0.025:
+            if m.get(xx, yy) in ('roof', 'roof2', 'roofr', 'roofr2') and rnd.random() < 0.025:
                 m.set(xx, yy, 'chimney')
     vary(m, 5, PAVES, ('pave',))
     for t in ('pave2', 'pave3'):                       # the processional way, swept
