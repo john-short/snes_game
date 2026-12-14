@@ -92,14 +92,14 @@ try:
         scene(lambda: n.map_name() == 'shoals' and flag('S5_INTRO'))
     snap('the shoals')
     print(f'start: lv {[lv(m) for m in party()]} at {d.pos()}')
-    p.home = lambda: shrine(43, 29)
+    p.home = lambda: shrine(44, 32)
     p.home_pct = 50
-    shrine(43, 29)
-    go(15, 21); p.talk_through('left')                   # the Kestrel's cairn
-    go(16, 23); p.talk_through('up')                     # chest by the cutter
-    shrine(43, 29)
+    shrine(44, 32)
+    go(14, 22); p.talk_through('left')                   # the Kestrel's cairn
+    go(16, 24); p.talk_through('up')                     # chest by the cutter
+    shrine(44, 32)
     go(37, 13)
-    go(34, 3)
+    go(30, 3)
     p.home = None
     warp_to(30, 1, 'fort_gate', 'up')
     # ---- the gate: the Argus finds them ----
