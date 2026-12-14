@@ -128,7 +128,7 @@ ENEMIES = [
     E('Proctor-General', 16, 'robed:ambry', (2.9, 1.0, 1.2, 1.1, 1.2, 1.0), weak='dark storm', boss=True, xp=4, gold=3,
       ai=[(3, 'attack'), (2, 'Glare'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 3
-    E('Index Engine', 18, 'engine_boss:brass', (3.9, 1.0, 1.3, 1.1, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
+    E('Index Engine', 18, 'engine_boss:brass', (5.07, 1.0, 1.3, 1.1, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Tick')], ai2=[(2, 'attack'), (2, 'Prism Ray'), (1, 'Tick'), (1, 'Regrow')], drop=('Ember Bead', 256)),
 
     # ---- chapter 5: the Shoals and Fort Corvane (the bots arrive L24 and the yard's only fights are the beam's, so xp 1.0: ~5 fights a level, L24 -> ~28; PLAN_CH5-8.md 2) ----
@@ -142,10 +142,10 @@ ENEMIES = [
     E('Marine Captain', 25, 'soldier:red', (1.4, 1.1, 1.15, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 40), xp=1.1),
     E('Signal Bosun', 24, 'bosun:signal', (1.3, 1.05, 1.0, 1.0, 1.0, 0.9), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare'), (1, 'Rally Cry')], drop=('Lamp Oil', 20), xp=1.1),
     # boss 4: he spends his marines to rally himself
-    E('Commodore Vash', 23, 'soldier_boss:gold', (4.4, 1.1, 1.2, 1.05, 1.05, 1.05), weak='storm', boss=True, xp=3.5, gold=4,
+    E('Commodore Vash', 23, 'soldier_boss:gold', (5.06, 1.1, 1.2, 1.05, 1.05, 1.05), weak='storm', boss=True, xp=3.5, gold=4,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 5: the great lens on its turret (Mode 7 in battle, see battle/bt_mode7.asm)
-    E('The Argus',    26, 'm7:lens', (2.9, 1.0, 1.2, 1.1, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
+    E('The Argus',    26, 'm7:lens', (3.33, 1.0, 1.2, 1.1, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (2, 'Beam Sweep'), (1, 'Lens Flare')], ai2=[(1, 'attack'), (3, 'Beam Sweep'), (1, 'Cannon'), (1, 'Lens Flare')], drop=('Argus Prism', 256)),
     # the lens's three brass shutters (Mode 7 picture regions, see tools/art/m7_argus.py): each throws its own glint
     E('Argus Shutter', 23, 'm7:shutter', (0.55, 0.8, 1.2, 0.7, 1.0, 0.8), weak='storm', resist='light', xp=0.5,
@@ -178,25 +178,25 @@ ENEMIES = [
     E('Gale Harpy',   28, 'harpy:storm',  (1.2, 1.2, 1.0, 1.1, 1.0, 1.4), weak='frost', resist='storm', ai=[(3, 'attack'), (1, 'Gale'), (1, 'Peck')], drop=('Oil Cask', 40)),
     E('Station Marine', 28, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=0.6),
     E('Station Sergeant', 29, 'soldier:red', (1.6, 1.15, 1.2, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 100), xp=0.8),
-    E('Tempest Roc',  30, 'roc_boss:storm', (4.5, 1.2, 1.2, 0.85, 1.2, 1.05), weak='frost', resist='storm', boss=True, xp=5, gold=5,
+    E('Tempest Roc',  30, 'roc_boss:storm', (5.85, 1.44, 1.2, 1.02, 1.2, 1.05), weak='frost', resist='storm', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (1, 'Gale'), (2, 'Peck')], ai2=[(3, 'attack'), (2, 'Thunderclap'), (1, 'Gale'), (1, 'Peck')], drop=('Rifled Pistol', 256)),
     # Mire Light
     E('Bog Toad',     31, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 16)),
     E('Mire Leech',   32, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Sea Salve', 20)),
     E('Peat Shambler', 33, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Deep Tonic', 28)),
-    E('Mire Mother',  33, 'toad_boss:mire', (5.5, 1.38, 1.1, 1.15, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
+    E('Mire Mother',  33, 'toad_boss:mire', (6.88, 1.66, 1.1, 1.38, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Tidal Rush'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (2, 'Swallow'), (1, 'Regrow')], drop=('Reed Ring', 256)),
     # The Veil Lantern (Ch6 tier 2; either order with the Mire: the bots arrive L32-36)
     E('Prism Wisp',   33, 'wisp:prism',   (0.8, 0.8, 0.9, 0.85, 1.2, 1.2), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare')], drop=('Oil Cask', 50)),
     E('Glass Golem',  35, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 28)),
     E('Mirror Knight', 34, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
     # boss: the Index Engine's master lens; its Reflection takes the blows meant for it
-    E('The Prime Lens', 36, 'crystal_boss:glass', (3.5, 1.2, 1.0, 0.88, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
+    E('The Prime Lens', 36, 'crystal_boss:glass', (3.92, 1.2, 1.0, 0.88, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(2, 'Glare'), (1, 'Prism Ray'), (1, 'Lens Flare'), (1, 'attack')], drop=('Aurora Staff', 256)),
     E('Reflection',   34, 'wisp:prism',   (0.6, 0.7, 0.9, 1.0, 1.1, 1.1), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),
     # the frigate Sable's landing party in the Lantern Square (minor boss)
     E('Sable Marine', 34, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=0.6),
-    E('Captain Orme', 35, 'captain:orme', (2.2, 1.1, 1.2, 1.0, 1.1, 1.05), weak='storm', boss=True, xp=3, gold=4,
+    E('Captain Orme', 35, 'captain:orme', (2.75, 1.32, 1.2, 1.2, 1.1, 1.05), weak='storm', boss=True, xp=3, gold=4,
       ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (1, 'Command'), (1, 'Volley')], drop=('Tide Draught', 256)),
     E('Bombard',      34, 'sledgegun:iron',(1.5, 1.2, 1.6, 1.0, 1.0, 0.6), weak='storm water', ai=[(1, 'attack'), (2, 'Cannon')], xp=0.8),
 
