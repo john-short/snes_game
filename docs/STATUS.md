@@ -372,13 +372,13 @@ that reviewers should look at. It is a work in progress, not a final report.
   |---|---|---|---|---|
   | 1 | 7.0 | 8.7 | 15.7 | 53 |
   | 2 | 5.6 | 13.6 | 19.2 | 29 |
-  | 3 | 6.1 | 17.0 | 23.0 | 49 |
-  | 4 | 5.1 | 24.6 | 29.8 | 45 |
-  | 5 | 4.2 | 43.8 | 48.0 | 27 |
-  | Ch1-5 | 28.0 | 107.7 | 135.7 | 203 |
+  | 3 | 6.2 | 16.9 | 23.1 | 52 |
+  | 4 | 5.1 | 24.1 | 29.3 | 45 |
+  | 5 | 4.0 | 49.6 | 53.6 | 26 |
+  | Ch1-5 | 27.9 | 112.9 | 140.9 | 205 |
 
-  Battles come on top (a human fight is roughly 30-60 s, so 200 fights add ~1.5-3 h). Ch5 is ~48 min plus 27
-  fights (~15-25 min) against the plan's 75 min.
+  Battles come on top (a human fight is roughly 30-60 s, so 200 fights add ~1.5-3 h). Ch5 is ~54 min plus 26
+  fights (~15-25 min) against the plan's 75 min. Reading varies by a few minutes between runs (catches, retreats).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
