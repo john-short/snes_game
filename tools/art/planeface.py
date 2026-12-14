@@ -135,11 +135,13 @@ FACE = [(15.4, 13), (17.8, 9), (22, 6.8), (27.5, 7), (31.5, 9.5), (33.6, 13.5), 
 
 
 def human_face(c, SK, eye, white, brow, ink=1, expr='neutral', age=0, lash=False, nose=1.0, jaw=1.0,
-               neck=True, ear=True, eye_y=19, mouth_col=None):
+               neck=True, ear=True, eye_y=19, mouth_col=None, chin=0.0):
     """Paint a 3/4 face turned to the viewer's right. Returns nothing; tags:
     'neck', 'ear', 'face'. age: 0 young, 1 lined, 2 old. jaw: >1 broader."""
     s0, s1, s2, s3 = SK
     face = [(x if x < 25 else 25 + (x - 25) * jaw, y) for x, y in FACE] if jaw != 1.0 else FACE
+    if chin:                                   # longer (+) or shorter, rounder (-) lower face
+        face = [(x, y + chin * max(0.0, (y - 22) / 11.6)) for x, y in face]
     if neck:
         c.fill([(19.5, 27), (28, 29), (29, 39), (18.5, 39)], s1, 'neck')
         c.fill([(19.5, 27), (28, 29), (28.5, 34), (24, 35.5), (19, 33)], s0, 'neck')
@@ -201,9 +203,11 @@ def human_face(c, SK, eye, white, brow, ink=1, expr='neutral', age=0, lash=False
         c.put([(21, ey + 3), (22, ey + 3), (23, ey + 3)], s1)
         c.put([(25, ey + 6), (25, ey + 7), (25, ey + 8)], s1)
     if age >= 2:
-        c.put([(20, ey - 4), (21, ey - 4), (24, ey - 4), (25, ey - 4), (22, ey - 5)], s1)
-        c.put([(25, ey + 6), (25, ey + 7), (24, ey + 8), (24, ey + 9)], s0)
-        c.put([(29, ey + 12), (30, ey + 12), (31, ey + 11)], s1)
+        # old: a hollow under the cheekbone, a soft fold from nose to mouth, heavier lids
+        c.fill([(18.4, 24.4), (23, 25.2), (25.4, 27.6), (22, 28.2), (19, 26.6)], s1, only={'face'})
+        c.put([(21, ey + 3), (22, ey + 3), (23, ey + 3), (24, ey + 3)], s1)
+        c.put([(26, ey + 6), (26, ey + 7), (25, ey + 8)], s1)
+        c.put([(20, ey - 1), (21, ey - 1), (22, ey - 1), (23, ey - 1), (24, ey - 1)], s1)
 
 
 def shoulders(c, ramp, tag='cloth', collar=None, collar_ramp=None, top=35, hi=None):

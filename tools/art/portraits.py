@@ -59,7 +59,7 @@ def fillpoly(img, mask, poly, col, tag=1):
                 img[y][x] = col
                 if mask is not None: mask[y][x] = tag
 
-def osk(expr='neutral'):
+def osk(expr='neutral', elder=False):
     """Osk Varr, Varrin wolf-folk diver, three-quarter view to the right.
     Painted as flat, hand-placed planes (classic 16-bit portrait method) rather
     than lit volumes: a lit crown, the far side of the skull in shadow, a short
@@ -94,6 +94,11 @@ def osk(expr='neutral'):
     for a0, b0 in (((20.5, 31), (20.5, 36)), ((23.5, 30), (24, 34)), ((26, 29), (26.5, 33))):
         c.line(a0, b0, 4, only={'ruff'})
     c.put([(19, 28), (21, 29), (25, 28), (19, 32), (22, 32)], 6, only={'ruff'})
+    if elder:                                                        # a kelp shawl knotted at the throat, tassels
+        c.bevel([(-3, 46), (4, 38), (15, 35), (30, 35), (41, 37.5), (51, 45), (40, 44), (30, 46), (23, 49),
+                 (15, 46), (5, 47)], OIL[:3], 'shawl', lit=1.2, shade=2.0, hi=OIL[3])
+        for x in range(2, 46, 4):
+            c.put([(x, 47), (x + 1, 48)], OIL[0])
     c.line((40, 38), (33, 48), INK, only={'oil'})                    # the harness strap
     c.line((41, 38), (34, 48), OIL[0], only={'oil'})
     c.line((39, 38), (32, 48), OIL[0], only={'oil'})
@@ -170,7 +175,14 @@ def osk(expr='neutral'):
     F.put(img, [(39, 27), (38, 27), (37, 28), (36, 28), (35, 28), (34, 28), (33, 28), (32, 28), (31, 28), (30, 27), (29, 27), (40, 27), (41, 26)], INK)
     # whisker pores
     F.put(img, [(28, 22), (31, 23), (29, 24), (33, 25)], 6)
-    F.grid(img, 34, 39, ['.11.', '1AA1', '1hA1', '.11.'], {'1': INK, 'A': AMB, 'h': HI})
+    if elder:
+        # white brows over heavy lids, a chin tuft, a bone toggle on the shawl
+        F.put(img, [(17, 13), (18, 13), (19, 12), (20, 12), (21, 12), (22, 12), (23, 13), (30, 11), (31, 11), (32, 11)], 8)
+        F.put(img, [(18, 15), (19, 15), (20, 15), (21, 15), (22, 15)], 4)
+        F.put(img, [(30, 30), (31, 31), (32, 30), (33, 31)], 6)
+        F.grid(img, 23, 40, ['11', 'h1'], {'1': INK, 'h': HI})
+    else:
+        F.grid(img, 34, 39, ['.11.', '1AA1', '1hA1', '.11.'], {'1': INK, 'A': AMB, 'h': HI})
     F.background(img, BG, INK)
     return img, P
 
@@ -241,9 +253,11 @@ def mira(expr='neutral'):
     c.bevel([(14, 16), (13.5, 9), (18, 3.5), (25, 2), (31.5, 4), (35, 10), (35.5, 16), (32, 13), (27, 12),
              (25, 15.5), (22, 12.5), (18, 14.5), (16.5, 19)], HR, 'hair', lit=1.5, shade=1.5)
     c.bevel([(14, 15), (17.5, 15), (18, 24), (16.5, 31), (14, 29), (13.5, 21)], HR, 'hair', lit=1.2, shade=1.5)
+    c.bevel([(31, 6), (35.5, 10.5), (36.4, 17), (35.6, 23), (34, 18), (32.6, 13), (29.5, 11)], HR, 'hair',
+            lit=1.0, shade=1.2)                                            # a lock down the far temple
     c.line((19, 7), (27, 5.5), 10, only={'hair'})
     _strands(c, [((21, 7), (19, 13)), ((26, 6), (24, 13)), ((30, 7), (32, 13)), ((28, 7), (27, 11)),
-                 ((16, 17), (16, 28))], 8)
+                 ((16, 17), (16, 28)), ((34, 12), (35, 19))], 8)
     c.put([(27, 37), (26, 40)], ACC)
     c.seam('hairb', 'cloth', INK)
     return _done(c), P
@@ -262,7 +276,7 @@ def pell(expr='neutral'):
              (31, 0.5), (31.5, 6), (37.5, 4.5), (35, 9.5), (39.5, 12.5), (35, 13.5), (34, 17), (31, 13.5),
              (28.5, 17), (26, 13), (23, 16.5), (20, 13), (17.5, 18)], HR, 'hair', lit=1.5, shade=1.6)
     _strands(c, [((16, 8), (19, 13)), ((22, 4), (23, 12)), ((29, 4), (28, 12)), ((34, 8), (32, 12))], 8)
-    c.put([(26, 24), (28, 25), (21, 24), (23, 25)], 5)          # freckles
+    c.put([(21, 24), (23, 24), (28, 24)], 6)                    # freckles, a soft dusting
     c.put([(22, 38), (21, 41), (20, 44)], ACC)                  # silver clasp chain
     return _done(c), P
 
@@ -278,6 +292,8 @@ def tamsin(expr='neutral'):
     PF.shoulders(c, CL, collar='stand', collar_ramp=(13, WHITE, WHITE))
     c.bevel([(-2, 40), (3, 35.5), (12, 34.5), (14, 38), (4, 41)], (ACC, ACC, WHITE), 'epaulette', lit=1, shade=1)
     c.put([(2, 41), (5, 41), (8, 41), (11, 40)], ACC)
+    c.bevel([(35, 35), (43, 36), (49, 40), (40, 40.5)], (ACC, ACC, WHITE), 'epaulette', lit=1, shade=1)
+    c.put([(39, 41), (42, 41), (45, 41)], ACC)
     PF.human_face(c, SK, eye=9, white=WHITE, brow=8, lash=True, expr=expr if expr != 'neutral' else 'stern')
     c.bevel([(14.6, 18), (13.8, 10), (18, 5), (25, 3.4), (31, 5), (34.4, 10), (34.6, 14), (30, 10.8), (24, 10.2),
              (19, 12), (16.4, 18.5)], HR, 'hair', lit=1.4, shade=1.4)
@@ -294,13 +310,13 @@ def hob(expr='neutral'):
                   ['#141e38', '#28406c', '#4a68a0'], '#e8c050', deep='#2a2420')
     c = PF.Canvas()
     PF.shoulders(c, CL, collar='high')
-    PF.human_face(c, SK, eye=12, white=WHITE, brow=9, age=1, jaw=1.05, expr=expr)
+    PF.human_face(c, SK, eye=12, white=WHITE, brow=9, age=1, jaw=1.05, expr=expr, chin=1.0)
     # the bald crown, lit on top
-    c.bevel([(15.4, 15), (15.6, 8.5), (19.5, 4.2), (25, 3), (30.5, 4.6), (33.4, 9), (33.8, 13.5), (31, 9.2),
-             (25, 7.2), (19, 9)], (5, 6, 7), 'face', lit=1.6, shade=1.4)
-    # grizzled ginger at the temple, over the ear
-    c.bevel([(14.2, 13.5), (17, 13), (17.6, 20), (15.4, 22), (13.8, 18)], HR, 'hair', lit=1, shade=1.2)
-    c.put([(15, 15), (16, 17)], 15)
+    c.bevel([(15.4, 15), (15.6, 9), (19.5, 5.4), (25, 4.4), (30.5, 5.6), (33.4, 9.4), (33.8, 13.5), (31, 9.6),
+             (25, 7.8), (19, 9.4)], (5, 6, 7), 'face', lit=1.6, shade=1.4)
+    # close-cropped grizzled ginger above the ear
+    c.bevel([(14.6, 13), (17.4, 12.4), (17.4, 16.8), (15, 17.2)], HR, 'hair', lit=1, shade=1.2)
+    c.put([(16, 14)], 15)
     _beard(c, HR)
     c.put([(21, 29), (25, 32), (29, 31), (27, 34), (23, 30)], 10)
     c.put([(26, 33), (30, 29)], 15)
@@ -321,13 +337,15 @@ def corvane(expr='neutral'):
     PF.human_face(c, SK, eye=12, white=WHITE, brow=8, age=2, expr=expr if expr != 'neutral' else 'stern')
     c.bevel([(14.4, 22), (14, 13), (18, 11.5), (17.2, 21)], HR, 'hair', lit=1, shade=1.2)     # grey at the temple
     # the bicorne, worn athwart: a wide dark crescent with a gold-braided edge
-    c.bevel([(6, 12.5), (10, 6.5), (17, 2.5), (25, 1), (33, 2.5), (40, 6.5), (43, 12), (36, 10.6), (28, 9.6),
-             (20, 10), (12, 11.6)], (DEEP, 3, 8), 'hat', lit=1.2, shade=1.6)
-    c.line((7, 12), (13, 10.8), ACC)
+    c.bevel([(14.4, 13), (15.4, 7), (20, 3.6), (26, 2.8), (31.6, 4.4), (34.4, 9), (34.6, 13), (24, 11.6)],
+            (DEEP, 3, 8), 'hat', lit=1.2, shade=1.6)                       # the crown, over the skull
+    c.bevel([(4, 13.5), (9, 6.5), (17, 1.5), (25, 0), (33, 1.5), (41, 6.5), (45, 13), (36, 11.4), (28, 10.6),
+             (20, 11), (11, 12.6)], (DEEP, 3, 8), 'hat', lit=1.2, shade=1.6)
+    c.line((5, 13), (13, 11.4), ACC)
     c.line((13, 10.8), (24, 9.6), ACC)
     c.line((24, 9.6), (36, 10.2), ACC)
-    c.line((36, 10.2), (42, 11.6), ACC)
-    c.grid(23, 4, ['.1.', '1A1', '.1.'], {'1': ACC, 'A': WHITE})                           # cockade
+    c.line((36, 10.2), (44, 12.6), ACC)
+    c.grid(23, 3, ['.1.', '1A1', '.1.'], {'1': ACC, 'A': WHITE})                           # cockade
     c.put([(27, 37), (27, 40), (27, 43)], ACC)
     return _done(c), P
 
@@ -343,8 +361,9 @@ def rhee(expr='neutral'):
     # the rust shawl round the shoulders
     c.bevel([(-2, 42), (2, 36), (12, 33.5), (22, 36), (34, 33), (44, 36), (49, 42), (36, 41), (24, 43), (10, 41)],
             (DEEP, ACC, 10), 'shawl', lit=1.4, shade=2)
-    c.line((20, 42), (17, 48), WHITE)
-    c.line((30, 42), (33, 48), WHITE)
+    for x in range(3, 44, 3):
+        c.put([(x, 42 if 8 < x < 40 else 43)], DEEP, only={'shawl'})
+    c.put([(16, 45), (16, 47), (31, 45), (31, 47)], 13)                  # apron straps under the shawl
     PF.human_face(c, SK, eye=12, white=WHITE, brow=8, age=2, expr=expr if expr != 'neutral' else 'smile')
     c.bevel([(14.6, 18), (14.2, 10.5), (18, 6), (25, 4.8), (31, 6.4), (34, 11), (34.4, 14.5), (30, 10.4), (24, 9.6),
              (19, 11.6), (16.4, 18.5)], HR, 'hair', lit=1.4, shade=1.4)
@@ -363,22 +382,23 @@ def teo(expr='neutral'):
     c.bevel([(14.6, 20), (14, 12), (17.5, 11), (18, 18)], (DEEP, DEEP, 9), 'hairu', lit=1, shade=1)       # dark hair under the cap
     c.bevel([(13.6, 14.5), (14, 8), (18.5, 2.8), (25, 1), (31.5, 3), (35.4, 8.5), (35.6, 13), (30, 10.5), (24, 10),
              (18, 11.6)], HR, 'hat', lit=1.5, shade=1.6)
-    c.bevel([(13.2, 15.5), (13.6, 11.2), (19, 9.4), (25, 8.6), (31, 9.2), (35.8, 11.6), (35.6, 14.4), (30, 12.4),
-             (24, 12), (18.5, 13)], (8, 9, 9), 'band', lit=0.8, shade=1.2)
-    for x in range(15, 35, 2):
-        c.put([(x, 11), (x, 12)], 8, only={'band'})
+    c.bevel([(13, 16), (13.4, 10.2), (19, 8.2), (25, 7.4), (31, 8), (36, 10.6), (36, 15), (30, 12.8),
+             (24, 12.4), (18.5, 13.6)], (8, 9, 10), 'band', lit=0.8, shade=1.2)
+    for x in range(15, 36, 2):
+        c.put([(x, 10), (x, 11), (x, 12)], 8, only={'band'})
+    c.line((14, 10), (35, 9.4), 10, only={'band'})
     c.put([(22, 24), (23, 25), (27, 25)], 5)
     return _done(c), P
 
 
 # ---- Women of the church and the archive
 def _churchwoman(P, veil_ramp, rim, rim_shade, age=0, lash=True, expr='neutral', cross=False, wimple=False,
-                 eye=12, child=False):
+                 eye=12, child=False, chin=0.0):
     c = PF.Canvas()
     _veil(c, veil_ramp)
     PF.shoulders(c, CL, collar=None, top=37)
     PF.human_face(c, SK, eye=eye, white=WHITE, brow=SK[0], age=age, lash=lash, expr=expr,
-                  jaw=0.92 if child else 1.0)
+                  jaw=0.9 if child else 1.0, chin=chin)
     if wimple:
         c.bevel([(16, 25), (18.6, 30), (24, 34.5), (29.6, 33), (33.4, 27), (35, 31), (32, 37), (24, 39), (15, 36),
                  (14, 29)], (rim_shade, rim, rim), 'wimple', lit=1, shade=1.5)
@@ -398,12 +418,12 @@ def wren(expr='neutral'):
 
 
 def ama(expr='neutral'):
-    # Novice Ama of the abbey: a child in the same habit
+    # Novice Ama of the abbey: a child in the abbey's grey, a novice's white veil, freckled
     P = human_pal(['#7e4c38', '#bc845c', '#e6b088', '#fcd8b8'],
-                  ['#8a8a96', '#c4c4cc', '#f0f0f4'],
-                  ['#1e3458', '#3a6496', '#6a96c4'], '#40c0b0')
-    c = _churchwoman(P, (11, 12, 13), 10, 9, expr=expr, child=True)
-    c.put([(22, 25), (27, 25)], 5)
+                  ['#9a9aa4', '#d0d0d8', '#f6f6f8'],
+                  ['#34343c', '#5c5c64', '#8a8a90'], '#c09048')
+    c = _churchwoman(P, (8, 9, 10), 13, 12, expr=expr if expr != 'neutral' else 'smile', child=True, chin=-1.6)
+    c.put([(21, 23), (23, 24), (29, 23)], 6)
     return _done(c), P
 
 
@@ -440,7 +460,7 @@ def solenne(expr='neutral'):
                   ['#9a9898', '#d0ccc8', '#f6f2ec'],
                   ['#142a20', '#2c5a44', '#4e8a68'], '#d8b050')
     c = PF.Canvas()
-    c.bevel([(5, 13), (8, 7.5), (13.5, 7), (16, 12), (12, 16.5), (7, 16.5)], HR, 'hair', lit=1.2, shade=1.5)
+    c.bevel([(8, 12), (10, 6.5), (15.5, 5.5), (18, 10), (15, 15.5), (9.5, 16)], HR, 'hair', lit=1.2, shade=1.5)
     PF.shoulders(c, CL, collar='v', collar_ramp=(11, 11, 12))
     PF.human_face(c, SK, eye=12, white=WHITE, brow=8, age=2, lash=False, expr=expr)
     c.bevel([(14.6, 18), (14, 10), (18, 5), (25, 3.4), (31, 5), (34.4, 10), (34.6, 14), (30, 10.8), (24, 10.2),
@@ -450,6 +470,7 @@ def solenne(expr='neutral'):
     c.put([(19, 18), (20, 17), (21, 17), (22, 17), (23, 17), (24, 17), (25, 18), (25, 19), (25, 20), (24, 21),
            (23, 22), (22, 22), (21, 22), (20, 21), (19, 20), (19, 19), (26, 18), (27, 18), (28, 18), (29, 18),
            (30, 18), (31, 18), (32, 18), (32, 19), (32, 20), (31, 21)], ACC)
+    c.put([(20, 18), (21, 18)], WHITE)                                    # glint on the lens
     c.line((20, 38), (24, 47), ACC)
     c.line((30, 37), (26, 47), ACC)
     return _done(c), P
@@ -459,7 +480,7 @@ def solenne(expr='neutral'):
 def vash(expr='neutral'):
     # Commodore Vash: bald, broad, a black spade beard, navy coat, gold epaulettes
     P = human_pal(['#5c3428', '#94604a', '#bc866a', '#dcac90'],
-                  ['#0e0c12', '#26222c', '#4a4452'],
+                  ['#141018', '#342e3a', '#5e5468'],
                   ['#0e1430', '#222c5c', '#3e4a86'], '#f0c848')
     c = PF.Canvas()
     PF.shoulders(c, CL, collar='stand', top=34)
@@ -469,6 +490,7 @@ def vash(expr='neutral'):
     c.bevel([(15.4, 15), (15.6, 8.5), (19.5, 4.2), (25, 3), (30.5, 4.6), (33.4, 9), (33.8, 13.5), (31, 9.2),
              (25, 7.2), (19, 9)], (5, 6, 7), 'face', lit=1.6, shade=1.4)
     _beard(c, HR, spade=True)
+    _strands(c, [((22, 29), (25, 35)), ((26, 30), (27, 36)), ((30, 29), (29, 33))], 10, tag='beard')
     c.put([(26, 38), (26, 42)], ACC)
     return _done(c), P
 
@@ -486,8 +508,11 @@ def ambry(expr='neutral'):
     # flat-topped cap with a short brim to the right
     c.bevel([(13.6, 13.5), (14.6, 3.6), (33.4, 2.6), (34.8, 11.6), (24, 11), (18, 12)], HR, 'hat', lit=1.4, shade=1.6)
     c.bevel([(24, 10.2), (35, 10.6), (40, 12.4), (39, 14.2), (32, 13.2), (24, 12.8)], (8, 8, 9), 'hat', lit=0.8, shade=1)
-    c.line((15, 10), (34, 9.4), ACC)
-    c.put([(32, 37), (32, 41)], ACC)
+    c.line((15, 10), (34, 9.4), DEEP)
+    c.line((15, 9), (34, 8.4), ACC)
+    c.fill([(14, 36), (18, 34), (19, 38), (15, 39)], DEEP)                 # proctor's red collar tabs
+    c.fill([(29, 34), (33, 35.5), (32, 39), (28.5, 38)], DEEP)
+    c.put([(32, 41), (32, 44)], ACC)
     return _done(c), P
 
 
@@ -517,19 +542,21 @@ def wick(expr='neutral'):
                   ['#6e5430', '#a6844c', '#d4b47a'],
                   ['#141c3a', '#2a3a6c', '#4a5c94'], '#c8a048', deep='#0c1024')
     c = PF.Canvas()
-    PF.shoulders(c, CL, collar='v', collar_ramp=(DEEP, 11, 12), top=35)
+    PF.shoulders(c, CL, collar='v', collar_ramp=(DEEP, 11, 12), top=37)
     c.bevel([(20, 34), (29, 34), (27, 44), (22, 44)], (12, WHITE, WHITE), 'shirt', lit=1, shade=1)
+    c.bevel([(19, 34), (30, 34.5), (28, 38.5), (25, 43), (23, 38.5), (19.5, 37.5)], (DEEP, ACC, 13), 'scarf',
+            lit=1, shade=1.2)                                               # a knotted neckerchief
     PF.human_face(c, SK, eye=12, white=WHITE, brow=8, expr=expr)
     c.bevel([(14.4, 19), (13.6, 10), (17, 4.4), (24, 2.4), (31, 3.8), (35, 9), (35.4, 14.6), (32, 11.4), (29, 13.6),
              (27, 10.6), (23, 12.6), (20, 11), (17, 13.6), (16.4, 20)], HR, 'hair', lit=1.4, shade=1.4)
     _strands(c, [((19, 6), (18, 11)), ((24, 5), (23, 11)), ((29, 5), (31, 10))], 8)
-    c.put([(22, 24), (28, 25)], 5)
+    c.put([(22, 30), (25, 31), (28, 30), (30, 29), (24, 29)], 5)              # stubble
     return _done(c), P
 
 
 # ---- Elder Maro of the Varrin: Osk's build, fur gone white, a kelp-dyed shawl.
 def maro(expr='neutral'):
-    img, _ = osk(expr)
+    img, _ = osk(expr, elder=True)
     P = pal(['#181018', BG_NAVY,
              '#4a4850', '#76747c', '#a4a2a8', '#cecbcc', '#f0ece4',   # 3-7 fur, nearly white
              '#fcf8ec',                                             # 8 muzzle
