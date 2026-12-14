@@ -214,6 +214,7 @@ class Play:
         except Exception:
             self.form = -1
         idle, acted_at, f, waited = 0, -1000, 0, 0
+        queued, last_me = {}, 99
         while True:
             song = d.r8('spc_song')
             if song == S['SONG_GAMEOVER']:
@@ -239,8 +240,11 @@ class Play:
                 lp = d.r16('b_lp', 2 * me)
                 if d.r16('b_status', 2 * me) & 0x0008:          # silenced: no Arts
                     lp = 0
-                tonic = next((t for t in ('ITEM_TONIC', 'ITEM_STRONG_TONIC')
-                              if d.r8('inventory', S[t]) > 0), None)
+                if me <= last_me:          # a new round: last round's queued tonics are spent or not
+                    queued = {}
+                last_me = me
+                tonic = next((t for t in ('ITEM_TONIC', 'ITEM_STRONG_TONIC')     # not one another member
+                              if d.r8('inventory', S[t]) > queued.get(t, 0)), None)   # queued this round
                 if hurt and who == 0 and lp >= 4:
                     self.command(1); d.tap('down', after=12); d.tap('a', after=24)     # Arts: Mend
                     for _ in range((hurt[0] - me) % size):
@@ -256,6 +260,7 @@ class Play:
                         d.tap('down', after=12)
                     d.tap('a', after=24)
                     self.stats['tonics'] += 1
+                    queued[tonic] = queued.get(tonic, 0) + 1
                 elif not boss and not tonic and (who != 0 or lp < 4) and any(
                         d.r16('b_hp', 2 * k) for k in range(size)) and all(
                         d.r16('b_hp', 2 * k) * 100 < d.r16('b_mhp', 2 * k) * 35

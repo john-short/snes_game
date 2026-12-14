@@ -213,6 +213,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Map RNG changes move scattered props: a scripted waypoint can become solid. If a chapter script suddenly loops (inn, retreat), check its waypoints against `n.grid(map)`.
 - A silenced hero can't open Arts (the battle shows "Silenced" and returns to the menu). A bot that keeps choosing Arts loops forever: check `b_status` bit `$0008`.
 - `enemy_gfx.py` tile totals vary by a few tiles between runs (set/dict order in the converter): don't treat a small change in that number as an art change.
+- Items are spent when the action runs, not when it's chosen: a bot that checks the bag per member queues the last Tonic for several members ("None left!" x3, a lost turn each). playkit counts the Tonics queued this round.
 - A scripted player that presses A too fast re-triggers NPCs and shrines. Wait until the dialogue isn't `busy()`.
 
 ## Content conventions
