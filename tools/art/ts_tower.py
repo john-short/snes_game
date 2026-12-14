@@ -104,9 +104,8 @@ TF.FLOORS['basalt'] = basalt_tex
 #     kind (the room is painted once per kind and composited; walls 'columns',
 #     'stilts' and 'reef' are added here);
 #   mass_zones=[(shape, mass)] (kit): other mass textures ('hexbasalt',
-#     'thatch', 'coralhead' added here); 'void' is drawn as spec['void'] when
-#     given, so the full mass cells (which become the tileset's 'void' metatile)
-#     match the painted ones.
+#     'thatch', 'coralhead' added here); the kit's void_mass draws the
+#     tileset's 'void' metatile (full mass cells) with the room's own mass.
 def _periodic_voronoi(pts, size=16):
     """(owner, gap to the second nearest, second owner) per pixel of a size x size tile
     for jittered points, distances wrapped so the texture tiles."""
@@ -610,7 +609,6 @@ def rooms():
     # outdoor kit: stilt longhouses (plank fronts over their stilts, thatched
     # roofs from above) on dry coral; the reef bank behind the town is a ridge
     # of coral heads with an organic edge, not a straight wall
-    VOID['hask'] = 'coralhead'
     houses = [('rrect', C(3), C(5), C(11), C(10.5), 22), ('rrect', C(14), C(4), C(24), C(9.5), 24),
               ('rrect', C(27), C(5), C(34), C(10.5), 22), ('rrect', C(36), C(8), C(42), C(13), 18),
               ('rrect', C(4), C(17), C(10), C(21.5), 18), ('rrect', C(30), C(18), C(37), C(22.5), 20),
@@ -619,7 +617,7 @@ def rooms():
                            (26.2, 6.6), (30.0, 6.2), (34.8, 7.0), (36.2, 8.4), (39.5, 8.6), (42.5, 9.6), (45, 9.0),
                            (45, 37), (-1, 37)], 11, wob=4.0, closed=True)
     R['hask'] = dict(
-        w=44, h=36, seed=61, kind='coral', wall='reef', mass='coralhead', fh=32,
+        w=44, h=36, seed=61, kind='coral', wall='reef', mass='coralhead', void_mass='coralhead', fh=32,
         floor=[('poly', bank)],
         cut=houses,
         wall_zones=[(h, 'stilts') for h in houses],
@@ -640,7 +638,6 @@ def rooms():
     # an organic basalt isle (outdoor kit): black crags of columns ring the
     # landing and the climb, their tops hexagonal column heads; the tower's
     # round foot of fire-coral masonry rises out of them at the north
-    VOID['skerry_isle'] = 'hexbasalt'
     VENTS = [(C(6) + 4, C(18)), (C(29), C(19) + 4), (C(12) + 8, C(21)), (C(24), C(12) + 8), (C(9), C(24) + 4)]
     tower = ('ell', C(18), C(7.4), C(6.5), C(3.6))
     isle = [(12.6, 30.6), (12.2, 27.8), (8.2, 27.0), (4.8, 24.8), (3.0, 20.8), (3.6, 16.8), (6.0, 14.0),
@@ -648,7 +645,7 @@ def rooms():
             (33.4, 17.2), (33.0, 20.8), (30.6, 23.8), (26.2, 26.2), (23.0, 27.6), (22.4, 30.6)]
     isle = smooth_outline(isle, 7, wob=7.0)
     R['skerry_isle'] = dict(
-        w=36, h=30, seed=71, kind='basalt', wall='columns', mass='hexbasalt', fh=32,
+        w=36, h=30, seed=71, kind='basalt', wall='columns', mass='hexbasalt', void_mass='hexbasalt', fh=32,
         floor=[('poly', isle)],
         cut=[tower],
         wall_zones=[(('ell', C(18), C(7.4), C(7.0), C(4.2)), 'brick')],
@@ -859,7 +856,6 @@ def paint_alts(name, spec):
     return out
 
 
-VOID = {}                 # room -> mass texture its full mass cells (the 'void' metatile) are drawn with
 ALTS = {}                 # room -> alt -> [(x, y)] cells that change (written to tower_rooms.json)
 
 
@@ -893,10 +889,6 @@ def build_tower(name, outdir=None):
     saved2 = (TF.wall_strip, TF.paint_room, TF.mass_tex, TF.MASSES['void'])
     TF.wall_strip = _wall_strip_z(saved2[0])
     TF.paint_room = _paint_room_z(saved2[1])
-    voids = {rooms_void for rooms_void in (VOID.get(rn) for rn in ROOM_SETS[name]) if rooms_void}
-    if voids:
-        TF.mass_tex = TF.MASSES[voids.pop()]
-        TF.MASSES['void'] = TF.mass_tex
     TF.PALS = DRESS[DRESSING[name]]
     TF.DARK, TF.LIGHT = TF._shift_maps()
     specs = rooms()
@@ -905,19 +897,6 @@ def build_tower(name, outdir=None):
     def room_cells(rn, spec):
         sp = {k: v for k, v in spec.items() if k != 'alts'}
         rows, cells = base_cells(rn, sp)
-        if sp.get('mass_zones'):
-            # full mass cells inside another mass (a roof) are not the 'void' metatile: keep them painted
-            col = TF.paint_room(sp)['col']
-            vt = TF.tiled(TF.MASSES['void'](), col.shape[0], col.shape[1])
-            for cy, row in enumerate(rows):
-                for cx, ch in enumerate(row):
-                    sl = (slice(cy * 16, cy * 16 + 16), slice(cx * 16, cx * 16 + 16))
-                    if ch == 'm' and not (col[sl] == vt[sl]).all():
-                        cv = Canvas(16, 16)
-                        cv.px = col[sl].tolist()
-                        cells[f'{rn}_{cx}_{cy}'] = (cv, TF.SOLID)
-                        rows[cy] = rows[cy][:cx] + 'p' + rows[cy][cx + 1:]
-                        row = rows[cy]
         for nm, cv, attr in paint_alts(rn, spec):
             cells[nm] = (cv, attr)
         return rows, cells
