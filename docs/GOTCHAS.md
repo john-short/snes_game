@@ -418,6 +418,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Old save states and HDMA:** a state saved before the window gradient moved to one channel still has ch5-7 on,
   pointing at the old tables: the field turns garish. Fresh boots are fine; capture tools must clear `hdmaen_shadow`
   bits 5-7 before the first frame.
+- **FxWave's amplitude must not live in `s_n` (fx_s+12)**: the line loop counts in fx_s+12, so the wave grew with the
+  line number (a diagonal smear once bt_motion read FX_WAVEH). It is fx_s+16 now.
+- **The sink is per line only** (FX_WAVEV via bt_motion's EmBuild); FxQuake must not also subtract it from
+  bg1_vofs or the boss sinks twice as far.
 - **Clear `coldata2/3_shadow` before an entry wipe**: a map's own tint channels otherwise colour the white burn.
 
 ## Menus and text canvases (UI review r1 fixes, Dec 14)

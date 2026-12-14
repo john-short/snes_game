@@ -81,6 +81,7 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | Tiles (`vwf_base`) | Canvas |
 |---|---|
 | 0-167 | field dialogue; battle message bar (30x2); battle arts/item list (28x6). Only one at a time |
+| 0-195 | battle victory panel (28x7, `BtVicPanel`) |
 | 168-203 | battle command box (6x6); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
 | 204-209 | battle list cursor column (1x6) |
 | 210-233 | battle status names (6x4, `BtDrawNames`) |
@@ -260,6 +261,13 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - The round loop picks commands (Fight, Arts, Item, Guard, Run), orders turns by agi + rand, and runs actions
   (bt_action.asm; the formulas are mirrored in tools/data/balance.py). Enemy AI uses weighted tables, with ai2 below half HP.
 - Victory: XP, gold, drops, level-ups and new arts are written back to the char records (`BtWriteBack`).
+  After the sparkle beat, `BtVicPanel` (battle.asm) shows a 9-row results window over the enemy side: a 28x7 VWF
+  canvas on tiles 0-195 (message/list canvas + the command box's tiles, both idle by then). Page 1: "Victory!",
+  EXP and gold counting up (A/B skips; `VpClearBox` clears just the number cells), the drop, one row per member
+  (Lv, EXP to the next level, Level up! / KO). `BtGainXp` no longer prints anything: it adds each level's gains
+  to `bt_vgain` (slot*10) and `BtLearnArts` notes new arts in `bt_varts` (slot*6, up to 3); then one page per
+  member who levelled (level, nonzero stat gains, New Art lines). In a Mode 7 battle `bt_mcur` = `$FFFD` makes
+  BtM7Tick use `M7ModePanel` (Mode 1 on lines 0-79).
 - **Battle effects** (battle/bt_fx.asm, bank `$FE`; data from tools/art/battle_fx.py into build/gfx/battle_fx.asm):
   a bytecode effect player (`FxStart` A = script; `FxTick` in BtFrame, `FxDraw` in BtDrawSprites) with 24 OBJ
   particles (templates `Tp_*`: origin, velocity, gravity, frames, life), colour-math tints with ramps, window
