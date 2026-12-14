@@ -111,6 +111,172 @@ def save_state(d, state, stamp):
     save_reading(state)
 
 
+# ---- deterministic fights (docs/WORKFLOW.md "Deterministic tests") ----------
+# The game's Rand stream is shared by every battle roll and field encounter, so a
+# timing change anywhere (audio, FX, menus, a new NPC) used to flip scripted boss
+# fights. Now:
+#  - looks (battle FX, NPC wander, storm, title) use their own stream (RandFx in
+#    src/core/util.asm), so they never consume a battle roll;
+#  - when a fight's first command menu opens (no battle roll happens before it)
+#    the bot writes a seed made from PLAY_SEED, the script, the formation and how
+#    many times this script has met it; after the fight it writes another, so later
+#    encounters don't depend on how many rolls the fight took;
+#  - a lost fight is replayed from that menu with the next seed, as a player
+#    reloads after a Game Over, up to PLAY_TRIES attempts (default 3;
+#    PLAY_STRICT=1 means 1). Every retry is printed, counted in the result line,
+#    and logged with its seed in build/fights/<script>.jsonl;
+#  - boss fights save build/bosses/<formation>.state for tools/emu/boss_balance.py,
+#    which measures win rate and HP left over many seeds.
+def seed16(*parts):
+    """A nonzero 16-bit seed from any parts (the xorshift stream sticks at 0)."""
+    h = hashlib.sha1('|'.join(str(t) for t in parts).encode()).digest()
+    return (h[0] | h[1] << 8) or 1
+
+
+class Fights:
+    TRIES = 1 if os.environ.get('PLAY_STRICT') else int(os.environ.get('PLAY_TRIES', 3))
+    SEED = os.environ.get('PLAY_SEED', '1')
+
+    def __init__(self, d, fight_songs, stats, map_name=lambda: '?', script=None):
+        self.d, self.S, self.FIGHT, self.stats, self.map_name = d, d.sym, fight_songs, stats, map_name
+        self.script = script or os.path.splitext(os.path.basename(sys.argv[0] or 'play'))[0]
+        self.met = {}                 # formation -> times met in this script (part of its seed)
+        self.retried = []             # formations lost and replayed
+        self.laggy = []               # fights where a tap waited 4+ extra frames for the game loop
+        self.log = []
+        self.boss_states = os.environ.get('PLAY_BOSS_STATES', '1') != '0'
+        self.path = os.path.join(os.path.dirname(ROM), 'fights', self.script + '.jsonl')
+        try:
+            os.remove(self.path)
+        except FileNotFoundError:
+            pass
+
+    def seed_for(self, *tag):
+        return seed16(self.SEED, self.script, *tag)
+
+    def poke(self, v):
+        """Write the game's battle/encounter RNG word (rng_state; rng_state+2 is RandFx's)."""
+        a = self.S['rng_state'] & 0x1FFFF
+        w = self.d.e.wram
+        w[a], w[a + 1] = v & 255, v >> 8 & 255
+
+    def await_menu(self, limit=1200):
+        """Run the fight's intro until the first command menu opens. False if the fight ended or
+        never offered a menu (a scripted fight)."""
+        d = self.d
+        for f in range(0, limit, 5):
+            if d.r8('spc_song') not in self.FIGHT:
+                return False
+            if d.r16('bt_mcur'):
+                return True
+            if f >= 400 and f % 50 == 0:
+                d.tap('a', after=8)                      # an intro line that waits for a press
+            else:
+                d.wait(5)
+        return False
+
+    @staticmethod
+    def form_name(form):
+        try:
+            sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data'))
+            import enemies
+            return enemies.FORMATIONS[form]['name']
+        except Exception:
+            return str(form)
+
+    def run(self, once, form, party, hp, lv, boss=False):
+        """Fight with once() (the bot's policy loop; raises GameOver on a loss), seeded and retried."""
+        d = self.d
+        name = self.form_name(form)
+        self.met[form] = self.met.get(form, 0) + 1
+        tag = (form, self.met[form])
+        rec = {'script': self.script, 'form': name, 'boss': boss, 'map': self.map_name(),
+               'lv': [lv(m) for m in party()], 'hp_before': [hp(m) for m in party()], 'attempts': []}
+        start = d.e.save_state() if self.await_menu() else None
+        if start is not None and boss and self.boss_states:
+            self.save_boss(name, start, party, lv)
+        attempt = 0
+        while True:
+            seed = self.seed_for(*tag, attempt) if start is not None else None
+            if seed is not None:
+                self.poke(seed)
+            track = self.watch(party)
+            try:
+                r = once()
+            except GameOver as ex:
+                d.tap = self._tap0
+                rec['attempts'].append({'seed': seed, 'won': False, 'why': str(ex)})
+                if start is None or attempt + 1 >= self.TRIES:
+                    self.write(rec)
+                    raise
+                attempt += 1
+                self.stats['retries'] = self.stats.get('retries', 0) + 1
+                self.retried.append(name)
+                print(f'  ** LOST {name} (seed {seed:04x}): {ex}\n'
+                      f'  ** replaying from its first menu with the next seed (attempt {attempt + 1}/{self.TRIES})')
+                d.e.load_state(start)
+                self.stats['battles'] = self.stats.get('battles', 1) - 1
+                continue
+            d.tap = self._tap0
+            mx = sum(hp(m)[1] for m in party()) or 1
+            left = track[0] if track[0] is not None else sum(hp(m)[0] for m in party())
+            rec['attempts'].append({'seed': seed, 'won': True, 'hp_left_pct': round(100 * left / mx),
+                                    'low_pct': round(100 * track[1] / mx) if track[1] is not None else None})
+            rec['lag_taps'], rec['lag_max'] = track[2], track[3]
+            if track[3] >= 4:                    # a menu press waited 4+ frames: the battle lags
+                self.laggy.append(f'{name} ({track[3]} frames)')
+            self.write(rec)
+            self.poke(self.seed_for(*tag, 'field'))
+            return r
+
+    def watch(self, party):
+        """Party HP total when the victory jingle starts, and the lowest during the fight
+        (scenes after a boss heal, so end-of-script HP says nothing about the fight)."""
+        d, S = self.d, self.S
+        track = [None, None, 0, 0]       # HP at victory, lowest HP, lagged menu taps, worst wait
+        orig = self._tap0 = d.tap
+        n = max(1, len(party()))
+
+        def tap(*a, **k):
+            menu = d.r16('bt_mcur')
+            r = orig(*a, **k)
+            if menu and getattr(d, 'last_extra', 0):
+                track[2] += 1
+                track[3] = max(track[3], d.last_extra)
+            song = d.r8('spc_song')
+            if song in self.FIGHT or song == S['SONG_VICTORY']:
+                tot = sum(d.r16('b_hp', 2 * m) for m in range(n))
+                if song in self.FIGHT:
+                    track[1] = tot if track[1] is None else min(track[1], tot)
+                elif track[0] is None:
+                    track[0] = tot
+            return r
+        d.tap = tap
+        return track
+
+    def save_boss(self, name, blob, party, lv):
+        out = os.path.join(os.path.dirname(ROM), 'bosses')
+        os.makedirs(out, exist_ok=True)
+        open(os.path.join(out, name + '.state'), 'wb').write(blob)
+        json.dump({'rom': rom_hash(), 'script': self.script, 'form': name,
+                   'party': party(), 'lv': [lv(m) for m in party()]},
+                  open(os.path.join(out, name + '.json'), 'w'))
+
+    def write(self, rec):
+        self.log.append(rec)
+        os.makedirs(os.path.dirname(self.path), exist_ok=True)
+        with open(self.path, 'a') as fh:
+            fh.write(json.dumps(rec) + '\n')
+
+    def report(self):
+        if self.laggy:
+            print(f'lag: taps waited for the game loop in {", ".join(self.laggy[:8])}'
+                  f'{" ..." if len(self.laggy) > 8 else ""} (the battle runs well under 60 fps)')
+        if self.retried:
+            print(f'retried: {", ".join(self.retried)} (lost on the first seed, won on a later one; '
+                  f'run tools/emu/boss_balance.py to see how often)')
+
+
 class Play:
     def __init__(self, d, n):
         self.d, self.n, self.S = d, n, d.sym
@@ -133,6 +299,7 @@ class Play:
         self.reading = Reading(d.e, S)
         _READING[0] = self.reading
         self.f0 = None                # play_frames at the chapter's start (from_state)
+        self.fights = Fights(d, self.FIGHT, self.stats, n.map_name)
 
     @classmethod
     def from_state(cls, state, stamp, script):
@@ -263,6 +430,15 @@ class Play:
         self.auto_charms()
 
     def battle(self):
+        """One fight, seeded and retried (Fights, below); the party policy is _battle_once."""
+        try:
+            form = self.d.r16('bt_form')
+        except Exception:
+            form = -1
+        return self.fights.run(self._battle_once, form, self.party, self.hp, self.lv,
+                               boss=self.d.r8('spc_song') in self.BOSS_SONGS)
+
+    def _battle_once(self):
         d, S = self.d, self.S
         self.auto_equip()
         self.stats['battles'] += 1
@@ -688,8 +864,9 @@ class Play:
         st = self.stats
         print(f'result: {"END OF CHAPTER" if ok else "FAILED"}  lv {[self.lv(m) for m in self.party()]}  '
               f'battles {st["battles"]} (won {st["won"]})  tonics {st["tonics"]}  mends {st["mend"]}  '
-              f'inn {st["inn"]}  play time {self.frames() / 60 / 60:.1f} min (total, scripted)  '
+              f'inn {st["inn"]}  retries {st.get("retries", 0)}  play time {self.frames() / 60 / 60:.1f} min (total, scripted)  '
               f'wall {time.time() - self.t0:.0f}s')
+        self.fights.report()
         try:
             from PIL import Image
             o = Image.new('RGB', (256 * 4, 224 * ((len(self.shots) + 3) // 4)))

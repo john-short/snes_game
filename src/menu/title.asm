@@ -881,7 +881,7 @@ GoFrame:
  bcc +
  stz m_tmp+6
  lda #4
- jsl RandRange
+ jsl RandRangeFx
  asl a
  tax
  lda.l GoEmber,x
