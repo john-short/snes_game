@@ -26,15 +26,15 @@
 | `$A8-A9` | field sprite sheets |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
-| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
+| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`, `$FD`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
 | `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7-EF`, `$F8-F9`, `$FC-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
-| `$FA-FB` | dialogue spill after `$FF` (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
-| `$F0-F7` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
+| `$E7-EF`, `$F8-F9`, `$FC` | more tilesets (`TS_BANKS` continues here after `$DF`) |
+| `$FA-FB`, `$FD` | dialogue spill after `$FF` (scriptc SPILL_BANKS; `$FA-FB` freed from TS_BANKS by LZSS tiles, `$FD` taken from TS_BANKS when Ch8 + staging filled `$FA`, Dec 14) |
+| `$F0-F7` | more battle backdrops (after `$CF`; `$F8-F9`, `$FC` are tileset banks) |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
 | `$FE` | battle effects code + data (bt_fx.asm, build/gfx/battle_fx.asm; `FX_BANK`) (scriptc SPILL_BANKS skips it) |
 | `$FF` | dialogue spill (see the script row above) |
