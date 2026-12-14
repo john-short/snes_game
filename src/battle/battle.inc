@@ -226,6 +226,8 @@ m7_s1:       .res 2
 m7_s2:       .res 2
 m7_s3:       .res 2
 bt_try:      .res 2      ; BtRandomPartyTarget: tries left before a swallowed member may be picked
+bt_avg_lv:   .res 2      ; victory: the formation's average enemy level (XP gap scale, BtGainXp)
+bt_xp_mem:   .res 4      ; victory: one member's share of bt_xp_sum after the gap scale
 bt_crit:     .res 2      ; nonzero: the hit being resolved is a critical (gold number, burst, freeze)
 ; battle FX engine (bt_fx.asm)
 fx_on:       .res 2      ; a script runs

@@ -28,8 +28,8 @@ script c_init
   text "Mother Sallow: I told my sisters the sea was resting. That the lights had kept it chained, and now it was free."
   text "Mother Sallow: But the Abbess didn't go down there to free anything. She went down to keep something shut."
   text "Mira: She let the Admiralty store those caps in her crypt. Then she found out what they were for, and she tried to make it right."
-  text "Osk: And I rowed them here. Whatever comes of that, I'll see it through, Mira. To Veil, or wherever your father's gone."
-  text "Mira: ...Thank you, Osk."
+  text "Osk[sad]: And I rowed them here. Whatever comes of that, I'll see it through, Mira. To Veil, or wherever your father's gone."
+  text "Mira[happy]: ...Thank you, Osk."
   text "Mother Sallow: Then go with the tide's blessing, whatever the tide is now. We will bury her with the bells."
   setflag CH3_END
   text "Sister Wren: My sisters have worked the crypt's sea-gate open. The old pilgrim road runs north from it, under the dry sea, all the way to Veil."
@@ -48,7 +48,7 @@ script c_arrive
   text "The abbey's own stones are crusted to the sills with barnacles. Every storm for three centuries has thrown the sea over these walls."
   text "In the precinct court, among the fallen stones, there are tents: patched sailcloth hung with kelp-green bunting, and a fire."
   text "Osk: Tidewives. They've been telling every port the dry sea is a blessing."
-  text "Mira: Sister Wren was one of them. She was kind to me, on Brindle."
+  text "Mira[sad]: Sister Wren was one of them. She was kind to me, on Brindle."
   text "Osk: Kind people believe strange things. Keep your hand near your knife anyway."
 done:
   end
@@ -84,7 +84,7 @@ script c_wren
   setflag MET_WREN
   text "Sister Wren: Mira? Mira Tolle! Oh, child, you walked all this way?"
   text "Sister Wren: Mother Sallow called every Tidewife out here when the sea went. Some Varrin took us over the Mawline on their old stones, a coin each. Your Osk's cousins, I'd wager."
-  text "Osk: ...A coin each. My people will sell anything this month."
+  text "Osk[angry]: ...A coin each. My people will sell anything this month."
   text "Sister Wren: The sisters here say your father came up yesterday, so tired. He kept saying the abbey bells answer the Clock, the Clock under the sea."
   text "Sister Wren: The Abbess was the only one who didn't laugh. She kept the old bell music in her scriptorium, from before the town drowned."
   text "Sister Wren: I told you the sea had gone home to rest. I think now I was wrong. I think it was taken."
@@ -150,8 +150,8 @@ script c_doors
   setflag SAW_DOORS
   text "The great doors of the abbey, black oak gone hard as stone. A new iron chain is wound through the handles."
   text "The padlock is stamped with a fouled anchor."
-  text "Mira: The same mark as the crates in the Halvard. And the cap on Father's lamp."
-  text "Osk: ...Cloister gate's to the east."
+  text "Mira[angry]: The same mark as the crates in the Halvard. And the cap on Father's lamp."
+  text "Osk[sad]: ...Cloister gate's to the east."
   end
 again:
   text "Chained shut, with a fouled anchor on the lock."
@@ -197,7 +197,7 @@ script cl_journal
   text "\"By morning there were marines on the rock, and they chained my doors.\""
   text "\"The keeper of Brindle has come. He says the bells were never for prayer: they keep time with the Clock below the sea. I believe him. I will take him down.\""
   text "\"Ilse, Abbess.\""
-  text "Mira: She signed for them... and then she tried to undo it."
+  text "Mira[sad]: She signed for them... and then she tried to undo it."
   end
 again:
   text "The Abbess's daybook: \"I gave them the key. I did not look in the crates.\""
@@ -217,7 +217,7 @@ no:
 script ch_writ
   text "Pinned to the desk: a writ on heavy paper, with a red wax seal."
   text "\"By the Admiralty of the Lantern Sea: stores to be held under seal in the crypt of the Abbey of the Rock. Not to be opened. By order, Admiral Corvane.\""
-  text "Osk: Corvane. Our sad friend from Durrow's office."
+  text "Osk[angry]: Corvane. Our sad friend from Durrow's office."
   end
 
 # ===========================================================================
@@ -242,7 +242,7 @@ script sc_key
   text "As Mira reaches for it, the ink on every page in the room begins to run, and pools, and stands up."
   sfx rumble
   shake 20
-  text "Osk: The monks! They're still copying!"
+  text "Osk[surprised]: The monks! They're still copying!"
   battle scribes
   give ringers_key 1
   sfx keyitem
@@ -271,7 +271,7 @@ script rf_novice
   give tonic 3
   sfx chest
   text "Received 3 Tonics."
-  text "Osk: Keep the ladle."
+  text "Osk[happy]: Keep the ladle."
   text "Novice Ama: I wasn't going to give it to you."
   end
 again:
@@ -318,7 +318,7 @@ script n_missal
 script n_altar
   text "The altar lamp is gilt and beautiful.\pAn iron cap has snapped shut over its wick, out of a guard clamped to the burner."
   text "A red wax seal on the cap bears a fouled anchor. Nobody's hand is on it. It closed by itself."
-  text "Osk: They capped a lamp in a church on a rock in the sea. Who were they afraid would see it?"
+  text "Osk[angry]: They capped a lamp in a church on a rock in the sea. Who were they afraid would see it?"
   end
 
 script n_cryptstair
@@ -355,9 +355,9 @@ script b_great
   text "The largest bell, as wide as a cart and green with age."
   if BELL_RESOLVE -> ring
   setflag BELL_RESOLVE
-  text "Osk: The acolytes said no one rings. The Abbess's own sisters ran from this tower. You're sure?"
-  text "Mira: Don't follow. No one rings. Go back. I've been told to stay out of towers my whole life, Osk."
-  text "Mira: The Abbess is down there holding something shut on her own. I'm not leaving her to it. Pull the rope."
+  text "Osk[surprised]: The acolytes said no one rings. The Abbess's own sisters ran from this tower. You're sure?"
+  text "Mira[angry]: Don't follow. No one rings. Go back. I've been told to stay out of towers my whole life, Osk."
+  text "Mira[angry]: The Abbess is down there holding something shut on her own. I'm not leaving her to it. Pull the rope."
 ring:
   ask "Ring it?"
   choice -> no
@@ -423,8 +423,8 @@ script b_mid
   sfx rumble
   shake 60
   text "For a moment nothing happens. Then, deep under the abbey, something gives way: a long sucking roar, like the sea drawing breath."
-  text "Osk: Hear that? Water, running out. The sluices are open."
-  text "Mira: The crypt. Come on!"
+  text "Osk[surprised]: Hear that? Water, running out. The sluices are open."
+  text "Mira[happy]: The crypt. Come on!"
   setflag CRYPT_DRAINED
   clrflag BELL1
   clrflag BELL2
@@ -483,13 +483,13 @@ script k_snuffers
   if SAW_SNUFFERS -> again
   setflag SAW_SNUFFERS
   text "Racks and racks of iron caps, each sized for a lamp wick, each with a red wax seal: the fouled anchor of the Admiralty."
-  text "Mira: There must be a thousand of them. Enough for every light in the Lantern Sea."
+  text "Mira[surprised]: There must be a thousand of them. Enough for every light in the Lantern Sea."
   text "Osk is very still."
-  text "Osk: ...I've seen these crates before. A month back, Admiralty men paid Varrin crews to row sealed cargo out to this rock by night. No lanterns. No questions."
-  text "Osk: I pulled an oar on one of those boats. I thought it was powder, or a tax dodge. I never looked inside."
-  text "Mira: You didn't know."
-  text "Osk: I didn't ask. That's not the same thing."
-  text "Osk: My elders took that coin. And then they packed up the boats and went inland. I want to know what else they took."
+  text "Osk[sad]: ...I've seen these crates before. A month back, Admiralty men paid Varrin crews to row sealed cargo out to this rock by night. No lanterns. No questions."
+  text "Osk[sad]: I pulled an oar on one of those boats. I thought it was powder, or a tax dodge. I never looked inside."
+  text "Mira[sad]: You didn't know."
+  text "Osk[sad]: I didn't ask. That's not the same thing."
+  text "Osk[angry]: My elders took that coin. And then they packed up the boats and went inland. I want to know what else they took."
   end
 again:
   text "Iron snuffers by the hundred, sealed with the fouled anchor."
@@ -501,7 +501,7 @@ again:
 script o_ringers
   text "\"Here lie the ringers of the Abbey of the Rock, who rang the Old Mother through the night the town drowned, so the boats could find the rock.\""
   text "\"The sea rose into the tower and took them at their ropes. The Old Mother fell to the crypt and cracked. Let a light burn for them always.\""
-  text "Mira: A light for them... the altar lamp. The one the Admiralty capped."
+  text "Mira[sad]: A light for them... the altar lamp. The one the Admiralty capped."
   end
 
 # ===========================================================================
@@ -525,7 +525,7 @@ script k_wraith
   shake 30
   text "Cold rolls out of the bell's mouth like fog. Something rises from it: robes of drowned cloth, a face of nothing, and the bell's own bronze worn over it like a hood."
   text "Abbess Ilse: The ringers. When the altar lamp was capped, their grief came loose. All of it, all at once."
-  text "Osk: It's coming!"
+  text "Osk[surprised]: It's coming!"
   music none
   battle bellwraith
   setflag WRAITH_DEAD
@@ -543,11 +543,11 @@ script k_abbess
   face 10 left
   text "The old woman's lips are blue. Her hands are folded on the cracked bronze as if on a child."
   text "Abbess Ilse: You rang them. In the right order. I heard."
-  text "Mira: You're Ilse. The Abbess. My father, Hob Tolle, was he with you?"
+  text "Mira[surprised]: You're Ilse. The Abbess. My father, Hob Tolle, was he with you?"
   text "Abbess Ilse: Your father... a good man, and a stubborn one. I sent him out through the sea-gate before I let the water up behind him, to keep them from following."
   text "Abbess Ilse: He took the bell scores. The music the Clock was tuned to. Only half of it is here. The Academy at Veil keeps the other half."
   text "Abbess Ilse: I gave them my key, keeper's girl. I didn't look. Tell your father... I'm sorry."
-  text "Mira: I'll tell him. I promise."
+  text "Mira[sad]: I'll tell him. I promise."
   text "Abbess Ilse: The song I sang them... your father's song. Every keeper knows it. Did he teach you?"
   text "Mira: He said I'd learn it when the lamp was mine."
   text "Abbess Ilse: Then the first verse is his to give. This one is mine. Listen. This is the verse that holds them."
@@ -558,10 +558,10 @@ script k_abbess
   wait 60
   text "Her hands go still on the bell."
   emote player dots 60
-  text "Mira: Rest now, Abbess. I'll carry your message. And I'll keep the verse."
+  text "Mira[sad]: Rest now, Abbess. I'll carry your message. And I'll keep the verse."
   pose player none
   pose 10 bow
-  text "Osk: She held them a day and a night, on her own, in the dark."
+  text "Osk[sad]: She held them a day and a night, on her own, in the dark."
   wait 30
   setflag ABBESS_DEAD
   fadeout

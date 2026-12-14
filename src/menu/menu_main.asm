@@ -466,7 +466,7 @@ MnDescWin:
  .ai16
  lda #2
  sta m_desch
- MWIN 0, 0, 32, 4
+ MWIN 0, 0, 32, 5               ; bottom frame row = the next window's top (no double line)
  rts
 
 MnDescClear:

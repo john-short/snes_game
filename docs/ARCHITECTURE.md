@@ -32,9 +32,9 @@
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7-EF`, `$F8-F9`, `$FC-FD` | more tilesets (`TS_BANKS` continues here after `$DF`) |
-| `$FA-FB` | dialogue spill after `$FF` (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
-| `$F0-F5` | more battle backdrops (after `$CF`; `$FC` takes the overflow; `$F8`, `$F9`, `$FD` are tileset banks) |
+| `$E7-EF`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DF`) |
+| `$FA-FB`, `$F9`, `$FD` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
+| `$F0-F5` | more battle backdrops (after `$CF`; `$FC` takes the overflow; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
@@ -326,7 +326,7 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
   Flags, status and buffs are defined in battle/battle.inc.
 - The round loop picks commands (Fight, Arts, Item, Guard, Run), orders turns by agi + rand, and runs actions
   (bt_action.asm; the formulas are mirrored in tools/data/balance.py). Enemy AI uses weighted tables, with ai2 below half HP.
-- Victory: XP, gold, drops, level-ups and new arts are written back to the char records (`BtWriteBack`).
+- Victory: XP, gold, drops, level-ups and new arts are written back to the char records (`BtWriteBack`). Each member's XP is scaled by its level over the formation's average enemy level (`BtGainXp`, `XpGapScale`; docs/ECONOMY.md).
   After the sparkle beat, `BtVicPanel` (battle.asm) shows a 9-row results window over the enemy side: a 28x7 VWF
   canvas on tiles 0-195 (message/list canvas + the command box's tiles, both idle by then). Page 1: "Victory!",
   EXP and gold counting up (A/B skips; `VpClearBox` clears just the number cells), the drop, one row per member
