@@ -40,7 +40,7 @@ tower tune and the last verse) on the celesta. Item-get, save, inn and level-up 
 of 20 songs were in D and the flute led 9). Check this table before writing a new
 song and add the new row in the same commit. The main theme (title, `c f a | g2 e`)
 comes back in home (music box, section C), lighthouse (A minor), sorrow (C minor),
-victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the ending should bring it home in F.
+victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the ending brings it home in D major (keeper.mml in B-flat, the title at k-3).
 
 | song | key / mode | metre | lead | use |
 |---|---|---|---|---|

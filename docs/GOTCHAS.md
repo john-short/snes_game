@@ -32,6 +32,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Field RAM ends at `$0E00` and script RAM at `$1000`. `.assert`s catch overflows.
 
 ## Field and script traps
+- The speaker header carries a raw face byte (`$0E F Name $0F`). Anything that walks a dialogue string (TextGetc
+  callers, scriptc's char checks, test decoders) must skip the byte after `$0E`; `F` = `$80+id` would otherwise
+  print as a glyph or be paired by the compressor.
+- A face borrows OBJ palette 3 and OBJ tiles 256+. Code that writes OBJ palette 3 during dialogue (storm maps
+  use it for rain) is undone by `FaceOff`, which restores the saved copy when the box closes; draw new OBJ art in
+  that palette only outside text boxes, or save/restore it the same way.
 - Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene Osk has joined, his Gristle NPC (10) is absent and the chests are 10-11, so the scene spawns 13-15 (and borrows the square's lieutenant, actor 2, with `setpos`).
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
@@ -526,3 +532,17 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   Anything bright in a far char (glints, foam) aliases into grain or a white line near the horizon.
 - **Script-held scenes skip FieldFrame.** Dialogue waits call ScriptFrame, so per-frame field effects
   (StormTick) must be called there too, or the rain freezes under the narration.
+- **mapc's map size estimate must match the header.** The header grew a flags high byte (32 bytes) but `size`
+  still counted 31, so maps packed one byte per map past a bank end ("bank overflow at BBFFE2" once Chapter 8's
+  seven maps went in). Keep `size` in compile_map in step with every `.db/.dw/.dl` added to the header.
+- **ScrFetch's flags are not the operand's.** It ends with `inc scr_ptr`, so a `beq`/`bne` straight after
+  `jsr ScrFetch` / `jsl ScrFetchL` tests the pointer. `cmp #0` first (StTint: `tint off` skipped LightRestore and a
+  few boxes later the party was on the Mode 7 world map).
+- **A boss song as a map's stand-in music makes the bots think every step is a fight** (playkit FIGHT includes
+  every formation `song=`): Chapter 8 used `engine` (the Index Engine's) and play_ch8 hung in battle() at once.
+
+- The DSP's key-off release takes 8 ms from full level. Keying a ringing drum off two ticks early at fast tempi (so
+  the release finishes before the next KON) made meridian_guns' clicks worse (big 3.5 -> 8.5/min): the forced
+  release of a loud kick or tom is itself a step. Fix fast drum re-keys in the arrangement (fewer, slower hits).
+- `song_report` clk counts sharp percussive onsets too: a woodblock or pizz at 152 bpm reads as ~10 clicks/min in a
+  sparse mix and disappears once a sustained layer masks it. Find the source with per-channel mutes before changing gates.
