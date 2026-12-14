@@ -393,3 +393,14 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
 - The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
   40-90 tiles, so a three-picture formation fits, but keep new ones near that size.
+
+## Menus and text canvases (UI review r1 fixes, Dec 14)
+- Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the
+  pending upload range; the old values drop the new canvas's tiles and the cells show whatever was in VRAM (the
+  battle names showed the field menu's "Options" and backdrop tiles).
+- `Bg3Offset` is a bank `$80` `rts` routine: battle code (bank `$82`) can't `jsr` it; compute `(row*32+col)*2` inline.
+- `DrawWindow` overwrites the cells under it, so a canvas mapped inside a window that is redrawn often (the battle
+  status box) must map its cells again after each redraw (`BtDrawNames` does it without `VwfOpen`'s wait).
+- `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
+- `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
+

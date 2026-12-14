@@ -1612,8 +1612,8 @@ MnEquipScreen:
  stz m_mcur
  jsr MnPortraitsClear
  jsr MnDescWin
- MWIN 0, 4, 18, 14
- MWIN 18, 4, 14, 14
+ MWIN 0, 4, 17, 14
+ MWIN 17, 4, 15, 14
  MWIN 0, 18, 32, 10
  lda #2
  sta t0
@@ -1624,7 +1624,7 @@ MnEquipScreen:
  jsr MnPrintCharName
  MATTR PAL_WHITE
  MATTR PAL_GOLD
- MPRINT MStrStatNames, 19, 5
+ MPRINT MStrStatNames, 18, 5
  MATTR PAL_WHITE
  jsr MnEquipSlots
  rts
@@ -1635,7 +1635,7 @@ MnEquipSlots:
  sta t0
  lda #7
  sta t1
- lda #15
+ lda #14
  sta t2
  lda #8
  sta t3
@@ -1654,7 +1654,7 @@ MnEquipSlots:
  adc m_tmp+12
  adc #8
  sta t1
- lda #3
+ lda #2                  ; names up to 14 letters: cols 2-15
  sta t0
  lda m_tmp+12
  clc
@@ -1716,7 +1716,7 @@ MnEquipStats:
  lda m_chr
  jsr MnCalcStats
 +
- ; rows 5, 7 .. 15: name at col 19, current at cols 22-24, arrow at 26, new at
+ ; rows 5, 7 .. 15: name at col 18, current at cols 22-24, arrow at 26, new at
  ; cols 28-30 (UI review r1 P2 #8: a space each side of the arrow, a row between stats)
  stz m_tmp+12
 @row:
@@ -1930,16 +1930,16 @@ MnStatus:
 ; Status. Header window rows 0-11: a 48x48 face cell (x 8-55, y 16-63; the
 ; field sprite sits in it for now), name + Lv on row 2, title row 4, HP row 6,
 ; LP row 8, Exp. / Next on rows 6 / 8 at the right. Stats (rows 14-24, every
-; other row) bottom left, equipment bottom right (label, then the item a row
-; lower and one col in). UI review r1 P1 #3: the old rows were 8 px apart.
+; other row) bottom left (cols 0-13), equipment bottom right (cols 14-31: label,
+; then the item a row lower and one col in, 14 letters fit). UI review r1 P1 #3: the old rows were 8 px apart.
 MnStatusScreen:
  .ai16
  jsl Bg3Clear
  stz m_mcur
  jsr MnPortraitsClear
  MWIN 0, 0, 32, 12
- MWIN 0, 12, 16, 16
- MWIN 16, 12, 16, 16
+ MWIN 0, 12, 14, 16
+ MWIN 14, 12, 18, 16
  lda #24
  sta t0
  lda #28
@@ -2042,7 +2042,7 @@ MnStatusScreen:
  ; stats
  MATTR PAL_GOLD
  MPRINT MStrStatNames2, 2, 14
- MPRINT MStrSlotNames3, 18, 14
+ MPRINT MStrSlotNames3, 16, 14
  MATTR PAL_WHITE
  lda m_chr
  jsr MnCalcStatsBase
@@ -2053,7 +2053,7 @@ MnStatusScreen:
  clc
  adc #14
  sta t1
- lda #11
+ lda #10
  sta t0
  lda m_tmp+12
  asl a
@@ -2074,7 +2074,7 @@ MnStatusScreen:
  adc m_tmp+12
  adc #15
  sta t1
- lda #19
+ lda #17                 ; names up to 14 letters: cols 17-30
  sta t0
  lda m_tmp+12
  clc
@@ -2166,7 +2166,7 @@ MStrPoison: .db "Poisoned", 0
 MStrItems: .db "Items", 0
 MStrNone: .db "-", 0
 MStrRemove: .db "(Remove)", 0
-MStrStatNames: .db "Atk", $0A, $0A, "Def", $0A, $0A, "Mag", $0A, $0A, "Res", $0A, $0A, "Agi", $0A, $0A, "Luck", 0
+MStrStatNames: .db "Atk", $0A, $0A, "Def", $0A, $0A, "Mag", $0A, $0A, "Res", $0A, $0A, "Agi", $0A, $0A, "Lck", 0
 MStrStatNames2: .db "Attack", $0A, $0A, "Defense", $0A, $0A, "Magic", $0A, $0A, "Resist", $0A, $0A
  .db "Agility", $0A, $0A, "Luck", 0
 MStrSlotNames: .db "Weapon", $0A, $0A, "Armor", $0A, $0A, "Charm", 0
