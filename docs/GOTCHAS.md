@@ -230,6 +230,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - The seabed (Flats) tileset is near 1024 tiles (1008 after art r6): anything new must free tiles first (metatile-only combos, flips).
 - Flipped stamps are free in tiles but not in metatiles: giving every Flats stamp four orientations hit
   "624 unique metatiles (max 512)". Check `mapc` output after adding orientations.
+- Moving stamps beside the Hollow can block the walk from the east to the south exit (68,55): the build's reach check
+  catches it ("trigger ... unreachable"). Keep x 65-68 open below the ring.
 - A 1:2 cliff wall shows only a thin kerb from the 3/4 view (its face is ~12 px wide): where a face must read, use 2:1.
 - Cloud shadows (clouds.py) must stay at most 64 lines tall: CloudBuild drops a cloud whose top row is more than
   64 lines above the screen, so a taller one vanishes while its lower part is still on screen. Widths up to ~250
@@ -243,4 +245,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A colour-math light shaft is invisible over busy, high-contrast art (rubble, plank seams): the scriptorium shaft
   was there (diff of the frame with CGADSUB poked to 0 showed it) but read as nothing until it fell on plain floor.
   Land shafts on calm floor, and use `BRIGHT` in tools/art/shafts.py for dark floors (adds to SUN_R/G/B).
+- Pattern 'mirror' (hash-mirrored block columns) is seamless in the joints but the mirror axis reads as a seam
+  of symmetric stones (art-r8). Prefer a taller block; the abbey went to 128x96 after splitting the tileset.
+- To light only real floor with colour math, add the *sub screen* (CGWSEL bit 1, BG1 on TS) instead of a fixed
+  colour: the void is black, so it stays black, while a fixed-colour add turns it grey (crypt surface line).
 - Never seed art (or anything that lands in the ROM) with `hash()` of a string: Python randomises it per process, so every build differed (enemy_art.py did this for the Ch6-8 placeholders). Use `zlib.crc32`. Two plain builds must give the same ROM.

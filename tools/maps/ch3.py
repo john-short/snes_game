@@ -235,7 +235,7 @@ def chapter():
                       (19, 9, 'pew_r'), (19, 12, 'pew_r'), (18, 16, 'pew_broken'),
                       (8, 17, 'pew'), (12, 16, 'pew_broken'), (6, 13, 'stool_tip'), (16, 9, 'stool')):
         m.set(x, y, t)
-    pic(m, 'fall_e', 15, 13)                           # the vault's south-east corner came down
+    pic(m, 'fall_e', 17, 13)                           # the vault's south-east corner came down
     # the Abbess's seat, her desk and daybook
     m.set(11, 7, 'desk'); m.set(13, 7, 'lectern')
     m.set(10, 7, 'candles'); m.set(14, 7, 'candles_out')
@@ -441,7 +441,8 @@ def belfry():
         m.set(x + w // 2, y + h, 'ropes')
         m.sign(x + w // 2, y + h, sc)
     pic(m, 'fall_e2', 17, 13, flip=True)               # part of the louvre roof came down
-    for (x, y, t) in ((3, 15, 'beam'), (14, 14, 'beam'), (20, 11, 'crate'), (7, 14, 'bell_small'), (20, 5, 'bones'),
+    pic(m, 'bell_fallen', 13, 14)                      # a fifth bell, fallen with it long ago
+    for (x, y, t) in ((3, 15, 'beam'), (10, 15, 'beam'), (20, 11, 'crate'), (7, 14, 'bell_small'), (20, 5, 'bones'),
                       (11, 12, 'pages'), (6, 11, 'stool_tip'), (15, 11, 'bones')):
         m.set(x, y, t)
     m.set(12, 17, 'stairs_dn')
@@ -456,7 +457,7 @@ CRYPT_VAULT = (17, 30)         # left cell of the stair down to the bell vault
 
 def crypt():
     rnd = random.Random(35)
-    m = Map('abbey_crypt', 'abbey_in', 40, 34, 'wall', music='SONG_CRYPT', encounters='crypt', flags='encall dark',
+    m = Map('abbey_crypt', 'abbey_dk', 40, 34, 'wall', music='SONG_CRYPT', encounters='crypt', flags='encall dark',
             title='The Crypt')
     m.rect(16, 3, 4, 6, 'flag')                        # the stair landing
     m.rect(4, 9, 32, 3, 'flag')                        # the long gallery
@@ -518,7 +519,7 @@ def ossuary():
     """The ringers' bones, shelved in the walls. Off the crypt to the north-west;
     a detour for treasure and the story of the Old Mother."""
     rnd = random.Random(39)
-    m = Map('abbey_ossuary', 'abbey_in', 30, 24, 'wall', music='SONG_CRYPT', encounters='crypt', flags='encall dark',
+    m = Map('abbey_ossuary', 'abbey_dk', 30, 24, 'wall', music='SONG_CRYPT', encounters='crypt', flags='encall dark',
             title='The Ossuary')
     m.rect(13, 18, 5, 6, 'flag')                       # the passage up from the crypt
     m.rect(3, 13, 24, 5, 'flag')                       # the lower hall
@@ -538,7 +539,11 @@ def ossuary():
     m.sign(14, 3, 'o_ringers'); m.sign(15, 3, 'o_ringers')
     for x in (12, 17):
         pic(m, 'tomb', x, 6)
-    pic(m, 'fall_e2', 22, 8)                           # the east bay's vault fell on its shelves
+    # the east bay's vault came down: its north-east corner is buried to the ceiling
+    m.rect(24, 5, 3, 2, 'wall'); m.rect(25, 7, 2, 2, 'wall')
+    pic(m, 'fall_e2', 22, 6)
+    for (x, y, t) in ((21, 9, 'rubble'), (23, 10, 'rubble'), (22, 11, 'skulls'), (24, 9, 'bones')):
+        m.set(x, y, t)
     pic(m, 'fall_e', 4, 7, flip=True)                  # the west bay's shelves came away from the wall
     for (x, y, t) in ((8, 13, 'bones'), (9, 12, 'skulls'), (25, 12, 'bones'), (20, 13, 'skulls'), (8, 6, 'skulls'),
                       (12, 14, 'skulls'), (13, 15, 'bones'), (12, 16, 'bones'), (22, 16, 'skulls'), (23, 15, 'bones'),
@@ -550,7 +555,7 @@ def ossuary():
     for x in range(13, 18):
         m.warp(x, 23, 'abbey_crypt', 6, 9, 'down')
     m.chest(3, 6, 'scale_jerkin')
-    m.chest(26, 6, 'smelling_salts', 2)
+    m.chest(26, 11, 'smelling_salts', 2)
     m.chest(15, 5, 'tide_draught')
     m.write()
 
@@ -558,7 +563,7 @@ def ossuary():
 def vault():
     """The bell vault under the crypt: no random fights. A lamp in the
     antechamber; the Old Mother and the Abbess in the chamber beyond."""
-    m = Map('abbey_vault', 'abbey_in', 26, 24, 'wall', music='SONG_CRYPT', encounters='crypt_quiet', flags='dark',
+    m = Map('abbey_vault', 'abbey_dk', 26, 24, 'wall', music='SONG_CRYPT', encounters='crypt_quiet', flags='dark',
             title='The Bell Vault')
     m.rect(9, 3, 8, 6, 'flag')                         # the antechamber
     m.rect(11, 9, 4, 3, 'flag')

@@ -250,7 +250,7 @@ def rubble_fan(cw, ch, apex, seed):
         else:
             t, across, half = (w - 1 - x) / w, y - h / 2, h / 2
         spread = half * (0.35 + 0.65 * min(1.0, t * 1.6))
-        if abs(across) > spread * (0.85 + 0.3 * nz[y][x]) or t > 0.92 + 0.08 * nz[y][x]:
+        if abs(across) > spread * (0.8 + 0.4 * nz[y][x]) or t > 0.78 + 0.22 * nz[y][x]:
             return None
         return t
     inside = [[depth(x, y) for x in range(w)] for y in range(h)]
@@ -263,19 +263,25 @@ def rubble_fan(cw, ch, apex, seed):
         rad = max(1.2, (1.0 - t) * 5.5 * r.uniform(0.6, 1.2))
         if all((x - bx) ** 2 + (y - by) ** 2 > (rad + br) ** 2 * 0.55 for bx, by, br in blocks):
             blocks.append((x, y, rad))
-    # height (art-r6): the heap rises toward the breach, so blocks are lifted by
-    # their depth and cast a shadow down and to the right onto the floor
+    # the mound (art-r8): a lit bed of broken stone under the blocks, lightest at the
+    # crest by the breach, darker toward the toe; a cast shadow only on the floor
+    # beyond its edge, so nothing on the heap reads as a hole
+    for y in range(h):
+        for x in range(w):
+            t = inside[y][x]
+            if t is None:
+                continue
+            k = 1 + int(1.7 * (1.0 - t) + 0.8 * nz[y][x])
+            if r.random() < 0.10:
+                k -= 1
+            c.set(x, y, LIME[max(0, min(3, k))])
     lifted = []
     for (x, y, rad) in blocks:
+        if rad < 1.8:
+            continue                                      # chips are in the bed already
         t = inside[int(y)][int(x)]
-        lift = (1.0 - t) * (7 if apex == 's' else 5)
+        lift = (1.0 - t) * 3
         lifted.append((x, max(rad + 1, y - lift), rad))
-    for (x, y, rad) in lifted:
-        for yy in range(int(y - rad * 0.6), int(y + rad + 3)):
-            for xx in range(int(x - rad + 1), int(x + rad + 3)):
-                if 0 <= xx < w and 0 <= yy < h and ((xx - x - 1.5) / (rad + 0.5)) ** 2 + \
-                        ((yy - y - 2) / (rad * 0.8 + 0.5)) ** 2 <= 1 and c.get(xx, yy) == 0:
-                    c.set(xx, yy, MASS[0])
     blocks = sorted(lifted, key=lambda b: b[1])           # back to front
     for (x, y, rad) in blocks:
         t0 = inside[int(y)][int(x)]
@@ -295,11 +301,11 @@ def rubble_fan(cw, ch, apex, seed):
                         c.set(xx, yy, LIME[k])
         else:
             K.lit_ellipse(c, x, y, rad, rad * 0.75, LIME[2:] if ht > 0.55 else LIME[1:], outline=S_OUT)
-    for y in range(h):                                    # gaps between the stones: dark at the toe,
-        for x in range(w):                                # stone-grey up on the heap (not a hole)
-            t = inside[y][x]
-            if t is not None and c.get(x, y) == 0 and r.random() < 0.55:
-                c.set(x, y, LIME[1] if t < 0.45 else MASS[0] if r.random() < 0.6 else LIME[0])
+    c.outline(S_OUT)                                      # a ragged dark rim round the heap
+    for y in range(h):                                    # then its shadow on the floor, down-right
+        for x in range(w):
+            if c.get(x, y) == 0 and 0 <= x - 2 < w and 0 <= y - 2 < h and c.get(x - 2, y - 2) not in (0, MASS[0]):
+                c.set(x, y, MASS[0])
     attrs = []
     for cy in range(ch):
         row = ''
@@ -402,7 +408,7 @@ def drift_form(cv, mask, seed):
     return cv
 
 
-def flag128_tex(seed, cols=None, grout=None):
+def flag128_tex(seed, cols=None, grout=None, H=96):
     """The paving as one 128x64 block that tiles seamlessly: rows of 32-px
     squares with a random offset per row, each square split into one to four
     flagstones (squares and oblongs of mixed size), joints that wander a
@@ -410,7 +416,7 @@ def flag128_tex(seed, cols=None, grout=None):
     (art-r5 A3). Laid continuously by the tileset pattern."""
     F = cols or FLAG
     G = grout or GROUT
-    W, H = 128, 64
+    W = 128
     c = Canvas(W, H, F[2])
     r = random.Random(seed)
     # random ashlar on a 4-px torus grid: greedy fill with stones of mixed size, so
@@ -596,9 +602,19 @@ IN_ONLY = {'altar', 'pew_heap', 'fall_e', 'fall_e2', 'beam', 'bell_cracked', 'be
            'stairs_flood', 'stairs_up', 'table', 'table_bowls', 'table_l', 'table_r', 'window_g', 'window_g2'}
 
 
+# the dark rooms below (crypt, ossuary, vault: 'abbey_dk') split from the lit
+# rooms ('abbey_in') so each has room for the 128x128 paving block (art-r8)
+DK_ONLY = {'silt', 'skulls', 'skullwall', 'skullwall2', 'snuffers'}
+LIT_ONLY = {'altar', 'beam', 'bell_cracked', 'bell_great', 'bell_mid', 'bell_small', 'bell_treble', 'boards', 'boards2',
+            'books', 'cauldron', 'desk', 'desk_tip', 'font', 'hearth', 'hearth2', 'lectern', 'pew',
+            'pew_broken', 'pew_heap', 'pew_l', 'pew_r', 'ropes', 'rose', 'rose2', 'runner_l', 'runner_r', 'shelf', 'shelf2',
+            'shelfb', 'shelfb2', 'stool', 'stool_tip', 'table', 'table_bowls', 'table_l', 'table_r', 'table_tip',
+            'window_g', 'window_g2', 'stairs_flood'}
+
+
 def build_abbey(outdir=None, name='abbey'):
     ts = Tileset(name)
-    skip = IN_ONLY if name == 'abbey' else OUT_ONLY
+    skip = {'abbey': IN_ONLY | DK_ONLY, 'abbey_in': OUT_ONLY | DK_ONLY, 'abbey_dk': OUT_ONLY | LIT_ONLY}[name]
 
     def skipped(nm):
         b = nm.split(':')[0]
@@ -618,7 +634,7 @@ def build_abbey(outdir=None, name='abbey'):
     # cell, 'flag_p<qx><qy>' the rest); maps keep writing flag/flag2/flag3/
     # flag_wet and mapc swaps every one for the block cell at its position
     names = []
-    for qy in range(4):
+    for qy in range(FB.h // 16):
         for qx in range(8):
             nm = 'flag' if (qx, qy) == (0, 0) else f'flag_p{qx}{qy}'
             if nm != 'flag':
@@ -628,7 +644,7 @@ def build_abbey(outdir=None, name='abbey'):
     ts.add('flag2', FB.sub(16, 0, 16, 16))
     ts.add('flag3', FB.sub(32, 16, 16, 16))
     ts.add('flag_wet', FB.sub(16, 32, 16, 16))
-    ts.patterns = {'flag': {'w': 8, 'h': 4, 'names': names, 'mirror': True,
+    ts.patterns = {'flag': {'w': 8, 'h': FB.h // 16, 'names': names,
                             'members': ['flag', 'flag2', 'flag3', 'flag_wet'] + names[1:]}}
     sh = flag.copy()
     for y in range(7):
