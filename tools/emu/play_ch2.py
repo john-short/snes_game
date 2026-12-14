@@ -52,13 +52,51 @@ def gallow_inn():
     warp_to(8, 11, 'gallow', 'down')
 
 
+def follow_trail(goal):
+    """Walk the Flats' shell trail (cells whose metatile name starts 'trail'):
+    its shape changes with the art, so the route is found, not listed. Off-trail
+    cells cost 20 steps (a salt pan or stamp can sit across the trail)."""
+    import heapq
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+    import mapc
+    s = mapc.parse(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'maps', 'flats.map'))
+    leg = {e.split(' ', 1)[0]: e.split(' ', 1)[1] for e in s['legend']}
+    rows = s['map']
+    solid = n.grid('flats')
+    start = d.pos()
+    dist, prev = {start: 0}, {start: None}
+    q = [(0, start)]
+    while q:
+        k, c = heapq.heappop(q)
+        if c == goal:
+            break
+        if k > dist[c]:
+            continue
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            t = (c[0] + dx, c[1] + dy)
+            if not (0 <= t[1] < len(rows) and 0 <= t[0] < len(rows[0])) or solid[t[1]][t[0]]:
+                continue
+            nk = k + (1 if leg.get(rows[t[1]][t[0]], '').startswith('trail') else 20)
+            if nk < dist.get(t, 1 << 30):
+                dist[t], prev[t] = nk, c
+                heapq.heappush(q, (nk, t))
+    if goal not in prev:
+        raise GameOver(f'no way from {start} to {goal}')
+    path = []
+    c = goal
+    while c:
+        path.append(c)
+        c = prev[c]
+    for c in reversed(path[:-1]):
+        go(*c)
+
+
 ok = True
 try:
     snap('start of chapter 2')
     # ---- the shell trail to Port Gallow (no fights on the trail) ----
     go(9, 16); n.finish()
-    for wp in ((9, 17), (36, 17), (36, 14), (62, 14), (62, 13)):    # follow the trail, as the text suggests
-        go(*wp)
+    follow_trail((62, 13))                   # keep to the trail, as the text suggests (no fights on it)
     warp_to(62, 11, 'gallow', 'up')
     snap('port gallow')
     go(20, 11); snap('the market square')

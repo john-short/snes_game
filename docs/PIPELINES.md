@@ -18,6 +18,9 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 3. Flags are created on first use. The build warns about a flag that's tested but never set. List a chapter's flags in the header comment of its .evt.
 4. Write for the box: about 3 short lines. Use `Name: ` to give a box a speaker header, and break pages with `\p`. The build rejects stranded fragments.
 5. Puzzle state that changes tiles (`copytile`) must be re-applied by the map's init script when the player comes back.
+6. Stage it: whoever speaks should be on screen. `party osk 10 9 20 up` + `move 10 up3` walks a member in; `emote`,
+   `pose`, `pan`, `fadewhite`/`whitein` and `boxtop on` (when the speakers stand low on the screen) do the rest
+   (TOOLCHAIN.md). Hide spawned party actors before the scene ends. Look at it with tools/emu/stage_test.py.
 
 ## A tileset
 1. Write `tools/art/ts_<name>.py` with a `build` function, using `tileset.Tileset`. Use up to 7 BG sub-palettes, one key-light direction, and the palette plan in the docstring.
@@ -90,6 +93,18 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    are sunken boards (a dithered ghost in the base room, painted up in the alternate, `tw_<room>_<g>`); `posts`
    are marker posts (solid; ch6_mire adds a sign and an `if` lantern NPC). Tile budget: rounded-rectangle rooms
    cost about half the wall tiles of ellipses (mire_1: 292 vs 581), and diagonal board runs are the main cost.
+   The Seabed Gate (Ch7) re-dresses that kit: tools/art/ts_tower_gate.py (`gate`/`gate_cave` dressing, json
+   build/gfx/gate_rooms.json, maps tools/maps/ch7.py). Its islands are `clockstone` (swapped in for `peat`) with a
+   verdigris clock-face ring on each big ellipse (`clock=False` for gull_4's wet rock); `sluice` groups are two-way
+   (`<g>1` risen, `<g>0` sunk; no ghost of the sunk slabs: that cost 250 tiles) and ch7.py writes one
+   `tw_<room>_sync` that copies each group's state from its flag; `levers` and `hull` are decals. Budget: a
+   36x32 room with five islands came to 1,348 tiles; four smaller islands with no scum or wall slits fit under 1,024.
+
+   Interior floors (ts_interior): `board_field` paints a 64x32 board field cut into cells `fw<x%4><y%2>`
+   (dark boards `fd..`, top-row shade `fws..`/`fds..`, window light `fwl..`) with every floor prop as a combo
+   `fw..+<prop>`. mapkit.floor_field (called by Map.write) swaps plain `floor`/`floor_sh`/`floor_lit`/
+   `floord` cells and props on boards for them, so map code keeps writing `floor`. Dither: STYLE_GUIDE
+   allows only a one-step checker band; use `artkit.cheq` where older code used `bayer`.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:

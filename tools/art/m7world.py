@@ -538,14 +538,15 @@ def _trans_char(a, b, mask, var=0):
                     out[y, x] = FOAM_C
                 elif not wet_a and not wet_b and a != HAZE_K and KIT_PRI.index(a) > KIT_PRI.index(b):
                     out[y, x] = _ramp(a)[0]
-    if a == HAZE_K or b == HAZE_K:              # haze edges: an ordered dither, not a line
+    if a == HAZE_K or b == HAZE_K:              # haze edges: solid haze, one checker band, then ground
         for y in range(8):
             for x in range(8):
                 u, w = (x + 0.5) / 8, (y + 0.5) / 8
                 f = (v[0] * (1 - u) * (1 - w) + v[1] * u * (1 - w) + v[2] * (1 - u) * w + v[3] * u * w)
                 hz = f if b == HAZE_K else 1 - f
                 base = cb if b != HAZE_K else ca
-                out[y, x] = HAZE if BAYER4[y % 4, x % 4] < hz else base[y, x]
+                chk = (x + y) & 1
+                out[y, x] = HAZE if hz > 0.62 or (hz > 0.38 and chk) else base[y, x]
     return out
 
 
@@ -798,6 +799,24 @@ def marker():
     return c
 
 
+def flare(r):
+    """A lit lamp's glow for the relighting vista (palette 2): a white core,
+    yellow halo and four short rays, 16x16."""
+    c = canvas(16, 16)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            d = math.hypot(dx, dy)
+            ray = (abs(dx) < 0.8 or abs(dy) < 0.8) and d < r + 0.5
+            if d < r * 0.35:
+                c[y, x] = 15
+            elif d < r * 0.6:
+                c[y, x] = 8
+            elif d < r * 0.85 or ray:
+                c[y, x] = 13 if not ray or d < r * 0.85 else 7
+    return c
+
+
 def shrink(c, w, h, pal):
     """Area-average a paletted canvas down to w x h, back to the palette."""
     rgb = np.array(OBJ_PALS[pal], np.float32)[c]
@@ -832,6 +851,8 @@ def obj_sheet():
     tiny[8:16, 4:12] = shrink(tw, 8, 8, 3)
     put(tiny, 10, 4)                                # small at (10,4)
     put(marker(), 2, 6)                             # dock marker 16x16 at (2,6)
+    put(flare(7.5), 8, 6)                           # lamp flare, big (the vista, field/stage.asm) at (8,6)
+    put(flare(5.0), 10, 6)                          # and small at (10,6): the two alternate
     tiles = []
     for ty in range(8):
         for tx in range(16):
@@ -919,7 +940,7 @@ DOCKS = [
     ('mire', 444, 932, 'mire_isle', 17, 26, 'up', 'IA_DONE', (55, 116, 'up')),
     # Interlude A only: the Tidewife camp in the abbey's precinct court (the race's goal)
     ('abbey', 562, 742, 'abbey_court', 19, 34, 'up', 'IA_RACE', (70, 93, 'down')),
-    ('lantern', 604, 386, 'veil', 23, 43, 'up', 'IA_DONE', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
+    ('lantern', 604, 386, 'veil', 23, 43, 'up', 'MIRE_LIT', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
     # Interlude A, the race lost: world.asm docks here by force when the last WorldCreep cell goes in
     # (IA_SLOW); Gale Rock's isle init tells it and the race starts again from its landing
     ('race_lost', 868, 236, 'gale_isle', 17, 26, 'up', 'IA_SLOW', (110, 29, 'right')),
@@ -1002,7 +1023,13 @@ def write(d):
                 L.append(' .dw 0')
                 continue
             _, _, cells, labs, ccls = items[0]
-            reg = d['region'][cells]
+            # deepest first: the relighting vista (field/stage.asm) brings a step in cell by cell
+            # in list order, so the water spreads out from the basin floor; WorldTideApply doesn't care
+            order = sorted(range(len(cells)), key=lambda i: (float(d['e'][(int(cells[i]) // C) * 8 + 4, (int(cells[i]) % C) * 8 + 4]), i))
+            cells = [cells[i] for i in order]
+            labs = [labs[i] for i in order]
+            ccls = [ccls[i] for i in order]
+            reg = [d['region'][int(c)] for c in cells]
             L.append(f' .dw {len(cells)}')
             body = bytearray()
             for c, t, k, r in zip(cells, labs, ccls, reg):

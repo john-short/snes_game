@@ -19,18 +19,18 @@ legend:
   ? swall_lo
   / sdg_r2
   \ sdg_l3
-  | bedr_top
-  - trunk
+  | fw30+bedr_top
+  - fws00+trunk
   _ stone_sh
   ~ stairs_up
   ^ sdg_r3
   < stone
-  > bedr_bot
-  ( stool
-  ) desk
-  [ candles
-  ] bucket
-  { crate
+  > fw31+bedr_bot
+  ( fw10+stool
+  ) fw20+desk
+  [ fw30+candles
+  ] fw31+bucket
+  { fw01+crate
   } stairs_down
   0 sdg_bl
   1 sdg_br

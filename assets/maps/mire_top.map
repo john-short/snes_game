@@ -53,95 +53,100 @@ legend:
   i mire_top_6_7
   j mire_top_7_7
   k mire_top_8_7
-  l flags
-  m flags2
-  n mire_top_12_7
-  o mire_top_13_7
-  p mire_top_14_7
-  q mire_top_15_7
-  r mire_top_16_7
-  s mire_top_17_7
-  t mire_top_18_7
-  u mire_top_1_8
-  v mire_top_2_8
-  w mire_top_3_8
-  x mire_top_4_8
-  y mire_top_9_8
-  z mire_top_10_8
-  A mire_top_15_8
-  B mire_top_16_8
-  C mire_top_17_8
-  D mire_top_18_8
-  E mire_top_1_9
-  F mire_top_2_9
-  G mire_top_3_9
-  H mire_top_8_9
-  I mire_top_9_9
-  J mire_top_10_9
-  K mire_top_11_9
-  L mire_top_16_9
-  M mire_top_17_9
-  N mire_top_18_9
-  O mire_top_1_10
-  P mire_top_2_10
-  Q mire_top_8_10
-  R mire_top_9_10
-  S mire_top_10_10
-  T mire_top_11_10
-  U mire_top_17_10
-  V mire_top_18_10
-  W mire_top_1_11
-  X mire_top_18_11
-  Y mire_top_1_12
-  Z mire_top_9_12
-  ¡ mire_top_10_12
-  ¢ mire_top_18_12
-  £ mire_top_1_13
-  ¤ mire_top_8_13
-  ¥ mire_top_9_13
-  ¦ mire_top_10_13
-  § mire_top_11_13
-  ¨ mire_top_18_13
-  © mire_top_1_14
-  ª mire_top_2_14
-  « mire_top_8_14
-  ¬ mire_top_9_14
-  ® mire_top_10_14
-  ¯ mire_top_11_14
-  ° mire_top_17_14
-  ± mire_top_18_14
-  ² mire_top_1_15
-  ³ mire_top_2_15
-  ´ mire_top_3_15
-  µ mire_top_16_15
-  ¶ mire_top_17_15
-  · mire_top_18_15
-  ¸ mire_top_2_16
-  ¹ mire_top_3_16
-  º mire_top_4_16
-  » mire_top_15_16
-  ¼ mire_top_16_16
-  ½ mire_top_17_16
-  ¾ mire_top_3_17
-  ¿ mire_top_4_17
-  À mire_top_5_17
-  Á mire_top_6_17
-  Â mire_top_13_17
-  Ã mire_top_14_17
-  Ä mire_top_15_17
-  Å mire_top_16_17
-  Æ mire_top_5_18
-  Ç mire_top_6_18
-  È mire_top_7_18
-  É mire_top_8_18
-  Ê mire_top_9_18
-  Ë mire_top_11_18
-  Ì mire_top_12_18
-  Í mire_top_13_18
-  Î mire_top_14_18
-  Ï mire_top_8_19
-  Ð mire_top_9_19
-  Ñ mire_top_11_19
+  l mire_top_9_7
+  m mire_top_10_7
+  n mire_top_11_7
+  o mire_top_12_7
+  p mire_top_13_7
+  q mire_top_14_7
+  r mire_top_15_7
+  s mire_top_16_7
+  t mire_top_17_7
+  u mire_top_18_7
+  v mire_top_1_8
+  w mire_top_2_8
+  x mire_top_3_8
+  y mire_top_4_8
+  z flags
+  A flags2
+  B mire_top_8_8
+  C mire_top_9_8
+  D mire_top_10_8
+  E mire_top_11_8
+  F mire_top_15_8
+  G mire_top_16_8
+  H mire_top_17_8
+  I mire_top_18_8
+  J mire_top_1_9
+  K mire_top_2_9
+  L mire_top_3_9
+  M mire_top_8_9
+  N mire_top_9_9
+  O mire_top_10_9
+  P mire_top_11_9
+  Q mire_top_16_9
+  R mire_top_17_9
+  S mire_top_18_9
+  T mire_top_1_10
+  U mire_top_2_10
+  V mire_top_8_10
+  W mire_top_9_10
+  X mire_top_10_10
+  Y mire_top_11_10
+  Z mire_top_17_10
+  ¡ mire_top_18_10
+  ¢ mire_top_1_11
+  £ mire_top_18_11
+  ¤ mire_top_1_12
+  ¥ mire_top_9_12
+  ¦ mire_top_10_12
+  § mire_top_18_12
+  ¨ mire_top_1_13
+  © mire_top_8_13
+  ª mire_top_9_13
+  « mire_top_10_13
+  ¬ mire_top_11_13
+  ® mire_top_18_13
+  ¯ mire_top_1_14
+  ° mire_top_2_14
+  ± mire_top_8_14
+  ² mire_top_9_14
+  ³ mire_top_10_14
+  ´ mire_top_11_14
+  µ mire_top_17_14
+  ¶ mire_top_18_14
+  · mire_top_1_15
+  ¸ mire_top_2_15
+  ¹ mire_top_3_15
+  º mire_top_16_15
+  » mire_top_17_15
+  ¼ mire_top_18_15
+  ½ mire_top_2_16
+  ¾ mire_top_3_16
+  ¿ mire_top_4_16
+  À mire_top_15_16
+  Á mire_top_16_16
+  Â mire_top_17_16
+  Ã mire_top_3_17
+  Ä mire_top_4_17
+  Å mire_top_5_17
+  Æ mire_top_6_17
+  Ç mire_top_13_17
+  È mire_top_14_17
+  É mire_top_15_17
+  Ê mire_top_16_17
+  Ë mire_top_5_18
+  Ì mire_top_6_18
+  Í mire_top_7_18
+  Î mire_top_8_18
+  Ï mire_top_9_18
+  Ð mire_top_11_18
+  Ñ mire_top_12_18
+  Ò mire_top_13_18
+  Ó mire_top_14_18
+  Ô mire_top_8_19
+  Õ mire_top_9_19
+  Ö mire_top_11_19
 map:
   ....................
   ....................
@@ -150,19 +155,19 @@ map:
   .....,:;!=+*%&@.....
   ...$?/\|-_~^<>()[...
   ..]{}0123456789abc..
-  .defghijklmmnopqrst.
-  .uvwxllllyzmllmABCD.
-  .EFGlmllHIJKmlmmLMN.
-  .OPlllmlQRSTlllllUV.
-  .WlllllllmlllmmllmX.
-  .YmmlmlllZ¡mmllllm¢.
-  .£lllmll¤¥¦§llmlll¨.
-  .©ªllmml«¬®¯lllmm°±.
-  .²³´lmllmllllmlmµ¶·.
-  ..¸¹ºmmmmllllml»¼½..
-  ...¾¿ÀÁllllllÂÃÄÅ...
-  .....ÆÇÈÉÊlËÌÍÎ.....
-  ........ÏÐlÑ........
+  .defghijklmnopqrstu.
+  .vwxyzAABCDEzzzFGHI.
+  .JKLzAzzMNOPAzAzQRS.
+  .TUzAzAAVWXYzzzAzZ¡.
+  .¢zzzzzzzzzzzzAzzz£.
+  .¤AAzzAAA¥¦zAzzzAA§.
+  .¨zzzzAz©ª«¬zzAzzz®.
+  .¯°zAzzz±²³´zzAAzµ¶.
+  .·¸¹zzzAAzAzzAzzº»¼.
+  ..½¾¿zzAzAAAAAzÀÁÂ..
+  ...ÃÄÅÆzzzAzzÇÈÉÊ...
+  .....ËÌÍÎÏzÐÑÒÓ.....
+  ........ÔÕzÖ........
 npcs:
   10 11 sallow down still m6_sallow_top unless MIRE_LIT
 warps:
