@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 
 import gfx  # noqa: E402
 import chars  # noqa: E402
+import emotes  # noqa: E402
 from pixel import Canvas  # noqa: E402
 
 # Sprite palettes (ids). The field engine gives each id an OBJ palette slot when
@@ -135,6 +136,9 @@ SHEETS = [
 ]
 
 FRAMES_PER_SHEET = 9
+# banks the sheets are packed into, in order (a sheet never straddles two); $F6 (taken from the backdrops) holds
+# the overflow since the cutscene poses (emotes.py) ($AB is the battle party, $A2-$A5 songs, $FE battle FX)
+SPRITE_BANKS = [0xA8, 0xA9, 0xAA, 0xF6]
 
 # slot indices in a character palette (chars.palette / chars.SLOT)
 _CLOTH, _CLOTHD, _FELTD, _WHITE, _GOLD = 6, 7, 9, 12, 13
@@ -625,6 +629,7 @@ def build(outdir):
     table = []
     for name, pal, spec in SHEETS:
         frames = sheet_frames(name, spec)
+        frames = frames + emotes.pose_frames(name, frames)     # cutscene poses: frames 9-16 (emotes.py)
         table.append((name, pal, len(data)))
         for f in frames:
             data += frame_bytes(f)
@@ -648,17 +653,21 @@ def build(outdir):
         f.write('SpriteSheetTable:\n')
         # pointer to frame 0 of each sheet + palette (sheets never straddle banks)
         layout = []
-        bank_used = 32 * len(PALETTES) + 4 * len(table)
-        bank = 0xA8
+        bank_used = 32 * len(PALETTES) + 4 * len(table) + 8 * len(table)
+        banks = list(SPRITE_BANKS)
+        bank = banks.pop(0)
         chunks = []
         cur = bytearray()
         start_bank_off = bank_used
         offsets = {}
-        for (name, pal, off) in table:
-            size = FRAMES_PER_SHEET * 192
+        ends = [off for (_, _, off) in table[1:]] + [len(data)]
+        for (name, pal, off), end in zip(table, ends):
+            size = end - off                     # 9 frames, or 17 with poses
             if bank_used + size > 0x8000:
                 chunks.append((bank, cur))
-                bank += 1
+                if not banks:
+                    raise SystemExit('sprites: out of sprite banks (SPRITE_BANKS)')
+                bank = banks.pop(0)
                 bank_used = 0
                 cur = bytearray()
             addr = (bank << 16) | (0x8000 + bank_used)
@@ -668,11 +677,16 @@ def build(outdir):
         chunks.append((bank, cur))
         for (name, pal, off) in table:
             f.write(f' .dl ${offsets[name]:06X}\n .db {pal}\n')
+        # cutscene poses: PoseFrame[sheet*8 + pose] = frame, $FF none (emotes.py)
+        f.write('PoseFrame:\n')
+        pt = emotes.pose_table([name for (name, _, _) in table])
+        for i in range(0, len(pt), 8):
+            f.write(' .db ' + ', '.join(f'${v:02X}' for v in pt[i:i + 8]) + '\n')
         for i, (bank, chunk) in enumerate(chunks):
             fn = f'sprites_{i}.chr'
             open(os.path.join(outdir, fn), 'wb').write(chunk)
             if i == 0:
-                f.write(f".org ${bank:02X}{0x8000 + 32 * len(PALETTES) + 4 * len(table):04X}\n")
+                f.write(f".org ${bank:02X}{0x8000 + 32 * len(PALETTES) + 12 * len(table):04X}\n")
             else:
                 f.write(f'.org ${bank:02X}8000\n')
             f.write(f' .incbin "gfx/{fn}"\n')
@@ -682,4 +696,5 @@ def build(outdir):
 if __name__ == '__main__':
     root = os.path.normpath(os.path.join(HERE, '..', '..'))
     n = build(os.path.join(root, 'build', 'gfx'))
+    emotes.write_inc(os.path.join(root, 'build', 'gfx', 'poses.inc'))
     print(f'sprites: {n} sheets')
