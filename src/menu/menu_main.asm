@@ -167,12 +167,14 @@ MnMapNamePtr:
 ; ---------------------------------------------------------------------------
 ; Party window. m_pcol = 0: the main screen, cols 0-20, rows 0-25, a 48x48
 ; face cell per member (cols 1-6, rows slot*6+1 .. +6). m_pcol != 0: the
-; target picker over Items / Arts, cols m_pcol..m_pcol+20, rows 4-26, 5 rows
+; target picker over Items / Arts, cols m_pcol+2..31, rows 4-26, 5 rows
 ; a member. In both, a member's text starts at col m_pcol+8 on its "name row"
 ; (MnSlotRow): name + Lv, then status, HP, LP (main screen: a blank row before LP); the cursor sits at m_pcol+7 on
-; the name row, the 32x32 portrait at x = (m_pcol+2)*8, y = name row * 8.
+; the name row, the 32x32 portrait at x = (m_pcol+2)*8 (picker +3), y = name row * 8;
+; picker Lv at m_pcol+14. MN_PICK_COL = 12 leaves cols 0-13 (item / Art names) visible.
 ; (UI review r1 P2 #10: the old 4th member's LP row sat on the frame.)
 ; ---------------------------------------------------------------------------
+MN_PICK_COL = 12
 MnDrawPartyWin:
  .ai16
  lda m_pcol
@@ -185,6 +187,10 @@ MnDrawPartyWin:
  lda #26
  bra ++
 +
+ inc t0                  ; picker: cols m_pcol+2 .. 31 (item names stay visible)
+ inc t0
+ lda #18
+ sta t2
  lda #4
  sta t1
  lda #23
@@ -244,6 +250,7 @@ MnDrawMember:
  lda #5
  ldx m_pcol
  beq +
+ dec t2                  ; picker: stop before the right frame
  dec a
 +
  sta t3
@@ -260,6 +267,9 @@ MnDrawMember:
  stx m_tmp+2             ; record offset
  ; portrait (32x32 battle idle frame)
  lda m_pcol
+ beq +
+ inc a                   ; picker: one col right of the frame
++
  inc a
  inc a
  asl a
@@ -287,6 +297,10 @@ MnDrawMember:
  lda m_pcol
  clc
  adc #15
+ ldx m_pcol
+ beq +
+ dec a                   ; picker: Lv at m_pcol+14
++
  sta t0
  lda m_tmp+6
  sta t1
@@ -679,7 +693,7 @@ MnItemMoved:
 ; Use item m_id from the field: pick a target in a party window.
 MnUseItem:
  .ai16
- lda #11
+ lda #MN_PICK_COL
  sta m_pcol
  jsr MnDrawPartyWin
  lda m_id
@@ -1208,7 +1222,7 @@ MnArtMoved:
 ; Cast healing art m_id from m_chr on a target chosen in a party window.
 MnCastArt:
  .ai16
- lda #11
+ lda #MN_PICK_COL
  sta m_pcol
  jsr MnDrawPartyWin
  lda m_id
