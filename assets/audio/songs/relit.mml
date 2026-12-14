@@ -1,0 +1,34 @@
+#title Relit
+; A tower relit (Chapter 6, the 5.4 set piece): a 10-second fanfare, played
+; once (no loop). E major, 96 bpm, 4 bars: the brass calls the Keeper's
+; Song's head (b e g#, the title's c f a) and climbs through A to B, then the
+; beam lights: an E major chord swells on strings, choir, tubular bell and a
+; cymbal, a glockenspiel runs up the chord, and everything fades as the
+; light sweeps out over the sea.
+#tempo 96
+#echo 4 50 36 32 2
+#sfxvoices 8 7
+#ch 1
+@brass v86 p9 o4 l4 E1 V20,7,48
+b > e g+2 | a g+8 f+8 g+ f+ | e1 w0,192 ^1
+#ch 2
+@horn v70 p12 o4 l4 E1 V24,7,48
+g+ b > e2 < | > c+ < b8 a8 b a | g+1 w0,192 ^1
+#ch 3
+@strings q8 v40 p4 o5 l1 E1
+r2 e2 | c+2 d+2 | v58 e1 w0,192 ^1
+#ch 4
+@bass v80 p10 o2 l4 q8
+e2 r2 | a2 b2 | e1 w0,192 ^1
+#ch 5
+@timpani v72 p8 l16
+o3 b4 r4 r2 | a4 r4 b b b b b b b b | o4 e2 r2 r1
+#ch 6
+@choir q8 v20 p16 o4 l1 E1
+r1 r1 | g+1 w60,96 ^2 w0,96 ^2
+#ch 7
+@musicbox v56 p17 o5 l8 E1
+r1 r1 | e g+ b > e < b g+ e g+ | b2 w0,96 ^2
+#ch 8
+@bell v56 p6 o5 l1 E1
+r1 r1 | e1 | w0,192 ^1

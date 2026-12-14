@@ -447,6 +447,15 @@ Fix order steps 1-6 done (re-review requested):
 - Ambry and the Proctor-General have their own boss song (proctor.mml, G minor 138 bpm: organ subject answered by pizzicato a fifth down over a brass chorale; formation 'ambry', song='proctor').
 - The Bellwraith song gained a fourth section (D, 16 bars): the toll stops, the bell sings the waltz alone over a timpani heartbeat, then choir and solo violin swell back through E-flat (~72 s, 0 clicks). Archive, home, camp, mystery, Veil inn and village got wider dynamics (`w` targets spread, `#dyn` in mystery and veilinn): loudness range up 0.4-3.4 dB.
 - Song ids are stable: `assets/audio/songs/order.txt` fixes their order (append only).
+- Chapter 6 music (Dec 14): yacht (A major 6/8 world-map theme, fiddle lead), varrin (Hask, F dorian,
+  accordion over a drone and hand drums), the shared tower tune in five arrangements (tower_skerry, tower_gale,
+  tower_mire, tower_lantern, tower_rime: CONTENT.md explains the tune and the Keeper's Song threading), relit
+  (10 s fanfare, plays once), tidal (Interlude A race), frigate and tower_boss (battle slot). Not wired to maps
+  or formations yet (the Chapter 6 build does that). order.txt now lists the Chapter 5 songs and proctor too
+  (same ids as before). Checks, all in the emulator: tools/audio/notecheck.py measured every distinct note the
+  eleven songs play (300 notes, 21 instruments): worst 3.8 cents (tubular bell), the rest within 2; song_report:
+  0 big clicks, loudness range 3.2-9.2 dB, no DARK flags, peaks -2.6 dBFS or lower. Renders: project files
+  milestones/ch6-music/.
 - Textures: title harp rolls each chord up in sixteenths and lets the top ring; flats guitar plays bass-then-
   chord-tones; camp is fireside guitar picking (was harp); home's harp rocks (held root, two quick tones, held top).
 - Harshness audit (emulator): echo loops are soft low-passes, gain 0.17-0.57, worst comb peak 7 dB at low
@@ -548,6 +557,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   east face ends in a short 1:2 run that tapers into the plateau's straight side instead of a vertical seam
   (ring widened to x 60, islet and pool moved east). Open: the ring's far (east/west) vertical edges show no face
   (correct for a wall facing away, but read as thin); drifts are not on the Flats.
+- Art r9 follow-up: the Hollow east wall's two ends are painted per pixel (`ts_seabed.hollow_caps`, specs in
+  `HOLLOW_CAPS`, set by `ch2.hollow_caps`): at the gap the grass ends in a rounded tip and the face lowers to
+  nothing over ~3 cells; at the corner a fillet turns the lip into the strip's side while the face narrows to
+  nothing (no 1:2 rail, no 8-px notch). pond_b dropped (pools are pond_c variants: small/long/tall/big/wide) to pay
+  for the caps; damp patches are no longer spliced (the seams broke the crack network), only flipped. Seabed
+  1002/1024 tiles.
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
@@ -653,6 +668,11 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Art r8 fixes: dithered contact shadows under desks, reading tables, chairs, carts and globes (`contact=` in
   ts_veil.add_props; Veil town uses none of these props); the Gallery's floor rings sit 40 px south of the orrery
   (eccentric, like orbits) and the Index rings spread from the Engine in the north wall.
+- Art r9 fixes: free-standing furniture (tables, chairs, desks, carts, globes, piles) is listed in
+  `ts_archive.FURNITURE`, not ch4.py: each piece is a combo metatile `<cell>+<prop>` over the exact painted cell under
+  it (the Gallery desks showed the floor from before the rings moved) and casts a shadow painted into the floor (a
+  two-step dark band below and right, spilling into the next cells). Reading tables come bare, with books or with an
+  open ledger. The `contact=` dither is no longer used by any prop.
 - Moved for the round corners (scripts and play_ch4 follow): Stacks keeper's lamp (24,27); Reading Room stair and
   grille (22,3)/(22,4), the lamp copytile sources are now the desk lamp (15,4) and an unlit lamp at (6,21), the grille
   opens from (21,4), keeper's lamp (4,20); Gallery arch back down (22,2) (the Moon door copies it), keeper's lamp
@@ -661,6 +681,28 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   Reading Room parquet reads as horizontal boards, mirrored floor cells under copied lamps can show a 1-px parquet
   seam, the rooms are symmetric (props break it up), and dark rooms show the floor dimmed outside the lantern.
 - Shots: project files milestones/art-archive/ (capture script there).
+
+## Chapter 6 art: enemies and backdrops (Dec 14)
+- Enemies hand-composed (tools/art/painted_ch6.py; preview `python3 tools/art/painted_ch6.py out.png`):
+  basin enemies Cinder Gull (soot gull, smouldering wing edges, `gull:cinder`), Wreck Picker (spider crab
+  wearing a split cask, a ship's bell and a lantern, `picker:wreck`), Rot Heron (kelp-draped heron on one
+  leg, `heron:rot`), Glass Scorpion (faceted kiln glass, prism sting, `scorpion:glass`), Frost Hare (rime
+  spikes, coiled to spring, `hare:frost`); their `E()` lines are in enemies.py (levels 25/25/29/29/32, no
+  formations yet: the Ch6 builder adds the world groups). Bosses replace the sculpt placeholders under the
+  same keys: Cinder Matron (`matron_boss:fire`, fire-coral queen with the lamp cage in her crown), Tempest Roc
+  (`roc_boss:storm`, wings spread, lightning in the flight feathers), Mire Mother (`toad_boss:mire`, the fed
+  toad with the Tidewives' shells and votive lamp), The Prime Lens (`crystal_boss:glass`, Fresnel lens in brass
+  gimbals, hovers), The Hoarfrost (`golem_boss:ice`, a keeper's frozen coat with an empty hood and a lantern
+  that drinks light). Enemy gfx now ends at `$A7` (32% full); `$FE-$FF` are spare enemy banks.
+- Backdrops (tools/art/bdscenes_ch6.py): five tower interiors on one round-tower kit (`tower_room`: curved
+  irregular courses, a helix stair, lancets left transparent so the HDMA sky is the weather; `ring_floor`:
+  curved flagstone rings) and five basins. `ember`, `frost`, `glass` were renamed in place to `skerry`,
+  `rime`, `lantern` (same ids); `gale`, `mire` repainted; `skerries`, `squall`, `sump`, `veilreach`,
+  `rimeshelf` appended. Per-line effects: heat shimmer over the Skerry lava and the Skerries horizon, aurora
+  ripple (wobble) at the Rime Light and on the Rime Shelf, fast-driving storm cloud on two drift classes over
+  the Squall Banks, drifting fog in the Sump; lava fissures, bog water and ice glaze are transparent so the
+  colour-0 gradient glows or reflects through them. Backdrops now fill `$C0-$CF` and `$F0-$F5` (of `$F0-$FD`).
+- In-emulator check (all ten fights): project files milestones/ch6-art/.
 
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).
@@ -679,7 +721,7 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Each uses 3 sub-palettes (5-7), up to 639 tiles, all 224 lines (fixes the wrap below y=160), an HDMA sky
   gradient and per-line parallax. ROM grew to 4 MB; backdrops live in `$C0+`.
 - The `gallow` and `veil` maps use the `gallow_quiet` / `veil_quiet` groups (no random fights; scripted fights there get the port and Veil backdrops).
-- Still to do: the Chapter 5-8 backdrops (fort, ember, frost, gale, mire, glass, seabed, clock) are the old
+- Still to do: the Chapter 7-8 backdrops (seabed, clock) are the old
   one-palette pictures, extended to 224 lines (their lines 160-223 are never seen); backdrop animation (drips, candles, kelp) is not done; boss
   rooms share their area's backdrop.
 

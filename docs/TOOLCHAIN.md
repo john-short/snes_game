@@ -76,6 +76,9 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   C2 G2 ... C6) in the emulator and prints cents per note, pitch drift, inharmonicity and off-harmonic energy; exit 1
   past +-10 cents within two octaves of the sample's pitch. Run it after any instrument change. `audio/pitch.py` holds
   the harmonic pitch fit it shares with recorded.py; tests/test_tuning.py is the fast offline version.
+- `audio/notecheck.py [--tol 4] SONG ...`: per-note tuning check: every distinct (instrument, sounding note) the
+  songs play, `k` included, is rendered in the emulator (as a temporary test.mml; restored and the ROM rebuilt
+  afterwards) and its pitch fitted like tuning.py; exit 1 past --tol cents. Run it on every new or rewritten song.
 - `audio/ambience.py SONG CH KIND [VOL]`: appends an ambience bed (surf, wind or fire) as channel CH, with intro
   rests and a loop as long as the song's.
 - `emu/check_battle_audio.py`: field song -> real battle with SFX -> field, from play_ch3's end state; checks the

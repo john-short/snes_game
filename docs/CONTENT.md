@@ -20,9 +20,20 @@ level on arrival.
 
 ## Songs
 Written for Chapter 5 (in the table below): shoals, fort, corvane, tamsin, keeper,
-argus. Planned (still to write): tower (shared, per-tower
-arrangement via tempo/instrument), seabed, clock, warden (final boss), ending,
-credits. Item-get, save, inn and level-up are sound effects (`assets/audio/sfx.mml`).
+argus. Written for Chapter 6: yacht, varrin, the shared tower tune in five
+arrangements (tower_skerry, tower_gale, tower_mire, tower_lantern, tower_rime),
+relit, tidal, frigate, tower_boss. Planned (still to write): seabed, clock, warden
+(final boss), ending, credits.
+
+**The tower tune** (Chapter 6) is one original melody whose first bar is the Keeper's
+Song's head (`c f a`), so every tower carries the song. Each arrangement holds three
+8-bar parts: A (the tower tune), B (its second phrase) and K (the Keeper's Song's first
+eight bars, augmented to 4/4 or 6/8); the reference text is in F major / F minor and
+each song transposes it with `k`. Skerry and Gale add their people's colour (Varrin
+hand drums and a 3-beat steam hiss; the Fort Corvane march's head inverted on the
+fife), Mire swaps B for the camp lullaby in minor, Lantern plays over the Archive's
+ostinato, and Rime is the Keeper's Song itself (the whole first verse, then the
+tower tune and the last verse) on the celesta. Item-get, save, inn and level-up are sound effects (`assets/audio/sfx.mml`).
 
 **Key and lead table** (audio review r1 M9: keep keys and lead voices spread; 9
 of 20 songs were in D and the flute led 9). Check this table before writing a new
@@ -63,11 +74,24 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | tamsin | G minor (B-flat B) | 4/4 | tin whistle as fife, flute double | Tamsin's leitmotif |
 | keeper | B-flat major | 3/4 | horn (Hob), then flute (Mira) | the Keeper's Song: the title melody, the oubliette scene |
 | argus | B minor | 4/4 | brass, choir; square/marimba ostinato | the Argus (Mode 7 boss) |
+| yacht | A major | 6/8 | fiddle (flute in B; horn and flute sing the Keeper's Song's head in C) | the sand-yacht world map |
+| varrin | F dorian | 4/4 (3+3+2) | accordion (the low reed), tin whistle double | Hask, the Varrin stilt town |
+| tower_skerry | A-flat major | 4/4 | brass (horn in B) | the Skerry Light (Varrin hand drums, marimba coral) |
+| tower_gale | G minor | 4/4 march | tin whistle as fife (flute double), brass in B | Gale Rock Station (Tamsin's key: her first posting) |
+| tower_mire | F-sharp minor (A major K) | 6/8 | flute, choir hums the camp lullaby, fiddle | Mire Light |
+| tower_lantern | A minor (C major K) | 4/4 | flute, piano in B, tubular bells in K; glockenspiel ostinato | the Veil Lantern (the Archive's key and ostinato, on purpose) |
+| tower_rime | B-flat major | 3/4 | celesta (glockenspiel with piano in unison) | the Rime Light (Mira alone) |
+| relit | E major | 4/4, 4 bars, no loop | brass | a tower relit (5.4 set piece, ~10 s) |
+| tidal | F minor | 4/4 | fiddle (flute double) | Interlude A, the race against the tide |
+| frigate | C-sharp minor | 4/4 | brass (fiddle double) | the frigate captain and bombard (minor boss, battle slot) |
+| tower_boss | B-flat minor | 4/4 (3+3+2) | brass; horn sings the Keeper's head in B | the five tower guardians (battle slot) |
 
-Gaps to fill with Chapters 6-8: B-flat, E-flat minor, B minor and G minor now
-have a song each (keeper, shoals, argus, tamsin); accordion and fiddle still have
-no lead of their own. C and E minor are crowded (fort, corvane were set by the
-plan). Avoid D minor.
+Gaps to fill with Chapters 7-8: Chapter 6 used A major, F dorian, A-flat, F-sharp
+minor, E major, F minor, C-sharp minor and B-flat minor, and gave the fiddle (yacht,
+tidal) and the accordion (varrin) leads. Still unused: E-flat minor and B major as
+home keys, the reed (oboe) as a lead since veil. C and E minor are crowded (fort,
+corvane were set by the plan). Avoid D minor. The ending should bring the Keeper's
+Song home in F.
 
 ## Day ledger (story canon; every "N days ago" in the scripts obeys it)
 Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part it uses in its header.
