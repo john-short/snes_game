@@ -7,6 +7,7 @@ AF_ACTIVE  = $01
 AF_VISIBLE = $02
 AF_SOLID   = $04
 AF_FIXDIR  = $08
+AF_WATCH   = $10               ; a guard with a sight cone (sight.asm)
 
 MT_STILL  = 0
 MT_WANDER = 1

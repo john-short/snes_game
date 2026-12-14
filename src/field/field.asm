@@ -70,6 +70,7 @@ FieldEnterMap:
  ldx #0
  jsl ActorSpawn
  jsl SpawnMapNpcs
+ jsl FollowSpawn         ; Hob behind the party (sight.asm)
  jsl CameraFollow
  jsl DrawFullScreen
  jsl Bg3Clear
@@ -166,6 +167,15 @@ SpawnMapNpcs:
  lda t6
  jsl ActorSpawn
  pla
+ bit #$0080            ; watch bit (mapc '+watch'): a guard with a sight cone (sight.asm)
+ beq +
+ and #$007F
+ pha
+ lda actor_flags,x
+ ora #AF_WATCH
+ sta actor_flags,x
+ pla
++
  sta actor_mtype,x
  lda t4
  sta actor_cond,x
@@ -351,6 +361,7 @@ FieldMain:
  jsl PlayerControl
  jsl FieldFrame
  jsl BeamCheck           ; the yard searchlight (beam.asm)
+ jsl SightCheck          ; guards who watch (sight.asm)
  lda warp_pending
  beq @loop
  stz warp_pending
@@ -428,6 +439,8 @@ PlayerControl:
  lda #4
  sta actor_speed
 +
+ jsl FollowStep          ; the follower takes the cell just left (sight.asm)
+ ldx #0
  jsl ActorStep
 @done:
  plp

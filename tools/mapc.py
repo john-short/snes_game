@@ -26,7 +26,7 @@ Map file format (sections start with 'name:' lines):
       <x> <y> <item> [count]       or   <x> <y> gold <amount>
     init: <script>
 
-dir: down up left right ; move: still wander pace_h pace_v face
+dir: down up left right ; move: still wander pace_h pace_v face (+watch: a guard with a sight cone, field/sight.asm)
 Legend names refer to metatiles of the tileset (build/gfx/ts_<tileset>.json).
 Legend entries may also be 'auto:<group>' (resolved by autotile rules).
 """
@@ -574,7 +574,8 @@ def compile_map(path, autotile=None):
     for n in npcs:
         t = n.split()
         x, y, gfx, d, mv, scr = t[:6]
-        a.append(f' .db {x}, {y}, SPR_{gfx.upper()}, {DIRS[d]}, {MOVES[mv]}')
+        mvv = MOVES[mv.split('+')[0]] | (0x80 if mv.endswith('+watch') else 0)
+        a.append(f' .db {x}, {y}, SPR_{gfx.upper()}, {DIRS[d]}, {mvv}')
         a.append(f' .dw {cond(t[6:], name)}, {"SCR_" + scr if scr != "-" else 0}')
     warps = s.get('warps', [])
     a.append(f'{lab}_warps:\n .db {len(warps)}')

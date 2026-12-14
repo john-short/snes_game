@@ -264,7 +264,7 @@ map:
   234\|kj\|kj\|ÝÝÝÝΛj\|kj\|kj\|kj\|kj\|kj\|kj\|kj\|k%\|%j\|k..
 npcs:
   44 32 lantern down still a_shrine
-  36 12 marine left pace_h s5_patrol
+  36 12 marine left pace_h+watch s5_patrol
 warps:
   29 0 fort_gate 16 28 up
   30 0 fort_gate 16 28 up
