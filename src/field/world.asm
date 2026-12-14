@@ -880,7 +880,7 @@ WorldCamera:
  asl a
  asl a                   ; heading table index * 4 (the view's heading in 256ths)
  sta w_vh
- ; camera = yacht - forward * BACK (BACK = 128: sin * 128 / 256 = sin / 2)
+ ; camera = yacht - forward * BACK (BACK = 256: sin * 256 / 256 = sin; M7Sin is 8.8)
  lda w_x
  lsr a
  lsr a
@@ -901,8 +901,6 @@ WorldCamera:
  asl a
  tax
  lda.l M7Sin,x
- cmp #$8000
- ror a                   ; / 2, signed
  eor #$FFFF
  inc a
  clc
@@ -915,8 +913,6 @@ WorldCamera:
  asl a
  tax
  lda.l M7Sin,x           ; cos
- cmp #$8000
- ror a
  clc
  adc w_py
  sta w_camy

@@ -29,7 +29,7 @@ legend:
   ( bed_bot
   ) bedr_bot
   [ floor_lit
-  ] rug
+  ] rug_c
   { plant
   } lamp
   0 trunk

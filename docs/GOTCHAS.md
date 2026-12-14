@@ -393,6 +393,14 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
 - The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
   40-90 tiles, so a three-picture formation fits, but keep new ones near that size.
+- **The world map's camera distance is in code too.** WorldCamera (field/world.asm) offsets the camera by
+  M7Sin * BACK / 256; it used `ror` for BACK = 128. Changing m7world.YACHT_BACK without it puts the yacht off
+  its own cell (it floated over the plane edge).
+- **k-means over a painting makes Mode 7 mush.** 16,384 painted cells into 256 chars averages every char;
+  a per-pixel repaint still gave 10,599 distinct blocks. Design the chars (class bases + corner transitions)
+  and place them by key (m7world.kit_cells).
+- **Combo metatiles for props on a big ground block.** A prop drawn over a 16 px ground tile breaks a 64 px
+  block's cracks; ts_village adds `bay<xy>+<prop>` (the prop's upper layer over the exact block cell), no tiles.
 
 ## Menus and text canvases (UI review r1 fixes, Dec 14)
 - Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the

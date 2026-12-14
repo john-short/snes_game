@@ -175,7 +175,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   transparent), and ch4 paints colour 0 per line there (sky gradient, `WorldSky`); ch5 adds a haze with COLDATA
   (`WorldFog`, CGADSUB `$01`); ch6 (mode 0, `WorldSelHdma`) switches M7SEL to `$C0` from `WORLD_HORIZON` down,
   so off the plane repeats character 0, which m7world.py makes the rim's haze tile (a map edge fades into haze
-  instead of ending in a wall with sky under it). HDMAEN `$76`. The camera is 128 px behind the yacht (yacht at screen line 176).
+  instead of ending in a wall with sky under it). HDMAEN `$76`. The camera is 256 px behind the yacht (WORLD_BACK; WorldCamera adds sin/cos * 256 >> 8 unscaled), KS 136, yacht at screen line 176.
 - Terrain bytes (class | region<<4) are copied to `$7F0000` (shares MAP_BUF); `WorldClassMax` gives each class a
   top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set, and ice at `W_ICE_MAX` once `LANTERN_MAST` is: `w_float`, `w_mast`). Lit towers raise
   their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
