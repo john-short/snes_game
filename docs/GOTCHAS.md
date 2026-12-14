@@ -430,6 +430,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   screen: the draw loop ran past the run's end).
 - Strings passed to `PrintStr` in menus may hold UI glyphs (`$7F+`): `MvPrintStr` prints them as fixed cells
   between VWF runs; `VwfFont` only covers `$20-$7F`.
+- Bots: a 1-frame direction tap does not always turn a standing player (the field loop can lag a frame), so
+  `Nav.talk` checks `actor_dir` and retries with longer holds. The Gull Cave shrines' left-hand cells are blocked
+  by their light rim although `Nav.path` thinks they are free: play_ch1 talks to them from below.
 - BG3 has no free VWF tiles left in battle (234-255 went to the description strip): a new battle canvas has to
   share a range that is never on screen at the same time (as the list and the message bar do).
 

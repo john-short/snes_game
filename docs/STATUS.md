@@ -440,6 +440,8 @@ that reviewers should look at. It is a work in progress, not a final report.
   windows still start at row 0, but no text sits on row 0 or row 27, only window frames, so all text is inside
   the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18) is left as
   stacked frames.
+- Round 2 tests: chain Ch1 to Rime exit 0 on the branch merged with dev 0fb9653 (levels 6/11/16/23/28/36/38/40);
+  pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
 
