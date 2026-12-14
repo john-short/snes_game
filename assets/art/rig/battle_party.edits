@@ -1,0 +1,5 @@
+# Hand edits for the rigged battle heroes (tools/art/battle_rig.py).
+# Applied last, after reduce + cleanup + stamps. Format: tools/art/rig/edits.py.
+#   python3 tools/art/rig/edit.py dump battle_rig "osk 3" > /tmp/f.txt   # edit the grid
+#   python3 tools/art/rig/edit.py diff battle_rig "osk 3" /tmp/f.txt >> assets/art/rig/battle_party.edits
+# Keys are "<hero> <pose>", poses as in battle_party.py (0 idle .. 10 breath).

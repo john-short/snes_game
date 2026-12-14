@@ -226,8 +226,8 @@ def build(root, outdir):
         bank, used = 0xA2, 0x8000
         for name, ln, slot in songs:
             if used + ln > 0x8000:
-                if bank > 0xA5:
-                    raise SystemExit('songs overflow $A5 (enemy pictures start at $A6)')
+                if bank > 0xA4:
+                    raise SystemExit('songs overflow $A4 ($A5 holds battle party frames, enemy pictures start at $A6)')
                 f.write(f'.org ${bank:02X}8000\n')
                 bank += 1
                 used = 0
