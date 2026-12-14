@@ -43,6 +43,13 @@ that reviewers should look at. It is a work in progress, not a final report.
   Played start to the cave mouth in snes9x with tools/emu/nav.py; the boss was
   checked with a test build (LS_LEVEL) and balanced with tools/data/balance.py.
 
+## Dialogue portraits (engine, Dec 14)
+- Engine in place: a page whose speaker has a portrait shows a 48x48 face at the left of the box (src/field/face.asm,
+  bank `$F7`), and its text wraps beside it. Source art is PNG drop-in (`assets/portraits/`, PIPELINES "A portrait").
+- **No portrait art yet.** The first painted set (procedural, then flat planes) was rejected by John (Osk read as
+  wonky and heavy); a new thread is redoing the art from scratch. Until then `faces.txt` is empty and no face shows.
+- Not done yet: menu portraits (main menu/status 48x48 cells), hero expressions.
+
 ## Chapter 2: the Dry Flats and Port Gallow (first pass, built Dec 13)
 - Three new tilesets: `seabed` (cracked mud, wet sand, salt pans, the shell-grit
   Varrin trail with no encounters, island plateaus with two-cell tide-line
@@ -292,6 +299,11 @@ that reviewers should look at. It is a work in progress, not a final report.
   bluer night; the after-signal dawn is a grey-violet first light, not a warm dusk), Shoals (a moonlit night,
   lighter and greyer). In-game mean luma/saturation field vs battle now within 0.12 for Skerry, Lantern,
   Rime, fort, Shoals and Archive (milestones/towers-r1/pairs.png). The Mire's gap is its pale fog.
+- Chapter 7 field art (towers r1 follow-up, milestones/towers-r1/ch7/): the Drowned Stair, causeway and sluice
+  hall have sea-glass walls (`seapane`) in place of the Mire's brick and moon windows, gull_4 has wet tide-rock
+  walls (`tiderock`); the held water is calmer and greyer and its flecks no longer read as a starfield; drowned
+  verdigris columns stand in the water. The `seabed` battle backdrop is now that sluice hall (it was an open
+  sunlit seabed). gull_4 fights still use the Gull Cave backdrop (the same cave; dS 0.16, just over target).
 
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
@@ -423,6 +435,33 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Open: Hannah Rook's walk to the tower ("I'll tell you about her on the way") is only promised; the frozen sea round
   the isle reads as water; the mirror floor's reflection is painted (no BG2/colour-math layer yet); the shelf camera
   opens on the snow south of the camp (the cliff shows once the party walks north).
+
+## Chapter 8: the Deep Clock (first pass, building; docs/CH8_ENDING.md)
+- **Rooms** (tools/art/ts_clock.py, seven tilesets `clock_esc/gear/pend/hall/well/top/face`; maps tools/maps/ch8.py,
+  script assets/scripts/ch8.evt, ~7,000 words): the escapement (three winders: each turn swings the escapement one
+  beat, the sun doors and the moon doors take turns; alts `tick`/`tock`), the gears (three gears over a pit, one
+  winder, two pawls; alts `a_ns`..`c_ew`, `pa_*`, `pb_*`; flags `GR_A/B/C` = that spoke lies E-W; the worked
+  solution needs both pawls and two walks back), the pendulum shaft (bob ledges: `bob` NPCs with `pace_h+watch`,
+  the Regulator), the Hall of Keepers (memories in order with `tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
+  the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
+  fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
+  (shrine, last talk), the heart (Orla in the chair, `battle warden`).
+- **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
+  Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
+  first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
+  shaft and the foot of its last ramp. A bob's catch alternates a fight and a duck (`PD_DUCK`). The Regulator (L43
+  boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
+  for one hero. The Warden L45, HP x2.6, no Rewind for now (its heal of power 200 undid ~1,400 HP in one cast).
+  Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
+- **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 28-31), bob (a prop).
+- Test: tools/emu/play_ch8.py, exit 0 on dev (Dec 14): 31 fights won, L41 -> 44, the Warden beaten with the party at
+  ~30% HP; ~43 min with reading. Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
+  tier-6 gear (a fixture, not a save), warp to the escapement. It reads collision live from WRAM (`live_grid`) so
+  copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
+- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; phase 3's `keeper_v1-4` and the `ending`/`credits` songs are not used yet (the clock maps play `clock`, the Regulator
+  `regulator`, the Warden `warden`, the Hall memories and the crown `keeper`/`camp`); the Warden's three phases, its arms and the Sing command; after the Warden the game
+  returns to the title (EndingSequence is a stub): the ending, epilogue, credits and clear save are drafts
+  (drafts/ending.evt, credits.txt).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at
@@ -855,6 +894,22 @@ Fix order steps 1-6 done (re-review requested):
   attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
   V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
   most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Ch7/8 music review r1 fixes (milestones/ch7-ch8-music-review, 7.5/10). P1, the violin shrill over G5 (39-46 %
+  of the note above 4 kHz): a dark top zone `fiddle_hi` (same recording, harmonics 1-4 kept, 9 kHz storage, 1.1 KB),
+  also used by strings and cello up there; now 10-16 %. Room: the driver tables moved down (arrays part 2 `$1100`,
+  directory `$1200`, instruments `$1300`, SFX `$1480`, samples from `$1500`: +768 bytes) and the violin is stored at
+  20 kHz (k8). The choir over G5 is a compile error (mml.TOP); corvane's high tune went to the flute. sustain.py holds
+  A#5 and D6 too and gates on brightness. P2: meridian_guns' tom fill (16ths re-keyed at 168 bpm, 0.05 FS steps) is
+  four falling quarter toms (big clicks 3.5 -> 1.4-2.1/min); regulator's bass q6 -> q8 and a marimba tick two octaves
+  over the pizz (clicks 22.6 -> 4.2/min, >3 kHz 0.2 -> 1.0 %); meridian_guns' strings up an octave, kick and bass down
+  (centroid 503 -> 567 Hz). Both are still under the review's 700 Hz aim. P3: meridian's bell takes F under the
+  violin's A5 (was B-flat). Keying off two ticks early at fast tempi made clicks worse (GOTCHAS).
+- Stretched recordings (audio r3 M2): ARAM has about 150 bytes left, so the new zones reuse recordings already in the
+  bank (recorded.ALIAS, no sample bytes): low strings (A#3 and down, the battle and boss ostinatos) play the D3 cello
+  recording with the strings' envelope instead of the F#4 strings 2 octaves down, and the cello from D4 up plays the
+  A4 violin instead of its D3 recording a tenth up. Strings now span -7..+21 semitones from a recording, cello
+  -22..+11. Harp, pizz and marimba keep one recording (the owner hears the plucked strings as fine); new
+  recordings for them, the oboe's low notes or the violin's top would need ARAM (the echo at EDL 3 would free 2 KB).
 - Ch7 and Ch8 music (Dec 14, renders milestones/ch7-ch8-music): gate (the Seabed Gate, F# minor 3/4, oboe),
   meridian (the ship, G minor march), meridian_guns (the guns boss, B minor 168, trumpet riff at q8),
   corvane_duel (E minor hymn battle), clock (the Deep Clock: A minor tick on pizz and woodblock, organ, the

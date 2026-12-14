@@ -6,10 +6,11 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'tools'))
 import scriptc  # noqa: E402
 
 SAMPLE = [
-    '\x0eMira\x0fThe lantern is lit. The lantern is lit.\nThe sea is quiet.\x0cThe lantern sleeps.',
-    '\x0eOsk\x0fThe lantern? The sea? The tide is turning, and the lantern is lit.',
+    '\x0e\x81Mira\x0fThe lantern is lit. The lantern is lit.\nThe sea is quiet.\x0cThe lantern sleeps.',
+    '\x0e\x80Osk\x0fThe lantern? The sea? The tide is turning, and the lantern is lit.',
     'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-    'The tide is turning.\x0c\x0ePell\x0fThe tide is turning!',
+    'The tide is turning.\x0c\x0e\xffPell\x0fThe tide is turning!',
+    '\x0e\x80Osk\x0fface bytes next to text that pairs: \x0e\x80Osk\x0fagain',
     'x',
 ]
 
@@ -46,3 +47,13 @@ def test_depth_fits_renderer_stack():
     assert max(d(c) for c in rules) <= scriptc.MAX_DEPTH
     assert scriptc.MAX_DEPTH <= 16       # TEXT_DSTK in src/inc/game.inc
     assert set(rules) <= set(scriptc.CODES)
+
+
+def test_face_byte_after_speaker_is_raw():
+    """The byte after $0E is a face id ($80+id or $FF): compress must leave it raw so TextGetc can copy it."""
+    rules, enc = scriptc.compress(SAMPLE * 3)
+    for s, e in zip(SAMPLE * 3, enc):
+        assert scriptc.decompress(rules, e) == s
+        faces = [s[i + 1] for i, c in enumerate(s) if c == '\x0e']
+        got = [e[i + 1] for i, c in enumerate(e) if c == 0x0E]
+        assert got == [ord(f) for f in faces]
