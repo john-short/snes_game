@@ -50,9 +50,9 @@ def storm_night_colour(c):
     teal day (style r1 S15). Lightning (map flag `storm`) lifts it in flashes."""
     r, g, b = c
     lum = 0.30 * r + 0.59 * g + 0.11 * b
-    r, g, b = (r + 2 * lum) / 3, (g + 2 * lum) / 3, (b + 2 * lum) / 3   # a third of the saturation
-    k = (lum / 255) ** 0.35
-    return (min(255, int(r * 0.50 * k + 10)), min(255, int(g * 0.42 * k + 5)), min(255, int(b * 0.72 * k + 18)))
+    r, g, b = (r + lum) / 2, (g + lum) / 2, (b + lum) / 2        # half the saturation: the tower's red,
+    k = (lum / 255) ** 0.30                                     # the pines' green, the sea's green survive
+    return (min(255, int(r * 0.60 * k + 8)), min(255, int(g * 0.58 * k + 5)), min(255, int(b * 0.78 * k + 14)))
 
 
 class Tileset:

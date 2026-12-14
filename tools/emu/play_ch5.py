@@ -25,6 +25,7 @@ from playkit import Play, GameOver, save_state  # noqa: E402
 p = Play.from_state('build/ch4_end.state', 'build/ch4_end.rom', 'tools/emu/play_ch4.py')
 d, n, S = p.d, p.n, p.S
 go, warp_to, snap, low, party, lv = p.go, p.warp_to, p.snap, p.low, p.party, p.lv
+p.auto_heal_pct = 40     # patch up from the menu after a fight (the Shoals' three-fight stretch wiped a worn party)
 
 
 def flag(name):
@@ -150,6 +151,7 @@ try:
     warp_to(10, 22, 'fort_barracks', 'up')
     go(11, 4); p.talk_through('up')                      # the roster: today's code
     go(28, 10); p.talk_through('up', presses=80)         # Tamsin's bunk (Osk and Tamsin), heal, save
+    p.buy('Deep Tonic', 'Deep Tonic', 'Deep Tonic', 'Deep Tonic', 'Tide Draught')   # Tamsin's sea chest (shop kestrel)
     warp_to(15, 16, 'fort_yard', 'down')
     # ---- armoury ----
     warp_to(37, 22, 'fort_armoury', 'up')
