@@ -48,3 +48,6 @@ tower_boss
 siege
 flood
 hoarfrost
+gate
+meridian
+meridian_guns
