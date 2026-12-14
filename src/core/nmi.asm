@@ -397,6 +397,11 @@ WaitFrame:
  jsl HwBuild             ; field hardware effects (hwfx.asm)
  A8
 +
+ lda hw_chart
+ beq +
+ jsl ChartTick           ; the Codex's Mode 7 chart (hwchart.asm)
+ A8
++
  lda #$01
  sta nmi_ready
 -

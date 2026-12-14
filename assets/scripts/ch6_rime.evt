@@ -15,8 +15,9 @@
 script r6_isle_init
   if R6_ARRIVED -> done
   setflag R6_ARRIVED
+  letterbox 24
   fadein
-  wait 20
+  wait 40
   text "The Rime Light. Three nights over the ice by the lantern mast, the cracks showing black in its beam, the runners singing."
   text "The tower stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
   text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
@@ -27,6 +28,8 @@ script r6_isle_init
   text "Tamsin: An Admiralty station, supplied by sledge from Gale Rock. ...Your mother's name will be in the Gale Rock ledgers. In somebody's careful hand."
   text "Mira: Then I'll ask you to read it to me, after."
   text "Mira: Come on. It's colder standing still."
+  close
+  letterbox off
 done:
   end
 
@@ -250,12 +253,20 @@ script r6_liss_log
   text "Liss Tolle's own book. Not the station's. Hers."
   text "Most of it is ordinary: a list of the stars she could see from the gallery, a recipe for seal-fat soap, a drawing of a baby with a great deal of hair and the words NO SLEEP AGAIN underlined three times."
   text "On the last written page, the hand is slow and careful, as if she wrote it down so it would keep."
+  close
+  memory on
   text "\"For M., when the lamp is hers. Hob won't teach you the last verse because he doesn't know it. Nobody knows it but the Rime's keeper. Here it is. Don't be frightened of it. I wasn't.\""
   sfx confirm
   text "\"When the lamp burns low and the night is long, be the light yourself, and keep the song; and the sea will keep you while you're gone.\""
+  close
+  memory off
   text "Mira reads it once, and then she reads it aloud, and then she sings it, and her voice cracks on the last line and she sings it again until it doesn't."
   text "Mira learned the last verse of the Keeper's Song."
+  close
+  memory on
   text "Under it, smaller: \"There's something in the lamp tonight. I'm going to sit up with it. If I'm still sitting up with it in the morning, M., I'm sorry about the mitten.\""
+  close
+  memory off
   text "Mira closes the book and holds it against her chest for a while."
   text "Mira: ...I've got the mitten, Mother. It's downstairs. I'll take it home."
   call r6_relight

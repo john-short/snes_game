@@ -319,7 +319,7 @@ HwCmRegs:
  A8
  lda #$10                ; math only inside the colour window
  sta cgwsel_shadow
- lda #$33                ; add: BG1 BG2 OBJ backdrop
+ lda #$13                ; add: BG1 BG2 OBJ (not the backdrop: letterbox bars stay black)
  sta cgadsub_shadow
  lda #$E0
  sta coldata_shadow

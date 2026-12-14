@@ -150,6 +150,18 @@ hw_w:          .res 2
 hw_a:          .res 2
 hw_b:          .res 2
 hw_k:          .res 2
+ch_t:          .res 2     ; the Codex chart (hwchart.asm): frame, phase, frames in the phase
+ch_ph:         .res 2
+ch_pt:         .res 2
+ch_x:          .res 2     ; camera now: centre (plane px), scale (8.8) ...
+ch_y:          .res 2
+ch_s:          .res 2
+ch_x0:         .res 2     ; ... eased from these ...
+ch_y0:         .res 2
+ch_s0:         .res 2
+ch_x1:         .res 2     ; ... to these over 128 frames of the phase
+ch_y1:         .res 2
+ch_s1:         .res 2
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $0F00, "hw vars overflow into stage RAM"

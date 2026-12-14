@@ -58,6 +58,9 @@ FX_BANK = $FE
 .include "battle/bt_fx.asm"
 .include "gfx/battle_fx.asm"
 
+.org $DF8000                ; the Codex chart (tools/art/hwchart.py): Mode 7 chars, map, sprites
+.include "gfx/hwchart.asm"
+
 .org $868000
 .include "field/world.asm"
 .include "field/storm.asm"
