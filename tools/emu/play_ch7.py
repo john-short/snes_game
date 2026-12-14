@@ -232,10 +232,13 @@ def play_meridian(p):
     need('G7_DECK', 'Brask standing his marines down')
     shrine_heal(7, 16)
     # the stern battery, across the ladder foot (30, 14-15)
-    go(28, 15)
-    d.step('right')
-    d.wait(40)
-    scene(400)
+    for _ in range(4):                           # a deck encounter can eat the step onto the trigger
+        go(28, 15)
+        d.step('right')
+        d.wait(40)
+        scene(400)
+        if flag('C7_GUNS'):
+            break
     need('C7_GUNS', 'the stern battery')
     print(f'  battery beaten: lv {[p.lv(m) for m in p.party()]}')
     shrine_heal(7, 16)
