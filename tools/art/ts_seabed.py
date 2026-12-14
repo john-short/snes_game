@@ -453,6 +453,185 @@ def isle_diag(seed, scrub, ground, ledge, foot=27):
     return out
 
 
+SLOPE_TEX = {}       # kind -> (face texture rows, rubble) of the last isle_slope (hollow_caps)
+
+# The Hollow ring's east wall (a mirrored 2:1 run, ch2.flats) ends at both ends
+# against something straight: the gap (north-west) and the plateau strip's west
+# side (south-east). hollow_caps repaints those cells pixel by pixel (art-r9):
+# a rounded grass tip at the gap, and at the corner a fillet that turns the lip
+# into the strip's side while the face lowers to nothing over ~2.5 cells, both
+# with the face's own texture squeezed into the lower wall. Each spec: the map
+# cells it expects (ch2 asserts them and sets 'isle_s2cap<tag>_<x>_<y>' on the
+# cells that change). 'mud' stands for any cell of the 64-px mud pattern.
+HOLLOW_CAPS = {
+    'n': {'x0': 42, 'y0': 34, 'above': 'mud', 'cells': [
+        ['isle_s2a', 'isle_s2b', 'mud'],
+        ['isle_s2f1~h', 'isle_s2f0~h', 'isle_s2a'],
+        ['isle_s2f3~h', 'isle_s2f2~h', 'isle_s2f1~h'],
+        ['isle_s2f5~h', 'isle_s2f4~h', 'isle_s2f3~h'],
+        ['mud', 'isle_s2f6~h', 'isle_s2f5~h']]},
+    's': {'x0': 47, 'y0': 40, 'cells': [
+        ['isle_s2f6~h', 'isle_s2f5~h', 'isle_s2f4~h', 'isle_s2f3~h', 'isle'],
+        ['mud', 'mud', 'isle_s2f6~h', 'isle_s2f5~h', 'isle'],
+        ['mud', 'mud', 'mud', 'mud', None]]},
+}
+CAP_LIP = 236.5      # the run's lip: v = Y - X / 2 - CAP_LIP (screen px; ch2 east wall)
+CAP_TCOL = 703       # its face texture column: (CAP_TCOL - X) % 32
+
+
+def hollow_caps(ts, M, imud, imud32, scrub, ledge, rimmask):
+    """Repaint the HOLLOW_CAPS cells (see there). rimmask(name) -> 16x16 bools:
+    plateau pixels of a rim cell. Returns {tag: {(cx, cy): metatile name}}."""
+    tex, rubble = SLOPE_TEX['s2']
+    canv = {n: lo for n, lo, up in ts.order}
+    out = {}
+    for tag, sp in HOLLOW_CAPS.items():
+        x0, y0, cells = sp['x0'], sp['y0'], sp['cells']
+        H, W = len(cells), len(cells[0])
+        X0, Y0 = x0 * 16, y0 * 16
+        PW, PH = W * 16, H * 16
+        def V(X, Y):
+            return math.floor(Y - X / 2 - CAP_LIP)
+        def orig_px(X, Y):
+            n = cells[(Y - Y0) // 16][(X - X0) // 16] or 'isle'
+            i, j = (X - X0) % 16, (Y - Y0) % 16
+            if n == 'mud':
+                return M.px[Y % 64][X % 64]
+            c = canv[n.replace('~h', '')]
+            return c.px[j][15 - i] if n.endswith('~h') else c.px[j][i]
+        def plateau(X, Y):           # original plateau (grass) pixels, also above/below the region
+            if not (X0 <= X < X0 + PW and Y0 <= Y < Y0 + PH):
+                return V(X, Y) < 0 and (Y >= Y0 or sp.get('above') != 'mud')
+            n = cells[(Y - Y0) // 16][(X - X0) // 16]
+            i, j = (X - X0) % 16, (Y - Y0) % 16
+            if n == 'mud':
+                return False
+            if n == 'isle' or n is None:
+                return True
+            if n.startswith('isle_s2f'):
+                return V(X, Y) < 0
+            return rimmask(n)[j][i]
+        def orig_island(X, Y):       # was this pixel cliff or plateau?
+            n = cells[(Y - Y0) // 16][(X - X0) // 16]
+            return bool(n) and n.startswith('isle') and (plateau(X, Y) or V(X, Y) < 37)
+        if tag == 'n':
+            # the tip: the grass band at the seam spans v in [vt, 0); cut a
+            # rounded end into it (an ellipse in along-the-wall / across terms)
+            seam = X0
+            vt = min(V(seam, Y) for Y in range(Y0, Y0 + PH) if plateau(seam, Y))
+            a, R = -vt / 2, 22.0
+            def T(X, Y):
+                if not plateau(X, Y):
+                    return False
+                v = Y - X / 2 - CAP_LIP
+                if X >= seam + R or v >= 0:
+                    return True
+                q = min(1.0, abs(v - vt / 2) / a)
+                return X - seam >= R * (1 - math.sqrt(max(0.0, 1 - q * q)))
+            def hmax(X):
+                t = min(1.0, max(0.0, (X - seam) / 44))
+                return 32 * t ** 0.8
+        else:
+            # the corner: the strip's side sits ~6 px inside its first column
+            # (the auto-tiler's edge); a fillet from the lip into that side
+            xs = (x0 + W - 1) * 16 + 6          # the strip's side
+            yb = (y0 + H - 1) * 16              # where the side starts (top of the last row)
+            xa = xs - 40
+            def lip(X):
+                return X / 2 + CAP_LIP
+            def T(X, Y):
+                if X >= xs:
+                    return Y < lip(X) or plateau(X, Y) and (X >= xs or Y < yb)
+                if X < xa:
+                    return plateau(X, Y)
+                t = (X - xa) / (xs - xa)
+                yb_x = lip(X) + (yb - lip(xs)) * (1 - math.sqrt(max(0.0, 1 - t * t)))
+                return Y < yb_x
+            def hmax(X):
+                t = min(1.0, max(0.0, (xs - X) / 40))
+                return 32 * t ** 0.9
+        res = {}
+        for cy in range(H):
+            for cx in range(W):
+                if cells[cy][cx] is None:
+                    continue
+                c = Canvas(16, 16)
+                gnd = [[False] * 16 for _ in range(16)]
+                for j in range(16):
+                    for i in range(16):
+                        X, Y = X0 + cx * 16 + i, Y0 + cy * 16 + j
+                        si = 15 - (X % 16)          # mirrored-run sampling, as the pieces do
+                        o = orig_px(X, Y)
+                        if T(X, Y):
+                            dd = 1
+                            while dd <= 6 and T(X, Y + dd):
+                                dd += 1
+                            du = 1
+                            while du <= 2 and T(X, Y - du):
+                                du += 1
+                            dl = 1
+                            while dl <= 2 and T(X - dl, Y):
+                                dl += 1
+                            if dd == 1:
+                                col = I_OUT
+                            elif dd <= 5:
+                                col = ledge.px[j][si]
+                            elif (du == 1 or dl == 1) and o not in SCRUB:
+                                col = SCRUB[0]
+                            else:
+                                col = o if o in SCRUB else scrub.px[j][si]
+                        else:
+                            h = 1
+                            while h <= 40 and not T(X, Y - h):
+                                h += 1
+                            hm = hmax(X)
+                            # (island cells use palette 2: the ground is the stone-tinted mud)
+                            ground = imud.px[j][si] if cells[cy][cx].startswith('isle_s2f') else imud32.px[Y % 64][X % 64]
+                            if cells[cy][cx].startswith('isle_s2f') and V(X, Y) >= 37 and hm >= 32:
+                                ground = o
+                            tcol = (CAP_TCOL - X) % 32
+                            k = 1                   # beside the strip's side: its rock ledge (the auto-tiler's rim)
+                            while tag == 's' and k <= 6 and not T(X + k, Y):
+                                k += 1
+                            if h <= 40 and hm > 0.5 and h - 1 < hm:
+                                col = tex[min(31, int((h - 1) * 32 / hm))][tcol]
+                            elif tag == 's' and k <= 5 and X >= xa:
+                                col = I_OUT if k == 5 else ledge.px[j][si]
+                            elif h <= 40 and 0 <= h - 1 - hm < 5:
+                                col = rubble.get((32 + int(h - 1 - hm), tcol), ground)
+                            elif cells[cy][cx][:9] in ('isle_s2a', 'isle_s2b') and not plateau(X, Y):
+                                col = o                 # the rim's own ledge above the plateau
+                            elif tag == 'n' and (X + 1 < X0 + PW and T(X + 1, Y) or T(X, Y + 1)) and not plateau(X, Y):
+                                col = I_OUT
+                            else:
+                                col = ground
+                                gnd[j][i] = True
+                        c.px[j][i] = col
+                # an 8x8 tile with nothing but ground keeps its own pixels (the
+                # mud cell's palette, so it still matches its neighbours)
+                for qy in (0, 8):
+                    for qx in (0, 8):
+                        if all(gnd[qy + j][qx + i] for j in range(8) for i in range(8)):
+                            was = any(orig_island(X0 + cx * 16 + qx + i, Y0 + cy * 16 + qy + j)
+                                      for j in range(8) for i in range(8))
+                            for j in range(8):
+                                for i in range(8):
+                                    X, Y = X0 + cx * 16 + qx + i, Y0 + cy * 16 + qy + j
+                                    c.px[qy + j][qx + i] = M.px[Y % 64][X % 64] if was else orig_px(X, Y)
+                changed = any(c.px[j][i] != orig_px(X0 + cx * 16 + i, Y0 + cy * 16 + j)
+                              for j in range(16) for i in range(16))
+                if changed:
+                    n = cells[cy][cx]
+                    nm = f'isle_s2cap{tag}_{cx}_{cy}'
+                    base = 'isle' if n in ('isle', 'mud') else n.replace('~h', '')
+                    attr = SOLID if (n == 'isle' or n.startswith('isle_s2f') and n[8] != '6') else ts.metatiles[
+                        'mud' if n == 'mud' else base][2]
+                    ts.add(nm, c, attr=attr)
+                    res[(x0 + cx, y0 + cy)] = nm
+        out[tag] = res
+    return out
+
+
 def isle_slope(kind, seed, scrub, ground, ledge, foot=27):
     """Island cliff pieces for a wall running down-left (plateau up-left, floor
     down-right) at 2:1 ('s2': the edge moves 2 cells left per row) or 1:2
@@ -508,6 +687,7 @@ def isle_slope(kind, seed, scrub, ground, ledge, foot=27):
         X, v = r.randrange(P), r.randrange(32, 36)
         rubble[(v, X)] = ST[3]; rubble[(v, (X + 1) % P)] = ST[2]
         rubble[(v + 1, X)] = I_OUT; rubble[(v + 1, (X + 1) % P)] = I_OUT
+    SLOPE_TEX[kind] = (tex, rubble)
     out = {}
     for k in range(7):
         d = k - 6
@@ -557,7 +737,7 @@ PATCH_STAMPS = {
 # which stamps go in which tileset (see build_seabed)
 ROAD_SET = {'pond_r', 'islet_r', 'islet_s', 'bar_a', 'bar_b'}
 BOTH_SET = {'wetp_a', 'wetp_b', 'pond_c'}
-FLATS_DROP = {'salt_b', 'wetp_a', 'wetp_b', 'pond_a', 'pond_d', 'islet_a'}   # tile budget: the 64-px crack network (mud64_tex) and 2:1 trail pieces
+FLATS_DROP = {'salt_b', 'wetp_a', 'wetp_b', 'pond_a', 'pond_b', 'pond_d', 'islet_a'}   # tile budget: the 64-px crack network (mud64_tex) and 2:1 trail pieces
 POND_STAMPS['pond_r'] = (5, 3, [(2.5, 1.5, 2.2, 1.1), (1.5, 1.8, 1.2, 0.8)], 53)
 PATCH_STAMPS['bar_a'] = (5, 3, [(2.5, 1.5, 2.3, 1.0), (3.5, 1.2, 1.2, 0.8)], 57)
 PATCH_STAMPS['bar_b'] = (3, 4, [(1.5, 2.0, 1.1, 1.7)], 59)
@@ -724,6 +904,20 @@ def build_seabed(outdir=None, name='seabed'):
     for kind in ('s2', 's1') if not road else ():               # 2:1 and 1:2 slanted faces (ch2.slope_faces)
         for k, c in isle_slope(kind, 3, scrub, imud, ledge).items():
             ts.add(f'isle_{kind}f{k}', c, attr=ENCOUNT if k == 6 else SOLID)
+    if not road:
+        A, B = SCRUB[2], MUD[0]
+        def solid(col):
+            c = Canvas(16, 16)
+            for y in range(16):
+                for x in range(16):
+                    c.px[y][x] = col
+            return c
+        marks = slope_pieces(solid(A), solid(B), soft=0.0, wobble=2.4, seed=22, prefix='isle', depth=6,
+                             edge=A, rim=solid(B), rim_w=4.5, rim_out=B)
+        def rimmask(n):
+            cv = marks[n]
+            return [[cv.px[y][x] == A for x in range(16)] for y in range(16)]
+        hollow_caps(ts, M, imud, imud32, scrub, ledge, rimmask)
     for i, c in enumerate(isle_diag(3, scrub, imud, ledge)):     # 45-degree faces (mapc apply_faces)
         ts.add(f'isle_dl{i + 1}', c, attr=SOLID)
         ts.add(f'isle_dr{i + 1}', c.flip_h() if hasattr(c, 'flip_h') else c.mirror(), attr=SOLID)
@@ -1010,7 +1204,7 @@ def build_seabed(outdir=None, name='seabed'):
     def vq(q):
         return [q[2] ^ 0x8000 if q[2] else 0, q[3] ^ 0x8000 if q[3] else 0,
                 q[0] ^ 0x8000 if q[0] else 0, q[1] ^ 0x8000 if q[1] else 0]
-    for nm in ('pond_b', 'pond_c', 'salt_a', 'damp_a', 'damp_b') if not road else ():
+    for nm in ('pond_c', 'salt_a', 'damp_a', 'damp_b') if not road else ():
         cw, ch = ts.pictures[nm]
         for cy in range(ch):
             for cx in range(cw):
