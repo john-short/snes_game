@@ -47,7 +47,7 @@ FieldEnterMap:
  jsl WaitFrame
  lda #$80
  sta INIDISP
- lda #$F0
+ lda #$10
  sta hdmaen_shadow       ; window gradient on
  A16
  pla
