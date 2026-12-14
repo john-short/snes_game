@@ -1187,13 +1187,12 @@ TextShow:
  sta text_ptr
  lda ptr0+1
  sta text_ptr+1
+ stz text_dsp
  jsr TextCanvas
  jsr TextPageStart
 @loop:
- lda [text_ptr]
- and #$00FF
+ jsr TextGetc
  beq @done
- inc text_ptr
  cmp #$0A
  beq @nl
  cmp #$0C
@@ -1222,6 +1221,49 @@ TextShow:
 @done:
  plp
  rtl
+
+; Next character of the dialogue string (.ai16): A = byte, Z set at the end ($00).
+; Strings are pair-compressed (tools/scriptc.py compress): a byte with a nonzero
+; TextDict entry stands for two symbols, each a character or another code. The
+; right-hand symbols wait on text_dstk while the left one is expanded. $00, $0C,
+; $0E and $0F are never in a pair, so after a page break the stack is empty and
+; TextPageStart can peek at [text_ptr] for the speaker header.
+TextGetc:
+ .ai16
+ ldx text_dsp
+ beq @stream
+ dex
+ stx text_dsp
+ lda text_dstk,x
+ and #$00FF
+ bra @expand
+@stream:
+ lda [text_ptr]
+ and #$00FF
+ beq @out                 ; the end: leave text_ptr on the $00
+ inc text_ptr
+@expand:
+ asl a
+ tax
+ lda.l TextDict,x         ; lo = left symbol, hi = right symbol
+ beq @literal
+ pha
+ xba
+ and #$00FF
+ ldx text_dsp
+ sep #$20
+ sta text_dstk,x
+ rep #$20
+ inx
+ stx text_dsp
+ pla
+ and #$00FF
+ bra @expand
+@literal:
+ txa
+ lsr a                    ; Z clear: literals are never 0
+@out:
+ rts
 
 ; Point the dialogue window interior at a fresh canvas.
 TextCanvas:
@@ -1265,9 +1307,7 @@ TextPageStart:
  inc text_ptr
  stz vwf_y
 -
- lda [text_ptr]
- and #$00FF
- inc text_ptr
+ jsr TextGetc
  cmp #$0F
  beq +
  jsl VwfPutChar

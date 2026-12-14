@@ -62,6 +62,7 @@ field_ram_end:
 .endv
 .assert field_ram_end <= $0E00, "field RAM overflows into script RAM"
 
+TEXT_DSTK = 16                     ; >= tools/scriptc.py MAX_DEPTH
 .virtual $0E00
 ; ---- script VM ----
 scr_actor:     .res 2      ; actor that triggered the event
@@ -97,6 +98,9 @@ slide_off:     .res 2      ; current offset
 slide_r:       .res 2      ; scratch
 slide_col:     .res 2
 slide_rs:      .res 2
+; ---- dialogue decompression (field/script.asm TextGetc) ----
+text_dsp:      .res 2      ; bytes on text_dstk
+text_dstk:     .res TEXT_DSTK  ; pending right-hand symbols of the pair codes being expanded
 script_ram_end:
 .endv
 ; script op `haul` (OpHaul) borrows the slide variables (the two never run together)

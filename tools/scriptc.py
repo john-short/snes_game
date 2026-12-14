@@ -4,6 +4,16 @@
 Syntax: one command per line, '#' comments, 'script NAME' starts a script,
 'label:' defines a jump target local to the script. See src/field/script.asm
 for the opcode semantics. Strings are word-wrapped to the dialogue box.
+
+Dialogue strings are stored compressed (compress() below): recursive pair
+substitution (Re-Pair, a multi-level DTE). Byte values that never occur in
+text ($80-$FF and the unused control codes $01-$09, $0B, $0D, $10-$1F) are
+codes; `TextDict` (256 words, at the start of the first string bank) gives
+each code's two symbols, which may be codes again. $00, $0C, $0E and $0F are
+never part of a pair, so they always sit raw in the stream (the renderer peeks
+for $0E after a page break). The renderer, field/script.asm TextGetc, expands
+codes with a small stack. The dictionary is rebuilt from all strings on every
+build. text_ops.json is measured from the uncompressed text.
 """
 
 import glob
@@ -148,6 +158,74 @@ def wrap(text):
             body = '\n'.join(_balanced(box, tw))
             out_pages.append((SPEAKER + speaker + SPEAKER_END if speaker else '') + body)
     return '\x0c'.join(out_pages)
+
+
+# Dialogue compression (see the module docstring and src/field/script.asm TextGetc)
+RAW_ONLY = (0x00, 0x0C, 0x0E, 0x0F)            # never inside a pair: always raw in the stream
+CODES = list(range(0x80, 0x100)) + [c for c in range(0x01, 0x20) if c not in (0x0A, 0x0C, 0x0E, 0x0F)]
+MAX_DEPTH = 12                               # pair nesting; TextGetc's stack holds TEXT_DSTK (16) bytes
+
+
+def compress(strings):
+    """Re-Pair: repeatedly replace the most frequent adjacent symbol pair with a
+    new code. Returns (rules {code: (a, b)}, [encoded bytes per string, no 0])."""
+    seqs = [list(x.encode('latin-1')) for x in strings]
+    for q in seqs:
+        for c in q:
+            if c in CODES:
+                raise ScriptError(f'byte ${c:02X} in a string collides with a text code')
+    rules, depth = {}, {}
+    dep = lambda c: depth.get(c, 0)
+    for code in CODES:
+        cnt = {}
+        for q in seqs:
+            for i in range(len(q) - 1):
+                a, b = q[i], q[i + 1]
+                if a in RAW_ONLY or b in RAW_ONLY:
+                    continue
+                cnt[(a, b)] = cnt.get((a, b), 0) + 1
+        best = None
+        for pair, n in cnt.items():
+            if max(dep(pair[0]), dep(pair[1])) >= MAX_DEPTH:
+                continue
+            if best is None or n > best[1] or (n == best[1] and pair < best[0]):
+                best = (pair, n)
+        if best is None or best[1] < 3:              # a rule costs 2 bytes
+            break
+        (a, b), _ = best
+        rules[code] = (a, b)
+        depth[code] = 1 + max(dep(a), dep(b))
+        for k, q in enumerate(seqs):
+            out, i, n = [], 0, len(q)
+            while i < n:
+                if i + 1 < n and q[i] == a and q[i + 1] == b:
+                    out.append(code)
+                    i += 2
+                else:
+                    out.append(q[i])
+                    i += 1
+            seqs[k] = out
+    return rules, [bytes(q) for q in seqs]
+
+
+def decompress(rules, data):
+    """Mirror of TextGetc: expand an encoded string (for tests and checks)."""
+    out, stack, i = [], [], 0
+    while True:
+        if stack:
+            c = stack.pop()
+        else:
+            if i >= len(data) or data[i] == 0:
+                break
+            c = data[i]
+            i += 1
+        while c in rules:
+            a, b = rules[c]
+            stack.append(b)
+            assert len(stack) <= 16
+            c = a
+        out.append(c)
+    return bytes(out).decode('latin-1')
 
 
 class Compiler:
@@ -445,12 +523,22 @@ class Compiler:
                 elif it[0] == 'sym8':
                     lines.append(f' .db {it[1]}')
             lines.append(' .db 0')
-        # strings
+        # strings, compressed; the pair dictionary comes first in the first string bank
         bank += 1
         lines.append(f'.org ${bank:02X}8000')
-        used = 0
-        for i, s in enumerate(self.strings):
-            data = s.encode('latin-1') + b'\x00'
+        rules, enc = compress(self.strings)
+        for s, e in zip(self.strings, enc):
+            if decompress(rules, e) != s:
+                raise ScriptError(f'text compression round trip failed: {s!r}')
+        lines.append(f'TEXT_DICT_RULES = {len(rules)}')
+        lines.append('TextDict:                ; per byte value: two symbols (0 = a literal byte)')
+        for k in range(0, 256, 8):
+            lines.append(' .db ' + ', '.join(f'{rules[c][0]}, {rules[c][1]}' if c in rules else '0, 0'
+                                            for c in range(k, k + 8)))
+        used = 512
+        self.text_stats = (sum(len(s) + 1 for s in self.strings), sum(len(e) + 1 for e in enc) + 512)
+        for i, e in enumerate(enc):
+            data = e + b'\x00'
             if used + len(data) > 0x8000:
                 bank += 1
                 used = 0
@@ -487,8 +575,9 @@ def main():
     if ORPHANS:
         raise ScriptError('dialogue boxes holding a stranded sentence fragment (reword or add \\p):\n  '
                           + '\n  '.join(repr(o) for o in ORPHANS))
+    raw, packed = c.text_stats
     print(f'scripts: {len(c.scripts)} scripts, {len(c.strings)} strings, {len(c.flags)} flags '
-          f'(banks up to ${last:02X})')
+          f'(banks up to ${last:02X}); text {raw} -> {packed} bytes compressed ({raw - packed} saved)')
 
 
 if __name__ == '__main__':

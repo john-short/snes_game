@@ -63,6 +63,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 
 - Maps grew past `$B7` into the script bank once ("overlapping output at B88000"). Scripts now start after the
   last map bank (mapc writes build/maps/last_bank, so build.py runs mapc before scriptc) and must end by `$BF`.
+- Dialogue strings are compressed: never read `Str_n` bytes directly (in asm or in an emulator script). Use
+  `TextGetc` in asm and `scriptc.decompress(rules, data)` in Python; the pair dictionary changes with every text edit.
+  `text_ops.json` word counts come from the uncompressed text, so reading time is unaffected.
 - tools/maps/reach.py exits non-zero, so a reach problem stops build.py before the assembler: the ROM in build/
   is then the old one. Read the whole build log, not just the tail.
 - Painted rooms with alternate states (`alts`) keep their copytile sources in hidden rows: rows above
