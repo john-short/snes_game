@@ -390,7 +390,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Fixed-step note timing in a long emulator render drifts (the driver tempo isn't exactly the nominal bpm):
   after ~15 instruments tuning.py was reading the release of one note and calling it drift. Find each onset.
 - An instrument with `div=2` (kick, snare, tom) is stored at half rate and its native note is an octave higher
-  (72): play it at o5 to hear it as designed. The snare at o4 sounded an octave low with no crack for months.
+  (72): play it at o5 to hear it as designed. The snare at o4 sounded an octave low with no crack for months, and so did the `hit` SFX (the commonest sound in a
+  fight, -35 dB A-weighted) until Dec 14. In an SFX a drum sample alone stays quiet as heard: a noise burst (`n`) gives it its bite.
 - double_lead.py's transpose goes on the `@inst` line; it once landed on a leading comment and did nothing.
 
 - **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.

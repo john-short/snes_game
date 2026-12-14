@@ -17,13 +17,14 @@
 @hihat v40 o4 l32 c
 ; ---- battle (originals) ----
 #sfx hit
-@snare v110 o4 l16 c
+; the snare is stored at half rate: o5 is its pitch (o4 was a dull thud, -34 dB A-weighted)
+@square v100 q8 l64 n27 c n25 c n23 c n21 c n99 @kick v100 o5 l32 c
 #sfx miss
 @square v60 q8 l64 n31 c n29 c n27 c n25 c
 #sfx heal
 @bell v80 o5 l32 c e g > c e g
 #sfx door
-@woodblock v110 o5 l32 c @tom v100 o6 l16 c
+@woodblock v127 o5 l32 c @tom v120 o6 l16 c @square v70 q8 l64 n24 c n22 c n20 c n99
 #sfx chest
 @marimba v90 o5 l32 c e g > c4
 #sfx magic
@@ -36,13 +37,13 @@
 #sfx slash
 @square v80 q8 l64 n31 c n30 c n28 c n26 c n99 @snare v105 o5 l16 c
 #sfx claw
-@square v90 q6 l64 n31 c c r n30 c c r n28 c c r
+@square v68 q6 l64 n31 c c r n30 c c r n28 c c r
 #sfx crit
-@snare v120 o5 l32 c @openhat v100 o4 l16 c @square v100 q8 l64 n31 c n29 c n27 c n25 c n23 c
+@snare v96 o5 l32 c @openhat v80 o4 l16 c @square v80 q8 l64 n31 c n29 c n27 c n25 c n23 c
 #sfx thud
-@kick v120 o5 l32 c @snare v70 o5 l32 c @tom v110 o6 l16 c
+@kick v110 o5 l32 c @square v90 q8 l64 n20 c n18 c n99 @tom v124 o6 l16 c
 #sfx dissolve
-@square v90 q8 l64 n22 c n23 c n24 c n25 c n26 c n27 c n28 c n29 c v70 n30 c v55 c v40 n31 c v25 c
+@square v68 q8 l64 n22 c n23 c n24 c n25 c n26 c n27 c n28 c n29 c v52 n30 c v41 c v30 n31 c v19 c
 ; ---- battle: arts by element (none = magic) ----
 #sfx shimmer
 @musicbox v80 o5 l64 c e g > c e g > c
@@ -51,7 +52,7 @@
 #sfx frost
 @musicbox v90 o6 l64 s6,12 g b > d s0 l32 f+ @square n31 v60 q8 l16 c
 #sfx storm
-@square v100 q8 l32 n14 c n18 c n22 c n26 c n30 c n27 c n23 c v70 n19 c
+@square v70 q8 l32 n14 c n18 c n22 c n26 c n30 c n27 c n23 c v49 n19 c
 #sfx water
 @whistle v90 q6 s4,7 l64 o5 c r e r d r g r f r > c
 #sfx dark
@@ -59,7 +60,7 @@
 #sfx buff
 @horn v90 o4 l32 q8 c e g > c8
 #sfx debuff
-@horn v90 o5 l32 q8 s20,-5 c < g e c8
+@brass v116 o5 l32 q8 s20,-5 c < g e c8
 #sfx status
 ; poison, sleep, a curse landing: a sour wobble (r3 M7: was 10 dB low)
 @fiddle v127 o5 q8 l32 s12,3 c c+ c c+ c
@@ -73,25 +74,25 @@
 #sfx encounter
 @square v110 q8 l32 n31 c n28 c n24 c n20 c n16 c n12 c n99 @timpani v110 o2 l8 c
 #sfx flee
-@square v80 q8 l64 n31 c n29 c n27 c n25 c n23 c n21 c
+@square v60 q8 l64 n31 c n29 c n27 c n25 c n23 c n21 c
 #sfx coin
-@bell v90 o6 l64 a > c+ e a8
+@bell v120 o6 l64 a > c+ e a8
 #sfx save
 @musicbox v100 o5 l16 e g > c < b > e4
 #sfx inn
 @harp v100 o4 l8 c e g > c < b g > d4 c2
 #sfx error
-@square v90 o2 l16 q7 f+ f+
+@square v100 o3 l16 q7 f+ f+
 #sfx warp
 ; doors and stairs between maps: a knock, a low step and a brush of shingle
 ; (audio review r3 M7: was -26 dBFS and 80 ms)
-@woodblock v96 o5 l32 c @tom v90 o6 l16 c @shaker v120 o4 l16 c c8
+@woodblock v124 o5 l32 c @tom v116 o6 l16 c @square v64 q8 l64 n22 c n24 c n26 c n24 c n22 c n99
 #sfx keyitem
 @brass v100 o4 l16 q8 g > c e g8. e16 g2
 #sfx puzzle
 @musicbox v100 o5 l32 c e g b > d4
 #sfx chain
-@shaker v110 o4 l32 c c @woodblock v70 o5 c @shaker v100 o4 c c @woodblock v60 o5 c @shaker v90 o4 c c c @woodblock v50 o5 c @shaker v70 o4 c c
+@square v47 q6 l32 n30 c c v39 n28 c v47 n30 c c v37 n27 c v45 n29 c c c v34 n27 c v39 n29 c c n99
 #sfx cannon
 ; the long eighteen: a bright crack, a boom (kick and tom an octave under their
 ; pitch) and a noise roll falling off the dry sea. kick, tom and snare are stored at

@@ -931,6 +931,15 @@ Fix order steps 1-6 done (re-review requested):
   attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
   V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
   most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Fight-song brightness and SFX levels (Dec 14, renders milestones/sfx-r1): regulator (pizz up an octave,
+  woodblock o5, marimba tick, lighter bass and timpani) centroid 534 -> 674 Hz, meridian_guns (horn pad up an
+  octave, hats up, kick, bass and timpani down) 503 -> 644 Hz; both in the boss band. SFX levelled on the A-weighted
+  level `song_report.py --sfx` prints: hit (the snare at o4, an octave low: -35 dB) is a noise burst over a kick
+  (-23); door, warp, thud get a noise brush (-22); error up an octave (-24); debuff on the trumpet (-25); chain a
+  noise rattle (-23); claw, crit, dissolve, flee and storm down 2-3 dB (-19 to -20). All 40 sit at -17 to -29 dB
+  A-weighted, UI -21 to -24, strikes -19 to -23, long chimes (heal, revive, coin) -27 to -29; none shrill or
+  inaudible. Ambience: every `music none` in the scripts is a short stinger silence before a cue (fort gate,
+  oubliette, Deep Clock doors), so no new beds; surf, wind and fire beds stay where they were (ambience.py).
 - Ch7/8 music review r1 fixes (milestones/ch7-ch8-music-review, 7.5/10). P1, the violin shrill over G5 (39-46 %
   of the note above 4 kHz): a dark top zone `fiddle_hi` (same recording, harmonics 1-4 kept, 9 kHz storage, 1.1 KB),
   also used by strings and cello up there; now 10-16 %. Room: the driver tables moved down (arrays part 2 `$1100`,
