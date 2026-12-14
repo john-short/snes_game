@@ -589,3 +589,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A new battle backdrop name goes in three lists: backdrops.ORDER, datac.BACKDROPS (same order, append at the end)
   and an ENCOUNTER_GROUPS entry that names it; the map's `encounters=` picks the group. A fresh scene is ~20 KB, a
   bank each: the backdrop banks (`backdrops.BANKS`) must have a whole free bank, gaps don't help.
+- Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
+  `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
+  bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.

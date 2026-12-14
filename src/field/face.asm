@@ -74,7 +74,9 @@ FaceShow:
  adc t7
  sta t0                  ; t0 = record offset
  tax
- lda.l FaceTable,x       ; palette offset in FacePals
+ lda.l FaceTable,x       ; palette offset in FacePals; bit 15: tiles in FaceTiles2
+ sta t7                  ; kept for the tile bank below
+ and #$7FFF
  tax
  ldy #0
 -
@@ -147,6 +149,10 @@ FaceShow:
  sta dmaq_arg_src
  A8
  lda #^FaceTiles
+ bit t7+1
+ bpl +
+ lda #^FaceTiles2
++
  sta dmaq_arg_src+2
  A16
  jsl DmaQueueVram
