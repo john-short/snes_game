@@ -743,6 +743,18 @@ def gallow():
         for yy in range(y + 1, y + h):                   # shade on the east side
             if m.get(x + w, yy) in ('quay', 'quay_b', 'quay_c'):
                 m.set(x + w, yy, 'quay_sh')
+        shadows.append((x, y, w, h))
+
+    shadows = []
+
+    def drop_shadows():                                  # and below, shifted one cell right (light upper left)
+        for (x, y, w, h) in shadows:
+            for xx in range(x + 1, x + w + 1):
+                t = m.get(xx, y + h)
+                if t in ('quay', 'quay_b', 'quay_c'):
+                    m.set(xx, y + h, 'quay_sht')
+                elif t == 'cobble':
+                    m.set(xx, y + h, 'cobble_sht')
 
     # ---- the high street: buildings along the top ----
     places = (('wh', 'wh_a', 0, 1), ('gallow_inn', 'h_inn', 7, 2), ('gallow_shop', 'h_shop', 13, 3),
@@ -759,6 +771,7 @@ def gallow():
         shade(nm, x, y, w, h)
     # ---- market square ----
     m.rect(10, 9, 22, 9, 'cobble')
+    drop_shadows()
     pic(m, 'stall_fish', 12, 11)
     pic(m, 'stall_fruit', 16, 11)
     pic(m, 'stall_rope', 20, 11)
@@ -928,7 +941,7 @@ def wreck_maps():
     m.write()
 
     # ---- wreck_2: the lower deck, split by a hole; the capstan swings the boom ----
-    m = Map('wreck_2', 'wreck', 30, 22, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall dark',
+    m = Map('wreck_2', 'wreck_wet', 30, 22, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall dark',
             title='The Halvard')
     m.rect(2, 4, 26, 15, 'deck')
     m.rect(3, 3, 3, 1, 'deck')
@@ -964,7 +977,7 @@ def wreck_maps():
 
     # ---- wreck_gun: the gun deck, heeled over; everything loose slid to starboard ----
     rnd = random.Random(41)
-    m = Map('wreck_gun', 'wreck', 36, 16, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall',
+    m = Map('wreck_gun', 'wreck_tar', 36, 16, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall',
             title='The Gun Deck')
     m.rect(2, 4, 32, 9, 'deck')
     m.rect(34, 7, 2, 3, 'deck')                         # aft, to the captain's cabin
@@ -995,7 +1008,7 @@ def wreck_maps():
     m.write()
 
     # ---- wreck_cabin: the captain's cabin; the sealed manifest, the capstan bar ----
-    m = Map('wreck_cabin', 'wreck', 18, 14, 'hull', music='SONG_WRECK', encounters='wreck_quiet', flags='dark',
+    m = Map('wreck_cabin', 'wreck_tar', 18, 14, 'hull', music='SONG_WRECK', encounters='wreck_quiet', flags='dark',
             title="The Captain's Cabin")
     m.rect(2, 4, 14, 8, 'deck')
     m.rect(0, 6, 2, 3, 'deck')
@@ -1015,7 +1028,7 @@ def wreck_maps():
 
     # ---- wreck_flood: the flooded deck below; planks between the pools, a side hold ----
     rnd = random.Random(43)
-    m = Map('wreck_flood', 'wreck', 30, 18, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall dark',
+    m = Map('wreck_flood', 'wreck_wet', 30, 18, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall dark',
             title='The Flooded Deck')
     m.rect(2, 4, 26, 12, 'deck')
     deck_floor(m, 17)
@@ -1036,7 +1049,7 @@ def wreck_maps():
     m.write()
 
     # ---- wreck_hold: the hold, the mainmast stump, Teo pinned under cargo ----
-    m = Map('wreck_hold', 'wreck', 22, 18, 'hull', music='SONG_WRECK', encounters='wreck_quiet',
+    m = Map('wreck_hold', 'wreck_wet', 22, 18, 'hull', music='SONG_WRECK', encounters='wreck_quiet',
             flags='dark', title="The Halvard's Hold")
     m.rect(2, 4, 18, 12, 'deck')
     m.rect(9, 3, 3, 1, 'deck')

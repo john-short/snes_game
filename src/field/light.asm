@@ -933,9 +933,10 @@ LightSpan:
 
 LightFlick:
  .db 0, 1, 0, 0, 2, 1, 0, 1
-LightRim:                  ; per-line edge jitter (px), 32 lines, no short period
- .db 1, 2, 1, 0, 1, 2, 2, 1, 0, 1, 0, 2, 2, 1, 0, 2
- .db 0, 1, 2, 1, 2, 0, 0, 1, 2, 1, 1, 2, 0, 2, 1, 0
+LightRim:                  ; edge wobble (px) by line, 32 lines: runs of 2-3 lines stepping by 1, so the rim
+                           ; is uneven but never a comb of single-line jags (early-art r2: read as scanlines)
+ .db 0, 0, 1, 1, 1, 2, 2, 2, 1, 1, 0, 0, 0, 1, 1, 2
+ .db 2, 1, 1, 1, 0, 0, 1, 1, 2, 2, 2, 1, 1, 0, 0, 0
 LightHWo:                  ; outer circle half widths by |dy| (r = LIGHT_RO)
  .db 84, 84, 84, 84, 84, 84, 84, 84, 84, 84, 83, 83, 83, 83, 83, 83
  .db 82, 82, 82, 82, 82, 81, 81, 81, 80, 80, 80, 80, 79, 79, 78, 78

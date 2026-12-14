@@ -568,3 +568,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- **The village tileset is full (1013/1024 tiles).** Brindle can't take new painted pieces (plaza edge,
+  shaped house shadows) without dropping something; prefer map-level fixes there (curves, existing cells).
+- **A per-map look for a shared kit = a tileset variant.** The Halvard decks are `wreck`, `wreck_tar` and
+  `wreck_wet` (ts_wreck.build_wreck(name): deck palette and plank direction differ, everything else is the
+  same art), so hull edges and props always sit on the right deck.
