@@ -248,3 +248,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - To light only real floor with colour math, add the *sub screen* (CGWSEL bit 1, BG1 on TS) instead of a fixed
   colour: the void is black, so it stays black, while a fixed-colour add turns it grey (crypt surface line).
 - Never seed art (or anything that lands in the ROM) with `hash()` of a string: Python randomises it per process, so every build differed (enemy_art.py did this for the Ch6-8 placeholders). Use `zlib.crc32`. Two plain builds must give the same ROM.
+- Backdrop ids are positions in `backdrops.ORDER` and `datac.BACKDROPS` (two copies of one list: keep them identical). Rename a backdrop in place (Chapter 6 turned ember/frost/glass into skerry/rime/lantern) and fix the `ENCOUNTER_GROUPS` strings; append new ones at the end.
+- A painted tower window is a transparent hole: anything painted into it before `tower_room()` is cleared. Paint the outside view after, inside the returned window mask (`only(s, win, painter, ...)` for painters that paint everywhere, like `clouds`).
