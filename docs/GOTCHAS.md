@@ -557,3 +557,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   release of a loud kick or tom is itself a step. Fix fast drum re-keys in the arrangement (fewer, slower hits).
 - `song_report` clk counts sharp percussive onsets too: a woodblock or pizz at 152 bpm reads as ~10 clicks/min in a
   sparse mix and disappears once a sustained layer masks it. Find the source with per-channel mutes before changing gates.
+- Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$EF` (taken out of
+  `TS_BANKS`); `$FC` looked free in TS_BANKS but the backdrop packer had just claimed it on dev. Before taking a
+  bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
