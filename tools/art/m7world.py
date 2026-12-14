@@ -627,14 +627,14 @@ DOCKS = [
     ('gallow', 318, 668, 'gallow', 8, 33, 'up', '', (40, 86, 'down')),
     ('hask', 712, 736, 'hask', 18, 34, 'up', '', (89, 95, 'down')),
     ('skerry', 876, 900, 'skerry_isle', 17, 28, 'up', '', (107, 115, 'left')),
-    ('gale', 868, 236, 'gale_isle', 17, 26, 'up', 'SKERRY_LIT', (110, 29, 'down')),
+    ('gale', 868, 236, 'gale_isle', 17, 26, 'up', 'SKERRY_LIT', (110, 29, 'right')),
     ('mire', 444, 932, 'mire_isle', 17, 26, 'up', 'IA_DONE', (55, 116, 'up')),
     # Interlude A only: the Tidewife camp in the abbey's precinct court (the race's goal)
     ('abbey', 562, 742, 'abbey_court', 19, 34, 'up', 'IA_RACE', (70, 93, 'down')),
     ('lantern', 604, 386, 'veil', 23, 43, 'up', 'IA_DONE', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
     # Interlude A, the race lost: world.asm docks here by force when the last WorldCreep cell goes in
     # (IA_SLOW); Gale Rock's isle init tells it and the race starts again from its landing
-    ('race_lost', 868, 236, 'gale_isle', 17, 26, 'up', 'IA_SLOW', (110, 29, 'down')),
+    ('race_lost', 868, 236, 'gale_isle', 17, 26, 'up', 'IA_SLOW', (110, 29, 'right')),
 ]
 # landmark: world x, y, kind (0 tower, 1 town), flag that lights a tower ('' never)
 MARKS = [
