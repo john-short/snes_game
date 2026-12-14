@@ -918,79 +918,90 @@ SCENES['crypt'] = crypt
 # The Archive Tower: the curved stacks, a brass lamp, dust in the light
 # =====================================================================
 def archive():
+    """The Archive's round reading rooms as the field shows them (towers r1, style S4): a pale
+    stone drum lit from tall windows, low curved bookcases of coloured spines round the wall with
+    aisles between them, a pale terrazzo floor with gold ring and spoke inlays. Same place, same
+    light as archive_1..3 (luma about 0.5, saturation about 0.3)."""
     s = Scene('archive')
     FL = 118
-    s.sky = [(0, '#120c10'), (FL - 1, '#20141a'), (FL, '#20141a'), (223, '#100a0c')]
+    s.sky = [(0, '#5a4c3e'), (FL - 1, '#8a7a62'), (FL, '#8a7a62'), (223, '#6a5c4a')]
     wall = Y < FL
-    # the tower wall curves away: shelves bow upward at the sides (cylinder seen from inside)
-    bow = lambda x: 0.0045 * wrapdx(x, 128) ** 2 * 0.22
+    bow = lambda x: 0.0045 * wrapdx(x, 128) ** 2 * 0.22          # the drum curves away at the sides
     yy = Y - bow(X)
-    # bays of shelving between pilasters; pilasters squeeze toward the sides
-    u = np.arcsin(np.clip(wrapdx(X, 128) / 150, -0.99, 0.99))      # angle around the tower
-    bay = np.floor((u + 2) / 0.21)
-    bf = (u + 2) / 0.21 - bay
-    shelf_row = np.floor((yy - 8) / 18)
-    sf = (yy - 8) / 18 - shelf_row
-    # books: thin vertical spines with hashed colours and heights
-    spine = np.floor(X / 3 + shelf_row * 7)
-    bh = 0.35 + hash01(spine.astype(int), 91) * 0.5
-    book = wall & (sf > 1 - bh) & (sf < 0.9) & (shelf_row >= 0) & (yy < FL - 4)
-    bc = np.stack([hash01(spine.astype(int), 92), hash01(spine.astype(int), 93), hash01(spine.astype(int), 94)], -1)
-    palette = np.array([hexc(c) for c in ('#6a2a24', '#2a4a5a', '#5a4a24', '#3a2a40', '#7a5a34', '#2a3a2a', '#8a7a5a')])
-    pick = palette[(bc[..., 0] * len(palette)).astype(int) % len(palette)]
-    s.put(wall, ramp(np.clip(0.4 + (vnoise(16, 95) - 0.5) * 0.2, 0, 1), ['#0e0806', '#1e120c', '#2a1a10']), dith=0.5, hint=1)
-    s.put(book, pick * (0.75 + 0.35 * bc[..., 1:2]), hint=1)
-    s.put(book & ((X.astype(int) % 3) == 2), pick * 0.45, hint=1)
-    s.put(book & (np.abs(sf - (1 - bh) - 0.12) < 0.03), '#c8a860', hint=1)        # gilt bands
-    shelfb = wall & (sf >= 0.9) & (shelf_row >= 0)
-    s.put(shelfb, ramp(np.clip((sf - 0.9) / 0.1, 0, 1), ['#a87840', '#6a4422', '#2a1a0e']), hint=1)
-    pil = wall & (np.abs(bf - 0.5) > 0.42)
-    s.put(pil, ramp(np.clip(1 - np.abs(bf - 0.5) * 0.4 + (vnoise(8, 96) - .5) * .2, 0, 1), ['#3a2414', '#6a4422', '#9a6a38', '#c89a58']), dith=0.3, hint=1)
-    # a gallery rail across the top and its shadow
+    u = np.arcsin(np.clip(wrapdx(X, 128) / 150, -0.99, 0.99))      # angle around the drum
+    # ---- the drum: pale ashlar in courses, lit from the windows, shaded toward the sides
+    course = np.floor((yy + 2) / 12)
+    blk = np.floor((u * 150 / 26) + course * 0.5)
+    bf = (u * 150 / 26) + course * 0.5 - blk
+    cf = (yy + 2) / 12 - course
+    tone = 0.55 + (hash01((blk * 31 + course * 7).astype(int), 401) - 0.5) * 0.25 + (vnoise(16, 402) - 0.5) * 0.12
+    stone = ['#6a5a48', '#8a7a62', '#a8987c', '#c0b294', '#d4c8ac', '#e4dac2']
+    s.put(wall, ramp(np.clip(tone - np.abs(u) * 0.22, 0, 1), stone), dith=0.5, hint=1)
+    s.put(wall & ((cf < 0.09) | (bf < 0.035)), '#7a6a54', hint=1)              # joints, a step darker
+    # tall round-headed windows with pale daylight, their reveals shaded on the right
+    for wx in (44, 128, 212):
+        dx = wrapdx(X, wx)
+        top, bot, hw = 14 + bow(wx), 62 + bow(wx), 9 * np.cos(np.arcsin(np.clip((wx - 128) / 150, -0.99, 0.99)))
+        win = ((np.abs(dx) <= hw) & (Y >= top + hw) & (Y < bot)) | (ell_d(wx, top + hw, hw, hw) < 1)
+        rev = ((np.abs(dx) <= hw + 3) & (Y >= top + hw) & (Y < bot + 2)) | (ell_d(wx, top + hw, hw + 3, hw + 3) < 1)
+        s.put(rev & ~win, ramp(np.clip(0.5 - dx / (hw + 3) * 0.5, 0, 1), ['#6a5a48', '#a8987c', '#e4dac2']), hint=1)
+        s.put(win, ramp(np.clip((Y - top) / (bot - top), 0, 1), ['#f4f0e0', '#dce4e4', '#c4d0d4']), dith=0.4, hint=0)
+        s.put(win & (np.abs(dx) < 0.6), '#8a7a62', hint=0)                     # the mullion
+        s.put(win & (np.abs(Y - (top + hw + 14)) < 0.6), '#8a7a62', hint=0)    # the transom
+        # its shaft falling down-right across the bookcases and floor (key light upper left)
+        light_cone(s, wx - hw * 0.6, bot, wx + 6, wx + 6 + hw * 3.2, 200, '#fff4d8', strength=0.32, seed=403 + wx)
+    # the gallery rail round the top, brass
     rail = (yy >= 2) & (yy < 7)
-    s.put(rail, ramp((yy - 2) / 5, ['#d8b070', '#8a5a2a', '#3a2414']), hint=1)
-    s.put(Y < 2 + bow(X), '#0a0608', hint=1)
-    # a rolling ladder leaning on the shelves
-    lx = 186
-    lad = line_mask([(lx, 12), (lx + 14, FL)], 2) | line_mask([(lx + 12, 12), (lx + 26, FL)], 2)
-    for k in range(9):
-        ty = 18 + k * 11
-        lad |= line_mask([(lx + (ty - 12) * 14 / 106, ty), (lx + 12 + (ty - 12) * 14 / 106, ty)], 1)
-    s.put(lad, '#c89050', hint=2)
-    s.put(lad & np.roll(lad, -1, 1) & ~np.roll(lad, 1, 1), '#5a3a1a', hint=2)
-    # a brass orrery lamp hanging, with a warm pool of light
-    ox, oy = 76, 40
+    s.put(rail, ramp((yy - 2) / 5, ['#e8c878', '#a87a3a', '#5a3e20']), hint=1)
+    s.put(Y < 2 + bow(X), '#4a3c2e', hint=1)
+    # ---- the curved bookcases: low cases of coloured spines on the wall's curve, aisles between
+    BT = 66
+    bay = np.floor((u + 2) / 0.34)
+    bayf = (u + 2) / 0.34 - bay
+    aisle = (bay.astype(int) % 3 == 1) & (bayf > 0.2) & (bayf < 0.8)
+    case = wall & (yy >= BT) & ~aisle
+    s.put(case, ramp(np.clip(0.55 - np.abs(u) * 0.3, 0, 1), ['#3a2214', '#5a3a1e', '#7a522a', '#9a6a38']), hint=1)
+    shelf_row = np.floor((yy - BT - 4) / 13)
+    sf = (yy - BT - 4) / 13 - shelf_row
+    spine = np.floor(X / 3 + shelf_row * 7)
+    bh = 0.45 + hash01(spine.astype(int), 91) * 0.45
+    book = case & (yy >= BT + 4) & (sf > 1 - bh) & (sf < 0.86) & (yy < FL - 3) & (np.abs(bayf - 0.5) < 0.45)
+    bc = np.stack([hash01(spine.astype(int), 92), hash01(spine.astype(int), 93)], -1)
+    pal = np.array([hexc(c) for c in ('#a03a2c', '#2e5a78', '#c8a040', '#5a3a6a', '#b86a34', '#3a6a3a', '#d8c8a0', '#8a2a3a')])
+    pick = pal[(bc[..., 0] * len(pal)).astype(int) % len(pal)]
+    s.put(book, pick * (0.8 + 0.3 * bc[..., 1:2]), hint=1)
+    s.put(book & ((X.astype(int) % 3) == 2), pick * 0.55, hint=1)
+    s.put(book & (np.abs(sf - (1 - bh) - 0.12) < 0.04), '#e0c070', hint=1)     # gilt bands
+    top_ = wall & (yy >= BT) & (yy < BT + 3) & ~aisle
+    s.put(top_, ramp((yy - BT) / 3, ['#d8a868', '#a87440', '#5a3a1e']), hint=1)  # the lit top of each case
+    s.put(case & (np.abs(bayf - 0.5) >= 0.45), '#5a3a1e', hint=1)                # uprights
+    # in the aisles the wall shows on to the floor, a lit plinth at its foot
+    s.put(wall & aisle & (yy >= FL - 6 - bow(X) * 0) & (Y >= FL - 4), '#7a6a54', hint=1)
+    # a brass orrery lamp hanging from the gallery (the Archive's emblem), soft pool of light
+    ox, oy = 86, 34
     s.put(line_mask([(ox, 0), (ox, oy - 8)], 1), '#8a6a3a', hint=0)
-    ring = (np.abs(ell_d(ox, oy, 14, 5) - 1) < 0.15) | (np.abs(ell_d(ox, oy, 5, 12) - 1) < 0.18)
-    s.put(ring, '#e8c068', hint=0)
+    ringm = (np.abs(ell_d(ox, oy, 14, 5) - 1) < 0.15) | (np.abs(ell_d(ox, oy, 5, 12) - 1) < 0.18)
+    s.put(ringm, '#c89a48', hint=0)
     glob = ell_d(ox, oy, 5, 5) < 1
-    s.put(glob, ramp(np.clip(1 - ell_d(ox - 1, oy - 1, 5, 5), 0, 1), ['#ffb040', '#ffe8a0', '#ffffff']), hint=0)
-    halo = ell_d(ox, oy + 30, 70, 64)
-    s.shade(wall & (halo < 1), ('#ffb060', 0.35 * smooth(1 - halo)))
-    # dust motes
-    mot = (hash01(X.astype(int) * 13 + Y.astype(int) * 177, 97) > 0.992) & (halo < 0.9)
-    s.put(mot, '#ffe8b0', hint=0)
-    vignette(s, 0.5, cx=90, cy=60, rx=200, ry=150)
+    s.put(glob, ramp(np.clip(1 - ell_d(ox - 1, oy - 1, 5, 5), 0, 1), ['#d89040', '#ffe8a0', '#fffff0']), hint=0)
+    s.shade(wall & (ell_d(ox, oy + 20, 60, 50) < 1), ('#ffe0a0', 0.22 * smooth(1 - ell_d(ox, oy + 20, 60, 50))))
     s.band(0, FL, depth=1)
-    # floor: a marble compass rose inlaid in dark wood, seen in perspective
+    # ---- the floor: pale terrazzo, gold ring and spoke inlays in perspective, as in the field
     p = persp(Y, FL)
     fl = Y >= FL
-    z = 1 / (0.12 + p)
-    gx = wrapdx(X, 128) * (0.12 + p) / 1.12 * 1.0
-    s.put(fl, ramp(np.clip(0.3 + p * 0.35 + (vnoise((64, 4), 98, 3) - .5) * .3, 0, 1), ['#140a06', '#2a160c', '#4a2a16', '#6a4224']), dith=0.6, hint=2)
-    row = np.floor(z * 2.0)
-    s.put(fl & (row != np.roll(row, 1, 0)), '#0a0604', hint=2)
-    # compass rose: an ellipse in perspective with star points
-    cxr, cyr, rxr, ryr = 120, 140, 66, 13
-    e = ell_d(cxr, cyr, rxr, ryr)
-    ang = np.arctan2((Y - cyr) * rxr / ryr, wrapdx(X, cxr))
-    star = e < (0.35 + 0.6 * np.abs(np.cos(ang * 4)) ** 6)
-    s.put(fl & (np.abs(e - 1) < 0.05), '#c8a060', hint=2)
-    s.put(fl & (e < 0.95) & (e > 0.85), '#e8dcc8', hint=2)
-    s.put(fl & star & (e < 0.85), ramp(np.clip(0.5 + np.sin(ang * 8) * 0.4, 0, 1), ['#7a6a5a', '#d8ccb8', '#fff4e0']), hint=2)
-    s.shade(fl & (ell_d(ox + 20, FL + 30, 90, 28) < 1), ('#ffb060', 0.3 * smooth(1 - ell_d(ox + 20, FL + 30, 90, 28))))
+    s.put(fl, ramp(np.clip(0.5 + p * 0.25 + (vnoise((64, 12), 98, 2) - .5) * .12, 0, 1),
+                   ['#8a7e68', '#a89a80', '#c0b496', '#d4caae', '#e2dac4']), dith=0.6, hint=2)
+    chips = fl & (hash01(X.astype(int) * 7 + Y.astype(int) * 331, 404) > 0.95)
+    s.put(chips, ramp(hash01(X.astype(int) * 3 + Y.astype(int) * 17, 405), ['#6a5e50', '#9a8a70', '#7a7a80', '#b0a088']), hint=2)
+    cxr, cyr = 128, 132
+    for (rx, ry, wcol) in ((300, 34, '#c8a050'), (170, 19, '#d8b060'), (92, 10.5, '#e0c070')):
+        e = ell_d(cxr, cyr, rx, ry)
+        s.put(fl & (np.abs(e - 1) < 0.02 + 0.5 / ry), wcol, hint=2)
+    # the inner disc: a blue-grey stone ring as on archive_1's centre
+    s.put(fl & (ell_d(cxr, cyr, 92, 10.5) < 0.96) & (ell_d(cxr, cyr, 92, 10.5) > 0.7), '#8a96a8', hint=2)
+    s.shade(fl & (Y < FL + 6), ('#6a5a48', 0.4 * (1 - (Y - FL) / 6)))            # contact shadow under the cases
     s.floor = FL
-    stage_light(s, 0.22, '#e8c890', enemies=False)
+    stage_light(s, 0.14, '#fff0d0', enemies=False)
     return s
 
 
@@ -1388,8 +1399,10 @@ def fort(dawn=False):
     FL = 108
     s.sky = [(0, '#05081a'), (40, '#0c1430'), (80, '#1a2448'), (96, '#26305a'), (223, '#26305a')]
     if dawn:
-        s.sky = [(0, '#2a3458'), (34, '#4a5078'), (62, '#8a7488'), (84, '#c8907c'), (96, '#d8a080'), (223, '#d8a080')]
-    BRICK = ['#1c0e0e', '#301a16', '#46261c', '#5c3424', '#74462e']
+        # towers r1 (style S4): the field's dawn is a grey-violet lift on the navy night (light.asm DAWN_*),
+        # so the sky through the arch is a cold first light with only a rose line low down, not a warm dusk
+        s.sky = [(0, '#1e2a50'), (34, '#34406a'), (62, '#545c84'), (82, '#7a7494'), (92, '#a08898'), (223, '#a08898')]
+    BRICK = ['#181420', '#2a222e', '#3e323c', '#54444a', '#6c5856']      # (towers r1: cooler, as the yard's stone)
     MORT = '#1a100c'
     # ---- the arch: a segmental opening onto the night, a stone sill below
     AX, HALF, SPRING, CROWN, SILL = 128, 56, 62, 20, 92
@@ -1423,9 +1436,10 @@ def fort(dawn=False):
     s.put(sill, ramp((Y - SILL) / 5, ['#a09888', '#6a6458', '#3a362e']), hint=1)
     LX, LY = 222, 38
     # night: the wall falls into shadow away from the lamp, cool light from the arch
-    s.shade(wall, 0.75 - 0.25 * smooth(np.clip(np.abs(wrapdx(X, 200)) / 140, 0, 1)))
+    # (towers r1: lighter and bluer, as the field's navy yard: the casemate is open to the same night)
+    s.shade(wall, 1.0 - 0.15 * smooth(np.clip(np.abs(wrapdx(X, 200)) / 140, 0, 1)))
     s.shade(wall & (ell_d(LX, LY, 70, 60) < 1), ('#ffa040', 0.5 * smooth(1 - ell_d(LX, LY, 70, 60)) ** 1.2))
-    s.shade(wall, ('#4a5a8a', 0.14 * smooth(1 - np.abs(wrapdx(X, AX - 20)) / (HALF + 50))))
+    s.shade(wall, ('#6070b0', 0.2 + 0.16 * smooth(1 - np.abs(wrapdx(X, AX - 20)) / (HALF + 50))))
     # ---- the view out: stars, the far curtain wall, the Argus tower and its beam
     if not dawn:
         stars(s, opening & (Y < 80), 204, density=0.012)
@@ -1468,7 +1482,7 @@ def fort(dawn=False):
     # ---- the floor: big flags, the gun's iron traverse rails
     fl = Y >= FL
     s.put(fl & (Y < FL + 3), ramp((Y - FL) / 3, ['#0e0a08', '#2a2420', '#3a342c']), hint=2)
-    flagstones(s, FL + 3, ['#141318', '#1e1c22', '#2a272c', '#363236', '#443e40'], 205, mortar='#0c0a0c', hz=FL - 30, scale=0.9)
+    flagstones(s, FL + 3, ['#1a1c2c', '#262a3e', '#32384e', '#40465e', '#50566e'], 205, mortar='#10101c', hz=FL - 30, scale=0.9)
     p = persp(Y, FL - 30)
     # moonlight through the arch lying on the floor, lamplight on the right
     mw = np.maximum(1, HALF * (0.9 + (Y - FL) / 80))
@@ -1524,9 +1538,10 @@ SCENES['fort'] = fort
 def shoals():
     s = Scene('shoals')
     HZ = 92
-    s.sky = [(0, '#03050f'), (30, '#08102a'), (64, '#122046'), (84, '#1e3058'), (HZ, '#2a3c62'),
+    # (towers r1, style S4: a moonlit night, as light as the field's baked night on the Shoals)
+    s.sky = [(0, '#10142a'), (30, '#1c2440'), (64, '#2c3654'), (84, '#3c4866'), (HZ, '#4a5672'),
              # below the horizon colour 0 is only seen in pools: the night sky, mirrored
-             (HZ + 1, '#24365a'), (112, '#152448'), (140, '#0a1430'), (223, '#060c20')]
+             (HZ + 1, '#424e6c'), (112, '#323c58'), (140, '#242c48'), (223, '#1a2038')]
     sky = Y < HZ
     # a pale band of stars across the sky, and dark gaps where stars went out
     gaps = ((70, 18, 10), (150, 30, 8), (206, 12, 7), (24, 46, 7))
@@ -1543,6 +1558,12 @@ def shoals():
     for (gx, gy, gr) in gaps:
         dense &= ell_d(gx, gy, gr, gr * 0.8) > 1
     s.put(dense & ~st, '#8890c0', hint=0)
+    # the moon, high on the left (the key light): a cold disc and its halo
+    MX, MY = 46, 22
+    mh = ell_d(MX, MY, 22, 20)
+    s.put(sky & (mh < 1), mix(np.repeat(sl[:, None, :], W, 1), hexc('#c8d0e8'), 0.35 * smooth(1 - mh) ** 1.6), dith=0.8, hint=0)
+    s.put(ell_d(MX, MY, 6, 6) < 1, ramp(np.clip(1 - ell_d(MX - 2, MY - 2, 7, 7), 0, 1), ['#b8bcc8', '#e0e0e0', '#f8f4e8']), hint=0)
+    s.put((ell_d(MX + 1.5, MY + 1, 1.6, 1.2) < 1) | (ell_d(MX - 2, MY + 2.5, 1.0, 0.8) < 1), '#a8acb8', hint=0)
     # ---- far off on the horizon: the fort's rock and the Argus's lit lens
     FX = 184
     rk = (Y < HZ + 1) & (Y >= HZ - 14 - 6 * smooth(1 - np.abs(wrapdx(X, FX)) / 26) + 3 * (vnoise((8, 4), 304, 2) - 0.5)) \
@@ -1571,7 +1592,7 @@ def shoals():
     z = 1 / (0.06 + p)
     rip = np.sin((X / (6 + p * 18) + vnoise((64, 8), 306, 3) * 6) * 0.9 + z * 1.6)
     mud = ramp(np.clip(0.18 + p * 0.38 + rip * 0.06 * (0.3 + p) + (vnoise((32, 6), 307, 3) - 0.5) * 0.25, 0, 1),
-               ['#0c0e16', '#161a24', '#22242c', '#302e34', '#403a3c', '#524840'])
+               ['#1c2030', '#282c3a', '#363846', '#464652', '#58565e', '#6c6864'])
     s.put(fl, mud, dith=0.5, hint=1)
     # dried mud plates cracking open toward the front
     d1, d2, _ = voronoi_strip(HZ + 22, STAGE, 22, 313)
@@ -1580,7 +1601,8 @@ def shoals():
     s.shade(crack, 0.62)
     s.shade(fl & np.isfinite(d1) & ~crack & np.roll(crack, 1, 0), ('#6a5e54', 0.25))
     # moonless night: a cool wash on the far flats, the lens' glow on the mud under the rock
-    s.shade(fl & (Y < HZ + 10), ('#2a3a5a', 0.4 * (1 - (Y - HZ) / 10)))
+    s.shade(fl & (Y < HZ + 10), ('#3a4a6a', 0.4 * (1 - (Y - HZ) / 10)))
+    s.shade(fl, ('#8a9ac8', 0.12))                                   # the moon on the mud
     s.shade(fl & (ell_d(FX, HZ + 2, 46, 8) < 1), ('#c8a070', 0.25 * smooth(1 - ell_d(FX, HZ + 2, 46, 8))))
     # pools of standing water, transparent (colour 0 shows the mirrored night)
     for (cx, cy, rx, sd) in ((56, 102, 22, 308), (150, 110, 30, 309), (224, 100, 14, 310), (100, 126, 26, 311),
