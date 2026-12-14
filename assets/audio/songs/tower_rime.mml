@@ -41,13 +41,17 @@ w52,96 {AD} {AA} {AB} {AB} {AF} {AC} {AF} {AF}
 @strings q8 v24 p15 o4 l2. E1 k5
 r r
 L
-[r2.]24
+; a breath of strings under the verse, so the phrase ends do not drop to the
+; wind alone (story/music review r1: nine 200 ms holes in 90 s)
+v22 a g a f a g f g a ^ f a g ^ a ^
+v26 a g ^ a ^ g ^ a
 v12 w36,240 f e f f a g a a
 #ch 4
 @cello q8 v30 p4 o3 l2. E1 k5
 r r
 L
-[r2.]24
+v18 f c d < b- > f c < b- > c d < a b- > f < g > c f ^
+v22 f c < g > f ^ c ^ f
 v14 w44,240 d < a b- b- > f c f f
 #ch 5
 ; the piano in unison under the glockenspiel (the celesta's body)

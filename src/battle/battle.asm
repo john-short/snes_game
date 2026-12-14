@@ -1285,61 +1285,7 @@ BtVictory:
  inx
  cpx #NB*2
  bne @e
- ; "Victory!"
- jsr MsgClear
- LPTR StrVictory, ptr0
- jsr MsgStr
- jsr MsgShow
- lda #50
- jsr BtWaitOrButton
- ; "Got N XP and N gold."
- jsr MsgClear
- LPTR StrGot, ptr0
- jsr MsgStr
- lda bt_xp_sum
- jsr MsgNum
- LPTR StrXpAnd, ptr0
- jsr MsgStr
- lda bt_gold_sum
- jsr MsgNum
- LPTR StrGold, ptr0
- jsr MsgStr
- jsr MsgShow
- lda bt_gold_sum
- jsl AddGold
- lda #90
- jsr BtWaitOrButton
- ; drop
- lda bt_drop_item
- beq +
- ldx #1
- jsl AddItem
- jsr MsgClear
- LPTR StrFound, ptr0
- jsr MsgStr
- lda bt_drop_item
- jsr MsgItemName
- LPTR StrBang, ptr0
- jsr MsgStr
- jsr MsgShow
- lda #90
- jsr BtWaitOrButton
-+
- ; experience for living members
- ldx #0
-@p:
- lda b_flags,x
- and #BF_ALIVE
- beq @nextp
- stx bt_cur
- jsr BtGainXp
- ldx bt_cur
-@nextp:
- inx
- inx
- cpx #NB_PARTY*2
- bne @p
- jsr MsgHide
+ jsr BtVicPanel
  rts
 
 ; bt_targets = the living party (for the victory sparkle).
@@ -1364,43 +1310,645 @@ BtVictoryTargets:
  bne -
  rts
 
-; The level-up gains as their own message after "X reached level N!":
-; "HP+11 LP+2 Str+2 Def+1 Mag+1" (zero gains left out). It used to be printed
-; in fixed text on row 2, inside the VWF line, so the two overlapped (Ch5 r2).
-BtShowGains:
+; ---------------------------------------------------------------------------
+; Victory results panel: a 9-row window over the (empty) enemy side with a
+; 28x7 VWF canvas (tiles 0-195: the message/list canvas plus the command box's,
+; both unused after the fight). Page 1: EXP and gold count up, the drop, and a
+; row per party member (level, EXP to the next level, Level up! / KO). Then a
+; page for each member who levelled: the level, every stat gained, new Arts.
+; ---------------------------------------------------------------------------
+VP_ROWS = 9                    ; window height (tiles); Mode 7: M7ModePanel keeps 80 lines in Mode 1
+BtVicPanel:
+ .ai16
+ jsr MsgHide
+ ; levels before, and empty gain records
+ ldx #0
+-
+ stz bt_vgain,x
+ stz bt_vgain+8*2,x
+ stz bt_vgain+16*2,x
+ inx
+ inx
+ cpx #16
+ bne -
+ ldx #0
+-
+ stz bt_vnart,x
+ stz bt_varts,x
+ stz bt_varts+8,x
+ stz bt_varts+16,x
+ phx
+ lda b_id,x
+ jsl CharOffset
+ lda chars+CHR_LEVEL,x
+ plx
+ sta bt_vlv,x
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
+ ; gold and the drop are granted now
+ lda bt_gold_sum
+ jsl AddGold
+ lda bt_drop_item
+ beq +
+ ldx #1
+ jsl AddItem
++
+ lda m7_on
+ beq +
+ lda #$FFFD               ; BtM7Tick: Mode 1 down to the panel's bottom
+ sta bt_mcur
++
+ jsr VpOpen
+ ; line 0: Victory!, EXP, Gold
+ lda #0
+ jsr VpLine
+ LPTR StrVictory, ptr0
+ jsl VwfPrintStr
+ lda #84
+ sta vwf_x
+ LPTR StrVpExp, ptr0
+ jsl VwfPrintStr
+ lda #150
+ sta vwf_x
+ LPTR StrVpGold, ptr0
+ jsl VwfPrintStr
+ ; line 1: the drop, centred
+ lda bt_drop_item
+ beq +
+ jsr MsgClear
+ LPTR StrFound, ptr0
+ jsr MsgStr
+ lda bt_drop_item
+ jsr MsgItemName
+ LPTR StrBang, ptr0
+ jsr MsgStr
+ lda #1
+ jsr VpLine
+ jsr VpMsgCentred
++
+ jsr VpPartyRows
+ ; count up
+ lda bt_xp_sum
+ ldx bt_xp_sum+2
+ beq +
+ lda #$FFFF
++
+ sta bt_vxt
+ stz bt_vexp
+ stz bt_vgold
+@count:
+ lda bt_vxt
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ inc a
+ clc
+ adc bt_vexp
+ bcs +
+ cmp bt_vxt
+ bcc ++
++
+ lda bt_vxt
+++
+ sta bt_vexp
+ lda bt_gold_sum
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ inc a
+ clc
+ adc bt_vgold
+ bcs +
+ cmp bt_gold_sum
+ bcc ++
++
+ lda bt_gold_sum
+++
+ sta bt_vgold
+ lda pad_pressed          ; A/B: skip to the totals
+ and #PAD_A | PAD_B
+ beq +
+ lda bt_vxt
+ sta bt_vexp
+ lda bt_gold_sum
+ sta bt_vgold
++
+ jsr VpCounts
+ lda bt_frame
+ and #$0003
+ bne +
+ lda #SFX_COIN
+ ldx #0
+ jsl SpcSfx
++
+ jsr BtFrame
+ lda bt_vexp
+ cmp bt_vxt
+ bne @count
+ lda bt_vgold
+ cmp bt_gold_sum
+ bne @count
+ lda #20
+ jsr BtWait
+ ; experience for living members (no text: BtGainXp fills bt_vgain/bt_varts)
+ ldx #0
+@p:
+ lda b_flags,x
+ and #BF_ALIVE
+ beq @nextp
+ stx bt_cur
+ jsr BtGainXp
+ ldx bt_cur
+@nextp:
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne @p
+ ; the rows again with the new levels
+ jsr VpPartyRows
+ jsr VpAnyLevel
+ bcc +
+ lda #SFX_LEVELUP
+ ldx #0
+ jsl SpcSfx
++
+ lda #150
+ jsr BtWaitOrButton
+ ; a page for each member who levelled
+ ldx #0
+@lv:
+ jsr VpLevelled
+ bcc @nextlv
+ phx
+ jsr VpLevelPage
+ plx
+@nextlv:
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne @lv
+ ; close
+ stz t0
+ stz t1
+ lda #32
+ sta t2
+ lda #VP_ROWS
+ sta t3
+ jsl Bg3ClearRect
+ lda m7_on
+ beq +
+ stz bt_mcur
++
+ rts
+
+; carry set when slot X (party) gained a level
+VpLevelled:
+ .ai16
+ lda b_flags,x
+ and #BF_PRESENT
+ beq @no
+ phx
+ lda b_id,x
+ jsl CharOffset
+ lda chars+CHR_LEVEL,x
+ plx
+ cmp bt_vlv,x
+ beq @no
+ sec
+ rts
+@no:
+ clc
+ rts
+
+VpAnyLevel:
+ .ai16
+ ldx #0
+-
+ jsr VpLevelled
+ bcs +
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne -
+ clc
++
+ rts
+
+VpOpen:
+ .ai16
+ stz t0
+ stz t1
+ lda #32
+ sta t2
+ lda #VP_ROWS
+ sta t3
+ jsl DrawWindow
+ lda #2
+ sta t0
+ lda #1
+ sta t1
+ lda #28
+ sta t2
+ lda #VP_ROWS-2
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ rts
+
+; pen to the start of panel line A (0-5)
+VpLine:
+ .ai16
+ sta bt_vline
+ asl a
+ asl a
+ asl a
+ clc
+ adc bt_vline
+ adc #2
+ sta vwf_y
+ lda #4
+ sta vwf_x
+ sta vwf_x0
+ rts
+
+; bt_msg centred on the current line
+VpMsgCentred:
+ .ai16
+ LPTR bt_msg, ptr0
+ lda #$7E
+ sta ptr0+2
+ jsl VwfStrWidth
+ eor #$FFFF
+ sec
+ adc #224
+ lsr a
+ sta vwf_x
+ jsl VwfPrintStr
+ rts
+
+; Clear canvas pixels: columns t0..t1-1 (tiles), lines t2..t3-1 (pixels), and
+; mark those tiles dirty. Background colour 3 = both planes set.
+VpClearBox:
  .ai16
  phx
  phy
- jsr MsgClear
- ldy #0
+ lda t2
+ sta t4
+@y:
+ lda t0
+ sta t5
+@x:
+ ; tile = vwf_base + (y/8)*vwf_w + col; byte = tile*16 + (y%8)*2
+ lda t4
+ lsr a
+ lsr a
+ lsr a
+ tay
+ lda #0
 -
- lda bt_gain,y
+ cpy #0
  beq +
- phy
+ clc
+ adc vwf_w
+ dey
+ bra -
++
+ clc
+ adc t5
+ adc vwf_base
+ sta t6                   ; tile
+ asl a
+ asl a
+ asl a
+ asl a
+ sta t7
+ lda t4
+ and #$0007
+ asl a
+ clc
+ adc t7
+ tax
+ lda #$FFFF
+ sta.l vwf_buf,x
+ ; dirty range
+ lda vwf_hi
+ cmp vwf_lo
+ bcs +
+ lda t6
+ sta vwf_lo
+ sta vwf_hi
+ bra ++
++
+ lda t6
+ cmp vwf_lo
+ bcs +
+ sta vwf_lo
++
+ lda t6
+ cmp vwf_hi
+ bcc ++
+ sta vwf_hi
+++
+ inc t5
+ lda t5
+ cmp t1
+ bcc @x
+ inc t4
+ lda t4
+ cmp t3
+ bcc @y
+ ply
+ plx
+ rts
+
+; line 0's EXP and gold numbers
+VpCounts:
+ .ai16
+ lda #13                  ; x 104-143
+ sta t0
+ lda #18
+ sta t1
+ lda #2
+ sta t2
+ lda #11
+ sta t3
+ jsr VpClearBox
+ lda #22                  ; x 176-223
+ sta t0
+ lda #28
+ sta t1
+ jsr VpClearBox
+ lda #2
+ sta vwf_y
+ lda bt_vexp
+ ldx #140
+ jsl VwfPrintNum
+ lda bt_vgold
+ ldx #220
+ jsl VwfPrintNum
+ rts
+
+; lines 2-5: name, Lv, EXP to the next level, Level up! / KO
+VpPartyRows:
+ .ai16
+ lda #0                   ; clear canvas rows from line 2 (pixel 20) down
+ sta t0
+ lda #28
+ sta t1
+ lda #20
+ sta t2
+ lda #(VP_ROWS-2)*8
+ sta t3
+ jsr VpClearBox
+ ldx #0
+@r:
+ lda b_flags,x
+ and #BF_PRESENT
+ bne +
+ jmp @next
++
+ txa
+ lsr a
+ clc
+ adc #2
+ jsr VpLine
+ phx
+ lda b_id,x
+ jsr BtCharNamePtr
+ jsl VwfPrintStr
+ lda #56
+ sta vwf_x
+ LPTR StrVpLv, ptr0
+ jsl VwfPrintStr
+ lda 1,s
+ tax
+ lda b_id,x
+ jsl CharOffset
+ txy
+ lda chars+CHR_LEVEL,y
+ ldx #88
+ jsl VwfPrintNum
+ ; EXP to the next level: XpTable[level+1] - xp (fits in 16 bits)
+ lda chars+CHR_LEVEL,y
+ cmp #MAX_LEVEL
+ bcs @max
+ inc a
+ asl a
+ asl a
+ tax
+ lda.l XpTable,x
+ sec
+ sbc chars+CHR_XP,y
+ pha
+ lda #98
+ sta vwf_x
+ LPTR StrVpNext, ptr0
+ jsl VwfPrintStr
+ pla
+ ldx #160
+ jsl VwfPrintNum
+@max:
+ plx
+ lda #170
+ sta vwf_x
+ lda b_flags,x
+ and #BF_ALIVE
+ bne +
+ LPTR StrVpKo, ptr0
+ jsl VwfPrintStr
+ bra @next
++
+ jsr VpLevelled
+ bcc @next
+ LPTR StrVpUp, ptr0
+ jsl VwfPrintStr
+@next:
+ inx
+ inx
+ cpx #NB_PARTY*2
+ beq +
+ jmp @r
++
+ rts
+
+; X = party slot that levelled: its page (level, stat gains, new Arts)
+VpLevelPage:
+ .ai16
+ stx bt_cur
+ lda #0
+ sta t0
+ lda #28
+ sta t1
+ stz t2
+ lda #(VP_ROWS-2)*8
+ sta t3
+ jsr VpClearBox
+ ; line 0: "Osk reached level 23!"
+ jsr MsgClear
+ lda bt_cur
+ jsr MsgName
+ LPTR StrReached, ptr0
+ jsr MsgStr
+ ldx bt_cur
+ lda b_id,x
+ jsl CharOffset
+ lda chars+CHR_LEVEL,x
+ jsr MsgNum
+ LPTR StrBang, ptr0
+ jsr MsgStr
+ lda #0
+ jsr VpLine
+ jsr VpMsgCentred
+ ; line 2: the gains, two columns of label +n
+ lda #2
+ jsr VpLine
+ lda bt_cur
+ sta t0
+ asl a
+ asl a
+ clc
+ adc t0
+ sta bt_vxt              ; slot*10: this slot's gains
+ ldy #0
+@g:
  tya
+ asl a
+ tax
+ lda.l VpGainX,x
+ and #$00FF
+ sta vwf_x
+ tya
+ cmp #2
+ bcc +
+ lda #3                    ; Str, Def, Mag on line 3
+ jsr VpLineKeepX
++
+ phy
+ tya                       ; a zero gain is left out
+ asl a
+ clc
+ adc bt_vxt
+ tax
+ lda bt_vgain,x
+ bne +
+ jmp @gnext
++
+ tya
+ asl a
  asl a
  tax
  lda.l GainLabels,x
  sta ptr0
  lda #^GainLabels
  sta ptr0+2
- jsr MsgStr
+ jsl VwfPrintStr
  LPTR StrPlus, ptr0
- jsr MsgStr
+ jsl VwfPrintStr
+ lda 1,s
+ asl a
+ clc
+ adc bt_vxt
+ tax
+ lda bt_vgain,x
+ ldx #0
+ jsr VpNumHere
+@gnext:
  ply
- lda bt_gain,y
- jsr MsgNum
- LPTR StrSpace2, ptr0
+ iny
+ cpy #5
+ bne @g
+ ; lines 4-5: new Arts
+ ldx bt_cur
+ lda bt_vnart,x
+ beq @wait
+ lda bt_cur
+ sta t0
+ asl a
+ clc
+ adc t0
+ sta bt_vxt              ; slot*6
+ ldy #0
+@a:
+ tya
+ cmp #2
+ bcs @wait
+ clc
+ adc #4
+ pha
+ jsr MsgClear
+ LPTR StrVpLearned, ptr0
  jsr MsgStr
-+
+ tya
+ asl a
+ clc
+ adc bt_vxt
+ tax
+ lda bt_varts,x
+ jsr MsgArtName
+ LPTR StrBang, ptr0
+ jsr MsgStr
+ pla
+ jsr VpLine
+ jsr VpMsgCentred
  iny
- iny
- cpy #10
- bne -
- jsr MsgShow
- ply
- plx
+ ldx bt_cur
+ tya
+ cmp bt_vnart,x
+ bcc @a
+ lda #SFX_LEARN
+ ldx #0
+ jsl SpcSfx
+@wait:
+ lda #SFX_LEVELUP
+ ldx #0
+ jsl SpcSfx
+ lda #180
+ jsr BtWaitOrButton
  rts
+
+; pen y to line A, keeping vwf_x
+VpLineKeepX:
+ .ai16
+ pha
+ lda vwf_x
+ sta t7
+ pla
+ jsr VpLine
+ lda t7
+ sta vwf_x
+ rts
+
+; print A at the pen (left-aligned)
+VpNumHere:
+ .ai16
+ phy
+ sta t6
+ jsr MsgClear
+ lda t6
+ jsr MsgNum
+ LPTR bt_msg, ptr0
+ lda #$7E
+ sta ptr0+2
+ jsl VwfPrintStr
+ ply
+ rts
+
+; x of each gain on its line: HP, LP (line 2), Str, Def, Mag (line 3)
+VpGainX:
+ .dw 40, 124, 24, 96, 168
+StrVpExp:     .db "EXP", 0
+StrVpGold:    .db "Gold", 0
+StrVpLv:      .db "Lv", 0
+StrVpNext:    .db "Next", 0
+StrVpKo:      .db "KO", 0
+StrVpUp:      .db "Level up!", 0
+StrVpLearned: .db "New Art: ", 0
 StrPlus:   .db "+", 0
 StrSpace2: .db " ", 0
 GainLabels:
@@ -1481,25 +2029,28 @@ BtGainXp:
  sec
  sbc bt_gain+8
  sta bt_gain+8
- ; message
- jsr MsgClear
+ ; add this level's gains to the slot's panel totals (bt_vgain + slot*10)
+ phy
  lda bt_cur
- jsr MsgName
- LPTR StrReached, ptr0
- jsr MsgStr
- lda chars+CHR_LEVEL,y
- jsr MsgNum
- LPTR StrBang, ptr0
- jsr MsgStr
- jsr MsgShow
- lda #SFX_LEVELUP
- ldx #0
- jsl SpcSfx
- lda #60
- jsr BtWaitOrButton
- jsr BtShowGains
- lda #90
- jsr BtWaitOrButton
+ sta t0
+ asl a
+ asl a
+ clc
+ adc t0
+ tax
+ ldy #0
+-
+ lda bt_gain,y
+ clc
+ adc bt_vgain,x
+ sta bt_vgain,x
+ inx
+ inx
+ iny
+ iny
+ cpy #10
+ bne -
+ ply
  phy
  jsr BtLearnArts
  ply
@@ -1603,25 +2154,23 @@ BtLearnArts:
  tax
  pla
  jsl LearnArt            ; A = art, X = member (clobbers t6/t7)
+ ; note it for the victory panel (bt_varts + slot*6, up to 3)
+ ldx bt_cur
+ lda bt_vnart,x
+ cmp #3
+ bcs +
+ asl a
+ sta t0
+ txa
+ asl a
+ clc
+ adc bt_cur              ; slot*2*3 = slot*6
+ adc t0
+ tay
  lda t5
- pha
- jsr MsgClear
- lda bt_cur
- jsr MsgName
- LPTR StrLearned, ptr0
- jsr MsgStr
- lda 1,s
- jsr MsgArtName
- LPTR StrBang, ptr0
- jsr MsgStr
- jsr MsgShow
- lda #SFX_LEARN
- ldx #0
- jsl SpcSfx
- lda #90
- jsr BtWaitOrButton
- pla
- sta t5
+ sta bt_varts,y
+ inc bt_vnart,x
++
  ldx bt_cur
  lda b_id,x
  jsl CharOffset

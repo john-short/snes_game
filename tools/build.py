@@ -46,6 +46,7 @@ def main():
     run(PY, 'tools/maps/ch6.py')
     run(PY, 'tools/maps/ch6_mire.py')
     run(PY, 'tools/maps/ch6_lantern.py')
+    run(PY, 'tools/maps/ch7.py')
     run(PY, 'tools/mapc.py', '--evt')
     # new-game start position (override for testing: LS_START=map,x,y,dir)
     smap, sx, sy, sd = (os.environ.get('LS_START') or 'prologue,7,7,0').split(',')

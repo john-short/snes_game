@@ -75,6 +75,19 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Painted rooms with alternate states (`alts`) keep their copytile sources in hidden rows: rows above
   `top floor row - 7` (the camera shows 6.5 rows above the top floor row). A room needs `(top - 7) * w` cells at
   least as many as its alternate cells; mark cells a puzzle opens with `m.reach_open` so reach.py counts them.
+  When a room has too few, pad it with void rows on top (tools/maps/ch7.py `room_map(pad=)`; the sluice halls
+  pad 4) and add the pad to every y in that map.
+- **Tileset tiles are LZSS-compressed** (tools/lzss.py). Never `.incbin` a `ts_*.chr` or DMA `TsChr_*` straight to
+  VRAM: it is a chunk stream, decoded by `LzTilesUpload`. build_tilesets caches each `.lz` by the tiles' hash
+  (`ts_<name>.lzkey`): the compressor is slow in Python (minutes for every tileset on a clean build).
+- **Plain floor cells of a water floor kind were walkable.** ts_fort.build_fort added each room's floor metatile
+  with no attribute, so the Mire's open bog (150-222 plain `f` cells a floor) could be walked on; only painted
+  cells got SOLID from the walk mask. Floor kinds in `ts_fort.WATER_FLOORS` (`bog`) are now SOLID. A bot that
+  opens alternate cells must open only the ones whose metatile is not SOLID (play_ch7 `opened`, play_ch6_mire `rise`).
+- **The field tilemap wraps every 16 cells down and 32 across.** `DrawMetatileNow` now draws only cells whose
+  row is in VRAM (`cam_row`..+15) and column within 32 of `cam_col`; others are only set in the map and drawn by
+  StreamMap when they scroll in. Before this, a copytile to an off-screen cell (init scripts re-applying puzzle
+  state, tw_* copies) landed on the visible cell 16 rows away: the phantom portcullis and mirrors on the Lantern floors.
 - Battle messages: the top banner is one centred VWF line (`MsgShow`). Never print fixed text into the same rows
   (the old level-up gains went to row 2 with PrintStr and overlapped the VWF line in every battle, Ch5 r2): make it
   a second message (`MsgClear`/`MsgStr`/`MsgNum`/`MsgShow`), at most ~30 characters.
@@ -393,6 +406,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   that partial; use it, not harmonic_pitch, wherever an instrument's pitch is judged.
 - A formation with `song=` plays it itself: a `music boss` line before `battle` starts `boss` and then cuts to the
   formation's song a frame or so later.
+- SFX are judged by peak level, but a sound that is all 20-60 Hz peaks high and is silent on a TV: check
+  `song_report --sfx`'s A-weighted column. The kick, tom and snare (div=2) are an octave lower per octave under o5.
+- A battle in a script returns to the map's song before the next script line runs, so `music X` after `battle`
+  used to let the map song play for half a second. OpBattle peeks past setflag/clrflag for that `music`
+  (OP_MUSIC is hard-coded in script.asm; tests/test_script_ops.py keeps it in step with scriptc.OPS).
+
 - Field sprite hand touches (`CUSTOM_FRAMES`) patch fixed pixel rows, so anything that moves rows (the walk bob)
   must run after them: `sprites.sheet_frames` does. A hooded face's eyes sit next to the hood outline at x 5/10 and
   vanish into it: `make_body_frame` moves them to x 6/9 for `hair='hood'`.
@@ -414,6 +433,21 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Combo metatiles for props on a big ground block.** A prop drawn over a 16 px ground tile breaks a 64 px
   block's cracks; ts_village adds `bay<xy>+<prop>` (the prop's upper layer over the exact block cell), no tiles.
 
+- **Combos on a rug punch holes in it.** mapkit.floor_field turns props on boards into `fw..+<prop>` combos;
+  a combo is a plain cell to mapc, so a table on a rug became a board patch and the rug auto-tiled round it
+  (a U). Props with a terrain neighbour stay overlays: mapc's overlay ground vote puts the rug under them.
+- **Bayer is out (STYLE_GUIDE).** Use artkit.cheq(x, y) in `cheq < g` tests: none / 50% checker / solid,
+  so a ramp becomes a one-step checker band. A constant threshold (`bayer < 0.55`) is a dither fill.
+- **Art changes shift the bot's RNG.** Map/tile changes change load timing and so later fights. play_ch6_mire
+  near-wiped on mire4 at L31 after an art-only change; heal_at now limps to the shrine with encounters held
+  off (logged) when two or more are down. Watch for that log line: it means Mire floor 1 is tight.
+- **Backdrop floors: no diagonal lines.** The floor below the horizon is converted for the perspective
+  scroll, so a long diagonal (spokes of a floor rose, a slanted inlay) comes out as a zigzag. Use rings
+  (ellipses) and horizontal bands; the Archive backdrop lost its spokes for this.
+- **Field vs battle colour check.** Compare in-game shots, not map renders: the night maps are tinted by colour
+  math and the Mire by its fog (milestones/towers-r1/scripts: cap.py fields by warp poke, capbt.py one forced
+  fight per backdrop from a hask boot, pairs.py the numbers). Target |dL| and |dS| <= 0.12.
+
 ## Battle effects (battle FX r1, Dec 14)
 - **The CPU multiplier's operands are 8-bit.** `$4202`/`$4203` take 0-255; 256 is written as 0 and the product is 0.
   FxGrow returned 256 at full size and every letterbox/column vanished after 8 frames. Cap scale factors at 255.
@@ -425,6 +459,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Old save states and HDMA:** a state saved before the window gradient moved to one channel still has ch5-7 on,
   pointing at the old tables: the field turns garish. Fresh boots are fine; capture tools must clear `hdmaen_shadow`
   bits 5-7 before the first frame.
+- **FxWave's amplitude must not live in `s_n` (fx_s+12)**: the line loop counts in fx_s+12, so the wave grew with the
+  line number (a diagonal smear once bt_motion read FX_WAVEH). It is fx_s+16 now.
+- **The sink is per line only** (FX_WAVEV via bt_motion's EmBuild); FxQuake must not also subtract it from
+  bg1_vofs or the boss sinks twice as far.
 - **Clear `coldata2/3_shadow` before an entry wipe**: a map's own tint channels otherwise colour the white burn.
 
 ## Menus and text canvases (UI review r1 fixes, Dec 14)
@@ -437,3 +475,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
 - `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
 
+- Song loudness is set per song with `#gain` (dB) against the bands in tools/audio/loudness.py, measured over 90 s
+  (`song_report.py --loud`). A 60 s render reads 1-1.5 LU quieter for songs that build (corvane, shoals), so always
+  measure at 90 s. A `#gain` that pushes any v or w over 127 is a compile error, not a clamp: lower the loudest v.
+  Fights sit about 12 dB peak-over-LUFS, which is why the boss band stops at -14 LUFS (peaks reach -1.3 dBFS).
+- Legato strings at o5-o6 click at note changes even quietly (corvane's soft double at v40, q8 or not); put a high
+  doubling line on the choir or the fiddle instead.

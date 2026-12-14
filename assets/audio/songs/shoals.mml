@@ -8,6 +8,7 @@
 ; the guitar pulses, pizzicato and a fiddle rise, the heartbeat quickens).
 ; ~87 s.
 #tempo 66
+#gain -0.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 4 56 36 32 2
 #dyn 192 0:0.8 8:0.9,192 16:1.0,192 20:1.1,192 23:0.85,192
 #sfxvoices 8 7
@@ -27,7 +28,7 @@ l8 v84 k-13{GP} k-13{GP} k-11{GP} k-11{GP} k-13{GM} k-13{GM} k-14{GP} k-14{GP} v
 @pad q8 v36 p4 o3 l1 E1 k-1
 b b
 L
-b b g g o4 e e o3 f+ f+ b b g g o4 e c o3 f+ f+
+b b g g o4 e e o3 f+ f+ b b g g o4 e ^ o3 f+ f+
 g g a a f+ f+ f+ f+
 #ch 3
 @cello q8 v50 p11 o2 l1 E1 k-1

@@ -43,12 +43,14 @@ H = TT.H
 
 DRESS = {
     'lantern': [
-        # 1 ground: pale veined marble flags, joints, brass inlay pick-outs, glass glint
-        H('#14121a', '#4a4650', '#6c6870', '#86828a', '#a09ca0', '#968e86', '#aaa298', '#9a96a0',
-          '#b4b0b4', '#cecac6', '#3a5a6a', '#8ac0cc', '#5a5662', '#6a7a56', '#ece8e0'),
-        # 2 wall: white marble ashlar (granite slots), brass courses (brick slots), verdigris
-        H('#100e14', '#3c3a44', '#5e5c66', '#82808a', '#a8a6ae', '#cac8cc', '#e6e4e2', '#4a3418',
-          '#6e5226', '#94722e', '#b8943e', '#d8b85a', '#8a8690', '#3e6a5e', '#5e8a76'),
+        # 1 ground (towers r1, style S3/S4): the Lantern by night, as its battle: polished indigo-black
+        #   marble with glass-teal veins, joints, brass inlay pick-outs, glass glint
+        H('#0c0a18', '#16142a', '#1e1c38', '#28264a', '#32325c', '#3c3c6a', '#484878', '#2a2840',
+          '#3a3856', '#4c4a6a', '#3a6a8a', '#8ac8dc', '#201e34', '#4a5a6a', '#e8e8f0'),
+        # 2 wall: white marble (granite slots: coping, plinth, columns), brass mullions and courses
+        #   (brick slots), night glass (13-15: deep pane, lit pane, reflection/star)
+        H('#0c0a14', '#3c3a4c', '#5e5c70', '#82808e', '#a8a6b2', '#cac8d0', '#e6e4ea', '#4a3418',
+          '#6e5226', '#94722e', '#b8943e', '#d8b85a', '#141a3c', '#26306a', '#b4c4f0'),
         TF.PALS[2],
         # 4 wood: dark walnut, Academy reading-desk leather, parchment
         H('#0c0806', '#22160e', '#382418', '#4e3422', '#664630', '#7e5a40', '#986e52', '#7a7060',
@@ -82,13 +84,60 @@ def marble_tex(seed):
     for i in range(7 if seed % 3 == 0 else 0):   # a short soft vein, on a third of cells
         x = (x0 + i) % 16
         y = (k + i // 2) % 16
-        n.set(x, y, MARB[2] if i % 3 else MARB[1])
+        n.set(x, y, TEAL[0] if i % 3 else MARB[4])          # (night marble: veins lighter than the stone)
     if seed % 4 == 0:
         n.set(r.randrange(14), r.randrange(14), MARB[4])
     return n
 
 
 TF.FLOORS.setdefault('marble', marble_tex)
+
+
+# ---------------------------------------------------------------------------
+# the glass wall (towers r1): the Lantern is a glasshouse round its lens. Tall panes of night glass in
+# brass mullions over a white marble plinth; stars and a pale reflection in the panes, as in the battle
+# dome. Wall kind 'glass' (ts_tower.WALLS: build_lantern installs ts_tower's wall dispatcher).
+NGLASS = [P(2, 13), P(2, 14), P(2, 15)]          # deep pane, lit pane, star / reflection
+
+
+def glass_strip(w, seed, fh):
+    P_ = 48
+    r = random.Random(seed + 11)
+    c = TF._Wrap(P_, fh)
+    plinth = fh - 7
+    for x in range(P_):
+        c.set(x, 0, TF.GRAN[5]); c.set(x, 1, TF.GRAN[4]); c.set(x, 2, TF.GRAN[2]); c.set(x, 3, TF.W_OUT)
+        for y in range(4, plinth):
+            px = x % 12
+            if px == 0:
+                col = TF.BRICK[1]                          # mullion, shaded side
+            elif px == 1:
+                col = TF.BRICK[4]                          # mullion, lit (light from the upper left)
+            elif y in (4, 13):
+                col = TF.BRICK[3] if y == 4 else TF.BRICK[2]   # head rail, transom
+            else:
+                # night glass: lighter low down (the sky near the horizon), a pale diagonal reflection
+                t = (y - 4) / (plinth - 4) + TF.K.bayer(x, y) * 0.35
+                col = NGLASS[1] if t > 0.75 else NGLASS[0]
+                if 2 <= ((x + y * 0.6 - 3) % 24) < 3.2 and y > 5:
+                    col = NGLASS[2] if y % 3 else NGLASS[1]
+            c.set(x, y, col)
+        c.set(x, plinth, TF.GRAN[5])
+        for y in range(plinth + 1, fh - 1):
+            c.set(x, y, TF.GRAN[3] if (x + 4 * (y > plinth + 3)) % 16 else TF.GRAN[1])
+        c.set(x, fh - 1, TF.W_OUT)
+    for _ in range(5):                                     # stars in the panes
+        x, y = r.randrange(P_), r.randrange(6, plinth - 2)
+        if x % 12 > 1 and y != 13 and c.get(x, y) == NGLASS[0]:
+            c.set(x, y, NGLASS[2])
+    out = Canvas(w, fh)
+    for y in range(fh):
+        for x in range(w):
+            out.px[y][x] = c.px[y][x % P_]
+    return out
+
+
+TT.WALLS['glass'] = glass_strip
 
 
 # ---------------------------------------------------------------------------
@@ -275,7 +324,7 @@ def glass_decal(seed, w=24, h=12):
 def room(w, h, seed, door, south, puzzle, top=12, **kw):
     """A lantern floor: a rounded marble hall from row `top`, a gated stair north
     (cells door, door+1), the way in at the bottom (south, south+1)."""
-    d = dict(w=w, h=h, seed=seed, kind='marble', wall='granite', fh=32,
+    d = dict(w=w, h=h, seed=seed, kind='marble', wall='glass', fh=32,
              floor=[('rrect', C(1.5), C(top), C(w - 1.5), C(h - 0.4), 64),
                     ('rect', C(door), C(top - 1), C(door + 2), C(top + 0.6)),
                     ('rect', C(south), C(h - 2), C(south + 2), C(h))],
@@ -296,9 +345,10 @@ def rooms():
         inlays=[('rug', C(15), C(21), C(1.2), C(5), 'rect', 'stripe')],
         glass=[(C(10), C(22)), (C(22), C(13.4))],
         wfeat=[(C(5), 'banner'), (C(9), 'window_moon'), (C(19), 'window_moon'), (C(24), 'banner')])
-    # Floor 2, the Prism Hall: a prism splits the beam to two receivers
+    # Floor 2, the Prism Hall: a prism splits the beam to two receivers. Four mirrors, laid out by a
+    # search (veil-mire r2) so that no single turn from the start lights more: trying each mirror in turn fails
     R['lantern_2'] = room(30, 30, 203, 14, 14, dict(
-        src=(26, 26, 'l'), mirrors={'m1': (8, 26, 0), 'm2': (22, 18, 0), 'm3': (4, 18, 0)}, prisms=[(8, 18)],
+        src=(26, 26, 'l'), mirrors={'m1': (4, 18, 0), 'm2': (18, 18, 1), 'm3': (8, 26, 0), 'm4': (18, 13, 0)}, prisms=[(8, 18)],
         receivers={'r1': (22, 13), 'r2': (4, 13)}, block=[(4, 19)]),
         columns=[(4, 19), (12, 22), (18, 22), (26, 21)],
         cables=[[(C(2.6), C(29)), (C(2.6), C(22)), (C(1.8), C(13))], [(C(27.4), C(29)), (C(27.6), C(16))]],
@@ -327,7 +377,7 @@ def rooms():
     # The lantern room: the great lens in its cage, the Engine's cables coming up through the floor
     R['lantern_top'] = dict(
         # h 30 with the room in rows 8-29: rows 0-7 are never on screen and hold the lit lens's cells
-        w=20, h=30, seed=209, kind='marble', wall='granite',
+        w=20, h=30, seed=209, kind='marble', wall='glass',
         floor=[('ell', C(10), C(22.5), C(8.5), C(6)), ('rect', C(9), C(27), C(11), C(30))],
         features=[(C(3.5), 'window_moon'), (C(7.5), 'window_moon'), (C(12), 'window_moon'), (C(15.5), 'window_moon')],
         decals=[(C(10) - 22, C(19.6) - 18, TT.dais_decal())],
@@ -339,6 +389,8 @@ def rooms():
     for k, v in R.items():
         if 'wfeat' in v:
             v['features'] = list(v['features']) + list(v.pop('wfeat'))
+    for k, v in R.items():           # (towers r1) the glass wall is the window: no barred windows in it
+        v['features'] = [f for f in v['features'] if f[1] != 'window_moon']
     return R
 
 
@@ -464,6 +516,8 @@ def build_lantern(name, outdir=None):
     saved = (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells)
     TF.PALS = DRESS['lantern']
     TF.DARK, TF.LIGHT = TF._shift_maps()
+    saved_ws = TF.wall_strip
+    TF.wall_strip = TT._wall_strip_z(saved_ws)
     specs = rooms()
     TF.rooms = lambda: specs
     TF.ROOM_SETS = ROOM_SETS
@@ -491,9 +545,11 @@ def build_lantern(name, outdir=None):
         return ts
     finally:
         TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells = saved
+        TF.wall_strip = saved_ws
 
 
 if __name__ == '__main__':
+    TF.wall_strip = TT._wall_strip_z(TF.wall_strip)
     # preview: python3 tools/art/ts_tower_lantern.py [room] -> /tmp/lantern_<room>.png
     from PIL import Image
     TF.PALS = DRESS['lantern']

@@ -11,12 +11,12 @@ legend:
   ! night
   = swall_lo
   + stone_sh
-  * oilcans
+  * fws30+oilcans
   % rail_v
   & lensx_0_0
   @ lensx_1_0
   $ lensx_2_0
-  ? bucket
+  ? fws30+bucket
   / stone
   \ lensx_0_1
   | lensx_1_1

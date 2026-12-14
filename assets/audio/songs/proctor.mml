@@ -6,6 +6,7 @@
 ; A (8) Gm Cm D Gm | Eb Cm D D, B (8) Bb F Gm D | Eb F D D (the brass climbs,
 ; the organ inverts). 16-bar loop, ~28 s (audio review r3: bosses shared one song).
 #tempo 138
+#gain 0.5            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 2 34 26 22 2
 #slot battle
 #sfxvoices 7 8

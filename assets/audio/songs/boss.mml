@@ -64,4 +64,4 @@ L
 w42,192 r1 r1 r1 r1 r1 r1 r1 r1
 w44,192 r1 r1 r1 r1 r1 r1 r1 r1
 w34,192 c1 r1 < a+1 r1 g+1 r1 g1 r1 >
-w50,192 c < g > c < g g d+ g d+ g+ d+ g+ d+ a+ f b g >
+w50,192 c < g+ > c < g+ g d+ g d+ g+ d+ g+ d+ a+ f b g >

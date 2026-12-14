@@ -6,6 +6,7 @@
 ; escapement. A (8 bars) Dm Dm Bb C Dm Dm Gm A, B (8 bars) F C Bb A Dm Gm A A.
 ; 16-bar loop, ~31 s (audio review r3: every boss shared one song).
 #tempo 144
+#gain 0.7            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 2 36 26 22 1
 #slot battle
 #sfxvoices 7 8
@@ -52,7 +53,7 @@ L
 @strings q8 v40 p3 o4 l2.. E1
 r
 L
-f f f g f f g e
+f a f g f f g e
 a g f e f g e e
 #ch 7
 @bell v40 p19 o6 l2.. E1

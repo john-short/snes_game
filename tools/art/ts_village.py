@@ -23,7 +23,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Canvas, hexcol, value_noise  # noqa: E402
-from tileset import Tileset, terrain_quadrants, template_quadrants, SOLID, WATER, DOOR, ENCOUNT  # noqa: E402
+from tileset import Tileset, terrain_quadrants, template_quadrants, SOLID, WATER, DOOR, ENCOUNT, storm_night_colour  # noqa: E402
 import artkit as K  # noqa: E402
 import stamps as S  # noqa: E402
 
@@ -144,7 +144,7 @@ def shade_tex(base):
     m = {G_LT: G_MD, G_MD: G_DK, G_DK: G_SH, G_HI: G_LT}
     for y in range(16):
         for x in range(16):
-            if y < 9 or K.bayer(x, y) > (y - 9) / 7:
+            if y < 9 or K.cheq(x, y) > (y - 9) / 7:
                 c.px[y][x] = m.get(c.px[y][x], c.px[y][x])
     return c
 
@@ -259,9 +259,9 @@ def shingle_roof(c, x0, y0, w, h, ramp, out, seed=0, ridge=True, rows=4):
     for yy in range(y0, y0 + h):
         for xx in range(x0, x0 + w):
             t = (xx - x0) / max(1, w - 1)
-            if c.get(xx, yy) == md and t < 0.18 and K.bayer(xx, yy) > t / 0.18:
+            if c.get(xx, yy) == md and t < 0.18 and K.cheq(xx, yy) > t / 0.18:
                 c.set(xx, yy, lt)
-            elif c.get(xx, yy) == md and t > 0.8 and K.bayer(xx, yy) < (t - 0.8) / 0.2:
+            elif c.get(xx, yy) == md and t > 0.8 and K.cheq(xx, yy) < (t - 0.8) / 0.2:
                 c.set(xx, yy, dk)
     if ridge:
         c.rect(x0, y0, w, 3, lt)
@@ -297,7 +297,7 @@ def thatch_roof(c, x0, y0, w, h, ramp, out, seed=0):
     for yy in range(y0, y0 + h):
         for xx in range(x0, x0 + w):
             t = (xx - x0) / max(1, w - 1)
-            if c.get(xx, yy) == md and t > 0.75 and K.bayer(xx, yy) < (t - 0.75) / 0.25:
+            if c.get(xx, yy) == md and t > 0.75 and K.cheq(xx, yy) < (t - 0.75) / 0.25:
                 c.set(xx, yy, dk)
     # ridge bundle and fat eave
     c.hline(x0 + 3, y0 + 2, w - 6, lt)
@@ -522,8 +522,10 @@ def build_village(outdir=None, name='village'):
     head = name == 'headland'
     ts = Tileset(name)
     if head:
-        ts.night = True
-    for i, pal in enumerate((GROUND, NATURE, COTTAGE, TIMBER, SEA if head else BAY, TOWER, HARBOUR), 1):
+        ts.night = storm_night_colour
+    # the headland's shore is wet shingle, not pale beach sand (a bright rim read as pale blocks at night)
+    ground = GROUND[:10] + [hexcol(c) for c in ('#4a443c', '#5c5448', '#706656')] + GROUND[13:] if head else GROUND
+    for i, pal in enumerate((ground, NATURE, COTTAGE, TIMBER, SEA if head else BAY, TOWER, HARBOUR), 1):
         ts.palette(i, pal)
     ts.cycle(5, 4, 3, 12)       # wave glints travel (in Brindle's puddles too, dimly)
     if head:
@@ -829,7 +831,7 @@ def build_village(outdir=None, name='village'):
     tide = wet_tex(12, ripples=False)
     for y in range(6):
         for x in range(16):
-            if K.bayer(x, y) > y / 6:
+            if K.cheq(x, y) > y / 6:
                 tide.px[y][x] = WET[2]
     for x in range(16):
         tide.set(x, 0, WET[2])
@@ -1041,7 +1043,7 @@ def build_village(outdir=None, name='village'):
                 cv.px[0][x] = PAINT_W; cv.px[1][x] = HIRON[1]; cv.px[2][x] = H_OUT if (x + off) % 2 else HIRON[0]
             for y in range(9, 16):                  # tide mark: darker below, dithered
                 for x in range(16):
-                    if cv.px[y][x] in (HIRON[1], PAINT_W) and K.bayer(x + off, y) < (y - 8) / 5:
+                    if cv.px[y][x] in (HIRON[1], PAINT_W) and K.cheq(x + off, y) < (y - 8) / 5:
                         cv.px[y][x] = HIRON[0]
             for x in range(16):                     # weed fringe hanging at the foot
                 h = 2 + int(2.5 * (0.5 + 0.5 * math.sin((x + off) * 1.7 + r.random())))
