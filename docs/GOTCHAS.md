@@ -410,6 +410,18 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Art changes shift the bot's RNG.** Map/tile changes change load timing and so later fights. play_ch6_mire
   near-wiped on mire4 at L31 after an art-only change; heal_at now limps to the shrine with encounters held
   off (logged) when two or more are down. Watch for that log line: it means Mire floor 1 is tight.
+## Battle effects (battle FX r1, Dec 14)
+- **The CPU multiplier's operands are 8-bit.** `$4202`/`$4203` take 0-255; 256 is written as 0 and the product is 0.
+  FxGrow returned 256 at full size and every letterbox/column vanished after 8 frames. Cap scale factors at 255.
+- **bt_fx.asm scratch `fx_s`:** the particle spawner owns `fx_s+0..+14` (`s_x`, `s_y`, `s_n` = +4/+6/+12); window
+  shapes and the death shred use `+16..+28`. Reusing `s_x`/`s_y` as line counters inside a shape broke the dissolve.
+- **Art shapes and death dissolves share W1/W2.** FxShredLines would mask the boss inside a ray shape; a dissolve
+  now pauses (BtUpdateEnemyPals) while `fx_wk` is set.
+- **A whole-screen `tint` must be `untint`ed before `end`.** bd_generic left ADD white on through victory.
+- **Old save states and HDMA:** a state saved before the window gradient moved to one channel still has ch5-7 on,
+  pointing at the old tables: the field turns garish. Fresh boots are fine; capture tools must clear `hdmaen_shadow`
+  bits 5-7 before the first frame.
+- **Clear `coldata2/3_shadow` before an entry wipe**: a map's own tint channels otherwise colour the white burn.
 
 ## Menus and text canvases (UI review r1 fixes, Dec 14)
 - Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the

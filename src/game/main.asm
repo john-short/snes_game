@@ -17,9 +17,10 @@ WinGradSetupL:
  plp
  rtl
 
-; HDMA channels 4-7: window colour gradient (tables in bank $80), the set
-; for the window colour in cfg_win (Options; tools/art/wingrad.py THEMES).
-; Pointing the channels at another set takes effect from the next frame.
+; HDMA channel 4: window colour gradient (tables in bank $80, tools/art/wingrad.py),
+; the table for the window colour in cfg_win (Options; THEMES). One 1-line entry
+; per scanline rotates through the four text palettes' colour 3, so channels 5-7
+; stay free (battle FX use 5 and 6). A new pointer takes effect from the next frame.
 WinGradSetup:
  .ai16
  lda cfg_win
@@ -29,34 +30,17 @@ WinGradSetup:
  lda #0
 +
  asl a
- asl a
- asl a
- sta t7                  ; set * 8
- ldx #0
--
- txa
- lsr a
- lsr a
- lsr a                   ; (channel - 4) * 2
- clc
- adc t7
  tay
  lda WinGradPtrs,y
- sta $4342,x             ; source address (bank $80 below)
+ sta $4342               ; source address (bank $80 below)
  A8
  lda #$03                ; mode 3: two registers, each written twice
- sta $4340,x
+ sta $4340
  lda #$21                ; CGADD / CGDATA
- sta $4341,x
+ sta $4341
  lda #$80
- sta $4344,x
+ sta $4344
  A16
- txa
- clc
- adc #$10
- tax
- cpx #$40
- bne -
  rts
 
 ; BG3 text palettes 0-3: white, grey, gold text; 3 = window frame (cream,

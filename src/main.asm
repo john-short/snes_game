@@ -52,6 +52,11 @@
 .include "battle/bt_mode7.asm"
 
 ; ---------------- bank $83: menus ----------------
+.org $FE8000                ; battle effects (moves to $FC/$FD when the tilesets leave them)
+FX_BANK = $FE
+.include "battle/bt_fx.asm"
+.include "gfx/battle_fx.asm"
+
 .org $868000
 .include "field/world.asm"
 .include "field/storm.asm"

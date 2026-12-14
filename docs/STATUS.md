@@ -408,6 +408,19 @@ that reviewers should look at. It is a work in progress, not a final report.
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
 
+## Battle FX r1 (presentation review r1, battle part; milestones/battle-fx-r1/, Dec 14)
+- Every Art has its own effect (27 party Arts, enemy Arts, items): HDMA window shapes (Glimmer column, Radiance rays,
+  Lighthouse beam), colour-math tints with ramps, mosaic, per-line wave, quake, palette cycling, 61 particle
+  templates over 25 new effect sprites. Per-hero hit sparks, enemy claw/bite sparks, crit burst + freeze + gold number.
+- Deaths: the black-strip row erase is gone; enemies whiten and dissolve bottom-up by scanline with dust. Bosses have
+  scripted deaths: sink (Hermit King, Bilge Queen, Mire Mother), burn (Cinder Matron), shatter (Hoarfrost, Prime Lens,
+  Warden), ghost (Bellwraith, Proctor-General), blown (Tempest Roc), generic machine/soldier explosion (others).
+- Battle entry: iris onto the leader (normal), torn shear + mosaic + white burn (bosses); world map and dark maps keep
+  the mosaic fade. Boss intro letterbox + quake. Victory sparkles on the party before the results text.
+- Open: shatter has no live boss in Ch1-5 to verify in play (tested on a forced Hermit King); Mode 7 Argus keeps its
+  own effects plus particles (no ch6 shapes there); the results panel is still text in the message bar; party
+  motion (bt_motion, sprites thread) can add `fx_wave` per line later.
+
 ## UI review r1 fixes (milestones/ui-r1, fixes and shots in milestones/ui-fix-r1, Dec 14)
 - P1-1 title: New Game / Continue / Options and the credits are VWF canvases; the credits are two light-grey lines
   10 px apart at rows 24-26, the menu items 16 px apart at rows 17-21. Nothing overlaps.
