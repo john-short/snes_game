@@ -316,6 +316,14 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
    build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
 
+Heroes from the rig (`tools/art/field_rig.py`): the same tool as the battle frames (PIPELINES "Rig tool") draws the
+four heroes in 3 views at 8x with flat base colours (fieldcast's `lightpass` does the shading), majority reduction,
+full outline, 1 px stamps, hand edits in `assets/art/rig/field_party.edits`; Osk's head is the wolf armature turned to
+each view. `field_rig.SHIP` picks, per hero and facing, rig or hand letters by a fresh-eyes compare: now the rig for
+Osk's back and profile and Pell's front and profile, hand letters for the rest (at 16x24 the letters still win on
+Mira and Tamsin). `python3 tools/art/field_rig.py OUT.png` draws rig rows above the fieldcast rows. Rig frames keep the
+emotes.py contract: eyes slot 10 in the head rows, arms in `ARM_X`, upright profile on the rows `lie` reads.
+
 ## A playable hero's battle look
 Battle frames are built with the rig tool (below) in `tools/art/battle_rig.py`; `tools/art/battle_party.py` keeps the
 pose table, palettes, tint, masks and bank layout. Each pose is a set of joint points (`POSES`, `IDLE` per hero,

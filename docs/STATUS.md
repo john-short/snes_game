@@ -590,6 +590,10 @@ What changed and why: docs/ECONOMY.md.
   hand edits. Osk's head is the portraits' wolf armature. Fresh-eyes read: 6.6 vs 5.8 for the direct painter. Raised
   hands and weapons moved off the faces (wind-up behind the head, cast at chest height, guard lower), weak pose bows
   the head. Open: KO poses read as piles (no face), Osk's hurt head, Tamsin's pistol is small; no hand edits yet.
+- Field heroes from the rig (milestones/battle-party-r1/field): `field_rig.py` builds all 9 frames of the four;
+  a fresh-eyes compare shipped the rig only where it won (Osk up/left: snout and ears from the wolf armature; Pell
+  down/left: robe outline, strap, eyes clear). Mira and Tamsin stay on fieldcast letters (B scored 5 and 4 vs 7).
+  Open: Osk's rig profile is slimmer than his broad front; the rig's step frames move the feet too little.
 
 ## Field cast r1 (milestones/field-cast-r1, Dec 14)
 - Every field person redrawn by `tools/art/fieldcast.py` to the style guide: about 2.4 heads (10-row head, legs

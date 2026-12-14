@@ -112,6 +112,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Rig tool (tools/art/rig): a 1 px line drawn at 8x covers an eighth of each block and the average reducer drops it,
   so weapons, eyes and mouths are stamped at 1x after the reduction. Stamp weapons before `cleanup.outline` (they
   need the outline to read) and put the front fist back over the grip afterwards.
+- Rig at 16x24 (field_rig.py): two-step cel ramps from render.Hi muddy a 16 px figure (half the body goes to the shade
+  step, then lightpass shades the rims again); draw flat base colours and let `fieldcast.lightpass` shade.
 - battle_party pose `tilt` > 0 rolls the face UP (screen rotation, y down), not down: a bowed head needs a negative tilt.
 - `wolfhead.turn` yaw > 0 turns the face to the viewer's RIGHT; the battle heroes face left, so Osk's near side is the
   `_f` landmarks (x > 0), the opposite of the portraits.

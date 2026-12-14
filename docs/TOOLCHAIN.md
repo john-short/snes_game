@@ -35,6 +35,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
   The tilesets themselves are `ts_village.py`, `ts_interior.py` and `ts_cave.py` (variants `cave`, `cave_tide`, `cave_deep`), registered in `build_tilesets.py`.
 - `art/fieldcast.py` + `sprites.py`: 16x24 field sprites from semantic pixel letters, parametric body specs and a lighting pass (field cast r1); `art/chars.py` is the old kit (old battle party, ts_port).
 - `art/battle_party.py`: 48x48 battle frames (11 poses, ~40 px heroes): pose table, battle palettes tinted per backdrop, menu busts; the art comes from `art/battle_rig.py`.
+- `art/field_rig.py`: the heroes' 16x24 field frames from the rig; `SHIP` picks rig or fieldcast per hero and facing.
 - `art/rig/`: the rig tool (skeleton + IK, 8x cel render, reducers, cleanup, hand-edit files, `edit.py`, 3D head armatures); PIPELINES.md "Rig tool".
 - `art/sculpt.py` + `enemy_art.py` + `enemy_gfx.py`: enemy pictures from lit volumetric primitives (archetype:variant).
   `painted.py` holds hand-placed boss pictures.
