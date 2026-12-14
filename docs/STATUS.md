@@ -258,7 +258,17 @@ that reviewers should look at. It is a work in progress, not a final report.
   `roofc*`/`eavec`), the south terraces split into separate houses, the roofscape broken into houses of
   mixed material, the east of the square no longer mirrors the west, the dome on a drum with a lantern.
 - Flats: the lone salt pan moved off the trail (12,25).
-- Open: Gallow/Veil/Tolle interiors on their own sets, wall depth in rooms, Brindle scale (style r1 S16).
+- Style r1 additions (batch 2): no dither fills (artkit.cheq, a 2-step checker band, replaces Bayer in
+  ts_interior/ts_village/ts_veil and the world-map haze edge; window light is a solid patch with a checker
+  rim); the prologue night is violet (tileset.storm_night_colour) on a wet-shingle shore; the abbey shafts
+  fall down-right from west windows (nave: the west chapel's red window; scriptorium: the west lancet);
+  abbey_up's wood (scriptorium, belfry) pulled to <0.35 saturation (ts_abbey.WOOD_CALM). Interior floors
+  are painted board fields (ts_interior.board_field, 64x32, cells `fw<x%4><y%2>`/`fd..`, shade `fws..`,
+  window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
+  Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
+  stores (oil cans, wick rope, a spare lens wheel).
+- Open: Gallow/Veil interiors on their own sets (waiting for tile compression), wall depth in rooms,
+  Brindle scale (style r1 S16).
 
 ## Tower identities and field/battle match (style review r1 S3/S4, Dec 14, milestones/towers-r1/)
 - The four tower interiors are no longer one cobble room in four tints. Each has its own walls, floor,

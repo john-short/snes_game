@@ -97,6 +97,12 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
    `tw_<room>_sync` that copies each group's state from its flag; `levers` and `hull` are decals. Budget: a
    36x32 room with five islands came to 1,348 tiles; four smaller islands with no scum or wall slits fit under 1,024.
 
+   Interior floors (ts_interior): `board_field` paints a 64x32 board field cut into cells `fw<x%4><y%2>`
+   (dark boards `fd..`, top-row shade `fws..`/`fds..`, window light `fwl..`) with every floor prop as a combo
+   `fw..+<prop>`. mapkit.floor_field (called by Map.write) swaps plain `floor`/`floor_sh`/`floor_lit`/
+   `floord` cells and props on boards for them, so map code keeps writing `floor`. Dither: STYLE_GUIDE
+   allows only a one-step checker band; use `artkit.cheq` where older code used `bayer`.
+
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
 1. **45-degree auto-tiling.** `mapc.auto_cases` turns a one-cell staircase of a terrain into a slanted boundary
