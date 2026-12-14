@@ -1,7 +1,11 @@
 ; ---------------------------------------------------------------------------
 ; Title screen, new game / continue, game over.
 ; ---------------------------------------------------------------------------
-TITLE_TEXT_ROW = 22
+TITLE_TEXT_ROW = 19             ; "Press Start" canvas rows 19-20
+TITLE_MENU_COL = 11             ; menu canvas: cols 11-20, rows 17-21 (items on rows 17, 19, 21)
+TITLE_MENU_ROW = 17
+TITLE_MENU_TILE = 168           ; VWF tiles 168-217 (the "Press Start" canvas, 168-199, is closed first)
+TITLE_CRED_TILE = 0             ; VWF tiles 0-59: the credits (no fixed-font clear-copy text on the title)
 
 ; CGRAM indices animated on the title
 CG_STAR_D = 16 + 15
@@ -39,42 +43,54 @@ TitleScreen:
  lda #1
  sta m_main              ; default to Continue when a save exists
 @menu:
- lda #PAL_WHITE | FONT_CLEAR
- sta m_curattr
- jsr TitleClearText
- MATTR PAL_WHITE | FONT_CLEAR
- MPRINT MStrNewGame, 14, TITLE_TEXT_ROW
- lda m_tmp+10
- bne +
- MATTR PAL_GREY | FONT_CLEAR
-+
- MPRINT MStrContinue, 14, TITLE_TEXT_ROW+2
- MATTR PAL_WHITE
- stz m_mcur
+ jsr TitleMenuOpen
 @mloop:
- lda #12
- sta t0
- lda m_main
- asl a
- clc
- adc #TITLE_TEXT_ROW
- sta t1
- jsr MnCursor
  jsr TitleFrame
  lda pad_repeat
- bit #PAD_UP | PAD_DOWN
- beq +
- lda m_tmp+10
- beq @mloop
+ bit #PAD_DOWN
+ beq @nd
+-
  lda m_main
- eor #1
- sta m_main
- jsr MnSfxCursor
- bra @mloop
+ inc a
+ cmp #3
+ bcc +
+ lda #0
 +
+ sta m_main
+ jsr TitleSkipContinue
+ bcs -
+ jsr MnSfxCursor
+ jsr TitleMenuDraw
+ bra @mloop
+@nd:
+ bit #PAD_UP
+ beq @nu
+-
+ lda m_main
+ dec a
+ bpl +
+ lda #2
++
+ sta m_main
+ jsr TitleSkipContinue
+ bcs -
+ jsr MnSfxCursor
+ jsr TitleMenuDraw
+ bra @mloop
+@nu:
  lda pad_pressed
  bit #PAD_A | PAD_START
  beq @mloop
+ lda m_main
+ cmp #2
+ bne +
+ ; Options
+ jsr MnSfxConfirm
+ jsr MnBegin
+ jsr MnOptions
+ jsr TitleBack
+ jmp @menu
++
  lda m_main
  bne @continue
  ; new game
@@ -99,15 +115,7 @@ TitleScreen:
  jsr MnFileScreen
  bcc @loaded
  ; cancelled: back to the title picture
- jsl Bg3Clear
- jsl WaitFrame
- A8
- stz hdmaen_shadow
- lda #$09
- sta BGMODE
- lda #$17
- sta tm_shadow
- A16
+ jsr TitleBack
  jmp @menu
 @loaded:
  lda #SONG_NONE
@@ -208,11 +216,11 @@ TitleClearText:
  .ai16
  lda #8
  sta t0
- lda #TITLE_TEXT_ROW
+ lda #TITLE_MENU_ROW
  sta t1
  lda #16
  sta t2
- lda #3
+ lda #5
  sta t3
  jsl Bg3ClearRect
  stz m_mcur
@@ -305,12 +313,134 @@ TitleSetup:
  jsl PaletteLoad
  jsr MnPortraitsClear
  jsr TitleDrawLogo
- ; the credits rule (DESIGN.md 6b): say plainly that the game is AI-made,
- ; credit Claude first and name the CC0 sample library
- MATTR PAL_WHITE | FONT_CLEAR
- MPRINT MStrMade1, 2, 25
- MPRINT MStrMade2, 2, 26
- MATTR PAL_WHITE
+ jmp TitleCredits
+
+; The credits rule (DESIGN.md 6b): say plainly that the game is AI-made,
+; credit Claude first and name the CC0 sample library. Two VWF lines 10 px
+; apart at the bottom left (UI review r1 P1 #1: the fixed-font lines touched
+; each other and "Continue").
+TitleCredits:
+ .ai16
+ lda #1
+ sta vwf_mode
+ lda #TITLE_CRED_TILE
+ sta vwf_base
+ lda #1
+ sta t0
+ lda #24
+ sta t1
+ lda #20
+ sta t2
+ lda #3
+ sta t3
+ lda #PAL_GREY            ; light grey (palette 1): "Press Start" pulses palette 0
+ jsl VwfOpen
+ lda #2
+ sta vwf_x0
+ sta vwf_x
+ lda #3
+ sta vwf_y
+ lda #10
+ sta vwf_pitch
+ LPTR MStrMade, ptr0
+ jsl VwfPrintStr
+ stz vwf_base
+ stz vwf_mode
+ rts
+
+; Back from a menu screen (file screen, Options) to the title picture.
+TitleBack:
+ .ai16
+ jsl Bg3Clear
+ jsl OamClear
+ jsl WaitFrame
+ A8
+ stz hdmaen_shadow
+ lda #$09
+ sta BGMODE
+ lda #$17
+ sta tm_shadow
+ A16
+ jmp TitleCredits
+
+; Carry set when m_main is Continue and there's no save to continue.
+TitleSkipContinue:
+ .ai16
+ lda m_main
+ cmp #1
+ bne +
+ lda m_tmp+10
+ bne +
+ sec
+ rts
++
+ clc
+ rts
+
+; Open the New Game / Continue / Options canvas and draw it.
+TitleMenuOpen:
+ .ai16
+ jsr TitleClearText
+ lda #1
+ sta vwf_mode
+ lda #TITLE_MENU_TILE
+ sta vwf_base
+ lda #TITLE_MENU_COL
+ sta t0
+ lda #TITLE_MENU_ROW
+ sta t1
+ lda #10
+ sta t2
+ lda #5
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfOpen
+ ; Continue greyed without a save (its own tile row)
+ lda m_tmp+10
+ bne +
+ lda #TITLE_MENU_COL
+ sta t0
+ lda #TITLE_MENU_ROW
+ sta t1
+ lda #2
+ ldx #PAL_GREY
+ jsl VwfRowAttr
++
+ stz vwf_base
+ stz vwf_mode
+ ; fall through
+; Repaint the menu canvas: the three items, the cursor glyph before m_main.
+TitleMenuDraw:
+ .ai16
+ lda #1
+ sta vwf_mode
+ lda #TITLE_MENU_TILE
+ sta vwf_base
+ lda #10
+ sta vwf_w
+ lda #5
+ sta vwf_h
+ jsl VwfClear
+ lda #12
+ sta vwf_x0
+ sta vwf_x
+ stz vwf_y
+ lda #16
+ sta vwf_pitch
+ LPTR MStrTitleMenu, ptr0
+ jsl VwfPrintStr
+ lda #2
+ sta vwf_x
+ lda m_main
+ asl a
+ asl a
+ asl a
+ asl a
+ sta vwf_y
+ lda #$7F                ; the VWF cursor glyph
+ jsl VwfPutChar
+ stz vwf_base
+ stz vwf_mode
  rts
 
 TitleDrawLogo:
@@ -772,8 +902,8 @@ MStrPress: .db "Press Start", 0
 ; two lines fit under the menu (rows 22/24): who made it and that it is AI-made,
 ; then the one outside asset, the CC0 instrument recordings, by library
 ; (DESIGN.md 6b; audio review r3: the credit SOURCES.md promised was missing)
-MStrMade1: .db "AI-made by Claude (Anthropic)", 0
-MStrMade2: .db "Instruments: VSCO 2 CE (CC0)", 0
+MStrMade: .db "AI-made by Claude (Anthropic)", $0A, "Instruments: VSCO 2 CE (CC0)", 0
+MStrTitleMenu: .db "New Game", $0A, "Continue", $0A, "Options", 0
 MStrNewGame: .db "New Game", 0
 MStrContinue: .db "Continue", 0
 MStrTryAgain: .db "To Title", 0

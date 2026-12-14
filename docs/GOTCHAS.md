@@ -410,3 +410,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Art changes shift the bot's RNG.** Map/tile changes change load timing and so later fights. play_ch6_mire
   near-wiped on mire4 at L31 after an art-only change; heal_at now limps to the shrine with encounters held
   off (logged) when two or more are down. Watch for that log line: it means Mire floor 1 is tight.
+## Menus and text canvases (UI review r1 fixes, Dec 14)
+- Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the
+  pending upload range; the old values drop the new canvas's tiles and the cells show whatever was in VRAM (the
+  battle names showed the field menu's "Options" and backdrop tiles).
+- `Bg3Offset` is a bank `$80` `rts` routine: battle code (bank `$82`) can't `jsr` it; compute `(row*32+col)*2` inline.
+- `DrawWindow` overwrites the cells under it, so a canvas mapped inside a window that is redrawn often (the battle
+  status box) must map its cells again after each redraw (`BtDrawNames` does it without `VwfOpen`'s wait).
+- `lda.l Table,x` with 16-bit A reads two bytes: a byte table compared with `cmp.l` compares a word (use a temp).
+- `MnSlotRow` returns the member's name row now (was the block's first row): cursor and text use it directly.
+
