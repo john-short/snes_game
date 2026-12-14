@@ -21,11 +21,14 @@ from pixel import Canvas, hexcol, BAYER4  # noqa: E402
 import numpy as np  # noqa: E402
 import bdkit  # noqa: E402
 import bdscenes  # noqa: E402
+import bdscenes_ch6  # noqa: E402,F401  (registers the Chapter 6 scenes)
 
 W, H = 256, 160          # legacy builders draw 256x160; legacy_scene extends them to 224
 FIRST_BANK, LAST_BANK = 0xC0, 0xCF
-ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'ember', 'frost', 'gale', 'mire',
-         'glass', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals']
+BANKS = list(range(0xC0, 0xD0)) + list(range(0xF0, 0xFE))   # $D0-DF tilesets, $E0-EF Mode 7, $FE-FF enemy pictures
+ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'skerry', 'rime', 'gale', 'mire',
+         'lantern', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals',
+             'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf']
 
 
 def grad(c, y0, y1, cols, period=4):
@@ -520,7 +523,7 @@ def bd_fort():
     return pal, c
 
 
-def bd_ember():
+def bd_skerry():
     pal = ['#000000', '#200808', '#401010', '#601818', '#882018', '#b03018', '#e05820', '#f8a030',
            '#fff0a0', '#e06878', '#a03850', '#3a1c1c', '#5a2c24', '#783c2c', '#f8d070']
     c = Canvas(W, H)
@@ -542,7 +545,7 @@ def bd_ember():
     return pal, c
 
 
-def bd_frost():
+def bd_rime():
     pal = ['#000000', '#d8f0ff', '#b8e0f8', '#98c8f0', '#78a8e0', '#5888c8', '#3868a8', '#ffffff',
            '#e8f8ff', '#a8c0d8', '#88a0c0', '#6880a0', '#c8d8e8', '#284870', '#f0f8ff']
     c = Canvas(W, H)
@@ -617,7 +620,7 @@ def bd_mire():
     return pal, c
 
 
-def bd_glass():
+def bd_lantern():
     pal = ['#000000', '#181830', '#282848', '#383868', '#504888', '#7060a8', '#9888c8', '#c8b8f0',
            '#f0e8ff', '#60c0d8', '#a0e8f0', '#e0a0e0', '#c060c0', '#ffffff', '#405070']
     c = Canvas(W, H)
@@ -890,9 +893,9 @@ def main():
         para = bdkit.para_table(s)
         size = len(cv['tiles']) + 2 * len(cv['map']) + len(cv['pal']) + len(sky) + len(para)
         if used + size > 0x8000:
-            bank += 1
-            if bank > LAST_BANK:
+            if bank == BANKS[-1]:
                 raise SystemExit('backdrops overflow their banks')
+            bank = BANKS[BANKS.index(bank) + 1]
             L.append(f'.org ${bank:02X}8000')
             used = 0
         used += size
