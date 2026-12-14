@@ -103,7 +103,7 @@ try:
     go(8, 6)                                             # crosses the nest trigger (row 7): a fight
     n.finish()
     go(8, 6); p.talk_through('up')                       # the log on the captain's table
-    go(13, 10); p.talk_through('up')                     # the chest
+    go(12, 8); p.talk_through('right')                   # the chest by the hull
     if not flag('KESTREL_LOG'):
         print('  (the Kestrel log was not read)')
     warp_to(7, 10, 'shoals', 'down')

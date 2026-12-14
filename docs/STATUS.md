@@ -740,6 +740,28 @@ What changed and why: docs/ECONOMY.md.
   Battles come on top (a human fight is roughly 30-60 s, so 200 fights add ~1.5-3 h). Ch5 is ~54 min plus 26
   fights (~15-25 min) against the plan's 75 min. Reading varies by a few minutes between runs (catches, retreats).
 
+## Chapter 5 field art and the Ch6 shore maps (Ch5 r2 open art, Dec 14; shots milestones/ch5-field-art)
+- Fort yard: pitched slate roofs on the barracks and armoury blocks (`ts_fort.gable_roof` decal; the flat roof read
+  as an empty tray), a drill ground of straw men, a hand cart, stores under a tarp, the musket rack, a trough,
+  sandbags. The parade square, the marines' beats (x14, x41, y16) and the gate lanes stay open.
+- Fort gate: the two big mud ellipses (read as pits at night) are gone; puddles by the road, sandbagged posts at the
+  bastions' feet, a cart at the gate, a tarp stack, a barrel.
+- Seagate: a quay over the mud where the sea was (`quay_kerb` decal with steps down, floor kind `mud`), bollards, a
+  boat on its side in the mud, a heaped net, the tide's last puddles.
+- The Kestrel's cabin is painted (`ts_fort` room `kestrel`, tileset `fort_kestrel`): hull frames and strakes
+  (wall kind `hull`), three brass ports, Tamsin's table and log, the sea chest, the cot, cargo shifted when she
+  heeled, the nest in the straw, the moon down the hatch. Signs and triggers kept; the chest moved to (13, 8).
+- The Shoals: the causeway's interior cells vary (`full@1..3`, `ts_seabed.broken_slab_var`), so straight runs no
+  longer repeat every 16 px (the 2:1 slope pieces still use the one texture).
+- Hask: square-cornered longhouses with gable thatch (x-periodic, so roofs share tiles), the round house under a
+  thatch cone (`ts_tower.cone_roof`), tide pools, and shore props (`fishrack`, `netpoles`, `boat_up`, `reefhead`,
+  `pots`, `baskets`; `SHORE_PROPS` in ts_fort, only in sets that name them).
+- Skerry isle: fire coral at the crags' feet, the keepers' boat on the black sand, slag, a rope coil.
+- Not changed: Gale Rock (its tileset is at 1002 of 1024 tiles; the turrets want cone roofs once tiles are freed),
+  the dressed fort interiors (archive thread), Corvane's quarters/barracks (already dressed).
+- Tile budgets after this pass: fort_yard 993, fort_out 906, fort_sea 904, fort_kestrel 451, hask 1003,
+  skerry_out 1008 (limit 1024).
+
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
   crossbelts, cocked hat, musket and bayonet at the charge), Marine Captain

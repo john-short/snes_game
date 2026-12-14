@@ -568,3 +568,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- Painted-room tile budget (1024 per tileset): an organic `zones` entry (4th value, noise threshold) or a big
+  dithered ellipse makes every cell it touches unique (fort_out went 1002 -> 1236 with two noisy mud patches).
+  Prefer a different base floor `kind` (tiled, dedupes) and small inlays; count with
+  `TF.build_fort(name)` / `TT.build_tower(name)` and `len(ts.chr) // 32` before a full build.
+- `add_props(ts, grounds, only=None)`: a fort tileset with no PROP_SETS entry gets EVERY prop, so a new prop costs
+  tiles in all of them. Set-specific props go in a guard set (`SHORE_PROPS`). A prop may not share a name with a
+  floor kind (`coral` is Hask's floor: the shore's coral head is `reefhead`).
