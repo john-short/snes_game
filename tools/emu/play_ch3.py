@@ -24,6 +24,7 @@ from playkit import Play, GameOver, save_state  # noqa: E402
 p = Play.from_state('build/ch2_end.state', 'build/ch2_end.rom', 'tools/emu/play_ch2.py')
 d, n, S = p.d, p.n, p.S
 go, warp_to, snap, low, party, lv = p.go, p.warp_to, p.snap, p.low, p.party, p.lv
+p.auto_heal_pct = 40     # patch up from the menu after a fight, as a player would (a worn pair walked into the refectory and wiped)
 
 
 def checkpoint(name):
