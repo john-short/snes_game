@@ -635,4 +635,16 @@ triggers:
   21 15 f5_capture unless CAPTURED
   22 15 f5_capture unless CAPTURED
   23 15 f5_capture unless CAPTURED
+  14 21 f5_talk_walls unless TALK_WALLS
+  15 21 f5_talk_walls unless TALK_WALLS
+  16 21 f5_talk_walls unless TALK_WALLS
+  17 21 f5_talk_walls unless TALK_WALLS
+  18 21 f5_talk_walls unless TALK_WALLS
+  19 21 f5_talk_walls unless TALK_WALLS
+  20 21 f5_talk_walls unless TALK_WALLS
+  21 21 f5_talk_walls unless TALK_WALLS
+  22 21 f5_talk_walls unless TALK_WALLS
+  23 21 f5_talk_walls unless TALK_WALLS
+  24 21 f5_talk_walls unless TALK_WALLS
+  25 21 f5_talk_walls unless TALK_WALLS
 init: f5_gate_init

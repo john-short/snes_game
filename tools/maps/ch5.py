@@ -230,7 +230,7 @@ def shoals():
         m.set(cx, cy, 'boulder')
     m.set(SHRINE[0], SHRINE[1], 'slab'); m.set(SHRINE[0] + 1, SHRINE[1], 'slab_1')
     m.npc(SHRINE[0], SHRINE[1], 'lantern', 'down', 'still', 'a_shrine')     # 1
-    m.npc(36, 12, 'soldier', 'left', 'pace_h', 's5_patrol')                 # 2 (an Admiralty picket)
+    m.npc(36, 12, 'marine', 'left', 'pace_h', 's5_patrol')                 # 2 (an Admiralty picket)
     m.set(13, 22, 'mcairn'); m.sign(13, 22, 's5_kestrel')
     m.chest(16, 23, 'strong_tonic', 2)
     m.chest(6, 21, 'oil_cask')
@@ -240,6 +240,7 @@ def shoals():
         m.trigger(wx, 45, 's5_back')                   # Veil is behind them (Solenne sends them out by boat)
     for wx in (29, 30, 31):
         m.warp(wx, 0, 'fort_gate', GATE_FROM_SHOALS[0], GATE_FROM_SHOALS[1], 'up')
+    m.warp(KESTREL_HATCH[0], KESTREL_HATCH[1], 'kestrel', 7, 9, 'up')   # into the Kestrel's cabin (side area)
     m.init = 's5_init'
     mud_pattern(m, 0)
     m.write()
@@ -253,6 +254,8 @@ def gate():
         m.warp(x, 29, 'shoals', SHOALS_FROM_FORT[0], SHOALS_FROM_FORT[1] + 1, 'down')
     for x in range(16, 24):
         m.trigger(x, 15, 'f5_capture', 'unless CAPTURED')
+    for x in range(14, 26):
+        m.trigger(x, 21, 'f5_talk_walls', 'unless TALK_WALLS')    # party talk on the causeway (Ch5 r2)
     m.init = 'f5_gate_init'
     m.write()
 
@@ -293,11 +296,13 @@ def yard():
         m.trigger(x, 9, 'f5_lever', 'if ARGUS_BROKEN')
     for y in (17, 18, 19, 20):
         m.trigger(3, y, 'f5_argus', 'if HOB_FREED')
+    for x in range(5, 10):
+        m.trigger(x, 10, 'f5_talk_tower', 'unless TALK_TOWER')    # party talk below the chart room door (Ch5 r2)
     m.trigger(2, 18, 'f5_yard_first', 'unless YARD_SEEN')
     m.trigger(2, 19, 'f5_yard_first', 'unless YARD_SEEN')
-    m.npc(24, 16, 'soldier', 'right', 'pace_h', 'f5_yard_marine')        # 1
-    m.npc(14, 27, 'soldier', 'down', 'pace_v', 'f5_yard_marine')         # 2
-    m.npc(41, 28, 'soldier', 'left', 'pace_v', 'f5_yard_marine')         # 3
+    m.npc(24, 16, 'marine', 'right', 'pace_h', 'f5_yard_marine')        # 1
+    m.npc(14, 27, 'marine', 'down', 'pace_v', 'f5_yard_marine')         # 2
+    m.npc(41, 28, 'marine', 'left', 'pace_v', 'f5_yard_marine')         # 3
     m.init = 'f5_yard_init'
     m.write()
 
@@ -322,8 +327,8 @@ def cells_1():
     m.sign(10, 9, 'f5_prisoner1'); m.sign(17, 9, 'f5_prisoner2')          # talk through the bars
     m.npc(10, 6, 'sailor', 'down', 'still', 'f5_prisoner1')             # 1 a Gallow mud-salvager
     m.npc(18, 5, 'elder', 'down', 'still', 'f5_prisoner2')              # 2 an old lamp-keeper from Skerry
-    m.npc(12, 12, 'soldier', 'right', 'pace_h', 'f5_guard', 'unless GUARDS_GONE')      # 3
-    m.npc(24, 11, 'soldier', 'left', 'pace_h', 'f5_guard', 'unless GUARDS_GONE')       # 4
+    m.npc(12, 12, 'marine', 'right', 'pace_h', 'f5_guard', 'unless GUARDS_GONE')      # 3
+    m.npc(24, 11, 'marine', 'left', 'pace_h', 'f5_guard', 'unless GUARDS_GONE')       # 4
     m.init = 'f5_cells_init'
     m.write()
     reach_skip(m, [(10, 6), (18, 5)])
@@ -336,6 +341,10 @@ def kennels():
     for x in (11, 12, 13):
         m.warp(x, 15, 'fort_cells_1', 30, 8, 'down')
     m.npc(19, 5, 'osk', 'down', 'still', 'f5_osk', 'unless OSK_FREED')   # 1
+    # the watch hounds (gone after the kennel fight, f5_osk hides them)
+    m.npc(5, 5, 'hound', 'down', 'still', 'f5_hound', 'unless OSK_FREED')     # 2 at a cage door
+    m.npc(14, 5, 'hound', 'down', 'face', 'f5_hound', 'unless OSK_FREED')     # 3
+    m.npc(10, 9, 'hound', 'right', 'pace_h', 'f5_hound', 'unless OSK_FREED')  # 4 loose on its chain
     m.init = 'f5_kennels_init'
     m.write()
 
@@ -361,8 +370,8 @@ def chartroom():
         m.warp(x, 15, 'fort_yard', 7, 9, 'down')
         m.trigger(x, 12, 'f5_pell', 'unless PELL_FREED')
     m.npc(10, 6, 'pell', 'down', 'still', 'f5_pell_talk', 'unless PELL_FREED')       # 1
-    m.npc(8, 7, 'soldier', 'right', 'still', 'f5_pell_talk', 'unless PELL_FREED')     # 2
-    m.npc(15, 9, 'soldier', 'left', 'still', 'f5_pell_talk', 'unless PELL_FREED')     # 3
+    m.npc(8, 7, 'marine', 'right', 'still', 'f5_pell_talk', 'unless PELL_FREED')     # 2
+    m.npc(15, 9, 'marine', 'left', 'still', 'f5_pell_talk', 'unless PELL_FREED')     # 3
     m.write()
 
 
@@ -376,7 +385,7 @@ def barracks():
         m.sign(x, y, sc)                                            # the marines' bunks: night nought, from below
     for x in (15, 16):
         m.warp(x, 17, 'fort_yard', 10, 22, 'down')
-    m.npc(5, 9, 'soldier', 'right', 'still', 'f5_sleeper')      # 1 a marine on watch, asleep at his post
+    m.npc(5, 9, 'marine', 'right', 'still', 'f5_sleeper')      # 1 a marine on watch, asleep at his post
     m.write()
 
 
@@ -456,8 +465,37 @@ def seagate():
     m.write()
 
 
+def kestrel():
+    """The Kestrel's cabin (Ch5 r2 side area): Tamsin's first command, beached
+    on the Shoals and stripped. Her log (the crew's home ports: the Kestrel crew
+    quest, PLAN_CH5-8), a cot, a lamp somebody keeps lit, and a nest of shoal
+    things that moved in when the sea went out."""
+    from ch2 import deck_floor
+    m = Map('kestrel', 'wreck', 16, 12, 'hull', music='SONG_SHOALS', encounters='wreck_quiet', flags='dark',
+            title='The Kestrel')
+    m.rect(2, 4, 12, 6, 'deck')
+    m.rect(7, 10, 2, 2, 'deck')                        # the companion ladder down from the hatch
+    deck_floor(m, 21)
+    for x in (4, 8, 12):
+        m.set(x, 2, 'porthole2'); m.set(x, 3, 'porthole')
+    m.set(8, 5, 'captable'); m.sign(8, 5, 's5_k_log')
+    m.set(12, 5, 'seachest'); m.sign(12, 5, 's5_k_chest')
+    m.set(3, 8, 'cot'); m.sign(3, 8, 's5_k_cot')
+    for (x, y, t) in ((11, 8, 'barrel_side'), (12, 8, 'crate_tipped'), (5, 9, 'chain'), (13, 7, 'sand'),
+                      (2, 6, 'sand'), (10, 5, 'shaft')):
+        m.set(x, y, t)
+    m.npc(5, 5, 'lantern', 'down', 'still', 's5_k_lamp')                 # 1 someone keeps it lit
+    m.chest(13, 9, 'storm_jar', 2)
+    for x in (5, 6, 7, 8, 9, 10):
+        m.trigger(x, 7, 's5_k_nest', 'unless K_NEST')
+    for x in (7, 8):
+        m.warp(x, 11, 'shoals', KESTREL_HATCH[0], KESTREL_HATCH[1] + 1, 'down')
+    m.write()
+
+
 def main():
     shoals()
+    kestrel()
     gate()
     yard()
     cells_1()

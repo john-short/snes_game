@@ -148,6 +148,11 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   on the player through "the beam stops dead on them", and restarts from its left end afterwards. After the Argus
   fight (`F_ARGUS_BROKEN`) the beam keeps sweeping until the lever (`F_ARGUS_BEATEN`); `f5_beam` then throws the
   player back to the west wall instead of starting a fight. `LightRestore` calls `BeamRestore` last.
+- Script op `haul GAIN KICK` (OpHaul, script.asm; the lever): a BG3 window with a 14-cell bar (font.py UI tiles
+  `bar_full`/`bar_empty` at $6E/$6F) that fills by GAIN a frame while A is held and sinks by 3 when released;
+  every 32 held frames the lever jerks back by KICK (SFX chain, a 3-px jolt). With the beam on, `HaulGutter` zeroes
+  the beam's colour on pseudo-random frames, more often as the bar fills; `BeamRestore` at the end. It borrows the
+  `slide_*` variables (game.inc `haul_*` aliases).
 - `LightRestore` applies the current map's mode. It's called on map entry, after battles and menus, and after `ScreenFlash`.
   Battle, menu, title and game over clear colour math and the coldata2/3 shadows themselves.
 
