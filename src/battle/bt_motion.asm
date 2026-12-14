@@ -1,0 +1,337 @@
+; ---------------------------------------------------------------------------
+; Enemy motion (sprite review r1, P3-10: the pictures were fully static).
+; Enemies are one BG1 picture each, so they can't move as sprites; instead
+; HDMA ch3 (free in a Mode 1 battle; Mode 7 battles use it for the turret)
+; writes BG1HOFS and BG1VOFS on every line, from a table EmBuild rebuilds
+; each frame inside WaitFrame (double buffered in the field's fog tables,
+; which are idle in battle). Per enemy band of scanlines:
+;   - breathing: the picture stretches up by 0-2 px from its feet and back,
+;     on a 128-frame cycle (each slot's phase offset, so they don't pulse
+;     together);
+;   - hovering (b_fly pictures): the band bobs +-2 px;
+;   - attack lunge: b_offx (BtAttackAnim moves an attacking enemy 10 px at
+;     the party and back), HOFS = -b_offx;
+;   - hit shake: b_shk frames of +-2 px (BtDealDamage sets 12).
+; Bands share scanlines when enemies stand side by side: a line belongs to the
+; first slot whose band covers it, so a neighbour on those lines moves too.
+; ---------------------------------------------------------------------------
+EM_TBL = $7E3400                ; two $200-byte buffers (= the fog tables, field only)
+
+; Battle start (after BtM7Init): turn the channel on unless Mode 7 owns ch3.
+EmOn:
+ .ai16
+ stz em_on
+ lda m7_on
+ bne @no
+ stz em_t
+ stz em_buf
+ A8
+ lda #$03                ; mode 3: BG1HOFS x2, BG1VOFS x2
+ sta $4330
+ lda #<BG1HOFS
+ sta $4331
+ lda #$7E
+ sta $4334
+ A16
+ lda #1
+ sta em_on
+ jsl EmBuild
+ A8
+ lda hdmaen_shadow
+ ora #$08
+ sta hdmaen_shadow
+ A16
+@no:
+ rts
+
+; Battle over (screen faded out): channel off.
+EmOff:
+ .ai16
+ lda em_on
+ beq +
+ stz em_on
+ A8
+ lda hdmaen_shadow
+ and #$F7
+ sta hdmaen_shadow
+ sta HDMAEN
+ A16
++
+ rts
+
+; Rebuild the ch3 table. Called from WaitFrame: keeps off t0-t7, saves A/X/Y.
+EmBuild:
+ php
+ AI16
+ pha
+ phx
+ phy
+ inc em_t
+ ; ---- each enemy's band and offsets for this frame
+ ldx #SLOT_ENEMY*2
+@slot:
+ stz em_y1,x
+ lda b_flags,x
+ and #BF_PRESENT
+ bne +
+ jmp @nexts
++
+ lda b_flags,x
+ and #BF_GONE
+ beq +
+ jmp @nexts
++
+ lda #0                  ; horizontal: the lunge, then the shake
+ sec
+ sbc b_offx,x
+ sta em_hv,x
+ lda b_shk,x
+ beq @noshk
+ dec b_shk,x
+ and #$0002
+ beq +
+ lda em_hv,x
+ clc
+ adc #2
+ sta em_hv,x
+ bra @noshk
++
+ lda em_hv,x
+ sec
+ sbc #2
+ sta em_hv,x
+@noshk:
+ txa                     ; phase clock: em_t + slot * 24
+ asl a
+ sta em_s0
+ asl a
+ clc
+ adc em_s0
+ asl a
+ asl a
+ clc
+ adc em_t
+ sta em_s0
+ lda b_h,x               ; H = picture height (px)
+ asl a
+ asl a
+ asl a
+ sta em_s1
+ lda b_ty,x
+ asl a
+ asl a
+ asl a
+ sta em_y0,x
+ clc
+ adc em_s1
+ sta em_bot,x
+ lda em_y0,x             ; two lines above the top, for the stretch / the bob
+ sec
+ sbc #2
+ bpl +
+ lda #0
++
+ sta em_y0,x
+ lda b_fly,x
+ beq @breathe
+ ; ---- hover: the whole band bobs
+ lda #1
+ sta em_mode,x
+ lda em_s0
+ lsr a
+ lsr a
+ lsr a
+ and #$0007
+ phx
+ tax
+ lda.l EmBob,x
+ plx
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ sta em_fv,x
+ lda em_bot,x
+ clc
+ adc #2
+ sta em_y1,x
+ bra @nexts
+@breathe:
+ stz em_mode,x
+ lda em_bot,x
+ sta em_y1,x
+ lda #$7FFF
+ sta em_th1,x
+ sta em_th2,x
+ lda em_s0
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ and #$0007
+ phx
+ tax
+ lda.l EmAmp,x
+ plx
+ and #$00FF
+ beq @nexts
+ cmp #1
+ bne @amp2
+ lda em_s1               ; 1 px: the top half rises
+ lsr a
+ sta em_th1,x
+ bra @nexts
+@amp2:
+ lda em_s1               ; 2 px: the top third 2, the middle third 1
+ lsr a
+ lsr a
+ sta em_s2
+ lsr a
+ lsr a
+ clc
+ adc em_s2
+ sta em_s2               ; ~ H * 5/16
+ sta em_th1,x
+ asl a
+ sta em_th2,x
+@nexts:
+ inx
+ inx
+ cpx #NB*2
+ beq +
+ jmp @slot
++
+ ; ---- the table: runs of equal (HOFS, VOFS) over lines 0-159
+ lda em_buf
+ eor #$0200
+ sta em_buf
+ tax
+ stz em_y
+ jsr EmLine
+ lda em_h
+ sta em_rh
+ lda em_v
+ sta em_rv
+ lda #1
+ sta em_cnt
+@line:
+ inc em_y
+ lda em_y
+ cmp #160
+ beq @flush
+ jsr EmLine
+ lda em_h
+ cmp em_rh
+ bne @emit
+ lda em_v
+ cmp em_rv
+ bne @emit
+ lda em_cnt
+ cmp #127
+ beq @emit
+ inc em_cnt
+ bra @line
+@emit:
+ jsr EmEmit
+ lda em_h
+ sta em_rh
+ lda em_v
+ sta em_rv
+ lda #1
+ sta em_cnt
+ bra @line
+@flush:
+ jsr EmEmit
+ lda bg1_hofs            ; below the battle field: the plain scroll
+ sta em_rh
+ lda bg1_vofs
+ sta em_rv
+ lda #1
+ sta em_cnt
+ jsr EmEmit
+ A8
+ lda #0
+ sta.l EM_TBL,x
+ A16
+ lda em_buf
+ clc
+ adc #EM_TBL & $FFFF
+ sta light_ptr           ; the NMI writes it to ch3's table address
+ ply
+ plx
+ pla
+ plp
+ rtl
+
+; em_y -> em_h, em_v: the scroll for that line (base + the owning enemy's motion).
+EmLine:
+ .ai16
+ lda bg1_hofs
+ sta em_h
+ lda bg1_vofs
+ sta em_v
+ ldy #SLOT_ENEMY*2
+@s:
+ lda em_y1,y
+ beq @n
+ lda em_y
+ cmp em_y0,y
+ bcc @n
+ cmp em_y1,y
+ bcs @n
+ lda em_h
+ clc
+ adc em_hv,y
+ sta em_h
+ lda em_mode,y
+ beq @br
+ lda em_v
+ clc
+ adc em_fv,y
+ sta em_v
+ rts
+@br:
+ lda em_bot,y            ; d = lines above the feet
+ sec
+ sbc em_y
+ sta em_s2
+ cmp em_th1,y
+ bcc @r
+ beq @r
+ inc em_v
+ lda em_s2
+ cmp em_th2,y
+ bcc @r
+ beq @r
+ inc em_v
+@r:
+ rts
+@n:
+ iny
+ iny
+ cpy #NB*2
+ bne @s
+ rts
+
+; Write one entry (em_cnt lines of em_rh, em_rv) at EM_TBL + X; X += 5.
+EmEmit:
+ .ai16
+ A8
+ lda em_cnt
+ sta.l EM_TBL,x
+ A16
+ lda em_rh
+ sta.l EM_TBL+1,x
+ lda em_rv
+ sta.l EM_TBL+3,x
+ txa
+ clc
+ adc #5
+ tax
+ rts
+
+EmAmp:                          ; breathing: 0-2 px, 8 steps of 16 frames
+ .db 0, 0, 1, 2, 2, 2, 1, 0
+EmBob:                          ; hovering: +-2 px, 8 steps of 8 frames
+ .db 0, 1, 2, 1, 0, $FF, $FE, $FF

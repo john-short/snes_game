@@ -33,6 +33,7 @@ StartBattle:
  jsr BtLoop
  jsl FadeOut
  jsr BdOff
+ jsr EmOff
  stz m7_on
  jsr BtWriteBack
  ; defeat without 'canlose': straight to the game over screen
@@ -125,6 +126,9 @@ BtInit:
  sta inidisp_shadow
  lda #$F0
  sta hdmaen_shadow       ; window gradient on
+ A16
+ jsl WinGradSetupL       ; and its table pointers again: an emulator state saved by an older
+ A8                      ; build keeps stale ones (bank $80 shifts), which scribbles CGRAM
  lda #$09
  sta BGMODE
  lda #(VRAM_BG1_MAP >> 8) & $FC          ; 32x32
@@ -190,6 +194,7 @@ BtInit:
  sta bt_active
  jsr BtDrawStatus
  jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)
+ jsr EmOn                ; enemy motion (not in Mode 7)
  jsr BtDrawSprites
  ; music: the formation's own song, else boss/battle by the boss flag
  lda bt_form

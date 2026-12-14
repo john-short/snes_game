@@ -393,3 +393,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `PartyPosX` or the step means checking the right column's strike against the left column (sprite review r1).
 - The enemy formation tile budget is 384 tiles (BT_ENEMY_TILE0 = 640); painted normal enemies of ~60x60 px cost
   40-90 tiles, so a three-picture formation fits, but keep new ones near that size.
+- **Emulator states from an older build scribble battle colours.** HDMA ch4-7 (window gradient) table pointers are
+  set only by WinGradSetup (boot, world map). A `.state` saved by an older build keeps the old pointers; when bank
+  `$80` code grew by a non-multiple of 5 bytes the channels read the gradient tables misaligned and wrote junk to
+  CGRAM every frame (green/red patches over the backdrop, not fixed by a palette upload). BtInit now re-arms them
+  (`WinGradSetupL`). Any channel set up once at boot has the same trap for capture scripts that load old states.

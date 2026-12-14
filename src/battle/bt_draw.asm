@@ -188,6 +188,8 @@ BtDrawShadows:
  lda b_x,x
  sec
  sbc t3
+ clc
+ adc b_offx,x            ; follows the lunge
  sta t0
  lda b_ty,x
  clc

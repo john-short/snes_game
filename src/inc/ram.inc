@@ -287,4 +287,8 @@ light_mg:      .res 2     ; CloudBuild @put scratch: merged window word
 w_mast:        .res 2     ; nonzero: LANTERN_MAST (world.asm WorldSpeed)
 .endv
 .assert w_mast + 2 <= $0200, "w_mast overflows into OAM shadow"
-
+; enemy motion in battle (battle/bt_motion.asm): read by WaitFrame, so it lives outside battle RAM
+.virtual w_mast + 2
+em_on:         .res 2     ; nonzero: EmBuild rebuilds HDMA ch3 (BG1 scroll per line) in WaitFrame
+.endv
+.assert em_on + 2 <= $0200, "em_on overflows into OAM shadow"
