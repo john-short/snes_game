@@ -36,6 +36,8 @@
 | `$FA-FB`, `$F9`, `$FD` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14) |
 | `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
+| `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`) |
+| `$EC` | battle backdrop overflow (backdrops.py `BANKS`, after `$EE`), taken from the unused tail of TS_BANKS Dec 14 |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
 | `$FE` | battle effects code + data (bt_fx.asm, build/gfx/battle_fx.asm; `FX_BANK`) (scriptc SPILL_BANKS skips it) |
@@ -166,7 +168,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | 4 | window colour gradient: one channel (mode 3 to CGADD/CGDATA), one 1-line entry per scanline rotating through the four text palettes' colour 3 (CGRAM 3/7/11/15), so each changes every 4 lines; one table per window theme (`WinGradPtrs`, tools/art/wingrad.py). It used four channels (4-7) until battle FX r1 |
 | 5 (battle) | battle FX (bt_fx.asm): the boss entry tear (BG1HOFS per line, mode 2) only |
 | 6 (battle) | battle FX (bt_fx.asm, `fx_h6on`): WH0-WH3 per line (mode 4 to `$26`, double-buffered tables at `$7E8000`/`$8400`, 899 bytes, `$F0` headers at 0 and 449) for Art shapes (column, beam, rays, letterbox, cone/circle) and death dissolves; the NMI writes `fx_h6ptr`, `fx_w12` (W12SEL), `fx_wobj` (WOBJSEL) while `fx_h6on`. Also the entry iris, and BG2HOFS per line during the boss tear. Off in Mode 7 battles (ch1/ch3 belong to the lens) |
-| 7 | free |
+| 7 | field, Deep Clock only (clockfx.asm `JoltTick`): the tick, a 10-line band run down the screen every 128 frames, mode 3 to BG2HOFS/BG2VOFS from `clk_tbl` (bank `$7E`, game.inc); on only while the band runs (escapement, gears, pendulum maps). Otherwise free in the field (the HW showcase thread may use it for the letterbox; never on the same map) |
 
 ## Lighting (field/light.asm)
 - Map flag `dark` (4): window 1 cuts a ragged, flickering circle (radius 60) around the player, and
@@ -236,6 +238,23 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   BG1, BG2, OBJ and backdrop (`cgadsub_shadow $33`, COLDATA white decaying, `StormFlash`) with `SFX_STORM`.
   Storm maps must not use `night`, `dark`, `clouds` or `beam` (they share the colour-math shadows).
 
+## The Deep Clock (field/clockfx.asm, bank $EB; Chapter 8)
+- Pendulums: NPCs with move `swing` (mapc MOVES 6). The home cell is the bottom of the arc. `ClockFrame` (after
+  `DrawActors` in FieldFrame and ScriptFrame) moves each one along `PendTab` (clockfx_art.py: 256 phases, pivot
+  240 px up, +-36 degrees; phase = frame_count + home y) and draws a 32x32 brass bob (OBJ tiles 160-163,
+  176-179, 192-195, 208-211) on a rod of 8x8 segments (OBJ tiles 224-236, one per slope) to the top of the
+  screen, in the actor's sprite palette. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
+  `ClockCheck` (FieldMain, after SightCheck) runs the actor's script once per pass when the bob reaches the
+  player (|dx| < 18, dy -40..24; re-armed at |dx| >= 40).
+- Tick: HDMA ch7 (see the channel table) on the escapement, gears and pendulum maps.
+- Mira's lantern: on the wells, crown and heart, from `WL_MIRA` until `CL_CROWN`, a fixed-colour subtract
+  (`CLK_DIM`) on BG1/BG2/OBJ/backdrop. `DimTick` re-reads the flags every 8 frames and steps one level, so the
+  light drains while the scene that sets `WL_MIRA` plays, and comes back at `CL_CROWN`, with no script op.
+- `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
+- Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
+  segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
+  a dark one; for the Warden's second phase through a BtM7Init variant (the Ch8 build thread).
+
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as
 its own command (TOOLCHAIN.md). Data comes from tools/art/stage_art.py (build/gfx/stage.asm, included at the end of
@@ -281,7 +300,7 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
   Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
   palette n XOR 4, so the first four (the leader and early NPCs) are in palettes 4-7, which colour math affects:
   cloud shadows, night and darkness shade them like the ground.
-  NPC movement types: still, wander, pace_h, pace_v, face; `+watch` (bit 7 of the move byte, `AF_WATCH`) gives
+  NPC movement types: still, wander, pace_h, pace_v, face, swing (6, `MT_SWING`: a Deep Clock pendulum, see below); `+watch` (bit 7 of the move byte, `AF_WATCH`) gives
   any of them a sight cone (field/sight.asm `SightCheck`, main loop after `BeamCheck`): up to 4 cells ahead,
   |sideways| x 2 <= ahead, and every cell on the line between must be open (solid metatiles hide the player).
   Spotted, the guard's own script runs as if spoken to (`scr_actor` = the guard), then 180 frames' grace.

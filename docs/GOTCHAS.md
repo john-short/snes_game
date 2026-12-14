@@ -592,3 +592,14 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
+
+## The Deep Clock (art fix r1, Dec 14)
+- A painted room is cut into 16x16 metatiles, and a map can hold only 512 unique ones (mapc MAX_MT, RAM
+  `$7E4000`). Varied floors (plates, wear, shadows) eat that fast: align repeated textures to 16 px (the plate
+  floor is 32x32 on the room grid) and keep tone variants few, or the map won't compile.
+- The assembler tracks the M flag: macros such as QVRAM do `php`/A8/`plp`, so after them the assembler thinks
+  A is 8-bit. Put `.ai16` after a QVRAM block, or the next `lda #imm16` fails with "does not fit in 1 byte".
+- ts_clock replaces the floor pixels, so ch8.py can't find a room's top floor row by colour any more: it reads
+  `<room>:top` from build/gfx/clock_rooms.json.
+- Banks: every bank of the 4 MB ROM is assigned. The tileset packer leaves the tail of TS_BANKS empty, so new
+  banks come from there (ask the main build thread, which owns the map).

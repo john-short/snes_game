@@ -13,7 +13,7 @@ The generator named in each heading is the source of truth: change it and the 65
 - RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
   The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
 - Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.
-- NPC list: a count byte, then 9 bytes each: x, y, sprite, dir, move type (bit 7 = watch: a sight cone, mapc `pace_h+watch`), condition (word), script (word).
+- NPC list: a count byte, then 9 bytes each: x, y, sprite, dir, move type (0 still, 1 wander, 2 pace_h, 3 pace_v, 4 face, 6 swing (a Deep Clock pendulum); bit 7 = watch: a sight cone, mapc `pace_h+watch`), condition (word), script (word).
   Chests are appended as NPCs with move type 5. A chest's flag means "opened", and chests always spawn.
 - Condition word: 0 = always; otherwise a flag id, with the high bit meaning "unless" (see `CheckCondition`).
 - Warps (7 bytes): x, y, map (word), dest x, dest y, dir. Triggers (6): x, y, condition (word), script (word). Signs (4): x, y, script (word).

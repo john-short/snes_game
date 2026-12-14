@@ -100,11 +100,18 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    (one dressing per tower people), and it adds floors (`sand`, `basalt`), hazard decals (lava with wavy banks,
    steam, wind streaks: periodic so they cost few tiles), props (valve, lever, vane, dais, name steps, telescope)
    and `alts` with a mode (`walk`: blocks inside come off; `solid`: the cells block).
-   Chapter 8's Deep Clock is tools/art/ts_clock.py on the same kit: dressings `brass` (escapement, gears),
-   `conduit` (pendulum, Hall, wells) and `ember` (crown, heart); floor `plate` (diamond tread), mass `pit`, wall
-   `machine`, and painted decals for the clock's parts (gear discs with a spoke N-S or E-W, winders, pawls,
-   shutters, statues on plinths, wells, the dial, the lift, the chair, the face). One room per tileset (seven
-   sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
+   Chapter 8's Deep Clock is tools/art/ts_clock.py on the same kit, with its own look (art fix r1, Dec 14):
+   dressings `brass` (escapement, gears), `conduit` (pendulum, Hall, wells) and `ember` (crown, heart), each six
+   palettes that get darker and less saturated the deeper the room (`DRESS`); palette cycles (`CYCLES`, installed
+   over `Tileset.cycle` in build_clock): the conduit pipe pulse, turning gear teeth, plinth and lamp flames. A
+   `_post` pass (the `paint_room` wrapper) repaints the floor after the kit: 32x32 riveted plates (`plate_floor`,
+   spec `wear`), tread strips (`treads`), a carpet runner (`runner`), cast shadows (`cast`) and the 128-px periodic
+   machinery seen down the pit (mass `pit_deep`, only where the cell is OUT). Walls `machine`, `pipes`, `works`;
+   features gearwall/conduit/alcove/dialwall. Decals: gear discs with depth (rim, spokes, bridge, cycling teeth),
+   winders, pawls, levers, 14 keeper statues (`STATUE_KINDS`: orla, edda, gale, tobiah, varrin, liss, veil, mire,
+   ilse, hob, k1-k4; 28x58, big ones 40x84), the dark well (Mira's), the dial, the lift, the chair, the face.
+   Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
+   room per tileset (seven sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
    same cells, so a script can go from any state to any other (`tw_<room>_<alt>`, written by tools/maps/ch8.py).
    Preview: `python3 tools/art/ts_clock.py [rooms]` writes build/room_<room>.png.
    **Outdoor kit** (ts_tower, Hask and the Skerry isle): `wall_zones=[(shape, kind)]` paints the faces inside a
