@@ -486,19 +486,30 @@ What changed and why: docs/ECONOMY.md.
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
-  shaft and the foot of its last ramp. A bob's catch alternates a fight and a duck (`PD_DUCK`). The Regulator (L43
+  shaft and the foot of its last ramp. A bob's catch is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. The Regulator (L43
   boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
-  for one hero. The Warden L45, HP x2.6, no Rewind for now (its heal of power 200 undid ~1,400 HP in one cast).
+  for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
+- **The Warden** (`h8_start`, M2): three fights back to back. Phase 1 `warden_arms`: the four arms (brass, frost,
+  iron, glass; one weakness each), won when two fall (formation rule `win=2`). Phase 2 `warden`: the face, won at a
+  quarter HP (`stop`), HP x2.2, Rewind back at weight 1. Then `heal` and phase 3 `warden_song`: Orla alone, every
+  other hero's turn skipped, Mira's only command is **Sing**; each verse is a page of BtSay text and the next
+  `keeper_vN` song, and the fourth frees Orla (ghost fade). All three are `quiet` (no victory screen). Each arm and
+  boss can say a last line (`E(..., last=)`).
+- **Ending** (assets/scripts/ending.evt, M2): e8_after (the party at the lamps), e8_chair, the night (ep_night), the
+  morning in Brindle's lamp room, then the epilogue round the sea: Gallow, Hask, the abbey, the pilgrim road, Veil,
+  Fort Corvane (`tint night`), the Admiralty roof (`sky 7 fade`), Tolle House, Brindle, dusk; then `ending` runs the
+  credits (src/menu/credits.asm, pages from assets/scripts/credits.txt by tools/credits.py, song `credits`) and the
+  clear save: A saves the journey with GAME_CLEAR to a file in Mira's room (the Warden waits again), B goes to the
+  title. The ep_* maps are copies of the real maps made by tools/maps/ch8_end.py (no NPCs, warps or encounters).
 - **Sprites**: orla, robed (Clockwrights), hollow, liss (palettes 28-31), bob (a prop).
-- Test: tools/emu/play_ch8.py, exit 0 on dev (Dec 14): 31 fights won, L41 -> 44, the Warden beaten with the party at
-  ~30% HP; ~43 min with reading. Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
+- Test: tools/emu/play_ch8.py, exit 0 (Dec 14, M2): the chapter, the Warden's three phases, every ending map, the
+  credits and the clear save in File 1. `CH8_FROM=heart` starts at the heart's door (about 4 minutes). Standalone until Chapter 7's way down exists: New Game, the party set to L41 with
   tier-6 gear (a fixture, not a save), warp to the escapement. It reads collision live from WRAM (`live_grid`) so
   copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
-- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; phase 3's `keeper_v1-4` and the `ending`/`credits` songs are not used yet (the clock maps play `clock`, the Regulator
-  `regulator`, the Warden `warden`, the Hall memories and the crown `keeper`/`camp`); the Warden's three phases, its arms and the Sing command; after the Warden the game
-  returns to the title (EndingSequence is a stub): the ending, epilogue, credits and clear save are drafts
-  (drafts/ending.evt, credits.txt).
+- Open: the warp from gate_mouth (Ch7 M2) and chaining from build/ch7.state; the Mode 7 face for phase 2 (art
+  thread); what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
+  (milestones/ch8-play-r1).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
 - Script assets/scripts/ch6_interlude.evt (~2,300 words; flags IA_* in its header). Starts when the party boards at

@@ -312,19 +312,46 @@ script p8_shrine
 no:
   end
 
+# the kept lamp by the wells' dial: no save while one hero is down a well alone (W8_ON)
+script w8_shrine
+  text "A kept lamp on a bracket by the dial, its flame no bigger than a thumbnail, burning straight up in the still air."
+  heal
+  sfx heal
+  text "The small flame warms the hands and the heart."
+  if W8_ON -> no
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
 # a bob catches the party on its ledge (a sight cone, like the fort's watch)
+# A bob's catch is always a fight, and afterwards the party comes to in that ledge's wall niche, out of the
+# sweep (playthrough review r1: standing in the sweep re-caught the party until it wiped). One script per ledge.
+script p8_bob1
+  call p8_bob
+  setpos player 9 8
+  end
+
+script p8_bob2
+  call p8_bob
+  setpos player 10 17
+  end
+
+script p8_bob3
+  call p8_bob
+  setpos player 15 26
+  end
+
 script p8_bob
   sfx thud
   shake 4
-  if PD_DUCK -> duck
-  setflag PD_DUCK
   text "The pendulum sweeps the ledge, and something rides down on it."
   battle clock3
-  end
-duck:
-  clrflag PD_DUCK
-  text "The pendulum sweeps the ledge. They throw themselves flat, and it goes over with a roar of air."
-  end
+  fadeout
+  text "The swing throws them clear, into a niche in the wall. Behind them the bob goes over with a roar of air."
+  fadein
+  ret
 
 script p8_regulator
   if REGULATOR_BEATEN -> done
@@ -333,14 +360,14 @@ script p8_regulator
   text "Tamsin[sad]: It's been braking for a hundred years, then."
   sfx rumble
   shake 12
-  text "The spindle begins to turn. The balls lift on their arms, and swing out, and out, faster, until they're a blur of brass round it. The way west slams shut."
+  text "The spindle begins to turn. The balls lift on their arms, and swing out, and out, faster, until they're a blur of brass round it."
   text "Pell[surprised]: And now it thinks we're what's running too fast!"
   text "(Tip: the Regulator is a machine of spinning brass. Storm fouls it.)"
   battle regulator
   setflag REGULATOR_BEATEN
   music clock
   text "The governor shudders, and the balls drop, and the spindle runs down with a long falling whine and stops."
-  text "The way west grinds open. Past it, a hall, and statues, and small flames, a long double row of them going away into the dark."
+  text "To the west, through the arch, a hall, and statues, and small flames, a long double row of them going away into the dark."
 done:
   end
 
@@ -463,7 +490,7 @@ script k8_liss
   hide 11
   wait 40
   text "Dawn on the Rime Light. The lamp burning clear and white over the ice."
-  text "The keeper's chair, empty. The blanket on the floor. And on the back of the chair, where a six-year-old hung it to dry, a small red mitten."
+  text "The keeper's chair, empty. The blanket on the floor. The mug, still at its foot, and the lamp burning on without her."
   tint off
   wait 30
   text "Mira[sad]: ...Lost on the ice. That's what they told Father."
@@ -981,9 +1008,8 @@ script n8_door
   end
 
 # ===========================================================================
-# The heart: the lead-in and the Warden. The ending, epilogue and credits
-# are still drafts (drafts/ending.evt); until they are built, the game
-# returns to the title after the Warden.
+# The heart: the lead-in and the Warden. After the song, the ending runs on
+# (ending.evt: e8_after in this room, then the epilogue's stage maps).
 # ===========================================================================
 script h8_init
   if WARDEN_BEATEN -> done
@@ -996,12 +1022,18 @@ script h8_init
   text "The heart of the Deep Clock."
   text "A floor of gold and black, perfectly round, so wide the lantern can't find the far side of it. Numerals as tall as a house are set in the brass round its rim. It's a clock face. They're standing on it."
   text "At the four quarters of the face, four iron lamp stands. Their lamps are dark."
+  pan 16 19 2
   text "And in the middle, where the hands meet, a chair. A plain wooden keeper's chair, the kind every lamp room on the sea has one of, worn pale on the arms. Somebody is sitting in it."
+  pan player 2
 done:
   end
 
 script h8_start
   if WARDEN_BEATEN -> done
+  move player up
+  move player up
+  move player up
+  move player up
   sfx thud
   text "Tick."
   text "A woman made of light and brass, very still, with her hands on the arms of the chair. Behind her, folded against the floor like a beetle's legs, four great arms of the Clock."
@@ -1022,16 +1054,21 @@ script h8_start
   text "Mira: I'm sorry. No."
   text "Osk: Arms. Four of them. Mira, get behind me."
   text "Mira: Osk. Not behind. Beside."
+  # the Warden in three phases (CH8_ENDING.md 7.2; enemies.py warden_arms / warden / warden_song)
+  battle warden_arms
+  text "Two of the great arms hang broken over the face. The other two fold back behind the chair, slowly, like a hand drawn back from a fire."
+  text "Orla: I kept it. I kept all of it. Why is it never enough?"
+  shake 40
+  text "The clock face under their feet begins to turn."
   battle warden
-  setflag WARDEN_BEATEN
-  hide 10
   music keeper
   text "The hands stop. The turning stops. Orla sways in the middle of the face, and the kept lights in her flicker like candles in a door draught."
   text "Orla: Give it to me. The little pin. It's warm. It's so warm."
-  text "Mira: (Not taken. Not kept. Given. Every verse I have.)"
-  flash
-  text "She sings it all, start to finish, and this time she doesn't stop at the end. The black of the face turns gold from the middle outward, like a sunrise seen from above."
-  fadeout
-  ending
+  text "Mira: (Not taken. Not kept. Given.)"
+  text "Mira: (Every verse I have. All of them.)"
+  heal
+  battle warden_song
+  setflag WARDEN_BEATEN
+  call e8_after
 done:
   end
