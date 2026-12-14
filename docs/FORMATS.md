@@ -45,6 +45,10 @@ The generator named in each heading is the source of truth: change it and the 65
   `F` is the **face byte**: `$80 + face id` shows that portrait (build/gfx/faces.inc, FaceTable in bank `$F7`), `$FF`
   shows none. It is always raw: `compress` tokenises it as `byte + $100` so it is never paired, and `decompress` /
   `TextGetc` copy the byte after `$0E` unchanged. Never read it as a character.
+- Field sprite sheets (sprites.asm): `SpriteSheetTable` has 4 bytes a sheet (24-bit address of frame 0, palette
+  id); a frame is 192 bytes (16x24, 3 rows of 2 4bpp tiles) at `base + frame*192`. Frames 0-8 are down, up and left
+  (idle, step 1, step 2); posed sheets add frames 9-16 (emotes.py `POSES`). `PoseFrame` follows the table: 8 bytes a
+  sheet, the frame for each pose or `$FF`.
 - Portraits (bank `$F7`, tools/art/portraits.py): `FacePals` (32 bytes per distinct palette), then `FaceTable`: per
   face `FACE_REC` = 74 bytes, one word palette offset and 36 words of absolute tile addresses (6 rows of 6 tiles,
   row-major) into `FaceTiles`, a deduped pool of 4bpp tiles. Source art: `assets/portraits/<key>[_<expr>].png` +

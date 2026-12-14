@@ -22,10 +22,10 @@
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A5` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A5`) |
-| `$A8-A9` | field sprite sheets |
+| `$A8-AA`, `$FE` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` follows `SpriteSheetTable` in `$A8`) |
 | `$AB` | battle party frames (32x32, 10 poses x 4 heroes) |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
-| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`), unused since compression |
+| after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, then `$FF`), unused since compression |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`; 26 backdrops fill `$C0-$CF`, `$F0-$F5`) |
 | `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
@@ -35,7 +35,7 @@
 | `$F0-F6` | more battle backdrops (after `$CF`; `$F8-FD` are tileset banks) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
-| `$FE` | dialogue spill (scriptc SPILL_BANKS); enemy pictures stop at `$A7` |
+| `$FE` | the last field sprite sheets (sprites.py `SPRITE_BANKS`; it was a dialogue spill bank, unused since compression); enemy pictures stop at `$A7` |
 | `$FF` | dialogue spill (see the script row above) |
 
 The exact addresses are in `build/lantern.sym` and `build/lantern.lst`. A bank

@@ -229,6 +229,10 @@ than cutting the art: that is per-map tile streaming at no engine cost.
    `sheet_frames`, not `body_frames`, when you want what ships.
 6. No two named people share a sheet (sprite review r1): change the hair, extras or palette, or add a custom touch.
    The Hask Varrin use palettes 22-25 (brown, silver, dark, grizzled), never Osk's palette 1.
+7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
+   sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
+   (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
+   build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
 
 ## A playable hero's battle look
 Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
