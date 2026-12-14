@@ -22,12 +22,53 @@ an MML channel drift, a missing legend or metatile, or a failed `.assert`.
 | `python3 tools/emu/play_ch5.py` | Chapter 5 from `build/ch4_end.state` (the Shoals): the crossing, the capture, the interview, Tamsin, Osk, Pell, the bunk, the armoury, the signal flags, Vash, the oubliette, the Argus (Mode 7) and the sea-gate (`CH5_END`). Exit 0 = pass; `build/play_ch5.png` | ~10-20 min (yard grinding) |
 | `python3 tools/emu/play_ch6.py` | Chapter 6 part 1 from `build/ch5_end.state`: Hob's bed, Teo and the Gristle, sailing the Mode 7 world map (path-finding bot, `Play.sail`), Hask's elders, the Skerry Light (valves, names, Cinder Matron), Gale Rock (sentry, wind hall, barracks, gallery, Tempest Roc, Corvane), Interlude A (the tide race, the flooding precinct, the chancel), the Mire Light (`play_ch6_mire.py`). `Play.sail` aims at the farthest waypoint in line of sight. `LS_SAVE_IA=1` saves `build/ch6_ia.state` at the race start and stops. Exit 0 = the Mire Light lit; `build/play_ch6.png` | ~15 min |
 | `python3 tools/emu/play_ch6_rime.py` | Interlude B and the Rime Light from `build/ch6_lantern.state` (play_ch6_lantern.py writes it): aboard at Veil's quay, the Rime Shelf (the *Tern* talked down), the Brindle morning, over the ice to the Rime Light (braziers, the ice seal, Mira alone: the mirror floor, the sliding ice, Mend on the Hoarfrost, Liss's book, the five lights). Exit 0 = `CH6_END`, saves `build/ch6_rime.state`. `LS_IB_FIGHT=1` fights the *Tern* instead (no crew list; saves nothing) | ~1 min |
+| `python3 tools/emu/play_ch7.py` | Chapter 7 (Seabed Gate) from `build/ch6_rime.state`. Exit 0 = pass | |
+| `python3 tools/emu/boss_balance.py [names] [-n 20]` | boss difficulty over many seeds: replays each `build/bosses/<formation>.state` (saved by the chain at the boss's first menu) with N battle seeds and the chain's own battle policy; prints win %, party HP left at the victory jingle (median and 10th percentile), lowest HP, fight length. `--json OUT`; `--boss-hp/--boss-atk/--boss-mag X` for a what-if (WRAM only). Run it before calling a boss too hard or too easy | ~10 s a seed |
 | `python3 tools/emu/test_battle_target.py` | regression: heal targeting in battle | seconds |
 | `python3 tools/emu/bd_shots.py [names]` | screenshots of battle backdrops in a real fight (test ROM in Gull Cave, `battle_bg` poked per backdrop; two shots 2.5 s apart show the parallax). Writes `build/bd_shots/` and `build/bd_shots.png`, rebuilds the normal ROM | ~1 min + 20 s each |
 | `python3 tools/data/balance.py` | battle math per encounter group and level (optimistic: full HP each fight) | seconds |
 
-Run play_ch1 .. play_ch6, play_ch6_lantern and play_ch6_rime after any change to the field, battle, scripts, maps or balance. Each new chapter gets a playthrough script that starts from the previous one's end state (`play_chN.py` writes `build/chN_end.state` + `.rom` hash).
+Run play_ch1 .. play_ch6, play_ch6_lantern, play_ch6_rime, play_ch7 and play_ch8 after any change to the field, battle, scripts, maps or balance. Each new chapter gets a playthrough script that starts from the previous one's end state (`play_chN.py` writes `build/chN_end.state` + `.rom` hash).
 **Don't rebuild while an emulator script runs**: nav reads `build/` and `assets/maps`.
+
+## Pre-push gate (mandatory for every push to dev)
+About 17 threads merge into `dev`; one red push stalls all of them. Before **every** push to `dev`:
+1. `git fetch origin dev && git merge origin/dev` on your branch (the gate must test what dev will become).
+2. `python3 tools/gate.py`: `tools/check.sh` (build + pytest), then the smoke chain (play_ch1, play_ch2), about 8 minutes.
+   A docs-only change may run `tools/check.sh` alone.
+   Add `--full` (whole chain, about 35 minutes) or `--from play_chN` (the chapter you touched to the end) when you
+   change the battle or field engine, scripts, maps, balance, the NMI/WaitFrame path, or anything that changes timing.
+3. Push only on `gate PASS`. Quote the summary from `build/gate.txt` in your report or merge commit body.
+4. If dev was already red before your merge (the same step fails on plain `origin/dev`), say so to the dev-health
+   thread (memory ownership.md) instead of pushing a fix for someone else's area.
+The gate lists `retried:` and `lag:` lines as warnings. A retry means a fight was lost on its first seed: tell the
+economy/difficulty owner if it's a boss, with `tools/emu/boss_balance.py` numbers.
+
+## Deterministic tests
+Fifteen threads merge into `dev`, and any timing change (audio, FX, enemy motion, menus) used to shift the one shared
+RNG and flip scripted boss fights. The chain is now built so a fight's outcome depends only on the fight:
+- **Two RNG streams in the game.** `Rand`/`RandRange` (rng_state) decide outcomes: encounters, battle rolls, enemy
+  choices, drops. `RandFx`/`RandRangeFx` (rng_state+2) are for looks only: battle FX particles, NPC wander, storm
+  flashes, title embers. New cosmetic code must use `RandFx` (GOTCHAS "Testing traps").
+- **A seed per fight.** When a fight's first command menu opens (no battle roll happens before it), `playkit.Fights`
+  writes rng_state from `PLAY_SEED` (default 1), the script, the formation and how many times that script has met it.
+  After the fight it writes another, so later encounters don't depend on how many rolls the fight took. Normal play is
+  unchanged: only the bots write the seed.
+- **A lost fight is replayed like a player reloading.** The bot reloads the first-menu state and fights again with the
+  next seed, up to `PLAY_TRIES` attempts (default 3). Every retry prints `** LOST <formation> ... replaying`, the
+  result line counts `retries N`, and the chain ends with `retried: ...`. `PLAY_STRICT=1` allows one attempt (fails on
+  the first loss). A retry is a balance signal, not noise: check that boss with boss_balance.py.
+- **Taps wait for the game.** `Driver.tap` holds a button until the game loop has read it (`pad_held`) and releases
+  until it has seen the release, so lag can't eat a menu press. Fights where a tap waited 4+ frames are listed on a
+  `lag:` line: that battle runs well under 60 fps.
+- **Logs.** Each chain script writes `build/fights/<script>.jsonl`: one line a fight (formation, boss, map, levels, HP
+  before, each attempt's seed and result, HP left % at the victory jingle, lowest HP %, lag). Boss fights also save
+  `build/bosses/<formation>.state` + `.json` (`PLAY_BOSS_STATES=0` turns that off) for boss_balance.py.
+- **Difficulty is measured statistically.** `python3 tools/emu/boss_balance.py` replays each saved boss state with
+  20 seeds (`-n`). The boss numbers belong to the economy/difficulty owner (docs/ECONOMY.md); test threads measure and
+  report, they don't retune.
+- Other seeds: `PLAY_SEED=7 python3 tools/emu/play_ch3.py` replays the chapter with a different seed family; a chain
+  that only passes on one family is luck.
 
 ## Emulator harness (tools/emu/)
 - Cores: libretro snes9x and bsnes, built in `/home/user/ext` (`make` in `ext/snes9x/libretro`; `make target=libretro` in `ext/bsnes`).
@@ -36,7 +77,7 @@ Run play_ch1 .. play_ch6, play_ch6_lantern and play_ch6_rime after any change to
   bsnes from `https://github.com/bsnes-emu/bsnes` (`make -C bsnes target=libretro`).
 - `emu.py`: `Emulator(rom)`, `.run(frames)`, `.set_buttons(...)`, `.press()`, `.screenshot(path, scale)`, `.wram[...]`, `.read16()`, `.save_wav()`.
   There's also a CLI for quick shots and WAV capture.
-- `drive.py`: `Driver` with `r8/r16(sym)` (WRAM by symbol name from `build/lantern.sym`), `pos()`, `tap(button)`, `step(dir, n)`, `face`, `shot`.
+- `drive.py`: `Driver` with `r8/r16(sym)` (WRAM by symbol name from `build/lantern.sym`), `pos()`, `tap(button)` (waits until the game loop has read it; `lag_taps`/`lag_max` count the waits), `step(dir, n)`, `face`, `shot`.
 - `nav.py`: `Nav(driver)` with `goto(x, y)` (BFS over map collision and NPCs), `talk(dir)`, `finish()` (advance dialogue), `busy()`, `map_name()`.
   Nav knows the map source, not runtime changes like copytile: mark opened cells passable in `n.grid(map)` (`Play.open_cells`).
   Paths never cross a warp cell unless it is the target (so walking past a stair doesn't change maps).
@@ -61,7 +102,7 @@ Run play_ch1 .. play_ch6, play_ch6_lantern and play_ch6_rime after any change to
 - Look at screenshots yourself: a passing script doesn't prove the screen looks right.
 
 ## Commit checklist
-1. Build passes, then pytest, then play_ch1 (and any chapter scripts).
+1. `python3 tools/gate.py` passes on the tree merged with origin/dev (see "Pre-push gate"; `--full` for engine changes).
 2. **Update the docs in the same commit**: the doc for the system you touched, STATUS.md (what works now, what's left),
    GOTCHAS.md for any trap you hit, and DESIGN.md or CONTENT.md if the content plan changed.
 3. Commit to `dev` with the attribution trailer the session gives; push with `git push -u origin dev`.

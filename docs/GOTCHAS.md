@@ -203,7 +203,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A scripted fight takes its backdrop from the map's encounter group. A boss room with no encounters still needs a quiet group with the right backdrop (`archive_quiet`), or the fight is on the beach.
 - Don't tap A blindly during battle rounds in a scripted player: a stray A picks a command the instant the menu opens. Wait for `bt_mcur` (nonzero = a menu is waiting for input).
 - `balance.py` ignores statuses (poison, weak, silence) as well, so it's optimistic. The emulator playthrough is the real test.
-- The bots never use items in the field. Long dead-end rooms need a lamp, or the bot must walk back to one (play_ch3's ossuary loop). playkit's `battle()` auto-equips the best gear first by writing WRAM, so new chest gear is used.
+- The bots use items in the field only through `Play.field_heal`. Long dead-end rooms need a lamp, or the bot must walk back to one (play_ch3's ossuary loop). playkit's `battle()` auto-equips the best gear first by writing WRAM, so new chest gear is used.
 - `balance.py` assumes full HP and Arts at the start of every fight, so it's optimistic. The emulator playthrough is the real test.
 - Test builds (`LS_START`, `LS_LEVEL`) change the ROM. Rebuild plainly before committing or running the real playthrough.
 - bsnes: no WRAM access from the harness. Use taps and screenshots only.
@@ -213,6 +213,16 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A silenced hero can't open Arts (the battle shows "Silenced" and returns to the menu). A bot that keeps choosing Arts loops forever: check `b_status` bit `$0008`.
 - `enemy_gfx.py` tile totals vary by a few tiles between runs (set/dict order in the converter): don't treat a small change in that number as an art change.
 - A scripted player that presses A too fast re-triggers NPCs and shrines. Wait until the dialogue isn't `busy()`.
+- **Looks use `RandFx`, game logic uses `Rand`.** Battle FX particles, NPC wander, storm flashes and title embers call
+  `RandFx`/`RandRangeFx` (the second state word, rng_state+2). Anything that decides an outcome (encounters, hit and
+  damage rolls, enemy choices, drops) calls `Rand`/`RandRange`. A new effect on `Rand` shifts every later battle roll and
+  flips scripted fights again (docs/WORKFLOW.md "Deterministic tests").
+- **Lag ate bot taps.** The game reads the pad once per game loop (WaitFrame). When a battle ran at 15-30 fps (backdrop
+  parallax + FX in one frame), a 2-frame hold was never seen and the bot picked the wrong command or target. `Driver.tap`
+  now holds until `pad_held` shows the button and releases until it clears; the chain prints a `lag:` line for fights
+  where a tap had to wait 4+ frames. Treat that line as a performance bug, not test noise.
+- **Don't trust one scripted boss fight for balance.** A single run is one seed. Use `tools/emu/boss_balance.py` (many
+  seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
 ## Content conventions
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
@@ -390,7 +400,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Fixed-step note timing in a long emulator render drifts (the driver tempo isn't exactly the nominal bpm):
   after ~15 instruments tuning.py was reading the release of one note and calling it drift. Find each onset.
 - An instrument with `div=2` (kick, snare, tom) is stored at half rate and its native note is an octave higher
-  (72): play it at o5 to hear it as designed. The snare at o4 sounded an octave low with no crack for months.
+  (72): play it at o5 to hear it as designed. The snare at o4 sounded an octave low with no crack for months, and so did the `hit` SFX (the commonest sound in a
+  fight, -35 dB A-weighted) until Dec 14. In an SFX a drum sample alone stays quiet as heard: a noise burst (`n`) gives it its bite.
 - double_lead.py's transpose goes on the `@inst` line; it once landed on a leading comment and did nothing.
 
 - **Generated data labels share the code's namespace.** m7world.py writes `WorldCreep:` (and every other `World*` table) into build/gfx/world.asm; a code label of the same name in world.asm fails with "symbol redefined". Name routines `...Tick` / `...Setup`.
@@ -565,6 +576,19 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   release of a loud kick or tom is itself a step. Fix fast drum re-keys in the arrangement (fewer, slower hits).
 - `song_report` clk counts sharp percussive onsets too: a woodblock or pizz at 152 bpm reads as ~10 clicks/min in a
   sparse mix and disappears once a sustained layer masks it. Find the source with per-channel mutes before changing gates.
+
+- **Frame overruns eat the bots' taps (and players' presses).** The pad is read once per game loop in WaitFrame; when a
+  loop's work (WaitFrame's HDMA builds: EmBuild, BdBuild, FX) runs past vblank the loop drops to 30/20/15 fps and a
+  2-frame `drive.tap` can fall between two reads. Bots then pick the wrong command or target and lose "easy" fights
+  (Dec 14: Bellwraith, the frigate, Rime packs). Keep per-frame builds cheap (EmBuild skips unchanged frames; BdBuild
+  builds a quarter per frame). A game-wide NMI pad latch fixes the drops but changes bot behaviour elsewhere (play_ch5
+  and play_ch6 broke): the UI thread's latch is gated by `pad_buf` (list menus only).
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- A new battle backdrop name goes in three lists: backdrops.ORDER, datac.BACKDROPS (same order, append at the end)
+  and an ENCOUNTER_GROUPS entry that names it; the map's `encounters=` picks the group. A fresh scene is ~20 KB, a
+  bank each: the backdrop banks (`backdrops.BANKS`) must have a whole free bank, gaps don't help.
+- Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
+  `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
+  bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.

@@ -194,20 +194,57 @@ def folio_golem():
     L = [2, 3, 4, 5]
     p = Paint(64, 72, [L, [6, 7], [8, 9], [10, 11], [12, 13]])
 
-    def book(x, y, w, h, ramp):
-        p.poly([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], lambda xx, yy: ramp[1] if yy < y + 2 else ramp[0])
-        p.line(x + w - 1, y + 1, x + w - 1, y + h - 1, 11)    # page edge on the lit... far side
-        p.line(x, y, x + w, y, 1)
-    # legs: two leaning stacks
-    for (x0, lean) in ((16, -1), (34, 1)):
+    def rect(x0, y0, x1, y1, col):
+        for yy in range(int(y0), int(y1)):
+            for xx in range(int(x0), int(x1)):
+                p.set(xx, yy, col)
+
+    def flat_book(x, y, w, h, cover):
+        """A book lying flat, its page block toward us: cover boards top and
+        bottom, cream pages between (ruled), the spine end dark on the right."""
+        rect(x, y, x + w, y + h, 10)
+        for yy in range(y + 1, y + h - 1):
+            if (yy - y) % 2 == 0:
+                p.line(x + 1, yy, x + w - 2, yy, 11 if yy < y + h - 2 else 10)
+        p.line(x, y, x + w - 1, y, cover[1])
+        p.line(x, y + h - 1, x + w - 1, y + h - 1, cover[0])
+        p.line(x + w - 1, y, x + w - 1, y + h - 1, cover[0])
+        p.line(x - 1, y, x - 1, y + h - 1, 1)
+
+    def spine(x, y, w, h, ramp):
+        """A book standing up, spine toward us: a light edge on the left, two
+        tooled bands near the ends, a dark gap on its right."""
+        rect(x, y, x + w, y + h, ramp[0])
+        p.line(x, y, x, y + h - 1, ramp[1])
+        if w > 3:
+            p.line(x + 1, y, x + 1, y + h - 1, ramp[1])
+        for by in (y + 2, y + h - 3):
+            p.line(x, by, x + w - 2, by, 11 if ramp[0] != L[3] else 13)
+        p.line(x + w, y, x + w, y + h - 1, 1)
+        p.line(x, y - 1, x + w - 1, y - 1, 1)
+    RAMPS = [[L[0], L[2]], [6, 7], [8, 9], [L[1], L[3]]]
+    # legs: two stacks of books lying flat, page blocks toward us, set askew
+    for (x0, lean) in ((15, -1), (34, 1)):
         for k in range(5):
-            w = 12 - (k % 2) * 2
-            book(x0 + lean * (4 - k) * 0.6, 58 - k * 4, w, 4, [L[1], L[2]] if k % 2 else [6, 7] if k % 3 else [8, 9])
-    # torso: a big bound mass of ledgers
-    for k in range(7):
-        w = 30 - abs(3 - k) * 2
-        ramp = [[L[1], L[3]], [6, 7], [8, 9], [L[0], L[2]]][k % 4]
-        book(17 + abs(3 - k), 18 + k * 5, w, 5, ramp)
+            w = 13 - (k % 3)
+            flat_book(int(x0 + lean * (4 - k) * 0.7 + (k % 2)), 59 - k * 4, w, 4, RAMPS[(k + (lean > 0)) % 4])
+    # torso: three shelves of books standing on end, a flat stack in each,
+    # uneven tops (the silhouette is books, not a box)
+    seq = [5, 3, 4, 6, 3, 5, 4, 3, 5, 6, 4]
+    for t, (y0, y1, xa, xb) in enumerate(((18, 29, 19, 46), (30, 41, 16, 49), (42, 52, 18, 47))):
+        x = xa
+        i = t * 3
+        while x < xb - 2:
+            w = min(seq[i % len(seq)], xb - x)
+            if i % 5 == 2 and w >= 4:                         # a short flat stack
+                for k in range(2):
+                    flat_book(x, y1 - 4 - k * 4, w + 3, 4, RAMPS[(i + k) % 4])
+                x += w + 4
+            else:
+                drop = (i * 7) % 3                            # uneven tops
+                spine(x, y0 + drop, w, y1 - y0 - drop, RAMPS[i % 4])
+                x += w + 1
+            i += 1
     p.line(17, 22, 48, 50, 12); p.line(48, 22, 17, 50, 13)    # chains across
     p.line(18, 22, 49, 50, 13)
     # the lamp in its chest
@@ -219,7 +256,10 @@ def folio_golem():
     for (x, y) in ((60, 46), (6, 48)):
         p.blob(x, y, 4.5, 3.2, L)
     # head: a single heavy atlas with a slit of light
-    book(22, 6, 20, 11, [L[1], L[3]])
+    flat_book(22, 6, 20, 11, [L[1], L[3]])
+    rect(22, 7, 42, 16, L[1])                                 # its board cover toward us
+    p.line(22, 7, 41, 7, L[3]); p.line(22, 7, 22, 15, L[3])
+    p.line(41, 8, 41, 16, 1)
     p.line(26, 11, 38, 11, 14); p.line(27, 12, 37, 12, 15)
     p.line(22, 6, 42, 6, 13)
     for (x, y) in ((14, 16), (50, 14), (44, 4), (10, 26)):    # page scraps

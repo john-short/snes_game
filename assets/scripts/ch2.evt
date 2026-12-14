@@ -142,7 +142,7 @@ script g_init
   move player down5 left8
   face player up
   spawn 14 osk 15 31 up
-  spawn 15 officer 17 31 up
+  spawn 15 durrow 17 31 up
   spawn 13 corvane 21 28 left
   setpos 2 21 27
   face 2 left

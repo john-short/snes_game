@@ -321,7 +321,7 @@ def shelf():
     for x in range(11, 22):
         m.trigger(x, 20, 'b6_tern', 'unless IB_STOOD')        # the picket hails them
     m.set(13, 11, 'brazier')                                   # the picket's fire
-    m.npc(15, 9, 'officer', 'down', 'still', 'b6_wick', 'if IB_STOOD')       # Wick Aldous, acting captain
+    m.npc(15, 9, 'wick', 'down', 'still', 'b6_wick', 'if IB_STOOD')       # Wick Aldous, acting captain
     m.npc(20, 12, 'fishwife', 'left', 'still', 'b6_hannah', 'if IB_STOOD')   # Hannah Rook, cook
     m.npc(12, 11, 'sailor', 'right', 'still', 'b6_crew', 'if IB_STOOD')
     m.init = 'b6_shelf_init'

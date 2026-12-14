@@ -12,7 +12,7 @@
 # ---------------------------------------------------------------------------
 script b6_shelf_init
   if IB_STOOD -> later
-  spawn 10 officer 16 9 down
+  spawn 10 wick 16 9 down
   spawn 11 marine 13 10 down
   spawn 12 marine 19 10 down
   spawn 13 sailor 11 12 right
