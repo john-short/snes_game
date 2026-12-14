@@ -123,10 +123,12 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
 - Mira is seventeen. Liss Tolle kept the Rime Light twelve years and was lost there **eleven years ago**, when Mira was six.
   The Brindle stone says LOST ON THE ICE (Hob's story); the Rime log shows she sat up with "something in the lamp". Mira
   has seen Liss's hand once, on the back of one of Hob's charts (Ch1 dresser: "Back before the ice sets...").
-- Liss's lantern pin is **tin**, not silver. Hob's mother kept Brindle (she lit the Brindle lamp in "the big storm").
+- Liss's lantern pin is **tin**, not silver. Hob's mother, Edda Tolle, kept Brindle; she rowed out and lit the Varrin's
+  Skerry in the great storm, the winter its Varrin keeper lay sick (Interlude B; her Hall statue in Ch8).
 - The Varrin chart: Hob told Mira he won it at cards; Maro sold it to him in the spring (Mira says so at Hask).
-- The Keeper's Song has four verses: the first is sung to the lamp every morning (Mira sings it for Hob on day 37);
-  the second is the Abbess's; the third Hob's; the last is the Rime Light's own. Liss's saying, which Hob passes on:
+- The Keeper's Song has four verses (texts in CH8_ENDING.md 2.6): the first, the morning verse, Hob sings to the lamp
+  but has never taught Mira ("you'll have it when the lamp's yours: I promised your mother"); she learns it in Ch8's
+  Hall of Keepers. The second is the Abbess's (Ch3), the third Hob's (day 37), the last the Rime Light's own. Liss's saying, which Hob passes on:
   "Every keeper climbs the last stair on her own."
 - The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
   three and a flickering fourth after the Rime.

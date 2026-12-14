@@ -173,15 +173,14 @@ script b6_home
   text "Hob: There's a third verse. To the song. Ilse gave you the second, the one that holds the bells. I've been lying here a month deciding whether to give you the third."
   text "Mira: Why wouldn't you?"
   text "Hob: Because it's the true one. The first verse is the one we sing to the lamp of a morning. The second is the one that holds. The third's the one that says what it costs."
-  text "Hob: You've had the first through the floor every morning of your life. Sing it to me. ...There. You knew every word. You just never sang it out loud."
-  text "Hob: My mother sang it to me the night before she went up to light the Brindle lamp in the big storm. Liss sang it on this bed, the night before the Rime. I've never sung it since."
+  text "Hob: My mother sang it to me the night before she rowed out to light the Skerry in the great storm, the winter its Varrin keeper lay sick. Liss sang it on this bed, the night before the Rime. I've never sung it since."
   text "He closes his eyes. And then, quietly, in a voice that was a good voice once, Father sings."
   music keeper
   sfx confirm
   text "\"Give the lamp what light you keep; it burns the longer while you sleep. And should you wake, then wake and go; and should you not, the sea will know.\""
   text "Mira sings it back to him, line by line, the way she learned the Abbess's verse. She gets the last line wrong the first time, and the second time she gets it right."
   text "Mira learned the third verse of the Keeper's Song."
-  text "Hob: That's it. That's the whole of it but the last verse. And the last one I don't know. Liss knew it. Liss had it from the keeper at the Rime before her. She never told me. She said it was the Rime Light's, and you learn it up there or not at all. Every keeper climbs the last stair on her own, she said."
+  text "Hob: That's it. That's all of it I can give you. The first one you'll have when the lamp's yours: I promised your mother. And the last one I don't know. Liss knew it. Liss had it from the keeper at the Rime before her. She never told me. She said it was the Rime Light's, and you learn it up there or not at all. Every keeper climbs the last stair on her own, she said."
   text "Mira: Then I'll learn it up there."
   text "Hob: You will. And then you'll come back down, and you'll sleep as long as you like, and I'll sit on the end of the bed and Rhee can do the porridge."
   text "Mira: Promise?"
