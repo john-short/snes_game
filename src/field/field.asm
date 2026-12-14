@@ -333,6 +333,7 @@ FieldFrame:
  jsl StreamMap
  jsl OamClear
  jsl DrawActors
+ jsl StormTick           ; rain sprites and lightning (storm.asm)
  jsl AnimTick
  jsl WaitFrame
  A16

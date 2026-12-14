@@ -540,14 +540,15 @@ script k6_relight
   text "Mira strikes the flint."
   sfx puzzle
   flash
+  music relit
   text "The flame catches. The shard takes the light and throws it into the lens, and the lens throws it out over the reef, and the Skerry Light burns."
   text "It's like breathing out. Something goes out of Mira with it, out along the beam: a little warmth, a little weight. Her knees go soft and Tamsin catches her elbow without being asked."
   setflag SKERRY_LIT
-  music keeper
   text "Out in the dark, far below, the beam swings across the dry reef and the white coral and the black vents, and as it passes, very faintly, the sand in the south channel darkens. Wet."
   text "Elder Maro, very quietly, begins to sing. Not the Keeper's Song: an old Varrin diving song, the one they sing on the boats going out. Senn joins in, off-key."
   text "Osk doesn't sing. He stands at the rail and watches the light go round, and every time it passes over the steps below, over the names, he nods once, as if somebody had said hello."
   text "Osk: ...Hello, Da."
+  music keeper
   text "Pell: The water's coming back. In the channel. Look. A hand's width. Less."
   text "Elder Maro: A hand a day, the old ones said. The reef will drink first. Then the town. We'll have to bring the boats down off the coral before they float away."
   text "Tamsin: Your people will have water under them again inside a month."
@@ -567,4 +568,316 @@ script w6_tower_flags
   setflag MIRE_LIT
   setflag VEIL_LIT
   setflag RIME_LIT
+  end
+
+# ===========================================================================
+# Gale Rock Station (the Admiralty's tower, Squall Banks)
+# Tamsin's first posting. A skeleton crew still holds it on Corvane's last
+# order. Each marine Tamsin talks down is a fight skipped and a hand who
+# rigs the storm sail later (G6_TALK1-3, counted in Interlude A).
+# Flags: G6_ARRIVED, G6_M1 (the sentry dealt with), G6_TALK1, G6_GUST,
+# G6_VANE (the wind hall's vane turned: the draught blows west), G6_F2,
+# G6_ORDERS (read the sealed order), G6_M2, G6_TALK2, G6_M3, G6_TALK3,
+# G6_GALLERY, G6_TOP, ROC_BEATEN, GALE_LIT, G6_CORVANE.
+# ===========================================================================
+script q6_isle_init
+  if G6_ARRIVED -> done
+  setflag G6_ARRIVED
+  fadein
+  text "Gale Rock Station squats on its ridge like a fist. Admiralty granite, whitewashed, a navy band painted round it at every floor, and on top a lamp room with every pane still whole and every pane dark."
+  text "The wind never stops here. It comes over the Squall Banks off the dry reefs, full of grit, and somewhere above the station it has found a storm to bring with it."
+  text "Tamsin: My first posting. Sixteen years old. I scrubbed that step every morning for a year."
+  text "Osk: It's a clean step."
+  text "Tamsin: It was a cleaner step. ...There's a sentry. They kept a watch. Of course they kept a watch."
+done:
+  end
+
+script q6_door
+  text "A marine sentry stands square in front of the door, rifle across his chest, rain running off his hat."
+  call q6_sentry
+  end
+
+script q6_sentry
+  if G6_M1 -> done
+  text "Sentry: Halt. This station is closed by order of the Admiral. Turn your boat round and sail on."
+  text "Tamsin: Corporal Dunne. You've grown a moustache. It isn't working."
+  text "Sentry: ...Cadet Hale? Ma'am. Lieutenant, I mean. They said you'd gone over. They said at the fort you'd shot a man and run off with prisoners."
+  text "Tamsin: I didn't shoot anyone. The rest is true."
+  text "Sentry: Then I can't let you in, ma'am. Orders. The lamp's out for storm damage and nobody goes up."
+  text "Mira looks at Tamsin. Tamsin looks at the sentry, and doesn't say anything, as if she's waiting to be told which kind of officer to be."
+  ask "Tell him the truth about the lamps?"
+  choice -> lie
+  text "Mira: There's no storm damage. The Admiral's men took the heart out of every lamp on this sea, the same night. They did it at the Skerry Light. They did it at Brindle, to my father's lamp."
+  text "Tamsin: I did it at Brindle. With my own hands. I'm telling you because you'll find out anyway, and I'd rather you heard it from me."
+  text "Sentry: ...We had the order sealed. Nobody opened it. The sergeant keeps it in the order book."
+  text "Sentry: I'm not going to shoot you, ma'am. I never would've. I'm going to go and stand somewhere drier, and if the sergeant asks, you came round the back."
+  setflag G6_TALK1
+  goto passed
+lie:
+  text "Mira: We're the repair crew. From Gallow. The Admiralty sent for us."
+  text "Sentry: With a Varrin and a lieutenant who's on every wanted board from here to the Veil? ...No, miss. I'm sorry."
+  text "He raises his rifle. Behind him, the door opens and two more marines come out into the rain."
+  battle gale_m1
+passed:
+  setflag G6_M1
+  hide 2
+done:
+  end
+
+script q6_shrine
+  text "A storm lantern in a brass cage, bolted to the wall of the guardhouse. Someone has kept it trimmed."
+  heal
+  sfx heal
+  text "Out of the wind for a minute, the party gets its breath back."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end
+
+# ---- floor 1: the wind hall ----
+script q6_f1_init
+  ifnot G6_VANE -> east
+  call tw_gale_1_west
+  call tw_gale_1_lever
+east:
+  if G6_F1 -> done
+  setflag G6_F1
+  fadein
+  text "The ground floor is one round hall, built to vent the gale through the station instead of letting it batter the walls. A draught howls across it from a grille in the west wall to a great iron vane in the east."
+  text "Pell: Clever. The whole station breathes. The vane is set by hand, to whichever way the wind wants to go."
+  text "Osk: The stair's on the far side of that draught."
+done:
+  end
+
+script q6_gust
+  speed player 4
+  if G6_VANE -> west
+  move player right30
+  goto after
+west:
+  move player left30
+after:
+  speed player 2
+  if G6_GUST -> done
+  setflag G6_GUST
+  ifnot G6_VANE -> told
+  goto done
+told:
+  text "The draught takes Mira off her feet and slides her across the wet flags like a dropped glove, all the way to the vane."
+  text "Tamsin: It blows to the vane. Turn the vane, it blows the other way. There's a lever for it somewhere. There always was."
+done:
+  end
+
+script q6_lever
+  if G6_VANE -> done
+  text "An iron lever on a brass quadrant, painted Admiralty red at the grip. A plate reads: VANE. EAST / WEST."
+  ask "Throw the lever?"
+  choice -> no
+  setflag G6_VANE
+  sfx rumble
+  shake 20
+  call tw_gale_1_lever
+  call tw_gale_1_west
+  text "Somewhere in the walls a chain runs out. The great vane groans round on its axle, and the draught stops, and catches its breath, and starts again the other way."
+  text "Tamsin: There. Now it'll carry us to the stair instead of away from it."
+  goto no
+done:
+  text "The lever is thrown. The draught blows west, toward the stair."
+no:
+  end
+
+# ---- floor 2: the barracks ----
+script q6_f2_init
+  if G6_M3 -> done
+  if G6_F2 -> done
+  setflag G6_F2
+  fadein
+  text "The barracks floor. Hammocks slung and stowed, kit squared away on every peg, a stove going. Three men holding a station built for thirty."
+  text "A young marine jumps up from the stove. A sergeant by the far stair doesn't move at all."
+done:
+  end
+
+script q6_board
+  text "The station notice board. Watch rota, mess roster, and pinned over all of it, newer than the rest:"
+  text "NOTICE. The lamp at Gale Rock is out of service owing to storm damage. Relighting is forbidden until the Admiralty's engineers attend. By order."
+  text "Tamsin: Storm damage. On a clear night. I was there."
+  end
+
+script q6_orders
+  text "The order book, chained to the sergeant's desk. Most pages are the dull business of a station: water, powder, a man on report for singing on watch."
+  text "Tucked into the back cover, its seal cut, a sheet of heavy Admiralty paper."
+  text "By the hand of the Admiral. On the night of the new moon, at the second bell, the keeper's shard is to be lifted from the lens and delivered to the officer who carries this order. The lamp is to stay dark. The station is to be held. No explanation is to be given to the men. Corvane."
+  setflag G6_ORDERS
+  text "Tamsin: That's the same order I carried to Brindle. Word for word. He wrote them all himself, one each, the same night."
+  end
+
+script q6_m2
+  if G6_M2 -> done
+  text "Marine: Stay there! Stay where you are! I'll, I'll call the sergeant!"
+  text "He's sixteen at the outside. His rifle's older than he is, and it's shaking."
+  text "Tamsin: Private. Look at me. What's your name?"
+  text "Marine: Ash, ma'am. Private Ash."
+  ask "Let Tamsin give him an order?"
+  choice -> mira
+  text "Tamsin: Private Ash. Ground your rifle. That's an order."
+  text "Ash: You're not my officer, ma'am. You're, they said you're a traitor, ma'am."
+  text "He's crying. He fires. The shot goes into the ceiling, and the stove door bangs open, and he comes at them with the bayonet like a boy swinging a stick."
+  battle gale_m2
+  text "Ash sits on the floor, winded, holding his arm. Nobody's badly hurt. He won't look at Tamsin."
+  goto passed
+mira:
+  text "Mira: Ash. It's all right. We're only here to light the lamp. Have you been up there since it went dark?"
+  text "Ash: ...Nobody's allowed. The sergeant says. But I go up the gallery at night. You can see all the way to the Skerry Light from there. ...It came on. Two nights ago. It came back on. I thought I dreamed it."
+  text "Mira: You didn't dream it. That was us."
+  text "Ash lowers the rifle and sits down by the stove, as if somebody has finally told him he can stop standing up."
+  setflag G6_TALK2
+passed:
+  setflag G6_M2
+  hide self
+done:
+  end
+
+script q6_stair
+  if G6_M3 -> done
+  text "Sergeant: That's far enough, lieutenant."
+  text "Sergeant Brannock. Thirty years in, grey to the eyebrows, the sergeant who taught every cadet on this station to tie a bowline and stand a watch, Tamsin among them."
+  text "Brannock: I heard the corporal let you in. I heard the boy. I'm not the corporal and I'm not the boy. The Admiral left me an order and I've kept it."
+  text "Tamsin: Do you know what's in it, sergeant?"
+  text "Brannock: No. That's the point of a sealed order."
+  if G6_ORDERS -> proof
+  text "Tamsin: Then let me tell you."
+  text "Brannock: You'll tell me what you like. You've had a month to work out a good story."
+  ask "Push past him?"
+  choice -> wait
+  battle gale_m3
+  text "The sergeant goes down on one knee, breathing hard, and stays there. He doesn't reach for his rifle."
+  text "Brannock: Go on, then. Go and break the Admiral's lamp. I'll be here when he asks me why."
+  goto passed
+wait:
+  text "Tamsin: ...Give me a minute, sergeant. There'll be something in this station with the Admiral's own hand on it. He never trusted anyone else to write an order."
+  end
+proof:
+  text "Tamsin puts the order in his hand. He reads it twice. He reads the signature three times."
+  text "Brannock: The shard is to be lifted. The lamp is to stay dark. No explanation is to be given to the men."
+  text "Brannock: ...Thirty years. He could have told me. I'd have held this rock dark for him if he'd only told me why."
+  text "Tamsin: He didn't tell me either, sergeant. I found out when I saw the sea go."
+  text "He stands aside. He hands back the order, and then, after a moment, his keys."
+  text "Brannock: The roof door sticks in the wet. Lift it as you push. And lieutenant, there's something up there. Nesting. We hear it at night. We don't go up."
+  setflag G6_TALK3
+passed:
+  setflag G6_M3
+  if G6_M2 -> one
+  hide 2
+  goto done
+one:
+  hide 1
+done:
+  end
+
+# ---- the gallery, and the lamp room ----
+script q6_gallery_init
+  if G6_GALLERY -> done
+  setflag G6_GALLERY
+  fadein
+  text "The gallery runs round the outside of the tower, a rail and a ledge and nothing else. The storm has arrived. Rain comes sideways off the Squall Banks, and every few breaths the whole sky goes white."
+  text "Osk: I'm a wolf. I'm built for weather. I still hate this."
+  text "Pell: Lightning seeks the highest point. We are walking round the highest point, holding a great deal of iron."
+  text "Tamsin: Then walk faster, Pell."
+done:
+  end
+
+script q6_top_init
+  if ROC_BEATEN -> done
+  if G6_TOP -> done
+  setflag G6_TOP
+  fadein
+  text "The lamp room. Every pane whole, every pane streaming with rain. The lens stands dark in its cage, and on top of the cage, woven out of rope and sailcloth and the bones of gulls, there is a nest the size of a longboat."
+  text "Something in the nest is asleep. Every time the lightning flashes, its feathers stand up and crackle blue."
+done:
+  end
+
+script q6_roc
+  if ROC_BEATEN -> done
+  text "The nest stirs. A head comes up out of it, a long hooked beak, eyes like storm lanterns, and then the wings open, one each side of the lamp room, wide enough to touch both walls."
+  text "Tamsin: Tempest Roc. They follow storms. The old hands said one would nest on a dark lamp if it stayed dark long enough."
+  text "Osk: It's stayed dark long enough."
+  text "Mira: The shard's in the nest. I can see the case. It's sitting on the case like an egg."
+  text "Pell: It is generating its own weather. That is not something birds should do."
+  music boss
+  battle tempest_roc
+  setflag ROC_BEATEN
+  music sorrow
+  text "The Roc goes up through the open roof hatch in a gust of feathers and rain, screaming, and the storm takes it, and it's gone north over the Squall Banks looking for somewhere darker."
+  text "In the wreck of the nest: a brass case, Admiralty seal, unbroken. Tamsin breaks it."
+  give gale_shard
+  text "Mira takes the Gale Shard."
+  call q6_relight
+done:
+  end
+
+script q6_relight
+  text "Mira sets the shard in the lens. Her hands are wet and shaking with cold, and it still goes in the first time, as if it knows the way."
+  text "There's no fish oil here. There's Admiralty lamp oil in a locked store, and Brannock's keys open it."
+  text "Mira strikes the flint."
+  sfx puzzle
+  flash
+  music relit
+  text "Gale Rock burns. The beam goes out into the rain and the rain lights up all along it like a thrown rope, and out on the Squall Banks the dry reefs show white and then dark and then white again as the light goes round."
+  text "Again that feeling of something leaving her along the beam. More this time, or she's more tired. Osk takes her arm before Tamsin can."
+  setflag GALE_LIT
+  text "Below, on the gallery, three marines have come out into the rain to look. Ash is waving his hat."
+  call q6_corvane
+  end
+
+script q6_corvane
+  setflag G6_CORVANE
+  text "And out on the Banks, coming in on the beam, a launch on runners, with a black sail, sledding over the wet mud faster than a horse."
+  text "Tamsin: ...That's his launch."
+  fadeout
+  spawn 12 corvane 11 22 up
+  fadein
+  music corvane
+  move 12 up3
+  text "Admiral Corvane comes up the last stair with rain on his coat and his hat in his hand, the way a man comes into a church. He looks at the lens first. Then at Mira."
+  text "Corvane: Keeper Tolle. Twice in a fortnight. You do get about."
+  text "Tamsin: Sir."
+  text "Corvane: Lieutenant. I see you've met Sergeant Brannock again. He taught me knots, too, a long time ago. I'll have to write to him."
+  text "Osk: You've come alone."
+  text "Corvane: I've come alone because I've run out of men I can spare, Master Varr, and because nobody else would believe what I've come to show you. Keeper. The telescope. If you'd be so good."
+  move 12 right3 face_up
+  text "The station telescope stands on its tripod by the east window, pointed out over the dark side of the sea, away from the beam."
+  text "Corvane: The constellation the old keepers called the Net. Seven stars, low on the horizon, east of north. Count them."
+  text "Mira puts her eye to the glass. Rain, and dark, and then, sharp as needles, the Net. She counts."
+  text "Mira: ...Seven."
+  text "Corvane: Keep looking."
+  text "Behind them the beam goes round. Once. Twice. The third time it passes over the window, something in the telescope flickers."
+  text "Mira: ...Six."
+  text "Corvane: Six."
+  text "Mira takes her eye from the glass. Nobody says anything. The rain is very loud."
+  text "Corvane: Every tower you light, keeper, the Warden takes a star to pay for it. It has been eating them for a hundred years, slowly, one a decade, and every year a little faster. I capped the lamps because a dry sea can be crossed. A dark sky cannot be relit."
+  text "Pell: You don't know that. Nobody knows that. Stars aren't lamps. You've watched one star go out, once, through one glass, in a storm..."
+  text "Corvane: I've watched forty, Master Pell. I keep a log. You may read it, if you like. I'd be glad of a second pair of eyes that wasn't a frightened midshipman's."
+  text "Mira: The water's coming back. On the Skerry reef. It's coming back for the Varrin. You saw it."
+  text "Corvane: I did. A hand's width a day. In a month the Varrin will float. In a year, your father's harbour. It is a good thing you've done, keeper. I don't say it isn't."
+  text "He puts his hat on."
+  text "Corvane: I'm not going to stop you. I can't, and I find I don't want the men I have left to try. I'm going to ask you to count. That's all. Every time you strike the flint, count."
+  text "Corvane: How many stars is a tide worth, keeper?"
+  text "He goes down the stair. The marines on the gallery salute him as he passes, out of thirty years' habit, and he returns it without looking."
+  hide 12
+  music keeper
+  text "Tamsin: ...He meant it. All of it. He always means it. That's the worst of him."
+  text "Osk: He's lying."
+  text "Pell: He isn't lying. That's the worst of it. He may very well be wrong, but he isn't lying."
+  text "Mira doesn't say anything. She stands at the telescope and doesn't look into it, and the beam goes round over all their heads."
+  text "Mira: ...We'll go and tell Hob. He'll know. He always knows what the old keepers knew."
+  end
+
+script q6_scope
+  ifnot G6_CORVANE -> before
+  text "The telescope, still pointed at the Net, low in the east. Mira doesn't look. Then she does."
+  text "Six."
+  end
+before:
+  text "The station telescope, brass and old, pointed out over the dark side of the sea."
   end

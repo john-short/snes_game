@@ -87,7 +87,7 @@ def sail_row(m, x0, x1, y, script):
 # ---------------------------------------------------------------------------
 def hask():
     """Hask: the Varrin town on its stilts above the dry coral."""
-    m = room_map('hask', music='SONG_VILLAGE', title='Hask')
+    m = room_map('hask', music='SONG_VARRIN', title='Hask')
     sail_row(m, 14, 22, 35, 'w6_sail_hask')
     for (x, y, s) in ((6, 10, 'h6_door'), (18, 9, 'h6_door_net'), (30, 10, 'h6_door'), (38, 12, 'h6_door_smoke'),
                       (6, 21, 'h6_door'), (33, 22, 'h6_door_net')):
@@ -108,7 +108,7 @@ def hask():
 
 
 def skerry():
-    m = room_map('skerry_isle', title='The Skerry Light', encounters='ember')
+    m = room_map('skerry_isle', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember_quiet')
     sail_row(m, 14, 21, 29, 'w6_sail_skerry')
     m.warp(17, 10, 'skerry_1', 12, 28, 'up')
     m.warp(18, 10, 'skerry_1', 13, 28, 'up')
@@ -118,7 +118,7 @@ def skerry():
     m.init = 'k6_isle_init'
     m.write()
 
-    m = room_map('skerry_1', title='The Skerry Light', encounters='ember')
+    m = room_map('skerry_1', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember')
     m.warp(12, 29, 'skerry_isle', 17, 11, 'down')
     m.warp(13, 29, 'skerry_isle', 18, 11, 'down')
     m.warp(12, 11, 'skerry_2', 12, 28, 'up')
@@ -128,7 +128,7 @@ def skerry():
     m.init = 'k6_f1_init'
     m.write()
 
-    m = room_map('skerry_2', title='The Skerry Light', encounters='ember')
+    m = room_map('skerry_2', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember')
     m.warp(12, 29, 'skerry_1', 12, 12, 'down')
     m.warp(13, 29, 'skerry_1', 13, 12, 'down')
     m.warp(3, 11, 'skerry_3', 11, 26, 'up')
@@ -138,7 +138,7 @@ def skerry():
     m.init = 'k6_f2_init'
     m.write()
 
-    m = room_map('skerry_3', title='The Skerry Light', encounters='ember')
+    m = room_map('skerry_3', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember')
     m.warp(11, 27, 'skerry_2', 3, 12, 'down')
     m.warp(12, 27, 'skerry_2', 4, 12, 'down')
     m.warp(11, 11, 'skerry_top', 10, 24, 'up')
@@ -151,12 +151,73 @@ def skerry():
     m.init = 'k6_f3_init'
     m.write()
 
-    m = room_map('skerry_top', title='The Skerry Light', encounters='ENC_NONE')
+    m = room_map('skerry_top', music='SONG_TOWER_SKERRY', title='The Skerry Light', encounters='ember_quiet')
     m.warp(10, 25, 'skerry_3', 11, 12, 'down')
     m.warp(11, 25, 'skerry_3', 12, 12, 'down')
     for x in range(8, 14):
         m.trigger(x, 19, 'k6_matron')
     m.init = 'k6_top_init'
+    m.write()
+
+
+def gale():
+    T = 'Gale Rock Station'
+    M = 'SONG_TOWER_GALE'
+    m = room_map('gale_isle', music=M, title=T, flags='storm', encounters='gale_quiet')
+    sail_row(m, 14, 21, 27, 'w6_sail_gale')
+    m.warp(17, 10, 'gale_1', 14, 24, 'up')
+    m.warp(18, 10, 'gale_1', 15, 24, 'up')
+    m.trigger(17, 11, 'q6_door', 'unless G6_M1')
+    m.trigger(18, 11, 'q6_door', 'unless G6_M1')
+    m.npc(12, 13, 'lantern', 'down', 'still', 'q6_shrine')
+    m.npc(17, 12, 'soldier', 'down', 'still', 'q6_sentry', 'unless G6_M1')     # actor 2 (q6_sentry hides it)
+    m.init = 'q6_isle_init'
+    m.write()
+
+    m = room_map('gale_1', music=M, title=T, encounters='gale')
+    m.warp(14, 25, 'gale_isle', 17, 11, 'down')
+    m.warp(15, 25, 'gale_isle', 18, 11, 'down')
+    m.warp(4, 11, 'gale_2', 4, 22, 'up')
+    m.warp(5, 11, 'gale_2', 5, 22, 'up')
+    for x in range(4, 28):                      # the draught (q6_gust carries you to the wall)
+        for y in (15, 16, 17):
+            m.trigger(x, y, 'q6_gust')
+    m.sign(25, 20, 'q6_lever')
+    m.chest(2, 13, 'strong_tonic', 2)
+    m.init = 'q6_f1_init'
+    m.write()
+
+    m = room_map('gale_2', music=M, title=T, encounters='gale')
+    m.warp(4, 23, 'gale_1', 4, 12, 'down')
+    m.warp(5, 23, 'gale_1', 5, 12, 'down')
+    m.warp(21, 10, 'gale_gallery', 3, 10, 'down')
+    m.warp(22, 10, 'gale_gallery', 4, 10, 'down')
+    m.npc(12, 14, 'soldier', 'down', 'still', 'q6_m2', 'unless G6_M2')
+    m.npc(21, 12, 'officer', 'down', 'still', 'q6_stair', 'unless G6_M3')
+    for x in (21, 22):
+        m.trigger(x, 11, 'q6_stair', 'unless G6_M3')
+    m.sign(12, 10, 'q6_board')
+    m.sign(6, 10, 'q6_orders')
+    m.chest(24, 18, 'oil_cask', 1)
+    m.init = 'q6_f2_init'
+    m.write()
+
+    m = room_map('gale_gallery', music=M, title=T, encounters='gale', flags='storm')
+    m.warp(3, 9, 'gale_2', 21, 11, 'down')
+    m.warp(4, 9, 'gale_2', 22, 11, 'down')
+    m.warp(31, 9, 'gale_top', 10, 22, 'up')
+    m.warp(32, 9, 'gale_top', 11, 22, 'up')
+    m.chest(18, 15, 'storm_jar', 1)
+    m.init = 'q6_gallery_init'
+    m.write()
+
+    m = room_map('gale_top', music=M, title=T, encounters='gale_quiet')
+    m.warp(10, 23, 'gale_gallery', 31, 10, 'down')
+    m.warp(11, 23, 'gale_gallery', 32, 10, 'down')
+    for x in range(8, 14):
+        m.trigger(x, 19, 'q6_roc')
+    m.sign(16, 18, 'q6_scope')
+    m.init = 'q6_top_init'
     m.write()
 
 
@@ -171,7 +232,7 @@ def stub(name, title, sail):
 def main():
     hask()
     skerry()
-    stub('gale_isle', 'Gale Rock', 'w6_sail_gale')
+    gale()
     os.makedirs(os.path.dirname(GEN), exist_ok=True)
     open(GEN, 'w').write('\n'.join(gen_lines) + '\n')
 

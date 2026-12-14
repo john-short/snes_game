@@ -58,7 +58,7 @@ SCALE_MAX = 8.0
 SAND, MUD, SALT, WET, WATER, LAND, ROCK, LANE, LAVA, ICE, DEEP = range(11)
 CLASS_NAMES = ['sand', 'mud', 'salt', 'wet', 'water', 'land', 'rock', 'lane', 'lava', 'ice', 'deep']
 # regions (high nibble): encounter group by where you sail
-REGIONS = [('home', 'flats'), ('skerries', 'ember'), ('squall', 'gale'), ('sump', 'mire'),
+REGIONS = [('home', 'flats'), ('skerries', 'skerries'), ('squall', 'squall'), ('sump', 'mire'),
            ('veilreach', 'glass'), ('rime', 'frost'), ('shoals', 'shoals')]
 
 # ---- geography (plane pixels; north is up) ----
@@ -616,7 +616,7 @@ DOCKS = [
     ('gallow', 318, 668, 'gallow', 8, 33, 'up', '', (40, 86, 'down')),
     ('hask', 712, 736, 'hask', 18, 34, 'up', '', (89, 95, 'down')),
     ('skerry', 876, 900, 'skerry_isle', 17, 28, 'up', '', (107, 115, 'left')),
-    ('gale', 868, 236, 'gale_isle', 12, 18, 'up', '', (110, 29, 'right')),
+    ('gale', 868, 236, 'gale_isle', 17, 26, 'up', '', (110, 29, 'right')),
 ]
 # landmark: world x, y, kind (0 tower, 1 town), flag that lights a tower ('' never)
 MARKS = [

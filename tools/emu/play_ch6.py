@@ -1,0 +1,207 @@
+#!/usr/bin/env python3
+"""Normal-settings playthrough of Chapter 6, part 1 (the sand-yacht, the
+Skerry Light, Gale Rock Station) in the emulator.
+
+Continues from the end of Chapter 5 (build/ch5_end.state: the sea-gate;
+play_ch5.py is run first if the state is missing or stale). Sits through
+Hob's bed scene in Brindle, boards the Gristle with Teo, sails to Hask (the
+elders), sails to the Skerry Light (four vent valves, the names, the Cinder
+Matron, the relighting), sails north to Gale Rock (the sentry, the wind hall
+and its vane, the barracks, the gallery, the Tempest Roc, Corvane at the
+telescope). Fights on the way are fought with the shared battle policy.
+Exit status 0 = both towers lit (saves build/ch6_end.state).
+
+Run from the repo root after a plain build:  python3 tools/emu/play_ch6.py
+"""
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from playkit import Play, GameOver, save_state  # noqa: E402
+
+p = Play.from_state('build/ch5_end.state', 'build/ch5_end.rom', 'tools/emu/play_ch5.py')
+d, n, S = p.d, p.n, p.S
+go, warp_to, snap, low, party, lv = p.go, p.warp_to, p.snap, p.low, p.party, p.lv
+
+# world-map docks (tools/art/m7world.py DOCKS)
+DOCK = {'brindle': (268, 924), 'gallow': (318, 668), 'hask': (712, 736), 'skerry': (876, 900), 'gale': (868, 236)}
+
+
+def flag(name):
+    f = S['F_' + name]
+    return bool(d.r8('flags', f // 8) & (1 << (f % 8)))
+
+
+def scene(until, limit=400):
+    """Tap through a scene until `until()` is true and the field is idle."""
+    for _ in range(limit):
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()
+            continue
+        if until() and not n.busy():
+            return True
+        d.tap('a', after=30)
+    n.finish()
+    return until()
+
+
+def need(name, what):
+    if not flag(name):
+        raise GameOver(f'{what} did not happen (at {n.map_name()} {d.pos()})')
+
+
+def shrine(x, y, facing='up'):
+    """A shrine lamp at (x, y): stand south of it (or as `facing` says), heal and save."""
+    dx, dy = {'up': (0, 1), 'down': (0, -1), 'left': (1, 0), 'right': (-1, 0)}[facing]
+    for _ in range(3):
+        go(x + dx, y + dy)
+        p.talk_through(facing, presses=60)
+        if not low(99):
+            return
+    print('  (shrine did not heal)')
+
+
+def board(x0, x1, y):
+    """Walk onto a landing row (its trigger asks to board the Gristle; yes)."""
+    go((x0 + x1) // 2, y - 1)
+    for _ in range(3):
+        d.step('down')
+        for _ in range(40):
+            if d.r16('world_on'):
+                break
+            d.tap('a', after=20)
+        if d.r16('world_on'):
+            d.wait(60)
+            return
+    raise GameOver(f'could not board at {n.map_name()} {d.pos()}')
+
+
+def sail(where):
+    print(f'  sailing to {where} from {d.r16("w_x") // 64},{d.r16("w_y") // 64}')
+    p.sail(*DOCK[where])
+    d.wait(60)
+    n.finish()
+    print(f'  ashore: {n.map_name()} {d.pos()}  lv {[lv(m) for m in party()]}')
+
+
+def grind_world(target, limit=900):
+    """Sail back and forth on the Skerries basin until everyone is at `target`."""
+    t0 = time.time()
+    pts = [(780, 820), (700, 860), (820, 760)]
+    k = 0
+    while min(lv(m) for m in party()) < target and time.time() - t0 < limit:
+        p.sail(*pts[k % len(pts)], dock=False)
+        k += 1
+    print(f'  grind done: lv {[lv(m) for m in party()]}')
+
+
+ok = True
+try:
+    # ---- Brindle: Hob's bed ----
+    scene(lambda: flag('S6_TOLD'), 300)
+    need('S6_TOLD', "Hob's bed scene")
+    snap('hob bed')
+    warp_to(12, 4, 'tolle_1f')
+    warp_to(7, 12, 'brindle')
+    go(20, 30)
+    p.talk_through('right', presses=60)
+    for _ in range(60):
+        if d.r16('world_on'):
+            break
+        d.tap('a', after=20)
+    if not d.r16('world_on'):
+        raise GameOver('did not board the Gristle with Teo')
+    d.wait(60)
+    snap('world map')
+    # ---- Hask ----
+    sail('hask')
+    scene(lambda: flag('HASK_SEEN'), 200)
+    go(18, 24)
+    p.talk_through('up', presses=80)
+    scene(lambda: flag('ELDERS_DONE'), 200)
+    need('ELDERS_DONE', 'the elders')
+    snap('hask elders')
+    board(14, 22, 35)
+    # ---- the Skerry Light ----
+    sail('skerry')
+    scene(lambda: flag('K6_ARRIVED'), 200)
+    shrine(15, 14)
+    warp_to(17, 10, 'skerry_1', 'up')
+    go(4, 23); p.talk_through('up')
+    need('SK_V1', 'valve 1')
+    p.open_cells('skerry_1', [(x, y) for x in range(2, 25) for y in (17, 18)])
+    go(21, 23); p.talk_through('up')                          # chest
+    warp_to(12, 11, 'skerry_2', 'up')
+    go(13, 15); p.talk_through('up')
+    need('SK_V2', 'valve 2')
+    p.open_cells('skerry_2', [(x, y) for x in (6, 7) for y in range(11, 27)])
+    g = n.grid('skerry_2')
+    for y in range(11, 27):
+        for x in (18, 19):
+            g[y][x] = True
+    warp_to(3, 11, 'skerry_3', 'up')
+    go(3, 19); p.talk_through('up')
+    go(20, 19); p.talk_through('up')
+    need('SK_V4', 'valves 3 and 4')
+    p.open_cells('skerry_3', [(x, y) for x in range(9, 15) for y in (11, 12)])
+    shrine(16, 22)
+    print(f'before the Matron: lv {[lv(m) for m in party()]}')
+    go(12, 15); scene(lambda: flag('SK_NAMES'), 120)
+    warp_to(11, 11, 'skerry_top', 'up')
+    go(10, 20)
+    d.step('up'); d.wait(30)
+    scene(lambda: flag('SKERRY_LIT'), 600)
+    need('SKERRY_LIT', 'the Skerry relighting')
+    snap('skerry lit')
+    warp_to(10, 25, 'skerry_3', 'down')
+    warp_to(11, 27, 'skerry_2', 'down')
+    warp_to(12, 29, 'skerry_1', 'down')
+    warp_to(12, 29, 'skerry_isle', 'down')
+    board(14, 21, 29)
+    # ---- Gale Rock Station ----
+    sail('gale')
+    scene(lambda: flag('G6_ARRIVED'), 200)
+    shrine(12, 13)
+    go(17, 13); p.talk_through('up', presses=80)
+    scene(lambda: flag('G6_M1'), 200)
+    need('G6_M1', 'the sentry')
+    warp_to(17, 10, 'gale_1', 'up')
+    scene(lambda: flag('G6_F1'), 100)
+    go(25, 21); p.talk_through('up')
+    need('G6_VANE', 'the vane lever')
+    go(10, 18); d.step('up'); d.wait(60); n.finish()
+    g = n.grid('gale_1')
+    for y in (15, 16, 17):
+        for x in range(4, 28):
+            g[y][x] = True
+    go(2, 14); p.talk_through('up')                           # chest (2,13)
+    warp_to(4, 11, 'gale_2', 'up')
+    scene(lambda: flag('G6_F2'), 100)
+    go(6, 11); p.talk_through('up')
+    need('G6_ORDERS', 'the order book')
+    go(12, 15); p.talk_through('up', presses=60)
+    scene(lambda: flag('G6_M2'), 100)
+    go(24, 19); p.talk_through('up')                          # chest
+    go(21, 13); p.talk_through('up', presses=60)
+    scene(lambda: flag('G6_M3'), 100)
+    need('G6_M3', 'the sergeant')
+    warp_to(21, 10, 'gale_gallery', 'up')
+    scene(lambda: flag('G6_GALLERY'), 100)
+    snap('gallery')
+    go(18, 16); p.talk_through('up')                          # chest
+    warp_to(31, 9, 'gale_top', 'up')
+    print(f'before the Roc: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]}')
+    go(10, 20)
+    d.step('up'); d.wait(30)
+    scene(lambda: flag('G6_CORVANE') and flag('GALE_LIT'), 700)
+    need('GALE_LIT', 'the Gale relighting')
+    snap('gale lit')
+    save_state(d, 'build/ch6_end.state', 'build/ch6_end.rom')
+except GameOver as e:
+    ok = False
+    print('stopped:', e)
+    snap('STOPPED')
+
+p.report(ok, 'build/play_ch6.png')
+sys.exit(0 if ok else 1)

@@ -247,3 +247,11 @@ w_mt:          .res 2
 .endv
 .assert w_mt + 2 <= $0200, "world vars overflow into OAM shadow"
 
+; rain and lightning (field/storm.asm, map flag 'storm')
+.virtual w_mt + 2
+storm_on:      .res 2     ; nonzero: this map has rain and lightning
+storm_t:       .res 2     ; frames to the next lightning
+storm_f:       .res 2     ; frames left of the current flash
+.endv
+.assert storm_f + 2 <= $0200, "storm vars overflow into OAM shadow"
+

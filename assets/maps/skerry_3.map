@@ -8,7 +8,7 @@
 # reach: open 14 12
 # reach: open 20 18
 tileset: skerry_hi
-music: SONG_FLATS
+music: SONG_TOWER_SKERRY
 encounters: ember
 name: The Skerry Light
 flags: encall

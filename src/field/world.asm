@@ -297,7 +297,7 @@ WorldSetup:
  A16
  jsl OamClear
  jsr WorldSprites
- lda #SONG_FLATS         ; placeholder until the 'yacht' theme
+ lda #SONG_YACHT
  jsl SpcPlaySong
  rts
 

@@ -96,6 +96,25 @@ def basalt_tex(seed):
 TF.FLOORS['sand'] = sand_tex
 TF.FLOORS['basalt'] = basalt_tex
 
+# Gale Rock Station: Admiralty work. Pale granite, whitewash with a navy band, tarred timber,
+# navy and white cloth with the red of the service.
+DRESS['gale'] = [
+    # 1 ground: pale granite flags, rain-dark joints, puddle blue-grey
+    H('#101216', '#2c3036', '#464c54', '#5e646c', '#787e86', '#9298a0', '#aeb4ba', '#3a4048',
+      '#545a62', '#6e747c', '#2e4250', '#4e6a7a', '#3a3e44', '#62705a', '#d8dce0'),
+    # 2 wall: whitewashed ashlar (granite slots) with navy-painted courses (brick slots)
+    H('#0c0e12', '#2a2e36', '#4a505a', '#6e747e', '#949aa4', '#b8bec6', '#d8dce2', '#141e34',
+      '#1e2c4a', '#2a3c62', '#3a5080', '#50689a', '#7c8088', '#4a5a3a', '#6a7a4a'),
+    TF.PALS[2],
+    # 4 wood: tarred timber, rope
+    H('#0a0806', '#1c1612', '#2e241c', '#423428', '#584636', '#705a46', '#8a7258', '#7a7262',
+      '#a49a82', '#ccc2a6', '#4a3020', '#76503a', '#36382a', '#56583c', '#ece2c8'),
+    TF.PALS[4],
+    # 6 cloth: navy, white, service red, gold braid
+    H('#06080e', '#101a30', '#1a2a4a', '#28406a', '#3c5a8e', '#c0902e', '#e4bc5a', '#5a1414',
+      '#8a2020', '#b83030', '#8a8c90', '#c8ccd2', '#eef0f2', '#303440', '#5a6070'),
+]
+
 FLAME = TF.FLAME
 CRUST = [P(1, 1), P(1, 2), P(1, 3), P(1, 4)]
 
@@ -201,6 +220,78 @@ def names_decal(w, h, seed):
     return _np_canvas(out)
 
 
+def wind_decal(w, h, seed, east=True, period=48):
+    """A draught across a hall: pale streaks and a chevron blown one way. The pattern repeats
+    every `period` px (a multiple of 16) so the band costs few tiles."""
+    rng = random.Random(seed)
+    tile = np.zeros((h, period), int)
+    for _ in range(period * h // 60):                   # streaks: thin, slightly wavy
+        x, y = rng.randrange(period), rng.randrange(3, h - 3)
+        ln = rng.randrange(8, 20)
+        for k in range(ln):
+            yy = y + (1 if (k + x) % 11 == 0 else 0)
+            tile[yy % h, (x + k) % period] = P(1, 15) if k > ln // 3 else P(1, 14)
+    cx = period // 2
+    for k in range(7):                                   # one chevron per period, pointing east
+        for yy in (h // 2 - 7 + k, h // 2 + 7 - k):
+            tile[yy, (cx + k) % period] = P(1, 15)
+            tile[yy, (cx + k - 1) % period] = P(1, 6)
+    if not east:
+        tile = tile[:, ::-1].copy()
+    reps = -(-w // period)
+    out = np.tile(tile, (1, reps))[:, :w]
+    return _np_canvas(out)
+
+
+def lever_decal(seed=0, thrown=False):
+    """A shutter lever: an iron quadrant on a post, the handle up or thrown down."""
+    c = Canvas(16, 24)
+    c.rect(6, 12, 4, 10, TF.IRON[1])                 # post
+    c.rect(4, 21, 8, 3, TF.IRON[0])
+    for a in range(200, 341, 10):                    # quadrant
+        x = 8 + 6 * math.cos(math.radians(a)); y = 13 + 6 * math.sin(math.radians(a))
+        c.set(int(round(x)), int(round(y)), TF.BRASS[1])
+    ang = 300 if not thrown else 240
+    for r in range(1, 10):
+        x = 8 + r * math.cos(math.radians(ang)); y = 13 + r * math.sin(math.radians(ang))
+        c.set(int(round(x)), int(round(y)), TF.IRON[4])
+        c.set(int(round(x)) + 1, int(round(y)), TF.IRON[2])
+    x = 8 + 10 * math.cos(math.radians(ang)); y = 13 + 10 * math.sin(math.radians(ang))
+    c.rect(int(round(x)) - 1, int(round(y)) - 1, 3, 3, TF.P(6, 10))      # red grip
+    c.outline(TF.I_OUT)
+    return c
+
+
+def vane_decal(w, h, seed):
+    """The wind-vane housing: a brass drum and iron vanes, seen from above."""
+    ys, xs = np.mgrid[0:h, 0:w].astype(float)
+    out = np.zeros((h, w), int)
+    cx, cy = w / 2, h / 2
+    d = np.hypot((xs - cx) / (w / 2 - 2), (ys - cy) / (h / 2 - 2))
+    out[d <= 1.0] = TF.IRON[1]
+    ang = np.arctan2(ys - cy, xs - cx)
+    vanes = (np.cos(ang * 6) > 0.6) & (d <= 0.95) & (d > 0.3)
+    out[vanes] = TF.IRON[4]
+    out[(d <= 0.32)] = TF.BRASS[2]
+    out[(d <= 0.18)] = TF.BRASS[3]
+    out[(d > 0.92) & (d <= 1.0)] = TF.I_OUT
+    return _np_canvas(out)
+
+
+def telescope_decal():
+    """The station telescope on its tripod, pointed out over the parapet."""
+    c = Canvas(24, 24)
+    for k in range(16):                              # tube, rising to the upper right
+        x, y = 4 + k, 16 - k * 0.6
+        c.rect(int(x), int(y), 2, 3, TF.BRASS[1 + (k % 3 == 0)])
+    c.rect(19, 5, 3, 4, TF.BRASS[3])                 # objective
+    for (x0, x1) in ((10, 6), (10, 14), (10, 10)):  # tripod legs
+        for t in range(9):
+            c.set(int(x0 + (x1 - x0) * t / 8), 13 + t, TF.WOOD[1])
+    c.outline(TF.I_OUT)
+    return c
+
+
 def rooms():
     R = {}
     # ---- Hask: the Varrin stilt town on the dry coral ----
@@ -297,6 +388,57 @@ def rooms():
         decals=[(C(11) - 22, C(14.5) - 18, dais_decal())],
         block=[(C(10), C(14), C(12), C(15.5))],
     )
+    # ==== Gale Rock Station (Admiralty): granite, whitewash, navy courses ====
+    R['gale_isle'] = dict(
+        w=36, h=28, seed=81, kind='flags', wall='brick', mass='void', fh=48,
+        floor=[('rect', 0, C(11), C(36), C(28))],
+        cut=[('rrect', C(11), C(5), C(25), C(11), 14)],          # the station block
+        zones=[(('ell', C(7), C(20), C(8), C(5)), 'rock', 83, 0.4), (('ell', C(30), C(22), C(7), C(5)), 'rock', 84, 0.45),
+               (('path', [(C(18), C(12)), (C(18), C(20)), (C(17), C(28))], C(2.8)), 'cobble', 85)],
+        inlays=[('puddle', C(9), C(14), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5),
+                ('rocks', ('rect', C(0), C(12), C(12), C(27)), 7, 5, 13, 81),
+                ('rocks', ('rect', C(24), C(12), C(36), C(27)), 7, 5, 13, 82)],
+        features=[(C(17.5), 'gate', C(11)), (C(13), 'window', C(11)), (C(22), 'window', C(11)),
+                  (C(15), 'banner', C(11)), (C(20.5), 'board', C(11))],
+        doors=[(17, 10), (18, 10)],
+    )
+    band = (C(4), C(15), C(24), C(3))                     # the draught across the wind hall (x, y, w, h)
+    R['gale_1'] = dict(
+        w=30, h=26, seed=86, kind='flags', wall='brick',
+        floor=[('ell', C(15), C(17.5), C(13.5), C(7.5)), ('rect', C(14), C(24), C(16), C(26)),
+               ('rect', C(4), C(9), C(6), C(13)), ('rect', C(1), C(12), C(4), C(18))],
+        features=[(C(4), 'arch', C(12)), (C(9), 'slit'), (C(14), 'banner'), (C(20), 'slit')],
+        decals=[(band[0], band[1], wind_decal(band[2], band[3], 1, east=True)),
+                (C(22), C(11.5), vane_decal(C(6), C(3.5), 2)), (C(25), C(20) - 8, lever_decal())],
+        block=[(C(22), C(11.5), C(28), C(15)), (C(25), C(20) + 4, C(26), C(21))],
+        doors=[(4, 11), (5, 11)],
+        alts=[('west', dict(decals=[(band[0], band[1], wind_decal(band[2], band[3], 1, east=False))]),
+               [(x, y) for x in range(4, 28) for y in (15, 16, 17)], 'walk'),
+              ('lever', dict(decals=[(C(25), C(20) - 8, lever_decal(thrown=True))]), [(25, 19), (25, 20)], 'solid')],
+    )
+    R['gale_2'] = dict(
+        w=28, h=24, seed=88, kind='flags', wall='brick',
+        floor=[('ell', C(14), C(16), C(12.5), C(6.5)), ('rect', C(4), C(18), C(6), C(24)),
+               ('rect', C(21), C(9), C(23), C(11))],
+        features=[(C(21), 'arch', C(11)), (C(6), 'rack'), (C(9), 'window'), (C(12), 'board'),
+                  (C(15), 'banner'), (C(18), 'rack')],
+        doors=[(21, 10), (22, 10)],
+    )
+    R['gale_gallery'] = dict(
+        w=36, h=18, seed=90, kind='flags', wall='brick', fh=48,
+        floor=[('rrect', C(1), C(10), C(35), C(17), 18)],
+        features=[(C(3), 'arch', C(10)), (C(31), 'arch', C(10)), (C(9), 'window'), (C(17), 'window'),
+                  (C(25), 'window')],
+        inlays=[('puddle', C(8), C(14), 30, 6), ('puddle', C(20), C(15), 22, 5), ('puddle', C(28), C(13), 16, 5)],
+        doors=[(3, 9), (4, 9), (31, 9), (32, 9)],
+    )
+    R['gale_top'] = dict(
+        w=22, h=24, seed=92, kind='flags', wall='brick',
+        floor=[('ell', C(11), C(16), C(9.5), C(6.5)), ('rect', C(10), C(22), C(12), C(24))],
+        features=[(C(4), 'window_moon'), (C(8), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon')],
+        decals=[(C(11) - 22, C(13.5) - 18, dais_decal()), (C(16), C(17), telescope_decal())],
+        block=[(C(10), C(13), C(12), C(14.5)), (C(16), C(17) + 8, C(17) + 8, C(18) + 8)],
+    )
     return R
 
 
@@ -340,11 +482,20 @@ ROOM_SETS = {
     'skerry_in': ('skerry_1',),
     'skerry_mid': ('skerry_2',),
     'skerry_hi': ('skerry_3', 'skerry_top'),
+    'gale_out': ('gale_isle',),
+    'gale_in': ('gale_1',),
+    'gale_mid': ('gale_2', 'gale_top'),
+    'gale_gal': ('gale_gallery',),
 }
-DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry', 'skerry_mid': 'skerry', 'skerry_hi': 'skerry'}
+DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry', 'skerry_mid': 'skerry', 'skerry_hi': 'skerry',
+            'gale_out': 'gale', 'gale_in': 'gale', 'gale_mid': 'gale', 'gale_gal': 'gale'}
 PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench', 'brazier'},
          'skerry_out': {'brazier', 'crate'}, 'skerry_in': {'brazier', 'crate', 'keg'}, 'skerry_mid': {'brazier', 'crate', 'keg'},
-         'skerry_hi': {'brazier'}}
+         'skerry_hi': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg'}, 'gale_in': {'crate'},
+         'gale_mid': {'crate', 'crates', 'table', 'bench', 'keg'}, 'gale_gal': set()}
+
+
+
 
 
 def build_tower(name, outdir=None):

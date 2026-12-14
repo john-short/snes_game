@@ -53,6 +53,7 @@
 ; ---------------- bank $83: menus ----------------
 .org $868000
 .include "field/world.asm"
+.include "field/storm.asm"
 
 .org $838000
 .include "menu/menu_core.asm"

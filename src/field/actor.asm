@@ -112,9 +112,17 @@ SprPalSlot:
  inx
  bra -
 @new:
+ lda map_flags
+ and #128                ; storm maps keep the last slot (OBJ palette 3) for the rain
+ bne @storm
  cpx #16
  bcc +
  ldx #14                 ; more than 8 palettes on a map: share the last slot
+ bra @found
+@storm:
+ cpx #14
+ bcc +
+ ldx #12
  bra @found
 +
  lda spr_pal_tmp
