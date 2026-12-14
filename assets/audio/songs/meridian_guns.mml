@@ -34,12 +34,12 @@ o4 f+ ^ d e f+ ^ c+ ^
 v84 l2 o4 b o5 d | c+ e | d c+4 o4 b4 | a+1 | b2 o5 d2 | e f+ | f+ e4 c+4 | c+1 |
 v76 l4 k-12 {RA} k0 v48 l1
 #ch 3
-@strings v48 p4 o3 l8 q5 E1
+@strings v52 p4 o4 l8 q5 E1
 k-1{OS} k-1{OS}
 L
 {SA} {SB} {SA} k0
 #ch 4
-@bass v82 p10 o2 l8 q6
+@bass v72 p10 o2 l8 q6
 k-1{BS} k-1{BS}
 L
 {LA} {LB} {LA} k0
@@ -53,12 +53,12 @@ o3 g4. g8 r2 a4. a8 r2 b4. b8 r2 f+4. f+8 r2 g4. g8 r2 a4. a8 r2 f+4. f+8 r2 f+4
 o3 b4. b8 r2 b4. b8 r2 g4. g8 r2 a4. a8 r2 b4. b8 r2 b4. b8 r2 f+4. f+8 r2 f+4. f+8 f+16 f+16 f+16 f+16 f+8 f+8
 #ch 6
 ; the kick doubles the guns; toms roll at each section's end
-@kick v104 p10 o5 l8
+@kick v90 p10 o5 l8
 {GUN} {GUN}
 L
-[{GUN}]7 @tom v96 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 @kick v104
-[{GUN}]7 @tom v96 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 @kick v104
-[{GUN}]7 @tom v96 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 @kick v104
+[{GUN}]7 @tom v96 o5 c4 o4 a4 f4 d4 o5 @kick v90
+[{GUN}]7 @tom v96 o5 c4 o4 a4 f4 d4 o5 @kick v90
+[{GUN}]7 @tom v96 o5 c4 o4 a4 f4 d4 o5 @kick v90
 #ch 7
 @snare v72 p12 o5 l8
 r1 r2 c16 c16 c16 c16 c8 c8

@@ -22,10 +22,11 @@ import synth  # noqa: E402
 
 # keep in step with src/audio/driver.asm
 DRIVER_BASE = 0x0400
-DIR_ADDR = 0x1400
-INST_TABLE = 0x1500
-SFX_TABLE = 0x1680
-SAMPLE_BASE = 0x1800
+DRIVER_LIMIT = 0x1100     # channel arrays part 2 from here
+DIR_ADDR = 0x1200
+INST_TABLE = 0x1300
+SFX_TABLE = 0x1480
+SAMPLE_BASE = 0x1500
 SAMPLE_LIMIT = 0xD000      # song slot A starts here
 
 
@@ -95,7 +96,7 @@ def vibrato_song(insts, outdir):
 
 
 SUSTAINED = ['flute', 'reed', 'horn', 'brass', 'fiddle', 'strings', 'cello', 'choir']   # wind, bowed, voice
-SUS_NOTES = ['o4 c', 'o4 a', 'o5 e']
+SUS_NOTES = ['o4 c', 'o4 a', 'o5 e', 'o5 a+', 'o6 d']   # the top two: the dark top zones (sustain.py SHRILL)
 
 
 def sustain_song(insts, outdir):
@@ -120,6 +121,7 @@ def build(root, outdir):
 
     bank = bytearray(SAMPLE_BASE - DIR_ADDR)   # dir + inst + sfx tables
     data = bytearray()
+    placed = {}
     for idx, ins in enumerate(insts):
         # cache BRR encodes keyed on sample content
         import hashlib
@@ -130,9 +132,13 @@ def build(root, outdir):
         else:
             enc = brr.encode(ins.samples, ins.loop)
             open(cp, 'wb').write(enc)
-        start = SAMPLE_BASE + len(data)
-        loop = start + (ins.loop // 16) * 9 if ins.loop is not None else start
-        data += enc
+        if h in placed:               # a zone sharing another instrument's recording
+            start, loop = placed[h]
+        else:
+            start = SAMPLE_BASE + len(data)
+            loop = start + (ins.loop // 16) * 9 if ins.loop is not None else start
+            data += enc
+            placed[h] = (start, loop)
         o = idx * 4
         bank[o:o + 4] = bytes([start & 0xFF, start >> 8, loop & 0xFF, loop >> 8])
         shift = (72 - ins.native) & 0xFF
@@ -155,7 +161,7 @@ def build(root, outdir):
         raise SystemExit(f'sound bank too large: ends at ${end:04X}')
 
     driver = open(os.path.join(outdir, 'driver.bin'), 'rb').read()
-    if DRIVER_BASE + len(driver) > DIR_ADDR:
+    if DRIVER_BASE + len(driver) > DRIVER_LIMIT:
         raise SystemExit('driver too large')
     image = driver + bytes(DIR_ADDR - DRIVER_BASE - len(driver)) + bank + data
     open(os.path.join(outdir, 'spc_image.bin'), 'wb').write(image)

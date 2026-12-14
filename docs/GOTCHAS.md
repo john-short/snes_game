@@ -529,3 +529,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   few boxes later the party was on the Mode 7 world map).
 - **A boss song as a map's stand-in music makes the bots think every step is a fight** (playkit FIGHT includes
   every formation `song=`): Chapter 8 used `engine` (the Index Engine's) and play_ch8 hung in battle() at once.
+
+- The DSP's key-off release takes 8 ms from full level. Keying a ringing drum off two ticks early at fast tempi (so
+  the release finishes before the next KON) made meridian_guns' clicks worse (big 3.5 -> 8.5/min): the forced
+  release of a loud kick or tom is itself a step. Fix fast drum re-keys in the arrangement (fewer, slower hits).
+- `song_report` clk counts sharp percussive onsets too: a woodblock or pizz at 152 bpm reads as ~10 clicks/min in a
+  sparse mix and disappears once a sustained layer masks it. Find the source with per-channel mutes before changing gates.
