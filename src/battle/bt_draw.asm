@@ -499,6 +499,11 @@ BtShowNumberOn:
  sta pop_t,x
  lda #(PAL_UI << 9) | $3000
  sta pop_pal,x
+ lda bt_crit              ; a critical hit: gold digits (battle FX palette 4: outline, gold, amber)
+ beq +
+ lda #(4 << 9) | $3000
+ sta pop_pal,x
++
  lda bt_heal
  beq +
  lda #(PAL_FX << 9) | $3000
