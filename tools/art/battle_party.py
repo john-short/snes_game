@@ -149,16 +149,16 @@ POSES = [
     P(pel=(24, 31), nk=(22, 20), hd=(20, 14), fe=(17, 24), fh=(12, 25), be=(27, 26), bh=(25, 30),
       fk=(19, 38), ff=(16, 46), bk=(28, 39), bf=(32, 46)),
     # 2 wind-up: weapon raised behind the head, body coiled back
-    P(pel=(26, 31), nk=(27, 20), hd=(27, 14), tilt=-0.1, fe=(24, 19), fh=(29, 14), be=(31, 26), bh=(33, 29),
-      fk=(22, 38), ff=(19, 46), bk=(29, 39), bf=(32, 46), w=110),
+    P(pel=(26, 31), nk=(27, 20), hd=(26, 14), tilt=-0.1, fe=(28, 20), fh=(33, 15), be=(31, 26), bh=(33, 29),
+      fk=(22, 38), ff=(19, 46), bk=(29, 39), bf=(32, 46), w=125),
     # 3 strike: lunge, weapon swept forward and down
     P(pel=(22, 32), nk=(18, 22), hd=(16, 16), tilt=0.15, fe=(13, 25), fh=(8, 28), be=(23, 27), bh=(27, 31),
       fk=(15, 38), ff=(10, 46), bk=(28, 40), bf=(34, 46), w=-25, tail='lash', mouth='open'),
     # 4 cast: both hands raised forward, chin up
-    P(nk=(24, 20), hd=(23, 14), tilt=-0.12, fe=(19, 19), fh=(15, 13), be=(26, 19), bh=(21, 13), w=70,
+    P(nk=(24, 20), hd=(24, 14), tilt=-0.12, fe=(19, 23), fh=(14, 20), be=(25, 24), bh=(18, 22), w=55,
       mouth='open'),
     # 5 hurt: knocked back, arms flung, eyes shut
-    P(pel=(27, 31), nk=(29, 21), hd=(30, 15), tilt=-0.3, fe=(25, 26), fh=(23, 30), be=(33, 24), bh=(36, 21),
+    P(pel=(27, 31), nk=(29, 21), hd=(30, 15), tilt=-0.3, fe=(26, 28), fh=(22, 33), be=(33, 24), bh=(36, 21),
       fk=(24, 38), ff=(22, 46), bk=(30, 38), bf=(32, 46), eyes='shut', tail='tuck', w=215, mouth='open'),
     # 6 KO: lying on the ground, head toward the enemy
     P(pel=(30, 40), nk=(21, 39), hd=(15, 40), tilt=0.9, fe=(17, 44), fh=(12, 46), be=(25, 43), bh=(28, 46),
@@ -167,10 +167,10 @@ POSES = [
     P(nk=(25, 20), hd=(24, 14), tilt=-0.08, fe=(19, 18), fh=(15, 13), be=(29, 25), bh=(31, 29), w=72,
       fk=(22, 38), ff=(20, 46), bk=(28, 38), bf=(31, 46), tail='lash', mouth='smile'),
     # 8 guard: crouched, forearm across the body, weapon up as a bar
-    P(pel=(25, 33), nk=(23, 23), hd=(21, 17), tilt=0.12, fe=(18, 27), fh=(17, 21), be=(27, 28), bh=(21, 25),
-      fk=(19, 39), ff=(17, 46), bk=(30, 40), bf=(33, 46), w=70),
+    P(pel=(25, 33), nk=(23, 23), hd=(21, 17), tilt=0.12, fe=(19, 30), fh=(15, 29), be=(27, 29), bh=(20, 30),
+      fk=(19, 39), ff=(17, 46), bk=(30, 40), bf=(33, 46), w=15),
     # 9 weak: down on one knee, head bowed, eyes heavy
-    P(pel=(26, 37), nk=(23, 27), hd=(21, 21), tilt=0.35, fe=(20, 33), fh=(17, 38), be=(28, 32), bh=(27, 38),
+    P(pel=(26, 37), nk=(23, 27), hd=(21, 21), tilt=-0.22, fe=(20, 33), fh=(17, 38), be=(28, 32), bh=(27, 38),
       fk=(19, 38), ff=(18, 46), bk=(29, 45), bf=(37, 46), eyes='tired', tail='tuck', w=-70),
 ]
 
@@ -189,12 +189,13 @@ IDLE = {
 
 # Per-hero tweaks for some shared poses (weapon angles that suit the weapon).
 POSE_EXTRA = {
+    'mira': {1: dict(fe=(17, 26), fh=(12, 27), w=8)},
     'tamsin': {1: dict(fe=(18, 25), fh=(11, 25), w=0), 3: dict(fe=(16, 25), fh=(9, 25), w=5),
                2: dict(w=95)},
     'pell': {3: dict(fe=(16, 20), fh=(10, 16), w=40), 1: dict(fe=(18, 22), fh=(13, 19), w=50)},
     'osk': {3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
-            2: dict(fe=(24, 21), fh=(29, 17)), 4: dict(fe=(19, 22), fh=(16, 17), be=(26, 22), bh=(22, 17)),
-            7: dict(fe=(19, 21), fh=(16, 17))},
+            2: dict(fe=(28, 22), fh=(32, 18)), 4: dict(fe=(19, 25), fh=(14, 22), be=(26, 25), bh=(19, 24)),
+            7: dict(fe=(19, 21), fh=(16, 17)), 6: dict(tilt=0.15, hd=(14, 41)), 8: dict(fe=(22, 30), fh=(19, 29), w=25)},
 }
 
 
@@ -624,7 +625,9 @@ def pose_for(name, i):
     return p
 
 
-def draw(name, i):
+def skeleton_points(name, i):
+    """The pose's joint points after the per-hero settles (battle_rig.py
+    converts these to bone rotations and IK targets)."""
     p = pose_for(name, i)
     if i != 6:                             # settle the figure 2 px (about 40 px tall, style guide 4)
         for k, dy in (('hd', 2), ('nk', 2), ('fe', 2), ('be', 2), ('fh', 2), ('bh', 2), ('pel', 1),
@@ -642,6 +645,11 @@ def draw(name, i):
             p[k] = (x, y - 1)
     if i in (1, 3):                        # forward poses: keep the reaching weapon inside the frame
         p = shifted(p, 4, 0)
+    return p
+
+
+def draw(name, i):
+    p = skeleton_points(name, i)
     h = Hero(name, p, i)
     DRAW[name](h)
     return h.paint.finish()
@@ -659,7 +667,19 @@ def frame_bytes(c):
 
 
 def build():
-    return [[draw(n, i) for i in range(NPOSES)] for n in HEROES]
+    """The shipped frames come from the rig (battle_rig.py: fixed bone
+    lengths, 8x cel render, reduce, cleanup, hand edits). draw() is the
+    earlier direct 1x painter, kept for before/after sheets."""
+    import battle_rig
+    out = []
+    for fr in battle_rig.frames():
+        row = []
+        for f in fr:
+            c = Canvas(W, H)
+            c.px = f
+            row.append(c)
+        out.append(row)
+    return out
 
 
 def hurt_palette():

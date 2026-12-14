@@ -484,6 +484,11 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Menu fix: every big menu portrait showed Mira's frame in the other heroes' colours (`MnSetPortraitBig` dropped the
   char id). The menu now shows a 32x32 bust of each painted hero until the portraits thread's faces replace it.
 - Open: sculpt placeholders (Ch7-8 Drowned Marine, Admiral Corvane) are not scaled; set their height when painted.
+- Rig rebuild (milestones/battle-party-r1/rig): the frames now come from the shared rig tool (tools/art/rig/,
+  PIPELINES.md "Rig tool"): one skeleton per hero with fixed bone lengths, 8x cel render, reduce, cleanup, stamps,
+  hand edits. Osk's head is the portraits' wolf armature. Fresh-eyes read: 6.6 vs 5.8 for the direct painter. Raised
+  hands and weapons moved off the faces (wind-up behind the head, cast at chest height, guard lower), weak pose bows
+  the head. Open: KO poses read as piles (no face), Osk's hurt head, Tamsin's pistol is small; no hand edits yet.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

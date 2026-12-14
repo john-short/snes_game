@@ -1,6 +1,6 @@
 # Toolchain
 
-Everything is Python 3 with PIL (and numpy for synthesis), written for this project.
+Everything is Python 3 with PIL (and numpy for synthesis and the rig tool), written for this project.
 `tools/build.py` runs the tools in order. Each tool's module docstring is its full
 reference: read it before you change the tool, and keep this summary in step.
 
@@ -34,7 +34,8 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 - `art/stamps.py`: pixel-level terrain stamps (ponds, cliffed islets, soft patches); see PIPELINES.md "Organic shapes".
   The tilesets themselves are `ts_village.py`, `ts_interior.py` and `ts_cave.py` (variants `cave`, `cave_tide`, `cave_deep`), registered in `build_tilesets.py`.
 - `art/chars.py` + `sprites.py`: 16x24 field sprites from semantic pixel letters and parametric body specs, 14 palettes.
-- `art/battle_party.py`: painted 48x48 battle frames (11 poses, ~40 px heroes) from joint skeletons, battle palettes tinted per backdrop, menu busts.
+- `art/battle_party.py`: 48x48 battle frames (11 poses, ~40 px heroes): pose table, battle palettes tinted per backdrop, menu busts; the art comes from `art/battle_rig.py`.
+- `art/rig/`: the rig tool (skeleton + IK, 8x cel render, reducers, cleanup, hand-edit files, `edit.py`, 3D head armatures); PIPELINES.md "Rig tool".
 - `art/sculpt.py` + `enemy_art.py` + `enemy_gfx.py`: enemy pictures from lit volumetric primitives (archetype:variant).
   `painted.py` holds hand-placed boss pictures.
 - `art/backdrops.py` + `art/bdkit.py` + `art/bdscenes.py` (256x224 battle backdrops: painted in true colour, reduced to 3 sub-palettes per 8x8 tile by k-means, tiles deduped with flips and merged down to 639 if needed (none need it now), misfit tiles re-weighted, plus an HDMA sky table and parallax data; `bdkit.finish()` applies the stage rules: floor calming, no sway under the battlers, lines 160-223 mirrored; the old one-palette builders still make the Chapter 5+ backdrops), `title.py`, `wingrad.py` (window gradient HDMA tables, one set per Options window colour in `THEMES`), `font.py` (8x8 font plus VWF widths),

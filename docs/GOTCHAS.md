@@ -103,6 +103,12 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   must read lit from above (Vash's bald head uses `light=(-0.5, 0.6)`, or it reads as dark hair).
   The painted battle heroes (battle_party.py) follow the style guide instead: their `Paint` subclass defaults to
   `HERO_LIGHT = (0.62, 0.78)`, lit from the upper left with the rim lower right.
+- Rig tool (tools/art/rig): a 1 px line drawn at 8x covers an eighth of each block and the average reducer drops it,
+  so weapons, eyes and mouths are stamped at 1x after the reduction. Stamp weapons before `cleanup.outline` (they
+  need the outline to read) and put the front fist back over the grip afterwards.
+- battle_party pose `tilt` > 0 rolls the face UP (screen rotation, y down), not down: a bowed head needs a negative tilt.
+- `wolfhead.turn` yaw > 0 turns the face to the viewer's RIGHT; the battle heroes face left, so Osk's near side is the
+  `_f` landmarks (x > 0), the opposite of the portraits.
 - Battle party frames are 1152 bytes; four queued in one video frame overrun `DMA_BUDGET` and `DmaQueueVram` waits a
   frame in the middle of the OAM build (flicker). `BtDrawMember` queues at most one frame per video frame
   (`bt_upl_busy`) and keeps drawing the old one (`b_upl`) until its turn.
