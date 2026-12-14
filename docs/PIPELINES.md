@@ -219,11 +219,18 @@ than cutting the art: that is per-map tile streaming at no engine cost.
    The Hask Varrin use palettes 22-25 (brown, silver, dark, grizzled), never Osk's palette 1.
 
 ## A playable hero's battle look
-Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
-Check `build/battle_party_preview.png`. The menu portrait is pose 0.
+Battle frames are painted in `tools/art/battle_party.py` (style review r1, S1): each pose is a skeleton (`POSES`,
+`IDLE` per hero, `POSE_EXTRA` per-hero tweaks) and `draw_<hero>` paints lit volumes along it with `painted_ch1.Paint`
+(clean bands, light upper left, rim, selective outline), about 40 px tall in a 48x48 frame. Palettes are `BATTLE_PAL`
+(hue-shifted ramps, same slot layout for all four so `PAL_HURT` works). Check `build/battle_party_preview.png`
+(all 4 x 11 frames) or render a zoom with `battle_party.draw(name, pose)`.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows 18 px
-apart, feet on the backdrop floor (y 104-158). A figure is 32x32 (up to 22 px wide), so keep the column gap at least
-the step-forward (`BtAttackAnim`, 14 px) plus the figure width, or a back-column striker walks through a neighbour.
+apart, feet on the backdrop floor (y 104-158). Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
+plus half a figure, or a back-column striker walks through a neighbour.
+Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
+at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
+picture smaller through `painted_ch1.PAINT_SCALE` (positions and radii scale, eyes and 1 px details stay 1 px), so
+compose a new human at any size and add its key there.
 
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.

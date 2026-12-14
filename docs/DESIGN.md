@@ -59,7 +59,7 @@ to the Abbey a month ago and keep quiet about (he admits it in the crypt). His a
 problem" to standing in front of his own elders and telling the truth about
 that salvage. In battle his ears flatten when he's hurt and his tail lashes on
 a critical hit. (Fur, ears, tail, muzzle and digitigrade legs must read in every
-form: field sprite, 32x32 battle frames and menu portrait.)
+form: field sprite, 48x48 battle frames and menu portrait.)
 
 Supporting cast: Hob Tolle (Mira's father), Aunt Rhee (innkeeper, Brindle),
 Archivist Solenne (Veil Academy), Captain Durrow (Port Gallow), the Tidewives

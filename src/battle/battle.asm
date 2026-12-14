@@ -420,9 +420,10 @@ BtSetupEnemy:
 ; write it into the BG1 shadow map with palette (slot-2).
 ; party slot positions: centre x and feet y (slot 0 at the top). A checker of
 ; two columns 38 px apart, rows 18 px apart, all feet on the backdrop floor
-; (y 100-158). A figure is 32 tall and up to 22 wide, so same-column members
-; (36 px apart) never touch, and a right-column member's 14 px step forward
-; (BtAttackAnim) stops short of the left column (sprite review r1).
+; (y 100-158). The painted figures (battle_party.py) are ~39 px tall in a
+; 48x48 frame, so a same-column member's head tucks 3 px behind the feet of
+; the one above (drawn in front), and a right-column member's 14 px step
+; forward (BtAttackAnim) stops short of the left column (sprite review r1).
 PartyPosX:
  .dw 192, 230, 192, 230
 PartyPosFeet:
@@ -848,10 +849,16 @@ BtLoadObj:
  sta t0
  lda #VRAM_OBJ_TILES + OBJ_DIGIT0 * 16
  jsl VramUploadNow
- ; heroes' palettes (ids 0-3) into OBJ slots 0-3: the battle draws each hero
- ; with its sheet's palette id as the slot, but the field hands slots out per
- ; map, so slots 0-3 hold whatever the last map loaded (GOTCHAS).
- LPTR SpritePalettes, ptr0
+ ; heroes' battle palettes (hero id = OBJ palette 0-3), tinted toward the
+ ; backdrop's key colour (battle_party.py BattlePartyTint: 128 bytes each)
+ lda battle_bg
+ xba
+ lsr a                   ; *128
+ clc
+ adc #BattlePartyTint & $FFFF
+ sta ptr0
+ lda #^BattlePartyTint
+ sta ptr0+2
  lda #128
  sta t0
  lda #128

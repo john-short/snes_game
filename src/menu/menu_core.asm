@@ -400,23 +400,19 @@ MnDrawBigPortrait:
  plx
  rts
 
-; Queue big portrait X: battle frame 0 of char (pose & 3), 4 rows of 4 tiles.
+; Queue big portrait X: the hero's 32x32 bust (pose & 3; battle_party.py
+; BattlePartyMenuChr, field palette), 4 rows of 4 tiles.
 MnUploadBigPortrait:
  .ai16
  phx
  lda m_pt_pose,x
  and #$0003
- tay
- lda #BattlePartyChr & $FFFF
--
- dey
- bmi +
+ xba
+ asl a                   ; *512
  clc
- adc #BP_CHAR_SIZE
- bra -
-+
+ adc #BattlePartyMenuChr & $FFFF
  sta t4
- lda #^BattlePartyChr
+ lda #^BattlePartyMenuChr
  sta t5
  lda 1,s
  and #$0006

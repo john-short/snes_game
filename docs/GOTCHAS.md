@@ -88,6 +88,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   the lit band is where `-(n . LIGHT)` is large, i.e. normals pointing down-right, and `rim=` lands on the upper-left
   edge. Every enemy picture is drawn that way, so keep the default for consistency; pass `light=` only for a part that
   must read lit from above (Vash's bald head uses `light=(-0.5, 0.6)`, or it reads as dark hair).
+  The painted battle heroes (battle_party.py) follow the style guide instead: their `Paint` subclass defaults to
+  `HERO_LIGHT = (0.62, 0.78)`, lit from the upper left with the rim lower right.
+- Battle party frames are 1152 bytes; four queued in one video frame overrun `DMA_BUDGET` and `DmaQueueVram` waits a
+  frame in the middle of the OAM build (flicker). `BtDrawMember` queues at most one frame per video frame
+  (`bt_upl_busy`) and keeps drawing the old one (`b_upl`) until its turn.
 - A long NMI can end after vblank; an HDMA channel that the NMI enables then (HDMAEN is written near the end)
   starts mid-frame from stale pointers, and a CGADD/CGDATA channel (the backdrop sky, the window gradient)
   scribbles over random colours. CGRAM is only rewritten when `pal_dirty` is set, so the damage stays. Battle

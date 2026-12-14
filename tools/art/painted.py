@@ -244,3 +244,49 @@ from painted_ch6 import PAINTED_CH6  # noqa: E402
 PAINTED.update(PAINTED_CH6)
 from painted_ch6b import PAINTED_CH6B  # noqa: E402
 PAINTED.update(PAINTED_CH6B)
+
+
+# ---------------------------------------------------------------------------
+# Human scale (style review r1, S1; docs/ART_STYLE.md 4): people and
+# person-sized foes stand at most 1.35x the painted heroes (about 40 px, so
+# 54 px); human bosses may loom to 1.5x (60 px) but are drawn at the same
+# pixel density. The pictures are re-painted smaller through Paint's drawing
+# scale (painted_ch1.PAINT_SCALE), not resampled. Values: target height (px).
+HUMAN_HEIGHT = {
+    'robed:tide': 52, 'robed:proctor': 52,
+    'ghost:sea': 52, 'ghost:pilgrim': 52,
+    'knight:barnacle': 54, 'knight:reef': 54, 'knight:coral': 54,
+    'knight:mirror': 54, 'knight:ice': 54,
+    'soldier:navy': 54, 'soldier:red': 54, 'bosun:signal': 54,
+    'soldier_boss:gold': 60, 'robed:ambry': 60, 'captain:orme': 60,
+}
+
+
+def _height(c):
+    ys = [y for y in range(c.h) if any(c.px[y])]
+    return ys[-1] - ys[0] + 1 if ys else 0
+
+
+def scaled(fn, target):
+    """Wrap a picture function so it is drawn at `target` px tall."""
+    import painted_ch1
+
+    def run():
+        painted_ch1.PAINT_SCALE[0] = 1.0
+        c, pal = fn()
+        k = target / max(1, _height(c))
+        if k >= 1:
+            return c, pal
+        painted_ch1.PAINT_SCALE[0] = k
+        try:
+            c, pal = fn()
+        finally:
+            painted_ch1.PAINT_SCALE[0] = 1.0
+        return c, pal
+    run.__name__ = getattr(fn, '__name__', 'scaled')
+    return run
+
+
+UNSCALED = dict(PAINTED)
+for _k, _t in HUMAN_HEIGHT.items():
+    PAINTED[_k] = scaled(UNSCALED[_k], _t)

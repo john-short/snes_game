@@ -695,7 +695,7 @@ BtSelectTarget2:
  ldx bt_sel
  lda b_x,x
  sec
- sbc #30
+ sbc #38                 ; left of the painted hero's weapon
  sta cursor_x
  lda b_y,x
  clc
