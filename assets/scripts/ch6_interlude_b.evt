@@ -32,6 +32,15 @@ later:
 # the picket (triggers across the beach, row 20): an init script can't warp, this one ends at Brindle
 script b6_tern
   if IB_STOOD -> done
+  setpos player 16 20
+  face player up
+  spawn 7 tamsin 15 21 up
+  spawn 8 osk 17 21 up
+  spawn 9 pell 16 22 up
+  move player up4
+  move 7 up4
+  move 8 up4
+  move 9 up4
   text "Voice: That's far enough! Admiralty picket, Rime Shelf! Heave to and show your colours!"
   text "Tamsin stops dead on the sand."
   text "Tamsin: ...Wick?"
@@ -77,7 +86,17 @@ talk:
   setflag IB_TALKED
 stood:
   setflag IB_STOOD
+  fadeout
+  setpos player 14 12
+  face player up
+  setpos 7 13 12
+  face 7 up
+  setpos 8 15 12
+  face 8 left
+  setpos 9 12 12
+  face 9 right
   music camp
+  fadein
   text "A fire on the sand in the Tern's lee. Hannah Rook makes a stew out of the Tern's hold and Osk's pack, and nobody asks which is which."
   text "Wick: Something you'd better see, Lieu... Tamsin. We stopped a runner from the Meridian two nights ago. Her mate said the Meridian came off the mud bar on the new water. She's anchored across the Seabed Gate now, the deep hole south of Brindle, every gun run out."
   text "Mira: The Gate. Under Brindle."

@@ -15,6 +15,9 @@
 script r6_isle_init
   if R6_ARRIVED -> done
   setflag R6_ARRIVED
+  spawn 7 osk 19 32 up
+  spawn 8 tamsin 21 32 up
+  spawn 9 pell 20 33 up
   fadein
   wait 20
   text "The Rime Light. Three nights over the ice by the lantern mast, the cracks showing black in its beam, the runners singing."
@@ -27,6 +30,9 @@ script r6_isle_init
   text "Tamsin: An Admiralty station, supplied by sledge from Gale Rock. ...Your mother's name will be in the Gale Rock ledgers. In somebody's careful hand."
   text "Mira: Then I'll ask you to read it to me, after."
   text "Mira: Come on. It's colder standing still."
+  hide 7
+  hide 8
+  hide 9
 done:
   end
 
@@ -169,6 +175,11 @@ again:
 script r6_seal
   if R6_SEAL -> done
   setflag R6_SEAL
+  setpos player 22 12
+  face player up
+  spawn 7 osk 21 13 up
+  spawn 8 tamsin 23 13 up
+  spawn 9 pell 22 14 up
   text "The stair to the lamp room is gone behind a curtain of ice: icicles as thick as masts, fused into one blue wall from the ceiling to the steps."
   text "Osk sets his shoulder to it. It doesn't so much as creak."
   text "Pell: Another brazier? There's no brazier. Why is there no..."
@@ -176,7 +187,10 @@ script r6_seal
   text "She takes the Tower Lens out of her coat and holds it up, and the brass ring warms in her hand, and the little lantern pin at her collar warms with it."
   text "Where the lens's light falls, the ice goes clear, then soft, then isn't there: a hole the shape of a lamp flame, as wide as a girl's shoulders."
   call tw_rime_2_open
+  move player up
+  move 7 up
   text "Mira steps through. Behind her, Osk steps after her, and the ice closes on his boot like a hand. He wrenches it free with a yell."
+  move 7 down
   text "Osk: It's freezing shut! Mira, it's closing behind you!"
   text "Tamsin: It's letting the keeper through. Nobody else. Of course it is. It's her mother's tower."
   text "Pell: Then we'll find another way up. The gallery, a rope..."
