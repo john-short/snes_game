@@ -271,6 +271,8 @@ script rf_novice
   give tonic 3
   sfx chest
   text "Received 3 Tonics."
+  text "Osk: Keep the ladle."
+  text "Novice Ama: I wasn't going to give it to you."
   end
 again:
   text "Novice Ama: The scriptorium's up the stair in the chapter house. The key's on the precentor's desk. Be careful."
@@ -531,7 +533,7 @@ script k_abbess
   text "Mira: I'll tell him. I promise."
   text "Abbess Ilse: The song I sang them... your father's song. Every keeper knows it. Did he teach you?"
   text "Mira: He said I'd learn it when the lamp was mine."
-  text "Abbess Ilse: Then it's yours now. Listen. This is the verse that holds them."
+  text "Abbess Ilse: Then the first verse is his to give. This one is mine. Listen. This is the verse that holds them."
   text "Her voice is almost nothing. Mira bends close and learns it, line by line: \"Hold fast the light, and let it go; the sea comes home to those who know.\""
   text "Abbess Ilse: Good. Veil remembers... what the bells forgot."
   text "Her hands go still on the bell."

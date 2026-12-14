@@ -55,7 +55,7 @@ after:
 script f_hollow
   text "A ring of reef around a sunken bowl, and in it a great ship lying on her side. Something scrapes and clicks inside the hull."
   text "Mira: That's no fishing boat. And whatever's in there is big."
-  text "Mira: I shouldn't go poking around a wreck like that alone. Someone in Port Gallow might know what she is."
+  text "Mira: Not alone, not that. Somebody in Port Gallow will know what she is."
   move player up
   end
 
@@ -106,6 +106,9 @@ script f_east
   text "Osk: A day's walk. Keep the sun on your left and don't stop for anything that clicks."
   fadeout
   text "They walk east through the long afternoon, and sleep on the sand in the lee of a dead reef."
+  text "Mira: Osk? Do Varrin snore?"
+  text "Osk: No."
+  text "He does, all night, like a boat dragging her anchor. Mira sleeps anyway."
   text "At first light the abbey is there above them: a black rock in a dry sea, and a drowned town lying bare around its feet."
   warp abbey_court 20 35 up
 go:
@@ -254,8 +257,14 @@ after:
   end
 
 script g_fishwife
+  if OSK_JOINED -> osk
   text "Fishwife: Fish! Fresh as... well. Fresh as last week. It's all that's left from the last catch."
   text "Fishwife: All my life I've sold fish on this quay. Never thought I'd see the harbour floor."
+  end
+osk:
+  text "Fishwife: Fish! Fresh as yesterday. Well. The day before."
+  text "Osk: You said that about the eel."
+  text "Fishwife: And you ate the eel, Osk Varr."
   end
 
 script g_dockhand
@@ -265,12 +274,19 @@ script g_dockhand
 
 script g_elder
   text "Old Man: My father said the lights and the tide were one thing. When one goes out, the other goes home."
+  text "Old Man: He said the keepers used to go down to the Clock once in a long winter and sit up with it, the way you sit up with the sick. Nobody remembered why they stopped."
   text "Old Man: Everyone laughed at him. Nobody's laughing now."
   end
 
 script g_kid
+  if OSK_JOINED -> osk
   text "Boy: I walked all the way to the end of the harbour wall and down onto the mud! I found a crab as big as my head!"
   text "Boy: Then it found me."
+  end
+osk:
+  text "Boy: Is he a wolf? Does he bite?"
+  text "Osk: Only boys who ask."
+  text "Boy: ...Worth it."
   end
 
 script g_gossip
