@@ -583,6 +583,10 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   tip. Cloud shadows are lens-shaped (half-width (1 - t^2)^0.9), so tops and bottoms close to points instead of
   long 2-line steps. Seabed 1019/1024, Flats 506/512 metatiles (damp_b no longer flipped upside down: metatiles).
   The funnel is symmetric again (the price of the free mirrored caps). play_ch5 grinds to 23 before Vash.
+- Art r11 nits: the west arm sits one row below the east one (`ch2.WEST_DY`; caps placed one row lower), so the
+  funnel is no longer an exact mirror; at the corners the lip and foot lines fade to dark grass where the face
+  dies out and the side ledge is not drawn under the fillet (no black hook). Open: the trail is a straight strip
+  (no room left: 1019/1024 tiles, 506/512 metatiles).
 - Still open from flats-r1/r3/r4/r5: face end caps where a run tapers out are a straight cut, water glints on a regular grid, finer third crack weight, Mawline west-bank bay, more mud tones, stamps from
   reusable pieces, region tile streaming. Motion: three wandering mud crabs on the Flats (`crab` sheet, palette 12;
   no gulls: the story says the gulls are gone); more creature motion still wanted.
