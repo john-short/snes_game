@@ -321,13 +321,57 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
    build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
 
+Heroes from the rig (`tools/art/field_rig.py`): the same tool as the battle frames (PIPELINES "Rig tool") draws the
+four heroes in 3 views at 8x with flat base colours (fieldcast's `lightpass` does the shading), majority reduction,
+full outline, 1 px stamps, hand edits in `assets/art/rig/field_party.edits`; Osk's head is the wolf armature turned to
+each view. `field_rig.SHIP` picks, per hero and facing, rig or hand letters by a fresh-eyes compare: now the rig for
+Osk's back and profile and Pell's front and profile, hand letters for the rest (at 16x24 the letters still win on
+Mira and Tamsin). `python3 tools/art/field_rig.py OUT.png` draws rig rows above the fieldcast rows. Rig frames keep the
+emotes.py contract: eyes slot 10 in the head rows, arms in `ARM_X`, upright profile on the rows `lie` reads.
+
 ## A playable hero's battle look
-Battle frames are built in `tools/art/battle_party.py` (`HEROES`, `POSES`, `draw_pose`). Osk's wolf head and tail branch on `name == 'osk'`.
-Check `build/battle_party_preview.png`. The menu portrait is pose 0.
-Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows 18 px
-apart, feet on the backdrop floor (y 104-158). A figure is 32x32 (up to 22 px wide), so keep the column gap at least
-the step-forward (`BtAttackAnim`, 14 px) plus the figure width, or a back-column striker walks through a neighbour.
-Weapons are drawn 2 px wide (`weapon()` adds a shade pixel on the perpendicular).
+Battle frames are built with the rig tool (below) in `tools/art/battle_rig.py`; `tools/art/battle_party.py` keeps the
+pose table, palettes, tint, masks and bank layout. Each pose is a set of joint points (`POSES`, `IDLE` per hero,
+`POSE_EXTRA` per-hero tweaks, `skeleton_points`) that battle_rig converts to bone rotations and IK targets on one
+skeleton per hero (`PROP`: fixed bone lengths, so a limb never changes length between frames). The body is drawn at 8x in
+cel tones, reduced, cleaned, then 1 px details are stamped (eyes, brows, buttons, weapons). Osk's head is the
+portraits' wolf armature (`rig/armature/wolfhead.py`) turned three-quarters left (`OSK_VIEW`, ears 1.3x for 1x
+readability). About 40 px tall in a 48x48 frame. Palettes are `BATTLE_PAL` (hue-shifted ramps, same slot layout for
+all four so `PAL_HURT` works). Check `build/battle_party_preview.png` (all 4 x 11 frames), or
+`python3 tools/art/battle_rig.py OUTDIR` for process sheets (8x render, raw reduction, cleaned, stamped, final).
+Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
+`battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px
+apart (42-44 px within a column, a figure plus ears), feet on the backdrop floor (y 94-158). Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
+plus half a figure, or a back-column striker walks through a neighbour.
+Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
+at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
+picture smaller through `painted_ch1.PAINT_SCALE` (positions and radii scale, eyes and 1 px details stay 1 px), so
+compose a new human at any size and add its key there. Weapons are 2 px wide (a shaded edge).
+
+## Rig tool: rigged characters reduced to pixels (tools/art/rig/)
+For any character drawn in many poses (battle frames, emotes, cutscene poses, portrait expressions). Shapes are
+built at 8x on a skeleton and reduced, so proportions stay the same in every frame; the hand-cleanup step stays.
+1. `rig.skeleton`: `Skeleton.bone(name, parent, length, rest_angle, at=offset)`; `Pose(root, rot={bone: deg},
+   abs={bone: world deg}, ik={end_bone: ((x, y), bend)}, **misc)`; `sk.solve(pose)` gives joint points
+   (`J[bone]` end, `J.start[bone]`, `J.angle(bone)`, `J.local(bone, along, side)`). Angles: 0 right, 90 down.
+   `rig.humanoid.build(prop)` is a three-quarter biped facing left (pelvis, spine, neck, head, shoulders, arms, hips,
+   legs, ankle and foot, weapon, tail); `stand()` plants the feet with IK; `ankle_a` < 90 makes a digitigrade leg.
+2. `rig.render.Hi(w, h)`: draw in output-pixel floats: `tube` (tapered limb, cylinder shading), `ellipse` (dome),
+   `plane` (flat facet toned by its normal), `poly`, `line`, `dot`. Ramps are lists of palette slots, dark first;
+   `LIGHT` is upper left and toward the viewer. Draw back to front.
+3. `rig.reduce.average(hi, pal, groups, keep)`: each 8x8 block snaps its mean to the nearest colour of the materials
+   present (`groups` = the ramps), `keep` slots (ink, highlights) win at a quarter of a block; `majority` is the
+   crisp alternative.
+4. `rig.cleanup`: `orphans`, `outline` (selective: ink outside, the material's dark tone on the lit edge), `lit_edge`,
+   `jaggies`, `stamp`/`put` for 1 px features. Thin things (weapons, eyes, mouths) are stamped at 1x at their joints,
+   not drawn at 8x: they would blur or vanish in the reduction. Stamp weapons before the outline so they get one.
+5. Hand edits: `assets/art/rig/<set>.edits` (format in `rig/edits.py`), applied last. `python3 tools/art/rig/edit.py
+   dump MODULE KEY` prints a frame as a hex grid; edit it, then `edit.py diff MODULE KEY FILE >> <set>.edits`.
+   An art module joins in by defining `rig_keys()`, `rig_auto(key)` and `RIG_EDITS`.
+6. `rig.head3d.View(landmarks, yaw, pitch, roll, scale, at, angle)` projects the portraits' 3D head armatures
+   (`rig/armature/wolfhead.py`, `humanhead.py`, copies of the portraits thread's) onto a rigged head; `View.normal`
+   tones a plane through three landmarks. `rig.sheet` makes process sheets and grids.
 
 ## An enemy, formation or encounter group (tools/data/enemies.py)
 1. Add `E(name, level, 'archetype:variant', mult=(hp, atk, def, mag, res, agi), weak=, resist=, ai=[(weight, 'attack'|art)], drop=(item, %))`.
