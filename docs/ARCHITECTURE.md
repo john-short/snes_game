@@ -36,8 +36,8 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
 | `$DF` | the Codex Mode 7 chart (hwchart.py, Ch4 x_ledger set piece) |
-| `$E9` | battle backdrops: the Meridian's deck and quarterdeck (backdrops.BANKS) |
-| `$E7-E8`, `$EA-EB`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`); `$EA` (clock backdrops) and `$EB` (clockfx) leave it when the Deep Clock art lands |
+| `$E9` | **free** since Dec 15: was reserved for the Meridian's deck and quarterdeck backdrops, which now pack into `$C0-CF` with the rest (LZR) |
+| `$E7-E8`, `$EA-EB`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`); `$EB` (clockfx) leaves it when the Deep Clock art lands; the clock backdrops (clock_conduit, heart) pack into `$C0-CF`, so `$EA` stays a tileset bank |
 | `$FA-FB`, `$F9`, `$FD`, `$EC` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending) |
 | `$F0-F5`, `$FC`, `$EE-EF` | **free** since Dec 15 (were battle backdrops before LZR packing; ask the main build thread) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
