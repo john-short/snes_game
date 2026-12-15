@@ -10,8 +10,8 @@
 ; four, the fiddle floats over both), A' 16 (the tune again with a horn
 ; counter-line). Original melody. ~70 s loop.
 #tempo 138
-#gain -1.1            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 4 44 32 30 1
+#gain -0.8            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#echo 3 44 32 30 1
 #sfxvoices 7 8
 #dyn 144 0:0.95 16:0.62,144 24:0.8,144 32:1.05,144
 ; guitar rolls a 6/8 bar: root, fifth, octave, tenth, octave, fifth (signature texture)

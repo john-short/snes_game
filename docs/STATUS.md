@@ -693,7 +693,7 @@ What changed and why: docs/ECONOMY.md.
   the Regulator), the Hall of Keepers (memories in order with `tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
   the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
   fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
-  (shrine, last talk), the heart (Orla in the chair, `battle warden`; h8_start puts the box at the bottom,
+  (shrine, last talk, the keepers' cache: wall cupboard at (14-15,9), `n8_cache`, shop `clock_cache` from economy r2), the heart (Orla in the chair, `battle warden`; h8_start puts the box at the bottom,
   pans to row 21 and stages the party behind Mira so Orla stays on screen while she speaks: play review r2 P1).
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
@@ -843,7 +843,12 @@ What changed and why: docs/ECONOMY.md.
   start (no hole); save detail "Chapter n: title"; Options help on one line and a gap under each label; the list
   window ends at y 71 and the description strip is cols 1-19, so the heroes (heads y 95+, x 148+ after the battle
   party respacing) and their turn markers (y 82+, x 164+) stay visible (8 item/Art descriptions shortened to fit
-  136 px). Open: shop per-member change, P3 list.
+  136 px). Then (Dec 15): the shop shows each joined member's change in the sum of the six stats for the
+  highlighted gear ("Mira +5", gold up, grey down, "=" same; packed left to right on row 4) and "Owned" counts
+  copies worn; HP/LP read "171/279" in battle and menus ("/max" as one VWF run, VwfPrintNum X|$8000 =
+  left-aligned); counts are "x13" in every list; the menu cursor is filled like the title/battle one; the main
+  menu clock moves while the menu is open (MnClockTick). Open (BG3 8 px grid limits): picker faces touch and
+  the location wrap has no leading; ailment icons untinted; row-152 hero shadow (battle party thread).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -1314,6 +1319,10 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   clock_heart has no map song; slash/cannon louder, new `musket` SFX (Aim, Deadeye, Smoke Shot); `step` SFX
   removed (unused; the bank ends at $CFFF exactly); home brighter. Open: SLASH may still sit under corvane_duel
   (no bytes left for more), small clicks in meridian_guns and corvane_duel.
+- Dec 15: the driver ducks the music -4 dB while a sound effect owns a voice (DuckTick: down in ~60 ms, back in
+  ~0.25 s), so hits and guns read over loud fight songs. corvane_duel's trumpet phrases slurred (clicks 2.1/0.7 to
+  1.4/0). Echo capped at EDL 3 (32 songs had 4): song slots moved to $D800/$E000, echo to $E800, giving the
+  samples 2 KB of headroom (the bank had no waste: every instrument is used and no one-shot has a silent tail).
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):

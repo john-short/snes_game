@@ -158,7 +158,7 @@ and putting the old range back drops the new canvas's tiles (they show stale VRA
 `VwfOpen` maps the tilemap and waits for the blank canvas to upload (use it once per window draw). To repaint an
 open canvas, use `VwfClear` + drawing: that doesn't wait, so menus that repaint on cursor moves lose no input.
 `vwf_mode` 1 gives a clear background (colour 0) for text straight over art (title, game over); 0 is the window background (colour 3).
-Glyph `$7F` is the menu cursor (VWF only; fixed-font tile `$5F` stays empty). `VwfPrintNum` prints a right-aligned number.
+Glyph `$7F` is the menu cursor (VWF only; fixed-font tile `$5F` stays empty). `VwfPrintNum` prints a number right-aligned to X, or left-aligned from X & $7FFF when X has bit 15 set.
 
 ### Menu text pool (core/text.asm `MvPrintStr`)
 While `mv_on` is set (`MnBegin` .. `MnEnd`, `InnOffer`; `TextInit` and `TitleBack` clear it), `PrintStr` draws
@@ -431,7 +431,9 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   `BdOff` restores colour 0 and the flood when the battle ends.
 - Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`; flag 4 picks the Warden's clock face
   from `M7Pics` instead of the Argus, with `M7NoTurretHdma` for the turret window; it loads `M7ClockPalDark` and
-  `BtM7Wake` steps colours 32-127 to gold through `M7ClockSteps`, one step every 16 frames from `m7_t` 60 to 188): after the normal setup `BtM7Init`
+  `BtM7Wake` steps colours 32-127 to gold through `M7ClockSteps`, one step every 16 frames from `m7_t` 60 to 188;
+  ch2 takes `M7ClockGlowHdma` and ch3 `M7ClockRingHdma`, a gold floor ring: WOBJLOG XOR, CGADSUB `$20` adding
+  `M7_RING_R/G/B`; BtM7Turret sets ch3's bank, $4334, since the ring is in $EB and the turret and wedge are not): after the normal setup `BtM7Init`
   writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
   tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
   writes BGMODE 1 for lines 0-39 (the top message window, rows 1-4: battle start, art, action and target names), 7 for
@@ -492,8 +494,9 @@ Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy a
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
   match `soundbank.py`: driver `$0400-$10FF`, channel arrays `$0200` and `$1100`, sample directory `$1200`,
-  instrument table `$1300` (56), SFX table `$1450` (48), samples `$14B0-$CFFF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D000`
-  (field songs, 2 KB), slot B `$D800` (battle songs, 2 KB), echo buffer `$E000-$FFFF` (EDL at most 4; 5 until Dec 14, when the flute's key zones needed the room).
+  instrument table `$1300` (56), SFX table `$1450` (48), samples `$14B0-$D7FF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D800`
+  (field songs, 2 KB), slot B `$E000` (battle songs, 2 KB), echo buffer `$E800-$FFFF` (EDL at most 3; 5 until Dec 14,
+  when the flute's key zones needed the room, 4 until Dec 15, when the sound bank was full: 2 KB of sample headroom).
 - **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
   slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into
   B, so after a fight the field song resumes where it stopped, with a short fade-in (audio review M7).

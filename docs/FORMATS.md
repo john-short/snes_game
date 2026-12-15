@@ -159,6 +159,8 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
 - `HitFxTable` order = the `FX_*` constants in battle.inc: hit sparks 0-5, crit 6, item 7, boss intro/outro 8-9,
   victory 10, the song's verses `FX_SING1`-4 (11-14, BtActSing: bigger each verse) and `FX_STOP` 15 (RULE_STOP: played
   once in BtCheckEnd before the fight is won, `RULE_STOPPED` marks it; fx_slot = the first enemy).
+  `FX_HIT_GUN` 16: a gun's plain shot (muzzle flash and smoke at the caster), for the enemies in `GUN_ENEMIES`
+  (battle_fx.py, emitted as `EnemyGunTable`: enemy ids, `$FFFF` ends; BtAttackAnim looks it up).
 - Test hook `dbg_eart` (game.inc): nonzero makes every enemy use Art `dbg_eart - 1` (BtEnemyChoose);
   `tools/emu/fx_shots.py --enemy-art NAME` pokes it.
 
@@ -168,7 +170,7 @@ Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo
 voices SFX may borrow, +23 voices that start muted (`#mute 3 4 ...`, MML channel numbers; a muted voice keeps
 time but never keys on, and SPC command `$08 mask` (SpcMute) sets the mask while the song plays: the Sing verses
 add layers this way, so the song never restarts). Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to
-their slot: field songs to ARAM `$D000` (at most 2 KB), `#slot battle` songs to `$D800` (at most 2 KB).
+their slot: field songs to ARAM `$D800` (at most 2 KB), `#slot battle` songs to `$E000` (at most 2 KB).
 In `SongTable` (3-byte pointer + length) bit 15 of the length marks a slot B song.
 Notes are `$01-$7F` duration then pitch; `$E1` ties the previous note on. Commands from `$E2`: inst, vol, pan, tempo,
 loop start/end, jump `$E8`, call, return, vibrato `$EB depth rate delay`, vib off, transpose, quant, echo, echo params,

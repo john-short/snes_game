@@ -6,7 +6,7 @@
 ; half-cadence on A back into the drone). ~107 s loop.
 #tempo 54
 #gain -0.8            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 4 80 48 -24 1
+#echo 3 80 48 -24 1
 #ch 1
 @choir q8 v64 p7 o4 l1 E1
 r

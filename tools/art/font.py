@@ -140,7 +140,8 @@ def _frame():
 
 UI = dict(_frame())
 UI.update({
-    'cursor': ['33333333', '11333333', '12113333', '12221333', '12221333', '12113333', '11333333', '33333333'],
+    # filled, as the VWF cursor ($7F) on the title and in battle (UI review r3 P3: hollow here)
+    'cursor': ['13333333', '11333333', '11133333', '11113333', '11123333', '11233333', '12333333', '32333333'],
     # continue arrow (drawn in the gold palette), two frames for a 1-px bob
     'arrow_down': ['33333333', '33333333', '21111123', '32111233', '33212333', '33323333', '33333333', '33333333'],
     'blank_fill': ['33333333'] * 8,
