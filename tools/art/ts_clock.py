@@ -1769,6 +1769,36 @@ def sweep_decal(w):
     return _np_canvas(out)
 
 
+def beat_plate_decal(rx=84, ry=34):
+    """Art r9 (pendulum floors flat, 3/3): the beat plate under each pendulum, its set piece. A fan of brass
+    graduations let into the plates behind the groove, spanning the swing (+-42 degrees), a long ray at
+    each 6 degrees and a longer at each 18, an arc rim, the zero ray bright, two stops at the ends. Seen in
+    the floor's perspective (squashed rx:ry). Floor palette only."""
+    w, h = 2 * rx + 4, ry + 4
+    xs, ys = _grid(h, w)
+    cx, cy = w / 2, h - 1.0
+    u, v = (xs - cx) / rx, (cy - ys) / ry
+    rr = np.hypot(u, v)
+    ang = np.degrees(np.arctan2(u, v))                 # 0 straight up the plates (away from the viewer)
+    out = np.zeros((h, w), int)
+    fan = (rr <= 1) & (np.abs(ang) <= 44)
+    out[fan & (rr > 0.12)] = PL[0]                     # the plate's sunk face, a step down
+    out[fan & (np.abs(rr - 0.97) < 0.03)] = BR[0]      # the rim
+    out[fan & (np.abs(rr - 0.3) < 0.04)] = BR[0]
+    out[fan & (np.abs(np.abs(ang) - 43) < 1.2) & (rr > 0.12)] = BR[0]
+    for deg in range(-42, 43, 6):
+        long_ = deg % 18 == 0
+        r0 = 0.5 if long_ else 0.66
+        m = fan & (rr > r0) & (rr < 0.95) & (np.abs(ang - deg) * np.pi / 180 * rr * rx < (0.9 if long_ else 0.6))
+        out[m] = BR[2] if deg == 0 else (BR[1] if long_ else BR[0])
+    for deg in (-42, 42):                              # the stops
+        t = math.radians(deg)
+        sx, sy = cx + rx * 0.97 * math.sin(t), cy - ry * 0.97 * math.cos(t)
+        out[np.hypot(xs - sx, (ys - sy) * 1.6) < 3.2] = BR[1]
+        out[np.hypot(xs - sx + 0.8, (ys - sy) * 1.6 + 0.8) < 1.4] = BR[2]
+    return _np_canvas(out)
+
+
 def chalk_decal(w, h, seed):
     """Pell's working, chalked across the plates round the dial lock: columns of figures, a ring
     diagram, a long sum that runs out of floor (glint on the plate, floor palette only)."""
@@ -2433,7 +2463,8 @@ def rooms():
         block=[(C(14) + 2, C(34) + 12, C(14) + 30, C(34) + 28)],
         pools=[(C(4) + 8, C(7) + 14), (C(22) + 8, C(33) + 14)],
         # art r6: each ledge's groove where its bob's shadow runs (rows 11, 20, 29: ch8.py), and a grate
-        post_decals=[(C(3) + 4, C(y + 1) + 1, sweep_decal(C(20) - 8)) for y in (11, 20, 29)]
+        post_decals=[(C(13) + 8 - 86, C(y + 1) + 3 - 38, beat_plate_decal()) for y in (11, 20, 29)]
+                    + [(C(3) + 4, C(y + 1) + 1, sweep_decal(C(20) - 8)) for y in (11, 20, 29)]
                     + [(C(5), C(9) + 6, grate_decal(32, 16)), (C(19), C(28) + 4, grate_decal(32, 16))],
         inlays=[('glow', C(14), C(36), 40, 20)] + [('glow', (a[0] + a[2]) // 2, (a[1] + a[3]) // 2 + 4, 18, 10)
                                                    for a in alc],

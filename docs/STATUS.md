@@ -338,7 +338,10 @@ What changed and why: docs/ECONOMY.md.
   no message is up; the heart's lamp stands sit on the XII/III/VI/IX axes and light in the ending (three, then
   Orla's at twelve) with warm pools; the party and Orla stand beside them; Hall statues lose their shadow
   boxes (contact shadows); the escapement's west pit holds the escape wheel and anchor (won its blind A/B 3/3).
-  Open: pendulum floor and rods, crown dim, wells floor lamp, sung bloom (battle FX), Mira's chair pose (staging).
+  r9 leftovers (blind A/B 3/3 each): a brass beat plate (the swing's protractor) on each pendulum ledge; the
+  crown dims the full CLK_DIM level. The wells' kept lamp (a save shrine) stays lit when cold, like the crown's.
+  Open: pendulum rods (an ink edge both sides tied in A/B, not shipped), sung bloom (battle FX), Mira's chair pose
+  (staging).
 - Art r8 fixes (review 7.2, milestones/ch8-art-r8/; blind A/B per fix, only clear winners shipped): keepers
   redrawn with their own poses and relics, clean stone ramps (the checker was the cast shadow darkening the
   stone), teal rim and verdigris; Hall far works lifted; heart lamp stands bigger and in view, 2 px numerals,

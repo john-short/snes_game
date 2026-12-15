@@ -94,13 +94,7 @@ DimWant:
  bne @no
  pla
  sta t7
- lda map_id               ; the crown is darker to start with: one level less (review r3: floor 0.073 -> ~0.09)
- cmp #MAP_CLOCK_CROWN
- beq +
- lda #CLK_DIM
- rts
-+
- lda #CLK_DIM - 1
+ lda #CLK_DIM              ; art r9: the crown too (one level less read as no change at all)
  rts
 @no:
  pla
