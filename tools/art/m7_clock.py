@@ -14,6 +14,8 @@ Writes build/gfx/m7_clock.asm (included in bank $EF by src/main.asm):
                     Pal (step 7 = M7ClockPal), for a DMA one step at a time (no CPU blending in battle)
   M7ClockGlowHdma   HDMA ch2 table (sky format, mode 3 CGADD/CGDATA, colour 0 per line): the heart's floor glow
                     rising to black behind the face, for the Warden's Mode 7 phase (bt_mode7.asm points ch2 at it)
+  M7ClockRingHdma   HDMA ch3 table (WH0-WH3 per line, like M7TurretHdma): a gold ring on the floor round the
+                    face's foot; colour window XOR of the two ellipses, colour math adds M7_RING_R/G/B on the backdrop
 and build/gfx/m7_clock.png (preview: lit, dark, turned).
 
 Colour plan (same segments as the Argus, so the battle's per-palette hit flash
@@ -224,8 +226,9 @@ def preview(img, path):
 # review r3: the Warden's Mode 7 phase sat on flat black. Colour 0 behind the face is HDMA ch2 (the backdrop sky
 # channel), so a sky-format table gives the heart's dark warm floor glow rising to black, and a faint halo at the
 # face's height (lens centre line 97, radius 62). Keys: (line, colour), linear between.
-GLOW_KEYS = [(0, (4, 3, 8)), (32, (4, 3, 8)), (60, (8, 5, 9)), (97, (16, 10, 9)), (134, (12, 8, 8)),
-             (156, (16, 9, 6)), (190, (36, 18, 8)), (223, (66, 34, 12))]
+GLOW_KEYS = [(0, (4, 3, 8)), (32, (6, 4, 10)), (60, (14, 8, 10)), (97, (30, 18, 12)), (134, (34, 20, 12)),
+             (152, (56, 32, 14)), (162, (84, 50, 20)), (190, (104, 62, 24)), (223, (128, 76, 30))]
+# review r4: luma 0.10 at the floor line read as a face on black; now ~0.2 at line 162 and warmer below
 
 
 def glow_table():
@@ -253,6 +256,41 @@ def glow_table():
     return bytes(out) + b'\x00'
 
 
+# review r4: a warm gold ring on the floor round the face's foot (the heart's dial seen low), as an HDMA ch3
+# colour window: window 1 = the outer ellipse, window 2 = the inner one, combined XOR (WOBJLOG colour bits = 2),
+# with colour math adding gold on the backdrop only. The face (BG1) hides the ring's far half.
+RING = dict(cx=88, cy=170, rxo=96, ryo=24, rxi=78, ryi=16)
+
+
+def ring_lines():
+    """Per line (WH0, WH1, WH2, WH3): the outer and inner ellipse spans (left > right = empty)."""
+    E = (255, 0)
+    r = RING
+    rows = []
+    for y in range(224):
+        dy = y - r['cy']
+        a = b = E
+        if abs(dy) < r['ryo']:
+            hw = int(r['rxo'] * math.sqrt(1 - (dy / r['ryo']) ** 2))
+            a = (max(0, r['cx'] - hw), min(255, r['cx'] + hw))
+            if abs(dy) < r['ryi']:
+                hi = int(r['rxi'] * math.sqrt(1 - (dy / r['ryi']) ** 2))
+                b = (max(0, r['cx'] - hi), min(255, r['cx'] + hi))
+        rows.append(a + b)
+    return rows
+
+
+def hdma4(rows):
+    out, i = [], 0
+    while i < len(rows):
+        n = 1
+        while i + n < len(rows) and rows[i + n] == rows[i] and n < 127:
+            n += 1
+        out += [n] + list(rows[i])
+        i += n
+    return bytes(out + [0])
+
+
 def main():
     img = draw()
     tiles, mp = to_tiles(img)
@@ -267,7 +305,11 @@ def main():
          'M7ClockPal:', db(gfx.palette_bytes(palette()[16:128])),
          'M7ClockPalDark:', db(gfx.palette_bytes(palette(True)[16:128])),
          'M7ClockSteps:', db(b''.join(gfx.palette_bytes(blend(k)[16:128]) for k in range(8))),
-         'M7ClockGlowHdma:', db(glow_table())]
+         'M7ClockGlowHdma:', db(glow_table()),
+         '; the gold floor ring: ch3 WH0-WH3, WOBJSEL $A0, WOBJLOG $08 (colour XOR), CGWSEL $10, CGADSUB $20 (add,',
+         '; backdrop), COLDATA R 10 G 6 B 1 (M7_RING_R/G/B)',
+         'M7_RING_R = 10', 'M7_RING_G = 6', 'M7_RING_B = 1',
+         'M7ClockRingHdma:', db(hdma4(ring_lines()))]
     open(os.path.join(out, 'm7_clock.asm'), 'w').write('\n'.join(L) + '\n')
     preview(img, os.path.join(out, 'm7_clock.png'))
     print(f'm7 clock: {len(tiles)} tiles')
