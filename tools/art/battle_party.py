@@ -222,10 +222,14 @@ POSE_EXTRA = {
                        eyes='shut', mouth='grit', brow='pain'),   # r8 hurt: doubled over, a hand to her side
                4: dict(fe=(19, 22), fh=(13, 20), w=-70, wb=True, glow=True, flash=False, tilt=0.1),   # r6b cast: pistol lowered, open palm out with a light
              13: dict(fe=(21, 21), fh=(21, 16), wb=True, w=-70, be=(29, 26), bh=(30, 32), eyes='open', mouth='smile', smoke=False),  # a salute
-             11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=None),   # snap up to aim (r3: a blur read as a glove)
-               12: dict(pel=(26, 32), nk=(25, 21), hd=(24, 15), tilt=-0.15, fe=(19, 20), fh=(15, 14), w=40,
+             11: dict(pel=(27, 32), nk=(27, 21), hd=(26, 15), tilt=-0.05, fe=(23, 19), fh=(18, 16), w=40, smear=95,
+                      fk=(21, 39), ff=(17, 46), bk=(30, 40), bf=(33, 46)),   # r9: the arm sweeping down from the ear, a short arc
+               12: dict(pel=(28, 32), nk=(29, 21), hd=(29, 15), tilt=-0.25, fe=(21, 18), fh=(18, 12), w=50,
+                        fk=(22, 39), ff=(19, 46), bk=(31, 40), bf=(34, 46),   # r9: the whole body rocked back by the recoil
                         smoke=True, mouth=None),                                   # recoil: arm kicked up, smoke
-               1: dict(fe=(17, 22), fh=(11, 20), w=0), 3: dict(fe=(15, 22), fh=(9, 22), w=0, flash=True),
+               1: dict(fe=(17, 22), fh=(11, 20), w=0),
+               3: dict(pel=(24, 32), nk=(22, 21), hd=(20, 15), tilt=0.05, fe=(15, 22), fh=(9, 22), w=0, flash=True,
+                       fk=(17, 39), ff=(13, 46), bk=(30, 40), bf=(35, 46), brow='angry'),   # r9 strike: leaning into the shot
                2: dict(pel=(29, 33), nk=(31, 22), hd=(31, 16), tilt=-0.25, fe=(35, 25), fh=(38, 19), w=98,
                        be=(25, 25), bh=(19, 24), fk=(23, 40), ff=(18, 46), bk=(32, 40), bf=(35, 46),
                        brow='angry', mouth='grit'),   # r7: weight back and low, pistol drawn by the ear, off hand sighting
@@ -245,11 +249,16 @@ POSE_EXTRA = {
                     bh=(27, 34), fk=(22, 39), ff=(19, 46), bk=(31, 40), bf=(34, 46), w=-60, tail='tuck',
                     eyes='shut', mouth='grit', brow='pain'),   # r8 hurt: doubles over the blow, harpoon across, muzzle still toward the foe
             13: dict(fe=(31, 22), fh=(33, 19), w=120, tilt=-0.45, mouth='open'),   # r6b: shaft up behind the head, off the muzzle;                                 # harpoon thrust high, a howl
-             11: dict(pel=(23, 32), nk=(19, 22), hd=(16, 17), tilt=0.15, fe=(15, 26), fh=(10, 27), w=-8,
+             11: dict(pel=(23, 32), nk=(19, 22), hd=(16, 17), tilt=0.15, fe=(19, 26), fh=(15, 27), w=-8,
                       fk=(17, 39), ff=(13, 46), bk=(29, 40), bf=(33, 46), smear=None, streak=1),   # r7: lunging thrust, a wake behind the head
-            12: dict(pel=(22, 33), nk=(18, 23), hd=(15, 18), tilt=0.2, fe=(17, 28), fh=(13, 30), w=-20),
-            3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
-            2: dict(fe=(28, 22), fh=(32, 18)),
+            12: dict(pel=(21, 34), nk=(17, 24), hd=(14, 19), tilt=0.1, fe=(16, 30), fh=(13, 33), w=-35, tail='lash',
+                     fk=(14, 40), ff=(9, 46), bk=(28, 41), bf=(35, 46)),   # r9 follow-through: weight still forward, tip dropping
+            3: dict(pel=(20, 33), nk=(16, 23), hd=(13, 18), tilt=0.15, fe=(15, 26), fh=(11, 27), w=-5,
+                    fk=(13, 39), ff=(8, 46), bk=(28, 41), bf=(36, 46)),   # r9 strike: full extension, deep lunge
+            1: dict(fe=(18, 25), fh=(13, 27), w=10),
+            2: dict(pel=(28, 32), nk=(29, 22), hd=(27, 16), tilt=0.05, fe=(31, 26), fh=(33, 27), w=-3, be=(26, 26),
+                    bh=(22, 27), fk=(21, 39), ff=(17, 46), bk=(31, 40), bf=(35, 46), tail='lash', brow='angry',
+                    mouth='grit'),   # r9 wind-up: harpoon drawn back level for the thrust, weight on the back leg
             # victory: the harpoon planted upright at his side, muzzle raised (r3: each hero their own)
             7: dict(fe=(20, 29), fh=(15, 27), be=(30, 27), bh=(33, 32), wb=True, w=90, tilt=0.1, mouth='open'),   # r8: fist raised, harpoon planted behind (r8c: a high tilt squashed the muzzle)
             4: dict(wb=True, w=90),   # r5 cast: harpoon planted in the back hand, palm out
