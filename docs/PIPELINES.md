@@ -85,7 +85,21 @@ tobiah (lost three times, the old face's clean crown and crisp white beard keep 
 `PAINTERS`. Expressions are checked with a blind ID sheet (each row: neutral, then the four shuffled; readers name
 them): 86/96 at first, 96/96 after Osk's angry got a dark snarl with fangs (white teeth vanish on a cream muzzle),
 Tamsin's happy got a toothed grin and closed-arc eyes, and Tamsin/Sallow's sad got a 3-row frown. A 1-pixel mouth
-change does not carry an emotion at 1x. `Scaled(p, k)` enlarges a head about
+change does not carry an emotion at 1x.
+
+**Lit skulls (`tools/art/skull.py`, r15).** The humanhead landmarks (Face knobs) place a solid of ellipsoids
+(braincase, upper face, maxilla, lower face, jaw line, masseters, cheekbones, brow ridge, chin, ears, neck; nose
+as a separate detail pass so the blur does not erase it), unioned softly in depth (log-sum-exp), with eye
+sockets and sunken cheeks pressed in. Normals come from the depth slope; Lambert light from the upper left plus a
+cavity term, averaged per 48-px pixel and quantised to the skin ramp, then lone pixels join their neighbours.
+`lit_head(p, face, **view)` paints it under a tag (clip with `limit`), `project` gives landmark screen positions
+for features, `fit` makes a view that lands the skull's eyes on painted eyes, `relight`/`relight_map` re-shade
+an existing head. Results (3-reader blind A/B): Sallow's skull repaint (`repaint.sallow3d`, a hood shadow over
+the forehead, a hand hooked nose, 3 tones on the face with S0 only in the nose) won 2-1 after two 0-3 losses
+(the first tries were blotchy, broad-jawed and lit too hard). Relighting the shipped Rhee, Fenwick, Brannock,
+Orme, Tobiah, Vash and Solenne maps lost 21-0: a strong side light splits a 48-px face into a lit half and a
+flat dark half ("half a mask"), and the skull's near ear pops out as a lump. At this size readers want even,
+mostly frontal light with one shadow plane; use the skull for structure and placement, not as the final shading. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
