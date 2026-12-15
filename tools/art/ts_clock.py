@@ -155,6 +155,10 @@ def _grey_plates(pals, k, slots=(2, 3, 4, 5, 6, 7, 13, 14)):
 # grey the plates, keep the saturated brass for the things to look at
 for _d in ('brass', 'ember', 'ember_low'):
     DRESS[_d] = _grey_plates(DRESS[_d], 0.45)
+# review r4: the shaft's teal grilles competed with the bob: its own dressing with the pipe light a step lower
+DRESS['conduit_q'] = [list(p) for p in DRESS['conduit']]
+DRESS['conduit_q'][1][12:16] = [(10, 44, 50), (18, 82, 88), (44, 150, 146), (18, 82, 88)]
+DRESS['conduit_q'] = [tuple(p) if isinstance(DRESS['conduit'][i], tuple) else p for i, p in enumerate(DRESS['conduit_q'])]
 
 # ground palette roles (index into palette 1)
 OUT, SEAM = P(1, 1), P(1, 2)
@@ -271,7 +275,7 @@ def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None):
     for rr in range(H_ // ph + 2):
         for cc in range(W_ // pw + 3):
             t = r.random()
-            tones[(rr, cc)] = 1 if t < 0.10 else (3 if t < 0.18 else 2)
+            tones[(rr, cc)] = 1 if t < 0.04 else (3 if t < 0.12 else 2)     # review r4: fewer dark squares
     tone = np.vectorize(lambda a, b: tones.get((a, b), 2))(row, col)
     base = np.array(PL)[tone]
     lighter = np.array(PL)[np.minimum(tone + 1, 4)]
@@ -286,6 +290,38 @@ def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None):
         out[m] = PL[4]
         m2 = (lx == rx + 1) & (ly == ry + 1)
         out[m2] = PL[0]
+    # review r4: plate variants, one plate in five: studded tread plate, a brass inlay band, an oil stain, a crack
+    for rr in range(H_ // ph + 1):
+        for cc in range(W_ // pw + 1):
+            v = r.random()
+            x0, y0 = cc * pw, rr * ph
+            if v > 0.2 or (quiet is not None and quiet[min(H_ - 1, y0 + ph // 2), min(W_ - 1, x0 + pw // 2)]):
+                continue
+            sub = out[y0:y0 + ph, x0:x0 + pw]
+            if sub.shape != (ph, pw):
+                continue
+            sx, sy = np.mgrid[0:ph, 0:pw][1], np.mgrid[0:ph, 0:pw][0]
+            inside = (sx > 2) & (sx < pw - 3) & (sy > 2) & (sy < ph - 3)
+            if v < 0.08:                                    # tread: raised lozenges
+                m = inside & (((sx + 2 * sy) % 8) == 0) & ((sy % 4) == 1)
+                sub[m] = PL[4]
+                sub[np.roll(m, 1, 0) & inside] = PL[1]
+            elif v < 0.12:                                  # a brass inlay band across the plate
+                yb = ph // 2
+                sub[inside & (sy == yb)] = BR[1]
+                sub[inside & (sy == yb - 1)] = BR[2]
+                sub[inside & (sy == yb + 1)] = BR[0]
+            elif v < 0.17:                                  # an oil stain
+                cx, cy = r.uniform(8, pw - 8), r.uniform(8, ph - 8)
+                d = np.hypot((sx - cx) / r.uniform(5, 9), (sy - cy) / r.uniform(3, 6))
+                sub[inside & (d < 1)] = PL[0]
+            else:                                           # a crack
+                yy = r.randrange(6, ph - 6)
+                for i in range(r.randrange(8, pw - 6)):
+                    x = 4 + i
+                    y = yy + (i // 4) * (1 if r.random() < 0.6 else -1) // 2
+                    if 0 <= y < ph and x < pw:
+                        sub[y, x] = SEAM
     # wear: polished where feet go (dithered edge)
     for (wx, wy, wr) in wear_pts:
         d = np.hypot((xs - wx) / wr, (ys - wy) / (wr * 0.7))
@@ -1228,6 +1264,27 @@ def relic_decal(name):
     return _np_canvas(a)
 
 
+def medallion_decal(r=15):
+    """The crown's floor medallion (review r4: the floor was empty): a brass ring set in the plates with
+    the twelve hour marks and a four-point star, floor palette only."""
+    w = 2 * r + 2
+    xs, ys = _grid(w, w)
+    dx, dy = xs - (r + 1), (ys - (r + 1)) * 1.25
+    d = np.hypot(dx, dy)
+    a = np.arctan2(dy, dx)
+    out = np.zeros((w, w), int)
+    out[d <= r] = PL[1]
+    out[(d <= r) & (d > r - 3)] = BR[1]
+    out[(d <= r) & (d > r - 1)] = BR[0]
+    out[(d <= r - 2) & (d > r - 3) & (dy < 0)] = BR[2]
+    hm = (d <= r - 4) & (d > r - 7) & ((np.floor((a + math.pi) / (2 * math.pi) * 24 + 0.5) % 2) == 0)
+    out[hm] = BR[1]
+    star = (np.abs(dx) * 3 + np.abs(dy) <= r - 6) | (np.abs(dy) * 3 + np.abs(dx) <= r - 6)
+    out[star] = np.where((dx + dy < 0)[star], BR[2], BR[0])
+    out[d <= 1.5] = GLINT
+    return _np_canvas(out)
+
+
 # by the plinth at statue column x (top row first, as in rooms()): relic name per column
 RELICS_TOP = {8: 'sou_wester', 12: 'anchor_board', 16: 'logbook', 20: 'oar', 24: 'mitten', 28: 'books', 32: 'basket'}
 RELICS_BOT = {8: 'buoy', 12: 'candles', 16: 'cap', 20: 'lamp_one', 24: 'fish_basket', 28: 'bundle', 32: 'chisel'}
@@ -1346,7 +1403,7 @@ _CHALK = [[(0, 0), (1, 0), (2, 0), (2, 1), (1, 2), (0, 3), (1, 3), (2, 3)],     
 def well_prop(name):
     """Small things by the wells (16 px wide), floor palette only."""
     if name == 'rope_lamp':                               # Osk: a coil of diving line and a diver's lamp
-        return relic_decal('oar') if False else _rope_lamp()
+        return _rope_lamp()
     if name == 'notice':                                  # Tamsin: the Admiralty notice on its post
         a = np.zeros((28, 16), int)
         a[10:28, 7:9] = BR[0]; a[10:28, 7] = BR[1]
@@ -1601,6 +1658,13 @@ def _post(spec, r):
     col[m0] = big[m0]
     col[m1] = DK[big[m1]]
     col[m2] = LT[big[m2]]
+    # review r4: a shadow along each wall's foot (floor pixels just below a wall)
+    wall = cls == 2
+    foot = np.zeros_like(F)
+    for k in range(1, 4):
+        foot |= np.roll(wall, k, 0)
+    fm = foot & F & ((col // 16) == 1)
+    col[fm] = DK[col[fm]]
     if spec.get('runner'):
         x0, y0, x1, y1 = spec['runner']
         runner_paint(col, F & (m0 | m1 | m2), xs, ys, x0, x1, y0, y1)
@@ -1827,8 +1891,9 @@ def rooms():
     bot_k = ['maren', 'k2', 'pip', 'sisters', 'hob', 'bran', None]
     for (x, y), kind in zip(top_row + bot_row, top_k + bot_k):
         empty = kind is None
-        cv = statue_decal(kind or 'k1', empty=empty)
-        statues.append((C(x) - 6, C(y) + 16 - cv.h, cv))
+        tall = y == 12 and not empty            # review r4: the back row stands tall against the wall (the Hall's
+        cv = statue_decal(kind or 'k1', big=tall, empty=empty)     # top third was void; silhouettes read at size)
+        statues.append((C(x) - (12 if tall else 6), C(y) + 16 - cv.h, cv))
         sblock.append((C(x) - 2, C(y) - 8, C(x) + 18, C(y) + 14))
     big = statue_decal('orla', big=True)
     statues.append((C(4) - 12, C(16) + 4 - big.h, big))
@@ -1847,7 +1912,8 @@ def rooms():
               + [(C(x) + 34, C(y) + 4, C(x) + 46, C(y) + 14) for x in RELICS_TOP for y in (12, 19)],
         inlays=[('glow', C(4), C(15), 44, 26)] + [('glow', C(x) + 8, C(y) + 14, 22, 10) for (x, y) in top_row + bot_row],
         runner=(C(1), C(14) + 2, C(37), C(16) - 2),
-        cast=[(C(x) - 4, C(y) + 16 - 50, 26, 50, 0.45) for (x, y) in top_row + bot_row[:-1]],
+        cast=[(C(x) - 10, C(y) + 16 - 76, 38, 76, 0.45) for (x, y) in top_row]
+             + [(C(x) - 4, C(y) + 16 - 50, 26, 50, 0.45) for (x, y) in bot_row[:-1]],
         alts=[('open', dict(decals=door_open, block=sblock), [(37, 14), (37, 15)], 'set'),
               ('clear', dict(decals=[(C(32) - 6, C(19) + 16 - 58, statue_decal(empty=True, lamp=True))]),
                [(32, 17), (32, 18), (32, 19), (33, 17), (33, 18), (33, 19)], 'set')],
@@ -1887,6 +1953,7 @@ def rooms():
         features=[(C(10), 'arch', C(9)), (C(4), 'gearwall'), (C(15), 'gearwall'), (C(8), 'conduit'),
                   (C(13) + 4, 'conduit')],
         decals=[(C(5), C(15) - 8, lift_decal())],
+        post_decals=[(C(11) + 8 - 27, C(15) - 22, medallion_decal(26))],
         block=[(C(5), C(15), C(7), C(17))],
         inlays=[('glow', C(11), C(15), 60, 30)],
         wear=[(C(11), C(10), 14), (C(15), C(14), 16)],
@@ -1952,7 +2019,7 @@ ROOM_SETS = {
     'clock_top': ('clock_crown',),
     'clock_face': ('clock_heart',),
 }
-DRESSING = {'clock_esc': 'brass', 'clock_gear': 'brass', 'clock_pend': 'conduit', 'clock_hall': 'conduit',
+DRESSING = {'clock_esc': 'brass', 'clock_gear': 'brass', 'clock_pend': 'conduit_q', 'clock_hall': 'conduit',
             'clock_well': 'conduit', 'clock_top': 'ember_low', 'clock_face': 'ember'}
 PROPS = {k: set() for k in ROOM_SETS}
 

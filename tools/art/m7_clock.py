@@ -116,6 +116,10 @@ def draw():
     # numerals, upright (read the way a Mode 7 turn turns them)
     for h, word in enumerate(NUMERALS):
         mk = text_mask(word)
+        # review r4: 1 px strokes broke up when the face zooms and turns; vertical strokes 2 px so each
+        # numeral survives Mode 7's sampling
+        mk = np.pad(mk, ((0, 0), (0, 1)))
+        mk = mk | np.roll(mk, 1, 1)
         a = math.radians(90 - h * 30)
         cx, cy = c + 34 * math.cos(a), c - 34 * math.sin(a)
         hgt, wid = mk.shape
