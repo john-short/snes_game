@@ -52,7 +52,7 @@ v66 o2 d e c+ f+ d e c+ ^ v58
 #ch 5
 ; the Gate: a broad horn phrase in B
 ; a solo violin an octave over the oboe's second A (the bright layer), then the horn in B
-@fiddle v40 p11 l4 E1 V24,7,40
+@fiddle v50 p11 l4 E1 V24,7,40
 r2. r2.
 L
 [r2.]8
@@ -69,12 +69,12 @@ L
 o3 d4 r2 e4 r2 c+4 r2 f+4 r2 d4 r2 e4 r2 c+4 r2 [c+32]8 r2
 #ch 7
 ; water dripping from the roof: one chord tone every other bar
-@musicbox v46 p17 l4 E1
+@musicbox v82 p17 l4 E1
 r2. r2.
 L
-o6 r4 c+8 r8 r4 | r2. | r4 o5 b8 r8 r4 | r2. | r4 o6 f+8 r8 r4 | r2. | r4 o5 g+8 r8 r4 | r2. |
-o6 r4 c+8 r8 r4 | r2. | r4 o5 a8 r8 r4 | r2. | r4 o5 b8 r8 r4 | r2. | r4 o5 g+8 r8 r4 | r2. |
-o5 r4 a8 r8 r4 | r2. | r4 o5 g+8 r8 r4 | r2. | r4 o5 f+8 r8 r4 | r2. | r4 o5 e+8 r8 r4 | r2. |
+o6 r4 c+8 r8 r4 | r4 r8 c+16 r16 c+8 r8 | r4 o5 b8 r8 r4 | r4 r8 b16 r16 b8 r8 | r4 o6 f+8 r8 r4 | r4 r8 f+16 r16 f+8 r8 | r4 o5 g+8 r8 r4 | r4 r8 g+16 r16 g+8 r8 |
+o6 r4 c+8 r8 r4 | r4 r8 c+16 r16 c+8 r8 | r4 o5 a8 r8 r4 | r4 r8 a16 r16 a8 r8 | r4 o5 b8 r8 r4 | r4 r8 b16 r16 b8 r8 | r4 o5 g+8 r8 r4 | r4 r8 g+16 r16 g+8 r8 |
+o5 r4 a8 r8 r4 | r4 r8 a16 r16 a8 r8 | r4 o5 g+8 r8 r4 | r4 r8 g+16 r16 g+8 r8 | r4 o5 f+8 r8 r4 | r4 r8 f+16 r16 f+8 r8 | r4 o5 e+8 r8 r4 | r4 r8 e+16 r16 e+8 r8 |
 #ch 8
 ; the sea's weight overhead: a low noise swell (ambience bed)
 @square q8 v3 n26 l4 E1

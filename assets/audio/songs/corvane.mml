@@ -6,6 +6,8 @@
 ; the tune falls home. A 16 (Em | C | Am D | B ; C Am | G | Am Em | D ;
 ; G | C Am | G D | D ; Em Am | C D | Em B | Em), B 8 (the first and last
 ; phrases again, brass under the tune and timpani: the Admiralty's hymn). ~87 s.
+; dark: a slow chapel hymn on horn and low strings by design; the bright string
+; lead it had was the harshest sound in the game (story/music review r1)
 #tempo 66
 #gain -1.6            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 4 50 34 30 2

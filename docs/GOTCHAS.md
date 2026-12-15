@@ -759,6 +759,16 @@ merge, since an edit to the same line by two threads keeps both versions.
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+- **A legato line re-keys every note, and a KON on a voice still sounding is a click** (warden's trumpet was 3.5
+  clicks/min). Shortening the gate (q7) made it worse. Slur the phrase with `&` (driver `$F8`): only the phrase's
+  first note keys on. Not every repeated-note riff gains: slurring meridian_guns' riff ends raised its count.
+- **A one-shot drum cut by `maxlen` mid-decay clicks on every hit**: maxlen counts AFTER div, so the tom kept 4400
+  source samples and ended at a third of full level. Fade the tail to zero inside the kept length (synth.py tom).
+- `music fade` leaves no song playing (spc_song 0), so a following `music X` of the same song reloads it from the
+  top. keeper_v2/v3 stay in order.txt (append-only) but nothing plays them since the Sing verses unmute keeper_v1.
+- Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
+  every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
+  together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
 - A floor *region* drawn as an auto-tiled terrain (mapc terrain laid on many cells) shows its 16-px fill tile as
   a lattice, whatever the texture: paint regions as pictures (`add_picture`, BG1 over the floor) instead, like
   the cave's damp_*/dry_* patches. A picture cell next to a rock edge counts as non-floor for the rock's

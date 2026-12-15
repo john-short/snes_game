@@ -798,7 +798,7 @@ FX['deadeye'] = S(
     ('wait', 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('hitflash', 14), ('shake', 20), ('quake', 3, 10),
     ('wait', 18), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
 FX['broadside'] = S(
-    ('pose', 3), ('sfx', 'THUD'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'muzzle'), ('wait', 6),
+    ('pose', 3), ('sfx', 'CANNON'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'muzzle'), ('wait', 6),
     ('cycle', 1), ('spawn', 'boom'), ('sfx', 'FIRE'), ('quake', 3, 20), ('hitflash', 12), ('shake', 16),
     ('wait', 10), ('spawn', 'boomsmoke'), ('wait', 14), ('cycle', 0), ('pose', 0), ('end',))
 FX['volley'] = S(
@@ -807,7 +807,7 @@ FX['volley'] = S(
 # cone window from the gun, the shock running down the screen as a per-line BG1 ripple (enemy-motion hook),
 # a quake, a short white flash, smoke. ~40 frames
 FX['cannon'] = S(
-    ('sfx', 'THUD'), ('win', 1, W_CONE, 18, 0, 0), ('tint', ADD_STAGE, CW_IN, 16, 10, 2, 3), ('cycle', 1),
+    ('sfx', 'CANNON'), ('win', 1, W_CONE, 18, 0, 0), ('tint', ADD_STAGE, CW_IN, 16, 10, 2, 3), ('cycle', 1),
     ('spawn', 'boom'), ('wave', 4, 20), ('quake', 3, 14), ('flash', 14, 5), ('hitflash', 10), ('wait', 8),
     ('spawn', 'boomsmoke'), ('wait', 10), ('untint', 8), ('wait', 8), ('winoff',), ('cycle', 0), ('end',))
 FX['crush'] = S(
@@ -821,7 +821,7 @@ FX['rewind'] = S(
     ('sfx', 'SHIMMER'), ('mosaic', 6, 10), ('spawn', 'heal_up'), ('wait', 16), ('mosaic', 0, 10),
     ('wait', 12), ('end',))
 FX['pendulum'] = S(
-    ('sfx', 'THUD'), ('wave', 4, 20), ('spawn', 'hit2'), ('quake', 3, 14), ('hitflash', 10),
+    ('sfx', 'SWING'), ('wave', 4, 20), ('spawn', 'hit2'), ('quake', 3, 14), ('hitflash', 10),
     ('wait', 18), ('end',))
 FX['lastlight'] = S(
     ('sfx', 'DARK'), ('win', 1, W_CONE, 26, 0, 0), ('tint', SUB_STAGE, 0x20, 20, 20, 16, 20),

@@ -24,10 +24,14 @@
 ;    cmd $05 MVOL  p2 = master music volume (0-255)
 ;    cmd $06 RESUME slot A where it stopped, with a short fade-in
 ;    cmd $07 MONO  p2 = 1: every voice centred (Options > Sound: Mono), 0: stereo
+;    cmd $08 MUTE  p2 = music voices that must not key on (bit v = MML channel v+1);
+;                  newly muted voices are keyed off. The Sing verses (keeper_v1).
 ;
 ;  Song header (24 bytes): +0 tempo, +1 echo delay (EDL), +2 echo feedback,
 ;  +3 echo volume L, +4 echo FIR preset, +5 echo volume R, +6..+21 eight
-;  channel pointers (0 = unused), +22 voices sound effects may take, +23 0.
+;  channel pointers (0 = unused), +22 voices sound effects may take, +23 voices
+;  muted at the start (#mute; cmd $08 changes it: a muted voice keeps its place in
+;  the song but never keys on, so a layer can join on its next note).
 ; ===========================================================================
 
 .cpu spc700
@@ -72,6 +76,7 @@ F_NOTE   = $02            ; a note is sounding (cleared at its gate)
 F_HELD   = $08            ; held note: segments are not gated
 F_UNHOLD = $10            ; the next tie is the held note's last segment
 F_RING   = $20            ; instrument rings on: gates and rests don't key off
+F_SLUR   = $40            ; the next note is slurred: new pitch, no key-on ($F8)
 
 ; ---------------- direct page ----------------
 .virtual $0000
@@ -101,6 +106,7 @@ cur_dsp:   .res 1      ; voice << 4
 owned:     .res 1      ; nonzero when channel may write its voice
 set_base:  .res 1      ; 0 = slot A playing, 10 = slot B
 mono:      .res 1      ; nonzero: WriteVolume ignores pan (cmd $07)
+mute_mask: .res 1      ; music voices that don't key on (header +23, cmd $08)
 set_end:   .res 1
 load_set:  .res 1
 wflag:     .res 1
@@ -299,9 +305,25 @@ Command:
  bra @ack
 @c7:
  cmp a,#$07
- bne @ack
+ bne @c8
  mov a,$f6
  mov mono,a
+ bra @ack
+@c8:
+ cmp a,#$08
+ bne @ack
+ mov a,$f6
+ mov tmp1,a
+ eor a,mute_mask
+ and a,tmp1            ; newly muted
+ mov tmp1+1,a
+ mov a,sfx_on
+ eor a,#$ff
+ and a,tmp1+1          ; not while a sound effect has the voice
+ or a,koff_mask
+ mov koff_mask,a
+ mov a,$f6
+ mov mute_mask,a
 @ack:
  mov a,last_seq
  mov $f4,a
@@ -437,6 +459,9 @@ Activate:
  mov y,#22
  mov a,[hdr]+y
  mov steal_mask,a
+ inc y
+ mov a,[hdr]+y
+ mov mute_mask,a
  call SetupEcho
  ret
 
@@ -913,6 +938,8 @@ ProcessChannel:
  bcc @off              ; a note
  cmp a,#$e2
  bcc @r                ; rest or tie: leave it
+ cmp a,#$f8
+ beq @r                ; a slur: the note glides on, no key-off
  ; a command: step over its operands (PeekLen); loop ends, jumps, calls and
  ; returns go somewhere we don't follow, so assume a note (audio review r3 M3:
  ; notes after a loop seam, `]`, `@` or `w` still clicked)
@@ -981,13 +1008,13 @@ CmdTable:
  .dw CmdInst, CmdVol, CmdPan, CmdTempo, CmdLoopStart, CmdLoopEnd, CmdJump
  .dw CmdCall, CmdReturn, CmdVibrato, CmdVibOff, CmdTranspose, CmdQuant, CmdEcho
  .dw CmdEchoParams, CmdDetune, EndTrack, CmdHold, CmdUnhold, CmdVolSlide
- .dw CmdPitchSlide, CmdNoise
+ .dw CmdPitchSlide, CmdNoise, CmdSlur
 CmdTableEnd:
 
-; operand bytes of commands $E2-$F7 for the key-off look-ahead; $FF = control
+; operand bytes of commands $E2-$F8 for the key-off look-ahead; $FF = control
 ; goes elsewhere (loop end, jump, call, return, end): assume a note follows
 PeekLen:
- .db 1, 1, 1, 1, 1, $ff, $ff, $ff, $ff, 3, 0, 1, 1, 1, 2, 1, $ff, 0, 0, 2, 2, 1
+ .db 1, 1, 1, 1, 1, $ff, $ff, $ff, $ff, 3, 0, 1, 1, 1, 2, 1, $ff, 0, 0, 2, 2, 1, 0
 
 Fetch:
  mov y,#0
@@ -1301,11 +1328,15 @@ Note:
  or a,tmp1
  or a,#F_NOTE
  mov ch_flags+x,a
- ; vibrato restarts at its zero crossing after the delay
+ ; vibrato restarts at its zero crossing after the delay (a slur keeps it going)
+ mov a,ch_flags+x
+ and a,#F_SLUR
+ bne @slvib
  mov a,#64
  mov !ch_vib_phase+x,a
  mov a,!ch_vib_delay+x
  mov !ch_vib_wait+x,a
+@slvib:
  ; pitch slide
  mov a,!ch_sl_len+x
  beq +
@@ -1319,8 +1350,19 @@ Note:
  mov a,#0
  mov ch_gate+x,a
 +
+ ; a slurred note only changes pitch (and volume): no key-on, so no click
+ mov a,ch_flags+x
+ mov y,a
+ and a,#$ff ^ F_SLUR
+ mov ch_flags+x,a
  mov a,owned
- bne ProgramVoice
+ beq @noown
+ mov a,y
+ and a,#F_SLUR
+ beq ProgramVoice
+ call WriteVolume
+ jmp WritePitch
+@noown:
  ret
 
 ; Program the voice from the channel's instrument, volume and pitch; key on.
@@ -1369,9 +1411,20 @@ ProgramVoice:
  mov non_mask,a
  mov $f2,#NON
  mov $f3,a
+ mov a,x               ; a muted music voice keeps time but never keys on
+ cmp a,#8
+ bcc @mute
+ cmp a,#10
+ bcc @kon              ; sound effect channels
+@mute:
+ mov a,tmp1
+ and a,mute_mask
+ bne @nokon
+@kon:
  mov a,tmp1
  or a,kon_mask
  mov kon_mask,a
+@nokon:
  ret
 
 ; tmp2 = pitch table index of the note. Glide from it by ch_sl_semis.
@@ -1486,6 +1539,13 @@ CmdUnhold:              ; $F4: the next tie is the note's last segment: gate it
  mov a,ch_flags+x
  and a,#$ff ^ F_HELD
  or a,#F_UNHOLD
+ mov ch_flags+x,a
+ jmp EventLoop
+
+CmdSlur:                ; $F8: the next note is slurred from this one: pitch only
+ mov a,ch_flags+x
+ and a,#$ff ^ F_HELD
+ or a,#F_SLUR
  mov ch_flags+x,a
  jmp EventLoop
 
