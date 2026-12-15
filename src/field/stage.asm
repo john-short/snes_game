@@ -1038,6 +1038,13 @@ StSpan:
  sta st_r
  stx st_l
 @clip:
+ lda st_y                ; soft edge: every other line (swapping each frame) pulls both edges in a
+ eor frame_count         ; pixel, so the beam's border dithers over 2 px instead of a hard step
+ and #$0001
+ beq +
+ inc st_l
+ dec st_r
++
  lda st_r
  bmi @dark
  cmp #256

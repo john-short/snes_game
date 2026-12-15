@@ -45,7 +45,9 @@ linked from docs/PIPELINES.md.
 - **Hero colour identities** (the same in battle, field sprite, portrait and menu bust): Mira sea-blue coat
   (battle `#1c2850 #3464ac #78a8d8`); Tamsin a darker, greyer naval navy (battle `#121626 #2c3550
   #5a6684`) with her white collar and brass buttons, so the two blues separate in value as well as hue (put
-  them side by side in greyscale: Tamsin's mid must sit at least a ramp step below Mira's); Pell green robe;
+  them side by side in greyscale: Tamsin's mid must sit at least a ramp step below Mira's); Tamsin's black hair is a
+  cool lavender-black ramp (`#221e34 #4a4566 #8e8ab0`) and her skin `#bc735a #eab894 #fadfc4`, a step lighter than
+  the coat so her head never merges with it (Dec 15, coordinator; battle, field and portrait match); Pell green robe;
   Osk ochre oilskin over grey fur. Decided Dec 15; a new hero palette checks against these four.
 - **Field and battle are the same place**: a backdrop is a view inside its own field room or area: same
   floor material, same key colour, same time of day. Mean luma and saturation within 0.12 of the field.

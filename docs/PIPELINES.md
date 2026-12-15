@@ -109,7 +109,7 @@ and Vash 1-2 (forehead creases and a heavy brow carry his anger); both keep thei
 (Ama, Ambry, Corvane, Durrow, Hannah, Hob, Orla, Pell, Tamsin, Teo, Tidewife, Wick, Wren) won only the Tidewife
 (3-0); the hand-cleaned maps beat it 3-0 or 2-1 everywhere else (readers: "hard split lighting, blotchy pale
 patches"). Full-cast blind read after r15 (same strict prompt as r14): OVERALL 6 from all three readers, mean of
-per-face medians 6.2 (r14: 5.85); readers still name one shared human template and flat value range. Costume pass (r16, `tools/art/costume.py`): accents drawn over the coat pixels of a finished map (`python3 tools/art/costume.py KEY` prints the edited map to paste into `MAPS`; run it once, the map is the source) and a wider coat ramp (C0 about 25% darker, C2 about 25% lighter, set in `CAST` pal). Won 3-0 each: Brannock red sash, Durrow gold piping and brass buttons, Wick gold piping, Vash gold commodore's sash, Fenwick's grey coat to plum (readers: the grey-blue coat sank into the slate background). Widening alone on Tamsin and Corvane read as no change (tie-break votes), so they were left as they were. Backdrop tint (r17, `cast_construct.BACKDROP`, and the MARO/SENN/ASH lists in osk_portrait.py): palette slot 1 per face, chosen to stand off the costume (warm behind navy/grey coats, complementary elsewhere); 24 of 27 won their blind A/B (navy coats had sunk into the shared slate). Osk, Brannock and Teo lost and keep the slate `NAVY`. A rim light (hair and coat one or two steps lighter inside an outline with backdrop beyond, top and back edges) lost or tied on nearly every face and was not shipped. Sallow (r17) is now a hand map (an oval, frontal-lit face, grey fringe, hollow cheeks, one-line mouth) that beat the skull face 3-0; its expressions stamp from `repaint.SALLOW_HAND`. `Scaled(p, k)` enlarges a head about
+per-face medians 6.2 (r14: 5.85); readers still name one shared human template and flat value range. Costume pass (r16, `tools/art/costume.py`): accents drawn over the coat pixels of a finished map (`python3 tools/art/costume.py KEY` prints the edited map to paste into `MAPS`; run it once, the map is the source) and a wider coat ramp (C0 about 25% darker, C2 about 25% lighter, set in `CAST` pal). Won 3-0 each: Brannock red sash, Durrow gold piping and brass buttons, Wick gold piping, Vash gold commodore's sash, Fenwick's grey coat to plum (readers: the grey-blue coat sank into the slate background). Widening alone on Tamsin and Corvane read as no change (tie-break votes), so they were left as they were. Backdrop tint (r17, `cast_construct.BACKDROP`, and the MARO/SENN/ASH lists in osk_portrait.py): palette slot 1 per face, chosen to stand off the costume (warm behind navy/grey coats, complementary elsewhere); 24 of 27 won their blind A/B (navy coats had sunk into the shared slate). Osk, Brannock and Teo lost and keep the slate `NAVY`. A rim light (hair and coat one or two steps lighter inside an outline with backdrop beyond, top and back edges) lost or tied on nearly every face and was not shipped. Sallow (r17) is now a hand map (an oval, frontal-lit face, grey fringe, hollow cheeks, one-line mouth) that beat the skull face 3-0; its expressions stamp from `repaint.SALLOW_HAND`. Head redraws (r18) to break the one shared template: whole heads drawn as hand maps from polygons and hand-placed features (scratch scripts on a small canvas helper; the map in `MAPS` is the source), each with its own angle, skull and resting look. Won: Vash frontal and stern, chin up, boxed beard (3-0); Ama three-quarter in a soft draped cowl, looking up, eager (2-1); Tamsin frontal with a side-swept lock and high bun, wry half-smile, hair light #8e8ab0 to match the battle party (3-0). A near-profile Sallow lost 0-3 (the face vanished into the hood). Redrawn faces that have expressions stamp them from their own tables (`repaint.TAMSIN_HAND`, set after the skull-pass loop); blind ID 8/8 for Tamsin. A Solenne tipped down over low spectacles won its A/B 2-1 but scored 4 from all three full-cast readers (eyes unreadable behind the lenses), so it was reverted: an A/B win is not enough when the cast read drops. Round 2 (r19): Ambry frontal, smug, cap pushed back (3-0); Orme three-quarter, cap low, scar (3-0); Durrow frontal, weary, full beard (2-1); Wick laughing, eyes creased (3-0); Sallow with the hood back and a weary frown (3-0); Solenne looking up with clear eyes inside the lenses (3-0); Pell three-quarter, chin up, windswept hair (3-0). Lost: Fenwick peering over his spectacles (0-3), Hob turned near profile (0-3: protruding profile noses read as a lump at 48 px). Mira's frontal redraw won only 2-1 as a 'passport photo' and was not shipped (she reads 7 already and carries ~700 expression lines). Expression tables `SALLOW_HAND`, `SOLENNE_HAND`, `PELL_HAND` (Pell clears his grin first): blind ID 32/32 over Pell, Tamsin, Sallow and Solenne. Teeth on light skin read as a grimace, so Tamsin's happy is a U curve, and a closed-eye sad reads as happy. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
@@ -208,6 +208,17 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Tileset.unify can't move it to palette 7 (where the gear teeth never turned).
    `_grey_plates` pulls the ground palette's plate/seam/shadow/wear slots of `brass`, `ember` and `ember_low`
    45% toward grey so floors stay under the 0.35 ground saturation budget; brass and glow slots keep their colour.
+   Art fix r3: the great floor wheels' teeth (`gear_disc`) take the TEETH cycle, so the wheels turn; an iron
+   girder (`beam_decal`) carries the top pendulum's bracket; the wells' wall is `shaft` (the Hall's ashlar with
+   leaded lancets of pale glass, `niche_strip(glass=True)`); `cast` shadows of strength >= 0.4 are solid on
+   plain-floor tiles and stay dithered only on tiles a statue shares (solid there, Tileset.unify's palette 7
+   is outvoted by the shadow's colours and the stone turns gold). bdscenes_ch8 `clock` floor uses `GREY_PLATE`.
+   Hall/wells dressing (play r2): statue kinds follow the plaques in ch8.evt (`maren`, `pip`, `sisters` back to
+   back, `bran` with the baby; Edda `lamp2`, the Varrin keeper's `neck` lamp); `relic_decal` draws one 16x16
+   relic per plinth (`RELICS_TOP`/`RELICS_BOT`, post_decals, blocking one cell) in the floor palette only, except
+   Liss's mitten and Maren's buoy, which fill a whole 16x16 cloth-palette block so no tile mixes palettes.
+   `well_decal(kind=)` is 48 px: `flood` (Osk), `rings` (Pell), `grate` (Tamsin), dark (Mira); `puddle_decal`,
+   `chalk_decal` (Pell's sums) and `well_prop` (`rope_lamp`, `notice`, `hook`) dress the four arms.
    Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
    wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
@@ -283,6 +294,18 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
 - Plan in `veil_layout.py` (districts, buildings with `roof`/`face`/`building`, props, animations); map
   code `ch4.city()` reads `build/gfx/<map>_city.json`. Previews: `build/room_<map>_snes.png` (what the PPU
   shows), `python3 tools/art/ts_veil_city.py` writes `build/room_veil_city.png` and `_dbg.png`.
+- Second user: Port Gallow (Dec 15). `tools/art/ts_gallow_town.py` subclasses the Veil scene with granite
+  ramps (`gran`, `lime`, `tar`, `hmud`), its own textures (cobble street, sett square, wrapped random
+  ashlar quay flags, earth yards) and wall faces (`lime` with a tar plinth, `brick`, `tar` boards, `ashlar`
+  with quoins); `quantize` snaps every pixel to the allowed ramps and merges rare colours to 48 so the 7
+  palettes hold the town (grass pinned to palette 6, flames to 7). Plan in `tools/art/gallow_layout.py`
+  (anchors in its docstring); map code `ch2.gallow_town()`. About 1006 tiles: little to spare. Prop shadows
+  are one flat colour per ground kind (not shade of the pixel under them), so a repeated prop costs nothing.
+- Painted rooms from kit plans (Gallow's rooms, `tools/art/ts_gallow_rooms.py`, Dec 15): the plan is an
+  ordinary kit-built interior (`ch2.gallow_room_maps`, interior_port names, never written as is); the painter
+  paints walls, floors, light and rugs per room style, stamps the kit's furniture canvases on the upper
+  layer, takes attributes from the kit metatiles of the same names, and writes `<room>_rooms.json` (grid +
+  tileset; two tilesets, `SETS`). `ch2.gallow_interiors` lays the grid over the plan's people and warps.
 - Several small maps on one tileset (the Halvard, ts_halvard.py, Dec 15): paint each map's plan into one
   tall scene (maps stacked, a void row between) so they share cells and palettes, then slice the grid back
   per map (`build/gfx/<map>_halvard.json`, read by `ch2.halvard()`). Plans live in `halvard_plan.py`
@@ -290,6 +313,12 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
   pools are worked out from the plan; attributes and prop pictures come from the old `ts_wreck` tileset
   of the same names. Register extra ramps with `vc_kit.add_ramps`; pick colours that stay distinct at
   5 bits per channel (see GOTCHAS).
+
+Brindle (tools/art/ts_brindle.py, Dec 15) reuses the kit for a rural village: `Brindle(Veil)` adds ramps
+(sand, thatch, tar, leaf, silt, sky, thrift) to `vc_kit.RGB` at import, `woods()` (canopy masses + edge clumps),
+`headland()` (rock face in two block courses), `seg_mask` lanes, `cottage()` (deep roof over a low face),
+`chapel()`, `inn()`, `lighthouse()`, and the bay (`sea_front`, `jetty`, `seabed`). `WINDOWS` cuts it into
+`brindle` and `brindle_bay`; `python3 tools/art/ts_brindle.py` writes `build/room_brindle_city.png` and `_dbg.png`.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -444,14 +473,14 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    lower on the step frames). Always build frames through `sheet_frames` when you want what ships.
 6. No two named people share a sheet (sprite review r1): change the hair, extras or palette. The Hask Varrin use
    palettes 22-25, never Osk's palette 1. Palette 26 is Ambry's crimson coat (canon, the portrait matches), 32 Novice
-   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`), 35 Lieutenant Brask (`brask`, Ch7 deck). 36-41: Elder Senn, Elder Ash, Tobiah, Sergeant Brannock, Captain Orme, Hannah (own sheets, from their portraits). A speaker in faces.txt should have a sheet that matches its portrait: render both side by side before a palette change. `hound_frames` is the only
+   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`), 35 Lieutenant Brask (`brask`, Ch7 deck). 36-41: Elder Senn, Elder Ash, Tobiah, Sergeant Brannock, Captain Orme, Hannah (own sheets, from their portraits). 42 Nell, 43 village women, 44 Proctor Fenwick (`fenwick`). A diagonal belt or sash next to epaulettes and a belt can read as a letter ('Z', '12') at 16 px: check the down frame at 1x. A speaker in faces.txt should have a sheet that matches its portrait: render both side by side before a palette change. `hound_frames` is the only
    custom sheet left (`CUSTOM_FRAMES`).
 7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
    (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
    build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
    NPCs that cutscenes pose go in `NPC_POSE_SHEETS` instead, with only the poses their scenes use (192 bytes a
-   pose): the sprite banks have about 10 KB left (Dec 15). A pose a sheet lacks is `$FF`: the actor stands.
+   pose): sprites.py packs sheets first-fit, biggest first, into `SPRITE_BANKS` (about 7 KB left, Dec 15). A pose a sheet lacks is `$FF`: the actor stands.
 
 Heroes from the rig (`tools/art/field_rig.py`): the same tool as the battle frames (PIPELINES "Rig tool") draws the
 four heroes in 3 views at 8x with flat base colours (fieldcast's `lightpass` does the shading), majority reduction,
@@ -477,7 +506,8 @@ hero). Check `build/battle_party_preview.png` (all 4 x 14 frames), or
 Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
 Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
 `w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
-from weapon angle `W` to the weapon's angle now, light at the blade, checker at its tail), `streak=N` (speed lines
+from weapon angle `W` to the weapon's angle now; r6: a thin unlined arc traced by the tip, 3 px at the blade
+tapering to 1 px, its last third in dashes along the arc, stamped after the outline; filled wedges read as axe heads), `streak=N` (speed lines
 beside a thrust), `smoke` (powder puff off the muzzle). Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
 pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx, dy)` lays the weapon on the ground
 away from the hand (KO). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
@@ -488,12 +518,13 @@ victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victor
 harpoon, Tamsin holds a smoking pistol by the shoulder). Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
-Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 46 px apart (x 182, 228), feet
-rows 106, 121, 138, 152 (Dec 15: the old top row at 92 stood on the wall or horizon in about 20 backdrops, so Mira
-floated; every floor line starts above 106 except gate_cave). Check rows over all backdrops with
-`FEET=a,b,c,d POSX=a,b,c,d python3 tools/art/party_backdrop_check.py OUTDIR`. Same-column members overlap a little (the
-front one is drawn over the one behind): the last stands on the status window's top edge (y 152, `BTS_WROW` in bt_draw.asm), so keep every foot row at or above it. Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
-plus half a figure, or a back-column striker walks through a neighbour.
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in one staggered line, x 172/194/216/238 = Mira, Pell,
+Osk, Tamsin, feet 134/138 for the back pair (Mira, Osk) and 150/152 for the front pair (r6, Dec 15). The band is fixed
+by the windows: heads must stay below y ~95 (the Arts/Item list and its help strip end at y 96, the victory panel at
+y 88) and feet at or above y 152 (the status window's top edge, `BTS_WROW`). 40-px figures can't take two rows in that
+56-px band, so they stagger sideways instead of stacking (the old 182/228 columns put feet on heads). Check over all
+backdrops with `FEET=a,b,c,d POSX=a,b,c,d python3 tools/art/party_backdrop_check.py OUTDIR [pose]`: feet on the
+floor (rows 106 and up are floor everywhere except gate_cave) and no figure crossing another's head.
 Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
 at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
 picture smaller through `painted_ch1.PAINT_SCALE` (positions and radii scale, eyes and 1 px details stay 1 px), so

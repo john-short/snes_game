@@ -169,8 +169,9 @@ def from_lantern(p):
     p.sail(*BRINDLE_DOCK)
     d.wait(60)
     n.finish()
-    if n.map_name() != 'brindle':
+    if n.map_name() != 'brindle_bay':
         raise GameOver(f'docked at {n.map_name()}, not Brindle')
+    p.warp_to(20, 2, 'brindle')                       # up the harbour stair into the village
     # the Rime Light path wakes at home (c7_home heals); this one rests at the inn
     p.warp_to(25, 7, 'inn')
     p.go(11, 8)                                       # Rhee, behind her bar
@@ -185,6 +186,8 @@ def to_den(p):
         warp_to(*_door('tolle_2f', 'tolle_1f'))
     if n.map_name() == 'tolle_1f':
         warp_to(*_door('tolle_1f', 'brindle'))
+    if n.map_name() == 'brindle_bay':
+        warp_to(20, 2, 'brindle')                     # up the harbour stair
     warp_to(41, 7, 'lh_base')
     warp_to(3, 8, 'gull_1')
     warp_to(33, 27, 'gull_2') or warp_to(34, 27, 'gull_2')

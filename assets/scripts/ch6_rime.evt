@@ -207,7 +207,7 @@ script r6_seal
   face player down
   emote osk excl 40
   move osk up
-  text "Mira steps through. Behind her, Osk steps after her, and the ice closes on his boot like a hand. He wrenches it free with a yell."
+  text "Mira steps through. Osk steps after her, and the ice closes on his boot like a hand. He wrenches it free."
   move osk down
   text "Osk[surprised]: It's freezing shut! Mira, it's closing behind you!"
   emote tamsin dots 50
@@ -215,10 +215,10 @@ script r6_seal
   text "Pell: Then we'll find another way up. The gallery, a rope..."
   emote pell sweat 40
   text "Mira[sad]: There isn't, Pell."
-  text "Mira[sad]: It's all right. Father said it. Every keeper climbs the last stair on her own. I just didn't think he meant it."
+  text "Mira[sad]: Every keeper climbs the last stair on her own. Father said it. I didn't think he meant it."
   text "Osk[sad]: ...Take this. You'll need it more than me."
   wait 20
-  text "Osk pushes a tonic through the gap before the ice closes over it. Then the gap is gone, and there's only blue ice, and three dark shapes on the other side of it."
+  text "Osk pushes a tonic through the gap before it closes. Then there's only blue ice, and three dark shapes on the other side."
   give tonic
   leave osk
   leave pell
@@ -298,13 +298,12 @@ lit:
 script r6_hoarfrost
   if HOARFROST_BEATEN -> done
   text "Something sits in the keeper's chair beside the dark lamp, with its back to the stair."
-  text "It wears a keeper's shape: long coat, hood, hands folded. But the coat is frost, the hands are ice, and where the face should be is the cold blue glow from the log. Something drinking."
+  text "It wears a keeper's shape, long coat and hood, but the coat is frost, the hands are ice, and where the face should be is a cold blue glow. Something drinking."
   move 10 face_down
   wait 20
   text "It turns its head. Mira's lantern gutters blue, and the warmth goes out of her a breath at a time."
   text "Mira[angry]: You're what took her. You're what was in the lamp."
-  text "The Hoarfrost rises out of the chair, and it's taller than the lamp."
-  text "It reaches for her light. Not to put it out. To keep it."
+  text "The Hoarfrost rises out of the chair, taller than the lamp, and reaches for her light. Not to put it out. To keep it."
   emote player excl 40
   text "Mira[surprised]: (Father's verse. Give the lamp what light you keep... It doesn't want my light taken. It wants it kept. It can't hold light that's given.)"
   text "(Tip: light given burns it. Radiance reaches it, and Mend can be cast on a foe: on the ally cursor, press Left.)"
@@ -313,11 +312,11 @@ script r6_hoarfrost
   hide 10
   music sorrow
   text "Mira pours the last of her light into it, the way you'd pour water into sand, and the Hoarfrost holds it, and holds it, and can't hold it, and comes apart."
-  text "It doesn't shatter. It thaws. It slumps into the chair and runs down off it in a sheet of meltwater, across the dais, and out under the door, and is gone."
-  text "In the empty chair, where it sat, there's a small brass case with a broken seal. Inside it, cold as a stone in a stream, the Rime Light's shard."
+  text "It doesn't shatter. It thaws, and runs off the chair in a sheet of meltwater, out under the door, and is gone."
+  text "In the empty chair lies a small brass case with a broken seal, and in it, cold as a stone in a stream, the Rime Light's shard."
   give rime_shard
   text "Mira receives the Rime Shard."
-  text "On the desk by the window, a second log. Not the station log. A little book in a red cloth binding, with M. on the cover, in the same quick slanting hand."
+  text "On the desk by the window, a little book in a red cloth binding, with M. on the cover, in the same quick slanting hand."
 done:
   end
 
@@ -325,8 +324,7 @@ script r6_liss_log
   ifnot HOARFROST_BEATEN -> cold
   if R6_VERSE -> again
   setflag R6_VERSE
-  text "Liss Tolle's own book. Not the station's. Hers."
-  text "Most of it is ordinary: a list of the stars she could see from the gallery, a recipe for seal-fat soap, a drawing of a baby with a great deal of hair and the words NO SLEEP AGAIN underlined three times."
+  text "Liss Tolle's own book. Most of it is ordinary: the stars she could see from the gallery, a recipe for seal-fat soap, a drawing of a baby with a great deal of hair and NO SLEEP AGAIN underlined three times."
   text "On the last written page, the hand is slow and careful, as if she wrote it down so it would keep."
   close
   memory on
@@ -342,7 +340,6 @@ script r6_liss_log
   text "Under it, smaller: \"There's something in the lamp tonight. I'm going to sit up with it. If I'm still sitting up with it in the morning, M., I'm sorry about the mitten.\""
   close
   memory off
-  text "Mira closes the book and holds it against her chest for a while."
   emote player dots 40
   text "Mira[sad]: ...I've got the mitten, Mother. It's downstairs. I'll take it home."
   call r6_relight
@@ -358,7 +355,7 @@ script r6_relight
   close
   sfx rumble
   shake 10
-  text "Below, the ice on the stair groans and runs, and Osk comes up into the lamp room at a run, Tamsin and Pell on his heels."
+  text "Below, the ice on the stair groans and runs, and Osk comes up at a run, Tamsin and Pell on his heels."
   spawn 10 osk 10 22 up
   speed 10 3
   move 10 up6
@@ -381,7 +378,7 @@ script r6_relight
   move 10 up face_right
   move 12 up2 face_up
   move 11 up right face_up
-  text "Mira sets the shard in the lens. Pell scrapes the frost off the prisms with his sleeve. Tamsin fills the reservoir from the last cask in the store, the Admiralty's own oil, eleven years old and still good. Osk trims the wick."
+  text "Mira sets the shard in the lens. Pell scrapes the prisms with his sleeve, Tamsin fills the reservoir with the Admiralty's own oil, eleven years old and still good, and Osk trims the wick."
   emote player music 90
   text "Mira strikes the flint, and sings the last verse while it catches."
   close
@@ -400,13 +397,13 @@ script r6_relight
   emote player dots 60
   move 11 up face_up
   pose 11 sit
-  text "It goes out of Mira with the beam, the way it always does. More this time. Much more. She sits down on the step of the dais, very carefully, and Tamsin sits down next to her so she can lean."
+  text "It goes out of Mira with the beam, more than ever before. She sits down on the step of the dais, very carefully, and Tamsin sits beside her so she can lean."
   face 12 down
   emote 12 excl 40
   text "Pell[surprised]: The ice. Mira, look at the ice."
   text "Out in the beam the frozen sea is cracking, long black lines running south, and through them, slow and heavy, comes water. The sea, coming home from the north."
   face 10 down
-  text "Osk[happy]: There. And there. All down the Shelf. It's the tide. The whole sea's breathing in."
+  text "Osk[happy]: All down the Shelf. The whole sea's breathing in."
   face 11 up
   pose 11 lookup
   text "Tamsin: ...Look up."
@@ -414,7 +411,7 @@ script r6_relight
   face 10 up
   face 12 up
   wait 30
-  text "Above the lamp room, through the frosted panes, the sky over the outer reefs. Mira counts. She doesn't want to, and she counts anyway."
+  text "Through the frosted panes, the sky over the outer reefs. Mira counts. She doesn't want to."
   close
   sky 4 flicker
   wait 60

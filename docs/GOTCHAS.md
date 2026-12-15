@@ -18,7 +18,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Known clobbers
 - `ActorSetFrame` clobbers Y and t7. `PrintStr` clobbers t5. `PrintStr` doesn't clip: text past column 31 wraps onto the
-  next BG3 row at column 0. Print names whose length varies with `MnPrintWrap` (t2 = width; two lines at most). `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
+  next BG3 row at column 0. Print names whose length varies with `MnPrintWrap` (t2 = width in cells; two lines at most) or `MnPrintWrapPx` (A = width in pixels). `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
 - Anything called from `WaitFrame` (e.g. `LightBuild`) must not touch t0-t7 or X: it has its own scratch vars (`light_*`).
 - `PrintChar` subtracts `$20` from the character itself.
 - Battle: anything called inside a per-member loop may clobber X. `BtEndRound` keeps its loop index in `bt_round_x`; before that, poison ticked several times a round and wiped parties.
@@ -46,7 +46,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 - The 8th sprite palette on a map (slot 14 in `SprPalSlot`, shared by every palette past 8) is OBJ palette 3 too.
   A `cast`/spawn mid-dialogue used to load it over the face (Elder Maro's first box showed another wolf's colours).
   `SprPalUpload` now parks slot 14 in `face_psave` while `face_cur` is set, so `FaceOff` puts it in place.
-- Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene Osk has joined, his Gristle NPC (10) is absent and the chests are 10-11, so the scene spawns 13-15 (and borrows the square's lieutenant, actor 2, with `setpos`).
+- Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene (on `gallow_harbour` since Dec 15) Osk has joined and his NPC is absent, so the scene spawns 12-15 (Tamsin is spawned as 12; the square's lieutenant is on the town map now).
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
 - Script names are global across all `.evt` files: a second `g_init` fails the build with "symbol redefined". Prefix a chapter's scripts (ch4 uses `v_`, `vi_`, `vs_`, `a1_`, `r_`, `ag_`, `x_`).
@@ -178,6 +178,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   `base='<terrain>'` and must draw in ONE sub-palette per 8x8 tile; outline
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
 
+- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow_town()`).
 - A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`). Since staging r3, a palette nobody visible wears is reused first (`SprPalReclaim`, never slot 7, which the portrait face borrows), so a cast scene on a busy map can `hide` off-screen crowd NPCs to make room; `show` re-picks the shown actor's palette. In a scene with portraits keep the visible palettes to 7: the 8th is OBJ palette 3 and changes colour while a face is up (the Tern picket's Pell, Hask's cast).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
 
@@ -194,6 +195,31 @@ merge, since an edit to the same line by two threads keeps both versions.
   outside (the pilgrim road, the yacht dock, first-arrival scenes) lands on `veil_quay`; the Academy, the inn,
   the garden door and the frigate scene are on `veil`. Bots cross with `play_ch6_lantern.cross_canal`. The
   north map holds at most nine NPCs: the Ch6 scenes use party slots 10-11 and spawn 12-15.
+- Brindle is two maps cut at the sea wall (`brindle` village, `brindle_bay` = village y - 20, Dec 15).
+  Everything from the sea (the Gristle's dock) lands on the bay's pier; the stairs at x 6, 19-20 and 40 in
+  row 22 are the warps. Bots: `play_ch1.to_village()/to_bay()`, or `warp_to(20, 22, 'brindle_bay')` and
+  `warp_to(20, 2, 'brindle')`.
+- In a painted map every curved edge costs its own tiles. Brindle's first painting (Catmull-Rom lanes,
+  noise-wobbled woods, a sine cliff) cut to 2456 tiles and 804 cells; it fitted (1001, 449) only when grass and
+  earth went to a 16-px period, edges to straight runs whose wobble is world-periodic, woods to cell-aligned
+  masses with a 32-px clump rhythm, and every random decoration (window boxes, flower beds, thrift) to a fixed
+  pattern. `/tmp`-style heat map: count each 8x8 tile (flips folded) over the window and paint singletons red.
+- `early-art-r2/scripts/cap.py` from `build/ch2_end.state` shows a row of stray sprites along the top 8 lines on
+  every map (leftover OAM at y 0). It is the capture, not the map.
+- **Map data spilling into `$C0` ("overlapping output at C08000").** Painted towns cost ~9 KB of map data each (453 metatiles x 17 bytes), and the ep_* ending copies doubled that. mapc now shares identical metatile tables between maps; if maps overflow again, look at per-map `compile_map` sizes before asking for a bank.
+- Gallow is two maps too (`gallow` town, `gallow_harbour` below the wall, Dec 15): harbour y = old y - 22
+  (`ch2.HARBOUR_DY`). Anything arriving from outside (the Flats, the world-map dock, the Corvane scene,
+  Durrow's `go_durrow`) lands on `gallow_harbour`; the inn, chandlery and office doors are on `gallow`.
+  `gallow_harbour` is cropped from `ch2.gallow_source()` (the old map, port tileset, never written): edit the
+  harbour there. Bots move between them with `play_ch2.to_town` / `to_harbour`. The epilogue `ep_gallow`
+  copies `gallow` (26 rows: `flood 25`).
+- Maps fill `$B0-$BF` (then `$FC`, mapc `MAP_BANKS`) and a map's metatile table costs 17 bytes a cell kind (a painted town: ~7 KB). mapc
+  shares one table between maps whose metatile lists are identical (ep_gallow/gallow, ep_veil/veil, ...): an
+  epilogue copy that changes a cell kind gets its own table again and can push the maps into another bank;
+  past `MAP_BANKS` mapc stops with a message.
+- vc_kit ramps are global by name: a second painted scene that registers a ramp under a name another one
+  uses (`tar`: the Halvard's 7 browns vs Gallow's 5 greys) silently repaints the first one, whichever module
+  build_tilesets imports last wins. Prefix a scene's own ramps (Gallow: `gtar`).
 - A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
   is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 
@@ -571,6 +597,20 @@ merge, since an edit to the same line by two threads keeps both versions.
   sprites; and WaitFrame skips BdBuild's quarter when it starts after line 150 (it waits a frame instead of missing
   vblank). Now 3-21% during the heaviest Arts. Measure with source probes (scanline stamps) rather than NOP tests:
   no single routine is "the" cost, they add up. Per-line work costs ~0.4-0.6 scanline a line; per sprite ~0.7.
+- **Round 4 (Dec 15) took the last big Arts under 5%** (Radiance 2%, Gust 3%, Riptide 4%, Lighthouse 0-1%):
+  FxWave builds a 128-entry `sin*amp` table (`FX_WAVET` `$7E8E00`) only when the amplitude changes and looks lines
+  up from it; the ray builder draws both rays in one mirrored pass (ray 2 = `2*mid` minus ray 1), split in two
+  halves on alternate frames (`fx_racc` carries the accumulator). FxShRays' scratch must stay clear of `fx_s+26`
+  (FxWindows' dissolve count) and `fx_s+30` (no-publish flag).
+- **`flash` is a white wash of the whole screen**: keep it for magic. Guns use a warm capped add instead
+  (`tint ADD_STAGE CW_ALL 12 6 0`, 1 frame) with a muzzle flash at the caster (`emuzzle`/`MUZZLER` faces right
+  for enemies; `muzzle` faces left for the party) and drifting smoke (`esmoke`): FX['cannon'] (Ch7 art review r2).
+- **`flashslot` on a boss makes a flat white silhouette**, and heal motes read as green "healing" on an enemy:
+  song verses and Orla's release use glimmer sparks and a mild screen `flash` instead.
+- **The party hurt flash tints the hero's own palette in place** (FxHurtTint, called from BtDrawMember): while
+  `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/4, green and blue halved), then
+  restored. The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
+  Anything that rewrites hero palettes mid-battle must happen while no hero is flashing, or it is undone on restore.
 
 ## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
 - **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with
@@ -734,10 +774,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
-- Maps fill `$B0-$BE` and scripts start in the bank after the last map (build/maps/last_bank). When the maps
-  spill one more bank the build fails with "overlapping output at C08000" (scripts pushed to `$C0`, the
-  backdrops' bank). mapc now packs maps first-fit; if they still grow past `$BE`, ask the main build thread
-  for a bank.
+- Maps fill `$B0-$B8` (LZR-packed since Dec 15) and scripts start in the bank after the last map
+  (build/maps/last_bank), then spill to `$89`, `$FF`, `$FB`. When everything outgrows those the build fails in scriptc
+  or with "overlapping output"; ask the main build thread for a bank. Map cells and metatile tables in ROM are LZR
+  streams: never read `Map_*_cells` / `Map_*_mt` bytes raw (tools: decompress with lzr.decompress).
 - A bot "stuck" at a gated passage usually means the gate's talk never ran, not a map change: on gull_2 the bot reached
   the sluice (40,4) facing right, the turn-up tap was dropped, and the cut stayed flooded ("warp -> gull_2 (30,20)
   (expected gull_3)" loops). play_ch1 now checks F_DRAINED and retries the talk; check the gate flag in any new bot step.
@@ -825,8 +865,32 @@ merge, since an edit to the same line by two threads keeps both versions.
   tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
   it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.
   Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.
+- Painted rooms: a large solid area of new colours on 8x8 tiles that also hold another palette's pixels (a cast
+  shadow over a statue) can push that palette's colours out of Tileset.unify's palette 7 (15 kept, by count):
+  the stone came out gold. Keep such tiles' pixel mix as it was, or check maps_png after the change.
+- A `# comment` in an .evt line with an apostrophe (`Sing's`) breaks scriptc (shlex: "No closing quotation").
+- The sound bank is full to $CFFF (Dec 15): a new SFX costs its bytes padded to whole bars plus 2 table bytes;
+  free room by trimming notes in sfx.mml or dropping an unused SFX (SFX ids are by name, so removing one is safe).
+- A map warp plays the new map's song before its init script runs: to open a scene in silence, give the map
+  SONG_NONE and fade the old song in a trigger script before `warp` (ch8 n8_heart), not `music none` in the init.
+- **TV-safe frames (Dec 15).** No window frame on col 0, col 31, row 0 or row 27: frames span cols 1-30, rows
+  1-26 (ARCHITECTURE "TV-safe layout"). A list inside a window ending on row 26 must stop at row 25
+  (`m_ly + 2 * m_vis <= 26`): a list clear (`MnListDraw` fills `m_vis` rows) or a full-width `Bg3FillRect`
+  that reaches the frame row or column erases the frame. Popups over a list window stay inside its frame
+  (the shop Quantity box is cols 15-29): `MnQtyClose` repaints only the interior.
+- **Play time runs in the NMI (Dec 15).** `play_frames` counts every vblank (battles, menus and lag frames
+  included); nothing else may increment it. New game and Continue reset it, so the title's count never shows.
+
 - Battle rig head `tilt`: positive rolls the face UP, so a KO head with positive tilt stares at the sky and reads as
   alive. A hung head needs a negative tilt (-0.9 to -1.1).
 - **A script that rewrites a tools/art module and re-imports it within the same second can load the stale .pyc.**
   Python checks a cached module by source mtime (whole seconds) and size; a same-length text edit (a map row recoloured)
   keeps both, so cast_construct built the old map. Delete `tools/art/__pycache__` after scripted map edits.
+- Anonymous labels are asar style: `++` is its own label, not "the second `+`". `bra ++` jumps to the next line
+  that is literally `++`, which may be far away (clockfx PendOne's speed-1 branch skipped the whole bob update and
+  froze ledge 1's pendulum at its home x, Dec 15). For a two-way branch use named `@` labels.
+
+- Battle party slots: the visible band for heroes is y ~95-152 (Arts list + help strip end at y 96, the victory
+  panel at 88, the status window starts at 152). A hero above it vanishes while a list is open. Stagger sideways,
+  don't stack (battle.asm PartyPosX comment).
+- Smears read as motion only when thin and unlined: an outlined filled wedge reads as a new prop (axe head, leaf).

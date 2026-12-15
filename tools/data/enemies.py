@@ -80,12 +80,13 @@ def E(name, level, art, mult=(1, 1, 1, 1, 1, 1), weak='', resist='', ai=None, dr
 
 ENEMIES = [
     # ---- chapter 1: Brindle Isle and Gull Cave (lv 1-4) ----
-    E('Shore Crab',   1, 'crab:red',      (1.0, 0.9, 1.4, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40)),
-    E('Gull Raider',  1, 'gull:white',    (0.8, 1.0, 0.7, 0.5, 0.8, 1.4), weak='storm', ai=[(3, 'attack'), (1, 'Peck')], drop=('Tonic', 30)),
-    E('Brine Slime',  2, 'slime:green',   (1.2, 0.8, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(4, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 20)),
-    E('Cave Bat',     3, 'bat:brown',     (0.8, 0.85, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(6, 'attack'), (1, 'Screech')], drop=('Remedy', 16)),
-    E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 20)),
-    E('Tide Eel',     4, 'eel:teal',      (1.0, 1.0, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50)),
+    # xp=2.0: half as many fights to the same levels (whole-game flow review r1: ~60 fights in Ch1's first hour)
+    E('Shore Crab',   1, 'crab:red',      (1.0, 0.9, 1.4, 0.5, 0.6, 0.7), weak='fire', ai=[(3, 'attack'), (1, 'Pinch')], drop=('Tonic', 40), xp=2.0),
+    E('Gull Raider',  1, 'gull:white',    (0.8, 1.0, 0.7, 0.5, 0.8, 1.4), weak='storm', ai=[(3, 'attack'), (1, 'Peck')], drop=('Tonic', 30), xp=2.0),
+    E('Brine Slime',  2, 'slime:green',   (1.2, 0.8, 0.8, 0.8, 1.0, 0.6), weak='fire', resist='water', ai=[(4, 'attack'), (1, 'Bubble Jet')], drop=('Lamp Oil', 20), xp=2.0),
+    E('Cave Bat',     3, 'bat:brown',     (0.8, 0.85, 0.7, 0.6, 0.8, 1.6), weak='light', ai=[(6, 'attack'), (1, 'Screech')], drop=('Remedy', 16), xp=2.0),
+    E('Glow Jelly',   3, 'jelly:blue',    (1.0, 0.8, 0.8, 1.2, 1.2, 0.8), weak='storm', resist='water', ai=[(2, 'attack'), (2, 'Sting')], drop=('Lamp Oil', 20), xp=2.0),
+    E('Tide Eel',     4, 'eel:teal',      (1.0, 1.0, 0.9, 0.8, 0.8, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 50), xp=2.0),
     # boss 1
     E('Hermit King',  5, 'crab_boss:gold', (2.0, 1.0, 1.1, 0.8, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=6, gold=5,
       ai=[(3, 'attack'), (2, 'Pinch'), (1, 'Bubble Jet')], ai2=[(3, 'attack'), (3, 'Pinch'), (1, 'Bubble Jet'), (1, 'Rally Cry')], drop=('Shell Charm', 256)),
@@ -220,7 +221,7 @@ ENEMIES = [
     E('Meridian Bosun', 38, 'sailor:bosun', (1.15, 1.0, 1.0, 1.0, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare')], drop=('Oil Cask', 40), xp=0.9),
     E('Meridian Marine', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Tide Draught', 8), xp=0.9),
     # boss 1: the Meridian's starboard battery, run out at the gangway (three guns, a gun captain behind them)
-    E('Long Gun',     40, 'sledgegun:iron', (2.12, 1.25, 1.4, 1.0, 1.0, 0.6), weak='storm water', boss=True, xp=1.2, gold=1.5,
+    E('Long Gun',     40, 'navalgun:long',  (2.12, 1.25, 1.4, 1.0, 1.0, 0.6), weak='storm water', boss=True, xp=1.2, gold=1.5,
       ai=[(2, 'attack'), (1, 'Cannon')], drop=('Keeper Ring', 256)),
     E('Gun Captain',  40, 'captain:marine', (2.62, 1.3, 1.1, 1.0, 1.0, 1.0), weak='storm', boss=True, xp=1.5, gold=1.5,
       ai=[(2, 'attack'), (1, 'Command'), (1, 'Rally Cry')], drop=('Deep Tonic', 256)),
@@ -451,7 +452,8 @@ FORMATIONS = [
     F('meridian1', ['Meridian Marine', 'Deck Captain', 'Meridian Marine']),
     F('meridian2', ['Meridian Bosun', 'Meridian Marine']),
     F('meridian3', ['Deck Captain', 'Meridian Bosun']),
-    F('meridian_guns', ['Long Gun', 'Gun Captain', 'Long Gun'], boss=True, song='meridian_guns'),
+    F('meridian_guns', ['Long Gun', 'Gun Captain', 'Long Gun'], boss=True, song='meridian_guns',
+      pos=[(1, 12), (8, 12), (14, 12)]),   # side by side, the Captain between the guns (Ch7 art r2)
     F('corvane', ['Admiral Corvane'], boss=True, song='corvane_duel'),
     F('clock1', ['Gear Sentinel', 'Clock Wisp']),
     F('clock2', ['Clock Wisp', 'Clock Wisp']),

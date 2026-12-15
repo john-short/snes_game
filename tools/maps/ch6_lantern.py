@@ -351,7 +351,7 @@ def lantern():
     m.warp(15, 29, 'veil', 24, 8, 'down')
     m.warp(14, 10, 'lantern_2', 14, 28, 'up')
     m.warp(15, 10, 'lantern_2', 15, 28, 'up')
-    m.npc(12, 27, 'proctor', 'right', 'still', 'l6_proctor', 'unless L6_PROCTOR_UP')
+    m.npc(12, 27, 'fenwick', 'right', 'still', 'l6_proctor', 'unless L6_PROCTOR_UP')
     m.npc(17, 27, 'lantern', 'down', 'still', 'l6_shrine')
     m.chest(25, 27, 'sea_salve', 2)
     m.trigger(14, 27, 'l6_f1_enter', 'unless L6_F1')
@@ -365,7 +365,7 @@ def lantern():
     m.warp(15, 29, 'lantern_1', 15, 11, 'down')
     m.warp(14, 10, 'lantern_3', 14, 26, 'up')
     m.warp(15, 10, 'lantern_3', 15, 26, 'up')
-    m.npc(12, 16, 'proctor', 'down', 'still', 'l6_proctor2', 'if L6_PROCTOR_UP')
+    m.npc(12, 16, 'fenwick', 'down', 'still', 'l6_proctor2', 'if L6_PROCTOR_UP')
     m.chest(27, 13, 'tide_draught', 3)
     m.npc(18, 28, 'lantern', 'down', 'still', 'l6_shrine')            # review r1: a rest before the Prism Hall's fights
     m.init = 'l6_f2_init'

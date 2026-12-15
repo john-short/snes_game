@@ -196,8 +196,8 @@ def wells():
 
 def crown():
     m = room_map('clock_crown', music=M_CROWN, encounters='clock_quiet', flags='save')
-    m.warp(10, 8, 'clock_heart', 16, 32, 'up')
-    m.warp(11, 8, 'clock_heart', 16, 32, 'up')
+    m.trigger(10, 8, 'n8_heart')                              # fades the song, then warps (audio r2 P2-5)
+    m.trigger(11, 8, 'n8_heart')
     m.npc(15, 13, 'lantern', 'down', 'still', 'n8_shrine')
     m.sign(5, 15, 'n8_lift'); m.sign(6, 15, 'n8_lift'); m.sign(5, 16, 'n8_lift'); m.sign(6, 16, 'n8_lift')
     m.sign(10, 9, 'n8_door')
@@ -209,7 +209,7 @@ def crown():
 
 
 def heart():
-    m = room_map('clock_heart', music=M_HALL, encounters='heart_quiet')
+    m = room_map('clock_heart', music='SONG_NONE', encounters='heart_quiet')   # h8_init and the fights set the songs
     for x in (15, 16, 17):
         m.warp(x, 33, 'clock_crown', 10, 9, 'down')
     for x in (15, 16, 17):

@@ -968,8 +968,8 @@ def fog_table():
 # dock: place, world x, y, target map, tile x, y, facing, condition ('' = always, 'FLAG' or '!FLAG'),
 # launch (plane cell x, y, facing) where `w6_sail_<place>` (build/scripts/gen_world.evt) puts the Gristle
 DOCKS = [
-    ('brindle', 268, 924, 'brindle', 20, 32, 'up', '', (34, 118, 'down')),
-    ('gallow', 318, 668, 'gallow', 8, 33, 'up', '', (40, 86, 'down')),
+    ('brindle', 268, 924, 'brindle_bay', 20, 12, 'up', '', (34, 118, 'down')),   # the pier (ts_brindle)
+    ('gallow', 318, 668, 'gallow_harbour', 8, 11, 'up', '', (40, 86, 'down')),   # the Gristle's mooring (harbour floor)
     ('hask', 712, 736, 'hask', 18, 34, 'up', '', (89, 95, 'down')),
     ('skerry', 876, 900, 'skerry_isle', 17, 28, 'up', '', (107, 115, 'left')),
     ('gale', 868, 236, 'gale_isle', 17, 26, 'up', 'SKERRY_LIT', (110, 29, 'right')),

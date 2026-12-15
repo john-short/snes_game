@@ -18,6 +18,13 @@ FIXED = {
     0xF1: 'battle hero extra frames (battle party thread)',
 }
 
+# banks nobody holds: released to the bank map's owner (the main build thread), who hands them out. A packer
+# that takes one must also take it out of here, so the hand-over is a deliberate edit.
+FREE = {
+    0xFC: 'field maps until LZR-packed (Dec 15)', 0xFA: 'dialogue spill (Dec 15)', 0xF9: 'dialogue spill (Dec 15)',
+    0xFD: 'dialogue spill (Dec 15)', 0xEC: 'dialogue spill (Dec 15)', 0xE8: 'dialogue spill (Dec 15)',
+}
+
 
 def lists():
     import build_tilesets
@@ -40,6 +47,13 @@ class Banks(unittest.TestCase):
                     self.fail(f'${b:02X} is in {name} but holds {FIXED[b]}')
                 self.assertNotIn(b, owner, f'${b:02X} is in both {owner.get(b)} and {name}')
                 owner[b] = name
+
+    def test_free_unclaimed(self):
+        for name, banks in lists().items():
+            for b in banks:
+                self.assertNotIn(b, FREE, f'${b:02X} is in {name} but tests/test_banks.py FREE lists it as free')
+        for b in FREE:
+            self.assertNotIn(b, FIXED)
 
 
 if __name__ == '__main__':
