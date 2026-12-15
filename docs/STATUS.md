@@ -282,6 +282,9 @@ What changed and why: docs/ECONOMY.md.
   the light from the wells/crown/heart (colour math, fades live), Mode 7 clock face data (m7_clock.py, lit + dark).
 - Battle backdrops painted: `clock` (escapement, gear train), `clock_conduit` (pendulum shaft, used by the
   pendulum, Hall and wells groups), `heart` (the face in perspective, group `heart_quiet` for the heart map).
+- Art fix r2 (review r2 6/10, milestones/ch8-art-r2): pendulum pivot fixed in the world on a bracket (L 112, 42 deg),
+  tick is a brightness band (no BG2 tear), gear teeth really cycle, conduit backdrop bob moved off the party and
+  greyer (S 0.26), Hall niche wall, machinery above the escapement/Hall walls, crown desaturated, dim CLK_DIM 3.
 - Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
   timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
   use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
@@ -703,6 +706,12 @@ What changed and why: docs/ECONOMY.md.
   pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
+- Round 4 (Dec 15): battle menu stalls: the status window and command box are cached and repaint only what
+  changed (tap stall histogram 3-7 frame runs gone: 13x3, 3x5, 3x7 before, none after). Save files carry meta
+  (FORMATS.md): version, chapter, build stamp, location; saves from other builds show "Older save"/"Older build".
+  UI review r2 P1s: cancelling a battle list keeps the command cursor on Arts/Item; battle lists appear whole
+  (rows, cursor, description) on frame ~10 after A instead of in three steps up to frame ~17; B back to the
+  command box redraws on the next frame (was 8 blank frames).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,

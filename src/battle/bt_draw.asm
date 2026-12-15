@@ -1433,6 +1433,24 @@ BTS_WROW = 19                ; window rows 19-27 (top edge y = 152)
 BTS_ROW = BTS_WROW + 2       ; canvas rows 21-26 (header on row 20)
 BTS_PITCH = 12
 .assert BTS_TILE + BTS_W * BTS_H <= VWF_MAX_TILES, "battle status canvas past the VWF tiles"
+BTS_CACHE = $7EA600           ; per slot 16 bytes: id|absent, hp, mhp, lp, icon|active<<15 (menu pool area)
+BTS_VALID = $7EA640           ; 0: the canvas must be cleared and every row drawn (BtStatusReset)
+BTS_ABSENT = $8000
+
+; Start of a battle: the next BtStatusCanvas draws the whole canvas, the next
+; BtCmdCanvas the whole command list.
+BtStatusReset:
+ .ai16
+ lda #0
+ sta.l BTS_VALID
+ sta.l BTC_KEY           ; and the command canvas (bt_draw BtCmdCanvas)
+ rts
+
+; Redraw only what changed since the last call (a full row when its numbers,
+; icon or member changed; only the cursor cell when just the active member
+; moved): every glyph costs CPU time with no WaitFrame, and a full redraw (~80
+; glyphs) blocked the battle for 3-5 frames per turn (battle FX thread's lag
+; measurements). The cache is BTS_CACHE.
 BtStatusCanvas:
  .ai16
  lda vwf_lo              ; the main dirty range stays as it was (this canvas has its own)
@@ -1456,8 +1474,23 @@ BtStatusCanvas:
  sta vwf_h
  lda #BTS_W*16
  sta vwf_rowoff
+ stz bts_changed
+ lda.l BTS_VALID
+ bne @valid
  jsl VwfClear
- ; map the canvas cells
+ lda #1
+ sta.l BTS_VALID
+ sta bts_changed
+ ldx #0
+ lda #$7FFE              ; matches no row (ids are 0-3 or $8000)
+-
+ sta.l BTS_CACHE,x       ; nothing matches: every row is drawn
+ inx
+ inx
+ cpx #4*16
+ bcc -
+@valid:
+ ; map the canvas cells (DrawWindow just covered them)
  lda #BTS_ROW*32 + BTS_COL
  asl a
  tax
@@ -1486,98 +1519,13 @@ BtStatusCanvas:
  bne @mr
  ldx #0
 @m:
- lda b_flags,x
- and #BF_PRESENT
- bne +
- jmp @next
-+
  phx
- txa
- lsr a
- sta t5
- asl a
- clc
- adc t5                  ; slot * 3
- asl a
- asl a                   ; slot * 12
- inc a
- sta vwf_y
- lda 1,s
- cmp bt_active
- bne +
- lda #1
- sta vwf_x
- lda #$7F                ; cursor glyph
- jsl VwfPutChar
-+
- lda #9
- sta vwf_x
- lda 1,s
- tax
- lda b_id,x
- jsr BtCharNamePtr
- jsl VwfPrintStr
- lda 1,s
- tax
- lda b_hp,x
- ldx #88
- jsl VwfPrintNum
- lda #90
- sta vwf_x
- lda #'/'
- jsl VwfPutChar
- lda 1,s
- tax
- lda b_mhp,x
- ldx #120
- jsl VwfPrintNum
- lda 1,s
- tax
- lda b_lp,x
- ldx #148
- jsl VwfPrintNum
- ; ailment icon (KO wins)
- lda 1,s
- tax
- lda #0
- sta t6
- lda b_status,x
- bit #ST_POISON
- beq +
- ldy #$80
- sty t6
-+
- bit #ST_SLEEP
- beq +
- ldy #$81
- sty t6
-+
- bit #ST_SWALLOW
- beq +
- ldy #$82
- sty t6
-+
- lda b_flags,x
- and #BF_ALIVE
- bne +
- lda #$83
- sta t6
-+
- lda t6
- beq +
- lda #156
- sta vwf_x
- lda t6
- jsl VwfPutChar
-+
+ jsr BtsRow
  plx
-@next:
  inx
  inx
  cpx #NB_PARTY*2
- beq +
- jmp @m
-+
+ bcc @m
  A8
  lda #1
  sta bg3_dirty
@@ -1593,14 +1541,244 @@ BtStatusCanvas:
  sta vwf_hi
  pla
  sta vwf_lo
- ; the whole canvas goes up through the second range (VwfNmiUpload), so a
- ; status redraw never holds up VwfSync for the message or list canvases:
- ; taps that landed while those waited on it were lost
+ ; the canvas goes up through the second range (VwfNmiUpload), so a status
+ ; redraw never holds up VwfSync for the message or list canvases: taps that
+ ; landed while those waited on it were lost
+ lda bts_changed
+ beq +
  lda #BTS_TILE
  sta vwf_lo2
  lda #BTS_TILE + BTS_W * BTS_H - 1
  sta vwf_hi2
++
  rts
+
+; Party slot X (*2): compare with its cache entry and redraw what changed.
+BtsRow:
+ .ai16
+ txa
+ asl a
+ asl a
+ asl a
+ sta bts_coff            ; cache offset: slot * 16
+ txa                     ; y of the band: slot * 12
+ lsr a
+ sta t5
+ asl a
+ clc
+ adc t5
+ asl a
+ asl a
+ sta bts_y
+ ; current values -> bts_new (6 words)
+ lda b_flags,x
+ and #BF_PRESENT
+ bne +
+ lda #BTS_ABSENT
+ bra ++
++
+ lda b_id,x
+ and #$00FF
+++
+ sta bts_new
+ lda b_hp,x
+ sta bts_new+2
+ lda b_mhp,x
+ sta bts_new+4
+ lda b_lp,x
+ sta bts_new+6
+ jsr BtsIcon
+ cpx bt_active
+ bne +
+ ora #$8000              ; the active member: the cursor
++
+ sta bts_new+8
+ ; which words differ
+ ldx bts_coff
+ ldy #0
+ stz bts_diff
+-
+ lda.l BTS_CACHE,x
+ eor bts_new,y
+ beq +
+ cpy #8
+ bne ++
+ cmp #$8000
+ bne ++
+ lda #1                  ; only the cursor
+ tsb bts_diff
+ bra +
+++
+ lda #2                  ; the row
+ tsb bts_diff
++
+ inx
+ inx
+ iny
+ iny
+ cpy #10
+ bcc -
+ lda bts_diff
+ bne +
+ rts
++
+ ; store the new values
+ ldx bts_coff
+ ldy #0
+-
+ lda bts_new,y
+ sta.l BTS_CACHE,x
+ inx
+ inx
+ iny
+ iny
+ cpy #10
+ bcc -
+ lda #1
+ sta bts_changed
+ lda bts_diff
+ and #2
+ bne @row
+ ; cursor cell only (x 0-7)
+ lda bts_y
+ ldx #0
+ ldy #0
+ jsr BtsBand
+ jmp BtsCursor
+@row:
+ lda bts_y
+ ldx #0
+ ldy #BTS_W - 1
+ jsr BtsBand
+ lda bts_new
+ bmi @done               ; slot empty: just cleared
+ jsr BtsCursor
+ lda bts_y
+ inc a
+ sta vwf_y
+ lda #9
+ sta vwf_x
+ lda bts_new
+ jsr BtCharNamePtr
+ jsl VwfPrintStr
+ lda bts_new+2
+ ldx #88
+ jsl VwfPrintNum
+ lda #90
+ sta vwf_x
+ lda #'/'
+ jsl VwfPutChar
+ lda bts_new+4
+ ldx #120
+ jsl VwfPrintNum
+ lda bts_new+6
+ ldx #148
+ jsl VwfPrintNum
+ lda bts_new+8
+ and #$00FF
+ beq @done
+ ldx #156
+ stx vwf_x
+ jsl VwfPutChar
+@done:
+ rts
+
+; The cursor glyph on the row at bts_y when bts_new+8 has the active bit.
+BtsCursor:
+ .ai16
+ lda bts_new+8
+ bpl +
+ lda bts_y
+ inc a
+ sta vwf_y
+ lda #1
+ sta vwf_x
+ lda #$7F
+ jsl VwfPutChar
++
+ rts
+
+; Ailment icon code ($80-$83, KO wins) of party slot X, 0 = none.
+BtsIcon:
+ .ai16
+ lda b_flags,x
+ and #BF_ALIVE
+ bne +
+ lda #$83
+ rts
++
+ lda b_status,x
+ bit #ST_SWALLOW
+ beq +
+ lda #$82
+ rts
++
+ bit #ST_SLEEP
+ beq +
+ lda #$81
+ rts
++
+ bit #ST_POISON
+ beq +
+ lda #$80
+ rts
++
+ lda #0
+ rts
+
+; Clear (window background) the 12 pixel rows from canvas y A, tile columns X..Y.
+BtsBand:
+ .ai16
+ sta t0                  ; y
+ stx t1                  ; first column
+ sty t2                  ; last column
+ lda #12
+ sta t3                  ; rows left
+@y:
+ lda t0
+ cmp #BTS_H * 8
+ bcs @done
+ lsr a
+ lsr a
+ lsr a
+ asl a
+ tax
+ lda.l BtsRowTile,x      ; tile row * BTS_W
+ clc
+ adc t1
+ adc #BTS_TILE
+ asl a
+ asl a
+ asl a
+ asl a
+ sta t6
+ lda t0
+ and #7
+ asl a
+ clc
+ adc t6
+ tax                     ; vwf_buf offset of (first column, y)
+ ldy t1
+ lda #$FFFF
+-
+ sta.l vwf_buf,x
+ pha
+ txa
+ clc
+ adc #16
+ tax
+ pla
+ cpy t2
+ iny
+ bcc -
+ inc t0
+ dec t3
+ bne @y
+@done:
+ rts
+
+BtsRowTile:
+ .dw 0, BTS_W, BTS_W*2, BTS_W*3, BTS_W*4, BTS_W*5
 
 ; ptr0 = name of character A.
 BtCharNamePtr:
@@ -1660,10 +1838,56 @@ BtDrawCommands:
 BTCMD_TILE = 168
 BTCMD_H = 7
 BTCMD_PITCH = 11
+BTC_KEY = $7EA642             ; text drawn in the command canvas (string address; 0 = canvas not valid)
 BtCmdCanvas:
  .ai16
  phx
  phy
+ pha
+ jsr BtCmdText
+ lda ptr0
+ cmp.l BTC_KEY
+ bne @full
+ ; the list is already in the canvas (only the cursor column ever changes):
+ ; map the cells again and move the cursor, no clear, no VwfSync, no glyphs
+ lda #(BTS_WROW + 1) * 32 + 1
+ asl a
+ tax
+ lda #(VWF_TILE0 + BTCMD_TILE) | TEXT_ATTR
+ sta t4
+ lda #BTCMD_H
+ sta t6
+@mr:
+ phx
+ ldy #6
+ lda t4
+-
+ sta bg3_buf,x
+ inc a
+ inx
+ inx
+ dey
+ bne -
+ sta t4
+ plx
+ txa
+ clc
+ adc #64
+ tax
+ dec t6
+ bne @mr
+ A8
+ lda #1
+ sta bg3_dirty
+ A16
+ pla
+ jsr BtCmdCursorMove
+ ply
+ plx
+ rts
+@full:
+ sta.l BTC_KEY
+ pla
  sta bt_ccur
  lda #BTCMD_TILE
  sta vwf_base
@@ -1677,23 +1901,6 @@ BtCmdCanvas:
  sta t3
  lda #TEXT_ATTR
  jsl VwfOpen
- bra BtCmdPaint
-
-; Move the command cursor to row A ($FFFF none): repaint the open canvas
-; without waiting for vblank (42 tiles: one NMI upload), so no input is lost.
-BtCmdCursorTo:
- .ai16
- phx
- phy
- sta bt_ccur
- lda #BTCMD_TILE
- sta vwf_base
- lda #6
- sta vwf_w
- lda #BTCMD_H
- sta vwf_h
- jsl VwfClear
-BtCmdPaint:
  lda #10
  sta vwf_x0
  sta vwf_x
@@ -1701,15 +1908,101 @@ BtCmdPaint:
  sta vwf_y
  lda #BTCMD_PITCH
  sta vwf_pitch
+ jsr BtCmdText
+ jsl VwfPrintStr
+ lda bt_ccur
+ jsr BtCmdGlyph
+ stz vwf_base
+ ply
+ plx
+ rts
+
+; ptr0 = the command list for this battle (the Warden's song: Mira's only command).
+BtCmdText:
+ .ai16
  LPTR StrCommands, ptr0
  lda bt_rule
- and #RULE_SING          ; the Warden's song: Mira's only command
+ and #RULE_SING
  beq +
  LPTR StrSingCmd, ptr0
 +
- jsl VwfPrintStr
+ rts
+
+; Move the command cursor to row A ($FFFF none). Only the cursor column (tile
+; column 0, x 0-7: the names start at x 10) is cleared and redrawn: one glyph
+; and 7 tiles to upload, so no input is lost and no frame is skipped.
+BtCmdCursorTo:
+ .ai16
+ phx
+ phy
+ jsr BtCmdCursorMove
+ ply
+ plx
+ rts
+
+BtCmdCursorMove:
+ .ai16
+ cmp bt_ccur
+ bne +
+ rts
++
+ sta bt_ccur
+ ; clear column 0 of the 7 tile rows
+ ldx #BTCMD_TILE * 16
+ ldy #BTCMD_H
+-
+ phy
+ ldy #8
+ lda #$FFFF
+--
+ sta.l vwf_buf,x
+ inx
+ inx
+ dey
+ bne --
+ txa
+ clc
+ adc #5 * 16             ; to column 0 of the next row
+ tax
+ ply
+ dey
+ bne -
+ ; dirty range: tiles 168 .. 168 + 6*6 (merged with what is pending)
+ lda vwf_hi
+ cmp vwf_lo
+ bcs +
+ lda #BTCMD_TILE
+ sta vwf_lo
+ lda #BTCMD_TILE + 6 * (BTCMD_H - 1)
+ sta vwf_hi
+ bra ++
++
+ lda #BTCMD_TILE
+ cmp vwf_lo
+ bcs +
+ sta vwf_lo
++
+ lda #BTCMD_TILE + 6 * (BTCMD_H - 1)
+ cmp vwf_hi
+ bcc ++
+ sta vwf_hi
+++
+ lda #BTCMD_TILE
+ sta vwf_base
+ lda #6
+ sta vwf_w
+ lda #BTCMD_H
+ sta vwf_h
  lda bt_ccur
- bmi +
+ jsr BtCmdGlyph
+ stz vwf_base
+ rts
+
+; The cursor glyph at command row A ($FFFF: none) in the command canvas (vwf_base set).
+BtCmdGlyph:
+ .ai16
+ cmp #$FFFF
+ beq +
  sta t0
  asl a
  asl a
@@ -1725,9 +2018,6 @@ BtCmdPaint:
  lda #$7F
  jsl VwfPutChar
 +
- stz vwf_base
- ply
- plx
  rts
 
 StrCommands: .db "Fight", $0A, "Arts", $0A, "Item", $0A, "Guard", $0A, "Run", 0
