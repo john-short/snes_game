@@ -460,29 +460,52 @@ def lava_decal(w, h, seed, mask_fn=None, cold=False):
     wob = lambda ph: 2.6 + 1.6 * np.sin(along * 2 * np.pi / 32 + ph) + 0.8 * np.sin(along * 2 * np.pi / 16 + 2 * ph)
     lo, hi = wob(seed * 1.3), size - wob(seed * 2.1 + 1.7)
     m &= (across >= lo) & (across < hi)
-    # art round: a broken crust bank (2-4 px, its outer pixel lit), not a 2-px line
-    bw = 2.0 + 2.0 * (n / n.max())
-    edge = m & ((across < lo + bw) | (across >= hi - bw))
-    lip = m & ((across < lo + 1) | (across >= hi - 1))
-    if w < h:
-        edge |= m & ((yy < 2) | (yy >= h - 2))
+    # (art r3) the whole channel rect is drawn in palette 5, so no tile mixes palettes (a mixed tile fell
+    # into the unify palette and the lava went to a flat yellow ribbon): a hot ramp from a white-yellow
+    # core (the cycled flame slots) through ember and deep red to a black crust, crust islands riding it,
+    # and the banks to the rect's edge warm basalt with the glow dithered onto them
+    X_, SEAL_, EMB = P(5, 1), P(5, 11), TF.EMBER
+    CR5 = [P(5, 1), P(5, 2), P(5, 3), P(5, 9)]
+    rect = np.ones((h, w), bool) if mask_fn is None else mask_fn(xs, ys)
+    inside = m
+    dist = np.minimum(across - lo, hi - across)                 # px from the nearer bank
+    half = np.maximum(1.0, (hi - lo) / 2)
+    bank = rect & ~inside
+    gap = np.where(across < lo, lo - across, across - hi)       # px out from the bank, on the bank side
+    out[bank] = CR5[0]
+    out[bank & (n > 0.85)] = CR5[1]
+    near = bank & (gap < 3)
+    out[near & ((xx.astype(int) + yy.astype(int)) % 2 == 0)] = SEAL_
+    out[near & (gap < 1.5) & ((xx.astype(int) + yy.astype(int)) % 2 == 1)] = CR5[2]
     if cold:
-        tone = np.clip((n * 2.2).astype(int), 0, 3)
-        out[m] = np.array(CRUST)[tone][m]
-        cr = m & (np.abs(np.sin(xs * 2 * np.pi / 16 + n * 5) + np.cos(ys * 2 * np.pi / 16 + n * 3)) < 0.15)
-        out[cr] = TF.EMBER
+        tone = np.clip((n * 1.6).astype(int), 0, 2)
+        out[inside] = np.array(CR5)[tone][inside]
+        cr = inside & (np.abs(np.sin(xs * 2 * np.pi / 16 + n * 5) + np.cos(ys * 2 * np.pi / 16 + n * 3)) < 0.15)
+        out[cr] = SEAL_
+        out[cr & (n > 1.0)] = EMB
     else:
         flow = np.sin(xs * 2 * np.pi / 32 + n * 4.0) + np.cos(ys * 2 * np.pi / 16 - n * 3.0)
         k = np.clip(((flow + 2) / 4 * 3 + n * 0.6).astype(int), 0, 2)
-        out[m] = np.array(FLAME)[k][m]
-        out[m & (n > 1.15)] = TF.EMBER
-        floe = m & ~edge & (n > 1.28)                    # cooled floes riding the flow
-        out[floe] = CRUST[1]
-        out[floe & (n > 1.36)] = CRUST[2]
-    out[edge] = CRUST[0]
-    out[edge & ~lip & (n < 0.55)] = CRUST[1]
-    out[lip] = CRUST[2]
-    out[lip & (n > 1.0)] = CRUST[3]
+        core = inside & (dist > half * 0.45)
+        out[inside] = SEAL_
+        out[inside & (dist > half * 0.22)] = EMB
+        out[core] = np.array(FLAME)[k][core]
+        out[inside & (dist <= half * 0.22) & ((xx.astype(int) + yy.astype(int)) % 2 == 0) & (dist > 1.2)] = EMB
+        # crust islands riding the flow: two per 32 px of channel (the texture's period, so tiles repeat)
+        rf = np.random.RandomState(seed + 7)
+        for _ in range(2):
+            fa, fc = rf.uniform(0, 32), rf.uniform(0.3, 0.7)
+            fr = rf.uniform(2.2, 3.6)
+            da = ((along - fa + 16) % 32) - 16
+            dc = across - (lo + (hi - lo) * fc)
+            dd = (da / fr) ** 2 + (dc / (fr * 0.6)) ** 2
+            floe = inside & (dd < 1) & (dist > 1.5)
+            out[floe] = CR5[1]
+            out[floe & (dd < 0.45)] = CR5[0]
+            out[floe & (dc < -fr * 0.3) & (dd > 0.4)] = CR5[2]
+            out[inside & (dd >= 1) & (dd < 1.6) & (dist > 1.5)] = EMB
+    out[inside & (dist < 1.2)] = CR5[1]                      # the crust lip at the bank
+    out[inside & (dist < 0.6)] = X_
     return _np_canvas(out)
 
 
