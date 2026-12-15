@@ -477,13 +477,14 @@ BtMemberPose:
 BtUploadMemberFrame:
  .ai16
  phx
- stz t7                  ; 0: poses 0..BP_NMAIN-1 (BattlePartyPtr), 2: the rest (BattlePartyPtr2, bank $F1)
+ stz t4                  ; 0: poses 0..BP_NMAIN-1 (BattlePartyPtr), 2: the rest (BattlePartyPtr2, bank $F1); t4 as
+                         ; BtDrawMember sets it after this returns
  lda b_upl,x
  cmp #BP_NMAIN
  bcc +
  sbc #BP_NMAIN
  ldy #2
- sty t7
+ sty t4
 +
  sta t2
  xba
@@ -501,7 +502,7 @@ BtUploadMemberFrame:
  asl a
  asl a
  tax
- lda t7
+ lda t4
  bne @x
  lda.l BattlePartyPtr,x
  clc
