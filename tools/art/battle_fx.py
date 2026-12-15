@@ -1078,8 +1078,6 @@ def main():
     sv = [int(round(127 * math.sin(i / 256 * 2 * math.pi))) & 255 for i in range(256)]
     for i in range(0, 256, 16):
         L.append(' .db ' + ', '.join(str(x) for x in sv[i:i + 16]))
-    L.append('FxCirc:')      # 64 * sqrt(1 - (i/64)^2), i = 0..64
-    L.append(' .db ' + ', '.join(str(int(round(64 * math.sqrt(max(0, 1 - (i / 64) ** 2))))) for i in range(65)))
     L.append('FxChrA:\n .incbin "gfx/battle_fx_a.chr"\nFxChrAEnd:')
     L.append('FxChrB:\n .incbin "gfx/battle_fx_b.chr"\nFxChrBEnd:')
     rnd = random.Random(3)

@@ -767,8 +767,8 @@ BtListRows:
 
 StrLP: .db "LP", 0
 
-; Scroll markers at the list's right edge (UI review r2 P2-8): '^' on the first row
-; when scrolled, 'v' on the last when more entries follow (as in the field lists).
+; Scroll markers at the list's right edge (UI review r2 P2-8): an up triangle on the first row
+; when scrolled, a down one on the last when more entries follow (as in the field lists).
 BtListArrows:
  .ai16
  lda #TEXT_ATTR
@@ -780,7 +780,7 @@ BtListArrows:
  lda #' '
  ldx bt_top
  beq +
- lda #'^'
+ lda #TILE_LIST_UP + $20
 +
  jsl PrintChar
  lda #29
@@ -793,7 +793,7 @@ BtListArrows:
  cmp bt_list_n
  lda #' '
  bcs +
- lda #'v'
+ lda #TILE_LIST_DOWN + $20
 +
  jsl PrintChar
  rts

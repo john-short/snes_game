@@ -280,7 +280,7 @@ script l6_f4_init
   setflag L6_F4
   fadein
   text "The top floor under the lantern room. The oculus is directly overhead here, and the dome's light comes straight down onto a prism that throws it both ways along the floor."
-  text "Four crystals, four corners. Pell turns slowly round in the middle of the room, counting under his breath."
+  text "Four crystals, two of them already lit. Pell turns slowly round in the middle of the room, counting under his breath."
   cast pell
   text "Pell[happy]: Four at once. One beam, three prisms, four mirrors. It's a proof. It's a beautiful proof."
 done:

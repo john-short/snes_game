@@ -524,6 +524,36 @@ triggers:
   22 33 w6_sail_rime
   23 33 w6_sail_rime
   24 33 w6_sail_rime
+  3 21 r6_isle_talk unless R6_TALKED
+  4 21 r6_isle_talk unless R6_TALKED
+  5 21 r6_isle_talk unless R6_TALKED
+  6 21 r6_isle_talk unless R6_TALKED
+  7 21 r6_isle_talk unless R6_TALKED
+  8 21 r6_isle_talk unless R6_TALKED
+  9 21 r6_isle_talk unless R6_TALKED
+  10 21 r6_isle_talk unless R6_TALKED
+  11 21 r6_isle_talk unless R6_TALKED
+  12 21 r6_isle_talk unless R6_TALKED
+  13 21 r6_isle_talk unless R6_TALKED
+  14 21 r6_isle_talk unless R6_TALKED
+  15 21 r6_isle_talk unless R6_TALKED
+  16 21 r6_isle_talk unless R6_TALKED
+  17 21 r6_isle_talk unless R6_TALKED
+  18 21 r6_isle_talk unless R6_TALKED
+  19 21 r6_isle_talk unless R6_TALKED
+  20 21 r6_isle_talk unless R6_TALKED
+  21 21 r6_isle_talk unless R6_TALKED
+  22 21 r6_isle_talk unless R6_TALKED
+  23 21 r6_isle_talk unless R6_TALKED
+  24 21 r6_isle_talk unless R6_TALKED
+  25 21 r6_isle_talk unless R6_TALKED
+  26 21 r6_isle_talk unless R6_TALKED
+  27 21 r6_isle_talk unless R6_TALKED
+  28 21 r6_isle_talk unless R6_TALKED
+  29 21 r6_isle_talk unless R6_TALKED
+  30 21 r6_isle_talk unless R6_TALKED
+  31 21 r6_isle_talk unless R6_TALKED
+  32 21 r6_isle_talk unless R6_TALKED
 signs:
   8 13 r6_house
 init: r6_isle_init

@@ -399,7 +399,7 @@ def pilgrim_road():
     for (y0, side, n) in ((6, -2, 3), (12, 3, 2), (23, -2, 2), (27, 3, 3), (40, -2, 3), (45, 3, 2), (55, -2, 2),
                           (60, 3, 3)):
         for (x, y) in cells:
-            if y0 <= y < y0 + n * 2 and (y - y0) % 2 == 0 and m.get(x + side, y) in MUDS:
+            if y0 <= y < y0 + n + 1 and m.get(x + side, y) in MUDS:      # a ruined fence line, post by post
                 m.set(x + side, y, 'post')
     # painted stamps: islets, a tide pool, sandbars by the channel, wet sand
     for nm, (x, y) in (('islet_r', (22, 3)), ('islet_s', (24, 61)), ('pond_r', (4, 39)), ('pond_c', (24, 42)),
@@ -416,6 +416,10 @@ def pilgrim_road():
                     m.set(x, y, t)
                     break
     scatter(m, rnd, ('boulder', 'spire'), 12, 5, 4, 25, 64, clear=2)
+    # a waymark cairn on every screen of the road (early-art r5: one landmark per screen)
+    for (x, y) in ((22, 8), (9, 20), (24, 47), (8, 60)):
+        if m.get(x, y) in MUDS:
+            m.set(x, y, 'mcairn')
     # the pilgrims' shelter, halfway: a ring of stones, the lamp, an old pilgrim
     for (x, y) in ((23, 31), (26, 31), (22, 34), (27, 34), (24, 36)):
         m.set(x, y, 'boulder')

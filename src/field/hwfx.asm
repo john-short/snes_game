@@ -194,6 +194,18 @@ HwReset:
 HwPause:
  php
  AI16
+ ; the clock tick (clockfx JoltTick) runs HDMA ch7 into INIDISP: left on, it turns the
+ ; display back on every line while a battle or menu uploads under forced blank, and
+ ; those VRAM writes are lost (ch8-art-r5: the Regulator fight kept the field's tiles)
+ lda clk_jt
+ beq +
+ stz clk_jt
+ A8
+ lda hdmaen_shadow
+ and #$7F
+ sta hdmaen_shadow
+ A16
++
  lda hw_live
  beq @done
  stz hw_live

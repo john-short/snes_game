@@ -358,7 +358,7 @@ script p8_bob
 
 script p8_regulator
   if REGULATOR_BEATEN -> done
-  text "The bottom of the shaft. A great brass spindle comes down through the roof, and round it, on hinged arms, two heavy brass balls hang slack."
+  text "The bottom of the shaft. A brass governor stands on the floor: a spindle, and round it, on hinged arms, two heavy brass balls hanging slack."
   text "Pell[surprised]: A governor. A regulator. It's what stops a clock running away with itself. If it goes too fast the balls fly out and it brakes."
   text "Tamsin[sad]: It's been braking for a hundred years, then."
   sfx rumble
@@ -1067,6 +1067,7 @@ script h8_init
   if H8_SEEN -> done
   setflag H8_SEEN
   music none
+  boxtop off                # the box at the bottom: the face fills the top of the screen (art r5)
   fadein
   wait 30
   text "The heart of the Deep Clock."
@@ -1075,6 +1076,7 @@ script h8_init
   pan 16 19 2
   text "And in the middle, where the hands meet, a chair. A plain wooden keeper's chair, the kind every lamp room on the sea has one of, worn pale on the arms. Somebody is sitting in it."
   pan player 2
+  boxtop auto
 done:
   end
 
@@ -1089,8 +1091,8 @@ script h8_start
   face osk up
   face pell up
   face tamsin up
-  boxtop off
-  pan 16 21 2
+  boxtop on               # the box up top: Orla in the chair and the party below both clear of it
+  pan 16 19 2
   sfx thud
   text "Tick."
   text "A woman made of light and brass, very still, with her hands on the arms of the chair. Behind her, folded against the floor like a beetle's legs, four great arms of the Clock."

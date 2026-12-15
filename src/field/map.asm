@@ -881,6 +881,11 @@ DrawFullScreen:
 
 ; Called each frame after the camera moves: stream newly exposed column/row.
 StreamMap:
+; Steps cam_col / cam_row one tile toward the camera and draws the column or row that step
+; uncovers: one column and one row a frame (row_buf / col_buf hold one each until the NMI).
+; It used to jump them straight to the camera, so a setpos or warp-in-place that moved the
+; camera several tiles at once left the rows between undrawn for good (the Deep Clock
+; heart's black band, cutscene review r4); now they catch up over the next frames.
  php
  AI16
  lda cam_x
@@ -891,12 +896,15 @@ StreamMap:
  cmp cam_col
  beq @nocol
  bcc @left
- ; moved right: draw column at new right edge (col + 16)
+ lda cam_col             ; moved right: one column on, draw its new right edge (col + 16)
+ inc a
  sta cam_col
  clc
  adc #16
  bra @drawcol
 @left:
+ lda cam_col
+ dec a
  sta cam_col
 @drawcol:
  sta t0
@@ -917,11 +925,15 @@ StreamMap:
  cmp cam_row
  beq @norow
  bcc @up
+ lda cam_row             ; moved down: one row on, draw its new bottom edge (row + 14)
+ inc a
  sta cam_row
  clc
  adc #14
  bra @drawrow
 @up:
+ lda cam_row
+ dec a
  sta cam_row
 @drawrow:
  sta t1

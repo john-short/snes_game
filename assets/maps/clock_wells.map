@@ -17,7 +17,7 @@
 # reach: open 17 21
 tileset: clock_well
 music: SONG_CLOCK
-encounters: clock_quiet
+encounters: well_quiet
 name: The Deep Clock
 legend:
   . clock_wells_lift_14_18

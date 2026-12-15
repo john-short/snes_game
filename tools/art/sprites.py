@@ -34,7 +34,7 @@ PALETTES = [
     # 3 Tamsin: black hair (a step lighter than ink, Dec 15, so the head separates from the coat), a darker, greyer naval navy (Dec 15: separates from Mira's sea-blue in value
     #   as well as hue; ART_STYLE 2 "Hero colour identities"), white breeches and collar, brass
     P('#eab894', '#4a4566', '#2c3550', '#e8e8e0', '#e8c050', boots='#141020', skin_d='#bc735a',
-      hair_d='#221e34', hair_l='#8e8ab0', clothes_d='#121626', pants_d='#9c9cb4', accent_d='#8c5c1c'),
+      hair_d='#221e34', hair_l='#8e8ab0', clothes_d='#121626', pants_d='#9c9cb4', accent_d='#b8283c'),   # accent_d = the crimson waist sash
     # 4 villagers A: brown hair, moss green, tan
     P('#f0c49c', '#6c4428', '#6c8c3c', '#8c7458', '#c86c3c'),
     # 5 villagers B: straw hair, brick red, blue
@@ -161,7 +161,7 @@ SHEETS = [
     ('mira', 0, dict(hair='long', lower='tails', extras=('buttons',))),
     ('osk', 1, dict(head='wolf', body='broad', lower='coat', extras=('tail-wolf',))),     # Varrin diver
     ('pell', 2, dict(hair='swept', lower='robe', extras=('satchel',))),
-    ('tamsin', 3, dict(hair='topknot', extras=('epaulettes', 'crossbelt'))),
+    ('tamsin', 3, dict(hair='topknot', extras=('epaulettes', 'crossbelt', 'waistsash'))),   # crimson sash (battle r8)
     ('hob', 8, dict(hair='bald', body='broad', lower='coat', extras=('beard', 'buttons'))),  # Mira's father
     ('rhee', 9, dict(hair='bun', lower='dress', extras=('apron', 'shawl'))),             # aunt Rhee
     ('villager_m', 4, dict(hair='short')),
@@ -213,7 +213,7 @@ SHEETS = [
     ('hannah', 41, dict(hair='bun', lower='dress', extras=('shawl',))),   # her portrait's bun (sprite review r3)
     ('fenwick', 44, dict(hair='cap', lower='coat', extras=('collar', 'goggles'))),   # Proctor Fenwick
     ('gun_captain', 45, dict(hair='bicorne', lower='tails', extras=('crossbelt',))),   # Ch7 deck: the Gun Captain
-    ('gunner', 46, dict(hair='knit', body='broad')),          # Ch7 deck: his gun crews
+    ('gunner', 46, dict(hair='knit', body='broad', extras=('ramrod',))),          # Ch7 deck: his gun crews
 ]
 
 FRAMES_PER_SHEET = 9

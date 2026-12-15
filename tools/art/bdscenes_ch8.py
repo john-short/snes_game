@@ -307,6 +307,15 @@ def clock_well():
     plate_floor(s, FL, C_PLATE, 851)
     s.put((Y >= FL) & (Y < FL + 3), W_STONE[2], hint=2)
     s.shade((Y >= FL + 3) & (Y < FL + 8), 0.7)
+    # review r5 (plain): the wells' great dial in the floor, seen low (rings of figures), and light from above
+    dd = ell_d(128, FL + 70, 150, 38)
+    ring = (np.abs(dd - 0.62) < 0.035) | (np.abs(dd - 0.86) < 0.025)
+    ang = np.arctan2((Y - (FL + 70)) / 38, (X - 128) / 150)
+    ticks = (dd > 0.66) & (dd < 0.82) & ((np.floor((ang + math.pi) / (2 * math.pi) * 60) % 5) == 0)
+    s.put((Y >= FL + 4) & ring, C_BRASS[2], hint=2)
+    s.put((Y >= FL + 4) & ticks, C_BRASS[1], hint=2)
+    s.put((Y >= FL + 4) & ring & (Y < FL + 40), C_BRASS[3], hint=2)
+    light_cone(s, 112, -10, 70, 154, FL + 16, '#c8e8e4', strength=0.2, seed=5)
     WX, WY = 112, FL + 9                 # against the wall, behind the fight line
     d = ell_d(WX, WY, 38, 7)
     s.put(d < 1, C_BRASS[2], hint=2)

@@ -256,11 +256,12 @@ script h6_elder_a
   setflag ELDERS_DONE
   text "Three elders sit on a bench outside the round house, wrapped in blankets despite the heat off the coral. The one in the middle has a white muzzle and a necklace of ship's nails."
   text "Elder Maro: Oskar Varr. Eleven years, and you come back on a boat with legs."
-  # three of the village crowd (off screen) go home, so the cast gets its own palettes (8 OBJ palettes;
+  # four of the village crowd (three off screen, the diver) go home, so the cast gets its own palettes (8 OBJ palettes;
   # they're back next visit: the cast takes their slots, so no `show`)
   hide 1
   hide 2
   hide 3
+  hide 4
   cast osk pell tamsin
   move osk up
   face osk up

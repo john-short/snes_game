@@ -117,24 +117,6 @@ def sail(where):
     print(f'  ashore: {n.map_name()} {d.pos()}  lv {[lv(m) for m in party()]}')
 
 
-def grind_world(target, limit=900):
-    """Sail back and forth on the Skerries basin until everyone is at `target`."""
-    t0 = time.time()
-    pts = [(780, 820), (700, 860), (820, 760)]
-    k = 0
-    while min(lv(m) for m in party()) < target and time.time() - t0 < limit:
-        try:
-            p.sail(*pts[k % len(pts)], dock=False)
-        except GameOver as e:
-            if 'no way' not in str(e):
-                raise
-            print('  (grind point not sailable:', e, ')')
-        k += 1
-        if k > 30:
-            break
-    print(f'  grind done: lv {[lv(m) for m in party()]}')
-
-
 def wind_hall():
     """Gale Rock's wind hall: re-plan with tools/data/tower_puzzles.WindHall from where Mira stands after
     every step (a slide, a fight or a text box can't throw it off): first to the chest nook at the upper
@@ -210,7 +192,8 @@ try:
           'Sea Salve', 'Sea Salve')   # the Hask smith (shop hask)
     board(14, 22, 35)
     # ---- the Skerry Light ----
-    grind_world(27)
+    # (no world grind here: its points were never sailable, and sailing near Hask docks the yacht;
+    # the chain is balanced without it: ch6-play-r2 P3-8)
     sail('skerry')
     scene(lambda: flag('K6_ARRIVED'), 200)
     shrine(15, 14)

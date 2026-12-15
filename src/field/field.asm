@@ -102,6 +102,12 @@ FieldEnterMap:
  lda [ptr1],y
  beq +
  jsl RunScript
+ ; take the checkpoint again with what the init script set (its "seen" flag), so
+ ; Try Again does not replay an arrival scene (UI review r4 P2-5); not when the
+ ; script asked for a warp (warp_x/y already name the next map's spot)
+ lda warp_pending
+ bne +
+ jsr CheckpointSave
 +
  jsl FadeIn
  plp

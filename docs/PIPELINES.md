@@ -218,11 +218,12 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    relic per plinth (`RELICS_TOP`/`RELICS_BOT`, post_decals, blocking one cell) in the floor palette only, except
    Liss's mitten and Maren's buoy, which fill a whole 16x16 cloth-palette block so no tile mixes palettes.
    `well_decal(kind=)` is 48 px: `flood` (Osk), `rings` (Pell), `grate` (Tamsin), dark (Mira); `puddle_decal`,
-   `chalk_decal` (Pell's sums) and `well_prop` (`rope_lamp`, `notice`, `hook`) dress the four arms.
+   and `well_prop` (`rope_lamp`, `notice`, `hook`, `plaque`: Pell's engraved key plate; art r5 dropped the
+   chalk digits, they read as debug text) dress the four arms.
    Art r4: `gear_disc` has 21 teeth (84 even cycle stripes) and its five decorative spokes carry the TEETH
    cycle across their width, so a band of light turns with the rim.
    Art r4 P2: `plate_floor` adds plate variants (tread lozenges, brass inlay band, oil stain, crack) on one
-   plate in five and fewer dark plates; `_post` darkens 3 px of floor along each wall's foot; the shaft uses
+   plate in five and fewer dark plates (r5 dropped the brass inlay: an orphan gold dash); `_post` darkens 3 px of floor along each wall's foot; the shaft uses
    dressing `conduit_q` (pipe light a step lower); the Hall's back row are `big` statues; the crown has a
    `medallion_decal`; bdscenes_ch8 `clock_well` (the wells' stone and glass, the collar) is the `clock_solo`
    backdrop, and `clock`'s wall band uses `PANEL_G` (greyed).
@@ -545,7 +546,7 @@ y 88) and feet at or above y 152 (the status window's top edge, `BTS_WROW`). 40-
 backdrops with `FEET=a,b,c,d POSX=a,b,c,d python3 tools/art/party_backdrop_check.py OUTDIR [pose]`: feet on the
 floor (rows 106 and up are floor everywhere except gate_cave) and no figure crossing another's head.
 Scale: the heroes are the yardstick. People and person-sized enemies stand about 1.2x a hero (48 px; knights 50),
-named human bosses 1.35x (54 px) and only Corvane 1.5x (60 px; sprite review r3: 52-54 px foes read as 1.4-2x). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
+named human bosses 1.35x (54 px) and only Corvane 1.5x (60 px; sprite review r3: 52-54 px foes read as 1.4-2x). `painted.WIDE_MAX` caps the width of wide beasts so formations fit left of the party, `painted.CLARIFY` lifts the dark steps of a dark-on-dark picture (with a lone-pixel despeckle), and `painted.DETAILS` stamps one changed detail (spots, spines, crest) on a late recolour so families differ by more than colour. `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
 picture smaller through `painted_ch1.PAINT_SCALE` (positions and radii scale, eyes and 1 px details stay 1 px), so
 compose a new human at any size and add its key there. Weapons are 2 px wide (a shaded edge).
 

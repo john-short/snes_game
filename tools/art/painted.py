@@ -298,6 +298,180 @@ def scaled(fn, target):
     return run
 
 
+def _width(c):
+    xs = [x for x in range(c.w) if any(c.px[y][x] for y in range(c.h))]
+    return xs[-1] - xs[0] + 1 if xs else 0
+
+
+def scaled_w(fn, target):
+    """Wrap a picture function so it is drawn at most `target` px wide (re-painted, not resampled)."""
+    import painted_ch1
+
+    def run():
+        painted_ch1.PAINT_SCALE[0] = 1.0
+        c, pal = fn()
+        k = target / max(1, _width(c))
+        if k >= 1:
+            return c, pal
+        painted_ch1.PAINT_SCALE[0] = k
+        try:
+            c, pal = fn()
+        finally:
+            painted_ch1.PAINT_SCALE[0] = 1.0
+        return c, pal
+    run.__name__ = getattr(fn, '__name__', 'scaled_w')
+    return run
+
+
+# Wide beasts that crowd the party in two- and three-enemy formations (sprite review r3 follow-up): drawn at
+# most this wide (px), so datac.layout can fit them beside each other left of the party.
+WIDE_MAX = {
+    'hound:black': 58, 'ray:sand': 56, 'ray:night': 56, 'lizard:fire': 48, 'picker:wreck': 62, 'crab:sand': 62,
+    'beetle:sexton': 46, 'drone:iron': 50, 'sledgegun:iron': 62, 'golem:paper': 54, 'gull:storm': 50,
+    'crab:magma': 62, 'gull:cinder': 62, 'crab:abyss': 62, 'ray:caustic': 62, 'jelly:violet': 40, 'angler:abyss': 62,
+}
+
 UNSCALED = dict(PAINTED)
 for _k, _t in HUMAN_HEIGHT.items():
     PAINTED[_k] = scaled(UNSCALED[_k], _t)
+for _k, _t in WIDE_MAX.items():
+    PAINTED[_k] = scaled_w(UNSCALED[_k], _t)
+
+# ---------------------------------------------------------------------------
+# One changed detail per late recolour (sprite review r3 P3-14: the ray, louse and knight families were the
+# same picture in new colours). Drawn on the finished picture: positions come from its own silhouette.
+def _luma(c):
+    return c[0] * 3 + c[1] * 6 + c[2]
+
+
+def _brightest(pal):
+    return max(range(2, len(pal)), key=lambda i: _luma(pal[i]))
+
+
+def _darkest(pal):
+    return min(range(2, len(pal)), key=lambda i: _luma(pal[i]))
+
+
+def _spots(c, pal):
+    """Glowing spots in rows across the body (bioluminescence)."""
+    k = _brightest(pal)
+    ys = [y for y in range(c.h) if any(c.px[y])]
+    for y in range(ys[0] + 3, ys[-1] - 2, 4):
+        xs = [x for x in range(c.w) if c.px[y][x] not in (0, 1)]
+        if len(xs) < 6:
+            continue
+        for x in range(xs[0] + 3, xs[-1] - 2, 6):
+            if c.px[y][x] not in (0, 1) and c.px[y][x + 1] not in (0, 1):
+                c.px[y][x] = k
+                c.px[y][x + 1] = k
+
+
+def _spines(c, pal, step=4, tall=2):
+    """Barbs along the top edge: a short dark spike every `step` columns with a lit tip."""
+    k, d = _brightest(pal), _darkest(pal)
+    for x in range(1, c.w - 1, step):
+        col = [y for y in range(c.h) if c.px[y][x] not in (0,)]
+        if not col or col[0] < tall + 1:
+            continue
+        y0 = col[0]
+        for t in range(1, tall + 1):
+            c.px[y0 - t][x] = d if t < tall else k
+            for xx in (x - 1, x + 1):
+                if c.px[y0 - t][xx] == 0:
+                    c.px[y0 - t][xx] = 1
+        if c.px[y0 - tall - 1][x] == 0:
+            c.px[y0 - tall - 1][x] = 1
+
+
+def _crest(c, pal):
+    """A fan crest on the topmost part (a helm): three spikes, the middle tallest."""
+    k, d = _brightest(pal), _darkest(pal)
+    ys = [y for y in range(c.h) if any(c.px[y])]
+    y0 = ys[0]
+    xs = [x for x in range(c.w) if c.px[y0][x]]
+    cx = (xs[0] + xs[-1]) // 2
+    if y0 < 5:                                       # no room above: grow the picture's canvas downwards is not
+        return                                       # possible here, so skip (the caller's picture is padded)
+    for dx, hgt in ((-2, 2), (0, 4), (2, 2)):
+        x = cx + dx
+        for t in range(1, hgt + 1):
+            c.px[y0 - t][x] = k if t == hgt else d
+            for xx in (x - 1, x + 1):
+                if 0 <= xx < c.w and c.px[y0 - t][xx] == 0:
+                    c.px[y0 - t][xx] = 1
+        c.px[y0 - hgt - 1][x] = 1
+
+
+def _pad_top(c, n):
+    from pixel import Canvas
+    out = Canvas(c.w, c.h + n)
+    for y in range(c.h):
+        out.px[y + n] = c.px[y][:]
+    return out
+
+
+def with_detail(fn, kind):
+    def run():
+        c, pal = fn()
+        pal = [tuple(v) for v in pal]
+        c = _pad_top(c, 6)
+        {'spots': _spots, 'spines': _spines, 'crest': _crest}[kind](c, pal)
+        return c, pal
+    run.__name__ = getattr(fn, '__name__', 'detail')
+    return run
+
+
+DETAILS = {
+    'ray:night': 'spots',        # the night ray glows along its wings
+    'ray:caustic': 'spines',     # the caustic ray's back is barbed
+    'louse:brine': 'spines',     # salt-crusted spines on the brine louse
+    'knight:coral': 'crest',     # a coral fan on the coral knight's helm
+}
+for _k, _v in DETAILS.items():
+    PAINTED[_k] = with_detail(PAINTED[_k], _v)
+
+# ---------------------------------------------------------------------------
+# 1x clarity (sprite review r3 P3-16: Pilgrim Shade, Book Moth, Hollow Keeper, Rot Heron and Clock Wisp turned
+# to mush at 1x): a despeckle that folds lone dither pixels into the colour around them, so the forms read as
+# clean value bands, and a lift of the dark ramp steps so dark-on-dark pictures separate from the backdrops.
+def _despeckle(c, passes=2):
+    for _ in range(passes):
+        src = [r[:] for r in c.px]
+        for y in range(1, c.h - 1):
+            for x in range(1, c.w - 1):
+                v = src[y][x]
+                if v in (0, 1):
+                    continue
+                n = [src[y - 1][x], src[y + 1][x], src[y][x - 1], src[y][x + 1]]
+                for u in set(n):
+                    if u not in (0, 1, v) and n.count(u) == 4:
+                        c.px[y][x] = u
+                        break
+
+
+def _lift(pal, amount):
+    out = list(pal)
+    for i in range(2, len(pal)):
+        r, g, b = pal[i]
+        k = amount * (1 - _luma(pal[i]) / 2550.0)
+        out[i] = (int(r + (255 - r) * k), int(g + (255 - g) * k), int(b + (255 - b) * k))
+    return out
+
+
+def clarified(fn, lift=0.0, passes=2):
+    def run():
+        c, pal = fn()
+        pal = [tuple(v) for v in pal]
+        _despeckle(c, passes)
+        if lift:
+            pal = _lift(pal, lift)
+        return c, pal
+    run.__name__ = getattr(fn, '__name__', 'clarified')
+    return run
+
+
+CLARIFY = {   # art: value lift of the dark steps (0 = despeckle only); the others were repainted at the source
+    'robed:hollow': 0.1,
+}
+for _k, _v in CLARIFY.items():
+    PAINTED[_k] = clarified(PAINTED[_k], _v)

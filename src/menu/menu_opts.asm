@@ -318,7 +318,7 @@ MStrOptSoundC: .db "Stereo", 0, "Mono", 0
 MStrOptWin: .db "Window colour", 0
 WinThemeNamesM: .db "Blue", 0, "Teal", 0, "Plum", 0, "Slate", 0, "Umber", 0
 .assert WIN_THEMES == 5, "update WinThemeNamesM (menu_opts.asm) to match wingrad.py THEMES"
-MStrOptMsgH: .db "Dialogue speed. Hold A or B to fill a page.", 0
+MStrOptMsgH: .db "How fast text appears. Hold A or B to fill a page.", 0
 MStrOptBattleH: .db "How long battle messages stay on screen.", 0
 MStrOptSoundH: .db "Stereo, or Mono for one speaker.", 0
 MStrOptWinH: .db "The colour of every window.", 0

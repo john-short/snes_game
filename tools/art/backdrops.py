@@ -983,15 +983,51 @@ def main():
         items.append((size, i, cv, sky, para, dawn))
         L.insert(1, f'Bd{i}_n = {len(cv["tiles"])}')    # raw tile bytes (the table's chr length)
         previews.append((n, bdkit.render(cv, s), cv['ntiles'], cv['nuniq'], len(cv.get('misfits', []))))
-    free = {bk: 0x8000 for bk in BANKS}
-    free[FIRST_BANK] -= 20 * len(ORDER)                  # the table heads the first bank
-    placed = {bk: [] for bk in BANKS}
-    for it in sorted(items, key=lambda t: -t[0]):
-        bk = next((bk for bk in BANKS if free[bk] >= it[0]), None)
-        if bk is None:
-            raise SystemExit('backdrops overflow their banks')
-        free[bk] -= it[0]
-        placed[bk].append(it)
+    def pack(order, best):
+        free = {bk: 0x8000 for bk in BANKS}
+        free[FIRST_BANK] -= 20 * len(ORDER)              # the table heads the first bank
+        placed = {bk: [] for bk in BANKS}
+        for it in order:
+            fits = [bk for bk in BANKS if free[bk] >= it[0]]
+            if not fits:
+                return None, (it, free)
+            bk = min(fits, key=lambda k: free[k]) if best else fits[0]
+            free[bk] -= it[0]
+            placed[bk].append(it)
+        return placed, None
+    # first-fit decreasing; if that fails (the banks run within a few hundred bytes of full), an exact
+    # depth-first bin packing over the same order, skipping banks with equal free space
+    big = sorted(items, key=lambda t: -t[0])
+    placed, fail = pack(big, False)
+    if placed is None:
+        cap = {bk: 0x8000 for bk in BANKS}
+        cap[FIRST_BANK] -= 20 * len(ORDER)
+        where = [None] * len(big)
+        budget = [2_000_000]
+
+        def dfs(k):
+            if k == len(big):
+                return True
+            budget[0] -= 1
+            if budget[0] < 0:
+                return False
+            seen = set()
+            for bk in BANKS:
+                if cap[bk] >= big[k][0] and cap[bk] not in seen:
+                    seen.add(cap[bk])
+                    cap[bk] -= big[k][0]; where[k] = bk
+                    if dfs(k + 1):
+                        return True
+                    cap[bk] += big[k][0]
+            return False
+        if dfs(0):
+            placed = {bk: [] for bk in BANKS}
+            for k, it in enumerate(big):
+                placed[where[k]].append(it)
+    if placed is None:
+        it, free = fail
+        raise SystemExit(f'backdrops overflow their banks: {ORDER[it[1]]} needs {it[0]} bytes, '
+                         f'free {sorted(free.values(), reverse=True)[:4]}, total free {sum(free.values())}')
     bank = FIRST_BANK
     for bk in BANKS:
         if not placed[bk]:
@@ -1014,6 +1050,7 @@ def main():
                 L.append(f'Bd{i}_d:')
                 L.append(db(dawn))
     nfree = sum(1 for bk in BANKS if not placed[bk])
+    free = {bk: 0x8000 - (20 * len(ORDER) if bk == FIRST_BANK else 0) - sum(it[0] for it in placed[bk]) for bk in BANKS}
     print(f'backdrop banks: {len(BANKS) - nfree} of {len(BANKS)} used, {sum(free.values()) // 1024} KB free')
     if not only:
         open(os.path.join(out, 'backdrops.asm'), 'w').write('\n'.join(L) + '\n')

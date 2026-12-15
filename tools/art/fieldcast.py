@@ -20,8 +20,8 @@ A character is a spec dict:
           shako crop mane swept capback
   body    adult broad slim child stooped
   lower   trousers dress robe coat tails
-  extras  beard moustache apron shawl cane epaulettes buttons crossbelt
-          xbelts satchel facings sash goggles collar tail-wolf
+  extras  beard moustache apron shawl cane epaulettes buttons crossbelt ramrod
+          xbelts satchel facings sash waistsash goggles collar tail-wolf
   head    human wolf
 """
 
@@ -659,6 +659,8 @@ def make_frame(d, step, spec, _finish=True):
         c.px = [row[::-1] for row in c.px]
         unshade = {v: k for k, v in _BASE_SHADE.items()}       # the drawn folds sat on the old side
         unshade[SLOT['g']] = SLOT['h']
+        if 'waistsash' in spec.get('extras', ()):              # the sash is its own colour, not a shade
+            unshade.pop(SLOT['A'], None)
         c.px = [[unshade.get(v, v) for v in row] for row in c.px]
         lightpass(c, 'right')
         _shadow(c, w=4 if spec.get('body') == 'child' else 5)
@@ -919,7 +921,7 @@ def _costume(c, d, step, spec, extras, ty, ly):
               'up': ((2, ty + 1), (3, ty + 1), (12, ty + 1), (13, ty + 1)),
               'left': ((6, ty + 1), (7, ty + 1))}[d]
         _pt(c, ep, 'a')
-        if d != 'left':
+        if d != 'left' and 'waistsash' not in extras:   # (a waist sash takes the accent shade slot)
             _pt(c, ((2, ty + 2), (13, ty + 2)), 'A', only=cs)
     if 'buttons' in extras and d != 'up':
         x = 7 if d == 'down' else 5
@@ -941,6 +943,21 @@ def _costume(c, d, step, spec, extras, ty, ly):
             pts = ((4, ty + 1), (5, ty + 2), (6, ty + 3), (9, ty + 3), (10, ty + 2), (11, ty + 1),
                    (7, ty + 4), (8, ty + 4))
         _pt(c, pts, 'w', only=cs)
+    if 'waistsash' in extras:                      # a sash round the waist in the accent shade slot, knotted at the
+        # back hip with a short tail (Tamsin's crimson sash, battle party r8)
+        y = WAIST_ROW
+        for x in range(16):
+            if c.get(x, y) in cs or c.get(x, y) in (SLOT['a'], SLOT['A']):
+                c.set(x, y, SLOT['A'])
+        knot = {'down': None, 'up': (11, ((11, y + 1), (12, y + 2))), 'left': (10, ((11, y + 1), (11, y + 2)))}[d]
+        if knot:
+            for (x, yy) in knot[1]:
+                c.set(x, yy, SLOT['A'])
+                for xx in (x - 1, x + 1):
+                    if not c.get(xx, yy):
+                        c.set(xx, yy, SLOT['o'])
+            if not c.get(knot[1][-1][0], y + 3):
+                c.set(knot[1][-1][0], y + 3, SLOT['o'])
     if 'sash' in extras and d != 'up':             # a gold sash shoulder to hip
         pts = {'down': ((10, ty + 1), (9, ty + 2), (8, ty + 3), (7, ty + 4)),
                'left': ((8, ty + 1), (8, ty + 2), (7, ty + 3), (7, ty + 4))}[d]
@@ -958,6 +975,17 @@ def _costume(c, d, step, spec, extras, ty, ly):
         else:
             _pt(c, ((9, ly), (10, ly), (9, ly + 1), (10, ly + 1)), 'A')
             _pt(c, ((11, ly), (11, ly + 1), (9, ly + 2), (10, ly + 2)), 'o')
+    if 'ramrod' in extras:                         # a gunner's rammer held upright beside him (sprite review r3 P3-17)
+        x = {'down': 13, 'up': 2, 'left': 3}[d]
+        for y in range(ty - 4, ly + 5):
+            c.set(x, y, SLOT['H'])
+        for y in (ty - 5, ty - 4):
+            c.set(x, y, SLOT['w'])                    # the sponge head, whitened with powder
+        for y in range(ty - 5, ly + 5):
+            for xx in (x - 1, x + 1):
+                if not c.get(xx, y):
+                    c.set(xx, y, SLOT['o'])
+        c.set(x, ty - 6, SLOT['o']); c.set(x, ly + 5, SLOT['o'])
     if 'lamp' in extras and d != 'up':               # a keeper's hand lamp: brass frame, lit glass
         x = 12 if d == 'down' else 4
         y = ty + 6
