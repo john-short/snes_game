@@ -446,9 +446,77 @@ def hob_features(img, expr=None):
     return img
 
 
+def solenne(p):
+    """Solenne: a scholar in her fifties, an oval face narrowing to a neat chin, a long straight nose, a wry
+    half-smile, silver hair swept up and back into a high bun, gold spectacles, head tipped slightly down."""
+    p.fill([(13.0, 4.6), (18.0, 2.4), (21.6, 4.6), (19.6, 8.6), (14.4, 8.8)], H1, tag='bun')    # bun, high at the back
+    p.fill([(13.8, 4.8), (17.0, 3.2), (17.6, 5.4), (14.6, 6.6)], H2, clip='bun')
+    p.line([(14.6, 8.0), (20.6, 5.0)], H0, 0.6, clip='bun')
+    p.fill([(14.6, 16.6), (17.4, 16.0), (18.0, 23.0), (15.6, 22.6)], S2, tag='ear')
+    p.fill([(15.2, 17.8), (16.8, 17.6), (17.0, 21.4), (15.8, 21.2)], S0, clip='ear')
+    face = [(16.8, 11.6), (23.6, 9.6), (30.4, 10.0), (33.4, 13.0), (34.0, 17.0), (33.4, 21.0), (33.0, 25.0),
+            (31.0, 28.8), (27.8, 31.6), (24.6, 32.2), (21.4, 31.0), (18.6, 28.0), (17.0, 23.0), (16.4, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(18.6, 28.0), (21.4, 31.0), (24.6, 32.2), (27.8, 31.6), (31.0, 28.8), (29.4, 33.6), (23.0, 34.0)],
+           S0, clip='neck')
+    p.fill([(29.8, 13.6), (34.0, 17.0), (33.4, 21.0), (33.0, 25.0), (31.0, 28.8), (27.8, 31.6), (29.4, 26.6),
+            (30.4, 20.0)], S1, clip='face')                                     # far plane
+    p.fill([(19.0, 27.6), (21.8, 30.0), (24.6, 30.8), (28.0, 30.4), (31.0, 28.8), (27.8, 31.6), (24.6, 32.2),
+            (21.4, 31.0)], S1, clip='face')                                     # under the jaw
+    p.fill([(19.0, 11.4), (26.6, 10.4), (27.0, 12.6), (20.0, 13.4)], S3, clip='face')   # forehead
+    p.fill([(18.6, 20.6), (23.0, 20.4), (23.4, 22.4), (19.6, 23.4)], S3, clip='face')   # cheek
+    p.fill([(27.8, 15.0), (29.2, 15.0), (30.8, 23.0), (29.6, 24.4), (28.2, 23.2)], S1, clip='face')  # long nose
+    p.line([(27.6, 15.4), (28.0, 22.4)], S3, 0.6, clip='face')
+    p.fill([(26.6, 24.0), (30.4, 24.0), (30.0, 25.2), (27.0, 25.2)], S1, clip='face')
+    p.line([(26.6, 25.4), (25.0, 28.4)], S1, 0.5, clip='face')                  # a soft age line
+    p.fill([(19.2, 16.0), (25.6, 15.8), (25.4, 19.2), (19.6, 19.0)], S1, clip='face')
+    p.fill([(29.6, 16.0), (32.6, 16.2), (32.4, 18.8), (29.8, 18.8)], S1, clip='face')
+    # silver hair swept up from the temples and nape to the bun, combed lines catching light
+    hair = [(14.4, 12.0), (16.4, 7.6), (21.0, 5.4), (27.0, 5.2), (32.0, 6.8), (34.6, 10.6), (34.4, 14.0),
+            (31.6, 11.4), (26.0, 10.2), (20.6, 11.0), (17.6, 13.6), (17.0, 18.4), (15.2, 19.4), (14.2, 16.0)]
+    p.fill(hair, H1, tag='hair')
+    p.fill([(15.4, 11.0), (17.6, 7.8), (22.0, 6.0), (26.0, 6.0), (21.0, 7.6), (18.0, 10.0), (16.4, 14.0)], H2,
+           clip='hair')
+    p.fill([(31.6, 11.4), (26.0, 10.2), (20.6, 11.0), (17.6, 13.6), (19.0, 10.0), (25.0, 8.6), (32.0, 9.0)],
+           H0, clip='hair')
+    for pts in ([(16.0, 15.0), (18.6, 9.0), (23.0, 6.0)], [(29.0, 9.4), (28.4, 6.8), (25.6, 5.6)]):
+        p.line(pts, H0, 0.5, clip='hair')
+
+
+SOLENNE_EXPR = {     # near eye (20, 17), far eye (29, 17), brows from (19, 14), mouth (23, 27)
+    None: (['_kkkk_', 'kWyDWk', '__mm__'], ['kkk', 'WDk'], ['_aaaa_', 'a_____'], ['aaa'],
+           ['_____s_', '_ssss__', '__hh___']),
+    'happy': (['_kkkk_', 'k____k', '_mmmm_'], ['kkk', 'k_k'], ['_aaaa_', 'a_____'], ['aaa'],
+              ['s_____s', '_sssss_', '_______']),
+    'sad': (['___kk_', '_kkDWk', '__mm__'], ['kkk', 'WDk'], ['____aa', '_aaa__'], ['a__'],
+            ['_______', '__sss__', '_s___s_']),
+    'angry': (['k_____', '_kkkkk', '_WyDk_'], ['kkk', 'Dkk'], ['aa____', '__aaaa'], ['_aa'],
+              ['_______', '_kkkkk_', '_______']),
+    'surprised': (['_kkkk_', 'kWyDWk', 'kWyyWk', '_kkkk_'], ['kkk', 'WDk', 'kkk'], ['_aaaa_', '______'], ['aaa'],
+                  ['__kkk__', '_kDDDk_', '__kkk__']),
+}
+
+
+def solenne_features(img, expr=None):
+    near, far, brow, fbrow, mouth = SOLENNE_EXPR[expr]
+    _clear(img, 19, 14, 7, 2)
+    _clear(img, 23, 27, 7, 3)
+    stamp(img, 20, 17, near)
+    stamp(img, 29, 17, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 15, fbrow)
+    stamp(img, 23, 27, mouth)
+    # gold spectacles: a round near rim, the bridge over the nose, a narrow far rim, the arm to the ear
+    for x, y in ((19, 16), (20, 16), (21, 16), (22, 16), (23, 16), (24, 16), (25, 16), (18, 17), (18, 18),
+                 (26, 17), (26, 18), (19, 19), (20, 19), (24, 19), (25, 19), (27, 17), (28, 16), (29, 16),
+                 (30, 16), (31, 16), (32, 17), (32, 18), (29, 19), (30, 19), (31, 19), (17, 17), (16, 17)):
+        put(img, x, y, '@')
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'corvane', 'hob', 'mira', 'orla', 'pell', 'tamsin'}
+DONE = {'corvane', 'hob', 'mira', 'orla', 'pell', 'solenne', 'tamsin'}
 
 
 def express(key, base, expr):
@@ -457,7 +525,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 def build(key, expr=None):
@@ -470,7 +538,7 @@ def build(key, expr=None):
         C.head = lambda v, p, s: paint(p)
         C.stamp_features = lambda *a, **k: None
         C.backhair = lambda *a, **k: None
-        img, v, p = C.build_face(key, spec, expr)
+        img, v, p = C.build_face(key, dict(spec, spectacles=False), expr)    # painters draw their own
     finally:
         C.head, C.stamp_features, C.backhair = saved
     feats(img, expr)
