@@ -688,9 +688,58 @@ def ilse_features(img, expr=None):
     return img
 
 
+def tidewife(p):
+    """The Tidewife: a young shore priestess, dark warm skin, a soft heart-shaped face, full cheeks, a broad
+    short nose, a calm warm smile, a long teal veil with a gold-edged hem framing the face and falling to the
+    shoulders."""
+    veil = [(7.0, 40.0), (8.0, 18.0), (12.0, 7.0), (19.0, 2.4), (28.0, 2.0), (35.0, 5.4), (39.4, 13.0),
+            (41.0, 28.0), (40.0, 40.0), (33.0, 38.0), (15.0, 38.0)]
+    p.fill(veil, H1, tag='veil')
+    p.fill([(8.0, 18.0), (12.0, 7.0), (19.0, 2.4), (23.0, 2.4), (16.0, 6.6), (12.6, 15.0), (11.0, 28.0),
+            (10.6, 40.0), (7.0, 40.0)], H2, clip='veil')
+    p.fill([(35.0, 5.4), (39.4, 13.0), (41.0, 28.0), (40.0, 40.0), (37.0, 40.0), (37.0, 24.0), (36.0, 12.0)],
+           H0, clip='veil')
+    p.fill([(16.0, 9.4), (24.0, 7.0), (32.0, 8.0), (35.4, 13.0), (36.0, 24.0), (34.4, 33.0), (16.0, 34.0),
+            (14.6, 22.0)], DEEP, clip='veil')                                    # the veil's shadowed inside
+    p.line([(16.4, 9.6), (24.0, 7.4), (32.0, 8.4), (35.0, 12.6)], ACC, 0.7, clip='veil')   # gold hem at the brow
+    face = [(17.6, 12.0), (24.0, 10.0), (30.4, 10.6), (33.4, 14.0), (34.0, 18.4), (33.4, 23.0), (32.0, 27.0),
+            (29.4, 30.6), (25.6, 32.6), (21.8, 31.0), (19.0, 27.6), (17.6, 22.6), (17.0, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(19.0, 27.6), (21.8, 31.0), (25.6, 32.6), (29.4, 30.6), (28.4, 34.0), (22.6, 34.4)], S0, clip='neck')
+    p.fill([(30.0, 13.6), (33.4, 14.0), (34.0, 18.4), (33.4, 23.0), (32.0, 27.0), (29.4, 30.6), (30.0, 25.0),
+            (30.6, 19.0)], S1, clip='face')
+    p.fill([(20.2, 29.6), (22.4, 31.0), (25.6, 31.8), (29.0, 30.4), (29.4, 30.6), (25.6, 32.6), (21.8, 31.0)],
+           S1, clip='face')
+    p.fill([(19.0, 12.4), (26.6, 11.0), (27.0, 13.0), (20.0, 14.0)], S3, clip='face')
+    p.fill([(18.2, 20.4), (23.0, 20.0), (23.6, 22.6), (20.4, 24.4), (18.6, 23.6)], S3, clip='face')   # full cheek
+    p.fill([(19.0, 15.6), (25.4, 15.4), (25.2, 18.6), (19.4, 18.6)], S1, clip='face')
+    p.fill([(29.0, 15.6), (32.4, 15.8), (32.2, 18.4), (29.2, 18.4)], S1, clip='face')
+    p.fill([(26.6, 16.0), (28.4, 16.0), (29.8, 21.6), (30.0, 23.6), (26.0, 23.8), (26.4, 21.4)], S2, clip='face')
+    p.fill([(28.4, 16.0), (29.2, 16.4), (30.6, 22.0), (30.4, 23.8), (28.8, 23.8)], S1, clip='face')
+    p.fill([(25.8, 23.4), (30.4, 23.4), (29.8, 24.8), (26.4, 24.8)], S1, clip='face')
+    p.fill([(26.4, 20.6), (28.0, 20.4), (28.0, 21.8), (26.4, 21.8)], S3, clip='face')
+
+
+TIDEWIFE_EXPR = {    # near eye (19, 16), far eye (29, 16), brows row 14, mouth (22, 27)
+    None: (['_kkkkk', 'kWDDWk', '_mmmm_'], ['kkkk', 'WDDk', '_mm_'], ['_DDDD_'], ['DDD'],
+           ['k______k', '_kkkkkk_', '________']),
+}
+
+
+def tidewife_features(img, expr=None):
+    near, far, brow, fbrow, mouth = TIDEWIFE_EXPR[expr]
+    _clear(img, 22, 27, 8, 3)
+    stamp(img, 19, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 22, 27, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'corvane', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin'}
+DONE = {'corvane', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'tidewife'}
 
 
 def express(key, base, expr):
@@ -699,7 +748,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 def build(key, expr=None):
