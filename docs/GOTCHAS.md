@@ -753,3 +753,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   (DimApply trashed low RAM).
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
+
+- **A dialogue face flashed for one frame after its box closed.** FaceOff restored OBJ palette 3 and the box
+  tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
+  it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.
+  Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.
