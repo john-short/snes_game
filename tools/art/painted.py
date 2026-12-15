@@ -495,3 +495,11 @@ GROW = {   # bosses that read small for their fight (Ch8 art r6: the Regulator, 
 }
 for _k, _v in GROW.items():
     PAINTED[_k] = grown(PAINTED[_k], _v)
+
+# Human and humanoid bosses sway above the hips instead of breathing (sprite review r4 P1-4: they held one pose):
+# art -> the pivot line as a fraction of the picture height from its top. bt_motion mode 3 also leans them back
+# in an attack's wind-up and forward in the lunge. enemy_gfx writes it into the pendulum bytes (pivot, $80 | k).
+SWAY = {
+    'admiral_boss:navy': 0.55, 'soldier_boss:gold': 0.55, 'captain:orme': 0.55, 'captain:marine': 0.55,
+    'robed:ambry': 0.55, 'robed:proctor': 0.55, 'soldier:red': 0.55, 'golem_boss:ice': 0.5,
+}

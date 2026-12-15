@@ -91,6 +91,11 @@ def convert(art):
     if art in painted_ch8.PENDULUM:               # a swinging part (bt_motion): pivot line in the tile grid
         pv, k = painted_ch8.PENDULUM[art]
         pend = (pv - oy, k)
+    elif art in painted.SWAY:                     # a sway above the hips (bt_motion mode 3): pivot, $80 | k
+        frac = painted.SWAY[art]
+        pv = int(round(h * frac))
+        k = max(2, min(12, round(3 * 512 / (8 * pv))))   # the head leans ~3 px at the top of the beat
+        pend = (pv, 0x80 | k)
     opaque = [(x, y) for y in range(h) for x in range(w) if grid[y][x]]   # datac.layout keeps these off the party
     return dict(tiles=b''.join(tiles), map=entries, w=w // 8, h=h // 8,
                 pal=gfx.palette_bytes(pal), ntiles=len(tiles), pend=pend, opaque=opaque)
