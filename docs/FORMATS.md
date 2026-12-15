@@ -42,7 +42,7 @@ The generator named in each heading is the source of truth: change it and the 65
 - `stage SUB args`: opcode `stage` + sub-op byte + byte arguments (src/field/stage.asm `StageOps`):
   0 party member slot x y dir (x 255 = the player's cell, x 253 = the first free cell around her; slot 0 = the
   member's cast slot if still up, else the first idle slot among 1-9, else the highest idle slot; dir 4 = face the player), 1 emote actor kind frames, 2 pose actor kind (255 none),
-  3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed
+  3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed (speed 240-243: a still beam pointing east, south, west, north)
   (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
   8 tint 0/1/2, 9 boxtop 0 auto / 1 top / 2 bottom (`text_mode`), 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
   hwfx.asm: 13 glow x y r kind (x, y map px / 4; kind 0 off, 1 warm, 2 cold, 3 die), 14 swell row amp (row map px / 4;

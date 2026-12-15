@@ -188,7 +188,12 @@ def classify(e, moist, basin, tide):
     (lx, ly), (lrx, lry) = LAVA_ZONE
     lava = (((XX - lx) / lrx) ** 2 + ((YY - ly) / lry) ** 2 < 1) & (moist > 0.38)
     cls[lava] = LAVA
-    cls[YY < RIME_EDGE + 40 * (moist - 0.5)] = ICE
+    # the ice edge: ragged at two scales, with floes broken off south of it (ch5-6 field art r1: the
+    # shelf was a ruler-straight edge)
+    rag = 40 * (moist - 0.5) + 22 * (fbm(50, 3, 24) - 0.5) + 8 * (fbm(51, 2, 64) - 0.5)
+    cls[YY < RIME_EDGE + rag] = ICE
+    floe = (YY >= RIME_EDGE + rag) & (YY < RIME_EDGE + rag + 26) & (fbm(52, 3, 40) > 0.63)
+    cls[floe] = ICE
     cls[(e < thr + 0.025) & (e >= thr)] = WET
     cls[e < thr] = WATER
     cls[e < 0.04] = DEEP
@@ -313,7 +318,16 @@ def paint_px(e, moist, cls, rim):
     lvl[(cls == SAND) & ripple] += 0.7
     lvl[(cls == MUD) & speck] -= 0.8
     lvl[(cls == LANE) & speck] += 1.0
-    lvl[(cls == ICE) & ripple] -= 0.6
+    # the ice in three values: a mid field, snow drifts a step up, pressure ridges (a lit crest with
+    # a blue shadow under it) and the cracks below
+    ice = cls == ICE
+    lvl[ice] = 1.7 + 0.7 * mott[ice]
+    lvl[ice & (fbm(53, 2, 20) > 0.6)] += 0.9
+    rid = np.abs(fbm(54, 3, 12) - 0.5) < 0.018
+    lvl[ice & rid] = 3.4
+    rsh = np.roll(rid, 1, axis=0) & ~rid
+    lvl[ice & rsh] = 0.2
+    lvl[ice & ripple & ~rid] -= 0.5
     q = np.clip(np.floor(lvl + bay - 0.5 + 0.5), 0, 3).astype(int)
     out = np.zeros((N, N, 3), np.uint8)
     for k, ramp in RAMPS.items():
@@ -484,8 +498,18 @@ def _base_char(k, tone, var):
     for y in range(8):
         for x in range(8):
             l = lv + (1 if (x + y * 3 + var * 5) % 16 == 0 else 0)
-            if k in (SAND, ICE) and (y * 2 + x // 4 + var) % 8 == 0:
+            if k == SAND and (y * 2 + x // 4 + var) % 8 == 0:
                 l += 1                                          # ripples, 1:2
+            if k == ICE:                                        # ch5-6 field art r1: three values on the ice
+                if var == 1:                                    # a pressure ridge: lit crest, blue shadow under
+                    d = (y - (x // 2) - 2) % 8
+                    l = 3 if d == 0 else 0 if d == 1 else l
+                elif var == 2:                                  # a crack, zig-zag, in the shadow tone
+                    l = 0 if x == (3 + (y // 2) % 2 * 2 - (y % 2)) % 8 else l
+                elif var == 3 and (x - 4) ** 2 + (y - 4) ** 2 * 2 < 10:
+                    l += 1                                      # a wind-packed drift
+                elif (y * 2 + x // 4) % 8 == 0:
+                    l += 1
             if k in (MUD, WET) and (x * 5 + y * 3 + var * 7) % 13 == 0:
                 l -= 1                                          # pits and specks
             if k == LANE and (x * 7 + y * 5 + var) % 9 == 0:
@@ -563,6 +587,7 @@ def kit_cells(e, cls, rim):
     shade = np.zeros((N, N), np.float32)
     shade[1:-1, 1:-1] = (e[:-2, :-2] - e[2:, 2:]) * 22
     sc = shade.reshape(C, 8, C, 8).mean(axis=(1, 3))
+    ice_n = fbm(55, 3, 16).reshape(C, 8, C, 8).mean(axis=(1, 3))
     keys = []
     for cy in range(C):
         for cx in range(C):
@@ -573,6 +598,9 @@ def kit_cells(e, cls, rim):
                 k = u[0]
                 t = sc[cy, cx]
                 tone = 0 if t < -0.5 else 2 if t > 0.5 else 1
+                if k == ICE:                             # the ice's own values: drift fields and blue hollows
+                    n = ice_n[cy, cx]
+                    tone = 2 if n > 0.55 else 1
                 keys.append(('b', k, tone, h % 4))
             else:
                 a, b = u[0], u[-1]                       # lowest and highest; middles go to the nearer
