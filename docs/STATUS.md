@@ -649,6 +649,8 @@ What changed and why: docs/ECONOMY.md.
   pillow and kit bag; Rime's `rimeflags` are big rectangular flags (32 px period, rime joints, frost cracks), not
   Voronoi cobble; the Drowned Stair's landings and the Rime keeper's study (rime_2) are squared rooms (gate_lo
   1013 -> 707 tiles); sluice chains end in ring-bolts; the quarterdeck wheel is darker; the cracked pane is teal.
+- Mire sunken boards (art r4, Dec 15): the drowned runs are dark planks a shade of deep water with a few edge
+  glints, not dithered glint dots (under the fog they read as square dither patches, a render bug).
 - Art r4 P2 (Dec 15, milestones/ch7-towers-art-r4/): Gale barracks and lamp room on planks, the wind hall on worn
   flags (the floors were the walls' brick); the camp's hearth ring is bigger, the kit bags are knapsacks, a tarp and
   wet-rock scree patches break up the throat floor; the hold's wall is the hull's own oak strakes and frames
