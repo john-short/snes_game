@@ -6,6 +6,17 @@ SRAM_BASE = $700000
 SAVE_LEN = save_end - save_start
 SAVE_HDR = 8
 .assert SAVE_LEN + SAVE_HDR <= $800, "save file too large"
+; File meta (outside the checksummed data, so older saves still load): written
+; on every save, read only by the file screen. +0 "LV", +2 format version,
+; +3 chapter (1-8), +4 SAVE_STAMP (tools/scriptc.py: flag numbers and map ids
+; of the build that saved), +6 the location name (zero-terminated, at most
+; FS_NAME_MAX bytes). A file without it (saved before meta existed) shows
+; "Older save" and the map name of this build for its map id, if in range.
+FS_META = $7C0
+FS_META_VER = 1
+FS_NAME_MAX = 31
+.assert SAVE_LEN + SAVE_HDR <= FS_META, "save data runs into the file meta"
+.assert FS_META + 6 + FS_NAME_MAX + 1 <= $800, "file meta past the slot"
 
 ; ptr1 = SRAM address of file A (0-2)
 MnSlotPtr:
@@ -244,6 +255,7 @@ MnFileScreen:
 +
  lda m_slot
  jsr MnWriteSlot
+ jsr MnWriteMeta
  lda #SFX_SAVE
  jsr MnSfx
  jsr MnDrawFileLine
@@ -433,12 +445,22 @@ MnDrawFileLine:
  MATTR PAL_WHITE
  rts
 +
+ jsr MnMetaChapter
+ bcc +
+ MATTR PAL_GREY
+ LPTR MStrOlderSave, ptr0
+ jsl PrintStr
+ MATTR PAL_WHITE
+ bra ++
++
+ pha
  LPTR MStrChapter, ptr0
  jsl PrintStr
- jsr MnSlotChapter
+ pla
  clc
  adc #'0'
  jsl PrintChar
+++
  ; play time, right of the line
  ldy #play_frames - save_start
  jsr MnSlotWord
@@ -497,6 +519,135 @@ MnSlotChapter:
  adc #8                  ; 8 - index (1 when none is set)
  rts
 
+; After MnWriteSlot (file m_slot): its meta (FS_META).
+MnWriteMeta:
+ .ai16
+ jsr MnSlotChapter       ; from the flags just written, numbered by this build
+ sta t5
+ lda map_id
+ jsr MnMapNamePtr
+ lda m_slot
+ jsr MnSlotPtr
+ lda ptr1
+ clc
+ adc #FS_META
+ sta ptr1
+ ldy #0
+ lda #$564C              ; "LV"
+ sta [ptr1],y
+ ldy #2
+ lda t5
+ xba
+ ora #FS_META_VER        ; version byte, then the chapter
+ sta [ptr1],y
+ ldy #4
+ lda #SAVE_STAMP
+ sta [ptr1],y
+ ; the location name, at +6
+ lda ptr1
+ clc
+ adc #6
+ sta ptr1
+ ldy #0
+ A8
+-
+ lda [ptr0],y
+ sta [ptr1],y
+ beq +
+ iny
+ cpy #FS_NAME_MAX
+ bcc -
+ lda #0
+ sta [ptr1],y
++
+ A16
+ rts
+
+; ptr1 = meta of file m_slot; carry clear when it has the "LV" mark and a
+; version this build reads.
+MnMetaPtr:
+ .ai16
+ lda m_slot
+ jsr MnSlotPtr
+ lda ptr1
+ clc
+ adc #FS_META
+ sta ptr1
+ ldy #0
+ lda [ptr1],y
+ cmp #$564C
+ bne @no
+ ldy #2
+ lda [ptr1],y
+ and #$00FF
+ beq @no
+ cmp #FS_META_VER + 1
+ bcs @no
+ clc
+ rts
+@no:
+ sec
+ rts
+
+; A = chapter of file m_slot from its meta (carry clear), carry set when unknown.
+MnMetaChapter:
+ .ai16
+ jsr MnMetaPtr
+ bcs @no
+ ldy #2
+ lda [ptr1],y
+ xba
+ and #$00FF
+ beq @no
+ cmp #9
+ bcs @no
+ clc
+ rts
+@no:
+ sec
+ rts
+
+; Carry set when file m_slot was saved by another build (stamp differs) or has no meta.
+MnMetaStamp:
+ .ai16
+ jsr MnMetaPtr
+ bcs @old
+ ldy #4
+ lda [ptr1],y
+ cmp #SAVE_STAMP
+ bne @old
+ clc
+ rts
+@old:
+ sec
+ rts
+
+; ptr0 = location name of file m_slot: the saved one; for a file without meta
+; this build's name for its map id (when in range). Carry set: none.
+MnMetaName:
+ .ai16
+ jsr MnMetaPtr
+ bcs @map
+ lda ptr1
+ clc
+ adc #6
+ sta ptr0
+ lda ptr1+2
+ sta ptr0+2
+ clc
+ rts
+@map:
+ ldy #save_map - save_start
+ jsr MnSlotWord
+ cmp #MAP_COUNT
+ bcs @none
+ jsr MnMapNamePtr
+ clc
+ rts
+@none:
+ sec
+ rts
+
 FsChapFlags:
  .dw F_C8_ARRIVED, F_CH6_END, F_CH5_END, F_CH4_END, F_CH3_END, F_COURT_SEEN, F_FLATS_SEEN
 FsChapFlagsEnd:
@@ -519,8 +670,26 @@ MnDrawDetail:
  MATTR PAL_WHITE
  rts
 +
- ; chapter title (gold)
- jsr MnSlotChapter
+ ; chapter title (gold); grey "Older build" when the file's numbers
+ ; (flags, map ids) may not match this build, or the file has no meta
+ jsr MnMetaStamp
+ bcc +
+ MATTR PAL_GREY
+ lda #FS_DROW + 2
+ sta t1
+ lda #23
+ sta t0
+ jsr MnMetaChapter
+ bcc ++
+ lda #2                  ; no chapter to show: the note takes its place
+ sta t0
+++
+ LPTR MStrOlderBuild, ptr0
+ jsl PrintStr
+ MATTR PAL_WHITE
++
+ jsr MnMetaChapter
+ bcs @nochap
  dec a
  asl a
  tax
@@ -535,6 +704,7 @@ MnDrawDetail:
  sta t1
  jsl PrintStr
  MATTR PAL_WHITE
+@nochap:
  ; the party: face, name, level
  stz m_tmp+4             ; member index
 @pt:
@@ -618,14 +788,14 @@ MnDrawDetail:
  MPRINT MStrTime, 2, FS_DROW + 15
  MPRINT MStrGold, 17, FS_DROW + 15
  MATTR PAL_WHITE
- ldy #save_map - save_start
- jsr MnSlotWord
- jsr MnMapNamePtr
+ jsr MnMetaName          ; ptr0 = the saved location name (or this build's, or none)
+ bcs +
  lda #9
  sta t0
  lda #FS_DROW + 13
  sta t1
  jsl PrintStr
++
  ; time and gold
  ldy #play_frames - save_start
  jsr MnSlotWord
@@ -996,6 +1166,8 @@ MStrFile: .db "File ", 0
 MStrEmpty: .db "- Empty -", 0
 MStrNoJourney: .db "No journey saved here.", 0
 MStrChapter: .db "Chapter ", 0
+MStrOlderSave: .db "Older save", 0
+MStrOlderBuild: .db "Older build", 0
 MStrCh1: .db "Brindle Isle", 0
 MStrCh2: .db "The Dry Flats", 0
 MStrCh3: .db "The Sunken Abbey", 0

@@ -78,7 +78,10 @@ from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `
 `python3 tools/art/repaint.py KEY /tmp/rp`, hand-finish the `.txt`, paste it into `hand_faces.MAPS`, and add KEY to
 `repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
 ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow, rhee, ilse, tidewife, hannah, brannock, fenwick (each won its A/B, medians 6-7 vs 4-5).
-`repaint.OVERRIDES` drops CAST extras a repaint replaces (Hannah's shawl). A painter
+`repaint.OVERRIDES` drops CAST extras a repaint replaces (Hannah's shawl).
+Also done: teo, wren, ama, vash, wick. Painted but not shipped (lost or tied their A/B, old face kept): ambry,
+durrow, tobiah, orme; their painters stay in `PAINTERS` for another pass. `Scaled(p, k)` enlarges a head about
+(25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
 skin under it. Even so, a `k` line with a lit lip row under it reads open: closed mouths are one line, no lip light. A repaint merges only if it beats the old face on a 3-reader
