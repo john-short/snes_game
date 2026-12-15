@@ -39,6 +39,7 @@ FieldSetupPPU:
 FieldEnterMap:
  php
  AI16
+ jsl ClockTickOff        ; art r12: no tick wave into the load (it lifted forced blank: garbled tiles)
  stz world_on            ; any field map: not on the world map (also after Try Again or a load)
  jsl StageReset          ; no beam, bubble, pan or tint carries over (stage.asm)
  pha
@@ -54,6 +55,7 @@ FieldEnterMap:
  jsl WaitFrame
  lda #$80
  sta INIDISP
+ stz HDMAEN              ; art r12: no HDMA during the load (a channel writing INIDISP would lift forced blank)
  lda #$10
  sta hdmaen_shadow       ; window gradient on
  A16

@@ -543,15 +543,19 @@ FxTear:
  bne @l
  plx
  phx
- ; a fine mosaic grain after the tear has opened (BG1 BG2), white creeps in over the last 10 frames
+ ; a fine mosaic grain after the tear has opened (BG1 BG2), white creeps in over the last 10 frames. Capped at
+ ; 4 px blocks (size 3): 16 px blocks over the white read as garbage tiles (cutscene review r7, Rime top)
  txa
  sec
- sbc #12                  ; a fine grain only (size 0-4 from frame 12): 16 px blocks
- bpl +                    ; read as a crude pixelate (Hoarfrost entry, staging r6)
+ sbc #12                  ; a fine grain only (size 0-3 from frame 12)
+ bpl +
  lda #0
 +
  lsr a
- lsr a
+ cmp #4
+ bcc +
+ lda #3
++
  asl a
  asl a
  asl a

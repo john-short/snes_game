@@ -41,12 +41,12 @@ script r6_isle_talk
   setflag R6_TALKED
   # they catch her up from behind and spread out beside her, a tile between each
   party osk 0 here up
-  party pell 0 here up
-  party tamsin 0 here up
-  move player up2
   move osk left3 face_up
+  party pell 0 here up
   move pell right2 face_up
-  move tamsin left down face_up
+  party tamsin 0 here up
+  move tamsin down left face_up
+  move player up2
   emote osk dots 40
   text "Osk[sad]: ...This was hers."
   text "Mira[sad]: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."

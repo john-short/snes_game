@@ -286,7 +286,10 @@ script a6_safe
   spawn 14 child 15 12 up
   spawn 15 tidewife 19 12 up
   music abbey
+  boxtop off                # the chancel and its people are up top: the box at the bottom, over the water (review r7)
   fadein
+  text "The chancel."
+  close
   move 14 up5 face_down
   move 11 up4 face_down
   move 13 up3 face_down
@@ -299,7 +302,7 @@ script a6_safe
   pose 12 sit
   pose 13 sit
   pose 15 sit
-  text "The chancel. The Tidewives come up the steps behind Mira in ones and twos, wet to the knee, carrying children and pots and a goat, and sit down on the cold stone where the altar was."
+  text "The Tidewives come up the steps behind Mira in ones and twos, wet to the knee, carrying children and pots and a goat, and sit down on the cold stone where the altar was."
   text "Below them the water comes up the nave, pew by pew, and stops two steps short of the top, as if somebody had told it where to."
   text "Nobody says anything for a while. Somewhere in the dark the old bells hum, very faintly, the way a glass sings when you run a wet finger round it."
   text "Sister Wren: Everyone. Everyone's here. Mother, everyone's here."
@@ -318,11 +321,14 @@ script a6_safe
   emote player dots 40
   text "Mira[sad]: ...Wren. What sleeps in the Sump?"
   text "Sister Wren: Come to the Mire, and I'll show you. I'll go ahead with the boats. I'm not letting her do this alone. And I'm not letting her be right."
+  party osk 0 19 12 up
+  move osk up2 face_left
   text "Osk[surprised]: The Gristle. Listen."
   text "From the west door, a long hollow knock, wood on stone. Then another. The Gristle has come off the slope on the new water and is bumping against the abbey steps, afloat, just, like a sledge in a puddle."
   text "Osk[sad]: She floats. Barely. She'll never sail on it. Not without help."
   text "Sister Wren: Our reed boats float on a hand's depth. When you come to the Mire... ask me about that."
   clrflag IA_LEAD
+  uncast
   follow
   fadeout
   text "Night falls on the Lantern Sea with water in it again, for the first time since the night the sea went. In the Sump the new tide lies flat and black, and out in the middle of it, very small, a reed lamp moves away towards the Mire."

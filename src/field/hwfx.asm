@@ -21,7 +21,7 @@
 ;                       ch6 colours them green with violet hems. The map flag
 ;                       'aurora' (1024) turns it on with the map.
 ;  17 memory ON         the flashback filter: the scene blurs into small mosaic
-;                       blocks (up to 6 px), turns sepia (stage tint 1) and
+;                       blocks (up to 4 px), turns sepia (stage tint 1) and
 ;                       comes back into focus; 0 the reverse. ~0.5 s.
 ;  18 chart CMD         the Codex's sea chart (Mode 7, hwchart.asm).
 ;
@@ -120,7 +120,7 @@ StAurora:
  rts
 
 ; The flashback filter: mosaic up, the tint changes, mosaic down.
-MEM_MOS = 6              ; one past the largest mosaic size used (size 5 = 6 px blocks)
+MEM_MOS = 4              ; one past the largest mosaic size used (size 3 = 4 px blocks; r7: 6 px still read as garbage)
 StMemory:
  .ai16
  jsl ScrFetchL
@@ -141,7 +141,7 @@ StMemory:
  stz mosaic_shadow
  A16
  rts
-@ramp:                   ; mosaic 1..5 (st_t1 = 1) or 5..0 (st_t1 = -1), three frames a step. Capped at 6 px
+@ramp:                   ; mosaic 1..3 (st_t1 = 1) or 3..0 (st_t1 = -1), three frames a step. Capped at 4 px
                          ; blocks: 16 px blocks read as garbage tiles (cutscene review r6)
  lda st_t1
  bmi +

@@ -303,12 +303,12 @@ script l6_top
   # Mira (on the trigger, 9 or 10,25) steps up; the others come off the stair behind her and fan out across the
   # room, a tile between each: Osk 3 left, Pell 3 right, Tamsin a step right of the stair head
   party osk 9 here up
+  move 9 left3 up face_up
   party pell 10 here up
+  move 10 right3 up face_up
   party tamsin 11 here up
-  move player up2
-  move 9 up left3 face_up
-  move 10 up right3 face_up
   move 11 right face_up
+  move player up2
   text "The lantern room. The great lens stands in its brass cage at the top of the dome, cold. And the cables are here: dozens of them, coming up through the floor and into the cage, into the lens itself."
   text "In the empty socket where the shard should sit, a second lens is turning. Smaller. Faceted like a fly's eye. Every face of it holds a little piece of light, and keeps it."
   text "Pell: That's the Engine's master lens. The Prime Lens. It read the Lantern's light the way the Engine read the books. Shelved it."
@@ -322,9 +322,11 @@ script l6_top
   setflag PRIME_LENS_BEATEN
   music sorrow
   text "The Prime Lens cracks across every face at once. All the light it was keeping comes out of it in one breath, and for a moment the lantern room is brighter than noon."
+  boxtop off                # the lens and the shard are the subject (review r7)
   text "When their eyes clear, the cables are hanging slack, and in the bottom of the cage, in a brass case with an Admiralty seal, lies a shard of pale glass."
   give veil_shard
   text "Mira takes the Veil Shard."
+  boxtop auto
   call l6_relight
 done:
   end
@@ -339,10 +341,12 @@ script l6_relight
   face player up
   move player up3
   move 10 up2 face_left
+  boxtop off
   text "Mira sets the shard in the lens, and holds out her lantern to Pell."
   emote 10 question 40
   text "Pell[surprised]: Me?"
   text "Mira[happy]: It's a scholars' light. Hob said the tower knows the hand. Put yours on mine."
+  boxtop auto
   sfx puzzle
   close
   wait 20

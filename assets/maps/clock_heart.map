@@ -16,8 +16,10 @@
 # reach: open 13 17
 # reach: open 14 16
 # reach: open 14 17
+# reach: open 15 13
 # reach: open 15 14
 # reach: open 15 15
+# reach: open 15 16
 # reach: open 15 17
 # reach: open 16 12
 # reach: open 16 13
@@ -110,430 +112,434 @@ legend:
   k clock_heart_turned_13_17
   l clock_heart_turned_14_16
   m clock_heart_turned_14_17
-  n clock_heart_turned_15_17
-  o clock_heart_turned_16_12
-  p clock_heart_turned_16_13
-  q clock_heart_turned_16_14
-  r clock_heart_turned_16_15
-  s clock_heart_turned_16_16
-  t clock_heart_turned_16_17
-  u void
-  v clock_heart_12_7
-  w clock_heart_13_7
-  x clock_heart_14_7
-  y clock_heart_15_7
-  z clock_heart_16_7
-  A clock_heart_17_7
-  B clock_heart_18_7
-  C clock_heart_19_7
-  D clock_heart_20_7
-  E clock_heart_10_8
-  F clock_heart_11_8
-  G clock_heart_12_8
-  H clock_heart_13_8
-  I clock_heart_14_8
-  J clock_heart_15_8
-  K clock_heart_16_8
-  L clock_heart_17_8
-  M clock_heart_18_8
-  N clock_heart_19_8
-  O clock_heart_20_8
-  P clock_heart_21_8
-  Q clock_heart_22_8
-  R clock_heart_9_9
-  S clock_heart_10_9
-  T clock_heart_11_9
-  U clock_heart_12_9
-  V clock_heart_13_9
-  W clock_heart_14_9
-  X clock_heart_15_9
-  Y clock_heart_16_9
-  Z clock_heart_17_9
-  ¡ clock_heart_18_9
-  ¢ clock_heart_19_9
-  £ clock_heart_20_9
-  ¤ clock_heart_21_9
-  ¥ clock_heart_22_9
-  ¦ clock_heart_23_9
-  § clock_heart_8_10
-  ¨ clock_heart_9_10
-  © clock_heart_10_10
-  ª clock_heart_11_10
-  « clock_heart_12_10
-  ¬ clock_heart_13_10
-  ® clock_heart_14_10
-  ¯ clock_heart_15_10
-  ° clock_heart_16_10
-  ± clock_heart_17_10
-  ² clock_heart_18_10
-  ³ clock_heart_19_10
-  ´ clock_heart_20_10
-  µ clock_heart_21_10
-  ¶ clock_heart_22_10
-  · clock_heart_23_10
-  ¸ clock_heart_24_10
-  ¹ clock_heart_8_11
-  º clock_heart_9_11
-  » clock_heart_10_11
-  ¼ clock_heart_11_11
-  ½ clock_heart_12_11
-  ¾ clock_heart_13_11
-  ¿ clock_heart_14_11
-  À clock_heart_15_11
-  Á clock_heart_16_11
-  Â clock_heart_17_11
-  Ã clock_heart_18_11
-  Ä clock_heart_19_11
-  Å clock_heart_20_11
-  Æ clock_heart_21_11
-  Ç clock_heart_22_11
-  È clock_heart_23_11
-  É clock_heart_24_11
-  Ê clock_heart_7_12
-  Ë clock_heart_8_12
-  Ì clock_heart_9_12
-  Í clock_heart_10_12
-  Î clock_heart_11_12
-  Ï clock_heart_12_12
-  Ð clock_heart_13_12
-  Ñ clock_heart_14_12
-  Ò clock_heart_15_12
-  Ó clock_heart_16_12
-  Ô clock_heart_17_12
-  Õ clock_heart_18_12
-  Ö clock_heart_19_12
-  × clock_heart_20_12
-  Ø clock_heart_21_12
-  Ù clock_heart_22_12
-  Ú clock_heart_23_12
-  Û clock_heart_24_12
-  Ü clock_heart_25_12
-  Ý clock_heart_7_13
-  Α clock_heart_8_13
-  Β clock_heart_9_13
-  Γ clock_heart_10_13
-  Δ clock_heart_11_13
-  Ε clock_heart_12_13
-  Ζ clock_heart_13_13
-  Η clock_heart_14_13
-  Θ clock_heart_15_13
-  Ι clock_heart_16_13
-  Κ clock_heart_17_13
-  Λ clock_heart_18_13
-  Μ clock_heart_19_13
-  Ν clock_heart_20_13
-  Ξ clock_heart_21_13
-  Ο clock_heart_22_13
-  Π clock_heart_23_13
-  Ρ clock_heart_24_13
-  Σ clock_heart_25_13
-  Τ clock_heart_7_14
-  Υ clock_heart_8_14
-  Φ clock_heart_9_14
-  Χ clock_heart_10_14
-  Ψ clock_heart_11_14
-  Ω clock_heart_12_14
-  α clock_heart_13_14
-  β clock_heart_14_14
-  γ clock_heart_15_14
-  δ clock_heart_16_14
-  ε clock_heart_17_14
-  ζ clock_heart_18_14
-  η clock_heart_19_14
-  θ clock_heart_20_14
-  ι clock_heart_21_14
-  κ clock_heart_22_14
-  λ clock_heart_23_14
-  μ clock_heart_24_14
-  ν clock_heart_25_14
-  ξ clock_heart_7_15
-  ο clock_heart_8_15
-  π clock_heart_9_15
-  ρ clock_heart_10_15
-  ς clock_heart_11_15
-  σ clock_heart_12_15
-  τ clock_heart_13_15
-  υ clock_heart_14_15
-  φ clock_heart_15_15
-  χ clock_heart_16_15
-  ψ clock_heart_17_15
-  ω clock_heart_18_15
-  一 clock_heart_19_15
-  丁 clock_heart_20_15
-  丂 clock_heart_21_15
-  七 clock_heart_22_15
-  丄 clock_heart_23_15
-  丅 clock_heart_24_15
-  丆 clock_heart_25_15
-  万 clock_heart_7_16
-  丈 clock_heart_8_16
-  三 clock_heart_9_16
-  上 clock_heart_10_16
-  下 clock_heart_11_16
-  丌 clock_heart_12_16
-  不 clock_heart_13_16
-  与 clock_heart_14_16
-  丏 clock_heart_15_16
-  丐 clock_heart_16_16
-  丑 clock_heart_17_16
-  丒 clock_heart_18_16
-  专 clock_heart_19_16
-  且 clock_heart_20_16
-  丕 clock_heart_21_16
-  世 clock_heart_22_16
-  丗 clock_heart_23_16
-  丘 clock_heart_24_16
-  丙 clock_heart_25_16
-  业 clock_heart_7_17
-  丛 clock_heart_8_17
-  东 clock_heart_9_17
-  丝 clock_heart_10_17
-  丞 clock_heart_11_17
-  丟 clock_heart_12_17
-  丠 clock_heart_13_17
-  両 clock_heart_14_17
-  丢 clock_heart_15_17
-  丣 clock_heart_16_17
-  两 clock_heart_17_17
-  严 clock_heart_18_17
-  並 clock_heart_19_17
-  丧 clock_heart_20_17
-  丨 clock_heart_21_17
-  丩 clock_heart_22_17
-  个 clock_heart_23_17
-  丫 clock_heart_24_17
-  丬 clock_heart_25_17
-  中 clock_heart_7_18
-  丮 clock_heart_8_18
-  丯 clock_heart_9_18
-  丰 clock_heart_10_18
-  丱 clock_heart_11_18
-  串 clock_heart_12_18
-  丳 clock_heart_13_18
-  临 clock_heart_14_18
-  丵 clock_heart_15_18
-  丶 clock_heart_16_18
-  丷 clock_heart_17_18
-  丸 clock_heart_18_18
-  丹 clock_heart_19_18
-  为 clock_heart_20_18
-  主 clock_heart_21_18
-  丼 clock_heart_22_18
-  丽 clock_heart_23_18
-  举 clock_heart_24_18
-  丿 clock_heart_25_18
-  乀 clock_heart_7_19
-  乁 clock_heart_8_19
-  乂 clock_heart_9_19
-  乃 clock_heart_10_19
-  乄 clock_heart_11_19
-  久 clock_heart_12_19
-  乆 clock_heart_13_19
-  乇 clock_heart_14_19
-  么 clock_heart_15_19
-  义 clock_heart_16_19
-  乊 clock_heart_17_19
-  之 clock_heart_18_19
-  乌 clock_heart_19_19
-  乍 clock_heart_20_19
-  乎 clock_heart_21_19
-  乏 clock_heart_22_19
-  乐 clock_heart_23_19
-  乑 clock_heart_24_19
-  乒 clock_heart_25_19
-  乓 clock_heart_7_20
-  乔 clock_heart_8_20
-  乕 clock_heart_9_20
-  乖 clock_heart_10_20
-  乗 clock_heart_11_20
-  乘 clock_heart_12_20
-  乙 clock_heart_13_20
-  乚 clock_heart_14_20
-  乛 clock_heart_15_20
-  乜 clock_heart_16_20
-  九 clock_heart_17_20
-  乞 clock_heart_18_20
-  也 clock_heart_19_20
-  习 clock_heart_20_20
-  乡 clock_heart_21_20
-  乢 clock_heart_22_20
-  乣 clock_heart_23_20
-  乤 clock_heart_24_20
-  乥 clock_heart_25_20
-  书 clock_heart_7_21
-  乧 clock_heart_8_21
-  乨 clock_heart_9_21
-  乩 clock_heart_10_21
-  乪 clock_heart_11_21
-  乫 clock_heart_12_21
-  乬 clock_heart_13_21
-  乭 clock_heart_14_21
-  乮 clock_heart_15_21
-  乯 clock_heart_16_21
-  买 clock_heart_17_21
-  乱 clock_heart_18_21
-  乲 clock_heart_19_21
-  乳 clock_heart_20_21
-  乴 clock_heart_21_21
-  乵 clock_heart_22_21
-  乶 clock_heart_23_21
-  乷 clock_heart_24_21
-  乸 clock_heart_25_21
-  乹 clock_heart_7_22
-  乺 clock_heart_8_22
-  乻 clock_heart_9_22
-  乼 clock_heart_10_22
-  乽 clock_heart_11_22
-  乾 clock_heart_12_22
-  乿 clock_heart_13_22
-  亀 clock_heart_14_22
-  亁 clock_heart_15_22
-  亂 clock_heart_16_22
-  亃 clock_heart_17_22
-  亄 clock_heart_18_22
-  亅 clock_heart_19_22
-  了 clock_heart_20_22
-  亇 clock_heart_21_22
-  予 clock_heart_22_22
-  争 clock_heart_23_22
-  亊 clock_heart_24_22
-  事 clock_heart_25_22
-  二 clock_heart_8_23
-  亍 clock_heart_9_23
-  于 clock_heart_10_23
-  亏 clock_heart_11_23
-  亐 clock_heart_12_23
-  云 clock_heart_13_23
-  互 clock_heart_14_23
-  亓 clock_heart_15_23
-  五 clock_heart_16_23
-  井 clock_heart_17_23
-  亖 clock_heart_18_23
-  亗 clock_heart_19_23
-  亘 clock_heart_20_23
-  亙 clock_heart_21_23
-  亚 clock_heart_22_23
-  些 clock_heart_23_23
-  亜 clock_heart_24_23
-  亝 clock_heart_8_24
-  亞 clock_heart_9_24
-  亟 clock_heart_10_24
-  亠 clock_heart_11_24
-  亡 clock_heart_12_24
-  亢 clock_heart_13_24
-  亣 clock_heart_14_24
-  交 clock_heart_15_24
-  亥 clock_heart_16_24
-  亦 clock_heart_17_24
-  产 clock_heart_18_24
-  亨 clock_heart_19_24
-  亩 clock_heart_20_24
-  亪 clock_heart_21_24
-  享 clock_heart_22_24
-  京 clock_heart_23_24
-  亭 clock_heart_24_24
-  亮 clock_heart_9_25
-  亯 clock_heart_10_25
-  亰 clock_heart_11_25
-  亱 clock_heart_12_25
-  亲 clock_heart_13_25
-  亳 clock_heart_14_25
-  亴 clock_heart_15_25
-  亵 clock_heart_16_25
-  亶 clock_heart_17_25
-  亷 clock_heart_18_25
-  亸 clock_heart_19_25
-  亹 clock_heart_20_25
-  人 clock_heart_21_25
-  亻 clock_heart_22_25
-  亼 clock_heart_23_25
-  亽 clock_heart_10_26
-  亾 clock_heart_11_26
-  亿 clock_heart_12_26
-  什 clock_heart_13_26
-  仁 clock_heart_14_26
-  仂 clock_heart_15_26
-  仃 clock_heart_16_26
-  仄 clock_heart_17_26
-  仅 clock_heart_18_26
-  仆 clock_heart_19_26
-  仇 clock_heart_20_26
-  仈 clock_heart_21_26
-  仉 clock_heart_22_26
-  今 clock_heart_12_27
-  介 clock_heart_13_27
-  仌 clock_heart_14_27
-  仍 clock_heart_15_27
-  从 clock_heart_16_27
-  仏 clock_heart_17_27
-  仐 clock_heart_18_27
-  仑 clock_heart_19_27
-  仒 clock_heart_20_27
-  仓 clock_heart_14_28
-  仔 clock_heart_15_28
-  仕 clock_heart_16_28
-  他 clock_heart_17_28
-  仗 clock_heart_18_28
-  付 clock_heart_14_29
-  仙 clock_heart_15_29
-  仚 clock_heart_16_29
-  仛 clock_heart_17_29
-  仜 clock_heart_18_29
-  仝 clock_heart_14_30
-  仞 clock_heart_15_30
-  仟 clock_heart_16_30
-  仠 clock_heart_17_30
-  仡 clock_heart_18_30
-  仢 clock_heart_14_31
-  代 clock_heart_15_31
-  令 clock_heart_16_31
-  以 clock_heart_17_31
-  仦 clock_heart_18_31
-  仧 clock_heart_14_32
-  仨 clock_heart_15_32
-  仩 clock_heart_16_32
-  仪 clock_heart_17_32
-  仫 clock_heart_18_32
-  们 clock_heart_14_33
-  仭 clock_heart_15_33
-  仮 clock_heart_16_33
-  仯 clock_heart_17_33
-  仰 clock_heart_18_33
+  n clock_heart_turned_15_13
+  o clock_heart_turned_15_14
+  p clock_heart_turned_15_15
+  q clock_heart_turned_15_16
+  r clock_heart_turned_15_17
+  s clock_heart_turned_16_12
+  t clock_heart_turned_16_13
+  u clock_heart_turned_16_14
+  v clock_heart_turned_16_15
+  w clock_heart_turned_16_16
+  x clock_heart_turned_16_17
+  y void
+  z clock_heart_12_7
+  A clock_heart_13_7
+  B clock_heart_14_7
+  C clock_heart_15_7
+  D clock_heart_16_7
+  E clock_heart_17_7
+  F clock_heart_18_7
+  G clock_heart_19_7
+  H clock_heart_20_7
+  I clock_heart_10_8
+  J clock_heart_11_8
+  K clock_heart_12_8
+  L clock_heart_13_8
+  M clock_heart_14_8
+  N clock_heart_15_8
+  O clock_heart_16_8
+  P clock_heart_17_8
+  Q clock_heart_18_8
+  R clock_heart_19_8
+  S clock_heart_20_8
+  T clock_heart_21_8
+  U clock_heart_22_8
+  V clock_heart_9_9
+  W clock_heart_10_9
+  X clock_heart_11_9
+  Y clock_heart_12_9
+  Z clock_heart_13_9
+  ¡ clock_heart_14_9
+  ¢ clock_heart_15_9
+  £ clock_heart_16_9
+  ¤ clock_heart_17_9
+  ¥ clock_heart_18_9
+  ¦ clock_heart_19_9
+  § clock_heart_20_9
+  ¨ clock_heart_21_9
+  © clock_heart_22_9
+  ª clock_heart_23_9
+  « clock_heart_8_10
+  ¬ clock_heart_9_10
+  ® clock_heart_10_10
+  ¯ clock_heart_11_10
+  ° clock_heart_12_10
+  ± clock_heart_13_10
+  ² clock_heart_14_10
+  ³ clock_heart_15_10
+  ´ clock_heart_16_10
+  µ clock_heart_17_10
+  ¶ clock_heart_18_10
+  · clock_heart_19_10
+  ¸ clock_heart_20_10
+  ¹ clock_heart_21_10
+  º clock_heart_22_10
+  » clock_heart_23_10
+  ¼ clock_heart_24_10
+  ½ clock_heart_8_11
+  ¾ clock_heart_9_11
+  ¿ clock_heart_10_11
+  À clock_heart_11_11
+  Á clock_heart_12_11
+  Â clock_heart_13_11
+  Ã clock_heart_14_11
+  Ä clock_heart_15_11
+  Å clock_heart_16_11
+  Æ clock_heart_17_11
+  Ç clock_heart_18_11
+  È clock_heart_19_11
+  É clock_heart_20_11
+  Ê clock_heart_21_11
+  Ë clock_heart_22_11
+  Ì clock_heart_23_11
+  Í clock_heart_24_11
+  Î clock_heart_7_12
+  Ï clock_heart_8_12
+  Ð clock_heart_9_12
+  Ñ clock_heart_10_12
+  Ò clock_heart_11_12
+  Ó clock_heart_12_12
+  Ô clock_heart_13_12
+  Õ clock_heart_14_12
+  Ö clock_heart_15_12
+  × clock_heart_16_12
+  Ø clock_heart_17_12
+  Ù clock_heart_18_12
+  Ú clock_heart_19_12
+  Û clock_heart_20_12
+  Ü clock_heart_21_12
+  Ý clock_heart_22_12
+  Α clock_heart_23_12
+  Β clock_heart_24_12
+  Γ clock_heart_25_12
+  Δ clock_heart_7_13
+  Ε clock_heart_8_13
+  Ζ clock_heart_9_13
+  Η clock_heart_10_13
+  Θ clock_heart_11_13
+  Ι clock_heart_12_13
+  Κ clock_heart_13_13
+  Λ clock_heart_14_13
+  Μ clock_heart_15_13
+  Ν clock_heart_16_13
+  Ξ clock_heart_17_13
+  Ο clock_heart_18_13
+  Π clock_heart_19_13
+  Ρ clock_heart_20_13
+  Σ clock_heart_21_13
+  Τ clock_heart_22_13
+  Υ clock_heart_23_13
+  Φ clock_heart_24_13
+  Χ clock_heart_25_13
+  Ψ clock_heart_7_14
+  Ω clock_heart_8_14
+  α clock_heart_9_14
+  β clock_heart_10_14
+  γ clock_heart_11_14
+  δ clock_heart_12_14
+  ε clock_heart_13_14
+  ζ clock_heart_14_14
+  η clock_heart_15_14
+  θ clock_heart_16_14
+  ι clock_heart_17_14
+  κ clock_heart_18_14
+  λ clock_heart_19_14
+  μ clock_heart_20_14
+  ν clock_heart_21_14
+  ξ clock_heart_22_14
+  ο clock_heart_23_14
+  π clock_heart_24_14
+  ρ clock_heart_25_14
+  ς clock_heart_7_15
+  σ clock_heart_8_15
+  τ clock_heart_9_15
+  υ clock_heart_10_15
+  φ clock_heart_11_15
+  χ clock_heart_12_15
+  ψ clock_heart_13_15
+  ω clock_heart_14_15
+  一 clock_heart_15_15
+  丁 clock_heart_16_15
+  丂 clock_heart_17_15
+  七 clock_heart_18_15
+  丄 clock_heart_19_15
+  丅 clock_heart_20_15
+  丆 clock_heart_21_15
+  万 clock_heart_22_15
+  丈 clock_heart_23_15
+  三 clock_heart_24_15
+  上 clock_heart_25_15
+  下 clock_heart_7_16
+  丌 clock_heart_8_16
+  不 clock_heart_9_16
+  与 clock_heart_10_16
+  丏 clock_heart_11_16
+  丐 clock_heart_12_16
+  丑 clock_heart_13_16
+  丒 clock_heart_14_16
+  专 clock_heart_15_16
+  且 clock_heart_16_16
+  丕 clock_heart_17_16
+  世 clock_heart_18_16
+  丗 clock_heart_19_16
+  丘 clock_heart_20_16
+  丙 clock_heart_21_16
+  业 clock_heart_22_16
+  丛 clock_heart_23_16
+  东 clock_heart_24_16
+  丝 clock_heart_25_16
+  丞 clock_heart_7_17
+  丟 clock_heart_8_17
+  丠 clock_heart_9_17
+  両 clock_heart_10_17
+  丢 clock_heart_11_17
+  丣 clock_heart_12_17
+  两 clock_heart_13_17
+  严 clock_heart_14_17
+  並 clock_heart_15_17
+  丧 clock_heart_16_17
+  丨 clock_heart_17_17
+  丩 clock_heart_18_17
+  个 clock_heart_19_17
+  丫 clock_heart_20_17
+  丬 clock_heart_21_17
+  中 clock_heart_22_17
+  丮 clock_heart_23_17
+  丯 clock_heart_24_17
+  丰 clock_heart_25_17
+  丱 clock_heart_7_18
+  串 clock_heart_8_18
+  丳 clock_heart_9_18
+  临 clock_heart_10_18
+  丵 clock_heart_11_18
+  丶 clock_heart_12_18
+  丷 clock_heart_13_18
+  丸 clock_heart_14_18
+  丹 clock_heart_15_18
+  为 clock_heart_16_18
+  主 clock_heart_17_18
+  丼 clock_heart_18_18
+  丽 clock_heart_19_18
+  举 clock_heart_20_18
+  丿 clock_heart_21_18
+  乀 clock_heart_22_18
+  乁 clock_heart_23_18
+  乂 clock_heart_24_18
+  乃 clock_heart_25_18
+  乄 clock_heart_7_19
+  久 clock_heart_8_19
+  乆 clock_heart_9_19
+  乇 clock_heart_10_19
+  么 clock_heart_11_19
+  义 clock_heart_12_19
+  乊 clock_heart_13_19
+  之 clock_heart_14_19
+  乌 clock_heart_15_19
+  乍 clock_heart_16_19
+  乎 clock_heart_17_19
+  乏 clock_heart_18_19
+  乐 clock_heart_19_19
+  乑 clock_heart_20_19
+  乒 clock_heart_21_19
+  乓 clock_heart_22_19
+  乔 clock_heart_23_19
+  乕 clock_heart_24_19
+  乖 clock_heart_25_19
+  乗 clock_heart_7_20
+  乘 clock_heart_8_20
+  乙 clock_heart_9_20
+  乚 clock_heart_10_20
+  乛 clock_heart_11_20
+  乜 clock_heart_12_20
+  九 clock_heart_13_20
+  乞 clock_heart_14_20
+  也 clock_heart_15_20
+  习 clock_heart_16_20
+  乡 clock_heart_17_20
+  乢 clock_heart_18_20
+  乣 clock_heart_19_20
+  乤 clock_heart_20_20
+  乥 clock_heart_21_20
+  书 clock_heart_22_20
+  乧 clock_heart_23_20
+  乨 clock_heart_24_20
+  乩 clock_heart_25_20
+  乪 clock_heart_7_21
+  乫 clock_heart_8_21
+  乬 clock_heart_9_21
+  乭 clock_heart_10_21
+  乮 clock_heart_11_21
+  乯 clock_heart_12_21
+  买 clock_heart_13_21
+  乱 clock_heart_14_21
+  乲 clock_heart_15_21
+  乳 clock_heart_16_21
+  乴 clock_heart_17_21
+  乵 clock_heart_18_21
+  乶 clock_heart_19_21
+  乷 clock_heart_20_21
+  乸 clock_heart_21_21
+  乹 clock_heart_22_21
+  乺 clock_heart_23_21
+  乻 clock_heart_24_21
+  乼 clock_heart_25_21
+  乽 clock_heart_7_22
+  乾 clock_heart_8_22
+  乿 clock_heart_9_22
+  亀 clock_heart_10_22
+  亁 clock_heart_11_22
+  亂 clock_heart_12_22
+  亃 clock_heart_13_22
+  亄 clock_heart_14_22
+  亅 clock_heart_15_22
+  了 clock_heart_16_22
+  亇 clock_heart_17_22
+  予 clock_heart_18_22
+  争 clock_heart_19_22
+  亊 clock_heart_20_22
+  事 clock_heart_21_22
+  二 clock_heart_22_22
+  亍 clock_heart_23_22
+  于 clock_heart_24_22
+  亏 clock_heart_25_22
+  亐 clock_heart_8_23
+  云 clock_heart_9_23
+  互 clock_heart_10_23
+  亓 clock_heart_11_23
+  五 clock_heart_12_23
+  井 clock_heart_13_23
+  亖 clock_heart_14_23
+  亗 clock_heart_15_23
+  亘 clock_heart_16_23
+  亙 clock_heart_17_23
+  亚 clock_heart_18_23
+  些 clock_heart_19_23
+  亜 clock_heart_20_23
+  亝 clock_heart_21_23
+  亞 clock_heart_22_23
+  亟 clock_heart_23_23
+  亠 clock_heart_24_23
+  亡 clock_heart_8_24
+  亢 clock_heart_9_24
+  亣 clock_heart_10_24
+  交 clock_heart_11_24
+  亥 clock_heart_12_24
+  亦 clock_heart_13_24
+  产 clock_heart_14_24
+  亨 clock_heart_15_24
+  亩 clock_heart_16_24
+  亪 clock_heart_17_24
+  享 clock_heart_18_24
+  京 clock_heart_19_24
+  亭 clock_heart_20_24
+  亮 clock_heart_21_24
+  亯 clock_heart_22_24
+  亰 clock_heart_23_24
+  亱 clock_heart_24_24
+  亲 clock_heart_9_25
+  亳 clock_heart_10_25
+  亴 clock_heart_11_25
+  亵 clock_heart_12_25
+  亶 clock_heart_13_25
+  亷 clock_heart_14_25
+  亸 clock_heart_15_25
+  亹 clock_heart_16_25
+  人 clock_heart_17_25
+  亻 clock_heart_18_25
+  亼 clock_heart_19_25
+  亽 clock_heart_20_25
+  亾 clock_heart_21_25
+  亿 clock_heart_22_25
+  什 clock_heart_23_25
+  仁 clock_heart_10_26
+  仂 clock_heart_11_26
+  仃 clock_heart_12_26
+  仄 clock_heart_13_26
+  仅 clock_heart_14_26
+  仆 clock_heart_15_26
+  仇 clock_heart_16_26
+  仈 clock_heart_17_26
+  仉 clock_heart_18_26
+  今 clock_heart_19_26
+  介 clock_heart_20_26
+  仌 clock_heart_21_26
+  仍 clock_heart_22_26
+  从 clock_heart_12_27
+  仏 clock_heart_13_27
+  仐 clock_heart_14_27
+  仑 clock_heart_15_27
+  仒 clock_heart_16_27
+  仓 clock_heart_17_27
+  仔 clock_heart_18_27
+  仕 clock_heart_19_27
+  他 clock_heart_20_27
+  仗 clock_heart_14_28
+  付 clock_heart_15_28
+  仙 clock_heart_16_28
+  仚 clock_heart_17_28
+  仛 clock_heart_18_28
+  仜 clock_heart_14_29
+  仝 clock_heart_15_29
+  仞 clock_heart_16_29
+  仟 clock_heart_17_29
+  仠 clock_heart_18_29
+  仡 clock_heart_14_30
+  仢 clock_heart_15_30
+  代 clock_heart_16_30
+  令 clock_heart_17_30
+  以 clock_heart_18_30
+  仦 clock_heart_14_31
+  仧 clock_heart_15_31
+  仨 clock_heart_16_31
+  仩 clock_heart_17_31
+  仪 clock_heart_18_31
+  仫 clock_heart_14_32
+  们 clock_heart_15_32
+  仭 clock_heart_16_32
+  仮 clock_heart_17_32
+  仯 clock_heart_18_32
+  仰 clock_heart_14_33
+  仱 clock_heart_15_33
+  仲 clock_heart_16_33
+  仳 clock_heart_17_33
+  仴 clock_heart_18_33
 map:
   .,:;!=+*%&@$?/\|-_~^<>()[]{}0123
-  456789abcdefghijklmnopqrstuuuuuu
-  uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-  uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-  uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-  uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-  uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu
-  uuuuuuuuuuuuvwxyzABCDuuuuuuuuuuu
-  uuuuuuuuuuEFGHIJKLMNOPQuuuuuuuuu
-  uuuuuuuuuRSTUVWXYZ¡¢£¤¥¦uuuuuuuu
-  uuuuuuuu§¨©ª«¬®¯°±²³´µ¶·¸uuuuuuu
-  uuuuuuuu¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉuuuuuuu
-  uuuuuuuÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜuuuuuu
-  uuuuuuuÝΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣuuuuuu
-  uuuuuuuΤΥΦΧΨΩαβγδεζηθικλμνuuuuuu
-  uuuuuuuξοπρςστυφχψω一丁丂七丄丅丆uuuuuu
-  uuuuuuu万丈三上下丌不与丏丐丑丒专且丕世丗丘丙uuuuuu
-  uuuuuuu业丛东丝丞丟丠両丢丣两严並丧丨丩个丫丬uuuuuu
-  uuuuuuu中丮丯丰丱串丳临丵丶丷丸丹为主丼丽举丿uuuuuu
-  uuuuuuu乀乁乂乃乄久乆乇么义乊之乌乍乎乏乐乑乒uuuuuu
-  uuuuuuu乓乔乕乖乗乘乙乚乛乜九乞也习乡乢乣乤乥uuuuuu
-  uuuuuuu书乧乨乩乪乫乬乭乮乯买乱乲乳乴乵乶乷乸uuuuuu
-  uuuuuuu乹乺乻乼乽乾乿亀亁亂亃亄亅了亇予争亊事uuuuuu
-  uuuuuuuu二亍于亏亐云互亓五井亖亗亘亙亚些亜uuuuuuu
-  uuuuuuuu亝亞亟亠亡亢亣交亥亦产亨亩亪享京亭uuuuuuu
-  uuuuuuuuu亮亯亰亱亲亳亴亵亶亷亸亹人亻亼uuuuuuuu
-  uuuuuuuuuu亽亾亿什仁仂仃仄仅仆仇仈仉uuuuuuuuu
-  uuuuuuuuuuuu今介仌仍从仏仐仑仒uuuuuuuuuuu
-  uuuuuuuuuuuuuu仓仔仕他仗uuuuuuuuuuuuu
-  uuuuuuuuuuuuuu付仙仚仛仜uuuuuuuuuuuuu
-  uuuuuuuuuuuuuu仝仞仟仠仡uuuuuuuuuuuuu
-  uuuuuuuuuuuuuu仢代令以仦uuuuuuuuuuuuu
-  uuuuuuuuuuuuuu仧仨仩仪仫uuuuuuuuuuuuu
-  uuuuuuuuuuuuuu们仭仮仯仰uuuuuuuuuuuuu
+  456789abcdefghijklmnopqrstuvwxyy
+  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  yyyyyyyyyyyyzABCDEFGHyyyyyyyyyyy
+  yyyyyyyyyyIJKLMNOPQRSTUyyyyyyyyy
+  yyyyyyyyyVWXYZ¡¢£¤¥¦§¨©ªyyyyyyyy
+  yyyyyyyy«¬®¯°±²³´µ¶·¸¹º»¼yyyyyyy
+  yyyyyyyy½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍyyyyyyy
+  yyyyyyyÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝΑΒΓyyyyyy
+  yyyyyyyΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧyyyyyy
+  yyyyyyyΨΩαβγδεζηθικλμνξοπρyyyyyy
+  yyyyyyyςστυφχψω一丁丂七丄丅丆万丈三上yyyyyy
+  yyyyyyy下丌不与丏丐丑丒专且丕世丗丘丙业丛东丝yyyyyy
+  yyyyyyy丞丟丠両丢丣两严並丧丨丩个丫丬中丮丯丰yyyyyy
+  yyyyyyy丱串丳临丵丶丷丸丹为主丼丽举丿乀乁乂乃yyyyyy
+  yyyyyyy乄久乆乇么义乊之乌乍乎乏乐乑乒乓乔乕乖yyyyyy
+  yyyyyyy乗乘乙乚乛乜九乞也习乡乢乣乤乥书乧乨乩yyyyyy
+  yyyyyyy乪乫乬乭乮乯买乱乲乳乴乵乶乷乸乹乺乻乼yyyyyy
+  yyyyyyy乽乾乿亀亁亂亃亄亅了亇予争亊事二亍于亏yyyyyy
+  yyyyyyyy亐云互亓五井亖亗亘亙亚些亜亝亞亟亠yyyyyyy
+  yyyyyyyy亡亢亣交亥亦产亨亩亪享京亭亮亯亰亱yyyyyyy
+  yyyyyyyyy亲亳亴亵亶亷亸亹人亻亼亽亾亿什yyyyyyyy
+  yyyyyyyyyy仁仂仃仄仅仆仇仈仉今介仌仍yyyyyyyyy
+  yyyyyyyyyyyy从仏仐仑仒仓仔仕他yyyyyyyyyyy
+  yyyyyyyyyyyyyy仗付仙仚仛yyyyyyyyyyyyy
+  yyyyyyyyyyyyyy仜仝仞仟仠yyyyyyyyyyyyy
+  yyyyyyyyyyyyyy仡仢代令以yyyyyyyyyyyyy
+  yyyyyyyyyyyyyy仦仧仨仩仪yyyyyyyyyyyyy
+  yyyyyyyyyyyyyy仫们仭仮仯yyyyyyyyyyyyy
+  yyyyyyyyyyyyyy仰仱仲仳仴yyyyyyyyyyyyy
 warps:
   15 33 clock_crown 10 9 down
   16 33 clock_crown 10 9 down
