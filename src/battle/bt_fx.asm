@@ -80,6 +80,12 @@ OR_BURST = 7
 OR_RECT = 8
 
 FX_STAGE_BOT = 152          ; the status window top edge (bt_draw BTS_WROW * 8); even (rays step 2 lines)
+FX_WAVET = $7E8E00                    ; FxWaveTable's products (128 bytes)
+FX_WAVETA = FX_WAVET & $FFFF
+FX_HURT = $7E8F00                      ; FxHurtTint: saved hero OBJ palettes (4 x 32 bytes)
+FX_HURTF = $7E8F80                     ; FxHurtTint: per-hero "tinted" flags (4 words)
+FX_HURTT = $7E8F88                     ; FxHurtTint scratch (3 words)
+FX_WAVEHB = FX_WAVEH & $FFFF                 ; (DB = $7E)
 W_RAYS = 3                            ; FxShapes index of FxShRays (battle_fx.py W_RAYS)
 P4 = pal_buf + (128 + 4 * 16) * 2     ; OBJ palette 4 in the palette shadow           ; windows never reach the status box
 
@@ -173,6 +179,13 @@ FxInit:
  inx
  cpx #FXN * 26
  bne -
+ lda #$FFFF
+ sta fx_wvt               ; FX_WAVET holds nothing yet
+ lda #0
+ sta.l FX_HURTF
+ sta.l FX_HURTF+2
+ sta.l FX_HURTF+4
+ sta.l FX_HURTF+6
  ; wave tables zero
  ldx #0
 -
@@ -587,6 +600,86 @@ FxScaleS:
  rts
 
 ; Battle end: hand ch6 and the windows back.
+; Hurt flash for party member X (called from BtDrawMember every drawn frame).
+; While b_hit >= 8 the hero's own OBJ palette (0-3, BtLoadPal) is saved to
+; FX_HURT and given a red cast in place (red + (31-red)/4, green/blue / 2), so the hero
+; keeps their own colours and shading (the old shared PAL_HURT made a flat red shape).
+; When b_hit drops below 8 the saved palette goes back. Preserves X and Y.
+FxHurtTint:
+ .ai16
+ phx
+ phy
+ lda b_hit,x
+ pha
+ lda b_id,x
+ and #$0003
+ asl a
+ tax                     ; x = hero * 2
+ pla
+ cmp #8
+ bcc @off
+ lda.l FX_HURTF,x
+ bne @done
+ lda #1
+ sta.l FX_HURTF,x
+ txa
+ asl a
+ asl a
+ asl a
+ asl a
+ tax                     ; x = hero * 32
+ ldy #16
+@tint:
+ lda.l $7E0000 + pal_buf + 128 * 2,x
+ sta.l FX_HURT,x
+ sta.l FX_HURTT
+ and #$001F              ; red + (31 - red) / 4
+ sta.l FX_HURTT+2
+ eor #$001F
+ lsr a
+ lsr a
+ clc
+ adc.l FX_HURTT+2
+ sta.l FX_HURTT+2
+ lda.l FX_HURTT
+ lsr a                   ; green and blue / 2
+ and #$3DE0
+ ora.l FX_HURTT+2
+ sta.l $7E0000 + pal_buf + 128 * 2,x
+ inx
+ inx
+ dey
+ bne @tint
+ bra @dirty
+@off:
+ lda.l FX_HURTF,x
+ beq @done
+ lda #0
+ sta.l FX_HURTF,x
+ txa
+ asl a
+ asl a
+ asl a
+ asl a
+ tax
+ ldy #16
+-
+ lda.l FX_HURT,x
+ sta.l $7E0000 + pal_buf + 128 * 2,x
+ inx
+ inx
+ dey
+ bne -
+@dirty:
+ A8
+ lda #1
+ sta pal_dirty
+ A16
+@done:
+ ply
+ plx
+ rtl
+
 FxOff:
  php
  AI16
@@ -1962,41 +2055,31 @@ FxWave:
  bne +
  rts
 +
- ; amplitude: the last 16 frames fade it out
+ ; amplitude: the last 16 frames fade it out (shifts: amp, 1/2, 1/4, 1/8, 1/16)
  lda fx_wvn
  beq @off
  dec fx_wvn
- lda fx_wva
- ldx fx_wvn
- cpx #16
- bcs ++
- ; amp * n / 16
- xba
- and #$00FF
- sta $4202
- A8
  lda fx_wvn
- sta $4203
- A16
- nop
- nop
- nop
- lda $4216
+ cmp #16
+ bcc +
+ lda #16
++
+ eor #$FFFF
+ sec
+ adc #16                  ; 16 - n
  lsr a
  lsr a
- lsr a
- lsr a
- bra +++
-++
+ sta fx_s+14              ; shift 0-4
+ lda fx_wva
  xba
  and #$00FF
-+++
- sta fx_s+16
  bra @build
 @off:
  stz fx_wva
- stz fx_s+16
+ stz fx_s+14
+ lda #0
 @build:
+ sta fx_s+16              ; amplitude (px)
  inc fx_wvp
  inc fx_wvp
  ; sink ramp
@@ -2008,50 +2091,62 @@ FxWave:
  adc fx_snkd
  sta fx_snk
 +
- ; wave: FX_WAVEH[line] = sin(line*4 + phase) * amp / 128 (64 multiplies, then a copy)
- stz fx_s+12
-@wl:
- lda fx_s+12
- asl a
- asl a
- clc
- adc fx_wvp
- and #$00FF
- tax
- lda.l FxSin,x
- and #$00FF
- sta fx_s+10
- cmp #$80
- bcc +
- eor #$00FF
- inc a
-+
- sta $4202
- A8
+ ; wave: FX_WAVEH[line] = sin(line*4 + phase) * amp / 128. The products come from a
+ ; 128-entry table (FxWaveTable, rebuilt only when the amplitude changes: 64
+ ; multiplies a frame cost ~55 lines), lines 0-63 by lookup, then a copy
  lda fx_s+16
- sta $4203
- A16
- nop
- nop
- nop
- lda $4216
- asl a
- xba
- and #$00FF
- ldx fx_s+10
- cpx #$80
- bcc +
- eor #$FFFF
- inc a
+ cmp fx_wvt
+ beq +
+ sta fx_wvt
+ jsr FxWaveTable
 +
- ldx fx_s+12
+ phb
+ pea $7E7E
+ plb
+ plb
+ lda fx_wvp
+ lsr a
+ tay                      ; table index: (line*4 + phase) / 2
+ ldx #0
+ lda fx_s+14
+ bne @shl
+@wl:
+ tya
+ and #$007F
+ tay
  A8
- sta.l FX_WAVEH,x
+ lda FX_WAVETA,y
+ sta FX_WAVEHB,x
  A16
+ iny
+ iny
  inx
- stx fx_s+12
- cpx #64                  ; sin(line*4) repeats every 64 lines:
+ cpx #64
  bcc @wl
+ bra @copy
+@shl:                       ; the fade: arithmetic shifts
+ tya
+ and #$007F
+ tay
+ A8
+ lda FX_WAVETA,y
+ phx
+ ldx fx_s+14
+-
+ cmp #$80
+ ror a
+ dex
+ bne -
+ plx
+ sta FX_WAVEHB,x
+ A16
+ iny
+ iny
+ inx
+ cpx #64
+ bcc @shl
+@copy:
+ plb
  phb                      ; copy lines 0-63 down the rest (mvn runs upward,
  lda #224-64-1            ; so lines 128+ copy what it just wrote)
  ldx #FX_WAVEH & $FFFF
@@ -2095,6 +2190,63 @@ FxWave:
  dec fx_s+8
  bne -
 +
+ rts
+
+; FX_WAVET[j] = sin(j*2) * fx_s+16 / 128 (signed bytes, j = 0-127)
+FxWaveTable:
+ .ai16
+ ldx #0
+ lda fx_s+16
+ bne @t
+ A8
+-
+ sta.l FX_WAVET,x         ; amplitude 0: zeros
+ inx
+ cpx #128
+ bcc -
+ A16
+ rts
+@t:
+ txa
+ asl a
+ tax
+ lda.l FxSin,x
+ and #$00FF
+ sta fx_s+10
+ cmp #$80
+ bcc +
+ eor #$00FF
+ inc a
++
+ sta $4202
+ A8
+ lda fx_s+16
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ asl a
+ xba
+ and #$00FF
+ ldy fx_s+10
+ cpy #$80
+ bcc +
+ eor #$FFFF
+ inc a
++
+ pha
+ txa
+ lsr a
+ tax
+ pla
+ A8
+ sta.l FX_WAVET,x
+ A16
+ inx
+ cpx #128
+ bcc @t
  rts
 
 ; paltint: fx_slot's palette toward fx_pcol over fx_pn frames
@@ -2680,34 +2832,11 @@ FxShRays:
  lda #FX_STAGE_BOT
 +
  sta fx_s+24
- ; ray 1 at phase in window 1, ray 2 at phase + 128 in window 2. The buffer is
- ; fresh (rays never run with a dissolve), so each ray writes its window directly:
- ; one tight loop, no FxSpan/FxClamp calls (they made Radiance/Lighthouse cost
- ; ~2 frames a frame: GOTCHAS "Battle effects")
- lda fx_s+28
- and #1
- beq +
- lda fx_wbuf
- inc a
- sta fx_s+14
- lda #0
- jsr @ray
-+
- lda fx_s+28
- and #2
- beq +
- lda fx_wbuf
- clc
- adc #3
- sta fx_s+14
- lda #128
- jsr @ray
-+
- rts
-@ray:
- clc
- adc fx_s+10
- and #$00FF
+ ; Ray 1 slopes by sin(phase) from the apex, ray 2 by -sin: mirror images about
+ ; the middle, so one pass computes both (ray 2's edges = 2*mid - ray 1's) and
+ ; writes W1 and W2 of two lines a step. fx_s+28: 1 = lines 0-75 (fx_racc keeps
+ ; the offset for the rest), 2 = lines 76 on, 3 = all (GOTCHAS "Battle effects")
+ lda fx_s+10
  tax
  lda.l FxSin,x
  and #$00FF
@@ -2717,21 +2846,41 @@ FxShRays:
 +
  asl a
  asl a
- sta fx_s+22               ; x moves sin/128 px per line (8.8, added each line pair)
- stz fx_s+20               ; x offset 8.8 (from the apex)
+ sta fx_s+22               ; x offset (8.8) per two lines
+ lda fx_s+8
+ asl a
+ sta fx_s+14               ; 2 * mid
+ lda fx_s+28
+ lsr a
+ bcc @second
  stz fx_s+12               ; line
- ldx fx_s+14               ; table offset of this line's window
-@line:
- lda fx_s+12
+ stz fx_s+20               ; offset 8.8
+ lda fx_s+28
+ and #2
+ bne +
+ lda #76
  cmp fx_s+24
- bcs @done
- ; half-width 2 + y/8
- lsr a
- lsr a
- lsr a
- clc
- adc #2
+ bcc ++
++
+ lda fx_s+24
+++
+ sta fx_s+18               ; end line
+ bra @go
+@second:
+ lda #76
+ sta fx_s+12
+ lda fx_racc
+ sta fx_s+20
+ lda fx_s+24
  sta fx_s+18
+@go:
+ ldx fx_s+12
+ cpx fx_s+18
+ bcc +
+ rts
++
+ jsr FxLineOff             ; X = the line's W1 bytes
+@line:
  lda fx_s+20
  clc
  adc fx_s+22
@@ -2744,22 +2893,19 @@ FxShRays:
 +
  clc
  adc fx_s+8
- sta fx_s+16               ; centre x
- sec
- sbc fx_s+18
- bpl +
- lda #0
-+
- cmp #256
- bcc +
- lda #255
-+
- A8
- sta.l FX_WTBL,x
- A16
+ sta fx_s+16               ; centre
+ lda fx_s+12
+ lsr a
+ lsr a
+ lsr a
+ clc
+ adc #2
+ sta fx_s+4               ; half-width 2 + y/8
+ ; ray 1: L = c - w, R = c + w (clamped), W1 = L | R << 8
  lda fx_s+16
  clc
- adc fx_s+18
+ adc fx_s+4
+ sta fx_s+6               ; R1 unclamped
  bpl +
  lda #0
 +
@@ -2767,12 +2913,48 @@ FxShRays:
  bcc +
  lda #255
 +
- A8
- sta.l FX_WTBL+1,x
- sta.l FX_WTBL+5,x         ; two lines a step (the pair never straddles the header)
- lda.l FX_WTBL,x
+ xba
+ sta fx_s+0                ; R1 << 8
+ lda fx_s+16
+ sec
+ sbc fx_s+4
+ sta fx_s+2                ; L1 unclamped
+ bpl +
+ lda #0
++
+ cmp #256
+ bcc +
+ lda #255
++
+ ora fx_s+0
+ sta.l FX_WTBL,x
  sta.l FX_WTBL+4,x
- A16
+ ; ray 2: L = 2mid - R1, R = 2mid - L1
+ lda fx_s+14
+ sec
+ sbc fx_s+2
+ bpl +
+ lda #0
++
+ cmp #256
+ bcc +
+ lda #255
++
+ xba
+ sta fx_s+0
+ lda fx_s+14
+ sec
+ sbc fx_s+6
+ bpl +
+ lda #0
++
+ cmp #256
+ bcc +
+ lda #255
++
+ ora fx_s+0
+ sta.l FX_WTBL+2,x
+ sta.l FX_WTBL+6,x
  txa
  clc
  adc #8
@@ -2782,10 +2964,13 @@ FxShRays:
  inc a
  sta fx_s+12
  cmp #112
- bne @line
- inx                       ; skip the second header
- bra @line
-@done:
+ bne +
+ inx                       ; the second header
++
+ cmp fx_s+18
+ bcc @line
+ lda fx_s+20
+ sta fx_racc
  rts
 
 ; s_x = middle of the targets (x)

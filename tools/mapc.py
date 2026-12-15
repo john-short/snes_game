@@ -527,7 +527,7 @@ def add_mirrored(grid, ts_data):
                     bases[nm] = bases[nm[:-2]]
 
 
-def compile_map(path, autotile=None):
+def compile_map(path, autotile=None, shared=None):
     name = os.path.splitext(os.path.basename(path))[0]
     s = parse(path)
     ts = s['tileset'][0]
@@ -609,7 +609,18 @@ def compile_map(path, autotile=None):
     for i in range(0, len(packed), 32):
         a.append(' .db ' + ', '.join(str(b) for b in packed[i:i + 32]))
     size = 32 + 17 * len(mts) + 1 + 9 * len(npcs) + 1 + 7 * len(warps) + 1 + 6 * len(trigs) + 1 + 4 * len(signs) + len(packed)   # header: 6 + 15 + 2 + 6 + 2 + 1 (flags high byte) = 32
-    return name, '\n'.join(a) + '\n', size
+    body = '\n'.join(a) + '\n'
+    # maps with the very same metatile list (an epilogue copy of a town, painted towns) share one table
+    key = (ts, repr(mts))
+    if shared is not None:
+        if key in shared:
+            own = shared[key]
+            body = body.replace(f' .dl {lab}_mt, {lab}_attr', f' .dl {own}_mt, {own}_attr')
+            body = body[:body.index(f'{lab}_mt:')] + body[body.index(f'{lab}_rle:'):]
+            size -= 17 * len(mts)
+        else:
+            shared[key] = lab
+    return name, body, size
 
 
 def chest_scripts():
@@ -661,8 +672,9 @@ def main():
     names = []
     bodies = []
     sizes = []
+    shared = {}                                          # (tileset, metatile list) -> map label that holds it
     for p in paths:
-        name, asm, size = compile_map(p, autotile)
+        name, asm, size = compile_map(p, autotile, shared)
         names.append(' '.join(parse(p).get('name', [name.title()])))
         ids.append(name)
         bodies.append(asm)

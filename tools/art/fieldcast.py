@@ -904,6 +904,9 @@ def _costume(c, d, step, spec, extras, ty, ly):
     if 'sash' in extras and d != 'up':             # a gold sash shoulder to hip
         pts = {'down': ((10, ty + 1), (9, ty + 2), (8, ty + 3), (7, ty + 4)),
                'left': ((8, ty + 1), (8, ty + 2), (7, ty + 3), (7, ty + 4))}[d]
+        # two pixels wide (the shade under the lit edge): a 1 px diagonal between epaulettes and the belt
+        # read as a 'Z' glyph (field cast r5)
+        _pt(c, tuple((x + 1, y) for x, y in pts), 'A', only=cs)
         _pt(c, pts, 'a', only=cs)
     if 'satchel' in extras:                        # a strap and a bag on the right hip
         if d == 'down':

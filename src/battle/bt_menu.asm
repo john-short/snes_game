@@ -389,17 +389,18 @@ BtCmdItem:
 BtCloseList:
  .ai16
  jsr MsgHide
- stz t0
- lda #4
+ lda #1
+ sta t0
+ lda #5
  sta t1
- lda #32
+ lda #30
  sta t2
  lda #7                  ; rest of the list window and the description strip
  sta t3
  jsl Bg3ClearRect
  rts
 
-; Scrolling list in the top window (rows 0-7): bt_list / bt_list_n entries.
+; Scrolling list in the top window (cols 1-30, rows 1-8): bt_list / bt_list_n entries.
 ; bt_temp = 0 arts (shows LP cost), 1 items (shows count).
 ; Returns carry clear and A = selected id, or carry set when cancelled.
 BtListMenu:
@@ -483,7 +484,9 @@ BtListMenu2:
 
 BTL_H = $7EA644             ; list tile rows in use (long WRAM, next to bt_draw's BTC_KEY)
 BTL_ROWS = 5                ; visible list rows (9-px pitch in the 48-px interior)
-BTL_CUR_TILE = 210          ; VWF canvas tiles for the list cursor column (210-215; the command box has 168-209)
+BTL_COL = 3                 ; list canvas cols 3-28 (cursor column 2, scroll arrows col 29)
+BTL_W = 26
+BTL_CUR_TILE = 210          ; VWF canvas tiles for the list cursor column (210-215; the command box has 168-197)
 
 ; List cursor: a 1-tile-wide canvas left of the list; A = visible row or $FFFF.
 BtListCursor:
@@ -530,20 +533,23 @@ BtListCursor:
 ; the rows, then the cursor (UI review r2 P1-2).
 BtDrawList:
  .ai16
- stz bt_mcur
- stz t0
- stz t1
- lda #32
+ lda #$FFFE               ; "list up" from the start: in a Mode 7 fight the top band
+ sta bt_mcur              ; grows now, not after the canvases fill (BtM7Tick)
+ lda #1                  ; cols 1-30, rows 1-8 (TV-safe)
+ sta t0
+ sta t1
+ lda #30
  sta t2
  lda #8
  sta t3
  jsl DrawWindow
- ; description strip under the list (rows 8-10): its own canvas, filled by
+ ; description strip under the list (rows 9-11): its own canvas, filled by
  ; BtDrawDesc as the cursor moves
- stz t0
- lda #8
+ lda #1
+ sta t0
+ lda #9
  sta t1
- lda #32
+ lda #30
  sta t2
  lda #3
  sta t3
@@ -618,9 +624,9 @@ BtDrawList:
 +
  lda #BTD_TILE
  sta vwf_base
- lda #2
+ lda #3
  sta t0
- lda #9
+ lda #10
  sta t1
  lda #BTD_W
  sta t2
@@ -630,9 +636,9 @@ BtDrawList:
  jsl VwfMap
  lda #BTL_CUR_TILE
  sta vwf_base
- lda #1
+ lda #2
  sta t0
- lda #1
+ lda #2
  sta t1
  lda #1
  sta t2
@@ -642,11 +648,11 @@ BtDrawList:
  jsl VwfMap
  lda #0
  sta vwf_base
- lda #2
+ lda #BTL_COL
  sta t0
- lda #1
+ lda #2
  sta t1
- lda #28
+ lda #BTL_W
  sta t2
  lda.l BTL_H
  sta t3
@@ -662,7 +668,7 @@ BtDrawRows:
  sta.l BTL_H
 BtDrawRowsH:             ; BTL_H = tile rows to clear and draw
  stz vwf_base
- lda #28
+ lda #BTL_W
  sta vwf_w
  asl a
  asl a
@@ -720,9 +726,9 @@ BtListRows:
  tax
  lda.l ArtTable+AR_LP,x
  and #$00FF
- ldx #204
+ ldx #188                ; right edge of the cost (canvas BTL_W * 8 = 208 px)
  jsl VwfPrintNum
- lda #208
+ lda #192
  sta vwf_x
  LPTR StrLP, ptr0
  jsl VwfPrintStr
@@ -742,7 +748,7 @@ BtListRows:
  ldx bt_temp+2
  lda inventory,x
  and #$00FF
- ldx #218
+ ldx #202
  jsl VwfPrintNum
  sec
  sbc #7
@@ -766,9 +772,9 @@ BtListArrows:
  .ai16
  lda #TEXT_ATTR
  sta text_attr
- lda #30
+ lda #29
  sta t0
- lda #1
+ lda #2
  sta t1
  lda #' '
  ldx bt_top
@@ -776,9 +782,9 @@ BtListArrows:
  lda #'^'
 +
  jsl PrintChar
- lda #30
+ lda #29
  sta t0
- lda #BTL_ROWS + 1
+ lda #BTL_ROWS + 2
  sta t1
  lda bt_top
  clc
@@ -792,7 +798,7 @@ BtListArrows:
  rts
 
 ; Description of the entry under the list cursor (UI review r1: battle lists
-; had none) on the strip under the list: VWF tiles 234-255, cols 2-23, row 9.
+; had none) on the strip under the list: VWF tiles 234-255, cols 3-24, row 10.
 ; Item descriptions (ItemDescTable) or Art ones (ArtDescTable) by bt_temp.
 BTD_TILE = 234
 BTD_W = 22                  ; 176 px: the longest description is 148

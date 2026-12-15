@@ -12,6 +12,8 @@ Writes build/gfx/m7_clock.asm (included in bank $EF by src/main.asm):
   M7ClockPalDark    the same 112 colours, the face stopped and dark (phase 2 start)
   M7ClockSteps      8 x 224 bytes: the dark-to-gold turn, step k = PalDark blended (k + 1) / 8 toward
                     Pal (step 7 = M7ClockPal), for a DMA one step at a time (no CPU blending in battle)
+  M7ClockGlowHdma   HDMA ch2 table (sky format, mode 3 CGADD/CGDATA, colour 0 per line): the heart's floor glow
+                    rising to black behind the face, for the Warden's Mode 7 phase (bt_mode7.asm points ch2 at it)
 and build/gfx/m7_clock.png (preview: lit, dark, turned).
 
 Colour plan (same segments as the Argus, so the battle's per-palette hit flash
@@ -219,6 +221,38 @@ def preview(img, path):
     sheet.save(path)
 
 
+# review r3: the Warden's Mode 7 phase sat on flat black. Colour 0 behind the face is HDMA ch2 (the backdrop sky
+# channel), so a sky-format table gives the heart's dark warm floor glow rising to black, and a faint halo at the
+# face's height (lens centre line 97, radius 62). Keys: (line, colour), linear between.
+GLOW_KEYS = [(0, (4, 3, 8)), (32, (4, 3, 8)), (60, (8, 5, 9)), (97, (16, 10, 9)), (134, (12, 8, 8)),
+             (156, (16, 9, 6)), (190, (36, 18, 8)), (223, (66, 34, 12))]
+
+
+def glow_table():
+    """HDMA ch2 table, mode 3 to CGADD/CGDATA (bdkit.sky_table's format): colour 0 per line, 224 lines.
+    A change never lands on a y % 4 == 0 line (window channels 4-7 transfer there)."""
+    words = []
+    for y in range(224):
+        for (y0, c0), (y1, c1) in zip(GLOW_KEYS, GLOW_KEYS[1:]):
+            if y0 <= y <= y1:
+                t = (y - y0) / max(1, y1 - y0)
+                c = [c0[i] + (c1[i] - c0[i]) * t for i in range(3)]
+                break
+        r, g, b = (int(round(v)) >> 3 << 3 for v in c)
+        words.append(gfx.rgb_to_bgr555(r, g, b))
+    for y in range(1, 224):
+        if y % 4 == 0 and words[y] != words[y - 1]:
+            words[y] = words[y - 1]
+    out, y = bytearray(), 0
+    while y < 224:
+        n = 1
+        while y + n < 224 and words[y + n] == words[y] and n < 127:
+            n += 1
+        out += bytes([n, 0, 0, words[y] & 0xFF, words[y] >> 8])
+        y += n
+    return bytes(out) + b'\x00'
+
+
 def main():
     img = draw()
     tiles, mp = to_tiles(img)
@@ -232,7 +266,8 @@ def main():
          'M7ClockChr:', db(b''.join(tiles)), 'M7ClockMap:', db(bytes(mp)),
          'M7ClockPal:', db(gfx.palette_bytes(palette()[16:128])),
          'M7ClockPalDark:', db(gfx.palette_bytes(palette(True)[16:128])),
-         'M7ClockSteps:', db(b''.join(gfx.palette_bytes(blend(k)[16:128]) for k in range(8)))]
+         'M7ClockSteps:', db(b''.join(gfx.palette_bytes(blend(k)[16:128]) for k in range(8))),
+         'M7ClockGlowHdma:', db(glow_table())]
     open(os.path.join(out, 'm7_clock.asm'), 'w').write('\n'.join(L) + '\n')
     preview(img, os.path.join(out, 'm7_clock.png'))
     print(f'm7 clock: {len(tiles)} tiles')

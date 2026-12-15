@@ -703,11 +703,27 @@ StLightBeam:
  sta st_lb_oy
 @on:
  stz st_lb_mode          ; map coordinates
+ lda st_lb_spd
+ cmp #240
+ bcc @turn
+ and #$0003              ; 240-243: a still beam pointing east, south, west or north
+ xba
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a                   ; dir << 14: the angle dir * 64 in the high byte
+ sta st_lb_ph
+ stz st_lb_spd
+ bra @lit
+@turn:
  lda st_lb_on
  bne +
  lda #$4000              ; starts pointing down-left
  sta st_lb_ph
 +
+@lit:
  lda #1
  sta st_lb_on
  jsr StBeamRegs
@@ -1022,6 +1038,13 @@ StSpan:
  sta st_r
  stx st_l
 @clip:
+ lda st_y                ; soft edge: every other line (swapping each frame) pulls both edges in a
+ eor frame_count         ; pixel, so the beam's border dithers over 2 px instead of a hard step
+ and #$0001
+ beq +
+ inc st_l
+ dec st_r
++
  lda st_r
  bmi @dark
  cmp #256

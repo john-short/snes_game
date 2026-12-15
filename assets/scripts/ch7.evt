@@ -446,7 +446,8 @@ script c7_duel
   text "Corvane: Get off my ship. All of you. Run."
   face 1 up
   sfx fire
-  lightbeam 14 11
+  pan 14 6 3
+  lightbeam 14 9 north
   shake 30
   text "He opens the lamp. All of it. The light goes out of the brass cage in one white bar, through the rigging and the black air and down into the Gate's mouth, and the mouth takes it."
   fadewhite 40
@@ -454,6 +455,7 @@ script c7_duel
   shake 40
   wait 30
   lightbeam off
+  pan player 4
   hide 1
   hide 10
   hide 11
@@ -489,11 +491,11 @@ camp:
   hide 2
   setpos player 13 25
   face player up
-  glow 54 94 14 warm
   party osk 10 11 23 right
   party pell 11 15 24 left
   party tamsin 12 14 22 down
   text "Nobody decides to camp. They just stop. Osk finds driftwood that has been down here so long it's gone to stone, and some that hasn't, and makes a fire on the Gate's own floor."
+  spawn 13 fire 13 23 down
   pose osk sit
   pose pell sit
   emote pell music 40
@@ -519,7 +521,7 @@ camp:
   text "Pell[sad]: It's slow. It's so slow."
   text "Mira: Then we'll go and wind it."
   wait 30
-  glow off
+  hide 13
   hide 10
   hide 11
   hide 12

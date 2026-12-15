@@ -83,6 +83,7 @@ ActorSpawn:
 ; names a palette id; ids are given OBJ palette slots in spawn order per map.
 ActorPickPalette:
  .ai16
+ stz actor_pal,x       ; not worn yet (SprPalReclaim)
  lda actor_gfx,x
  asl a
  asl a
@@ -121,12 +122,21 @@ SprPalSlot:
  bne @storm
  cpx #16
  bcc +
- ldx #14                 ; more than 8 palettes on a map: share the last slot
+ jsr SprPalReclaim       ; all 8 taken: reuse one no visible actor wears (a cast scene on a busy map)
+ bcc @reuse
+ ldx #14                 ; more than 8 palettes in view: share the last slot
  bra @found
 @storm:
  cpx #14
  bcc +
+ jsr SprPalReclaim
+ bcc @reuse
  ldx #12
+ bra @found
+@reuse:
+ lda spr_pal_tmp
+ sta spr_pal_ids,x
+ jsr SprPalUpload
  bra @found
 +
  lda spr_pal_tmp
@@ -145,6 +155,46 @@ SprPalSlot:
  plx
  plp
  rtl
+
+; Find a palette slot (X = 0..spr_pal_n-2, step 2) that no active, visible actor wears.
+; Carry clear: X = that slot. Carry set: none. An actor being set up has actor_pal 0
+; (ActorPickPalette clears it first), so it never pins a slot. Staging r3: Hask and the
+; Tern picket hold 8 NPC palettes, so the cast shared slot 7 and wore the wrong colours.
+SprPalReclaim:
+ .ai16
+ ldx spr_pal_n
+@slot:
+ dex
+ dex
+ bmi @none
+ cpx #14                 ; never OBJ palette 3: the portrait face borrows it (face_psave)
+ beq @slot
+ txa
+ lsr a
+ eor #4                  ; slot -> OBJ palette
+ asl a
+ xba                     ; attribute bits 9-11 of actor_pal
+ sta spr_pal_cmp
+ ldy #(NUM_ACTORS-1)*2
+@act:
+ lda actor_flags,y
+ and #AF_ACTIVE | AF_VISIBLE
+ cmp #AF_ACTIVE | AF_VISIBLE
+ bne @next
+ lda actor_pal,y
+ beq @next
+ and #$0E00
+ cmp spr_pal_cmp
+ beq @slot               ; worn: try the next slot
+@next:
+ dey
+ dey
+ bpl @act
+ clc
+ rts
+@none:
+ sec
+ rts
 
 ; Copy palette spr_pal_ids,x into OBJ palette slot x/2 (keeps t0 and ptr0).
 SprPalUpload:

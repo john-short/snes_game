@@ -186,7 +186,7 @@ try:
     warp_to(15, 10, 'fort_signal_1', 'right')
     warp_to(9, 16, 'fort_yard', 'down')
     bunk()
-    grind_yard(25)          # kept for margin; with seeded fights the whole-game review r1 found it unneeded (PLAY_NOGRIND=1)
+    grind_yard(25)          # off by default (playkit.NOGRIND); PLAY_GRIND=1 runs it
     bunk()
     # ---- the keep: Vash ----
     warp_to(23, 9, 'fort_keep_1', 'up')

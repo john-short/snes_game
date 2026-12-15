@@ -367,7 +367,57 @@ def signal_bosun():
     return p.finish(), pal
 
 
+def long_gun():
+    """The Meridian's long gun (Ch7 art r2: it had been the Ch6 sledge bombard): a long iron barrel on a
+    four-truck naval carriage, stepped oak cheeks, a quoin wedge under the breech, breeching rope through the
+    cascabel, a lit match at the vent. Faces right, muzzle at the party; drawn small enough that two guns and
+    the Gun Captain stand side by side (meridian_guns)."""
+    pal = _pal([INK,
+                '#1e2228', '#363c46', '#566070', '#7c8898', '#b4c0cc',   # 2-6 iron
+                '#3a2414', '#5e3c22', '#86603a', '#b08a5a',              # 7-10 oak
+                '#d8c490',                                             # 11 rope
+                '#8a6a2a', '#d0a848',                                  # 12-13 brass
+                '#ff9030', '#fff0a0'])                                 # 14 match glow, 15 spark
+    IR = [2, 3, 4, 5, 6]
+    WD = [7, 8, 9, 10]
+    p = Paint(56, 40, [IR, WD])
+    # far trucks (small, dark), then the carriage bed
+    for x in (14, 36):
+        p.blob(x + 3, 33, 4.2, 4.2, [1, 2, 7], rim=8)
+    # cheeks: stepped, oak, seen from the near side
+    p.poly([(8, 30), (8, 24), (14, 24), (14, 20), (22, 20), (22, 17), (34, 17), (40, 24), (44, 30)],
+           lambda x, y: 8 if y > 26 else 9)
+    p.line(8, 24, 14, 24, 10); p.line(14, 20, 22, 20, 10); p.line(22, 17, 34, 17, 10)
+    p.line(8, 30, 44, 30, 7); p.line(8, 31, 44, 31, 1)
+    p.blob(28, 22, 1.8, 1.8, [12, 13])                               # trunnion cap-square bolt
+    for x in (12, 20, 32):
+        p.set(x, 27, 7)
+    # near trucks: four-spoked wooden wheels on iron axles
+    for x in (12, 34):
+        p.blob(x, 33, 5.0, 5.0, WD, rim=7)
+        p.blob(x, 33, 1.6, 1.6, [2, 4])
+        p.line(x - 4, 33, x + 4, 33, 7); p.line(x, 29, x, 37, 7)
+    # quoin under the breech
+    p.poly([(8, 20), (16, 22), (8, 23)], 10)
+    # barrel: long, tapering, breech left, muzzle swell right
+    p.tube([(6, 18), (28, 15), (50, 11)], 4.6, 3.0, IR, gloss=0.25)
+    p.blob(51.5, 10.8, 2.2, 3.8, IR, rot=-0.15, rim=4)
+    p.blob(52.6, 10.6, 1.0, 2.2, [1, 1], rot=-0.15)
+    p.blob(3, 19, 2.4, 2.4, IR, gloss=0.3)                           # cascabel
+    for (x, y) in ((12, 17), (24, 15.4), (40, 12.6)):                # reinforcing rings
+        for d in range(-5, 6):
+            if p.get(x, y + d) in IR:
+                p.set(x, y + d, 5 if d < -1 else 3)
+    # breeching rope from the cascabel to ring bolts at the bulwark (off left)
+    p.line(3, 19, 0, 24, 11); p.line(3, 20, 1, 27, 11)
+    # the match at the vent: lit
+    p.line(11, 13, 10, 9, 11)
+    p.set(10, 8, 14); p.set(11, 7, 15); p.set(9, 7, 14); p.set(10, 6, 15)
+    return p.finish(), pal
+
+
 PAINTED_CH7B = {
+    'navalgun:long': long_gun,
     'angler:abyss': abyss_angler,
     'crab:abyss': trench_crab,
     'eel:abyss': deep_eel,

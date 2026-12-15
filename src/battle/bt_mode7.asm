@@ -3,11 +3,11 @@
 ;
 ; The great lens (tools/art/m7_argus.py, bank $E0) is one 128x128 picture on
 ; the Mode 7 plane; the party stays on sprites. The screen is split: HDMA ch1
-; writes BGMODE 1 for lines 0-31 (the top message window on BG3: "Enemies
+; writes BGMODE 1 for lines 0-39 (the top message window on BG3, rows 1-4: "Enemies
 ; appear!", art and action names such as Beam Sweep, target names), BGMODE 7
-; for lines 32-151 and BGMODE 1 for 152-223, where the text layer shows the
+; for lines 40-151 and BGMODE 1 for 152-223, where the text layer shows the
 ; command and status windows as usual. While an arts/items list is up (top
-; window rows 0-7, description rows 8-10) the top band grows to 88 lines (M7ModeList; BtM7Tick picks
+; window rows 1-8, description rows 9-11) the top band grows to 96 lines (M7ModeList; BtM7Tick picks
 ; the table every frame from bt_mcur).
 ;  - VRAM words $0000-$3FFF (the BG1/BG2 tile area of a normal battle) hold
 ;    the plane: map in the low bytes, 8bpp chars in the high bytes. Plane row
@@ -166,6 +166,23 @@ BtM7Init:
  stz bd_on               ; no parallax rebuilds (ch1 is ours now)
  lda #M7ModeTable & $FFFF
  sta water_ptr
+ lda bt_bflags            ; the Warden's face: ch2 (the backdrop's colour-0 sky) takes the heart's floor glow
+ and #$0004
+ beq @noglow
+ lda #M7ClockGlowHdma & $FFFF
+ sta water_cptr
+ A8
+ lda #^M7ClockGlowHdma
+ sta $4324
+ lda #$03                ; CGADD, CGDATA twice (sky format)
+ sta $4320
+ lda #<CGADD
+ sta $4321
+ lda hdmaen_shadow
+ ora #$04
+ sta hdmaen_shadow
+ A16
+@noglow:
  ; state
  stz m7_t
  stz m7_punch
@@ -280,17 +297,17 @@ BtM7Wake:
 @done:
  rts
 
-; HDMA ch1: BGMODE 1 (BG3 on top) on lines 0-31, 7 on 32-151, 1 from 152
-; (the status window's top edge, bt_draw BTS_WROW)
+; HDMA ch1: BGMODE 1 (BG3 on top) on lines 0-39 (the message window, rows 1-4),
+; 7 on 40-151, 1 from 152 (the status window's top edge, bt_draw BTS_WROW)
 M7ModeTable:
- .db $20, $09, $78, $07, $01, $09, $00
-; the same while a list is up: Mode 1 on lines 0-87, the list window (rows 0-7) and
-; its description strip (rows 8-10; UI review r2 P2-7: Mode 7 hid it)
+ .db $28, $09, $70, $07, $01, $09, $00
+; the same while a list is up: Mode 1 on lines 0-95, the list window (rows 1-8) and
+; its description strip (rows 9-11; UI review r2 P2-7: Mode 7 hid it)
 M7ModeList:
- .db $58, $09, $40, $07, $01, $09, $00
-; the victory results panel (window rows 0-8): Mode 1 on lines 0-79
+ .db $60, $09, $38, $07, $01, $09, $00
+; the victory results panel (window rows 1-9): Mode 1 on lines 0-87
 M7ModePanel:
- .db $50, $09, $48, $07, $01, $09, $00
+ .db $58, $09, $40, $07, $01, $09, $00
 
 ; An enemy announces an art: punch the zoom in (called from BtAnnounceArt).
 BtM7Punch:
@@ -347,7 +364,7 @@ BtM7Tick:
  AI16
  phx
  phy
- lda #M7ModeTable & $FFFF ; the top band: 32 lines, 88 while a list is up
+ lda #M7ModeTable & $FFFF ; the top band: 40 lines, 96 while a list is up
  ldx bt_mcur
  cpx #$FFFE
  bne +
