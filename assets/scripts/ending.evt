@@ -376,10 +376,10 @@ script e8_ep_home
   text "Rhee: It is good soup. It was good soup six weeks ago, too."
   text "Out past the window, the harbour is full. Old Ennis is sitting on the wall with the rod he lost in the mud, which a child found and brought back to him, and he's caught nothing at all, and he looks happier than anyone has ever seen him."
   fadeout
-  warp ep_brindle 36 9 up
+  warp ep_brindle 37 8 up
 
 script e8_ep_brindle
-  spawn 10 hob 35 9 up
+  spawn 10 hob 36 8 up
   music home
   flood 22
   fadein
