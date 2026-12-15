@@ -1094,6 +1094,9 @@ What changed and why: docs/ECONOMY.md.
   bastions' feet, a cart at the gate, a tarp stack, a barrel.
 - Seagate: a quay over the mud where the sea was (`quay_kerb` decal with steps down, floor kind `mud`), bollards, a
   boat on its side in the mud, a heaped net, the tide's last puddles.
+  Dec 15 (ch5-6 field art r1 #16): a timber slipway down from the steps sinking into the mud, tide and wrack
+  lines in short runs below the quay (inlays `slip`, `tide`), rust-dark mooring rings on the quay face. fort_sea
+  is at 976/1024 tiles: every marked mud cell is unique, so keep basin detail in short runs.
 - The Kestrel's cabin is painted (`ts_fort` room `kestrel`, tileset `fort_kestrel`): hull frames and strakes
   (wall kind `hull`), three brass ports, Tamsin's table and log, the sea chest, the cot, cargo shifted when she
   heeled, the nest in the straw, the moon down the hatch. Signs and triggers kept; the chest moved to (13, 8).
