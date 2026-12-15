@@ -243,9 +243,76 @@ def tamsin_features(img, expr=None):
     return img
 
 
+def corvane(p):
+    """Admiral Corvane: sixties, a long but full face, high cheekbones, a hooked nose, a thin mouth with age
+    lines from the nose, close-cut grey hair at the temple and nape, a black bicorne worn athwart with a lit
+    crown, gold lace at the brim ends and a cockade. Turned less than the heroes so both eyes read. Sad,
+    polite, sure."""
+    p.fill([(11.4, 13.0), (17.0, 12.6), (17.4, 20.0), (16.4, 27.0), (12.6, 27.4), (10.8, 21.0)], H1, tag='hair')
+    p.fill([(12.0, 13.4), (16.4, 13.0), (14.0, 17.0), (12.0, 19.0)], H2, clip='hair')
+    p.fill([(11.0, 22.0), (13.6, 23.0), (13.4, 27.4), (11.6, 26.0)], H0, clip='hair')
+    p.fill([(13.8, 17.6), (16.8, 17.2), (17.4, 25.0), (15.2, 25.6), (13.6, 22.0)], S2, tag='ear')
+    p.fill([(14.6, 18.8), (16.2, 18.6), (16.4, 23.4), (15.2, 23.6)], S0, clip='ear')
+    face = [(16.6, 12.6), (24.0, 11.4), (31.0, 11.8), (34.0, 14.6), (34.6, 19.0), (34.0, 23.0), (33.2, 27.0),
+            (31.0, 31.0), (27.6, 33.8), (24.4, 34.2), (21.4, 33.0), (18.8, 30.0), (17.4, 25.4), (16.8, 19.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(18.8, 30.0), (21.4, 33.0), (24.4, 34.2), (27.6, 33.8), (31.0, 31.0), (29.6, 35.4), (22.0, 35.6)],
+           S0, clip='neck')
+    p.fill([(32.0, 14.4), (34.0, 14.6), (34.6, 19.0), (34.0, 23.0), (33.2, 27.0), (31.0, 31.0), (27.6, 33.8),
+            (30.6, 28.0), (32.0, 21.0)], S1, clip='face')                       # far edge, turned from the light
+    p.fill([(18.2, 23.4), (20.4, 23.0), (20.4, 27.4), (18.6, 26.6)], S1, clip='face')   # hollow under the cheekbone
+    p.fill([(18.4, 20.6), (23.4, 20.2), (22.4, 21.8), (18.4, 22.6)], S3, clip='face')   # cheekbone
+    p.fill([(19.0, 12.6), (27.0, 12.0), (27.4, 14.0), (19.6, 14.4)], S3, clip='face')   # forehead light
+    # hooked nose between the eyes: lit ridge with a bump, shaded far side, a deep nostril
+    p.fill([(26.6, 16.2), (28.2, 16.2), (29.8, 21.4), (30.0, 24.4), (28.0, 25.4), (27.2, 22.0)], S1, clip='face')
+    p.line([(26.4, 16.6), (27.0, 19.6), (27.6, 23.6)], S3, 0.6, clip='face')
+    p.fill([(26.8, 24.8), (29.0, 25.0), (28.6, 26.0), (27.0, 26.0)], S0, clip='face')
+    p.line([(25.0, 25.4), (23.6, 28.6)], S1, 0.6, clip='face')                  # age line to the mouth
+    p.fill([(18.8, 16.4), (25.4, 16.2), (25.2, 19.6), (19.2, 19.6)], S1, clip='face')   # sockets
+    p.fill([(28.8, 16.4), (33.0, 16.6), (32.8, 19.6), (29.0, 19.6)], S1, clip='face')
+    p.fill([(23.4, 30.8), (26.4, 30.6), (26.0, 32.2), (23.8, 32.2)], S3, clip='face')   # chin light
+    p.line([(17.4, 25.6), (18.8, 30.4), (21.2, 33.6)], S0, 1.0)                     # the jaw's edge on the neck
+    # bicorne, worn athwart: a rounded felt crown rising from a swept brim, lit on top
+    hat = [(4.6, 12.0), (10.0, 9.0), (15.0, 7.6), (18.0, 4.4), (23.0, 2.4), (29.0, 2.4), (33.6, 4.6),
+           (36.0, 8.0), (40.0, 9.4), (43.6, 12.6), (37.0, 13.4), (30.0, 12.4), (23.0, 12.0), (16.0, 13.0),
+           (10.0, 13.6)]
+    p.fill(hat, DEEP, tag='hat')
+    p.fill([(18.6, 5.4), (23.0, 3.4), (29.0, 3.4), (31.0, 4.6), (25.0, 5.2), (20.4, 7.0)], C1, clip='hat')
+    p.fill([(17.0, 8.0), (34.6, 8.0), (35.4, 9.4), (16.4, 9.6)], C0, clip='hat')     # the crown's seam on the brim
+    p.line([(5.0, 11.8), (10.0, 13.2), (15.0, 12.8)], ACC, 0.8, clip='hat')
+    p.line([(33.0, 12.4), (38.0, 13.0), (43.0, 12.4)], ACC, 0.8, clip='hat')
+    p.fill([(12.4, 8.6), (14.8, 8.0), (16.4, 9.4), (15.4, 11.6), (12.8, 11.8)], ACC, clip='hat')      # cockade
+
+
+CORVANE_EXPR = {    # near eye (20, 17), far eye (29, 17), brows from (19, 14), mouth (22, 28)
+    None: (['_kkkkk_', 'kWWyDk_', '_WWyyk_', '__mmm__'], ['kkkk', 'WyDk', '_mm_'], ['___aaa', 'aaa___'], ['aaa'],
+           ['__mkkkk', '_______', '_______']),
+    'happy': (['_kkkkk_', 'kWWyDk_', '_kmmmk_', '_______'], ['kkkk', 'kyDk', '____'], ['_aaaa_', 'a____a'], ['aaa'],
+              ['m_____m', '_kkkkk_', '_______']),
+    'sad': (['___kkk_', '_kkyDk_', '_WWyyk_', '__mmm__'], ['kkk_', 'WyDk', '_mm_'], ['____aa', 'aaaa__'], ['a__'],
+            ['__kkk__', '_k___k_', '_______']),
+    'angry': (['kk_____', '_kkkkkk', '_WyDk__', '__mmm__'], ['kkkk', 'yDkk', '_mm_'], ['aaa___', '___aaa'], ['_aa'],
+              ['kkkkkkk', '_mmmmm_', '_______']),
+    'surprised': (['_kkkkk_', 'kWWyDWk', 'kWWyyWk', '_kkkkk_'], ['kkkk', 'WyDk', 'kkkk'], ['aaaaaa', '______'], ['aaa'],
+                  ['__kkk__', '_kDDDk_', '__kkk__']),
+}
+
+
+def corvane_features(img, expr=None):
+    near, far, brow, fbrow, mouth = CORVANE_EXPR[expr]
+    _clear(img, 19, 14, 7, 2)
+    _clear(img, 22, 28, 7, 3)
+    stamp(img, 20 if len(near[0]) == 6 else 19, 17, near)
+    stamp(img, 29, 17, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 15, fbrow)
+    stamp(img, 22, 28, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'mira', 'pell', 'tamsin'}
+DONE = {'corvane', 'mira', 'pell', 'tamsin'}
 
 
 def express(key, base, expr):
@@ -254,7 +321,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 def build(key, expr=None):

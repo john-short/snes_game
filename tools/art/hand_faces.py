@@ -319,47 +319,47 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 
 MAPS['corvane'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-kk...................aDDk.....................kk
-k...................aaDDDDk....................k
-k.................aaaaaaDDDk...................k
-k...............aDaaaaaaaDDDDk.................k
-k.............aaaaaaaaaaaaaDDDDk...............k
-k............aDaaaaaaaaaaaaaaDDDk..............k
-k...........DDaaaaaaaaaaaaaaaaDDDDk............k
-k.........aDaaaaaaaaaaaaWWWaaaaDDDDk...........k
-k........aDaaaDDDDDaaaaaWWWDaaaDDDDDk..........k
-k.......aDDDDDDDDDDDDDDDDDDDDDDDDDDDDk.........k
-k......aDDDkk@@@@kkkDDDDDDDDkkkkDDDDDDk........k
-k.....akkkk@DDDDDDDD@@@@@@@@@@DDDkkkkDk........k
-k....kkk...kDDDDDDDDDDDDDDDDDDDDDk...kkk.......k
-k...........kkkkDDDDDDDDDDDDDDDDDk.............k
-k........kbcccccbakkkkkkkkkkkkkkkk.............k
-k.......kbccbcccballhhhhhhlllllllk.............k
-k.......kbcbbccbaaahhhhhhlllllllllk............k
-k.......kbbcbbcbaallllaahlllllllllk............k
-k.....kkkabbcbbbaallllllalllllllakk............k
-k....kDDkkabbbbaaalllllmmkkllllamk.............k
-k.....kDDkkabbmaallllkkkkkklllkkkk.............k
-k......kbkkabmbaallllmWykkllllykkk.............k
-k......kck..msmllllmllsssmllhlmmlk.............k
-k......kbk..msmlllmlllllllllhllllk.............k
-k......kbk.kssmlllllllllllllhmllmk.............k
-k.......k...ssmlllllllllllllhmllmk.............k
-k...........kmmllmllllllllllhmllkk.............k
-k............kkllmllllllllllllllk..............k
-k..............kmmmlllllllslllllk..............k
-k...............mmmmlllllmlllllkk..............k
-k...............mmmmlllllllllllk...............k
-k...............mmmmllllmllllllk...............k
-k...............mmmmlllmllllllmk...............k
-k..............zzmmmllllssssssmk...............k
-k.........@zzzzzzzmmlllsllllllmyyyyyk..........k
-k......@@@@zzzzzyssmllllllllllxxyyyy@@@k.......k
-k...@@@@@@@xyyyyysssslllllllllxxxxxx@@@@@@k....k
-k..@@@@@xx@yyyyyyssssslllllllyxxxxxxxxx@@@@yyk.k
-kzzz@xxyyyy@yyyyyssssssssllsyyxxxxxxxxxxxyyyyyyk
-kzzyyyyyyyyy@yyyysssssssssssyyxxxxxxxxxxxxxxyyyk
-kzyyyyyyyyyy@@@@@sssssssssssyyxxxxxxxxxxxxxxxxyk
+kk............................................kk
+k......................DDDDDk..................k
+k...................DDDyyyyyyDk................k
+k.................DDDyyyyyyyyyyDk..............k
+k................DDyyyyyDDDDDDDDDk.............k
+k...............DDDDyyDDDDDDDDDDDDk............k
+k..............DDDDDDDDDDDDDDDDDDDDk...........k
+k...........D@@DDxxxxxxxxxxxxxxxxxxDk..........k
+k........DDD@@@@DxxxxxxxxxxxxxxxxxxDDDDk.......k
+k......DDDDDD@@@DDDDDDDDDDDDDDDDDDDDDDDDk......k
+k.....DDDDDDD@@DDDDDDDDDDDDDDDDDDDDDDDDDDk.....k
+k.....kkkkDDDDDDDDDDhhhhhhhllllDkkkkkkkkkkk....k
+k.........k@cccclllhhhhhhhhlllllk..............k
+k..........bccccblllllaaallllllllk.............k
+k..........bcccbbllaaalllllllaaamk.............k
+k..........bccbbbllmmmmmmlhmllllmk.............k
+k..........bcclllllmkkkkklhmmkkkkk.............k
+k..........bcblllllkWWyDkllmmWyDkmk............k
+k..........bbblslllmWWyykllmmmmmmkk............k
+k..........bbblslllhhmmmlllhmmllmk.............k
+k..........bbblsllhhhhhllllhmmllmk.............k
+k..........abblslllllllllllhmmllmk.............k
+k..........kaalsllmmlllllllhmmlmmk.............k
+k...........aablllmmllllllllmmlmmk.............k
+k...........aabbbsmmlllllllssllmkk.............k
+k...........kkkkkklmllllmllllllmk..............k
+k.................sllllllllllllmk..............k
+k.................slllllmkkkklmkk..............k
+k.................slllllllllllkk...............k
+k.................sslllllllllmk................k
+k.................msllllhhlllmk................k
+k.................mmslllllllmsk................k
+k.................mmmsslllllssk................k
+k..............zzzyyysssssssssyk...............k
+k.........@zzzzzzzyyyyyyyyyyyxyyyyyyk..........k
+k......@@@@zzzzzyyzyyyyyyyyyyxyxyyyy@@@k.......k
+k...@@@@@@@xyyyyyyzyyyyyyyyyxyxxxxxx@@@@@@k....k
+k..@@@@@xx@yyyyyyyyyyyyyyyyyxyxxxxxxxxx@@@@yyk.k
+kzzz@xxyyyy@yyyyyyyzyyyyyyyyyyxxxxxxxxxxxyyyyyyk
+kzzyyyyyyyyy@yyyyyyzyyyyyyyxyyxxxxxxxxxxxxxxyyyk
+kzyyyyyyyyyy@@@@@yyyzyyyyyyxyyxxxxxxxxxxxxxxxxyk
 kyyyyyyyyyyyy@yyyyyyzyyyyyxyyyxxxxxxxxxxxxxxxxxk
 kyyyyyyyyyyyyy@@yyyyyzyyyyxyyyxxxxxxxxxxxxxxxxxk
 kyyyyyyyyyyyyyyyy@@yyzyyyxyyyyxxxxxxxxxxxxxxxxxk
@@ -1203,7 +1203,6 @@ def pixels(key):
 # M/S skin shadow tones.
 BIG_EYES = {
     'orla': ((23, 16), (31, 16), 'y'),
-    'corvane': ((22, 21), (30, 21), 'y'),
     'rhee': ((19, 16), (29, 16), 'D'),
     'sallow': ((22, 19), (30, 19), 'D'),
     'ilse': ((21, 16), (30, 16), 'y'),
