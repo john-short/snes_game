@@ -129,11 +129,14 @@ script l6_f1_init
 script l6_f1_enter
   if L6_F1 -> done
   setflag L6_F1
+  pose 1 sit
   text "The first floor of the dome is a long gallery of white marble. Brass cables, thick as a man's arm, climb its walls and vanish into the ceiling: the Index Engine's, running up to the Lantern."
   text "From an oculus in the vault a single shaft of daylight drops onto a brass dish and is thrown sideways across the floor, a bar of light at knee height."
   cast pell
   text "Pell[surprised]: The Lantern's own light. Caught and sent down through every floor. The whole dome is an instrument."
   text "A Proctor is sitting against the wall in a coat gone stiff with old ink, polishing a hand mirror. He gets up when he sees Pell, and doesn't salute."
+  pose 1 none
+  face 1 right
 done:
   uncast
   end
