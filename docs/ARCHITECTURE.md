@@ -389,7 +389,8 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   (`bd_half` = next quarter, `bd_sway`/`bd_x` carried; tick += 4 so the speed is unchanged; `BdOn` builds all four). The field's flood effect owns ch1/ch2 outside battle: battle parks `water_on`
   in `bd_wsave`, points `water_ptr`/`water_cptr` (which the NMI writes to the channels) at its own tables, and
   `BdOff` restores colour 0 and the flood when the battle ends.
-- Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`): after the normal setup `BtM7Init`
+- Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`; flag 4 picks the Warden's clock face
+  from `M7Pics` instead of the Argus, with `M7NoTurretHdma` for the turret window): after the normal setup `BtM7Init`
   writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
   tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
   writes BGMODE 1 for lines 0-31 (the top message window: battle start, art, action and target names), 7 for
