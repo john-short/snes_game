@@ -25,9 +25,9 @@ PALETTES = [
     # 0 Mira (ramps from the battle party): auburn hair, sea-blue coat, dark trousers, brass
     P('#e09468', '#b0402c', '#3464ac', '#2c2434', '#e0b040', boots='#5c4c48', skin_d='#a04c3c',
       hair_d='#5c1c24', hair_l='#e47c4c', clothes_d='#1c2850', pants_d='#181420', accent_d='#8c4820'),
-    # 1 Osk (Varrin wolf-folk): pale muzzle, grey fur, oilskin, amber eyes
-    P('#c4b8a8', '#848898', '#94702c', '#242434', '#806040', boots='#48485c', skin_d='#7c7078',
-      hair_d='#4c4c60', hair_l='#b8bcc8', clothes_d='#4c3418', pants_d='#141420', eyes='#e8a428'),
+    # 1 Osk (Varrin wolf-folk): pale muzzle, grey fur, the portrait's brown oilskin (r2: one coat colour in field, battle and portrait), amber eyes
+    P('#c4b8a8', '#848898', '#785030', '#242434', '#806040', boots='#48485c', skin_d='#7c7078',
+      hair_d='#4c4c60', hair_l='#b8bcc8', clothes_d='#4a3020', pants_d='#141420', eyes='#e8a428'),
     # 2 Pell: blond, academy green robe, satchel leather
     P('#eaa880', '#dcbc58', '#357048', '#2c2830', '#b48850', boots='#5c5048', skin_d='#a85c48',
       hair_d='#8c6424', hair_l='#f8eca8', clothes_d='#183428', accent_d='#6c4428'),
@@ -113,17 +113,17 @@ PALETTES = [
     # 33 Captain Durrow (portrait): grey hair and beard, a black naval cap, dark navy, gold
     P('#e8b898', '#a4a2a0', '#1a1e2a', '#323a4e', '#d8b048', boots='#0e1018', skin_d='#cc9474',
       hair_d='#6c6a6a', clothes_d='#0e1018'),
-    # 34 Wick Aldous (portrait): fair hair, navy coat, brass
-    P('#f2c6a0', '#d4b47a', '#2a3a6c', '#141c3a', '#c8a048', boots='#0c1024', skin_d='#d8a07a',
-      hair_d='#a6844c', clothes_d='#141c3a'),
+    # 34 Wick Aldous (portrait): broad, grey hair and beard, navy coat, brass
+    P('#d8a07a', '#8a8078', '#2a3a6c', '#141c3a', '#c8a048', boots='#0c1024', skin_d='#ae7652',
+      hair_d='#5a504a', hair_l='#aaa298', clothes_d='#141c3a'),
     # 35 Lieutenant Brask (Ch7, the Meridian's deck): grizzled brown hair, the marines' navy, white breeches, gold
     P('#e0ac88', '#7a6656', '#2a3466', '#d8d4c8', '#e0b848', boots='#121016', skin_d='#b87c5c'),
     # 36 Elder Senn (portrait): tawny fur, a cream muzzle, a rust-red elder's coat
     P('#f4e8cc', '#c8a46c', '#7c2c26', '#4a3420', '#d07a48', boots='#2a1c14', eyes='#e8a428',
       hair_d='#a6804e', hair_l='#e4c896', skin_d='#e4c896', clothes_d='#4a1a1a'),
-    # 37 Elder Ash (portrait): slate-grey fur, a pale muzzle, a dark navy coat
-    P('#c8c6c2', '#767684', '#2e3a4c', '#26262c', '#6a7e98', boots='#141418', eyes='#e8b030',
-      hair_d='#585864', hair_l='#9696a4', skin_d='#9696a4', clothes_d='#1c2430'),
+    # 37 Elder Ash (portrait r11): ash-brown fur, a pale muzzle, an oxblood coat
+    P('#cabca8', '#7e6c5e', '#6e3632', '#2a2420', '#94523e', boots='#141010', eyes='#e0a020',
+      hair_d='#605248', hair_l='#a08c7a', skin_d='#a08c7a', clothes_d='#4a2224'),
     # 38 Tobiah (portrait): bald, a white beard, a mustard coat, brown trousers
     P('#cc9a80', '#f4f4f0', '#c8a048', '#5e4634', '#6c4434', boots='#3a2a20', skin_d='#a4705a',
       hair_d='#c8c8cc', clothes_d='#8c6a2c'),
@@ -136,6 +136,10 @@ PALETTES = [
     # 41 Hannah (portrait): brown hair, a sea-blue shawl over a brown dress
     P('#da9676', '#5e4236', '#4a7aa0', '#5a2a1a', '#7a3e30', boots='#2a1c14', skin_d='#b46a50',
       hair_d='#3a2620', clothes_d='#2e5070'),
+    # 42 Nell the net-weaver (Brindle): chestnut hair up, a sea-blue dress, a net-twine apron
+    P('#f0c49c', '#8a4e2c', '#3c6a8c', '#2c3a4c', '#c8b488', boots='#3a2a20'),
+    # 43 village women: dark hair, a mustard-ochre dress, a rust apron string
+    P('#e8b48c', '#3a2820', '#b08a3c', '#5a4a3a', '#a04a30', boots='#3a2a20'),
 ]
 
 # sheets: name -> (palette id, fieldcast spec)
@@ -148,8 +152,8 @@ SHEETS = [
     ('rhee', 9, dict(hair='bun', lower='dress', extras=('apron', 'shawl'))),             # aunt Rhee
     ('villager_m', 4, dict(hair='short')),
     ('fishwife', 12, dict(hair='long', lower='dress', extras=('apron',))),                # Ada, Jory's wife
-    ('villager_f3', 4, dict(hair='bun', lower='dress')),                                 # Nell the net-weaver
-    ('villager_f', 4, dict(hair='long', lower='dress')),
+    ('villager_f3', 42, dict(hair='bun', lower='dress', extras=('apron',))),                                 # Nell the net-weaver
+    ('villager_f', 43, dict(hair='long', lower='dress')),
     ('villager_m2', 5, dict(hair='cap', body='broad')),
     ('villager_f2', 5, dict(hair='bun', lower='dress', extras=('shawl',))),
     ('child', 13, dict(hair='spiky', body='child')),
@@ -182,9 +186,9 @@ SHEETS = [
     ('orla', 28, dict(hair='long', lower='coat', extras=('lamp',))),                         # the first keeper (Hall memories)
     ('robed', 29, dict(hair='hood', lower='robe')),                        # the Clockwrights (memory)
     ('hollow', 30, dict(hair='hood', lower='coat')),                       # a Hollow Keeper: an empty coat
-    ('liss', 31, dict(hair='long', lower='coat', extras=('buttons',))),    # Liss Tolle (the Rime memory)
+    ('liss', 31, dict(hair='bun', body='broad', lower='coat', extras=('buttons', 'collar'))),   # a grown woman, hair up    # Liss Tolle (the Rime memory)
     ('durrow', 33, dict(hair='cap', lower='tails', extras=('beard', 'epaulettes', 'buttons'))),   # Captain Durrow
-    ('wick', 34, dict(hair='short', lower='tails', extras=('epaulettes', 'buttons'))),            # Wick Aldous
+    ('wick', 34, dict(hair='short', body='broad', lower='tails', extras=('beard', 'epaulettes', 'buttons'))),            # Wick Aldous
     ('brask', 35, dict(hair='crop', lower='tails', extras=('moustache', 'epaulettes', 'crossbelt'))),   # Lt Brask (Ch7)
     # named NPCs that had shared a generic sheet; each now matches its portrait (field cast r3)
     ('senn', 36, dict(head='wolf', lower='robe', body='stooped', extras=('shawl', 'cane', 'tail-wolf'))),
@@ -278,8 +282,9 @@ def _rig_hero(name):
     return run
 
 
-for _n in ('osk', 'pell'):
-    CUSTOM_FRAMES[_n] = _rig_hero(_n)
+# Osk and Pell were shipped with rig profiles (field_rig.SHIP) next to fieldcast fronts: two body systems in one
+# sheet, and no relit right frames (sprite review r2 P1-1). All four heroes are fieldcast now; _rig_hero stays
+# for trying rig facings again, but only for all four facings at once.
 
 
 NO_BOB = {'hound'}
