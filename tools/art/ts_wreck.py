@@ -89,8 +89,27 @@ GLASS = [P(5, 7), P(5, 8)]
 LIGHT = [P(5, 9), P(5, 10), P(5, 11), P(5, 12)]
 
 
+DECK_KIND = {'wreck': None, 'wreck_tar': 'tar', 'wreck_wet': 'wet'}
+_kind = [None]
+
+
 def deck_tex(seed, wet=0.0):
-    """Planks running across, lit on the high (left) side of the listing deck."""
+    """Planks running across, lit on the high (left) side of the listing deck. On the gun deck
+    ('tar' kind) the planks run fore-and-aft (down the screen); on the flooded decks ('wet') more
+    of every plank is sodden (early-art r2: one plank texture on six decks)."""
+    if _kind[0] == 'wet':
+        wet = min(0.7, wet + 0.18)
+    if _kind[0] == 'tar':
+        c = _deck_rows(seed, wet)
+        out = Canvas(16, 16)
+        for y in range(16):
+            for x in range(16):
+                out.px[y][x] = c.px[x][y]
+        return out
+    return _deck_rows(seed, wet)
+
+
+def _deck_rows(seed, wet=0.0):
     c = Canvas(16, 16)
     r = random.Random(seed)
     for row in range(4):
@@ -234,9 +253,21 @@ def gap_quadrants(deck):
     return out
 
 
-def build_wreck(outdir=None):
-    ts = Tileset('wreck')
+# per-deck plank colour: the gun deck tarred dark, the flooded decks grey-green with silt
+DECK_PALS = {
+    'tar': H('#0e0a08', '#1e1610', '#2c2018', '#3c2c20', '#4e3a28', '#624a32', '#7a5c3e', '#16100c',
+             '#8a7452', '#ae966a', '#ccb688', '#e4d4a8', '#4a3a28', '#2c3a2c', '#46523a'),
+    'wet': H('#0c0e0c', '#1e201a', '#2c2e24', '#3e3e30', '#52503c', '#686448', '#7e7a58', '#161812',
+             '#7a7458', '#9a9272', '#b8ae8a', '#d4ccaa', '#3a3a2c', '#2c3e30', '#46583e'),
+}
+
+
+def build_wreck(outdir=None, name='wreck'):
+    ts = Tileset(name)
+    _kind[0] = DECK_KIND[name]
     for i, pal in enumerate(PALS, 1):
+        if i == 1 and _kind[0]:
+            pal = DECK_PALS[_kind[0]]
         ts.palette(i, pal)
     ts.cycle(3, 7, 3, 11)        # bilge shimmer
     ts.cycle(5, 9, 3, 13)        # dust turning in the light shafts
