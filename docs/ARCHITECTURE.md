@@ -69,7 +69,7 @@ that overflows is reported by the assembler.
 | `$7E2000` | BG3 tilemap shadow (2 KB) |
 | `$7E2800-$2FFF` | cloud-shadow HDMA tables (double-buffered at `$2800` and `$2C00`, 899 bytes each) |
 | `$7E3400-$37FF` | fog-bank HDMA tables (ch2, double-buffered at `$3400` and `$3600`; the lantern table moved to `$7E2800`) |
-| `$7E8000-$8FFF` | battle FX: ch6 window tables `$8000`/`$8400`, particles `$8800`, wave tables `$8C00`/`$8D00`. In the field: hwfx.asm tables (ch5 `$8000`/`$8400`, ch6 `$8800`/`$8A00`, ch7 `$8C00`/`$8C20`, ch1 swell `$8D00`/`$8F00`) |
+| `$7E8000-$8FFF` | battle FX: ch6 window tables `$8000`/`$8400`, particles `$8800`, wave tables `$8C00`/`$8D00`, wave products `$8E00`, hurt-flash palette save `$8F00`-`$8F8F`. In the field: hwfx.asm tables (ch5 `$8000`/`$8400`, ch6 `$8800`/`$8A00`, ch7 `$8C00`/`$8C20`, ch1 swell `$8D00`/`$8F00`) |
 | `$7E9000-$97FF` | battle: enemy-motion HDMA ch3 tables (`EM_TBL`, double-buffered at `$9000` and `$9400`) |
 | `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
@@ -371,7 +371,7 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   while the player stands on ice and the next cell is free, ignoring the pad (a fight or a trigger mid-slide resumes it). Maps are RLE-compressed.
   BG1 and BG2 maps are 64x32 tiles, streamed a column or row at a time as the camera moves (`StreamMap`).
 - Actors: 16 slots, actor 0 = player. 16x24 sprite frames (192 bytes) are DMA'd when the shown frame changes.
-  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
+  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ When all 8 are taken, `SprPalReclaim` reuses a slot that no active, visible actor wears (not slot 7, the face's).
   palette n XOR 4, so the first four (the leader and early NPCs) are in palettes 4-7, which colour math affects:
   cloud shadows, night and darkness shade them like the ground.
   NPC movement types: still, wander, pace_h, pace_v, face, swing (6, `MT_SWING`: a Deep Clock pendulum, see below); `+watch` (bit 7 of the move byte, `AF_WATCH`) gives

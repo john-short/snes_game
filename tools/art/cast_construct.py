@@ -741,6 +741,19 @@ CAST = {
         body=dict(neck=(17.5, 29.5)), view=dict(yaw=14)),
 }
 
+# Per-face portrait backdrop (r17): slot 1 tinted to stand off each costume (navy coats sank into the shared
+# slate). Each won its blind A/B; Osk, Brannock and Teo lost theirs and keep the slate NAVY.
+BACKDROP = {
+    'ama': '#6a5a44', 'ambry': '#3e5a5c', 'corvane': '#7a6a50', 'durrow': '#6a4a3a',
+    'fenwick': '#5a6648', 'hannah': '#6a4a4a', 'hob': '#3e5a60', 'ilse': '#3a4058',
+    'mira': '#2e4a52', 'orla': '#5a4460', 'orme': '#7a6440', 'pell': '#34406a',
+    'rhee': '#3a5a5e', 'sallow': '#6a7a5a', 'solenne': '#4a3a52', 'tamsin': '#6e4e56',
+    'tidewife': '#6a5040', 'tobiah': '#2e3a5a', 'vash': '#7a5a40', 'wick': '#5e6040',
+    'wren': '#4a3c56',
+}
+for _k, _c in BACKDROP.items():
+    CAST[_k]['pal'][1] = _c
+
 EXPR_CAST = ('mira', 'pell', 'tamsin', 'hob', 'solenne', 'sallow', 'corvane')     # the party (Osk's are hand maps in osk_portrait.py)
 EXPRESSIONS = ('happy', 'sad', 'angry', 'surprised')
 
