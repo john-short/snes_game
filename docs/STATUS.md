@@ -1048,7 +1048,8 @@ What changed and why: docs/ECONOMY.md.
   icon is a shut eye (the struck eye read as a stray glyph); the Deep Clock floor clock drops numerals that sit
   under the battle windows ("IX" peeked out below them as "1x"), and the Mode 7 face spaces unlike letters 2 px.
   Battle FX r8 (Dec 15): battle ailments are tags, a solid 7x7 block with the letter cut out (P poison, Z sleep,
-  B blind, S silence; KO skull, swallow jaws), font.py VWF_BADGE: the small pictures read as garbage to 3/3.
+  B blind, S silence; KO skull, swallow jaws), font.py VWF_BADGE: the small pictures read as garbage to 3/3. Battle FX r9: LP and the tags 3 px left
+  (LP ends x 145, tags at 148/157) so the second tag keeps a gap from the frame.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
