@@ -207,6 +207,7 @@ script b6_home
   text "Mira[surprised]: Yesterday?"
   text "Rhee: I shook you at noon. I shook you at supper. I sat on the end of your bed half the night, the way I sat with your mother."
   move player up
+  pose 10 sit
   text "Across the room, Father is out of bed: in a chair by the window, a stick across his knees, his bad side held carefully away from the arm."
   text "Hob: Leave her be, Rhee."
   text "Rhee: I will not leave her be. You know what that is. You know what that sleep is, Hob."
@@ -217,6 +218,7 @@ script b6_home
   move 11 down
   move 11 down
   hide 11
+  pose player sit
   text "Mira sits by the window. Outside, the bay is still mud as far as the point, but there's a gleam in the channel past the harbour wall, a long flat silver line that wasn't there a month ago."
   text "Hob: Four. Four towers. I counted them from this window, nights. I can see the Lantern from here, if I lean, and the Skerry's a red star south-east, low."
   text "Hob: Osk says you fell asleep at the tiller and never stirred when he took it. Osk can't take a tiller from a sleeping cat without waking it."

@@ -961,6 +961,7 @@ script q6_stair
   choice -> wait
   uncast
   battle gale_m3
+  pose 3 kneel
   text "The sergeant goes down on one knee, breathing hard, and stays there. He doesn't reach for his rifle."
   text "Brannock: Go on, then. Go and break the Admiral's lamp. I'll be here when he asks me why."
   goto passed

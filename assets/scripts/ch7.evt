@@ -145,6 +145,7 @@ script c7_hull
   end
 
 script c7_marine
+  pose 2 sit
   text "A marine sits on the slab with his musket across his knees, looking at the ship."
   text "Marine: Lieutenant Hale. ...They said you'd be the one who came."
   cast tamsin pell
