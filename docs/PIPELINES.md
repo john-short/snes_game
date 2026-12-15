@@ -250,7 +250,17 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    inner field. Crown: `radial` (spec key) inlay rings and spokes plus the hanging crown ring's shadow.
    `heart` backdrop: the arms' housing (brass collar open onto the works, a ribbed shoulder ring, two
    pistons, three chains). m7_clock: wall 7 tiles above the face (MU 7, MH 23; no black band), odd panel
-   rows staggered, a gear pair over the face. Tried and dropped (lost the A/B): a graded 4-step wheel band,
+   rows staggered, a gear pair over the face. Art r9: m7_clock MU 10 / MH 26, and Mode 7 battles keep lines
+   0-39 in Mode 7 while no top message is up (`m7_top`, set by bt_draw MsgShow/MsgHide; `M7ModeFull`), so the
+   face phase has no black band. Heart: stands on the XII/III/VI/IX axes (`STAND_FEET`, `STAND_CELLS`), the
+   minute hand at X (ten to twelve), alternate states `lit3` (three, six, nine) and `lit4` (twelve) with lit
+   heads and warm pools (`stand_pool`: the face's own pixels lifted in palette 6) for the ending
+   (ending.evt e8_after calls tw_clock_heart_lit3/lit4); the heart map has 64 spare cells for alternate
+   states, so only the lamp heads' and pools' cells are listed. Hall: `contact` (spec key) ellipse shadows at
+   the plinths' feet replace the `cast` rectangles. Escapement: `escape_pit_decal` (escape wheel with hooked
+   teeth on TEETH, the anchor and its pallets) in the west pit; oil stains are ragged and rarer (clock_esc
+   was at 1025/1024 tiles with more). Pendulum: `beat_plate_decal` (a fan of brass graduations over the swing,
+   +-42 degrees, floor palette) behind each ledge's groove. Tried and dropped (lost the A/B): a graded 4-step wheel band,
    tread lanes and deep brass-capped crown pits in the escapement, a 4 px pendulum rod.
    Art r4 P2: `plate_floor` adds plate variants (tread lozenges, brass inlay band, oil stain, crack) on one
    plate in five and fewer dark plates (r5 dropped the brass inlay: an orphan gold dash); `_post` darkens 3 px of floor along each wall's foot; the shaft uses
@@ -569,7 +579,7 @@ of all four in `$F1` (`BattlePartyPtr2`; `PARTY_BANKS`). The attack (`BtAttackAn
 5 frames), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 6, follow-through (8 frames easing back), idle;
 victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victory is their own (Osk plants the
 harpoon, Tamsin holds a smoking pistol by the shoulder; r14: Osk punches from a crouch then leaps with the harpoon up, Tamsin
-holds the pistol down smoking then raises it in a jump). Tamsin's pistol is `battle_rig.PISTOL_LEN()` px (10 since r14).
+holds the pistol down smoking then raises it in a jump). Tamsin's pistol is `battle_rig.PISTOL_LEN()` px (8 since r15; 10 read as a sword). Idle overrides in R11 use key 0 and carry into the breath frame 10.
 Tamsin and Mira get `rim_light(back2=True)`: the back edge two ramp steps up so they hold on dark stages. Pose overrides that
 won blind A/Bs live in `battle_party.R11` by ask (`R11_ON`); `R11_OFF=ask,...` (and `rim`, `pistol`) builds without one, for A/B sheets. Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.

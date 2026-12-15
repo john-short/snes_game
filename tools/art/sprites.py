@@ -154,6 +154,11 @@ PALETTES = [
     # 46 the Meridian's gunners: powder-grimed, white duck shirts, navy slops, red knit caps
     P('#c8946e', '#3a2a20', '#d8d4c8', '#2a3466', '#b03a2a', boots='#2a1c18', skin_d='#8a5a40',
       clothes_d='#9a968c', accent_d='#7a1e18'),
+    # 47 Imogen Corvane (the epilogue roof): her father's grey eyes, long near-black hair, a black mourning dress
+    # with a white collar and a jet brooch
+    # (charcoal, not ink black, so the folds and her hair read on the night roof)
+    P('#ecc4a4', '#3c3038', '#403c4c', '#24222a', '#9a9ab4', boots='#121014', eyes='#4a5468', skin_d='#c09078',
+      hair_d='#1c161c', hair_l='#6e6070', clothes_d='#211e28'),
 ]
 
 # sheets: name -> (palette id, fieldcast spec)
@@ -168,6 +173,7 @@ SHEETS = [
     ('fishwife', 12, dict(hair='long', lower='dress', extras=('apron',))),                # Ada, Jory's wife
     ('villager_f3', 42, dict(hair='bun', lower='dress', extras=('apron',))),                                 # Nell the net-weaver
     ('villager_f', 43, dict(hair='long', lower='dress')),
+    ('imogen', 47, dict(hair='long', lower='dress', extras=('collar',))),   # Corvane's daughter (epilogue)
     ('villager_m2', 5, dict(hair='cap', body='broad')),
     ('villager_f2', 5, dict(hair='bun', lower='dress', extras=('shawl',))),
     ('child', 13, dict(hair='spiky', body='child')),

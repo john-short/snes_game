@@ -311,10 +311,13 @@ def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None):
                 sub[np.roll(m, 1, 0) & inside] = PL[1]
             elif v < 0.12:                                  # (r5: a brass inlay band read as an orphan gold dash)
                 continue
-            elif v < 0.17:                                  # an oil stain
-                cx, cy = r.uniform(8, pw - 8), r.uniform(8, ph - 8)
-                d = np.hypot((sx - cx) / r.uniform(5, 9), (sy - cy) / r.uniform(3, 6))
-                sub[inside & (d < 1)] = PL[0]
+            elif v < 0.135:                                 # an oil stain (art r9: a ragged smear, not a stamped disc)
+                cx, cy = r.uniform(9, pw - 9), r.uniform(9, ph - 9)
+                m = np.zeros_like(inside)
+                for _ in range(4):
+                    ox, oy = cx + r.uniform(-5, 5), cy + r.uniform(-3, 3)
+                    m |= np.hypot((sx - ox) / r.uniform(1.5, 4.5), (sy - oy) / r.uniform(1, 2.5)) < 1
+                sub[inside & m] = PL[1]
             else:                                           # a crack
                 yy = r.randrange(6, ph - 6)
                 for i in range(r.randrange(8, pw - 6)):
@@ -1003,6 +1006,61 @@ def crown_pit_decal(w=64, h=48):
     out[(np.abs(ys - 7) < 0.6) & (xs > 6) & (xs < cx + 2)] = MB[1]
     pal_ = (np.abs(xs - cx) < 2.5) & (ys >= 6) & (ys < cy - R + 5)
     out[pal_] = MB[3]
+    return _np_canvas(out)
+
+
+def escape_pit_decal(w=64, h=48):
+    """Art r9 (the escapement's floors flat, 3/3): the escapement itself in a pit, its hero piece. The escape
+    wheel's hooked teeth (riding the TEETH cycle) and, over it, the anchor: an iron bow on a brass arbor with
+    a pallet down into the teeth at each end. Coaming and dark as crown_pit_decal; machine palette."""
+    xs, ys = _grid(h, w)
+    out = np.full((h, w), M_INK)
+    out[(xs < 3) | (ys < 3) | (xs >= w - 3) | (ys >= h - 3)] = MI[2]          # the coaming
+    out[(ys < 1) | (xs < 1)] = MI[3]
+    out[(xs >= w - 1) | (ys >= h - 1)] = M_INK
+    out[(ys >= 3) & (ys < 6) & (xs >= 3) & (xs < w - 3)] = MI[0]             # its inner lip in shadow
+    cx, cy = w / 2 - 0.5, h / 2 + 5
+    dx, dy = xs - cx, ys - cy
+    d = np.hypot(dx, dy)
+    a = np.arctan2(dy, dx)
+    R = 15.0
+    teeth = 15
+    # hooked teeth: each a sawtooth ramp out to R + 4, a straight back
+    ph = ((a + math.pi) / (2 * math.pi) * teeth) % 1
+    tip = R + 4.5 * (1 - ph)
+    tz = (d > R - 2) & (d <= tip)
+    k4 = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 4) % 4).astype(int)
+    out[tz] = np.array(TEETH)[k4][tz]
+    lit = np.clip(0.55 - 0.5 * dx / R - 0.45 * dy / R, 0, 1)
+    rim = (d <= R - 2) & (d > R - 4.5)
+    out[rim] = np.where(lit[rim] > 0.5, MB[3], MB[2])
+    web = (d <= R - 4.5) & (d > 3.5)
+    out[web] = M_INK
+    for k in range(4):
+        t = k * math.pi / 2 + 0.4
+        across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
+        sm = web & (across < 1.5) & ((dx * math.cos(t) + dy * math.sin(t)) > 0)
+        out[sm] = MB[2]
+    out[d <= 3.5] = MB[4]
+    out[d <= 1.4] = MB[0]
+    # the anchor: arbor above the wheel, a bow out to two pallets dipping into the teeth at +-50 degrees
+    ax, ay = cx, cy - R - 7
+    for sgn in (-1, 1):
+        t = math.radians(-90 + sgn * 50)
+        px_, py_ = cx + (R + 1) * math.cos(t), cy + (R + 1) * math.sin(t)
+        for i in range(41):
+            u = i / 40
+            bx = ax + (px_ - ax) * u
+            by = ay + (py_ - ay) * u - 5 * math.sin(u * math.pi)
+            m = np.hypot(xs - bx, ys - by) < 2.0
+            out[m] = MI[3]
+            out[m & (ys < by - 0.6)] = MB[1]
+        pm = np.hypot(xs - px_, ys - py_) < 2.4                                # the pallet: a brass jewel
+        out[pm] = MB[4]
+        out[pm & (xs > px_) & (ys > py_)] = MB[2]
+    out[np.hypot(xs - ax, ys - ay) < 3.6] = MI[3]
+    out[np.hypot(xs - ax, ys - ay) < 2.2] = MB[4]
+    out[np.hypot(xs - ax + 0.6, ys - ay + 0.6) < 0.9] = MB[5]
     return _np_canvas(out)
 
 
@@ -1711,6 +1769,36 @@ def sweep_decal(w):
     return _np_canvas(out)
 
 
+def beat_plate_decal(rx=84, ry=34):
+    """Art r9 (pendulum floors flat, 3/3): the beat plate under each pendulum, its set piece. A fan of brass
+    graduations let into the plates behind the groove, spanning the swing (+-42 degrees), a long ray at
+    each 6 degrees and a longer at each 18, an arc rim, the zero ray bright, two stops at the ends. Seen in
+    the floor's perspective (squashed rx:ry). Floor palette only."""
+    w, h = 2 * rx + 4, ry + 4
+    xs, ys = _grid(h, w)
+    cx, cy = w / 2, h - 1.0
+    u, v = (xs - cx) / rx, (cy - ys) / ry
+    rr = np.hypot(u, v)
+    ang = np.degrees(np.arctan2(u, v))                 # 0 straight up the plates (away from the viewer)
+    out = np.zeros((h, w), int)
+    fan = (rr <= 1) & (np.abs(ang) <= 44)
+    out[fan & (rr > 0.12)] = PL[0]                     # the plate's sunk face, a step down
+    out[fan & (np.abs(rr - 0.97) < 0.03)] = BR[0]      # the rim
+    out[fan & (np.abs(rr - 0.3) < 0.04)] = BR[0]
+    out[fan & (np.abs(np.abs(ang) - 43) < 1.2) & (rr > 0.12)] = BR[0]
+    for deg in range(-42, 43, 6):
+        long_ = deg % 18 == 0
+        r0 = 0.5 if long_ else 0.66
+        m = fan & (rr > r0) & (rr < 0.95) & (np.abs(ang - deg) * np.pi / 180 * rr * rx < (0.9 if long_ else 0.6))
+        out[m] = BR[2] if deg == 0 else (BR[1] if long_ else BR[0])
+    for deg in (-42, 42):                              # the stops
+        t = math.radians(deg)
+        sx, sy = cx + rx * 0.97 * math.sin(t), cy - ry * 0.97 * math.cos(t)
+        out[np.hypot(xs - sx, (ys - sy) * 1.6) < 3.2] = BR[1]
+        out[np.hypot(xs - sx + 0.8, (ys - sy) * 1.6 + 0.8) < 1.4] = BR[2]
+    return _np_canvas(out)
+
+
 def chalk_decal(w, h, seed):
     """Pell's working, chalked across the plates round the dial lock: columns of figures, a ring
     diagram, a long sum that runs out of floor (glint on the plate, floor palette only)."""
@@ -1859,8 +1947,9 @@ def chair_decal():
     return c
 
 
-# art r8: each stand's foot (px) on the heart's face (centre C(16.5), C(18.5) = 264, 296)
-STAND_FEET = [(264, 238), (356, 302), (292, 430), (176, 352)]
+# each stand's foot (px) on the heart's face (centre C(16.5), C(18.5) = 264, 296)
+STAND_FEET = [(264, 240), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes
+STAND_CELLS = [(16, 14), (22, 19), (18, 25), (10, 19)]           # the cell each foot stands in (blocked)
 
 
 def lampstand_decal(lit=False):
@@ -1989,8 +2078,8 @@ def face_decal(r=128):
         out[m] = col
         out[m & (across > wid - 1)] = colk
     hand(-100, r - 50, 7.5, GOLD[1], GOLD[0])     # art r7: heavier hands (they read as needles)
-    hand(180, r - 28, 5, GOLD[1], GOLD[0])
-    for (ang_deg, L_) in ((-100, r - 50), (180, r - 28)):          # a dark spine down each
+    hand(210, r - 28, 5, GOLD[1], GOLD[0])       # art r9: ten to twelve (the minute hand left IX for its stand)
+    for (ang_deg, L_) in ((-100, r - 50), (210, r - 28)):          # a dark spine down each
         t = math.radians(ang_deg)
         along = dx * math.cos(t) + dy * math.sin(t)
         across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
@@ -2164,6 +2253,9 @@ def _post(spec, r):
         sub = col[y0:y0 + hh, x0:x0 + ww]
         m = (a % 16) != 0
         sub[m[:sub.shape[0], :sub.shape[1]]] = a[:sub.shape[0], :sub.shape[1]][m[:sub.shape[0], :sub.shape[1]]]
+    for (ccx, ccy, crx, cry) in spec.get('contact', ()):
+        m = F & ((col // 16) == 1) & (np.hypot((xs - ccx) / crx, (ys - ccy) / cry) <= 1)
+        col[m] = DK[col[m]]
     for (x0, y0, w, h, strength) in spec.get('cast', ()):
         # a cast shadow (down-right), only on floor and pit
         sh = (xs >= x0 + 3) & (xs < x0 + w + 3) & (ys >= y0 + 3) & (ys < y0 + h + 3)
@@ -2288,7 +2380,7 @@ def rooms():
         # art r6: the chambers' middles were bare grid: conduit grates and inspection hatches, flat on the plates
         post_decals=[(C(26), C(19), crown_pit_decal()), (C(29), C(14) + 4, hatch_decal()),
                      (C(19), C(21), grate_decal(32, 16)), (C(20) + 4, C(15), hatch_decal()),
-                     (C(11), C(20), crown_pit_decal()), (C(7), C(19), grate_decal(32, 16))],
+                     (C(11), C(20), escape_pit_decal()), (C(7), C(19), grate_decal(32, 16))],
         # art r7: light falling in bands from the slits in the works wall, across each chamber
         bands=[(C(2), C(13), 18, C(10), 0.6), (C(12) + 6, C(13), 14, C(10), 0.6),
                (C(19), C(13), 16, C(10), 0.6), (C(26) + 8, C(13), 20, C(10), 0.6)],
@@ -2371,7 +2463,8 @@ def rooms():
         block=[(C(14) + 2, C(34) + 12, C(14) + 30, C(34) + 28)],
         pools=[(C(4) + 8, C(7) + 14), (C(22) + 8, C(33) + 14)],
         # art r6: each ledge's groove where its bob's shadow runs (rows 11, 20, 29: ch8.py), and a grate
-        post_decals=[(C(3) + 4, C(y + 1) + 1, sweep_decal(C(20) - 8)) for y in (11, 20, 29)]
+        post_decals=[(C(13) + 8 - 86, C(y + 1) + 3 - 38, beat_plate_decal()) for y in (11, 20, 29)]
+                    + [(C(3) + 4, C(y + 1) + 1, sweep_decal(C(20) - 8)) for y in (11, 20, 29)]
                     + [(C(5), C(9) + 6, grate_decal(32, 16)), (C(19), C(28) + 4, grate_decal(32, 16))],
         inlays=[('glow', C(14), C(36), 40, 20)] + [('glow', (a[0] + a[2]) // 2, (a[1] + a[3]) // 2 + 4, 18, 10)
                                                    for a in alc],
@@ -2414,8 +2507,10 @@ def rooms():
               + [(C(x) + 34, C(y) + 4, C(x) + 46, C(y) + 14) for x in RELICS_TOP for y in (12, 19)],
         inlays=[('glow', C(4), C(15), 44, 26)] + [('glow', C(x) + 8, C(y) + 14, 22, 10) for (x, y) in top_row + bot_row],
         runner=(C(1), C(14) + 2, C(37), C(16) - 2),
-        cast=[(C(x) - 10, C(y) + 16 - 76, 38, 76, 0.45) for (x, y) in top_row]
-             + [(C(x) - 4, C(y) + 16 - 50, 26, 50, 0.45) for (x, y) in bot_row[:-1]],
+        # art r9: the cast rectangles read as tile-shaped maroon backing (3/3); a contact shadow at each
+        # plinth's foot, falling right (light from the upper left)
+        contact=[(C(x) - 12 + 40 + 1, C(y) + 14, 9, 3) for (x, y) in top_row]
+                + [(C(x) - 6 + 28 + 1, C(y) + 14, 7, 3) for (x, y) in bot_row],
         alts=[('open', dict(decals=door_open, block=sblock), [(37, 14), (37, 15)], 'set'),
               ('clear', dict(decals=[(C(32) - 6, C(19) + 16 - 58, statue_decal(empty=True, lamp=True))]),
                [(32, 17), (32, 18), (32, 19), (33, 17), (33, 18), (33, 19)], 'set')],
@@ -2465,7 +2560,34 @@ def rooms():
     )
     # ==== the heart: the clock face, the keeper's chair, four lamp stands ====
     face = face_decal(128)
-    stands = [(16, 14), (22, 18), (18, 26), (11, 21)]           # the cells they block (twelve, three, six, nine)
+    stands = STAND_CELLS                                          # twelve, three, six, nine
+
+    def stand_pool(fx, fy):
+        # art r9 (the finale lamps never lit): a lit stand's warm pool on the dial, the face's own pixels two
+        # or three steps up the cloth palette's warm greys (one, dithered, at the edge); same palette, so no mixed tiles
+        pw, ph = 48, 20
+        x0, y0 = fx - pw // 2, fy - ph // 2 + 2
+        a = np.zeros((ph, pw), int)
+        bay = _bay(ph, pw)
+        for yy in range(ph):
+            for xx in range(pw):
+                e = math.hypot((xx - pw / 2 + 0.5) / (pw / 2), (yy - ph / 2 + 0.5) / (ph / 2))
+                if e > 1:
+                    continue
+                v = face.px[y0 + yy - (C(18.5) - 128)][x0 + xx - (C(16.5) - 128)]
+                if v in FACE:
+                    k = FACE.index(v)
+                    up = 3 if e < 0.35 else (2 if e < 0.65 else (1 if bay[yy, xx] < (1 - e) * 2.6 else 0))
+                    if up:
+                        a[yy, xx] = FACE[min(k + up, 7)]
+                    if e < 0.32 and bay[yy, xx] < (0.32 - e) * 2.4:
+                        a[yy, xx] = GOLD[0]                 # the flame's warmth right under the lamp
+        return (x0, y0, _np_canvas(a))
+    lit_dec, lit_cells = [], []
+    for (fx, fy) in STAND_FEET:          # the map keeps 64 spare cells for alternate states: the lamp head's and
+        lit_dec.append([stand_pool(fx, fy), (fx - 10, fy - 47, lampstand_decal(lit=True))])   # the pool's only
+        lit_cells.append(sorted({(x // 16, y // 16) for x in range(fx - 7, fx + 9) for y in range(fy - 46, fy - 33)}
+                                | {(x // 16, y // 16) for x in range(fx - 24, fx + 24) for y in range(fy - 8, fy + 12)}))
     R['clock_heart'] = dict(
         w=32, h=34, seed=871, kind='plate', wall='works', mass='pit', void_mass='pit',
         floor=[('ell', C(16.5), C(18.5), C(9), C(9)), ('rect', C(15), C(27), C(18), C(34))],
@@ -2477,6 +2599,9 @@ def rooms():
                + [(fx - 10, fy - 47, lampstand_decal()) for (fx, fy) in STAND_FEET],
         block=[(C(16) + 6, C(18), C(17) + 10, C(19) + 8)] + [(C(x), C(y), C(x + 1), C(y + 1)) for (x, y) in stands],
         treads=[('rect', C(15), C(27), C(18), C(34))],
+        # the finale (ending.evt e8_after): three lamps lit, then Orla's at twelve
+        alts=[('lit3', dict(decals=sum(lit_dec[1:], [])), sorted(set(sum(lit_cells[1:], []))), 'set'),
+              ('lit4', dict(decals=lit_dec[0]), lit_cells[0], 'set')],      # Orla's at twelve, after lit3
     )
     return R
 

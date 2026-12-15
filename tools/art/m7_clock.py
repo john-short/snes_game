@@ -203,9 +203,9 @@ def draw():
 # panels, trains of meshing gears let into the wall, a dark foot where the floor starts (below that the
 # plane is transparent, so the floor glow and the gold ring still show). Periodic in 32 px cells so its tiles repeat
 # (256 chars in all). The face no longer turns (bt_mode7.asm), so the wall stays put; it scales with the face.
-ML, MU = 6, 7              # tiles of wall left of and above the face (art r8: 3 -> 7, a black band showed above)
-MW, MH = 40, 23            # the map: 40 x 23 tiles (the face at ML, MU)
-WALL_ROWS = 19             # wall rows; the plane is transparent below (screen line ~124 at rest)
+ML, MU = 6, 10             # tiles of wall left of and above the face (art r9: lines 0-39 show the plane too)
+MW, MH = 40, 26            # the map: 40 x 26 tiles (the face at ML, MU)
+WALL_ROWS = 22             # wall rows; the plane is transparent below (screen line ~124 at rest)
 # art r8 (a regular square grid, gears only at the edges): odd panel rows stagger by half a panel, and a gear
 # train runs over the face's head as well as down the sides
 GEAR_CELLS = [(7, 2), (8, 2), (8, 3), (9, 1), (0, 3), (2, 0), (3, 0), (5, 1)]   # 32 px cells holding a gear

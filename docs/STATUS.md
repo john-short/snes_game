@@ -334,6 +334,14 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r9 fixes (review 7.3, milestones/ch8-art-r9/): the Warden's face phase shows the wall on lines 0-39 when
+  no message is up; the heart's lamp stands sit on the XII/III/VI/IX axes and light in the ending (three, then
+  Orla's at twelve) with warm pools; the party and Orla stand beside them; Hall statues lose their shadow
+  boxes (contact shadows); the escapement's west pit holds the escape wheel and anchor (won its blind A/B 3/3).
+  r9 leftovers (blind A/B 3/3 each): a brass beat plate (the swing's protractor) on each pendulum ledge; the
+  crown dims the full CLK_DIM level. The wells' kept lamp (a save shrine) stays lit when cold, like the crown's.
+  Open: pendulum rods (an ink edge both sides tied in A/B, not shipped), sung bloom (battle FX), Mira's chair pose
+  (staging).
 - Art r8 fixes (review 7.2, milestones/ch8-art-r8/; blind A/B per fix, only clear winners shipped): keepers
   redrawn with their own poses and relics, clean stone ramps (the checker was the cast shadow darkening the
   stone), teal rim and verdigris; Hall far works lifted; heart lamp stands bigger and in view, 2 px numerals,
@@ -1063,6 +1071,11 @@ What changed and why: docs/ECONOMY.md.
   - A back-light rim two ramp steps up on the back edge of Tamsin and Mira (`rim` flag, rim_light back2), 2-0-1.
   - Still flagged: legs frozen through Osk's and Tamsin's attacks, first victory beats read hunched, and dark boots
     sink on dark stages.
+- Battle party r15: Tamsin's pistol is 8 px and at idle she carries it raised at the chest (`grip` ask and the `short`
+  flag), won 2-1 (milestones/battle-party-r15). The 10 px pistol held low read as a sword at real size. Still flagged:
+  the motion frame's speed lines read as a cutlass swipe, and the gun is hidden in the wind-up.
+- A 3D full-body rig prototype of Tamsin (ray-cast volumes, IK) lost an in-game A/B 3-0 and was not kept in the repo
+  (milestones/battle-party-3d/review/ab.md, scripts/).
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
