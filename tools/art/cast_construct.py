@@ -565,7 +565,8 @@ def rims(img):
                 img[y][x] = S2
     for y in range(18, 36):                  # form shadow on the underside of the jaw and chin
         for x in range(2, N - 2):
-            if img[y][x] == S2 and img[y + 1][x] == INK and img[y - 1][x] in (S2, S3):
+            if img[y][x] == S2 and img[y + 1][x] == INK and img[y - 1][x] in (S2, S3) \
+                    and img[y + 2][x] not in (S0, S1, S2, S3):    # ink with skin under it is a mouth, not the jaw
                 img[y][x] = S1
     return img
 

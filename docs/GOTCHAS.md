@@ -614,13 +614,21 @@ merge, since an edit to the same line by two threads keeps both versions.
   `VWF_FIELD_TILES`. Battle tiles 216-233 and 382-383 are the only free ones now.
 - The battle status rows are 12 px apart on one canvas, so two members share a tile row: no per-member palette.
   The active member gets the cursor glyph, a fallen one the KO icon (no gold or grey names).
-- Event flag numbers come from scriptc's first-use order and shift when scripts change, so an SRAM save from an
-  older build reads the wrong flags (the file screen showed "Chapter 8" at the Rime Light). Test the file screen
-  with saves made from states of the same build (`mksave`-style), not an old `.srm`.
+- Event flag numbers come from scriptc's first-use order and map ids from the sorted map files, so both shift
+  between builds. The file screen therefore shows the chapter and location stored in the file meta at save time
+  (FORMATS.md, `SAVE_STAMP`), not ones worked out from flags or the map id; only files saved before the meta show
+  "Older save". Loading such a file can still restore flags that mean other things now.
 - `VwfSync` (inside every `VwfOpen`) waits for the whole dirty range, and a tap that lands during that wait is
   lost (WaitFrame consumes it). The battle status canvas (126 tiles at 256+) merged into the message range made
   each sync ~8 frames and the bots' boss win rates fell (Vash 100% -> 44%). It now has its own range
   (`vwf_lo2/hi2`), uploaded only when the main range is empty: keep big, often-redrawn canvases out of the main range.
+- Battle menu taps used to stall 3-7 frames because every step re-rendered the whole command box and status
+  window through VWF. Cache what was drawn and repaint only changed rows (bt_draw `BtsRow`, `BtCmdCanvas`). To
+  find a stall, sample `nmi_ready` once per emulated frame: runs of 0 are lag frames (one run per tap = its cost).
+- The VWF dirty range is one span (`vwf_lo..vwf_hi`, 48 tiles a frame): drawing into two far-apart canvases
+  uploads everything between them (list 0-167 plus description 234-255 = 256 tiles, 6 frames). Put a second
+  canvas through range 2 or keep canvases adjacent. Battle lists fill their canvases before mapping them
+  (`VwfMap`) and only clear the tile rows that hold entries.
 - Menu RAM (`$1800+`, menu.inc) is shared with battle RAM, so after a fight every menu var holds battle data. A
   var that a per-frame routine reads (like `m_faces` in `MnDrawPortraits`) must be cleared in `MnBegin`: a stale
   `m_faces` drew junk faces and clobbered t4-t6 under other menus' loops.
@@ -755,3 +763,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
+  every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
+  together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
+- A palette cycle only animates pixels still in its palette after Tileset.unify: a tile that mixes palettes (gear
+  teeth over the floor) is redrawn in palette 7, which doesn't cycle. The clock's gears showed 0 changed pixels
+  until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
+- Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
+  row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
