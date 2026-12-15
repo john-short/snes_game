@@ -50,6 +50,7 @@ MnMainMenu:
  sta t1
  jsr MnCursor
  jsr MnFrame
+ jsr MnClockTick         ; the clock moves while the menu is open (UI review r3 P3)
  lda pad_repeat
  bit #PAD_DOWN
  beq +
@@ -127,15 +128,9 @@ MnDrawMain:
  MPRINT MStrTime, 23, 17
  MPRINT MStrGold, 23, 20
  MATTR PAL_WHITE
- lda play_frames
- sta m_total
- lda play_frames+2
- sta m_total+2
- lda #24
- sta t0
- lda #18
- sta t1
- jsr MnPrintTime
+ lda #$FFFF
+ sta m_clock
+ jsr MnClockTick
  lda gold
  sta m_total
  lda gold+2
@@ -155,6 +150,36 @@ MnDrawMain:
  sta t1
  lda #64
  jsr MnPrintWrapPx
+ rts
+
+; Play time (h:mm) at (24,18) when the minute differs from the one on screen.
+MnClockTick:
+ .ai16
+ lda play_frames+2
+ sta m_tmp
+ lda play_frames
+ sta m_tmp+2
+ lda #3600
+ jsr MnDiv32             ; m_tmp+2 = minutes
+ lda m_tmp+2
+ cmp m_clock
+ beq +
+ sta m_clock
+ lda text_attr
+ pha
+ MATTR PAL_WHITE
+ lda play_frames
+ sta m_total
+ lda play_frames+2
+ sta m_total+2
+ lda #24
+ sta t0
+ lda #18
+ sta t1
+ jsr MnPrintTime
+ pla
+ sta text_attr
++
  rts
 
 ; ptr0 = name of map A
@@ -403,11 +428,14 @@ MnPrintGauge:
  sta t0
  lda m_tmp+12
  jsl PrintNum
+ jsr MnCapBegin           ; "/max" as one VWF run: no gap after the slash
  lda #'/'
  jsl PrintChar
  lda m_tmp+14
  ldx #0
  jsl PrintNum
+ ldx #0
+ jsr MnCapEnd
  rts
 
 ; Choose a party member in the party window (cursor at col m_pcol+1).
@@ -686,11 +714,14 @@ MnItemRow:
  jsr MnPrintItemName
  lda #24
  sta t0
- lda #':'
+ jsr MnCapBegin           ; "x13" as in battle (UI review r3 P3)
+ lda #'x'
  jsl PrintChar
  lda m_tmp
- ldx #2
+ ldx #0
  jsl PrintNum
+ ldx #3
+ jsr MnCapEnd
  rts
 
 MnItemMoved:
@@ -1117,11 +1148,14 @@ MnArtsHeaderLp:
  lda chars+CHR_LP,x
  ldx #4
  jsl PrintNum
+ jsr MnCapBegin           ; "/max" as one VWF run: no gap after the slash
  lda #'/'
  jsl PrintChar
  pla
  ldx #0
  jsl PrintNum
+ ldx #0
+ jsr MnCapEnd
  rts
 
 ; X = ArtTable offset for art A
@@ -1883,13 +1917,16 @@ MnEquipRow:
  jsr MnPrintItemName
  lda #24
  sta t0
- lda #':'
+ jsr MnCapBegin           ; "x13" as in battle (UI review r3 P3)
+ lda #'x'
  jsl PrintChar
  plx
  lda inventory,x
  and #$00FF
- ldx #2
+ ldx #0
  jsl PrintNum
+ ldx #3
+ jsr MnCapEnd
  rts
 
 MnEquipMoved:
@@ -2145,11 +2182,14 @@ MnStatusGauge:
  pla
  ldx #4
  jsl PrintNum
+ jsr MnCapBegin           ; "/max" as one VWF run: no gap after the slash
  lda #'/'
  jsl PrintChar
  lda 3,s
  ldx #0
  jsl PrintNum
+ ldx #0
+ jsr MnCapEnd
  pla                     ; return address
  sta 1,s                 ; over the max: the caller's pha is consumed
  rts

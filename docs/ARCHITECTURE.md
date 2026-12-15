@@ -21,7 +21,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$91-93`, then `$A6` | enemy pictures (`BANKS` in enemy_gfx.py; tiles LZR-packed since Dec 15, FORMATS.md "Battle art"; `$A7` freed) |
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
-| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): brindle, brindle_bay (was village, Dec 15), interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
+| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): brindle, brindle_bay (was village, Dec 15), interior, cave, cave_tide, cave_deep, seabed, gallow_harbour (was port), wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
 |  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (tools/lzss.py, 16 KB chunks; about 64% of raw), `LzTilesUpload` (field/map.asm) decodes each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A4` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A4`) |
@@ -158,7 +158,7 @@ and putting the old range back drops the new canvas's tiles (they show stale VRA
 `VwfOpen` maps the tilemap and waits for the blank canvas to upload (use it once per window draw). To repaint an
 open canvas, use `VwfClear` + drawing: that doesn't wait, so menus that repaint on cursor moves lose no input.
 `vwf_mode` 1 gives a clear background (colour 0) for text straight over art (title, game over); 0 is the window background (colour 3).
-Glyph `$7F` is the menu cursor (VWF only; fixed-font tile `$5F` stays empty). `VwfPrintNum` prints a right-aligned number.
+Glyph `$7F` is the menu cursor (VWF only; fixed-font tile `$5F` stays empty). `VwfPrintNum` prints a number right-aligned to X, or left-aligned from X & $7FFF when X has bit 15 set.
 
 ### Menu text pool (core/text.asm `MvPrintStr`)
 While `mv_on` is set (`MnBegin` .. `MnEnd`, `InnOffer`; `TextInit` and `TitleBack` clear it), `PrintStr` draws
@@ -431,7 +431,9 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   `BdOff` restores colour 0 and the flood when the battle ends.
 - Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`; flag 4 picks the Warden's clock face
   from `M7Pics` instead of the Argus, with `M7NoTurretHdma` for the turret window; it loads `M7ClockPalDark` and
-  `BtM7Wake` steps colours 32-127 to gold through `M7ClockSteps`, one step every 16 frames from `m7_t` 60 to 188): after the normal setup `BtM7Init`
+  `BtM7Wake` steps colours 32-127 to gold through `M7ClockSteps`, one step every 16 frames from `m7_t` 60 to 188;
+  ch2 takes `M7ClockGlowHdma` and ch3 `M7ClockRingHdma`, a gold floor ring: WOBJLOG XOR, CGADSUB `$20` adding
+  `M7_RING_R/G/B`; BtM7Turret sets ch3's bank, $4334, since the ring is in $EB and the turret and wedge are not): after the normal setup `BtM7Init`
   writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
   tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
   writes BGMODE 1 for lines 0-39 (the top message window, rows 1-4: battle start, art, action and target names), 7 for

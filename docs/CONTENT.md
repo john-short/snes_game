@@ -11,7 +11,7 @@ level on arrival.
 | interior | every house, inn, shop, lighthouse rooms (floors, walls, furniture, stairs) |
 | cave | Gull Cave, Seabed Gate caverns (rock, pools, crystals) |
 | world | Drained-sea overworld (seabed sand, mud, kelp, wrecks, island cliffs) |
-| port | Port Gallow town (stone quay, warehouses, beached ships) |
+| gallow_harbour | Port Gallow's dry harbour, painted (was `port`) |
 | abbey | Sunken Abbey (wet flagstones, pews, stained glass, bells) |
 | academy | Veil Academy city and Archive Tower (marble, bookcases, brass) |
 | fort_out, fort_yard, fort_cells, fort_kennels, fort_deep, fort_quarters, fort_barracks, fort_armoury, fort_tower, fort_tower_top, fort_keep, fort_admiral, fort_sea | Fort Corvane: rooms painted whole by ts_fort.py (granite and brick faces, cobbles, flags, planks; cells, kennels, oubliette, chart room, barracks, armoury, signal tower, keep, sea-gate) |
@@ -126,7 +126,7 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
 | Day 26 | From tonight the frigate *Sable* stands off Veil and shells it (Corvane's order: no great lamp lit again). The *Meridian* is aground on a mud bar in the deep channel (Durrow's men see her stern lights in one place every night); Tamsin reckons a week or two to dig her off. | Sits up; gives Mira the lens and the rite. | Hob's bed; Teo and the *Gristle*; Hask (the elders confess: Admiralty coin to row the snuffer crates, the chart sold to Hob in the spring, Corvane's warning); the Skerry Light that night. |
 | Day 27-30 | The Skerries' tide comes back a hand a day. | | Sleeps till dawn after the Skerry Light. Gale Rock (always after Skerry: its dock opens on SKERRY_LIT): the marines, the Roc; Corvane comes across the Banks on a launch (left the *Meridian* digging) and shows the Net: six stars. |
 | Day 31 | Two basins refilling; the water runs into the Sump from both sides. | | Interlude A: the tide race to the abbey rock, the Tidewives led up through the flooding precinct into the chancel; Sallow leaves for the Mire Light that night on the reed boats, Wren after her. |
-| Day 32 | The Mire Light burns: the Sump's tide rises. The Tidewives' reed floats go on the *Gristle*'s hull (it sails on shallow water). | | Before dawn Sallow climbs the Mire Light with the long pole and the snuffer cap; Wren comes ahead on the reed boats. The fog floors, the Mire Mother; Sallow and Mira light the lamp together. The Mire and the Veil may be done in either order (both docks open on Interlude A). |
+| Day 32 | The Mire Light burns: the Sump's tide rises. The Tidewives' reed floats go on the *Gristle*'s hull (it sails on shallow water). | | Before dawn Sallow climbs the Mire Light with the long pole and the snuffer cap; Wren comes ahead on the reed boats. The fog floors, the Mire Mother; Sallow and Mira light the lamp together. The Veil Lantern comes after the Mire (the Veil quay dock opens on MIRE_LIT; the Mire's end names Veil next). |
 | Day 32-34 | The *Sable* (the *Meridian*'s escort) has shelled Veil every quarter hour since the Skerry Light (day 26); Ambry has thrown in with Solenne and the Proctors hold the square. | | The Veil Lantern: Fenwick (filed on Night 0, freed by Pell on day 5, so he never saw the arrest) knows the mirrors; Ambry's offer and Pell's refusal on the stair; the Prime Lens; the frigate. Sails in the polar dark after. |
 | Day 35-36 | The Mire and the Veil tides in; the Veilreach floats the Meridian off her mud bar. | | Interlude B: the *Tern*'s picket on the Rime Shelf edge (Wick Aldous, Hannah Rook), Corvane's letter (four stars in the Net), the night run south; Mira sleeps round the clock and half again. |
 | Day 37 | | | The Brindle morning: Hob up with a stick, the third verse. The Gristle sails north. |
@@ -221,9 +221,9 @@ Built (first pass, Dec 13); see STATUS.md for what is in and what is weak.
   harbourmaster's clock tower, Ropewalk Lane's steps, the bonded store, cottages, the
   smokehouse), the market square with its pump, stalls and the Admiralty notice board, the
   net yard west, the boatyard terrace east, the quay with its crane and the top of the
-  harbour wall. `gallow_harbour` (port tileset, 48x16): the dry harbour below the wall, ships
-  beached on their sides, the Admiralty launch, and the Varrin moorings where Osk's salvage
-  boat *Gristle* lies keeled over. Stairs at x 8 and 24 (and the ladder at 14) join them.
+  harbour wall. `gallow_harbour` (painted tileset `gallow_harbour`, 48x16): the dry harbour below the
+  wall, a tide channel and pool, the beached brig, the Admiralty launch, and the Varrin moorings
+  where Osk's salvage boat *Gristle* sits in the mud. Stairs at x 8 and 24 (and the ladder at 14) join them.
 - Interiors (interior tileset): `gallow_inn` (The Salt & Lantern), `gallow_shop`
   (chandlery), `gallow_office` (harbourmaster Durrow), `gristle` (Osk's cabin).
 - `wreck_1`, `wreck_2`, `wreck_hold` (wreck tileset, song wreck): the *Halvard*, an

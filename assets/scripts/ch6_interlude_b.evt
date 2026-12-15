@@ -32,6 +32,8 @@ later:
 # the picket (triggers across the beach, row 20): an init script can't warp, this one ends at Brindle
 script b6_tern
   if IB_STOOD -> done
+  # the sail from Veil has no inn: nobody walks onto the ice KO'd (ch6-play-r2 P1-3)
+  heal
   pan 16 16 2
   emote 10 excl 40
   setpos player 16 20
