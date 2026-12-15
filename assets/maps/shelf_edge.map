@@ -357,7 +357,7 @@ map:
   乽υυτυυυτττττυττυτττυτυυττυυτυυτυ
 npcs:
   15 9 wick down still b6_wick if IB_STOOD
-  20 12 fishwife left still b6_hannah if IB_STOOD
+  20 12 hannah left still b6_hannah if IB_STOOD
   12 11 sailor right still b6_crew if IB_STOOD
 triggers:
   13 23 w6_sail_shelf
