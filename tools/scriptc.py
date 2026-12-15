@@ -45,7 +45,8 @@ MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
 # Cutscene staging (field/stage.asm): each is `stage SUB args`, written by its own name
 STAGE = {'party': 0, 'emote': 1, 'pose': 2, 'pan': 3, 'fadewhite': 4, 'whitein': 5,
          'lightbeam': 6, 'vista': 7, 'tint': 8, 'boxtop': 9, 'ring': 10, 'sky': 11, 'calm': 12,
-         'glow': 13, 'swell': 14, 'letterbox': 15, 'aurora': 16, 'memory': 17, 'chart': 18}   # 13+: hwfx.asm
+         'glow': 13, 'swell': 14, 'letterbox': 15, 'aurora': 16, 'memory': 17, 'chart': 18,
+         'walk': 19, 'walkwait': 20}   # 13+: hwfx.asm
 BEAM_DIRS = {'east': 0, 'south': 1, 'west': 2, 'north': 3}   # lightbeam X Y DIR: still, pointing that way
 GLOWS = {'off': 0, 'warm': 1, 'cold': 2, 'die': 3}
 CHARTS = {'out': 0, 'in': 1, 'towers': 2, 'chain': 3, 'dark': 4}
@@ -381,6 +382,22 @@ class Compiler:
             raise ScriptError(f'{where}: expected -> label')
         return ('ref', toks[i + 1])
 
+    def steps(self, toks, where):
+        """`move`/`walk` steps: up2, face_left, aside_up ... as bytes."""
+        out = []
+        for d in toks:
+            if d.startswith('face_'):
+                out.append(0x10 + DIRS[d[5:]])
+            elif d.startswith('aside_'):          # that way, or the opposite if blocked
+                out.append(0x20 + DIRS[d[6:]])
+            else:
+                n = 1
+                m = re.match(r'^(\w+?)(\d+)?$', d)
+                if m and m.group(2):
+                    d, n = m.group(1), int(m.group(2))
+                out += [DIRS[d]] * n
+        return out
+
     def stage(self, t, out, where):
         c, a = t[0], t[1:]
         out.append(bytes([OP['stage'], STAGE[c]]))
@@ -447,6 +464,16 @@ class Compiler:
                 b({'on': 1, 'off': 0}[a[0]])
             elif c == 'chart':                     # chart in|towers|chain|dark|out
                 b(CHARTS[a[0]])
+            elif c == 'walk':                      # walk ACTOR steps...: like move, but the script goes on
+                b(self.actor(a[0], where))
+                steps = self.steps(a[1:], where)
+                if len(steps) > 11:
+                    raise ScriptError(f'{where}: walk: at most 11 steps (stage.asm WK_SZ), got {len(steps)}')
+                for v in steps:
+                    b(v)
+                b(0xFF)
+            elif c == 'walkwait':                  # hold until every walk has finished
+                pass
         except (IndexError, KeyError, ValueError) as e:
             raise ScriptError(f'{where}: bad arguments for {c}: {e}')
 
@@ -564,18 +591,8 @@ class Compiler:
                     b(int(v))
             elif c == 'move':
                 b(self.actor(a[0], where))
-                for d in a[1:]:
-                    if d.startswith('face_'):
-                        b(0x10 + DIRS[d[5:]])
-                    elif d.startswith('aside_'):          # that way, or the opposite if blocked
-                        b(0x20 + DIRS[d[6:]])
-                    else:
-                        n = 1
-                        m = re.match(r'^(\w+?)(\d+)?$', d)
-                        if m and m.group(2):
-                            d, n = m.group(1), int(m.group(2))
-                        for _ in range(n):
-                            b(DIRS[d])
+                for v in self.steps(a[1:], where):
+                    b(v)
                 b(0xFF)
             elif c == 'face':
                 b(self.actor(a[0], where)); b(DIRS[a[1]])

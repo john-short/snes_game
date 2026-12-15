@@ -52,7 +52,8 @@ The generator named in each heading is the source of truth: change it and the 65
   (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
   8 tint 0 off / 1 sepia / 2 night / 3-6 warm1-4 (full add of a warm colour on BG1 BG2 backdrop, art r10/r11), 9 boxtop 0 auto / 1 top / 2 bottom (`text_mode`), 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
   hwfx.asm: 13 glow x y r kind (x, y map px / 4; kind 0 off, 1 warm, 2 cold, 3 die), 14 swell row amp (row map px / 4;
-  amp 0 off), 15 letterbox h (0 off), 16 aurora 0/1, 17 memory 0/1, 18 chart cmd (0 out, 1 in, 2 towers, 3 chain, 4 dark).
+  amp 0 off), 15 letterbox h (0 off), 16 aurora 0/1, 17 memory 0/1, 18 chart cmd (0 out, 1 in, 2 towers, 3 chain, 4 dark),
+  19 walk actor steps... $FF (the `move` step bytes; at most 11), 20 walkwait (no args).
 - Actor operands `$E0-$E3`: party member 0-3's `cast` sprite (`cast_slot`, ScrActor).
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
 - `rise ROW RATE` (after `flood ROW0`): the flood surface rises in the background to map row ROW, one pixel every
