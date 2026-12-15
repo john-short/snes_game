@@ -28,7 +28,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
 | `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
-| `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
+| `$B0+` | maps (mapc packs them first-fit, biggest first, from `$B0`; 118 maps fill `$B0-$BE` (Dec 14): scripts start in the bank after the maps and must start by `$BF`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`, then `$FC`, `$EF`, `$EE`; packed first-fit largest first, not in ORDER; `$EE-EF` given from TS_BANKS Dec 14 for gate_cave and archive_read) |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
@@ -40,7 +40,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$E9` | battle backdrops: the Meridian's deck and quarterdeck (backdrops.BANKS) |
 | `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
-| `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`) |
+| `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`, `M7ClockSteps` = 8 x 224-byte palettes from dark to lit) |
 | `$EA` | battle backdrop overflow for the clock scenes (backdrops.py `BANKS`, after `$EE`), taken from the unused tail of TS_BANKS Dec 14 |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
 | `$87` | field sprite sheets since field cast r2 (was the last TS_BANKS entry; taken with the main build thread's OK) |

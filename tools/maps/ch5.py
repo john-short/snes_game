@@ -485,22 +485,13 @@ def kestrel():
     on the Shoals and stripped. Her log (the crew's home ports: the Kestrel crew
     quest, PLAN_CH5-8), a cot, a lamp somebody keeps lit, and a nest of shoal
     things that moved in when the sea went out."""
-    from ch2 import deck_floor
-    m = Map('kestrel', 'wreck', 16, 12, 'hull', music='SONG_SHOALS', encounters='wreck_quiet', flags='dark',
-            title='The Kestrel')
-    m.rect(2, 4, 12, 6, 'deck')
-    m.rect(7, 10, 2, 2, 'deck')                        # the companion ladder down from the hatch
-    deck_floor(m, 21)
-    for x in (4, 8, 12):
-        m.set(x, 2, 'porthole2'); m.set(x, 3, 'porthole')
-    m.set(8, 5, 'captable'); m.sign(8, 5, 's5_k_log')
-    m.set(12, 5, 'seachest'); m.sign(12, 5, 's5_k_chest')
-    m.set(3, 8, 'cot'); m.sign(3, 8, 's5_k_cot')
-    for (x, y, t) in ((11, 8, 'barrel_side'), (12, 8, 'crate_tipped'), (5, 9, 'chain'), (13, 7, 'sand'),
-                      (2, 6, 'sand'), (10, 5, 'shaft')):
-        m.set(x, y, t)
+    # painted whole (ts_fort 'kestrel', Ch5 r2 art): the furniture is in the room's cells
+    m = fort_map('kestrel', music='SONG_SHOALS', encounters='wreck_quiet', flags='dark', title='The Kestrel')
+    m.sign(8, 5, 's5_k_log')
+    m.sign(12, 5, 's5_k_chest')
+    m.sign(3, 8, 's5_k_cot')
     m.npc(5, 5, 'lantern', 'down', 'still', 's5_k_lamp')                 # 1 someone keeps it lit
-    m.chest(13, 9, 'storm_jar', 2)
+    m.chest(13, 8, 'storm_jar', 2)
     for x in (5, 6, 7, 8, 9, 10):
         m.trigger(x, 7, 's5_k_nest', 'unless K_NEST')
     for x in (7, 8):
