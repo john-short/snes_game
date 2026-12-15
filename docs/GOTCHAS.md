@@ -228,6 +228,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   assets/maps/ep_*.map. Adding maps whose names sort early shifts every map id after them (ids are alphabetical),
   which is fine for code (symbols) but invalidates saved states and old saves' map ids.
 
+- A swinging bob's catch (clockfx.asm ClockCheck) measures its reach from the bob's home row, not its risen
+  `actor_y`: at the ends of a swing the risen reach covered the wall niches and the stair column under the top kept
+  lamp, and the catch script's own niche was in reach, so the party was caught again and again.
+
 ## Testing traps
 - **Lag frames eat presses.** The pad is read once per game loop (end of WaitFrame). If the loop's work runs past
   vblank, the game runs at 30 fps or less and a 1-2 frame tap (drive.tap) can fall between reads. Dec 14: battles ran
