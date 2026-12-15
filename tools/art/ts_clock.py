@@ -104,7 +104,7 @@ DRESS = {
         ('#0c0a14', '#16141c', '#222026', '#302c2e', '#423c3a', '#4e3414', '#6c4c1c', '#906828',
          '#b08838', '#d0ac5c', '#ecd8a0', '#d0ac5c', '#906828', '#222026', '#0c0a14'),
         ('#121016', '#2a282e', '#3c3a40', '#504e54', '#68666a', '#848082', '#a29e9c', '#302418',
-         '#5a4226', '#86683e', '#f89838', '#f8d070', '#fff4c0', '#1a1618', '#6a4a20'),
+         '#5a4226', '#86683e', '#f89838', '#f8d070', '#fff4c0', '#1a1618', '#3e8676'),   # 15: verdigris (r8)
         LAMP,
         ('#0c0810', '#2a1018', '#3e161e', '#561e24', '#70282c', '#94702e', '#c8a050', '#202028',
          '#32323c', '#46465a', '#5e5e70', '#7a7a8a', '#9e9eac', '#c4c4d0', '#e0dcd0'),
@@ -184,6 +184,7 @@ ST = [P(4, 2), P(4, 3), P(4, 4), P(4, 5), P(4, 6), P(4, 7)]
 BZ = [P(4, 8), P(4, 9), P(4, 10)]
 FLM = [P(4, 11), P(4, 12), P(4, 13)]                      # cycled
 SOOT = P(4, 14)
+VERD = P(4, 15)                                           # art r8: verdigris/rim (conduit)
 # lamp palette roles (the fort's fire palette)
 L_OUT = P(5, 1)
 LBR = [P(5, 2), P(5, 3), P(5, 4), P(5, 5)]
@@ -1094,10 +1095,286 @@ STATUE_KINDS = {
 }
 
 
-# art r7: how each keeper stands (shear of the figure, px per row up from the plinth; |shift| <= ~4 px)
-LEAN = {'edda': -0.06, 'gale': 0.05, 'tobiah': 0.08, 'varrin': -0.05, 'liss': 0.06, 'mire': 0.08,
-        'ilse': -0.07, 'hob': -0.08, 'k1': 0.05, 'k2': 0.07, 'k3': -0.06, 'maren': 0.07, 'pip': -0.08,
-        'bran': 0.05}
+# ---- art r8: the keepers redrawn: each its own pose (arms off the body, the plinth's relic in hand), a
+# four-step stone ramp per form (no grooves: the 3-px fold grooves read as checker dither at 1x), a face,
+# a teal rim from the hall's conduit light and verdigris at the hem and under the bronze
+# pose: arms as (elbow, hand) in units from the shoulder joint (y down; +x is the shadow side), or None
+# (down the side); held: list of (kind, where) with where 'R'/'L' (that hand) or a point (u from shoulder mid)
+POSES = {
+    'orla':    dict(R=((3, -1), (3.4, -6.5)), L=None, held=[('lamp', 'R')]),
+    'edda':    dict(R=((1.8, 4), (4.2, 6.6)), L=((-1.8, 4), (-4.2, 6.6)), held=[('lantern', 'R'), ('lantern', 'L')],
+                    hat='souwester'),
+    'gale':    dict(R=((3.2, 1.6), (1.4, -2.6)), L=((-3.6, 3.2), (-1.2, 6.2)), held=[('telescope', 'R')]),
+    'tobiah':  dict(R=((2.6, 3.4), (0.8, 0.2)), L=((-1.2, 4.5), (-1.6, 8.5)), held=[('tucked', 'L'), ('pipe', 'R')]),
+    'varrin':  dict(R=((2.6, 4.4), (2.6, 7.4)), L=((-1.4, 4.4), (-0.4, 9.6)), held=[('oar', 'R')]),
+    'liss':    dict(R=((2.2, 4.4), (3.6, 7.2)), L=((-2.6, 2.6), (-1.4, -0.6)), held=[('lantern', 'R')]),
+    'veil':    dict(R=((3.4, 2.8), (1.4, 0.6)), L=((-3.4, 2.8), (-1.4, 0.6)), held=[('book_up', (0, 0.4))]),
+    'mire':    dict(R=((3.6, 2.0), (6.6, 1.6)), L=((-1.6, 5.0), (1.2, 5.2)), held=[('lantern', 'R'), ('basket', 'L')]),
+    'maren':   dict(R=((2.4, 3.6), (2.8, 2.2)), L=None, held=[('pole', 'R')]),
+    'k2':      dict(R=((1.6, 4.4), (0.6, 4.8)), L=((-1.6, 4.4), (-0.6, 4.8)), held=[('candle', (0, 3.6))]),
+    'pip':     dict(R=((2.8, -0.6), (3.0, -4.6)), L=None, held=[]),
+    'sisters': dict(R=((3, -1), (3.4, -6.5)), L=None, held=[('lamp', 'R')]),
+    'hob':     dict(R=((2.2, 3.4), (2.0, 2.0)), L=None, held=[('rod', 'R')]),
+    'bran':    dict(R=((0.8, 5.0), (1.0, 9.4)), L=((-2.4, 4.6), (1.4, 5.0)), held=[('lantern', 'R'), ('baby', 'L')]),
+    'ilse':    dict(R=None, L=((-2.6, 3.0), (-3.4, 5.0)), held=[('staff', 'L')]),
+    'k1':      dict(R=((1.8, 4.2), (3.4, 7.0)), L=None, held=[('lantern', 'R')]),
+    'k3':      dict(R=None, L=((-2.4, 4.6), (1.4, 5.0)), held=[('baby', 'L')]),
+    'k4':      dict(R=((2.4, 3.6), (2.8, 2.2)), L=None, held=[('oarup', 'R')]),
+}
+
+
+def _seg(xs, ys, ax, ay, bx, by, r):
+    dx, dy = bx - ax, by - ay
+    t = np.clip(((xs - ax) * dx + (ys - ay) * dy) / max(1e-6, dx * dx + dy * dy), 0, 1)
+    return np.hypot(xs - ax - t * dx, ys - ay - t * dy) <= r
+
+
+def _run_t(mask):
+    """Each pixel's place across its row's run of the mask: 0 at the run's left end .. 1 at its right."""
+    h, w = mask.shape
+    t = np.zeros((h, w))
+    for y in range(h):
+        row = mask[y]
+        x = 0
+        while x < w:
+            if row[x]:
+                x1 = x
+                while x1 < w and row[x1]:
+                    x1 += 1
+                n = x1 - x
+                t[y, x:x1] = (np.arange(n) + 0.5) / n
+                x = x1
+            else:
+                x += 1
+    return t
+
+
+def _edge(mask):
+    return mask & ~(np.roll(mask, 1, 0) & np.roll(mask, -1, 0) & np.roll(mask, 1, 1) & np.roll(mask, -1, 1))
+
+
+def _ramp(mask, t, top_lit):
+    """Four steps across a form, lit from the left: ST[4], ST[3], ST[2], ST[1]; top edges a step up."""
+    tone = np.where(t < 0.3, 4, np.where(t < 0.56, 3, np.where(t < 0.8, 2, 1)))
+    up = mask & ~np.roll(mask, 1, 0) & top_lit
+    tone = np.where(up, np.minimum(tone + 1, 5), tone)
+    return tone
+
+
+def keeper_figure(cv, kind, W, py, big, seed):
+    """Paint a keeper standing on the plinth top py into cv (stone palette)."""
+    k = STATUE_KINDS.get(kind, STATUE_KINDS['k1'])
+    pose = POSES.get(kind, POSES['k1'])
+    Hh = cv.shape[0]
+    xs, ys = _grid(Hh, W)
+    foot = py
+    Hf = (py - (2 if big else 3)) * k['tall']
+    u = Hf / 30.0
+    top = foot - Hf
+    cx = W / 2.0
+    wf = 1.0 if big else 1.3                                 # the small row: broader, or they read as sticks
+    hr = 2.55 * u * (1.0 if big else 1.12)
+    if k['extra'] == 'young':
+        hr = 2.85 * u                                       # the young keepers: bigger heads, a child's build
+    hx, hy = cx, top + hr + (1.2 * u if k['hat'] in ('bicorne', 'cap', 'brim', 'ears') or pose.get('hat') else 0.3 * u)
+    sh_y = hy + hr + 0.6 * u
+    sw = (3.5 * u if k['extra'] != 'young' else 3.0 * u) * wf
+    body = np.zeros((Hh, W), bool)
+    # the coat: rounded shoulders, a waist, the hem flaring to the plinth
+    tt = np.clip((ys - sh_y) / max(1, foot - sh_y), 0, 1)
+    half = sw * (1 - 0.12 * np.sin(tt * math.pi)) + k['flare'] * 0.5 * u * wf * tt ** 1.4
+    body |= (ys >= sh_y + 1.2 * u) & (ys < foot) & (np.abs(xs - cx) <= half)
+    body |= (np.hypot((xs - cx) / sw, (ys - sh_y - 1.4 * u) / (1.6 * u)) <= 1)
+    body |= (np.abs(xs - cx) < 1.1 * u) & (ys >= hy) & (ys < sh_y + 1)                # neck
+    head = np.hypot(xs - hx, (ys - hy) * 1.06) <= hr
+    hat = pose.get('hat', k['hat'])
+    hood = k['hood'] or hat in ('wimple', 'shawl')
+    hatm = np.zeros_like(body)
+    if hood:                                                # a peaked hood round the head, falling to the shoulders
+        hatm |= (np.hypot(xs - hx, ys - hy) <= hr + 1.3 * u) & (ys < sh_y + 2 * u)
+        hatm |= (np.abs(xs - hx + 0.6 * u) <= (ys - (hy - hr - 2.4 * u)) * 0.7) & (ys >= hy - hr - 2.4 * u) & (ys < hy)
+        if hat == 'wimple':
+            hatm |= (np.abs(xs - hx) <= hr + 1.8 * u) & (ys >= hy) & (ys < sh_y + 3 * u)
+    if hat == 'bicorne':
+        hatm |= (np.abs(xs - hx) <= hr + 3.4 * u) & (ys >= hy - hr - 1.6 * u) & \
+                (ys < hy - hr + 0.8 * u + np.abs(xs - hx) * 0.22) & (ys > hy - hr - 1.6 * u + np.abs(xs - hx) * 0.18)
+        hatm |= (np.hypot(xs - hx, ys - (hy - hr + 0.2 * u)) <= 1.6 * u) & (ys < hy - hr + 0.6 * u)
+    elif hat == 'souwester':                                # oilskin: a crown and a brim long down the back
+        hatm |= (np.hypot(xs - hx, (ys - (hy - hr * 0.35)) * 1.15) <= hr + 0.5 * u) & (ys < hy - 0.2 * u)
+        hatm |= (ys >= hy - 0.8 * u) & (ys < hy + 0.6 * u + np.clip(xs - hx, 0, None) * 0.35) & \
+                (np.abs(xs - hx - 0.6 * u) <= hr + 2.4 * u) & (ys > hy - 1.8 * u + np.abs(xs - hx) * 0.15)
+    elif hat == 'cap':
+        big_cap = k['extra'] == 'young' and k['flare'] >= 8      # Pip: his father's cap, far too big
+        cw = hr + (2.6 if big_cap else 1.0) * u
+        hatm |= (np.hypot((xs - hx) / cw, (ys - (hy - hr * 0.45)) / (hr * 0.85)) <= 1) & (ys < hy - hr * 0.1)
+        hatm |= (xs >= hx - cw - 1.6 * u) & (xs < hx) & (np.abs(ys - (hy - hr * 0.15)) < 0.7 * u)
+    elif hat == 'brim':
+        hatm |= (np.abs(xs - hx) <= hr + 2.8 * u) & (np.abs(ys - (hy - hr * 0.55)) < 0.6 * u)
+        hatm |= (np.abs(xs - hx) <= hr * 0.85) & (ys >= hy - hr - 1.8 * u) & (ys < hy - hr * 0.5)
+    elif hat == 'ears':                                     # wolf-folk: tall ears and a muzzle
+        for sx in (-1, 1):
+            ex = hx + sx * hr * 0.62
+            hatm |= (np.abs(xs - ex) <= (ys - (hy - hr - 3.6 * u)) * 0.5) & (ys >= hy - hr - 3.6 * u) & (ys < hy - hr * 0.4)
+        head |= (np.hypot((xs - (hx - hr * 0.95)) / (1.5 * u), (ys - hy - 0.6 * u) / (1.0 * u)) <= 1)
+    if k['extra'] == 'crown':
+        for kx in (-1.6, 0, 1.6):
+            hatm |= (np.abs(xs - hx - kx * u) < 0.6 * u) & (ys >= hy - hr - 2.2 * u) & (ys < hy - hr + 0.6)
+    if k['extra'] == 'tail':                                # a heavy tail curling out at the hem
+        p0 = (cx - sw * 0.6, foot - 1.5 * u)
+        p1 = (cx - sw - 2.6 * u, foot - 3.5 * u)
+        p2 = (cx - sw - 2.2 * u, foot - 8.5 * u)
+        body |= (_seg(xs, ys, *p0, *p1, 1.5 * u) | _seg(xs, ys, *p1, *p2, 1.1 * u)) & (ys < foot)
+    if k['extra'] == 'beard':
+        head |= (np.hypot((xs - hx + 0.2 * u) / (hr * 0.8), (ys - hy - hr * 0.7) / (hr * 0.9)) <= 1)
+    if k['extra'] == 'scarf':                              # the scarf's end blown out to the side
+        body |= _seg(xs, ys, cx - 0.5 * u, sh_y + 0.6 * u, cx - sw - 3.2 * u, sh_y + 2.4 * u, 0.9 * u)
+    # the arms: shoulder joint -> elbow -> hand, each a rounded limb of its own (negative space by the body)
+    arms = np.zeros_like(body)
+    hands = {}
+    ar = 1.25 * u * wf
+    for side, sgn in (('R', 1), ('L', -1)):
+        a = pose.get(side)
+        jx, jy = cx + sgn * (sw - 0.9 * u), sh_y + 1.0 * u
+        if a is None:
+            a = ((sgn * 0.7, 4.6), (sgn * 0.5, 9.0))
+        (ex, ey), (qx, qy) = a
+        ex, ey, qx, qy = cx + sgn * (sw - 0.9 * u) + ex * u, jy + ey * u, cx + sgn * (sw - 0.9 * u) + qx * u, jy + qy * u
+        arms |= _seg(xs, ys, jx, jy, ex, ey, ar) | _seg(xs, ys, ex, ey, qx, qy, ar * 0.9)
+        arms |= np.hypot(xs - qx, ys - qy) <= ar * 1.05
+        hands[side] = (qx, qy)
+    # what they hold
+    held = np.zeros_like(body)
+    glass = np.zeros_like(body)                             # lamp lights
+    page = np.zeros_like(body)                              # stone-white things (pages, candles, the baby)
+    for what, at in pose['held']:
+        if isinstance(at, str):
+            px_, py_ = hands[at]
+        else:
+            px_, py_ = cx + at[0] * u, sh_y + 1.0 * u + at[1] * u
+        if what in ('lantern', 'lamp'):
+            lw, lh = 1.5 * u, 1.9 * u
+            ly = py_ + 0.6 * u + lh if what == 'lantern' else py_ - 0.6 * u - lh
+            held |= (np.abs(xs - px_) <= lw) & (np.abs(ys - ly) <= lh)
+            held |= (np.abs(xs - px_) <= lw * 0.6) & (np.abs(ys - (ly - lh - 0.5 * u)) <= 0.6 * u)
+            held |= (np.abs(xs - px_) < 0.45 * u + 0.3) & (ys >= min(py_, ly)) & (ys <= max(py_, ly))
+            glass |= (np.abs(xs - px_) <= lw - 0.9) & (np.abs(ys - ly) <= lh - 1.1)
+        elif what == 'telescope':
+            held |= _seg(xs, ys, px_ - 0.6 * u, py_ + 0.3 * u, px_ + 6.8 * u, py_ - 2.0 * u, 0.75 * u)
+            held |= _seg(xs, ys, px_ + 4.8 * u, py_ - 1.4 * u, px_ + 6.8 * u, py_ - 2.0 * u, 0.95 * u)
+        elif what == 'tucked':                              # the logbook under the arm
+            held |= (np.abs(xs - (px_ - 0.6 * u)) <= 1.1 * u) & (ys >= py_ - 5.2 * u) & (ys < py_ - 0.4 * u)
+        elif what == 'pipe':
+            held |= _seg(xs, ys, px_, py_, px_ + 1.6 * u, py_ + 0.4 * u, 0.4 * u + 0.2)
+            held |= (np.abs(xs - (px_ + 1.8 * u)) <= 0.7 * u) & (np.abs(ys - (py_ - 0.2 * u)) <= 0.8 * u)
+        elif what == 'oar':                                 # a diver's short oar across the body
+            ax_, ay_ = px_ - 6.4 * u, py_ + 6.4 * u
+            bx_, by_ = px_ + 3.2 * u, py_ - 7.8 * u
+            held |= _seg(xs, ys, ax_, ay_, bx_, by_, 0.5 * u + 0.25)
+            held |= _seg(xs, ys, bx_ - 0.9 * u, by_ + 1.4 * u, bx_ + 0.5 * u, by_ - 1.0 * u, 1.3 * u)
+        elif what == 'oarup':
+            held |= (np.abs(xs - px_) < 0.5 * u + 0.25) & (ys >= top - 1.5 * u) & (ys < foot)
+            held |= (np.abs(xs - px_) < 1.3 * u) & (ys >= top - 1.5 * u) & (ys < top + 3 * u)
+        elif what == 'book_up':                             # open and held up to the face, reading
+            bw = 3.4 * u
+            m = (np.abs(xs - px_) <= bw) & (ys >= py_ - 1.6 * u) & (ys < py_ + 1.4 * u + np.abs(xs - px_) * 0.12)
+            held |= m
+            page |= m & (ys < py_ + 0.8 * u + np.abs(xs - px_) * 0.12) & (np.abs(xs - px_) > 0.5)
+        elif what == 'basket':                              # a reed basket hung on the forearm
+            bxc, byc = px_ - 1.6 * u, py_ + 2.0 * u
+            held |= (np.hypot((xs - bxc) / (2.8 * u), (ys - byc) / (2.0 * u)) <= 1) & (ys >= byc - 0.6 * u)
+            held |= (np.hypot((xs - bxc) / (2.4 * u), (ys - byc + 0.6 * u) / (2.4 * u)) <= 1) & \
+                    (np.hypot((xs - bxc) / (2.4 * u), (ys - byc + 0.6 * u) / (2.4 * u)) > 0.7) & (ys < byc)
+        elif what == 'pole':                                # the Shoals buoy lamp on its pole
+            held |= (np.abs(xs - px_) < 0.45 * u + 0.25) & (ys >= top - 1 * u) & (ys < foot)
+            held |= _seg(xs, ys, px_, top - 0.5 * u, px_ + 2.6 * u, top - 0.5 * u, 0.4 * u + 0.2)
+            lw, lh, lx, ly = 1.3 * u, 1.6 * u, px_ + 2.6 * u, top + 2.4 * u
+            held |= (np.abs(xs - lx) <= lw) & (np.abs(ys - ly) <= lh)
+            glass |= (np.abs(xs - lx) <= lw - 0.9) & (np.abs(ys - ly) <= lh - 1.1)
+        elif what == 'candle':
+            page |= (np.abs(xs - px_) <= 0.7 * u) & (ys >= py_ - 2.8 * u) & (ys < py_ + 0.4 * u)
+            glass |= (np.abs(xs - px_) <= 0.5 * u) & (ys >= py_ - 4.0 * u) & (ys < py_ - 2.8 * u)
+        elif what == 'rod':                                 # Hob's fishing rod over the shoulder
+            held |= _seg(xs, ys, px_ - 1.6 * u, py_ + 3.0 * u, px_ + 5.4 * u, top - 1.0 * u, 0.4 * u + 0.2)
+        elif what == 'staff':
+            held |= (np.abs(xs - px_) < 0.55 * u + 0.25) & (ys >= top - 2.5 * u) & (ys < foot)
+            held |= np.hypot(xs - px_, ys - (top - 2.5 * u)) <= 1.2 * u
+        elif what == 'baby':                                # asleep in the crook of the arm
+            page |= (np.hypot((xs - (px_ - 1.8 * u)) / (2.4 * u), (ys - (py_ - 1.0 * u)) / (1.4 * u)) <= 1)
+            page |= np.hypot(xs - (px_ - 3.6 * u), ys - (py_ - 1.8 * u)) <= 1.2 * u
+    if k.get('neck'):                                       # Varrin: the diver's lamp round the neck
+        held |= (np.abs(xs - cx + 0.4 * u) <= 1.2 * u) & (ys >= sh_y + 2.2 * u) & (ys < sh_y + 4.6 * u)
+        glass |= (np.abs(xs - cx + 0.4 * u) <= 0.5 * u) & (ys >= sh_y + 3.0 * u) & (ys < sh_y + 4.0 * u)
+    # paint: body, then head, hat, arms, held things, each its own ramp
+    fig = body | head | hatm | arms | held | page | glass
+    out = np.zeros((Hh, W), int)
+    t = _run_t(body)
+    tone = _ramp(body, t, True)
+    tone = np.where(body & (ys > foot - 3.2 * u), np.maximum(tone - 1, 1), tone)         # the hem in shadow
+    # one long fold: a darker crease from the waist to the hem, on the shadow side
+    crease = body & (np.abs((xs - cx) - 0.38 * (half)) < 0.55) & (ys > sh_y + 5 * u)
+    tone = np.where(crease, np.maximum(tone - 1, 1), tone)
+    out[body] = np.array(ST)[tone][body]
+    for part, lit in ((hatm & ~head, True), (head, True)):
+        tp = _run_t(part | (head if part is not head else part))
+        tn = _ramp(part, tp, lit)
+        out[part] = np.array(ST)[tn][part]
+    if hood:                                                # the face deep in the hood: darker, no top light
+        face = head & (np.hypot(xs - hx + 0.5 * u, ys - hy - 0.4 * u) <= hr * 0.8)
+        out[face] = np.where(xs[face] < hx, ST[3], ST[2])
+    th = _run_t(hatm)
+    tnh = _ramp(hatm, th, True)
+    out[hatm & ~(head & hood)] = np.array(ST)[tnh][hatm & ~(head & hood)]
+    if hood:
+        face = head & (np.hypot(xs - hx + 0.5 * u, ys - hy - 0.4 * u) <= hr * 0.8)
+        out[face] = np.where(xs[face] < hx, ST[3], ST[2])
+    # a face: two eyes set to the light side (3/4 view), a lit nose and brow
+    ey = int(hy - 0.05 * hr)
+    for ex in (hx - 0.62 * hr, hx + 0.25 * hr):
+        ix = int(ex)
+        if 0 <= ix < W and fig[ey, ix]:
+            out[ey, ix] = ST[1] if not hood else ST[0]
+            if big:
+                out[ey, ix + 1] = ST[1] if not hood else ST[0]
+    if big:
+        nx_, ny_ = int(hx - 0.25 * hr), int(hy + 0.3 * hr)
+        out[ny_, nx_] = ST[5] if not hood else ST[4]
+        out[ny_ + 1, nx_ + 1] = ST[1]
+    if k['extra'] == 'beard':
+        bm = head & (ys > hy + hr * 0.35)
+        out[bm] = np.where((xs[bm].astype(int) + ys[bm].astype(int)) % 4 == 0, ST[1], np.where(xs[bm] < hx, ST[3], ST[2]))
+    ta = _run_t(arms)
+    tna = _ramp(arms, ta, True)
+    out[arms] = np.array(ST)[tna][arms]
+    # where an arm crosses the body: a dark line along its lower/right edge, so the limb reads as in front
+    ae = arms & ((np.roll(body & ~arms, -1, 0)) | (np.roll(body & ~arms, -1, 1)))
+    out[ae] = ST[0]
+    tb = _run_t(held)
+    out[held] = np.where(tb[held] < 0.5, BZ[2], BZ[1])
+    he = _edge(held)
+    out[he & (tb > 0.5)] = BZ[0]
+    out[page] = np.where(_run_t(page)[page] < 0.6, ST[5], ST[4])
+    out[glass] = FLM[1]
+    # the silhouette: the darkest stone all round (style 3: its own darkest step, not ink)
+    e = _edge(fig)
+    out[e] = S_OUT
+    # the conduit light behind them: a teal rim just inside the right edge, head to the waist
+    rim = fig & ~e & np.roll(e, -1, 1) & ~np.roll(fig & ~e, -1, 1) & (ys < sh_y + 0.55 * (foot - sh_y)) & ~glass
+    rim |= fig & ~e & np.roll(e, 1, 0) & (xs > hx) & (ys < hy) & ~glass
+    out[rim] = VERD
+    # verdigris: the hem greened where the damp sits, and streaks run down from the bronze
+    rng = np.random.RandomState(seed)
+    hl = rng.choice([0.5, 1, 1, 2], W) * 0.9 * u                      # a ragged line of green at the hem, longer here and there
+    hem = body & ~e & (ys > foot - 1.0 - hl[np.clip(xs.astype(int), 0, W - 1)])
+    out[hem] = VERD
+    for x in range(W):
+        col_h = np.nonzero(held[:, x])[0]
+        if len(col_h) and rng.rand() < 0.35:
+            y0 = col_h.max() + 1
+            for y in range(y0, min(foot, y0 + 2 + rng.randint(4))):
+                if body[y, x] and not e[y, x] and not arms[y, x]:
+                    out[y, x] = VERD
+    cv[out != 0] = out[out != 0]
+    return fig
 
 
 def statue_decal(kind='k1', big=False, empty=False, lamp=False):
@@ -1136,132 +1413,11 @@ def statue_decal(kind='k1', big=False, empty=False, lamp=False):
     cv[fy - 1, fx - 1] = FLM[2]
     cv[fy + 1, fx - 1] = FLM[2]
     if not empty:
-        s = (1.75 if big else 1.32) * k['tall']
-        cx = W / 2 - 0.5
-        foot = py
-        head_r = 3.2 * s
-        head_cy = foot - 27 * s
-        if big:
-            head_cy = foot - 50 * k['tall']
-            head_r = 5.2
-        sh_y = head_cy + head_r + 1
-        mask = np.zeros((Hh, W), bool)
-        # coat: from shoulders to the foot, widening (flare)
-        t = np.clip((ys - sh_y) / max(1, foot - sh_y), 0, 1)
-        half = (4.0 * s + 0.6) + t * (k['flare'] * 0.55 * s + 1)
-        coat = (ys >= sh_y) & (ys < foot) & (np.abs(xs - cx) <= half)
-        mask |= coat
-        head = np.hypot(xs - cx, (ys - head_cy) * 1.05) <= head_r
-        mask |= head
-        neck = (np.abs(xs - cx) < 1.6 * s) & (ys >= head_cy) & (ys < sh_y + 1)
-        mask |= neck
-        hood = k['hood'] or k['hat'] in ('wimple', 'shawl')
-        if hood:
-            mask |= (np.hypot(xs - cx, (ys - head_cy + 0.5) * 1.0) <= head_r + 1.6) & (ys < sh_y + 3)
-        hat = k['hat']
-        if hat == 'bicorne':
-            mask |= (np.abs(xs - cx) <= head_r + 3.5) & (ys >= head_cy - head_r - 1.5) & \
-                    (ys < head_cy - head_r + 1.2 + np.abs(xs - cx) * 0.25)
-        elif hat == 'cap':
-            mask |= (np.abs(xs - cx - 0.8) <= head_r + 1.2) & (ys >= head_cy - head_r - 1) & (ys < head_cy - head_r + 1.6)
-        elif hat == 'brim':
-            mask |= (np.abs(xs - cx) <= head_r + 3) & (np.abs(ys - (head_cy - head_r + 0.8)) < 0.9)
-            mask |= (np.abs(xs - cx) <= head_r) & (ys >= head_cy - head_r - 2) & (ys < head_cy - head_r + 1)
-        elif hat == 'ears':                                  # wolf-folk
-            for sx in (-1, 1):
-                ex = cx + sx * head_r * 0.7
-                mask |= (np.abs(xs - ex) <= (ys - (head_cy - head_r - 4)) * 0.55) & \
-                        (ys >= head_cy - head_r - 4) & (ys < head_cy - head_r + 1)
-            mask |= (np.hypot(xs - cx, ys - head_cy) <= head_r) | \
-                    ((np.abs(xs - cx + head_r * 0.6) < 2) & (np.abs(ys - head_cy - 1) < 1.5))   # muzzle
-        elif hat == 'wimple':
-            mask |= (np.abs(xs - cx) <= head_r + 2) & (ys >= head_cy - 1) & (ys < sh_y + 4)
-        if k['extra'] == 'crown':
-            for kx in (-2, 0, 2):
-                mask |= (np.abs(xs - cx - kx) < 0.9) & (ys >= head_cy - head_r - 3) & (ys < head_cy - head_r)
-        if k['extra'] == 'tail':
-            mask |= (np.hypot(xs - (cx - half - 1.5), ys - (foot - 5)) <= 2.2)
-        # arms and what they hold
-        arm = k['arm']
-        ax = cx + 4.2 * s
-        held = np.zeros_like(mask)
-        if arm in ('lamp_high', 'lamp'):
-            top = head_cy - (head_r + 6 if arm == 'lamp_high' else -4)
-            mask |= (np.abs(xs - ax - 0.5) < 1.3) & (ys >= top) & (ys < sh_y + 8)
-            held |= (np.abs(xs - ax - 0.5) <= 2.6) & (ys >= top - 6) & (ys < top)
-        elif arm == 'polelamp':                                # a lamp on a pole (the Shoals buoys)
-            x0 = cx - half.min() - 1.5
-            top = head_cy - head_r - 9
-            held |= (np.abs(xs - x0) < 0.9) & (ys >= top) & (ys < foot)
-            held |= (np.abs(xs - x0) <= 2.4) & (ys >= top - 5) & (ys < top)
-        elif arm == 'staff' or arm == 'stick' or arm == 'oar':
-            x0 = cx - half.min() - 1.5 if arm == 'staff' else ax + 1
-            top = head_cy - head_r - (5 if arm != 'stick' else -8)
-            held |= (np.abs(xs - x0) < 0.9) & (ys >= top) & (ys < foot)
-            if arm == 'oar':
-                held |= (np.abs(xs - x0) < 2.2) & (ys >= top) & (ys < top + 7)
-        elif arm == 'book':
-            held |= (np.abs(xs - cx) < 3.2 * s) & (np.abs(ys - (sh_y + 7 * s)) < 2.2 * s)
-        elif arm == 'basket':
-            held |= (np.abs(xs - (cx + half.max() * 0.2 + 3)) < 3.4) & (np.abs(ys - (sh_y + 12 * s)) < 2.6)
-        elif arm == 'child':
-            held |= np.hypot(xs - (cx - 5 * s), (ys - (sh_y + 10 * s)) * 0.8) <= 3.3 * s
-            held |= np.hypot(xs - (cx - 5 * s), ys - (sh_y + 4.5 * s)) <= 1.9 * s
-        elif arm == 'glass':                                  # a telescope under the arm
-            held |= (np.abs((ys - (sh_y + 6)) - (xs - cx) * 0.35) < 1.2) & (np.abs(xs - cx - 2) < 7)
-        elif arm == 'rope':
-            held |= (np.hypot(xs - (cx + 4 * s), ys - (sh_y + 12 * s)) <= 3.4) & \
-                    (np.hypot(xs - (cx + 4 * s), ys - (sh_y + 12 * s)) > 1.6)
-        if k.get('lamp2'):                                    # Edda: the second lamp, low in the left hand
-            bx = cx - 4.2 * s
-            mask |= (np.abs(xs - bx + 0.5) < 1.3) & (ys >= sh_y + 2) & (ys < sh_y + 8)
-            held |= (np.abs(xs - bx + 0.5) <= 2.6) & (ys >= sh_y + 8) & (ys < sh_y + 14)
-        if k.get('neck'):                                     # a diver's lamp hung round the neck on a rope
-            held |= (np.abs(xs - cx) <= 2.2) & (ys >= sh_y + 5) & (ys < sh_y + 10)
-            held |= (np.abs(np.abs(xs - cx) - (ys - sh_y) * 0.45 - 0.5) < 0.6) & (ys >= sh_y) & (ys < sh_y + 5)
-        if k.get('baby'):                                     # Bran Eske: the baby asleep in the other arm
-            held |= np.hypot(xs - (cx - 4.5 * s), (ys - (sh_y + 9 * s)) * 0.85) <= 3.0 * s
-            held |= np.hypot(xs - (cx - 3.0 * s), ys - (sh_y + 5.5 * s)) <= 1.7 * s
-        mask |= held
-        # shade the figure: lit upper left, a core shadow down the right, a darker hem
-        lit = np.clip(0.7 - 0.55 * (xs - cx) / max(3, half.max()) - 0.25 * (ys - head_cy) / max(10, foot - head_cy), 0, 1)
-        tone = np.where(lit > 0.72, 5, np.where(lit > 0.52, 4, np.where(lit > 0.32, 3, 2)))
-        if k['extra'] == 'young':
-            tone = np.minimum(tone + 1, 5)                     # newer stone: Hob's is young
-        fig = np.array(ST)[tone]
-        cv[mask] = fig[mask]
-        # folds in the coat: vertical grooves on the shadow side
-        groove = coat & ~held & ((np.round(xs - cx).astype(int) % 3) == 1) & (xs > cx) & (ys > sh_y + 4)
-        cv[groove] = np.array(ST)[np.maximum(tone - 1, 0)][groove]
-        cv[held] = np.where(lit[held] > 0.45, BZ[2], BZ[1])
-        if arm in ('lamp_high', 'lamp') and held.any():
-            lamp_m = held & (np.abs(ys - (ys[held].min() + 3)) < 1.6) & (np.abs(xs - ax - 0.5) < 1.6)
-            cv[lamp_m] = FLM[1]
-        if k.get('baby'):                                     # the baby's swaddling in stone, not bronze
-            sw = held & (xs < cx)
-            cv[sw] = np.array(ST)[np.minimum(tone + 1, 5)][sw]
-        # edge: the darkest stone on the silhouette (style 3: own darkest step, not ink)
-        e = mask & ~(np.roll(mask, 1, 0) & np.roll(mask, -1, 0) & np.roll(mask, 1, 1) & np.roll(mask, -1, 1))
-        cv[e & ((xs > cx) | (ys > foot - 3))] = S_OUT
-        cv[e & (xs <= cx) & (ys <= foot - 3)] = np.array(ST)[np.minimum(tone + 1, 5)][e & (xs <= cx) & (ys <= foot - 3)]
+        keeper_figure(cv, kind, W, py, big, sum(map(ord, kind)))
     elif lamp:
         cv[py - 9:py, W // 2 - 3:W // 2 + 3] = BZ[1]
         cv[py - 8:py - 3, W // 2 - 2:W // 2 + 2] = FLM[1]
         cv[py - 7, W // 2 - 1] = FLM[2]
-    if not empty and not k.get('twin') and LEAN.get(kind):
-        # art r7 (statues read near identical): each keeper stands their own way, a lean of the whole figure
-        # (rows above the plinth shifted toward the top), so the row of silhouettes varies
-        fig = cv[:py].copy()
-        out = np.zeros_like(fig)
-        for y in range(py):
-            sx = int(round(LEAN[kind] * (py - y)))
-            if sx > 0:
-                out[y, sx:] = fig[y, :W - sx]
-            elif sx < 0:
-                out[y, :W + sx] = fig[y, -sx:]
-            else:
-                out[y] = fig[y]
-        cv[:py] = out
     if not empty and k.get('twin'):
         # the Sisters Coll: two keepers back to back, one facing each way (the figure and its mirror)
         fig = cv[:py].copy()
@@ -1703,17 +1859,33 @@ def chair_decal():
     return c
 
 
+# art r8: each stand's foot (px) on the heart's face (centre C(16.5), C(18.5) = 264, 296)
+STAND_FEET = [(264, 238), (356, 302), (292, 430), (176, 352)]
+
+
 def lampstand_decal(lit=False):
-    """An iron lamp stand at a quarter of the face: a tall post, a glass lamp,
-    dark or lit (its flame cycles)."""
-    c = Canvas(14, 34)
-    c.rect(6, 10, 2, 21, LIRON[1]); c.rect(6, 10, 1, 21, LIRON[0])
-    c.rect(3, 30, 8, 3, LIRON[0]); c.rect(3, 30, 8, 1, LIRON[1])
-    c.rect(3, 2, 8, 9, LBR[1])
-    c.rect(4, 3, 6, 7, LFL[1] if lit else LIRON[0])
+    """An iron lamp stand at a quarter of the face (art r8: 20x48, was 14x34 and read as a stub): a tripod
+    foot, a tall post with a brass collar, a big caged lantern head whose glass is dark (or lit: its flame
+    cycles), a ring on top to carry it by."""
+    c = Canvas(20, 48)
+    c.rect(9, 16, 3, 27, LIRON[1]); c.rect(9, 16, 1, 27, LBR[1])                 # the post, lit edge
+    for x in list(range(3, 9)) + list(range(12, 18)):                            # tripod feet
+        y = 46 - abs(x - 10) // 2 + 2
+        c.set(x, min(y, 46), LIRON[0]); c.set(x, min(y, 46) - 1, LIRON[1])
+    c.rect(7, 41, 7, 2, LIRON[0]); c.rect(7, 41, 7, 1, LBR[1])
+    c.rect(7, 26, 7, 2, LBR[2]); c.rect(7, 26, 3, 1, LBR[3])                    # brass collar
+    c.rect(8, 14, 5, 2, LBR[1])
+    c.rect(3, 3, 15, 12, LBR[1])                                                # the lantern: brass cage
+    c.rect(5, 5, 11, 8, LFL[1] if lit else LIRON[0])                            # glass
     if lit:
-        c.rect(5, 4, 4, 5, LFL[2]); c.set(6, 6, LFL[0])
-    c.rect(3, 1, 8, 1, LBR[3]); c.rect(5, 0, 4, 1, LBR[2])
+        c.rect(7, 6, 7, 6, LFL[2]); c.rect(9, 8, 3, 3, LFL[0])
+    else:
+        c.rect(6, 6, 2, 3, LIRON[1])                                            # a cold glint on the glass
+    for x in (5, 10, 15):
+        c.rect(x, 5, 1, 8, LBR[0])                                              # the cage's bars
+    c.rect(3, 3, 15, 1, LBR[3]); c.rect(3, 3, 1, 12, LBR[2])
+    c.rect(2, 2, 17, 1, LBR[2]); c.rect(5, 1, 11, 1, LBR[3])                    # its roof
+    c.rect(8, 0, 5, 1, LBR[2])
     c.outline(L_OUT)
     return c
 
@@ -1726,6 +1898,9 @@ def _roman(word):
     return ['.'.join(_LETTER[ch][j] for ch in word) for j in range(4)]
 
 
+GLYPH9 = {'I': ['XX'] * 9,
+          'V': ['XX....XX', 'XX....XX', '.XX..XX.', '.XX..XX.', '.XX..XX.', '..XXXX..', '..XXXX..', '...XX...', '...XX...'],
+          'X': ['XX....XX', 'XX....XX', '.XX..XX.', '..XXXX..', '...XX...', '..XXXX..', '.XX..XX.', 'XX....XX', 'XX....XX']}
 HOURS = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
 ROMAN = {w: _roman(w) for w in HOURS}
 
@@ -1778,21 +1953,29 @@ def face_decal(r=128):
     out[mt] = FACE[3]
     out[mt & (np.abs(((ang + math.pi) / (2 * math.pi) * 12 + 0.5) % 1 - 0.5) * 2 * math.pi * d / 12 < 1.1)] = GOLD[1]
     out[(d <= r - 54) & (d > r - 55)] = FACE[2]
+    # art r8: a faint guilloche engraved in the plain inner field (it read as an empty black disc)
+    for k in range(5):
+        gl = inner & (out == FACE[0]) & (d > 34) & (d < r - 56) & \
+            (np.abs(d - (r - 74 + 9 * np.sin(8 * ang + k * 0.63))) < 0.55)
+        out[gl] = FACE[1]
     # the chair's light: a warm halo on the dark field round the boss (dithered toward the field's lighter greys)
     halo = inner & (d > 22) & (d < 46) & ~burst & ~mt & (out == FACE[0])
     bay8 = ((xs.astype(int) * 3 + ys.astype(int) * 5) % 8) / 8.0
     out[halo & (bay8 < np.clip((46 - d) / 24 * 0.9, 0, 1))] = FACE[2]
     out[halo & (d < 32) & (bay8 < np.clip((32 - d) / 10 * 0.8, 0, 1))] = FACE[3]
     # numerals (not mirrored)
-    def stamp(word, cx, cy, sc=2):
-        rows = ROMAN[word]
-        ww, hh = len(rows[0]) * sc, len(rows) * sc
-        x0, y0 = int(cx - ww / 2), int(cy - hh / 2)
+    # art r8: numerals in 2 px strokes, 9 px tall, 2 px apart (the 2x-scaled serif font ran IIII and VIII
+    # together into bars at 1x)
+    def stamp(word, cx, cy):
+        rows = ['  '.join(GLYPH9[ch][j] for ch in word) for j in range(9)]
+        ww = len(rows[0])
+        x0, y0 = int(cx - ww / 2), int(cy - 4.5)
         for j, row in enumerate(rows):
             for i, ch in enumerate(row):
                 if ch == 'X':
-                    out[y0 + j * sc:y0 + (j + 1) * sc, x0 + i * sc:x0 + (i + 1) * sc] = GOLD[1]
-                    out[y0 + (j + 1) * sc - 1, x0 + i * sc:x0 + (i + 1) * sc] = GOLD[0]
+                    out[y0 + j, x0 + i] = GOLD[1]
+                    if j + 1 < 9 and rows[j + 1][i] != 'X' or j == 8:
+                        out[y0 + j, x0 + i] = GOLD[0]           # the stroke's foot a shade down
     for k, word in enumerate(HOURS):                     # all twelve, upright, in the chapter ring
         t = math.radians(k * 30 - 90)
         stamp(word, r + (r - 15) * math.cos(t), r + (r - 15) * math.sin(t))
@@ -1916,6 +2099,19 @@ def _post(spec, r):
     col[m0] = big[m0]
     col[m1] = DK[big[m1]]
     col[m2] = LT[big[m2]]
+    # art r8 (the crown's floor bare round its medallion): a radial inlay, dark brass lines from the middle out
+    # to the edge and two rings, and the shadow of the great crown ring hanging overhead (cx, cy, rx, ry, n)
+    for (rcx, rcy, rrx, rry, n) in spec.get('radial', ()):
+        e = np.hypot((xs - rcx) / rrx, (ys - rcy) / rry)
+        ang = np.arctan2((ys - rcy) * rrx / rry, xs - rcx)
+        fl = F & ((col // 16) == 1) & (e < 0.97)
+        sh = fl & (e > 0.6) & (e < 0.74)
+        col[sh] = DK[col[sh]]
+        spoke = fl & (e > 0.26) & (np.abs(((ang / (2 * math.pi) * n) + 0.5) % 1 - 0.5) * 2 * math.pi * e * rrx / n < 0.6)
+        col[spoke] = BR[0]
+        for er in (0.42, 0.88):
+            col[fl & (np.abs(e - er) * rry < 0.6)] = BR[0]
+            col[fl & (np.abs(e - er - 1.0 / rry) * rry < 0.5)] = PL[4]
     # review r4: a shadow along each wall's foot (floor pixels just below a wall)
     wall = cls == 2
     foot = np.zeros_like(F)
@@ -1948,6 +2144,10 @@ def _post(spec, r):
     mass = cls == 0
     if spec.get('mass') == 'pit_deep':
         pm = pit_mass(H_, W_, spec.get('seed', 1) + 11)
+        if spec.get('pit_lift'):
+            # art r8 (the Hall's top 40% read as flat black): the far works a step up, so the gears show
+            lift = {MI[0]: MI[1], MI[1]: MI[2], MI[2]: MI[3], MI[3]: MB[1]}
+            pm = np.vectorize(lambda v: lift.get(v, v))(pm)
         mass = mass & (col == OUT)                 # not the drop faces under the ledges
         col[mass] = pm[mass]
         # depth: the machinery fades toward the ink a little way from any edge
@@ -1985,6 +2185,9 @@ def _post(spec, r):
             sh &= ~st_sh
             col[st_sh] = ST[0]
         sh &= (F | mass)
+        # art r8: only the floor's own pixels darken. DK on the statue standing in its own shadow dithered the
+        # stone over every floor tile (the "checker-dithered cones" of reviews r6-r8)
+        sh &= ~F | ((col // 16) == 1)
         col[sh & F] = DK[col[sh & F]]
         col[sh & mass] = M_INK
     keep_cycles(col)
@@ -2198,7 +2401,7 @@ def rooms():
     door_shut = [(C(37), C(14), shutter_decal(16, 32, open_=False))]
     door_open = [(C(37), C(14), shutter_decal(16, 32, open_=True))]
     R['clock_keepers'] = dict(
-        w=40, h=26, seed=841, kind='plate', wall='niche', mass='pit_deep', void_mass='pit_deep',
+        w=40, h=26, seed=841, kind='plate', wall='niche', mass='pit_deep', void_mass='pit_deep', pit_lift=True,
         floor=[('rect', C(1), C(10), C(38), C(23)), ('rect', C(0), C(14), C(1), C(16)),
                ('rect', C(38), C(14), C(40), C(16))],
         features=[(C(2), 'conduit'), (C(37) + 8, 'conduit')],      # review r2: a hall wall, not the pipe grille
@@ -2257,18 +2460,21 @@ def rooms():
         post_decals=[(C(11) + 8 - 27, C(15) - 22, medallion_decal(26))],
         block=[(C(5), C(15), C(7), C(17))],
         inlays=[('glow', C(11), C(15), 60, 30)], pools=[(C(15) + 8, C(13) + 14)],
+        radial=[(C(11) + 8, C(15) + 5, C(7), C(5.5) - 10, 12)],
         wear=[(C(11), C(10), 14), (C(15), C(14), 16)],
     )
     # ==== the heart: the clock face, the keeper's chair, four lamp stands ====
     face = face_decal(128)
-    stands = [(16, 9), (24, 18), (16, 26), (8, 18)]
+    stands = [(16, 14), (22, 18), (18, 26), (11, 21)]           # the cells they block (twelve, three, six, nine)
     R['clock_heart'] = dict(
         w=32, h=34, seed=871, kind='plate', wall='works', mass='pit', void_mass='pit',
         floor=[('ell', C(16.5), C(18.5), C(9), C(9)), ('rect', C(15), C(27), C(18), C(34))],
         features=[(C(9), 'gearwall'), (C(21), 'gearwall'), (C(15), 'conduit'), (C(17) + 4, 'conduit')],
         decals=[(C(16.5) - 128, C(18.5) - 128, face), (C(16) + 5, C(18) - 12, chair_decal())]
-               # art r7: the six o'clock stand a little right of its cell, so it no longer hides the VI
-               + [(C(x) + (17 if (x, y) == (16, 26) else 1), C(y) - 18, lampstand_decal()) for (x, y) in stands],
+               # art r7: the six o'clock stand a little right of its cell, so it no longer hides the VI. Art r8:
+               # the stands moved in to the quarters of the inner field (twelve just under the XII, three and
+               # nine 92 px out from the hub) so the camera sees them; foot px per stand
+               + [(fx - 10, fy - 47, lampstand_decal()) for (fx, fy) in STAND_FEET],
         block=[(C(16) + 6, C(18), C(17) + 10, C(19) + 8)] + [(C(x), C(y), C(x + 1), C(y + 1)) for (x, y) in stands],
         treads=[('rect', C(15), C(27), C(18), C(34))],
     )

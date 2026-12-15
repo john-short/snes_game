@@ -334,6 +334,12 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r8 fixes (review 7.2, milestones/ch8-art-r8/; blind A/B per fix, only clear winners shipped): keepers
+  redrawn with their own poses and relics, clean stone ramps (the checker was the cast shadow darkening the
+  stone), teal rim and verdigris; Hall far works lifted; heart lamp stands bigger and in view, 2 px numerals,
+  engraved inner field; crown floor radial inlay; the Warden's arms rise from a collar with pistons and chains
+  in the `heart` backdrop; the face phase wall reaches above the face, staggered. Lost the A/B and stay as in
+  r7: wheel spoke cycle, escapement floor/pits, pendulum rods. Open: wells cold dim leaves bright brass.
 - Art r7 fixes (review 7.0, milestones/ch8-art-r7/): the Warden's face phase has the works' wall round the face
   in the Mode 7 plane (iron panels, gear trains), the face no longer turns and its punch is a quarter; wheel
   spokes step every 7 frames with a dim trail behind the bright set; two crown-wheel pits and light bands in the

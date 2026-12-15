@@ -976,3 +976,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Script `music X` now waits 16 frames while the old song fades: a bot that counts frames after a cue sees them.
 - The bots know a fight by its song (playkit FIGHT): a new random-battle song (battle2, from Ch6) must be added
   there, or the bot stands in the battle menu and the chain fails far from the cause.
+- ts_clock `_post` cast shadows: apply `DK[]` only to floor-palette pixels (`col // 16 == 1`). DK on the
+  statue standing in its own shadow, combined with the dithered shadow on mixed tiles, turned every keeper
+  into a checker pattern for three review rounds (fixed art r8).

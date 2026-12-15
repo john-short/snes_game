@@ -8,7 +8,7 @@
 
 # ===========================================================================
 # The heart, after the song (clock_heart: Orla in the chair at 16,18; the lamp stands at
-# twelve 16,9, three 24,18, six 16,26 and nine 8,18; the party stands at 16,23)
+# twelve 16,14, three 22,18, six 18,26 and nine 11,21; the party stands at 16,23)
 # ===========================================================================
 script e8_after
   music keeper_v1           # the Sing song carries on from the fight (audio r2 P2-3)

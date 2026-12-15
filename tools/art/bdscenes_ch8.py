@@ -428,6 +428,44 @@ def heart():
     s.put((hand1 | hand2) & ((Y + X) % 3 == 0), E_GOLD[5], hint=2)
     s.put(ell_d(hx, hy, 12, 5) < 1, E_GOLD[3], hint=2)
     s.put(ell_d(hx, hy - 1, 6, 2.5) < 1, E_GOLD[5], hint=2)
+    # ---- art r8 (the Warden's arms floated with no body): the arms' housing. A brass collar let into the face
+    # where the enemy line stands, open onto the dark works below (the arms rise out of it, glow from under),
+    # a ribbed iron shoulder ring round its back, and two pistons and three chains coming down out of the
+    # dark above to hold it, so the arms read as one machine reaching up out of the floor
+    hcx, hcy, hrx, hry = 84, 141, 70, 11
+    eh = ell_d(hcx, hcy, hrx, hry)
+    for (px, top_x) in ((20, 4), (140, 150)):                      # pistons: a cylinder above, a bright rod below
+        cyl = line_mask([(top_x, -4), (top_x + (px - top_x) * 0.55, 70)], 9, wrap=False)
+        rod = line_mask([(top_x + (px - top_x) * 0.55, 70), (px, hcy - 8)], 4, wrap=False)
+        s.put(cyl, IRON[2], hint=1)
+        s.put(cyl & (wrapdx(X, top_x + (px - top_x) * Y.clip(0, 70) / 128) < -1.5), IRON[4], hint=1)
+        for by in (18, 40, 62):
+            s.put(cyl & (np.abs(Y - by) < 1.5), E_GOLD[2], hint=1)
+        s.put(rod, E_GOLD[3], hint=1)
+        s.put(rod & (wrapdx(X, top_x + (px - top_x) * (0.55 + 0.45 * (Y - 70).clip(0) / (hcy - 78))) < 0), E_GOLD[5], hint=1)
+    for chx in (48, 92, 128):                                      # chains: alternate links, catching the light
+        for y in range(0, hcy - 14, 4):
+            k = (y // 4) % 2
+            lm = (ell_d(chx, y + 2, 2.2 if k else 1.0, 2.4) < 1) & ~(ell_d(chx, y + 2, 1.0 if k else 0, 1.2) < 1)
+            s.put(lm, E_GOLD[2] if k else E_GOLD[1], hint=1)
+    # the shoulder ring: the back half of a ribbed iron collar standing up behind the arms
+    back = (Y < hcy) & (Y >= hcy - 22) & (ell_d(hcx, hcy, hrx + 2, 30) < 1) & (ell_d(hcx, hcy, hrx - 10, 22) >= 1)
+    s.put(back, IRON[2], hint=1)
+    rib = back & ((np.floor(np.arctan2(Y - hcy, X - hcx) / math.pi * 18) % 2) == 0)
+    s.put(rib, IRON[3], hint=1)
+    s.put(back & (np.abs(ell_d(hcx, hcy, hrx + 2, 30) - 0.96) < 0.035), E_GOLD[3], hint=1)
+    s.put(back & (np.abs(ell_d(hcx, hcy, hrx - 10, 22) - 1.03) < 0.04), E_GOLD[1], hint=1)
+    # the opening: dark down into the works, a red-gold glow coming up from them
+    hole = eh < 0.86
+    s.put(hole, E_FACE[0], hint=2)
+    s.shade(hole, ('#c05818', 0.55 * smooth(1 - ell_d(hcx, hcy + 3, hrx * 0.7, hry * 0.5))))
+    s.put((eh >= 0.86) & (eh < 1.0), E_GOLD[2], hint=2)                    # the collar's lip
+    s.put((eh >= 0.86) & (eh < 0.93) & (Y < hcy), E_GOLD[4], hint=2)
+    s.put((eh >= 1.0) & (eh < 1.12) & (Y > hcy), E_GOLD[1], hint=2)       # its front wall, in shadow
+    s.put((eh >= 1.12) & (eh < 1.2) & (Y > hcy), E_FACE[0], hint=2)
+    for k in range(16):                                                    # rivets round the lip
+        t = k / 16 * 2 * math.pi
+        s.put(ell_d(hcx + 0.93 * hrx * math.cos(t), hcy + 0.93 * hry * math.sin(t), 1.0, 0.8) < 1, E_GOLD[5], hint=2)
     # warm light falling on the face from the lamps, the centre dark
     s.shade(fl, ('#f0a040', 0.12 * smooth(1 - ell_d(34, FL + 20, 90, 30))))
     s.shade(fl, ('#f0a040', 0.12 * smooth(1 - ell_d(222, FL + 20, 90, 30))))
