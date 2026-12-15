@@ -244,7 +244,7 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    matching the plinth relics; each form gets its own 4-step ramp across its row runs, a face, a teal rim
    `VERD` = conduit stone slot 15, verdigris at the hem and under the bronze; `LEAN` shear dropped). The
    "checker-dithered statues" of r6-r8 were the cast shadow's DK applied to the stone standing in it: `_post`
-   now darkens only floor-palette pixels. `pit_lift` (spec key): the Hall's far works a step brighter.
+   now darkens only floor-palette pixels. `pit_lift` (spec key): the Hall's far works a step brighter (wells too, art r11). `pit_stagger`: shift each 128 px band of the pit and mirror every other (wells only).
    Heart: `lampstand_decal` 20x48 at `STAND_FEET` (twelve under the XII, three right, six right of the VI,
    nine under the minute hand), numerals in `GLYPH9` (2 px strokes, 9 px tall), a faint guilloche in the
    inner field. Crown: `radial` (spec key) inlay rings and spokes plus the hanging crown ring's shadow.
