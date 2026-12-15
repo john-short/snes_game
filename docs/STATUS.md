@@ -784,6 +784,10 @@ What changed and why: docs/ECONOMY.md.
   steel pistol; Tamsin's hair and coat light up a step; dark backdrops lift the outline (`scene_palette`). The
   engine's ground shadows (`BtDrawShadows`) were already there; offline sheets now draw them. Open: KO poses share
   one template; hurt still reads small to reviewers.
+- Battle party r4 acting pass (milestones/battle-party-r4): hurt throws both arms back (the forward arm read as an
+  attack); KO collapses onto the forearms with the head hung and the weapon dropped (was a flat slab); brows and
+  mouths per pose (angry / pain / happy, grit / shout / smile); Tamsin's coat shows a pale lining, brass hem and
+  lighter lapels; Osk's KO lies lower (propped, he read as a resting dog).
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
