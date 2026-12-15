@@ -556,7 +556,10 @@ follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in
 of all four in `$F1` (`BattlePartyPtr2`; `PARTY_BANKS`). The attack (`BtAttackAnim`) runs wind-up (pull back 3 px, hold
 5 frames), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 6, follow-through (8 frames easing back), idle;
 victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victory is their own (Osk plants the
-harpoon, Tamsin holds a smoking pistol by the shoulder). Give every pose its own silhouette: reviewers judge
+harpoon, Tamsin holds a smoking pistol by the shoulder; r14: Osk punches from a crouch then leaps with the harpoon up, Tamsin
+holds the pistol down smoking then raises it in a jump). Tamsin's pistol is `battle_rig.PISTOL_LEN()` px (10 since r14).
+Tamsin and Mira get `rim_light(back2=True)`: the back edge two ramp steps up so they hold on dark stages. Pose overrides that
+won blind A/Bs live in `battle_party.R11` by ask (`R11_ON`); `R11_OFF=ask,...` (and `rim`, `pistol`) builds without one, for A/B sheets. Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in one staggered line, x 160/186/212/238 = Mira, Pell,

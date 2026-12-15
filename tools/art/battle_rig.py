@@ -276,15 +276,18 @@ def weapon_post(f, kind):
             # an L: steel barrel forward, brass lock on top, a wooden grip angled down and back
             # r6b (review: a 9 px white line read as a blade): a 7 px barrel, light top edge over a slate
             # underside (a cylinder), a dark muzzle, brass lock, and a 3 px reddish-wood grip
-            ray(fr, P(hand, 0, perp, 1), u, 0, 7, TR[0], rp, HR[1])
-            cleanup.put(fr, *P(P(hand, 4.5), 0, perp, 1), LT); cleanup.put(fr, *P(P(hand, 6.5), 0, perp, 1), LT)
-            cleanup.put(fr, *P(P(hand, 7.5), 0, perp, 1), O)
+            BL = PISTOL_LEN()
+            ray(fr, P(hand, 0, perp, 1), u, 0, BL, TR[0], rp, HR[1])
+            cleanup.put(fr, *P(P(hand, 4.5), 0, perp, 1), LT); cleanup.put(fr, *P(P(hand, BL - 0.5), 0, perp, 1), LT)
+            cleanup.put(fr, *P(P(hand, BL + 0.5), 0, perp, 1), O)
+            if BL > 7:                                 # r14 (blind r13: a 3-4 px pistol): a heavier barrel
+                ray(fr, P(hand, 1, perp, 2.2), u, 0, BL - 2, HR[0], rp, HR[0])
             cleanup.put(fr, *P(P(hand, 0.5), 0, perp, 2.4), AC[1]); cleanup.put(fr, *P(P(hand, 1.5), 0, perp, 2.2), AC[0])
             g = (-u[0] * 0.5 - perp[0] * 0.85, -u[1] * 0.5 - perp[1] * 0.85)
             ray(fr, P(hand, 0, perp, 0.5), g, 0, 3.5, SK[0])
             cleanup.put(fr, *P(P(hand, 0, perp, 0.5), 0, g, 3.6), O)
             if f.pose.get('flash'):                  # muzzle flash on the shot
-                m = P(P(hand, 9.0), 0, perp, 1)
+                m = P(P(hand, PISTOL_LEN() + 2.0), 0, perp, 1)
                 # r5: a 7 px star (the 3 px flash read as nothing)
                 for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (0, -1, LT), (-1, -1, LT), (1, 0, AC[1]), (0, 1, AC[1]),
                                   (-2, 0, AC[1]), (-1, 1, AC[1]), (-2, -1, AC[1]), (1, -1, AC[1]),
@@ -293,6 +296,10 @@ def weapon_post(f, kind):
                                   (-6, 0, AC[0]), (-2, -2, AC[1]), (-2, 1, AC[1]), (0, 3, AC[0]), (-4, -2, AC[0]), (-4, 1, AC[0])):   # r9: a bigger flash
                     cleanup.put(fr, m[0] + dx, m[1] + dy, c)
     f.pre.append(go)
+
+
+def PISTOL_LEN():
+    return 10.0 if BP.R14_PISTOL else 7.0
 
 
 def hset(f, dx, dy, col):
@@ -721,7 +728,7 @@ def motion_post(f):
                         fr[yy][xx] = core if i < ln * 0.4 else mid
         f.post.insert(0, lines)
     if f.pose.get('smoke'):
-        tip = (hand[0] + u[0] * 7.0, hand[1] + u[1] * 7.0)     # r10: at the real muzzle (pistol 7 px), not past it
+        tip = (hand[0] + u[0] * PISTOL_LEN(), hand[1] + u[1] * PISTOL_LEN())     # r10: at the real muzzle
 
         def smoke(fr, tip=tip):
             # r9 (reviews: the top puff floated off as a stray square): one connected plume rising off the muzzle
@@ -775,10 +782,13 @@ KEEP = (O, LT)
 
 
 # ---------------------------------------------------------------------------
-def rim_light(c):
+def rim_light(c, back2=False):
     """Tamsin (r3 review: hair, coat and outline merged into one dark mass): her dark hair and coat pixels
-    just inside the outline on the lit upper-left side go up one ramp step, a 1 px rim of light."""
+    just inside the outline on the lit upper-left side go up one ramp step, a 1 px rim of light.
+    back2 (r14, blind r13: Tamsin and Mira sink on dark stages): the back (right) edge goes up two steps, a
+    back-light rim that holds against the dark."""
     up = {HR[0]: HR[1], HR[1]: HR[2], CO[0]: CO[1], CO[1]: CO[2]}
+    up2 = {HR[0]: HR[2], HR[1]: HR[2], CO[0]: CO[2], CO[1]: CO[2]}
     out = cleanup.copy(c)
     for y in range(1, H):
         for x in range(1, W - 1):
@@ -787,7 +797,7 @@ def rim_light(c):
                 continue
             for dx, dy in ((-1, 0), (0, -1), (1, 0)):     # r7: the back edge too (dark stages)
                 if cleanup.get(c, x + dx, y + dy) == O and cleanup.get(c, x + 2 * dx, y + 2 * dy) == 0:
-                    out[y][x] = up[v]
+                    out[y][x] = (up2 if back2 and dx == 1 else up)[v]
                     break
     return out
 
@@ -813,7 +823,9 @@ def render_frame(name, i):
     c = cleanup.outline(c, O, [SK, HR, CO, TR, AC])
     c = cleanup.lit_edge(c, SK[0], SK[1])
     if name == 'tamsin':
-        c = rim_light(c)
+        c = rim_light(c, back2=BP.R14_RIM)
+    elif name == 'mira' and BP.R14_RIM:
+        c = rim_light(c, back2=True)
     clean = cleanup.copy(c)
     for st in f.post:
         st(c)
