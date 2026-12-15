@@ -796,6 +796,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
+- Menu `PrintNum` is VWF now: digits are narrower than cells, so with width 0 the cursor (`t0`) advances by fewer
+  cells than there are digits. Give a width when later text must line up with a fixed column. Inside
+  `MnCapBegin`/`MnCapEnd` PrintChar prints nothing (it appends to `MV_CAPBUF`): always pair them.
+- Status icons cannot be tinted on BG3: battle BG3 palettes 0-3 are all used (white, grey, gold, window frame) and
+  4-7 overlap enemy BG palette 1; a 12 px status row also shares 8 px tile rows with its neighbours.
 
 - **A flat dress piece in another palette than the floor under it goes grey** (Ch7 camp fire, Dec 15): every 8x8 tile
   that mixes palettes is redrawn by `Tileset.unify` in palette 7, built from the room's most used mixed colours
