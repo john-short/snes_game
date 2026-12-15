@@ -88,8 +88,8 @@ BATTLE_PAL = {
              '#f4ecdc'],
     'osk': ['#181018',
             '#7c7078', '#c4b8a8', '#ece4d0',           # pale muzzle, chest, throat
-            '#4c4c60', '#848898', '#b8bcc8',           # grey fur, silvering
-            '#4c3418', '#94702c', '#d4ac54',           # oilskin
+            '#3a3e58', '#848898', '#c8ccd8',           # grey fur, silvering (r2: bluer shadow, brighter silver)
+            '#583812', '#ac8430', '#e8c45c',           # oilskin (r2: a cleaner mustard)
             '#242434', '#48485c',                      # trousers
             '#6c3c1c', '#e8a428',                      # harpoon wood / amber eyes
             '#e8e8f0'],                                # silver muzzle, steel
@@ -146,8 +146,8 @@ POSES = [
     # 0 idle: weight on both feet, weapon ready low
     P(),
     # 1 ready: lean in, weapon forward
-    P(pel=(24, 31), nk=(22, 20), hd=(20, 14), fe=(17, 24), fh=(12, 25), be=(27, 26), bh=(25, 30),
-      fk=(19, 38), ff=(16, 46), bk=(28, 39), bf=(32, 46)),
+    P(pel=(24, 33), nk=(22, 22), hd=(20, 16), fe=(17, 25), fh=(12, 24), be=(27, 28), bh=(25, 31),
+      fk=(18, 39), ff=(14, 46), bk=(29, 40), bf=(34, 46)),
     # 2 wind-up: weapon raised behind the head, body coiled back
     P(pel=(26, 31), nk=(27, 20), hd=(26, 14), tilt=-0.1, fe=(28, 20), fh=(33, 15), be=(31, 26), bh=(33, 29),
       fk=(22, 38), ff=(19, 46), bk=(29, 39), bf=(32, 46), w=125),
@@ -155,20 +155,23 @@ POSES = [
     P(pel=(22, 32), nk=(18, 22), hd=(16, 16), tilt=0.15, fe=(13, 25), fh=(8, 28), be=(23, 27), bh=(27, 31),
       fk=(15, 38), ff=(10, 46), bk=(28, 40), bf=(34, 46), w=-25, tail='lash', mouth='open'),
     # 4 cast: both hands raised forward, chin up
-    P(nk=(24, 20), hd=(24, 14), tilt=-0.12, fe=(19, 23), fh=(14, 20), be=(25, 24), bh=(18, 22), w=55,
-      mouth='open'),
+    # (r2: the free hand thrust forward, palm open, a glow at it; the weapon held low behind)
+    P(pel=(26, 31), nk=(25, 20), hd=(24, 14), tilt=-0.12, fe=(19, 25), fh=(13, 25), be=(30, 23), bh=(33, 18),
+      w=80, mouth='open', glow=True, wb=True),
     # 5 hurt: knocked back, arms flung, eyes shut
-    P(pel=(27, 31), nk=(29, 21), hd=(30, 15), tilt=-0.3, fe=(26, 28), fh=(22, 33), be=(33, 24), bh=(36, 21),
-      fk=(24, 38), ff=(22, 46), bk=(30, 38), bf=(32, 46), eyes='shut', tail='tuck', w=215, mouth='open'),
+    # (r2: real recoil: whole body thrown back to the right, head back, arms open)
+    P(pel=(28, 32), nk=(31, 22), hd=(33, 16), tilt=-0.45, fe=(25, 29), fh=(20, 31), be=(35, 28), bh=(39, 31),
+      fk=(24, 38), ff=(21, 43), bk=(31, 39), bf=(34, 46), eyes='shut', tail='tuck', w=150, mouth='open'),
     # 6 KO: lying on the ground, head toward the enemy
-    P(pel=(30, 40), nk=(21, 39), hd=(15, 40), tilt=0.9, fe=(17, 44), fh=(12, 46), be=(25, 43), bh=(28, 46),
-      fk=(25, 44), ff=(33, 46), bk=(27, 45), bf=(36, 46), eyes='shut', tail='flat', w=180),
+    P(pel=(29, 42), nk=(18, 42), hd=(12, 40), tilt=0.45, fe=(16, 45), fh=(12, 46), be=(23, 43), bh=(28, 44),
+      fk=(35, 42), ff=(42, 45), bk=(36, 43), bf=(43, 46), eyes='shut', tail='flat', w=183),
     # 7 victory: weapon thrust up
     P(nk=(25, 20), hd=(24, 14), tilt=-0.08, fe=(19, 18), fh=(15, 13), be=(29, 25), bh=(31, 29), w=72,
       fk=(22, 38), ff=(20, 46), bk=(28, 38), bf=(31, 46), tail='lash', mouth='smile'),
     # 8 guard: crouched, forearm across the body, weapon up as a bar
-    P(pel=(25, 33), nk=(23, 23), hd=(21, 17), tilt=0.12, fe=(19, 30), fh=(15, 29), be=(27, 29), bh=(20, 30),
-      fk=(19, 39), ff=(17, 46), bk=(30, 40), bf=(33, 46), w=15),
+    # (r2: lower, knees bent, the weapon held crosswise in front of the chest with both hands)
+    P(pel=(25, 35), nk=(23, 25), hd=(21, 19), tilt=0.15, fe=(20, 31), fh=(17, 27), be=(26, 30), bh=(21, 30),
+      fk=(18, 40), ff=(16, 46), bk=(31, 41), bf=(34, 46), w=45),
     # 9 weak: down on one knee, head bowed, eyes heavy
     P(pel=(26, 37), nk=(23, 27), hd=(21, 21), tilt=-0.22, fe=(20, 33), fh=(17, 38), be=(28, 32), bh=(27, 38),
       fk=(19, 38), ff=(18, 46), bk=(29, 45), bf=(37, 46), eyes='tired', tail='tuck', w=-70),
@@ -183,19 +186,23 @@ IDLE = {
                 bh=(27, 32), fk=(21, 39), ff=(18, 46), bk=(29, 39), bf=(31, 46), w=28),
     'pell': dict(pel=(25, 31), nk=(25, 20), hd=(24, 14), tilt=-0.05, fe=(20, 26), fh=(16, 28), be=(29, 26),
                  bh=(29, 31), fk=(23, 38), ff=(22, 46), bk=(27, 38), bf=(28, 46), w=35),
-    'tamsin': dict(pel=(26, 31), nk=(26, 20), hd=(25, 14), fe=(21, 25), fh=(14, 25), be=(29, 26),
-                   bh=(28, 31), fk=(23, 38), ff=(22, 46), bk=(28, 38), bf=(30, 46), w=0),
+    'tamsin': dict(pel=(26, 31), nk=(26, 20), hd=(25, 14), fe=(22, 26), fh=(19, 31), be=(29, 26),
+                   bh=(28, 31), fk=(22, 38), ff=(20, 46), bk=(29, 38), bf=(32, 46), w=-40),
 }
 
 # Per-hero tweaks for some shared poses (weapon angles that suit the weapon).
 POSE_EXTRA = {
-    'mira': {1: dict(fe=(17, 26), fh=(12, 27), w=8)},
-    'tamsin': {1: dict(fe=(18, 25), fh=(11, 25), w=0), 3: dict(fe=(16, 25), fh=(9, 25), w=5),
-               2: dict(w=95)},
-    'pell': {3: dict(fe=(16, 20), fh=(10, 16), w=40), 1: dict(fe=(18, 22), fh=(13, 19), w=50)},
+    'mira': {1: dict(fe=(17, 25), fh=(12, 24), w=8)},
+    'tamsin': {1: dict(fe=(17, 22), fh=(11, 20), w=0), 3: dict(fe=(15, 22), fh=(9, 22), w=0, flash=True),
+               2: dict(fe=(24, 29), fh=(27, 31), w=10), 7: dict(fe=(20, 21), fh=(16, 15), w=100)},
+    'pell': {3: dict(pel=(22, 32), nk=(21, 21), hd=(19, 15), tilt=0.0, fe=(16, 23), fh=(10, 22), w=20, trail=True), 1: dict(fe=(18, 24), fh=(13, 25), w=15),
+             4: dict(fe=(18, 20), fh=(13, 16), w=45, be=(30, 23), bh=(33, 18), glow=False, wb=False),
+             8: dict(fe=(21, 29), fh=(18, 26), be=(26, 29), bh=(23, 27), w=62),
+             7: dict(fe=(22, 16), fh=(21, 9), w=95)},
     'osk': {3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
-            2: dict(fe=(28, 22), fh=(32, 18)), 4: dict(fe=(19, 25), fh=(14, 22), be=(26, 25), bh=(19, 24)),
-            7: dict(fe=(19, 21), fh=(16, 17)), 6: dict(tilt=0.15, hd=(14, 41)), 8: dict(fe=(22, 30), fh=(19, 29), w=25)},
+            2: dict(fe=(28, 22), fh=(32, 18)),
+            7: dict(fe=(20, 18), fh=(17, 11), w=80), 5: dict(w=110), 4: dict(wb=False, w=215),
+            6: dict(tilt=0.15, hd=(11, 40)), 9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
 }
 
 

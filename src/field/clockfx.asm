@@ -1,0 +1,582 @@
+; ---------------------------------------------------------------------------
+; The Deep Clock's field effects (Chapter 8, art fix r1). Bank $EF.
+;
+;  - The pendulums: actors with move type `swing` (MT_SWING, mapc 'swing').
+;    The actor's home cell is the bottom of the arc. Every frame ClockFrame
+;    puts the actor on the arc (PendTab: a pivot PEND_L px above, +-36
+;    degrees, one swing every 256 frames, each bob's phase from its home row)
+;    and draws a 32x32 brass bob (OBJ tiles 160-163/176-179/192-195/208-211)
+;    on a rod of 8x8 segments (OBJ tiles 224-236, one per slope) up to the top
+;    of the screen, in the actor's sprite palette. DrawOneActor skips them.
+;    ClockCheck (FieldMain, after SightCheck) runs the actor's script once
+;    per pass when the bob reaches the player (the catch; ch8.evt p8_bob).
+;  - The tick: on the escapement, the gear pit and the pendulum shaft, every
+;    128 frames a shudder runs down the screen (HDMA ch7, mode 3 to BG2HOFS/
+;    BG2VOFS from a small table in low RAM, clk_tbl): the beat landing in the
+;    machine. Ch7 is on only while the wave runs.
+;  - Mira's lantern: from WL_MIRA (she lowers it into her well) until
+;    CL_CROWN (she has it back) the wells, the crown and the heart are a step
+;    darker (colour math subtract, CLK_DIM). DimTick watches the flags every
+;    8 frames, so the light drains out of the room while she lets the lantern
+;    down (and comes back at CL_CROWN) with no script op.
+;  - The conduit pulse, the turning gear teeth and the plinth flames are
+;    palette cycles of the clock tilesets (tools/art/ts_clock.py CYCLES).
+; ClockRestore is called at the end of LightRestore (after StormRestore).
+; ---------------------------------------------------------------------------
+MT_SWING   = 6
+PEND_TILE  = 160               ; field OBJ tiles 160-211 (bob) and 224-236 (rod) are free
+ROD_TILE   = 224
+CLK_DIM    = 4                 ; fixed colour subtracted while Mira's lantern is down the well
+CLK_JOLT_PERIOD = 127          ; frame_count & this == 0 starts a wave
+CLK_JOLT_LEN    = 16           ; frames a wave takes to run down the screen
+
+ClockRestore:
+ php
+ AI16
+ lda clk_jt                 ; a wave was running: ch7 is ours to switch off (else it may be hwfx's letterbox)
+ beq +
+ A8
+ lda hdmaen_shadow
+ and #$7F
+ sta hdmaen_shadow
+ A16
++
+ stz clk_upl
+ stz clk_jt
+ stz clk_jolt
+ stz clk_dimrm
+ stz clk_dim
+ lda map_id
+ cmp #MAP_CLOCK_ESCAPEMENT
+ beq @jolt
+ cmp #MAP_CLOCK_GEARS
+ beq @jolt
+ cmp #MAP_CLOCK_PENDULUM
+ beq @jolt
+ cmp #MAP_CLOCK_WELLS
+ beq @dim
+ cmp #MAP_CLOCK_CROWN
+ beq @dim
+ cmp #MAP_CLOCK_HEART
+ beq @dim
+ plp
+ rtl
+@jolt:
+ lda #1
+ sta clk_jolt
+ plp
+ rtl
+@dim:
+ lda #1
+ sta clk_dimrm
+ jsr DimWant
+ sta clk_dim
+ jsr DimApply
+ plp
+ rtl
+
+; A = the dim level the flags ask for (CLK_DIM from WL_MIRA until CL_CROWN, else 0).
+; TestFlag uses t7, and callers keep counters there (map load, fadein's wait), so save it.
+DimWant:
+ .ai16
+ lda t7
+ pha
+ lda #F_WL_MIRA
+ jsl TestFlag
+ beq @no
+ lda #F_CL_CROWN
+ jsl TestFlag
+ bne @no
+ pla
+ sta t7
+ lda #CLK_DIM
+ rts
+@no:
+ pla
+ sta t7
+ lda #0
+ rts
+
+; Write clk_dim into the colour-math shadows (0 = colour math off).
+DimApply:
+ .ai16
+ lda clk_dim
+ A8
+ beq @off
+ stz cgwsel_shadow
+ lda #$B3                ; subtract: BG1 BG2 OBJ backdrop (not the text)
+ sta cgadsub_shadow
+ lda clk_dim
+ ora #$E0
+ sta coldata_shadow
+ sta coldata2_shadow
+ sta coldata3_shadow
+ A16
+ rts
+@off:
+ .a8                     ; the assembler tracks widths in line order: the A16 above is not this path's
+ stz cgadsub_shadow
+ lda #$E0
+ sta coldata_shadow
+ stz coldata2_shadow
+ stz coldata3_shadow
+ A16
+ rts
+
+; Every 8 frames step the dim one level toward what the flags ask for.
+DimTick:
+ .ai16
+ lda frame_count
+ and #7
+ bne @done
+ jsr DimWant
+ cmp clk_dim
+ beq @done
+ bcc @down
+ inc clk_dim
+ bra @set
+@down:
+ dec clk_dim
+@set:
+ jsr DimApply
+@done:
+ rts
+
+; FieldFrame / ScriptFrame, after DrawActors: the pendulums and the tick.
+ClockFrame:
+ php
+ AI16
+ phx
+ phy
+ ldx #14                    ; keep t0-t7: ScriptFrame's callers (waiting script ops) count in them
+-
+ lda t0,x
+ pha
+ dex
+ dex
+ bpl -
+ lda clk_jolt
+ beq +
+ jsr JoltTick
++
+ lda clk_dimrm
+ beq +
+ jsr DimTick
++
+ ldx #2
+@loop:
+ lda actor_flags,x
+ and #AF_ACTIVE
+ beq @next
+ lda actor_mtype,x
+ and #$007F
+ cmp #MT_SWING
+ bne @next
+ jsr PendOne
+@next:
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne @loop
+ ldx #0
+-
+ pla
+ sta t0,x
+ inx
+ inx
+ cpx #16
+ bne -
+ ply
+ plx
+ plp
+ rtl
+
+; One pendulum: X = actor*2.
+PendOne:
+ .ai16
+ lda clk_upl
+ bne +
+ inc clk_upl
+ QVRAM PendChr, VRAM_OBJ_TILES + PEND_TILE * 16, 128
+ QVRAM PendChr + 128, VRAM_OBJ_TILES + (PEND_TILE + 16) * 16, 128
+ QVRAM PendChr + 256, VRAM_OBJ_TILES + (PEND_TILE + 32) * 16, 128
+ QVRAM PendChr + 384, VRAM_OBJ_TILES + (PEND_TILE + 48) * 16, 128
+ QVRAM PendChr + 512, VRAM_OBJ_TILES + ROD_TILE * 16, 416
++
+ .ai16
+ lda actor_flags,x
+ and #~AF_SOLID
+ sta actor_flags,x
+ ; phase: frame_count + home row, so bobs on different ledges are out of step
+ lda frame_count
+ clc
+ adc actor_home_y,x
+ and #$00FF
+ asl a
+ asl a
+ asl a
+ phx
+ tax
+ lda.l PendTab,x
+ sta clk_dx
+ lda.l PendTab+2,x
+ sta clk_rise
+ lda.l PendTab+4,x
+ sta clk_rod
+ lda.l PendTab+6,x
+ sta clk_step
+ plx
+ lda actor_home_x,x
+ clc
+ adc clk_dx
+ sta actor_x,x
+ clc
+ adc #8
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ sta actor_tx,x
+ lda actor_home_y,x
+ sec
+ sbc clk_rise
+ sta actor_y,x
+ clc
+ adc #8
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ sta actor_ty,x
+ ; screen position of the bob's centre
+ lda actor_x,x
+ clc
+ adc #8
+ sec
+ sbc cam_x
+ sta clk_cx
+ lda actor_y,x
+ clc
+ adc #4
+ sec
+ sbc cam_y
+ sta clk_cy
+ lda clk_cx               ; off to the side: nothing (the rod leans in from there, but the shaft is narrow)
+ clc
+ adc #32
+ cmp #256 + 64
+ bcc +
+ rts
++
+ lda actor_pal,x
+ ora #$2000               ; priority 2: over the floor, under the text
+ sta clk_attr
+ ; the bob: four 16x16 sprites, if any of it is on screen
+ lda clk_cy
+ clc
+ adc #16
+ bmi @rod                 ; above the top
+ cmp #224 + 32
+ bcs @rod                 ; below the bottom
+ lda clk_cx
+ sec
+ sbc #16
+ sta t0
+ lda clk_cy
+ sec
+ sbc #16
+ sta t1
+ ldy #PEND_TILE
+ jsr PendPut16
+ lda clk_cx
+ sta t0
+ ldy #PEND_TILE + 2
+ jsr PendPut16
+ lda clk_cy
+ sta t1
+ ldy #PEND_TILE + 34
+ jsr PendPut16
+ lda clk_cx
+ sec
+ sbc #16
+ sta t0
+ ldy #PEND_TILE + 32
+ jsr PendPut16
+@rod:
+ ; segments from the clevis up to the top of the screen, x stepping toward the
+ ; pivot: clk_fx = the rod's offset from the bob's centre in 1/16 px
+ lda clk_step
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a                    ; step / 16: 1/16 px per segment
+ sta clk_step
+ cmp #$8000
+ ror a                    ; half a step: the first segment's middle
+ eor #$FFFF
+ inc a
+ sta clk_fx
+ lda clk_cy
+ sec
+ sbc #24
+ sta clk_sy
+ lda #40
+ sta clk_n
+@seg:
+ lda clk_sy
+ cmp #-8
+ bmi @done                ; past the top (signed)
+ cmp #224
+ bpl @skip                ; still below the bottom
+ lda clk_fx
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ cmp #$8000
+ ror a
+ clc
+ adc clk_cx
+ sec
+ sbc #4
+ sta t0
+ lda clk_sy
+ sta t1
+ lda clk_rod
+ clc
+ adc #ROD_TILE
+ ora clk_attr
+ sta t2
+ lda #0
+ jsl OamPut
+@skip:
+ lda clk_fx
+ sec
+ sbc clk_step
+ sta clk_fx
+ lda clk_sy
+ sec
+ sbc #8
+ sta clk_sy
+ dec clk_n
+ bne @seg
+@done:
+ rts
+
+; t0, t1 = screen x, y (16 bit); Y = tile. A 16x16 sprite if it's on screen.
+PendPut16:
+ .ai16
+ lda t1
+ cmp #224
+ bpl +                    ; below the bottom (or past 255: would wrap to the top)
+ cmp #-16
+ bmi +
+ tya
+ ora clk_attr
+ sta t2
+ lda #1
+ jsl OamPut
++
+ rts
+
+; The tick: a shudder that runs down the screen every CLK_JOLT_PERIOD+1 frames.
+JoltTick:
+ .ai16
+ lda hw_lb                  ; hwfx's letterbox owns ch7 (cutscenes): no tick while it is up
+ ora hw_lbh
+ beq +
+ stz clk_jt
+ rts
++
+ lda clk_jt
+ bne @run
+ lda frame_count
+ and #CLK_JOLT_PERIOD
+ beq +
+ rts
++
+ A8                         ; set ch7 up at each wave (hwfx may have used it since)
+ lda #$03                   ; mode 3: BG2HOFS x2, BG2VOFS x2
+ sta $4370
+ lda #<BG2HOFS
+ sta $4371
+ lda #$7E
+ sta $4374
+ A16
+ lda #clk_tbl
+ sta $4372
+ lda #1
+ sta clk_jt
+@run:
+ ; band top = (jt - 1) * 14 lines, 10 lines tall, shift 2 px (1 px in the last frames)
+ lda clk_jt
+ dec a
+ sta t0
+ asl a
+ asl a
+ asl a
+ asl a
+ sec
+ sbc t0
+ sbc t0
+ sta t1                   ; jt*14
+ ldy #0
+ lda t1
+ beq @band
+ ; lines above the band: base scroll, in chunks of 112
+-
+ cmp #113
+ bcc +
+ pha
+ lda #112
+ jsr JoltEntry0
+ pla
+ sec
+ sbc #112
+ bra -
++
+ jsr JoltEntry0
+@band:
+ A8
+ lda #10
+ sta clk_tbl,y
+ A16
+ lda clk_jt
+ cmp #CLK_JOLT_LEN - 4
+ lda #2
+ bcc +
+ lda #1
++
+ clc
+ adc bg2_hofs
+ sta clk_tbl+1,y
+ lda bg2_vofs
+ dec a
+ sta clk_tbl+3,y
+ tya
+ clc
+ adc #5
+ tay
+ ; the rest of the screen
+ lda #224
+ sec
+ sbc t1
+ sec
+ sbc #10
+ bmi @end
+ beq @end
+-
+ cmp #113
+ bcc +
+ pha
+ lda #112
+ jsr JoltEntry0
+ pla
+ sec
+ sbc #112
+ bra -
++
+ jsr JoltEntry0
+@end:
+ A8
+ lda #0
+ sta clk_tbl,y
+ lda hdmaen_shadow
+ ora #$80
+ sta hdmaen_shadow
+ A16
+ inc clk_jt
+ lda clk_jt
+ cmp #CLK_JOLT_LEN + 1
+ bcc +
+ stz clk_jt
+ A8
+ lda hdmaen_shadow
+ and #$7F
+ sta hdmaen_shadow
+ A16
++
+ rts
+
+; Y = table offset, A = line count (1-112): one entry at the base scroll.
+JoltEntry0:
+ .ai16
+ A8
+ sta clk_tbl,y
+ A16
+ lda bg2_hofs
+ sta clk_tbl+1,y
+ lda bg2_vofs
+ sta clk_tbl+3,y
+ tya
+ clc
+ adc #5
+ tay
+ rts
+
+; FieldMain, after SightCheck: a bob reaching the player runs its script once a pass.
+ClockCheck:
+ php
+ AI16
+ ldx #2
+@loop:
+ lda actor_flags,x
+ and #AF_ACTIVE
+ beq @next
+ lda actor_mtype,x
+ and #$007F
+ cmp #MT_SWING
+ bne @next
+ lda actor_x,x
+ sec
+ sbc actor_x
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp #40
+ bcc +
+ lda.l ClkBit,x           ; far from the player: ready for the next pass
+ eor #$FFFF
+ and clk_latch
+ sta clk_latch
+ bra @next
++
+ cmp #18
+ bcs @next
+ lda actor_y              ; the bob's reach: from 40 px above it to 24 px below
+ sec
+ sbc actor_y,x
+ clc
+ adc #40
+ cmp #64
+ bcs @next
+ lda.l ClkBit,x
+ and clk_latch
+ bne @next
+ lda.l ClkBit,x
+ ora clk_latch
+ sta clk_latch
+ lda actor_script,x
+ beq @next
+ stx scr_actor
+ jsl RunScript
+ bra @done
+@next:
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne @loop
+@done:
+ plp
+ rtl
+
+ClkBit:
+ .dw $0001, $0002, $0004, $0008, $0010, $0020, $0040, $0080
+ .dw $0100, $0200, $0400, $0800, $1000, $2000, $4000, $8000

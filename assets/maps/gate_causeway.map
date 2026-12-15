@@ -667,8 +667,8 @@ warps:
   4 31 gate_stair 13 38 up
   5 31 gate_stair 13 38 up
   6 31 gate_stair 13 38 up
-  8 8 gate_sluice 17 36 up
-  9 8 gate_sluice 17 36 up
+  8 8 gate_sluice 17 37 up
+  9 8 gate_sluice 17 37 up
 signs:
   36 19 c7_hull
 init: c7_causeway_init

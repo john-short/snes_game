@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Data for the Deep Clock's field effects (src/field/clockfx.asm, bank $EF).
+
+Run: python3 tools/art/clockfx_art.py   (build.py runs it)
+Writes build/gfx/clockfx.asm (included after clockfx.asm in bank $EF):
+  PendTab     256 x 8 bytes, one per phase of the swing (a full period):
+                dx (signed px of the bob from the bottom of its arc),
+                rise (px the bob is lifted at that angle),
+                rod tile (0-12: the rod segment drawn at this slope),
+                step (8.8 fixed: x change of the rod per 8 px going up)
+  PendChr     the pendulum's OBJ tiles (4bpp, field sprite palette 0, the
+              hero palette's browns and golds): the 32x32 bob as four rows of
+              four tiles (VRAM rows at OBJ tiles 160, 176, 192, 208), then the
+              13 rod segments (OBJ tiles 224-236), slope -6 .. +6 px per 8 px.
+and build/gfx/clockfx_bob.png (a preview).
+
+The pendulum: a pivot far above the ledge (L px), swinging +-THETA degrees.
+"""
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, os.path.join(HERE, '..'))
+import gfx  # noqa: E402
+
+L = 240                 # rod length, pivot to the bob's centre (px)
+THETA = 36.0            # half swing (degrees)
+
+# field sprite palette 0 (sprites.PALETTES[0]) indices, dark -> light
+INK = 1
+RAMP = [9, 11, 8, 14, 14, 13, 13, 3]
+
+
+def pend_tab():
+    out = bytearray()
+    for p in range(256):
+        th = math.radians(THETA) * math.sin(p * 2 * math.pi / 256)
+        dx = int(round(L * math.sin(th)))
+        rise = int(round(L * (1 - math.cos(th))))
+        k = max(-6, min(6, int(round(8 * math.tan(th)))))
+        step = int(round(8 * math.tan(th) * 256))
+        out += (dx & 0xFFFF).to_bytes(2, 'little') + rise.to_bytes(2, 'little')
+        out += (k + 6).to_bytes(2, 'little') + (step & 0xFFFF).to_bytes(2, 'little')
+    return bytes(out)
+
+
+def bob_pixels():
+    """32x32: a lens-shaped brass bob seen from the front (wide disc, thick
+    rim, a raised boss, the rod's clevis at the top), lit upper left, a
+    reflected rim lower right, ink outline."""
+    S = 32
+    px = [[0] * S for _ in range(S)]
+    cx, cy = 15.5, 17.0
+    rx, ry = 15.0, 13.0
+    for y in range(S):
+        for x in range(S):
+            nx, ny = (x - cx) / rx, (y - cy) / ry
+            d = math.hypot(nx, ny)
+            if d <= 1.0:
+                lit = 0.6 - 0.55 * nx - 0.5 * ny
+                if d > 0.82:                       # the rim
+                    lit -= 0.15
+                    if nx > 0.3 and ny > 0.3:
+                        lit += 0.25                # reflected light on the lower right
+                if d < 0.34:                       # the boss
+                    lit += 0.25 - d * 0.6
+                i = int(max(0, min(len(RAMP) - 1, round(lit * 5 + 1.2))))
+                px[y][x] = RAMP[i]
+    # specular on the boss and the rim
+    for (x, y) in ((11, 10), (12, 10), (11, 11), (5, 12), (6, 11), (13, 14)):
+        px[y][x] = 12
+    # clevis at the top where the rod meets the bob
+    for y in range(0, 6):
+        for x in range(13, 19):
+            if y < 2 and x in (13, 18):
+                continue
+            px[y][x] = 14 if x < 16 else 8
+    px[2][15] = INK; px[2][16] = INK
+    # outline
+    out = [row[:] for row in px]
+    for y in range(S):
+        for x in range(S):
+            if px[y][x] == 0 and any(0 <= y + dy < S and 0 <= x + dx < S and px[y + dy][x + dx]
+                                     for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                out[y][x] = INK
+    return out
+
+
+def rod_tile(k):
+    """8x8: a 3 px rod (lit left, dark right) crossing the tile with slope k
+    px per 8 rows (positive: the bottom further right)."""
+    px = [[0] * 8 for _ in range(8)]
+    for y in range(8):
+        x0 = 3.5 + (y - 3.5) * k / 8.0
+        for x in range(8):
+            t = x - x0
+            if -1.5 <= t < -0.5:
+                px[y][x] = 13
+            elif -0.5 <= t < 0.5:
+                px[y][x] = 14
+            elif 0.5 <= t < 1.5:
+                px[y][x] = 8
+            elif -2.5 <= t < -1.5 or 1.5 <= t < 2.5:
+                px[y][x] = INK
+    return px
+
+
+def chr_bytes():
+    bob = bob_pixels()
+    out = bytearray()
+    for ty in range(4):
+        for tx in range(4):
+            out += gfx.encode_tile([bob[ty * 8 + y][tx * 8 + x] for y in range(8) for x in range(8)], 4)
+    for k in range(-6, 7):
+        t = rod_tile(k)
+        out += gfx.encode_tile([t[y][x] for y in range(8) for x in range(8)], 4)
+    return bytes(out)
+
+
+def preview(path):
+    from PIL import Image
+    sys.path.insert(0, HERE)
+    import sprites
+    pal = sprites.PALETTES[0]
+    img = Image.new('RGB', (400, 260), (16, 12, 24))
+    bob = bob_pixels()
+    for i, p in enumerate(range(0, 128, 16)):
+        th = math.radians(THETA) * math.sin(p * 2 * math.pi / 256)
+        bx = 200 + L * math.sin(th) * 0.6
+        by = 220 - L * (1 - math.cos(th)) * 0.6
+        for y in range(32):
+            for x in range(32):
+                if bob[y][x]:
+                    img.putpixel((int(bx - 16 + x), int(by - 16 + y)), pal[bob[y][x]])
+    img.resize((800, 520), Image.NEAREST).save(path)
+
+
+def main():
+    out = os.path.join(ROOT, 'build', 'gfx')
+    os.makedirs(out, exist_ok=True)
+
+    def db(data, per=32):
+        return '\n'.join(' .db ' + ', '.join(f'${b:02X}' for b in data[i:i + per]) for i in range(0, len(data), per))
+    ch = chr_bytes()
+    L_ = ['; generated by tools/art/clockfx_art.py (the Deep Clock field effects; clockfx.asm)',
+          f'PEND_L = {L}',
+          'PendTab:', db(pend_tab()),
+          f'PEND_CHR_BOB = {16 * 32}', f'PEND_CHR_ROD = {13 * 32}',
+          'PendChr:', db(ch)]
+    open(os.path.join(out, 'clockfx.asm'), 'w').write('\n'.join(L_) + '\n')
+    preview(os.path.join(out, 'clockfx_bob.png'))
+    print(f'clockfx: pendulum {len(ch)} bytes of tiles')
+
+
+if __name__ == '__main__':
+    main()
