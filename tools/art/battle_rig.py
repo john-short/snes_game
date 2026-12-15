@@ -597,9 +597,12 @@ def motion_post(f):
     if sm is not None:
         a_from = 180 + sm
         span = (a_cur - a_from + 180) % 360 - 180           # signed sweep, the short way round
-        span *= 0.65                                       # r5: a shorter blur that stays with the blade
+        # r6 (review: the r5 wedge read as a solid axe head or leaf): the full sweep, drawn as a thin
+        # crescent traced by the weapon tip: 3 px thick at the blade, tapering to 1 px, its last third
+        # breaking into dashes along the arc so the tail fades instead of ending in a slab
+        r_mid = length - 0.6
 
-        def arc(fr, hand=hand, a_cur=a_cur, span=span):
+        def arc(fr, hand=hand, a_cur=a_cur, span=span, r_mid=r_mid):
             for y in range(H):
                 for x in range(W):
                     dx, dy = x + 0.5 - hand[0], y + 0.5 - hand[1]
@@ -608,23 +611,20 @@ def motion_post(f):
                     t = d / span if span else 9
                     if not 0.0 < t <= 1.0:
                         continue
-                    # a crescent traced by the outer part of the weapon: 4 px thick at the blade, 1 px at its tail
-                    # r5 (review: the crescent floated away from the hand): a wedge from 40% of the
-                    # weapon's length out to its tip at the blade, thinning to the outer edge at the tail
-                    thick = (length * 0.6) * (1 - t) + 1.2
-                    if not length - thick <= r <= length + 0.7:
+                    thick = 3.0 * (1 - t) ** 1.3 + 0.9
+                    if not length + 0.7 - thick <= r <= length + 0.7:
                         continue
-                    if t > 0.85:                       # r3 review: a checker tail read as comb tines
+                    if t > 0.62 and int(r_mid * abs(math.radians(d))) % 3 == 2:
                         continue
-                    if t < 0.3:
-                        c = core if r > length - 2.2 else mid
+                    if t < 0.25:
+                        c = core if r > length - 1.2 else mid
                     elif t < 0.6:
                         c = mid
                     else:
                         c = tail
                     if fr[y][x] == 0:
                         fr[y][x] = c
-        f.pre.insert(0, arc)
+        f.post.insert(0, arc)       # r6: after the outline, an unlined light trail
     n = f.pose.get('streak')
     if n:
         perp = (-u[1], u[0])

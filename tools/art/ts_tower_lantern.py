@@ -77,11 +77,12 @@ def marble_tex(seed):
     """Polished pale marble: soft clouding, a grey vein that runs on across the
     cell edges on some cells. No joints: a 16 px joint grid read as graph paper."""
     import artkit as K
-    n = K.tex(16, 16, [MARB[3], MARB[4], MARB[4], MARB[4], MARB[4], MARB[4]], scale=7, seed=seed % 40, contrast=0.25)
+    n = K.tex(16, 16, [MARB[2], MARB[3], MARB[4], MARB[4], MARB[4], MARB[4]], scale=7, seed=seed % 40, contrast=0.4)
     r = random.Random(seed)
     k = r.randrange(16)
     x0 = r.randrange(16)
-    for i in range(7 if seed % 3 == 0 else 0):   # a short soft vein, on a third of cells
+    # (art r3: the floor read as a flat indigo sheet) longer veins on half the cells, running on
+    for i in range(16 if seed % 2 == 0 else 0):
         x = (x0 + i) % 16
         y = (k + i // 2) % 16
         n.set(x, y, TEAL[0] if i % 3 else MARB[4])          # (night marble: veins lighter than the stone)
@@ -91,6 +92,39 @@ def marble_tex(seed):
 
 
 TF.FLOORS.setdefault('marble', marble_tex)
+
+
+def marble_border_tex(seed):
+    """(art r3) the darker band of marble round the hall's walls, a teal fillet line along it."""
+    import artkit as K
+    n = K.tex(16, 16, [MARB[0], MARB[1], MARB[1], MARB[2]], scale=6, seed=seed % 40, contrast=0.3)
+    return n
+
+
+TF.FLOORS['marble_border'] = marble_border_tex
+
+
+def compass_decal(seed=0, r=22):
+    """(art r3) an inlaid compass star in the hall's floor: glass-teal points over dark marble, a
+    pale ring, in the ground palette only so no tile mixes palettes."""
+    w = 2 * r + 3
+    out = np.zeros((w, w), int)
+    ys, xs = np.mgrid[0:w, 0:w].astype(float)
+    dx, dy = xs - r - 1, (ys - r - 1) * 1.0
+    d = np.hypot(dx, dy)
+    ang = np.arctan2(dy, dx)
+    ring = np.abs(d - r) < 1.2
+    out[(d < r - 1)] = MARB[1]
+    for k, ln in ((0, 1.0), (1, 0.55)):
+        a0 = np.pi / 4 * k
+        frac = np.abs(((ang - a0) / (np.pi / 2) + 0.5) % 1 - 0.5)
+        star = (d < r * ln) & (frac * d < 2.2 + (r * ln - d) * 0.18)
+        out[star] = TEAL[0] if k else TEAL[1]
+        out[star & (((ang - a0) % (np.pi / 2)) > np.pi / 4)] = TEAL[0] if not k else MARB[3]
+    out[ring] = MARB[4]
+    out[np.abs(d - r + 3) < 0.7] = TEAL[0]
+    out[d < 2.2] = P(1, 15)
+    return TT._np_canvas(out)
 
 
 # ---------------------------------------------------------------------------
@@ -331,6 +365,11 @@ def room(w, h, seed, door, south, puzzle, top=12, **kw):
              features=[(C(door), 'gate', C(top - 1))],
              doors=[], gate=[(door, top - 2), (door + 1, top - 2)], puzzle=puzzle)
     d.update(kw)
+    # (art r3) a dark border band round the hall at the wall, and a compass star inlaid mid-floor
+    d['zones'] = [(('rrect', C(1.5), C(top), C(w - 1.5), C(h - 0.4), 64), 'marble_border', seed + 1),
+                  (('rrect', C(2.4), C(top + 0.9), C(w - 2.4), C(h - 1.3), 52), 'marble', seed + 2)] + list(d.get('zones', ()))
+    cx, cy = kw.pop('compass', (C(w / 2), C((top + h) / 2)))
+    d['decals'] = list(d.get('decals', ())) + [(int(cx) - 23, int(cy) - 23, compass_decal(seed))]
     return d
 
 

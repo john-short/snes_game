@@ -310,5 +310,57 @@ def meridian(quarter=False):
     return s
 
 
+def meridian_hold():
+    """The Meridian's hold (art r3: the hold fought on the sluice hall): inside her hull, oak frames
+    curving up out of the bilge into the deck beams overhead, planking between, a lantern hung from a
+    beam throwing a warm pool, the bilge flooded aft (right) and black. No Gate windows."""
+    s = Scene('meridian_hold')
+    FL = 108
+    s.sky = [(0, '#0c0806'), (223, '#0c0806')]
+    up = Y < FL
+    # the hull's inner face: strakes running fore and aft, darker toward the top and the edges
+    strake = np.floor(Y / 7)
+    tone = 0.32 + (hash01(strake.astype(int) * 11 + np.floor((X + strake * 37) / 60).astype(int), 741) - .5) * .18
+    tone = tone - np.abs(X - 128) / 128 * 0.18 - (FL - Y) / FL * 0.12
+    s.put(up, ramp(np.clip(tone, 0, 1), OAK[:5]), dith=0.5, hint=1)
+    s.put(up & ((Y % 7) < 1), OAK[0], hint=1)
+    # frames (ribs): heavy curved timbers every 46 px, bending in toward the top
+    for fx in range(-20, 290, 46):
+        bend = (FL - Y) ** 2 / 900.0 * (1 if fx < 128 else -1)
+        rib = up & (np.abs(X - fx - bend) < 6)
+        s.put(rib, ramp(np.clip(0.55 - (X - fx - bend) / 14 - (FL - Y) / FL * 0.2, 0, 1), OAK[:6]), dith=0.4, hint=1)
+        s.put(up & (np.abs(X - fx - bend - 6) < 1), OAK[0], hint=1)
+    # deck beams overhead: two dark bands across the top with knees
+    for by in (8, 30):
+        beam = (Y >= by) & (Y < by + 9)
+        s.put(beam, ramp(np.clip((Y - by) / 9, 0, 1), [OAK[3], OAK[2], OAK[1], OAK[0]]), hint=1)
+    # the lantern on its beam, upper left of the stage, and its warm light
+    LX, LY = 96, 52
+    s.put((np.abs(X - LX) < 1) & (Y >= 38) & (Y < LY - 8), '#2a2018', hint=1)
+    glass = ell_d(LX, LY, 6, 8) < 1
+    s.put(glass, ramp(np.clip(1 - ell_d(LX - 1, LY - 2, 6, 8), 0, 1), ['#c87a28', '#ffc860', '#fff0c0']), hint=1)
+    s.put(glass & ((np.abs(X - LX) < 0.6) | (np.abs(Y - LY) < 0.6)), '#5a4020', hint=1)
+    s.put((np.abs(X - LX) < 7) & (np.abs(Y - (LY - 9)) < 1.5), '#a88a3a', hint=1)
+    s.shade(np.ones((H, W), bool), ('#ffa040', 0.38 * smooth(np.clip(1 - np.hypot(X - LX, (Y - LY - 40) * 1.2) / 170, 0, 1))))
+    # the floor: deck planks of the orlop, the bilge flooded aft and black, a waterline on the frames
+    fl = Y >= FL
+    p = persp(Y, FL)
+    row = np.floor(np.sqrt(np.maximum(Y - FL, 0)) * 2.2)
+    rf = np.sqrt(np.maximum(Y - FL, 0)) * 2.2 - row
+    tn = 0.4 + (hash01(row.astype(int) * 13 + np.floor((X + row * 29) / (44 + 40 * p)).astype(int), 744) - .5) * .22
+    s.put(fl, ramp(np.clip(tn + p * 0.15, 0, 1), OAK[1:]), dith=0.6, hint=2)
+    s.put(fl & (rf < 0.1), OAK[0], hint=2)
+    wet = (X > 236 - (Y - FL) * 0.5) & (Y > FL - 10)
+    s.put(wet, ramp(np.clip((Y - FL + 10) / 120, 0, 1), ['#0a1c20', '#0e262a', '#123036']), dith=0.4, hint=2)
+    s.put(wet & (np.abs(np.sin(X / 6 + Y * 1.7)) > 0.97), '#3a5a58', hint=2)
+    s.put(up & (np.abs(Y - (FL - 10)) < 1) & (X > 200), '#3a4a3a', hint=1)       # the tide line on the frames
+    s.shade(fl & (Y < FL + 5), ('#0c0806', 0.45 * (1 - (Y - FL) / 5)))
+    stage_light(s, 0.22, '#e0b070')
+    s.band(0, FL, depth=2)
+    s.floor = FL
+    return s
+
+
 SCENES['meridian'] = meridian
 SCENES['meridian_qd'] = lambda: meridian(quarter=True)
+SCENES['meridian_hold'] = meridian_hold

@@ -105,7 +105,7 @@ def seal_decal(w, h, seed, open_=False):
     for x in range(w):
         ln = int(h * (0.55 + 0.45 * abs(math.sin(x * 0.7 + seed))) * rng.uniform(0.85, 1.0))
         for y in range(ln):
-            out[y, x] = ICE[0] if (x + y // 3) % 5 else ICE[1]
+            out[y, x] = ICE[1] if x % 4 == 0 else P(1, 13) if x % 4 == 3 and y < ln - 2 else ICE[0]   # (art r3) icicles, not a hatch
         if ln > 0:
             out[ln - 1, x] = ICE[2]
     if open_:
@@ -128,9 +128,19 @@ def ice_sheet(seed=0):
     ys, xs = np.mgrid[0:n, 0:n].astype(float)
     bay = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16.0)[
         ys.astype(int) % 4, xs.astype(int) % 4]
-    u = (xs * 2 + ys) / n * 2 * math.pi                  # periodic along the 2:1 sheen
-    v = (ys * 2 - xs) / n * 2 * math.pi
-    sheen = 0.55 * np.sin(u + 0.7) + 0.25 * np.sin(2 * u + 2.1) + 0.2 * np.sin(v + 1.3)
+    # (art r3) the sheen was 2:1 sine bands, so the 64 px repeat showed as diagonal stripes across
+    # the gallery: now soft periodic value noise (a wrapped 4x4 and 8x8 grid, smoothstepped), no
+    # direction for the eye to follow, still seamless at SHEET
+    def vn(g, sd):
+        gr = np.random.RandomState(sd).rand(g, g)
+        fx, fy = xs / n * g, ys / n * g
+        x0, y0 = np.floor(fx).astype(int), np.floor(fy).astype(int)
+        tx, ty = fx - x0, fy - y0
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+        a, b = gr[y0 % g, x0 % g], gr[y0 % g, (x0 + 1) % g]
+        c, d = gr[(y0 + 1) % g, x0 % g], gr[(y0 + 1) % g, (x0 + 1) % g]
+        return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty
+    sheen = (vn(4, 910 + seed) * 0.7 + vn(8, 911 + seed) * 0.3) * 2.2 - 1.0
     out = np.full((n, n), P(1, 11), int)
     out[sheen + 0.5 * bay > 0.55] = P(1, 12)
     out[(sheen > 0.78) & (bay < 0.2)] = P(1, 10)
@@ -474,7 +484,7 @@ def glaze_tex(seed):
     for y in range(16):
         for x in range(16):
             v = base.px[y][x]
-            c.set(x, y, P(1, 13) if v == P(1, 2) else ICE[1] if (x - y + seed) % 9 == 0 else ICE[0])
+            c.set(x, y, P(1, 13) if v == P(1, 2) and (x + y) % 2 else ICE[0])
     for _ in range(2):
         c.set(r.randrange(16), r.randrange(16), ICE[2])
     return c
@@ -672,9 +682,9 @@ def rooms():
     for rn in ('rime_1', 'rime_2', 'rime_3'):
         R[rn]['wall'] = 'icewall'
     R['rime_1']['zones'] = list(R['rime_1'].get('zones', ())) + [
-        (('ell', C(8), C(20.5), C(3.6), C(1.5)), 'glaze', 151), (('ell', C(22), C(15.5), C(3.0), C(1.2)), 'glaze', 152)]
+        (('ell', C(9), C(19), C(4.6), C(2.2)), 'glaze', 151, 0.5), (('ell', C(21), C(16.5), C(3.8), C(1.9)), 'glaze', 152, 0.52)]
     R['rime_2']['zones'] = list(R['rime_2'].get('zones', ())) + [
-        (('ell', C(19), C(19.5), C(3.2), C(1.3)), 'glaze', 153)]
+        (('ell', C(14), C(16), C(4.8), C(2.4)), 'glaze', 153, 0.5)]
     return R
 
 
