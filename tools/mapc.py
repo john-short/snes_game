@@ -657,10 +657,23 @@ def main():
     names = []
     bodies = []
     sizes = []
+    mt_owner = {}
     for p in paths:
         name, asm, size = compile_map(p, autotile)
         names.append(' '.join(parse(p).get('name', [name.title()])))
         ids.append(name)
+        # maps that share a metatile table (ep_* ending copies of towns) point at the first copy's
+        # table: the header holds long pointers, so the copy may sit in another bank (saves ~41 KB)
+        lab = f'Map_{name}'
+        i, j = asm.index(f'{lab}_mt:'), asm.index(f'{lab}_rle:')
+        key = asm[i:j].replace(lab, 'X')
+        if key in mt_owner:
+            first = mt_owner[key]
+            asm = asm[:i] + asm[j:]
+            asm = asm.replace(f' .dl {lab}_mt, {lab}_attr', f' .dl Map_{first}_mt, Map_{first}_attr')
+            size -= 17 * key.count('\n .dw ')
+        else:
+            mt_owner[key] = name
         bodies.append(asm)
         sizes.append(size)
     with open(os.path.join(outdir, 'map_ids.inc'), 'w') as f:

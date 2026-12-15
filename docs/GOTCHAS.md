@@ -205,6 +205,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   pattern. `/tmp`-style heat map: count each 8x8 tile (flips folded) over the window and paint singletons red.
 - `early-art-r2/scripts/cap.py` from `build/ch2_end.state` shows a row of stray sprites along the top 8 lines on
   every map (leftover OAM at y 0). It is the capture, not the map.
+- **Map data spilling into `$C0` ("overlapping output at C08000").** Painted towns cost ~9 KB of map data each (453 metatiles x 17 bytes), and the ep_* ending copies doubled that. mapc now shares identical metatile tables between maps; if maps overflow again, look at per-map `compile_map` sizes before asking for a bank.
 - A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
   is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 
