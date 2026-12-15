@@ -20,7 +20,7 @@ A character is a spec dict:
           shako crop mane swept capback
   body    adult broad slim child stooped
   lower   trousers dress robe coat tails
-  extras  beard moustache apron shawl cane epaulettes buttons crossbelt
+  extras  beard moustache apron shawl cane epaulettes buttons crossbelt ramrod
           xbelts satchel facings sash goggles collar tail-wolf
   head    human wolf
 """
@@ -958,6 +958,17 @@ def _costume(c, d, step, spec, extras, ty, ly):
         else:
             _pt(c, ((9, ly), (10, ly), (9, ly + 1), (10, ly + 1)), 'A')
             _pt(c, ((11, ly), (11, ly + 1), (9, ly + 2), (10, ly + 2)), 'o')
+    if 'ramrod' in extras:                         # a gunner's rammer held upright beside him (sprite review r3 P3-17)
+        x = {'down': 13, 'up': 2, 'left': 3}[d]
+        for y in range(ty - 4, ly + 5):
+            c.set(x, y, SLOT['H'])
+        for y in (ty - 5, ty - 4):
+            c.set(x, y, SLOT['w'])                    # the sponge head, whitened with powder
+        for y in range(ty - 5, ly + 5):
+            for xx in (x - 1, x + 1):
+                if not c.get(xx, y):
+                    c.set(xx, y, SLOT['o'])
+        c.set(x, ty - 6, SLOT['o']); c.set(x, ly + 5, SLOT['o'])
     if 'lamp' in extras and d != 'up':               # a keeper's hand lamp: brass frame, lit glass
         x = 12 if d == 'down' else 4
         y = ty + 6

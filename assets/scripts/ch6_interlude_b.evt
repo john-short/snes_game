@@ -144,7 +144,7 @@ stood:
   music tamsin
   text "Tamsin: 'My dear Imogen. I am writing this at the chart table with the stern lights out, so it will be a crooked letter, and you will laugh at it, and I would give a great deal to hear that.'"
   text "Tamsin: 'You will have heard what I did to the sea. I expect some of them are saying it to you. I am sorry for that more than for anything, and I am not sorry for the rest.'"
-  text "Tamsin: 'When you were small I took you up to the roof of the Admiralty House on clear nights and taught you the Net. Seven stars, low, east of north. You could never find the seventh. Tonight there are four.'"
+  text "Tamsin: 'When you were small I took you up to the roof of the Admiralty House on clear nights and taught you the Net. Seven stars, low, east of north. You could never find the seventh. Tonight there are three.'"
   emote tamsin dots 60
   wait 30
   text "Her voice catches on the number."
@@ -155,7 +155,7 @@ stood:
   text "She folds it along its creases, very carefully, and puts it inside her coat."
   wait 50
   face osk up
-  text "Osk[sad]: ...Four. At Gale Rock, through his telescope, there were six."
+  text "Osk[sad]: ...Three. At Gale Rock, through his telescope, there were five."
   text "Pell: Two since. The Mire, and the Lantern. He's counting us."
   emote player anger 40
   text "Mira[angry]: I know he is. I watched the star go out myself. It doesn't make him right."
@@ -264,7 +264,7 @@ script b6_home
   hide 11
   pose player sit
   text "Mira sits by the window. The bay is still mud to the point, but there's a long silver gleam in the channel past the harbour wall that wasn't there a month ago."
-  text "Hob: Four. Four towers. I counted them from this window, nights. I can see the Lantern from here, if I lean, and the Skerry's a red star south-east, low."
+  text "Hob: Four. Four towers. I counted them from this window, nights. I can see the Lantern from here, if I lean, and the Skerry's a red star in the east, low."
   text "Hob: Osk says you fell asleep at the tiller and never stirred when he took it. Osk can't take a tiller from a sleeping cat without waking it."
   text "Hob: It's a little more each time. Isn't it."
   emote player dots 40

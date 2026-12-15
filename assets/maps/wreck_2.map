@@ -6,7 +6,7 @@ tileset: wreck_wet
 music: SONG_WRECK
 encounters: wreck
 name: The Halvard
-flags: encall dark
+flags: encall dark dim
 legend:
   . hv0
   , hv1

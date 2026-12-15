@@ -630,17 +630,22 @@ def motion_post(f):
     if n:
         perp = (-u[1], u[0])
 
-        def streaks(fr, hand=hand, u=u, perp=perp):
-            # lines beside the shaft from near the head back past the hand (a = from the tip, b = length)
-            for j, (off, a, b) in enumerate(((-4.5, 7, 8), (4.0, 10, 6), (-7.0, 12, 5))[:n]):
-                for k in range(0, int(b * 2)):
-                    d = length - a - k / 2
-                    x = hand[0] + u[0] * d + perp[0] * off
-                    y = hand[1] + u[1] * d + perp[1] * off
-                    xi, yi = int(x), int(y)
-                    if 0 <= xi < W and 0 <= yi < H and fr[yi][xi] == 0 and (k < b or (xi + yi) % 2):
-                        fr[yi][xi] = mid if k < b else tail
-        f.pre.insert(0, streaks)
+        def wake(fr, hand=hand, u=u, perp=perp):
+            # r7 (review: two speed lines beside the shaft read as a doubled harpoon head, a fork): one solid
+            # unlined wake round the shaft, 5 px wide just behind the head, tapering to the shaft 13 px back
+            for y in range(H):
+                for x in range(W):
+                    dx, dy = x + 0.5 - hand[0], y + 0.5 - hand[1]
+                    d = dx * u[0] + dy * u[1]
+                    p_ = abs(dx * perp[0] + dy * perp[1])
+                    k = (11.5 - d) / 11.0                 # 0 behind the head (13.5 px out) .. 1 at the hand
+                    if not 0.0 <= k <= 1.0:
+                        continue
+                    if p_ > 4.6 * (1 - k) ** 1.2 + 1.2:
+                        continue
+                    if fr[y][x] == 0:
+                        fr[y][x] = mid if k < 0.4 else tail
+        f.post.insert(0, wake)
     if f.pose.get('smoke'):
         tip = (hand[0] + u[0] * (length + 1.5), hand[1] + u[1] * (length + 1.5))
 
@@ -678,12 +683,12 @@ def rim_light(c):
     up = {HR[0]: HR[1], HR[1]: HR[2], CO[0]: CO[1], CO[1]: CO[2]}
     out = cleanup.copy(c)
     for y in range(1, H):
-        for x in range(1, W):
+        for x in range(1, W - 1):
             v = c[y][x]
             if v not in up:
                 continue
-            for dx, dy in ((-1, 0), (0, -1)):
-                if c[y + dy][x + dx] == O and cleanup.get(c, x + 2 * dx, y + 2 * dy) == 0:
+            for dx, dy in ((-1, 0), (0, -1), (1, 0)):     # r7: the back edge too (dark stages)
+                if cleanup.get(c, x + dx, y + dy) == O and cleanup.get(c, x + 2 * dx, y + 2 * dy) == 0:
                     out[y][x] = up[v]
                     break
     return out
