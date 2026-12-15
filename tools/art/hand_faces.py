@@ -90,8 +90,8 @@ k...........kklllllllmlllllmllllk..............k
 k...........k.lllllmllmllllmlllkk..............k
 k.............llllllllllsllmlllk...............k
 k.............llllllllllllsllllk...............k
-k.............lllllllslllllllslk...............k
-k.............kkklllllkWWWWWklkk...............k
+k.............lllllllslmmmmmlslk...............k
+k.............kkklllllsWWhWWslkk...............k
 k................klllllssssslkk................k
 k.................sllllllllllk.................k
 k.................ssslllllllsk.................k
@@ -431,26 +431,26 @@ k..........yzzzzyyyzzzyyxxxxzzyyyyk............k
 k.........yzzzzzyyzxxxWWWWWWWWWxxyk............k
 k.........yzzzzyyxzzzzzzzzzzzzzzzWk............k
 k........yyzzzzyxzWWWWWWWWWWWWWWWWxk...........k
-k........yyzzzzyxWxhhhhhhllllllllzxk...........k
-k.......yyzzzzlxWWxhhhahlllllllllzzyk..........k
-k.......yyzzzzlzWzxllaaalllllllllzlyk..........k
-k.......yyzzzzlzzWxllllaaallllllazlyk..........k
-k.......yyzzzzlzWWxllmmmaallllmamzlyk..........k
-k......yyzzzzzlzWWxlmkkkklllllkkkzmyk..........k
-k......yyzzzzllzWWxmmWykkmllllykkzmyyk.........k
-k......yyzzzzllzWzxlsmmsmllhllmmlzmyyk.........k
-k......yzzzxzlzWzWWxlllllllhmllllzlyyk.........k
-k.....yyzzzxzllzWWWxlllllllhmllllzlyyk.........k
-k.....yyzzzxzllzWWWxlllllllhmlllzzlyyk.........k
-k.....yyzzzxzllzWWzxllllllllmlllzlmyyyk........k
-k....yyzzzzxzllzWzWxllllllllmlllzlmyyyk........k
-k....yyzzzzxllmzzWWxllllslllmmllzlmyyyk........k
-k....yyzzzzxllmzWWWxllllllllslllzlmyyyk........k
-k....yyzzzzxlmmzWWWxlllmllllllllzlmyyyk........k
-k...yyzzzzzzmmmzWWzWxllmllllllllllmyyyyk.......k
-k...yyzzzzzzmmmzWzWWxllmsssssmlzllmyyyyk.......k
-k...yyzzzzzzsmmzzWWWxlsmlhhhlmlzllmyyyyk.......k
-k...yyzzzzxzzsslzWWWxllllllllllzllmyyyyk.......k
+k........yyzzzzWWWxhhhhhhllllllllzxk...........k
+k.......yyzzzzzWWWxhhhahlllllllllyyyk..........k
+k.......yyzzzzzWWWxllaaalllllllllyyyk..........k
+k.......yyzzzzzWWWxllllaaallllllayyyk..........k
+k.......yyzzzzzWWWxllmmmaallllmamyyyk..........k
+k......yyzzzzzzWWWxlmkkkklllllkkkyyyk..........k
+k......yyzzzzlzWWWxmmWykkmllllykkymyyk.........k
+k......yyzzzzlzWWWxlsmmsmllhllmmlyyyyk.........k
+k......yzzzxzlzzWWWxlllllllhmllllyyyyk.........k
+k.....yyzzzxzllzWWWxlllllllhmllllyyyyk.........k
+k.....yyzzzxzllzWWWxlllllllhmlllyyyyyk.........k
+k.....yyzzzxzllzWWWxllllllllmlllyyyyyyk........k
+k....yyzzzzxzllzWWWxllllllllmlllyyyyyyk........k
+k....yyzzzzxllmzWWWxllllslllmmllyyyyyyk........k
+k....yyzzzzxllmzWWWxllllllllslllyyyyyyk........k
+k....yyzzzzxlmmzWWWxlllmllllllllyyyyyyk........k
+k...yyzzzzzzmmmzzWWWxllmllllllllllmyyyyk.......k
+k...yyzzzzzzmmmzzWWWxllmsssssmllllmyyyyk.......k
+k...yyzzzzzzsmmzzWWWxlsmlhhhlmllllmyyyyk.......k
+k...yyzzzzxzzsslzWWWxlllllllllllllmyyyyk.......k
 k..yyyyyyyxzyyssllllxllllllllllllllyyyyk.......k
 k..yyyyyyyxzyyWWWWzzllllllllllllWyyyyyyyk......k
 k..yyyyyyyxzyyWWWzWWWWWWWzWWWzzWWyyyyyyyk......k
@@ -601,8 +601,8 @@ k...........klllllllllllllllmmllllk............k
 k............llllllllllllslllmllllk............k
 k............lllllllllllllllslllllk............k
 k............lllllllllllllllllllllk............k
-k...........lllllllllslllllllkssllk............k
-k...........llllllllllkWWWWWWlllllk............k
+k...........lllllllllslmmmmmlkssllk............k
+k...........llllllllllsWWhWWslllllk............k
 k...........kllllllllllsssssslllllk............k
 k............kslllllllllllllllllllk............k
 k.............ssslllllllllllllllllk............k
@@ -1146,26 +1146,26 @@ k...........bccbbbcccccccccccbbbk..............k
 k..........bcbcbbbccbbaaa@aacbbbbk.............k
 k..........bcccbbcaa@@@@llll@@@abk.............k
 k.........bbbcbba@@hhhhhllllllll@@k............k
-k.........bbccballhhhhhhlllllllllbk............k
-k.........bbccballhhhhhlllllllllllbk...........k
-k........bbcclallhhhhhhllllllllllllk...........k
-k........bbbcllllllllaallllllallllmk...........k
-k........bbcclllllllallallllllalllmk...........k
-k........bbcclllllllmmmmllllmmmllmmk...........k
-k........bcccllllllmkkkkllllmkkkmmmk...........k
-k.......bbbccllllllmWDkkmlllmDkkmmmbk..........k
-k.......bbcacllllllsmmsmlllllmllmmbbk..........k
-k.......bbbcclllllllllllllmlllllmmbbk..........k
-k.......bcccclllllllllllllhmllllmmbbk..........k
-k......bbcccclllllllllllllhmllllmmbbk..........k
-k......bbcccccllllllllllllhmllllmmbbk..........k
-k......bbcccccmmllllllllllmmllllmmbbbk.........k
-k......bbcacccmmlllllllsllmmllllmbbbbk.........k
-k......bbbacbbmmllllllllllmlllllmbbbbk.........k
-k.....bbbbacbbmmmlllllmlllllllllmbbbbk.........k
-k.....bbbbacbbmmmllllsllmlmllslllbbbbk.........k
-k.....bbbbacbbmmmllllmmsssssmlllbbbbbk.........k
-k.....bbbbacbbammllllllhhhhhllllbbbbbk.........k
+k.........bbcccallhhhhhhlllllllllbk............k
+k.........bbcccallhhhhhlllllllllllbk...........k
+k........bccalallhhhhhhllllllllllllk...........k
+k........bccallllllllaallllllallllmk...........k
+k........bccalllllllallallllllalllmk...........k
+k........bccalllllllmmmmllllmmmllmmk...........k
+k........bccallllllmkkkkllllmkkkmmmk...........k
+k.......bbccallllllmWDkkmlllmDkkmmmbk..........k
+k.......bbccallllllsmmsmlllllmllmmbbk..........k
+k.......bbccalllllllllllllmlllllmmbbk..........k
+k.......bcccalllllllllllllhmllllmmbbk..........k
+k......bbcccalllllllllllllhmllllmmbbk..........k
+k......bbccccallllllllllllhmllllmmbbk..........k
+k......bbccccammllllllllllmmllllmmbbbk.........k
+k......bbcaccammlllllllsllmmllllmbbbbk.........k
+k......bbbaccammllllllllllmlllllmbbbbk.........k
+k.....bbbbaccammmlllllmlllllllllmbbbbk.........k
+k.....bbbbaccammmllllsllmlmllslllbbbbk.........k
+k.....bbbbaccammmllllmmsssssmlllbbbbbk.........k
+k.....bbbbacccammllllllhhhhhllllbbbbbk.........k
 k....bbcababbbbmmlllllllllllllllbbbbbbk........k
 k....bbcababcabbmlllllllllllllllcabbbbk........k
 k....bbcabcbcabbbblllllllllllllbcabbcak........k
@@ -1206,6 +1206,12 @@ BIG_EYES = {
     'tamsin': ((22, 17), (31, 17), 'D'),
     'orla': ((23, 16), (31, 16), 'y'),
     'corvane': ((22, 21), (30, 21), 'y'),
+    'rhee': ((19, 16), (29, 16), 'D'),
+    'sallow': ((22, 19), (30, 19), 'D'),
+    'ilse': ((21, 16), (30, 16), 'y'),
+    'brannock': ((20, 16), (30, 16), 'D'),
+    'hannah': ((19, 16), (29, 16), 'D'),
+    'tidewife': ((20, 17), (29, 17), 'D'),
 }
 EYE_SHAPES = {
     None:        (['_kkkk_', 'kWWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
