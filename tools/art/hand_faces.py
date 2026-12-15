@@ -166,46 +166,46 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 
 MAPS['orla'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-k.............................................kk
-k................kaabbbbak.....................k
-k..............kabcccccbbak....................k
-k.............kbcccccccbbbak...................k
-k............kbccbbbcccbbbbak..................k
-k...........kbccbbbbbcccbbbbak.................k
-k...........bccbbbbbbbbccbbbbak................k
-k..........kbcbbbbbbbbbbbbbbbbak...............k
-k..........bcbbbbbaaaabbbbbbbbbak..............k
-k..........bcbbbaalllhhaabbbbbak...............k
-k..........bbbbalhhhhhhllaabbbak...............k
-k..........bbbaalhhhhhhllllllabk...............k
-k..........bbaalllhhhhlllllllllk...............k
-k.........kbbbacbballllallallllcak.............k
-k.........bcbbabballllkmmmmllllmbak............k
-k.........bbbaabaallllmkkkkklllkkkk............k
-k........kcbak.aalllllkWykWlllmykkk............k
-k........kbcbk.alllllllmssmllllmbak............k
-k........kabbk.blllllllllllllmllbak............k
-k........kcbak.blllllllllllllhlllmk............k
-k........kbcbk.blllllllllllllhlllkk............k
-k.......kabbk..blllllllllllllhlllk.............k
-k.......kcbak..alllllllllllllllllk.............k
-k.......kbcbk..clllllllllllsllllkk.............k
-k.......kabbk..cllllllllllllssllk..............k
-k.......kcbak..cllllllllllllllllk..............k
-k......kbcbk...cllllllllllllllsmk..............k
-k......kabbk...clllllllllssssssk...............k
-k......kcbak...cclllllllllhhhhlk...............k
-k......kbcbk...ccclllllllllllllk...............k
-k......kabbk...cccsslllllllllllk...............k
-k.....kcbak....cccssssslllllllkk...............k
-k.....kbcbk....cccssssssssllssk................k
-k.....kabbk....zzzssssssssssssyk...............k
-k.....k@@@kzzzzzzzsssssssssssxyyyyyyk..........k
-k......@@@@zzzzzyysssssssssssxyxyyyy@@@k.......k
-k...@@@@@@@xyyyyyysssssssssssyxxxxxx@@@@@@k....k
-k..@@@@@xxyyyyyyyyyyyyyyyyyyxyxxxxxxxxx@@@@yyk.k
-kzzz@xxyyyyyyyyyyyyzyyyyyyyyyyxxxxxxxxxxxyyyyyyk
-kzzyyyyyyyyyyyyyyyyzyyyyyyyxyyxxxxxxxxxxxxxxyyyk
+kk............................................kk
+k..............................................k
+k....................bbbbbbbk..................k
+k.................bbcccccabbbbk................k
+k................bbccccabbbbbbak...............k
+k...............bccccabbabbbbbbbk..............k
+k..............bcccabbabbbbbbbbbbk.............k
+k.............bbbcababaaaaaaaaabbbk............k
+k............abbbaabaaabbbbbbbbbbbk............k
+k............abbabbbbbbhhhhllbbbbbk............k
+k...........aabababhhhhhhhhllllllbk............k
+k...........abbbbbllhhhhlllllllllak............k
+k...........abbbblllllllllllllllllak...........k
+k..........aaabbblllaaaaallllaaallak...........k
+k..........aaabblllallllllllmlmmmmak...........k
+k.........kaaabblllmkkkkkklhmkkkkmak...........k
+k..........aaabblllkWWWDWkllmWyDkmak...........k
+k..........bccbslllmWyykWlllmmkkmmak...........k
+k..........abbbslllllmmmllllmmmmmmak...........k
+k..........abaasllhhhhhlllllmmmmmmak...........k
+k..........ccballllhhhhlllllhmmmmmak...........k
+k..........ccbbkkllhhhllllllmmmmmmkk...........k
+k..........bbbkk.mmlllllllllmmmmmak............k
+k..........bbbk..mmllllllllmmmmmmkk............k
+k.........kcckk..lmllllllllllmmmkk.............k
+k..........bkk...klllllllllllmmkk..............k
+k..........ak.....llllllllllmkmk...............k
+k........kcck.....llllllmkkkklkk...............k
+k.........cckk....slllllllllllk................k
+k.........bbk.....smllllllllllk................k
+k........bcbk.....msmlllllllmsk................k
+k........kcbk.....msssmmmmmmssk................k
+k.........bkk.....mmssssssssssk................k
+k.........ak...zzzyyyyssssssyyyk...............k
+k.......bccbzzzzzzyyyyyyyyyyyxyyyyyyk..........k
+k......@@@@bzzzzyyzyyyyyyyyyyxyxyyyy@@@k.......k
+k...@@@@@@@xyyyyyyzyyyyyyyyyxyxxxxxx@@@@@@k....k
+k..@@@@@xx@@yyyyyyyyyyyyyyyyxyxxxxxxxxx@@@@yyk.k
+kzzz@xxyyy@@yyyyyyyzyyyyyyyyyyxxxxxxxxxxxyyyyyyk
+kzzyyyyyyy@@yyyyyyyzyyyyyyyxyyxxxxxxxxxxxxxxyyyk
 kzyyyyyyyyyyyyyyyyyyzyyyyyyxyyxxxxxxxxxxxxxxxxyk
 kyyyyyyyyyyyyyyyyyyyzyyyyyxyyyxxxxxxxxxxxxxxxxxk
 kyyyyyyyyyyyyyyyyyyyyzyyyyxyyyxxxxxxxxxxxxxxxxxk
@@ -1202,7 +1202,6 @@ def pixels(key):
 # key: (near lid x, y), (far lid x, y), iris char. Rows start at (x-1, y-1); '_' keeps, I iris,
 # M/S skin shadow tones.
 BIG_EYES = {
-    'orla': ((23, 16), (31, 16), 'y'),
     'rhee': ((19, 16), (29, 16), 'D'),
     'sallow': ((22, 19), (30, 19), 'D'),
     'ilse': ((21, 16), (30, 16), 'y'),

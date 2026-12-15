@@ -310,9 +310,80 @@ def corvane_features(img, expr=None):
     return img
 
 
+def orla(p):
+    """Orla, the first keeper: young and proud, chin a little up, high cheekbones, a straight nose, a knowing
+    half-smile, blond hair drawn back off the brow into one thick braid over the near shoulder."""
+    p.fill([(14.0, 8.0), (10.6, 16.0), (11.0, 24.0), (15.0, 26.0), (17.0, 14.0)], H0, tag='hairback')
+    p.fill([(31.0, 8.6), (35.6, 13.0), (36.0, 22.0), (33.4, 26.0), (32.6, 16.0)], H0, tag='hairback')
+    face = [(16.6, 10.6), (23.0, 8.8), (30.0, 9.0), (33.2, 11.6), (34.2, 15.6), (33.6, 19.0), (33.6, 23.0),
+            (32.4, 27.0), (30.2, 30.6), (27.0, 33.0), (23.6, 33.4), (20.4, 31.8), (17.8, 28.4), (16.4, 22.4),
+            (15.8, 16.6)]
+    p.fill([(14.4, 16.4), (17.0, 16.0), (17.6, 22.6), (15.2, 22.2)], S2, tag='ear')
+    p.fill([(15.0, 17.6), (16.4, 17.4), (16.6, 21.2), (15.4, 21.0)], S0, clip='ear')
+    p.fill(face, S2, tag='face')
+    p.fill([(17.8, 28.4), (20.4, 31.8), (23.6, 33.4), (27.0, 33.0), (30.2, 30.6), (28.6, 34.4), (23.4, 35.0),
+            (19.4, 33.2)], S0, clip='neck')
+    p.fill([(29.8, 14.6), (34.2, 15.6), (33.6, 19.0), (33.6, 23.0), (32.4, 27.0), (30.2, 30.6), (29.2, 26.6),
+            (30.2, 21.6)], S1, clip='face')                                    # far plane
+    p.fill([(18.8, 29.6), (21.4, 31.8), (24.0, 32.4), (27.4, 32.0), (30.2, 30.6), (27.0, 33.0), (23.6, 33.4),
+            (20.4, 31.8)], S1, clip='face')                                    # under the jaw
+    p.fill([(18.8, 10.6), (26.6, 9.6), (27.2, 12.0), (20.0, 13.0)], S3, clip='face')    # forehead
+    p.fill([(18.2, 20.0), (23.0, 19.6), (23.6, 21.6), (19.6, 23.4)], S3, clip='face')   # high cheekbone
+    p.fill([(17.2, 22.6), (19.2, 23.2), (19.0, 26.4), (17.6, 25.6)], S1, clip='face')   # under the cheekbone
+    p.fill([(28.0, 15.4), (29.4, 15.4), (30.6, 22.6), (29.6, 24.2), (28.4, 23.0)], S1, clip='face')  # nose
+    p.line([(27.8, 15.8), (28.2, 22.0)], S3, 0.7, clip='face')
+    p.fill([(26.6, 23.6), (30.4, 23.6), (30.0, 25.0), (27.0, 25.0)], S1, clip='face')
+    p.fill([(19.0, 15.8), (25.6, 15.6), (25.4, 19.0), (19.4, 18.8)], S1, clip='face')   # sockets
+    p.fill([(29.4, 15.8), (32.6, 16.0), (32.4, 18.4), (29.6, 18.4)], S1, clip='face')
+    # hair drawn back: a smooth cap with a lit crown and comb lines toward the nape
+    p.fill([(14.0, 9.0), (17.4, 4.6), (24.0, 2.8), (30.4, 3.8), (34.4, 8.0), (34.6, 12.6), (31.0, 10.6),
+            (24.0, 10.2), (18.0, 11.8), (16.4, 14.6), (15.8, 18.4), (14.0, 18.0), (13.4, 13.0)], H1, tag='hair')
+    p.fill([(16.0, 7.6), (20.0, 4.6), (26.0, 3.6), (22.0, 6.0), (18.0, 9.0)], H2, clip='hair')
+    p.fill([(31.0, 9.4), (24.0, 9.0), (18.0, 10.8), (16.4, 14.6), (17.0, 11.0), (23.0, 8.0), (30.4, 7.8)],
+           H0, clip='hair')
+    for pts in ([(27.0, 4.0), (19.0, 7.4), (15.2, 12.0)], [(31.0, 5.6), (24.0, 6.6), (17.0, 10.0)]):
+        p.line(pts, H0, 0.5, clip='hair')
+    # the braid: plaited links from behind the near ear down over the shoulder
+    for i in range(6):
+        y = 18.0 + i * 3.4
+        x = 13.4 - i * 0.6
+        p.fill([(x - 2.2, y), (x + 1.4, y - 0.6), (x + 2.2, y + 2.0), (x - 1.0, y + 3.0)], H1, tag='braid')
+        p.fill([(x - 1.6, y + 0.2), (x + 0.6, y - 0.2), (x + 0.2, y + 1.2), (x - 1.4, y + 1.4)], H2, clip='braid')
+        p.line([(x - 1.0, y + 2.8), (x + 2.0, y + 2.0)], H0, 0.6, clip='braid')
+    p.fill([(9.8, 38.6), (12.6, 38.4), (12.0, 40.6), (10.0, 40.6)], ACC, tag='tie')
+
+
+ORLA_EXPR = {     # near eye (19, 16), far eye (29, 16), brows from (19, 13), mouth (23, 27)
+    None: (['_kkkkkk', 'kWWyDWk', '_WyykW_', '__mmm__'], ['kkkk', 'WyDk', '_kk_'],
+           ['_______', '_aaaaa_', 'a______'], ['aaa'], ['_____mk', '_mkkkk_', '_______']),
+    'happy': (['_kkkkkk', 'kWyyyWk', '_kmmmk_', '_______'], ['kkkk', 'kyyk', '____'],
+              ['_aaaa__', 'a______', '_______'], ['aaa'], ['m_____m', '_kWWWk_', '__sss__']),
+    'sad': (['___kkkk', 'kkWyDWk', '_WyykW_', '__mmm__'], ['kkkk', 'WyDk', '_kk_'],
+            ['____aa_', '__aa___', '_______'], ['a__'], ['_______', '_msssm_', 'm_____m']),
+    'angry': (['kk_____', '_kkkkkk', '_WyDkW_', '__mmm__'], ['kkkk', 'WyDk', '_kk_'],
+              ['_______', 'aaa____', '___aaa_'], ['_aa'], ['_______', 'kkkkkkk', '_hhhhh_']),
+    'surprised': (['_kkkkkk', 'kWyDWWk', 'kWyyWWk', '_kkkkk_'], ['kkkk', 'WyDk', 'kkk_'],
+                  ['_aaaa__', 'a______', '_______'], ['aaa'], ['__kkk__', '_kDDDk_', '__kkk__']),
+}
+
+
+def orla_features(img, expr=None):
+    near, far, brow, fbrow, mouth = ORLA_EXPR[expr]
+    _clear(img, 19, 13, 7, 3)
+    _clear(img, 23, 27, 7, 3)
+    stamp(img, 19, 16, near)
+    if expr is None:
+        put(img, 22, 17, 'W')
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 13, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 23, 27, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'corvane', 'mira', 'pell', 'tamsin'}
+DONE = {'corvane', 'mira', 'orla', 'pell', 'tamsin'}
 
 
 def express(key, base, expr):
@@ -321,7 +392,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 def build(key, expr=None):
