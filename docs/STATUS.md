@@ -350,6 +350,20 @@ What changed and why: docs/ECONOMY.md.
   runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
   pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
   neither steps at cell corners. Open: Gull Cave north faces.
+- Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
+  village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
+  ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
+  `brindle` (48x23: woods, the headland with a rock face and its stair, the lighthouse, the cottages round a
+  rounded-rectangle square of setts with a kerb, earth lanes; 1001 tiles, 449 cells) and `brindle_bay` (48x17,
+  y = village y - 20: the wall's granite face, the beach with its wrack line, the stone jetty with bollards
+  and the harbour bell, the pier, wet silt (the old bay64 crack block recoloured), scattered pools, four
+  different boats; 815 tiles). Three stairs through the wall (x 6, 19-20, 40, row 22) are the warps both
+  ways. Every door cell is where it was, so interiors, scripts and bots keep their numbers; the bay's NPCs
+  moved by -20 rows, the dock `brindle` lands on the pier (brindle_bay 20,12), the memorial stone is at
+  37,7 (ending: `warp ep_brindle 37 8`). Tileset `village` is no longer built (ts_village still makes
+  `headland`). Woods are cell-aligned masses whose straight edges carry leaf clumps in a 32-px rhythm;
+  lanes are straight runs at 0, 1:2 and 90 degrees with a 16-px periodic wobble (budget: see GOTCHAS).
+  Shots: project files milestones/early-art-fix-r1/brindle/ (before/, after/).
 - Early-art r3 P1 (Dec 15): lightning peaks at +7 of 31 (+56 on the top screen; storm.asm StormFlash, script
   `flash`), and the script flash adds to BG1/BG2/OBJ/backdrop only, so the dialogue box (BG3) never washes
   out; the prologue spur's shore falls at 45 degrees (sea diagonal pieces), not in cell-stepped boxes.
