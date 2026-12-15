@@ -1471,14 +1471,18 @@ def room_cells(name, spec):
     vt = tiled(MASSES[spec['void_mass']](), h * 16, w * 16) if spec.get('void_mass') else None
     rows = []
     cells = {}
+    # 'f'/'g' cells become the floor metatile (16 px): with a wider texture only the cells in the same
+    # phase as its first cell are 'f' (and none are 'g'); the rest are painted cells
+    f16 = FLOORS[spec.get('kind', 'flags')](spec.get('seed', 1))
+    f16 = f16.w == 16 and f16.h == 16
     for cy in range(h):
         row = ''
         for cx in range(w):
             sl = (slice(cy * 16, cy * 16 + 16), slice(cx * 16, cx * 16 + 16))
-            if plain[sl].all() and (col[sl] == floor0[sl]).all():
+            if plain[sl].all() and (col[sl] == floor0[sl]).all() and (f16 or (floor0[sl] == floor0[:16, :16]).all()):
                 row += 'f'
                 continue
-            if plain[sl].all() and (col[sl] == floor0[sl][:, ::-1]).all():
+            if f16 and plain[sl].all() and (col[sl] == floor0[sl][:, ::-1]).all():
                 row += 'g'
                 continue
             if (cls[sl] == 0).all() and (vt is None or (col[sl] == vt[sl]).all()):
@@ -1892,8 +1896,13 @@ def build_fort(name, outdir=None):
         sd = next((specs[rn].get('seed', 1) for rn in ROOM_SETS[name] if specs[rn].get('kind', 'flags') == k), 2)
         grounds[k] = FLOORS[k](sd)
         at = SOLID if k in WATER_FLOORS else 0      # open water is never walked on (only the painted land/boards)
-        ts.add(k, grounds[k], attr=at)
-        ts.add(k + '2', FLOORS[k](sd + 40), attr=at)
+        # (a texture wider than 16 px, e.g. Rime's 32 px flags: the metatile is its first cell; room_cells
+        # then paints every floor cell as a picture, since 'f' cells would all repeat that one quarter)
+        ts.add(k, grounds[k].sub(0, 0, 16, 16) if grounds[k].w > 16 or grounds[k].h > 16 else grounds[k], attr=at)
+        g2 = FLOORS[k](sd + 40)
+        # (a wider texture's '2' is its own first cell again: room_map swaps 30% of 'f' cells to '2',
+        # and another seed's quarter would not meet the painted cells round it)
+        ts.add(k + '2', grounds[k].sub(0, 0, 16, 16) if grounds[k].w > 16 or grounds[k].h > 16 else g2, attr=at)
     ts.canon = {k + '2': k for k in kinds}
     ts.void = [W_OUT, GRAN[0]]
     ts.shadows = {}
