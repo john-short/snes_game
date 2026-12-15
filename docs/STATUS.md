@@ -632,7 +632,16 @@ What changed and why: docs/ECONOMY.md.
   PIPELINES.md "Rig tool"): one skeleton per hero with fixed bone lengths, 8x cel render, reduce, cleanup, stamps,
   hand edits. Osk's head is the portraits' wolf armature. Fresh-eyes read: 6.6 vs 5.8 for the direct painter. Raised
   hands and weapons moved off the faces (wind-up behind the head, cast at chest height, guard lower), weak pose bows
-  the head. Open: KO poses read as piles (no face), Osk's hurt head, Tamsin's pistol is small; no hand edits yet.
+  the head.
+- Battle party r2 (milestones/battle-party-r2): KO lies stretched on its side with the face showing; cast = open
+  front palm with a glow (`glow`), the weapon raised in the back hand (`wb`); hurt = whole body thrown back, a foot
+  off the ground; guard = weapon crosswise, lower; ready lower and wider than idle; Tamsin's pistol is an L
+  (7 px barrel, grip) with a muzzle flash on the shot (`flash`); Pell's wand 3x3 crystal and a strike trail;
+  Osk's tail shorter and low, his oilskin mustard, fur shadow bluer. Fresh-eyes reads 6 -> 6.5 against "the
+  best of the era". Open: Mira's and Tamsin's blues are close; hurt still leans on the red flash; no hand edits.
+- Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
+  drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
+- Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
 - Field heroes from the rig (milestones/battle-party-r1/field): `field_rig.py` builds all 9 frames of the four;
   a fresh-eyes compare shipped the rig only where it won (Osk up/left: snout and ears from the wolf armature; Pell
   down/left: robe outline, strap, eyes clear). Mira and Tamsin stay on fieldcast letters (B scored 5 and 4 vs 7).
@@ -647,9 +656,11 @@ What changed and why: docs/ECONOMY.md.
   under the bicorne, Ambry crimson = canon). Captain Durrow (33) and Wick Aldous (34) have their own sheets (were
   `officer`). Ch8's orla/robed/hollow/liss keep palettes 28-31 in the new kit.
 - Pose frames (emotes.py) read `fieldcast.HEAD_ROWS`/`WAIST_ROW`; checked on all 12 pose sheets and in k_abbess.
-- Chain Ch1-7 passes on the field cast commit. Open: the right-facing frames are the left ones mirrored, so their
-  light comes from the upper right; child and stooped bodies are still small templates; no per-NPC faces beyond
-  hair, hats and beards.
+- Chain Ch1-7 passes on the field cast commit. Open: child and stooped bodies are still small templates; no per-NPC
+  faces beyond hair, hats and beards.
+- r2: right-facing frames are relit, not mirrored (`RightFrame`, 3 frames a sheet in bank `$87`); Lieutenant Brask
+  has his own sheet (palette 35: grizzled, crossbelt, moustache; was `officer`); Orla carries a lit hand lamp
+  (`lamp` extra) in a darker gold coat so she reads against her hair.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -702,6 +713,13 @@ What changed and why: docs/ECONOMY.md.
 - Test: play_ch7.py runs `play_meridian` after the sluice halls and saves build/ch7.state (for play_ch8);
   `LS_CH7_M2=1 python3 tools/emu/play_ch7.py` runs milestone 2 alone from a New Game fixture at L40 (play_ch8's set-up).
   Standalone: 5 fights, battery and Corvane won, party leaves at L41; ~12 min with reading.
+- Play review r1 fixes (milestones/ch7-play-r1/, Dec 15): the sluice halls and the gun deck are `encrare` (half the
+  fights: the chain met Corvane at L44, now near L41); the gun deck goes `calm` once Brask stands the crew down
+  (G7_DECK, also on re-entry); the battery (Long Gun 1.7x HP, Gun Captain 2.1x) and Corvane (3.5x HP, 1.35x
+  strength) are harder, measured with boss_balance over 12 seeds; the sluice's north walk now runs from the west
+  island and rises only with Lock shut and Turn back (G7_SN = L3 and not L2), so 1-2-3 in order leaves the party on
+  the east island and they must cross back and undo Turn. The halls are padded by 5 rows (ch7.py SLUICE_PAD); two
+  drowned columns and the scum patch went to fit the extra slab tiles in gate_hi's 1,024.
 - Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now); a deck
   backdrop (the Meridian fights use `seabed`); Corvane's half-HP lamp phase; the optional reliquary; the deck isn't
   listing; play_ch8 should chain from ch7.state (it still starts standalone).
