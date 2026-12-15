@@ -10,6 +10,17 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Whole-game play review r1 fixes (main build share, Dec 15; milestones/whole-game-play-r1/report.md)
+- First play measured at about 13.1 h (10.3-15.0): the length criterion is met (docs/RC_CHECKLIST.md).
+- Gale Rock has a shrine inside: a signal lantern on the gallery (gale_gallery 28,11, q6_gallery_lamp: heal + save) before the Roc.
+- The Skerry, Gale and Mire relight scenes end by taking the party out to their isle (fadeout + warp), like the Lantern and
+  the Rime: no walking every floor back down. play_ch6 / play_ch6_mire wait for the isle instead of walking.
+- Map flag `early` (4096): no random fights once CH6_END is set. Gull Cave 1-3 and the den have it, so Chapter 7's walk
+  back through them at L40 is quiet (gull_4 keeps its Gate fights).
+- Fort Corvane's cells: the guards' brazier (fort_cells_1 20,13, f5_brazier) heals and saves, so the first fort save is no
+  longer 30+ minutes in.
+- CONTENT.md has the measured chapter minutes and level bands.
+
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.
@@ -395,7 +406,8 @@ What changed and why: docs/ECONOMY.md.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
-  the door). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
+  the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
+  (ts_interior style 'veil': ashlar wall tops, lit inner lip; Dec 15). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
   light spill fanning in from the door.
 - Gallow town redraw (Dec 15, thread "Redraw Gallow town to Veil's standard"; early-art r3 rated it 6): painted
   whole with the Veil kit (tools/art/ts_gallow_town.py, tools/art/gallow_layout.py) on its own tileset and
@@ -617,7 +629,8 @@ What changed and why: docs/ECONOMY.md.
   the Regulator), the Hall of Keepers (memories in order with `tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
   the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
   fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
-  (shrine, last talk), the heart (Orla in the chair, `battle warden`).
+  (shrine, last talk), the heart (Orla in the chair, `battle warden`; h8_start puts the box at the bottom,
+  pans to row 21 and stages the party behind Mira so Orla stays on screen while she speaks: play review r2 P1).
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
@@ -626,8 +639,8 @@ What changed and why: docs/ECONOMY.md.
   for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
 - **The Warden** (`h8_start`, M2): three fights back to back. Phase 1 `warden_arms`: the four arms (brass, frost,
-  iron, glass; one weakness each), won when two fall (formation rule `win=2`). Phase 2 `warden`: the face, won at a
-  quarter HP (`stop`), HP x2.64 (economy thread), Rewind back at weight 1. Then `heal` and phase 3 `warden_song`: Orla alone, every
+  iron, glass; one weakness each), won when three fall (formation rule `win=3`, was 2 until whole-game play r1). Phase 2 `warden`: the face, won at a
+  quarter HP (`stop`), HP x2.64 (economy thread), Rewind back at weight 1; below half it strikes (Pendulum, Last Light; Tick dropped). Then `heal` and phase 3 `warden_song`: Orla alone, every
   other hero's turn skipped, Mira's only command is **Sing**; each verse is a page of BtSay text and the next
   `keeper_vN` song, and the fourth frees Orla (ghost fade). All three are `quiet` (no victory screen). Each arm and
   boss can say a last line (`E(..., last=)`).
@@ -830,6 +843,10 @@ What changed and why: docs/ECONOMY.md.
   `LARGE_RIGHT`), so Hermit King, Bilge Queen, Bellwraith, Mire Mother, Index Engine, Hoarfrost and the Warden's
   song phase keep 28 px clear of the party column. Ch7-8 pass: Light Eater raises a mouthed pseudopod, the
   Pendulum has a gridiron rod and a woken clock face on its bob.
+- r6 (Ch8 art r2): the Warden pictures are 116x137 (`painted_ch8._warden_picture`, the chair re-painted at 1.1)
+  with a case pendulum below the chair that swings (bt_motion pendulum mode, ~10 px at the bob). Orla's song phase
+  has its own picture, `warden_boss:song` (wrists clamped, cables from the dial into her, kept lights crowding);
+  `warden_boss:clock` (the Warden, eyes open) is built but unused until a formation takes it (Ch8 builder).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

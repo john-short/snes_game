@@ -79,7 +79,7 @@ FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
             + list(range(0xD0, 0xDF)) + [0xE7, 0xF8]
-            + [0xF0] + list(range(0xF2, 0xF6)) + [0xFC, 0xEE, 0xEF, 0xE9, 0xEA, 0xA7]   # freed by LZR-packed backdrops/enemy pictures (Dec 15)  # $DF Codex Mode 7 chart; $E8, $EC dialogue spill; $E9 Meridian, $EA clock backdrops; $EB Deep Clock showcase (clockfx.asm, m7_clock.py); $ED portraits; backdrops $F0-F5, $EE-EF; $F9-FB, $FD script spill, $FE battle FX
+            + [0xF0] + list(range(0xF2, 0xF6)) + [0xEE, 0xEF, 0xE9, 0xEA, 0xA7]   # freed by LZR-packed backdrops/enemy pictures (Dec 15)  # $DF Codex Mode 7 chart; $E8, $EC dialogue spill; $E9 Meridian, $EA clock backdrops; $EB Deep Clock showcase (clockfx.asm, m7_clock.py); $ED portraits; backdrops $F0-F5, $EE-EF; $F9-FB, $FD script spill, $FE battle FX
             )                                                             # ($87 went to the sprite sheets, field cast r2; $F6 sprite sheets, $F7 portraits)
 
 

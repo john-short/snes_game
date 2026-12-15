@@ -481,10 +481,34 @@ def build_interior(outdir=None, name='interior'):
         c.hline(0, 12, 16, beam[0])
         return c
 
+    def ashlar(c, x0, y0, w, h, vertical=False):
+        """Veil: the wall's thickness seen from above as dressed parchment stone (early-art r3: no void
+        box; the frame is the town's material). Courses 4 px, blocks 10 px, staggered."""
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                a, b = (y, x) if vertical else (x, y)      # a runs along the wall, b across it
+                course = b // 4
+                xs = (a + (0 if course % 2 else 5)) % 10
+                if b % 4 == 3 or xs == 0:
+                    c.px[y][x] = TIMB[0]
+                elif b % 4 == 0 or xs == 1:
+                    c.px[y][x] = PLAS[1]
+                else:
+                    c.px[y][x] = PLAS[0]
+
+    def veil_cap(beam):
+        c = Canvas(16, 16, PLAS[0])
+        ashlar(c, 0, 0, 16, 6)
+        c.hline(0, 5, 16, PLAS[2]); c.hline(0, 6, 16, TIMB[1]); c.hline(0, 7, 16, W_OUT)
+        c.rect(0, 8, 16, 8, beam[1])                 # cornice
+        c.hline(0, 8, 16, beam[2]); c.hline(0, 15, 16, beam[0])
+        c.hline(0, 12, 16, beam[0])
+        return c
+
     kit_cv = {}
     for nm, (face, top, out, beam) in kits.items():
         r = random.Random(len(nm))
-        cap = cap_of(top, out, beam)
+        cap = veil_cap(beam) if style == 'veil' and nm != 'swall' else cap_of(top, out, beam)
         hi, lo = face(r, 0), face(r, 1)
         kit_cv[nm] = (cap, hi, lo)
         ts.add(nm + 'cap', cap, attr=SOLID)
@@ -495,6 +519,14 @@ def build_interior(outdir=None, name='interior'):
         sl = Canvas(16, 16, top[0]); sl.vline(13, 0, 16, top[1]); sl.vline(14, 0, 16, top[1]); sl.vline(15, 0, 16, out)
         sr = sl.flip_h()
         bt = Canvas(16, 16, top[0]); bt.hline(0, 0, 16, out); bt.hline(0, 1, 16, top[1]); bt.hline(0, 2, 16, top[1])
+        if style == 'veil' and pre == '':      # dressed stone tops with a lit inner lip, dark outer edge
+            sl = Canvas(16, 16, PLAS[0]); ashlar(sl, 1, 0, 11, 16, vertical=True)
+            sl.vline(0, 0, 16, W_OUT); sl.vline(12, 0, 16, PLAS[2]); sl.vline(13, 0, 16, TIMB[1])
+            sl.vline(14, 0, 16, TIMB[0]); sl.vline(15, 0, 16, W_OUT)
+            sr = sl.flip_h()
+            bt = Canvas(16, 16, PLAS[0]); ashlar(bt, 0, 3, 16, 12)
+            bt.hline(0, 0, 16, W_OUT); bt.hline(0, 1, 16, TIMB[0]); bt.hline(0, 2, 16, PLAS[2])
+            bt.hline(0, 15, 16, W_OUT)
         ts.add(pre + 'side_l', sl, attr=SOLID)
         ts.add(pre + 'side_r', sr, attr=SOLID)
         ts.add(pre + 'wall_bot', bt, attr=SOLID)
@@ -502,6 +534,15 @@ def build_interior(outdir=None, name='interior'):
         bl = bt.copy(); bl.vline(13, 2, 14, top[1]); bl.vline(14, 2, 14, top[1]); bl.vline(15, 3, 13, out)
         for x in range(13, 16):
             bl.set(x, 0, top[0])
+        if style == 'veil' and pre == '':      # the corner: side wall's lip turns into the front's
+            bl = Canvas(16, 16, PLAS[0]); ashlar(bl, 1, 3, 11, 12)
+            bl.vline(0, 0, 16, W_OUT); bl.hline(0, 15, 16, W_OUT)
+            for y in range(0, 3):
+                for x in range(1, 12):
+                    bl.px[y][x] = sl.px[y][x]
+            bl.vline(12, 0, 3, PLAS[2]); bl.hline(12, 2, 4, PLAS[2]); bl.vline(13, 0, 2, TIMB[1])
+            bl.hline(13, 1, 3, TIMB[0]); bl.set(14, 0, TIMB[0]); bl.set(15, 0, W_OUT); bl.hline(12, 0, 0, W_OUT)
+            bl.vline(12, 3, 12, PLAS[0])
         ts.add(pre + 'wall_bot_l', bl, attr=SOLID)
         ts.add(pre + 'wall_bot_r', bl.flip_h(), attr=SOLID)
 

@@ -878,7 +878,7 @@ def gallow_interiors(maps):
     m.set(8, 4, 'trunk'); m.set(8, 5, 'rope'); m.set(6, 4, 'table'); m.set(8, 7, 'barrel')
     m.set(2, 7, 'lobster_pot')
     m.chest(7, 7, 'harpoon')
-    m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_SAVED')      # laid up after the Halvard
+    m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_INN')        # laid up after the Halvard; gone to Brindle in Ch6
     m.write()
     # point the Gallow doors at the rooms (one step inside the doorway)
     for dest, (x, y) in targets.items():
@@ -961,7 +961,7 @@ def wreck_maps():
             flags='dark', title="The Halvard's Hold")
     halvard(m)
     m.warp(10, 3, 'wreck_2', 25, 16, 'down')
-    m.npc(14, 13, 'teo', 'up', 'still', 'w_teo')                     # actor 1
+    m.npc(14, 13, 'teo', 'up', 'still', 'w_teo', 'unless TEO_SAVED')  # actor 1
     for x in range(3, 19):
         m.trigger(x, 7, 'w_queen', 'unless QUEEN_DEAD')
     m.init = 'w_hold_init'
