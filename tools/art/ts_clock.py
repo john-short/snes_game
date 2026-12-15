@@ -1961,8 +1961,9 @@ def chair_decal():
 
 
 # each stand's foot (px) on the heart's face (centre C(16.5), C(18.5) = 264, 296)
-STAND_FEET = [(264, 240), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes
-STAND_CELLS = [(16, 14), (22, 19), (18, 25), (10, 19)]           # the cell each foot stands in (blocked)
+STAND_FEET = [(296, 240), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes (r14: XII's beside
+#   its axis, so the hands meeting at twelve don't run into its post)
+STAND_CELLS = [(18, 14), (22, 19), (18, 25), (10, 19)]           # the cell each foot stands in (blocked)
 
 
 def lampstand_decal(lit=False):
@@ -2007,7 +2008,7 @@ HOURS = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', '
 ROMAN = {w: _roman(w) for w in HOURS}
 
 
-def face_decal(r=128, minute=210, hour=-100, hands=True):
+def face_decal(r=128, minute=-120, hour=-100, hands=True):
     """The clock face the Warden fights on: a brass bezel, a black ground with
     a gold chapter ring with all twelve Roman numerals, an hour bar inside
     the ring at each hour, minute ticks, the two hands stopped at a quarter to
@@ -2090,11 +2091,14 @@ def face_decal(r=128, minute=210, hour=-100, hands=True):
         m = (along > -10) & (along < length) & (across < wid)
         out[m] = col
         out[m & (across > wid - 1)] = colk
+    # art r14: the minute hand stops at XI (five to twelve) and is as long as the finale's sprite hand
+    # (clockfx_art HAND_R0 + HAND_L), which takes over from it on screen (minute=None: the face without it)
+    ML_ = 24 + 90
     if hands:
         hand(hour, r - 50, 7.5, GOLD[1], GOLD[0])     # art r7: heavier hands (they read as needles)
-        hand(minute, r - 28, 5, GOLD[1], GOLD[0])    # art r9: ten to twelve (the minute hand left IX for its stand);
-    # art r11: minute=-90 is the finale's 'turned' state (both hands at twelve)
-    for (ang_deg, L_) in (() if not hands else ((hour, r - 50),) if hour == minute else ((hour, r - 50), (minute, r - 28))):   # a dark spine (one when they lie together)
+        if minute is not None:
+            hand(minute, ML_, 4, GOLD[1], GOLD[0])
+    for (ang_deg, L_) in (() if not hands else ((hour, r - 50),) if minute is None or hour == minute else ((hour, r - 50), (minute, ML_))):   # a dark spine (one when they lie together)
         t = math.radians(ang_deg)
         along = dx * math.cos(t) + dy * math.sin(t)
         across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
@@ -2619,18 +2623,12 @@ def rooms():
         for (fx, fy) in STAND_FEET:
             dec += [stand_pool(fx, fy, new), (fx - 10, fy - 47, lampstand_decal(lit=True))]
         return dec, cells
-    ticked = face_decal(128, minute=-120, hour=-100)
-    turned = face_decal(128, minute=-90, hour=-90)      # art r12: both hands at XII, one clean hand
-    tick_dec, tick_cells = step(face, ticked)
-    turn_dec, turn_cells = step(ticked, turned)
-    # art r13 (the XII hand read as a stub): the twelve stand's post hid the hand's outer half; at the turn the
-    # hand runs in front of the post, up to the lamp head, so it reads full length
-    bare = np.array(face_decal(128, minute=-90, hour=-90, hands=False).px)
-    hand_px = np.where(np.array(turned.px) != bare, np.array(turned.px), 0)
-    fx12, fy12 = STAND_FEET[0]
-    top, bot = fy12 - 33, fy12 + 2                 # below the lamp head, down over the foot
-    strip = hand_px[top - oy:bot - oy, fx12 - 12 - ox:fx12 + 12 - ox]
-    turn_dec.append((fx12 - 12, top, _np_canvas(strip)))
+    # art r14: the minute hand is a sprite for the turn (clockfx.asm HandFrame): 'nomin' takes the painted one
+    # away under it, 'turned' brings the hour hand up to XII (the sprite minute hand stays on to the end)
+    nomin = face_decal(128, minute=None, hour=-100)
+    turned = face_decal(128, minute=None, hour=-90)
+    tick_dec, tick_cells = step(face, nomin)
+    turn_dec, turn_cells = step(nomin, turned)
     R['clock_heart'] = dict(
         w=32, h=34, seed=871, kind='plate', wall='works', mass='pit', void_mass='pit',
         floor=[('ell', C(16.5), C(18.5), C(9), C(9)), ('rect', C(15), C(27), C(18), C(34))],
@@ -2648,8 +2646,8 @@ def rooms():
               ('lit_vi', dict(decals=lit_dec[2]), lit_cells[2], 'set'),
               ('lit_ix', dict(decals=lit_dec[3]), lit_cells[3], 'set'),
               ('lit4', dict(decals=lit_dec[0]), lit_cells[0], 'set'),       # Orla's at twelve
-              ('tick', dict(decals=tick_dec), tick_cells, 'set'),           # art r13: after lit4
-              ('turned', dict(decals=turn_dec), turn_cells, 'set')],        # after tick
+              ('nomin', dict(decals=tick_dec), tick_cells, 'set'),          # art r14: after lit4
+              ('turned', dict(decals=turn_dec), turn_cells, 'set')],        # after nomin
     )
     return R
 

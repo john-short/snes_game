@@ -1071,3 +1071,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - `party M 0 here` puts the member on Mira's own cell: for a walk-up use `party M SLOT rel DX DY DIR` (behind her) and `walk`/`move` from there, or the member comes out of her sprite (review r8).
 - A camera `pan` stays locked after the shot: a later scene on the same map (after a fadeout and setpos) keeps the old framing until another `pan` (shelf_edge camp, r8).
 - Sprites are 16x24 drawn 8 px above their cell: an actor on the cell straight below furniture reads as standing on it. Leave a row between an actor and a desk or bed above it (Veil study r8).
+- **`QVRAM` ends with `plp`, but the assembler tracks register widths in line order**: after it, a 16-bit
+  immediate (`lda #F_SOME_FLAG` past 255) fails with "value does not fit in 1 byte" unless you write `.ai16`
+  after the macro (clockfx HandFrame).

@@ -248,13 +248,13 @@ ENEMIES = [
     # above, stopped at 25%), 3 the song (Orla: she doesn't act; Mira sings four verses). Each arm guards
     # against one hero's best damage: brass vs Osk's blows, frost vs Pell's elements, iron vs Tamsin's shot,
     # glass vs Mira's light.
-    E('Arm of Brass', 45, 'warden_arm:brass', (0.6, 0.5, 2.2, 0.6, 1.0, 0.8), weak='storm', resist='water', boss=True, xp=0, gold=0,
+    E('Wheel Arm', 45, 'warden_arm:brass', (0.6, 0.5, 2.2, 0.6, 1.0, 0.8), weak='storm', resist='water', boss=True, xp=0, gold=0,
       ai=[(3, 'attack'), (1, 'Crush')], last="Orla: The wheel. That one wound the\nsprings. I made it myself."),
-    E('Arm of Frost', 45, 'warden_arm:frost', (0.6, 0.6, 1.0, 0.75, 2.0, 0.9), weak='light', resist='fire frost storm', boss=True, xp=0, gold=0,
+    E('Claw Arm', 45, 'warden_arm:frost', (0.6, 0.6, 1.0, 0.75, 2.0, 0.9), weak='light', resist='fire frost storm', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Icicle'), (1, 'Frost Breath')], last="Orla: The claw. It kept the frost out\nof the gears for a thousand winters."),
-    E('Arm of Iron',  45, 'warden_arm:iron',  (0.6, 0.6, 2.0, 0.6, 1.2, 0.7), weak='water', resist='fire', boss=True, xp=0, gold=0,
+    E('Hook Arm',  45, 'warden_arm:iron',  (0.6, 0.6, 2.0, 0.6, 1.2, 0.7), weak='water', resist='fire', boss=True, xp=0, gold=0,
       ai=[(3, 'attack'), (1, 'Pendulum')], last="Orla: The hook. Nobody was ever\nmeant to get past the hook."),
-    E('Arm of Glass', 45, 'warden_arm:glass', (0.6, 0.6, 0.9, 0.85, 1.6, 1.0), weak='storm', resist='light dark', boss=True, xp=0, gold=0,
+    E('Blade Arm', 45, 'warden_arm:glass', (0.6, 0.6, 0.9, 0.85, 1.6, 1.0), weak='storm', resist='light dark', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Lens Flare')], last="Orla: Not the blade. That one cut\nthe light true. That one was mine."),
     E('Orla',         45, 'warden_boss:song', (9.0, 0.1, 9.0, 0.1, 9.0, 0.1), boss=True, xp=0, gold=0, ai=[(1, 'attack')]),
     # Ch7 hold (play r2 P2-3): the two drowned marines Tamsin knew, a little tougher than the stair's pair.
@@ -473,7 +473,7 @@ FORMATIONS = [
     F('clock_solo1', ['Stray Wisp']),                         # the light wells: one hero alone
     F('clock_solo2', ['Stray Cog']),
     F('clock_solo3', ['Lost Keeper']),
-    F('warden_arms', ['Arm of Brass', 'Arm of Frost', 'Arm of Iron', 'Arm of Glass'], boss=True, song='warden', win=3, quiet=True, pos=[(4, 7), (7, 8), (10, 7), (13, 7)]),   # three of four (was two: too short to threaten); side by side on painted_ch8.WARDEN_ARM_TX columns, all ending on row 17, so their mantle pieces join into one body (Ch8 art r13)
+    F('warden_arms', ['Wheel Arm', 'Claw Arm', 'Hook Arm', 'Blade Arm'], boss=True, song='warden', win=3, quiet=True, pos=[(4, 7), (7, 8), (10, 7), (13, 7)]),   # three of four (was two: too short to threaten); side by side on painted_ch8.WARDEN_ARM_TX columns, all ending on row 17, so their mantle pieces join into one body (Ch8 art r13)
     F('warden', ['The Warden'], boss=True, song='warden', stop=True, quiet=True, m7='clock', pos=[(7, 8)]),   # the face on Mode 7
     F('warden_song', ['Orla'], boss=True, song='keeper_v1', sing=True, quiet=True),
 ]

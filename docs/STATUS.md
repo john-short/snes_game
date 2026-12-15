@@ -416,6 +416,14 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r14 fixes (review 7.0, milestones/ch8-art-r14/): the turn is seen. The minute hand is a sprite (clockfx
+  `HandFrame`, flags CK_HAND/CK_TICK/CK_TOCK) that sweeps XI -> half way on Tick -> XII on Tock, 30 frames a beat,
+  landing on the bell; no white-outs (so no dark dip, no unflashed Tamsin). At XII: the hour hand a short thick
+  wedge, the minute hand long and thin; the XII lamp stands beside its axis (18,14). Warden face: bigger eye with a
+  red bloom, tarnished dial, a dark red-lit floor with a thin gold rim (RING inner 94x9). The arms line says they
+  drop into the dark. Arms renamed Wheel/Claw/Hook/Blade Arm (Orla's tools). Boss entry burn dims amber (green 5/8,
+  blue 1/4). A/B: turn 2/3, face 3/3. Open: boss-entry black hold (BtInit load time), Hall, Crown, gear background
+  tiling, pendulum rod, `fadewhite` leaves OBJ palettes 0-3 (Tamsin) unflashed in other scenes.
 - Art r13 P2s: boss battle entries (FxTear) burn lantern gold instead of white (no grey screen) and hide the
   sprites from frame 8; the dark-map mosaic entry hides them from frame 4 (A/B 3/3). Escapement and gear pit floors
   use long staggered 64x32 plates in a three-tone patchwork (`plates` spec key; A/B 3/3 and 2/3). The Warden face's
