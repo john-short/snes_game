@@ -104,7 +104,7 @@ BATTLE_PAL = {
     'tamsin': ['#181018',
                '#bc735a', '#eab894', '#fadfc4',        # skin (r5: a step lighter so her face reads under the hair)
                '#221e34', '#4a4566', '#8e8ab0',        # black hair, boots (r5: a step lighter, coordinator Dec 15; ART_STYLE 2)
-               '#121626', '#2c3550', '#66738f',        # naval navy: darker and greyer than Mira's sea-blue (ART_STYLE 2); r3 lit plane up a step
+               '#121626', '#364268', '#66738f',        # naval navy (ART_STYLE 2); r7: mid lifted from #2c3550 so the coat reads on dark stages
                '#9c9cb4', '#e8e8e0',                   # white breeches
                '#8c5c1c', '#e8c050',                   # gold
                '#fcfcf4'],
@@ -223,7 +223,9 @@ POSE_EXTRA = {
                12: dict(pel=(26, 32), nk=(25, 21), hd=(24, 15), tilt=-0.15, fe=(19, 20), fh=(15, 14), w=40,
                         smoke=True, mouth=None),                                   # recoil: arm kicked up, smoke
                1: dict(fe=(17, 22), fh=(11, 20), w=0), 3: dict(fe=(15, 22), fh=(9, 22), w=0, flash=True),
-               2: dict(pel=(27, 31), nk=(28, 20), hd=(27, 14), tilt=-0.15, fe=(29, 23), fh=(31, 16), w=95, brow='angry'),   # r5: cocked by the shoulder, body coiled back
+               2: dict(pel=(29, 33), nk=(31, 22), hd=(31, 16), tilt=-0.25, fe=(35, 25), fh=(38, 19), w=98,
+                       be=(25, 25), bh=(19, 24), fk=(23, 40), ff=(18, 46), bk=(32, 40), bf=(35, 46),
+                       brow='angry', mouth='grit'),   # r7: weight back and low, pistol drawn by the ear, off hand sighting
                # victory: pistol up by the shoulder, smoke curling off it, clear of the face (r3)
                7: dict(fe=(29, 21), fh=(30, 14), w=95, be=(29, 26), bh=(28, 31), smoke=True)},
     'pell': {13: dict(fe=(19, 22), fh=(14, 20), w=40, be=(30, 19), bh=(32, 12), glow=True, eyes='shut', mouth='smile'),   # wand out, fist up
@@ -234,7 +236,8 @@ POSE_EXTRA = {
              8: dict(fe=(21, 29), fh=(18, 26), be=(26, 29), bh=(23, 27), w=62),
              7: dict(fe=(27, 17), fh=(29, 10), w=95)},       # r3: wand raised behind the head, clear of the face
     'osk': {13: dict(fe=(31, 22), fh=(33, 19), w=120, tilt=-0.45, mouth='open'),   # r6b: shaft up behind the head, off the muzzle;                                 # harpoon thrust high, a howl
-             11: dict(fe=(20, 26), fh=(16, 27), w=-8, smear=None, streak=2),     # thrust: speed lines, no arc
+             11: dict(pel=(23, 32), nk=(19, 22), hd=(16, 17), tilt=0.15, fe=(15, 26), fh=(10, 27), w=-8,
+                      fk=(17, 39), ff=(13, 46), bk=(29, 40), bf=(33, 46), smear=None, streak=1),   # r7: lunging thrust, a wake behind the head
             12: dict(pel=(22, 33), nk=(18, 23), hd=(15, 18), tilt=0.2, fe=(17, 28), fh=(13, 30), w=-20),
             3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
             2: dict(fe=(28, 22), fh=(32, 18)),

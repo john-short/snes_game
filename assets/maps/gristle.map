@@ -44,10 +44,6 @@ legend:
   9 gr109
   a gr110
   b gr111
-  c gr112
-  d gr113
-  e gr114
-  f gr115
 map:
   ...........
   .,:::::::;.
@@ -55,10 +51,10 @@ map:
   .,&@&@&@&;.
   .,$?/\|?-;.
   .,_~^<>~(;.
-  .,)[]{}[0;.
-  .,1234567;.
-  .,89abc9d;.
-  .eeeefeeee.
+  .,)~[<]~{;.
+  .,}01<2~3;.
+  .,4567859;.
+  .aaaabaaaa.
 npcs:
   3 6 teo up still gr_teo if TEO_INN
 warps:

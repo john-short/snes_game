@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Port Gallow's harbour floor, painted whole with the Veil kit like the town (early-art r4).
 
-The map `gallow_harbour` is 48x16 cells. Rows 0-3 are the town's rows 22-25 copied pixel for pixel
-(the quay, its bollards on the edge, the harbour wall with the stairs at x 8 and 24 and the ladder at
-14), so the two maps meet in one picture. Rows 4-15 are the dry harbour: soft tidal mud with ripple
+The map `gallow_harbour` is 48x16 cells. Rows 0-3 are the harbour wall seen from the floor, one tall
+face under its coping (wall_face; early-art r5: the town's quay strip copied on top read as a seam),
+with the stairs at x 8 and 24 and the ladder at 14. Rows 4-15 are the dry harbour: soft tidal mud with ripple
 marks, a tide channel that still holds water and spreads into a pool by the brig, wet sheen along it,
 the beached merchant brig, Osk's Gristle (big enough to have a door a person fits through), the
 Admiralty launch with its two marines on the tow rope (NPC scale), boats hauled out, a wreck's ribs,
@@ -483,6 +483,62 @@ def _draw_gullbird(v, x, y, flip):
 # ---------------------------------------------------------------------------
 # the plan
 # ---------------------------------------------------------------------------
+def wall_face(v):
+    """The harbour wall from below, rows 0-3: the coping's lit top and its overhang, ashlar courses getting
+    darker and weedier toward the foot, the tide stain, mooring rings, the bollards' feet on the coping,
+    the two stairs (8, 24) and the iron ladder (14) running the full height. Repeats every 32 px."""
+    H = P(4)
+    for x in range(v.w):
+        v.base[0:2, x] = col('gran', 7 if x % 24 else 5)               # the coping's top
+        v.base[2:6, x] = col('gran', 5 if x % 24 else 3)                # its face
+        v.base[2, x] = col('gran', 6)
+        v.base[6, x] = col('gran', 1)                                   # the overhang's shadow
+        v.base[7, x] = col('gran', 2)
+        for y in range(8, H):
+            d = y - 8
+            course = d // 8
+            joint = d % 8 == 7 or (x + course * 12) % 24 == 0
+            t = 4 if d < 14 else 3 if d < 26 else 2
+            if joint:
+                t -= 2
+            c = col('gran', max(0, t))
+            if d >= 30:                                                 # the old high-water stain
+                c = col('weed', 2 if not joint else 0) if d < 36 else col('weed', 1 if not joint else 0)
+            if d >= 46:
+                c = col('weed', 0) if (x + y) % 3 else col('weed', 1)
+            v.base[y, x] = c
+        if (x % 32) in (3, 11, 12, 22, 29):                             # drips from the stain line
+            for k in range(4 + (x % 32) % 5):
+                v.base[8 + 36 + k, x] = col('weed', 0)
+    for bx in (3, 11, 18, 29, 36, 43):                                  # the bollards' feet on the coping
+        x0 = P(bx) + 5
+        v.base[0:2, x0:x0 + 6] = col('gtar', 1)
+        v.base[0, x0 + 1:x0 + 5] = col('gtar', 3)
+        v.base[2, x0:x0 + 6] = col('gran', 3)
+    for rx in (P(4) + 5, P(19) + 5, P(29) + 5, P(44) + 5):              # mooring rings
+        y0 = 22
+        v.base[y0, rx:rx + 5] = col('gran', 6); v.base[y0 + 5, rx:rx + 5] = col('gran', 1)
+        v.base[y0 + 1:y0 + 5, rx - 1] = col('gran', 6); v.base[y0 + 1:y0 + 5, rx + 5] = col('gran', 1)
+        v.base[y0 - 3:y0, rx + 2] = col('gran', 2)
+    for sx in (8, 24):                                                  # the stairs, full height
+        x0 = P(sx)
+        for y in range(0, H):
+            d = y % 5
+            t = 7 if d == 0 else 5 if d < 3 else 4
+            if y > 40:
+                t -= 1
+            v.base[y, x0 + 1:x0 + 15] = col('gran', t)
+        v.base[0:H, x0] = col('gran', 6); v.base[0:H, x0 + 15] = col('gran', 1)
+    lx = P(14) + 4                                                      # the iron ladder
+    for y in range(0, H):
+        v.base[y, lx] = col('iron', 2); v.base[y, lx + 7] = col('iron', 1)
+        if y % 4 == 0:
+            v.base[y, lx:lx + 8] = col('iron', 1)
+    v.attr[0:4, :] = SOLID
+    for x in (8, 14, 24):
+        v.attr[0:4, x] = 0
+
+
 def channel_mask(v):
     """The tide channel: in from the south edge, winding north-east into a pool by the brig. Returns
     the signed distance (px, negative in the water)."""
@@ -506,20 +562,16 @@ def channel_mask(v):
     return d
 
 
-def layout(v, town):
+def layout(v):
     for fn in ('creels', 'coil', 'net_heap', 'dinghy', 'keel_up'):
         setattr(type(v), '_draw_' + fn, (lambda f: (lambda self, *a: f(self, *a)))(getattr(GL, '_draw_' + fn)))
     for fn in ('brig', 'gristle_hull', 'ribs', 'mpile', 'anchor', 'bucket', 'oars', 'gullbird'):
         setattr(type(v), '_draw_' + fn, (lambda f: (lambda self, *a: f(self, *a)))(globals()['_draw_' + fn]))
     rnd = random.Random(77)
 
-    # ---- rows 0-3: the town's quay edge and wall, as painted there ----
-    y0, y1 = P(TOWN_DY), P(TOWN_DY + 4)
-    v.base[:P(4)] = town.base[y0:y1]
-    v.mid[:P(4)] = town.mid[y0:y1]; v.midm[:P(4)] = town.midm[y0:y1]
-    v.over[:P(4)] = town.over[y0:y1]; v.ovm[:P(4)] = town.ovm[y0:y1]
-    v.attr[:4] = town.attr[TOWN_DY:TOWN_DY + 4]
-    v.attr[2:4, 14] = 0                                      # the iron ladder climbs from here
+    # ---- rows 0-3: the harbour wall seen from the floor, one tall face under its coping (early-art r5: the
+    # town's quay strip copied on top read as a dark slab stacked on the wall) ----
+    wall_face(v)
 
     # ---- the mud ----
     v.fill_tex(0, P(4), v.w, v.h - P(4), mud_tex(13))
@@ -541,7 +593,7 @@ def layout(v, town):
     for k, rx in enumerate((P(4) + 7, P(19) + 7, P(29) + 7, P(44) + 7)):
         if rx // C in (8, 14, 24):
             continue
-        for y in range(P(2) + 15, P(4) + 2):
+        for y in range(28, P(4) + 2):
             v.base[y, rx] = col('gran', 3 if y % 2 else 1)
         sx = 1 if k % 2 else -1
         for j in range(14 + k * 3):
@@ -552,16 +604,16 @@ def layout(v, town):
 
     # ---- the tide channel and pool ----
     d = channel_mask(v)
-    wet_r = 9
+    wet_r = 16                                                # r5: a wider wet band by the channel
     noise = np.random.RandomState(5).rand(v.h, v.w)
     # sheen: a step darker within the margin, checker-softened at its edge, a few sky glints
     sheen = (d > 0) & (d < wet_r)
     for y_, x_ in zip(*np.nonzero(sheen)):
         dd = d[y_, x_]
-        if dd < wet_r - 3 or (x_ + y_) % 2 == 0:
+        if dd < wet_r - 5 or (dd < wet_r - 2 and (x_ + y_) % 2 == 0) or (x_ % 2 == 0 and y_ % 2 == 0):
             c = tuple(int(k) for k in v.base[y_, x_])
-            v.base[y_, x_] = shade(c, 2 if dd < 2.5 else 1)
-        if dd < 5 and noise[y_, x_] < 0.05:
+            v.base[y_, x_] = shade(c, 2 if dd < 3.5 else 1)
+        if dd < 8 and noise[y_, x_] < 0.04:
             v.base[y_, x_] = col('hwat', 3)
     water = d <= 0
     for y_, x_ in zip(*np.nonzero(water)):
@@ -599,6 +651,40 @@ def layout(v, town):
         for cx in range(CW):
             if water[P(cy):P(cy) + C, P(cx):P(cx) + C].mean() > 0.30:
                 v.attr[cy, cx] = SOLID
+
+    # ---- rills: the last of the water draining over the mud to the channel (r5: break the even spots) ----
+    gy_, gx_ = np.gradient(np.minimum(d, 400.0))
+    for (sx, sy, seed) in ((P(26), P(9), 1), (P(30), P(14) + 6, 2), (P(44), P(13) + 8, 3), (P(46), P(8), 4),
+                           (P(22), P(13), 5), (P(37) + 8, P(5) + 12, 6)):
+        r3 = random.Random(seed)
+        x_, y_ = float(sx), float(sy)
+        ph = r3.random() * 6
+        for k in range(400):
+            ix, iy = int(x_), int(y_)
+            if not (P(4) < iy < v.h - 1 and 0 < ix < v.w - 1) or d[iy, ix] < 1:
+                break
+            gxv, gyv = -gx_[iy, ix], -gy_[iy, ix]
+            ln = math.hypot(gxv, gyv) or 1
+            wob = math.sin(k * 0.25 + ph) * 0.8
+            x_ += gxv / ln + wob * (-gyv / ln)
+            y_ += gyv / ln + wob * (gxv / ln)
+            jx, jy = int(round(x_)), int(round(y_))
+            if 0 < jx < v.w and P(4) < jy < v.h - 1 and d[jy, jx] > 1:
+                for ox in (0, 1):                          # a soft two-pixel groove, wetter downstream
+                    v.base[jy, jx + ox] = col('hwat', 2) if k > 60 and ox == 0 else col('hmud', 1)
+                    v.base[jy + 1, jx + ox] = shade(col('hmud', 2), 1)
+                    if v.base[jy - 1, jx + ox].tolist() != list(col('hmud', 1)):
+                        v.base[jy - 1, jx + ox] = col('hmud', 3)
+    # keel ruts: the rowing boat run down to the water
+    for off in (-5, 5):
+        for k in range(46):
+            x_ = P(39) + 6 - k * 0.35
+            y_ = P(13) + 14 + off * 0.3 - k * 0.0 + k * 0.05
+            jx, jy = int(round(x_ - k * 0.6)), int(round(y_ + off))
+            if d[jy, jx] > 1:
+                v.base[jy, jx] = col('hmud', 1)
+                v.base[jy + 1, jx] = shade(col('hmud', 2), 1)
+                v.base[jy - 1, jx] = col('hmud', 3)
 
     # ---- small puddles left in the mud, each its own shape ----
     for (px_, py_, rx, ry, sd) in ((P(12) + 4, P(11) + 8, 10, 4, 1), (P(21) + 2, P(12) + 9, 7, 3, 2),
@@ -732,9 +818,8 @@ def new_scene():
 
 
 def paint():
-    town = G.painted()
     v = new_scene()
-    layout(v, town)
+    layout(v)
     allowed = G.ALLOWED
     G.ALLOWED = allowed + ('hwat', 'copp')
     try:
