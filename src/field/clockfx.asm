@@ -18,7 +18,7 @@
 ;    machine. Ch7 is on only while the wave runs, and never during a fade.
 ;  - Mira's lantern: from WL_MIRA (she lowers it into her well) until
 ;    CL_CROWN (she has it back) the wells, the crown and the heart are a step
-;    darker (colour math subtract, CLK_DIM). DimTick watches the flags every
+;    darker and colder (colour math subtract, CLK_DIM; DimRed/Green/Blue). DimTick watches the flags every
 ;    8 frames, so the light drains out of the room while she lets the lantern
 ;    down (and comes back at CL_CROWN) with no script op.
 ;  - The conduit pulse, the turning gear teeth and the plinth flames are
@@ -117,11 +117,20 @@ DimApply:
  stz cgwsel_shadow
  lda #$B3                ; subtract: BG1 BG2 OBJ backdrop (not the text)
  sta cgadsub_shadow
- lda clk_dim
- ora #$E0
+ ; art r6: a grey dim read as "no change". Subtract more red than blue, so the rooms go cold as well as
+ ; dark while the lantern is down (and warm again when it comes back)
+ phx
+ ldx clk_dim
+ lda.l DimRed,x
+ ora #$20
  sta coldata_shadow
+ lda.l DimGreen,x
+ ora #$40
  sta coldata2_shadow
+ lda.l DimBlue,x
+ ora #$80
  sta coldata3_shadow
+ plx
  A16
  rts
 @off:
@@ -133,6 +142,11 @@ DimApply:
  stz coldata3_shadow
  A16
  rts
+
+; per dim level 0-3: the fixed colour subtracted, per channel (cold: red most, blue least)
+DimRed:   .db 0, 2, 3, 5
+DimGreen: .db 0, 1, 2, 4
+DimBlue:  .db 0, 0, 1, 2
 
 ; Every 8 frames step the dim one level toward what the flags ask for.
 DimTick:

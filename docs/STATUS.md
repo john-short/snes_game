@@ -334,6 +334,12 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r6 fixes (review 6.9, milestones/ch8-art-r6/): `clock_well` backdrop repainted as the well itself (brass
+  dial rim, teal water, brass-banded wall, gears above); wheel spokes turn as four 15-degree sets with no dark
+  frame; kept lamps' pools 88x44 and the lantern-down dim is cold (per-channel subtract); bob lit as metal, 2 px
+  rods; floor grates, hatches and bob-path grooves in the escapement, shaft and wells corridor; the Warden's
+  Mode 7 face 0.85x with a halved Tick punch, and a two-gear train behind it. The r6 "overlapping wheels" were
+  two screenshots side by side on the sheet. Open P2s: Hall needs brass/iron, Regulator size and field prop.
 - Art r5 fixes (the Regulator-in-play bug, tick HDMA into battle, is the main build's fix): wells map group `well_quiet` so the
   solo fights show `clock_well` (now with the floor dial and light from above), Pell's key plate instead of chalk
   digits, a gear rim behind the Warden's face, lamp pools, Mira's well shaded. Open: heart reveal text boxes over

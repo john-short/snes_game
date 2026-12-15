@@ -475,3 +475,23 @@ CLARIFY = {   # art: value lift of the dark steps (0 = despeckle only); the othe
 }
 for _k, _v in CLARIFY.items():
     PAINTED[_k] = clarified(PAINTED[_k], _v)
+
+def grown(fn, k):
+    """Wrap a picture function so it is re-painted k times larger (k > 1; Paint's drawing scale)."""
+    import painted_ch1
+
+    def run():
+        painted_ch1.PAINT_SCALE[0] = k
+        try:
+            return fn()
+        finally:
+            painted_ch1.PAINT_SCALE[0] = 1.0
+    run.__name__ = getattr(fn, '__name__', 'grown')
+    return run
+
+
+GROW = {   # bosses that read small for their fight (Ch8 art r6: the Regulator, 2 of 3 readers)
+    'engine_boss:governor': 1.3,
+}
+for _k, _v in GROW.items():
+    PAINTED[_k] = grown(PAINTED[_k], _v)

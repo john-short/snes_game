@@ -37,6 +37,7 @@
 M7_SCREEN_X = 88             ; where the lens centre sits on screen
 M7_SCREEN_Y = 97             ; below the 32-line message band (lens radius 62)
 M7_INV_REST = 250            ; 1/zoom at rest (8.8): about 1.02x
+M7_INV_WARDEN = 300          ; the Warden's face (flag 4), art r6: 0.85x, so it (and the Tick punch) clears Mira
 M7_TURRET_MATH = $E0         ; CGADSUB: subtract, half, backdrop only
 M7_RING_MATH   = $20         ; CGADSUB: add, backdrop only (the Warden's gold floor ring, flag 4)
 
@@ -372,6 +373,35 @@ BtM7Kill:
 @done:
  rts
 
+; A += the Warden's smaller rest zoom (formation flag 4) over the Argus's (A16; flags clobbered).
+BtM7Base:
+ .a16
+ pha
+ lda bt_bflags
+ and #$0004
+ beq +
+ pla
+ clc
+ adc #M7_INV_WARDEN - M7_INV_REST
+ rts
++
+ pla
+ rts
+
+; A /= 2 for the Warden (formation flag 4) (A16; flags clobbered).
+BtM7Half:
+ .a16
+ pha
+ lda bt_bflags
+ and #$0004
+ beq +
+ pla
+ lsr a
+ rts
++
+ pla
+ rts
+
 ; One frame of motion: angle, zoom and centre -> m7_a..m7_d, bg1_vofs.
 ; Called from WaitFrame; keeps off t0-t7, saves X/Y.
 BtM7Tick:
@@ -472,6 +502,7 @@ BtM7Tick:
  ror a                   ; / 32: +-8
  clc
  adc #M7_INV_REST
+ jsr BtM7Base
  sta m7_inv
  stz m7_ang
  ; turn: frames 384-511, eased 0..256: (256 - cos(u * pi / 128) * 256) / 2
@@ -491,6 +522,7 @@ BtM7Tick:
  lsr a
  sta m7_ang
  lda #M7_INV_REST        ; no breathing while it turns
+ jsr BtM7Base
  sta m7_inv
 @still:
  ; punch: zoom in over 32 frames
@@ -505,6 +537,7 @@ BtM7Tick:
  lda.l M7Sin,x
  lsr a
  lsr a                   ; up to 64
+ jsr BtM7Half            ; the Warden: up to 32 (art r6: the Tick punch reached Mira)
  eor #$FFFF
  sec
  adc m7_inv
