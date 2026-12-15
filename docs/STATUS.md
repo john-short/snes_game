@@ -632,7 +632,16 @@ What changed and why: docs/ECONOMY.md.
   PIPELINES.md "Rig tool"): one skeleton per hero with fixed bone lengths, 8x cel render, reduce, cleanup, stamps,
   hand edits. Osk's head is the portraits' wolf armature. Fresh-eyes read: 6.6 vs 5.8 for the direct painter. Raised
   hands and weapons moved off the faces (wind-up behind the head, cast at chest height, guard lower), weak pose bows
-  the head. Open: KO poses read as piles (no face), Osk's hurt head, Tamsin's pistol is small; no hand edits yet.
+  the head.
+- Battle party r2 (milestones/battle-party-r2): KO lies stretched on its side with the face showing; cast = open
+  front palm with a glow (`glow`), the weapon raised in the back hand (`wb`); hurt = whole body thrown back, a foot
+  off the ground; guard = weapon crosswise, lower; ready lower and wider than idle; Tamsin's pistol is an L
+  (7 px barrel, grip) with a muzzle flash on the shot (`flash`); Pell's wand 3x3 crystal and a strike trail;
+  Osk's tail shorter and low, his oilskin mustard, fur shadow bluer. Fresh-eyes reads 6 -> 6.5 against "the
+  best of the era". Open: Mira's and Tamsin's blues are close; hurt still leans on the red flash; no hand edits.
+- Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
+  drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
+- Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
 - Field heroes from the rig (milestones/battle-party-r1/field): `field_rig.py` builds all 9 frames of the four;
   a fresh-eyes compare shipped the rig only where it won (Osk up/left: snout and ears from the wolf armature; Pell
   down/left: robe outline, strap, eyes clear). Mira and Tamsin stay on fieldcast letters (B scored 5 and 4 vs 7).
