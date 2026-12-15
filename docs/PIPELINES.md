@@ -218,11 +218,12 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    relic per plinth (`RELICS_TOP`/`RELICS_BOT`, post_decals, blocking one cell) in the floor palette only, except
    Liss's mitten and Maren's buoy, which fill a whole 16x16 cloth-palette block so no tile mixes palettes.
    `well_decal(kind=)` is 48 px: `flood` (Osk), `rings` (Pell), `grate` (Tamsin), dark (Mira); `puddle_decal`,
-   `chalk_decal` (Pell's sums) and `well_prop` (`rope_lamp`, `notice`, `hook`) dress the four arms.
+   and `well_prop` (`rope_lamp`, `notice`, `hook`, `plaque`: Pell's engraved key plate; art r5 dropped the
+   chalk digits, they read as debug text) dress the four arms.
    Art r4: `gear_disc` has 21 teeth (84 even cycle stripes) and its five decorative spokes carry the TEETH
    cycle across their width, so a band of light turns with the rim.
    Art r4 P2: `plate_floor` adds plate variants (tread lozenges, brass inlay band, oil stain, crack) on one
-   plate in five and fewer dark plates; `_post` darkens 3 px of floor along each wall's foot; the shaft uses
+   plate in five and fewer dark plates (r5 dropped the brass inlay: an orphan gold dash); `_post` darkens 3 px of floor along each wall's foot; the shaft uses
    dressing `conduit_q` (pipe light a step lower); the Hall's back row are `big` statues; the crown has a
    `medallion_decal`; bdscenes_ch8 `clock_well` (the wells' stone and glass, the collar) is the `clock_solo`
    backdrop, and `clock`'s wall band uses `PANEL_G` (greyed).

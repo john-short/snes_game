@@ -534,7 +534,7 @@ class Play:
                 last_me = me
                 tonic = next((t for t in ('ITEM_DEEP_TONIC', 'ITEM_STRONG_TONIC', 'ITEM_TONIC')   # strongest first,
                               if d.r8('inventory', S[t]) > queued.get(t, 0)), None)   # not one queued this round
-                if human and self._human_turn(me, who, lp, size, me not in first_turn, queued):
+                if self._human_turn(me, who, lp, size, me not in first_turn, queued, human):
                     pass                                                             # revive/rescue/cure/buff
                 elif len(hurt) >= 2 and who == 0 and lp >= 24 and self.lv(0) >= 26:
                     self.command(1)                                                  # Arts: Lighthouse
@@ -743,8 +743,9 @@ class Play:
         except Exception:
             return str(self.form)
 
-    def _human_turn(self, me, who, lp, size, first, queued):
-        """--human extras a player does that the chain bot doesn't (docs/WORKFLOW.md boss_balance):
+    def _human_turn(self, me, who, lp, size, first, queued, human=True):
+        """Revive / rescue / party heal for every policy; with --human also cures and first-turn buffs
+        (docs/WORKFLOW.md boss_balance):
         raise a KO'd ally (Mira's Restore, else Smelling Salts), free a swallowed ally with fire
         (Pell's Blaze, else a Firecracker), a party heal item when 2+ are under 30% and Mira can't
         Lighthouse, cure poison/blind (Remedy), and a buff on the first turn (Tamsin Rally, Mira
@@ -792,8 +793,10 @@ class Play:
             for n in ('ITEM_SEA_SALVE', 'ITEM_KELP_WRAP'):
                 if have(n):
                     item(n); return True
-        if low:
+        if low or not human:
             return False                                                    # single heals: the normal policy
+                                                                            # (the chain bot stops here: it revives,
+                                                                            # rescues and party-heals, no cures/buffs)
         sick = [k for k in range(size) if hp[k] and st[k] & 0x0005]         # poison, blind
         if sick and who != 0 and have('ITEM_REMEDY'):
             item('ITEM_REMEDY', sick[0]); return True
