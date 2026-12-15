@@ -390,7 +390,7 @@ script e8_ep_stone
   if EP_STONE -> again
   setflag EP_STONE
   face 10 up
-  text "LISS TOLLE, it says, the way it always has. Under it, cut new and deep, in a keeper's careful hand that took two days over it: KEEPER OF THE RIME LIGHT. SHE KEPT THE SONG."
+  text "LISS TOLLE, it says, the way it always has. Under it, cut new and deep, in square capitals that took Hob two days: KEEPER OF THE RIME LIGHT. SHE KEPT THE SONG."
   face 10 right
   text "Hob: There's nobody under it. There never was. But I thought it ought to be right."
   emote player dots 40
@@ -420,7 +420,7 @@ script e8_ep_hook
 
 # the hook by the door, where the keeper hangs a coat going up and takes it off coming down
 script e8_ep_mitten
-  text "On the hook by the door, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
+  text "On the hook by the stair head, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
   text "It's much too small for anyone. It stays there."
   music fade
   wait 30
