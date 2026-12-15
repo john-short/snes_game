@@ -905,9 +905,9 @@ script w8_mira
   ifnot W8_GO_MIRA -> hint
   text "The west well has no light in it at all. Not even the conduits. The dark at the bottom of it is the kind that drinks a lantern's light before it reaches the floor."
   text "The counterweight isn't a weight. It's a cradle on the chain, brass, the shape of a lamp."
-  text "Mira: Oh. It wants a light. It doesn't want a weight. It wants a light to carry down."
+  text "Mira[surprised]: Oh. It wants a light. It doesn't want a weight. It wants a light to carry down."
   text "She looks at her lantern. She's carried it out of Brindle, over the flats, through the abbey and the Archive and the fort, up five towers. She's never once put it down where she couldn't reach it."
-  text "Mira: It's all right. It's only lent."
+  text "Mira[happy]: It's all right. It's only lent."
   text "She sets the lantern in the cradle. The cradle sinks into the dark with her light in it, smaller, and smaller, and gone, and somewhere below, a counterweight drops."
   text "It's very dark without it."
   setflag WL_MIRA
@@ -1043,19 +1043,19 @@ script h8_start
   music keeper
   text "Orla: You came. A keeper came."
   text "Orla: I left the lamps lit for you all the way down. Did you see? I trimmed them every day. It's been a hundred and three years since anyone came down my stair."
-  text "Mira: We saw. Thank you for the lamps."
+  text "Mira[sad]: We saw. Thank you for the lamps."
   text "Orla: Mira Tolle. I know you. I know your voice. You used to sit at the bottom of your father's stair while he sang to the lamp, and hum along wrong."
   text "Orla: I know all of you. Every keeper. Every light that ever came down the chain, every morning, every song. I kept them all. I kept them so carefully."
   text "Orla: There's a place for you. Right at the end, where I can see you. Stay with me. I'll keep you so safe, keeper. Nothing will ever take your light."
-  text "Mira: You'd keep it. You wouldn't give it back."
+  text "Mira[sad]: You'd keep it. You wouldn't give it back."
   text "Orla: Why would I give it back? Everything I give away goes out. Every tide, every season, every star. It all runs out, keeper. I have to hold on."
-  text "Mira: My mother came up to sit with you, on the Rime. Liss Tolle. She gave you her light all night. And you didn't give any back."
+  text "Mira[angry]: My mother came up to sit with you, on the Rime. Liss Tolle. She gave you her light all night. And you didn't give any back."
   text "The light in Orla flickers."
   text "Orla: I was so hungry. I'm still so hungry, keeper. It's never enough. Why is it never enough?"
   text "Behind the chair, the four great arms of the Clock unfold, one after another, and rise up over the face, and the numerals on the rim begin to glow."
-  text "Mira: I'm sorry. No."
-  text "Osk: Arms. Four of them. Mira, get behind me."
-  text "Mira: Osk. Not behind. Beside."
+  text "Mira[sad]: I'm sorry. No."
+  text "Osk[angry]: Arms. Four of them. Mira, get behind me."
+  text "Mira[angry]: Osk. Not behind. Beside."
   # the Warden in three phases (CH8_ENDING.md 7.2; enemies.py warden_arms / warden / warden_song)
   battle warden_arms
   text "Two of the great arms hang broken over the face. The other two fold back behind the chair, slowly, like a hand drawn back from a fire."
@@ -1066,8 +1066,8 @@ script h8_start
   music keeper
   text "The hands stop. The turning stops. Orla sways in the middle of the face, and the kept lights in her flicker like candles in a door draught."
   text "Orla: Give it to me. The little pin. It's warm. It's so warm."
-  text "Mira: (Not taken. Not kept. Given.)"
-  text "Mira: (Every verse I have. All of them.)"
+  text "Mira[sad]: (Not taken. Not kept. Given.)"
+  text "Mira[sad]: (Every verse I have. All of them.)"
   heal
   battle warden_song
   setflag WARDEN_BEATEN

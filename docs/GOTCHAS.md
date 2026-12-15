@@ -629,3 +629,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   existing SFX from the script (`sfx cannon`, `wait 14`, `sfx cannon`) rather than writing a long new one. Lowering a
   sustained zone's storage rate does not always shrink it (the loop must hold whole periods in 16-sample blocks) and can
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
+- A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
+  header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
