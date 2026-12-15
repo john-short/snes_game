@@ -281,6 +281,9 @@ What changed and why: docs/ECONOMY.md.
   the light from the wells/crown/heart (colour math, fades live), Mode 7 clock face data (m7_clock.py, lit + dark).
 - Battle backdrops painted: `clock` (escapement, gear train), `clock_conduit` (pendulum shaft, used by the
   pendulum, Hall and wells groups), `heart` (the face in perspective, group `heart_quiet` for the heart map).
+- Art fix r2 (review r2 6/10, milestones/ch8-art-r2): pendulum pivot fixed in the world on a bracket (L 112, 42 deg),
+  tick is a brightness band (no BG2 tear), gear teeth really cycle, conduit backdrop bob moved off the party and
+  greyer (S 0.26), Hall niche wall, machinery above the escapement/Hall walls, crown desaturated, dim CLK_DIM 3.
 - Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
   timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
   use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
