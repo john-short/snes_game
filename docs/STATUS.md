@@ -1043,6 +1043,12 @@ What changed and why: docs/ECONOMY.md.
   - Pain faces in hurt (tilt 0.15) and Tamsin's flung arm: 2-1.
   - Tamsin's weak frame with her face clear: 3-0.
   - A cast light with a 3x3 core, a ring and 5 px rays (glow_post): 3-0, clearly.
+- Battle party r13 (same method, all won 3-0, milestones/battle-party-r13/review/r13.md):
+  - Osk's wake is three speed streaks trailing back along the shaft.
+  - The cast light takes each hero's colour, and Pell's sits at his wand tip.
+  - Hurt adds sweat drops (`sweat` flag, sweat_post).
+  - Hurt weapons are knocked off the enemy line.
+  - `R11_OFF=ask,...` builds the frames without an ask, for A/B sheets only.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.

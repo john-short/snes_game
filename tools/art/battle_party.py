@@ -305,7 +305,11 @@ R11['pain']['tamsin'] = {5: dict(tilt=0.1, eyes='shut', mouth='open', brow='pain
 R11['tamsin'] = {'tamsin': {5: dict(be=(35, 25), bh=(40, 23), fe=(25, 30), fh=(20, 33)),
                             9: dict(pel=(28, 38), nk=(25, 29), hd=(22, 23), tilt=-0.3, fe=(21, 32), fh=(17, 34),
                                     be=(29, 33), bh=(26, 37))}}
-R11_ON = ('follow', 'hurt', 'states', 'motion', 'pain', 'tamsin')
+R11['offline'] = {'mira': {5: dict(w=-110)}, 'osk': {5: dict(w=110)}, 'pell': {5: dict(w=-110)},
+                  'tamsin': {5: dict(w=-100)}}     # r13: weapons knocked off the enemy line in hurt
+R11['sweat'] = {n: {5: dict(sweat=1)} for n in ('mira', 'osk', 'pell', 'tamsin')}
+R11_ON = tuple(a for a in ('follow', 'hurt', 'states', 'motion', 'pain', 'tamsin', 'offline', 'sweat')
+               if a not in os.environ.get('R11_OFF', '').split(','))   # R11_OFF=ask,... : A/B builds only
 
 # ---------------------------------------------------------------------------
 # geometry helpers
