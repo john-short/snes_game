@@ -299,7 +299,13 @@ R11 = {
         'tamsin': {9: dict(_W, w=-80)},
     },
 }
-R11_ON = ('follow', 'hurt', 'states')
+R11['motion'] = {'tamsin': {11: dict(lines=1)}}
+R11['pain'] = {n: {5: dict(tilt=0.15, eyes='shut', mouth='open', brow='pain')} for n in ('mira', 'osk', 'pell')}
+R11['pain']['tamsin'] = {5: dict(tilt=0.1, eyes='shut', mouth='open', brow='pain')}
+R11['tamsin'] = {'tamsin': {5: dict(be=(35, 25), bh=(40, 23), fe=(25, 30), fh=(20, 33)),
+                            9: dict(pel=(28, 38), nk=(25, 29), hd=(22, 23), tilt=-0.3, fe=(21, 32), fh=(17, 34),
+                                    be=(29, 33), bh=(26, 37))}}
+R11_ON = ('follow', 'hurt', 'states', 'motion', 'pain', 'tamsin')
 
 # ---------------------------------------------------------------------------
 # geometry helpers
