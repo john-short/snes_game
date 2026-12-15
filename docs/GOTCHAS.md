@@ -119,6 +119,15 @@ merge, since an edit to the same line by two threads keeps both versions.
   the stats too. The play bots tap A through victory, so battle-end messages last ~10 frames in their screenshots.
 
 ## Graphics traps
+- CGRAM writes must finish inside vblank. HDMA ch4 (the window gradient) writes CGADD on every picture line, even
+  under forced blank, so a palette or queued colour upload that runs past line 224 (an NMI held off by a long
+  main-loop DMA, or a heavy upload frame) lands on the wrong colours and stays until the next whole upload (r9:
+  ep_veil green after the flood, the Veil study's yellow backdrop). The NMI now skips colours when late and sends
+  queued colours before VRAM; FadeIn re-sends the palette. The gate's `--full` palette check catches new leaks.
+- A big VWF clear beside a BG3 map upload: only 48 tiles a frame went up, so the box showed the old page with its
+  first 48 tiles blank for a frame (read as "a half-line at the box top"). The NMI now sends the canvas first.
+- Colour math (the white of `fadewhite`, tints) never reaches OBJ palettes 0-3 (hardware). `fadewhite`/`whitein`
+  brighten sprite slots 4-7 in pal_buf themselves (stage.asm `StObjWhite`); new full-screen colour effects must too.
 - Colours collapse at 5 bits a channel (vc_kit.q15 keeps the top 5 bits): `#2e281e` and `#28281c` both become
   (41, 41, 24), an olive. A dark brown ramp needs R, G and B at least 8 apart per step or it turns grey-green on
   the SNES (the Halvard's wet planks did). Check `q15(hx(c))` of a new ramp before painting with it.
@@ -320,7 +329,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Content conventions
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
-  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred. Two or more enemies are packed (sprite review r3) so no opaque pixel lands in `datac.PARTY_ZONE` (Mira's and Pell's frames for PartyPosX 160/212/186/238; move it with PartyPosX/Feet); pictures may share tile columns where filled cells don't collide (BtSetupEnemy skips empty `$FFFF` cells). Wide beasts are drawn narrower (`painted.WIDE_MAX`) and the back row may stand up to `LIFT_MAX` tiles further back (cost `LIFT_COST` px a tile); 5 formations (bosses 13-15 tiles wide with an add, crypt1, vash) still can't clear it and get the placement with the fewest pixels in the zone: `python3` over `datac.layout` + `_zone_hits` lists them.
+  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred. Two or more enemies are packed (sprite review r3) so no opaque pixel lands in `datac.PARTY_ZONE` (Mira's and Pell's frames for PartyPosX 160/212/186/238; move it with PartyPosX/Feet); pictures may share tile columns where filled cells don't collide (BtSetupEnemy skips empty `$FFFF` cells). Wide beasts are drawn narrower (`painted.WIDE_MAX`) and the back row may stand up to `LIFT_MAX` tiles further back (cost `LIFT_COST` px a tile); pixels in the 16 px band left of the zone (`GUTTER`) count `GUTTER_W` (0.25) each, a soft margin (sprite review r4); `LARGE_RIGHT` is 15 tiles (x 120) since r4. 5 formations (bosses 13-15 tiles wide with an add, crypt1, vash) still can't clear it and get the placement with the fewest pixels in the zone: `python3` over `datac.layout` + `_zone_hits` lists them.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
   (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.

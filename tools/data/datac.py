@@ -173,7 +173,7 @@ def ai_bytes(ai):
 
 
 LARGE_W = 11          # tiles: a lone enemy this wide gets the large-boss layout
-LARGE_RIGHT = 17      # tiles: its right edge at most x=136 (28 px clear of the party; sprite review r2 P3-11)
+LARGE_RIGHT = 15      # tiles: its right edge at most x=120 (16 px clear of the party zone; sprite review r2 P3-11, r4 P2-9)
 
 
 # The party's floor band that enemy pixels must stay out of (battle.asm PartyPosX/Feet 160/212/186/238, the
@@ -181,6 +181,11 @@ LARGE_RIGHT = 17      # tiles: its right edge at most x=136 (28 px clear of the 
 # in front (frame from x 162, y 104-152).
 # Rectangles of (x0, y0, x1, y1), screen pixels, inclusive.
 PARTY_ZONE = ((136, 88, 255, 134), (162, 104, 255, 152))
+
+# Sprite review r4 P2-9: big formations crowded the party. Pixels in the 16 px band left of PARTY_ZONE count
+# GUTTER_W each in the packing score (a soft margin: a crowded formation still takes the best place it can).
+GUTTER = 16
+GUTTER_W = 0.25
 
 
 LIFT_MAX = 4      # the back row may stand up to 4 tiles further back (base row 13, y 104: still floor on the backdrops)
@@ -196,6 +201,18 @@ def _zone_hits(px, ox, oy):
             if x0 <= X <= x1 and y0 <= Y <= y1:
                 n += 1
                 break
+    return n
+
+
+def _gutter_hits(px, ox, oy):
+    """Opaque pixels in the GUTTER px band left of PARTY_ZONE (and not in it)."""
+    n = 0
+    for (x, y) in px:
+        X, Y = x + ox, y + oy
+        if any(x0 <= X <= x1 and y0 <= Y <= y1 for (x0, y0, x1, y1) in PARTY_ZONE):
+            continue
+        if any(x0 - GUTTER <= X < x0 and y0 <= Y <= y1 for (x0, y0, x1, y1) in PARTY_ZONE):
+            n += 1
     return n
 
 
@@ -241,7 +258,7 @@ def layout(fm, arts_info, masks=None):
     def hit(i, x, y):
         k = (i, x, y)
         if k not in hits:
-            hits[k] = _zone_hits(pixels[i], x * 8, y * 8)
+            hits[k] = _zone_hits(pixels[i], x * 8, y * 8) + GUTTER_W * _gutter_hits(pixels[i], x * 8, y * 8)
         return hits[k]
     best = None
     for lift in range(LIFT_MAX + 1):  # raise the back row (further back on the floor) when the rows can't take them

@@ -333,7 +333,15 @@ VwfPutChar:
  tax
  lda.l VwfShiftTab,x
  sta vwf_b16
- ; dirty range: this tile and the next
+ ; dirty range: this tile and the next (an empty range, lo > hi, starts over here: merged with the stale hi of
+ ; the last page it sent ~127 tiles every typing frame, cutscene review r9)
+ lda vwf_hi
+ cmp vwf_lo
+ bcs +
+ stz vwf_hi
+ lda #$FFFF
+ sta vwf_lo
++
  lda vwf_off
  lsr a
  lsr a

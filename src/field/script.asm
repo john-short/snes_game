@@ -1477,6 +1477,9 @@ TextShow:
  bra @loop
 @page:
  jsl TextWaitConfirm
+ jsl ScriptFrame         ; the arrow's map cell goes up alone first: with the map in the same NMI only 48 canvas
+                         ; tiles go up a frame, so for a frame the old page showed with its first 48 tiles blank
+                         ; (the "half-line at the box top", cutscene review r9). Now the clear is one NMI (156 tiles)
  jsl VwfClear
  jsl VwfSync
  jsr TextPageStart

@@ -728,6 +728,7 @@ StFadeSteps:             ; A = frames -> st_t2 = level step (level in 1/16)
 
 StWhiteSet:              ; st_t1 = level * 16
  .ai16
+ jsr StObjWhite
  lda st_t1
  lsr a
  lsr a
@@ -746,6 +747,121 @@ StWhiteSet:              ; st_t1 = level * 16
  sta hdmaen_shadow
  stz tmw_shadow
  A16
+ rts
+
+; The white's add reaches only OBJ palettes 4-7 (hardware), so the sprite slots 4-7 (OBJ palettes 0-3:
+; Tamsin, others) stayed in full colour in every white fade (Deep Clock art thread). Their colours are
+; set here from the source palettes plus the same level, per channel, capped at 31; level 0 puts them
+; back exactly. Slot 7 is skipped while a dialogue face holds OBJ palette 3.
+StObjWhite:
+ .ai16
+ lda ptr0
+ pha
+ lda ptr0+2
+ pha
+ lda st_t1
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ sta t4                  ; level 0-31
+ ldx #8
+@slot:
+ cpx spr_pal_n
+ bcs @done
+ cpx #14
+ bne +
+ lda face_cur
+ bne @next
++
+ stx t6
+ lda spr_pal_ids,x
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #SpritePalettes & $FFFF
+ sta ptr0
+ lda #^SpritePalettes
+ sta ptr0+2
+ txa
+ eor #8                  ; slot 4-7 -> OBJ palette 0-3
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #256                ; pal_buf byte offset of colour 128 + palette * 16
+ sta t5
+ ldy #2                  ; colour 0 is transparent
+@col:
+ lda [ptr0],y
+ and #$001F
+ clc
+ adc t4
+ cmp #32
+ bcc +
+ lda #31
++
+ sta t7
+ lda [ptr0],y
+ and #$03E0
+ sta t3
+ lda t4
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc t3
+ cmp #$0400
+ bcc +
+ lda #$03E0
++
+ ora t7
+ sta t7
+ lda [ptr0],y
+ and #$7C00
+ sta t3
+ lda t4
+ xba
+ asl a
+ asl a
+ clc
+ adc t3
+ cmp #$8000
+ bcc +
+ lda #$7C00
++
+ ora t7
+ pha
+ tya
+ clc
+ adc t5
+ tax
+ pla
+ sta pal_buf,x
+ ldx t6
+ iny
+ iny
+ cpy #32
+ bne @col
+ A8
+ lda #1
+ sta pal_dirty
+ A16
+@next:
+ inx
+ inx
+ bra @slot
+@done:
+ pla
+ sta ptr0+2
+ pla
+ sta ptr0
  rts
 
 ; ---------------------------------------------------------------------------

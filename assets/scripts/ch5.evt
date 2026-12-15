@@ -137,14 +137,21 @@ script s5_k_log
   if KESTREL_LOG -> again
   text "The ship's log, in a small upright hand. Weather, stores. Lamp inspection: Brindle. Hask. The Mire."
   text "Then a heavy line ruled across the page, and under it: \"Night nought. Kestrel ordered to lie off the fort and show no lamp. Lieutenant ashore to the signal tower. All lights out at the stroke. Did so.\" Under it, smaller: \"God help me, I did so. T.H.\""
+  emote player excl 30
+  # Pell comes up to read over her shoulder while she reads (review r9: ten boxes with nobody moving)
+  party pell 0 8 10 up
+  walk pell up2 right face_up
   text ""Day one. The sea falling faster than any tide. Aground by the second bell. Commodore Vash signals: abandon her, crew to the fort.""
   text ""Day two. Crew paid off and sent home by order. Good hands, every one. I have written down where each of them lives, so I can find them again.""
   text "Six names follow, each with a port: Wick Aldous, bosun, of Gallow. Jenna Marr of Veil. Old Pim, who signs with a fish, of the abbey rock. Dace Fell, who never says a word, of Hask. Ness Corley of Gale Rock. And Hannah Rook, cook, of the Rime Shelf."
   emote player dots 40
   text "Mira[sad]: Whoever T. Hale is, she wrote down where her crew lived, so she could undo it."
-  party pell 0 8 10 up
-  move pell up2 right face_up
+  walkwait
+  face player right
+  # the copying shown: Pell kneels with the notebook on his knee (review r9)
+  pose pell kneel
   text "Pell copies the list into the back of his notebook in his smallest hand."
+  pose pell none
   setflag KESTREL_LOG
   uncast
   end
@@ -641,8 +648,9 @@ script f5_tamsin_bunk
   emote osk dots 40
   text "Osk[sad]: I know. That's the trouble."
   move osk up2 face_left
-  text "He sits down on the end of her bunk, which creaks."
+  # seated before the line that says so (review r9: the narration showed him standing)
   pose osk sit
+  text "He sits down on the end of her bunk, which creaks."
   text "Osk[angry]: Didn't ask doesn't cover you. Doesn't cover them. Doesn't cover me, either, if I just stand here hating you. ...Fine. Hand me your flask."
   emote tamsin question 40
   text "Tamsin[surprised]: How did you know I keep a flask?"

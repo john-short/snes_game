@@ -1047,6 +1047,8 @@ What changed and why: docs/ECONOMY.md.
   the text is uploaded, so frame and text appear together (Arts whole on f7, nothing empty before); the Blind
   icon is a shut eye (the struck eye read as a stray glyph); the Deep Clock floor clock drops numerals that sit
   under the battle windows ("IX" peeked out below them as "1x"), and the Mode 7 face spaces unlike letters 2 px.
+  Battle FX r8 (Dec 15): battle ailments are tags, a solid 7x7 block with the letter cut out (P poison, Z sleep,
+  B blind, S silence; KO skull, swallow jaws), font.py VWF_BADGE: the small pictures read as garbage to 3/3.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -1220,8 +1222,13 @@ What changed and why: docs/ECONOMY.md.
 - P1-4: human bosses (`painted.SWAY`) sway above the hips and lean into their attacks (`bt_motion` mode 3). They
   still have one picture each: no extra frames.
 - P2-6: Corvane's battle picture has grey hair like his portrait.
-- Open: lie emote (Mira/Tamsin/Pell; a rotated-head try read worse), Durrow/Fenwick/Teo/Pell portrait matches,
-  party slot spread and damage-number height, Warden arm sway, the 16 px gutter for five big formations.
+- P2-6: Fenwick's field sprite wears a flat dark cap (`flatcap`) and spectacles (`specs`). Durrow's field sheet
+  already has the portrait's grey beard and black cap (checked).
+- P2-7: damage numbers sit over each hero's own head (battle FX r6 made the same change and its version is the one kept).
+- P2-9: a soft 16 px gutter left of `datac.PARTY_ZONE` in the packing score (gutter pixels 21k -> 5k over all
+  formations), lone large bosses right edge 15 tiles, Warden arms a tile further left (`WARDEN_ARM_TX`).
+- Open: lie emote (Mira/Tamsin/Pell: a 16x24 cell is too short for a lying body; tries read worse), party slot
+  spread (3 px moved 19 more formations into the party zone: reverted), lone 16-tile bosses touch the gutter.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -2089,6 +2096,20 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r9 (review r9 6.7/10 fixes, milestones/cutscene-r9, Dec 15)
+- Palette leaks: colours only in vblank and before VRAM (HDMA ch4 redirected late ones), FadeIn re-sends the palette:
+  ep_veil after the flooded ep_road is clean. The Veil study yellow/red didn't reproduce in a Ch1-4 chain; the new
+  `--full` gate palette check (WORKFLOW "Pre-push gate") watches the whole chain for it.
+- The box "half-line": a page clear went up 48 tiles a frame beside the map; now the canvas goes up whole first.
+- Gallow office: Mira steps back before Durrow's first talk; the lint counts talk-tile OVERLAPs once a box is up.
+- Boss/scripted battle entry: a gold flash leads (sprites leave under it), a low glow under the wave, then the burn.
+  Night maps (Kestrel) use the mosaic fade, so the lamp pool doesn't drop out before the fight.
+- Meridian gun captain steps away from Mira; ep_brindle Mira steps aside from the stone; Kestrel log: Pell walks up
+  during the reading and kneels to copy; barracks: Osk sits before the narration; Gallow office narration matches.
+- `fadewhite` now whitens sprites in OBJ palettes 0-3 too (Tamsin stayed in colour; Deep Clock art thread).
+- Open: more narrated beats (Hob's stick, Bessa's net, Gale top eye to the glass), static holds (Hask rows, nave,
+  shelf_edge), Brask/gun captain readability, barracks camera past the map edge, Rime isle letterbox drop.
 
 ## Cutscene staging r8 (review r8 5.5/10 fixes, milestones/cutscene-r8, Dec 15)
 - Turn-to-speaker: on every speaker header, the party and the last speaker turn to face whoever talks

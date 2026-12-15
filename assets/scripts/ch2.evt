@@ -479,6 +479,8 @@ script go_durrow
   if DURROW_THANKS -> after
   if TEO_SAVED -> thanks
   if HEARD_OSK -> again
+  # a step back first: from the talk tile below him his tall sprite hid her head (review r9)
+  move player aside_down face_up
   text "Durrow: Harbourmaster's office. If you've come about the lamp order, I didn't write it and I don't like it."
   text "Mira: I'm looking for my father, Hob Tolle, the keeper on Brindle. He's crossing the seabed to the Sunken Abbey."
   text "Durrow: Hob? Stubborn old goat. Haven't seen him, but if he's walking east he'll hit the Mawline."
@@ -542,7 +544,8 @@ script go_init
   wait 20
   boxtop on
   face 1 down
-  text "Back in Port Gallow, Teo is carried up the quay to the surgeon. Captain Durrow meets them at the tower door."
+  # narration says only what the room shows (review r9: "Teo is carried" with no Teo on screen)
+  text "Back in Port Gallow. Teo is with the surgeon now, and Captain Durrow has the door shut behind them before Mira can sit."
 done:
   end
 
