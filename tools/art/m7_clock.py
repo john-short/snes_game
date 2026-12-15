@@ -48,6 +48,8 @@ IRON = [(10, 10, 14), (22, 22, 30), (38, 38, 48), (58, 58, 70), (84, 84, 98), (1
 # art r10 (the face read as a cream pocket watch): the heart's dark gold, not cream enamel
 ENAMEL_LIT = [(30, 18, 8), (54, 34, 14), (84, 54, 22), (116, 78, 30), (148, 104, 40), (178, 130, 54),
               (206, 160, 76), (236, 200, 120)]
+# art r14 (the cream dial was the brightest thing on screen and read friendly): tarnished, a shade toward red
+ENAMEL_LIT = [(int(r * 0.8), int(g * 0.66), int(b * 0.55)) for (r, g, b) in ENAMEL_LIT]
 ENAMEL_DARK = [(6, 8, 14), (10, 12, 22), (14, 18, 30), (20, 24, 40), (26, 30, 50), (32, 38, 60),
                (40, 46, 70), (50, 56, 82)]
 INK_LIT = [(20, 12, 6), (44, 28, 12), (84, 56, 22), (140, 100, 40), (200, 160, 80), (250, 226, 150)]
@@ -209,11 +211,14 @@ def draw():
     img[r < 1.5] = H0 + 0
     # art r13 (no menace, 2/3): the hub is an eye. A red-hot iris over the hands' roots, a black slit pupil,
     # a white-hot glint; the cracks run out from it
-    iris = r < 9.5
+    # art r14 (menace low-moderate, 3/3): a bigger eye, a dark red bloom round it (dithered), a taller slit
+    bloom = dial & (r >= 12) & (r < 17) & (((xx + yy) % 2 == 0) | (r < 14))
+    img[bloom & ~np.isin(img, [N0 + 0, N0 + 1])] = EMB + 0
+    iris = r < 12.5
     img[iris] = EMB + 1
-    img[(r >= 8) & (r < 9.5)] = EMB + 0
-    img[iris & (np.hypot(dx / 1.0, dy / 1.0) < 6) & (light > 0.3)] = EMB + 2
-    img[iris & (np.hypot(dx / 2.0, dy / 7.5) < 1)] = N0 + 0
+    img[(r >= 10.5) & (r < 12.5)] = EMB + 0
+    img[iris & (np.hypot(dx / 1.0, dy / 1.0) < 8) & (light > 0.3)] = EMB + 2
+    img[iris & (np.hypot(dx / 2.4, dy / 10.0) < 1)] = N0 + 0
     img[(np.hypot(dx + 3.2, dy - 3.6) < 1.3)] = EMB + 2
     # a crack in the enamel (asymmetry so the turn reads) at about VIII
     rng = np.random.RandomState(8)
@@ -403,6 +408,10 @@ def preview(img, path):
 # face's height (lens centre line 97, radius 62). Keys: (line, colour), linear between.
 GLOW_KEYS = [(0, (4, 3, 8)), (32, (6, 4, 10)), (60, (14, 8, 10)), (97, (30, 18, 12)), (124, (40, 24, 12)),
              (138, (76, 44, 18)), (151, (104, 62, 24)), (223, (104, 62, 24))]
+# art r14 (the floor read as flat orange stripes, 3/3): a dark iron floor lit red from below, so the gold ring
+# reads as the dial's rim on it (like the arms' arena) instead of one more orange band
+GLOW_KEYS = [(0, (4, 3, 8)), (32, (6, 4, 10)), (60, (14, 8, 10)), (97, (26, 14, 12)), (124, (30, 14, 12)),
+             (138, (44, 18, 14)), (151, (60, 22, 16)), (223, (60, 22, 16))]
 # review r4: luma 0.10 at the floor line read as a face on black; ~0.2 by line 140 (the status window covers
 # the screen from line 152 down, so the floor that shows is lines 138-151)
 
@@ -435,7 +444,8 @@ def glow_table():
 # review r4: a warm gold ring on the floor round the face's foot (the heart's dial seen low), as an HDMA ch3
 # colour window: window 1 = the outer ellipse, window 2 = the inner one, combined XOR (WOBJLOG colour bits = 2),
 # with colour math adding gold on the backdrop only. The face (BG1) hides the ring's far half.
-RING = dict(cx=88, cy=143, rxo=104, ryo=12, rxi=80, ryi=6)   # art r10: wider, bolder (was 98x9 / 82x5)    # inside lines 135-152 (status window below)
+RING = dict(cx=88, cy=143, rxo=104, ryo=12, rxi=94, ryi=9)   # art r14: a thin rim (a thick band read as orange stripes)
+RING_R10 = dict(cx=88, cy=143, rxo=104, ryo=12, rxi=80, ryi=6)   # art r10: wider, bolder (was 98x9 / 82x5)    # inside lines 135-152 (status window below)
 
 
 # review r5: the stage still read as a bare gradient. Above the ring the two windows draw a great gear's

@@ -202,6 +202,7 @@ ClockFrame:
  beq +
  jsr DimTick
 +
+ jsr HandFrame
  ldx #2
 @loop:
  lda actor_flags,x
@@ -229,6 +230,128 @@ ClockFrame:
  plx
  plp
  rtl
+
+; Ch8 art r14 (the turn hidden under white-outs, third round running): the finale's minute hand is a
+; sprite while CK_HAND is set (ending.evt e8_chair), so it sweeps on screen. It leans clk_ha degrees left
+; of XII (30 = XI); it eases toward 15 at CK_TICK and 0 at CK_TOCK, a degree every two frames. Drawn from
+; the hub (world HAND_HX, HAND_HY) up in 8-row segments (HandTab, clockfx_art.py) in the player's sprite
+; palette, after the actors (so Mira in the chair stays in front). Its tiles take the pendulum's slots
+; (no pendulums in the heart): segments at ROD_TILE, the tip at PEND_TILE.
+HAND_HX = 264
+HAND_HY = 296
+HandFrame:
+ .ai16
+ lda map_id
+ cmp #MAP_CLOCK_HEART
+ beq +
+ rts
++
+ lda #F_CK_HAND
+ jsl TestFlag
+ bne +
+ lda #30
+ sta clk_ha
+ rts
++
+ lda clk_upl
+ bne +
+ inc clk_upl
+ QVRAM HandChr, VRAM_OBJ_TILES + ROD_TILE * 16, 17 * 32
+ QVRAM HandChr + 17 * 32, VRAM_OBJ_TILES + PEND_TILE * 16, 17 * 32
++
+ .ai16                      ; QVRAM's plp: the assembler tracks widths in line order
+ ; the lean it wants
+ ldy #30
+ lda #F_CK_TICK
+ jsl TestFlag
+ beq +
+ ldy #15
++
+ lda #F_CK_TOCK
+ jsl TestFlag
+ beq +
+ ldy #0
++
+ sty t3
+ lda frame_count
+ and #1
+ bne @draw
+ lda clk_ha
+ cmp t3
+ beq @draw
+ bcc +
+ dec clk_ha
+ bra @draw
++
+ inc clk_ha
+@draw:
+ lda clk_ha
+ cmp #HAND_AMAX + 1
+ bcc +
+ lda #HAND_AMAX
+ sta clk_ha
++
+ asl a                      ; * 18
+ sta t3
+ asl a
+ asl a
+ asl a
+ clc
+ adc t3
+ tax                        ; X = HandTab row
+ lda.l HandTab,x
+ and #$00FF
+ sta clk_n                  ; segments
+ lda.l HandTab+1,x
+ and #$00FF
+ sta clk_rod                ; slope tile 0-16
+ lda actor_pal
+ ora #$2000                 ; priority 2: over the floor, under the text
+ sta clk_attr
+ lda #HAND_HY - 32          ; the lowest segment's top (HAND_R0 + 8 above the hub)
+ sec
+ sbc cam_y
+ sta clk_sy
+ ldy #0
+@seg:
+ lda.l HandTab+2,x
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00                 ; signed
++
+ clc
+ adc #HAND_HX
+ sec
+ sbc cam_x
+ sta t0
+ lda clk_sy
+ sta t1
+ iny
+ lda clk_rod
+ cpy clk_n
+ bne +
+ clc
+ adc #PEND_TILE - ROD_TILE  ; the last segment: the tip
++
+ clc
+ adc #ROD_TILE
+ ora clk_attr
+ sta t2
+ phx
+ phy
+ lda #0
+ jsl OamPut
+ ply
+ plx
+ inx
+ lda clk_sy
+ sec
+ sbc #8
+ sta clk_sy
+ cpy clk_n
+ bne @seg
+ rts
 
 ; One pendulum: X = actor*2.
 PendOne:

@@ -287,6 +287,7 @@ clk_fx:        .res 2
 clk_sy:        .res 2
 clk_py:        .res 2      ; the pivot's screen y
 clk_n:         .res 2
+clk_ha:        .res 2      ; the finale's sprite minute hand: its lean left of XII in degrees (HandFrame)
 clk_tbl:       .res 32     ; the wave's HDMA table (ch7 reads it from bank $7E)
 stage_ram_end:
 .endv
