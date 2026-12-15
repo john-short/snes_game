@@ -202,8 +202,10 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   began late (V counter 0-224 after a long main-loop DMA), because HDMA ch4 (the window gradient) writes CGADD on
   every picture line, forced blank or not, and sends a late colour upload to the wrong entries (cutscene review r9:
   ep_veil green, the Veil study's yellow backdrop). `FadeIn` also re-sends the whole palette each step.
-- BG3: when more than 48 VWF canvas tiles wait, they go up (up to 168, a whole dialogue page) and the BG3 map waits a
-  frame, so a box never shows the old page with its first 48 tiles blank (the r9 "half-line"). An empty dirty range
+- BG3: when a whole-canvas clear (`vwf_clr`, set by VwfOpen/VwfClear) of more than 48 tiles waits, it goes up (up to
+  168, a whole dialogue page) and the BG3 map waits a frame (only for a clear: r9 held the map for any 48+ tiles and
+  left a face's hole in the box under narration, review r10). TextShow syncs the clear before the first header, and a
+  page that drops a face (`TextFaceOff`) waits a frame for the hole to close before drawing, so a box never shows the old page with its first 48 tiles blank (the r9 "half-line"). An empty dirty range
   (lo > hi) restarts at the next drawn tile (it used to keep the last page's hi: ~127 tiles every typing frame).
 - DMA queue: `DmaQueueVram`, `DmaQueueVramCol`, `DmaQueueCgram`. Entry = vaddr.w, src.l, len.w, flags.
   Use `FlushQueueNow` during forced blank.

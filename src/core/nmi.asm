@@ -82,9 +82,12 @@ Nmi:
  stx nmi_ptr+2           ; 768 bytes when the 2 KB map goes up too (never more than map + 48 tiles)
  lda bg3_dirty
  beq @nobg3
- ; more than 48 canvas tiles waiting: they go up first, whole, and the map waits a frame. A box opening or a
- ; page clear went up 48 tiles a frame beside the map, so for a frame the box showed the old text with its
- ; first 48 tiles blank ("the half-line at the box top", cutscene review r9)
+ ; a canvas clear of more than 48 tiles waiting: it goes up first, whole, and the map waits a frame. A box
+ ; opening or a page clear went up 48 tiles a frame beside the map, so for a frame the box showed the old text
+ ; with its first 48 tiles blank ("the half-line at the box top", cutscene review r9). Only a clear: deferring
+ ; the map for any 48+ tiles (r9) left a face's hole in the box under a whole narration page (review r10)
+ lda vwf_clr
+ beq +
  ldx vwf_lo
  cpx vwf_hi
  beq +
@@ -131,6 +134,7 @@ Nmi:
  stx nmi_ptr+2
 +
  jsr VwfNmiUpload
+ stz vwf_clr             ; whatever was waiting of a clear is up now (168 tiles: a whole dialogue canvas)
 
  ; ---- general DMA queue ----
  jsr DmaQueueFlush

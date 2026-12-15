@@ -126,6 +126,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   queued colours before VRAM; FadeIn re-sends the palette. The gate's `--full` palette check catches new leaks.
 - A big VWF clear beside a BG3 map upload: only 48 tiles a frame went up, so the box showed the old page with its
   first 48 tiles blank for a frame (read as "a half-line at the box top"). The NMI now sends the canvas first.
+  Holding the map back for anything but a clear is wrong: a whole page drawn at once runs over several frames with
+  no upload, and the box kept the last face's hole over the new text (review r10). Map changes that matter to the
+  next page (FaceOff) get their own frame before the page is drawn.
 - Colour math (the white of `fadewhite`, tints) never reaches OBJ palettes 0-3 (hardware). `fadewhite`/`whitein`
   brighten sprite slots 4-7 in pal_buf themselves (stage.asm `StObjWhite`); new full-screen colour effects must too.
 - Colours collapse at 5 bits a channel (vc_kit.q15 keeps the top 5 bits): `#2e281e` and `#28281c` both become

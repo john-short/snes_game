@@ -427,7 +427,8 @@ script c7_guns
   text "Tamsin[angry]: Then he shouldn't have parked his flagship on a door!"
   emote osk excl 30
   text "Osk[angry]: Down, everyone, they're going to fire!"
-  uncast
+  # no uncast here: Osk and Tamsin left 32 frames before the battle flash (review r10); the flash takes every
+  # sprite, and the cast after the fight finds them in their slots
   sfx cannon
   wait 14
   sfx cannon

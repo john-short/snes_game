@@ -192,6 +192,8 @@ VwfClear:
  A16
  plb
 @filled:
+ lda #1
+ sta vwf_clr             ; a clear: it goes up before the next map (nmi.asm)
 ; dirty range: merge with tiles another canvas still has waiting
  lda vwf_hi
  cmp vwf_lo
