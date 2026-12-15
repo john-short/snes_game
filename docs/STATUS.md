@@ -339,7 +339,9 @@ What changed and why: docs/ECONOMY.md.
   frame; kept lamps' pools 88x44 and the lantern-down dim is cold (per-channel subtract); bob lit as metal, 2 px
   rods; floor grates, hatches and bob-path grooves in the escapement, shaft and wells corridor; the Warden's
   Mode 7 face 0.85x with a halved Tick punch, and a two-gear train behind it. The r6 "overlapping wheels" were
-  two screenshots side by side on the sheet. Open P2s: Hall needs brass/iron, Regulator size and field prop.
+  two screenshots side by side on the sheet. P2s: the Hall's wall has bronze bands and wheels, bronze-bound
+  plinths, relics on slabs; the Regulator's field prop is a 64x80 governor. Open: the Regulator's battle sprite
+  size (sprite thread).
 - Art r5 fixes (the Regulator-in-play bug, tick HDMA into battle, is the main build's fix): wells map group `well_quiet` so the
   solo fights show `clock_well` (now with the floor dial and light from above), Pell's key plate instead of chalk
   digits, a gear rim behind the Warden's face, lamp pools, Mira's well shaded. Open: heart reveal text boxes over
