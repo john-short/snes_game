@@ -28,7 +28,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
 | `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
-| `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
+| `$B0+`, `$FC` | maps (mapc `MAP_BANKS`, packed first-fit from `$B0`; `$FC` is the 17th map bank since Dec 15. Maps with an identical metatile list, such as an epilogue copy of a town, share one metatile/attribute table, which brought the 121 maps back to `$B0-$BE`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 30 backdrops fill `$C0-$CE` (about 73 KB left, `$CF` empty: room for the Meridian scenes and more); `$E9-EA`, `$F0-F5`, `$FC`, `$EE-EF` were freed |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
@@ -354,7 +354,8 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
 - **letterbox**: ch7 writes TM per line: the bars show only BG3, so the dialogue box still draws over them. Bars
   slide 2 px a frame.
 - **aurora** (also map flag `aurora` 1024: rime_isle): two ribbons (windows 1 and 2, every 2 lines) drift and
-  breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`); anchored to half the camera.
+  breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`, 8 fade levels x 64 phases: full above screen line 48, gone from line 104, so only the
+  sky band glows and the snow and tower brick below stay untinted); anchored to half the camera.
 - **memory**: the flashback filter: mosaic up (BG1/BG2, not the text), the stage tint 1 (sepia) on or off, mosaic
   down. Liss's log on rime_top.
 - **chart** (the Ch4 Codex reading, x_ledger): the Mode 7 plane holds the Codex's chart (tools/art/hwchart.py ->

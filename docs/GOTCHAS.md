@@ -46,7 +46,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 - The 8th sprite palette on a map (slot 14 in `SprPalSlot`, shared by every palette past 8) is OBJ palette 3 too.
   A `cast`/spawn mid-dialogue used to load it over the face (Elder Maro's first box showed another wolf's colours).
   `SprPalUpload` now parks slot 14 in `face_psave` while `face_cur` is set, so `FaceOff` puts it in place.
-- Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene Osk has joined, his Gristle NPC (10) is absent and the chests are 10-11, so the scene spawns 13-15 (and borrows the square's lieutenant, actor 2, with `setpos`).
+- Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene (on `gallow_harbour` since Dec 15) Osk has joined and his NPC is absent, so the scene spawns 12-15 (Tamsin is spawned as 12; the square's lieutenant is on the town map now).
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
 - Script names are global across all `.evt` files: a second `g_init` fails the build with "symbol redefined". Prefix a chapter's scripts (ch4 uses `v_`, `vi_`, `vs_`, `a1_`, `r_`, `ag_`, `x_`).
@@ -178,6 +178,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   `base='<terrain>'` and must draw in ONE sub-palette per 8x8 tile; outline
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
 
+- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow_town()`).
 - A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`). Since staging r3, a palette nobody visible wears is reused first (`SprPalReclaim`, never slot 7, which the portrait face borrows), so a cast scene on a busy map can `hide` off-screen crowd NPCs to make room; `show` re-picks the shown actor's palette. In a scene with portraits keep the visible palettes to 7: the 8th is OBJ palette 3 and changes colour while a face is up (the Tern picket's Pell, Hask's cast).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
 
@@ -194,6 +195,16 @@ merge, since an edit to the same line by two threads keeps both versions.
   outside (the pilgrim road, the yacht dock, first-arrival scenes) lands on `veil_quay`; the Academy, the inn,
   the garden door and the frigate scene are on `veil`. Bots cross with `play_ch6_lantern.cross_canal`. The
   north map holds at most nine NPCs: the Ch6 scenes use party slots 10-11 and spawn 12-15.
+- Gallow is two maps too (`gallow` town, `gallow_harbour` below the wall, Dec 15): harbour y = old y - 22
+  (`ch2.HARBOUR_DY`). Anything arriving from outside (the Flats, the world-map dock, the Corvane scene,
+  Durrow's `go_durrow`) lands on `gallow_harbour`; the inn, chandlery and office doors are on `gallow`.
+  `gallow_harbour` is cropped from `ch2.gallow_source()` (the old map, port tileset, never written): edit the
+  harbour there. Bots move between them with `play_ch2.to_town` / `to_harbour`. The epilogue `ep_gallow`
+  copies `gallow` (26 rows: `flood 25`).
+- Maps fill `$B0-$BF` (then `$FC`, mapc `MAP_BANKS`) and a map's metatile table costs 17 bytes a cell kind (a painted town: ~7 KB). mapc
+  shares one table between maps whose metatile lists are identical (ep_gallow/gallow, ep_veil/veil, ...): an
+  epilogue copy that changes a cell kind gets its own table again and can push the maps into another bank;
+  past `MAP_BANKS` mapc stops with a message.
 - A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
   is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 
@@ -576,6 +587,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   up from it; the ray builder draws both rays in one mirrored pass (ray 2 = `2*mid` minus ray 1), split in two
   halves on alternate frames (`fx_racc` carries the accumulator). FxShRays' scratch must stay clear of `fx_s+26`
   (FxWindows' dissolve count) and `fx_s+30` (no-publish flag).
+- **`flash` is a white wash of the whole screen**: keep it for magic. Guns use a warm capped add instead
+  (`tint ADD_STAGE CW_ALL 12 6 0`, 1 frame) with a muzzle flash at the caster (`emuzzle`/`MUZZLER` faces right
+  for enemies; `muzzle` faces left for the party) and drifting smoke (`esmoke`): FX['cannon'] (Ch7 art review r2).
 - **`flashslot` on a boss makes a flat white silhouette**, and heal motes read as green "healing" on an enemy:
   song verses and Orla's release use glimmer sparks and a mild screen `flash` instead.
 - **The party hurt flash tints the hero's own palette in place** (FxHurtTint, called from BtDrawMember): while
@@ -839,6 +853,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Painted rooms: a large solid area of new colours on 8x8 tiles that also hold another palette's pixels (a cast
   shadow over a statue) can push that palette's colours out of Tileset.unify's palette 7 (15 kept, by count):
   the stone came out gold. Keep such tiles' pixel mix as it was, or check maps_png after the change.
+- A `# comment` in an .evt line with an apostrophe (`Sing's`) breaks scriptc (shlex: "No closing quotation").
+- The sound bank is full to $CFFF (Dec 15): a new SFX costs its bytes padded to whole bars plus 2 table bytes;
+  free room by trimming notes in sfx.mml or dropping an unused SFX (SFX ids are by name, so removing one is safe).
+- A map warp plays the new map's song before its init script runs: to open a scene in silence, give the map
+  SONG_NONE and fade the old song in a trigger script before `warp` (ch8 n8_heart), not `music none` in the init.
 - **TV-safe frames (Dec 15).** No window frame on col 0, col 31, row 0 or row 27: frames span cols 1-30, rows
   1-26 (ARCHITECTURE "TV-safe layout"). A list inside a window ending on row 26 must stop at row 25
   (`m_ly + 2 * m_vis <= 26`): a list clear (`MnListDraw` fills `m_vis` rows) or a full-width `Bg3FillRect`

@@ -288,6 +288,12 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
 - Plan in `veil_layout.py` (districts, buildings with `roof`/`face`/`building`, props, animations); map
   code `ch4.city()` reads `build/gfx/<map>_city.json`. Previews: `build/room_<map>_snes.png` (what the PPU
   shows), `python3 tools/art/ts_veil_city.py` writes `build/room_veil_city.png` and `_dbg.png`.
+- Second user: Port Gallow (Dec 15). `tools/art/ts_gallow_town.py` subclasses the Veil scene with granite
+  ramps (`gran`, `lime`, `tar`, `hmud`), its own textures (cobble street, sett square, wrapped random
+  ashlar quay flags, earth yards) and wall faces (`lime` with a tar plinth, `brick`, `tar` boards, `ashlar`
+  with quoins); `quantize` snaps every pixel to the allowed ramps and merges rare colours to 48 so the 7
+  palettes hold the town (grass pinned to palette 6, flames to 7). Plan in `tools/art/gallow_layout.py`
+  (anchors in its docstring); map code `ch2.gallow_town()`. 1017 tiles / 425 cells: about 7 tiles spare.
 - Several small maps on one tileset (the Halvard, ts_halvard.py, Dec 15): paint each map's plan into one
   tall scene (maps stacked, a void row between) so they share cells and palettes, then slice the grid back
   per map (`build/gfx/<map>_halvard.json`, read by `ch2.halvard()`). Plans live in `halvard_plan.py`

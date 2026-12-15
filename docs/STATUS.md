@@ -413,6 +413,14 @@ What changed and why: docs/ECONOMY.md.
   the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
   (ts_interior style 'veil': ashlar wall tops, lit inner lip; Dec 15). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
   light spill fanning in from the door.
+- Gallow town redraw (Dec 15, thread "Redraw Gallow town to Veil's standard"; early-art r3 rated it 6): painted
+  whole with the Veil kit (tools/art/ts_gallow_town.py, tools/art/gallow_layout.py) on its own tileset and
+  split at the harbour wall: `gallow` (48x26: the high street of eight different buildings in lime, brick,
+  tarred board and ashlar with plinths, eaves and cast shadows; Ropewalk Lane's steps; the sett market square
+  with the pump, two stalls and the notice board; the net yard with its shed, net frame and tree; the boatyard
+  terrace with a hull on trestles behind a retaining wall; the quay with the crane, bollards, lamps and a wet
+  band; the top of the harbour wall) and `gallow_harbour` (48x16, the old map's harbour rows on the port
+  tileset, which lost its town pictures). Stairs x 8 and 24 join them. Not yet reviewed.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
@@ -1211,6 +1219,12 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   big clicks): faded. SFX: CANNON for broadside/cannon FX, SWING for the pendulum, SLASH for bladed enemies
   (BF_BLADE), longer swing, clash with a bell ring.
 - Scenes: corvane after the duel, clash wait 40, new corvane_box for Imogen's roof; the gate song brighter.
+- r2 (7.5/10, reviews/audio-ch7m2-ending-r2): roof fade; credits.mml plays once and ends on a fading tonic;
+  no silent lead-ins on keeper_v1/v4 and corvane_box; keeper_v1 carries from the Sing fight into e8_after and
+  fades before keeper_v4; the crown's door is a trigger (n8_heart) that fades the song before the warp, and
+  clock_heart has no map song; slash/cannon louder, new `musket` SFX (Aim, Deadeye, Smoke Shot); `step` SFX
+  removed (unused; the bank ends at $CFFF exactly); home brighter. Open: SLASH may still sit under corvane_duel
+  (no bytes left for more), small clicks in meridian_guns and corvane_duel.
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):
