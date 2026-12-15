@@ -317,13 +317,16 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    left halves (`M`, `MR`) so the two sides can't drift. `fieldcast.lightpass` then puts the shade step on the right
    rim and lower-right underside of every form and the light step on the upper-left of the hair, so new parts
    stay lit the same way. Hair fringes must stop at row 4 and hoods must keep x5-x10 clear on rows 5-6 (the eyes).
-4. Check it with a quick render of `sprites.sheet_frames(name, spec)` (scaled 3-6x) and in-game.
+4. Check it with a quick render of `sprites.sheet_frames(name, spec)` (scaled 3-6x) and in-game. Right-facing
+   frames come free: `fieldcast.make_frame('right', ...)` draws the profile facing left, mirrors it, turns the
+   drawn shade/light letters back to base and runs the lighting pass, so the light stays upper left (sprites.py
+   appends them after the poses and writes `RightFrame`). Extras: `lamp` puts a lit hand lamp in the near hand.
 5. Walk frames: steps 1 and 2 must differ (the engine plays 1,0,2,0): `LEGS` lifts one leg (`_lift`), skirts get
    `_hem_step`, coats `_coat_swing`; `sprites.sheet_frames` adds `fieldcast.bob` (everything above the hips 1 px
    lower on the step frames). Always build frames through `sheet_frames` when you want what ships.
 6. No two named people share a sheet (sprite review r1): change the hair, extras or palette. The Hask Varrin use
    palettes 22-25, never Osk's palette 1. Palette 26 is Ambry's crimson coat (canon, the portrait matches), 32 Novice
-   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`). `hound_frames` is the only
+   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`), 35 Lieutenant Brask (`brask`, Ch7 deck). `hound_frames` is the only
    custom sheet left (`CUSTOM_FRAMES`).
 7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
@@ -349,6 +352,9 @@ readability). About 40 px tall in a 48x48 frame. Palettes are `BATTLE_PAL` (hue-
 all four so `PAL_HURT` works). Check `build/battle_party_preview.png` (all 4 x 11 frames), or
 `python3 tools/art/battle_rig.py OUTDIR` for process sheets (8x render, raw reduction, cleaned, stamped, final).
 Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
+Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
+`w`), `flash` (pistol muzzle flash), `trail` (wand arc). Give every pose its own silhouette: reviewers judge
+idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px
 apart (42-44 px within a column, a figure plus ears), feet on the backdrop floor (y 94-158). Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)

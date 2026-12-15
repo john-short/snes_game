@@ -610,7 +610,19 @@ def _cloth_slots():
     return {SLOT['c'], SLOT['C']}
 
 
-def make_frame(d, step, spec):
+def make_frame(d, step, spec, _finish=True):
+    """One 16x24 frame. d = down, up, left or right. 'right' is the profile
+    drawn facing left, mirrored, and only then lit, so its light still comes
+    from the upper left (the engine used to H-flip the left frames)."""
+    if d == 'right':
+        c = make_frame('left', step, spec, _finish=False)
+        c.px = [row[::-1] for row in c.px]
+        unshade = {v: k for k, v in _BASE_SHADE.items()}       # the drawn folds sat on the old side
+        unshade[SLOT['g']] = SLOT['h']
+        c.px = [[unshade.get(v, v) for v in row] for row in c.px]
+        lightpass(c, 'right')
+        _shadow(c, w=4 if spec.get('body') == 'child' else 5)
+        return c
     body = spec.get('body', 'adult')
     hair = spec.get('hair', 'short')
     lower = spec.get('lower', 'trousers')
@@ -684,7 +696,6 @@ def make_frame(d, step, spec):
         _rows(c, legs, 0, ly)
 
     _costume(c, d, step, spec, extras, ty, ly)
-    lightpass(c, d)
     if stooped:
         hc = Canvas(16, 24)
         draw_head(hc)
@@ -697,6 +708,9 @@ def make_frame(d, step, spec):
             c.set(x, y, SLOT['b'])
         c.set(x, ty + 1, SLOT['o'])
         c.set(x + (1 if d == 'down' else -1), ty + 2, SLOT['b'])
+    if not _finish:
+        return c
+    lightpass(c, d)
     _shadow(c, w=4 if body == 'child' else 5)
     return c
 
@@ -901,6 +915,12 @@ def _costume(c, d, step, spec, extras, ty, ly):
         else:
             _pt(c, ((9, ly), (10, ly), (9, ly + 1), (10, ly + 1)), 'A')
             _pt(c, ((11, ly), (11, ly + 1), (9, ly + 2), (10, ly + 2)), 'o')
+    if 'lamp' in extras and d != 'up':               # a keeper's hand lamp: brass frame, lit glass
+        x = 12 if d == 'down' else 4
+        y = ty + 6
+        for (dx, dy, ch) in ((0, 0, 'o'), (-1, 1, 'o'), (0, 1, 'a'), (1, 1, 'o'), (-1, 2, 'o'), (0, 2, 'w'),
+                             (1, 2, 'o'), (-1, 3, 'o'), (0, 3, 'A'), (1, 3, 'o'), (0, 4, 'o')):
+            c.set(x + dx, y + dy, SLOT[ch])
     if 'apron' in extras and d != 'up':
         if d == 'down':
             for y in range(ty + 4, ly + 3):
@@ -930,6 +950,12 @@ def frames(spec):
         for step in (0, 1, 2):
             out.append(make_frame(d, step, spec))
     return out
+
+
+def right_frames(spec):
+    """The three right-facing frames (stand, step 1, step 2), lit from the
+    upper left like the rest (sprites.py appends them after the poses)."""
+    return [make_frame('right', step, spec) for step in (0, 1, 2)]
 
 
 # ---------------------------------------------------------------------------
