@@ -326,6 +326,8 @@ class Compiler:
             return 0xFE
         if tok == 'follower':                # the party's follower (field/sight.asm)
             return 0xFD
+        if tok in ('osk', 'pell', 'tamsin'):     # the member's `cast` sprite (resolved at run time)
+            return 0xE0 + MEMBERS[tok]
         try:
             v = int(tok)
         except ValueError:
@@ -348,6 +350,7 @@ class Compiler:
             if toks[0] == 'script':
                 cur = (toks[1], [])
                 self.scripts.append(cur)
+                self._cast = []                         # `cast` names live within one script
                 continue
             if cur is None:
                 raise ScriptError(f'{where}: command outside script')
@@ -375,6 +378,8 @@ class Compiler:
                 b(MEMBERS[a[0]]); b(int(a[1]))
                 if a[2] == 'here':
                     b(255); b(0); b(DIRS[a[3]])
+                elif a[2] == 'near':               # the first free cell around the player; DIR or 'player'
+                    b(253); b(0); b(4 if len(a) < 4 or a[3] == 'player' else DIRS[a[3]])
                 else:
                     b(int(a[2])); b(int(a[3])); b(DIRS[a[4]])
             elif c == 'emote':                     # emote ACTOR KIND [FRAMES]
@@ -413,6 +418,21 @@ class Compiler:
 
     def command(self, t, out, where):
         c = t[0]
+        if c == 'cast':          # cast MEMBER... [@SLOT]: party members beside the player, facing her
+            names = [x for x in t[1:] if not x.startswith('@')]
+            base = [int(x[1:]) for x in t[1:] if x.startswith('@')]
+            if not names or any(m not in ('osk', 'pell', 'tamsin') for m in names):
+                raise ScriptError(f'{where}: cast: members are osk, pell, tamsin')
+            for i, m in enumerate(names):          # slot 0 = the highest idle slot, found at run time
+                self.stage(['party', m, str(base[0] + i if base else 0), 'near', 'player'], out, where)
+                if m not in self._cast:
+                    self._cast.append(m)
+            return
+        if c == 'uncast':        # hide every member the script has cast
+            for m in self._cast:
+                self.command(['hide', m], out, where)
+            self._cast = []
+            return
         if c in STAGE:
             return self.stage(t, out, where)
         if c not in OP:
