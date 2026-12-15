@@ -520,7 +520,6 @@ TitleDrawLogo:
 TitleFrame:
  .ai16
  inc m_tmp+8
- inc play_frames         ; harmless: reset by new game / load
  ; moon reflection shimmer
  lda m_tmp+8
  and #$000F

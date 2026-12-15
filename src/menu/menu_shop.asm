@@ -21,7 +21,8 @@ ShopMenu:
  sta t0
  asl a
  clc
- adc t0                  ; *6 -> columns 1, 7, 13
+ adc t0                  ; *6 -> columns 2, 8, 14
+ inc a
  inc a
  sta t0
  lda #6
@@ -86,16 +87,16 @@ MnShopScreen:
  jsl Bg3Clear
  stz m_mcur
  jsr MnPortraitsClear
- MWIN 0, 0, 32, 6               ; frames share a border row with the windows below (UI r1 P3-18)
+ MWIN 1, 1, 30, 5               ; TV-safe (cols 1-30, rows 1-26); frames share border rows (UI r1 P3-18)
  lda #3
  sta m_desch
- MWIN 0, 5, 23, 4
- MPRINT MStrShopBuy, 2, 6
- MPRINT MStrShopSell, 8, 6
- MPRINT MStrShopLeave, 14, 6
- MWIN 22, 5, 10, 4
+ MWIN 1, 5, 21, 4
+ MPRINT MStrShopBuy, 3, 6
+ MPRINT MStrShopSell, 9, 6
+ MPRINT MStrShopLeave, 15, 6
+ MWIN 21, 5, 10, 4
  jsr MnShopGold
- MWIN 0, 8, 32, 20
+ MWIN 1, 8, 30, 19
  LPTR MStrWelcome, ptr0
  jsr MnDescPrint
  rts
@@ -106,7 +107,7 @@ MnShopGold:
  sta m_total
  lda gold+2
  sta m_total+2
- lda #23
+ lda #22
  sta t0
  lda #6
  sta t1
@@ -131,13 +132,13 @@ MnShopPtr:
 
 MnShopList:
  .ai16
- lda #1
+ lda #2
  sta m_lx
  lda #9
  sta m_ly
- lda #30
+ lda #28
  sta m_lw
- lda #9
+ lda #8                  ; rows 9-24: the frame's bottom is row 26
  sta m_vis
  lda #2
  sta m_pitch
@@ -278,9 +279,9 @@ MnShopMoved:
  sta m_tmp+10
  jsr MnItemDescPtr
  jsr MnDescPrint
- lda #2
- sta t0
  lda #3
+ sta t0
+ lda #4
  sta t1
  MATTR PAL_GOLD
  LPTR MStrOwned, ptr0
@@ -333,7 +334,7 @@ MnShopMoved:
  tay
  pla
  sta t0
- lda #3
+ lda #4
  sta t1
  MATTR PAL_WHITE
  tya
@@ -497,11 +498,11 @@ MnQuantity:
  lda #1
  sta m_qty
  ; over the price column, clear of the item names (UI review r1 P2 #13)
- MWIN 16, 12, 15, 5
- MPRINT MStrQty, 18, 13
- MPRINT MStrTotal, 18, 15
+ MWIN 15, 12, 15, 5             ; cols 15-29: inside the list frame (TV-safe)
+ MPRINT MStrQty, 17, 13
+ MPRINT MStrTotal, 17, 15
 @draw:
- lda #27
+ lda #26
  sta t0
  lda #13
  sta t1
@@ -517,7 +518,7 @@ MnQuantity:
  sta m_total
  lda t3
  sta m_total+2
- lda #22
+ lda #21
  sta t0
  lda #15
  sta t1
@@ -589,7 +590,7 @@ MnQuantity:
 MnQtyClose:
  .ai16
  ; repaint the list window area under the picker
- lda #16
+ lda #15
  sta t0
  lda #12
  sta t1
