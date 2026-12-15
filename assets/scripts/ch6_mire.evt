@@ -93,7 +93,7 @@ script m6_lamp_1b
   setflag M6_1B
   call m6_lamp_light
   call tw_mire_1_b
-  text "A long run of boards lifts out of the bog toward the middle of the hall, shedding weed. The fog thins: you can see the far wall now, and a third post on an island to the east."
+  text "A long run of boards lifts out of the bog toward the middle of the hall, shedding weed. The fog thins: the far wall shows now, and a third post on an island to the east."
 no:
   end
 lit:
@@ -291,7 +291,7 @@ script m6_baskets
   setflag M6_FEED
   text "Reed baskets around the well, full of fish heads and shellfish and rice cakes wrapped in kelp. Two have been tipped in. The rest are waiting."
   cast tamsin pell osk
-  text "Tamsin[surprised]: These are fresh. Somebody's been coming up here every day with food."
+  text "Tamsin[surprised]: These are fresh. Somebody's been coming up here with food."
   text "Sister Wren comes up the stair behind them, out of breath, and stops when she sees the baskets."
   text "Sister Wren: We all did. Every new moon a sister carries a basket up and tips it in. Mother Sallow taught us. Her mother taught her."
   text "Sister Wren: We said we were feeding the sea. Keeping it resting. Something down there ate what we gave it, and it grew."
@@ -333,7 +333,7 @@ script m6_sallow
   spawn 10 sallow 14 18 down
   spawn 11 wren 14 26 up
   text "Out in the fog, on the island in the middle of the floor, a dark figure leans on a pole with a brass cap on the end."
-  text "Mother Sallow: Go back down, keeper's girl. Every lamp you light, I'll put out behind you. I've done it all morning."
+  text "Mother Sallow: Go back down, keeper's girl. Every lamp you light, I'll put out behind you."
   text "Mira[angry]: Then we'll light them again. We have all day. Do you?"
   move 11 up
   text "Sister Wren: Mother. Your boards are sinking under you too."
@@ -381,7 +381,7 @@ script m6_top
   party tamsin 11 here up
   move 11 down2 face_up
   text "Mother Sallow: My mother told me the sea has teeth, and you keep it quiet by feeding it. I never once asked what was eating."
-  text "Mother Sallow: Every day since the storm I've meant to come up here and put this lamp out, keeper's girl. And the one night I did, I stood here and couldn't."
+  text "Mother Sallow: Every day since the storm I've meant to come up here and put this lamp out, child. And the one night I did, I stood here and couldn't."
   sfx rumble
   shake 24
   text "The grate heaves. Water comes up through the bars, black and warm, and after the water a back like a hill of wet peat, and two eyes as wide as cartwheels."
@@ -434,6 +434,7 @@ script m6_relight
   setflag FLOAT_HULL
   text "The Gristle can now sail on shallow water."
   text "Mother Sallow: And Wren. When you go back down... take the baskets with you. Give the fish to the children."
+  text "Low in the east, over the thinning fog, Mira finds the Net without meaning to, and counts. Four."
   if VEIL_LIT -> veil_done
   text "Far off to the north-east, over the dry sea, a flash. A long while later, a dull thud, like a door shut in another house."
   text "Pell[sad]: Veil. That's the frigate, still shelling it. Every quarter hour since the Skerry burned, to keep the Lantern dark."

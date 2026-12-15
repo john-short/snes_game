@@ -92,14 +92,66 @@ done:
   end
 
 script c7_shrine
-  text "A keepers' lamp on an iron hook, set into the rock by someone who came this far once and meant to come back. The oil in it is old, and still good."
+  call c7_shrine_rest
+  end
+
+# the Gate's shrines: a first look at each (once), then rest and the save prompt
+script c7_shrine_rest
   heal
   sfx heal
-  text "Mira[sad]: Somebody kept it, once. ...Father. All those mornings he said he was going down to check the cave."
   ask "Record your journey?"
   choice -> no
   save
 no:
+  ret
+
+script c7_sh_cave
+  if C7_SH1 -> rest
+  setflag C7_SH1
+  text "A keepers' lamp on an iron hook at the foot of the old king's steps, set there by someone who came down this far and meant to come back. The oil in it is old, and still good."
+  text "Mira[sad]: Somebody kept it, once. ...Father. All those mornings he said he was going down to check the cave."
+rest:
+  call c7_shrine_rest
+  end
+
+script c7_sh_stair
+  if C7_SH2 -> rest
+  setflag C7_SH2
+  text "Another hook in the wet rock of the stair, and another lamp, its glass green with salt. Someone climbed down here often enough to want a light for the climb back."
+rest:
+  call c7_shrine_rest
+  end
+
+script c7_sh_causeway
+  if C7_SH3 -> rest
+  setflag C7_SH3
+  text "A lamp hung from a post driven between the causeway stones, above the spray. The wick is trimmed square, the way Father trims them."
+rest:
+  call c7_shrine_rest
+  end
+
+script c7_sh_sluice
+  if C7_SH4 -> rest
+  setflag C7_SH4
+  text "A keepers' lamp on a bracket in the sluice wall, above the old high-water line. Whoever hung it knew exactly how high the water used to come."
+rest:
+  call c7_shrine_rest
+  end
+
+script c7_sh_deck
+  if C7_SH5 -> rest
+  setflag C7_SH5
+  text "A ship's lantern on a hook by the gun ports, a keeper's tin lantern stamped on its cap. Some Admiralty hand has polished the brass every morning, and never once lit it. Mira lights it."
+rest:
+  call c7_shrine_rest
+  end
+
+script c7_sh_mouth
+  if C7_SH6 -> rest
+  setflag C7_SH6
+  text "An iron hook in the rock at the mouth of the Gate, and on it a keepers' lamp that nobody ever lit. Somebody carried it this far, and stopped. Mira lights it."
+rest:
+  call c7_shrine_rest
   end
 
 # ===========================================================================
@@ -323,7 +375,7 @@ script c7_m_lt
   text "Brask: Hale. You came down the stair. I told the Admiral you'd come down the stair, and he said, 'Then she'll come up the gangway, and you will let her.'"
   text "Tamsin: And will you?"
   text "Brask: Half this deck thinks you're a mutineer. The other half thinks the Admiral's gone mad and you're the only one with the stomach to tell him. I don't know which half I'm in."
-  ask "What does Tamsin say?"
+  ask "Talk him down gently? (No: order him aside.)"
   choice -> hard
   text "Tamsin[sad]: You're in the half that's tired, Brask. We all are. Put the muskets in the rack and go and sit with the boats. Whatever he wants, it isn't for you to die on a ship that can't sail."
   text "Brask: ...Rack arms. All hands not on the battery, to the boats."
@@ -423,7 +475,7 @@ script c7_duel
   sfx bell
   ring 14 12 6
   text "Corvane: Did you see that? It leaned. It leaned toward the light like a child."
-  text "Pell[sad]: The Codex never said starving, sir. It said 'a Warden unwound'. I never knew what that meant. I don't think starving was ever the cure."
+  text "Pell[sad]: The Codex never said starving, sir."
   text "Corvane: ...Nineteen years. Every star in the book, Master Quine. I put my name to every one of them."
   pose 1 none
   face 1 up
@@ -437,7 +489,7 @@ script c7_duel
   text "Tamsin[sad]: ...Yes, sir."
   text "Corvane: Give it to her yourself. Imogen. Don't post it. Tell her I practised the seventh star."
   give corvane_arms
-  text "He unbuckles his pistols, belt and all, and puts them into Tamsin's hands: old Admiralty steel, the locks bright from twenty years of cleaning."
+  text "He unbuckles his pistols, belt and all, and puts them into Tamsin's hands: old Admiralty steel, the locks bright from years of cleaning."
   text "Corvane: And these. They've never missed anything I aimed at. I aimed at the wrong things."
   text "Corvane: Miss Tolle."
   emote player dots 40
@@ -507,7 +559,7 @@ camp:
   text "Mira[sad]: You can tell her about the bit with the lamp. Imogen. That he opened it."
   text "Tamsin[sad]: I'll tell her all of it. The stars too. She ought to have the whole thing. He'd have hated that."
   text "Tamsin[happy]: ...He'd have hated it and he'd have checked my figures."
-  text "Osk: My mother used to say a keeper is somebody who'd rather be cold than let the lamp be. I always thought it was a nice thing to say. I didn't know it was a description."
+  text "Osk: My mother used to say a keeper is somebody who'd rather be cold than let the lamp go cold. I always thought it was a nice thing to say. I didn't know it was a description."
   text "Pell: Mira. Down there. Do you think it knows we're coming?"
   emote player dots 40
   text "Mira[sad]: I think it's been listening for a long time. Longer than anybody's been talking."

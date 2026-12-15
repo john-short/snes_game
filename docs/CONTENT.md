@@ -160,8 +160,9 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   L6_SOLENNE_UP`, cleared after the square). Map conditions take one flag, so a stay that ends needs its own flag.
   Veil: `C7_HOME` > `L6_FRIGATE` (siege over) > the Ch3/4 lines; the Tern camp adds `RIME_LIT`. Gallow stays dry
   until the ending. No named character may stand on two maps under the same flags (sweep the map NPC lists by sprite).
-- The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
-  three and a flickering fourth after the Rime.
+- The Net: seven stars the night the sea went (and when Corvane taught it); every lit tower takes one: six after the
+  Skerry, five at Gale Rock (the telescope), four after the Mire, three after the Lantern (Corvane's letter), two and a
+  flickering third after the Rime. All seven again in the epilogue.
 - Ch8 canon seeded in Ch1-4 (keep these consistent): Edda named in the prologue and by Rhee (the Skerry); Old Ennis's
   gran names Orla, the first keeper who went down to mind the works; Corin's "drowning hole" past Brindle's harbour
   wall, leaded by the Admiralty "a hundred years back"; Gallow's old man: keepers once went down to sit up with the

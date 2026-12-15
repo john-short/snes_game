@@ -355,6 +355,7 @@ script l6_relight
   pose player kneel
   emote player dots 50
   text "Again something goes out of Mira along the beam, more than the last time, and the floor tilts gently under her. Pell gets an arm under hers, awkwardly, with his elbow in the wrong place. It works anyway."
+  text "Out past the dome, low in the east, Mira counts the Net. She doesn't want to. Three."
   pose player none
   music keeper
   move 12 up3 right face_up
