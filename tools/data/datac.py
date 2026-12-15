@@ -47,7 +47,7 @@ ITEM_TARGET = {'ally': 2, 'party': 3, 'enemies': 1, 'none': 4}
 BACKDROPS = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'skerry', 'rime', 'gale', 'mire',
              'lantern', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals',
              'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf', 'gate_cave', 'archive_read',
-             'clock_conduit', 'heart', 'meridian', 'meridian_qd']
+             'clock_conduit', 'heart', 'meridian', 'meridian_qd', 'meridian_hold']
 CHARM_EFFECT = {'def': 1, 'agi': 2, 'mag': 3, 'str': 4, 'nopoison': 5, 'nosleep': 6, 'luck': 7, 'all': 8}
 
 # special party art effects (status byte for buffs/debuffs/status arts)

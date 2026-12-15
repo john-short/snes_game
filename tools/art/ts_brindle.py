@@ -53,7 +53,7 @@ EXTRA = {
     'wetm': ['#2e2624', '#3e3430', '#52463e', '#685a4c'],
     'sky': ['#5a7088', '#7e98ac', '#a8bcc8', '#d0dce0'],
     'thrift': ['#8c5a66', '#c08294', '#e0b4bc'],
-    'silt': ['#3e3c3c', '#52504c', '#67645c', '#7c776c', '#938c7e', '#aaa292'],   # wet seabed, cooler than the beach
+    'silt': ['#2c3434', '#3c4644', '#4e5853', '#626b63', '#7a8279', '#98a097'],   # wet seabed: blue-grey olive, not the Flats' dry tan
 }
 for _k, _v in EXTRA.items():
     RGB[_k] = [q15(hx(c)) for c in _v]
@@ -149,16 +149,25 @@ def flags_worn_tex(seed=31, w=32, h=32):
 
 
 def bay_tex():
-    """The drained bay's ground: the 64-px wet-silt crack block of the old cell-kit bay
-    (ts_village.bay64_tex, which early-art r2 scored 7), in this painting's mud ramps."""
-    import ts_village as TV
-    c = TV.bay64_tex()
-    lut = {TV.CRACK: col('silt', 1), TV.DAMP_DK: col('silt', 1), TV.DAMP_MD: col('silt', 2),
-           TV.WET[0]: col('silt', 2), TV.WET[1]: col('silt', 3), TV.WET[2]: col('silt', 4), TV.MUD_PALE: col('silt', 5)}
+    """The drained bay's ground: wet tidal silt with ripple marks (64 px, world-periodic). Crests catch
+    the light (upper-left), troughs hold a film of water that shines with the sky. Early-art r4: the
+    old Flats crack block greyed read as reused desert."""
     a = np.zeros((64, 64, 3), np.uint8)
+    yy, xx = np.indices((64, 64))
+    # ripple phase: long crests running east-west that wander (all terms 64-periodic)
+    ph = (yy / 10.667 + 0.22 * np.sin(TAU * xx / 32) + 0.08 * np.sin(TAU * (xx + yy) / 32 + 0.4)) % 1.0   # 32-periodic
+    v = np.full((64, 64), 2, np.int32)
+    # the ripple lines fade in and out along their length, so the flat is not a wallpaper of waves
+    keep = (np.sin(TAU * xx / 32 + 1.2 * np.sin(TAU * yy / 32)) + 0.6 * np.sin(TAU * (xx - yy) / 32 + 0.5)) > -0.35
+    v[(ph < 0.07) & keep] = 3                           # crest lip, lit from the upper left
+    v[(ph >= 0.62) & (ph < 0.70) & keep] = 1            # trough
     for y in range(64):
         for x in range(64):
-            a[y, x] = lut.get(c.px[y][x], col('mud', 2))
+            a[y, x] = col('silt', int(v[y, x]))
+    # water held in a few troughs: short sky-lit streaks, a pixel or two tall
+    film = (ph >= 0.62) & (ph < 0.70) & keep & (np.sin(TAU * xx / 32 + 2.1 * np.sin(TAU * yy / 32)) > 0.55)
+    a[film] = col('sky', 0)
+    a[film & (((xx + yy) % 5) == 0)] = col('sky', 1)
     return a
 
 
@@ -974,11 +983,20 @@ def _draw_lpot(b, x, y):
     b.rect(x + 2, y + 4, 12, 1, col('wood', 4))
 
 
+def contact_shadow(b, cx, cy, rx, ry):
+    """A hull's shadow on the wet silt: solid dark silt (no checker fill), offset down-right from
+    the light, with a lighter step round its edge (early-art r4: the beached hulls floated)."""
+    m = ((b.xx - cx) / rx) ** 2 + ((b.yy - cy) / ry) ** 2 <= 1
+    outer = ((b.xx - cx) / (rx + 3)) ** 2 + ((b.yy - cy) / (ry + 2)) ** 2 <= 1
+    b.base[outer & ~m] = col('silt', 1)
+    b.base[m] = col('silt', 0)
+
+
 def hull_side(b, cx, cy):
     """A fishing smack lying on her side in the mud, mast down along the seabed (3x2 cells, solid)."""
     b._pending.append(('smack', cx, cy))
     x, y = P(cx), P(cy)
-    b.shadow_ellipse(x + 30, y + 26, 24, 6, 1)
+    contact_shadow(b, x + 28, y + 27, 22, 5)
     b.cells_attr(cx, cy, 3, 2, SOLID)
 
 
@@ -1011,7 +1029,7 @@ def keel_up(b, cx, cy):
     """An upturned dinghy, keel to the sky (3x1 cells, solid)."""
     b._pending.append(('keelup', cx, cy))
     x, y = P(cx), P(cy)
-    b.shadow_ellipse(x + 26, y + 15, 22, 4, 1)
+    contact_shadow(b, x + 26, y + 14, 22, 3)
     b.cells_attr(cx, cy, 3, 1, SOLID)
 
 
@@ -1032,7 +1050,7 @@ def smack_up(b, cx, cy):
     """A bigger boat sitting upright on her keel, propped with legs, mast standing (3x2 cells)."""
     b._pending.append(('smackup', cx, cy))
     x, y = P(cx), P(cy)
-    b.shadow_ellipse(x + 30, y + 28, 22, 5, 1)
+    contact_shadow(b, x + 27, y + 30, 21, 4)
     b.cells_attr(cx, cy + 1, 3, 1, SOLID)
 
 
@@ -1088,36 +1106,61 @@ def _draw_anchor(b, x, y):
 # the seabed
 # ---------------------------------------------------------------------------
 def puddles(b):
-    """Pools left by the sea, of all sizes, none in a grid: dark water with the sky's light in it,
-    a pale lip on the far (south) edge, a dark one on the near."""
+    """Pools left by the sea, each a different shape (two or three lobes merged, a ragged shore),
+    none in a grid: dark water with the sky in it, a pale lip on the far edge, and a band of darker
+    wet silt round each one (early-art r4: one hard-outlined oval repeated)."""
     rnd = random.Random(33)
-    spots = [(3.2, 28.6, 2.2, 0.9), (11.6, 33.4, 3.1, 1.1), (16.4, 28.2, 1.2, 0.6), (24.8, 30.4, 1.8, 0.7),
-             (35.6, 33.1, 2.6, 1.0), (43.5, 29.2, 1.6, 0.8), (33.2, 27.6, 0.9, 0.45), (46.4, 34.0, 1.4, 0.6)]
+    # (cx, cy, rx, ry, lobes, tilt)
+    spots = [(3.4, 28.7, 2.3, 0.8, 3, 0.25), (11.4, 33.3, 3.2, 1.0, 3, -0.15), (16.6, 28.3, 1.1, 0.55, 2, 0.6),
+             (24.6, 30.5, 2.0, 0.65, 2, -0.4), (35.4, 33.2, 2.7, 0.95, 3, 0.1), (43.6, 29.1, 1.5, 0.9, 2, 0.9),
+             (33.0, 27.7, 0.8, 0.4, 1, 0.0), (46.3, 34.0, 1.6, 0.55, 2, -0.3), (20.8, 34.2, 0.9, 0.35, 2, 0.3)]
     m = np.zeros((b.h, b.w), bool)
-    for (cx, cy, rx, ry) in spots:
-        X, Y, RX, RY = cx * C, cy * C, rx * C, ry * C
-        wob = 1 + 0.12 * np.sin(np.arctan2(b.yy - Y, b.xx - X) * 3 + rnd.uniform(0, 6))
-        d = ((b.xx - X) / RX) ** 2 + ((b.yy - Y) / RY) ** 2
-        m |= d <= wob
+    for (cx, cy, rx, ry, lobes, tilt) in spots:
+        for k in range(lobes):
+            ox = rnd.uniform(-0.6, 0.6) * rx * C if k else 0
+            oy = rnd.uniform(-0.5, 0.5) * ry * C if k else 0
+            X, Y = cx * C + ox, cy * C + oy
+            RX, RY = rx * C * (rnd.uniform(0.5, 0.8) if k else 1), ry * C * (rnd.uniform(0.6, 1.0) if k else 1)
+            dx, dy = b.xx - X, b.yy - Y
+            u = dx + tilt * dy
+            ang = np.arctan2(dy, dx)
+            wob_ = (1 + 0.14 * np.sin(ang * 3 + rnd.uniform(0, 6)) + 0.08 * np.sin(ang * 5 + rnd.uniform(0, 6))
+                    + 0.05 * np.sin(ang * 9 + rnd.uniform(0, 6)))
+            m |= (u / RX) ** 2 + (dy / RY) ** 2 <= wob_
     m &= b.yy >= P(26.5)
+    m &= ~b.solid_px if hasattr(b, 'solid_px') else m
     b.pool = m
+    # the wet rim: 3 px of dark silt round the shore, 2 more px a step lighter, ragged on the outside
+    near = m.copy()
+    rings = []
+    for k in range(5):
+        g = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
+        rings.append(g & ~near)
+        near = g
+    for k, r in enumerate(rings):
+        if k < 2:
+            b.base[r] = col('silt', 0)
+        elif k < 4:
+            b.base[r] = col('silt', 1)
+        else:
+            b.base[r & ((b.xx * 3 + b.yy * 5) % 7 < 3)] = col('silt', 1)
     b.base[m] = col('sky', 0)
     streak = m & (((b.yy // 2) % 3) == 0) & (((b.xx + b.yy * 2) % 13) < 6)
     b.base[streak] = col('sky', 1)
     top = m & ~np.roll(m, 1, 0)
-    b.base[top] = col('wetm', 0)
-    b.base[np.roll(top, 1, 0) & m] = col('sky', 0)
+    b.base[top] = col('silt', 0)                         # the near bank's shade on the water
     bot = m & ~np.roll(m, -1, 0)
-    b.base[bot] = col('sky', 2)
-    rim = np.roll(m, -1, 0) & ~m
-    b.base[rim & ((b.xx + b.yy) % 2 == 0)] = col('mud', 3)
+    b.base[bot] = col('sky', 2)                          # the far shore's wet sheen
+    b.base[bot & ((b.xx % 5) == 0)] = col('sky', 3)
 
 
 def damp(b):
     """A few damp hollows (darker silt, a soft checker edge) and the deep mud past row 34, where
     the old channel holds standing water that shines with the sky."""
     m = np.zeros((b.h, b.w), bool)
-    deep_y = P(34.75) + wob(b.xx, 0 * b.yy, 1.6).astype(int)
+    x = b.xx[0] if b.xx.ndim == 2 else b.xx
+    edge = (P(34.6) + 10 * np.sin(TAU * x / 173 + 0.7) + 4 * np.sin(TAU * x / 97 + 2.0)).astype(int)     # a winding channel bank, not a ruler line
+    deep_y = edge[None, :] + 0 * b.yy
     deep = b.yy >= deep_y
     m |= deep
     m &= b.yy >= P(26.6)
@@ -1126,15 +1169,19 @@ def damp(b):
     inner = m & ~e
     for y, x in zip(*np.nonzero(inner)):
         b.base[y, x] = shade(tuple(int(v) for v in b.base[y, x]), 1)
-    b.base[e & chk] = col('wetm', 1)
+    b.base[e] = col('silt', 0)
+    b.base[np.roll(e, -1, 0) & m & chk] = col('silt', 0)
     # standing water: a few long, low sheets lying along the old channel
     yy, xx = b.yy, b.xx
     sheet = np.zeros_like(deep)
-    for (cx, cy, rx, ry) in ((14, 36.3, 6, 0.55), (36, 36.4, 7, 0.6)):
-        sheet |= ((xx - cx * C) / (rx * C)) ** 2 + ((yy - cy * C) / (ry * C)) ** 2 <= 1
-    sheet &= deep & (yy >= P(35.6))
+    for (cx, cy, rx, ry) in ((8, 36.6, 4, 0.7), (16.5, 36.2, 3.5, 0.5), (31, 36.8, 5, 0.6), (40, 36.1, 3, 0.55),
+                             (45.5, 36.5, 2.5, 0.6)):
+        ang = np.arctan2(yy - cy * C, xx - cx * C)
+        sheet |= (((xx - cx * C) / (rx * C)) ** 2 + ((yy - cy * C) / (ry * C)) ** 2
+                  <= 1 + 0.18 * np.sin(ang * 4 + cx) + 0.08 * np.sin(ang * 7 + cy))
+    sheet &= deep & (yy >= P(35.3))
     b.base[sheet] = col('sky', 0)
-    b.base[sheet & ~np.roll(sheet, 1, 0)] = col('wetm', 0)
+    b.base[sheet & ~np.roll(sheet, 1, 0)] = col('silt', 0)
     b.base[sheet & ~np.roll(sheet, -1, 0)] = col('sky', 1)
     b.deep = deep
 
@@ -1149,6 +1196,8 @@ def seabed(b):
     smack_up(b, 38, 25)
     VL.boat(b, P(13) + 4, P(31) + 2, w=36, heel=0, colour='grn')
     VL.boat(b, P(26) + 10, P(33) + 4, w=28, heel=0, colour='red')
+    contact_shadow(b, P(13) + 4 + 20, P(31) + 2 + 13, 18, 3)
+    contact_shadow(b, P(26) + 10 + 16, P(33) + 4 + 13, 14, 3)
     b.attr[31, 13:16] |= SOLID
     b.attr[33, 27:29] |= SOLID
     anchor(b, P(26), P(32))

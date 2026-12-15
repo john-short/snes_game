@@ -460,29 +460,52 @@ def lava_decal(w, h, seed, mask_fn=None, cold=False):
     wob = lambda ph: 2.6 + 1.6 * np.sin(along * 2 * np.pi / 32 + ph) + 0.8 * np.sin(along * 2 * np.pi / 16 + 2 * ph)
     lo, hi = wob(seed * 1.3), size - wob(seed * 2.1 + 1.7)
     m &= (across >= lo) & (across < hi)
-    # art round: a broken crust bank (2-4 px, its outer pixel lit), not a 2-px line
-    bw = 2.0 + 2.0 * (n / n.max())
-    edge = m & ((across < lo + bw) | (across >= hi - bw))
-    lip = m & ((across < lo + 1) | (across >= hi - 1))
-    if w < h:
-        edge |= m & ((yy < 2) | (yy >= h - 2))
+    # (art r3) the whole channel rect is drawn in palette 5, so no tile mixes palettes (a mixed tile fell
+    # into the unify palette and the lava went to a flat yellow ribbon): a hot ramp from a white-yellow
+    # core (the cycled flame slots) through ember and deep red to a black crust, crust islands riding it,
+    # and the banks to the rect's edge warm basalt with the glow dithered onto them
+    X_, SEAL_, EMB = P(5, 1), P(5, 11), TF.EMBER
+    CR5 = [P(5, 1), P(5, 2), P(5, 3), P(5, 9)]
+    rect = np.ones((h, w), bool) if mask_fn is None else mask_fn(xs, ys)
+    inside = m
+    dist = np.minimum(across - lo, hi - across)                 # px from the nearer bank
+    half = np.maximum(1.0, (hi - lo) / 2)
+    bank = rect & ~inside
+    gap = np.where(across < lo, lo - across, across - hi)       # px out from the bank, on the bank side
+    out[bank] = CR5[0]
+    out[bank & (n > 0.85)] = CR5[1]
+    near = bank & (gap < 3)
+    out[near & ((xx.astype(int) + yy.astype(int)) % 2 == 0)] = SEAL_
+    out[near & (gap < 1.5) & ((xx.astype(int) + yy.astype(int)) % 2 == 1)] = CR5[2]
     if cold:
-        tone = np.clip((n * 2.2).astype(int), 0, 3)
-        out[m] = np.array(CRUST)[tone][m]
-        cr = m & (np.abs(np.sin(xs * 2 * np.pi / 16 + n * 5) + np.cos(ys * 2 * np.pi / 16 + n * 3)) < 0.15)
-        out[cr] = TF.EMBER
+        tone = np.clip((n * 1.6).astype(int), 0, 2)
+        out[inside] = np.array(CR5)[tone][inside]
+        cr = inside & (np.abs(np.sin(xs * 2 * np.pi / 16 + n * 5) + np.cos(ys * 2 * np.pi / 16 + n * 3)) < 0.15)
+        out[cr] = SEAL_
+        out[cr & (n > 1.0)] = EMB
     else:
         flow = np.sin(xs * 2 * np.pi / 32 + n * 4.0) + np.cos(ys * 2 * np.pi / 16 - n * 3.0)
         k = np.clip(((flow + 2) / 4 * 3 + n * 0.6).astype(int), 0, 2)
-        out[m] = np.array(FLAME)[k][m]
-        out[m & (n > 1.15)] = TF.EMBER
-        floe = m & ~edge & (n > 1.28)                    # cooled floes riding the flow
-        out[floe] = CRUST[1]
-        out[floe & (n > 1.36)] = CRUST[2]
-    out[edge] = CRUST[0]
-    out[edge & ~lip & (n < 0.55)] = CRUST[1]
-    out[lip] = CRUST[2]
-    out[lip & (n > 1.0)] = CRUST[3]
+        core = inside & (dist > half * 0.45)
+        out[inside] = SEAL_
+        out[inside & (dist > half * 0.22)] = EMB
+        out[core] = np.array(FLAME)[k][core]
+        out[inside & (dist <= half * 0.22) & ((xx.astype(int) + yy.astype(int)) % 2 == 0) & (dist > 1.2)] = EMB
+        # crust islands riding the flow: two per 32 px of channel (the texture's period, so tiles repeat)
+        rf = np.random.RandomState(seed + 7)
+        for _ in range(2):
+            fa, fc = rf.uniform(0, 32), rf.uniform(0.3, 0.7)
+            fr = rf.uniform(2.2, 3.6)
+            da = ((along - fa + 16) % 32) - 16
+            dc = across - (lo + (hi - lo) * fc)
+            dd = (da / fr) ** 2 + (dc / (fr * 0.6)) ** 2
+            floe = inside & (dd < 1) & (dist > 1.5)
+            out[floe] = CR5[1]
+            out[floe & (dd < 0.45)] = CR5[0]
+            out[floe & (dc < -fr * 0.3) & (dd > 0.4)] = CR5[2]
+            out[inside & (dd >= 1) & (dd < 1.6) & (dist > 1.5)] = EMB
+    out[inside & (dist < 1.2)] = CR5[1]                      # the crust lip at the bank
+    out[inside & (dist < 0.6)] = X_
     return _np_canvas(out)
 
 
@@ -934,6 +957,32 @@ def spire_roof(w, h, seed=0):
     return cv
 
 
+def thatch_patch(w, h, seed=0):
+    """New reed sewn into an old thatch roof: a paler, fresher block with its
+    courses out of step with the roof round it and a dark stitched border, so
+    the longhouses don't all read as one stamp (ch5-6 field art r1)."""
+    r = random.Random(seed)
+    cv = Canvas(w, h)
+    ramp = [TF.WOOD[1], TF.WOOD[2], TF.CANVAS[0], TF.CANVAS[1], TF.CANVAS[2], TF.LINEN]
+    for y in range(h):
+        for x in range(w):
+            t = 4 if (y + 1) % 3 else 3
+            if r.random() < 0.15:
+                t -= 1
+            if x in (0, w - 1) or y in (0, h - 1):
+                t = 1 if (x + y) % 2 else 2              # the stitching
+            cv.set(x, y, ramp[t])
+    return cv
+
+
+def smoke_hole(seed=0):
+    """A smoke hole cut by the ridge: a dark vent under a little reed hood."""
+    cv = Canvas(8, 6)
+    cv.hline(1, 0, 6, TF.CANVAS[1]); cv.hline(0, 1, 8, TF.CANVAS[0])
+    cv.rect(2, 2, 4, 3, TF.WOOD[0]); cv.hline(2, 5, 4, TF.WOOD[1])
+    return cv
+
+
 def cone_roof(rx, ry, below, seed=0):
     """The round house's roof: a cone of thatch seen from the south and above,
     reed running down from the apex, courses in rings, the light on the upper
@@ -982,6 +1031,9 @@ def rooms():
     roofs = [(x0 - 3, y0 - 3, TF.gable_roof(x1 - x0 + 6, int(y1 - 32 - y0 + 6), 'thatch', 61, ridge=17,
                                              ox=x0 - 3))
              for k, (x0, y0, x1, y1) in enumerate(longs)]
+    # the roofs' own histories: patched in new reed on two, a smoke hole by the ridge on two
+    roofs += [(C(5) + 3, C(5) + 18, thatch_patch(20, 10, 71)), (C(31) + 4, C(18) + 17, thatch_patch(16, 9, 72)),
+              (C(19) + 5, C(4) + 13, smoke_hole()), (C(29) + 9, C(5) + 13, smoke_hole())]
     roofs.append((C(20) - C(4.5) - 3, C(18) - C(3.2) - 3, cone_roof(C(4.5) + 3, C(3.2) + 3, C(3.2) + 3 - 32 + 3, 67)))
     bank = smooth_outline([(-1, 7.2), (3.5, 6.4), (7.0, 6.0), (11.6, 6.6), (13.2, 5.4), (17.0, 5.0), (24.6, 5.6),
                            (26.2, 6.6), (30.0, 6.2), (34.8, 7.0), (36.2, 8.4), (39.5, 8.6), (42.5, 9.6), (45, 9.0),
@@ -1143,7 +1195,9 @@ def rooms():
                (('path', [(C(18), C(11)), (C(18.3), C(16)), (C(17.4), C(21)), (C(17.5), C(28))], C(2.8)), 'cobble', 85)],
         # (tiles: the painted boulders and the small crates/casks are props now (ch6.py gale(): one set
         # of tiles however often they're placed), which pays for the roofs)
-        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5)],
+        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5),
+                # (ch5-6 art r1: more rain standing in the hollows, so the ground isn't one grey value)
+                ('puddle', C(6), C(20), 18, 5), ('puddle', C(30), C(20), 16, 5)],
         # slate gables on the wings and the gatehouse, conical spires on the two turrets
         decals=[(C(9.5) - 3, C(4) - 3, TF.gable_roof(C(17) + 6, C(5.5) - 48 + 6, 'slate', 81, ridge=14,
                                                      chimneys=(C(3), C(13.5)), ox=C(9.5) - 3)),

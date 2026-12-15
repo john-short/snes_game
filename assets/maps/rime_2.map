@@ -135,105 +135,137 @@ legend:
   Å rime_2_1_13
   Æ rime_2_2_13
   Ç rime_2_3_13
-  È rime_2_19_13
-  É rime_2_20_13
-  Ê rime_2_24_13
-  Ë rime_2_25_13
-  Ì rime_2_26_13
-  Í rime_2_1_14
-  Î rime_2_2_14
-  Ï rime_2_19_14
-  Ð rime_2_20_14
-  Ñ rime_2_25_14
-  Ò rime_2_26_14
-  Ó rime_2_1_15
-  Ô rime_2_26_15
-  Õ rime_2_1_16
-  Ö rime_2_26_16
-  × rime_2_1_17
-  Ø rime_2_2_17
-  Ù rime_2_22_17
-  Ú rime_2_23_17
-  Û rime_2_25_17
-  Ü rime_2_26_17
-  Ý rime_2_1_18
-  Α rime_2_2_18
-  Β rime_2_8_18
-  Γ rime_2_9_18
-  Δ rime_2_10_18
-  Ε rime_2_11_18
-  Ζ rime_2_16_18
-  Η rime_2_17_18
-  Θ rime_2_18_18
-  Ι rime_2_19_18
-  Κ rime_2_20_18
-  Λ rime_2_21_18
-  Μ rime_2_22_18
-  Ν rime_2_23_18
-  Ξ rime_2_25_18
-  Ο rime_2_26_18
-  Π rime_2_2_19
-  Ρ rime_2_3_19
-  Σ rime_2_4_19
-  Τ rime_2_8_19
-  Υ rime_2_9_19
-  Φ rime_2_10_19
-  Χ rime_2_11_19
-  Ψ rime_2_15_19
-  Ω rime_2_16_19
-  α rime_2_17_19
-  β rime_2_18_19
-  γ rime_2_19_19
-  δ rime_2_20_19
-  ε rime_2_21_19
-  ζ rime_2_22_19
-  η rime_2_23_19
-  θ rime_2_24_19
-  ι rime_2_25_19
-  κ rime_2_3_20
-  λ rime_2_4_20
-  μ rime_2_10_20
-  ν rime_2_11_20
-  ξ rime_2_16_20
-  ο rime_2_17_20
-  π rime_2_18_20
-  ρ rime_2_19_20
-  ς rime_2_20_20
-  σ rime_2_21_20
-  τ rime_2_22_20
-  υ rime_2_23_20
-  φ rime_2_24_20
-  χ rime_2_3_21
-  ψ rime_2_4_21
-  ω rime_2_6_21
-  一 rime_2_7_21
-  丁 rime_2_8_21
-  丂 rime_2_9_21
-  七 rime_2_18_21
-  丄 rime_2_19_21
-  丅 rime_2_20_21
-  丆 rime_2_21_21
-  万 rime_2_22_21
-  丈 rime_2_3_22
-  三 rime_2_4_22
-  上 rime_2_6_22
-  下 rime_2_7_22
-  丌 rime_2_8_22
-  不 rime_2_9_22
-  与 rime_2_10_22
-  丏 rime_2_11_22
-  丐 rime_2_12_22
-  丑 rime_2_13_22
-  丒 rime_2_14_22
-  专 rime_2_15_22
-  且 rime_2_16_22
-  丕 rime_2_17_22
-  世 rime_2_18_22
-  丗 rime_2_19_22
-  丘 rime_2_20_22
-  丙 rime_2_3_23
-  业 rime_2_4_23
-  丛 rime_2_6_23
+  È rime_2_11_13
+  É rime_2_15_13
+  Ê rime_2_16_13
+  Ë rime_2_19_13
+  Ì rime_2_20_13
+  Í rime_2_24_13
+  Î rime_2_25_13
+  Ï rime_2_26_13
+  Ð rime_2_1_14
+  Ñ rime_2_2_14
+  Ò rime_2_9_14
+  Ó rime_2_10_14
+  Ô rime_2_11_14
+  Õ rime_2_12_14
+  Ö rime_2_13_14
+  × rime_2_14_14
+  Ø rime_2_15_14
+  Ù rime_2_16_14
+  Ú rime_2_17_14
+  Û rime_2_18_14
+  Ü rime_2_19_14
+  Ý rime_2_20_14
+  Α rime_2_25_14
+  Β rime_2_26_14
+  Γ rime_2_1_15
+  Δ rime_2_9_15
+  Ε rime_2_10_15
+  Ζ rime_2_11_15
+  Η rime_2_12_15
+  Θ rime_2_13_15
+  Ι rime_2_14_15
+  Κ rime_2_15_15
+  Λ rime_2_16_15
+  Μ rime_2_17_15
+  Ν rime_2_18_15
+  Ξ rime_2_26_15
+  Ο rime_2_1_16
+  Π rime_2_9_16
+  Ρ rime_2_10_16
+  Σ rime_2_11_16
+  Τ rime_2_12_16
+  Υ rime_2_13_16
+  Φ rime_2_14_16
+  Χ rime_2_15_16
+  Ψ rime_2_16_16
+  Ω rime_2_17_16
+  α rime_2_18_16
+  β rime_2_26_16
+  γ rime_2_1_17
+  δ rime_2_2_17
+  ε rime_2_9_17
+  ζ rime_2_10_17
+  η rime_2_11_17
+  θ rime_2_12_17
+  ι rime_2_13_17
+  κ rime_2_14_17
+  λ rime_2_15_17
+  μ rime_2_16_17
+  ν rime_2_17_17
+  ξ rime_2_18_17
+  ο rime_2_22_17
+  π rime_2_23_17
+  ρ rime_2_25_17
+  ς rime_2_26_17
+  σ rime_2_1_18
+  τ rime_2_2_18
+  υ rime_2_8_18
+  φ rime_2_9_18
+  χ rime_2_10_18
+  ψ rime_2_11_18
+  ω rime_2_12_18
+  一 rime_2_13_18
+  丁 rime_2_14_18
+  丂 rime_2_15_18
+  七 rime_2_16_18
+  丄 rime_2_17_18
+  丅 rime_2_18_18
+  丆 rime_2_22_18
+  万 rime_2_23_18
+  丈 rime_2_25_18
+  三 rime_2_26_18
+  上 rime_2_2_19
+  下 rime_2_3_19
+  丌 rime_2_4_19
+  不 rime_2_8_19
+  与 rime_2_9_19
+  丏 rime_2_10_19
+  丐 rime_2_11_19
+  丑 rime_2_17_19
+  丒 rime_2_18_19
+  专 rime_2_23_19
+  且 rime_2_24_19
+  丕 rime_2_25_19
+  世 rime_2_3_20
+  丗 rime_2_4_20
+  丘 rime_2_10_20
+  丙 rime_2_11_20
+  业 rime_2_22_20
+  丛 rime_2_23_20
+  东 rime_2_24_20
+  丝 rime_2_3_21
+  丞 rime_2_4_21
+  丟 rime_2_6_21
+  丠 rime_2_7_21
+  両 rime_2_8_21
+  丢 rime_2_9_21
+  丣 rime_2_18_21
+  两 rime_2_19_21
+  严 rime_2_20_21
+  並 rime_2_21_21
+  丧 rime_2_22_21
+  丨 rime_2_3_22
+  丩 rime_2_4_22
+  个 rime_2_6_22
+  丫 rime_2_7_22
+  丬 rime_2_8_22
+  中 rime_2_9_22
+  丮 rime_2_10_22
+  丯 rime_2_11_22
+  丰 rime_2_12_22
+  丱 rime_2_13_22
+  串 rime_2_14_22
+  丳 rime_2_15_22
+  临 rime_2_16_22
+  丵 rime_2_17_22
+  丶 rime_2_18_22
+  丷 rime_2_19_22
+  丸 rime_2_20_22
+  丹 rime_2_3_23
+  为 rime_2_4_23
+  主 rime_2_6_23
 map:
   .,::::::::::::::::::::::::::
   ::::::::::::::::::::::::::::
@@ -248,17 +280,17 @@ map:
   ::EFGHIJKLMNOPQRSTUVWXYZ¡¢::
   :£¤¥¦§¨©ªPOOO«¬®OPOO¯°±²³´µ:
   :¶·¸¹POº»POOP¼½¾OPP¿ÀOOÁÂÃÄ:
-  :ÅÆÇOPOOOOOOOOOOOOOÈÉPOOÊËÌ:
-  :ÍÎOPPOOPPPOPOOOPPOÏÐOOOPÑÒ:
-  :ÓOOOPOOOOPOOOOOPPOOOOPPOPÔ:
-  :ÕOOPOOOOPOPPPPPOOOOPOOOOOÖ:
-  :×ØOOOOOOOOOPPPPOPOOOOÙÚPÛÜ:
-  :ÝΑOOOOOΒΓΔΕOOOOΖΗΘΙΚΛΜΝPΞΟ:
-  ::ΠΡΣOOOΤΥΦΧOOOΨΩαβγδεζηθι::
-  :::κλOOPOOμνOPOOξοπρςστυφ:::
-  :::χψOω一丁丂POPOOOPP七丄丅丆万:::::
-  :::丈三O上下丌不与丏丐丑丒专且丕世丗丘:::::::
-  :::丙业O丛:::::::::::::::::::::
+  :ÅÆÇOPOOOOOÈOOOÉÊOOËÌOOOÍÎÏ:
+  :ÐÑPOOOPPÒÓÔÕÖ×ØÙÚÛÜÝOOPPΑΒ:
+  :ΓPOPOOOPΔΕΖΗΘΙΚΛΜΝPOOOOPOΞ:
+  :ΟOOPOOOOΠΡΣΤΥΦΧΨΩαPOOOOOPβ:
+  :γδPOOOOPεζηθικλμνξPOPοπOρς:
+  :στOPOOOυφχψω一丁丂七丄丅OPO丆万P丈三:
+  ::上下丌PPP不与丏丐POOOO丑丒POOO专且丕::
+  :::世丗OOOOO丘丙OOOOOOPPPP业丛东:::
+  :::丝丞O丟丠両丢POOOOPOO丣两严並丧:::::
+  :::丨丩O个丫丬中丮丯丰丱串丳临丵丶丷丸:::::::
+  :::丹为O主:::::::::::::::::::::
 npcs:
   8 20 lantern down still r6_shrine
 warps:

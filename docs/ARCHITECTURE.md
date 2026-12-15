@@ -26,7 +26,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A4` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A4`) |
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
-| `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
+| `$A8-AA`, `$F6`, `$87`, `$A7` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2; `$A7` from TS_BANKS for the Meridian gun crews and NPC poses, Dec 15) |
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
 | `$B0+` | maps (mapc `MAP_BANKS` = `$B0-$BF`, first-fit biggest first). Cells and metatile tables are LZR streams since Dec 15 (FORMATS.md "Map header"): 120 maps fill `$B0-$B8` (about 11 KB left in `$B8`; they needed `$B0-$BF` + `$FC` raw) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
@@ -35,7 +35,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$EE-EF`, `$E9-EA`, `$A7` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 48 tileset banks, about 370 KB free. `$FC` went to the field maps (17th map bank) and came back when the maps were LZR-packed (Dec 15). `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
+| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$EE-EF`, `$E9-EA` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 48 tileset banks, about 370 KB free. `$FC` went to the field maps (17th map bank) and came back when the maps were LZR-packed (Dec 15). `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
 | `$FB` | dialogue spill after `$FF` (scriptc SPILL_BANKS; headroom: since the maps are LZR-packed, scripts start at `$B9` and end in `$89` with about 7 KB left) |
 | `$FC`, `$FA`, `$F9`, `$FD`, `$EC`, `$E8` | **free** (Dec 15: `$FC` from the maps, the rest from the dialogue spill, when the maps were LZR-packed). Ask the main build thread before taking one |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
@@ -122,7 +122,12 @@ candidates 4 (rows 18-25), shop 8. Battle: message bar cols 1-30 rows 1-4, lists
 
 ## Variable-width text canvases (core/vwf.asm)
 A canvas is a rectangle of unique BG3 tiles mirrored in `vwf_buf`; glyphs are drawn at any pixel position and the
-dirty tile range is uploaded in NMI (at most 48 tiles a frame). Several canvases can be on screen at once, each
+dirty tile range is uploaded in NMI (at most 160 tiles a frame, 48 when the BG3 map goes up in the same NMI: the cap
+is in `nmi_ptr+2`, set by the NMI). `VwfPutChar` draws a glyph in one pass over its 9 pixel rows (shadow = this
+row | the row above, shifted 1 right; masks shifted by the `VwfShiftTab` table, font.py `build_shift`, 4 KB in bank
+$90; scratch `vwf_off/step/s16/b16/tmp` in direct page), ~5x the old per-row routine. `VwfClear` fills by DMA
+through the WRAM port (channel 0, main code only). A full battle Item list opens in ~8 frames and scrolls in ~6, in
+one NMI (no torn rows: `BtListMenu2` waits a frame before the arrows dirty the map). Several canvases can be on screen at once, each
 with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (reset it to 0 afterwards).
 | Tiles (`vwf_base`) | Canvas |
 |---|---|
@@ -131,7 +136,7 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | 168-197 | battle command box (5x6, 9 px rows, window cols 1-7, rows 19-26); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
 | 210-215 | battle list cursor column (1x6) |
 | 216-219 | battle status header "HP" / "LP" (two 2x1 canvases, `BtHdrCanvas`, drawn once a battle) |
-| 234-255 | battle list description strip (22x1, `BtDrawDesc`, col 3 row 10; window rows 9-11 under the list) |
+| 234-250 | battle list description strip (17x1, `BtDrawDesc`, cols 2-18 row 10; window cols 1-19, rows 9-11 under the list, clear of the heroes' turn markers; tests/test_ui_text.py keeps battle descriptions within 136 px) |
 | 256-360 (battle only) | battle status window (21x5 over cols 9-29, rows 21-25, window cols 8-30 rows 19-26, `BtStatusCanvas`): 10 px rows with cursor, name, HP, LP and up to two ailment icons (VWF codes `$80-$85`, `BtsIcon`); BG3 tiles 384-509, free only while `bg3_alt` moves the map |
 | 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
@@ -293,7 +298,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   speed 1 (script op `speed`), half rate, for the teaching ledge) and draws a 32x32 brass bob (OBJ tiles 160-163,
   176-179, 192-195, 208-211) on a rod of 8x8 segments (OBJ tiles 224-240, one per slope) up to the pivot, a
   fixed world point 112 px above the home cell (on the face of the ledge above) held by an iron bracket (OBJ
-  tiles 241-242), in the actor's sprite palette. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
+  tiles 241-242), in the actor's sprite palette, and a dithered floor shadow under the bob at its home row (OBJ
+  tiles 243-244). In the shaft (`MAP_CLOCK_PENDULUM`) `CameraFollow` aims halfway between the party and the
+  pendulum line (`PEND_CAM_X`), so each bob's whole arc stays on screen. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
   `ClockCheck` (FieldMain, after SightCheck) runs the actor's script once per pass when the bob reaches the
   player (|dx| < 18, dy -40..24; re-armed at |dx| >= 40).
 - Tick: HDMA ch7 (see the channel table) on the escapement, gears and pendulum maps: a band of shade
@@ -306,6 +313,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
   a dark one, `M7ClockSteps` for the dark-to-gold wake (`BtM7Wake`), and `M7ClockGlowHdma`, a ch2 sky-format
   table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
+  `M7ClockRingHdma` (ch3, WH0-WH3 like M7TurretHdma) is a gold ring on the floor round the face's foot: colour
+  window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop.
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as

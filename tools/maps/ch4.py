@@ -161,13 +161,18 @@ def inn():
     m.rect(6, 5, 4, 3, 'rug_c')
     m.block(6, 6, [['table_l', 'table', 'table_r']])
     m.set(7, 5, 'candles'); m.set(9, 5, 'chair')
-    for by in (4, 7):
-        m.set(12, by, 'bedr_top'); m.set(12, by + 1, 'bedr_bot')
-    m.set(12, 6, 'lamp'); m.set(11, 9, 'trunk')
+    # one bed in the east corner by its nightstand, the second down on the lower floor with a
+    # wardrobe and a trunk at its foot, the cider barrels Pell hides in beside it (early-art r4:
+    # the lower floor was empty and the beds stood in one row down the east wall)
+    m.set(12, 4, 'bedr_top'); m.set(12, 5, 'bedr_bot'); m.set(11, 4, 'night')
+    m.set(12, 6, 'lamp')
+    m.set(10, 8, 'bed_top'); m.set(10, 9, 'bed_bot'); m.set(11, 8, 'night_t')
+    m.set(12, 8, 'wardrobe_top'); m.set(12, 9, 'wardrobe_bot'); m.set(11, 9, 'trunk')
+    m.set(9, 9, 'barrel'); m.set(8, 9, 'stool')
     m.block(3, 8, [['counter_l', 'counter_taps', 'counter_r']])
     m.set(3, 7, 'keg'); m.set(3, 6, 'books'); m.set(3, 9, 'plant')
     m.npc(4, 7, 'villager_m2', 'down', 'still', 'vi_keeper')           # 1: Corran the innkeep
-    m.npc(10, 8, 'pell', 'down', 'still', 'vi_pell', 'unless PELL_JOINED')   # 2
+    m.npc(9, 8, 'pell', 'down', 'still', 'vi_pell', 'unless PELL_JOINED')   # 2
     m.init = 'vi_init'
     window_light(m)
     m.write()
@@ -185,7 +190,8 @@ def study():
     for x in (3, 4, 8, 9, 10):
         m.set(x, 3, 'shelf_top'); m.set(x, 4, 'shelf_bot')
     m.set(STUDY_STAIR[0], STUDY_STAIR[1], 'wstairs_up')
-    m.rect(4, 5, 5, 3, 'rug')
+    m.rect(5, 5, 3, 3, 'rug')            # clear of the shelves', dresser's, table's and mat's cells (an overlay
+                                         # beside a rug can take the rug as its ground and open its border)
     m.set(6, 6, 'desk'); m.set(7, 6, 'chair'); m.set(5, 6, 'candles')
     m.block(9, 7, [['table_l', 'table', 'table_r']])
     m.set(10, 6, 'chair'); m.set(10, 8, 'stool')
@@ -328,7 +334,7 @@ def pilgrim_road():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from ch2 import mud_field, mass, scatter, tidy, MUDS, mud_pattern, al4
     rnd = random.Random(61)
-    m = Map('pilgrim_road', 'seabed_road', 36, 72, 'mud', music='SONG_ROAD', encounters='road', flags='encall clouds',
+    m = Map('pilgrim_road', 'seabed_road', 36, 72, 'mud', music='SONG_ROAD', encounters='road', flags='encall',
             title='The Pilgrim Road')
     mud_field(m, 11)
     from pixel import value_noise
@@ -379,27 +385,31 @@ def pilgrim_road():
     sunk = set()
     for (y0, y1) in ((65, 67), (48, 51), (31, 34), (16, 18)):
         sunk.update(range(y0, y1 + 1))
-    for (x, y) in cells:
-        if y in sunk:
-            m.set(x, y, 'mud')
-            if rnd.random() < 0.3:                         # broken slabs tilted into the mud
-                m.set(x, y, rnd.choice(('slab', 'slab_1', 'slab_2')))
-    cells = [(x, y) for (x, y) in cells if y not in sunk and m.get(x, y) == 'causeway'
-             and m.get(x - 1, y) != 'causeway']            # the road's west column, one per row
-    for (x, y) in cells[::5]:                          # pier stumps beside the stones
-        if y not in sunk and 2 < y < 69:
-            for side in (-2, 3):
-                if m.get(x + side, y) in MUDS:
-                    m.set(x + side, y, 'post')
+    # sunk stretches break only one lane of the road (alternating sides) with tilted slabs, so the
+    # causeway stays one continuous worn road (early-art r4: ribbons that stopped mid-field)
+    for k, (y0, y1) in enumerate(((65, 67), (48, 51), (31, 34), (16, 18))):
+        for y in range(y0, y1 + 1):
+            row = sorted(x for (x, yy) in cells if yy == y)
+            if not row:
+                continue
+            x = row[0] if (k + (y > (y0 + y1) // 2)) % 2 == 0 else row[-1]
+            m.set(x, y, rnd.choice(('slab', 'slab_1', 'slab_2', 'mud')))
+    cells = [(x, y) for (x, y) in cells if m.get(x, y) == 'causeway' and m.get(x - 1, y) != 'causeway']
+    # the old pier stumps: a few short runs beside the road, not one every fifth row
+    for (y0, side, n) in ((6, -2, 3), (12, 3, 2), (23, -2, 2), (27, 3, 3), (40, -2, 3), (45, 3, 2), (55, -2, 2),
+                          (60, 3, 3)):
+        for (x, y) in cells:
+            if y0 <= y < y0 + n * 2 and (y - y0) % 2 == 0 and m.get(x + side, y) in MUDS:
+                m.set(x + side, y, 'post')
     # painted stamps: islets, a tide pool, sandbars by the channel, wet sand
     for nm, (x, y) in (('islet_r', (22, 3)), ('islet_s', (24, 61)), ('pond_r', (4, 39)), ('pond_c', (24, 42)),
-                       ('bar_a', (26, 24)), ('bar_b', (28, 66)), ('wetp_a', (20, 13)), ('wetp_b', (7, 64)),
-                       ('wetp_a', (22, 55))):
+                       ('bar_a', (26, 24)), ('bar_b', (28, 66))):   # no wet patches: they read as dirt blobs (r4)
         pic(m, nm, al4(x), al4(y))                     # 4-cell grid: the 64-px ground lines up
     # dressing off the road
     # in clusters, not sprinkled evenly (early-art r2): reef patches and wrack lines
     for (cx, cy) in ((6, 8), (24, 7), (21, 19), (6, 30), (25, 27), (8, 44), (23, 46), (26, 58), (7, 56), (21, 66)):
-        for t in rnd.sample(('kelp', 'kelp', 'coral', 'staghorn', 'seafan', 'anemone', 'shells', 'fishbones'), 6):
+        # heath (the road set's kelp tufts are heather and samphire there), stones, a few bones
+        for t in rnd.sample(('kelp', 'kelp_d', 'kelp_e', 'kelp_f', 'kelp_b', 'boulder', 'shells', 'fishbones'), 6):
             for _ in range(6):
                 x, y = cx + rnd.randint(-3, 3), cy + rnd.randint(-2, 2)
                 if 1 <= x < 35 and 1 <= y < 71 and m.get(x, y) in MUDS:
