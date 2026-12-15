@@ -3,7 +3,7 @@ tileset: brindle
 music: SONG_VILLAGE
 encounters: ENC_NONE
 name: Brindle
-flags: save clouds
+flags: save
 legend:
   . br0
   , br1

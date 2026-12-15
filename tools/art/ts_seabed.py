@@ -813,6 +813,12 @@ PATCH_STAMPS = {
     'salt_b': (4, 3, [(2.0, 1.5, 1.7, 1.2)], 43),
 }
 # which stamps go in which tileset (see build_seabed)
+ROAD_RECOLOUR = {     # Flats tan -> the pilgrim road's grey-olive packed earth (palettes 1-3)
+    '#2a2018': '#1e2018', '#4a3e30': '#3a3c2e', '#6c5c46': '#4c5040', '#887656': '#5e624c', '#a28e6a': '#70745a',
+    '#bca984': '#868a6c', '#d4c4a0': '#a0a284', '#5e5040': '#504e41', '#7a6a50': '#686652', '#584a38': '#4a4839',
+    '#9a8a70': '#86846d', '#3a3024': '#33312a', '#4e4232': '#45433a', '#665844': '#5a5848', '#cfc6ae': '#c4c2ae',
+    '#c8b898': '#b6b49a',
+}
 ROAD_SET = {'pond_r', 'islet_r', 'islet_s', 'bar_a', 'bar_b'}
 BOTH_SET = {'wetp_a', 'wetp_b', 'pond_c'}
 FLATS_DROP = {'salt_b', 'wetp_a', 'wetp_b', 'pond_a', 'pond_b', 'pond_d', 'islet_a'}   # tile budget: the 64-px crack network (mud64_tex) and 2:1 trail pieces
@@ -986,7 +992,18 @@ def build_seabed(outdir=None, name='seabed'):
         if not road and nm in FLATS_DROP:
             return False
         return (nm in ROAD_SET) == road or nm in BOTH_SET
+    heath = name == 'seabed_road'
     for i, pal in enumerate(PALS, 1):
+        if heath and i <= 4:
+            # the pilgrim road's own ground (early-art r4): raised old seabed gone to packed earth and
+            # heath, grey-olive instead of the Flats' tan; kelp heaps become heather and samphire
+            if i < 4:
+                pal = [hexcol(ROAD_RECOLOUR.get('#%02x%02x%02x' % tuple(c), '#%02x%02x%02x' % tuple(c))) if k else c
+                       for k, c in enumerate(pal)]
+                if i == 1:
+                    pal[2] = hexcol('#565a46')     # CRACK: the Flats' crack network fades to faint packed seams
+            else:
+                pal = pal[:2] + [hexcol(h) for h in ('#33262c', '#553a48', '#7a5466', '#6e7c44')] + pal[6:]
         if i == 1 and not road:
             # the Flats use palette 1's WET slots for damp mud only (wet_tex stamps are road-only):
             # warmer, more saturated dark browns so seepage doesn't read as cloud shade (art-r5 D2)

@@ -366,6 +366,14 @@ What changed and why: docs/ECONOMY.md.
   runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
   pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
   neither steps at cell corners. Open: Gull Cave north faces.
+- Early-art r4 fixes (Dec 15, review milestones/early-art-r4/): Brindle bay ground is wet blue-grey silt with
+  ripple marks (ts_brindle.bay_tex, 32-px periodic; was the Flats crack block greyed), puddles of 1-3 merged lobes
+  with a dark wet rim, solid contact shadows under the beached hulls, a winding deep-water bank. Pilgrim road has
+  its own ground (ts_seabed ROAD_RECOLOUR: grey-olive packed earth, the crack network faded to seams, kelp ramps
+  as heather), heath props instead of coral, one continuous causeway (sunk stretches break one lane only),
+  stumps in short runs. Gull 2-3 use the new map flag `dim` (ambient light past the lantern, walls read).
+  `clouds` dropped from Brindle and the road (blobs read as dirt). Open: Brindle plaza/lamps/tree wall, rooms,
+  Gull 1 wall chunks, gull_4 discs, prologue lighthouse edge; Halvard holds could take `dim` too.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
