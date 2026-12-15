@@ -405,7 +405,9 @@ What changed and why: docs/ECONOMY.md.
   casts, grit and sheen, ripples only on the low-water band, `pool` ramp for muddy puddles with a thin soft rim,
   hulls seated by `mudlip()` (bay 920/1024 tiles); square lamps halved; lh_base and house_b furnished mid-room.
   Gull: `dim` maps get a 50% line-dither ring between the circles; cave_deep on the sea ramp (no violet floor);
-  gull_1 `no_face_stubs` opens one-cell wall faces. Open: pilgrim road heath material, Brindle grass variety.
+  gull_1 `no_face_stubs` opens one-cell wall faces. Pilgrim road: own ground `heath64_tex` (packed earth, grass
+  fields, heather clumps with bloom, gorse, tussocks; palette 1 WET/SALT/GRIT slots are heath colours on
+  seabed_road), posts as fence lines, a waymark cairn per screen. Open: Brindle grass variety, causeway kerb.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
