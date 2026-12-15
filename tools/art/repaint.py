@@ -1416,7 +1416,11 @@ PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features
 # bridge stroke, a shaded underside and a dark nostril. Shipped where it won its blind A/B.
 SKULL_EYES = {'solenne': ((20, 17), (29, 17)), 'rhee': ((19, 15), (29, 15)), 'brannock': ((19, 15), (29, 15)),
               'fenwick': ((20, 17), (29, 17)), 'vash': ((19, 15), (29, 15)), 'tobiah': ((19, 15), (29, 15)),
-              'orme': ((19, 16), (29, 16))}
+              'orme': ((19, 16), (29, 16)), 'ama': ((19, 15), (29, 15)), 'ambry': ((19, 16), (29, 16)),
+              'corvane': ((20, 17), (29, 17)), 'durrow': ((19, 16), (29, 16)), 'hannah': ((19, 16), (29, 16)),
+              'hob': ((19, 15), (29, 15)), 'orla': ((19, 16), (29, 16)), 'pell': ((19, 17), (29, 17)),
+              'tamsin': ((19, 16), (29, 16)), 'teo': ((19, 16), (29, 16)), 'tidewife': ((19, 16), (29, 16)),
+              'wick': ((19, 16), (29, 16)), 'wren': ((19, 16), (29, 16))}
 
 
 def skull_over(key, paint, yaw=16, pitch=6, cuts=(0.5, 0.72, 0.97), extra=None):
@@ -1438,7 +1442,7 @@ def skull_over(key, paint, yaw=16, pitch=6, cuts=(0.5, 0.72, 0.97), extra=None):
     return painter
 
 
-for _k in ('rhee', 'fenwick', 'brannock', 'orme', 'solenne'):      # won 3-0, 3-0, 2-1, 3-0, 3-0
+for _k in ('rhee', 'fenwick', 'brannock', 'orme', 'solenne', 'tidewife'):     # won 3-0, 3-0, 2-1, 3-0, 3-0, 3-0
     PAINTERS[_k] = (skull_over(_k, PAINTERS[_k][0]), PAINTERS[_k][1])
 
 
