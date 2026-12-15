@@ -227,6 +227,10 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    floor dressing `grate_decal` (teal conduit light between bars), `hatch_decal`, `sweep_decal` (the groove
    under each bob's shadow path), all floor palette only. clockfx_art: the bob is lit as metal (hard bands, a
    reflected lower edge, white streak) and the rod is 2 px of gold + a brown side.
+   Art r6 P2: `niche_strip` (the Hall, not the wells' glass) has a riveted bronze band under the cap and over
+   the plinth course and a toothed bronze wheel between each two niches; `statue_decal` plinths are bronze-bound
+   with a bronze name plate; each relic sits on a `relic_slab` (iron, brass rim); `spindle_decal` (the
+   Regulator at rest in the shaft) is a 64x80 flyball governor.
    Art r4 P2: `plate_floor` adds plate variants (tread lozenges, brass inlay band, oil stain, crack) on one
    plate in five and fewer dark plates (r5 dropped the brass inlay: an orphan gold dash); `_post` darkens 3 px of floor along each wall's foot; the shaft uses
    dressing `conduit_q` (pipe light a step lower); the Hall's back row are `big` statues; the crown has a

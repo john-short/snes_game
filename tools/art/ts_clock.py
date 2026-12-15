@@ -672,6 +672,32 @@ def niche_strip(w, seed, fh, glass=False):
                 c.set(nx - 1 + r.randrange(2), yy, SOOT)
     for x in range(P_):
         c.set(x, fh - 4, ST[3]); c.set(x, fh - 3, ST[2]); c.set(x, fh - 2, ST[1]); c.set(x, fh - 1, S_OUT)
+    if not glass:
+        # art r6 P2 (the Hall read as a stone castle, not part of the clock): a riveted bronze band under the
+        # cap and over the plinth course, and a toothed bronze wheel let into the wall between each two niches
+        for x in range(P_):
+            c.set(x, 4, BZ[2]); c.set(x, 5, BZ[0] if x % 8 else BZ[2])
+            c.set(x, fh - 5, BZ[1] if x % 8 else BZ[2])
+        gy = (6 + fh - 7) // 2 + 1
+        for gx in range(0, P_, 48):
+            for yy in range(gy - 8, gy + 9):
+                for xx in range(gx - 8, gx + 9):
+                    dx, dy = xx - gx, yy - gy
+                    d = math.hypot(dx, dy)
+                    tooth = (math.floor((math.atan2(dy, dx) + math.pi) / (2 * math.pi) * 20) % 2) == 0
+                    X_ = xx % P_
+                    if d <= 5.2 or (d <= 6.6 and tooth):
+                        lit = dx + dy < 0
+                        col = BZ[2] if lit else BZ[1]
+                        if d <= 3.6:
+                            col = ST[0]                                  # the web, dark
+                        if (d <= 3.6) and (abs(dx) < 0.8 or abs(dy) < 0.8):
+                            col = BZ[0]                                  # four spokes
+                        if d <= 1.4:
+                            col = BZ[2]
+                        c.set(X_, yy, col)
+                    elif d <= 7.6 and (dx + dy > 0):
+                        c.set(X_, yy, ST[0])                             # its shadow in the wall
     return _tile_strip(c, w, fh, P_)
 
 
@@ -1033,6 +1059,12 @@ def statue_decal(kind='k1', big=False, empty=False, lamp=False):
     cv[py:Hh - 1, W - 3:W - 1] = ST[1]
     cv[Hh - 3:Hh - 1, 1:W - 1] = ST[0]
     cv[py + pl_h - 6, 4:W - 4] = ST[0]                   # the name band
+    # art r6 P2: bronze bands bind the plinth (its top edge and foot), the name band a bronze plate
+    cv[py, 1:W - 1] = BZ[2]
+    cv[py + 1, 1:W - 1] = BZ[1]
+    cv[Hh - 4, 1:W - 1] = BZ[1]
+    cv[py + pl_h - 6, 4:W - 4] = BZ[0]
+    cv[py + pl_h - 7, 4:W - 4] = BZ[1]
     # the flame cup, carved in the plinth's face
     fx = W // 2
     fy = py + 4
@@ -1293,6 +1325,21 @@ def medallion_decal(r=15):
 # by the plinth at statue column x (top row first, as in rooms()): relic name per column
 RELICS_TOP = {8: 'sou_wester', 12: 'anchor_board', 16: 'logbook', 20: 'oar', 24: 'mitten', 28: 'books', 32: 'basket'}
 RELICS_BOT = {8: 'buoy', 12: 'candles', 16: 'cap', 20: 'lamp_one', 24: 'fish_basket', 28: 'bundle', 32: 'chisel'}
+
+
+def relic_slab():
+    """22x8: a low iron slab with a brass rim under a relic, so the relics read as laid out, not dropped
+    (art r6 P2; floor palette only)."""
+    xs, ys = _grid(8, 22)
+    xs, ys = xs.astype(int), ys.astype(int)
+    out = np.full((8, 22), PL[1])
+    out[ys <= 1] = BR[1]
+    out[ys == 0] = BR[2]
+    out[(ys >= 2) & (ys <= 4)] = PL[2]
+    out[ys >= 6] = SH
+    out[(xs == 0) | (xs == 21)] = OUT
+    out[(ys == 3) & ((xs == 2) | (xs == 19))] = GLINT
+    return _np_canvas(out)
 
 
 def statue_shadow(col, F, x0, y0, w, h):
@@ -1698,19 +1745,55 @@ def beam_decal(w=168, post=(12, 156), drop=12):
 
 
 def spindle_decal():
-    """The Regulator at rest (field): a brass spindle with two balls hanging slack."""
-    c = Canvas(40, 48)
-    c.rect(18, 0, 4, 40, MB[2]); c.rect(18, 0, 1, 40, MB[4]); c.rect(21, 0, 1, 40, MB[1])
-    c.rect(12, 38, 16, 8, MB[1]); c.rect(12, 38, 16, 2, MB[3])
+    """The Regulator at rest (field): a flyball governor as tall as two people (art r6 P2: the 40x48 post
+    read as a tiny prop for a boss). An iron housing with a dial, a brass collar, the spindle, two arms
+    with heavy brass balls hanging slack, a toothed crown wheel at the top. Machine palette, no cycled slots."""
+    W_, H_ = 64, 80
+    a = np.zeros((H_, W_), int)
+    xs, ys = _grid(H_, W_)
+    cx = 32
+    # the housing: an iron drum, lit left
+    hm = (np.abs(xs - cx + 0.5) < 15) & (ys >= 60) & (ys < 78)
+    t = (xs - cx + 15) / 30.0
+    a[hm] = np.where(t < 0.25, MI[3], np.where(t < 0.7, MI[2], MI[1]))[hm]
+    a[hm & (ys < 62)] = MI[3]
+    a[(np.abs(xs - cx + 0.5) < 15) & (ys >= 76) & (ys < 78)] = MI[0]
+    dial = np.hypot(xs - cx + 0.5, ys - 69) < 5
+    a[dial] = MB[5]
+    a[dial & (np.hypot(xs - cx + 0.5, ys - 69) > 4)] = MB[1]
+    a[(np.abs(xs - cx + 0.5) < 0.6) & (ys >= 66) & (ys < 69)] = M_INK            # the needle
+    a[(np.abs(xs - cx + 0.5) < 15) & (np.abs(ys - 60) < 1)] = MB[3]               # the collar band
+    a[(np.abs(xs - cx + 0.5) < 15) & (np.abs(ys - 74) < 0.6)] = MB[1]
+    # the spindle
+    sp = (np.abs(xs - cx + 0.5) < 2.5) & (ys >= 8) & (ys < 60)
+    a[sp] = MB[2]
+    a[sp & (xs < cx - 1)] = MB[4]
+    a[sp & (xs >= cx + 1)] = MB[1]
+    # the sleeve on the spindle the arms pull up and down, and its link arms
+    sl = (np.abs(xs - cx + 0.5) < 5) & (ys >= 40) & (ys < 46)
+    a[sl] = np.where(xs < cx, MB[3], MB[1])[sl]
     for side in (-1, 1):
-        for k in range(14):
-            c.set(20 + side * (2 + k // 2), 10 + k, MI[3])
-        bx = 20 + side * 10
-        for y in range(22, 32):
-            for x in range(bx - 5, bx + 5):
-                dd = (x - bx + 0.5) ** 2 + (y - 27 + 0.5) ** 2
-                if dd <= 22:
-                    c.set(x, y, MB[4] if (x < bx and y < 27) else (MB[2] if x < bx + 2 else MB[1]))
+        bx, by = cx + side * 18, 34
+        for k in range(30):                                       # the arm: hinge at the top to the ball
+            f = k / 29.0
+            x = int(round(cx + side * (2 + f * (abs(bx - cx) - 2)))); y = int(round(12 + f * (by - 12)))
+            a[y, x] = MI[3]; a[y + 1, x] = MI[1]
+        for k in range(12):                                       # the link from the ball's arm to the sleeve
+            f = k / 11.0
+            x = int(round(cx + side * (4 + f * 9))); y = int(round(42 - f * 14))
+            a[y, x] = MI[2]
+        d = np.hypot(xs - bx + 0.5, ys - by)
+        ball = d <= 7.5
+        lit = -(xs - bx) - (ys - by)
+        a[ball] = np.where(lit > 5, MB[5], np.where(lit > 0, MB[4], np.where(lit > -6, MB[2], MB[1])))[ball]
+        a[ball & (np.hypot(xs - bx + 3, ys - by + 3) < 1.5)] = MB[5]
+    # the crown wheel at the top: a toothed bronze disc seen edge-on, and the bevel gear driving it
+    cw = (np.abs(xs - cx + 0.5) < 11) & (ys >= 4) & (ys < 10)
+    a[cw] = MB[3]
+    a[cw & (ys == 4) & ((xs % 3) == 0)] = 0
+    a[cw & (ys >= 8)] = MB[1]
+    a[(np.abs(xs - cx + 0.5) < 4) & (ys >= 0) & (ys < 4)] = MB[2]
+    c = _np_canvas(a)
     c.outline(M_INK)
     return c
 
@@ -1967,8 +2050,8 @@ def rooms():
                ('rect', C(9), C(16), C(11), C(18)), ('rect', C(14), C(25), C(16), C(27)),
                ('rect', C(3), C(6), C(5), C(9))],
         features=[(C(12), 'conduit'), (C(20), 'conduit'), (C(3) + 4, 'arch', C(6))],
-        decals=[(C(14) - 4, C(34) - 20, spindle_decal()), (C(8), C(4) - 8, beam_decal())],
-        block=[(C(14) - 4 + 12, C(34) + 12, C(14) - 4 + 28, C(34) + 28)],
+        decals=[(C(14) - 16, C(34) - 52, spindle_decal()), (C(8), C(4) - 8, beam_decal())],
+        block=[(C(14) + 2, C(34) + 12, C(14) + 30, C(34) + 28)],
         pools=[(C(4) + 8, C(7) + 14), (C(22) + 8, C(33) + 14)],
         # art r6: each ledge's groove where its bob's shadow runs (rows 11, 20, 29: ch8.py), and a grate
         post_decals=[(C(3) + 4, C(y + 1) + 1, sweep_decal(C(20) - 8)) for y in (11, 20, 29)]
@@ -2006,7 +2089,9 @@ def rooms():
                ('rect', C(38), C(14), C(40), C(16))],
         features=[(C(2), 'conduit'), (C(37) + 8, 'conduit')],      # review r2: a hall wall, not the pipe grille
         decals=statues + door_shut,
-        post_decals=[(C(x) + 32, C(12), relic_decal(n)) for x, n in RELICS_TOP.items()]
+        # art r6 P2: the relics in a row read as clutter; each sits on its own iron offering slab
+        post_decals=[(C(x) + 29, C(y) + 11, relic_slab()) for x in RELICS_TOP for y in (12, 19)]
+                    + [(C(x) + 32, C(12), relic_decal(n)) for x, n in RELICS_TOP.items()]
                     + [(C(x) + 32, C(19), relic_decal(n)) for x, n in RELICS_BOT.items()],
         block=sblock + [(C(37), C(14), C(38), C(16))]
               + [(C(x) + 34, C(y) + 4, C(x) + 46, C(y) + 14) for x in RELICS_TOP for y in (12, 19)],
