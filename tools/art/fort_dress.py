@@ -818,3 +818,103 @@ def merlon(seed=0):
     cv.rect(0, 0, 14, 7, GRAN[5]); cv.hline(0, 0, 14, GRAN[5]); cv.rect(0, 5, 14, 2, GRAN[3])
     cv.rect(0, 7, 14, 6, GRAN[2]); cv.vline(13, 1, 12, GRAN[1]); cv.hline(0, 13, 14, W_OUT)
     return Piece(cv, block=(0, 0, 14, 7), sh=2, out=W_OUT)
+
+
+def handcart(seed=0, load='sacks'):
+    """A two-wheeled hand cart, shafts to the west, loaded with sacks or kegs."""
+    cv = Canvas(40, 26)
+    _box(cv, 8, 6, 26, 14, 5, seed=seed)
+    cv.hline(0, 12, 9, WOOD[2]); cv.hline(0, 15, 9, WOOD[2]); cv.hline(0, 13, 9, WOOD[4])
+    for wx in (12, 30):
+        K.lit_ellipse(cv, wx, 19, 4, 5, [WOOD[1], WOOD[2], WOOD[3], WOOD[4]])
+        cv.ellipse(wx, 19, 1.2, 1.4, IRON[1])
+    if load == 'sacks':
+        for (x, y) in ((14, 6), (22, 5), (18, 2)):
+            K.lit_ellipse(cv, x, y + 3, 5, 4, [CANVAS[0], CANVAS[0], CANVAS[1], CANVAS[2]])
+            cv.set(x, y, TAR[0])
+    else:
+        for x in (14, 24):
+            K.lit_ellipse(cv, x, 6, 5, 5, WOOD[1:], light=(-0.7, -0.5))
+            cv.hline(x - 4, 4, 9, IRON[1]); cv.hline(x - 4, 8, 9, IRON[1])
+    return Piece(cv, block=(6, 10, 36, 24), sh=4)
+
+
+def dummy(seed=0, hit=False):
+    """A drill dummy: a straw man on a post, a painted target on his chest."""
+    cv = Canvas(18, 34)
+    cv.vline(9, 14, 19, WOOD[2]); cv.vline(8, 14, 19, WOOD[3])
+    cv.hline(2, 13, 14, WOOD[3]); cv.hline(2, 14, 14, WOOD[1])
+    K.lit_ellipse(cv, 9, 16, 6, 7, [CANVAS[0], CANVAS[0], CANVAS[1], CANVAS[2]])
+    K.lit_ellipse(cv, 9, 6, 4, 4, [CANVAS[0], CANVAS[1], CANVAS[2]])
+    cv.ellipse(9, 16, 3, 3, RED[1], fill=False); cv.set(9, 16, RED[1])
+    for (x, y) in ((4, 10), (14, 12), (6, 20)):
+        cv.set(x, y, CANVAS[2]); cv.set(x - 1, y + 1, CANVAS[1])
+    if hit:
+        cv.line(12, 15, 17, 11, WOOD[4])
+    cv.ellipse(9, 32, 4, 1.5, WOOD[1])
+    return Piece(cv, block=(5, 26, 13, 34), sh=5)
+
+
+def sandbags(w=36, rows=2, seed=0):
+    """A low wall of sandbags, laid in staggered courses."""
+    r = random.Random(seed)
+    cv = Canvas(w, 6 + rows * 5)
+    for row in range(rows):
+        y = 3 + (rows - 1 - row) * 5
+        x = 2 + (3 if row % 2 else 0)
+        while x < w - 6:
+            bw = r.choice((8, 9, 10))
+            K.lit_ellipse(cv, x + bw // 2, y + 2, bw // 2, 3, [CANVAS[0], CANVAS[0], CANVAS[1], CANVAS[2]])
+            cv.set(x + 1, y + 2, TAR[0])
+            x += bw - 1
+    return Piece(cv, block=(1, 2, w - 1, 6 + rows * 5), sh=3)
+
+
+def bollard(seed=0):
+    """An iron mooring post with a turn of rope round it."""
+    cv = Canvas(12, 16)
+    cv.rect(3, 3, 6, 10, IRON[2]); cv.vline(3, 3, 10, IRON[4]); cv.vline(8, 3, 10, IRON[1])
+    K.lit_ellipse(cv, 6, 3, 4, 2, IRON[1:5])
+    cv.hline(2, 8, 8, CANVAS[1]); cv.hline(2, 9, 8, CANVAS[0])
+    return Piece(cv, block=(2, 8, 10, 14), sh=3)
+
+
+def rope_coil(rr=6, seed=0):
+    cv = Canvas(int(rr * 2 + 6), int(rr * 2 + 4))
+    coil(cv, rr + 2, rr + 1, rr)
+    return Piece(cv, flat=False, block=(0, 0, 1, 1), sh=1)
+
+
+def net_heap(seed=0, w=34, h=16):
+    """A fishing net heaped to dry, its cork floats along the top."""
+    r = random.Random(seed)
+    cv = Canvas(w, h)
+    for y in range(h):
+        for x in range(w):
+            e = ((x - w / 2) / (w / 2 - 1)) ** 2 + ((y - h / 2) / (h / 2 - 1)) ** 2
+            if e <= 1 + r.uniform(-0.15, 0.1):
+                cv.set(x, y, CANVAS[0] if (x + y) % 3 == 0 or (x - y) % 3 == 0 else WOOD[1])
+    for k in range(5):
+        x = 4 + k * (w - 8) // 4
+        cv.rect(x, 3 + (k % 2), 3, 2, CANVAS[2])
+    return Piece(cv, block=(2, 4, w - 2, h - 2), sh=2)
+
+
+def nest(seed=0, rx=20, ry=8):
+    """A nest of shoal things in the straw: a ring of torn sailcloth and weed,
+    a hollow in the middle, shells and bones round it (flat: walked over)."""
+    r = random.Random(seed)
+    cv = Canvas(int(rx * 2 + 4), int(ry * 2 + 4))
+    cx, cy = rx + 2, ry + 2
+    for y in range(cv.h):
+        for x in range(cv.w):
+            e = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+            if 0.35 < e <= 1.0 and r.random() < 0.8:
+                cv.set(x, y, (CANVAS[0], CANVAS[1], WOOD[2], OLIVE[0])[(x * 3 + y * 5 + r.randrange(2)) % 4])
+            elif e <= 0.35:
+                cv.set(x, y, WOOD[1] if r.random() < 0.7 else WOOD[2])
+    for _ in range(7):
+        a = r.uniform(0, 6.283)
+        x, y = int(cx + math.cos(a) * rx * 1.05), int(cy + math.sin(a) * ry * 1.05)
+        cv.set(x, y, LINEN); cv.set(x + 1, y, CANVAS[2])
+    return Piece(cv, flat=True)

@@ -22,7 +22,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, ROOT  # noqa: E402
+from mapkit import Map, pic, ROOT  # noqa: E402
 
 ROOMS_JSON = os.path.join(ROOT, 'build', 'gfx', 'tower_rooms.json')
 GEN = os.path.join(ROOT, 'build', 'scripts', 'gen_ch6.evt')
@@ -110,6 +110,22 @@ def hask():
     m.npc(18, 23, 'varrin_elder', 'down', 'still', 'h6_elder_a', 'unless ELDERS_AWAY')   # Maro
     m.npc(21, 23, 'ash', 'down', 'still', 'h6_elder_b')   # Ash: minds the town
     m.npc(20, 24, 'varrin_elder', 'down', 'still', 'h6_elder_c', 'unless ELDERS_AWAY')   # Senn
+    # the shore at work (art, Ch6): racks of split fish, nets on poles, boats turned over, pots and
+    # baskets, bleached coral heads; only on plain coral (a prop would cut a hole in a painted cell)
+    rows = json.load(open(tileset_of('hask')[1]))['hask']
+    sizes = {'fishrack': (2, 2), 'netpoles': (2, 2), 'boat_up': (3, 1)}
+    for (x, y, nm) in ((25, 19, 'fishrack'), (2, 23, 'fishrack'), (9, 27, 'netpoles'), (8, 32, 'boat_up'),
+                       (37, 30, 'boat_up'), (2, 17, 'reefhead'), (16, 27, 'reefhead'), (41, 20, 'reefhead'),
+                       (42, 32, 'reefhead'), (31, 34, 'reefhead'), (23, 33, 'reefhead'), (5, 15, 'reefhead'),
+                       (36, 24, 'pots'), (8, 23, 'pots'), (28, 16, 'baskets'), (3, 26, 'baskets')):
+        w, h = sizes.get(nm, (1, 1))
+        if any(rows[y + dy][x + dx] not in 'fg' for dy in range(h) for dx in range(w)):
+            print(f'  hask: {nm} at {x},{y} is not on plain coral: skipped')
+            continue
+        if (w, h) == (1, 1):
+            m.set(x, y, nm)
+        else:
+            pic(m, nm, x, y)
     m.init = 'h6_init'
     m.write()
 
