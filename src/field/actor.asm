@@ -17,6 +17,7 @@ MT_PACEV  = 3
 MT_FACE   = 4
 FOG_SEE   = 72              ; fog maps: still actors farther than this (octagon, px) are not drawn
 MT_CHEST  = 5               ; treasure chest: cond flag = opened (shows 'up' frame)
+; MT_SWING = 6: a pendulum (field/clockfx.asm moves and draws it)
 
 
 ; Remove all actors.
@@ -448,6 +449,10 @@ NpcThink:
  bne +
  jmp @next
 +
+ cmp #MT_SWING           ; pendulums move by themselves (clockfx.asm)
+ bne +
+ jmp @next
++
  dec actor_mtimer,x
  beq +
  jmp @next
@@ -626,6 +631,12 @@ DrawActors:
 ; X = actor*2
 DrawOneActor:
  .ai16
+ lda actor_mtype,x       ; a pendulum is drawn by ClockFrame (clockfx.asm)
+ and #$007F
+ cmp #MT_SWING
+ bne +
+ rts
++
  ; fog maps (Mire Light): a still NPC or chest out past the lantern's light is lost in
  ; the fog (OBJ palettes 0-3 skip colour math, so it would float bright over it).
  ; Moving actors (bog-lights) and the party stay drawn. Art review r1 item 2.
