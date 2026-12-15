@@ -240,7 +240,10 @@ vs_sv_on:      .res 2
 vs_sv_ox:      .res 2
 vs_sv_oy:      .res 2
 vs_sv_spd:     .res 2
-text_top:      .res 2      ; nonzero: the dialogue box at the top of the screen (stage op boxtop; reset when a script ends)
+text_top:      .res 2      ; nonzero: the open dialogue box is at the top of the screen (resolved by TextOpen from text_mode)
+tp_low:        .res 2      ; TextPlace: actors under the bottom box / the top box
+tp_high:       .res 2
+text_mode:     .res 2      ; stage op boxtop: 0 auto (top when Mira stands low on screen), 1 top, 2 bottom; reset when a script ends
 vs_px:         .res 2      ; the vista tower's screen spot (offset from the centre)
 vs_py:         .res 2
 st_sky:        .res 2      ; stage op sky: stars lit (0 = off)

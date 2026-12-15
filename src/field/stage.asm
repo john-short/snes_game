@@ -296,7 +296,16 @@ StageDraw:
 StFreeSlotL:
  php
  AI16
- ldx #(NUM_ACTORS - 1) * 2
+ ldx #2                  ; first an idle slot among 1-9 (map NPCs fill from 1; scripts spawn 10+)
+-
+ lda actor_flags,x
+ and #AF_ACTIVE
+ beq @low
+ inx
+ inx
+ cpx #10 * 2
+ bcc -
+ ldx #(NUM_ACTORS - 1) * 2   ; else the highest idle slot
 -
  lda actor_flags,x
  and #AF_ACTIVE
@@ -306,6 +315,9 @@ StFreeSlotL:
  bne -
  ldx #(NUM_ACTORS - 1) * 2
 +
+ plp
+ rtl
+@low:
  plp
  rtl
 
@@ -1420,7 +1432,7 @@ StBoxTop:
  .ai16
  jsl TextClose           ; (an open box is closed where it is first)
  jsl ScrFetchL
- sta text_top
+ sta text_mode           ; 0 auto, 1 top, 2 bottom (TextOpen resolves text_top)
  rts
 
 ; ---------------------------------------------------------------------------
