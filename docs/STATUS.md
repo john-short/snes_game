@@ -692,7 +692,12 @@ What changed and why: docs/ECONOMY.md.
   faces beyond hair, hats and beards.
 - r2: right-facing frames are relit, not mirrored (`RightFrame`, 3 frames a sheet in bank `$87`); Lieutenant Brask
   has his own sheet (palette 35: grizzled, crossbelt, moustache; was `officer`); Orla carries a lit hand lamp
-  (`lamp` extra) in a darker gold coat so she reads against her hair.
+  (`lamp` extra).
+- r3 (Dec 15, portrait sweep: every faces.txt speaker next to its field sheet): Hob's brown leather coat; Tamsin's
+  darker, greyer navy (ART_STYLE 2, so she separates from Mira); Sallow a mauve hood, Orla a teal keeper's coat,
+  the Tidewives a teal hood (portrait). Senn, Ash, Tobiah, Sergeant Brannock, Captain Orme and Hannah had shared
+  `varrin_elder2`/`elder`/`officer`/`fishwife`; they now have their own sheets (palettes 36-41), and Durrow's
+  Ch5 sea-gate spawn uses `durrow`. Open: generic villagers still share palettes 4-5.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -914,7 +919,12 @@ What changed and why: docs/ECONOMY.md.
   thatch cone (`ts_tower.cone_roof`), tide pools, and shore props (`fishrack`, `netpoles`, `boat_up`, `reefhead`,
   `pots`, `baskets`; `SHORE_PROPS` in ts_fort, only in sets that name them).
 - Skerry isle: fire coral at the crags' feet, the keepers' boat on the black sand, slag, a rope coil.
-- Not changed: Gale Rock (its tileset is at 1002 of 1024 tiles; the turrets want cone roofs once tiles are freed),
+- Round 2 (Dec 15): Gale Rock's boulders and small stores became props (`boulder`, `boulder2`, `crate`, `keg`;
+  ch6.py `place_props`), which freed ~50 tiles for slate gables on the wings and gatehouse and conical spires on the
+  two turrets (`ts_tower.spire_roof`); gale_out 956 tiles. The Shoals causeway's 2:1 / 1:2 slope pieces have two
+  slab variants each (`causeway_s2a@1`..), picked per cell by mapkit.slope_run; seabed_shoals 979 tiles. The keep
+  hall's ladder-like runner was already replaced by the interiors pass (rug, long table).
+- Not changed in round 1: Gale Rock (then at 1002 of 1024 tiles),
   the dressed fort interiors (archive thread), Corvane's quarters/barracks (already dressed).
 - Tile budgets after this pass: fort_yard 993, fort_out 906, fort_sea 904, fort_kestrel 451, hask 1003,
   skerry_out 1008 (limit 1024).
