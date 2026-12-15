@@ -31,10 +31,10 @@ PALETTES = [
     # 2 Pell: blond, academy green robe, satchel leather
     P('#eaa880', '#dcbc58', '#357048', '#2c2830', '#b48850', boots='#5c5048', skin_d='#a85c48',
       hair_d='#8c6424', hair_l='#f8eca8', clothes_d='#183428', accent_d='#6c4428'),
-    # 3 Tamsin: black hair, a darker, greyer naval navy (Dec 15: separates from Mira's sea-blue in value
+    # 3 Tamsin: black hair (a step lighter than ink, Dec 15, so the head separates from the coat), a darker, greyer naval navy (Dec 15: separates from Mira's sea-blue in value
     #   as well as hue; ART_STYLE 2 "Hero colour identities"), white breeches and collar, brass
-    P('#e0a880', '#2c2840', '#2c3550', '#e8e8e0', '#e8c050', boots='#141020', skin_d='#a05c48',
-      hair_d='#141020', hair_l='#686286', clothes_d='#121626', pants_d='#9c9cb4', accent_d='#8c5c1c'),
+    P('#eab894', '#4a4566', '#2c3550', '#e8e8e0', '#e8c050', boots='#141020', skin_d='#bc735a',
+      hair_d='#221e34', hair_l='#8e8ab0', clothes_d='#121626', pants_d='#9c9cb4', accent_d='#8c5c1c'),
     # 4 villagers A: brown hair, moss green, tan
     P('#f0c49c', '#6c4428', '#6c8c3c', '#8c7458', '#c86c3c'),
     # 5 villagers B: straw hair, brick red, blue
@@ -140,6 +140,9 @@ PALETTES = [
     P('#f0c49c', '#8a4e2c', '#3c6a8c', '#2c3a4c', '#c8b488', boots='#3a2a20'),
     # 43 village women: dark hair, a mustard-ochre dress, a rust apron string
     P('#e8b48c', '#3a2820', '#b08a3c', '#5a4a3a', '#a04a30', boots='#3a2a20'),
+    # 44 Proctor Fenwick (portrait costume pass, Dec 15): a plum proctor's coat and cap, grey hair, spectacles
+    P('#e8b894', '#9a96a0', '#4e3e56', '#2a2430', '#e8e4d8', boots='#18141c', clothes_d='#211a26',
+      hair_l='#cfccd4', accent_d='#9488a4'),
 ]
 
 # sheets: name -> (palette id, fieldcast spec)
@@ -174,7 +177,7 @@ SHEETS = [
     ('solenne', 16, dict(hair='bun', lower='robe', body='stooped', extras=('shawl',))),
     ('marine', 20, dict(hair='shako', extras=('xbelts',))),               # Admiralty marine (Ch5 field)
     ('hound', 21, dict()),                                                # a fort watch hound (hound_frames)
-    ('vash', 10, dict(hair='bald', body='broad', lower='coat', extras=('beard', 'epaulettes', 'buttons'))),
+    ('vash', 10, dict(hair='bald', body='broad', lower='coat', extras=('beard', 'epaulettes', 'buttons'))),   # no sash: at 16 px the gold sash between the trims read as a 'Z'
     # Hask townsfolk (Ch6): grey and brown and silver, slimmer than Osk and not in his oilskin
     ('varrin', 22, dict(head='wolf', extras=('apron', 'tail-wolf'))),                     # brown: the fisher
     ('varrin_elder', 25, dict(head='wolf', lower='robe', body='stooped', extras=('cane', 'tail-wolf'))),  # Maro
@@ -194,9 +197,10 @@ SHEETS = [
     ('senn', 36, dict(head='wolf', lower='robe', body='stooped', extras=('shawl', 'cane', 'tail-wolf'))),
     ('ash', 37, dict(head='wolf', lower='coat', extras=('buttons', 'tail-wolf'))),
     ('tobiah', 38, dict(hair='bald', body='stooped', extras=('beard', 'cane'))),
-    ('brannock', 39, dict(hair='crop', lower='tails', extras=('buttons', 'crossbelt'))),
+    ('brannock', 39, dict(hair='crop', lower='tails', extras=('sash',))),        # red sash (portrait costume pass)
     ('orme', 40, dict(hair='cap', lower='tails', extras=('epaulettes', 'buttons'))),
     ('hannah', 41, dict(hair='long', lower='dress', extras=('shawl',))),
+    ('fenwick', 44, dict(hair='cap', lower='coat', extras=('collar', 'goggles'))),   # Proctor Fenwick
 ]
 
 FRAMES_PER_SHEET = 9
