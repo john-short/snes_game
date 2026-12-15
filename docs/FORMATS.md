@@ -23,7 +23,7 @@ The generator named in each heading is the source of truth: change it and the 65
   Chests are appended as NPCs with move type 5. A chest's flag means "opened", and chests always spawn.
 - Condition word: 0 = always; otherwise a flag id, with the high bit meaning "unless" (see `CheckCondition`).
 - Warps (7 bytes): x, y, map (word), dest x, dest y, dir. Triggers (6): x, y, condition (word), script (word). Signs (4): x, y, script (word).
-- `MapTable` (bank `$B0`) holds a 3-byte pointer per map id, and `MapNameTable` a word pointer to each zero-terminated name.
+- `MapTable` (bank `$B0`) holds a 3-byte pointer per map id (a map whose metatile + attribute table is identical to an earlier map's has no table of its own: its header's `mt`/`attr` long pointers name the earlier map's labels, which may be in another bank), and `MapNameTable` a word pointer to each zero-terminated name.
 
 ## Tileset (tools/art/tileset.py, build_tilesets.py)
 - `ts_<name>.json`: `metatiles {name: [lower4, upper4, attr]}`, `terrains {name: {case: [TL,TR,BL,BR]}, attr}`, plus animations and cycles.
