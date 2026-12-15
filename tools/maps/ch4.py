@@ -191,7 +191,7 @@ def study():
     m.set(10, 6, 'chair'); m.set(10, 8, 'stool')
     m.set(3, 6, 'dresser'); m.set(3, 8, 'plant'); m.set(3, 9, 'basket')
     m.set(12, 8, 'trunk'); m.set(12, 9, 'crate'); m.set(11, 4, 'lamp')
-    m.npc(6, 5, 'solenne', 'down', 'still', 'vs_solenne')              # 1
+    m.npc(6, 5, 'solenne', 'down', 'still', 'vs_solenne', 'unless L6_SOLENNE_UP')  # 1
     m.sign(6, 6, 'vs_desk')
     m.trigger(STUDY_STAIR[0], STUDY_STAIR[1], 'vs_stair')
     m.init = 'vs_init'
