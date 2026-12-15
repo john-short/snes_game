@@ -317,20 +317,63 @@ BtM7Wake:
 @done:
  rts
 
-; HDMA ch1: BGMODE 1 (BG3 on top) on lines 0-39 (the message window, rows 1-4),
-; 7 on 40-151, 1 from 152 (the status window's top edge, bt_draw BTS_WROW)
+; HDMA ch1: BGMODE 7 on lines 0-7 (above the windows: row 0 is never drawn on), 1 (BG3 on top) on lines 8-39
+; (the message window, rows 1-4), 7 on 40-151, 1 from 152 (the status window's top edge, bt_draw BTS_WROW).
+; FX review r6 P1-1: lines 0-7 in Mode 1 showed a black strip over the Warden's wall; the Mode 1 bands are also
+; only switched in once their window is drawn (MsgShow, BtDrawList), so no frame shows a black band.
 M7ModeTable:
- .db $28, $09, $70, $07, $01, $09, $00
+ .db $08, $07, $20, $09, $70, $07, $01, $09, $00
 ; no message window up (m7_top = 0): Mode 7 on lines 0-151
 M7ModeFull:
  .db $40, $07, $58, $07, $01, $09, $00
-; the same while a list is up: Mode 1 on lines 0-95, the list window (rows 1-8) and
-; its description strip (rows 9-11; UI review r2 P2-7: Mode 7 hid it)
+; the same while a list is up: Mode 1 on lines 8-95, the list window (rows 1-8) and
+; its description strip (rows 9-11; UI review r2 P2-7: Mode 7 hid it; full width in Mode 7, BtDrawList)
 M7ModeList:
- .db $60, $09, $38, $07, $01, $09, $00
-; the victory results panel (window rows 1-9): Mode 1 on lines 0-87
+ .db $08, $07, $58, $09, $38, $07, $01, $09, $00
+; the victory results panel (window rows 1-9): Mode 1 on lines 8-87
 M7ModePanel:
- .db $58, $09, $40, $07, $01, $09, $00
+ .db $08, $07, $50, $09, $40, $07, $01, $09, $00
+; CGADSUB per line (ch7, indirect, FxInit) for each mode table: the Mode 7 stage reads cgadsub_shadow, the Mode 1
+; window bands and the status window a zero, so a flash or tint no longer washes the windows (FX review r6;
+; the Warden's stop tint used to be cut to the light cone, a black wedge from the eye)
+M7MathTable:
+ .db $08
+ .dw cgadsub_hdma
+ .db $20
+ .dw ZeroByte & $FFFF
+ .db $70
+ .dw cgadsub_hdma
+ .db $48
+ .dw ZeroByte & $FFFF
+ .db $00
+M7MathFull:
+ .db $40
+ .dw cgadsub_hdma
+ .db $58
+ .dw cgadsub_hdma
+ .db $48
+ .dw ZeroByte & $FFFF
+ .db $00
+M7MathList:
+ .db $08
+ .dw cgadsub_hdma
+ .db $58
+ .dw ZeroByte & $FFFF
+ .db $38
+ .dw cgadsub_hdma
+ .db $48
+ .dw ZeroByte & $FFFF
+ .db $00
+M7MathPanel:
+ .db $08
+ .dw cgadsub_hdma
+ .db $50
+ .dw ZeroByte & $FFFF
+ .db $40
+ .dw cgadsub_hdma
+ .db $48
+ .dw ZeroByte & $FFFF
+ .db $00
 
 ; An enemy announces an art: punch the zoom in (called from BtAnnounceArt).
 BtM7Punch:
@@ -418,20 +461,29 @@ BtM7Tick:
  phx
  phy
  lda #M7ModeTable & $FFFF ; the top band: 40 lines, 96 while a list is up
- ldy m7_top               ; art r9: no message up, so the plane runs from line 0 (no black band)
+ ldy #M7MathTable & $FFFF
+ ldx m7_top               ; art r9: no message up, so the plane runs from line 0 (no black band)
  bne +
  lda #M7ModeFull & $FFFF
+ ldy #M7MathFull & $FFFF
 +
  ldx bt_mcur
  cpx #$FFFE
  bne +
  lda #M7ModeList & $FFFF
+ ldy #M7MathList & $FFFF
 +
  cpx #$FFFD               ; the victory panel (BtVicPanel): 80 lines
  bne +
  lda #M7ModePanel & $FFFF
+ ldy #M7MathPanel & $FFFF
 +
  sta water_ptr
+ sty $4372                ; ch7 (FxInit): its table follows the bands (A1T is read at the frame's start)
+ A8
+ lda #^M7MathTable
+ sta $4374
+ A16
  ; colour math: the turret (backdrop halved inside the window), unless an art
  ; tints the screen (BtTint): a light art shines in the beam cone, any other
  ; element tints the whole screen as in a normal battle
@@ -450,6 +502,9 @@ BtM7Tick:
  stz cgwsel_shadow
  stz coldata2_shadow     ; an art's tint is one channel (BtTint): drop the ring's green and blue
  stz coldata3_shadow
+ lda bt_bflags
+ and #$04
+ bne @mathdone           ; the Warden: no Argus beam cone (it cut the stop's darkening to a wedge; FX review r6)
  lda bt_elem
  cmp #1                  ; light (ElemSfx order)
  bne @mathdone

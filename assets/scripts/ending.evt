@@ -8,7 +8,7 @@
 
 # ===========================================================================
 # The heart, after the song (clock_heart: Orla in the chair at 16,18; the lamp stands at
-# twelve 16,14, three 22,19, six 18,25 and nine 10,19; the party stands at 16,23)
+# twelve 18,14, three 22,19, six 18,25 and nine 10,19; the party stands at 16,23)
 # ===========================================================================
 script e8_after
   music keeper_v1           # the Sing song carries on from the fight (audio r2 P2-3)
@@ -89,17 +89,22 @@ script e8_chair
   close
   pan 16 18 2
   wait 30
+  # art r14 (the turn never seen behind white-outs): the minute hand becomes a sprite (clockfx.asm HandFrame)
+  # and sweeps on screen, XI -> half way on Tick, -> XII on Tock (30 frames each), landing on the bell
+  setflag CK_HAND
+  wait 2
+  call tw_clock_heart_nomin
+  wait 20
+  setflag CK_TICK
+  wait 30
   sfx bell
-  fadewhite 2
-  call tw_clock_heart_tick
-  whitein 10
   text "Tick."
   close
   wait 20
-  sfx bell
-  fadewhite 2
+  setflag CK_TOCK
   call tw_clock_heart_turned
-  whitein 10
+  wait 22
+  sfx bell
   text "Tock."
   close
   wait 90

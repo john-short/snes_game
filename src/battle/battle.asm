@@ -1607,6 +1607,7 @@ BtVicPanel:
                           ; lines 0-1 each frame, so a trailing upload never got past them
  jsr VpShow
  ; count up
+ jsr VpNextInit
  lda bt_xp_sum
  ldx bt_xp_sum+2
  beq +
@@ -1660,7 +1661,13 @@ BtVicPanel:
  lsr a                    ; VWF numbers + upload went over the frame: lag in
  bcc +                    ; every short fight's results, FX review r4)
  jsr VpCounts
+ bra ++
 +
+ lda bt_frame             ; the frames between: two members' Next (r6 P2-6)
+ lsr a
+ and #$0001
+ jsr VpNexts
+++
  lda bt_frame
  and #$0003
  bne +
@@ -1676,7 +1683,20 @@ BtVicPanel:
  cmp bt_gold_sum
  bne @count
  jsr VpCounts             ; (the totals, whichever frame the count ended on)
- lda #20
+ jsr BtFrame
+ lda #0
+ jsr VpNexts
+ jsr BtFrame
+ lda #1
+ jsr VpNexts
+ ldx #0                   ; bt_vgain back to empty gain records for BtGainXp
+-
+ stz bt_vgain,x
+ inx
+ inx
+ cpx #16
+ bne -
+ lda #18
  jsr BtWait
  ; experience for living members (no text: BtGainXp fills bt_vgain/bt_varts)
  ldx #0
@@ -1694,6 +1714,7 @@ BtVicPanel:
  bne @p
  ; the rows again with the new levels
  jsr VpPartyRows
+ jsr BtDrawStatus         ; and the status rows' new max HP/LP (they kept the old: FX review r6 P2-6)
  jsr VpAnyLevel
  bcc +
  lda #SFX_LEVELUP
@@ -1899,6 +1920,140 @@ VpClearBox:
  cmp t3
  bcc @y
  ply
+ plx
+ rts
+
+; The results' "Next" counts down with the EXP (FX review r6 P2-6: it jumped at the end). Before the count:
+; per living slot under MAX_LEVEL, bt_vgain+slot = EXP to the next level now, bt_vgain+8+slot = its share of
+; the fight's EXP (BtXpShare); $FFFF = no count-down. (bt_vgain is free until BtGainXp: cleared after the count.)
+VpNextInit:
+ .ai16
+ ldx #0
+@s:
+ lda #$FFFF
+ sta bt_vgain,x
+ lda b_flags,x
+ and #BF_ALIVE
+ beq @n
+ phx
+ lda b_id,x
+ jsl CharOffset
+ txy
+ plx
+ lda chars+CHR_LEVEL,y
+ cmp #MAX_LEVEL
+ bcs @n
+ phx
+ jsr BtXpShare
+ lda chars+CHR_LEVEL,y
+ inc a
+ asl a
+ asl a
+ tax
+ lda.l XpTable,x
+ sec
+ sbc chars+CHR_XP,y
+ plx
+ sta bt_vgain,x
+ lda bt_xp_mem
+ ldy bt_xp_mem+2
+ beq +
+ lda #$FFFF
++
+ sta bt_vgain+8,x
+@n:
+ inx
+ inx
+ cpx #NB_PARTY*2
+ bne @s
+ rts
+
+; Redraw two slots' Next (A = 0: slots 0-1, 1: slots 2-3): EXP to go less share * shown / total, at least 0.
+VpNexts:
+ .ai16
+ asl a
+ asl a
+ tax
+ jsr @one
+ inx
+ inx
+@one:
+ lda bt_vgain,x
+ cmp #$FFFF
+ bne +
+ rts
++
+ phx
+ ; t1 = shown / total in 256ths
+ lda #256
+ sta t1
+ lda bt_vexp
+ cmp bt_vxt
+ bcs @mul
+ lda bt_vxt
+ cmp #256
+ bcs @big
+ sta t1
+ lda bt_vexp
+ xba                      ; * 256 (shown < total < 256)
+ sta t0
+ bra @div
+@big:
+ xba
+ and #$00FF
+ sta t1                   ; total / 256
+ lda bt_vexp
+ sta t0
+@div:
+ jsl Div16                ; t0 = 256ths
+ lda t0
+ cmp #256
+ bcc +
+ lda #256
++
+ sta t1
+@mul:
+ lda 1,s
+ tax
+ lda bt_vgain+8,x
+ sta t0
+ jsl Mul16                ; t3:t2 = share * 256ths
+ lda t2
+ xba
+ and #$00FF
+ sta t0
+ lda t3
+ xba
+ and #$FF00
+ ora t0                   ; >> 8
+ sta t0
+ lda 1,s
+ tax
+ lda bt_vgain,x
+ sec
+ sbc t0
+ bcs +
+ lda #0
++
+ pha
+ txa                      ; the slot's row (line 2 + slot)
+ lsr a
+ clc
+ adc #2
+ jsr VpLine
+ lda #16                  ; x 128-167 (the label "Next" ends by x 122, "Level up!" starts at 170)
+ sta t0
+ lda #21
+ sta t1
+ lda vwf_y
+ sta t2
+ clc
+ adc #9
+ sta t3
+ jsr VpClearBox
+ pla
+ ldx #160
+ jsl VwfPrintNum
  plx
  rts
 
@@ -2215,44 +2370,7 @@ BtGainXp:
  lda b_id,x
  jsl CharOffset
  txy                     ; Y = record offset
- lda bt_xp_sum
- sta bt_xp_mem
- lda bt_xp_sum+2
- sta bt_xp_mem+2
- bne @add                ; 64K+ XP in one fight: never scaled
- lda chars+CHR_LEVEL,y
- sec
- sbc bt_avg_lv
- bmi @add
- cmp #3
- bcc @add
- cmp #8
- bcc +
- lda #7
-+
- sec
- sbc #3
- tax
- lda.l XpGapScale,x
- and #$00FF
- sta t1
- lda bt_xp_sum
- sta t0
- phy
- jsl Mul16               ; t3:t2 = xp * scale; share = that >> 8
- ply
- lda t2
- xba
- and #$00FF
- sta t0
- lda t3
- xba
- and #$FF00
- ora t0
- bne +
- lda #1                  ; never less than 1 XP
-+
- sta bt_xp_mem
+ jsr BtXpShare
 @add:
  lda chars+CHR_XP,y
  clc
@@ -2350,6 +2468,51 @@ BtGainXp:
 ; XP share (of 256) for a level gap of +3, +4, +5, +6, +7 and over (BtGainXp)
 XpGapScale:
  .db 205, 141, 90, 51, 26
+
+; Y = record offset: bt_xp_mem/+2 = this member's XP from the fight (the level-gap scale; BtGainXp, and the
+; results panel's Next count-down, VpNextInit). Keeps Y.
+BtXpShare:
+ .ai16
+ lda bt_xp_sum
+ sta bt_xp_mem
+ lda bt_xp_sum+2
+ sta bt_xp_mem+2
+ bne @r                ; 64K+ XP in one fight: never scaled
+ lda chars+CHR_LEVEL,y
+ sec
+ sbc bt_avg_lv
+ bmi @r
+ cmp #3
+ bcc @r
+ cmp #8
+ bcc +
+ lda #7
++
+ sec
+ sbc #3
+ tax
+ lda.l XpGapScale,x
+ and #$00FF
+ sta t1
+ lda bt_xp_sum
+ sta t0
+ phy
+ jsl Mul16               ; t3:t2 = xp * scale; share = that >> 8
+ ply
+ lda t2
+ xba
+ and #$00FF
+ sta t0
+ lda t3
+ xba
+ and #$FF00
+ ora t0
+ bne +
+ lda #1                  ; never less than 1 XP
++
+ sta bt_xp_mem
+@r:
+ rts
 
 ; Y = record offset (level already raised): set new max stats, raise HP/LP.
 BtApplyLevelStats:

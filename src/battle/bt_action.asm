@@ -669,7 +669,23 @@ StrNoRun: .db "Couldn't get away!", 0
 ; Finish an action: let numbers play out, hide the message, refresh status.
 BtActionEnd:
  .ai16
- lda #36
+ phx
+ phy
+ ldy #36
+ ldx #SLOT_ENEMY*2        ; a boss about to die: 18 frames on the number, not 36 (he stood idle ~35 frames
+-                         ; after the killing number: FX review r6 P2-4)
+ lda b_fmode,x
+ and #FM_PEND
+ beq +
+ ldy #18
++
+ inx
+ inx
+ cpx #NB*2
+ bne -
+ tya
+ ply
+ plx
  jsr BtWait
  jsr BtClearPopups
  jsr MsgHide

@@ -225,7 +225,7 @@ FxInit:
  jsr FxClearLines
  A8
  lda m7_on
- bne +
+ bne @m7
  lda #1
  sta fx_h6on
  ; ch6: mode 4 (WH0-WH3), table in $7E
@@ -235,9 +235,11 @@ FxInit:
  sta $4361
  lda #$7E
  sta $4364
+@m7:
  ; ch7: CGADSUB per line, indirect: the stage lines read cgadsub_shadow, the
  ; status window's lines a zero (flashes and tints washed the gaps around the
- ; windows, FX review r4). Not in Mode 7 battles (their own colour math).
+ ; windows, FX review r4). In Mode 7 battles too (FX review r6): BtM7Tick points it
+ ; at the table that matches the mode bands (M7MathTable..).
  lda #$40                 ; indirect, one register
  sta $4370
  lda #<CGADSUB
@@ -264,9 +266,9 @@ FxInit:
 ; status window (lines FX_STAGE_BOT-223).
 FxMathHdma:
  .db 127
- .dw cgadsub_shadow
+ .dw cgadsub_hdma
  .db FX_STAGE_BOT - 127
- .dw cgadsub_shadow
+ .dw cgadsub_hdma
  .db 224 - FX_STAGE_BOT
  .dw ZeroByte & $FFFF
  .db 0
@@ -567,7 +569,8 @@ FxTear:
  lda.l FxTearBurn,x
  and #$00FF
  ; Ch8 art r13 (the heart's entry: a flat grey flash, 3/3 read it as a glitch): the burn is lantern gold,
- ; not white (red full, green 3/4, blue 3/8), so the dimming after it goes amber, not grey
+ ; not white (red full, green 5/8, blue 1/4), so the dimming after it goes amber, not grey (Ch8 art r14: green
+ ; 3/4 and blue 3/8 dimmed through a muddy olive, 2/3)
  sta fx_s+16
  ora #$20
  A8
@@ -576,19 +579,18 @@ FxTear:
  lda fx_s+16
  lsr a
  lsr a
- sta fx_s+18
- lda fx_s+16
+ sta fx_s+18              ; v/4
+ lsr a
+ clc
+ adc fx_s+18              ; 3v/8
+ eor #$FFFF
  sec
- sbc fx_s+18
+ adc fx_s+16              ; 5v/8
  ora #$40
  A8
  sta coldata2_shadow
  A16
  lda fx_s+18
- clc
- adc fx_s+16
- lsr a
- lsr a
  ora #$80
  A8
  sta coldata3_shadow

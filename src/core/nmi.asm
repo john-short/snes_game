@@ -205,6 +205,7 @@ Nmi:
  sta CGWSEL
  lda cgadsub_shadow
  sta CGADSUB
+ sta cgadsub_hdma
  lda coldata_shadow
  sta COLDATA
  lda coldata2_shadow
