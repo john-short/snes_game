@@ -631,6 +631,44 @@ FxArtScript:
  plp
  rtl
 
+; Script for enemy slot X's Art A: EnemyArtFxTable (enemy id, Art, script; $FFFF
+; ends it) gives a boss its own version of a shared Art (Corvane's Broadside is
+; not Tamsin's); otherwise ArtFxTable.
+FxEnemyArtScript:
+ php
+ AI16
+ pha                      ; 3,s = Art
+ lda b_id,x
+ pha                      ; 1,s = enemy id
+ ldx #0
+-
+ lda.l EnemyArtFxTable,x
+ cmp #$FFFF
+ beq @base
+ cmp 1,s
+ bne +
+ lda.l EnemyArtFxTable+2,x
+ cmp 3,s
+ bne +
+ lda.l EnemyArtFxTable+4,x
+ bra @out
++
+ txa
+ clc
+ adc #6
+ tax
+ bra -
+@base:
+ lda 3,s
+ asl a
+ tax
+ lda.l ArtFxTable,x
+@out:
+ plx
+ plx
+ plp
+ rtl
+
 ; Script for hit kind A (0-3 party member, 4 enemy, 5 beast, 6 crit).
 FxHitScript:
  php
