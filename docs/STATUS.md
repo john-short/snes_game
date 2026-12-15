@@ -1049,6 +1049,14 @@ What changed and why: docs/ECONOMY.md.
   - Hurt adds sweat drops (`sweat` flag, sweat_post).
   - Hurt weapons are knocked off the enemy line.
   - `R11_OFF=ask,...` builds the frames without an ask, for A/B sheets only.
+- Battle party r14 (same method, all won, milestones/battle-party-r14/review/r14.md):
+  - Osk's attack is a harpoon arc: coiled low, unwinding, then thrust up through the strike (ask `oskatk`, 3-0 clearly).
+  - Tamsin draws from the hip and has a heavier 10 px pistol (`tamatk` plus the `pistol` flag, battle_rig.PISTOL_LEN), 3-0.
+  - Big victories: Osk punches from a crouch, then leaps with the harpoon up; Tamsin holds the pistol down, smoking,
+    then raises it in a jump (`vic`, 3-0).
+  - A back-light rim two ramp steps up on the back edge of Tamsin and Mira (`rim` flag, rim_light back2), 2-0-1.
+  - Still flagged: legs frozen through Osk's and Tamsin's attacks, first victory beats read hunched, and dark boots
+    sink on dark stages.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.

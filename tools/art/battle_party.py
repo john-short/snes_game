@@ -308,7 +308,36 @@ R11['tamsin'] = {'tamsin': {5: dict(be=(35, 25), bh=(40, 23), fe=(25, 30), fh=(2
 R11['offline'] = {'mira': {5: dict(w=-110)}, 'osk': {5: dict(w=110)}, 'pell': {5: dict(w=-110)},
                   'tamsin': {5: dict(w=-100)}}     # r13: weapons knocked off the enemy line in hurt
 R11['sweat'] = {n: {5: dict(sweat=1)} for n in ('mira', 'osk', 'pell', 'tamsin')}
-R11_ON = tuple(a for a in ('follow', 'hurt', 'states', 'motion', 'pain', 'tamsin', 'offline', 'sweat')
+R11['oskatk'] = {'osk': {   # r14: a real harpoon arc, coiled low, unwinding, thrust up through the strike
+    2: dict(pel=(31, 35), nk=(32, 25), hd=(29, 19), tilt=0.0, fe=(36, 30), fh=(38, 33), w=-25, be=(26, 30),
+            bh=(22, 32), fk=(22, 41), ff=(16, 46), bk=(34, 41), bf=(38, 46), tail='lash', brow='angry', mouth='grit'),
+    11: dict(pel=(24, 33), nk=(21, 23), hd=(18, 18), tilt=0.1, fe=(23, 28), fh=(19, 29), w=-8,
+             fk=(17, 40), ff=(12, 46), bk=(30, 41), bf=(36, 46)),
+    3: dict(pel=(20, 33), nk=(16, 23), hd=(13, 18), tilt=0.15, fe=(15, 25), fh=(11, 24), w=12,
+            fk=(12, 39), ff=(6, 46), bk=(28, 41), bf=(37, 46)),
+    12: dict(pel=(19, 34), nk=(14, 24), hd=(11, 19), tilt=0.2, fe=(14, 23), fh=(11, 21), w=25,
+             fk=(11, 40), ff=(5, 46), bk=(28, 42), bf=(37, 46), tail='lash')}}
+R11['tamatk'] = {'tamsin': {   # r14: drawn from the hip, the body turning into a bladed stance
+    2: dict(pel=(28, 33), nk=(29, 22), hd=(28, 16), tilt=0.05, fe=(30, 28), fh=(27, 33), w=-80, be=(23, 27),
+            bh=(19, 29), fk=(22, 40), ff=(17, 46), bk=(32, 40), bf=(36, 46), brow='angry', mouth='grit'),
+    11: dict(pel=(26, 32), nk=(25, 22), hd=(23, 16), fe=(20, 23), fh=(14, 24), w=-20, lines=1),
+    3: dict(pel=(23, 32), nk=(21, 21), hd=(19, 15), fe=(15, 22), fh=(11, 22), w=0, be=(27, 24), bh=(31, 27))}}
+R11['vic'] = {
+    'osk': {7: dict(pel=(26, 36), nk=(24, 27), hd=(21, 21), tilt=0.2, fe=(17, 31), fh=(11, 29), be=(30, 29),
+                    bh=(32, 33), wb=True, w=90, eyes='shut', mouth='grit', brow='happy'),     # a fist pump, crouched
+            13: dict(pel=(25, 31), nk=(25, 20), hd=(23, 14), tilt=0.3, fe=(30, 23), fh=(33, 21), w=95, wb=False,
+                     be=(19, 24), bh=(15, 22), fk=(22, 36), ff=(19, 41), bk=(30, 37), bf=(32, 42),
+                     eyes='shut', mouth='open')},                                              # a leap and a howl
+    'tamsin': {7: dict(fe=(22, 27), fh=(20, 31), w=-90, be=(31, 27), bh=(29, 32), tilt=0.1, mouth='smile',
+                       smoke=True),                                                            # pistol down, smoking
+               13: dict(fe=(18, 22), fh=(14, 17), w=80, wb=False, be=(30, 27), bh=(28, 32), tilt=0.25,
+                        mouth='open', eyes='shut', smoke=False,
+                        fk=(21, 36), ff=(18, 41), bk=(29, 37), bf=(32, 42))}}                  # pistol up, a jump
+_OFF = os.environ.get('R11_OFF', '').split(',')
+R14_RIM = 'rim' not in _OFF            # r14: back-light rim on Tamsin and Mira
+R14_PISTOL = 'pistol' not in _OFF      # r14: a 10 px pistol
+R11_ON = tuple(a for a in ('follow', 'hurt', 'states', 'motion', 'pain', 'tamsin', 'offline', 'sweat',
+                            'oskatk', 'tamatk', 'vic')
                if a not in os.environ.get('R11_OFF', '').split(','))   # R11_OFF=ask,... : A/B builds only
 
 # ---------------------------------------------------------------------------
@@ -736,6 +765,8 @@ def pose_for(name, i):
         p = pose_for(name, 7)
         p.update(POSE_EXTRA[name][13])
         p.pop('smoke', None) if 'smoke' not in POSE_EXTRA[name][13] else None
+        for ask in R11_ON:
+            p.update(R11[ask].get(name, {}).get(13, {}))
         return p
     if i == 13:                # victory pump: the raised hand comes down 3 px, the body dips 1, eyes shut
         p = pose_for(name, 7)
