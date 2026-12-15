@@ -62,8 +62,12 @@ Nmi:
 @nopal:
 
  ; ---- BG3 tilemap shadow ----
+ ldx #160                ; VWF tiles this NMI (VwfNmiUpload): 2.5 KB (a whole battle list), or 768 bytes
+ stx nmi_ptr+2           ; when the 2 KB map goes up too (never more than map + 48 tiles, the old worst case)
  lda bg3_dirty
  beq @nobg3
+ ldx #48
+ stx nmi_ptr+2
  stz bg3_dirty
  lda #$80
  sta VMAIN

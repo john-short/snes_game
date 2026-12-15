@@ -21,6 +21,12 @@ nmi_t0:  .res 2
 nmi_ptr: .res 4
 scr_ptr: .res 4      ; event script pointer
 text_ptr: .res 4     ; dialogue text pointer
+; VwfPutChar scratch (core/vwf.asm)
+vwf_off:  .res 2
+vwf_step: .res 2
+vwf_s16:  .res 2
+vwf_b16:  .res 2
+vwf_tmp:  .res 2
 dp_end:
 .endv
 .assert dp_end <= $50, "direct page vars overflow"
