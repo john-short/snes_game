@@ -35,7 +35,7 @@ def _gear(p, cx, cy, r, teeth, ramp, hub, rot=0.0, spokes=4):
 # ===========================================================================
 # The works
 # ===========================================================================
-def gear_sentinel():
+def gear_sentinel(stray=False):
     """A clockwork guard built into the Clock's works: a heavy brass-and-iron
     body on short legs, a great open gear turning in its chest, a riveted
     helm with one lamp eye, a hammer-fist raised."""
@@ -69,6 +69,17 @@ def gear_sentinel():
     p.blob(34, 10, 2.2, 1.6, [12, 13]); p.set(35, 10, 13)
     for x in (25, 28, 31):
         p.set(x, 5, 15)
+    if stray:
+        # a stray: the hammer arm torn off at the shoulder, a sparking stump and loose cable, the helm knocked
+        # askew (sprite review r2: it had the Gear Sentinel's exact pixels)
+        p.blob(43, 22, 4.6, 4.0, IR, rim=6)
+        p.blob(46, 23, 2.2, 2.4, [1, 14])
+        p.line(46, 24, 50, 30, 3); p.line(50, 30, 49, 35, 2)
+        for (x, y) in ((49, 20), (51, 22), (50, 18), (52, 25)):
+            p.set(x, y, 13)
+        p.set(48, 21, 12)
+        p.line(22, 3, 36, 6, 1)                                   # a dent across the helm
+        return p.finish(), pal
     # near arm: a hammer fist raised toward the party
     p.tube([(40, 22), (48, 18), (52, 10)], 4.6, 4.0, IR, rim=6)
     p.blob(53, 7, 6, 5, BR, rim=6)
@@ -148,7 +159,7 @@ def pendulum():
     return p.finish(), pal
 
 
-def hollow_keeper():
+def hollow_keeper(lost=False):
     """A keeper who went into the Clock and never came out: a long grey keeper's
     coat gone threadbare, hood up and empty but for two cold lights, holding a
     lantern with no flame in it, the other hand reaching. Hero proportions."""
@@ -173,6 +184,21 @@ def hollow_keeper():
     p.blob(21, 10, 7, 8, C, rim=6)
     p.blob(23, 11, 4.2, 5, [7, 7])
     p.set(23, 10, 8); p.set(26, 10, 8); p.set(23, 9, 9); p.set(26, 9, 9)
+    if lost:
+        # a Lost Keeper: the lantern held high and still burning (a sick green), the coat torn short on the
+        # near side (sprite review r2: it had the Hollow Keeper's exact pixels)
+        for x in range(22, 33):
+            for y in range(40, 52):
+                p.set(x, y, 0)
+        p.poly([(20, 38), (31, 38), (30, 42), (27, 40), (25, 44), (22, 41), (20, 44)], lambda x, y: 4)
+        p.tube([(26, 18), (31, 12), (32, 5)], 3.0, 2.6, C, rim=6)
+        p.blob(32, 4, 1.8, 1.6, [15, 15])
+        p.line(32, 6, 32, 8, 10)
+        p.blob(32, 14, 3.6, 4.6, [10, 11, 12, 13])
+        p.blob(32, 14, 2.2, 3.0, [8, 9])
+        p.line(29, 10, 35, 10, 12); p.line(29, 19, 35, 19, 11)
+        p.set(8, 35, 15); p.set(7, 35, 15)
+        return p.finish(), pal
     # near arm: the lantern held out, unlit
     p.tube([(26, 18), (31, 25), (32, 31)], 3.0, 2.6, C, rim=6)
     p.blob(32, 32, 1.8, 1.6, [15, 15])
@@ -359,13 +385,14 @@ def stray_wisp():
 
 def stray_cog():
     """A small works guard of blued steel and copper."""
-    return _recolour(gear_sentinel, {2: '#141828', 3: '#1e2a44', 4: '#2e4466', 5: '#4a6890', 6: '#7898b8',
+    return _recolour(lambda: gear_sentinel(stray=True), {2: '#141828', 3: '#1e2a44', 4: '#2e4466', 5: '#4a6890', 6: '#7898b8',
                                      7: '#401c18', 8: '#703020', 9: '#a04c30', 10: '#c87448', 11: '#e0a878'})
 
 
 def lost_keeper():
     """A keeper lost in the wells: a brown oilskin coat instead of keeper's grey."""
-    return _recolour(hollow_keeper, {2: '#20181c', 3: '#3a2c28', 4: '#58402e', 5: '#785a3c', 6: '#a08058'})
+    return _recolour(lambda: hollow_keeper(lost=True), {2: '#20181c', 3: '#3a2c28', 4: '#58402e', 5: '#785a3c',
+                                                         6: '#a08058', 8: '#a0e070', 9: '#e8ffc0'})
 
 
 # ===========================================================================
@@ -392,31 +419,44 @@ def _warden_arm(kind):
     # socket at the bottom left (where it meets the chair)
     p.blob(10, 56, 7, 5, BR, rim=9)
     p.blob(10, 56, 2.4, 2.0, [15, 15])
-    # three segments: up, bent forward, then the blade
+    # three segments: up, bent forward, then the tool; each material has its own build and its own tool
+    # (sprite review r2: four recolours of one crescent read as tusks)
+    th = {'brass': (3.6, 2.8), 'frost': (3.0, 2.2), 'iron': (4.4, 3.4), 'glass': (2.6, 1.8)}[kind]
     j1, j2, j3 = (10, 54), (5, 34), (20, 18)
-    p.tube([j1, (6, 44), j2], 3.6, 2.6, M, rim=3)
-    p.tube([j2, (11, 24), j3], 2.8, 2.2, M, rim=3)
+    p.tube([j1, (6, 44), j2], th[0], th[0] - 0.8, M, rim=3)
+    p.tube([j2, (11, 24), j3], th[1], th[1] - 0.4, M, rim=3)
     for (x, y) in ((4, 44), (9, 27)):                             # spurs at the knuckles, beetle-like
         p.line(x, y, x - 3, y + 3, M[1])
     for (x, y) in (j2, j3):
         p.blob(x, y, 3.2, 3.2, BR, rim=9)
         p.set(x, y, 15)
-    # the clock-hand blade: a long tapered spade pointing at the party
-    p.poly([(20, 15), (34, 11), (35, 15), (20, 21)], lambda x, y: M[4] if y < 15 else M[2])
-    p.poly([(32, 6), (43, 12), (32, 19), (28, 13)], lambda x, y: M[4] if y < 12 else M[2])   # the spade head
-    p.set(36, 12, M[0]); p.set(37, 12, M[0])                      # pierced, like a clock hand's
-    p.line(22, 15, 33, 12, M[5]); p.line(32, 7, 41, 11, M[5])
-    # material touches
-    if kind == 'brass':
-        for (x, y) in ((9, 44), (8, 38), (15, 23), (19, 19)):
+    if kind == 'brass':                                           # a gear-arm: a toothed wheel and a stamp
+        for (x, y) in ((9, 44), (8, 38), (15, 23)):
             p.set(x, y, 12)
-    elif kind == 'frost':
-        for (x, y, L) in ((6, 46, 4), (5, 36, 3), (13, 26, 3), (18, 22, 4), (30, 17, 3)):
+        _gear(p, 31, 13, 8, 10, [M[0], M[2], M[3], M[4], M[5]], [8, 9], rot=0.3)
+        p.blob(31, 13, 2.2, 2.2, [15, 15])
+        p.tube([j3, (25, 15)], 2.6, 2.4, M)
+        p.poly([(37, 20), (43, 22), (41, 28), (35, 26)], lambda x, y: M[4] if y < 24 else M[2])
+    elif kind == 'frost':                                         # an icicle claw: three long spikes
+        for (dx, dy, L) in ((1.0, -0.55, 21), (1.0, -0.05, 19), (0.85, 0.45, 15)):
+            n = math.hypot(dx, dy)
+            ex, ey = j3[0] + dx / n * L, j3[1] + dy / n * L
+            p.poly([(j3[0], j3[1] - 2), (ex, ey), (j3[0], j3[1] + 2)], lambda x, y: M[4] if y < j3[1] else M[2])
+            p.line(j3[0] + 2, j3[1], round(ex), round(ey), M[5])
+        for (x, y, L) in ((6, 46, 4), (5, 36, 3), (13, 26, 3)):
             p.line(x, y, x - 1, y + L, 7)
-    elif kind == 'iron':
-        for (x, y) in ((10, 48), (9, 42), (8, 36), (12, 26), (17, 21), (21, 17)):
+    elif kind == 'iron':                                          # a heavy hook, riveted, point turned back
+        cx, cy, r = 30, 16, 9
+        for k in range(15):
+            a = math.pi * (1.05 - k * 0.1)
+            p.blob(cx + math.cos(a) * r, cy - math.sin(a) * r, 3.0 - k * 0.12, 3.0 - k * 0.12, M[1:5])
+        p.poly([(37, 22), (33, 21), (35, 27)], M[4])
+        for (x, y) in ((10, 48), (9, 42), (8, 36), (12, 26), (22, 9), (29, 6)):
             p.set(x, y, 7); p.set(x + 1, y + 1, 1)
-    else:                                                         # glass: facets and a light inside
+    else:                                                         # glass: one long thin clock-hand blade
+        p.poly([(20, 16), (43, 5), (44, 7), (20, 20)], lambda x, y: M[4] if y < 12 else M[2])
+        p.line(21, 17, 42, 6, M[5])
+        p.blob(27, 13, 2.6, 2.6, [M[1], M[3]]); p.set(27, 13, 13)   # a lens set in the hand
         for (a, b) in (((7, 50), (11, 40)), ((8, 36), (12, 30)), ((12, 26), (20, 18))):
             p.line(a[0], a[1], b[0], b[1], 7)
         p.set(9, 44, 13); p.set(16, 22, 14)
