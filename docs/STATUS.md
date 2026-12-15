@@ -334,6 +334,11 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r7 fixes (review 7.0, milestones/ch8-art-r7/): the Warden's face phase has the works' wall round the face
+  in the Mode 7 plane (iron panels, gear trains), the face no longer turns and its punch is a quarter; wheel
+  spokes step every 7 frames with a dim trail behind the bright set; two crown-wheel pits and light bands in the
+  escapement. Open: the Tick mosaic over the face (battle FX thread), r7 P2s (heart face, Hall statues, gear
+  axle housings).
 - Art r6 fixes (review 6.9, milestones/ch8-art-r6/): `clock_well` backdrop repainted as the well itself (brass
   dial rim, teal water, brass-banded wall, gears above); wheel spokes turn as four 15-degree sets with no dark
   frame; kept lamps' pools 88x44 and the lantern-down dim is cold (per-channel subtract); bob lit as metal, 2 px
@@ -1033,6 +1038,11 @@ What changed and why: docs/ECONOMY.md.
   arc, thick = 0.6 x weapon length at the blade); overshooting follow-throughs; hurt = thrown back, chin up, face
   clear; weak = one knee down, head hung, weapon planted; Mira's cast = palm out with the light, blade held back.
   The pose overrides live in battle_party.R11 by ask (R11_ON lists the shipped ones), so a loser drops whole.
+- Battle party r12 (same method, milestones/battle-party-r12/review/r12.md). Shipped:
+  - Osk's wake 6.5 px wide with a light core, and Tamsin's speed lines (`lines` flag on pose 11): 3-0.
+  - Pain faces in hurt (tilt 0.15) and Tamsin's flung arm: 2-1.
+  - Tamsin's weak frame with her face clear: 3-0.
+  - A cast light with a 3x3 core, a ring and 5 px rays (glow_post): 3-0, clearly.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.

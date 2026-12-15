@@ -40,6 +40,7 @@ import gfx  # noqa: E402
 
 SIZE = 128
 H0, N0, T0, D0, I0, R0 = 17, 33, 49, 65, 81, 97
+WI, WB = 112, 119          # art r7: the works' wall round the face, iron (7) and dark brass (8) ramps
 
 BRASS = [(30, 18, 8), (58, 36, 14), (92, 60, 22), (128, 90, 34), (166, 124, 50), (204, 162, 78),
          (234, 200, 118), (252, 234, 172), (255, 250, 220)]
@@ -76,7 +77,17 @@ def palette(dark=False):
     rim = BRASS if not dark else [tuple(int(v * 0.5) for v in c) for c in BRASS]
     for i, c in enumerate(rim):
         pal[R0 + i] = c
+    k = 0.55 if dark else 1.0
+    for i, c in enumerate(WALL_IRON):
+        pal[WI + i] = tuple(int(v * k) for v in c)
+    for i, c in enumerate(WALL_BRASS):
+        pal[WB + i] = tuple(int(v * k) for v in c)
     return pal
+
+
+WALL_IRON = [(12, 9, 10), (20, 15, 14), (30, 22, 19), (40, 30, 25), (54, 40, 32), (70, 52, 40), (90, 68, 52)]
+WALL_BRASS = [(36, 20, 8), (60, 34, 12), (90, 54, 18), (122, 76, 26), (154, 100, 36), (186, 128, 50),
+              (212, 156, 72), (232, 186, 100)]
 
 
 def text_mask(word):
@@ -187,10 +198,90 @@ def draw():
     return img
 
 
+# review r7 P1: the face phase sat on a near-empty gradient, cheaper than the arms phase's gear wall before it.
+# The plane round the face (a Mode 7 picture can't have a second layer) now carries the works' wall: riveted iron
+# panels, trains of meshing gears let into the wall, a dark foot where the floor starts (below that the
+# plane is transparent, so the floor glow and the gold ring still show). Periodic in 32 px cells so its tiles repeat
+# (256 chars in all). The face no longer turns (bt_mode7.asm), so the wall stays put; it scales with the face.
+ML, MU = 6, 3              # tiles of wall left of and above the face
+MW, MH = 40, 19            # the map: 40 x 19 tiles (the face at ML, MU)
+WALL_ROWS = 15             # wall rows; the plane is transparent below (screen line ~124 at rest)
+GEAR_CELLS = [(7, 1), (8, 1), (8, 2), (9, 0), (0, 2)]   # 32 px cells holding a gear
+# (col, row): side by side neighbours mesh (32 px apart, 15 px radius with teeth), so they read as trains
+
+
+def _gear_cell(big=False):
+    g = np.zeros((32, 32), dtype=np.int32)
+    yy, xx = np.mgrid[0:32, 0:32].astype(float)
+    dx, dy = xx - 15.5, yy - 15.5
+    r = np.hypot(dx, dy)
+    a = np.arctan2(dy, dx)
+    teeth = 12
+    tooth = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 2) % 2) == 0
+    R = 13.0
+    lit = np.clip(0.5 - 0.45 * dx / R - 0.45 * dy / R, 0, 1)
+    disc = (r <= R) | ((r <= R + 2.2) & tooth)
+    g[disc] = WB + np.clip(np.round(0.5 + lit[disc] * 4), 0, 7).astype(int)      # set back: dimmer than the face
+    g[disc & (r > R - 0.8) & (r <= R + 0.2)] = WB + 1
+    web = r <= R - 3.2
+    g[web] = WI + 0
+    for k in range(5):
+        t = k * 2 * math.pi / 5 + 0.3
+        across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
+        along = dx * math.cos(t) + dy * math.sin(t)
+        sm = web & (across < 1.6) & (along > 0)
+        g[sm] = WB + np.clip(np.round(0.5 + lit[sm] * 3), 0, 7).astype(int)
+    hub = r <= 3.4
+    g[hub] = WB + np.clip(np.round(2 + lit[hub] * 5), 0, 7).astype(int)
+    g[r <= 1.2] = WI + 0
+    # its shadow on the wall (down-right) is drawn by the caller where the panel shows
+    return g, disc
+
+
+def wall():
+    W_, H_ = MW * 8, MH * 8
+    img = np.zeros((H_, W_), dtype=np.int32)
+    yy, xx = np.mgrid[0:H_, 0:W_]
+    fx, fy = xx % 32, yy % 32
+    wall_m = yy < WALL_ROWS * 8
+    img[wall_m] = WI + 2
+    img[wall_m & ((fx == 0) | (fy == 0))] = WI + 0                        # seams
+    img[wall_m & ((fx == 1) | (fy == 1)) & (fx != 0) & (fy != 0)] = WI + 4   # lit bevel
+    img[wall_m & ((fx == 31) | (fy == 31))] = WI + 1
+    rv = wall_m & ((fx == 4) | (fx == 27)) & ((fy == 4) | (fy == 27))
+    img[rv] = WI + 5
+    # gears let into the wall
+    gc, disc = _gear_cell()
+    for (cx, cy) in GEAR_CELLS:
+        x0, y0 = cx * 32, cy * 32
+        sub = img[y0:y0 + 32, x0:x0 + 32]
+        hh, ww = sub.shape
+        sh = np.roll(np.roll(disc, 2, 0), 2, 1) & ~disc
+        m = (sub != 0) & sh[:hh, :ww]
+        sub[m] = WI + 0
+        m = disc[:hh, :ww] & (sub != 0)
+        sub[m] = gc[:hh, :ww][m]
+    # the foot of the wall: a dark plinth, a brass line on top (where the face's floor begins)
+    fm = (yy >= WALL_ROWS * 8 - 8) & wall_m
+    img[fm] = WI + 1
+    img[(yy == WALL_ROWS * 8 - 8)] = WB + 3
+    img[(yy == WALL_ROWS * 8 - 7)] = WB + 1
+    img[(yy == WALL_ROWS * 8 - 1)] = WI + 0
+    return img
+
+
+def compose():
+    big = wall()
+    face = draw()
+    sub = big[MU * 8:MU * 8 + SIZE, ML * 8:ML * 8 + SIZE]
+    sub[face != 0] = face[face != 0]
+    return big
+
+
 def to_tiles(img):
     tiles, lookup, mp = [bytes(64)], {bytes(64): 0}, []
-    for ty in range(SIZE // 8):
-        for tx in range(SIZE // 8):
+    for ty in range(img.shape[0] // 8):
+        for tx in range(img.shape[1] // 8):
             px = bytes(int(v) for v in img[ty * 8:ty * 8 + 8, tx * 8:tx * 8 + 8].flatten())
             if px not in lookup:
                 lookup[px] = len(tiles)
@@ -273,7 +364,7 @@ RING = dict(cx=88, cy=144, rxo=98, ryo=9, rxi=82, ryi=5)    # inside lines 135-1
 # the great gear fully on screen and a smaller one meshing with it up and to the left. Window 1 per line is
 # the span of both discs together (on the few lines both cross, the gap between them closes into the mesh);
 # window 2 is the middle of whichever gear is open on that line (their middles share no line).
-GEARS = [(204, 94, 34, 14), (171, 53, 18, 9)]       # (cx, cy, r, teeth)
+GEARS = []      # art r7: the plane's wall carries the gears now (was [(204, 94, 34, 14), (171, 53, 18, 9)])     # (cx, cy, r, teeth)
 GEAR_RIM = 8                                       # rim width: window 2 is the disc of radius r - GEAR_RIM
 
 
@@ -330,7 +421,7 @@ def hdma4(rows):
 
 def main():
     img = draw()
-    tiles, mp = to_tiles(img)
+    tiles, mp = to_tiles(compose())
     out = os.path.join(ROOT, 'build', 'gfx')
     os.makedirs(out, exist_ok=True)
 
@@ -338,6 +429,7 @@ def main():
         return '\n'.join(' .db ' + ', '.join(f'${b:02X}' for b in data[i:i + per]) for i in range(0, len(data), per))
     L = ['; generated by tools/art/m7_clock.py (included in bank $EF)',
          f'M7CLOCK_TILES = {len(tiles)}',
+         f'M7CLOCK_MW = {MW}', f'M7CLOCK_MH = {MH}', f'M7CLOCK_ML = {ML}', f'M7CLOCK_MU = {MU}',
          'M7ClockChr:', db(b''.join(tiles)), 'M7ClockMap:', db(bytes(mp)),
          'M7ClockPal:', db(gfx.palette_bytes(palette()[16:128])),
          'M7ClockPalDark:', db(gfx.palette_bytes(palette(True)[16:128])),
