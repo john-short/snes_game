@@ -738,10 +738,17 @@ def frames():
 HOP = 3     # r6b: victory beat 2 lifts the whole figure off its shadow (review: the beats moved only the weapon)
 
 
+SAFE_R = 15  # r6c: no pixel right of centre+15, so the rightmost slot (x 238) plus the 2 px hurt shake stays on screen
+
+
 def hop(fr, i):
-    if i != 13:
-        return fr
-    return [list(r) for r in fr[HOP:]] + [[0] * len(fr[0]) for _ in range(HOP)]
+    if i == 13:
+        fr = [list(r) for r in fr[HOP:]] + [[0] * len(fr[0]) for _ in range(HOP)]
+    xs = [x for r in fr for x, v in enumerate(r) if v]
+    over = max(xs) - 24 - SAFE_R if xs else 0
+    if over > 0:     # hurt/KO lean back past the screen edge (sprite review r3): slide the frame left
+        fr = [list(r[over:]) + [0] * over for r in fr]
+    return fr
 
 
 def main():

@@ -2295,9 +2295,12 @@ MsgShow:
  plx
  rts
 
-; A page of story in battle (the Warden's song): [ptr0] in a 6-row window
-; over the top of the screen, up to two lines ($0A between them), held until
-; A is pressed (at least 20 frames), then cleared.
+; A page of story in battle (the Warden's song, a boss's last line): [ptr0] in
+; a window over the status and command boxes (rows 19-26), up to two lines
+; ($0A between them), held until A is pressed (at least 20 frames); then the
+; status window and the (empty) command box are drawn again. Sprite review r3
+; P1-4: the old 6-row box over the top hid Orla's head and clock face, the
+; tallest picture in the game, on every page of the song.
 BtSay:
  .ai16
  phx
@@ -2308,14 +2311,16 @@ BtSay:
  pha
  lda #1
  sta t0
+ lda #BTS_WROW
  sta t1
  lda #30
  sta t2
- lda #6
+ lda #8
  sta t3
  jsl DrawWindow
  lda #2
  sta t0
+ lda #BTS_WROW + 2
  sta t1
  lda #28
  sta t2
@@ -2326,7 +2331,7 @@ BtSay:
  lda #8
  sta vwf_x0
  sta vwf_x
- lda #6
+ lda #4
  sta vwf_y
  lda #13
  sta vwf_pitch
@@ -2345,12 +2350,15 @@ BtSay:
  jsr BtSfxCursor
  lda #1
  sta t0
+ lda #BTS_WROW
  sta t1
  lda #30
  sta t2
- lda #6
+ lda #8
  sta t3
  jsl Bg3ClearRect
+ jsr BtDrawStatus
+ jsr BtHideCommandBox
  ply
  plx
  rts
