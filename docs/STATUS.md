@@ -381,8 +381,10 @@ What changed and why: docs/ECONOMY.md.
   its own ground (ts_seabed ROAD_RECOLOUR: grey-olive packed earth, the crack network faded to seams, kelp ramps
   as heather), heath props instead of coral, one continuous causeway (sunk stretches break one lane only),
   stumps in short runs. Gull 2-3 use the new map flag `dim` (ambient light past the lantern, walls read).
-  `clouds` dropped from Brindle and the road (blobs read as dirt). Open: Brindle plaza/lamps/tree wall, rooms,
-  Gull 1 wall chunks, gull_4 discs, prologue lighthouse edge; Halvard holds could take `dim` too.
+  `clouds` dropped from Brindle and the road (blobs read as dirt). Second batch: Brindle square lamps on the
+  kerb at the lane mouths + a fish seller's cart and baskets (village 1015/1024 tiles), Fisher/Weaver house
+  tables on rugs mid-room, chapel shaft from the stained window, gull_4 shelves lobed, prologue spur tip runs
+  off the screen. Open: Brindle tree wall (no tile budget), Gull 1 wall chunks; Halvard holds could take `dim`.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
