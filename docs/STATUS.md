@@ -824,6 +824,10 @@ What changed and why: docs/ECONOMY.md.
   `LARGE_RIGHT`), so Hermit King, Bilge Queen, Bellwraith, Mire Mother, Index Engine, Hoarfrost and the Warden's
   song phase keep 28 px clear of the party column. Ch7-8 pass: Light Eater raises a mouthed pseudopod, the
   Pendulum has a gridiron rod and a woken clock face on its bob.
+- r6 (Ch8 art r2): the Warden pictures are 116x137 (`painted_ch8._warden_picture`, the chair re-painted at 1.1)
+  with a case pendulum below the chair that swings (bt_motion pendulum mode, ~10 px at the bob). Orla's song phase
+  has its own picture, `warden_boss:song` (wrists clamped, cables from the dial into her, kept lights crowding);
+  `warden_boss:clock` (the Warden, eyes open) is built but unused until a formation takes it (Ch8 builder).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

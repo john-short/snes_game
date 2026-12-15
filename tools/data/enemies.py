@@ -255,7 +255,7 @@ ENEMIES = [
       ai=[(3, 'attack'), (1, 'Pendulum')], last="Orla: The iron one. Nobody was ever\nmeant to get past the iron one."),
     E('Arm of Glass', 45, 'warden_arm:glass', (0.6, 0.6, 0.9, 0.85, 1.6, 1.0), weak='storm', resist='light dark', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Lens Flare')], last="Orla: Not the glass one. That one held\nthe light. That one was mine."),
-    E('Orla',         45, 'warden_boss:clock', (9.0, 0.1, 9.0, 0.1, 9.0, 0.1), boss=True, xp=0, gold=0, ai=[(1, 'attack')]),
+    E('Orla',         45, 'warden_boss:song', (9.0, 0.1, 9.0, 0.1, 9.0, 0.1), boss=True, xp=0, gold=0, ai=[(1, 'attack')]),
 ]
 
 ENEMY_IDS = {e['name']: i for i, e in enumerate(ENEMIES)}

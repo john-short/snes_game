@@ -318,7 +318,7 @@ def regulator():
     return p.finish(), pal
 
 
-def the_warden():
+def the_warden(variant='warden'):
     """The Warden (CH8_ENDING 7.2): Orla, the first keeper, a woman made of
     light and brass sitting very still in the keeper's chair at the heart of
     the Clock, hands on the arms, four arms of the Clock folded behind her
@@ -378,13 +378,86 @@ def the_warden():
     p.poly([(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)], 5)
     for k in range(3):
         p.line(cx - 5 + k * 2, 26, cx - 9 + k * 2, 40, 4)
-    p.line(cx + 2, 31, cx + 3, 31, 14); p.line(cx + 5, 31, cx + 6, 31, 14)   # closed eyes, lashes down
-    p.set(cx + 2, 32, 9); p.set(cx + 6, 32, 9)
+    if variant == 'warden':                                         # the Warden: eyes open, cold
+        p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
+        p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
+    else:
+        p.line(cx + 2, 31, cx + 3, 31, 14); p.line(cx + 5, 31, cx + 6, 31, 14)   # closed eyes, lashes down
+        p.set(cx + 2, 32, 9); p.set(cx + 6, 32, 9)
     p.set(cx + 5, 34, 14)                                           # nose shade
     p.line(cx + 3, 37, cx + 5, 37, 10)
     p.blob(cx + 1, 18, 3.4, 2.0, BR)                                # a keeper's lamp-crown
     p.set(cx + 1, 16, 13)
+    if variant == 'song':
+        # Orla held in the machine (phase 3): iron clamps shut over her wrists, cables from the dial into her
+        # back and collar, the kept lights crowding to the surface of her
+        for (x, y) in ((30, 64), (74, 64)):
+            p.blob(x, y, 4.4, 3.2, IR, rim=10)
+            p.line(x - 4, y, x + 4, y, 8)
+            p.set(x - 2, y - 2, 11); p.set(x + 2, y - 2, 11)
+        for (x0, y0, x1, y1) in ((cx - 22, 24, cx - 8, 44), (cx + 22, 24, cx + 8, 44), (cx - 14, 12, cx - 3, 40),
+                                 (cx + 16, 12, cx + 5, 40)):
+            p.line(x0, y0, x1, y1, 9); p.line(x0 + 1, y0, x1 + 1, y1, 10)
+        for (x, y) in ((cx - 8, 58), (cx + 6, 62), (cx - 2, 68), (cx + 9, 70), (cx - 9, 76), (cx + 3, 82)):
+            p.set(x, y, 7); p.set(x + 1, y, 6); p.set(x, y + 1, 6)
     return p.finish(), pal
+
+
+def _clock_pendulum(w, h, cx, ramp_pal):
+    """The case pendulum hung under the keeper's chair: an iron hanger, a gridiron rod and a lit brass bob.
+    Drawn on its own strip so no other picture pixel shares its scanlines (bt_motion shears those lines)."""
+    p = Paint(w, h, [[2, 3, 4, 5, 6, 7], [8, 9, 10, 11]])
+    p.poly([(cx - 9, 0), (cx + 9, 0), (cx + 5, 4), (cx - 5, 4)], lambda x, y: 9 if x < cx else 10)
+    p.blob(cx, 4, 2.6, 2.6, [8, 10, 11]); p.set(cx, 4, 1)
+    for dx, c in ((-2, 9), (0, 11), (2, 9)):
+        p.line(cx + dx, 6, cx + dx, h - 14, c)
+    for y in range(10, h - 14, 6):
+        p.line(cx - 3, y, cx + 3, y, 4)
+    p.blob(cx, h - 8, 7.5, 7.0, [2, 3, 4, 5, 6, 7], rim=3, gloss=0.3)
+    p.blob(cx, h - 8, 3.2, 3.0, [3, 5, 6])
+    p.set(cx, h - 8, 13); p.set(cx - 3, h - 11, 7)
+    return p.finish()
+
+
+# the swing for bt_motion (EnemyGfxTable bytes 14-15): pivot line from the picture top, shear k
+WARDEN_SCALE = 1.1
+WARDEN_PEND_H = 34
+PENDULUM = {}
+
+
+def _warden_picture(variant):
+    """The Warden / Orla held, 100+ px (Ch8 art r2): the chair picture re-painted at WARDEN_SCALE, the case
+    pendulum on a strip below it; bt_motion swings the strip (PENDULUM)."""
+    import painted_ch1
+    from pixel import Canvas
+    painted_ch1.PAINT_SCALE[0] = WARDEN_SCALE
+    try:
+        top, pal = the_warden(variant)
+    finally:
+        painted_ch1.PAINT_SCALE[0] = 1.0
+    ys = [y for y in range(top.h) if any(top.px[y])]
+    y1 = ys[-1] + 1
+    xs = [x for x in range(top.w) if any(top.px[y][x] for y in range(top.h))]
+    cx = (xs[0] + xs[-1]) // 2
+    pend = _clock_pendulum(top.w, WARDEN_PEND_H, cx, pal)
+    c = Canvas(top.w, y1 + WARDEN_PEND_H)
+    for y in range(y1):
+        c.px[y] = top.px[y][:]
+    for y in range(WARDEN_PEND_H):
+        c.px[y1 + y] = pend.px[y][:]
+    # pivot line (in this canvas) and shear k: ~10 px at the bob (offset = dy * k * 8 / 512)
+    PENDULUM['warden_boss:clock' if variant == 'warden' else 'warden_boss:song'] = (y1, 20)
+    return c, pal, y1
+
+
+def warden_boss():
+    c, pal, pivot = _warden_picture('warden')
+    return c, pal
+
+
+def orla_held():
+    c, pal, pivot = _warden_picture('song')
+    return c, pal
 
 
 # ===========================================================================
@@ -508,7 +581,8 @@ PAINTED_CH8 = {
     'robed:hollow': hollow_keeper,
     'slime:void': light_eater,
     'engine_boss:governor': regulator,
-    'warden_boss:clock': the_warden,
+    'warden_boss:clock': warden_boss,
+    'warden_boss:song': orla_held,
     'wisp:stray': stray_wisp,
     'golem:cog': stray_cog,
     'robed:lost': lost_keeper,

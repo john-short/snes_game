@@ -545,7 +545,7 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
    `m7='clock'` (formation flag 4) shows the Warden's clock face instead of the Argus (build/gfx/m7_clock.asm, bank
    $EB: tools/art/m7_clock.py, the Deep Clock art thread's painted face; the
    same colour segments, enemy art `m7:face`, and no turret: `M7NoTurretHdma`).
-   Enemies move by themselves (battle/bt_motion.asm, ARCHITECTURE "HDMA channels"): pictures breathe from the feet,
+   Enemies move by themselves (battle/bt_motion.asm, ARCHITECTURE "HDMA channels"): pictures breathe from the feet; a picture with a swinging part draws it on its own strip of scanlines at the bottom and registers (pivot line, k) in `painted_ch8.PENDULUM` (enemy_gfx writes EnemyGfxTable bytes 14-15);
    `b_fly` ones bob, attackers lunge 10 px and the hit one shakes. Nothing to add per enemy; the band is the
    picture's rows, so keep two enemies' pictures from sharing many rows where you can (the first slot owns a shared line).
    A boss fight in stages (the Warden) is several formations fought back to back by the script, each with a rule:
