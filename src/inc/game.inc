@@ -180,6 +180,13 @@ ch_x1:         .res 2     ; ... to these over 128 frames of the phase
 ch_y1:         .res 2
 ch_s1:         .res 2
 dbg_eart:      .res 2     ; test hook (fx_shots --enemy-art): nonzero = every enemy uses Art dbg_eart-1
+; parallel walks (stage op `walk`, stage.asm WalkTick): WK_N slots of WK_SZ bytes: +0 actor*2 + 1 (0 = free),
+; +2 read index, +4.. the step bytes as `move` encodes them, $FF-terminated
+wk_slot:       .res 6*16   ; WK_N * WK_SZ
+wk_on:         .res 2      ; slots in use
+wk_tsave:      .res 16     ; t0-t7 across WalkTick (ScriptFrame's callers keep counters in them)
+wk_y:          .res 2      ; WalkTick: the slot being stepped
+wk_d:          .res 2      ; WalkTick: an aside step's first direction
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"

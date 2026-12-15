@@ -2042,6 +2042,11 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Parallel walks (Dec 15, after review r7)
+- New stage ops `walk ACTOR steps...` and `walkwait`: people walk while dialogue runs (ARCHITECTURE "Parallel
+  walks"). Used for the Tidewives' climb to the chancel (during "come up the steps", slow speed), Teo on the Gallow
+  quay, Wick and the cook coming down the quay, and the clerks filing in behind Fenwick (ep_veil).
+
 ## Cutscene staging r7 (review r7 5.5/10 fixes, milestones/cutscene-r7, Dec 15)
 - Lint widened: every frame, stationary actors, TOUCH (no-gap rows). Clean: barracks 1 (Tamsin left, Osk and Pell a
   row back, Osk walks to the bunk to sit), Gale top and Lantern top (each member spawns and walks out before the next),

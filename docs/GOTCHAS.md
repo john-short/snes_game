@@ -1044,3 +1044,5 @@ merge, since an edit to the same line by two threads keeps both versions.
 - An HDMA channel that writes INIDISP (the Deep Clock tick) lifts forced blank on every line it touches: left running
   into a map load, VRAM DMA lands during display and is dropped (garbled tiles, timing dependent: the review's bisect
   blamed unrelated PRs). Stop such channels before any fade or load (`ClockTickOff`; FieldEnterMap `stz HDMAEN`).
+- Never `walk` and `move` the same actor at once: `move` steps it in its own loop while WalkTick steps it too (double speed, wrong cell). `walkwait` first. A `walk` that is still going when the script ends finishes before the field takes over (RunScript calls WalkFlush), so a long walk at a script's end delays control by its length.
+- `walk` has 6 slots: a 7th concurrent walk is skipped silently (its steps are read past). Set `speed N 1` before a `walk` for a slow procession that lasts through a text box.
