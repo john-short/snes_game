@@ -59,7 +59,7 @@ map:
   .,)[]{)6]{)[]!.
   .788888988888a.
 npcs:
-  8 5 wren down still c_keeper unless S6_TOLD
+  8 5 wren down still c_keeper unless JOURNAL
   4 10 villager_f up still c_mourner
 warps:
   7 13 brindle 15 7 down

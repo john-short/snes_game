@@ -25,9 +25,10 @@ def lists():
     import scriptc
     import sprites
     import enemy_gfx
+    import mapc
     return {'TS_BANKS': build_tilesets.TS_BANKS, 'backdrops.BANKS': backdrops.BANKS,
             'SPILL_BANKS': scriptc.SPILL_BANKS, 'SPRITE_BANKS': sprites.SPRITE_BANKS,
-            'enemy_gfx.BANKS': enemy_gfx.BANKS}
+            'enemy_gfx.BANKS': enemy_gfx.BANKS, 'mapc.MAP_BANKS': mapc.MAP_BANKS}
 
 
 class Banks(unittest.TestCase):

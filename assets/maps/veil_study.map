@@ -69,7 +69,7 @@ map:
   ...............
   ...............
 npcs:
-  6 5 solenne down still vs_solenne
+  6 5 solenne down still vs_solenne unless L6_SOLENNE_UP
 warps:
   7 10 veil 35 8 down
 triggers:
