@@ -1311,13 +1311,14 @@ script q6_roc
   if ROC_BEATEN -> done
   # Mira (on the trigger row 19) steps up; the others come off the stair behind her and fan out wide, a tile
   # between each (review r7: the old diamond piled up under two stacked bubbles)
-  party osk 9 here up
-  move 9 left3 up face_up
-  party pell 10 here up
-  move 10 right3 up face_up
-  party tamsin 11 here up
-  move 11 right face_up
+  # (review r8: spawned on Mira's cell they came out of her sprite; now each comes off the stair behind her)
   move player up2
+  party osk 9 rel -1 2 up
+  walk 9 left2 up face_up
+  party pell 10 rel 1 2 up
+  walk 10 right2 up face_up
+  party tamsin 11 rel 0 2 up
+  walkwait
   shake 8
   wait 20
   text "The nest stirs. A head comes up out of it, a long hooked beak, eyes like storm lanterns, and then the wings open, one each side of the lamp room, wide enough to touch both walls."

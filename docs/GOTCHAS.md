@@ -1046,3 +1046,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   blamed unrelated PRs). Stop such channels before any fade or load (`ClockTickOff`; FieldEnterMap `stz HDMAEN`).
 - Never `walk` and `move` the same actor at once: `move` steps it in its own loop while WalkTick steps it too (double speed, wrong cell). `walkwait` first. A `walk` that is still going when the script ends finishes before the field takes over (RunScript calls WalkFlush), so a long walk at a script's end delays control by its length.
 - `walk` has 6 slots: a 7th concurrent walk is skipped silently (its steps are read past). Set `speed N 1` before a `walk` for a slow procession that lasts through a text box.
+- An inline `# comment` after a stage op is read as arguments, and an apostrophe in it fails the whole build with "No closing quotation" (shlex). Put comments on their own line.
+- `party M 0 here` puts the member on Mira's own cell: for a walk-up use `party M SLOT rel DX DY DIR` (behind her) and `walk`/`move` from there, or the member comes out of her sprite (review r8).
+- A camera `pan` stays locked after the shot: a later scene on the same map (after a fadeout and setpos) keeps the old framing until another `pan` (shelf_edge camp, r8).
+- Sprites are 16x24 drawn 8 px above their cell: an actor on the cell straight below furniture reads as standing on it. Leave a row between an actor and a desk or bed above it (Veil study r8).

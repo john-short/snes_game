@@ -504,7 +504,7 @@ script vs_init
   cast pell osk
   # Mira comes in at 7,8: Pell and Osk a tile either side of her on her row, Solenne at the desk; the box at
   # the bottom so it doesn't cover Solenne (review r7)
-  setpos pell 5 8
+  setpos pell 5 7
   setpos osk 9 8
   boxtop off
   face pell up
@@ -556,17 +556,18 @@ script vs_solenne
   if CH5_END -> np2
   if CODEX_READ -> after
   if GOT_PASS -> again
-  # Mira across the desk from Solenne (review r7: talking from beside her chair, they overlapped)
+  # Mira on the floor in front of the desk, a row clear of it (r7: beside the chair they overlapped;
+  # r8: at 6,7 her sprite stood on the desk)
   fadeout
-  setpos player 6 7
+  setpos player 6 8
   face player up
   fadein
   text "An old woman sits among towers of paper, reading with her nose almost on the page. Her fingers are black with ink to the second knuckle."
   text "Solenne: Pell Quine. I told you to stay out of the Archive."
   cast pell osk
-  # either side of the desk, a tile clear of Mira (talking across it) and of Solenne
-  setpos pell 4 8
-  setpos osk 8 8
+  # an arc either side of her, a row forward, clear of Mira, the desk and Solenne
+  setpos pell 4 7
+  setpos osk 8 7
   face pell up
   face osk up
   text "Pell[happy]: You told me to stay out of the Archive after I'd already been in the Archive. It felt more like advice."

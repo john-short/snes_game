@@ -16,6 +16,7 @@ Writes build/gfx/stage.asm (assembled into bank $86 after stage.asm):
 Preview: build/gfx/stage_bubbles.png
 """
 import math
+import re
 import os
 import sys
 
@@ -266,6 +267,32 @@ def db(data, per=32):
     return '\n'.join(' .db ' + ', '.join(f'${b:02X}' for b in data[i:i + per]) for i in range(0, len(data), per))
 
 
+# a face key whose field sprite has another name (faces.txt key -> sprites.SHEETS key)
+FACE_SPRITE = {'ilse': 'abbess', 'ama': 'novice', 'maro': 'varrin_elder'}
+
+
+def face_sprites(out):
+    """FaceSpr: per face id (faces.inc), the sheet id of the speaker's field sprite, $FF if none.
+    Turn-to-speaker (stage.asm StSpeaker) finds the actor that is talking by it."""
+    ids, sprs = {}, {}
+    for line in open(os.path.join(out, 'faces.inc')):
+        m = re.match(r'^FACE_(\w+) = (\d+)', line)
+        if m and m.group(1) not in ('COUNT', 'REC'):
+            ids[int(m.group(2))] = m.group(1).lower()
+    for line in open(os.path.join(out, 'sprites.asm')):
+        m = re.match(r'^SPR_(\w+) = (\d+)', line)
+        if m:
+            sprs[m.group(1).lower()] = int(m.group(2))
+    table = []
+    for fid in range(max(ids) + 1 if ids else 0):
+        name = ids.get(fid, '')
+        key = next((k for k in sorted(set(FACE_SPRITE) | set(sprs), key=len, reverse=True)
+                    if name == k or name.startswith(k + '_')), None)
+        key = FACE_SPRITE.get(key, key)
+        table.append(sprs.get(key, 0xFF))
+    return bytes(table)
+
+
 def main():
     out = os.path.join(ROOT, 'build', 'gfx')
     os.makedirs(out, exist_ok=True)
@@ -283,6 +310,9 @@ def main():
           '; the Net: x, y (screen px) of its seven stars',
           'SkyNet:'] + [f' .dw {x}, {y}' for x, y in NET]
     L += ['SkyEyeHdma:', db(eye_table()), 'SkyGradHdma:', db(sky_table())]
+    fs = face_sprites(out)
+    L += ['; per face id: the speaker\'s field sprite sheet ($FF none), for turn-to-speaker',
+          f'FACE_SPR_N = {len(fs)}', 'FaceSpr:', db(fs or b'\xff')]
     if not os.path.exists(os.path.join(HERE, 'emotes.py')):
         import sprites
         n = len(sprites.SHEETS)

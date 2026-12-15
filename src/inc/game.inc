@@ -261,6 +261,10 @@ st_sky_tm:     .res 2      ; saved tm / hdmaen / beam while the sky shows
 st_sky_hd:     .res 2
 st_sky_lb:     .res 2
 cast_slot:     .res 8      ; per party member: actor * 2 of its `cast` sprite (0 = none); script actor $E0+member
+sp_prev:       .res 2      ; turn-to-speaker (stage.asm StSpeaker): the last speaker's actor * 2 + 1 (0 = none)
+sp_off:        .res 2      ; stage op autoface off: nonzero = nobody turns; both reset when a script ends
+sp_s:          .res 2      ; StSpeaker scratch: the speaker (actor * 2), the actor to face
+sp_u:          .res 2
 dbg_script:    .res 2      ; test hook: FieldMain runs script n - 1 (tools/emu/stage_test.py); never set by the game
 ; ---- the Deep Clock's field effects (field/clockfx.asm) ----
 clk_upl:       .res 2      ; pendulum tiles uploaded since the last ClockRestore

@@ -61,6 +61,7 @@ StageOps:
  .dw StTint, StBoxTop, StRing, StSky, StCalm
  .dw StGlow, StSwell, StLetterbox, StAurora, StMemory, StChart   ; 13-18: hwfx.asm
  .dw StWalk, StWalkWait                                     ; 19-20: parallel walks
+ .dw StAutoFace                                             ; 21
 StageOpsEnd:
 STAGE_NOPS = (StageOpsEnd - StageOps) / 2
 
@@ -88,6 +89,28 @@ StParty:
  lda actor_tx
  sta st_t2
  lda actor_ty
+ sta st_t3
++
+ lda st_t2
+ cmp #254                ; rel: st_t3 = (dx + 8) | (dy + 8) << 4 from the player's cell
+ bne +
+ lda st_t3
+ and #$000F
+ sec
+ sbc #8
+ clc
+ adc actor_tx
+ sta st_t2
+ lda st_t3
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ and #$000F
+ sec
+ sbc #8
+ clc
+ adc actor_ty
  sta st_t3
 +
  lda st_t1
@@ -325,16 +348,55 @@ StFreeSlotL:
  plp
  rtl
 
-; party ... near: st_t2/st_t3 = the first cell of NearCells (around the player) that is free.
-; Carry set if none is.
+; party ... near: st_t2/st_t3 = a free cell around the player. Carry set if none is.
+; Pass 1 (NearGap) wants a cell with no other visible actor on it or on any of its 8 neighbours, so a cast
+; member stands a clear tile from everyone (review r8: adjacent casts read as a clump). Pass 2 (NearCells)
+; takes the first free cell, touching or not.
 StNear:
  .ai16
+ ldx #0
+@try1:
+ lda.l NearGap,x
+ cmp #$8080
+ beq @pass2
+ phx
+ jsr StNearCell
+ bcs @no1
+ jsr StNearClear
+ bcs @no1
+ plx
+ clc
+ rts
+@no1:
+ plx
+ inx
+ inx
+ bra @try1
+@pass2:
  ldx #0
 @try:
  lda.l NearCells,x
  cmp #$8080
  beq @none
  phx
+ jsr StNearCell
+ plx
+ bcc @ok
+ inx
+ inx
+ bra @try
+@ok:
+ clc
+ rts
+@none:
+ sec
+ rts
+
+; A = (dy << 8 | dx) signed bytes: st_t2/st_t3 = the player's cell + (dx, dy); carry set if TileBlocked
+; (walls, solid tiles, actors; the cast slot itself doesn't count).
+StNearCell:
+ .ai16
+ pha
  and #$00FF
  cmp #$0080
  bcc +
@@ -344,7 +406,7 @@ StNear:
  adc actor_tx
  sta st_t2
  sta t0
- lda.l NearCells,x
+ pla
  xba
  and #$00FF
  cmp #$0080
@@ -357,19 +419,50 @@ StNear:
  sta t1
  lda st_t1
  asl a
- tax                     ; (the slot itself doesn't count)
+ tax
  jsl TileBlocked
- plx
- bcc @ok
- inx
- inx
- bra @try
-@ok:
- clc
  rts
-@none:
+
+; carry set if a visible actor other than the cast slot stands within one cell of (st_t2, st_t3).
+StNearClear:
+ .ai16
+ ldx #0
+@a:
+ txa
+ lsr a
+ cmp st_t1
+ beq @next
+ lda actor_flags,x
+ and #AF_ACTIVE | AF_VISIBLE
+ cmp #AF_ACTIVE | AF_VISIBLE
+ bne @next
+ lda actor_tx,x
+ sec
+ sbc st_t2
+ inc a
+ cmp #3
+ bcs @next               ; |dx| > 1
+ lda actor_ty,x
+ sec
+ sbc st_t3
+ inc a
+ cmp #3
+ bcs @next
  sec
  rts
+@next:
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne @a
+ clc
+ rts
+
+; a tile clear of the player: either side, a row back either side, straight behind, then further out
+NearGap:
+ .db $FE, 0,  2, 0,  $FE, 1,  2, 1,  0, 2,  $FF, 2,  1, 2,  $FE, $FF,  2, $FF,  $FD, 1,  3, 1,  $FE, 2,  2, 2
+ .db $FD, 0,  3, 0
+ .dw $8080
 
 ; behind and beside the player first, then further out (dx, dy as signed bytes)
 NearCells:
@@ -812,6 +905,179 @@ StageLight:
  rtl
 
 ; New map: no stage state carries over.
+
+; ---------------------------------------------------------------------------
+; Turn-to-speaker (review r8: speakers faced up or away while others talked). TextPageStart calls StSpeaker
+; with the face id of each page's speaker header. FaceSpr (stage_art.py) gives the speaker's field sheet;
+; the speaker is the member's cast sprite, else the first visible actor on that sheet. Then every visible
+; party sprite (sheets 0-3) and the previous speaker turn toward the speaker, and the speaker turns toward
+; the previous speaker. Actors holding a pose (AF_POSE), with a fixed direction (AF_FIXDIR) or mid-step are
+; left alone, so `pose` and walks are never undone. Stage op `autoface off` stops it for one script.
+StAutoFace:
+ .ai16
+ jsl ScrFetchL
+ sta sp_off
+ rts
+
+StSpeaker:
+ php
+ AI16
+ phx
+ phy
+ pha
+ lda t7                  ; ActorSetFrame uses t7: TextPageStart's callers keep theirs
+ pha
+ lda 3,s
+ ldx sp_off
+ bne @done
+ cmp #FACE_SPR_N
+ bcs @done
+ tax
+ lda.l FaceSpr,x
+ and #$00FF
+ cmp #$00FF
+ beq @done
+ sta sp_u                ; the speaker's sheet
+ cmp #4
+ bcs @scan
+ asl a                   ; a party member: its cast sprite first
+ tax
+ lda cast_slot,x
+ beq @scan
+ tax
+ lda actor_flags,x
+ and #AF_ACTIVE | AF_VISIBLE
+ cmp #AF_ACTIVE | AF_VISIBLE
+ beq @found
+@scan:
+ ldx #0
+-
+ lda actor_flags,x
+ and #AF_ACTIVE | AF_VISIBLE
+ cmp #AF_ACTIVE | AF_VISIBLE
+ bne +
+ lda actor_gfx,x
+ cmp sp_u
+ beq @found
++
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne -
+ bra @done               ; not on the map: nobody turns
+@found:
+ stx sp_s
+ ldx #0
+@lis:
+ cpx sp_s
+ beq @nl
+ lda actor_flags,x
+ and #AF_ACTIVE | AF_VISIBLE
+ cmp #AF_ACTIVE | AF_VISIBLE
+ bne @nl
+ lda actor_gfx,x
+ cmp #4
+ bcc +                   ; party sprites always listen
+ txa
+ inc a
+ cmp sp_prev
+ bne @nl                 ; the last speaker listens too
++
+ lda sp_s
+ sta sp_u
+ phx
+ jsr StTurnTo
+ plx
+@nl:
+ inx
+ inx
+ cpx #NUM_ACTORS*2
+ bne @lis
+ lda sp_prev             ; the speaker answers the last speaker
+ beq @nop
+ dec a
+ cmp sp_s
+ beq @nop
+ sta sp_u
+ tax
+ lda actor_flags,x
+ and #AF_ACTIVE | AF_VISIBLE
+ cmp #AF_ACTIVE | AF_VISIBLE
+ bne @nop
+ ldx sp_s
+ jsr StTurnTo
+@nop:
+ lda sp_s
+ inc a
+ sta sp_prev
+@done:
+ pla
+ sta t7
+ pla
+ ply
+ plx
+ plp
+ rtl
+
+; actor X turns toward actor sp_u (both * 2): the longer axis wins, ties go to the side.
+StTurnTo:
+ .ai16
+ lda actor_flags,x
+ and #AF_POSE | AF_FIXDIR
+ bne @no
+ lda actor_move,x
+ bne @no
+ ldy sp_u
+ lda actor_y,y
+ sec
+ sbc actor_y,x
+ pha                     ; dy (3,s)
+ lda actor_x,y
+ sec
+ sbc actor_x,x
+ pha                     ; dx (1,s)
+ bpl +
+ eor #$FFFF
+ inc a
++
+ tay                     ; |dx|
+ lda 3,s
+ bpl +
+ eor #$FFFF
+ inc a
++
+ sta t7                  ; |dy|
+ tya
+ ora t7
+ beq @pop                ; on the same spot
+ tya
+ cmp t7
+ bcc @vert
+ lda 1,s
+ bmi +
+ lda #3                  ; right
+ bra @set
++
+ lda #2                  ; left
+ bra @set
+@vert:
+ lda 3,s
+ bmi +
+ lda #0                  ; down
+ bra @set
++
+ lda #1                  ; up
+@set:
+ cmp actor_dir,x
+ beq @pop
+ sta actor_dir,x
+ jsl ActorSetFrameL
+@pop:
+ pla
+ pla
+@no:
+ rts
+
 ; ---------------------------------------------------------------------------
 ; Parallel walks. `walk ACTOR steps...` queues a walk and the script goes straight on: WalkTick (from
 ; ScriptFrame, so every text box, wait and move) steps the walker a frame at a time while the dialogue runs.

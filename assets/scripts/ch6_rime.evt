@@ -39,14 +39,16 @@ done:
 script r6_isle_talk
   if R6_TALKED -> done
   setflag R6_TALKED
-  # they catch her up from behind and spread out beside her, a tile between each
-  party osk 0 here up
-  move osk left3 face_up
-  party pell 0 here up
-  move pell right2 face_up
-  party tamsin 0 here up
-  move tamsin down left face_up
-  move player up2
+  # they catch her up from behind, each coming up the path two tiles below and spreading out beside her
+  # (review r8: spawned on her cell, Osk came out of her sprite and touched her on the causeway)
+  move player up
+  party osk 0 rel -2 2 up
+  walk osk up left face_up
+  party pell 0 rel 2 3 up
+  walk pell up2 right face_up
+  party tamsin 0 rel 0 3 up
+  move tamsin up face_up
+  walkwait
   emote osk dots 40
   text "Osk[sad]: ...This was hers."
   text "Mira[sad]: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."

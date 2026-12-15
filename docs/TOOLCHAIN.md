@@ -171,8 +171,12 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 `stage_test.py OUT MAP X Y SCRIPT [--flags A,B] [--party mira,osk] [--every N] [--max F]` boots a new game, warps to
 MAP, sets flags/party and runs one script through the `dbg_script` hook, saving deduped frames to OUT (exit 0 = the
 script ended): the fast way to look at a staged scene. `--after A,B` clears flags once the map's init has run (to
-replay an init script on its own map). `--lint` checks every frame of the scene for on-screen actors that have stood still 8+ frames and are too close:
+replay an init script on its own map). `--lint` checks every frame of the scene for on-screen actors that are too close:
 OVERLAP (under 16 px across and 24 px up/down) or TOUCH (side by side with no gap, or one a tile straight below
-another; `--strict` adds diagonal neighbours). It prints one line per pair and exits 3. Run it on every scene you
-restage (staging r6; widened to every frame and TOUCH in r7).
+another; `--strict` adds diagonal neighbours). Pairs that stood still 8+ frames count at once; a pair where one is
+walking counts after 6 frames in a row ('walk': walk-ups, arrivals; `--nowalk` skips them). Mira and whoever is
+beside her when the script starts (she talked to them from there) are skipped until one moves. SOLID: a party
+member standing still on a solid metatile (desk, bed, fire ring; read from MAP_BUF/MAP_HI and `mt_attr`). It
+prints one line per finding and exits 3. Run it on every scene you restage (staging r6; every frame and TOUCH in
+r7; walks and SOLID in r8).
 See WORKFLOW.md. `emu.py` drives libretro cores (snes9x or bsnes, built in `/home/user/ext`) headless from Python.

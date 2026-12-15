@@ -495,6 +495,9 @@ again:
   text "Durrow: Osk Varr, at the moorings past the west stair. Tell him I sent you. Then duck."
   end
 thanks:
+  # a step back from the desk, so she isn't standing under his chin (review r8)
+  move player aside_down face_up
+  face osk up
   boxtop on
   text "Durrow: You brought Teo back alive? From the Halvard?"
   text "Durrow: The surgeon says he'll keep his leg. That's more than I'd have bet on."
@@ -529,11 +532,13 @@ np0:
 script go_init
   ifnot TEO_SAVED -> done
   if DURROW_THANKS -> done
-  # Osk comes in with Mira; Durrow comes round his desk to meet them
-  party osk 10 7 10 up
+  # Mira comes in first, Osk a few steps behind her and off to the side (review r8: they came up the
+  # room shoulder to shoulder)
   fadein
-  move player up
-  move 10 up
+  move player up2
+  party osk 10 6 10 up
+  move osk right2 up2 right
+  face osk left
   wait 20
   boxtop on
   face 1 down
