@@ -272,62 +272,92 @@ W_STONE = ['#121016', '#2a282e', '#3c3a40', '#504e54', '#68666a', '#848082', '#a
 
 
 def clock_well():
+    """Art r6: the first version (ashlar, two lancets, a small collar) read as "a generic grey brick wall with
+    windows". Now the wells room seen from inside: the great brass dial rim of a well across the back of the
+    floor, teal water lit from below, its light climbing a curved stone wall bound with brass bands and teal
+    conduits, the works turning in the dark above. Key colours as the field: brass and teal on grey plate."""
     s = Scene('clock_well')
     FL = 104
-    s.sky = [(0, '#0a0a0e'), (FL - 1, '#16151a'), (FL, '#18171c'), (223, '#0e0e12')]
-    # ---- the wall: ashlar in courses, dark at the top where the shaft goes up out of sight
-    wall = Y < FL
-    course = (Y // 9).astype(int)
-    bw = 22 + (course % 3) * 5
-    bx = ((X + course * 13) % bw)
-    tone = (hash01(course * 31 + ((X + course * 13) // bw).astype(int), 7) * 3).astype(int)
-    s.put(wall, ramp(0.25 + tone * 0.1, W_STONE), hint=0)
-    s.put(wall & ((Y % 9) == 0), W_STONE[0], hint=0)
+    s.sky = [(0, '#08080c'), (FL - 1, '#14141a'), (FL, '#18171c'), (223, '#0e0e12')]
+    # ---- far: the works in the dark above the shaft
+    for (cx, cy, R, t, sp, dk) in ((44, 10, 34, 22, 6, 0.42), (132, -6, 30, 20, 5, 0.36), (210, 16, 38, 24, 6, 0.45),
+                                   (98, 30, 14, 10, 4, 0.4), (250, 44, 16, 12, 4, 0.34), (168, 36, 12, 10, 4, 0.36)):
+        gear(s, cx, cy, R, t, C_BRASS, spokes=sp, depth=3, dark=dk, hint=0)
+    for x in (20, 76, 150, 188, 236):                 # shafts and chains down from the works
+        s.put((np.abs(wrapdx(X, x)) < 1.2) & (Y < 56), C_IRON[3], hint=0)
+    # ---- the wall: stone courses on a curve (the round chamber), bound by brass bands, teal conduits
+    W0 = 46
+    bow = 7 * ((X - 128) / 128.0) ** 2               # the curve: the courses rise toward the edges
+    wy = Y + bow
+    wall = (Y >= W0 - bow) & (Y < FL)
+    course = np.floor((wy - W0) / 8).astype(int)
+    bw = 20 + (course % 3) * 4
+    bx = ((X + course * 11) % bw)
+    tone = (hash01(course * 31 + ((X + course * 11) // bw).astype(int), 9) * 3).astype(int)
+    s.put(wall, ramp(0.22 + tone * 0.08, W_STONE), hint=0)
+    s.put(wall & (np.floor(wy) % 8 == 0), W_STONE[0], hint=0)
     s.put(wall & (bx == 0), W_STONE[0], hint=0)
-    s.put(wall & ((Y % 9) == 1) & (bx > 0), W_STONE[4], hint=0)
-    # ---- two leaded lancets of pale glass, light falling from them across the floor
-    for (lx, w2) in ((62, 10), (196, 10)):
-        top, bot = 22, 86
-        ax = np.abs(X - lx)
-        inside = (ax <= w2) & (Y < bot) & (Y >= top + w2 - np.sqrt(np.maximum(0, w2 * w2 - ax * ax)))
-        rim = (ax <= w2 + 3) & (Y < bot + 3) & (Y >= top - 3 + w2 - np.sqrt(np.maximum(0, (w2 + 3) ** 2 - ax * ax))) & ~inside
-        s.put(rim, W_STONE[1], hint=0)
-        glass = ramp(np.clip(0.95 - (Y - top) / 90, 0.4, 1), ['#4a5a64', '#7a8c96', '#aebcc4', '#d8e4ea'])
-        s.put(inside, glass, hint=0)
-        s.put(inside & ((np.abs(X - lx) < 0.6) | ((Y - top) % 8 == 0)), '#2c343a', hint=0)
-        s.put((ax <= w2 + 4) & (Y >= bot) & (Y < bot + 3), W_STONE[5], hint=0)       # the sill
-        light_cone(s, lx, bot, lx - 30, lx + 26, 200, '#d8e4ea', strength=0.22, seed=lx)
-    s.shade(Y < 40, ('#0a0a0e', 0.5 * smooth((40 - Y) / 40)))
-    # a chain down out of the dark into the well
-    for (cx, ln) in ((112, 120),):
-        ch = (np.abs(X - cx) < 1.5) & (Y < FL + 6)
-        s.put(ch & ((Y // 3) % 2 == 0), '#5a5048', hint=1)
-        s.put(ch & ((Y // 3) % 2 == 1), '#2e2a2e', hint=1)
-    # ---- the floor: grey plate, the well's brass collar at the back, its light rising
+    s.put(wall & (np.floor(wy) % 8 == 1) & (bx > 0), W_STONE[3], hint=0)
+    # the wall's top: an iron lip, the dark above
+    s.put((Y >= W0 - 3 - bow) & (Y < W0 - bow), C_IRON[4], hint=0)
+    s.put((Y >= W0 - 4 - bow) & (Y < W0 - 3 - bow), C_IRON[6], hint=0)
+    # brass bands round the chamber (riveted), following the curve
+    for (b0, bh) in ((W0 + 6, 5), (FL - 20, 6)):
+        band = (wy >= b0) & (wy < b0 + bh) & wall
+        t = 1 - (wy - b0) / bh
+        s.put(band, ramp(np.clip(0.3 + t * 0.6, 0, 1), C_BRASS), hint=0)
+        s.put(band & (np.floor(wy) == b0), C_BRASS[6], hint=0)
+        s.put(band & (np.floor(wy) == b0 + bh - 1), C_BRASS[1], hint=0)
+        s.put(band & (np.abs(wy - b0 - bh / 2) < 0.8) & (X % 12 == 4), C_BRASS[0], hint=0)
+    # the conduits: teal pipes up the wall, carrying the wells' light
+    for x in (14, 62, 194, 242):
+        pipe(s, x, W0 - 2 - 7 * ((x - 128) / 128.0) ** 2, FL, 4, C_IRON, PIPE, hint=0, a=0.28)
+    # a brass dial plate on the wall between the conduits: the well's gauge
+    for gx in (100, 156):
+        g = ell_d(gx, 76, 9, 9)
+        s.put(g < 1, C_BRASS[2], hint=0)
+        s.put(g < 0.82, '#10282a', hint=0)
+        s.put((g < 0.82) & (g > 0.7), C_BRASS[4], hint=0)
+        s.put(line_mask([(gx, 76), (gx + (4 if gx < 128 else -3), 70)], 1, wrap=False), '#58d0c8', hint=0)
+    s.shade(Y < W0, ('#08080c', 0.45 * smooth((W0 - Y) / W0)))
+    # ---- the floor: grey plate, the shadow at the wall's foot
     plate_floor(s, FL, C_PLATE, 851)
     s.put((Y >= FL) & (Y < FL + 3), W_STONE[2], hint=2)
     s.shade((Y >= FL + 3) & (Y < FL + 8), 0.7)
-    # review r5 (plain): the wells' great dial in the floor, seen low (rings of figures), and light from above
-    dd = ell_d(128, FL + 70, 150, 38)
-    ring = (np.abs(dd - 0.62) < 0.035) | (np.abs(dd - 0.86) < 0.025)
-    ang = np.arctan2((Y - (FL + 70)) / 38, (X - 128) / 150)
-    ticks = (dd > 0.66) & (dd < 0.82) & ((np.floor((ang + math.pi) / (2 * math.pi) * 60) % 5) == 0)
-    s.put((Y >= FL + 4) & ring, C_BRASS[2], hint=2)
-    s.put((Y >= FL + 4) & ticks, C_BRASS[1], hint=2)
-    s.put((Y >= FL + 4) & ring & (Y < FL + 40), C_BRASS[3], hint=2)
-    light_cone(s, 112, -10, 70, 154, FL + 16, '#c8e8e4', strength=0.2, seed=5)
-    WX, WY = 112, FL + 9                 # against the wall, behind the fight line
-    d = ell_d(WX, WY, 38, 7)
-    s.put(d < 1, C_BRASS[2], hint=2)
-    s.put((d < 1) & (Y < WY - 4), C_BRASS[4], hint=2)
-    s.put(d < 0.86, C_IRON[1], hint=2)
-    s.put(d < 0.74, '#0a2c30', hint=2)
-    s.put(d < 0.45, '#145a60', hint=2)
-    s.put(ell_d(WX - 10, WY - 1, 6, 1.5) < 1, '#48a8a2', hint=2)
-    s.shade((Y < WY) & (np.abs(X - WX) < 34) & (Y > 20), ('#48a8a2', 0.1 * smooth((Y - 20) / (WY - 20))))
+    # ---- the well: a great brass dial rim across the back of the floor, behind the fight line
+    WX, WY, RX, RY = 128, FL + 13, 108, 10     # feet at ~140: the battlers stand in front of it
+    d = ell_d(WX, WY, RX, RY)
+    ang = np.arctan2((Y - WY) / RY, (X - WX) / RX)
+    side = (ell_d(WX, WY + 4, RX, RY) < 1) & (d >= 1)               # the rim's outer face below its top
+    s.put(side, ramp(np.clip(0.35 + 0.3 * np.cos(ang - 2.2), 0, 1), C_BRASS), hint=2)
+    s.put(side & (ell_d(WX, WY + 4, RX, RY) > 0.96), C_BRASS[0], hint=2)
+    rim = (d < 1) & (d >= 0.84)
+    lit = np.clip(0.55 - 0.45 * np.cos(ang + 0.6), 0, 1)             # the far rim catches the light
+    s.put(rim, ramp(np.clip(0.35 + lit * 0.6, 0, 1), C_BRASS), dith=0.3, hint=2)
+    ticks = rim & (d > 0.88) & (d < 0.97) & ((np.floor((ang + math.pi) / (2 * math.pi) * 48) % 4) == 0)
+    s.put(ticks, C_BRASS[1], hint=2)
+    figs = rim & (d > 0.88) & (d < 0.97) & ((np.floor((ang + math.pi) / (2 * math.pi) * 12 + 0.5) % 1) == 0) \
+        & (np.abs(((ang + math.pi) / (2 * math.pi) * 12) % 1 - 0.5) > 0.46)
+    s.put(figs, C_BRASS[6], hint=2)
+    s.put((d < 0.84) & (d >= 0.78), C_IRON[1], hint=2)                # the iron lip inside the rim
+    # the water: deep teal, light rising from below, rings
+    water = d < 0.78
+    s.put(water, ramp(np.clip(0.75 - d * 0.7, 0, 1), ['#06181c', '#0a2c30', '#145a60', '#1e8078', '#48a8a2']),
+          dith=0.35, hint=2)
+    for rr in (0.22, 0.42, 0.62):
+        s.put(water & (np.abs(d - rr) < 0.025) & (np.cos(ang * 3 + rr * 9) > -0.2), '#58d0c8', hint=2)
+    s.put(ell_d(WX - 30, WY - 3, 10, 1.6) < 1, '#b8f0e8', hint=2)     # a glint off the water
+    # the light from the water climbs the wall and falls on the floor round the rim
+    s.shade((Y < WY) & (Y > W0 - 10), ('#48a8a2', 0.22 * smooth(1 - ell_d(WX, FL - 4, 120, 60))))
+    s.shade((Y >= FL) & ~(d < 1) & ~side, ('#48a8a2', 0.14 * smooth(1 - ell_d(WX, WY + 6, 150, 34))))
+    light_cone(s, 128, -10, 80, 176, WY - 6, '#c8e8e4', strength=0.12, seed=5)
+    # the chain the lanterns go down on, out of the dark into the water
+    ch = (np.abs(X - 160) < 1.5) & (Y < WY - 2)
+    s.put(ch & ((Y // 3) % 2 == 0), '#5a5048', hint=1)
+    s.put(ch & ((Y // 3) % 2 == 1), '#2e2a2e', hint=1)
     s.floor = FL
-    stage_light(s, 0.14, '#d8e4ea')
-    s.shade(Y >= 0, ('#2c3032', 0.25))
+    stage_light(s, 0.12, '#d8e4ea')
+    s.shade(Y >= 0, ('#2c3032', 0.18))
     return s
 
 

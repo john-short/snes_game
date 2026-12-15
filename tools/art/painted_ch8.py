@@ -158,16 +158,14 @@ def pendulum():
         p.set(round(x - 4), round(y), 10)
     # the bob: a heavy lens of brass, knife edge forward, a clock face that has woken
     p.blob(35, 53, 12, 12, BR, rim=3, gloss=0.3)
-    p.blob(35, 53, 8, 8, [3, 4, 5])
+    # a pale steel dial with its hands and one cold jewel at the pivot (Ch8 art r6: the orange face with
+    # two eyes and a slot mouth read as a jack-o'-lantern)
+    p.blob(35, 53, 8, 8, [9, 10, 11])
     for k in range(12):                                            # hour marks
         a = k * math.pi / 6
-        p.set(round(35 + math.cos(a) * 9.5), round(53 + math.sin(a) * 9.5), 2 if k % 3 else 15)
-    for (x, y) in ((31, 50), (39, 50)):                            # two cold eyes, narrowed
-        p.line(x - 2, y - 1, x + 2, y, 1)
-        p.blob(x, y + 1, 1.6, 1.0, [14, 14]); p.set(x, y + 1, 11)
-    p.line(30, 57, 40, 57, 1); p.line(31, 58, 39, 58, 2)            # a slot of a mouth
-    for x in (32, 35, 38):
-        p.set(x, 57, 6)
+        p.set(round(35 + math.cos(a) * 6.5), round(53 + math.sin(a) * 6.5), 7 if k % 3 else 1)
+    p.line(35, 53, 35, 47, 1); p.line(35, 53, 39, 55, 1)            # the hands, stopped
+    p.blob(35, 53, 1.4, 1.4, [14, 14])
     p.line(46, 46, 45, 60, 11); p.line(47, 48, 46, 58, 11); p.line(48, 50, 47, 56, 6)
     return p.finish(), pal
 

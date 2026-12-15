@@ -60,6 +60,8 @@ import ts_fort as TF  # noqa: E402
 import ts_tower as TT  # noqa: E402
 
 ROOMS_JSON = 'clock_rooms.json'
+
+
 C = TF.C
 P = TF.P
 H = TT.H
@@ -85,7 +87,7 @@ DRESS = {
          '#5e4a30', '#76603e', '#92784e', '#164c52', '#24808a', '#58d0c8', '#24808a'),
         # 3 machine: ink, dark iron (4), brass (6), teeth (4, cycled)
         ('#100c18', '#1e1a22', '#2e2a2e', '#423c3a', '#5a5048', '#5a3a14', '#7e5520', '#a8762c',
-         '#cc9a3e', '#e8c066', '#f8e4a4', '#e8c066', '#a8762c', '#2e2a2e', '#100c18'),
+         '#cc9a3e', '#e8c066', '#f8e4a4', '#e8c066', '#a8762c', '#1a1620', '#100c18'),
         # 4 stone: outline, stone (6), bronze (3), flame (3, cycled), soot, spare
         ('#1a1418', '#3a343a', '#524c50', '#6c6668', '#888282', '#a6a09c', '#c8c2ba', '#3c2a1a',
          '#6a4a28', '#9a7444', '#f89838', '#f8d070', '#fff4c0', '#241c1c', '#7a5020'),
@@ -886,19 +888,25 @@ def gear_disc(r_cells=2.5, spoke='ns'):
     tc = np.array(TEETH)[k4]
     tz = (d > R - 3.2) & (d <= R)
     out[tz] = tc[tz]
-    # spokes (5 decorative, the 6th is the bridge)
-    inner = d <= rim_in
+    # spokes. Art r6: a band of light sliding across each spoke strobed (whole spokes went dark for two
+    # frames). Now four sets of six spokes 15 degrees apart, set k in TEETH slot k: each step of the cycle
+    # one set is bright, the one behind it mid, the other two (near ink in 'brass') sink into the wheel's
+    # dark web, so the spokes turn 15
+    # degrees a step, the same way as the rim, and some spoke is always lit. Inside r 11 a solid brass
+    # collar (the sets crowd together there).
+    inner = (d <= rim_in) & (d > 11)
+    out[inner] = M_INK                     # the wheel's web is dark: the two dark sets sink into it
     bridge_t = math.pi / 2 if spoke == 'ns' else 0.0
-    for k in range(6):
-        t = bridge_t + k * math.pi / 3
-        across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
-        along = dx * math.cos(t) + dy * math.sin(t)
-        sm = inner & (np.abs(across) < 3.2) & (along > 0)
-        # review r4: the spokes ride the TEETH cycle too, a band of light sliding across each spoke in the
-        # direction the rim turns, so the whole wheel turns and not just its rim
-        k4s = np.clip(np.floor((across + 2.4) / 1.2), 0, 3).astype(int)
-        out[sm] = np.array(TEETH)[k4s][sm]
-        out[sm & (np.abs(across) > 2.4)] = MB[0]
+    for k4s in range(4):
+        for k in range(6):
+            t = bridge_t + k * math.pi / 3 + k4s * math.pi / 12
+            across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
+            along = dx * math.cos(t) + dy * math.sin(t)
+            sm = inner & (across < 2.1) & (along > 0)
+            out[sm] = TEETH[k4s]
+    collar = (d <= 11) & (d > 7)
+    out[collar] = np.where(lit[collar] > 0.5, MB[3], MB[2])
+    out[(d <= 11) & (d > 10)] = MB[1]
     # the bridge: a full-width plated spoke through the hub, railed both sides
     if spoke == 'ns':
         along, across = dy, dx
@@ -1371,6 +1379,61 @@ def puddle_decal(w, h, seed):
     return _np_canvas(out)
 
 
+def grate_decal(w, h, vertical=False):
+    """Art r6 (big empty plate floors): an iron floor grate over a conduit, the teal light coming up
+    between its bars (floor palette only). Bars run across the long side."""
+    xs, ys = _grid(h, w)
+    xs, ys = xs.astype(int), ys.astype(int)
+    out = np.full((h, w), PL[1])
+    along = ys if vertical else xs
+    across = xs if vertical else ys
+    n_across = w if vertical else h
+    gap = ((along % 4) != 0) & (across >= 2) & (across < n_across - 2)
+    out[gap] = GLOW[0]
+    out[gap & (np.abs(across - (n_across - 1) / 2) < n_across * 0.18)] = GLOW[1]     # brightest down the middle
+    out[gap & ((along % 4) == 1)] = OUT                                              # the bar's shadow on the light
+    out[(xs == 0) | (ys == 0)] = PL[4]                                               # frame, lit upper left
+    out[(xs == w - 1) | (ys == h - 1)] = SH
+    out[((xs == 1) | (xs == w - 2)) & ((ys == 1) | (ys == h - 2))] = GLINT           # corner bolts
+    return _np_canvas(out)
+
+
+def hatch_decal(s=24):
+    """Art r6: a riveted inspection hatch in the plates with a brass ring pull (floor palette only)."""
+    xs, ys = _grid(s, s)
+    xs, ys = xs.astype(int), ys.astype(int)
+    out = np.full((s, s), PL[2])
+    out[(xs == 0) | (ys == 0)] = SEAM
+    out[(xs == s - 1) | (ys == s - 1)] = SEAM
+    out[((xs == 1) | (ys == 1)) & (xs < s - 1) & (ys < s - 1)] = PL[4]
+    out[((xs == s - 2) | (ys == s - 2)) & (xs > 0) & (ys > 0)] = PL[0]
+    out[((xs == 3) | (xs == s - 4)) & ((ys - 3) % 6 == 0) & (ys > 1) & (ys < s - 2)] = GLINT
+    d = np.hypot(xs - s / 2 + 0.5, ys - s / 2 + 1.5)
+    out[(d >= 3.2) & (d < 5)] = BR[1]
+    out[(d >= 3.2) & (d < 5) & (ys < s / 2 - 2) & (xs < s / 2)] = BR[2]
+    out[(d >= 5) & (d < 5.9) & (ys >= s / 2 - 1)] = SH                  # the ring's shadow
+    out[(ys >= 2) & (ys < 5) & (np.abs(xs - s / 2 + 0.5) < 2)] = BR[0]  # its hinge
+    return _np_canvas(out)
+
+
+def sweep_decal(w):
+    """Art r6 (pendulum floors empty, the danger unreadable): the groove the bob's shadow runs along,
+    scuffed bright where the bob has passed for centuries, brass hazard ticks every 16 px (8 px repeat
+    tiles, floor palette only)."""
+    h = 6
+    xs, ys = _grid(h, w)
+    xs, ys = xs.astype(int), ys.astype(int)
+    out = np.zeros((h, w), int)
+    out[ys == 0] = SH
+    out[(ys >= 1) & (ys <= 3)] = PL[0]
+    out[(ys == 2) & (xs % 8 < 5)] = WEAR
+    out[ys == 4] = PL[4]
+    tick = (xs % 16 >= 6) & (xs % 16 < 9)
+    out[tick & (ys >= 1) & (ys <= 3)] = BR[1]
+    out[tick & (ys == 1)] = BR[2]
+    return _np_canvas(out)
+
+
 def chalk_decal(w, h, seed):
     """Pell's working, chalked across the plates round the dial lock: columns of figures, a ring
     diagram, a long sum that runs out of floor (glint on the plate, floor palette only)."""
@@ -1682,6 +1745,17 @@ def _post(spec, r):
         foot |= np.roll(wall, k, 0)
     fm = foot & F & ((col // 16) == 1)
     col[fm] = DK[col[fm]]
+    # art r6: the kept lamps' light. A 28x12 inlay under each did not read (lit and taken looked the same):
+    # an 88x44 pool, one step lighter (LIGHT) dithered out to its edge, two steps in its middle, drawn on the
+    # finished plate floor so the seams and rivets show through
+    bay = _bay(H_, W_)
+    for (cx, cy) in spec.get('pools', ()):
+        e = np.hypot((xs - cx) / 44.0, (ys - cy) / 22.0)
+        fl = F & ((col // 16) == 1)
+        m = fl & (e <= 1) & (bay < np.clip((1 - e) * 3.0, 0, 1))
+        col[m] = LT[col[m]]
+        m = fl & (e <= 0.6) & (bay < np.clip((0.6 - e) * 4.0, 0, 1))
+        col[m] = LT[col[m]]
     if spec.get('runner'):
         x0, y0, x1, y1 = spec['runner']
         runner_paint(col, F & (m0 | m1 | m2), xs, ys, x0, x1, y0, y1)
@@ -1761,7 +1835,7 @@ def keep_cycles(col):
 
 def _paint_room_clock(orig):
     def pr(spec):
-        sp = {k: v for k, v in spec.items() if k not in ('post_decals', 'cast', 'wear', 'treads', 'runner')}
+        sp = {k: v for k, v in spec.items() if k not in ('post_decals', 'cast', 'wear', 'treads', 'runner', 'pools')}
         if sp.get('mass') == 'pit_deep':
             sp['mass'] = 'pit'
         r = orig(sp)
@@ -1814,6 +1888,10 @@ def rooms():
         block=blocks + tick_blk + [(C(5), C(14), C(6), C(15)), (C(15), C(19), C(16), C(20)), (C(22), C(14), C(23), C(15)),
                                    (C(12), C(12), C(13), C(13)), (C(15), C(12), C(16), C(13))],
         inlays=[('glow', C(3), C(15), 30, 14)],
+        # art r6: the chambers' middles were bare grid: conduit grates and inspection hatches, flat on the plates
+        post_decals=[(C(26), C(19) + 8, grate_decal(48, 16)), (C(29), C(14) + 4, hatch_decal()),
+                     (C(19), C(21), grate_decal(32, 16)), (C(20) + 4, C(15), hatch_decal()),
+                     (C(12), C(21), hatch_decal()), (C(7), C(19), grate_decal(32, 16))],
         wear=[(C(x) + 8, C(y) + 12, 20) for (x, y) in winders] + [(C(gx) + 8, C(17), 18) for gx in gates.values()]
              + [(C(3), C(14), 22), (C(34), C(17), 18)],
         treads=[('rect', C(32), C(16), C(36), C(18))],
@@ -1860,7 +1938,7 @@ def rooms():
     R['clock_gears'] = dict(
         w=37, h=34, seed=821, kind='plate', wall='machine', mass='pit_deep', void_mass='pit_deep', drop=(24, 'works'),
         face_in=[('rect', C(25), C(11), C(30), C(13.5))],
-        inlays=[('glow', C(1) + 8, C(21) + 14, 28, 12)],         # the kept lamp at the pit's edge (art r5)
+        pools=[(C(1) + 8, C(21) + 14)],         # the kept lamp at the pit's edge (art r5, r6)
         floor=[('rect', C(0), C(17), C(7), C(22)), ('rect', C(12), C(17), C(16), C(22)),
                ('rect', C(21), C(17), C(25), C(22)), ('rect', C(30), C(17), C(37), C(22)),
                ('rect', C(8), C(13), C(11), C(17)), ('rect', C(26), C(13), C(29), C(17)),
@@ -1891,8 +1969,11 @@ def rooms():
         features=[(C(12), 'conduit'), (C(20), 'conduit'), (C(3) + 4, 'arch', C(6))],
         decals=[(C(14) - 4, C(34) - 20, spindle_decal()), (C(8), C(4) - 8, beam_decal())],
         block=[(C(14) - 4 + 12, C(34) + 12, C(14) - 4 + 28, C(34) + 28)],
-        inlays=[('glow', C(14), C(36), 40, 20), ('glow', C(4) + 8, C(7) + 14, 28, 12),
-                ('glow', C(22) + 8, C(33) + 14, 28, 12)] + [('glow', (a[0] + a[2]) // 2, (a[1] + a[3]) // 2 + 4, 18, 10)
+        pools=[(C(4) + 8, C(7) + 14), (C(22) + 8, C(33) + 14)],
+        # art r6: each ledge's groove where its bob's shadow runs (rows 11, 20, 29: ch8.py), and a grate
+        post_decals=[(C(3) + 4, C(y + 1) + 1, sweep_decal(C(20) - 8)) for y in (11, 20, 29)]
+                    + [(C(5), C(9) + 6, grate_decal(32, 16)), (C(19), C(28) + 4, grate_decal(32, 16))],
+        inlays=[('glow', C(14), C(36), 40, 20)] + [('glow', (a[0] + a[2]) // 2, (a[1] + a[3]) // 2 + 4, 18, 10)
                                                    for a in alc],
         treads=[('rect', C(19), C(13), C(23), C(18)), ('rect', C(3), C(22), C(7), C(27)),
                 ('rect', C(19), C(31), C(23), C(34))] + [('rect',) + a for a in alc],
@@ -1951,7 +2032,8 @@ def rooms():
         features=[(C(14) + 4, 'conduit', C(9)), (C(13), 'gearwall', C(14))],
         decals=wdec + [(C(16) - 40, C(20) - 40, dial_decal(40))],
         # play r2: each well its keeper's place (wells are Osk N, Pell E, Tamsin S, Mira W: ch8.evt w8_dial)
-        post_decals=[(C(14), C(12) + 2, puddle_decal(32, 14, 1)), (C(17) - 4, C(11), puddle_decal(18, 12, 2)),
+        post_decals=[(C(16) - 8, C(26) + 4, grate_decal(16, 72, vertical=True)),     # art r6: the south corridor
+                     (C(14), C(12) + 2, puddle_decal(32, 14, 1)), (C(17) - 4, C(11), puddle_decal(18, 12, 2)),
                      (C(17), C(9), well_prop('rope_lamp')),
                      (C(25) + 8, C(21) + 1, well_prop('plaque')),
                      (C(22), C(27) - 12, well_prop('notice')),
@@ -1959,8 +2041,8 @@ def rooms():
         block=wblk + [(C(15), C(19), C(17), C(21)), (C(17) + 2, C(9) + 4, C(18) - 2, C(10) - 2),
                       (C(22) + 4, C(27) + 2, C(23) - 4, C(27) + 14), (C(6) + 4, C(18) + 2, C(7) - 4, C(18) + 14)],
         cast=[(C(3) - 3, C(18) - 3, C(4), C(4), 0.5)],      # Mira's corridor: no light comes out of her well
-        inlays=[('glow', C(x) + 8, C(y) + 8, 30, 22) for k, (x, y) in wells.items() if k != 'w']
-               + [('glow', C(11) + 8, C(23) + 14, 28, 12)],        # the kept lamp's pool (art r5)
+        inlays=[('glow', C(x) + 8, C(y) + 8, 30, 22) for k, (x, y) in wells.items() if k != 'w'],
+        pools=[(C(11) + 8, C(23) + 14)],        # the kept lamp's pool (art r5, r6)
         treads=[('rect', C(14), C(9), C(18), C(14)), ('rect', C(14), C(26), C(18), C(31)),
                 ('rect', C(3), C(18), C(10), C(22)), ('rect', C(22), C(18), C(29), C(22))],
         alts=[('lift', dict(decals=[(C(16) - 40, C(20) - 40, dial_decal(40, lift_open=True))],
@@ -1975,7 +2057,7 @@ def rooms():
         decals=[(C(5), C(15) - 8, lift_decal())],
         post_decals=[(C(11) + 8 - 27, C(15) - 22, medallion_decal(26))],
         block=[(C(5), C(15), C(7), C(17))],
-        inlays=[('glow', C(11), C(15), 60, 30), ('glow', C(15) + 8, C(13) + 14, 28, 12)],
+        inlays=[('glow', C(11), C(15), 60, 30)], pools=[(C(15) + 8, C(13) + 14)],
         wear=[(C(11), C(10), 14), (C(15), C(14), 16)],
     )
     # ==== the heart: the clock face, the keeper's chair, four lamp stands ====

@@ -334,6 +334,12 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r6 fixes (review 6.9, milestones/ch8-art-r6/): `clock_well` backdrop repainted as the well itself (brass
+  dial rim, teal water, brass-banded wall, gears above); wheel spokes turn as four 15-degree sets with no dark
+  frame; kept lamps' pools 88x44 and the lantern-down dim is cold (per-channel subtract); bob lit as metal, 2 px
+  rods; floor grates, hatches and bob-path grooves in the escapement, shaft and wells corridor; the Warden's
+  Mode 7 face 0.85x with a halved Tick punch, and a two-gear train behind it. The r6 "overlapping wheels" were
+  two screenshots side by side on the sheet. Open P2s: Hall needs brass/iron, Regulator size and field prop.
 - Art r5 fixes (the Regulator-in-play bug, tick HDMA into battle, is the main build's fix): wells map group `well_quiet` so the
   solo fights show `clock_well` (now with the floor dial and light from above), Pell's key plate instead of chalk
   digits, a gear rim behind the Warden's face, lamp pools, Mira's well shaded. Open: heart reveal text boxes over
@@ -1007,6 +1013,12 @@ What changed and why: docs/ECONOMY.md.
   dropping follow-through; Tamsin's = crouch with the pistol by the ear, sweep down with an arc, leaning shot with a
   bigger flash, whole-body recoil with one connected smoke plume; Tamsin's hair raised and swept back so brow and
   eyes show; cloth fold clusters (battle_rig.folds) on Mira, Pell and Tamsin; a knuckle highlight on front fists.
+  Blind r9 7/6/6 (milestones/battle-party-r9/review/r9.md).
+- Battle party r10 (r9 review fixes): Tamsin's smoke sits on the real muzzle (7 px, was 4 px past it and read as a
+  stray square) and drifts back, her recoil arm is clear of the face, victory 7 has no smoke; Osk's wind-up draws
+  the harpoon right back past the hip with the body coiled; his victory beat 2 hoists the harpoon high behind the
+  head (was a near copy of the planted beat; keep the frame top >= 3 px after HOP); Mira's follow-through carries
+  the blade on near level (pointing down read as sheathing).
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
