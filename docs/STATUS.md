@@ -539,6 +539,21 @@ What changed and why: docs/ECONOMY.md.
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
 
+## Hardware showcase r1 (presentation review r1, part 3; milestones/hw-showcase-r1/, Dec 14)
+- Field hardware-effects engine on free HDMA ch5-7 (field/hwfx.asm): lamp flare (window star + per-line colour
+  add, breathing), sea swell (BG2 H-scroll per line), letterbox (TM per line, text still shows), aurora curtains
+  (two window ribbons, per-line colour), flashback filter (mosaic + sepia).
+- Prologue: rain and lightning now run through the scene, the storm sea heaves under the headland, the lamp's warm
+  flare turns cold blue and dies when the lamp goes out.
+- Ch4 finale: the Codex reading plays over the book's Mode 7 sea chart (field/hwchart.asm): it turns as the
+  passages are read, the five towers light, a chain of lamps runs to the Clock under Brindle, then all go dark
+  and the chart reddens as the camera closes on the Clock. Text stays readable via a BGMODE split.
+- Ch6 finale: aurora over the Rime isle, letterbox on the arrival, Liss's log read as a sepia flashback.
+- Battle re-review r2 fixes: Lighthouse/Radiance/Prism/Glare light shapes visible on pale backdrops, Hermit King
+  sink keeps its colours, hue-true whitening, Riptide wash capped, damage numbers 40 frames.
+- Open: the flare is a flat-coloured star (no radial falloff across a line); aurora only on rime_isle; Mire fog
+  banks thinning floor by floor not yet done; letterbox used only at the Rime arrival so far.
+
 ## Battle FX r1 (presentation review r1, battle part; milestones/battle-fx-r1/, Dec 14)
 - Every Art has its own effect (27 party Arts, enemy Arts, items): HDMA window shapes (Glimmer column, Radiance rays,
   Lighthouse beam), colour-math tints with ramps, mosaic, per-line wave, quake, palette cycling, 61 particle
