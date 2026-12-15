@@ -10,6 +10,17 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Whole-game play review r1 fixes (main build share, Dec 15; milestones/whole-game-play-r1/report.md)
+- First play measured at about 13.1 h (10.3-15.0): the length criterion is met (docs/RC_CHECKLIST.md).
+- Gale Rock has a shrine inside: a signal lantern on the gallery (gale_gallery 28,11, q6_gallery_lamp: heal + save) before the Roc.
+- The Skerry, Gale and Mire relight scenes end by taking the party out to their isle (fadeout + warp), like the Lantern and
+  the Rime: no walking every floor back down. play_ch6 / play_ch6_mire wait for the isle instead of walking.
+- Map flag `early` (4096): no random fights once CH6_END is set. Gull Cave 1-3 and the den have it, so Chapter 7's walk
+  back through them at L40 is quiet (gull_4 keeps its Gate fights).
+- Fort Corvane's cells: the guards' brazier (fort_cells_1 20,13, f5_brazier) heals and saves, so the first fort save is no
+  longer 30+ minutes in.
+- CONTENT.md has the measured chapter minutes and level bands.
+
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
   MML music compiler, event script compiler, map compiler, data compiler.
