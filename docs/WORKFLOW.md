@@ -39,6 +39,10 @@ About 17 threads merge into `dev`; one red push stalls all of them. Before **eve
    Add `--full` (whole chain, about 35 minutes) or `--from play_chN` (the chapter you touched to the end) when you
    change the battle or field engine, scripts, maps, balance, the NMI/WaitFrame path, or anything that changes timing.
 3. Push only on `gate PASS`. Quote the summary from `build/gate.txt` in your report or merge commit body.
+   **Dev moved during your gate?** Fetch and merge again. If that merge is clean (no conflicts) and the new dev
+   commits touch none of your files, push right away without a second gate, quoting the gate you ran. Don't loop
+   gates against a moving dev. If it conflicts or overlaps your files, resolve and gate again. The dev-health
+   thread runs full gates on dev itself and catches interactions between branches.
 4. If dev was already red before your merge (the same step fails on plain `origin/dev`), say so to the dev-health
    thread (memory ownership.md) instead of pushing a fix for someone else's area.
 The gate lists `retried:` and `lag:` lines as warnings. A retry means a fight was lost on its first seed: tell the

@@ -292,7 +292,7 @@ MnFileScreen:
 ; Leaving the file screen: faces off (one frame without them), OBJ palettes 4-7 back.
 MnFileExit:
  .ai16
- stz m_faces
+ jsr MnFaceForget        ; their palettes go back below; the tiles stay overwritten
  jsr MnFrame
  ldx #126
 -
@@ -731,11 +731,26 @@ MnDrawDetail:
  jmp @ptnext
 +
  sta m_tmp+6             ; char id
+ lda m_tmp+4             ; x = 16 + 56i
  asl a
- tax
- lda.l FsCharFace,x
+ asl a
+ asl a
+ sec
+ sbc m_tmp+4
+ asl a
+ asl a
+ asl a
+ clc
+ adc #16
+ sta t0
+ lda #FS_FACE_Y
+ sta t1
+ stz t2
+ lda #6
+ sta t3
+ lda m_tmp+6
  ldx m_tmp+4
- jsr MnFaceLoad
+ jsr MnFaceShow
  ; name (col 2 + 7i, under the face)
  lda m_tmp+4
  asl a
@@ -947,8 +962,82 @@ MnFaceLoad:
  tsb m_faces
  rts
 
-; OAM for the file screen's faces (MnDrawPortraits, after the portraits):
-; 9 16x16 sprites each at x = 16 + 56i, y = FS_FACE_Y.
+; Hero faces in menus (UI review r2 P2-6: one picture for every screen): the 48x48
+; dialogue portraits, member slot X (0-3) at (MF_X, MF_Y), face rows MF_CT ..
+; MF_CT + MF_CH - 1 (8 px rows; a picker row is 40 px, an Arts header 32).
+; Positions live in long WRAM next to FS_PALSAVE; MF_ID caches which face's tiles
+; and palette a slot holds (id + 1, 0 = none; MnBegin and MnFileExit clear it).
+MF_X = $7EA580
+MF_Y = $7EA588
+MF_CT = $7EA590
+MF_CH = $7EA598
+MF_ID = $7EA5A0
+
+; Show character A's face in member slot X (0-3) at (t0, t1), face rows from t2,
+; t3 rows. Clobbers t0-t7.
+MnFaceShow:
+ .ai16
+ pha
+ txa
+ asl a
+ tax
+ lda t0
+ sta.l MF_X,x
+ lda t1
+ sta.l MF_Y,x
+ lda t2
+ sta.l MF_CT,x
+ lda t3
+ sta.l MF_CH,x
+ pla
+ and #$0003
+ asl a
+ tay
+ phx
+ tyx
+ lda.l FsCharFace,x
+ plx
+ inc a
+ cmp.l MF_ID,x
+ beq @cached
+ sta.l MF_ID,x
+ dec a
+ pha
+ txa
+ lsr a
+ tax
+ pla
+ jmp MnFaceLoad          ; sets the m_faces bit
+@cached:
+ lda.l FsBit,x
+ tsb m_faces
+ rts
+
+; Hide member slot X's face.
+MnFaceHide:
+ .ai16
+ phx
+ txa
+ asl a
+ tax
+ lda.l FsBit,x
+ trb m_faces
+ plx
+ rts
+
+; Forget every loaded face (their tiles or palettes were replaced).
+MnFaceForget:
+ .ai16
+ lda #0
+ sta.l MF_ID
+ sta.l MF_ID+2
+ sta.l MF_ID+4
+ sta.l MF_ID+6
+ stz m_faces
+ rts
+
+; OAM for the faces (MnDrawPortraits calls it every menu frame): a whole face is
+; nine 16x16 sprites, a cropped one 8x8 sprites (6 per face row).
 MnDrawFaces:
  .ai16
  lda m_faces
@@ -965,31 +1054,21 @@ MnDrawFaces:
 @m:
  lda m_faces
  and.l FsBit,x
- beq @next
+ bne +
+ jmp @next
++
  phx
- ; x, palette, tile base (as MnFaceLoad)
+ ; tile base (as MnFaceLoad): (i&1)*6 + (i&2)*48
  txa
  lsr a
  sta t7
- asl a
- asl a
- asl a
- sec
- sbc t7                  ; 7i
- asl a
- asl a
- asl a                   ; 56i
- clc
- adc #16
- sta t4                  ; left
- lda t7
  and #1
  sta t5
  asl a
  clc
  adc t5
  asl a
- sta t5                  ; (i&1)*6
+ sta t5
  lda t7
  and #2
  beq +
@@ -1005,18 +1084,27 @@ MnDrawFaces:
  asl a                   ; palette << 9
  ora #$3100              ; priority 3, name table 2
  ora t5
- sta t6                  ; attr | tile of the top-left 16x16
- stz t5                  ; sprite row
+ sta t6                  ; attr | first tile
+ lda.l MF_CT,x
+ bne @crop
+ lda.l MF_CH,x
+ cmp #6
+ bne @crop
+ ; whole: 3x3 16x16
+ stz t5
 @r:
+ lda 1,s
+ tax
  lda t5
  asl a
  asl a
  asl a
  asl a
  clc
- adc #FS_FACE_Y - 1
+ adc.l MF_Y,x
+ dec a
  sta t1
- lda t4
+ lda.l MF_X,x
  sta t0
  lda t5
  asl a
@@ -1045,12 +1133,59 @@ MnDrawFaces:
  lda t5
  cmp #3
  bcc @r
+ bra @done
+@crop:
+ ; 8x8: face row r = CT .. CT+CH-1, tile = first + r*16 + c
+ stz t5                  ; rows drawn
+@cr:
+ lda 1,s
+ tax
+ lda t5
+ cmp.l MF_CH,x
+ bcs @done
+ asl a
+ asl a
+ asl a
+ clc
+ adc.l MF_Y,x
+ dec a
+ sta t1
+ lda.l MF_X,x
+ sta t0
+ lda t5
+ clc
+ adc.l MF_CT,x
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc t6
+ sta t2
+ ldy #6
+-
+ phy
+ lda #0
+ jsl OamPut
+ ply
+ lda t0
+ clc
+ adc #8
+ sta t0
+ inc t2
+ dey
+ bne -
+ inc t5
+ bra @cr
+@done:
  plx
 @next:
  inx
  inx
  cpx #8
- bcc @m
+ bcs +
+ jmp @m
++
  pla
  sta t6
  pla

@@ -32,6 +32,8 @@ Song directives
   #gain -2.5      song-wide gain in dB (game-wide loudness pass): every v and w
           value, #dyn included, is multiplied by it. A value that would go
           over 127 is an error. Set it from `song_report.py --loud`.
+  #mute 3 4 5     channels that start muted: they keep time but don't key on until
+          the game lifts the mute (driver cmd $08, SpcMute): the Sing verses.
   #sfxvoices 7 8  channels sound effects may borrow (default: two unused
           channels, else 7 and 8). Never list a lead or a melody channel.
 Lengths: 1 2 4 8 16 32 (whole = 192 ticks), 3/6/12/24 triplets, dots allowed.
@@ -68,7 +70,7 @@ ZONES = {
 # of the note's energy is over 4 kHz and the centroid 6-9 kHz (Ch7/8 music review
 # P1: the violin at o5g 16 %, o5g+ 39 %, o6c up ~46 %). Measured in the emulator.
 ZONE_HYST = 2
-TOP = {'choir': 67}   # the violin and the strings have a darker top zone instead (fiddle_hi)
+TOP = {'choir': 67, 'fiddle': 67, 'strings': 66, 'cello_hi': 67}   # checked on the zone a note resolves to
 NAMES12 = ['c', 'c+', 'd', 'd+', 'e', 'f', 'f+', 'g', 'g+', 'a', 'a+', 'b']
 
 
@@ -121,12 +123,14 @@ class Track:
         zones = [(self.inst[z], top) for z, top in ZONES[name] if z in self.inst]
         if not zones:
             return self.inst.get(name)
-        # 2 semitones of hysteresis: a line that wanders round a boundary stays in
-        # the zone it is in, so the timbre doesn't flip every note (and no $E2 bytes)
+        # 2 semitones of hysteresis, coming down only: a line that dips just under a
+        # boundary stays in the upper zone, so the timbre doesn't flip every note. Going
+        # up a line always changes zone (review ch7m2-ending P1-3: up-hysteresis left
+        # the violin's G#5-A5 on the bright recording, 37 % over 4 kHz).
         for j, (zi, top) in enumerate(zones):
             if zi == self.hw_inst:
                 lo = zones[j - 1][1] if j else None
-                if (top is None or n <= top + ZONE_HYST) and (lo is None or n > lo - ZONE_HYST):
+                if (top is None or n <= top) and (lo is None or n > lo - ZONE_HYST):
                     return zi
         for zi, top in zones:
             if top is None or n <= top:
@@ -182,7 +186,7 @@ class Track:
             if not m:
                 break
             i = m.end()
-        return i < len(self.text) and self.text[i] == '^'
+        return i < len(self.text) and self.text[i] in '^&'
 
     def emit_timed(self, code, ticks, tie_code=0xE1):
         """Emit a note, rest or tie of `ticks`, split into segments of at most
@@ -238,15 +242,23 @@ class Track:
                 note = self.octave * 12 + n
                 if not 0 <= note < 96:
                     self.err('note out of range')
-                top = TOP.get(getattr(self, 'cur_name', None))
+                z = self.zone_for(note)
+                # the recording this note really plays (its zone), against its top
+                played = next((k for k, v in self.inst.items() if v == z), None) if z is not None else getattr(self, 'cur_name', None)
+                top = TOP.get(played)
                 if top is not None and self.natives and note + self.transp > top:   # not the dev songs
-                    self.err(f'@{self.cur_name} above o{top // 12} {NAMES12[top % 12]} (here o{(note + self.transp) // 12} '
+                    self.err(f'@{self.cur_name} ({played}) above o{top // 12} {NAMES12[top % 12]} (here o{(note + self.transp) // 12} '
                              f'{NAMES12[(note + self.transp) % 12]}, k included) is shrill: over 25 % of its energy above 4 kHz '
                              f'(mml.TOP); take the line down an octave or give it to the flute')
-                z = self.zone_for(note)
+                slur = getattr(self, 'slur', False)
+                self.slur = False
                 if z is not None and z != self.hw_inst:
                     self.out += [0xE2, z]
                     self.hw_inst = z
+                    slur = False             # a new recording must key on
+                if slur:
+                    self.out.append(0xF8)    # pitch only: no key-on, no click
+                    self.holding = False
                 if self.natives and self.cur_inst is not None:
                     idx = note + 72 - self.natives[z if z is not None else self.cur_inst] + self.transp
                     self.used.append((z if z is not None else self.cur_inst, idx - 72))
@@ -254,6 +266,8 @@ class Track:
                         self.err(f'note o{note // 12} {["c","c+","d","d+","e","f","f+","g","g+","a","a+","b"][note % 12]} is {idx - 72} semitones over the sample\'s pitch: the DSP '
                                  'pitch register stops at +24 (PitchTable clamps, so the note plays flat); move it down')
                 self.emit_timed(0x80 + note, self.length())
+            elif c == '&':
+                self.slur = True             # slur: the next note glides on from this one
             elif lc == 'r':
                 self.emit_timed(0xE0, self.length(), 0xE0)
             elif lc == '^':
@@ -419,6 +433,8 @@ def parse_song(text, inst_names, name='song'):
                 meta['gain'] = float(arg)
             elif key == 'sfxvoices':
                 meta['sfxvoices'] = [int(x) for x in arg.split()]
+            elif key == 'mute':
+                meta['mute'] = [int(x) for x in arg.split()]
             elif key == 'ch':
                 cur = int(arg)
                 channels.setdefault(cur, [])
@@ -519,6 +535,12 @@ def compile_song(text, inst_names, base=None, name='song', natives=None):
         mask |= 1 << (c - 1)
     header[22] = mask
     meta['sfx_mask'] = mask
+    mute = 0
+    for c in meta.get('mute') or []:
+        if not 1 <= c <= 8:
+            raise MMLError(f'{name}: #mute takes channels 1-8')
+        mute |= 1 << (c - 1)
+    header[23] = mute
     meta['base'] = base
     body = bytearray()
     loops = {}
