@@ -220,13 +220,19 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    `well_decal(kind=)` is 48 px: `flood` (Osk), `rings` (Pell), `grate` (Tamsin), dark (Mira); `puddle_decal`,
    and `well_prop` (`rope_lamp`, `notice`, `hook`, `plaque`: Pell's engraved key plate; art r5 dropped the
    chalk digits, they read as debug text) dress the four arms.
-   Art r4: `gear_disc` has 21 teeth (84 even cycle stripes) and its five decorative spokes carry the TEETH
-   cycle across their width, so a band of light turns with the rim.
+   Art r4: `gear_disc` has 21 teeth (84 even cycle stripes). Art r6: its spokes are four sets of six, 15
+   degrees apart, set k in TEETH slot k on a dark (M_INK) web, so each cycle step one set is bright and one
+   mid and the spokes turn (the r4 band across each spoke strobed dark). `brass` TEETH slot 14 is near ink.
+   Art r6 also: kept lamps' `pools` (88x44, two steps of LIGHT, drawn in `_post` on the finished plates);
+   floor dressing `grate_decal` (teal conduit light between bars), `hatch_decal`, `sweep_decal` (the groove
+   under each bob's shadow path), all floor palette only. clockfx_art: the bob is lit as metal (hard bands, a
+   reflected lower edge, white streak) and the rod is 2 px of gold + a brown side.
    Art r4 P2: `plate_floor` adds plate variants (tread lozenges, brass inlay band, oil stain, crack) on one
    plate in five and fewer dark plates (r5 dropped the brass inlay: an orphan gold dash); `_post` darkens 3 px of floor along each wall's foot; the shaft uses
    dressing `conduit_q` (pipe light a step lower); the Hall's back row are `big` statues; the crown has a
-   `medallion_decal`; bdscenes_ch8 `clock_well` (the wells' stone and glass, the collar) is the `clock_solo`
-   backdrop, and `clock`'s wall band uses `PANEL_G` (greyed).
+   `medallion_decal`; bdscenes_ch8 `clock_well` is the `clock_solo` backdrop (art r6: the wells room from
+   inside, a great brass dial rim round teal water behind the fight line, a curved stone wall bound with brass
+   bands and teal conduits, gears in the dark above), and `clock`'s wall band uses `PANEL_G` (greyed).
    Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
    wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One

@@ -306,7 +306,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - Tick: HDMA ch7 (see the channel table) on the escapement, gears and pendulum maps: a band of shade
   (INIDISP 12/10/12, 8 lines each) running down the screen, never during a fade (`inidisp_shadow` != 15).
 - Mira's lantern: on the wells, crown and heart, from `WL_MIRA` until `CL_CROWN`, a fixed-colour subtract
-  (`CLK_DIM`, one less on the crown, already the darkest room) on BG1/BG2/OBJ/backdrop. `DimTick` re-reads the flags every 8 frames and steps one level, so the
+  (`CLK_DIM`, one less on the crown, already the darkest room) on BG1/BG2/OBJ/backdrop, per channel from
+  `DimRed`/`DimGreen`/`DimBlue` (art r6: more red than blue, so the rooms go cold as well as dark). `DimTick` re-reads the flags every 8 frames and steps one level, so the
   light drains while the scene that sets `WL_MIRA` plays, and comes back at `CL_CROWN`, with no script op.
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
@@ -315,7 +316,10 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
   `M7ClockRingHdma` (ch3, WH0-WH3 like M7TurretHdma) is a gold ring on the floor round the face's foot: colour
   window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop. Above the ring the same two windows draw a
-  great gear's toothed rim behind the face (art r5). The ring sits in lines 135-152: the status window covers 152 down.
+  train of two gears behind the face (`GEARS`, art r6: window 1 the span of both discs, window 2 the middle of
+  whichever is open on that line). The ring sits in lines 135-152: the status window covers 152 down.
+  The Warden's face rests at `M7_INV_WARDEN` (0.85x) and its art punch is halved (`BtM7Base`, `BtM7Half`,
+  formation flag 4), so it never covers the front hero (art r6).
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as
