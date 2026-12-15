@@ -359,6 +359,7 @@ FadeIn:
 
 FadeOut:
  php
+ jsl ClockTickOff        ; the Deep Clock's tick HDMA would hold lines at full brightness (clockfx.asm)
  A8
  lda inidisp_shadow      ; already blanked (a script faded out): nothing to fade
  bpl +

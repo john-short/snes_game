@@ -35,6 +35,26 @@ PEND_CAM_X = 13 * 16 + 8       ; the shaft's pendulum line (ch8.py bobs at x 13)
 CLK_JOLT_PERIOD = 127          ; frame_count & this == 0 starts a wave
 CLK_JOLT_LEN    = 16           ; frames a wave takes to run down the screen
 
+; Art r12 (the pendulum shaft's tiles came up garbled after a warp): a tick wave left running through a fade
+; or a map load keeps HDMA ch7 writing INIDISP $0F every line, which lifts forced blank, so the tile DMA in
+; LoadMap lands during display and is lost. FadeOut and FieldEnterMap call this first. Any width; keeps A/X/Y.
+ClockTickOff:
+ php
+ AI16
+ pha
+ lda clk_jt
+ beq +
+ stz clk_jt
+ A8
+ lda hdmaen_shadow
+ and #$7F
+ sta hdmaen_shadow
+ A16
++
+ pla
+ plp
+ rtl
+
 ClockRestore:
  php
  AI16

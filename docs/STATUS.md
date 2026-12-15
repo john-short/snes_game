@@ -404,6 +404,11 @@ What changed and why: docs/ECONOMY.md.
   band shifted and every other one mirrored, so the repeat doesn't line up), won 3/3 twice; the stone ramp (palette 4
   of `conduit`) is cooler and lighter so the Hall's statues read off the floor, won 2/3 twice. The stagger lost 1/3 in
   the gear pit, so only the wells use it. Open: plate-grid floors, frieze glyph repeat, sung (battle FX).
+- Art r12 fixes: the pendulum shaft's garbled tiles (tick HDMA running through the warp) fixed by `ClockTickOff` in
+  FadeOut/FieldEnterMap + HDMAEN off for the load (probe: shaft clean 1/60/600 frames after entry). Finale: Tick, Tock
+  and the caption in the bottom box (XII lamp and Orla stay visible), then the turn with no box: both hands land on
+  XII as one hand (`face_decal(minute=-90, hour=-90)`, alt 62/64 cells), bell + shake, held 2 s. The Warden face's
+  rim is a gear's toothed ring, no winding crown. A/B: Tick 3/3, turned 2/3, caption 2/3, rim 3/3.
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
