@@ -32,10 +32,22 @@ VwfMap:
  pha
  bra VwfOpenTm
 
+; VwfOpen without the tilemap: clear the canvas (same t0-t3) to print into while
+; nothing shows it; VwfSync, then DrawWindow + VwfMap show box and text at once
+; (battle captions and the results panel: FX review r4 blank windows).
+VwfPrep:
+ php
+ AI16
+ pha
+ sec
+ bra VwfOpenC
 VwfOpen:
  php
  AI16
  pha
+ clc
+VwfOpenC:
+ php                     ; carry: no tilemap
  lda t2
  sta vwf_w
  lda t3
@@ -49,6 +61,11 @@ VwfOpen:
  sta vwf_rowoff
  lda t3
  sta vwf_h
+ plp
+ bcc VwfOpenTm
+ pla
+ plp
+ rtl
  ; tilemap
 VwfOpenTm:
  jsr Bg3Offset           ; X = offset of (t0, t1)

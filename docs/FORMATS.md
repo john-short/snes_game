@@ -150,7 +150,9 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
   `spawn template`, `rect template count stagger` (spread over the target's picture), `win shape p1 p2 p3` / `winoff`
   (ch6 shapes: 1 column, 2 beam, 3 rays, 4 letterbox, 6 cone), `quake amp frames`, `mosaic size frames`, `wave amp frames`,
   `hitflash`, `flash level frames`, `flashslot frames`, `cycle on`, `paltint r g b frames` (enemy palette lerp), `shred frames mode`
-  (0 random, 1 top down, 2 bottom up, 3 sinking), `sink px frames`, `erase`, `shake`.
+  (0 random, 1 top down, 2 bottom up, 3 sinking), `sink px frames`, `erase`, `shake`, `m7jolt zoom angle ease` (Mode 7
+  fights only: signed zoom-in and turn added to the face, easing back by 1/2^(ease+1) a frame; ease 8+ holds; bt_mode7.asm
+  BtM7Tick `m7_fz`/`m7_fa`). Negative byte arguments are written as their low byte.
 - Particle templates `T(...)`: OBJ tile, size (8/16/32), frames and rate, origin (target, caster, rect, screen...), x/y spread,
   velocity, gravity, life, count, flags (`F_ONCE` play frames once over the life, `F_BLINK`, `F_SMALL`, `F_FLIPR`, `F_BACK`).
 - `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/
