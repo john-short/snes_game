@@ -55,6 +55,10 @@ silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, 
 fenwick, orme, tidewife (every human speaker). Eyes on finished faces are three rows: a `k` lid, white-iris-white
 (`WDW`, `WyW`...) and a lower row with the pupil. Wick follows Interlude B ("broad and grey-bearded"); Tamsin's
 coat is the darker naval navy of docs/ART_STYLE.md section 2, so she separates from Mira's sea blue.
+r9: every finished face has its own eye style and mouth (applied once to the maps: almond, round, level,
+hooded, narrow, old, spectacles); the portrait backdrop is slate `#424c66` (`NAVY` in cast_construct, the wolves'
+palettes too), not the box navy, so navy coats stand off it; `rims()` lifts the shoulder line under the outline one
+cloth tone, the back edge of the face one skin tone, and shades the underside of the jaw.
 `cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
