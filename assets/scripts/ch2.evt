@@ -46,10 +46,13 @@ script f_scav
   end
 osk:
   text "Scavenger: You're walking with a Varrin? Brave. Folk in Gallow say they knew the sea was going and never told a soul."
+  cast osk
   text "Osk: Folk in Gallow say a lot of things."
+  uncast
   end
 after:
   text "Scavenger: Heard you pulled a man out of the Halvard. Good on you. That hulk gives me the shivers."
+  uncast
   end
 
 script f_hollow
@@ -96,16 +99,20 @@ script f_bank
   if BANK_HINT -> done
   setflag BANK_HINT
   text "The Mawline: a crack in the seabed, wide as a river and black as ink. Nothing crosses it here."
+  cast osk
   text "Osk: Not here. Follow the bank to the stone cairn. That's where my people crossed."
 done:
+  uncast
   end
 
 script f_east
   if COURT_SEEN -> go
   text "The flats run east toward a dark smudge on the horizon: the bell tower of the Sunken Abbey."
+  cast osk
   text "Osk: A day's walk. Keep the sun on your left and don't stop for anything that clicks."
   fadeout
   text "They walk east through the long afternoon, and sleep on the sand in the lee of a dead reef."
+  uncast
   text "Mira[happy]: Osk? Do Varrin snore?"
   text "Osk: No."
   text "He does, all night, like a boat dragging her anchor. Mira sleeps anyway."
@@ -239,7 +246,9 @@ script g_marine
   end
 osk:
   text "Marine: Keep your Varrin on a short rope, miss. Orders are to watch them."
+  cast osk
   text "Osk[angry]: I'd like to see the rope."
+  uncast
   end
 
 script g_lieut
@@ -248,6 +257,8 @@ script g_lieut
   text "Lieutenant: Between us, I don't see how taking every lamp in the sea brings the tide back. But I'm told it's not my place to see."
   text "Mira: I'm from Brindle. My father keeps the light there."
   text "Lieutenant: Brindle."
+  face self down
+  emote self dots 50
   text "She looks at the notice instead of at Mira."
   text "Lieutenant: I was out that way. The week before the dark. ...Good day, miss."
   end
@@ -263,8 +274,10 @@ script g_fishwife
   end
 osk:
   text "Fishwife: Fish! Fresh as yesterday. Well. The day before."
+  cast osk
   text "Osk[happy]: You said that about the eel."
   text "Fishwife: And you ate the eel, Osk Varr."
+  uncast
   end
 
 script g_dockhand
@@ -285,8 +298,10 @@ script g_kid
   end
 osk:
   text "Boy: Is he a wolf? Does he bite?"
+  cast osk
   text "Osk[happy]: Only boys who ask."
   text "Boy: ...Worth it."
+  uncast
   end
 
 script g_gossip
@@ -296,10 +311,14 @@ script g_gossip
   end
 osk:
   text "Woman: Hmph."
+  cast osk
   text "Osk[happy]: Morning, Bessa. Your boy still owes me for that net."
+  emote self anger 40
   text "Bessa: Your lot packed up their boats before the lights went, Osk Varr. Why was that?"
+  emote osk dots 50
   text "Osk: Don't know."
   text "Osk[angry]: Don't like not knowing."
+  uncast
   end
 
 script g_sailor
@@ -314,22 +333,28 @@ script g_ropeseller
 script g_osk
   if HEARD_OSK -> asked
   text "A big figure is hunched over a coil of air hose by the keeled-over boat: grey fur, a notched ear, a tail wrapped in an oilskin sleeve. A Varrin."
+  emote self anger 40
   text "Varrin: Not selling, not buying, not talking. Go away."
   end
 asked:
   text "Varrin: I told you. Not talking."
   text "Mira: Captain Durrow says you know a way across the Mawline. I need to get to the Sunken Abbey. My father went there."
+  emote self dots 50
   text "Varrin: Durrow talks too much."
   face self down
   music osk
   text "Varrin: ...Osk Varr. This is the Gristle. And I'm not going anywhere until my partner comes back."
   text "Osk: Teo went into the Halvard at first light, the hour the hollow came dry. She's an Admiralty hulk, sat in Wreck Hollow south of here. Salvage rights, he said. Easy money."
+  emote player excl 40
   text "Osk[sad]: He hasn't come out. And something's moving in there. I've heard it at night, clicking against the hull."
   text "Mira: Then let's go and get him."
+  emote self question 40
   text "Osk[surprised]: You?"
   text "Mira: I'm a lightkeeper's daughter. I walked out of Gull Cave this afternoon past a crab the size of a cart. I can manage a wreck."
+  wait 30
   text "Osk looks at her for a long moment. Then he shoulders a boat hook as long as Mira is tall."
   text "Osk: Fine. You find Teo, I'll take you over the Mawline. That's the deal."
+  emote player music 50
   join osk
   sfx chest
   text "Osk joined the party!"
@@ -359,7 +384,9 @@ script gi_varrin_talk
   end
 osk:
   text "Sailor: Osk. Any word of Teo?"
+  cast osk
   text "Osk: Working on it."
+  uncast
   end
 
 # ---- the chandlery ----
@@ -436,7 +463,10 @@ script gr_teo
   text "Teo: I was after the manifest. A sealed Admiralty hulk, everyone said she'd be full of silver."
   text "Teo: She wasn't. Crates, all sealed with lead. I got one lid up an inch before that thing came for me. Iron, cold. That's all I saw."
   text "Teo: Half her cargo's gone, though. The racks were empty. Somebody unloaded her before she sank."
+  cast osk
+  emote osk dots 40
   text "Osk: ...Rest, Teo."
+  uncast
   end
 
 # ===========================================================================
@@ -448,23 +478,30 @@ script w_crates
   text "The hold is stacked with crates, all stamped with the same black mark: an anchor tangled in its own rope."
   text "Mira[angry]: The fouled anchor. That's the mark from Father's journal. The one on the cap they put over our lamp!"
   text "Osk says nothing. He runs a claw over the stencil, very slowly."
+  emote player question 40
   text "Mira: Osk? Do you know this mark?"
+  cast osk
   text "Osk[sad]: ...Find Teo first. Talk later."
 done:
+  uncast
   end
 
 script w_shrine
   text "A ship's lantern hangs from a beam, and against all reason its wick is still alight."
+  cast osk
   text "Osk[happy]: Varrin hang one in every hold they salvage. For luck. Teo's been here."
   if HUMMED -> rest
   setflag HUMMED
+  emote player music 70
   text "Mira starts to hum Father's lamp song without meaning to. Two lines in, the tune runs out under her. She never learned the rest."
   text "Osk: Keeper's song?"
   text "Mira[sad]: Half of one."
+  emote osk dots 40
 rest:
   heal
   sfx heal
   text "The warm light settles over them. Wounds close."
+  uncast
   ask "Record your journey?"
   choice -> no
   save
@@ -476,12 +513,17 @@ script w_capstan
   ifitem capstan_bar -> bar
   text "A capstan, still wound with cable. The cable runs up to the cargo boom, swung back against the hull."
   text "Every capstan bar has gone from its sockets. The pawls are rusted fast; nobody is turning this by hand."
+  cast osk
+  emote osk dots 30
   text "Osk: Captain would have kept spare bars in his cabin. Aft, on the gun deck."
+  uncast
   end
 bar:
   text "A capstan, still wound with cable. The cable runs up to the cargo boom, swung back against the hull."
   ask "Ship the capstan bar and turn it?"
   choice -> no
+  cast osk
+  emote osk sweat 50
   text "Osk drives the bar into a socket and sets his shoulder to it. The capstan groans, then turns."
   sfx rumble
   shake 30
@@ -491,6 +533,7 @@ bar:
   setflag BOOM_SET
   text "With a crash the boom swings out and drops across the hole in the deck."
   text "Osk[happy]: There's our bridge."
+  uncast
   end
 done:
   text "The capstan is locked off. The boom lies across the hole."
@@ -502,10 +545,13 @@ script w_manifest
   setflag READ_MANIFEST
   text "The captain's table has slid against the hull with everything still on it.\pA chart, dividers, and a ledger whose red wax seal is already broken."
   text "The last page has been torn out along the stitching. Not long ago: the torn edge is still white."
+  cast osk
   text "Osk[angry]: Teo. He came in here for the manifest. And he got it, the idiot."
+  uncast
   end
 again:
   text "The captain's ledger, its last page torn out."
+  uncast
   end
 
 script w_bar
