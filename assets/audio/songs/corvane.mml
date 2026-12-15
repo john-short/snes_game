@@ -10,7 +10,7 @@
 ; lead it had was the harshest sound in the game (story/music review r1)
 #tempo 66
 #gain -1.6            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 4 50 34 30 2
+#echo 3 50 34 30 2
 #dyn 192 0:0.72 8:0.85,192 12:0.95,192 16:1.0,192 22:0.95,192
 #sfxvoices 8 6
 #def M1 o5 e2 b4 a4 | g4 f+4 e4 g4 | a2 o6 c4 o5 b4 | b2. r4 |

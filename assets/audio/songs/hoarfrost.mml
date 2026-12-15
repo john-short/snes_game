@@ -10,7 +10,7 @@
 ; A 8 (Bbm F Gb F | Bbm Ebm Gb F), B 8 (Bb F Gm F | Bb Eb Cm F), C 8 (bass Bb A
 ; Ab G Gb F Gb F). 152 bpm, ~38 s loop.
 #tempo 152
-#echo 4 50 32 28 2
+#echo 3 50 32 28 2
 #slot battle
 #gain 2.3            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #dyn 192 0:1.0 8:0.7,96 16:0.85,96 23:1.0,192

@@ -573,7 +573,7 @@ def ossuary():
         m.set(x, y, t)
     for x in range(13, 18):
         m.warp(x, 23, 'abbey_crypt', 6, 9, 'down')
-    m.chest(3, 6, 'scale_jerkin')
+    m.chest(3, 6, 'strong_tonic', 3)
     m.chest(26, 11, 'smelling_salts', 2)
     m.chest(15, 5, 'tide_draught')
     m.write()
