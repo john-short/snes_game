@@ -99,7 +99,13 @@ the forehead, a hand hooked nose, 3 tones on the face with S0 only in the nose) 
 (the first tries were blotchy, broad-jawed and lit too hard). Relighting the shipped Rhee, Fenwick, Brannock,
 Orme, Tobiah, Vash and Solenne maps lost 21-0: a strong side light splits a 48-px face into a lit half and a
 flat dark half ("half a mask"), and the skull's near ear pops out as a lump. At this size readers want even,
-mostly frontal light with one shadow plane; use the skull for structure and placement, not as the final shading. `Scaled(p, k)` enlarges a head about
+mostly frontal light with one shadow plane; use the skull for structure and placement, not as the final shading.
+The follow-up pass (`repaint.skull_over`, r15b) does exactly that: a face's own painter runs, then its skin inside
+the `face` tag is re-shaded from the skull fitted to its painted eyes (`SKULL_EYES`, `skull.fit`), lit by
+`skull.FRONT` with levels mapped to S1, S2, S2, S3 (no S0 plane on the face), plus a hand nose (lit bridge stroke,
+shaded underside, dark nostril). Won: Rhee 3-0, Fenwick 3-0, Orme 3-0, Solenne 3-0, Brannock 2-1 (shipped;
+`PAINTERS` wraps their painters). Lost: Tobiah 0-3 (readers keep preferring the old map's beard and furrowed brow)
+and Vash 1-2 (forehead creases and a heavy brow carry his anger); both keep their old faces. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
