@@ -35,7 +35,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$FC`, `$EE-EF`, `$E9-EA`, `$A7` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 49 tileset banks, about 400 KB free. `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
+| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$EE-EF`, `$E9-EA`, `$A7` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 48 tileset banks, about 370 KB free. `$FC` went to the field maps (17th map bank, Dec 15). `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
 | `$FA-FB`, `$F9`, `$FD`, `$EC`, `$E8` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending; `$E8` since the painted Deep Clock rooms filled the maps to `$BF`, and then scripts start straight in the spill) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`, `M7ClockSteps` = 8 x 224-byte palettes from dark to lit) |
@@ -370,7 +370,7 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   while the player stands on ice and the next cell is free, ignoring the pad (a fight or a trigger mid-slide resumes it). Maps are RLE-compressed.
   BG1 and BG2 maps are 64x32 tiles, streamed a column or row at a time as the camera moves (`StreamMap`).
 - Actors: 16 slots, actor 0 = player. 16x24 sprite frames (192 bytes) are DMA'd when the shown frame changes.
-  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
+  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ When all 8 are taken, `SprPalReclaim` reuses a slot that no active, visible actor wears (not slot 7, the face's).
   palette n XOR 4, so the first four (the leader and early NPCs) are in palettes 4-7, which colour math affects:
   cloud shadows, night and darkness shade them like the ground.
   NPC movement types: still, wander, pace_h, pace_v, face, swing (6, `MT_SWING`: a Deep Clock pendulum, see below); `+watch` (bit 7 of the move byte, `AF_WATCH`) gives

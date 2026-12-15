@@ -246,6 +246,11 @@ script h6_elder_a
   setflag ELDERS_DONE
   text "Three elders sit on a bench outside the round house, wrapped in blankets despite the heat off the coral. The one in the middle has a white muzzle and a necklace of ship's nails."
   text "Elder Maro: Oskar Varr. Eleven years, and you come back on a boat with legs."
+  # three of the village crowd (off screen) go home, so the cast gets its own palettes (8 OBJ palettes;
+  # they're back next visit: the cast takes their slots, so no `show`)
+  hide 1
+  hide 2
+  hide 3
   cast osk pell tamsin
   move osk up
   face osk up
@@ -711,6 +716,8 @@ script k6_matron
   text "Elder Senn: We missed it. We missed the whole thing. Did it have teeth? It had teeth."
   text "Elder Maro: Keeper. It's yours to set. The oil is ours to give."
   call k6_relight
+  fadeout
+  warp skerry_isle 17 11 down
 done:
   end
 
@@ -1189,6 +1196,9 @@ script q6_corvane
   hide 10
   move 11 down3
   hide 11
+  heal
+  fadeout
+  warp gale_isle 17 11 down
   end
 
 script q6_scope
@@ -1218,4 +1228,15 @@ script w6_flag_decl
   if VEIL_LIT -> x
   if RIME_LIT -> x
 x:
+  end
+
+script q6_gallery_lamp
+  text "A signal lantern in a wire cage under the gallery roof, the glass rattling in its frame. It's still burning."
+  heal
+  sfx heal
+  text "Under the roof, out of the rain, the party gets its breath back."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
   end

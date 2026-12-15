@@ -7,7 +7,7 @@
 # ELDER_TRIALS, WREN_DOUBT, UNFILED_DONE (the last three are not built yet).
 
 # ===========================================================================
-# The heart, after the song (clock_heart: Orla in the chair at 16,19; the lamp stands at
+# The heart, after the song (clock_heart: Orla in the chair at 16,18; the lamp stands at
 # twelve 16,9, three 24,18, six 16,26 and nine 8,18; the party stands at 16,23)
 # ===========================================================================
 script e8_after
@@ -17,7 +17,7 @@ script e8_after
   text "In the middle of the face, Orla is sitting in the chair again. She's small now. The light in her is thin, like a lamp at the very end of its wick."
   text "Orla: I didn't know how to stop."
   text "Orla: Nobody came, so I held on. And then I couldn't let go. Every time I tried, I thought, if I let this go, it's gone forever. The tide. The stars. Your mother."
-  move player up2
+  move player up3
   pose player kneel
   text "Mira kneels down by the chair, so their faces are level."
   text "Mira[sad]: You don't have to keep it any more."
@@ -49,7 +49,9 @@ script e8_after
   party tamsin 13 9 18 left
   text "They go to their lamps. Osk to three, Pell to six, Tamsin to nine. Three small flames come up at the quarters of the great gold face."
   text "The lamp at twelve stays dark."
+  pose 10 none
   text "Then Orla stands up out of the chair."
+  move 10 up3
   hide 10
   spawn 10 orla 16 10 down
   text "She walks to the lamp at twelve, slowly, like somebody getting up after a long illness. She lifts it down from its stand, and holds it in both hands, and the wick catches."

@@ -233,19 +233,19 @@ def image(palette=PALETTE, img=None):
 
 
 # Elder Maro of the Varrin: Osk's build, fur gone white, a kelp-dyed shawl for the oilskin.
-MARO = ['#181018', '#424c66',
+MARO = ['#181018', '#56506a',   # backdrop tint (r17)
         '#4a4850', '#76747c', '#a4a2a8', '#cecbcc', '#f0ece4', '#fcf8ec',
         '#1e3828', '#2e5a3e', '#4c8058', '#7aa87a', '#c88a2a', '#8a5a5a', '#fcf8ec']
 
 
 # Hask's other two elders. Senn: sandy fur, a heavy chin ruff and the good
 # blanket; Ash: charcoal fur, both ears up, a grey muzzle.
-SENN = ['#181018', '#424c66',
+SENN = ['#181018', '#405a66',   # backdrop tint (r17)
         '#4a3420', '#7a5834', '#a6804e', '#c8a46c', '#e4c896', '#f4e8cc',
         '#4a1a1a', '#7c2c26', '#a84a34', '#d07a48', '#d89a30', '#9a6670', '#fcf4e0']
 SENN_EDITS = [(34, 26, 'wwwwwk'), (35, 26, 'ewwwk'), (36, 27, 'ewk'), (2, 13, '.....'), (3, 13, '.....'),
               (4, 13, '.cddk'), (5, 13, 'cdbadk')]
-ASH = ['#181018', '#424c66',
+ASH = ['#181018', '#4a6a6a',   # backdrop tint (r17)
        '#2a2420', '#443a34', '#605248', '#7e6c5e', '#a08c7a', '#cabca8',   # grizzled ash-brown: not Osk's grey
        '#2a1416', '#4a2224', '#6e3632', '#94523e', '#e0a020', '#8a5a64', '#f0ece4']   # oxblood coat: not Osk's brown or the slate
 

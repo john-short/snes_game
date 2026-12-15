@@ -138,7 +138,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
     `emote ACTOR excl|question|dots|sweat|anger|music|heart|zzz [FRAMES=60]`,
     `pose ACTOR kneel|sit|lie|armsup|lookup|hurt|bow|surprise|none` (held until the actor moves or turns),
     `pan X Y [SPEED=2]` / `pan player [SPEED]`, `fadewhite [FRAMES=24]`, `whitein [FRAMES=24]`,
-    `lightbeam X Y [SPEED=160]` / `lightbeam above ROWS [SPEED]` / `lightbeam off`,
+    `lightbeam X Y [SPEED=160]` / `lightbeam X Y north|south|east|west` (a still beam) / `lightbeam above ROWS [SPEED]` / `lightbeam off`,
     `vista skerry|gale|mire|lantern|rime|five` (blocks until the set piece ends), `tint sepia|night|off`,
     `boxtop on|off|auto` (auto, the default in scripts: the box goes to the top when it would hide more actors at the bottom of the screen than at the top; Mira counts twice), `ring X Y [AMP=6]`, `sky N [steady|fade|flicker]` / `sky off`,
     `calm` (no more random fights on this map until it is left: a scene's walk-off, Mira alone after the Rime seal).

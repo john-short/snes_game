@@ -1041,7 +1041,7 @@ script n8_door
 # ===========================================================================
 script h8_init
   if WARDEN_BEATEN -> done
-  spawn 10 orla 16 19 down
+  spawn 10 orla 16 18 down
   pose 10 sit
   if H8_SEEN -> done
   setflag H8_SEEN
@@ -1104,7 +1104,7 @@ script h8_start
   face osk up
   face pell up
   face tamsin up
-  text "Two of the great arms hang broken over the face. The other two fold back behind the chair, slowly, like a hand drawn back from a fire."
+  text "Three of the great arms hang broken over the face. The last one folds back behind the chair, slowly, like a hand drawn back from a fire."
   text "Orla: I kept it. I kept all of it. Why is it never enough?"
   revive
   shake 40
@@ -1124,5 +1124,6 @@ script h8_start
   cast osk pell tamsin
   call e8_after
 done:
+  pan player 2
   uncast
   end
