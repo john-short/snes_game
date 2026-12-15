@@ -3,7 +3,7 @@ tileset: cave_deep
 music: SONG_CAVE
 encounters: gullcave
 name: Gull Cave: The Depths
-flags: encall dark
+flags: encall dark early
 legend:
   . rock
   , fb111

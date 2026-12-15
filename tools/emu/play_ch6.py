@@ -53,6 +53,14 @@ def scene(until, limit=400):
     return until()
 
 
+def out_with_scene(where):
+    """A relight scene ends by taking the party out to the isle (whole-game review r1)."""
+    scene(lambda: n.map_name() == where, 300)
+    if n.map_name() != where:
+        raise GameOver(f'the relight scene did not end on {where} (at {n.map_name()} {d.pos()})')
+    print(f'  out with the scene: {where} {d.pos()}')
+
+
 def need(name, what):
     if not flag(name):
         raise GameOver(f'{what} did not happen (at {n.map_name()} {d.pos()})')
@@ -191,10 +199,7 @@ try:
     scene(lambda: flag('SKERRY_LIT'), 600)
     need('SKERRY_LIT', 'the Skerry relighting')
     snap('skerry lit')
-    warp_to(10, 25, 'skerry_3', 'down')
-    warp_to(11, 27, 'skerry_2', 'down')
-    warp_to(12, 29, 'skerry_1', 'down')
-    warp_to(12, 29, 'skerry_isle', 'down')
+    out_with_scene('skerry_isle')                             # the relight scene takes the party out
     board(14, 21, 29)
     # ---- Gale Rock Station ----
     sail('gale')
@@ -255,10 +260,7 @@ try:
     print(f'  field heal after the Roc: {p.field_heal(70)} dose(s)')
 
     # ---- Interlude A: the tide comes back ----
-    warp_to(10, 23, 'gale_gallery', 'down')
-    warp_to(3, 9, 'gale_2', 'down')
-    warp_to(4, 23, 'gale_1', 'down')
-    warp_to(14, 25, 'gale_isle', 'down')
+    out_with_scene('gale_isle')                               # the relight scene takes the party out
     shrine(12, 13)
     board(14, 21, 27)                                         # the tide call, then aboard
     need('IA_RACE', 'the tide call')
