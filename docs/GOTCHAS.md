@@ -1008,3 +1008,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - `boxtop auto` cannot see a sign or a prop: on scenes about an object (ep_brindle's stone, ep_hook's hook, Hob at the bench in ep_morning) set `boxtop off`/`on` by hand so the box does not cover it.
 - `face` on an actor holding a `pose` clears the pose (it goes back to standing): turn people first, then `pose` them (barracks camp3, staging r6).
 - A `move` that is blocked stops silently where it is, so the actor can end up under someone (the ep_morning arrivals stuck behind each other). Move the one in front first, and check the end state with `stage_test --lint`.
+- The stage `ring` (BG1/BG2 HOFS shear) reads as screen tearing on a big flat dial (Ch8 art r11, 3/3): use it on busy
+  scenes only. The Mode 7 face plane is at 250/256 chars: a shaft/seam crossing the face's tiles or straddling two tile
+  rows costs a tile per crossing; keep new wall pieces off the face's columns and inside one 8 px row.

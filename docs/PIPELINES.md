@@ -253,9 +253,9 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    rows staggered, a gear pair over the face. Art r9: m7_clock MU 10 / MH 26, and Mode 7 battles keep lines
    0-39 in Mode 7 while no top message is up (`m7_top`, set by bt_draw MsgShow/MsgHide; `M7ModeFull`), so the
    face phase has no black band. Heart: stands on the XII/III/VI/IX axes (`STAND_FEET`, `STAND_CELLS`), the
-   minute hand at X (ten to twelve), alternate states `lit3` (three, six, nine) and `lit4` (twelve) with lit
+   minute hand at X (ten to twelve), alternate states `lit_iii`, `lit_vi`, `lit_ix`, `lit4` (twelve) and `turned` (minute hand at XII, art r11) with lit
    heads and warm pools (`stand_pool`: the face's own pixels lifted in palette 6) for the ending
-   (ending.evt e8_after calls tw_clock_heart_lit3/lit4); the heart map has 64 spare cells for alternate
+   (ending.evt e8_after calls tw_clock_heart_lit_iii/_vi/_ix/lit4, e8_chair tw_clock_heart_turned); the heart map has 64 spare cells for alternate
    states, so only the lamp heads' and pools' cells are listed. Hall: `contact` (spec key) ellipse shadows at
    the plinths' feet replace the `cast` rectangles. Escapement: `escape_pit_decal` (escape wheel with hooked
    teeth on TEETH, the anchor and its pallets) in the west pit; oil stains are ragged and rarer (clock_esc
