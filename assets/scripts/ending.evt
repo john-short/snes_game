@@ -43,11 +43,21 @@ script e8_after
   hide pell
   hide tamsin
   party osk 11 21 19 right
-  party pell 12 17 25 right
+  party pell 12 17 24 right
   party tamsin 13 11 19 left
+  pan 16 18 2
   text "They go to their lamps. Osk to three, Pell to six, Tamsin to nine."
-  call tw_clock_heart_lit3
+  close
+  wait 20
+  call tw_clock_heart_lit_iii
   tint warm1
+  wait 30
+  call tw_clock_heart_lit_vi
+  tint warm2
+  wait 30
+  call tw_clock_heart_lit_ix
+  tint warm3
+  wait 40
   text "Three small flames come up at the quarters of the great gold face."
   text "The lamp at twelve stays dark."
   pose 10 none
@@ -58,7 +68,7 @@ script e8_after
   spawn 10 orla 16 15 up
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
   call tw_clock_heart_lit4
-  tint warm2
+  tint warm4
   text "Orla: A lamp. I haven't held a lamp in a thousand years. I'd forgotten it's heavier when it's lit."
   text "Orla: Sit down, keeper. I'll hold this one. I'll give it back in the morning. I promise I will."
   text "Mira[sad]: I know you will."
@@ -79,9 +89,14 @@ script e8_chair
   text "Tick."
   sfx bell
   text "Tock."
+  close
+  pan 16 18 2
+  wait 20
   flash
-  tint warm3
-  ring 16 18 6
+  call tw_clock_heart_turned
+  sfx bell
+  wait 70
+  boxtop off
   text "And the Deep Clock turns."
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
@@ -147,6 +162,7 @@ script e8_morning
   text "Grey light, gulls, and a sound Mira has heard all her life and never once listened to: the sea, against the harbour wall, right underneath."
   text "She's lying on the floor of Brindle's lamp room, by the lamp. The lamp is lit. Somebody has put a blanket over her."
   text "In the keeper's chair by the window, Father is asleep with his mouth open, his stick on the floor beside him."
+  pose player kneel
   text "Mira gets up, slowly. Everything aches, the good ache of something coming back."
   pose player none
   move player face_up
@@ -155,6 +171,7 @@ script e8_morning
   pose 10 none
   move 10 face_right
   text "In the chair, Father opens his eyes."
+  move player down left2 face_left
   text "Mira[happy]: \"Go round, go round for everyone...\""
   text "Hob: \"...and I'll be here when day is done.\""
   text "He sings the last line with her. His voice cracks on 'here'. Neither of them minds."
@@ -178,6 +195,9 @@ script e8_morning
   party osk 11 6 9 up
   party pell 12 8 9 up
   party tamsin 13 7 9 up
+  move 13 up right2 face_left
+  move 12 up right3 face_left
+  move 11 up face_left
   text "They come up all at once, wet to the knees: Osk with his ears flat, Pell with his spectacles fogged, Tamsin with her coat buttoned wrong."
   text "Osk[surprised]: The sea came up the Gate stair at dawn. We'd have drowned on the steps, only Teo came round the point in the Gristle, shouting."
   text "Pell[surprised]: The lamps went out in our hands at sunrise, all four at once, and the lift came up, and the hall was empty. Just plinths."
@@ -201,18 +221,24 @@ script e8_morning
 # ===========================================================================
 script e8_ep_gallow
   hide player
-  spawn 10 villager_m 15 20 down
-  spawn 11 teo 19 22 left
-  spawn 12 fishwife 12 23 right
+  # every speaker on screen: Durrow at his crates, Teo on the quay, Bessa at the quay edge
+  spawn 10 durrow 15 19 down
+  spawn 11 teo 20 22 left
+  spawn 12 villager_f2 11 23 right
   music port
   flood 25
   fadein
   text "The first spring tide comes a fortnight later, higher than anyone in Brindle can remember. It comes up over the harbour steps and into Rhee's cellar, and nobody minds at all."
   text "Port Gallow."
   text "The ships that lay in the mud for six weeks are upright at the quay with the tide under them, and somebody on every deck is shouting about it."
+  emote 10 excl 30
   text "Durrow: Tonics! Durrow's own! Fair price! I said fair, didn't I? Fair as the tide! Get your tonics here at a fair price, for once in your lives!"
+  move 11 left2 face_down
+  emote 11 music 40
   text "Teo: Look! Look at it! Don't need the stick! Well, I need the stick a bit. I need the brace. But look, I'm standing on a quay and it's got sea next to it!"
+  face 11 left
   text "Bessa is mending her net on an upturned crate, the water slapping at the quay below her boots."
+  face 12 down
   text "Bessa: Fifty years I've mended nets on this quay. Never thought I'd miss the noise of water under it. Listen to it."
   ifnot IB_TALKED -> out
   text "At the end of the quay, a long Admiralty cutter is moored, TERN in fresh white paint on her bow. A cook with a red scarf is selling fish stew off her rail, and a grey-bearded acting captain is pretending not to help."
@@ -356,7 +382,7 @@ out:
 script e8_ep_roof
   hide player
   spawn 10 imogen 16 13 down
-  party tamsin 11 19 12 left
+  party tamsin 11 18 13 left
   tint night
   music corvane_box
   fadein
@@ -367,7 +393,7 @@ script e8_ep_roof
   text "Imogen: Once. At the bit about the keeper's girl having no manners. Then not."
   text "Imogen: Is it true? The P.S.? He used to bring me up here and I could never find the seventh star."
   text "Tamsin[happy]: Let's look."
-  move 11 down left face_down
+  move 11 left face_down
   face 10 down
   text "They look. Low in the east, north of the harbour mouth, the old keepers' constellation: the Net."
   sky 6 steady

@@ -10,6 +10,15 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Main build, Dec 15 (towers art r4 share)
+- Mire fog (light.asm): the rolling fog banks are one even veil now (FogProfile flat 1); they read as full-width
+  olive stripes. The lit ring is only a breath paler than the clear centre, and the thick-fog backdrop FOG_C0 is one
+  soft step above it, so the three regions no longer read as hard stepped rings. The square dither patches are
+  painted art (towers thread).
+- Veil Lantern: the diagonal gold cables are gone from every floor (ts_tower_lantern `cables`), and the beams are
+  wider (BEAM_W 4) and near-white (shafts.py BRIGHT 6). A true bright core needs a third window: the two windows
+  already carry two beams per line.
+
 ## Main build, Dec 15 (coordinator asks)
 - The Regulator fight reached in play drew the field's tiles and no boss when it began during the Deep Clock's tick
   (HDMA ch7 into INIDISP undid forced blank, so the battle's VRAM uploads were lost). HwPause now stops the tick
@@ -384,6 +393,17 @@ What changed and why: docs/ECONOMY.md.
   the finale steps the dial warmer per lit lamp (`tint warm1/2/3`), a bell `ring` on "And the Deep Clock turns",
   bottom box for Orla's lamp beat, Osk/Tamsin inside their lamps. Still open: the VI stand sits ~24 px right of VI
   (column 16 rows 23-27 are the walk to the chair).
+- Art r11 fixes (review 7.3; blind A/B): the finale's lamps light one by one (alts `lit_iii`, `lit_vi`, `lit_ix`, then
+  `lit4`), each with a warm step (`tint warm1-4`, R:G falling toward lantern gold, XII the biggest), the text box
+  closed and the camera on the whole dial (`pan 16 18`); on the turn the minute hand jumps to XII (alt `turned`:
+  `face_decal(minute=-90)`, only the cells that differ), the `ring` shear is gone. The Warden face's cracks and hub
+  burn red (colours 26-28, slot 0); the face phase's gears sit on drive shafts, the chains hang from a beam, the floor
+  has receding plate seams (plates transparent so the ring shows). Won: lamps 3/3, turn 3/3, caption 3/3, face 3/3.
+  Arms socket collars/conduits tied 1/1/1 (not shipped). Heart alt cells: 58 of 64.
+- Art r11 P2s (blind A/B): the wells' void shows the works below (`pit_deep` + `pit_lift`, `pit_stagger`: each 128 px
+  band shifted and every other one mirrored, so the repeat doesn't line up), won 3/3 twice; the stone ramp (palette 4
+  of `conduit`) is cooler and lighter so the Hall's statues read off the floor, won 2/3 twice. The stagger lost 1/3 in
+  the gear pit, so only the wells use it. Open: plate-grid floors, frieze glyph repeat, sung (battle FX).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
@@ -642,6 +662,13 @@ What changed and why: docs/ECONOMY.md.
   pillow and kit bag; Rime's `rimeflags` are big rectangular flags (32 px period, rime joints, frost cracks), not
   Voronoi cobble; the Drowned Stair's landings and the Rime keeper's study (rime_2) are squared rooms (gate_lo
   1013 -> 707 tiles); sluice chains end in ring-bolts; the quarterdeck wheel is darker; the cracked pane is teal.
+- Art r4 P2 (Dec 15, milestones/ch7-towers-art-r4/): Gale barracks and lamp room on planks, the wind hall on worn
+  flags (the floors were the walls' brick); the camp's hearth ring is bigger, the kit bags are knapsacks, a tarp and
+  wet-rock scree patches break up the throat floor; the hold's wall is the hull's own oak strakes and frames
+  (`hullribs`, tileset gate_hold has its own timber wall palette); a cold lava seam is dark set rock with a few red
+  hair cracks, channels end in round caps; Lantern marble is 32 px two-tone slabs with joints, veins and glints
+  (lantern_hi 1017/1024 tiles); the caustic is fainter (it lies on stone landings too). Still open: one set piece
+  per tower top, sluice/stair water detail, meridian_hold backdrop grain, Lantern beams and tracks (main build).
 - Art r3 P2 tail (Dec 15): Gale's wind bands are a few long white gust strokes with a curled head and a broken
   tail (they read as water ripples), period 96 px; skerry_1 is an octagonal lava hall (`_octagon` round the old
   ellipse, so every floor cell stays floor). With gale_1 square (puzzle redesign) and Mire/Rime/stair squared,
@@ -2005,6 +2032,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r6 (review r6 5.5/10 strict pack fixes, milestones/cutscene-r6, Dec 15)
+- `stage_test --lint` reports actors standing on each other while text is up; every scene below lints clean.
+- Formations: barracks camp3 (four seated in a spaced row, Osk asleep sitting beside Pell, no lie on bare floor), Hask
+  (elders in one row at row 23, party a row 25 below, a tile between each, elders seated), Brask (Mira beside him,
+  Tamsin below), clock heart (arc 12/14/16/20 with Pell beyond the VI lamp stand, also after the fight), Lantern top
+  (party fans out from the stair, Solenne comes up to one side), Rime isle (spread V on the landing above the
+  letterbox; the walk-and-talk spreads out beside Mira), Veil study (Pell and Osk either side of Mira).
+- Speakers on screen: the Kestrel cabin (Osk and Pell come up the hatch for the nest and the log), ep_gallow (Durrow,
+  Teo and Bessa spawned, Teo walks, emotes).
+- ep_morning: Mira kneels, gets up and goes to Hob; the others fan out on arrival. ep_roof: Tamsin beside Imogen.
+- Still open: box over the Gale lens/Rime cage, ep_hook mitten, Tidewives' procession, mosaic transitions, save prompts
+  inside scenes, Bessa's net and Hob's stick props, ships not in the ep_gallow shot.
 
 ## Cutscene staging r5 (review r5 6.5/10 fixes, milestones/cutscene-r5, Dec 15)
 - Hask: Osk's palette no longer cycles with the faces (SprPalSlot moves a palette out of slot 7 when matched).

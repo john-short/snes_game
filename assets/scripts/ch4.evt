@@ -502,6 +502,11 @@ script vs_init
   if CH4_END -> done
   setflag CH4_END
   cast pell osk
+  # Mira comes in at 7,8: Pell and Osk a tile either side of her, Solenne at the desk
+  setpos pell 5 9
+  setpos osk 9 9
+  face pell up
+  face osk up
   fadein
   text "Solenne: Forty years I've wondered what the Clockwrights wrote at the end. I almost wish I still were."
   text "Solenne: A Warden that eats light. And an Admiral who thinks he can starve it before it eats the rest of us."
@@ -550,6 +555,11 @@ script vs_solenne
   text "An old woman sits among towers of paper, reading with her nose almost on the page. Her fingers are black with ink to the second knuckle."
   text "Solenne: Pell Quine. I told you to stay out of the Archive."
   cast pell osk
+  # either side of the desk, a tile clear of Mira (talking across it) and of Solenne
+  setpos pell 4 8
+  setpos osk 8 8
+  face pell up
+  face osk up
   text "Pell[happy]: You told me to stay out of the Archive after I'd already been in the Archive. It felt more like advice."
   text "Solenne: And you've brought a keeper's daughter, by the rope burns on her hands. And a Varrin. Well. Sit, if you can find a chair."
   text "Mira: My father is Hob Tolle. Pell says he came to see you."

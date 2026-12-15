@@ -74,21 +74,36 @@ TEAL = [P(1, 11), P(1, 12)]
 
 
 def marble_tex(seed):
-    """Polished pale marble: soft clouding, a grey vein that runs on across the
-    cell edges on some cells. No joints: a 16 px joint grid read as graph paper."""
+    """(art r4: still a flat lavender sheet at play scale) big polished slabs, 32 px, laid in two tones
+    like a hall floor (a darker and a paler marble, checkered), hairline joints, clouding, a long vein
+    wandering across each slab and a few star glints caught in the polish. 32 px wide: ts_fort paints
+    every floor cell (Tileset metatiles stay 16x16)."""
     import artkit as K
-    n = K.tex(16, 16, [MARB[2], MARB[3], MARB[4], MARB[4], MARB[4], MARB[4]], scale=7, seed=seed % 40, contrast=0.4)
     r = random.Random(seed)
-    k = r.randrange(16)
-    x0 = r.randrange(16)
-    # (art r3: the floor read as a flat indigo sheet) longer veins on half the cells, running on
-    for i in range(16 if seed % 2 == 0 else 0):
-        x = (x0 + i) % 16
-        y = (k + i // 2) % 16
-        n.set(x, y, TEAL[0] if i % 3 else MARB[4])          # (night marble: veins lighter than the stone)
-    if seed % 4 == 0:
-        n.set(r.randrange(14), r.randrange(14), MARB[4])
-    return n
+    c = Canvas(32, 32)
+    dark = K.tex(32, 32, [MARB[1], MARB[2], MARB[2], MARB[3]], scale=8, seed=seed % 40, contrast=0.45)
+    pale = K.tex(32, 32, [MARB[2], MARB[3], MARB[3], MARB[4]], scale=8, seed=(seed + 7) % 40, contrast=0.45)
+    for y in range(32):
+        for x in range(32):
+            sx, sy = x // 16, y // 16
+            src = pale if (sx + sy) % 2 == 0 else dark
+            c.set(x, y, src.get(x, y))
+            if x % 16 == 0 or y % 16 == 0:
+                c.set(x, y, MARB[0] if (x + y) % 3 else MARB[1])       # hairline joint
+            elif x % 16 == 1 or y % 16 == 1:
+                c.set(x, y, MARB[4] if (sx + sy) % 2 == 0 else MARB[3])  # the polished lip
+    for sx in range(2):                                               # a vein across each slab
+        for sy in range(2):
+            x, y = sx * 16 + r.randrange(2, 6), sy * 16 + r.randrange(3, 13)
+            for i in range(r.randrange(9, 14)):
+                if 2 <= x - sx * 16 < 15 and 2 <= y - sy * 16 < 15:
+                    c.set(x, y, TEAL[0] if (sx + sy) % 2 else MARB[4])
+                x += 1; y += r.choice((-1, 0, 0, 1))
+    for _ in range(3):                                                # star glints in the polish
+        x, y = r.randrange(3, 30), r.randrange(3, 30)
+        if x % 16 > 2 and y % 16 > 2:
+            c.set(x, y, MARB[4]); c.set(x + 1, y, TEAL[0]); c.set(x - 1, y, TEAL[0])
+    return c
 
 
 TF.FLOORS.setdefault('marble', marble_tex)
@@ -380,7 +395,6 @@ def rooms():
         src=(3, 25, 'r'), mirrors={'m1': (20, 25, 1), 'm2': (20, 16, 0)}, prisms=[], receivers={'r1': (8, 16)},
         block=[]),
         columns=[(6, 20), (24, 20), (11, 28), (18, 28)],
-        cables=[[(C(26.5), C(29)), (C(26.5), C(18)), (C(27.4), C(12.6))]],
         inlays=[('rug', C(15), C(21), C(1.2), C(5), 'rect', 'stripe')],
         glass=[(C(10), C(22)), (C(22), C(13.4))],
         wfeat=[(C(5), 'banner'), (C(9), 'window_moon'), (C(19), 'window_moon'), (C(24), 'banner')])
@@ -390,7 +404,6 @@ def rooms():
         src=(26, 26, 'l'), mirrors={'m1': (4, 18, 0), 'm2': (18, 18, 1), 'm3': (8, 26, 0), 'm4': (18, 13, 0)}, prisms=[(8, 18)],
         receivers={'r1': (22, 13), 'r2': (4, 13)}, block=[(4, 19)]),
         columns=[(4, 19), (12, 22), (18, 22), (26, 21)],
-        cables=[[(C(2.6), C(29)), (C(2.6), C(22)), (C(1.8), C(13))], [(C(27.4), C(29)), (C(27.6), C(16))]],
         inlays=[('compass', C(15), C(21), 22)],
         glass=[(C(16), C(14)), (C(6), C(24)), (C(23), C(23))],
         wfeat=[(C(6), 'window_moon'), (C(10), 'banner'), (C(19), 'banner'), (C(23), 'window_moon')])
@@ -399,7 +412,6 @@ def rooms():
         src=(3, 24, 'r'), mirrors={'m1': (9, 24, 1), 'm2': (20, 14, 1), 'm3': (4, 18, 1)},
         prisms=[(9, 18), (20, 18)], receivers={'r1': (4, 13), 'r2': (25, 14)}, block=[(14, 14), (4, 19)]),
         columns=[(14, 14), (4, 19), (25, 22)],
-        cables=[[(C(27.2), C(27)), (C(27.2), C(17)), (C(23), C(12.8))]],
         inlays=[('rug', C(15), C(21), C(5), C(1.2), 'rect', 'stripe')],
         glass=[(C(12), C(16)), (C(17), C(23))],
         wfeat=[(C(7), 'window_moon'), (C(11), 'banner'), (C(21), 'banner'), (C(24), 'window_moon')])
@@ -414,7 +426,6 @@ def rooms():
         receivers={'ra': (4, 13), 'rb': (24, 15), 'rc': (12, 19), 'rd': (12, 24)},
         block=[(6, 14), (22, 14), (11, 21), (17, 21)]),
         columns=[(6, 14), (22, 14), (11, 21), (17, 21)],
-        cables=[[(C(1.8), C(28)), (C(2.4), C(16)), (C(5), C(12.6))], [(C(26.2), C(28)), (C(25.6), C(16)), (C(23), C(12.6))]],
         glass=[(C(8), C(25)), (C(19), C(18))],
         wfeat=[(C(4), 'window_moon'), (C(13), 'banner'), (C(17), 'window_moon'), (C(22), 'banner')])
     # The lantern room: the great lens in its cage, the Engine's cables coming up through the floor
@@ -425,7 +436,6 @@ def rooms():
         features=[(C(3.5), 'window_moon'), (C(7.5), 'window_moon'), (C(12), 'window_moon'), (C(15.5), 'window_moon')],
         decals=[(C(10) - 22, C(19.6) - 18, TT.dais_decal())],
         block=[(C(9), C(19), C(11), C(20.6))],
-        cables=[[(C(3), C(25)), (C(7), C(22)), (C(9.4), C(21))], [(C(17), C(25)), (C(13), C(22)), (C(10.6), C(21))]],
         glass=[(C(5), C(24)), (C(13), C(26))],
         lens=(C(10), C(20.4)),
     )

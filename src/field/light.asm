@@ -13,9 +13,9 @@ CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
 CLOUD_R    = 4             ; colour subtracted inside a cloud shadow (cool: more red off)
 CLOUD_G    = 3
 CLOUD_B    = 2
-CAUSTIC_R  = 2             ; colour added inside the caustic light (map flag 'caustic')
-CAUSTIC_G  = 7
-CAUSTIC_B  = 6
+CAUSTIC_R  = 1             ; colour added inside the caustic light (map flag 'caustic'; art r4: fainter, it also lies on the stone landings)
+CAUSTIC_G  = 5
+CAUSTIC_B  = 4
 ; light shaft (map flag 'shaft' = 32, the nave): a band of light leaning down
 ; to the left from the breach, colour-math ADD inside window 1
 SHAFT_X0   = 456           ; world x of the band's left edge at world y 0
@@ -43,7 +43,8 @@ DAWN_B     = 16
 ; only the fog shows there: colour 0 is set to FOG_C0), 1 thin (no mask:
 ; the whole scene washed pale by the fog), 0 clear (a lit map).
 FOG_TBL    = $7E3400       ; fog banks: two $200 buffers (the old lantern table)
-FOG_C0     = (6 << 10) | (9 << 5) | 7   ; backdrop behind thick fog (BGR): a dark green-grey (art review r1); the banks add up to 10
+FOG_C0     = (6 << 10) | (8 << 5) | 6   ; backdrop behind thick fog (BGR): a dark green-grey. Art r4: one even step above
+                           ; the fog-lifted ring (was 7/9/6 + banks to 5: a hard bright wall at the outer circle)
 FOG_C0D    = (3 << 10) | (5 << 5) | 4      ; fog_lv 3 (no lamp lit): deeper, so 3 / 2 / 1 lamps out read as clear steps
 NPOOL_R    = 7             ; a lamp's pool of light on a baked-night map (warm firelight)
 NPOOL_G    = 4
@@ -916,17 +917,18 @@ FogBands:
 FogLift:                  ; fog_lv 0-3 -> added under the profile: thicker fog is
  .byte 0, 0, 0, 0          ; darker outside (3 lamps out = deep backdrop, no lift; review r2)
 
-; fog bank profile: 0-5 per 2 lines, soft swells of uneven length (one
-; whole cycle = 256 world rows)
+; fog bank profile: per 2 lines. Art r4 (Ch6 towers): the rolling banks (1-5) read as full-width olive
+; stripes, a render bug to every reader, so the fog is one even veil now (flat 1: the lit ring only a breath paler than the clear centre). The table and its
+; scrolling stay, so soft banks can come back as long, 1-step swells if ever wanted.
 FogProfile:
- .byte 4,4,4,4,4,4,4,4,4,4,4,4,3,3,3,3
- .byte 3,3,3,3,3,3,3,3,3,3,4,4,4,4,4,4
- .byte 4,4,5,5,5,5,5,4,4,4,4,4,4,4,4,4
- .byte 4,4,4,4,4,4,4,4,4,3,3,3,3,2,2,2
- .byte 2,1,1,1,1,1,1,1,1,1,1,2,2,2,2,2
- .byte 2,2,3,3,2,2,2,2,2,2,2,1,1,1,1,1
  .byte 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
- .byte 1,1,1,1,1,1,1,1,2,2,2,2,3,3,3,3
+ .byte 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+ .byte 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+ .byte 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+ .byte 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+ .byte 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+ .byte 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+ .byte 1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
 .include "fog.inc"
 
 ; A = half width (>= 0) -> A = right << 8 | left around light_cx, clipped to

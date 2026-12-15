@@ -1085,9 +1085,10 @@ script h8_start
   move player up4
   setpos player 16 23
   cast osk pell tamsin
-  setpos osk 15 24
-  setpos pell 17 24
-  setpos tamsin 16 25
+  # a loose arc under the chair, a tile between each, Pell on the far side of the VI lamp stand (18,23-25)
+  setpos osk 12 24
+  setpos tamsin 14 24
+  setpos pell 20 24
   face osk up
   face pell up
   face tamsin up
@@ -1121,9 +1122,9 @@ script h8_start
   battle warden_arms
   music warden              # the fight's song plays on through the face's rise (no keeper, no restart)
   cast osk pell tamsin
-  setpos osk 15 24
-  setpos pell 17 24
-  setpos tamsin 16 25
+  setpos osk 12 24
+  setpos tamsin 14 24
+  setpos pell 20 24
   face osk up
   face pell up
   face tamsin up
@@ -1146,6 +1147,12 @@ script h8_start
   music keeper_v1           # its verses play on into the scene (no cut, no field keeper)
   setflag WARDEN_BEATEN
   cast osk pell tamsin
+  setpos osk 12 24
+  setpos tamsin 14 24
+  setpos pell 20 24
+  face osk up
+  face pell up
+  face tamsin up
   call e8_after
 done:
   pan player 2

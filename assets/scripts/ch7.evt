@@ -378,8 +378,13 @@ gone:
   end
 
 script c7_m_lt
-  cast tamsin
-  move tamsin left face_up
+  # Mira beside Brask (7, at 28,13) with a tile between, Tamsin below them: nobody under anybody
+  fadeout
+  setpos player 30 13
+  face player left
+  face 7 right
+  party tamsin 0 28 15 up
+  fadein
   emote tamsin question 40
   text "Brask: Hale. You came down the stair. I told the Admiral you'd come down the stair, and he said, 'Then she'll come up the gangway, and you will let her.'"
   text "Tamsin: And will you?"
