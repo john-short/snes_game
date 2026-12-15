@@ -848,7 +848,8 @@ What changed and why: docs/ECONOMY.md.
   for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
 - **The Warden** (`h8_start`, M2): three fights back to back. Phase 1 `warden_arms`: the four arms (brass, frost,
-  iron, glass; one weakness each), won when three fall (formation rule `win=3`, was 2 until whole-game play r1). Phase 2 `warden`: the face, won at a
+  iron, glass; one weakness each; since Ch8 art r11 all drawn in one material, iron with red-glowing joints, told
+  apart by their tools, and placed by a fixed `pos` so each collar sits on a drum socket of the heart's iron trunk), won when three fall (formation rule `win=3`, was 2 until whole-game play r1). Phase 2 `warden`: the face, won at a
   quarter HP (`stop`), HP x2.64 (economy thread), Rewind back at weight 1; below half it strikes (Pendulum, Last Light; Tick dropped). Then `heal` and phase 3 `warden_song`: Orla alone, every
   other hero's turn skipped, Mira's only command is **Sing**; each verse is a page of BtSay text and the next
   `keeper_vN` song, and the fourth frees Orla (ghost fade). All three are `quiet` (no victory screen). Each arm and
