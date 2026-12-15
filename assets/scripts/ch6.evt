@@ -913,12 +913,14 @@ script k6_relight
   face 12 up
   move player up3
   wait 20
+  boxtop off                # the lens is the subject (review r7)
   text "Mira sets the shard in the lens. It sits in the socket as if it had never left, and the old brass closes around it."
   move 14 up2 right
   move 10 up3 face_right
   text "Maro pours the oil. Osk trims the wick, the way his father showed him, the way every Varrin child is shown and never thinks they'll use."
   wait 30
   text "Mira strikes the flint."
+  boxtop auto
   close
   sfx puzzle
   wait 20
@@ -1307,12 +1309,15 @@ lit:
 
 script q6_roc
   if ROC_BEATEN -> done
+  # Mira (on the trigger row 19) steps up; the others come off the stair behind her and fan out wide, a tile
+  # between each (review r7: the old diamond piled up under two stacked bubbles)
   party osk 9 here up
-  move 9 down left face_up
+  move 9 left3 up face_up
   party pell 10 here up
-  move 10 down right face_up
+  move 10 right3 up face_up
   party tamsin 11 here up
-  move 11 down2 face_up
+  move 11 right face_up
+  move player up2
   shake 8
   wait 20
   text "The nest stirs. A head comes up out of it, a long hooked beak, eyes like storm lanterns, and then the wings open, one each side of the lamp room, wide enough to touch both walls."

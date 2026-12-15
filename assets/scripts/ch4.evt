@@ -502,9 +502,11 @@ script vs_init
   if CH4_END -> done
   setflag CH4_END
   cast pell osk
-  # Mira comes in at 7,8: Pell and Osk a tile either side of her, Solenne at the desk
-  setpos pell 5 9
-  setpos osk 9 9
+  # Mira comes in at 7,8: Pell and Osk a tile either side of her on her row, Solenne at the desk; the box at
+  # the bottom so it doesn't cover Solenne (review r7)
+  setpos pell 5 8
+  setpos osk 9 8
+  boxtop off
   face pell up
   face osk up
   fadein
@@ -514,7 +516,9 @@ script vs_init
   text "Mira: Is he right?"
   text "Solenne: Half right, I expect. The worst people usually are.\pSolenne: The five towers wind the Clock, and every keeper's lamp carries their light down to it. What the tides do if it stops, the Codex doesn't say."
   text "Solenne: One more thing, Miss Tolle. Your father left this with me the night they took him. Only if you reached the top of my tower, he said. He was very sure you would."
+  move player up face_up
   text "She takes a folded letter from under the tortoise paperweight and puts it into Mira's hands herself."
+  move player face_down
   pose player none
   tint sepia
   text "Hob's letter: Mira. If Solenne has given you this, you climbed her tower. I never doubted it. I only hoped you wouldn't have to."
@@ -552,6 +556,11 @@ script vs_solenne
   if CH5_END -> np2
   if CODEX_READ -> after
   if GOT_PASS -> again
+  # Mira across the desk from Solenne (review r7: talking from beside her chair, they overlapped)
+  fadeout
+  setpos player 6 7
+  face player up
+  fadein
   text "An old woman sits among towers of paper, reading with her nose almost on the page. Her fingers are black with ink to the second knuckle."
   text "Solenne: Pell Quine. I told you to stay out of the Archive."
   cast pell osk

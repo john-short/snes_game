@@ -1029,6 +1029,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - The stage `ring` (BG1/BG2 HOFS shear) reads as screen tearing on a big flat dial (Ch8 art r11, 3/3): use it on busy
   scenes only. The Mode 7 face plane is at 250/256 chars: a shaft/seam crossing the face's tiles or straddling two tile
   rows costs a tile per crossing; keep new wall pieces off the face's columns and inside one 8 px row.
+- MOSAIC sizes over ~6 px read as garbage tiles in a cutscene, not as a blur (review r6): the flashback `memory` ramp stops at size 3 (`MEM_MOS`, hwfx.asm) and the boss tear entry (bt_fx.asm) at size 3 too (review r7: 6 px still read as garbage).
+- `fadeout` closes an open text box first (OpFadeOut -> TextClose): a box left up dimmed with the scene and read as a glitch frame (review r7, shelf_edge/Kestrel).
+- Spawning party members on `here` and walking them out one at a time: spawn each right before its own `move`. Spawned all at once they stand stacked on one cell while the first walks (`stage_test --lint` now flags it).
 - MOSAIC sizes over ~6 px read as garbage tiles in a cutscene, not as a blur (review r6): the flashback `memory` ramp stops at size 5 (`MEM_MOS`, hwfx.asm).
 - An HDMA channel that writes INIDISP (the Deep Clock tick) lifts forced blank on every line it touches: left running
   into a map load, VRAM DMA lands during display and is dropped (garbled tiles, timing dependent: the review's bisect

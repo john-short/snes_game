@@ -625,7 +625,12 @@ script f5_tamsin_bunk
   ifnot OSK_FREED -> rest
   setflag OSK_TALKED
   text "A bunk made up tight enough to bounce a coin. A sea chest at its foot with T. HALE stencilled on the lid."
-  cast tamsin osk pell
+  # Mira at the bunk's foot (28,10); Tamsin to her left, Osk and Pell a row back, a tile between everyone
+  setpos player 28 10
+  face player up
+  party tamsin 0 26 10 right
+  party pell 0 26 12 up
+  party osk 0 29 12 up
   text "Tamsin: Mine. Sit, if you like. It's the only safe bed in the fort. The watch won't search an officer's bunk."
   text "Osk[angry]: You were the inspector. On the Brindle boat. You put the iron on Hob's lamp."
   text "Tamsin[sad]: Yes."
@@ -634,6 +639,7 @@ script f5_tamsin_bunk
   text "Tamsin: I'm not asking you for anything now."
   emote osk dots 40
   text "Osk[sad]: I know. That's the trouble."
+  move osk up3 face_left
   text "He sits down on the end of her bunk, which creaks."
   pose osk sit
   text "Osk[angry]: Didn't ask doesn't cover you. Doesn't cover them. Doesn't cover me, either, if I just stand here hating you. ...Fine. Hand me your flask."

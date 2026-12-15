@@ -2041,6 +2041,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r7 (review r7 5.5/10 fixes, milestones/cutscene-r7, Dec 15)
+- Lint widened: every frame, stationary actors, TOUCH (no-gap rows). Clean: barracks 1 (Tamsin left, Osk and Pell a
+  row back, Osk walks to the bunk to sit), Gale top and Lantern top (each member spawns and walks out before the next),
+  Veil study (Mira across the desk), Meridian (Mira on Brask's left, clear of the gunner), ep_morning (arrivals one
+  at a time, spread), Rime isle talk.
+- Boss tear entry and flashback mosaic capped at 4 px blocks. `fadeout` closes an open box (the shelf_edge/Kestrel dim).
+- Box at the bottom: abbey chancel, Veil study return, Skerry/Lantern shard lines. Rime isle / Meridian save menus are
+  the test bot's shrine visits, not script.
+- Shown, not narrated: the Tidewives walk in after "The chancel." (no box) and Osk walks up for his line; the clerks
+  file in behind Fenwick (ep_veil); Wick and the cook walk down the quay (ep_gallow); Mira steps up for Hob's letter;
+  Mira goes to Hob (ep_morning).
+
 ## Cutscene staging r6 (review r6 5.5/10 strict pack fixes, milestones/cutscene-r6, Dec 15)
 - `stage_test --lint` reports actors standing on each other while text is up; every scene below lints clean.
 - Formations: barracks camp3 (four seated in a spaced row, Osk asleep sitting beside Pell, no lie on bare floor), Hask

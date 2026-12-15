@@ -181,6 +181,7 @@ script e8_morning
   text "Hob: ...Huh."
   text "Hob: The lamp lit itself at midnight. I saw it from my bed. Took me an hour to get up the stair. And at dawn you were on the floor, just there. I don't think you came up the stair."
   text "Mira[sad]: I came up the chain. I was the light, Father. All night. And then I wasn't, and I was here."
+  move player up left face_left
   text "Hob looks at her for a long time, the way he looked at her in the oubliette."
   text "Hob: You were the light for a night. Like the old keepers, once in a long winter. Your mother said they did that. I thought it was a story."
   text "Mira[happy]: It isn't a story. It's a rite. Somebody'll have to go down again, some winter. It doesn't have to be me every time. It goes round."
@@ -193,11 +194,11 @@ script e8_morning
   text "Osk[surprised]: She's not asleep. Listen. That's the song. She's singing."
   text "Pell[happy]: She might be singing in her sleep. People do. It's documented."
   text "Tamsin[angry]: Up. Both of you. Up the stair. Now."
-  party osk 11 6 9 up
   party pell 12 8 9 up
+  move 12 up right4 face_left
   party tamsin 13 7 9 up
   move 13 up right2 face_left
-  move 12 up right3 face_left
+  party osk 11 6 9 up
   move 11 up face_left
   text "They come up all at once, wet to the knees: Osk with his ears flat, Pell with his spectacles fogged, Tamsin with her coat buttoned wrong."
   text "Osk[surprised]: The sea came up the Gate stair at dawn. We'd have drowned on the steps, only Teo came round the point in the Gristle, shouting."
@@ -242,6 +243,12 @@ script e8_ep_gallow
   face 12 down
   text "Bessa: Fifty years I've mended nets on this quay. Never thought I'd miss the noise of water under it. Listen to it."
   ifnot IB_TALKED -> out
+  # the Tern's people walk in along the quay from the cutter's end (review r7: narrated only)
+  spawn 13 wick 26 22 left
+  spawn 14 sailor 26 23 left
+  move 13 left5
+  move 14 left4
+  face 12 right
   text "At the end of the quay, a long Admiralty cutter is moored, TERN in fresh white paint on her bow. A cook with a red scarf is selling fish stew off her rail, and a grey-bearded acting captain is pretending not to help."
 out:
   music fade
@@ -348,7 +355,14 @@ script e8_ep_veil
   text "At the back of the square, Archivist Solenne is sitting on the steps with a letter on her knee, reading it for the third time."
   text "Solenne: From Hob Tolle. Forty years I've waited for that man to write me one civil word. 'Dear Solenne, you were right about the Codex. You were wrong about the footnotes. Hob.'"
   text "Solenne: I'll write back tonight. It'll take me a week to be sufficiently rude."
+  # the clerks file in behind Fenwick during their line (review r7: they were only narrated)
+  spawn 8 proctor 13 19 right
+  spawn 9 proctor 11 19 right
+  move 15 right2 face_up
+  move 8 right2 face_up
+  move 9 right2 face_up
   text "Behind her, a row of clerks in Proctors' grey are carrying books up the Archive steps. Proctor Fenwick is at the front."
+  face 15 right
   text "Proctor Fenwick: We asked to be filed again. Properly, this time. By choice. Under H, for Helped."
   ifnot UNFILED_DONE -> out
   text "In the window of a small room in the Archive tower, a room with a window and a name on the door, a staff of dark glass catches the light. Starglass. It's being used to hold up a stack of marking."
