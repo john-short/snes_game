@@ -510,6 +510,7 @@ OpShow:
  lda actor_flags,x
  ora #AF_VISIBLE | AF_SOLID | AF_ACTIVE
  sta actor_flags,x
+ jsl ActorRepalette      ; its palette slot may have been reclaimed while it was hidden
  clc
  rts
 OpHide:
