@@ -712,7 +712,7 @@ What changed and why: docs/ECONOMY.md.
   Marine 28), Station Sergeant L29, the Tempest Roc L30 (4x HP) with a Storm Gull; world basins L24-26. balance.py,
   party of four with 4 tonics: Matron 96% at L28 (~59% HP left; the emulator is harsher: 3.7x with two Salamanders and 3.3x with one both wiped the bot), Roc 99% at L29 (~52% left); trash ~92-98%
   HP left, so each boss is now the hardest fight of its tower.
-  World-map fights every 625-1390 px sailed (`W_ENC_MIN` in world.asm).
+  World-map fights every 250-760 px sailed (`W_ENC_MIN` in world.asm). The counter is reset each time the yacht sails out, so a leg between docks off the shell lanes usually meets one fight (ch6-play-r3).
 - Test: `tools/emu/play_ch6.py` chains from ch5_end.state and plays to both towers lit (`build/ch6_end.state`).
 - Known weak spots (first pass): the world-map terrain is k-means chars and reads blocky up close; the Gale
   gallery reads as a room, not a ledge over the sea (no parapet or drop); the lava and wind bands are still
@@ -1365,7 +1365,7 @@ What changed and why: docs/ECONOMY.md.
   snow matches the Rime isle; rime_glass ice laid as offset 32 px panes (pane_joints); the frozen lamp's frost in
   clusters with clear facets; world map reef edge wanders (rim noise), fewer ember specks, sand ramp desaturated.
 - Ch6 play r2 P1-3: b6_tern heals the party first (the Lantern chain could reach the Tern crew fight with Pell KO'd).
-- Ch6 play r2 P2-4: ice top speed 52 -> 40 and the ice counts double toward the next world fight (world.asm `w_cls`); P3-8: play_ch6's grind_world is gone (its points were water/lava; sailing near Hask docks the yacht).
+- Ch6 play r2 P2-4: ice top speed 52 -> 40 and the first frame on ice brings the next world fight close (world.asm `w_cls`; ch6-play-r3: fights every 250-760 px everywhere off the lanes, no more ice doubling); P3-8: play_ch6's grind_world is gone (its points were water/lava; sailing near Hask docks the yacht).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
