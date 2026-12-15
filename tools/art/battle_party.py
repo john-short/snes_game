@@ -223,8 +223,8 @@ POSE_EXTRA = {
                        eyes='shut', mouth='grit', brow='pain'),   # r8 hurt: doubled over, a hand to her side
                4: dict(fe=(19, 22), fh=(13, 20), w=-70, wb=True, glow=True, flash=False, tilt=0.1),   # r6b cast: pistol lowered, open palm out with a light
              13: dict(fe=(21, 21), fh=(21, 16), wb=True, w=-70, be=(29, 26), bh=(30, 32), eyes='open', mouth='smile', smoke=False),  # a salute
-             11: dict(pel=(27, 32), nk=(27, 21), hd=(26, 15), tilt=-0.05, fe=(23, 19), fh=(18, 16), w=40, smear=95,
-                      fk=(21, 39), ff=(17, 46), bk=(30, 40), bf=(33, 46)),   # r9: the arm sweeping down from the ear, a short arc
+             11: dict(pel=(26, 32), nk=(25, 21), hd=(24, 15), tilt=0.0, fe=(18, 21), fh=(12, 20), w=5, brow='angry', smear=None,
+                      fk=(20, 39), ff=(16, 46), bk=(30, 40), bf=(34, 46)),   # r10b: the arm snapping out to aim (blind r10: a smear read as a pistol-whip)
                12: dict(pel=(28, 32), nk=(29, 21), hd=(29, 15), tilt=-0.25, fe=(21, 23), fh=(14, 18), w=40,
                         fk=(22, 39), ff=(19, 46), bk=(31, 40), bf=(34, 46),   # r9: the whole body rocked back by the recoil
                         smoke=True, mouth=None),                                   # recoil: arm kicked up, smoke
@@ -252,13 +252,13 @@ POSE_EXTRA = {
             13: dict(fe=(32, 26), fh=(35, 21), w=95, wb=False, tilt=0.15, eyes='shut', mouth='open'),   # r10: harpoon hoisted high behind the head, a howl (r9: too like the planted beat)
              11: dict(pel=(23, 32), nk=(19, 22), hd=(16, 17), tilt=0.15, fe=(19, 26), fh=(15, 27), w=-8,
                       fk=(17, 39), ff=(13, 46), bk=(29, 40), bf=(33, 46), smear=None, streak=1),   # r7: lunging thrust, a wake behind the head
-            12: dict(pel=(21, 34), nk=(17, 24), hd=(14, 19), tilt=0.1, fe=(16, 30), fh=(13, 33), w=-35, tail='lash',
-                     fk=(14, 40), ff=(9, 46), bk=(28, 41), bf=(35, 46)),   # r9 follow-through: weight still forward, tip dropping
+            12: dict(pel=(20, 34), nk=(16, 24), hd=(13, 19), tilt=0.1, fe=(15, 28), fh=(11, 30), w=-7, tail='lash',
+                     fk=(14, 40), ff=(9, 46), bk=(28, 41), bf=(35, 46)),   # r10b follow-through: overshoot, shaft level past the strike (a dropped tip read as tripping)
             3: dict(pel=(20, 33), nk=(16, 23), hd=(13, 18), tilt=0.15, fe=(15, 26), fh=(11, 27), w=-5,
                     fk=(13, 39), ff=(8, 46), bk=(28, 41), bf=(36, 46)),   # r9 strike: full extension, deep lunge
             1: dict(fe=(18, 25), fh=(13, 27), w=10),
-            2: dict(pel=(30, 33), nk=(31, 23), hd=(29, 17), tilt=0.1, fe=(36, 27), fh=(40, 29), w=12, be=(24, 26),
-                   bh=(19, 25), fk=(21, 40), ff=(16, 46), bk=(33, 40), bf=(37, 46), tail='lash', brow='angry',
+            2: dict(pel=(31, 35), nk=(32, 25), hd=(30, 19), tilt=0.1, fe=(37, 29), fh=(41, 31), w=12, be=(25, 28),
+                   bh=(20, 27), fk=(21, 41), ff=(15, 46), bk=(34, 41), bf=(38, 46), tail='lash', brow='angry',
                    mouth='grit'),   # r10 wind-up: harpoon drawn right back past the hip, body coiled back, off hand aiming
             # victory: the harpoon planted upright at his side, muzzle raised (r3: each hero their own)
             7: dict(fe=(20, 29), fh=(15, 27), be=(30, 27), bh=(33, 32), wb=True, w=90, tilt=0.1, mouth='open'),   # r8: fist raised, harpoon planted behind (r8c: a high tilt squashed the muzzle)
@@ -845,6 +845,7 @@ def key_light(key):
     return tuple(min(255, int(v * f)) for v in (r, g, b))
 
 
+DARK_GAMMA = 0.72    # body colour lift on dark backdrops (r10)
 INK_LIFT = 42        # outline luma on dark backdrops (r3): the ink outline vanished into the dark
 
 
@@ -858,6 +859,11 @@ def scene_palette(name, key):
     dark = 0.04 if lum < 60 else 0.02 if lum < 90 else 0.0   # r3: was 0.12 / 0.06, which sank the dark heroes
     pal = tinted(name, kl, TINT, dark)
     if lum < 70:
+        # r10 (blind r9: Tamsin's navy and Osk's grey-brown sank on den, gate_cave, rimeshelf...): on dark
+        # stages lift every body colour on a gamma curve, darks most, so the ramps keep their steps
+        for i in range(1, len(pal)):
+            if i != O and pal[i] is not None:
+                pal[i] = tuple(min(255, int(255 * (c / 255) ** DARK_GAMMA)) for c in pal[i])
         r, g, b = kl
         f = INK_LIFT / max(1.0, (r * 3 + g * 6 + b) / 10)
         pal[O] = tuple(min(255, int(c * f)) for c in (r, g, b))
