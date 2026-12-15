@@ -519,8 +519,8 @@ npcs:
   12 13 lantern down still q6_shrine
   17 12 soldier down still q6_sentry unless G6_M1
 warps:
-  17 10 gale_1 14 24 up
-  18 10 gale_1 15 24 up
+  17 10 gale_1 14 31 up
+  18 10 gale_1 15 31 up
 triggers:
   14 27 a6_board_gale
   15 27 a6_board_gale

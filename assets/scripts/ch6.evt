@@ -526,115 +526,230 @@ done:
   uncast
   end
 
+# Floor 2, the switch-back (docs/DESIGN.md "Tower puzzles"). K6_A: wheel A turned (lava in the east
+# channel, the west one cold). K6_B: wheel B turned (the stair's steam vent shut). Both turn back.
+# Solution: cross the cold east channel to B, turn it, come back, turn A, take the stair.
 script k6_f2_init
-  ifnot SK_V2 -> hot
-  call tw_skerry_2_wcold
-  call tw_skerry_2_ehot
-  call tw_skerry_2_turned
-hot:
+  call k6_f2_draw
   if K6_F2 -> done
   setflag K6_F2
   fadein
   text "The second floor. Two channels run down the hall from the walls, west and east. The western one runs bright with the lava the valve below sent up, right across the way to the stair."
-  cast osk
+  text "Beyond it, at the foot of the stair, a vent in the landing fires a column of steam straight up into the stairwell."
+  cast osk tamsin
   text "Osk: There. In the middle. Another wheel."
+  text "Tamsin: And one more, past the east channel. That one's got a pipe running up the wall toward the stair."
 done:
   uncast
   end
 
-script k6_valve2
-  if SK_V2 -> done
-  text "The second valve wheel. Its brass is warm to the touch."
-  ask "Turn it?"
-  choice -> no
-  setflag SK_V2
-  sfx rumble
-  shake 16
+# the floor as K6_A/K6_B say (runs on entry and after each turn)
+script k6_f2_draw
+  ifnot K6_A -> a0
   call tw_skerry_2_turned
   call tw_skerry_2_wcold
   call tw_skerry_2_ehot
-  text "The wheel turns. The western channel chokes and goes black, and with a sullen roar the eastern one fills instead, bright to the brim."
-  text "Mira: West is clear. The stair's that way."
-no:
-  end
-done:
-  text "The wheel is turned. Lava runs in the east channel now, and the west lies black and cold."
-  end
-
-script k6_f3_init
-  ifnot SK_V3 -> a
-  call tw_skerry_3_v3
-a:
-  ifnot SK_V4 -> b
-  call tw_skerry_3_v4
+  goto b
+a0:
+  call tw_skerry_2_turned_undo
+  call tw_skerry_2_wcold_undo
+  call tw_skerry_2_ehot_undo
 b:
-  ifnot SK_V3 -> c
-  ifnot SK_V4 -> c
-  call tw_skerry_3_clear
-c:
-  if K6_F3 -> done
-  setflag K6_F3
-  fadein
-  text "The third floor is a wide sweep of steps climbing to the lamp-room stair. Across the top step, three vents fire jets of steam, one after another, so fast and so hot that the air in front of them wavers."
-  text "Two valve wheels, one on each side of the hall."
-  cast tamsin osk
-  text "Tamsin: Two wheels, two people. Or one person running."
-  text "Osk[surprised]: Those steps..."
+  ifnot K6_B -> b0
+  call tw_skerry_2_bturned
+  call tw_skerry_2_ventoff
+  ret
+b0:
+  call tw_skerry_2_bturned_undo
+  call tw_skerry_2_ventoff_undo
+  ret
+
+script k6_valve2
+  sfx rumble
+  shake 16
+  if K6_A -> back
+  setflag K6_A
+  goto drawn
+back:
+  clrflag K6_A
+drawn:
+  call k6_f2_draw
+  ifnot K6_A -> spun
+  text "The wheel turns. The western channel chokes and goes black, and with a sullen roar the eastern one fills instead, bright to the brim."
+  if K6_B -> done
+  if K6_A_TOLD -> done
+  setflag K6_A_TOLD
+  cast osk
+  text "Osk[surprised]: West's clear, but the stair's still steaming. And now we can't get to that other wheel."
+  text "Mira: Then we turn this one back, and go to the other wheel first."
+  goto done
+spun:
+  text "The wheel spins back. The eastern channel drains black and crusts over, and the western one fills again."
 done:
   uncast
   end
 
-script k6_valve3
-  if SK_V3 -> done
-  text "A valve wheel on the west wall, set at the height of a Varrin's shoulder."
-  ask "Turn it?"
-  choice -> no
-  setflag SK_V3
+script k6_valve2b
   sfx rumble
-  call tw_skerry_3_v3
-  call k6_steam
-no:
+  shake 12
+  if K6_B -> back
+  setflag K6_B
+  goto drawn
+back:
+  clrflag K6_B
+drawn:
+  call k6_f2_draw
+  ifnot K6_B -> spun
+  text "This wheel is stiff, and hot. It turns. Up the wall a pipe knocks twice, and across the hall the steam over the stair coughs, thins, and stops."
   end
-done:
-  text "The west wheel is turned."
+spun:
+  text "The wheel turns back. Across the hall the stair vent clears its throat and fires again."
   end
 
-script k6_valve4
-  if SK_V4 -> done
-  text "A valve wheel on the east wall. Someone has scratched a fish on the hub."
-  ask "Turn it?"
-  choice -> no
-  setflag SK_V4
-  sfx rumble
-  call tw_skerry_3_v4
-  call k6_steam
-no:
-  end
+# Floor 3, the three jets (docs/DESIGN.md "Tower puzzles"). One pipe feeds each jet across the top step;
+# a wheel shuts its jet (K6_W: west wheel, jet 1; K6_M: middle, jet 2; K6_E: east, jet 3) and turns the
+# heat into the seam across the hall, which runs hot or cold with every turn (K6_HOT). The west wheel is
+# north of the seam, the other two south: turn both south wheels (hot, then cold again), cross, then the
+# west wheel. The step opens when all three jets are shut.
+script k6_f3_init
+  call k6_f3_draw
+  if K6_F3 -> done
+  setflag K6_F3
+  fadein
+  text "The third floor is a wide sweep of steps climbing to the lamp-room stair. Across the top step three vents fire jets of steam, so hot the air in front of them wavers."
+  text "Between the door and the steps a seam of old lava crosses the floor, wall to wall, crusted black. Three valve wheels: one on the far side of the seam, two on this side."
+  cast tamsin osk
+  text "Tamsin: Three jets, three wheels. Three pipes, I'd guess."
+  text "Osk[surprised]: And the heat's got to go somewhere. Mind that seam."
 done:
-  text "The east wheel is turned."
+  uncast
   end
 
-script k6_steam
-  ifnot SK_V3 -> half
-  ifnot SK_V4 -> half
-  shake 20
+# the floor as the wheel flags say
+script k6_f3_draw
+  ifnot K6_HOT -> c0
+  call tw_skerry_3_hot
+  goto c1
+c0:
+  call tw_skerry_3_hot_undo
+c1:
+  ifnot K6_W -> w0
+  call tw_skerry_3_wturned
+  goto w1
+w0:
+  call tw_skerry_3_wturned_undo
+w1:
+  ifnot K6_M -> m0
+  call tw_skerry_3_mturned
+  goto m1
+m0:
+  call tw_skerry_3_mturned_undo
+m1:
+  ifnot K6_E -> e0
+  call tw_skerry_3_eturned
+  goto e1
+e0:
+  call tw_skerry_3_eturned_undo
+e1:
+  ifnot K6_W -> jets
+  ifnot K6_M -> jets
+  ifnot K6_E -> jets
   call tw_skerry_3_clear
-  text "The second wheel closes the last gate. The jets cough, sputter, and die, and the steam hangs in the air and slowly settles on the steps like dew."
   ret
-half:
-  text "One jet dies. The other two keep firing, faster, as if they've been handed its share of the heat."
+jets:
+  ifnot K6_W -> j10
+  call tw_skerry_3_j1off
+  goto j11
+j10:
+  call tw_skerry_3_j1off_undo
+j11:
+  ifnot K6_M -> j20
+  call tw_skerry_3_j2off
+  goto j21
+j20:
+  call tw_skerry_3_j2off_undo
+j21:
+  ifnot K6_E -> j30
+  call tw_skerry_3_j3off
   ret
+j30:
+  call tw_skerry_3_j3off_undo
+  ret
+
+# after a wheel: the seam flips, the floor redraws, and the party says what changed
+script k6_f3_turned
+  sfx rumble
+  shake 16
+  if K6_HOT -> cool
+  setflag K6_HOT
+  goto drawn
+cool:
+  clrflag K6_HOT
+drawn:
+  call k6_f3_draw
+  if K6_HOT -> hot
+  text "The seam's glow sinks away. Its lava slows, darkens and crusts over, black and walkable again."
+  goto jets
+hot:
+  text "Under the floor something gives with a thump. Lava wells up through the crust of the seam, and in a breath it runs bright from wall to wall."
+jets:
+  ifnot K6_W -> some
+  ifnot K6_M -> some
+  ifnot K6_E -> some
+  text "On the top step the last jet coughs, sputters and dies. The steam hangs in the air and settles on the names like dew."
+  ret
+some:
+  if K6_F3_TOLD -> told
+  setflag K6_F3_TOLD
+  cast tamsin
+  text "Tamsin: Every wheel shuts a jet and sends the heat into that seam. Hot, cold, hot. We'd better be on the right side of it when we turn the last one."
+  uncast
+told:
+  ret
+
+script k6_wheel_w
+  text "A valve wheel on the west wall, set at the height of a Varrin's shoulder. Its pipe climbs to the first jet."
+  if K6_W -> back
+  setflag K6_W
+  goto turn
+back:
+  clrflag K6_W
+turn:
+  call k6_f3_turned
+  end
+
+script k6_wheel_m
+  text "A valve wheel by the door, its pipe running up under the steps to the middle jet."
+  if K6_M -> back
+  setflag K6_M
+  goto turn
+back:
+  clrflag K6_M
+turn:
+  call k6_f3_turned
+  end
+
+script k6_wheel_e
+  text "A valve wheel on the east side. Someone has scratched a fish on the hub. Its pipe climbs to the third jet."
+  if K6_E -> back
+  setflag K6_E
+  goto turn
+back:
+  clrflag K6_E
+turn:
+  call k6_f3_turned
+  end
 
 script k6_names
   if SK_NAMES -> done
   setflag SK_NAMES
   # the party climbs up behind Mira (slots 10-12)
-  party osk 10 11 18 up
-  party pell 11 12 19 up
-  party tamsin 12 10 19 up
-  move 10 up3
-  move 11 up3
-  move 12 up3
+  party osk 10 11 21 up
+  party pell 11 12 22 up
+  party tamsin 12 10 22 up
+  move 10 up2
+  move 11 up2
+  move 12 up2
   text "The steps are cut with names. Thousands of them, in the old Varrin letters, small and close, worn by feet, one name on top of the next where there was no more room."
   emote 10 dots 50
   text "Osk stops."
@@ -882,60 +997,119 @@ script q6_shrine
 no:
   end
 
-# ---- floor 1: the wind hall ----
+# ---- floor 1: the wind hall (docs/DESIGN.md "Tower puzzles") ----
+# Two draughts cross the hall: the upper (rows 13-14) and the lower (rows 15-17). G6_HI_E / G6_LO_E set =
+# that draught blows east (both start west). A step into a draught slides Mira with it to the next cask,
+# the lever pillar or the wall (q6_gust_hi/lo). The lower vane's lever is by the east wall; the upper
+# vane's is on an iron pillar in the upper draught. Solution (4 throws): lower east, ride up the east
+# side, the upper draught drops you by the pillar: upper east; ride down, lower west, ride up the west
+# side to the pillar's other face: upper west, step up onto the stair landing.
 script q6_f1_init
-  ifnot G6_VANE -> east
-  call tw_gale_1_west
-  call tw_gale_1_lever
-east:
+  call q6_f1_draw
   if G6_F1 -> done
   setflag G6_F1
   fadein
-  text "The ground floor is one round hall, built to vent the gale through the station instead of letting it batter the walls. A draught howls across it from a grille in the west wall to a great iron vane in the east."
-  cast pell osk
-  text "Pell: Clever. The whole station breathes. The vane is set by hand, to whichever way the wind wants to go."
-  text "Osk: The stair's on the far side of that draught."
+  text "The ground floor is one square hall, built to vent the gale through the station instead of letting it batter the walls. Two draughts howl across it, one above the other, from vents in the east wall to grilles in the west."
+  cast pell osk tamsin
+  text "Pell: Clever. The whole station breathes. Each draught has its own vane, and the vanes are set by hand, to whichever way the wind wants to go."
+  text "Osk: The stair's up in the far corner. Past both of them."
+  text "Tamsin: There's a lever by the east wall. And look, there's another, on that post out in the wind."
 done:
   uncast
   end
 
-script q6_gust
+# the hall as the vane flags say
+script q6_f1_draw
+  ifnot G6_HI_E -> h0
+  call tw_gale_1_hie
+  call tw_gale_1_lv2
+  goto lo
+h0:
+  call tw_gale_1_hie_undo
+  call tw_gale_1_lv2_undo
+lo:
+  ifnot G6_LO_E -> l0
+  call tw_gale_1_loe
+  call tw_gale_1_lv1
+  ret
+l0:
+  call tw_gale_1_loe_undo
+  call tw_gale_1_lv1_undo
+  ret
+
+script q6_gust_hi
   speed player 4
-  if G6_VANE -> west
-  move player right30
-  goto after
-west:
+  if G6_HI_E -> east
   move player left30
+  goto after
+east:
+  move player right30
 after:
   speed player 2
-  if G6_GUST -> done
-  setflag G6_GUST
-  ifnot G6_VANE -> told
-  goto done
-told:
-  text "The draught takes Mira off her feet and slides her across the wet flags like a dropped glove, all the way to the vane."
-  text "Tamsin: It blows to the vane. Turn the vane, it blows the other way. There's a lever for it somewhere. There always was."
-done:
+  call q6_gust_told
   end
 
-script q6_lever
-  if G6_VANE -> done
-  text "An iron lever on a brass quadrant, painted Admiralty red at the grip. A plate reads: VANE. EAST / WEST."
-  ask "Throw the lever?"
-  choice -> no
-  setflag G6_VANE
-  sfx rumble
-  shake 20
-  call tw_gale_1_lever
-  call tw_gale_1_west
-  text "Somewhere in the walls a chain runs out. The great vane groans round on its axle, and the draught stops, and catches its breath, and starts again the other way."
+script q6_gust_lo
+  speed player 4
+  if G6_LO_E -> east
+  move player left30
+  goto after
+east:
+  move player right30
+after:
+  speed player 2
+  call q6_gust_told
+  end
+
+script q6_gust_told
+  if G6_GUST -> done
+  setflag G6_GUST
+  text "The draught takes Mira off her feet and slides her across the wet flags like a dropped glove, until something solid stops her."
   cast tamsin
-  text "Tamsin[happy]: There. Now it'll carry us to the stair instead of away from it."
-  goto no
-done:
-  text "The lever is thrown. The draught blows west, toward the stair."
-no:
+  text "Tamsin: You can't walk against it. You go where it blows, and you stop where something's in the way: a cask, a post, the wall. Then you step into the next one."
   uncast
+done:
+  ret
+
+script q6_lever_lo
+  sfx rumble
+  shake 16
+  if G6_LO_E -> back
+  setflag G6_LO_E
+  goto drawn
+back:
+  clrflag G6_LO_E
+drawn:
+  call q6_f1_draw
+  if G6_LO_E -> east
+  text "Mira hauls the red lever back. Behind the wall a chain runs out, the lower vane groans round, and the lower draught swings to blow west again."
+  end
+east:
+  text "Mira throws the red lever. Behind the wall a chain runs out, the lower vane groans round on its axle, and the lower draught stops, catches its breath, and starts again blowing east."
+  end
+
+script q6_lever_hi
+  sfx rumble
+  shake 16
+  if G6_HI_E -> back
+  setflag G6_HI_E
+  goto drawn
+back:
+  clrflag G6_HI_E
+drawn:
+  call q6_f1_draw
+  if G6_HI_E -> east
+  text "Mira leans on the lever on the post. High in the wall the upper vane turns, and the upper draught blows west again."
+  goto told
+east:
+  text "Mira leans on the lever on the post. High in the wall the upper vane turns over with a bang, and the upper draught swings round to blow east."
+told:
+  if G6_HI_TOLD -> done
+  setflag G6_HI_TOLD
+  cast osk
+  text "Osk: One lever each. Upper one's out here, lower one's by the wall. Got to get them both right at once, with us on the right side of them."
+  uncast
+done:
   end
 
 # ---- floor 2: the barracks ----
