@@ -51,7 +51,7 @@ legend:
   f bar_b_2_0
   g causeway_s1a
   h slab
-  i causeway_s1c
+  i causeway_s1c@1
   j isle_s2f0~h
   k mud101
   l mud011
@@ -66,158 +66,172 @@ legend:
   u bar_b_0_2
   v bar_b_1_2
   w bar_b_2_2
-  x isle_s2f5~h
-  y isle_s2f4~h
-  z gorse
-  A bar_b_0_3
-  B bar_b_1_3
-  C bar_b_2_3
-  D slab_1
-  E isle_s2f6~h
-  F kelp
-  G spire
-  H kelp_b
-  I crate
-  J kelp_c
-  K shells
-  L post
-  M barrel
-  N fishbones
-  O causeway_s2a
-  P causeway_s2b
-  Q trail_s2b~h
-  R trail_s2a~h
-  S trail
-  T kestrel_0_0
-  U kestrel_1_0
-  V kestrel_2_0
-  W kestrel_3_0
-  X kestrel_4_0
-  Y kestrel_5_0
-  Z kestrel_6_0
-  ¡ kestrel_7_0
-  ¢ causeway_s2c
-  £ causeway_s2d
-  ¤ kestrel_0_1
-  ¥ kestrel_1_1
-  ¦ kestrel_2_1
-  § kestrel_3_1
-  ¨ kestrel_4_1
-  © kestrel_5_1
-  ª kestrel_6_1
-  « kestrel_7_1
-  ¬ trail_s2d~h
-  ® trail_s2c~h
-  ¯ isle_s1c
-  ° kestrel_0_2
-  ± kestrel_1_2
-  ² kestrel_2_2
-  ³ kestrel_3_2
-  ´ kestrel_4_2
-  µ kestrel_5_2
-  ¶ kestrel_6_2
-  · kestrel_7_2
-  ¸ smack_0_0
-  ¹ smack_1_0
-  º smack_2_0
-  » isle_s1c~h
-  ¼ isle_s1d
-  ½ boulder
-  ¾ smack_0_1
-  ¿ smack_1_1
-  À smack_2_1
-  Á isle_s1d~h
-  Â mcairn
-  Ã seafan
-  Ä coral
-  Å ilichen
-  Æ pond_c_0_0
-  Ç pond_c_1_0
-  È pond_c_2_0
-  É pond_c_3_0
-  Ê pond_c_0_1
-  Ë pond_c_1_1
-  Ì pond_c_2_1
-  Í pond_c_3_1
-  Î isle_s2a
-  Ï isle_s2b
-  Ð staghorn
-  Ñ pond_c_0_2
-  Ò pond_c_1_2
-  Ó pond_c_2_2
-  Ô pond_c_3_2
-  Õ kelp_f
-  Ö pond_r_0_0
-  × pond_r_1_0
-  Ø pond_r_2_0
-  Ù pond_r_3_0
-  Ú pond_r_4_0
-  Û pond_r_0_1
-  Ü pond_r_1_1
-  Ý pond_r_2_1
-  Α pond_r_3_1
-  Β pond_r_4_1
-  Γ trench
-  Δ pond_r_0_2
-  Ε pond_r_1_2
-  Ζ pond_r_2_2
-  Η pond_r_3_2
-  Θ pond_r_4_2
-  Ι isle_s2b~h
-  Κ isle_s2a~h
-  Λ trench_s1c~h
-  Μ trench_s1c
-  Ν trench_s1d~h
-  Ξ trench_s1d
-  Ο whale_0_0
-  Π whale_1_0
-  Ρ whale_2_0
-  Σ whale_3_0
-  Τ whale_0_1
-  Υ whale_1_1
-  Φ whale_2_1
-  Χ whale_3_1
-  Ψ whale_0_2
-  Ω whale_1_2
-  α whale_2_2
-  β whale_3_2
-  γ trench_s1a~h
-  δ trench_s1b~h
-  ε islet_s_0_0
-  ζ islet_s_1_0
-  η islet_s_2_0
-  θ islet_s_3_0
-  ι islet_s_0_1
-  κ islet_s_1_1
-  λ islet_s_2_1
-  μ islet_s_3_1
-  ν islet_s_0_2
-  ξ islet_s_1_2
-  ο islet_s_2_2
-  π islet_s_3_2
-  ρ bar_a_0_0
-  ς bar_a_1_0
-  σ bar_a_2_0
-  τ bar_a_3_0
-  υ bar_a_4_0
-  φ islet_s_0_3
-  χ islet_s_1_3
-  ψ islet_s_2_3
-  ω islet_s_3_3
-  一 bar_a_0_1
-  丁 bar_a_1_1
-  丂 bar_a_2_1
-  七 bar_a_3_1
-  丄 bar_a_4_1
-  丅 bar_a_0_2
-  丆 bar_a_1_2
-  万 bar_a_2_2
-  丈 bar_a_3_2
-  三 bar_a_4_2
-  上 trench_s1a
-  下 kelp_e
-  丌 kelp_d
-  不 trench_s1b
+  x causeway_s1a@2
+  y isle_s2f5~h
+  z isle_s2f4~h
+  A gorse
+  B bar_b_0_3
+  C bar_b_1_3
+  D bar_b_2_3
+  E slab_1
+  F causeway_s1b@2
+  G isle_s2f6~h
+  H kelp
+  I causeway_s1b@1
+  J causeway_s1d@2
+  K causeway_s1c
+  L spire
+  M kelp_b
+  N crate
+  O kelp_c
+  P shells
+  Q post
+  R barrel
+  S fishbones
+  T causeway_s2a@1
+  U causeway_s2b@2
+  V trail_s2b~h
+  W trail_s2a~h
+  X trail
+  Y causeway_s2b
+  Z kestrel_0_0
+  ¡ kestrel_1_0
+  ¢ kestrel_2_0
+  £ kestrel_3_0
+  ¤ kestrel_4_0
+  ¥ kestrel_5_0
+  ¦ kestrel_6_0
+  § kestrel_7_0
+  ¨ causeway_s2c@1
+  © causeway_s2d
+  ª causeway_s2a
+  « kestrel_0_1
+  ¬ kestrel_1_1
+  ® kestrel_2_1
+  ¯ kestrel_3_1
+  ° kestrel_4_1
+  ± kestrel_5_1
+  ² kestrel_6_1
+  ³ kestrel_7_1
+  ´ trail_s2d~h
+  µ trail_s2c~h
+  ¶ causeway_s2c@2
+  · causeway_s2d@2
+  ¸ isle_s1c
+  ¹ kestrel_0_2
+  º kestrel_1_2
+  » kestrel_2_2
+  ¼ kestrel_3_2
+  ½ kestrel_4_2
+  ¾ kestrel_5_2
+  ¿ kestrel_6_2
+  À kestrel_7_2
+  Á smack_0_0
+  Â smack_1_0
+  Ã smack_2_0
+  Ä isle_s1c~h
+  Å isle_s1d
+  Æ boulder
+  Ç smack_0_1
+  È smack_1_1
+  É smack_2_1
+  Ê isle_s1d~h
+  Ë mcairn
+  Ì seafan
+  Í causeway_s1c@2
+  Î coral
+  Ï ilichen
+  Ð pond_c_0_0
+  Ñ pond_c_1_0
+  Ò pond_c_2_0
+  Ó pond_c_3_0
+  Ô pond_c_0_1
+  Õ pond_c_1_1
+  Ö pond_c_2_1
+  × pond_c_3_1
+  Ø isle_s2a
+  Ù isle_s2b
+  Ú staghorn
+  Û causeway_s1a@1
+  Ü pond_c_0_2
+  Ý pond_c_1_2
+  Α pond_c_2_2
+  Β pond_c_3_2
+  Γ kelp_f
+  Δ pond_r_0_0
+  Ε pond_r_1_0
+  Ζ pond_r_2_0
+  Η pond_r_3_0
+  Θ pond_r_4_0
+  Ι pond_r_0_1
+  Κ pond_r_1_1
+  Λ pond_r_2_1
+  Μ pond_r_3_1
+  Ν pond_r_4_1
+  Ξ trench
+  Ο pond_r_0_2
+  Π pond_r_1_2
+  Ρ pond_r_2_2
+  Σ pond_r_3_2
+  Τ pond_r_4_2
+  Υ causeway_s2c
+  Φ causeway_s2d@1
+  Χ isle_s2b~h
+  Ψ isle_s2a~h
+  Ω trench_s1c~h
+  α trench_s1c
+  β trench_s1d~h
+  γ trench_s1d
+  δ whale_0_0
+  ε whale_1_0
+  ζ whale_2_0
+  η whale_3_0
+  θ whale_0_1
+  ι whale_1_1
+  κ whale_2_1
+  λ whale_3_1
+  μ whale_0_2
+  ν whale_1_2
+  ξ whale_2_2
+  ο whale_3_2
+  π trench_s1a~h
+  ρ trench_s1b~h
+  ς islet_s_0_0
+  σ islet_s_1_0
+  τ islet_s_2_0
+  υ islet_s_3_0
+  φ islet_s_0_1
+  χ islet_s_1_1
+  ψ islet_s_2_1
+  ω islet_s_3_1
+  一 islet_s_0_2
+  丁 islet_s_1_2
+  丂 islet_s_2_2
+  七 islet_s_3_2
+  丄 bar_a_0_0
+  丅 bar_a_1_0
+  丆 bar_a_2_0
+  万 bar_a_3_0
+  丈 bar_a_4_0
+  三 islet_s_0_3
+  上 islet_s_1_3
+  下 islet_s_2_3
+  丌 islet_s_3_3
+  不 bar_a_0_1
+  与 bar_a_1_1
+  丏 bar_a_2_1
+  丐 bar_a_3_1
+  丑 bar_a_4_1
+  丒 bar_a_0_2
+  专 bar_a_1_2
+  且 bar_a_2_2
+  丕 bar_a_3_2
+  世 bar_a_4_2
+  丗 causeway_s1d@1
+  丘 trench_s1a
+  丙 kelp_e
+  业 kelp_d
+  丛 trench_s1b
 map:
   ....................,,:;!=+*%%%%&@,,,.......................
   .$..$.......$...,,,,:;!=+?/\%%%%|-_~^.................<.....
@@ -225,46 +239,46 @@ map:
   ..$............,234=+?/567856%%967-_~^,.........$...........
   .......$.......>(ab?/@c*def*&ghi&@c}01j,,.............$..$..
   ..............,234k\|lk\mno\9p%q|lk-_rstj,,.................
-  .............,>(ab[]{)[]uvw]{)g%i)[]}xyrstj,,......<.z......
-  ...........,,:2347856785ABC56Dp%q78567Exyrstj,,,,........z..
-  .........,,:;!=ab@c*&@c*&@c*&@cg%ic*&@c*Exyrstj~^...........
-  .......,,:;!=+?4|lk\|Fk\|lk\|lkp%qk\|lk\|lExyr}01,..........
-  ...,,,,:;!=+?/[]{)[]{)[]{)[]{)[]g%iD{)[]{)[]Ex-_~^..........
-  ...>(:;!=+?/678567G567H567856785pDq56I8I6785678}01,.........
-  ..,234=+?/c*&@J*&@c*G@c*&@c*&@c*&%%*&@c*&@c*&@c-_~^,........
-  ..>(ab?/|lk\Jlk\|lK\|lk\|lk\|lk\h%%9|lk\|lk\|lk\}01j,,......
-  .,234)[]{)[]{)K]{)[]{)[]{)[]{)[]{%%]L)[]{)[]{)[]-_rstj,,....
-  .>(ab785678M6N8567856785678567856OP56785678567856}xyrstj,,..
-  .234&@c*&@c*&@c*&@c*&@c*&QRSSSSSS%%OP@c*&@c*&@c*&@cExyrstj,,
-  ..ab|lk\TUVWXYZ¡|lk\|lkQRSSSSSSSS¢£%%OP9|lk\|lk\|lk\|Exyrstj
-  ..4]{)[]¤¥¦§¨©ª«{QRSSSSSS¬®]{)[]{)9¢£%%%%)[]{)[]{)[]{)[Ex...
-  ..¯56785°±²³´µ¶·RSSSSSS¬®785678567856¢£%%785678567¸¹º7856»..
-  ..¼*&@c*&@cSSSSSS¬®*&@c*&@c½&@c*&@K*&@c%9@c*&@c*&@¾¿À@c*&Á..
-  ...¯|lk\|lkSSSS¬®lk\|lk\|lk\|lk\|lk\|lD%%lk\|lk\|lk\|lk\»,..
-  .z.¼{)[]{)[]{Â[]{)[]{)[]{)[]{)[]{Ã[]{)[g%i[]{)[]{)[]{)[]~^..
-  ....6785678567856785678567856Ä856785678p%q8567856785678501,.
-  .Å..&@c*&@c*&@c*&@c*&@c*&@c*&@c*&Kc*&@c*g%i*&@c*&@c*ÆÇÈÉ_~^.
-  ....|lk\|lk\|lk\|lk\|lk\|lk\|lk\|lk\|lk\p%q\|lk\|lk\ÊËÌÍ}01,
-  ....ÎÏ[]Ð)[]{)[]{)[]{)[]{)[]{)F]{)[]{)[]{g%i{)[]{)[]ÑÒÓÔ-_~^
-  .....,¯5678567856785678567856785678567856p%qh785678567856}01
-  ...,,:;*&@Õ*&@c*&@c*Ö×ØÙÚ@c*&Fc*&Fc*&@c*&@OP&@c*&@c*&@c*&-..
-  .,,:;!=\Älk\|lk\|lk\ÛÜÝΑΒlk\|lk\|lk\|lk\|l%%OPk\|lk\|lk\|l..
-  ,:;!=+?]{)[]{)[]ΓΓΓ]ΔΕΖΗΘ)[]{)[]{)[]{)[]{h¢£%%%%{)F]{)[]ΙΚ..
-  ;!=+?/856785678ΛΓΓΓΜ678567856785678½6785678½¢£%%67856Ã8»....
-  =+?/&@c*&@c*&@cΝΓΓΓΞ&@c*ΟΠΡΣ&Nc*&@c*&@c*&½½*hD%D&FcH&@cÁ....
-  ..k\|lk\|lk\|lΛΓΓΓΓΓ|lk\ΤΥΦΧ|lk\|lk\|lk\|lk½|L%%|lk\|l».....
-  ..[]{)[]{)[]{)ΝΓΓΓΓΓ{J[]ΨΩαβ{K[]{)[]{)[]{)[G{)g%iD[]Ä)Á,....
-  ..856785678567ΓΓΓΓΓγ67856785678567856785678569p%qh8567tj,,..
-  ..c*&@c*&@c*&@ΓΓΓΓΓδ&@c*&@½*&@c*&@c*εζηθ&@c*&@cg%ic*&@rstj,,
-  ..k\|lk\|lk\|ΛΓΓΓΓγ\|lk\½lk\|lk\|lk\ικλμ|lk\|lkp%qk\|lxyrstj
-  ..¯]{)[]{)[]{ΝΓΓΓΓδ]{)[]{)[]{)[]{)[]νξοπ{)[]{)[]g%i]{)[Exyrs
-  ..¼567856785ΛΓΓΓΓΓ8ρςστυ678567856785φχψω67856785p%q567856E..
-  ..>(&@c*&Kc*ΝΓΓΓΓγc一丁丂七丄&@c*&@c*&@c*&@c*&@c*½@c*&g%i&@c*&@..
-  .,23|lk\|lk\ΓΓΓΓΓδk丅丆万丈三|lk\|lk\|lk\|lk\|lk\|lk\|p%q|lk\|l..
-  .>(a{)[]{)[]ΓΓΓΓΓ)[]{)[]{)[]{)[]{)[]{)[]{)[]{)[]{)g%i)[]{)..
-  ,23467856785上ΓΓΓΓ7856下85丌78Ð6785678567856785678567p%q78567..
-  >(ab&@c*&@c*不ΓΓΓΓΜc*&@c*&@c*&@c*&@c*&@c*&@c*&@c*&@c*&@c*&@..
-  234\|lk\|lk\|ΓΓΓΓΞk\|lk\|lk\|lk\|lk\|lk\|lk\|lk\|l%\|%k\|l..
+  .............,>(ab[]{)[]uvw]{)x%i)[]}yzrstj,,......<.A......
+  ...........,,:2347856785BCD56EF%q78567Gyzrstj,,,,........A..
+  .........,,:;!=ab@c*&@c*&@c*&@cx%ic*&@c*Gyzrstj~^...........
+  .......,,:;!=+?4|lk\|Hk\|lk\|lkI%Jk\|lk\|lGyzr}01,..........
+  ...,,,,:;!=+?/[]{)[]{)[]{)[]{)[]x%KE{)[]{)[]Gy-_~^..........
+  ...>(:;!=+?/678567L567M567856785IEq56N8N6785678}01,.........
+  ..,234=+?/c*&@O*&@c*L@c*&@c*&@c*&%%*&@c*&@c*&@c-_~^,........
+  ..>(ab?/|lk\Olk\|lP\|lk\|lk\|lk\h%%9|lk\|lk\|lk\}01j,,......
+  .,234)[]{)[]{)P]{)[]{)[]{)[]{)[]{%%]Q)[]{)[]{)[]-_rstj,,....
+  .>(ab785678R6S8567856785678567856TU56785678567856}yzrstj,,..
+  .234&@c*&@c*&@c*&@c*&@c*&VWXXXXXX%%TY@c*&@c*&@c*&@cGyzrstj,,
+  ..ab|lk\Z¡¢£¤¥¦§|lk\|lkVWXXXXXXXX¨©%%ªY9|lk\|lk\|lk\|Gyzrstj
+  ..4]{)[]«¬®¯°±²³{VWXXXXXX´µ]{)[]{)9¶·%%%%)[]{)[]{)[]{)[Gy...
+  ..¸56785¹º»¼½¾¿ÀWXXXXXX´µ785678567856¶·%%785678567ÁÂÃ7856Ä..
+  ..Å*&@c*&@cXXXXXX´µ*&@c*&@cÆ&@c*&@P*&@c%9@c*&@c*&@ÇÈÉ@c*&Ê..
+  ...¸|lk\|lkXXXX´µlk\|lk\|lk\|lk\|lk\|lE%%lk\|lk\|lk\|lk\Ä,..
+  .A.Å{)[]{)[]{Ë[]{)[]{)[]{)[]{)[]{Ì[]{)[x%Í[]{)[]{)[]{)[]~^..
+  ....6785678567856785678567856Î856785678p%J8567856785678501,.
+  .Ï..&@c*&@c*&@c*&@c*&@c*&@c*&@c*&Pc*&@c*x%K*&@c*&@c*ÐÑÒÓ_~^.
+  ....|lk\|lk\|lk\|lk\|lk\|lk\|lk\|lk\|lk\I%q\|lk\|lk\ÔÕÖ×}01,
+  ....ØÙ[]Ú)[]{)[]{)[]{)[]{)[]{)H]{)[]{)[]{Û%i{)[]{)[]ÜÝΑΒ-_~^
+  .....,¸5678567856785678567856785678567856F%Jh785678567856}01
+  ...,,:;*&@Γ*&@c*&@c*ΔΕΖΗΘ@c*&Hc*&Hc*&@c*&@ªY&@c*&@c*&@c*&-..
+  .,,:;!=\Îlk\|lk\|lk\ΙΚΛΜΝlk\|lk\|lk\|lk\|l%%ªYk\|lk\|lk\|l..
+  ,:;!=+?]{)[]{)[]ΞΞΞ]ΟΠΡΣΤ)[]{)[]{)[]{)[]{hΥΦ%%%%{)H]{)[]ΧΨ..
+  ;!=+?/856785678ΩΞΞΞα678567856785678Æ6785678ÆΥ©%%67856Ì8Ä....
+  =+?/&@c*&@c*&@cβΞΞΞγ&@c*δεζη&Sc*&@c*&@c*&ÆÆ*hE%E&HcM&@cÊ....
+  ..k\|lk\|lk\|lΩΞΞΞΞΞ|lk\θικλ|lk\|lk\|lk\|lkÆ|Q%%|lk\|lÄ.....
+  ..[]{)[]{)[]{)βΞΞΞΞΞ{O[]μνξο{P[]{)[]{)[]{)[L{)g%KE[]Î)Ê,....
+  ..856785678567ΞΞΞΞΞπ67856785678567856785678569p%Jh8567tj,,..
+  ..c*&@c*&@c*&@ΞΞΞΞΞρ&@c*&@Æ*&@c*&@c*ςστυ&@c*&@cÛ%Kc*&@rstj,,
+  ..k\|lk\|lk\|ΩΞΞΞΞπ\|lk\Ælk\|lk\|lk\φχψω|lk\|lkF%qk\|lyzrstj
+  ..¸]{)[]{)[]{βΞΞΞΞρ]{)[]{)[]{)[]{)[]一丁丂七{)[]{)[]g%K]{)[Gyzrs
+  ..Å567856785ΩΞΞΞΞΞ8丄丅丆万丈678567856785三上下丌67856785p%J567856G..
+  ..>(&@c*&Pc*βΞΞΞΞπc不与丏丐丑&@c*&@c*&@c*&@c*&@c*Æ@c*&x%K&@c*&@..
+  .,23|lk\|lk\ΞΞΞΞΞρk丒专且丕世|lk\|lk\|lk\|lk\|lk\|lk\|F%丗|lk\|l..
+  .>(a{)[]{)[]ΞΞΞΞΞ)[]{)[]{)[]{)[]{)[]{)[]{)[]{)[]{)g%i)[]{)..
+  ,23467856785丘ΞΞΞΞ7856丙85业78Ú6785678567856785678567I%J78567..
+  >(ab&@c*&@c*丛ΞΞΞΞαc*&@c*&@c*&@c*&@c*&@c*&@c*&@c*&@c*&@c*&@..
+  234\|lk\|lk\|ΞΞΞΞγk\|lk\|lk\|lk\|lk\|lk\|lk\|lk\|l%\|%k\|l..
 npcs:
   44 32 lantern down still a_shrine
   36 12 marine left pace_h+watch s5_patrol
