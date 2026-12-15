@@ -10,6 +10,19 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Ch7 play + script review r2 fixes (main build share, Dec 15; milestones/ch7-play-r2/ch7-play-r2.md)
+- Corvane has a second phase: formation flag `lamp` (FORMATS FormationTable). At half HP he lights the stern lamp
+  (two message lines, once): weak to light from then on, +25% attack. Bot win rate 75% (20 seeds, L43); the economy
+  thread owns the numbers. The battle FX thread can add a flare on the lamp message (`RULE_LIT` bit in `bt_rule`).
+- Hold: the marines are Mattock and Varley, formation `drowned_watch` (own E() entries at the end of ENEMIES, the
+  drowned marine art), they stand at the rim of the lantern light from the ladder's foot, and Tamsin/Osk/Pell are cast.
+- Sluice: Pell's line that explained the last lever step is cut; the slabs "lift, and settle" show it.
+- Staging: the party no longer stands in one column at the duel, the gun deck arrival or the mouth arrival
+  (explicit cells); the sutler is hidden during the mouth arrival.
+- After the camp, the steps back south to the dark Meridian say "The ladder's gone" and step you back (c7_ladder_gone).
+- Dialogue and shrine items went to the story thread; the cold hearth, inboard guns and the Meridian pan to the art and
+  staging threads.
+
 ## Whole-game play review r1 fixes (main build share, Dec 15; milestones/whole-game-play-r1/report.md)
 - First play measured at about 13.1 h (10.3-15.0): the length criterion is met (docs/RC_CHECKLIST.md).
 - Gale Rock has a shrine inside: a signal lantern on the gallery (gale_gallery 28,11, q6_gallery_lamp: heal + save) before the Roc.
@@ -312,6 +325,9 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r4 P2s: plate variants, wall-foot shadows, quieter shaft grilles, tall back-row statues, crown medallion,
+  third regular backdrop `clock_well` (wells' solo fights), bolder Mode 7 numerals, grey `clock` wall band. The
+  kept lamps stay lit when Mira's lantern is down (they are Orla's; OBJ palettes 0-3 take no colour math anyway).
 - Art r4 fixes: shaft camera keeps each bob's arc on screen, bob floor shadows, wheel spokes turn with the rim,
   Warden glow ~0.22 luma at the floor line and `M7ClockRingHdma` gold floor ring (build thread wires ch3).
 - Play r2 Hall/wells: each statue drawn to its plaque, a keeper's relic by every plinth (Edda's sou'wester, the
@@ -381,8 +397,10 @@ What changed and why: docs/ECONOMY.md.
   its own ground (ts_seabed ROAD_RECOLOUR: grey-olive packed earth, the crack network faded to seams, kelp ramps
   as heather), heath props instead of coral, one continuous causeway (sunk stretches break one lane only),
   stumps in short runs. Gull 2-3 use the new map flag `dim` (ambient light past the lantern, walls read).
-  `clouds` dropped from Brindle and the road (blobs read as dirt). Open: Brindle plaza/lamps/tree wall, rooms,
-  Gull 1 wall chunks, gull_4 discs, prologue lighthouse edge; Halvard holds could take `dim` too.
+  `clouds` dropped from Brindle and the road (blobs read as dirt). Second batch: Brindle square lamps on the
+  kerb at the lane mouths + a fish seller's cart and baskets (village 1015/1024 tiles), Fisher/Weaver house
+  tables on rugs mid-room, chapel shaft from the stained window, gull_4 shelves lobed, prologue spur tip runs
+  off the screen. Open: Brindle tree wall (no tile budget), Gull 1 wall chunks; Halvard holds could take `dim`.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
@@ -913,6 +931,9 @@ What changed and why: docs/ECONOMY.md.
 - Battle party r6 (milestones/battle-party-r6): party slots re-laid as one staggered line (x 172-238, feet
   134-152) so no feet sit on heads and no hero hides under the Arts list or victory panel (battle FX review r3 P1s
   6-7); smears are thin unlined crescents traced by the weapon tip.
+- Battle party r6b (blind r6 6/6.5/6): solid tapered crescent smears, victory beat 2 hops 3 px, Pell's cast = wand
+  raised high, Tamsin's cast = open palm with a light (pistol lowered), a 7 px pistol with a grip, Tamsin's brow and
+  eyes in slate, Osk's victory harpoon behind his head.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
@@ -1228,6 +1249,7 @@ What changed and why: docs/ECONOMY.md.
   more puddles (gale_out 978); the shelf's night is baked (ts_fort.NIGHT_FNS['rime_shelf'] = polar_night), so its
   snow matches the Rime isle; rime_glass ice laid as offset 32 px panes (pane_joints); the frozen lamp's frost in
   clusters with clear facets; world map reef edge wanders (rim noise), fewer ember specks, sand ramp desaturated.
+- Ch6 play r2 P1-3: b6_tern heals the party first (the Lantern chain could reach the Tern crew fight with Pell KO'd).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white

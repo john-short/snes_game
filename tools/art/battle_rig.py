@@ -274,13 +274,17 @@ def weapon_post(f, kind):
             cleanup.put(fr, tip[0] - 2, tip[1] - 2, LT); cleanup.put(fr, tip[0] + 2, tip[1] - 2, CO[2])
         elif kind == 'pistol':
             # an L: steel barrel forward, brass lock on top, a wooden grip angled down and back
-            ray(fr, P(hand, 0, perp, 1), u, 0, 9, LT, rp, TR[0])   # bright steel: the navy barrel was a stub (r3)
-            cleanup.put(fr, *P(P(hand, 9.5), 0, perp, 1), O)
-            cleanup.put(fr, *P(P(hand, 0.5), 0, perp, 2.4), AC[1])
+            # r6b (review: a 9 px white line read as a blade): a 7 px barrel, light top edge over a slate
+            # underside (a cylinder), a dark muzzle, brass lock, and a 3 px reddish-wood grip
+            ray(fr, P(hand, 0, perp, 1), u, 0, 7, TR[0], rp, HR[1])
+            cleanup.put(fr, *P(P(hand, 4.5), 0, perp, 1), LT); cleanup.put(fr, *P(P(hand, 6.5), 0, perp, 1), LT)
+            cleanup.put(fr, *P(P(hand, 7.5), 0, perp, 1), O)
+            cleanup.put(fr, *P(P(hand, 0.5), 0, perp, 2.4), AC[1]); cleanup.put(fr, *P(P(hand, 1.5), 0, perp, 2.2), AC[0])
             g = (-u[0] * 0.5 - perp[0] * 0.85, -u[1] * 0.5 - perp[1] * 0.85)
-            ray(fr, P(hand, 0, perp, 0.5), g, 0, 2.5, AC[0])
+            ray(fr, P(hand, 0, perp, 0.5), g, 0, 3.5, SK[0])
+            cleanup.put(fr, *P(P(hand, 0, perp, 0.5), 0, g, 3.6), O)
             if f.pose.get('flash'):                  # muzzle flash on the shot
-                m = P(P(hand, 11.0), 0, perp, 1)
+                m = P(P(hand, 9.0), 0, perp, 1)
                 # r5: a 7 px star (the 3 px flash read as nothing)
                 for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (0, -1, LT), (-1, -1, LT), (1, 0, AC[1]), (0, 1, AC[1]),
                                   (-2, 0, AC[1]), (-1, 1, AC[1]), (-2, -1, AC[1]), (1, -1, AC[1]),
@@ -571,7 +575,7 @@ def draw_tamsin(f):
     hpoly(f, [(-5.2, -2.0), (-2, -5.6), (1.5, -5.8), (-0.5, -2.6), (-3.5, -1.2)], HR[1])
     hpoly(f, [(-4.6, -2.6), (-2.0, -5.0), (0.5, -5.2), (-2.0, -4.0)], HR[2])
     hpoly(f, [(1, -2.5), (4.5, -1), (3.5, 3.5), (1.6, 1)], HR[0])
-    face_post(f, HR[0], CO[0])
+    face_post(f, HR[1], HR[1])       # r6b: slate brow/iris (near-black ones read as a visor band)
     weapon_post(f, 'pistol')
     arm(f, 'f', CO, SK, cuff=[LT, LT, LT])
 
@@ -597,29 +601,26 @@ def motion_post(f):
     if sm is not None:
         a_from = 180 + sm
         span = (a_cur - a_from + 180) % 360 - 180           # signed sweep, the short way round
-        # r6 (review: the r5 wedge read as a solid axe head or leaf): the full sweep, drawn as a thin
-        # crescent traced by the weapon tip: 3 px thick at the blade, tapering to 1 px, its last third
-        # breaking into dashes along the arc so the tail fades instead of ending in a slab
-        r_mid = length - 0.6
+        # r6b: r5's wedge read as an axe head, r6's 1 px dashed arc as a mistake. A solid crescent swept by
+        # the tip, joined to the blade: 5 px at the blade with a light outer edge, tapering to 1 px, unlined
 
-        def arc(fr, hand=hand, a_cur=a_cur, span=span, r_mid=r_mid):
+        def arc(fr, hand=hand, a_cur=a_cur, span=span):
             for y in range(H):
                 for x in range(W):
                     dx, dy = x + 0.5 - hand[0], y + 0.5 - hand[1]
                     r = math.hypot(dx, dy)
                     d = (a_cur - math.degrees(math.atan2(dy, dx)) + 180) % 360 - 180   # behind the blade
                     t = d / span if span else 9
-                    if not 0.0 < t <= 1.0:
+                    if not -0.02 < t <= 0.92:
                         continue
-                    thick = 3.0 * (1 - t) ** 1.3 + 0.9
-                    if not length + 0.7 - thick <= r <= length + 0.7:
+                    thick = 4.2 * max(0.0, 1 - t) ** 1.1 + 0.9
+                    if not length + 0.8 - thick <= r <= length + 0.8:
                         continue
-                    if t > 0.62 and int(r_mid * abs(math.radians(d))) % 3 == 2:
-                        continue
-                    if t < 0.25:
-                        c = core if r > length - 1.2 else mid
-                    elif t < 0.6:
-                        c = mid
+                    edge = r > length - 0.4
+                    if t < 0.35:
+                        c = core if edge else mid
+                    elif t < 0.7:
+                        c = mid if edge else tail
                     else:
                         c = tail
                     if fr[y][x] == 0:
@@ -729,9 +730,18 @@ def frames():
     ed = edits.load(RIG_EDITS)
     out = []
     for n in BP.HEROES:
-        out.append([cleanup.apply_edits(render_frame(n, i)[3], ed.get('%s %d' % (n, i)))
+        out.append([hop(cleanup.apply_edits(render_frame(n, i)[3], ed.get('%s %d' % (n, i))), i)
                     for i in range(BP.NPOSES)])
     return out
+
+
+HOP = 3     # r6b: victory beat 2 lifts the whole figure off its shadow (review: the beats moved only the weapon)
+
+
+def hop(fr, i):
+    if i != 13:
+        return fr
+    return [list(r) for r in fr[HOP:]] + [[0] * len(fr[0]) for _ in range(HOP)]
 
 
 def main():

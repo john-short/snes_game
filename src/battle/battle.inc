@@ -47,6 +47,8 @@ RULE_STOP  = $0008          ; won when the first enemy drops to 25% HP
 RULE_SING  = $0010          ; Mira's only command is Sing; the others hold; enemies don't act
 RULE_QUIET = $0020          ; no fanfare, EXP or gold: the script carries on
 RULE_STOPPED = $0040        ; set at run time: the stop sequence (FX_STOP) has played
+RULE_LAMP  = $0080          ; the first enemy lights a lamp at half HP: weak to light, +25% attack (Corvane's duel)
+RULE_LIT   = $0100          ; set at run time: the lamp is lit
 
 ; targets: 0-6 slot, or one of these
 TGT_ALL_ENEMIES = $10
@@ -334,6 +336,7 @@ FM_BOSS  = $4000                     ; b_fmode: a scripted dissolve (no palette 
 FM_PEND  = $2000                     ; b_fmode: boss death script still to run (BtActionEnd)
 FX_HIT_ENEMY = 4                     ; HitFxTable entries (battle_fx.py)
 FX_HIT_BEAST = 5
+FX_HIT_GUN = 16                      ; a gun's plain shot (EnemyGunTable)
 FX_CRIT = 6
 FX_ITEM = 7
 FX_BOSS_IN = 8

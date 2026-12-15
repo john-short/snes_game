@@ -47,7 +47,7 @@ ITEM_TARGET = {'ally': 2, 'party': 3, 'enemies': 1, 'none': 4}
 BACKDROPS = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'skerry', 'rime', 'gale', 'mire',
              'lantern', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals',
              'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf', 'gate_cave', 'archive_read',
-             'clock_conduit', 'heart', 'meridian', 'meridian_qd', 'meridian_hold']
+             'clock_conduit', 'heart', 'meridian', 'meridian_qd', 'meridian_hold', 'clock_well']
 CHARM_EFFECT = {'def': 1, 'agi': 2, 'mag': 3, 'str': 4, 'nopoison': 5, 'nosleep': 6, 'luck': 7, 'all': 8}
 
 # special party art effects (status byte for buffs/debuffs/status arts)
@@ -318,7 +318,7 @@ def main():
         rec[1] = (1 if fm['boss'] else 0) | (2 if fm.get('m7') else 0) | (4 if fm.get('m7') == 'clock' else 0)
         rec[2] = song_id(fm['song']) if fm['song'] else 0
         rec[3] = (fm.get('win', 0) & 7) | (8 if fm.get('stop') else 0) | (16 if fm.get('sing') else 0) | \
-            (32 if fm.get('quiet') else 0)
+            (32 if fm.get('quiet') else 0) | (128 if fm.get('lamp') else 0)
         for k, nm in enumerate(fm['enemies']):
             rec[4 + k * 3] = EN.ENEMY_IDS[nm]
             rec[5 + k * 3] = pos[k][0]
