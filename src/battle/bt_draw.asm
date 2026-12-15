@@ -4,6 +4,7 @@
 ; ---------------------------------------------------------------------------
 
 ; One battle frame: effects, sprites, vblank.
+POP_FRAMES = 40          ; a damage number's life (FF6 / CT keep theirs ~40-60: presentation r2)
 BtFrame:
  .ai16
  phx
@@ -572,7 +573,7 @@ BtShowNumberOn:
  sta pop_y,x
  lda bt_dmg
  sta pop_val,x
- lda #50
+ lda #POP_FRAMES
  sta pop_t,x
  lda #(PAL_UI << 9) | $3000
  sta pop_pal,x
@@ -601,7 +602,7 @@ BtDrawPopups:
  ; bounce: offset from a table for the first 16 frames
  eor #$FFFF
  sec
- adc #50                 ; age = 50 - t
+ adc #POP_FRAMES         ; age = POP_FRAMES - t
  cmp #16
  bcc +
  lda #15
@@ -967,9 +968,7 @@ BtWhitenEnemyPal:
  ldy #2
 -
  lda [ptr0],y
- eor #$7FFF
- jsr BtDarken
- eor #$7FFF
+ jsr BtLighten
  pha
  tya
  clc
@@ -986,6 +985,73 @@ BtWhitenEnemyPal:
  sta pal_dirty
  A16
  plx
+ rts
+
+; A = BGR555 colour -> each component moved t5/32 of the way to 31 (t5 0-32), in
+; proportion, so the hue holds while it whitens (adding t5 to each component
+; saturated them at different times: mint and salmon bands, presentation r2).
+BtLighten:
+ .ai16
+ phx
+ sta t7
+ lda t5
+ cmp #33
+ bcc +
+ lda #32
++
+ eor #$FFFF
+ sec
+ adc #32
+ sta t4                  ; 32 - k
+ lda t7
+ and #$001F
+ jsr @ch
+ sta t3                  ; red
+ lda t7
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ and #$001F
+ jsr @ch
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ ora t3
+ sta t3                  ; + green
+ lda t7
+ xba
+ lsr a
+ lsr a
+ and #$001F
+ jsr @ch
+ xba
+ asl a
+ asl a
+ ora t3                  ; + blue
+ plx
+ rts
+@ch:                     ; c -> 31 - (31 - c) * (32 - k) / 32
+ eor #$001F
+ A8
+ sta $4202
+ lda t4
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ nop
+ lda $4216
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ lsr a
+ eor #$001F
  rts
 
 ; A = BGR555 colour, subtract t5 from each component (floor 0).

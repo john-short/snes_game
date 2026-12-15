@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(HERE, '..', 'maps'))
-from playkit import GameOver, Play, save_state  # noqa: E402
+from playkit import Detour, GameOver, Play, save_state  # noqa: E402
 from drive import Driver  # noqa: E402
 from nav import Nav  # noqa: E402
 from nav import ROOT  # noqa: E402
@@ -232,20 +232,29 @@ def play_meridian(p):
     need('G7_DECK', 'Brask standing his marines down')
     shrine_heal(7, 16)
     # the stern battery, across the ladder foot (30, 14-15)
-    go(28, 15)
-    d.step('right')
-    d.wait(40)
-    scene(400)
+    for _ in range(4):                          # a random fight on the way can eat the step
+        go(28, 15)
+        try:
+            d.step('right')
+        except Detour:                          # (or send the bot home first)
+            continue
+        d.wait(40)
+        scene(400)
+        if flag('C7_GUNS'):
+            break
     need('C7_GUNS', 'the stern battery')
     print(f'  battery beaten: lv {[p.lv(m) for m in p.party()]}')
     shrine_heal(7, 16)
     warp_to(29, 15, 'gate_meridian_top', then='right')
     scene()
     # the duel: the lamp's foot
-    go(14, 15)
-    d.step('up')
-    d.wait(40)
-    scene(600)
+    for _ in range(4):
+        go(10, 15)
+        d.step('right')
+        d.wait(40)
+        scene(600)
+        if flag('C7_DUEL'):
+            break
     need('C7_DUEL', 'the duel with Corvane')
     for _ in range(60):
         if n.map_name() == 'gate_mouth' and not n.busy():

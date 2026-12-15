@@ -624,6 +624,7 @@ SUB_STAGE = 0xA3     # subtract: BG1 BG2 backdrop
 ADD_BG1 = 0x21
 # CGWSEL: $10 = math only inside the colour window, $00 everywhere
 CW_IN = 0x10
+CW_OUT = 0x20        # math only outside the window: dim the stage, the shape keeps its light
 CW_ALL = 0x00
 
 SFX = {}
@@ -644,7 +645,7 @@ FX['glimmer'] = S(
     ('winoff',), ('pose', 0), ('end',))
 FX['radiance'] = S(
     ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 2, 0, 0),
-    ('tint', ADD_STAGE, CW_IN, 14, 13, 6, 8), ('spawn', 'rad_star'), ('wait', 12),
+    ('tint', SUB_STAGE, CW_OUT, 10, 10, 6, 8), ('spawn', 'rad_star'), ('wait', 12),
     ('flash', 10, 4), ('spawn', 'glim_spk'), ('hitflash', 10), ('wait', 14),
     ('untint', 10), ('wait', 10), ('winoff',), ('pose', 0), ('end',))
 FX['starfall'] = S(
@@ -663,9 +664,11 @@ FX['mend'] = S(
     ('tint', ADD_STAGE, CW_IN, 4, 10, 4, 6), ('spawn', 'heal_up'), ('spawn', 'heal_glow'),
     ('wait', 22), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
 FX['lighthouse'] = S(
+    # the stage dims everywhere but the turning rays (on pale backdrops an added colour
+    # saturates and the rays vanish: presentation review r2 P1)
     ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 3, 1, 0),
-    ('tint', ADD_STAGE, CW_IN, 12, 12, 4, 8), ('spawn', 'heal_up'), ('wait', 12),
-    ('spawn', 'heal_glow'), ('wait', 20), ('untint', 10), ('wait', 10), ('winoff',),
+    ('tint', SUB_STAGE, CW_OUT, 11, 11, 7, 8), ('spawn', 'heal_up'), ('wait', 18),
+    ('spawn', 'heal_glow'), ('wait', 30), ('untint', 10), ('wait', 10), ('winoff',),
     ('pose', 0), ('end',))
 FX['revive'] = S(
     ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_COLUMN, 10, 0, 0),
@@ -716,7 +719,7 @@ FX['bubble'] = S(
     ('hitflash', 8), ('wait', 14), ('end',))
 FX['tidal'] = S(
     ('pose', 4), ('sfx', 'WATER'), ('spawn', 'crest'), ('wave', 4, 30),
-    ('tint', ADD_STAGE, CW_ALL, 0, 4, 10, 8), ('wait', 16), ('spawn', 'splash'), ('spawn', 'drops'),
+    ('tint', ADD_STAGE, CW_ALL, 0, 3, 6, 8), ('wait', 16), ('spawn', 'splash'), ('spawn', 'drops'),
     ('hitflash', 10), ('shake', 12), ('wait', 18), ('untint', 10), ('wait', 8),
     ('pose', 0), ('end',))
 FX['maelstrom'] = S(
@@ -744,11 +747,11 @@ FX['gaze'] = S(
     ('wait', 10), ('spawn', 'wisps'), ('wait', 12), ('hitflash', 12), ('quake', 2, 16), ('wait', 16),
     ('winoff',), ('untint', 12), ('wait', 10), ('end',))
 FX['glare'] = S(
-    ('sfx', 'SHIMMER'), ('win', 1, W_BEAM, 2, 14, 0), ('tint', ADD_STAGE, CW_IN, 14, 14, 8, 6),
+    ('sfx', 'SHIMMER'), ('win', 1, W_BEAM, 2, 14, 0), ('tint', SUB_STAGE, CW_OUT, 10, 10, 7, 6),
     ('wait', 12), ('spawn', 'glim_spk'), ('hitflash', 8), ('wait', 12), ('untint', 8), ('wait', 8),
     ('winoff',), ('end',))
 FX['prism'] = S(
-    ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 12, 10, 14, 8),
+    ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 2, 0, 0), ('tint', SUB_STAGE, CW_OUT, 9, 10, 6, 8),
     ('wait', 14), ('flash', 10, 4), ('hitflash', 10), ('wait', 14), ('untint', 10), ('wait', 8),
     ('winoff',), ('end',))
 FX['flare'] = S(
@@ -877,8 +880,9 @@ FX['bd_generic'] = S(   # machine / soldier: explosions, wave, mosaic, white-out
     *boss_common_end())
 FX['bd_sink'] = S(      # crab / toad / isopod: shudders and sinks into sand or water
     ('flashslot', 30), ('sfx', 'CRIT'), ('rect', 'bspark', 5, 6), ('quake', 2, 30), ('wait', 24),
-    ('sfx', 'DISSOLVE'), ('shred', 70, 3), ('sink', 72, 60), ('quake', 1, 60), ('rect', 'dustbig', 2, 10),
-    ('rect', 'bbubble', 10, 5), ('paltint', 14, 11, 7, 50), ('wait', 62), ('erase',), ('sink', 0, 1),
+    # (no palette tint: a full tint flattened it to a hard brown silhouette, presentation r2 P1)
+    ('sfx', 'DISSOLVE'), ('shred', 52, 3), ('sink', 72, 52), ('quake', 1, 52), ('rect', 'dustbig', 2, 10),
+    ('rect', 'bbubble', 10, 5), ('wait', 54), ('erase',), ('sink', 0, 1),
     ('wait', 20), ('end',))
 FX['bd_burn'] = S(      # fire: flames climb it, it burns away from the feet up
     ('flashslot', 24), ('sfx', 'FIRE'), ('cycle', 1), ('rect', 'bflame', 12, 4),

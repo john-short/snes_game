@@ -16,8 +16,10 @@ script pr_init
   setflag ROAD_SEEN
   text "Beyond the sea-gate the old pilgrim road runs north across the dry seabed.\pIt is a causeway of fitted stones on drowned piers, three hundred years under water."
   text "Where the piers have sunk, the stones are gone, and the road is only mud."
+  cast osk
   text "Osk: Stay on the stones where you can. Things live down here that didn't, a month ago."
 done:
+  uncast
   end
 
 script pr_mile1
@@ -26,10 +28,13 @@ script pr_mile1
   setflag MILE1
   text "Under the carving, fresh in white chalk: a little lantern, and an arrow pointing north."
   text "Mira[happy]: Father's mark, like on the Mawline cairn. He chalks it on the lighthouse stair so I'll know he's been up to trim the lamp."
+  cast osk
   text "Osk: Then he came this way. And he wanted somebody to know it."
+  uncast
   end
 seen:
   text "Hob's chalk lantern points north."
+  uncast
   end
 
 script pr_mile2
@@ -38,11 +43,15 @@ script pr_mile2
   setflag MILE2
   text "The chalk lantern again, and under it, scrawled in a hurry: M. ACADEMY. ASK FOR S."
   text "Mira[happy]: M is me. He knew I'd follow him."
+  cast osk
+  emote osk question 40
   text "Osk: Who's S?"
   text "Mira: I don't know. Somebody in Veil he trusted."
+  uncast
   end
 seen:
   text "M. ACADEMY. ASK FOR S."
+  uncast
   end
 
 script pr_shelter_stone
@@ -57,11 +66,15 @@ script pr_pilgrim
   text "Mira: Have you seen a man come through? Grey beard, a lamp case on his back."
   text "Old Pilgrim: Yesterday, or the day before, near sundown. The days run together out here. In a terrible hurry, and polite about it. He asked the way to the Academy and gave me his last biscuit."
   text "Old Pilgrim: Then those grey shapes came up out of the mud behind him, and he ran. Faster than a man his age has any right to."
+  cast osk
+  emote osk question 40
   text "Osk: Grey shapes?"
   text "Old Pilgrim: The drowned. They walk the road again, now it's dry. Keep a light about you, and keep moving."
+  uncast
   end
 again:
   text "Old Pilgrim: Keep a light about you, and keep moving. And if you see that polite man, tell him I said thank you for the biscuit."
+  uncast
   end
 
 # Chapter 4: Veil, the island of scholars. Pell, Solenne, the Archive Tower.
@@ -109,11 +122,14 @@ script v_gateguard
   end
 pell:
   text "Proctor: Halt. You there, in the back. Lower your hood."
+  cast pell
   text "Pell[happy]: Achoo. Terrible cold. Very catching. Scholarly cold. You don't want it."
   text "Proctor: ...Move along."
+  uncast
   end
 after:
   text "Proctor: The Proctor-General has... left the island. We're waiting for orders. Nobody tells us anything."
+  uncast
   end
 
 script v_gate
@@ -129,20 +145,26 @@ script v_acad_plaque
   if PELL_JOINED -> pell
   end
 pell:
+  cast pell
   text "Pell: It's supposed to mean nothing is ever lost. The Proctor-General thinks it means 'keep your hands off the books'."
+  uncast
   end
 
 script v_wanted
   text "A notice in fresh ink: WANTED, PELL QUINE, STUDENT, FOR THE THEFT OF ARCHIVE MATERIALS. FAIR HAIR. TALKS A GREAT DEAL."
   ifnot PELL_JOINED -> done
+  cast pell osk
   text "Pell[angry]: 'Talks a great deal.' That's slander. That's practically slander. I talk exactly the right amount."
   text "Osk: Mm."
 done:
+  uncast
   end
 
 script v_statue
   text "Ottoline Vey, First Archivist. She holds up a lantern in one hand and a book in the other, and pigeons have had opinions about both."
+  cast osk
   text "Osk[happy]: The only critics on this island I'd trust."
+  uncast
   end
 
 script v_closed
@@ -181,11 +203,14 @@ script v_student
   end
 joined:
   text "Student: Pell! You're alive! Everyone in Natural Philosophy is taking bets. I said you'd escape to sea."
+  cast pell
   text "Pell[sad]: There isn't any sea, Lin."
   text "Student: Then you're doing very well."
+  uncast
   end
 l6:
   call l6_scholar
+  uncast
   end
 
 script v_student2
@@ -304,7 +329,10 @@ done:
   end
 
 script vi_pell
+  cast pell
+  emote pell excl 40
   text "Pell[surprised]: Shh! I'm a barrel. Barrels don't talk."
+  uncast
   end
 
 script vi_keeper
@@ -330,21 +358,28 @@ script vs_init
   ifnot CODEX_READ -> done
   if CH4_END -> done
   setflag CH4_END
+  cast pell osk
   fadein
   text "Solenne: Forty years I've wondered what the Clockwrights wrote at the end. I almost wish I still were."
   text "Solenne: A Warden that eats light. And an Admiral who thinks he can starve it before it eats the rest of us."
+  emote player question 40
   text "Mira: Is he right?"
   text "Solenne: Half right, I expect. The worst people usually are.\pSolenne: The five towers wind the Clock, and every keeper's lamp carries their light down to it. What the tides do if it stops, the Codex doesn't say."
   text "Solenne: One more thing, Miss Tolle. Your father left this with me the night they took him. Only if you reached the top of my tower, he said. He was very sure you would."
   text "She takes a folded letter from under the tortoise paperweight and puts it into Mira's hands herself."
+  pose player none
+  tint sepia
   text "Hob's letter: Mira. If Solenne has given you this, you climbed her tower. I never doubted it. I only hoped you wouldn't have to."
   text "Hob's letter: For five nights before the dark, my flame burned blue. I think that was the Clock, pulling at my light like a child at a sleeve. Hungry."
   text "Hob's letter: I think the Admiral saw it too. He is afraid of the right thing, and doing the wrong thing about it."
   text "Hob's letter: There are marines on the Academy steps tonight. Don't come after me."
   text "Hob's letter: ...You will anyway. Then take a friend, and keep a lamp lit. Your father, Hob."
+  tint off
+  emote player dots 50
   text "Solenne: He wrote 'Don't come.' He knew perfectly well you'd read that as an invitation."
   text "Mira[sad]: He's spent my whole life telling me to stay out of the lamp room. And then he writes me this."
   text "Solenne: Keepers are bad at saying things. They would rather tend a thing than say it. Go and get him, Miss Tolle. He knew more than he told me, and I'd like a word."
+  emote pell excl 40
   text "Solenne: And take the boy. He's wasted on us."
   text "Pell[surprised]: That's the nicest thing you've ever said to me."
   text "Solenne: Don't get used to it."
@@ -352,11 +387,15 @@ script vs_init
   text "Solenne: Go tonight. Marines see less in the dark. So, I'm told, do admirals."
   text "Pell[surprised]: Tonight. Right. Good. I'll just find my other boot."
   text "Osk[happy]: It's on your foot."
+  emote pell dots 40
   text "Pell[sad]: ...My other other boot."
+  uncast
   fadeout
   text "After dark the three of them go down Veil's harbour stair and out onto the seabed, toward a light on the northern horizon that turns, and turns."
+  uncast
   warp shoals 52 43 up
 done:
+  uncast
   end
 
 script vs_solenne
@@ -364,6 +403,7 @@ script vs_solenne
   if GOT_PASS -> again
   text "An old woman sits among towers of paper, reading with her nose almost on the page. Her fingers are black with ink to the second knuckle."
   text "Solenne: Pell Quine. I told you to stay out of the Archive."
+  cast pell osk
   text "Pell[happy]: You told me to stay out of the Archive after I'd already been in the Archive. It felt more like advice."
   text "Solenne: And you've brought a keeper's daughter, by the rope burns on her hands. And a Varrin. Well. Sit, if you can find a chair."
   text "Mira: My father is Hob Tolle. Pell says he came to see you."
@@ -380,17 +420,22 @@ script vs_solenne
   text "Mira received the Archive Pass."
   setflag GOT_PASS
   text "Solenne: The stair behind me goes up into the Stacks. Read the Codex. Then come and tell me what it says, because I have wondered about it since I was younger than Pell."
+  uncast
   end
 again:
   text "Solenne: The stair is behind me. The Stacks, the Reading Room, the Gallery, then the Index. Mind the Engine. It is very tidy."
+  uncast
   end
 after:
   text "Solenne: Go on, all of you. The fort lies north, on the Shoals. I'll keep the Codex safe. What is read is kept."
   ask "Set out for the Shoals tonight?"
   choice -> stay
+  uncast
   fadeout
+  uncast
   warp shoals 52 43 up
 stay:
+  uncast
   end
 
 script vs_desk
@@ -559,25 +604,34 @@ done:
 
 script ag_orrery
   text "An orrery, taller than Osk. But it isn't the heavens. Five little brass lamps circle a sixth thing at the centre: a clock face with a single hand."
+  cast pell osk
   text "Pell: Five towers. Five lanterns. And the Clock in the middle. They built a model of it."
   text "On the hub, no bigger than a thumb, sits a little brass woman holding up a lamp."
   text "Pell[surprised]: ...Who's she? She isn't in any catalogue I've read."
   text "Osk: Whoever minds it."
+  uncast
   end
 
 script ag_cards_a
   text "A catalogue cabinet. Pell flicks through the drawers faster than Mira can read the labels."
+  cast pell
   text "Pell[angry]: 'CODEX, CLOCKWRIGHT. Restricted. See: CLOCKWRIGHTS, Lost Works Of.' Of course. It's never under the thing you want."
+  uncast
   end
 
 script ag_cards_b
+  cast pell osk
+  emote pell question 40
   text "Pell[surprised]: 'CLOCKWRIGHTS, Lost Works Of. Shelved with the tables of THE MOON, by order of the First Archivist.' Why the moon? Who shelves things under the moon?"
   text "Osk: Someone who didn't want them found."
+  uncast
   end
 
 script ag_cards_c
   setflag CLUE_MOON
+  cast pell
   text "Pell[happy]: 'THE MOON, tables of. North wall, the fourth case from the west.' Got it!"
+  uncast
   end
 
 script ag_case_salt
@@ -658,10 +712,24 @@ script x_ledger
   face 11 up
   wait 20
   text "The Clockwright Codex. The ink is sea-green and the hand is very small. Pell reads it aloud, slowly."
+  close
+  # the book's chart of the sea, on the Mode 7 plane, under the reading (hwchart.asm)
+  chart in
   text "'We have built the Clock beneath the sea to keep the tides, as a heart keeps the blood. We have set a Warden in it, a mind of brass and light, to tend its gears forever.'"
+  close
+  chart towers
+  wait 100
   text "'The Warden is wound by light. Five great lanterns on five towers wind it, and it turns their light to time: the tide and the turning season.'"
+  close
+  chart chain
+  wait 70
   text "'Each keeper's lamp on the sea is a link in the chain that carries their light down, as a rope carries the bell's pull.\pOne dark lamp weakens the chain. All dark at once, and the chain is cut.'"
+  close
+  chart dark
+  wait 110
   text "'Let the lanterns never fail. A Warden unwound does not stop. It hungers. It will take its light where it can find it: from the lamps of men, from the stars, from the living.'"
+  close
+  chart out
   face 10 left
   emote 10 sweat 50
   text "Pell[sad]: ...From the living."
@@ -690,27 +758,34 @@ done:
 # ---- the Pulping Room (off the Stacks) ----
 script ap_engine
   text "The pulping engine: a brass drum the size of a cart, with a hopper on top and a slot in the front that dribbles grey mush into a trough."
+  cast pell osk
   text "Pell[angry]: That's where the books go. Ambry calls it 'returning them to paper'. He says it like it's a kindness."
   text "Osk[sad]: The sea does that to wrecks. Nobody calls it kind."
+  uncast
   end
 
 script ap_ledger
   if PULP_FOUGHT -> after
   text "A ledger lies open by the hopper: the condemnation list, in a clerk's round hand. Each line is a title, a date, and a Proctor's initials."
   text "Mira[angry]: 'The Keepers' Lamp Tables, all editions. Condemned by order of the Admiralty.' Those are the tables Father trims the lamps by."
+  cast pell osk
   text "Pell[angry]: They're pulping the instructions for the lights. Why would anyone..."
   text "Pell[surprised]: Look, the first page. The same list, a hundred and three years ago: 'The Rite of the Long Night. Struck out as superstition, under the Lamp Act.' They've been tidying keepers away for a century."
   sfx rumble
   shake 20
   text "The hopper heaves. Grey mush slops over the rim and pulls itself up into shapes: two great figures of wet paper, and a puddle of running ink."
   text "Osk: Whatever went in there, it isn't happy about it."
+  uncast
   battle pulpers
   setflag PULP_FOUGHT
   text "Pell tears the condemnation pages out of the ledger and stuffs them into his robe."
+  cast pell osk
   text "Pell[happy]: Evidence. Solenne will want this. And if anyone asks, I'm borrowing it."
+  uncast
   end
 after:
   text "The ledger, minus its last few pages."
+  uncast
   end
 
 # ---- the Lost Works (off the Orrery Gallery) ----
@@ -727,11 +802,14 @@ script al_letter
   text "Hob's note: You followed the chalk. Good. My old blade is in the chest. Take it."
   text "Hob's note: The rest I've left with S. If they catch me up here, I'd rather the Proctors didn't read it. Keep a lamp lit. - H"
   text "Mira is quiet for a long moment."
+  cast osk pell
   text "Osk[happy]: He sounds like you."
   text "Mira[sad]: He knew they would catch him. He came up here anyway."
   text "Pell: ...The chest, he says. Let's see what he left you."
   music archive
+  uncast
   end
 again:
   text "Hob's note: My old blade is in the chest. Take it. Keep a lamp lit."
+  uncast
   end

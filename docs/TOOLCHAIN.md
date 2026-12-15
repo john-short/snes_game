@@ -6,7 +6,7 @@ reference: read it before you change the tool, and keep this summary in step.
 
 ## Build order (tools/build.py)
 font, then the SPC driver (asm, raw at `$0400`), soundbank (instruments + songs + SFX), tilesets, field sprites,
-enemy gfx, the Mode 7 data (m7_argus.py), backdrops, title, battle effect sprites, window gradient, lantern sprite, battle party frames, stage art (stage_art.py: bubbles, beam/ease/sky tables, pose stub),
+enemy gfx, the Mode 7 data (m7_argus.py), backdrops, title, battle effect sprites, window gradient, lantern sprite, battle party frames, stage art (stage_art.py: bubbles, beam/ease/sky tables, pose stub), field hardware-effect tables (hwfx.py: glow star, swell, aurora colours) and the Codex chart (hwchart.py: Mode 7 chart from m7world's elevation, preview build/hwchart.png),
 the data compiler, map authoring (`tools/maps/ch1.py` to `ch5.py`), chest scripts (`mapc --evt`), `start.inc`, scriptc, mapc,
 reach check, map renders, and finally the 65816 assembly with the checksum fixed.
 Any tool exiting non-zero stops the build.
@@ -125,6 +125,11 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
     near it free of other BG1 art (put ground detail in BG2 cells); columns on screen are redrawn after. The map still
     holds the picture: `copytile` ground over it next, and again in the map's init on later visits (Gallow g_init).
   - endings: `gameover`, `ending`
+  - `cast osk pell ...` / `uncast`: put those party members beside Mira (first free cell around her, facing her, in
+    the highest idle actor slot; nobody who isn't in the party), and hide them again. After a cast, `osk`, `pell` and
+    `tamsin` are actor names for any actor operand (`move osk up`, `emote pell question`): script actor `$E0+member`,
+    resolved at run time through `cast_slot` (an uncast member resolves to an idle slot, so the op touches nobody).
+    A `party` op records the member's slot the same way. Hide them before a `battle` and cast again after it.
   - staging (one `stage` opcode, field/stage.asm; ARCHITECTURE.md "Cutscene staging"):
     `party MEMBER SLOT X Y DIR` / `party MEMBER SLOT here DIR` (a party member's sprite, only if they're in the party),
     `emote ACTOR excl|question|dots|sweat|anger|music|heart|zzz [FRAMES=60]`,
