@@ -528,6 +528,13 @@ What changed and why: docs/ECONOMY.md.
   racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
   2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
   stair caustic, sluice props, the deck backdrops' repeated window wall.
+- Art review r3 fixes (Dec 15, milestones/ch7-towers-art-r3/): the Meridian's hold fights on its own `meridian_hold`
+  backdrop (group `hold_quiet`); Skerry lava channels are drawn wholly in palette 5 (core, ember, deep red, crust,
+  crust islands, warm dithered banks; a mixed tile went to the unify palette and read as a flat yellow ribbon);
+  Rime glaze zones are organic blobs off the walls, the seal an icicle curtain, the ice sheet's sheen soft noise (no
+  diagonal stripes); Lantern halls get a dark marble border band and an inlaid compass star (`compass_decal`);
+  backdrops: Gale's top is an open storm loggia, the Mire tower is broken off at the top, the Rime hung with
+  icicles and drifted with snow, so the four Ch6 drums no longer read as one recoloured room.
 - Ch7 art r2 leftovers (Dec 15): the stair's `caustic` draws its own 24 thin drifting ripples (shafts.CAUSTIC,
   `CausticSet` in light.asm) instead of the cloud plates; the sluice's pads are rectangular lock platforms on the
   16 px grid with a ledge face, lever chains to the walls, sunk slabs and weed (gate_hi 1019 -> 772 tiles); the deck
@@ -820,6 +827,13 @@ What changed and why: docs/ECONOMY.md.
   Quantity box no longer erases the list frame. Play time now counts in battles (NMI clock). The "ab attacks!"
   report was a cropped review sheet, not a game bug: every enemy name prints whole (longest + " attacks!" fits
   the 224 px bar). Ailment icons stay white (an OBJ overlay needs OBJ tiles and a palette the FX thread uses).
+  UI review r3 (7.5/10, milestones/ui-r3) fixes (Dec 15): P1 list latency: VwfPutChar rewritten (one pass, shift
+  table, same pixels), VwfClear by DMA, 160-tile NMI upload: Item list open 18 -> 8 frames, Arts 10 -> 6, scroll
+  15 -> 6 with no torn frame. P2: equip Lck row off the frame; empty command window during actions and at battle
+  start (no hole); save detail "Chapter n: title"; Options help on one line and a gap under each label; the list
+  window ends at y 71 and the description strip is cols 1-19, so the heroes (heads y 95+, x 148+ after the battle
+  party respacing) and their turn markers (y 82+, x 164+) stay visible (8 item/Art descriptions shortened to fit
+  136 px). Open: shop per-member change, P3 list.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -864,6 +878,9 @@ What changed and why: docs/ECONOMY.md.
   Osk's harpoon dark red with an amber edge, warm dark trousers, tail shorter and curling up; smears are wedges
   from the hand; per-hero victory beat 2 and per-hero cast poses; Tamsin's wind-up cocked by the shoulder, a 7 px
   muzzle flash.
+- Battle party r6 (milestones/battle-party-r6): party slots re-laid as one staggered line (x 172-238, feet
+  134-152) so no feet sit on heads and no hero hides under the Arts list or victory panel (battle FX review r3 P1s
+  6-7); smears are thin unlined crescents traced by the weapon tip.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.

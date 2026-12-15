@@ -232,6 +232,17 @@ def vwf_glyph(ch):
     return (x1 - x0 + 1) + 1, bits      # +1: gap (the shadow falls in it)
 
 
+def build_shift():
+    """vwf_shift.bin: 8 x 256 little-endian words, (byte << 8) >> shift, for VwfPutChar
+    (core/vwf.asm VwfShiftTab: offset shift * 512 + byte * 2)."""
+    out = bytearray()
+    for sh in range(8):
+        for b in range(256):
+            v = (b << 8) >> sh
+            out += bytes((v & 255, v >> 8))
+    return bytes(out)
+
+
 def vwf_advance(ch):
     return vwf_glyph(ch)[0]
 
@@ -293,5 +304,6 @@ if __name__ == '__main__':
     out = sys.argv[1]
     open(out, 'wb').write(build())
     open(os.path.join(os.path.dirname(out), 'vwf.bin'), 'wb').write(build_vwf())
+    open(os.path.join(os.path.dirname(out), 'vwf_shift.bin'), 'wb').write(build_shift())
     if len(sys.argv) > 2:
         preview(sys.argv[2])
