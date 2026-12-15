@@ -45,6 +45,19 @@ The rest of the cast uses the same method: `humanhead.py` (landmarks from adult 
 headwear style, body, view; `EDITS`: per-face hand edits in `EDIT_CHARS`). Running it rewrites every human
 `assets/portraits/<key>.png`; Elder Maro is Osk's map with `osk_portrait.MARO` colours and `MARO_EDITS`; Elders Senn and Ash likewise
 (`SENN`/`SENN_EDITS`, `ASH`/`ASH_EDITS`). Generic speakers get a face too when they speak a lot (`tidewife`).
+**Hand finishing (Dec 14).** Tuning the generator plateaued at 6/10 with blind readers; hand-finished faces read
+7. `tools/art/hand_faces.py` holds a full 48x48 map per finished face (EDIT_CHARS), which `cast_construct.main`
+writes in place of the generated face. Expression variants take the generated expression and keep the hand pixels
+wherever that expression left the generated face unchanged, so brows, eyes and mouths still move. To finish a face:
+run `cast_construct.py OUTDIR`, copy `OUTDIR/<key>.txt` into `MAPS`, then redraw hair silhouette and clusters by
+hand (light upper-left: `c` lit clusters, `b` mid, `a` partings and the shadow edge, `k` on the bottom/right
+silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob. A hand map does not follow later
+generator changes for that face (palette changes do apply).
+Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
+ridge), `nose_w`, `jaw_drop` (the jaw angle's height) and `square` (0 tapered, 1 broad square jaw, negative pointed).
+Readers called every face "one template" until the jaws differed. Uniforms are told apart by extras (`buttons2`,
+`chevrons`, `aiguillette`, `high_collar`, `white_collar`) and coat colour. The wolves differ by
+`osk_portrait.shift_rows` (Senn's muzzle 4 px shorter, Ash's 3 px longer) as well as edits and colour.
 Each face has its own resting look: `CAST` keys `mood` (brows and eyes: neutral, happy, sad, angry, surprised)
 and `mouth` (smile, grin, smirk, stern, sad, pursed, grimace, neutral, plus the expression shapes), drawn by
 `stamp_features` from the `BROW_N`/`BROW_F` tables and `_eye_n`/`_eye_f`/`_mouth`. Faces in `EXPR_CAST` (the party)

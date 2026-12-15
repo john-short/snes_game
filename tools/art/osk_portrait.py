@@ -145,26 +145,56 @@ SENN = ['#181018', '#203058',
 SENN_EDITS = [(34, 26, 'wwwwwk'), (35, 26, 'ewwwk'), (36, 27, 'ewk'), (2, 13, '.....'), (3, 13, '.....'),
               (4, 13, '.cddk'), (5, 13, 'cdbadk')]
 ASH = ['#181018', '#203058',
-       '#141418', '#26262c', '#3a3a42', '#54545e', '#727280', '#b4b2b0',
+       '#26262c', '#3e3e48', '#585864', '#767684', '#9696a4', '#c8c6c2',
        '#1c2430', '#2e3a4c', '#465870', '#6a7e98', '#e0a020', '#8a5a64', '#f0ece4']
 
 ASH_EDITS = [(14, 21, 'ee'), (15, 20, 'eee'), (16, 21, 'ee'), (17, 21, 'e'), (19, 22, 'w'), (20, 22, 'w'),
              (21, 23, 'w'), (22, 23, 'w'), (23, 24, 'e'), (9, 22, 'ee'), (10, 23, 'ee')]
 
 
-def pixels_edit(edits):
-    img = pixels()
+def shift_rows(img, rows, x0, dx):
+    """Move each row's pixels from column x0 rightward by dx (negative: left),
+    so a muzzle grows or shortens; uncovered columns take the background."""
+    bg = CHARS.index('.')
+    for y in rows:
+        r = img[y][:]
+        for x in range(x0, 47):
+            sx = x - dx
+            img[y][x] = r[sx] if 0 <= sx < 47 else bg
+            if dx < 0 and sx >= 47:
+                img[y][x] = bg
+    return img
+
+
+def pixels_edit(edits, base=None):
+    img = base or pixels()
     for y, x, st in edits:
         for i, ch in enumerate(st):
             img[y][x + i] = CHARS.index(ch)
     return img
 
 
+def pixels_senn():
+    """Senn: heavy and short in the face: the muzzle 2 px shorter, a broad
+    cheek ruff, ears cropped round, a white chin."""
+    img = shift_rows(pixels(), range(23, 35), 28, -4)
+    return pixels_edit(SENN_EDITS + [(23, 7, 'add'), (24, 6, 'addd'), (25, 6, 'addd'), (26, 6, 'adde'),
+                                     (27, 5, 'adddd'), (28, 6, 'addd'), (29, 7, 'add'), (3, 35, '.'),
+                                     (4, 34, '..'), (5, 34, 'ak')], img)
+
+
+def pixels_ash():
+    """Ash: lean, with a long narrow muzzle and a thin neck."""
+    img = shift_rows(pixels(), range(23, 35), 30, 3)
+    return pixels_edit(ASH_EDITS + [(23, 8, '..'), (24, 8, '..'), (26, 8, '..'), (27, 7, '...'),
+                                    (28, 8, '..'), (25, 9, '.')], img)
+
+
 if __name__ == '__main__':
     import os
     root = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-    jobs = [('osk', PALETTE, None), ('maro', MARO, pixels_maro()), ('senn', SENN, pixels_edit(SENN_EDITS)),
-            ('ash', ASH, pixels_edit(ASH_EDITS))]
+    jobs = [('osk', PALETTE, None), ('maro', MARO, pixels_maro()), ('senn', SENN, pixels_senn()),
+            ('ash', ASH, pixels_ash())]
     jobs += [('osk_' + e, PALETTE, pixels_expr(e)) for e in OSK_EXPR]
     for key, pal, img in jobs:
         out = os.path.join(root, 'assets', 'portraits', key + '.png')
