@@ -329,7 +329,9 @@ def gale():
              (FL, '#2a3038'), (223, '#1a1e24')]
     GR = ['#1a1e24', '#2a3038', '#3c444e', '#525c66', '#6e7882', '#8e98a0']
     wall, win, u, yy = tower_room(s, FL, GR, '#101418', 621,
-                                  windows=[(-0.75, 16, 82, 10), (0.0, 10, 80, 12), (0.75, 16, 82, 10)],
+                                  # (art r3: one drum for four towers) Gale Rock's top is an open storm loggia:
+                                  # four wide arches round the drum, the weather pouring through them
+                                  windows=[(-1.02, 14, 92, 19), (-0.36, 8, 92, 23), (0.36, 8, 92, 23), (1.02, 14, 92, 19)],
                                   light=(128, 40), course=10, stair=(-1.3, -0.2, 106, -1))
     # whitewash: pale patches flaking from the granite, thicker up high
     ww = wall & ~win & (vnoise((16, 8), 622, 4) > 0.56 + Y / 300)
@@ -451,6 +453,15 @@ def mire():
     wall, win, u, yy = tower_room(s, FL, ST, '#060a08', 641,
                                   windows=[(-0.45, 22, 76, 7), (0.55, 18, 72, 7)],
                                   light=(128, 70), course=12, stair=(-1.3, -0.3, 102, 1))
+    # (art r3) the Mire tower is half fallen in: its upper courses are gone in a ragged break, the fog
+    # standing where the wall was, a broken beam end and the stumps of the floor joists against it
+    brk = 30 + 22 * ridge(X, 649, sharp=0.6) + 12 * np.sin(X / 47 + 1.3)
+    s.clear(wall & (Y < brk))
+    s.put(wall & (Y >= brk) & (Y < brk + 2), ST[4], hint=1)
+    s.put(wall & (Y >= brk + 2) & (Y < brk + 4), ST[1], hint=1)
+    for (bx, by, ex, ey) in ((36, 46, 76, 30), (176, 40, 214, 52), (120, 34, 150, 22)):
+        s.put(line_mask([(bx, by), (ex, ey)], 3, wrap=False) & (Y < brk + 4), '#2a2418', hint=1)
+        s.put(line_mask([(bx, by - 1), (ex, ey - 1)], 1, wrap=False) & (Y < brk + 4), '#4a4030', hint=1)
     # outside: fog over the Sump, a dead tree
     s.put(win & (Y > 60 + 4 * ridge(X, 642)), '#2a3a2c', hint=0)
     s.put(win & line_mask([(104, 76), (102, 44), (96, 36)], 1) , '#141c14', hint=0)
@@ -747,6 +758,14 @@ def rime():
     for lx in (-8, 0, 8):
         s.put(line_mask([(BX + lx * 0.5, BY - 7), (BX + lx, BY + 2)], 2, wrap=False), '#2a2a32', hint=2)
     s.shade((ell_d(BX + 3, BY + 3, 14, 3) < 1) & ~bowl, 0.6)
+    # (art r3) the Rime's own silhouette: a heavy fringe of icicles hanging off the top course, and
+    # snow drifted in through the windows banked up the wall on both sides
+    ic = stalactites(s, lambda x: 0, 46, 689, None, maxlen=44)
+    s.put(ic & (Y < FL), ramp(np.clip((X % 7) / 7, 0, 1), ['#587090', '#8098b4', '#b0c4d8', '#e0ecf8']), hint=1)
+    s.put(ic & ~np.roll(ic, -1, 0) & (Y < FL), '#e0ecf8', hint=1)
+    dr = (Y < FL) & (Y > FL - 34 * smooth(np.clip((np.abs(X - 128) - 60) / 68, 0, 1)) - 2 * np.sin(X / 9))
+    s.put(dr, ramp(np.clip((Y - FL + 34) / 34, 0, 1), ['#e0ecf8', '#b0c4d8', '#8098b4']), dith=0.5, hint=1)
+    s.put(dr & ~np.roll(dr, 1, 0), '#f4f8ff', hint=1)
     vignette(s, 0.35)
     s.floor = FL
     stage_light(s, 0.12, '#c8dcf0')

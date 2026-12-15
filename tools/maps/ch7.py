@@ -168,7 +168,7 @@ def meridian():
     m.write()
 
     # ---- the hold (optional): Mattock and Varley, the drowned marines the causeway sentry named ----
-    m = room_map('gate_meridian_hold', 8, encounters='gate_quiet', music='SONG_MERIDIAN', title="The Meridian's hold",
+    m = room_map('gate_meridian_hold', 8, encounters='hold_quiet', music='SONG_MERIDIAN', title="The Meridian's hold",
                  flags='dark')
     for x in (10, 11, 12, 13):
         m.warp(x, 8, 'gate_meridian_1', 26 + (x > 11), 15, 'down')

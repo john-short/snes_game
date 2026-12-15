@@ -489,6 +489,13 @@ What changed and why: docs/ECONOMY.md.
   racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
   2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
   stair caustic, sluice props, the deck backdrops' repeated window wall.
+- Art review r3 fixes (Dec 15, milestones/ch7-towers-art-r3/): the Meridian's hold fights on its own `meridian_hold`
+  backdrop (group `hold_quiet`); Skerry lava channels are drawn wholly in palette 5 (core, ember, deep red, crust,
+  crust islands, warm dithered banks; a mixed tile went to the unify palette and read as a flat yellow ribbon);
+  Rime glaze zones are organic blobs off the walls, the seal an icicle curtain, the ice sheet's sheen soft noise (no
+  diagonal stripes); Lantern halls get a dark marble border band and an inlaid compass star (`compass_decal`);
+  backdrops: Gale's top is an open storm loggia, the Mire tower is broken off at the top, the Rime hung with
+  icicles and drifted with snow, so the four Ch6 drums no longer read as one recoloured room.
 - Ch7 art r2 leftovers (Dec 15): the stair's `caustic` draws its own 24 thin drifting ripples (shafts.CAUSTIC,
   `CausticSet` in light.asm) instead of the cloud plates; the sluice's pads are rectangular lock platforms on the
   16 px grid with a ledge face, lever chains to the walls, sunk slabs and weed (gate_hi 1019 -> 772 tiles); the deck
