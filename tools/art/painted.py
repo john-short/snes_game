@@ -298,6 +298,41 @@ def scaled(fn, target):
     return run
 
 
+def _width(c):
+    xs = [x for x in range(c.w) if any(c.px[y][x] for y in range(c.h))]
+    return xs[-1] - xs[0] + 1 if xs else 0
+
+
+def scaled_w(fn, target):
+    """Wrap a picture function so it is drawn at most `target` px wide (re-painted, not resampled)."""
+    import painted_ch1
+
+    def run():
+        painted_ch1.PAINT_SCALE[0] = 1.0
+        c, pal = fn()
+        k = target / max(1, _width(c))
+        if k >= 1:
+            return c, pal
+        painted_ch1.PAINT_SCALE[0] = k
+        try:
+            c, pal = fn()
+        finally:
+            painted_ch1.PAINT_SCALE[0] = 1.0
+        return c, pal
+    run.__name__ = getattr(fn, '__name__', 'scaled_w')
+    return run
+
+
+# Wide beasts that crowd the party in two- and three-enemy formations (sprite review r3 follow-up): drawn at
+# most this wide (px), so datac.layout can fit them beside each other left of the party.
+WIDE_MAX = {
+    'hound:black': 58, 'ray:sand': 56, 'ray:night': 56, 'lizard:fire': 48, 'picker:wreck': 62, 'crab:sand': 62,
+    'beetle:sexton': 46, 'drone:iron': 50, 'sledgegun:iron': 62, 'golem:paper': 54, 'gull:storm': 50,
+    'crab:magma': 62, 'gull:cinder': 62, 'crab:abyss': 62, 'ray:caustic': 62, 'jelly:violet': 40, 'angler:abyss': 62,
+}
+
 UNSCALED = dict(PAINTED)
 for _k, _t in HUMAN_HEIGHT.items():
     PAINTED[_k] = scaled(UNSCALED[_k], _t)
+for _k, _t in WIDE_MAX.items():
+    PAINTED[_k] = scaled_w(UNSCALED[_k], _t)

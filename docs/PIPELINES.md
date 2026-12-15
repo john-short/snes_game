@@ -518,8 +518,8 @@ Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the wea
 `w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
 from weapon angle `W` to the weapon's angle now; r6b: a solid unlined crescent swept by the tip, joined to
 the blade, 5 px there with a light outer edge, tapering to 1 px; a filled 9 px wedge read as an axe head and a 1 px
-dashed arc as a mistake)., `streak=N` (speed lines
-beside a thrust), `smoke` (powder puff off the muzzle). Victory beat 2 (pose 13) is lifted 3 px off its shadow in
+dashed arc as a mistake)., `streak=N` (r7: one tapered wake round the shaft
+behind the head; two speed lines read as a fork), `smoke` (powder puff off the muzzle). Victory beat 2 (pose 13) is lifted 3 px off its shadow in
 `battle_rig.frames()` (`HOP`), a hop; any frame reaching past centre+15 (`SAFE_R`: hurt/KO lean-backs) slides left so
 the x 238 slot plus the hurt shake stays on screen. Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
 pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx, dy)` lays the weapon on the ground
@@ -531,7 +531,7 @@ victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victor
 harpoon, Tamsin holds a smoking pistol by the shoulder). Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
-Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in one staggered line, x 166/190/214/238 = Mira, Pell,
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in one staggered line, x 160/186/212/238 = Mira, Pell,
 Osk, Tamsin, feet 134/138 for the back pair (Mira, Osk) and 150/152 for the front pair (r6, Dec 15). The band is fixed
 by the windows: heads must stay below y ~95 (the Arts/Item list and its help strip end at y 96, the victory panel at
 y 88) and feet at or above y 152 (the status window's top edge, `BTS_WROW`). 40-px figures can't take two rows in that

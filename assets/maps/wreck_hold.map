@@ -3,7 +3,7 @@ tileset: wreck_wet
 music: SONG_WRECK
 encounters: wreck_quiet
 name: The Halvard's Hold
-flags: dark
+flags: dark dim
 legend:
   . hv0
   , hv1
@@ -12,86 +12,86 @@ legend:
   ! hv8
   = hv9
   + hv2
-  * hv285
-  % hv286
+  * hv262
+  % hv263
   & hv189
-  @ hv287
-  $ hv288
+  @ hv264
+  $ hv265
   ? hv185
   / hv186
   \ hv6
   | hv187
   - hv188
   _ hv18
-  ~ hv289
-  ^ hv290
-  < hv291
-  > hv292
-  ( hv293
+  ~ hv266
+  ^ hv267
+  < hv268
+  > hv269
+  ( hv270
   ) hv24
   [ hv25
   ] hv26
   { hv27
   } hv28
   0 hv29
-  1 hv294
+  1 hv271
   2 hv39
-  3 hv295
-  4 hv296
-  5 hv297
+  3 hv272
+  4 hv273
+  5 hv274
   6 hv73
-  7 hv298
-  8 hv299
-  9 hv300
-  a hv301
+  7 hv275
+  8 hv276
+  9 hv277
+  a hv278
   b hv54
   c hv82
   d hv84
-  e hv225
-  f hv302
-  g hv303
-  h hv234
+  e hv217
+  f hv279
+  g hv280
+  h hv223
   i hv89
   j hv42
-  k hv304
+  k hv281
   l hv95
-  m hv305
-  n hv306
-  o hv207
+  m hv282
+  n hv283
+  o hv204
   p hv55
   q hv56
   r hv101
-  s hv307
+  s hv284
   t hv58
   u hv59
   v hv130
-  w hv308
+  w hv285
   x hv70
-  y hv309
+  y hv286
   z hv72
   A hv74
-  B hv310
+  B hv287
   C hv83
-  D hv311
-  E hv312
-  F hv313
-  G hv314
-  H hv315
-  I hv316
-  J hv221
-  K hv317
-  L hv318
-  M hv319
-  N hv320
-  O hv321
-  P hv322
-  Q hv323
-  R hv324
-  S hv325
-  T hv326
-  U hv327
-  V hv328
-  W hv329
+  D hv288
+  E hv289
+  F hv290
+  G hv291
+  H hv292
+  I hv293
+  J hv215
+  K hv294
+  L hv295
+  M hv296
+  N hv297
+  O hv298
+  P hv299
+  Q hv300
+  R hv301
+  S hv302
+  T hv303
+  U hv304
+  V hv305
+  W hv306
   X hv184
 map:
   ......................
