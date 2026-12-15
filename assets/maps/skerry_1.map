@@ -431,5 +431,5 @@ warps:
 signs:
   4 22 k6_valve1
 chests:
-  21 22 tonic 3
+  21 22 deep_tonic 2
 init: k6_f1_init
