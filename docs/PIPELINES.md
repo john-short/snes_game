@@ -51,7 +51,10 @@ writes in place of the generated face. Expression variants take the generated ex
 wherever that expression left the generated face unchanged, so brows, eyes and mouths still move. To finish a face:
 run `cast_construct.py OUTDIR`, copy `OUTDIR/<key>.txt` into `MAPS`, then redraw hair silhouette and clusters by
 hand (light upper-left: `c` lit clusters, `b` mid, `a` partings and the shadow edge, `k` on the bottom/right
-silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, ilse, ambry, wick, teo, rhee, wren, ama, tobiah.
+silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, ilse, ambry, wick, teo, rhee, wren, ama, tobiah, vash, durrow, brannock, hannah,
+fenwick, orme, tidewife (every human speaker). Eyes on finished faces are three rows: a `k` lid, white-iris-white
+(`WDW`, `WyW`...) and a lower row with the pupil. Wick follows Interlude B ("broad and grey-bearded"); Tamsin's
+coat is the darker naval navy of docs/ART_STYLE.md section 2, so she separates from Mira's sea blue.
 `cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
@@ -105,6 +108,16 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    floor and one palette (unify then builds palette 7 per tileset, which is why dressed rooms have a tileset each).
    `glow` inlays lighten the floor round a fire. Big wall features: `portrait_*` (32 px), `starchart_big/_wide`,
    `fireplace_big` (48 px). Keep script objects (signs, chests, NPC spots, triggers) on free or matching cells.
+   Roofs: `ts_fort.gable_roof(w, h, 'slate'|'thatch', ridge=px or fraction, chimneys, ox)` is a decal laid over a
+   building's mass (short lit north slope, ridge, coursed south slope, barge boards, eave over the face); it is
+   x-periodic at 16 px of absolute x (`ox` = the decal's x), so give every roof in a room the same top phase and
+   ridge in px and they share tiles. `ts_tower.cone_roof` thatches a round house. Wall kind `hull` (`hull_strip`)
+   is a ship's side from inside (frames, strakes); feature `porthole`; spec `rim='wood'` swaps the granite kerb for
+   planking. `quay_kerb(w, gap)` is a quay edge with steps down. More fort_dress pieces: `handcart`, `dummy`,
+   `sandbags`, `bollard`, `rope_coil`, `net_heap`, `nest`.
+   Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
+   `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
+   only for sets whose PROP_SETS / ts_tower.PROPS name them. Maps place them on plain floor cells only.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
    texture of the map's shared `void` metatile; a cell becomes `m` only if it matches it, so roofs over a sea map
    stay painted), `face_in` (faces only inside these shapes: a building on an islet; the coast gets none),

@@ -43,6 +43,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A face borrows OBJ palette 3 and OBJ tiles 256+. Code that writes OBJ palette 3 during dialogue (storm maps
   use it for rain) is undone by `FaceOff`, which restores the saved copy when the box closes; draw new OBJ art in
   that palette only outside text boxes, or save/restore it the same way.
+- The 8th sprite palette on a map (slot 14 in `SprPalSlot`, shared by every palette past 8) is OBJ palette 3 too.
+  A `cast`/spawn mid-dialogue used to load it over the face (Elder Maro's first box showed another wolf's colours).
+  `SprPalUpload` now parks slot 14 in `face_psave` while `face_cur` is set, so `FaceOff` puts it in place.
 - Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene Osk has joined, his Gristle NPC (10) is absent and the chests are 10-11, so the scene spawns 13-15 (and borrows the square's lieutenant, actor 2, with `setpos`).
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.
@@ -259,6 +262,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **Battle RAM is `.virtual $1800` and the field reuses it.** After a fight, `b_hp`/`b_flags` hold whatever the map put
   there (a new map's data made the bots think a won fight was a wipe). Read party HP from the `chars` records
   (`Play.hp`) once the battle song has stopped.
+  A fight that can be lost (`bt_canlose`, e.g. the Argus) sends the party back with HP restored, so field HP says
+  "won": playkit watches `bt_result == 1` while `bt_on` is set and counts that as a loss (the seed replay runs).
 - **Don't trust one scripted boss fight for balance.** A single run is one seed. Use `tools/emu/boss_balance.py` (many
   seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
@@ -655,6 +660,13 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- Painted-room tile budget (1024 per tileset): an organic `zones` entry (4th value, noise threshold) or a big
+  dithered ellipse makes every cell it touches unique (fort_out went 1002 -> 1236 with two noisy mud patches).
+  Prefer a different base floor `kind` (tiled, dedupes) and small inlays; count with
+  `TF.build_fort(name)` / `TT.build_tower(name)` and `len(ts.chr) // 32` before a full build.
+- `add_props(ts, grounds, only=None)`: a fort tileset with no PROP_SETS entry gets EVERY prop, so a new prop costs
+  tiles in all of them. Set-specific props go in a guard set (`SHORE_PROPS`). A prop may not share a name with a
+  floor kind (`coral` is Hask's floor: the shore's coral head is `reefhead`).
 - **The village tileset is full (1013/1024 tiles).** Brindle can't take new painted pieces (plaza edge,
   shaped house shadows) without dropping something; prefer map-level fixes there (curves, existing cells).
 - **A per-map look for a shared kit = a tileset variant.** The Halvard decks are `wreck`, `wreck_tar` and
@@ -672,6 +684,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
+- Maps fill `$B0-$BE` and scripts start in the bank after the last map (build/maps/last_bank). When the maps
+  spill one more bank the build fails with "overlapping output at C08000" (scripts pushed to `$C0`, the
+  backdrops' bank). mapc now packs maps first-fit; if they still grow past `$BE`, ask the main build thread
+  for a bank.
 - A bot "stuck" at a gated passage usually means the gate's talk never ran, not a map change: on gull_2 the bot reached
   the sluice (40,4) facing right, the turn-up tap was dropped, and the cut stayed flooded ("warp -> gull_2 (30,20)
   (expected gull_3)" loops). play_ch1 now checks F_DRAINED and retries the talk; check the gate flag in any new bot step.
@@ -682,6 +698,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+- A boss fight that can be lost (the Argus) puts the party back before its trigger, healed: a bot that reads the
+  field HP after the fight sees a win. play_ch5 checks ARGUS_BROKEN and walks in again (3 tries).
 
 ## The Deep Clock (art fix r1, Dec 14)
 - A painted room is cut into 16x16 metatiles, and a map can hold only 512 unique ones (mapc MAX_MT, RAM
