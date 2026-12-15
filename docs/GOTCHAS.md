@@ -909,3 +909,5 @@ merge, since an edit to the same line by two threads keeps both versions.
   panel at 88, the status window starts at 152). A hero above it vanishes while a list is open. Stagger sideways,
   don't stack (battle.asm PartyPosX comment).
 - Smears read as motion only when thin and unlined: an outlined filled wedge reads as a new prop (axe head, leaf).
+- The battle-to-field hand-over only sees a `music` op right after `battle` (setflag/clrflag may come between):
+  a staging line (`hide`, `cast`, `pose`) in front of it brings the map song back for ~0.5 s. Keep `music` first.
