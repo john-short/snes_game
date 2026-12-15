@@ -83,6 +83,12 @@ again:
 # ===========================================================================
 script v_init
   call l6_veil_init
+  end
+
+# the quays: where the pilgrim road (and later the Gristle) comes in, so the
+# first-arrival scenes play here
+script vq_init
+  call l6_quay_init
   if VEIL_SEEN -> done
   setflag VEIL_SEEN
   setflag PELL_MET
@@ -91,9 +97,9 @@ script v_init
   text "Veil, the island of scholars: marble terraces, blue slate roofs, and over all of it the gilded dome of the Academy, catching the last of the light."
   text "Osk: Never been up here. Varrin aren't welcome where people read for a living."
   text "Mira[sad]: The Abbess said Veil remembers what the bells forgot. If anyone here knows where my father went..."
-  spawn 13 pell 23 34 down
+  spawn 13 pell 23 12 down
   move 13 down4
-  text "A boy comes pelting down the harbour steps with an armful of loose pages. His green Academy robe flaps round his knees."
+  text "A boy comes pelting down Sea Lane with an armful of loose pages. His green Academy robe flaps round his knees."
   move 13 down
   text "Boy: Sorry, sorry, sorry! Oh no. You're not Proctors, are you? Please say you're not Proctors."
   text "Mira: We only just got here."
@@ -102,7 +108,7 @@ script v_init
 ask1:
   ask "Hide the boy?"
   choice -> refuse
-  text "Osk: There's an inn on the square. Get under my coat and keep your elbows in."
+  text "Osk: There's an inn over the bridge, on the square. Get under my coat and keep your elbows in."
   fadeout
   hide 13
   warp veil_inn 7 8 up
@@ -170,7 +176,7 @@ script v_house
   end
 
 script v_signpost
-  text "North: the Lantern Square and the Academy. West: the Lamplighter's Rest. South: the pilgrim road, to the abbey."
+  text "North, over the Great Bridge: the Lantern Square, the Academy, the Lamplighter's Rest. South, down the quay steps: the pilgrim road, to the abbey."
   end
 
 script v_canal
@@ -320,6 +326,61 @@ np0:
   end
 np1:
   text "Child: A cannonball went right through the bakery and out the other side! I've got a piece of it. You can hold it, but not for long."
+  end
+
+script v_bookseller
+  if L6_FRIGATE -> np0
+  if L6_SIEGE -> l6
+  text "Bookseller: Second-hand, third-hand, fished out of the canal and dried on a line. Every page here has been read by somebody."
+  ifnot PELL_JOINED -> done
+  text "Bookseller: Young Quine. You still owe me for the Tidal Almanac. Page forty-two has jam on it."
+  text "Pell: That was there when I bought it. That's historical jam."
+  goto done
+l6:
+  text "Bookseller: Every time that gun goes I move the good stock one shelf further from the street. I'm running out of shelves."
+done:
+  end
+np0:
+  text "Bookseller: Everything's back on the street shelves. I've marked the scorched ones down. Smoke-damaged first editions. Very collectable, I tell people."
+  end
+
+
+script v_lamplighter
+  if VEIL_LIT -> lit
+  text "Lamplighter: Forty lamps on this square, and I light every one at dusk. No sea to see them from now. I light them anyway."
+  text "Lamplighter: A lamp isn't for the ships, my old master said. It's for whoever's still out there in the dark."
+  end
+lit:
+  text "Lamplighter: Did you see her come on? The Lantern? I stood right here with my pole and wept like a gull. Don't tell anyone."
+  end
+
+script vq_nets
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
+  if L6_SIEGE -> l6
+  text "Fisherman: Mending nets. For what fish, you ask? I don't ask. My hands want something to do, so I let them."
+  end
+l6:
+  text "Fisherman: That frigate's out past the old channel. I've seen her boats creeping round the shoal at low light. She's waiting for something."
+  end
+np0:
+  text "Fisherman: Fish in the channel again. I knew my hands were right to keep mending."
+  end
+np1:
+  text "Fisherman: The frigate's gone off south with her boats short. Whatever she was waiting for, she didn't like it when it came."
+  end
+
+
+script vq_child
+  if L6_FRIGATE -> np0
+  if L6_SIEGE -> l6
+  text "Child: Mum says if I stand under the washing it's like being inside a cloud. It isn't. It's like being inside a sock."
+  end
+l6:
+  text "Child: Every time it goes bang, the washing jumps. I'm counting the bangs. I'm on eighty-one."
+  end
+np0:
+  text "Child: The bangs stopped at a hundred and six. I wrote it on the wall. Mum says I have to wash it off, but not yet."
   end
 
 
