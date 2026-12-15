@@ -160,8 +160,12 @@ mire:
   text "Hob: The Admiralty's had a frigate off Veil since the Skerry burned, shelling the town to keep that lamp dark. Pell's school is under those guns. Go carefully, and go soon."
   end
 veil:
+  ifnot MIRE_LIT -> veilfirst
   text "Hob: Four. That leaves the Rime, south across the ice, where the sun won't come up for you. Liss's tower."
   text "Hob: Wrap up warm, girl. I mean it."
+  end
+veilfirst:
+  text "Hob: The Lantern's lit, and the guns off Veil have stopped. That leaves the Mire Light, the Tidewives' tower, out in the fog. Take a lamp you trust, and don't step off the boards."
   end
 chair:
   text "Father's bed, empty, the blanket thrown back. He's in the chair by the window, where he can see the towers."

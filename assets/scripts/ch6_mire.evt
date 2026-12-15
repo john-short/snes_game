@@ -434,9 +434,11 @@ script m6_relight
   setflag FLOAT_HULL
   text "The Gristle can now sail on shallow water."
   text "Mother Sallow: And Wren. When you go back down... take the baskets with you. Give the fish to the children."
+  if VEIL_LIT -> veil_done
   text "Far off to the north-east, over the dry sea, a flash. A long while later, a dull thud, like a door shut in another house."
   text "Pell[sad]: Veil. That's the frigate, still shelling it. Every quarter hour since the Skerry burned, to keep the Lantern dark."
   text "Tamsin: The Sable. She'll keep at it until somebody lights that lamp in her face. With a float hull we can reach the Veil quay. We go next."
+veil_done:
   heal
   move 12 down3
   hide 12
