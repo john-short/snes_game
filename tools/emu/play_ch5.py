@@ -21,6 +21,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playkit import Play, GameOver, save_state  # noqa: E402
+import playkit  # noqa: E402
 
 p = Play.from_state('build/ch4_end.state', 'build/ch4_end.rom', 'tools/emu/play_ch4.py')
 d, n, S = p.d, p.n, p.S
@@ -76,6 +77,8 @@ def bunk():
 
 def grind_yard(target, limit=600):
     """Walk the yard's south half until everyone is at `target`; rest at the bunk."""
+    if playkit.NOGRIND:
+        return
     t0 = time.time()
     p.home = bunk
     while min(lv(m) for m in party()) < target and time.time() - t0 < limit:
@@ -183,7 +186,7 @@ try:
     warp_to(15, 10, 'fort_signal_1', 'right')
     warp_to(9, 16, 'fort_yard', 'down')
     bunk()
-    grind_yard(25)          # two levels more than strictly needed: Vash is a coin flip at 24 (RNG drift after map changes)
+    grind_yard(25)          # kept for margin; with seeded fights the whole-game review r1 found it unneeded (PLAY_NOGRIND=1)
     bunk()
     # ---- the keep: Vash ----
     warp_to(23, 9, 'fort_keep_1', 'up')

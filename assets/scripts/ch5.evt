@@ -1440,3 +1440,14 @@ changed:
 no:
   uncast
   end
+
+script f5_brazier
+  text "The guards' brazier, banked for the night. Somebody's tin mug is warming on the rim."
+  heal
+  sfx heal
+  text "Mira holds her hands over the coals until they stop shaking."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
+  end

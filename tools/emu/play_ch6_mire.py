@@ -196,13 +196,16 @@ def leave_mire(p):
                 return
             p.go(x, y + 1)
             p.talk_through('up', presses=60)
-    p.warp_to(9, 19, 'mire_3', 'down')
-    rest(15, 25)
-    p.warp_to(13, 27, 'mire_2', 'down')
-    rest(19, 25)
-    p.warp_to(17, 27, 'mire_1', 'down')
-    rest(17, 29)
-    p.warp_to(15, 31, 'mire_isle', 'down')
+    for _ in range(300):                              # the relight scene takes the party out to the isle
+        if d.r8('spc_song') in p.FIGHT:
+            p.battle()
+            continue
+        if n.map_name() == 'mire_isle' and not n.busy():
+            break
+        d.tap('a', after=30)
+    if n.map_name() != 'mire_isle':
+        raise GameOver(f'the Mire relight did not end on the isle (at {n.map_name()} {d.pos()})')
+    rest(15, 11)
     p.go(17, 26)
     for _ in range(3):
         d.step('down')

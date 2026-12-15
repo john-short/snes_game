@@ -562,7 +562,7 @@ def compile_map(path, autotile=None):
     a.append(f'{lab}:')
     fl = 0
     for f in ' '.join(s.get('flags', [''])).split():
-        fl |= {'encall': 1, 'save': 2, 'dark': 4, 'night': 8, 'clouds': 16, 'shaft': 32, 'beam': 64, 'fog': 128, 'storm': 256, 'caustic': 512, 'aurora': 1024, 'encrare': 2048}[f]
+        fl |= {'encall': 1, 'save': 2, 'dark': 4, 'night': 8, 'clouds': 16, 'shaft': 32, 'beam': 64, 'fog': 128, 'storm': 256, 'caustic': 512, 'aurora': 1024, 'encrare': 2048, 'early': 4096}[f]
     a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {enc_sym(s.get("encounters", ["0"])[0])}, {fl & 255}')
     a.append(f' .dl {lab}_rle, {lab}_npcs, {lab}_warps, {lab}_trigs, {lab}_signs')
     init = s.get('init', [None])[0]

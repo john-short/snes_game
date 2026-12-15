@@ -801,6 +801,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   slot in-game while the room preview looked right. Decal pixels now set cls 2. Check build/maps_png, not the preview.
 - The room preview (build/room_<room>.png) is the day canvas: night-baked sets (NIGHT_SETS) only show their real
   colours in build/maps_png or in game. Measure saturation in game (warp-poke capture), not in the preview.
+- **Battle RAM is full** (`bt_ram_end` $1DF0 of $1E00, Dec 15). The pendulum's per-slot word reuses `b_upl` (party-only)
+  for enemy slots, and EmSMul's scratch is em_h/em_v. Look for a party-only or enemy-only array to share before
+  adding one.
+- **bt_motion's per-line offsets move the whole BG1 line**: a pendulum (or any shear) must sit on scanlines no other
+  part of the picture uses, so draw it on its own strip below the body (painted_ch8 `_warden_picture`).
 - OamClear (src/core/util.asm) must reload A after the `txa/adc #32/tax` index step: when it didn't (Dec 15, the
   battle-speed pass), every OAM entry past the first 8 was "hidden" at x = 32n, y = 0/1 with its old tile, so
   sprite fragments showed along the top edge of every field and world screen.
@@ -820,3 +825,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
   it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.
   Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.
+- **A script that rewrites a tools/art module and re-imports it within the same second can load the stale .pyc.**
+  Python checks a cached module by source mtime (whole seconds) and size; a same-length text edit (a map row recoloured)
+  keeps both, so cast_construct built the old map. Delete `tools/art/__pycache__` after scripted map edits.

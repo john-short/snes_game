@@ -339,6 +339,7 @@ def cells_1():
     for y in (11, 12, 13):
         m.warp(35, y, 'fort_yard', YARD_FROM_CELLS[0], YARD_FROM_CELLS[1], 'right')
     m.sign(10, 9, 'f5_prisoner1'); m.sign(17, 9, 'f5_prisoner2')          # talk through the bars
+    m.sign(20, 13, 'f5_brazier')                    # the guards' brazier: heal + save (whole-game review r1)
     m.npc(10, 6, 'sailor', 'down', 'still', 'f5_prisoner1')             # 1 a Gallow mud-salvager
     m.npc(18, 5, 'elder', 'down', 'still', 'f5_prisoner2')              # 2 an old lamp-keeper from Skerry
     m.npc(12, 12, 'marine', 'right', 'pace_h+watch', 'f5_guard', 'unless GUARDS_GONE')      # 3

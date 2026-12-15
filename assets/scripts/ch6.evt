@@ -688,6 +688,8 @@ script k6_matron
   text "Elder Senn: We missed it. We missed the whole thing. Did it have teeth? It had teeth."
   text "Elder Maro: Keeper. It's yours to set. The oil is ours to give."
   call k6_relight
+  fadeout
+  warp skerry_isle 17 11 down
 done:
   end
 
@@ -1166,6 +1168,9 @@ script q6_corvane
   hide 10
   move 11 down3
   hide 11
+  heal
+  fadeout
+  warp gale_isle 17 11 down
   end
 
 script q6_scope
@@ -1195,4 +1200,15 @@ script w6_flag_decl
   if VEIL_LIT -> x
   if RIME_LIT -> x
 x:
+  end
+
+script q6_gallery_lamp
+  text "A signal lantern in a wire cage under the gallery roof, the glass rattling in its frame. It's still burning."
+  heal
+  sfx heal
+  text "Under the roof, out of the rain, the party gets its breath back."
+  ask "Record your journey?"
+  choice -> no
+  save
+no:
   end

@@ -11,6 +11,8 @@
 ;   - hovering (b_fly pictures): the band bobs +-2 px;
 ;   - attack lunge: b_offx (BtAttackAnim moves an attacking enemy 10 px at
 ;     the party and back), HOFS = -b_offx;
+;   - pendulum (EnemyGfxTable bytes 14-15, b_pend): lines below a pivot shear side to side, 4-line runs,
+;     offset = dy * k * swing / 512 px (EmSwing, 128-frame beat); the picture does not breathe;
 ;   - hit shake: b_shk frames of +-2 px (BtDealDamage sets 12);
 ;   - battle FX waves/sinks: FX_WAVEH/FX_WAVEV signed bytes per line (bt_fx.asm
 ;     FxWave) are added line by line while one runs.
@@ -169,6 +171,39 @@ EmBuild:
  lda #$7FFF
  sta em_th1,x
  sta em_th2,x
+ lda b_pend,x
+ and #$00FF
+ beq @nopend
+ ; ---- a pendulum: the lines below the pivot shear side to side (the Warden's case pendulum, Ch8 art r2);
+ ; the picture does not breathe. th1 = the pivot line, fv = k * swing (signed, 1/512 px per line)
+ clc
+ adc em_bot,x
+ sec
+ sbc em_s1
+ sta em_th1,x
+ lda #2
+ sta em_mode,x
+ lda b_pend,x
+ xba
+ and #$00FF
+ sta em_v
+ lda em_t
+ lsr a
+ lsr a
+ and #$001F
+ phx
+ tax
+ lda.l EmSwing,x
+ plx
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ jsr EmSMul
+ sta em_fv,x
+ jmp @nexts
+@nopend:
  lda em_s0
  lsr a
  lsr a
@@ -314,6 +349,47 @@ EmBuild:
  sta em_cnt
  lda em_mode,y
  beq @br
+ cmp #2
+ bne @hov
+ lda bg1_vofs            ; pendulum: plain above the pivot, sheared below in 4-line runs
+ sta em_rv
+ lda em_y
+ cmp em_th1,y
+ bcs @pbelow
+ lda em_th1,y
+ cmp em_cnt
+ bcs +
+ sta em_cnt
++
+ jmp @lower
+@pbelow:
+ sec
+ sbc em_th1,y
+ clc
+ adc #2                  ; the run's middle line
+ sta em_v
+ lda em_fv,y
+ jsr EmSMul              ; (dy * k * swing) / 512 px: >> 1, then the high byte
+ cmp #$8000
+ ror a
+ xba
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ clc
+ adc em_rh
+ sta em_rh
+ lda em_y
+ clc
+ adc #4
+ cmp em_cnt
+ bcs +
+ sta em_cnt
++
+ jmp @lower
+@hov:
  lda bg1_vofs            ; hovering: the whole band
  clc
  adc em_fv,y
@@ -512,6 +588,39 @@ EmEmit:
  tax
  rts
 
+; A (signed, |A| < 256) * em_v (unsigned < 256) -> A, signed. Keeps X/Y; em_h/em_v are scratch here
+; (the FX wave path sets them later, from em_rh/em_rv).
+EmSMul:
+ stz em_h
+ cmp #$8000
+ bcc +
+ eor #$FFFF
+ inc a
+ inc em_h
++
+ A8
+ sta WRMPYA
+ lda em_v
+ sta WRMPYB
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ pha
+ lda em_h
+ beq +
+ pla
+ eor #$FFFF
+ inc a
+ rts
++
+ pla
+ rts
+
+EmSwing:                        ; the pendulum: -8..8, 32 steps of 4 frames (a 128-frame beat)
+ .db 0, 2, 3, 4, 6, 7, 7, 8, 8, 8, 7, 7, 6, 4, 3, 2
+ .db 0, $FE, $FD, $FC, $FA, $F9, $F9, $F8, $F8, $F8, $F9, $F9, $FA, $FC, $FD, $FE
 EmAmp:                          ; breathing: 0-2 px, 8 steps of 16 frames
  .db 0, 0, 1, 2, 2, 2, 1, 0
 EmBob:                          ; hovering: +-2 px, 8 steps of 8 frames
