@@ -334,8 +334,10 @@ What changed and why: docs/ECONOMY.md.
   floors (chapel, lighthouse) mostly one tone (dark slabs read as holes); the lighthouse's east shaft is short
   so its foot stays on the floor; Gallow paving has few light or dark slabs (they latticed at 16 px); Halvard
   decks lose the per-tile light ramp (16-px bands) and the flooded decks' planks run fore-and-aft, so the
-  lantern ring's dim band no longer reads as scanlines. Open: pilgrim causeway segments still step at cell
-  corners; Brindle plaza edge steps; Gull Cave north faces.
+  lantern ring's dim band no longer reads as scanlines. Then (Dec 15): the pilgrim causeway is straight and 1:2
+  runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
+  pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
+  neither steps at cell corners. Open: Gull Cave north faces.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
