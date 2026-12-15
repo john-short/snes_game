@@ -1038,6 +1038,12 @@ Fix order steps 1-6 done (re-review requested):
   attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
   V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
   most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Ch7 M2 and Ch8 finale audio check (Dec 14): a song-change log through the whole play_ch8 run shows the clock maps,
+  the Regulator, the Warden's arms and face on `warden`, keeper_v1-v4 one per Sing, the ending on ep_night after a
+  silence, the epilogue towns (port, varrin, abbey, road, veil, tamsin, home), keeper at dusk, then `credits` (about
+  150 s of pages, then The End waits) and the title. New SFX: `swing` (a pendulum bob passing, before each p8_bob
+  catch), `clash` (steel before the Corvane duel); the Meridian battery fires `cannon` twice. Room for them: the
+  instrument table holds 56 and the SFX table 48 (driver.asm map; soundbank.py stops past either).
 - Fight-song brightness and SFX levels (Dec 14, renders milestones/sfx-r1): regulator (pizz up an octave,
   woodblock o5, marimba tick, lighter bass and timpani) centroid 534 -> 674 Hz, meridian_guns (horn pad up an
   octave, hats up, kick, bass and timpani down) 503 -> 644 Hz; both in the boss band. SFX levelled on the A-weighted
