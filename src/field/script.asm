@@ -337,6 +337,25 @@ OpMusic:
  clc
  rts
 +
+ ; a different song: fade the old one out over 16 script frames first (audio r4 P1-1:
+ ; cues swapped songs at full level), so actors keep moving meanwhile
+ and #$00FF
+ cmp spc_song
+ beq @play
+ ldx spc_song
+ beq @play
+ pha
+ lda #$00FE
+ jsl SpcFade
+ lda #16
+-
+ pha
+ jsl ScriptFrame
+ pla
+ dec a
+ bne -
+ pla
+@play:
  jsl SpcPlaySong
  clc
  rts

@@ -40,7 +40,7 @@ w88,192 {PD} {PD} {PG} {PD} {PG} {PA} {PD} {PD}
 w92,192 {PB} {PB} {PG} {PA} {PB} {PG} {PA} {PD}
 w76,192 {PG} {PD} {PG} {PC} {PG} {PD} {PE} {PD} {PG} {PC} {PD} {PG} {PC} {PG} {PA} {PA}
 #ch 3
-@bass v96 p10 o2 l4.
+@bass v84 p10 o2 l4.
 d a
 L
 w86,192 d a d a < g > d d a d a d a < a > e < a > e
@@ -48,7 +48,7 @@ w101,192 d a d a < g > d d a < g > d < a > e d a d a
 w106,192 < b > f+ < b > f+ < g > d < a > e < b > f+ < g > d < a > e d a
 w86,192 < g > d d a < g > d c g < g > d d a e b d a < g > d c g d a < g > d c g < g > d < a > e < a > e
 #ch 4
-@shaker v46 p13 o4 l8
+@shaker v66 p13 o4 l8
 c r c c r c
 L
 [ c r c c r c ]40
@@ -75,7 +75,7 @@ w34,192 {QB} {QB} {QG} {QA} {QB} {QG} {QA} {QD}
 w44,192 {QG} {QD} {QG} {QC} {QG} {QD} {QE} {QD} {QG} {QC} {QD} {QG} {QC} {QG} {QA} {QA}
 #ch 8
 ; fiddle doubling ch1 for the bright band (r3 M1)
-@fiddle v40 p14 o5 l8 E1
+@fiddle v52 p14 o5 l8 E1
 r2.
 L
 d4 d f+4 a | a4 g f+4 e | e4 g a4 g | f+4. d4. |

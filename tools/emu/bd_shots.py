@@ -41,7 +41,7 @@ def main():
         S = d.sym
         d.wait(200); d.tap('start', after=30); d.tap('a', after=60); d.wait(120)
         start = d.e.save_state()
-        fights = {S['SONG_BATTLE'], S['SONG_BOSS']}
+        fights = {S['SONG_BATTLE'], S['SONG_BATTLE2'], S['SONG_BOSS']}
         shots = []
         for n in names:
             d.e.load_state(start)

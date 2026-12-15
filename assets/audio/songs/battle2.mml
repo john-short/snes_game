@@ -1,0 +1,77 @@
+#title Battle on the Drained Sea
+; The random-battle theme from Chapter 6 on (the sea is draining, the towers
+; burn: audio review r4 P2-5, `battle` was 41 % of all music time). G minor,
+; 4/4, 156 bpm. A (8, the trumpet), A (8, again), B (8, the Eb major
+; lift on the horn), A (8, the trumpet), C (8, half time: the choir over Cm and
+; Ab, the drums drop to 2 and 4), B (8, the trumpet takes the lift). Intro 2 bars.
+; Its own hook: a dotted rise from D to G, answered a step down. Loop ~77 s.
+#tempo 156
+#gain -0.2            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#echo 2 30 24 20 1
+#slot battle
+#sfxvoices 8 5
+; `&` slurs each phrase: only its first note keys on (re-keyed trumpet notes clicked)
+#def MA o5 d4. & g8 & f4 & d4 & | b-4. & a8 & g2 & | g4. & b-8 & a4 & g4 & | f2. r4 | o5 d4. & g8 & f4 & d4 & | b-4. & > c8 & d2 & | c4 & < b-4 & a4 & g4 & | f+2. r4 |
+#def MB o5 e-4. & f8 & g4 & b-4 & | a4. & g8 & f2 & | g4. & a8 & b-4 & > d4 & < | a2. r4 | o5 e-4. & f8 & g4 & b-4 & | > c4. & < b-8 & a4 & > c4 & < | > d2 & c4 & < a4 & | f+2. r4 |
+#def MC o4 c2. e-4 | g2. f4 | d1 | ^2 r2 | o4 c2. e-4 | a-2. g4 | f+1 | ^2 r2 |
+#def OS c c > c < c c > c < c c
+#def SA k7[{OS}]2 k3{OS} k5{OS} k7[{OS}]2 k2[{OS}]2
+#def SB k3{OS} k5{OS} k7{OS} k2{OS} k3{OS} k5{OS} k2[{OS}]2
+#def SC k0[{OS}]2 k7[{OS}]2 k8[{OS}]2 k2[{OS}]2
+#def PA o4 d d e- f d d f+ f+
+#def PB o4 e- f g f+ e- f f+ f+
+#def PC o4 e- e- d d e- e- f+ f+
+#def QA o3 b- b- g a b- b- a a
+#def QB o3 b- a b- a b- a a a
+#def QC o3 g g g g a- a- a a
+#def OQ c4 > c4 < c4 > c4 <
+#def TA k7[{OQ}]2 k3{OQ} k5{OQ} k7[{OQ}]2 k2[{OQ}]2
+#def TB k3{OQ} k5{OQ} k7{OQ} k2{OQ} k3{OQ} k5{OQ} k2[{OQ}]2
+#def TC k0[{OQ}]2 k7[{OQ}]2 k8[{OQ}]2 k2[{OQ}]2
+#def BEAT c4 r8 c8 c4 r4
+#ch 1
+@brass v86 p10 l4 q8 E1 V24,7,32
+r1 r1
+L
+[{MA}]2
+@horn v90 V24,7,48 {MB}
+@brass v86 V24,7,32 {MA}
+@choir v70 V0 {MC}
+@brass v90 V24,7,32 {MB}
+#ch 2
+@strings q8 v40 p4 l1 E1
+r1 r1
+L
+[{PA}]2 {PB} {PA} {PC} {PB}
+#ch 3
+; the strings pulse in quarters (the bass has the eighths)
+@strings v56 p15 o3 l8 q6 E1
+k7[{OQ}]2
+L
+[{TA}]2 {TB} {TA} w36,192 {TC} w52,192 {TB} k0
+#ch 4
+@bass v90 p10 o2 l8 q6
+k7[{OS}]2
+L
+[{SA}]2 {SB} {SA} w64,192 {TC} w90,192 {SB} k0
+#ch 5
+@choir q8 v34 p17 l1 E1
+r1 r1
+L
+[{QA}]2 {QB} {QA} {QC} {QB}
+#ch 6
+@kick v84 p10 o5 l8
+[{BEAT}]2
+L
+[{BEAT}]32 [c2 r2]8 [{BEAT}]8
+#ch 7
+@snare v76 p12 o5 l8
+r1 r1
+L
+[[r4 c4 r4 c4]7 c16 c16 c16 c16 c8 c8 c4 c4]4
+[r2 c2]8 [r4 c4 r4 c4]7 c16 c16 c16 c16 c8 c8 c4 c4
+#ch 8
+@hihat v56 p16 o5 l8
+[c c c c c c c c]2
+L
+[c c c c c c c c]32 [r4 c4 r4 c4]8 [c c c c c c c c]8

@@ -108,6 +108,7 @@ set_base:  .res 1      ; 0 = slot A playing, 10 = slot B
 mono:      .res 1      ; nonzero: WriteVolume ignores pan (cmd $07)
 mute_mask: .res 1      ; music voices that don't key on (header +23, cmd $08)
 duck:      .res 1      ; music level under sound effects ($FF = full; DuckTick)
+noduck:    .res 1      ; voices whose effect doesn't duck (the menu sounds, SFX 0-2)
 set_end:   .res 1
 load_set:  .res 1
 wflag:     .res 1
@@ -701,6 +702,17 @@ CmdSfx:
  mov tmp1,a
  or a,sfx_on
  mov sfx_on,a
+ mov a,tmp1            ; cursor, confirm, cancel (the first three in sfx.mml) don't duck:
+ eor a,#$ff            ; the music pumped in menus (audio r4 P2-4)
+ and a,noduck
+ mov noduck,a
+ mov a,$f6
+ cmp a,#3
+ bcs +
+ mov a,tmp1
+ or a,noduck
+ mov noduck,a
++
  mov a,tmp1
  or a,koff_mask
  mov koff_mask,a
@@ -796,6 +808,16 @@ FadeTick:
 @out:
  mov a,fade_spd
  beq @done
+ cmp a,#$fe            ; $FE: the quick fade before a song change (~0.26 s, audio r4 P1)
+ bne @slow
+ mov a,master
+ setc
+ sbc a,#5
+ bcc @stop
+ beq @stop
+ mov master,a
+ bra @refresh
+@slow:
  mov a,fade_acc
  clrc
  adc a,fade_spd
@@ -826,11 +848,13 @@ FadeTick:
  ret
 
 ; Duck the music while a sound effect owns a voice, so a hit or a cannon is heard over a
-; loud fight song (audio Ch7 M2 review r2 P2-4): down to DUCK_LO (-4 dB) in ~60 ms, back
+; loud fight song (audio Ch7 M2 review r2 P2-4): down to DUCK_LO (-6 dB) in ~60 ms, back
 ; up in ~0.25 s (+2 a tick). The volumes are rewritten each tick the level moves.
-DUCK_LO = 160
+DUCK_LO = 128          ; -6 dB (r4 P2-3: -4 dB left heal, revive and coin under the fight songs)
 DuckTick:
- mov a,sfx_on
+ mov a,noduck
+ eor a,#$ff
+ and a,sfx_on
  beq @up
  mov a,duck
  cmp a,#DUCK_LO + 1

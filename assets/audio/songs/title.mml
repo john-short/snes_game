@@ -51,14 +51,14 @@ L
 w84,192 f e d < b- > f c < b- > c d < a b- > f g c f f
 w67,192 f e d < b- > f c < b- > c d < a b- b- > f c f f
 #ch 6
-@bell v40 p19 o6 l2. E1
+@bell v58 p19 o6 l2. E1
 r r
 L
 w40,192 r r r r r r r r r r r r r r r r
 w32,192 c r r r c r r r d r r r c r c r
 #ch 7
 ; fiddle doubling ch1 for the bright band (r3 M1)
-@fiddle v48 p14 o5 l4 E1 V24,7,40
+@fiddle v58 p14 o5 l4 E1 V24,7,40
 r2. r2.
 L
 c f a | g2 e | f a > d < | c2. |

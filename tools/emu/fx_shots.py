@@ -119,7 +119,7 @@ def main():
     if a.enemy_art:   # ArtTable = the party's Arts, then the enemies' (datac.py); the AI byte is index + 1
         poke16('dbg_eart', len(G.ARTS) + [x[0] for x in E.ENEMY_ARTS].index(a.enemy_art) + 1)
     w[S['map_flags']] |= 1
-    fight = {S['SONG_BATTLE'], S['SONG_BOSS']} | {S['SONG_' + f['song'].upper()] for f in F if f.get('song')}
+    fight = {S['SONG_BATTLE'], S['SONG_BATTLE2'], S['SONG_BOSS']} | {S['SONG_' + f['song'].upper()] for f in F if f.get('song')}
     fight |= {v for k, v in S.items() if k.startswith('SONG_KEEPER_V')}   # the Warden's song adds a layer a verse
     if a.entry:   # record the field-to-battle transition too, every frame, in OUT/entry/
         os.makedirs(f'{a.out}/entry', exist_ok=True)

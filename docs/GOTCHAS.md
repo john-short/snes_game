@@ -967,3 +967,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A sign on an open floor cell can't be read: the tap that turns Mira toward it walks her onto it, and she then faces the next cell. Put signs on solid cells (walls, props), as every source map does (the epilogue's coat hook first sat on the lamp room floor).
 - The battle-to-field hand-over only sees a `music` op right after `battle` (setflag/clrflag may come between):
   a staging line (`hide`, `cast`, `pose`) in front of it brings the map song back for ~0.5 s. Keep `music` first.
+- `#dyn` writes every `[ ]` loop out in full: in a song near the 2 KB slot it can add 600 bytes. Use per-section
+  `w` slides instead (battle2.mml). MML has no subroutines: a `#def` is pasted in full at each use.
+- Script `music X` now waits 16 frames while the old song fades: a bot that counts frames after a cue sees them.
+- The bots know a fight by its song (playkit FIGHT): a new random-battle song (battle2, from Ch6) must be added
+  there, or the bot stands in the battle menu and the chain fails far from the cause.

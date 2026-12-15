@@ -3,14 +3,14 @@
 ; fiddle drone on open fifths, a low tom heartbeat and an accordion that
 ; breathes on the off-beat. 16 bars, ~38 s.
 #tempo 76
-#gain 0.4            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
+#gain -0.5            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #dyn 144 0:0.7 6:1.0,255 8:0.55,144 12:0.75 14:1.0,255
 #echo 3 40 30 26 1
 #def OA r e r r e r
 #def OG r d r r d r
 #def OE r g r r g r
 #ch 1
-@whistle v82 p9 o5 l8 E1 V22,6,48
+@whistle v96 p9 o5 l8 E1 V22,6,48
 r2. r2.
 L
 o5 e4 a32 g32 e16 d c o4 b | o5 c4. o4 a4. | o4 b o5 c d e4 g8 | o5 e4. ^4 d8 |
@@ -18,22 +18,22 @@ o5 e4 a32 g32 e16 d c o4 b | o5 c4 d8 e4 g8 | o5 a32 b32 a16 g e d c o4 b | o5 d
 o5 e4 f+8 g4 a8 | o5 b4 a8 g4 e8 | o5 f+32 g32 f+16 e d e f+ a | o5 g4. e4. |
 o5 a4 g8 e4 d8 | o5 c4 o4 b8 a4 g8 | o4 b32 o5 c32 o4 b16 a g e g b | o4 a4. ^4. |
 #ch 2
-@fiddle q8 v44 p4 o5 l2. E1
+@fiddle q8 v54 p4 o5 l2. E1
 a a
 L
 a a g a a g g g | a g a g a g e a
 #ch 3
-@fiddle q8 v40 p16 o5 l2. E1
+@fiddle q8 v50 p16 o5 l2. E1
 e e
 L
 e e d e e d d d | e d e d e d < b > e
 #ch 4
-@bass q8 v62 p10 o2 l2.
+@bass q8 v54 p10 o2 l2.
 a a
 L
 a a g a a g g g | a g a g a g e a
 #ch 5
-@tom v70 p8 o3 l8
+@tom v58 p8 o3 l8
 [c4 r8 r c r]2
 L
 [c4 r8 r c r]15 c c c16 c16 c c c
@@ -45,7 +45,7 @@ L
 {OA} {OG} {OA} {OG} {OA} {OG} {OE} {OA}
 #ch 7
 ; a shaker on the eighths, like boots on shingle (bright layer, r3 M1)
-@shaker v84 p15 o4 l8
+@shaker v104 p15 o4 l8
 r2. r2.
 L
 [ r c c r c c ]15 r c c c c c

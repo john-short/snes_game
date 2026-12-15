@@ -27,7 +27,7 @@ S = d.sym
 import playkit  # noqa: E402
 reading = playkit.Reading(d.e, S)
 playkit._READING[0] = reading
-FIGHT_SONGS = {S['SONG_BATTLE'], S['SONG_BOSS']}
+FIGHT_SONGS = {S['SONG_BATTLE'], S['SONG_BATTLE2'], S['SONG_BOSS']}
 stats = {'battles': 0, 'won': 0, 'lost': 0, 'tonics': 0, 'inn': 0, 'frames0': 0}
 fights = playkit.Fights(d, FIGHT_SONGS, stats, n.map_name)
 shots = []
