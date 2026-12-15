@@ -91,8 +91,8 @@ BATTLE_PAL = {
             '#7c7078', '#c4b8a8', '#ece4d0',           # pale muzzle, chest, throat
             '#3a3e58', '#848898', '#c8ccd8',           # grey fur, silvering (r2: bluer shadow, brighter silver)
             '#3e2618', '#785030', '#b4885a',           # brown oilskin (r3: matches his portrait and field coat #785030)
-            '#242434', '#48485c',                      # trousers
-            '#6c3c1c', '#e8a428',                      # harpoon wood / amber eyes
+            '#2c2226', '#54444a',                      # trousers (r5: warm dark, so the cool grey fur paws and tail part from them)
+            '#5a2418', '#e8a428',                      # harpoon: dark red wood with an amber edge / amber eyes
             '#e8e8f0'],                                # silver muzzle, steel
     'pell': ['#181018',
              '#a85c48', '#eaa880', '#f8dcc0',          # skin
@@ -102,8 +102,8 @@ BATTLE_PAL = {
              '#6c4428', '#b48850',                     # wand wood, satchel leather
              '#e8fcf8'],                               # wand light
     'tamsin': ['#181018',
-               '#a05c48', '#e0a880', '#f6d4b4',        # skin
-               '#141020', '#3a3452', '#7c76a0',        # black hair, boots (r3: lighter mid and sheen so the head parts from the coat)
+               '#bc735a', '#eab894', '#fadfc4',        # skin (r5: a step lighter so her face reads under the hair)
+               '#221e34', '#4a4566', '#8e8ab0',        # black hair, boots (r5: a step lighter, coordinator Dec 15; ART_STYLE 2)
                '#121626', '#2c3550', '#66738f',        # naval navy: darker and greyer than Mira's sea-blue (ART_STYLE 2); r3 lit plane up a step
                '#9c9cb4', '#e8e8e0',                   # white breeches
                '#8c5c1c', '#e8c050',                   # gold
@@ -214,26 +214,32 @@ IDLE = {
 
 # Per-hero tweaks for some shared poses (weapon angles that suit the weapon).
 POSE_EXTRA = {
-    'mira': {1: dict(fe=(17, 25), fh=(12, 24), w=8)},
-    'tamsin': {11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=None),   # snap up to aim (r3: a blur read as a glove)
+    'mira': {4: dict(fe=(20, 25), fh=(16, 23), w=88, wb=False, glow=True),     # r5 cast: blade held upright before her
+             13: dict(fe=(22, 24), fh=(26, 21), w=150, eyes='shut', mouth='smile', brow='happy', tilt=0.05),   # sword to the shoulder
+             1: dict(fe=(17, 25), fh=(12, 24), w=8)},
+    'tamsin': {4: dict(fe=(27, 18), fh=(28, 10), w=95, wb=False, glow=False, flash=True),   # r5 cast: a flare shot skyward
+             13: dict(fe=(21, 21), fh=(21, 16), wb=True, w=-70, be=(29, 26), bh=(30, 32), eyes='open', mouth='smile', smoke=False),  # a salute
+             11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=None),   # snap up to aim (r3: a blur read as a glove)
                12: dict(pel=(26, 32), nk=(25, 21), hd=(24, 15), tilt=-0.15, fe=(19, 20), fh=(15, 14), w=40,
                         smoke=True, mouth=None),                                   # recoil: arm kicked up, smoke
                1: dict(fe=(17, 22), fh=(11, 20), w=0), 3: dict(fe=(15, 22), fh=(9, 22), w=0, flash=True),
-               2: dict(fe=(24, 29), fh=(27, 31), w=10),
+               2: dict(pel=(27, 31), nk=(28, 20), hd=(27, 14), tilt=-0.15, fe=(29, 23), fh=(31, 16), w=95, brow='angry'),   # r5: cocked by the shoulder, body coiled back
                # victory: pistol up by the shoulder, smoke curling off it, clear of the face (r3)
                7: dict(fe=(29, 21), fh=(30, 14), w=95, be=(29, 26), bh=(28, 31), smoke=True)},
-    'pell': {3: dict(pel=(22, 32), nk=(21, 21), hd=(19, 15), tilt=0.0, fe=(16, 23), fh=(10, 22), w=20, smear=75),
+    'pell': {13: dict(fe=(19, 22), fh=(14, 20), w=40, be=(30, 19), bh=(32, 12), glow=True, eyes='shut', mouth='smile'),   # wand out, fist up
+             3: dict(pel=(22, 32), nk=(21, 21), hd=(19, 15), tilt=0.0, fe=(16, 23), fh=(10, 22), w=20, smear=75),
              11: dict(smear=150),
              12: dict(fe=(14, 31), fh=(10, 35), w=-60), 1: dict(fe=(18, 24), fh=(13, 25), w=15),
-             4: dict(fe=(18, 20), fh=(13, 16), w=45, be=(30, 23), bh=(33, 18), glow=False, wb=False),
+             4: dict(fe=(17, 22), fh=(11, 20), w=25, be=(23, 24), bh=(16, 23), glow=False, wb=False),   # r5 cast: both hands drive the wand forward
              8: dict(fe=(21, 29), fh=(18, 26), be=(26, 29), bh=(23, 27), w=62),
              7: dict(fe=(27, 17), fh=(29, 10), w=95)},       # r3: wand raised behind the head, clear of the face
-    'osk': {11: dict(fe=(20, 26), fh=(16, 27), w=-8, smear=None, streak=2),     # thrust: speed lines, no arc
+    'osk': {13: dict(fe=(26, 18), fh=(28, 10), w=82, tilt=-0.45, mouth='open'),                                 # harpoon thrust high, a howl
+             11: dict(fe=(20, 26), fh=(16, 27), w=-8, smear=None, streak=2),     # thrust: speed lines, no arc
             12: dict(pel=(22, 33), nk=(18, 23), hd=(15, 18), tilt=0.2, fe=(17, 28), fh=(13, 30), w=-20),
             3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
             2: dict(fe=(28, 22), fh=(32, 18)),
             # victory: the harpoon planted upright at his side, muzzle raised (r3: each hero their own)
-            7: dict(fe=(19, 27), fh=(15, 25), w=90, tilt=-0.3, mouth='open'), 4: dict(wb=False, w=215),
+            7: dict(fe=(19, 27), fh=(15, 25), w=90, tilt=-0.3, mouth='open'), 4: dict(wb=True, w=90),   # r5 cast: harpoon planted in the back hand, palm out
             6: dict(pel=(28, 42), nk=(20, 36), hd=(15, 36), fe=(16, 42), fh=(11, 46), be=(25, 40), bh=(28, 46),
                     fk=(34, 41), ff=(41, 45), bk=(32, 44), bf=(40, 46), tilt=-1.1),   # lower: propped he read as a resting dog
             9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
@@ -660,6 +666,11 @@ def pose_for(name, i):
             for k in ('nk', 'hd', 'fe', 'be', 'fh', 'bh'):
                 x, y = p[k]
                 p[k] = (x, y + 1)
+        return p
+    if i == 13 and 13 in POSE_EXTRA.get(name, {}):   # r5: each hero's own second victory key, built on beat 1
+        p = pose_for(name, 7)
+        p.update(POSE_EXTRA[name][13])
+        p.pop('smoke', None) if 'smoke' not in POSE_EXTRA[name][13] else None
         return p
     if i == 13:                # victory pump: the raised hand comes down 3 px, the body dips 1, eyes shut
         p = pose_for(name, 7)
