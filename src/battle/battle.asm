@@ -1088,6 +1088,46 @@ BtCheckEnd:
  lda bt_result
  cmp #2
  beq @yes
+ ; the lamp phase (Corvane's duel, RULE_LAMP): once, at half HP, he lights the stern lamp
+ lda bt_rule
+ and #RULE_LAMP
+ beq @nolamp
+ lda bt_rule
+ and #RULE_LIT
+ bne @nolamp
+ lda b_flags+SLOT_ENEMY*2
+ and #BF_ALIVE
+ beq @nolamp
+ lda b_mhp+SLOT_ENEMY*2
+ lsr a
+ cmp b_hp+SLOT_ENEMY*2
+ bcc @nolamp             ; hp > mhp/2
+ lda bt_rule
+ ora #RULE_LIT
+ sta bt_rule
+ lda b_weak+SLOT_ENEMY*2 ; in the lamp's light: weak to light (Mira's Arts)
+ ora #$0001
+ sta b_weak+SLOT_ENEMY*2
+ lda b_atk+SLOT_ENEMY*2  ; and he fights harder: +25%
+ lsr a
+ lsr a
+ clc
+ adc b_atk+SLOT_ENEMY*2
+ sta b_atk+SLOT_ENEMY*2
+ jsr MsgClear
+ LPTR StrLamp1, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #80
+ jsr BtWait
+ jsr MsgClear
+ LPTR StrLamp2, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #80
+ jsr BtWait
+ jsr MsgHide
+@nolamp:
  ; the formation's own end rules (the Warden's phases)
  lda bt_rule
  and #RULE_STOP
@@ -1174,6 +1214,8 @@ BtCheckEnd:
 @party:
  clc
  rts
+StrLamp1: .db "Corvane lights the stern lamp!", 0
+StrLamp2: .db "In its glare, light strikes him hard.", 0
 
 ; Enemies choose actions.
 BtEnemyPhase:
