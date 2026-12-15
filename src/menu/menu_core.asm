@@ -747,7 +747,7 @@ MnListDraw:
  sta t1
  lda m_top
  beq +
- lda #'^'
+ lda #TILE_LIST_UP + $20
  jsl PrintChar
 +
  lda m_lx
@@ -766,7 +766,7 @@ MnListDraw:
  adc m_vis
  cmp m_count
  bcs +
- lda #'v'
+ lda #TILE_LIST_DOWN + $20
  jsl PrintChar
 +
  rts

@@ -2132,7 +2132,7 @@ VpNumHere:
 ; x of each gain on its line: HP, LP (line 2), Str, Def, Mag (line 3)
 VpGainX:
  .dw 40, 124, 24, 96, 168
-StrVpExp:     .db "EXP", 0
+StrVpExp:     .db "Exp", 0           ; as on the Status screen (UI r4 P2-7)
 StrVpGold:    .db "Gold", 0
 StrVpLv:      .db "Lv", 0
 StrVpNext:    .db "Next", 0

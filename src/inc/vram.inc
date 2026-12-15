@@ -26,4 +26,6 @@ TILE_IC_POISON  = $70     ; battle status icons (tools/art/font.py ic_*)
 TILE_IC_SLEEP   = $71
 TILE_IC_SWALLOW = $72
 TILE_IC_KO      = $73
+TILE_LIST_UP    = $74     ; list scroll markers
+TILE_LIST_DOWN  = $75
 TEXT_ATTR    = $2000      ; priority bit, palette 0

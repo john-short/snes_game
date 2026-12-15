@@ -107,7 +107,7 @@ when a page with a face opens) and borrow OBJ palette 3 (saved to `face_psave` a
 `TextClose` calls). `FaceDraw` puts nine 16x16 sprites at the box's left (called right after `OamClear` in
 ScriptFrame and FieldFrame), `FaceHole` blanks the 6x6 BG3 window cells under them, and on maps that mask OBJ from
 the main screen (TMW) the OBJ bit is cleared while a face is up. Text starts at `FACE_TEXT_X0` = 52 px on face pages.
-BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows, `$6E-$6F` haul bar, `$70-$73` battle status icons (poison, sleep, swallowed, KO); VWF canvases from tile `$80`.
+BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows, `$6E-$6F` haul bar, `$70-$73` battle status icons (poison, sleep, swallowed, KO), `$74-$75` list scroll markers (up, down); VWF canvases from tile `$80`.
 
 ## TV-safe layout (Dec 15)
 Every window frame sits inside cols 1-30 and rows 1-26 (8 px in from each edge; CRTs crop the outer 8 px).
