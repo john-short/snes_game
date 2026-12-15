@@ -33,6 +33,8 @@ The generator named in each heading is the source of truth: change it and the 65
   inlines that script there (its labels renamed, its `ret` turned into a jump past the copy, its `end` kept), so
   shared scenes and the generated `tw_<room>_<alt>` / `w6_sail_<place>` scripts can be called from anywhere.
   An inlined script may not use a local `call` itself.
+- `revive` (no arguments): knocked-out members come back at 5/16 of max HP with no status; everyone else is left
+  as they are (`PartyReviveSome`; Ch8 uses it between the Warden's arms and face, where `heal` would undo phase 1).
 - `relight` (no arguments): re-run `LightRestore`, so a lit map's light set is looked up again (the Veil Lantern
   turns a mirror flag, then `relight` swaps the beam set: `BeamMaps` below).
 - Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`; scriptc `nxt()`).
