@@ -87,11 +87,18 @@ def play_rime(p):
     scene(lambda: True, 60)                                   # the ice cliff, the Tern
     go(16, 21)
     d.step('up'); d.wait(30)                                  # the picket hails them
-    scene(lambda: flag('IB_STOOD') and n.map_name() == 'tolle_2f', 500)
+    scene(lambda: flag('IB_CAMP') and n.map_name() == 'shelf_edge', 500)
     need('IB_STOOD', 'the Tern scene')
     print(f'  the Tern: {"talked down" if flag("IB_TALKED") else "fought"}')
     if FIGHT and flag('IB_TALKED'):
         raise GameOver('LS_IB_FIGHT: the Tern was talked down, not fought')
+    # back at the fire with control: Hannah (the Rime's way, Liss), then down to the boat (b6_leave)
+    go(19, 12)
+    p.talk_through('right', presses=60)
+    need('IB_HANNAH', 'Hannah at the fire')
+    go(16, 20)
+    d.step('down'); d.wait(30)
+    scene(lambda: n.map_name() == 'tolle_2f', 500)
     snap('brindle morning')
     scene(lambda: flag('IB_DONE'), 300)
     need('IB_DONE', 'the Brindle morning')
