@@ -670,7 +670,7 @@ WorldMove:
  ldx #3000
  stx w_enc
 @cls:
- sta w_cls               ; (the ice counts double below: the polar crossing is fight country)
+ sta w_cls
  lda w_x                 ; |dx| + |dy| actually sailed (pushing on a shore counts nothing)
  sec
  sbc w_ox
@@ -690,11 +690,6 @@ WorldMove:
  adc t0
  lsr a
  lsr a                   ; 1/16 px this frame
- ldx w_cls
- cpx #WC_ICE
- bne +
- asl a                   ; on the Rime Shelf ice a fight comes twice as soon (ch6-play-r2 P2-4)
-+
  sta t0
  lda w_enc
  sec
