@@ -637,3 +637,5 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   for a bank.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+- A boss fight that can be lost (the Argus) puts the party back before its trigger, healed: a bot that reads the
+  field HP after the fight sees a win. play_ch5 checks ARGUS_BROKEN and walks in again (3 tries).
