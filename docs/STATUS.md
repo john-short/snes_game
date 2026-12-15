@@ -937,6 +937,12 @@ What changed and why: docs/ECONOMY.md.
   the dressed fort interiors (archive thread), Corvane's quarters/barracks (already dressed).
 - Tile budgets after this pass: fort_yard 993, fort_out 906, fort_sea 904, fort_kestrel 451, hask 1003,
   skerry_out 1008 (limit 1024).
+- Round 3 (Ch6 re-check after art review r1): the Skerry and Rime isles' tower tops read as pits, so each now has
+  a round shaft rising off the top of the map (`ts_tower.tower_shaft`, y-periodic, banded on Skerry, plain ice on
+  Rime). Their rock inlays and small stores moved to props (boulder/boulder2/crate/keg via `place_props`), which
+  freed the tiles: skerry_out 907, rime_out 968. The Rime mirror floor's remembered runner is narrower and set on
+  the hall's own ice blue, so it reads as a carpet under the ice rather than a pipe. Checked in game and fine:
+  Hask, Gale isle and interiors, shelf_edge, rime_top. World-map edge fixed earlier; Mire fog is the main build's.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
