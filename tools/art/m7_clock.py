@@ -53,6 +53,10 @@ ENAMEL_DARK = [(6, 8, 14), (10, 12, 22), (14, 18, 30), (20, 24, 40), (26, 30, 50
 INK_LIT = [(20, 12, 6), (44, 28, 12), (84, 56, 22), (140, 100, 40), (200, 160, 80), (250, 226, 150)]
 INK_DARK = [(4, 4, 8), (12, 12, 20), (30, 30, 44), (56, 56, 74), (90, 86, 100), (130, 122, 120)]
 
+EMB = H0 + 9                      # art r11: 26-28 ember red (deep, hot, white-hot)
+EMBER_LIT = [(120, 26, 8), (226, 84, 24), (255, 196, 110)]
+EMBER_DARK = [(96, 20, 8), (196, 64, 18), (240, 150, 80)]
+
 # 5x7 Roman letters
 GLYPH = {
     'I': ['111', '010', '010', '010', '010', '010', '111'],
@@ -67,6 +71,10 @@ def palette(dark=False):
     hands = BRASS if not dark else [tuple(int(v * 0.45) for v in c) for c in BRASS]
     for i, c in enumerate(hands):
         pal[H0 + i] = c
+    # art r11 (no boss presence): the cracks and the hub burn with the trunk's red core (slot 0, so they flash
+    # with the hands when hit); they glow even while the face is dark
+    for i, cc in enumerate(EMBER_DARK if dark else EMBER_LIT):
+        pal[EMB + i] = cc
     ink = INK_DARK if dark else INK_LIT
     for i, c in enumerate(ink):
         pal[N0 + i] = c
@@ -185,6 +193,8 @@ def draw():
     # art r10: heavy hands with claw tips (1-2 px read as needles), a glow round the hub
     glow = dial & (r >= 4.5) & (r < 11)
     img[glow] = D0 + np.clip(np.round(7.4 - (r[glow] - 4.5) * 0.45), 0, 7).astype(int)
+    img[dial & (r >= 4.5) & (r < 8)] = EMB + 1                     # art r11: a red-hot eye round the hub
+    img[dial & (r >= 8) & (r < 9.5)] = EMB + 0
     hand(90 + 9, 30, 8, 2.8, 5.6)          # hour
     hand(90 + 4, 44, 11, 2.1, 4.4)         # minute
     boss = r < 4.5
@@ -196,7 +206,7 @@ def draw():
     while rad < 49:
         a = math.radians(ang)
         px, py = c + rad * math.cos(a), c - rad * math.sin(a)
-        img[(np.hypot(xx - px, yy - py) < 0.7) & dial] = D0 + 0
+        img[(np.hypot(xx - px, yy - py) < 0.7) & dial] = EMB + 0
         rad += 1.0
         ang += rng.uniform(-3, 3.5)
     # art r10: the crystal cracked from a blow at about two o'clock, a star of cracks across the face (a dark
@@ -209,8 +219,8 @@ def draw():
             ar = math.radians(a_)
             px, py = ix + rad_ * math.cos(ar), iy - rad_ * math.sin(ar)
             d_ = np.hypot(xx - px, yy - py)
-            img[(d_ < 0.65) & dial] = D0 + 0
-            img[(np.hypot(xx - px - 0.9, yy - py - 0.9) < 0.5) & dial & (img != D0 + 0)] = D0 + 7
+            img[(d_ < 0.65) & dial] = EMB + (1 if rad_ < ln * 0.55 else 0)     # art r11: lit from inside
+            img[(np.hypot(xx - px - 0.9, yy - py - 0.9) < 0.5) & dial & (img < EMB)] = D0 + 7
             rad_ += 1.0
             a_ += rng2.uniform(-6, 6)
     gl = dial & (r > 41) & (r < 44.5) & (th > 112) & (th < 158)
@@ -231,6 +241,8 @@ WALL_ROWS = 22             # wall rows; the plane is transparent below (screen l
 GEAR_CELLS = [(6, 2), (7, 2), (7, 3), (1, 2)]   # art r10: a meshing train right, one left, on the plain dark so tiles repeat
 PILLARS = [24, 264]              # art r10: x of the two pillars (px)
 CHAINS = [ML * 8 + 24, ML * 8 + 96]   # x of the two chains down to the face's rim
+SHAFTS = [(76, 0, 64), (76, ML * 8 + 136, MW * 8), (108, ML * 8 + 136, MW * 8)]   # art r11: drive shafts (y, x0, x1) by the gear hubs, clear of the face's tiles
+BEAM_Y = 48                       # art r11: the iron beam the chains hang from (screen line ~1)
 # (col, row): side by side neighbours mesh (32 px apart, 15 px radius with teeth), so they read as trains
 
 
@@ -273,15 +285,27 @@ def wall():
     wall_m = yy < WALL_ROWS * 8
     band = np.clip((yy - (WALL_ROWS * 8 - 72)) // 24, 0, 2)          # three steps of value toward the floor
     img[wall_m] = WI + band[wall_m]
-    # dim gears far back (one 32 px cell, two places)
     gc, disc = _gear_cell()
-    for (cx, cy) in GEAR_CELLS:
+    # art r11 (the gears read as a floating clump): the drive shafts they turn on, iron rods from pillar to pillar
+    # through the hubs (drawn first, the wheels and pillars over them), and a bearing collar at each hub
+    for (sy, sx0, sx1) in SHAFTS:
+        sm = wall_m & (np.abs(yy - sy) <= 2) & (xx >= sx0) & (xx < sx1)
+        img[sm] = WI + np.array([1, 3, 4, 2, 1])[(yy[sm] - sy + 2)]
+    # the beam the face's chains hang from, across the top (screen line ~0-8)
+    bm = (yy >= BEAM_Y) & (yy < BEAM_Y + 7)
+    img[bm] = WI + np.array([1, 4, 5, 3, 3, 2, 0])[yy[bm] - BEAM_Y]
+    img[bm & (yy == BEAM_Y + 3) & (xx % 16 == 4)] = WB + 4          # rivets
+    for (cx, cy) in GEAR_CELLS:                                 # the wheels over their shafts
         x0, y0 = cx * 32, cy * 32
         sub = img[y0:y0 + 32, x0:x0 + 32]
         hh, ww = sub.shape
-        m = disc[:hh, :ww] & (sub != 0)
+        m = disc[:hh, :ww]
         g = gc[:hh, :ww]
-        sub[m] = np.where(g[m] >= WB + 4, WB + 3, np.where(g[m] >= WB + 2, WB + 2, np.where(g[m] >= WB, WB + 0, WI + 2)))   # set back: dim brass, the web dark
+        sub[m] = np.where(g[m] >= WB + 4, WB + 3, np.where(g[m] >= WB + 2, WB + 2, np.where(g[m] >= WB, WB + 0, WI + 2)))
+        hy, hx = np.mgrid[0:hh, 0:ww]
+        hub = (np.hypot(hx - 15.5, hy - 15.5) <= 4.5)
+        sub[hub] = WB + 4
+        sub[np.hypot(hx - 15.5, hy - 15.5) <= 2] = WI + 0
     # fluted pillars with brass bands every 32 px
     for px0 in PILLARS:
         pm = wall_m & (xx >= px0) & (xx < px0 + 16)
@@ -294,9 +318,14 @@ def wall():
         ly = yy % 8
         face_on = (ly < 5) & ((np.abs(xx - cx - 3.5) - 1.5).astype(int) == 0) | ((ly == 0) | (ly == 4)) & (np.abs(xx - cx - 3.5) < 2)
         edge_on = (ly >= 4) & (np.abs(xx - cx - 3.5) < 0.6)
-        cm = wall_m & (yy < MU * 8 + 40) & (face_on | edge_on) & (xx >= cx) & (xx < cx + 8)
+        cm = wall_m & (yy >= BEAM_Y + 7) & (yy < MU * 8 + 40) & (face_on | edge_on) & (xx >= cx) & (xx < cx + 8)
         img[cm] = WB + 3
         img[cm & (xx < cx + 3.5)] = WB + 5
+    # art r11 (a flat two-tone floor): the floor's plates, their seams opaque iron and the plates themselves left
+    # transparent, so the floor glow and the gold ring show through plate by plate (seams wider apart toward the viewer)
+    fy0 = WALL_ROWS * 8
+    for sy, sh in ((fy0 + 6, 1), (fy0 + 15, 1), (fy0 + 27, 2)):          # receding plate seams (no verticals: they read as brick)
+        img[(yy >= sy) & (yy < sy + sh) & ((xx < ML * 8) | (xx >= ML * 8 + 128))] = WI + 1
     # the foot of the wall: a dark plinth, a brass line on top (where the face's floor begins)
     fm = (yy >= WALL_ROWS * 8 - 8) & wall_m
     img[fm] = WI + 1

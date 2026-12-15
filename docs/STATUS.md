@@ -384,6 +384,13 @@ What changed and why: docs/ECONOMY.md.
   the finale steps the dial warmer per lit lamp (`tint warm1/2/3`), a bell `ring` on "And the Deep Clock turns",
   bottom box for Orla's lamp beat, Osk/Tamsin inside their lamps. Still open: the VI stand sits ~24 px right of VI
   (column 16 rows 23-27 are the walk to the chair).
+- Art r11 fixes (review 7.3; blind A/B): the finale's lamps light one by one (alts `lit_iii`, `lit_vi`, `lit_ix`, then
+  `lit4`), each with a warm step (`tint warm1-4`, R:G falling toward lantern gold, XII the biggest), the text box
+  closed and the camera on the whole dial (`pan 16 18`); on the turn the minute hand jumps to XII (alt `turned`:
+  `face_decal(minute=-90)`, only the cells that differ), the `ring` shear is gone. The Warden face's cracks and hub
+  burn red (colours 26-28, slot 0); the face phase's gears sit on drive shafts, the chains hang from a beam, the floor
+  has receding plate seams (plates transparent so the ring shows). Won: lamps 3/3, turn 3/3, caption 3/3, face 3/3.
+  Arms socket collars/conduits tied 1/1/1 (not shipped). Heart alt cells: 58 of 64.
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked

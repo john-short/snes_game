@@ -1006,3 +1006,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   tints sprites (tried for the heart's lamps, art r10). For a warm scene step use `tint warm1-3` (BG only).
 - A `rise` normally ticks only in FieldFrame, so a tide set rising inside a cutscene freezes until the script ends. Use RATE + 128 (`rise 6 130`) to tick it from ScriptFrame too (ep_night, staging r5).
 - `boxtop auto` cannot see a sign or a prop: on scenes about an object (ep_brindle's stone, ep_hook's hook, Hob at the bench in ep_morning) set `boxtop off`/`on` by hand so the box does not cover it.
+- The stage `ring` (BG1/BG2 HOFS shear) reads as screen tearing on a big flat dial (Ch8 art r11, 3/3): use it on busy
+  scenes only. The Mode 7 face plane is at 250/256 chars: a shaft/seam crossing the face's tiles or straddling two tile
+  rows costs a tile per crossing; keep new wall pieces off the face's columns and inside one 8 px row.
