@@ -191,6 +191,14 @@ def to_tiles(img):
     return tiles, mp
 
 
+def placeholder(art):
+    """An empty 8x8-cell enemy picture for 'm7:face' whose palette is colours 16-31 (the hands: slot 0),
+    like m7_argus.placeholder, so the battle's hit flash and fade work on the face's hands."""
+    pal = palette()
+    return dict(tiles=bytes(32), map=[0xFFFF] * 64, w=8, h=8,
+                pal=gfx.palette_bytes(pal[16:32]), ntiles=1)
+
+
 def preview(img, path):
     from PIL import Image
     lit = Image.fromarray(np.array(palette(), dtype=np.uint8)[img], 'RGB')
