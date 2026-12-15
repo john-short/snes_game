@@ -85,7 +85,7 @@ try:
     go(25, 13); p.talk_through('up')                     # chest by the channel
     go(16, 16); p.talk_through('up')                     # milestone I: M. ACADEMY. ASK FOR S.
     for _ in range(8):                                   # north onto Veil's quay
-        if n.map_name() == 'veil':
+        if n.map_name() == 'veil_quay':
             break
         go(18, 1)
         d.step('up'); d.wait(60)
@@ -103,7 +103,7 @@ try:
     if len(party()) != 3:
         raise GameOver(f'Pell did not join (party {party()})')
     snap('pell joins')
-    go(4, 6); p.talk_through('up')                       # the innkeep: rest
+    go(4, 9); p.talk_through('up')                       # Corran, across his desk: rest
     # ---- Veil: across the square to Solenne's garden door ----
     warp_to(7, 10, 'veil', 'down')
     snap('veil')

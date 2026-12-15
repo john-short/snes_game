@@ -203,7 +203,7 @@ def rest_at_inn():
     """From anywhere in Brindle: Rhee's inn (free), back out."""
     stats['inn'] += 1
     go(*INN_DOOR); d.wait(80); n.finish()
-    go(4, 6); n.talk('up', 1, 50); n.finish()
+    go(11, 8); n.talk('up', 1, 50); n.finish()   # Rhee behind her bar
     go(7, 12); d.wait(80); n.finish()
 
 
@@ -238,7 +238,7 @@ warp_to(7, 12, 'brindle')
 snap('village')
 INN_DOOR = (25, 7)
 warp_to(*INN_DOOR, 'inn')
-go(4, 6); n.talk('up', 1, 50); n.finish()
+go(11, 8); n.talk('up', 1, 50); n.finish()
 print('tonics', d.r8('inventory', S['ITEM_TONIC']))
 warp_to(7, 12, 'brindle')
 

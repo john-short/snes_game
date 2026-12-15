@@ -737,20 +737,35 @@ BtAttackAnim:
  ldx bt_cur
  cpx #SLOT_ENEMY*2
  bcs @enemy
+ ; battle party r3: anticipation, smear, impact, follow-through.
+ ; wind-up: pull back 3 px, then hold the coil
  lda #POSE_WINDUP
  sta b_pose,x
- ldy #6
+ ldy #3
+-
+ inc b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ lda #5
+ jsr BtWait
+ ldx bt_cur
+ ; smear: the swing, 12 px over 3 frames
+ lda #POSE_SMEAR
+ sta b_pose,x
+ ldy #3
 -
  lda b_offx,x
  sec
- sbc #1
+ sbc #4
  sta b_offx,x
  jsr BtFrame
  dey
  bne -
+ ; impact: 4 px more (3 - 12 - 4 = 13 px forward: stays clear of the left column)
  lda #POSE_STRIKE
  sta b_pose,x
- ldy #4                  ; 6 + 4*2 = 14 px: stays clear of the left column
+ ldy #2
 -
  lda b_offx,x
  sec
@@ -770,9 +785,18 @@ BtAttackAnim:
  lda b_id,x              ; each hero's own spark (knife, hook, rod, pistol)
  and #$0003
  jsr BtHitSpark
- lda #12
+ lda #6
  jsr BtWait
+ ; follow-through: the swing carries on past the target while the body eases back
  ldx bt_cur
+ lda #POSE_FOLLOW
+ sta b_pose,x
+ ldy #8
+-
+ inc b_offx,x
+ jsr BtFrame
+ dey
+ bne -
  lda #POSE_IDLE
  sta b_pose,x
  stz b_offx,x

@@ -13,26 +13,37 @@
 script e8_after
   music keeper
   text "The four arms of the Clock fold down, slowly, and lie still on the face. The gold spreads out to the rim and stops."
+  pose 10 sit
   text "In the middle of the face, Orla is sitting in the chair again. She's small now. The light in her is thin, like a lamp at the very end of its wick."
   text "Orla: I didn't know how to stop."
   text "Orla: Nobody came, so I held on. And then I couldn't let go. Every time I tried, I thought, if I let this go, it's gone forever. The tide. The stars. Your mother."
+  move player up2
+  pose player kneel
   text "Mira kneels down by the chair, so their faces are level."
   text "Mira[sad]: You don't have to keep it any more."
   text "Mira[sad]: That's the whole rite, isn't it. Somebody comes down, every long winter, and sits one night in the chair, so you can rest. That's all it ever was. Nobody's come for a hundred years."
   text "Mira[sad]: Tonight it's me."
+  emote osk anger 40
   text "Osk[angry]: No."
   text "Osk[angry]: No. Mira. Not alone. You said that at the Rime, 'every keeper climbs the last stair on her own', and the ice shut in my face, and I stood behind it for an hour. You promised me upstairs."
+  pose player none
+  move player face_down
   text "Mira[sad]: I'm not going alone. That's what I worked out. In the hall."
   text "Mira: Father kept me out of the lamp room so nothing would take me. Mother went up on her own and nothing came back. Orla said she'd keep it all herself and look at her."
   text "Mira[sad]: I don't want to hold on to it, Osk. I want to give it. And I want you to hold the lamps while I do."
+  emote pell sweat 40
   text "Pell[angry]: One night. You don't know it's one night. Nobody's done it for a hundred years. The Clock's a hundred years behind. It might want a year. It might want..."
   text "Mira[happy]: Then you'll have to come and wake me up, Pell. You'll think of something. You always do, eventually, after a lot of talking."
   text "Pell[angry]: That isn't funny."
   text "Mira[happy]: It's a bit funny."
+  emote tamsin dots 50
   text "Tamsin says nothing at all for a long moment. Then she straightens her coat."
   text "Tamsin[sad]: Tell us what to hold."
   text "Mira[sad]: The lamps. Twelve, three, six and nine. Light them and hold them till morning. Don't let them go out."
   text "Osk[sad]: ...Three of us. Four lamps."
+  hide osk
+  hide pell
+  hide tamsin
   party osk 11 23 18 right
   party pell 12 16 25 down
   party tamsin 13 9 18 left
@@ -197,6 +208,8 @@ script e8_ep_hask
   fadein
   text "Hask."
   text "The stilt-town stands in the sea again, the way it was built to, with water moving green between the stilts and the children diving off the walkways the moment the tide is high enough."
+  pose 10 sit
+  pose 11 sit
   text "On the elders' platform, three figures sit with their feet over the edge and lines in the water: Elder Maro, Elder Senn, and Osk Varr, fishing, badly."
   text "Elder Senn: You're holding it wrong."
   text "Osk[angry]: I'm holding it fine."
@@ -264,11 +277,12 @@ script e8_ep_road
 
 script e8_ep_veil
   hide player
-  spawn 10 pell 23 16 down
-  spawn 11 scholar 21 18 up
-  spawn 12 novice 23 18 up
-  spawn 13 villager_f2 25 18 up
-  spawn 14 solenne 29 16 left
+  # on the step below the fountain (the Dec 14 Veil: the basin fills 22-25 x 13-16)
+  spawn 10 pell 23 17 down
+  spawn 11 scholar 21 19 up
+  spawn 12 novice 23 19 up
+  spawn 13 villager_f2 25 19 up
+  spawn 14 solenne 27 17 left
   spawn 15 proctor 17 19 right
   music veil
   fadein
@@ -279,6 +293,7 @@ script e8_ep_veil
   text "Pell[sad]: I've lost my place."
   text "Student: You were on the escapement, Master Quine. It lets the time out one tooth at a time. You said that's what a keeper does, too. Lets the light out a bit at a time, so it lasts."
   text "Pell[happy]: Did I? That's rather good. Write that down. ...I'll write that down."
+  pose 14 sit
   text "At the back of the square, Archivist Solenne is sitting on the steps with a letter on her knee, reading it for the third time."
   text "Solenne: From Hob Tolle. Forty years I've waited for that man to write me one civil word. 'Dear Solenne, you were right about the Codex. You were wrong about the footnotes. Hob.'"
   text "Solenne: I'll write back tonight. It'll take me a week to be sufficiently rude."

@@ -17,9 +17,16 @@ script p_prologue
   # warm flare breathing (hwfx.asm)
   swell 46 3
   glow 30 3 50 warm
+  spawn 10 hob 7 11 up
+  speed 10 1
   wait 30
   fadein
-  wait 60
+  wait 30
+  move 10 up3
+  emote 10 music 60
+  wait 70
+  hide 10
+  wait 30
   text "Every island in the Lantern Sea keeps a light.\pAnd every light, the old songs say, keeps the tide."
   text "On Brindle Isle, the keeper was Hob Tolle.\pHe trimmed the wick at dusk and sang to the lamp, as his mother Edda had before him."
   hide 1
@@ -532,6 +539,7 @@ script g_journal
   text "\"The lamp did not fail. It was smothered. The inspector's guard had shut over the wick like a jaw: black iron, stamped with a fouled anchor. No hand closed it.\""
   text "\"Who would put out a light on purpose? The hum runs east, toward the abbey on its rock. The bells answer the Clock. The answer is there.\""
   text "\"The Sunken Abbey lies east of Port Gallow, past the Mawline. If the sea is truly gone, I can walk it. I still have the Varrin chart.\""
+  emote player music 40
   text "Mira[happy]: Walk to the abbey, across the seabed, with a crab after his oil. Of course he would."
   pose player none
   emote player anger 50

@@ -38,7 +38,7 @@ OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'fadein', 'spawn', 'call', 'ret', 'shake', 'ifresult', 'setpos', 'ask',
        'ifparty', 'gameover', 'ending', 'learn', 'speed', 'recalc', 'flash', 'setleader',
        'flood', 'drain', 'slide', 'haul', 'follow', 'rise', 'ifwet', 'relight',
-       'stage']
+       'stage', 'revive']
 OP = {n: i for i, n in enumerate(OPS)}
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
 MEMBERS = {'mira': 0, 'osk': 1, 'pell': 2, 'tamsin': 3}
@@ -426,8 +426,8 @@ class Compiler:
                     b(0); b(0)
                 else:
                     b(int(a[0])); b({'steady': 0, 'fade': 1, 'flicker': 2}[a[1] if len(a) > 1 else 'steady'])
-            elif c == 'boxtop':                    # boxtop on|off
-                b({'on': 1, 'off': 0}[a[0]])
+            elif c == 'boxtop':                    # boxtop on|off|auto (auto: top when Mira is low on screen)
+                b({'on': 1, 'off': 2, 'auto': 0}[a[0]])
             elif c == 'glow':                      # glow X Y R KIND (X, Y map px / 4) | glow off | glow die
                 if a[0] in ('off', 'die'):
                     b(0); b(0); b(0); b(GLOWS[a[0]])
@@ -490,7 +490,7 @@ class Compiler:
             out.append(('sym8', name))
         try:
             if c in ('end', 'close', 'heal', 'save', 'fadeout', 'fadein', 'ret', 'gameover',
-                     'ending', 'recalc', 'flash', 'setleader', 'follow', 'relight'):
+                     'ending', 'recalc', 'flash', 'setleader', 'follow', 'relight', 'revive'):
                 pass
             elif c in ('text', 'ask'):
                 out.append(('str', self.string(a[0])))

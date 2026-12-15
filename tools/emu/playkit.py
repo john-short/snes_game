@@ -449,6 +449,7 @@ class Play:
             self.form = -1
         idle, acted_at, f, waited = 0, -1000, 0, 0
         queued, last_me, items_used = {}, 99, 0
+        snapped = -1
         lost = False                 # bt_result 1 seen while the battle still runs (bt_on): a 'canlose' fight
         on = 'bt_on' in S            # (Argus) sends the party back with HP restored, so field HP can't tell
         while True:
@@ -464,7 +465,9 @@ class Play:
                 d.tap('a', after=8); f += 10
                 continue
             idle = 0
-            if os.environ.get('BATTLE_SNAPS') and f % 60 == 0:
+            every = int(os.environ.get('BATTLE_SNAPS_EVERY', '60'))   # frames between snaps
+            if os.environ.get('BATTLE_SNAPS') and f // every != snapped:
+                snapped = f // every
                 os.makedirs('/tmp/bt', exist_ok=True)
                 d.e.image().save(f'/tmp/bt/{self.stats["battles"]:03d}_{f:05d}.png')
             if song in self.FIGHT and d.r16('bt_mcur') and f - acted_at > 30:
