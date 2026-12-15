@@ -617,3 +617,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   `<room>:top` from build/gfx/clock_rooms.json.
 - Banks: every bank of the 4 MB ROM is assigned. The tileset packer leaves the tail of TS_BANKS empty, so new
   banks come from there (ask the main build thread, which owns the map).
+- Hooks called from LightRestore or every frame (ClockRestore, ClockFrame) must not clobber the `t0-t7`
+  scratch: their callers keep loop counters there. TestFlag uses `t7`, so clockfx's DimWant saves it (entering
+  the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
+  the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
+  (DimApply trashed low RAM).

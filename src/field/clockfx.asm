@@ -83,17 +83,24 @@ ClockRestore:
  rtl
 
 ; A = the dim level the flags ask for (CLK_DIM from WL_MIRA until CL_CROWN, else 0).
+; TestFlag uses t7, and callers keep counters there (map load, fadein's wait), so save it.
 DimWant:
  .ai16
+ lda t7
+ pha
  lda #F_WL_MIRA
  jsl TestFlag
  beq @no
  lda #F_CL_CROWN
  jsl TestFlag
  bne @no
+ pla
+ sta t7
  lda #CLK_DIM
  rts
 @no:
+ pla
+ sta t7
  lda #0
  rts
 
@@ -114,6 +121,7 @@ DimApply:
  A16
  rts
 @off:
+ .a8                     ; the assembler tracks widths in line order: the A16 above is not this path's
  stz cgadsub_shadow
  lda #$E0
  sta coldata_shadow
