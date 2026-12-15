@@ -137,7 +137,7 @@ script g_init
   # 13 = Corvane, 14 = Osk, 15 = Durrow. (The harbour's own actors are Osk's
   # Gristle NPC, Kell and the kelp chest, 1-3: never spawn there.)
   # The marines on the tow rope are the launch picture's animated cells
-  # (tools/art/ts_port.py); `slide` hauls the whole picture away east.
+  # (tools/art/ts_gallow_harbour.py); `slide` hauls the whole picture away east.
   speed player 4
   move player down5 left8
   face player up
@@ -201,28 +201,28 @@ done:
 gone:
   call clear
   end
-# the launch's cells become mud again (rows 8-9 below), and the furrow's
-# straight grooves (13-14, 7) run on east along its path to the brig
+# the launch's cells become mud again (rows 9-10 below: the painted mud repeats every 64 px), and the
+# furrow's straight grooves (11-14, 7; x mod 4) run on east along its path toward the brig
 clear:
-  copytile 15 7 13 7
-  copytile 16 7 14 7
+  copytile 15 7 11 7
+  copytile 16 7 12 7
   copytile 17 7 13 7
   copytile 18 7 14 7
-  copytile 19 7 13 7
-  copytile 20 7 14 7
+  copytile 19 7 11 7
+  copytile 20 7 12 7
   copytile 21 7 13 7
   copytile 22 7 14 7
-  copytile 23 7 13 7
-  copytile 24 7 14 7
+  copytile 23 7 11 7
+  copytile 24 7 12 7
   copytile 25 7 13 7
   copytile 26 7 14 7
-  copytile 27 7 13 7
-  copytile 15 6 15 8
-  copytile 16 6 16 8
-  copytile 17 6 17 8
-  copytile 18 6 18 8
-  copytile 19 6 19 8
-  copytile 20 6 20 8
+  copytile 27 7 11 7
+  copytile 15 6 15 10
+  copytile 16 6 16 10
+  copytile 17 6 17 10
+  copytile 18 6 18 10
+  copytile 19 6 19 10
+  copytile 20 6 20 10
   copytile 15 5 15 9
   copytile 16 5 16 9
   copytile 17 5 17 9

@@ -48,10 +48,16 @@ VOID = col('gran', 0)
 
 # room -> materials
 STYLE = {
-    'gallow_inn': dict(floor='boards', fr='oak', flo=2, wall='inn', cap='oak'),
-    'gallow_shop': dict(floor='boards', fr='pine', flo=2, wall='shop', cap='oak'),
-    'gallow_office': dict(floor='flags', fr='gran', flo=3, wall='office', cap='gran'),
-    'gristle': dict(floor='planks', fr='oak', flo=1, wall='ship', cap='oak'),
+# fan: the daylight in at the door, per room (early-art r4: one identical cone in every room read as a
+# stamp): (length px, spread per px, strong inner part, skew per px, what lies at the door)
+    'gallow_inn': dict(floor='boards', fr='oak', flo=2, wall='inn', cap='oak',
+                       fan=(20, 0.22, False, 0.0, 'coir')),        # a dim taproom: a short, soft wedge
+    'gallow_shop': dict(floor='boards', fr='pine', flo=2, wall='shop', cap='oak',
+                        fan=(38, 0.5, True, 0.0, 'grate')),       # the shop door stands open: broad and bright
+    'gallow_office': dict(floor='flags', fr='gran', flo=3, wall='office', cap='gran',
+                          fan=(32, 0.18, True, -0.45, 'step')),   # low sun through the tower door, slanting
+    'gristle': dict(floor='planks', fr='oak', flo=1, wall='ship', cap='oak',
+                    fan=(12, 0.15, False, 0.0, None)),            # a crack of light at the hatch
 }
 WALL_HI = ('wallp_hi', 'wall_hi', 'swall_hi')
 WALL_LO = ('wallp_lo', 'wall_lo', 'swall_lo')
@@ -67,13 +73,13 @@ RUGS = ('rug_b', 'rug_c')
 # ---------------------------------------------------------------------------
 # textures (world-periodic (h, w, 3) arrays)
 # ---------------------------------------------------------------------------
-def boards_tex(ramp, lo, seed, bw=8, w=64, h=64, butt=(20, 52)):
+def boards_tex(ramp, lo, seed, bw=8, w=64, h=64, butt=(20, 52), vary=0.45, grain=23):
     """Boards running across the room, bw px wide, staggered butt joints, a nail pair at each butt,
     grain streaks; tone per board from lo..lo+1."""
     r = random.Random(seed)
     t = np.zeros((h, w, 3), np.uint8)
     for b in range(h // bw):
-        tone = lo + (1 if r.random() < 0.45 else 0)
+        tone = lo + (1 if r.random() < vary else 0)
         off = r.choice(butt) + (b % 2) * 32
         for y in range(bw):
             yy = b * bw + y
@@ -83,7 +89,7 @@ def boards_tex(ramp, lo, seed, bw=8, w=64, h=64, butt=(20, 52)):
                     c = lo - 1                               # the gap between boards
                 elif y == 1:
                     c = tone + 1 if x % 7 else tone
-                elif (x * 5 + b * 11 + y * 3) % 23 == 0:
+                elif grain and (x * 5 + b * 11 + y * 3) % grain == 0:
                     c = tone - 1                             # grain
                 if (x - off) % w == 0:
                     c = lo - 1                               # butt joint
@@ -109,7 +115,8 @@ class Rooms(Scene):
         self.tex = {
             ('boards', 'oak'): boards_tex('oak', 2, 3, bw=8),
             ('boards', 'pine'): boards_tex('pine', 2, 5, bw=8),
-            ('planks', 'oak'): boards_tex('oak', 1, 9, bw=4, butt=(12, 44)),
+            # the cabin: narrow deck planks, but calm (r4: bw 4 with per-plank tones read as noise)
+            ('planks', 'oak'): boards_tex('oak', 1, 9, bw=6, butt=(12, 44), vary=0.15, grain=0),
             ('flags', 'gran'): flags_tex(17),
         }
 
@@ -264,6 +271,30 @@ def paint_front(v, kind, X0, X1, Y, door_px):
     v.base[Y:Y + 16, dx + 14] = col('oak', 1)
 
 
+def compass(v, cx, cy, r=22):
+    """A brass compass rose inlaid in the office floor (oval: the floor is seen at the 3/4 angle)."""
+    yy, xx = np.mgrid[0:v.h, 0:v.w]
+    d = np.hypot(xx - cx, (yy - cy) * 1.6)
+    ring = (d >= r - 2) & (d < r)
+    v.base[ring] = col('gold', 1)
+    v.base[(d >= r) & (d < r + 1)] = col('gran', 1)
+    inner = (d < r - 2)
+    v.base[inner & ((xx + yy) % 2 == 0)] = col('gran', 2)
+    v.base[(d >= r - 6) & (d < r - 5)] = col('gold', 0)
+    for k in range(16):
+        a = k * math.pi / 8
+        ln = (r - 3) if k % 4 == 0 else (r - 9) if k % 2 == 0 else (r - 13)
+        for j in range(int(ln)):
+            x = cx + int(round(math.cos(a) * j))
+            y = cy + int(round(math.sin(a) * j / 1.6))
+            v.base[y, x] = col('gold', 3 if k % 4 == 0 else 2)
+            if k % 4 == 0 and j < ln - 4:                     # the main points have a dark half
+                x2 = cx + int(round(math.cos(a + 0.12) * j)); y2 = cy + int(round(math.sin(a + 0.12) * j / 1.6))
+                v.base[y2, x2] = col('gold', 0)
+    v.base[cy - int(r / 1.6) - 3:cy - int(r / 1.6), cx - 1:cx + 2] = col('red', 1)    # north
+    v.base[cy, cx] = col('gold', 4)
+
+
 def paint_rug(v, X0, Y0, w, h, kind):
     """A woven rug over w x h px: a border, a field with a lozenge pattern, fringe at the short ends."""
     field, border, motif = (('wool', 1), ('wool', 4), ('wool', 2)) if kind == 'rug_b' else \
@@ -319,7 +350,8 @@ def paint_room(v, nm, m, oy, pal, canv, oldts):
     # wear: paler boards on the walking line from the door up the room
     lane = room & (np.abs(xx - (door * CELL + 8)) < 10 + (fy1 - yy) * 0.25) & (yy > fy1 - 72)
     lane &= ((xx // 2 + yy // 2) % 2 == 0) | (np.abs(xx - (door * CELL + 8)) < 5)
-    lighten(v, lane & ((xx * 3 + yy * 5) % 7 < 3), 1)
+    if nm != 'gristle':                                      # (the cabin is too small to have a path worn)
+        lighten(v, lane & ((xx * 3 + yy * 5) % 7 < 3), 1)
     # light: window pools, the hearth, lamps, the door
     for x in range(W):
         if g[2][x] in ('win', 'swin'):
@@ -345,15 +377,32 @@ def paint_room(v, nm, m, oy, pal, canv, oldts):
             wallm = (yy >= Y + 2 * CELL) & (yy < Y + 4 * CELL) & (xx >= fx0) & (xx < fx1)
             lighten(v, wallm & (r < 11), 1)
             lighten(v, wallm & (r >= 11) & (r < 16) & ((xx + yy) % 2 == 0), 1)
+    flen, fspread, fstrong, fskew, fmat = st['fan']
     t = (Y + (H - 1) * CELL) - yy                            # the door's daylight fan
-    fan = room & (t > 0) & (t < 30) & (np.abs(xx - (door * CELL + 8)) < 5 + t * 0.35)
-    lighten(v, fan & ((t < 18) | ((xx + yy) % 2 == 0)), 1)
-    # the coir mat in the fan
+    fc = door * CELL + 8 + fskew * t
+    fan = room & (t > 0) & (t < flen) & (np.abs(xx - fc) < 4 + t * fspread)
+    lighten(v, fan & ((t < flen * 0.6) | ((xx + yy) % 2 == 0)), 1)
+    if fstrong:
+        lighten(v, fan & (t < flen * 0.45) & (np.abs(xx - fc) < 2 + t * fspread * 0.6), 1)
+    # what lies at the door
     mx, my = door * CELL + 3, Y + (H - 2) * CELL + 6
-    v.rect(mx, my, 10, 8, col('ochr', 0))
-    for y in range(my + 1, my + 7):
-        for x in range(mx + 1, mx + 9):
-            v.base[y, x] = col('ochr', 2 if (x + y) % 3 else 1 if (x - y) % 4 else 3)
+    if fmat == 'coir':                                       # a coir mat
+        v.rect(mx, my, 10, 8, col('ochr', 0))
+        for y in range(my + 1, my + 7):
+            for x in range(mx + 1, mx + 9):
+                v.base[y, x] = col('ochr', 2 if (x + y) % 3 else 1 if (x - y) % 4 else 3)
+    elif fmat == 'grate':                                    # an iron foot grate set in the boards
+        v.rect(mx - 1, my + 1, 12, 7, col('gran', 0))
+        for x in range(mx, mx + 10, 2):
+            v.rect(x, my + 2, 1, 5, col('gran', 3))
+    elif fmat == 'step':                                     # a worn granite step and a boot scraper
+        v.rect(mx - 3, my + 3, 16, 5, col('gran', 5))
+        v.rect(mx - 3, my + 3, 16, 1, col('gran', 6))
+        v.rect(mx - 3, my + 7, 16, 1, col('gran', 2))
+        v.rect(mx + 14, my + 1, 5, 1, col('gran', 1)); v.rect(mx + 14, my + 2, 1, 3, col('gran', 1))
+        v.rect(mx + 18, my + 2, 1, 3, col('gran', 1))
+    if nm == 'gallow_office':                                # a compass rose let into the flags
+        compass(v, 6 * CELL + 8, Y + 7 * CELL + 12)
     # contact shadow: under the back wall, along the side walls, in the front corners
     top = room & (yy < fy0 + 3)
     darken(v, top, 2)

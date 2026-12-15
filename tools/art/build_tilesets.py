@@ -13,7 +13,6 @@ import ts_village  # noqa: E402
 import ts_interior  # noqa: E402
 import ts_cave  # noqa: E402
 import ts_seabed  # noqa: E402
-import ts_port  # noqa: E402
 import ts_wreck  # noqa: E402,F401
 import ts_halvard  # noqa: E402
 import ts_abbey  # noqa: E402
@@ -22,6 +21,7 @@ import ts_veil_city  # noqa: E402
 import ts_brindle  # noqa: E402
 import ts_gallow_town  # noqa: E402
 import ts_gallow_rooms  # noqa: E402
+import ts_gallow_harbour  # noqa: E402   (after the Halvard: vc_kit ramps are global, last import wins)
 import ts_archive  # noqa: E402
 import ts_fort  # noqa: E402
 import ts_tower  # noqa: E402
@@ -41,7 +41,7 @@ TILESETS = [
     ('cave_tide', lambda out: ts_cave.build_cave('cave_tide', 'tide', out)),
     ('cave_deep', lambda out: ts_cave.build_cave('cave_deep', 'deep', out)),
     ('seabed', ts_seabed.build_seabed),
-    ('port', ts_port.build_port),
+    ('gallow_harbour', lambda out: ts_gallow_harbour.build_harbour(out)),   # Gallow's harbour floor, painted (r4; was `port`)
     ('wreck', lambda out: ts_halvard.build_halvard(out, 'wreck')),      # the Halvard, painted (halvard_plan.py)
     ('abbey', ts_abbey.build_abbey),
     ('abbey_cl', lambda out: ts_abbey.build_abbey(out, 'abbey_cl')),
