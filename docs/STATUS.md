@@ -305,6 +305,10 @@ What changed and why: docs/ECONOMY.md.
 - Art fix r2c: plate floors greyed (`_grey_plates`, ground slots 2-7/13-14 of brass/ember/ember_low 45% to grey).
   Floor saturation on screen: escapement 0.17, gears 0.22, pendulum 0.14, keepers 0.20, wells 0.19, crown 0.17,
   heart 0.30 (was 0.28-0.36; STYLE_GUIDE ground budget 0.35).
+- Art fix r3 (review r3 7.5/10, milestones/ch8-art-r3): `clock` backdrop floor greyed (battle floor S 0.16 vs field
+  0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
+  points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
+  band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
 - Pendulums are live `swing` actors (build thread); the Warden fight shows the painted Mode 7 face
   (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
 
@@ -870,6 +874,10 @@ What changed and why: docs/ECONOMY.md.
 - r7 (Ch7 art r2 P2-6): the Long Gun is `navalgun:long` (a four-truck naval carriage; the Ch6 Bombard keeps the
   sledge), the Gun Captain is drawn at 54 px (1.35x; `captain:marine`), Corvane keeps the 60 px human-boss
   allowance, and `meridian_guns` places the Captain between the two guns (pos override) instead of on gun 2.
+- r8 (portrait costume pass, Dec 15): Proctor Fenwick has his own sheet (`fenwick`, palette 44 plum, spectacles;
+  lantern_1 and the ending), Brannock a red sash (`sash` is now 2 px wide), Tamsin's hair and skin one step lighter
+  to match battle. Vash keeps epaulettes and buttons: a gold sash between them read as a 'Z' at 16 px. Orla's song
+  picture: a four-value robe with folds, lit brass hair, a warm rim from the dial (Ch8 art r3).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -1222,6 +1230,12 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   big clicks): faded. SFX: CANNON for broadside/cannon FX, SWING for the pendulum, SLASH for bladed enemies
   (BF_BLADE), longer swing, clash with a bell ring.
 - Scenes: corvane after the duel, clash wait 40, new corvane_box for Imogen's roof; the gate song brighter.
+- r2 (7.5/10, reviews/audio-ch7m2-ending-r2): roof fade; credits.mml plays once and ends on a fading tonic;
+  no silent lead-ins on keeper_v1/v4 and corvane_box; keeper_v1 carries from the Sing fight into e8_after and
+  fades before keeper_v4; the crown's door is a trigger (n8_heart) that fades the song before the warp, and
+  clock_heart has no map song; slash/cannon louder, new `musket` SFX (Aim, Deadeye, Smoke Shot); `step` SFX
+  removed (unused; the bank ends at $CFFF exactly); home brighter. Open: SLASH may still sit under corvane_duel
+  (no bytes left for more), small clicks in meridian_guns and corvane_duel.
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):

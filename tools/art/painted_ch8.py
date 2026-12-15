@@ -362,8 +362,21 @@ def the_warden(variant='warden'):
     p.tube([(78, 66), (74, 72), (74, 86)], 3.4, 3.2, BR)
     p.blob(26, 64, 4, 3, BR); p.blob(78, 64, 4, 3, BR)
     # Orla: light given a body, sitting upright, robe falling over the seat
-    p.poly([(40, 56), (64, 56), (70, 86), (34, 86)], lambda x, y: 12 if x < cx + 4 else 14)
-    p.blob(cx, 52, 10, 12, L, rim=14)
+    # (Ch8 art r3: she read as a flat pale cut-out) the robe in four values, lit from the upper left, deep
+    # folds in the iron grey, and a warm rim from the gold dial behind her on both edges
+    def robe(x, y):
+        t = (x - 34 - (y - 56) * 0.2) / 36.0
+        return 13 if t < 0.18 else 12 if t < 0.5 else 14 if t < 0.82 else 11
+    p.poly([(40, 56), (64, 56), (70, 86), (34, 86)], robe)
+    for (x0, y0, x1, y1, c) in ((44, 60, 41, 85, 14), (50, 62, 49, 85, 14), (57, 61, 60, 85, 11),
+                                (62, 64, 66, 85, 11), (47, 70, 45, 85, 12)):
+        p.line(x0, y0, x1, y1, c)
+    p.line(34, 86, 70, 86, 11)
+    for y in range(57, 86, 2):                                     # warm rim, both edges (the dial light)
+        xl = 40 - (y - 56) * 6 / 30.0
+        xr = 64 + (y - 56) * 6 / 30.0
+        p.set(xr, y, 6); p.set(xl, y + 1, 5)
+    p.blob(cx, 52, 10, 12, [11, 14, 12, 13], rim=6)
     # brass at her: a keeper's collar and a lantern pin, seams of brass in her
     p.line(cx - 6, 43, cx + 6, 43, 5); p.set(cx, 44, 6)
     p.line(cx - 4, 60, cx - 1, 78, 5); p.line(cx + 5, 60, cx + 7, 80, 4)
@@ -374,10 +387,11 @@ def the_warden(variant='warden'):
     p.tube([(cx - 9, 46), (cx - 18, 56), (30, 64)], 2.8, 2.4, L)
     p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
     # head: a calm face of light, hair of brass wire swept back
-    p.blob(cx + 1, 32, 6.5, 8, L, rim=14)
+    p.blob(cx + 1, 32, 6.5, 8, [14, 12, 13], rim=6)
     p.poly([(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)], 5)
-    for k in range(3):
-        p.line(cx - 5 + k * 2, 26, cx - 9 + k * 2, 40, 4)
+    for k in range(4):                                              # brass-wire hair falling behind, lit strands
+        p.line(cx - 5 + k * 2, 26, cx - 9 + k * 2, 42, 4 if k % 2 else 5)
+    p.line(cx - 4, 25, cx + 5, 24, 6); p.set(cx - 6, 30, 6)
     if variant == 'warden':                                         # the Warden: eyes open, cold
         p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
         p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)

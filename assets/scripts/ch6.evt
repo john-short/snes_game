@@ -132,6 +132,10 @@ home_end:
 
 script s6_hob_bed
   ifnot CH5_END -> made
+  if IB_DONE -> chair
+  if VEIL_LIT -> veil
+  if MIRE_LIT -> mire
+  if IA_DONE -> abbey
   if GALE_LIT -> gale
   if SKERRY_LIT -> lit
   text "Hob: The Skerry Light first, past Hask. Take Osk home. Gale Rock after, never before: the Admiralty holds it, and you'll want the Varrin light at your back. And come back after, so I can see you."
@@ -146,6 +150,25 @@ gale:
   end
 made:
   text "Father's bed, made up tight, the blanket squared off the way he does everything."
+  end
+abbey:
+  text "Hob: Rhee says the abbey's standing in water to its doorstep, and every Tidewife walked up out of it dry. That was you."
+  text "Hob: The Mire Light next: the Tidewives' own tower, out in the fog. Take a lamp you trust, and don't step off the boards."
+  end
+mire:
+  text "Hob: Three lit, and the Mire running wet. Good. Now the Veil Lantern, on the scholars' island."
+  text "Hob: The Admiralty's had a frigate off Veil since the Skerry burned, shelling the town to keep that lamp dark. Pell's school is under those guns. Go carefully, and go soon."
+  end
+veil:
+  ifnot MIRE_LIT -> veilfirst
+  text "Hob: Four. That leaves the Rime, south across the ice, where the sun won't come up for you. Liss's tower."
+  text "Hob: Wrap up warm, girl. I mean it."
+  end
+veilfirst:
+  text "Hob: The Lantern's lit, and the guns off Veil have stopped. That leaves the Mire Light, the Tidewives' tower, out in the fog. Take a lamp you trust, and don't step off the boards."
+  end
+chair:
+  text "Father's bed, empty, the blanket thrown back. He's in the chair by the window, where he can see the towers."
   end
 
 # ===========================================================================

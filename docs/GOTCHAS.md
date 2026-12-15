@@ -590,6 +590,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   up from it; the ray builder draws both rays in one mirrored pass (ray 2 = `2*mid` minus ray 1), split in two
   halves on alternate frames (`fx_racc` carries the accumulator). FxShRays' scratch must stay clear of `fx_s+26`
   (FxWindows' dissolve count) and `fx_s+30` (no-publish flag).
+- **`flash` is a white wash of the whole screen**: keep it for magic. Guns use a warm capped add instead
+  (`tint ADD_STAGE CW_ALL 12 6 0`, 1 frame) with a muzzle flash at the caster (`emuzzle`/`MUZZLER` faces right
+  for enemies; `muzzle` faces left for the party) and drifting smoke (`esmoke`): FX['cannon'] (Ch7 art review r2).
 - **`flashslot` on a boss makes a flat white silhouette**, and heal motes read as green "healing" on an enemy:
   song verses and Orla's release use glimmer sparks and a mild screen `flash` instead.
 - **The party hurt flash tints the hero's own palette in place** (FxHurtTint, called from BtDrawMember): while
@@ -850,6 +853,14 @@ merge, since an edit to the same line by two threads keeps both versions.
   tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
   it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.
   Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.
+- Painted rooms: a large solid area of new colours on 8x8 tiles that also hold another palette's pixels (a cast
+  shadow over a statue) can push that palette's colours out of Tileset.unify's palette 7 (15 kept, by count):
+  the stone came out gold. Keep such tiles' pixel mix as it was, or check maps_png after the change.
+- A `# comment` in an .evt line with an apostrophe (`Sing's`) breaks scriptc (shlex: "No closing quotation").
+- The sound bank is full to $CFFF (Dec 15): a new SFX costs its bytes padded to whole bars plus 2 table bytes;
+  free room by trimming notes in sfx.mml or dropping an unused SFX (SFX ids are by name, so removing one is safe).
+- A map warp plays the new map's song before its init script runs: to open a scene in silence, give the map
+  SONG_NONE and fade the old song in a trigger script before `warp` (ch8 n8_heart), not `music none` in the init.
 - **TV-safe frames (Dec 15).** No window frame on col 0, col 31, row 0 or row 27: frames span cols 1-30, rows
   1-26 (ARCHITECTURE "TV-safe layout"). A list inside a window ending on row 26 must stop at row 25
   (`m_ly + 2 * m_vis <= 26`): a list clear (`MnListDraw` fills `m_vis` rows) or a full-width `Bg3FillRect`

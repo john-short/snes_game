@@ -11,7 +11,7 @@
 # twelve 16,9, three 24,18, six 16,26 and nine 8,18; the party stands at 16,23)
 # ===========================================================================
 script e8_after
-  music keeper
+  music keeper_v1           # the Sing song carries on from the fight (audio r2 P2-3)
   text "The four arms of the Clock fold down, slowly, and lie still on the face. The gold spreads out to the rim and stops."
   pose 10 sit
   text "In the middle of the face, Orla is sitting in the chair again. She's small now. The light in her is thin, like a lamp at the very end of its wick."
@@ -66,6 +66,8 @@ script e8_chair
   pose player sit
   text "Mira sits down in the keeper's chair."
   text "It's an ordinary chair. It's worn pale on the arms where a thousand years of hands have held on. She puts her hands where theirs were."
+  music fade                # the fight verses fade, then the Clock song (audio r2 P2-3)
+  wait 40
   music keeper_v4
   text "Then she sings it once more, quietly, for the Clock this time and not against it: all of it, start to finish, the way nobody on the Lantern Sea has sung it for a hundred years."
   sfx bell
@@ -118,10 +120,10 @@ script e8_morning
   fadein
   wait 40
   text "Morning."
-  text "Grey light, and gulls, and a sound Mira has known every day of her life except the last few weeks and has never once listened to properly: the sea, against the harbour wall, right underneath."
+  text "Grey light, gulls, and a sound Mira has heard all her life and never once listened to: the sea, against the harbour wall, right underneath."
   text "She's lying on the floor of Brindle's lamp room, by the lamp. The lamp is lit. Somebody has put a blanket over her."
   text "In the keeper's chair by the window, Father is asleep with his mouth open, his stick on the floor beside him, his bad side held carefully away from the chair arm."
-  text "Mira gets up, very slowly. Everything aches, the way it does after a fever. It's a good ache. It's the ache of something that's coming back."
+  text "Mira gets up, slowly. Everything aches, the good ache of something coming back."
   pose player none
   move player face_up
   text "She goes to the lamp. The wick wants trimming. It's burned all night."
@@ -136,14 +138,13 @@ script e8_morning
   text "Hob: Who taught you that one?"
   text "Mira[happy]: You did. When I was a baby in a fish basket. You just didn't know I was listening."
   text "Hob: ...Huh."
-  text "Hob: The lamp lit itself at midnight. I saw it from my bed. Rhee said I'd split my side open on the stair. I said I'd split it open in the bed if I didn't go. It took me an hour."
-  text "Hob: And then at dawn you were on the floor. Just there. I didn't hear you come up the stair. I don't think you came up the stair."
+  text "Hob: The lamp lit itself at midnight. I saw it from my bed. Took me an hour to get up the stair. And at dawn you were on the floor, just there. I don't think you came up the stair."
   text "Mira[sad]: I came up the chain. I was the light, Father. All night. And then I wasn't, and I was here."
   text "Hob looks at her for a long time, the way he looked at her in the oubliette, as if he's checking she's all there."
-  text "Hob: You were the light for a night. Like the old keepers. Like the rite. Your mother said they used to do that, the old keepers, once in a long winter. I thought it was a story."
+  text "Hob: You were the light for a night. Like the old keepers, once in a long winter. Your mother said they did that. I thought it was a story."
   text "Mira[happy]: It isn't a story. It's a rite. And somebody'll have to go down again, some winter. It doesn't have to be me every time. That's the point. It goes round."
   text "Hob opens his mouth, and shuts it again, and doesn't say anything at all."
-  text "He bends, carefully, and picks up his stick, and puts it across his knees. He doesn't get up."
+  text "He picks up his stick and lays it across his knees. He doesn't get up."
   text "Hob: It's yours. The lamp. I'm not giving it to you. It was always going to be yours. I was only keeping it warm."
   text "Mira[happy]: You'll still have to help. Your knees are terrible, but your hands are good."
   text "Hob: My knees are fine."
@@ -155,8 +156,8 @@ script e8_morning
   party pell 12 8 9 up
   party tamsin 13 7 9 up
   text "They come up into the lamp room all at once, wet to the knees, Osk with his ears flat and Pell with his spectacles fogged and Tamsin with her coat buttoned wrong."
-  text "Osk[surprised]: The sea came up the Gate stair at dawn like somebody pulled a plug the wrong way. We'd have drowned on the steps, only Teo came round the point in the Gristle on the first tide, shouting."
-  text "Pell[surprised]: The Clock let us go. The lamps went out in our hands at sunrise, all four at once, and the lift came up, and the hall was empty. All the statues. Just plinths."
+  text "Osk[surprised]: The sea came up the Gate stair at dawn. We'd have drowned on the steps, only Teo came round the point in the Gristle, shouting."
+  text "Pell[surprised]: The lamps went out in our hands at sunrise, all four at once, and the lift came up, and the hall was empty. Just plinths."
   text "Tamsin[sad]: And the twelve o'clock lamp was set back on its stand. Trimmed. Still warm."
   text "Mira[sad]: She gave it back."
   text "Tamsin[sad]: She gave it back."
@@ -285,7 +286,7 @@ script e8_ep_veil
   spawn 12 novice 23 19 up
   spawn 13 villager_f2 25 19 up
   spawn 14 solenne 27 17 left
-  spawn 15 proctor 17 19 right
+  spawn 15 fenwick 17 19 right
   music veil
   fadein
   text "Veil."
@@ -352,6 +353,8 @@ script e8_ep_roof
   text "Tamsin[sad]: He'd have liked that."
   text "They stay on the roof a long time, counting. It comes to seven every time."
   sky off
+  music fade                # (audio r2 P1: corvane_box hard-cut into home)
+  wait 30
   fadeout
   warp ep_home 8 9 up
 

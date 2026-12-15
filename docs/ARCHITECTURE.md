@@ -288,21 +288,23 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 ## The Deep Clock (field/clockfx.asm, bank $EB; Chapter 8)
 - Pendulums: NPCs with move `swing` (mapc MOVES 6). The home cell is the bottom of the arc. `ClockFrame` (after
   `DrawActors` in FieldFrame and ScriptFrame) moves each one along `PendTab` (clockfx_art.py: 256 phases, pivot
-  112 px up, +-42 degrees; phase = frame_count + home y) and draws a 32x32 brass bob (OBJ tiles 160-163,
+  112 px up, +-42 degrees; phase = frame_count + home y, or frame_count/2 + home y for an actor with
+  speed 1 (script op `speed`), half rate, for the teaching ledge) and draws a 32x32 brass bob (OBJ tiles 160-163,
   176-179, 192-195, 208-211) on a rod of 8x8 segments (OBJ tiles 224-240, one per slope) up to the pivot, a
   fixed world point 112 px above the home cell (on the face of the ledge above) held by an iron bracket (OBJ
   tiles 241-242), in the actor's sprite palette. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
   `ClockCheck` (FieldMain, after SightCheck) runs the actor's script once per pass when the bob reaches the
   player (|dx| < 18, dy -40..24; re-armed at |dx| >= 40).
 - Tick: HDMA ch7 (see the channel table) on the escapement, gears and pendulum maps: a band of shade
-  (INIDISP 13/11/13, 8 lines each) running down the screen, never during a fade (`inidisp_shadow` != 15).
+  (INIDISP 12/10/12, 8 lines each) running down the screen, never during a fade (`inidisp_shadow` != 15).
 - Mira's lantern: on the wells, crown and heart, from `WL_MIRA` until `CL_CROWN`, a fixed-colour subtract
-  (`CLK_DIM`) on BG1/BG2/OBJ/backdrop. `DimTick` re-reads the flags every 8 frames and steps one level, so the
+  (`CLK_DIM`, one less on the crown, already the darkest room) on BG1/BG2/OBJ/backdrop. `DimTick` re-reads the flags every 8 frames and steps one level, so the
   light drains while the scene that sets `WL_MIRA` plays, and comes back at `CL_CROWN`, with no script op.
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
-  a dark one; for the Warden's second phase through a BtM7Init variant (the Ch8 build thread).
+  a dark one, `M7ClockSteps` for the dark-to-gold wake (`BtM7Wake`), and `M7ClockGlowHdma`, a ch2 sky-format
+  table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as
@@ -352,7 +354,8 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
 - **letterbox**: ch7 writes TM per line: the bars show only BG3, so the dialogue box still draws over them. Bars
   slide 2 px a frame.
 - **aurora** (also map flag `aurora` 1024: rime_isle): two ribbons (windows 1 and 2, every 2 lines) drift and
-  breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`); anchored to half the camera.
+  breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`, 8 fade levels x 64 phases: full above screen line 48, gone from line 104, so only the
+  sky band glows and the snow and tower brick below stay untinted); anchored to half the camera.
 - **memory**: the flashback filter: mosaic up (BG1/BG2, not the text), the stage tint 1 (sepia) on or off, mosaic
   down. Liss's log on rime_top.
 - **chart** (the Ch4 Codex reading, x_ledger): the Mode 7 plane holds the Codex's chart (tools/art/hwchart.py ->
