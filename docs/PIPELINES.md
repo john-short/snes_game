@@ -578,7 +578,7 @@ of all four in `$F1` (`BattlePartyPtr2`; `PARTY_BANKS`). The attack (`BtAttackAn
 5 frames), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 6, follow-through (8 frames easing back), idle;
 victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victory is their own (Osk plants the
 harpoon, Tamsin holds a smoking pistol by the shoulder; r14: Osk punches from a crouch then leaps with the harpoon up, Tamsin
-holds the pistol down smoking then raises it in a jump). Tamsin's pistol is `battle_rig.PISTOL_LEN()` px (10 since r14).
+holds the pistol down smoking then raises it in a jump). Tamsin's pistol is `battle_rig.PISTOL_LEN()` px (8 since r15; 10 read as a sword). Idle overrides in R11 use key 0 and carry into the breath frame 10.
 Tamsin and Mira get `rim_light(back2=True)`: the back edge two ramp steps up so they hold on dark stages. Pose overrides that
 won blind A/Bs live in `battle_party.R11` by ask (`R11_ON`); `R11_OFF=ask,...` (and `rim`, `pistol`) builds without one, for A/B sheets. Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.

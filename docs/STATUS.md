@@ -1068,6 +1068,11 @@ What changed and why: docs/ECONOMY.md.
   - A back-light rim two ramp steps up on the back edge of Tamsin and Mira (`rim` flag, rim_light back2), 2-0-1.
   - Still flagged: legs frozen through Osk's and Tamsin's attacks, first victory beats read hunched, and dark boots
     sink on dark stages.
+- Battle party r15: Tamsin's pistol is 8 px and at idle she carries it raised at the chest (`grip` ask and the `short`
+  flag), won 2-1 (milestones/battle-party-r15). The 10 px pistol held low read as a sword at real size. Still flagged:
+  the motion frame's speed lines read as a cutlass swipe, and the gun is hidden in the wind-up.
+- A 3D full-body rig prototype of Tamsin (ray-cast volumes, IK) lost an in-game A/B 3-0 and was not kept in the repo
+  (milestones/battle-party-3d/review/ab.md, scripts/).
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
