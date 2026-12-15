@@ -46,9 +46,7 @@ script f_scav
   end
 osk:
   text "Scavenger: You're walking with a Varrin? Brave. Folk in Gallow say they knew the sea was going and never told a soul."
-  cast osk
   text "Osk: Folk in Gallow say a lot of things."
-  uncast
   end
 after:
   text "Scavenger: Heard you pulled a man out of the Halvard. Good on you. That hulk gives me the shivers."
@@ -85,6 +83,7 @@ script f_mawline
   text "Osk: Varrin laid them three hundred years ago. Nobody else ever looked down long enough to see them."
   text "Mira[surprised]: Osk, look. On the cairn."
   text "On the top stone, fresh in white chalk: a little lantern, and an arrow pointing east."
+  emote player excl 40
   text "Mira[surprised]: That's Father's mark! He came over here. He had an old Varrin chart, one he won at cards. It's gone from my dresser."
   text "Osk's ears go flat against his skull."
   text "Osk[angry]: A keeper on the Varrin road, with a Varrin chart. Charts like that don't get lost at cards. Who sold a keeper our road?"
@@ -246,9 +245,7 @@ script g_marine
   end
 osk:
   text "Marine: Keep your Varrin on a short rope, miss. Orders are to watch them."
-  cast osk
   text "Osk[angry]: I'd like to see the rope."
-  uncast
   end
 
 script g_lieut
@@ -384,9 +381,7 @@ script gi_varrin_talk
   end
 osk:
   text "Sailor: Osk. Any word of Teo?"
-  cast osk
   text "Osk: Working on it."
-  uncast
   end
 
 # ---- the chandlery ----
@@ -405,6 +400,7 @@ script go_durrow
   text "Mira: I'm looking for my father, Hob Tolle, the keeper on Brindle. He's crossing the seabed to the Sunken Abbey."
   text "Durrow: Hob? Stubborn old goat. Haven't seen him, but if he's walking east he'll hit the Mawline."
   text "Durrow: And who's minding Brindle light while he's off walking?"
+  emote player music 40
   text "Mira[happy]: I am. I'm the keeper now."
   text "Durrow laughs, not unkindly."
   text "Durrow: Are you, now. Then listen, keeper. That trench still has water in it, and it's deep. Only the Varrin ever crossed it on foot."
@@ -420,6 +416,7 @@ thanks:
   text "Durrow: The surgeon says he'll keep his leg. That's more than I'd have bet on."
   text "Mira: There were crates in the hold, Captain. Sealed with lead and stamped with a fouled anchor."
   text "Durrow: The Halvard was supply. Rope, powder, biscuit."
+  emote player anger 40
   text "Mira[angry]: Father found that same stamp. On an iron cap clamped over our lamp the night it went out."
   emote 10 dots 50
   text "Durrow: ...Osk. You've gone quiet. You know that mark?"
@@ -545,9 +542,7 @@ script w_manifest
   setflag READ_MANIFEST
   text "The captain's table has slid against the hull with everything still on it.\pA chart, dividers, and a ledger whose red wax seal is already broken."
   text "The last page has been torn out along the stitching. Not long ago: the torn edge is still white."
-  cast osk
   text "Osk[angry]: Teo. He came in here for the manifest. And he got it, the idiot."
-  uncast
   end
 again:
   text "The captain's ledger, its last page torn out."

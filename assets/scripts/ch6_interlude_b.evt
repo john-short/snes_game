@@ -33,19 +33,14 @@ later:
 script b6_tern
   if IB_STOOD -> done
   pan 16 16 2
-  cast osk pell tamsin
   emote 10 excl 40
   setpos player 16 20
   face player up
-  spawn 7 tamsin 15 21 up
-  spawn 8 osk 17 21 up
-  spawn 9 pell 16 22 up
+  party tamsin 0 15 21 up
+  party osk 0 17 21 up
+  party pell 0 16 22 up
   move player up4
-  move 7 up4
-  move 8 up4
-  move 9 up4
   text "Voice: That's far enough! Admiralty picket, Rime Shelf! Heave to and show your colours!"
-  move player up4
   move tamsin up4
   move osk up4
   move pell up4
@@ -71,7 +66,9 @@ script b6_tern
   text "Tamsin[sad]: Then I'm sorry, Wick."
   emote 10 anger 40
   text "Wick: So am I, ma'am. Tern's company! Clear for action!"
-  uncast
+  hide osk
+  hide pell
+  hide tamsin
   battle kestrel_crew
   cast osk pell tamsin
   pose 10 kneel
@@ -84,6 +81,8 @@ talk:
   # ---- the crew list (Ch5, the Kestrel's log): Tamsin talks them down ----
   text "Tamsin: Then I'll read you something else. Pell. The back of your notebook."
   emote pell dots 40
+  move pell up face_left
+  face tamsin right
   wait 20
   text "Pell hands it over without a word. Tamsin turns to the last page, where he copied out six names in his smallest hand."
   text "Tamsin: Wick Aldous, bosun, of Gallow. Who carried me up the Fort stair the night I broke my ankle on it, and told the surgeon I'd fallen off a horse to spare my pride."
@@ -91,14 +90,20 @@ talk:
   text "Tamsin: Old Pim, of the abbey rock, who signs with a fish. Dace Fell, of Hask, who never says a word and is never wrong."
   text "Tamsin: Ness Corley, of Gale Rock. And Hannah Rook, cook, of the Rime Shelf. Whose home is that way."
   move 14 face_up
+  move pell down face_up
+  face tamsin up
+  pose tamsin armsup
   text "Tamsin points past the Tern at the ice, and the cliff, and the dark."
+  pose tamsin none
   text "Tamsin[sad]: I wrote down where you lived, every one of you, on the day they paid you off. I wrote it in the log so I could find you again when this was done. It isn't done. But I found you."
   text "Tamsin[sad]: The Admiral capped the lamps. I fitted the guards on the wicks myself, I did, along this coast. And the keeper's girl is going up the last tower to take the last cap off, because it's Hannah's home and Mira's mother's lamp, and because it's right."
   text "Tamsin[sad]: That's not in the book, Wick. I've looked. I'm asking you anyway."
   wait 40
   text "A long silence. The Tern's masthead lamp ticks in the cold."
   text "Hannah: ...My mother lived under that light all her life. She used to say you could read by it in your bed at the Shelf, the winter nights. She was sorry for the folk who couldn't."
+  pose 14 kneel
   text "Hannah Rook unbuckles her cutlass and drops it in the snow."
+  pose 14 none
   move 14 left
   text "Hannah: I'm going home, Wick. You can put it in the book."
   text "Dace Fell, who never says a word, drops his too, and goes and stands next to Hannah."
@@ -114,12 +119,12 @@ stood:
   fadeout
   setpos player 14 12
   face player up
-  setpos 7 13 12
-  face 7 up
-  setpos 8 15 12
-  face 8 left
-  setpos 9 12 12
-  face 9 right
+  setpos tamsin 13 12
+  face tamsin up
+  setpos osk 15 12
+  face osk left
+  setpos pell 12 12
+  face pell right
   music camp
   fadein
   text "A fire on the sand in the Tern's lee. Hannah Rook makes a stew out of the Tern's hold and Osk's pack, and nobody asks which is which."
@@ -198,6 +203,7 @@ script b6_home
   text "Rhee: Mira. Mira. Mira Tolle, open your eyes or I'm fetching the bucket."
   text "Mira[sad]: ...Mm. I'm up. I'm awake."
   text "Rhee: You are lying in your boots where Osk put you at dawn yesterday, and you have slept round the clock and half again."
+  emote player excl 40
   text "Mira[surprised]: Yesterday?"
   text "Rhee: I shook you at noon. I shook you at supper. I sat on the end of your bed half the night, the way I sat with your mother."
   move player up
@@ -216,6 +222,7 @@ script b6_home
   text "Hob: Osk says you fell asleep at the tiller and never stirred when he took it. Osk can't take a tiller from a sleeping cat without waking it."
   text "Mira[sad]: I was tired. It was a long way."
   text "Hob: It's a little more each time. Isn't it."
+  emote player dots 40
   text "Mira[sad]: ...A little."
   text "Hob: Your mother was the same. Each lamp she lit, she slept heavier after. She never minded it. She said it was like giving blood: you've plenty, it comes back."
   text "Hob: It came back. Every time. Until the Rime."
@@ -223,6 +230,7 @@ script b6_home
   text "Hob: I know you are. I'm not going to say don't. I said it once, on a note on my desk, and look where it got me."
   text "He laughs, and it turns into a cough, and he holds his side until it passes."
   text "Hob: There's a third verse. To the song. Ilse gave you the second, the one that holds the bells. I've been lying here a month deciding whether to give you the third."
+  emote player excl 40
   text "Mira[surprised]: Why wouldn't you?"
   text "Hob: Because it's the true one. The first verse is the one we sing to the lamp of a morning. The second is the one that holds. The third's the one that says what it costs."
   text "Hob: My mother sang it to me the night before she rowed out to light the Skerry in the great storm, the winter its Varrin keeper lay sick. Liss sang it on this bed, the night before the Rime. I've never sung it since."
@@ -233,10 +241,12 @@ script b6_home
   text "Mira sings it back, line by line. She gets the last line wrong the first time, and right the second."
   text "Mira learned the third verse of the Keeper's Song."
   text "Hob: That's all of it I can give you. The first you'll have when the lamp's yours: I promised your mother. The last I don't know. Liss said it was the Rime Light's, and you learn it up there or not at all. Every keeper climbs the last stair on her own, she said."
+  emote player anger 40
   text "Mira[angry]: Then I'll learn it up there."
   text "Hob: You will. And then you'll come back down, and you'll sleep as long as you like, and I'll sit on the end of the bed and Rhee can do the porridge."
   text "Mira[sad]: Promise?"
   text "Hob: I don't make promises I can't keep, girl. ...That's why I'm making you make it. Come back from the Rime."
+  emote player music 40
   text "Mira[happy]: I'll come back."
   text "Downstairs, something hisses and smells of smoke, and Rhee says a word Mira didn't know she knew."
   text "Hob: There. Somebody's burned the porridge. Go on. Your crew's on the beach. Go and find Liss's tower."
