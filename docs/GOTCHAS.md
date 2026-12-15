@@ -756,5 +756,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   `weapon_post`, battle party r3).
 - Offline review sheets that paste sprites over a backdrop must also draw what the engine adds (the party's ground
   shadows from `BtDrawShadows`), or blind reviewers report "no shadow, the heroes float" (battle party r3 review).
+- A palette cycle only animates pixels still in its palette after Tileset.unify: a tile that mixes palettes (gear
+  teeth over the floor) is redrawn in palette 7, which doesn't cycle. The clock's gears showed 0 changed pixels
+  until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
