@@ -271,4 +271,6 @@ signs:
   5 16 n8_lift
   6 16 n8_lift
   10 9 n8_door
+  14 9 n8_cache
+  15 9 n8_cache
 init: n8_init
