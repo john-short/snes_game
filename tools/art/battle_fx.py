@@ -888,16 +888,16 @@ FX['sing1'] = S(
     ('wait', 16), ('untint', 12), ('wait', 8), ('end',))
 FX['sing2'] = S(
     ('win', 1, W_COLUMN, 8, 0, 0), ('tint', ADD_STAGE, CW_IN, 6, 5, 2, 12), ('spawn', 'glim_up'),
-    ('spawn', 'heal_up'), ('wait', 26), ('spawn', 'glim_spk'), ('wait', 16), ('untint', 12), ('wait', 8),
+    ('spawn', 'glim_spk'), ('wait', 26), ('spawn', 'glim_up'), ('wait', 16), ('untint', 12), ('wait', 8),
     ('winoff',), ('end',))
 FX['sing3'] = S(
     ('win', 1, W_COLUMN, 14, 0, 0), ('tint', ADD_STAGE, CW_IN, 9, 8, 4, 14), ('spawn', 'glim_up'),
-    ('spawn', 'heal_up'), ('flashslot', 12), ('wave', 2, 40), ('wait', 20), ('spawn', 'glim_spk'),
-    ('spawn', 'heal_glow'), ('wait', 20), ('untint', 14), ('wait', 8), ('winoff',), ('end',))
+    ('spawn', 'glim_spk'), ('flash', 8, 6), ('wave', 2, 40), ('wait', 20), ('spawn', 'glim_up'),
+    ('spawn', 'glim_spk'), ('wait', 20), ('untint', 14), ('wait', 8), ('winoff',), ('end',))
 FX['sing4'] = S(
-    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 12, 10, 5, 16), ('spawn', 'keeper'),
-    ('spawn', 'glim_up'), ('flashslot', 20), ('wait', 18), ('flash', 16, 6), ('spawn', 'glim_spk'),
-    ('spawn', 'heal_glow'), ('wait', 26), ('untint', 16), ('wait', 10), ('winoff',), ('end',))
+    ('win', 1, W_RAYS, 2, 0, 0), ('tint', ADD_STAGE, CW_IN, 12, 10, 5, 16), ('spawn', 'glim_spk'),
+    ('spawn', 'glim_up'), ('wait', 18), ('flash', 10, 4), ('spawn', 'glim_spk'),
+    ('spawn', 'glim_up'), ('wait', 26), ('untint', 16), ('wait', 10), ('winoff',), ('end',))
 
 ART_FX = {   # party arts
     'Glimmer': 'glimmer', 'Mend': 'mend', 'Beacon': 'buff', 'Radiance': 'radiance',
@@ -985,9 +985,9 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he g
     ('sfx', 'THUD'), ('sink', 10, 30), ('wait', 40), ('sfx', 'DISSOLVE'), ('shred', 56, 0), ('wait', 58),
     ('erase',), ('sink', 0, 1), ('wait', 12), ('end',))
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
-    ('sfx', 'REVIVE'), ('flashslot', 30), ('tint', ADD_ALL, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'heal_up', 8, 6), ('shred', 64, 2), ('wait', 66), ('erase',),
-    ('flash', 31, 20), ('untint', 30), ('wait', 30), ('end',))
+    ('sfx', 'REVIVE'), ('tint', ADD_ALL, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
+    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('shred', 64, 2), ('wait', 66), ('erase',),
+    ('flash', 16, 12), ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
     ('sfx', 'THUD'), ('shred', 36, 1), ('rect', 'dustbig', 2, 8), ('wait', 38), ('end',))

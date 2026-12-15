@@ -360,14 +360,10 @@ BtDrawMember:
  sbc #23
  sta t1
  ; palette = hero id (BtLoadPal puts the four tinted hero palettes in 0-3);
- ; the red flash uses PAL_HURT
+ ; the hurt flash tints that palette in place (FxHurtTint)
+ jsl FxHurtTint
  lda b_id,x
  and #$0003
- ldy b_hit,x
- cpy #8
- bcc +
- lda #PAL_HURT
-+
  xba
  asl a
  ora #$2000              ; priority 2
