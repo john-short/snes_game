@@ -189,3 +189,7 @@ the party at L44). The chain reaches the Clock at L43 and the Warden at L45 afte
 Why most bosses still leave 50-65% HP: a party that heals at 30% stays high until a boss lands a burst, so pushing
 damage up turns fights into coin flips (see round 2). HP is the lever, and it lengthens fights rather than lowering
 the median much. A player who heals less carefully than the bot will feel more pressure than these numbers say.
+- Follow-ups from the Ch6/Ch7 play reviews r2: the Mire's trash (Bog Toad, Mire Leech, Peat Shambler) gives 0.7x XP
+  (one tower took the party L32 to 37); the Prime Lens attack 1.2 -> 1.1 (85% under `--human`); the Kestrel crew
+  (Interlude B fight route, entered with Pell down) hits ~10% softer. Corvane waits for the main builder's half-HP
+  lamp phase.

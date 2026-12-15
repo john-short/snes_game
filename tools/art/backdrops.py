@@ -32,7 +32,7 @@ BANKS = list(range(0xC0, 0xD0))   # LZR-packed since Dec 15: 30 backdrops fill $
 ORDER = ['beach', 'cave', 'flats', 'abbey', 'archive', 'fort', 'skerry', 'rime', 'gale', 'mire',
          'lantern', 'seabed', 'clock', 'den', 'hold', 'crypt', 'belfry', 'road', 'gallow', 'veil', 'shoals',
              'skerries', 'squall', 'sump', 'veilreach', 'rimeshelf', 'gate_cave', 'archive_read',
-             'clock_conduit', 'heart', 'meridian', 'meridian_qd', 'meridian_hold']
+             'clock_conduit', 'heart', 'meridian', 'meridian_qd', 'meridian_hold', 'clock_well']
 
 
 def grad(c, y0, y1, cols, period=4):
