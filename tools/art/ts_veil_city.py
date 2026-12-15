@@ -662,10 +662,14 @@ class Veil(Scene):
         # lit cap and shaded underside
         oy = ccy - 9
         clumps = []
-        for _ in range(44):
+        for _ in range(30):
             a = rnd.uniform(0, 2 * math.pi)
-            d = math.sqrt(rnd.uniform(0, 1)) * r * 0.72
-            clumps.append((ccx + math.cos(a) * d, oy + math.sin(a) * d * 0.8, rnd.uniform(4.0, 6.5)))
+            d = math.sqrt(rnd.uniform(0, 1)) * r * 0.62
+            clumps.append((ccx + math.cos(a) * d, oy + math.sin(a) * d * 0.85, rnd.uniform(4.0, 6.5)))
+        for k in range(14):                           # a ring of clumps: a round, scalloped outline
+            a = 2 * math.pi * k / 14 + rnd.uniform(-0.12, 0.12)
+            d = r * rnd.uniform(0.72, 0.8)
+            clumps.append((ccx + math.cos(a) * d, oy + math.sin(a) * d * 0.85, rnd.uniform(4.5, 5.5)))
         val = {}
         for (qx, qy, qr) in sorted(clumps, key=lambda c: c[1] + c[0] * 0.2):
             for yy in range(int(qy - qr), int(qy + qr) + 1):

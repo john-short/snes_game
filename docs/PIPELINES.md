@@ -79,8 +79,13 @@ from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `
 `repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
 ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow, rhee, ilse, tidewife, hannah, brannock, fenwick (each won its A/B, medians 6-7 vs 4-5).
 `repaint.OVERRIDES` drops CAST extras a repaint replaces (Hannah's shawl).
-Also done: teo, wren, ama, vash, wick. Painted but not shipped (lost or tied their A/B, old face kept): ambry,
-durrow, tobiah, orme; their painters stay in `PAINTERS` for another pass. `Scaled(p, k)` enlarges a head about
+Also done: teo, wren, ama, vash, wick, and on a second pass with heads scaled up about 15% (`Scaled` 1.15-1.17;
+the losing first tries were small heads on long necks) ambry 3-0, durrow 2-1, orme 3-0. Painted but not shipped:
+tobiah (lost three times, the old face's clean crown and crisp white beard keep winning); his painter stays in
+`PAINTERS`. Expressions are checked with a blind ID sheet (each row: neutral, then the four shuffled; readers name
+them): 86/96 at first, 96/96 after Osk's angry got a dark snarl with fangs (white teeth vanish on a cream muzzle),
+Tamsin's happy got a toothed grin and closed-arc eyes, and Tamsin/Sallow's sad got a 3-row frown. A 1-pixel mouth
+change does not carry an emotion at 1x. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
@@ -151,7 +156,7 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
    `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
    only for sets whose PROP_SETS / ts_tower.PROPS name them (also `boulder`, `boulder2`). Maps place them on plain
-   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.spire_roof` is a turret's
+   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
    conical slate roof. Edge pieces may have cell variants `<piece>@1..`: mapc's pick_piece uses them for terrain
    cases, mapkit.slope_run for slope pieces.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
@@ -177,6 +182,10 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    the `pit_deep` machinery in the void above their walls, the crown uses `ember_low` (`_desat(ember, 0.4)`),
    and `keep_cycles` (end of `_post`) pulls every 8x8 tile holding cycled slots into that palette, so
    Tileset.unify can't move it to palette 7 (where the gear teeth never turned).
+   `_grey_plates` pulls the ground palette's plate/seam/shadow/wear slots of `brass`, `ember` and `ember_low`
+   45% toward grey so floors stay under the 0.35 ground saturation budget; brass and glow slots keep their colour.
+   Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
+   wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
    room per tileset (seven sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
    same cells, so a script can go from any state to any other (`tw_<room>_<alt>`, written by tools/maps/ch8.py).
@@ -416,6 +425,8 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
    (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
    build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
+   NPCs that cutscenes pose go in `NPC_POSE_SHEETS` instead, with only the poses their scenes use (192 bytes a
+   pose): the sprite banks have about 10 KB left (Dec 15). A pose a sheet lacks is `$FF`: the actor stands.
 
 Heroes from the rig (`tools/art/field_rig.py`): the same tool as the battle frames (PIPELINES "Rig tool") draws the
 four heroes in 3 views at 8x with flat base colours (fieldcast's `lightpass` does the shading), majority reduction,
@@ -433,11 +444,21 @@ skeleton per hero (`PROP`: fixed bone lengths, so a limb never changes length be
 cel tones, reduced, cleaned, then 1 px details are stamped (eyes, brows, buttons, weapons). Osk's head is the
 portraits' wolf armature (`rig/armature/wolfhead.py`) turned three-quarters left (`OSK_VIEW`, ears 1.3x for 1x
 readability). About 40 px tall in a 48x48 frame. Palettes are `BATTLE_PAL` (hue-shifted ramps, same slot layout for
-all four so `PAL_HURT` works). Check `build/battle_party_preview.png` (all 4 x 11 frames), or
+all four so `PAL_HURT` works). Per backdrop the game loads `scene_palette` (tint toward the scene's key colour; on
+backdrops darker than luma 70 the outline lifts to a dark tone of the scene's hue, `INK_LIFT`). Check the party over
+every backdrop with `python3 tools/art/party_backdrop_check.py OUTDIR [pose]` (full screens, 3x crops, contrast per
+hero). Check `build/battle_party_preview.png` (all 4 x 14 frames), or
 `python3 tools/art/battle_rig.py OUTDIR` for process sheets (8x render, raw reduction, cleaned, stamped, final).
 Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
 Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
-`w`), `flash` (pistol muzzle flash), `trail` (wand arc). Give every pose its own silhouette: reviewers judge
+`w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
+from weapon angle `W` to the weapon's angle now, light at the blade, checker at its tail), `streak=N` (speed lines
+beside a thrust), `smoke` (powder puff off the muzzle). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
+follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in `$A5`/`$AB` (`BattlePartyPtr`), 11-13
+of all four in `$F1` (`BattlePartyPtr2`; `PARTY_BANKS`). The attack (`BtAttackAnim`) runs wind-up (pull back 3 px, hold
+5 frames), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 6, follow-through (8 frames easing back), idle;
+victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victory is their own (Osk plants the
+harpoon, Tamsin holds a smoking pistol by the shoulder). Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px

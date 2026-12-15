@@ -147,15 +147,28 @@ def pendulum():
     p.blob(22, 4, 2.4, 2.4, [7, 9, 10]); p.set(22, 4, 1)
     # rod: angled toward the party (swinging right)
     x0, y0, x1, y1 = 22, 5, 34, 46
-    p.line(x0 - 1, y0, x1 - 1, y1, 10); p.line(x0, y0, x1, y1, 9); p.line(x0 + 1, y0, x1 + 1, y1, 8)
-    # the bob: a heavy lens of brass, knife edge forward
-    p.blob(35, 53, 11, 11, BR, rim=3)
-    p.blob(35, 52, 4, 4, [2, 3]); p.blob(35, 52, 1.8, 1.8, [14, 14])
-    p.line(45, 48, 44, 58, 11); p.line(46, 50, 45, 56, 11)
-    # engraved ring
-    for k in range(16):
-        a = k * math.pi / 8
-        p.set(35 + math.cos(a) * 7, 52 + math.sin(a) * 7, 3)
+    # a gridiron rod (Ch7-8 quality pass): two outer bars and a lit centre bar, tied by cross straps
+    for dx, c in ((-3, 8), (0, 10), (3, 8)):
+        p.line(x0 + dx, y0 + 2, x1 + dx, y1, c)
+    p.line(x0 + 1, y0 + 1, x1 + 1, y1, 9)
+    for k in range(1, 6):
+        f = k / 6
+        x, y = x0 + (x1 - x0) * f, y0 + (y1 - y0) * f
+        p.line(round(x - 4), round(y), round(x + 4), round(y), 7)
+        p.set(round(x - 4), round(y), 10)
+    # the bob: a heavy lens of brass, knife edge forward, a clock face that has woken
+    p.blob(35, 53, 12, 12, BR, rim=3, gloss=0.3)
+    p.blob(35, 53, 8, 8, [3, 4, 5])
+    for k in range(12):                                            # hour marks
+        a = k * math.pi / 6
+        p.set(round(35 + math.cos(a) * 9.5), round(53 + math.sin(a) * 9.5), 2 if k % 3 else 15)
+    for (x, y) in ((31, 50), (39, 50)):                            # two cold eyes, narrowed
+        p.line(x - 2, y - 1, x + 2, y, 1)
+        p.blob(x, y + 1, 1.6, 1.0, [14, 14]); p.set(x, y + 1, 11)
+    p.line(30, 57, 40, 57, 1); p.line(31, 58, 39, 58, 2)            # a slot of a mouth
+    for x in (32, 35, 38):
+        p.set(x, 57, 6)
+    p.line(46, 46, 45, 60, 11); p.line(47, 48, 46, 58, 11); p.line(48, 50, 47, 56, 6)
     return p.finish(), pal
 
 
@@ -231,9 +244,18 @@ def light_eater():
     # swallowed lights inside (glimmering through)
     for (x, y, c) in ((20, 26, 8), (30, 22, 9), (25, 32, 8), (36, 28, 10), (14, 30, 8)):
         p.set(x, y, c); p.set(x + 1, y, 12)
-    # mouths along the front: dark ovals with a pale lip
-    for (x, y) in ((40, 26), (47, 30), (52, 35), (44, 37)):
-        p.blob(x, y, 2.6, 1.6, [7, 7]); p.set(x - 2, y - 1, 15)
+    # a pseudopod rising from the forward lobe toward the party, a gaping mouth at its tip (Ch7-8 pass:
+    # the mass read as a plain blob)
+    p.tube([(42, 30), (48, 20), (52, 10)], 6.0, 3.6, V, rim=11)
+    p.blob(53, 8, 5.4, 4.6, V, rim=11)
+    p.blob(55, 8, 3.2, 2.6, [7, 7])
+    for x in (53, 55, 57):
+        p.set(x, 6, 15); p.set(x + 1, 10, 15)
+    p.set(56, 8, 9)
+    # mouths along the front: dark ovals with pale teeth
+    for (x, y) in ((40, 26), (47, 32), (52, 37), (44, 38), (34, 34)):
+        p.blob(x, y, 3.0, 1.8, [7, 7])
+        p.set(x - 2, y - 1, 15); p.set(x, y - 1, 15); p.set(x + 1, y + 1, 15)
     # motes of gold drawn in from the right, smaller as they near
     for (x, y, c) in ((58, 18, 10), (55, 22, 9), (53, 26, 8), (59, 27, 9), (56, 31, 8)):
         p.set(x, y, c)

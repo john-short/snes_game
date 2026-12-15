@@ -175,16 +175,22 @@ def inn():
 
 def study():
     m = Map('veil_study', 'interior_veil', 15, 13, 'void', music='SONG_SOLENNE', title="Solenne's Study")
-    room(m, 2, 4, 11, 6, floor='floor', wall='wallp')
+    # a working study (early-art r3): plaster and timber, bookcases either side, Solenne's desk under
+    # the wall lamp, a chart table by the east window, a reading rug in front of the door
+    room(m, 2, 4, 11, 6, floor='floor', wall='wall')
     m.set(7, 10, 'doorway'); m.set(7, 9, 'mat')
     m.warp(7, 10, 'veil', VEIL_GARDEN_DOOR[0], VEIL_GARDEN_DOOR[1] + 1, 'down')
-    m.set(3, 2, 'chart'); m.set(5, 2, 'win'); m.set(8, 2, 'pic'); m.set(10, 2, 'clock')
-    for x in (3, 4, 9):
+    m.set(3, 2, 'chart'); m.set(5, 2, 'win'); m.set(7, 2, 'wlamp'); m.set(9, 2, 'pic'); m.set(11, 2, 'clock')
+    m.set(6, 3, 'books'); m.set(7, 3, 'jars')
+    for x in (3, 4, 8, 9, 10):
         m.set(x, 3, 'shelf_top'); m.set(x, 4, 'shelf_bot')
     m.set(STUDY_STAIR[0], STUDY_STAIR[1], 'wstairs_up')
-    m.set(6, 6, 'desk'); m.set(7, 6, 'chair')
-    m.rect(5, 7, 4, 2, 'rug_b')
-    m.set(3, 8, 'plant'); m.set(12, 8, 'trunk'); m.set(11, 8, 'crate'); m.set(10, 4, 'lamp')
+    m.set(6, 6, 'desk'); m.set(7, 6, 'chair'); m.set(5, 6, 'candles')
+    m.rect(4, 7, 5, 2, 'rug')
+    m.block(9, 7, [['table_l', 'table', 'table_r']])
+    m.set(10, 6, 'chair'); m.set(10, 8, 'stool')
+    m.set(3, 6, 'dresser'); m.set(3, 8, 'plant'); m.set(3, 9, 'basket')
+    m.set(12, 8, 'trunk'); m.set(12, 9, 'crate'); m.set(11, 4, 'lamp')
     m.npc(6, 5, 'solenne', 'down', 'still', 'vs_solenne')              # 1
     m.sign(6, 6, 'vs_desk')
     m.trigger(STUDY_STAIR[0], STUDY_STAIR[1], 'vs_stair')

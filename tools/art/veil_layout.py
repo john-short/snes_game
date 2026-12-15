@@ -683,10 +683,18 @@ def layout(v):
     v.ground(14, 38, 20, 5, 'granite')                    # the fish quay
     v.ground(0, 41, W, 5, 'mud')                          # the dry sea bed
     v.ground(0, 22, W, 3, 'mud')                          # the dry canal
-    # the processional way, gate to bridge
-    v.fill_tex(P(23), P(8), P(2), P(14), v.tex['slabs'])
     fcx, fcy = P(24), P(15)
     yy, xx = np.mgrid[0:v.h, 0:v.w]
+    # a setts apron round the fountain (cell-aligned square: a kerb or cut corners cost 7-12 tiles),
+    # and the processional slabs gate to apron, apron to bridge (early-art r3: no slab wallpaper
+    # through the basin)
+    ax0, ay0, ax1, ay1, cut = P(21), P(12), P(27), P(18), 0
+    apron = ((xx >= ax0) & (xx < ax1) & (yy >= ay0) & (yy < ay1)
+             & ((xx - ax0) + (yy - ay0) >= cut) & ((ax1 - 1 - xx) + (yy - ay0) >= cut)
+             & ((xx - ax0) + (ay1 - 1 - yy) >= cut) & ((ax1 - 1 - xx) + (ay1 - 1 - yy) >= cut))
+    v.fill_tex(0, 0, v.w, v.h, v.tex['setts'], apron)
+    v.fill_tex(P(23), P(8), P(2), P(4), v.tex['slabs'])
+    v.fill_tex(P(23), P(18), P(2), P(4), v.tex['slabs'])
     # garden lawn round the statue grove
     # a lawn bed (cells 9-14, 14-17) with rounded corners and a kerb
     lawn = np.zeros((v.h, v.w), bool)
