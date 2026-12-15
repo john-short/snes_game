@@ -684,7 +684,7 @@ FX['lull'] = S(
     ('pose', 4), ('sfx', 'MAGIC'), ('tint', SUB_STAGE, CW_ALL, 4, 4, 0, 10), ('spawn', 'zzz'),
     ('spawn', 'notes'), ('wait', 30), ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
 FX['smoke'] = S(
-    ('pose', 3), ('sfx', 'THUD'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'boomsmoke'),
+    ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'boomsmoke'),
     ('spawn', 'ink'), ('wait', 22), ('pose', 0), ('end',))
 FX['spark'] = S(
     ('pose', 4), ('sfx', 'FIRE'), ('cycle', 1), ('spawn', 'fireball'), ('spawn', 'emberfly'),
@@ -790,11 +790,11 @@ FX['anchor'] = S(
     ('quake', 4, 18), ('spawn', 'dust'), ('spawn', 'hit2'), ('hitflash', 10), ('shake', 18),
     ('wait', 18), ('pose', 0), ('end',))
 FX['aim'] = S(
-    ('pose', 2), ('spawn', 'aim'), ('wait', 22), ('pose', 3), ('sfx', 'THUD'), ('spawn', 'muzzle'),
+    ('pose', 2), ('spawn', 'aim'), ('wait', 22), ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'),
     ('wait', 4), ('spawn', 'hit'), ('hitflash', 8), ('shake', 10), ('wait', 14), ('pose', 0), ('end',))
 FX['deadeye'] = S(
     ('pose', 2), ('win', 1, W_LETTER, 28, 0, 0), ('tint', SUB_STAGE, 0x80, 6, 6, 6, 8),
-    ('spawn', 'aim'), ('wait', 28), ('pose', 3), ('sfx', 'THUD'), ('spawn', 'muzzle'), ('flash', 24, 3),
+    ('spawn', 'aim'), ('wait', 28), ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'), ('flash', 24, 3),
     ('wait', 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('hitflash', 14), ('shake', 20), ('quake', 3, 10),
     ('wait', 18), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
 FX['broadside'] = S(

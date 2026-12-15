@@ -1171,6 +1171,12 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   big clicks): faded. SFX: CANNON for broadside/cannon FX, SWING for the pendulum, SLASH for bladed enemies
   (BF_BLADE), longer swing, clash with a bell ring.
 - Scenes: corvane after the duel, clash wait 40, new corvane_box for Imogen's roof; the gate song brighter.
+- r2 (7.5/10, reviews/audio-ch7m2-ending-r2): roof fade; credits.mml plays once and ends on a fading tonic;
+  no silent lead-ins on keeper_v1/v4 and corvane_box; keeper_v1 carries from the Sing fight into e8_after and
+  fades before keeper_v4; the crown's door is a trigger (n8_heart) that fades the song before the warp, and
+  clock_heart has no map song; slash/cannon louder, new `musket` SFX (Aim, Deadeye, Smoke Shot); `step` SFX
+  removed (unused; the bank ends at $CFFF exactly); home brighter. Open: SLASH may still sit under corvane_duel
+  (no bytes left for more), small clicks in meridian_guns and corvane_duel.
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):

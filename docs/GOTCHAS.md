@@ -820,3 +820,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
   it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.
   Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.
+- A `# comment` in an .evt line with an apostrophe (`Sing's`) breaks scriptc (shlex: "No closing quotation").
+- The sound bank is full to $CFFF (Dec 15): a new SFX costs its bytes padded to whole bars plus 2 table bytes;
+  free room by trimming notes in sfx.mml or dropping an unused SFX (SFX ids are by name, so removing one is safe).
+- A map warp plays the new map's song before its init script runs: to open a scene in silence, give the map
+  SONG_NONE and fade the old song in a trigger script before `warp` (ch8 n8_heart), not `music none` in the init.
