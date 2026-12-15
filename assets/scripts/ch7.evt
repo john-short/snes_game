@@ -20,7 +20,8 @@
 # Turn undone afterwards). Pull a lever again to undo it.
 #
 # Flags: C7_HOME, C7_CRACK, C7_DEEP, C7_STAIR, C7_CAUSEWAY, G7_MARINE,
-# C7_SLUICE, G7_L1, G7_L2, G7_L3, G7_SW, G7_SE, G7_SN, C7_M1 (the way on).
+# C7_SLUICE, G7_L1, G7_L2, G7_L3, G7_SW, G7_SE, G7_SN, C7_M1 (the way on),
+# C7_HOLD (first visit to the Meridian's hold), G7_HOLD (the drowned marines laid to rest).
 #
 # Actor numbers: spawned actors use 10 and up.
 
@@ -149,19 +150,19 @@ script c7_hull
 script c7_marine
   pose 2 sit
   text "A marine sits on the slab with his musket across his knees, looking at the ship."
-  text "Marine: Lieutenant Hale. ...They said you'd be the one who came."
+  text "Ibbs: Lieutenant Hale. Ibbs, ma'am. Gun deck. ...They said you'd be the one who came."
   cast tamsin pell
   emote tamsin question 40
   text "Tamsin[surprised]: Who did?"
-  text "Marine: The Admiral. At muster, last night. He said: when Hale comes, let her pass. Anyone who can't do that goes below and stays there."
-  text "Marine: Half of us went below. Half of those came out again after dark, and they didn't come out right. Wet through. Quiet. Walking on the bottom."
+  text "Ibbs: The Admiral. At muster, last night. He said: when Hale comes, let her pass. Anyone who can't do that goes below and stays there."
+  text "Ibbs: Half of us went below. Half of those came out again after dark, and they didn't come out right. Wet through. Quiet. Walking on the bottom."
   text "Pell[sad]: The drowned ones. On the stair."
-  text "Marine: I was on watch with two of them. Mattock and Varley. I'd know their coats anywhere."
+  text "Ibbs: I was on watch with two of them. Mattock and Varley. I'd know their coats anywhere."
   ask "Tell him to go home?"
   choice -> stay
   emote tamsin music 40
   text "Tamsin[happy]: Go up the stair, sailor. Follow the lamps. Brindle's at the top, and there's a woman there who makes broth whether you want it or not."
-  text "Marine: ...Aye, Lieutenant."
+  text "Ibbs: ...Aye, Lieutenant."
   setflag G7_MARINE
   fadeout
   uncast
@@ -530,4 +531,51 @@ done:
 script c7_sutler
   text "Sutler: Gun crew's quartermaster, miss. I came down with the boats and I'm not going up again without selling something."
   shop gate_camp
+  end
+
+# ===========================================================================
+# The Meridian's hold (optional): Mattock and Varley. Flag G7_HOLD.
+# The causeway sentry named them (c7_marine); Brask said "mind the hold".
+# ===========================================================================
+script c7_hatch
+  ifnot G7_DECK -> shut
+  text "The main hatch. A ladder goes down into the dark, and the dark smells of bilge and cold salt."
+  ask "Climb down into the hold?"
+  choice -> no
+  warp gate_meridian_hold 12 10 down
+  end
+shut:
+  text "Brask: Leave the hatch be, Hale. Not with my lads watching it."
+no:
+  end
+
+script c7_hold_init
+  if G7_HOLD -> done
+  if C7_HOLD -> done
+  setflag C7_HOLD
+  fadein
+  text "The Meridian's hold. She lies on her side down here more than anywhere: the bilge has run aft and stands knee-deep against the hull, black and perfectly still."
+  text "Two marines stand in it with their backs to the ladder, facing the planking. Their coats are dark with water to the shoulders. They don't turn round."
+  text "Tamsin[sad]: ...That's Mattock's coat. The patched elbow. And Varley never did learn to stand straight."
+  text "Osk[sad]: They're not breathing, Tamsin."
+  text "Tamsin[sad]: I know."
+done:
+  end
+
+script c7_drowned
+  if G7_HOLD -> done
+  text "Mattock turns. Slowly, the way a man turns in deep water. His eyes are full of the sea."
+  text "Tamsin[sad]: Mattock. Ibbs kept your watch on the causeway. He said he'd know your coat anywhere."
+  text "The drowned marines raise their muskets, and water runs out of the barrels."
+  battle gate3
+  setflag G7_HOLD
+  fadeout
+  hide 1
+  hide 2
+  fadein
+  text "When it's done there is nothing in the bilge but two coats, floating, and the water closing over the place where they stood."
+  text "Tamsin fishes out the coats and wrings them, and folds them, and puts them on a barrel above the waterline."
+  text "Tamsin[sad]: Somebody should take these up. Ibbs, if he's still up there. If he isn't, they can stay with the ship. She's theirs as much as anyone's."
+  text "Pell[sad]: That's what the drowned ones on the stair were, then. Not monsters. Men who went down to the water because somebody told them it was safe to stand in."
+done:
   end
