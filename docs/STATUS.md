@@ -1228,6 +1228,7 @@ What changed and why: docs/ECONOMY.md.
   snow matches the Rime isle; rime_glass ice laid as offset 32 px panes (pane_joints); the frozen lamp's frost in
   clusters with clear facets; world map reef edge wanders (rim noise), fewer ember specks, sand ramp desaturated.
 - Ch6 play r2 P1-3: b6_tern heals the party first (the Lantern chain could reach the Tern crew fight with Pell KO'd).
+- Ch6 play r2 P2-4: ice top speed 52 -> 40 and the ice counts double toward the next world fight (world.asm `w_cls`); P3-8: play_ch6 grind_world sails mud/sand round Hask (the old points were water/lava).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
