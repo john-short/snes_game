@@ -267,6 +267,9 @@ What changed and why: docs/ECONOMY.md.
 - Boss pass (Dec 15): more HP for the Index Engine, Vash, Argus, Roc, Mire Mother, Prime Lens and Orme; every boss
   wins 100% over 20 seeds (`boss_balance.py`), median HP left 55-86%. Raising boss attack only added random wipes
   with the healing bot, so fights got longer rather than spikier. Table in docs/ECONOMY.md "Boss tuning".
+- Boss round 2 (Dec 15): `boss_balance.py --human` (heals late, few items) is the tuning policy; Bilge Queen,
+  Proctor-General, Argus buffed, Warden face HP +20%; every boss 100% over 20 seeds, most leave 38-66% HP. Gate camp
+  sells a Gunner Coat for Tamsin instead of the Sea Carbine (weaker than Corvane's gift). docs/ECONOMY.md round 2.
 - Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
@@ -281,6 +284,9 @@ What changed and why: docs/ECONOMY.md.
   the light from the wells/crown/heart (colour math, fades live), Mode 7 clock face data (m7_clock.py, lit + dark).
 - Battle backdrops painted: `clock` (escapement, gear train), `clock_conduit` (pendulum shaft, used by the
   pendulum, Hall and wells groups), `heart` (the face in perspective, group `heart_quiet` for the heart map).
+- Art fix r2 (review r2 6/10, milestones/ch8-art-r2): pendulum pivot fixed in the world on a bracket (L 112, 42 deg),
+  tick is a brightness band (no BG2 tear), gear teeth really cycle, conduit backdrop bob moved off the party and
+  greyer (S 0.26), Hall niche wall, machinery above the escapement/Hall walls, crown desaturated, dim CLK_DIM 3.
 - Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
   timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
   use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
@@ -338,6 +344,9 @@ What changed and why: docs/ECONOMY.md.
   runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
   pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
   neither steps at cell corners. Open: Gull Cave north faces.
+- Early-art r3 P1 (Dec 15): lightning peaks at +7 of 31 (+56 on the top screen; storm.asm StormFlash, script
+  `flash`), and the script flash adds to BG1/BG2/OBJ/backdrop only, so the dialogue box (BG3) never washes
+  out; the prologue spur's shore falls at 45 degrees (sea diagonal pieces), not in cell-stepped boxes.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -680,6 +689,12 @@ What changed and why: docs/ECONOMY.md.
   pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
+- Round 4 (Dec 15): battle menu stalls: the status window and command box are cached and repaint only what
+  changed (tap stall histogram 3-7 frame runs gone: 13x3, 3x5, 3x7 before, none after). Save files carry meta
+  (FORMATS.md): version, chapter, build stamp, location; saves from other builds show "Older save"/"Older build".
+  UI review r2 P1s: cancelling a battle list keeps the command cursor on Arts/Item; battle lists appear whole
+  (rows, cursor, description) on frame ~10 after A instead of in three steps up to frame ~17; B back to the
+  command box redraws on the next frame (was 8 blank frames).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -737,6 +752,14 @@ What changed and why: docs/ECONOMY.md.
   the Tidewives a teal hood (portrait). Senn, Ash, Tobiah, Sergeant Brannock, Captain Orme and Hannah had shared
   `varrin_elder2`/`elder`/`officer`/`fishwife`; they now have their own sheets (palettes 36-41), and Durrow's
   Ch5 sea-gate spawn uses `durrow`. Open: generic villagers still share palettes 4-5.
+- r4 (sprite review r2, Dec 15): Osk and Pell are fieldcast in all four facings (the `field_rig` profiles mixed two
+  body systems) and get relit right frames; Osk's coat is the portrait's brown oilskin; Wick broad, grey and
+  bearded; Ash ash-brown in oxblood; Liss hair up and broader (an adult, not a Mira recolour); Nell (42) and the
+  village women (43) have their own palettes; the 'lie' pose squeezes the head so the body length reads.
+  Enemies: four Warden arms with their own tools (gear, icicle claw, hook, blade), Trench Crab domed with eye
+  stalks, Stray Cog one-armed, Lost Keeper a raised lit lantern and torn hem, Tempest Roc fingered primaries with
+  lit edges, Drowned Marine kelp and barnacles; enemy lunge 15 px (was 10). Open: hero hurt flash (battle party
+  thread), lone-boss clearance to the party column.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -796,9 +819,15 @@ What changed and why: docs/ECONOMY.md.
   island and rises only with Lock shut and Turn back (G7_SN = L3 and not L2), so 1-2-3 in order leaves the party on
   the east island and they must cross back and undo Turn. The halls are padded by 5 rows (ch7.py SLUICE_PAD); two
   drowned columns and the scum patch went to fit the extra slab tiles in gate_hi's 1,024.
-- Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now); a deck
-  backdrop (the Meridian fights use `seabed`); Corvane's half-HP lamp phase; the optional reliquary; the deck isn't
-  listing; play_ch8 should chain from ch7.state (it still starts standalone).
+- The hold and more chests (play review r1 P2, Dec 15): the gun deck's grate (26-27,14, script c7_hatch, after Brask
+  stands the crew down) drops into the Meridian's hold (map gate_meridian_hold, painted room `gate_meridian_hold`,
+  tileset gate_hold, `dark`). Mattock and Varley, the two marines Ibbs names on the causeway (c7_marine now speaks as
+  Ibbs), stand drowned in the hold; talking to them is a gate3 fight, then the coats scene (G7_HOLD). Chapter chests
+  went from three to six: smelling salts x3 on the gun deck (13,17), Starwater in the hold (20,13), tide draught x2 on
+  the Lock island (28, 17+pad). The bot does not visit the hold.
+- Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now);
+  Corvane's half-HP lamp phase; the optional reliquary; a listing deck. (The deck backdrops `meridian`
+  and `meridian_qd`, the hull redraw (bow and stern ends) and play_ch8 chaining from ch7.state are done.)
 
 ## Chapter 7: the Seabed Gate, milestone 1 (first pass, built Dec 14)
 - Opening: `c7_home` (assets/scripts/ch7.evt), called from s6_tolle_init after `b6_home` once CH6_END is set (the

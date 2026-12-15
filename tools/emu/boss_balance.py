@@ -40,6 +40,9 @@ from drive import Driver  # noqa: E402
 from nav import Nav  # noqa: E402
 
 
+POLICY = 'bot'
+
+
 def pct(xs, q):
     if not xs:
         return None
@@ -53,6 +56,7 @@ def trial(d, blob, seed, scale):
     d.e.load_state(blob)
     d.e.run(1)                                   # a frame for snapshots (the menu waits; no roll)
     p = playkit.Play(d, Nav(d))
+    p.policy = POLICY
     p.n.finish = lambda *a, **k: None            # stop at the victory: skip the scene after it
     p.fights.poke(seed)
     if scale != (1, 1, 1):
@@ -91,7 +95,11 @@ def main():
     ap.add_argument('--boss-atk', type=float, default=1.0)
     ap.add_argument('--boss-mag', type=float, default=1.0)
     ap.add_argument('-v', action='store_true', help='print every trial')
+    ap.add_argument('--human', action='store_true',
+                    help='human-like policy: heal at 30%% not 50%%, tonics only under 20%% HP, at most 2 a fight')
     a = ap.parse_args()
+    global POLICY
+    POLICY = 'human' if a.human else 'bot'
 
     names = a.bosses or sorted(os.path.basename(f)[:-6] for f in glob.glob('build/bosses/*.state'))
     if not names:

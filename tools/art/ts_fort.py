@@ -1323,6 +1323,9 @@ def _dress(items, col, walk, special, F):
         m = (a % 16) != 0
         col[sl][m] = a[m]
         pm[sl] |= m
+        if pc.block:                                     # a flat piece you can't walk over (a hatch coaming)
+            bx0, by0, bx1, by1 = pc.block
+            walk[max(0, y0 + by0):max(0, y0 + by1), max(0, x0 + bx0):max(0, x0 + bx1)] = False
     for (x0, y0, pc) in order:
         if pc.flat:
             continue
