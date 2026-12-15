@@ -198,3 +198,5 @@ the median much. A player who heals less carefully than the bot will feel more p
   attack 10% didn't move the bot. Broadside (150, all, fire) is 1 in 5 of his lamp-phase turns now (was 2 in 5).
 - The chain bot (`Play._battle_once`) now also raises KO'd allies, frees a swallowed ally with fire and uses party
   heal items (`_human_turn` with human=False); `--human` adds Remedy cures and first-turn buffs on top.
+- play_ch6 no longer grinds gale_2 before the Roc (`PLAY_GRIND=1` brings it back): Ch6 ends at L33-34 instead of
+  36-37. Without it (`--human -n 20`): Tempest Roc L29-30 100% (47/32), Mire Mother L33 100% (63/46), Matron 100%.
