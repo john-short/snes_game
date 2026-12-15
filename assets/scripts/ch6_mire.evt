@@ -443,4 +443,6 @@ script m6_relight
   hide 10
   move 11 down2
   hide 11
+  fadeout
+  warp mire_isle 17 10 down
   end
