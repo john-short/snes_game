@@ -186,6 +186,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
   is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 
+- A boss wipe can hand the bot back a restored party (the Argus: full HP at the yard entrance), so reading the
+  field records after the fight calls it a win and the seed replay never fires. `_battle_once` also counts a
+  wipe it saw in `b_hp` while the battle song played (Dec 15).
+
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
 - Song slots are 2 KB each (field `$D000`, battle `$D800`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
