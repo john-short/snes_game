@@ -89,9 +89,28 @@ def save_reading(state):
         open(state + '.read', 'w').write(f'{r.total():.1f}')
 
 
-# PLAY_NOGRIND=1: skip the chain's level-up loops (play_ch1 seabed/gull_1, play_ch4 archive_3,
-# play_ch5 yard), so the chain measures the levels a player gets by just playing on.
-NOGRIND = bool(os.environ.get('PLAY_NOGRIND'))
+# The chain no longer grinds in play_ch4 (archive_3) or play_ch5 (yard): it measures the levels a player
+# gets by just playing on (no-grind full chain passed to the credits at L45, 0 retries, Dec 15).
+# PLAY_GRIND=1 brings the old level-up loops back. play_ch1 keeps its seabed and gull_1 levelling: that is
+# the chapter's design (a solo L2 Mira can't survive Gull Cave; the bot looped there).
+NOGRIND = not os.environ.get('PLAY_GRIND')
+
+
+# Watchdog: a chain script that runs longer than PLAY_WALL_LIMIT seconds (default 2400) raises GameOver
+# from wherever it is (a walk/heal loop that never ends used to hang the gate instead of failing it).
+def _arm_watchdog():
+    import signal
+    if not os.path.basename(sys.argv[0] or '').startswith('play_') or not hasattr(signal, 'SIGALRM'):
+        return
+    limit = int(os.environ.get('PLAY_WALL_LIMIT', 2400))
+
+    def fire(*_):
+        raise GameOver(f'watchdog: still running after {limit} s (PLAY_WALL_LIMIT); a loop that never ends?')
+    signal.signal(signal.SIGALRM, fire)
+    signal.alarm(limit)
+
+
+_arm_watchdog()
 
 
 def rom_hash():

@@ -74,9 +74,12 @@ RNG and flip scripted boss fights. The chain is now built so a fight's outcome d
 - **Play length.** The `result:` line's play time is `play_frames`, which counts field time only (battles and menus
   are left out, ~40% short per the whole-game review r1). The `emulated:` line counts every frame, this chapter and
   the chain total (carried in `<state>.emu` like `.read`); use it plus `reading:` for an honest length.
-- **No grinding.** `PLAY_NOGRIND=1` skips the chain's level-up loops (play_ch1 seabed and gull_1, play_ch4 archive_3,
-  play_ch5 yard), so the chain shows the levels a player reaches by just playing on (review r1: still reaches the
-  credits at L45).
+- **No grinding (default since Dec 15).** play_ch4 (archive_3) and play_ch5 (yard) no longer grind, so the chain shows
+  the levels a player reaches by just playing on (the no-grind full chain reached the credits at L45 with 0 retries).
+  `PLAY_GRIND=1` brings those loops back. play_ch1 keeps its seabed and gull_1 levelling (the chapter's design: a solo
+  L2 Mira can't get through Gull Cave).
+- **Watchdog.** A chain script that runs past `PLAY_WALL_LIMIT` seconds (default 2400) fails with `watchdog:` instead
+  of hanging the gate.
 - Other seeds: `PLAY_SEED=7 python3 tools/emu/play_ch3.py` replays the chapter with a different seed family; a chain
   that only passes on one family is luck.
 
