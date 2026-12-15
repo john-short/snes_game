@@ -639,7 +639,7 @@ CAST = {
     'sallow': dict(
         speakers=('Mother Sallow',),
         pal=palette(['#6a4430', '#a87454', '#d4a07a', '#eec49c'], ['#9a9aa0', '#d0d0d4', '#f4f4f0'],
-                    ['#3a2a3a', '#5e4a5c', '#8c7690'], '#4c8c6c', deep='#24442e'),
+                    ['#2a1c2c', '#5e4660', '#a084a4'], '#4c8c6c', deep='#24442e'),
         face=HH.Face(jaw=0.84, chin=1.12, nose=1.35, length=1.14, width=0.86, crown=1.06, cheek=1.12, brow=0.4, nose_w=1.0, jaw_drop=-0.8), hair='hood', veil_rim=H2, drape=11.0,
         age=3, eye=DEEP, mouth='pursed', mood='sad', mouth_dy=1, body=dict(neck=(17.5, 29.5)), view=dict(yaw=26, pitch=9, roll=5), shawl=True),
     'solenne': dict(

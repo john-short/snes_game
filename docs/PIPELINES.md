@@ -68,6 +68,9 @@ r11: Maro and Ash are no longer recolours of Osk's map: `osk_construct.py` CANDI
 live in `osk_portrait.py` MARO_MAP / ASH_MAP. Heroes (mira, pell, tamsin, orla, corvane) get larger hand eyes per
 expression from `hand_faces.BIG_EYES` / `EYE_SHAPES` (`stamp_eyes`, applied to the neutral face and to every
 expression variant) plus a lit cheekbone plane. A diagonal line of shadow pixels reads as a scar: use clusters.
+r12: BIG_EYES also covers rhee, sallow, ilse, brannock, hannah, tidewife; grins have a tooth split and an upper-lip
+shadow (a solid white bar reads as a sticker); Ilse's wimple is one clean white band each side; the Tidewife's veil
+has a lit front rim; Sallow's hood ramp is wider.
 `cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
@@ -130,7 +133,10 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    `sandbags`, `bollard`, `rope_coil`, `net_heap`, `nest`.
    Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
    `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
-   only for sets whose PROP_SETS / ts_tower.PROPS name them. Maps place them on plain floor cells only.
+   only for sets whose PROP_SETS / ts_tower.PROPS name them (also `boulder`, `boulder2`). Maps place them on plain
+   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.spire_roof` is a turret's
+   conical slate roof. Edge pieces may have cell variants `<piece>@1..`: mapc's pick_piece uses them for terrain
+   cases, mapkit.slope_run for slope pieces.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
    texture of the map's shared `void` metatile; a cell becomes `m` only if it matches it, so roofs over a sea map
    stay painted), `face_in` (faces only inside these shapes: a building on an islet; the coast gets none),
@@ -359,7 +365,7 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    lower on the step frames). Always build frames through `sheet_frames` when you want what ships.
 6. No two named people share a sheet (sprite review r1): change the hair, extras or palette. The Hask Varrin use
    palettes 22-25, never Osk's palette 1. Palette 26 is Ambry's crimson coat (canon, the portrait matches), 32 Novice
-   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`), 35 Lieutenant Brask (`brask`, Ch7 deck). `hound_frames` is the only
+   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`), 35 Lieutenant Brask (`brask`, Ch7 deck). 36-41: Elder Senn, Elder Ash, Tobiah, Sergeant Brannock, Captain Orme, Hannah (own sheets, from their portraits). A speaker in faces.txt should have a sheet that matches its portrait: render both side by side before a palette change. `hound_frames` is the only
    custom sheet left (`CUSTOM_FRAMES`).
 7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
