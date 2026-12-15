@@ -282,8 +282,7 @@ VWF_ICONS = ['ic_poison', 'ic_sleep', 'ic_swallow', 'ic_ko',
              'ic_blind', 'ic_silence']   # VWF codes $80-$85
 # icons only the VWF has (UI review r2 P2-3: Blind and Silence had none)
 VWF_ONLY = {
-    'ic_blind': ['33333313', '33111133', '31331133', '13311313',     # an eye, struck through
-                 '31133133', '31111333', '13333333', '33333333'],
+    'ic_blind': ['33333333', '33333333', '13333313', '31333133', '33111333', '31313133', '33333333', '33333333'],  # a shut eye, lashes down (battle FX r5: the struck eye read as a stray glyph)
     'ic_silence': ['31111133', '13333313', '13131313', '13313313',   # a speech bubble with an X
                    '13131313', '31111133', '31333333', '13333333'],
 }

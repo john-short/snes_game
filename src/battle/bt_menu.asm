@@ -555,7 +555,12 @@ BtDrawList:
  lda #3
  sta t3
  jsl DrawWindow
- jsl WaitFrame           ; the empty windows show at once
+ ; hold the windows back (BG3 map not dirty) until their text is uploaded: VwfMap
+ ; below marks the map again, so frames and text appear on the same frame
+ ; (battle FX review r5: the Arts list showed empty for ~8 frames)
+ A8
+ stz bg3_dirty
+ A16
  ; cursor column + description go up through the second range, so the main range
  ; spans only the list rows (one 48-tile range from 0 to 255 took 6 frames)
  lda vwf_lo
