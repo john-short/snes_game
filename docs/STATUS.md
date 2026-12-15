@@ -660,7 +660,12 @@ What changed and why: docs/ECONOMY.md.
   faces beyond hair, hats and beards.
 - r2: right-facing frames are relit, not mirrored (`RightFrame`, 3 frames a sheet in bank `$87`); Lieutenant Brask
   has his own sheet (palette 35: grizzled, crossbelt, moustache; was `officer`); Orla carries a lit hand lamp
-  (`lamp` extra) in a darker gold coat so she reads against her hair.
+  (`lamp` extra).
+- r3 (Dec 15, portrait sweep: every faces.txt speaker next to its field sheet): Hob's brown leather coat; Tamsin's
+  darker, greyer navy (ART_STYLE 2, so she separates from Mira); Sallow a mauve hood, Orla a teal keeper's coat,
+  the Tidewives a teal hood (portrait). Senn, Ash, Tobiah, Sergeant Brannock, Captain Orme and Hannah had shared
+  `varrin_elder2`/`elder`/`officer`/`fishwife`; they now have their own sheets (palettes 36-41), and Durrow's
+  Ch5 sea-gate spawn uses `durrow`. Open: generic villagers still share palettes 4-5.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

@@ -108,7 +108,7 @@ def hask():
     m.npc(12, 25, 'varrin_elder2', 'right', 'still', 'h6_oldwife')
     # the elders in front of the round house (the scene in h6_init talks to them)
     m.npc(18, 23, 'varrin_elder', 'down', 'still', 'h6_elder_a', 'unless ELDERS_AWAY')   # Maro
-    m.npc(21, 23, 'varrin_elder2', 'down', 'still', 'h6_elder_b')   # Ash: minds the town
+    m.npc(21, 23, 'ash', 'down', 'still', 'h6_elder_b')   # Ash: minds the town
     m.npc(20, 24, 'varrin_elder', 'down', 'still', 'h6_elder_c', 'unless ELDERS_AWAY')   # Senn
     m.init = 'h6_init'
     m.write()
@@ -203,7 +203,7 @@ def gale():
     m.warp(22, 10, 'gale_gallery', 4, 10, 'down')
     m.npc(8, 12, 'lantern', 'down', 'still', 'q6_stove')                    # actor 1: the barracks stove lamp
     m.npc(12, 14, 'soldier', 'down', 'still', 'q6_m2', 'unless G6_M2')
-    m.npc(21, 12, 'officer', 'down', 'still', 'q6_stair', 'unless G6_M3')
+    m.npc(21, 12, 'brannock', 'down', 'still', 'q6_stair', 'unless G6_M3')
     for x in (21, 22):
         m.trigger(x, 11, 'q6_stair', 'unless G6_M3')
     m.sign(12, 10, 'q6_board')
@@ -322,7 +322,7 @@ def shelf():
         m.trigger(x, 20, 'b6_tern', 'unless IB_STOOD')        # the picket hails them
     m.set(13, 11, 'brazier')                                   # the picket's fire
     m.npc(15, 9, 'wick', 'down', 'still', 'b6_wick', 'if IB_STOOD')       # Wick Aldous, acting captain
-    m.npc(20, 12, 'fishwife', 'left', 'still', 'b6_hannah', 'if IB_STOOD')   # Hannah Rook, cook
+    m.npc(20, 12, 'hannah', 'left', 'still', 'b6_hannah', 'if IB_STOOD')   # Hannah Rook, cook
     m.npc(12, 11, 'sailor', 'right', 'still', 'b6_crew', 'if IB_STOOD')
     m.init = 'b6_shelf_init'
     m.write()

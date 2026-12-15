@@ -440,7 +440,7 @@ script k8_tobiah
   text "Far down the row, an old man in a keeper's coat sits on the plinth instead of standing on it, his elbows on his knees. TOBIAH WAKE. THE RIME LIGHT."
   text "The flame leans to Mira's hand."
   tint sepia
-  spawn 11 elder 16 15 down
+  spawn 11 tobiah 16 15 down
   spawn 12 orla 17 15 left
   wait 30
   text "A chair in the middle of a great round floor. An old man is waking in it, slowly, the way you wake after a fever. Beside him stands a woman made of light, with her hand on the back of the chair."
