@@ -230,9 +230,10 @@ def preview(img, path):
 # review r3: the Warden's Mode 7 phase sat on flat black. Colour 0 behind the face is HDMA ch2 (the backdrop sky
 # channel), so a sky-format table gives the heart's dark warm floor glow rising to black, and a faint halo at the
 # face's height (lens centre line 97, radius 62). Keys: (line, colour), linear between.
-GLOW_KEYS = [(0, (4, 3, 8)), (32, (6, 4, 10)), (60, (14, 8, 10)), (97, (30, 18, 12)), (134, (34, 20, 12)),
-             (152, (56, 32, 14)), (162, (84, 50, 20)), (190, (104, 62, 24)), (223, (128, 76, 30))]
-# review r4: luma 0.10 at the floor line read as a face on black; now ~0.2 at line 162 and warmer below
+GLOW_KEYS = [(0, (4, 3, 8)), (32, (6, 4, 10)), (60, (14, 8, 10)), (97, (30, 18, 12)), (124, (40, 24, 12)),
+             (138, (76, 44, 18)), (151, (104, 62, 24)), (223, (104, 62, 24))]
+# review r4: luma 0.10 at the floor line read as a face on black; ~0.2 by line 140 (the status window covers
+# the screen from line 152 down, so the floor that shows is lines 138-151)
 
 
 def glow_table():
@@ -263,7 +264,7 @@ def glow_table():
 # review r4: a warm gold ring on the floor round the face's foot (the heart's dial seen low), as an HDMA ch3
 # colour window: window 1 = the outer ellipse, window 2 = the inner one, combined XOR (WOBJLOG colour bits = 2),
 # with colour math adding gold on the backdrop only. The face (BG1) hides the ring's far half.
-RING = dict(cx=88, cy=170, rxo=96, ryo=24, rxi=78, ryi=16)
+RING = dict(cx=88, cy=144, rxo=98, ryo=9, rxi=82, ryi=5)    # inside lines 135-152 (status window below)
 
 
 def ring_lines():
