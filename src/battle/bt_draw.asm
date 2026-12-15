@@ -1891,7 +1891,9 @@ CharNames:
  .db "Pell", 0, 0, 0, 0
  .db "Tamsin", 0, 0
 
-; Clear the command box area (outside command input).
+; Outside command input the command box stays as an empty window (UI review r2
+; P2-4 / r3: clearing it showed the backdrop's floor rows under the band, a hole
+; beside the status window). BtCmdCanvas remaps its cells when the list comes back.
 BtHideCommandBox:
  .ai16
  lda #1
@@ -1902,7 +1904,7 @@ BtHideCommandBox:
  sta t2
  lda #8
  sta t3
- jsl Bg3ClearRect
+ jsl DrawWindow
  rts
 
 BtDrawCommandBox:

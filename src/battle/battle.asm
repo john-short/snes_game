@@ -230,6 +230,7 @@ BtInit:
  sta bt_active
  jsr BtStatusReset       ; the status canvas starts blank: draw every row
  jsr BtDrawStatus
+ jsr BtHideCommandBox    ; the empty command window from the start (no hole beside the status)
  jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)
  jsr EmOn                ; enemy motion (not in Mode 7)
  jsr BtDrawSprites

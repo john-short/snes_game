@@ -781,6 +781,13 @@ What changed and why: docs/ECONOMY.md.
   Quantity box no longer erases the list frame. Play time now counts in battles (NMI clock). The "ab attacks!"
   report was a cropped review sheet, not a game bug: every enemy name prints whole (longest + " attacks!" fits
   the 224 px bar). Ailment icons stay white (an OBJ overlay needs OBJ tiles and a palette the FX thread uses).
+  UI review r3 (7.5/10, milestones/ui-r3) fixes (Dec 15): P1 list latency: VwfPutChar rewritten (one pass, shift
+  table, same pixels), VwfClear by DMA, 160-tile NMI upload: Item list open 18 -> 8 frames, Arts 10 -> 6, scroll
+  15 -> 6 with no torn frame. P2: equip Lck row off the frame; empty command window during actions and at battle
+  start (no hole); save detail "Chapter n: title"; Options help on one line and a gap under each label; the list
+  window ends at y 71 and the description strip is cols 1-19, so the heroes (heads y 95+, x 148+ after the battle
+  party respacing) and their turn markers (y 82+, x 164+) stay visible (8 item/Art descriptions shortened to fit
+  136 px). Open: shop per-member change, P3 list.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
