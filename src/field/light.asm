@@ -59,6 +59,7 @@ LightRestore:
  jsl BeamRestore         ; the yard searchlight (beam.asm), after the night tint
  jsl StormRestore        ; rain and lightning (storm.asm)
  jsl StageLight          ; a cutscene's lighthouse beam or tint on top (stage.asm)
+ jsl HwRestore           ; glow, aurora, swell, letterbox (hwfx.asm)
  rtl
 
 LightRestoreCore:

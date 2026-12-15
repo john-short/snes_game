@@ -142,8 +142,12 @@ BtLoadBackdrop:
  stz water_on
  stz bd_tick
  stz bd_buf
+ stz bd_half
  lda #1
  sta bd_on
+ jsl BdBuild             ; all four quarters now: the first frame needs a whole table
+ jsl BdBuild
+ jsl BdBuild
  jsl BdBuild
  A8
  lda hdmaen_shadow
@@ -179,8 +183,35 @@ BdBuild:
  pha
  phx
  phy
+ ; 224 multiplied lines cost most of a frame (a scanline each), which with the
+ ; enemy motion, effects and sprites pushed battles to 15-30 fps (and lost
+ ; short presses). So the table is built a quarter at a time (56 lines a
+ ; frame) into the back buffer and shown when complete: the parallax updates
+ ; at 15 Hz, at the same speed (tick += 4).
+ lda bd_half
+ beq +
+ asl a
+ asl a
+ asl a
+ sta bd_w                ; part * 8 ...
+ asl a
+ asl a
+ asl a
+ sec
+ sbc bd_w                ; ... * 7 = part * 56: first line
+ tay
+ lda bd_sway
+ A8
+ sta M7A
+ xba
+ sta M7A
+ A16
+ ldx bd_x
+ jmp @line
++
  lda bd_tick
- inc a
+ clc
+ adc #4
  and #$0FFF
  sta bd_tick
  ; drift offsets: (tick * speed) >> 4, per class
@@ -224,6 +255,7 @@ BdBuild:
  ora #$FF00
 +
  asl a
+ sta bd_sway
  A8
  sta M7A
  xba
@@ -308,7 +340,20 @@ BdBuild:
  inx
  iny
  cpy #224
- bne @line
+ beq @last
+ cpy #56
+ beq @part
+ cpy #112
+ beq @part
+ cpy #168
+ beq @part
+ jmp @line
+@part:
+ stx bd_x                ; this quarter done: the next one next frame
+ inc bd_half
+ bra @out
+@last:
+ stz bd_half
  A8
  lda #0
  sta.l BD_TBL,x
@@ -317,6 +362,7 @@ BdBuild:
  clc
  adc #BD_TBL & $FFFF
  sta water_ptr
+@out:
  ply
  plx
  pla
