@@ -116,7 +116,7 @@ wrapped by pixel width with `MnPrintWrapPx`: A = pixel limit, breaks once at the
 `MW_BUF`); description window `MWIN 1,1,30,4`; Items/Arts/Equip/Status/Options/shop/file screen windows all
 from col 1 to col 30. Lists stop at row 24 or 25 (the frame's bottom row is 26): Items 9 rows, Arts 7, Equip
 candidates 4 (rows 18-25), shop 8. Battle: message bar cols 1-30 rows 1-4, lists rows 1-8 + description rows
-9-11, victory panel rows 1-9, `BtSay` rows 1-6; command box cols 1-7 and status window cols 8-30, both rows
+9-11, victory panel rows 1-9, `BtSay` rows 19-26 over the command and status boxes (redrawn after; sprite review r3); command box cols 1-7 and status window cols 8-30, both rows
 19-26 (top edge y 152 unchanged: party feet, `FX_STAGE_BOT` and the Mode 7 band end stay). The dialogue box
 (cols 1-30, rows 19-26 or 1-8), title and game over were already inside.
 

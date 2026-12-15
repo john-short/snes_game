@@ -116,7 +116,7 @@ class Rooms(Scene):
             ('boards', 'oak'): boards_tex('oak', 2, 3, bw=8),
             ('boards', 'pine'): boards_tex('pine', 2, 5, bw=8),
             # the cabin: narrow deck planks, but calm (r4: bw 4 with per-plank tones read as noise)
-            ('planks', 'oak'): boards_tex('oak', 1, 9, bw=6, butt=(12, 44), vary=0.15, grain=0),
+            ('planks', 'oak'): boards_tex('oak', 2, 9, bw=8, butt=(12, 44), vary=0.2, grain=0),   # r5: bw must divide 64 (bw 6 left a dark band)
             ('flags', 'gran'): flags_tex(17),
         }
 
