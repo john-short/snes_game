@@ -896,6 +896,9 @@ What changed and why: docs/ECONOMY.md.
 - Battle party r6 (milestones/battle-party-r6): party slots re-laid as one staggered line (x 172-238, feet
   134-152) so no feet sit on heads and no hero hides under the Arts list or victory panel (battle FX review r3 P1s
   6-7); smears are thin unlined crescents traced by the weapon tip.
+- Battle party r6b (blind r6 6/6.5/6): solid tapered crescent smears, victory beat 2 hops 3 px, Pell's cast = wand
+  raised high, Tamsin's cast = open palm with a light (pistol lowered), a 7 px pistol with a grip, Tamsin's brow and
+  eyes in slate, Osk's victory harpoon behind his head.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
