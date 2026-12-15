@@ -30,7 +30,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
 | `$B0+` | maps (mapc packs them first-fit, biggest first, from `$B0`; 118 maps fill `$B0-$BE` (Dec 14): scripts start in the bank after the maps and must start by `$BF`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
-| `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`, then `$FC`, `$EF`, `$EE`; packed first-fit largest first, not in ORDER; `$EE-EF` given from TS_BANKS Dec 14 for gate_cave and archive_read) |
+| `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`, then `$FC`, `$EF`, `$EE`, `$E9`; packed first-fit largest first, not in ORDER; `$EE-EF` given from TS_BANKS Dec 14 for gate_cave and archive_read, `$E9` for meridian/meridian_qd) |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |

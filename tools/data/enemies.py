@@ -504,7 +504,8 @@ ENCOUNTER_GROUPS = {
     'gate':      ('seabed', ['gate1', 'gate5', 'gate2', 'gate6', 'gate3', 'gate4', 'gate5']),   # Ch7: the Seabed Gate
     'gate_cave': ('gate_cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
     'gate_quiet': ('seabed', []),
-    'meridian':  ('seabed', ['meridian1', 'meridian2', 'meridian3', 'meridian2']),   # the Meridian's gun deck (loyal crew)
+    'meridian_quiet': ('meridian_qd', []),      # the quarterdeck: Corvane's duel on his own deck
+    'meridian':  ('meridian', ['meridian1', 'meridian2', 'meridian3', 'meridian2']),   # the Meridian's gun deck (loyal crew)
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),   # escapement, gears (brass)
     'clock_shaft': ('clock_conduit', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),  # the pendulum shaft (the Regulator)
     'clock_solo': ('clock_conduit', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone

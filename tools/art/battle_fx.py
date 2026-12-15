@@ -803,9 +803,13 @@ FX['broadside'] = S(
     ('wait', 10), ('spawn', 'boomsmoke'), ('wait', 14), ('cycle', 0), ('pose', 0), ('end',))
 FX['volley'] = S(
     ('sfx', 'THUD'), ('spawn', 'hit2'), ('hitflash', 8), ('quake', 1, 10), ('wait', 16), ('end',))
+# a gun fires (the Meridian's Long Guns, the fort's guns; towers r1 showcase #10): the muzzle flash as a warm
+# cone window from the gun, the shock running down the screen as a per-line BG1 ripple (enemy-motion hook),
+# a quake, a short white flash, smoke. ~40 frames
 FX['cannon'] = S(
-    ('sfx', 'THUD'), ('cycle', 1), ('spawn', 'boom'), ('spawn', 'boomsmoke'), ('quake', 3, 16),
-    ('hitflash', 10), ('wait', 22), ('cycle', 0), ('end',))
+    ('sfx', 'THUD'), ('win', 1, W_CONE, 18, 0, 0), ('tint', ADD_STAGE, CW_IN, 16, 10, 2, 3), ('cycle', 1),
+    ('spawn', 'boom'), ('wave', 4, 20), ('quake', 3, 14), ('flash', 14, 5), ('hitflash', 10), ('wait', 8),
+    ('spawn', 'boomsmoke'), ('wait', 10), ('untint', 8), ('wait', 8), ('winoff',), ('cycle', 0), ('end',))
 FX['crush'] = S(
     ('sfx', 'THUD'), ('spawn', 'hit2'), ('spawn', 'dust'), ('quake', 3, 14), ('hitflash', 10),
     ('wait', 18), ('end',))
