@@ -313,7 +313,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Content conventions
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
-  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred. Two or more enemies are packed (sprite review r3) so no opaque pixel lands in `datac.PARTY_ZONE` (Mira's and Pell's frames; move it with PartyPosX/Feet); pictures may share tile columns where filled cells don't collide (BtSetupEnemy skips empty `$FFFF` cells). About 27 wide formations can't clear it and get the placement with the fewest pixels in the zone: `python3` over `datac.layout` + `_zone_hits` lists them.
+  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred. Two or more enemies are packed (sprite review r3) so no opaque pixel lands in `datac.PARTY_ZONE` (Mira's and Pell's frames for PartyPosX 160/212/186/238; move it with PartyPosX/Feet); pictures may share tile columns where filled cells don't collide (BtSetupEnemy skips empty `$FFFF` cells). Wide beasts are drawn narrower (`painted.WIDE_MAX`) and the back row may stand up to `LIFT_MAX` tiles further back (cost `LIFT_COST` px a tile); 5 formations (bosses 13-15 tiles wide with an add, crypt1, vash) still can't clear it and get the placement with the fewest pixels in the zone: `python3` over `datac.layout` + `_zone_hits` lists them.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
   (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
@@ -780,6 +780,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- Backdrop banks again (Dec 15): with LZR packing the 16 banks run within ~20 KB of full, so first-fit can fail
+  with 28 KB free in scraps (a one-colour pane change did it). backdrops.py then runs an exact depth-first bin
+  packing; the overflow message names the scene, its size and the largest free scraps. Next stop is a 17th bank.
 - Painted-room tile budget (1024 per tileset): an organic `zones` entry (4th value, noise threshold) or a big
   dithered ellipse makes every cell it touches unique (fort_out went 1002 -> 1236 with two noisy mud patches).
   Prefer a different base floor `kind` (tiled, dedupes) and small inlays; count with

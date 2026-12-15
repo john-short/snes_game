@@ -31,7 +31,7 @@ import bdkit                    # noqa: E402
 import battle_party as BP       # noqa: E402
 import battle_rig as BR         # noqa: E402
 
-POS_X = tuple(int(v) for v in os.environ.get('POSX', '166,214,190,238').split(','))   # battle.asm PartyPosX (frame centre)
+POS_X = tuple(int(v) for v in os.environ.get('POSX', '160,212,186,238').split(','))   # battle.asm PartyPosX (frame centre)
 POS_FEET = tuple(int(v) for v in os.environ.get('FEET', '134,138,150,152').split(','))   # battle.asm PartyPosFeet (FEET=a,b,c,d to try others)
 
 

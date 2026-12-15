@@ -30,7 +30,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
 | `$B0+` | maps (mapc `MAP_BANKS` = `$B0-$BF`, first-fit biggest first). Cells and metatile tables are LZR streams since Dec 15 (FORMATS.md "Map header"): 120 maps fill `$B0-$B8` (about 11 KB left in `$B8`; they needed `$B0-$BF` + `$FC` raw) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
-| `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 30 backdrops fill `$C0-$CE` (about 73 KB left, `$CF` empty: room for the Meridian scenes and more); `$E9-EA`, `$F0-F5`, `$FC`, `$EE-EF` were freed |
+| `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 30 backdrops fill `$C0-$CE` (about 19 KB left in scraps, Dec 15: first-fit then an exact bin packing, GOTCHAS.md); `$E9-EA`, `$F0-F5`, `$FC`, `$EE-EF` were freed |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
@@ -268,7 +268,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   so off the plane repeats character 0, which m7world.py makes the rim's haze tile (a map edge fades into haze
   instead of ending in a wall with sky under it). HDMAEN `$76`. The camera is 256 px behind the yacht (WORLD_BACK; WorldCamera adds sin/cos * 256 >> 8 unscaled), KS 136, yacht at screen line 176.
 - Terrain bytes (class | region<<4) are copied to `$7F0000` (shares MAP_BUF); `WorldClassMax` gives each class a
-  top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set, and ice at `W_ICE_MAX` once `LANTERN_MAST` is: `w_float`, `w_mast`). Lit towers raise
+  top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set, and ice at `W_ICE_MAX` (40) once `LANTERN_MAST` is: `w_float`, `w_mast`). On ice the fight counter runs down twice as fast (`w_cls`, the class under the yacht), and the first frame out on ice caps the counter at 3000 (about 100 px), so the polar crossing has its fights. Lit towers raise
   their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
 - Interlude A's tide race (`WorldRaceSetup`, `WorldCreepTick`): while `IA_RACE` is set and `IA_DONE` isn't, one
   `WorldCreep` cell turns to water every `WORLD_CREEP_RATE` frames: terrain byte at once, plane byte through the
@@ -314,7 +314,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   a dark one, `M7ClockSteps` for the dark-to-gold wake (`BtM7Wake`), and `M7ClockGlowHdma`, a ch2 sky-format
   table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
   `M7ClockRingHdma` (ch3, WH0-WH3 like M7TurretHdma) is a gold ring on the floor round the face's foot: colour
-  window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop.
+  window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop. Above the ring the same two windows draw a
+  great gear's toothed rim behind the face (art r5). The ring sits in lines 135-152: the status window covers 152 down.
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as

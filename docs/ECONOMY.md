@@ -193,3 +193,8 @@ the median much. A player who heals less carefully than the bot will feel more p
   (one tower took the party L32 to 37); the Prime Lens attack 1.2 -> 1.1 (85% under `--human`); the Kestrel crew
   (Interlude B fight route, entered with Pell down) hits ~10% softer. Corvane waits for the main builder's half-HP
   lamp phase.
+- Corvane's lamp phase (main builder, formation `lamp`): at half HP he lights the stern lamp, takes double light
+  damage and +25% attack. Measured on dev 5d09fde: `--human` 95% (55/14 HP left), chain bot 70-75%; trimming his HP or
+  attack 10% didn't move the bot. Broadside (150, all, fire) is 1 in 5 of his lamp-phase turns now (was 2 in 5).
+- The chain bot (`Play._battle_once`) now also raises KO'd allies, frees a swallowed ally with fire and uses party
+  heal items (`_human_turn` with human=False); `--human` adds Remedy cures and first-turn buffs on top.
