@@ -102,8 +102,10 @@ WALL_BRASS = [(36, 20, 8), (60, 34, 12), (90, 54, 18), (122, 76, 26), (154, 100,
 def text_mask(word):
     rows = ['' for _ in range(7)]
     for k, ch in enumerate(word):
+        # 2 px between unlike letters: the 2 px stroke widening below fused "IX" into "1x" (battle FX r5)
+        gap = '' if not k else ('0' if word[k - 1] == ch else '00')
         for r in range(7):
-            rows[r] += ('0' if k else '') + GLYPH[ch][r]
+            rows[r] += gap + GLYPH[ch][r]
     return np.array([[c == '1' for c in row] for row in rows])
 
 
@@ -205,6 +207,14 @@ def draw():
     boss = r < 4.5
     img[boss] = H0 + np.clip(np.round(5 + light[boss] * 2 - r[boss] * 0.3), 1, 8).astype(int)
     img[r < 1.5] = H0 + 0
+    # art r13 (no menace, 2/3): the hub is an eye. A red-hot iris over the hands' roots, a black slit pupil,
+    # a white-hot glint; the cracks run out from it
+    iris = r < 9.5
+    img[iris] = EMB + 1
+    img[(r >= 8) & (r < 9.5)] = EMB + 0
+    img[iris & (np.hypot(dx / 1.0, dy / 1.0) < 6) & (light > 0.3)] = EMB + 2
+    img[iris & (np.hypot(dx / 2.0, dy / 7.5) < 1)] = N0 + 0
+    img[(np.hypot(dx + 3.2, dy - 3.6) < 1.3)] = EMB + 2
     # a crack in the enamel (asymmetry so the turn reads) at about VIII
     rng = np.random.RandomState(8)
     ang, rad = 215.0, 8.0

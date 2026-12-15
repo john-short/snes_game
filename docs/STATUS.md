@@ -409,6 +409,13 @@ What changed and why: docs/ECONOMY.md.
   and the caption in the bottom box (XII lamp and Orla stay visible), then the turn with no box: both hands land on
   XII as one hand (`face_decal(minute=-90, hour=-90)`, alt 62/64 cells), bell + shake, held 2 s. The Warden face's
   rim is a gear's toothed ring, no winding crown. A/B: Tick 3/3, turned 2/3, caption 2/3, rim 3/3.
+- Art r13 fixes (review 7.4, milestones/ch8-art-r13/): the turn moves first, the caption after. Two bell beats, each a
+  short white glint (`fadewhite 2`/`whitein 10`) over the swap: alt `tick` (minute hand jumps to XI), then `turned`
+  (one full-length hand at XII drawn over the XII lamp's post). DrawMetatileNow now sends 4 cells a frame (ring
+  `mt_buf`), so a 16-cell swap takes 4 frames, all under the glint. Orla stands at 17,15, off the XII line; the
+  shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
+  arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
+  turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
@@ -1011,6 +1018,10 @@ What changed and why: docs/ECONOMY.md.
   panel. Open from r4: overwrite still starts on Yes (the chain bots save to File 1 with A taps),
   field menu opens in stages, victory label colour / 8 px rows, battle list 9 px rows,
   file list row 3 against the frame, picker spacing, P3s.
+  Battle FX r5 UI items (Dec 15): battle lists hold their windows back (bg3_dirty cleared after DrawWindow) until
+  the text is uploaded, so frame and text appear together (Arts whole on f7, nothing empty before); the Blind
+  icon is a shut eye (the struck eye read as a stray glyph); the Deep Clock floor clock drops numerals that sit
+  under the battle windows ("IX" peeked out below them as "1x"), and the Mode 7 face spaces unlike letters 2 px.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,

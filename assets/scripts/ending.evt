@@ -63,9 +63,9 @@ script e8_after
   pose 10 none
   boxtop off
   text "Then Orla stands up out of the chair."
-  move 10 up3
+  move 10 up2 right up
   hide 10
-  spawn 10 orla 16 15 up
+  spawn 10 orla 17 15 up
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
   call tw_clock_heart_lit4
   tint warm4
@@ -86,19 +86,24 @@ script e8_chair
   music keeper_v4
   text "Then she sings it once more, quietly, for the Clock this time and not against it: all of it, start to finish, the way nobody on the Lantern Sea has sung it for a hundred years."
   boxtop off
-  sfx bell
-  text "Tick."
-  sfx bell
-  text "Tock."
-  text "And the Deep Clock turns."
   close
   pan 16 18 2
-  wait 20
-  flash
-  call tw_clock_heart_turned
+  wait 30
   sfx bell
-  shake 12
-  wait 120
+  fadewhite 2
+  call tw_clock_heart_tick
+  whitein 10
+  text "Tick."
+  close
+  wait 20
+  sfx bell
+  fadewhite 2
+  call tw_clock_heart_turned
+  whitein 10
+  text "Tock."
+  close
+  wait 90
+  text "And the Deep Clock turns."
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
   fadeout

@@ -249,13 +249,13 @@ ENEMIES = [
     # against one hero's best damage: brass vs Osk's blows, frost vs Pell's elements, iron vs Tamsin's shot,
     # glass vs Mira's light.
     E('Arm of Brass', 45, 'warden_arm:brass', (0.6, 0.5, 2.2, 0.6, 1.0, 0.8), weak='storm', resist='water', boss=True, xp=0, gold=0,
-      ai=[(3, 'attack'), (1, 'Crush')], last="Orla: The brass one. That one wound the\nsprings. I made it myself."),
+      ai=[(3, 'attack'), (1, 'Crush')], last="Orla: The wheel. That one wound the\nsprings. I made it myself."),
     E('Arm of Frost', 45, 'warden_arm:frost', (0.6, 0.6, 1.0, 0.75, 2.0, 0.9), weak='light', resist='fire frost storm', boss=True, xp=0, gold=0,
-      ai=[(2, 'attack'), (2, 'Icicle'), (1, 'Frost Breath')], last="Orla: The frost one. It kept the cold out\nof the gears for a thousand winters."),
+      ai=[(2, 'attack'), (2, 'Icicle'), (1, 'Frost Breath')], last="Orla: The claw. It kept the frost out\nof the gears for a thousand winters."),
     E('Arm of Iron',  45, 'warden_arm:iron',  (0.6, 0.6, 2.0, 0.6, 1.2, 0.7), weak='water', resist='fire', boss=True, xp=0, gold=0,
-      ai=[(3, 'attack'), (1, 'Pendulum')], last="Orla: The iron one. Nobody was ever\nmeant to get past the iron one."),
+      ai=[(3, 'attack'), (1, 'Pendulum')], last="Orla: The hook. Nobody was ever\nmeant to get past the hook."),
     E('Arm of Glass', 45, 'warden_arm:glass', (0.6, 0.6, 0.9, 0.85, 1.6, 1.0), weak='storm', resist='light dark', boss=True, xp=0, gold=0,
-      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Lens Flare')], last="Orla: Not the glass one. That one held\nthe light. That one was mine."),
+      ai=[(2, 'attack'), (2, 'Glare'), (1, 'Lens Flare')], last="Orla: Not the blade. That one cut\nthe light true. That one was mine."),
     E('Orla',         45, 'warden_boss:song', (9.0, 0.1, 9.0, 0.1, 9.0, 0.1), boss=True, xp=0, gold=0, ai=[(1, 'attack')]),
     # Ch7 hold (play r2 P2-3): the two drowned marines Tamsin knew, a little tougher than the stair's pair.
     # Appended at the end so no other enemy's id moves.

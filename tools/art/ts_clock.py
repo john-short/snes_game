@@ -2005,7 +2005,7 @@ HOURS = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', '
 ROMAN = {w: _roman(w) for w in HOURS}
 
 
-def face_decal(r=128, minute=210, hour=-100):
+def face_decal(r=128, minute=210, hour=-100, hands=True):
     """The clock face the Warden fights on: a brass bezel, a black ground with
     a gold chapter ring with all twelve Roman numerals, an hour bar inside
     the ring at each hour, minute ticks, the two hands stopped at a quarter to
@@ -2088,10 +2088,11 @@ def face_decal(r=128, minute=210, hour=-100):
         m = (along > -10) & (along < length) & (across < wid)
         out[m] = col
         out[m & (across > wid - 1)] = colk
-    hand(hour, r - 50, 7.5, GOLD[1], GOLD[0])     # art r7: heavier hands (they read as needles)
-    hand(minute, r - 28, 5, GOLD[1], GOLD[0])    # art r9: ten to twelve (the minute hand left IX for its stand);
+    if hands:
+        hand(hour, r - 50, 7.5, GOLD[1], GOLD[0])     # art r7: heavier hands (they read as needles)
+        hand(minute, r - 28, 5, GOLD[1], GOLD[0])    # art r9: ten to twelve (the minute hand left IX for its stand);
     # art r11: minute=-90 is the finale's 'turned' state (both hands at twelve)
-    for (ang_deg, L_) in (((hour, r - 50),) if hour == minute else ((hour, r - 50), (minute, r - 28))):   # a dark spine (one when they lie together)
+    for (ang_deg, L_) in (() if not hands else ((hour, r - 50),) if hour == minute else ((hour, r - 50), (minute, r - 28))):   # a dark spine (one when they lie together)
         t = math.radians(ang_deg)
         along = dx * math.cos(t) + dy * math.sin(t)
         across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
@@ -2577,7 +2578,7 @@ def rooms():
     def stand_pool(fx, fy, face=face):
         # art r9 (the finale lamps never lit): a lit stand's warm pool on the dial, the face's own pixels two
         # or three steps up the cloth palette's warm greys (one, dithered, at the edge); same palette, so no mixed tiles
-        pw, ph = 48, 20
+        pw, ph = 34, 12                  # art r13: smaller (was 48x20), so the alt cells leave room for the hands' sweep
         x0, y0 = fx - pw // 2, fy - ph // 2 + 2
         a = np.zeros((ph, pw), int)
         bay = _bay(ph, pw)
@@ -2599,17 +2600,32 @@ def rooms():
     for (fx, fy) in STAND_FEET:          # the map keeps 64 spare cells for alternate states: the lamp head's and
         lit_dec.append([stand_pool(fx, fy), (fx - 10, fy - 47, lampstand_decal(lit=True))])   # the pool's only
         lit_cells.append(sorted({(x // 16, y // 16) for x in range(fx - 7, fx + 9) for y in range(fy - 46, fy - 33)}
-                                | {(x // 16, y // 16) for x in range(fx - 24, fx + 24) for y in range(fy - 8, fy + 12)}))
-    # art r11 ("And the Deep Clock turns" changed nothing on screen): the minute hand jumps from X to XII, so both
-    # hands stand at twelve. The alt repaints only the cells where the two faces differ, with every lamp lit
-    turned = face_decal(128, minute=-90, hour=-90)      # art r12: both hands at XII, one clean hand (was a striped double)
-    fa, fb = np.array(face.px), np.array(turned.px)
+                                | {(x // 16, y // 16) for x in range(fx - 17, fx + 17) for y in range(fy - 4, fy + 8)}))
+    # art r11 ("And the Deep Clock turns" changed nothing on screen); art r13 (a snap read as a redraw): the minute
+    # hand sweeps in two beats, X -> XI ('tick') -> XII ('turned', the hour hand with it: one hand, full length).
+    # Each alt repaints only the cells that differ from the state before it, with every lamp lit
     ox, oy = C(16.5) - 128, C(18.5) - 128
-    ys, xs = np.nonzero(fa != fb)
-    turn_cells = sorted({((x + ox) // 16, (y + oy) // 16) for x, y in zip(xs.tolist(), ys.tolist())})
-    turn_dec = [(ox, oy, turned), (C(16) + 5, C(18) - 12, chair_decal())]
-    for (fx, fy) in STAND_FEET:
-        turn_dec += [stand_pool(fx, fy, turned), (fx - 10, fy - 47, lampstand_decal(lit=True))]
+
+    def step(prev, new):
+        fa, fb = np.array(prev.px), np.array(new.px)
+        ys, xs = np.nonzero(fa != fb)
+        cells = sorted({((x + ox) // 16, (y + oy) // 16) for x, y in zip(xs.tolist(), ys.tolist())})
+        dec = [(ox, oy, new), (C(16) + 5, C(18) - 12, chair_decal())]
+        for (fx, fy) in STAND_FEET:
+            dec += [stand_pool(fx, fy, new), (fx - 10, fy - 47, lampstand_decal(lit=True))]
+        return dec, cells
+    ticked = face_decal(128, minute=-120, hour=-100)
+    turned = face_decal(128, minute=-90, hour=-90)      # art r12: both hands at XII, one clean hand
+    tick_dec, tick_cells = step(face, ticked)
+    turn_dec, turn_cells = step(ticked, turned)
+    # art r13 (the XII hand read as a stub): the twelve stand's post hid the hand's outer half; at the turn the
+    # hand runs in front of the post, up to the lamp head, so it reads full length
+    bare = np.array(face_decal(128, minute=-90, hour=-90, hands=False).px)
+    hand_px = np.where(np.array(turned.px) != bare, np.array(turned.px), 0)
+    fx12, fy12 = STAND_FEET[0]
+    top, bot = fy12 - 33, fy12 + 2                 # below the lamp head, down over the foot
+    strip = hand_px[top - oy:bot - oy, fx12 - 12 - ox:fx12 + 12 - ox]
+    turn_dec.append((fx12 - 12, top, _np_canvas(strip)))
     R['clock_heart'] = dict(
         w=32, h=34, seed=871, kind='plate', wall='works', mass='pit', void_mass='pit',
         floor=[('ell', C(16.5), C(18.5), C(9), C(9)), ('rect', C(15), C(27), C(18), C(34))],
@@ -2627,7 +2643,8 @@ def rooms():
               ('lit_vi', dict(decals=lit_dec[2]), lit_cells[2], 'set'),
               ('lit_ix', dict(decals=lit_dec[3]), lit_cells[3], 'set'),
               ('lit4', dict(decals=lit_dec[0]), lit_cells[0], 'set'),       # Orla's at twelve
-              ('turned', dict(decals=turn_dec), turn_cells, 'set')],
+              ('tick', dict(decals=tick_dec), tick_cells, 'set'),           # art r13: after lit4
+              ('turned', dict(decals=turn_dec), turn_cells, 'set')],        # after tick
     )
     return R
 
