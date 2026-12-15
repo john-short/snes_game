@@ -548,6 +548,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **Combos on a rug punch holes in it.** mapkit.floor_field turns props on boards into `fw..+<prop>` combos;
   a combo is a plain cell to mapc, so a table on a rug became a board patch and the rug auto-tiled round it
   (a U). Props with a terrain neighbour stay overlays: mapc's overlay ground vote puts the rug under them.
+  The same vote cuts the other way at the rug's edge: an overlay just outside a rug (a shelf above it, a
+  dresser, a table end, the door mat) with only one plain board neighbour ties and takes the rug as its
+  ground, so the rug auto-tiles as if it continued and its border opens at that corner (Veil study, r4).
+  Keep overlays off the cells round a rug's edge.
 - **Bayer is out (STYLE_GUIDE).** Use artkit.cheq(x, y) in `cheq < g` tests: none / 50% checker / solid,
   so a ramp becomes a one-step checker band. A constant threshold (`bayer < 0.55`) is a dither fill.
 - **Art changes shift the bot's RNG.** Map/tile changes change load timing and so later fights. play_ch6_mire
@@ -890,9 +894,16 @@ merge, since an edit to the same line by two threads keeps both versions.
   clicks: it halved meridian_guns' count but added clicks in siege, battle and corvane_duel (a KON lands on a voice
   still fading). Reverted; fix stabs per song (slurs, longer notes).
 - Music volume = vol x master x duck: a test that reads voice volumes during an SFX sees them ~4 dB down.
+- **VwfClear uses DMA channel 0 (Dec 15).** Call it only from main code, never from the NMI or a WaitFrame hook:
+  the NMI uses channel 0 only while `nmi_ready` is set. A list that must appear whole has to fit one NMI's VWF
+  upload (160 tiles, 48 if the BG3 map is dirty that frame): print to BG3 (arrows, cursors) after the upload,
+  not before it.
+
 - Anonymous labels are asar style: `++` is its own label, not "the second `+`". `bra ++` jumps to the next line
   that is literally `++`, which may be far away (clockfx PendOne's speed-1 branch skipped the whole bob update and
   froze ledge 1's pendulum at its home x, Dec 15). For a two-way branch use named `@` labels.
+- **`bt_mcur` stays set after a battle ends.** A lag meter that keys on it alone counts taps in the scene after the
+  fight (a fade waits ~10 frames) as battle lag; playkit's meter also requires `bt_on` (Dec 15, warden_song).
 
 - Battle party slots: the visible band for heroes is y ~95-152 (Arts list + help strip end at y 96, the victory
   panel at 88, the status window starts at 152). A hero above it vanishes while a list is open. Stagger sideways,

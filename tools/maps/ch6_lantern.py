@@ -353,7 +353,7 @@ def lantern():
     m.warp(15, 10, 'lantern_2', 15, 28, 'up')
     m.npc(12, 27, 'fenwick', 'right', 'still', 'l6_proctor', 'unless L6_PROCTOR_UP')
     m.npc(17, 27, 'lantern', 'down', 'still', 'l6_shrine')
-    m.chest(25, 27, 'remedy', 3)
+    m.chest(25, 27, 'sea_salve', 2)
     m.trigger(14, 27, 'l6_f1_enter', 'unless L6_F1')
     m.trigger(15, 27, 'l6_f1_enter', 'unless L6_F1')
     m.init = 'l6_f1_init'

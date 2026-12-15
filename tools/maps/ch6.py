@@ -131,7 +131,15 @@ def hask():
     place_props(m, 'hask', ((25, 19, 'fishrack'), (2, 23, 'fishrack'), (9, 27, 'netpoles'), (8, 32, 'boat_up'),
                             (37, 30, 'boat_up'), (2, 17, 'reefhead'), (16, 27, 'reefhead'), (41, 20, 'reefhead'),
                             (42, 32, 'reefhead'), (31, 34, 'reefhead'), (23, 33, 'reefhead'), (5, 15, 'reefhead'),
-                            (36, 24, 'pots'), (8, 23, 'pots'), (28, 16, 'baskets'), (3, 26, 'baskets')))
+                            (36, 24, 'pots'), (8, 23, 'pots'), (28, 16, 'baskets'), (3, 26, 'baskets'),
+                            # ch5-6 field art r1: a drying rack or a lean-to of nets by each longhouse, and the
+                            # south flats worked: boats drawn up in pairs, net poles, pots and baskets in clusters
+                            (12, 9, 'fishrack'), (25, 9, 'netpoles'), (40, 17, 'fishrack'), (1, 16, 'netpoles'),
+                            (38, 21, 'pots'), (39, 22, 'baskets'),
+                            (26, 31, 'boat_up'), (28, 33, 'boat_up'), (9, 32, 'netpoles'), (25, 33, 'pots'),
+                            (29, 27, 'fishrack'), (32, 28, 'baskets'), (33, 29, 'pots'), (31, 32, 'netpoles'),
+                            (40, 32, 'boat_up'), (41, 30, 'pots'), (5, 33, 'baskets'), (21, 34, 'reefhead'),
+                            (36, 34, 'baskets')))
     m.init = 'h6_init'
     m.write()
 
@@ -157,7 +165,7 @@ def skerry():
     m.warp(13, 11, 'skerry_2', 13, 28, 'up')
     m.sign(4, 22, 'k6_valve1')
     m.npc(8, 25, 'lantern', 'down', 'still', 'k6_shrine')
-    m.chest(21, 22, 'tonic', 3)
+    m.chest(21, 22, 'deep_tonic', 2)
     m.init = 'k6_f1_init'
     m.write()
 
@@ -168,7 +176,7 @@ def skerry():
     m.warp(4, 11, 'skerry_3', 12, 26, 'up')
     m.sign(13, 14, 'k6_valve2')
     m.npc(16, 24, 'lantern', 'down', 'still', 'k6_shrine')
-    m.chest(15, 23, 'strong_tonic', 2)
+    m.chest(15, 23, 'deep_tonic', 2)
     m.init = 'k6_f2_init'
     m.write()
 
@@ -222,7 +230,7 @@ def gale():
         for y in (15, 16, 17):
             m.trigger(x, y, 'q6_gust')
     m.sign(25, 20, 'q6_lever')
-    m.chest(2, 13, 'strong_tonic', 2)
+    m.chest(2, 13, 'deep_tonic', 2)
     m.init = 'q6_f1_init'
     m.write()
 
@@ -286,7 +294,7 @@ def rime():
     m.set(26, 15, 'brazier'); m.sign(26, 15, 'r6_brazier2')
     m.sign(22, 14, 'r6_icewall'); m.sign(23, 14, 'r6_icewall')
     m.npc(10, 23, 'lantern', 'down', 'still', 'r6_shrine')
-    m.chest(3, 20, 'strong_tonic', 2)
+    m.chest(3, 20, 'sea_salve', 1)
     m.init = 'r6_f1_init'
     m.write()
 
@@ -352,6 +360,7 @@ def shelf():
     sail_row(m, 13, 19, 23, 'w6_sail_shelf')
     for x in range(11, 22):
         m.trigger(x, 20, 'b6_tern', 'unless IB_STOOD')        # the picket hails them
+        m.trigger(x, 21, 'b6_leave', 'if IB_STOOD')           # after the camp: down to the boat, the night run home
     m.set(13, 11, 'brazier')                                   # the picket's fire
     m.npc(15, 9, 'wick', 'down', 'still', 'b6_wick', 'if IB_STOOD')       # Wick Aldous, acting captain
     m.npc(20, 12, 'hannah', 'left', 'still', 'b6_hannah', 'if IB_STOOD')   # Hannah Rook, cook

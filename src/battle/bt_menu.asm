@@ -422,9 +422,10 @@ BtListMenu2:
  jsr BtDrawList
  bra @loop
 @scroll:
- jsr BtDrawRows          ; rows only: no frame redraw, no upload wait (input keeps flowing)
- jsr BtListArrows
+ jsr BtDrawRows          ; rows only: no frame redraw (input keeps flowing: pad_buf)
  jsr BtDrawDesc
+ jsl WaitFrame           ; the whole list canvas goes up in this one NMI (160-tile cap while the
+ jsr BtListArrows        ; BG3 map is clean), so no frame shows half old, half new rows; arrows after
 @loop:
  lda bt_cursor
  sec
@@ -543,13 +544,13 @@ BtDrawList:
  lda #8
  sta t3
  jsl DrawWindow
- ; description strip under the list (rows 9-11): its own canvas, filled by
- ; BtDrawDesc as the cursor moves
+ ; description strip under the list (rows 9-11, cols 1-19: clear of the heroes'
+ ; turn markers at x 164+, y 82+): its own canvas, filled by BtDrawDesc
  lda #1
  sta t0
  lda #9
  sta t1
- lda #30
+ lda #19
  sta t2
  lda #3
  sta t3
@@ -613,8 +614,7 @@ BtDrawList:
  lsr a
  sta.l BTL_H             ; tile rows = (9n + 9) / 8
  jsr BtDrawRowsH
- jsr BtListArrows
- jsl VwfSync
+ jsl VwfSync             ; (arrows after the sync: a dirty BG3 map caps the upload at 48 tiles)
 -
  lda vwf_hi2             ; and range 2 (cursor, description)
  cmp vwf_lo2
@@ -624,7 +624,7 @@ BtDrawList:
 +
  lda #BTD_TILE
  sta vwf_base
- lda #3
+ lda #2
  sta t0
  lda #10
  sta t1
@@ -659,6 +659,7 @@ BtDrawList:
  lda #TEXT_ATTR
  jsl VwfMap
  stz vwf_base
+ jsr BtListArrows
  rts
 
 ; Repaint the list rows on the open list canvas (a scroll): VwfClear + text, no wait.
@@ -798,10 +799,10 @@ BtListArrows:
  rts
 
 ; Description of the entry under the list cursor (UI review r1: battle lists
-; had none) on the strip under the list: VWF tiles 234-255, cols 3-24, row 10.
+; had none) on the strip under the list: VWF tiles 234-250, cols 2-18, row 10.
 ; Item descriptions (ItemDescTable) or Art ones (ArtDescTable) by bt_temp.
 BTD_TILE = 234
-BTD_W = 22                  ; 176 px: the longest description is 148
+BTD_W = 17                  ; 136 px (cols 2-18): battle item/Art descriptions are kept within it (tests/test_ui_text.py)
 BtDrawDesc:
  .ai16
  phx

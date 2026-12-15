@@ -17,7 +17,7 @@ mirrors left for right).
 
 A character is a spec dict:
   hair    short long bun topknot spiky cap bald hood bicorne knit veil wimple
-          shako crop mane
+          shako crop mane swept capback
   body    adult broad slim child stooped
   lower   trousers dress robe coat tails
   extras  beard moustache apron shawl cane epaulettes buttons crossbelt
@@ -236,6 +236,28 @@ HAIR['spiky'] = {
         ".........ooo....",
     ],
 }
+HAIR['swept'] = {   # Pell (portrait r9): windswept, lifted off the brow and swept to his left
+    'down': [
+        "......oooooo....",
+        "....oohhhhhhoo..",
+        "...ohhhhhhhhhhho",
+        "..ohhhhhhhhhhhho",
+        "..ohh......hhho.",
+        "..oh........ho..",
+    ],
+    'up': MR("......oo", "....oohh", "...ohhhh", "..ohhhhh", "..ohhhhh", "..ohhhhh", "..ohhhhh",
+             "...ohhhh", "....oooo"),
+    'left': [
+        "......oooo......",
+        "....oohhhhooo...",
+        "...ohhhhhhhhhoo.",
+        "...o..hhhhhhhhho",
+        "........hhhhhho.",
+        ".........hhhho..",
+        ".........hhho...",
+        "..........oo....",
+    ],
+}
 HAIR['bald'] = {
     'down': ["", "", "......gs"],
     'up': MR("........", "........", "........", "........", "........", "..ohh...", "..ohhh.."),
@@ -262,6 +284,21 @@ HAIR['cap'] = {
         "...opppppppppo..",
         ".oaaaaaaaaaaao..",
         "...o....hhhho...",
+        ".........hho....",
+        "..........o.....",
+    ],
+}
+HAIR['capback'] = {   # a cap pushed back on the head, hair showing under the band (Ambry, portrait r9)
+    'down': MR("......oo", "....oopp", "...opppp", "..oaaaaa", "..ohhhhh", "..oh...."),
+    'up': MR("......oo", "....oopp", "...opppp", "..oaaaaa", "..ohhhhh", "..ohhhhh", "...ohhhh",
+             "....oooo"),
+    'left': [
+        ".......oooo.....",
+        ".....oopppppo...",
+        "....oppppppppo..",
+        "...oaaaaaaaaao..",
+        "...ohhhhhhhhho..",
+        "........hhhho...",
         ".........hho....",
         "..........o.....",
     ],

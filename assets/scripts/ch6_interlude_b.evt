@@ -22,11 +22,11 @@ script b6_shelf_init
   fadein
   wait 20
   text "The Rime Shelf. Past the last of the mud, the seabed runs up into a cliff of old grey ice taller than a church, and the cold comes off it like a hand on the back of the neck."
-  text "Mid-afternoon, and almost dark. This far north the sun puts its head up over the ice for an hour and goes back down."
+  text "Mid-afternoon, and almost dark. This far north the sun shows itself for an hour and goes back down."
   text "Under the cliff, broadside across the sand, an Admiralty cutter on iron skates is hove to, a lamp at her masthead. TERN on her bow, in fresh white paint."
-  text "Osk: That's a picket. They've strung a picket across the only good way onto the ice. Somebody guessed where we'd go last."
-  text "Pell: Somebody who knew the order. The farthest tower, the hardest one. Everybody on this sea knows it."
+  text "Osk: That's a picket, across the only good way onto the ice. Somebody guessed where we'd go last."
 later:
+  fadein
   end
 
 # the picket (triggers across the beach, row 20): an init script can't warp, this one ends at Brindle
@@ -158,21 +158,49 @@ stood:
   emote player anger 40
   text "Mira[angry]: I know he is. I watched the star go out myself. It doesn't make him right."
   text "Tamsin[sad]: It doesn't make him wrong, either. That's what I could never stand about him. ...I'll give it to her myself, when this is done."
-  move 14 down2
-  text "Hannah: Keeper. The Rime Light's three days over the ice, and the ice is rotten at the edges. Sail by night, when it's coldest, with your lantern mast lit, and keep the tower on your bow."
-  text "Hannah: And keeper. Go home first. I've seen that look on Liss Tolle. Go home and sleep in your own bed, one night, before the Rime."
-  emote player question 50
-  text "Mira[surprised]: You knew my mother?"
-  text "Hannah: I was the cook at her station, the last winter. Go home. Then come and find me, and I'll tell you about her on the way."
+  setflag IB_CAMP
   fadeout
   uncast
-  text "The Gristle runs south through the dark on a falling wind. Mira falls asleep at the tiller sometime after midnight, and Osk takes it without waking her."
-  warp tolle_2f 3 6 right
+  warp shelf_edge 14 12 up              # back to the fire with control: Hannah, Wick and the crew to talk to; the boat leaves (b6_leave)
 done:
   end
 
+# Hannah at the fire after the Tern stands down (before Brindle): the Rime's way, and Liss.
+# b6_leave calls this too if Mira heads for the boat without talking to her.
+script b6_hannah_talk
+  if IB_HANNAH -> told
+  setflag IB_HANNAH
+  text "Hannah: Keeper. The Rime Light's three days over the ice, and the ice is rotten at the edges. Sail by night, when it's coldest, with your lantern mast lit, and keep the tower on your bow."
+  text "Hannah: And go home first. I've seen that look on Liss Tolle. Sleep in your own bed, one night, before the Rime."
+  emote player question 50
+  text "Mira[surprised]: You knew my mother?"
+  text "Hannah: I was the cook at her station, the last winter. Go home. Then come and find me, and I'll tell you about her on the way."
+  ret
+told:
+  text "Hannah: Home first, keeper. Your own bed, one night. The boat's on the sand."
+  ret
+
+# the boat (trigger row on the beach, while IB_STOOD): the night run south ends at Brindle
+script b6_leave
+  if IB_DONE -> out
+  ifnot IB_HANNAH -> hail
+leave:
+  fadeout
+  text "The Gristle runs south through the dark on a falling wind. Mira falls asleep at the tiller sometime after midnight, and Osk takes it without waking her."
+  warp tolle_2f 3 6 right
+out:
+  end
+hail:
+  text "Hannah: Keeper! A word before you go."
+  call b6_hannah_talk
+  goto leave
+
 script b6_hannah
   if RIME_LIT -> np0
+  if IB_DONE -> later
+  call b6_hannah_talk
+  end
+later:
   text "Hannah: Keep the tower on your bow and sail by night, keeper. The ice talks before it breaks. Your lantern mast will show you where it's thin."
   text "Hannah: I'll be here. Somebody has to cook for this lot, and they can't be trusted with a fire."
   end
@@ -205,7 +233,6 @@ script b6_home
   wait 30
   text "Brindle. The Tolle house, the next morning. Or the morning after that."
   text "Rhee: Mira. Mira. Mira Tolle, open your eyes or I'm fetching the bucket."
-  text "Mira[sad]: ...Mm. I'm up. I'm awake."
   text "Rhee: You are lying in your boots where Osk put you at dawn yesterday, and you have slept round the clock and half again."
   emote player excl 40
   text "Mira[surprised]: Yesterday?"
@@ -223,19 +250,17 @@ script b6_home
   move 11 down
   hide 11
   pose player sit
-  text "Mira sits by the window. Outside, the bay is still mud as far as the point, but there's a gleam in the channel past the harbour wall, a long flat silver line that wasn't there a month ago."
+  text "Mira sits by the window. The bay is still mud to the point, but there's a long silver gleam in the channel past the harbour wall that wasn't there a month ago."
   text "Hob: Four. Four towers. I counted them from this window, nights. I can see the Lantern from here, if I lean, and the Skerry's a red star south-east, low."
   text "Hob: Osk says you fell asleep at the tiller and never stirred when he took it. Osk can't take a tiller from a sleeping cat without waking it."
-  text "Mira[sad]: I was tired. It was a long way."
   text "Hob: It's a little more each time. Isn't it."
   emote player dots 40
   text "Mira[sad]: ...A little."
-  text "Hob: Your mother was the same. Each lamp she lit, she slept heavier after. She never minded it. She said it was like giving blood: you've plenty, it comes back."
+  text "Hob: Your mother was the same. She said it was like giving blood: you've plenty, it comes back."
   text "Hob: It came back. Every time. Until the Rime."
   text "Mira[angry]: I'm going to the Rime Light, Father."
   text "Hob: I know you are. I'm not going to say don't. I said it once, on a note on my desk, and look where it got me."
-  text "He laughs, and it turns into a cough, and he holds his side until it passes."
-  text "Hob: There's a third verse. To the song. Ilse gave you the second, the one that holds the bells. I've been lying here a month deciding whether to give you the third."
+  text "Hob: There's a third verse. Ilse gave you the second, the one that holds. I've been lying here a month deciding whether to give you the third."
   emote player excl 40
   text "Mira[surprised]: Why wouldn't you?"
   text "Hob: Because it's the true one. The first verse is the one we sing to the lamp of a morning. The second is the one that holds. The third's the one that says what it costs."
@@ -246,10 +271,10 @@ script b6_home
   text "\"Give the lamp what light you keep; it burns the longer while you sleep. And should you wake, then wake and go; and should you not, the sea will know.\""
   text "Mira sings it back, line by line. She gets the last line wrong the first time, and right the second."
   text "Mira learned the third verse of the Keeper's Song."
-  text "Hob: That's all of it I can give you. The first you'll have when the lamp's yours: I promised your mother. The last I don't know. Liss said it was the Rime Light's, and you learn it up there or not at all. Every keeper climbs the last stair on her own, she said."
+  text "Hob: That's all I can give you. The first you'll have when the lamp's yours: I promised your mother. The last is the Rime Light's, Liss said. Every keeper climbs the last stair on her own."
   emote player anger 40
   text "Mira[angry]: Then I'll learn it up there."
-  text "Hob: You will. And then you'll come back down, and you'll sleep as long as you like, and I'll sit on the end of the bed and Rhee can do the porridge."
+  text "Hob: You will. And then you'll come back down, and sleep as long as you like."
   text "Mira[sad]: Promise?"
   text "Hob: I don't make promises I can't keep, girl. ...That's why I'm making you make it. Come back from the Rime."
   emote player music 40

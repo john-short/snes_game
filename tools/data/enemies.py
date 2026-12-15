@@ -103,7 +103,7 @@ ENEMIES = [
     E('Sea Louse',    7, 'louse:grey',    (1.1, 0.95, 1.2, 0.5, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 60)),
     E('Barnacle Lurker', 8, 'lurker:barnacle', (1.35, 0.95, 1.3, 0.8, 1.0, 0.5), weak='storm', resist='water', ai=[(4, 'attack'), (1, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),
     # boss 2
-    E('Bilge Queen',  9, 'isopod_boss:bilge', (2.99, 1.38, 1.2, 1.3, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=10, gold=6,
+    E('Bilge Queen',  9, 'isopod_boss:bilge', (3.59, 1.38, 1.2, 1.3, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=10, gold=6,
       ai=[(3, 'attack'), (2, 'Gnaw'), (1, 'Bubble Jet')], ai2=[(4, 'attack'), (2, 'Gnaw'), (1, 'Tidal Rush')], drop=('Anchor Pin', 256)),
 
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----
@@ -141,11 +141,11 @@ ENEMIES = [
     E('Shoal Shark',  23, 'shark:shoal',   (1.5, 1.1, 1.0, 0.7, 0.9, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Gnaw'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 30), xp=1.25),
     E('Marine',       23, 'soldier:navy', (1.1, 1.0, 1.1, 0.8, 0.9, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=1.0),
     E('Watch Hound',  22, 'hound:black',  (0.95, 1.05, 0.85, 0.5, 0.8, 1.4), weak='fire', ai=[(3, 'attack'), (1, 'Gnaw')], drop=('Remedy', 16), xp=1.0),
-    E('Gun Drone',    24, 'drone:iron',   (1.0, 1.0, 1.4, 1.0, 1.0, 1.1), weak='storm water', ai=[(3, 'attack'), (1, 'Cannon')], drop=('Firecracker', 60), xp=1.0),
+    E('Gun Drone',    24, 'drone:iron',   (1.0, 1.0, 1.4, 1.0, 1.0, 1.1), weak='storm water', ai=[(3, 'attack'), (1, 'Cannon')], drop=('Storm Jar', 30), xp=1.0),
     E('Marine Captain', 25, 'soldier:red', (1.4, 1.1, 1.15, 1.0, 1.0, 1.05), weak='storm', ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Oil Cask', 40), xp=1.1),
     E('Signal Bosun', 24, 'bosun:signal', (1.3, 1.05, 1.0, 1.0, 1.0, 0.9), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare'), (1, 'Rally Cry')], drop=('Lamp Oil', 20), xp=1.1),
     # boss 4: he spends his marines to rally himself
-    E('Commodore Vash', 23, 'soldier_boss:gold', (5.06, 1.1, 1.2, 1.05, 1.05, 1.05), weak='storm', boss=True, xp=3.5, gold=4,
+    E('Commodore Vash', 23, 'soldier_boss:gold', (6.32, 1.1, 1.2, 1.05, 1.05, 1.05), weak='storm', boss=True, xp=3.5, gold=4,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 5: the great lens on its turret (Mode 7 in battle, see battle/bt_mode7.asm)
     E('The Argus',    26, 'm7:lens', (4.0, 1.15, 1.2, 1.26, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
@@ -157,9 +157,9 @@ ENEMIES = [
     # ---- chapter 6: the five towers (lv 18-28) ----
     # Ember Reef
     E('Magma Crab',   26, 'crab:magma',   (1.1, 1.1, 1.5, 0.8, 0.9, 0.7), weak='frost water', resist='fire', ai=[(3, 'attack'), (1, 'Ember Spit')], drop=('Deep Tonic', 24)),
-    E('Salamander',   26, 'lizard:fire',  (1.1, 1.1, 1.0, 1.2, 1.0, 1.2), weak='frost water', resist='fire', ai=[(2, 'attack'), (2, 'Ember Spit')], drop=('Firecracker', 60)),
+    E('Salamander',   26, 'lizard:fire',  (1.1, 1.1, 1.0, 1.2, 1.0, 1.2), weak='frost water', resist='fire', ai=[(2, 'attack'), (2, 'Ember Spit')], drop=('Storm Jar', 30)),
     E('Coral Golem',  27, 'golem:coral',  (1.7, 1.2, 1.4, 0.6, 0.9, 0.5), weak='storm', resist='fire water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Sea Salve', 20)),
-    E('Cinder Matron', 28, 'matron_boss:fire', (3.6, 1.15, 1.25, 0.72, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
+    E('Cinder Matron', 28, 'matron_boss:fire', (4.5, 1.15, 1.25, 0.72, 1.25, 1.0), weak='frost water', resist='fire', boss=True, xp=5, gold=5,
       ai=[(3, 'attack'), (2, 'Ember Spit'), (1, 'Flame Wave')], ai2=[(2, 'attack'), (1, 'Flame Wave'), (1, 'Ember Spit'), (1, 'Regrow')], drop=('Cinder Scale', 256)),
     # Frost Spire
     E('Ice Wisp',     38, 'wisp:ice',     (0.8, 0.8, 1.0, 1.15, 1.4, 1.3), weak='fire', resist='frost', ai=[(1, 'attack'), (2, 'Icicle')], drop=('Oil Cask', 40)),
@@ -187,63 +187,63 @@ ENEMIES = [
     E('Bog Toad',     31, 'toad:bog',     (1.3, 1.1, 1.0, 1.0, 1.0, 0.9), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Bog Spit')], drop=('Remedy', 16)),
     E('Mire Leech',   32, 'eel:mire',     (1.2, 1.1, 0.9, 1.0, 1.0, 1.0), weak='fire', resist='water', ai=[(2, 'attack'), (2, 'Drain')], drop=('Sea Salve', 20)),
     E('Peat Shambler', 33, 'golem:peat',  (1.8, 1.2, 1.2, 0.8, 1.0, 0.5), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Crush'), (1, 'Regrow')], drop=('Deep Tonic', 28)),
-    E('Mire Mother',  33, 'toad_boss:mire', (6.88, 1.66, 1.1, 1.38, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
+    E('Mire Mother',  33, 'toad_boss:mire', (6.88, 1.54, 1.1, 1.28, 1.2, 0.9), weak='fire', resist='water', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Bog Spit'), (1, 'Tidal Rush'), (1, 'Swallow')], ai2=[(1, 'attack'), (2, 'Tidal Rush'), (2, 'Swallow'), (1, 'Regrow')], drop=('Reed Ring', 256)),
     # The Veil Lantern (Ch6 tier 2; either order with the Mire: the bots arrive L32-36)
     E('Prism Wisp',   33, 'wisp:prism',   (0.8, 0.8, 0.9, 0.85, 1.2, 1.2), weak='dark', resist='light', ai=[(2, 'attack'), (1, 'Glare')], drop=('Oil Cask', 50)),
     E('Glass Golem',  35, 'golem:glass',  (1.5, 1.1, 1.4, 0.8, 0.6, 0.6), weak='storm', resist='light', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 28)),
-    E('Mirror Knight', 34, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 20)),
+    E('Mirror Knight', 34, 'knight:mirror', (1.1, 0.95, 1.05, 0.7, 1.0, 1.0), weak='dark', resist='light', ai=[(4, 'attack'), (1, 'Prism Ray')], drop=('Tide Draught', 8)),
     # boss: the Index Engine's master lens; its Reflection takes the blows meant for it
     E('The Prime Lens', 36, 'crystal_boss:glass', (3.92, 1.2, 1.0, 0.88, 1.0, 0.9), weak='dark', resist='light', boss=True, xp=5, gold=5,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Prism Ray')], ai2=[(2, 'Glare'), (1, 'Prism Ray'), (1, 'Lens Flare'), (1, 'attack')], drop=('Aurora Staff', 256)),
     E('Reflection',   34, 'wisp:prism',   (0.6, 0.7, 0.9, 1.0, 1.1, 1.1), weak='dark', resist='light', ai=[(2, 'Glint'), (1, 'Glare')], xp=0.3),
     # the frigate Sable's landing party in the Lantern Square (minor boss)
     E('Sable Marine', 34, 'soldier:navy', (1.2, 1.1, 1.15, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Deep Tonic', 20), xp=0.6),
-    E('Captain Orme', 35, 'captain:orme', (2.75, 1.32, 1.2, 1.2, 1.1, 1.05), weak='storm', boss=True, xp=3, gold=4,
+    E('Captain Orme', 35, 'captain:orme', (3.44, 1.32, 1.2, 1.2, 1.1, 1.05), weak='storm', boss=True, xp=3, gold=4,
       ai=[(2, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (1, 'Command'), (1, 'Volley')], drop=('Tide Draught', 256)),
     E('Bombard',      34, 'sledgegun:iron',(1.5, 1.2, 1.6, 1.0, 1.0, 0.6), weak='storm water', ai=[(1, 'attack'), (2, 'Cannon')], xp=0.8),
 
     # World-map basins (sand-yacht fights; pictures in tools/art/painted_ch6.py)
-    E('Cinder Gull',  24, 'gull:cinder',  (0.9, 1.1, 0.8, 1.1, 1.0, 1.5), weak='frost water', resist='fire', ai=[(2, 'attack'), (1, 'Ember Spit'), (1, 'Peck')], drop=('Firecracker', 30)),
+    E('Cinder Gull',  24, 'gull:cinder',  (0.9, 1.1, 0.8, 1.1, 1.0, 1.5), weak='frost water', resist='fire', ai=[(2, 'attack'), (1, 'Ember Spit'), (1, 'Peck')], drop=('Storm Jar', 16)),
     E('Wreck Picker', 24, 'picker:wreck', (1.3, 1.1, 1.4, 0.7, 0.9, 0.8), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Pinch'), (1, 'Gnaw')], drop=('Deep Tonic', 20)),
     E('Rot Heron',    30, 'heron:rot',    (1.1, 1.2, 0.9, 1.0, 1.0, 1.3), weak='fire', resist='water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Bog Spit')], drop=('Remedy', 16)),
-    E('Glass Scorpion', 31, 'scorpion:glass', (1.1, 1.1, 1.5, 1.0, 0.7, 1.0), weak='storm dark', resist='light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 15)),
+    E('Glass Scorpion', 31, 'scorpion:glass', (1.1, 1.1, 1.5, 1.0, 0.7, 1.0), weak='storm dark', resist='light', ai=[(2, 'attack'), (1, 'Sting'), (1, 'Glare')], drop=('Tide Draught', 8)),
     E('Frost Hare',   38, 'hare:frost',   (1.0, 1.1, 0.9, 1.0, 1.1, 1.6), weak='fire', resist='frost', ai=[(2, 'attack'), (1, 'Icicle'), (1, 'Frost Breath')], drop=('Oil Cask', 40)),
 
     # ---- chapter 7: Seabed Gate (lv 38-41: the party comes down at 39-41) ----
     E('Abyss Angler', 38, 'angler:abyss', (1.25, 0.9, 1.1, 0.85, 1.1, 1.0), weak='light', resist='water dark', ai=[(4, 'attack'), (1, 'Lure'), (1, 'Abyss Gaze')], drop=('Oil Cask', 50)),
-    E('Trench Crab',  39, 'crab:abyss',   (1.25, 0.95, 1.5, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 25)),
+    E('Trench Crab',  39, 'crab:abyss',   (1.25, 0.95, 1.5, 0.8, 0.9, 0.7), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 8)),
     E('Drowned Marine', 39, 'soldier:drowned', (1.15, 0.95, 1.0, 1.0, 1.1, 0.9), weak='light', resist='dark water', undead=True, ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 60)),
     E('Deep Eel',     40, 'eel:abyss',    (1.15, 1.0, 1.0, 0.8, 1.0, 1.1), weak='storm', resist='water', ai=[(3, 'attack'), (1, 'Tidal Rush')], drop=('Kelp Wrap', 50)),
-    E('Caustic Ray',  39, 'ray:caustic',  (1.0, 0.95, 0.9, 1.1, 1.2, 1.3), weak='frost dark', resist='water light', ai=[(3, 'attack'), (1, 'Glare')], drop=('Tide Draught', 20)),
+    E('Caustic Ray',  39, 'ray:caustic',  (1.0, 0.95, 0.9, 1.1, 1.2, 1.3), weak='frost dark', resist='water light', ai=[(3, 'attack'), (1, 'Glare')], drop=('Tide Draught', 8)),
     # the Meridian's loyal crew (gun deck, encounter group 'meridian')
     E('Deck Captain', 39, 'captain:marine', (1.3, 1.05, 1.1, 1.0, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], drop=('Deep Tonic', 30), xp=0.9),
     E('Meridian Bosun', 38, 'sailor:bosun', (1.15, 1.0, 1.0, 1.0, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare')], drop=('Oil Cask', 40), xp=0.9),
-    E('Meridian Marine', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Tide Draught', 20), xp=0.9),
+    E('Meridian Marine', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Tide Draught', 8), xp=0.9),
     # boss 1: the Meridian's starboard battery, run out at the gangway (three guns, a gun captain behind them)
-    E('Long Gun',     40, 'navalgun:long',  (1.7, 1.25, 1.4, 1.0, 1.0, 0.6), weak='storm water', boss=True, xp=1.2, gold=1.5,
+    E('Long Gun',     40, 'navalgun:long',  (2.12, 1.25, 1.4, 1.0, 1.0, 0.6), weak='storm water', boss=True, xp=1.2, gold=1.5,
       ai=[(2, 'attack'), (1, 'Cannon')], drop=('Keeper Ring', 256)),
-    E('Gun Captain',  40, 'captain:marine', (2.1, 1.3, 1.1, 1.0, 1.0, 1.0), weak='storm', boss=True, xp=1.5, gold=1.5,
+    E('Gun Captain',  40, 'captain:marine', (2.62, 1.3, 1.1, 1.0, 1.0, 1.0), weak='storm', boss=True, xp=1.5, gold=1.5,
       ai=[(2, 'attack'), (1, 'Command'), (1, 'Rally Cry')], drop=('Deep Tonic', 256)),
     # boss 2: the duel on the quarterdeck (the Corvane Arms come from the scene after it)
-    E('Admiral Corvane', 41, 'admiral_boss:navy', (3.5, 1.35, 1.15, 1.1, 1.15, 1.2), boss=True, xp=6, gold=6,
+    E('Admiral Corvane', 41, 'admiral_boss:navy', (4.38, 1.35, 1.15, 1.1, 1.15, 1.2), boss=True, xp=6, gold=6,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Tidewarden', 256)),
 
     # ---- chapter 8: the Deep Clock (lv 41-45; docs/CH8_ENDING.md 8). The party arrives ~L41 ----
-    E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 40), xp=0.55),
+    E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 8), xp=0.55),
     E('Clock Wisp',   41, 'wisp:clock',   (0.8, 0.9, 1.1, 1.0, 1.5, 1.5), weak='light', resist='dark', ai=[(2, 'attack'), (2, 'Tick')], drop=('Oil Cask', 70), xp=0.55),
-    E('Pendulum',     42, 'pendulum:brass', (1.1, 1.1, 1.3, 0.8, 1.0, 0.8), weak='storm', ai=[(3, 'attack'), (1, 'Pendulum')], drop=('Tide Draught', 40), xp=0.55),
-    E('Hollow Keeper', 42, 'robed:hollow', (1.1, 1.1, 1.2, 0.9, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (2, 'Drain'), (1, 'Tick')], drop=('Starwater', 15), xp=0.55),
-    E('Light Eater',  43, 'slime:void',   (1.1, 1.1, 1.1, 0.9, 1.4, 0.9), weak='light', resist='dark water', ai=[(3, 'attack'), (1, 'Starve Light')], drop=('Tide Draught', 50), xp=0.55),
+    E('Pendulum',     42, 'pendulum:brass', (1.1, 1.1, 1.3, 0.8, 1.0, 0.8), weak='storm', ai=[(3, 'attack'), (1, 'Pendulum')], drop=('Tide Draught', 8), xp=0.55),
+    E('Hollow Keeper', 42, 'robed:hollow', (1.1, 1.1, 1.2, 0.9, 1.4, 1.0), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (2, 'Drain'), (1, 'Tick')], drop=('Starwater', 4), xp=0.55),
+    E('Light Eater',  43, 'slime:void',   (1.1, 1.1, 1.1, 0.9, 1.4, 0.9), weak='light', resist='dark water', ai=[(3, 'attack'), (1, 'Starve Light')], drop=('Tide Draught', 8), xp=0.55),
     # the light wells: one hero alone (like the Rime's solo foes, made for one)
     E('Stray Wisp',   40, 'wisp:stray',   (0.45, 0.7, 0.8, 0.7, 1.0, 1.2), weak='light', resist='dark', ai=[(2, 'attack'), (1, 'Tick')], drop=('Oil Cask', 60), xp=0.6),
-    E('Stray Cog',    40, 'golem:cog',   (0.5, 0.75, 1.0, 0.6, 0.8, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60), xp=0.6),
-    E('Lost Keeper',  40, 'robed:lost', (0.5, 0.75, 0.9, 0.7, 1.0, 0.9), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain')], drop=('Starwater', 10), xp=0.6),
+    E('Stray Cog',    40, 'golem:cog',   (0.5, 0.75, 1.0, 0.6, 0.8, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Deep Tonic', 30), xp=0.6),
+    E('Lost Keeper',  40, 'robed:lost', (0.5, 0.75, 0.9, 0.7, 1.0, 0.9), weak='light', resist='dark', undead=True, ai=[(2, 'attack'), (1, 'Drain')], drop=('Starwater', 4), xp=0.6),
     # the governor at the foot of the pendulum shaft (boss; storm fouls it)
     E('The Regulator', 43, 'engine_boss:governor', (4.2, 1.2, 1.3, 1.1, 1.2, 0.9), weak='storm', resist='dark', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (1, 'Pendulum'), (1, 'Crush')], ai2=[(2, 'Pendulum'), (1, 'Tick'), (1, 'Rewind'), (1, 'Crush')], drop=('Starwater', 256)),
-    E('The Warden',   45, 'm7:face', (2.4, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
-      ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(2, 'Starve Light'), (2, 'Abyss Gaze'), (2, 'Pendulum'), (1, 'Last Light'), (1, 'Rewind')]),   # below half: the face stops ticking and starts striking (whole-game play r1)
+    E('The Warden',   45, 'm7:face', (2.2, 0.95, 1.3, 0.7, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
+      ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(2, 'Starve Light'), (1, 'Abyss Gaze'), (2, 'Pendulum'), (1, 'Last Light'), (1, 'Rewind')]),   # below half: the face stops ticking and starts striking (whole-game play r1)
     # The Warden's phases (CH8_ENDING.md 7.2): 1 the four arms (any three broken ends it), 2 the face (The Warden
     # above, stopped at 25%), 3 the song (Orla: she doesn't act; Mira sings four verses). Each arm guards
     # against one hero's best damage: brass vs Osk's blows, frost vs Pell's elements, iron vs Tamsin's shot,
@@ -515,6 +515,7 @@ ENCOUNTER_GROUPS = {
     'gate':      ('seabed', ['gate1', 'gate5', 'gate2', 'gate6', 'gate3', 'gate4', 'gate5']),   # Ch7: the Seabed Gate
     'gate_cave': ('gate_cave', ['gate1', 'gate5', 'gate1', 'gate3']),       # gull_4, the drained deep of Gull Cave
     'gate_quiet': ('seabed', []),
+    'hold_quiet': ('meridian_hold', []),     # the Meridian's hold (art r3): its own backdrop for the drowned marines
     'meridian_quiet': ('meridian_qd', []),      # the quarterdeck: Corvane's duel on his own deck
     'meridian':  ('meridian', ['meridian1', 'meridian2', 'meridian3', 'meridian2']),   # the Meridian's gun deck (loyal crew)
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),   # escapement, gears (brass)

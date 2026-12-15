@@ -119,7 +119,7 @@ def gears():
     for y in (17, 18, 19, 20, 21):
         m.trigger(13, y, 'c8_hollow', 'unless GR_HOLLOW')
     m.chest(9, 13, 'tide_draught', 2)               # A's north island (spoke N-S from the south island)
-    m.chest(27, 14, 'strong_tonic', 3)              # C's north island
+    m.chest(27, 14, 'deep_tonic', 3)                # C's north island
     m.chest(23, 23, 'starglass', 1)                 # Pell's last rod (economy r2): off the main route, under C
     m.init = 'c8_gears_init'
     m.write()
