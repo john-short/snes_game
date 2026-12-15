@@ -302,6 +302,9 @@ def pose_frames(name, frames):
     builders = BUILDERS if name in POSE_SHEETS else [BUILDERS[i] for i in _npc_poses(name)]
     if name in WOLF_SHEETS:
         builders = [WOLF_BUILDERS.get(b.__name__, b) for b in builders]
+    if name == 'hoarfrost':                       # seated in the keeper's chair, seen from behind (hoarfrost_field)
+        import hoarfrost_field
+        builders = [hoarfrost_field.sit if b.__name__ == 'sit' else b for b in builders]
     return [_canvas(b(down, side, up)) for b in builders]
 
 

@@ -301,6 +301,11 @@ def admiral_corvane():
     p.set(28, 7, 1); p.line(27, 6, 29, 6, 15)                       # eye, brow (grey)
     p.line(27, 12, 30, 12, 11)                                      # set mouth
     p.line(22, 6, 22, 10, 15); p.set(23, 11, 15)                    # grey hair at the temple, side-whisker
+    # sprite review r4 P2-6 (the portrait is grey; the bare face read blond): grey hair swept back under the hat
+    # and a grey queue at the nape
+    p.blob(22.5, 6.5, 2.6, 4.0, [15, 15, 6])
+    p.line(21, 10, 20, 13, 15); p.set(20, 14, 6)
+    p.line(24, 3, 28, 3, 15)
     # bicorne, athwartships, black with gold edge and a cockade
     p.poly([(16, 4), (24, -1), (32, -1), (37, 4), (26, 3)], 1)
     p.line(16, 4, 26, 3, 9); p.line(26, 3, 37, 4, 9)

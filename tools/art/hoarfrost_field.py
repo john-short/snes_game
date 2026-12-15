@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""The Hoarfrost's field sheet, drawn by hand (sprite review r4 P1-3).
+
+The fieldcast build (a hood over a robe) read as a glass diving helmet on a short body. This one is the battle
+picture's figure at 16x24: a tall peaked frost hood with a dark opening and two cold eyes in it, the brown scarf,
+a keeper's coat falling to the ground with no belt and no legs (only the boot tips show under the hem when it
+walks), and the lamp it keeps, a brass lantern with a blue flame, hanging from its hand.
+
+Palette 27 (sprites.py). Letters: o ink, h/H/L hood (frost ramp), b the dark of the opening, e the eyes, a/A scarf
+and lantern brass, c/C coat, g/G the lamp's glow, w white. sprites.CUSTOM_FRAMES['hoarfrost'] uses `frames`;
+emotes.py uses `sit` for the keeper's chair seen from behind (rime_top: `pose 10 sit` until it rises).
+"""
+from pixel import Canvas
+
+K = {'.': 0, 'o': 1, 'g': 2, 'G': 3, 'h': 4, 'H': 5, 'L': 15, 'c': 6, 'C': 7, 'p': 8, 'P': 9, 'e': 10,
+     'b': 11, 'w': 12, 'a': 13, 'A': 14}
+
+DOWN = [
+    "................",
+    ".......oo.......",
+    "......oLHo......",
+    ".....oLhhHo.....",
+    "....oLhhhhHo....",
+    "....oLbbbbHo....",
+    "...oLbbbbbbHo...",
+    "...oLbebbebHo...",
+    "...ohbbbbbbho...",
+    "...oLhbbbbhHo...",
+    "..oLhaaaaaahHo..",
+    "..ocLAAAAAAhCo..",
+    "..ocLcccccccCo..",
+    ".aoLLccccccCCo..",
+    "oaaocLcccccCCo..",
+    "awgaocLccccCCCo.",
+    "aggaocLccccCCCo.",
+    "oaaoocLcCccCCCo.",
+    "....ocLcCcccCCo.",
+    "...ocLccCccCCCCo",
+    "...ocLccCcccCCCo",
+    "...oCCCCCCCCCCCo",
+    "....oobbooobboo.",
+    "................",
+]
+
+UP = [
+    "................",
+    ".......oo.......",
+    "......oLHo......",
+    ".....oLhhHo.....",
+    "....oLhhhhHo....",
+    "....oLhhhhHo....",
+    "...oLhhhhhhHo...",
+    "...oLhhhhhhHo...",
+    "...oLhhhhhhHo...",
+    "...oLhhhhhhHo...",
+    "..oLhhhhhhhhHo..",
+    "..ocLhhhhhhHCo..",
+    "..occLhhhhHCCo..",
+    "..oLccccccccCo..",
+    ".oLcccccccccCo..",
+    ".oLcccccccccCCo.",
+    ".oLccCcccCccCCo.",
+    ".oLccCcccCccCCo.",
+    ".oLccCcccCcccCo.",
+    "oLcccCcccCcccCCo",
+    "oLcccCcccCcccCCo",
+    "oCCCCCCCCCCCCCCo",
+    ".oobbooooobboo..",
+    "................",
+]
+
+LEFT = [
+    "................",
+    "........oo......",
+    ".......oLHo.....",
+    "......oLhhHo....",
+    ".....oLhhhhHo...",
+    "....oLhhhhhHo...",
+    "...obbbbLhhhHo..",
+    "..obebbbbLhhHo..",
+    "..obbbbbbLhhHo..",
+    "...obbbbLhhHo...",
+    "...oaaaaaahHo...",
+    "..oLAAAAAAhCo...",
+    "..oLcccccccCo...",
+    ".a.occcccccCo...",
+    "oaaocccccCCCo...",
+    "awgaoccccCCCCo..",
+    "aggaoccCCCCCCo..",
+    "oaaoocCCCCCCCo..",
+    "....oLccCCCCCCo.",
+    "...oLcccCCCCCCo.",
+    "...oLcccCCCCCCCo",
+    "...oCCCCCCCCCCCo",
+    "...oobbooooooo..",
+    "................",
+]
+
+LANTERN = ["oaao", "agwa", "agga", "oaao"]     # stamped at the hand in the back view (it hangs at the right)
+
+
+def _grid(rows):
+    return [[K[ch] for ch in r] for r in rows]
+
+
+def _stamp(px, rows, x0, y0):
+    for dy, r in enumerate(rows):
+        for dx, ch in enumerate(r):
+            if ch != '.':
+                px[y0 + dy][x0 + dx] = K[ch]
+
+
+def _step(px, d, s):
+    """Walk step s (1, 2): the hem swings a pixel and one boot tip shows in front."""
+    if s == 0:
+        return px
+    out = [r[:] for r in px]
+    sx = -1 if s == 1 else 1
+    for y in (19, 20, 21, 22):
+        row = px[y]
+        out[y] = [row[x - sx] if 0 <= x - sx < 16 else 0 for x in range(16)]
+    # the boot tips: only the stepping one shows
+    out[22] = [0] * 16
+    if d == 'left':
+        xs = (4, 5) if s == 1 else (9, 10)
+    else:
+        xs = (5, 6) if s == 1 else (9, 10)
+    for x in range(xs[0] - 1, xs[1] + 2):
+        out[22][x] = 1
+    for x in xs:
+        out[22][x] = 11
+    return out
+
+
+def frames(spec=None):
+    out = []
+    for d, rows in (('down', DOWN), ('up', UP), ('left', LEFT)):
+        base = _grid(rows)
+        if d == 'up':
+            _stamp(base, LANTERN, 12, 13)
+        for s in range(3):
+            c = Canvas(16, 24)
+            c.px = _step(base, d, s)
+            for x in range(4, 13):                     # a thin shadow on the floor
+                if c.px[23][x] == 0 and x % 2 == 0:
+                    c.px[23][x] = 1
+            out.append(c)
+    return out
+
+
+CHAIR = [   # the keeper's chair from behind: a high carved back and its two posts, in front of the figure
+    "...oo......oo...",
+    "...oaoooooooAo..",
+    "...oaAaAaAaAAo..",
+    "...oaoooooooAo..",
+    "...oaAaAaAaAAo..",
+    "..ooaoooooooAoo.",
+    "..oaaaaaaaaaaAo.",
+    "..oAAAAAAAAAAAo.",
+    "...oA.......Ao..",
+    "...oA.......Ao..",
+    "...oo.......oo..",
+]
+
+
+def sit(down, side, up):
+    """Seated in the keeper's chair with its back to the camera: the back view, 3 px lower (sitting), and the
+    chair's back drawn over it so only the hood and shoulders rise above the rail."""
+    px = [[0] * 16 for _ in range(24)]
+    base = _grid(UP)
+    for y in range(24 - 3):
+        px[y + 3] = base[y][:]
+    for y in range(24):                                # nothing of the lantern: it is set down
+        for x in range(12, 16):
+            if px[y][x] in (2, 12, 13):
+                px[y][x] = 0
+    _stamp(px, CHAIR, 0, 12)
+    for x in range(4, 13):
+        if px[23][x] == 0 and x % 2 == 0:
+            px[23][x] = 1
+    return px

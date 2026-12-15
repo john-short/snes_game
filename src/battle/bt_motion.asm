@@ -13,6 +13,8 @@
 ;     the party and back), HOFS = -b_offx;
 ;   - pendulum (EnemyGfxTable bytes 14-15, b_pend): lines below a pivot shear side to side, 4-line runs,
 ;     offset = dy * k * swing / 512 px (EmSwing, 128-frame beat); the picture does not breathe;
+;   - sway (b_pend high bit set; painted.SWAY): the lines above a hip pivot shear, the upper body leaning
+;     1-2 px on a 256-frame beat (phased per slot), back in an attack's wind-up and forward in its lunge;
 ;   - hit shake: b_shk frames of +-2 px (BtDealDamage sets 12);
 ;   - battle FX waves/sinks: FX_WAVEH/FX_WAVEV signed bytes per line (bt_fx.asm
 ;     FxWave) are added line by line while one runs.
@@ -174,6 +176,10 @@ EmBuild:
  lda b_pend,x
  and #$00FF
  beq @nopend
+ lda b_pend,x
+ bpl +
+ jmp @sway
++
  ; ---- a pendulum: the lines below the pivot shear side to side (the Warden's case pendulum, Ch8 art r2);
  ; the picture does not breathe. th1 = the pivot line, fv = k * swing (signed, 1/512 px per line)
  clc
@@ -201,6 +207,51 @@ EmBuild:
  ora #$FF00
 +
  jsr EmSMul
+ sta em_fv,x
+ jmp @nexts
+@sway:
+ ; ---- a sway (sprite review r4 P1-4: the human bosses held one pose): the lines above the hips shear,
+ ; the shoulders and head leaning a pixel or two side to side on a slow beat, phased per slot; the attack
+ ; leans them back in the wind-up and pitches them forward in the lunge (b_offx). b_pend = pivot line
+ ; (from the picture top) | ($80 | k) << 8; th1 = the pivot line, fv = k * swing - 5 * b_offx
+ lda b_pend,x
+ and #$00FF
+ clc
+ adc em_bot,x
+ sec
+ sbc em_s1
+ sta em_th1,x
+ lda #3
+ sta em_mode,x
+ lda b_pend,x
+ xba
+ and #$007F
+ sta em_v
+ lda em_s0
+ lsr a
+ lsr a
+ lsr a
+ and #$001F
+ phx
+ tax
+ lda.l EmSwing,x
+ plx
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ jsr EmSMul
+ sta em_fv,x
+ lda b_offx,x
+ asl a
+ asl a
+ clc
+ adc b_offx,x
+ eor #$FFFF
+ inc a
+ clc
+ adc em_fv,x
  sta em_fv,x
  jmp @nexts
 @nopend:
@@ -349,6 +400,10 @@ EmBuild:
  sta em_cnt
  lda em_mode,y
  beq @br
+ cmp #3
+ bne +
+ jmp @sw
++
  cmp #2
  bne @hov
  lda bg1_vofs            ; pendulum: plain above the pivot, sheared below in 4-line runs
@@ -384,6 +439,48 @@ EmBuild:
  lda em_y
  clc
  adc #4
+ cmp em_cnt
+ bcs +
+ sta em_cnt
++
+ jmp @lower
+@sw:
+ lda bg1_vofs            ; sway: sheared above the pivot in 4-line runs, plain below
+ sta em_rv
+ lda em_y
+ cmp em_th1,y
+ bcc +
+ jmp @lower
++
+ lda em_th1,y
+ sec
+ sbc em_y
+ sec
+ sbc #2                  ; the run's middle line
+ bpl +
+ lda #0
++
+ sta em_v
+ lda em_fv,y
+ jsr EmSMul              ; (dy * fv) / 512 px, as the pendulum
+ cmp #$8000
+ ror a
+ xba
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
+ clc
+ adc em_rh
+ sta em_rh
+ lda em_y
+ clc
+ adc #4
+ cmp em_th1,y
+ bcc +
+ lda em_th1,y
++
  cmp em_cnt
  bcs +
  sta em_cnt

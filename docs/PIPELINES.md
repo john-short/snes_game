@@ -576,7 +576,10 @@ pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx,
 away from the hand (KO). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
 follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in `$A5`/`$AB` (`BattlePartyPtr`), 11-13
 of all four in `$F1` (`BattlePartyPtr2`; `PARTY_BANKS`). The attack (`BtAttackAnim`) runs wind-up (pull back 3 px, hold
-5 frames), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 6, follow-through (8 frames easing back), idle;
+7 frames), a dash out of the line in the ready pose (8 px a frame until the hero's centre is 16 px short of the strike
+mark `BT_STRIKE_X` = 150; Mira's slot needs none), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 10,
+follow-through (8 frames easing back), then back to the slot at 8 px a frame (sprite review r4: strikes read as 1-2 px
+shifts, and Tamsin's shot from her slot crossed the hero beside her). Hero FX at `OR_CASTER` follow `b_offx` (`FxCentre`);
 victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victory is their own (Osk plants the
 harpoon, Tamsin holds a smoking pistol by the shoulder; r14: Osk punches from a crouch then leaps with the harpoon up, Tamsin
 holds the pistol down smoking then raises it in a jump). Tamsin's pistol is `battle_rig.PISTOL_LEN()` px (8 since r15; 10 read as a sword). Idle overrides in R11 use key 0 and carry into the breath frame 10.
@@ -631,7 +634,7 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
    Chapter 7's seabed enemies, Admiral Corvane and the Meridian's deck crew (`captain:marine`, `sailor:bosun`) are in `tools/art/painted_ch7b.py`; Chapter 8's clock enemies, the
    light-well strays (`wisp:stray`, `golem:cog`, `robed:lost`), the Regulator (`engine_boss:governor`), the Warden and her
    four phase-1 arms (`warden_arm:brass|frost|iron|glass`; one iron material; each picture paints its stretch of a shared mantle arc in screen coordinates, so `painted_ch8.WARDEN_ARM_TX` and the `warden_arms` pos in enemies.py must agree, every picture ends on screen row 17, and moving the mantle means checking both) in `tools/art/painted_ch8.py`. No sculpt placeholder is left
-   in a built formation. Humans stay within 1.35x hero height (style guide).
+   in a built formation. Humans stay within 1.35x hero height (style guide). Human and humanoid bosses listed in `painted.SWAY` (art -> hip pivot as a fraction of the height) sway above the hips instead of breathing and lean back in the wind-up and forward in the lunge (`bt_motion` mode 3; `enemy_gfx` writes pivot, `$80 | k` into the pendulum bytes 14-15; sprite review r4 P1-4).
    Chapter 6's scenes are in `tools/art/bdscenes_ch6.py` (it registers into `bdscenes.SCENES`; backdrops.py imports it). Its kit: `tower_room()` (round-tower interior: curved irregular courses, helix stair, transparent lancets that show the HDMA sky; returns the window mask), `ring_floor()` (curved flagstone rings), `only(s, mask, painter, ...)` (keep a painter's result inside a mask, e.g. clouds inside windows), `fire_coral`, `steam`, `plume` (solid smoke column), `lava_ribbon`, `reeds`, `frost_fern`, `icicles`, `far_tower`, `sand_floor`. Chapter 7's scenes are in `tools/art/bdscenes_ch7.py` (same registration): `seabed` is the sluice hall under
    the sea (tower_room with sea-teal windows, kelp, verdigris bars, held water, caustic dapples via `caustics()`),
    matched to the gate field rooms (in game L 0.36/S 0.46 vs field 0.28-0.34/0.49-0.55). Heat shimmer and aurora ripple are `s.band(y0, y1, wob=1, wobf=n)` above line 100; interiors keep their wobble (finish() only zeroes their sway).

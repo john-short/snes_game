@@ -200,7 +200,7 @@ SHEETS = [
     ('varrin_elder', 25, dict(head='wolf', lower='robe', body='stooped', extras=('cane', 'tail-wolf'))),  # Maro
     ('varrin_silver', 23, dict(head='wolf', extras=('shawl', 'tail-wolf'))),             # silver: the netmender
     ('varrin_dark', 24, dict(head='wolf', extras=('buttons', 'tail-wolf'))),             # dark: the diver
-    ('hoarfrost', 27, dict(hair='frosthood', lower='robe', extras=('shawl', 'lamp'))),   # the thing in the keeper's chair (Ch6)
+    ('hoarfrost', 27, dict()),   # the thing in the keeper's chair (Ch6): hand-drawn frames, tools/art/hoarfrost_field.py
     ('varrin_elder2', 22, dict(head='wolf', lower='robe', body='stooped', extras=('shawl', 'cane', 'tail-wolf'))),
     # Chapter 8: the Deep Clock
     ('orla', 28, dict(hair='long', lower='coat', extras=('lamp',))),                         # the first keeper (Hall memories)
@@ -295,7 +295,8 @@ def hound_frames(spec):
     return frames
 
 
-CUSTOM_FRAMES = {'hound': hound_frames}
+import hoarfrost_field  # noqa: E402
+CUSTOM_FRAMES = {'hound': hound_frames, 'hoarfrost': hoarfrost_field.frames}   # hoarfrost: drawn by hand (sprite review r4 P1-3)
 
 
 def _rig_hero(name):

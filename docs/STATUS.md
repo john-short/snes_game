@@ -1188,6 +1188,18 @@ What changed and why: docs/ECONOMY.md.
   Sprite bank `$A7` added. The play_ch8 "lag in warden_song" was the meter, not the game: it now counts only taps
   made while `bt_on` (bt_mcur stays set after a battle).
 
+## Sprite review r4 fixes (milestones/sprites-r4, Dec 15)
+- P1-1/2: every hero dashes out of the line to the strike mark (`BT_STRIKE_X`) before the swing, holds the coil 7
+  frames and the strike 10, and walks back; hero FX at the caster follow `b_offx`, so Tamsin's muzzle flash is in
+  front of the party, not on the hero beside her. The swing frames themselves are still the rig's (not hand-drawn).
+- P1-3: the Hoarfrost's field sheet is drawn by hand (`tools/art/hoarfrost_field.py`): peaked hood with a dark
+  opening and two eyes, coat to the ground, the lantern; `pose 10 sit` seats it in the keeper's chair, back turned.
+- P1-4: human bosses (`painted.SWAY`) sway above the hips and lean into their attacks (`bt_motion` mode 3). They
+  still have one picture each: no extra frames.
+- P2-6: Corvane's battle picture has grey hair like his portrait.
+- Open: lie emote (Mira/Tamsin/Pell; a rotated-head try read worse), Durrow/Fenwick/Teo/Pell portrait matches,
+  party slot spread and damage-number height, Warden arm sway, the 16 px gutter for five big formations.
+
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
   Volt Jelly, Gale Harpy, Prism Wisp/Reflection, Glass Golem, Mirror Knight, Bog Toad, Mire Leech, Peat Shambler)
