@@ -108,8 +108,11 @@ bd_wsave:      .res 2     ; water_on saved across a battle
 pad_latch:     .res 2     ; buttons newly pressed at any vblank since the last WaitFrame (NMI sets, WaitFrame ORs into pad_pressed)
 pad_lprev:     .res 2     ; JOY1L at the last vblank (for pad_latch)
 pad_buf:       .res 2     ; nonzero: WaitFrame adds pad_latch to pad_pressed (battle Arts/Item lists; elsewhere the old edge test only)
+bg3_alt:       .res 2     ; nonzero: BG3 map at VRAM_BG3_MAP_BT (battle); NMI uploads bg3_buf there
+vwf_lo2:       .res 2     ; second dirty VWF range: the battle status canvas (BtStatusCanvas), uploaded
+vwf_hi2:       .res 2     ; only when vwf_lo..vwf_hi is empty and bg3_alt is set; VwfSync doesn't wait for it
 .endv
-.assert pad_buf + 2 <= $0100, "engine vars overflow into $0100"
+.assert vwf_hi2 + 2 <= $0100, "engine vars overflow into $0100"
 
 ; OAM shadow (544 bytes)
 .virtual $0200
@@ -133,18 +136,19 @@ STACK_TOP = $1FFF
 
 ; variable-width text canvas (see core/vwf.asm)
 VWF_TILE0 = $80             ; first BG3 tile of the canvas (over the clear-font copy)
-VWF_MAX_TILES = 256           ; canvases: 0-167 dialogue / battle message / battle lists, 168+ battle command box and list cursor
+VWF_MAX_TILES = 384           ; canvases: 0-167 dialogue / battle message / battle lists, 168+ battle command box and list cursor
 
 ; big buffers in $7E2000+
 .virtual $7E2000
 bg3_buf:       .res 2048    ; BG3 tilemap 32x32 shadow
 .endv
-.virtual $7E7000
+.virtual $7EB000
 vwf_buf:       .res VWF_MAX_TILES * 16   ; variable-width text canvases (2bpp tiles)
 vwf_buf_end:
 .endv
-.assert vwf_buf_end <= $7E8000, "VWF buffer too large"
-.assert VWF_TILE0 + VWF_MAX_TILES <= 384, "VWF canvases overrun the BG3 tile area"
+.assert vwf_buf_end <= $7EC800, "VWF buffer too large"
+.assert VWF_TILE0 + VWF_MAX_TILES <= 512, "VWF canvases overrun the BG3 tile area (256-383 only in battle, bg3_alt)"
+VWF_FIELD_TILES = 256        ; outside battle the BG3 map sits on tiles 384-511: canvases there stay under 256
 
 .virtual $0130
 vwf_x:         .res 2       ; pen position in pixels (canvas-relative)

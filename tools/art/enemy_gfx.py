@@ -41,6 +41,9 @@ def art_list():
 
 
 def convert(art):
+    if art == 'm7:face':                      # the Warden's Mode 7 face: the clock picture's colours
+        import m7_clock
+        return m7_clock.placeholder(art)
     if art.startswith('m7:'):                 # Mode 7 battle: an empty picture with the lens's colours
         import m7_argus
         return m7_argus.placeholder(art)

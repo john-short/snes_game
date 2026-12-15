@@ -30,7 +30,7 @@ S0, S1, S2, S3 = 4, 5, 6, 7
 H0, H1, H2 = 8, 9, 10
 C0, C1, C2 = 11, 12, 13
 ACC, WHITE = 14, 15
-NAVY = '#203058'
+NAVY = '#424c66'                    # portrait backdrop: slate, so navy coats stand off it (was the box navy #203058)
 
 
 def hexrgb(h):
@@ -530,24 +530,43 @@ def frame(img):
     return img
 
 
-FOLDS = [((5, 40), (11, 47)), ((9, 39), (16, 47)), ((13, 41), (17, 47)), ((35, 39), (31, 47)), ((38, 41), (35, 47)),
-         ((41, 40), (38, 47)), ((2, 43), (6, 47))]
+# Coat folds: two broad wedge-shaped creases (one tone darker), not single-pixel hatching, which read as
+# dither noise at 1x.
+FOLD_WEDGES = [((9.0, 39.0), (4.0, 48.0), (10.5, 48.0)), ((38.0, 39.5), (34.0, 48.0), (39.5, 48.0))]
 
 
 def cloth_folds(img):
-    """Creases in the coat, so the bust is not one flat block: each fold line
-    steps the cloth one tone darker, with a lit pixel on its upper-left side."""
+    """Creases in the coat, so the bust is not one flat block: each wedge steps the cloth one tone darker."""
+    from PIL import Image as _I, ImageDraw as _D
     dark = {C1: C0, C2: C1}
-    lit = {C1: C2, C0: C1}
-    for (x0, y0), (x1, y1) in FOLDS:
-        n = max(abs(x1 - x0), abs(y1 - y0))
-        for i in range(n + 1):
-            x = round(x0 + (x1 - x0) * i / n)
-            y = round(y0 + (y1 - y0) * i / n)
-            if 0 < x < N - 1 and 0 < y < N - 1 and img[y][x] in dark:
+    m = _I.new('L', (N, N), 0)
+    d = _D.Draw(m)
+    for tri in FOLD_WEDGES:
+        d.polygon(tri, fill=255)
+    px = m.load()
+    for y in range(N):
+        for x in range(N):
+            if px[x, y] and img[y][x] in dark and y > 36:
                 img[y][x] = dark[img[y][x]]
-                if img[y][x - 1] in lit:
-                    img[y][x - 1] = lit[img[y][x - 1]]
+    return img
+
+
+def rims(img):
+    """Edge light: the shoulder line under the outline one cloth tone lighter, and the
+    back edge of the face (skin against the outline) lifted to the mid skin tone."""
+    up = {C0: C1, C1: C2}
+    for y in range(30, N - 1):
+        for x in range(1, N - 1):
+            if img[y][x] in up and img[y - 1][x] == INK and img[y - 2][x] == BG:
+                img[y][x] = up[img[y][x]]
+    for y in range(6, 36):
+        for x in range(2, N - 2):
+            if img[y][x] in (S0, S1) and img[y][x - 1] == INK and img[y][x - 2] == BG and img[y][x + 1] in (S0, S1, S2):
+                img[y][x] = S2
+    for y in range(18, 36):                  # form shadow on the underside of the jaw and chin
+        for x in range(2, N - 2):
+            if img[y][x] == S2 and img[y + 1][x] == INK and img[y - 1][x] in (S2, S3):
+                img[y][x] = S1
     return img
 
 
@@ -620,7 +639,7 @@ CAST = {
     'sallow': dict(
         speakers=('Mother Sallow',),
         pal=palette(['#6a4430', '#a87454', '#d4a07a', '#eec49c'], ['#9a9aa0', '#d0d0d4', '#f4f4f0'],
-                    ['#3a2a3a', '#5e4a5c', '#8c7690'], '#4c8c6c', deep='#24442e'),
+                    ['#2a1c2c', '#5e4660', '#a084a4'], '#4c8c6c', deep='#24442e'),
         face=HH.Face(jaw=0.84, chin=1.12, nose=1.35, length=1.14, width=0.86, crown=1.06, cheek=1.12, brow=0.4, nose_w=1.0, jaw_drop=-0.8), hair='hood', veil_rim=H2, drape=11.0,
         age=3, eye=DEEP, mouth='pursed', mood='sad', mouth_dy=1, body=dict(neck=(17.5, 29.5)), view=dict(yaw=26, pitch=9, roll=5), shawl=True),
     'solenne': dict(
@@ -667,7 +686,7 @@ CAST = {
         body=dict(neck=(17, 30)), view=dict(yaw=14, top=4.0, roll=2)),
     'wick': dict(                     # Interlude B: "broad and grey-bearded", a lieutenant's coat too tight
         speakers=('Wick',),
-        pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#3a3230', '#6c625c', '#a8a098'],
+        pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#2e2826', '#5a504a', '#8a8078'],
                     ['#141c3a', '#2a3a6c', '#4a5c94'], '#c8a048', deep='#0c1024'),
         face=HH.Face(jaw=1.15, chin=1.0, nose=1.2, length=1.0, width=1.12, crown=1.0, cheek=1.04, brow=0.5, nose_w=1.15, jaw_drop=0.5, square=0.6),
         hair='short', beard='short', age=2, eye=DEEP, hair_vol=0.8, mouth='smirk', neckerchief=True,
@@ -694,8 +713,8 @@ CAST = {
         body=dict(neck=(16, 31), open_v=False, wide=1.5), chevrons=True, high_collar=True, view=dict(yaw=20), epaulettes=False),
     'hannah': dict(
         speakers=('Hannah',),
-        pal=palette(['#7a3e30', '#b46a50', '#da9676', '#f2bc9a'], ['#1e1414', '#3a2620', '#5e4236'],
-                    ['#3a3044', '#5e5068', '#8a7a94'], '#4a7aa0', deep='#5a2a1a'),
+        pal=palette(['#7a3e30', '#b46a50', '#da9676', '#f2bc9a'], ['#4a2616', '#7a4628', '#a86e3e'],   # chestnut: not Tamsin's black
+                    ['#2a4866', '#4a7aa0', '#7ca6c8'], '#5e5068', deep='#5a2a1a'),   # blue cape on the cloth ramp, dress in the accent
         face=HH.Face(jaw=1.08, chin=0.95, nose=1.0, length=0.96, width=1.1, crown=0.94, cheek=1.12, nose_w=1.15, square=0.7), hair='bun', bun_at=(0.0, -11.6, -4.4),
         age=2, eye=DEEP, mouth='smile', shawl=True, body=dict(neck=(17.5, 29.5)), view=dict(yaw=18)),
     'fenwick': dict(
@@ -810,6 +829,7 @@ def dump(img):
 
 
 def main(argv):
+    import repaint as RP     # repainted faces (imports this module, so not at the top)
     out = argv[1] if len(argv) > 1 else None
     root = os.path.normpath(os.path.join(HERE, '..', '..'))
     shots = []
@@ -818,15 +838,17 @@ def main(argv):
         gen = img
         if key in HF.MAPS:              # hand-finished: the map replaces the generated face
             img = HF.pixels(key)
-        base = img
-        img = cloth_folds([r[:] for r in base])
+        base = HF.stamp_eyes(img, key)
+        img = rims(cloth_folds([r[:] for r in base]))
         im = to_rgb(img, spec['pal'])
         im.save(os.path.join(root, 'assets', 'portraits', key + '.png'))
         for expr in EXPRESSIONS if key in EXPR_CAST else ():
             ei, _, _ = build_face(key, spec, expr)
-            if key in HF.MAPS:          # keep the hand pixels wherever the expression left the face alone
+            if key in RP.DONE:          # repainted face: its own expression stamps on its own map
+                ei = RP.express(key, base, expr)
+            elif key in HF.MAPS:        # keep the hand pixels wherever the expression left the face alone
                 ei = [[h if e == g else e for h, e, g in zip(hr, er, gr)] for hr, er, gr in zip(base, ei, gen)]
-            ei = cloth_folds(ei)
+            ei = rims(cloth_folds(HF.stamp_eyes(ei, key, expr)))
             eim = to_rgb(ei, spec['pal'])
             eim.save(os.path.join(root, 'assets', 'portraits', '%s_%s.png' % (key, expr)))
             if out:
