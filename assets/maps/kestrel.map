@@ -3,7 +3,7 @@ tileset: fort_kestrel
 music: SONG_SHOALS
 encounters: wreck_quiet
 name: The Kestrel
-flags: dark
+flags: night
 legend:
   . void
   , kestrel_1_1
