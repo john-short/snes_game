@@ -150,6 +150,11 @@ class Tileset:
             raise ValueError(f'duplicate metatile {name}')
         lo = self._entries(lower, lower_pri)
         up = self._entries(upper, upper_pri) if upper is not None else [0, 0, 0, 0]
+        if len(lo) != 4 or len(up) != 4:
+            # a metatile is one 16x16 cell; a bigger canvas (a 32 px floor texture) gave 16 words and
+            # shifted every later metatile in the map's table: the room drew garbled in game while
+            # build/maps_png looked right (GOTCHAS.md, Dec 15)
+            raise ValueError(f'{self.name}: metatile {name} is not 16x16 ({len(lo)}+{len(up)} tile words)')
         self.metatiles[name] = [lo, up, attr]
         # An object drawn over a plain ground metatile (or a terrain's interior)
         # is an *overlay*: the map compiler replaces its ground with whatever

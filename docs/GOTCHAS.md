@@ -983,3 +983,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   only 64 spare cells, so list just the cells that change (build fails with "N alternate cells but 64 hidden").
 - Mode 7 battles: lines 0-39 are Mode 1 only while the top message window is up (`m7_top`); anything new that
   draws in window rows 1-4 outside MsgShow must set `m7_top` too, or its text is hidden under the plane.
+- **A floor texture wider than 16 px garbles the room in game, not in build/maps_png** (Dec 15, Rime floors 1-2):
+  `Tileset.add` turned the 32 px `rimeflags` into a 16-word metatile, mapc writes 8 words a metatile, so every
+  later metatile shifted. render.py draws from the cell words, so the PNG stayed clean. Now Tileset.add refuses
+  a metatile that isn't 16x16, tests/test_metatiles.py checks the built tilesets, and ts_fort registers a wide
+  texture's first cell only ('f' cells are the ones in phase with it; the rest are painted cells).
