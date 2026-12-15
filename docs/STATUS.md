@@ -1003,6 +1003,12 @@ What changed and why: docs/ECONOMY.md.
   dropping follow-through; Tamsin's = crouch with the pistol by the ear, sweep down with an arc, leaning shot with a
   bigger flash, whole-body recoil with one connected smoke plume; Tamsin's hair raised and swept back so brow and
   eyes show; cloth fold clusters (battle_rig.folds) on Mira, Pell and Tamsin; a knuckle highlight on front fists.
+  Blind r9 7/6/6 (milestones/battle-party-r9/review/r9.md).
+- Battle party r10 (r9 review fixes): Tamsin's smoke sits on the real muzzle (7 px, was 4 px past it and read as a
+  stray square) and drifts back, her recoil arm is clear of the face, victory 7 has no smoke; Osk's wind-up draws
+  the harpoon right back past the hip with the body coiled; his victory beat 2 hoists the harpoon high behind the
+  head (was a near copy of the planted beat; keep the frame top >= 3 px after HOP); Mira's follow-through carries
+  the blade on near level (pointing down read as sheathing).
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
