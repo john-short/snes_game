@@ -71,41 +71,36 @@ BtM7Init:
  A8
  lda #$01
  sta MDMAEN
- ; the lens's 16 map rows at plane tiles (M7_PLANE_T0.., M7_PLANE_T0..)
+ ; the picture's map rows: t0 x t1 tiles from plane word t7 (the lens: 16 x 16 at M7_PLANE_T0, M7_PLANE_T0;
+ ; the Warden: the face with the works' wall round it, art r7)
  lda #$00                ; one register, incrementing source
  sta DMAP0
  A16
- jsr BtM7Pic             ; t2-t6, ptr0: the picture (formation flag 4: the Warden's face)
+ jsr BtM7Pic             ; t0/t1/t7, t2-t6, ptr0: the picture (formation flag 4: the Warden's face)
  A8
  lda t3
  sta A1B0
  A16
  ldx #0
 -
- txa
- clc
- adc #M7_PLANE_T0
- xba
- lsr a                   ; row * 128
- clc
- adc #M7_PLANE_T0
+ lda t7
  sta VMADDL
- txa
- asl a
- asl a
- asl a
- asl a
  clc
- adc t2
+ adc #128
+ sta t7
+ lda t2
  sta A1T0L
- lda #16
+ clc
+ adc t0
+ sta t2
+ lda t0
  sta DAS0L
  A8
  lda #$01
  sta MDMAEN
  A16
  inx
- cpx #16
+ cpx t1
  bne -
  ; chars: high bytes from word 0
  A8
@@ -210,12 +205,15 @@ M7Pics:
  .dl M7ArgusMap, M7ArgusChr
  .dw M7ARGUS_TILES * 64
  .dl M7ArgusPal
+ .dw 16, 16, M7_PLANE_T0 * 129           ; map width, rows, first plane word
  .dl M7ClockMap, M7ClockChr
  .dw M7CLOCK_TILES * 64
  .dl M7ClockPalDark      ; the stopped face: BtM7Wake turns it gold
+ .dw M7CLOCK_MW, M7CLOCK_MH, (M7_PLANE_T0 - M7CLOCK_MU) * 128 + M7_PLANE_T0 - M7CLOCK_ML
 
 ; This battle's picture (the Argus, or the clock face for formation flag 4) from M7Pics (DBR is $80,
-; so read it long): t2/t3 map address/bank, t4/t5 chars address/bank, t6 chars size, ptr0 colours.
+; so read it long): t2/t3 map address/bank, t4/t5 chars address/bank, t6 chars size, ptr0 colours,
+; t0/t1 map width/rows, t7 its first plane word.
 BtM7Pic:
  .ai16
  phx
@@ -223,8 +221,14 @@ BtM7Pic:
  lda bt_bflags
  and #$0004
  beq +
- ldx #11
+ ldx #17
 +
+ lda.l M7Pics+11,x
+ sta t0
+ lda.l M7Pics+13,x
+ sta t1
+ lda.l M7Pics+15,x
+ sta t7
  lda.l M7Pics,x
  sta t2
  lda.l M7Pics+2,x
@@ -388,7 +392,7 @@ BtM7Base:
  pla
  rts
 
-; A /= 2 for the Warden (formation flag 4) (A16; flags clobbered).
+; A /= 4 for the Warden (formation flag 4) (A16; flags clobbered).
 BtM7Half:
  .a16
  pha
@@ -396,6 +400,7 @@ BtM7Half:
  and #$0004
  beq +
  pla
+ lsr a
  lsr a
  rts
 +
@@ -506,6 +511,9 @@ BtM7Tick:
  sta m7_inv
  stz m7_ang
  ; turn: frames 384-511, eased 0..256: (256 - cos(u * pi / 128) * 256) / 2
+ lda bt_bflags
+ and #$0004
+ bne @still              ; the Warden's face never turns (art r7: turned numerals jag, and the wall round it)
  lda m7_s0
  cmp #384
  bcc @still
@@ -537,7 +545,7 @@ BtM7Tick:
  lda.l M7Sin,x
  lsr a
  lsr a                   ; up to 64
- jsr BtM7Half            ; the Warden: up to 32 (art r6: the Tick punch reached Mira)
+ jsr BtM7Half            ; the Warden: up to 16 (art r6/r7: the Tick punch reached Mira)
  eor #$FFFF
  sec
  adc m7_inv

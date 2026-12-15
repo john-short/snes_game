@@ -87,7 +87,7 @@ DRESS = {
          '#5e4a30', '#76603e', '#92784e', '#164c52', '#24808a', '#58d0c8', '#24808a'),
         # 3 machine: ink, dark iron (4), brass (6), teeth (4, cycled)
         ('#100c18', '#1e1a22', '#2e2a2e', '#423c3a', '#5a5048', '#5a3a14', '#7e5520', '#a8762c',
-         '#cc9a3e', '#e8c066', '#f8e4a4', '#e8c066', '#a8762c', '#1a1620', '#100c18'),
+         '#cc9a3e', '#e8c066', '#f8e4a4', '#e8c066', '#1a1620', '#100c18', '#5e3e16'),
         # 4 stone: outline, stone (6), bronze (3), flame (3, cycled), soot, spare
         ('#1a1418', '#3a343a', '#524c50', '#6c6668', '#888282', '#a6a09c', '#c8c2ba', '#3c2a1a',
          '#6a4a28', '#9a7444', '#f89838', '#f8d070', '#fff4c0', '#241c1c', '#7a5020'),
@@ -197,7 +197,7 @@ FACE = [P(6, 8), P(6, 9), P(6, 10), P(6, 11), P(6, 12), P(6, 13), P(6, 14), P(6,
 
 # palette cycles: (palette, first slot, count, period in frames)
 CYCLES = [(2, 12, 4, 6),     # the conduit pulse along every pipe
-          (3, 12, 4, 20),    # gear teeth: a quarter tooth a step
+          (3, 12, 4, 7),     # gear teeth: a quarter tooth a step (art r7: 20 frames a step read as a strobe)
           (4, 11, 3, 7),     # plinth flames
           (5, 6, 3, 7)]      # lamp flames
 
@@ -916,7 +916,9 @@ def gear_disc(r_cells=2.5, spoke='ns'):
     out[tz] = tc[tz]
     # spokes. Art r6: a band of light sliding across each spoke strobed (whole spokes went dark for two
     # frames). Now four sets of six spokes 15 degrees apart, set k in TEETH slot k: each step of the cycle
-    # one set is bright, the one behind it mid, the other two (near ink in 'brass') sink into the wheel's
+    # one set is bright, the one behind it a dim trail (anim.asm rotates right, so 'brass' orders the slots
+    # bright, dark, ink, trail; art r7: a mid trail read as 12 spokes 30 degrees
+    # apart, so a 15 degree step had no direction), the other two (near ink in 'brass') sink into the wheel's
     # dark web, so the spokes turn 15
     # degrees a step, the same way as the rim, and some spoke is always lit. Inside r 11 a solid brass
     # collar (the sets crowd together there).
@@ -948,6 +950,49 @@ def gear_disc(r_cells=2.5, spoke='ns'):
     out[hub] = np.where(lit[hub] > 0.5, MB[4], MB[2])
     out[d <= 3.5] = MB[0]
     out[(d <= 2.2) & (dx < 0) & (dy < 0)] = MB[5]
+    return _np_canvas(out)
+
+
+def crown_pit_decal(w=64, h=48):
+    """Art r7 (escapement floors a sea of grey plate): a pit in the floor with the escapement's crown wheel
+    turning in it, seen from above: an iron coaming, the dark below, a toothed brass wheel whose teeth and
+    spokes ride the TEETH cycle like the great wheels, the pallet arm reaching over it. All in the machine
+    palette (keep_cycles keeps its tiles there)."""
+    xs, ys = _grid(h, w)
+    out = np.full((h, w), M_INK)
+    out[(xs < 3) | (ys < 3) | (xs >= w - 3) | (ys >= h - 3)] = MI[2]          # the coaming
+    out[(ys < 1) | (xs < 1)] = MI[3]
+    out[(xs >= w - 1) | (ys >= h - 1)] = M_INK
+    out[(ys >= 3) & (ys < 6) & (xs >= 3) & (xs < w - 3)] = MI[0]             # its inner lip in shadow
+    cx, cy = w / 2 - 0.5, h / 2 + 1
+    dx, dy = xs - cx, ys - cy
+    d = np.hypot(dx, dy)
+    a = np.arctan2(dy, dx)
+    R = min(w, h) / 2 - 6
+    teeth = 15
+    k4 = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 4) % 4).astype(int)
+    rimz = (d <= R) & (d > R - 3)
+    out[rimz] = np.array(TEETH)[k4][rimz]
+    face = (d <= R - 3) & (d > R - 6)
+    lit = np.clip(0.55 - 0.5 * dx / R - 0.45 * dy / R, 0, 1)
+    out[face] = np.where(lit[face] > 0.5, MB[3], MB[2])
+    web = (d <= R - 6) & (d > 4)
+    out[web] = M_INK
+    for k4s in range(4):
+        for k in range(5):
+            t = k * 2 * math.pi / 5 + k4s * math.pi / 10
+            across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
+            along = dx * math.cos(t) + dy * math.sin(t)
+            sm = web & (across < 1.4) & (along > 0)
+            out[sm] = TEETH[k4s]
+    out[d <= 4] = MB[4]
+    out[d <= 1.5] = MB[0]
+    # the pallet arm over the wheel from the coaming (still: it rocks in the tick)
+    arm = (np.abs(ys - 7) < 1.6) & (xs > 6) & (xs < cx + 2)
+    out[arm] = MI[3]
+    out[(np.abs(ys - 7) < 0.6) & (xs > 6) & (xs < cx + 2)] = MB[1]
+    pal_ = (np.abs(xs - cx) < 2.5) & (ys >= 6) & (ys < cy - R + 5)
+    out[pal_] = MB[3]
     return _np_canvas(out)
 
 
@@ -1839,6 +1884,13 @@ def _post(spec, r):
         col[m] = LT[col[m]]
         m = fl & (e <= 0.6) & (bay < np.clip((0.6 - e) * 4.0, 0, 1))
         col[m] = LT[col[m]]
+    # art r7: bands of light across the plates from the high slits (x0, y0, width, length, slant px per px)
+    for (bx, by, bw, bl, sl) in spec.get('bands', ()):
+        u = (xs - bx) - (ys - by) * sl
+        m = F & ((col // 16) == 1) & (u >= 0) & (u < bw) & (ys >= by) & (ys < by + bl)
+        edge = (u < 2) | (u >= bw - 2)
+        m &= ~edge | (bay < 0.5)
+        col[m] = LT[col[m]]
     if spec.get('runner'):
         x0, y0, x1, y1 = spec['runner']
         runner_paint(col, F & (m0 | m1 | m2), xs, ys, x0, x1, y0, y1)
@@ -1969,12 +2021,16 @@ def rooms():
         decals=partitions + tick_dec + [(C(x) - 4, C(y) - 12, winder_decal()) for (x, y) in winders]
                + [(C(12), C(12), partition_decal(C(1))), (C(15), C(12), partition_decal(C(1)))],
         block=blocks + tick_blk + [(C(5), C(14), C(6), C(15)), (C(15), C(19), C(16), C(20)), (C(22), C(14), C(23), C(15)),
-                                   (C(12), C(12), C(13), C(13)), (C(15), C(12), C(16), C(13))],
+                                   (C(12), C(12), C(13), C(13)), (C(15), C(12), C(16), C(13)),
+                                   (C(26), C(19), C(30), C(22)), (C(11), C(20), C(15), C(23))],   # the crown pits
         inlays=[('glow', C(3), C(15), 30, 14)],
         # art r6: the chambers' middles were bare grid: conduit grates and inspection hatches, flat on the plates
-        post_decals=[(C(26), C(19) + 8, grate_decal(48, 16)), (C(29), C(14) + 4, hatch_decal()),
+        post_decals=[(C(26), C(19), crown_pit_decal()), (C(29), C(14) + 4, hatch_decal()),
                      (C(19), C(21), grate_decal(32, 16)), (C(20) + 4, C(15), hatch_decal()),
-                     (C(12), C(21), hatch_decal()), (C(7), C(19), grate_decal(32, 16))],
+                     (C(11), C(20), crown_pit_decal()), (C(7), C(19), grate_decal(32, 16))],
+        # art r7: light falling in bands from the slits in the works wall, across each chamber
+        bands=[(C(2), C(13), 18, C(10), 0.6), (C(12) + 6, C(13), 14, C(10), 0.6),
+               (C(19), C(13), 16, C(10), 0.6), (C(26) + 8, C(13), 20, C(10), 0.6)],
         wear=[(C(x) + 8, C(y) + 12, 20) for (x, y) in winders] + [(C(gx) + 8, C(17), 18) for gx in gates.values()]
              + [(C(3), C(14), 22), (C(34), C(17), 18)],
         treads=[('rect', C(32), C(16), C(36), C(18))],
