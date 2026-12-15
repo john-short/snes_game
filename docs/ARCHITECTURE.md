@@ -18,7 +18,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$84-85` | title art: tiles in `$84`, maps, palettes and logo in `$85` |
 | `$88+` | game database (build/data/gamedata.asm) |
 | `$90` | fixed font, VWF glyphs, battle effect sprites |
-| `$91-93`, then `$A6-A7` | enemy pictures (`BANKS` in enemy_gfx.py) |
+| `$91-93`, then `$A6` | enemy pictures (`BANKS` in enemy_gfx.py; tiles LZR-packed since Dec 15, FORMATS.md "Battle art"; `$A7` freed) |
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
@@ -30,7 +30,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
-| `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`, then `$FC`, `$EF`, `$EE`; packed first-fit largest first, not in ORDER; `$EE-EF` given from TS_BANKS Dec 14 for gate_cave and archive_read) |
+| `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 28 backdrops fill `$C0-$CD` (`$CD` about half), `$CE-CF` are their growth room; `$F0-F5`, `$FC`, `$EE-EF` were freed |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
@@ -39,7 +39,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$E9` | battle backdrops: the Meridian's deck and quarterdeck (backdrops.BANKS) |
 | `$E7-E8`, `$EA-EB`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`); `$EA` (clock backdrops) and `$EB` (clockfx) leave it when the Deep Clock art lands |
 | `$FA-FB`, `$F9`, `$FD`, `$EC` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending) |
-| `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
+| `$F0-F5`, `$FC`, `$EE-EF` | **free** since Dec 15 (were battle backdrops before LZR packing; ask the main build thread) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
@@ -77,7 +77,7 @@ that overflows is reported by the assembler.
 | `$7E7000` | VWF canvas buffer (256 tiles x 16 bytes) |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
-| `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads |
+| `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads; in battle LzrUpload's (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |
 
 Character record offsets (`CHR_*`, src/game/party.asm): level 0, xp 2 (4 bytes), hp 6, mhp 8, lp 10, mlp 12,
 str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28, status 29, arts bitmask 30 (4 bytes).

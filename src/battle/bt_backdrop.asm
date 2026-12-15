@@ -10,7 +10,7 @@
 ;       the sky / sea / void gradient behind every transparent backdrop pixel.
 ; The NMI writes the ch1/ch2 table addresses from water_ptr / water_cptr, so
 ; battle points those at its own tables; water_on is parked in bd_wsave.
-; BackdropTable entry (20 bytes): chr ptr (3), chr bytes (2), map ptr (3),
+; BackdropTable entry (20 bytes): chr ptr (3, LZR), raw chr bytes (2), map ptr (3, LZR),
 ;   pal ptr (3), sky ptr (3), parallax ptr (3), dawn record ptr (3; 0 = none: 96 palette bytes
 ;   then a sky table, used once F_SIGNAL_DONE is set).
 ; Parallax data: 4 drift speeds, 224 depth bytes, 224 mode bytes
@@ -30,17 +30,16 @@ BtLoadBackdrop:
  clc
  adc t0                  ; *20
  tax
- ; tiles 1.. (tile 0 stays transparent for empty BG1 cells)
+ ; tiles 1.. (tile 0 stays transparent for empty BG1 cells); tiles and map are
+ ; LZR chunks (tools/lzr.py), decoded through $7FC000 by LzrUpload
  lda.l BackdropTable,x
  sta ptr0
  lda.l BackdropTable+2,x
  and #$00FF
  sta ptr0+2
- lda.l BackdropTable+3,x
- sta t0
  phx
  lda #VRAM_BG12_TILES + 16
- jsl VramUploadNow
+ jsl LzrUpload
  plx
  ; map: 32x28 words, BG2 rows 0-27 (every visible line)
  lda.l BackdropTable+5,x
@@ -48,11 +47,9 @@ BtLoadBackdrop:
  lda.l BackdropTable+7,x
  and #$00FF
  sta ptr0+2
- lda #1792
- sta t0
  phx
  lda #VRAM_BG2_MAP
- jsl VramUploadNow
+ jsl LzrUpload
  plx
  ; palettes 5-7
  lda.l BackdropTable+8,x
@@ -337,3 +334,147 @@ BdWob:
  .db 0,0,-1,-1,-1,-1,-1,-1,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-2,-1,-1,-1,-1,-1,-1,0
  .db 0,0,1,1,1,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,2,2,2,1,1,1,0
  .db 0,0,-1,-1,-1,-2,-2,-2,-2,-2,-3,-3,-3,-3,-3,-3,-3,-3,-3,-3,-3,-3,-3,-2,-2,-2,-2,-2,-1,-1,-1,0
+
+; ---------------------------------------------------------------------------
+; LzrUpload: decode an LZR chunk list at [ptr0] (tools/lzr.py: battle backdrops
+; and enemy pictures) chunk by chunk into $7FC000 and upload each chunk to VRAM
+; from word address A on. Screen off (VramUploadNow). Uses t0-t7, ptr0.
+; Literal runs and matches are MVN block moves (7 cycles a byte): the literal
+; MVN needs the source bank in its operand, so a 4-byte stub (mvn src->$7F; rtl)
+; is written at $7FFFF0 each call (lzr.CHUNK keeps chunks below it). DBR is the
+; stream's bank while tokens are read (lda.w $0000,x), restored from t7 after
+; each MVN (MVN leaves DBR = $7F).
+; ---------------------------------------------------------------------------
+LZR_BUF  = $C000                ; in bank $7F, = LzTilesUpload's buffer
+LZR_STUB = $7FFFF0
+LZR_MINM = 4
+
+LzrUpload:
+ php
+ AI16
+ sta t3                         ; VRAM word address of the next chunk
+ phb
+ lda #$7F54                     ; mvn: opcode, destination bank $7F
+ sta.l LZR_STUB
+ lda ptr0+2
+ and #$00FF
+ sta t7
+ ora #$6B00                     ; source bank, rtl
+ sta.l LZR_STUB+2
+ lda t7
+ xba
+ ora t7
+ sta t7                         ; bank | bank << 8 (pei/plb/plb sets DBR)
+ ldx ptr0                       ; X = stream address
+@chunk:
+ pei (t7)
+ plb
+ plb
+ lda.w $0000,x
+ inx
+ inx
+ cmp #$0000
+ bne +
+ jmp @end
++
+ clc
+ adc #LZR_BUF
+ sta t2                         ; where this chunk's output ends
+ ldy #LZR_BUF                   ; Y = output address in $7F
+@seq:
+ lda.w $0000,x                  ; token
+ inx
+ and #$00FF
+ sta t4
+ lsr a
+ lsr a
+ lsr a
+ lsr a                          ; literal count
+ beq @nolit
+ cmp #15
+ bne @lit
+ sta t0
+-
+ lda.w $0000,x
+ inx
+ and #$00FF
+ sta t1
+ clc
+ adc t0
+ sta t0
+ lda t1
+ cmp #255
+ beq -
+ lda t0
+@lit:
+ dec a
+ jsl LZR_STUB                   ; [X] -> $7F:Y, both advance
+ pei (t7)
+ plb
+ plb
+@nolit:
+ cpy t2
+ bcs @upload
+ lda.w $0000,x                  ; offset
+ inx
+ inx
+ sta t1
+ lda t4
+ and #$000F
+ cmp #15
+ bne @mlen
+ sta t0
+-
+ lda.w $0000,x
+ inx
+ and #$00FF
+ sta t6
+ clc
+ adc t0
+ sta t0
+ lda t6
+ cmp #255
+ beq -
+ lda t0
+@mlen:
+ clc
+ adc #LZR_MINM - 1              ; MVN count - 1
+ sta t0
+ stx t5
+ tya
+ sec
+ sbc t1
+ tax                            ; from offset bytes back
+ lda t0
+ mvn $7F,$7F
+ ldx t5
+ pei (t7)
+ plb
+ plb
+ bra @seq
+@upload:
+ plb                            ; the caller's DBR for the DMA registers
+ phb
+ stx t6
+ lda #LZR_BUF
+ sta ptr0
+ lda #$007F
+ sta ptr0+2
+ lda t2
+ sec
+ sbc #LZR_BUF
+ sta t0
+ sta t1
+ lda t3
+ jsl VramUploadNow
+ lda t1
+ lsr a
+ clc
+ adc t3
+ sta t3
+ ldx t6
+ jmp @chunk
+@end:
+ plb
+ plp
+ rtl
