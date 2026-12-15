@@ -75,7 +75,8 @@ that overflows is reported by the assembler.
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
 | `$7E6800` | battle: BG1 tilemap shadow (2 KB; must stay clear of `mt_tiles`, which ends at `$7E6200`) |
 | `$7E6200-$7E647F` | stage beam / bell-ring HDMA tables (`BEAM_TBL`, two buffers of `$140`; field only, battle reuses `$7E6200`) |
-| `$7E7000` | VWF canvas buffer (256 tiles x 16 bytes) |
+| `$7EB000-$C7FF` | VWF canvas buffer (`VWF_MAX_TILES` 384 tiles x 16 bytes; was `$7E7000`, 256 tiles) |
+| `$7EA500-$A57F` | file screen: OBJ palettes 4-7 saved while the party faces borrow them (`FS_PALSAVE`) |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
 | `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads; in battle LzrUpload's (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |
@@ -86,6 +87,13 @@ str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28,
 ## VRAM (src/inc/vram.inc, word addresses)
 `$0000` BG1/BG2 4bpp tiles (1024) · `$4000` BG3 2bpp tiles · `$4C00` BG3 map 32x32 ·
 `$5000` BG1 map 64x32 · `$5800` BG2 map 64x32 · `$6000` OBJ tiles (512).
+In battle BG1/BG2 maps are 32x32, so `BtInit` moves the BG3 map to `$5400` (`VRAM_BG3_MAP_BT`, flag `bg3_alt`: the
+NMI uploads `bg3_buf` there) and BG3 tiles 384-511 (`$4C00-$4FFF`) become VWF canvas tiles 256-383 for the
+status window. `FieldSetupPPU`, the title and game over clear `bg3_alt`. Outside battle the pool (`MvAlloc`) stops
+at `VWF_FIELD_TILES` (256), because tiles 384+ are the BG3 map there.
+The file screen shows the selected file's four party faces (the 48x48 dialogue portraits, `MnFaceLoad`) on OBJ
+tiles 256-447 (two 6x6 blocks per 16-tile row) with OBJ palettes 4-7 (saved to `FS_PALSAVE` and restored by
+`MnFileExit`); `MnDrawPortraits` ends in `MnDrawFaces`. It calls `FaceOff` first, so a dialogue face is put back.
 Dialogue portraits (src/field/face.asm) use OBJ tiles 256+ (the second name table, 36 tiles, uploaded by DMA queue
 when a page with a face opens) and borrow OBJ palette 3 (saved to `face_psave` and restored by `FaceOff`, which
 `TextClose` calls). `FaceDraw` puts nine 16x16 sprites at the box's left (called right after `OamClear` in
@@ -101,12 +109,15 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 |---|---|
 | 0-167 | field dialogue; battle message bar (30x2); battle arts/item list (28x6). Only one at a time |
 | 0-195 | battle victory panel (28x7, `BtVicPanel`) |
-| 168-203 | battle command box (6x6); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
-| 204-209 | battle list cursor column (1x6) |
-| 210-233 | battle status names (6x4, `BtDrawNames`) |
-| 234-255 | battle list description strip (22x1, `BtDrawDesc`, rows 8-10 under the list). BG3 is now full in battle |
+| 168-209 | battle command box (6x7, 11 px rows, window rows 19-27); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
+| 210-215 | battle list cursor column (1x6) |
+| 234-255 | battle list description strip (22x1, `BtDrawDesc`, rows 8-10 under the list) |
+| 256-381 (battle only) | battle status window (21x6 over cols 9-29, rows 21-26, `BtStatusCanvas`): 12 px rows with cursor, name, HP, LP and ailment icon (VWF codes `$80-$83`); BG3 tiles 384-509, free only while `bg3_alt` moves the map |
 | 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
+
+The battle status canvas has a second dirty range (`vwf_lo2/hi2`): `VwfNmiUpload` sends it only when the main
+range is empty (and `bg3_alt` is set), and `VwfSync` never waits for it.
 
 A routine that draws on its own canvas while another is open (Yes/No over the dialogue, the battle names) pushes the
 pen vars `vwf_x..vwf_base` and pops them after, **except `vwf_lo`/`vwf_hi`**: those hold the pending upload range,

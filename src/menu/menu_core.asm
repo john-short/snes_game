@@ -9,6 +9,7 @@
 MnBegin:
  .ai16
  jsl HwPause             ; the field's hardware effects off (LightRestore brings them back)
+ stz m_faces             ; menu RAM is shared with battle RAM: no stale file-screen faces
  lda #PAL_WHITE
  sta m_curattr
  lda #1
@@ -349,7 +350,7 @@ MnDrawPortraits:
  beq +
  jmp @loop
 +
- rts
+ jmp MnDrawFaces         ; the file screen's party faces (menu_save.asm)
 
 ; Big portrait X: four 16x16 sprites from OBJ tile 128 + (slot&3)*4.
 MnDrawBigPortrait:
