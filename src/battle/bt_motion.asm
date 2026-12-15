@@ -18,6 +18,8 @@
 ; first slot whose band covers it, so a neighbour on those lines moves too.
 ; ---------------------------------------------------------------------------
 EM_TBL = $7E9000                ; two $400-byte buffers (battle FX owns $7E8000-$8FFF)
+EM_TBLA = EM_TBL & $FFFF        ; the same with DB = $7E (the wave loop)
+FX_WAVEHA = FX_WAVEH & $FFFF
 
 ; Battle start (after BtM7Init): turn the channel on unless Mode 7 owns ch3.
 EmOn:
@@ -375,6 +377,50 @@ EmBuild:
  sta em_h
  lda em_rv
  sta em_v
+ lda fx_snkn             ; a wave alone (no sink): VOFS stays put, one tight loop
+ ora fx_snk
+ bne @pl
+ phb
+ pea $7E7E
+ plb
+ plb
+ ldy em_y
+@fl:
+ lda em_s1               ; four lines an entry (the wave's period is 64 lines;
+ sec                     ; per line it cost ~100 lines a frame: GOTCHAS)
+ sty em_cnt
+ sbc em_cnt              ; lines left in the run
+ cmp #4
+ bcc +
+ lda #4
++
+ sta em_cnt
+ A8
+ sta EM_TBLA,x
+ A16
+ lda FX_WAVEHA,y
+ and #$00FF
+ eor #$0080              ; sign-extend the byte
+ sec
+ sbc #$0080
+ clc
+ adc em_h
+ sta EM_TBLA+1,x
+ lda em_v
+ sta EM_TBLA+3,x
+ txa
+ clc
+ adc #5
+ tax
+ tya
+ clc
+ adc em_cnt
+ tay
+ cpy em_s1
+ bcc @fl
+ plb
+ sty em_y
+ jmp @seg
 @pl:
  phx
  lda em_y
