@@ -97,12 +97,14 @@ late:
 meet:
   text "Sister Wren: Mira! What is it? The sand's gone dark all down the slope. The sisters say it's the dew."
   text "Mira[angry]: It's the sea, Wren. Two of the lights are burning. It's coming back, and this is the low ground. Get everyone up. Up the rock, into the abbey. Now."
+  pose 1 sit
   text "Mother Sallow does not get up. She sits by the fire with her stick across her knees and looks at the gate, where the light has gone strange."
   text "Mother Sallow: The sea comes back to its own house. I told them it would. I told them it was only resting."
   text "Sister Wren: Mother, it isn't resting. It's coming in. The children are in the tents."
   text "Mother Sallow: Then take the children up. I'll sit with the fire. I've waited a long time to hear it."
   cast osk
   text "Osk[angry]: With respect, Mother, I'm not leaving you here, and I can carry you, and I will."
+  pose 1 none
   text "Sallow looks at him, and at the gate, and at the water coming through it. Then she gets up on her own, slowly, with her stick."
   text "Mother Sallow: Varrin. You always did think you could carry the sea about on your backs."
   text "Novice Ama: I'll walk with you, Mira. I know the way through the cloister. I'll go where you go."

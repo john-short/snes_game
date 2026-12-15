@@ -927,6 +927,7 @@ script q6_m2
   text "He's crying. He fires. The shot goes into the ceiling, and the stove door bangs open, and he comes at them with the bayonet like a boy swinging a stick."
   uncast
   battle gale_m2
+  pose self sit
   text "Pike sits on the floor, winded, holding his arm. Nobody's badly hurt. He won't look at Tamsin."
   cast tamsin
   text "Tamsin[sad]: An order. Of course I gave him an order. That's the one thing I know how to do, and it was the wrong thing."
@@ -936,10 +937,12 @@ mira:
   text "Mira[sad]: Pike. It's all right. We're only here to light the lamp. Have you been up there since it went dark?"
   text "Pike: ...Nobody's allowed. The sergeant says. But I go up the gallery at night. You can see all the way to the Skerry Light from there. ...It came on. Two nights ago. It came back on. I thought I dreamed it."
   text "Mira[happy]: You didn't dream it. That was us."
+  pose self sit
   text "Pike lowers the rifle and sits down by the stove, as if somebody has finally told him he can stop standing up."
   setflag G6_TALK2
 passed:
   setflag G6_M2
+  pose self none
   hide self
 done:
   uncast
