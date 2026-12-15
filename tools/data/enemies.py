@@ -257,6 +257,12 @@ ENEMIES = [
     E('Arm of Glass', 45, 'warden_arm:glass', (0.6, 0.6, 0.9, 0.85, 1.6, 1.0), weak='storm', resist='light dark', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Lens Flare')], last="Orla: Not the glass one. That one held\nthe light. That one was mine."),
     E('Orla',         45, 'warden_boss:song', (9.0, 0.1, 9.0, 0.1, 9.0, 0.1), boss=True, xp=0, gold=0, ai=[(1, 'attack')]),
+    # Ch7 hold (play r2 P2-3): the two drowned marines Tamsin knew, a little tougher than the stair's pair.
+    # Appended at the end so no other enemy's id moves.
+    E('Mattock', 40, 'soldier:drowned', (1.5, 1.05, 1.05, 1.0, 1.1, 0.9), weak='light', resist='dark water', undead=True, xp=1.5, gold=1.5,
+      ai=[(2, 'attack'), (1, 'Volley'), (1, 'Drain')], drop=('Smelling Salts', 100)),
+    E('Varley', 40, 'soldier:drowned', (1.35, 1.1, 0.95, 1.0, 1.0, 1.05), weak='light', resist='dark water', undead=True, xp=1.5, gold=1.5,
+      ai=[(2, 'attack'), (2, 'Volley')], drop=('Smelling Salts', 60)),
 ]
 
 ENEMY_IDS = {e['name']: i for i, e in enumerate(ENEMIES)}
@@ -307,7 +313,7 @@ def stats(e):
 # x,y = top-left tile of the enemy picture. Flags: boss (no escape), noflee.
 # If x is None the compiler lays the enemies out automatically.
 # ---------------------------------------------------------------------------
-def F(name, enemies, boss=False, song=None, pos=None, m7=False, win=0, stop=False, sing=False, quiet=False):
+def F(name, enemies, boss=False, song=None, pos=None, m7=False, win=0, stop=False, sing=False, quiet=False, lamp=False):
     """pos: [(x, y)] top-left tiles to override datac.layout; m7: a Mode 7
     battle (battle/bt_mode7.asm, formation flag 2); m7='clock' uses the Warden's clock face
     (flag 4) in place of the Argus lens.
@@ -315,9 +321,10 @@ def F(name, enemies, boss=False, song=None, pos=None, m7=False, win=0, stop=Fals
     win=n: won once n enemies are down (the rest withdraw); stop: won when the
     first enemy drops to 25% HP (it doesn't die); sing: Mira's only command is
     Sing, the others hold, the enemies don't act, won on the fourth verse;
-    quiet: no fanfare, no EXP or gold (the script carries on)."""
+    quiet: no fanfare, no EXP or gold (the script carries on); lamp: at half HP the first enemy lights a
+    lamp (once): weak to light from then on, +25% attack (Corvane's duel, battle.asm BtCheckEnd)."""
     return dict(name=name, enemies=enemies, boss=boss, song=song, pos=pos, m7=m7, win=win, stop=stop,
-                sing=sing, quiet=quiet)
+                sing=sing, quiet=quiet, lamp=lamp)
 
 
 FORMATIONS = [
@@ -453,7 +460,8 @@ FORMATIONS = [
     F('meridian2', ['Meridian Bosun', 'Meridian Marine']),
     F('meridian3', ['Deck Captain', 'Meridian Bosun']),
     F('meridian_guns', ['Long Gun', 'Gun Captain', 'Long Gun'], boss=True, song='meridian_guns'),   # the Captain between the guns (Ch7 art r2); datac.layout keeps them off the party (r3)
-    F('corvane', ['Admiral Corvane'], boss=True, song='corvane_duel'),
+    F('corvane', ['Admiral Corvane'], boss=True, song='corvane_duel', lamp=True),
+    F('drowned_watch', ['Mattock', 'Varley']),                # the hold (scripted): Tamsin's two marines
     F('clock1', ['Gear Sentinel', 'Clock Wisp']),
     F('clock2', ['Clock Wisp', 'Clock Wisp']),
     F('clock3', ['Pendulum', 'Pendulum']),

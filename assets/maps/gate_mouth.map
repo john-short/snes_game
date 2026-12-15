@@ -526,4 +526,9 @@ warps:
   12 29 gate_meridian_top 15 19 up
   13 29 gate_meridian_top 15 19 up
   14 29 gate_meridian_top 15 19 up
+triggers:
+  11 28 c7_ladder_gone
+  12 28 c7_ladder_gone
+  13 28 c7_ladder_gone
+  14 28 c7_ladder_gone
 init: c7_mouth_init

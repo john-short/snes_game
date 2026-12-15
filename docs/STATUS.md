@@ -10,6 +10,19 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Ch7 play + script review r2 fixes (main build share, Dec 15; milestones/ch7-play-r2/ch7-play-r2.md)
+- Corvane has a second phase: formation flag `lamp` (FORMATS FormationTable). At half HP he lights the stern lamp
+  (two message lines, once): weak to light from then on, +25% attack. Bot win rate 75% (20 seeds, L43); the economy
+  thread owns the numbers. The battle FX thread can add a flare on the lamp message (`RULE_LIT` bit in `bt_rule`).
+- Hold: the marines are Mattock and Varley, formation `drowned_watch` (own E() entries at the end of ENEMIES, the
+  drowned marine art), they stand at the rim of the lantern light from the ladder's foot, and Tamsin/Osk/Pell are cast.
+- Sluice: Pell's line that explained the last lever step is cut; the slabs "lift, and settle" show it.
+- Staging: the party no longer stands in one column at the duel, the gun deck arrival or the mouth arrival
+  (explicit cells); the sutler is hidden during the mouth arrival.
+- After the camp, the steps back south to the dark Meridian say "The ladder's gone" and step you back (c7_ladder_gone).
+- Dialogue and shrine items went to the story thread; the cold hearth, inboard guns and the Meridian pan to the art and
+  staging threads.
+
 ## Whole-game play review r1 fixes (main build share, Dec 15; milestones/whole-game-play-r1/report.md)
 - First play measured at about 13.1 h (10.3-15.0): the length criterion is met (docs/RC_CHECKLIST.md).
 - Gale Rock has a shrine inside: a signal lantern on the gallery (gale_gallery 28,11, q6_gallery_lamp: heal + save) before the Roc.
@@ -384,8 +397,10 @@ What changed and why: docs/ECONOMY.md.
   its own ground (ts_seabed ROAD_RECOLOUR: grey-olive packed earth, the crack network faded to seams, kelp ramps
   as heather), heath props instead of coral, one continuous causeway (sunk stretches break one lane only),
   stumps in short runs. Gull 2-3 use the new map flag `dim` (ambient light past the lantern, walls read).
-  `clouds` dropped from Brindle and the road (blobs read as dirt). Open: Brindle plaza/lamps/tree wall, rooms,
-  Gull 1 wall chunks, gull_4 discs, prologue lighthouse edge; Halvard holds could take `dim` too.
+  `clouds` dropped from Brindle and the road (blobs read as dirt). Second batch: Brindle square lamps on the
+  kerb at the lane mouths + a fish seller's cart and baskets (village 1015/1024 tiles), Fisher/Weaver house
+  tables on rugs mid-room, chapel shaft from the stained window, gull_4 shelves lobed, prologue spur tip runs
+  off the screen. Open: Brindle tree wall (no tile budget), Gull 1 wall chunks; Halvard holds could take `dim`.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
