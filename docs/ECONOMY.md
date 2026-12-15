@@ -200,3 +200,6 @@ the median much. A player who heals less carefully than the bot will feel more p
   heal items (`_human_turn` with human=False); `--human` adds Remedy cures and first-turn buffs on top.
 - play_ch6 no longer grinds gale_2 before the Roc (`PLAY_GRIND=1` brings it back): Ch6 ends at L33-34 instead of
   36-37. Without it (`--human -n 20`): Tempest Roc L29-30 100% (47/32), Mire Mother L33 100% (63/46), Matron 100%.
+- World fights now come every 250-760 px on the sea lanes (Ch5/6 thread, PR 121). `rime1` (the Rime Shelf crossing and
+  the Rime Light) is two Frost Hares, not three: three agi-1.6 hares with Frost Breath KO'd two of four at L38 before
+  the party could buy heals.
