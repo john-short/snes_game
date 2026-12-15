@@ -122,6 +122,24 @@ DRESS = {
     ),
 }
 
+
+def _desat(pals, k, keep=(4,)):
+    """The dressing with every colour pulled k of the way to its grey (palettes in keep untouched)."""
+    out = []
+    for i, pal in enumerate(pals):
+        if i in keep:
+            out.append(pal)
+            continue
+        q = []
+        for c in pal:
+            l = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+            q.append(tuple(int(round(l + (v - l) * (1 - k))) for v in c))
+        out.append(q)
+    return out
+
+
+DRESS['ember_low'] = _desat(DRESS['ember'], 0.4)     # the crown: sat 0.60 in review r2, budget 0.35-0.40
+
 # ground palette roles (index into palette 1)
 OUT, SEAM = P(1, 1), P(1, 2)
 PL = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]       # plate, dark -> light (quiet)
@@ -527,6 +545,64 @@ def works_strip(w, seed, fh):
     for x in range(0, P_, 32):
         for y in range(4, fh - 4):
             c.set(x, y, IRONW[3]); c.set(x + 1, y, IRONW[1])
+    return _tile_strip(c, w, fh, P_)
+
+
+def niche_strip(w, seed, fh):
+    """The Hall of Keepers' wall: dark ashlar in courses, an arched niche every 48 px with a
+    small lamp burning in it (flames cycle: FLM), soot above each flame, a plinth course at the foot."""
+    P_ = 96
+    r = random.Random(seed + 4)
+    c = TT._wrap(P_, fh)
+    for x in range(P_):
+        c.set(x, 0, ST[4]); c.set(x, 1, ST[3]); c.set(x, 2, ST[1]); c.set(x, 3, S_OUT)
+    y = 4
+    row = 0
+    while y < fh - 5:
+        bh = min(7, fh - 5 - y)
+        x = (row * 7) % 13
+        x = -x
+        while x < P_:
+            bw = r.choice((12, 14, 16, 18))
+            tone = r.choice((1, 2, 2, 3))
+            for yy in range(y, y + bh):
+                for xx in range(x, x + bw):
+                    if 0 <= xx < P_:
+                        lx, ly = xx - x, yy - y
+                        if lx == 0 or ly == bh - 1:
+                            col = ST[0]                                  # mortar
+                        elif ly == 0:
+                            col = ST[min(5, tone + 2)]                   # lit top edge
+                        else:
+                            col = ST[tone]
+                        c.set(xx, yy, col)
+            x += bw
+        y += bh
+        row += 1
+    for nx in range(24, P_, 48):                                         # the niches
+        top, bot = 6, fh - 7
+        for yy in range(top, bot):
+            for xx in range(nx - 8, nx + 8):
+                ax = abs(xx - nx + 0.5)
+                inside = (yy - top) >= 7 - math.sqrt(max(0.0, 49 - ax * ax)) if ax < 7 else False
+                rim = ax < 8.5 and not inside and (yy - top) >= 6 - math.sqrt(max(0.0, 64 - ax * ax))
+                if inside:
+                    c.set(xx, yy, S_OUT if ax > 4 or yy < top + 4 else ST[0])
+                elif rim:
+                    c.set(xx, yy, BZ[0] if xx < nx else ST[0])
+        for xx in range(nx - 7, nx + 7):                                 # the sill
+            c.set(xx, bot, BZ[1]); c.set(xx, bot - 1, BZ[2] if xx < nx else BZ[1])
+        for xx in range(nx - 3, nx + 3):                                 # the lamp bowl
+            c.set(xx, bot - 2, BZ[1]); c.set(xx, bot - 3, BZ[2])
+        for yy, half, col in ((bot - 4, 2, FLM[0]), (bot - 5, 2, FLM[1]), (bot - 6, 1, FLM[2]),
+                              (bot - 7, 1, FLM[1]), (bot - 8, 0, FLM[2]), (bot - 9, 0, FLM[0])):
+            for xx in range(nx - half - 1, nx + half):
+                c.set(xx, yy, col)
+        for yy in range(top + 2, bot - 10):                              # soot above the flame
+            if r.random() < 0.6:
+                c.set(nx - 1 + r.randrange(2), yy, SOOT)
+    for x in range(P_):
+        c.set(x, fh - 4, ST[3]); c.set(x, fh - 3, ST[2]); c.set(x, fh - 2, ST[1]); c.set(x, fh - 1, S_OUT)
     return _tile_strip(c, w, fh, P_)
 
 
@@ -1183,8 +1259,43 @@ def _post(spec, r):
         sh &= (F | mass)
         col[sh & F] = DK[col[sh & F]]
         col[sh & mass] = M_INK
+    keep_cycles(col)
     r['plain'][:] = False
     return r
+
+
+CYCLED = {3: range(12, 16), 2: range(12, 16), 4: range(11, 14), 5: range(6, 9)}   # CYCLES' slots
+
+
+def keep_cycles(col):
+    """A tile that mixes palettes is redrawn in palette 7 (Tileset.unify), which does not cycle,
+    so gear teeth on the floor's edge never turned (review r2). Every 8x8 tile holding cycled slots
+    is pulled into that palette: its other pixels take the nearest still colour of the palette."""
+    pals = TF.PALS
+    rgb = np.zeros((128, 3))
+    for v in range(16, 112):
+        if v % 16:
+            rgb[v] = pals[v // 16 - 1][v % 16]
+    H_, W_ = col.shape
+    for ty in range(0, H_ - 7, 8):
+        for tx in range(0, W_ - 7, 8):
+            t = col[ty:ty + 8, tx:tx + 8]
+            nz = (t % 16) != 0
+            best, bn = None, 0
+            for pal, slots in CYCLED.items():
+                n = int((((t // 16) == pal) & np.isin(t % 16, list(slots))).sum())
+                if n > bn:
+                    best, bn = pal, n
+            if best is None:
+                continue
+            other = nz & ((t // 16) != best)
+            if not other.any():
+                continue
+            still = [best * 16 + k for k in range(1, 16) if k not in CYCLED[best]]
+            sr = rgb[still]
+            for v in np.unique(t[other]):
+                c = rgb[v]
+                t[other & (t == v)] = still[int(np.argmin(((sr - c) ** 2).sum(1)))]
 
 
 def _paint_room_clock(orig):
@@ -1229,7 +1340,7 @@ def rooms():
     door_cells = [(gx, y) for gx in gates.values() for y in (16, 17)] + [(13, 12), (14, 12)]
     winders = [(5, 14), (15, 19), (22, 14)]
     R['clock_escapement'] = dict(
-        w=36, h=26, seed=811, kind='plate', wall='machine', mass='pit', void_mass='pit',
+        w=36, h=26, seed=811, kind='plate', wall='machine', mass='pit_deep', void_mass='pit_deep',
         floor=[('rect', C(1), C(13), C(32), C(24)), ('rect', C(12), C(9), C(16), C(13)),
                ('rect', C(32), C(16), C(36), C(18)), ('rect', C(2), C(10), C(5), C(13))],
         wall_zones=[(('rect', C(10), 0, C(26), C(13)), 'works')],
@@ -1342,10 +1453,10 @@ def rooms():
     door_shut = [(C(37), C(14), shutter_decal(16, 32, open_=False))]
     door_open = [(C(37), C(14), shutter_decal(16, 32, open_=True))]
     R['clock_keepers'] = dict(
-        w=40, h=26, seed=841, kind='plate', wall='pipes', mass='pit', void_mass='pit',
+        w=40, h=26, seed=841, kind='plate', wall='niche', mass='pit_deep', void_mass='pit_deep',
         floor=[('rect', C(1), C(10), C(38), C(23)), ('rect', C(0), C(14), C(1), C(16)),
                ('rect', C(38), C(14), C(40), C(16))],
-        features=[(C(x) - 4, 'conduit') for x in range(6, 36, 4)],
+        features=[(C(2), 'conduit'), (C(37) + 8, 'conduit')],      # review r2: a hall wall, not the pipe grille
         decals=statues + door_shut,
         block=sblock + [(C(37), C(14), C(38), C(16))],
         inlays=[('glow', C(4), C(15), 44, 26)] + [('glow', C(x) + 8, C(y) + 14, 22, 10) for (x, y) in top_row + bot_row],
@@ -1406,6 +1517,7 @@ TF.MASSES['pit_deep'] = pit_tex
 TT.WALLS['machine'] = machine_strip
 TT.WALLS['pipes'] = pipes_strip
 TT.WALLS['works'] = works_strip
+TT.WALLS['niche'] = niche_strip
 
 
 ALTS = {}
@@ -1445,7 +1557,7 @@ ROOM_SETS = {
     'clock_face': ('clock_heart',),
 }
 DRESSING = {'clock_esc': 'brass', 'clock_gear': 'brass', 'clock_pend': 'conduit', 'clock_hall': 'conduit',
-            'clock_well': 'conduit', 'clock_top': 'ember', 'clock_face': 'ember'}
+            'clock_well': 'conduit', 'clock_top': 'ember_low', 'clock_face': 'ember'}
 PROPS = {k: set() for k in ROOM_SETS}
 
 

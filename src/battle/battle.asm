@@ -228,6 +228,7 @@ BtInit:
  jsl Bg3Clear
  lda #$FFFF
  sta bt_active
+ jsr BtStatusReset       ; the status canvas starts blank: draw every row
  jsr BtDrawStatus
  jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)
  jsr EmOn                ; enemy motion (not in Mode 7)
