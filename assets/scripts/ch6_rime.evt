@@ -9,7 +9,7 @@
 # the last verse, the party comes up through the thawed seal, and the Rime
 # Light burns: RIME_LIT, the fifth tower, and the five-lit sequence (CH6_END).
 #
-# Flags: R6_ARRIVED, R6_F1, R6_B1, R6_B2, R6_THAW, R6_F2, R6_LOG, R6_SEAL,
+# Flags: R6_ARRIVED, R6_TALKED (the walk-up talk, row 21), R6_F1, R6_B1, R6_B2, R6_THAW, R6_F2, R6_LOG, R6_SEAL,
 # R6_F3, R6_TOP, HOARFROST_BEATEN, R6_VERSE, RIME_LIT, CH6_END.
 
 script r6_isle_init
@@ -25,6 +25,19 @@ script r6_isle_init
   text "The tower stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
   text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
   text "Mira stops on the landing with the snow over her boots and doesn't say anything at all."
+  hide osk
+  hide tamsin
+  hide pell
+  close
+  letterbox off
+done:
+  end
+
+# halfway up the path (trigger row 21, maps/ch6.py rime()): the party catches Mira up, a walk-and-talk
+script r6_isle_talk
+  if R6_TALKED -> done
+  setflag R6_TALKED
+  cast osk tamsin pell
   emote osk dots 40
   text "Osk[sad]: ...This was hers."
   text "Mira[sad]: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."
@@ -33,11 +46,6 @@ script r6_isle_init
   emote player dots 40
   text "Mira[sad]: Then I'll ask you to read it to me, after."
   text "Mira: Come on. It's colder standing still."
-  hide osk
-  hide tamsin
-  hide pell
-  close
-  letterbox off
 done:
   uncast
   end
