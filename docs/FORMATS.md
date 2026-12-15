@@ -50,7 +50,7 @@ The generator named in each heading is the source of truth: change it and the 65
   member's cast slot if still up, else the first idle slot among 1-9, else the highest idle slot; dir 4 = face the player), 1 emote actor kind frames, 2 pose actor kind (255 none),
   3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed (speed 240-243: a still beam pointing east, south, west, north; a still beam is "the full lamp", `st_lb_on` 2, added at LB_FULL (about twice the turning beam) on maps without night colour math)
   (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
-  8 tint 0/1/2, 9 boxtop 0 auto / 1 top / 2 bottom (`text_mode`), 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
+  8 tint 0 off / 1 sepia / 2 night / 3-5 warm1-3 (full add of a warm colour on BG1 BG2 backdrop, art r10), 9 boxtop 0 auto / 1 top / 2 bottom (`text_mode`), 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
   hwfx.asm: 13 glow x y r kind (x, y map px / 4; kind 0 off, 1 warm, 2 cold, 3 die), 14 swell row amp (row map px / 4;
   amp 0 off), 15 letterbox h (0 off), 16 aurora 0/1, 17 memory 0/1, 18 chart cmd (0 out, 1 in, 2 towers, 3 chain, 4 dark).
 - Actor operands `$E0-$E3`: party member 0-3's `cast` sprite (`cast_slot`, ScrActor).

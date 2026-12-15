@@ -983,3 +983,5 @@ merge, since an edit to the same line by two threads keeps both versions.
   only 64 spare cells, so list just the cells that change (build fails with "N alternate cells but 64 hidden").
 - Mode 7 battles: lines 0-39 are Mode 1 only while the top message window is up (`m7_top`); anything new that
   draws in window rows 1-4 outside MsgShow must set `m7_top` too, or its text is hidden under the plane.
+- The field `glow` (hwfx.asm) adds R and G equally: over a gold/brown scene it reads as a yellow-green lens band and
+  tints sprites (tried for the heart's lamps, art r10). For a warm scene step use `tint warm1-3` (BG only).

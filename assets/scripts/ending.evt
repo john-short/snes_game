@@ -42,23 +42,27 @@ script e8_after
   hide osk
   hide pell
   hide tamsin
-  party osk 11 23 19 left
+  party osk 11 21 19 right
   party pell 12 17 25 right
-  party tamsin 13 9 19 right
+  party tamsin 13 11 19 left
   text "They go to their lamps. Osk to three, Pell to six, Tamsin to nine."
-  call tw_clock_heart_lit3   # art r9: the three lamps light (lamp heads and their pools on the dial)
+  call tw_clock_heart_lit3
+  tint warm1
   text "Three small flames come up at the quarters of the great gold face."
   text "The lamp at twelve stays dark."
   pose 10 none
+  boxtop off
   text "Then Orla stands up out of the chair."
   move 10 up3
   hide 10
   spawn 10 orla 16 15 up
   text "She walks to the lamp at twelve like somebody getting up after a long illness, lifts it down in both hands, and the wick catches."
   call tw_clock_heart_lit4
+  tint warm2
   text "Orla: A lamp. I haven't held a lamp in a thousand years. I'd forgotten it's heavier when it's lit."
   text "Orla: Sit down, keeper. I'll hold this one. I'll give it back in the morning. I promise I will."
   text "Mira[sad]: I know you will."
+  boxtop auto
   call e8_chair
   end
 
@@ -76,6 +80,8 @@ script e8_chair
   sfx bell
   text "Tock."
   flash
+  tint warm3
+  ring 16 18 6
   text "And the Deep Clock turns."
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
