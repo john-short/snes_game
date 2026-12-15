@@ -65,8 +65,8 @@ open:
   text "Mira[happy]: Down, then."
 down:
   sfx door
-  uncast
   fadeout
+  uncast
   warp gull_4 17 10 down
   end
 
@@ -138,9 +138,7 @@ done:
 
 script c7_hull
   text "The Meridian's side goes up like a cliff. Her gangway hangs from the gun deck, out of reach, and the water between is deep and black."
-  cast tamsin
   text "Tamsin: There's a sally port on the lock side. They'll have rigged a way across up there."
-  uncast
   end
 
 script c7_marine
@@ -158,15 +156,13 @@ script c7_marine
   text "Tamsin[happy]: Go up the stair, sailor. Follow the lamps. Brindle's at the top, and there's a woman there who makes broth whether you want it or not."
   text "Marine: ...Aye, Lieutenant."
   setflag G7_MARINE
-  uncast
   fadeout
+  uncast
   hide 2
   fadein
   end
 stay:
-  cast tamsin pell
   text "Tamsin[sad]: Stay out of the water, then. And keep that lamp lit."
-  uncast
   end
 
 # ===========================================================================

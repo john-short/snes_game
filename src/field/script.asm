@@ -45,7 +45,8 @@ RunScript:
  bcc @loop
 @end:
  jsl TextClose
- stz text_top            ; the box goes back to the bottom (stage op boxtop)
+ stz text_top            ; the box goes back to auto placement (stage op boxtop)
+ stz text_mode
  stz field_mode
  plp
  rtl
@@ -1247,11 +1248,81 @@ TextArrowX:              ; X = bg3_buf offset of the box's bottom-right inner ce
  tax
  rts
 
+; Where a new box goes: text_mode 1 top, 2 bottom, 0 auto = top while a script runs and Mira, a
+; script-spawned actor (slots 10-15) or a cast companion stands in the lower part of the screen the
+; bottom box would cover (screen y TEXT_AUTO_Y..199).
+TEXT_AUTO_Y = 112
+TextPlace:
+ .ai16
+ lda text_mode
+ beq @auto
+ cmp #1
+ beq @top
+@bottom:
+ stz text_top
+ rts
+@top:
+ lda #1
+ sta text_top
+ rts
+@auto:
+ lda field_mode
+ and #$00FF
+ beq @bottom             ; (no script: a sign or NPC line keeps the bottom box)
+ ldx #0                  ; Mira (slot 0), then the scene's actors: script spawns 10-15
+@one:
+ lda actor_flags,x
+ and #AF_ACTIVE
+ beq @next
+ lda actor_y,x
+ sec
+ sbc cam_y
+ bmi @next
+ cmp #TEXT_AUTO_Y
+ bcc @next
+ cmp #200
+ bcc @top                ; low on screen, and not off its bottom
+@next:
+ cpx #0
+ bne +
+ ldx #10 * 2 - 2
++
+ inx
+ inx
+ cpx #NUM_ACTORS * 2
+ bcc @one
+ ldy #0                  ; and the cast companions (stage cast_slot)
+@cast:
+ ldx cast_slot,y
+ beq @cnext
+ lda actor_flags,x
+ and #AF_ACTIVE
+ beq @cnext
+ lda actor_y,x
+ sec
+ sbc cam_y
+ bmi @cnext
+ cmp #TEXT_AUTO_Y
+ bcc @cnext
+ cmp #200
+ bcc @top
+@cnext:
+ iny
+ iny
+ cpy #8
+ bcc @cast
+ bra @bottom
+
 TextOpen:
  php
  AI16
  lda text_open
  bne @done
+ phx
+ phy
+ jsr TextPlace
+ ply
+ plx
  lda #TEXT_X
  sta t0
  jsr TextRowY

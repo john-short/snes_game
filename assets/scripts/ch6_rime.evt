@@ -16,16 +16,15 @@ script r6_isle_init
   if R6_ARRIVED -> done
   setflag R6_ARRIVED
   letterbox 24
-  spawn 7 osk 19 32 up
-  spawn 8 tamsin 21 32 up
-  spawn 9 pell 20 33 up
+  party osk 0 19 32 up
+  party tamsin 0 21 32 up
+  party pell 0 20 33 up
   fadein
   wait 40
   text "The Rime Light. Three nights over the ice by the lantern mast, the cracks showing black in its beam, the runners singing."
   text "The tower stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
   text "Against its foot, a little station house, snowed to the sills. No smoke from the chimney. No lamp at the window."
   text "Mira stops on the landing with the snow over her boots and doesn't say anything at all."
-  cast osk pell tamsin
   emote osk dots 40
   text "Osk[sad]: ...This was hers."
   text "Mira[sad]: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."
@@ -33,9 +32,9 @@ script r6_isle_init
   text "Tamsin: An Admiralty station, supplied by sledge from Gale Rock. ...Your mother's name will be in the Gale Rock ledgers. In somebody's careful hand."
   text "Mira[sad]: Then I'll ask you to read it to me, after."
   text "Mira: Come on. It's colder standing still."
-  hide 7
-  hide 8
-  hide 9
+  hide osk
+  hide tamsin
+  hide pell
   close
   letterbox off
 done:
@@ -122,9 +121,7 @@ script r6_thaw
   shake 16
   text "Between the two fires, the ice wall over the stair groans, cracks from top to bottom with a sound like a gun, and slumps down into slush and a spreading black puddle."
   call tw_rime_1_thaw
-  cast tamsin
   text "Tamsin: Stair's clear."
-  uncast
   ret
 one:
   text "The ice by the stair glistens, but it doesn't give. One fire isn't enough."
@@ -189,11 +186,10 @@ script r6_seal
   setflag R6_SEAL
   setpos player 22 12
   face player up
-  spawn 7 osk 21 13 up
-  spawn 8 tamsin 23 13 up
-  spawn 9 pell 22 14 up
+  party osk 0 21 13 up
+  party tamsin 0 23 13 up
+  party pell 0 22 14 up
   text "The stair to the lamp room is gone behind a curtain of ice: icicles as thick as masts, fused into one blue wall from the ceiling to the steps."
-  cast osk pell tamsin
   emote osk sweat 40
   text "Osk sets his shoulder to it. It doesn't so much as creak."
   emote pell question 40
@@ -208,9 +204,9 @@ script r6_seal
   move player up
   face player down
   emote osk excl 40
-  move 7 up
+  move osk up
   text "Mira steps through. Behind her, Osk steps after her, and the ice closes on his boot like a hand. He wrenches it free with a yell."
-  move 7 down
+  move osk down
   text "Osk[surprised]: It's freezing shut! Mira, it's closing behind you!"
   emote tamsin dots 50
   text "Tamsin[sad]: It's letting the keeper through. Nobody else. Of course it is. It's her mother's tower."

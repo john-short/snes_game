@@ -70,9 +70,7 @@ script s5_kestrel
   text "A cutter lies on her side in the mud, her mast snapped and her copper green. The name across her stern is still bright: KESTREL. ADMIRALTY CUTTER. GALE ROCK."
   text "Someone has carved names into the rail by the tiller, one under another, the way a crew does on its last night together."
   text "The last name is fresh-cut and very neat: T. HALE, LT."
-  cast pell
   text "Pell: Admiralty crews don't abandon cutters. Somebody ordered this one left to dry."
-  uncast
   end
 
 # ---------------------------------------------------------------------------
@@ -107,9 +105,7 @@ done:
 # ---------------------------------------------------------------------------
 script s5_k_nest
   text "Something clicks in the dark under the table. Then something else answers it from behind the barrels."
-  cast osk pell
   text "Osk: The sea went out and left its lodgers. Mind your ankles."
-  uncast
   battle sh2
   setflag K_NEST
   cast osk pell
@@ -126,9 +122,7 @@ script s5_k_lamp
 
 script s5_k_cot
   text "A cot, slung square, the blanket folded with corners you could cut bread with. Under the pillow, a child's drawing of a cutter under full sail, signed in crayon: FOR THE LEFTENANT."
-  cast pell
   text "Pell[sad]: A crew that gives its officer drawings. That's not an Admiralty crew. That's a family."
-  uncast
   end
 
 script s5_k_chest
@@ -300,9 +294,7 @@ script f5_prisoner1
   end
 free:
   text "Salvager: The lieutenant's with you? Well. Wonders. Go on, love. I'll be here. I'm always here."
-  cast tamsin
   text "Tamsin[sad]: When this is over I'll see he's let go. I'll write the order myself, if anyone still takes orders from me."
-  uncast
   end
 
 script f5_prisoner2
@@ -318,9 +310,7 @@ script f5_rota
 
 script f5_guard
   text "Marine: Halt! The lieutenant? What are you doing with... Ma'am, step away from the prisoner!"
-  cast tamsin
   text "Tamsin[sad]: Sorry, Hoyle. Truly."
-  uncast
   battle cellguard
   hide self
   if GUARD_A -> both
@@ -336,9 +326,7 @@ script f5_grate
   if GRATE_OPEN -> done
   ifitem cell_key -> open
   text "Iron bars across the head of a stair going down. The grate is locked, and the lock is the size of a fist."
-  cast tamsin
   text "Tamsin: The lower cells. The oubliette is at the bottom. Vash has the key."
-  uncast
   end
 open:
   text "Mira turns the Cell Key in the lock. It is stiff, and then it isn't."
@@ -389,9 +377,7 @@ script f5_osk
   setflag OSK_FREED
   text "Mira[happy]: Osk, this is Tamsin. She got me out."
   text "Osk looks at Tamsin's coat, and then at her face, and says nothing at all."
-  cast osk tamsin
   text "Tamsin[sad]: That's all right. I wouldn't talk to me either."
-  uncast
   end
 
 # ===========================================================================
@@ -454,9 +440,7 @@ script f5_codebook
 script f5_maptable
   text "The whole Lantern Sea, painted on the table in blues that aren't true any more. Little brass ships stand on it."
   text "Five red pins mark the great towers: Skerry, Gale Rock, the Mire, Veil, and far north on the ice, the Rime Light. A black pin stands in the deepest blue, in the middle of nothing."
-  cast pell
   text "Pell[surprised]: That's the Gate. The black one. They've known where it was all along. They wanted the page for the door."
-  uncast
   end
 
 # ===========================================================================
@@ -493,9 +477,7 @@ script f5_beam
   text "The beam stops dead on them. Up on the wall a bell starts to clang."
   text "Marine: There! In the light! Lieutenant, is that you?"
   battle fort3
-  cast tamsin
   text "Tamsin: Into the shadows when it comes round. Behind the crates, under the guns. It can't see through iron."
-  uncast
   end
 broken:
   flash
@@ -571,17 +553,13 @@ script f5_roster
   end
 second:
   text "The roster has been taken down and posted again since you last looked, the ink still wet. SIGNAL OF THE DAY, GATE OPEN (REVISED): MERIDIAN, STORM, KESTREL."
-  cast pell
   text "Pell[happy]: They changed the code because we got it wrong. That's almost flattering."
-  uncast
   end
 
 script f5_orders
   text "Standing orders, nailed to the wall. The oldest is curling at the corners."
   text "\"Night nought. At the first hour the signal lamps will show to Skerry, Gale Rock, the Mire, Veil and the Rime. Shore parties lift the shards at the stroke and bring them to the Meridian. No keeper is to be harmed. By order, Corvane.\""
-  cast tamsin
   text "Tamsin[sad]: No keeper is to be harmed. He wrote that, and he meant it. He just didn't count a keeper's lamp as part of the keeper."
-  uncast
   end
 
 script f5_bunk_letter
@@ -590,9 +568,7 @@ script f5_bunk_letter
   text "The flame went blue and then it went out and the sea went with it. Corporal says it's for the best. I don't sleep good. Don't tell Da."
   emote player dots 40
   text "Mira[sad]: ...He didn't know either."
-  cast tamsin
   text "Tamsin[sad]: None of them did. That was the point of a whistle."
-  uncast
   end
 
 script f5_bunk_dice
@@ -614,17 +590,13 @@ script f5_bunk_boots
   uncast
   end
 fought:
-  cast tamsin pell
   text "Tamsin[sad]: You fought him, on the road. He'll live. He'll hate me for it, and he'll live."
-  uncast
   end
 
 script f5_bunk_lamp
   text "On the shelf over the bunk, a little lamp whittled out of driftwood, with a wick of twine that has never been lit."
   text "Mira[surprised]: Somebody carved a lighthouse. In here."
-  cast osk
   text "Osk[sad]: Sailors miss the lights. Even the ones who put them out."
-  uncast
   end
 
 # economy r1: the Kestrel's purser stores in Tamsin's sea chest, sold for the crew (Ch5 shop)
@@ -725,9 +697,7 @@ no:
 script f5_drone
   if DRONE_BEATEN -> done
   text "Racks of muskets and pistols, kegs of powder. And in the middle of the floor, two iron drones on clockwork legs, turning their gun-barrels toward the door."
-  cast tamsin
   text "Tamsin: Gun drones. The Admiral had them built from Clockwright drawings. They don't sleep, and they don't take bribes."
-  uncast
   battle droneguard
   setflag DRONE_BEATEN
   cast tamsin
@@ -760,9 +730,7 @@ script f5_sigboard
 
 script f5_siglamps
   text "A signal lamp the size of a barrel, its shutter closed. The brass is warm."
-  cast pell
   text "Pell: These are aimed at the five towers. You could talk to the whole sea from here, if anybody were still listening."
-  uncast
   end
 
 script f5_sig2_init
@@ -790,16 +758,12 @@ script f5_telescope
   text "Above her, low in the west, a patch of sky with no stars in it at all. Not cloud. Just nothing, where there should be something."
   emote player question 40
   text "Mira[surprised]: Corvane said the stars were going out. Is that what he meant?"
-  cast tamsin
   text "Tamsin[sad]: I always thought it was cloud."
-  uncast
   end
 
 script f5_argus_engine
   text "Through the window, on the turret, a steam engine the size of a cottage turns the great lens on its rail. Shutters of brass ring the glass."
-  cast tamsin
   text "Tamsin: There's no stopping it from here. The controls are on the turret itself, and the turret's ringed by the lens. Nobody walks into that light."
-  uncast
   end
 
 # ===========================================================================
@@ -929,16 +893,12 @@ done:
 script f5_starchart
   text "A chart of the night sky, the stars pricked through with a pin so the lamp behind shows through them."
   text "Dozens of the pinholes have been inked over, each with a date beside it in a small, exact hand. The dates get closer together toward the bottom of the chart."
-  cast pell
   text "Pell[sad]: He's been crossing them out. For years. He's not mad, Mira. That's worse."
-  uncast
   end
 
 script f5_letter
   text "On the desk, a letter in Corvane's hand, folded and unsealed, addressed to a girl. It begins: My dear Imogen."
-  cast tamsin
   text "Tamsin[sad]: Leave it. Please. ...It isn't ours to read. Not yet."
-  uncast
   end
 
 script f5_corvane_map
@@ -1192,9 +1152,7 @@ codeb:
   goto wrong
 b2:
   setflag HOIST2
-  cast tamsin
   text "Tamsin: Second. One more."
-  uncast
   end
 b3:
   goto wrong
@@ -1218,9 +1176,7 @@ wrong:
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
-  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
-  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1228,9 +1184,7 @@ wrong:
 back:
   clrflag CODE2
 changed:
-  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
-  uncast
   end
 no:
   uncast
@@ -1248,9 +1202,7 @@ script f5_halyard1
   goto wrong
 a2:
   setflag HOIST2
-  cast tamsin
   text "Tamsin: Second. One more."
-  uncast
   end
 a3:
   goto wrong
@@ -1282,9 +1234,7 @@ wrong:
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
-  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
-  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1292,9 +1242,7 @@ wrong:
 back:
   clrflag CODE2
 changed:
-  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
-  uncast
   end
 no:
   uncast
@@ -1342,9 +1290,7 @@ wrong:
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
-  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
-  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1352,9 +1298,7 @@ wrong:
 back:
   clrflag CODE2
 changed:
-  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
-  uncast
   end
 no:
   uncast
@@ -1378,9 +1322,7 @@ codeb:
   if HOIST2 -> b3
   if HOIST1 -> b2
   setflag HOIST1
-  cast tamsin
   text "Tamsin: That's the first. Two more."
-  uncast
   end
 b2:
   goto wrong
@@ -1406,9 +1348,7 @@ wrong:
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
-  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
-  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1416,9 +1356,7 @@ wrong:
 back:
   clrflag CODE2
 changed:
-  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
-  uncast
   end
 no:
   uncast
@@ -1434,9 +1372,7 @@ script f5_halyard4
   if HOIST2 -> a3
   if HOIST1 -> a2
   setflag HOIST1
-  cast tamsin
   text "Tamsin: That's the first. Two more."
-  uncast
   end
 a2:
   goto wrong
@@ -1470,9 +1406,7 @@ wrong:
   clrflag HOIST2
   sfx bell
   text "Down in the yard a bell begins to clang. Boots on the stair."
-  cast tamsin
   text "Tamsin[angry]: Wrong signal. They'll know someone is up here who can't read a code book."
-  uncast
   battle signalpatrol
   if CODE2 -> back
   setflag CODE2
@@ -1480,9 +1414,7 @@ wrong:
 back:
   clrflag CODE2
 changed:
-  cast tamsin
   text "Tamsin: They'll have changed the code by now. They always do, after a wrong hoist. The new one goes up on the barracks roster."
-  uncast
   end
 no:
   uncast

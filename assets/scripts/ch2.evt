@@ -46,9 +46,7 @@ script f_scav
   end
 osk:
   text "Scavenger: You're walking with a Varrin? Brave. Folk in Gallow say they knew the sea was going and never told a soul."
-  cast osk
   text "Osk: Folk in Gallow say a lot of things."
-  uncast
   end
 after:
   text "Scavenger: Heard you pulled a man out of the Halvard. Good on you. That hulk gives me the shivers."
@@ -246,9 +244,7 @@ script g_marine
   end
 osk:
   text "Marine: Keep your Varrin on a short rope, miss. Orders are to watch them."
-  cast osk
   text "Osk[angry]: I'd like to see the rope."
-  uncast
   end
 
 script g_lieut
@@ -384,9 +380,7 @@ script gi_varrin_talk
   end
 osk:
   text "Sailor: Osk. Any word of Teo?"
-  cast osk
   text "Osk: Working on it."
-  uncast
   end
 
 # ---- the chandlery ----
@@ -545,9 +539,7 @@ script w_manifest
   setflag READ_MANIFEST
   text "The captain's table has slid against the hull with everything still on it.\pA chart, dividers, and a ledger whose red wax seal is already broken."
   text "The last page has been torn out along the stitching. Not long ago: the torn edge is still white."
-  cast osk
   text "Osk[angry]: Teo. He came in here for the manifest. And he got it, the idiot."
-  uncast
   end
 again:
   text "The captain's ledger, its last page torn out."

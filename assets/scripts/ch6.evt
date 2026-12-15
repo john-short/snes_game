@@ -649,7 +649,15 @@ done:
   end
 
 script k6_relight
+  # explicit marks (the lamp room is tight: "here" placement stacked people on Mira's cell)
+  setpos player 11 19
+  setpos 10 9 18
+  setpos 11 13 18
+  setpos 12 10 19
   face player up
+  face 10 up
+  face 11 up
+  face 12 up
   move player up3
   wait 20
   text "Mira sets the shard in the lens. It sits in the socket as if it had never left, and the old brass closes around it."
@@ -670,7 +678,7 @@ script k6_relight
   text "The flame catches. The shard takes the light and throws it into the lens, and the lens throws it out over the reef, and the Skerry Light burns."
   pose player kneel
   emote player dots 60
-  move 12 up4 face_up
+  move 12 up2 face_up
   text "It's like breathing out. Something goes out of Mira with it, out along the beam: a little warmth, a little weight. Her knees go soft and Tamsin catches her elbow without being asked."
   text "Out in the dark, far below, the beam swings across the dry reef and the white coral and the black vents, and as it passes, very faintly, the sand in the south channel darkens. Wet."
   emote 14 music 90
@@ -866,9 +874,7 @@ done:
 script q6_board
   text "The station notice board. Watch rota, mess roster, and pinned over all of it, newer than the rest:"
   text "NOTICE. The lamp at Gale Rock is out of service owing to storm damage. Relighting is forbidden until the Admiralty's engineers attend. By order."
-  cast tamsin
   text "Tamsin[angry]: Storm damage. On a clear night. I was there."
-  uncast
   end
 
 script q6_orders
@@ -876,9 +882,7 @@ script q6_orders
   text "Tucked into the back cover, its seal cut, a sheet of heavy Admiralty paper."
   text "By the hand of the Admiral. On night nought, at the first hour, when the signal lamps show, the keeper's shard is to be lifted from the lens and delivered to the Meridian. Should it fail aboard, it is to be returned to its lamp room under seal, the case locked. The lamp is to stay dark. The station is to be held. No explanation is to be given to the men. Corvane."
   setflag G6_ORDERS
-  cast tamsin
   text "Tamsin: That's the same hand that wrote the boats' orders on night nought. The same hour, the same words. He wrote them all himself, one each. This one sent the shard back here under seal, after."
-  uncast
   end
 
 script q6_m2
@@ -934,9 +938,7 @@ script q6_stair
   text "Brannock: Go on, then. Go and break the Admiral's lamp. I'll be here when he asks me why."
   goto passed
 wait:
-  cast tamsin
   text "Tamsin: ...Give me a minute, sergeant. There'll be something in this station with the Admiral's own hand on it. He never trusted anyone else to write an order."
-  uncast
   end
 proof:
   text "Tamsin puts the order in his hand. He reads it twice. He reads the signature three times."

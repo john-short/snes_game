@@ -33,19 +33,14 @@ later:
 script b6_tern
   if IB_STOOD -> done
   pan 16 16 2
-  cast osk pell tamsin
   emote 10 excl 40
   setpos player 16 20
   face player up
-  spawn 7 tamsin 15 21 up
-  spawn 8 osk 17 21 up
-  spawn 9 pell 16 22 up
+  party tamsin 0 15 21 up
+  party osk 0 17 21 up
+  party pell 0 16 22 up
   move player up4
-  move 7 up4
-  move 8 up4
-  move 9 up4
   text "Voice: That's far enough! Admiralty picket, Rime Shelf! Heave to and show your colours!"
-  move player up4
   move tamsin up4
   move osk up4
   move pell up4
@@ -71,7 +66,9 @@ script b6_tern
   text "Tamsin[sad]: Then I'm sorry, Wick."
   emote 10 anger 40
   text "Wick: So am I, ma'am. Tern's company! Clear for action!"
-  uncast
+  hide osk
+  hide pell
+  hide tamsin
   battle kestrel_crew
   cast osk pell tamsin
   pose 10 kneel
@@ -114,12 +111,12 @@ stood:
   fadeout
   setpos player 14 12
   face player up
-  setpos 7 13 12
-  face 7 up
-  setpos 8 15 12
-  face 8 left
-  setpos 9 12 12
-  face 9 right
+  setpos tamsin 13 12
+  face tamsin up
+  setpos osk 15 12
+  face osk left
+  setpos pell 12 12
+  face pell right
   music camp
   fadein
   text "A fire on the sand in the Tern's lee. Hannah Rook makes a stew out of the Tern's hold and Osk's pack, and nobody asks which is which."

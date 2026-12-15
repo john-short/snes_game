@@ -167,9 +167,7 @@ wait:
 
 script a6_ama_walk
   text "Novice Ama: My feet are wet. My feet haven't been wet since I was nine."
-  cast osk
   text "Osk[happy]: Mine have been wet since the day I was born. You get used to it."
-  uncast
   end
 
 # The caches: a sister's bundle, left where it fell. Lost if the water reaches it first.
