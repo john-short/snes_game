@@ -933,6 +933,11 @@ What changed and why: docs/ECONOMY.md.
   lantern_1 and the ending), Brannock a red sash (`sash` is now 2 px wide), Tamsin's hair and skin one step lighter
   to match battle. Vash keeps epaulettes and buttons: a gold sash between them read as a 'Z' at 16 px. Orla's song
   picture: a four-value robe with folds, lit brass hair, a warm rim from the dial (Ch8 art r3).
+- r9: Pell's hair is `swept` (portrait r9: windswept, off the brow) and Ambry's cap `capback` (pushed back, hair
+  showing). The Meridian's gun crews stand by the battery (`gun_captain` palette 45, two `gunner`s palette 46,
+  actors 5-7 on gate_meridian_1), and the Hoarfrost has sit/kneel/armsup/hurt poses, both for cutscene staging.
+  Sprite bank `$A7` added. The play_ch8 "lag in warden_song" was the meter, not the game: it now counts only taps
+  made while `bt_on` (bt_mcur stays set after a battle).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

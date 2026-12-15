@@ -284,8 +284,9 @@ class Fights:
 
         def tap(*a, **k):
             menu = d.r16('bt_mcur')
-            r = orig(*a, **k)
-            if menu and getattr(d, 'last_extra', 0):
+            in_fight = d.r16('bt_on')                    # bt_mcur stays set after a battle: a tap in the
+            r = orig(*a, **k)                            # scene after it (a fade) is not battle lag
+            if menu and in_fight and getattr(d, 'last_extra', 0):
                 track[2] += 1
                 track[3] = max(track[3], d.last_extra)
             song = d.r8('spc_song')
