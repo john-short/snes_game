@@ -98,7 +98,7 @@ def pose_of(name, i):
         ik[s + '_shin'] = (tgt, _bend(sk, base, s + '_thigh', s + '_shin', tgt, knee))
     if w is None and 'weapon' in sk.bones:
         pass
-    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail', 'smear', 'streak', 'smoke',
+    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail', 'smear', 'streak', 'lines', 'smoke',
                                'brow', 'drop')
             if k in p}
     pose = Pose(pel, abs=ab, ik=ik, tilt=p['tilt'], w=w, pose_i=i, **misc)
@@ -674,16 +674,19 @@ def motion_post(f):
                     t = d / span if span else 9
                     if not -0.02 < t <= 0.92:
                         continue
-                    thick = 4.2 * max(0.0, 1 - t) ** 1.1 + 0.9
+                    # r11 (blind r3-r10: the thin tip crescent floated off the blade): a filled sweep, as wide
+                    # as the outer 60% of the blade where it leaves the blade, tapering to the tip's path
+                    thick = (length * 0.6) * max(0.0, 1 - t) ** 1.3 + 1.0
                     if not length + 0.8 - thick <= r <= length + 0.8:
                         continue
-                    edge = r > length - 0.4
-                    if t < 0.35:
+                    # r11: a bright leading body (blind r10: the blue/green sweep sank into sky and grass)
+                    edge = r > length - 3.0
+                    if t < 0.45:
                         c = core if edge else mid
-                    elif t < 0.7:
-                        c = mid if edge else tail
+                    elif t < 0.75:
+                        c = core if r > length - 0.6 else mid
                     else:
-                        c = tail
+                        c = mid if r > length - 0.6 else tail
                     if fr[y][x] == 0:
                         fr[y][x] = c
         f.post.insert(0, arc)       # r6: after the outline, an unlined light trail
@@ -699,14 +702,24 @@ def motion_post(f):
                     dx, dy = x + 0.5 - hand[0], y + 0.5 - hand[1]
                     d = dx * u[0] + dy * u[1]
                     p_ = abs(dx * perp[0] + dy * perp[1])
-                    k = (11.5 - d) / 11.0                 # 0 behind the head (13.5 px out) .. 1 at the hand
+                    k = (13.0 - d) / 12.5                 # r12: 0 at the head .. 1 at the hand
                     if not 0.0 <= k <= 1.0:
                         continue
-                    if p_ > 4.6 * (1 - k) ** 1.2 + 1.2:
+                    if p_ > 6.5 * (1 - k) ** 1.2 + 1.2:   # r12: wider and brighter (blind r11: a token streak)
                         continue
                     if fr[y][x] == 0:
-                        fr[y][x] = mid if k < 0.4 else tail
+                        fr[y][x] = core if k < 0.3 else mid if k < 0.6 else tail
         f.post.insert(0, wake)
+    if f.pose.get('lines'):
+        # r12 (pistol snap; a swing smear read as a pistol-whip): three tapered speed lines trailing the forearm
+        def lines(fr, hand=hand):
+            for j, (oy, ln) in enumerate(((-4, 6), (3, 5))):
+                yy = int(hand[1] + oy)
+                for i in range(ln):
+                    xx = int(hand[0] - 1 + i)
+                    if 0 <= yy < H and 0 <= xx < W and fr[yy][xx] == 0:
+                        fr[yy][xx] = core if i < ln * 0.4 else mid
+        f.post.insert(0, lines)
     if f.pose.get('smoke'):
         tip = (hand[0] + u[0] * 7.0, hand[1] + u[1] * 7.0)     # r10: at the real muzzle (pistol 7 px), not past it
 
@@ -727,9 +740,14 @@ def glow_post(f):
     x, y = f.J['f_fore']
     col = AC[1]
     def go(fr, x=x - 2.0, y=y - 1.0):
-        for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (1, 0, col), (0, -1, LT), (0, 1, col),
-                          (-2, 0, col), (2, 0, col), (0, -2, col), (0, 2, col), (-1, -1, LT), (-1, 1, col),
-                          (1, -1, col), (-3, -3, LT), (2, -3, col), (-3, 2, col)):
+        # r12 (blind r11: a 3-4 px spark): a 3x3 white core, a ring, and long rays
+        pts = [(dx, dy, LT) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+        pts += [(dx, dy, col) for dx, dy in ((-2, -1), (-2, 1), (2, -1), (2, 1), (-1, -2), (1, -2), (-1, 2), (1, 2))]
+        for r in (2, 3, 4, 5):
+            c = LT if r < 4 else col
+            pts += [(-r, 0, c), (r, 0, c), (0, -r, c), (0, r, c)]
+        pts += [(-2, -2, col), (2, -2, col), (-2, 2, col), (2, 2, col), (-3, -3, LT), (3, -3, col), (-3, 3, col), (3, 3, LT)]
+        for dx, dy, c in pts:
             cleanup.put(fr, x + dx, y + dy, c)
     f.post.append(go)
 
