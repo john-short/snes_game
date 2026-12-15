@@ -28,7 +28,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
 | `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
-| `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
+| `$B0+`, `$FC` | maps (mapc `MAP_BANKS`, packed first-fit from `$B0`; `$FC` is the 17th map bank since Dec 15. Maps with an identical metatile list, such as an epilogue copy of a town, share one metatile/attribute table, which brought the 121 maps back to `$B0-$BE`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 30 backdrops fill `$C0-$CE` (about 73 KB left, `$CF` empty: room for the Meridian scenes and more); `$E9-EA`, `$F0-F5`, `$FC`, `$EE-EF` were freed |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
@@ -68,7 +68,7 @@ that overflows is reported by the assembler.
 | `$7E2000` | BG3 tilemap shadow (2 KB) |
 | `$7E2800-$2FFF` | cloud-shadow HDMA tables (double-buffered at `$2800` and `$2C00`, 899 bytes each) |
 | `$7E3400-$37FF` | fog-bank HDMA tables (ch2, double-buffered at `$3400` and `$3600`; the lantern table moved to `$7E2800`) |
-| `$7E8000-$8FFF` | battle FX: ch6 window tables `$8000`/`$8400`, particles `$8800`, wave tables `$8C00`/`$8D00`. In the field: hwfx.asm tables (ch5 `$8000`/`$8400`, ch6 `$8800`/`$8A00`, ch7 `$8C00`/`$8C20`, ch1 swell `$8D00`/`$8F00`) |
+| `$7E8000-$8FFF` | battle FX: ch6 window tables `$8000`/`$8400`, particles `$8800`, wave tables `$8C00`/`$8D00`, wave products `$8E00`, hurt-flash palette save `$8F00`-`$8F8F`. In the field: hwfx.asm tables (ch5 `$8000`/`$8400`, ch6 `$8800`/`$8A00`, ch7 `$8C00`/`$8C20`, ch1 swell `$8D00`/`$8F00`) |
 | `$7E9000-$97FF` | battle: enemy-motion HDMA ch3 tables (`EM_TBL`, double-buffered at `$9000` and `$9400`) |
 | `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
@@ -76,7 +76,7 @@ that overflows is reported by the assembler.
 | `$7E6200-$7E647F` | stage beam / bell-ring HDMA tables (`BEAM_TBL`, two buffers of `$140`; field only, battle reuses `$7E6200`) |
 | `$7EB000-$C7FF` | VWF canvas buffer (`VWF_MAX_TILES` 384 tiles x 16 bytes; was `$7E7000`, 256 tiles) |
 | `$7EA500-$A57F` | file screen: OBJ palettes 4-7 saved while the party faces borrow them (`FS_PALSAVE`) |
-| `$7EA580-$A5BF` | menus: face slots (`MF_X/Y/CT/CH/ID`, 4 words each from `$A580`), `MV_XOFF` `$A5A8`, `MV_CAPN` `$A5AA`, `MV_CAP` `$A5AC`, `MV_CAPBUF` `$A5B0` (16 bytes) |
+| `$7EA580-$A5DF` | menus: face slots (`MF_X/Y/CT/CH/ID`, 4 words each from `$A580`), `MV_XOFF` `$A5A8`, `MV_CAPN` `$A5AA`, `MV_CAP` `$A5AC`, `MV_CAPBUF` `$A5B0` (16 bytes), `MW_BUF` `$A5C0` (32 bytes, `MnPrintWrapPx`) |
 | `$7EA600-$A647` | battle: status row cache `BTS_CACHE`, `BTS_VALID` `$A640`, `BTC_KEY` `$A642`, `BTL_H` `$A644`, `BTH_VALID` `$A646` |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
@@ -108,19 +108,30 @@ ScriptFrame and FieldFrame), `FaceHole` blanks the 6x6 BG3 window cells under th
 the main screen (TMW) the OBJ bit is cleared while a face is up. Text starts at `FACE_TEXT_X0` = 52 px on face pages.
 BG3 text tiles: `$5F` empty, `$60-$68` window frame, `$69` cursor, `$6A-$6D` arrows, `$6E-$6F` haul bar, `$70-$73` battle status icons (poison, sleep, swallowed, KO); VWF canvases from tile `$80`.
 
+## TV-safe layout (Dec 15)
+Every window frame sits inside cols 1-30 and rows 1-26 (8 px in from each edge; CRTs crop the outer 8 px).
+Field menus: main menu party window cols 1-20 rows 1-26, commands/time/gold/location at cols 21-30 (location
+wrapped by pixel width with `MnPrintWrapPx`: A = pixel limit, breaks once at the last space that fits, buffer
+`MW_BUF`); description window `MWIN 1,1,30,4`; Items/Arts/Equip/Status/Options/shop/file screen windows all
+from col 1 to col 30. Lists stop at row 24 or 25 (the frame's bottom row is 26): Items 9 rows, Arts 7, Equip
+candidates 4 (rows 18-25), shop 8. Battle: message bar cols 1-30 rows 1-4, lists rows 1-8 + description rows
+9-11, victory panel rows 1-9, `BtSay` rows 1-6; command box cols 1-7 and status window cols 8-30, both rows
+19-26 (top edge y 152 unchanged: party feet, `FX_STAGE_BOT` and the Mode 7 band end stay). The dialogue box
+(cols 1-30, rows 19-26 or 1-8), title and game over were already inside.
+
 ## Variable-width text canvases (core/vwf.asm)
 A canvas is a rectangle of unique BG3 tiles mirrored in `vwf_buf`; glyphs are drawn at any pixel position and the
 dirty tile range is uploaded in NMI (at most 48 tiles a frame). Several canvases can be on screen at once, each
 with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (reset it to 0 afterwards).
 | Tiles (`vwf_base`) | Canvas |
 |---|---|
-| 0-167 | field dialogue; battle message bar (30x2); battle arts/item list (28x6). Only one at a time |
-| 0-195 | battle victory panel (28x7, `BtVicPanel`) |
-| 168-209 | battle command box (6x7, 11 px rows, window rows 19-27); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
+| 0-167 | field dialogue; battle message bar (28x2, cols 2-29, rows 2-3); battle arts/item list (26x6, cols 3-28, rows 2-7). Only one at a time |
+| 0-195 | battle victory panel (28x7, `BtVicPanel`, window rows 1-9) |
+| 168-197 | battle command box (5x6, 9 px rows, window cols 1-7, rows 19-26); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
 | 210-215 | battle list cursor column (1x6) |
 | 216-219 | battle status header "HP" / "LP" (two 2x1 canvases, `BtHdrCanvas`, drawn once a battle) |
-| 234-255 | battle list description strip (22x1, `BtDrawDesc`, rows 8-10 under the list) |
-| 256-381 (battle only) | battle status window (21x6 over cols 9-29, rows 21-26, `BtStatusCanvas`): 12 px rows with cursor, name, HP, LP and up to two ailment icons (VWF codes `$80-$85`, `BtsIcon`); BG3 tiles 384-509, free only while `bg3_alt` moves the map |
+| 234-255 | battle list description strip (22x1, `BtDrawDesc`, col 3 row 10; window rows 9-11 under the list) |
+| 256-360 (battle only) | battle status window (21x5 over cols 9-29, rows 21-25, window cols 8-30 rows 19-26, `BtStatusCanvas`): 10 px rows with cursor, name, HP, LP and up to two ailment icons (VWF codes `$80-$85`, `BtsIcon`); BG3 tiles 384-509, free only while `bg3_alt` moves the map |
 | 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
 
@@ -277,21 +288,23 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 ## The Deep Clock (field/clockfx.asm, bank $EB; Chapter 8)
 - Pendulums: NPCs with move `swing` (mapc MOVES 6). The home cell is the bottom of the arc. `ClockFrame` (after
   `DrawActors` in FieldFrame and ScriptFrame) moves each one along `PendTab` (clockfx_art.py: 256 phases, pivot
-  112 px up, +-42 degrees; phase = frame_count + home y) and draws a 32x32 brass bob (OBJ tiles 160-163,
+  112 px up, +-42 degrees; phase = frame_count + home y, or frame_count/2 + home y for an actor with
+  speed 1 (script op `speed`), half rate, for the teaching ledge) and draws a 32x32 brass bob (OBJ tiles 160-163,
   176-179, 192-195, 208-211) on a rod of 8x8 segments (OBJ tiles 224-240, one per slope) up to the pivot, a
   fixed world point 112 px above the home cell (on the face of the ledge above) held by an iron bracket (OBJ
   tiles 241-242), in the actor's sprite palette. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
   `ClockCheck` (FieldMain, after SightCheck) runs the actor's script once per pass when the bob reaches the
   player (|dx| < 18, dy -40..24; re-armed at |dx| >= 40).
 - Tick: HDMA ch7 (see the channel table) on the escapement, gears and pendulum maps: a band of shade
-  (INIDISP 13/11/13, 8 lines each) running down the screen, never during a fade (`inidisp_shadow` != 15).
+  (INIDISP 12/10/12, 8 lines each) running down the screen, never during a fade (`inidisp_shadow` != 15).
 - Mira's lantern: on the wells, crown and heart, from `WL_MIRA` until `CL_CROWN`, a fixed-colour subtract
-  (`CLK_DIM`) on BG1/BG2/OBJ/backdrop. `DimTick` re-reads the flags every 8 frames and steps one level, so the
+  (`CLK_DIM`, one less on the crown, already the darkest room) on BG1/BG2/OBJ/backdrop. `DimTick` re-reads the flags every 8 frames and steps one level, so the
   light drains while the scene that sets `WL_MIRA` plays, and comes back at `CL_CROWN`, with no script op.
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
-  a dark one; for the Warden's second phase through a BtM7Init variant (the Ch8 build thread).
+  a dark one, `M7ClockSteps` for the dark-to-gold wake (`BtM7Wake`), and `M7ClockGlowHdma`, a ch2 sky-format
+  table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as
@@ -341,7 +354,8 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
 - **letterbox**: ch7 writes TM per line: the bars show only BG3, so the dialogue box still draws over them. Bars
   slide 2 px a frame.
 - **aurora** (also map flag `aurora` 1024: rime_isle): two ribbons (windows 1 and 2, every 2 lines) drift and
-  breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`); anchored to half the camera.
+  breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`, 8 fade levels x 64 phases: full above screen line 48, gone from line 104, so only the
+  sky band glows and the snow and tower brick below stay untinted); anchored to half the camera.
 - **memory**: the flashback filter: mosaic up (BG1/BG2, not the text), the stage tint 1 (sepia) on or off, mosaic
   down. Liss's log on rime_top.
 - **chart** (the Ch4 Codex reading, x_ledger): the Mode 7 plane holds the Codex's chart (tools/art/hwchart.py ->
@@ -409,9 +423,9 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   `BtM7Wake` steps colours 32-127 to gold through `M7ClockSteps`, one step every 16 frames from `m7_t` 60 to 188): after the normal setup `BtM7Init`
   writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
   tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
-  writes BGMODE 1 for lines 0-31 (the top message window: battle start, art, action and target names), 7 for
-  32-159 and 1 below, so BG3's windows work as usual (`M7ModeList` widens the top band to 88 lines (list and description strip) while `bt_mcur` is
-  `$FFFE`, an arts/items list; `BtM7Tick` picks the table each frame). The lens centre sits at line 97; BG1 in the Mode 1 part shows nothing
+  writes BGMODE 1 for lines 0-39 (the top message window, rows 1-4: battle start, art, action and target names), 7 for
+  40-151 and 1 below, so BG3's windows work as usual (`M7ModeList` widens the top band to 96 lines (list and description strip) while `bt_mcur` is
+  `$FFFE`, an arts/items list, set as soon as `BtDrawList` starts; `M7ModePanel` 88 lines for the victory panel; `BtM7Tick` picks the table each frame). The lens centre sits at line 97; BG1 in the Mode 1 part shows nothing
   (its tile 0 is words `$0000-$000F`, all zero, and the enemy pictures are empty `m7:` placeholders). The enemies'
   palettes 1-4 are the picture's colour segments, so hit flashes and death fades need no new code. `BtM7Tick`
   (WaitFrame, `m7_on`) computes the matrix with the CPU multiplier; the NMI writes `m7_a..m7_y` to M7A-M7D/M7X/M7Y.

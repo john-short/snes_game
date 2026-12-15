@@ -190,15 +190,44 @@ def meridian(quarter=False):
              (FL, '#0c3a46'), (223, '#0c3a46')]
     # ---- far back: the hall's glass wall, pale ashlar piers between tall panes, held water at its foot
     far = Y < 58
-    pier = far & (np.abs(((X - 128) / 52) % 1 - 0.5) > 0.36)
+    ph = 154 if quarter else 128                    # (Ch7 art r2) the quarterdeck sees the wall a half bay along
+    pier = far & (np.abs(((X - ph) / 52) % 1 - 0.5) > 0.36)
     s.put(pier, ramp(np.clip(0.45 + (vnoise(12, 721) - .5) * .3, 0, 1), STONE), dith=0.5, hint=1)
-    s.put(pier & ((np.floor((Y + 3) / 9) % 2 == 0) & (np.abs(((X - 128) / 52) % 1 - 0.5) > 0.47)), STONE[1], hint=1)
+    s.put(pier & ((np.floor((Y + 3) / 9) % 2 == 0) & (np.abs(((X - ph) / 52) % 1 - 0.5) > 0.47)), STONE[1], hint=1)
     s.put(pier & (((Y + 3) % 9) < 1), STONE[1], hint=1)
     pane = far & ~pier
-    bars = pane & ((np.abs(((X - 128) / 9) % 1 - 0.5) > 0.42) | (np.abs(((Y + 2) / 14) % 1 - 0.5) > 0.45))
+    bars = pane & ((np.abs(((X - ph) / 9) % 1 - 0.5) > 0.42) | (np.abs(((Y + 2) / 14) % 1 - 0.5) > 0.45))
     s.put(bars, VERD[1], hint=0)
+    # (Ch7 art r2) no two bays alike: one pane cracked through (a dark star of breaks, the sea pressing
+    # darker behind), one silted half up and weed-grown, one dimmed by a slick of weed on the glass
+    bay = np.floor((X - ph) / 52).astype(int)
+    kinds = {-2: 'weed', -1: 'crack', 1: 'silt', 2: 'dim'} if not quarter else {-2: 'silt', 0: 'crack', 2: 'weed'}
+    for b, kind in kinds.items():
+        cx = ph + 52 * b + 26
+        m = pane & (bay == b)
+        if kind == 'crack':
+            cy = 30
+            s.put(m & (ell_d(cx, cy, 5, 6) < 1), '#0a2a30', hint=0)
+            rc = __import__('random').Random(cx)
+            for a in range(0, 360, 51):
+                px_, py_ = cx, cy
+                pts = [(px_, py_)]
+                for k in range(4):
+                    ang = np.radians(a + rc.uniform(-25, 25))
+                    px_ += 7 * np.cos(ang); py_ += 7 * np.sin(ang)
+                    pts.append((px_, py_))
+                s.put(m & line_mask(pts, 1, wrap=False), '#d8f4ee', hint=0)
+        elif kind == 'silt':
+            sl = m & (Y > 40 + 3 * np.sin(X / 5))
+            s.put(sl, ramp(np.clip((Y - 40) / 18, 0, 1), ['#3a5a4a', '#2a4436']), dith=0.5, hint=0)
+        elif kind == 'weed':
+            for k in range(-12, 13, 4):
+                fr = m & (np.abs(X - cx - k - 2.5 * np.sin(Y / 5 + k)) < 1.3) & (Y > 18 + (k * 7) % 13)
+                s.put(fr, '#2e6a3a' if k % 8 else '#4a8a46', hint=0)
+        else:
+            s.shade(m, ('#0a2a24', 0.35))
     for kx in (20, 70, 120, 176, 226):
-        k = pane & (np.abs(X - kx - 3 * np.sin(Y / 8 + kx)) < 1.2) & (Y > 26 + (kx * 5) % 14)
+        k = pane & (np.abs(X - kx - 3 * np.sin(Y / 8 + kx)) < 1.2) & (Y > 26 + (kx * 5) % 14) & (kx % 2 == 0)
         s.put(k, '#1e5a3a', hint=0)
     s.put((Y >= 58) & (Y < 61), STONE[0], hint=1)
     held = (Y >= 61) & (Y < FL)

@@ -262,9 +262,9 @@ npcs:
   8 17 osk right still n8_osk unless WARDEN_BEATEN
   13 18 pell up still n8_pell unless WARDEN_BEATEN
   15 17 tamsin left still n8_tamsin unless WARDEN_BEATEN
-warps:
-  10 8 clock_heart 16 32 up
-  11 8 clock_heart 16 32 up
+triggers:
+  10 8 n8_heart
+  11 8 n8_heart
 signs:
   5 15 n8_lift
   6 15 n8_lift
