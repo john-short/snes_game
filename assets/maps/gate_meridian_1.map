@@ -3,7 +3,7 @@ tileset: gate_ship
 music: SONG_MERIDIAN
 encounters: meridian
 name: The Meridian
-flags: encall
+flags: encrare encall
 legend:
   . void
   , gate_meridian_1_3_5
@@ -543,10 +543,10 @@ npcs:
   23 18 marine left still c7_m_down unless G7_DECK
   20 13 officer down still c7_m_lt unless G7_DECK
 warps:
-  15 23 gate_sluice 17 15 down
-  16 23 gate_sluice 17 15 down
-  17 23 gate_sluice 18 15 down
-  18 23 gate_sluice 18 15 down
+  15 23 gate_sluice 17 16 down
+  16 23 gate_sluice 17 16 down
+  17 23 gate_sluice 18 16 down
+  18 23 gate_sluice 18 16 down
   30 13 gate_meridian_top 4 15 right
   30 14 gate_meridian_top 4 15 right
   30 15 gate_meridian_top 4 15 right
