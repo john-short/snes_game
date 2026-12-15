@@ -312,6 +312,8 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r4 fixes: shaft camera keeps each bob's arc on screen, bob floor shadows, wheel spokes turn with the rim,
+  Warden glow ~0.22 luma at the floor line and `M7ClockRingHdma` gold floor ring (build thread wires ch3).
 - Play r2 Hall/wells: each statue drawn to its plaque, a keeper's relic by every plinth (Edda's sou'wester, the
   Gale Rock anchor board, Tobiah's log, the Varrin oar, Liss's red mitten, the Veil books, Odile's basket, Maren's
   buoy, Pip's cap, the Colls' one lamp, Hob's fish basket, Bran's bundle, the mason's chisel at the empty plinth);
@@ -1185,6 +1187,12 @@ What changed and why: docs/ECONOMY.md.
   lamp pools on its ground; Rime 'rime' (frost crust, snow ledge and icicles every 16 px). Aurora windowing is the
   battle FX thread's (hwfx). The fort exterior goes to the Veil thread next (vc_kit painted-town method). World map ice (m7world): a ragged
   edge at two scales with floes, ice kit chars by var (pressure ridge, crack, drift) and drift fields as tone 2.
+- Round 5 (review r1 P2s): Shoals 'silt' terrain (ts_seabed.silt_tex, quiet fill laid by ch5.shoals in open middles),
+  bar_b removed and bar_a without its pale rim; Hask roof patches + smoke holes (ts_tower.thatch_patch/smoke_hole) and
+  prop clusters (racks, nets, boats, pots) by the houses and across the south flats (hask 1022 tiles); Gale isle two
+  more puddles (gale_out 978); the shelf's night is baked (ts_fort.NIGHT_FNS['rime_shelf'] = polar_night), so its
+  snow matches the Rime isle; rime_glass ice laid as offset 32 px panes (pane_joints); the frozen lamp's frost in
+  clusters with clear facets; world map reef edge wanders (rim noise), fewer ember specks, sand ramp desaturated.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white

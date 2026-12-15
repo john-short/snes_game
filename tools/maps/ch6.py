@@ -131,7 +131,15 @@ def hask():
     place_props(m, 'hask', ((25, 19, 'fishrack'), (2, 23, 'fishrack'), (9, 27, 'netpoles'), (8, 32, 'boat_up'),
                             (37, 30, 'boat_up'), (2, 17, 'reefhead'), (16, 27, 'reefhead'), (41, 20, 'reefhead'),
                             (42, 32, 'reefhead'), (31, 34, 'reefhead'), (23, 33, 'reefhead'), (5, 15, 'reefhead'),
-                            (36, 24, 'pots'), (8, 23, 'pots'), (28, 16, 'baskets'), (3, 26, 'baskets')))
+                            (36, 24, 'pots'), (8, 23, 'pots'), (28, 16, 'baskets'), (3, 26, 'baskets'),
+                            # ch5-6 field art r1: a drying rack or a lean-to of nets by each longhouse, and the
+                            # south flats worked: boats drawn up in pairs, net poles, pots and baskets in clusters
+                            (12, 9, 'fishrack'), (25, 9, 'netpoles'), (40, 17, 'fishrack'), (1, 16, 'netpoles'),
+                            (38, 21, 'pots'), (39, 22, 'baskets'),
+                            (26, 31, 'boat_up'), (28, 33, 'boat_up'), (9, 32, 'netpoles'), (25, 33, 'pots'),
+                            (29, 27, 'fishrack'), (32, 28, 'baskets'), (33, 29, 'pots'), (31, 32, 'netpoles'),
+                            (40, 32, 'boat_up'), (41, 30, 'pots'), (5, 33, 'baskets'), (21, 34, 'reefhead'),
+                            (36, 34, 'baskets')))
     m.init = 'h6_init'
     m.write()
 

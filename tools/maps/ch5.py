@@ -185,7 +185,7 @@ def shoals():
     pic(m, 'bar_a', 19, 39)                           # a sandbar on the inside of the channel's bend
     pic(m, 'smack', 50, 19)                           # a fishing smack under the east reef
     for nm, (sx, sy) in (('pond_r', (20, 26)), ('pond_c', (52, 24)), ('islet_s', (36, 36)),
-                         ('bar_b', (24, 4))):
+                         ):                 # (bar_b, a pale lens on open mud, read as ice: gone, ch5-6 art r1)
         pic(m, nm, al4(sx), al4(sy))
 
     def put(x, y, t):
@@ -256,6 +256,15 @@ def shoals():
         m.warp(wx, 0, 'fort_gate', GATE_FROM_SHOALS[0], GATE_FROM_SHOALS[1], 'up')
     m.warp(KESTREL_HATCH[0], KESTREL_HATCH[1], 'kestrel', 7, 9, 'up')   # into the Kestrel's cabin (side area)
     m.init = 's5_init'
+    # quiet silt in the open middles, away from the reefs, the road and the props (ch5-6 field art r1:
+    # one crack texture covered the whole map); the cracks stay where the ground is busy
+    from pixel import value_noise as _vn
+    sn = _vn(W, H, 7, seed=61, wrap=False)
+    quiet = [(x, y) for y in range(2, H - 2) for x in range(2, W - 2)
+             if sn[y][x] < 0.46 and all(m.get(x + dx, y + dy) in MUDS for dy in range(-1, 2) for dx in range(-1, 2))]
+    for (x, y) in quiet:
+        m.set(x, y, 'silt')
+    tidy(m, 'silt', passes=1)
     mud_pattern(m, 0)
     m.write()
 
