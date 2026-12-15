@@ -837,7 +837,7 @@ def gear_disc(r_cells=2.5, spoke='ns'):
     out = np.zeros((h, w), int)
     lit = np.clip(0.55 - 0.5 * dx / R - 0.45 * dy / R, 0, 1)
     rim_in = R - 8
-    teeth = 22
+    teeth = 21                        # review r4: 84 cycle stripes round a 40 px rim, 3 px each (22 gave uneven ones)
     tooth = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 2) % 2) == 0
     face = d <= R - 3
     out[face & (d > rim_in)] = np.where(lit[face & (d > rim_in)] > 0.6, MB[4],
@@ -860,9 +860,12 @@ def gear_disc(r_cells=2.5, spoke='ns'):
         t = bridge_t + k * math.pi / 3
         across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
         along = dx * math.cos(t) + dy * math.sin(t)
-        sm = inner & (across < 3.2) & (along > 0)
-        out[sm] = np.where(lit[sm] > 0.5, MB[2], MB[1])
-        out[sm & (across > 2.2)] = MB[0]
+        sm = inner & (np.abs(across) < 3.2) & (along > 0)
+        # review r4: the spokes ride the TEETH cycle too, a band of light sliding across each spoke in the
+        # direction the rim turns, so the whole wheel turns and not just its rim
+        k4s = np.clip(np.floor((across + 2.4) / 1.2), 0, 3).astype(int)
+        out[sm] = np.array(TEETH)[k4s][sm]
+        out[sm & (np.abs(across) > 2.4)] = MB[0]
     # the bridge: a full-width plated spoke through the hub, railed both sides
     if spoke == 'ns':
         along, across = dy, dx
