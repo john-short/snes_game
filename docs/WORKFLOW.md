@@ -71,6 +71,12 @@ RNG and flip scripted boss fights. The chain is now built so a fight's outcome d
 - **Difficulty is measured statistically.** `python3 tools/emu/boss_balance.py` replays each saved boss state with
   20 seeds (`-n`). The boss numbers belong to the economy/difficulty owner (docs/ECONOMY.md); test threads measure and
   report, they don't retune.
+- **Play length.** The `result:` line's play time is `play_frames`, which counts field time only (battles and menus
+  are left out, ~40% short per the whole-game review r1). The `emulated:` line counts every frame, this chapter and
+  the chain total (carried in `<state>.emu` like `.read`); use it plus `reading:` for an honest length.
+- **No grinding.** `PLAY_NOGRIND=1` skips the chain's level-up loops (play_ch1 seabed and gull_1, play_ch4 archive_3,
+  play_ch5 yard), so the chain shows the levels a player reaches by just playing on (review r1: still reaches the
+  credits at L45).
 - Other seeds: `PLAY_SEED=7 python3 tools/emu/play_ch3.py` replays the chapter with a different seed family; a chain
   that only passes on one family is luck.
 

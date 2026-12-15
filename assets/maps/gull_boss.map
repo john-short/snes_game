@@ -3,6 +3,7 @@ tileset: cave_deep
 music: SONG_CAVE
 encounters: cave_quiet
 name: Hermit King's Den
+flags: early
 legend:
   . rock
   , fb300
