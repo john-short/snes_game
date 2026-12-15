@@ -43,6 +43,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A face borrows OBJ palette 3 and OBJ tiles 256+. Code that writes OBJ palette 3 during dialogue (storm maps
   use it for rain) is undone by `FaceOff`, which restores the saved copy when the box closes; draw new OBJ art in
   that palette only outside text boxes, or save/restore it the same way.
+- The 8th sprite palette on a map (slot 14 in `SprPalSlot`, shared by every palette past 8) is OBJ palette 3 too.
+  A `cast`/spawn mid-dialogue used to load it over the face (Elder Maro's first box showed another wolf's colours).
+  `SprPalUpload` now parks slot 14 in `face_psave` while `face_cur` is set, so `FaceOff` puts it in place.
 - Chests are appended after a map's NPCs and take the next actor numbers. A scene that spawns actors must pick numbers above them, or `hide` makes a chest vanish. Count only the NPCs present at that moment: in Gallow's quay scene Osk has joined, his Gristle NPC (10) is absent and the chests are 10-11, so the scene spawns 13-15 (and borrows the square's lieutenant, actor 2, with `setpos`).
 - NPC conditions (`if/unless FLAG`) are checked only at map load. To make an NPC appear or vanish mid-scene, spawn it and use `show`/`hide` (or `recalc`).
 - A conditional NPC that's absent takes no actor slot, so the actor numbers after it shift. Put conditional NPCs last, or use show/hide.

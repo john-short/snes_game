@@ -581,8 +581,8 @@ CAST = {
         mouth='grin', freckles=True, body=dict(neck=(18, 29)), view=dict(yaw=16)),
     'tamsin': dict(
         speakers=('Tamsin',),
-        pal=palette(['#7a4a34', '#b67c58', '#dca680', '#f2caa4'], ['#1e1c28', '#3a3848', '#625e72'],
-                    ['#1c2c64', '#3a56a8', '#6a88d0'], '#d8b048', deep='#0c0a12'),
+        pal=palette(['#7a4a34', '#b67c58', '#dca680', '#f2caa4'], ['#1e1c28', '#3a3848', '#686286'],
+                    ['#121626', '#2c3550', '#5a6684'], '#d8b048', deep='#0c0a12'),   # darker naval navy than Mira (ART_STYLE 2)
         face=HH.Face(jaw=0.94, chin=1.08, nose=1.0, length=0.98, width=0.98, crown=0.96, cheek=1.1, brow=0.3, jaw_drop=-0.4, square=0.5), hair='bun', eye=9, mouth='stern', brow_thick=True,
         body=dict(neck=(17.5, 29.5), open_v=False), white_collar=True, view=dict(yaw=24), epaulettes=True),
     'hob': dict(
@@ -653,7 +653,7 @@ CAST = {
         view=dict(yaw=22, top=4.0), bands=True, tabs=True),
     'vash': dict(
         speakers=('Vash',),
-        pal=palette(['#5c3428', '#94604a', '#bc866a', '#dcac90'], ['#141018', '#342e3a', '#5e5468'],
+        pal=palette(['#5c3428', '#94604a', '#bc866a', '#dcac90'], ['#18120e', '#3c302a', '#6c5c52'],
                     ['#0e1430', '#222c5c', '#3e4a86'], '#f0c848'),
         face=HH.Face(jaw=1.25, chin=1.0, nose=1.15, length=1.02, width=1.14, crown=1.12, cheek=1.08, brow=0.8, nose_w=1.3, jaw_drop=0.6), hair='bald', beard='spade',
         age=1, eye=DEEP, mouth='grimace', mood='angry', body=dict(neck=(16, 31), open_v=False, wide=1.5),
@@ -665,15 +665,13 @@ CAST = {
         face=HH.Face(jaw=1.1, chin=1.0, nose=1.1, length=1.0, width=1.06, crown=0.96, cheek=1.04, brow=0.3, nose_w=1.15, square=0.6), hair='short', beard='short',
         hat='peaked', hat_ramp=(INK, DEEP, C0), hat_top=WHITE, badge=True, age=2, eye=DEEP, mouth='neutral', mood='sad',
         body=dict(neck=(17, 30)), view=dict(yaw=14, top=4.0, roll=2)),
-    'wick': dict(
+    'wick': dict(                     # Interlude B: "broad and grey-bearded", a lieutenant's coat too tight
         speakers=('Wick',),
-        pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#6e5430', '#a6844c', '#d4b47a'],
+        pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#3a3230', '#6c625c', '#a8a098'],
                     ['#141c3a', '#2a3a6c', '#4a5c94'], '#c8a048', deep='#0c1024'),
-        face=HH.Face(jaw=0.95, chin=0.98, nose=1.2, length=1.0, width=0.97, crown=1.0, cheek=0.92, nose_w=0.95, jaw_drop=-0.3, square=-0.5), hair='short', eye=DEEP, hair_vol=1.4,
-        mouth='smirk', stubble=True, neckerchief=True, body=dict(neck=(17.5, 29.5), wide=2.0), view=dict(yaw=22),
-        fringe=[(-7.0, -2.0, 3.6), (-6.0, -5.6, 6.0), (-4.0, -4.4, 7.6), (-2.6, -6.0, 8.4), (-0.4, -4.8, 8.8),
-                (2.0, -6.2, 8.4), (4.4, -4.6, 7.0), (7.0, -2.6, 3.6), (7.2, -8.4, 3.0), (0.0, -11.0, 4.6),
-                (-7.2, -8.4, 3.0)]),
+        face=HH.Face(jaw=1.15, chin=1.0, nose=1.2, length=1.0, width=1.12, crown=1.0, cheek=1.04, brow=0.5, nose_w=1.15, jaw_drop=0.5, square=0.6),
+        hair='short', beard='short', age=2, eye=DEEP, hair_vol=0.8, mouth='smirk', neckerchief=True,
+        body=dict(neck=(16.5, 30.5), wide=2.6, open_v=False), view=dict(yaw=22)),
     # --- Ch6 to Ch8 speakers -------------------------------------------------
     'orla': dict(
         speakers=('Orla',),
@@ -702,8 +700,8 @@ CAST = {
         age=2, eye=DEEP, mouth='smile', shawl=True, body=dict(neck=(17.5, 29.5)), view=dict(yaw=18)),
     'fenwick': dict(
         speakers=('Proctor Fenwick', 'Fenwick'),
-        pal=palette(['#7a4a38', '#b47c60', '#dca686', '#f4caaa'], ['#5a3e2a', '#8a6444', '#b48e66'],
-                    ['#2a2e3a', '#4a5264', '#727c90'], '#d0a848', deep='#141018'),
+        pal=palette(['#7a4a38', '#b47c60', '#dca686', '#f4caaa'], ['#2a2a30', '#5a5a62', '#9a9aa2'],
+                    ['#2a2e3a', '#4a5264', '#727c90'], '#d0a848', deep='#141018'),   # iron-grey hair: not Orme
         face=HH.Face(jaw=0.86, chin=1.1, nose=1.2, length=1.12, width=0.9, crown=1.16, cheek=0.92, nose_w=0.9, jaw_drop=-0.6, square=-0.6), hair='short', hat='proctor',
         hat_ramp=(INK, C0, C1), age=1, eye=DEEP, spectacles=True, mouth='pursed', mood='sad',
         body=dict(neck=(18, 29), open_v=False), view=dict(yaw=24), bands=True),

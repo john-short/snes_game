@@ -169,6 +169,21 @@ SprPalUpload:
  sta ptr0+2
  lda #32
  sta t0
+ cpx #14                 ; slot 7 = OBJ palette 3, which a dialogue face borrows:
+ bne @load               ; while a face shows, park the palette in face_psave so
+ lda face_cur            ; FaceOff puts it in place (else the face recolours)
+ beq @load
+ phy
+ ldy #30
+-
+ lda [ptr0],y
+ sta face_psave,y
+ dey
+ dey
+ bpl -
+ ply
+ bra @done
+@load:
  txa
  asl a
  asl a
@@ -177,6 +192,7 @@ SprPalUpload:
  clc
  adc #128
  jsl PaletteLoad
+@done:
  plx
  pla
  sta ptr0+2
