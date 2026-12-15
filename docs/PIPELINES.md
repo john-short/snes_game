@@ -288,7 +288,13 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
   ashlar quay flags, earth yards) and wall faces (`lime` with a tar plinth, `brick`, `tar` boards, `ashlar`
   with quoins); `quantize` snaps every pixel to the allowed ramps and merges rare colours to 48 so the 7
   palettes hold the town (grass pinned to palette 6, flames to 7). Plan in `tools/art/gallow_layout.py`
-  (anchors in its docstring); map code `ch2.gallow_town()`. 1017 tiles / 425 cells: about 7 tiles spare.
+  (anchors in its docstring); map code `ch2.gallow_town()`. About 1006 tiles: little to spare. Prop shadows
+  are one flat colour per ground kind (not shade of the pixel under them), so a repeated prop costs nothing.
+- Painted rooms from kit plans (Gallow's rooms, `tools/art/ts_gallow_rooms.py`, Dec 15): the plan is an
+  ordinary kit-built interior (`ch2.gallow_room_maps`, interior_port names, never written as is); the painter
+  paints walls, floors, light and rugs per room style, stamps the kit's furniture canvases on the upper
+  layer, takes attributes from the kit metatiles of the same names, and writes `<room>_rooms.json` (grid +
+  tileset; two tilesets, `SETS`). `ch2.gallow_interiors` lays the grid over the plan's people and warps.
 - Several small maps on one tileset (the Halvard, ts_halvard.py, Dec 15): paint each map's plan into one
   tall scene (maps stacked, a void row between) so they share cells and palettes, then slice the grid back
   per map (`build/gfx/<map>_halvard.json`, read by `ch2.halvard()`). Plans live in `halvard_plan.py`

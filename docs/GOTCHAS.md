@@ -205,6 +205,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   shares one table between maps whose metatile lists are identical (ep_gallow/gallow, ep_veil/veil, ...): an
   epilogue copy that changes a cell kind gets its own table again and can push the maps into another bank;
   past `MAP_BANKS` mapc stops with a message.
+- vc_kit ramps are global by name: a second painted scene that registers a ramp under a name another one
+  uses (`tar`: the Halvard's 7 browns vs Gallow's 5 greys) silently repaints the first one, whichever module
+  build_tilesets imports last wins. Prefix a scene's own ramps (Gallow: `gtar`).
 - A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
   is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 

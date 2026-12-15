@@ -377,7 +377,9 @@ What changed and why: docs/ECONOMY.md.
   sea band at 40-48) and is strong enough that deep sea + fog meets the sky's last line (HAZE), no glints
   on deep water (grain far off). Veil city and the inns' furniture plans moved to the "Redraw Veil city"
   thread.
-- Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
+- Gallow's rooms are painted whole since Dec 15 (tools/art/ts_gallow_rooms.py, tilesets `gallow_rooms`: inn and
+  chandlery, `gallow_rooms_b`: office and the Gristle; the plans stay in ch2.gallow_room_maps on the
+  `interior_port` kit, whose furniture is stamped on the upper layer). Veil (`interior_veil`: inn, study) rooms
   have their own tilesets, rugs and window light.
 - Veil city redraw (Dec 14, thread "Redraw Veil city"; early-art r2 rated it 5): the whole city is painted
   at pixel level (tools/art/vc_kit.py kit, tools/art/ts_veil_city.py textures and building parts,
@@ -416,7 +418,12 @@ What changed and why: docs/ECONOMY.md.
   with the pump, two stalls and the notice board; the net yard with its shed, net frame and tree; the boatyard
   terrace with a hull on trestles behind a retaining wall; the quay with the crane, bollards, lamps and a wet
   band; the top of the harbour wall) and `gallow_harbour` (48x16, the old map's harbour rows on the port
-  tileset, which lost its town pictures). Stairs x 8 and 24 join them. Not yet reviewed.
+  tileset, which lost its town pictures). Stairs x 8 and 24 join them. Quay r2 (Dec 15): two hauled-out
+  rowing boats (one on a timber slipway down to the ladder), crates, barrels, a net heap, lobster pots, coils,
+  an irregular tide line with wrack; the bollard gull went to pay for the tiles (1006 of 1024). The rooms
+  are painted too: the inn's tarred wainscot and smoky plaster under oak posts, the chandlery's limewash
+  over brick, the office's ashlar over oak panels, the Gristle's planking; window pools, hearth glow, lamp
+  haloes, a coir mat in the door's daylight, woven rugs, contact shadows. Not yet reviewed.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
