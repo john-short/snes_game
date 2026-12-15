@@ -707,7 +707,7 @@ What changed and why: docs/ECONOMY.md.
   Marine 28), Station Sergeant L29, the Tempest Roc L30 (4x HP) with a Storm Gull; world basins L24-26. balance.py,
   party of four with 4 tonics: Matron 96% at L28 (~59% HP left; the emulator is harsher: 3.7x with two Salamanders and 3.3x with one both wiped the bot), Roc 99% at L29 (~52% left); trash ~92-98%
   HP left, so each boss is now the hardest fight of its tower.
-  World-map fights every 625-1390 px sailed (`W_ENC_MIN` in world.asm).
+  World-map fights every 250-760 px sailed (`W_ENC_MIN` in world.asm). The counter is reset each time the yacht sails out, so a leg between docks off the shell lanes usually meets one fight (ch6-play-r3).
 - Test: `tools/emu/play_ch6.py` chains from ch5_end.state and plays to both towers lit (`build/ch6_end.state`).
 - Known weak spots (first pass): the world-map terrain is k-means chars and reads blocky up close; the Gale
   gallery reads as a room, not a ledge over the sea (no parapet or drop); the lava and wind bands are still
