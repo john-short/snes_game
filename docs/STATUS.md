@@ -388,6 +388,11 @@ What changed and why: docs/ECONOMY.md.
   kerb at the lane mouths + a fish seller's cart and baskets (village 1015/1024 tiles), Fisher/Weaver house
   tables on rugs mid-room, chapel shaft from the stained window, gull_4 shelves lobed, prologue spur tip runs
   off the screen. Open: Brindle tree wall (no tile budget), Gull 1 wall chunks; Halvard holds could take `dim`.
+- Early-art r5 fixes (Dec 15, milestones/early-art-r5/): Brindle bay mud warm brown-grey (silt ramp) with worm
+  casts, grit and sheen, ripples only on the low-water band, `pool` ramp for muddy puddles with a thin soft rim,
+  hulls seated by `mudlip()` (bay 920/1024 tiles); square lamps halved; lh_base and house_b furnished mid-room.
+  Gull: `dim` maps get a 50% line-dither ring between the circles; cave_deep on the sea ramp (no violet floor);
+  gull_1 `no_face_stubs` opens one-cell wall faces. Open: pilgrim road heath material, Brindle grass variety.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
