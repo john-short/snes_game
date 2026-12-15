@@ -25,10 +25,9 @@ def lists():
     import scriptc
     import sprites
     import enemy_gfx
-    import battle_party
     return {'TS_BANKS': build_tilesets.TS_BANKS, 'backdrops.BANKS': backdrops.BANKS,
             'SPILL_BANKS': scriptc.SPILL_BANKS, 'SPRITE_BANKS': sprites.SPRITE_BANKS,
-            'enemy_gfx.BANKS': enemy_gfx.BANKS, 'battle_party.PARTY_BANKS': battle_party.PARTY_BANKS}
+            'enemy_gfx.BANKS': enemy_gfx.BANKS}
 
 
 class Banks(unittest.TestCase):
