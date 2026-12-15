@@ -868,3 +868,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **A script that rewrites a tools/art module and re-imports it within the same second can load the stale .pyc.**
   Python checks a cached module by source mtime (whole seconds) and size; a same-length text edit (a map row recoloured)
   keeps both, so cast_construct built the old map. Delete `tools/art/__pycache__` after scripted map edits.
+- A driver-wide soft note-off (GAIN exponential decay at the gate instead of KOFF) was tried for the trumpet stab
+  clicks: it halved meridian_guns' count but added clicks in siege, battle and corvane_duel (a KON lands on a voice
+  still fading). Reverted; fix stabs per song (slurs, longer notes).
+- Music volume = vol x master x duck: a test that reads voice volumes during an SFX sees them ~4 dB down.

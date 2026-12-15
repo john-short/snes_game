@@ -9,7 +9,7 @@
 ; on the flute, the fiddle under her: A E F#m D | A E D E); A' 8 (the fiddle
 ; takes the tower tune). ~65 s.
 #tempo 88
-#echo 4 48 34 30 1
+#echo 3 48 34 30 1
 #sfxvoices 7 8
 #dyn 144 0:0.9 8:0.68,144 16:1.0,144 24:1.05,144
 #def TA c4 f8 a-4. | g4 f8 e4 c8 | d-4 f8 b-4. | a-4 g8 f4. | f4 a-8 > c4 < a-8 | g4 > d-8 c4. < | b-8 a-8 g8 f8 e8 g8 | f2. |

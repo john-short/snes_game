@@ -1221,6 +1221,10 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   clock_heart has no map song; slash/cannon louder, new `musket` SFX (Aim, Deadeye, Smoke Shot); `step` SFX
   removed (unused; the bank ends at $CFFF exactly); home brighter. Open: SLASH may still sit under corvane_duel
   (no bytes left for more), small clicks in meridian_guns and corvane_duel.
+- Dec 15: the driver ducks the music -4 dB while a sound effect owns a voice (DuckTick: down in ~60 ms, back in
+  ~0.25 s), so hits and guns read over loud fight songs. corvane_duel's trumpet phrases slurred (clicks 2.1/0.7 to
+  1.4/0). Echo capped at EDL 3 (32 songs had 4): song slots moved to $D800/$E000, echo to $E800, giving the
+  samples 2 KB of headroom (the bank had no waste: every instrument is used and no one-shot has a silent tail).
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):

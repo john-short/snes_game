@@ -4,7 +4,7 @@
 ; Intro 1 bar, A 16 (the fiddle lullaby), B 16 (the Tidewives hum it in C,
 ; the fiddle joins under them), C 8 (a quick fireside dance). ~75 s loop.
 #tempo 96
-#echo 4 40 30 28 1
+#echo 3 40 30 28 1
 ; fireside guitar picking: the bass alternates under the treble (signature texture)
 #def AG g > d < b > g < d > b <
 #def AC c > g < e > c < g > e <
