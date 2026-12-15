@@ -23,6 +23,8 @@ TextInit:
  lda #1                  ; no variable-width tiles pending
  sta vwf_lo
  stz vwf_hi
+ sta vwf_lo2
+ stz vwf_hi2
  jsl Bg3Clear
  plp
  rtl
@@ -455,7 +457,7 @@ MvAlloc:
  stx mv_t
  stz mv_k
 -
- cpx #VWF_MAX_TILES
+ cpx #VWF_FIELD_TILES
  bcs @fail
  lda.l MV_USED,x
  and #$00FF

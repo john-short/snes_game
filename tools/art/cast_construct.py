@@ -686,7 +686,7 @@ CAST = {
         body=dict(neck=(17, 30)), view=dict(yaw=14, top=4.0, roll=2)),
     'wick': dict(                     # Interlude B: "broad and grey-bearded", a lieutenant's coat too tight
         speakers=('Wick',),
-        pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#3a3230', '#6c625c', '#a8a098'],
+        pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#2e2826', '#5a504a', '#8a8078'],
                     ['#141c3a', '#2a3a6c', '#4a5c94'], '#c8a048', deep='#0c1024'),
         face=HH.Face(jaw=1.15, chin=1.0, nose=1.2, length=1.0, width=1.12, crown=1.0, cheek=1.04, brow=0.5, nose_w=1.15, jaw_drop=0.5, square=0.6),
         hair='short', beard='short', age=2, eye=DEEP, hair_vol=0.8, mouth='smirk', neckerchief=True,
@@ -713,7 +713,7 @@ CAST = {
         body=dict(neck=(16, 31), open_v=False, wide=1.5), chevrons=True, high_collar=True, view=dict(yaw=20), epaulettes=False),
     'hannah': dict(
         speakers=('Hannah',),
-        pal=palette(['#7a3e30', '#b46a50', '#da9676', '#f2bc9a'], ['#1e1414', '#3a2620', '#5e4236'],
+        pal=palette(['#7a3e30', '#b46a50', '#da9676', '#f2bc9a'], ['#4a2616', '#7a4628', '#a86e3e'],   # chestnut: not Tamsin's black
                     ['#2a4866', '#4a7aa0', '#7ca6c8'], '#5e5068', deep='#5a2a1a'),   # blue cape on the cloth ramp, dress in the accent
         face=HH.Face(jaw=1.08, chin=0.95, nose=1.0, length=0.96, width=1.1, crown=0.94, cheek=1.12, nose_w=1.15, square=0.7), hair='bun', bun_at=(0.0, -11.6, -4.4),
         age=2, eye=DEEP, mouth='smile', shawl=True, body=dict(neck=(17.5, 29.5)), view=dict(yaw=18)),
@@ -837,7 +837,7 @@ def main(argv):
         gen = img
         if key in HF.MAPS:              # hand-finished: the map replaces the generated face
             img = HF.pixels(key)
-        base = img
+        base = HF.stamp_eyes(img, key)
         img = rims(cloth_folds([r[:] for r in base]))
         im = to_rgb(img, spec['pal'])
         im.save(os.path.join(root, 'assets', 'portraits', key + '.png'))
@@ -845,7 +845,7 @@ def main(argv):
             ei, _, _ = build_face(key, spec, expr)
             if key in HF.MAPS:          # keep the hand pixels wherever the expression left the face alone
                 ei = [[h if e == g else e for h, e, g in zip(hr, er, gr)] for hr, er, gr in zip(base, ei, gen)]
-            ei = rims(cloth_folds(ei))
+            ei = rims(cloth_folds(HF.stamp_eyes(ei, key, expr)))
             eim = to_rgb(ei, spec['pal'])
             eim.save(os.path.join(root, 'assets', 'portraits', '%s_%s.png' % (key, expr)))
             if out:
