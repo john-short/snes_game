@@ -166,6 +166,23 @@ BtM7Init:
  stz bd_on               ; no parallax rebuilds (ch1 is ours now)
  lda #M7ModeTable & $FFFF
  sta water_ptr
+ lda bt_bflags            ; the Warden's face: ch2 (the backdrop's colour-0 sky) takes the heart's floor glow
+ and #$0004
+ beq @noglow
+ lda #M7ClockGlowHdma & $FFFF
+ sta water_cptr
+ A8
+ lda #^M7ClockGlowHdma
+ sta $4324
+ lda #$03                ; CGADD, CGDATA twice (sky format)
+ sta $4320
+ lda #<CGADD
+ sta $4321
+ lda hdmaen_shadow
+ ora #$04
+ sta hdmaen_shadow
+ A16
+@noglow:
  ; state
  stz m7_t
  stz m7_punch

@@ -20,6 +20,9 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Fort Corvane's cells: the guards' brazier (fort_cells_1 20,13, f5_brazier) heals and saves, so the first fort save is no
   longer 30+ minutes in.
 - CONTENT.md has the measured chapter minutes and level bands.
+- Chapter 1 pacing (the review counted ~60 fights in the first hour): the six Chapter 1 enemies give twice the XP
+  (enemies.py xp=2.0) and the Brindle seabed and Gull Cave 1-3 are `encrare`. play_ch1 now fights 19 times (was 57),
+  meets the Hermit King at L5 and leaves at L6, with or without its levelling loops.
 
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
@@ -309,7 +312,12 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
-- Pendulums are live `swing` actors (build thread); the Warden fight shows the painted Mode 7 face
+- Play r2 Hall/wells: each statue drawn to its plaque, a keeper's relic by every plinth (Edda's sou'wester, the
+  Gale Rock anchor board, Tobiah's log, the Varrin oar, Liss's red mitten, the Veil books, Odile's basket, Maren's
+  buoy, Pip's cap, the Colls' one lamp, Hob's fish basket, Bran's bundle, the mason's chisel at the empty plinth);
+  wells 48 px and each its companion's (flooded, chalked dial lock, sealed grate, dark with an empty hook).
+- Pendulums are live `swing` actors (build thread); ledge 1's bob is speed 1 (`speed 1 1` in p8_init: half rate, the
+  teaching ledge; play_ch8 times it over 512 frames); BtM7Init points ch2 at `M7ClockGlowHdma` for flag 4. The Warden fight shows the painted Mode 7 face
   (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
@@ -365,6 +373,20 @@ What changed and why: docs/ECONOMY.md.
   runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
   pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
   neither steps at cell corners. Open: Gull Cave north faces.
+- Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
+  village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
+  ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
+  `brindle` (48x23: woods, the headland with a rock face and its stair, the lighthouse, the cottages round a
+  rounded-rectangle square of setts with a kerb, earth lanes; 1001 tiles, 449 cells) and `brindle_bay` (48x17,
+  y = village y - 20: the wall's granite face, the beach with its wrack line, the stone jetty with bollards
+  and the harbour bell, the pier, wet silt (the old bay64 crack block recoloured), scattered pools, four
+  different boats; 815 tiles). Three stairs through the wall (x 6, 19-20, 40, row 22) are the warps both
+  ways. Every door cell is where it was, so interiors, scripts and bots keep their numbers; the bay's NPCs
+  moved by -20 rows, the dock `brindle` lands on the pier (brindle_bay 20,12), the memorial stone is at
+  37,7 (ending: `warp ep_brindle 37 8`). Tileset `village` is no longer built (ts_village still makes
+  `headland`). Woods are cell-aligned masses whose straight edges carry leaf clumps in a 32-px rhythm;
+  lanes are straight runs at 0, 1:2 and 90 degrees with a 16-px periodic wobble (budget: see GOTCHAS).
+  Shots: project files milestones/early-art-fix-r1/brindle/ (before/, after/).
 - Early-art r3 P1 (Dec 15): lightning peaks at +7 of 31 (+56 on the top screen; storm.asm StormFlash, script
   `flash`), and the script flash adds to BG1/BG2/OBJ/backdrop only, so the dialogue box (BG3) never washes
   out; the prologue spur's shore falls at 45 degrees (sea diagonal pieces), not in cell-stepped boxes.
@@ -381,7 +403,9 @@ What changed and why: docs/ECONOMY.md.
   sea band at 40-48) and is strong enough that deep sea + fog meets the sky's last line (HAZE), no glints
   on deep water (grain far off). Veil city and the inns' furniture plans moved to the "Redraw Veil city"
   thread.
-- Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
+- Gallow's rooms are painted whole since Dec 15 (tools/art/ts_gallow_rooms.py, tilesets `gallow_rooms`: inn and
+  chandlery, `gallow_rooms_b`: office and the Gristle; the plans stay in ch2.gallow_room_maps on the
+  `interior_port` kit, whose furniture is stamped on the upper layer). Veil (`interior_veil`: inn, study) rooms
   have their own tilesets, rugs and window light.
 - Veil city redraw (Dec 14, thread "Redraw Veil city"; early-art r2 rated it 5): the whole city is painted
   at pixel level (tools/art/vc_kit.py kit, tools/art/ts_veil_city.py textures and building parts,
@@ -400,6 +424,16 @@ What changed and why: docs/ECONOMY.md.
   pier and quay stone (`ston` ramp on the parchment key), and a furnished Solenne's study (plaster and timber,
   five bookcases, desk under a wall lamp, chart table, rug). A kerb or cut corners on the apron cost 7-12
   tiles, so it is a plain cell-aligned square.
+  Early-art r4 notes (r4: north 7.5, quay 6.5, rooms 7; Dec 15): standing water (`cwat` ramp, 5-bit
+  safe) in a channel down the canal with wet silt either side (the boat floats; the plate-cracked mud read as
+  paving), in the fountain basin, and in the harbour past the quay (silt strip under the sea wall, the fish
+  quay runs on to its face as a pier); bollards on the sea-wall coping 11 cells apart (one phase of the
+  22 px block bond, so one cell each) with the two boats tied off to them; the hall-to-bridge processional
+  slabs are two staggered files (`axis_slabs`) instead of the slab texture cut mid-block. Waterline glints
+  repeat every 16 px (a `% 7` pattern cost 14 tiles a row). Budget: north 1023 + void = 1024 (full; the
+  ochre house lost a window box), quays 1022. Not done for lack of tiles: plaza variety, lower-left fill.
+  Rooms: the inn's second bed is on the lower floor with a nightstand, wardrobe, trunk and Pell's cider
+  barrel (Pell stands at 9,8); the study rug is 3x3 at 5,5 with no shelf, dresser, table or mat beside it.
 - The Halvard (Ch2, six decks) painted whole with the town kit (Dec 15, tools/art/ts_halvard.py, plans in
   halvard_plan.py; early-art r3 rated it 6): world-periodic planks with one tone per board length (no
   blotches), two-cell bulkheads with beam lip, strakes, ribs every 32 px, trenails and a tar line (weed and
@@ -409,8 +443,8 @@ What changed and why: docs/ECONOMY.md.
   Budget: wreck 349, wreck_tar 273, wreck_wet 667 tiles. The boom puzzle still copies the spar cell 14,18.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
-  with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
-  the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
+  with benches), Veil (bookcases on the back wall, reading table, one bed in the east corner and one on the lower
+  floor by the barrels, Corran's desk by the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
   (ts_interior style 'veil': ashlar wall tops, lit inner lip; Dec 15). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
   light spill fanning in from the door.
 - Gallow town redraw (Dec 15, thread "Redraw Gallow town to Veil's standard"; early-art r3 rated it 6): painted
@@ -420,7 +454,12 @@ What changed and why: docs/ECONOMY.md.
   with the pump, two stalls and the notice board; the net yard with its shed, net frame and tree; the boatyard
   terrace with a hull on trestles behind a retaining wall; the quay with the crane, bollards, lamps and a wet
   band; the top of the harbour wall) and `gallow_harbour` (48x16, the old map's harbour rows on the port
-  tileset, which lost its town pictures). Stairs x 8 and 24 join them. Not yet reviewed.
+  tileset, which lost its town pictures). Stairs x 8 and 24 join them. Quay r2 (Dec 15): two hauled-out
+  rowing boats (one on a timber slipway down to the ladder), crates, barrels, a net heap, lobster pots, coils,
+  an irregular tide line with wrack; the bollard gull went to pay for the tiles (1006 of 1024). The rooms
+  are painted too: the inn's tarred wainscot and smoky plaster under oak posts, the chandlery's limewash
+  over brick, the office's ashlar over oak panels, the Gristle's planking; window pools, hearth glow, lamp
+  haloes, a coir mat in the door's daylight, woven rugs, contact shadows. Not yet reviewed.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
@@ -489,6 +528,13 @@ What changed and why: docs/ECONOMY.md.
   racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
   2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
   stair caustic, sluice props, the deck backdrops' repeated window wall.
+- Art review r3 fixes (Dec 15, milestones/ch7-towers-art-r3/): the Meridian's hold fights on its own `meridian_hold`
+  backdrop (group `hold_quiet`); Skerry lava channels are drawn wholly in palette 5 (core, ember, deep red, crust,
+  crust islands, warm dithered banks; a mixed tile went to the unify palette and read as a flat yellow ribbon);
+  Rime glaze zones are organic blobs off the walls, the seal an icicle curtain, the ice sheet's sheen soft noise (no
+  diagonal stripes); Lantern halls get a dark marble border band and an inlaid compass star (`compass_decal`);
+  backdrops: Gale's top is an open storm loggia, the Mire tower is broken off at the top, the Rime hung with
+  icicles and drifted with snow, so the four Ch6 drums no longer read as one recoloured room.
 - Ch7 art r2 leftovers (Dec 15): the stair's `caustic` draws its own 24 thin drifting ripples (shafts.CAUSTIC,
   `CausticSet` in light.asm) instead of the cloud plates; the sluice's pads are rectangular lock platforms on the
   16 px grid with a ledge face, lever chains to the walls, sunk slabs and weed (gate_hi 1019 -> 772 tiles); the deck
@@ -781,6 +827,13 @@ What changed and why: docs/ECONOMY.md.
   Quantity box no longer erases the list frame. Play time now counts in battles (NMI clock). The "ab attacks!"
   report was a cropped review sheet, not a game bug: every enemy name prints whole (longest + " attacks!" fits
   the 224 px bar). Ailment icons stay white (an OBJ overlay needs OBJ tiles and a palette the FX thread uses).
+  UI review r3 (7.5/10, milestones/ui-r3) fixes (Dec 15): P1 list latency: VwfPutChar rewritten (one pass, shift
+  table, same pixels), VwfClear by DMA, 160-tile NMI upload: Item list open 18 -> 8 frames, Arts 10 -> 6, scroll
+  15 -> 6 with no torn frame. P2: equip Lck row off the frame; empty command window during actions and at battle
+  start (no hole); save detail "Chapter n: title"; Options help on one line and a gap under each label; the list
+  window ends at y 71 and the description strip is cols 1-19, so the heroes (heads y 95+, x 148+ after the battle
+  party respacing) and their turn markers (y 82+, x 164+) stay visible (8 item/Art descriptions shortened to fit
+  136 px). Open: shop per-member change, P3 list.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -821,6 +874,13 @@ What changed and why: docs/ECONOMY.md.
   attack); KO collapses onto the forearms with the head hung and the weapon dropped (was a flat slab); brows and
   mouths per pose (angry / pain / happy, grit / shout / smile); Tamsin's coat shows a pale lining, brass hem and
   lighter lapels; Osk's KO lies lower (propped, he read as a resting dog).
+- Battle party r5 (milestones/battle-party-r5): Tamsin's hair and skin a step lighter (coat as agreed; ART_STYLE 2);
+  Osk's harpoon dark red with an amber edge, warm dark trousers, tail shorter and curling up; smears are wedges
+  from the hand; per-hero victory beat 2 and per-hero cast poses; Tamsin's wind-up cocked by the shoulder, a 7 px
+  muzzle flash.
+- Battle party r6 (milestones/battle-party-r6): party slots re-laid as one staggered line (x 172-238, feet
+  134-152) so no feet sit on heads and no hero hides under the Arts list or victory panel (battle FX review r3 P1s
+  6-7); smears are thin unlined crescents traced by the weapon tip.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
@@ -1089,6 +1149,9 @@ What changed and why: docs/ECONOMY.md.
   bastions' feet, a cart at the gate, a tarp stack, a barrel.
 - Seagate: a quay over the mud where the sea was (`quay_kerb` decal with steps down, floor kind `mud`), bollards, a
   boat on its side in the mud, a heaped net, the tide's last puddles.
+  Dec 15 (ch5-6 field art r1 #16): a timber slipway down from the steps sinking into the mud, tide and wrack
+  lines in short runs below the quay (inlays `slip`, `tide`), rust-dark mooring rings on the quay face. fort_sea
+  is at 976/1024 tiles: every marked mud cell is unique, so keep basin detail in short runs.
 - The Kestrel's cabin is painted (`ts_fort` room `kestrel`, tileset `fort_kestrel`): hull frames and strakes
   (wall kind `hull`), three brass ports, Tamsin's table and log, the sea chest, the cot, cargo shifted when she
   heeled, the nest in the straw, the moon down the hatch. Signs and triggers kept; the chest moved to (13, 8).

@@ -213,6 +213,12 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    leaded lancets of pale glass, `niche_strip(glass=True)`); `cast` shadows of strength >= 0.4 are solid on
    plain-floor tiles and stay dithered only on tiles a statue shares (solid there, Tileset.unify's palette 7
    is outvoted by the shadow's colours and the stone turns gold). bdscenes_ch8 `clock` floor uses `GREY_PLATE`.
+   Hall/wells dressing (play r2): statue kinds follow the plaques in ch8.evt (`maren`, `pip`, `sisters` back to
+   back, `bran` with the baby; Edda `lamp2`, the Varrin keeper's `neck` lamp); `relic_decal` draws one 16x16
+   relic per plinth (`RELICS_TOP`/`RELICS_BOT`, post_decals, blocking one cell) in the floor palette only, except
+   Liss's mitten and Maren's buoy, which fill a whole 16x16 cloth-palette block so no tile mixes palettes.
+   `well_decal(kind=)` is 48 px: `flood` (Osk), `rings` (Pell), `grate` (Tamsin), dark (Mira); `puddle_decal`,
+   `chalk_decal` (Pell's sums) and `well_prop` (`rope_lamp`, `notice`, `hook`) dress the four arms.
    Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
    wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
@@ -293,7 +299,13 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
   ashlar quay flags, earth yards) and wall faces (`lime` with a tar plinth, `brick`, `tar` boards, `ashlar`
   with quoins); `quantize` snaps every pixel to the allowed ramps and merges rare colours to 48 so the 7
   palettes hold the town (grass pinned to palette 6, flames to 7). Plan in `tools/art/gallow_layout.py`
-  (anchors in its docstring); map code `ch2.gallow_town()`. 1017 tiles / 425 cells: about 7 tiles spare.
+  (anchors in its docstring); map code `ch2.gallow_town()`. About 1006 tiles: little to spare. Prop shadows
+  are one flat colour per ground kind (not shade of the pixel under them), so a repeated prop costs nothing.
+- Painted rooms from kit plans (Gallow's rooms, `tools/art/ts_gallow_rooms.py`, Dec 15): the plan is an
+  ordinary kit-built interior (`ch2.gallow_room_maps`, interior_port names, never written as is); the painter
+  paints walls, floors, light and rugs per room style, stamps the kit's furniture canvases on the upper
+  layer, takes attributes from the kit metatiles of the same names, and writes `<room>_rooms.json` (grid +
+  tileset; two tilesets, `SETS`). `ch2.gallow_interiors` lays the grid over the plan's people and warps.
 - Several small maps on one tileset (the Halvard, ts_halvard.py, Dec 15): paint each map's plan into one
   tall scene (maps stacked, a void row between) so they share cells and palettes, then slice the grid back
   per map (`build/gfx/<map>_halvard.json`, read by `ch2.halvard()`). Plans live in `halvard_plan.py`
@@ -301,6 +313,12 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
   pools are worked out from the plan; attributes and prop pictures come from the old `ts_wreck` tileset
   of the same names. Register extra ramps with `vc_kit.add_ramps`; pick colours that stay distinct at
   5 bits per channel (see GOTCHAS).
+
+Brindle (tools/art/ts_brindle.py, Dec 15) reuses the kit for a rural village: `Brindle(Veil)` adds ramps
+(sand, thatch, tar, leaf, silt, sky, thrift) to `vc_kit.RGB` at import, `woods()` (canopy masses + edge clumps),
+`headland()` (rock face in two block courses), `seg_mask` lanes, `cottage()` (deep roof over a low face),
+`chapel()`, `inn()`, `lighthouse()`, and the bay (`sea_front`, `jetty`, `seabed`). `WINDOWS` cuts it into
+`brindle` and `brindle_bay`; `python3 tools/art/ts_brindle.py` writes `build/room_brindle_city.png` and `_dbg.png`.
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -462,7 +480,7 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
    build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
    NPCs that cutscenes pose go in `NPC_POSE_SHEETS` instead, with only the poses their scenes use (192 bytes a
-   pose): the sprite banks have about 10 KB left (Dec 15). A pose a sheet lacks is `$FF`: the actor stands.
+   pose): sprites.py packs sheets first-fit, biggest first, into `SPRITE_BANKS` (about 7 KB left, Dec 15). A pose a sheet lacks is `$FF`: the actor stands.
 
 Heroes from the rig (`tools/art/field_rig.py`): the same tool as the battle frames (PIPELINES "Rig tool") draws the
 four heroes in 3 views at 8x with flat base colours (fieldcast's `lightpass` does the shading), majority reduction,
@@ -488,7 +506,8 @@ hero). Check `build/battle_party_preview.png` (all 4 x 14 frames), or
 Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
 Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
 `w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
-from weapon angle `W` to the weapon's angle now, light at the blade, checker at its tail), `streak=N` (speed lines
+from weapon angle `W` to the weapon's angle now; r6: a thin unlined arc traced by the tip, 3 px at the blade
+tapering to 1 px, its last third in dashes along the arc, stamped after the outline; filled wedges read as axe heads), `streak=N` (speed lines
 beside a thrust), `smoke` (powder puff off the muzzle). Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
 pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx, dy)` lays the weapon on the ground
 away from the hand (KO). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
@@ -499,12 +518,13 @@ victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victor
 harpoon, Tamsin holds a smoking pistol by the shoulder). Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
-Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 46 px apart (x 182, 228), feet
-rows 106, 121, 138, 152 (Dec 15: the old top row at 92 stood on the wall or horizon in about 20 backdrops, so Mira
-floated; every floor line starts above 106 except gate_cave). Check rows over all backdrops with
-`FEET=a,b,c,d POSX=a,b,c,d python3 tools/art/party_backdrop_check.py OUTDIR`. Same-column members overlap a little (the
-front one is drawn over the one behind): the last stands on the status window's top edge (y 152, `BTS_WROW` in bt_draw.asm), so keep every foot row at or above it. Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
-plus half a figure, or a back-column striker walks through a neighbour.
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in one staggered line, x 172/194/216/238 = Mira, Pell,
+Osk, Tamsin, feet 134/138 for the back pair (Mira, Osk) and 150/152 for the front pair (r6, Dec 15). The band is fixed
+by the windows: heads must stay below y ~95 (the Arts/Item list and its help strip end at y 96, the victory panel at
+y 88) and feet at or above y 152 (the status window's top edge, `BTS_WROW`). 40-px figures can't take two rows in that
+56-px band, so they stagger sideways instead of stacking (the old 182/228 columns put feet on heads). Check over all
+backdrops with `FEET=a,b,c,d POSX=a,b,c,d python3 tools/art/party_backdrop_check.py OUTDIR [pose]`: feet on the
+floor (rows 106 and up are floor everywhere except gate_cave) and no figure crossing another's head.
 Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
 at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
 picture smaller through `painted_ch1.PAINT_SCALE` (positions and radii scale, eyes and 1 px details stay 1 px), so

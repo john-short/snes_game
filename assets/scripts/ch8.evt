@@ -287,6 +287,7 @@ done:
 # The pendulum shaft and the Regulator
 # ===========================================================================
 script p8_init
+  speed 1 1                # the ledge 1 bob (actor 1) swings at half rate: the teaching ledge (play review r2)
   if PD_SEEN -> done
   setflag PD_SEEN
   fadein

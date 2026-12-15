@@ -16,7 +16,40 @@ import random
 
 import numpy as np
 
-from vc_kit import col, shade, RGB
+from vc_kit import col, shade, RGB, add_ramps
+
+# standing water (early-art r4: the dry canal and fountain read as paving): the lock still holds a channel
+# down the canal's middle, and rain stands in the fountain basin. 5-bit safe (vc_kit.q15).
+add_ramps({'cwat': ['#283848', '#304860', '#3c5878', '#507090', '#7898b0']})
+
+
+def water_tex(seed=3, w=32, h=16):
+    r = random.Random(seed)
+    t = np.zeros((h, w, 3), np.uint8)
+    t[:] = col('cwat', 1)
+    for y in range(h):
+        for x in range(w):
+            if (y // 4 + x // 8) % 3 == 0 and (x + y) % 2 == 0:
+                t[y, x] = col('cwat', 2)
+    for _ in range(6):                            # ripple strokes, a glint
+        x, y = r.randrange(w), r.randrange(h)
+        for i in range(r.choice((3, 4, 5))):
+            t[y, (x + i) % w] = col('cwat', 3)
+        t[y, (x + 1) % w] = col('cwat', 4)
+    return t
+
+
+def silt_tex(seed=7, w=32, h=32):
+    """Wet silt on a drained canal bed: soft, low contrast, no plates (plates read as paving)."""
+    r = random.Random(seed)
+    t = np.zeros((h, w, 3), np.uint8)
+    t[:] = col('mud', 1)
+    for _ in range(70):
+        x, y = r.randrange(w), r.randrange(h)
+        t[y, x] = col('mud', r.choice((0, 2, 2)))
+        if r.random() < 0.4:
+            t[y, (x + 1) % w] = col('mud', 2)
+    return t
 from tileset import SOLID, DOOR, COUNTER
 
 INK = RGB['ink'][0]
@@ -333,6 +366,25 @@ def fountain(v, cxp, cyp):
     v._pending.append(('fountain', cxp, cyp))
 
 
+def axis_slabs(v, x0, y0, h):
+    """The processional way: two files of long slabs, staggered, joints a soft mid tone (early-art r4:
+    the slab texture's dark half-width joints read as broken stair treads)."""
+    for f in range(2):
+        x = x0 + f * 16
+        y = y0 - (12 if f else 0)
+        while y < y0 + h:
+            ln = 24
+            for yy in range(max(y, y0), min(y + ln, y0 + h)):
+                for xx in range(x, x + 16):
+                    k = 5
+                    if yy == y or xx == x:
+                        k = 6
+                    if yy == y + ln - 1 or xx == x + 15:
+                        k = 4
+                    v.px(xx, yy, col('sett', k))
+            y += ln
+
+
 def _draw_fountain(v, cxp, cyp):
     rx, ry = 30, 20
     for y in range(cyp - ry, cyp + ry + 8):
@@ -359,12 +411,18 @@ def _draw_fountain(v, cxp, cyp):
         for y in range(cyp - ry, cyp + ry):
             if abs(((x - cxp) / (rx - 5)) ** 2 + ((y - cyp + 1) / (ry - 5)) ** 2 - 1) < 0.08 and y < cyp:
                 v.px(x, y, col('plas', 2))
-    # puddle
-    for y in range(cyp + 3, cyp + 10):
-        for x in range(cxp - 12, cxp + 6):
-            if ((x - cxp + 3) / 9) ** 2 + ((y - cyp - 6) / 3) ** 2 <= 1:
-                v.px(x, y, col('pud', 1))
-    v.rect(cxp - 9, cyp + 5, 4, 1, col('pud', 2))
+    # rainwater standing in the basin (early-art r4: the basin read as paving)
+    for y in range(cyp - 6, cyp + ry - 4):
+        for x in range(cxp - rx + 6, cxp + rx - 5):
+            e = ((x - cxp) / (rx - 7)) ** 2 + ((y - cyp - 1) / (ry - 7)) ** 2
+            if e <= 1:
+                c = col('cwat', 1 if y > cyp + 4 else 2)
+                if e > 0.82:
+                    c = col('cwat', 3 if y > cyp else 0)
+                v.px(x, y, c)
+    for (x, y, n) in ((cxp - 16, cyp + 2, 5), (cxp + 8, cyp + 7, 4), (cxp - 6, cyp + 10, 6)):
+        v.rect(x, y, n, 1, col('cwat', 3))
+    v.rect(cxp - 9, cyp + 5, 4, 1, col('cwat', 4))
     # the column and the lantern spout
     for y in range(cyp - 26, cyp + 2):
         for k in range(8):
@@ -693,8 +751,8 @@ def layout(v):
              & ((xx - ax0) + (yy - ay0) >= cut) & ((ax1 - 1 - xx) + (yy - ay0) >= cut)
              & ((xx - ax0) + (ay1 - 1 - yy) >= cut) & ((ax1 - 1 - xx) + (ay1 - 1 - yy) >= cut))
     v.fill_tex(0, 0, v.w, v.h, v.tex['setts'], apron)
-    v.fill_tex(P(23), P(8), P(2), P(4), v.tex['slabs'])
-    v.fill_tex(P(23), P(18), P(2), P(4), v.tex['slabs'])
+    axis_slabs(v, P(23), P(8), P(4))
+    axis_slabs(v, P(23), P(18), P(4))
     # garden lawn round the statue grove
     # a lawn bed (cells 9-14, 14-17) with rounded corners and a kerb
     lawn = np.zeros((v.h, v.w), bool)
@@ -724,12 +782,25 @@ def layout(v):
         v.rect(x, y0 + 16, 1, 3, col('mud', 0))                       # its shadow on the bed
         v.rect(x, P(25) - 4, 1, 1, col('sett', 3))                    # south lip
         v.rect(x, P(25) - 3, 1, 3, col('sett', 6 if x % 16 else 5))
-    for (x, y, w, h) in ((P(13), y0 + 26, 22, 6), (P(38), y0 + 24, 26, 7)):   # the last puddles
-        for yy_ in range(y, y + h):
-            for xx_ in range(x, x + w):
-                if ((xx_ - x - w / 2) / (w / 2)) ** 2 + ((yy_ - y - h / 2) / (h / 2)) ** 2 <= 1:
-                    v.px(xx_, yy_, col('pud', 1 if yy_ > y + 1 else 0))
-        v.rect(x + w // 4, y + h // 2, w // 3, 1, col('pud', 2))
+    # the bed: wet silt, and the channel of water the lock still holds down the middle (early-art r4:
+    # the plate-cracked mud read as flagstones under the boat)
+    v.fill_tex(0, y0 + 19, v.w, P(25) - 5 - (y0 + 19), silt_tex())
+    cy0, cy1 = y0 + 25, y0 + 39
+    v.fill_tex(0, cy0, v.w, cy1 - cy0, water_tex())
+    for x in range(v.w):
+        v.px(x, cy0, col('cwat', 0)); v.px(x, cy0 + 1, col('cwat', 3) if x % 16 not in (3, 11) else col('cwat', 4))
+        v.px(x, cy1 - 1, col('cwat', 2)); v.px(x, cy1, col('mud', 0))
+        if x % 3 == 0:
+            v.px(x, cy1 + 1, col('mud', 0))
+    # the sea bed past the quay: a strip of wet silt under the sea wall, then the harbour water the
+    # boats ride on (early-art r4: boats on the cracked bed read as boats on paving)
+    sy0, sy1 = P(41), P(42) + 2
+    v.fill_tex(0, sy0, v.w, sy1 - sy0, silt_tex())
+    v.fill_tex(0, sy1, v.w, v.h - sy1, water_tex())
+    for x in range(v.w):
+        v.px(x, sy1, col('cwat', 0)); v.px(x, sy1 + 1, col('cwat', 3) if x % 16 not in (3, 11) else col('cwat', 4))
+        v.px(x, sy1 - 1, col('mud', 0))
+    v.ground(14, 41, 20, 2, 'granite')                    # the fish quay runs on to its face
     wr = random.Random(5)
     weeds = [wr.random() for _ in range(6)]
     for x in range(0, v.w, 3):                                          # weeds at the foot of the walls (16-px repeat)
@@ -948,7 +1019,7 @@ def layout(v):
     v.awning(P(42), fy + 64 - 2, 32, 10, ('grn', 'plas'))
     v.building(45, 8, 3, 4, 3, mat='clay', wall='ochre', form='gable', seed=17, ridge=6)
     fy = P(12)
-    v.window(P(45) + 4, fy + 6, h=12, shutters='blu', wall='ochre', box=2)
+    v.window(P(45) + 4, fy + 6, h=12, shutters='blu', wall='ochre')
     v.window(P(45) + 4, fy + 28, h=12, wall='ochre')
     v.door(P(47) - 2, fy + 16, 32, colour='blu', wall='ochre', w=8)
     v.chimney(P(46), P(8) + 8)
@@ -1208,6 +1279,19 @@ def layout(v):
     boat(v, P(3), P(42) + 4, w=46, colour='red')
     boat(v, P(38) + 6, P(43), w=52, colour='blu')
     boat(v, P(8) + 4, P(23) + 2, w=36, colour='grn')          # the rowing boat in the canal
+    # bollards along the sea-wall coping (early-art r4: moorings along the quay edge); 11 cells apart
+    # so they all land on the same phase of the wall's 22 px block bond (one cell each), and the two
+    # boats tied off to them with a sagging line
+    for cx in (2, 13, 35, 46):
+        bollard(v, P(cx), P(38))
+    for (bx, by, ex, ey) in ((P(2) + 8, P(38) + 6, P(3) + 3, P(42) + 10),
+                             (P(35) + 8, P(38) + 6, P(38) + 9, P(43) + 7)):
+        n = max(abs(ex - bx), abs(ey - by)) * 2
+        for i in range(n + 1):
+            t = i / n
+            x = bx + (ex - bx) * t
+            y = by + (ey - by) * t + 6 * math.sin(math.pi * t)
+            v.px(int(round(x)), int(round(y)), col('wood', 1))
     for x in (P(15), P(31) + 8, P(10)):
         v._pending.append(('pile', x, P(45) + 2 if 14 <= x // 16 <= 33 else P(43)))
     v._pending.append(('frog_hide',))

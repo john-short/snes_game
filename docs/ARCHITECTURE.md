@@ -21,22 +21,23 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$91-93`, then `$A6` | enemy pictures (`BANKS` in enemy_gfx.py; tiles LZR-packed since Dec 15, FORMATS.md "Battle art"; `$A7` freed) |
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
-| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
+| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): brindle, brindle_bay (was village, Dec 15), interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
 |  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (tools/lzss.py, 16 KB chunks; about 64% of raw), `LzTilesUpload` (field/map.asm) decodes each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A4` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A4`) |
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
 | `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
-| `$B0+`, `$FC` | maps (mapc `MAP_BANKS`, packed first-fit from `$B0`; `$FC` is the 17th map bank since Dec 15. Maps with an identical metatile list, such as an epilogue copy of a town, share one metatile/attribute table, which brought the 121 maps back to `$B0-$BE`) |
+| `$B0+` | maps (mapc `MAP_BANKS` = `$B0-$BF`, first-fit biggest first). Cells and metatile tables are LZR streams since Dec 15 (FORMATS.md "Map header"): 120 maps fill `$B0-$B8` (about 11 KB left in `$B8`; they needed `$B0-$BF` + `$FC` raw) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 30 backdrops fill `$C0-$CE` (about 73 KB left, `$CF` empty: room for the Meridian scenes and more); `$E9-EA`, `$F0-F5`, `$FC`, `$EE-EF` were freed |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$EE-EF`, `$E9-EA`, `$A7` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 48 tileset banks, about 370 KB free. `$FC` went to the field maps (17th map bank, Dec 15). `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
-| `$FA-FB`, `$F9`, `$FD`, `$EC`, `$E8` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending; `$E8` since the painted Deep Clock rooms filled the maps to `$BF`, and then scripts start straight in the spill) |
+| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$EE-EF`, `$E9-EA`, `$A7` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 48 tileset banks, about 370 KB free. `$FC` went to the field maps (17th map bank) and came back when the maps were LZR-packed (Dec 15). `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
+| `$FB` | dialogue spill after `$FF` (scriptc SPILL_BANKS; headroom: since the maps are LZR-packed, scripts start at `$B9` and end in `$89` with about 7 KB left) |
+| `$FC`, `$FA`, `$F9`, `$FD`, `$EC`, `$E8` | **free** (Dec 15: `$FC` from the maps, the rest from the dialogue spill, when the maps were LZR-packed). Ask the main build thread before taking one |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`, `M7ClockSteps` = 8 x 224-byte palettes from dark to lit) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
@@ -121,7 +122,12 @@ candidates 4 (rows 18-25), shop 8. Battle: message bar cols 1-30 rows 1-4, lists
 
 ## Variable-width text canvases (core/vwf.asm)
 A canvas is a rectangle of unique BG3 tiles mirrored in `vwf_buf`; glyphs are drawn at any pixel position and the
-dirty tile range is uploaded in NMI (at most 48 tiles a frame). Several canvases can be on screen at once, each
+dirty tile range is uploaded in NMI (at most 160 tiles a frame, 48 when the BG3 map goes up in the same NMI: the cap
+is in `nmi_ptr+2`, set by the NMI). `VwfPutChar` draws a glyph in one pass over its 9 pixel rows (shadow = this
+row | the row above, shifted 1 right; masks shifted by the `VwfShiftTab` table, font.py `build_shift`, 4 KB in bank
+$90; scratch `vwf_off/step/s16/b16/tmp` in direct page), ~5x the old per-row routine. `VwfClear` fills by DMA
+through the WRAM port (channel 0, main code only). A full battle Item list opens in ~8 frames and scrolls in ~6, in
+one NMI (no torn rows: `BtListMenu2` waits a frame before the arrows dirty the map). Several canvases can be on screen at once, each
 with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (reset it to 0 afterwards).
 | Tiles (`vwf_base`) | Canvas |
 |---|---|
@@ -130,7 +136,7 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | 168-197 | battle command box (5x6, 9 px rows, window cols 1-7, rows 19-26); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
 | 210-215 | battle list cursor column (1x6) |
 | 216-219 | battle status header "HP" / "LP" (two 2x1 canvases, `BtHdrCanvas`, drawn once a battle) |
-| 234-255 | battle list description strip (22x1, `BtDrawDesc`, col 3 row 10; window rows 9-11 under the list) |
+| 234-250 | battle list description strip (17x1, `BtDrawDesc`, cols 2-18 row 10; window cols 1-19, rows 9-11 under the list, clear of the heroes' turn markers; tests/test_ui_text.py keeps battle descriptions within 136 px) |
 | 256-360 (battle only) | battle status window (21x5 over cols 9-29, rows 21-25, window cols 8-30 rows 19-26, `BtStatusCanvas`): 10 px rows with cursor, name, HP, LP and up to two ailment icons (VWF codes `$80-$85`, `BtsIcon`); BG3 tiles 384-509, free only while `bg3_alt` moves the map |
 | 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
@@ -323,7 +329,8 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 - **lightbeam**: the lighthouse wedge. `StageBuild` turns `phase` into a centre angle, looks up `RelCot` for both
   edges (+-`STAGE_HALF`) and writes WH0/WH1 per line into the `BEAM_TBL` double buffer; the colour window =
   window 1 and colour math adds the warm `LB_R/G/B` inside it (on a night map whose night is colour math, the math
-  is switched off inside instead, so the beam shows true colours). `above ROWS` hangs the source over the player
+  is switched off inside instead, so the beam shows true colours). Soft edge: on every other line (swapping each
+  frame, `frame_count`) `StSpan` pulls both edges in 1 px, so the border dithers instead of stepping hard. `above ROWS` hangs the source over the player
   (the Shoals searchlight).
 - **vista NAME**: the relighting set piece. Loads the Mode 7 world plane (`WorldLoadGfx`, `WorldTideApply` with
   `st_vista` so the field's map buffer is untouched), runs `vs_tend` frames of eased camera (`VistaCamera`: the

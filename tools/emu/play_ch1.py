@@ -199,12 +199,30 @@ def warp_to(x, y, expect):
     return ok
 
 
+STAIR_UP, STAIR_DOWN = (20, 2), (20, 22)   # the harbour stair through the sea wall (ts_brindle.STAIRS)
+
+
+def to_village():
+    """Brindle is two maps cut at the sea wall: from the bay, up the harbour stair."""
+    if n.map_name() == 'brindle_bay':
+        warp_to(*STAIR_UP, 'brindle')
+
+
+def to_bay():
+    if n.map_name() == 'brindle':
+        warp_to(*STAIR_DOWN, 'brindle_bay')
+
+
 def rest_at_inn():
-    """From anywhere in Brindle: Rhee's inn (free), back out."""
+    """From anywhere in Brindle (village or bay): Rhee's inn (free), back out to where we were."""
     stats['inn'] += 1
+    bay = n.map_name() == 'brindle_bay'
+    to_village()
     go(*INN_DOOR); d.wait(80); n.finish()
     go(11, 8); n.talk('up', 1, 50); n.finish()   # Rhee behind her bar
     go(7, 12); d.wait(80); n.finish()
+    if bay:
+        to_bay()
 
 
 def shrine(face='up'):
@@ -242,9 +260,10 @@ go(11, 8); n.talk('up', 1, 50); n.finish()
 print('tonics', d.r8('inventory', S['ITEM_TONIC']))
 warp_to(7, 12, 'brindle')
 
-# ---- level up on the seabed ----
-g = n.grid('brindle')
-lane = [(x, 28) for x in range(22, 31) if not g[28][x]]
+# ---- level up on the seabed (the bay map: y = village y - 20) ----
+to_bay()
+g = n.grid('brindle_bay')
+lane = [(x, 8) for x in range(22, 31) if not g[8][x]]
 a, b = lane[0], lane[-1]
 print('grinding between', a, b)
 t0 = time.time()
@@ -259,6 +278,7 @@ if h < mh:
     rest_at_inn()
 
 # ---- lighthouse ----
+to_village()
 warp_to(41, 7, 'lh_base')
 warp_to(11, 4, 'lh_stair')
 go(10, 7); n.talk('up', 1, 50); n.finish()
@@ -286,7 +306,11 @@ if low(80) or d.r16('chars', 10) < 10:          # HP or LP short: one more shrin
 # ---- the cave ----
 ok = True
 try:
+    tries = 0
     while not go(33, 26, careful=True) or low(60):   # floor 1 to the stairs, retreating to the shrine when hurt
+        tries += 1
+        if tries > 25:
+            raise GameOver(f'cannot cross Gull Cave floor 1 at lv {lv()}')
         warp_to(4, 3, 'lh_base'); go(9, 10); shrine('up'); warp_to(3, 8, 'gull_1')
     warp_to(33, 27, 'gull_2') or warp_to(34, 27, 'gull_2')
     snap('gull 2')
@@ -300,7 +324,11 @@ try:
         f = S['F_DRAINED']
         return bool(d.r8('flags', f // 8) & (1 << (f % 8)))
     for _ in range(4):                      # a fight on the wheel's cell can eat the talk
+        tries = 0
         while not go(40, 4, careful=True):
+            tries += 1
+            if tries > 25:                  # fail fast instead of looping forever (a no-grind run at L2)
+                raise GameOver(f'cannot reach the sluice wheel at lv {lv()}')
             hub_heal()
         n.talk('up', 1, 50); n.finish()
         if drained():
@@ -310,7 +338,11 @@ try:
         raise GameOver('sluice not turned')
     if not ready():
         hub_heal()
+    tries = 0
     while not go(30, 20, careful=True):
+        tries += 1
+        if tries > 25:
+            raise GameOver(f'cannot reach the stair down at lv {lv()}')
         hub_heal()
     if low(70):
         hub_heal(); go(30, 20)
@@ -325,7 +357,11 @@ try:
                 return
         print('  (gull 3 shrine did not heal)')
     top_heal()
+    tries = 0
     while not go(21, 27, careful=True):    # hurt: heal at the nearer shrine (top, or the last light below)
+        tries += 1
+        if tries > 25:
+            raise GameOver(f'cannot reach the den at lv {lv()}')
         up, down = n.path(22, 5), n.path(21, 27)
         if up is not None and down is not None and len(down) < min(len(up), 8):
             go(21, 27)                     # the den's light is only a few steps on

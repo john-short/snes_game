@@ -1590,14 +1590,14 @@ MnEquip:
  jsr MnSfxConfirm
 @back:
  jsr MnCursorOff
- ; clear the candidate list (the window interior: cols 2-29, rows 17-25)
+ ; clear the candidate list (the window interior: cols 2-29, rows 18-25)
  lda #2
  sta t0
- lda #17
+ lda #18
  sta t1
  lda #28
  sta t2
- lda #9
+ lda #8
  sta t3
  jsl Bg3FillRect
  jsr MnEquipSlots
@@ -1649,9 +1649,9 @@ MnEquipScreen:
  stz m_mcur
  jsr MnPortraitsClear
  jsr MnDescWin
- MWIN 1, 4, 16, 13
- MWIN 17, 4, 14, 13
- MWIN 1, 16, 30, 11           ; candidates: rows 17-25 inside the frame (TV-safe bottom row 26)
+ MWIN 1, 4, 16, 14             ; rows 4-17: Lck (row 15) clear of the frame (UI review r3 P2-2)
+ MWIN 17, 4, 14, 14
+ MWIN 1, 17, 30, 10           ; candidates: rows 18-25 inside the frame (TV-safe bottom row 26)
  lda #3
  sta t0
  lda #5
