@@ -591,9 +591,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   `VWF_FIELD_TILES`. Battle tiles 216-233 and 382-383 are the only free ones now.
 - The battle status rows are 12 px apart on one canvas, so two members share a tile row: no per-member palette.
   The active member gets the cursor glyph, a fallen one the KO icon (no gold or grey names).
-- Event flag numbers come from scriptc's first-use order and shift when scripts change, so an SRAM save from an
-  older build reads the wrong flags (the file screen showed "Chapter 8" at the Rime Light). Test the file screen
-  with saves made from states of the same build (`mksave`-style), not an old `.srm`.
+- Event flag numbers come from scriptc's first-use order and map ids from the sorted map files, so both shift
+  between builds. The file screen therefore shows the chapter and location stored in the file meta at save time
+  (FORMATS.md, `SAVE_STAMP`), not ones worked out from flags or the map id; only files saved before the meta show
+  "Older save". Loading such a file can still restore flags that mean other things now.
 - `VwfSync` (inside every `VwfOpen`) waits for the whole dirty range, and a tap that lands during that wait is
   lost (WaitFrame consumes it). The battle status canvas (126 tiles at 256+) merged into the message range made
   each sync ~8 frames and the bots' boss win rates fell (Vash 100% -> 44%). It now has its own range
