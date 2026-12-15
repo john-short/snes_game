@@ -512,24 +512,38 @@ def dais_frozen(r=20):
 # flags in blue; now the walls are frost-glazed granite under a snow cap with icicles hanging from
 # the coping and rime feathers at the foot, and the floors are big granite flags half glazed with ice.
 def rimeflags_tex(seed):
-    """Big granite flags (wrapped Voronoi, like the Skerry's basalt: no brick lattice), close frost-grey
-    tones, lit on the upper left, rime white in a few joints."""
+    """(art r3: the Voronoi flags read as the Skerry's hex cobble) big rectangular granite flags,
+    32 px period: two courses 16 px deep, flags 10-22 px long and staggered, close frost-grey tones lit
+    on the upper left, rime white packed in some joints and a hair frost crack across a few flags."""
     r = random.Random(seed)
-    pts = [(4 + r.uniform(-1, 1), 4 + r.uniform(-1, 1)), (12 + r.uniform(-1, 1), 2 + r.uniform(-1, 1)),
-           (8 + r.uniform(-1, 1), 11 + r.uniform(-1, 1)), (15 + r.uniform(-0.5, 0.5), 12 + r.uniform(-1, 1))]
-    tone = [r.choice((0, 1, 1, 1)) for _ in pts]
-    vor = TT._periodic_voronoi(pts)
-    c = Canvas(16, 16)
     FLAG = TF.FLAG
-    for y in range(16):
-        for x in range(16):
-            i, gap, _ = vor[y][x]
-            if gap < 0.8:
-                c.set(x, y, SNOW[0] if (x * 3 + y * 7 + seed) % 11 == 0 else P(1, 2))
-                continue
-            up = vor[(y - 1) % 16][x][1] < 0.8 or vor[y][(x - 1) % 16][1] < 0.8
-            t = tone[i]
-            c.set(x, y, FLAG[t + 1] if up else FLAG[t])
+    c = Canvas(32, 32)
+    for row in range(2):
+        y0 = row * 16
+        x = r.randrange(0, 8) + row * 9
+        cuts = []
+        while len(cuts) < 3:
+            cuts.append(x % 32)
+            x += r.randrange(10, 16)
+        cuts = sorted(set(cuts))
+        for k, cx in enumerate(cuts):
+            nx = cuts[(k + 1) % len(cuts)] + (32 if k + 1 == len(cuts) else 0)
+            t = r.choice((0, 1, 1, 1))
+            crack = r.random() < 0.45
+            cy = r.randrange(4, 12); slope = r.choice((-1, 1)) * r.uniform(0.15, 0.4)
+            for xx in range(cx, nx):
+                for yy in range(y0, y0 + 16):
+                    X_ = xx % 32
+                    if xx == cx or yy == y0:
+                        c.set(X_, yy, SNOW[0] if r.random() < 0.18 else P(1, 2))
+                    elif xx == cx + 1 or yy == y0 + 1:
+                        c.set(X_, yy, FLAG[t + 1])
+                    else:
+                        c.set(X_, yy, FLAG[t])
+                if crack and cx + 2 < xx < nx - 2:
+                    yc = int(y0 + cy + (xx - cx) * slope)
+                    if y0 + 2 < yc < y0 + 15:
+                        c.set(xx % 32, yc, SNOW[0] if (xx % 3) else P(1, 2))
     return c
 
 
@@ -661,7 +675,8 @@ def rooms():
     seal = (C(20), C(9) - 4, C(25), C(11) + 4)
     R['rime_2'] = dict(
         w=28, h=24, seed=138, kind='flags', wall='brick',
-        floor=[('ell', C(14), C(16), C(12.5), C(6.5)), ('rect', C(4), C(18), C(6), C(24)),
+        # (art r3: one non-oval room per tower) the keeper's study is a squared room with rounded corners
+        floor=[('rrect', C(1.5), C(9.5), C(26.5), C(22.5), 40), ('rect', C(4), C(18), C(6), C(24)),
                ('rect', C(21), C(9), C(24), C(11))],
         features=[(C(21), 'arch', C(11)), (C(6), 'window_moon'), (C(10), 'banner'), (C(14), 'window_moon'),
                   (C(17), 'rack')],
