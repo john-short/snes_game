@@ -403,6 +403,7 @@ script g_journal
   text "\"The lamp did not fail. It was smothered. The inspector's guard had shut over the wick like a jaw: black iron, stamped with a fouled anchor. No hand closed it.\""
   text "\"Who would put out a light on purpose? The hum runs east, toward the abbey on its rock. The bells answer the Clock. The answer is there.\""
   text "\"The Sunken Abbey lies east of Port Gallow, past the Mawline. If the sea is truly gone, I can walk it. I still have the Varrin chart.\""
+  emote player music 40
   text "Mira[happy]: Walk to the abbey, across the seabed, with a crab after his oil. Of course he would."
   pose player none
   emote player anger 50

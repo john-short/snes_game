@@ -34,6 +34,7 @@ script c7_home
   text "Then it went out again. Further than it has ever gone."
   text "Rhee: Durrow's boys were up on the headland at dawn. They say there's a hole in the sea where the deep channel was. They say the Meridian's gone down into it, stern lights and all."
   text "Hob: Not a hole. A basin. My mother called it the Gate. She said Brindle was built on its lid."
+  emote player dots 40
   text "Mira[sad]: The drowning hole. Corin said the Admiralty poured lead into it, a hundred years ago."
   emote pell sweat 40
   text "Pell[angry]: That's not the kind of thing you say to children."
@@ -41,6 +42,7 @@ script c7_home
   text "Mira[sad]: You're not coming."
   text "Hob: I'm keeping a lamp. Somebody has to, and I can do it sitting down. Go on. Rhee will feed me broth until you're back."
   text "Rhee: I will, and he'll complain about it."
+  emote tamsin dots 40
   text "Tamsin[sad]: If Corvane went down there with the Meridian, he's gone down to hold the lid on it. Whatever's under it, he means to starve it to death or die watching."
   text "Osk[angry]: Then we ask him."
   heal
@@ -112,6 +114,7 @@ script c7_stair_init
   text "Pell: It's glass. Clockwright glass. It has held the whole Lantern Sea up off this stair for longer than there have been lighthouses."
   text "Osk[angry]: I didn't say it would break. I said I don't like it."
   text "Tamsin: The Admiralty charts mark a reef here. Just a reef. Forty fathoms, foul ground, keep off."
+  emote player anger 40
   text "Mira[angry]: They knew."
   text "Tamsin[sad]: Somebody did. Somebody always does."
 done:
@@ -153,6 +156,7 @@ script c7_marine
   text "Marine: I was on watch with two of them. Mattock and Varley. I'd know their coats anywhere."
   ask "Tell him to go home?"
   choice -> stay
+  emote tamsin music 40
   text "Tamsin[happy]: Go up the stair, sailor. Follow the lamps. Brindle's at the top, and there's a woman there who makes broth whether you want it or not."
   text "Marine: ...Aye, Lieutenant."
   setflag G7_MARINE
@@ -419,6 +423,7 @@ script c7_duel
   text "He unbuckles his pistols, belt and all, and puts them into Tamsin's hands: old Admiralty steel, the locks bright from twenty years of cleaning."
   text "Corvane: And these. They've never missed anything I aimed at. I aimed at the wrong things."
   text "Corvane: Miss Tolle."
+  emote player dots 40
   text "Mira[sad]: Admiral."
   text "Corvane: Your mother would have done it sooner."
   text "Corvane: Get off my ship. All of you. Run."
@@ -464,7 +469,10 @@ camp:
   if C7_END -> done
   setflag C7_END
   music camp
-  move player up2 face_up
+  hide 2
+  setpos player 13 25
+  face player up
+  glow 54 94 14 warm
   party osk 10 11 23 right
   party pell 11 15 24 left
   party tamsin 12 14 22 down
@@ -475,12 +483,14 @@ camp:
   text "Pell[happy]: I'd like it noted that we are, as far as I know, the first people to light a fire inside the Seabed Gate."
   text "Osk[happy]: Noted. By who?"
   text "Pell[happy]: By me. I'm the one with the book."
+  pose 12 sit
   text "Tamsin sits a little away from the fire with a belt of old pistols across her knees and a folded letter in her hand. She doesn't open it. She knows what it says."
   text "Mira[sad]: You can tell her about the bit with the lamp. Imogen. That he opened it."
   text "Tamsin[sad]: I'll tell her all of it. The stars too. She ought to have the whole thing. He'd have hated that."
   text "Tamsin[happy]: ...He'd have hated it and he'd have checked my figures."
   text "Osk: My mother used to say a keeper is somebody who'd rather be cold than let the lamp be. I always thought it was a nice thing to say. I didn't know it was a description."
   text "Pell: Mira. Down there. Do you think it knows we're coming?"
+  emote player dots 40
   text "Mira[sad]: I think it's been listening for a long time. Longer than anybody's been talking."
   text "Mira: When we get to the bottom, I don't want to fight it. I'll fight it if I have to. I just don't want it to be the first thing I do."
   emote osk heart 40
@@ -492,9 +502,11 @@ camp:
   text "Pell[sad]: It's slow. It's so slow."
   text "Mira: Then we'll go and wind it."
   wait 30
+  glow off
   hide 10
   hide 11
   hide 12
+  show 2
   text "In the morning (if it is morning, this far down) the way through the north arch is waiting. The gun crew's quartermaster has set out his wares by the lamp."
 done:
   end

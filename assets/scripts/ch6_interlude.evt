@@ -67,6 +67,7 @@ script a6_tide_call
   text "Osk: It's running for the Sump. From the Skerries and from the Banks both. Where it meets..."
   text "Mira: The abbey rock."
   text "Tamsin: The Tidewives. Their camp is in the court under the abbey. Below the doors."
+  emote player dots 40
   text "Mira[sad]: They don't know. They think the sea's asleep. They'll be round their fire."
   text "Osk[angry]: Then we race it. Get aboard, keeper. Don't let her stop for anything."
   setflag IA_RACE
@@ -238,6 +239,7 @@ script a6_child
   text "Bel: If I can't see it, it can't see me."
   text "Mira[happy]: That works for crabs. It doesn't work for the sea. Come on. Ama's waiting, and I've got a lantern."
   text "Bel: ...A real one?"
+  emote player music 40
   text "Mira[happy]: A real one."
   setflag IA_CHILD
   hide self
@@ -293,6 +295,7 @@ script a6_safe
   text "Sister Wren: Mother, no..."
   text "Mother Sallow: Don't follow me, keeper. You've done enough. You've done far, far too much."
   text "She goes down the steps on her stick, to the west door, where the sisters keep the reed boats, and nobody stops her. Nobody quite knows how."
+  emote player dots 40
   text "Mira[sad]: ...Wren. What sleeps in the Sump?"
   text "Sister Wren: Come to the Mire, and I'll show you. I'll go ahead with the boats. I'm not letting her do this alone. And I'm not letting her be right."
   text "Osk[surprised]: The Gristle. Listen."

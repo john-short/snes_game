@@ -598,7 +598,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   Mira alone; use `calm` (or a solo encounter group) whenever a scene ends with a smaller party on a fight map.
 - **Party actors under the box.** A spawned actor standing in the bottom 64 px of the screen is behind the dialogue
   box: stand them higher, `pan` up, or use `boxtop on`. Since staging r3 the box does this itself (`boxtop auto`,
-  TextPlace in script.asm) for Mira, spawns 10-15 and cast companions; map NPCs don't count.
+  TextPlace in script.asm): it counts every actor on screen under each box position. A first version counted only Mira and the scene actors and moved the box over the Tern's picket; count everyone.
 - **cast + spawn into the same slots crosses names.** `cast` used to take the highest idle slots (15, 14, 13) and a
   later `spawn 13 ...` in the scene overwrote them, so `emote pell` landed on Osk and Hask's cast sprites flickered
   through other graphics. Cast now takes idle slots 1-9; still never spawn a member and cast them in one scene.

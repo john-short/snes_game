@@ -1248,9 +1248,9 @@ TextArrowX:              ; X = bg3_buf offset of the box's bottom-right inner ce
  tax
  rts
 
-; Where a new box goes: text_mode 1 top, 2 bottom, 0 auto = top while a script runs and Mira, a
-; script-spawned actor (slots 10-15) or a cast companion stands in the lower part of the screen the
-; bottom box would cover (screen y TEXT_AUTO_Y..199).
+; Where a new box goes: text_mode 1 top, 2 bottom, 0 auto = while a script runs, the top if more actors
+; stand where the bottom box would cover them (screen y TEXT_AUTO_Y..215; Mira counts twice) than where
+; the top box would (screen y < 64); otherwise the bottom.
 TEXT_AUTO_Y = 112
 TextPlace:
  .ai16
@@ -1269,48 +1269,43 @@ TextPlace:
  lda field_mode
  and #$00FF
  beq @bottom             ; (no script: a sign or NPC line keeps the bottom box)
- ldx #0                  ; Mira (slot 0), then the scene's actors: script spawns 10-15
+ stz tp_low
+ stz tp_high
+ ldx #0                  ; every actor on screen: count who the bottom box and who the top box would cover
 @one:
  lda actor_flags,x
  and #AF_ACTIVE
  beq @next
+ lda actor_x,x
+ sec
+ sbc cam_x
+ cmp #256
+ bcs @next               ; off screen sideways
  lda actor_y,x
  sec
  sbc cam_y
- bmi @next
  cmp #TEXT_AUTO_Y
- bcc @next
- cmp #200
- bcc @top                ; low on screen, and not off its bottom
-@next:
+ bcc @hi
+ cmp #216
+ bcs @next
+ inc tp_low              ; under the bottom box
  cpx #0
- bne +
- ldx #10 * 2 - 2
-+
+ bne @next
+ inc tp_low              ; (Mira counts double)
+ bra @next
+@hi:
+ cmp #64
+ bcs @next
+ inc tp_high             ; under the top box
+@next:
  inx
  inx
  cpx #NUM_ACTORS * 2
  bcc @one
- ldy #0                  ; and the cast companions (stage cast_slot)
-@cast:
- ldx cast_slot,y
- beq @cnext
- lda actor_flags,x
- and #AF_ACTIVE
- beq @cnext
- lda actor_y,x
- sec
- sbc cam_y
- bmi @cnext
- cmp #TEXT_AUTO_Y
- bcc @cnext
- cmp #200
- bcc @top
-@cnext:
- iny
- iny
- cpy #8
- bcc @cast
+ lda tp_low
+ cmp tp_high
+ beq @bottom
+ bcs @top                ; more people under the bottom box than the top one
  bra @bottom
 
 TextOpen:
