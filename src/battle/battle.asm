@@ -167,6 +167,10 @@ BtInit:
  sta BG1SC
  lda #(VRAM_BG2_MAP >> 8) & $FC
  sta BG2SC
+ lda #(VRAM_BG3_MAP_BT >> 8) & $FC
+ sta BG3SC               ; BG3 map moves up: tiles 384-511 hold the status canvas
+ lda #1
+ sta bg3_alt
  lda #$17
  sta tm_shadow
  stz ts_shadow
@@ -460,14 +464,14 @@ BtSetupEnemy:
 ; write it into the BG1 shadow map with palette (slot-2).
 ; party slot positions: centre x and feet y (slot 0 at the top). A checker of
 ; two columns 38 px apart, rows 18 px apart, all feet on the backdrop floor
-; (y 94-158). The painted figures (battle_party.py) are ~40 px tall in a
+; (y 92-152, the last on the status window's top edge). The painted figures (battle_party.py) are ~40 px tall in a
 ; 48x48 frame; same-column members are 42-44 px apart so a head never meets the
 ; feet above it, and a right-column member's 14 px step forward
 ; (BtAttackAnim) stops short of the left column (sprite review r1).
 PartyPosX:
  .dw 186, 224, 186, 224
 PartyPosFeet:
- .dw 94, 116, 138, 158
+ .dw 92, 113, 134, 152      ; feet rows; the last one sits on the status window top (bt_draw BTS_WROW)
 
 BtPlaceEnemyGfx:
  .ai16
@@ -545,7 +549,7 @@ BtPlaceEnemyGfx:
  clc
  adc #VRAM_BG12_TILES
  phy
- jsl VramUploadNow
+ jsl LzrUpload           ; tiles are LZR chunks (enemy_gfx.py, tools/lzr.py); t0-t7 clobbered
  ply
  lda bt_temp+6
  sta bt_temp+2
@@ -616,6 +620,8 @@ BtPlaceEnemyGfx:
  asl a
  sta t3                  ; shadow offset of row start
  ldy #0                  ; map index (bytes)
+ lda b_w,x
+ sta t4                  ; w again (LzrUpload clobbered t4)
  lda b_h,x
  sta t5
 @row:

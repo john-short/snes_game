@@ -64,6 +64,10 @@ Nmi:
  lda #$80
  sta VMAIN
  ldx #VRAM_BG3_MAP
+ lda bg3_alt
+ beq +
+ ldx #VRAM_BG3_MAP_BT    ; battle
++
  stx VMADDL
  lda #$01            ; 2 regs write once
  sta DMAP0

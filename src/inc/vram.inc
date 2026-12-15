@@ -2,6 +2,7 @@
 VRAM_BG12_TILES = $0000   ; 4bpp, 1024 tiles
 VRAM_BG3_TILES  = $4000   ; 2bpp
 VRAM_BG3_MAP    = $4C00   ; 32x32
+VRAM_BG3_MAP_BT = $5400   ; in battle (bg3_alt): BG1/BG2 maps are 32x32 there, so BG3 tiles 384-511 ($4C00) become text tiles
 VRAM_BG1_MAP    = $5000   ; 64x32
 VRAM_BG2_MAP    = $5800   ; 64x32
 VRAM_OBJ_TILES  = $6000   ; 4bpp, 512 tiles
