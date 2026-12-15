@@ -17,7 +17,7 @@ script b6_shelf_init
   spawn 12 sailor 19 10 down
   spawn 13 sailor 11 12 right
   spawn 14 hannah 21 12 left
-  spawn 15 sailor 16 11 down
+  spawn 15 sailor 17 12 down
   music fort
   fadein
   wait 20
@@ -40,7 +40,7 @@ script b6_tern
   face player up
   party tamsin 0 15 21 up
   party osk 0 17 21 up
-  party pell 0 18 21 up
+  party pell 0 19 21 up
   move player up4
   text "Voice: That's far enough! Admiralty picket, Rime Shelf! Heave to and show your colours!"
   move tamsin up4
@@ -48,7 +48,7 @@ script b6_tern
   move pell up4
   emote tamsin excl 50
   text "Tamsin[surprised]: ...Wick?"
-  move 10 down2
+  move 10 down
   text "The man at the front is broad and grey-bearded, in a lieutenant's coat that doesn't fit him across the shoulders. He lowers his glass very slowly."
   text "Wick: Lieutenant Hale."
   text "Tamsin[surprised]: Wick Aldous. You're wearing a lieutenant's coat."
@@ -58,8 +58,7 @@ script b6_tern
   text "Ness: I said she'd be the one arguing with whoever was steering."
   emote osk dots 40
   text "Osk: She was."
-  move tamsin up
-  face tamsin up
+  move tamsin left up face_up
   text "Tamsin: Stand aside, Wick. We're going up to the Rime Light."
   text "Wick: I can't, ma'am. You taught me I can't. It's in the book. You read it to us every Sunday."
   if KESTREL_LOG -> talk
@@ -107,7 +106,7 @@ talk:
   move 14 left
   text "Hannah: I'm going home, Wick. You can put it in the book."
   text "Dace Fell, who never says a word, drops his too, and goes and stands next to Hannah."
-  move 15 right2
+  move 15 right
   emote 10 sweat 50
   text "Wick: ...Ah, damn the book."
   text "Wick: Tern's company. Stand down. ...Welcome aboard, Lieutenant. Captain. Whatever you are now."
@@ -117,16 +116,30 @@ talk:
 stood:
   setflag IB_STOOD
   fadeout
+  # a ring round the brazier (13,11): Mira's party on the near side, the Tern's crew across the fire, so the
+  # speakers can be told apart (review r8: the party stood mixed into the picket)
   setpos player 13 13
   face player up
   setpos tamsin 15 12
   face tamsin left
-  setpos osk 11 10
+  setpos osk 10 12
   face osk right
-  setpos pell 11 12
-  face pell right
-  setpos 13 9 12
-  face 13 right
+  setpos pell 11 13
+  face pell up
+  setpos 10 13 9
+  face 10 down
+  setpos 13 11 9
+  face 13 down
+  setpos 14 15 9
+  face 14 down
+  setpos 15 17 10
+  face 15 left
+  setpos 11 10 8
+  face 11 down
+  setpos 12 16 7
+  face 12 down
+  # the hail's pan left the camera on the beach: frame the ring
+  pan 14 11 8
   music camp
   fadein
   text "A fire on the sand in the Tern's lee. Hannah makes a stew out of the Tern's hold and Osk's pack, and nobody asks which is which."

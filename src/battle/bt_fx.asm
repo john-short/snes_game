@@ -490,10 +490,14 @@ FxTear:
  ldx #0
 @f:
  phx
- ; amplitude 3f, phase 6f
+ ; amplitude 2f up to 20 px, phase 6f (3f up to 64 px read as VRAM corruption over pale maps: cutscene
+ ; review r8, the Meridian stern)
  txa
  asl a
- adc 1,s
+ cmp #21
+ bcc +
+ lda #20
++
  sta fx_s+12
  ldy #0
 @l:
@@ -543,26 +547,10 @@ FxTear:
  bne @l
  plx
  phx
- ; a fine mosaic grain after the tear has opened (BG1 BG2), white creeps in over the last 10 frames. Capped at
- ; 4 px blocks (size 3): 16 px blocks over the white read as garbage tiles (cutscene review r7, Rime top)
- txa
- sec
- sbc #12                  ; a fine grain only (size 0-3 from frame 12)
- bpl +
- lda #0
-+
- lsr a
- cmp #4
- bcc +
- lda #3
-+
- asl a
- asl a
- asl a
- asl a
- ora #$0003
+ ; no mosaic: even 4 px blocks over the shear read as garbage tiles (cutscene reviews r7 Rime top, r8 Meridian);
+ ; the white creeps in over the last frames instead
  A8
- sta mosaic_shadow
+ stz mosaic_shadow
  A16
  lda 1,s
  sec
@@ -573,9 +561,9 @@ FxTear:
  asl a
  asl a
  asl a
- cmp #32
- bcc +
- lda #31
+ cmp #21                  ; half-white at most: a full white dimmed to black passed through a flat mid-grey
+ bcc +                    ; frame that read as a glitch (cutscene review r8, Lantern top)
+ lda #20
 +
  ora #$E0
  A8

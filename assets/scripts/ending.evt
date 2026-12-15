@@ -342,12 +342,14 @@ script e8_ep_road
 script e8_ep_veil
   hide player
   # on the step below the fountain (the Dec 14 Veil: the basin fills 22-25 x 13-16)
+  # Pell on the step, his students in an arc below him; Solenne on the step two along, close enough to read
+  # (review r8: a flat row of backs, and Solenne lost at the edge)
   spawn 10 pell 23 17 down
   spawn 11 scholar 21 19 up
-  spawn 12 novice 23 19 up
+  spawn 12 novice 23 20 up
   spawn 13 villager_f2 25 19 up
-  spawn 14 solenne 27 17 left
-  spawn 15 fenwick 17 19 right
+  spawn 14 solenne 26 17 left
+  pan 23 18 8
   music veil
   fadein
   text "Veil."
@@ -361,13 +363,15 @@ script e8_ep_veil
   text "Solenne: From Hob Tolle. Forty years I've waited for that man to write me one civil word. 'Dear Solenne, you were right about the Codex. You were wrong about the footnotes. Hob.'"
   text "Solenne: I'll write back tonight. It'll take me a week to be sufficiently rude."
   # the clerks file in behind Fenwick during their line (review r7: they were only narrated)
-  spawn 8 proctor 13 19 right
-  spawn 9 proctor 11 19 right
-  walk 15 right2 face_up
-  walk 8 right2 face_up
-  walk 9 right2 face_up
+  # a slanted file coming in from the west, not a row
+  spawn 15 fenwick 14 19 right
+  spawn 8 proctor 12 20 right
+  spawn 9 proctor 10 21 right
+  walk 15 right4 face_right
+  walk 8 right5 face_right
+  walk 9 right6 face_right
   text "Behind her, a row of clerks in Proctors' grey are carrying books up the Archive steps. Proctor Fenwick is at the front."
-  face 15 right
+  walkwait
   text "Proctor Fenwick: We asked to be filed again. Properly, this time. By choice. Under H, for Helped."
   ifnot UNFILED_DONE -> out
   text "In the window of a small room in the Archive tower, a room with a window and a name on the door, a staff of dark glass catches the light. Starglass. It's being used to hold up a stack of marking."

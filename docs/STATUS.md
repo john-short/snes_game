@@ -2055,6 +2055,23 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r8 (review r8 5.5/10 fixes, milestones/cutscene-r8, Dec 15)
+- Turn-to-speaker: on every speaker header, the party and the last speaker turn to face whoever talks
+  (ARCHITECTURE "Turn-to-speaker"; `autoface off` opts a script out).
+- `cast` leaves a clear tile round everyone (NearGap); `party M SLOT rel DX DY DIR` for walk-ups from behind Mira
+  (Rime isle, Lantern top, Gale top, the duel).
+- stage_test `--lint` also checks walking pairs and party members on solid tiles; lint-clean: Gallow office,
+  Veil study (both), barracks (3 scenes), Hask, Gale top, Kestrel, Gate mouth + camp, Brask, gun crews, duel,
+  heart, shelf_edge (talk path), Rime isle (both), clock keepers, ep_morning, ep_gallow, ep_veil. Left on purpose:
+  ep_roof (Tamsin beside Imogen at the parapet).
+- Placements: Veil desk (Mira a row in front of it), Gallow office (Osk aside; Mira steps back from Durrow), Gate
+  camp ring clear of the fire ring, Meridian gun captain steps back, barracks huddle round the bunk (no bed tiles),
+  shelf_edge camp ring round the brazier with the crew across the fire, ep_veil arc + Solenne beside Pell.
+- Boss battle entry: no mosaic, a 20 px wave and a half-white burn (the full white dimmed through a flat grey frame).
+- Yes/No: a one-line question puts the window inside the box at its right end (it covered the actors).
+- Open: the half-line at the top of the box (seen in 3 packs, not reproduced: likely a BG3 map upload split over
+  two frames when the box redraws), narrated-not-shown P2s (books, Hob's stick, Teo carried), dead holds.
+
 ## Parallel walks (Dec 15, after review r7)
 - New stage ops `walk ACTOR steps...` and `walkwait`: people walk while dialogue runs (ARCHITECTURE "Parallel
   walks"). Used for the Tidewives' climb to the chancel (during "come up the steps", slow speed), Teo on the Gallow

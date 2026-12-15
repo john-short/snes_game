@@ -12,10 +12,15 @@ flags and position in place, run one event script and record it.
     --text N            frames between A presses while a text box is open (default 40)
     --scale S           screenshot scale (default 1)
     --after A,B,...     flags to clear after the arrival (the map's init has run), before the script
-    --lint              report sprites that overlap while a text box is up (see below)
-The lint looks at every frame of the scene, at actors that have stood still for 8+ frames and are on screen,
-and reports OVERLAP (under 16 px apart across and 24 px up/down: one hides the other) and TOUCH (side by side
-with no gap, or one a tile straight below another); --strict also counts diagonal neighbours. With --lint, exit 3 when any pair overlaps.
+    --lint              report sprites that clump or stand on furniture (see below)
+    --strict            the lint also counts diagonal neighbours
+    --nowalk            the lint skips pairs where one is walking
+The lint looks at every frame of the scene at the actors on screen and reports OVERLAP (under 16 px apart
+across and 24 px up/down: one hides the other) and TOUCH (side by side with no gap, or one a tile straight
+below another). Actors that stood still 8+ frames count at once; a pair where one is walking counts after 6
+frames in a row too close ('walk': walk-ups and arrivals). Mira and anyone beside her when the script starts
+(she talked to them from there) are skipped until one of them moves. SOLID: a party member standing still on a solid
+metatile (desk, bed, fire ring). With --lint, exit 3 when anything is found.
 It uses the FieldMain test hook `dbg_script` (stage RAM, field/stage.asm docs).
 Writes OUTDIR/fNNNNN.png and prints a line per kept frame with the script's state.
 Exit 0 when the script ran to its end.
@@ -51,6 +56,7 @@ def main():
     ap.add_argument('script')
     ap.add_argument('--flags', default=''); ap.add_argument('--clear', default=''); ap.add_argument('--after', default='')
     ap.add_argument('--lint', action='store_true'); ap.add_argument('--strict', action='store_true')
+    ap.add_argument('--nowalk', action='store_true')
     ap.add_argument('--party', default='mira,osk,pell,tamsin')
     ap.add_argument('--dir', default='up')
     ap.add_argument('--every', type=int, default=6); ap.add_argument('--max', type=int, default=6000)
@@ -101,12 +107,28 @@ def main():
     spr = {v: k for k, v in consts('build/gfx/sprites.asm', 'SPR_').items()}
     overlaps = {}
     moved = {}                               # actor -> (x, y, frame its position last changed)
+    near = {}                                # (i1, i2) -> consecutive frames a walking pair has been too close
+    lint_from = [None]                       # the first frame the lint looked at
+    talk = set()                             # Mira and whoever she was talking to, where the script found them
+    PARTY_GFX = (0, 1, 2, 3)                 # mira, osk, pell, tamsin: never stand on furniture
+
+    def solid(tx, ty):
+        mw, mh = d.r16('map_w'), d.r16('map_h')
+        if not (0 <= tx < mw and 0 <= ty < mh):
+            return True
+        i = 0x10000 + ty * mw + tx            # MAP_BUF $7F0000 / MAP_HI $7F8000 (WRAM offsets)
+        mt = w[i] | (w[i + 0x8000] << 8)
+        return bool(w[(sym['mt_attr'] & 0x1FFFF) + mt] & 1)   # MT_SOLID (mt_attr lives at $7E4000)
 
     def lint(frame):
-        """Every frame of the scene (not only with a box up): actors that have stood still for 8+ frames.
+        """Every frame of the scene (not only with a box up).
         OVERLAP: one hides the other (under 16 px apart across and 24 up/down). TOUCH: no gap between them
         (side by side 16 px apart on one row, or one a tile straight below the other): reviewers read both
-        as a clump."""
+        as a clump. Pairs of actors that stood still 8+ frames count at once; a pair where either is walking
+        counts once it has been too close for 6 frames in a row (walk-ups and arrivals, r8), tagged 'walk'.
+        SOLID: a party member standing still on a solid metatile (a desk, a bed, a fire ring)."""
+        if lint_from[0] is None:
+            lint_from[0] = frame
         cx, cy = d.r16('cam_x'), d.r16('cam_y')
         vis = []
         for i in range(16):
@@ -115,17 +137,24 @@ def main():
                 moved.pop(i, None)
                 continue
             x, y = d.r16('actor_x', i * 2), d.r16('actor_y', i * 2)
-            px, py, since = moved.get(i, (None, None, frame))
+            # first seen in the scene's first frame: already standing; appearing later: just arrived
+            px, py, since = moved.get(i, (x, y, frame - 8 if frame == lint_from[0] else frame))
             if (px, py) != (x, y):
                 moved[i] = (x, y, frame)
+                since = frame
+            if not (-16 < x - cx < 256 and -16 < y - cy < 224):
                 continue
-            if frame - since < 8:
-                continue                     # walking, or just arrived: not a formation yet
-            if -16 < x - cx < 256 and -16 < y - cy < 224:
-                vis.append((i, x, y, spr.get(d.r16('actor_gfx', i * 2), '?')))
+            g = d.r16('actor_gfx', i * 2)
+            still = frame - since >= 8
+            vis.append((i, x, y, spr.get(g, '?'), still))
+            if still and g in PARTY_GFX and x % 16 == 0 and y % 16 == 0 and solid(x // 16, y // 16):
+                key = (i, i, 'SOLID')
+                if key not in overlaps:
+                    overlaps[key] = (frame, spr.get(g, '?'), x, y, 'tile', x, y)
+        seen = set()
         for j in range(len(vis)):
             for k in range(j + 1, len(vis)):
-                (i1, x1, y1, g1), (i2, x2, y2, g2) = vis[j], vis[k]
+                (i1, x1, y1, g1, s1), (i2, x2, y2, g2, s2) = vis[j], vis[k]
                 dx, dy = abs(x1 - x2), abs(y1 - y2)
                 if dx < 16 and dy < 24:
                     kind = 'OVERLAP'
@@ -133,17 +162,33 @@ def main():
                     kind = 'TOUCH'
                 else:
                     continue
+                if frame == lint_from[0] and i1 == 0:
+                    talk.add((i1, i2, x1, y1, x2, y2))   # Mira talked to them from here: not staging
+                if (i1, i2, x1, y1, x2, y2) in talk:
+                    continue
+                if not (s1 and s2):
+                    seen.add((i1, i2))
+                    near[(i1, i2)] = near.get((i1, i2), 0) + 1
+                    if near[(i1, i2)] < 6 or a.nowalk:
+                        continue
+                    kind += ' walk'
                 key = (i1, i2, kind)
                 if key not in overlaps and (i1, i2, 'OVERLAP') not in overlaps:
                     overlaps[key] = (frame, g1, x1, y1, g2, x2, y2)
+        for pair in list(near):
+            if pair not in seen:
+                del near[pair]
 
     def report():
         if not a.lint:
             return 0
         for (i1, i2, kind), (fr, g1, x1, y1, g2, x2, y2) in sorted(overlaps.items(), key=lambda kv: kv[1]):
+            if kind == 'SOLID':
+                print(f'SOLID (first at f{fr:05d}): actor {i1} {g1} stands on a solid tile ({x1 // 16},{y1 // 16})')
+                continue
             print(f'{kind} (first at f{fr:05d}): actor {i1} {g1} ({x1 // 16},{y1 // 16}+{x1 % 16},{y1 % 16})'
                   f' and actor {i2} {g2} ({x2 // 16},{y2 // 16}+{x2 % 16},{y2 % 16})')
-        print(f'lint: {len(overlaps)} pair(s) of actors too close')
+        print(f'lint: {len(overlaps)} finding(s)')
         return 3 if overlaps else 0
     last = None
     kept = 0

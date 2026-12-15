@@ -48,6 +48,8 @@ RunScript:
  jsl TextClose
  stz text_top            ; the box goes back to auto placement (stage op boxtop)
  stz text_mode
+ stz sp_prev             ; turn-to-speaker starts afresh with the next script
+ stz sp_off
  stz field_mode
  plp
  rtl
@@ -1574,6 +1576,7 @@ TextPageStart:
  sec
  sbc #$80                ; FACE_BASE (tools/scriptc.py)
  tax
+ jsl StSpeaker           ; listeners turn to whoever is talking (stage.asm)
  lda narr_mode           ; over black (BG3 only): no face
  and #$00FF
  bne @noface
@@ -1664,9 +1667,55 @@ TextWaitConfirm:
 ; P2 #7), on its own canvas (VWF tiles 168-191); the dialogue canvas's pen
 ; state is saved and put back.
 CHOICE_TILE = 168
+; A = the Yes/No window's top row: inside the box (choice_val set) or just outside it, by the box's place.
+ChoiceRow:
+ .ai16
+ lda choice_val
+ beq @out
+ lda #TEXT_Y + 1
+ ldx text_top
+ beq +
+ lda #TEXT_Y_TOP + 1
++
+ rts
+@out:
+ lda #13
+ ldx text_top
+ beq +
+ lda #TEXT_Y_TOP + TEXT_H
++
+ rts
+
+; X = bg3_buf offset of the window's top-left cell (column 22, ChoiceRow).
+ChoiceCell:
+ .ai16
+ jsr ChoiceRow
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc #22
+ asl a
+ tax
+ rts
+
 ChoiceYesNo:
  php
  AI16
+ ; a one-line question that ends left of the window: the window goes inside the box, at its right end, not
+ ; over the scene (cutscene review r8: a Yes/No window over the actors in the barracks). choice_val holds the
+ ; choice until it is cleared below.
+ stz choice_val
+ lda vwf_y
+ cmp #5
+ bcs +
+ lda vwf_x
+ cmp #152
+ bcs +
+ inc choice_val
++
  ldx #0
 -
  lda vwf_x,x             ; vwf_x .. vwf_base (16 words)
@@ -1675,13 +1724,37 @@ ChoiceYesNo:
  inx
  cpx #vwf_base + 2 - vwf_x
  bne -
+ ; the 8x6 cells under the window (inside the box: its border and text) go on the stack, then the flag
+ jsr ChoiceCell
+ ldy #6
+@sv:
+ lda bg3_buf,x
+ pha
+ lda bg3_buf+2,x
+ pha
+ lda bg3_buf+4,x
+ pha
+ lda bg3_buf+6,x
+ pha
+ lda bg3_buf+8,x
+ pha
+ lda bg3_buf+10,x
+ pha
+ lda bg3_buf+12,x
+ pha
+ lda bg3_buf+14,x
+ pha
+ txa
+ clc
+ adc #64
+ tax
+ dey
+ bne @sv
+ lda choice_val
+ pha
  lda #22
  sta t0
- lda #13
- ldx text_top
- beq +
- lda #TEXT_Y_TOP + TEXT_H
-+
+ jsr ChoiceRow
  sta t1
  lda #8
  sta t2
@@ -1693,11 +1766,8 @@ ChoiceYesNo:
  sta vwf_base
  lda #23
  sta t0
- lda #14
- ldx text_top
- beq +
- lda #TEXT_Y_TOP + TEXT_H + 1
-+
+ jsr ChoiceRow
+ inc a
  sta t1
  lda #6
  sta t2
@@ -1760,19 +1830,54 @@ ChoiceYesNo:
  lda #SFX_CONFIRM
  ldx #1
  jsl SpcSfx
+ lda choice_val
+ sta t5                  ; the answer, while choice_val holds the window's place again
+ pla
+ sta choice_val
  lda #22
  sta t0
- lda #13
- ldx text_top
- beq +
- lda #TEXT_Y_TOP + TEXT_H
-+
+ jsr ChoiceRow
  sta t1
  lda #8
  sta t2
  lda #6
  sta t3
  jsl Bg3ClearRect
+ jsr ChoiceCell          ; put back what was under the window, last row first
+ txa
+ clc
+ adc #5 * 64
+ tax
+ ldy #6
+@rs:
+ pla
+ sta bg3_buf+14,x
+ pla
+ sta bg3_buf+12,x
+ pla
+ sta bg3_buf+10,x
+ pla
+ sta bg3_buf+8,x
+ pla
+ sta bg3_buf+6,x
+ pla
+ sta bg3_buf+4,x
+ pla
+ sta bg3_buf+2,x
+ pla
+ sta bg3_buf,x
+ txa
+ sec
+ sbc #64
+ tax
+ dey
+ bne @rs
+ A8
+ lda #1
+ sta bg3_dirty
+ A16
+ lda t5
+ sta choice_val
  lda vwf_lo              ; keep this canvas's pending upload range
  sta t6
  lda vwf_hi

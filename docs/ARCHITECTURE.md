@@ -372,6 +372,21 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
 `walk` for the same actor replaces its queue. ScriptFrame calls WalkTick every frame (it saves t0-t7, which
 ScriptFrame's callers count in). `walkwait` holds the script until all walks are done, and RunScript's end does
 the same, so no one is left between cells. StageReset (a new map) drops them.
+
+**Turn-to-speaker** (stage.asm `StSpeaker`, review r8): TextPageStart calls it with the face id of each page's
+speaker header. `FaceSpr` (tools/art/stage_art.py, from faces.inc + sprites.asm; `FACE_SPRITE` maps a face key to
+a sheet with another name, e.g. maro -> varrin_elder) gives the speaker's field sheet; the speaker is the member's
+`cast` sprite, else the first visible actor on that sheet. Every visible party sprite (sheets 0-3) and the last
+speaker (`sp_prev`) turn to face the speaker (the longer axis wins, ties to the side), and the speaker turns to
+the last speaker. Actors with AF_POSE or AF_FIXDIR, or mid-step, are left alone, so poses and walks hold. Speakers
+with no face ($FF) or no sprite on the map turn nobody. `autoface off` (stage op 21) stops it for the rest of a
+script; RunScript's end resets it and `sp_prev`.
+
+**Cast placement** (`party M SLOT near`, which `cast` uses; `StNear`): first a cell from `NearGap` (2 to the side,
+a row back either side, 2 behind, further out) that is free and has no visible actor on it or any of its 8
+neighbours, so cast members stand a clear tile from everyone; if none, the old adjacent `NearCells` order.
+`party M SLOT rel DX DY DIR` (x byte 254, y byte `(dx+8) | (dy+8) << 4`) spawns at an offset from the player:
+walk-ups come from behind her instead of out of her sprite.
 - **glow**: a lamp's flare. Colour window 1 per line is a four-point star round a small disc (`GlowW`, radius 0-63,
   tools/art/hwfx.py) and colour math ADDS (CGWSEL `$10`, CGADSUB `$13`: not the backdrop) a colour ch6 writes per line
   (COLDATA twice: red+green, then blue) at the row's level (`GlowL`). It breathes (radius +-2, level 9-16); `die`

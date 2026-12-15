@@ -413,6 +413,9 @@ down:
 script c7_guns
   if C7_GUNS -> done
   ifnot G7_DECK -> wait
+  # the gun captain backs off a step to his gun before the others come up (review r8: a line of five, edge to
+  # edge; Mira has the guns' trucks behind her)
+  move 2 aside_right face_left
   text "At the stern the deck rises toward the quarterdeck ladder, and across the foot of it the gun crews have hauled three long guns round to face inboard. Their own deck, their own guns."
   cast tamsin osk
   face 2 right
@@ -463,14 +466,17 @@ script c7_corvane
 
 script c7_duel
   if C7_DUEL -> done
+  # the others come aft behind her and spread out, a tile clear of her and of each other (review r8: spawned on
+  # her cell they came out of her sprite)
   move player right face_right
-  party osk 10 here right
-  party pell 11 here right
-  party tamsin 12 here right
-  move 10 left up face_right
-  move 11 left down face_right
-  move 12 down right face_right
-  wait 20
+  party osk 10 rel -3 -1 right
+  walk 10 right face_right
+  party pell 11 rel -3 1 right
+  walk 11 right face_right
+  walkwait
+  party tamsin 12 rel -3 3 right
+  move 12 right3 up face_right
+  wait 10
   face 1 left
   text "Corvane: Lieutenant Hale. Miss Tolle. Master Quine. Master Varr. I'd hoped for fewer of you, and I'm glad there aren't."
   text "Tamsin: Sir. Let us past."
@@ -542,9 +548,9 @@ script c7_mouth_init
   if C7_MOUTH -> camp
   setflag C7_MOUTH
   hide 2
-  party osk 10 12 25 right
-  party pell 11 14 26 left
-  party tamsin 12 14 24 down
+  party osk 10 11 26 right
+  party pell 11 15 26 left
+  party tamsin 12 13 24 down
   pose player kneel
   whitein 1
   fadein
@@ -572,9 +578,11 @@ camp:
   hide 2
   setpos player 13 25
   face player up
-  party osk 10 11 23 right
+  # round the fire ring (it spans x 11.6-14.3 on row 23), each a tile clear of it and of each other
+  # (review r8: Osk at 11,23 sat on the ring stones)
+  party osk 10 11 24 up
   party pell 11 15 24 left
-  party tamsin 12 14 22 down
+  party tamsin 12 14 21 down
   text "Nobody decides to camp. They just stop. Osk finds driftwood that has been down here so long it's gone to stone, and some that hasn't, and makes a fire on the Gate's own floor."
   spawn 13 fire 13 23 down
   pose osk sit

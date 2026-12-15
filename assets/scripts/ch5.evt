@@ -101,8 +101,8 @@ done:
 script s5_k_nest
   # Osk and Pell come up through the hatch behind Mira and fan out either side of the table (5,9 and 9,9)
   party osk 0 7 10 up
-  party pell 0 8 10 up
   move osk up left2 face_up
+  party pell 0 8 10 up
   move pell up right face_up
   emote player question 40
   text "Something clicks in the dark under the table. Then something else answers it from behind the barrels."
@@ -625,12 +625,13 @@ script f5_tamsin_bunk
   ifnot OSK_FREED -> rest
   setflag OSK_TALKED
   text "A bunk made up tight enough to bounce a coin. A sea chest at its foot with T. HALE stencilled on the lid."
-  # Mira at the bunk's foot (28,10); Tamsin to her left, Osk and Pell a row back, a tile between everyone
+  # Mira at the bunk's foot (28,10); Tamsin up and to her left, Pell back on the open floor, Osk back by the
+  # wall: a loose ring, nobody on a row (review r8: Pell stood on a marine's bed at 26,12)
   setpos player 28 10
   face player up
-  party tamsin 0 26 10 right
-  party pell 0 26 12 up
-  party osk 0 29 12 up
+  party tamsin 0 26 9 right
+  party pell 0 25 11 up
+  party osk 0 29 11 up
   text "Tamsin: Mine. Sit, if you like. It's the only safe bed in the fort. The watch won't search an officer's bunk."
   text "Osk[angry]: You were the inspector. On the Brindle boat. You put the iron on Hob's lamp."
   text "Tamsin[sad]: Yes."
@@ -639,7 +640,7 @@ script f5_tamsin_bunk
   text "Tamsin: I'm not asking you for anything now."
   emote osk dots 40
   text "Osk[sad]: I know. That's the trouble."
-  move osk up3 face_left
+  move osk up2 face_left
   text "He sits down on the end of her bunk, which creaks."
   pose osk sit
   text "Osk[angry]: Didn't ask doesn't cover you. Doesn't cover them. Doesn't cover me, either, if I just stand here hating you. ...Fine. Hand me your flask."
@@ -652,17 +653,18 @@ camp2:
   ifnot PELL_FREED -> rest
   setflag CAMP2
   fadeout
+  # huddled round the bunk, not a line along the wall (review r8)
   setpos player 28 10
   face player down
-  party tamsin 0 26 10 down
-  party osk 0 27 10 down
-  party pell 0 29 10 down
+  party tamsin 0 27 9 right
+  party osk 0 29 9 left
+  party pell 0 26 10 right
   pose player sit
   pose osk sit
   pose pell sit
   pose tamsin sit
   fadein
-  text "They end up in a row on the bunk, knees drawn up, like children hiding from a storm under the stairs."
+  text "They end up huddled round the bunk, knees drawn up, like children hiding from a storm under the stairs."
   text "Pell: Three days Vash had me copying the same page. He kept saying I had the letters wrong."
   text "Tamsin: He can't read them, and it makes him angry that a boy can."
   text "Pell: It was a lamp table. Five lights, five towers, the hour each one is wound. And a sixth line that nobody has filled in."
@@ -691,11 +693,12 @@ camp3:
   ifnot SIG_SEEN -> rest
   setflag CAMP3
   fadeout
+  # Mira and Tamsin talking across the floor; Pell a step off, Osk at his shoulder to lean on (review r8: a row)
   setpos player 25 10
   face player left
-  party tamsin 0 23 10 right
+  party tamsin 0 23 9 right
   party pell 0 27 10 down
-  party osk 0 28 10 down
+  party osk 0 28 11 left
   pose player sit
   pose tamsin sit
   pose pell sit

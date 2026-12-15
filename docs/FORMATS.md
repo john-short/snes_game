@@ -46,14 +46,15 @@ The generator named in each heading is the source of truth: change it and the 65
 - Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`; scriptc `nxt()`).
   Unused since strings are pair-compressed (they end in `$BD` now).
 - `stage SUB args`: opcode `stage` + sub-op byte + byte arguments (src/field/stage.asm `StageOps`):
-  0 party member slot x y dir (x 255 = the player's cell, x 253 = the first free cell around her; slot 0 = the
+  0 party member slot x y dir (x 255 = the player's cell, x 253 = the first free cell around her (a tile clear of everyone first), x 254 = rel: y = (dx+8) | (dy+8) << 4 from her cell; slot 0 = the
   member's cast slot if still up, else the first idle slot among 1-9, else the highest idle slot; dir 4 = face the player), 1 emote actor kind frames, 2 pose actor kind (255 none),
   3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed (speed 240-243: a still beam pointing east, south, west, north; a still beam is "the full lamp", `st_lb_on` 2, added at LB_FULL (about twice the turning beam) on maps without night colour math)
   (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
   8 tint 0 off / 1 sepia / 2 night / 3-6 warm1-4 (full add of a warm colour on BG1 BG2 backdrop, art r10/r11), 9 boxtop 0 auto / 1 top / 2 bottom (`text_mode`), 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
   hwfx.asm: 13 glow x y r kind (x, y map px / 4; kind 0 off, 1 warm, 2 cold, 3 die), 14 swell row amp (row map px / 4;
   amp 0 off), 15 letterbox h (0 off), 16 aurora 0/1, 17 memory 0/1, 18 chart cmd (0 out, 1 in, 2 towers, 3 chain, 4 dark),
-  19 walk actor steps... $FF (the `move` step bytes; at most 11), 20 walkwait (no args).
+  19 walk actor steps... $FF (the `move` step bytes; at most 11), 20 walkwait (no args), 21 autoface 0 on / 1 off
+  (turn-to-speaker, ARCHITECTURE "Turn-to-speaker"; reset when a script ends).
 - Actor operands `$E0-$E3`: party member 0-3's `cast` sprite (`cast_slot`, ScrActor).
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
 - `rise ROW RATE` (after `flood ROW0`): the flood surface rises in the background to map row ROW, one pixel every

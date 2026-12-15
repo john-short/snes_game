@@ -302,13 +302,15 @@ script l6_top
   if VEIL_LIT -> done
   # Mira (on the trigger, 9 or 10,25) steps up; the others come off the stair behind her and fan out across the
   # room, a tile between each: Osk 3 left, Pell 3 right, Tamsin a step right of the stair head
-  party osk 9 here up
-  move 9 left3 up face_up
-  party pell 10 here up
-  move 10 right3 up face_up
-  party tamsin 11 here up
-  move 11 right face_up
+  # (review r8: spawned on Mira's cell they came out of her sprite; now each comes off the stair behind her)
   move player up2
+  party osk 9 rel -1 2 up
+  walk 9 left2 up face_up
+  party pell 10 rel 1 2 up
+  walk 10 right2 up face_up
+  party tamsin 11 rel 0 3 up
+  move 11 up face_up
+  walkwait
   text "The lantern room. The great lens stands in its brass cage at the top of the dome, cold. And the cables are here: dozens of them, coming up through the floor and into the cage, into the lens itself."
   text "In the empty socket where the shard should sit, a second lens is turning. Smaller. Faceted like a fly's eye. Every face of it holds a little piece of light, and keeps it."
   text "Pell: That's the Engine's master lens. The Prime Lens. It read the Lantern's light the way the Engine read the books. Shelved it."
