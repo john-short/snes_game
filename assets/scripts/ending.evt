@@ -195,7 +195,7 @@ out:
 script e8_ep_hask
   hide player
   spawn 10 varrin_elder 18 23 right
-  spawn 11 varrin_elder2 22 23 left
+  spawn 11 senn 22 23 left
   spawn 12 osk 20 24 down
   pose 12 sit
   music varrin

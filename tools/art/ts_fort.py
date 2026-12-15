@@ -1842,7 +1842,7 @@ def build_fort(name, outdir=None):
 PROP_SETS = {'fort_out': {'crate', 'crates', 'keg', 'brazier', 'cannon', 'shot', 'sacks', 'portc', 'portc_up', 'bucket'}}
 
 
-SHORE_PROPS = {'fishrack', 'boat_up', 'netpoles', 'reefhead', 'pots', 'baskets'}
+SHORE_PROPS = {'fishrack', 'boat_up', 'netpoles', 'reefhead', 'pots', 'baskets', 'boulder', 'boulder2'}
 
 
 def add_props(ts, grounds, only=None):
@@ -2119,6 +2119,16 @@ def add_props(ts, grounds, only=None):
             cv.set(x, y, GRAN[1]); cv.set(x + 1, y, GRAN[2])
         cv.set(4, 4, GRAN[4]); cv.set(5, 5, GRAN[3]); cv.set(12, 4, GRAN[4]); cv.set(12, 5, GRAN[3])
     prop('reefhead', coral, out=W_OUT, prefer=2)
+
+    def boulder(cv, big=False):                      # a wet boulder on the rock, lit upper left
+        if big:
+            K.lit_ellipse(cv, 8, 9, 7, 5.5, [COB[0], COB[1], COB[2], COB[3], COB[4]])
+            cv.set(5, 6, COB[4]); cv.set(10, 11, COB[0])
+        else:
+            K.lit_ellipse(cv, 6, 10, 4.5, 3.5, [COB[0], COB[1], COB[2], COB[3]])
+            K.lit_ellipse(cv, 12, 12, 2.5, 2, [COB[0], COB[1], COB[2]])
+    prop('boulder', lambda cv: boulder(cv, True), out=F_OUT, prefer=1)
+    prop('boulder2', boulder, attr=0, out=F_OUT, prefer=1)
 
     def pots(cv):                                    # wicker pots stacked, a rope through them
         for (x, y) in ((5, 10), (11, 11), (8, 5)):

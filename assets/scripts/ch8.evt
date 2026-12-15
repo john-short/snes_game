@@ -448,7 +448,7 @@ script k8_tobiah
   text "Far down the row, an old man in a keeper's coat sits on the plinth instead of standing on it, his elbows on his knees. TOBIAH WAKE. THE RIME LIGHT."
   text "The flame leans to Mira's hand."
   memory on
-  spawn 11 elder 16 15 down
+  spawn 11 tobiah 16 15 down
   spawn 12 orla 17 15 left
   pose 11 sit
   wait 30

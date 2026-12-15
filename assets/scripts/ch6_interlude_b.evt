@@ -16,7 +16,7 @@ script b6_shelf_init
   spawn 11 marine 13 10 down
   spawn 12 marine 19 10 down
   spawn 13 sailor 11 12 right
-  spawn 14 fishwife 21 12 left
+  spawn 14 hannah 21 12 left
   spawn 15 sailor 16 11 down
   music fort
   fadein
