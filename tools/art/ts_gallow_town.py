@@ -50,7 +50,7 @@ add_ramp('gran', GRAN)
 # whitewash: a cool white that goes granite-grey in shade
 add_ramp('lime', [GRAN[2], GRAN[3], GRAN[5], GRAN[6], GRAN[7], '#e6e2d6', '#f4f0e4'])
 # tarred timber: near-black brown, a warm lit edge
-add_ramp('tar', [GRAN[0], '#2c2428', '#3c3234', '#4e4040', '#66544c'])
+add_ramp('gtar', [GRAN[0], '#2c2428', '#3c3234', '#4e4040', '#66544c'])
 # the harbour mud (the port tileset's mud, so the two maps meet in one colour)
 add_ramp('hmud', ['#2c2428', '#4a3e30', '#6c5c46', '#887656', '#a28e6a'])
 add_ramp('yard', ['#3e342e', '#54483e', '#6c5e50', '#857664', '#9e8e78'])
@@ -233,7 +233,7 @@ def lime_idx(seed, w=32, h=16):
     return idx
 
 
-CUSTOM_WALLS = ('lime', 'brick', 'tar', 'ashlar')
+CUSTOM_WALLS = ('lime', 'brick', 'gtar', 'ashlar')
 
 
 # ---------------------------------------------------------------------------
@@ -285,7 +285,7 @@ class Gallow(TV.Veil):
                         if dy < 3:
                             t = max(0, t - 2)
                         c = col('clay', t)
-                elif wall == 'tar':                     # 8-px weatherboards, world-periodic (32 px)
+                elif wall == 'gtar':                     # 8-px weatherboards, world-periodic (32 px)
                     k = y % 8
                     t = 2 if (y // 8) % 2 else 3
                     if k == 0:
@@ -296,7 +296,7 @@ class Gallow(TV.Veil):
                         t = 0
                     if dy < 3:
                         t = 1
-                    c = col('tar', t)
+                    c = col('gtar', t)
                 else:                                   # ashlar: 16x8 granite blocks, world-periodic
                     course = y // 8
                     off = (course % 2) * 8
@@ -315,7 +315,7 @@ class Gallow(TV.Veil):
                 for x in range(x0, x0 + w):
                     if wall == 'lime':                # the fishing-town black tar plinth
                         t = 3 if y == y0 + h - plinth else 1 if (x + y) % 11 else 2
-                        c = col('tar', t)
+                        c = col('gtar', t)
                     else:
                         t = int(self.tex['granite'][y % 32, x % 32][0] > 120)
                         c = col('gran', 4 + t) if y > y0 + h - plinth else col('gran', 6)
@@ -323,7 +323,7 @@ class Gallow(TV.Veil):
             for x in range(x0, x0 + w):
                 self.px(x, y0 + h - 1, col('gran', 1))
         lit, dark = {'lime': (col('lime', 6), col('lime', 2)), 'brick': (col('clay', 4), col('clay', 0)),
-                     'tar': (col('tar', 4), col('tar', 0)), 'ashlar': (col('gran', 6), col('gran', 2))}[wall]
+                     'gtar': (col('gtar', 4), col('gtar', 0)), 'ashlar': (col('gran', 6), col('gran', 2))}[wall]
         if quoins and wall in ('brick', 'lime'):       # granite quoins at the corners
             for y in range(y0 + 3, y0 + h - plinth, 8):
                 ww = 5 if ((y - y0) // 8) % 2 else 8
@@ -341,10 +341,15 @@ class Gallow(TV.Veil):
     def flush(self):
         self.apply_shadow()
 
+        # one flat shadow colour per kind of ground (not per pixel under it): a prop's tiles, shadow
+        # included, are then the same wherever it stands on that ground, so repeats cost nothing
+        flat = {}
+        for r, k in (('grass', 1), ('hmud', 1), ('weed', 0)):
+            for c in RGB[r]:
+                flat[c] = col(r, k)
+
         def dark(c):
-            if c in vc_kit.STEP:
-                return shade(c, 2)
-            return c
+            return flat.get(c, col('gran', 2))
         self.paint_pshadow(dark)
         m, self.mode = self.mode, 'mid'
         for item in self._pending:
@@ -355,7 +360,7 @@ class Gallow(TV.Veil):
 
 # ---------------------------------------------------------------------------
 MAX_COLOURS = 48
-ALLOWED = ('gran', 'lime', 'tar', 'slate', 'clay', 'wood', 'grass', 'hmud', 'glas', 'gold', 'flam', 'red',
+ALLOWED = ('gran', 'lime', 'gtar', 'slate', 'clay', 'wood', 'grass', 'hmud', 'glas', 'gold', 'flam', 'red',
            'blu', 'grn', 'ochr', 'weed')
 
 

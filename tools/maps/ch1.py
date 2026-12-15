@@ -86,186 +86,63 @@ def lane(m, pts, t='path', width=2.0, keep=(), on=None):
 # ---------------------------------------------------------------------------
 # Brindle
 # ---------------------------------------------------------------------------
+def city(m, name):
+    """Lay a painted-whole map's cells from build/gfx/<name>_city.json (tools/art/ts_brindle.py)."""
+    import json
+    grid = json.load(open(os.path.join(os.path.dirname(__file__), '..', '..', 'build', 'gfx', f'{name}_city.json')))['grid']
+    for y, row in enumerate(grid):
+        for x, nm in enumerate(row):
+            m.set(x, y, nm)
+
+
 def brindle():
-    rnd = random.Random(11)
-    m = Map('brindle', 'village', 48, 40, 'grass', music='SONG_VILLAGE', title='Brindle',
-            flags='save clouds', encounters='brindle')    # fights only on the drained seabed (ENCOUNT tiles)
-    grass_field(m, 7)
-    isgrass = GRASSES + ('tuft_a', 'tuft_b')
-
-    # ---- woods: the island's wooded spine wraps the village (north and west) ----
-    mass(m, rnd, 0, 0, 33, 3, ragged=1)
-    mass(m, rnd, 0, 0, 3, 24, ragged=1)
-    mass(m, rnd, 3, 0, 6, 4)
-    mass(m, rnd, 19, 0, 4, 4)
-    mass(m, rnd, 29, 0, 5, 9)
-    mass(m, rnd, 45, 13, 3, 10)
-    mass(m, rnd, 42, 17, 4, 5)
-    m.rect(0, 0, 33, 2, 'forest'); m.rect(0, 0, 2, 22, 'forest')
-
-    # ---- headland: raised plateau with a two-tile cliff, lighthouse on top ----
-    for y in range(0, 11):                  # a rounded headland, not a box: the cliff swings out and back
-        for x in range(34, 48):
-            edge = 10.6 - 2.6 * max(0, (37.5 - x) / 3.5) ** 1.6 - 1.4 * max(0, (x - 43.5) / 4.5) ** 1.3
-            if y < edge:
-                m.set(x, y, 'hill')
-    m.rect(34, 0, 1, 3, 'forest')
-    for (x, y) in ((36, 2), (45, 4), (46, 8), (44, 2)):
-        m.set(x, y, 'hill_b')
-    lx, ly = 40, 0
-    pic(m, 'lh', lx, ly)
-    DOORS['lh_base'] = door_of(m, 'lh', lx, ly)
-    m.hline(38, 8, 5, 'pave')                # walk from the door to the steps
-    m.set(38, 9, 'steps2'); m.set(38, 10, 'steps')
-    m.set(36, 7, 'stone_marker')
-    m.set(46, 3, 'rock'); m.set(35, 5, 'bush'); m.set(47, 6, 'bush')
-
-    # ---- houses: staggered, each its own kit ----
-    houses = (
-        ('tolle_1f', 'h_tolle', 5, 5),
-        ('chapel', 'h_chapel', 13, 3),
-        ('inn', 'h_inn', 22, 4),
-        ('house_a', 'h_a', 4, 14),
-        ('house_b', 'h_b', 11, 15),
-        ('shop', 'h_shop', 28, 14),
-        (None, 'h_net', 35, 15),
-    )
-    for dest, nm, x, y in houses:
-        w, h = pic(m, nm, x, y)
-        d = door_of(m, nm, x, y)
-        if dest:
-            DOORS[dest] = d
-        # shade on the east side (light comes from the north-west)
-        for yy in range(y + 1, y + h):
-            if m.get(x + w, yy) in isgrass:
-                m.set(x + w, yy, 'grass_sh')
-        m.set(d[0], d[1] + 1, 'path')
-    net_door = door_of(m, 'h_net', 35, 15)
-
-    # ---- roads: a bent main street, the cobbled square, lanes to each door ----
-    ground = isgrass + ('grass_sh', 'path', 'hill')
-    lane(m, [(1, 12.5), (6, 11.6), (11, 11.0), (16, 11.2)], on=ground)          # west road into the square
-    lane(m, [(25, 11.0), (30, 11.8), (35, 12.4), (40, 12.6), (46, 13.4)], on=ground)   # east, under the cliff
-    lane(m, [(37.5, 10.5), (38, 12)], width=1.6, on=ground + ('pave',))         # foot of the steps
-    # the square: an octagon around the well, so its corners are clean 45-degree runs (the auto-tiler's
-    # diagonal pieces), not cell steps; a worn earth rim one cell wide round it, so the grass meets dirt
-    # (its own 45-degree pieces) instead of the cobbles' dirt corners showing as notches
-    def octo(x, y, g):
-        dx, dy = abs(x + 0.5 - 20.5), abs(y + 0.5 - 11)
-        return dx <= 5.5 + g and dy <= 4 + g and dx + dy <= 6.5 + g
-    for y in range(5, 17):
-        for x in range(12, 29):
-            if octo(x, y, 1) and not octo(x, y, 0) and m.get(x, y) in ground:
-                m.set(x, y, 'path')
-    for y in range(6, 16):
-        for x in range(13, 28):
-            if octo(x, y, 0) and m.get(x, y) in ground:
-                m.set(x, y, 'cobble')
-    for dest in ('tolle_1f', 'inn'):
-        dx, dy = DOORS[dest]
-        m.vline(dx, dy + 1, 11 - dy - 1, 'path')
-    lane(m, [(19.5, 14), (18.6, 17), (19.4, 19.5), (20.5, 21.5)], on=ground)   # lane down to the harbour
-    lane(m, [(3, 19.8), (9, 19.2), (15, 19.8), (21, 19.4), (28, 18.8), (35, 19.4), (44, 19.6)],
-         width=1.4, on=ground)              # the lower lane, house to house
-    for dest in ('house_a', 'house_b', 'shop'):
-        dx, dy = DOORS[dest]
-        m.vline(dx, dy + 1, 19 - dy - 1, 'path')
-    m.vline(net_door[0], net_door[1] + 1, 19 - net_door[1] - 1, 'path')
-    for x in range(2, 47):                  # trim the lane where the woods are
-        if m.get(x, 19) == 'path' and m.get(x, 18) == 'forest':
-            m.set(x, 19, 'grass')
-
-    # ---- square dressing ----
-    m.set(20, 11, 'well')
-    m.set(17, 13, 'bell')
-    for (x, y) in ((11, 9), (25, 9), (18, 17), (33, 9), (27, 17)):
-        pic(m, 'lamp', x, y)
-    # Tolle garden: fence and flowers
-    for x in range(4, 12):
-        m.set(x, 9, 'fence')
-    m.set(7, 9, 'path')
-    scatter(m, rnd, ['flowers_r', 'flowers_y', 'flowers_w'], 8, 4, 10, 8, 1, on=isgrass)
-    m.set(2, 12, 'tallgrass')
-    # trees: oaks in the clearings, pines along the wood edges
-    for (x, y) in ((9, 3), (27, 6), (41, 14), (7, 17), (24, 15)):
-        pic(m, 'oak', x, y)
-    for (x, y) in ((3, 6), (12, 6), (19, 4), (34, 7), (3, 13), (32, 15), (40, 16), (17, 15)):
-        pic(m, 'pine', x, y)
-    scatter(m, rnd, ['flowers_r', 'flowers_y', 'flowers_w'], 30, 3, 3, 42, 18, on=isgrass)
-    scatter(m, rnd, ['bush'], 5, 3, 16, 42, 5, on=isgrass)
-    scatter(m, rnd, ['tallgrass'], 14, 3, 3, 42, 18, on=isgrass)
-    # shop and inn clutter
-    m.set(33, 15, 'barrel'); m.set(33, 16, 'crate'); m.set(27, 15, 'barrel')
-    m.set(29, 7, 'barrel')
-
-    # ---- beach and the drained harbour ----
-    m.rect(0, 21, 48, 3, 'sand')
-    for x in range(48):                     # ragged grass/sand line
-        if rnd.random() < 0.4 and m.get(x, 20) in isgrass:
-            m.set(x, 20, 'sand')
-    m.hline(0, 24, 48, 'tideline')
-    m.rect(0, 25, 48, 15, 'wet')            # bay_ground() lays the 64-px seabed block over it, last
-    # the sea has drained to the horizon: puddles out past the boats; rain pools where fish were
-    # stranded (painted on the bay block: x and y on its 4-cell phase)
-    for nm, (x, y) in (('tpool_b', (0, 36)), ('tpool_a', (8, 36)), ('tpool_b', (16, 36)), ('tpool_a', (28, 36)),
-                       ('tpool_b', (32, 36)), ('tpool_a', (40, 36)), ('tpool_a', (44, 32)), ('tpool_b', (4, 28)),
-                       ('tpool_a', (12, 28)), ('tpool_b', (24, 28)), ('tpool_a', (36, 32)), ('tpool_b', (40, 28)),
-                       ('tpool_a', (16, 32))):
-        pic(m, nm, x, y)
-    # quay: paving, and its granite wall face down to the seabed; the pier on pilings
-    m.hline(13, 22, 15, 'pave')
-    m.hline(13, 23, 15, 'pave')
-    for x in range(13, 28):
-        m.set(x, 24, 'quay_fl' if x == 13 else 'quay_fr' if x == 27 else ('quay_f0', 'quay_f1')[x % 2])
-    m.set(20, 24, 'pier')
-    m.rect(20, 25, 1, 9, 'pierp')
-    m.set(19, 26, 'post'); m.set(21, 26, 'post'); m.set(19, 31, 'post'); m.set(21, 31, 'post')
-    m.set(26, 22, 'bell')                    # harbour bell
-    m.set(13, 22, 'crate'); m.set(14, 22, 'barrel'); m.set(27, 22, 'barrel')
-    m.set(24, 23, 'lobster_pot')
-    # net yard by the net-maker's shed
-    pic(m, 'netframe', 37, 21); pic(m, 'fishline', 41, 21)
-    m.set(40, 22, 'lobster_pot')
-    # stranded boats and debris
-    pic(m, 'hull', 9, 29); pic(m, 'hull', 30, 29); pic(m, 'hull', 39, 26)
-    m.set(14, 31, 'rowboat'); m.set(27, 33, 'rowboat')
-    m.set(26, 32, 'anchor')
-    wets = ('wet', 'wet_b', 'wet_c')
-    for t, n in (('fish', 7), ('kelp', 10), ('mussels', 8), ('bottle', 2), ('barrel_w', 2),
-                 ('crate_w', 2)):
-        scatter(m, rnd, [t], n, 1, 26, 46, 8, on=wets)
-
-    # ---- warps and entities ----
+    """Brindle, painted whole (tools/art/ts_brindle.py) and cut in two at the sea wall: `brindle`
+    (the village, rows 0-22: every door cell where the cell-kit village had it) and `brindle_bay`
+    (the wall's face, the beach, the jetty and the drained seabed; y = village y - BAY_DY). The
+    stairs through the wall (row 22) carry you between them."""
+    import ts_brindle as TB
+    dy = TB.BAY_DY
+    m = Map('brindle', 'brindle', 48, TB.WINDOWS['brindle'][1], 'void', music='SONG_VILLAGE', title='Brindle',
+            flags='save clouds', encounters='ENC_NONE')
+    city(m, 'brindle')
+    for k, v in TB.DOORS.items():
+        if k != 'net':
+            DOORS[k] = v
     for dest in ('tolle_1f', 'chapel', 'inn', 'shop', 'house_a', 'house_b'):
         entry = {'tolle_1f': (7, 11), 'chapel': (7, 12), 'inn': (7, 11)}.get(dest, (6, 10))
         m.warp(*DOORS[dest], dest, *entry, 'up')
     m.warp(*DOORS['lh_base'], 'lh_base', 7, 11, 'up')
-    m.sign(*net_door, 'b_net_door')
+    for x in TB.STAIRS:                       # down the sea wall to the beach
+        m.warp(x, TB.WALL_ROW, 'brindle_bay', x, TB.WALL_ROW + 1 - dy, 'down')
+    m.sign(*TB.DOORS['net'], 'b_net_door')
     ix, iy = DOORS['inn']
     m.sign(ix + 2, iy, 'b_sign_inn')
     sx, sy = DOORS['shop']
     m.sign(sx + 1, sy, 'b_sign_shop')
-    m.sign(36, 7, 'b_marker')
-    m.sign(26, 22, 'b_harbour_bell')
-    m.npc(18, 25, 'sailor', 'down', 'still', 'b_fisher')   # on the mud below the quay wall
+    m.sign(*TB.MARKER, 'b_marker')
     m.npc(21, 12, 'villager_f', 'left', 'still', 'b_well_woman')
     m.npc(10, 20, 'child', 'right', 'pace_h', 'b_child')
     m.npc(14, 8, 'elder', 'down', 'still', 'b_elder')
-    m.npc(32, 27, 'villager_m2', 'up', 'wander', 'b_boatman')
     m.npc(38, 11, 'villager_m', 'down', 'still', 'b_guard_path', 'unless NOTE')
     m.npc(39, 12, 'villager_m', 'left', 'still', 'b_guard_path', 'if NOTE')   # stands aside once Mira has the note
     m.npc(25, 19, 'villager_f2', 'down', 'wander', 'b_gossip')
-    m.npc(21, 30, 'teo', 'left', 'still', 'b6_teo', 'if S6_TOLD')   # Ch6: the Gristle on the beach
     m.chest(44, 8, 'tonic', 2)
-    m.chest(1, 23, 'gold', 30)
-    # the mud is too soft past the boats
-    for x in range(48):
-        y = 34
-        while m.get(x, y) == 'sea' or str(m.get(x, y)).startswith('pool'):
-            y -= 1
-        m.trigger(x, y, 'b_deep_mud')
-    bay_ground(m)
     m.write()
+
+    b = Map('brindle_bay', 'brindle_bay', 48, TB.WINDOWS['brindle_bay'][1] - dy, 'void', music='SONG_VILLAGE',
+            title='Brindle', flags='save clouds', encounters='brindle')   # fights on the seabed's ENCOUNT cells
+    city(b, 'brindle_bay')
+    for x in TB.STAIRS:                       # up the sea wall into the village
+        b.warp(x, TB.WALL_ROW - dy, 'brindle', x, TB.WALL_ROW - 1, 'up')
+    b.sign(25, 23 - dy, 'b_harbour_bell')
+    b.npc(18, 27 - dy, 'sailor', 'down', 'still', 'b_fisher')        # on the mud below the jetty
+    b.npc(32, 27 - dy, 'villager_m2', 'up', 'wander', 'b_boatman')
+    b.npc(21, 30 - dy, 'teo', 'left', 'still', 'b6_teo', 'if S6_TOLD')   # Ch6: the Gristle beside the pier
+    b.chest(1, 23 - dy, 'gold', 30)
+    for x in range(48):                       # the mud is too soft past the boats
+        if x != 20:
+            b.trigger(x, 34 - dy, 'b_deep_mud')
+    b.write()
 
 
 def window_light(m):
@@ -282,22 +159,6 @@ def window_light(m):
                         if t not in ('floor',) and n == 0 and not str(t).startswith(('wall', 'swall')):
                             break
                     yy += 1
-
-
-BAY_PROPS = ('barrel_w', 'crate_w', 'kelp', 'mussels', 'fish', 'bottle', 'anchor', 'post', 'rowboat', 'pierp')
-
-
-def bay_ground(m):
-    """Brindle's drained bay: the 64-px seabed block (ts_village.bay64_tex) laid continuously
-    as cells 'bay<x%4><y%4>', and every prop on it as a combo over the exact cell under it."""
-    for y in range(m.h):
-        for x in range(m.w):
-            t = m.get(x, y)
-            b = f'bay{x % 4}{y % 4}'
-            if t == 'wet':
-                m.set(x, y, b)
-            elif t in BAY_PROPS or (isinstance(t, str) and t.startswith('hull_')):
-                m.set(x, y, f'{b}+{t}')
 
 
 # ---------------------------------------------------------------------------

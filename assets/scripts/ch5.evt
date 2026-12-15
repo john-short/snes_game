@@ -211,6 +211,7 @@ done:
 # The upper cells: Mira alone, the interview, Tamsin
 # ===========================================================================
 script f5_cells_init
+  pose 2 sit               # the old Skerry keeper on his bench
   if TAMSIN_JOINED -> open
   if INTERVIEW_DONE -> tamsin
   if CELL_WOKE -> done
@@ -910,6 +911,7 @@ script f5_corvane_map
 # The lower cells: the oubliette and Hob
 # ===========================================================================
 script f5_cells2_init
+  pose 1 sit               # Crake, asleep on his stool
   end
 
 script f5_oubliette
