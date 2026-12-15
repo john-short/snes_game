@@ -50,9 +50,11 @@ def pend_tab():
 
 
 def bob_pixels():
-    """32x32: a lens-shaped brass bob seen from the front (wide disc, thick
-    rim, a raised boss, the rod's clevis at the top), lit upper left, a
-    reflected rim lower right, ink outline."""
+    """32x32: a lens-shaped bob of polished brass seen from the front (wide
+    disc, thick rim, a raised boss, the rod's clevis at the top). Art r6: it
+    read as an orange rock, so it is lit as metal now: hard bands from a peach
+    highlight through gold and brown to a dark core, the floor's light thrown
+    back on the lower right edge, a white streak upper left; ink outline."""
     S = 32
     px = [[0] * S for _ in range(S)]
     cx, cy = 15.5, 17.0
@@ -61,25 +63,38 @@ def bob_pixels():
         for x in range(S):
             nx, ny = (x - cx) / rx, (y - cy) / ry
             d = math.hypot(nx, ny)
-            if d <= 1.0:
-                lit = 0.6 - 0.55 * nx - 0.5 * ny
-                if d > 0.82:                       # the rim
-                    lit -= 0.15
-                    if nx > 0.3 and ny > 0.3:
-                        lit += 0.25                # reflected light on the lower right
-                if d < 0.34:                       # the boss
-                    lit += 0.25 - d * 0.6
-                i = int(max(0, min(len(RAMP) - 1, round(lit * 5 + 1.2))))
-                px[y][x] = RAMP[i]
-    # specular on the boss and the rim
-    for (x, y) in ((11, 10), (12, 10), (11, 11), (5, 12), (6, 11), (13, 14)):
+            if d > 1.0:
+                continue
+            # metal: a hard terminator, a dark core, the floor's light thrown back on the lower right
+            lit = -0.62 * nx - 0.7 * ny
+            if lit > 0.62:
+                c = 2
+            elif lit > 0.12:
+                c = 13
+            elif lit > -0.22:
+                c = 14
+            elif lit > -0.62:
+                c = 8
+            else:
+                c = 14 if d < 0.8 else 13                          # reflected light near the far edge
+            if d > 0.86:                                           # the rim: a dark lip, lit edge upper left
+                c = 9 if lit < 0.35 else 14
+                if lit < -0.75:
+                    c = 13
+            if d < 0.3:                                            # the boss: a small dome
+                c = 13 if (nx + ny) < 0 else 14
+                if d < 0.12 and nx < 0:
+                    c = 2
+            px[y][x] = c
+    # the specular streak (white) across the upper left, and a glint on the boss
+    for (x, y) in ((6, 10), (7, 9), (8, 8), (9, 8), (10, 7), (11, 7), (12, 7), (7, 10), (8, 9), (14, 15)):
         px[y][x] = 12
     # clevis at the top where the rod meets the bob
     for y in range(0, 6):
         for x in range(13, 19):
             if y < 2 and x in (13, 18):
                 continue
-            px[y][x] = 14 if x < 16 else 8
+            px[y][x] = 13 if x < 16 else 14
     px[2][15] = INK; px[2][16] = INK
     # outline
     out = [row[:] for row in px]
@@ -92,20 +107,19 @@ def bob_pixels():
 
 
 def rod_tile(k):
-    """8x8: a 3 px rod (lit left, dark right) crossing the tile with slope k
-    px per 8 rows (positive: the bottom further right)."""
+    """8x8: the rod crossing the tile with slope k px per 8 rows (positive: the bottom further right).
+    Art r6: 1 px of it read; now 2 px of lit brass and a dark side, an ink edge where it is steep
+    (shallow rods lose it: the rod would spill past the tile's edge at its corners)."""
     px = [[0] * 8 for _ in range(8)]
     for y in range(8):
         x0 = 3.5 + (y - 3.5) * k / 8.0
         for x in range(8):
             t = x - x0
-            if -1.5 <= t < -0.5:
+            if -1.5 <= t < 0.5:
                 px[y][x] = 13
-            elif -0.5 <= t < 0.5:
-                px[y][x] = 14
             elif 0.5 <= t < 1.5:
-                px[y][x] = 8
-            elif -2.5 <= t < -1.5 or 1.5 <= t < 2.5:
+                px[y][x] = 14
+            elif (-2.5 <= t < -1.5 or 1.5 <= t < 2.5) and abs(k) < 5:
                 px[y][x] = INK
     return px
 

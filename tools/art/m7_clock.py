@@ -269,7 +269,12 @@ RING = dict(cx=88, cy=144, rxo=98, ryo=9, rxi=82, ryi=5)    # inside lines 135-1
 
 # review r5: the stage still read as a bare gradient. Above the ring the two windows draw a great gear's
 # toothed rim behind the face (XOR of its disc and its middle), lit by the same added gold.
-GEAR = (212, 72, 48, 18)                           # (cx, cy, r, teeth): window 1 its toothed disc, window 2 its hub-less middle
+# art r6: that gear was cropped by the screen's right edge and read as one bent bracket. Now a train of two:
+# the great gear fully on screen and a smaller one meshing with it up and to the left. Window 1 per line is
+# the span of both discs together (on the few lines both cross, the gap between them closes into the mesh);
+# window 2 is the middle of whichever gear is open on that line (their middles share no line).
+GEARS = [(204, 94, 34, 14), (171, 53, 18, 9)]       # (cx, cy, r, teeth)
+GEAR_RIM = 8                                       # rim width: window 2 is the disc of radius r - GEAR_RIM
 
 
 def _gear_span(y, cx, cy, r, teeth):
@@ -291,11 +296,13 @@ def ring_lines():
         dy = y - r['cy']
         a = b = E
         if 32 <= y < r['cy'] - r['ryo'] - 2:
-            cx, cy, rg, tt = GEAR
-            a = _gear_span(y, cx, cy, rg, tt) or E
-            if abs(y - cy) < rg - 10:
-                hw = int(math.sqrt((rg - 10) ** 2 - (y - cy) ** 2))
-                b = (max(0, cx - hw), min(255, cx + hw))
+            spans = [sp for sp in (_gear_span(y, *g) for g in GEARS) if sp]
+            if spans:
+                a = (min(sp[0] for sp in spans), max(sp[1] for sp in spans))
+            for (cx, cy, rg, tt) in GEARS:
+                if abs(y - cy) < rg - GEAR_RIM:
+                    hw = int(math.sqrt((rg - GEAR_RIM) ** 2 - (y - cy) ** 2))
+                    b = (max(0, cx - hw), min(255, cx + hw))
             if a[0] > a[1]:
                 a = E
             if b[0] > b[1]:
