@@ -259,7 +259,8 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    states, so only the lamp heads' and pools' cells are listed. Hall: `contact` (spec key) ellipse shadows at
    the plinths' feet replace the `cast` rectangles. Escapement: `escape_pit_decal` (escape wheel with hooked
    teeth on TEETH, the anchor and its pallets) in the west pit; oil stains are ragged and rarer (clock_esc
-   was at 1025/1024 tiles with more). Tried and dropped (lost the A/B): a graded 4-step wheel band,
+   was at 1025/1024 tiles with more). Pendulum: `beat_plate_decal` (a fan of brass graduations over the swing,
+   +-42 degrees, floor palette) behind each ledge's groove. Tried and dropped (lost the A/B): a graded 4-step wheel band,
    tread lanes and deep brass-capped crown pits in the escapement, a 4 px pendulum rod.
    Art r4 P2: `plate_floor` adds plate variants (tread lozenges, brass inlay band, oil stain, crack) on one
    plate in five and fewer dark plates (r5 dropped the brass inlay: an orphan gold dash); `_post` darkens 3 px of floor along each wall's foot; the shaft uses
