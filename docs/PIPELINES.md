@@ -77,7 +77,8 @@ expression (`MIRA_EXPR`, `TAMSIN_EXPR`: eyes, brows, mouth; the region is cleare
 from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `build_face`). Run
 `python3 tools/art/repaint.py KEY /tmp/rp`, hand-finish the `.txt`, paste it into `hand_faces.MAPS`, and add KEY to
 `repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
-ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow (A/B medians 6v5, 6v5, 7v5, 6v5, 6v4.5). A painter
+ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow, rhee, ilse, tidewife, hannah, brannock, fenwick (each won its A/B, medians 6-7 vs 4-5).
+`repaint.OVERRIDES` drops CAST extras a repaint replaces (Hannah's shawl). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
 skin under it. Even so, a `k` line with a lit lip row under it reads open: closed mouths are one line, no lip light. A repaint merges only if it beats the old face on a 3-reader
