@@ -39,6 +39,10 @@ About 17 threads merge into `dev`; one red push stalls all of them. Before **eve
    Add `--full` (whole chain, about 35 minutes) or `--from play_chN` (the chapter you touched to the end) when you
    change the battle or field engine, scripts, maps, balance, the NMI/WaitFrame path, or anything that changes timing.
 3. Push only on `gate PASS`. Quote the summary from `build/gate.txt` in your report or merge commit body.
+   **Dev moved during your gate?** Fetch and merge again. If that merge is clean (no conflicts) and the new dev
+   commits touch none of your files, push right away without a second gate, quoting the gate you ran. Don't loop
+   gates against a moving dev. If it conflicts or overlaps your files, resolve and gate again. The dev-health
+   thread runs full gates on dev itself and catches interactions between branches.
 4. If dev was already red before your merge (the same step fails on plain `origin/dev`), say so to the dev-health
    thread (memory ownership.md) instead of pushing a fix for someone else's area.
 The gate lists `retried:` and `lag:` lines as warnings. A retry means a fight was lost on its first seed: tell the
@@ -67,6 +71,12 @@ RNG and flip scripted boss fights. The chain is now built so a fight's outcome d
 - **Difficulty is measured statistically.** `python3 tools/emu/boss_balance.py` replays each saved boss state with
   20 seeds (`-n`). The boss numbers belong to the economy/difficulty owner (docs/ECONOMY.md); test threads measure and
   report, they don't retune.
+- **Play length.** The `result:` line's play time is `play_frames`, which counts field time only (battles and menus
+  are left out, ~40% short per the whole-game review r1). The `emulated:` line counts every frame, this chapter and
+  the chain total (carried in `<state>.emu` like `.read`); use it plus `reading:` for an honest length.
+- **No grinding.** `PLAY_NOGRIND=1` skips the chain's level-up loops (play_ch1 seabed and gull_1, play_ch4 archive_3,
+  play_ch5 yard), so the chain shows the levels a player reaches by just playing on (review r1: still reaches the
+  credits at L45).
 - Other seeds: `PLAY_SEED=7 python3 tools/emu/play_ch3.py` replays the chapter with a different seed family; a chain
   that only passes on one family is luck.
 

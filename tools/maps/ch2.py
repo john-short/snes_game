@@ -3,13 +3,14 @@
 
 Run: python3 tools/maps/ch2.py   (writes assets/maps/*.map; build.py runs it)
 """
+import json
 import math
 import os
 import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, pic, door_of, tileset_data, slope_run, bank_cols, river  # noqa: E402
+from mapkit import Map, pic, door_of, tileset_data, slope_run, bank_cols, river, ROOT  # noqa: E402
 from ch1 import interior, window_light  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
@@ -884,7 +885,7 @@ def gallow_interiors(gm):
     m.set(8, 4, 'trunk'); m.set(8, 5, 'rope'); m.set(6, 4, 'table'); m.set(8, 7, 'barrel')
     m.set(2, 7, 'lobster_pot')
     m.chest(7, 7, 'harpoon')
-    m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_SAVED')      # laid up after the Halvard
+    m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_INN')        # laid up after the Halvard; gone to Brindle in Ch6
     m.write()
     # point the Gallow doors at the rooms (one step inside the doorway)
     gm.warps = [w for w in gm.warps if w.split()[2] not in targets]
@@ -893,48 +894,21 @@ def gallow_interiors(gm):
         gm.warp(dxx, dyy, dest, x, y, 'up')
 
 
-def deck_floor(m, seed):
-    rnd = random.Random(seed)
-    for y in range(m.h):
-        for x in range(m.w):
-            if m.get(x, y) == 'deck':
-                r = rnd.random()
-                m.set(x, y, 'deck2' if r < 0.25 else 'deck3' if r < 0.35 else 'deck')
+def halvard(m):
+    """Lay a painted Halvard deck (tools/art/ts_halvard.py; plan in tools/art/halvard_plan.py)."""
+    grid = json.load(open(os.path.join(ROOT, 'build', 'gfx', f'{m.name}_halvard.json')))['grid']
+    for y, row in enumerate(grid):
+        for x, nm in enumerate(row):
+            m.set(x, y, nm)
 
 
 def wreck_maps():
     # ---- wreck_1: the orlop. In through the breach, up to the cargo hold ----
-    m = Map('wreck_1', 'wreck', 24, 28, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall',
+    m = Map('wreck_1', 'wreck', 24, 28, 'void', music='SONG_WRECK', encounters='wreck', flags='encall',
             title='The Halvard')
-    m.rect(7, 20, 7, 7, 'deck')                         # breach room
-    m.rect(9, 27, 3, 1, 'deck')                         # the hole in her side (exit)
-    m.rect(9, 14, 3, 6, 'deck')                         # passage
-    m.rect(3, 4, 18, 10, 'deck')                        # cargo hold
-    m.rect(15, 18, 6, 6, 'deck')                        # crew berth
-    m.rect(14, 21, 1, 2, 'deck')                        # its doorway
-    deck_floor(m, 4)
-    for (x, y) in ((8, 24), (9, 25), (10, 26), (11, 26), (12, 25), (4, 12), (5, 13), (5, 12), (19, 12),
-                   (20, 12), (20, 13)):
-        m.set(x, y, 'sand')
-    m.set(8, 18, 'breach2'); m.set(8, 19, 'breach')    # the breach wall: sand pouring through
-    for (x, y) in ((9, 22), (10, 23), (10, 22), (11, 24)):
-        m.set(x, y, 'shaft')
-    m.set(16, 1, 'porthole2'); m.set(16, 2, 'porthole')
-    m.set(6, 1, 'porthole2'); m.set(6, 2, 'porthole')
-    m.rect(17, 9, 3, 2, 'bilge'); m.set(18, 11, 'bilge')
-    for (x, y, t) in ((4, 5, 'crate_anchor'), (5, 5, 'crate_anchor'), (4, 6, 'crates'), (7, 5, 'crate'),
-                      (12, 5, 'crate_anchor'), (13, 5, 'crate_tipped'), (13, 6, 'crate_anchor'),
-                      (4, 9, 'barrel'), (4, 10, 'barrel_side'), (8, 10, 'sacks'), (14, 10, 'coil'),
-                      (16, 6, 'cannon'), (20, 5, 'barrel'), (11, 9, 'chain'), (15, 12, 'crate_tipped'),
-                      (7, 21, 'crate_tipped'), (13, 21, 'barrel_side'), (12, 20, 'netheap'),
-                      (15, 18, 'hammock'), (17, 18, 'hammock'), (19, 18, 'hammock'), (20, 22, 'lantern'),
-                      (16, 23, 'bones')):
-        m.set(x, y, t)
-    pic(m, 'cargonet', 9, 4)
-    m.set(17, 4, 'ladder')                              # up to the gun deck
-    m.warp(17, 4, 'wreck_gun', 3, 5, 'down')
-    m.set(19, 7, 'hatch')
-    m.warp(19, 7, 'wreck_2', 4, 4, 'down')
+    halvard(m)
+    m.warp(17, 4, 'wreck_gun', 3, 5, 'down')            # the ladder up to the gun deck
+    m.warp(19, 7, 'wreck_2', 4, 4, 'down')              # the hatch down
     for x in (9, 10, 11):
         m.warp(x, 27, 'flats', FLATS_FROM_WRECK[0], FLATS_FROM_WRECK[1], 'down')
     for x in (9, 10, 11):
@@ -945,65 +919,23 @@ def wreck_maps():
     m.write()
 
     # ---- wreck_2: the lower deck, split by a hole; the capstan swings the boom ----
-    m = Map('wreck_2', 'wreck_wet', 30, 22, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall dark',
+    m = Map('wreck_2', 'wreck_wet', 30, 22, 'void', music='SONG_WRECK', encounters='wreck', flags='encall dark',
             title='The Halvard')
-    m.rect(2, 4, 26, 15, 'deck')
-    m.rect(3, 3, 3, 1, 'deck')
-    deck_floor(m, 7)
-    m.rect(13, 4, 3, 15, 'gap')
-    m.set(14, 18, 'boom')                               # a fallen spar: the source for the crossing
-    m.reach_open = [(13, 10), (14, 10), (15, 10)]               # the boom, set by w_capstan
-    m.set(4, 3, 'ladder')
+    halvard(m)
+    m.reach_open = [(13, 10), (14, 10), (15, 10)]               # the boom, set by w_capstan (copies 14,18)
     m.warp(4, 3, 'wreck_1', 19, 8, 'down')
-    m.set(10, 9, 'capstan')
     m.sign(10, 9, 'w_capstan')
-    for (x, y) in ((22, 12), (23, 12), (24, 13), (3, 15), (4, 16), (3, 16)):
-        m.set(x, y, 'bilge')
-    for (x, y) in ((6, 17), (7, 17), (20, 17), (21, 16)):
-        m.set(x, y, 'sand')
-    for (x, y, t) in ((3, 6, 'cannon'), (3, 10, 'cannon'), (8, 5, 'crate'), (9, 5, 'crate_anchor'),
-                      (11, 14, 'barrel'), (6, 12, 'coil'), (18, 5, 'cannon'), (26, 6, 'crates'),
-                      (26, 9, 'barrel_side'), (19, 14, 'sacks'), (25, 17, 'crate_tipped'), (17, 10, 'chain'),
-                      (8, 16, 'moult'), (23, 8, 'lantern'), (21, 5, 'bones')):
-        m.set(x, y, t)
-    m.set(10, 1, 'porthole2'); m.set(10, 2, 'porthole')
-    m.set(22, 1, 'breach2'); m.set(22, 2, 'breach')
-    m.set(22, 4, 'shaft'); m.set(21, 5, 'shaft')
-    m.set(25, 15, 'hatch')
     m.warp(25, 15, 'wreck_hold', 10, 4, 'down')
-    m.set(6, 14, 'hatch')                               # down to the flooded deck
-    m.warp(6, 14, 'wreck_flood', 4, 5, 'down')
+    m.warp(6, 14, 'wreck_flood', 4, 5, 'down')                  # down to the flooded deck
     m.npc(24, 14, 'lantern', 'down', 'still', 'w_shrine')            # actor 1: the last light aboard
     m.chest(26, 18, 'oil_cask')
     m.init = 'w2_init'
     m.write()
 
-
     # ---- wreck_gun: the gun deck, heeled over; everything loose slid to starboard ----
-    rnd = random.Random(41)
-    m = Map('wreck_gun', 'wreck_tar', 36, 16, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall',
+    m = Map('wreck_gun', 'wreck_tar', 36, 16, 'void', music='SONG_WRECK', encounters='wreck', flags='encall',
             title='The Gun Deck')
-    m.rect(2, 4, 32, 9, 'deck')
-    m.rect(34, 7, 2, 3, 'deck')                         # aft, to the captain's cabin
-    deck_floor(m, 11)
-    for x in range(6, 33, 5):                           # gun ports, and the guns run back from them
-        m.set(x, 2, 'porthole2'); m.set(x, 3, 'porthole')
-        m.set(x, 5, 'cannon' if x % 2 else 'shotrack')
-    for x in range(3, 33):                              # the heap against the low side
-        r = rnd.random()
-        if r < 0.55:
-            m.set(x, 12, rnd.choice(('crate', 'crate_tipped', 'barrel_side', 'sacks', 'crates', 'coil')))
-        if r < 0.2:
-            m.set(x, 11, rnd.choice(('crate_tipped', 'barrel_side', 'chain')))
-    m.rect(14, 7, 3, 2, 'gap')                          # a gun broke through her deck here
-    m.rect(25, 8, 2, 2, 'gap')
-    for (x, y) in ((9, 8), (10, 9), (20, 7), (30, 9), (31, 10)):
-        m.set(x, y, 'shaft')
-    for (x, y) in ((5, 10), (6, 10), (22, 10), (23, 11)):
-        m.set(x, y, 'bilge')
-    for (x, y, t) in ((12, 9, 'bones'), (19, 10, 'moult'), (28, 6, 'chain'), (8, 7, 'coil')):
-        m.set(x, y, t)
-    m.set(3, 4, 'ladder')
+    halvard(m)
     m.warp(3, 4, 'wreck_1', 17, 5, 'down')
     for y in range(7, 10):
         m.warp(35, y, 'wreck_cabin', 1, 7, 'right')
@@ -1012,40 +944,20 @@ def wreck_maps():
     m.write()
 
     # ---- wreck_cabin: the captain's cabin; the sealed manifest, the capstan bar ----
-    m = Map('wreck_cabin', 'wreck_tar', 18, 14, 'hull', music='SONG_WRECK', encounters='wreck_quiet', flags='dark',
+    m = Map('wreck_cabin', 'wreck_tar', 18, 14, 'void', music='SONG_WRECK', encounters='wreck_quiet', flags='dark',
             title="The Captain's Cabin")
-    m.rect(2, 4, 14, 8, 'deck')
-    m.rect(0, 6, 2, 3, 'deck')
-    deck_floor(m, 13)
-    for x in (5, 9, 13):
-        m.set(x, 2, 'porthole2'); m.set(x, 3, 'porthole')
-    m.set(8, 6, 'captable'); m.sign(8, 6, 'w_manifest')
-    m.set(14, 5, 'seachest'); m.sign(14, 5, 'w_bar')
-    m.set(14, 10, 'cot')
-    for (x, y, t) in ((4, 10, 'bones'), (11, 10, 'barrel_side'), (12, 11, 'crate_tipped'),
-                      (6, 9, 'chain'), (10, 5, 'shaft'), (15, 8, 'sand')):
-        m.set(x, y, t)
+    halvard(m)
+    m.sign(8, 6, 'w_manifest')
+    m.sign(14, 5, 'w_bar')
     m.npc(3, 5, 'lantern', 'down', 'still', 'w_shrine')               # the captain's own lamp, still lit
     for y in range(6, 9):
         m.warp(0, y, 'wreck_gun', 34, 8, 'left')
     m.write()
 
     # ---- wreck_flood: the flooded deck below; planks between the pools, a side hold ----
-    rnd = random.Random(43)
-    m = Map('wreck_flood', 'wreck_wet', 30, 18, 'hull', music='SONG_WRECK', encounters='wreck', flags='encall dark',
+    m = Map('wreck_flood', 'wreck_wet', 30, 18, 'void', music='SONG_WRECK', encounters='wreck', flags='encall dark',
             title='The Flooded Deck')
-    m.rect(2, 4, 26, 12, 'deck')
-    deck_floor(m, 17)
-    for (x, y, w, h) in ((7, 4, 5, 6), (14, 8, 6, 8), (8, 12, 4, 4), (22, 4, 4, 5)):
-        m.rect(x, y, w, h, 'bilge')
-    for x in range(14, 20):                             # a spar laid over the deepest pool
-        m.set(x, 11, 'boom')
-    m.rect(23, 11, 5, 5, 'deck')                        # the side hold
-    for (x, y, t) in ((3, 9, 'crate_anchor'), (4, 9, 'crates'), (5, 14, 'barrel'), (13, 5, 'moult'),
-                      (21, 13, 'netheap'), (27, 12, 'crate'), (26, 15, 'barrel_side'), (12, 10, 'bones'),
-                      (3, 13, 'sacks')):
-        m.set(x, y, t)
-    m.set(4, 4, 'ladder')
+    halvard(m)
     m.warp(4, 4, 'wreck_2', 6, 15, 'down')
     m.chest(24, 12, 'cutlass')
     m.chest(27, 14, 'harpoon')
@@ -1053,21 +965,11 @@ def wreck_maps():
     m.write()
 
     # ---- wreck_hold: the hold, the mainmast stump, Teo pinned under cargo ----
-    m = Map('wreck_hold', 'wreck_wet', 22, 18, 'hull', music='SONG_WRECK', encounters='wreck_quiet',
+    m = Map('wreck_hold', 'wreck_wet', 22, 18, 'void', music='SONG_WRECK', encounters='wreck_quiet',
             flags='dark', title="The Halvard's Hold")
-    m.rect(2, 4, 18, 12, 'deck')
-    m.rect(9, 3, 3, 1, 'deck')
-    deck_floor(m, 9)
-    m.set(10, 3, 'ladder')
+    halvard(m)
     m.warp(10, 3, 'wreck_2', 25, 16, 'down')
-    pic(m, 'mast', 9, 9)
-    for (x, y) in ((3, 14), (4, 14), (3, 13), (17, 5), (18, 5), (18, 6)):
-        m.set(x, y, 'bilge')
-    for (x, y, t) in ((6, 8, 'moult'), (13, 12, 'moult'), (5, 12, 'bones'), (15, 7, 'crate_anchor'),
-                      (16, 7, 'crate_anchor'), (16, 8, 'crates'), (4, 6, 'barrel_side'), (7, 14, 'chain'),
-                      (13, 14, 'crate_tipped'), (14, 14, 'crate_tipped'), (18, 11, 'sacks')):
-        m.set(x, y, t)
-    m.npc(14, 13, 'teo', 'up', 'still', 'w_teo')                     # actor 1
+    m.npc(14, 13, 'teo', 'up', 'still', 'w_teo', 'unless TEO_SAVED')  # actor 1
     for x in range(3, 19):
         m.trigger(x, 7, 'w_queen', 'unless QUEEN_DEAD')
     m.init = 'w_hold_init'

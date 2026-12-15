@@ -14,7 +14,8 @@ import ts_interior  # noqa: E402
 import ts_cave  # noqa: E402
 import ts_seabed  # noqa: E402
 import ts_port  # noqa: E402
-import ts_wreck  # noqa: E402
+import ts_wreck  # noqa: E402,F401
+import ts_halvard  # noqa: E402
 import ts_abbey  # noqa: E402
 import ts_veil  # noqa: E402,F401  (its palettes and helpers serve the Archive)
 import ts_veil_city  # noqa: E402
@@ -37,7 +38,7 @@ TILESETS = [
     ('cave_deep', lambda out: ts_cave.build_cave('cave_deep', 'deep', out)),
     ('seabed', ts_seabed.build_seabed),
     ('port', ts_port.build_port),
-    ('wreck', ts_wreck.build_wreck),
+    ('wreck', lambda out: ts_halvard.build_halvard(out, 'wreck')),      # the Halvard, painted (halvard_plan.py)
     ('abbey', ts_abbey.build_abbey),
     ('abbey_cl', lambda out: ts_abbey.build_abbey(out, 'abbey_cl')),
     ('abbey_in', lambda out: ts_abbey.build_abbey(out, 'abbey_in')),
@@ -63,8 +64,8 @@ TILESETS = [
 ] + [(nm, (lambda out, nm=nm: ts_tower_lantern.build_lantern(nm, out))) for nm in ts_tower_lantern.ROOM_SETS
 ] + [(nm, (lambda out, nm=nm: ts_tower_rime.build_rime(nm, out))) for nm in ts_tower_rime.ROOM_SETS] + [
     ('headland', lambda out: ts_village.build_village(out, 'headland')),
-    ('wreck_tar', lambda out: ts_wreck.build_wreck(out, 'wreck_tar')),   # the Halvard's gun deck + cabin (early-art r2)
-    ('wreck_wet', lambda out: ts_wreck.build_wreck(out, 'wreck_wet')),   # her flooded decks (early-art r2)
+    ('wreck_tar', lambda out: ts_halvard.build_halvard(out, 'wreck_tar')),   # the Halvard's gun deck + cabin
+    ('wreck_wet', lambda out: ts_halvard.build_halvard(out, 'wreck_wet')),   # her flooded decks and hold
     ('interior_port', lambda out: ts_interior.build_interior(out, 'interior_port')),   # Gallow (early-art r1)
     ('interior_veil', lambda out: ts_interior.build_interior(out, 'interior_veil')),   # Veil (early-art r1)   # the prologue's storm night (early-art r1)
     ('veil_quay', lambda out: ts_veil_city.build_veil(out, 'veil_quay')),   # Veil south of the canal
@@ -75,7 +76,7 @@ FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
             + list(range(0xD0, 0xDF)) + [0xE7, 0xF8]
-            + [0xF0] + list(range(0xF2, 0xF6)) + [0xFC, 0xEE, 0xEF, 0xE9, 0xEA, 0xA7]   # freed by LZR-packed backdrops/enemy pictures (Dec 15)  # $DF Codex Mode 7 chart; $E8, $EC dialogue spill; $E9 Meridian, $EA clock backdrops; $EB Deep Clock showcase (clockfx.asm, m7_clock.py); $ED portraits; backdrops $F0-F5, $EE-EF; $F9-FB, $FD script spill, $FE battle FX
+            + [0xF0] + list(range(0xF2, 0xF6)) + [0xEE, 0xEF, 0xE9, 0xEA, 0xA7]   # freed by LZR-packed backdrops/enemy pictures (Dec 15)  # $DF Codex Mode 7 chart; $E8, $EC dialogue spill; $E9 Meridian, $EA clock backdrops; $EB Deep Clock showcase (clockfx.asm, m7_clock.py); $ED portraits; backdrops $F0-F5, $EE-EF; $F9-FB, $FD script spill, $FE battle FX
             )                                                             # ($87 went to the sprite sheets, field cast r2; $F6 sprite sheets, $F7 portraits)
 
 

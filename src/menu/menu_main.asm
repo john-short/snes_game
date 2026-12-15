@@ -259,18 +259,17 @@ MnDrawMember:
  jsr MnSlotChar          ; X = record, A = id
  cmp #$00FF
  bne +
- ldx m_tmp+8
- jsr MnHidePortrait
+ lda m_tmp+8
+ lsr a
+ tax
+ jsr MnFaceHide
  rts
 +
  sta m_tmp+4             ; char id
  stx m_tmp+2             ; record offset
- ; portrait (32x32 battle idle frame)
+ ; the hero's face (the dialogue portrait, as on the file screen; UI review r2
+ ; P2-6), right of the frame: 48 px rows here, 40 in the picker (face rows 0-4)
  lda m_pcol
- beq +
- inc a                   ; picker: one col right of the frame
-+
- inc a
  inc a
  asl a
  asl a
@@ -281,9 +280,18 @@ MnDrawMember:
  asl a
  asl a
  sta t1
- ldx m_tmp+8
+ stz t2
+ lda #6
+ ldx m_pcol
+ beq +
+ dec a
++
+ sta t3
+ lda m_tmp+8
+ lsr a
+ tax
  lda m_tmp+4
- jsr MnSetPortraitBig
+ jsr MnFaceShow
  ; name
  lda m_pcol
  clc
@@ -1008,28 +1016,32 @@ MnArts:
  stz m_mcur
  jsr MnPortraitsClear
  jsr MnDescWin
- MWIN 0, 4, 32, 5
- ; caster header: portrait, name, LP
- lda #16
+ MWIN 0, 4, 32, 6
+ ; caster header: face (rows 8-39 of the portrait: eyes to chin), name, LP
+ lda #8
  sta t0
- lda #38
+ lda #40
  sta t1
+ lda #1
+ sta t2
+ lda #4
+ sta t3
  ldx #0
  lda m_chr
- jsr MnSetPortrait
- lda #5
+ jsr MnFaceShow
+ lda #8
  sta t0
  lda #6
  sta t1
  lda m_chr
  jsr MnPrintCharName
  jsr MnArtsHeaderLp
- MWIN 0, 9, 32, 19
+ MWIN 0, 10, 32, 18
 @list:
  jsr MnBuildArtList
  lda #1
  sta m_lx
- lda #10
+ lda #11
  sta m_ly
  lda #30
  sta m_lw
@@ -1936,8 +1948,8 @@ MnStatus:
  jsr MnSfxCancel
  rts
 
-; Status. Header window rows 0-11: a 48x48 face cell (x 8-55, y 16-63; the
-; field sprite sits in it for now), name + Lv on row 2, title row 4, HP row 6,
+; Status. Header window rows 0-11: a 48x48 face cell (x 8-55, y 16-63; the hero
+; face, all 6 rows), name + Lv on row 2, title row 4, HP row 6,
 ; LP row 8, Exp. / Next on rows 6 / 8 at the right. Stats (rows 14-24, every
 ; other row) bottom left (cols 0-13), equipment bottom right (cols 14-31: label,
 ; then the item a row lower and one col in, 14 letters fit). UI review r1 P1 #3: the old rows were 8 px apart.
@@ -1949,13 +1961,16 @@ MnStatusScreen:
  MWIN 0, 0, 32, 12
  MWIN 0, 12, 14, 16
  MWIN 14, 12, 18, 16
- lda #24
+ lda #8                  ; the hero's face, whole (UI review r2 P2-6)
  sta t0
- lda #28
+ lda #16
  sta t1
+ stz t2
+ lda #6
+ sta t3
  ldx #0
  lda m_chr
- jsr MnSetPortrait
+ jsr MnFaceShow
  lda #8
  sta t0
  lda #2
