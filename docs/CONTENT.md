@@ -204,10 +204,14 @@ Built (first pass, Dec 13); see STATUS.md for what is in and what is weak.
   opens in Brindle's cliff on the west edge; Port Gallow's quay is on the north-east
   island; Wreck Hollow is a sunken bowl in the south; the Mawline (a deep trench still
   holding the last water) blocks the east until Osk shows the crossing.
-- `gallow` (port tileset, 48x38, song port): stone quays above the mud, warehouses,
-  ships beached against the quay wall on their sides, a market square, the harbourmaster's
-  tower, an Admiralty notice board with marines, and the Varrin moorings where Osk's
-  salvage boat *Gristle* lies keeled over.
+- Port Gallow is two maps (Dec 15 redraw). `gallow` (own painted tileset `gallow`, 48x26,
+  song port): the high street (net loft, the Salt & Lantern, the brick chandlery, the
+  harbourmaster's clock tower, Ropewalk Lane's steps, the bonded store, cottages, the
+  smokehouse), the market square with its pump, stalls and the Admiralty notice board, the
+  net yard west, the boatyard terrace east, the quay with its crane and the top of the
+  harbour wall. `gallow_harbour` (port tileset, 48x16): the dry harbour below the wall, ships
+  beached on their sides, the Admiralty launch, and the Varrin moorings where Osk's salvage
+  boat *Gristle* lies keeled over. Stairs at x 8 and 24 (and the ladder at 14) join them.
 - Interiors (interior tileset): `gallow_inn` (The Salt & Lantern), `gallow_shop`
   (chandlery), `gallow_office` (harbourmaster Durrow), `gristle` (Osk's cabin).
 - `wreck_1`, `wreck_2`, `wreck_hold` (wreck tileset, song wreck): the *Halvard*, an
