@@ -589,14 +589,9 @@ BtShowNumberOn:
  sec
  sbc #32                 ; (+4 below: the number's top at b_y - 28)
  sta t1
- txa                      ; heroes 2 and 4 a row lower: party-wide heals put
- and #$0002               ; four 3-digit numbers 24 px apart edge to edge
- beq +                    ; (FX review r4)
- lda t1
- clc
- adc #14
- sta t1
-+
+ ; (sprite review r4 P2-7: heroes 2 and 4 used to sit a row lower, which put a number over the wrong
+ ; hero's head; every number is over its own head now, and the staggered feet plus the overlap check
+ ; below keep a party-wide heal's four numbers apart)
  ; below any live number it would cover: multi-target hits on enemies standing
  ; close printed "763763" (FX review r5); up to 3 rows down
  phy
