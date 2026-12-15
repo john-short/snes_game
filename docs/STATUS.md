@@ -299,6 +299,18 @@ What changed and why: docs/ECONOMY.md.
   window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
   Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
   stores (oil cans, wick rope, a spare lens wheel).
+- Early-art r2 follow-up (Dec 14, the 5-6 areas): room exits are a doorway with jambs, a worn sill and
+  the lane outside in daylight (was a flat pale panel); Brindle boards warmer; stone floors are a painted
+  flagstone field (`flag_field`, cells `fs..`, mapkit.floor_field); Brindle's roads curve (ch1.lane,
+  Catmull-Rom through waypoints), the plaza is a larger ellipse with rounder cobble corners, the headland
+  cliff swings round instead of a box, `clouds` on Brindle; the chapel has flagstones and a morning shaft,
+  the lighthouse rooms slit-window shafts (shafts.py); Gallow's paving is one tone (wear is moss only, no
+  two-tone patches) and buildings drop a shadow on the street below (`quay_sht`, `cobble_sht`); the
+  Halvard's decks differ (`wreck_tar`: gun deck and cabin, tarred planks fore-and-aft; `wreck_wet`: the
+  flooded decks and hold, grey-green sodden planks); the lantern ring's edge wobbles in 2-3 line runs
+  instead of per-line jags (read as scanlines); the pilgrim causeway is a smooth curve and its props sit
+  in clusters. Open: Gull Cave wet/dry floor and taller north faces; Brindle house shadows still cell
+  rectangles (the village tileset is at 1013/1024 tiles); the plaza edge still steps at cell corners.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -620,7 +632,16 @@ What changed and why: docs/ECONOMY.md.
   PIPELINES.md "Rig tool"): one skeleton per hero with fixed bone lengths, 8x cel render, reduce, cleanup, stamps,
   hand edits. Osk's head is the portraits' wolf armature. Fresh-eyes read: 6.6 vs 5.8 for the direct painter. Raised
   hands and weapons moved off the faces (wind-up behind the head, cast at chest height, guard lower), weak pose bows
-  the head. Open: KO poses read as piles (no face), Osk's hurt head, Tamsin's pistol is small; no hand edits yet.
+  the head.
+- Battle party r2 (milestones/battle-party-r2): KO lies stretched on its side with the face showing; cast = open
+  front palm with a glow (`glow`), the weapon raised in the back hand (`wb`); hurt = whole body thrown back, a foot
+  off the ground; guard = weapon crosswise, lower; ready lower and wider than idle; Tamsin's pistol is an L
+  (7 px barrel, grip) with a muzzle flash on the shot (`flash`); Pell's wand 3x3 crystal and a strike trail;
+  Osk's tail shorter and low, his oilskin mustard, fur shadow bluer. Fresh-eyes reads 6 -> 6.5 against "the
+  best of the era". Open: Mira's and Tamsin's blues are close; hurt still leans on the red flash; no hand edits.
+- Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
+  drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
+- Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
 - Field heroes from the rig (milestones/battle-party-r1/field): `field_rig.py` builds all 9 frames of the four;
   a fresh-eyes compare shipped the rig only where it won (Osk up/left: snout and ears from the wolf armature; Pell
   down/left: robe outline, strap, eyes clear). Mira and Tamsin stay on fieldcast letters (B scored 5 and 4 vs 7).
@@ -635,9 +656,11 @@ What changed and why: docs/ECONOMY.md.
   under the bicorne, Ambry crimson = canon). Captain Durrow (33) and Wick Aldous (34) have their own sheets (were
   `officer`). Ch8's orla/robed/hollow/liss keep palettes 28-31 in the new kit.
 - Pose frames (emotes.py) read `fieldcast.HEAD_ROWS`/`WAIST_ROW`; checked on all 12 pose sheets and in k_abbess.
-- Chain Ch1-7 passes on the field cast commit. Open: the right-facing frames are the left ones mirrored, so their
-  light comes from the upper right; child and stooped bodies are still small templates; no per-NPC faces beyond
-  hair, hats and beards.
+- Chain Ch1-7 passes on the field cast commit. Open: child and stooped bodies are still small templates; no per-NPC
+  faces beyond hair, hats and beards.
+- r2: right-facing frames are relit, not mirrored (`RightFrame`, 3 frames a sheet in bank `$87`); Lieutenant Brask
+  has his own sheet (palette 35: grizzled, crossbelt, moustache; was `officer`); Orla carries a lit hand lamp
+  (`lamp` extra) in a darker gold coat so she reads against her hair.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

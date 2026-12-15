@@ -305,6 +305,9 @@ try:
         n.talk('up', 1, 50); n.finish()
         if drained():
             break
+        print('  sluice talk eaten, retrying')
+    if not drained():
+        raise GameOver('sluice not turned')
     if not ready():
         hub_heal()
     while not go(30, 20, careful=True):

@@ -157,7 +157,7 @@ def meridian():
     m.npc(7, 16, 'lantern', 'down', 'still', 'c7_shrine')                       # actor 1
     m.npc(10, 19, 'marine', 'up', 'still', 'c7_m_down', 'unless G7_DECK')      # 2, 3: the marines who lay down arms
     m.npc(23, 18, 'marine', 'left', 'still', 'c7_m_down', 'unless G7_DECK')
-    m.npc(20, 13, 'officer', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 4: Lieutenant Brask
+    m.npc(20, 13, 'brask', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 4: Lieutenant Brask
     m.init = 'c7_deck_init'
     m.write()
 
