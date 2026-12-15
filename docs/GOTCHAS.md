@@ -663,3 +663,6 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+- Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
+  every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
+  together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).

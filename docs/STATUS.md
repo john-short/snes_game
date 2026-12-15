@@ -357,6 +357,12 @@ What changed and why: docs/ECONOMY.md.
   cone-window add, a per-line BG1 shock ripple (`wave`), quake, a short white flash, smoke (battle_fx.py, data only).
   The HDMA list was not done: the only free field channel (7) can shear BG1 alone (write-twice HOFS), which would
   tear the deck's BG2 props and drift sprites off the walk grid; the battle backdrops show the list instead.
+- Meridian hull (towers r1, agreed with the main build): gate_meridian_1 grew 8 cells west for an ogive bow
+  (every x in its ch7.py entries, the sluice warp into it, the quarterdeck's warp back and play_ch7's gun-deck
+  cells moved +8); gate_meridian_top grew 8 cells east for a square stern (no shift). Hull outlines are pixel
+  polygons (`_hull`, spec key `hullmask`) and the rail follows them; the old ellipse cells are a subset (walkable
+  as before, the bow/stern add deck). gate_ship is split: `gate_qd` holds the quarterdeck (one room each, so both
+  stay under 1024 tiles).
 - Abbey crypt rechecked from a real Ch3 run (milestones/towers-r1/sweep/crypt_real_ch3.png): the green S 0.90 was
   the warp boot's flood state. In play the crypt's lantern circle is grey-green stone, L 0.34 S 0.19; the `crypt`
   backdrop (L 0.17) gets the same lantern lift in the middle of the stage (now 0.24, contrast kept).
