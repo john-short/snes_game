@@ -771,3 +771,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
+- OamClear (src/core/util.asm) must reload A after the `txa/adc #32/tax` index step: when it didn't (Dec 15, the
+  battle-speed pass), every OAM entry past the first 8 was "hidden" at x = 32n, y = 0/1 with its old tile, so
+  sprite fragments showed along the top edge of every field and world screen.
