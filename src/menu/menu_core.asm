@@ -9,7 +9,7 @@
 MnBegin:
  .ai16
  jsl HwPause             ; the field's hardware effects off (LightRestore brings them back)
- stz m_faces             ; menu RAM is shared with battle RAM: no stale file-screen faces
+ jsr MnFaceForget        ; menu RAM is shared with battle RAM; field/battle reuse the face tiles
  lda #PAL_WHITE
  sta m_curattr
  lda #1
@@ -210,6 +210,7 @@ MnCursorKeep:
 ; ---------------------------------------------------------------------------
 MnPortraitsClear:
  .ai16
+ stz m_faces             ; faces too (their tiles stay cached)
  ldx #0
 -
  lda #$FFFF
@@ -830,7 +831,67 @@ MnNum:
  rts
 
 ; Print 32-bit number in m_total (up to 9,999,999) right aligned in 7 columns.
+; Capture what PrintChar/PrintNum print (no screen output) until MnCapEnd, which
+; prints it right-aligned in X cells in the VWF (UI review r2 P2-5: gold, time and
+; Exp. were in the wide fixed digits). Up to 15 characters.
+MnCapBegin:
+ .ai16
+ lda #0
+ sta.l MV_CAPN
+ inc a
+ sta.l MV_CAP
+ rts
+
+MnCapEnd:
+ .ai16
+ lda #0
+ sta.l MV_CAP
+ phx
+ lda.l MV_CAPN
+ tax
+ A8
+ lda #0
+ sta.l MV_CAPBUF,x
+ A16
+ ldx #0
+-
+ lda.l MV_CAPBUF,x
+ and #$00FF
+ cmp #' '
+ bne +
+ inx
+ bra -
++
+ txa
+ clc
+ adc #MV_CAPBUF & $FFFF
+ tay
+ lda ptr0
+ pha
+ lda ptr0+2
+ pha
+ sty ptr0
+ lda #^MV_CAPBUF
+ sta ptr0+2
+ lda 5,s
+ tax
+ jsl PrintRight
+ pla
+ sta ptr0+2
+ pla
+ sta ptr0
+ plx
+ rts
+
+; m_total (32-bit) right-aligned in 7 cells.
 MnNum32:
+ .ai16
+ jsr MnCapBegin
+ jsr MnNum32Fixed
+ ldx #7
+ jmp MnCapEnd
+
+MnNum32Fixed:
  .ai16
  ; split into high (value / 10000) and low (value % 10000) using repeated
  ; subtraction of 10000 (values stay below ~10 million)
@@ -968,6 +1029,7 @@ MnPrintTime:
  sta t0
  lda m_tmp+14
  sta t1
+ jsr MnCapBegin
  pla
  ldx #3
  jsl PrintNum
@@ -975,7 +1037,8 @@ MnPrintTime:
  jsl PrintChar
  lda m_tmp+8
  jsr MnNum2z
- rts
+ ldx #6
+ jmp MnCapEnd
 
 ; 32-bit m_tmp (high word) : m_tmp+2 (low word) divided by A (16-bit).
 MnDiv32:

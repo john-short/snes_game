@@ -118,7 +118,8 @@ is boss HP (longer fights, more resources spent), not burst damage.
 `--human` heals at 30% HP (not 50%), uses a tonic only on someone under 20%, and at most two a fight. Bosses are
 tuned against it: target 30-60% party HP left, 100% wins over 20 seeds. Buffed this round: Bilge Queen (2.3/0.95/0.9
 -> 2.99/1.38/1.3), Proctor-General (2.9/1.0/1.1 -> 4.2/1.4/1.54; the Proctor is Archive trash too, so left alone),
-the Argus (3.33/1.0/1.1 -> 4.0/1.15/1.26), the Warden's face HP 2.2 -> 2.64.
+the Argus (3.33/1.0/1.1 -> 4.0/1.15/1.26), the Warden's face HP 2.2 -> 2.4 (2.64 lost 2 of 40 seeds at L43 once the
+script revived KO'd heroes between arms and face; 2.4 lost 1 of 40).
 
 | Boss (party level) | win% | HP left med/p10 (human) |
 |---|---|---|
@@ -137,8 +138,8 @@ the Argus (3.33/1.0/1.1 -> 4.0/1.15/1.26), the Warden's face HP 2.2 -> 2.64.
 | The Hoarfrost (40, solo) | 100 | 53/36 |
 | Meridian battery (42) | 100 | 54/33 |
 | Corvane (43) | 100 | 38/0 |
-| Regulator (44) | 100 | 60/46 |
-| Warden arms, face (45) | 100 | lowest HP 73% / 67-81% (no jingle between phases, so read `low`) |
+| Regulator (43-44) | 100 | 55-60/44-46 |
+| Warden arms, face (43-45) | 100 / 98 (n=40) | lowest HP 73-78% / ~80% (no jingle between phases, so read `low`) |
 
 The Warden is bimodal: at +33% attack, 6 of 20 seeds dropped the party under 11% while the rest stayed near 80%, so
 it got HP, not damage; the arms keep the Ch8 builder's softening (Frost Breath to all with three arms acting wiped

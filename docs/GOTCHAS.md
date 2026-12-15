@@ -112,6 +112,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   the stats too. The play bots tap A through victory, so battle-end messages last ~10 frames in their screenshots.
 
 ## Graphics traps
+- Colours collapse at 5 bits a channel (vc_kit.q15 keeps the top 5 bits): `#2e281e` and `#28281c` both become
+  (41, 41, 24), an olive. A dark brown ramp needs R, G and B at least 8 apart per step or it turns grey-green on
+  the SNES (the Halvard's wet planks did). Check `q15(hx(c))` of a new ramp before painting with it.
 - Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
   Common traps: an auto-tile edge between two textures from different palettes (give the outer texture a copy in the inner palette, like `imud`/`wmud` in ts_seabed.py), a sign or awning drawn over a house in another palette, a prop with a stone base in the ground palette.
 - `Paint.blob` (painted_ch1.py) lights from the lower right, whatever its docstring says: with `LIGHT = (-0.62, -0.78)`
@@ -767,6 +770,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- A 2 px weapon line whose second pixel sits on a diagonal offset (perpendicular rounded to (1,-1)) leaves a gap every
+  other pixel: at 1x it reads as a ladder or a fork. Offset along the axis nearest the perpendicular (battle_rig
+  `weapon_post`, battle party r3).
+- Offline review sheets that paste sprites over a backdrop must also draw what the engine adds (the party's ground
+  shadows from `BtDrawShadows`), or blind reviewers report "no shadow, the heroes float" (battle party r3 review).
 - `pose` on an actor whose sheet has no pose frames does nothing (it stands): before staging r3 Orla, Vash, Liss,
   the Hask elders, the Proctor, Pike and Brannock all ignored their poses. Add the sheet to `NPC_POSE_SHEETS`
   (tools/art/emotes.py), or check a new pose in stage_test.
@@ -781,3 +789,19 @@ merge, since an edit to the same line by two threads keeps both versions.
 - OamClear (src/core/util.asm) must reload A after the `txa/adc #32/tax` index step: when it didn't (Dec 15, the
   battle-speed pass), every OAM entry past the first 8 was "hidden" at x = 32n, y = 0/1 with its old tile, so
   sprite fragments showed along the top edge of every field and world screen.
+- Menu `PrintNum` is VWF now: digits are narrower than cells, so with width 0 the cursor (`t0`) advances by fewer
+  cells than there are digits. Give a width when later text must line up with a fixed column. Inside
+  `MnCapBegin`/`MnCapEnd` PrintChar prints nothing (it appends to `MV_CAPBUF`): always pair them.
+- Status icons cannot be tinted on BG3: battle BG3 palettes 0-3 are all used (white, grey, gold, window frame) and
+  4-7 overlap enemy BG palette 1; a 12 px status row also shares 8 px tile rows with its neighbours.
+
+- **A flat dress piece in another palette than the floor under it goes grey** (Ch7 camp fire, Dec 15): every 8x8 tile
+  that mixes palettes is redrawn by `Tileset.unify` in palette 7, built from the room's most used mixed colours
+  (floor and water edges), so a fire's flames fell to greys. Keep the piece's tiles in one palette: draw it in the
+  floor's palette (the Meridian's wheel and shot racks use the deck's palette 4), or give the room a `hearth` rect
+  (ts_tower_gate.paint_gate) whose tiles are remapped wholly to palette 5, with the floor's stone copied into
+  palette 5's spare slots (DRESS['gate_mouth']).
+- **A dialogue face flashed for one frame after its box closed.** FaceOff restored OBJ palette 3 and the box
+  tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
+  it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.
+  Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.
