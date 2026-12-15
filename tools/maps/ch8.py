@@ -201,6 +201,7 @@ def crown():
     m.npc(15, 13, 'lantern', 'down', 'still', 'n8_shrine')
     m.sign(5, 15, 'n8_lift'); m.sign(6, 15, 'n8_lift'); m.sign(5, 16, 'n8_lift'); m.sign(6, 16, 'n8_lift')
     m.sign(10, 9, 'n8_door')
+    m.sign(14, 9, 'n8_cache'); m.sign(15, 9, 'n8_cache')   # the keepers' cache (economy r2: shop clock_cache)
     m.npc(8, 17, 'osk', 'right', 'still', 'n8_osk', 'unless WARDEN_BEATEN')
     m.npc(13, 18, 'pell', 'up', 'still', 'n8_pell', 'unless WARDEN_BEATEN')
     m.npc(15, 17, 'tamsin', 'left', 'still', 'n8_tamsin', 'unless WARDEN_BEATEN')
