@@ -78,7 +78,8 @@ DRESS = {
 }
 # the Meridian (gate_ship): slot 4 is the deck's oak (Admiralty-kept, salt-greyed at the edges) instead of slabs
 DRESS['gate_ship'] = list(DRESS['gate'])
-DRESS['gate_ship'][3] = H('#0c0806', '#24160e', '#3a2616', '#563a20', '#74522e', '#946c40', '#b48c58', '#6e665a',
+# (towers r1 / Ch7 art review: the warm-wood ramp of the style guide, mean saturation about 0.35, not 0.6)
+DRESS['gate_ship'][3] = H('#0c0806', '#2a1c14', '#3e2c20', '#5a4230', '#765a40', '#927454', '#ae9070', '#6e665a',
                           '#9a9080', '#c4bca8', '#241e1a', '#4a3424', '#2a3a2a', '#4a6a44', '#e4e8e0')
 
 G_OUT = M.G_OUT
@@ -265,6 +266,129 @@ TT.WALLS['tiderock'] = tiderock_strip
 
 
 # ---------------------------------------------------------------------------
+def deck_tex(seed):
+    """The Meridian's deck: 4 px strakes running fore and aft, a butt joint in only some rows so the
+    planks read 32 px and longer, seams a step darker than the wood (no outline ink)."""
+    WD = TF.WOOD
+    c = Canvas(16, 16)
+    rr = random.Random(seed)
+    for row in range(4):
+        y0 = row * 4
+        tone = rr.choice((2, 3, 3, 4, 4))
+        for y in range(y0, y0 + 4):
+            for x in range(16):
+                c.set(x, y, WD[tone + (1 if y == y0 + 1 and tone < 5 else 0)])
+        for x in range(16):
+            c.set(x, y0 + 3, WD[max(0, tone - 2)])          # the seam: darker wood, not outline ink
+        if rr.random() < 0.5:
+            c.vline(rr.randrange(16), y0, 3, WD[max(0, tone - 2)])
+    return c
+
+
+def hatch_piece():
+    """A hatch coaming on deck: a raised oak frame round a dark grating."""
+    import fort_dress as D
+    WD = TF.WOOD
+    cv = Canvas(30, 18)
+    cv.rect(0, 0, 30, 18, WD[2]); cv.rect(0, 0, 30, 2, WD[4]); cv.rect(0, 16, 30, 2, WD[1])
+    cv.rect(3, 3, 24, 11, TF.D_OUT)
+    for x in range(4, 27, 3):
+        cv.vline(x, 3, 11, WD[1])
+    for y in range(5, 14, 3):
+        cv.hline(3, y, 24, WD[1])
+    return D.Piece(cv, flat=True)
+
+
+def wheel_piece():
+    """The ship's wheel on its pedestal, seen from above and astern."""
+    import fort_dress as D
+    WD = TF.WOOD
+    cv = Canvas(22, 22)
+    for a in range(0, 360, 6):
+        x = 11 + 8 * math.cos(math.radians(a)); y = 9 + 7 * math.sin(math.radians(a))
+        cv.set(int(round(x)), int(round(y)), WD[4] if y < 9 else WD[2])
+    for a in range(0, 360, 45):
+        for r_ in range(2, 11):
+            x = 11 + r_ * math.cos(math.radians(a)); y = 9 + r_ * 0.87 * math.sin(math.radians(a))
+            cv.set(int(round(x)), int(round(y)), WD[3] if r_ < 9 else WD[5])
+    cv.rect(10, 8, 3, 3, WD[5])
+    cv.rect(9, 15, 5, 6, WD[2]); cv.vline(9, 15, 6, WD[3])
+    return D.Piece(cv, flat=True)
+
+
+def clock_gate_face(seed):
+    """The way down into the Deep Clock (gate_mouth's north wall): a 48 px Clockwright arch of
+    dressed voussoirs, a geared ring for a keystone, the sea-green light of the Gate in the
+    opening. Wall palette (2) only."""
+    Q = lambda k: TF.P(2, k)
+    c = Canvas(48, 32)
+    cx = 23.5
+    for y in range(32):
+        for x in range(48):
+            d = math.hypot((x - cx) / 22, (y - 14) / 14) if y < 14 else abs(x - cx) / 22
+            di = math.hypot((x - cx) / 14, (y - 15) / 10) if y < 15 else abs(x - cx) / 14
+            if di < 1:                                            # the opening: the Gate's light
+                t = (y - 5) / 27
+                k = 12 if t > 0.85 else 11 if t > 0.6 else 10 if t > 0.35 else 9
+                if TF.K.bayer(x, y) < (t * 4) % 1 * 0.5:
+                    k = min(12, k + 1)
+                c.set(x, y, Q(k))
+            elif d < 1:                                           # dressed voussoirs, lit upper left
+                ang = math.atan2(y - 14, x - cx)
+                joint = y < 14 and abs(((ang / math.pi * 9) % 1) - 0.5) > 0.45
+                c.set(x, y, Q(2) if joint else Q(7) if x < cx - 12 and y < 20 else Q(4) if x > cx + 12 else Q(6))
+                if y >= 14 and (y % 6 == 0):
+                    c.set(x, y, Q(2))
+    for a in range(0, 360, 10):                                     # the geared keystone ring
+        x = cx + 5 * math.cos(math.radians(a)); y = 4 + 4 * math.sin(math.radians(a))
+        c.set(int(round(x)), int(round(y)), Q(15) if y < 4 else Q(14))
+        if a % 30 == 0:
+            c.set(int(round(cx + 6.5 * math.cos(math.radians(a)))), int(round(4 + 5.2 * math.sin(math.radians(a)))), Q(14))
+    c.set(int(cx), 4, Q(15)); c.set(int(cx) + 1, 4, Q(15))
+    return c
+
+
+TF.FEATURES['clock_gate'] = clock_gate_face
+
+
+def campfire_piece(seed=0):
+    """The camp's fire at the Gate's mouth: crossed driftwood, flames (palette 5's cycled flame
+    slots, so it flickers), embers spilling, a ring of stones. Palette 5 only."""
+    import fort_dress as D
+    cv = Canvas(26, 22)
+    r = random.Random(seed)
+    for a in range(0, 360, 30):                                     # the stone ring (powder greys)
+        x = 13 + 11 * math.cos(math.radians(a)); y = 15 + 5 * math.sin(math.radians(a))
+        cv.rect(int(x) - 1, int(y) - 1, 3, 2, TF.POWDER[1] if y < 15 else TF.POWDER[0])
+    cv.line(5, 17, 20, 12, TF.BRASS[0]); cv.line(5, 16, 20, 11, TF.BRASS[1])
+    cv.line(6, 11, 21, 17, TF.BRASS[0]); cv.line(6, 10, 21, 16, TF.BRASS[1])
+    for y in range(2, 15):
+        w = int((15 - y) * 0.45) + (1 if y > 9 else 0)
+        for x in range(13 - w, 14 + w):
+            if r.random() < 0.85:
+                cv.set(x, y, TF.FLAME[min(2, max(0, (y - 2) // 4 + r.randrange(-1, 2)))])
+    for (x, y) in ((8, 14), (17, 15), (11, 16), (15, 13), (19, 14)):
+        cv.set(x, y, TF.EMBER)
+    return D.Piece(cv, flat=True)
+
+
+def bedroll_piece(seed=0, red=False):
+    """A rolled-out bedroll: navy or red blanket, the sailcloth pillow end. Palette 6 only."""
+    import fort_dress as D
+    NV = TF.NAVY
+    cv = Canvas(14, 26)
+    body = [NV[1], NV[2], NV[3]]
+    for y in range(4, 26):
+        for x in range(1, 13):
+            cv.set(x, y, body[2] if x < 4 else body[1] if x < 10 else body[0])
+    for y in range(10, 26, 5):
+        cv.hline(1, y, 12, body[0])
+    for y in range(0, 5):                                            # the pillow end: sailcloth
+        for x in range(2, 12):
+            cv.set(x, y, TF.C_OUT if y == 4 else TF.P(6, 12 if x > 4 else 11))
+    return D.Piece(cv, flat=True, out=TF.C_OUT)
+
+
 def _piece(name, seed=0):
     """Dress pieces for the Meridian and the camp (fort_dress, flipped where a ship needs it)."""
     import fort_dress as D
@@ -284,9 +408,13 @@ def _piece(name, seed=0):
         D.coil(cv, 8, 6, 5)
         return D.Piece(cv, flat=True)
     if name == 'grating':
-        return D.grating(20, 12)
+        return hatch_piece()
+    if name == 'wheel':
+        return wheel_piece()
     if name == 'fire':
-        return D.brazier(seed, big=True)
+        return campfire_piece(seed)
+    if name == 'bedroll':
+        return bedroll_piece(seed)
     if name == 'kit':
         return D.kitbag(seed)
     if name == 'lamp':
@@ -296,6 +424,14 @@ def _piece(name, seed=0):
 
 def _dressed(items):
     return [(x, y, _piece(nm, i)) for i, (x, y, nm) in enumerate(items)]
+
+
+def _hull(x0, x1, cy, hw, step=2):
+    """A hull outline as a pixel polygon: half-width hw(x) for x from x0 to x1 (towers r1)."""
+    xs = list(range(int(x0), int(x1) + 1, step))
+    top = [(x, cy - hw(x)) for x in xs]
+    bot = [(x, cy + hw(x)) for x in reversed(xs)]
+    return ('poly', top + bot)
 
 
 def rooms():
@@ -363,30 +499,38 @@ def rooms():
         doors=[(17, 10), (18, 10)],
     )
     # ---- the Meridian's gun deck: aground across the Gate's mouth, her length east-west in the held sea ----
-    ship1 = ('ell', C(17), C(15), C(15.6), C(5.2))
+    ship1 = ('ell', C(25), C(15), C(15.6), C(5.2))
+    # (towers r1) her hull: an ogive bow to the west (containing the old ellipse), the ellipse's run aft
+    _c1, _t1, _e1, _h1 = C(25), C(2.6), C(40.6), C(5.2)
+    bow1 = _hull(_t1, _e1, C(15), lambda x: _h1 * (max(0.0, 1 - ((_c1 - x) / (_c1 - _t1)) ** 2) ** 0.6 if x < _c1
+                                               else max(0.0, 1 - ((x - _c1) / (_e1 - _c1)) ** 2) ** 0.5))
     R['gate_meridian_1'] = dict(
-        w=34, h=24, seed=711, kind='bog', wall='seapane', clock=False, ship=True,
-        floor=[('rrect', C(1.5), C(8), C(32.5), C(23), 64), ('rect', C(15), C(22), C(19), C(24))],
-        land=[ship1, ('rect', C(15), C(19), C(19), C(24))],           # the gangway from the sluice halls
-        gaps=[('rect', C(15), C(19), C(19), C(21))],
+        w=42, h=24, seed=711, kind='bog', wall='seapane', clock=False, ship=True,
+        floor=[('rrect', C(1.5), C(8), C(40.5), C(23), 64), ('rect', C(23), C(22), C(27), C(24))],
+        land=[ship1, bow1, ('rect', C(23), C(19), C(27), C(24))],           # the gangway from the sluice halls
+        hullmask=[bow1],
+        gaps=[('rect', C(23), C(19), C(27), C(21))],
         boards=[],
-        features=[(C(5), 'window_moon'), (C(12), 'window_moon'), (C(22), 'window_moon'), (C(29), 'window_moon')],
-        dress=_dressed([(C(6), C(11) + 4, 'cannon_n'), (C(10), C(11) - 2, 'cannon_n'), (C(14), C(10) + 6, 'cannon_n'),
-               (C(20), C(10) + 6, 'cannon_n'), (C(24), C(11) - 2, 'cannon_n'), (C(28), C(11) + 4, 'cannon_n'),
-               (C(8), C(16), 'shot'), (C(22), C(17), 'shot'), (C(12), C(17) + 4, 'barrel'),
-               (C(26), C(16) + 4, 'coil'), (C(18), C(14), 'grating')]),
+        dress=_dressed([(C(14), C(11) + 4, 'cannon_n'), (C(18), C(11) - 2, 'cannon_n'), (C(22), C(10) + 6, 'cannon_n'),
+               (C(28), C(10) + 6, 'cannon_n'), (C(32), C(11) - 2, 'cannon_n'), (C(36), C(11) + 4, 'cannon_n'),
+               (C(16), C(16), 'shot'), (C(30), C(17), 'shot'), (C(20), C(17) + 4, 'barrel'),
+               (C(34), C(16) + 4, 'coil'), (C(26), C(14), 'grating')]),
         doors=[],
     )
     # ---- the quarterdeck: the stern, the great lamp, Corvane ----
     ship2 = ('ell', C(14), C(15), C(12), C(6.2))
+    # (towers r1) her square stern to the east: full beam, a little tumblehome, a straight transom
+    _c2, _w2, _x2, _h2 = C(14), C(2), C(31), C(6.2)
+    stern2 = _hull(_w2, _x2, C(15), lambda x: _h2 * (max(0.0, 1 - ((_c2 - x) / (_c2 - _w2)) ** 2) ** 0.5 if x < _c2
+                                               else 1 - 0.22 * ((x - _c2) / (_x2 - _c2)) ** 2))
     R['gate_meridian_top'] = dict(
-        w=28, h=24, seed=713, kind='bog', wall='seapane', clock=False, ship=True,
-        floor=[('rrect', C(1.5), C(8), C(26.5), C(23), 64)],
-        land=[ship2],
+        w=36, h=24, seed=713, kind='bog', wall='seapane', clock=False, ship=True,
+        floor=[('rrect', C(1.5), C(8), C(34.5), C(23), 64)],
+        land=[ship2, stern2],
+        hullmask=[stern2],
         gaps=[],
         boards=[],
-        features=[(C(5), 'window_moon'), (C(22), 'window_moon')],
-        dress=_dressed([(C(13), C(9) + 8, 'lamp'), (C(7), C(17), 'coil'), (C(20), C(18), 'barrel'), (C(4), C(13), 'shot')]),
+        dress=_dressed([(C(13), C(9) + 8, 'lamp'), (C(12) - 6, C(13) + 2, 'wheel'), (C(7), C(17), 'coil'), (C(20), C(18), 'barrel'), (C(4), C(13), 'shot')]),
         doors=[],
     )
     # ---- the Gate's mouth: the way down, opened; the last camp ----
@@ -396,15 +540,16 @@ def rooms():
         land=[('ell', C(13), C(23), C(8), C(5)), ('rect', C(11), C(26), C(15), C(30)),
               ('ell', C(13), C(12.5), C(6), C(3.4)), ('rect', C(11), C(8), C(15), C(12))],
         boards=[(B((13, 17.6), (13, 15.6)), BW + 8)],
-        dress=_dressed([(C(13) - 8, C(23) - 4, 'fire'), (C(7), C(22), 'kit'), (C(18), C(24), 'kit')]),
-        features=[(C(11.5), 'arch', C(8)), (C(4), 'slit'), (C(21), 'slit')],
+        dress=_dressed([(C(13) - 13, C(23) - 6, 'fire'), (C(7), C(22), 'kit'), (C(18), C(24), 'kit'),
+                        (C(8) + 4, C(24) - 6, 'bedroll'), (C(17) + 2, C(22) - 10, 'bedroll'), (C(15) + 4, C(25), 'bedroll')]),
+        features=[(C(12) - 16, 'clock_gate', C(8))],
         doors=[(12, 7), (13, 7)],
     )
     return R
 
 
 # ---------------------------------------------------------------------------
-CUSTOM = {'sluice', 'levers', 'hull', 'clock', 'ship', 'gaps'}
+CUSTOM = {'sluice', 'levers', 'hull', 'clock', 'ship', 'gaps', 'hullmask'}
 
 
 def paint_gate(spec, risen=()):
@@ -415,7 +560,7 @@ def paint_gate(spec, risen=()):
         sp['risen'] = spec['sluice']
     peat = TF.FLOORS.get('peat')
     if spec.get('ship'):
-        TF.FLOORS['peat'] = TF.planks_tex          # the deck: oak planks fore and aft
+        TF.FLOORS['peat'] = deck_tex               # the deck: oak strakes fore and aft (no nail-head ink dots)
     pb = M.paint_boards
     # sunk slabs lie out of sight under the held water (a ghost per state costs
     # a tile per pixel row it crosses: the sluice hall ran 250 tiles over)
@@ -452,15 +597,24 @@ def paint_gate(spec, risen=()):
         WD = TF.WOOD
         hull = spec['land'][0]
         _, cx, cy, rx, ry = hull
-        d = np.hypot((xs - cx) / rx, (ys - cy) / ry)
-        rail = (d <= 1.0) & (d > 1.0 - 5.0 / ry)
+        hm = np.zeros_like(walk)
+        for sh in spec.get('hullmask', spec['land'][:1]):         # the hull outline (not the gangway)
+            hm |= TF.shape_mask(sh, xs, ys)
+        for sh in spec.get('gaps', ()):
+            hm |= TF.shape_mask(sh, xs, ys)
+        def inner(m, k):
+            for _ in range(k):
+                m = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)
+            return m
+        e1, e2, e5 = inner(hm, 1), inner(hm, 2), inner(hm, 5)
+        rail = hm & ~e5
         for g in spec.get('gaps', ()):
             rail &= ~TF.shape_mask(g, xs, ys)
-        cap = rail & (d > 1.0 - 2.5 / ry)
+        cap = rail & ~e2
         col[rail] = WD[1]
         col[cap & (ys < cy)] = WD[5]
         col[cap & (ys >= cy)] = WD[3]
-        col[rail & (d > 0.995)] = TF.W_OUT
+        col[rail & ~e1] = TF.W_OUT
         walk[rail] = False
         special |= rail
     decals = []
@@ -538,7 +692,8 @@ ROOM_SETS = {
     'gate_lo': ('gate_stair',),
     'gate_mid': ('gate_causeway',),
     'gate_hi': ('gate_sluice',),
-    'gate_ship': ('gate_meridian_1', 'gate_meridian_top'),
+    'gate_ship': ('gate_meridian_1',),
+    'gate_qd': ('gate_meridian_top',),          # (towers r1) split off: bow + stern ran gate_ship past 1024 tiles
     'gate_mouth': ('gate_mouth',),
 }
 PROPS = {k: set() for k in ROOM_SETS}
@@ -548,7 +703,7 @@ def build_gate(name, outdir=None):
     """Build one Seabed Gate tileset with the fort kit under this file's rooms and dressing."""
     saved = (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells,
              TF.FLOORS.get('peat'))
-    TF.PALS = DRESS[name if name in ('gate_cave', 'gate_ship') else 'gate']
+    TF.PALS = DRESS['gate_ship' if name == 'gate_qd' else name if name in ('gate_cave', 'gate_ship') else 'gate']
     TF.DARK, TF.LIGHT = TF._shift_maps()
     saved_ws = TF.wall_strip
     TF.wall_strip = TT._wall_strip_z(M._ORIG_WS)

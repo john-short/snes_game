@@ -136,7 +136,7 @@ def gate():
     for x in (17, 18):
         m.warp(x, 33 + PAD, 'gate_causeway', 8 + (x - 17), 10, 'down')
         m.trigger(x, 11 + PAD, 'c7_way_on')
-        m.warp(x, 10 + PAD, 'gate_meridian_1', 16 + (x - 17), 21, 'up')   # the gangway out to the gun deck
+        m.warp(x, 10 + PAD, 'gate_meridian_1', 24 + (x - 17), 21, 'up')   # the gangway out to the gun deck (bow room: +8)
     data = json.load(open(ROOMS_JSON))
     for k, (lx, ly) in sorted(data['gate_sluice:levers'].items()):
         m.sign(lx, ly + PAD, f'c7_lever_{k}')
@@ -149,22 +149,23 @@ def gate():
 def meridian():
     # ---- the Meridian's gun deck: the loyal crew; the starboard battery at the stern ladder ----
     m = room_map('gate_meridian_1', 8, encounters='meridian', music='SONG_MERIDIAN', title='The Meridian', flags='encrare')
-    for x in (15, 16, 17, 18):
-        m.warp(x, 23, 'gate_sluice', 17 + (x > 16), 11 + SLUICE_PAD, 'down')
+    # (towers r1) the room grew 8 cells west for her bow: every x here is +8
+    for x in (23, 24, 25, 26):
+        m.warp(x, 23, 'gate_sluice', 17 + (x > 24), 11 + SLUICE_PAD, 'down')
     for y in (13, 14, 15):
-        m.trigger(29, y, 'c7_guns')                 # the battery, across the stern ladder's foot
-        m.warp(30, y, 'gate_meridian_top', 4, 15, 'right')
-    m.npc(7, 16, 'lantern', 'down', 'still', 'c7_shrine')                       # actor 1
-    m.npc(10, 19, 'marine', 'up', 'still', 'c7_m_down', 'unless G7_DECK')      # 2, 3: the marines who lay down arms
-    m.npc(23, 18, 'marine', 'left', 'still', 'c7_m_down', 'unless G7_DECK')
-    m.npc(20, 13, 'brask', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 4: Lieutenant Brask
+        m.trigger(37, y, 'c7_guns')                 # the battery, across the stern ladder's foot
+        m.warp(38, y, 'gate_meridian_top', 4, 15, 'right')
+    m.npc(15, 16, 'lantern', 'down', 'still', 'c7_shrine')                      # actor 1
+    m.npc(18, 19, 'marine', 'up', 'still', 'c7_m_down', 'unless G7_DECK')      # 2, 3: the marines who lay down arms
+    m.npc(31, 18, 'marine', 'left', 'still', 'c7_m_down', 'unless G7_DECK')
+    m.npc(28, 13, 'brask', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 4: Lieutenant Brask
     m.init = 'c7_deck_init'
     m.write()
 
     # ---- the quarterdeck: the great lamp; Corvane ----
-    m = room_map('gate_meridian_top', 8, encounters='gate_quiet', music='SONG_MERIDIAN', title='The Meridian')
+    m = room_map('gate_meridian_top', 8, encounters='meridian_quiet', music='SONG_MERIDIAN', title='The Meridian')
     for y in (14, 15):
-        m.warp(3, y, 'gate_meridian_1', 28, 15, 'left')
+        m.warp(3, y, 'gate_meridian_1', 36, 15, 'left')
     for y in range(10, 20):
         m.trigger(11, y, 'c7_duel')                 # halfway aft: he hears them on the deck
     m.npc(15, 14, 'corvane', 'up', 'still', 'c7_corvane', 'unless C7_DUEL')   # at the lamp's cage, looking north
