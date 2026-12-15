@@ -1201,12 +1201,12 @@ ScreenFlash:
  php
  jsl HwPause             ; (LightRestore below brings the glow back)
  A8
- lda #$F0              ; add half-white (16 of 31) to all layers via fixed colour: a lightning flash,
-                       ; not a full white-out (early-art r2: the prologue is the first gameplay screen)
+ lda #$E7              ; add 7 of 31 (+56) via fixed colour: a lightning flash, not a white-out
+                       ; (early-art r3: +40-60 on the top screen)
  sta coldata_shadow
  stz coldata2_shadow
  stz coldata3_shadow
- lda #$3F
+ lda #$33              ; BG1 BG2 OBJ backdrop: never BG3, the dialogue box stays as it is
  sta cgadsub_shadow
  stz cgwsel_shadow
  jsl WaitFrame
