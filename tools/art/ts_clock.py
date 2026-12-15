@@ -140,6 +140,22 @@ def _desat(pals, k, keep=(4,)):
 
 DRESS['ember_low'] = _desat(DRESS['ember'], 0.4)     # the crown: sat 0.60 in review r2, budget 0.35-0.40
 
+
+def _grey_plates(pals, k, slots=(2, 3, 4, 5, 6, 7, 13, 14)):
+    """The ground palette's plate, seam, shadow and wear slots pulled k toward grey (brass and glow stay)."""
+    g = list(pals[0])
+    for i in slots:
+        c = g[i]
+        l = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+        g[i] = tuple(int(round(l + (v - l) * (1 - k))) for v in c)
+    return [g] + list(pals[1:])
+
+
+# review r2: the brass rooms' plate floors ran 0.36-0.41 saturation on screen (STYLE_GUIDE ground budget 0.35);
+# grey the plates, keep the saturated brass for the things to look at
+for _d in ('brass', 'ember', 'ember_low'):
+    DRESS[_d] = _grey_plates(DRESS[_d], 0.45)
+
 # ground palette roles (index into palette 1)
 OUT, SEAM = P(1, 1), P(1, 2)
 PL = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]       # plate, dark -> light (quiet)
