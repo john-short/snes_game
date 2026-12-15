@@ -785,7 +785,11 @@ What changed and why: docs/ECONOMY.md.
   Enemies: four Warden arms with their own tools (gear, icicle claw, hook, blade), Trench Crab domed with eye
   stalks, Stray Cog one-armed, Lost Keeper a raised lit lantern and torn hem, Tempest Roc fingered primaries with
   lit edges, Drowned Marine kelp and barnacles; enemy lunge 15 px (was 10). Open: hero hurt flash (battle party
-  thread), lone-boss clearance to the party column.
+  thread).
+- r5 (Dec 15): a lone enemy 11+ tiles wide stands left of centre, right edge at most x=136 (`datac.LARGE_W`/
+  `LARGE_RIGHT`), so Hermit King, Bilge Queen, Bellwraith, Mire Mother, Index Engine, Hoarfrost and the Warden's
+  song phase keep 28 px clear of the party column. Ch7-8 pass: Light Eater raises a mouthed pseudopod, the
+  Pendulum has a gridiron rod and a woken clock face on its bob.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
