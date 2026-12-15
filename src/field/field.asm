@@ -14,6 +14,12 @@ FieldSetupPPU:
  sta BG2SC
  lda #(VRAM_BG3_MAP >> 8) & $FC
  sta BG3SC
+ stz bg3_alt             ; the BG3 map back at $4C00 (battle moved it)
+ A16
+ lda #1
+ sta vwf_lo2             ; and no battle status tiles left to upload over it
+ stz vwf_hi2
+ A8
  lda #(VRAM_BG12_TILES >> 12) | ((VRAM_BG12_TILES >> 12) << 4)
  sta BG12NBA
  lda #VRAM_BG3_TILES >> 12

@@ -619,11 +619,19 @@ What changed and why: docs/ECONOMY.md.
   (cols 14-31), item and Art names stay visible. P2-16: the battle Arts/Item lists show the description of the
   entry under the cursor in a strip under the list. P3-20: the battle status shows icons for poison, sleep,
   swallowed and KO. The inn's "HP and LP fully restored" box is VWF (P3-19).
-- Open: 16 px rows in the battle status box (no BG3 tiles or screen rows to spare: the status box is 6 interior
-  rows for a header + 4 members; needs a BG3 VRAM relayout in battle or dropping the header); overscan (P2-17):
+- Open: overscan (P2-17):
   windows still start at row 0, but no text sits on row 0 or row 27, only window frames, so all text is inside
   the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18): stacked windows
   now share one border row/column (shop, description windows) instead of doubled frames.
+- Round 3 (Dec 14): battle VRAM relayout: the BG3 map moves to `$5400` in battle, freeing 128 BG3 tiles; the
+  status window is rows 19-27 (top edge y 152) with a gold HP/LP header and the members 12 px apart on one VWF
+  canvas (cursor for the active member, ailment icons as VWF glyphs); the command box grows to 6x7 with 11 px
+  rows. Party feet 92/113/134/152 (the last on the window edge), the Argus Mode 7 band ends at line 151 and
+  `FX_STAGE_BOT` is 152. Main menu: Fallen / Poison show in place of the level (the line under the name touched
+  the name and HP). Title: a dusk gradient (HDMA COLDATA subtract, halved on the credit band) so the menu and
+  credits read over the sea and the moon's reflection. File screen: a 3-line list (File n, Chapter n, time) and a
+  detail panel for the selected file: chapter title, the four party faces (dialogue portraits), names and levels,
+  location, time and gold. The chapter comes from story flags (`FsChapFlags`: arrival or the previous end).
 - Round 2 tests: chain Ch1 to Rime exit 0 on the branch merged with dev 0fb9653 (levels 6/11/16/23/28/36/38/40);
   pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
@@ -682,7 +690,7 @@ What changed and why: docs/ECONOMY.md.
   are painted in `tools/art/painted_ch6b.py`, and so is the Rime frost trio (Ice Wisp and Rime Walker are rimed
   recolours of the Prism Wisp and Mirror Knight, the Rime Seal is new). Still sculpt and not reachable: seabed and
   clock groups, Admiral Corvane, the Warden (Ch7-8 builders).
-- P1-2: battle party in a 2-column checker (`PartyPosX` 186/224, feet 104-158 every 18 px); step-forward 14 px.
+- P1-2: battle party in a 2-column checker (`PartyPosX` 186/224, feet 92/113/134/152 since the UI round 3 relayout); step-forward 14 px.
 - P1-3: skirts and coats walk on 3 frames (`chars._hem_step`), all grown-ups bob 1 px (`chars.bob`).
 - P1-4: Teo has a diver's mask and his own build (not Pell's sheet), Wren a white veil (not Sallow's hood), Ada and
   Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
