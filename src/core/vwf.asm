@@ -449,8 +449,9 @@ VwfPrintStr:
  plp
  rtl
 
-; Print unsigned A right-aligned so that it ends at canvas x = X, on the
-; current line (vwf_y). Returns A = the x where the number starts.
+; Print unsigned A right-aligned so that it ends at canvas x = X (or left-aligned
+; from x = X & $7FFF when X has bit 15 set), on the current line (vwf_y).
+; Returns A = the x where the number starts.
 VwfPrintNum:
  php
  AI16
@@ -490,9 +491,15 @@ VwfPrintNum:
  sta t4
  cpy #0
  bne -
- pla                     ; right edge
+ pla                     ; right edge, or $8000 | left edge
+ bit #$8000
+ beq +
+ and #$7FFF
+ bra ++
++
  sec
  sbc t4
+++
  sta vwf_x
  pha
  ldy num_len

@@ -601,5 +601,5 @@ triggers:
 signs:
   25 20 q6_lever
 chests:
-  2 13 strong_tonic 2
+  2 13 deep_tonic 2
 init: q6_f1_init

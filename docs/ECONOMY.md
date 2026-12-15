@@ -144,3 +144,52 @@ script revived KO'd heroes between arms and face; 2.4 lost 1 of 40).
 The Warden is bimodal: at +33% attack, 6 of 20 seeds dropped the party under 11% while the rest stayed near 80%, so
 it got HP, not damage; the arms keep the Ch8 builder's softening (Frost Breath to all with three arms acting wiped
 the party at L44). The chain reaches the Clock at L43 and the Warden at L45 after the Ch7 encounter fix.
+
+### Round 3: economy review r2 fixes (Dec 15)
+- `--human` now plays like a player (playkit `Play._human_turn`): raises a KO'd ally (Mira's Restore, else Smelling
+  Salts), frees a swallowed ally with fire (Pell's Blaze, else a Firecracker), uses Sea Salve / Kelp Wrap when two or
+  more are under 30%, cures poison/blind with a Remedy, and buffs on its first turn (Tamsin's Rally, Mira's Beacon
+  before Lighthouse). Measure from fresh states of one ROM: win rates move with the party state, not only the seed,
+  so the round 2 table above (one state per boss) didn't reproduce on other parties.
+- Shops: the Kestrel sells Coral Mail, Lumen Robe and Officer Coat (tier 4 armour: the Veil comes before the Archive's
+  income). `clock_cache` (shop 9, the keepers' honesty box in clock_crown, Ch8): Deep Tonic, Sea Salve, Tide Draught,
+  Starwater, Oil Cask, Smelling Salts, Remedy, Gale Charm, Steady Hand (late gold's sink). Dawnsteel, Abyss Trident
+  and Starglass are Ch8 chests (clock_gears, clock_pendulum).
+- Drops: Tide Draught 8/256 on every L31+ enemy, Starwater 4/256, Firecracker drops at L24-26 are Storm Jars, the
+  Stray Cog drops Deep Tonic. Chests: Ch6 tonic/Strong Tonic chests hold Deep Tonic or Sea Salve, the Lantern's
+  Remedy chest 2 Sea Salve, the Ch8 Strong Tonic chest Deep Tonic; the Scale Jerkin (Ch3) and Whaler Spear (Ch4)
+  chests, both also sold, hold 3 Strong Tonic and 2 Oil Cask.
+- Arts past L33: Grapeshot (Tamsin L36, fire, all foes), Leviathan (Osk L37, water, one foe), Tidesong (Mira L38,
+  party heal 220), Tempest (Pell L39, storm, all foes).
+- Bot: play_ch7 buys at the sutler; play_ch3 buys two Scale Jerkins.
+- Boss numbers this round: +20-25% HP for the Bilge Queen, Vash, Cinder Matron, Captain Orme, the Long Gun, the Gun
+  Captain and Corvane; the Mire Mother's attack and magic -7%; the Warden's arms back to the Ch8 builder's HP 0.6
+  (three of four arms must break now, and +30% on top dragged the phase); the face's magic 0.75 -> 0.7 and Abyss Gaze
+  weight 2 -> 1 below half HP (two Gazes in a row, ~230 to all each, wiped a party that heals at 30%).
+
+| Boss (`--human -n 20`, fresh states, dev f9928fa + this pass) | win% | HP left med/p10 |
+|---|---|---|
+| Hermit King | 100 | 50/31 |
+| Bilge Queen | 100 | 65/22 |
+| Bellwraith | 100 | 50/38 |
+| Ambry | 100 | 63/35 |
+| Index Engine | 95 | 58/30 |
+| Commodore Vash | 100 | 62/47 |
+| The Argus | 100 | 64/55 |
+| Cinder Matron | 100 | 63/47 |
+| Tempest Roc | 100 | 52/34 |
+| The Prime Lens | 90 | 62/22 |
+| Frigate | 100 | 59/41 |
+| The Hoarfrost (solo) | 100 | 53/36 |
+| Meridian battery | 100 | 67/52 |
+| Corvane | 100 | 47/30 |
+| Regulator | 100 | 62-71/58-64 |
+| Warden (arms then face, one run; L45) | 95 | - (no jingle between phases) |
+
+Why most bosses still leave 50-65% HP: a party that heals at 30% stays high until a boss lands a burst, so pushing
+damage up turns fights into coin flips (see round 2). HP is the lever, and it lengthens fights rather than lowering
+the median much. A player who heals less carefully than the bot will feel more pressure than these numbers say.
+- Follow-ups from the Ch6/Ch7 play reviews r2: the Mire's trash (Bog Toad, Mire Leech, Peat Shambler) gives 0.7x XP
+  (one tower took the party L32 to 37); the Prime Lens attack 1.2 -> 1.1 (85% under `--human`); the Kestrel crew
+  (Interlude B fight route, entered with Pell down) hits ~10% softer. Corvane waits for the main builder's half-HP
+  lamp phase.

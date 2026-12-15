@@ -279,9 +279,9 @@ MnShopMoved:
  sta m_tmp+10
  jsr MnItemDescPtr
  jsr MnDescPrint
+ ; "Owned n" on row 3: the bag plus the copies the party wears (UI review r3 P2-7)
  lda #3
  sta t0
- lda #4
  sta t1
  MATTR PAL_GOLD
  LPTR MStrOwned, ptr0
@@ -291,12 +291,41 @@ MnShopMoved:
  ldx m_tmp+10
  lda inventory,x
  and #$00FF
- ldx #2
+ sta m_tmp+14
+ stz m_tmp+8
+-
+ ldx m_tmp+8
+ lda party,x
+ and #$00FF
+ cmp #4
+ bcs ++
+ jsl CharOffset
+ ldy #3
+--
+ lda chars+CHR_WEAPON,x
+ and #$00FF
+ cmp m_tmp+10
+ bne +
+ inc m_tmp+14
++
+ inx
+ dey
+ bne --
+++
+ inc m_tmp+8
+ lda m_tmp+8
+ cmp #4
+ bne -
+ jsr MnCapBegin           ; left-aligned against the label
+ lda m_tmp+14
+ ldx #0
  jsl PrintNum
- ; equipment: the party members who have joined and can use it, each name
- ; gold if it would raise their stats (sum of all six), white if no change,
- ; grey if lower (UI review r1 P1 #4: it listed everyone, even Tamsin before
- ; she joins, and cut her name to "Tamsi")
+ ldx #0
+ jsr MnCapEnd
+ ; equipment, row 4: each joined member who can use it, "Mira +6" (the change in the
+ ; sum of all six stats if they wore it): gold when it rises, grey when it falls,
+ ; white "=" when the same or already worn; packed left to right in party order
+ ; (UI review r3 P2-7: names alone did not say by how much)
  lda m_tmp+10
  jsr MnItemOff
  lda.l ItemTable+IT_TYPE,x
@@ -311,9 +340,9 @@ MnShopMoved:
  lda.l ItemTable+IT_USERS,x
  and #$000F
  sta m_tmp+12
- lda #13
- sta t0
  stz m_tmp+8             ; party slot
+ lda #3
+ sta m_tmp               ; next tag's column
 @who:
  ldx m_tmp+8
  lda party,x
@@ -327,17 +356,11 @@ MnShopMoved:
  beq @next
  tya
  sta m_tmp+4             ; char id
- lda t0
- pha
- lda m_tmp+4
  jsr MnShopGain
- tay
- pla
- sta t0
- lda #4
- sta t1
+ sta m_tmp+2             ; signed change
+ jsr MnShopTag           ; "Name +n" in MW_BUF
  MATTR PAL_WHITE
- tya
+ lda m_tmp+2
  beq ++
  bmi +
  MATTR PAL_GOLD
@@ -345,15 +368,118 @@ MnShopMoved:
 +
  MATTR PAL_GREY
 ++
- lda m_tmp+4
- jsr MnPrintCharName
- inc t0
+ lda m_tmp               ; tags packed left to right, a cell apart
+ sta t0
+ lda #4
+ sta t1
+ LPTR MW_BUF, ptr0
+ jsl PrintStr
+ lda t0
+ inc a
+ sta m_tmp
  MATTR PAL_WHITE
 @next:
  inc m_tmp+8
  lda m_tmp+8
  cmp #4
  bne @who
+ rts
+
+; MW_BUF = name of char m_tmp+4, a space, then m_tmp+2 as "+n", "-n" or "=".
+MnShopTag:
+ .ai16
+ lda m_tmp+4
+ and #$0003
+ asl a
+ asl a
+ asl a
+ tax                     ; CharNames offset
+ ldy #0
+ A8
+-
+ lda.l CharNames,x
+ beq +
+ phx
+ tyx
+ sta.l MW_BUF,x
+ plx
+ inx
+ iny
+ cpy #8
+ bcc -
++
+ tyx
+ lda #' '
+ sta.l MW_BUF,x
+ inx
+ A16
+ lda m_tmp+2
+ bne +
+ A8
+ lda #'='
+ sta.l MW_BUF,x
+ inx
+ bra @end
++
+ .a16
+ bpl +
+ eor #$FFFF
+ inc a
+ pha
+ A8
+ lda #'-'
+ bra ++
++
+ pha
+ A8
+ lda #'+'
+++
+ sta.l MW_BUF,x
+ inx
+ A16
+ pla                     ; magnitude (< 1000): up to three digits
+ stz t7                  ; 1 once a digit is out (no leading zeros)
+ ldy #100
+ jsr @digit
+ ldy #10
+ jsr @digit
+ inc t7                  ; ones digit always
+ ldy #1
+ jsr @digit
+ bra @end
+; A = value, Y = place: emit floor(A/Y) unless it is a leading zero; A = remainder
+@digit:
+ .a16
+ sty t5
+ stz t4
+-
+ cmp t5
+ bcc +
+ sbc t5
+ inc t4
+ bra -
++
+ pha
+ lda t4
+ ora t7
+ beq +
+ sta t7
+ lda t4
+ clc
+ adc #'0'
+ A8
+ sta.l MW_BUF,x
+ A16
+ inx
++
+ pla
+ rts
+@end:
+ .a8
+ A8
+ lda #0
+ sta.l MW_BUF,x
+ A16
  rts
 
 ; A = char id: (sum of stats wearing item m_tmp+10 in slot m_tmp+6) - (sum now), signed
@@ -469,14 +595,17 @@ MnSellRow:
  jsr MnPrintItemName
  lda #18
  sta t0
- lda #':'
+ jsr MnCapBegin           ; "x13" as in battle (UI review r3 P3)
+ lda #'x'
  jsl PrintChar
  lda 1,s
  tax
  lda inventory,x
  and #$00FF
- ldx #2
+ ldx #0
  jsl PrintNum
+ ldx #3
+ jsr MnCapEnd
  pla
  jsr MnItemOff
  lda.l ItemTable+IT_PRICE,x

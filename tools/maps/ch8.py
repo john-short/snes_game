@@ -119,7 +119,7 @@ def gears():
     for y in (17, 18, 19, 20, 21):
         m.trigger(13, y, 'c8_hollow', 'unless GR_HOLLOW')
     m.chest(9, 13, 'tide_draught', 2)               # A's north island (spoke N-S from the south island)
-    m.chest(27, 14, 'strong_tonic', 3)              # C's north island
+    m.chest(27, 14, 'deep_tonic', 3)                # C's north island
     m.chest(23, 23, 'starglass', 1)                 # Pell's last rod (economy r2): off the main route, under C
     m.init = 'c8_gears_init'
     m.write()
@@ -201,6 +201,7 @@ def crown():
     m.npc(15, 13, 'lantern', 'down', 'still', 'n8_shrine')
     m.sign(5, 15, 'n8_lift'); m.sign(6, 15, 'n8_lift'); m.sign(5, 16, 'n8_lift'); m.sign(6, 16, 'n8_lift')
     m.sign(10, 9, 'n8_door')
+    m.sign(14, 9, 'n8_cache'); m.sign(15, 9, 'n8_cache')   # the keepers' cache (economy r2: shop clock_cache)
     m.npc(8, 17, 'osk', 'right', 'still', 'n8_osk', 'unless WARDEN_BEATEN')
     m.npc(13, 18, 'pell', 'up', 'still', 'n8_pell', 'unless WARDEN_BEATEN')
     m.npc(15, 17, 'tamsin', 'left', 'still', 'n8_tamsin', 'unless WARDEN_BEATEN')

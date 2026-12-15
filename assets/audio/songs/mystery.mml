@@ -6,7 +6,7 @@
 #tempo 72
 #gain -1.2            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #dyn 192 0:0.75 4:0.95,192 8:0.6,192 12:1.1,192
-#echo 4 60 40 -24 1
+#echo 3 60 40 -24 1
 #ch 1
 @fiddle v58 p7 o5 l4 E1 V30,7,64
 r1 r1

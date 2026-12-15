@@ -602,9 +602,9 @@ FxScaleS:
 ; Battle end: hand ch6 and the windows back.
 ; Hurt flash for party member X (called from BtDrawMember every drawn frame).
 ; For the first 4 frames of the 16-frame hit (b_hit >= 13) the hero's own OBJ palette
-; (0-3, BtLoadPal) is saved to FX_HURT and given a light red cast in place (red + (31-red)/2,
+; (0-3, BtLoadPal) is saved to FX_HURT and given a red cast in place (red + (31-red)/4,
 ; green and blue x 3/4), skipping colours 0-1 so the ink outline and inner lines stay; the hero
-; keeps their own colours and shading. Sprite review r3 P2-6: the old cast (green/blue / 2 for 9
+; keeps their own colours and shading. Sprite review r3 P2-6 and battle FX r5: the old cast (green/blue / 2 for 9
 ; frames) turned every hero into one red silhouette. Then the saved palette goes back while the
 ; recoil pose plays on. Preserves X and Y.
 FxHurtTint:
@@ -637,9 +637,10 @@ FxHurtTint:
  cpy #15
  bcs @keep               ; colours 0-1 (transparent, ink outline) stay
  sta.l FX_HURTT
- and #$001F              ; red + (31 - red) / 2
+ and #$001F              ; red + (31 - red) / 4
  sta.l FX_HURTT+2
  eor #$001F
+ lsr a
  lsr a
  clc
  adc.l FX_HURTT+2
@@ -2266,11 +2267,20 @@ FxPalTint:
  bne +
  rts
 +
- lda fx_pk
- cmp fx_pn
- bcs +
- inc fx_pk
+ ; every other frame, two steps (the 16-colour lerp is ~30 lines of CPU)
+ lda bt_frame
+ lsr a
+ bcc +
+ rts
 +
+ lda fx_pk
+ inc a
+ inc a
+ cmp fx_pn
+ bcc +
+ lda fx_pn
++
+ sta fx_pk
  ldx fx_slot
  lda b_flash,x
  bne +
@@ -2299,6 +2309,10 @@ FxPalTint:
  lda fx_pcol
  sta t6
  jsl BtLerpEnemyPalL
+ lda fx_pk                ; at the end: the palette stays as it is, stop
+ cmp fx_pn                ; (it used to recompute the full tint every frame
+ bcc +                    ; for the rest of the fight: 50% lag after a death)
+ stz fx_pn
 +
  rts
 
@@ -2684,7 +2698,8 @@ FxShColumn:
  iny
  bra @t
 
-; letterbox: bars p1 lines high under the message window and over the status box
+; letterbox: a bar p1 lines high from the top of the screen down (the status box
+; is the bottom bar: a bar over the stage cut the party's feet, FX review r3)
 FxShLetter:
  .ai16
  jsr FxGrow
@@ -2703,33 +2718,14 @@ FxShLetter:
  stz s_x
  lda #255
  sta s_y
- lda #32
+ lda #0
 -
- pha
- sec
- sbc #32
  cmp fx_s+8
- pla
  bcs +
  pha
  jsr FxSpan
  pla
  inc a
- bra -
-+
- lda #FX_STAGE_BOT - 1
--
- pha
- eor #$FFFF
- sec
- adc #FX_STAGE_BOT - 1
- cmp fx_s+8
- pla
- bcs +
- pha
- jsr FxSpan
- pla
- dec a
  bra -
 +
  rts
@@ -3009,7 +3005,9 @@ FxTargetsMid:
 +
  sta s_n
  lda s_x
- jmp FxDivS
+ jsr FxDivS               ; (the quotient comes back in A: it used to be left
+ sta s_x                  ; there, so rays and cones sat at the SUM of the x's)
+ rts
 
 ; cone: a circle of radius p1*2 on the targets' middle; the tint is kept out of
 ; it (script CGWSEL $20), so the world darkens around the victims

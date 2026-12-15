@@ -915,7 +915,7 @@ BtUpdateEnemyPals:
  beq @restore
  and #$0004
  beq @restore
- lda #32                 ; pure white: a plain fill, no per-colour maths
+ lda #32                 ; the cheap half-to-white flash (BtWhitenEnemyPal)
  sta t5
  jsr BtWhitenEnemyPal
  bra @next
@@ -1009,14 +1009,26 @@ BtWhitenEnemyPal:
  lda t5
  cmp #32
  bcc +
- ldx t6
- lda #$7FFF
- ldy #15
+ ; the hit flash: half way to white, every channel at once ((c >> 1) + 15
+ ; per channel), so the picture keeps its shading (a flat $7FFF fill made a
+ ; white silhouette, battle FX review r3) at the cost of a white fill
+ ldy #2
 -
- sta pal_buf+2,x
- inx
- inx
- dey
+ lda [ptr0],y
+ lsr a
+ and #$3DEF
+ clc
+ adc #$3DEF
+ pha
+ tya
+ clc
+ adc t6
+ tax
+ pla
+ sta pal_buf,x
+ iny
+ iny
+ cpy #32
  bne -
  bra @dirty
 +
@@ -1732,8 +1744,10 @@ BtsRow:
  sta vwf_x
  lda #'/'
  jsl VwfPutChar
+ lda vwf_x               ; max HP left-aligned against the slash (UI review r3 P3:
+ ora #$8000              ; "171/ 279" when the max had fewer digits than the field)
+ tax
  lda bts_new+4
- ldx #120
  jsl VwfPrintNum
  lda bts_new+6
  ldx #148

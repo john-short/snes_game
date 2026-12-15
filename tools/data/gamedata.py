@@ -137,6 +137,11 @@ ARTS = [
     ('Field Dressing',8, 'heal',     80, 'none',  'ally',    3, 11),
     ('Broadside',    16, 'phys',    140, 'fire',  'enemies', 3, 22),
     ('Deadeye',      22, 'phys',    320, 'none',  'enemy',   3, 29),
+    # economy r2 (P2): Arts past L33, one per hero (appended: learned-mask bits and menu order stay put)
+    ('Grapeshot',    26, 'phys',    200, 'fire',  'enemies', 3, 36),
+    ('Leviathan',    30, 'phys',    380, 'water', 'enemy',   1, 37),
+    ('Tidesong',     34, 'heal',    220, 'light', 'party',   0, 38),
+    ('Tempest',      40, 'dmg',     220, 'storm', 'enemies', 2, 39),
 ]
 ART_IDS = {norm(a[0]): i for i, a in enumerate(ARTS)}
 
@@ -193,7 +198,7 @@ SHOPS = {
     # economy r1: no Keeper Blade / Prism Staff here (the Archive's chests give both)
     'veil_arms': ['Leviathan Tine', 'Scholar Robe', 'Coral Mail', 'Gull Feather', 'Lucky Coin'],
     # Ch5: the purser's slops in Tamsin's sea chest (fort barracks, after Tamsin joins)
-    'kestrel': ['Strong Tonic', 'Deep Tonic', 'Oil Cask', 'Smelling Salts', 'Remedy', 'Storm Jar', 'Tide Draught'],
+    'kestrel': ['Coral Mail', 'Lumen Robe', 'Officer Coat', 'Strong Tonic', 'Deep Tonic', 'Oil Cask', 'Smelling Salts', 'Remedy', 'Storm Jar', 'Tide Draught'],
     # Ch6 tier 1: Hask's whaler-smith (from the Ch6 start)
     'hask': ['Squall Sabre', 'Narwhal Pike', 'Lamplight Rod', 'Long Musket', 'Deep Tonic', 'Sea Salve', 'Oil Cask',
              'Tide Draught', 'Smelling Salts', 'Smoke Pot'],
@@ -203,6 +208,9 @@ SHOPS = {
     # Ch7: the gate camp sutler (gate_mouth)
     'gate_camp': ['Lantern Edge', 'Deepwater Fork', 'Abyssal Mail', 'Gunner Coat', 'Deep Tonic', 'Sea Salve',
                   'Oil Cask', 'Tide Draught', 'Starwater', 'Smelling Salts'],
+    # boss round 2 (economy r2 P2): the keepers' cache in clock_crown (Ch8 save room), an honesty box; late gold's sink
+    'clock_cache': ['Deep Tonic', 'Sea Salve', 'Tide Draught', 'Starwater', 'Oil Cask', 'Smelling Salts', 'Remedy',
+                    'Gale Charm', 'Steady Hand'],
 }
 
 
@@ -272,4 +280,8 @@ ART_DESC = {
     'Field Dressing': 'Heals one ally well.',
     'Broadside': 'Fiery volley, all foes.',
     'Deadeye': 'A deadly shot on one foe.',
+    'Grapeshot': 'Scattershot, all foes.',
+    'Leviathan': 'Crushing tide, one foe.',
+    'Tidesong': 'Heals the party greatly.',
+    'Tempest': 'A storm on all foes.',
 }
