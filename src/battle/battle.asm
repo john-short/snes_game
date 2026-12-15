@@ -2006,6 +2006,16 @@ VpPartyRows:
 VpLevelPage:
  .ai16
  stx bt_cur
+ ; the canvas off the map while the page is redrawn (it uploads over a few
+ ; frames: the first showed the new header over the old rows, FX review r5)
+ lda #1
+ sta t0
+ sta t1
+ lda #30
+ sta t2
+ lda #VP_ROWS
+ sta t3
+ jsl DrawWindow
  lda #0
  sta t0
  lda #28
@@ -2130,6 +2140,8 @@ VpLevelPage:
  ldx #0
  jsl SpcSfx
 @wait:
+ jsl VwfSync
+ jsr VpShow               ; box and the whole page in one map upload
  lda #SFX_LEVELUP
  ldx #0
  jsl SpcSfx

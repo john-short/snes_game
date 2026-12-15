@@ -558,6 +558,16 @@ BtUploadMemberFrame:
 BtShowNumberOn:
  .ai16
  phx
+ ldx bt_heal              ; a heal on a hero: its HP row rolls now, with the number
+ beq +                    ; (it waited for BtActionEnd, ~40 frames: FX review r5)
+ cmp #SLOT_ENEMY
+ bcs +
+ pha
+ phy
+ jsr BtDrawStatus
+ ply
+ pla
++
  asl a
  tax
  lda b_x,x
@@ -587,6 +597,49 @@ BtShowNumberOn:
  adc #14
  sta t1
 +
+ ; below any live number it would cover: multi-target hits on enemies standing
+ ; close printed "763763" (FX review r5); up to 3 rows down
+ phy
+ ldy #3
+@ov:
+ ldx #0
+@o:
+ lda pop_t,x
+ beq @onext
+ lda pop_x,x
+ sec
+ sbc t0
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp #30
+ bcs @onext
+ lda pop_y,x
+ sec
+ sbc #4
+ sec
+ sbc t1
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp #14
+ bcs @onext
+ lda t1                   ; overlaps: a row lower, and check again
+ clc
+ adc #14
+ sta t1
+ dey
+ bne @ov
+ bra @odone
+@onext:
+ inx
+ inx
+ cpx #16
+ bne @o
+@odone:
+ ply
  ; find a free popup
  ldx #0
 -
