@@ -34,10 +34,11 @@ def hexrgb(h):
 
 
 class View:
-    def __init__(self, yaw, pitch, roll=0.0, scale=1.55, top=2.5, cx=21.0, sx=1.0):
-        """sx: extra horizontal scale (a broader head without a taller one)."""
+    def __init__(self, yaw, pitch, roll=0.0, scale=1.55, top=2.5, cx=21.0, sx=1.0, head=None):
+        """sx: extra horizontal scale (a broader head without a taller one); head: wolfhead.shape knobs."""
         self.yaw, self.pitch, self.roll, self.s, self.sx = yaw, pitch, roll, scale, sx
-        L = WH.landmarks()
+        self.head = head
+        L = {k: WH.shape(p, head) for k, p in WH.landmarks().items()}
         raw = {k: WH.turn(p, yaw, pitch, roll) for k, p in L.items()}
         xs = [raw[k][0] for k in ('ear_tip_n', 'ruff_n', 'nose_tip')]
         ox = cx - scale * sx * (min(xs) + max(xs)) / 2
@@ -47,13 +48,15 @@ class View:
         self.Z = {k: z for k, (x, y, z) in raw.items()}
 
     def pt(self, p3):
-        x, y, z = WH.turn(p3, self.yaw, self.pitch, self.roll)
+        x, y, z = WH.turn(WH.shape(p3, self.head), self.yaw, self.pitch, self.roll)
         return (self.o[0] + self.s * self.sx * x, self.o[1] + self.s * y)
 
     def pts(self, names):
         return [self.P[n] if isinstance(n, str) else self.pt(n) for n in names]
 
     def ell(self, c, r):
+        h = self.head or {}
+        r = (r[0] * h.get('skull_w', 1.0), r[1], r[2])
         return [(self.o[0] + self.s * self.sx * x, self.o[1] + self.s * y)
                 for x, y in WH.ellipsoid_hull(c, r, self.yaw, self.pitch, self.roll)]
 
@@ -321,6 +324,14 @@ def construction(v, path, scale=10):
 CANDIDATES = {
     'H': (dict(yaw=33, pitch=13, roll=6, scale=1.58, sx=1.1, cx=22.0, top=1.5),
           dict(silver_bridge=False, neck=(15.5, 32), ruff=0.8, shoulder=36.5)),
+    # Elder Maro: an old, heavy head: broad skull, short blunt deep muzzle, low wide-set ears, big ruff
+    'MARO': (dict(yaw=33, pitch=13, roll=6, scale=1.58, sx=1.1, cx=22.0, top=3.0,
+                  head=dict(muzzle=0.82, mw=1.2, mdepth=1.2, skull_w=1.12, ear=0.78, ear_spread=1.15)),
+             dict(silver_bridge=True, neck=(15.0, 32.5), ruff=1.2, shoulder=36.5)),
+    # Elder Ash: lean and long: narrow skull, long fine muzzle, tall close ears, a notched ear
+    'ASH': (dict(yaw=44, pitch=10, roll=-3, scale=1.58, sx=1.0, cx=22.0, top=1.0,      # turned further, head level
+                 head=dict(muzzle=1.18, mw=0.85, mdepth=0.88, skull_w=0.9, ear=1.22, ear_spread=0.9)),
+            dict(silver_bridge=False, neck=(16.5, 30.5), ruff=0.75, shoulder=36.5, notch=True)),
     'G': (dict(yaw=33, pitch=13, roll=6, scale=1.44, cx=22.0, top=3.0), dict(silver_bridge=False, neck=(16.5, 31), ruff=0.8)),
     'F': (dict(yaw=44, pitch=8, roll=5, scale=1.44, cx=21.5), dict(silver_bridge=False, neck=(16, 30.5), ruff=0.9)),
     'D': (dict(yaw=36, pitch=12, roll=6, scale=1.44, cx=22.0), dict(silver_bridge=False, neck=(16.5, 30.5), ruff=0.9)),

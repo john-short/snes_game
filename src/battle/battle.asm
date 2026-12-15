@@ -549,7 +549,7 @@ BtPlaceEnemyGfx:
  clc
  adc #VRAM_BG12_TILES
  phy
- jsl VramUploadNow
+ jsl LzrUpload           ; tiles are LZR chunks (enemy_gfx.py, tools/lzr.py); t0-t7 clobbered
  ply
  lda bt_temp+6
  sta bt_temp+2
@@ -620,6 +620,8 @@ BtPlaceEnemyGfx:
  asl a
  sta t3                  ; shadow offset of row start
  ldy #0                  ; map index (bytes)
+ lda b_w,x
+ sta t4                  ; w again (LzrUpload clobbered t4)
  lda b_h,x
  sta t5
 @row:

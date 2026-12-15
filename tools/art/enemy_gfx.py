@@ -2,7 +2,7 @@
 """Render every enemy picture and convert it to SNES 4bpp tiles.
 
 Output build/gfx/enemies.asm:
-  EnemyGfxTable (16 bytes per picture): .dl tiles, .dw tile bytes, .db w, h (tiles),
+  EnemyGfxTable (16 bytes per picture): .dl tiles (LZR chunks, tools/lzr.py), .dw raw tile bytes, .db w, h (tiles),
                                         .dl palette (32 bytes), .dl map, .db 0
   map: w*h words, tile index relative to the picture | flip bits, $FFFF = empty.
 Also writes build/gfx/enemy_ids.inc (EGFX_* constants) and returns the art order
@@ -18,11 +18,12 @@ sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(HERE, '..', 'data'))
 
 import gfx  # noqa: E402
+import lzr  # noqa: E402
 import enemy_art  # noqa: E402
 import painted  # noqa: E402
 from enemies import ENEMIES  # noqa: E402
 
-BANKS = [0x91, 0x92, 0x93, 0xA6, 0xA7]   # $94-97 are tilesets; songs may grow from $A1 up to $A5; $FE and $FF hold dialogue (scriptc SPILL_BANKS)
+BANKS = [0x91, 0x92, 0x93, 0xA6]   # LZR-packed since Dec 15 ($A7 went back to the bank map)
 FIRST_BANK = BANKS[0]
 
 
@@ -107,8 +108,10 @@ def main():
     for i, a in enumerate(arts):
         L.append(f' .dl EGfx{i}_t\n .dw {len(conv[i]["tiles"])}\n .db {conv[i]["w"]}, {conv[i]["h"]}'
                  f'\n .dl EGfx{i}_p, EGfx{i}_m\n .db {1 if a.split(":")[0] in FLYERS else 0}, 0, 0')
+    for cv in conv:
+        cv['lz'] = lzr.pack(cv['tiles'])      # LZR chunks (tools/lzr.py): BtPlaceEnemyGfx decodes them (LzrUpload)
     for i, cv in enumerate(conv):
-        size = len(cv['tiles']) + 32 + 2 * len(cv['map'])
+        size = len(cv['lz']) + 32 + 2 * len(cv['map'])
         if used + size > 0x8000:
             if bank == BANKS[-1]:
                 raise SystemExit('enemy graphics overflow')
@@ -117,7 +120,7 @@ def main():
             used = 0
         used += size
         L.append(f'EGfx{i}_t:')
-        L.append(db(cv['tiles']))
+        L.append(db(cv['lz']))
         L.append(f'EGfx{i}_p:')
         L.append(db(cv['pal']))
         L.append(f'EGfx{i}_m:')

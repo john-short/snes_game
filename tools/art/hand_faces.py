@@ -125,9 +125,9 @@ k..........abbccbbbbbbbbbbbbak.................k
 k..........abcbbbaaaaaaaaaabbbk................k
 k.........kabcbbaalhhhhhhlllabbkbk.............k
 k.........kabbbaallhhhhhhllllllaklk............k
-k.........kaabbalaalllhhllllllllklk............k
+k.........kaabbalaalllhaaallllllklk............k
 k..........bbbclaalllllaaallllllllk............k
-k..........bbbclaalllllaaalllllaalk............k
+k..........bbbclaalllllllllllllaalk............k
 k..........bbbblaallllammmllllmmmlk............k
 k..........bbmbaallllkkkkkklllmkkkk............k
 k..........bmmbllllllmWbkWklllmbkk.............k
@@ -1193,4 +1193,44 @@ def pixels(key):
     img = [[EDIT_CHARS.index(ch) for ch in r] for r in rows]
     for x, y in ((1, 1), (46, 1), (1, 46), (46, 46)):     # the frame's rounded corners
         img[y][x] = EDIT_CHARS.index('k')
+    return img
+
+
+# Hero eyes: larger, hand-drawn per expression (6 wide, 4 tall around the near lid, 3x2 far eye),
+# stamped on the neutral face and on every expression variant so the set stays consistent.
+# key: (near lid x, y), (far lid x, y), iris char. Rows start at (x-1, y-1); '_' keeps, I iris,
+# M/S skin shadow tones.
+BIG_EYES = {
+    'mira': ((21, 17), (31, 17), 'y'),
+    'pell': ((20, 19), (30, 19), 'x'),
+    'tamsin': ((22, 17), (31, 17), 'D'),
+    'orla': ((23, 16), (31, 16), 'y'),
+    'corvane': ((22, 21), (30, 21), 'y'),
+}
+EYE_SHAPES = {
+    None:        (['_kkkk_', 'kWWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
+    'happy':     (['_kkkk_', 'kWWIWk', 'MkkkkM', '_M__M_'], ['kkk', 'kkk']),
+    'sad':       (['__kkkk', 'kkWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
+    'angry':     (['kk____', '_kkkkk', 'MWWIkk', '_MSSM_'], ['kkk', 'Ikk']),
+    'surprised': (['_kkkk_', 'kWWIWk', 'kWWIWk', '_kkkk_'], ['kkk', 'IWk']),
+}
+
+
+def stamp_eyes(img, key, expr=None):
+    from cast_construct import EDIT_CHARS
+    if key not in BIG_EYES:
+        return img
+    (nx, ny), (fx, fy), iris = BIG_EYES[key]
+    near, far = EYE_SHAPES.get(expr, EYE_SHAPES[None])
+    m = {'I': iris, 'M': 'm', 'S': 's'}
+    for rows, x0, y0 in ((near, nx - 1, ny - 1), (far, fx, fy)):
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != '_':
+                    img[y0 + j][x0 + i] = EDIT_CHARS.index(m.get(ch, ch))
+    # face planes: a lit cheekbone under the near eye, the plane under it turned into shadow
+    L, H, Mi = (EDIT_CHARS.index(c) for c in 'lhm')
+    for dx, dy, c in ((0, 3, H), (1, 3, H), (-1, 4, H), (0, 4, H), (-3, 6, Mi), (-2, 6, Mi), (-3, 7, Mi)):
+        if img[ny + dy][nx + dx] == L:
+            img[ny + dy][nx + dx] = c
     return img
