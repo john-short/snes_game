@@ -418,18 +418,19 @@ A16 = [  # region A: tiles 224-255 (one 16x16 row)
 ]
 B16 = [  # region B: tiles 352-511 (five 16x16 rows)
     ('FLAME', [flame(f) for f in range(4)]), ('FIREBALL', [fireball(0), fireball(1)]),
-    ('SMOKE', [smoke(0), smoke(1)]),
+    ('SMOKE', [smoke(0), smoke(1), smoke(2)]),
     ('SHARD', [shard(0), shard(1)]), ('CRYSTAL', [crystal(f) for f in range(3)]),
     ('WAVE', [wave(0), wave(1)]), ('WIND', [wind()]),
     ('BOLT', [bolt(0), bolt(1)]), ('WISP', [wisp(0), wisp(1)]), ('CHEVRON', [chevron()]),
     ('MUZZLE', [muzzle(0), muzzle(1)]), ('MUZZLER', [muzzle(0, True), muzzle(1, True)]), ('RING', [ring()]),
     ('ANCHOR', None),         # 32x32 at the start of row 4 (448/450 + 480/482)
-    ('SMOKE3', [smoke(2)]), ('SPLASH', [splash(0), splash(1)]), ('STAR', [star16(0), star16(1)]),
+    ('SPLASH', [splash(0), splash(1)]), ('STAR', [star16(0), star16(1)]),
     ('GLOW', [glow(0), glow(1)]),
 ]
 SMALL = [('BUBBLE', ['bubble0', 'bubble1']), ('STARS', ['star0', 'star1']), ('MOTE', ['mote0', 'mote1']),
          ('NOTE', ['note']), ('ZED', ['zed']), ('DROP', ['drop']), ('EMBER', ['ember0', 'ember1']),
          ('FLAKE', ['flake'])]
+SHAPE_FRAMES = {n: len(f) for n, f in A16 + B16 + SMALL if f}
 SMALL_TILES = [141, 142, 143, 157, 158, 159, 195, 196, 197, 198, 199, 200, 201, 202, 203, 206, 207]
 
 
@@ -506,6 +507,8 @@ def s16(v):
 
 def tmpl_bytes(t, tiles):
     tile = tiles[t.tile] if isinstance(t.tile, str) else t.tile
+    if isinstance(t.tile, str) and t.tile in SHAPE_FRAMES:   # frame k is tile + 2k (+1 for 8x8): a template
+        assert t.frames <= SHAPE_FRAMES[t.tile], (t.name, t.tile, t.frames)   # past the shape's frames shows
     pri = 0x2000 if t.flags & F_BACK else 0x3000
     attr = tile | (t.pal << 9) | pri
     words = [t.origin, t.count, t.stagger, attr, t.size | (t.flags << 8), t.frames, t.rate, t.life,
@@ -575,8 +578,12 @@ TEMPLATES = [
     T('anchor', OR_ABOVE, 'ANCHOR', 1, 2, 16, vy=60, ay=12, dy=-24, size=2),
     T('aim', OR_TGT, 'CROSS', 1, 2, 30, flags=F_BLINK),
     T('muzzle', OR_CASTER, 'MUZZLE', 2, 2, 8, dx=-14, dy=-2, flags=F_ONCE),
-    T('emuzzle', OR_CASTER, 'MUZZLER', 2, 2, 6, dx=22, dy=-4, flags=F_ONCE),     # an enemy gun's flash
-    T('esmoke', OR_CASTER, 'SMOKE', 3, 4, 28, count=2, stagger=3, dx=24, dy=-6, rx=4, ry=3, vx=14, vy=-10,
+    # an enemy gun's flash and smoke (dx/vx are mirrored for an enemy caster: negative = toward the party)
+    T('emuzzle', OR_CASTER, 'MUZZLER', 2, 2, 6, dx=-22, dy=-4, flags=F_ONCE),
+    T('esmoke', OR_CASTER, 'SMOKE', 3, 4, 28, count=2, stagger=3, dx=-24, dy=-6, rx=4, ry=3, vx=-14, vy=-10,
+      flags=F_ONCE),
+    T('lgmuzzle', OR_CASTER, 'MUZZLER', 2, 2, 6, dx=-28, dy=-6, flags=F_ONCE),   # the Long Gun's barrel tip
+    T('lgsmoke', OR_CASTER, 'SMOKE', 3, 4, 28, count=3, stagger=3, dx=-30, dy=-4, rx=4, ry=3, vx=-14, vy=-10,
       flags=F_ONCE),
     T('boom', OR_TGT, 'FIREBALL', 2, 2, 14, count=3, stagger=4, rx=14, ry=10, flags=F_ONCE),
     T('boomsmoke', OR_TGT, 'SMOKE', 3, 4, 20, count=3, stagger=4, rx=14, ry=10, vy=-8, flags=F_ONCE),
@@ -694,10 +701,10 @@ FX['spark'] = S(
     ('wait', 14), ('spawn', 'fireburst'), ('hitflash', 8), ('shake', 10), ('wait', 18), ('cycle', 0),
     ('pose', 0), ('end',))
 FX['blaze'] = S(
-    ('pose', 4), ('sfx', 'FIRE'), ('cycle', 1), ('win', 1, W_COLUMN, 18, 0, 0),
-    ('tint', ADD_STAGE, CW_IN, 12, 4, 0, 8), ('spawn', 'flamecol'), ('spawn', 'embers'),
+    ('pose', 4), ('sfx', 'FIRE'), ('cycle', 1),   # a warm glow over the whole stage, not a hard column (review r3)
+    ('tint', ADD_STAGE, CW_ALL, 8, 3, 0, 8), ('spawn', 'flamecol'), ('spawn', 'embers'),
     ('wave', 2, 40), ('wait', 12), ('hitflash', 12), ('shake', 12), ('wait', 18),
-    ('spawn', 'smokeup'), ('untint', 10), ('wait', 12), ('winoff',), ('cycle', 0), ('pose', 0), ('end',))
+    ('spawn', 'smokeup'), ('untint', 10), ('wait', 12), ('cycle', 0), ('pose', 0), ('end',))
 FX['rime'] = S(
     ('pose', 4), ('sfx', 'FROST'), ('spawn', 'iceshot'), ('wait', 14), ('spawn', 'icehit'),
     ('spawn', 'flakes'), ('hitflash', 8), ('shake', 8), ('wait', 18), ('pose', 0), ('end',))
@@ -833,11 +840,11 @@ FX['lastlight'] = S(
     ('hitflash', 14), ('quake', 3, 20), ('wait', 18), ('winoff',), ('untint', 14), ('wait', 12), ('end',))
 
 # ---- Ch7: the Meridian's battery and Admiral Corvane (battle FX r3) ----
-FX['long_gun'] = S(   # a sledge gun fires down a flaring muzzle beam: blast, shock wave, smoke
-    ('sfx', 'CANNON'), ('win', 1, W_BEAM, 2, 10, 0), ('tint', ADD_STAGE, CW_IN, 24, 16, 4, 1),
-    ('flash', 14, 3), ('cycle', 1), ('spawn', 'boom'), ('quake', 4, 18), ('wave', 3, 22), ('wait', 3),
-    ('untint', 3), ('wait', 3), ('winoff',), ('hitflash', 10), ('shake', 14), ('spawn', 'boomsmoke'), ('wait', 18),
-    ('cycle', 0), ('end',))
+FX['long_gun'] = S(   # the Long Gun fires: a muzzle flash at the barrel, a warm 3-step add, a kick, smoke
+    ('sfx', 'CANNON'), ('spawn', 'lgmuzzle'), ('tint', ADD_STAGE, CW_ALL, 12, 6, 0, 1), ('quake', 3, 8),
+    ('spawn', 'lgsmoke'), ('wait', 3), ('untint', 4), ('wait', 6),
+    ('cycle', 1), ('spawn', 'boom'), ('quake', 4, 14), ('wave', 3, 18), ('hitflash', 10), ('shake', 14),
+    ('wait', 8), ('spawn', 'boomsmoke'), ('wait', 18), ('cycle', 0), ('end',))
 FX['gun_command'] = S(   # the gun captain's order: a brass flash and the battery steadies
     ('sfx', 'BUFF'), ('flash', 8, 2), ('tint', ADD_STAGE, CW_ALL, 6, 4, 0, 6), ('spawn', 'buff_up'),
     ('quake', 1, 8), ('wait', 18), ('untint', 8), ('wait', 6), ('end',))
@@ -862,11 +869,11 @@ FX['corvane_rally'] = S(
     ('sfx', 'CLASH'), ('flash', 12, 3), ('tint', ADD_STAGE, CW_ALL, 12, 8, 2, 6), ('spawn', 'buff_up'),
     ('spawn', 'glim_up'), ('quake', 2, 12), ('wait', 20), ('untint', 8), ('wait', 6), ('end',))
 # ---- Ch8: the Warden (battle FX r3) ----
-FX['warden_tick'] = S(   # the Clock ticks: the picture skips a beat
-    ('sfx', 'SWING'), ('flash', 8, 2), ('mosaic', 3, 2), ('wait', 4), ('mosaic', 0, 4), ('spawn', 'wisps'),
-    ('tint', SUB_STAGE, CW_ALL, 10, 10, 6, 6), ('wait', 8), ('sfx', 'DARK'), ('flash', 8, 2),
-    ('mosaic', 3, 2), ('hitflash', 10), ('shake', 10), ('wait', 4), ('mosaic', 0, 4), ('wait', 10),
-    ('untint', 10), ('wait', 6), ('end',))
+FX['warden_tick'] = S(   # the Clock ticks: two brass beats, the picture skips (no purple: that is the Gaze)
+    ('sfx', 'SWING'), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('quake', 2, 4), ('wait', 4),
+    ('mosaic', 0, 4), ('untint', 4), ('wait', 6), ('sfx', 'SWING'), ('mosaic', 3, 2),
+    ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('hitflash', 10), ('shake', 10), ('quake', 2, 4), ('wait', 4),
+    ('mosaic', 0, 4), ('untint', 8), ('wait', 10), ('end',))
 FX['warden_pendulum'] = S(   # the great pendulum passes: the world sways, then the blow
     ('sfx', 'SWING'), ('wave', 6, 34), ('quake', 2, 10), ('wait', 12), ('sfx', 'THUD'), ('spawn', 'hit2'),
     ('flash', 12, 3), ('hitflash', 12), ('quake', 4, 14), ('shake', 14), ('wait', 18), ('end',))
@@ -885,11 +892,11 @@ FX['arm_crush'] = S(   # a Clock arm comes down like a hammer
     ('sfx', 'SWING'), ('wait', 8), ('sfx', 'THUD'), ('spawn', 'hit2'), ('spawn', 'dust'), ('flash', 10, 2),
     ('quake', 4, 16), ('hitflash', 10), ('shake', 14), ('wait', 18), ('end',))
 # the stop (RULE_STOP, FX_STOP): the Warden at 25%: the hands jar, tick slower, and stand still
-FX['stop'] = S(
+FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, then stillness (no mosaic: review r3)
     ('sfx', 'CLASH'), ('flashslot', 10), ('quake', 4, 12), ('wait', 10),
-    ('sfx', 'SWING'), ('wave', 5, 60), ('mosaic', 4, 10), ('tint', SUB_STAGE, CW_ALL, 8, 8, 6, 40), ('wait', 8),
-    ('sfx', 'SWING'), ('flash', 10, 2), ('wait', 14), ('sfx', 'SWING'), ('flash', 6, 2), ('wait', 22),
-    ('mosaic', 0, 30), ('wait', 20), ('untint', 30), ('wait', 30), ('end',))
+    ('tint', SUB_STAGE, CW_ALL, 9, 9, 7, 30), ('sfx', 'SWING'), ('quake', 2, 3), ('wait', 12),
+    ('sfx', 'SWING'), ('quake', 2, 3), ('wait', 20), ('sfx', 'SWING'), ('quake', 1, 3), ('wait', 52),
+    ('untint', 30), ('wait', 30), ('end',))
 # the song (FX_SING1-4, BtActSing): each verse a bigger kept light leaves Orla
 FX['sing1'] = S(
     ('spawn', 'glim_up'), ('tint', ADD_STAGE, CW_ALL, 4, 3, 1, 12), ('wait', 24), ('spawn', 'glim_spk'),
@@ -949,9 +956,13 @@ FX['hit_pell'] = S(('spawn', 'hit'), ('spawn', 'glim_spk'), ('end',))
 FX['hit_tamsin'] = S(('spawn', 'muzzle'), ('wait', 3), ('spawn', 'hit'), ('end',))
 FX['hit_enemy'] = S(('spawn', 'hit'), ('end',))
 FX['hit_beast'] = S(('spawn', 'claw'), ('end',))
+FX['hit_gun'] = S(   # a gun's plain shot (GUN_ENEMIES): muzzle flash and smoke at the gun, a spark on the target
+    ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 8, 4, 0, 1), ('spawn', 'esmoke'), ('spawn', 'hit'),
+    ('wait', 2), ('untint', 4), ('end',))
+GUN_ENEMIES = ('Gun Drone', 'Bombard', 'Long Gun')   # plain attacks fire FX_HIT_GUN (EnemyGunTable)
 FX['item'] = S(('sfx', 'SHIMMER'), ('spawn', 'heal_up'), ('spawn', 'heal_glow'), ('wait', 24), ('end',))
 FX['boss_intro'] = S(
-    ('win', 1, W_LETTER, 26, 0, 0), ('tint', 0x20, 0x80, 0, 0, 0, 1), ('quake', 3, 30), ('wait', 30),
+    ('win', 1, W_LETTER, 40, 0, 0), ('tint', 0x20, 0x80, 0, 0, 0, 1), ('quake', 3, 30), ('wait', 30),
     ('end',))
 FX['boss_outro'] = S(('winoff',), ('untint', 1), ('wait', 2), ('end',))
 FX['victory'] = S(('spawn', 'glim_up'), ('wait', 20), ('spawn', 'glim_spk'), ('wait', 20), ('end',))
@@ -991,12 +1002,12 @@ FX['bd_ghost'] = S(     # undead: fades to a pale ghost and unravels upward into
     ('tint', SUB_STAGE, CW_ALL, 6, 6, 2, 20), ('wait', 62), ('untint', 20), ('wait', 20), ('end',))
 FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he goes down on one knee
     ('flashslot', 16), ('sfx', 'CLASH'), ('rect', 'bspark', 4, 3), ('quake', 2, 10), ('wait', 18),
-    ('sfx', 'THUD'), ('sink', 10, 30), ('wait', 40), ('sfx', 'DISSOLVE'), ('shred', 56, 0), ('wait', 58),
-    ('erase',), ('sink', 0, 1), ('wait', 12), ('end',))
+    ('sfx', 'THUD'), ('sink', 12, 24), ('wait', 30), ('paltint', 3, 3, 6, 48), ('rect', 'dustbig', 1, 10),
+    ('wait', 50), ('erase',), ('sink', 0, 1), ('wait', 12), ('end',))
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
-    ('sfx', 'REVIVE'), ('tint', ADD_ALL, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('shred', 64, 2), ('wait', 66), ('erase',),
-    ('flash', 16, 12), ('untint', 30), ('wait', 30), ('end',))
+    ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
+    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 28, 20, 96), ('rect', 'glim_up', 6, 8),
+    ('wait', 62), ('erase',), ('flash', 8, 8), ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
     ('sfx', 'THUD'), ('shred', 36, 1), ('rect', 'dustbig', 2, 8), ('wait', 38), ('end',))
@@ -1093,8 +1104,10 @@ def main():
     L.append(' .dw $FFFF')
     L.append('HitFxTable:')   # party member 0-3, enemy, beast, crit
     for k in ('hit_mira', 'hit_osk', 'hit_pell', 'hit_tamsin', 'hit_enemy', 'hit_beast', 'crit', 'item',
-              'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop'):   # FX_* in battle.inc
+              'boss_intro', 'boss_outro', 'victory', 'sing1', 'sing2', 'sing3', 'sing4', 'stop', 'hit_gun'):   # FX_* in battle.inc
         L.append(f' .dw Fx_{k} & $FFFF')
+    L.append('EnemyGunTable:')
+    L.append(' .dw ' + ', '.join(str(EN.ENEMY_IDS[n]) for n in GUN_ENEMIES) + ', $FFFF')
     L.append('DeathFxTable:')
     for s in STYLE_IDS:
         L.append(f' .dw Fx_{DEATH_STYLE[s]} & $FFFF')
