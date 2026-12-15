@@ -206,7 +206,9 @@ def meridian(quarter=False):
         cx = ph + 52 * b + 26
         m = pane & (bay == b)
         if kind == 'crack':
-            cy = 30
+            # (battle FX r5: the caption box, screen rows 1-4, covered a crack centred at y 30, so it
+            # vanished every turn) the impact low in the pane, below the box
+            cy = 47
             s.put(m & (ell_d(cx, cy, 5, 6) < 1), '#0a2a30', hint=0)
             rc = __import__('random').Random(cx)
             for a in range(0, 360, 51):
@@ -214,7 +216,7 @@ def meridian(quarter=False):
                 pts = [(px_, py_)]
                 for k in range(4):
                     ang = np.radians(a + rc.uniform(-25, 25))
-                    px_ += 7 * np.cos(ang); py_ += 7 * np.sin(ang)
+                    px_ += 5 * np.cos(ang); py_ += 5 * np.sin(ang)
                     pts.append((px_, py_))
                 s.put(m & line_mask(pts, 1, wrap=False), '#8ac8c0', hint=0)   # (art r3) not pure white
         elif kind == 'silt':
