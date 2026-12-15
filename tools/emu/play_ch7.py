@@ -227,17 +227,39 @@ def play_meridian(p):
         warp_to(17, 11 + PAD, 'gate_meridian_1', then='up')
     scene()
     print(f'  gun deck: {d.pos()}')
-    # Brask on the quarterdeck ladder (20, 13): talk from below
+    # Brask on the quarterdeck ladder (28, 13): talk from below (the deck grew 8 cells west for her bow)
     for _ in range(3):
-        if go(20, 14):
+        if go(28, 14):
             p.talk_through('up', presses=80)
         if flag('G7_DECK'):
             break
     need('G7_DECK', 'Brask standing his marines down')
-    shrine_heal(7, 16)
-    # the stern battery, across the ladder foot (30, 14-15)
+    shrine_heal(15, 16)
+    # the hold: down the grate (26-27, 14), lay Mattock and Varley to rest, the Starwater chest
+    for _ in range(3):
+        if go(26, 15):
+            p.talk_through('up', presses=40)
+        if n.map_name() == 'gate_meridian_hold':
+            break
+    if n.map_name() != 'gate_meridian_hold':
+        raise GameOver(f'the grate did not open (at {n.map_name()} {d.pos()})')
+    scene()
+    for _ in range(3):
+        if go(5, 13):
+            p.talk_through('left', presses=120)
+        scene(400)
+        if flag('G7_HOLD'):
+            break
+    need('G7_HOLD', 'the drowned marines in the hold')
+    print(f'  hold: drowned marines laid to rest, lv {[p.lv(m) for m in p.party()]}')
+    if go(19, 13):
+        p.talk_through('right')
+    warp_to(12, 9, 'gate_meridian_1', then='up')
+    scene()
+    shrine_heal(15, 16)
+    # the stern battery, across the ladder foot (38, 14-15)
     for _ in range(4):                          # a random fight on the way can eat the step
-        go(28, 15)
+        go(36, 15)
         try:
             d.step('right')
         except Detour:                          # (or send the bot home first)
@@ -248,8 +270,8 @@ def play_meridian(p):
             break
     need('C7_GUNS', 'the stern battery')
     print(f'  battery beaten: lv {[p.lv(m) for m in p.party()]}')
-    shrine_heal(7, 16)
-    warp_to(29, 15, 'gate_meridian_top', then='right')
+    shrine_heal(15, 16)
+    warp_to(37, 15, 'gate_meridian_top', then='right')
     scene()
     # the duel: the lamp's foot
     for _ in range(4):
@@ -300,7 +322,7 @@ def standalone_m2():
     for f in ('CH6_END', 'C7_HOME', 'C7_M1', 'G7_MARINE'):
         P8.setflag(p, f)
     p.f0 = p.frames()
-    P8.warp(p, 'gate_meridian_1', 16, 21, 'up')
+    P8.warp(p, 'gate_meridian_1', 24, 21, 'up')
     return p
 
 

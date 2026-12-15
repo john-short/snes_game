@@ -222,19 +222,21 @@ def clock_conduit():
         gear(s, cx, cy, R, max(10, R), C_BRASS, spokes=5, depth=2, dark=dk, hint=0)
     s.shade(Y < FL, ('#06080c', 0.55 * smooth((Y - 30) / 80)))      # falling away into the dark
     # ---- the great pendulum crossing the shaft (its rod from far above, the bob mid-swing)
-    rod = line_mask([(96, -4), (176, 78)], 4, wrap=False)
+    # (far off and high, above the fight: review r2 had it right behind Mira's head)
+    BX, BY = 126, 30
+    rod = line_mask([(150, -4), (BX + 3, BY - 8)], 3, wrap=False)
     s.put(rod, C_BRASS[3], hint=1)
-    s.put(rod & line_mask([(95, -4), (175, 78)], 1, wrap=False), C_BRASS[5], hint=1)
-    bd = ell_d(182, 84, 20, 16)
+    s.put(rod & line_mask([(149, -4), (BX + 2, BY - 8)], 1, wrap=False), C_BRASS[5], hint=1)
+    bd = ell_d(BX, BY, 14, 11)
     bob = bd < 1
-    lit = np.clip(0.6 - 0.5 * wrapdx(X, 182) / 20 - 0.5 * (Y - 84) / 16, 0, 1)
-    s.put(bob, ramp(np.clip(0.2 + lit * 0.8, 0, 1), C_BRASS), dith=0.4, hint=1)
+    lit = np.clip(0.6 - 0.5 * wrapdx(X, BX) / 14 - 0.5 * (Y - BY) / 11, 0, 1)
+    s.put(bob, ramp(np.clip(0.15 + lit * 0.7, 0, 1), C_BRASS), dith=0.4, hint=1)
     s.put(bob & (bd > 0.86), C_BRASS[1], hint=1)
-    s.put(ell_d(176, 78, 4, 3) < 1, C_BRASS[6], hint=1)
-    s.shade(bob, ('#58d0c8', 0.18 * smooth((wrapdx(X, 182) + 10) / 30)))       # the pipes' light on its side
-    # motion: a faint smear behind the bob
-    smear = (ell_d(196, 82, 26, 14) < 1) & ~bob & (Y < FL)
-    s.shade(smear, ('#ecd8a0', 0.12))
+    s.put(ell_d(BX - 4, BY - 4, 3, 2) < 1, C_BRASS[5], hint=1)
+    s.shade(bob, ('#58d0c8', 0.18 * smooth((wrapdx(X, BX) + 8) / 22)))       # the pipes' light on its side
+    # motion: a faint smear behind the bob (it swings to the left)
+    smear = (ell_d(BX + 14, BY - 2, 20, 10) < 1) & ~bob & (Y < FL)
+    s.shade(smear, ('#ecd8a0', 0.08))
     # ---- the ledge's edge at the back of the floor: iron lip, then plate
     plate_floor(s, FL, C_PLATE, 832)
     s.put((Y >= FL) & (Y < FL + 3), C_IRON[4], hint=2)
@@ -244,6 +246,7 @@ def clock_conduit():
     s.shade(Y >= FL, ('#58d0c8', 0.14 * smooth(1 - ell_d(30, 124, 110, 34))))
     s.floor = FL
     stage_light(s, 0.14, '#c8f0e8')
+    s.shade(Y >= 0, ('#2c3032', 0.38))          # greyer, to match the shaft in the field (r2: dS 0.24)
     return s
 
 
@@ -271,37 +274,49 @@ def heart():
         s.put(lamp, E_GOLD[3], hint=1)
         s.put(ell_d(lx, 45, 2.5, 4) < 1, E_GOLD[5], hint=1)
         s.shade(ell_d(lx, 46, 40, 34) < 1, ('#f0a040', 0.22 * smooth(1 - ell_d(lx, 46, 40, 34))))
-    # ---- the face as the floor: a huge disc in perspective
-    cx, cy, rx, ry = 128, FL + 70, 210, 74
+    # ---- the face as the floor: the whole dial in perspective, the party standing on it (review r2:
+    # the old one was too big to read as a clock)
+    cx, cy, rx, ry = 150, FL + 64, 150, 56
     e = ell_d(cx, cy, rx, ry)
     fl = Y >= FL
     s.put(fl, E_FACE[1], hint=2)
     face = fl & (e < 1)
     ang = np.arctan2((Y - cy) * rx / ry, wrapdx(X, cx))            # 0 = III, -pi/2 = XII (the far side)
-    s.put(face, ramp(np.clip(0.3 + 0.25 * (np.floor(e * 14) % 2), 0, 1), E_FACE), hint=2)
-    ring = face & (e > 0.78) & (e < 0.96)
+    s.put(face, ramp(np.clip(0.35 + 0.12 * (np.floor(e * 9) % 2), 0, 1), E_FACE), hint=2)
+    ring = face & (e > 0.74) & (e < 0.95)
     s.put(ring, E_FACE[3], hint=2)
-    s.put(face & (np.abs(e - 0.78) < 0.012), E_GOLD[2], hint=2)
-    s.put(face & (np.abs(e - 0.96) < 0.014), E_GOLD[3], hint=2)
-    # minute ticks and hour bars in the ring
+    s.put(face & (np.abs(e - 0.74) < 0.014), E_GOLD[3], hint=2)
+    s.put(face & (np.abs(e - 0.95) < 0.016), E_GOLD[4], hint=2)
+    # minute ticks at the ring's rim
     mins = ring & (e > 0.9) & (np.abs(((ang / (2 * math.pi) * 60) % 1) - 0.5) > 0.42)
     s.put(mins, E_GOLD[3], hint=2)
-    hrs = ring & (e > 0.82) & (e < 0.92) & (np.abs(((ang / (2 * math.pi) * 12) % 1) - 0.5) > 0.46)
-    s.put(hrs, E_GOLD[4], hint=2)
     # the bezel beyond the ring
-    s.put(fl & (e >= 1) & (e < 1.05), E_GOLD[2], hint=2)
-    s.put(fl & (e >= 1.05) & (e < 1.08), E_GOLD[1], hint=2)
-    # the numeral at XII on the far side (squashed), the hands from the centre
-    xii = poly_mask([(118, FL + 4), (138, FL + 4), (138, FL + 7), (118, FL + 7)], wrap=False)
-    for k in range(3):
-        bx = 120 + k * 7
-        xii &= ~((X > bx + 2) & (X < bx + 4))
-    s.put(xii, E_GOLD[4], hint=2)
-    hand1 = line_mask([(cx, cy), (cx - 6, FL + 14)], 4, wrap=False) & fl
-    hand2 = line_mask([(cx, cy), (cx - 150, cy - 22)], 3, wrap=False) & fl
-    s.put(hand1 | hand2, E_GOLD[3], hint=2)
-    s.put((hand1 | hand2) & ((Y + X) % 3 == 0), E_GOLD[4], hint=2)
-    s.put(ell_d(cx, cy, 14, 6) < 1, E_GOLD[2], hint=2)
+    s.put(fl & (e >= 1) & (e < 1.05), E_GOLD[3], hint=2)
+    s.put(fl & (e >= 1.05) & (e < 1.09), E_GOLD[1], hint=2)
+    # all twelve numerals, upright, squashed by the perspective
+    LET = {'I': ['XXX', '.X.', '.X.', 'XXX'], 'V': ['X...X', 'X...X', '.X.X.', '..X..'], 'X': ['X..X', '.XX.', '.XX.', 'X..X']}
+    for k, word in enumerate(['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']):
+        rows = ['.'.join(LET[ch][j] for ch in word) for j in range(4)]
+        t = math.radians(k * 30)
+        nx = cx + 0.845 * rx * math.sin(t)
+        ny = cy - 0.845 * ry * math.cos(t)
+        sy = 1.0 + 0.6 * (ny - FL) / (2 * ry)                       # nearer is taller
+        ww = len(rows[0])
+        m = np.zeros_like(fl)
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch == 'X':
+                    x0 = int(round(nx - ww / 2 + i)); y0 = int(round(ny - 2 * sy + j * sy))
+                    m |= (X >= x0) & (X < x0 + 1) & (Y >= y0) & (Y < y0 + max(1, int(round(sy))))
+        s.put(m & fl, E_GOLD[5], hint=2)
+    # the hands, stopped at a quarter to twelve, from the hub
+    hx, hy = cx, cy
+    hand1 = line_mask([(hx, hy), (hx - 4, cy - 0.55 * ry)], 4, wrap=False) & fl
+    hand2 = line_mask([(hx, hy), (hx - 0.8 * rx, hy - 2)], 3, wrap=False) & fl
+    s.put(hand1 | hand2, E_GOLD[4], hint=2)
+    s.put((hand1 | hand2) & ((Y + X) % 3 == 0), E_GOLD[5], hint=2)
+    s.put(ell_d(hx, hy, 12, 5) < 1, E_GOLD[3], hint=2)
+    s.put(ell_d(hx, hy - 1, 6, 2.5) < 1, E_GOLD[5], hint=2)
     # warm light falling on the face from the lamps, the centre dark
     s.shade(fl, ('#f0a040', 0.12 * smooth(1 - ell_d(34, FL + 20, 90, 30))))
     s.shade(fl, ('#f0a040', 0.12 * smooth(1 - ell_d(222, FL + 20, 90, 30))))

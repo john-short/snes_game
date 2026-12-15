@@ -147,9 +147,19 @@ def brindle():
     lane(m, [(1, 12.5), (6, 11.6), (11, 11.0), (16, 11.2)], on=ground)          # west road into the square
     lane(m, [(25, 11.0), (30, 11.8), (35, 12.4), (40, 12.6), (46, 13.4)], on=ground)   # east, under the cliff
     lane(m, [(37.5, 10.5), (38, 12)], width=1.6, on=ground + ('pave',))         # foot of the steps
-    for y in range(6, 16):                  # the square: a round plaza around the well
+    # the square: an octagon around the well, so its corners are clean 45-degree runs (the auto-tiler's
+    # diagonal pieces), not cell steps; a worn earth rim one cell wide round it, so the grass meets dirt
+    # (its own 45-degree pieces) instead of the cobbles' dirt corners showing as notches
+    def octo(x, y, g):
+        dx, dy = abs(x + 0.5 - 20.5), abs(y + 0.5 - 11)
+        return dx <= 5.5 + g and dy <= 4 + g and dx + dy <= 6.5 + g
+    for y in range(5, 17):
+        for x in range(12, 29):
+            if octo(x, y, 1) and not octo(x, y, 0) and m.get(x, y) in ground:
+                m.set(x, y, 'path')
+    for y in range(6, 16):
         for x in range(13, 28):
-            if ((x + 0.5 - 20.5) / 5.2) ** 2 + ((y + 0.5 - 11) / 3.4) ** 2 < 1 and m.get(x, y) in ground:
+            if octo(x, y, 0) and m.get(x, y) in ground:
                 m.set(x, y, 'cobble')
     for dest in ('tolle_1f', 'inn'):
         dx, dy = DOORS[dest]
@@ -744,9 +754,9 @@ def prologue():
     # the spur: grass narrowing south of the tower, a sand rim, the sea round three sides
     for y in range(14):
         for x in range(16):
-            half = 9.5 - max(0, y - 2) * 0.62
-            d = abs(x + 0.5 - 8.0)
-            if d > half + 1.0 or y >= 12:
+            half = 99 if y < 7 else 7.0 - (y - 7)   # the spur's sides fall at exactly 45 degrees, so the shore
+            d = abs(x + 0.5 - 8.0)                  # uses the sea's diagonal pieces (early-art r3: cell-stepped
+            if d > half or y >= 12:                 # violet-rimmed boxes in both lower corners)
                 m.set(x, y, 'sea')       # grass to surf: a one-cell shingle ring stacked into dark boxes (r2)
     pic(m, 'lhn', 6, 0)
     m.hline(6, 8, 3, 'pave')

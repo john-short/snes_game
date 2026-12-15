@@ -666,6 +666,7 @@ def main():
     with open(os.path.join(outdir, 'map_ids.inc'), 'w') as f:
         for i, n in enumerate(ids):
             f.write(f'MAP_{n.upper()} = {i}\n')
+        f.write(f'MAP_COUNT = {len(ids)}\n')
     bank = 0xB0
     with open(os.path.join(outdir, 'maps.asm'), 'w') as f:
         f.write(f'.org ${bank:02X}8000\nMapTable:\n')

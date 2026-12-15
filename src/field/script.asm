@@ -45,7 +45,8 @@ RunScript:
  bcc @loop
 @end:
  jsl TextClose
- stz text_top            ; the box goes back to the bottom (stage op boxtop)
+ stz text_top            ; the box goes back to auto placement (stage op boxtop)
+ stz text_mode
  stz field_mode
  plp
  rtl
@@ -1201,12 +1202,12 @@ ScreenFlash:
  php
  jsl HwPause             ; (LightRestore below brings the glow back)
  A8
- lda #$F0              ; add half-white (16 of 31) to all layers via fixed colour: a lightning flash,
-                       ; not a full white-out (early-art r2: the prologue is the first gameplay screen)
+ lda #$E7              ; add 7 of 31 (+56) via fixed colour: a lightning flash, not a white-out
+                       ; (early-art r3: +40-60 on the top screen)
  sta coldata_shadow
  stz coldata2_shadow
  stz coldata3_shadow
- lda #$3F
+ lda #$33              ; BG1 BG2 OBJ backdrop: never BG3, the dialogue box stays as it is
  sta cgadsub_shadow
  stz cgwsel_shadow
  jsl WaitFrame
@@ -1248,11 +1249,76 @@ TextArrowX:              ; X = bg3_buf offset of the box's bottom-right inner ce
  tax
  rts
 
+; Where a new box goes: text_mode 1 top, 2 bottom, 0 auto = while a script runs, the top if more actors
+; stand where the bottom box would cover them (screen y TEXT_AUTO_Y..215; Mira counts twice) than where
+; the top box would (screen y < 64); otherwise the bottom.
+TEXT_AUTO_Y = 112
+TextPlace:
+ .ai16
+ lda text_mode
+ beq @auto
+ cmp #1
+ beq @top
+@bottom:
+ stz text_top
+ rts
+@top:
+ lda #1
+ sta text_top
+ rts
+@auto:
+ lda field_mode
+ and #$00FF
+ beq @bottom             ; (no script: a sign or NPC line keeps the bottom box)
+ stz tp_low
+ stz tp_high
+ ldx #0                  ; every actor on screen: count who the bottom box and who the top box would cover
+@one:
+ lda actor_flags,x
+ and #AF_ACTIVE
+ beq @next
+ lda actor_x,x
+ sec
+ sbc cam_x
+ cmp #256
+ bcs @next               ; off screen sideways
+ lda actor_y,x
+ sec
+ sbc cam_y
+ cmp #TEXT_AUTO_Y
+ bcc @hi
+ cmp #216
+ bcs @next
+ inc tp_low              ; under the bottom box
+ cpx #0
+ bne @next
+ inc tp_low              ; (Mira counts double)
+ bra @next
+@hi:
+ cmp #64
+ bcs @next
+ inc tp_high             ; under the top box
+@next:
+ inx
+ inx
+ cpx #NUM_ACTORS * 2
+ bcc @one
+ lda tp_low
+ cmp tp_high
+ beq @bottom
+ bcs @top                ; more people under the bottom box than the top one
+ bra @bottom
+
 TextOpen:
  php
  AI16
  lda text_open
  bne @done
+ phx
+ phy
+ jsr TextPlace
+ ply
+ plx
  lda #TEXT_X
  sta t0
  jsr TextRowY
