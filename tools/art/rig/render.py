@@ -28,7 +28,7 @@ _l = math.sqrt(sum(v * v for v in LIGHT))
 LIGHT = tuple(v / _l for v in LIGHT)
 
 # lum = n . LIGHT, in [-1, 1]; band edges for 2-, 3- and 4-tone ramps
-BANDS = {1: (), 2: (0.28,), 3: (0.05, 0.55), 4: (-0.15, 0.3, 0.7)}
+BANDS = {1: (), 2: (0.28,), 3: (0.02, 0.42), 4: (-0.15, 0.3, 0.7)}
 
 
 def tone(ramp, lum, bands=None):

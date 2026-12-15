@@ -10,38 +10,46 @@ legend:
   ; gside_r
   ! night
   = swall_lo
-  + stone_sh
-  * fws30+oilcans
-  % rail_v
-  & lensx_0_0
-  @ lensx_1_0
-  $ lensx_2_0
-  ? fws30+bucket
-  / stone
-  \ lensx_0_1
-  | lensx_1_1
-  - lensx_2_1
-  _ lensx_0_2
-  ~ lensx_1_2
-  ^ lensx_2_2
-  < rail_bl
-  > rail_h
-  ( rail_br
-  ) stairs_down
-  [ swall_bot_l
-  ] swall_bot
-  { swall_bot_r
+  + fss20
+  * fss30+oilcans
+  % fss00
+  & rail_v
+  @ lensx_0_0
+  $ lensx_1_0
+  ? lensx_2_0
+  / fss30+bucket
+  \ fs21
+  | fs31
+  - fs01
+  _ lensx_0_1
+  ~ lensx_1_1
+  ^ lensx_2_1
+  < fs20
+  > fs30
+  ( fs00
+  ) lensx_0_2
+  [ lensx_1_2
+  ] lensx_2_2
+  { rail_bl
+  } rail_h
+  0 rail_br
+  1 fs10
+  2 fs11
+  3 stairs_down
+  4 swall_bot_l
+  5 swall_bot
+  6 swall_bot_r
 map:
   ...............
   .,:::::::::::;.
   .,!!!!!!!!!!!;.
   .,===========;.
-  .,+*+%&@$%+?+;.
-  .,///%\|-%///;.
-  .,///%_~^%///;.
-  .,///<>/>(///;.
-  .,///////////;.
-  .,/////)/////;.
-  .[]]]]]]]]]]]{.
+  .,+*%&@$?&+/%;.
+  .,\|-&_~^&\|-;.
+  .,<>(&)[]&<>(;.
+  .,\|-{}|}0\|-;.
+  .,<>(1<>(1<>(;.
+  .,\|-2\3-2\|-;.
+  .4555555555556.
   ...............
 init: e8_morning

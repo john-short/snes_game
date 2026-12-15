@@ -13,7 +13,7 @@ The generator named in each heading is the source of truth: change it and the 65
 - RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
   The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
 - Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.
-- NPC list: a count byte, then 9 bytes each: x, y, sprite, dir, move type (bit 7 = watch: a sight cone, mapc `pace_h+watch`), condition (word), script (word).
+- NPC list: a count byte, then 9 bytes each: x, y, sprite, dir, move type (0 still, 1 wander, 2 pace_h, 3 pace_v, 4 face, 6 swing (a Deep Clock pendulum); bit 7 = watch: a sight cone, mapc `pace_h+watch`), condition (word), script (word).
   Chests are appended as NPCs with move type 5. A chest's flag means "opened", and chests always spawn.
 - Condition word: 0 = always; otherwise a flag id, with the high bit meaning "unless" (see `CheckCondition`).
 - Warps (7 bytes): x, y, map (word), dest x, dest y, dir. Triggers (6): x, y, condition (word), script (word). Signs (4): x, y, script (word).
@@ -56,8 +56,11 @@ The generator named in each heading is the source of truth: change it and the 65
   `TextGetc` copy the byte after `$0E` unchanged. Never read it as a character.
 - Field sprite sheets (sprites.asm): `SpriteSheetTable` has 4 bytes a sheet (24-bit address of frame 0, palette
   id); a frame is 192 bytes (16x24, 3 rows of 2 4bpp tiles) at `base + frame*192`. Frames 0-8 are down, up and left
-  (idle, step 1, step 2); posed sheets add frames 9-16 (emotes.py `POSES`). `PoseFrame` follows the table: 8 bytes a
-  sheet, the frame for each pose or `$FF`.
+  (idle, step 1, step 2); posed sheets add frames 9-16 (emotes.py `POSES`); then fieldcast sheets add 3 relit
+  right-facing frames (idle, step 1, step 2). `PoseFrame` follows the table: 8 bytes a sheet, the frame for each pose
+  or `$FF`; then `RightFrame`: 1 byte a sheet, the first right-facing frame, or `$FF` = mirror the left frames
+  (custom sheets: the hound, props). Actors facing right use it (ActorSetFrame) and are drawn without H-flip;
+  a held pose is still mirrored.
 - Portraits (bank `$F7`, tools/art/portraits.py): `FacePals` (32 bytes per distinct palette), then `FaceTable`: per
   face `FACE_REC` = 74 bytes, one word palette offset and 36 words of absolute tile addresses (6 rows of 6 tiles,
   row-major) into `FaceTiles`, a deduped pool of 4bpp tiles. Faces that no longer fit `$F7` keep their tiles in
@@ -91,7 +94,8 @@ The generator named in each heading is the source of truth: change it and the 65
 The codes for kinds, targets, elements and statuses are listed in datac.py's docstring.
 
 ## Field sprites (tools/art/sprites.py)
-- A sheet is 9 frames of 16x24 4bpp (192 bytes each): 0-2 down, 3-5 up, 6-8 left (right = left flipped).
+- A sheet is 9 frames of 16x24 4bpp (192 bytes each): 0-2 down, 3-5 up, 6-8 left, then poses (9-16, if any) and
+  3 relit right-facing frames (`RightFrame`; sheets without them are mirrored from the left frames).
 - `SpriteSheetTable` and `SPR_<NAME>` ids. Sprite palettes: 17 ids (sprites.py PALETTES). Ids 0-3 are the heroes (Mira, Osk, Pell, Tamsin).
 - Pixel slots: 1 outline, 2 skin, 3 skin shade, 4 hair, 5 hair shade, 6 clothes, 7 clothes shade, 8 pants, 9 pants shade,
   10 eye, 11 boots, 12 white, 13 accent, 14 accent shade, 15 hair highlight. Battle frames use the same slots.
