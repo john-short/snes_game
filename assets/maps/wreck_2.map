@@ -8,55 +8,212 @@ encounters: wreck
 name: The Halvard
 flags: encall dark
 legend:
-  . hull
-  , porthole2
-  : breach2
-  ; porthole
-  ! breach
-  = deck3
-  + ladder
-  * deck
-  % deck2
-  & gap
-  @ shaft
-  $ crate
-  ? crate_anchor
-  / cannon
-  \ crates
-  | lantern
-  - capstan
-  _ barrel_side
-  ~ chain
-  ^ coil
-  < bilge
-  > hatch
-  ( barrel
-  ) sacks
-  [ moult
-  ] sand
-  { crate_tipped
-  } boom
+  . hv0
+  , hv1
+  : hv2
+  ; hv3
+  ! hv4
+  = hv5
+  + hv6
+  * hv7
+  % hv8
+  & hv9
+  @ hv10
+  $ hv11
+  ? hv12
+  / hv13
+  \ hv14
+  | hv15
+  - hv16
+  _ hv17
+  ~ hv18
+  ^ hv19
+  < hv20
+  > hv21
+  ( hv22
+  ) hv23
+  [ hv24
+  ] hv25
+  { hv26
+  } hv27
+  0 hv28
+  1 hv29
+  2 hv30
+  3 hv31
+  4 hv32
+  5 hv33
+  6 hv34
+  7 hv35
+  8 hv36
+  9 hv37
+  a hv38
+  b hv39
+  c hv40
+  d hv41
+  e hv42
+  f hv43
+  g hv44
+  h hv45
+  i hv46
+  j hv47
+  k hv48
+  l hv49
+  m hv50
+  n hv51
+  o hv52
+  p hv53
+  q hv54
+  r hv55
+  s hv56
+  t hv57
+  u hv58
+  v hv59
+  w hv60
+  x hv61
+  y hv62
+  z hv63
+  A hv64
+  B hv65
+  C hv66
+  D hv67
+  E hv68
+  F hv69
+  G hv70
+  H hv71
+  I hv72
+  J hv73
+  K hv74
+  L hv75
+  M hv76
+  N hv77
+  O hv78
+  P hv79
+  Q hv80
+  R hv81
+  S hv82
+  T hv83
+  U hv84
+  V hv85
+  W hv86
+  X hv87
+  Y hv88
+  Z hv89
+  ¡ hv90
+  ¢ hv91
+  £ hv92
+  ¤ hv93
+  ¥ hv94
+  ¦ hv95
+  § hv96
+  ¨ hv97
+  © hv98
+  ª hv99
+  « hv100
+  ¬ hv101
+  ® hv102
+  ¯ hv103
+  ° hv104
+  ± hv105
+  ² hv106
+  ³ hv107
+  ´ hv108
+  µ hv109
+  ¶ hv110
+  · hv111
+  ¸ hv112
+  ¹ hv113
+  º hv114
+  » hv115
+  ¼ hv116
+  ½ hv117
+  ¾ hv118
+  ¿ hv119
+  À hv120
+  Á hv121
+  Â hv122
+  Ã hv123
+  Ä hv124
+  Å hv125
+  Æ hv126
+  Ç hv127
+  È hv128
+  É hv129
+  Ê hv130
+  Ë hv131
+  Ì hv132
+  Í hv133
+  Î hv134
+  Ï hv135
+  Ð hv136
+  Ñ hv137
+  Ò hv138
+  Ó hv139
+  Ô hv140
+  Õ hv141
+  Ö hv142
+  × hv143
+  Ø hv144
+  Ù hv145
+  Ú hv146
+  Û hv147
+  Ü hv148
+  Ý hv149
+  Α hv150
+  Β hv151
+  Γ hv152
+  Δ hv153
+  Ε hv154
+  Ζ hv155
+  Η hv156
+  Θ hv157
+  Ι hv158
+  Κ hv159
+  Λ hv160
+  Μ hv161
+  Ν hv162
+  Ξ hv163
+  Ο hv164
+  Π hv165
+  Ρ hv166
+  Σ hv167
+  Τ hv168
+  Υ hv169
+  Φ hv170
+  Χ hv171
+  Ψ hv172
+  Ω hv173
+  α hv174
+  β hv175
+  γ hv176
+  δ hv177
+  ε hv178
+  ζ hv179
+  η hv180
+  θ hv181
+  ι hv182
+  κ hv183
+  λ hv184
 map:
   ..............................
-  ..........,...........:.......
-  ..........;...........!.......
-  ...=+*........................
-  ..%**%*%*%%**&&&****%*@%%=*%..
-  ..****%%$?*=*&&&*%/**@=*%**%..
-  ..*/****=****&&&*%****=**%\%..
-  ..%%*%%**%***&&&****%%%%**=%..
-  ..********%**&&&*%*%%%%|%%%%..
-  ..*%**%==*-**&&&%==*%%**%*_*..
-  ..*/*=*%***=%&&&*~*%**%%==**..
-  ..*****%%%%**&&&*%*****%*=**..
-  ..****^%%**%*&&&*%%***<<**%=..
-  ..=%*=*%*****&&&**%*%%*%<**=..
-  ..***%>%=**(*&&&***)******=*..
-  ..*<%%*%%%***&&&%**%*****>**..
-  ..=<<*%*[%=**&&&*%=%*]%***=%..
-  ..***%]]*%***&&&**=*]=%*%{%%..
-  ..%==*=*%=%=%&}&**%********=..
-  ..............................
+  ...,:;........................
+  ..!=+*%&:&@&:&$&:&$&:&?&:&$;..
+  ../\|-_~^<>()[]{}0123456789a..
+  .bcdefgggggghijklgggmnopggggq.
+  .brssssstuvswxyzAsBvCDEFssssq.
+  .bGHIJJJKKJJLMyNOJKJJPQJJJRIq.
+  .bSTUUUUUUUUVWyXYUUUUUUUUUTUq.
+  .bZeeeeeeeee¡¢y£¤eeeeee¥¦eeeq.
+  .brsssssss§v¨©yª«ssssss¬ss®vq.
+  .bGHIJJJJJKJ¯°y±²³IJJJJJJJKJq.
+  .bSTUUUUUUUU´µy¶·TUUUU¸¹ºUUUq.
+  .bZeee»¦eeee¼½y¾¿eeeeÀÁÂÃÄeeq.
+  .brsss¬sssssÅÆyÇÈssssÉÊËÌÍssq.
+  .bGJJJÎJJJJÏÐÑyÒÓJJÔIJJJÕÖJJq.
+  .b×ØÙUUUUUUTÚÛyÜÝUUTUΑΒUUΓUUq.
+  .bΔΕΖeΗΘΙ¦eeΚΛyΜΝeeΞΟΠΡeeeeeq.
+  .brΣΤΥΦΧΨssswxyzAssΩαβsssγvsq.
+  .bGJJJδεJJJJLζηθOJJικJJJJKJJq.
+  ..λλλλλλλλλλλλλλλλλλλλλλλλλλ..
   ..............................
   ..............................
 npcs:
