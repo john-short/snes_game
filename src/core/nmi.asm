@@ -15,6 +15,10 @@ Nmi:
  lda #$0000
  tcd
  SETDB $80
+ inc play_frames     ; the play clock counts every vblank (field, menus, battles,
+ bne +               ; lag frames), not one per loop pass: battles were left out
+ inc play_frames+2   ; (whole-game play review). New game / Continue reset it, so
++                    ; the title's frames before that never show
  A8
  lda RDNMI           ; acknowledge
  lda nmi_ready

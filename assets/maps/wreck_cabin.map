@@ -17,15 +17,15 @@ legend:
   & hv11
   @ hv12
   $ hv13
-  ? hv42
-  / hv140
+  ? hv43
+  / hv142
   \ hv16
   | hv21
   - hv18
   _ hv19
   ~ hv20
-  ^ hv141
-  < hv142
+  ^ hv143
+  < hv144
   > hv22
   ( hv14
   ) hv23
@@ -33,33 +33,34 @@ legend:
   ] hv25
   { hv26
   } hv29
-  0 hv93
-  1 hv143
-  2 hv144
-  3 hv145
+  0 hv94
+  1 hv145
+  2 hv146
+  3 hv147
   4 hv28
-  5 hv146
-  6 hv147
-  7 hv148
+  5 hv148
+  6 hv149
+  7 hv150
   8 hv33
-  9 hv149
-  a hv150
+  9 hv151
+  a hv152
   b hv36
-  c hv151
-  d hv38
-  e hv152
-  f hv153
-  g hv154
-  h hv106
-  i hv155
-  j hv110
-  k hv156
+  c hv153
+  d hv39
+  e hv154
+  f hv155
+  g hv156
+  h hv107
+  i hv157
+  j hv112
+  k hv158
   l hv15
-  m hv78
-  n hv157
+  m hv79
+  n hv159
   o hv31
-  p hv158
-  q hv111
+  p hv160
+  q hv37
+  r hv113
 map:
   ..................
   ..................
@@ -72,7 +73,7 @@ map:
   c{e[]{}[]{}[]{fg>.
   hi)[]{j4]{}[]{}k>.
   .l)[m8b[]{}no{p4>.
-  .l)[d{}[]{}[q8b[>.
+  .l)[d{}[]{}qr8b[>.
   ..hhhhhhhhhhhhhh..
   ..................
 npcs:

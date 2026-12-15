@@ -107,10 +107,6 @@ WorldMain:
  sta w_creep
  jmp WorldDock
 +
- inc play_frames
- bne +
- inc play_frames+2
-+
  inc w_tick
  ; dock: A beside a dock
  lda w_dock
