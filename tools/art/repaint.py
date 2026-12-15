@@ -944,9 +944,53 @@ def teo_features(img, expr=None):
     return img
 
 
+def wren(p):
+    """Wren: a young novice, a soft oval face, a small upturned nose, big bright eyes, an open friendly smile,
+    a pale grey veil edged in teal over dark hair that shows at the brow."""
+    veil = [(10.0, 40.0), (8.4, 30.0), (9.0, 18.0), (12.6, 7.6), (19.0, 3.0), (27.0, 2.6), (34.0, 5.6),
+            (38.0, 13.0), (39.0, 28.0), (38.0, 36.0), (35.0, 40.0)]
+    p.fill(veil, H1, tag='veil')
+    p.fill([(9.6, 16.0), (12.6, 7.6), (19.0, 3.0), (22.0, 3.0), (16.0, 6.4), (12.0, 13.0)], H2, clip='veil')
+    for pts in ([(14.0, 14.0), (12.4, 26.0), (12.0, 39.0)], [(36.0, 16.0), (36.6, 30.0)]):    # folds
+        p.line(pts, H0, 0.7, clip='veil')
+    p.fill([(34.0, 5.6), (38.0, 13.0), (39.0, 28.0), (37.0, 40.0), (35.0, 40.0), (35.4, 24.0), (35.0, 12.0)],
+           H0, clip='veil')
+    p.fill([(15.6, 10.4), (24.0, 7.6), (32.0, 8.6), (35.0, 13.0), (35.4, 26.0), (33.0, 34.0), (17.0, 34.0),
+            (14.6, 22.0)], C0, clip='veil')                                      # shadow inside the veil
+    p.line([(15.8, 10.4), (24.0, 7.8), (32.0, 8.8), (35.0, 13.0)], ACC, 0.7, clip='veil')   # teal edge
+    face = [(17.6, 12.4), (24.0, 10.4), (30.6, 11.0), (33.4, 14.4), (33.8, 18.6), (33.2, 23.0), (32.0, 26.8),
+            (29.4, 30.2), (25.6, 31.8), (22.0, 30.6), (19.2, 27.6), (17.8, 22.6), (17.2, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(19.2, 27.6), (22.0, 30.6), (25.6, 31.8), (29.4, 30.2), (28.6, 34.0), (22.6, 34.0)], S0, clip='neck')
+    p.fill([(30.0, 14.0), (33.4, 14.4), (33.8, 18.6), (33.2, 23.0), (32.0, 26.8), (29.4, 30.2), (30.0, 25.0),
+            (30.6, 19.0)], S1, clip='face')
+    p.fill([(19.0, 15.8), (25.4, 15.6), (25.2, 18.8), (19.4, 18.8)], S1, clip='face')
+    p.fill([(29.0, 15.8), (32.4, 16.0), (32.2, 18.6), (29.2, 18.6)], S1, clip='face')
+    p.fill([(27.4, 16.6), (28.8, 16.6), (29.8, 21.6), (28.8, 22.8), (27.6, 21.8)], S1, clip='face')
+    p.fill([(26.2, 22.6), (29.8, 22.4), (29.4, 23.6), (26.6, 23.6)], S1, clip='face')
+    # dark hair at the brow under the veil
+    p.fill([(16.6, 12.6), (21.0, 10.4), (27.0, 9.8), (32.0, 10.6), (33.6, 13.2), (29.0, 12.0), (24.0, 12.4),
+            (20.0, 14.0), (17.4, 17.0)], DEEP, tag='fringe')
+
+
+WREN_EXPR = {     # near eye (19, 16), far eye (29, 16), brows row 15, mouth (23, 26)
+    None: (['_kkkkk', 'kWyyWk', 'kWykWk', '_kkkk_'], ['kkkk', 'Wyyk', 'Wykk', '_kk_'], ['______'], ['___'],
+           ['k_____k', '_kWhWk_', '__kkk__']),
+}
+
+
+def wren_features(img, expr=None):
+    near, far, brow, fbrow, mouth = WREN_EXPR[expr]
+    _clear(img, 23, 26, 7, 3)
+    stamp(img, 19, 15, near)
+    stamp(img, 29, 15, far)
+    stamp(img, 23, 26, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife'}
+DONE = {'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife', 'wren'}
 
 
 def express(key, base, expr):
@@ -955,7 +999,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
