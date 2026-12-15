@@ -1,6 +1,9 @@
 # Conventions and gotchas
 
 Add an entry the moment a trap costs you time. Keep each entry to one line: what bites, and what to do.
+Put it at the end of the section it belongs to, not at the end of the file. Git merges this file with the `union`
+driver (.gitattributes), so two threads' additions both survive a merge without a conflict; reread your entry after a
+merge, since an edit to the same line by two threads keeps both versions.
 
 ## Calling conventions (65816)
 - Routines that other banks call are `jsl`/`rtl`; bank-internal helpers are `jsr`/`rts` (battle and menu code mostly assume AI16).
