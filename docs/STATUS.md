@@ -330,8 +330,8 @@ What changed and why: docs/ECONOMY.md.
   cliff swings round instead of a box, `clouds` on Brindle; the chapel has flagstones and a morning shaft,
   the lighthouse rooms slit-window shafts (shafts.py); Gallow's paving is one tone (wear is moss only, no
   two-tone patches) and buildings drop a shadow on the street below (`quay_sht`, `cobble_sht`); the
-  Halvard's decks differ (`wreck_tar`: gun deck and cabin, tarred planks fore-and-aft; `wreck_wet`: the
-  flooded decks and hold, grey-green sodden planks); the lantern ring's edge wobbles in 2-3 line runs
+  Halvard's decks differ (`wreck_tar`: gun deck and cabin, tarred planks; `wreck_wet`: the flooded decks and
+  hold, sodden planks fore-and-aft; painted whole since Dec 15, see below); the lantern ring's edge wobbles in 2-3 line runs
   instead of per-line jags (read as scanlines); the pilgrim causeway is a smooth curve and its props sit
   in clusters. Open: Gull Cave wet/dry floor and taller north faces; Brindle house shadows still cell
   rectangles (the village tileset is at 1013/1024 tiles); the plaza edge still steps at cell corners.
@@ -378,6 +378,13 @@ What changed and why: docs/ECONOMY.md.
   pier and quay stone (`ston` ramp on the parchment key), and a furnished Solenne's study (plaster and timber,
   five bookcases, desk under a wall lamp, chart table, rug). A kerb or cut corners on the apron cost 7-12
   tiles, so it is a plain cell-aligned square.
+- The Halvard (Ch2, six decks) painted whole with the town kit (Dec 15, tools/art/ts_halvard.py, plans in
+  halvard_plan.py; early-art r3 rated it 6): world-periodic planks with one tone per board length (no
+  blotches), two-cell bulkheads with beam lip, strakes, ribs every 32 px, trenails and a tar line (weed and
+  barnacles at the waterline on the flooded decks), bulkhead rims on side and south walls, a dark hull mass
+  without stripes, organic sand drifts and bilge pools, ragged holes with splintered rims, a continuous
+  dithered daylight band, round brass portholes and square lit gun ports. Props are the ts_wreck pictures.
+  Budget: wreck 349, wreck_tar 273, wreck_wet 667 tiles. The boom puzzle still copies the spar cell 14,18.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
