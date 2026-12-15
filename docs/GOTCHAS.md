@@ -178,7 +178,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   `base='<terrain>'` and must draw in ONE sub-palette per 8x8 tile; outline
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
 
-- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`).
+- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`). Since staging r3, a palette nobody visible wears is reused first (`SprPalReclaim`, never slot 7, which the portrait face borrows), so a cast scene on a busy map can `hide` off-screen crowd NPCs to make room; `show` re-picks the shown actor's palette. In a scene with portraits keep the visible palettes to 7: the 8th is OBJ palette 3 and changes colour while a face is up (the Tern picket's Pell, Hask's cast).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
 
 - A night map whose palettes are baked (`ts.night`) must keep any colour that has to glow (fire, the lens) in a
