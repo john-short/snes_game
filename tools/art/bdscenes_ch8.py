@@ -39,6 +39,20 @@ E_GOLD = ['#3a1e08', '#6a3a10', '#a86a20', '#d0903a', '#f0b848', '#fff0b0']
 E_FACE = ['#0a0608', '#140c0c', '#201416', '#2c1c1c']
 
 
+def grey(cols, k):
+    """A ramp pulled k toward its own luma (the field's _grey_plates, for the backdrop floors)."""
+    out = []
+    for c in cols:
+        r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+        l = 0.299 * r + 0.587 * g + 0.114 * b
+        out.append('#%02x%02x%02x' % tuple(int(round(l + (v - l) * (1 - k))) for v in (r, g, b)))
+    return out
+
+
+# review r3: the field's plate floors went grey (ts_clock._grey_plates); the backdrop floor follows
+GREY_PLATE = grey(BRASS_PLATE, 0.55)
+
+
 def gear(s, cx, cy, R, teeth, cols, spokes=6, depth=0, hint=1, rim=None, hub=None, dark=1.0, spoke_w=None, tilt=1.0):
     """A gear seen face on (tilt < 1 squashes it into an ellipse, a gear lying
     flat): toothed rim lit upper left, spokes, a hub; depth px of its
@@ -189,14 +203,14 @@ def clock():
     # warm light from the upper left: the room's lamp
     s.shade((Y < FL), ('#ffcf88', 0.22 * smooth(1 - ell_d(54, 70, 150, 70))))
     # ---- the floor: riveted plate, a brass inlay track, worn paths
-    plate_floor(s, FL, BRASS_PLATE, 812)
+    plate_floor(s, FL, GREY_PLATE, 812)
     p = persp(Y, FL)
     track = (Y >= FL) & (np.abs((X - 128) / (0.3 + p * 1.7) - 26) < 1.2 + p)
     s.put(track, BRASS[3], hint=2)
     s.shade((Y >= FL) & (Y < FL + 6), 0.6)
-    s.shade(Y >= FL, ('#ffcf88', 0.18 * smooth(1 - ell_d(60, 130, 140, 40))))
+    s.shade(Y >= FL, ('#ffcf88', 0.07 * smooth(1 - ell_d(60, 130, 140, 40))))
     s.floor = FL
-    stage_light(s, 0.16, '#ffe0a8')
+    stage_light(s, 0.16, '#f0e4cc')
     return s
 
 

@@ -305,6 +305,10 @@ What changed and why: docs/ECONOMY.md.
 - Art fix r2c: plate floors greyed (`_grey_plates`, ground slots 2-7/13-14 of brass/ember/ember_low 45% to grey).
   Floor saturation on screen: escapement 0.17, gears 0.22, pendulum 0.14, keepers 0.20, wells 0.19, crown 0.17,
   heart 0.30 (was 0.28-0.36; STYLE_GUIDE ground budget 0.35).
+- Art fix r3 (review r3 7.5/10, milestones/ch8-art-r3): `clock` backdrop floor greyed (battle floor S 0.16 vs field
+  0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
+  points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
+  band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
 - Pendulums are live `swing` actors (build thread); the Warden fight shows the painted Mode 7 face
   (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
 

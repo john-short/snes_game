@@ -208,6 +208,11 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Tileset.unify can't move it to palette 7 (where the gear teeth never turned).
    `_grey_plates` pulls the ground palette's plate/seam/shadow/wear slots of `brass`, `ember` and `ember_low`
    45% toward grey so floors stay under the 0.35 ground saturation budget; brass and glow slots keep their colour.
+   Art fix r3: the great floor wheels' teeth (`gear_disc`) take the TEETH cycle, so the wheels turn; an iron
+   girder (`beam_decal`) carries the top pendulum's bracket; the wells' wall is `shaft` (the Hall's ashlar with
+   leaded lancets of pale glass, `niche_strip(glass=True)`); `cast` shadows of strength >= 0.4 are solid on
+   plain-floor tiles and stay dithered only on tiles a statue shares (solid there, Tileset.unify's palette 7
+   is outvoted by the shadow's colours and the stone turns gold). bdscenes_ch8 `clock` floor uses `GREY_PLATE`.
    Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
    wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
