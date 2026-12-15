@@ -256,6 +256,23 @@ PrintChar:
  AI16
  phx
  pha
+ lda.l MV_CAP
+ beq @nocap
+ ; capture mode (MnCapBegin/End): append the character instead
+ lda.l MV_CAPN
+ tax
+ pla
+ A8
+ sta.l MV_CAPBUF,x
+ A16
+ inx
+ txa
+ and #$000F
+ sta.l MV_CAPN
+ plx
+ plp
+ rtl
+@nocap:
  lda mv_on
  beq +
  lda t2
@@ -309,8 +326,16 @@ PrintNum:
  iny
  lda t6
  bne @digit
- ; padding
  sty num_len
+ lda.l MV_CAP
+ bne @pad                ; captured: PrintChar takes the digits
+ lda mv_on
+ beq @pad
+ lda text_attr
+ and #$0080              ; FONT_CLEAR stays fixed
+ bne @pad
+ jmp PrintNumVwf
+ ; padding
 @pad:
  cpy t7
  bcs @print
@@ -327,6 +352,147 @@ PrintNum:
  jsl PrintChar
  cpy #0
  bne @out
+ ply
+ plp
+ rtl
+
+; PrintNum in the menus' VWF (UI review r2 P2-5: the fixed digits read as "1 2"):
+; the digits right-aligned in the same max(width, digits) cells, so columns and
+; anything printed after stay where they were. Entered from PrintNum (php, AI16,
+; phy done) with num_buf reversed, num_len digits. Keeps ptr0.
+MV_XOFF = $7EA5A8           ; pixel offset of the next MvPrintStr run (0 after it)
+PrintNumVwf:
+ .ai16
+ lda t5
+ pha
+ ; digits in reading order, zero-terminated
+ ldy #0
+ ldx num_len
+ dex
+-
+ stx t5
+ cpy t5
+ bcs +
+ A8
+ lda num_buf,y
+ xba
+ lda num_buf,x
+ sta num_buf,y
+ xba
+ sta num_buf,x
+ A16
+ iny
+ dex
+ bra -
++
+ A8
+ ldx num_len
+ stz num_buf,x
+ A16
+ lda ptr0
+ pha
+ lda ptr0+2
+ pha
+ lda #num_buf
+ sta ptr0
+ stz ptr0+2
+ ldx t7
+ jsl PrintRight
+ pla
+ sta ptr0+2
+ pla
+ sta ptr0
+ pla
+ sta t5
+ ply
+ plp
+ rtl
+
+; Print the zero-terminated string at [ptr0] right-aligned in X cells at (t0, t1)
+; (X = 0: left-aligned, no padding): in the VWF with a pixel offset (MV_XOFF) when
+; mv_on, else padded with spaces. Keeps ptr0, t2-t7.
+MV_CAP = $7EA5AC            ; nonzero: PrintChar appends to MV_CAPBUF (MnCapBegin)
+MV_CAPN = $7EA5AA
+MV_CAPBUF = $7EA5B0         ; 16 bytes
+PrintRight:
+ php
+ AI16
+ phy
+ lda t5
+ pha
+ lda t6
+ pha
+ lda ptr0
+ pha
+ stx t5                  ; cells
+ ; length and pixel width
+ stz t6
+ ldy #0
+-
+ lda [ptr0],y
+ and #$00FF
+ beq +
+ phy
+ sec
+ sbc #$20
+ sta mv_c
+ asl a
+ asl a
+ asl a
+ clc
+ adc mv_c
+ tax
+ lda.l VwfFont,x
+ and #$00FF
+ clc
+ adc t6
+ sta t6
+ ply
+ iny
+ bra -
++
+ lda t5
+ beq @left
+ cpy t5
+ bcc +
+ sty t5                  ; more characters than cells
++
+ lda mv_on
+ beq @fixed
+ lda t5
+ asl a
+ asl a
+ asl a
+ sec
+ sbc t6
+ dec a
+ bpl +
+ lda #0
++
+ sta.l MV_XOFF
+@left:
+ jsl PrintStr
+ bra @out
+@fixed:
+ tya
+ sta t6
+-
+ lda t6
+ cmp t5
+ bcs +
+ lda #' '
+ jsl PrintChar
+ inc t6
+ bra -
++
+ jsl PrintStr
+@out:
+ pla
+ sta ptr0
+ pla
+ sta t6
+ pla
+ sta t5
  ply
  plp
  rtl
@@ -537,8 +703,9 @@ MvPrintStr:
  inc mv_y
  bra @seg
 @run:
- ; width of the run in pixels (+1 for the shadow column)
- lda #1
+ ; width of the run in pixels (+1 for the shadow column; + MV_XOFF, PrintNumVwf)
+ lda.l MV_XOFF
+ inc a
  sta mv_k
 -
  lda [ptr0],y
@@ -601,7 +768,10 @@ MvPrintStr:
  sta vwf_h
  stz vwf_mode
  jsl VwfClear
- stz vwf_x
+ lda.l MV_XOFF
+ sta vwf_x
+ lda #0
+ sta.l MV_XOFF
  stz vwf_y
  pla
  sta mv_c
@@ -672,6 +842,8 @@ MvPrintStr:
  jmp @seg
 @end:
  stz vwf_base
+ lda #0
+ sta.l MV_XOFF           ; (a fixed-font fallback did not use it)
  ldy mv_y
  iny
  tya

@@ -72,6 +72,8 @@ script e8_chair
   text "Tock."
   flash
   text "And the Deep Clock turns."
+  music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
+  wait 30
   fadeout
   warp ep_night 7 7 down
 
@@ -161,6 +163,8 @@ script e8_morning
   text "Osk crosses the lamp room in two strides and picks Mira up off the floor, and holds on, and doesn't say anything at all for a while, very loudly."
   text "Osk[sad]: ...You promised. Upstairs. And you kept it."
   text "Mira[happy]: I kept it. Put me down. Osk, put me down. Your ears are wet."
+  music fade
+  wait 30
   fadeout
   wait 40
   warp ep_gallow 16 21 down
@@ -188,6 +192,8 @@ script e8_ep_gallow
   ifnot IB_TALKED -> out
   text "At the end of the quay, a long Admiralty cutter is moored, TERN in fresh white paint on her bow. A cook with a red scarf is selling fish stew off her rail, and a grey-bearded acting captain is pretending not to help."
 out:
+  music fade
+  wait 30
   fadeout
   flood off
   warp ep_hask 20 21 down
@@ -221,6 +227,8 @@ script e8_ep_hask
   ifnot ELDER_TRIALS -> out
   text "On the wall of the elders' hut behind them, where everyone can see it, the old clan banner hangs dry for the first time in a hundred years, and under it, the Abyss Trident."
 out:
+  music fade
+  wait 30
   fadeout
   warp ep_abbey 20 24 down
 
@@ -244,6 +252,8 @@ script e8_ep_abbey
   ifnot WREN_DOUBT -> out
   text "Sister Wren: The keeper's girl showed me the daybook once, in the cloister, when I didn't want to read it. I've been reading things I don't want to ever since. It's very good for you. I recommend it."
 out:
+  music fade
+  wait 30
   fadeout
   warp ep_road 24 31 down
 
@@ -259,6 +269,8 @@ script e8_ep_road
   text "Old Pilgrim: The old songs said the road was dry once, and the drowned pilgrims walked it. I walked it too. I'm glad I saw it."
   text "Old Pilgrim: I'm gladder it's wet."
   text "He eats the biscuit. It's a very old biscuit. He doesn't seem to mind."
+  music fade
+  wait 30
   fadeout
   flood off
   warp ep_veil 23 14 down
@@ -290,6 +302,8 @@ script e8_ep_veil
   ifnot UNFILED_DONE -> out
   text "In the window of a small room in the Archive tower, a room with a window and a name on the door, a staff of dark glass catches the light. Starglass. It's being used to hold up a stack of marking."
 out:
+  music fade
+  wait 30
   fadeout
   warp ep_fort 10 10 down
 
@@ -309,13 +323,15 @@ script e8_ep_fort
   ifnot IB_TALKED -> out
   text "Below on the quay, the Tern's crew stand in a ragged line and salute it, all six, Wick slightly out of time."
 out:
+  music fade
+  wait 30
   fadeout
   tint off
   warp ep_roof 7 7 down
 
 script e8_ep_roof
   hide player
-  music none
+  music corvane_box
   fadein
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
   text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin waits beside her."
@@ -369,6 +385,8 @@ script e8_ep_brindle
   move player face_right
   text "She goes back to the lighthouse alone, up the stair, into the lamp room. On the hook by the door, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
   text "It's much too small for anyone. It stays there."
+  music fade
+  wait 30
   fadeout
   flood off
   warp ep_dusk 7 7 up
@@ -391,6 +409,8 @@ script e8_ep_dusk
   text "Mira looks out at the sea. At the Skerry, red, low in the south-east. At the Gale, white. At the far gold glow over Veil. At all the little lights on all the little islands, coming on one by one as the dark comes down, the way they have for a thousand years and are going to again."
   text "Mira[happy]: So everybody gets a turn."
   wait 90
+  music fade
+  wait 30
   fadeout
   tint off
   ending
