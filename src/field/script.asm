@@ -653,6 +653,7 @@ OpRise:                ; row rate: the flood (set by `flood` first) rises to a r
  sta rise_tgt
  jsr ScrFetch
  sta rise_rate
+ and #$007F              ; (bit 7: keeps rising under scripts, ScriptFrame)
  sta rise_t
  stz enc_table
  clc
@@ -1226,6 +1227,11 @@ ScriptFrame:
  jsl DrawActors
  jsl ClockFrame         ; the pendulums keep swinging (clockfx.asm)
  jsl StormTick          ; rain and lightning keep going while a script holds the field (storm.asm)
+ lda rise_rate
+ and #$0080
+ beq +
+ jsl RiseTick           ; `rise ROW RATE` with RATE 128+: the flood keeps rising under the script (the ending's tide)
++
  jsl AnimTick
  jsl WaitFrame
  plp
