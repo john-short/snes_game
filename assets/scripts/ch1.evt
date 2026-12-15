@@ -143,6 +143,9 @@ letpass:
   end
 
 script b_fisher
+  if C7_HOME -> np0
+  if GALE_LIT -> np1
+  if CH5_END -> np2
   if LAMP_SEEN -> later
   text "Fisher Tam: Forty years I've fished this harbour. The tide went out last night...\pand it never turned. It just kept going."
   text "Fisher Tam: Look at my boat. Lying in the mud like a beached seal."
@@ -150,17 +153,53 @@ script b_fisher
 later:
   text "Fisher Tam: Gull Cave, under the lighthouse? It's been underwater since my grandda's day.\pIf the sea's left it dry, take a light. Crabs nest down there."
   end
+np0:
+  text "Fisher Tam: It came in last night. All the way to the wall, as if it had never been gone. Then it went out again, further than before. I don't know what to think. I'm thinking it anyway."
+  end
+np1:
+  text "Fisher Tam: There's a line of wet in the channel past the wall. A hand wide. I go down every morning and measure it with my boot."
+  end
+np2:
+  text "Fisher Tam: Hob's home, then. Carried up the beach in a net like a prize halibut. Tell him the harbour's still dry, if he's asking."
+  end
 
 script b_well_woman
+  if C7_HOME -> np0
+  if GALE_LIT -> np1
+  if CH5_END -> np2
   text "Marra: The well's still sweet, at least. I keep thinking the water will go too."
   text "Marra: Rhee's handing out tonics at the inn. She always does when there's trouble."
   end
+np0:
+  text "Marra: Durrow's boys say there's a hole in the deep channel and the Admiral's ship gone down it. You'll not go after it, Mira. ...You will, won't you."
+  end
+np1:
+  text "Marra: The well's tasting of salt this week. Old Ennis says that's the sea coming back underneath. I've decided to believe him."
+  end
+np2:
+  text "Marra: They say you've been to the fort and back. Rhee's told everyone twice. The second time, you'd fought a commodore."
+  end
 
 script b_child
+  if RIME_LIT -> np0
+  if SKERRY_LIT -> np1
+  if CH5_END -> np2
   text "Pip: I saw it! I saw the light go out!\pIt went blue first, then pfft. Like a candle."
+  end
+np0:
+  text "Pip: I counted the big lights from the cliff last night. All five, going round! Mum cried. She says she didn't."
+  end
+np1:
+  text "Pip: I saw a light! Far out past the point, going round! Mum says it's the Skerry. I'm staying up every night till I see another one."
+  end
+np2:
+  text "Pip: Is it true you've got a boat with legs? Teo says it goes faster than a horse. Teo says a lot of things."
   end
 
 script b_elder
+  if C7_HOME -> np0
+  if GALE_LIT -> np1
+  if CH5_END -> np2
   if LAMP_SEEN -> later
   text "Old Ennis: When I was a boy, my gran said the sea was wound like a clock.\pThe lanterns turn the key, and the tides tick in and out."
   text "Old Ennis: And somebody minds the works. The first keeper, Orla, who loved her lamp so much she went down to keep it forever."
@@ -169,28 +208,85 @@ script b_elder
 later:
   text "Old Ennis: The Abbey bells? The Sunken Abbey, out on its rock past Gallow. The sea took its town three hundred years ago.\pOnly the abbey stood. Nobody could get out there but by boat. Though I suppose you could walk it now."
   end
+np0:
+  text "Old Ennis: The sea breathed in last night and then held its breath. That's how it looked from my window. Something down there's waking, and it hasn't decided what it is yet."
+  end
+np1:
+  text "Old Ennis: My gran said the lights turn the key. Somebody's turning it again. I feel the tide in my knees before it's in the harbour, Mira, and my knees are wet."
+  end
+np2:
+  text "Old Ennis: You went out and fetched your father home. Your grandmother Edda would have stood you a drink for that, and then drunk it herself."
+  end
 
 script b_boatman
+  if C7_HOME -> np0
+  if GALE_LIT -> np1
+  if CH5_END -> np2
   text "Corin: There are fish flapping in the puddles out here. I've been throwing them back into the deep ones."
   text "Corin: Doesn't feel right, letting them die. Doesn't feel right any of this."
   text "Corin: And the harbour lanterns are gone off their posts, every one. Something dragged them down the beach in the night. You can see the marks."
   text "Corin: Keep off the black patch past the harbour wall. My gran's gran watched the Admiralty pour lead into a hole there, a hundred years back. The drowning hole, she called it."
   end
+np0:
+  text "Corin: The black patch past the wall. The drowning hole. It's open, Mira. The lead's gone, and there's a dark down there that goes and goes."
+  end
+np1:
+  text "Corin: I put one lantern back on its post at the harbour mouth. Just one. Nobody told me to. Nobody told me not to, either."
+  end
+np2:
+  text "Corin: The fish are gone from the puddles now. The gulls got the last of them. I still walk out every morning. Habit."
+  end
 
 script b_gossip
+  if C7_HOME -> np0
+  if GALE_LIT -> np1
+  if CH5_END -> np2
   text "Della: The chapel's full of folk praying for the tide. Except Sister Wren.\pShe's praying it stays away!"
+  end
+np0:
+  text "Della: Everyone's down on the beach staring at the hole in the sea. I've been twice. It doesn't do anything. I'm going again after supper."
+  end
+np1:
+  text "Della: Sister Wren's gone off with the Tidewives for good, they say. The chapel's never been so quiet. I miss her arguing."
+  end
+np2:
+  text "Della: An Admiralty lieutenant! In the Tolle house! Rhee's given her the good cup. I don't know what the world's coming to."
   end
 
 script b_weaver
+  if GALE_LIT -> np0
+  if CH5_END -> np1
   text "Nell: Ten years I've woven nets for this village. What good are nets with no sea?"
+  end
+np0:
+  text "Nell: Hask's sent for twenty nets. Twenty! The water's under their stilts again, they say. I've not slept, and I don't mind."
+  end
+np1:
+  text "Nell: Still weaving. When the sea comes back there'll be nets wanted, and I mean to be first."
   end
 
 script b_weaver_kid
+  if GALE_LIT -> np0
+  if CH5_END -> np1
   text "Bo: Mum says I can't go on the mud. But there's a whole ship's anchor out there!"
+  end
+np0:
+  text "Bo: The anchor rock's got water round it now. A puddle. A big puddle. Mum says that's how the sea starts."
+  end
+np1:
+  text "Bo: Mum let me go out to the anchor! It's not a ship's anchor. It's a big rock. I'm not telling anyone."
   end
 
 script a_fisher_wife
+  if GALE_LIT -> np0
+  if CH5_END -> np1
   text "Ada: My Jory was out in the storm. He came home on foot this morning. Walked across the seabed!\pHe said he could see lights moving out there, far off. Little boats, he thought, in a dead calm."
+  end
+np0:
+  text "Ada: Jory's mending the boat. There's no water to put her in. He says there will be. He's never been right about anything, so I'm hopeful."
+  end
+np1:
+  text "Ada: Jory says the lights he saw out on the mud that night were Admiralty boats, rowing for the towers. He's told the whole inn. Twice."
   end
 
 # ---- inn ----
@@ -223,15 +319,36 @@ noinn:
   end
 
 script i_sailor
+  if C7_HOME -> np0
+  if GALE_LIT -> np1
+  if CH5_END -> np2
   text "Sailor: I was moored in Port Gallow when the lights went. Rowed home in the dark.\pHalfway across, the oars started scraping bottom."
+  end
+np0:
+  text "Sailor: Tide came, tide went, and took the bottom of the channel with it. Forty years at sea and I never saw water run off like that. As if it was called."
+  end
+np1:
+  text "Sailor: Word on the quay is the Varrin are floating at Hask. Floating! I'm off to Gallow to see if the Merrow's off the mud yet."
+  end
+np2:
+  text "Sailor: Durrow's men sledged your father home over the mud on runners. Two days of it. Never thought I'd see a boat dragged like a hay cart."
   end
 
 # ---- shop ----
 script s_bram
+  if GALE_LIT -> np0
+  if CH5_END -> np1
   text "Bram: No boats, no catch, no trade. But I've still got stock. Have a look."
+npshop:
   shop brindle
   text "Bram: Watch yourself, Mira."
   end
+np0:
+  text "Bram: Towers lighting again, and everybody wants lamp oil. I've a little put by for keepers. Have a look."
+  goto npshop
+np1:
+  text "Bram: Durrow brought stock up from Gallow on the runners. Proper oil, for once. Have a look."
+  goto npshop
 
 # ---- chapel ----
 script c_keeper
@@ -240,7 +357,19 @@ script c_keeper
   end
 
 script c_mourner
+  if C7_HOME -> np0
+  if GALE_LIT -> np1
+  if CH5_END -> np2
   text "Widow Marl: I'm praying for the tide. Wren can say what she likes."
+  end
+np0:
+  text "Widow Marl: My Davey went out on the tide and didn't come back, twenty years ago. I said I'd forgive the sea when it came home. It came home last night, for an hour. That's a start."
+  end
+np1:
+  text "Widow Marl: There's water in the channel again, they say. I've prayed every night for it. I'll not say I did it. I'll not say I didn't."
+  end
+np2:
+  text "Widow Marl: Wren's gone to her abbey. I'm still praying. One of us had to stay."
   end
 
 script c_altar
