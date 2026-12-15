@@ -26,7 +26,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A4` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A4`) |
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
-| `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
+| `$A8-AA`, `$F6`, `$87`, `$A7` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2; `$A7` from TS_BANKS for the Meridian gun crews and NPC poses, Dec 15) |
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
 | `$B0+` | maps (mapc `MAP_BANKS` = `$B0-$BF`, first-fit biggest first). Cells and metatile tables are LZR streams since Dec 15 (FORMATS.md "Map header"): 120 maps fill `$B0-$B8` (about 11 KB left in `$B8`; they needed `$B0-$BF` + `$FC` raw) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
@@ -35,7 +35,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$EE-EF`, `$E9-EA`, `$A7` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 48 tileset banks, about 370 KB free. `$FC` went to the field maps (17th map bank) and came back when the maps were LZR-packed (Dec 15). `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
+| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$EE-EF`, `$E9-EA` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 48 tileset banks, about 370 KB free. `$FC` went to the field maps (17th map bank) and came back when the maps were LZR-packed (Dec 15). `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
 | `$FB` | dialogue spill after `$FF` (scriptc SPILL_BANKS; headroom: since the maps are LZR-packed, scripts start at `$B9` and end in `$89` with about 7 KB left) |
 | `$FC`, `$FA`, `$F9`, `$FD`, `$EC`, `$E8` | **free** (Dec 15: `$FC` from the maps, the rest from the dialogue spill, when the maps were LZR-packed). Ask the main build thread before taking one |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
@@ -494,8 +494,9 @@ Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy a
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
   match `soundbank.py`: driver `$0400-$10FF`, channel arrays `$0200` and `$1100`, sample directory `$1200`,
-  instrument table `$1300` (56), SFX table `$1450` (48), samples `$14B0-$CFFF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D000`
-  (field songs, 2 KB), slot B `$D800` (battle songs, 2 KB), echo buffer `$E000-$FFFF` (EDL at most 4; 5 until Dec 14, when the flute's key zones needed the room).
+  instrument table `$1300` (56), SFX table `$1450` (48), samples `$14B0-$D7FF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D800`
+  (field songs, 2 KB), slot B `$E000` (battle songs, 2 KB), echo buffer `$E800-$FFFF` (EDL at most 3; 5 until Dec 14,
+  when the flute's key zones needed the room, 4 until Dec 15, when the sound bank was full: 2 KB of sample headroom).
 - **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
   slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into
   B, so after a fight the field song resumes where it stopped, with a short fade-in (audio review M7).

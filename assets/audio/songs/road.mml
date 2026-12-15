@@ -6,7 +6,7 @@
 ; takes the tune up an octave). ~107 s loop.
 #tempo 100
 #gain -1.2            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 4 56 38 34 1
+#echo 3 56 38 34 1
 #def BE e b > e < b
 #def BC c g > c < g
 #def BD d a > d < a

@@ -375,6 +375,14 @@ What changed and why: docs/ECONOMY.md.
   runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
   pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
   neither steps at cell corners. Open: Gull Cave north faces.
+- Early-art r4 fixes (Dec 15, review milestones/early-art-r4/): Brindle bay ground is wet blue-grey silt with
+  ripple marks (ts_brindle.bay_tex, 32-px periodic; was the Flats crack block greyed), puddles of 1-3 merged lobes
+  with a dark wet rim, solid contact shadows under the beached hulls, a winding deep-water bank. Pilgrim road has
+  its own ground (ts_seabed ROAD_RECOLOUR: grey-olive packed earth, the crack network faded to seams, kelp ramps
+  as heather), heath props instead of coral, one continuous causeway (sunk stretches break one lane only),
+  stumps in short runs. Gull 2-3 use the new map flag `dim` (ambient light past the lantern, walls read).
+  `clouds` dropped from Brindle and the road (blobs read as dirt). Open: Brindle plaza/lamps/tree wall, rooms,
+  Gull 1 wall chunks, gull_4 discs, prologue lighthouse edge; Halvard holds could take `dim` too.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
@@ -933,6 +941,11 @@ What changed and why: docs/ECONOMY.md.
   lantern_1 and the ending), Brannock a red sash (`sash` is now 2 px wide), Tamsin's hair and skin one step lighter
   to match battle. Vash keeps epaulettes and buttons: a gold sash between them read as a 'Z' at 16 px. Orla's song
   picture: a four-value robe with folds, lit brass hair, a warm rim from the dial (Ch8 art r3).
+- r9: Pell's hair is `swept` (portrait r9: windswept, off the brow) and Ambry's cap `capback` (pushed back, hair
+  showing). The Meridian's gun crews stand by the battery (`gun_captain` palette 45, two `gunner`s palette 46,
+  actors 5-7 on gate_meridian_1), and the Hoarfrost has sit/kneel/armsup/hurt poses, both for cutscene staging.
+  Sprite bank `$A7` added. The play_ch8 "lag in warden_song" was the meter, not the game: it now counts only taps
+  made while `bt_on` (bt_mcur stays set after a battle).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -1187,6 +1200,12 @@ What changed and why: docs/ECONOMY.md.
   lamp pools on its ground; Rime 'rime' (frost crust, snow ledge and icicles every 16 px). Aurora windowing is the
   battle FX thread's (hwfx). The fort exterior goes to the Veil thread next (vc_kit painted-town method). World map ice (m7world): a ragged
   edge at two scales with floes, ice kit chars by var (pressure ridge, crack, drift) and drift fields as tone 2.
+- Round 5 (review r1 P2s): Shoals 'silt' terrain (ts_seabed.silt_tex, quiet fill laid by ch5.shoals in open middles),
+  bar_b removed and bar_a without its pale rim; Hask roof patches + smoke holes (ts_tower.thatch_patch/smoke_hole) and
+  prop clusters (racks, nets, boats, pots) by the houses and across the south flats (hask 1022 tiles); Gale isle two
+  more puddles (gale_out 978); the shelf's night is baked (ts_fort.NIGHT_FNS['rime_shelf'] = polar_night), so its
+  snow matches the Rime isle; rime_glass ice laid as offset 32 px panes (pane_joints); the frozen lamp's frost in
+  clusters with clear facets; world map reef edge wanders (rim noise), fewer ember specks, sand ramp desaturated.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
@@ -1294,6 +1313,10 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   clock_heart has no map song; slash/cannon louder, new `musket` SFX (Aim, Deadeye, Smoke Shot); `step` SFX
   removed (unused; the bank ends at $CFFF exactly); home brighter. Open: SLASH may still sit under corvane_duel
   (no bytes left for more), small clicks in meridian_guns and corvane_duel.
+- Dec 15: the driver ducks the music -4 dB while a sound effect owns a voice (DuckTick: down in ~60 ms, back in
+  ~0.25 s), so hits and guns read over loud fight songs. corvane_duel's trumpet phrases slurred (clicks 2.1/0.7 to
+  1.4/0). Echo capped at EDL 3 (32 songs had 4): song slots moved to $D800/$E000, echo to $E800, giving the
+  samples 2 KB of headroom (the bank had no waste: every instrument is used and no one-shot has a silent tail).
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):

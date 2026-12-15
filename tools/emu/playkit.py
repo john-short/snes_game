@@ -284,8 +284,9 @@ class Fights:
 
         def tap(*a, **k):
             menu = d.r16('bt_mcur')
-            r = orig(*a, **k)
-            if menu and getattr(d, 'last_extra', 0):
+            in_fight = d.r16('bt_on')                    # bt_mcur stays set after a battle: a tap in the
+            r = orig(*a, **k)                            # scene after it (a fade) is not battle lag
+            if menu and in_fight and getattr(d, 'last_extra', 0):
                 track[2] += 1
                 track[3] = max(track[3], d.last_extra)
             song = d.r8('spc_song')
@@ -494,7 +495,7 @@ class Play:
         except Exception:
             self.form = -1
         idle, acted_at, f, waited = 0, -1000, 0, 0
-        queued, last_me, items_used = {}, 99, 0
+        queued, last_me, items_used, first_turn = {}, 99, 0, set()
         snapped = -1
         lost = False                 # bt_result 1 seen while the battle still runs (bt_on): a 'canlose' fight
         on = 'bt_on' in S            # (Argus) sends the party back with HP restored, so field HP can't tell
@@ -533,7 +534,9 @@ class Play:
                 last_me = me
                 tonic = next((t for t in ('ITEM_DEEP_TONIC', 'ITEM_STRONG_TONIC', 'ITEM_TONIC')   # strongest first,
                               if d.r8('inventory', S[t]) > queued.get(t, 0)), None)   # not one queued this round
-                if len(hurt) >= 2 and who == 0 and lp >= 24 and self.lv(0) >= 26:
+                if human and self._human_turn(me, who, lp, size, me not in first_turn, queued):
+                    pass                                                             # revive/rescue/cure/buff
+                elif len(hurt) >= 2 and who == 0 and lp >= 24 and self.lv(0) >= 26:
                     self.command(1)                                                  # Arts: Lighthouse
                     for _ in range(5):                                               # (6th: party heal,
                         d.tap('down', after=12)                                      # as a player would)
@@ -580,6 +583,7 @@ class Play:
                 else:
                     self.command(0); d.tap('a', after=24)                             # Fight
                 acted_at = f
+                first_turn.add(me)
                 f += 70
                 waited = 0
                 continue
@@ -738,6 +742,66 @@ class Play:
             return enemies.FORMATIONS[self.form]['name']
         except Exception:
             return str(self.form)
+
+    def _human_turn(self, me, who, lp, size, first, queued):
+        """--human extras a player does that the chain bot doesn't (docs/WORKFLOW.md boss_balance):
+        raise a KO'd ally (Mira's Restore, else Smelling Salts), free a swallowed ally with fire
+        (Pell's Blaze, else a Firecracker), a party heal item when 2+ are under 30% and Mira can't
+        Lighthouse, cure poison/blind (Remedy), and a buff on the first turn (Tamsin Rally, Mira
+        Beacon). Returns True when it chose this member's action."""
+        d, S = self.d, self.S
+        hp = [d.r16('b_hp', 2 * k) for k in range(size)]
+        mhp = [d.r16('b_mhp', 2 * k) or 1 for k in range(size)]
+        st = [d.r16('b_status', 2 * k) for k in range(size)]
+        have = lambda n: d.r8('inventory', S[n]) > queued.get(n, 0)   # noqa: E731
+
+        def item(n, target=None):
+            self.command(2)
+            self.pick_item(S[n])
+            d.tap('a', after=24)
+            if target is not None:
+                for _ in range((target - me) % size):
+                    d.tap('down', after=12)
+            d.tap('a', after=24)
+            queued[n] = queued.get(n, 0) + 1
+            self.stats['tonics'] += 1
+
+        def art(downs, target=None):
+            self.command(1)
+            for _ in range(downs):
+                d.tap('down', after=12)
+            d.tap('a', after=24)
+            if target is not None:
+                for _ in range((target - me) % size):
+                    d.tap('down', after=12)
+            d.tap('a', after=24)
+
+        ko = [k for k in range(size) if not hp[k]]
+        if ko:
+            if who == 0 and lp >= 10 and self.lv(0) >= 18:
+                art(4, ko[0]); self.stats['mend'] += 1; return True          # Restore
+            if who != 0 and have('ITEM_SMELLING_SALTS'):
+                item('ITEM_SMELLING_SALTS', ko[0]); return True
+        if any(x & 0x0020 for x in st):                                     # ST_SWALLOW
+            if who == 2 and lp >= 10 and self.lv(2) >= 13:
+                art(3); return True                                         # Blaze: fire frees them
+            if who != 0 and have('ITEM_FIRECRACKER'):
+                item('ITEM_FIRECRACKER'); return True
+        low = [k for k in range(size) if hp[k] and hp[k] * 100 < mhp[k] * 30]
+        if len(low) >= 2 and who != 0:
+            for n in ('ITEM_SEA_SALVE', 'ITEM_KELP_WRAP'):
+                if have(n):
+                    item(n); return True
+        if low:
+            return False                                                    # single heals: the normal policy
+        sick = [k for k in range(size) if hp[k] and st[k] & 0x0005]         # poison, blind
+        if sick and who != 0 and have('ITEM_REMEDY'):
+            item('ITEM_REMEDY', sick[0]); return True
+        if first and who == 3 and lp >= 6:
+            art(1); return True                                             # Rally (party attack up)
+        if first and who == 0 and lp >= 6 and self.lv(0) >= 9 and self.lv(0) < 26:
+            art(2); return True                                             # Beacon (party defence up)
+        return False
 
     def pick_item(self, item_id):
         """In the battle item list, move the cursor down to item_id (the list

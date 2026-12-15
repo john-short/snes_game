@@ -4,7 +4,7 @@
 ; drips that answer the first three notes of the theme (audio review M9).
 ; A (16 bars: the theme), then 8 bars of drone and bells. ~72 s.
 #tempo 60
-#echo 4 60 40 36 1
+#echo 3 60 40 36 1
 #ch 1
 @flute v82 p8 o5 l4 E1 V22,6,40
 r2. r2.
