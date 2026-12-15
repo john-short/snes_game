@@ -60,6 +60,26 @@ _SINGLE = {
 }
 
 
+def shape(p, k=None):
+    """Per-character head knobs on a head-space point (None: Osk as measured).
+    muzzle: muzzle length past the stop; mw / mdepth: muzzle width and depth;
+    skull_w: braincase width; ear: ear height; ear_spread: ears' spread."""
+    if not k:
+        return p
+    x, y, z = p
+    if z > 6.5:
+        t = min(1.0, (z - 6.5) / 8.0)
+        z = 6.5 + (z - 6.5) * k.get('muzzle', 1.0)
+        x *= 1 + (k.get('mw', 1.0) - 1) * t
+        y = 1.0 + (y - 1.0) * (1 + (k.get('mdepth', 1.0) - 1) * t)
+    else:
+        x *= k.get('skull_w', 1.0)
+    if y < -6.0:
+        y = -6.0 + (y + 6.0) * k.get('ear', 1.0)
+        x *= k.get('ear_spread', 1.0)
+    return (x, y, z)
+
+
 def landmarks():
     out = {}
     for k, (x, y, z) in _PAIRS.items():

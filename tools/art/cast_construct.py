@@ -837,7 +837,7 @@ def main(argv):
         gen = img
         if key in HF.MAPS:              # hand-finished: the map replaces the generated face
             img = HF.pixels(key)
-        base = img
+        base = HF.stamp_eyes(img, key)
         img = rims(cloth_folds([r[:] for r in base]))
         im = to_rgb(img, spec['pal'])
         im.save(os.path.join(root, 'assets', 'portraits', key + '.png'))
@@ -845,7 +845,7 @@ def main(argv):
             ei, _, _ = build_face(key, spec, expr)
             if key in HF.MAPS:          # keep the hand pixels wherever the expression left the face alone
                 ei = [[h if e == g else e for h, e, g in zip(hr, er, gr)] for hr, er, gr in zip(base, ei, gen)]
-            ei = rims(cloth_folds(ei))
+            ei = rims(cloth_folds(HF.stamp_eyes(ei, key, expr)))
             eim = to_rgb(ei, spec['pal'])
             eim.save(os.path.join(root, 'assets', 'portraits', '%s_%s.png' % (key, expr)))
             if out:
