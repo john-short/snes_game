@@ -44,7 +44,9 @@ linked from docs/PIPELINES.md.
   hide; Mire moss green and bog black; Veil Lantern glass indigo and white light; Rime ice blue and snow.
 - **Hero colour identities** (the same in battle, field sprite, portrait and menu bust): Mira sea-blue coat
   (battle `#1c2850 #3464ac #78a8d8`); Tamsin a darker, greyer naval navy (battle `#121626 #364268
-  #66738f`; r7 lifted the mid from `#2c3550` and added a 1 px rim on both edges so she reads on dark stages) with her white collar and brass buttons, so the two blues separate in value as well as hue (put
+  #66738f`; r7 lifted the mid from `#2c3550` and added a 1 px rim on both edges so she reads on dark stages); r8 adds her one
+  saturated accent, a small crimson sash `#b8283c` (a 2 px band on the belt line, knotted with a short tail at the
+  back hip): field sprite and portrait should carry the same sash with her white collar and brass buttons, so the two blues separate in value as well as hue (put
   them side by side in greyscale: Tamsin's mid must sit at least a ramp step below Mira's); Tamsin's black hair is a
   cool lavender-black ramp (`#221e34 #4a4566 #8e8ab0`) and her skin `#bc735a #eab894 #fadfc4`, a step lighter than
   the coat so her head never merges with it (Dec 15, coordinator; battle, field and portrait match); Pell green robe;
@@ -89,6 +91,8 @@ linked from docs/PIPELINES.md.
 
 - Checker dither only for a 2-step transition in a band 1-4 px wide: soft shadows, light pools, the
   edge of fog or a shaft. Never as a fill over an area and never a Bayer pattern.
+- Battle ground shadows (battle_obj.py tiles 192-194) are a solid dark ellipse: the checker read as noise on
+  textured floors (battle party r7 reviews).
 - Shadows of props and actors: dithered oval of the darkest local tone, offset down-right (field actors'
   shadow is ink today and centred; move it 1 px right and use the floor's darkest step where the palette
   allows).

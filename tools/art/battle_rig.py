@@ -562,7 +562,10 @@ def draw_tamsin(f):
         f.post.append(lambda fr, q=q, c=(TR[1] if k < 7 else TR[0]): cleanup.put(fr, *q, c))
         if k in (2, 5):
             f.post.append(lambda fr, q=f.along(q, 0, 1): cleanup.put(fr, *q, AC[1]))
-    belt(f, 1.5, 3.8, 3.4, [TR[0], TR[1], TR[1]])
+    bp = belt(f, 1.5, 3.8, 3.4, [TR[0], TR[1], TR[1]])
+    # r8 sash: a 2 px crimson band on the belt line, its knot and a short tail at the back hip
+    f.sash = [f.along(bp, k, sd) for k in (0.4, -0.6) for sd in (-3.6, -2.6, -1.6, -0.6, 0.4, 1.4, 2.4, 3.2)]
+    f.sash += [f.along(bp, -1.6 - k, 3.0 + 0.25 * k) for k in range(4)] + [f.along(bp, -1.6 - k, 2.0 + 0.25 * k) for k in range(3)]
     for s_, r in (('f', AC), ('b', [AC[0], AC[0], AC[1]])):
         sx, sy = J.start[s_ + '_upper']
         hi.ellipse((sx, sy - 0.5), 2.4, 1.3, [r[0], r[1], r[-1]])
@@ -718,6 +721,14 @@ def render_frame(name, i):
     clean = cleanup.copy(c)
     for st in f.post:
         st(c)
+    if name == 'tamsin':
+        # r8 (coordinator: a small red accent): her near-white highlight folds into the breeches' white,
+        # which frees palette 15 for a crimson sash knotted at the hip
+        c = [[TR[1] if v == LT else v for v in r] for r in c]
+        for x, y in f.sash:
+            xi, yi = int(x), int(y)
+            if 0 <= xi < W and 0 <= yi < H and c[yi][xi] not in (0, O, SK[0], SK[1], SK[2]):
+                c[yi][xi] = LT
     return f, raw, clean, c
 
 

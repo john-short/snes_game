@@ -954,6 +954,9 @@ What changed and why: docs/ECONOMY.md.
 - Battle party r7 (coordinator): Tamsin's coat mid #364268 + rim light on both edges; slots 26 px apart (x 160-238);
   Osk's thrust frame lunges with one tapered wake (the two speed lines read as a fork); Tamsin's wind-up crouches
   back with the pistol by her ear and the off hand sighting.
+- Battle party r8: Tamsin's crimson sash (palette 15; her near-white highlight folds into the breeches white);
+  per-hero hurt (Osk doubles over, Pell thrown back clutching the wand, Tamsin bent with a hand to her side) and
+  KO (Pell sat down hard, Tamsin flat on her back); solid battle ground shadows.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
