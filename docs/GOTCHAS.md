@@ -547,6 +547,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **Same-name cells in a painted room are separate metatiles.** `room_cells` names every painted cell by position, so
   a floor sheet laid over 200 cells costs 200 metatiles (512 per map). Shared cells need their own names in the
   layout rows (ts_tower_rime `lay_ice` letters `A`-`P`).
+- **`vc_kit.add_ramps` names are global.** Every painted kit registers its ramps in one table at import, and a
+  later module with the same name wins: ts_brindle's grey 4-step 'tar' silently replaced the Halvard's warm
+  7-step 'tar' (col clamps the index), so the gun deck went grey only in the full build, not when ts_halvard
+  ran alone. Prefix a kit's own ramp names ('htar', 'cwat').
 - **Combos on a rug punch holes in it.** mapkit.floor_field turns props on boards into `fw..+<prop>` combos;
   a combo is a plain cell to mapc, so a table on a rug became a board patch and the rug auto-tiled round it
   (a U). Props with a terrain neighbour stay overlays: mapc's overlay ground vote puts the rug under them.
