@@ -244,6 +244,7 @@ def gale():
     m.warp(4, 9, 'gale_2', 22, 11, 'down')
     m.warp(31, 9, 'gale_top', 10, 22, 'up')
     m.warp(32, 9, 'gale_top', 11, 22, 'up')
+    m.npc(28, 11, 'lantern', 'down', 'still', 'q6_gallery_lamp')            # actor 1: heal + save before the Roc
     m.chest(18, 15, 'storm_jar', 1)
     m.init = 'q6_gallery_init'
     m.write()
