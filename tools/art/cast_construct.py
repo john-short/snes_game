@@ -530,6 +530,27 @@ def frame(img):
     return img
 
 
+FOLDS = [((5, 40), (11, 47)), ((9, 39), (16, 47)), ((13, 41), (17, 47)), ((35, 39), (31, 47)), ((38, 41), (35, 47)),
+         ((41, 40), (38, 47)), ((2, 43), (6, 47))]
+
+
+def cloth_folds(img):
+    """Creases in the coat, so the bust is not one flat block: each fold line
+    steps the cloth one tone darker, with a lit pixel on its upper-left side."""
+    dark = {C1: C0, C2: C1}
+    lit = {C1: C2, C0: C1}
+    for (x0, y0), (x1, y1) in FOLDS:
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(n + 1):
+            x = round(x0 + (x1 - x0) * i / n)
+            y = round(y0 + (y1 - y0) * i / n)
+            if 0 < x < N - 1 and 0 < y < N - 1 and img[y][x] in dark:
+                img[y][x] = dark[img[y][x]]
+                if img[y][x - 1] in lit:
+                    img[y][x - 1] = lit[img[y][x - 1]]
+    return img
+
+
 def edit(img, edits):
     """Hand edits: (y, x, string) with characters from EDIT_CHARS ('_' keeps)."""
     for y, x, s in edits:
@@ -567,7 +588,7 @@ CAST = {
     'hob': dict(
         speakers=('Hob',),
         pal=palette(['#784032', '#b0704e', '#d89a76', '#f0c09c'], ['#4e200e', '#8c4220', '#c06c34'],
-                    ['#141e38', '#28406c', '#4a68a0'], '#e8c050', deep='#2a2420'),
+                    ['#2e1e16', '#5a3c26', '#86603c'], '#e8c050', deep='#2a2420'),
         face=HH.Face(jaw=1.16, chin=1.0, nose=1.15, length=1.0, width=1.1, crown=0.92, cheek=1.06, nose_w=1.25, jaw_drop=0.6, square=0.6), hair='balding', beard='short',
         age=1, eye=12, mouth='smile', mood='happy', body=dict(neck=(16.5, 30.5), wide=1.0), view=dict(yaw=12, pitch=2)),
     'corvane': dict(
@@ -726,8 +747,8 @@ def build_face(key, spec, expr=None):
             for y in (40.5, 44.0, 47.5):
                 p.fill([(x - 0.7, y - 0.7), (x + 0.7, y - 0.7), (x + 0.7, y + 0.7), (x - 0.7, y + 0.7)], ACC)
     if spec.get('chevrons'):        # sergeant's stripes on the near sleeve
-        for dy in (0.0, 2.2, 4.4):
-            p.line([(4.0, 41.0 + dy), (7.5, 43.5 + dy), (11.0, 41.0 + dy)], ACC, 0.9)
+        for dy in (0.0, 3.2):
+            p.line([(3.0, 40.0 + dy), (7.5, 43.5 + dy), (12.0, 40.0 + dy)], ACC, 1.1)
     if spec.get('aiguillette'):     # the admiral's gold cords from the near shoulder
         p.line([(10.0, 37.5), (14.0, 43.0), (19.0, 45.0)], ACC, 0.9)
         p.line([(10.0, 37.5), (13.0, 41.0), (19.0, 42.0)], ACC, 0.8)
@@ -799,12 +820,15 @@ def main(argv):
         gen = img
         if key in HF.MAPS:              # hand-finished: the map replaces the generated face
             img = HF.pixels(key)
+        base = img
+        img = cloth_folds([r[:] for r in base])
         im = to_rgb(img, spec['pal'])
         im.save(os.path.join(root, 'assets', 'portraits', key + '.png'))
         for expr in EXPRESSIONS if key in EXPR_CAST else ():
             ei, _, _ = build_face(key, spec, expr)
             if key in HF.MAPS:          # keep the hand pixels wherever the expression left the face alone
-                ei = [[h if e == g else e for h, e, g in zip(hr, er, gr)] for hr, er, gr in zip(img, ei, gen)]
+                ei = [[h if e == g else e for h, e, g in zip(hr, er, gr)] for hr, er, gr in zip(base, ei, gen)]
+            ei = cloth_folds(ei)
             eim = to_rgb(ei, spec['pal'])
             eim.save(os.path.join(root, 'assets', 'portraits', '%s_%s.png' % (key, expr)))
             if out:
@@ -818,7 +842,7 @@ def main(argv):
             cols = [(0, 0, 0)] + [hexrgb(c) for c in spec['pal']]
             big.putpalette([c for rgb in cols for c in rgb])
             big.convert('RGB').save(os.path.join(out, key + '_hi.png'))
-            open(os.path.join(out, key + '.txt'), 'w').write(dump(img) + '\n')
+            open(os.path.join(out, key + '.txt'), 'w').write(dump(base) + '\n')
     if out:
         sheet = Image.new('RGB', (len(shots) * 152 + 8, 160), (40, 40, 40))
         for i, (k, im) in enumerate(shots):
