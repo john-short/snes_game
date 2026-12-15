@@ -170,7 +170,7 @@ Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo
 voices SFX may borrow, +23 voices that start muted (`#mute 3 4 ...`, MML channel numbers; a muted voice keeps
 time but never keys on, and SPC command `$08 mask` (SpcMute) sets the mask while the song plays: the Sing verses
 add layers this way, so the song never restarts). Channel bytecode ends with `$00`, or loops with `$E8 addr.w`. Songs are relocated to
-their slot: field songs to ARAM `$D000` (at most 2 KB), `#slot battle` songs to `$D800` (at most 2 KB).
+their slot: field songs to ARAM `$D800` (at most 2 KB), `#slot battle` songs to `$E000` (at most 2 KB).
 In `SongTable` (3-byte pointer + length) bit 15 of the length marks a slot B song.
 Notes are `$01-$7F` duration then pitch; `$E1` ties the previous note on. Commands from `$E2`: inst, vol, pan, tempo,
 loop start/end, jump `$E8`, call, return, vibrato `$EB depth rate delay`, vib off, transpose, quant, echo, echo params,

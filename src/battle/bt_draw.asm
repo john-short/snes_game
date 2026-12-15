@@ -1744,8 +1744,10 @@ BtsRow:
  sta vwf_x
  lda #'/'
  jsl VwfPutChar
+ lda vwf_x               ; max HP left-aligned against the slash (UI review r3 P3:
+ ora #$8000              ; "171/ 279" when the max had fewer digits than the field)
+ tax
  lda bts_new+4
- ldx #120
  jsl VwfPrintNum
  lda bts_new+6
  ldx #148
