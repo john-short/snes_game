@@ -551,6 +551,36 @@ def floor_blocks(m, seed=0):
                 m.set(x, y, f'fb{f}{x % 2}{y % 2}')
 
 
+ZONES = {'damp_a': (3, 2), 'damp_b': (2, 2), 'damp_c': (4, 3), 'dry_a': (5, 3), 'dry_b': (4, 3), 'dry_c': (3, 2)}
+
+
+def floor_zones(m, seed, n=8, wet_r=4, keep=()):
+    """Wet and dry ground on a cave floor (early-art r2): painted damp hollows
+    (ts_cave damp_*) on the low ground within wet_r cells of water, painted
+    dry shelves (dry_*) away from it. Only on plain open floor, never in the
+    row under a wall (its face shadow) or on cells in `keep`."""
+    rnd = random.Random(seed)
+    def wet(x, y):
+        return str(m.get(x, y)).startswith(('pool', 'deep', 'lake', 'water'))
+    def near(x, y, w, h):
+        return any(wet(x + dx, y + dy) for dx in range(-wet_r, w + wet_r) for dy in range(-wet_r, h + wet_r)
+                   if 0 <= x + dx < m.w and 0 <= y + dy < m.h)
+    def fits(x, y, w, h):
+        return all(m.get(x + dx, y + dy) == 'floor' and (x + dx, y + dy) not in keep
+                   for dx in range(-1, w + 1) for dy in range(-1, h + 1))   # a floor margin: walls keep their shapes
+    want = n
+    for _ in range(n * 120):
+        if want <= 0:
+            break
+        dry = rnd.random() < 0.6
+        nm = rnd.choice(('dry_a', 'dry_b', 'dry_c') if dry else ('damp_a', 'damp_b', 'damp_c'))
+        w, h = ZONES[nm]
+        x, y = rnd.randrange(1, m.w - w), rnd.randrange(2, m.h - h)
+        if fits(x, y, w, h) and near(x, y, w, h) != dry:
+            pic(m, nm, x, y)
+            want -= 1
+
+
 def cave_dress(m, rnd, props):
     """Floor variety (painted damp hollows, ts_cave damp_*) then props on open floor."""
     want = max(3, m.w * m.h // 220)
@@ -558,7 +588,7 @@ def cave_dress(m, rnd, props):
         if want <= 0:
             break
         nm = rnd.choice(('damp_a', 'damp_b', 'damp_c'))
-        w, h = {'damp_a': (3, 2), 'damp_b': (2, 2), 'damp_c': (4, 3)}[nm]
+        w, h = ZONES[nm]
         x, y = rnd.randrange(1, m.w - w), rnd.randrange(1, m.h - h)
         if all(m.get(x + dx, y + dy) == 'floor' for dx in range(-1, w + 1) for dy in range(-1, h + 1)):
             pic(m, nm, x, y)
@@ -586,6 +616,7 @@ def gull_cave():
     pic(m, 'pools_b', 29, 13)
     m.rect(3, 4, 4, 1, 'floor')                   # the ladder's foot stays open
     m.set(4, 3, 'ladder')
+    floor_zones(m, 11, 12)
     cave_dress(m, rnd, (('pebbles', 16), ('shells', 10), ('driftwood', 5), ('stalagmite', 4), ('kelp', 6),
                         ('mussels', 6), ('bottle', 2)))
     m.warp(4, 3, 'lh_base', 3, 9, 'down')
@@ -622,6 +653,7 @@ def gull_cave():
     cut_rock = [(x, y) for x in list(range(26, 29)) + list(range(32, 35)) for y in range(20, 24)]
     tidy_rock(m, keep=cut_rock)
     pic(m, 'lake', 14, 11)                        # S-shaped lake, bridge across its narrows (row 15)
+    floor_zones(m, 12, 12, keep={(x, y) for x in range(25, 36) for y in range(16, 27)})   # the flooded cut
     cave_dress(m, rnd, (('pebbles', 16), ('shells', 14), ('moss', 10), ('crystal', 4), ('driftwood', 4),
                         ('mussels', 8), ('kelp', 6), ('bottle', 2)))
     m.warp(4, 2, 'gull_1', 33, 26, 'up')
@@ -658,6 +690,7 @@ def gull_cave():
     blob(m, rnd, 19, 27, 3, 1)
     tidy_rock(m)
     pic(m, 'pools_c', 8, 12)
+    floor_zones(m, 13, 11)
     cave_dress(m, rnd, (('pebbles', 14), ('shells', 20), ('boulder', 5), ('kelp', 8), ('junk', 6),
                         ('bottle', 4), ('mussels', 6)))
     m.warp(20, 1, 'gull_2', 21, 29, 'up')
