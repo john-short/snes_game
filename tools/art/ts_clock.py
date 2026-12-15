@@ -161,7 +161,6 @@ for _d in ('brass', 'ember', 'ember_low'):
 DRESS['conduit_q'] = [list(p) for p in DRESS['conduit']]
 DRESS['conduit_q'][1][12:16] = [(10, 44, 50), (18, 82, 88), (44, 150, 146), (18, 82, 88)]
 DRESS['conduit_q'] = [tuple(p) if isinstance(DRESS['conduit'][i], tuple) else p for i, p in enumerate(DRESS['conduit_q'])]
-
 # ground palette roles (index into palette 1)
 OUT, SEAM = P(1, 1), P(1, 2)
 PL = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]       # plate, dark -> light (quiet)
@@ -1963,6 +1962,7 @@ def chair_decal():
 # each stand's foot (px) on the heart's face (centre C(16.5), C(18.5) = 264, 296)
 STAND_FEET = [(296, 240), (356, 318), (290, 406), (172, 318)]    # art r9: on the XII, III, VI, IX axes (r14: XII's beside
 #   its axis, so the hands meeting at twelve don't run into its post)
+CROWN_STANDS = [(5, 12), (17, 12), (8, 19), (14, 19)]                  # art r15: the crown's cold stands
 STAND_CELLS = [(18, 14), (22, 19), (18, 25), (10, 19)]           # the cell each foot stands in (blocked)
 
 
@@ -2573,15 +2573,20 @@ def rooms():
         floor=[('ell', C(11), C(15), C(8), C(5.5)), ('rect', C(10), C(8), C(12), C(11))],
         features=[(C(10), 'arch', C(9)), (C(4), 'gearwall'), (C(15), 'gearwall'), (C(8), 'conduit'),
                   (C(13) + 4, 'conduit')],
-        decals=[(C(5), C(15) - 8, lift_decal())],
+        # art r15 (Crown "an empty oval", 3/3): four cold lamp stands round the medallion, the heart's four lamps
+        # waiting at the top of the stair (CROWN_STANDS, blocked)
+        decals=[(C(5), C(15) - 8, lift_decal())]
+               + [(C(cx) + 8 - 10, C(cy) + 12 - 47, lampstand_decal()) for (cx, cy) in CROWN_STANDS],
         post_decals=[(C(11) + 8 - 27, C(15) - 22, medallion_decal(26))],
-        block=[(C(5), C(15), C(7), C(17))],
+        block=[(C(5), C(15), C(7), C(17))] + [(C(x), C(y), C(x + 1), C(y + 1)) for (x, y) in CROWN_STANDS],
         inlays=[('glow', C(11), C(15), 60, 30)], pools=[(C(15) + 8, C(13) + 14)],
         radial=[(C(11) + 8, C(15) + 5, C(7), C(5.5) - 10, 12)],
         wear=[(C(11), C(10), 14), (C(15), C(14), 16)],
     )
     # ==== the heart: the clock face, the keeper's chair, four lamp stands ====
-    face = face_decal(128)
+    # art r15 (the hands swapped style mid-scene): the dial is painted without hands; both are sprites in the
+    # heart from the first frame to the last (clockfx.asm HandFrame)
+    face = face_decal(128, hands=False)
     stands = STAND_CELLS                                          # twelve, three, six, nine
 
     def stand_pool(fx, fy, face=face):
@@ -2610,25 +2615,6 @@ def rooms():
         lit_dec.append([stand_pool(fx, fy), (fx - 10, fy - 47, lampstand_decal(lit=True))])   # the pool's only
         lit_cells.append(sorted({(x // 16, y // 16) for x in range(fx - 7, fx + 9) for y in range(fy - 46, fy - 33)}
                                 | {(x // 16, y // 16) for x in range(fx - 17, fx + 17) for y in range(fy - 4, fy + 8)}))
-    # art r11 ("And the Deep Clock turns" changed nothing on screen); art r13 (a snap read as a redraw): the minute
-    # hand sweeps in two beats, X -> XI ('tick') -> XII ('turned', the hour hand with it: one hand, full length).
-    # Each alt repaints only the cells that differ from the state before it, with every lamp lit
-    ox, oy = C(16.5) - 128, C(18.5) - 128
-
-    def step(prev, new):
-        fa, fb = np.array(prev.px), np.array(new.px)
-        ys, xs = np.nonzero(fa != fb)
-        cells = sorted({((x + ox) // 16, (y + oy) // 16) for x, y in zip(xs.tolist(), ys.tolist())})
-        dec = [(ox, oy, new), (C(16) + 5, C(18) - 12, chair_decal())]
-        for (fx, fy) in STAND_FEET:
-            dec += [stand_pool(fx, fy, new), (fx - 10, fy - 47, lampstand_decal(lit=True))]
-        return dec, cells
-    # art r14: the minute hand is a sprite for the turn (clockfx.asm HandFrame): 'nomin' takes the painted one
-    # away under it, 'turned' brings the hour hand up to XII (the sprite minute hand stays on to the end)
-    nomin = face_decal(128, minute=None, hour=-100)
-    turned = face_decal(128, minute=None, hour=-90)
-    tick_dec, tick_cells = step(face, nomin)
-    turn_dec, turn_cells = step(nomin, turned)
     R['clock_heart'] = dict(
         w=32, h=34, seed=871, kind='plate', wall='works', mass='pit', void_mass='pit',
         floor=[('ell', C(16.5), C(18.5), C(9), C(9)), ('rect', C(15), C(27), C(18), C(34))],
@@ -2645,9 +2631,8 @@ def rooms():
         alts=[('lit_iii', dict(decals=lit_dec[1]), lit_cells[1], 'set'),
               ('lit_vi', dict(decals=lit_dec[2]), lit_cells[2], 'set'),
               ('lit_ix', dict(decals=lit_dec[3]), lit_cells[3], 'set'),
-              ('lit4', dict(decals=lit_dec[0]), lit_cells[0], 'set'),       # Orla's at twelve
-              ('nomin', dict(decals=tick_dec), tick_cells, 'set'),          # art r14: after lit4
-              ('turned', dict(decals=turn_dec), turn_cells, 'set')],        # after nomin
+              ('lit4', dict(decals=lit_dec[0]), lit_cells[0], 'set')],      # Orla's at twelve
+        # art r14 'nomin'/'turned' alts are gone (r15): the hands are sprites, they move in beats on their own
     )
     return R
 

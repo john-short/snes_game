@@ -311,12 +311,17 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   (`CLK_DIM`, one less on the crown, already the darkest room) on BG1/BG2/OBJ/backdrop, per channel from
   `DimRed`/`DimGreen`/`DimBlue` (art r6: more red than blue, so the rooms go cold as well as dark). `DimTick` re-reads the flags every 8 frames and steps one level, so the
   light drains while the scene that sets `WL_MIRA` plays, and comes back at `CL_CROWN`, with no script op.
-- The finale's minute hand (art r14): in the heart, while flag `CK_HAND` is set, `HandFrame` draws the minute hand as
-  sprites from the hub (world 264,296) in 8-row segments (`HandTab`/`HandChr`, clockfx_art.py; tiles in the
-  pendulum's slots, the player's palette, after the actors). `clk_ha` is its lean left of XII in degrees: 30 (XI)
-  until `CK_TICK`, then 15, then 0 at `CK_TOCK`, a degree every two frames, so the turn is seen. ending.evt
-  e8_chair sets the flags; the alts `nomin` (the painted minute hand gone, under the sprite) and `turned` (the hour
-  hand up to XII) change the face.
+- The heart's clock hands (art r14/r15): on MAP_CLOCK_HEART `HandFrame` draws both hands as sprites from the hub
+  (world 264,296), always, so they keep one look from the first frame to the last; the dial (ts_clock `face_decal(
+  hands=False)`) is painted without them. Minute hand: 8-row segments (`HandTab`/`HandChr`, clockfx_art.py), bright
+  gold, tip 102 px out (inside the chapter ring), lean `clk_ha` -42..42 degrees (positive = left of XII; 30 = XI).
+  Hour hand: a broad dark-bronze wedge with an open loop, 6 rows of 16 px strips (`HourTab`/`HourChr`, one strip set
+  per slope), lean `clk_hh` -3..10. Tiles in the pendulum's slots (minute at ROD_TILE/PEND_TILE, hour and the glint
+  at HOUR_TILE 177-202), the player's palette, after the actors (actors in front), minute before hour (in front).
+  They move in beats (`BeatCurve`: 9 frames, ease-out, overshoot, settle; a glint at the minute tip on landing),
+  then hold. Marks by flag (ending.evt e8_chair): none XI/10, `CK_TICK` 15/5, `CK_TOCK` 0/0, `CK_RUN` a minute
+  (6 degrees) every RUN_PERIOD frames, hour half a degree. Minute segments whose middle falls in the XII lamp's
+  head (LAMP_*) are skipped, so the hand passes behind it.
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
