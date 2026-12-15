@@ -121,6 +121,7 @@ script s6_tolle_init
   text "Mira[happy]: I'll come back."
   text "Hob: Good. Go and see what Teo's done to Osk's boat. I can hear him from here."
   setflag S6_TOLD
+  clrflag TEO_INN
   ret
 again:
   call b6_home
