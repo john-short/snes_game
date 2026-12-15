@@ -841,6 +841,26 @@ BtAttackAnim:
  lda #FX_HIT_BEAST
  bra ++
 +
+ lda b_id,x              ; guns fire: muzzle flash and smoke (EnemyGunTable)
+ phx
+ ldx #0
+-
+ cmp.l EnemyGunTable,x
+ beq @gun
+ pha
+ lda.l EnemyGunTable,x
+ cmp #$FFFF
+ pla
+ bcs @nogun
+ inx
+ inx
+ bra -
+@gun:
+ plx
+ lda #FX_HIT_GUN
+ bra ++
+@nogun:
+ plx
  lda #FX_HIT_ENEMY
 ++
  jsr BtHitSpark
