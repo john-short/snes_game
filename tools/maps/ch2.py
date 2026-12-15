@@ -856,7 +856,7 @@ def wreck_maps():
     m.write()
 
     # ---- wreck_2: the lower deck, split by a hole; the capstan swings the boom ----
-    m = Map('wreck_2', 'wreck_wet', 30, 22, 'void', music='SONG_WRECK', encounters='wreck', flags='encall dark',
+    m = Map('wreck_2', 'wreck_wet', 30, 22, 'void', music='SONG_WRECK', encounters='wreck', flags='encall dark dim',
             title='The Halvard')
     halvard(m)
     m.reach_open = [(13, 10), (14, 10), (15, 10)]               # the boom, set by w_capstan (copies 14,18)
@@ -892,7 +892,7 @@ def wreck_maps():
     m.write()
 
     # ---- wreck_flood: the flooded deck below; planks between the pools, a side hold ----
-    m = Map('wreck_flood', 'wreck_wet', 30, 18, 'void', music='SONG_WRECK', encounters='wreck', flags='encall dark',
+    m = Map('wreck_flood', 'wreck_wet', 30, 18, 'void', music='SONG_WRECK', encounters='wreck', flags='encall dark dim',
             title='The Flooded Deck')
     halvard(m)
     m.warp(4, 4, 'wreck_2', 6, 15, 'down')
@@ -903,7 +903,7 @@ def wreck_maps():
 
     # ---- wreck_hold: the hold, the mainmast stump, Teo pinned under cargo ----
     m = Map('wreck_hold', 'wreck_wet', 22, 18, 'void', music='SONG_WRECK', encounters='wreck_quiet',
-            flags='dark', title="The Halvard's Hold")
+            flags='dark dim', title="The Halvard's Hold")
     halvard(m)
     m.warp(10, 3, 'wreck_2', 25, 16, 'down')
     m.npc(14, 13, 'teo', 'up', 'still', 'w_teo', 'unless TEO_SAVED')  # actor 1
