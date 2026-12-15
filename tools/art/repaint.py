@@ -575,9 +575,73 @@ def sallow_features(img, expr=None):
     return img
 
 
+def rhee(p):
+    """Rhee: a cheerful old innkeeper, a broad square face with soft jowls and round apple cheeks, a button nose,
+    a wide warm smile with deep smile lines, grey hair in a topknot bun. Nearly frontal, head tilted."""
+    p.fill([(20.0, 1.6), (26.6, 1.0), (28.6, 4.0), (26.0, 6.4), (20.6, 6.0), (19.0, 3.6)], H1, tag='bun')
+    p.fill([(20.6, 2.0), (24.0, 1.6), (22.6, 4.0), (20.4, 4.4)], H2, clip='bun')
+    p.line([(20.0, 5.4), (27.6, 3.6)], H0, 0.6, clip='bun')
+    p.fill([(12.4, 17.0), (15.4, 16.4), (16.0, 24.0), (13.4, 23.6), (12.2, 20.4)], S2, tag='ear')
+    p.fill([(13.0, 18.2), (14.6, 18.0), (14.8, 22.4), (13.6, 22.2)], S0, clip='ear')
+    face = [(15.4, 12.0), (19.0, 8.0), (25.0, 6.6), (31.0, 7.4), (34.8, 11.0), (36.0, 16.0), (36.0, 22.0),
+            (34.8, 27.6), (32.0, 31.4), (27.0, 33.4), (22.0, 33.0), (18.0, 30.4), (15.6, 26.0), (15.0, 18.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(18.0, 30.4), (22.0, 33.0), (27.0, 33.4), (32.0, 31.4), (31.0, 35.4), (20.0, 35.4)], S0, clip='neck')
+    p.fill([(32.6, 11.0), (34.8, 11.0), (36.0, 16.0), (36.0, 22.0), (34.8, 27.6), (32.0, 31.4), (33.0, 24.0),
+            (33.6, 16.0)], S1, clip='face')                                     # far plane
+    p.fill([(18.6, 28.4), (22.0, 31.0), (27.0, 31.6), (31.6, 29.8), (32.0, 31.4), (27.0, 33.4), (22.0, 33.0),
+            (18.0, 30.4)], S1, clip='face')                                     # jowl underside
+    p.fill([(18.0, 20.8), (21.4, 20.4), (22.2, 22.4), (20.6, 23.8), (18.4, 23.4)], S3, clip='face')   # apple cheek
+    p.fill([(30.2, 20.6), (32.6, 20.6), (32.6, 23.6), (30.4, 24.0)], S2, clip='face')            # far cheek
+    p.fill([(19.6, 9.6), (27.0, 8.2), (27.4, 10.4), (20.4, 11.4)], S3, clip='face')              # forehead
+    p.fill([(18.6, 14.6), (24.6, 14.4), (24.4, 18.0), (19.0, 17.8)], S1, clip='face')            # sockets
+    p.fill([(28.6, 14.6), (32.8, 14.8), (32.6, 18.0), (28.8, 18.0)], S1, clip='face')
+    p.fill([(26.0, 16.0), (27.6, 16.0), (29.0, 21.6), (26.0, 22.6)], S2, clip='face')            # button nose
+    p.fill([(27.6, 16.0), (28.4, 16.4), (29.6, 21.4), (28.6, 22.4)], S1, clip='face')
+    p.fill([(25.4, 22.4), (29.6, 22.0), (29.2, 23.6), (25.8, 23.6)], S1, clip='face')
+    p.fill([(25.6, 20.4), (27.2, 20.2), (27.0, 21.6), (25.6, 21.6)], S3, clip='face')
+    p.line([(23.0, 23.0), (21.6, 27.6)], S1, 0.6, clip='face')                  # smile lines
+    p.line([(30.6, 23.0), (31.4, 27.0)], S1, 0.6, clip='face')
+    # grey hair: centre parting, smoothed back over the crown to the bun
+    hair = [(14.4, 14.0), (16.0, 8.0), (20.0, 4.4), (25.0, 3.6), (30.6, 4.4), (35.0, 8.4), (36.4, 13.6),
+            (34.0, 11.4), (29.0, 7.8), (25.4, 7.4), (21.0, 8.4), (17.0, 11.6), (15.8, 17.0)]
+    p.fill(hair, H1, tag='hair')
+    p.fill([(15.4, 11.4), (17.4, 7.6), (21.0, 5.0), (24.0, 4.6), (20.0, 7.6), (16.6, 12.4)], H2, clip='hair')
+    p.fill([(29.0, 7.8), (34.0, 11.4), (36.4, 13.6), (35.0, 9.4), (31.0, 6.0)], H0, clip='hair')
+    p.line([(25.0, 3.8), (25.4, 7.4)], H0, 0.6, clip='hair')                    # the parting
+    for pts in ([(22.0, 4.6), (18.0, 8.0), (15.6, 13.0)], [(28.6, 4.6), (32.0, 7.4)]):
+        p.line(pts, H0, 0.5, clip='hair')
+
+
+RHEE_EXPR = {     # near eye (19, 15), far eye (29, 15), brows row 13, mouth (22, 25)
+    None: (['_kkkk_', 'kWDDk_', '_mmm__'], ['kkkk', 'kDDk', '_mm_'], ['_aaaa_'], ['aaa_'],
+           ['k_______k', '_kWWWWWk_', '__kkkkk__']),
+    'happy': (['_kkkk_', 'k____k', '_mmmm_'], ['kkkk', 'k__k', '_mm_'], ['_aaaa_'], ['aaa_'],
+              ['k_______k', '_kWWWWWk_', '__kDDDk__']),
+    'sad': (['___kk_', '_kkDDk', '_mmm__'], ['kkk_', 'kDDk', '_mm_'], ['___aa_'], ['a___'],
+            ['_________', '___sss___', '__s___s__']),
+    'angry': (['kk____', '_kkkkk', '_WDDk_'], ['kkkk', 'DDkk', '_mm_'], ['aa_aa_'], ['_aa_'],
+              ['_________', '__kkkkk__', '_________']),
+    'surprised': (['_kkkk_', 'kWDDWk', 'kWDDWk', '_kkkk_'], ['kkkk', 'WDDk', 'kkkk'], ['_aaaa_'], ['aaa_'],
+                  ['_________', '___kkk___', '__kDDDk__']),
+}
+
+
+def rhee_features(img, expr=None):
+    near, far, brow, fbrow, mouth = RHEE_EXPR[expr]
+    _clear(img, 19, 13, 6, 1)
+    _clear(img, 22, 25, 9, 3)
+    stamp(img, 19, 15, near)
+    stamp(img, 29, 15, far)
+    stamp(img, 19, 13, brow)
+    stamp(img, 29, 13, fbrow)
+    stamp(img, 22, 25, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'corvane', 'hob', 'mira', 'orla', 'pell', 'sallow', 'solenne', 'tamsin'}
+DONE = {'corvane', 'hob', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin'}
 
 
 def express(key, base, expr):
@@ -586,7 +650,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 def build(key, expr=None):

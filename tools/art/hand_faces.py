@@ -627,42 +627,42 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 
 MAPS['rhee'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-kk................kbbbbk......................kk
-k...............kbccccbak......................k
-k..............@@cccbbbak......................k
-k..............bkabbbbaakcaaak.................k
-k.............bccaaccacababcaak................k
-k............babccacccaaccabcbak...............k
-k...........bccabccacccacccababak..............k
-k...........accbabcbabcaabccaacbbk.............k
-k..........bbaccbaaababaaaacbabcbk.............k
-k..........bbccbalhhhhhhlllllabbabk............k
-k.........bbbclbalhhhhhllllllllbalk............k
-k.........bbbllalhhhhhhlllllllllalk............k
-k.........bbbllaalllaallllllllllllk............k
-k.........bbbllalllallallllllallllk............k
-k.........bbblaalllmmmmlllllllalllk............k
-k.........mmmlaallmkkkklllllmkkklmk............k
-k.........mmlllllmmWDkkmllllmDkklmk............k
-k........mmmllllmlsmmsmlllllmmDmmkk............k
-k........kmmlllllllllllllhlllmllmk.............k
-k.........kslllllllllllllhmlllllmk.............k
-k..........mlllllllllllllhmlllllmk.............k
-k..........mlllllllllllllhmlllllkk.............k
-k..........klmlllllllllllhmlllllk..............k
-k...........lmlllllllllllmmlllllk..............k
-k...........mmlllllllmsllmmlllllk..............k
-k..........lmmllllllllllssllllllk..............k
-k..........kmmlllllsllllllllslllk..............k
-k...........mmllllllmssssssmllllk..............k
-k...........kmllllllmhhhhhhmlllkk..............k
-k............klllllllllllllllllk...............k
-k.............kkkklllllllllllllk...............k
-k.................llllllllllllkk...............k
-k.................ssssssssssssk................k
-k...........@@@@@@sssssssssss@@@@@@k...........k
-k......@@@@@@@@@@@ssssssssss@@@@@@@@@@@@k......k
-k....@@@@@@@@@@@@@sssssssss@@@@@@@@@@@@@@@@k...k
+kk..................bbbbbbk...................kk
+k...................ccccbbbk...................k
+k..................kcccbbbbk...................k
+k...................bbbbbbbbbbk................k
+k..................baccbbabbbabk...............k
+k.................baccbbbabbbbaak..............k
+k................cacbbbbblbbbaaaak.............k
+k...............bccbbllllhhlllaaaak............k
+k...............cacbhhhhhhhllllaaak............k
+k..............bccllhhhhhhhllllllaak...........k
+k..............ballllllllllllllllmak...........k
+k..............bbllllllllllllllllmkk...........k
+k..............bblllaaaalllllaaalmk............k
+k..............blllllllllllllllllmmk...........k
+k..............blllmkkkkmllllkkkkmmk...........k
+k..............blllkWDDkmlllmkDDklmk...........k
+k...........lllllllmmmmmllllmmmmmmmk...........k
+k...........lsslllllllllllllmllllmmk...........k
+k...........lsslllllllllllllmllllmmk...........k
+k...........ksslllllllllllhlmllllmmk...........k
+k............sslllhhhhllllhlmllllmmk...........k
+k............lllllhhhhllllmmmllllmmk...........k
+k............kkllllhhlllllmmmlmllmmk...........k
+k..............lllllllmllllllllllmkk...........k
+k..............kllllllklllllllkllmk............k
+k...............lllllllkWWWWWklmlmk............k
+k...............klllllllkkkkkllllkk............k
+k................lllllllllllllllmk.............k
+k................kmmllllllllllllkk.............k
+k.................mmmlllllllllmkk..............k
+k.................ssmmmmmmlmmmkk...............k
+k.................mssmmmmmmmmsk................k
+k................@@sssssssssssk................k
+k...........@@@@@@@@ssssssssss@@@@@k...........k
+k......@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@k......k
+k....@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@k...k
 k.@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@k.k
 k@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@k
 k@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@k
@@ -1202,7 +1202,6 @@ def pixels(key):
 # key: (near lid x, y), (far lid x, y), iris char. Rows start at (x-1, y-1); '_' keeps, I iris,
 # M/S skin shadow tones.
 BIG_EYES = {
-    'rhee': ((19, 16), (29, 16), 'D'),
     'ilse': ((21, 16), (30, 16), 'y'),
     'brannock': ((20, 16), (30, 16), 'D'),
     'hannah': ((19, 16), (29, 16), 'D'),
