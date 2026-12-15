@@ -1246,8 +1246,15 @@ def layout(b):
     VL.well(b, 20, 10)
     bellpost(b, 17, 13)
     VL.bench(b, P(23), P(14))
-    for (x, y) in ((11, 9), (27, 9), (17, 16), (26, 16)):
+    # lamps on the square's kerb where the lanes come in, not spread over the grass (early-art r4)
+    for (x, y) in ((15, 10), (25, 10), (18, 14), (22, 14)):
         b.lamppost(x, y)
+    # a fish seller's corner by the inn: a handcart, baskets of the catch (r4: the square was plain)
+    VL.cart(b, P(22), P(8), load='fish')
+    for (x, y) in ((P(24), P(9)), (P(24), P(10))):
+        VL.basket(b, x, y, goods='fish')
+    b.cells_attr(22, 8, 2, 1, SOLID)
+    b.cells_attr(24, 9, 1, 2, SOLID)
     # ---- Tolle garden: fence with its gate at x 7, flowers ----
     fence(b, 4, 12, P(9) + 2, gaps=(7,))
     for fx in (P(4) + 8, P(8) + 8):                       # two identical beds (shared tiles)
