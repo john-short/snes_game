@@ -92,7 +92,13 @@ DimWant:
  bne @no
  pla
  sta t7
+ lda map_id               ; the crown is darker to start with: one level less (review r3: floor 0.073 -> ~0.09)
+ cmp #MAP_CLOCK_CROWN
+ beq +
  lda #CLK_DIM
+ rts
++
+ lda #CLK_DIM - 1
  rts
 @no:
  pla
@@ -210,8 +216,17 @@ PendOne:
  lda actor_flags,x
  and #~AF_SOLID
  sta actor_flags,x
- ; phase: frame_count + home row, so bobs on different ledges are out of step
+ ; phase: frame_count + home row, so bobs on different ledges are out of step. An actor with speed 1
+ ; (script `speed`) swings at half rate, once every 512 frames (play r2: the first ledge teaches)
+ lda actor_speed,x
+ cmp #1
+ bne @fullrate
  lda frame_count
+ lsr a                   ; speed 1: half rate
+ bra @phase
+@fullrate:
+ lda frame_count
+@phase:
  clc
  adc actor_home_y,x
  and #$00FF
@@ -462,7 +477,7 @@ JoltTick:
  lda #1
  sta clk_jt
 @run:
- ; the beat: a band of shade (13, 11, 13: 8 lines each) running down the screen, 14 lines a frame
+ ; the beat: a band of shade (12, 10, 12: 8 lines each) running down the screen, 14 lines a frame
  lda clk_jt
  dec a
  sta t0
@@ -477,11 +492,11 @@ JoltTick:
  ldy #0
  lda t1
  jsr JoltRun15
- lda #8 | (13 << 8)
+ lda #8 | (12 << 8)        ; review r3: a touch stronger (was 13, 11, 13) so it reads in a still
  jsr JoltEntry
- lda #8 | (11 << 8)
+ lda #8 | (10 << 8)
  jsr JoltEntry
- lda #8 | (13 << 8)
+ lda #8 | (12 << 8)
  jsr JoltEntry
  lda #1 | (15 << 8)        ; and full brightness to the bottom (HDMA holds the last value)
  jsr JoltEntry

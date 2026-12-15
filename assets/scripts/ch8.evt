@@ -287,6 +287,7 @@ done:
 # The pendulum shaft and the Regulator
 # ===========================================================================
 script p8_init
+  speed 1 1                # the ledge 1 bob (actor 1) swings at half rate: the teaching ledge (play review r2)
   if PD_SEEN -> done
   setflag PD_SEEN
   fadein
@@ -386,8 +387,7 @@ shut:
   text "The Hall of Keepers."
   text "Statues on plinths, in two long rows, as far as the light goes. Men and women in keepers' coats of every cut there has ever been. Some hold lamps. Some hold logbooks. One holds a baby."
   text "In front of each one a little flame burns in a brass cup, trimmed and steady."
-  text "Mira reads the nearest plinth, and the next, and the next."
-  text "Mira[surprised]: They're keepers. Every one. Gale Rock, Skerry, Mire, the Lantern... there's a keeper of the little light at Gallow. Every keeper there's ever been."
+  text "Mira[surprised]: They're keepers. Gale Rock, Skerry, Mire, the Lantern, the little light at Gallow... every keeper there's ever been."
   cast pell
   text "Pell[surprised]: Every one? There'd be thousands."
   text "Mira[sad]: There are thousands."
@@ -399,8 +399,8 @@ done:
 script k8_orla
   if K8_ORLA -> again
   setflag K8_ORLA
-  text "The first statue. A young woman, chin up, a lamp held high in one hand. Her coat is a cut nobody has worn for a thousand years. She looks as if she's about to laugh."
-  text "Mira puts out her hand to the little flame at her feet, and the flame leans toward it, and the hall goes warm and brown at the edges, like an old page."
+  text "The first statue: a young woman, chin up, lamp held high, in a coat nobody has worn for a thousand years. She looks about to laugh."
+  text "Mira puts out her hand to the little flame, and it leans toward her, and the hall goes brown at the edges, like an old page."
   memory on
   spawn 11 orla 8 15 right
   spawn 12 robed 11 14 left
@@ -408,18 +408,12 @@ script k8_orla
   spawn 14 robed 11 16 left
   pose 11 armsup
   wait 30
-  text "Three robed figures stand in a half-ring, their hoods down over faces that the memory doesn't keep. The young woman stands in front of them with her lamp."
-  text "Clockwright: It is finished, Orla. The Clock turns. The five towers wind it, and it keeps the tides. It wants only one more thing, and that is a keeper at its heart."
-  text "Orla: I know. I've been listening outside your door for a month. Choose me."
-  text "Clockwright: You're very young."
-  text "Orla: I'm the best keeper on the sea. Ask anyone. Ask the lamp."
-  text "Clockwright: Listen to me first. One keeper can't keep a light forever. No one can. Every long winter, someone must come down the stair and sit one night in your chair, and give the Clock a night of their own light, so that you can rest."
-  text "Clockwright: That is the rite. Write it on the towers. Teach it to the keepers. If no one comes..."
-  text "Orla: Then I'll keep it."
-  text "Orla: I won't need a night. I won't need resting. Set me in the Clock and I'll keep it, all of it, and you'll never need another keeper as long as the sea is wet."
+  text "Clockwright: It is finished, Orla. The five towers wind the Clock, and it keeps the tides. It wants only a keeper at its heart."
+  text "Orla: I know. I've listened at your door for a month. Choose me."
+  text "Clockwright: Then hear the rite. No one can keep a light forever. Every long winter, someone must come down and sit one night in your chair, so that you can rest. If no one comes..."
+  text "Orla: Then I'll keep it. All of it. You'll never need another keeper as long as the sea is wet."
   pose 12 bow
   pose 14 bow
-  text "The robed figures look at one another."
   text "Clockwright: That's not how a light works, child."
   text "Orla: Then I'll be the first one it works for."
   text "She laughs. It's a good laugh."
@@ -429,9 +423,8 @@ script k8_orla
   hide 14
   memory off
   wait 20
-  text "The hall goes grey again. The statue is only a statue, with its lamp held up."
   cast pell osk
-  text "Pell[sad]: Orla. The first keeper. The Clockwrights put a person in the Clock and wrote her down as a machine."
+  text "Pell[sad]: Orla. The first keeper. They put a person in the Clock and wrote her down as a machine."
   text "Osk[sad]: 'I'll keep all of it.' I've heard that before. Off Sallow, with her baskets. Off Corvane, counting his stars."
   text "Mira[sad]: Off me. At the Rime."
   uncast
@@ -445,37 +438,28 @@ script k8_tobiah
   ifnot K8_ORLA -> notyet
   if K8_TOBIAH -> again
   setflag K8_TOBIAH
-  text "Far down the row, an old man in a keeper's coat sits on the plinth instead of standing on it, his elbows on his knees. TOBIAH WAKE. THE RIME LIGHT."
-  text "The flame leans to Mira's hand."
+  text "Far down the row, an old keeper sits on his plinth instead of standing on it. TOBIAH WAKE. THE RIME LIGHT. The flame leans to Mira's hand."
   memory on
   spawn 11 tobiah 16 15 down
   spawn 12 orla 17 15 left
   pose 11 sit
   wait 30
-  text "A chair in the middle of a great round floor. An old man is waking in it, slowly, the way you wake after a fever. Beside him stands a woman made of light, with her hand on the back of the chair."
-  text "It's the young woman from the first statue. She hasn't aged at all. She only looks tired."
-  text "Orla: Morning, Tobiah."
-  text "Tobiah: Is it? Down here? How would you know?"
-  text "Orla: The tide turned an hour ago. I felt it go. Thank you for the night. I slept. I'd forgotten what it was like."
-  text "Tobiah: You're welcome to it. I'll be three days getting over it, at my age."
-  text "Tobiah: Orla. I'd better tell you now. They're sealing the Gate behind me."
-  text "Orla: Who are?"
-  text "Tobiah: The Admiralty. The new one, with the ledgers. They've taken the five towers under their Lamp Act, and they've ruled the Brindle hole a drowning place. No more keepers going down it."
-  text "Tobiah: They think the last one drowned. The last one was me. I tried to tell them. They wrote it down very politely and sealed the door."
+  text "An old man wakes in a chair on a great round floor. Beside him, made of light, stands the young woman from the first statue: not a day older, only tired."
+  text "Orla: Morning, Tobiah. The tide turned an hour ago. Thank you for the night. I slept."
+  text "Tobiah: Orla, they're sealing the Gate behind me. The Admiralty, the new one with the ledgers. They've ruled the Brindle hole a drowning place. They think the last keeper down drowned. The last one was me."
   text "Orla: Then who comes next winter?"
-  text "Tobiah: ...I don't know, Orla. I don't know who comes next winter."
-  text "The woman of light is quiet for a while. Then she lifts her chin, the way she did in front of the Clockwrights."
+  text "Tobiah: ...I don't know, Orla."
   pose 11 none
   pose 12 armsup
+  text "She lifts her chin, the way she did before the Clockwrights."
   text "Orla: Then I'll keep it alone. I always said I could."
   hide 11
   hide 12
   memory off
   wait 20
   cast pell tamsin
-  text "Pell[sad]: The year's cut small in the side of the plinth. A hundred and three years ago. 'A Warden unwound', the Codex said. Not the towers. Nobody came down to wind her."
-  text "Tamsin[sad]: The Lamp Act. Article Nine: hazards to navigation to be sealed. I copied it out a hundred times for my examinations. I never asked what the hazard was."
-  text "Tamsin[sad]: We did this. Before Corvane was born. And then he spent his life fighting the thing we made."
+  text "Pell[sad]: A hundred and three years ago. 'A Warden unwound', the Codex said. Not the towers. Nobody came down to wind her."
+  text "Tamsin[sad]: The Lamp Act, Article Nine: hazards to navigation to be sealed. I copied it out for my examinations and never asked what the hazard was. We did this, before Corvane was born."
   uncast
   end
 again:
@@ -491,32 +475,27 @@ script k8_liss
   ifnot K8_TOBIAH -> notyet
   if K8_LISS -> again
   setflag K8_LISS
-  text "A woman in a navy keeper's coat with the brass buttons done up wrong, as if she dressed in a hurry. A tin lantern pin on her collar."
-  text "LISS TOLLE. THE RIME LIGHT."
-  text "Mira stands in front of it a long time. Nobody says anything. Then she puts out her hand."
+  text "A woman in a navy keeper's coat, the buttons done up wrong, a tin lantern pin on her collar. LISS TOLLE. THE RIME LIGHT."
+  text "Mira stands before it a long time. Then she puts out her hand."
   memory on
   spawn 11 liss 24 15 down
   pose 11 sit
   wait 40
-  text "The Rime Light's lamp room, at night. Frost on every pane. A woman in the keeper's chair beside the great lens, a blanket round her shoulders and a mug of something gone cold at her feet."
-  text "In the lens, where the flame should be white, the light is burning low and blue. Something is in it. Something is drinking."
-  text "Liss: There you are. I knew you'd come up tonight. You've been at the wick all week."
-  text "Liss: I don't know what you are. I think you're hungry. I think something a long way down is hungry and you're its mouth."
-  text "Liss: Well. You can't have the lamp. The Shelf reads by it. But you can have a little of me, if it'll keep you quiet till spring. Here."
-  text "She leans forward and puts her hands round the lamp as if it were a cold child, and begins to sing, very low, the last verse."
+  text "The Rime Light's lamp room at night, frost on every pane. In the lens, the light burns low and blue. Something in it is drinking."
+  text "Liss: There you are. I don't know what you are. I think something a long way down is hungry, and you're its mouth."
+  text "Liss: You can't have the lamp. The Shelf reads by it. But you can have a little of me, if it'll keep you quiet till spring."
+  text "She puts her hands round the lamp like a cold child, and sings to it, very low, the last verse."
   pose 11 armsup
-  text "The blue in the lens goes paler. White creeps back into it. Liss's voice gets quieter, and quieter, and doesn't stop."
+  text "White creeps back into the lens. Liss's voice gets quieter, and quieter, and doesn't stop."
   hide 11
   wait 40
-  text "Dawn on the Rime Light. The lamp burning clear and white over the ice."
-  text "The keeper's chair, empty. The blanket on the floor. The mug, still at its foot, and the lamp burning on without her."
+  text "Dawn. The lamp burns clear and white over the ice. The keeper's chair is empty."
   memory off
   wait 30
   text "Mira[sad]: ...Lost on the ice. That's what they told Father."
   cast tamsin
-  text "Tamsin[sad]: That's what the spring report said. 'Keeper L. Tolle, lost on the ice in weather, presumed drowned.' In somebody's careful hand."
+  text "Tamsin[sad]: 'Keeper L. Tolle, lost on the ice in weather, presumed drowned.' In somebody's careful hand."
   text "Tamsin doesn't say whose hand. She doesn't have to."
-  text "Mira[sad]: She gave it to the light. All of it. And the light didn't give any back."
   text "Mira unpins the tin lantern from her collar, and holds it for a moment, and pins it back."
   uncast
   end
@@ -533,37 +512,32 @@ script k8_hob
   ifnot K8_LISS -> notyet
   if K8_HOB -> again
   setflag K8_HOB
-  text "A man of forty or so, his beard going grey at the chin, a wick-trimmer in one hand. His sleeves are rolled up. He looks as if he's just been told a joke."
-  text "HOB TOLLE. BRINDLE."
+  text "A man of forty, his beard greying at the chin, sleeves rolled, a wick-trimmer in one hand. HOB TOLLE. BRINDLE."
   cast osk pell
-  text "Osk[angry]: Him? He's not dead. He's in his bed in Brindle complaining about porridge."
-  text "Pell[sad]: Every keeper. Not every dead keeper. Every light that's ever come down the chain."
+  text "Osk[angry]: Him? He's in his bed in Brindle complaining about porridge."
+  text "Pell[sad]: Every keeper. Not every dead keeper."
   text "Mira puts out her hand."
   memory on
   spawn 11 hob 24 16 up
   pose 11 kneel
   wait 30
-  text "Brindle's lamp room, at dawn. Grey light on the sea, the sea right up under the harbour wall where it belongs, the gulls going."
-  text "Hob trims the wick of the little lamp, and on the floor by his boots, in a fish basket lined with a blanket, a baby with a great deal of hair is trying to eat her own foot."
+  text "Brindle's lamp room at dawn, the sea right up under the harbour wall. On the floor, in a fish basket, a baby with a great deal of hair is trying to eat her own foot."
   text "Hob: Morning. Don't eat that. You'll want it later, for stairs."
   pose 11 none
-  text "He finishes the wick. He shuts the lamp. And then, not loud, the way you'd talk to a dog you liked, Father sings to the lamp."
+  text "He trims the wick, shuts the lamp, and sings to it, not loud, the way you'd talk to a dog you liked."
   music keeper
   text "\"Wake, little lamp, and look about; the night came in, the tide went out. Go round, go round for everyone, and I'll be here when day is done.\""
-  text "The baby stops eating her foot and listens."
-  text "Hob: That's the first verse, Mira. That's the morning one. You'll have it when the lamp's yours. Not before. Your mother made me promise."
-  text "Hob: ...She says you'll have it sooner than I think. She's usually right. Don't tell her I said so."
+  text "Hob: That's the first verse, Mira. The morning one. You'll have it when the lamp's yours. Your mother made me promise."
   hide 11
   memory off
   wait 30
   music clock
-  text "Mira stands with her hand still out toward the little flame. Then she says it over, once, carefully, the way she learned the others, and it fits the tune she's known all her life like a hand in a glove."
+  text "Mira says it over, once, carefully, and it fits the tune she's known all her life like a hand in a glove."
   setflag VERSE1
   sfx learn
   text "Mira learned the first verse of the Keeper's Song."
-  text "Mira[sad]: Every morning, from the bottom of the stair. And I never once heard the words."
-  text "Pell[sad]: Down the chain. Every morning for thirty years, Hob sang to his lamp, and the light ran down to the Clock with the song in it."
-  text "Mira[sad]: She's heard all of them. Every keeper's song, every morning, for a thousand years. And she kept every one."
+  text "Pell[sad]: Every morning for thirty years Hob sang to his lamp, and the light ran down to the Clock with the song in it."
+  text "Mira[sad]: Every keeper's song, every morning, for a thousand years. And she kept every one."
   uncast
   end
 again:
@@ -580,24 +554,20 @@ script k8_plinth
   if GAME_CLEAR -> clear
   if K8_PLINTH -> again
   setflag K8_PLINTH
-  text "At the very end of the row, a new plinth. The stone is still white with dust, and the chips from the cutting lie round its foot."
-  text "No statue. No flame. Just the name, cut fresh and sharp."
+  text "At the end of the row, a new plinth, still white with dust, the chips of the cutting round its foot. No statue. No flame. Just the name, cut fresh."
   text "MIRA TOLLE."
-  text "Nobody moves."
   music none
   text "Voice: There you are."
-  text "The voice comes from everywhere at once: from the statues, from the little flames, from the brass under their feet. A woman's voice, warm, tired, very kind."
-  text "Voice: I've kept a place for you. Right at the end, where I can see you. I keep all of them, keeper. I'll keep you too. I'll keep you safe."
-  text "Voice: Come down. I left the lamps lit for you all the way."
+  text "The voice comes from everywhere at once: the statues, the flames, the brass underfoot. A woman's voice, warm, tired, very kind."
+  text "Voice: I've kept a place for you, right at the end, where I can see you. I'll keep you safe. Come down. I left the lamps lit for you all the way."
   sfx rumble
   shake 16
   call tw_clock_keepers_open
   text "At the end of the hall, a shutter the height of a tower slides up, and blue light comes out from behind it."
   music clock
   cast osk
-  text "Osk[angry]: No. That's... no. You're not going down there to stand on a box."
-  text "Mira[happy]: I'm not going to stand on a box, Osk."
-  text "Mira[sad]: I'm going to go down and tell her she can stop."
+  text "Osk[angry]: No. You're not going down there to stand on a box."
+  text "Mira[sad]: I'm not going to stand on a box, Osk. I'm going to go down and tell her she can stop."
   uncast
   end
 again:
@@ -878,10 +848,10 @@ script w8_osk
   text "The north well is full of black water to the brim. Down there somewhere, a long way, a counterweight hangs on its chain."
   emote player anger 40
   text "Osk[angry]: Flooded. Of course it is."
-  text "He takes the oilskin sleeve out of his pack and pulls it on over his tail, the way he did on the Halvard, the first day, a lifetime ago."
-  text "Osk[sad]: My father went down with the Skerry burning over him. I used to think that meant the light didn't help. That it was burning and he drowned anyway."
+  text "He pulls the oilskin sleeve on over his tail, the way he did on the Halvard, a lifetime ago."
+  text "Osk[sad]: My father went down with the Skerry burning over him. I used to think that meant the light didn't help."
   text "Osk[sad]: ...It didn't have to help. He wasn't diving for the light. He was diving for us."
-  text "Osk breathes in, and in, and in, till his ribs creak. Then he goes down into the black water without a splash."
+  text "Osk breathes in till his ribs creak, and goes down into the black water without a splash."
   fadeout
   wait 90
   sfx rumble
@@ -906,12 +876,10 @@ script w8_pell
   ifnot W8_GO_PELL -> hint
   text "The east well is shut with a lid of brass, and on the lid, twelve rings of Clockwright figures, one inside the next, like the rings of a tree."
   pose player kneel
-  text "Pell kneels and starts to read. He gets as far as the fourth ring, and takes out his notebook and the pencil, and starts the working on the back page under the six names."
-  text "He gets as far as the seventh ring. The working fills the page. He turns it over."
-  text "Pell[sad]: It's a sum. All twelve rings together. If I get all of it, I'll know exactly what each ring's for. It would take a week. Solenne could do it in a day."
-  text "He stops writing."
+  text "Pell kneels and reads, and takes out his notebook, and starts the working on the back page under the six names. By the seventh ring the page is full."
+  text "Pell[sad]: It's a sum, all twelve rings together. It would take a week. Solenne could do it in a day."
   text "Pell[sad]: At the fort, the page. I burned it without finishing the translation. I didn't know what it said. I knew what it was for."
-  text "Pell[happy]: I know what this is for. It opens the well. Nobody puts twelve rings on a lid unless they want somebody to open it who's willing to try."
+  text "Pell[happy]: I know what this is for. Nobody puts twelve rings on a lid unless they want it opened by somebody willing to try."
   text "He puts the pencil behind his ear and turns the rings he's sure of. Then he turns the five he isn't, the way they feel right under his fingers."
   sfx puzzle
   text "The lid sinks with a sigh of old air, and somewhere below, a counterweight drops."
@@ -933,7 +901,6 @@ script w8_tamsin
   text "The south well is barred with an iron grate, newer than anything else down here: a hundred years new. Across the grate, a lead seal, stamped with a fouled anchor."
   emote player anger 40
   text "Tamsin[angry]: The Admiralty seal. Article Nine. 'Hazards to navigation to be sealed, by order, and the seal not to be broken but by order.'"
-  text "Tamsin[sad]: A hundred times, for the examinations. I could write it in my sleep. I think I have."
   text "She reaches for the seal, and stops, with her hand an inch from it, the way she was taught to stop."
   pose player armsup
   text "Then she draws her pistol, and knocks the seal off the grate with the butt of it, three hard blows."
@@ -955,11 +922,11 @@ done:
 script w8_mira
   if WL_MIRA -> done
   ifnot W8_GO_MIRA -> hint
-  text "The west well has no light in it at all. Not even the conduits. The dark at the bottom of it is the kind that drinks a lantern's light before it reaches the floor."
+  text "The west well has no light in it at all, the kind of dark that drinks a lantern's light before it reaches the floor."
   text "The counterweight isn't a weight. It's a cradle on the chain, brass, the shape of a lamp."
   emote player excl 40
-  text "Mira[surprised]: Oh. It wants a light. It doesn't want a weight. It wants a light to carry down."
-  text "She looks at her lantern. She's carried it out of Brindle, over the flats, through the abbey and the Archive and the fort, up five towers. She's never once put it down where she couldn't reach it."
+  text "Mira[surprised]: Oh. It doesn't want a weight. It wants a light to carry down."
+  text "She looks at her lantern. She's carried it from Brindle up five towers, and never once put it down where she couldn't reach it."
   text "Mira[happy]: It's all right. It's only lent."
   pose player kneel
   text "She sets the lantern in the cradle. The cradle sinks into the dark with her light in it, smaller, and smaller, and gone, and somewhere below, a counterweight drops."

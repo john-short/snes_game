@@ -850,6 +850,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
   it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.
   Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.
+- Painted rooms: a large solid area of new colours on 8x8 tiles that also hold another palette's pixels (a cast
+  shadow over a statue) can push that palette's colours out of Tileset.unify's palette 7 (15 kept, by count):
+  the stone came out gold. Keep such tiles' pixel mix as it was, or check maps_png after the change.
 - A `# comment` in an .evt line with an apostrophe (`Sing's`) breaks scriptc (shlex: "No closing quotation").
 - The sound bank is full to $CFFF (Dec 15): a new SFX costs its bytes padded to whole bars plus 2 table bytes;
   free room by trimming notes in sfx.mml or dropping an unused SFX (SFX ids are by name, so removing one is safe).
@@ -868,3 +871,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **A script that rewrites a tools/art module and re-imports it within the same second can load the stale .pyc.**
   Python checks a cached module by source mtime (whole seconds) and size; a same-length text edit (a map row recoloured)
   keeps both, so cast_construct built the old map. Delete `tools/art/__pycache__` after scripted map edits.
+- Anonymous labels are asar style: `++` is its own label, not "the second `+`". `bra ++` jumps to the next line
+  that is literally `++`, which may be far away (clockfx PendOne's speed-1 branch skipped the whole bob update and
+  froze ledge 1's pendulum at its home x, Dec 15). For a two-way branch use named `@` labels.

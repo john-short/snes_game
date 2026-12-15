@@ -1411,16 +1411,41 @@ def express(key, base, expr):
 
 # Sallow r17: a hand repaint (hand_faces.MAPS, won 3-0 over the skull face). Its expressions stamp on that map:
 # near eye lid row 17 x 19-23, far eye x 28-30, brows row 16, mouth row 27 x 23-26.
-SALLOW_HAND = {   # expr: list of (x, y, rows)
-    'happy': [(19, 18, ['mkkkm']), (28, 18, ['kkm']), (21, 26, ['_k____k']), (22, 27, ['kWWWWk']),
-              (22, 28, ['lkkkkl'])],
-    'sad': [(19, 15, ['___b']), (22, 16, ['l']), (28, 15, ['b']), (28, 16, ['l']), (22, 27, ['lkkkkl']),
-            (22, 28, ['k____k'])],
-    'angry': [(19, 16, ['bb__']), (21, 17, ['cc']), (28, 16, ['_bb']), (28, 17, ['c']), (25, 15, ['m']),
-              (22, 27, ['kkkkkk']), (22, 28, ['s____s'])],
-    'surprised': [(19, 15, ['bccb']), (19, 16, ['llll']), (28, 15, ['cbb']), (28, 16, ['lll']),
-                  (19, 18, ['kWDWk']), (20, 19, ['kkk']), (22, 26, ['_kk_']), (22, 27, ['kDDk']),
-                  (22, 28, ['lkkl'])],
+SALLOW_HAND = {   # r19 redraw: near eye rows 17-19 x 21-25, far x 29-31, brows row 16, mouth row 28 x 25-28
+    'happy': [(22, 19, ['hhh']), (24, 27, ['k____k']), (25, 28, ['kkkk']), (24, 29, ['l____l'])],
+    'sad': [(24, 15, ['a']), (24, 16, ['l']), (28, 15, ['a']), (28, 16, ['l']), (23, 30, ['k______k'])],
+    'angry': [(21, 15, ['aa']), (23, 16, ['aa']), (28, 16, ['a']), (29, 15, ['aa']), (24, 28, ['kDDDDk'])],
+    'surprised': [(21, 14, ['aaaa']), (21, 15, ['llll']), (21, 16, ['llll']), (28, 14, ['aaa']), (28, 15, ['lll']),
+                  (28, 16, ['lll']), (25, 27, ['_kk']), (25, 28, ['kDDk']), (25, 29, ['_kk']), (24, 29, ['l____l'])],
+}
+
+
+# Solenne r19: redrawn head (three-quarter, chin lifted, clear eyes inside the lenses, a warm smile; won 3-0).
+# Lenses x 19-24 and 27-30 rows 15-19, brows row 14, mouth row 26 x 24-27 with its corners at (23|28, 25).
+SOLENNE_HAND = {
+    'happy': [(20, 20, ['hh']), (23, 25, ['k____k']), (24, 26, ['kDDk']), (25, 27, ['kk'])],
+    'sad': [(22, 13, ['a']), (22, 14, ['l']), (28, 13, ['a']), (28, 14, ['l']), (23, 25, ['l____l']),
+            (24, 26, ['lkkl']), (23, 27, ['k____k'])],
+    'angry': [(20, 13, ['a']), (21, 14, ['aa']), (28, 14, ['a']), (29, 13, ['a']), (23, 25, ['l____l']),
+              (23, 26, ['kkkkkk']), (23, 27, ['k____k'])],
+    'surprised': [(20, 12, ['aaa']), (20, 13, ['lll']), (20, 14, ['lll']), (28, 12, ['aa']), (28, 13, ['ll']),
+                  (28, 14, ['ll']), (23, 25, ['l____l']), (24, 26, ['lkkl']), (24, 27, ['kDDk']), (25, 28, ['kk'])],
+}
+
+
+# Pell r19: redrawn head (three-quarter, chin up, windswept hair, an open grin; won 3-0). Near eye rows 16-18
+# x 20-24, far x 29-31, brows row 15, grin rows 24-27 x 23-30 (cleared first where the mouth changes).
+_PELL_CLEAR = [(22, 24, ['llllllllll']), (22, 25, ['llllllllll']), (22, 26, ['llllllllll']), (22, 27, ['llllllllll'])]
+PELL_HAND = {
+    'happy': _PELL_CLEAR + [(21, 18, ['hhh']), (20, 14, ['aaaa']), (20, 15, ['llll']), (22, 24, ['kk______kk']),
+                            (23, 25, ['kWWWWWWk']), (24, 26, ['kDDDDk']), (25, 27, ['kkkk'])],
+    'sad': _PELL_CLEAR + [(23, 14, ['a']), (23, 15, ['l']), (29, 14, ['a']), (29, 15, ['l']), (25, 25, ['kkkk']),
+                          (24, 26, ['k____k'])],
+    'angry': _PELL_CLEAR + [(20, 14, ['aa']), (20, 15, ['llaa']), (29, 15, ['a']), (30, 14, ['aa']), (30, 15, ['l']),
+                            (24, 25, ['kDDDDk']), (24, 26, ['k____k'])],
+    'surprised': _PELL_CLEAR + [(20, 13, ['aaaa']), (20, 14, ['llll']), (20, 15, ['llll']), (29, 13, ['aaa']),
+                                (29, 14, ['lll']), (29, 15, ['lll']), (26, 24, ['kk']), (25, 25, ['kDDk']),
+                                (26, 26, ['kk'])],
 }
 
 
@@ -1447,6 +1472,8 @@ def _hand_features(table):
 
 
 sallow_hand_features = _hand_features(SALLOW_HAND)
+solenne_hand_features = _hand_features(SOLENNE_HAND)
+pell_hand_features = _hand_features(PELL_HAND)
 tamsin_hand_features = _hand_features(TAMSIN_HAND)
 
 PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow3d, sallow_hand_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
@@ -1487,6 +1514,8 @@ for _k in ('rhee', 'fenwick', 'brannock', 'orme', 'solenne', 'tidewife'):     # 
     PAINTERS[_k] = (skull_over(_k, PAINTERS[_k][0]), PAINTERS[_k][1])
 # r18 hand-drawn heads: their expressions stamp from their own tables
 PAINTERS['tamsin'] = (PAINTERS['tamsin'][0], tamsin_hand_features)
+PAINTERS['solenne'] = (PAINTERS['solenne'][0], solenne_hand_features)
+PAINTERS['pell'] = (PAINTERS['pell'][0], pell_hand_features)
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops

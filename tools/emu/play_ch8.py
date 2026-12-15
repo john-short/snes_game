@@ -311,15 +311,16 @@ def bob_actor(p, row):
 
 def pendulum(p, walk):
     """Cross the three ledges, hopping niche to niche when the swing allows (field/clockfx.asm: one swing is 256
-    frames, phase frame_count + home_y). A catch is a fight and then a niche; the hops just carry on from there."""
+    frames, 512 for a speed-1 bob, phase frame_count + home_y). A catch is a fight and then a niche; the hops just carry on from there."""
     d = p.d
     home, p.home = p.home, None            # a trip home mid-shaft would cross the ledges untimed: heal in place
     speed = [1.75]                         # px a frame while walking (a step is about 9 frames), measured on each hop
 
     def hop(i, a, b):
         rec = {}
-        for _ in range(256):               # one whole swing, keyed by the frame counter
-            rec[d.r16('frame_count') & 255] = d.r16('actor_x', 2 * i)
+        per = 512 if d.r16('actor_speed', 2 * i) & 0xFF == 1 else 256   # speed 1: half rate (ledge 1, p8_init)
+        for _ in range(per):               # one whole swing, keyed by the frame counter
+            rec[d.r16('frame_count') & (per - 1)] = d.r16('actor_x', 2 * i)
             d.wait(1)
         dist = abs(b[0] - a[0]) * 16 + 32  # along the ledge, plus down onto it and up off it
         T = int(dist / speed[0]) + 20
@@ -327,8 +328,8 @@ def pendulum(p, walk):
         now = d.r16('frame_count')
         best = None
         for clear in (PEND_CLEAR, 24):
-            for k in range(256):
-                if all(abs(rec.get((now + k + t) & 255, 9999) - (x0 + (x1 - x0) * t / T)) >= clear
+            for k in range(per):
+                if all(abs(rec.get((now + k + t) & (per - 1), 9999) - (x0 + (x1 - x0) * t / T)) >= clear
                        for t in range(T)):
                     best = k
                     break

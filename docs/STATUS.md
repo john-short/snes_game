@@ -305,7 +305,12 @@ What changed and why: docs/ECONOMY.md.
 - Art fix r2c: plate floors greyed (`_grey_plates`, ground slots 2-7/13-14 of brass/ember/ember_low 45% to grey).
   Floor saturation on screen: escapement 0.17, gears 0.22, pendulum 0.14, keepers 0.20, wells 0.19, crown 0.17,
   heart 0.30 (was 0.28-0.36; STYLE_GUIDE ground budget 0.35).
-- Pendulums are live `swing` actors (build thread); the Warden fight shows the painted Mode 7 face
+- Art fix r3 (review r3 7.5/10, milestones/ch8-art-r3): `clock` backdrop floor greyed (battle floor S 0.16 vs field
+  0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
+  points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
+  band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Pendulums are live `swing` actors (build thread); ledge 1's bob is speed 1 (`speed 1 1` in p8_init: half rate, the
+  teaching ledge; play_ch8 times it over 512 frames); BtM7Init points ch2 at `M7ClockGlowHdma` for flag 4. The Warden fight shows the painted Mode 7 face
   (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
@@ -817,6 +822,10 @@ What changed and why: docs/ECONOMY.md.
   attack); KO collapses onto the forearms with the head hung and the weapon dropped (was a flat slab); brows and
   mouths per pose (angry / pain / happy, grit / shout / smile); Tamsin's coat shows a pale lining, brass hem and
   lighter lapels; Osk's KO lies lower (propped, he read as a resting dog).
+- Battle party r5 (milestones/battle-party-r5): Tamsin's hair and skin a step lighter (coat as agreed; ART_STYLE 2);
+  Osk's harpoon dark red with an amber edge, warm dark trousers, tail shorter and curling up; smears are wedges
+  from the hand; per-hero victory beat 2 and per-hero cast poses; Tamsin's wind-up cocked by the shoulder, a 7 px
+  muzzle flash.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
@@ -863,6 +872,10 @@ What changed and why: docs/ECONOMY.md.
 - r7 (Ch7 art r2 P2-6): the Long Gun is `navalgun:long` (a four-truck naval carriage; the Ch6 Bombard keeps the
   sledge), the Gun Captain is drawn at 54 px (1.35x; `captain:marine`), Corvane keeps the 60 px human-boss
   allowance, and `meridian_guns` places the Captain between the two guns (pos override) instead of on gun 2.
+- r8 (portrait costume pass, Dec 15): Proctor Fenwick has his own sheet (`fenwick`, palette 44 plum, spectacles;
+  lantern_1 and the ending), Brannock a red sash (`sash` is now 2 px wide), Tamsin's hair and skin one step lighter
+  to match battle. Vash keeps epaulettes and buttons: a gold sash between them read as a 'Z' at 16 px. Orla's song
+  picture: a four-value robe with folds, lit brass hair, a warm rim from the dial (Ch8 art r3).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -1081,6 +1094,9 @@ What changed and why: docs/ECONOMY.md.
   bastions' feet, a cart at the gate, a tarp stack, a barrel.
 - Seagate: a quay over the mud where the sea was (`quay_kerb` decal with steps down, floor kind `mud`), bollards, a
   boat on its side in the mud, a heaped net, the tide's last puddles.
+  Dec 15 (ch5-6 field art r1 #16): a timber slipway down from the steps sinking into the mud, tide and wrack
+  lines in short runs below the quay (inlays `slip`, `tide`), rust-dark mooring rings on the quay face. fort_sea
+  is at 976/1024 tiles: every marked mud cell is unique, so keep basin detail in short runs.
 - The Kestrel's cabin is painted (`ts_fort` room `kestrel`, tileset `fort_kestrel`): hull frames and strakes
   (wall kind `hull`), three brass ports, Tamsin's table and log, the sea chest, the cot, cargo shifted when she
   heeled, the nest in the straw, the moon down the hatch. Signs and triggers kept; the chest moved to (13, 8).
