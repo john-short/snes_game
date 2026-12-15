@@ -386,8 +386,7 @@ shut:
   text "The Hall of Keepers."
   text "Statues on plinths, in two long rows, as far as the light goes. Men and women in keepers' coats of every cut there has ever been. Some hold lamps. Some hold logbooks. One holds a baby."
   text "In front of each one a little flame burns in a brass cup, trimmed and steady."
-  text "Mira reads the nearest plinth, and the next, and the next."
-  text "Mira[surprised]: They're keepers. Every one. Gale Rock, Skerry, Mire, the Lantern... there's a keeper of the little light at Gallow. Every keeper there's ever been."
+  text "Mira[surprised]: They're keepers. Gale Rock, Skerry, Mire, the Lantern, the little light at Gallow... every keeper there's ever been."
   cast pell
   text "Pell[surprised]: Every one? There'd be thousands."
   text "Mira[sad]: There are thousands."
@@ -408,18 +407,14 @@ script k8_orla
   spawn 14 robed 11 16 left
   pose 11 armsup
   wait 30
-  text "Three robed figures stand in a half-ring, their hoods down over faces that the memory doesn't keep. The young woman stands in front of them with her lamp."
+  text "Three robed figures in a half-ring, their faces lost to the memory. The young woman stands before them with her lamp."
   text "Clockwright: It is finished, Orla. The Clock turns. The five towers wind it, and it keeps the tides. It wants only one more thing, and that is a keeper at its heart."
   text "Orla: I know. I've been listening outside your door for a month. Choose me."
-  text "Clockwright: You're very young."
-  text "Orla: I'm the best keeper on the sea. Ask anyone. Ask the lamp."
-  text "Clockwright: Listen to me first. One keeper can't keep a light forever. No one can. Every long winter, someone must come down the stair and sit one night in your chair, and give the Clock a night of their own light, so that you can rest."
-  text "Clockwright: That is the rite. Write it on the towers. Teach it to the keepers. If no one comes..."
+  text "Clockwright: Listen first. No one can keep a light forever. Every long winter, someone must come down and sit one night in your chair, and give the Clock their own light, so that you can rest. That is the rite. If no one comes..."
   text "Orla: Then I'll keep it."
   text "Orla: I won't need a night. I won't need resting. Set me in the Clock and I'll keep it, all of it, and you'll never need another keeper as long as the sea is wet."
   pose 12 bow
   pose 14 bow
-  text "The robed figures look at one another."
   text "Clockwright: That's not how a light works, child."
   text "Orla: Then I'll be the first one it works for."
   text "She laughs. It's a good laugh."
@@ -429,7 +424,6 @@ script k8_orla
   hide 14
   memory off
   wait 20
-  text "The hall goes grey again. The statue is only a statue, with its lamp held up."
   cast pell osk
   text "Pell[sad]: Orla. The first keeper. The Clockwrights put a person in the Clock and wrote her down as a machine."
   text "Osk[sad]: 'I'll keep all of it.' I've heard that before. Off Sallow, with her baskets. Off Corvane, counting his stars."
@@ -452,19 +446,15 @@ script k8_tobiah
   spawn 12 orla 17 15 left
   pose 11 sit
   wait 30
-  text "A chair in the middle of a great round floor. An old man is waking in it, slowly, the way you wake after a fever. Beside him stands a woman made of light, with her hand on the back of the chair."
-  text "It's the young woman from the first statue. She hasn't aged at all. She only looks tired."
+  text "A chair on a great round floor. An old man is waking in it, slowly, as if from a fever. Beside him, made of light, stands the young woman from the first statue: not a day older, only tired."
   text "Orla: Morning, Tobiah."
   text "Tobiah: Is it? Down here? How would you know?"
-  text "Orla: The tide turned an hour ago. I felt it go. Thank you for the night. I slept. I'd forgotten what it was like."
-  text "Tobiah: You're welcome to it. I'll be three days getting over it, at my age."
-  text "Tobiah: Orla. I'd better tell you now. They're sealing the Gate behind me."
-  text "Orla: Who are?"
-  text "Tobiah: The Admiralty. The new one, with the ledgers. They've taken the five towers under their Lamp Act, and they've ruled the Brindle hole a drowning place. No more keepers going down it."
+  text "Orla: The tide turned an hour ago. Thank you for the night. I slept. I'd forgotten what it was like."
+  text "Tobiah: Orla. I'd better tell you now. They're sealing the Gate behind me. The Admiralty, the new one with the ledgers. They've taken the towers under their Lamp Act and ruled the Brindle hole a drowning place."
   text "Tobiah: They think the last one drowned. The last one was me. I tried to tell them. They wrote it down very politely and sealed the door."
   text "Orla: Then who comes next winter?"
   text "Tobiah: ...I don't know, Orla. I don't know who comes next winter."
-  text "The woman of light is quiet for a while. Then she lifts her chin, the way she did in front of the Clockwrights."
+  text "The woman of light is quiet. Then she lifts her chin, the way she did before the Clockwrights."
   pose 11 none
   pose 12 armsup
   text "Orla: Then I'll keep it alone. I always said I could."
@@ -474,8 +464,7 @@ script k8_tobiah
   wait 20
   cast pell tamsin
   text "Pell[sad]: The year's cut small in the side of the plinth. A hundred and three years ago. 'A Warden unwound', the Codex said. Not the towers. Nobody came down to wind her."
-  text "Tamsin[sad]: The Lamp Act. Article Nine: hazards to navigation to be sealed. I copied it out a hundred times for my examinations. I never asked what the hazard was."
-  text "Tamsin[sad]: We did this. Before Corvane was born. And then he spent his life fighting the thing we made."
+  text "Tamsin[sad]: The Lamp Act, Article Nine: hazards to navigation to be sealed. I copied it out for my examinations and never asked what the hazard was. We did this, before Corvane was born. And he spent his life fighting what we made."
   uncast
   end
 again:
@@ -493,12 +482,12 @@ script k8_liss
   setflag K8_LISS
   text "A woman in a navy keeper's coat with the brass buttons done up wrong, as if she dressed in a hurry. A tin lantern pin on her collar."
   text "LISS TOLLE. THE RIME LIGHT."
-  text "Mira stands in front of it a long time. Nobody says anything. Then she puts out her hand."
+  text "Mira stands before it a long time. Then she puts out her hand."
   memory on
   spawn 11 liss 24 15 down
   pose 11 sit
   wait 40
-  text "The Rime Light's lamp room, at night. Frost on every pane. A woman in the keeper's chair beside the great lens, a blanket round her shoulders and a mug of something gone cold at her feet."
+  text "The Rime Light's lamp room, at night, frost on every pane. A woman in the keeper's chair by the lens, a blanket round her shoulders, a cold mug at her feet."
   text "In the lens, where the flame should be white, the light is burning low and blue. Something is in it. Something is drinking."
   text "Liss: There you are. I knew you'd come up tonight. You've been at the wick all week."
   text "Liss: I don't know what you are. I think you're hungry. I think something a long way down is hungry and you're its mouth."
@@ -508,8 +497,7 @@ script k8_liss
   text "The blue in the lens goes paler. White creeps back into it. Liss's voice gets quieter, and quieter, and doesn't stop."
   hide 11
   wait 40
-  text "Dawn on the Rime Light. The lamp burning clear and white over the ice."
-  text "The keeper's chair, empty. The blanket on the floor. The mug, still at its foot, and the lamp burning on without her."
+  text "Dawn on the Rime Light. The lamp burns clear and white over the ice. The keeper's chair is empty, the blanket on the floor, the mug still at its foot."
   memory off
   wait 30
   text "Mira[sad]: ...Lost on the ice. That's what they told Father."
@@ -552,18 +540,17 @@ script k8_hob
   text "\"Wake, little lamp, and look about; the night came in, the tide went out. Go round, go round for everyone, and I'll be here when day is done.\""
   text "The baby stops eating her foot and listens."
   text "Hob: That's the first verse, Mira. That's the morning one. You'll have it when the lamp's yours. Not before. Your mother made me promise."
-  text "Hob: ...She says you'll have it sooner than I think. She's usually right. Don't tell her I said so."
+  text "Hob: ...She says you'll have it sooner than I think. Don't tell her I said so."
   hide 11
   memory off
   wait 30
   music clock
-  text "Mira stands with her hand still out toward the little flame. Then she says it over, once, carefully, the way she learned the others, and it fits the tune she's known all her life like a hand in a glove."
+  text "Mira says it over, once, carefully, and it fits the tune she's known all her life like a hand in a glove."
   setflag VERSE1
   sfx learn
   text "Mira learned the first verse of the Keeper's Song."
-  text "Mira[sad]: Every morning, from the bottom of the stair. And I never once heard the words."
-  text "Pell[sad]: Down the chain. Every morning for thirty years, Hob sang to his lamp, and the light ran down to the Clock with the song in it."
-  text "Mira[sad]: She's heard all of them. Every keeper's song, every morning, for a thousand years. And she kept every one."
+  text "Pell[sad]: Down the chain. Every morning for thirty years Hob sang to his lamp, and the light ran down to the Clock with the song in it."
+  text "Mira[sad]: Every keeper's song, every morning, for a thousand years. And she kept every one."
   uncast
   end
 again:
@@ -583,10 +570,9 @@ script k8_plinth
   text "At the very end of the row, a new plinth. The stone is still white with dust, and the chips from the cutting lie round its foot."
   text "No statue. No flame. Just the name, cut fresh and sharp."
   text "MIRA TOLLE."
-  text "Nobody moves."
   music none
   text "Voice: There you are."
-  text "The voice comes from everywhere at once: from the statues, from the little flames, from the brass under their feet. A woman's voice, warm, tired, very kind."
+  text "The voice comes from everywhere at once: the statues, the flames, the brass underfoot. A woman's voice, warm, tired, very kind."
   text "Voice: I've kept a place for you. Right at the end, where I can see you. I keep all of them, keeper. I'll keep you too. I'll keep you safe."
   text "Voice: Come down. I left the lamps lit for you all the way."
   sfx rumble
