@@ -652,6 +652,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- **The village tileset is full (1013/1024 tiles).** Brindle can't take new painted pieces (plaza edge,
+  shaped house shadows) without dropping something; prefer map-level fixes there (curves, existing cells).
+- **A per-map look for a shared kit = a tileset variant.** The Halvard decks are `wreck`, `wreck_tar` and
+  `wreck_wet` (ts_wreck.build_wreck(name): deck palette and plank direction differ, everything else is the
+  same art), so hull edges and props always sit on the right deck.
 - Painted rooms (ts_tower_mire / ts_tower_gate): the walk mask `paint_*()['walk']` is per pixel, but the game's
   collision comes from the built metatiles and is coarser at the edges (a ship's rail ring loses a whole cell at the
   ends). Place warps and triggers by the nav grid (`Nav.grid(map)`, which reads the built tileset), not by the
@@ -664,6 +669,9 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
+- A bot "stuck" at a gated passage usually means the gate's talk never ran, not a map change: on gull_2 the bot reached
+  the sluice (40,4) facing right, the turn-up tap was dropped, and the cut stayed flooded ("warp -> gull_2 (30,20)
+  (expected gull_3)" loops). play_ch1 now checks F_DRAINED and retries the talk; check the gate flag in any new bot step.
 
 - Sound memory is full to the byte (samples end about $CFD9 of $CFFF). A new SFX costs its bytes there too; repeat an
   existing SFX from the script (`sfx cannon`, `wait 14`, `sfx cannon`) rather than writing a long new one. Lowering a
