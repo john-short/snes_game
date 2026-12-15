@@ -291,9 +291,11 @@ What changed and why: docs/ECONOMY.md.
 - Art fix r2b: heart face with all twelve numerals and hour bars; `heart` backdrop redrawn as the whole dial in
   perspective (numerals, ring, hands); escapement works wall 384 px with a governor and a gauge. Warden size/idle
   passed to the sprite and Ch8 build threads.
-- Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
-  timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
-  use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
+- Art fix r2c: plate floors greyed (`_grey_plates`, ground slots 2-7/13-14 of brass/ember/ember_low 45% to grey).
+  Floor saturation on screen: escapement 0.17, gears 0.22, pendulum 0.14, keepers 0.20, wells 0.19, crown 0.17,
+  heart 0.30 (was 0.28-0.36; STYLE_GUIDE ground budget 0.35).
+- Pendulums are live `swing` actors (build thread); the Warden fight shows the painted Mode 7 face
+  (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
@@ -751,6 +753,12 @@ What changed and why: docs/ECONOMY.md.
   colour identities"; field palette 3 and the portrait are owned by the sprite and portrait threads, told Dec 15).
   Hurt reads by silhouette: torso and head thrown back, back arm flung up behind, weapon hand dropped with the
   blade trailing down, front arm below the chin (at chest height it crossed the 3/4 face). Open: no hand edits.
+- Battle party r3 (milestones/battle-party-r3): blind review before 6/6/6. Attack animation: wind-up hold, smear arc
+  (Osk speed lines, Tamsin snap-aim), impact, follow-through (Tamsin recoil and smoke), frames 11-13 in `$F1`;
+  per-hero victory with a two-beat pump; solid 2 px blades (diagonal offsets made a ladder), dark-wood harpoon, 9 px
+  steel pistol; Tamsin's hair and coat light up a step; dark backdrops lift the outline (`scene_palette`). The
+  engine's ground shadows (`BtDrawShadows`) were already there; offline sheets now draw them. Open: KO poses share
+  one template; hurt still reads small to reviewers.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
