@@ -346,36 +346,43 @@ def pilgrim_road():
             if f < 1:
                 m.set(x, y, 'isle')
     tidy(m, 'isle', passes=4)
-    # the causeway: three slabs wide, a smooth curve between the old waypoints (early-art r2: it was
-    # straight and 45-degree legs, a stair-step); sunk in places
-    pts = [(17, 71), (17, 64), (13, 57), (11.5, 50), (13, 44), (17.5, 38), (18, 30), (14.5, 24), (13, 16),
-           (15, 10), (18, 5), (18, 0)]
-    P = [pts[0]] + pts + [pts[-1]]
-    cells = []
-    for i in range(1, len(P) - 2):
-        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
-        n = int(max(abs(p2[0] - p1[0]), abs(p2[1] - p1[1])) * 4) + 1
-        for k in range(n + 1):
-            u = k / n
-            c = [0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
-                        + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)]
-            cell = (int(round(c[0])), int(round(c[1])))
-            if not cells or cells[-1] != cell:
-                cells.append(cell)
+    # the causeway: a curve through the old waypoints drawn as straight and 1:2 runs of a 2-cell road
+    # with their own edge pieces (mapkit.slope_run, ts_seabed slope pieces), so its edges never step at
+    # cell corners (early-art r2 re-check); sunk in places
+    from mapkit import slope_run
+    pts = [(18, 0), (18, 5), (15, 10), (13, 16), (14.5, 24), (18, 30), (17.5, 38), (13, 44), (11.5, 50), (13, 57),
+           (17, 64), (17, 71)]
+    def want_x(y):
+        for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+            if ya <= y <= yb:
+                return xa + (xb - xa) * (y - ya) / max(1, yb - ya)
+        return pts[-1][0]
+    on = set(MUDS) | {'causeway'}
+    p = (17, 0)                                        # top-left of the 2x2 brush
+    while p[1] < 72:
+        x, y = p
+        d = want_x(y + 2) - 0.5 - x
+        if d >= 0.75:
+            p = slope_run(m, x, y, 1, 1, 2, t='causeway', on=on)
+        elif d <= -0.75:
+            p = slope_run(m, x, y, 1, -1, 2, t='causeway', on=on)
+        else:
+            m.runs((x, y), [(1, 0, 1)], 'causeway', on=on)
+            p = (x, y + 2)
+    cells = [(x, y) for y in range(72) for x in range(36) if str(m.get(x, y)).startswith('causeway')]
     sunk = set()
     for (y0, y1) in ((65, 67), (48, 51), (31, 34), (16, 18)):
         sunk.update(range(y0, y1 + 1))
     for (x, y) in cells:
         if y in sunk:
-            for dx in (-1, 0, 1):                      # broken slabs tilted into the mud
-                if rnd.random() < 0.3 and m.get(x + dx, y) in MUDS:
-                    m.set(x + dx, y, rnd.choice(('slab', 'slab_1', 'slab_2')))
-            continue
-        for dx in (-1, 0, 1):
-            m.set(x + dx, y, 'causeway')
+            m.set(x, y, 'mud')
+            if rnd.random() < 0.3:                         # broken slabs tilted into the mud
+                m.set(x, y, rnd.choice(('slab', 'slab_1', 'slab_2')))
+    cells = [(x, y) for (x, y) in cells if y not in sunk and m.get(x, y) == 'causeway'
+             and m.get(x - 1, y) != 'causeway']            # the road's west column, one per row
     for (x, y) in cells[::5]:                          # pier stumps beside the stones
         if y not in sunk and 2 < y < 69:
-            for side in (-2, 2):
+            for side in (-2, 3):
                 if m.get(x + side, y) in MUDS:
                     m.set(x + side, y, 'post')
     # painted stamps: islets, a tide pool, sandbars by the channel, wet sand
