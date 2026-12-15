@@ -221,6 +221,11 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    `chalk_decal` (Pell's sums) and `well_prop` (`rope_lamp`, `notice`, `hook`) dress the four arms.
    Art r4: `gear_disc` has 21 teeth (84 even cycle stripes) and its five decorative spokes carry the TEETH
    cycle across their width, so a band of light turns with the rim.
+   Art r4 P2: `plate_floor` adds plate variants (tread lozenges, brass inlay band, oil stain, crack) on one
+   plate in five and fewer dark plates; `_post` darkens 3 px of floor along each wall's foot; the shaft uses
+   dressing `conduit_q` (pipe light a step lower); the Hall's back row are `big` statues; the crown has a
+   `medallion_decal`; bdscenes_ch8 `clock_well` (the wells' stone and glass, the collar) is the `clock_solo`
+   backdrop, and `clock`'s wall band uses `PANEL_G` (greyed).
    Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
    wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
