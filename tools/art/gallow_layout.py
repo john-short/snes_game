@@ -310,11 +310,22 @@ def _draw_skids(v, cx, cy, w):
         v.rect(x + 2, y0, 1, P(24) - y0, col('wood', 1))
 
 
-def dinghy(v, cx, cy):
-    """A clinker rowing boat hauled out, seen from above at the 3/4 angle (4 x 2 cells, solid)."""
+def dinghy(v, cx, cy, trestles=False):
+    """A clinker rowing boat hauled out, seen from above at the 3/4 angle (4 x 2 cells, solid); on
+    trestles in the boatyard."""
     v.shadow_ellipse(P(cx) + 34, P(cy) + 22, 28, 5, 1)
+    if trestles:
+        v._pending.append(('trestles', cx, cy))
     v._pending.append(('dinghy', cx, cy))
     v.attr[cy:cy + 2, cx:cx + 4] = SOLID
+
+
+def _draw_trestles(v, cx, cy):
+    x0, y0 = P(cx), P(cy)
+    for k in (14, 44):
+        v.rect(x0 + k, y0 + 18, 3, 12, col('wood', 1))
+        v.rect(x0 + k - 4, y0 + 28, 11, 2, col('wood', 2))
+        v.rect(x0 + k - 4, y0 + 28, 11, 1, col('wood', 3))
 
 
 def _draw_dinghy(v, cx, cy):
@@ -509,7 +520,7 @@ def layout(v):
     for fn in ('bench', 'notice', 'bollard', 'basket', 'boat', 'nets', 'pile', 'well', 'planter', 'pots'):
         setattr(type(v), '_draw_' + fn, (lambda f: (lambda self, *a: f(self, *a)))(getattr(VL, '_draw_' + fn)))
     for fn in ('pump', 'crane', 'creels', 'coil', 'fishbox', 'cannon', 'hull', 'planks', 'net_heap', 'skids',
-               'keel_up', 'dinghy'):
+               'keel_up', 'dinghy', 'trestles'):
         setattr(type(v), '_draw_' + fn, (lambda f: (lambda self, *a: f(self, *a)))(getattr(G, '_draw_' + fn)))
     setattr(type(v), '_draw_stall', lambda self, *a: _draw_stall_g(self, *a))
     W, H = v.cw, v.ch
@@ -521,21 +532,30 @@ def layout(v):
 
     # ===================== ground =====================
     v.fill_tex(0, 0, v.w, v.h, v.tex['street'])
-    # the square: setts; worn paler round the pump, a ring of darker setts round its trough
-    sq = (xx >= P(10) + wy) & (xx < P(32) + wy * 0.5) & (yy >= P(9)) & (yy < P(18))
+    # the square: warm setts running right up to the shopfronts (early-art r4: face the shop row onto a
+    # real square); the street's cobbles only at its two ends. Straight kerbed edges, no sawtooth.
+    sq = (xx >= P(10)) & (xx < P(32)) & (yy >= P(7)) & (yy < P(18))
     v.fill_tex(0, 0, v.w, v.h, v.tex['setts'], sq)
-    apron = ((((xx - P(21)) / 30.0) ** 2 + ((yy - P(13) - 9) / 15.0) ** 2) <= 1)
-    v.fill_tex(0, 0, v.w, v.h, v.tex['pave'], apron)
-    rim = apron & ~(np.roll(apron, 1, 0) & np.roll(apron, -1, 0) & np.roll(apron, 1, 1) & np.roll(apron, -1, 1))
-    v.base[rim] = col('gran', 6)
-    v.base[np.roll(rim, 1, 0) & ~apron] = col('gran', 2)
+    # spilt water darkens the setts round the pump's trough, and a drain takes it
+    wetp = (((xx - P(21)) / 26.0) ** 2 + ((yy - P(14) - 2) / 12.0) ** 2) <= 1
+    wetp &= ((xx + yy) % 2 == 0) | ((((xx - P(21)) / 18.0) ** 2 + ((yy - P(14) - 2) / 8.0) ** 2) <= 1)
+    for y_, x_ in zip(*np.nonzero(wetp & sq)):
+        v.base[y_, x_] = shade(tuple(int(k) for k in v.base[y_, x_]), 1)
+    v.rect(P(22) + 4, P(15) + 2, 8, 5, col('iron', 0))
+    for k in range(3):
+        v.rect(P(22) + 5 + k * 2, P(15) + 3, 1, 3, col('iron', 2))
     # the net yard (west) and the boatyard terrace (east): packed earth, grass at the margins
-    yard_w = (xx < P(10) + wy) & (yy >= P(9)) & (yy < P(18) - 3)
+    yard_w = (xx < P(10) - 2) & (yy >= P(9)) & (yy < P(18) - 3)
     v.fill_tex(0, 0, v.w, v.h, v.tex['earth'], yard_w)
-    yard_e = (xx >= P(32)) & (yy >= P(9)) & (yy < P(14))
+    yard_e = (xx >= P(32) + 2) & (yy >= P(9)) & (yy < P(14))
     v.fill_tex(0, 0, v.w, v.h, v.tex['earth'], yard_e)
+    for (x0_, y0_, h_) in ((P(10) - 2, P(9), P(9) - 3), (P(32), P(9), P(5))):   # kerbs along the yards
+        v.rect(x0_, y0_, 2, h_, col('gran', 5))
+        v.rect(x0_ + (0 if x0_ < P(20) else 1), y0_, 1, h_, col('gran', 6))
     grass = (yard_w & (xx < P(1) + 6 + wy))                  # a grass margin by the west wall
     v.fill_tex(0, 0, v.w, v.h, v.tex['grass'], grass)
+    graze = yard_e & (yy < P(10) + 4 + wy * 0.5)             # and along the back of the terrace
+    v.fill_tex(0, 0, v.w, v.h, v.tex['grass'], graze)
     # the pavement along the house fronts, its kerb and a gutter
     v.fill_tex(0, P(6), v.w, 9, v.tex['pave'])
     v.rect(0, P(6) + 9, v.w, 1, col('gran', 6))
@@ -544,8 +564,9 @@ def layout(v):
     v.rect(0, P(6) + 13, v.w, 1, col('gran', 4))
     # the quay: big granite flags; the tide-darkened band and weed near the edge
     v.fill_tex(0, P(18), v.w, P(6), v.tex['flags'])
-    # the tide line: an irregular edge (64-px repeat, so it dedupes to four cells), checker-dithered
-    tl = P(22) + 7 + np.sin(xx * 2 * math.pi / 64) * 3.5 + np.sin(xx * 2 * math.pi / 32 + 1.1) * 1.5
+    # the tide line: an irregular edge (64-px repeat, four cells), checker-dithered
+    tl = P(22) + 7 + np.sin(xx * 2 * math.pi / 64) * 2.5 + np.sin(xx * 2 * math.pi / 32 + 1.1) * 1.6 \
+         + np.sin(xx * 2 * math.pi / 16 + 2.3) * 0.9
     wet = ((yy >= tl + 3) | ((yy >= tl) & ((xx + yy) % 2 == 0))) & (yy < P(24))
     for y_, x_ in zip(*np.nonzero(wet)):                     # the same flags, a step darker below the line
         c = tuple(int(k) for k in v.base[y_, x_])
@@ -766,6 +787,8 @@ def layout(v):
     v.rect(P(37), P(13) + 6, 1, 28, col('gran', 6)); v.rect(P(38) - 1, P(13) + 6, 1, 28, col('gran', 2))
     v.cells_attr(37, 14, 1, 1, 0)
     planks(v, 44, 11, w=3)
+    pots_stack(v, P(38), P(11), 3)                          # creels stacked for the winter
+    v.attr[11:13, 38:41] = SOLID
 
     # ===================== the quay (rows 18-23) =====================
     crane(v, 20, 18)
@@ -780,10 +803,6 @@ def layout(v):
     pots_stack(v, P(0), P(18), 3)
     v.attr[18:20, 0:3] = SOLID
     coil(v, P(4), P(18) + 4)
-    # a rowing boat hauled out on timber skids that run down to the wall's edge (the ramp)
-    skids(v, 13, 20, 2)
-    dinghy(v, 12, 20)
-    v.attr[20:22, 12:16] = SOLID
     # by the crane: cargo, crates stacked and loose, fishboxes
     for (x, y, h) in ((P(16), P(18), 11), (P(17), P(18), 11)):
         v.p_crate(x, y, h)
@@ -792,8 +811,6 @@ def layout(v):
     v.p_barrel(P(26), P(18) + 8)
     v.attr[18:20, 25:27] = SOLID
     # east: a second boat bottom-up on the flags for tarring, oars across a trestle, creels
-    dinghy(v, 34, 20)                                       # her sister, waiting for the tide
-    v.attr[20:22, 34:38] = SOLID
     pots_stack(v, P(44), P(19), 3)
     v.attr[19:21, 44:47] = SOLID
     coil(v, P(40), P(22))

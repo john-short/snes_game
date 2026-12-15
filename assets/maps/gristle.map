@@ -5,65 +5,63 @@ encounters: ENC_NONE
 name: The Gristle
 legend:
   . gr0
-  , gr74
-  : gr75
-  ; gr76
-  ! gr77
-  = gr78
-  + gr79
-  * gr80
-  % gr81
-  & gr82
-  @ gr83
-  $ gr84
-  ? gr85
-  / gr86
-  \ gr87
-  | gr88
-  - gr89
-  _ gr90
-  ~ gr91
-  ^ gr92
-  < gr93
-  > gr94
-  ( gr95
-  ) gr96
-  [ gr97
-  ] gr98
-  { gr99
-  } gr100
-  0 gr101
-  1 gr102
-  2 gr103
-  3 gr104
-  4 gr105
-  5 gr106
-  6 gr107
-  7 gr108
-  8 gr109
-  9 gr110
-  a gr111
-  b gr112
-  c gr113
-  d gr114
-  e gr115
-  f gr116
-  g gr117
-  h gr118
+  , gr73
+  : gr74
+  ; gr75
+  ! gr76
+  = gr77
+  + gr78
+  * gr79
+  % gr80
+  & gr81
+  @ gr82
+  $ gr83
+  ? gr84
+  / gr85
+  \ gr86
+  | gr87
+  - gr88
+  _ gr89
+  ~ gr90
+  ^ gr91
+  < gr92
+  > gr93
+  ( gr94
+  ) gr95
+  [ gr96
+  ] gr97
+  { gr98
+  } gr99
+  0 gr100
+  1 gr101
+  2 gr102
+  3 gr103
+  4 gr104
+  5 gr105
+  6 gr106
+  7 gr107
+  8 gr108
+  9 gr109
+  a gr110
+  b gr111
+  c gr112
+  d gr113
+  e gr114
+  f gr115
 map:
   ...........
   .,:::::::;.
   .,!=+=*=%;.
   .,&@&@&@&;.
-  .,$?/\|-_;.
-  .,~^<>()[;.
-  .,]{}01{2;.
-  .,3456789;.
-  .,abcdebf;.
-  .gggghgggg.
+  .,$?/\|?-;.
+  .,_~^<>~(;.
+  .,)[]{}[0;.
+  .,1234567;.
+  .,89abc9d;.
+  .eeeefeeee.
 npcs:
   3 6 teo up still gr_teo if TEO_INN
 warps:
-  5 9 gallow_harbour 3 10 down
+  5 9 gallow_harbour 4 10 down
 chests:
   7 7 harpoon 1

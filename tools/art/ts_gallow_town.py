@@ -50,6 +50,9 @@ add_ramp('gran', GRAN)
 # whitewash: a cool white that goes granite-grey in shade
 add_ramp('lime', [GRAN[2], GRAN[3], GRAN[5], GRAN[6], GRAN[7], '#e6e2d6', '#f4f0e4'])
 # tarred timber: near-black brown, a warm lit edge
+# early-art r4: the square's setts warm, the quay's flags cool, so the ground stops being one grey
+add_ramp('wset', ['#2e2624', '#463a34', '#5e4e44', '#786454', '#927c66', '#ac967c', '#c8b498'])
+add_ramp('qgr', ['#1c1e24', '#2e3138', '#41454e', '#555a63', '#6b707a', '#858a92', '#a0a5aa', '#c2c6c8'])
 add_ramp('gtar', [GRAN[0], '#2c2428', '#3c3234', '#4e4040', '#66544c'])
 # the harbour mud (the port tileset's mud, so the two maps meet in one colour)
 add_ramp('hmud', ['#2c2428', '#4a3e30', '#6c5c46', '#887656', '#a28e6a'])
@@ -130,6 +133,59 @@ def flags_tex_w(seed, ramp='gran', lo=4, hi=5, w=64, h=64, pits=1.0, **kw):
         for _ in range(int(sw * sh // 70 * pits)):
             idx[y + rnd.randrange(2, sh - 2), (x + rnd.randrange(2, sw - 2)) % w] = tone - 1
     return tex_from_idx(ramp, idx)
+
+
+def wsetts_tex(seed, w=32, h=32):
+    """The market square's setts (early-art r4: not a brick bond): small squarish stones in staggered
+    courses of 4 px, each its own tone, lit top-left, dark bottom edge, joints dark; warm granite."""
+    rnd = random.Random(seed)
+    idx = np.full((h, w), 1, np.int32)
+    for r in range(h // 4):
+        x = rnd.randrange(5) if r % 2 else 0
+        x0 = x
+        while x < x0 + w:
+            sw = rnd.choice((4, 5, 5, 6))
+            if x0 + w - (x + sw) < 4:
+                sw = x0 + w - x
+            tone = rnd.choice((3, 3, 4, 4, 5, 2))
+            for yy in range(r * 4, r * 4 + 3):
+                for k in range(sw - 1):
+                    idx[yy, (x + k) % w] = tone
+            idx[r * 4, x % w] = min(6, tone + 2)
+            idx[r * 4, (x + 1) % w] = min(6, tone + 1)
+            for k in range(1, sw - 1):
+                idx[r * 4 + 2, (x + k) % w] = tone - 1
+            x += sw
+    return tex_from_idx('wset', idx)
+
+
+def slabs_tex(seed, w=32, h=32, lo=3):
+    """Quay flags laid as random slabs (guillotine-cut, no running courses): cool granite."""
+    rnd = random.Random(seed)
+    idx = np.full((h, w), lo - 1, np.int32)
+    rects = []
+
+    def cut(x, y, sw, sh, depth):
+        if depth > 3 or (sw <= 18 and sh <= 14):
+            rects.append((x, y, sw, sh))
+            return
+        if sw >= sh * 1.2 or (sw > 18 and rnd.random() < 0.5):
+            k = rnd.randrange(8, sw - 7)
+            cut(x, y, k, sh, depth + 1); cut(x + k, y, sw - k, sh, depth + 1)
+        else:
+            k = rnd.randrange(6, sh - 5)
+            cut(x, y, sw, k, depth + 1); cut(x, y + k, sw, sh - k, depth + 1)
+    cut(rnd.randrange(w), rnd.randrange(h), w, h, 0)
+    for (x, y, sw, sh) in rects:
+        tone = rnd.choice((lo, lo + 1, lo + 1))
+        for yy in range(sh - 1):
+            for xx in range(sw - 1):
+                idx[(y + yy) % h, (x + xx) % w] = tone
+        for xx in range(sw - 2):
+            idx[y % h, (x + xx) % w] = tone + 1
+        for _ in range(sw * sh // 90):
+            idx[(y + rnd.randrange(1, max(2, sh - 2))) % h, (x + rnd.randrange(1, max(2, sw - 2))) % w] = tone - 1
+    return tex_from_idx('qgr', idx)
 
 
 def setts_tex(seed, ramp='gran', lo=4, w=16, h=16, row=5):
@@ -244,8 +300,10 @@ class Gallow(TV.Veil):
         Scene.__init__(self, CW, CH)
         self.rnd = random.Random(1815)
         self.tex = {
-            'street': cobble_tex(3), 'setts': setts_tex(5), 'setts_lit': setts_tex(7, lo=5),
-            'setts_dk': setts_tex(9, lo=3), 'flags': flags_tex_w(11, lo=4, hi=4, pits=1.6, w=32, h=32, rows=(12, 10, 10)), 'flags_wet': flags_tex_w(11, lo=3, hi=4, pits=2, w=32, h=32, rows=(12, 10, 10)),
+            'street': cobble_tex(3), 'setts': wsetts_tex(5),
+            'setts_lit': setts_tex(7, lo=5),
+            'setts_dk': setts_tex(9, lo=3),
+            'flags': slabs_tex(11),
             'pave': flags_tex(15, lo=5, hi=6, layout=((0, 0, 16, 10), (16, 0, 16, 10), (0, 10, 32, 6),
                                                        (0, 16, 12, 16), (12, 16, 20, 16))),
             'earth': earth_tex(17), 'grass': grass_tex(19), 'hmud': hmud_tex(21),
@@ -360,7 +418,7 @@ class Gallow(TV.Veil):
 
 # ---------------------------------------------------------------------------
 MAX_COLOURS = 48
-ALLOWED = ('gran', 'lime', 'gtar', 'slate', 'clay', 'wood', 'grass', 'hmud', 'glas', 'gold', 'flam', 'red',
+ALLOWED = ('gran', 'wset', 'qgr', 'lime', 'gtar', 'slate', 'clay', 'wood', 'grass', 'hmud', 'glas', 'gold', 'flam', 'red',
            'blu', 'grn', 'ochr', 'weed')
 
 

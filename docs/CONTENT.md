@@ -11,7 +11,7 @@ level on arrival.
 | interior | every house, inn, shop, lighthouse rooms (floors, walls, furniture, stairs) |
 | cave | Gull Cave, Seabed Gate caverns (rock, pools, crystals) |
 | world | Drained-sea overworld (seabed sand, mud, kelp, wrecks, island cliffs) |
-| port | Port Gallow town (stone quay, warehouses, beached ships) |
+| gallow_harbour | Port Gallow's dry harbour, painted (was `port`) |
 | abbey | Sunken Abbey (wet flagstones, pews, stained glass, bells) |
 | academy | Veil Academy city and Archive Tower (marble, bookcases, brass) |
 | fort_out, fort_yard, fort_cells, fort_kennels, fort_deep, fort_quarters, fort_barracks, fort_armoury, fort_tower, fort_tower_top, fort_keep, fort_admiral, fort_sea | Fort Corvane: rooms painted whole by ts_fort.py (granite and brick faces, cobbles, flags, planks; cells, kennels, oubliette, chart room, barracks, armoury, signal tower, keep, sea-gate) |
@@ -220,9 +220,9 @@ Built (first pass, Dec 13); see STATUS.md for what is in and what is weak.
   harbourmaster's clock tower, Ropewalk Lane's steps, the bonded store, cottages, the
   smokehouse), the market square with its pump, stalls and the Admiralty notice board, the
   net yard west, the boatyard terrace east, the quay with its crane and the top of the
-  harbour wall. `gallow_harbour` (port tileset, 48x16): the dry harbour below the wall, ships
-  beached on their sides, the Admiralty launch, and the Varrin moorings where Osk's salvage
-  boat *Gristle* lies keeled over. Stairs at x 8 and 24 (and the ladder at 14) join them.
+  harbour wall. `gallow_harbour` (painted tileset `gallow_harbour`, 48x16): the dry harbour below the
+  wall, a tide channel and pool, the beached brig, the Admiralty launch, and the Varrin moorings
+  where Osk's salvage boat *Gristle* sits in the mud. Stairs at x 8 and 24 (and the ladder at 14) join them.
 - Interiors (interior tileset): `gallow_inn` (The Salt & Lantern), `gallow_shop`
   (chandlery), `gallow_office` (harbourmaster Durrow), `gristle` (Osk's cabin).
 - `wreck_1`, `wreck_2`, `wreck_hold` (wreck tileset, song wreck): the *Halvard*, an

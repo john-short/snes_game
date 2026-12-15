@@ -303,6 +303,9 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
   palettes hold the town (grass pinned to palette 6, flames to 7). Plan in `tools/art/gallow_layout.py`
   (anchors in its docstring); map code `ch2.gallow_town()`. About 1006 tiles: little to spare. Prop shadows
   are one flat colour per ground kind (not shade of the pixel under them), so a repeated prop costs nothing.
+  The harbour below the wall is its own scene (`tools/art/ts_gallow_harbour.py`, 48x16, ~850 tiles): a Gallow
+  scene resized, rows 0-3 copied from the painted town, the rest painted there; the launch's three tile
+  animations go in with `add_anim` and lose their priority bit after `to_tileset` (it sits under the actors).
 - Painted rooms from kit plans (Gallow's rooms, `tools/art/ts_gallow_rooms.py`, Dec 15): the plan is an
   ordinary kit-built interior (`ch2.gallow_room_maps`, interior_port names, never written as is); the painter
   paints walls, floors, light and rugs per room style, stamps the kit's furniture canvases on the upper
@@ -508,8 +511,9 @@ hero). Check `build/battle_party_preview.png` (all 4 x 14 frames), or
 Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
 Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
 `w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
-from weapon angle `W` to the weapon's angle now; r6: a thin unlined arc traced by the tip, 3 px at the blade
-tapering to 1 px, its last third in dashes along the arc, stamped after the outline; filled wedges read as axe heads), `streak=N` (speed lines
+from weapon angle `W` to the weapon's angle now; r6b: a solid unlined crescent swept by the tip, joined to
+the blade, 5 px there with a light outer edge, tapering to 1 px; a filled 9 px wedge read as an axe head and a 1 px
+dashed arc as a mistake). Victory beat 2 (pose 13) is lifted 3 px off its shadow in `battle_rig.frames()` (`HOP`), a hop, `streak=N` (speed lines
 beside a thrust), `smoke` (powder puff off the muzzle). Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
 pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx, dy)` lays the weapon on the ground
 away from the hand (KO). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
