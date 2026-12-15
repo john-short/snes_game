@@ -1048,7 +1048,8 @@ What changed and why: docs/ECONOMY.md.
   icon is a shut eye (the struck eye read as a stray glyph); the Deep Clock floor clock drops numerals that sit
   under the battle windows ("IX" peeked out below them as "1x"), and the Mode 7 face spaces unlike letters 2 px.
   Battle FX r8 (Dec 15): battle ailments are tags, a solid 7x7 block with the letter cut out (P poison, Z sleep,
-  B blind, S silence; KO skull, swallow jaws), font.py VWF_BADGE: the small pictures read as garbage to 3/3.
+  B blind, S silence; KO skull, swallow jaws), font.py VWF_BADGE: the small pictures read as garbage to 3/3. Battle FX r9: LP and the tags 3 px left
+  (LP ends x 145, tags at 148/157) so the second tag keeps a gap from the frame.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -2109,7 +2110,9 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   face waits a frame for the hole to close. New BOXSTALE check (gate --full, with the palette check).
 - Meridian: Osk and Tamsin stay on until the battle flash takes them. Rime top: box up top for Osk's line. ep_morning:
   Mira walks to Hob's chair while she sings and kneels beside him.
-- Open: the clock heart emote vanish (not reproduced outside the chain), box over the tower-top lamps, ep_gallow /
+- Clock heart emote vanish: a DMA queue wait halfway through DrawActors handed a half-built OAM to the NMI; the NMI
+  now keeps the last OAM for such a frame (`oam_hold`). Reproduced and checked in the Ch8 chain.
+- Open: box over the tower-top lamps, ep_gallow /
   Kestrel narrated actions, static holds, conversation distance at the Gale top.
 
 ## Cutscene staging r9 (review r9 6.7/10 fixes, milestones/cutscene-r9, Dec 15)

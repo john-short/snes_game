@@ -119,6 +119,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   the stats too. The play bots tap A through victory, so battle-end messages last ~10 frames in their screenshots.
 
 ## Graphics traps
+- Any `WaitFrame` inside a frame's build hands a half-built OAM to the NMI: the actors not drawn yet vanish for a
+  frame. `DmaQueueVram` over its budget does that (it waits); it now sets `oam_hold`. A new wait inside
+  ScriptFrame/DrawActors needs the same.
 - CGRAM writes must finish inside vblank. HDMA ch4 (the window gradient) writes CGADD on every picture line, even
   under forced blank, so a palette or queued colour upload that runs past line 224 (an NMI held off by a long
   main-loop DMA, or a heavy upload frame) lands on the wrong colours and stays until the next whole upload (r9:

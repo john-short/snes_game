@@ -1918,12 +1918,12 @@ BtsRow:
  lda bts_new+4
  jsl VwfPrintNum
  lda bts_new+6
- ldx #148
+ ldx #145                ; LP 3 px left: the tags keep a gap from the frame (battle FX r9)
  jsl VwfPrintNum
  lda bts_new+8
  and #$00FF
  beq @done
- ldx #151
+ ldx #148
  stx vwf_x
  jsl VwfPutChar
  lda bts_new+8
@@ -1932,7 +1932,7 @@ BtsRow:
  beq @done
  clc
  adc #$7F
- ldx #160
+ ldx #157
  stx vwf_x
  jsl VwfPutChar
 @done:
