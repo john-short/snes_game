@@ -674,16 +674,19 @@ def motion_post(f):
                     t = d / span if span else 9
                     if not -0.02 < t <= 0.92:
                         continue
-                    thick = 4.2 * max(0.0, 1 - t) ** 1.1 + 0.9
+                    # r11 (blind r3-r10: the thin tip crescent floated off the blade): a filled sweep, as wide
+                    # as the outer 60% of the blade where it leaves the blade, tapering to the tip's path
+                    thick = (length * 0.6) * max(0.0, 1 - t) ** 1.3 + 1.0
                     if not length + 0.8 - thick <= r <= length + 0.8:
                         continue
-                    edge = r > length - 0.4
-                    if t < 0.35:
+                    # r11: a bright leading body (blind r10: the blue/green sweep sank into sky and grass)
+                    edge = r > length - 3.0
+                    if t < 0.45:
                         c = core if edge else mid
-                    elif t < 0.7:
-                        c = mid if edge else tail
+                    elif t < 0.75:
+                        c = core if r > length - 0.6 else mid
                     else:
-                        c = tail
+                        c = mid if r > length - 0.6 else tail
                     if fr[y][x] == 0:
                         fr[y][x] = c
         f.post.insert(0, arc)       # r6: after the outline, an unlined light trail

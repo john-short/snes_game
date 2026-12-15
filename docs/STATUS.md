@@ -1027,6 +1027,12 @@ What changed and why: docs/ECONOMY.md.
   Blind r10 6/7/6 (milestones/battle-party-r10/review/r10.md). All three: Tamsin's pistol smear read as a
   hatchet/pistol-whip, so her pose 11 is now the arm snapping out to aim (no smear); Osk's wind-up crouches 2 px
   deeper; his follow-through keeps the shaft level (a dropped tip read as tripping); DARK_GAMMA 0.8 -> 0.72.
+- Battle party r11 (coordinator: change method). A hand paint-over Mira prototype lost two blind A/Bs 1-2
+  (milestones/battle-party-proto/review/ab.md). Then four targeted asks, each A/B tested by 3 fresh readers,
+  all won 3-0 and shipped (milestones/battle-party-r11/review/r11.md): filled bright smear sweep (battle_rig
+  arc, thick = 0.6 x weapon length at the blade); overshooting follow-throughs; hurt = thrown back, chin up, face
+  clear; weak = one knee down, head hung, weapon planted; Mira's cast = palm out with the light, blade held back.
+  The pose overrides live in battle_party.R11 by ask (R11_ON lists the shipped ones), so a loser drops whole.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
