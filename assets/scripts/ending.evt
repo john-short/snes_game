@@ -77,21 +77,25 @@ script e8_chair
   music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
   wait 30
   fadeout
-  warp ep_night 7 7 down
+  warp ep_night 24 9 down
 
 # ===========================================================================
-# The night (ep_night: black). The world-map flood (CH8_ENDING.md 12.6) is not built yet:
-# the tide comes home in words.
+# The night (ep_night: Brindle's dry harbour, maps/ch8_end.py): the harbour under a night tint, every
+# lamp on the sea (vista five), the kept lights (sky), then the tide comes home over the silt at dawn
+# (flood + rise: the world-map flood of CH8_ENDING.md 12.6, told on Mira's own harbour).
 # ===========================================================================
 script e8_night
   hide player
   music none
+  tint night
   fadein
   wait 40
   text "It's not like sleep. Mira never finds the words for it, afterwards. It's like being the light."
   text "She goes up the chain, all of it at once: every lamp on the Lantern Sea, the five great towers and every little keeper's light, and she's in each of them."
   fadeout
+  tint off
   vista five               # every lamp on the sea, lighting in turn (the Rime finale set piece, from above)
+  tint night
   text "Red on the Skerry, where the Varrin are singing on the lamp-room steps. White over the Gale, where a sergeant is touching a board of names. Green in the Mire. Gold in the Lantern dome, where an old woman has fallen asleep over a book."
   text "White on the Rime, over the cracking ice. And small, and steady, the light on Brindle, where an old man with a stick has climbed a stair he couldn't climb, one step at a time, and is sitting up with a lamp that lit itself at midnight."
   sky 12 flicker           # the kept lights going up past her
@@ -100,13 +104,22 @@ script e8_night
   text "One of them goes past very close."
   text "It's warm. It smells of lamp oil and woodsmoke. It doesn't stop. It doesn't need to."
   text "Last of all, as the sky begins to grey, the light that's been down there longest of anyone. It stops first to set a lamp back on its stand, trimmed, the way it promised. Then it goes up past her and finds a place low in the east, beside the others, very faint."
+  close
+  fadeout
   sky off
+  tint off
+  flood 16
+  fadein
+  rise 6 130                # rate 128 + 2: it keeps rising under the text (ScriptFrame)
   text "Under the Lantern Sea, the Deep Clock turns, and the tide turns with it."
+  close
+  wait 90
   text "It comes home from the Gate outward, over the flats and the reefs and the pilgrim road and the dry harbours, all night, the whole sea breathing in."
   setflag SEA_HOME
   music ending
   wait 60
   fadeout
+  flood off
   warp ep_morning 7 7 up
 
 # ===========================================================================
@@ -328,12 +341,14 @@ out:
   wait 30
   fadeout
   tint off
-  warp ep_roof 7 7 down
+  warp ep_roof 17 11 down
 
 script e8_ep_roof
   hide player
+  spawn 10 villager_f 16 13 down
+  party tamsin 11 19 12 left
+  tint night
   music corvane_box
-  sky 6 steady             # the clear sky over the roof from the first line: six stars of the Net
   fadein
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
   text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin waits beside her."
@@ -342,19 +357,25 @@ script e8_ep_roof
   text "Imogen: Once. At the bit about the keeper's girl having no manners. Then not."
   text "Imogen: Is it true? The P.S.? He used to bring me up here and I could never find the seventh star."
   text "Tamsin[happy]: Let's look."
+  move 11 down left face_down
+  face 10 down
   text "They look. Low in the east, north of the harbour mouth, the old keepers' constellation: the Net."
+  sky 6 steady
+  wait 30
   sky 7 fade
   text "Imogen: One. Two, three... four, five. Six."
   text "Imogen: ...Seven. There. It's very faint. But it's there."
   text "Tamsin[sad]: He said it was still there. He said it was only faint."
   text "Imogen: Maybe it was waiting for someone."
   text "Imogen: I'm going to practise it. Every night. Like he said."
+  sky off
+  face 11 left
   text "Tamsin[sad]: He'd have liked that."
   text "They stay on the roof a long time, counting. It comes to seven every time."
-  sky off
   music fade                # (audio r2 P1: corvane_box hard-cut into home)
   wait 30
   fadeout
+  tint off
   warp ep_home 8 9 up
 
 script e8_ep_home
