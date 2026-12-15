@@ -210,8 +210,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Gallow is two maps too (`gallow` town, `gallow_harbour` below the wall, Dec 15): harbour y = old y - 22
   (`ch2.HARBOUR_DY`). Anything arriving from outside (the Flats, the world-map dock, the Corvane scene,
   Durrow's `go_durrow`) lands on `gallow_harbour`; the inn, chandlery and office doors are on `gallow`.
-  `gallow_harbour` is painted (tools/art/ts_gallow_harbour.py; its rows 0-3 are copied from the town's rows
-  22-25, so change the quay edge in gallow_layout and both follow). The Corvane scene's `clear` copies ground
+  `gallow_harbour` is painted (tools/art/ts_gallow_harbour.py; its rows 0-3 are the wall face, painted there
+  by wall_face, not copied from the town: keep the stairs at 8/24 and the ladder at 14 in both). The Corvane scene's `clear` copies ground
   cells over the slid launch: keep the harbour mud 64-px periodic and the cells it names plain (anchors in the
   module docstring). Bots move between them with `play_ch2.to_town` / `to_harbour`. The epilogue `ep_gallow`
   copies `gallow` (26 rows: `flood 25`).
@@ -222,6 +222,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - vc_kit ramps are global by name: a second painted scene that registers a ramp under a name another one
   uses (`tar`: the Halvard's 7 browns vs Gallow's 5 greys) silently repaints the first one, whichever module
   build_tilesets imports last wins. Prefix a scene's own ramps (Gallow: `gtar`).
+- A periodic texture's details must divide its period: 6-px boards on a 64-px board texture leave a 4-px
+  odd band every 64 px that reads as a seam across the room (Gristle, early-art r5).
 - A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
   is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 

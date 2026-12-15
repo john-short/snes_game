@@ -535,23 +535,61 @@ def layout(v):
     # the square: warm setts running right up to the shopfronts (early-art r4: face the shop row onto a
     # real square); the street's cobbles only at its two ends. Straight kerbed edges, no sawtooth.
     sq = (xx >= P(10)) & (xx < P(32)) & (yy >= P(7)) & (yy < P(18))
-    v.fill_tex(0, 0, v.w, v.h, v.tex['setts'], sq)
-    # spilt water darkens the setts round the pump's trough, and a drain takes it
-    wetp = (((xx - P(21)) / 26.0) ** 2 + ((yy - P(14) - 2) / 12.0) ** 2) <= 1
-    wetp &= ((xx + yy) % 2 == 0) | ((((xx - P(21)) / 18.0) ** 2 + ((yy - P(14) - 2) / 8.0) ** 2) <= 1)
-    for y_, x_ in zip(*np.nonzero(wetp & sq)):
-        v.base[y_, x_] = shade(tuple(int(k) for k in v.base[y_, x_]), 1)
-    v.rect(P(22) + 4, P(15) + 2, 8, 5, col('iron', 0))
+    under = (xx >= P(32)) & (yy >= P(15)) & (yy < P(18))     # below the terrace wall: setts, not a cobble patch
+    v.fill_tex(0, 0, v.w, v.h, v.tex['setts'], sq | under)
+    # early-art r5 pattern breaks: a granite ring round the pump with the spilt water dark inside it, a
+    # granite gutter running down the square through it, granite soldier courses along the square's sides
+    pcx, pcy, prx, pry = P(21) + 2, P(13) + 11, 34, 19
+    e = ((xx - pcx) / prx) ** 2 + ((yy - pcy) / pry) ** 2
+    # (on the mid layer: the setts under it stay the periodic texture, so the ring costs only its own
+    # stones, ~30 tiles, not every cell it crosses)
+    ring = (e >= 0.82) & (e < 1.0)
+    ang = np.arctan2((yy - pcy) * prx / pry, xx - pcx)
+
+    def mid(mask, c):
+        v.mid[mask] = c
+        v.midm[mask] = True
+    mid(ring, col('gran', 5))
+    mid(ring & (np.round(ang * 12) % 2 == 0), col('gran', 4))           # the ring's stones
+    mid(ring & (yy < pcy) & (e >= 0.97), col('gran', 6))               # lit outer lip at the back
+    mid((e >= 0.78) & (e < 0.82), col('gran', 2))                       # the dark inner joint
+    mid((e >= 1.0) & (e < 1.1) & (yy > pcy) & ((xx + yy) % 2 == 0), col('wset', 1))   # its shadow
+    gx = P(21)                                                           # the gutter, both sides of the ring
+    m_, v.mode = v.mode, 'mid'                                           # (mid: its tiles repeat every 8 px)
+    for (y0_, y1_) in ((P(7) + 2, pcy - pry + 2), (pcy + pry - 1, P(18))):
+        y0_ = y0_ // 8 * 8
+        v.rect(gx - 3, y0_, 7, y1_ - y0_, col('gran', 4))
+        v.rect(gx - 3, y0_, 1, y1_ - y0_, col('gran', 6))
+        v.rect(gx + 3, y0_, 1, y1_ - y0_, col('gran', 2))
+        v.rect(gx - 1, y0_, 3, y1_ - y0_, col('gran', 3))
+        for y_ in range(y0_, y1_, 8):
+            v.rect(gx - 2, y_, 5, 1, col('gran', 2))
+    v.mode = m_
+    v.rect(P(22) + 4, P(15) + 2, 8, 5, col('iron', 0))                 # the drain grate
     for k in range(3):
         v.rect(P(22) + 5 + k * 2, P(15) + 3, 1, 3, col('iron', 2))
-    # the net yard (west) and the boatyard terrace (east): packed earth, grass at the margins
-    yard_w = (xx < P(10) - 2) & (yy >= P(9)) & (yy < P(18) - 3)
+    for (x0_, y0_, y1_) in ((P(10), P(7), P(18)), (P(32) - 4, P(7), P(14))):   # soldier courses
+        for y_ in range(y0_, y1_, 4):
+            t = 5 if (y_ // 4) % 2 else 4
+            v.rect(x0_, y_, 4, 3, col('gran', t))
+            v.rect(x0_, y_, 4, 1, col('gran', t + 1))
+            v.rect(x0_, y_ + 3, 4, 1, col('gran', 2))
+    # the net yard (west) and the boatyard terrace (east): packed earth, its edge on the square soft (dirt
+    # trodden over the kerb in a wavering line that repeats every 32 px), a kerb against the street
+    yard_w = (xx < P(10) - 3 + wy * 0.6) & (yy >= P(9)) & (yy < P(18) - 3)
     v.fill_tex(0, 0, v.w, v.h, v.tex['earth'], yard_w)
-    yard_e = (xx >= P(32) + 2) & (yy >= P(9)) & (yy < P(14))
+    spill = (xx >= P(10) - 3 + wy * 0.6) & (xx < P(10) + 1 + wy * 0.6) & (yy >= P(9)) & (yy < P(18) - 3) \
+        & ((xx + yy) % 2 == 0)
+    v.fill_tex(0, 0, v.w, v.h, v.tex['earth'], spill)
+    yard_e = (xx >= P(32) + 1 - wy * 0.6) & (yy >= P(9)) & (yy < P(14))
     v.fill_tex(0, 0, v.w, v.h, v.tex['earth'], yard_e)
-    for (x0_, y0_, h_) in ((P(10) - 2, P(9), P(9) - 3), (P(32), P(9), P(5))):   # kerbs along the yards
-        v.rect(x0_, y0_, 2, h_, col('gran', 5))
-        v.rect(x0_ + (0 if x0_ < P(20) else 1), y0_, 1, h_, col('gran', 6))
+    spill = (xx < P(32) + 1 - wy * 0.6) & (xx >= P(32) - 3 - wy * 0.6) & (yy >= P(9)) & (yy < P(14)) \
+        & ((xx + yy) % 2 == 0)
+    v.fill_tex(0, 0, v.w, v.h, v.tex['earth'], spill)
+    for (x0_, x1_) in ((0, P(10)), (P(32), v.w)):                         # kerb between street and yard
+        v.rect(x0_, P(9) - 3, x1_ - x0_, 2, col('gran', 6))
+        v.rect(x0_, P(9) - 1, x1_ - x0_, 1, col('gran', 3))
+        v.rect(x0_, P(9), x1_ - x0_, 1, col('hmud', 1))
     grass = (yard_w & (xx < P(1) + 6 + wy))                  # a grass margin by the west wall
     v.fill_tex(0, 0, v.w, v.h, v.tex['grass'], grass)
     graze = yard_e & (yy < P(10) + 4 + wy * 0.5)             # and along the back of the terrace
@@ -565,7 +603,7 @@ def layout(v):
     # the quay: big granite flags; the tide-darkened band and weed near the edge
     v.fill_tex(0, P(18), v.w, P(6), v.tex['flags'])
     # the tide line: an irregular edge (64-px repeat, four cells), checker-dithered
-    tl = P(22) + 7 + np.sin(xx * 2 * math.pi / 64) * 2.5 + np.sin(xx * 2 * math.pi / 32 + 1.1) * 1.6 \
+    tl = P(22) + 7 + np.sin(xx * 2 * math.pi / 32) * 2.5 + np.sin(xx * 2 * math.pi / 32 * 2 + 1.1) * 1.6 \
          + np.sin(xx * 2 * math.pi / 16 + 2.3) * 0.9
     wet = ((yy >= tl + 3) | ((yy >= tl) & ((xx + yy) % 2 == 0))) & (yy < P(24))
     for y_, x_ in zip(*np.nonzero(wet)):                     # the same flags, a step darker below the line
