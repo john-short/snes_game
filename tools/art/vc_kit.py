@@ -54,7 +54,7 @@ RAMPS = {
     'copp': ['#244a48', '#34665e', '#4c8476', '#6ca494', '#98c8b4'],
     'gold': GOLD,
     'iron': SLATE[0:3],
-    'ston': ['#5c6468', '#7c8686', '#a0a8a4', '#c4c8c0', '#dadcd4'],
+    'ston': ['#665e5a', '#867c74', '#a89e90', '#c8bea8', '#ded6c2'],     # warm grey (parchment key)
     'flam': ['#e07028', '#f0b040', '#fff0a8'],
     'ink': [SLATE[0]],
 }
