@@ -88,7 +88,7 @@ legend:
   G lantern_top_8_17
   H lantern_top_9_17
   I lantern_top_10_17
-  J marble
+  J lantern_top_11_17
   K lantern_top_12_17
   L lantern_top_13_17
   M lantern_top_14_17
@@ -100,82 +100,168 @@ legend:
   S lantern_top_2_18
   T lantern_top_3_18
   U lantern_top_4_18
-  V marble2
-  W lantern_top_9_18
-  X lantern_top_10_18
-  Y lantern_top_11_18
-  Z lantern_top_15_18
-  ¡ lantern_top_16_18
-  ¢ lantern_top_17_18
-  £ lantern_top_18_18
-  ¤ lantern_top_1_19
-  ¥ lantern_top_2_19
-  ¦ lantern_top_3_19
-  § lantern_top_8_19
-  ¨ lantern_top_9_19
-  © lantern_top_10_19
-  ª lantern_top_11_19
-  « lantern_top_16_19
-  ¬ lantern_top_17_19
-  ® lantern_top_18_19
-  ¯ lantern_top_1_20
-  ° lantern_top_2_20
-  ± lantern_top_8_20
-  ² lantern_top_9_20
-  ³ lantern_top_10_20
-  ´ lantern_top_11_20
-  µ lantern_top_17_20
-  ¶ lantern_top_18_20
-  · lantern_top_1_21
-  ¸ lantern_top_18_21
-  ¹ lantern_top_1_22
-  º lantern_top_18_22
-  » lantern_top_1_23
-  ¼ lantern_top_4_23
-  ½ lantern_top_5_23
-  ¾ lantern_top_18_23
-  ¿ lantern_top_1_24
-  À lantern_top_2_24
-  Á lantern_top_4_24
-  Â lantern_top_5_24
-  Ã lantern_top_17_24
-  Ä lantern_top_18_24
-  Å lantern_top_1_25
-  Æ lantern_top_2_25
-  Ç lantern_top_3_25
-  È lantern_top_12_25
-  É lantern_top_13_25
-  Ê lantern_top_16_25
-  Ë lantern_top_17_25
-  Ì lantern_top_18_25
-  Í lantern_top_2_26
-  Î lantern_top_3_26
-  Ï lantern_top_4_26
-  Ð lantern_top_12_26
-  Ñ lantern_top_13_26
-  Ò lantern_top_15_26
-  Ó lantern_top_16_26
-  Ô lantern_top_17_26
-  Õ lantern_top_3_27
-  Ö lantern_top_4_27
-  × lantern_top_5_27
-  Ø lantern_top_6_27
-  Ù lantern_top_13_27
-  Ú lantern_top_14_27
-  Û lantern_top_15_27
-  Ü lantern_top_16_27
-  Ý lantern_top_5_28
-  Α lantern_top_6_28
-  Β lantern_top_7_28
-  Γ lantern_top_8_28
-  Δ lantern_top_9_28
-  Ε lantern_top_11_28
-  Ζ lantern_top_12_28
-  Η lantern_top_13_28
-  Θ lantern_top_14_28
-  Ι lantern_top_8_29
-  Κ lantern_top_9_29
-  Λ lantern_top_11_29
+  V lantern_top_5_18
+  W marble
+  X lantern_top_7_18
+  Y marble2
+  Z lantern_top_9_18
+  ¡ lantern_top_10_18
+  ¢ lantern_top_11_18
+  £ lantern_top_13_18
+  ¤ lantern_top_15_18
+  ¥ lantern_top_16_18
+  ¦ lantern_top_17_18
+  § lantern_top_18_18
+  ¨ lantern_top_1_19
+  © lantern_top_2_19
+  ª lantern_top_3_19
+  « lantern_top_4_19
+  ¬ lantern_top_5_19
+  ® lantern_top_6_19
+  ¯ lantern_top_7_19
+  ° lantern_top_8_19
+  ± lantern_top_9_19
+  ² lantern_top_10_19
+  ³ lantern_top_11_19
+  ´ lantern_top_12_19
+  µ lantern_top_13_19
+  ¶ lantern_top_14_19
+  · lantern_top_15_19
+  ¸ lantern_top_16_19
+  ¹ lantern_top_17_19
+  º lantern_top_18_19
+  » lantern_top_1_20
+  ¼ lantern_top_2_20
+  ½ lantern_top_3_20
+  ¾ lantern_top_5_20
+  ¿ lantern_top_7_20
+  À lantern_top_8_20
+  Á lantern_top_9_20
+  Â lantern_top_10_20
+  Ã lantern_top_11_20
+  Ä lantern_top_13_20
+  Å lantern_top_15_20
+  Æ lantern_top_17_20
+  Ç lantern_top_18_20
+  È lantern_top_1_21
+  É lantern_top_2_21
+  Ê lantern_top_3_21
+  Ë lantern_top_4_21
+  Ì lantern_top_5_21
+  Í lantern_top_6_21
+  Î lantern_top_7_21
+  Ï lantern_top_8_21
+  Ð lantern_top_9_21
+  Ñ lantern_top_10_21
+  Ò lantern_top_11_21
+  Ó lantern_top_12_21
+  Ô lantern_top_13_21
+  Õ lantern_top_14_21
+  Ö lantern_top_15_21
+  × lantern_top_16_21
+  Ø lantern_top_17_21
+  Ù lantern_top_18_21
+  Ú lantern_top_1_22
+  Û lantern_top_3_22
+  Ü lantern_top_5_22
+  Ý lantern_top_6_22
+  Α lantern_top_7_22
+  Β lantern_top_9_22
+  Γ lantern_top_11_22
+  Δ lantern_top_12_22
+  Ε lantern_top_13_22
+  Ζ lantern_top_14_22
+  Η lantern_top_15_22
+  Θ lantern_top_17_22
+  Ι lantern_top_18_22
+  Κ lantern_top_1_23
+  Λ lantern_top_2_23
+  Μ lantern_top_3_23
+  Ν lantern_top_4_23
+  Ξ lantern_top_5_23
+  Ο lantern_top_6_23
+  Π lantern_top_7_23
+  Ρ lantern_top_8_23
+  Σ lantern_top_9_23
+  Τ lantern_top_10_23
+  Υ lantern_top_11_23
+  Φ lantern_top_12_23
+  Χ lantern_top_13_23
+  Ψ lantern_top_14_23
+  Ω lantern_top_15_23
+  α lantern_top_16_23
+  β lantern_top_17_23
+  γ lantern_top_18_23
+  δ lantern_top_1_24
+  ε lantern_top_2_24
+  ζ lantern_top_3_24
+  η lantern_top_4_24
+  θ lantern_top_5_24
+  ι lantern_top_7_24
+  κ lantern_top_9_24
+  λ lantern_top_11_24
+  μ lantern_top_13_24
+  ν lantern_top_15_24
+  ξ lantern_top_16_24
+  ο lantern_top_17_24
+  π lantern_top_18_24
+  ρ lantern_top_1_25
+  ς lantern_top_2_25
+  σ lantern_top_3_25
+  τ lantern_top_4_25
+  υ lantern_top_5_25
+  φ lantern_top_6_25
+  χ lantern_top_7_25
+  ψ lantern_top_8_25
+  ω lantern_top_9_25
+  一 lantern_top_10_25
+  丁 lantern_top_11_25
+  丂 lantern_top_12_25
+  七 lantern_top_13_25
+  丄 lantern_top_14_25
+  丅 lantern_top_15_25
+  丆 lantern_top_16_25
+  万 lantern_top_17_25
+  丈 lantern_top_18_25
+  三 lantern_top_2_26
+  上 lantern_top_3_26
+  下 lantern_top_4_26
+  丌 lantern_top_5_26
+  不 lantern_top_7_26
+  与 lantern_top_9_26
+  丏 lantern_top_11_26
+  丐 lantern_top_12_26
+  丑 lantern_top_13_26
+  丒 lantern_top_15_26
+  专 lantern_top_16_26
+  且 lantern_top_17_26
+  丕 lantern_top_3_27
+  世 lantern_top_4_27
+  丗 lantern_top_5_27
+  丘 lantern_top_6_27
+  丙 lantern_top_7_27
+  业 lantern_top_8_27
+  丛 lantern_top_9_27
+  东 lantern_top_10_27
+  丝 lantern_top_11_27
+  丞 lantern_top_12_27
+  丟 lantern_top_13_27
+  丠 lantern_top_14_27
+  両 lantern_top_15_27
+  丢 lantern_top_16_27
+  丣 lantern_top_5_28
+  两 lantern_top_6_28
+  严 lantern_top_7_28
+  並 lantern_top_8_28
+  丧 lantern_top_9_28
+  丨 lantern_top_11_28
+  丩 lantern_top_12_28
+  个 lantern_top_13_28
+  丫 lantern_top_14_28
+  丬 lantern_top_8_29
+  中 lantern_top_9_29
+  丮 lantern_top_10_29
+  丯 lantern_top_11_29
 map:
   .,:;!=+*%&@$?/\|-_~^
   <>((((((((((((((((((
@@ -195,18 +281,18 @@ map:
   (((56789abcdefghi(((
   ((jklmnopqrstuvwxy((
   (zABCDEFGHIJKLMNOPQ(
-  (RSTUVVJJWXYJJVZ¡¢£(
-  (¤¥¦JJVJ§¨©ªVJJV«¬®(
-  (¯°JVVJJ±²³´JVJJJµ¶(
-  (·JJJJJJJJJJVJJJVV¸(
-  (¹JJVVVJVJJJVVJJJJº(
-  (»VJ¼½JJVJJJJVJJJJ¾(
-  (¿ÀJÁÂVVJJJJVVJVJÃÄ(
-  (ÅÆÇJVJJJJVJÈÉVVÊËÌ(
-  ((ÍÎÏVVVJJJJÐÑVÒÓÔ((
-  (((ÕÖ×ØJJJJJJÙÚÛÜ(((
-  (((((ÝΑΒΓΔJΕΖΗΘ(((((
-  ((((((((ΙΚJΛ((((((((
+  (RSTUVWXYZ¡¢Y£W¤¥¦§(
+  (¨©ª«¬®¯°±²³´µ¶·¸¹º(
+  (»¼½W¾W¿ÀÁÂÃWÄYÅWÆÇ(
+  (ÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙ(
+  (ÚWÛYÜÝΑWΒYΓΔΕΖΗWΘΙ(
+  (ΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγ(
+  (δεζηθWιYκWλYμYνξοπ(
+  (ρςστυφχψω一丁丂七丄丅丆万丈(
+  ((三上下丌W不W与W丏丐丑Y丒专且((
+  (((丕世丗丘丙业丛东丝丞丟丠両丢(((
+  (((((丣两严並丧W丨丩个丫(((((
+  ((((((((丬中丮丯((((((((
 npcs:
   8 25 solenne up still l6_solenne_top if L6_SOLENNE_UP
 warps:

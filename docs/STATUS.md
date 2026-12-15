@@ -651,6 +651,13 @@ What changed and why: docs/ECONOMY.md.
   pillow and kit bag; Rime's `rimeflags` are big rectangular flags (32 px period, rime joints, frost cracks), not
   Voronoi cobble; the Drowned Stair's landings and the Rime keeper's study (rime_2) are squared rooms (gate_lo
   1013 -> 707 tiles); sluice chains end in ring-bolts; the quarterdeck wheel is darker; the cracked pane is teal.
+- Art r4 P2 (Dec 15, milestones/ch7-towers-art-r4/): Gale barracks and lamp room on planks, the wind hall on worn
+  flags (the floors were the walls' brick); the camp's hearth ring is bigger, the kit bags are knapsacks, a tarp and
+  wet-rock scree patches break up the throat floor; the hold's wall is the hull's own oak strakes and frames
+  (`hullribs`, tileset gate_hold has its own timber wall palette); a cold lava seam is dark set rock with a few red
+  hair cracks, channels end in round caps; Lantern marble is 32 px two-tone slabs with joints, veins and glints
+  (lantern_hi 1017/1024 tiles); the caustic is fainter (it lies on stone landings too). Still open: one set piece
+  per tower top, sluice/stair water detail, meridian_hold backdrop grain, Lantern beams and tracks (main build).
 - Art r3 P2 tail (Dec 15): Gale's wind bands are a few long white gust strokes with a curled head and a broken
   tail (they read as water ripples), period 96 px; skerry_1 is an octagonal lava hall (`_octagon` round the old
   ellipse, so every floor cell stays floor). With gale_1 square (puzzle redesign) and Mire/Rime/stair squared,

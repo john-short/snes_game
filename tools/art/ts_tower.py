@@ -460,6 +460,13 @@ def lava_decal(w, h, seed, mask_fn=None, cold=False):
     wob = lambda ph: 2.6 + 1.6 * np.sin(along * 2 * np.pi / 32 + ph) + 0.8 * np.sin(along * 2 * np.pi / 16 + 2 * ph)
     lo, hi = wob(seed * 1.3), size - wob(seed * 2.1 + 1.7)
     m &= (across >= lo) & (across < hi)
+    # (art r4) rounded end caps: the channel closes in a half-round at each end instead of being cut
+    # square by the decal's rect
+    L = w if w >= h else h
+    r_ = max(2.0, size / 2 - 2.0)
+    e = np.minimum(along, L - 1 - along)
+    cap = e < r_
+    m &= ~cap | (((r_ - e) / r_) ** 2 + ((across - (lo + hi) / 2) / np.maximum(1.0, (hi - lo) / 2)) ** 2 <= 1.0)
     # (art r3) the whole channel rect is drawn in palette 5, so no tile mixes palettes (a mixed tile fell
     # into the unify palette and the lava went to a flat yellow ribbon): a hot ramp from a white-yellow
     # core (the cycled flame slots) through ember and deep red to a black crust, crust islands riding it,
@@ -474,15 +481,19 @@ def lava_decal(w, h, seed, mask_fn=None, cold=False):
     gap = np.where(across < lo, lo - across, across - hi)       # px out from the bank, on the bank side
     out[bank] = CR5[0]
     out[bank & (n > 0.85)] = CR5[1]
-    near = bank & (gap < 3)
+    near = bank & (gap < 3) & (not cold)                         # (cold: no glow dithered onto the banks)
     out[near & ((xx.astype(int) + yy.astype(int)) % 2 == 0)] = SEAL_
     out[near & (gap < 1.5) & ((xx.astype(int) + yy.astype(int)) % 2 == 1)] = CR5[2]
     if cold:
-        tone = np.clip((n * 1.6).astype(int), 0, 2)
-        out[inside] = np.array(CR5)[tone][inside]
-        cr = inside & (np.abs(np.sin(xs * 2 * np.pi / 16 + n * 5) + np.cos(ys * 2 * np.pi / 16 + n * 3)) < 0.15)
+        # (art r4: the tone blocks read as a red/black checker) dark set rock, a softly dithered second
+        # tone, and a few hair cracks still glowing deep red, ember only where two cracks meet
+        out[inside] = CR5[0]
+        out[inside & (n > 1.3)] = CR5[1]
+        c1 = np.abs(np.sin(xs * 2 * np.pi / 32 + 0.8 * np.sin(xs * 2 * np.pi / 16)) * 2.5 + 4 * (n - 0.75) - (ys - 8)) < 0.5
+        c2 = (np.abs((xs % 32) - 20 - 2 * np.sin(ys * 2 * np.pi / 16)) < 0.5) & (np.abs(ys - 8) < 4)
+        cr = inside & (c1 | c2) & (dist > 1.5)
         out[cr] = SEAL_
-        out[cr & (n > 1.0)] = EMB
+        out[inside & c1 & c2 & (dist > 1.5)] = EMB
     else:
         flow = np.sin(xs * 2 * np.pi / 32 + n * 4.0) + np.cos(ys * 2 * np.pi / 16 - n * 3.0)
         k = np.clip(((flow + 2) / 4 * 3 + n * 0.6).astype(int), 0, 2)
@@ -1311,7 +1322,7 @@ def rooms():
     HI_INK, HI_GRIP = (P(1, 15), P(1, 14)), P(5, 5)
     LO_INK, LO_GRIP = (P(1, 7), P(1, 6)), P(5, 13)
     R['gale_1'] = dict(
-        w=30, h=26, seed=86, kind='flags', wall='brick',
+        w=30, h=26, seed=86, kind='flagsworn', wall='brick',
         floor=[('rect', C(4), C(13), C(27), C(24)), ('rect', C(14), C(24), C(16), C(26)),
                ('rect', C(4), C(9), C(6), C(13)), ('rect', C(26), C(11), C(27), C(13))],
         features=[(C(4), 'arch', C(12)), (C(9), 'slit', C(13)), (C(14), 'banner', C(13)), (C(19), 'slit', C(13)),
@@ -1339,7 +1350,8 @@ def rooms():
               ('lv2', dict(decals=[(C(8), C(14) - 8, lever_decal(5, thrown=True, grip=HI_GRIP))]), [(8, 13), (8, 14)], 'same')],
     )
     R['gale_2'] = dict(
-        w=28, h=24, seed=88, kind='flags', wall='brick',
+        # (art r4: the floor was the walls' grey brick) a barracks floor of scrubbed planks
+        w=28, h=24, seed=88, kind='planks', wall='brick',
         floor=[('ell', C(14), C(16), C(12.5), C(6.5)), ('rect', C(4), C(18), C(6), C(24)),
                ('rect', C(21), C(9), C(23), C(11))],
         features=[(C(21), 'arch', C(11)), (C(6), 'rack'), (C(9), 'window'), (C(12), 'board'),
@@ -1377,7 +1389,7 @@ def rooms():
                (C(13) + 2, C(13) + 4, D.bucket(43))],
     )
     R['gale_top'] = dict(
-        w=22, h=24, seed=92, kind='flags', wall='brick',
+        w=22, h=24, seed=92, kind='planks', wall='brick',
         floor=[('ell', C(11), C(16), C(9.5), C(6.5)), ('rect', C(10), C(22), C(12), C(24))],
         features=[(C(4), 'window_moon'), (C(8), 'window_moon'), (C(13), 'window_moon'), (C(17), 'window_moon')],
         decals=[(C(16), C(17), telescope_decal())],

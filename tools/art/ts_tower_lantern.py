@@ -74,21 +74,36 @@ TEAL = [P(1, 11), P(1, 12)]
 
 
 def marble_tex(seed):
-    """Polished pale marble: soft clouding, a grey vein that runs on across the
-    cell edges on some cells. No joints: a 16 px joint grid read as graph paper."""
+    """(art r4: still a flat lavender sheet at play scale) big polished slabs, 32 px, laid in two tones
+    like a hall floor (a darker and a paler marble, checkered), hairline joints, clouding, a long vein
+    wandering across each slab and a few star glints caught in the polish. 32 px wide: ts_fort paints
+    every floor cell (Tileset metatiles stay 16x16)."""
     import artkit as K
-    n = K.tex(16, 16, [MARB[2], MARB[3], MARB[4], MARB[4], MARB[4], MARB[4]], scale=7, seed=seed % 40, contrast=0.4)
     r = random.Random(seed)
-    k = r.randrange(16)
-    x0 = r.randrange(16)
-    # (art r3: the floor read as a flat indigo sheet) longer veins on half the cells, running on
-    for i in range(16 if seed % 2 == 0 else 0):
-        x = (x0 + i) % 16
-        y = (k + i // 2) % 16
-        n.set(x, y, TEAL[0] if i % 3 else MARB[4])          # (night marble: veins lighter than the stone)
-    if seed % 4 == 0:
-        n.set(r.randrange(14), r.randrange(14), MARB[4])
-    return n
+    c = Canvas(32, 32)
+    dark = K.tex(32, 32, [MARB[1], MARB[2], MARB[2], MARB[3]], scale=8, seed=seed % 40, contrast=0.45)
+    pale = K.tex(32, 32, [MARB[2], MARB[3], MARB[3], MARB[4]], scale=8, seed=(seed + 7) % 40, contrast=0.45)
+    for y in range(32):
+        for x in range(32):
+            sx, sy = x // 16, y // 16
+            src = pale if (sx + sy) % 2 == 0 else dark
+            c.set(x, y, src.get(x, y))
+            if x % 16 == 0 or y % 16 == 0:
+                c.set(x, y, MARB[0] if (x + y) % 3 else MARB[1])       # hairline joint
+            elif x % 16 == 1 or y % 16 == 1:
+                c.set(x, y, MARB[4] if (sx + sy) % 2 == 0 else MARB[3])  # the polished lip
+    for sx in range(2):                                               # a vein across each slab
+        for sy in range(2):
+            x, y = sx * 16 + r.randrange(2, 6), sy * 16 + r.randrange(3, 13)
+            for i in range(r.randrange(9, 14)):
+                if 2 <= x - sx * 16 < 15 and 2 <= y - sy * 16 < 15:
+                    c.set(x, y, TEAL[0] if (sx + sy) % 2 else MARB[4])
+                x += 1; y += r.choice((-1, 0, 0, 1))
+    for _ in range(3):                                                # star glints in the polish
+        x, y = r.randrange(3, 30), r.randrange(3, 30)
+        if x % 16 > 2 and y % 16 > 2:
+            c.set(x, y, MARB[4]); c.set(x + 1, y, TEAL[0]); c.set(x - 1, y, TEAL[0])
+    return c
 
 
 TF.FLOORS.setdefault('marble', marble_tex)
