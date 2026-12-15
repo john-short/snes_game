@@ -737,6 +737,14 @@ What changed and why: docs/ECONOMY.md.
   the Tidewives a teal hood (portrait). Senn, Ash, Tobiah, Sergeant Brannock, Captain Orme and Hannah had shared
   `varrin_elder2`/`elder`/`officer`/`fishwife`; they now have their own sheets (palettes 36-41), and Durrow's
   Ch5 sea-gate spawn uses `durrow`. Open: generic villagers still share palettes 4-5.
+- r4 (sprite review r2, Dec 15): Osk and Pell are fieldcast in all four facings (the `field_rig` profiles mixed two
+  body systems) and get relit right frames; Osk's coat is the portrait's brown oilskin; Wick broad, grey and
+  bearded; Ash ash-brown in oxblood; Liss hair up and broader (an adult, not a Mira recolour); Nell (42) and the
+  village women (43) have their own palettes; the 'lie' pose squeezes the head so the body length reads.
+  Enemies: four Warden arms with their own tools (gear, icicle claw, hook, blade), Trench Crab domed with eye
+  stalks, Stray Cog one-armed, Lost Keeper a raised lit lantern and torn hem, Tempest Roc fingered primaries with
+  lit edges, Drowned Marine kelp and barnacles; enemy lunge 15 px (was 10). Open: hero hurt flash (battle party
+  thread), lone-boss clearance to the party column.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

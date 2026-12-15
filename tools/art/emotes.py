@@ -116,15 +116,25 @@ def sit(down, side, up):
 
 
 def lie(down, side, up):
-    # keep the head, 4 torso rows and 2 leg rows: 16 rows; turn clockwise so the face points up
-    feet = _feet_row(side)
-    rows = side[0:HEAD_ROWS] + [side[HEAD_ROWS + 1], side[HEAD_ROWS + 3], side[WAIST], side[WAIST + 2],
-                                side[feet - 2], side[feet - 1]]
-    turned = [[rows[15 - x][y] for x in range(16)] for y in range(16)]   # rotate 90 degrees clockwise
+    # the side view laid down, face up, head to the right: a squeezed head (6 of its 10 rows) so the body and
+    # boots keep their length (sprite review r2: the old 10-row head made a blob at 1x), and a ground shadow
+    keep = [0, 2, 4, 5, 7, 9][:HEAD_ROWS] + [HEAD_ROWS + i for i in (1, 2, 3, 4)] + [WAIST + i for i in (0, 2, 4, 5, 6)]
+    rows = [side[y] for y in keep]
+    n = len(rows)
+    x0 = (W - n) // 2
     out = _blank()
-    for y in range(16):
-        out[y + 8][:] = turned[y][:]
-    return _outline(out)
+    for x in range(n):                                   # rows[i] becomes column x0 + n - 1 - i
+        for y in range(W):
+            v = rows[n - 1 - x][y]
+            if v and 8 + y < H - 1:
+                out[8 + y][x0 + x] = v
+    out = _outline(out)
+    bottom = max((y for y in range(H) if any(out[y])), default=H - 2)
+    if bottom + 1 < H:                                   # a 1-row shadow under the body
+        for x in range(1, W - 1):
+            if any(out[yy][x] for yy in range(bottom - 2, bottom + 1)) and not out[bottom + 1][x]:
+                out[bottom + 1][x] = INK
+    return out
 
 
 def armsup(down, side, up):
