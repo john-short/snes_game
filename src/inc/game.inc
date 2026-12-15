@@ -86,6 +86,7 @@ spawn_left:    .res 2
 spr_pal_ids:   .res 16
 spr_pal_n:     .res 2      ; slots in use * 2
 spr_pal_tmp:   .res 2
+spr_pal_cmp:   .res 2     ; SprPalReclaim: the attribute bits of the slot it tests
 ; ---- script op `slide` (field/script.asm OpSlide) ----
 slide_x0:      .res 2      ; the picture's cells x0..x1
 slide_x1:      .res 2
