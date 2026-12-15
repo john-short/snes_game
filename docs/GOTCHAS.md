@@ -661,5 +661,10 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
+
+- Sound memory is full to the byte (samples end about $CFD9 of $CFFF). A new SFX costs its bytes there too; repeat an
+  existing SFX from the script (`sfx cannon`, `wait 14`, `sfx cannon`) rather than writing a long new one. Lowering a
+  sustained zone's storage rate does not always shrink it (the loop must hold whole periods in 16-sample blocks) and can
+  add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
