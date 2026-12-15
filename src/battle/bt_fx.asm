@@ -543,16 +543,18 @@ FxTear:
  bne @l
  plx
  phx
- ; mosaic swells after the tear has opened (BG1 BG2), white creeps in over the last 10 frames
+ ; mosaic swells after the tear has opened (BG1 BG2), white creeps in over the last 10 frames. Capped at
+ ; 4 px blocks (size 3): 16 px blocks over the white read as garbage tiles (cutscene review r7, Rime top)
  txa
  sec
  sbc #10
  bpl +
  lda #0
 +
- cmp #16
+ lsr a
+ cmp #4
  bcc +
- lda #15
+ lda #3
 +
  asl a
  asl a

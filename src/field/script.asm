@@ -547,6 +547,8 @@ OpHide:
  clc
  rts
 OpFadeOut:
+ jsl TextClose           ; a box left open would dim with the scene (review r7: shelf_edge, Kestrel)
+ .ai16
  jsl FadeOut
  clc
  rts

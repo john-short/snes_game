@@ -378,11 +378,11 @@ gone:
   end
 
 script c7_m_lt
-  # Mira beside Brask (7, at 28,13) with a tile between, Tamsin below them: nobody under anybody
+  # Mira beside Brask (7, at 28,13) on his left, a tile between (the gunner at 30,12 is on his right), Tamsin below
   fadeout
-  setpos player 30 13
-  face player left
-  face 7 right
+  setpos player 26 13
+  face player right
+  face 7 left
   party tamsin 0 28 15 up
   fadein
   emote tamsin question 40
