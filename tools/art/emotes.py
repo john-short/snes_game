@@ -25,6 +25,17 @@ POSES = ['kneel', 'sit', 'lie', 'armsup', 'lookup', 'hurt', 'bow', 'surprise']
 # sheets that get poses (sprites.SHEETS names): the party and the key NPCs
 POSE_SHEETS = ('mira', 'osk', 'pell', 'tamsin', 'hob', 'corvane', 'abbess', 'solenne', 'sallow', 'wren',
                'teo', 'rhee')
+# People the cutscenes pose (staging r3) get only the poses their scenes use, to fit the sprite banks.
+# A pose a sheet lacks is $FF in PoseFrame and `pose` leaves the actor standing.
+NPC_POSE_SHEETS = {
+    'vash': ('kneel',), 'orla': ('sit', 'armsup'), 'liss': ('sit', 'armsup'), 'robed': ('bow',),
+    'tobiah': ('sit',), 'varrin_elder': ('sit',), 'senn': ('sit',), 'proctor': ('sit',), 'soldier': ('sit',),
+    'marine': ('sit',), 'brannock': ('kneel',), 'wick': ('kneel',), 'hannah': ('kneel',),
+}
+
+
+def _npc_poses(name):
+    return sorted(POSES.index(p) for p in NPC_POSE_SHEETS[name])
 
 W, H = 16, 24
 INK, SKIN, SKIN_D, SLEEVE, SLEEVE_D, EYE = 1, 2, 3, 6, 7, 10
@@ -208,18 +219,24 @@ BUILDERS = [kneel, sit, lie, armsup, lookup, hurt, bow, surprise]
 def pose_frames(name, frames):
     """frames: the sheet's 9 shipped frames (down 0-2, up 3-5, left 6-8).
     Returns 8 Canvas frames, or [] if the sheet has no poses."""
-    if name not in POSE_SHEETS:
+    if name not in POSE_SHEETS and name not in NPC_POSE_SHEETS:
         return []
     down, up, side = frames[0].px, frames[3].px, frames[6].px
-    return [_canvas(b(down, side, up)) for b in BUILDERS]
+    builders = BUILDERS if name in POSE_SHEETS else [BUILDERS[i] for i in _npc_poses(name)]
+    return [_canvas(b(down, side, up)) for b in builders]
 
 
 def pose_table(sheet_names):
     """PoseFrame bytes: per sheet 8 entries, frame 9+i or $FF."""
     out = []
     for name in sheet_names:
-        has = name in POSE_SHEETS
-        out += [(9 + i) if has else 0xFF for i in range(len(POSES))]
+        if name in POSE_SHEETS:
+            out += [9 + i for i in range(len(POSES))]
+        elif name in NPC_POSE_SHEETS:
+            have = _npc_poses(name)
+            out += [(9 + have.index(i)) if i in have else 0xFF for i in range(len(POSES))]
+        else:
+            out += [0xFF] * len(POSES)
     return out
 
 

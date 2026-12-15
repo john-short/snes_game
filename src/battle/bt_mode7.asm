@@ -187,7 +187,7 @@ M7Pics:
  .dl M7ArgusPal
  .dl M7ClockMap, M7ClockChr
  .dw M7CLOCK_TILES * 64
- .dl M7ClockPal
+ .dl M7ClockPalDark      ; the stopped face: BtM7Wake turns it gold
 
 ; This battle's picture (the Argus, or the clock face for formation flag 4) from M7Pics (DBR is $80,
 ; so read it long): t2/t3 map address/bank, t4/t5 chars address/bank, t6 chars size, ptr0 colours.
@@ -232,6 +232,52 @@ BtM7Turret:
 +
  lda #M7TurretHdma & $FFFF
  sta light_ptr
+ rts
+
+; The Warden's face wakes: from a second in, colours 32-127 step from dark to gold (M7ClockSteps, 8 steps of
+; 224 bytes, one every 16 frames). Slot 0's colours 16-31 are the enemy palette, lit from the start (the hands).
+; Called from BtM7Tick inside WaitFrame: no t0-t7; X/Y are saved by the caller.
+BtM7Wake:
+ .ai16
+ lda bt_bflags
+ and #$0004
+ beq @done
+ lda m7_t
+ sec
+ sbc #60
+ bcc @done
+ cmp #128
+ bcs @done
+ bit #$000F
+ bne @done
+ lsr a
+ lsr a
+ lsr a
+ lsr a                   ; step 0-7
+ tay
+ lda #0
+-
+ cpy #0
+ beq +
+ clc
+ adc #224
+ dey
+ bra -
++
+ tax                     ; X = step * 224
+ ldy #0
+ A8
+-
+ lda.l M7ClockSteps+32,x ; colours 32-127 (the step starts at colour 16)
+ sta pal_buf+64,y
+ inx
+ iny
+ cpy #192
+ bne -
+ lda #1
+ sta pal_dirty
+ A16
+@done:
  rts
 
 ; HDMA ch1: BGMODE 1 (BG3 on top) on lines 0-31, 7 on 32-151, 1 from 152
@@ -345,6 +391,7 @@ BtM7Tick:
  A16
 @mathdone16:
  inc m7_t
+ jsr BtM7Wake
  lda m7_t
  and #$01FF
  sta m7_s0               ; t

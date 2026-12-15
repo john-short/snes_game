@@ -33,16 +33,18 @@ The generator named in each heading is the source of truth: change it and the 65
   inlines that script there (its labels renamed, its `ret` turned into a jump past the copy, its `end` kept), so
   shared scenes and the generated `tw_<room>_<alt>` / `w6_sail_<place>` scripts can be called from anywhere.
   An inlined script may not use a local `call` itself.
+- `revive` (no arguments): knocked-out members come back at 5/16 of max HP with no status; everyone else is left
+  as they are (`PartyReviveSome`; Ch8 uses it between the Warden's arms and face, where `heal` would undo phase 1).
 - `relight` (no arguments): re-run `LightRestore`, so a lit map's light set is looked up again (the Veil Lantern
   turns a mirror flag, then `relight` swaps the beam set: `BeamMaps` below).
 - Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`; scriptc `nxt()`).
   Unused since strings are pair-compressed (they end in `$BD` now).
 - `stage SUB args`: opcode `stage` + sub-op byte + byte arguments (src/field/stage.asm `StageOps`):
   0 party member slot x y dir (x 255 = the player's cell, x 253 = the first free cell around her; slot 0 = the
-  highest idle slot; dir 4 = face the player), 1 emote actor kind frames, 2 pose actor kind (255 none),
+  member's cast slot if still up, else the first idle slot among 1-9, else the highest idle slot; dir 4 = face the player), 1 emote actor kind frames, 2 pose actor kind (255 none),
   3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed
   (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
-  8 tint 0/1/2, 9 boxtop 0/1, 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
+  8 tint 0/1/2, 9 boxtop 0 auto / 1 top / 2 bottom (`text_mode`), 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
   hwfx.asm: 13 glow x y r kind (x, y map px / 4; kind 0 off, 1 warm, 2 cold, 3 die), 14 swell row amp (row map px / 4;
   amp 0 off), 15 letterbox h (0 off), 16 aurora 0/1, 17 memory 0/1, 18 chart cmd (0 out, 1 in, 2 towers, 3 chain, 4 dark).
 - Actor operands `$E0-$E3`: party member 0-3's `cast` sprite (`cast_slot`, ScrActor).

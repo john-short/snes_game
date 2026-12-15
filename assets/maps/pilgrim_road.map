@@ -283,11 +283,11 @@ warps:
   17 71 abbey_court 20 35 up
   18 71 abbey_court 20 35 up
   19 71 abbey_court 20 35 up
-  16 0 veil 23 43 up
-  17 0 veil 23 43 up
-  18 0 veil 23 43 up
-  19 0 veil 23 43 up
-  20 0 veil 23 43 up
+  16 0 veil_quay 23 21 up
+  17 0 veil_quay 23 21 up
+  18 0 veil_quay 23 21 up
+  19 0 veil_quay 23 21 up
+  20 0 veil_quay 23 21 up
 signs:
   21 31 pr_shelter_stone
   15 64 pr_mile1

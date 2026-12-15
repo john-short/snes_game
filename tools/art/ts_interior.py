@@ -717,9 +717,18 @@ def build_interior(outdir=None, name='interior'):
 
     # ---- doors and stairs ----
     def mat_draw(cv):
-        cv.rect(2, 5, 12, 9, RUG[0]); cv.rect(3, 6, 10, 7, RUG[1])
-        for x in range(4, 12, 2):
-            cv.vline(x, 7, 5, RUG_GOLD)
+        # daylight spilling in through the open door below: a warm wedge on the boards, widest at
+        # the threshold and broken into a checker band as it fades (STYLE_GUIDE: dither as edges)
+        for y in range(16):
+            half = 4 + y * 4 // 15
+            for x in range(16):
+                d = abs(x * 2 - 15) // 2
+                if d < half and (y >= 5 or K.cheq(x, y) < (y + 1) / 6):
+                    if cv.px[y][x] == 0 and not (d == half - 1 and (x + y) & 1):
+                        cv.px[y][x] = PL_HI
+        cv.rect(4, 8, 8, 7, RUG[0]); cv.rect(5, 9, 6, 5, RUG[1])     # a small door mat in the light
+        for x in range(6, 10, 2):
+            cv.vline(x, 10, 3, RUG_GOLD)
     m = Canvas(16, 16); mat_draw(m)
     ts.add('mat', wood, upper=m, attr=DOOR, upper_pri=False, base='floor')
     for pre, top, out, day in (('', WTOP, W_OUT, GLASS[1]), ('s', STOP, S_OUT, S_LIGHT)):

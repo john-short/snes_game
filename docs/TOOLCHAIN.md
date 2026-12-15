@@ -126,10 +126,13 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
     holds the picture: `copytile` ground over it next, and again in the map's init on later visits (Gallow g_init).
   - endings: `gameover`, `ending`
   - `cast osk pell ...` / `uncast`: put those party members beside Mira (first free cell around her, facing her, in
-    the highest idle actor slot; nobody who isn't in the party), and hide them again. After a cast, `osk`, `pell` and
+    the first idle actor slot among 1-9, clear of script spawns 10+; nobody who isn't in the party), and hide them again. After a cast, `osk`, `pell` and
     `tamsin` are actor names for any actor operand (`move osk up`, `emote pell question`): script actor `$E0+member`,
     resolved at run time through `cast_slot` (an uncast member resolves to an idle slot, so the op touches nobody).
     A `party` op records the member's slot the same way. Hide them before a `battle` and cast again after it.
+    Never `spawn N osk` and `cast osk` in one scene (two Osks, and names that point at the wrong sprite): use
+    `party osk 0 X Y DIR` for an exact mark (it records the cast slot like `cast`), then address by name.
+    Don't cast for a single line: the portrait already says who speaks, and a one-box pop-in reads as a glitch.
   - staging (one `stage` opcode, field/stage.asm; ARCHITECTURE.md "Cutscene staging"):
     `party MEMBER SLOT X Y DIR` / `party MEMBER SLOT here DIR` (a party member's sprite, only if they're in the party),
     `emote ACTOR excl|question|dots|sweat|anger|music|heart|zzz [FRAMES=60]`,
@@ -137,7 +140,7 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
     `pan X Y [SPEED=2]` / `pan player [SPEED]`, `fadewhite [FRAMES=24]`, `whitein [FRAMES=24]`,
     `lightbeam X Y [SPEED=160]` / `lightbeam above ROWS [SPEED]` / `lightbeam off`,
     `vista skerry|gale|mire|lantern|rime|five` (blocks until the set piece ends), `tint sepia|night|off`,
-    `boxtop on|off`, `ring X Y [AMP=6]`, `sky N [steady|fade|flicker]` / `sky off`,
+    `boxtop on|off|auto` (auto, the default in scripts: the box goes to the top when it would hide more actors at the bottom of the screen than at the top; Mira counts twice), `ring X Y [AMP=6]`, `sky N [steady|fade|flicker]` / `sky off`,
     `calm` (no more random fights on this map until it is left: a scene's walk-off, Mira alone after the Rime seal).
 - `move` steps: `left`, `up3` (repeat), `face_down`, `aside_left` (go that way, or the opposite way if blocked).
   The actor is `player`, `self` (the NPC that started the script), `follower` (the party's follower, field/sight.asm), or a number. Actors 1, 2... go to the map's npcs (and chests, which are actors too) in order, **but an NPC whose condition fails at map load takes no slot**, so later numbers shift. To keep numbers stable, put conditional NPCs last, or spawn them unconditionally and use show/hide.

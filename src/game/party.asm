@@ -371,6 +371,41 @@ PartyHealAll:
  plp
  rtl
 
+; Script `revive` (Ch8, between the Warden's arms and face): knocked-out
+; members come back at 5/16 (~31%) of max HP with no status; the rest are
+; left exactly as they are, so the first phase's damage still counts.
+PartyReviveSome:
+ php
+ AI16
+ ldx #0
+-
+ lda chars+CHR_HP,x
+ bne +
+ lda chars+CHR_MHP,x
+ lsr a
+ lsr a
+ sta t0
+ lsr a
+ lsr a
+ clc
+ adc t0
+ bne ++
+ inc a
+++
+ sta chars+CHR_HP,x
+ A8
+ stz chars+CHR_STATUS,x
+ A16
++
+ txa
+ clc
+ adc #CHR_SIZE
+ tax
+ cpx #CHR_SIZE*4
+ bne -
+ plp
+ rtl
+
 ; Carry set if every character is at full HP and LP with no status.
 PartyIsRested:
  php

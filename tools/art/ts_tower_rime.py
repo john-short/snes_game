@@ -194,24 +194,24 @@ def glass_cell(cx, cy, path, seed=0):
     into short horizontal dashes, brass lamp-light glints at its edges."""
     rng = random.Random(seed * 1000 + cx * 37 + cy)
     # cloth palette: 2-5 navy, 6-7 brass, 8-10 keeper red
-    out = np.full((16, 16), P(6, 3), int)                 # navy ice depth
+    out = np.full((16, 16), P(6, 4), int)                 # the ice round the runner, near the hall's own blue
     ys, xs = np.mgrid[0:16, 0:16]
     rip = ((ys + (cx * 5 + cy * 3)) % 4 == 0)
-    out[rip & ((xs + ys * 3 + cx) % 5 < 3)] = P(6, 4)
+    out[rip & ((xs + ys * 3 + cx) % 5 < 3)] = P(6, 5)
     n = {(dx, dy) for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)) if (cx + dx, cy + dy) in path}
     run = np.zeros((16, 16), bool)
-    run[3:13, 3:13] = True
-    if (0, -1) in n: run[0:3, 3:13] = True
-    if (0, 1) in n: run[13:16, 3:13] = True
-    if (-1, 0) in n: run[3:13, 0:3] = True
-    if (1, 0) in n: run[3:13, 13:16] = True
+    run[4:12, 4:12] = True                                # a narrow runner, ghosted, not a pipe
+    if (0, -1) in n: run[0:4, 4:12] = True
+    if (0, 1) in n: run[12:16, 4:12] = True
+    if (-1, 0) in n: run[4:12, 0:4] = True
+    if (1, 0) in n: run[4:12, 12:16] = True
     # seen through the ice: the runner's red comes up in ripple-broken bands over the dark
     band = ((ys + cx * 3 + cy) % 4 < 2)
-    red = np.where(band, np.where((xs + ys) % 2 == 0, P(6, 9), P(6, 8)), np.where((xs + ys) % 3 == 0, P(6, 8), P(6, 2)))
+    red = np.where(band, np.where((xs + ys) % 2 == 0, P(6, 9), P(6, 8)), np.where((xs + ys) % 2 == 0, P(6, 8), P(6, 4)))
     out[run] = red[run]
     edge = run & ~np.roll(run, 1, 0) | run & ~np.roll(run, -1, 0) | run & ~np.roll(run, 1, 1) | run & ~np.roll(run, -1, 1)
     out[edge & band] = P(6, 6)                            # the brass binding, broken by ripples
-    out[edge & ~band] = P(6, 2)
+    out[edge & ~band] = P(6, 3)
     for _ in range(2):
         y, x = rng.randrange(16), rng.randrange(16)
         if not run[y, x]:
@@ -566,10 +566,10 @@ def rooms():
         features=[(C(17), 'gate', C(12.6)), (C(14), 'slit', C(12.2)), (C(22), 'slit', C(12.2)),
                   (C(8), 'door', C(13.5)), (C(10.5), 'window', C(13.5))],
         doors=[(17, 12), (18, 12), (8, 13)],
-        dress=[(C(27), C(15) - 58, D.mast(2, 60)),
-               (C(13) + 6, C(15) + 2, D.oil_cask(4)),
-               (C(14) + 8, C(16) + 4, D.oil_cask(5)), (C(6) + 4, C(15) + 2, D.crate(20, 20, seed=6)),
-               (C(4) + 6, C(16) + 6, D.barrel(7, lying=True))],
+        # (the small stores are props now, ch6.py rime(): their tiles pay for the shaft)
+        dress=[(C(27), C(15) - 58, D.mast(2, 60)), (C(4) + 6, C(16) + 6, D.barrel(7, lying=True))],
+        # the Rime Light's shaft rising out of the map (the flat drum top read as a pit)
+        decals=[TT.tower_shaft(C(18), C(8), C(6) + 2, C(4.6) + 2, 48, bands=False, windows=((-26, 56), (22, 36)))],
     )
     # ==== floor 1: the store and the stove; an ice wall over the stair, two braziers to thaw it ====
     wall1 = (C(20), C(11) - 4, C(26), C(13) + 2)           # x0, y0, x1, y1 of the ice wall over the stair
@@ -687,7 +687,7 @@ ROOM_SETS = {
     'rime_hi': ('rime_3',),
     'rime_lamp': ('rime_top',),
 }
-PROPS = {'rime_out': {'crate'}, 'rime_shelf': {'brazier'}, 'rime_in': {'crate', 'keg', 'brazier'}, 'rime_mid': set(), 'rime_glass': set(), 'rime_hi': set(), 'rime_lamp': set()}
+PROPS = {'rime_out': {'crate', 'keg', 'crates'}, 'rime_shelf': {'brazier'}, 'rime_in': {'crate', 'keg', 'brazier'}, 'rime_mid': set(), 'rime_glass': set(), 'rime_hi': set(), 'rime_lamp': set()}
 
 
 def build_rime(name, outdir=None):

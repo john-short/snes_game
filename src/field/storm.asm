@@ -160,7 +160,7 @@ StormTick:
 
 ; Flash intensity by frames left (counted down): bright, gap, bright, fade.
 StormFlash:
- .db 0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 0, 0, 0, 0, 9, 14
+ .db 0, 1, 1, 2, 2, 3, 3, 4, 5, 6, 0, 0, 0, 0, 5, 7   ; peak 7 of 31: +56 (early-art r3, was a near-white wash)
 STORM_FLASH_LEN = 16
 
 StormSeedX:

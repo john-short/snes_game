@@ -187,6 +187,13 @@ merge, since an edit to the same line by two threads keeps both versions.
   are blank when a test loads an old `build/chN_end.state`. Copy them in from build/gfx/font.chr after
   `load_state`, or let the chain make a fresh state.
 
+- Veil is two maps (`veil` north of the canal, `veil_quay` south, Dec 14). Anything that enters Veil from
+  outside (the pilgrim road, the yacht dock, first-arrival scenes) lands on `veil_quay`; the Academy, the inn,
+  the garden door and the frigate scene are on `veil`. Bots cross with `play_ch6_lantern.cross_canal`. The
+  north map holds at most nine NPCs: the Ch6 scenes use party slots 10-11 and spawn 12-15.
+- A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
+  is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
+
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
 - Song slots are 2 KB each (field `$D000`, battle `$D800`; shrunk from 3/2.5 KB on Dec 13 to give the CC0 samples
@@ -273,7 +280,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Content conventions
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
-  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe.
+  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
   (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
@@ -644,7 +651,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **A party change doesn't change the map's fights.** rime_2 rolls full `frost` packs even after the seal leaves
   Mira alone; use `calm` (or a solo encounter group) whenever a scene ends with a smaller party on a fight map.
 - **Party actors under the box.** A spawned actor standing in the bottom 64 px of the screen is behind the dialogue
-  box: stand them higher, `pan` up, or use `boxtop on`.
+  box: stand them higher, `pan` up, or use `boxtop on`. Since staging r3 the box does this itself (`boxtop auto`,
+  TextPlace in script.asm): it counts every actor on screen under each box position. A first version counted only Mira and the scene actors and moved the box over the Tern's picket; count everyone.
+- **cast + spawn into the same slots crosses names.** `cast` used to take the highest idle slots (15, 14, 13) and a
+  later `spawn 13 ...` in the scene overwrote them, so `emote pell` landed on Osk and Hask's cast sprites flickered
+  through other graphics. Cast now takes idle slots 1-9; still never spawn a member and cast them in one scene.
 
 ## Song loudness (Dec 14)
 - Song loudness is set per song with `#gain` (dB) against the bands in tools/audio/loudness.py, measured over 90 s
@@ -756,6 +767,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- `pose` on an actor whose sheet has no pose frames does nothing (it stands): before staging r3 Orla, Vash, Liss,
+  the Hask elders, the Proctor, Pike and Brannock all ignored their poses. Add the sheet to `NPC_POSE_SHEETS`
+  (tools/art/emotes.py), or check a new pose in stage_test.
 - Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
   every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
   together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
