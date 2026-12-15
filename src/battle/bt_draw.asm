@@ -592,6 +592,7 @@ BtShowNumberOn:
  ; (sprite review r4 P2-7: heroes 2 and 4 used to sit a row lower, which put a number over the wrong
  ; hero's head; every number is over its own head now, and the staggered feet plus the overlap check
  ; below keep a party-wide heal's four numbers apart)
++                        ; (enemies join here from the bcs above)
  ; below any live number it would cover: multi-target hits on enemies standing
  ; close printed "763763" (FX review r5); up to 3 rows down
  phy
