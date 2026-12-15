@@ -30,7 +30,7 @@ POSE_SHEETS = ('mira', 'osk', 'pell', 'tamsin', 'hob', 'corvane', 'abbess', 'sol
 NPC_POSE_SHEETS = {
     'vash': ('kneel',), 'orla': ('sit', 'armsup'), 'liss': ('sit', 'armsup'), 'robed': ('bow',),
     'tobiah': ('sit',), 'varrin_elder': ('sit',), 'senn': ('sit',), 'proctor': ('sit',), 'soldier': ('sit',),
-    'marine': ('sit',), 'brannock': ('kneel',), 'wick': ('kneel',), 'hannah': ('kneel',),
+    'marine': ('sit',), 'elder': ('sit',), 'varrin_dark': ('sit',), 'tidewife': ('sit',), 'brannock': ('kneel',), 'wick': ('kneel',), 'hannah': ('kneel',),
 }
 
 

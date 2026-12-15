@@ -593,27 +593,25 @@ def build(outdir):
         # pointer to frame 0 of each sheet + palette (sheets never straddle banks)
         layout = []
         bank_used = 32 * len(PALETTES) + 4 * len(table) + 8 * len(table) + len(table)
-        banks = list(SPRITE_BANKS)
-        bank = banks.pop(0)
-        chunks = []
-        cur = bytearray()
-        start_bank_off = bank_used
+        # first fit, biggest sheets first (a sheet never straddles banks): sequential packing left
+        # each bank's tail empty and ran out once the cutscene poses grew (staging r3)
+        used = {bk: 0 for bk in SPRITE_BANKS}
+        used[SPRITE_BANKS[0]] = bank_used
+        cur = {bk: bytearray() for bk in SPRITE_BANKS}
         offsets = {}
         ends = [off for (_, _, off) in table[1:]] + [len(data)]
-        for (name, pal, off), end in zip(table, ends):
-            size = end - off                     # 9 frames, or 17 with poses
-            if bank_used + size > 0x8000:
-                chunks.append((bank, cur))
-                if not banks:
-                    raise SystemExit('sprites: out of sprite banks (SPRITE_BANKS)')
-                bank = banks.pop(0)
-                bank_used = 0
-                cur = bytearray()
-            addr = (bank << 16) | (0x8000 + bank_used)
-            offsets[name] = addr
-            cur += data[off:off + size]
-            bank_used += size
-        chunks.append((bank, cur))
+        sheets = sorted(zip(table, ends), key=lambda t: -(t[1] - t[0][2]))
+        for (name, pal, off), end in sheets:
+            size = end - off
+            bank = next((bk for bk in SPRITE_BANKS if used[bk] + size <= 0x8000), None)
+            if bank is None:
+                raise SystemExit('sprites: out of sprite banks (SPRITE_BANKS)')
+            offsets[name] = (bank << 16) | (0x8000 + used[bank])
+            cur[bank] += data[off:off + size]
+            used[bank] += size
+        chunks = [(bk, cur[bk]) for bk in SPRITE_BANKS if cur[bk]]
+        if chunks[0][0] != SPRITE_BANKS[0]:
+            chunks.insert(0, (SPRITE_BANKS[0], bytearray()))
         for (name, pal, off) in table:
             f.write(f' .dl ${offsets[name]:06X}\n .db {pal}\n')
         # cutscene poses: PoseFrame[sheet*8 + pose] = frame, $FF none (emotes.py)
