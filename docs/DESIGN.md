@@ -142,7 +142,10 @@ and mirror floor: order and state must matter, and the state must be visible on 
   draught into the next at the column where you stopped. The lower vane's lever stands by the east wall, the
   upper vane's on an iron pillar in the upper draught. Solution (4 throws): lower east; ride up the east side;
   the upper draught drops you by the pillar's east face: upper east; ride down; lower west; ride up the west
-  side to the pillar's west face: upper west; step up to the stair. The chest nook is at the upper draught's
+  side to the pillar's west face: upper west; step up to the stair. The upper draught is a shaded lane with an iron gutter
+  along its foot; its lever has a blue grip, the lower one a white grip (play review r3). Skerry 3's wheels pan
+  the camera up to the top step to show each jet change; Skerry 2's stair steam is a tall plume with a line
+  when you walk up to it. The chest nook is at the upper draught's
   east end (upper east).
 
 ## 5. Cartridge configuration

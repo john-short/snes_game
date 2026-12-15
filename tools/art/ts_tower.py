@@ -520,6 +520,24 @@ def steam_decal(w, h, seed):
     return _np_canvas(out)
 
 
+def steam_column(w, h, seed):
+    """A vent firing straight up: a dense white plume over a hot vent mouth at the foot, thinning
+    and widening as it rises (taller than its cell so it reads from across the hall)."""
+    rng = random.Random(seed)
+    out = np.zeros((h, w), int)
+    cx = w / 2
+    for y in range(h):
+        t = 1 - y / max(1, h - 1)                      # 0 at the foot, 1 at the top
+        half = w * (0.22 + 0.26 * t)
+        dens = 0.85 - 0.6 * t
+        for x in range(w):
+            if abs(x + 0.5 - cx) < half and rng.random() < dens:
+                out[y, x] = P(1, 15) if rng.random() < 0.6 else P(1, 14)
+    out[h - 3:h, int(cx - w * 0.3):int(cx + w * 0.3)] = P(5, 15)      # the vent mouth, glowing
+    out[h - 1, int(cx - w * 0.3):int(cx + w * 0.3)] = CRUST[0]
+    return _np_canvas(out)
+
+
 def vent_grate(w, h):
     """A shut steam vent: a dark iron grate where a jet fired, a wisp of condensation (transparent
     elsewhere, so the steps or flags show through)."""
@@ -604,12 +622,15 @@ def _octagon(cx, cy, rx, ry, k=0.5):
                      ((-k, -1), (k, -1), (1, -k), (1, k), (k, 1), (-k, 1), (-1, k), (-1, -k))])
 
 
-def wind_decal(w, h, seed, east=True, period=96):
+def wind_decal(w, h, seed, east=True, period=96, ink=None, rail=False, shade=False):
     """A draught across a hall (art r3 P2: it read as water ripples): a few long white gust strokes,
     each a solid head that curls up at the leading end and a broken, fading tail behind it, so the
     eye reads the direction of the wind. The pattern repeats every `period` px (a multiple of 16)
-    so the band costs few tiles."""
+    so the band costs few tiles. ink = (head, tail) colours in the floor's palette (a tile that mixes
+    palettes greys out); rail = an iron gutter along the band's foot (gale_1: where two draughts meet);
+    shade = a dark dither over the whole band (gale_1's upper draught reads as its own lane)."""
     rng = random.Random(seed)
+    HD, TL = ink or (P(1, 15), P(1, 14))
     tile = np.zeros((h, period), int)
     rows = list(range(5, h - 5, 9))
     rng.shuffle(rows)
@@ -620,15 +641,23 @@ def wind_decal(w, h, seed, east=True, period=96):
             x = (head - k) % period
             yy = y + (1 if k > ln * 0.6 and (k // 5) % 2 else 0)  # the tail wavers a little
             if k < ln * 0.35:
-                tile[yy, x] = P(1, 15)
+                tile[yy, x] = HD
                 if k < ln * 0.2:
-                    tile[yy + 1, x] = P(1, 14)
+                    tile[yy + 1, x] = TL
             elif k < ln * 0.7:
-                tile[yy, x] = P(1, 14) if k % 4 else 0
+                tile[yy, x] = TL if k % 4 else 0
             elif k % 3 == 0:
-                tile[yy, x] = P(1, 14)
+                tile[yy, x] = TL
         for k, dy in enumerate((-1, -2, -3, -3)):                 # the curl at the head
-            tile[y + dy, (head + (1 if k < 2 else 0) - (1 if k == 3 else 0)) % period] = P(1, 15)
+            tile[y + dy, (head + (1 if k < 2 else 0) - (1 if k == 3 else 0)) % period] = HD
+    if shade:
+        yy, xx = np.mgrid[0:h, 0:period]
+        tile[(tile == 0) & ((xx + 2 * yy) % 4 == 0)] = P(1, 2)
+    if rail:
+        tile[h - 3, :] = P(1, 5)
+        tile[h - 2, :] = P(1, 2)
+        tile[h - 1, :] = P(1, 1)
+        tile[h - 3:h - 1, 6::12] = P(1, 7)               # rivets
     if not east:
         tile = tile[:, ::-1].copy()
     reps = -(-w // period)
@@ -636,7 +665,7 @@ def wind_decal(w, h, seed, east=True, period=96):
     return _np_canvas(out)
 
 
-def lever_decal(seed=0, thrown=False):
+def lever_decal(seed=0, thrown=False, grip=None):
     """A shutter lever: an iron quadrant on a post, the handle up or thrown down."""
     c = Canvas(16, 24)
     c.rect(6, 12, 4, 10, TF.IRON[1])                 # post
@@ -650,7 +679,7 @@ def lever_decal(seed=0, thrown=False):
         c.set(int(round(x)), int(round(y)), TF.IRON[4])
         c.set(int(round(x)) + 1, int(round(y)), TF.IRON[2])
     x = 8 + 10 * math.cos(math.radians(ang)); y = 13 + 10 * math.sin(math.radians(ang))
-    c.rect(int(round(x)) - 1, int(round(y)) - 1, 3, 3, TF.P(6, 10))      # red grip
+    c.rect(int(round(x)) - 1, int(round(y)) - 1, 3, 3, grip if grip is not None else TF.P(6, 10))   # grip (red)
     c.outline(TF.I_OUT)
     return c
 
@@ -1155,7 +1184,7 @@ def rooms():
     # can be turned back (ch6.py undo).
     west = (C(6), C(11), C(2), C(16))
     east = (C(18), C(11), C(2), C(16))
-    svent = (C(3), C(12), C(2), C(1))                       # the stair landing's steam
+    svent = (C(3), C(11), C(2), C(2))                       # the stair landing's steam (plume up the stairwell)
     R['skerry_2'] = dict(
         w=26, h=30, seed=75, kind='basaltflags', wall='columns',
         floor=[('ell', C(13), C(19), C(11.5), C(8.5)), ('rect', C(12), C(27), C(14), C(30)),
@@ -1165,9 +1194,9 @@ def rooms():
         decals=[(west[0], west[1], lava_decal(west[2], west[3], 3)),
                 (east[0], east[1], lava_decal(east[2], east[3], 5, cold=True)),
                 (C(13), C(14), valve_decal()), (C(22), C(16), valve_decal(2)),
-                (svent[0], svent[1], steam_decal(svent[2], svent[3], 33))],
+                (svent[0], svent[1], steam_column(svent[2], svent[3], 33))],
         block=[(west[0] + 2, west[1], west[0] + west[2] - 2, west[1] + west[3]), (C(13), C(14) + 6, C(14), C(15)),
-               (C(22), C(16) + 6, C(23), C(17)), (svent[0], svent[1] + 2, svent[0] + svent[2], svent[1] + svent[3])],
+               (C(22), C(16) + 6, C(23), C(17)), (svent[0], svent[1] + C(1) + 2, svent[0] + svent[2], svent[1] + svent[3])],
         doors=[(3, 11), (4, 11)],
         inlays=[('glow', C(7), C(19), 34, C(9)), ('glow', C(19), C(19), 30, C(9))],
         dress=[(C(9) + 6, C(11) + 8, fire_coral(11)), (C(22) + 4, C(12) + 6, fire_coral(12)),
@@ -1182,7 +1211,7 @@ def rooms():
               ('turned', dict(decals=[(C(13), C(14), valve_decal(turned=True))]), [(13, 14)], 'same'),
               ('bturned', dict(decals=[(C(22), C(16), valve_decal(2, turned=True))]), [(22, 16)], 'same'),
               ('ventoff', dict(decals=[(svent[0], svent[1], vent_grate(svent[2], svent[3]))]),
-               [(3, 12), (4, 12)], 'walk')],
+               [(3, 11), (4, 11), (3, 12), (4, 12)], 'walk')],
     )
     # ---- floor 3: the name steps, three jets and the heat seam (puzzle redesign, Dec 15) ----
     # Three steam jets fire across the top step, one pipe each; the stair opens when all three are shut.
@@ -1277,15 +1306,19 @@ def rooms():
     hi_band = (C(4), C(13), C(23), C(2))                  # x, y, w, h
     lo_band = (C(4), C(15), C(23), C(3))
     GALE_CASKS = ((4, 13), (9, 13), (23, 14))
+    # play r3: the upper draught is a shaded lane with a blue-gripped lever, the lower a bright one with a
+    # white grip, and an iron gutter runs along the upper draught's foot, where the two meet
+    HI_INK, HI_GRIP = (P(1, 15), P(1, 14)), P(5, 5)
+    LO_INK, LO_GRIP = (P(1, 7), P(1, 6)), P(5, 13)
     R['gale_1'] = dict(
         w=30, h=26, seed=86, kind='flags', wall='brick',
         floor=[('rect', C(4), C(13), C(27), C(24)), ('rect', C(14), C(24), C(16), C(26)),
                ('rect', C(4), C(9), C(6), C(13)), ('rect', C(26), C(11), C(27), C(13))],
         features=[(C(4), 'arch', C(12)), (C(9), 'slit', C(13)), (C(14), 'banner', C(13)), (C(19), 'slit', C(13)),
                   (C(23), 'slit', C(13))],
-        decals=[(hi_band[0], hi_band[1], wind_decal(hi_band[2], hi_band[3], 3, east=False)),
-                (lo_band[0], lo_band[1], wind_decal(lo_band[2], lo_band[3], 1, east=False)),
-                (C(26), C(19) - 8, lever_decal()), (C(8), C(14) - 8, lever_decal(5))],
+        decals=[(hi_band[0], hi_band[1], wind_decal(hi_band[2], hi_band[3], 3, east=False, ink=HI_INK, rail=True, shade=True)),
+                (lo_band[0], lo_band[1], wind_decal(lo_band[2], lo_band[3], 1, east=False, ink=LO_INK)),
+                (C(26), C(19) - 8, lever_decal(grip=LO_GRIP)), (C(8), C(14) - 8, lever_decal(5, grip=HI_GRIP))],
         block=[(C(26), C(19) + 4, C(27), C(20)), (C(8), C(14) + 2, C(9), C(15))] +
               [(C(x), C(y) + 2, C(x + 1), C(y + 1)) for (x, y) in GALE_CASKS],
         doors=[(4, 11), (5, 11)],
@@ -1298,12 +1331,12 @@ def rooms():
                (C(18), C(22) + 6, D.workbench(40, seed=17, things=[('tools', 4, 6), ('rag', 22, 10)])),
                (C(21) + 6, C(22) + 4, D.sacks(18, n=3)), (C(24) + 2, C(22) + 6, D.bucket(19)),
                (C(17) + 4, C(21) + 2, D.Piece(TF._coil_cv(4), flat=True))],
-        alts=[('hie', dict(decals=[(hi_band[0], hi_band[1], wind_decal(hi_band[2], hi_band[3], 3, east=True))]),
+        alts=[('hie', dict(decals=[(hi_band[0], hi_band[1], wind_decal(hi_band[2], hi_band[3], 3, east=True, ink=HI_INK, rail=True, shade=True))]),
                [(x, y) for x in range(4, 27) for y in (13, 14) if x != 8], 'same'),   # (the lever pillar keeps its own states)
-              ('loe', dict(decals=[(lo_band[0], lo_band[1], wind_decal(lo_band[2], lo_band[3], 1, east=True))]),
+              ('loe', dict(decals=[(lo_band[0], lo_band[1], wind_decal(lo_band[2], lo_band[3], 1, east=True, ink=LO_INK))]),
                [(x, y) for x in range(4, 27) for y in (15, 16, 17)], 'same'),
-              ('lv1', dict(decals=[(C(26), C(19) - 8, lever_decal(thrown=True))]), [(26, 18), (26, 19)], 'same'),
-              ('lv2', dict(decals=[(C(8), C(14) - 8, lever_decal(5, thrown=True))]), [(8, 13), (8, 14)], 'same')],
+              ('lv1', dict(decals=[(C(26), C(19) - 8, lever_decal(thrown=True, grip=LO_GRIP))]), [(26, 18), (26, 19)], 'same'),
+              ('lv2', dict(decals=[(C(8), C(14) - 8, lever_decal(5, thrown=True, grip=HI_GRIP))]), [(8, 13), (8, 14)], 'same')],
     )
     R['gale_2'] = dict(
         w=28, h=24, seed=88, kind='flags', wall='brick',
