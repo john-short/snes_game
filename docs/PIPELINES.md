@@ -265,6 +265,13 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
   with quoins); `quantize` snaps every pixel to the allowed ramps and merges rare colours to 48 so the 7
   palettes hold the town (grass pinned to palette 6, flames to 7). Plan in `tools/art/gallow_layout.py`
   (anchors in its docstring); map code `ch2.gallow_town()`. 1017 tiles / 425 cells: about 7 tiles spare.
+- Several small maps on one tileset (the Halvard, ts_halvard.py, Dec 15): paint each map's plan into one
+  tall scene (maps stacked, a void row between) so they share cells and palettes, then slice the grid back
+  per map (`build/gfx/<map>_halvard.json`, read by `ch2.halvard()`). Plans live in `halvard_plan.py`
+  (cell names: deck/sand/bilge/gap/shaft/boom/ladder/hatch/props/'hull'); faces, rims, sand drifts and
+  pools are worked out from the plan; attributes and prop pictures come from the old `ts_wreck` tileset
+  of the same names. Register extra ramps with `vc_kit.add_ramps`; pick colours that stay distinct at
+  5 bits per channel (see GOTCHAS).
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:

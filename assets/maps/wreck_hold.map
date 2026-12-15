@@ -5,42 +5,112 @@ encounters: wreck_quiet
 name: The Halvard's Hold
 flags: dark
 legend:
-  . hull
-  , deck
-  : ladder
-  ; deck2
-  ! deck3
-  = bilge
-  + barrel_side
-  * crate_anchor
-  % moult
-  & crates
-  @ mast_0_0
-  $ mast_1_0
-  ? mast_0_1
-  / mast_1_1
-  \ sacks
-  | bones
-  - chain
-  _ crate_tipped
+  . hv0
+  , hv1
+  : hv11
+  ; hv3
+  ! hv8
+  = hv9
+  + hv2
+  * hv285
+  % hv286
+  & hv189
+  @ hv287
+  $ hv288
+  ? hv185
+  / hv186
+  \ hv6
+  | hv187
+  - hv188
+  _ hv18
+  ~ hv289
+  ^ hv290
+  < hv291
+  > hv292
+  ( hv293
+  ) hv24
+  [ hv25
+  ] hv26
+  { hv27
+  } hv28
+  0 hv29
+  1 hv294
+  2 hv39
+  3 hv295
+  4 hv296
+  5 hv297
+  6 hv73
+  7 hv298
+  8 hv299
+  9 hv300
+  a hv301
+  b hv54
+  c hv82
+  d hv84
+  e hv225
+  f hv302
+  g hv303
+  h hv234
+  i hv89
+  j hv42
+  k hv304
+  l hv95
+  m hv305
+  n hv306
+  o hv207
+  p hv55
+  q hv56
+  r hv101
+  s hv307
+  t hv58
+  u hv59
+  v hv130
+  w hv308
+  x hv70
+  y hv309
+  z hv72
+  A hv74
+  B hv310
+  C hv83
+  D hv311
+  E hv312
+  F hv313
+  G hv314
+  H hv315
+  I hv316
+  J hv221
+  K hv317
+  L hv318
+  M hv319
+  N hv320
+  O hv321
+  P hv322
+  Q hv323
+  R hv324
+  S hv325
+  T hv326
+  U hv327
+  V hv328
+  W hv329
+  X hv184
 map:
   ......................
-  ......................
-  ......................
   .........,:;..........
-  ..,;,,;,,;,,,,;;;,,,..
-  ..,,,;!,,,;!;!,;,==,..
-  ..,;+,;,;,,;;;,;;,=,..
-  ..,,;,;,,;,,;!,**,,;..
-  ..,;,,%,;!,,,,,,&,!,..
-  ..;,!;,;,@$,,,;,,;,,..
-  ..,,,,;,!?/;,,,;;;,,..
-  ..,,;,;;,,;,,,,,;,\,..
-  ..,;;|;,;,;;;%,,;,,,..
-  ..,=,,,,,,;,,!,,;,,,..
-  ..,==,,-,,,,;__,,;;,..
-  ..;;,,,;,!,;,,,,,;!;..
-  ......................
+  ..!=+=:=*%&@$=:=+=:;..
+  ..?/\|-_~^<>()[]{}01..
+  .23444444567444489a4b.
+  .2cdddddddddddddefghb.
+  .2ijkljjjjjjjjjjjmnob.
+  .2pqrqqqqqqqqqqstuvwb.
+  .2x666yz6666666ABz66b.
+  .2cdddCddDEdddddCdddb.
+  .2ijjjjjjFGjjjjjjjjjb.
+  .2pqqqqqqqqqqqqqqqHub.
+  .2IJKLz666666yz666A6b.
+  .2MNOPdddddddCddddddb.
+  .2QRSojTljjjjUVljjjjb.
+  .2Wvvwqrqqqqqrrqqqqqb.
+  ..XXXXXXXXXXXXXXXXXX..
   ......................
 npcs:
   14 13 teo up still w_teo
