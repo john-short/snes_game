@@ -220,7 +220,7 @@ ENEMIES = [
     E('Meridian Bosun', 38, 'sailor:bosun', (1.15, 1.0, 1.0, 1.0, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Lens Flare')], drop=('Oil Cask', 40), xp=0.9),
     E('Meridian Marine', 38, 'soldier:navy', (1.1, 1.0, 1.1, 0.9, 1.0, 1.0), weak='storm', ai=[(3, 'attack'), (1, 'Volley')], drop=('Tide Draught', 20), xp=0.9),
     # boss 1: the Meridian's starboard battery, run out at the gangway (three guns, a gun captain behind them)
-    E('Long Gun',     40, 'sledgegun:iron', (1.7, 1.25, 1.4, 1.0, 1.0, 0.6), weak='storm water', boss=True, xp=1.2, gold=1.5,
+    E('Long Gun',     40, 'navalgun:long',  (1.7, 1.25, 1.4, 1.0, 1.0, 0.6), weak='storm water', boss=True, xp=1.2, gold=1.5,
       ai=[(2, 'attack'), (1, 'Cannon')], drop=('Keeper Ring', 256)),
     E('Gun Captain',  40, 'captain:marine', (2.1, 1.3, 1.1, 1.0, 1.0, 1.0), weak='storm', boss=True, xp=1.5, gold=1.5,
       ai=[(2, 'attack'), (1, 'Command'), (1, 'Rally Cry')], drop=('Deep Tonic', 256)),
@@ -451,7 +451,8 @@ FORMATIONS = [
     F('meridian1', ['Meridian Marine', 'Deck Captain', 'Meridian Marine']),
     F('meridian2', ['Meridian Bosun', 'Meridian Marine']),
     F('meridian3', ['Deck Captain', 'Meridian Bosun']),
-    F('meridian_guns', ['Long Gun', 'Gun Captain', 'Long Gun'], boss=True, song='meridian_guns'),
+    F('meridian_guns', ['Long Gun', 'Gun Captain', 'Long Gun'], boss=True, song='meridian_guns',
+      pos=[(1, 12), (8, 12), (14, 12)]),   # side by side, the Captain between the guns (Ch7 art r2)
     F('corvane', ['Admiral Corvane'], boss=True, song='corvane_duel'),
     F('clock1', ['Gear Sentinel', 'Clock Wisp']),
     F('clock2', ['Clock Wisp', 'Clock Wisp']),

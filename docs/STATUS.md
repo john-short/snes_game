@@ -481,6 +481,10 @@ What changed and why: docs/ECONOMY.md.
   racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
   2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
   stair caustic, sluice props, the deck backdrops' repeated window wall.
+- Ch7 art r2 leftovers (Dec 15): the stair's `caustic` draws its own 24 thin drifting ripples (shafts.CAUSTIC,
+  `CausticSet` in light.asm) instead of the cloud plates; the sluice's pads are rectangular lock platforms on the
+  16 px grid with a ledge face, lever chains to the walls, sunk slabs and weed (gate_hi 1019 -> 772 tiles); the deck
+  backdrops' glass wall varies by bay (cracked pane, weed, silt, a dimmed pane; the quarterdeck sees it half a bay along).
 - Borderline backdrops graded (Dec 15): `backdrops.GRADE` scales luma/saturation and adds warmth per scene
   (beach, abbey, fort and its dawn, shoals). In game, battle minus field is now within 0.10 in luma and saturation
   for the abbey halls, Brindle/beach, fort cells/signal and the shoals. The Ch8 clock_escapement is left to the Ch8 art thread.
@@ -762,8 +766,13 @@ What changed and why: docs/ECONOMY.md.
   command box redraws on the next frame (was 8 blank frames).
   UI review r2 P2s (Dec 15): Blind/Silence icons and two ailments shown (white: no free BG3 palette to tint);
   battle Item list scroll arrows; Mode 7 Arts description strip; one hero picture (the 48x48 faces) on the main
-  menu, pickers, Arts and Status; menu numbers, gold, time and the battle HP/LP header in the VWF. Open: overscan
-  (text is 8 px from every edge, frames sit at the edge; moving them needs every screen re-laid out).
+  menu, pickers, Arts and Status; menu numbers, gold, time and the battle HP/LP header in the VWF.
+  Overscan (P2-17, Dec 15): every window frame is inside cols 1-30 / rows 1-26 on every screen (field menus,
+  shop, file screen, Options, battle message/list/victory/command/status; ARCHITECTURE "TV-safe layout"). The
+  battle status rows are 10 px apart and the command rows 9 px (the bottom frame row moved up). The shop
+  Quantity box no longer erases the list frame. Play time now counts in battles (NMI clock). The "ab attacks!"
+  report was a cropped review sheet, not a game bug: every enemy name prints whole (longest + " attacks!" fits
+  the 224 px bar). Ailment icons stay white (an OBJ overlay needs OBJ tiles and a palette the FX thread uses).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -847,6 +856,9 @@ What changed and why: docs/ECONOMY.md.
   with a case pendulum below the chair that swings (bt_motion pendulum mode, ~10 px at the bob). Orla's song phase
   has its own picture, `warden_boss:song` (wrists clamped, cables from the dial into her, kept lights crowding);
   `warden_boss:clock` (the Warden, eyes open) is built but unused until a formation takes it (Ch8 builder).
+- r7 (Ch7 art r2 P2-6): the Long Gun is `navalgun:long` (a four-truck naval carriage; the Ch6 Bombard keeps the
+  sledge), the Gun Captain is drawn at 54 px (1.35x; `captain:marine`), Corvane keeps the 60 px human-boss
+  allowance, and `meridian_guns` places the Captain between the two guns (pos override) instead of on gun 2.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -1763,7 +1775,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 The ~18-23 min figure for Ch1-4 is bot field time only: the play clock stops
 in battles and the bots skip every text box. A rough human estimate is ~3 h.
 To replace the guess with a measurement:
-- Make the play-time counter tick in battles and menus (all but title, pause, game over).
+- Make the play-time counter tick in battles and menus (all but title, pause, game over). DONE Dec 15: the NMI
+  counts every vblank, so chain "play time" figures from then on include battles (not comparable with older runs).
 - Add `tools/emu/hours.py`: per chapter, from the play_chN.py runs, report field
   frames, battle frames, fight count, text characters shown, words of dialogue,
   and the estimate `2.0 x field + 1.3 x battle + chars / 15 s + 60 s per puzzle`.

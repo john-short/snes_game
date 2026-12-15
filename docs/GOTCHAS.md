@@ -18,7 +18,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Known clobbers
 - `ActorSetFrame` clobbers Y and t7. `PrintStr` clobbers t5. `PrintStr` doesn't clip: text past column 31 wraps onto the
-  next BG3 row at column 0. Print names whose length varies with `MnPrintWrap` (t2 = width; two lines at most). `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
+  next BG3 row at column 0. Print names whose length varies with `MnPrintWrap` (t2 = width in cells; two lines at most) or `MnPrintWrapPx` (A = width in pixels). `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
 - Anything called from `WaitFrame` (e.g. `LightBuild`) must not touch t0-t7 or X: it has its own scratch vars (`light_*`).
 - `PrintChar` subtracts `$20` from the character itself.
 - Battle: anything called inside a per-member loop may clobber X. `BtEndRound` keeps its loop index in `bt_round_x`; before that, poison ticked several times a round and wiped parties.
@@ -571,6 +571,17 @@ merge, since an edit to the same line by two threads keeps both versions.
   sprites; and WaitFrame skips BdBuild's quarter when it starts after line 150 (it waits a frame instead of missing
   vblank). Now 3-21% during the heaviest Arts. Measure with source probes (scanline stamps) rather than NOP tests:
   no single routine is "the" cost, they add up. Per-line work costs ~0.4-0.6 scanline a line; per sprite ~0.7.
+- **Round 4 (Dec 15) took the last big Arts under 5%** (Radiance 2%, Gust 3%, Riptide 4%, Lighthouse 0-1%):
+  FxWave builds a 128-entry `sin*amp` table (`FX_WAVET` `$7E8E00`) only when the amplitude changes and looks lines
+  up from it; the ray builder draws both rays in one mirrored pass (ray 2 = `2*mid` minus ray 1), split in two
+  halves on alternate frames (`fx_racc` carries the accumulator). FxShRays' scratch must stay clear of `fx_s+26`
+  (FxWindows' dissolve count) and `fx_s+30` (no-publish flag).
+- **`flashslot` on a boss makes a flat white silhouette**, and heal motes read as green "healing" on an enemy:
+  song verses and Orla's release use glimmer sparks and a mild screen `flash` instead.
+- **The party hurt flash tints the hero's own palette in place** (FxHurtTint, called from BtDrawMember): while
+  `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/4, green and blue halved), then
+  restored. The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
+  Anything that rewrites hero palettes mid-battle must happen while no hero is flashing, or it is undone on restore.
 
 ## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
 - **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with
@@ -828,6 +839,14 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Painted rooms: a large solid area of new colours on 8x8 tiles that also hold another palette's pixels (a cast
   shadow over a statue) can push that palette's colours out of Tileset.unify's palette 7 (15 kept, by count):
   the stone came out gold. Keep such tiles' pixel mix as it was, or check maps_png after the change.
+- **TV-safe frames (Dec 15).** No window frame on col 0, col 31, row 0 or row 27: frames span cols 1-30, rows
+  1-26 (ARCHITECTURE "TV-safe layout"). A list inside a window ending on row 26 must stop at row 25
+  (`m_ly + 2 * m_vis <= 26`): a list clear (`MnListDraw` fills `m_vis` rows) or a full-width `Bg3FillRect`
+  that reaches the frame row or column erases the frame. Popups over a list window stay inside its frame
+  (the shop Quantity box is cols 15-29): `MnQtyClose` repaints only the interior.
+- **Play time runs in the NMI (Dec 15).** `play_frames` counts every vblank (battles, menus and lag frames
+  included); nothing else may increment it. New game and Continue reset it, so the title's count never shows.
+
 - Battle rig head `tilt`: positive rolls the face UP, so a KO head with positive tilt stares at the sky and reads as
   alive. A hung head needs a negative tilt (-0.9 to -1.1).
 - **A script that rewrites a tools/art module and re-imports it within the same second can load the stale .pyc.**
