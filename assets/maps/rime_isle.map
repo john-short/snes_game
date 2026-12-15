@@ -3,6 +3,7 @@ tileset: rime_out
 music: SONG_TOWER_RIME
 encounters: rime_quiet
 name: The Rime Light
+flags: aurora
 legend:
   . void
   , rime_isle_15_3

@@ -1198,6 +1198,7 @@ ScriptFrame:
 
 ScreenFlash:
  php
+ jsl HwPause             ; (LightRestore below brings the glow back)
  A8
  lda #$F0              ; add half-white (16 of 31) to all layers via fixed colour: a lightning flash,
                        ; not a full white-out (early-art r2: the prologue is the first gameplay screen)
