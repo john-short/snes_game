@@ -124,6 +124,59 @@ def rod_tile(k):
     return px
 
 
+# Ch8 art r14 ("the turn is never seen", third round): the finale's minute hand is a sprite that sweeps on
+# screen (clockfx.asm HandFrame). It hangs from the hub at HAND_R0 px and runs HAND_L px, leaning HAND_AMAX
+# degrees left at most (XI is 30). Segments are 8 rows tall; its tiles reuse the rod's slopes, wider.
+HAND_AMAX = 42
+HAND_R0 = 24
+HAND_L = 90
+
+
+def hand_tile(k, tip=False):
+    """8x8: the minute hand crossing the tile with slope k px per 8 rows (positive: bottom further right):
+    3 px of gold (lit left edge), ink both sides. The tip tile narrows to a point at its top."""
+    px = [[0] * 8 for _ in range(8)]
+    for y in range(8):
+        x0 = 3.5 + (y - 3.5) * k / 8.0
+        half = 1.5 if not tip else min(1.5, 0.25 + y * 0.32)
+        for x in range(8):
+            t = x - x0
+            if abs(t) <= half:
+                px[y][x] = 2 if t < -half + 1 else 13
+            elif abs(t) <= half + 1 and (abs(k) < 6 or tip):
+                px[y][x] = INK
+        if tip and y == 0:
+            for x in range(8):
+                if px[y][x] == 0 and 0 <= x < 8 and abs(x - x0) < 1:
+                    px[y][x] = INK
+    return px
+
+
+def hand_tab():
+    """Per lean a = 0..HAND_AMAX degrees (left): n segments, tile k + KMAX, then per segment its tile's
+    x offset from the hub (signed byte), up to 16. Segment i's top is HAND_R0 + 8 * (i + 1) px above the hub."""
+    out = bytearray()
+    for a in range(HAND_AMAX + 1):
+        ta = math.tan(math.radians(a))
+        n = max(1, int(round(HAND_L * math.cos(math.radians(a)) / 8)))
+        k = max(-KMAX, min(KMAX, int(round(8 * ta))))
+        row = [n, k + KMAX]
+        for i in range(16):
+            yc = HAND_R0 + 8 * i + 4                        # the segment's middle, px above the hub
+            row.append(int(round(-yc * ta - 3.5)) & 0xFF)
+        out += bytes(row)
+    return bytes(out)
+
+
+def hand_chr():
+    out = bytearray()
+    for tip in (False, True):
+        for k in range(-KMAX, KMAX + 1):
+            t = hand_tile(k, tip)
+            out += gfx.encode_tile([t[y][x] for y in range(8) for x in range(8)], 4)
+    return bytes(out)
+
+
 def chr_bytes():
     bob = bob_pixels()
     out = bytearray()
@@ -204,7 +257,8 @@ def main():
           f'PEND_L = {L}',
           'PendTab:', db(pend_tab()),
           f'PEND_CHR_BOB = {16 * 32}', f'PEND_CHR_ROD = {(2 * KMAX + 1) * 32 + 128}', f'PEND_KMAX = {KMAX}',
-          'PendChr:', db(ch)]
+          'PendChr:', db(ch),
+          f'HAND_AMAX = {HAND_AMAX}', 'HandTab:', db(hand_tab(), 18), 'HandChr:', db(hand_chr())]
     open(os.path.join(out, 'clockfx.asm'), 'w').write('\n'.join(L_) + '\n')
     preview(os.path.join(out, 'clockfx_bob.png'))
     print(f'clockfx: pendulum {len(ch)} bytes of tiles')

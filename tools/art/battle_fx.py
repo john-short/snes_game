@@ -983,7 +983,7 @@ ENEMY_ART_FX = {   # (enemy, Art) -> script: a boss's own version of a shared Ar
     ('The Warden', 'Tick'): 'warden_tick', ('The Warden', 'Pendulum'): 'warden_pendulum',
     ('The Warden', 'Abyss Gaze'): 'warden_gaze', ('The Warden', 'Starve Light'): 'warden_starve',
     ('The Warden', 'Rewind'): 'warden_rewind', ('The Warden', 'Last Light'): 'warden_lastlight',
-    ('Arm of Brass', 'Crush'): 'arm_crush', ('Arm of Iron', 'Pendulum'): 'warden_pendulum',
+    ('Wheel Arm', 'Crush'): 'arm_crush', ('Hook Arm', 'Pendulum'): 'warden_pendulum',
 }
 
 # ---------------------------------------------------------------------------
@@ -1075,7 +1075,7 @@ BOSS_DEATH = {   # enemy name -> style (bosses not listed: generic)
     'Commodore Vash': 'generic', 'Cinder Matron': 'burn', 'The Hoarfrost': 'shatter',
     'Tempest Roc': 'blown', 'Mire Mother': 'sink', 'The Prime Lens': 'shatter', 'The Warden': 'shatter', 'Orla': 'release',
     'Proctor-General': 'ghost', 'Admiral Corvane': 'yield', 'Captain Orme': 'generic',
-    'Arm of Brass': 'arm', 'Arm of Iron': 'arm', 'Arm of Frost': 'shatter', 'Arm of Glass': 'shatter',
+    'Wheel Arm': 'arm', 'Hook Arm': 'arm', 'Claw Arm': 'shatter', 'Blade Arm': 'shatter',
     'Kestrel Bosun': 'generic',
 }
 STYLE_IDS = list(DEATH_STYLE)
