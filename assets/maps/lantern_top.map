@@ -127,78 +127,55 @@ legend:
   µ lantern_top_17_20
   ¶ lantern_top_18_20
   · lantern_top_1_21
-  ¸ lantern_top_6_21
-  ¹ lantern_top_7_21
-  º lantern_top_8_21
-  » lantern_top_9_21
-  ¼ lantern_top_10_21
-  ½ lantern_top_11_21
-  ¾ lantern_top_12_21
-  ¿ lantern_top_13_21
-  À lantern_top_18_21
-  Á lantern_top_1_22
-  Â lantern_top_5_22
-  Ã lantern_top_6_22
-  Ä lantern_top_7_22
-  Å lantern_top_12_22
-  Æ lantern_top_13_22
-  Ç lantern_top_14_22
-  È lantern_top_18_22
-  É lantern_top_1_23
-  Ê lantern_top_3_23
-  Ë lantern_top_4_23
-  Ì lantern_top_5_23
-  Í lantern_top_6_23
-  Î lantern_top_13_23
-  Ï lantern_top_14_23
-  Ð lantern_top_15_23
-  Ñ lantern_top_16_23
-  Ò lantern_top_18_23
-  Ó lantern_top_1_24
-  Ô lantern_top_2_24
-  Õ lantern_top_3_24
-  Ö lantern_top_4_24
-  × lantern_top_5_24
-  Ø lantern_top_15_24
-  Ù lantern_top_16_24
-  Ú lantern_top_17_24
-  Û lantern_top_18_24
-  Ü lantern_top_1_25
-  Ý lantern_top_2_25
-  Α lantern_top_3_25
-  Β lantern_top_12_25
-  Γ lantern_top_13_25
-  Δ lantern_top_16_25
-  Ε lantern_top_17_25
-  Ζ lantern_top_18_25
-  Η lantern_top_2_26
-  Θ lantern_top_3_26
-  Ι lantern_top_4_26
-  Κ lantern_top_12_26
-  Λ lantern_top_13_26
-  Μ lantern_top_15_26
-  Ν lantern_top_16_26
-  Ξ lantern_top_17_26
-  Ο lantern_top_3_27
-  Π lantern_top_4_27
-  Ρ lantern_top_5_27
-  Σ lantern_top_6_27
-  Τ lantern_top_13_27
-  Υ lantern_top_14_27
-  Φ lantern_top_15_27
-  Χ lantern_top_16_27
-  Ψ lantern_top_5_28
-  Ω lantern_top_6_28
-  α lantern_top_7_28
-  β lantern_top_8_28
-  γ lantern_top_9_28
-  δ lantern_top_11_28
-  ε lantern_top_12_28
-  ζ lantern_top_13_28
-  η lantern_top_14_28
-  θ lantern_top_8_29
-  ι lantern_top_9_29
-  κ lantern_top_11_29
+  ¸ lantern_top_18_21
+  ¹ lantern_top_1_22
+  º lantern_top_18_22
+  » lantern_top_1_23
+  ¼ lantern_top_4_23
+  ½ lantern_top_5_23
+  ¾ lantern_top_18_23
+  ¿ lantern_top_1_24
+  À lantern_top_2_24
+  Á lantern_top_4_24
+  Â lantern_top_5_24
+  Ã lantern_top_17_24
+  Ä lantern_top_18_24
+  Å lantern_top_1_25
+  Æ lantern_top_2_25
+  Ç lantern_top_3_25
+  È lantern_top_12_25
+  É lantern_top_13_25
+  Ê lantern_top_16_25
+  Ë lantern_top_17_25
+  Ì lantern_top_18_25
+  Í lantern_top_2_26
+  Î lantern_top_3_26
+  Ï lantern_top_4_26
+  Ð lantern_top_12_26
+  Ñ lantern_top_13_26
+  Ò lantern_top_15_26
+  Ó lantern_top_16_26
+  Ô lantern_top_17_26
+  Õ lantern_top_3_27
+  Ö lantern_top_4_27
+  × lantern_top_5_27
+  Ø lantern_top_6_27
+  Ù lantern_top_13_27
+  Ú lantern_top_14_27
+  Û lantern_top_15_27
+  Ü lantern_top_16_27
+  Ý lantern_top_5_28
+  Α lantern_top_6_28
+  Β lantern_top_7_28
+  Γ lantern_top_8_28
+  Δ lantern_top_9_28
+  Ε lantern_top_11_28
+  Ζ lantern_top_12_28
+  Η lantern_top_13_28
+  Θ lantern_top_14_28
+  Ι lantern_top_8_29
+  Κ lantern_top_9_29
+  Λ lantern_top_11_29
 map:
   .,:;!=+*%&@$?/\|-_~^
   <>((((((((((((((((((
@@ -221,15 +198,15 @@ map:
   (RSTUVVJJWXYJJVZ¡¢£(
   (¤¥¦JJVJ§¨©ªVJJV«¬®(
   (¯°JVVJJ±²³´JVJJJµ¶(
-  (·JJJJ¸¹º»¼½¾¿JJJJÀ(
-  (ÁJJVÂÃÄJJJVÅÆÇVJJÈ(
-  (ÉVÊËÌÍVVJVJJÎÏÐÑJÒ(
-  (ÓÔÕÖ×VVJJJJVJJØÙÚÛ(
-  (ÜÝΑJVJJJJVJΒΓJJΔΕΖ(
-  ((ΗΘΙJJVVJJJΚΛJΜΝΞ((
-  (((ΟΠΡΣVVJVJJΤΥΦΧ(((
-  (((((ΨΩαβγVδεζη(((((
-  ((((((((θιJκ((((((((
+  (·JJJJJJJJJJVJJJVV¸(
+  (¹JJVVVJVJJJVVJJJJº(
+  (»VJ¼½JJVJJJJVJJJJ¾(
+  (¿ÀJÁÂVVJJJJVVJVJÃÄ(
+  (ÅÆÇJVJJJJVJÈÉVVÊËÌ(
+  ((ÍÎÏVVVJJJJÐÑVÒÓÔ((
+  (((ÕÖ×ØJJJJJJÙÚÛÜ(((
+  (((((ÝΑΒΓΔJΕΖΗΘ(((((
+  ((((((((ΙΚJΛ((((((((
 npcs:
   8 25 solenne up still l6_solenne_top if L6_SOLENNE_UP
 warps:

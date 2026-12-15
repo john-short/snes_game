@@ -10,6 +10,15 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Main build, Dec 15 (towers art r4 share)
+- Mire fog (light.asm): the rolling fog banks are one even veil now (FogProfile flat 1); they read as full-width
+  olive stripes. The lit ring is only a breath paler than the clear centre, and the thick-fog backdrop FOG_C0 is one
+  soft step above it, so the three regions no longer read as hard stepped rings. The square dither patches are
+  painted art (towers thread).
+- Veil Lantern: the diagonal gold cables are gone from every floor (ts_tower_lantern `cables`), and the beams are
+  wider (BEAM_W 4) and near-white (shafts.py BRIGHT 6). A true bright core needs a third window: the two windows
+  already carry two beams per line.
+
 ## Main build, Dec 15 (coordinator asks)
 - The Regulator fight reached in play drew the field's tiles and no boss when it began during the Deep Clock's tick
   (HDMA ch7 into INIDISP undid forced blank, so the battle's VRAM uploads were lost). HwPause now stops the tick
