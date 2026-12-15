@@ -620,6 +620,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   - Enemy hit flash (t5 >= 32) is `(c >> 1) + 15` per channel, not a `$7FFF` fill: flat white silhouettes.
   - Particle dx/vx are mirrored for an enemy caster (FxMirror), tiles are not: an enemy muzzle needs `MUZZLER`
     and a negative dx. Guns' plain attacks use FX_HIT_GUN (`GUN_ENEMIES` -> EnemyGunTable).
+  - A hero's damage number is centred on b_x, top at b_y - 28 (over the head): with the heroes 24 px apart the old
+    `b_x - 12` at foot level landed on the neighbour (sprite review r3).
   - The battle fades in over 8 frames (its own loop in StartBattle); the black before it is BtInit's load time.
 - **`flash` is a white wash of the whole screen**: keep it for magic. Guns use a warm capped add instead
   (`tint ADD_STAGE CW_ALL 12 6 0`, 1 frame) with a muzzle flash at the caster (`emuzzle`/`MUZZLER` faces right

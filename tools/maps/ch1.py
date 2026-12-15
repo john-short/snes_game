@@ -276,10 +276,12 @@ def small_interiors():
     m, dx = interior('house_a', 13, 12, 'Fisher House', exit_to=out('house_a'), door_x=6, wall='wallw')
     m.set(3, 2, 'nets'); m.set(5, 2, 'rods'); m.set(9, 2, 'win'); m.set(7, 3, 'jars')
     m.set(3, 4, 'bed_top'); m.set(3, 5, 'bed_bot')
-    m.block(7, 5, [['table_l', 'table_r']]); m.set(9, 5, 'chair')
-    m.set(10, 4, 'barrel'); m.set(10, 8, 'crate'); m.set(3, 8, 'lobster_pot'); m.set(3, 9, 'fishbox')
+    # the table out in the room on a rug, chairs either side (early-art r4: props lined on the walls)
+    m.rect(5, 6, 4, 2, 'rug_b')
+    m.block(6, 6, [['table_l', 'table_r']]); m.set(5, 6, 'chair'); m.set(8, 6, 'chair')
+    m.set(10, 4, 'bucket'); m.set(3, 8, 'lobster_pot'); m.set(3, 9, 'fishbox')
     m.set(10, 9, 'rope')
-    m.npc(8, 7, 'fishwife', 'left', 'still', 'a_fisher_wife')
+    m.npc(9, 7, 'fishwife', 'left', 'still', 'a_fisher_wife')
     m.chest(4, 4, 'lamp_oil', 1)
     m.write()
     # the weaver's house: loom, wheel, yarn, a tapestry
@@ -288,9 +290,10 @@ def small_interiors():
     m.set(9, 4, 'bed_top'); m.set(9, 5, 'bed_bot'); m.set(10, 4, 'bedr_top'); m.set(10, 5, 'bedr_bot')
     pic(m, 'loom', 3, 4)
     m.set(5, 5, 'basket'); m.set(3, 8, 'wheel')
-    m.block(5, 8, [['table_l', 'table_r']])
+    m.rect(5, 7, 3, 2, 'rug_b')
+    m.block(6, 7, [['table_l', 'table_r']])
     m.set(10, 8, 'plant'); m.set(10, 9, 'basket')
-    m.npc(6, 7, 'villager_f3', 'down', 'wander', 'b_weaver')
+    m.npc(5, 8, 'villager_f3', 'down', 'wander', 'b_weaver')
     m.npc(8, 9, 'child', 'up', 'still', 'b_weaver_kid')
     m.write()
 
@@ -619,7 +622,8 @@ def prologue():
         for x in range(16):
             half = 99 if y < 7 else 7.0 - (y - 7)   # the spur's sides fall at exactly 45 degrees, so the shore
             d = abs(x + 0.5 - 8.0)                  # uses the sea's diagonal pieces (early-art r3: cell-stepped
-            if d > half or y >= 12:                 # violet-rimmed boxes in both lower corners)
+            if d > half:                            # violet-rimmed boxes in both lower corners; r4: the tip runs off the
+                                                    # screen's foot, no flat end with stepped corners)
                 m.set(x, y, 'sea')       # grass to surf: a one-cell shingle ring stacked into dark boxes (r2)
     pic(m, 'lhn', 6, 0)
     m.hline(6, 8, 3, 'pave')

@@ -177,8 +177,10 @@ def meridian():
                  flags='dark')
     for x in (10, 11, 12, 13):
         m.warp(x, 8, 'gate_meridian_1', 26 + (x > 11), 15, 'down')
-    m.npc(4, 13, 'marine', 'right', 'still', 'c7_drowned', 'unless G7_HOLD')    # 1, 2: Mattock and Varley
-    m.npc(5, 15, 'marine', 'right', 'still', 'c7_drowned', 'unless G7_HOLD')
+    # 1, 2: Mattock and Varley, backs to the ladder, at the rim of the lantern's light from the foot of it
+    # (play r2 P2-3: further off they read as lit sprites in the black)
+    m.npc(8, 12, 'marine', 'down', 'still', 'c7_drowned', 'unless G7_HOLD')
+    m.npc(9, 14, 'marine', 'down', 'still', 'c7_drowned', 'unless G7_HOLD')
     m.chest(20, 13, 'starwater', 1)
     m.init = 'c7_hold_init'
     m.write()
@@ -199,6 +201,7 @@ def meridian():
         m.warp(x, 8, 'clock_escapement', 3, 12, 'down')
     for x in (11, 12, 13, 14):
         m.warp(x, 29, 'gate_meridian_top', 15, 19, 'up')
+        m.trigger(x, 28, 'c7_ladder_gone')          # after the camp the ship is dark: no way back (play r2 P3)
     m.npc(16, 21, 'lantern', 'down', 'still', 'c7_shrine')
     m.npc(8, 24, 'sailor', 'right', 'still', 'c7_sutler')
     m.init = 'c7_mouth_init'

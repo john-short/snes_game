@@ -248,7 +248,7 @@ def play_meridian(p):
         raise GameOver(f'the grate did not open (at {n.map_name()} {d.pos()})')
     scene()
     for _ in range(3):
-        if go(5, 13):
+        if go(9, 12):                            # Mattock stands at (8, 12)
             p.talk_through('left', presses=120)
         scene(400)
         if flag('G7_HOLD'):

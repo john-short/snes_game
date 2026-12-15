@@ -258,7 +258,6 @@ script c7_lever_3
   text "The lock gate shuts with a sound like a door in a church."
   if G7_SN -> risen
   text "Water runs into the north channel, and straight out of it again: east, under the floor, through the Turn gate. The channel's slabs lift, and settle, and lie still."
-  text "Pell: It's draining through the Turn. The lock can only hold what the west basin sends it."
   end
 risen:
   text "The channel to the north fills from the west basin, and its slabs rise, a walk from the west island to the gate."
@@ -296,7 +295,9 @@ script c7_deck_init
 fresh:
   if C7_DECK -> done
   setflag C7_DECK
-  cast osk tamsin pell
+  party tamsin 0 25 20 up
+  party osk 0 23 22 up
+  party pell 0 26 22 up
   fadein
   text "The Meridian's gun deck, open to the dark. She lies with a list to larboard, and everything loose has slid into the scuppers: shot, buckets, a fiddle with no strings."
   text "Her guns are run in and lashed. Lanterns hang from the rigging, too many of them, as if somebody meant to keep every corner lit at once."
@@ -305,8 +306,10 @@ fresh:
   text "Pell: Does he still like you?"
   emote pell dots 40
   text "Tamsin[sad]: We'll find out."
+  hide tamsin
+  hide osk
+  hide pell
 done:
-  uncast
   end
 
 script c7_m_down
@@ -393,9 +396,9 @@ script c7_duel
   party osk 10 here right
   party pell 11 here right
   party tamsin 12 here right
-  move 10 up face_right
-  move 11 down face_right
-  move 12 left face_right
+  move 10 left up face_right
+  move 11 left down face_right
+  move 12 down right face_right
   wait 20
   face 1 left
   text "Corvane: Lieutenant Hale. Miss Tolle. Master Quine. Master Varr. I'd hoped for fewer of you, and I'm glad there aren't."
@@ -467,7 +470,10 @@ done:
 script c7_mouth_init
   if C7_MOUTH -> camp
   setflag C7_MOUTH
-  cast osk tamsin pell
+  hide 2
+  party osk 10 12 25 right
+  party pell 11 14 26 left
+  party tamsin 12 14 24 down
   pose player kneel
   whitein 1
   fadein
@@ -530,6 +536,13 @@ camp:
 done:
   end
 
+script c7_ladder_gone
+  ifnot C7_END -> done
+  text "The ladder's gone, and the Meridian is dark. There's nothing up there now but the tide."
+  move player up
+done:
+  end
+
 script c7_sutler
   text "Sutler: Gun crew's quartermaster, miss. I came down with the boats and I'm not going up again without selling something."
   shop gate_camp
@@ -555,21 +568,24 @@ script c7_hold_init
   if G7_HOLD -> done
   if C7_HOLD -> done
   setflag C7_HOLD
+  cast tamsin osk
   fadein
   text "The Meridian's hold. She lies on her side down here more than anywhere: the bilge has run aft and stands knee-deep against the hull, black and perfectly still."
   text "Two marines stand in it with their backs to the ladder, facing the planking. Their coats are dark with water to the shoulders. They don't turn round."
   text "Tamsin[sad]: ...That's Mattock's coat. The patched elbow. And Varley never did learn to stand straight."
   text "Osk[sad]: They're not breathing, Tamsin."
   text "Tamsin[sad]: I know."
+  uncast
 done:
   end
 
 script c7_drowned
   if G7_HOLD -> done
+  cast tamsin pell
   text "Mattock turns. Slowly, the way a man turns in deep water. His eyes are full of the sea."
   text "Tamsin[sad]: Mattock. Ibbs kept your watch on the causeway. He said he'd know your coat anywhere."
   text "The drowned marines raise their muskets, and water runs out of the barrels."
-  battle gate3
+  battle drowned_watch
   setflag G7_HOLD
   fadeout
   hide 1
@@ -579,5 +595,6 @@ script c7_drowned
   text "Tamsin fishes out the coats and wrings them, and folds them, and puts them on a barrel above the waterline."
   text "Tamsin[sad]: Somebody should take these up. Ibbs, if he's still up there. If he isn't, they can stay with the ship. She's theirs as much as anyone's."
   text "Pell[sad]: That's what the drowned ones on the stair were, then. Not monsters. Men who went down to the water because somebody told them it was safe to stand in."
+  uncast
 done:
   end
