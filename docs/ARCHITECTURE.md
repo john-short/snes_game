@@ -141,7 +141,7 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 | 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
 
-The NMI's VWF cap is 160 tiles (48 when the BG3 map goes up); `vwf_big` raises it to 200 for one NMI (the results
+The NMI's VWF cap is 168 tiles (48 when the BG3 map goes up); `vwf_big` raises it to 200 for one NMI (the results
 panel's level-up pages, sent whole).
 The battle status canvas has a second dirty range (`vwf_lo2/hi2`): `VwfNmiUpload` sends it only when the main
 range is empty (and `bg3_alt` is set), and `VwfSync` never waits for it.
