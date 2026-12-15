@@ -401,7 +401,7 @@ script k8_orla
   setflag K8_ORLA
   text "The first statue. A young woman, chin up, a lamp held high in one hand. Her coat is a cut nobody has worn for a thousand years. She looks as if she's about to laugh."
   text "Mira puts out her hand to the little flame at her feet, and the flame leans toward it, and the hall goes warm and brown at the edges, like an old page."
-  tint sepia
+  memory on
   spawn 11 orla 8 15 right
   spawn 12 robed 11 14 left
   spawn 13 robed 12 15 left
@@ -427,7 +427,7 @@ script k8_orla
   hide 12
   hide 13
   hide 14
-  tint off
+  memory off
   wait 20
   text "The hall goes grey again. The statue is only a statue, with its lamp held up."
   cast pell osk
@@ -447,7 +447,7 @@ script k8_tobiah
   setflag K8_TOBIAH
   text "Far down the row, an old man in a keeper's coat sits on the plinth instead of standing on it, his elbows on his knees. TOBIAH WAKE. THE RIME LIGHT."
   text "The flame leans to Mira's hand."
-  tint sepia
+  memory on
   spawn 11 elder 16 15 down
   spawn 12 orla 17 15 left
   pose 11 sit
@@ -470,7 +470,7 @@ script k8_tobiah
   text "Orla: Then I'll keep it alone. I always said I could."
   hide 11
   hide 12
-  tint off
+  memory off
   wait 20
   cast pell tamsin
   text "Pell[sad]: The year's cut small in the side of the plinth. A hundred and three years ago. 'A Warden unwound', the Codex said. Not the towers. Nobody came down to wind her."
@@ -494,7 +494,7 @@ script k8_liss
   text "A woman in a navy keeper's coat with the brass buttons done up wrong, as if she dressed in a hurry. A tin lantern pin on her collar."
   text "LISS TOLLE. THE RIME LIGHT."
   text "Mira stands in front of it a long time. Nobody says anything. Then she puts out her hand."
-  tint sepia
+  memory on
   spawn 11 liss 24 15 down
   pose 11 sit
   wait 40
@@ -510,7 +510,7 @@ script k8_liss
   wait 40
   text "Dawn on the Rime Light. The lamp burning clear and white over the ice."
   text "The keeper's chair, empty. The blanket on the floor. The mug, still at its foot, and the lamp burning on without her."
-  tint off
+  memory off
   wait 30
   text "Mira[sad]: ...Lost on the ice. That's what they told Father."
   cast tamsin
@@ -539,7 +539,7 @@ script k8_hob
   text "Osk[angry]: Him? He's not dead. He's in his bed in Brindle complaining about porridge."
   text "Pell[sad]: Every keeper. Not every dead keeper. Every light that's ever come down the chain."
   text "Mira puts out her hand."
-  tint sepia
+  memory on
   spawn 11 hob 24 16 up
   pose 11 kneel
   wait 30
@@ -554,7 +554,7 @@ script k8_hob
   text "Hob: That's the first verse, Mira. That's the morning one. You'll have it when the lamp's yours. Not before. Your mother made me promise."
   text "Hob: ...She says you'll have it sooner than I think. She's usually right. Don't tell her I said so."
   hide 11
-  tint off
+  memory off
   wait 30
   music clock
   text "Mira stands with her hand still out toward the little flame. Then she says it over, once, carefully, the way she learned the others, and it fits the tune she's known all her life like a hand in a glove."
