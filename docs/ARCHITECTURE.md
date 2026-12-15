@@ -268,7 +268,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   so off the plane repeats character 0, which m7world.py makes the rim's haze tile (a map edge fades into haze
   instead of ending in a wall with sky under it). HDMAEN `$76`. The camera is 256 px behind the yacht (WORLD_BACK; WorldCamera adds sin/cos * 256 >> 8 unscaled), KS 136, yacht at screen line 176.
 - Terrain bytes (class | region<<4) are copied to `$7F0000` (shares MAP_BUF); `WorldClassMax` gives each class a
-  top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set, and ice at `W_ICE_MAX` (40) once `LANTERN_MAST` is: `w_float`, `w_mast`). On ice the fight counter runs down twice as fast (`w_cls`, the class under the yacht), so the polar crossing has its fights. Lit towers raise
+  top speed (0 = can't sail; `WorldSpeed` opens water at `W_FLOAT_MAX` once `FLOAT_HULL` is set, and ice at `W_ICE_MAX` (40) once `LANTERN_MAST` is: `w_float`, `w_mast`). On ice the fight counter runs down twice as fast (`w_cls`, the class under the yacht), and the first frame out on ice caps the counter at 3000 (about 100 px), so the polar crossing has its fights. Lit towers raise
   their basin's tide (`WorldTideApply`, lists per basin in `$E3`).
 - Interlude A's tide race (`WorldRaceSetup`, `WorldCreepTick`): while `IA_RACE` is set and `IA_DONE` isn't, one
   `WorldCreep` cell turns to water every `WORLD_CREEP_RATE` frames: terrain byte at once, plane byte through the

@@ -659,6 +659,16 @@ WorldMove:
  and #$000F
  cmp #WC_LANE
  beq @nofight
+ cmp #WC_ICE            ; first frame out on the ice: a fight comes within about 100 px of it
+ bne @cls
+ cmp w_cls
+ beq @cls
+ ldx w_enc
+ cpx #3000
+ bcc @cls
+ ldx #3000
+ stx w_enc
+@cls:
  sta w_cls               ; (the ice counts double below: the polar crossing is fight country)
  lda w_x                 ; |dx| + |dy| actually sailed (pushing on a shore counts nothing)
  sec
