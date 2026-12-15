@@ -99,7 +99,7 @@ def build(outdir):
     import json
     sys.path.insert(0, os.path.join(HERE, '..'))
     import gfx
-    pools = [([], {}), ([], {})]      # tile pools for $F7 (after the tables) and $FC
+    pools = [([], {}), ([], {})]      # tile pools for $F7 (after the tables) and FACE_BANK2
     pals, pal_index = [], {}
     rows = []
     names = {}

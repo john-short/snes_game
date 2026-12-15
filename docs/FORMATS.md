@@ -6,13 +6,19 @@ The generator named in each heading is the source of truth: change it and the 65
 ## Map header (tools/mapc.py, src/field/map.asm `MH_*`)
 ```
 +0 width  +1 height (metatiles)  +2 tileset id  +3 music (SONG_*)  +4 encounter group  +5 flags
-+6 RLE data ptr  +9 NPC list ptr  +12 warp list ptr  +15 trigger list ptr  +18 sign list ptr
-+21 init script id (word)  +23 metatile table ptr  +26 attribute table ptr  +29 metatile count (word)  +31 flags high byte
++6 cells ptr  +9 NPC list ptr  +12 warp list ptr  +15 trigger list ptr  +18 sign list ptr
++21 init script id (word)  +23 metatile block ptr  +26 unused (0)  +29 metatile count (word)  +31 flags high byte
 ```
 - Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, now unused: the nave shaft moved to tools/art/shafts.py), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard), `fog 128` (the Mire Light: Mira's lantern circles with rolling fog banks around them, thick/thin/clear by the map's unlit marker lamps in `FOG` of tools/art/fog.py; field/light.asm @fog), `storm 256` (rain sprites and lightning flashes, field/storm.asm; Gale Rock), `aurora 1024` (polar light curtains, field/hwfx.asm; rime_isle), `caustic 512` (with `clouds`: the drifting shapes ADD a sea-green light, `CAUSTIC_R/G/B`, and CloudBuild wobbles each 2-line row -4..+3 px with a moving triangle wave; the Drowned Stair), `encrare 2048` (half as many random fights: EncResetCounter doubles the step count; the Deep Clock gears), `early 4096` (no random fights once `CH6_END` is set: CheckEncounter; Gull Cave 1-3 and the den, which Chapter 7 walks back through at L40). Flags 256 and up live in the header's high flags byte at +31; the loader puts it in the high byte of `map_flags`.
-- RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
-  The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
-- Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.
+- Cells (`LoadMapCells`): one LZR stream ("Battle art (LZR)" below, the sequences only: no chunk list) of w*h low bytes
+  then w*h high bytes of each cell's metatile index. `LzrDecodeRam` writes it to `MAP_BUF` (`$7F0000`), then an MVN moves
+  the high plane to `MAP_HI`. Before Dec 15 this was a byte RLE.
+- Metatile block (`LoadMapMetatiles`): one LZR stream of the attribute bytes padded to 512 (one per metatile), then 8
+  words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), decoded straight into `mt_attr` +
+  `mt_tiles` (`$7E4000`, contiguous). Maps with the very same block (epilogue copies, painted towns) point at one stream.
+- `LzrDecodeRam` (field/map.asm): stream at `ptr0`, WRAM bank in `t3`, start address in Y, end address in `t2`; MVN
+  through an 8-byte stub at `$7FFFF8` (LzrUpload's is at `$7FFFF0`), so decoded data must stay below `$7FFFF0` in `$7F`.
+  mapc checks every stream round-trips; map load is about 0.4 frames faster than the RLE + byte-copy it replaced.
 - NPC list: a count byte, then 9 bytes each: x, y, sprite, dir, move type (0 still, 1 wander, 2 pace_h, 3 pace_v, 4 face, 6 swing (a Deep Clock pendulum); bit 7 = watch: a sight cone, mapc `pace_h+watch`), condition (word), script (word).
   Chests are appended as NPCs with move type 5. A chest's flag means "opened", and chests always spawn.
 - Condition word: 0 = always; otherwise a flag id, with the high bit meaning "unless" (see `CheckCondition`).

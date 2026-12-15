@@ -29,7 +29,7 @@ sys.path.insert(0, os.path.join(HERE, 'data'))
 
 import gamedata  # noqa: E402
 
-SPILL_BANKS = [0x89, 0xFF, 0xFB, 0xFA, 0xF9, 0xFD, 0xEC, 0xE8]   # $E8: the painted Deep Clock maps pushed the maps to $BF (Dec 14); free banks scripts and strings continue in after $BF ($87 holds a tileset; $FE is battle FX; $FA-FB, $F9, $FD freed by LZSS tiles; $EC taken from TS_BANKS for the Ch8 ending; $ED is portraits)
+SPILL_BANKS = [0x89, 0xFF, 0xFB]   # free banks scripts and strings continue in after $BF. Since the maps are LZR-packed (Dec 15) scripts start at $B9 and end in $89; $FA, $F9, $FD, $EC, $E8 went back to the bank map ($87 holds a tileset; $FE is battle FX; $ED is portraits)
 
 OPS = ['end', 'text', 'close', 'setflag', 'clrflag', 'if', 'ifnot', 'goto',
        'give', 'take', 'ifitem', 'gold', 'ifgold', 'takegold', 'warp', 'battle',
