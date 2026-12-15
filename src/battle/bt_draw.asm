@@ -79,6 +79,7 @@ BtWaitOrButton:
 BtDrawSprites:
  .ai16
  jsl OamClear
+ stz bt_upl_busy
  ; cursor first (on top)
  lda cursor_on
  beq @nocursor
@@ -128,7 +129,7 @@ BtDrawSprites:
  clc
  adc b_y,x
  sec
- sbc #26
+ sbc #34                 ; just above the head (painted heroes are ~40 px tall)
  sta t1
  lda #OBJ_MARK | (PAL_UI << 9) | $3000
  sta t2
@@ -152,7 +153,8 @@ BtDrawSprites:
  jmp BtDrawShadows
 
 ; Ground shadows (OBJ priority 2: over the backdrop, under the BG1 enemies and
-; behind the party, which is drawn first). Party: 24 px at the feet. Enemies:
+; behind the party, which is drawn first). Party: 32 px at the feet, 2 px
+; right of centre (light from the upper left). Enemies:
 ; about 3/4 of the picture width at its base; hovering ones get a narrower
 ; shadow 10 px below the picture.
 BtDrawShadows:
@@ -167,7 +169,7 @@ BtDrawShadows:
  bne +
  lda b_x,x
  sec
- sbc #12
+ sbc #14
  clc
  adc b_offx,x
  sta t0
@@ -175,7 +177,7 @@ BtDrawShadows:
  clc
  adc #19
  sta t1
- lda #1                  ; middle tiles
+ lda #2                  ; middle tiles
  jsr BtShadow
 +
  dex
@@ -280,8 +282,12 @@ BtShadow:
  plx
  rts
 
-; Draw party member X: 32x32 battle sprite as four 16x16 OBJ tiles
-; (slot tiles slot*4 + {0, 2, 32, 34}). Feet at b_y + 23.
+; Draw party member X: 48x48 painted battle frame (tools/art/battle_party.py)
+; as up to nine 16x16 OBJ (empty cells skipped by BattlePartyMask). Feet at
+; b_y + 23 (frame row 46), centre at b_x. Tiles: BtMemberTile[slot] + {0, 2, 4}
+; + 32 per cell row. One frame upload per video frame (bt_upl_busy): a frame
+; is 1152 bytes, four at once would overrun the DMA budget and stall the OAM
+; build mid-way (flicker).
 BtDrawMember:
  .ai16
  lda b_status,x          ; inside the Mire Mother
@@ -299,9 +305,34 @@ BtDrawMember:
  jsr BtMemberPose
  cmp b_upl,x
  beq +
+ ldy bt_upl_busy
+ bne +
+ inc bt_upl_busy
  sta b_upl,x
  jsr BtUploadMemberFrame
 +
+ lda b_upl,x
+ bpl +
+ rts                     ; nothing uploaded yet
++
+ ; cell mask of the frame in VRAM
+ phx
+ lda b_id,x
+ and #$0003
+ tay
+ lda b_upl,x
+-
+ dey
+ bmi +
+ clc
+ adc #BP_NPOSES
+ bra -
++
+ asl a
+ tax
+ lda.l BattlePartyMask,x
+ plx
+ sta t4
  stz t5                  ; shake offset
  lda b_hit,x
  beq +
@@ -317,74 +348,72 @@ BtDrawMember:
 +
  lda b_x,x
  sec
- sbc #16
+ sbc #24
  clc
  adc b_offx,x
  clc
  adc t5
- sta t0
+ sta t5                  ; left edge
  lda b_y,x
  sec
- sbc #9
+ sbc #23
  sta t1
- ; palette from the sprite sheet table (entry +3); red flash uses PAL_HURT
- phx
- lda b_tile,x
- asl a
- asl a
- tax
- lda.l SpriteSheetTable+3,x
- and #$0007
- plx
- pha
- lda b_hit,x
- cmp #8
+ ; palette = hero id (BtLoadPal puts the four tinted hero palettes in 0-3);
+ ; the red flash uses PAL_HURT
+ lda b_id,x
+ and #$0003
+ ldy b_hit,x
+ cpy #8
  bcc +
- pla
  lda #PAL_HURT
- pha
 +
- pla
  xba
  asl a
  ora #$2000              ; priority 2
- sta t3
- txa                     ; slot tile = slot*4
- asl a
- ora t3
+ ora.l BtMemberTile,x
  sta t2
+ ldy #3                  ; cell rows
+@row:
+ lda t5
+ sta t0
+ phy
+ ldy #3
+@cell:
+ lsr t4
+ bcc +
  lda #1
  jsl OamPut
++
  lda t0
  clc
  adc #16
  sta t0
  inc t2
  inc t2
- lda #1
- jsl OamPut
+ dey
+ bne @cell
+ ply
+ lda t2
+ clc
+ adc #32-6
+ sta t2
  lda t1
  clc
  adc #16
  sta t1
- lda t2
- clc
- adc #32
- sta t2
- lda #1
- jsl OamPut
- lda t0
- sec
- sbc #16
- sta t0
- dec t2
- dec t2
- lda #1
- jsl OamPut
+ dey
+ bne @row
  rts
 
+; First OBJ tile of each party slot's frame: slots 0-1 in tile rows 0-5,
+; slots 2-3 in rows 16-21 (second name table); 128-255 and 352+ are the
+; battle effect tiles (battle_obj.py).
+BtMemberTile:
+ .dw 0, 6, 256, 262
+
 ; A = frame to show for member X: hurt while reacting to a hit, lying when
-; knocked out, kneeling when below 1/4 HP and idle, else b_pose.
+; knocked out, kneeling when below 1/4 HP and idle, guarding, else b_pose;
+; idle breathes (frame 10 every other 32 frames, phase by slot).
 BtMemberPose:
  .ai16
  lda b_hit,x
@@ -399,7 +428,7 @@ BtMemberPose:
  rts
 +
  lda b_pose,x
- bne +
+ bne @pose
  lda b_buff,x
  and #BU_GUARD
  beq ++
@@ -415,44 +444,62 @@ BtMemberPose:
  lda #POSE_WEAK
  rts
 +
- lda b_pose,x
+ txa
+ asl a
+ asl a
+ asl a
+ asl a                   ; slot*32
+ clc
+ adc bt_frame
+ and #$0020
+ beq +
+ lda #POSE_BREATH
+ rts
++
+ lda #POSE_IDLE
+ rts
+@pose:
  rts
 
-; Queue party member X's current battle frame (4 rows of 4 tiles) into its
-; OBJ slot (tile slot*4).
+; Queue party member X's frame b_upl (6 rows of 6 tiles, 192 bytes a row)
+; into its OBJ tiles (BtMemberTile).
 BtUploadMemberFrame:
  .ai16
  phx
- lda b_id,x
- and #$0003
- tay
- lda #BattlePartyChr & $FFFF
--
- dey
- bmi +
- clc
- adc #BP_CHAR_SIZE
- bra -
-+
+ lda b_upl,x
+ xba
+ asl a
+ asl a                   ; *1024
  sta t2
  lda b_upl,x
  xba
- asl a                   ; *512
+ lsr a                   ; *128
+ clc
+ adc t2                  ; *1152
+ sta t2
+ lda b_id,x
+ and #$0003
+ asl a
+ asl a
+ tax
+ lda.l BattlePartyPtr,x
  clc
  adc t2
  sta t2
- lda #^BattlePartyChr
+ lda.l BattlePartyPtr+2,x
+ and #$00FF
  sta t3
- txa                     ; slot*2 -> tile slot*4 -> word addr *16
+ plx
+ phx
+ lda.l BtMemberTile,x
  asl a
  asl a
  asl a
- asl a
- asl a
+ asl a                   ; tile * 16 words
  clc
  adc #VRAM_OBJ_TILES
  sta t6
- ldx #4
+ ldx #6
 @row:
  lda t6
  sta dmaq_arg_vaddr
@@ -462,12 +509,12 @@ BtUploadMemberFrame:
  lda t3
  sta dmaq_arg_src+2
  A16
- lda #128
+ lda #192
  sta dmaq_arg_len
  jsl DmaQueueVram
  lda t2
  clc
- adc #128
+ adc #192
  sta t2
  lda t6
  clc

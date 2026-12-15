@@ -463,12 +463,19 @@ map:
   ..仍从仏仐®¯®®®¯¯®®¯¯¯®¯®®®仑仒仓..
   ...仔仕他仗付仙仚仛仜仝仞仟仠仡仢代令以仦仧仨仩...
 npcs:
-  15 16 corvane down still c7_corvane unless C7_DUEL
+  15 14 corvane up still c7_corvane unless C7_DUEL
 warps:
   3 14 gate_meridian_1 28 15 left
   3 15 gate_meridian_1 28 15 left
 triggers:
-  14 14 c7_duel
-  15 14 c7_duel
-  16 14 c7_duel
+  11 10 c7_duel
+  11 11 c7_duel
+  11 12 c7_duel
+  11 13 c7_duel
+  11 14 c7_duel
+  11 15 c7_duel
+  11 16 c7_duel
+  11 17 c7_duel
+  11 18 c7_duel
+  11 19 c7_duel
 init: c7_qd_init

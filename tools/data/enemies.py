@@ -389,7 +389,7 @@ FORMATIONS = [
     F('droneguard', ['Gun Drone', 'Gun Drone']),
     F('signalpatrol', ['Marine', 'Signal Bosun', 'Marine']),
     F('vash', ['Marine', 'Commodore Vash', 'Marine'], boss=True,
-      pos=[(1, 11), (7, 2), (14, 11)]),               # Vash behind his marines (they no longer overlap him, Ch5 r2)
+      pos=[(1, 12), (7, 9), (14, 12)]),               # Vash just behind his marines on the floor (Ch5 r2; feet re-set after the human rescale, battle-party r1)
     # Mode 7: the lens at screen (88, 74), the shutters at 90, 210 and 330 degrees around it (bt_mode7.asm)
     F('argus', ['The Argus', 'Argus Shutter', 'Argus Shutter', 'Argus Shutter'], boss=True, song='argus',
       pos=[(7, 8), (9, 3), (3, 14), (15, 14)], m7=True),

@@ -20,7 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from PIL import Image, ImageChops, ImageDraw  # noqa: E402
-import humanhead as HH  # noqa: E402
+import humanhead as HH
+import hand_faces as HF  # noqa: E402
 import wolfhead as WH  # noqa: E402
 
 S, N = 8, 48
@@ -44,10 +45,12 @@ def palette(skin, hair, cloth, accent, white='#f4f0e6', deep='#141020'):
 class View:
     def __init__(self, face, yaw=22, pitch=4, roll=0, scale=1.4, top=3.0, cx=25.5):
         self.yaw, self.pitch, self.roll, self.s = yaw, pitch, roll, scale
+        self.face = face
         L = HH.landmarks(face)
         raw = {k: WH.turn(p, yaw, pitch, roll) for k, p in L.items()}
-        c3 = WH.turn(HH.SKULL[0], yaw, pitch, roll)
-        top_y = c3[1] - HH.SKULL[1][1]
+        SK = HH.skull(face)
+        c3 = WH.turn(SK[0], yaw, pitch, roll)
+        top_y = c3[1] - SK[1][1]
         self.o = (cx - scale * raw['bridge'][0] + scale * 0.0, top - scale * top_y)
         self.o = (cx - scale * c3[0] - scale * 2.0, self.o[1])
         self.P = {k: self.sc(x, y) for k, (x, y, z) in raw.items()}
@@ -186,7 +189,7 @@ def head(v, p, spec):
     hair = spec.get('hair', 'short')
     HR = (H0, H1, H2)
     # skull: hair cap (or skin when bald)
-    sk_c, sk_r = HH.SKULL
+    sk_c, sk_r = HH.skull(v.face)
     grow = spec.get('hair_vol', 0.6)
     ry = sk_r[1] + grow - (0.8 if hair == 'bald' else 0.0)
     skull = v.ell((sk_c[0], sk_c[1] + (0.8 if hair == 'bald' else 0.0), sk_c[2]),
@@ -547,105 +550,105 @@ CAST = {
         speakers=('Mira',),
         pal=palette(['#7a4030', '#b8704c', '#e2a07a', '#f6cca8'], ['#5a1e18', '#9a3a26', '#cc6040'],
                     ['#1e3a6e', '#2e5ca0', '#5a8cc8'], '#e0b040', deep='#3a1410'),
-        face=HH.Face(jaw=0.92, chin=0.95, nose=0.85, length=0.92, width=1.0), hair='long', eye=12, big_eyes=True,
+        face=HH.Face(jaw=0.92, chin=0.95, nose=0.85, length=0.92, width=1.0, crown=1.0, cheek=1.02, nose_w=0.9, square=-0.2), hair='long', eye=12, big_eyes=True,
         mouth='smile', body=dict(neck=(17.5, 29.5)), view=dict(yaw=20)),
     'pell': dict(
         speakers=('Pell',),
         pal=palette(['#8a5038', '#c8865e', '#ecb48a', '#fcdcbc'], ['#9c7428', '#d4b04c', '#f4dc84'],
                     ['#1e4a30', '#357050', '#5e9c6c'], '#c8c8dc', deep='#5c4418'),
-        face=HH.Face(jaw=0.98, chin=0.82, nose=0.78, length=0.84, width=1.06), hair='spiky', eye=11, big_eyes=True,
+        face=HH.Face(jaw=0.98, chin=0.82, nose=0.78, length=0.84, width=1.06, crown=1.12, cheek=0.94, nose_w=0.85, brow=-0.3, square=-0.3), hair='spiky', eye=11, big_eyes=True,
         mouth='grin', freckles=True, body=dict(neck=(18, 29)), view=dict(yaw=16)),
     'tamsin': dict(
         speakers=('Tamsin',),
         pal=palette(['#7a4a34', '#b67c58', '#dca680', '#f2caa4'], ['#1e1c28', '#3a3848', '#625e72'],
                     ['#1c2c64', '#3a56a8', '#6a88d0'], '#d8b048', deep='#0c0a12'),
-        face=HH.Face(jaw=0.94, chin=1.08, nose=1.0, length=0.98, width=0.98), hair='bun', eye=9, mouth='stern', brow_thick=True,
-        body=dict(neck=(17.5, 29.5), open_v=False), view=dict(yaw=24), epaulettes=True),
+        face=HH.Face(jaw=0.94, chin=1.08, nose=1.0, length=0.98, width=0.98, crown=0.96, cheek=1.1, brow=0.3, jaw_drop=-0.4, square=0.5), hair='bun', eye=9, mouth='stern', brow_thick=True,
+        body=dict(neck=(17.5, 29.5), open_v=False), white_collar=True, view=dict(yaw=24), epaulettes=True),
     'hob': dict(
         speakers=('Hob',),
         pal=palette(['#784032', '#b0704e', '#d89a76', '#f0c09c'], ['#4e200e', '#8c4220', '#c06c34'],
                     ['#141e38', '#28406c', '#4a68a0'], '#e8c050', deep='#2a2420'),
-        face=HH.Face(jaw=1.16, chin=1.0, nose=1.15, length=1.0, width=1.1), hair='balding', beard='short',
+        face=HH.Face(jaw=1.16, chin=1.0, nose=1.15, length=1.0, width=1.1, crown=0.92, cheek=1.06, nose_w=1.25, jaw_drop=0.6, square=0.6), hair='balding', beard='short',
         age=1, eye=12, mouth='smile', mood='happy', body=dict(neck=(16.5, 30.5), wide=1.0), view=dict(yaw=12, pitch=2)),
     'corvane': dict(
         speakers=('Corvane', 'Admiral', 'Admiral Corvane'),
         pal=palette(['#6a3c34', '#a46c58', '#cc967e', '#e8bea4'], ['#6a6a76', '#a0a0ac', '#d4d4dc'],
                     ['#0e1230', '#26306e', '#48549c'], '#f4cc48', deep='#0c0a10'),
-        face=HH.Face(jaw=0.94, chin=1.12, nose=1.25, length=1.1, width=0.95), hair='short', hat='bicorne', age=2,
-        eye=12, mouth='stern', mood='angry', lip=False, body=dict(neck=(17.5, 29.5), open_v=False), view=dict(yaw=24, top=6.0),
+        face=HH.Face(jaw=0.94, chin=1.12, nose=1.25, length=1.1, width=0.95, crown=1.1, cheek=1.12, brow=0.6, nose_w=0.9, jaw_drop=-0.6), hair='short', hat='bicorne', age=2,
+        eye=12, mouth='stern', mood='angry', lip=False, body=dict(neck=(17.5, 29.5), open_v=False), aiguillette=True, view=dict(yaw=24, top=6.0),
         epaulettes=True),
     'rhee': dict(
         speakers=('Rhee',),
         pal=palette(['#7a4634', '#b4785a', '#dca482', '#f4c8a6'], ['#6e6a6a', '#a6a0a0', '#d6d0cc'],
                     ['#4a1e38', '#7a3c5c', '#a8607e'], '#c8643c', deep='#6a2a18'),
-        face=HH.Face(jaw=1.08, chin=0.9, nose=0.95, length=0.9, width=1.12), hair='bun',
+        face=HH.Face(jaw=1.08, chin=0.9, nose=0.95, length=0.9, width=1.12, crown=0.94, cheek=1.0, nose_w=1.15, square=0.7), hair='bun',
         bun_at=(0.0, -12.6, -1.6), age=3, eye=DEEP, mouth='smile', mood='happy', body=dict(neck=(17.5, 29.5)), view=dict(yaw=12, roll=4),
         shawl=True),
     'teo': dict(
         speakers=('Teo',),
         pal=palette(['#6e3e2a', '#a86e4c', '#d29a72', '#eebe96'], ['#7a1e18', '#b03a2a', '#dc6a4a'],
                     ['#1e3e3c', '#3c7470', '#64a29a'], '#e0c070', deep='#2a1a14'),
-        face=HH.Face(jaw=1.2, chin=1.05, nose=1.05, length=0.96, width=1.08), hair='cap_under', hat='knit',
+        face=HH.Face(jaw=1.2, chin=1.05, nose=1.05, length=0.96, width=1.08, crown=0.9, cheek=1.0, nose_w=1.2, jaw_drop=0.8, square=1.0), hair='cap_under', hat='knit',
         eye=DEEP, mouth='grin', mouth_w=1, body=dict(neck=(16.5, 30.5)), view=dict(yaw=22, top=4.0)),
     'wren': dict(
         speakers=('Sister Wren',),
         pal=palette(['#7a4a3a', '#b8805e', '#e0aa86', '#f8d0b0'], ['#8a8a96', '#c4c4cc', '#f0f0f4'],
                     ['#1e3458', '#3a6496', '#6a96c4'], '#40c0b0'),
-        face=HH.Face(jaw=0.9, chin=0.95, nose=0.9, length=0.96, width=0.98), hair='veil', veil_rim=ACC, drape=13.0,
+        face=HH.Face(jaw=0.9, chin=0.95, nose=0.9, length=0.96, width=0.98, crown=1.0, cheek=0.96, nose_w=0.9), hair='veil', veil_rim=ACC, drape=13.0,
         veil_ramp=(C1, H1, H2), eye=12, mouth='smile', mood='happy', body=dict(neck=(17.5, 29.5)), view=dict(yaw=22)),
     'sallow': dict(
         speakers=('Mother Sallow',),
         pal=palette(['#6a4430', '#a87454', '#d4a07a', '#eec49c'], ['#9a9aa0', '#d0d0d4', '#f4f4f0'],
-                    ['#283448', '#465670', '#7486a0'], '#4c8c6c', deep='#24442e'),
-        face=HH.Face(jaw=0.84, chin=1.12, nose=1.35, length=1.14, width=0.86), hair='hood', veil_rim=H2, drape=11.0,
+                    ['#3a2a3a', '#5e4a5c', '#8c7690'], '#4c8c6c', deep='#24442e'),
+        face=HH.Face(jaw=0.84, chin=1.12, nose=1.35, length=1.14, width=0.86, crown=1.06, cheek=1.12, brow=0.4, nose_w=1.0, jaw_drop=-0.8), hair='hood', veil_rim=H2, drape=11.0,
         age=3, eye=DEEP, mouth='pursed', mood='sad', mouth_dy=1, body=dict(neck=(17.5, 29.5)), view=dict(yaw=26, pitch=9, roll=5), shawl=True),
     'solenne': dict(
         speakers=('Solenne',),
         pal=palette(['#6e4438', '#a8766a', '#d2a28c', '#eec6ae'], ['#9a9898', '#d0ccc8', '#f6f2ec'],
                     ['#142a20', '#2c5a44', '#4e8a68'], '#d8b050'),
-        face=HH.Face(jaw=0.9, chin=1.0, nose=1.1, length=1.02, width=0.96), hair='bun',
+        face=HH.Face(jaw=0.9, chin=1.0, nose=1.1, length=1.02, width=0.96, crown=1.04, cheek=1.08, brow=0.2, nose_w=0.85, square=-0.3), hair='bun',
         bun_at=(0.0, -9.6, -7.4), age=2, eye=DEEP, spectacles=True, mouth='smirk', body=dict(neck=(17.5, 29.5), open_v=False),
         view=dict(yaw=16, pitch=6, roll=-3)),
     'ilse': dict(
         speakers=('Abbess Ilse',),
         pal=palette(['#7a4038', '#b46c5e', '#d8957e', '#eeb69c'], ['#8a8a8e', '#c4c4c8', '#f4f4f0'],
                     ['#34343c', '#5c5c64', '#8a8a90'], '#c09048'),
-        face=HH.Face(jaw=1.16, chin=0.9, nose=1.0, length=0.9, width=1.14), hair='wimple',
+        face=HH.Face(jaw=1.16, chin=0.9, nose=1.0, length=0.9, width=1.14, crown=0.92, cheek=0.98, nose_w=1.1, jaw_drop=0.4, square=0.9), hair='wimple',
         veil_ramp=(C0, C1, C2), age=2, eye=12, mouth='stern', mood='angry', brow_thick=True, lip=False, body=dict(neck=(17.5, 29.5), open_v=False),
         view=dict(yaw=20), cross=True),
     'ama': dict(
         speakers=('Novice Ama',),
         pal=palette(['#3e2218', '#6c3e28', '#96603e', '#bc8458'], ['#1e1410', '#3a2618', '#5a3c24'],
                     ['#34343c', '#5c5c64', '#8a8a90'], '#c09048'),
-        face=HH.Face(jaw=0.92, chin=0.8, nose=0.7, length=0.8, width=1.08), hair='veil', drape=7.0,
+        face=HH.Face(jaw=0.92, chin=0.8, nose=0.7, length=0.8, width=1.08, crown=1.06, cheek=0.96, nose_w=1.2, square=0.6), hair='veil', drape=7.0,
         veil_fringe=True, veil_ramp=(C1, C2, WHITE), eye=DEEP, big_eyes=True, mouth='smile', mood='surprised', brow=H0, body=dict(neck=(18, 29), top=38.0),
         view=dict(yaw=16, top=5.5, scale=1.34)),
     'ambry': dict(
         speakers=('Ambry',),
         pal=palette(['#6c4232', '#a4705a', '#cc9a7e', '#e8bea0'], ['#121018', '#2a2832', '#4a4856'],
                     ['#4a0c16', '#86182a', '#bc3442'], '#e0b040', deep='#1e0a10'),
-        face=HH.Face(jaw=1.14, chin=1.05, nose=1.1, length=1.0, width=1.06), hair='short', hat='proctor',
+        face=HH.Face(jaw=1.14, chin=1.05, nose=1.1, length=1.0, width=1.06, crown=1.04, cheek=1.0, brow=0.5, jaw_drop=0.8, square=0.9), hair='short', hat='proctor',
         hat_ramp=(INK, H0, H1), age=1, eye=H0, mouth='smirk', mood='angry', body=dict(neck=(16.5, 30.5), open_v=False),
         view=dict(yaw=22, top=4.0), bands=True, tabs=True),
     'vash': dict(
         speakers=('Vash',),
         pal=palette(['#5c3428', '#94604a', '#bc866a', '#dcac90'], ['#141018', '#342e3a', '#5e5468'],
                     ['#0e1430', '#222c5c', '#3e4a86'], '#f0c848'),
-        face=HH.Face(jaw=1.25, chin=1.0, nose=1.15, length=1.02, width=1.14), hair='bald', beard='spade',
+        face=HH.Face(jaw=1.25, chin=1.0, nose=1.15, length=1.02, width=1.14, crown=1.12, cheek=1.08, brow=0.8, nose_w=1.3, jaw_drop=0.6), hair='bald', beard='spade',
         age=1, eye=DEEP, mouth='grimace', mood='angry', body=dict(neck=(16, 31), open_v=False, wide=1.5),
-        view=dict(yaw=30, pitch=-3), epaulettes=True),
+        buttons2=True, view=dict(yaw=30, pitch=-3), epaulettes=True),
     'durrow': dict(
         speakers=('Durrow', 'Captain Durrow'),
         pal=palette(['#6c3e30', '#a46a50', '#cc9474', '#e8b898'], ['#6c6a6a', '#a4a2a0', '#d8d4d0'],
                     ['#1a1e2a', '#323a4e', '#566078'], '#d8b048', deep='#0e1018'),
-        face=HH.Face(jaw=1.1, chin=1.0, nose=1.1, length=1.0, width=1.06), hair='short', beard='short',
+        face=HH.Face(jaw=1.1, chin=1.0, nose=1.1, length=1.0, width=1.06, crown=0.96, cheek=1.04, brow=0.3, nose_w=1.15, square=0.6), hair='short', beard='short',
         hat='peaked', hat_ramp=(INK, DEEP, C0), hat_top=WHITE, badge=True, age=2, eye=DEEP, mouth='neutral', mood='sad',
         body=dict(neck=(17, 30)), view=dict(yaw=14, top=4.0, roll=2)),
     'wick': dict(
         speakers=('Wick',),
         pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#6e5430', '#a6844c', '#d4b47a'],
                     ['#141c3a', '#2a3a6c', '#4a5c94'], '#c8a048', deep='#0c1024'),
-        face=HH.Face(jaw=0.95, chin=0.98, nose=1.2, length=1.0, width=0.97), hair='short', eye=DEEP, hair_vol=1.4,
+        face=HH.Face(jaw=0.95, chin=0.98, nose=1.2, length=1.0, width=0.97, crown=1.0, cheek=0.92, nose_w=0.95, jaw_drop=-0.3, square=-0.5), hair='short', eye=DEEP, hair_vol=1.4,
         mouth='smirk', stubble=True, neckerchief=True, body=dict(neck=(17.5, 29.5), wide=2.0), view=dict(yaw=22),
         fringe=[(-7.0, -2.0, 3.6), (-6.0, -5.6, 6.0), (-4.0, -4.4, 7.6), (-2.6, -6.0, 8.4), (-0.4, -4.8, 8.8),
                 (2.0, -6.2, 8.4), (4.4, -4.6, 7.0), (7.0, -2.6, 3.6), (7.2, -8.4, 3.0), (0.0, -11.0, 4.6),
@@ -655,46 +658,46 @@ CAST = {
         speakers=('Orla',),
         pal=palette(['#8a5438', '#c8865c', '#eeb48a', '#fde0c0'], ['#a07a28', '#dcb450', '#fae69a'],
                     ['#123a3c', '#22686a', '#3e9894'], '#f0c850', deep='#3a2810'),
-        face=HH.Face(jaw=0.9, chin=1.0, nose=0.9, length=0.94, width=0.98), hair='long', eye=12, mouth='smirk',
+        face=HH.Face(jaw=0.9, chin=1.0, nose=0.9, length=0.94, width=0.98, crown=1.02, cheek=1.08, nose_w=0.85, square=0.2), hair='long', eye=12, mouth='smirk',
         mood='happy', body=dict(neck=(17.5, 29.5), open_v=False), view=dict(yaw=26, pitch=-2), epaulettes=True),
     'tobiah': dict(
         speakers=('Tobiah',),
         pal=palette(['#6c4434', '#a4705a', '#cc9a80', '#e8c0a6'], ['#8e8e96', '#c8c8cc', '#f4f4f0'],
                     ['#3a2a20', '#5e4634', '#8a6c50'], '#c8a048', deep='#20160e'),
-        face=HH.Face(jaw=1.0, chin=1.0, nose=1.3, length=1.04, width=1.0), hair='balding', beard='short', age=3,
+        face=HH.Face(jaw=1.0, chin=1.0, nose=1.3, length=1.04, width=1.0, crown=1.14, cheek=1.0, brow=0.5, nose_w=1.1), hair='balding', beard='short', age=3,
         eye=DEEP, mouth='neutral', mood='sad', shawl=True, body=dict(neck=(17, 30)), view=dict(yaw=16, roll=3)),
     'brannock': dict(
         speakers=('Brannock', 'Sergeant Brannock'),
         pal=palette(['#6e3c2c', '#a86a4e', '#d09474', '#eab896'], ['#6a6a70', '#9c9ca2', '#cfcfd2'],
-                    ['#101830', '#24345e', '#40548a'], '#d8b048', deep='#0c0a12'),
-        face=HH.Face(jaw=1.22, chin=1.1, nose=1.15, length=1.04, width=1.12), hair='short', hair_vol=0.3, age=3,
+                    ['#2a2e34', '#4a525a', '#707a84'], '#c83a2a', deep='#0c0a12'),
+        face=HH.Face(jaw=1.22, chin=1.1, nose=1.15, length=1.04, width=1.12, crown=0.88, cheek=1.0, brow=0.9, nose_w=1.35, jaw_drop=1.0, square=1.2), hair='short', hair_vol=0.3, age=3,
         eye=DEEP, mouth='stern', mood='angry', brow_thick=True, brow=H1, lip=False,
-        body=dict(neck=(16, 31), open_v=False, wide=1.5), view=dict(yaw=20), epaulettes=True),
+        body=dict(neck=(16, 31), open_v=False, wide=1.5), chevrons=True, high_collar=True, view=dict(yaw=20), epaulettes=False),
     'hannah': dict(
         speakers=('Hannah',),
         pal=palette(['#7a3e30', '#b46a50', '#da9676', '#f2bc9a'], ['#1e1414', '#3a2620', '#5e4236'],
                     ['#3a3044', '#5e5068', '#8a7a94'], '#4a7aa0', deep='#5a2a1a'),
-        face=HH.Face(jaw=1.08, chin=0.95, nose=1.0, length=0.96, width=1.1), hair='bun', bun_at=(0.0, -11.6, -4.4),
+        face=HH.Face(jaw=1.08, chin=0.95, nose=1.0, length=0.96, width=1.1, crown=0.94, cheek=1.12, nose_w=1.15, square=0.7), hair='bun', bun_at=(0.0, -11.6, -4.4),
         age=2, eye=DEEP, mouth='smile', shawl=True, body=dict(neck=(17.5, 29.5)), view=dict(yaw=18)),
     'fenwick': dict(
         speakers=('Proctor Fenwick', 'Fenwick'),
         pal=palette(['#7a4a38', '#b47c60', '#dca686', '#f4caaa'], ['#5a3e2a', '#8a6444', '#b48e66'],
                     ['#2a2e3a', '#4a5264', '#727c90'], '#d0a848', deep='#141018'),
-        face=HH.Face(jaw=0.86, chin=1.1, nose=1.2, length=1.12, width=0.9), hair='short', hat='proctor',
+        face=HH.Face(jaw=0.86, chin=1.1, nose=1.2, length=1.12, width=0.9, crown=1.16, cheek=0.92, nose_w=0.9, jaw_drop=-0.6, square=-0.6), hair='short', hat='proctor',
         hat_ramp=(INK, C0, C1), age=1, eye=DEEP, spectacles=True, mouth='pursed', mood='sad',
         body=dict(neck=(18, 29), open_v=False), view=dict(yaw=24), bands=True),
     'orme': dict(
         speakers=('Captain Orme',),
         pal=palette(['#74442e', '#ae7452', '#d69e78', '#eec29e'], ['#3a2618', '#5e4028', '#8a6440'],
-                    ['#0e1430', '#222e5e', '#3e4c8a'], '#e0b848', deep='#0c0a14'),
-        face=HH.Face(jaw=1.06, chin=1.15, nose=1.1, length=1.06, width=1.0), hair='short', hat='peaked',
+                    ['#14282c', '#24474c', '#3e6e70'], '#e0b848', deep='#0c0a14'),
+        face=HH.Face(jaw=1.06, chin=1.15, nose=1.1, length=1.06, width=1.0, crown=1.0, cheek=1.04, brow=0.4, jaw_drop=0.6, square=0.8), hair='short', hat='peaked',
         hat_ramp=(INK, DEEP, C0), hat_top=WHITE, badge=True, age=1, eye=DEEP, stubble=True, mouth='smirk', scar=True,
-        mood='angry', body=dict(neck=(17, 30), open_v=False), view=dict(yaw=28, top=4.0, roll=-3)),
+        mood='angry', body=dict(neck=(17, 30), open_v=False), buttons2=True, high_collar=True, view=dict(yaw=28, top=4.0, roll=-3)),
     'tidewife': dict(
         speakers=('Tidewife',),
         pal=palette(['#4e2c20', '#7e4a32', '#a87050', '#cc966c'], ['#1e4a48', '#2e7470', '#5aa29a'],
                     ['#4a3a2a', '#6e5a40', '#9a8460'], '#d8c070', deep='#142a28'),
-        face=HH.Face(jaw=1.0, chin=0.95, nose=1.0, length=0.98, width=1.04), hair='veil', drape=16.0,
+        face=HH.Face(jaw=1.0, chin=0.95, nose=1.0, length=0.98, width=1.04, crown=1.0, cheek=1.1, nose_w=1.2, square=0.5), hair='veil', drape=16.0,
         veil_ramp=(H0, H1, H2), veil_rim=ACC, age=1, eye=DEEP, mouth='smile', mood='happy',
         body=dict(neck=(17.5, 29.5)), view=dict(yaw=14)),
 }
@@ -717,6 +720,23 @@ def build_face(key, spec, expr=None):
     head(v, p, spec)
     if spec.get('epaulettes'):
         epaulettes(p)
+    # rank and cut, so the navy coats differ
+    if spec.get('buttons2'):        # double-breasted: two columns of brass buttons
+        for x in (19.5, 28.5):
+            for y in (40.5, 44.0, 47.5):
+                p.fill([(x - 0.7, y - 0.7), (x + 0.7, y - 0.7), (x + 0.7, y + 0.7), (x - 0.7, y + 0.7)], ACC)
+    if spec.get('chevrons'):        # sergeant's stripes on the near sleeve
+        for dy in (0.0, 2.2, 4.4):
+            p.line([(4.0, 41.0 + dy), (7.5, 43.5 + dy), (11.0, 41.0 + dy)], ACC, 0.9)
+    if spec.get('aiguillette'):     # the admiral's gold cords from the near shoulder
+        p.line([(10.0, 37.5), (14.0, 43.0), (19.0, 45.0)], ACC, 0.9)
+        p.line([(10.0, 37.5), (13.0, 41.0), (19.0, 42.0)], ACC, 0.8)
+    if spec.get('high_collar'):
+        p.fill([(17.0, 33.0), (31.5, 33.0), (32.0, 36.5), (16.5, 36.5)], C0)
+        p.line([(16.5, 36.0), (32.0, 36.0)], ACC, 0.8)
+    if spec.get('white_collar'):
+        p.fill([(19.0, 34.0), (24.0, 38.5), (21.0, 40.5), (17.5, 35.5)], WHITE)
+        p.fill([(29.5, 34.0), (24.5, 38.5), (27.5, 40.5), (31.0, 35.5)], WHITE)
     if spec.get('neckerchief'):
         p.fill([(19, 33.5), (28, 33.5), (27, 37), (23.5, 41), (20, 37)], DEEP)
         p.fill([(22, 35.5), (25.5, 35.5), (24.8, 38), (22.6, 38)], ACC)
@@ -776,10 +796,15 @@ def main(argv):
     shots = []
     for key, spec in CAST.items():
         img, v, p = build_face(key, spec)
+        gen = img
+        if key in HF.MAPS:              # hand-finished: the map replaces the generated face
+            img = HF.pixels(key)
         im = to_rgb(img, spec['pal'])
         im.save(os.path.join(root, 'assets', 'portraits', key + '.png'))
         for expr in EXPRESSIONS if key in EXPR_CAST else ():
             ei, _, _ = build_face(key, spec, expr)
+            if key in HF.MAPS:          # keep the hand pixels wherever the expression left the face alone
+                ei = [[h if e == g else e for h, e, g in zip(hr, er, gr)] for hr, er, gr in zip(img, ei, gen)]
             eim = to_rgb(ei, spec['pal'])
             eim.save(os.path.join(root, 'assets', 'portraits', '%s_%s.png' % (key, expr)))
             if out:

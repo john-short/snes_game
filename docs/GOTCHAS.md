@@ -109,6 +109,19 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   the lit band is where `-(n . LIGHT)` is large, i.e. normals pointing down-right, and `rim=` lands on the upper-left
   edge. Every enemy picture is drawn that way, so keep the default for consistency; pass `light=` only for a part that
   must read lit from above (Vash's bald head uses `light=(-0.5, 0.6)`, or it reads as dark hair).
+  The painted battle heroes (battle_party.py) follow the style guide instead: their `Paint` subclass defaults to
+  `HERO_LIGHT = (0.62, 0.78)`, lit from the upper left with the rim lower right.
+- Rig tool (tools/art/rig): a 1 px line drawn at 8x covers an eighth of each block and the average reducer drops it,
+  so weapons, eyes and mouths are stamped at 1x after the reduction. Stamp weapons before `cleanup.outline` (they
+  need the outline to read) and put the front fist back over the grip afterwards.
+- Rig at 16x24 (field_rig.py): two-step cel ramps from render.Hi muddy a 16 px figure (half the body goes to the shade
+  step, then lightpass shades the rims again); draw flat base colours and let `fieldcast.lightpass` shade.
+- battle_party pose `tilt` > 0 rolls the face UP (screen rotation, y down), not down: a bowed head needs a negative tilt.
+- `wolfhead.turn` yaw > 0 turns the face to the viewer's RIGHT; the battle heroes face left, so Osk's near side is the
+  `_f` landmarks (x > 0), the opposite of the portraits.
+- Battle party frames are 1152 bytes; four queued in one video frame overrun `DMA_BUDGET` and `DmaQueueVram` waits a
+  frame in the middle of the OAM build (flicker). `BtDrawMember` queues at most one frame per video frame
+  (`bt_upl_busy`) and keeps drawing the old one (`b_upl`) until its turn.
 - A long NMI can end after vblank; an HDMA channel that the NMI enables then (HDMAEN is written near the end)
   starts mid-frame from stale pointers, and a CGADD/CGDATA channel (the backdrop sky, the window gradient)
   scribbles over random colours. CGRAM is only rewritten when `pal_dirty` is set, so the damage stays. Battle
@@ -229,10 +242,15 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   parallax + FX in one frame), a 2-frame hold was never seen and the bot picked the wrong command or target. `Driver.tap`
   now holds until `pad_held` shows the button and releases until it clears; the chain prints a `lag:` line for fights
   where a tap had to wait 4+ frames. Treat that line as a performance bug, not test noise.
+- **Battle RAM is `.virtual $1800` and the field reuses it.** After a fight, `b_hp`/`b_flags` hold whatever the map put
+  there (a new map's data made the bots think a won fight was a wipe). Read party HP from the `chars` records
+  (`Play.hp`) once the battle song has stopped.
 - **Don't trust one scripted boss fight for balance.** A single run is one seed. Use `tools/emu/boss_balance.py` (many
   seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
 ## Content conventions
+- A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
+  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
   (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
@@ -606,6 +624,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
+- A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
+  header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
 
 ## The Deep Clock (art fix r1, Dec 14)
 - A painted room is cut into 16x16 metatiles, and a map can hold only 512 unique ones (mapc MAX_MT, RAM

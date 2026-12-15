@@ -978,6 +978,11 @@ def main():
     print(f'backdrop banks: {len(BANKS) - nfree} of {len(BANKS)} used, {sum(free.values()) // 1024} KB free')
     if not only:
         open(os.path.join(out, 'backdrops.asm'), 'w').write('\n'.join(L) + '\n')
+        # scene key colour per backdrop (mean of the picture): battle_party.py
+        # tints the hero palettes toward it (style guide 7, scene light on sprites)
+        import json
+        keys = [[int(v) for v in im.reshape(-1, 3).mean(0)] for _, im, _, _, _ in previews]
+        json.dump({'order': list(ORDER), 'keys': keys}, open(os.path.join(out, 'bd_keys.json'), 'w'))
     if '--preview' in sys.argv or only:
         from PIL import Image
         cols = 4

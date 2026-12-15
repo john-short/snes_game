@@ -3,7 +3,7 @@ tileset: clock_pend
 music: SONG_CLOCK
 encounters: clock_shaft
 name: The Deep Clock
-flags: encall
+flags: encrare encall
 legend:
   . clock_pendulum_0_0
   , clock_pendulum_1_0
