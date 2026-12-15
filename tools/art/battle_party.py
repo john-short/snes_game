@@ -220,9 +220,6 @@ POSE_EXTRA = {
     'tamsin': {5: dict(pel=(26, 33), nk=(24, 23), hd=(21, 18), tilt=-0.2, fe=(22, 31), fh=(24, 33), be=(29, 28),
                        bh=(33, 35), fk=(21, 40), ff=(18, 46), bk=(29, 40), bf=(32, 46), wb=True, w=-80,
                        eyes='shut', mouth='grit', brow='pain'),   # r8 hurt: doubled over, a hand to her side
-               6: dict(pel=(28, 43), nk=(20, 41), hd=(15, 40), tilt=0.85, fe=(22, 44), fh=(18, 46), be=(26, 40),
-                       bh=(30, 38), fk=(35, 42), ff=(41, 44), bk=(34, 44), bf=(41, 46), w=182, drop=(-3, 1),
-                       eyes='shut'),   # r8 KO: flat on her back, face up, a hand on her chest
                4: dict(fe=(19, 22), fh=(13, 20), w=-70, wb=True, glow=True, flash=False, tilt=0.1),   # r6b cast: pistol lowered, open palm out with a light
              13: dict(fe=(21, 21), fh=(21, 16), wb=True, w=-70, be=(29, 26), bh=(30, 32), eyes='open', mouth='smile', smoke=False),  # a salute
              11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=None),   # snap up to aim (r3: a blur read as a glove)
@@ -237,9 +234,6 @@ POSE_EXTRA = {
     'pell': {5: dict(pel=(26, 32), nk=(29, 22), hd=(33, 16), tilt=0.3, fe=(26, 32), fh=(24, 30), be=(32, 30),
                      bh=(29, 31), fk=(21, 37), ff=(17, 42), bk=(28, 39), bf=(31, 46), w=-75, eyes='shut',
                      mouth='open', brow='pain'),   # r8 hurt: thrown back, wand clutched to his chest, a foot off the ground
-             6: dict(pel=(25, 43), nk=(26, 33), hd=(23, 29), tilt=-0.8, fe=(22, 40), fh=(19, 45), be=(29, 39),
-                     bh=(31, 45), fk=(18, 42), ff=(12, 45), bk=(20, 44), bf=(14, 46), w=170, drop=(-6, 1),
-                     eyes='shut'),   # r8 KO: sat down hard, legs out, head hung
              13: dict(fe=(19, 22), fh=(14, 20), w=40, be=(30, 19), bh=(32, 12), glow=True, eyes='shut', mouth='smile'),   # wand out, fist up
              3: dict(pel=(22, 32), nk=(21, 21), hd=(19, 15), tilt=0.0, fe=(16, 23), fh=(10, 22), w=20, smear=75),
              11: dict(smear=150),
@@ -257,7 +251,8 @@ POSE_EXTRA = {
             3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
             2: dict(fe=(28, 22), fh=(32, 18)),
             # victory: the harpoon planted upright at his side, muzzle raised (r3: each hero their own)
-            7: dict(fe=(20, 29), fh=(15, 27), be=(30, 27), bh=(33, 32), wb=True, w=90, tilt=0.55, mouth='open', eyes='shut'),   # r8: muzzle up in a howl, fist raised, harpoon planted behind 4: dict(wb=True, w=90),   # r5 cast: harpoon planted in the back hand, palm out
+            7: dict(fe=(20, 29), fh=(15, 27), be=(30, 27), bh=(33, 32), wb=True, w=90, tilt=0.1, mouth='open'),   # r8: fist raised, harpoon planted behind (r8c: a high tilt squashed the muzzle)
+            4: dict(wb=True, w=90),   # r5 cast: harpoon planted in the back hand, palm out
             6: dict(pel=(28, 42), nk=(20, 36), hd=(15, 36), fe=(16, 42), fh=(11, 46), be=(25, 40), bh=(28, 46),
                     fk=(34, 41), ff=(41, 45), bk=(32, 44), bf=(40, 46), tilt=-1.1),   # lower: propped he read as a resting dog
             9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
