@@ -381,9 +381,74 @@ def orla_features(img, expr=None):
     return img
 
 
+def hob(p):
+    """Hob: a young smith, broad square head shaved to a bare dome with auburn at the temples, a full short
+    auburn beard and moustache around a wide grin, a broad nose, small warm eyes. Nearly frontal."""
+    p.fill([(12.6, 16.4), (15.6, 15.6), (16.2, 23.4), (13.4, 23.0), (12.2, 20.0)], S2, tag='ear')
+    p.fill([(13.2, 17.6), (14.8, 17.4), (15.0, 21.6), (13.8, 21.4)], S0, clip='ear')
+    face = [(15.4, 13.0), (17.4, 8.0), (22.6, 5.0), (29.6, 5.0), (34.4, 8.4), (36.0, 14.0), (35.8, 21.0),
+            (34.4, 27.0), (31.0, 31.6), (25.4, 33.4), (19.8, 32.0), (16.6, 28.0), (15.2, 21.4)]
+    p.fill(face, S2, tag='face')
+    p.fill([(16.6, 28.0), (19.8, 32.0), (25.4, 33.4), (31.0, 31.6), (30.4, 35.6), (21.0, 35.6)], S0, clip='neck')
+    p.fill([(32.4, 8.4), (34.4, 8.4), (36.0, 14.0), (35.8, 21.0), (34.4, 27.0), (31.0, 31.6), (32.4, 24.0),
+            (33.0, 15.0)], S1, clip='face')                                     # far plane
+    p.fill([(19.0, 7.4), (24.0, 5.6), (28.0, 6.0), (24.4, 8.0), (20.4, 9.6)], S3, clip='face')   # dome shine
+    p.fill([(17.6, 19.8), (22.6, 19.6), (22.8, 21.6), (18.0, 22.2)], S3, clip='face')          # cheek
+    p.fill([(18.6, 14.2), (24.8, 14.0), (24.6, 17.8), (19.0, 17.6)], S1, clip='face')          # sockets
+    p.fill([(28.8, 14.2), (32.8, 14.4), (32.6, 17.6), (29.0, 17.6)], S1, clip='face')
+    # broad nose: a wide lit tip, shaded far wing and nostrils
+    p.fill([(26.2, 15.0), (28.0, 15.0), (29.6, 21.0), (30.2, 23.4), (25.2, 23.6), (25.6, 21.0)], S2, clip='face')
+    p.fill([(28.0, 15.0), (29.0, 15.4), (30.6, 21.6), (30.4, 23.6), (28.8, 23.6), (29.0, 21.0)], S1, clip='face')
+    p.fill([(25.6, 20.6), (27.6, 20.4), (27.8, 22.0), (25.8, 22.2)], S3, clip='face')
+    p.fill([(25.0, 23.6), (30.4, 23.6), (29.6, 25.0), (25.6, 25.0)], S1, clip='face')    # under the nose
+    p.fill([(24.6, 23.4), (26.2, 23.0), (26.4, 24.4), (24.8, 24.4)], S0, clip='face')
+    p.fill([(28.6, 23.2), (30.6, 23.2), (30.4, 24.4), (28.8, 24.4)], S0, clip='face')
+    # auburn at the temples
+    p.fill([(14.4, 11.0), (17.0, 9.4), (17.6, 15.0), (16.4, 19.0), (14.6, 17.6)], H1, tag='temple')
+    p.fill([(34.6, 9.4), (36.4, 12.0), (36.2, 17.6), (35.0, 16.0)], H0, tag='temple')
+    # full short beard and moustache
+    beard = [(15.4, 19.6), (17.2, 23.6), (20.0, 26.4), (23.0, 25.6), (29.0, 25.6), (32.6, 26.0), (34.8, 22.0),
+             (35.8, 19.6), (35.6, 25.0), (34.2, 30.0), (31.0, 35.0), (25.4, 37.6), (19.6, 36.0), (16.2, 31.0),
+             (15.0, 24.0)]
+    p.fill(beard, H1, tag='beard')
+    p.fill([(15.4, 19.6), (17.2, 23.6), (20.0, 26.4), (21.0, 30.0), (19.6, 33.0), (16.4, 29.4), (15.2, 24.0)],
+           H2, clip='beard')                                                    # lit near cheek
+    p.fill([(32.6, 26.0), (34.8, 22.0), (35.8, 19.6), (35.6, 25.0), (34.2, 30.0), (31.0, 35.0), (25.4, 37.6),
+            (28.0, 33.0)], H0, clip='beard')                                    # far and underside
+    p.fill([(21.0, 25.0), (25.4, 24.2), (30.0, 24.6), (31.0, 26.4), (26.0, 25.8), (21.6, 26.8)], H1, tag='tache')
+    p.fill([(21.0, 25.0), (25.4, 24.2), (24.6, 25.4), (21.4, 26.0)], H2, clip='tache')
+
+
+HOB_EXPR = {     # near eye (19, 15), far eye (29, 15), brows row 14, mouth (22, 27)
+    None: (['_kkkkk', 'kWyDWk', '_WyyW_', '__mm__'], ['kkkk', 'WyDk', 'Wyy_'], ['aaaaaa'], ['aaaa'],
+           ['k_______k', '_kWWhWWk_', '__kkkkk__']),
+    'happy': (['_kkkkk', 'k____k', '_mmmm_'], ['kkkk', 'k__k', '_mm_'], ['_aaaa_'], ['aaaa'],
+              ['k_______k', '_kWWhWWk_', '__kDDDk__']),
+    'sad': (['___kkk', '_kkyDk', '_mmmm_'], ['kkk_', 'WyDk', '_mm_'], ['___aaa'], ['aa__'],
+            ['_________', '__kkkkk__', '_k_____k_']),
+    'angry': (['kk____', '_kkkkk', '_WyDk_'], ['kkkk', 'yDkk', '_mm_'], ['aaa_aa'], ['_aaa'],
+              ['_________', '_kkkkkkk_', '_kWhWhWk_']),
+    'surprised': (['_kkkkk', 'kWyDWk', 'kWyyWk', '_kkkk_'], ['kkkk', 'WyDk', 'kkkk'], ['aaaaaa'], ['aaaa'],
+                  ['_________', '___kkk___', '__kDDDk__']),
+}
+
+
+def hob_features(img, expr=None):
+    near, far, brow, fbrow, mouth = HOB_EXPR[expr]
+    _clear(img, 19, 15, 6, 3, 'm')
+    _clear(img, 29, 15, 4, 3, 'm')
+    _clear(img, 22, 27, 9, 3, 'b')
+    stamp(img, 19, 15, near)
+    stamp(img, 29, 15, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 22, 27, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'corvane', 'mira', 'orla', 'pell', 'tamsin'}
+DONE = {'corvane', 'hob', 'mira', 'orla', 'pell', 'tamsin'}
 
 
 def express(key, base, expr):
@@ -392,7 +457,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 def build(key, expr=None):
