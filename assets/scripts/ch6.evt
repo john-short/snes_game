@@ -265,6 +265,7 @@ script h6_elder_a
   cast osk pell tamsin
   move osk up
   face osk up
+  move tamsin right2 face_up
   text "Osk: Elder Maro. Elder Senn. Elder Ash."
   text "Elder Senn: He remembers our names. He forgot the way home, but he remembers our names."
   text "Osk[angry]: I didn't come home. I came to ask you something, and you're going to answer it in front of my friends."
@@ -1328,7 +1329,7 @@ script q6_relight
   face player up
   move player up3
   text "Mira sets the shard in the lens. Her hands are wet and shaking with cold, and it still goes in the first time, as if it knows the way."
-  move 11 up2 left face_left
+  move 11 up3 left2 face_up
   text "There's no fish oil here. There's Admiralty lamp oil in a locked store, and Brannock's keys open it."
   text "Mira strikes the flint."
   close
@@ -1379,7 +1380,7 @@ script q6_corvane
   pan 14 17 2
   text "The station telescope stands on its tripod by the east window, pointed out over the dark side of the sea, away from the beam."
   text "Corvane: The constellation the old keepers called the Net. Seven stars, low on the horizon, east of north, the night the sea went. Count them."
-  move player down3 right4 face_up
+  move player right5 down2 face_right
   text "Mira puts her eye to the glass. Rain, and dark, and then, sharp as needles, the Net. She counts."
   close
   sky 6
