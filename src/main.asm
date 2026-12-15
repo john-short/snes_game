@@ -60,6 +60,10 @@ FX_BANK = $FE
 .include "battle/bt_fx.asm"
 .include "gfx/battle_fx.asm"
 
+.org $EB8000                ; the Deep Clock's field effects (Chapter 8)
+.include "field/clockfx.asm"
+.include "gfx/clockfx.asm"
+.include "gfx/m7_clock.asm"          ; the Mode 7 clock face (tools/art/m7_clock.py)
 .org $DF8000                ; the Codex chart (tools/art/hwchart.py): Mode 7 chars, map, sprites
 .include "gfx/hwchart.asm"
 
@@ -108,7 +112,6 @@ LanternPal:
 .include "maps/maps.asm"
 .include "scripts/scripts.asm"
 .include "gfx/m7.asm"
-.include "gfx/m7_clock.asm"   ; the Warden's face (bank $EB)
 .include "gfx/world.asm"
 
 ; ---------------- header + vectors ----------------

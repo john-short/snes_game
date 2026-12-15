@@ -41,12 +41,8 @@ def art_list():
 
 def convert(art):
     if art == 'm7:face':                      # the Warden's Mode 7 face: the clock picture's colours
-        try:                                  # the art thread's painted face, when it has landed
-            import m7_clock as face
-            face.placeholder
-        except (ImportError, AttributeError):
-            import m7_clock_ph as face
-        return face.placeholder(art)
+        import m7_clock
+        return m7_clock.placeholder(art)
     if art.startswith('m7:'):                 # Mode 7 battle: an empty picture with the lens's colours
         import m7_argus
         return m7_argus.placeholder(art)

@@ -356,10 +356,9 @@ def rooms():
         boards=[],
         sluice={'w': [(B((14.4, 29.4), (9, 26.2), (7, 23.8)), BW)],               # west basin full
                 'e': [(B((9.6, 19.6), (18, 19.6), (26.4, 17.2)), BW)],            # east basin full
-                'n': [(B((28.4, 14.2), (24, 12.2), (21.8, 11.8)), BW)]},          # the lock shut: the north walk
+                'n': [(B((6.0, 18.2), (8.4, 14.6), (14.4, 12.6)), BW)]},          # the lock shut, Turn back: west island to the gate
         levers={'1': (20, 29), '2': (5, 19), '3': (31, 15)},
-        scum=[(C(27), C(25), 34, 10)],
-        drowned=[(C(10), C(14)), (C(27), C(27)), (C(31), C(24))],
+        drowned=[(C(27), C(27))],
         features=[(C(17), 'arch', C(11))],
         doors=[(17, 10), (18, 10)],
     )
