@@ -1018,6 +1018,10 @@ What changed and why: docs/ECONOMY.md.
   panel. Open from r4: overwrite still starts on Yes (the chain bots save to File 1 with A taps),
   field menu opens in stages, victory label colour / 8 px rows, battle list 9 px rows,
   file list row 3 against the frame, picker spacing, P3s.
+  Battle FX r5 UI items (Dec 15): battle lists hold their windows back (bg3_dirty cleared after DrawWindow) until
+  the text is uploaded, so frame and text appear together (Arts whole on f7, nothing empty before); the Blind
+  icon is a shut eye (the struck eye read as a stray glyph); the Deep Clock floor clock drops numerals that sit
+  under the battle windows ("IX" peeked out below them as "1x"), and the Mode 7 face spaces unlike letters 2 px.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
