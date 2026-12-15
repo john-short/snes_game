@@ -1187,6 +1187,58 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 """
 
 
+# Imogen Corvane (epilogue roof, r20): drawn whole by hand, three-quarter, chin lifted to the stars.
+MAPS['imogen'] = """
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kk............................................kk
+k.......................k......................k
+k.....................kkakkkk..................k
+k...................kkaaabaaakkkk..............k
+k.................kkbbcccabbbbbbak.............k
+k...............kkabccbbbbabcbbbbak............k
+k..............kaabbbbbbbbbbbccbbbk............k
+k..............kaabbbbbbbbbaabbccbbk...........k
+k.............kaabbbbbllllblllabbcbbk..........k
+k.............kabbbbbllllllllllaabbbk..........k
+k.............kabbbblllllllllllllabbak.........k
+k............kaabcbllhhhlllllllllmbbak.........k
+k............kaabcbllllllllllllllmabbk.........k
+k............kaabcbllaaalllllaallmmbbak........k
+k...........kaaabcblkkkkkllllkkkllmbbak........k
+k...........kaaabcblk@@Wkllhl@@kllmbaak........k
+k...........kaaabcbllmWWlllhlWmlllmbaak........k
+k...........kaaabcbllllllllhllllllmbaak........k
+k..........kaaaabcbmlllllllhllllllmbaak........k
+k..........kaaaabcbmlllllllhllllllmmbaak.......k
+k..........kaaaabcbmhhlllllhllllllmmbaak.......k
+k..........kaaaabcbmmhllllsmlllllmmlbaak.......k
+k..........kaaaaacbmmmlllllllllllmmabaak.......k
+k.........kaaaaabcbmmmlllllllllllmlabaak.......k
+k.........kaaaaabbammmllkkkklllllmaabaak.......k
+k.........kaaaaabbaammmlllllllllllaabaak.......k
+k.........kaaaaabbaammmllllllllllaaaaaak.......k
+k.........kaaaaabbaaammmlllllllaaaaaaaak.......k
+k.........kaaaabaaaaaammllllllaaaaaaaaak.......k
+k........kaaaaabaaaaaammmlsssaaaaaaaaaaak......k
+k........kaaaaabaakkWWWWWWWWWWWkaaaaaaaak......k
+k........kaaaaabaakkWWWWWWWWWWWkaaaaaaaak......k
+k........kaaaaabakkkWWWWWmWWWWWkkaaaaaaak......k
+k........kaaaaabakyWWWWWWmWWWWWWxaaaaaaak......k
+k........kaaaaaaayyWWWWWWmWWWWWWxaaaaaaak......k
+k.......kaaaaaaaayyyyyWWWmWWWxxxxaaaaaaak......k
+k.......kaaaaaaaayyyyyyyyWyxxxxxxaaaaaaxkk.....k
+k.....kkzaaaaaaayyyyyyyy@@yyxxxxxxaaaxxxxxk....k
+k....kzzzzyyaaaayyyyyyyy@@yyxxxxxxaaxxxxxxk....k
+k...kzzzzzyyyyyayyyyyyyyyyyyxxxxxxaxxxxxxxxk...k
+k...kzzzzzyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxxk...k
+k..kzzzzzyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxxxk..k
+k..kzzzzzyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxxxk..k
+k..kzzzzzyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxxxk.k
+k..kzzzzzyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxxxk.k
+kkkzzzzzzyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxxxxkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+"""
+
 def pixels(key):
     from cast_construct import EDIT_CHARS
     rows = MAPS[key].strip('\n').split('\n')
