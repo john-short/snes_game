@@ -81,9 +81,8 @@ legend:
   K gr191
   L gr192
   M gr193
-  N gr194
-  O gr118
-  P gr119
+  N gr118
+  O gr119
 map:
   .............
   .,:::::::::;.
@@ -94,9 +93,9 @@ map:
   .,9abcdefgh;.
   .,ijklmnopq;.
   .,rstuvwtxy;.
-  .,2zABCD4EF;.
-  .,GHIJKLIMN;.
-  .OOOOOPOOOOO.
+  .,2zABCD45E;.
+  .,FGHIJKHLM;.
+  .NNNNNONNNNN.
 npcs:
   5 5 villager_m down still gs_keeper
 warps:
