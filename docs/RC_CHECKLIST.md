@@ -12,15 +12,15 @@ area to pass.
 Status key: **AT BAR** / **STALE** (fixed since the last review, needs a re-review) / **BELOW** (reviewed
 on current content and under 8.5 or has an open P1) / **NEVER** (no review of this aspect).
 
-Last updated: Dec 15 (dev a1e7ea0 + Ch7 hold room). Review reports are in project files `milestones/`
+Last updated: Dec 15 (whole-game play r1 on dev c3dccee). Review reports are in project files `milestones/`
 and `reviews/`; the memory notes named in the last column summarise them.
 
 ## Game-wide exit criteria
 
 | Criterion | State | Evidence | What is missing |
 |---|---|---|---|
-| New Game to credits, no softlocks | Bot passes | `gate.py --full` chain play_ch1 .. play_ch8 + credits | A human-style run (no bot shortcuts) has never been reviewed end to end; Ch8 chains from ch7.state since Dec 15 |
-| 8-15 hours first playthrough | BELOW / unmeasured | Ch1-5 = 141 min scripted+reading (ch5-r2); Ch1-6 ~6.5-8.5 h with fights (coverage audit, b81da70); whole game ~6 h bot+reading (Ch7 build) | One measured whole-game figure with reading time and fights on current dev; Ch5 3.7 scripted min, Rime 1.6 min field: short dungeons pull it down |
+| New Game to credits, no softlocks | Bot passes | whole-game play r1 (c3dccee): standard chain 0 retries; a never-grinds chain (grind loops removed) also reaches the credits, 1 Argus retry | No hand-play yet (bots path optimally); no softlock or sequence break found |
+| 8-15 hours first playthrough | **MET** | whole-game play r1 (c3dccee): ~13.1 h first play (range 10.3-15.0), timed with fights + reading; 10.8 h even at bot speed | Back third is thin on play: reading 51% of Ch8, 63% of IB+Rime; Ch7/Ch8/Rime dungeons 4-8 bot min of field each |
 | Every area own art + music, no placeholders | Mostly | All 32 battle backdrops painted (no legacy one-palette left); Ch6-8 sculpt enemies replaced (sprites-fix r1) | STATUS "Working" still says 31 placeholders / 71 enemies: stale text. Hoarfrost has no cue of its own. Meridian bow/stern not built |
 | Save/load in bsnes | Partly | Ch6 save/load on bsnes 9.5 (story-music r1) | Never checked on bsnes after the UI file-screen rewrite, Options SRAM, Ch7-8; old .srm show wrong chapters when flag numbers move |
 | Reviewers find only nits everywhere | BELOW | see tables | Only the Flats, Archive and (pending r12) abbey are near the bar |
@@ -83,12 +83,13 @@ and `reviews/`; the memory notes named in the last column summarise them.
 | SFX set | - | sfx-r1 milestone (builder) | NEVER (independent) | |
 | Whole story read | 7.5 | story-music r1; read-through f42c72e | STALE | |
 | Docs accuracy | 8 (Ch5 only) | ch5-r2 | NEVER (whole) | STATUS "Working" section is stale (song/enemy counts) |
-| Length | see exit criteria | | BELOW | |
+| Length | 13.1 h (10.3-15.0) | whole-game play r1 (c3dccee) | MET | see exit criteria |
+| Whole-game flow / pacing / curve | 7 (per chapter 5.5-7.5) | whole-game play r1 (c3dccee) | BELOW | P1: final boss easiest since Ch5 (Warden face low 64% human policy vs Corvane 37%); Gale Rock has no save inside; nothing points to Veil after the Mire; Ch8 Hall 11 min reading in one room. Report: milestones/whole-game-play-r1/report.md |
 
 ## Suggested review queue (highest value first)
 
-1. **Whole-game length + human-style playthrough** on current dev: one number for first-play hours,
-   softlock hunt, Ch8 chained from Ch7. Gates the length criterion.
+1. ~~Whole-game length + human-style playthrough~~ done: whole-game play r1 (c3dccee), 7/10, 13.1 h,
+   length criterion met. Re-run after the P1 fixes (final boss, Gale save, Veil pointer, Ch8 pacing).
 2. **Ch7 whole chapter** (M1 art never reviewed; M2 art/play/script all stale after fixes).
 3. **Ch8 art r2 + play r2** (art PR #7 and M2 fixes unreviewed; 4/10 and 5.5/10 on record).
 4. **Ch6 combined re-review** (Skerry/Hask/Gale/world, Lantern, Mire, Interludes, Rime): most stale

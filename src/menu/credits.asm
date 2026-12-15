@@ -87,6 +87,7 @@ CreditsRoll:
  bne @title
  bit #PAD_A
  beq -
+ jsr CrMusicOut
  jsl FadeOut
  ; the journey as it stands before the heart, with GAME_CLEAR: the Warden waits again
  lda #F_GAME_CLEAR
@@ -108,8 +109,24 @@ CreditsRoll:
  stz m_mode
  jsr MnFileScreen
 @title:
+ jsr CrMusicOut
  jsl FadeOut
  jml TitleScreen
+
+; Fade the credits song out (about 1.3 s) before the title or the clear save's
+; reload, so it doesn't cut off mid-phrase (audio review ch7m2-ending P2).
+CrMusicOut:
+ .ai16
+ lda #$00FF
+ jsl SpcFade
+ lda #80
+-
+ pha
+ jsl WaitFrame
+ pla
+ dec a
+ bne -
+ rts
 
 CR_HOME_X = 7
 CR_HOME_Y = 7

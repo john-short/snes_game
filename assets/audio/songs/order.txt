@@ -61,3 +61,4 @@ keeper_v3
 keeper_v4
 ending
 credits
+corvane_box

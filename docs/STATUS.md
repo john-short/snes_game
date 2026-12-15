@@ -395,7 +395,8 @@ What changed and why: docs/ECONOMY.md.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
-  the door). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
+  the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
+  (ts_interior style 'veil': ashlar wall tops, lit inner lip; Dec 15). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
   light spill fanning in from the door.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
@@ -609,7 +610,8 @@ What changed and why: docs/ECONOMY.md.
   the Regulator), the Hall of Keepers (memories in order with `tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
   the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
   fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
-  (shrine, last talk), the heart (Orla in the chair, `battle warden`).
+  (shrine, last talk), the heart (Orla in the chair, `battle warden`; h8_start puts the box at the bottom,
+  pans to row 21 and stages the party behind Mira so Orla stays on screen while she speaks: play review r2 P1).
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
@@ -743,6 +745,10 @@ What changed and why: docs/ECONOMY.md.
   UI review r2 P1s: cancelling a battle list keeps the command cursor on Arts/Item; battle lists appear whole
   (rows, cursor, description) on frame ~10 after A instead of in three steps up to frame ~17; B back to the
   command box redraws on the next frame (was 8 blank frames).
+  UI review r2 P2s (Dec 15): Blind/Silence icons and two ailments shown (white: no free BG3 palette to tint);
+  battle Item list scroll arrows; Mode 7 Arts description strip; one hero picture (the 48x48 faces) on the main
+  menu, pickers, Arts and Status; menu numbers, gold, time and the battle HP/LP header in the VWF. Open: overscan
+  (text is 8 px from every edge, frames sit at the edge; moving them needs every screen re-laid out).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -1151,6 +1157,16 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   the review's longer split boxes in old text (m13).
 - Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
   when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. The Index Engine lost once at full L20 after the audio merge (RNG drift), so it is softened to HP 3.9x, atk 1.0, and its phase 2 attacks more and Prism-Rays less; it now wins with 191/257, 355/355, 144/182 left. Last run Ch4 L16 -> L20, 30 fights, Index Engine at L20. balance.py rates the Engine far harder (20%) than the emulator does; trust the emulator.
+
+## Ch7 M2 / Warden / ending audio review r1 fixes (Dec 15; reviews/audio-ch7m2-ending-r1)
+- Sing verses: keeper_v1 starts with only verse 1's voices; each Sing unmutes the next layer (SPC cmd `$08`,
+  `#mute`), so no restart and no silence. Warden plays on between phases (`music warden` after `battle warden_arms`).
+- `music fade` (1.3 s) before every scene change between songs in the ending, and the credits fade before the title.
+- Zones: down-only hysteresis, so the violin's G#5-A5 reach the dark zone; mml.TOP checks the resolved zone.
+- Slur `&` (driver `$F8`): warden clicks 3.5/min to 0. The tom sample's cut tail clicked every hit (meridian_guns'
+  big clicks): faded. SFX: CANNON for broadside/cannon FX, SWING for the pendulum, SLASH for bladed enemies
+  (BF_BLADE), longer swing, clash with a bell ring.
+- Scenes: corvane after the duel, clash wait 40, new corvane_box for Imogen's roof; the gate song brighter.
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):
