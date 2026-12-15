@@ -67,6 +67,7 @@ script a6_tide_call
   text "Osk: It's running for the Sump. From the Skerries and from the Banks both. Where it meets..."
   text "Mira: The abbey rock."
   text "Tamsin: The Tidewives. Their camp is in the court under the abbey. Below the doors."
+  emote player dots 40
   text "Mira[sad]: They don't know. They think the sea's asleep. They'll be round their fire."
   text "Osk[angry]: Then we race it. Get aboard, keeper. Don't let her stop for anything."
   setflag IA_RACE
@@ -96,12 +97,14 @@ late:
 meet:
   text "Sister Wren: Mira! What is it? The sand's gone dark all down the slope. The sisters say it's the dew."
   text "Mira[angry]: It's the sea, Wren. Two of the lights are burning. It's coming back, and this is the low ground. Get everyone up. Up the rock, into the abbey. Now."
+  pose 1 sit
   text "Mother Sallow does not get up. She sits by the fire with her stick across her knees and looks at the gate, where the light has gone strange."
   text "Mother Sallow: The sea comes back to its own house. I told them it would. I told them it was only resting."
   text "Sister Wren: Mother, it isn't resting. It's coming in. The children are in the tents."
   text "Mother Sallow: Then take the children up. I'll sit with the fire. I've waited a long time to hear it."
   cast osk
   text "Osk[angry]: With respect, Mother, I'm not leaving you here, and I can carry you, and I will."
+  pose 1 none
   text "Sallow looks at him, and at the gate, and at the water coming through it. Then she gets up on her own, slowly, with her stick."
   text "Mother Sallow: Varrin. You always did think you could carry the sea about on your backs."
   text "Novice Ama: I'll walk with you, Mira. I know the way through the cloister. I'll go where you go."
@@ -167,9 +170,7 @@ wait:
 
 script a6_ama_walk
   text "Novice Ama: My feet are wet. My feet haven't been wet since I was nine."
-  cast osk
   text "Osk[happy]: Mine have been wet since the day I was born. You get used to it."
-  uncast
   end
 
 # The caches: a sister's bundle, left where it fell. Lost if the water reaches it first.
@@ -240,6 +241,7 @@ script a6_child
   text "Bel: If I can't see it, it can't see me."
   text "Mira[happy]: That works for crabs. It doesn't work for the sea. Come on. Ama's waiting, and I've got a lantern."
   text "Bel: ...A real one?"
+  emote player music 40
   text "Mira[happy]: A real one."
   setflag IA_CHILD
   hide self
@@ -295,6 +297,7 @@ script a6_safe
   text "Sister Wren: Mother, no..."
   text "Mother Sallow: Don't follow me, keeper. You've done enough. You've done far, far too much."
   text "She goes down the steps on her stick, to the west door, where the sisters keep the reed boats, and nobody stops her. Nobody quite knows how."
+  emote player dots 40
   text "Mira[sad]: ...Wren. What sleeps in the Sump?"
   text "Sister Wren: Come to the Mire, and I'll show you. I'll go ahead with the boats. I'm not letting her do this alone. And I'm not letting her be right."
   text "Osk[surprised]: The Gristle. Listen."
