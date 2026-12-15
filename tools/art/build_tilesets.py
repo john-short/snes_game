@@ -14,9 +14,11 @@ import ts_interior  # noqa: E402
 import ts_cave  # noqa: E402
 import ts_seabed  # noqa: E402
 import ts_port  # noqa: E402
-import ts_wreck  # noqa: E402
+import ts_wreck  # noqa: E402,F401
+import ts_halvard  # noqa: E402
 import ts_abbey  # noqa: E402
-import ts_veil  # noqa: E402
+import ts_veil  # noqa: E402,F401  (its palettes and helpers serve the Archive)
+import ts_veil_city  # noqa: E402
 import ts_archive  # noqa: E402
 import ts_fort  # noqa: E402
 import ts_tower  # noqa: E402
@@ -36,13 +38,13 @@ TILESETS = [
     ('cave_deep', lambda out: ts_cave.build_cave('cave_deep', 'deep', out)),
     ('seabed', ts_seabed.build_seabed),
     ('port', ts_port.build_port),
-    ('wreck', ts_wreck.build_wreck),
+    ('wreck', lambda out: ts_halvard.build_halvard(out, 'wreck')),      # the Halvard, painted (halvard_plan.py)
     ('abbey', ts_abbey.build_abbey),
     ('abbey_cl', lambda out: ts_abbey.build_abbey(out, 'abbey_cl')),
     ('abbey_in', lambda out: ts_abbey.build_abbey(out, 'abbey_in')),
     ('abbey_dk', lambda out: ts_abbey.build_abbey(out, 'abbey_dk')),
     ('abbey_up', lambda out: ts_abbey.build_abbey(out, 'abbey_up')),
-    ('veil', ts_veil.build_veil),
+    ('veil', lambda out: ts_veil_city.build_veil(out, 'veil')),    # Veil painted whole, cut at the canal
     ('seabed_road', lambda out: ts_seabed.build_seabed(out, 'seabed_road')),
     ('seabed_shoals', lambda out: ts_seabed.build_seabed(out, 'seabed_shoals')),
     # the Archive Tower's rooms, painted whole (ts_archive.ROOM_SETS)
@@ -62,10 +64,11 @@ TILESETS = [
 ] + [(nm, (lambda out, nm=nm: ts_tower_lantern.build_lantern(nm, out))) for nm in ts_tower_lantern.ROOM_SETS
 ] + [(nm, (lambda out, nm=nm: ts_tower_rime.build_rime(nm, out))) for nm in ts_tower_rime.ROOM_SETS] + [
     ('headland', lambda out: ts_village.build_village(out, 'headland')),
-    ('wreck_tar', lambda out: ts_wreck.build_wreck(out, 'wreck_tar')),   # the Halvard's gun deck + cabin (early-art r2)
-    ('wreck_wet', lambda out: ts_wreck.build_wreck(out, 'wreck_wet')),   # her flooded decks (early-art r2)
+    ('wreck_tar', lambda out: ts_halvard.build_halvard(out, 'wreck_tar')),   # the Halvard's gun deck + cabin
+    ('wreck_wet', lambda out: ts_halvard.build_halvard(out, 'wreck_wet')),   # her flooded decks and hold
     ('interior_port', lambda out: ts_interior.build_interior(out, 'interior_port')),   # Gallow (early-art r1)
     ('interior_veil', lambda out: ts_interior.build_interior(out, 'interior_veil')),   # Veil (early-art r1)   # the prologue's storm night (early-art r1)
+    ('veil_quay', lambda out: ts_veil_city.build_veil(out, 'veil_quay')),   # Veil south of the canal
 ] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS
 # Chapter 8: the Deep Clock (ts_clock.ROOM_SETS)
 ] + [(nm, (lambda out, nm=nm: ts_clock.build_clock(nm, out))) for nm in ts_clock.ROOM_SETS]

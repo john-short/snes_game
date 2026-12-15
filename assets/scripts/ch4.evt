@@ -28,9 +28,7 @@ script pr_mile1
   setflag MILE1
   text "Under the carving, fresh in white chalk: a little lantern, and an arrow pointing north."
   text "Mira[happy]: Father's mark, like on the Mawline cairn. He chalks it on the lighthouse stair so I'll know he's been up to trim the lamp."
-  cast osk
   text "Osk: Then he came this way. And he wanted somebody to know it."
-  uncast
   end
 seen:
   text "Hob's chalk lantern points north."
@@ -85,6 +83,12 @@ again:
 # ===========================================================================
 script v_init
   call l6_veil_init
+  end
+
+# the quays: where the pilgrim road (and later the Gristle) comes in, so the
+# first-arrival scenes play here
+script vq_init
+  call l6_quay_init
   if VEIL_SEEN -> done
   setflag VEIL_SEEN
   setflag PELL_MET
@@ -93,9 +97,9 @@ script v_init
   text "Veil, the island of scholars: marble terraces, blue slate roofs, and over all of it the gilded dome of the Academy, catching the last of the light."
   text "Osk: Never been up here. Varrin aren't welcome where people read for a living."
   text "Mira[sad]: The Abbess said Veil remembers what the bells forgot. If anyone here knows where my father went..."
-  spawn 13 pell 23 34 down
+  spawn 13 pell 23 12 down
   move 13 down4
-  text "A boy comes pelting down the harbour steps with an armful of loose pages. His green Academy robe flaps round his knees."
+  text "A boy comes pelting down Sea Lane with an armful of loose pages. His green Academy robe flaps round his knees."
   move 13 down
   text "Boy: Sorry, sorry, sorry! Oh no. You're not Proctors, are you? Please say you're not Proctors."
   text "Mira: We only just got here."
@@ -104,7 +108,7 @@ script v_init
 ask1:
   ask "Hide the boy?"
   choice -> refuse
-  text "Osk: There's an inn on the square. Get under my coat and keep your elbows in."
+  text "Osk: There's an inn over the bridge, on the square. Get under my coat and keep your elbows in."
   fadeout
   hide 13
   warp veil_inn 7 8 up
@@ -145,9 +149,7 @@ script v_acad_plaque
   if PELL_JOINED -> pell
   end
 pell:
-  cast pell
   text "Pell: It's supposed to mean nothing is ever lost. The Proctor-General thinks it means 'keep your hands off the books'."
-  uncast
   end
 
 script v_wanted
@@ -162,9 +164,7 @@ done:
 
 script v_statue
   text "Ottoline Vey, First Archivist. She holds up a lantern in one hand and a book in the other, and pigeons have had opinions about both."
-  cast osk
   text "Osk[happy]: The only critics on this island I'd trust."
-  uncast
   end
 
 script v_closed
@@ -176,7 +176,7 @@ script v_house
   end
 
 script v_signpost
-  text "North: the Lantern Square and the Academy. West: the Lamplighter's Rest. South: the pilgrim road, to the abbey."
+  text "North, over the Great Bridge: the Lantern Square, the Academy, the Lamplighter's Rest. South, down the quay steps: the pilgrim road, to the abbey."
   end
 
 script v_canal
@@ -261,6 +261,43 @@ script v_child
   text "Child: The fountain used to be the sea's! When the tide came in it filled right up. Now it's just a puddle with a frog."
   end
 
+script v_bookseller
+  if L6_SIEGE -> l6
+  text "Bookseller: Second-hand, third-hand, fished out of the canal and dried on a line. Every page here has been read by somebody."
+  ifnot PELL_JOINED -> done
+  text "Bookseller: Young Quine. You still owe me for the Tidal Almanac. Page forty-two has jam on it."
+  text "Pell: That was there when I bought it. That's historical jam."
+  goto done
+l6:
+  text "Bookseller: Every time that gun goes I move the good stock one shelf further from the street. I'm running out of shelves."
+done:
+  end
+
+script v_lamplighter
+  if VEIL_LIT -> lit
+  text "Lamplighter: Forty lamps on this square, and I light every one at dusk. No sea to see them from now. I light them anyway."
+  text "Lamplighter: A lamp isn't for the ships, my old master said. It's for whoever's still out there in the dark."
+  end
+lit:
+  text "Lamplighter: Did you see her come on? The Lantern? I stood right here with my pole and wept like a gull. Don't tell anyone."
+  end
+
+script vq_nets
+  if L6_SIEGE -> l6
+  text "Fisherman: Mending nets. For what fish, you ask? I don't ask. My hands want something to do, so I let them."
+  end
+l6:
+  text "Fisherman: That frigate's out past the old channel. I've seen her boats creeping round the shoal at low light. She's waiting for something."
+  end
+
+script vq_child
+  if L6_SIEGE -> l6
+  text "Child: Mum says if I stand under the washing it's like being inside a cloud. It isn't. It's like being inside a sock."
+  end
+l6:
+  text "Child: Every time it goes bang, the washing jumps. I'm counting the bangs. I'm on eighty-one."
+  end
+
 script v_quay
   text "Fishwife: You walked the pilgrim road from the abbey? On foot? Lady of the Tides. My granny drowned out there."
   text "Fishwife: The marines' ships are all on their sides in the mud, like ours. But they march now. North, to the fort on the Shoals."
@@ -290,6 +327,7 @@ script vi_init
   text "Osk[happy]: Only us here. Me, the girl, and my fleas. You're welcome to the fleas."
   text "Proctor: ...Varrin. Of course."
   text "Proctor: By order of the Proctor-General, anyone harbouring the thief Quine will be held for the Admiralty Commission."
+  emote player anger 40
   text "Mira[angry]: The Admiralty? Since when does the Admiralty run a school?"
   text "Proctor: Since the lights went out, girl. Good evening."
   move 13 down
@@ -310,6 +348,7 @@ script vi_init
   text "Mira: Half? The Abbess said Father carried the other half out of the abbey. The music the Clock was tuned to."
   text "Pell[happy]: Then your father has the rest of this. I would very much like to meet your father."
   text "Pell: The rest is in the Clockwright Codex, at the top of the Archive Tower, which the Proctors are sitting on. Archivist Solenne has a pass, and a garden door at the east end of the Academy."
+  emote player excl 40
   text "Mira[surprised]: Solenne. S. 'Ask for S.'"
   text "Pell: I can get us in. If you'll have me."
   text "Pell[happy]: I know I don't look like much. But I'm not useless. Watch."
@@ -319,6 +358,7 @@ script vi_init
   text "Innkeep: ...Huh. Obliged, lad."
   text "Osk: Can you do that to a Proctor?"
   text "Pell[happy]: Bigger ones. In theory. I'm very good at theory."
+  emote player music 40
   text "Mira[happy]: Welcome aboard, Pell."
   join pell
   hide 2
@@ -329,10 +369,8 @@ done:
   end
 
 script vi_pell
-  cast pell
-  emote pell excl 40
+  emote self excl 40
   text "Pell[surprised]: Shh! I'm a barrel. Barrels don't talk."
-  uncast
   end
 
 script vi_keeper
@@ -385,14 +423,14 @@ script vs_init
   text "Solenne: Don't get used to it."
   text "Solenne: The Admiralty took him north, to Fort Corvane, on its rock in the Shoals. You can walk there now, heaven help us. Six miles of mud."
   text "Solenne: Go tonight. Marines see less in the dark. So, I'm told, do admirals."
+  emote pell excl 40
   text "Pell[surprised]: Tonight. Right. Good. I'll just find my other boot."
   text "Osk[happy]: It's on your foot."
   emote pell dots 40
   text "Pell[sad]: ...My other other boot."
-  uncast
   fadeout
-  text "After dark the three of them go down Veil's harbour stair and out onto the seabed, toward a light on the northern horizon that turns, and turns."
   uncast
+  text "After dark the three of them go down Veil's harbour stair and out onto the seabed, toward a light on the northern horizon that turns, and turns."
   warp shoals 52 43 up
 done:
   uncast
@@ -430,7 +468,6 @@ after:
   text "Solenne: Go on, all of you. The fort lies north, on the Shoals. I'll keep the Codex safe. What is read is kept."
   ask "Set out for the Shoals tonight?"
   choice -> stay
-  uncast
   fadeout
   uncast
   warp shoals 52 43 up
@@ -463,6 +500,7 @@ script a1_ambry
   text "Ambry: I am Proctor-General Ambry. By order of the Admiralty Commission the Archive is closed, and its dangerous materials are being retired."
   text "Pell[angry]: Those are four-hundred-year-old tide tables! What's dangerous about tide tables?"
   text "Ambry: They describe a machine the Admiral would prefer no one wound. Hand over the pages, Quine, and your friends may leave."
+  emote player anger 40
   text "Mira[angry]: Where is my father? Hob Tolle. Your marines took him from the Academy steps."
   text "Ambry: The keeper is the Admiral's guest now. As you will be."
   battle ambry
@@ -614,9 +652,7 @@ script ag_orrery
 
 script ag_cards_a
   text "A catalogue cabinet. Pell flicks through the drawers faster than Mira can read the labels."
-  cast pell
   text "Pell[angry]: 'CODEX, CLOCKWRIGHT. Restricted. See: CLOCKWRIGHTS, Lost Works Of.' Of course. It's never under the thing you want."
-  uncast
   end
 
 script ag_cards_b
@@ -629,9 +665,7 @@ script ag_cards_b
 
 script ag_cards_c
   setflag CLUE_MOON
-  cast pell
   text "Pell[happy]: 'THE MOON, tables of. North wall, the fourth case from the west.' Got it!"
-  uncast
   end
 
 script ag_case_salt
@@ -779,9 +813,7 @@ script ap_ledger
   battle pulpers
   setflag PULP_FOUGHT
   text "Pell tears the condemnation pages out of the ledger and stuffs them into his robe."
-  cast pell osk
   text "Pell[happy]: Evidence. Solenne will want this. And if anyone asks, I'm borrowing it."
-  uncast
   end
 after:
   text "The ledger, minus its last few pages."

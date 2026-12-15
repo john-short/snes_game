@@ -23,7 +23,7 @@ an MML channel drift, a missing legend or metatile, or a failed `.assert`.
 | `python3 tools/emu/play_ch6.py` | Chapter 6 part 1 from `build/ch5_end.state`: Hob's bed, Teo and the Gristle, sailing the Mode 7 world map (path-finding bot, `Play.sail`), Hask's elders, the Skerry Light (valves, names, Cinder Matron), Gale Rock (sentry, wind hall, barracks, gallery, Tempest Roc, Corvane), Interlude A (the tide race, the flooding precinct, the chancel), the Mire Light (`play_ch6_mire.py`). `Play.sail` aims at the farthest waypoint in line of sight. `LS_SAVE_IA=1` saves `build/ch6_ia.state` at the race start and stops. Exit 0 = the Mire Light lit; `build/play_ch6.png` | ~15 min |
 | `python3 tools/emu/play_ch6_rime.py` | Interlude B and the Rime Light from `build/ch6_lantern.state` (play_ch6_lantern.py writes it): aboard at Veil's quay, the Rime Shelf (the *Tern* talked down), the Brindle morning, over the ice to the Rime Light (braziers, the ice seal, Mira alone: the mirror floor, the sliding ice, Mend on the Hoarfrost, Liss's book, the five lights). Exit 0 = `CH6_END`, saves `build/ch6_rime.state`. `LS_IB_FIGHT=1` fights the *Tern* instead (no crew list; saves nothing) | ~1 min |
 | `python3 tools/emu/play_ch7.py` | Chapter 7 (Seabed Gate) from `build/ch6_rime.state`. Exit 0 = pass | |
-| `python3 tools/emu/boss_balance.py [names] [-n 20]` | boss difficulty over many seeds: replays each `build/bosses/<formation>.state` (saved by the chain at the boss's first menu) with N battle seeds and the chain's own battle policy; prints win %, party HP left at the victory jingle (median and 10th percentile), lowest HP, fight length. `--json OUT`; `--boss-hp/--boss-atk/--boss-mag X` for a what-if (WRAM only). Run it before calling a boss too hard or too easy | ~10 s a seed |
+| `python3 tools/emu/boss_balance.py [names] [-n 20]` | boss difficulty over many seeds: replays each `build/bosses/<formation>.state` (saved by the chain at the boss's first menu) with N battle seeds and the chain's own battle policy; prints win %, party HP left at the victory jingle (median and 10th percentile), lowest HP, fight length. `--json OUT`; `--boss-hp/--boss-atk/--boss-mag X` for a what-if (WRAM only; scales every enemy slot, adds too); `--human` plays like a person (heals at 30% HP instead of 50%, tonics only on someone under 20%, at most 2 a fight; `Play.policy = 'human'`), the policy bosses are tuned against (docs/ECONOMY.md). Run it before calling a boss too hard or too easy | ~10 s a seed |
 | `python3 tools/emu/test_battle_target.py` | regression: heal targeting in battle | seconds |
 | `python3 tools/emu/bd_shots.py [names]` | screenshots of battle backdrops in a real fight (test ROM in Gull Cave, `battle_bg` poked per backdrop; two shots 2.5 s apart show the parallax). Writes `build/bd_shots/` and `build/bd_shots.png`, rebuilds the normal ROM | ~1 min + 20 s each |
 | `python3 tools/data/balance.py` | battle math per encounter group and level (optimistic: full HP each fight) | seconds |
@@ -39,6 +39,10 @@ About 17 threads merge into `dev`; one red push stalls all of them. Before **eve
    Add `--full` (whole chain, about 35 minutes) or `--from play_chN` (the chapter you touched to the end) when you
    change the battle or field engine, scripts, maps, balance, the NMI/WaitFrame path, or anything that changes timing.
 3. Push only on `gate PASS`. Quote the summary from `build/gate.txt` in your report or merge commit body.
+   **Dev moved during your gate?** Fetch and merge again. If that merge is clean (no conflicts) and the new dev
+   commits touch none of your files, push right away without a second gate, quoting the gate you ran. Don't loop
+   gates against a moving dev. If it conflicts or overlaps your files, resolve and gate again. The dev-health
+   thread runs full gates on dev itself and catches interactions between branches.
 4. If dev was already red before your merge (the same step fails on plain `origin/dev`), say so to the dev-health
    thread (memory ownership.md) instead of pushing a fix for someone else's area.
 The gate lists `retried:` and `lag:` lines as warnings. A retry means a fight was lost on its first seed: tell the
@@ -69,6 +73,10 @@ RNG and flip scripted boss fights. The chain is now built so a fight's outcome d
   report, they don't retune.
 - Other seeds: `PLAY_SEED=7 python3 tools/emu/play_ch3.py` replays the chapter with a different seed family; a chain
   that only passes on one family is luck.
+
+- `BATTLE_SNAPS=1` makes the bots save battle frames to /tmp/bt (`NNN_FFFFF.png`, battle and frame);
+  `BATTLE_SNAPS_EVERY=N` sets the spacing (default 60). The loop starts at the first command menu, so a battle's
+  opening frames need a hook on `Emulator.run` instead (read `m7_t` or similar and save `image()`).
 
 ## Emulator harness (tools/emu/)
 - Cores: libretro snes9x and bsnes, built in `/home/user/ext` (`make` in `ext/snes9x/libretro`; `make target=libretro` in `ext/bsnes`).

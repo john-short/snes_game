@@ -13,26 +13,37 @@
 script e8_after
   music keeper
   text "The four arms of the Clock fold down, slowly, and lie still on the face. The gold spreads out to the rim and stops."
+  pose 10 sit
   text "In the middle of the face, Orla is sitting in the chair again. She's small now. The light in her is thin, like a lamp at the very end of its wick."
   text "Orla: I didn't know how to stop."
   text "Orla: Nobody came, so I held on. And then I couldn't let go. Every time I tried, I thought, if I let this go, it's gone forever. The tide. The stars. Your mother."
+  move player up2
+  pose player kneel
   text "Mira kneels down by the chair, so their faces are level."
   text "Mira[sad]: You don't have to keep it any more."
   text "Mira[sad]: That's the whole rite, isn't it. Somebody comes down, every long winter, and sits one night in the chair, so you can rest. That's all it ever was. Nobody's come for a hundred years."
   text "Mira[sad]: Tonight it's me."
+  emote osk anger 40
   text "Osk[angry]: No."
   text "Osk[angry]: No. Mira. Not alone. You said that at the Rime, 'every keeper climbs the last stair on her own', and the ice shut in my face, and I stood behind it for an hour. You promised me upstairs."
+  pose player none
+  move player face_down
   text "Mira[sad]: I'm not going alone. That's what I worked out. In the hall."
   text "Mira: Father kept me out of the lamp room so nothing would take me. Mother went up on her own and nothing came back. Orla said she'd keep it all herself and look at her."
   text "Mira[sad]: I don't want to hold on to it, Osk. I want to give it. And I want you to hold the lamps while I do."
+  emote pell sweat 40
   text "Pell[angry]: One night. You don't know it's one night. Nobody's done it for a hundred years. The Clock's a hundred years behind. It might want a year. It might want..."
   text "Mira[happy]: Then you'll have to come and wake me up, Pell. You'll think of something. You always do, eventually, after a lot of talking."
   text "Pell[angry]: That isn't funny."
   text "Mira[happy]: It's a bit funny."
+  emote tamsin dots 50
   text "Tamsin says nothing at all for a long moment. Then she straightens her coat."
   text "Tamsin[sad]: Tell us what to hold."
   text "Mira[sad]: The lamps. Twelve, three, six and nine. Light them and hold them till morning. Don't let them go out."
   text "Osk[sad]: ...Three of us. Four lamps."
+  hide osk
+  hide pell
+  hide tamsin
   party osk 11 23 18 right
   party pell 12 16 25 down
   party tamsin 13 9 18 left
@@ -61,6 +72,8 @@ script e8_chair
   text "Tock."
   flash
   text "And the Deep Clock turns."
+  music fade                # the medley fades between scenes (audio review ch7m2-ending P1-2)
+  wait 30
   fadeout
   warp ep_night 7 7 down
 
@@ -150,6 +163,8 @@ script e8_morning
   text "Osk crosses the lamp room in two strides and picks Mira up off the floor, and holds on, and doesn't say anything at all for a while, very loudly."
   text "Osk[sad]: ...You promised. Upstairs. And you kept it."
   text "Mira[happy]: I kept it. Put me down. Osk, put me down. Your ears are wet."
+  music fade
+  wait 30
   fadeout
   wait 40
   warp ep_gallow 16 21 down
@@ -177,6 +192,8 @@ script e8_ep_gallow
   ifnot IB_TALKED -> out
   text "At the end of the quay, a long Admiralty cutter is moored, TERN in fresh white paint on her bow. A cook with a red scarf is selling fish stew off her rail, and a grey-bearded acting captain is pretending not to help."
 out:
+  music fade
+  wait 30
   fadeout
   flood off
   warp ep_hask 20 21 down
@@ -191,6 +208,8 @@ script e8_ep_hask
   fadein
   text "Hask."
   text "The stilt-town stands in the sea again, the way it was built to, with water moving green between the stilts and the children diving off the walkways the moment the tide is high enough."
+  pose 10 sit
+  pose 11 sit
   text "On the elders' platform, three figures sit with their feet over the edge and lines in the water: Elder Maro, Elder Senn, and Osk Varr, fishing, badly."
   text "Elder Senn: You're holding it wrong."
   text "Osk[angry]: I'm holding it fine."
@@ -208,6 +227,8 @@ script e8_ep_hask
   ifnot ELDER_TRIALS -> out
   text "On the wall of the elders' hut behind them, where everyone can see it, the old clan banner hangs dry for the first time in a hundred years, and under it, the Abyss Trident."
 out:
+  music fade
+  wait 30
   fadeout
   warp ep_abbey 20 24 down
 
@@ -231,6 +252,8 @@ script e8_ep_abbey
   ifnot WREN_DOUBT -> out
   text "Sister Wren: The keeper's girl showed me the daybook once, in the cloister, when I didn't want to read it. I've been reading things I don't want to ever since. It's very good for you. I recommend it."
 out:
+  music fade
+  wait 30
   fadeout
   warp ep_road 24 31 down
 
@@ -246,17 +269,20 @@ script e8_ep_road
   text "Old Pilgrim: The old songs said the road was dry once, and the drowned pilgrims walked it. I walked it too. I'm glad I saw it."
   text "Old Pilgrim: I'm gladder it's wet."
   text "He eats the biscuit. It's a very old biscuit. He doesn't seem to mind."
+  music fade
+  wait 30
   fadeout
   flood off
   warp ep_veil 23 14 down
 
 script e8_ep_veil
   hide player
-  spawn 10 pell 23 16 down
-  spawn 11 scholar 21 18 up
-  spawn 12 novice 23 18 up
-  spawn 13 villager_f2 25 18 up
-  spawn 14 solenne 29 16 left
+  # on the step below the fountain (the Dec 14 Veil: the basin fills 22-25 x 13-16)
+  spawn 10 pell 23 17 down
+  spawn 11 scholar 21 19 up
+  spawn 12 novice 23 19 up
+  spawn 13 villager_f2 25 19 up
+  spawn 14 solenne 27 17 left
   spawn 15 proctor 17 19 right
   music veil
   fadein
@@ -267,6 +293,7 @@ script e8_ep_veil
   text "Pell[sad]: I've lost my place."
   text "Student: You were on the escapement, Master Quine. It lets the time out one tooth at a time. You said that's what a keeper does, too. Lets the light out a bit at a time, so it lasts."
   text "Pell[happy]: Did I? That's rather good. Write that down. ...I'll write that down."
+  pose 14 sit
   text "At the back of the square, Archivist Solenne is sitting on the steps with a letter on her knee, reading it for the third time."
   text "Solenne: From Hob Tolle. Forty years I've waited for that man to write me one civil word. 'Dear Solenne, you were right about the Codex. You were wrong about the footnotes. Hob.'"
   text "Solenne: I'll write back tonight. It'll take me a week to be sufficiently rude."
@@ -275,6 +302,8 @@ script e8_ep_veil
   ifnot UNFILED_DONE -> out
   text "In the window of a small room in the Archive tower, a room with a window and a name on the door, a staff of dark glass catches the light. Starglass. It's being used to hold up a stack of marking."
 out:
+  music fade
+  wait 30
   fadeout
   warp ep_fort 10 10 down
 
@@ -294,13 +323,15 @@ script e8_ep_fort
   ifnot IB_TALKED -> out
   text "Below on the quay, the Tern's crew stand in a ragged line and salute it, all six, Wick slightly out of time."
 out:
+  music fade
+  wait 30
   fadeout
   tint off
   warp ep_roof 7 7 down
 
 script e8_ep_roof
   hide player
-  music none
+  music corvane_box
   fadein
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
   text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin waits beside her."
@@ -354,6 +385,8 @@ script e8_ep_brindle
   move player face_right
   text "She goes back to the lighthouse alone, up the stair, into the lamp room. On the hook by the door, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
   text "It's much too small for anyone. It stays there."
+  music fade
+  wait 30
   fadeout
   flood off
   warp ep_dusk 7 7 up
@@ -376,6 +409,8 @@ script e8_ep_dusk
   text "Mira looks out at the sea. At the Skerry, red, low in the south-east. At the Gale, white. At the far gold glow over Veil. At all the little lights on all the little islands, coming on one by one as the dark comes down, the way they have for a thousand years and are going to again."
   text "Mira[happy]: So everybody gets a turn."
   wait 90
+  music fade
+  wait 30
   fadeout
   tint off
   ending

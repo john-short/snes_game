@@ -422,6 +422,7 @@ BtListMenu2:
  bra @loop
 @scroll:
  jsr BtDrawRows          ; rows only: no frame redraw, no upload wait (input keeps flowing)
+ jsr BtListArrows
  jsr BtDrawDesc
 @loop:
  lda bt_cursor
@@ -606,6 +607,7 @@ BtDrawList:
  lsr a
  sta.l BTL_H             ; tile rows = (9n + 9) / 8
  jsr BtDrawRowsH
+ jsr BtListArrows
  jsl VwfSync
 -
  lda vwf_hi2             ; and range 2 (cursor, description)
@@ -757,6 +759,37 @@ BtListRows:
  rts
 
 StrLP: .db "LP", 0
+
+; Scroll markers at the list's right edge (UI review r2 P2-8): '^' on the first row
+; when scrolled, 'v' on the last when more entries follow (as in the field lists).
+BtListArrows:
+ .ai16
+ lda #TEXT_ATTR
+ sta text_attr
+ lda #30
+ sta t0
+ lda #1
+ sta t1
+ lda #' '
+ ldx bt_top
+ beq +
+ lda #'^'
++
+ jsl PrintChar
+ lda #30
+ sta t0
+ lda #BTL_ROWS + 1
+ sta t1
+ lda bt_top
+ clc
+ adc #BTL_ROWS
+ cmp bt_list_n
+ lda #' '
+ bcs +
+ lda #'v'
++
+ jsl PrintChar
+ rts
 
 ; Description of the entry under the list cursor (UI review r1: battle lists
 ; had none) on the strip under the list: VWF tiles 234-255, cols 2-23, row 9.

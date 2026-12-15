@@ -102,7 +102,7 @@ ENEMIES = [
     E('Sea Louse',    7, 'louse:grey',    (1.1, 0.95, 1.2, 0.5, 0.8, 0.9), weak='fire', resist='water', ai=[(3, 'attack'), (1, 'Bubble Jet')], drop=('Tonic', 60)),
     E('Barnacle Lurker', 8, 'lurker:barnacle', (1.35, 0.95, 1.3, 0.8, 1.0, 0.5), weak='storm', resist='water', ai=[(4, 'attack'), (1, 'Pinch'), (1, 'Regrow')], drop=('Strong Tonic', 40), xp=1.3, gold=1.3),
     # boss 2
-    E('Bilge Queen',  9, 'isopod_boss:bilge', (2.3, 0.95, 1.2, 0.9, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=10, gold=6,
+    E('Bilge Queen',  9, 'isopod_boss:bilge', (2.99, 1.38, 1.2, 1.3, 1.0, 0.7), weak='fire', resist='water', boss=True, xp=10, gold=6,
       ai=[(3, 'attack'), (2, 'Gnaw'), (1, 'Bubble Jet')], ai2=[(4, 'attack'), (2, 'Gnaw'), (1, 'Tidal Rush')], drop=('Anchor Pin', 256)),
 
     # ---- chapter 3: Sunken Abbey (party arrives L10, leaves ~L13) ----
@@ -127,7 +127,7 @@ ENEMIES = [
     E('Proctor',      17, 'robed:proctor', (1.1, 1.0, 1.1, 1.0, 1.1, 1.0), weak='dark storm', ai=[(3, 'attack'), (1, 'Glare'), (1, 'Rally Cry')], drop=('Strong Tonic', 50)),
     E('Brass Owl',    17, 'owl:brass',    (0.9, 0.95, 1.4, 0.9, 1.0, 1.3), weak='storm water', ai=[(2, 'attack'), (1, 'Peck'), (1, 'Screech')], drop=('Gull Feather', 12)),
     E('Folio Golem',  18, 'golem:paper',  (1.5, 1.05, 1.2, 0.6, 0.8, 0.6), weak='fire', ai=[(3, 'attack'), (1, 'Crush')], drop=('Strong Tonic', 60)),
-    E('Proctor-General', 16, 'robed:ambry', (2.9, 1.0, 1.2, 1.1, 1.2, 1.0), weak='dark storm', boss=True, xp=4, gold=3,
+    E('Proctor-General', 16, 'robed:ambry', (4.2, 1.4, 1.2, 1.54, 1.2, 1.0), weak='dark storm', boss=True, xp=4, gold=3,
       ai=[(3, 'attack'), (2, 'Glare'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 3
     E('Index Engine', 18, 'engine_boss:brass', (5.07, 1.0, 1.3, 1.1, 1.2, 0.9), weak='storm water', resist='light dark', boss=True, xp=6, gold=5,
@@ -147,7 +147,7 @@ ENEMIES = [
     E('Commodore Vash', 23, 'soldier_boss:gold', (5.06, 1.1, 1.2, 1.05, 1.05, 1.05), weak='storm', boss=True, xp=3.5, gold=4,
       ai=[(3, 'attack'), (1, 'Volley'), (1, 'Rally Cry')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Anchor Pin', 256)),
     # boss 5: the great lens on its turret (Mode 7 in battle, see battle/bt_mode7.asm)
-    E('The Argus',    26, 'm7:lens', (3.33, 1.0, 1.2, 1.1, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
+    E('The Argus',    26, 'm7:lens', (4.0, 1.15, 1.2, 1.26, 1.1, 0.9), weak='storm water', resist='light fire', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (2, 'Beam Sweep'), (1, 'Lens Flare')], ai2=[(1, 'attack'), (3, 'Beam Sweep'), (1, 'Cannon'), (1, 'Lens Flare')], drop=('Argus Prism', 256)),
     # the lens's three brass shutters (Mode 7 picture regions, see tools/art/m7_argus.py): each throws its own glint
     E('Argus Shutter', 23, 'm7:shutter', (0.55, 0.8, 1.2, 0.7, 1.0, 0.8), weak='storm', resist='light', xp=0.5,
@@ -241,7 +241,7 @@ ENEMIES = [
     # the governor at the foot of the pendulum shaft (boss; storm fouls it)
     E('The Regulator', 43, 'engine_boss:governor', (4.2, 1.2, 1.3, 1.1, 1.2, 0.9), weak='storm', resist='dark', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (1, 'Pendulum'), (1, 'Crush')], ai2=[(2, 'Pendulum'), (1, 'Tick'), (1, 'Rewind'), (1, 'Crush')], drop=('Starwater', 256)),
-    E('The Warden',   45, 'm7:face', (2.2, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
+    E('The Warden',   45, 'm7:face', (2.4, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(3, 'Starve Light'), (3, 'Tick'), (2, 'Abyss Gaze'), (1, 'Rewind')]),
     # The Warden's phases (CH8_ENDING.md 7.2): 1 the four arms (any two broken ends it), 2 the face (The Warden
     # above, stopped at 25%), 3 the song (Orla: she doesn't act; Mira sings four verses). Each arm guards
@@ -268,6 +268,14 @@ BEAST_ARTS = {'crab', 'crab_boss', 'rat', 'bat', 'gull', 'hound', 'owl', 'harpy'
 
 def is_beast(e):
     return e['art'].split(':')[0] in BEAST_ARTS
+
+
+# Sword and cutlass carriers: their basic attack plays SFX_SLASH (enemy flag 8, BF_BLADE).
+BLADE_ARTS = {'admiral_boss', 'bosun', 'captain', 'knight', 'sailor', 'soldier', 'soldier_boss'}
+
+
+def is_blade(e):
+    return e['art'].split(':')[0] in BLADE_ARTS
 
 
 def curve(level):

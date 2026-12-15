@@ -523,6 +523,9 @@ StrGuards: .db " stands guard.", 0
 ; verse's pages (lyrics, the hold line, Orla's answer) are shown one by one,
 ; and a kept light rises out of Orla. After the fourth verse she fades and
 ; BtCheckEnd ends the fight (bt_verse = 4).
+; keeper_v1's channels still muted after verse 2, 3, 4 (bit c-1 = MML channel c)
+SingMutes: .dw $00F0, $00E0, $0000
+
 BtActSing:
  .ai16
  ldx bt_cur
@@ -533,9 +536,11 @@ BtActSing:
  sta bt_verse
  cmp #2                  ; verse 1: the first layer is already playing (the formation's song)
  bcc +
- clc
- adc #SONG_KEEPER_V1 - 1
- jsl SpcPlaySong
+ dec a
+ asl a
+ tax
+ lda.l SingMutes-2,x     ; the layers still muted after this verse (keeper_v1 #mute)
+ jsl SpcMute
 +
  lda #SFX_SHIMMER
  ldx #1
@@ -732,20 +737,35 @@ BtAttackAnim:
  ldx bt_cur
  cpx #SLOT_ENEMY*2
  bcs @enemy
+ ; battle party r3: anticipation, smear, impact, follow-through.
+ ; wind-up: pull back 3 px, then hold the coil
  lda #POSE_WINDUP
  sta b_pose,x
- ldy #6
+ ldy #3
+-
+ inc b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ lda #5
+ jsr BtWait
+ ldx bt_cur
+ ; smear: the swing, 12 px over 3 frames
+ lda #POSE_SMEAR
+ sta b_pose,x
+ ldy #3
 -
  lda b_offx,x
  sec
- sbc #1
+ sbc #4
  sta b_offx,x
  jsr BtFrame
  dey
  bne -
+ ; impact: 4 px more (3 - 12 - 4 = 13 px forward: stays clear of the left column)
  lda #POSE_STRIKE
  sta b_pose,x
- ldy #4                  ; 6 + 4*2 = 14 px: stays clear of the left column
+ ldy #2
 -
  lda b_offx,x
  sec
@@ -765,9 +785,18 @@ BtAttackAnim:
  lda b_id,x              ; each hero's own spark (knife, hook, rod, pistol)
  and #$0003
  jsr BtHitSpark
- lda #12
+ lda #6
  jsr BtWait
+ ; follow-through: the swing carries on past the target while the body eases back
  ldx bt_cur
+ lda #POSE_FOLLOW
+ sta b_pose,x
+ ldy #8
+-
+ inc b_offx,x
+ jsr BtFrame
+ dey
+ bne -
  lda #POSE_IDLE
  sta b_pose,x
  stz b_offx,x
@@ -791,6 +820,12 @@ BtAttackAnim:
  and #BF_BEAST
  beq +
  lda #SFX_CLAW           ; claws and beaks scratch (audio review r3 M7)
+ bra ++
++
+ lda b_flags,x
+ and #BF_BLADE
+ beq +
+ lda #SFX_SLASH          ; blades cut (Corvane, the marines; review ch7m2-ending P2)
  bra ++
 +
  lda #SFX_THUD

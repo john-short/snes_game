@@ -112,6 +112,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   the stats too. The play bots tap A through victory, so battle-end messages last ~10 frames in their screenshots.
 
 ## Graphics traps
+- Colours collapse at 5 bits a channel (vc_kit.q15 keeps the top 5 bits): `#2e281e` and `#28281c` both become
+  (41, 41, 24), an olive. A dark brown ramp needs R, G and B at least 8 apart per step or it turns grey-green on
+  the SNES (the Halvard's wet planks did). Check `q15(hx(c))` of a new ramp before painting with it.
 - Each 8x8 tile uses one sub-palette. A picture that mixes palettes inside a tile fails to convert or looks wrong. Plan the palettes per tile.
   Common traps: an auto-tile edge between two textures from different palettes (give the outer texture a copy in the inner palette, like `imud`/`wmud` in ts_seabed.py), a sign or awning drawn over a house in another palette, a prop with a stone base in the ground palette.
 - `Paint.blob` (painted_ch1.py) lights from the lower right, whatever its docstring says: with `LIGHT = (-0.62, -0.78)`
@@ -186,6 +189,13 @@ merge, since an edit to the same line by two threads keeps both versions.
 - A saved state restores VRAM: font or UI tiles added since the state was made (e.g. the haul bar, font.py $6E/$6F)
   are blank when a test loads an old `build/chN_end.state`. Copy them in from build/gfx/font.chr after
   `load_state`, or let the chain make a fresh state.
+
+- Veil is two maps (`veil` north of the canal, `veil_quay` south, Dec 14). Anything that enters Veil from
+  outside (the pilgrim road, the yacht dock, first-arrival scenes) lands on `veil_quay`; the Academy, the inn,
+  the garden door and the frigate scene are on `veil`. Bots cross with `play_ch6_lantern.cross_canal`. The
+  north map holds at most nine NPCs: the Ch6 scenes use party slots 10-11 and spawn 12-15.
+- A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
+  is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 
 ## Audio traps
 - Every channel of a song must have the same loop length (the compiler enforces this). Use `^` ties and rests to pad.
@@ -273,7 +283,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Content conventions
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
-  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe.
+  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
   (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
@@ -644,7 +654,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **A party change doesn't change the map's fights.** rime_2 rolls full `frost` packs even after the seal leaves
   Mira alone; use `calm` (or a solo encounter group) whenever a scene ends with a smaller party on a fight map.
 - **Party actors under the box.** A spawned actor standing in the bottom 64 px of the screen is behind the dialogue
-  box: stand them higher, `pan` up, or use `boxtop on`.
+  box: stand them higher, `pan` up, or use `boxtop on`. Since staging r3 the box does this itself (`boxtop auto`,
+  TextPlace in script.asm): it counts every actor on screen under each box position. A first version counted only Mira and the scene actors and moved the box over the Tern's picket; count everyone.
+- **cast + spawn into the same slots crosses names.** `cast` used to take the highest idle slots (15, 14, 13) and a
+  later `spawn 13 ...` in the scene overwrote them, so `emote pell` landed on Osk and Hask's cast sprites flickered
+  through other graphics. Cast now takes idle slots 1-9; still never spawn a member and cast them in one scene.
 
 ## Song loudness (Dec 14)
 - Song loudness is set per song with `#gain` (dB) against the bands in tools/audio/loudness.py, measured over 90 s
@@ -734,6 +748,16 @@ merge, since an edit to the same line by two threads keeps both versions.
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+- **A legato line re-keys every note, and a KON on a voice still sounding is a click** (warden's trumpet was 3.5
+  clicks/min). Shortening the gate (q7) made it worse. Slur the phrase with `&` (driver `$F8`): only the phrase's
+  first note keys on. Not every repeated-note riff gains: slurring meridian_guns' riff ends raised its count.
+- **A one-shot drum cut by `maxlen` mid-decay clicks on every hit**: maxlen counts AFTER div, so the tom kept 4400
+  source samples and ended at a third of full level. Fade the tail to zero inside the kept length (synth.py tom).
+- `music fade` leaves no song playing (spc_song 0), so a following `music X` of the same song reloads it from the
+  top. keeper_v2/v3 stay in order.txt (append-only) but nothing plays them since the Sing verses unmute keeper_v1.
+- Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
+  every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
+  together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
 - A floor *region* drawn as an auto-tiled terrain (mapc terrain laid on many cells) shows its 16-px fill tile as
   a lattice, whatever the texture: paint regions as pictures (`add_picture`, BG1 over the floor) instead, like
   the cave's damp_*/dry_* patches. A picture cell next to a rock edge counts as non-floor for the rock's
@@ -756,6 +780,14 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- A 2 px weapon line whose second pixel sits on a diagonal offset (perpendicular rounded to (1,-1)) leaves a gap every
+  other pixel: at 1x it reads as a ladder or a fork. Offset along the axis nearest the perpendicular (battle_rig
+  `weapon_post`, battle party r3).
+- Offline review sheets that paste sprites over a backdrop must also draw what the engine adds (the party's ground
+  shadows from `BtDrawShadows`), or blind reviewers report "no shadow, the heroes float" (battle party r3 review).
+- `pose` on an actor whose sheet has no pose frames does nothing (it stands): before staging r3 Orla, Vash, Liss,
+  the Hask elders, the Proctor, Pike and Brannock all ignored their poses. Add the sheet to `NPC_POSE_SHEETS`
+  (tools/art/emotes.py), or check a new pose in stage_test.
 - Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
   every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
   together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
@@ -764,3 +796,22 @@ merge, since an edit to the same line by two threads keeps both versions.
   until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
+- OamClear (src/core/util.asm) must reload A after the `txa/adc #32/tax` index step: when it didn't (Dec 15, the
+  battle-speed pass), every OAM entry past the first 8 was "hidden" at x = 32n, y = 0/1 with its old tile, so
+  sprite fragments showed along the top edge of every field and world screen.
+- Menu `PrintNum` is VWF now: digits are narrower than cells, so with width 0 the cursor (`t0`) advances by fewer
+  cells than there are digits. Give a width when later text must line up with a fixed column. Inside
+  `MnCapBegin`/`MnCapEnd` PrintChar prints nothing (it appends to `MV_CAPBUF`): always pair them.
+- Status icons cannot be tinted on BG3: battle BG3 palettes 0-3 are all used (white, grey, gold, window frame) and
+  4-7 overlap enemy BG palette 1; a 12 px status row also shares 8 px tile rows with its neighbours.
+
+- **A flat dress piece in another palette than the floor under it goes grey** (Ch7 camp fire, Dec 15): every 8x8 tile
+  that mixes palettes is redrawn by `Tileset.unify` in palette 7, built from the room's most used mixed colours
+  (floor and water edges), so a fire's flames fell to greys. Keep the piece's tiles in one palette: draw it in the
+  floor's palette (the Meridian's wheel and shot racks use the deck's palette 4), or give the room a `hearth` rect
+  (ts_tower_gate.paint_gate) whose tiles are remapped wholly to palette 5, with the floor's stone copied into
+  palette 5's spare slots (DRESS['gate_mouth']).
+- **A dialogue face flashed for one frame after its box closed.** FaceOff restored OBJ palette 3 and the box
+  tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
+  it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.
+  Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.

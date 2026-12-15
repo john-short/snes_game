@@ -15,6 +15,7 @@ BF_BOSS    = $0008
 BF_UNDEAD  = $0010
 BF_GONE    = $0020      ; enemy picture erased
 BF_BEAST   = $0040      ; claws or beak: its attack plays SFX_CLAW, not SFX_THUD
+BF_BLADE   = $0080      ; sword or cutlass: its attack plays SFX_SLASH (enemy data flag 8)
 
 ; b_status
 ST_POISON  = $0001
@@ -116,6 +117,9 @@ POSE_VICTORY = 7
 POSE_GUARD = 8
 POSE_WEAK = 9
 POSE_BREATH = 10                     ; idle, chest down (BtMemberPose alternates it with idle)
+POSE_SMEAR = 11                      ; mid-swing with the weapon blur (bank $F1 frames, battle party r3)
+POSE_FOLLOW = 12                     ; follow-through after the hit
+POSE_VICTORY2 = 13                   ; victory pump (BtMemberPose alternates it with POSE_VICTORY)
 PAL_HURT = 5                         ; sprite palette: party member flashing red
 PAL_FX = 6                           ; sprite palette for green digits / effects
 

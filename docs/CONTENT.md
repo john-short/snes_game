@@ -24,7 +24,7 @@ argus. Written for Chapter 6: yacht, varrin, the shared tower tune in five
 arrangements (tower_skerry, tower_gale, tower_mire, tower_lantern, tower_rime),
 relit, tidal, frigate, tower_boss, hoarfrost, siege (the Veil under fire), flood (Interlude A's
 precinct). Ch7: gate, meridian, meridian_guns, corvane_duel. Ch8: clock, regulator, warden
-(final boss, phases 1-2), keeper_v1..v4 (phase 3, one per verse), ending, credits.
+(final boss, phases 1-2), keeper_v1 (phase 3, a layer per verse), ending, credits, corvane_box (Imogen's roof).
 
 **The tower tune** (Chapter 6) is one original melody whose first bar is the Keeper's
 Song's head (`c f a`), so every tower carries the song. Each arrangement holds three
@@ -96,7 +96,9 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | clock | A minor | 4/4 tick (pizz 1 and 3, woodblock 2 and 4) | organ chords, oboe in B; the Warden's motif (falling fourths) in the cello | Ch8: the Deep Clock's maps |
 | regulator | A minor | 4/4 | trumpet stamping the falling-fourths motif; horn in B (battle slot) | Ch8: the Regulator |
 | warden | E minor | 3/4, 160 | trumpet: the Keeper's Song inverted; violin and choir in B (battle slot) | Ch8: the Warden, phases 1-2 |
-| keeper_v1..v4 | B-flat major | 3/4, 72 | music box on the Keeper's Song, a layer per verse (strings, choir, band) (battle slot) | Ch8: the Warden, phase 3 (Sing switches to the next) |
+| keeper_v1 | B-flat major | 3/4, 72 | music box on the Keeper's Song; `#mute` layers: each Sing unmutes the next (strings, choir, band) (battle slot) | Ch8: the Warden, phase 3 (one song for all four verses, no restart) |
+| keeper_v4 | B-flat major | 3/4, 72 | the full arrangement (v2, v3 are unused, kept for song ids) | the ending, after the Warden |
+| corvane_box | E minor | 4/4, 60 | music box on Corvane's hymn, string pad, harp | the ending: Imogen on the Admiralty House roof |
 | ending | D major | 3/4, 80 | horn, then violin with the band | Ch8: the flood and the Brindle morning |
 | credits | F, A, F minor, A-flat, B-flat | medley | flute, violin, accordion, horn, then the band | the credits |
 

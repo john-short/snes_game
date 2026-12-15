@@ -643,6 +643,10 @@ def build():
         chars[[0, a]] = chars[[a, 0]]
         base_map = swap[base_map]
         tide = [(bi, step, cells, swap[labs], ccls) for bi, step, cells, labs, ccls in tide]
+    # ...and flat: the lines between HORIZON and SKY_LINES sample it with the sky matrix (A = C = 0), so
+    # each column repeats one texel down the band, and any glint in it drew a comb of 1-px vertical
+    # streaks in the haze (early-art r3)
+    chars[0] = np.bincount(chars[0], minlength=NCOL + 1).argmax()
     terr = cell_class(cls0)
     reg_cells = region.reshape(C, 8, C, 8)[:, 4, :, 4].reshape(-1)
     return dict(e=e, cls0=cls0, img0=img0, pal=pal, chars=chars, map=base_map, tide=tide,
@@ -944,7 +948,7 @@ DOCKS = [
     ('mire', 444, 932, 'mire_isle', 17, 26, 'up', 'IA_DONE', (55, 116, 'up')),
     # Interlude A only: the Tidewife camp in the abbey's precinct court (the race's goal)
     ('abbey', 562, 742, 'abbey_court', 19, 34, 'up', 'IA_RACE', (70, 93, 'down')),
-    ('lantern', 604, 386, 'veil', 23, 43, 'up', 'MIRE_LIT', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
+    ('lantern', 604, 386, 'veil_quay', 23, 21, 'up', 'MIRE_LIT', (75, 49, 'down')),     # Veil's south quay (the Veil Lantern)
     # Interlude A, the race lost: world.asm docks here by force when the last WorldCreep cell goes in
     # (IA_SLOW); Gale Rock's isle init tells it and the race starts again from its landing
     ('race_lost', 868, 236, 'gale_isle', 17, 26, 'up', 'IA_SLOW', (110, 29, 'right')),

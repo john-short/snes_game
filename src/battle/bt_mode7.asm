@@ -7,7 +7,7 @@
 ; appear!", art and action names such as Beam Sweep, target names), BGMODE 7
 ; for lines 32-151 and BGMODE 1 for 152-223, where the text layer shows the
 ; command and status windows as usual. While an arts/items list is up (top
-; window rows 0-7) the top band grows to 64 lines (M7ModeList; BtM7Tick picks
+; window rows 0-7, description rows 8-10) the top band grows to 88 lines (M7ModeList; BtM7Tick picks
 ; the table every frame from bt_mcur).
 ;  - VRAM words $0000-$3FFF (the BG1/BG2 tile area of a normal battle) hold
 ;    the plane: map in the low bytes, 8bpp chars in the high bytes. Plane row
@@ -187,7 +187,7 @@ M7Pics:
  .dl M7ArgusPal
  .dl M7ClockMap, M7ClockChr
  .dw M7CLOCK_TILES * 64
- .dl M7ClockPal
+ .dl M7ClockPalDark      ; the stopped face: BtM7Wake turns it gold
 
 ; This battle's picture (the Argus, or the clock face for formation flag 4) from M7Pics (DBR is $80,
 ; so read it long): t2/t3 map address/bank, t4/t5 chars address/bank, t6 chars size, ptr0 colours.
@@ -234,13 +234,60 @@ BtM7Turret:
  sta light_ptr
  rts
 
+; The Warden's face wakes: from a second in, colours 32-127 step from dark to gold (M7ClockSteps, 8 steps of
+; 224 bytes, one every 16 frames). Slot 0's colours 16-31 are the enemy palette, lit from the start (the hands).
+; Called from BtM7Tick inside WaitFrame: no t0-t7; X/Y are saved by the caller.
+BtM7Wake:
+ .ai16
+ lda bt_bflags
+ and #$0004
+ beq @done
+ lda m7_t
+ sec
+ sbc #60
+ bcc @done
+ cmp #128
+ bcs @done
+ bit #$000F
+ bne @done
+ lsr a
+ lsr a
+ lsr a
+ lsr a                   ; step 0-7
+ tay
+ lda #0
+-
+ cpy #0
+ beq +
+ clc
+ adc #224
+ dey
+ bra -
++
+ tax                     ; X = step * 224
+ ldy #0
+ A8
+-
+ lda.l M7ClockSteps+32,x ; colours 32-127 (the step starts at colour 16)
+ sta pal_buf+64,y
+ inx
+ iny
+ cpy #192
+ bne -
+ lda #1
+ sta pal_dirty
+ A16
+@done:
+ rts
+
 ; HDMA ch1: BGMODE 1 (BG3 on top) on lines 0-31, 7 on 32-151, 1 from 152
 ; (the status window's top edge, bt_draw BTS_WROW)
 M7ModeTable:
  .db $20, $09, $78, $07, $01, $09, $00
-; the same while a list fills top window rows 0-7: Mode 1 on lines 0-63
+; the same while a list is up: Mode 1 on lines 0-87, the list window (rows 0-7) and
+; its description strip (rows 8-10; UI review r2 P2-7: Mode 7 hid it)
 M7ModeList:
- .db $40, $09, $58, $07, $01, $09, $00
+ .db $58, $09, $40, $07, $01, $09, $00
 ; the victory results panel (window rows 0-8): Mode 1 on lines 0-79
 M7ModePanel:
  .db $50, $09, $48, $07, $01, $09, $00
@@ -300,7 +347,7 @@ BtM7Tick:
  AI16
  phx
  phy
- lda #M7ModeTable & $FFFF ; the top band: 32 lines, 64 while a list is up
+ lda #M7ModeTable & $FFFF ; the top band: 32 lines, 88 while a list is up
  ldx bt_mcur
  cpx #$FFFE
  bne +
@@ -344,6 +391,7 @@ BtM7Tick:
  A16
 @mathdone16:
  inc m7_t
+ jsr BtM7Wake
  lda m7_t
  and #$01FF
  sta m7_s0               ; t

@@ -172,6 +172,10 @@ def ai_bytes(ai):
     return out
 
 
+LARGE_W = 11          # tiles: a lone enemy this wide gets the large-boss layout
+LARGE_RIGHT = 17      # tiles: its right edge at most x=136 (28 px clear of the party; sprite review r2 P3-11)
+
+
 def layout(fm, arts_info):
     """Place up to 4 enemies on the 22x19-tile battlefield; returns [(x, y)]
     (top-left tile). Enemies stand on the floor in two depth rows: the back
@@ -186,6 +190,11 @@ def layout(fm, arts_info):
         bases = [18 if sizes[0][1] < 10 else 19]
     else:
         bases = [17 if i % 2 == 0 else 19 for i in range(n)]
+    if n == 1 and sizes[0][0] >= LARGE_W:
+        # a lone large boss stands left of centre so its right edge (and the 15 px attack lunge) stays clear
+        # of the party column (PartyPosX 186 is a 48 px frame's centre; the front hero's spear reaches ~164)
+        w, h = sizes[0]
+        return [(max(1, min((field_w - w) // 2 + 1, LARGE_RIGHT - w)), max(1, bases[0] - h))]
     total = sum(w for w, h in sizes)
     pos = []
     if total + (n - 1) <= field_w:
@@ -268,7 +277,7 @@ def main():
         drop_item, drop_rate = (G.item_id(e['drop'][0]), min(255, e['drop'][1])) if e['drop'] else (0, 0)
         if e['drop'] and e['drop'][1] >= 256:
             drop_rate = 255
-        flags = (1 if e['boss'] else 0) | (2 if e['undead'] else 0) | (4 if EN.is_beast(e) else 0)
+        flags = (1 if e['boss'] else 0) | (2 if e['undead'] else 0) | (4 if EN.is_beast(e) else 0) | (8 if EN.is_blade(e) else 0)
         weak = EN.emask(e['weak']) if e['weak'] else 0
         resist = EN.emask(e['resist']) if e['resist'] else 0
         gfx_id = arts_order.index(e['art'])

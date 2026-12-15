@@ -155,9 +155,10 @@ that reviewers should look at. It is a work in progress, not a final report.
   signpost, bollards; reading tables, chairs, desks, lamps (lit and dark),
   globes, book carts and piles, scattered pages, ink spills, gear piles, an
   iron grille, the orrery and the chained ledger of the Index.
-- Maps (tools/maps/ch4.py): `veil` (48x46, save allowed: the Academy front,
-  the Lantern Square, Canal Street, the south terraces, the Sea Lane, the sea
-  wall and the quay steps down to the pilgrim road), `veil_inn` (the
+- Maps (tools/maps/ch4.py): `veil` (48x23, save allowed: the Academy front and
+  the Lantern Square; Dec 14 redraw) and `veil_quay` (48x24: Canal Street, the
+  south terraces, the Sea Lane, the sea wall and the quay steps down to the
+  pilgrim road), `veil_inn` (the
   Lamplighter's Rest), `veil_study` (Solenne), `archive_1` the Stacks,
   `archive_2` the Reading Room, `archive_3` the Orrery Gallery, `archive_top`
   the Index (dark). Archive floors are `encall`. The Archive rooms were redrawn
@@ -278,6 +279,9 @@ What changed and why: docs/ECONOMY.md.
 - Boss pass (Dec 15): more HP for the Index Engine, Vash, Argus, Roc, Mire Mother, Prime Lens and Orme; every boss
   wins 100% over 20 seeds (`boss_balance.py`), median HP left 55-86%. Raising boss attack only added random wipes
   with the healing bot, so fights got longer rather than spikier. Table in docs/ECONOMY.md "Boss tuning".
+- Boss round 2 (Dec 15): `boss_balance.py --human` (heals late, few items) is the tuning policy; Bilge Queen,
+  Proctor-General, Argus buffed, Warden face HP +9% (a revive op now runs between arms and face); every boss 100% over 20 seeds, most leave 38-66% HP. Gate camp
+  sells a Gunner Coat for Tamsin instead of the Sea Carbine (weaker than Corvane's gift). docs/ECONOMY.md round 2.
 - Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
@@ -295,9 +299,14 @@ What changed and why: docs/ECONOMY.md.
 - Art fix r2 (review r2 6/10, milestones/ch8-art-r2): pendulum pivot fixed in the world on a bracket (L 112, 42 deg),
   tick is a brightness band (no BG2 tear), gear teeth really cycle, conduit backdrop bob moved off the party and
   greyer (S 0.26), Hall niche wall, machinery above the escapement/Hall walls, crown desaturated, dim CLK_DIM 3.
-- Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
-  timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
-  use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
+- Art fix r2b: heart face with all twelve numerals and hour bars; `heart` backdrop redrawn as the whole dial in
+  perspective (numerals, ring, hands); escapement works wall 384 px with a governor and a gauge. Warden size/idle
+  passed to the sprite and Ch8 build threads.
+- Art fix r2c: plate floors greyed (`_grey_plates`, ground slots 2-7/13-14 of brass/ember/ember_low 45% to grey).
+  Floor saturation on screen: escapement 0.17, gears 0.22, pendulum 0.14, keepers 0.20, wells 0.19, crown 0.17,
+  heart 0.30 (was 0.28-0.36; STYLE_GUIDE ground budget 0.35).
+- Pendulums are live `swing` actors (build thread); the Warden fight shows the painted Mode 7 face
+  (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
@@ -334,8 +343,8 @@ What changed and why: docs/ECONOMY.md.
   cliff swings round instead of a box, `clouds` on Brindle; the chapel has flagstones and a morning shaft,
   the lighthouse rooms slit-window shafts (shafts.py); Gallow's paving is one tone (wear is moss only, no
   two-tone patches) and buildings drop a shadow on the street below (`quay_sht`, `cobble_sht`); the
-  Halvard's decks differ (`wreck_tar`: gun deck and cabin, tarred planks fore-and-aft; `wreck_wet`: the
-  flooded decks and hold, grey-green sodden planks); the lantern ring's edge wobbles in 2-3 line runs
+  Halvard's decks differ (`wreck_tar`: gun deck and cabin, tarred planks; `wreck_wet`: the flooded decks and
+  hold, sodden planks fore-and-aft; painted whole since Dec 15, see below); the lantern ring's edge wobbles in 2-3 line runs
   instead of per-line jags (read as scanlines); the pilgrim causeway is a smooth curve and its props sit
   in clusters. Open: Gull Cave wet/dry floor and taller north faces; Brindle house shadows still cell
   rectangles (the village tileset is at 1013/1024 tiles); the plaza edge still steps at cell corners.
@@ -352,6 +361,14 @@ What changed and why: docs/ECONOMY.md.
   runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
   pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
   neither steps at cell corners. Open: Gull Cave north faces.
+- Early-art r3 P1 (Dec 15): lightning peaks at +7 of 31 (+56 on the top screen; storm.asm StormFlash, script
+  `flash`), and the script flash adds to BG1/BG2/OBJ/backdrop only, so the dialogue box (BG3) never washes
+  out; the prologue spur's shore falls at 45 degrees (sea diagonal pieces), not in cell-stepped boxes.
+  Room exits get a worn coir mat in the floor's own tones (the blue mat with gold bars read as a UI marker);
+  flagstone floors (`flag_field`: chapel, lighthouse) are ashlar, stones of mixed widths and heights on a
+  4-px grid, not brick courses.
+  World map: Mode 7's off-plane character 0 is one flat colour, so the haze band between HORIZON and
+  SKY_LINES (sampled with the sky matrix, one texel per column) no longer draws a comb of 1-px streaks.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -362,6 +379,35 @@ What changed and why: docs/ECONOMY.md.
   thread.
 - Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
   have their own tilesets, rugs and window light.
+- Veil city redraw (Dec 14, thread "Redraw Veil city"; early-art r2 rated it 5): the whole city is painted
+  at pixel level (tools/art/vc_kit.py kit, tools/art/ts_veil_city.py textures and building parts,
+  tools/art/veil_layout.py the plan) and cut at the Little Canal into two maps with a tileset each: `veil`
+  (48x23: the Academy with its dome and portico, Solenne's walled garden, the roofscapes, the Lantern Square
+  with the statue, lawn, dry fountain, three stalls, the inn and the bookbinder) and `veil_quay` (48x24:
+  the canal and lock, Canal Street, the south houses and the copper-roofed guild hall, Sea Lane under the
+  washing, the sea wall and the fish quay with its steps). Bridges at x 4, 23-24 and 43 warp between them.
+  Animated pigeons, washing, chimney smoke and the fountain frog; lamp flames colour-cycle. Nine NPCs north
+  (new: the bookseller, the lamplighter), six south (new: the net-mender, the child under the washing).
+  The arrival scene and the Ch6 siege arrival now play on the quays (`vq_init` -> `l6_quay_init`); each map
+  has its own siege props (`l6_siege_props` north, `l6_quay_props` south); the yacht docks at veil_quay
+  23,21. Budget: north 1019 tiles / 428 cells, quays 990 / 427 (+12 animated cells each).
+  Early-art r3 notes (r3 scored the redraw 7.5): a setts apron round the fountain with the processional
+  slabs stopping at it (gate to apron, apron to bridge), rounder tree canopies (a ring of clumps), warm grey
+  pier and quay stone (`ston` ramp on the parchment key), and a furnished Solenne's study (plaster and timber,
+  five bookcases, desk under a wall lamp, chart table, rug). A kerb or cut corners on the apron cost 7-12
+  tiles, so it is a plain cell-aligned square.
+- The Halvard (Ch2, six decks) painted whole with the town kit (Dec 15, tools/art/ts_halvard.py, plans in
+  halvard_plan.py; early-art r3 rated it 6): world-periodic planks with one tone per board length (no
+  blotches), two-cell bulkheads with beam lip, strakes, ribs every 32 px, trenails and a tar line (weed and
+  barnacles at the waterline on the flooded decks), bulkhead rims on side and south walls, a dark hull mass
+  without stripes, organic sand drifts and bilge pools, ragged holes with splintered rims, a continuous
+  dithered daylight band, round brass portholes and square lit gun ports. Props are the ts_wreck pictures.
+  Budget: wreck 349, wreck_tar 273, wreck_wet 667 tiles. The boom puzzle still copies the spar cell 14,18.
+- The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
+  wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
+  with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
+  the door). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
+  light spill fanning in from the door.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
@@ -422,6 +468,14 @@ What changed and why: docs/ECONOMY.md.
 - Abbey crypt rechecked from a real Ch3 run (milestones/towers-r1/sweep/crypt_real_ch3.png): the green S 0.90 was
   the warp boot's flood state. In play the crypt's lantern circle is grey-green stone, L 0.34 S 0.19; the `crypt`
   backdrop (L 0.17) gets the same lantern lift in the middle of the stage (now 0.24, contrast kept).
+- Ch7 art review r2 fixes (Dec 15, milestones/ch7-art-r2/): the camp at the Gate's mouth is a ragged rock throat
+  (`ledge` face, boulders) with the fire lit: its tiles are kept wholly in palette 5 by the room's `hearth` rect
+  (a mixed tile fell into the unify palette and the flames went grey), a warm shafts.py pool, flat bedrolls with
+  kit bags, darker warmer stone (DRESS['gate_mouth'], L 0.37). Gun deck: `bulwark` 9 px with stanchions and lit lip,
+  `ports` behind the guns, `hullside` (wale, lower ports, weed waterline, shadow), `mast` foot and `shrouds`, shot
+  racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
+  2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
+  stair caustic, sluice props, the deck backdrops' repeated window wall.
 - Borderline backdrops graded (Dec 15): `backdrops.GRADE` scales luma/saturation and adds warmth per scene
   (beach, abbey, fort and its dawn, shoals). In game, battle minus field is now within 0.10 in luma and saturation
   for the abbey halls, Brindle/beach, fort cells/signal and the shoals. The Ch8 clock_escapement is left to the Ch8 art thread.
@@ -499,7 +553,7 @@ What changed and why: docs/ECONOMY.md.
 
 ## Chapter 6: the Veil Lantern (tier 2, first pass, built Dec 14)
 - The Veil under siege after Interlude A (`L6_ARRIVED`, `L6_SIEGE`, gated `IA_DONE`): Sable frigate shelling, barricades,
-  the gate scene with Solenne. Dock `lantern` in m7world DOCKS (Veil 23,43).
+  the gate scene with Solenne. Dock `lantern` in m7world DOCKS (veil_quay 23,21).
 - 4 marble floors + the lamp room (tools/art/ts_tower_lantern.py: tilesets `lantern_lo/hi/lamp`; maps
   tools/maps/ch6_lantern.py; script assets/scripts/ch6_lantern.evt, ~2,500 words). Showcase #12: light beams.
 - Puzzles: turn brass mirrors (flags), prisms split the beam, receivers lit open the gate. Every mirror state is
@@ -566,7 +620,8 @@ What changed and why: docs/ECONOMY.md.
   the Regulator), the Hall of Keepers (memories in order with `tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
   the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
   fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
-  (shrine, last talk), the heart (Orla in the chair, `battle warden`).
+  (shrine, last talk), the heart (Orla in the chair, `battle warden`; h8_start puts the box at the bottom,
+  pans to row 21 and stages the party behind Mira so Orla stays on screen while she speaks: play review r2 P1).
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
@@ -576,7 +631,7 @@ What changed and why: docs/ECONOMY.md.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
 - **The Warden** (`h8_start`, M2): three fights back to back. Phase 1 `warden_arms`: the four arms (brass, frost,
   iron, glass; one weakness each), won when two fall (formation rule `win=2`). Phase 2 `warden`: the face, won at a
-  quarter HP (`stop`), HP x2.2, Rewind back at weight 1. Then `heal` and phase 3 `warden_song`: Orla alone, every
+  quarter HP (`stop`), HP x2.64 (economy thread), Rewind back at weight 1. Then `heal` and phase 3 `warden_song`: Orla alone, every
   other hero's turn skipped, Mira's only command is **Sing**; each verse is a page of BtSay text and the next
   `keeper_vN` song, and the fourth frees Orla (ghost fade). All three are `quiet` (no victory screen). Each arm and
   boss can say a last line (`E(..., last=)`).
@@ -596,8 +651,8 @@ What changed and why: docs/ECONOMY.md.
 - The Warden's phase 2 is a Mode 7 battle on a clock face (formation flag 4; the painted face from
   tools/art/m7_clock.py). The arms were softened ~15% (Dec 15)
   after dev's battle changes made the bot lose them at L44.
-- Open: the dark-to-gold turn of the painted face for phase 2 (art
-  thread); what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
+  The face starts dark and turns gold over two seconds (`BtM7Wake`, the art thread's `M7ClockSteps`; Dec 15).
+- Open: what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
   (milestones/ch8-play-r1).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)
@@ -700,6 +755,10 @@ What changed and why: docs/ECONOMY.md.
   UI review r2 P1s: cancelling a battle list keeps the command cursor on Arts/Item; battle lists appear whole
   (rows, cursor, description) on frame ~10 after A instead of in three steps up to frame ~17; B back to the
   command box redraws on the next frame (was 8 blank frames).
+  UI review r2 P2s (Dec 15): Blind/Silence icons and two ailments shown (white: no free BG3 palette to tint);
+  battle Item list scroll arrows; Mode 7 Arts description strip; one hero picture (the 48x48 faces) on the main
+  menu, pickers, Arts and Status; menu numbers, gold, time and the battle HP/LP header in the VWF. Open: overscan
+  (text is 8 px from every edge, frames sit at the edge; moving them needs every screen re-laid out).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -730,6 +789,12 @@ What changed and why: docs/ECONOMY.md.
   colour identities"; field palette 3 and the portrait are owned by the sprite and portrait threads, told Dec 15).
   Hurt reads by silhouette: torso and head thrown back, back arm flung up behind, weapon hand dropped with the
   blade trailing down, front arm below the chin (at chest height it crossed the 3/4 face). Open: no hand edits.
+- Battle party r3 (milestones/battle-party-r3): blind review before 6/6/6. Attack animation: wind-up hold, smear arc
+  (Osk speed lines, Tamsin snap-aim), impact, follow-through (Tamsin recoil and smoke), frames 11-13 in `$F1`;
+  per-hero victory with a two-beat pump; solid 2 px blades (diagonal offsets made a ladder), dark-wood harpoon, 9 px
+  steel pistol; Tamsin's hair and coat light up a step; dark backdrops lift the outline (`scene_palette`). The
+  engine's ground shadows (`BtDrawShadows`) were already there; offline sheets now draw them. Open: KO poses share
+  one template; hurt still reads small to reviewers.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
@@ -764,7 +829,11 @@ What changed and why: docs/ECONOMY.md.
   Enemies: four Warden arms with their own tools (gear, icicle claw, hook, blade), Trench Crab domed with eye
   stalks, Stray Cog one-armed, Lost Keeper a raised lit lantern and torn hem, Tempest Roc fingered primaries with
   lit edges, Drowned Marine kelp and barnacles; enemy lunge 15 px (was 10). Open: hero hurt flash (battle party
-  thread), lone-boss clearance to the party column.
+  thread).
+- r5 (Dec 15): a lone enemy 11+ tiles wide stands left of centre, right edge at most x=136 (`datac.LARGE_W`/
+  `LARGE_RIGHT`), so Hermit King, Bilge Queen, Bellwraith, Mire Mother, Index Engine, Hoarfrost and the Warden's
+  song phase keep 28 px clear of the party column. Ch7-8 pass: Light Eater raises a mouthed pseudopod, the
+  Pendulum has a gridiron rod and a woken clock face on its bob.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -1001,6 +1070,12 @@ What changed and why: docs/ECONOMY.md.
   the dressed fort interiors (archive thread), Corvane's quarters/barracks (already dressed).
 - Tile budgets after this pass: fort_yard 993, fort_out 906, fort_sea 904, fort_kestrel 451, hask 1003,
   skerry_out 1008 (limit 1024).
+- Round 3 (Ch6 re-check after art review r1): the Skerry and Rime isles' tower tops read as pits, so each now has
+  a round shaft rising off the top of the map (`ts_tower.tower_shaft`, y-periodic, banded on Skerry, plain ice on
+  Rime). Their rock inlays and small stores moved to props (boulder/boulder2/crate/keg via `place_props`), which
+  freed the tiles: skerry_out 907, rime_out 968. The Rime mirror floor's remembered runner is narrower and set on
+  the hall's own ice blue, so it reads as a carpet under the ice rather than a pipe. Checked in game and fine:
+  Hask, Gale isle and interiors, shelf_edge, rime_top. World-map edge fixed earlier; Mire fog is the main build's.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
@@ -1092,6 +1167,16 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   the review's longer split boxes in old text (m13).
 - Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
   when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. The Index Engine lost once at full L20 after the audio merge (RNG drift), so it is softened to HP 3.9x, atk 1.0, and its phase 2 attacks more and Prism-Rays less; it now wins with 191/257, 355/355, 144/182 left. Last run Ch4 L16 -> L20, 30 fights, Index Engine at L20. balance.py rates the Engine far harder (20%) than the emulator does; trust the emulator.
+
+## Ch7 M2 / Warden / ending audio review r1 fixes (Dec 15; reviews/audio-ch7m2-ending-r1)
+- Sing verses: keeper_v1 starts with only verse 1's voices; each Sing unmutes the next layer (SPC cmd `$08`,
+  `#mute`), so no restart and no silence. Warden plays on between phases (`music warden` after `battle warden_arms`).
+- `music fade` (1.3 s) before every scene change between songs in the ending, and the credits fade before the title.
+- Zones: down-only hysteresis, so the violin's G#5-A5 reach the dark zone; mml.TOP checks the resolved zone.
+- Slur `&` (driver `$F8`): warden clicks 3.5/min to 0. The tom sample's cut tail clicked every hit (meridian_guns'
+  big clicks): faded. SFX: CANNON for broadside/cannon FX, SWING for the pendulum, SLASH for bladed enemies
+  (BF_BLADE), longer swing, clash with a bell ring.
+- Scenes: corvane after the duel, clash wait 40, new corvane_box for Imogen's roof; the gate song brighter.
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):
@@ -1576,6 +1661,17 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r3 (re-review r2 6/10 fixes + Ch8/ending, Dec 15)
+- Fixed the re-review P1s: no scene spawns a member and casts them too (Rime seal/arrival, Tern); cast takes idle
+  slots 1-9 so script spawns (10+) never overwrite a companion; Mira no longer stands inside Wick; Skerry relight marks.
+- The dialogue box places itself (`boxtop auto`): top when it would hide more people at the bottom of the screen.
+- Narrated actions staged (Hask sitting and standing, Hob's lens, the notebook, Tamsin pointing, Hannah's cutlass,
+  Tamsin at the fire and on the Rime dais); one-line cast pop-ins removed; uncast after fades; Gate camp fire glow;
+  Roc/Matron reveal flash; emotes in long static runs; the prologue opens with Hob walking up to his lamp.
+- Ch8 and the ending staged (handed over by the Ch8 builder): Hall memories with a pose per memory, party at the
+  heart through the Warden, wells and crown talks, Mira kneeling at Orla's chair.
+- Open: Rime finale group still tight; Ch8 p8_*/c8_* belong to the Ch8 builder.
 
 ## Cutscene staging r2 (Ch1-6 + Interludes A/B, shots milestones/staging-r2, Dec 14)
 - `cast`/`uncast` (scriptc sugar over `party M 0 near player`): the members who speak appear on free cells beside Mira

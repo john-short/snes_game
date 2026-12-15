@@ -79,8 +79,33 @@ from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `
 `repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
 ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow, rhee, ilse, tidewife, hannah, brannock, fenwick (each won its A/B, medians 6-7 vs 4-5).
 `repaint.OVERRIDES` drops CAST extras a repaint replaces (Hannah's shawl).
-Also done: teo, wren, ama, vash, wick. Painted but not shipped (lost or tied their A/B, old face kept): ambry,
-durrow, tobiah, orme; their painters stay in `PAINTERS` for another pass. `Scaled(p, k)` enlarges a head about
+Also done: teo, wren, ama, vash, wick, and on a second pass with heads scaled up about 15% (`Scaled` 1.15-1.17;
+the losing first tries were small heads on long necks) ambry 3-0, durrow 2-1, orme 3-0. Painted but not shipped:
+tobiah (lost three times, the old face's clean crown and crisp white beard keep winning); his painter stays in
+`PAINTERS`. Expressions are checked with a blind ID sheet (each row: neutral, then the four shuffled; readers name
+them): 86/96 at first, 96/96 after Osk's angry got a dark snarl with fangs (white teeth vanish on a cream muzzle),
+Tamsin's happy got a toothed grin and closed-arc eyes, and Tamsin/Sallow's sad got a 3-row frown. A 1-pixel mouth
+change does not carry an emotion at 1x.
+
+**Lit skulls (`tools/art/skull.py`, r15).** The humanhead landmarks (Face knobs) place a solid of ellipsoids
+(braincase, upper face, maxilla, lower face, jaw line, masseters, cheekbones, brow ridge, chin, ears, neck; nose
+as a separate detail pass so the blur does not erase it), unioned softly in depth (log-sum-exp), with eye
+sockets and sunken cheeks pressed in. Normals come from the depth slope; Lambert light from the upper left plus a
+cavity term, averaged per 48-px pixel and quantised to the skin ramp, then lone pixels join their neighbours.
+`lit_head(p, face, **view)` paints it under a tag (clip with `limit`), `project` gives landmark screen positions
+for features, `fit` makes a view that lands the skull's eyes on painted eyes, `relight`/`relight_map` re-shade
+an existing head. Results (3-reader blind A/B): Sallow's skull repaint (`repaint.sallow3d`, a hood shadow over
+the forehead, a hand hooked nose, 3 tones on the face with S0 only in the nose) won 2-1 after two 0-3 losses
+(the first tries were blotchy, broad-jawed and lit too hard). Relighting the shipped Rhee, Fenwick, Brannock,
+Orme, Tobiah, Vash and Solenne maps lost 21-0: a strong side light splits a 48-px face into a lit half and a
+flat dark half ("half a mask"), and the skull's near ear pops out as a lump. At this size readers want even,
+mostly frontal light with one shadow plane; use the skull for structure and placement, not as the final shading.
+The follow-up pass (`repaint.skull_over`, r15b) does exactly that: a face's own painter runs, then its skin inside
+the `face` tag is re-shaded from the skull fitted to its painted eyes (`SKULL_EYES`, `skull.fit`), lit by
+`skull.FRONT` with levels mapped to S1, S2, S2, S3 (no S0 plane on the face), plus a hand nose (lit bridge stroke,
+shaded underside, dark nostril). Won: Rhee 3-0, Fenwick 3-0, Orme 3-0, Solenne 3-0, Brannock 2-1 (shipped;
+`PAINTERS` wraps their painters). Lost: Tobiah 0-3 (readers keep preferring the old map's beard and furrowed brow)
+and Vash 1-2 (forehead creases and a heavy brow carry his anger); both keep their old faces. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
@@ -151,7 +176,7 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
    `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
    only for sets whose PROP_SETS / ts_tower.PROPS name them (also `boulder`, `boulder2`). Maps place them on plain
-   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.spire_roof` is a turret's
+   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
    conical slate roof. Edge pieces may have cell variants `<piece>@1..`: mapc's pick_piece uses them for terrain
    cases, mapkit.slope_run for slope pieces.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
@@ -177,6 +202,10 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    the `pit_deep` machinery in the void above their walls, the crown uses `ember_low` (`_desat(ember, 0.4)`),
    and `keep_cycles` (end of `_post`) pulls every 8x8 tile holding cycled slots into that palette, so
    Tileset.unify can't move it to palette 7 (where the gear teeth never turned).
+   `_grey_plates` pulls the ground palette's plate/seam/shadow/wear slots of `brass`, `ember` and `ember_low`
+   45% toward grey so floors stay under the 0.35 ground saturation budget; brass and glow slots keep their colour.
+   Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
+   wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
    room per tileset (seven sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
    same cells, so a script can go from any state to any other (`tw_<room>_<alt>`, written by tools/maps/ch8.py).
@@ -233,6 +262,30 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    `fw..+<prop>`. mapkit.floor_field (called by Map.write) swaps plain `floor`/`floor_sh`/`floor_lit`/
    `floord` cells and props on boards for them, so map code keeps writing `floor`. Dither: STYLE_GUIDE
    allows only a one-step checker band; use `artkit.cheq` where older code used `bayer`.
+
+## A painted town (tools/art/vc_kit.py; Veil city, Dec 14)
+For a town that must not look tiled, paint it whole and let the cutter find the tiles:
+- `vc_kit.Scene` holds three RGB layers the size of the map: `base` (ground, BG lower), `mid` (props,
+  windows, chimneys, prop shadows: BG upper without priority) and `over` (canopies, awnings, lamp heads:
+  BG upper with priority), plus cell attributes. `to_tileset` packs the colours into 7 palettes
+  (`pack_palettes`, greedy + refinement; flame colours pinned to palette 7 for the lamp cycle), cuts 16x16
+  cells, dedupes them and returns the grid; `add_anim` frames get their own tiles.
+- Tile budget rules that made it fit (1024 tiles, 512 metatiles a map): textures periodic in world
+  coordinates (16 or 32 px) so plain ground dedupes; props, windows and doors on `mid`, snapped to the 8 px
+  grid (windows to y = 6 mod 16), so every instance shares tiles whatever is under it; building shadows
+  darken only the ground (`apply_shadow` skips solid pixels); prop shadows are a flat checker on `mid`.
+- Too big for one tileset: paint the whole town once (`painted()` caches it) and cut windows
+  (`ts_veil_city.WINDOWS`, `vc_kit.sub_scene`) into separate maps with their own tilesets, joined by warps.
+- Plan in `veil_layout.py` (districts, buildings with `roof`/`face`/`building`, props, animations); map
+  code `ch4.city()` reads `build/gfx/<map>_city.json`. Previews: `build/room_<map>_snes.png` (what the PPU
+  shows), `python3 tools/art/ts_veil_city.py` writes `build/room_veil_city.png` and `_dbg.png`.
+- Several small maps on one tileset (the Halvard, ts_halvard.py, Dec 15): paint each map's plan into one
+  tall scene (maps stacked, a void row between) so they share cells and palettes, then slice the grid back
+  per map (`build/gfx/<map>_halvard.json`, read by `ch2.halvard()`). Plans live in `halvard_plan.py`
+  (cell names: deck/sand/bilge/gap/shaft/boom/ladder/hatch/props/'hull'); faces, rims, sand drifts and
+  pools are worked out from the plan; attributes and prop pictures come from the old `ts_wreck` tileset
+  of the same names. Register extra ramps with `vc_kit.add_ramps`; pick colours that stay distinct at
+  5 bits per channel (see GOTCHAS).
 
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
@@ -393,6 +446,8 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
    (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
    build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
+   NPCs that cutscenes pose go in `NPC_POSE_SHEETS` instead, with only the poses their scenes use (192 bytes a
+   pose): the sprite banks have about 10 KB left (Dec 15). A pose a sheet lacks is `$FF`: the actor stands.
 
 Heroes from the rig (`tools/art/field_rig.py`): the same tool as the battle frames (PIPELINES "Rig tool") draws the
 four heroes in 3 views at 8x with flat base colours (fieldcast's `lightpass` does the shading), majority reduction,
@@ -410,11 +465,21 @@ skeleton per hero (`PROP`: fixed bone lengths, so a limb never changes length be
 cel tones, reduced, cleaned, then 1 px details are stamped (eyes, brows, buttons, weapons). Osk's head is the
 portraits' wolf armature (`rig/armature/wolfhead.py`) turned three-quarters left (`OSK_VIEW`, ears 1.3x for 1x
 readability). About 40 px tall in a 48x48 frame. Palettes are `BATTLE_PAL` (hue-shifted ramps, same slot layout for
-all four so `PAL_HURT` works). Check `build/battle_party_preview.png` (all 4 x 11 frames), or
+all four so `PAL_HURT` works). Per backdrop the game loads `scene_palette` (tint toward the scene's key colour; on
+backdrops darker than luma 70 the outline lifts to a dark tone of the scene's hue, `INK_LIFT`). Check the party over
+every backdrop with `python3 tools/art/party_backdrop_check.py OUTDIR [pose]` (full screens, 3x crops, contrast per
+hero). Check `build/battle_party_preview.png` (all 4 x 14 frames), or
 `python3 tools/art/battle_rig.py OUTDIR` for process sheets (8x render, raw reduction, cleaned, stamped, final).
 Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
 Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
-`w`), `flash` (pistol muzzle flash), `trail` (wand arc). Give every pose its own silhouette: reviewers judge
+`w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
+from weapon angle `W` to the weapon's angle now, light at the blade, checker at its tail), `streak=N` (speed lines
+beside a thrust), `smoke` (powder puff off the muzzle). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
+follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in `$A5`/`$AB` (`BattlePartyPtr`), 11-13
+of all four in `$F1` (`BattlePartyPtr2`; `PARTY_BANKS`). The attack (`BtAttackAnim`) runs wind-up (pull back 3 px, hold
+5 frames), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 6, follow-through (8 frames easing back), idle;
+victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victory is their own (Osk plants the
+harpoon, Tamsin holds a smoking pistol by the shoulder). Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px
@@ -490,7 +555,9 @@ Append new items and shops at the end of their lists (ids are positions; saves a
 ## A song
 1. Write `assets/audio/songs/<name>.mml` (syntax in mml.py's docstring; instruments are listed in TOOLCHAIN.md).
    Use `#def` macros for repeated figures and `L` for the loop point. Every channel must loop at the same length.
-2. It becomes `SONG_<NAME>` automatically. Add its name at the end of `assets/audio/songs/order.txt` (append only: never reorder or remove lines, or saved ids shift; an unlisted song is appended after the list in name order). Set it as a map's `music=`, or play it with `music <name>` in a script.
+2. It becomes `SONG_<NAME>` automatically. Add its name at the end of `assets/audio/songs/order.txt` (append only: never reorder or remove lines, or saved ids shift; an unlisted song is appended after the list in name order). Set it as a map's `music=`, or play it with `music <name>` in a script. `music none` stops it at once; `music fade` fades it out over about 1.3 s (put `wait 30` or more after
+   it before the next scene's song). A Sing-style song that adds layers: `#mute` the later layers and unmute them with
+   SpcMute (FORMATS.md "Songs").
 3. Measure it: `python3 tools/audio/song_report.py --spec build/spec <name>`. Aim for field songs near -19 dBFS and
    fights 2-4 dB louder with peaks under -1.5 dBFS (SFX need room); no `dips`; width 0.25+; give field songs an
    intro and B/C sections (loops of 1-2 min). WAVs: `--wav DIR`.
@@ -514,7 +581,8 @@ Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
 Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or dashes).
-The VWF font also has codes `$80-$83` (`VWF_ICONS`: poison, sleep, swallowed, KO icons, drawn from the UI tiles) for
+The VWF font also has codes `$80-$85` (`VWF_ICONS`: poison, sleep, swallowed, KO from the UI tiles; blind and
+silence from `VWF_ONLY`) for
 the battle status canvas; strings never contain them.
 
 - Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right
