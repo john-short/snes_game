@@ -208,7 +208,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   colour `NIGHT_R/G/B` via `coldata2/3_shadow`): values keep their order instead of crushing to black, and sprites in
   palettes 4-7 are tinted with the scene. Once `F_SIGNAL_DONE` is set the same maps use the paler `DAWN_R/G/B`.
 - Baked night (Ch5 r2): a tileset with `ts.night = True` (fort_out, fort_yard, fort_sea, seabed_shoals) has the night
-  baked into its palettes at build time (`tileset.night_colour`: half saturation, a gamma that keeps the darks dark,
+  baked into its palettes at build time (`tileset.night_colour`, or `grey_night_colour` for the fort sets: half saturation, a gamma that keeps the darks dark,
   a navy lift; palettes in `ts.night_keep` stay as painted, the fort's fire palette 5, so flames and the Argus lens
   glow). `TsNightTable` (one byte per tileset, build_tilesets.py) marks them and `NightBaked` (light.asm) tests the
   current tileset. A night map on such a tileset skips the half-add fog: `@bpool` draws the map's lamp pools

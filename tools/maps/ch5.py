@@ -486,7 +486,7 @@ def kestrel():
     quest, PLAN_CH5-8), a cot, a lamp somebody keeps lit, and a nest of shoal
     things that moved in when the sea went out."""
     # painted whole (ts_fort 'kestrel', Ch5 r2 art): the furniture is in the room's cells
-    m = fort_map('kestrel', music='SONG_SHOALS', encounters='wreck_quiet', flags='dark', title='The Kestrel')
+    m = fort_map('kestrel', music='SONG_SHOALS', encounters='wreck_quiet', flags='night', title='The Kestrel')
     m.sign(8, 5, 's5_k_log')
     m.sign(12, 5, 's5_k_chest')
     m.sign(3, 8, 's5_k_cot')

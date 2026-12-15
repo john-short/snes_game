@@ -151,7 +151,7 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
    `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
    only for sets whose PROP_SETS / ts_tower.PROPS name them (also `boulder`, `boulder2`). Maps place them on plain
-   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
+   floor cells only (ch6.py `place_props` skips and reports any other cell). `style='ember'|'rime'` gives the Skerry/Rime shafts their own masonry. Floor kind `worn` (ts_fort) is a quiet, flattened cobble for the middle of roads and yards. `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
    conical slate roof. Edge pieces may have cell variants `<piece>@1..`: mapc's pick_piece uses them for terrain
    cases, mapkit.slope_run for slope pieces.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
