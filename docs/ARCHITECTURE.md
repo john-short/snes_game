@@ -7,6 +7,8 @@
 - `src/main.asm` includes every source and generated file and sets each bank's `.org`.
 
 ## Bank map
+Owned by the main build thread: ask it before taking a bank. tests/test_banks.py fails when two bank lists share a bank or a list takes a fixed bank (add new fixed banks to its `FIXED`).
+
 | Bank | Contents |
 |---|---|
 | `$80` | core: boot, NMI, DMA queue, utils, text and VWF, tables, window-gradient tables, SPC upload, game entry, party |
@@ -29,11 +31,13 @@
 | `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`, then `$FC`, `$EF`, `$EE`; packed first-fit largest first, not in ORDER; `$EE-EF` given from TS_BANKS Dec 14 for gate_cave and archive_read) |
-| `$D0-DF` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
+| `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7-EB`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DF`) |
+| `$DF` | the Codex Mode 7 chart (hwchart.py, Ch4 x_ledger set piece) |
+| `$E9` | battle backdrops: the Meridian's deck and quarterdeck (backdrops.BANKS) |
+| `$E7-E8`, `$EA-EB`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`); `$EA` (clock backdrops) and `$EB` (clockfx) leave it when the Deep Clock art lands |
 | `$FA-FB`, `$F9`, `$FD`, `$EC` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending) |
 | `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |

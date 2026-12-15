@@ -38,12 +38,14 @@ The generator named in each heading is the source of truth: change it and the 65
 - Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`; scriptc `nxt()`).
   Unused since strings are pair-compressed (they end in `$BD` now).
 - `stage SUB args`: opcode `stage` + sub-op byte + byte arguments (src/field/stage.asm `StageOps`):
-  0 party member slot x y dir (x 255 = the player's cell), 1 emote actor kind frames, 2 pose actor kind (255 none),
+  0 party member slot x y dir (x 255 = the player's cell, x 253 = the first free cell around her; slot 0 = the
+  highest idle slot; dir 4 = face the player), 1 emote actor kind frames, 2 pose actor kind (255 none),
   3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed
   (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
   8 tint 0/1/2, 9 boxtop 0/1, 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
   hwfx.asm: 13 glow x y r kind (x, y map px / 4; kind 0 off, 1 warm, 2 cold, 3 die), 14 swell row amp (row map px / 4;
   amp 0 off), 15 letterbox h (0 off), 16 aurora 0/1, 17 memory 0/1, 18 chart cmd (0 out, 1 in, 2 towers, 3 chain, 4 dark).
+- Actor operands `$E0-$E3`: party member 0-3's `cast` sprite (`cast_slot`, ScrActor).
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
 - `rise ROW RATE` (after `flood ROW0`): the flood surface rises in the background to map row ROW, one pixel every
   RATE frames (`RiseTick`, water.asm, from FieldFrame); the map gets no random fights while it rises (enc_table

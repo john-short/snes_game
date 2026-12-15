@@ -232,25 +232,29 @@ def play_meridian(p):
     need('G7_DECK', 'Brask standing his marines down')
     shrine_heal(7, 16)
     # the stern battery, across the ladder foot (30, 14-15)
-    for _ in range(4):                      # a fight on the step can send the bot home (Detour): walk back
+    for _ in range(4):                          # a random fight on the way can eat the step
         go(28, 15)
         try:
             d.step('right')
-            break
-        except Detour:
+        except Detour:                          # (or send the bot home first)
             continue
-    d.wait(40)
-    scene(400)
+        d.wait(40)
+        scene(400)
+        if flag('C7_GUNS'):
+            break
     need('C7_GUNS', 'the stern battery')
     print(f'  battery beaten: lv {[p.lv(m) for m in p.party()]}')
     shrine_heal(7, 16)
     warp_to(29, 15, 'gate_meridian_top', then='right')
     scene()
     # the duel: the lamp's foot
-    go(14, 15)
-    d.step('up')
-    d.wait(40)
-    scene(600)
+    for _ in range(4):
+        go(10, 15)
+        d.step('right')
+        d.wait(40)
+        scene(600)
+        if flag('C7_DUEL'):
+            break
     need('C7_DUEL', 'the duel with Corvane')
     for _ in range(60):
         if n.map_name() == 'gate_mouth' and not n.busy():
