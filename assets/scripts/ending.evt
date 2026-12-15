@@ -127,6 +127,7 @@ script e8_night
 # at 2,4, the stair at 7,9)
 # ===========================================================================
 script e8_morning
+  boxtop off
   pose player lie
   spawn 10 hob 3 5 right
   pose 10 sit
@@ -408,6 +409,7 @@ script e8_ep_brindle
 
 # played: the memorial stone (sign at the b_marker cell, maps/ch8_end.py EXTRA), then the lighthouse door
 script e8_ep_stone
+  boxtop off
   if EP_STONE -> again
   setflag EP_STONE
   face 10 up
@@ -441,7 +443,10 @@ script e8_ep_hook
 
 # the hook by the door, where the keeper hangs a coat going up and takes it off coming down
 script e8_ep_mitten
+  boxtop on
+  pose player armsup
   text "On the hook by the stair head, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
+  pose player none
   text "It's much too small for anyone. It stays there."
   music fade
   wait 30
