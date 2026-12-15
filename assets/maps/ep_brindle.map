@@ -3,7 +3,6 @@ tileset: brindle
 music: SONG_NONE
 encounters: ENC_NONE
 name: Brindle
-flags: clouds
 legend:
   . br0
   , br1

@@ -4,7 +4,7 @@
 ; A 16, B 8 (B minor). ~66 s loop.
 #tempo 84
 #dyn 192 0:0.75 5:1.0,255 8:0.7,192 13:1.0,255 16:0.5,192 22:0.85,255
-#echo 4 48 32 28 1
+#echo 3 48 32 28 1
 #def HD d a > d f+ d < a
 #def HG < g > d g b g d
 #def HA < a > e a > c+ < a e

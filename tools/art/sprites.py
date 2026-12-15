@@ -143,13 +143,19 @@ PALETTES = [
     # 44 Proctor Fenwick (portrait costume pass, Dec 15): a plum proctor's coat and cap, grey hair, spectacles
     P('#e8b894', '#9a96a0', '#4e3e56', '#2a2430', '#e8e4d8', boots='#18141c', clothes_d='#211a26',
       hair_l='#cfccd4', accent_d='#9488a4'),
+    # 45 the Meridian's Gun Captain (his battle picture): a black bicorne, the Admiralty navy, a red sash
+    P('#e0ac88', '#4a3a30', '#2a3466', '#1a1820', '#b8302a', boots='#121016', skin_d='#b87c5c',
+      clothes_d='#141c3a', white='#e8e4d8'),
+    # 46 the Meridian's gunners: powder-grimed, white duck shirts, navy slops, red knit caps
+    P('#c8946e', '#3a2a20', '#d8d4c8', '#2a3466', '#b03a2a', boots='#2a1c18', skin_d='#8a5a40',
+      clothes_d='#9a968c', accent_d='#7a1e18'),
 ]
 
 # sheets: name -> (palette id, fieldcast spec)
 SHEETS = [
     ('mira', 0, dict(hair='long', lower='tails', extras=('buttons',))),
     ('osk', 1, dict(head='wolf', body='broad', lower='coat', extras=('tail-wolf',))),     # Varrin diver
-    ('pell', 2, dict(hair='spiky', lower='robe', extras=('satchel',))),
+    ('pell', 2, dict(hair='swept', lower='robe', extras=('satchel',))),
     ('tamsin', 3, dict(hair='topknot', extras=('epaulettes', 'crossbelt'))),
     ('hob', 8, dict(hair='bald', body='broad', lower='coat', extras=('beard', 'buttons'))),  # Mira's father
     ('rhee', 9, dict(hair='bun', lower='dress', extras=('apron', 'shawl'))),             # aunt Rhee
@@ -173,7 +179,7 @@ SHEETS = [
     ('novice', 32, dict(hair='veil', lower='robe')),                         # Novice Ama of the abbey
     ('scholar', 2, dict(hair='crop', lower='coat', extras=('collar',))),
     ('proctor', 15, dict(hair='cap', lower='coat', extras=('collar',))),
-    ('ambry', 26, dict(hair='cap', body='broad', lower='coat', extras=('epaulettes', 'collar'))),
+    ('ambry', 26, dict(hair='capback', body='broad', lower='coat', extras=('epaulettes', 'collar'))),
     ('solenne', 16, dict(hair='bun', lower='robe', body='stooped', extras=('shawl',))),
     ('marine', 20, dict(hair='shako', extras=('xbelts',))),               # Admiralty marine (Ch5 field)
     ('hound', 21, dict()),                                                # a fort watch hound (hound_frames)
@@ -201,12 +207,15 @@ SHEETS = [
     ('orme', 40, dict(hair='cap', lower='tails', extras=('epaulettes', 'buttons'))),
     ('hannah', 41, dict(hair='long', lower='dress', extras=('shawl',))),
     ('fenwick', 44, dict(hair='cap', lower='coat', extras=('collar', 'goggles'))),   # Proctor Fenwick
+    ('gun_captain', 45, dict(hair='bicorne', lower='tails', extras=('sash',))),   # Ch7 deck: the Gun Captain
+    ('gunner', 46, dict(hair='knit', body='broad')),          # Ch7 deck: his gun crews
 ]
 
 FRAMES_PER_SHEET = 9
 # banks the sheets are packed into, in order (a sheet never straddles two); $F6 (taken from the backdrops) holds
 # the overflow since the cutscene poses (emotes.py) ($AB is the battle party, $A2-$A5 songs, $FE battle FX)
-SPRITE_BANKS = [0xA8, 0xA9, 0xAA, 0xF6, 0x87]   # $87 from TS_BANKS for the right-facing frames (field cast r2)
+SPRITE_BANKS = [0xA8, 0xA9, 0xAA, 0xF6, 0x87, 0xA7]   # $87 from TS_BANKS for the right-facing frames (field cast r2);
+# $A7 from TS_BANKS for the Meridian gun crews and NPC poses (main build thread's OK, Dec 15)
 
 # slot indices in a character palette (chars.palette / chars.SLOT)
 _CLOTH, _CLOTHD, _FELTD, _WHITE, _GOLD = 6, 7, 9, 12, 13

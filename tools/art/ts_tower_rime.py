@@ -50,6 +50,18 @@ DRESS = {
           '#a02a24', '#d04a3a', '#8a8070', '#c8bea8', '#ece4d0', '#3a3a44', '#6a6a74'),
     ],
 }
+def polar_night(c):
+    """The Rime Shelf's night, baked (it was the map's colour-math night over the day palette, which
+    read lavender at S 0.47 beside the Rime isle's 0.30: ch5-6 field art r1): the same snow, a step
+    darker and a little greyer, so the two snowfields are one ramp."""
+    r, g, b = c
+    lum = 0.30 * r + 0.59 * g + 0.11 * b
+    r, g, b = (r * 2 + lum) / 3, (g * 2 + lum) / 3, (b * 2 + lum) / 3
+    return (int(r * 0.74), int(g * 0.76), int(b * 0.82) + 6)
+
+
+TF.NIGHT_FNS['rime_shelf'] = polar_night
+
 ICE = [P(1, 11), P(1, 12), P(1, 15)]           # ice blues + glint
 SNOW = [P(1, 5), P(1, 6), P(1, 7)]
 
@@ -159,6 +171,34 @@ def ice_sheet(seed=0):
     return out
 
 
+def pane_joints(sheet):
+    """The mirror hall's floor as laid panes of ice (ch5-6 field art r1: the floor read as a strict
+    16 px grid of identical squares): 32 px panes in courses 32 px high, each course offset half a
+    pane, dark seams with frost gathered along them and thickest where seams meet. Keeps the sheet's
+    period, so pure-sheet cells are still shared."""
+    out = sheet.copy()
+    n = out.shape[0]
+    for y in range(n):
+        course = (y // 32) % 2
+        for x in range(n):
+            vx = (x + 16 * course) % 32 == 0
+            hy = y % 32 == 0
+            if vx or hy:
+                out[y, x] = P(1, 13)
+                if (x * 7 + y * 3) % 11 == 0:
+                    out[y, x] = P(1, 12)                        # frost here and there along the seam
+                ny, nx = (y + 1) % n, (x + 1) % n
+                if hy and out[ny, x] != P(1, 13):
+                    out[ny, x] = P(1, 12)                       # the next pane's lit lip
+                if vx and out[y, nx] != P(1, 13):
+                    out[y, nx] = P(1, 12)
+    for y in range(0, n, 32):                                   # frost thickest where seams meet
+        for x in range(0, n, 32):
+            for (dx, dy) in ((0, 0), (1, 0), (-1, 0), (0, 1), (16, 0), (17, 0), (15, 0), (16, 1)):
+                out[(y + dy) % n, (x + dx) % n] = ICE[2]
+    return out
+
+
 def ice_pillar(seed):
     """An ice pillar standing on the sheet, 18x32 px: frosted, lit on the left, snow on its
     head, a dark contact shadow round its foot (the decal sits one cell up from its cell)."""
@@ -242,9 +282,11 @@ def lay_ice(spec, rows, cells, rn):
     ice = set(spec.get('ice', ()))
     if not ice:
         return rows, cells
-    r = TF.paint_room({k: v for k, v in spec.items() if k not in ('alts', 'ice', 'glass', 'slick')})
+    r = TF.paint_room({k: v for k, v in spec.items() if k not in ('alts', 'ice', 'glass', 'slick', 'panes')})
     col, plain, floor0 = r['col'], r['plain'], r['floor0']
     sheet = ice_sheet(spec.get('seed', 0))
+    if spec.get('panes'):
+        sheet = pane_joints(sheet)
     slick = A_ICE if spec.get('slick', True) else 0
     k = SHEET // 16
     rows = [list(row) for row in rows]
@@ -427,13 +469,29 @@ def frozen_lamp(seed=5):
     every prism furred over, frost thickest on the upper rings, rime on the brass cage."""
     pc = TT.great_lamp('clear', seed)
     arr = np.array(pc.cv.px)
-    rng = np.random.RandomState(seed)
     h = arr.shape[0]
     solid = (arr != 0) & (arr % 16 != 1)
     ys = np.arange(h)[:, None] * np.ones_like(arr)
-    p = 0.55 - 0.4 * ys / h                                   # thicker at the top
-    frost = solid & (rng.rand(*arr.shape) < p) & (ys < 0.62 * h)      # the lens, not the pedestal
-    arr[frost] = np.where(rng.rand(*arr.shape) < 0.6, SNOW[1], SNOW[2])[frost]
+    # (ch5-6 field art r1: per-pixel random frost read as TV static) frost in a few soft clusters,
+    # thickest at the crown and down the west side, with clear facets between that still catch light
+    w = arr.shape[1]
+    xs = np.ones((h, 1)) * np.arange(w)[None, :]
+    cl = [(w * 0.35, h * 0.12, w * 0.32, h * 0.14), (w * 0.22, h * 0.36, w * 0.18, h * 0.16),
+          (w * 0.7, h * 0.3, w * 0.16, h * 0.1)]
+    fz = np.zeros(arr.shape)
+    for (cx, cy, rx, ry) in cl:
+        fz = np.maximum(fz, 1 - ((xs - cx) / rx) ** 2 - ((ys - cy) / ry) ** 2)
+    bay = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]])[
+        ys.astype(int) % 4, xs.astype(int) % 4] / 16.0
+    lens = solid & (ys < 0.62 * h)
+    arr[lens & (fz > 0.75) & (bay < 0.75)] = SNOW[2]
+    arr[lens & (fz > 0.15) & (fz <= 0.75) & (bay < fz * 0.9)] = SNOW[1]
+    for (fx, fy) in ((0.55, 0.22), (0.45, 0.48), (0.62, 0.5)):       # lit facets, clear of frost
+        x0, y0 = int(w * fx), int(h * fy)
+        for dy in range(3):
+            for dx in range(3 - dy):
+                if lens[y0 + dy, x0 + dx]:
+                    arr[y0 + dy, x0 + dx] = ICE[2]
     pc.cv.px = arr.tolist()
     return pc
 
@@ -648,6 +706,7 @@ def rooms():
     )
     R['rime_glass']['ice'] = [c for c in GLASS_FLOOR if c not in GLASS_PATH]
     R['rime_glass']['glass'] = GLASS_PATH
+    R['rime_glass']['panes'] = True
     R['rime_glass']['slick'] = False                      # thin, not slippery: a wrong step drops you back
     # ==== Interlude B: the Rime Shelf edge. The drained seabed runs up to the foot of the ice
     # shelf; the Tern lies hove to under it, her crew camped by a fire ====
@@ -712,10 +771,10 @@ def build_rime(name, outdir=None):
     base_cells = saved[6]
 
     def room_cells(rn, spec):
-        sp = {k: v for k, v in spec.items() if k not in ('alts', 'ice', 'glass', 'slick')}
+        sp = {k: v for k, v in spec.items() if k not in ('alts', 'ice', 'glass', 'slick', 'panes')}
         rows, cells = base_cells(rn, sp)
         rows, cells = lay_ice(spec, rows, cells, rn)
-        for nm, cv, attr in TT.paint_alts(rn, {k: v for k, v in spec.items() if k not in ('ice', 'glass', 'slick')}):
+        for nm, cv, attr in TT.paint_alts(rn, {k: v for k, v in spec.items() if k not in ('ice', 'glass', 'slick', 'panes')}):
             cells[nm] = (cv, attr)
         return rows, cells
     TF.rooms = lambda: specs
