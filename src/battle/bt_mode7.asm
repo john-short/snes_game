@@ -506,7 +506,22 @@ BtM7Tick:
  stz coldata3_shadow
  lda bt_bflags
  and #$04
- bne @mathdone           ; the Warden: no Argus beam cone (it cut the stop's darkening to a wedge; FX review r6)
+ beq @argus
+ ; the Warden: a party Art's darkening is a plain half (colour - 0, halved). Subtracting the tint's red while
+ ; COLDATA kept the ring's green and blue turned the gold face blood red, the look of its own attacks
+ ; (FX review r9 P2-1); its own Arts keep theirs
+ lda cgadsub_shadow
+ bpl @mathdone           ; an add
+ lda bt_cur
+ cmp #SLOT_ENEMY*2
+ bcs @mathdone
+ lda cgadsub_shadow
+ ora #$40
+ sta cgadsub_shadow
+ lda #$E0                ; COLDATA 0 in every channel
+ sta coldata_shadow
+ bra @mathdone           ; (no Argus beam cone: it cut the stop's darkening to a wedge; FX review r6)
+@argus:
  lda bt_elem
  cmp #1                  ; light (ElemSfx order)
  bne @mathdone
