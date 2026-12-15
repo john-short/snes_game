@@ -117,7 +117,10 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    `sandbags`, `bollard`, `rope_coil`, `net_heap`, `nest`.
    Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
    `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
-   only for sets whose PROP_SETS / ts_tower.PROPS name them. Maps place them on plain floor cells only.
+   only for sets whose PROP_SETS / ts_tower.PROPS name them (also `boulder`, `boulder2`). Maps place them on plain
+   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.spire_roof` is a turret's
+   conical slate roof. Edge pieces may have cell variants `<piece>@1..`: mapc's pick_piece uses them for terrain
+   cases, mapkit.slope_run for slope pieces.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
    texture of the map's shared `void` metatile; a cell becomes `m` only if it matches it, so roofs over a sea map
    stay painted), `face_in` (faces only inside these shapes: a building on an islet; the coast gets none),
