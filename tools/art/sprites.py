@@ -94,17 +94,21 @@ PALETTES = [
     # 26 Proctor-General Ambry: grey hair, the crimson greatcoat of his battle picture, a black cap, gold
     P('#e8bea0', '#6e7686', '#8a2430', '#141418', '#e0b848', boots='#141418', skin_d='#cc9a7e'),
     # 27 the Hoarfrost (Ch6, the Rime lamp room): a keeper's coat and hood of frost, a cold blue glow
-    P('#5ab0e8', '#d8e8f4', '#b4cce0', '#6a8aa8', '#9adcff', boots='#2a4058', eyes='#f0ffff',
-      outline='#142030'),
+    # (sprite review r3 P1-2: the old all-pale ramp read as a faceless capsule; now the battle figure's
+    # mid-blue coat and hood with dark folds, a glowing face in the hood, the brown scarf and a lit lamp)
+    P('#c8f0ff', '#8cb4d8', '#5a7ca8', '#34507a', '#7a5034', boots='#1e3050', eyes='#4aa8e8',
+      outline='#101828', skin_d='#78c8f0', clothes_d='#30507c', hair_l='#e0f0fc'),
     # --- Chapter 8: the Deep Clock (docs/CH8_ENDING.md) ---
     # 28 Orla, the first keeper, as the memories show her: pale gold, a coat of a cut nobody wears now
     #   (portrait): a deep sea-teal keeper's coat, gold braid and frogging
     P('#eeb48a', '#f0d488', '#22686a', '#123a3c', '#dcb450', boots='#5a3a24', eyes='#4c3c2c', white='#fff8e0',
       hair_d='#c8a040', clothes_d='#123a3c', skin_d='#c8865c'),
-    # 29 Clockwrights: hooded brown robes; the memory keeps no faces (skin and eyes one shadow)
-    P('#4c3828', '#2c2018', '#5c4430', '#3a2a1e', '#c09048', boots='#1c140e', eyes='#4c3828'),
-    # 30 Hollow Keepers: an old long keeper's coat, empty; a thin grey light where the face was
-    P('#b4c0cc', '#3c4250', '#34405c', '#262c3c', '#8c98a8', boots='#181c24', eyes='#d8e0e8'),
+    # 29 Clockwrights: hooded brown robes; the memory keeps no faces, so the hood opening is a deep shadow
+    # with a glint of eyes (sprite review r3 P2-11: a face the robe's colour read as no hood opening at all)
+    P('#24180f', '#2c2018', '#5c4430', '#3a2a1e', '#c09048', boots='#1c140e', eyes='#c8a060', skin_d='#24180f'),
+    # 30 Hollow Keepers: an old long keeper's coat, empty: a dark hood opening with two thin lights in it
+    # (sprite review r3 P2-11: the old pale face read as a blank mask)
+    P('#141820', '#3c4250', '#34405c', '#262c3c', '#8c98a8', boots='#181c24', eyes='#d8e0e8', skin_d='#141820'),
     # 31 Liss Tolle: Mira's auburn, the Rime Light's navy keeper's coat, a tin pin
     P('#f4cca4', '#a8442c', '#28406c', '#3a3a44', '#c8ccd4', boots='#2a1c18'),
     # 32 Novice Ama (portrait): dark skin, a white veil, the abbey's grey habit
@@ -143,8 +147,9 @@ PALETTES = [
     # 44 Proctor Fenwick (portrait costume pass, Dec 15): a plum proctor's coat and cap, grey hair, spectacles
     P('#e8b894', '#9a96a0', '#4e3e56', '#2a2430', '#e8e4d8', boots='#18141c', clothes_d='#211a26',
       hair_l='#cfccd4', accent_d='#9488a4'),
-    # 45 the Meridian's Gun Captain (his battle picture): a black bicorne, the Admiralty navy, a red sash
-    P('#e0ac88', '#4a3a30', '#2a3466', '#1a1820', '#b8302a', boots='#121016', skin_d='#b87c5c',
+    # 45 the Meridian's Gun Captain (his battle picture): a black bicorne with gold piping (sprite review r3: the red
+    # piping read as a headband), the Admiralty navy, a white crossbelt
+    P('#e0ac88', '#4a3a30', '#2a3466', '#1a1820', '#d8b048', boots='#121016', skin_d='#b87c5c',
       clothes_d='#141c3a', white='#e8e4d8'),
     # 46 the Meridian's gunners: powder-grimed, white duck shirts, navy slops, red knit caps
     P('#c8946e', '#3a2a20', '#d8d4c8', '#2a3466', '#b03a2a', boots='#2a1c18', skin_d='#8a5a40',
@@ -189,7 +194,7 @@ SHEETS = [
     ('varrin_elder', 25, dict(head='wolf', lower='robe', body='stooped', extras=('cane', 'tail-wolf'))),  # Maro
     ('varrin_silver', 23, dict(head='wolf', extras=('shawl', 'tail-wolf'))),             # silver: the netmender
     ('varrin_dark', 24, dict(head='wolf', extras=('buttons', 'tail-wolf'))),             # dark: the diver
-    ('hoarfrost', 27, dict(hair='hood', lower='robe')),   # the thing in the keeper's chair (Ch6)
+    ('hoarfrost', 27, dict(hair='frosthood', lower='robe', extras=('shawl', 'lamp'))),   # the thing in the keeper's chair (Ch6)
     ('varrin_elder2', 22, dict(head='wolf', lower='robe', body='stooped', extras=('shawl', 'cane', 'tail-wolf'))),
     # Chapter 8: the Deep Clock
     ('orla', 28, dict(hair='long', lower='coat', extras=('lamp',))),                         # the first keeper (Hall memories)
@@ -205,10 +210,10 @@ SHEETS = [
     ('tobiah', 38, dict(hair='bald', body='stooped', extras=('beard', 'cane'))),
     ('brannock', 39, dict(hair='crop', lower='tails', extras=('sash',))),        # red sash (portrait costume pass)
     ('orme', 40, dict(hair='cap', lower='tails', extras=('epaulettes', 'buttons'))),
-    ('hannah', 41, dict(hair='long', lower='dress', extras=('shawl',))),
+    ('hannah', 41, dict(hair='bun', lower='dress', extras=('shawl',))),   # her portrait's bun (sprite review r3)
     ('fenwick', 44, dict(hair='cap', lower='coat', extras=('collar', 'goggles'))),   # Proctor Fenwick
-    ('gun_captain', 45, dict(hair='bicorne', lower='tails', extras=('sash',))),   # Ch7 deck: the Gun Captain
-    ('gunner', 46, dict(hair='knit', body='broad')),          # Ch7 deck: his gun crews
+    ('gun_captain', 45, dict(hair='bicorne', lower='tails', extras=('crossbelt',))),   # Ch7 deck: the Gun Captain
+    ('gunner', 46, dict(hair='knit', body='broad', extras=('ramrod',))),          # Ch7 deck: his gun crews
 ]
 
 FRAMES_PER_SHEET = 9

@@ -406,7 +406,7 @@ FORMATIONS = [
     F('droneguard', ['Gun Drone', 'Gun Drone']),
     F('signalpatrol', ['Marine', 'Signal Bosun', 'Marine']),
     F('vash', ['Marine', 'Commodore Vash', 'Marine'], boss=True,
-      pos=[(1, 12), (7, 9), (14, 12)]),               # Vash just behind his marines on the floor (Ch5 r2; feet re-set after the human rescale, battle-party r1)
+      pos=[(1, 13), (7, 10), (12, 13)]),               # Vash just behind his marines on the floor (Ch5 r2; feet re-set after each human rescale: battle-party r1, sprite review r3)
     # Mode 7: the lens at screen (88, 74), the shutters at 90, 210 and 330 degrees around it (bt_mode7.asm)
     F('argus', ['The Argus', 'Argus Shutter', 'Argus Shutter', 'Argus Shutter'], boss=True, song='argus',
       pos=[(7, 8), (9, 3), (3, 14), (15, 14)], m7=True),
@@ -459,8 +459,7 @@ FORMATIONS = [
     F('meridian1', ['Meridian Marine', 'Deck Captain', 'Meridian Marine']),
     F('meridian2', ['Meridian Bosun', 'Meridian Marine']),
     F('meridian3', ['Deck Captain', 'Meridian Bosun']),
-    F('meridian_guns', ['Long Gun', 'Gun Captain', 'Long Gun'], boss=True, song='meridian_guns',
-      pos=[(1, 12), (8, 12), (14, 12)]),   # side by side, the Captain between the guns (Ch7 art r2)
+    F('meridian_guns', ['Long Gun', 'Gun Captain', 'Long Gun'], boss=True, song='meridian_guns'),   # the Captain between the guns (Ch7 art r2); datac.layout keeps them off the party (r3)
     F('corvane', ['Admiral Corvane'], boss=True, song='corvane_duel', lamp=True),
     F('drowned_watch', ['Mattock', 'Varley']),                # the hold (scripted): Tamsin's two marines
     F('clock1', ['Gear Sentinel', 'Clock Wisp']),
@@ -474,7 +473,7 @@ FORMATIONS = [
     F('clock_solo1', ['Stray Wisp']),                         # the light wells: one hero alone
     F('clock_solo2', ['Stray Cog']),
     F('clock_solo3', ['Lost Keeper']),
-    F('warden_arms', ['Arm of Brass', 'Arm of Frost', 'Arm of Iron', 'Arm of Glass'], boss=True, song='warden', win=3, quiet=True),   # three of four (was two: too short to threaten)
+    F('warden_arms', ['Arm of Brass', 'Arm of Frost', 'Arm of Iron', 'Arm of Glass'], boss=True, song='warden', win=3, quiet=True),   # three of four (was two: too short to threaten); 5-tile arms so datac.layout packs all four off the party (sprite review r3 P1-1)
     F('warden', ['The Warden'], boss=True, song='warden', stop=True, quiet=True, m7='clock', pos=[(7, 8)]),   # the face on Mode 7
     F('warden_song', ['Orla'], boss=True, song='keeper_v1', sing=True, quiet=True),
 ]

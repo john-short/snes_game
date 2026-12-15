@@ -517,7 +517,7 @@ map:
   ..仳仴仵件¥价仸仹仺任仼份仾仿伀企¥¥伂伃伄伅..
   ...伆伇伈伉伊伋伌伍伎伏伐休伒伓伔伕伖众优伙...
 npcs:
-  16 21 lantern down still c7_shrine
+  16 21 lantern down still c7_sh_mouth
   8 24 sailor right still c7_sutler
 warps:
   12 8 clock_escapement 3 12 down
