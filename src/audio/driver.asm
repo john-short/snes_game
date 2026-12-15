@@ -5,8 +5,8 @@
 ;    $0000-$00EF  direct page variables      $0100-$01FF stack
 ;    $0200-$03FF  channel arrays, part 1     $0400-$10FF driver code + tables
 ;    $1100-$11FF  channel arrays, part 2     $1200-$12FF sample directory (DIR=$12)
-;    $1300-$147F  instrument table (6 x 64)  $1480-$14FF sfx pointer table (64)
-;    $1500-$CFFF  samples + sfx data         $D000-$D7FF song slot A (field songs, 2 KB)
+;    $1300-$144F  instrument table (6 x 56)  $1450-$14AF sfx pointer table (48)
+;    $14B0-$CFFF  samples + sfx data         $D000-$D7FF song slot A (field songs, 2 KB)
 ;    $D800-$DFFF  song slot B (battle songs, 2 KB)     $E000-$FFFF echo (EDL <= 4)
 ;
 ;  Two songs can be resident. Logical channels 0-7 play slot A, 10-17 slot B,
@@ -35,7 +35,7 @@
 ARRAYS2    = $1100
 DIR_ADDR   = $1200
 INST_TABLE = $1300
-SFX_TABLE  = $1480
+SFX_TABLE  = $1450
 SONG_A     = $D000
 SONG_B     = $D800
 ECHO_BASE  = $E0          ; ESA page
