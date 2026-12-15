@@ -597,22 +597,38 @@ def names_decal(w, h, seed):
     return _np_canvas(out)
 
 
-def wind_decal(w, h, seed, east=True, period=48):
-    """A draught across a hall: pale streaks and a chevron blown one way. The pattern repeats
-    every `period` px (a multiple of 16) so the band costs few tiles."""
+def _octagon(cx, cy, rx, ry, k=0.5):
+    """An octagonal floor round the ellipse (cx, cy, rx, ry): chamfered corners at k of each radius,
+    so it holds every point of the ellipse (art r3 P2, rooms that aren't the oval drum)."""
+    return ('poly', [(cx + rx * a, cy + ry * b) for (a, b) in
+                     ((-k, -1), (k, -1), (1, -k), (1, k), (k, 1), (-k, 1), (-1, k), (-1, -k))])
+
+
+def wind_decal(w, h, seed, east=True, period=96):
+    """A draught across a hall (art r3 P2: it read as water ripples): a few long white gust strokes,
+    each a solid head that curls up at the leading end and a broken, fading tail behind it, so the
+    eye reads the direction of the wind. The pattern repeats every `period` px (a multiple of 16)
+    so the band costs few tiles."""
     rng = random.Random(seed)
     tile = np.zeros((h, period), int)
-    for _ in range(period * h // 60):                   # streaks: thin, slightly wavy
-        x, y = rng.randrange(period), rng.randrange(3, h - 3)
-        ln = rng.randrange(8, 20)
-        for k in range(ln):
-            yy = y + (1 if (k + x) % 11 == 0 else 0)
-            tile[yy % h, (x + k) % period] = P(1, 15) if k > ln // 3 else P(1, 14)
-    cx = period // 2
-    for k in range(7):                                   # one chevron per period, pointing east
-        for yy in (h // 2 - 7 + k, h // 2 + 7 - k):
-            tile[yy, (cx + k) % period] = P(1, 15)
-            tile[yy, (cx + k - 1) % period] = P(1, 6)
+    rows = list(range(5, h - 5, 9))
+    rng.shuffle(rows)
+    for n, y in enumerate(sorted(rows[:max(2, h // 12)])):
+        head = (rng.randrange(period) + n * 17) % period          # the leading end, east
+        ln = rng.randrange(26, 38)
+        for k in range(ln):                                       # k = 0 at the head, ln-1 at the tail
+            x = (head - k) % period
+            yy = y + (1 if k > ln * 0.6 and (k // 5) % 2 else 0)  # the tail wavers a little
+            if k < ln * 0.35:
+                tile[yy, x] = P(1, 15)
+                if k < ln * 0.2:
+                    tile[yy + 1, x] = P(1, 14)
+            elif k < ln * 0.7:
+                tile[yy, x] = P(1, 14) if k % 4 else 0
+            elif k % 3 == 0:
+                tile[yy, x] = P(1, 14)
+        for k, dy in enumerate((-1, -2, -3, -3)):                 # the curl at the head
+            tile[y + dy, (head + (1 if k < 2 else 0) - (1 if k == 3 else 0)) % period] = P(1, 15)
     if not east:
         tile = tile[:, ::-1].copy()
     reps = -(-w // period)
@@ -1112,7 +1128,9 @@ def rooms():
     lava1 = (C(2), C(17), C(22), C(2))       # x, y, w, h: the channel across the hall
     R['skerry_1'] = dict(
         w=26, h=30, seed=73, kind='basaltflags', wall='columns',
-        floor=[('ell', C(13), C(19.5), C(11.5), C(8)), ('rect', C(11.5), C(27), C(14.5), C(30)),
+        # (art r3 P2: one Skerry room that isn't the oval drum) an octagonal lava hall, drawn round the
+        # old ellipse so every cell that was floor still is
+        floor=[_octagon(C(13), C(19.5), C(11.5), C(8)), ('rect', C(11.5), C(27), C(14.5), C(30)),
                ('rect', C(12), C(9), C(14), C(12))],
         features=[(C(12), 'arch', C(12)), (C(5), 'ember_window'), (C(20), 'ember_window'), (C(16), 'banner', C(13))],
         zones=[(('ell', C(13), C(18), C(12.5), C(2.6)), 'emberflags', 74)],

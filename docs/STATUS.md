@@ -614,6 +614,10 @@ What changed and why: docs/ECONOMY.md.
   pillow and kit bag; Rime's `rimeflags` are big rectangular flags (32 px period, rime joints, frost cracks), not
   Voronoi cobble; the Drowned Stair's landings and the Rime keeper's study (rime_2) are squared rooms (gate_lo
   1013 -> 707 tiles); sluice chains end in ring-bolts; the quarterdeck wheel is darker; the cracked pane is teal.
+- Art r3 P2 tail (Dec 15): Gale's wind bands are a few long white gust strokes with a curled head and a broken
+  tail (they read as water ripples), period 96 px; skerry_1 is an octagonal lava hall (`_octagon` round the old
+  ellipse, so every floor cell stays floor). With gale_1 square (puzzle redesign) and Mire/Rime/stair squared,
+  each tower now has a room that isn't the oval drum.
 - Ch7 play r2 P2-4/P2-5 art (Dec 15): the camp hearth is laid cold (stone ring, grey ash, charred logs, no steam on
   the pot, no lamp pool), so the scripted `fire` actor is the only flame; three long guns (`cannon_w`, muzzle west)
   stand inboard at the stern ladder's foot on the gun deck, south of rows 13-15 so the lane to the battery stays open.
