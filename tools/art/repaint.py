@@ -514,9 +514,70 @@ def solenne_features(img, expr=None):
     return img
 
 
+def sallow(p):
+    """Mother Sallow: old, a long lined face under a deep mauve hood, a big hooked nose, sunken cheeks, a small
+    pursed mouth, grey wisps escaping at the brow, head tipped down and to one side. Sad."""
+    hood = [(7.0, 30.0), (8.0, 16.0), (12.0, 6.6), (19.0, 2.0), (27.0, 1.6), (34.0, 4.6), (38.6, 11.0),
+            (40.0, 22.0), (38.6, 34.0), (36.0, 40.0), (30.0, 36.0), (14.0, 38.0), (9.0, 38.0)]
+    p.fill(hood, C1, tag='hood')
+    p.fill([(8.0, 16.0), (12.0, 6.6), (19.0, 2.0), (23.0, 2.0), (16.0, 6.4), (12.4, 14.0), (10.6, 26.0),
+            (9.6, 36.0), (7.0, 30.0)], C2, clip='hood')                          # lit near side
+    p.fill([(34.0, 4.6), (38.6, 11.0), (40.0, 22.0), (38.6, 34.0), (36.0, 40.0), (35.0, 30.0), (36.4, 18.0)],
+           C0, clip='hood')                                                     # far side
+    p.fill([(16.0, 9.6), (24.0, 7.4), (31.0, 8.6), (35.0, 14.0), (35.6, 24.0), (34.0, 32.0), (28.0, 35.6),
+            (20.0, 35.0), (15.6, 28.0), (14.6, 18.0)], C0, clip='hood')          # the hood's dark inside
+    face = [(18.0, 13.0), (24.0, 11.0), (30.0, 11.6), (32.6, 15.0), (33.0, 19.0), (32.6, 23.0), (32.2, 27.0),
+            (30.6, 30.8), (27.6, 33.8), (24.6, 34.6), (21.6, 33.4), (19.4, 30.0), (18.0, 25.0), (17.4, 18.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(18.0, 13.0), (24.0, 11.0), (30.0, 11.6), (32.0, 13.6), (26.0, 13.4), (19.0, 15.0)], S1, clip='face')
+    p.fill([(29.0, 14.0), (32.6, 15.0), (33.0, 19.0), (32.6, 23.0), (32.2, 27.0), (30.6, 30.8), (27.6, 33.8),
+            (29.0, 27.0), (29.6, 20.0)], S1, clip='face')                       # far plane
+    p.fill([(18.4, 22.6), (21.4, 22.2), (21.0, 28.4), (19.0, 27.4)], S1, clip='face')   # sunken cheek
+    p.fill([(18.6, 19.6), (23.4, 19.4), (22.6, 21.2), (18.6, 22.0)], S3, clip='face')   # cheekbone
+    p.fill([(20.0, 15.4), (25.6, 15.2), (25.4, 18.4), (20.4, 18.4)], S1, clip='face')   # sockets
+    p.fill([(29.4, 15.6), (32.4, 15.8), (32.2, 18.4), (29.6, 18.4)], S1, clip='face')
+    # big hooked nose: a long lit ridge, a heavy shaded wing, the tip dipping over a deep nostril
+    p.fill([(27.0, 15.4), (28.8, 15.2), (31.4, 21.6), (32.0, 25.4), (29.4, 26.8), (27.8, 22.0)], S1, clip='face')
+    p.fill([(29.6, 23.0), (31.8, 23.4), (32.0, 25.4), (30.0, 26.2)], S0, clip='face')     # the nose's heavy wing
+    p.line([(26.8, 15.8), (27.6, 20.0), (28.6, 24.6)], S3, 0.7, clip='face')
+    p.fill([(26.8, 25.4), (29.6, 25.8), (29.0, 27.0), (27.2, 26.8)], S0, clip='face')
+    p.line([(26.4, 26.0), (24.4, 30.4)], S1, 0.6, clip='face')                  # age line
+    p.fill([(23.6, 31.6), (26.6, 31.4), (26.2, 33.0), (24.0, 33.0)], S3, clip='face')   # chin
+    # grey wisps at the brow, under the hood's edge
+    p.fill([(17.0, 12.6), (21.6, 10.6), (24.0, 11.0), (19.6, 12.6), (17.8, 15.0)], H1, tag='wisp')
+    p.fill([(28.0, 10.6), (31.6, 11.2), (32.6, 13.6), (30.4, 12.4)], H0, tag='wisp')
+    p.line([(17.6, 12.8), (20.6, 11.0)], H2, 0.6, clip='wisp')
+
+
+SALLOW_EXPR = {     # near eye (20, 17), far eye (29, 17), brows from (19, 15), mouth (23, 29)
+    None: (['__kkkk', '_kWDDk', 'k_mmm_'], ['kkk', 'WDk'], ['___aaa'], ['aa_'],
+           ['__kkk_', '_s___s']),
+    'happy': (['_kkkk_', 'k____k', '_mmmm_'], ['kkk', 'k_k'], ['_aaaa_'], ['aaa'],
+              ['m____m', '_ssss_']),
+    'sad': (['___kkk', '_kkDDk', 'k_mmm_'], ['kkk', 'WDk'], ['____aa'], ['a__'],
+            ['__kk__', '_m__m_']),
+    'angry': (['k_____', '_kkkkk', '_WDDk_'], ['kkk', 'Dkk'], ['aa____'], ['_aa'],
+              ['_kkkk_', '______']),
+    'surprised': (['_kkkk_', 'kWDDWk', '_kkkk_'], ['kkk', 'WDk'], ['_aaaa_'], ['aaa'],
+                  ['__kk__', '_kDDk_', '__kk__']),
+}
+
+
+def sallow_features(img, expr=None):
+    near, far, brow, fbrow, mouth = SALLOW_EXPR[expr]
+    _clear(img, 19, 15, 7, 1, 'm')
+    _clear(img, 23, 29, 6, 3)
+    stamp(img, 20, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 15, brow)
+    stamp(img, 29, 15, fbrow)
+    stamp(img, 23, 29, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'corvane', 'hob', 'mira', 'orla', 'pell', 'solenne', 'tamsin'}
+DONE = {'corvane', 'hob', 'mira', 'orla', 'pell', 'sallow', 'solenne', 'tamsin'}
 
 
 def express(key, base, expr):
@@ -525,7 +586,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 def build(key, expr=None):
