@@ -471,15 +471,18 @@ BtSetupEnemy:
 ; X = slot*2: upload the enemy's picture (shared if already loaded) and
 ; write it into the BG1 shadow map with palette (slot-2).
 ; party slot positions: centre x and feet y (slot 0 at the top). A checker of
-; two columns 38 px apart, rows 18 px apart, all feet on the backdrop floor
-; (y 92-152, the last on the status window's top edge). The painted figures (battle_party.py) are ~40 px tall in a
-; 48x48 frame; same-column members are 42-44 px apart so a head never meets the
-; feet above it, and a right-column member's 14 px step forward
-; (BtAttackAnim) stops short of the left column (sprite review r1).
+; two columns 46 px apart, feet rows 106-152 (the last on the status window's top
+; edge). Dec 15: the top row was at y 92, which is the wall, shelves or horizon in
+; about 20 of the 32 backdrops (Mira looked like she floated); every backdrop's
+; floor starts above y 106 except gate_cave (party_backdrop_check.py FEET=... to
+; try rows). Same-column members are 32 px apart, so the front member's head
+; overlaps the feet of the one behind (drawn in front, the usual SNES stagger);
+; the wider columns keep the right column's weapons off the left column's heads,
+; and a right-column member's 13 px step forward (BtAttackAnim) stays clear.
 PartyPosX:
- .dw 186, 224, 186, 224
+ .dw 182, 228, 182, 228
 PartyPosFeet:
- .dw 92, 113, 134, 152      ; feet rows; the last one sits on the status window top (bt_draw BTS_WROW)
+ .dw 106, 121, 138, 152     ; feet rows; the last one sits on the status window top (bt_draw BTS_WROW)
 
 BtPlaceEnemyGfx:
  .ai16

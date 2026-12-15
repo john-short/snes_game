@@ -127,7 +127,7 @@ first:
   setflag GR_B
   call c8_gears_apply
   fadein
-  text "A pit with no bottom that the lantern can find, and lying flat across it, like millstones on a threshing floor, three gears, each the size of Brindle harbour."
+  text "A pit with no bottom that the lantern can find, and lying flat across it, like millstones on a threshing floor, three gears, west, middle and east, each the size of Brindle harbour."
   text "Each one has a single spoke across its face, wide as a road, and the spokes are the only way over."
   text "Tamsin[angry]: None of them point the right way."
   text "Pell[happy]: Of course they don't. It's a clock. Nothing in a clock points the right way for long."
@@ -1094,7 +1094,16 @@ done:
 script h8_start
   if WARDEN_BEATEN -> done
   move player up4
+  setpos player 16 23
   cast osk pell tamsin
+  setpos osk 15 24
+  setpos pell 17 24
+  setpos tamsin 16 25
+  face osk up
+  face pell up
+  face tamsin up
+  boxtop off
+  pan 16 21 2
   sfx thud
   text "Tick."
   text "A woman made of light and brass, very still, with her hands on the arms of the chair. Behind her, folded against the floor like a beetle's legs, four great arms of the Clock."
@@ -1115,7 +1124,6 @@ script h8_start
   text "Orla: I was so hungry. I'm still so hungry, keeper. It's never enough. Why is it never enough?"
   text "Behind the chair, the four great arms of the Clock unfold, one after another, and rise up over the face, and the numerals on the rim begin to glow."
   text "Mira[sad]: I'm sorry. No."
-  cast osk
   emote osk excl 30
   text "Osk[angry]: Arms. Four of them. Mira, get behind me."
   text "Mira[angry]: Osk. Not behind. Beside."
@@ -1124,6 +1132,12 @@ script h8_start
   battle warden_arms
   music warden              # the fight's song plays on through the face's rise (no keeper, no restart)
   cast osk pell tamsin
+  setpos osk 15 24
+  setpos pell 17 24
+  setpos tamsin 16 25
+  face osk up
+  face pell up
+  face tamsin up
   text "Two of the great arms hang broken over the face. The other two fold back behind the chair, slowly, like a hand drawn back from a fire."
   text "Orla: I kept it. I kept all of it. Why is it never enough?"
   revive
@@ -1132,12 +1146,13 @@ script h8_start
   uncast
   battle warden
   music keeper
-  text "The hands stop. The turning stops. Orla sways in the middle of the face, and the kept lights in her flicker like candles in a door draught."
+  text "The hands stop. The turning stops. In the dark at the centre of the face, the kept lights flicker like candles in a door draught."
   text "Orla: Give it to me. The little pin. It's warm. It's so warm."
   text "Mira[sad]: (Not taken. Not kept. Given.)"
   text "Mira[sad]: (Every verse I have. All of them.)"
   heal
   uncast
+  boxtop auto
   battle warden_song
   setflag WARDEN_BEATEN
   cast osk pell tamsin

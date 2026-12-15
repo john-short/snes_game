@@ -405,6 +405,7 @@ script l6_frigate
   hide 11
   battle frigate
   setflag L6_FRIGATE
+  clrflag L6_SOLENNE_UP
   clrflag L6_SIEGE
   music veil
   hide 12
