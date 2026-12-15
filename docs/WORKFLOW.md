@@ -70,6 +70,10 @@ RNG and flip scripted boss fights. The chain is now built so a fight's outcome d
 - Other seeds: `PLAY_SEED=7 python3 tools/emu/play_ch3.py` replays the chapter with a different seed family; a chain
   that only passes on one family is luck.
 
+- `BATTLE_SNAPS=1` makes the bots save battle frames to /tmp/bt (`NNN_FFFFF.png`, battle and frame);
+  `BATTLE_SNAPS_EVERY=N` sets the spacing (default 60). The loop starts at the first command menu, so a battle's
+  opening frames need a hook on `Emulator.run` instead (read `m7_t` or similar and save `image()`).
+
 ## Emulator harness (tools/emu/)
 - Cores: libretro snes9x and bsnes, built in `/home/user/ext` (`make` in `ext/snes9x/libretro`; `make target=libretro` in `ext/bsnes`).
   Pick one with `SNES_CORE=snes9x|bsnes`. A fresh container needs them rebuilt:

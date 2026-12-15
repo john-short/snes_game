@@ -532,7 +532,7 @@ What changed and why: docs/ECONOMY.md.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
 - **The Warden** (`h8_start`, M2): three fights back to back. Phase 1 `warden_arms`: the four arms (brass, frost,
   iron, glass; one weakness each), won when two fall (formation rule `win=2`). Phase 2 `warden`: the face, won at a
-  quarter HP (`stop`), HP x2.2, Rewind back at weight 1. Then `heal` and phase 3 `warden_song`: Orla alone, every
+  quarter HP (`stop`), HP x2.64 (economy thread), Rewind back at weight 1. Then `heal` and phase 3 `warden_song`: Orla alone, every
   other hero's turn skipped, Mira's only command is **Sing**; each verse is a page of BtSay text and the next
   `keeper_vN` song, and the fourth frees Orla (ghost fade). All three are `quiet` (no victory screen). Each arm and
   boss can say a last line (`E(..., last=)`).
@@ -552,8 +552,8 @@ What changed and why: docs/ECONOMY.md.
 - The Warden's phase 2 is a Mode 7 battle on a clock face (formation flag 4; the painted face from
   tools/art/m7_clock.py). The arms were softened ~15% (Dec 15)
   after dev's battle changes made the bot lose them at L44.
-- Open: the dark-to-gold turn of the painted face for phase 2 (art
-  thread); what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
+  The face starts dark and turns gold over two seconds (`BtM7Wake`, the art thread's `M7ClockSteps`; Dec 15).
+- Open: what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
   (milestones/ch8-play-r1).
 
 ## Chapter 6: Interlude A, the tide comes back (first pass, built Dec 14)

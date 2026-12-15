@@ -1060,6 +1060,7 @@ script h8_start
   battle warden_arms
   text "Two of the great arms hang broken over the face. The other two fold back behind the chair, slowly, like a hand drawn back from a fire."
   text "Orla: I kept it. I kept all of it. Why is it never enough?"
+  revive
   shake 40
   text "The clock face under their feet begins to turn."
   battle warden
