@@ -1030,6 +1030,13 @@ script n8_tamsin
   text "Tamsin[sad]: I did. ...It's not enough, a hundred years late. But it's the first order I've ever written myself. I wanted you to know."
   end
 
+script n8_heart
+  # the camp song fades on the way in: the heart opens in silence (h8_init), and clock_heart has no map song,
+  # so nothing plays for a moment between (audio r2 P2-5: keeper for 60 ms, then a cut)
+  music fade
+  wait 30
+  warp clock_heart 16 32 up
+
 script n8_door
   text "The far door. Past it, the gold light, and a sound under everything like a great slow breath, in, and out."
   text "And a ticking. Not one tick a long way apart, now. Ticking, slow and steady, like a heart that has remembered how."
@@ -1120,6 +1127,7 @@ script h8_start
   uncast
   boxtop auto
   battle warden_song
+  music keeper_v1           # its verses play on into the scene (no cut, no field keeper)
   setflag WARDEN_BEATEN
   cast osk pell tamsin
   call e8_after

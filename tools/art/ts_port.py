@@ -1045,7 +1045,6 @@ def build_port(outdir=None):
     for sfx, le, re_ in (('', 0, 0), ('_l', 1, 0), ('_r', 0, 1), ('_lr', 1, 1)):
         ts.add('quay_face2' + sfx, quay_face(le, re_, 0, 3), attr=SOLID)
         ts.add('quay_face' + sfx, quay_face(le, re_, 1, 3), attr=SOLID)
-    ts.add_terrain('cobble', K.soft_quadrants(cobble_tex(3), q, depth=1, radius=3, soft=1.5, seed=2))
     # shadows on the mud under a quay face, and on paving under a building's east side
     msh = mud.copy()
     for y in range(16):
@@ -1060,8 +1059,6 @@ def build_port(outdir=None):
             if x < 3 or K.bayer(x, y) > (x - 3) / 3:
                 v = qsh.px[y][x]
                 qsh.px[y][x] = FLAG[0] if v != MORTAR else G_OUT
-    ts.add('quay_sh', qsh)
-    ts.canon['quay_sh'] = 'quay'
 
     # the shadow a building drops on the ground below it (light from the upper left: the band under the
     # wall, a checker step, then ground), for the street and the square (early-art r2: houses floated)
@@ -1073,9 +1070,6 @@ def build_port(outdir=None):
                     v = c.px[y][x]
                     c.px[y][x] = dark if v not in keep else G_OUT
         return c
-    ts.add('quay_sht', top_shadow(q, FLAG[0], (MORTAR,)))
-    ts.canon['quay_sht'] = 'quay'
-    ts.add('cobble_sht', top_shadow(cobble_tex(3), FLAG[0], (MORTAR,)))
     # steps down the quay face to the mud (two cells: top, foot)
     st = Canvas(16, 32, GR[2])
     for k in range(8):
@@ -1123,23 +1117,23 @@ def build_port(outdir=None):
         cv.rect(2, 4, 12, 11, CRATE); cv.rect(2, 4, 12, 3, BASKET[1]); cv.vline(2, 4, 11, BASKET[1])
         cv.line(3, 7, 12, 14, BASKET[0]); cv.vline(13, 4, 11, M_OUT)
         cv.hline(5, 10, 6, CREAM)                    # a stencilled mark
-    prop('crate', crate)
+    # ('crate': the town above the wall is ts_gallow_town now)
 
     def crates(cv):                                  # a stack of two
         cv.rect(1, 7, 9, 8, CRATE); cv.rect(1, 7, 9, 2, BASKET[1]); cv.line(2, 9, 8, 14, BASKET[0])
         cv.rect(6, 2, 9, 8, CRATE); cv.rect(6, 2, 9, 2, BASKET[1]); cv.line(7, 4, 13, 9, BASKET[0])
-    prop('crates', crates)
+    # ('crates': the town above the wall is ts_gallow_town now)
 
     def barrel(cv):
         cv.ellipse(8, 9, 5, 5.5, BASKET[0]); cv.vline(5, 5, 9, BASKET[1]); cv.vline(10, 5, 9, CRATE)
         cv.hline(4, 6, 9, M_OUT); cv.hline(4, 12, 9, M_OUT); cv.ellipse(8, 4.5, 4, 1.4, BASKET[1])
-    prop('barrel', barrel)
+    # ('barrel': the town above the wall is ts_gallow_town now)
 
     def coil(cv):                                    # a coil of hawser
         for rr in (5.5, 4, 2.5):
             cv.ellipse(8, 9, rr, rr * 0.7, BASKET[1] if rr != 4 else BASKET[0], fill=False)
         cv.set(13, 6, BASKET[1]); cv.set(14, 5, BASKET[1])
-    prop('coil', coil, attr=0)
+    # ('coil': the town above the wall is ts_gallow_town now)
 
     def bollard(cv):
         cv.rect(5, 6, 6, 9, IRON[1]); cv.vline(5, 6, 9, IRON[2]); cv.ellipse(8, 5, 4, 2, IRON[2])
@@ -1153,29 +1147,29 @@ def build_port(outdir=None):
                     cv.set(x, y, GREENS if (x * 3 + y) % 7 else BASKET[0])
         for (x, y) in ((4, 9), (9, 7), (12, 11)):
             cv.set(x, y, ORANGE); cv.set(x + 1, y, AWR[1])
-    prop('nets', nets, attr=0, shadow=False)
+    # ('nets': the town above the wall is ts_gallow_town now)
 
     def fishbox(cv):
         cv.rect(2, 7, 12, 7, CRATE); cv.hline(2, 7, 12, BASKET[1])
         for k in range(4):
             cv.hline(3 + k * 3, 8 + k % 2, 3, FISH[1]); cv.set(3 + k * 3, 9 - k % 2, FISH[0])
-    prop('fishbox', fishbox)
+    # ('fishbox': the town above the wall is ts_gallow_town now)
 
     def bench(cv):
         cv.rect(1, 7, 14, 3, BASKET[1]); cv.hline(1, 7, 14, BASKET[1]); cv.hline(1, 9, 14, CRATE)
         cv.vline(2, 10, 4, CRATE); cv.vline(13, 10, 4, CRATE)
-    prop('bench', bench)
+    # ('bench': the town above the wall is ts_gallow_town now)
 
     def cannon(cv):                                  # an old harbour gun, now a bollard
         cv.rect(2, 7, 11, 5, IRON[1]); cv.hline(2, 7, 11, IRON[2]); cv.ellipse(13, 9, 2, 2.5, IRON[0])
         cv.ellipse(4, 12, 2.5, 2.5, NAVY[0]); cv.ellipse(10, 12, 2.5, 2.5, NAVY[0])
-    prop('cannon', cannon, out=A_OUT)
+    # ('cannon': the town above the wall is ts_gallow_town now)
 
     def planter(cv):                                 # a tub of sea-thrift by a door
         cv.rect(3, 8, 10, 7, POT_C); cv.hline(3, 8, 10, AWR[1])
         for (x, y) in ((4, 6), (7, 4), (10, 6), (6, 6), (9, 5)):
             cv.set(x, y, GREENS); cv.set(x, y - 1, AWR[1] if x % 2 else CREAM)
-    prop('planter', planter)
+    # ('planter': the town above the wall is ts_gallow_town now)
 
     # mud props, in the dry harbour basin
     def anchor(cv):
@@ -1219,41 +1213,8 @@ def build_port(outdir=None):
         c.hline(3, 1, 10, IRON[1]); c.set(7, 0, IRON[2]); c.set(8, 0, IRON[2])
         c.outline(A_OUT)
         return c
-    ts.add_picture('lamp', lamp(), attrs=['.', '#'], pri=['1', '0'], base='quay')
-    ts.add_picture('notice', notice_board(), attrs=['##', '##'], base='quay')
-    for kind in ('fish', 'fruit', 'rope'):
-        ts.add_picture('stall_' + kind, stall(kind), attrs=['##', 'cc'], pri=['10', '00'] if False else None,
-                       base='quay')
-
-    def crane():
-        c = Canvas(32, 48)
-        c.rect(10, 20, 12, 26, CRATE); c.vline(10, 20, 26, BASKET[1]); c.vline(21, 20, 26, BASKET[0])
-        for y in range(22, 44, 6):
-            c.line(11, y, 20, y + 5, BASKET[0])
-        c.rect(8, 44, 16, 4, M_OUT)
-        c.line(14, 20, 30, 2, BASKET[1]); c.line(15, 21, 31, 3, CRATE)
-        c.vline(30, 3, 20, ROPE_C); c.rect(28, 22, 5, 3, FISH[0])
-        c.ellipse(16, 30, 3, 3, FISH[0]); c.ellipse(16, 30, 1, 1, M_OUT)
-        c.outline(M_OUT)
-        K.drop_shadow(c, None, M_OUT)
-        return c
-    ts.add_picture('crane', crane(), attrs=['..', '##', '##'], pri=['11', '00', '00'], base='quay')
-
-    for nm, w, seed in (('wh_a', 6, 3), ('wh_b', 5, 8)):
-        c, att = warehouse(w, seed)
-        ts.add_picture(nm, c, attrs=att, base='quay')
-    c, att = white_house(5, 4, 1, 4)
-    signboard(c, 40, 34, 'lantern')
-    ts.add_picture('h_inn', c, attrs=att, base='quay')
-    c, att = white_house(4, 3, 2, 6, shop='teal')
-    signboard(c, 6, 18, 'anchor')
-    ts.add_picture('h_shop', c, attrs=att, base='quay')
-    c, att = white_house(3, 3, 1, 12)
-    ts.add_picture('h_a', c, attrs=att, base='quay')
-    c, att = white_house(4, 4, 1, 15)
-    ts.add_picture('h_b', c, attrs=att, base='quay')
-    c, att = harbour_tower()
-    ts.add_picture('tower', c, attrs=att, base='quay')
+    # (the town's lamps, stalls, notice board, crane, warehouses, houses and tower went with the town
+    # to ts_gallow_town: gallow_harbour shows only the wall and the dry harbour)
     c, att = brig()
     ts.add_picture('brig', c, attrs=att, base='mud')
     c, att = gristle()

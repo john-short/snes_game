@@ -87,14 +87,10 @@ MnEnd:
  A16
  rts
 
-; One menu frame: portraits, play clock, wait for NMI.
+; One menu frame: portraits, wait for NMI (the play clock runs in the NMI).
 MnFrame:
  .ai16
  jsr MnDrawPortraits
- inc play_frames
- bne +
- inc play_frames+2
-+
  jsl WaitFrame
  rts
 
@@ -881,6 +877,84 @@ MnCapEnd:
  pla
  sta ptr0
  plx
+ rts
+
+; Print [ptr0] at (t0, t1) wrapped once at the last space before A pixels (VWF; MnPrintWrap
+; in menu_save counts columns, this one VWF pixels
+; widths): two lines at most (the main screen's location). Keeps ptr0.
+MW_BUF = $7EA5C0               ; 32 bytes
+MnPrintWrapPx:
+ .ai16
+ sta m_tmp+12            ; limit
+ lda ptr0
+ pha
+ stz m_tmp+14            ; width
+ lda #$FFFF
+ sta m_tmp+10            ; last space (none)
+ ldy #0
+@c:
+ lda [ptr0],y
+ and #$00FF
+ tyx
+ A8
+ sta.l MW_BUF,x
+ A16
+ cmp #0
+ beq @done
+ cpy #31
+ bcs @cut
+ cmp #' '
+ bne +
+ sty m_tmp+10
++
+ sec
+ sbc #$20
+ sta m_tmp+8
+ asl a
+ asl a
+ asl a
+ clc
+ adc m_tmp+8
+ tax
+ lda.l VwfFont,x
+ and #$00FF
+ clc
+ adc m_tmp+14
+ sta m_tmp+14
+ cmp m_tmp+12
+ bcc @nx
+ ldx m_tmp+10            ; too wide: break at the last space (once)
+ cpx #$FFFF
+ beq @nx
+ A8
+ lda #$0A
+ sta.l MW_BUF,x
+ A16
+ lda #$FFFF
+ sta m_tmp+10
+ lda #$FFFF              ; no second break
+ sta m_tmp+12
+@nx:
+ iny
+ bra @c
+@cut:
+ tyx
+ A8
+ lda #0
+ sta.l MW_BUF,x
+ A16
+@done:
+ lda #MW_BUF & $FFFF
+ sta ptr0
+ lda ptr0+2
+ pha
+ lda #^MW_BUF
+ sta ptr0+2
+ jsl PrintStr
+ pla
+ sta ptr0+2
+ pla
+ sta ptr0
  rts
 
 ; m_total (32-bit) right-aligned in 7 cells.
