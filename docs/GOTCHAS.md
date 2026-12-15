@@ -253,6 +253,8 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **Battle RAM is `.virtual $1800` and the field reuses it.** After a fight, `b_hp`/`b_flags` hold whatever the map put
   there (a new map's data made the bots think a won fight was a wipe). Read party HP from the `chars` records
   (`Play.hp`) once the battle song has stopped.
+  A fight that can be lost (`bt_canlose`, e.g. the Argus) sends the party back with HP restored, so field HP says
+  "won": playkit watches `bt_result == 1` while `bt_on` is set and counts that as a loss (the seed replay runs).
 - **Don't trust one scripted boss fight for balance.** A single run is one seed. Use `tools/emu/boss_balance.py` (many
   seeds from the saved first-menu state) before calling a boss too hard or too easy.
 
