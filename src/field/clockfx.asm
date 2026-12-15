@@ -3,17 +3,19 @@
 ;
 ;  - The pendulums: actors with move type `swing` (MT_SWING, mapc 'swing').
 ;    The actor's home cell is the bottom of the arc. Every frame ClockFrame
-;    puts the actor on the arc (PendTab: a pivot PEND_L px above, +-36
+;    puts the actor on the arc (PendTab: a pivot PEND_L px above, +-42
 ;    degrees, one swing every 256 frames, each bob's phase from its home row)
 ;    and draws a 32x32 brass bob (OBJ tiles 160-163/176-179/192-195/208-211)
-;    on a rod of 8x8 segments (OBJ tiles 224-236, one per slope) up to the top
-;    of the screen, in the actor's sprite palette. DrawOneActor skips them.
+;    on a rod of 8x8 segments (OBJ tiles 224-240, one per slope) up to the
+;    pivot, a fixed point in the world PEND_L px above the home cell (on the
+;    face of the ledge above), where an iron bracket holds it (OBJ tiles
+;    241-242), in the actor's sprite palette. DrawOneActor skips them.
 ;    ClockCheck (FieldMain, after SightCheck) runs the actor's script once
 ;    per pass when the bob reaches the player (the catch; ch8.evt p8_bob).
 ;  - The tick: on the escapement, the gear pit and the pendulum shaft, every
-;    128 frames a shudder runs down the screen (HDMA ch7, mode 3 to BG2HOFS/
-;    BG2VOFS from a small table in low RAM, clk_tbl): the beat landing in the
-;    machine. Ch7 is on only while the wave runs.
+;    128 frames a band of shade runs down the screen (HDMA ch7, mode 0 to
+;    INIDISP from a small table in low RAM, clk_tbl): the beat landing in the
+;    machine. Ch7 is on only while the wave runs, and never during a fade.
 ;  - Mira's lantern: from WL_MIRA (she lowers it into her well) until
 ;    CL_CROWN (she has it back) the wells, the crown and the heart are a step
 ;    darker (colour math subtract, CLK_DIM). DimTick watches the flags every
@@ -24,9 +26,10 @@
 ; ClockRestore is called at the end of LightRestore (after StormRestore).
 ; ---------------------------------------------------------------------------
 MT_SWING   = 6
-PEND_TILE  = 160               ; field OBJ tiles 160-211 (bob) and 224-236 (rod) are free
+PEND_TILE  = 160               ; field OBJ tiles 160-211 (bob), 224-240 (rod) and 241-242 (bracket) are free
 ROD_TILE   = 224
-CLK_DIM    = 4                 ; fixed colour subtracted while Mira's lantern is down the well
+BRK_TILE   = ROD_TILE + 2 * PEND_KMAX + 1
+CLK_DIM    = 3                 ; fixed colour subtracted while Mira's lantern is down the well
 CLK_JOLT_PERIOD = 127          ; frame_count & this == 0 starts a wave
 CLK_JOLT_LEN    = 16           ; frames a wave takes to run down the screen
 
@@ -201,7 +204,7 @@ PendOne:
  QVRAM PendChr + 128, VRAM_OBJ_TILES + (PEND_TILE + 16) * 16, 128
  QVRAM PendChr + 256, VRAM_OBJ_TILES + (PEND_TILE + 32) * 16, 128
  QVRAM PendChr + 384, VRAM_OBJ_TILES + (PEND_TILE + 48) * 16, 128
- QVRAM PendChr + 512, VRAM_OBJ_TILES + ROD_TILE * 16, 416
+ QVRAM PendChr + 512, VRAM_OBJ_TILES + ROD_TILE * 16, PEND_CHR_ROD
 +
  .ai16
  lda actor_flags,x
@@ -271,6 +274,43 @@ PendOne:
  lda actor_pal,x
  ora #$2000               ; priority 2: over the floor, under the text
  sta clk_attr
+ ; the pivot: fixed in the world, PEND_L px above the bob's centre at rest
+ lda actor_home_y,x
+ clc
+ adc #4 - PEND_L
+ sec
+ sbc cam_y
+ sta clk_py
+ cmp #-8 & $FFFF
+ bcs +                     ; just above the top: no bracket (signed -8..-1)
+ cmp #224
+ bcs ++                    ; off screen (below, or far above)
++
+ lda actor_home_x,x
+ clc
+ adc #8 - 8
+ sec
+ sbc cam_x
+ sta t0
+ lda clk_py
+ sec
+ sbc #4
+ sta t1
+ lda #BRK_TILE
+ ora clk_attr
+ sta t2
+ lda #0
+ jsl OamPut
+ lda t0
+ clc
+ adc #8
+ sta t0
+ lda #BRK_TILE + 1
+ ora clk_attr
+ sta t2
+ lda #0
+ jsl OamPut
+++
  ; the bob: four 16x16 sprites, if any of it is on screen
  lda clk_cy
  clc
@@ -327,6 +367,12 @@ PendOne:
  lda #40
  sta clk_n
 @seg:
+ lda clk_sy
+ clc
+ adc #4
+ sec
+ sbc clk_py
+ bmi @done                ; past the pivot (signed): the bracket holds the top
  lda clk_sy
  cmp #-8
  bmi @done                ; past the top (signed)
@@ -394,6 +440,10 @@ JoltTick:
  stz clk_jt
  rts
 +
+ lda inidisp_shadow         ; a fade in progress owns the brightness
+ and #$00FF
+ cmp #$000F
+ bne @stop
  lda clk_jt
  bne @run
  lda frame_count
@@ -402,10 +452,8 @@ JoltTick:
  rts
 +
  A8                         ; set ch7 up at each wave (hwfx may have used it since)
- lda #$03                   ; mode 3: BG2HOFS x2, BG2VOFS x2
- sta $4370
- lda #<BG2HOFS
- sta $4371
+ stz $4370                  ; mode 0: INIDISP once a line
+ stz $4371                  ; B = $00: INIDISP
  lda #$7E
  sta $4374
  A16
@@ -414,7 +462,7 @@ JoltTick:
  lda #1
  sta clk_jt
 @run:
- ; band top = (jt - 1) * 14 lines, 10 lines tall, shift 2 px (1 px in the last frames)
+ ; the beat: a band of shade (13, 11, 13: 8 lines each) running down the screen, 14 lines a frame
  lda clk_jt
  dec a
  sta t0
@@ -425,65 +473,18 @@ JoltTick:
  sec
  sbc t0
  sbc t0
- sta t1                   ; jt*14
+ sta t1                   ; (jt - 1) * 14: the band's top line
  ldy #0
  lda t1
- beq @band
- ; lines above the band: base scroll, in chunks of 112
--
- cmp #113
- bcc +
- pha
- lda #112
- jsr JoltEntry0
- pla
- sec
- sbc #112
- bra -
-+
- jsr JoltEntry0
-@band:
- A8
- lda #10
- sta clk_tbl,y
- A16
- lda clk_jt
- cmp #CLK_JOLT_LEN - 4
- lda #2
- bcc +
- lda #1
-+
- clc
- adc bg2_hofs
- sta clk_tbl+1,y
- lda bg2_vofs
- dec a
- sta clk_tbl+3,y
- tya
- clc
- adc #5
- tay
- ; the rest of the screen
- lda #224
- sec
- sbc t1
- sec
- sbc #10
- bmi @end
- beq @end
--
- cmp #113
- bcc +
- pha
- lda #112
- jsr JoltEntry0
- pla
- sec
- sbc #112
- bra -
-+
- jsr JoltEntry0
-@end:
+ jsr JoltRun15
+ lda #8 | (13 << 8)
+ jsr JoltEntry
+ lda #8 | (11 << 8)
+ jsr JoltEntry
+ lda #8 | (13 << 8)
+ jsr JoltEntry
+ lda #1 | (15 << 8)        ; and full brightness to the bottom (HDMA holds the last value)
+ jsr JoltEntry
  A8
  lda #0
  sta clk_tbl,y
@@ -495,6 +496,9 @@ JoltTick:
  lda clk_jt
  cmp #CLK_JOLT_LEN + 1
  bcc +
+@stop:
+ lda clk_jt
+ beq +
  stz clk_jt
  A8
  lda hdmaen_shadow
@@ -504,20 +508,33 @@ JoltTick:
 +
  rts
 
-; Y = table offset, A = line count (1-112): one entry at the base scroll.
-JoltEntry0:
+; A = lines (0-224) at full brightness, in entries of at most 127 lines.
+JoltRun15:
  .ai16
- A8
+-
+ cmp #0
+ beq @done
+ cmp #128
+ bcc +
+ pha
+ lda #127 | (15 << 8)
+ jsr JoltEntry
+ pla
+ sec
+ sbc #127
+ bra -
++
+ ora #15 << 8
+ jsr JoltEntry
+@done:
+ rts
+
+; A = count | value << 8: one 2-byte entry at clk_tbl + Y.
+JoltEntry:
+ .ai16
  sta clk_tbl,y
- A16
- lda bg2_hofs
- sta clk_tbl+1,y
- lda bg2_vofs
- sta clk_tbl+3,y
- tya
- clc
- adc #5
- tay
+ iny
+ iny
  rts
 
 ; FieldMain, after SightCheck: a bob reaching the player runs its script once a pass.

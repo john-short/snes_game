@@ -735,3 +735,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- A palette cycle only animates pixels still in its palette after Tileset.unify: a tile that mixes palettes (gear
+  teeth over the floor) is redrawn in palette 7, which doesn't cycle. The clock's gears showed 0 changed pixels
+  until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
