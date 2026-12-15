@@ -802,17 +802,25 @@ BtAttackAnim:
  stz b_offx,x
  rts
 @enemy:
- lda #12
- sta b_flash,x
- ldy #5                  ; lunge at the party: 15 px over 5 frames (sprite review r1 P3-10, r2 P3: 10 px still read small)
+ ; wind-up, lunge, then the flash at contact: the old 12-frame flash from the start
+ ; turned the whole lunge into a white silhouette (sprite review r3 P2-7, Corvane)
+ ldy #4                  ; draw back 4 px over 4 frames
+-
+ dec b_offx,x
+ jsr BtFrame
+ dey
+ bne -
+ ldy #5                  ; lunge at the party: to +16 px over 5 frames (sprite review r1 P3-10, r2 P3: 10 px still read small)
 -
  lda b_offx,x
  clc
- adc #3
+ adc #4
  sta b_offx,x
  jsr BtFrame
  dey
  bne -
+ lda #4
+ sta b_flash,x
  lda #9
  jsr BtWait
  ldx bt_cur
@@ -845,11 +853,11 @@ BtAttackAnim:
 ++
  jsr BtHitSpark
  ldx bt_cur              ; and back (the lunge)
- ldy #5
+ ldy #4
 -
  lda b_offx,x
  sec
- sbc #3
+ sbc #4
  sta b_offx,x
  jsr BtFrame
  dey

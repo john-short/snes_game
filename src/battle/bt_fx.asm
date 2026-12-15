@@ -601,10 +601,12 @@ FxScaleS:
 
 ; Battle end: hand ch6 and the windows back.
 ; Hurt flash for party member X (called from BtDrawMember every drawn frame).
-; While b_hit >= 8 the hero's own OBJ palette (0-3, BtLoadPal) is saved to
-; FX_HURT and given a red cast in place (red + (31-red)/4, green/blue / 2), so the hero
-; keeps their own colours and shading (the old shared PAL_HURT made a flat red shape).
-; When b_hit drops below 8 the saved palette goes back. Preserves X and Y.
+; For the first 4 frames of the 16-frame hit (b_hit >= 13) the hero's own OBJ palette
+; (0-3, BtLoadPal) is saved to FX_HURT and given a light red cast in place (red + (31-red)/2,
+; green and blue x 3/4), skipping colours 0-1 so the ink outline and inner lines stay; the hero
+; keeps their own colours and shading. Sprite review r3 P2-6: the old cast (green/blue / 2 for 9
+; frames) turned every hero into one red silhouette. Then the saved palette goes back while the
+; recoil pose plays on. Preserves X and Y.
 FxHurtTint:
  .ai16
  phx
@@ -616,7 +618,7 @@ FxHurtTint:
  asl a
  tax                     ; x = hero * 2
  pla
- cmp #8
+ cmp #13
  bcc @off
  lda.l FX_HURTF,x
  bne @done
@@ -632,20 +634,28 @@ FxHurtTint:
 @tint:
  lda.l $7E0000 + pal_buf + 128 * 2,x
  sta.l FX_HURT,x
+ cpy #15
+ bcs @keep               ; colours 0-1 (transparent, ink outline) stay
  sta.l FX_HURTT
- and #$001F              ; red + (31 - red) / 4
+ and #$001F              ; red + (31 - red) / 2
  sta.l FX_HURTT+2
  eor #$001F
- lsr a
  lsr a
  clc
  adc.l FX_HURTT+2
  sta.l FX_HURTT+2
+ lda.l FX_HURTT          ; green and blue - a quarter of each: (c >> 2) & $1CE0 is g/4, b/4 in place
+ lsr a
+ lsr a
+ and #$1CE0
+ sta.l FX_HURTT+4
  lda.l FX_HURTT
- lsr a                   ; green and blue / 2
- and #$3DE0
+ and #$7FE0
+ sec
+ sbc.l FX_HURTT+4
  ora.l FX_HURTT+2
  sta.l $7E0000 + pal_buf + 128 * 2,x
+@keep:
  inx
  inx
  dey

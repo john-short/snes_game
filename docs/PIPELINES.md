@@ -527,8 +527,8 @@ y 88) and feet at or above y 152 (the status window's top edge, `BTS_WROW`). 40-
 56-px band, so they stagger sideways instead of stacking (the old 182/228 columns put feet on heads). Check over all
 backdrops with `FEET=a,b,c,d POSX=a,b,c,d python3 tools/art/party_backdrop_check.py OUTDIR [pose]`: feet on the
 floor (rows 106 and up are floor everywhere except gate_cave) and no figure crossing another's head.
-Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
-at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
+Scale: the heroes are the yardstick. People and person-sized enemies stand about 1.2x a hero (48 px; knights 50),
+named human bosses 1.35x (54 px) and only Corvane 1.5x (60 px; sprite review r3: 52-54 px foes read as 1.4-2x). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
 picture smaller through `painted_ch1.PAINT_SCALE` (positions and radii scale, eyes and 1 px details stay 1 px), so
 compose a new human at any size and add its key there. Weapons are 2 px wide (a shaded edge).
 
