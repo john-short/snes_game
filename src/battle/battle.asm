@@ -1024,7 +1024,7 @@ BtLoop:
  rts
 @quiet:                  ; a phase of the Warden: a beat on the field, then back to the script
  jsr MsgHide
- lda #50
+ lda #16                  ; (50: the dark stage stalled after the face shattered, FX review r8 P1-3)
  jsr BtWait
  rts
 +
@@ -1712,9 +1712,15 @@ BtVicPanel:
  inx
  cpx #NB_PARTY*2
  bne @p
- ; the rows again with the new levels
+ ; the rows again with the new levels: drawn with no frame passing, then sent in one NMI (vwf_big:
+ ; uploaded over frames one row showed half new, FX review r8 P1-1)
+ jsl WaitFrame            ; any map upload first (it caps the NMI)
  jsr VpPartyRows
- jsr BtDrawStatus         ; and the status rows' new max HP/LP (they kept the old: FX review r6 P2-6)
+ A8
+ lda #1
+ sta vwf_big
+ A16
+ jsl VwfSync
  jsr VpAnyLevel
  bcc +
  lda #SFX_LEVELUP
@@ -2032,41 +2038,78 @@ VpNexts:
  lda bt_vgain,x
  sec
  sbc t0
+ bcc @over
+ beq @over
+ pha                      ; Next shown
+ lda bt_vlv,x
+ pha                      ; Lv shown
+ pea 0                    ; not reached
+ bra @draw
+@over:                    ; reached: Lv goes up and Next rolls over to the new level's need now, not
+ eor #$FFFF               ; 100 frames later (r8 P1-1; one level at most here, BtGainXp sorts out more)
+ inc a
+ sta t0                   ; EXP past the old need
+ lda bt_vlv,x
+ inc a
+ pha                      ; (Lv shown, under Next: swapped below)
+ cmp #MAX_LEVEL
+ bcs @top
+ asl a
+ asl a
+ tax
+ lda.l XpTable+4,x
+ sec
+ sbc.l XpTable,x
+ sec
+ sbc t0
  bcs +
+@top:
  lda #0
 +
- pha
- txa                      ; the slot's row (line 2 + slot)
+ sta t0
+ pla
+ sta t1
+ lda t0
+ pha                      ; Next shown
+ lda t1
+ pha                      ; Lv shown
+ pea 1                    ; reached
+@draw:
+ lda 7,s                  ; slot
  lsr a
  clc
- adc #2
+ adc #2                   ; the slot's row (line 2 + slot)
  jsr VpLine
- lda #16                  ; x 128-167 (the label "Next" ends by x 122, "Level up!" starts at 170)
- sta t0
- lda #21
- sta t1
- lda 1,s
- bne +
- lda #28                  ; reached: "Level up!" now, not at the end (r7 P2-1: Next sat at 0)
- sta t1
-+
  lda vwf_y
  sta t2
  clc
  adc #9
  sta t3
+ lda #9                   ; x 72-95: the Lv number
+ sta t0
+ lda #12
+ sta t1
  jsr VpClearBox
- pla
- pha
+ lda #16                  ; x 128-223: Next's number and "Level up!" (the label "Next" ends by x 122)
+ sta t0
+ lda #28
+ sta t1
+ jsr VpClearBox
+ lda 3,s
+ ldx #88
+ jsl VwfPrintNum
+ lda 5,s
  ldx #160
  jsl VwfPrintNum
  pla
- bne +
+ beq +
  lda #170
  sta vwf_x
  LPTR StrVpUp, ptr0
  jsl VwfPrintStr
 +
+ pla
+ pla
  plx
  rts
 
@@ -2318,6 +2361,7 @@ VpLevelPage:
  A16
  jsl VwfSync
  jsr VpShow               ; (the same cells: box and page already up)
+ jsr BtDrawStatus         ; the status rows' new max HP/LP with the first card (r6 P2-6; r8: not before it)
  lda #SFX_LEVELUP
  ldx #0
  jsl SpcSfx
