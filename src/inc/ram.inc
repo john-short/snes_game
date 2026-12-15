@@ -343,7 +343,7 @@ after_song:    .res 2     ; 0 = resume the map's song
 fx_h6on:       .res 1     ; nonzero: a battle (not Mode 7) owns ch6 and the window registers
 fx_w12:        .res 1     ; W12SEL while fx_h6on (BG1 masked by W1/W2 for death dissolves)
 fx_wobj:       .res 1     ; WOBJSEL while fx_h6on (colour window W1/W2 for effect shapes)
-fx_pad:        .res 1
+vwf_big:       .res 1     ; nonzero: the next NMI may upload up to 200 VWF tiles (VpLevelPage; nmi.asm)
 fx_h6ptr:      .res 2     ; ch6 table address in bank $7E
 .endv
 .assert fx_h6ptr + 2 <= $0200, "fx vars overflow into OAM shadow"

@@ -1039,6 +1039,12 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Mode 7 battles (FX review r6): a Mode 1 band shows black wherever no window covers it (BG1/BG2 have nothing
   there). Switch a band in (`m7_top`, `bt_mcur`) only once its window and text are mapped, keep each band's lines
   fully covered by windows (the list's description box is full width in Mode 7), and leave lines 0-7 in Mode 7.
+- `VwfPrep` doesn't wait: its cleared canvas uploads with the new text at the caller's `VwfSync`. It used to sync
+  the blank, so a caption re-shown on screen (target names under the ally cursor) blanked for 1-2 frames (FX r7).
+  A pending BG3 map upload caps the next NMI at 48 tiles: MsgShow flushes it first so a caption goes up whole.
+- Results level-up pages are drawn with no frame passing (the NMI uploads nothing while `nmi_ready` is 0), then
+  `vwf_big` lets one NMI send the whole 196-tile panel canvas (cap 200, only when the map isn't going up too).
+  There's no room for a second panel canvas; unmapping it meanwhile showed a blank panel (FX review r7).
 - HDMA ch7's per-line CGADSUB is indirect: it reads `cgadsub_hdma` (copied by the NMI), never `cgadsub_shadow`.
   Read live, a mid-frame tint/flash switch met the previous frame's COLDATA: Deadeye's one fully black frame.
 - The Warden's face phase must not use the Argus beam cone (`M7WedgeHdma`, light-element tint): it cut the stop's

@@ -534,7 +534,7 @@ TEMPLATES = [
     T('rad_star', OR_SKY, 'STAR', 2, 2, 20, count=4, stagger=3, rx=28, vy=60, rvx=8, flags=F_BLINK),
     T('starfall', OR_SKY, 'STAR', 2, 1, 24, count=4, stagger=6, rx=24, vx=-20, vy=72, rvx=6, dx=40),
     T('starhit', OR_TGT, 'IMPACT', 3, 2, 10, count=4, stagger=6, rx=16, ry=12, flags=F_ONCE),
-    T('keeper', OR_TGT, 'GLOW', 2, 3, 30, count=6, stagger=2, rx=16, ry=16, vy=-12, flags=F_BLINK, ),
+    T('keeper', OR_TGT, 'EMBER', 2, 3, 30, count=6, stagger=2, rx=16, ry=16, vy=-12, flags=F_BLINK | F_SMALL),   # (r7 P2-6: the green GLOW read as a heal on the boss)
     # heal / buff
     T('heal_up', OR_FEET, 'MOTE', 2, 3, 30, count=7, stagger=3, rx=10, vy=-22, rvx=4, flags=F_SMALL | F_BLINK),
     T('heal_glow', OR_TGT, 'GLOW', 2, 4, 24, count=2, stagger=6, ry=6, flags=F_ONCE),
@@ -825,7 +825,8 @@ FX['aim'] = S(
 FX['deadeye'] = S(
     # the world narrows to the mark while she aims (a closing spotlight), then one shot
     ('pose', 2), ('win', 1, W_CONE, 26, 0, 0), ('tint', SUB_STAGE, 0x20, 10, 10, 8, 10),   # (lighter: r5 P2-10)
-    ('spawn', 'aim'), ('wait', 28), ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'), ('flash', 24, 3),
+    ('spawn', 'aim'), ('wait', 28), ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'),
+    # (no stage flash: over the dimmed stage it strobed white, r7 P1-1; the muzzle and the hit flash carry it)
     ('wait', 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('hitflash', 14), ('shake', 20), ('quake', 3, 10),
     ('wait', 18), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
 FX['broadside'] = S(
@@ -838,7 +839,8 @@ FX['volley'] = S(
 # cone window from the gun, the shock running down the screen as a per-line BG1 ripple (enemy-motion hook),
 # a quake, a short white flash, smoke. ~40 frames
 FX['cannon'] = S(   # muzzle flash at the barrel, a warm (not white) add, a kick, smoke; the shell bursts on the party
-    ('sfx', 'CANNON'), ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 12, 6, 0, 1), ('quake', 2, 6),
+    ('sfx', 'CANNON'), ('spawn', 'emuzzle'), ('tint', ADD_STAGE, CW_ALL, 7, 4, 0, 1),   # (r7 P2-4: lower wash)
+    ('quake', 2, 6),
     ('spawn', 'esmoke'), ('wait', 3), ('untint', 8), ('wait', 6),
     ('cycle', 1), ('spawn', 'boom'), ('wave', 3, 16), ('quake', 3, 12), ('hitflash', 10), ('wait', 8),
     ('spawn', 'boomsmoke'), ('wait', 18), ('cycle', 0), ('end',))
@@ -1051,8 +1053,9 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he s
     # he'd gone; ~80 idle frames after the number. Now a small drop, light dust, then a soft bottom-up fade
     # with the flash while he's half there; no palette dim: it read as a silhouette again)
     ('flashslot', 16), ('sfx', 'CLASH'), ('rect', 'bspark', 4, 3), ('quake', 2, 10), ('wait', 12),
-    ('sfx', 'THUD'), ('sink', 6, 10), ('rect', 'dust', 2, 6), ('quake', 1, 8), ('wait', 24),
-    ('shred', 26, 2), ('wait', 10), ('flash', 10, 6), ('wait', 18),
+    # (r7 P2-2: gone in ~18 frames read as underplayed: a slower drop to a knee, dust held, a longer fade)
+    ('sfx', 'THUD'), ('sink', 10, 26), ('rect', 'dust', 3, 6), ('quake', 1, 10), ('wait', 30),
+    ('rect', 'dust', 2, 6), ('shred', 36, 2), ('wait', 16), ('flash', 10, 6), ('wait', 22),
     ('erase',), ('sink', 0, 1), ('wait', 2), ('end',))   # (r6 P2-4: the stage sat empty before Victory)
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
     ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),

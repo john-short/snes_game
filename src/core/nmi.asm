@@ -90,6 +90,15 @@ Nmi:
  lda #$01
  sta MDMAEN
 @nobg3:
+ lda vwf_big             ; one whole 196-tile canvas in this NMI (the results panel's level-up pages: a
+ beq +                   ; second canvas has no room; shown in two NMIs the page tore, unmapped it showed
+ ldx nmi_ptr+2           ; blank: FX review r7). Not when the map went up too: then the next NMI.
+ cpx #160
+ bne +
+ stz vwf_big
+ ldx #200
+ stx nmi_ptr+2
++
  jsr VwfNmiUpload
 
  ; ---- general DMA queue ----
