@@ -569,7 +569,7 @@ def rooms():
         # (the small stores are props now, ch6.py rime(): their tiles pay for the shaft)
         dress=[(C(27), C(15) - 58, D.mast(2, 60)), (C(4) + 6, C(16) + 6, D.barrel(7, lying=True))],
         # the Rime Light's shaft rising out of the map (the flat drum top read as a pit)
-        decals=[TT.tower_shaft(C(18), C(8), C(6) + 2, C(4.6) + 2, 48, bands=False, windows=((-26, 56), (22, 36)))],
+        decals=[TT.tower_shaft(C(18), C(8), C(6) + 2, C(4.6) + 2, 48, bands=False, windows=((-26, 56), (22, 36)), style='rime')],
     )
     # ==== floor 1: the store and the stove; an ice wall over the stair, two braziers to thaw it ====
     wall1 = (C(20), C(11) - 4, C(26), C(13) + 2)           # x0, y0, x1, y1 of the ice wall over the stair
