@@ -1,7 +1,9 @@
 # Chapter 6: the Veil Lantern (tier 2), the scholars' tower: the Academy's dome.
 # Maps: tools/maps/ch6_lantern.py; rooms painted by tools/art/ts_tower_lantern.py.
-# The Veil itself is tools/maps/ch4.py veil(): v_init calls l6_veil_init, v_gate
-# leads up the dome stair while L6_ARRIVED.
+# The Veil itself is tools/maps/ch4.py veil() (the square, north of the canal) and
+# veil_quay() (south): vq_init calls l6_quay_init (arrival, siege props), v_init
+# calls l6_veil_init (siege props, the frigate scene); v_gate leads up the dome
+# stair while L6_ARRIVED.
 #
 # Day ledger: tier 2, day 32 or later, after Interlude A (nearly four weeks
 # after Fort Corvane, a month after Hob was taken on the Academy steps).
@@ -25,7 +27,8 @@
 # turned from its default), L6_<n>_<R> (a receiver burning), L6_<n>_HIT,
 # L6_<n>_OPEN.
 #
-# Actor numbers: spawned actors use 12 and up (the Veil has eleven NPCs).
+# Actor numbers: spawned actors use 12 and up (the square has nine NPCs, the quays six;
+# the frigate scene puts Tamsin and Pell in 10-11).
 
 # ===========================================================================
 # Veil under the guns
@@ -33,10 +36,27 @@
 script l6_veil_init
   if VEIL_LIT -> after
   ifnot IA_DONE -> done
+  ifnot L6_SIEGE -> done
+  call l6_siege_props
+  music siege
+  sfx cannon
+  shake 8
+  goto done
+after:
+  if L6_FRIGATE -> done
+  music siege
+  call l6_frigate
+done:
+  ret
+
+# the quays (veil_quay): the Gristle docks here, so the arrival scene plays here
+script l6_quay_init
+  if VEIL_LIT -> done
+  ifnot IA_DONE -> done
   if L6_ARRIVED -> siege
   setflag L6_ARRIVED
   setflag L6_SIEGE
-  call l6_siege_props
+  call l6_quay_props
   music siege
   fadein
   text "Veil from the sea road: the marble terraces, the blue slate roofs, the gilded dome. Half the roofs are holed. Smoke stands up from the Canal Street in a slow grey column."
@@ -53,25 +73,29 @@ script l6_veil_init
   goto done
 siege:
   ifnot L6_SIEGE -> done
-  call l6_siege_props
+  call l6_quay_props
   music siege
   sfx cannon
   shake 8
-  goto done
-after:
-  if L6_FRIGATE -> done
-  music siege
-  call l6_frigate
 done:
   uncast
   ret
 
-# street fires and a fallen chimney while the frigate shells the town (actors 13-15;
-# the gate scene uses 12, the frigate scene re-uses 12-14 once the siege is over)
+# street fires and fallen masonry while the frigate shells the town (actors 13-15;
+# the gate scene uses 12, the frigate scene re-uses 12-14 once the siege is over).
+# North of the canal: the bookbinder's roof, a fallen chimney by the apothecary,
+# the west roofs. South: a roof on Canal Street, the chimney in the street, the
+# guild hall.
 script l6_siege_props
-  spawn 13 fire 14 29 down
-  spawn 14 rubble 20 26 down
-  spawn 15 fire 35 30 down
+  spawn 13 fire 43 9 down
+  spawn 14 rubble 17 19 down
+  spawn 15 fire 9 3 down
+  ret
+
+script l6_quay_props
+  spawn 13 fire 14 7 down
+  spawn 14 rubble 20 4 down
+  spawn 15 fire 35 8 down
   ret
 
 script l6_gate
@@ -360,9 +384,9 @@ script l6_solenne_top
 # ===========================================================================
 script l6_frigate
   fadein
-  spawn 12 marine 21 13 up
-  spawn 13 orme 23 13 up
-  spawn 14 marine 25 13 up
+  spawn 12 marine 21 12 up
+  spawn 13 orme 23 12 up
+  spawn 14 marine 26 12 up
   # Tamsin and Pell beside Mira (slots 10-11; the town's NPCs hold 1-9)
   party tamsin 10 22 10 down
   party pell 11 24 10 down
@@ -390,7 +414,7 @@ script l6_frigate
   text "The bombard lies on its side in the fountain. The marines are already walking backwards toward Canal Street with their hands where everyone can see them."
   text "Captain Orme: I'll take my people home. I'd ask you not to fire on my boats."
   text "Tamsin[angry]: We don't have anything to fire, Captain. Go home. Tell them the Lantern's lit."
-  move 13 down2
+  move 13 down
   hide 13
   spawn 12 ambry 25 7 down
   move 12 down2 face_left

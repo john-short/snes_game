@@ -144,9 +144,10 @@ that reviewers should look at. It is a work in progress, not a final report.
   signpost, bollards; reading tables, chairs, desks, lamps (lit and dark),
   globes, book carts and piles, scattered pages, ink spills, gear piles, an
   iron grille, the orrery and the chained ledger of the Index.
-- Maps (tools/maps/ch4.py): `veil` (48x46, save allowed: the Academy front,
-  the Lantern Square, Canal Street, the south terraces, the Sea Lane, the sea
-  wall and the quay steps down to the pilgrim road), `veil_inn` (the
+- Maps (tools/maps/ch4.py): `veil` (48x23, save allowed: the Academy front and
+  the Lantern Square; Dec 14 redraw) and `veil_quay` (48x24: Canal Street, the
+  south terraces, the Sea Lane, the sea wall and the quay steps down to the
+  pilgrim road), `veil_inn` (the
   Lamplighter's Rest), `veil_study` (Solenne), `archive_1` the Stacks,
   `archive_2` the Reading Room, `archive_3` the Orrery Gallery, `archive_top`
   the Index (dark). Archive floors are `encall`. The Archive rooms were redrawn
@@ -360,6 +361,28 @@ What changed and why: docs/ECONOMY.md.
   thread.
 - Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
   have their own tilesets, rugs and window light.
+- Veil city redraw (Dec 14, thread "Redraw Veil city"; early-art r2 rated it 5): the whole city is painted
+  at pixel level (tools/art/vc_kit.py kit, tools/art/ts_veil_city.py textures and building parts,
+  tools/art/veil_layout.py the plan) and cut at the Little Canal into two maps with a tileset each: `veil`
+  (48x23: the Academy with its dome and portico, Solenne's walled garden, the roofscapes, the Lantern Square
+  with the statue, lawn, dry fountain, three stalls, the inn and the bookbinder) and `veil_quay` (48x24:
+  the canal and lock, Canal Street, the south houses and the copper-roofed guild hall, Sea Lane under the
+  washing, the sea wall and the fish quay with its steps). Bridges at x 4, 23-24 and 43 warp between them.
+  Animated pigeons, washing, chimney smoke and the fountain frog; lamp flames colour-cycle. Nine NPCs north
+  (new: the bookseller, the lamplighter), six south (new: the net-mender, the child under the washing).
+  The arrival scene and the Ch6 siege arrival now play on the quays (`vq_init` -> `l6_quay_init`); each map
+  has its own siege props (`l6_siege_props` north, `l6_quay_props` south); the yacht docks at veil_quay
+  23,21. Budget: north 1019 tiles / 428 cells, quays 990 / 427 (+12 animated cells each).
+  Early-art r3 notes (r3 scored the redraw 7.5): a setts apron round the fountain with the processional
+  slabs stopping at it (gate to apron, apron to bridge), rounder tree canopies (a ring of clumps), warm grey
+  pier and quay stone (`ston` ramp on the parchment key), and a furnished Solenne's study (plaster and timber,
+  five bookcases, desk under a wall lamp, chart table, rug). A kerb or cut corners on the apron cost 7-12
+  tiles, so it is a plain cell-aligned square.
+- The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
+  wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
+  with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
+  the door). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
+  light spill fanning in from the door.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
@@ -497,7 +520,7 @@ What changed and why: docs/ECONOMY.md.
 
 ## Chapter 6: the Veil Lantern (tier 2, first pass, built Dec 14)
 - The Veil under siege after Interlude A (`L6_ARRIVED`, `L6_SIEGE`, gated `IA_DONE`): Sable frigate shelling, barricades,
-  the gate scene with Solenne. Dock `lantern` in m7world DOCKS (Veil 23,43).
+  the gate scene with Solenne. Dock `lantern` in m7world DOCKS (veil_quay 23,21).
 - 4 marble floors + the lamp room (tools/art/ts_tower_lantern.py: tilesets `lantern_lo/hi/lamp`; maps
   tools/maps/ch6_lantern.py; script assets/scripts/ch6_lantern.evt, ~2,500 words). Showcase #12: light beams.
 - Puzzles: turn brass mirrors (flags), prisms split the beam, receivers lit open the gate. Every mirror state is
