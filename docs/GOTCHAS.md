@@ -734,9 +734,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
-- Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
-  every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
-  together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
 - A floor *region* drawn as an auto-tiled terrain (mapc terrain laid on many cells) shows its 16-px fill tile as
   a lattice, whatever the texture: paint regions as pictures (`add_picture`, BG1 over the floor) instead, like
   the cave's damp_*/dry_* patches. A picture cell next to a rock edge counts as non-floor for the rock's
@@ -759,6 +756,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
+  every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
+  together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
 - A palette cycle only animates pixels still in its palette after Tileset.unify: a tile that mixes palettes (gear
   teeth over the floor) is redrawn in palette 7, which doesn't cycle. The clock's gears showed 0 changed pixels
   until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
