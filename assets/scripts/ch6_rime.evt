@@ -294,7 +294,9 @@ drop:
 script r6_top_init
   if RIME_LIT -> lit
   if HOARFROST_BEATEN -> seen
+  # sprite review r4 P1-3: seated in the keeper's chair, its back to the stair
   spawn 10 hoarfrost 14 15 up
+  pose 10 sit
 seen:
   if R6_TOP -> done
   setflag R6_TOP
@@ -315,6 +317,8 @@ script r6_hoarfrost
   wait 20
   text "It turns its head. Mira's lantern gutters blue, and the warmth goes out of her a breath at a time."
   text "Mira[angry]: You're what took her. You're what was in the lamp."
+  pose 10 none
+  move 10 face_down
   text "The Hoarfrost rises out of the chair, taller than the lamp, and reaches for her light. Not to put it out. To keep it."
   emote player excl 40
   text "Mira[surprised]: (Father's verse. Give the lamp what light you keep... It doesn't want my light taken. It wants it kept. It can't hold light that's given.)"
