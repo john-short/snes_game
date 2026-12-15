@@ -919,7 +919,7 @@ BtUpdateEnemyPals:
  beq @restore
  and #$0004
  beq @restore
- lda #31
+ lda #32                 ; pure white: a plain fill, no per-colour maths
  sta t5
  jsr BtWhitenEnemyPal
  bra @next
@@ -966,6 +966,8 @@ BtFadeEnemyPal:
  phx
  jsr BtEnemyPalPtr
  sty t6
+ lda t5                  ; 0: the ROM colours as they are (the hit flash's restore
+ beq @copy               ; runs every other frame: the maths cost ~16 lines an enemy)
  ldy #2
 -
  lda [ptr0],y
@@ -981,19 +983,47 @@ BtFadeEnemyPal:
  iny
  cpy #32
  bne -
+@dirty:
  A8
  lda #1
  sta pal_dirty
  A16
  plx
  rts
+@copy:
+ ldx t6
+ ldy #2
+-
+ lda [ptr0],y
+ sta pal_buf+2,x
+ inx
+ inx
+ iny
+ iny
+ cpy #32
+ bne -
+ bra @dirty
 
-; Enemy X palette all colours brightened toward white by t5.
+; Enemy X palette all colours brightened toward white by t5 (32+: plain white).
 BtWhitenEnemyPal:
  .ai16
  phx
  jsr BtEnemyPalPtr
  sty t6
+ lda t5
+ cmp #32
+ bcc +
+ ldx t6
+ lda #$7FFF
+ ldy #15
+-
+ sta pal_buf+2,x
+ inx
+ inx
+ dey
+ bne -
+ bra @dirty
++
  ldy #2
 -
  lda [ptr0],y
@@ -1009,6 +1039,7 @@ BtWhitenEnemyPal:
  iny
  cpy #32
  bne -
+@dirty:
  A8
  lda #1
  sta pal_dirty
