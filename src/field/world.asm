@@ -27,7 +27,8 @@ W_ACCEL = 1                  ; speed units (1/64 px a frame) a frame
 W_BRAKE = 4
 W_FLOAT_MAX = 56             ; top speed on water with the float hull
 W_ICE_MAX = 40               ; top speed on the Rime Shelf ice with the lantern mast (52 made 'three nights' 20 s)
-W_ENC_MIN = 10000            ; fight counter (1/16 px sailed): a fight every 625-1390 px
+W_ENC_MIN = 4000             ; fight counter (1/16 px sailed): a fight every 250-760 px (reset each time the yacht sails out,
+                             ; so the legs between docks need it this short: ch6-play-r3 P2)
 
 ; From DoWarp: warp_x, warp_y = plane cell, warp_dir = facing. Never returns.
 WorldEnter:
@@ -669,7 +670,7 @@ WorldMove:
  ldx #3000
  stx w_enc
 @cls:
- sta w_cls               ; (the ice counts double below: the polar crossing is fight country)
+ sta w_cls
  lda w_x                 ; |dx| + |dy| actually sailed (pushing on a shore counts nothing)
  sec
  sbc w_ox
@@ -689,11 +690,6 @@ WorldMove:
  adc t0
  lsr a
  lsr a                   ; 1/16 px this frame
- ldx w_cls
- cpx #WC_ICE
- bne +
- asl a                   ; on the Rime Shelf ice a fight comes twice as soon (ch6-play-r2 P2-4)
-+
  sta t0
  lda w_enc
  sec
@@ -804,14 +800,11 @@ WorldEncReset:
  .ai16
  jsl Rand
  and #$00FF
- sta t0
- asl a
- clc
- adc t0                  ; * 3
  asl a
  asl a
  asl a
- asl a                   ; * 48: 0..12240
+ asl a
+ asl a                   ; * 32: 0..8160
  clc
  adc #W_ENC_MIN
  bcc +

@@ -675,11 +675,16 @@ class Play:
                     if d.r16('world_on') and d.r8('inidisp_shadow') == 15:
                         break
                     d.wait(5)
+                path, k = self.world_path(tx, ty), 0       # back from a fight: plan again from here
                 continue
             if not d.r16('world_on'):
                 d.e.set_buttons()
                 return True
             x, y = d.r16('w_x') / 64, d.r16('w_y') / 64
+            if f % 400 == 0:                                # stuck on a shore for 400 frames: plan again
+                if f and math.hypot(x - sx, y - sy) < 6:
+                    path, k = self.world_path(tx, ty), 0
+                sx, sy = x, y
             while k < len(path) - 1 and math.hypot(path[k][0] - x, path[k][1] - y) < 14:
                 k += 1
             # passed a waypoint without touching it: take the nearest one of the next few
