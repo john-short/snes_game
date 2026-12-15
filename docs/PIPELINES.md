@@ -533,7 +533,8 @@ hero). Check `build/battle_party_preview.png` (all 4 x 14 frames), or
 Keep raised hands and weapons off the face: a wind-up goes behind the head, a cast stays at chest height (rig review r1).
 Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
 `w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
-from weapon angle `W` to the weapon's angle now; r6b: a solid unlined crescent swept by the tip, joined to
+from weapon angle `W` to the weapon's angle now; r11: a filled sweep 0.6 x weapon length wide at the blade, light
+leading body, won a blind A/B 3-0; r6b: a solid unlined crescent swept by the tip, joined to
 the blade, 5 px there with a light outer edge, tapering to 1 px; a filled 9 px wedge read as an axe head and a 1 px
 dashed arc as a mistake)., `streak=N` (r7: one tapered wake round the shaft
 behind the head; two speed lines read as a fork), `smoke` (powder puff off the muzzle). Victory beat 2 (pose 13) is lifted 3 px off its shadow in

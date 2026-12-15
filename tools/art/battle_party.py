@@ -269,6 +269,38 @@ POSE_EXTRA = {
 }
 
 
+# r11 targeted asks (blind r3-r10), each A/B tested before it ships; keyed by ask so a loser can be dropped whole
+_W = dict(pel=(27, 39), nk=(22, 30), hd=(18, 25), tilt=-0.4, fe=(19, 31), fh=(15, 34), w=-90, be=(25, 34),
+          bh=(21, 37), fk=(19, 40), ff=(16, 46), bk=(30, 46), bf=(38, 46), eyes='shut', brow='pain')
+_HURT = dict(pel=(28, 33), nk=(32, 23), hd=(35, 17), tilt=0.35, fe=(26, 29), fh=(21, 31), be=(35, 28), bh=(39, 31),
+             fk=(22, 39), ff=(18, 46), bk=(31, 40), bf=(34, 46), eyes='shut', mouth='open', brow='pain')
+R11 = {
+    'follow': {   # 12: the swing carries past the strike, weight deeper on the front foot
+        'mira': {12: dict(pel=(19, 35), nk=(14, 26), hd=(11, 21), tilt=0.3, fe=(13, 32), fh=(8, 36), w=-35,
+                          fk=(12, 40), ff=(6, 46), bk=(29, 42), bf=(37, 46))},
+        'osk': {12: dict(pel=(18, 35), nk=(14, 26), hd=(11, 21), tilt=0.1, fe=(14, 29), fh=(11, 31), w=-10,
+                         fk=(11, 40), ff=(5, 46), bk=(27, 42), bf=(36, 46))},
+        'pell': {12: dict(pel=(19, 35), nk=(14, 26), hd=(11, 21), tilt=0.3, fe=(12, 33), fh=(8, 37), w=-50,
+                          fk=(12, 40), ff=(6, 46), bk=(29, 42), bf=(37, 46))},
+        'tamsin': {12: dict(pel=(30, 32), nk=(32, 21), hd=(33, 15), tilt=-0.35, fe=(24, 20), fh=(18, 15), w=55,
+                            fk=(22, 39), ff=(19, 46), bk=(33, 40), bf=(36, 46))},
+    },
+    'hurt': {     # 5: thrown back, chin up, face clear, arms flung (no arm over the face)
+        'mira': {5: dict(_HURT, w=200)},
+        'osk': {5: dict(_HURT, w=-30, tail='tuck')},
+        'pell': {5: dict(_HURT, w=-40)},
+        'tamsin': {5: dict(_HURT, w=-60, tilt=0.15)},
+    },
+    'states': {   # 4 cast = palm out with the light, weapon held back; 9 weak = one knee down, head hung
+        'mira': {4: dict(wb=True, w=-60, fe=(18, 22), fh=(12, 20), be=(29, 27), bh=(30, 32), tilt=0.15, glow=True),
+                 9: dict(_W)},
+        'osk': {9: dict(_W, w=95, fh=(15, 32))},
+        'pell': {9: dict(_W)},
+        'tamsin': {9: dict(_W, w=-80)},
+    },
+}
+R11_ON = ('follow', 'hurt', 'states')
+
 # ---------------------------------------------------------------------------
 # geometry helpers
 # ---------------------------------------------------------------------------
@@ -706,6 +738,8 @@ def pose_for(name, i):
         return p
     p = dict(POSES[i])
     p.update(POSE_EXTRA.get(name, {}).get(i, {}))
+    for ask in R11_ON:
+        p.update(R11[ask].get(name, {}).get(i, {}))
     return p
 
 
