@@ -749,9 +749,36 @@ BtAttackAnim:
  jsr BtFrame
  dey
  bne -
- lda #5
+ lda #7                  ; sprite review r4 P1-1: hold the coil long enough to read
  jsr BtWait
  ldx bt_cur
+ ; sprite review r4 P1-1/P1-2: every hero dashes out of the line to the strike mark
+ ; (centre x BT_STRIKE_X) before the swing, so the strike reads as a real step in and
+ ; Tamsin fires from in front of the party, not through the hero beside her.
+ ; Mira's slot is already there: she keeps her 13 px step.
+ lda #POSE_READY
+ sta b_pose,x
+@dash:
+ lda b_x,x
+ clc
+ adc b_offx,x
+ cmp #BT_STRIKE_X+16+1
+ bcc @dashed
+ sec
+ sbc #BT_STRIKE_X+16
+ cmp #8
+ bcc +
+ lda #8                  ; 8 px a frame
++
+ eor #$FFFF
+ inc a
+ clc
+ adc b_offx,x
+ sta b_offx,x
+ jsr BtFrame
+ ldx bt_cur
+ bra @dash
+@dashed:
  ; smear: the swing, 12 px over 3 frames
  lda #POSE_SMEAR
  sta b_pose,x
@@ -787,7 +814,7 @@ BtAttackAnim:
  lda b_id,x              ; each hero's own spark (knife, hook, rod, pistol)
  and #$0003
  jsr BtHitSpark
- lda #6
+ lda #10                 ; r4 P1-1: the key strike pose holds (was 6)
  jsr BtWait
  ; follow-through: the swing carries on past the target while the body eases back
  ldx bt_cur
@@ -799,8 +826,19 @@ BtAttackAnim:
  jsr BtFrame
  dey
  bne -
+ ; back to the slot at 8 px a frame
  lda #POSE_IDLE
  sta b_pose,x
+-
+ lda b_offx,x
+ clc
+ adc #8
+ bpl +
+ sta b_offx,x
+ jsr BtFrame
+ ldx bt_cur
+ bra -
++
  stz b_offx,x
  rts
 @enemy:

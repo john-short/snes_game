@@ -576,7 +576,10 @@ pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx,
 away from the hand (KO). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
 follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in `$A5`/`$AB` (`BattlePartyPtr`), 11-13
 of all four in `$F1` (`BattlePartyPtr2`; `PARTY_BANKS`). The attack (`BtAttackAnim`) runs wind-up (pull back 3 px, hold
-5 frames), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 6, follow-through (8 frames easing back), idle;
+7 frames), a dash out of the line in the ready pose (8 px a frame until the hero's centre is 16 px short of the strike
+mark `BT_STRIKE_X` = 150; Mira's slot needs none), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 10,
+follow-through (8 frames easing back), then back to the slot at 8 px a frame (sprite review r4: strikes read as 1-2 px
+shifts, and Tamsin's shot from her slot crossed the hero beside her). Hero FX at `OR_CASTER` follow `b_offx` (`FxCentre`);
 victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victory is their own (Osk plants the
 harpoon, Tamsin holds a smoking pistol by the shoulder; r14: Osk punches from a crouch then leaps with the harpoon up, Tamsin
 holds the pistol down smoking then raises it in a jump). Tamsin's pistol is `battle_rig.PISTOL_LEN()` px (8 since r15; 10 read as a sword). Idle overrides in R11 use key 0 and carry into the breath frame 10.

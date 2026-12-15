@@ -1375,6 +1375,9 @@ FxCentre:
  sta s_x
  cpx #SLOT_ENEMY*2
  bcs +
+ clc                     ; a hero's FX follow its step out of the line (sprite review r4 P1-2:
+ adc b_offx,x            ; Tamsin's muzzle flash stayed at her slot and landed on the hero beside her)
+ sta s_x
  lda b_y,x
  clc
  adc #12
