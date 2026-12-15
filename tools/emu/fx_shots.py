@@ -8,6 +8,7 @@ usage: fx_shots.py STATE FORMATION BACKDROP OUT 'mira:Glimmer,Radiance;osk:Ripti
   --frames N     stop after N frames (default 9000)
   --every K      keep every K-th frame (default 2)
   --strip        after the fight, write OUT/strip_<n>_<art>.png: 12 frames from each cast
+  --enemy-art A  every enemy uses enemy Art A on its turns (RAM test hook dbg_eart)
 
 The ROM copy gets one encounter group rewritten to hold FORMATION on BACKDROP; the
 fight is forced by poking the encounter counter, then the bot picks the listed Arts
@@ -46,6 +47,7 @@ def main():
     ap.add_argument('--every', type=int, default=2)
     ap.add_argument('--strip', action='store_true')
     ap.add_argument('--enemy-hp', type=int, default=0, help='set every enemy to this HP once the fight starts')
+    ap.add_argument('--enemy-art', default='', help='every enemy uses this enemy Art (test hook dbg_eart)')
     a = ap.parse_args()
     S = json.load(open(a.rom[:-4] + '.sym'))
     os.makedirs(a.out, exist_ok=True)
@@ -114,6 +116,8 @@ def main():
             if dump:   # FXDUMP=sym,sym,...: their 16-bit values every frame in OUT/dump.txt
                 dumpf.write(f'{fr[0]} ' + ' '.join(f'{k}={d.r16(k.split("+")[0], int(k.split("+")[1]) if "+" in k else 0):04x}' for k in dump) + '\n')
     poke16('enc_table', g); poke16('enc_counter', 1); poke16('battle_bg', ORDER.index(a.backdrop))
+    if a.enemy_art:   # ArtTable = the party's Arts, then the enemies' (datac.py); the AI byte is index + 1
+        poke16('dbg_eart', len(G.ARTS) + [x[0] for x in E.ENEMY_ARTS].index(a.enemy_art) + 1)
     w[S['map_flags']] |= 1
     fight = {S['SONG_BATTLE'], S['SONG_BOSS']} | {S['SONG_' + f['song'].upper()] for f in F if f.get('song')}
     if a.entry:   # record the field-to-battle transition too, every frame, in OUT/entry/

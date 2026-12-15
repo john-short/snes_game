@@ -45,6 +45,7 @@ RULE_WIN   = $0007          ; won once this many enemies are down (0 = all)
 RULE_STOP  = $0008          ; won when the first enemy drops to 25% HP
 RULE_SING  = $0010          ; Mira's only command is Sing; the others hold; enemies don't act
 RULE_QUIET = $0020          ; no fanfare, EXP or gold: the script carries on
+RULE_STOPPED = $0040        ; set at run time: the stop sequence (FX_STOP) has played
 
 ; targets: 0-6 slot, or one of these
 TGT_ALL_ENEMIES = $10
@@ -329,5 +330,7 @@ FX_ITEM = 7
 FX_BOSS_IN = 8
 FX_BOSS_OUT = 9
 FX_VICTORY = 10
+FX_SING1 = 11                        ; the Warden's song: verses 1-4 (11-14)
+FX_STOP = 15                         ; RULE_STOP: the first enemy's clock stops
 ART_SPARK = 12                       ; gamedata.ARTS index (a fire bomb item plays Spark's effect)
 BT_BG1MAP = $7E6800                  ; 32x32 BG1 tilemap shadow (2 KB; after mt_tiles, which ends at $7E6200)
