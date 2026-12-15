@@ -308,7 +308,6 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 - Mira's lantern: on the wells, crown and heart, from `WL_MIRA` until `CL_CROWN`, a fixed-colour subtract
   (`CLK_DIM`, one less on the crown, already the darkest room) on BG1/BG2/OBJ/backdrop. `DimTick` re-reads the flags every 8 frames and steps one level, so the
   light drains while the scene that sets `WL_MIRA` plays, and comes back at `CL_CROWN`, with no script op.
-- `HwPause` (StartBattle) also stops a running tick wave (ch7 off), or the battle's VRAM uploads are lost.
 - `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
 - Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and

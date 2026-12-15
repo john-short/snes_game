@@ -325,7 +325,7 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
-- Art r5 fixes: the Regulator fight in play (tick HDMA ran into the battle), wells map group `well_quiet` so the
+- Art r5 fixes (the Regulator-in-play bug, tick HDMA into battle, is the main build's fix): wells map group `well_quiet` so the
   solo fights show `clock_well` (now with the floor dial and light from above), Pell's key plate instead of chalk
   digits, a gear rim behind the Warden's face, lamp pools, Mira's well shaded. Open: heart reveal text boxes over
   the face (build thread), the Regulator field prop's size.
