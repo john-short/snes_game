@@ -52,8 +52,6 @@ map:
   .,\|-2\3-2\|-;.
   .4555555555556.
   ...............
-signs:
-  6 10 e8_ep_mitten
-  7 10 e8_ep_mitten
-  8 10 e8_ep_mitten
+npcs:
+  6 9 coathook down still e8_ep_mitten
 init: e8_ep_hook

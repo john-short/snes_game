@@ -10,6 +10,15 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Main build, Dec 15 (towers art r4 share)
+- Mire fog (light.asm): the rolling fog banks are one even veil now (FogProfile flat 1); they read as full-width
+  olive stripes. The lit ring is only a breath paler than the clear centre, and the thick-fog backdrop FOG_C0 is one
+  soft step above it, so the three regions no longer read as hard stepped rings. The square dither patches are
+  painted art (towers thread).
+- Veil Lantern: the diagonal gold cables are gone from every floor (ts_tower_lantern `cables`), and the beams are
+  wider (BEAM_W 4) and near-white (shafts.py BRIGHT 6). A true bright core needs a third window: the two windows
+  already carry two beams per line.
+
 ## Main build, Dec 15 (coordinator asks)
 - The Regulator fight reached in play drew the field's tiles and no boss when it began during the Deep Clock's tick
   (HDMA ch7 into INIDISP undid forced blank, so the battle's VRAM uploads were lost). HwPause now stops the tick
@@ -653,6 +662,8 @@ What changed and why: docs/ECONOMY.md.
   pillow and kit bag; Rime's `rimeflags` are big rectangular flags (32 px period, rime joints, frost cracks), not
   Voronoi cobble; the Drowned Stair's landings and the Rime keeper's study (rime_2) are squared rooms (gate_lo
   1013 -> 707 tiles); sluice chains end in ring-bolts; the quarterdeck wheel is darker; the cracked pane is teal.
+- Mire sunken boards (art r4, Dec 15): the drowned runs are dark planks a shade of deep water with a few edge
+  glints, not dithered glint dots (under the fog they read as square dither patches, a render bug).
 - Art r4 P2 (Dec 15, milestones/ch7-towers-art-r4/): Gale barracks and lamp room on planks, the wind hall on worn
   flags (the floors were the walls' brick); the camp's hearth ring is bigger, the kit bags are knapsacks, a tarp and
   wet-rock scree patches break up the throat floor; the hold's wall is the hull's own oak strakes and frames
@@ -2035,8 +2046,12 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Speakers on screen: the Kestrel cabin (Osk and Pell come up the hatch for the nest and the log), ep_gallow (Durrow,
   Teo and Bessa spawned, Teo walks, emotes).
 - ep_morning: Mira kneels, gets up and goes to Hob; the others fan out on arrival. ep_roof: Tamsin beside Imogen.
-- Still open: box over the Gale lens/Rime cage, ep_hook mitten, Tidewives' procession, mosaic transitions, save prompts
-  inside scenes, Bessa's net and Hob's stick props, ships not in the ep_gallow shot.
+- Follow-up (same day): the Gale and Rime relights keep the box at the bottom (lens and beam clear); ep_hook has a
+  coat-hook post (NPC `coathook`, 6,9) and the mitten appears on it (`coathook_m`); the Tidewives walk up the chancel
+  steps past Mira and sit; the flashback `memory` mosaic stops at 6 px blocks (16 px read as garbage tiles). The two
+  "save prompts in a scene" are shrines the player talks to (Rime isle, Meridian), not part of a scene. Still open:
+  Bessa's net and Hob's stick props, ships not in the ep_gallow shot, the boss-entry mosaic before the Hoarfrost
+  (battle FX).
 
 ## Cutscene staging r5 (review r5 6.5/10 fixes, milestones/cutscene-r5, Dec 15)
 - Hask: Osk's palette no longer cycles with the faces (SprPalSlot moves a palette out of slot 7 when matched).

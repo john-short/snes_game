@@ -678,6 +678,24 @@ merge, since an edit to the same line by two threads keeps both versions.
   `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/8, green and blue x3/4: halved after review r3), then
   restored. The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
   Anything that rewrites hero palettes mid-battle must happen while no hero is flashing, or it is undone on restore.
+- **Screen tints and flashes stop at the stage (FX review r4 "window wash").** HDMA ch7 writes CGADSUB per line
+  (FxMathHdma: `cgadsub_shadow` down to FX_STAGE_BOT = 152, then 0), so colour math never reaches the status
+  windows; FxOff clears ch6 and ch7 (`and #$3F`). Mode 7 fights don't use it (their ch1/ch3).
+- **Every normal enemy death ran at 30 fps** (Archive fights 11% lag): the dissolve cleared 224 window lines and
+  ran FxSpan (~1.5 scanlines) per picture line, and BtLighten re-whitened 15 colours (~80 scanlines) in the same
+  frame. Now, once a dissolve-only table is up, odd `bt_frame`s clear the back buffer (not shown) and re-whiten,
+  even ones shred and show it; FxShredLines walks an 8.8 position (no divide per line), skips the lines it keeps
+  for sure (position >= p*4/3), gathers hidden lines into FxSpanRun runs and stops testing once a line is hidden
+  for sure (bottom up). Measure with per-part scanline probes over a chain fight, not the NMI PC sampler: the
+  sampler only shows where a late frame ended (OamPut), not what made it late.
+- **Div16 uses the hardware divider** when the divisor is < 256 (damage digits divide by 10); the shift loop is
+  kept for bigger divisors. The victory count-up redraws its numbers every other frame.
+- **Clearing popups doesn't clear OAM**: only BtDrawSprites rebuilds it, and nothing ran a battle frame between
+  BtActionEnd and the next caption, so numbers hung into the next action (FX review r4). BtActionEnd now clears the
+  popups, hides the caption and runs one BtFrame. Hero numbers 2 and 4 sit 14 px lower (party-wide heals).
+- **Enemy hit flash**: the first 2 frames go 3/4 of the way to white per channel (`31 - (31-c)/4`, one
+  eor/lsr/and/eor per colour: `t5 = 33` in BtWhitenEnemyPal), then the half-white frames; the half flash alone
+  read as translucent ghosting on bosses.
 
 ## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
 - **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with
@@ -1011,3 +1029,4 @@ merge, since an edit to the same line by two threads keeps both versions.
 - The stage `ring` (BG1/BG2 HOFS shear) reads as screen tearing on a big flat dial (Ch8 art r11, 3/3): use it on busy
   scenes only. The Mode 7 face plane is at 250/256 chars: a shaft/seam crossing the face's tiles or straddling two tile
   rows costs a tile per crossing; keep new wall pieces off the face's columns and inside one 8 px row.
+- MOSAIC sizes over ~6 px read as garbage tiles in a cutscene, not as a blur (review r6): the flashback `memory` ramp stops at size 5 (`MEM_MOS`, hwfx.asm).

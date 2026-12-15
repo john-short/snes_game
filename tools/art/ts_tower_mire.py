@@ -140,11 +140,15 @@ def paint_boards(col, pts, width, xs, ys, seed, ghost=False, water=None):
     PL = 4.0
     plank = np.floor(s / PL).astype(int)
     if ghost:
-        # planks seen through black water: their joints as dim glints, dithered
-        g = m & (((s % 4) < 1) | (d > half - 1.5)) & (bay < 0.45)
+        # (art r4: the dithered glints read as square dither patches, a render bug) planks seen through
+        # black water: the drowned boards a shade of deep water, the gaps between them the bog itself,
+        # and only a few glints where the wet edge catches the light, no dither
+        body = m & ((s % 4) >= 1) & (d <= half - 1)
+        glint = m & (d > half - 1.6) & (d <= half - 0.6) & ((np.floor(s) % 7) < 2)
         if water is not None:
-            g &= water
-        col[g] = GLINT
+            body &= water; glint &= water
+        col[body] = DEEP
+        col[glint] = GLINT
         return np.zeros(xs.shape, bool)
     # the signed side of the line: -1 left (north/west when walking east/south)
     sx, sy = -uy, ux
