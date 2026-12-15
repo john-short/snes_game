@@ -636,6 +636,9 @@ What changed and why: docs/ECONOMY.md.
   pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
+- Round 4 (Dec 15): battle menu stalls: the status window and command box are cached and repaint only what
+  changed (tap stall histogram 3-7 frame runs gone: 13x3, 3x5, 3x7 before, none after). Save files carry meta
+  (FORMATS.md): version, chapter, build stamp, location; saves from other builds show "Older save"/"Older build".
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,

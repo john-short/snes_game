@@ -599,6 +599,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   lost (WaitFrame consumes it). The battle status canvas (126 tiles at 256+) merged into the message range made
   each sync ~8 frames and the bots' boss win rates fell (Vash 100% -> 44%). It now has its own range
   (`vwf_lo2/hi2`), uploaded only when the main range is empty: keep big, often-redrawn canvases out of the main range.
+- Battle menu taps used to stall 3-7 frames because every step re-rendered the whole command box and status
+  window through VWF. Cache what was drawn and repaint only changed rows (bt_draw `BtsRow`, `BtCmdCanvas`). To
+  find a stall, sample `nmi_ready` once per emulated frame: runs of 0 are lag frames (one run per tap = its cost).
 - Menu RAM (`$1800+`, menu.inc) is shared with battle RAM, so after a fight every menu var holds battle data. A
   var that a per-frame routine reads (like `m_faces` in `MnDrawPortraits`) must be cleared in `MnBegin`: a stale
   `m_faces` drew junk faces and clobbered t4-t6 under other menus' loops.

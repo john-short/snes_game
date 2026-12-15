@@ -120,6 +120,11 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 
 The battle status canvas has a second dirty range (`vwf_lo2/hi2`): `VwfNmiUpload` sends it only when the main
 range is empty (and `bg3_alt` is set), and `VwfSync` never waits for it.
+Both battle canvases are cached so a menu step does not repaint them: the status window keeps a 16-byte row
+image per slot at `BTS_CACHE` ($7EA600; `BTS_VALID` $7EA640) and `BtsRow` repaints only rows whose name, HP,
+LP or icon changed (cursor-only changes touch column 0). The command box keys on its string pointer
+(`BTC_KEY` $7EA642): same text means remap cells and move the cursor glyph (`BtCmdCursorMove`). `BtStatusReset`
+in battle init invalidates both. Measured stalls on a menu tap: 3-7 frame runs gone (profile in GOTCHAS).
 
 A routine that draws on its own canvas while another is open (Yes/No over the dialogue, the battle names) pushes the
 pen vars `vwf_x..vwf_base` and pops them after, **except `vwf_lo`/`vwf_hi`**: those hold the pending upload range,
