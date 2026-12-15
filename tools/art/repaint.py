@@ -108,46 +108,82 @@ def mira_features(img, expr=None):
 
 def pell(p):
     """Pell: a boy of seventeen, broad round face, short soft jaw, snub nose, big grin, a shock of
-    spiky blond hair, ears that stick out a little."""
-    face = [(15.4, 12.0), (23.0, 10.0), (31.0, 10.6), (34.0, 14.6), (34.8, 19.0), (34.2, 24.0), (32.6, 27.8),
-            (29.6, 30.6), (25.0, 31.8), (20.4, 30.8), (17.2, 28.2), (15.8, 23.0), (15.0, 17.0)]
-    p.fill([(13.0, 17.4), (15.8, 16.6), (16.4, 23.6), (14.0, 23.0), (12.6, 20.0)], S2, tag='ear')       # near ear
-    p.fill([(13.6, 18.6), (15.0, 18.4), (15.2, 21.6), (14.2, 21.4)], S0, clip='ear')
+    spiky blond hair falling in points over the brow, ears that stick out a little."""
+    face = [(14.6, 11.0), (22.0, 8.6), (31.0, 9.4), (34.6, 13.6), (35.4, 19.0), (34.8, 24.4), (33.0, 28.6),
+            (29.8, 31.6), (25.0, 33.0), (20.0, 31.8), (16.6, 28.8), (15.0, 23.4), (14.2, 17.0)]
+    p.fill([(12.0, 17.6), (15.0, 16.8), (15.8, 24.0), (13.4, 23.6), (11.8, 20.6)], S2, tag='ear')       # near ear
+    p.fill([(12.8, 18.8), (14.4, 18.6), (14.8, 22.2), (13.6, 22.0)], S1, clip='ear')
     p.fill(face, S2, tag='face')
-    p.fill([(17.2, 28.2), (20.4, 30.8), (25.0, 31.8), (29.6, 30.6), (28.6, 33.0), (23.6, 34.0), (19.0, 32.0)],
+    p.fill([(16.6, 28.8), (20.0, 31.8), (25.0, 33.0), (29.8, 31.6), (29.0, 34.6), (23.6, 35.0), (18.6, 33.0)],
            S0, clip='neck')
-    p.fill([(30.4, 15.0), (34.8, 19.0), (34.2, 24.0), (32.6, 27.8), (29.6, 30.6), (30.0, 25.0), (31.0, 20.0)],
-           S1, clip='face')
-    p.fill([(17.6, 27.0), (21.0, 29.8), (25.0, 30.8), (29.6, 30.0), (29.6, 30.6), (25.0, 31.8), (20.4, 30.8)],
-           S1, clip='face')
-    p.fill([(18.4, 12.0), (27.0, 11.0), (27.6, 13.6), (19.6, 14.6)], S3, clip='face')
-    p.fill([(18.0, 21.6), (23.0, 21.2), (23.6, 24.0), (19.2, 24.6)], S3, clip='face')                   # round cheek
-    p.fill([(28.4, 18.0), (29.6, 18.0), (30.4, 23.0), (28.6, 23.4)], S1, clip='face')                   # short nose
-    p.fill([(27.0, 23.4), (30.6, 23.0), (30.0, 24.6), (27.6, 24.6)], S1, clip='face')
-    p.fill([(19.4, 17.0), (25.4, 16.8), (25.0, 20.4), (19.6, 20.2)], S1, clip='face')
-    p.fill([(29.6, 17.0), (32.8, 17.2), (32.6, 19.8), (29.8, 19.8)], S1, clip='face')
-    # spiky hair: a crown of points, lit on the near side
-    spikes = [(13.0, 14.0), (11.0, 9.0), (15.0, 9.6), (14.6, 4.0), (19.0, 7.0), (20.6, 1.6), (24.0, 6.0), (27.0, 1.4),
-              (28.6, 6.0), (32.6, 2.6), (32.4, 8.0), (36.4, 7.0), (34.8, 11.4), (37.0, 13.6), (33.6, 14.0),
-              (31.0, 12.0), (27.0, 13.0), (23.0, 12.0), (19.0, 14.4), (16.4, 17.4)]
-    p.fill(spikes, H1, tag='hair')
-    p.fill([(11.0, 9.0), (15.0, 9.6), (14.6, 4.0), (19.0, 7.0), (20.6, 1.6), (22.0, 6.0), (18.0, 10.0),
-            (15.0, 13.0)], H2, clip='hair')
-    p.fill([(31.0, 12.0), (27.0, 13.0), (23.0, 12.0), (19.0, 14.4), (16.4, 17.4), (16.0, 14.0), (22.0, 10.6),
-            (28.0, 10.6), (33.0, 10.0), (33.6, 14.0)], H0, clip='hair')
-    for pts in ([(24.0, 6.0), (22.0, 10.0)], [(28.6, 6.0), (27.0, 10.0)], [(32.4, 8.0), (31.0, 11.0)]):
-        p.line(pts, H0, 0.6, clip='hair')
+    p.fill([(31.0, 13.0), (34.6, 13.6), (35.4, 19.0), (34.8, 24.4), (33.0, 28.6), (29.8, 31.6), (30.6, 26.6),
+            (31.6, 20.4)], S1, clip='face')                                                     # far plane
+    p.fill([(18.0, 29.0), (21.6, 31.0), (25.0, 31.8), (29.8, 30.8), (29.8, 31.6), (25.0, 33.0), (20.0, 31.8)],
+           S1, clip='face')                                                                     # under the jaw
+    p.fill([(16.6, 20.4), (23.8, 20.0), (25.0, 22.2), (21.6, 25.4), (17.4, 25.0)], S3, clip='face')  # cheek
+    p.fill([(28.6, 19.4), (30.0, 19.4), (30.8, 23.6), (28.6, 23.8)], S1, clip='face')                # snub nose
+    p.fill([(27.4, 23.6), (31.0, 23.2), (30.4, 24.8), (28.0, 24.8)], S1, clip='face')
+    # hair: one mass over the skull, spikes on top, a fringe of points over the brow
+    hair = [(11.6, 15.0), (10.4, 9.6), (14.2, 10.0), (13.6, 4.6), (18.6, 7.4), (20.2, 2.0), (23.8, 6.4),
+            (27.0, 1.8), (28.8, 6.4), (33.0, 3.2), (32.8, 8.4), (37.2, 7.6), (35.6, 11.8), (37.4, 14.4),
+            (34.4, 14.2), (33.4, 16.4), (31.6, 13.6), (29.6, 16.2), (27.4, 13.6), (25.0, 16.0), (22.8, 13.6),
+            (20.2, 16.4), (18.2, 14.0), (16.4, 17.4), (15.4, 18.6), (14.0, 17.0)]
+    p.fill(hair, H1, tag='hair')
+    p.fill([(10.4, 9.6), (14.2, 10.0), (13.6, 4.6), (18.6, 7.4), (20.2, 2.0), (22.6, 6.0), (19.6, 9.4),
+            (16.0, 12.6), (13.0, 14.0)], H2, clip='hair')                                        # lit top
+    p.fill([(37.4, 14.4), (34.4, 14.2), (33.4, 16.4), (31.6, 13.6), (29.6, 16.2), (27.4, 13.6), (25.0, 16.0),
+            (22.8, 13.6), (20.2, 16.4), (18.2, 14.0), (16.4, 17.4), (17.0, 12.4), (24.0, 11.0), (31.0, 10.6),
+            (35.6, 11.8)], H0, clip='hair')                                                     # fringe shade
+    p.fill([(18.4, 12.6), (24.0, 11.6), (22.0, 13.0)], H1, clip='hair')
+    p.fill([(25.6, 12.0), (30.4, 11.4), (28.0, 12.8)], H1, clip='hair')
+
+
+PELL_EXPR = {     # near eye (19, 17), far eye (29, 17), brow row 16, mouth (22, 25)
+    None: (['_kkkkk_', 'kWWxxWk', '_Wxkxk_', '__mmm__'], ['kkkk', 'Wxxk', '_kk_'], ['_aaaaa'], ['aaa'],
+           ['_k_____k_', '__kWhWk__', '___kkk___', '_________']),
+    'happy': (['_kkkkk_', 'k_____k', '_mmmmm_', '_______'], ['kkkk', 'k__k', '____'], ['_aaaaa'], ['aaa'],
+              ['k_______k', '_kWWhWWk_', '__kDDDk__', '___kkk___']),
+    'sad': (['___kkkk', '_kkxxWk', '_Wxkxk_', '__mmm__'], ['kkk_', 'Wxkk', '_kk_'], ['____aa'], ['a__'],
+            ['_________', '_________', '__mkkkm__', '_m_____m_']),
+    'angry': (['kk_____', '_kkkkkk', '_Wxkxk_', '__mmm__'], ['kkkk', 'Wxkk', '_kk_'], ['aaa_aa'], ['_aa'],
+              ['_________', '_kkkkkkk_', '_kWhWhWk_', '__kkkkk__']),
+    'surprised': (['_kkkkk_', 'kWWxxWk', 'kWxkxWk', '_kkkkk_'], ['kkkk', 'Wxxk', 'kkkk'], ['aaaaa_'], ['aaa'],
+                  ['_________', '___kkk___', '__kDDDk__', '___kkk___']),
+}
+
+
+def pell_clean(img):
+    """Hand cleanup of the reduced repaint: one cheekbone plane under the eye, a straight far-side shadow, a
+    snub nose with a lit tip, a chin plane, no stray shade pixels (readers read cheek dither and freckles as
+    dirt)."""
+    for y in range(17, 31):
+        for x in range(15, 31):
+            if img[y][x] in (EDIT_CHARS.index('m'), EDIT_CHARS.index('h')):
+                put(img, x, y, 'l')
+    stamp(img, 16, 21, ['__hhhhh', '_hhhh__'])                        # near cheekbone plane
+    for y in range(18, 29):
+        for x in range(31, 34):
+            if img[y][x] == EDIT_CHARS.index('l'):
+                put(img, x, y, 'm')
+    stamp(img, 29, 20, ['_m', 'mm', 'hm', 'hm'])                     # nose: shade on the far side, lit tip
+    stamp(img, 27, 24, ['_kmm'])                                       # nostril + under-nose
+    stamp(img, 24, 29, ['_hhh_', 'mmmmm'])                             # chin plane
+    return img
 
 
 def pell_features(img, expr=None):
-    stamp(img, 19, 17, ['_kkkkk', 'kWWxWk', '_WxkW_', '__mm__'])      # wide, round, green
-    put(img, 21, 18, 'W')
-    stamp(img, 29, 17, ['kkkk', 'Wxxk', '_kk_'])
-    stamp(img, 19, 15, ['_bbbb'])                                      # light brows, raised
-    stamp(img, 29, 15, ['bbb'])
-    stamp(img, 23, 26, ['m_____m', 'kWWhWWk', '_smmms_'])            # grin: teeth split, lip shadow
-    for x, y in ((21, 22), (23, 23), (31, 22)):                       # freckles
-        put(img, x, y, 'm')
+    pell_clean(img)
+    near, far, brow, fbrow, mouth = PELL_EXPR[expr]
+    _clear(img, 19, 16, 7, 4)
+    _clear(img, 22, 25, 9, 4)
+    _clear(img, 29, 18, 3, 1)
+    stamp(img, 19, 17, near)
+    if expr is None:
+        put(img, 21, 18, 'W')
+    stamp(img, 29, 17, far)
+    stamp(img, 19, 16, brow)
+    stamp(img, 29, 16, fbrow)
+    stamp(img, 22, 25, mouth)
     return img
 
 
@@ -209,7 +245,7 @@ def tamsin_features(img, expr=None):
 
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'mira', 'tamsin'}
+DONE = {'mira', 'pell', 'tamsin'}
 
 
 def express(key, base, expr):

@@ -8,7 +8,7 @@ expression did not change the generated face (so brows, eyes and mouth still mov
 """
 
 MAPS = {}
-# mira and tamsin: from tools/art/repaint.py (own head painted at 8x), then hand-cleaned here.
+# mira, pell and tamsin: from tools/art/repaint.py (own head painted at 8x), then hand-cleaned here.
 
 MAPS['mira'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
@@ -63,44 +63,44 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 
 MAPS['pell'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-k.....................k.......................kk
-k...............k.....kck...k..................k
-k..............kck...kcbk.kck..................k
-k.............kccbk.kccbkkcbk..k...............k
-k...........k.kcccbkkccbbkccbkkck..............k
-k..........kckcccccbccccbbcccbbcbk.............k
-k..........kcccccccccccbbccccbbbbk.............k
-k.........kccccbbccccccbbcccbbbbbk.............k
-k.........kcccbbbccccbbbbccbbbbbak.............k
-k.........kbcbbaabbcbbbbbbbbbbbbak.............k
-k.........bbbbalabbbabbbbabbbabak..............k
-k.........bbbbalaallabhbballbaabk..............k
-k.........bbaaalllhhlabhhllllabkabk............k
-k.........baaaclalhhhhhlllllllllllk............k
-k.........aabbcaallllhhlllllllllllk............k
-k.........kbbbcaalllllllllllllllllk............k
-k..........bbblaalllmaaalllllmaallk............k
-k..........bbbballllkkkklllllmmmlkk............k
-k..........mmmaalllkWxxWkllllmkkkk.............k
-k..........mmmlllllkWxkWklhllmxkkk.............k
-k.........mmsmllllllmkkmllhmllxmkk.............k
-k.........kmssllllllllllllhmllllk..............k
-k..........msmllllllllllllhmllllk..............k
-k..........kmmllllllllllllhmllllk..............k
-k...........kklllllllmlllllmllllk..............k
-k...........k.lllllmllmllllmlllkk..............k
-k.............llllllllllsllmlllk...............k
-k.............llllllllllllsllllk...............k
-k.............lllllllslmmmmmlslk...............k
-k.............kkklllllsWWhWWslkk...............k
-k................klllllssssslkk................k
-k.................sllllllllllk.................k
-k.................ssslllllllsk.................k
-k..............zzzssssssllssssyk...............k
-k.........zzzzzzzzssssssssssssyyyyyyk..........k
-k......zzzzzzzzzzysssssssssssyxxyyyyyyyk.......k
-k...zzzzzzzzzyyyyysssssssssssyxxxxxxyyyyyyk....k
-k..zzzzzzyyyyyyyyyssssssssssyyxxxxxxxxxyyyyyyk.k
+kk............................................kk
+k...................k.....k....................k
+k...................k.....bk...................k
+k..................cck...bbk...bk..............k
+k.............k....ccck.bbbbk.bbk..............k
+k.............cck..cccbbbbbbbbbbk..............k
+k.............cccccccbbbbbbbbbbbk..............k
+k.............ccccccbbbbbbbbbbbbbbbbk..........k
+k.............ccccccbbbbbbbbbbbbbbbkk..........k
+k..........cccccccbbbbbbbbbbbbbbbbbk...........k
+k..........bcccccbbbbbaaaaaaaaaaaabk...........k
+k..........bccccbaabbbbaaaabbaaaaaak...........k
+k..........bbcbbbaaaaaaaaaaaaaaaaakkk..........k
+k..........kbbbbbaaaaallaaalaaamaak............k
+k...........kbbbbalaalllaalllalmmak............k
+k............bbbblllaaaaallllaaammk............k
+k...........llbbllllkkkkkllllkkkkmk............k
+k...........lllllllkWWxxWklllWxxkmk............k
+k...........lmllllllWxkxklllllkkmmk............k
+k...........lmmllllllmmmllllllmmmmk............k
+k...........kmmlllhhhhhllllllmmmmmk............k
+k............llllhhhhllllllllhmmmmk............k
+k............kkllllllllllllllhmmmmk............k
+k..............kllllllllllllkmmmmkk............k
+k...............lllllllklllllklmmk.............k
+k...............llllllllkWhWkllmmk.............k
+k...............lllllllllkkklllmkk.............k
+k...............kllllllllllllllkk..............k
+k................klllllllhhhllkk...............k
+k.................llllllmmmmmkk................k
+k.................ssmmmmlllmmk.................k
+k.................sssssmmmmssk.................k
+k.................mmsssssssssk.................k
+k..............zzzyyymsssssssxyk...............k
+k.........zzzzzzzzzmmmmmmmssyxyyyyyyk..........k
+k......zzzzzzzzzzyzymmmmmmssxyxxyyyyyyyk.......k
+k...zzzzzzzzzyyyyyzymmmmmmsyxyxxxxxxyyyyyyk....k
+k..zzzzzzyyyyyyyyyyzmmmmmssyyyxxxxxxxxxyyyyyyk.k
 kzzzzyyyyyyyyyyyyyyzmmmmmssxyyxxxxxxxxxxxyyyyyyk
 kzzyyyyyyyyyyyyyyyyyzmmmmsyxyyxxxxxxxxxxxxxxyyyk
 kzyyyyyyyyyyyyyyyyyyzmmmmsyyyyxxxxxxxxxxxxxxxxyk
@@ -1202,7 +1202,6 @@ def pixels(key):
 # key: (near lid x, y), (far lid x, y), iris char. Rows start at (x-1, y-1); '_' keeps, I iris,
 # M/S skin shadow tones.
 BIG_EYES = {
-    'pell': ((20, 19), (30, 19), 'x'),
     'orla': ((23, 16), (31, 16), 'y'),
     'corvane': ((22, 21), (30, 21), 'y'),
     'rhee': ((19, 16), (29, 16), 'D'),

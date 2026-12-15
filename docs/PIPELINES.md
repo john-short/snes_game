@@ -77,8 +77,9 @@ expression (`MIRA_EXPR`, `TAMSIN_EXPR`: eyes, brows, mouth; the region is cleare
 from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `build_face`). Run
 `python3 tools/art/repaint.py KEY /tmp/rp`, hand-finish the `.txt`, paste it into `hand_faces.MAPS`, and add KEY to
 `repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
-ones, and the face leaves BIG_EYES. Done: mira, tamsin. A repaint merges only if it beats the old face on a 3-reader
-blind A/B median (Pell's first try lost: cheek dither and freckles read as dirt).
+ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin. A repaint merges only if it beats the old face on a 3-reader
+blind A/B median (Pell's first try lost 2-1: cheek dither and freckles read as dirt; the redo with a fringe, one cheekbone plane, a
+straight far shadow and a curved 3-row grin won 3-0, 6 vs 4).
 `cloth_folds` then adds coat creases to every face, hand-finished or not: two broad dark wedges (`FOLD_WEDGES`,
 one ramp step down below y 36) instead of the old scattered `FOLDS` pixels, which readers called dither noise; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
