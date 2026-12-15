@@ -216,6 +216,20 @@ def mud64_tex(seed):
     return c
 
 
+def silt_tex(seed):
+    """Settled silt: the cracked mud's colours, low contrast, tiling at 16 px; two hairline cracks
+    that break off, so open ground reads quiet next to the plates (Shoals, ch5-6 field art r1)."""
+    c = K.tex(16, 16, [MUD[1], MUD[2], MUD[2], MUD[2]], scale=5, seed=seed, contrast=0.45)
+    r = random.Random(seed)
+    for (x, y, dx, n) in ((2, 4, 1, 6), (9, 11, -1, 5)):
+        for k in range(n):
+            xx, yy = (x + k * dx) % 16, (y + (k // 2)) % 16
+            c.px[yy][xx] = MUD[0]
+    for _ in range(5):
+        c.px[r.randrange(16)][r.randrange(16)] = MUD[3]
+    return c
+
+
 def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8, prefix='trail', depth=0, edge=None, edge2=None,
                  rim=None, rim_w=3.0, rim_out=None):
     """Edge cells for shallow (2:1) and steep (1:2) runs of an auto-tiled
@@ -813,6 +827,12 @@ PATCH_STAMPS = {
     'salt_b': (4, 3, [(2.0, 1.5, 1.7, 1.2)], 43),
 }
 # which stamps go in which tileset (see build_seabed)
+ROAD_RECOLOUR = {     # Flats tan -> the pilgrim road's grey-olive packed earth (palettes 1-3)
+    '#2a2018': '#1e2018', '#4a3e30': '#3a3c2e', '#6c5c46': '#4c5040', '#887656': '#5e624c', '#a28e6a': '#70745a',
+    '#bca984': '#868a6c', '#d4c4a0': '#a0a284', '#5e5040': '#504e41', '#7a6a50': '#686652', '#584a38': '#4a4839',
+    '#9a8a70': '#86846d', '#3a3024': '#33312a', '#4e4232': '#45433a', '#665844': '#5a5848', '#cfc6ae': '#c4c2ae',
+    '#c8b898': '#b6b49a',
+}
 ROAD_SET = {'pond_r', 'islet_r', 'islet_s', 'bar_a', 'bar_b'}
 BOTH_SET = {'wetp_a', 'wetp_b', 'pond_c'}
 FLATS_DROP = {'salt_b', 'wetp_a', 'wetp_b', 'pond_a', 'pond_b', 'pond_d', 'islet_a'}   # tile budget: the 64-px crack network (mud64_tex) and 2:1 trail pieces
@@ -986,7 +1006,18 @@ def build_seabed(outdir=None, name='seabed'):
         if not road and nm in FLATS_DROP:
             return False
         return (nm in ROAD_SET) == road or nm in BOTH_SET
+    heath = name == 'seabed_road'
     for i, pal in enumerate(PALS, 1):
+        if heath and i <= 4:
+            # the pilgrim road's own ground (early-art r4): raised old seabed gone to packed earth and
+            # heath, grey-olive instead of the Flats' tan; kelp heaps become heather and samphire
+            if i < 4:
+                pal = [hexcol(ROAD_RECOLOUR.get('#%02x%02x%02x' % tuple(c), '#%02x%02x%02x' % tuple(c))) if k else c
+                       for k, c in enumerate(pal)]
+                if i == 1:
+                    pal[2] = hexcol('#565a46')     # CRACK: the Flats' crack network fades to faint packed seams
+            else:
+                pal = pal[:2] + [hexcol(h) for h in ('#33262c', '#553a48', '#7a5466', '#6e7c44')] + pal[6:]
         if i == 1 and not road:
             # the Flats use palette 1's WET slots for damp mud only (wet_tex stamps are road-only):
             # warmer, more saturated dark browns so seepage doesn't read as cloud shade (art-r5 D2)
@@ -1021,6 +1052,12 @@ def build_seabed(outdir=None, name='seabed'):
                                              seed=8, variants=1))
     for nm, c in slope_pieces(grit_tex(5), mud, depth=2).items():   # 2:1 and 1:2 trail runs (mapkit.slope_run)
         ts.add(nm, c)
+    if shoals:
+        # ch5-6 field art r1: the crazy-paving cracks covered the whole Shoals; open middles get a
+        # quieter fill of silt the last tide laid down (soft mottle, a few hairline cracks), its edge
+        # dithered into the cracked mud. ch5.shoals lays it where a noise field is low.
+        ts.add_terrain('silt', K.soft_quadrants(silt_tex(6), mud, depth=0, radius=6, soft=4.0, wobble=3.0,
+                                                seed=9, variants=1), attr=ENCOUNT)
     MUD_NAMES = ['mud', 'mud_b', 'mud_c', 'mud_flat'] + [f'mud{v}{qx}{qy}' for v in range(4) for qx in range(2)
                                                          for qy in range(2) if (v, qx, qy) != (0, 0, 0)]
     ts.canon = {n: 'mud' for n in MUD_NAMES if n != 'mud'}
@@ -1171,7 +1208,7 @@ def build_seabed(outdir=None, name='seabed'):
         if not want(nm):
             continue
         if nm.startswith('bar'):
-            cv, mask = S.patch_stamp(cw, ch, lobes, sd, grit_tex(9), M, soft=3.0, edge=MUD[4])
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, grit_tex(9), M, soft=5.0)   # no pale rim: it read as ice (ch5-6 art r1)
         elif nm.startswith('wetp'):
             cv, mask = S.patch_stamp(cw, ch, lobes, sd, wet_tex(2), M, soft=5.0)
         else:

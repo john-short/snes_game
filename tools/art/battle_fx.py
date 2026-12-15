@@ -922,6 +922,7 @@ ART_FX = {   # party arts
     'Hailfall': 'hailfall', 'Thunderhead': 'thunder', 'Lull': 'lull', 'Starfall': 'starfall',
     'Aim': 'aim', 'Rally': 'buff', 'Hamstring': 'debuff', 'Smoke Shot': 'smoke',
     'Field Dressing': 'mend', 'Broadside': 'broadside', 'Deadeye': 'deadeye',
+    'Grapeshot': 'broadside', 'Leviathan': 'anchor', 'Tidesong': 'lighthouse', 'Tempest': 'thunder',   # L36-39 Arts
 }
 ENEMY_FX = {
     'Pinch': 'bite', 'Peck': 'bite', 'Bubble Jet': 'bubble', 'Sting': 'sting', 'Screech': 'sleep_e',
