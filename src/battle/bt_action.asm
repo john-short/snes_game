@@ -672,8 +672,10 @@ BtActionEnd:
  lda #36
  jsr BtWait
  jsr BtBossDeaths
- jsr MsgHide
  jsr BtClearPopups
+ jsr MsgHide
+ jsr BtFrame               ; the numbers leave OAM with the caption (no frame ran
+                          ; until the next caption: FX review r4 lingering numbers)
  jsr BtDrawStatus
  rts
 

@@ -664,11 +664,14 @@ FX['starfall'] = S(
     ('quake', 2, 20), ('hitflash', 16), ('wait', 18), ('flash', 14, 4), ('wait', 6),
     ('untint', 12), ('wait', 12), ('pose', 0), ('end',))
 FX['keeper'] = S(
-    ('pose', 4), ('sfx', 'SHIMMER'), ('tint', SUB_STAGE, CW_ALL, 8, 8, 4, 10), ('wait', 8),
-    ('win', 1, W_BEAM, 4, 22, 0), ('tint', ADD_STAGE, CW_IN, 16, 14, 4, 6), ('wait', 10),
+    # a round firelit pool on the target while the stage darkens around it, then a warm
+    # bloom (the old flat yellow W_BEAM rectangle read as debug art, and its white
+    # flash washed the screen: FX review r4)
+    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_CONE, 18, 0, 0),
+    ('tint', SUB_STAGE, 0x20, 12, 10, 6, 10), ('wait', 10),
     ('sfx', 'FIRE'), ('spawn', 'keeper'), ('wave', 3, 30), ('hitflash', 16), ('quake', 2, 16),
-    ('wait', 16), ('flash', 20, 6), ('wait', 8), ('untint', 10), ('wait', 10), ('winoff',),
-    ('pose', 0), ('end',))
+    ('wait', 16), ('untint', 6), ('wait', 6), ('tint', ADD_STAGE, CW_ALL, 14, 8, 1, 2), ('wait', 6),
+    ('untint', 10), ('wait', 10), ('winoff',), ('pose', 0), ('end',))
 FX['mend'] = S(
     ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_COLUMN, 12, 0, 0),
     ('tint', ADD_STAGE, CW_IN, 4, 10, 4, 6), ('spawn', 'heal_up'), ('spawn', 'heal_glow'),

@@ -252,6 +252,33 @@ Div16:
  stz t2
  lda t1
  beq @divzero
+ cmp #256
+ bcs @soft
+ ; divisor < 256: the hardware divider (16 cycles; the shift loop cost ~400,
+ ; and battle damage digits divide by 10 per digit per popup every frame:
+ ; Archive fights lagged 10-15%, FX review r4)
+ lda t0
+ sta WRDIVL
+ A8
+ lda t1
+ sta WRDIVB
+ A16
+ nop                      ; 16 cycles: 8 nops + the loads
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ lda RDDIVL
+ sta t0
+ lda RDMPYL               ; remainder
+ sta t2
+ plx
+ plp
+ rtl
+@soft:
  ldx #16
 @loop:
  asl t0

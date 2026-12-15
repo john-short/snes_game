@@ -579,6 +579,13 @@ BtShowNumberOn:
  sec
  sbc #32                 ; (+4 below: the number's top at b_y - 28)
  sta t1
+ txa                      ; heroes 2 and 4 a row lower: party-wide heals put
+ and #$0002               ; four 3-digit numbers 24 px apart edge to edge
+ beq +                    ; (FX review r4)
+ lda t1
+ clc
+ adc #14
+ sta t1
 +
  ; find a free popup
  ldx #0
@@ -900,7 +907,18 @@ BtUpdateEnemyPals:
  sta b_fmode,x
  jsl FxDust
  lda b_fade,x
+ bra ++
 +
+ ; the fade steps every other frame: lighten on the frames the dissolve only
+ ; clears its table (odd bt_frame, bt_fx.asm FxWindows). 15 colours through
+ ; BtLighten cost ~80 scanlines, which put every death at 30 fps (FX review r4)
+ pha
+ lda bt_frame
+ lsr a
+ pla
+ bcs ++
+ jmp @next
+++
  ; fade the white back to a pale ghost of itself
  lsr a
  clc
@@ -917,7 +935,12 @@ BtUpdateEnemyPals:
  beq @restore
  and #$0004
  beq @restore
- lda #32                 ; the cheap half-to-white flash (BtWhitenEnemyPal)
+ lda b_flash,x           ; the first 2 frames 3/4 of the way to white (bright and
+ cmp #6                  ; opaque: the half flash alone read as ghosting, FX
+ lda #32                 ; review r4), then the cheap half-to-white flash
+ bcc +
+ lda #33
++
  sta t5
  jsr BtWhitenEnemyPal
  bra @next
@@ -1009,6 +1032,30 @@ BtWhitenEnemyPal:
  jsr BtEnemyPalPtr
  sty t6
  lda t5
+ cmp #33
+ bcc @half
+ ; the hit's first frames: 3/4 of the way to white per channel (31 - (31-c)/4)
+ ldy #2
+-
+ lda [ptr0],y
+ eor #$7FFF
+ lsr a
+ lsr a
+ and #$1CE7
+ eor #$7FFF
+ pha
+ tya
+ clc
+ adc t6
+ tax
+ pla
+ sta pal_buf,x
+ iny
+ iny
+ cpy #32
+ bne -
+ bra @dirty
+@half:
  cmp #32
  bcc +
  ; the hit flash: half way to white, every channel at once ((c >> 1) + 15
