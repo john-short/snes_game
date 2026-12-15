@@ -822,6 +822,10 @@ What changed and why: docs/ECONOMY.md.
   attack); KO collapses onto the forearms with the head hung and the weapon dropped (was a flat slab); brows and
   mouths per pose (angry / pain / happy, grit / shout / smile); Tamsin's coat shows a pale lining, brass hem and
   lighter lapels; Osk's KO lies lower (propped, he read as a resting dog).
+- Battle party r5 (milestones/battle-party-r5): Tamsin's hair and skin a step lighter (coat as agreed; ART_STYLE 2);
+  Osk's harpoon dark red with an amber edge, warm dark trousers, tail shorter and curling up; smears are wedges
+  from the hand; per-hero victory beat 2 and per-hero cast poses; Tamsin's wind-up cocked by the shoulder, a 7 px
+  muzzle flash.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
