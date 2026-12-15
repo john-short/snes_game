@@ -1408,7 +1408,28 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow3d, sallow3d_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+
+# Sallow r17: a hand repaint (hand_faces.MAPS, won 3-0 over the skull face). Its expressions stamp on that map:
+# near eye lid row 17 x 19-23, far eye x 28-30, brows row 16, mouth row 27 x 23-26.
+SALLOW_HAND = {   # expr: list of (x, y, rows)
+    'happy': [(19, 18, ['mkkkm']), (28, 18, ['kkm']), (21, 26, ['_k____k']), (22, 27, ['kWWWWk']),
+              (22, 28, ['lkkkkl'])],
+    'sad': [(19, 15, ['___b']), (22, 16, ['l']), (28, 15, ['b']), (28, 16, ['l']), (22, 27, ['lkkkkl']),
+            (22, 28, ['k____k'])],
+    'angry': [(19, 16, ['bb__']), (21, 17, ['cc']), (28, 16, ['_bb']), (28, 17, ['c']), (25, 15, ['m']),
+              (22, 27, ['kkkkkk']), (22, 28, ['s____s'])],
+    'surprised': [(19, 15, ['bccb']), (19, 16, ['llll']), (28, 15, ['cbb']), (28, 16, ['lll']),
+                  (19, 18, ['kWDWk']), (20, 19, ['kkk']), (22, 26, ['_kk_']), (22, 27, ['kDDk']),
+                  (22, 28, ['lkkl'])],
+}
+
+
+def sallow_hand_features(img, expr=None):
+    for x, y, rows in SALLOW_HAND.get(expr, ()):
+        stamp(img, x, y, rows)
+    return img
+
+PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow3d, sallow_hand_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 # Skull pass (r15): a face's own painter, then its skin re-shaded from the lit skull (skull.py) fitted to its

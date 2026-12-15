@@ -372,7 +372,7 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   while the player stands on ice and the next cell is free, ignoring the pad (a fight or a trigger mid-slide resumes it). Maps are RLE-compressed.
   BG1 and BG2 maps are 64x32 tiles, streamed a column or row at a time as the camera moves (`StreamMap`).
 - Actors: 16 slots, actor 0 = player. 16x24 sprite frames (192 bytes) are DMA'd when the shown frame changes.
-  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
+  Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ When all 8 are taken, `SprPalReclaim` reuses a slot that no active, visible actor wears (not slot 7, the face's).
   palette n XOR 4, so the first four (the leader and early NPCs) are in palettes 4-7, which colour math affects:
   cloud shadows, night and darkness shade them like the ground.
   NPC movement types: still, wander, pace_h, pace_v, face, swing (6, `MT_SWING`: a Deep Clock pendulum, see below); `+watch` (bit 7 of the move byte, `AF_WATCH`) gives
