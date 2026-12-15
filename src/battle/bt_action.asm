@@ -523,6 +523,9 @@ StrGuards: .db " stands guard.", 0
 ; verse's pages (lyrics, the hold line, Orla's answer) are shown one by one,
 ; and a kept light rises out of Orla. After the fourth verse she fades and
 ; BtCheckEnd ends the fight (bt_verse = 4).
+; keeper_v1's channels still muted after verse 2, 3, 4 (bit c-1 = MML channel c)
+SingMutes: .dw $00F0, $00E0, $0000
+
 BtActSing:
  .ai16
  ldx bt_cur
@@ -533,9 +536,11 @@ BtActSing:
  sta bt_verse
  cmp #2                  ; verse 1: the first layer is already playing (the formation's song)
  bcc +
- clc
- adc #SONG_KEEPER_V1 - 1
- jsl SpcPlaySong
+ dec a
+ asl a
+ tax
+ lda.l SingMutes-2,x     ; the layers still muted after this verse (keeper_v1 #mute)
+ jsl SpcMute
 +
  lda #SFX_SHIMMER
  ldx #1
@@ -815,6 +820,12 @@ BtAttackAnim:
  and #BF_BEAST
  beq +
  lda #SFX_CLAW           ; claws and beaks scratch (audio review r3 M7)
+ bra ++
++
+ lda b_flags,x
+ and #BF_BLADE
+ beq +
+ lda #SFX_SLASH          ; blades cut (Corvane, the marines; review ch7m2-ending P2)
  bra ++
 +
  lda #SFX_THUD
