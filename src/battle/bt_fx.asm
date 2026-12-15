@@ -307,11 +307,22 @@ FxEntry:
 
 FxIris:
  .ai16
- jsr FxTblInit
- lda #224
- sta fx_lim
+ ; its own table (both buffers): 112 two-line entries of WH0, WH1 (mode 1)
+ ldx #0
+-
+ lda #$0002
+ sta.l FX_WTBL,x
+ sta.l FX_WTBL+$400,x
+ inx
+ inx
+ inx
+ cpx #112*3
+ bcc -
+ lda #0
+ sta.l FX_WTBL,x          ; end
+ sta.l FX_WTBL+$400,x
  A8
- lda #$04
+ lda #$01
  sta $4360
  lda #$26
  sta $4361
@@ -338,6 +349,13 @@ FxIris:
  lda actor_y
  sec
  sbc cam_y
+ bpl +
+ lda #0
++
+ cmp #224
+ bcc +
+ lda #223
++
  sta fx_s+10
  ldx #0
 @f:
@@ -376,11 +394,7 @@ FxIris:
  lda fx_wbuf
  eor #$0400
  sta fx_wbuf
- jsr FxClearLines
- lda fx_s+22
- beq +
- jsr FxCircle
-+
+ jsr FxIrisRows
  lda fx_wbuf
  clc
  adc #FX_WTBL & $FFFF
@@ -536,6 +550,20 @@ FxTear:
  A8
  sta coldata_shadow
  A16
+ ; full white from frame 24: dim it toward black (15 - 2 a frame) instead of
+ ; holding white and cutting to black (FX review r3)
+ lda 1,s
+ sec
+ sbc #23
+ bmi +
+ asl a
+ eor #$FFFF
+ sec
+ adc #15
+ A8
+ sta inidisp_shadow
+ A16
++
  jsl WaitFrame
  plx
  inx
@@ -3038,85 +3066,110 @@ FxShCone:
 +
  sta fx_s+22               ; radius
 ; circle of radius fx_s+22 at (fx_s+8, fx_s+10) into the window table
-FxCircle:
+FxIrisRows:
  .ai16
+ ; Every band (2 lines) of the iris table: bands cb +- k (d = 2k lines from the
+ ; centre) get half-width hw, the largest with hw^2 <= r^2 - d^2, kept by
+ ; D = r^2 - d^2 - hw^2 >= 0 (adds only: the old per-line divide + multiply
+ ; took more than a frame at radius 200, so the iris ran at 30 fps; one line per
+ ; entry still took ~220 lines). Bands past the radius get an empty window.
  lda fx_s+10
+ lsr a
+ sta fx_s+10              ; centre band (0-111)
+ cmp #56
+ bcs +
+ eor #$FFFF
  sec
- sbc fx_s+22
+ adc #111
++
+ sta fx_s+20              ; last k with a band on screen
+ lda fx_s+22
+ sta fx_s+12              ; hw = r
+ stz fx_s+14              ; k = 0
+ stz fx_s+16              ; D = 0
+@d:
+ lda fx_s+14
+ beq @calc
+ asl a                    ; d = 2k
+ cmp fx_s+22
+ beq +
+ bcs @empty
++
+ asl a                    ; D -= d^2 - (d-2)^2 = 8k - 4
+ asl a
+ sec
+ sbc #4
+ eor #$FFFF
+ sec
+ adc fx_s+16
+ sta fx_s+16
+@w:
+ lda fx_s+16
+ bpl @calc
+ lda fx_s+12              ; D += 2hw - 1, hw--
+ asl a
+ dec a
+ clc
+ adc fx_s+16
+ sta fx_s+16
+ dec fx_s+12
+ bra @w
+@calc:
+ lda fx_s+8
+ clc
+ adc fx_s+12
+ cmp #256
+ bcc +
+ lda #255
++
+ xba                      ; right in the high byte
+ sta fx_s+24
+ lda fx_s+8
+ sec
+ sbc fx_s+12
  bpl +
  lda #0
 +
- sta fx_s+20               ; line
-@l:
- lda fx_s+20
- cmp fx_lim
- bcs @done
- sec
- sbc fx_s+10
- bpl +
- eor #$FFFF
- inc a
+ cmp #256
+ bcc +
+ lda #255
 +
- cmp fx_s+22
- bcs @past
- ; half-width = r * Circ[dy*64/r] / 64
- xba
- lsr a
- lsr a                    ; dy * 64
- sta $4204
- A8
- lda fx_s+22
- sta $4206
- A16
- nop
- nop
- nop
- nop
- nop
- nop
- nop
- nop
- lda $4214
- tax
- lda.l FxCirc,x
- and #$00FF
- sta $4202
- A8
- lda fx_s+22
- sta $4203
- A16
- nop
- nop
- nop
- lda $4216
- lsr a
- lsr a
- lsr a
- lsr a
- lsr a
- lsr a
- sta fx_s+18
- lda fx_s+8
- sec
- sbc fx_s+18
- jsr FxClamp
- sta s_x
- lda fx_s+8
+ ora fx_s+24
+ bra @put
+@empty:
+ lda #$00FF               ; left 255, right 0: nothing inside
+@put:
+ sta fx_s+24
+ lda fx_s+10
  clc
- adc fx_s+18
- jsr FxClamp
- sta s_y
+ adc fx_s+14
+ jsr @band
+ lda fx_s+14
+ beq +
+ lda fx_s+10
+ sec
+ sbc fx_s+14
+ jsr @band
++
+ inc fx_s+14
  lda fx_s+20
- jsr FxSpan
- inc fx_s+20
- bra @l
-@past:
- lda fx_s+20
- cmp fx_s+10
- bcs @done                ; below the circle
- inc fx_s+20
- bra @l
-@done:
+ cmp fx_s+14
+ bcs @d
+ lda fx_s+10              ; (the centre line again for the next frame)
+ asl a
+ sta fx_s+10
+ rts
+@band:
+ cmp #112
+ bcs @off                 ; (negative bands too)
+ sta fx_s+26
+ asl a
+ adc fx_s+26              ; band * 3 (no carry: < 336)
+ adc fx_wbuf
+ tax
+ lda fx_s+24
+ sta.l FX_WTBL+1,x
+@off:
  rts
 
 ; Death dissolves: every enemy with b_fdur hides its lines in order.

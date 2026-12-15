@@ -1577,6 +1577,8 @@ BtVicPanel:
  jsr VpMsgCentred
 +
  jsr VpPartyRows
+ jsl VwfSync              ; every row up before the count starts: VpCounts re-dirties
+                          ; lines 0-1 each frame, so a trailing upload never got past them
  ; count up
  lda bt_xp_sum
  ldx bt_xp_sum+2
