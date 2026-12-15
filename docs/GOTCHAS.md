@@ -1066,6 +1066,15 @@ merge, since an edit to the same line by two threads keeps both versions.
   The old clamp branch let y 30-35 through.
 - Sleep has its own look: `BtMemberPose` returns POSE_WEAK for ST_SLEEP (before the guard check) and BtDrawMember
   adds a drifting 8x8 `FXT_ZED` above the head.
+- The NMI sends the BG3 map with up to 56 VWF tiles (was 48), so a battle caption's whole 28x2 canvas goes up with
+  its map. MsgShow no longer VwfSyncs before mapping: the caption and the battle list both use tiles from 0, so a
+  caption canvas sent while the list was still mapped showed cut into the list rows (FX review r10 P1-1).
+- A `jsr BtFrame` right after the results panel's VpShow: without it the first count tick's redraw was in the
+  same NMI, and the panel stayed unseen for the whole count (r10 P1-2). The count is 16 ticks (~6 frames each).
+- Popups start at t1 >= POP_MINY (49) so the bounce's 13 px peak stays at y 40: clamping only the start let the
+  bounce carry the Warden arms' numbers under the caption (r10 P1-3).
+- Level-up cards: VpPromptWait blinks a down arrow in the panel's bottom-right cell (canvas tile 195) for 120 f.
+- Enemies don't cast a sleep Art when every living hero is already asleep (BtAllAsleepFor): they attack instead.
 - COLDATA writes of zero don't clear channels: a party Art's SUB tint over the Warden face met the ring's green and
   blue and read red. In the face phase, party-side subtract tints are forced to half-strength grey (`$E0`).
 - HDMA ch7's per-line CGADSUB is indirect: it reads `cgadsub_hdma` (copied by the NMI), never `cgadsub_shadow`.

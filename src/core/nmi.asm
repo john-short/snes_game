@@ -79,7 +79,7 @@ Nmi:
 
  ; ---- BG3 tilemap shadow ----
  ldx #168                ; VWF tiles this NMI (VwfNmiUpload): 2.6 KB (a whole dialogue page or battle list), or
- stx nmi_ptr+2           ; 768 bytes when the 2 KB map goes up too (never more than map + 48 tiles)
+ stx nmi_ptr+2           ; 896 bytes when the 2 KB map goes up too (never more than map + 56 tiles)
  lda bg3_dirty
  beq @nobg3
  ; a canvas clear of more than 48 tiles waiting: it goes up first, whole, and the map waits a frame. A box
@@ -96,11 +96,11 @@ Nmi:
  lda vwf_hi
  sec
  sbc vwf_lo
- cmp #48
+ cmp #56                 ; (56: a battle caption's whole 28x2 canvas goes up with its map, FX r10)
  A8
  bcs @nobg3
 +
- ldx #48
+ ldx #56
  stx nmi_ptr+2
  stz bg3_dirty
  lda #$80
@@ -127,7 +127,7 @@ Nmi:
  lda vwf_big             ; one whole 196-tile canvas in this NMI (the results panel's level-up pages: a
  beq +                   ; second canvas has no room; shown in two NMIs the page tore, unmapped it showed
  ldx nmi_ptr+2           ; blank: FX review r7). Not when the map went up too: then the next NMI.
- cpx #48
+ cpx #56
  beq +
  stz vwf_big
  ldx #200
