@@ -107,12 +107,12 @@ def clock_wisp():
     p.blob(20, 22, 13, 13, [2, 3, 4, 5, 6], rim=3)
     p.blob(20, 22, 10.5, 10.5, [10, 11, 12], flat=0.9)
     # the flame inside, rising, licking past the glass top
-    p.blob(20, 24, 6, 8, [8, 9, 6, 7], flat=0.3)
-    p.poly([(16, 20), (20, 6), (24, 20)], 9)
-    p.poly([(18, 20), (21, 9), (22, 20)], 6)
-    # the tiny dial in the flame's heart
-    p.blob(20, 25, 3.4, 3.4, [13, 13])
-    p.line(20, 25, 20, 22, 14); p.line(20, 25, 22, 26, 14)
+    # (sprite review r3 P3-16: a bigger, simpler flame with a white-hot heart; the tiny dial in it read as
+    # noise at 1x and is gone)
+    p.blob(20, 24, 7.5, 9, [8, 9, 6, 7], flat=0.3)
+    p.poly([(15, 20), (20, 4), (25, 20)], 9)
+    p.poly([(17.5, 21), (20.5, 8), (23, 21)], 6)
+    p.blob(20, 25, 3.0, 4.0, [7, 7])
     # glass glint
     p.line(12, 17, 14, 14, 15); p.set(13, 19, 15)
     # winding crown and the flung-open lid (upper right, edge on)

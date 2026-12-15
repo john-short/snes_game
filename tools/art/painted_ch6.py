@@ -181,11 +181,10 @@ def rot_heron():
     p.line(26, 50, 22, 56, 11); p.line(22, 56, 27, 58, 11)
     # body: long, tilted, tail low at the left
     p.blob(26, 42, 14, 9, G, rot=0.35, rim=8)
-    for k in range(5):                                         # long back plumes hanging
-        p.tube([(18 + k * 2, 38 + k), (8 + k * 1.5, 52 + k * 1.2)], 1.6, 0.8, [3, 4, 4])
+    for k in range(0, 5, 2):                                   # long back plumes hanging (3: r3 P3-16, 5 read as noise)
+        p.tube([(18 + k * 2, 38 + k), (8 + k * 1.5, 52 + k * 1.2)], 2.0, 1.0, [3, 4, 4])
     p.blob(28, 38, 10, 5, G[2:], rot=0.35)                       # folded wing
-    for k in range(4):
-        p.line(20 + k * 4, 42 + k * 0.8, 34 + k * 2, 36 + k * 1.2, 3)
+    p.line(24, 43, 38, 38, 3)                                  # one fold line on the wing
     # neck: an S, pale front
     neck = [(34, 36), (37, 28), (33, 20), (36, 13), (42, 10)]
     p.tube(neck, 4.2, 3.0, G)
@@ -200,16 +199,12 @@ def rot_heron():
     # eye
     p.blob(45, 9, 1.7, 1.7, [13, 13], flat=0.0); p.set(46, 9, 1); p.set(44, 8, 7)
     # rotting kelp draped over the back and neck, hanging in rags
-    for (pts, w) in (([(20, 34), (26, 33), (32, 36), (34, 44), (33, 52)], 1.8),
-                     ([(36, 22), (39, 26), (38, 32), (40, 38)], 1.5),
-                     ([(14, 40), (12, 48), (14, 56)], 1.5),
-                     ([(28, 36), (24, 46), (26, 54)], 1.4)):
+    # (two broad rags rather than four thin strands, and no flies: r3 P3-16, the strands read as scribble at 1x)
+    for (pts, w) in (([(20, 34), (26, 33), (32, 36), (34, 44), (33, 52)], 2.6),
+                     ([(36, 22), (39, 26), (38, 32), (40, 38)], 2.0)):
         p.tube(pts, w, w * 0.7, K)
-    for (x, y) in ((33, 53), (14, 57), (26, 55), (40, 39)):
-        p.blob(x, y, 1.6, 1.2, [9, 10])
-    # flies
-    for (x, y) in ((8, 20), (12, 16), (52, 30)):
-        p.set(x, y, 1)
+    for (x, y) in ((33, 53), (40, 39)):
+        p.blob(x, y, 2.0, 1.5, [9, 10])
     return p.finish(), pal
 
 

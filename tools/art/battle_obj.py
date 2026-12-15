@@ -110,20 +110,19 @@ def main():
     c2.blit(c, 0, 0)
     c2.blit(mk, 96, 32)
     # ground shadow: 24x8 ellipse split in left / middle / right 8x8 tiles
-    # (192, 193, 194); the middle tile repeats for wide enemies. Dithered so the
-    # floor shows through, denser at the centre.
+    # (192, 193, 194); the middle tile repeats for wide enemies. r8 (battle party
+    # reviews: the checker dither read as noise on textured floors): a solid ellipse.
     sh = Canvas(24, 8)
     for y in range(8):
         for x in range(24):
-            dx, dy = (x + 0.5 - 12) / 12, (y + 0.5 - 4) / 3.2
-            d = dx * dx + dy * dy
-            if d < 0.45 or (d < 1.0 and (x + y) % 2 == 0):
+            dx, dy = (x + 0.5 - 12) / 12, (y + 0.5 - 4) / 3.4
+            if dx * dx + dy * dy < 0.9:
                 sh.set(x, y, SHADOW)
-    # middle tile must tile seamlessly: use the centre column pattern
+    # middle tile must tile seamlessly: the centre column repeated
     mid = Canvas(8, 8)
     for y in range(8):
         for x in range(8):
-            mid.set(x, y, sh.get(12 if (x + y) % 2 == (12 + y) % 2 else 11, y))
+            mid.set(x, y, sh.get(12, y))
     c2.blit(sh.sub(0, 0, 8, 8), 0, 32)
     c2.blit(mid, 8, 32)
     c2.blit(sh.sub(16, 0, 8, 8), 16, 32)
