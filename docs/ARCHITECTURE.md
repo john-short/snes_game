@@ -293,7 +293,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   speed 1 (script op `speed`), half rate, for the teaching ledge) and draws a 32x32 brass bob (OBJ tiles 160-163,
   176-179, 192-195, 208-211) on a rod of 8x8 segments (OBJ tiles 224-240, one per slope) up to the pivot, a
   fixed world point 112 px above the home cell (on the face of the ledge above) held by an iron bracket (OBJ
-  tiles 241-242), in the actor's sprite palette. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
+  tiles 241-242), in the actor's sprite palette, and a dithered floor shadow under the bob at its home row (OBJ
+  tiles 243-244). In the shaft (`MAP_CLOCK_PENDULUM`) `CameraFollow` aims halfway between the party and the
+  pendulum line (`PEND_CAM_X`), so each bob's whole arc stays on screen. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
   `ClockCheck` (FieldMain, after SightCheck) runs the actor's script once per pass when the bob reaches the
   player (|dx| < 18, dy -40..24; re-armed at |dx| >= 40).
 - Tick: HDMA ch7 (see the channel table) on the escapement, gears and pendulum maps: a band of shade
@@ -306,6 +308,8 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
   a dark one, `M7ClockSteps` for the dark-to-gold wake (`BtM7Wake`), and `M7ClockGlowHdma`, a ch2 sky-format
   table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
+  `M7ClockRingHdma` (ch3, WH0-WH3 like M7TurretHdma) is a gold ring on the floor round the face's foot: colour
+  window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop.
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as

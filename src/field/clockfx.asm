@@ -26,10 +26,12 @@
 ; ClockRestore is called at the end of LightRestore (after StormRestore).
 ; ---------------------------------------------------------------------------
 MT_SWING   = 6
-PEND_TILE  = 160               ; field OBJ tiles 160-211 (bob), 224-240 (rod) and 241-242 (bracket) are free
+PEND_TILE  = 160               ; field OBJ tiles 160-211 (bob), 224-240 (rod), 241-242 (bracket), 243-244 (shadow) are free
 ROD_TILE   = 224
 BRK_TILE   = ROD_TILE + 2 * PEND_KMAX + 1
+SHD_TILE   = BRK_TILE + 2       ; 243-244: the bob's floor shadow
 CLK_DIM    = 3                 ; fixed colour subtracted while Mira's lantern is down the well
+PEND_CAM_X = 13 * 16 + 8       ; the shaft's pendulum line (ch8.py bobs at x 13), for CameraFollow
 CLK_JOLT_PERIOD = 127          ; frame_count & this == 0 starts a wave
 CLK_JOLT_LEN    = 16           ; frames a wave takes to run down the screen
 
@@ -428,6 +430,34 @@ PendOne:
  dec clk_n
  bne @seg
 @done:
+ ; the bob's shadow on the floor under it (Ch8 art r4: the danger zone reads), last so it's behind the bob
+ lda actor_home_y,x
+ clc
+ adc #16
+ sec
+ sbc cam_y
+ cmp #216
+ bcs @noshade              ; off screen (unsigned: above the top wraps high)
+ sta t1
+ lda clk_cx
+ sec
+ sbc #8
+ sta t0
+ lda #SHD_TILE
+ ora clk_attr
+ sta t2
+ lda #0
+ jsl OamPut
+ lda t0
+ clc
+ adc #8
+ sta t0
+ lda #SHD_TILE + 1
+ ora clk_attr
+ sta t2
+ lda #0
+ jsl OamPut
+@noshade:
  rts
 
 ; t0, t1 = screen x, y (16 bit); Y = tile. A 16x16 sprite if it's on screen.

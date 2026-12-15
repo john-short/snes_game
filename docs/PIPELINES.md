@@ -219,6 +219,8 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Liss's mitten and Maren's buoy, which fill a whole 16x16 cloth-palette block so no tile mixes palettes.
    `well_decal(kind=)` is 48 px: `flood` (Osk), `rings` (Pell), `grate` (Tamsin), dark (Mira); `puddle_decal`,
    `chalk_decal` (Pell's sums) and `well_prop` (`rope_lamp`, `notice`, `hook`) dress the four arms.
+   Art r4: `gear_disc` has 21 teeth (84 even cycle stripes) and its five decorative spokes carry the TEETH
+   cycle across their width, so a band of light turns with the rim.
    Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
    wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
