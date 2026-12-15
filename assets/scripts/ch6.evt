@@ -144,14 +144,15 @@ lit:
   text "Hob: You look tired. Good tired, I hope. Gale Rock next, north over the Banks. Sleep in your own bed tonight first."
   end
 gale:
-  text "Hob: ...Six. You counted six."
-  text "Hob: The old keepers had a saying. Every light is lent. I always thought it meant the oil. I've been lying here thinking it might not have."
-  text "Hob: I don't know if he's right, Mira. I'd tell you if I knew. Keep counting. Counting isn't stopping. It's only keeping honest."
+  call s6_hob_count
   end
 made:
   text "Father's bed, made up tight, the blanket squared off the way he does everything."
   end
 abbey:
+  if S6_HOB_COUNT -> abbey2
+  call s6_hob_count
+abbey2:
   text "Hob: Rhee says the abbey's standing in water to its doorstep, and every Tidewife walked up out of it dry. That was you."
   text "Hob: The Mire Light next: the Tidewives' own tower, out in the fog. Take a lamp you trust, and don't step off the boards."
   end
@@ -161,7 +162,7 @@ mire:
   end
 veil:
   ifnot MIRE_LIT -> veilfirst
-  text "Hob: Four. That leaves the Rime, south across the ice, where the sun won't come up for you. Liss's tower."
+  text "Hob: Four. That leaves the Rime, north across the ice, where the sun won't come up for you. Liss's tower."
   text "Hob: Wrap up warm, girl. I mean it."
   end
 veilfirst:
@@ -170,6 +171,14 @@ veilfirst:
 chair:
   text "Father's bed, empty, the blanket thrown back. He's in the chair by the window, where he can see the towers."
   end
+
+# Hob on the stars (Corvane's telescope at Gale Rock): once, after Gale or after the abbey
+script s6_hob_count
+  setflag S6_HOB_COUNT
+  text "Hob: ...Five. You counted five."
+  text "Hob: The old keepers had a saying. Every light is lent. I always thought it meant the oil. I've been lying here thinking it might not have."
+  text "Hob: I don't know if he's right, Mira. I'd tell you if I knew. Keep counting. Counting isn't stopping. It's only keeping honest."
+  ret
 
 # ===========================================================================
 # Brindle beach: Teo and the Gristle
@@ -1151,19 +1160,19 @@ script q6_corvane
   move 12 right3 face_up
   pan 14 17 2
   text "The station telescope stands on its tripod by the east window, pointed out over the dark side of the sea, away from the beam."
-  text "Corvane: The constellation the old keepers called the Net. Seven stars, low on the horizon, east of north. Count them."
+  text "Corvane: The constellation the old keepers called the Net. Seven stars, low on the horizon, east of north, the night the sea went. Count them."
   move player down3 right4 face_up
   text "Mira puts her eye to the glass. Rain, and dark, and then, sharp as needles, the Net. She counts."
   close
-  sky 7
+  sky 6
   wait 50
-  text "Mira[surprised]: ...Seven."
-  text "Corvane: Keep looking."
+  text "Mira[surprised]: ...Six."
+  text "Corvane: The Skerry took one. Keep looking."
   text "Behind them the beam goes round. Once. Twice. The third time it passes over the window, something in the telescope flickers."
   close
-  sky 7 fade
+  sky 6 fade
   wait 120
-  text "Mira[sad]: ...Six."
+  text "Mira[sad]: ...Five."
   close
   sky off
   emote player excl 40
@@ -1205,7 +1214,7 @@ script q6_corvane
 script q6_scope
   ifnot G6_CORVANE -> before
   text "The telescope, still pointed at the Net, low in the east. Mira doesn't look. Then she does."
-  text "Six."
+  text "Five."
   end
 before:
   text "The station telescope, brass and old, pointed out over the dark side of the sea."

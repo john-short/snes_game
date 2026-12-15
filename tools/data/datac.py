@@ -176,10 +176,15 @@ LARGE_W = 11          # tiles: a lone enemy this wide gets the large-boss layout
 LARGE_RIGHT = 17      # tiles: its right edge at most x=136 (28 px clear of the party; sprite review r2 P3-11)
 
 
-# The party's floor band that enemy pixels must stay out of (battle.asm PartyPosX/Feet, r6 line): Mira at the
-# back (weapon tip x 142, frame top y 88 to feet 134) and Pell in front (frame from x 166, y 104-152).
+# The party's floor band that enemy pixels must stay out of (battle.asm PartyPosX/Feet 160/212/186/238, the
+# battle party thread's spread line): Mira at the back (weapon tip x 136, frame top y 88 to feet 134) and Pell
+# in front (frame from x 162, y 104-152).
 # Rectangles of (x0, y0, x1, y1), screen pixels, inclusive.
-PARTY_ZONE = ((142, 88, 255, 134), (166, 104, 255, 152))
+PARTY_ZONE = ((136, 88, 255, 134), (162, 104, 255, 152))
+
+
+LIFT_MAX = 4      # the back row may stand up to 4 tiles further back (base row 13, y 104: still floor on the backdrops)
+LIFT_COST = 20    # a tile of lift is worth 20 party-zone pixels (sprite review r3 follow-up: crowded trios)
 
 
 def _zone_hits(px, ox, oy):
@@ -239,12 +244,12 @@ def layout(fm, arts_info, masks=None):
             hits[k] = _zone_hits(pixels[i], x * 8, y * 8)
         return hits[k]
     best = None
-    for lift in (0, 1, 2):          # raise the back row a little when the floor rows can't take them
+    for lift in range(LIFT_MAX + 1):  # raise the back row (further back on the floor) when the rows can't take them
         ys = [max(1, (b - (lift if b == 17 else 0)) - sizes[i][1]) for i, b in enumerate(bases)]
         for xs in itertools.combinations(range(1, field_w + 1), n):
             if any(x + sizes[i][0] > field_w + 1 for i, x in enumerate(xs)):
                 continue
-            bad = sum(hit(i, x, ys[i]) for i, x in enumerate(xs))
+            bad = sum(hit(i, x, ys[i]) for i, x in enumerate(xs)) + LIFT_COST * lift
             if best is not None and bad > best[0][0]:
                 continue
             used = set()
@@ -257,10 +262,10 @@ def layout(fm, arts_info, masks=None):
                 used |= c
             if not ok:
                 continue
-            score = (bad, lift, -min(xs[k + 1] - xs[k] for k in range(n - 1)), xs[0] - 1)
+            score = (bad, -min(xs[k + 1] - xs[k] for k in range(n - 1)), xs[0] - 1)
             if best is None or score < best[0]:
                 best = (score, [(x, ys[i]) for i, x in enumerate(xs)])
-        if best and best[0][0] == 0:
+        if best and best[0][0] <= LIFT_COST * (lift + 1):
             break
     return best[1] if best else _layout_spread(sizes, bases, field_w)
 

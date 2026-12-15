@@ -155,10 +155,13 @@ UI.update({
     'ic_sleep': ['33331113', '33333133', '33331113', '11111333', '33313333', '33133333', '31333333', '11111333'],
     'ic_swallow': ['33333333', '11111113', '13131313', '33333333', '33333333', '31313133', '11111113', '33333333'],
     'ic_ko': ['33111333', '31111133', '11111113', '13113113', '11111113', '31131133', '31313133', '33333333'],
+    # list scroll markers (UI review r4 P2-8: were the letters ^ and v)
+    'list_up': ['33333333', '33133333', '31112333', '11111233', '32222233', '33333333', '33333333', '33333333'],
+    'list_down': ['33333333', '33333333', '11111233', '31112333', '33123333', '33323333', '33333333', '33333333'],
 })
 UI_ORDER = ['win_tl', 'win_t', 'win_tr', 'win_l', 'win_c', 'win_r', 'win_bl', 'win_b', 'win_br',
             'cursor', 'arrow_down', 'blank_fill', 'arrow_right', 'arrow_down2', 'bar_full', 'bar_empty',
-            'ic_poison', 'ic_sleep', 'ic_swallow', 'ic_ko']
+            'ic_poison', 'ic_sleep', 'ic_swallow', 'ic_ko', 'list_up', 'list_down']
 assert len(UI_ORDER) <= 31, 'UI tiles run into the clear-font copy at $80 ($7F stays empty)'
 
 

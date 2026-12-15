@@ -80,6 +80,15 @@ def palettes(variant):
                  '#d0b4ff', '#5c4c38', '#a08850', '#f0d878', '#fffbe0', '#3c6c8c', '#8c2a3a')
         light = H('#06060c', '#2a2a40', '#4a4a70', '#8080b0', '#c0c0e0', '#f0f0ff', '#8060c0',
                   '#b090f0', '#e0d0ff', '#20242c', '#40444c', '#70747c', '#000000', '#000000', '#000000')
+    # early-art r5: one sea-cave ramp across the floors (teal -> green-black -> slate -> lavender read
+    # as four caves): the depths keep the sea ramp, a little colder and darker; only the crystals
+    # and lamp light (misc, light) keep their violet
+    if variant == 'deep':
+        srock, sfloor, swater, _, _ = palettes('sea')
+        rock = _warm(srock, hue=0.53, mix=0.3, gain=0.9, sat=1.0)
+        fd = _warm(sfloor, hue=0.53, mix=0.3, gain=0.9, sat=1.0)
+        floor = [sfloor[i] if 8 <= i <= 13 else fd[i] for i in range(16)]
+        water = _warm(swater, hue=0.56, mix=0.3, gain=0.92, sat=1.0)
     return _match_wf(rock, floor, water, misc, light)
 
 

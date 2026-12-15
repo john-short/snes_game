@@ -267,14 +267,39 @@ def glow_table():
 RING = dict(cx=88, cy=144, rxo=98, ryo=9, rxi=82, ryi=5)    # inside lines 135-152 (status window below)
 
 
+# review r5: the stage still read as a bare gradient. Above the ring the two windows draw a great gear's
+# toothed rim behind the face (XOR of its disc and its middle), lit by the same added gold.
+GEAR = (212, 72, 48, 18)                           # (cx, cy, r, teeth): window 1 its toothed disc, window 2 its hub-less middle
+
+
+def _gear_span(y, cx, cy, r, teeth):
+    dy = y - cy
+    xs = [x for x in range(-r - 4, r + 5)
+          if math.hypot(x, dy) <= r + (3 if math.floor((math.atan2(dy, x) + math.pi) / (2 * math.pi) * teeth * 2) % 2 == 0 else 0)]
+    if not xs:
+        return None
+    return (max(0, cx + min(xs)), min(255, cx + max(xs)))
+
+
 def ring_lines():
-    """Per line (WH0, WH1, WH2, WH3): the outer and inner ellipse spans (left > right = empty)."""
+    """Per line (WH0, WH1, WH2, WH3): the outer and inner ellipse spans (left > right = empty); above the
+    ring, the two gears' spans."""
     E = (255, 0)
     r = RING
     rows = []
     for y in range(224):
         dy = y - r['cy']
         a = b = E
+        if 32 <= y < r['cy'] - r['ryo'] - 2:
+            cx, cy, rg, tt = GEAR
+            a = _gear_span(y, cx, cy, rg, tt) or E
+            if abs(y - cy) < rg - 10:
+                hw = int(math.sqrt((rg - 10) ** 2 - (y - cy) ** 2))
+                b = (max(0, cx - hw), min(255, cx + hw))
+            if a[0] > a[1]:
+                a = E
+            if b[0] > b[1]:
+                b = E
         if abs(dy) < r['ryo']:
             hw = int(r['rxo'] * math.sqrt(1 - (dy / r['ryo']) ** 2))
             a = (max(0, r['cx'] - hw), min(255, r['cx'] + hw))
@@ -312,8 +337,8 @@ def main():
          'M7ClockSteps:', db(b''.join(gfx.palette_bytes(blend(k)[16:128]) for k in range(8))),
          'M7ClockGlowHdma:', db(glow_table()),
          '; the gold floor ring: ch3 WH0-WH3, WOBJSEL $A0, WOBJLOG $08 (colour XOR), CGWSEL $10, CGADSUB $20 (add,',
-         '; backdrop), COLDATA R 10 G 6 B 1 (M7_RING_R/G/B)',
-         'M7_RING_R = 10', 'M7_RING_G = 6', 'M7_RING_B = 1',
+         '; backdrop), COLDATA R 12 G 7 B 2 (M7_RING_R/G/B); above the ring, two gear silhouettes',
+         'M7_RING_R = 12', 'M7_RING_G = 7', 'M7_RING_B = 2',
          'M7ClockRingHdma:', db(hdma4(ring_lines()))]
     open(os.path.join(out, 'm7_clock.asm'), 'w').write('\n'.join(L) + '\n')
     preview(img, os.path.join(out, 'm7_clock.png'))

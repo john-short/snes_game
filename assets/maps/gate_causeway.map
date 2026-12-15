@@ -661,7 +661,7 @@ map:
   ..佳佴併佶佷佸佹ιιιιςιςςςιςιιιιιιςςςςςιιιςςιιςιιιι佺佻佼..
   ...佽佾使侀侁侂侃侄侅來侇侈侉侊例侌侍侎侏侐侑侒侓侔侕侖侗侘侙侚供侜依侞侟侠価侢侣侤侥侦...
 npcs:
-  21 18 lantern down still c7_shrine
+  21 18 lantern down still c7_sh_causeway
   10 13 marine down still c7_marine unless G7_MARINE
 warps:
   4 31 gate_stair 13 38 up

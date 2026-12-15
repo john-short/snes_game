@@ -334,6 +334,10 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r5 fixes (the Regulator-in-play bug, tick HDMA into battle, is the main build's fix): wells map group `well_quiet` so the
+  solo fights show `clock_well` (now with the floor dial and light from above), Pell's key plate instead of chalk
+  digits, a gear rim behind the Warden's face, lamp pools, Mira's well shaded. Open: heart reveal text boxes over
+  the face (build thread), the Regulator field prop's size.
 - Art r4 P2s: plate variants, wall-foot shadows, quieter shaft grilles, tall back-row statues, crown medallion,
   third regular backdrop `clock_well` (wells' solo fights), bolder Mode 7 numerals, grey `clock` wall band. The
   kept lamps stay lit when Mira's lantern is down (they are Orla's; OBJ palettes 0-3 take no colour math anyway).
@@ -410,6 +414,13 @@ What changed and why: docs/ECONOMY.md.
   kerb at the lane mouths + a fish seller's cart and baskets (village 1015/1024 tiles), Fisher/Weaver house
   tables on rugs mid-room, chapel shaft from the stained window, gull_4 shelves lobed, prologue spur tip runs
   off the screen. Open: Brindle tree wall (no tile budget), Gull 1 wall chunks; Halvard holds could take `dim`.
+- Early-art r5 fixes (Dec 15, milestones/early-art-r5/): Brindle bay mud warm brown-grey (silt ramp) with worm
+  casts, grit and sheen, ripples only on the low-water band, `pool` ramp for muddy puddles with a thin soft rim,
+  hulls seated by `mudlip()` (bay 920/1024 tiles); square lamps halved; lh_base and house_b furnished mid-room.
+  Gull: `dim` maps get a 50% line-dither ring between the circles; cave_deep on the sea ramp (no violet floor);
+  gull_1 `no_face_stubs` opens one-cell wall faces. Pilgrim road: own ground `heath64_tex` (packed earth, grass
+  fields, heather clumps with bloom, gorse, tussocks; palette 1 WET/SALT/GRIT slots are heath colours on
+  seabed_road), posts as fence lines, a waymark cairn per screen. Open: Brindle grass variety, causeway kerb.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
@@ -471,6 +482,11 @@ What changed and why: docs/ECONOMY.md.
   ochre house lost a window box), quays 1022. Not done for lack of tiles: plaza variety, lower-left fill.
   Rooms: the inn's second bed is on the lower floor with a nightstand, wardrobe, trunk and Pell's cider
   barrel (Pell stands at 9,8); the study rug is 3x3 at 5,5 with no shelf, dresser, table or mat beside it.
+  Early-art r5 notes (r5: north 7.5, quay 7, rooms 7.5): the sea laps the sea-wall foot (wet dark stone
+  below the high-water mark, no weed band or silt bank), the canal water fills its bed wall to wall, the fish
+  quay is its own 32x16 granite in stretcher bond (`quay_tex`; the shared 16 px block texture read as
+  stripes), the pier's sides show in the water, the Sea Lane washing hangs on a dark rope. Quays 1006 tiles.
+  North untouched (full): plaza flags still one 32 px pattern.
 - The Halvard (Ch2, six decks) painted whole with the town kit (Dec 15, tools/art/ts_halvard.py, plans in
   halvard_plan.py; early-art r3 rated it 6): world-periodic planks with one tone per board length (no
   blotches), two-cell bulkheads with beam lip, strakes, ribs every 32 px, trenails and a tar line (weed and
@@ -478,6 +494,11 @@ What changed and why: docs/ECONOMY.md.
   without stripes, organic sand drifts and bilge pools, ragged holes with splintered rims, a continuous
   dithered daylight band, round brass portholes and square lit gun ports. Props are the ts_wreck pictures.
   Budget: wreck 349, wreck_tar 273, wreck_wet 667 tiles. The boom puzzle still copies the spar cell 14,18.
+  Early-art r5 (Halvard 6): wreck_2, wreck_flood and wreck_hold take the `dim` flag (walls read past the
+  lantern); pool waterlines are one soft colour (a dotted shimmer ring showed outside the light); the gun
+  deck's cargo lies in four tapering heaps with strays instead of one row along the wall; its deck is warm
+  again (its ramp was called 'tar', and ts_brindle's later `add_ramps` 'tar' greyed it: now 'htar').
+  Budget: wreck 353, wreck_tar 281, wreck_wet 528.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, one bed in the east corner and one on the lower
@@ -582,6 +603,14 @@ What changed and why: docs/ECONOMY.md.
   racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
   2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
   stair caustic, sluice props, the deck backdrops' repeated window wall.
+- Art review r3 P2 (Dec 15): the camp floor is `granite_tex` (even grey, fine flecks; the clockstone checker
+  repeated loudly), a cook pot and driftwood by the fire inside a wider `hearth`, bedrolls as plaid blankets with
+  pillow and kit bag; Rime's `rimeflags` are big rectangular flags (32 px period, rime joints, frost cracks), not
+  Voronoi cobble; the Drowned Stair's landings and the Rime keeper's study (rime_2) are squared rooms (gate_lo
+  1013 -> 707 tiles); sluice chains end in ring-bolts; the quarterdeck wheel is darker; the cracked pane is teal.
+- Ch7 play r2 P2-4/P2-5 art (Dec 15): the camp hearth is laid cold (stone ring, grey ash, charred logs, no steam on
+  the pot, no lamp pool), so the scripted `fire` actor is the only flame; three long guns (`cannon_w`, muzzle west)
+  stand inboard at the stern ladder's foot on the gun deck, south of rows 13-15 so the lane to the battery stays open.
 - Art review r3 fixes (Dec 15, milestones/ch7-towers-art-r3/): the Meridian's hold fights on its own `meridian_hold`
   backdrop (group `hold_quiet`); Skerry lava channels are drawn wholly in palette 5 (core, ember, deep red, crust,
   crust islands, warm dithered banks; a mixed tile went to the unify palette and read as a flat yellow ribbon);
@@ -893,6 +922,16 @@ What changed and why: docs/ECONOMY.md.
   left-aligned); counts are "x13" in every list; the menu cursor is filled like the title/battle one; the main
   menu clock moves while the menu is open (MnClockTick). Open (BG3 8 px grid limits): picker faces touch and
   the location wrap has no leading; ailment icons untinted; row-152 hero shadow (battle party thread).
+  UI review r4 (7.0/10, milestones/ui-r4) fixes (Dec 15): Order marks the first pick with a gold cursor and starts
+  the white one on the next member; the game-over menu is a VWF canvas like the title menu (tiles 100-149); the
+  shop has a panel under the list (rows 21-26, list 6 rows) with the stat that changes most per member ("Mira Atk
+  +14", gold up, grey down, "same", "worn") and "Owned n" a row under the description; Try Again no longer
+  replays an arrival scene (the map-entry checkpoint is taken again after the init script unless it warps);
+  equip stat labels at col 18 (3-digit values cut "Mag"/"Res"); list scroll markers are
+  triangles (font list_up/list_down, $74/$75) in menus and battle; battle HP slash flush; "Exp" in the victory
+  panel. Open from r4: overwrite still starts on Yes (the chain bots save to File 1 with A taps),
+  field menu opens in stages, victory label colour / 8 px rows, battle list 9 px rows,
+  file list row 3 against the frame, picker spacing, P3s.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -945,6 +984,9 @@ What changed and why: docs/ECONOMY.md.
   eyes in slate, Osk's victory harpoon behind his head.
 - Battle party r6c (sprite review r3 P1-3): slots 24 px apart (x 166-238); hurt/KO frames kept within centre+15 so
   the rightmost hero no longer recoils off screen. Damage-number anchoring and the hurt flash went to the battle FX thread.
+- Battle party r7 (coordinator): Tamsin's coat mid #364268 + rim light on both edges; slots 26 px apart (x 160-238);
+  Osk's thrust frame lunges with one tapered wake (the two speed lines read as a fork); Tamsin's wind-up crouches
+  back with the pistol by her ear and the off hand sighting.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
@@ -1261,6 +1303,7 @@ What changed and why: docs/ECONOMY.md.
   snow matches the Rime isle; rime_glass ice laid as offset 32 px panes (pane_joints); the frozen lamp's frost in
   clusters with clear facets; world map reef edge wanders (rim noise), fewer ember specks, sand ramp desaturated.
 - Ch6 play r2 P1-3: b6_tern heals the party first (the Lantern chain could reach the Tern crew fight with Pell KO'd).
+- Ch6 play r2 P2-4: ice top speed 52 -> 40 and the ice counts double toward the next world fight (world.asm `w_cls`); P3-8: play_ch6's grind_world is gone (its points were water/lava; sailing near Hask docks the yacht).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white

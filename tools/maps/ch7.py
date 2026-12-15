@@ -103,7 +103,7 @@ def gate():
         m.warp(x, 8, 'gull_boss', 17, 14, 'down')
     for x in (16, 17, 18):
         m.warp(x, 31, 'gate_stair', 13 + (x > 16), 10, 'down')
-    m.npc(20, 11, 'lantern', 'down', 'still', 'c7_shrine')       # at the foot of the den's steps
+    m.npc(20, 11, 'lantern', 'down', 'still', 'c7_sh_cave')       # at the foot of the den's steps
     m.chest(25, 18, 'tide_draught', 1)
     m.init = 'c7_g4_init'
     m.write()
@@ -115,7 +115,7 @@ def gate():
         m.warp(x, 8, 'gull_4', 17, 30, 'up')
         m.warp(x, 39, 'gate_causeway', 5, 30, 'up')
     m.chest(6, 22, 'oil_cask', 2)
-    m.npc(22, 27, 'lantern', 'down', 'still', 'c7_shrine')
+    m.npc(22, 27, 'lantern', 'down', 'still', 'c7_sh_stair')
     m.init = 'c7_stair_init'
     m.write()
 
@@ -125,7 +125,7 @@ def gate():
         m.warp(x, 31, 'gate_stair', 13, 38, 'up')
     for x in (8, 9):
         m.warp(x, 8, 'gate_sluice', 17, 32 + SLUICE_PAD, 'up')
-    m.npc(21, 18, 'lantern', 'down', 'still', 'c7_shrine')
+    m.npc(21, 18, 'lantern', 'down', 'still', 'c7_sh_causeway')
     m.sign(36, 19, 'c7_hull')
     m.npc(10, 13, 'marine', 'down', 'still', 'c7_marine', 'unless G7_MARINE')
     m.init = 'c7_causeway_init'
@@ -141,8 +141,8 @@ def gate():
     data = json.load(open(ROOMS_JSON))
     for k, (lx, ly) in sorted(data['gate_sluice:levers'].items()):
         m.sign(lx, ly + PAD, f'c7_lever_{k}')
-    m.npc(21, 30 + PAD, 'lantern', 'down', 'still', 'c7_shrine')   # by the gangway in: the halls fight hard
-    m.npc(4, 21 + PAD, 'lantern', 'down', 'still', 'c7_shrine')    # the Turn lever's island (cut off once the west walk sinks)
+    m.npc(21, 30 + PAD, 'lantern', 'down', 'still', 'c7_sh_sluice')   # by the gangway in: the halls fight hard
+    m.npc(4, 21 + PAD, 'lantern', 'down', 'still', 'c7_sh_sluice')    # the Turn lever's island (cut off once the west walk sinks)
     m.chest(28, 17 + PAD, 'tide_draught', 2)                     # the Lock lever's island
     m.init = 'c7_sluice_init'
     m.write()
@@ -157,7 +157,7 @@ def meridian():
     for y in (13, 14, 15):
         m.trigger(37, y, 'c7_guns')                 # the battery, across the stern ladder's foot
         m.warp(38, y, 'gate_meridian_top', 4, 15, 'right')
-    m.npc(15, 16, 'lantern', 'down', 'still', 'c7_shrine')                      # actor 1
+    m.npc(15, 16, 'lantern', 'down', 'still', 'c7_sh_deck')                      # actor 1
     m.npc(18, 19, 'marine', 'up', 'still', 'c7_m_down', 'unless G7_DECK')      # 2, 3: the marines who lay down arms
     m.npc(31, 18, 'marine', 'left', 'still', 'c7_m_down', 'unless G7_DECK')
     m.npc(28, 13, 'brask', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 4: Lieutenant Brask
@@ -202,7 +202,7 @@ def meridian():
     for x in (11, 12, 13, 14):
         m.warp(x, 29, 'gate_meridian_top', 15, 19, 'up')
         m.trigger(x, 28, 'c7_ladder_gone')          # after the camp the ship is dark: no way back (play r2 P3)
-    m.npc(16, 21, 'lantern', 'down', 'still', 'c7_shrine')
+    m.npc(16, 21, 'lantern', 'down', 'still', 'c7_sh_mouth')
     m.npc(8, 24, 'sailor', 'right', 'still', 'c7_sutler')
     m.init = 'c7_mouth_init'
     m.write()

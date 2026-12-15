@@ -227,7 +227,7 @@ ENEMIES = [
       ai=[(2, 'attack'), (1, 'Command'), (1, 'Rally Cry')], drop=('Deep Tonic', 256)),
     # boss 2: the duel on the quarterdeck (the Corvane Arms come from the scene after it)
     E('Admiral Corvane', 41, 'admiral_boss:navy', (4.38, 1.35, 1.15, 1.1, 1.15, 1.2), boss=True, xp=6, gold=6,
-      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Tidewarden', 256)),
+      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(3, 'attack'), (1, 'Broadside'), (1, 'Rally Cry')], drop=('Tidewarden', 256)),
 
     # ---- chapter 8: the Deep Clock (lv 41-45; docs/CH8_ENDING.md 8). The party arrives ~L41 ----
     E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 8), xp=0.55),
@@ -528,7 +528,8 @@ ENCOUNTER_GROUPS = {
     'clock':     ('clock', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),   # escapement, gears (brass)
     'clock_shaft': ('clock_conduit', ['clock1', 'clock2', 'clock3', 'clock4', 'clock5', 'clock6']),  # the pendulum shaft (the Regulator)
     'clock_solo': ('clock_well', ['clock_solo1', 'clock_solo2', 'clock_solo1']),   # the wells, one hero alone
-    'clock_quiet': ('clock_conduit', []),       # Hall, wells, crown: scripted fights only
+    'clock_quiet': ('clock_conduit', []),       # Hall, crown: scripted fights only
+    'well_quiet': ('clock_well', []),           # the wells: scripted solo fights on their own backdrop (art r5)
     'heart_quiet': ('heart', []),               # the heart: the Warden on the clock face
     'gallow_quiet': ('gallow', []),            # Port Gallow: scripted fights only
     'veil_quiet': ('veil', []),                # Veil streets and canals: scripted fights only

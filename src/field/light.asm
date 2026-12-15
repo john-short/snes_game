@@ -715,6 +715,16 @@ LightBuild:
  adc light_vm
  jsr LightSpan
  sta.l CLOUD_TBL,x
+ lda map_flags           ; 'dim' maps (8192): on odd lines the full light reaches the outer
+ and #$2000              ; circle, so the ring between is a 50% line dither: full, dithered,
+ beq +                   ; dim (early-art r5: the dim disc read hard-edged)
+ lda light_line
+ and #$0001
+ beq +
+ lda.l CLOUD_TBL,x
+ sta.l CLOUD_TBL+2,x
+ bra @next
++
  lda light_hw            ; inner circle -> WH2/WH3
  cmp #LIGHT_RI+1
  bcs @noinner
