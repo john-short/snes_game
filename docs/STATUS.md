@@ -758,8 +758,13 @@ What changed and why: docs/ECONOMY.md.
   command box redraws on the next frame (was 8 blank frames).
   UI review r2 P2s (Dec 15): Blind/Silence icons and two ailments shown (white: no free BG3 palette to tint);
   battle Item list scroll arrows; Mode 7 Arts description strip; one hero picture (the 48x48 faces) on the main
-  menu, pickers, Arts and Status; menu numbers, gold, time and the battle HP/LP header in the VWF. Open: overscan
-  (text is 8 px from every edge, frames sit at the edge; moving them needs every screen re-laid out).
+  menu, pickers, Arts and Status; menu numbers, gold, time and the battle HP/LP header in the VWF.
+  Overscan (P2-17, Dec 15): every window frame is inside cols 1-30 / rows 1-26 on every screen (field menus,
+  shop, file screen, Options, battle message/list/victory/command/status; ARCHITECTURE "TV-safe layout"). The
+  battle status rows are 10 px apart and the command rows 9 px (the bottom frame row moved up). The shop
+  Quantity box no longer erases the list frame. Play time now counts in battles (NMI clock). The "ab attacks!"
+  report was a cropped review sheet, not a game bug: every enemy name prints whole (longest + " attacks!" fits
+  the 224 px bar). Ailment icons stay white (an OBJ overlay needs OBJ tiles and a palette the FX thread uses).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -1762,7 +1767,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 The ~18-23 min figure for Ch1-4 is bot field time only: the play clock stops
 in battles and the bots skip every text box. A rough human estimate is ~3 h.
 To replace the guess with a measurement:
-- Make the play-time counter tick in battles and menus (all but title, pause, game over).
+- Make the play-time counter tick in battles and menus (all but title, pause, game over). DONE Dec 15: the NMI
+  counts every vblank, so chain "play time" figures from then on include battles (not comparable with older runs).
 - Add `tools/emu/hours.py`: per chapter, from the play_chN.py runs, report field
   frames, battle frames, fight count, text characters shown, words of dialogue,
   and the estimate `2.0 x field + 1.3 x battle + chars / 15 s + 60 s per puzzle`.

@@ -18,7 +18,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Known clobbers
 - `ActorSetFrame` clobbers Y and t7. `PrintStr` clobbers t5. `PrintStr` doesn't clip: text past column 31 wraps onto the
-  next BG3 row at column 0. Print names whose length varies with `MnPrintWrap` (t2 = width; two lines at most). `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
+  next BG3 row at column 0. Print names whose length varies with `MnPrintWrap` (t2 = width in cells; two lines at most) or `MnPrintWrapPx` (A = width in pixels). `ScriptFrame` clobbers t5/t6. `MsgHide` (battle) clobbers A.
 - Anything called from `WaitFrame` (e.g. `LightBuild`) must not touch t0-t7 or X: it has its own scratch vars (`light_*`).
 - `PrintChar` subtracts `$20` from the character itself.
 - Battle: anything called inside a per-member loop may clobber X. `BtEndRound` keeps its loop index in `bt_round_x`; before that, poison ticked several times a round and wiped parties.
@@ -836,6 +836,14 @@ merge, since an edit to the same line by two threads keeps both versions.
   tiles at once, but that frame's OAM had already been built with the face in entries 0-8, so the next NMI drew
   it with the field's palette and no box (garbled portrait over the map). FaceOff now hides OAM entries 0-8.
   Any code that takes an OAM-drawn overlay away must also clear its OAM entries for the frame already built.
+- **TV-safe frames (Dec 15).** No window frame on col 0, col 31, row 0 or row 27: frames span cols 1-30, rows
+  1-26 (ARCHITECTURE "TV-safe layout"). A list inside a window ending on row 26 must stop at row 25
+  (`m_ly + 2 * m_vis <= 26`): a list clear (`MnListDraw` fills `m_vis` rows) or a full-width `Bg3FillRect`
+  that reaches the frame row or column erases the frame. Popups over a list window stay inside its frame
+  (the shop Quantity box is cols 15-29): `MnQtyClose` repaints only the interior.
+- **Play time runs in the NMI (Dec 15).** `play_frames` counts every vblank (battles, menus and lag frames
+  included); nothing else may increment it. New game and Continue reset it, so the title's count never shows.
+
 - Battle rig head `tilt`: positive rolls the face UP, so a KO head with positive tilt stares at the sky and reads as
   alive. A hung head needs a negative tilt (-0.9 to -1.1).
 - **A script that rewrites a tools/art module and re-imports it within the same second can load the stale .pyc.**
