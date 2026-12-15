@@ -325,6 +325,11 @@ What changed and why: docs/ECONOMY.md.
   instead of per-line jags (read as scanlines); the pilgrim causeway is a smooth curve and its props sit
   in clusters. Open: Gull Cave wet/dry floor and taller north faces; Brindle house shadows still cell
   rectangles (the village tileset is at 1013/1024 tiles); the plaza edge still steps at cell corners.
+- Gull Cave floor and colours (Dec 15): floor 1 (`cave_tide`) is sea-lit teal stone, not mossy olive, so it
+  sits with its `cave` battle backdrop (render warmth now equal to floors 2-3, which match it); driftwood,
+  shells and bone keep their own hues. Floors 1-3 get wet and dry ground (ch1.floor_zones): painted damp
+  hollows within 4 cells of water, painted dry shelves (`dry_a/b/c`, ts_cave) away from it, each with a
+  one-cell floor margin so wall shapes don't change. Open: taller north faces (would cost a walkable row).
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -660,7 +665,12 @@ What changed and why: docs/ECONOMY.md.
   off the ground; guard = weapon crosswise, lower; ready lower and wider than idle; Tamsin's pistol is an L
   (7 px barrel, grip) with a muzzle flash on the shot (`flash`); Pell's wand 3x3 crystal and a strike trail;
   Osk's tail shorter and low, his oilskin mustard, fur shadow bluer. Fresh-eyes reads 6 -> 6.5 against "the
-  best of the era". Open: Mira's and Tamsin's blues are close; hurt still leans on the red flash; no hand edits.
+  best of the era".
+- Battle party r2d: Tamsin's coat is a darker, greyer naval navy (`#121626 #2c3550 #5a6684`, white collar, brass
+  buttons) against Mira's sea-blue, decided for battle, field and portrait together (ART_STYLE.md section 2 "Hero
+  colour identities"; field palette 3 and the portrait are owned by the sprite and portrait threads, told Dec 15).
+  Hurt reads by silhouette: torso and head thrown back, back arm flung up behind, weapon hand dropped with the
+  blade trailing down, front arm below the chin (at chest height it crossed the 3/4 face). Open: no hand edits.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
@@ -904,7 +914,12 @@ What changed and why: docs/ECONOMY.md.
   thatch cone (`ts_tower.cone_roof`), tide pools, and shore props (`fishrack`, `netpoles`, `boat_up`, `reefhead`,
   `pots`, `baskets`; `SHORE_PROPS` in ts_fort, only in sets that name them).
 - Skerry isle: fire coral at the crags' feet, the keepers' boat on the black sand, slag, a rope coil.
-- Not changed: Gale Rock (its tileset is at 1002 of 1024 tiles; the turrets want cone roofs once tiles are freed),
+- Round 2 (Dec 15): Gale Rock's boulders and small stores became props (`boulder`, `boulder2`, `crate`, `keg`;
+  ch6.py `place_props`), which freed ~50 tiles for slate gables on the wings and gatehouse and conical spires on the
+  two turrets (`ts_tower.spire_roof`); gale_out 956 tiles. The Shoals causeway's 2:1 / 1:2 slope pieces have two
+  slab variants each (`causeway_s2a@1`..), picked per cell by mapkit.slope_run; seabed_shoals 979 tiles. The keep
+  hall's ladder-like runner was already replaced by the interiors pass (rug, long table).
+- Not changed in round 1: Gale Rock (then at 1002 of 1024 tiles),
   the dressed fort interiors (archive thread), Corvane's quarters/barracks (already dressed).
 - Tile budgets after this pass: fort_yard 993, fort_out 906, fort_sea 904, fort_kestrel 451, hask 1003,
   skerry_out 1008 (limit 1024).

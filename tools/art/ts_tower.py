@@ -837,6 +837,33 @@ def lamp_decal(kind='coral', seed=0):
     return great_lamp({'mire': 'reed'}.get(kind, kind), seed)
 
 
+def spire_roof(w, h, seed=0):
+    """A turret's conical slate roof seen from the south: a cone from a finial
+    down to a curved eave, lit on the west, courses of slate in arcs."""
+    cv = Canvas(w, h)
+    cx = (w - 1) / 2
+    base = h - 5                                         # the eave's lowest point (the arc's middle)
+    for y in range(h):
+        for x in range(w):
+            t_ = y / base if base else 1
+            half = (w / 2 - 1) * min(1.0, t_)
+            if abs(x - cx) > half:
+                continue
+            arc = base + 4 * (1 - ((x - cx) / (w / 2)) ** 2)  # the eave curves towards us in the middle
+            if y > arc:
+                continue
+            u = (x - cx) / max(1.0, half)                 # -1 west .. 1 east
+            t = 4 if u < -0.45 else 3 if u < 0.1 else 2 if u < 0.6 else 1
+            if (y + int(abs(x - cx) * 0.4)) % 4 == 3:
+                t -= 1                                    # the slate courses, arcing down at the sides
+            if y >= arc - 1:
+                t = 0
+            cv.set(x, y, TF.IRON[max(0, min(5, t))])
+    cv.vline(int(cx), 0, 4, TF.IRON[5]); cv.set(int(cx) - 1, 3, TF.IRON[4]); cv.set(int(cx) + 1, 3, TF.IRON[2])
+    cv.outline(TF.I_OUT)
+    return cv
+
+
 def cone_roof(rx, ry, below, seed=0):
     """The round house's roof: a cone of thatch seen from the south and above,
     reed running down from the apex, courses in rings, the light on the upper
@@ -1043,18 +1070,22 @@ def rooms():
         mass_zones=[(sh, 'roof') for sh in station],
         zones=[(('ell', C(18), C(12.4), C(10.5), C(3)), 'flags', 83),            # the paved forecourt
                (('path', [(C(18), C(11)), (C(18.3), C(16)), (C(17.4), C(21)), (C(17.5), C(28))], C(2.8)), 'cobble', 85)],
-        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5),
-                ('rocks', ('rect', C(2), C(16), C(12), C(25)), 4, 5, 12, 81),
-                ('rocks', ('rect', C(24), C(16), C(34), C(24)), 3, 5, 12, 82)],
+        # (tiles: the painted boulders and the small crates/casks are props now (ch6.py gale(): one set
+        # of tiles however often they're placed), which pays for the roofs)
+        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5)],
+        # slate gables on the wings and the gatehouse, conical spires on the two turrets
+        decals=[(C(9.5) - 3, C(4) - 3, TF.gable_roof(C(17) + 6, C(5.5) - 48 + 6, 'slate', 81, ridge=14,
+                                                     chimneys=(C(3), C(13.5)), ox=C(9.5) - 3)),
+                (C(14) - 3, C(4) - 6, TF.gable_roof(C(8) + 6, C(7) - 48 + 9, 'slate', 82, ridge=14, ox=C(14) - 3)),
+                (C(12) - 17, C(9.4) - C(1.6) - 40, spire_roof(34, 52, 1)),
+                (C(24) - 17, C(9.4) - C(1.6) - 40, spire_roof(34, 52, 2))],
         features=[(C(17), 'gate', C(11)), (C(15), 'window_lit', C(11)), (C(20.5), 'board', C(11)),
                   (C(10.2), 'window', C(9.5)), (C(14.2), 'banner', C(9.5)), (C(21.6), 'banner', C(9.5)),
                   (C(25.2), 'window', C(9.5)), (C(11.5), 'slit', C(11)), (C(23.5), 'slit', C(11))],
         doors=[(17, 10), (18, 10)],
         dress=[(C(4), C(21) + 4, D.rowboat(1, 44)), (C(8) + 4, C(23) + 6, D.Piece(TF._coil_cv(5), flat=True)),
                (C(27) - 10, C(15) - 58, D.mast(2, 60)),
-               (C(21) + 8, C(12) + 4, D.tarp_stack(3)), (C(24) + 6, C(13) + 6, D.oil_cask(4)),
-               (C(25) + 8, C(12) + 10, D.oil_cask(5)), (C(7) + 6, C(12) + 4, D.crate(20, 20, seed=6)),
-               (C(9) + 2, C(12) + 10, D.crate(18, 18, seed=7, stencil=TF.RED[1])), (C(8) + 2, C(14) + 6, D.oil_cask(6))],
+               (C(21) + 8, C(12) + 4, D.tarp_stack(3))],
     )
     band = (C(4), C(15), C(24), C(3))                     # the draught across the wind hall (x, y, w, h)
     R['gale_1'] = dict(
@@ -1193,7 +1224,7 @@ DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry_tower',
 PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench', 'brazier',
                   'fishrack', 'boat_up', 'netpoles', 'reefhead', 'pots', 'baskets'},
          'skerry_out': {'brazier', 'crate'}, 'skerry_in': {'brazier', 'crate', 'keg'}, 'skerry_mid': {'brazier', 'crate', 'keg'},
-         'skerry_hi': {'brazier'}, 'skerry_lamp': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg'}, 'gale_in': {'crate'},
+         'skerry_hi': {'brazier'}, 'skerry_lamp': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg', 'boulder', 'boulder2'}, 'gale_in': {'crate'},
          'gale_mid': {'crate', 'crates', 'table', 'bench', 'keg'}, 'gale_top': set(), 'gale_gal': set()}
 
 

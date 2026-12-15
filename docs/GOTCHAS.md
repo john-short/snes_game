@@ -722,6 +722,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+- A floor *region* drawn as an auto-tiled terrain (mapc terrain laid on many cells) shows its 16-px fill tile as
+  a lattice, whatever the texture: paint regions as pictures (`add_picture`, BG1 over the floor) instead, like
+  the cave's damp_*/dry_* patches. A picture cell next to a rock edge counts as non-floor for the rock's
+  auto-tiling (a stepped wall turned into a 45-degree face): keep a floor margin round stamped pictures.
 - A boss fight that can be lost (the Argus) puts the party back before its trigger, healed: a bot that reads the
   field HP after the fight sees a win. play_ch5 checks ARGUS_BROKEN and walks in again (3 tries).
 
