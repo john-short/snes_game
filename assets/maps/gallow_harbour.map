@@ -56,21 +56,21 @@ legend:
   k gh48
   l gh49
   m gh50
-  n gh_a15_5
-  o gh51
-  p gh_a17_5
-  q gh52
-  r gh_a19_5
-  s gh_a20_5
-  t gh53
-  u gh54
-  v gh55
-  w gh56
-  x gh57
-  y gh58
-  z gh59
-  A gh60
-  B gh61
+  n gh51
+  o gh52
+  p gh53
+  q gh54
+  r gh55
+  s gh56
+  t gh57
+  u gh58
+  v gh59
+  w gh_a15_5
+  x gh60
+  y gh_a17_5
+  z gh61
+  A gh_a19_5
+  B gh_a20_5
   C gh62
   D gh63
   E gh64
@@ -89,17 +89,17 @@ legend:
   R gh77
   S gh78
   T gh79
-  U gh_a19_6
-  V gh_a20_6
-  W gh80
-  X gh81
-  Y gh82
-  Z gh83
-  ¡ gh84
-  ¢ gh85
-  £ gh86
-  ¤ gh87
-  ¥ gh88
+  U gh80
+  V gh81
+  W gh82
+  X gh83
+  Y gh84
+  Z gh85
+  ¡ gh86
+  ¢ gh87
+  £ gh88
+  ¤ gh_a19_6
+  ¥ gh_a20_6
   ¦ gh89
   § gh90
   ¨ gh91
@@ -122,17 +122,17 @@ legend:
   º gh108
   » gh109
   ¼ gh110
-  ½ gh_a19_7
-  ¾ gh_a20_7
-  ¿ gh111
-  À gh112
-  Á gh113
-  Â gh114
-  Ã gh115
-  Ä gh116
-  Å gh117
-  Æ gh118
-  Ç gh119
+  ½ gh111
+  ¾ gh112
+  ¿ gh113
+  À gh114
+  Á gh115
+  Â gh116
+  Ã gh117
+  Ä gh118
+  Å gh119
+  Æ gh_a19_7
+  Ç gh_a20_7
   È gh120
   É gh121
   Ê gh122
@@ -285,23 +285,69 @@ legend:
   乎 gh269
   乏 gh270
   乐 gh271
+  乑 gh272
+  乒 gh273
+  乓 gh274
+  乔 gh275
+  乕 gh276
+  乖 gh277
+  乗 gh278
+  乘 gh279
+  乙 gh280
+  乚 gh281
+  乛 gh282
+  乜 gh283
+  九 gh284
+  乞 gh285
+  也 gh286
+  习 gh287
+  乡 gh288
+  乢 gh289
+  乣 gh290
+  乤 gh291
+  乥 gh292
+  书 gh293
+  乧 gh294
+  乨 gh295
+  乩 gh296
+  乪 gh297
+  乫 gh298
+  乬 gh299
+  乭 gh300
+  乮 gh301
+  乯 gh302
+  买 gh303
+  乱 gh304
+  乲 gh305
+  乳 gh306
+  乴 gh307
+  乵 gh308
+  乶 gh309
+  乷 gh310
+  乸 gh311
+  乹 gh312
+  乺 gh313
+  乻 gh314
+  乼 gh315
+  乽 gh316
+  乾 gh317
 map:
-  .,:;.,:;.,:;.,:;.,:;.,:;.,:;.,:;.,:;.,:;!=:;.,:;
-  +*+%+*+*&*+%+*@*+*$*+*+*&*+*+%+*+*+*$*+*+*+%+*+*
-  ?/?/\/?/|/?/?/-/?/?_?/?/|/?/?_?/?/?/?/?/?/?/\/?/
-  ~^<>()~^[>])~^{>])~}<>])[^<>]0~^<>])~^<>])~^1>])
-  23456347284723472349a3472347bc47d3e723472347fg47
-  hijkhijkhlmkhijnopqrsijkhijkhijtuvwxyzjkABCkhDEk
-  FGHIJGKLFMNOFGPQRSTUVGPOFGPOFGWXYZ¡¢£¤PO¥¦§¨FGPO
-  ©ª«¬®¯°±²³´µ¶·¸¹º»¼½¾³¿À©³¿À©³ÁÂÃÄÅÆÇ³¿À©³¿ÈÉ³¿À
-  ÊËÌÍÎÏÐÑÊÒÓÑÊÒÓÑÊÒÓÑÊÒÓÑÊÒÓÑÊÔÕÖ×ØÙÚÛÜÝΑΒΓΔΕÊÒÓÑ
-  ΖΗΘΙΚΛΜΝhijkhijkhijkhijkhijkhΞΟΠΡΣΤΥΦΧΨΩαβγδεζjk
-  ηθικλμνOFGPOFGPOFGPOFGPOFGPξFοπρςσPOτυφχψω一丁丂七丄O
-  丅丆¿À©³¿À©³¿万丈三¿À©³¿À©³¿À©³¿À©³¿À©³上下丌不与丏丐丑丒专且丕世À
-  ÊÒÓÑÊÒÓÑÊÒÓÑÊÒÓÑÊÒÓÑ丗丘ÓÑÊÒÓ丙业丛东ÑÊÒ丝丞丟丠両丢Ê丣两ÑÊÒÓÑ
-  hijkhijkh严並丧丨丩jkhijkhijkhij个丫丬中丮h丯丰丱串ij丳临丵丶丷丸ijk
-  FGP丹为主POF丼丽举丿乀乁乂FGPOFGPOFGPOFGPOF乃乄久FGP乆乇么义OFGPO
-  ©³乊之乌³¿À©³¿À©³¿À©³¿À©³¿À©³¿À©³¿À©乍乎乏乐³¿À©³¿À©³¿À
+  .,:;,:.,!.,=.,+.,:;,:.,:!,:.,=.,:.,:;,:.,:.*:.,:
+  %&@%$@%&?%&@%&/%&@%$@%&@?&@%&\%&@%&@%&@%&@%&\%&@
+  |-_~^<|->~(<|-)~(<|[_~(<>-_~(]|-_~(<|-_~(<|-{~(<
+  }01234}05264}07264}81264501269}01264}01264}0a264
+  bcdefcdgbhdgbcdgbcdijcdgbcdgkldgmcngbcdgbcdgopdg
+  qrstqrstquvtqrswxyzABrstqrstqrsCDEFGHIstJKLtqMNt
+  OPQRSPTUOVWXOPYZ¡¢£¤¥PYXOPYXOP¦§¨©ª«¬®YX¯°±²OPYX
+  ³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇ¼ÈÉ³¼ÈÉ³¼ÊËÌÍÎÏÐÑÒÉ³¼ÈÓÔ¼ÈÉ
+  ÕÖ×ØÙÚÛÜÕÝΑÜÕÝΑÜÕÝΑÜÕÝΑÜÕÝΑÜÕΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤÜ
+  ΥΦΧΨΩαβγqrstqrstqrstqrstqrδεζηθικλμνξοπρςστυφχψω
+  一丁丂七丄丅丆XOPYXOPYXOPYXOPYXOP万丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东
+  丝丞ÈÉ³¼ÈÉ³¼È丟丠両ÈÉ³¼ÈÉ³¼È丢丣两严並³¼ÈÉ³¼丧丨丩个丫丬中丮丯丰丱串丳临
+  ÕÝΑÜÕÝΑÜÕÝΑÜÕÝΑÜÕÝΑÜ丵丶丷丸ÕÝΑ丹为主丼ÜÕ丽举丿乀乁乂乃乄久乆乇么义ΑÜ
+  qrstqrstq乊之乌乍乎stqrstqrstqrs乏乐乑乒乓q乔乕乖乗乘乙乚乛乜九乞也rst
+  OPY习乡乢YXO乣乤乥书乧乨乩OPYXOPYXOPYXOP乪乫乬乭乮乯买乱乲乳乴乵乶XOPYX
+  ³¼乷乸乹¼ÈÉ³¼ÈÉ³¼ÈÉ³¼ÈÉ³¼ÈÉ³¼ÈÉ³¼ÈÉ乺乻乼乽乾¼ÈÉ³¼ÈÉ³¼ÈÉ
 npcs:
   8 9 osk left still g_osk unless OSK_JOINED
   6 11 varrin right still g6_shipwright if S6_TOLD

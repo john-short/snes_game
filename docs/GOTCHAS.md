@@ -210,8 +210,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Gallow is two maps too (`gallow` town, `gallow_harbour` below the wall, Dec 15): harbour y = old y - 22
   (`ch2.HARBOUR_DY`). Anything arriving from outside (the Flats, the world-map dock, the Corvane scene,
   Durrow's `go_durrow`) lands on `gallow_harbour`; the inn, chandlery and office doors are on `gallow`.
-  `gallow_harbour` is painted (tools/art/ts_gallow_harbour.py; its rows 0-3 are copied from the town's rows
-  22-25, so change the quay edge in gallow_layout and both follow). The Corvane scene's `clear` copies ground
+  `gallow_harbour` is painted (tools/art/ts_gallow_harbour.py; its rows 0-3 are the wall face, painted there
+  by wall_face, not copied from the town: keep the stairs at 8/24 and the ladder at 14 in both). The Corvane scene's `clear` copies ground
   cells over the slid launch: keep the harbour mud 64-px periodic and the cells it names plain (anchors in the
   module docstring). Bots move between them with `play_ch2.to_town` / `to_harbour`. The epilogue `ep_gallow`
   copies `gallow` (26 rows: `flood 25`).
@@ -222,6 +222,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - vc_kit ramps are global by name: a second painted scene that registers a ramp under a name another one
   uses (`tar`: the Halvard's 7 browns vs Gallow's 5 greys) silently repaints the first one, whichever module
   build_tilesets imports last wins. Prefix a scene's own ramps (Gallow: `gtar`).
+- A periodic texture's details must divide its period: 6-px boards on a 64-px board texture leave a 4-px
+  odd band every 64 px that reads as a seam across the room (Gristle, early-art r5).
 - A painted town tileset is close to 1024 tiles: adding a prop that is not grid-snapped or a texture that
   is not world-periodic can cost 30-60 tiles at once. Check the `vc:` line of the build before committing.
 
@@ -311,7 +313,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Content conventions
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
-  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred.
+  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred. Two or more enemies are packed (sprite review r3) so no opaque pixel lands in `datac.PARTY_ZONE` (Mira's and Pell's frames; move it with PartyPosX/Feet); pictures may share tile columns where filled cells don't collide (BtSetupEnemy skips empty `$FFFF` cells). About 27 wide formations can't clear it and get the placement with the fewest pixels in the zone: `python3` over `datac.layout` + `_zone_hits` lists them.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
   (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
@@ -547,6 +549,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **Same-name cells in a painted room are separate metatiles.** `room_cells` names every painted cell by position, so
   a floor sheet laid over 200 cells costs 200 metatiles (512 per map). Shared cells need their own names in the
   layout rows (ts_tower_rime `lay_ice` letters `A`-`P`).
+- **`vc_kit.add_ramps` names are global.** Every painted kit registers its ramps in one table at import, and a
+  later module with the same name wins: ts_brindle's grey 4-step 'tar' silently replaced the Halvard's warm
+  7-step 'tar' (col clamps the index), so the gun deck went grey only in the full build, not when ts_halvard
+  ran alone. Prefix a kit's own ramp names ('htar', 'cwat').
 - **Combos on a rug punch holes in it.** mapkit.floor_field turns props on boards into `fw..+<prop>` combos;
   a combo is a plain cell to mapc, so a table on a rug became a board patch and the rug auto-tiled round it
   (a U). Props with a terrain neighbour stay overlays: mapc's overlay ground vote puts the rug under them.
@@ -629,6 +635,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **`flashslot` on a boss makes a flat white silhouette**, and heal motes read as green "healing" on an enemy:
   song verses and Orla's release use glimmer sparks and a mild screen `flash` instead.
 - **The party hurt flash tints the hero's own palette in place** (FxHurtTint, called from BtDrawMember): while
+  `b_hit >= 13` (the first 4 of the hit's 16 frames) OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and colours 2-15 get a light
+  red cast (red + (31-red)/4, green and blue x 3/4; outline colour 1 untouched), then restored (sprite review r3: the old
+  9-frame cast with green/blue halved read as a whole-body red fill). The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
   `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/8, green and blue x3/4: halved after review r3), then
   restored. The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
   Anything that rewrites hero palettes mid-battle must happen while no hero is flashing, or it is undone on restore.

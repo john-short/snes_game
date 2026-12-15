@@ -109,12 +109,18 @@ def wreck_gun():
     for x in range(6, 33, 5):                           # gun ports, and the guns run back from them
         m.ports.append((x, 3))
         m.set(x, 5, 'cannon' if x % 2 else 'shotrack')
-    for x in range(3, 33):                              # the heap against the low side
-        r = rnd.random()
-        if r < 0.55:
-            m.set(x, 12, rnd.choice(('crate', 'crate_tipped', 'barrel_side', 'sacks', 'crates', 'coil')))
-        if r < 0.2:
-            m.set(x, 11, rnd.choice(('crate_tipped', 'barrel_side', 'chain')))
+    # what slid to the low side lies in heaps where it fetched up (early-art r5: one row along the
+    # wall read as an inventory): deep piles at the frames, open deck between, strays left behind
+    for (x0, x1, deep) in ((3, 7, 3), (11, 13, 2), (20, 24, 3), (29, 32, 2)):
+        for x in range(x0, x1 + 1):
+            edge = min(x - x0, x1 - x)                  # piles taper at their ends
+            for k in range(min(deep, 1 + edge + rnd.randrange(2))):
+                t = ('crates', 'sacks', 'crate', 'barrel_side', 'coil') if k == 0 else \
+                    ('crate_tipped', 'barrel_side', 'sacks', 'chain')
+                m.set(x, 12 - k, rnd.choice(t))
+    for (x, y, t) in ((9, 11, 'barrel_side'), (16, 10, 'crate_tipped'), (26, 11, 'sacks'),
+                      (33, 12, 'coil'), (15, 12, 'barrel_side')):
+        m.set(x, y, t)
     m.rect(14, 7, 3, 2, 'gap')                          # a gun broke through her deck here
     m.rect(25, 8, 2, 2, 'gap')
     for (x, y) in ((9, 8), (10, 9), (20, 7), (30, 9), (31, 10)):
