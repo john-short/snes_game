@@ -16,12 +16,12 @@ Frames: 0-2 down (stand, step 1, step 2), 3-5 up, 6-8 left (the engine
 mirrors left for right).
 
 A character is a spec dict:
-  hair    short long bun topknot spiky cap bald hood frosthood bicorne knit veil wimple
+  hair    short long bun topknot spiky cap flatcap bald hood frosthood bicorne knit veil wimple
           shako crop mane swept capback
   body    adult broad slim child stooped
   lower   trousers dress robe coat tails
   extras  beard moustache apron shawl cane epaulettes buttons crossbelt ramrod
-          xbelts satchel facings sash waistsash goggles collar tail-wolf
+          xbelts satchel facings sash waistsash goggles specs collar tail-wolf
   head    human wolf
 """
 
@@ -288,6 +288,8 @@ HAIR['cap'] = {
         "..........o.....",
     ],
 }
+# Fenwick's flat proctor's cap: the officer's cap with a dark brim, not a gold band (sprite review r4 P2-6)
+HAIR['flatcap'] = {k: [row.replace('a', 'P') for row in v] for k, v in HAIR['cap'].items()}
 HAIR['capback'] = {   # Ambry's black bowler with its red band (portrait r9; sprite review r3 P2-10: the old gold
     # accent band read as a headband), the brim over his grey hair
     'down': MR("......oo", "....oopp", "...opppp", "..occccc", ".opppppp", "..oh...."),
@@ -706,6 +708,8 @@ def make_frame(d, step, spec, _finish=True):
         _rows(cv, HAIR[hair][d], hdx, hy)
         if 'goggles' in extras:
             _goggles(cv, d, hy, hdx)
+        if 'specs' in extras and d != 'up':
+            _specs(cv, d, hy, hdx)
 
     stooped = body == 'stooped'
     if not stooped:
@@ -805,6 +809,20 @@ def _beard(c, d, hy, dx, full):
         c.set(4 + dx, hy + 6, h)
     elif d == 'left':
         c.set(3 + dx, hy + 7, h); c.set(4 + dx, hy + 7, H)
+
+
+def _specs(c, d, hy, dx):
+    """Spectacles: pale rims either side of each eye and a bridge (accent colour; sprite review r4 P2-6,
+    Fenwick's portrait wears them)."""
+    a = SLOT['a']
+    y = hy + 6
+    if d == 'down':
+        for x in (4, 6, 7, 8, 9, 11):
+            c.set(x + dx, y, a)
+    else:
+        for x in (3, 6):
+            c.set(x + dx, y, a)
+        c.set(7 + dx, y, a)
 
 
 def _goggles(c, d, hy, dx):
