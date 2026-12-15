@@ -78,8 +78,9 @@ from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `
 `python3 tools/art/repaint.py KEY /tmp/rp`, hand-finish the `.txt`, paste it into `hand_faces.MAPS`, and add KEY to
 `repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
 ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow (A/B medians 6v5, 6v5, 7v5, 6v5, 6v4.5). A painter
-with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). A dark `k` mouth line with a
-lit lip row under it reads as an open mouth: use a soft `s` line for closed mouths, no lip light. A repaint merges only if it beats the old face on a 3-reader
+with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
+until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
+skin under it. Even so, a `k` line with a lit lip row under it reads open: closed mouths are one line, no lip light. A repaint merges only if it beats the old face on a 3-reader
 blind A/B median (Pell's first try lost 2-1: cheek dither and freckles read as dirt; the redo with a fringe, one cheekbone plane, a
 straight far shadow and a curved 3-row grin won 3-0, 6 vs 4).
 `cloth_folds` then adds coat creases to every face, hand-finished or not: two broad dark wedges (`FOLD_WEDGES`,

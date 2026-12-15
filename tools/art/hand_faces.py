@@ -423,51 +423,51 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 MAPS['ilse'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 kk............................................kk
-k.................zzzzzzzyyk...................k
-k..............zzzzzxzzzzzyyyk.................k
-k.............zzzzzzxzzzzyyyyyk................k
-k............zzzzzzxzyyyzzyyyyyk...............k
-k..........yzzzzzyyzzzzzzzzzzzyyk..............k
-k..........yzzzzyyyzzzyyxxxxzzyyyyk............k
-k.........yzzzzzyyzxxxWWWWWWWWWxxyk............k
-k.........yzzzzyyxzzzzzzzzzzzzzzzWk............k
-k........yyzzzzyxzWWWWWWWWWWWWWWWWxk...........k
-k........yyzzzzWWWxhhhhhhllllllllzxk...........k
-k.......yyzzzzzWWWxhhhahlllllllllyyyk..........k
-k.......yyzzzzzWWWxllaaalllllllllyyyk..........k
-k.......yyzzzzzWWWxllllaaallllllayyyk..........k
-k.......yyzzzzzWWWxllmmmaallllmamyyyk..........k
-k......yyzzzzzzWWWxlmkkkklllllkkkyyyk..........k
-k......yyzzzzlzWWWxmmWykkmllllykkymyyk.........k
-k......yyzzzzlzWWWxlsmmsmllhllmmlyyyyk.........k
-k......yzzzxzlzzWWWxlllllllhmllllyyyyk.........k
-k.....yyzzzxzllzWWWxlllllllhmllllyyyyk.........k
-k.....yyzzzxzllzWWWxlllllllhmlllyyyyyk.........k
-k.....yyzzzxzllzWWWxllllllllmlllyyyyyyk........k
-k....yyzzzzxzllzWWWxllllllllmlllyyyyyyk........k
-k....yyzzzzxllmzWWWxllllslllmmllyyyyyyk........k
-k....yyzzzzxllmzWWWxllllllllslllyyyyyyk........k
-k....yyzzzzxlmmzWWWxlllmllllllllyyyyyyk........k
-k...yyzzzzzzmmmzzWWWxllmllllllllllmyyyyk.......k
-k...yyzzzzzzmmmzzWWWxllmsssssmllllmyyyyk.......k
-k...yyzzzzzzsmmzzWWWxlsmlhhhlmllllmyyyyk.......k
-k...yyzzzzxzzsslzWWWxlllllllllllllmyyyyk.......k
-k..yyyyyyyxzyyssllllxllllllllllllllyyyyk.......k
-k..yyyyyyyxzyyWWWWzzllllllllllllWyyyyyyyk......k
-k..yyyyyyyxzyyWWWzWWWWWWWzWWWzzWWyyyyyyyk......k
-k..yyyyyyyxzyyWWWWWzWWWWWWzWzzzWWyyyyyyyk......k
-k.yyyyyyyyxzyyWWWWWWzWWWWWWWzzzWWyyyyyyyk......k
-k.yyyyyyyyxzyyxWWWWWWWzzWWWWzWWWWyyyyyyyk......k
-k.yyyyyyyyxzyyxyWWWWWWWWWWWWWWWWyyyyyyyyyxk....k
-kyyyyyyyyyxzyyxyyyWWWWW@WWWWWWyyyyyyyyyyyxyyyk.k
-kyyyyyyyyyxzyyxyyyyyyW@@@WWWyyyyyyyyyyyyyxyyyyyk
-kyyyyyyyyyyzyyxyyyyyy@@@@@yyyyyyyyyyyyyyyxxxyyyk
-kyyyyyyyyyyyyyxyyyyyyy@@yyyyyyyyyyyyyyyyyyxxxxyk
-kyyyyyyyyyyyyyxyyyyyyy@@yyyyyyyyyyyyyyyyyyxxxxxk
-kyyyyyyyyxzyyyxyyyyyyy@@yyyyyyyyyyyyyyyyyyxxxxxk
-kyyyyyyyyxzyyyxyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxk
-kyyyyyyyyxyyyyxyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxk
-kkyyyyyyyxyyyyxyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxkk
+k..................zzzzyyyyyyk.................k
+k.................zzzyyyyyyyyyyyk..............k
+k...............zzzzyyyyyyyyyyyyyyk............k
+k.............zzzzyyyyyyyyyyyyyyyyyk...........k
+k............zzzyyyyyyybbbbbyyyyyyyk...........k
+k............zzzyycccbbbbbbbbbbayyyxk..........k
+k...........zzzyyccbbbbbbbbbbbbbayyyxk.........k
+k...........zzzyccbbbbbbbbbbbbbbaayyxk.........k
+k..........zzzyccbbbbbbbbbbbbbbbbaayxxk........k
+k..........zzzyccbbbblllllllllbbbaayxxk........k
+k.........zzzyccbblllhhhhhhllllbbaayxxk........k
+k.........zzzybbbllhhhhhhhhlllllbaayxxk........k
+k.........zzzybbbllaaaalllllllmmmaaaxxxk.......k
+k........zzzyybbblllllaaaalmmaaamaaaxxxk.......k
+k........zzzyybbbllmmmmmmmlhmmmmmaaaxxxk.......k
+k........zzzyybbbllmkkkkkklhmkkkmaaaxxxk.......k
+k........zzzyybbbllmkWyDWklhmyDkmaaaxxxk.......k
+k........zzzyybbbllllmmmmllhmmmmmaaaxxxk.......k
+k........zzzyybbbllhhhhllllhmmmmmaaaxxxk.......k
+k........zzzyybbbllhhhhllllhmmmmmaaaxxxk.......k
+k........zzzyybbbllhhlllllllmmmmmaaaxxxk.......k
+k........zzzybbbblllllllllmmmmmmmaaaxxxk.......k
+k.......zzzzybbbbbllllllllmmmmmmmaaaxxxkk......k
+k.......zzzyyybbbblllllllllllmmmmaaaxxxk.......k
+k.......zzzyyybbbbllllllmllllmmmbaaaxxxk.......k
+k.......zzzyyybbbbllllmkkkkkmlmmbaaaxxxk.......k
+k.......zzzyyybbbbblllllllllllmmbaayxxxk.......k
+k.......zzzyyyybbbbblllllllllmmbbaayxxxk.......k
+k.......zzzyyyybbbbbmllllllllbbbbaayxxxk.......k
+k.......zzzyyyybbbbbbbmmmmmmbbbbbayyxxxk.......k
+k.......zzzyyyybbbbbbbbbbbbbbbbbbayyxxxk.......k
+k.......zzzyyyyybbbbbbbbbbbbbbbbbyyyxxxk.......k
+k.......kzzyyyyyybbbbbbbbbbbbbbbyyyyxxxk.......k
+k........zzyyyyyyybbbbbbbbbbbbbyyyyyxxxk.......k
+k......zzzzyyyyyyyybbbbbbbbbbyyyyyyyxxxk.......k
+k...zzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyk....k
+k..zzzzzzyyyyyyyyyyyyy@@yyyyyyyyyyyyyxxyyyyyyk.k
+kzzzzyyyyyyyyyyyyyyyy@@@@@yyyyyyyyyyyxxxxyyyyyyk
+kzzyyyyyyyyyyyyyyyyzy@@@@@yxyyxxxxxxxxxxxxxxyyyk
+kzyyyyyyyyyyyyyyyyyyzy@@yyyxyyxxxxxxxxxxxxxxxxyk
+kyyyyyyyyyyyyyyyyyyyzy@@yyxyyyxxxxxxxxxxxxxxxxxk
+kyyyyyyyyyyyyyyyyyyyyz@@yyxyyyxxxxxxxxxxxxxxxxxk
+kyyyyyyyyyyyyyyyyyyyyzyyyxyyyyxxxxxxxxxxxxxxxxxk
+kyyyxxxyyyyyyyyyyyyyyyzyyxyyyyxxxxxxxxxxxxxxxxxk
+kkxxxxxxyyyyyyyyyyyyyyzyyyyyyyxxxxxxxxxxxxxxxxkk
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 """
 
@@ -1202,7 +1202,6 @@ def pixels(key):
 # key: (near lid x, y), (far lid x, y), iris char. Rows start at (x-1, y-1); '_' keeps, I iris,
 # M/S skin shadow tones.
 BIG_EYES = {
-    'ilse': ((21, 16), (30, 16), 'y'),
     'brannock': ((20, 16), (30, 16), 'D'),
     'hannah': ((19, 16), (29, 16), 'D'),
     'tidewife': ((20, 17), (29, 17), 'D'),
