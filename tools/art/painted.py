@@ -264,7 +264,8 @@ HUMAN_HEIGHT = {
     'knight:barnacle': 54, 'knight:reef': 54, 'knight:coral': 54,
     'knight:mirror': 54, 'knight:ice': 54,
     'soldier:navy': 54, 'soldier:red': 54, 'bosun:signal': 54,
-    'soldier_boss:gold': 60, 'robed:ambry': 60, 'captain:orme': 60, 'captain:marine': 60,
+    'soldier_boss:gold': 60, 'robed:ambry': 60, 'captain:orme': 60, 'captain:marine': 54,
+    'admiral_boss:navy': 60,   # Ch7 art r2: the Gun Captain is rank and file (1.35x); Corvane keeps the 1.5x boss allowance
 }
 
 
