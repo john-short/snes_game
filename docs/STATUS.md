@@ -291,9 +291,11 @@ What changed and why: docs/ECONOMY.md.
 - Art fix r2b: heart face with all twelve numerals and hour bars; `heart` backdrop redrawn as the whole dial in
   perspective (numerals, ring, hands); escapement works wall 384 px with a governor and a gauge. Warden size/idle
   passed to the sprite and Ch8 build threads.
-- Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
-  timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
-  use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
+- Art fix r2c: plate floors greyed (`_grey_plates`, ground slots 2-7/13-14 of brass/ember/ember_low 45% to grey).
+  Floor saturation on screen: escapement 0.17, gears 0.22, pendulum 0.14, keepers 0.20, wells 0.19, crown 0.17,
+  heart 0.30 (was 0.28-0.36; STYLE_GUIDE ground budget 0.35).
+- Pendulums are live `swing` actors (build thread); the Warden fight shows the painted Mode 7 face
+  (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
