@@ -1324,6 +1324,8 @@ StSky:
  beq +
  rts                     ; already up: just a new count / mode
 +
+ jsl TextClose           ; a box left open at the top would sit inside the circle (ep_roof, review r5):
+ .ai16                   ; the next line opens at the bottom (TextPlace)
  lda st_lb_on            ; the beam shares ch1: park it
  sta st_sky_lb
  stz st_lb_on
@@ -1600,17 +1602,18 @@ VS_R1 = 18
 VS_KIND = 20
 VS_TIDE = 22
 VS_TEND = 24
-VS_FIVE_S = 1229         ; the finale's last frame: scale, and the sea's centre
-VS_FIVE_X = 600
-VS_FIVE_Y = 480
+VS_FIVE_S = 1024         ; the finale's last frame: scale (the 1024 px sea exactly fills 256 px across), and its
+VS_FIVE_X = 512          ; centre (review r5: 1229 showed the sea as a small square with black bars)
+VS_FIVE_Y = 512
 VistaTable:              ; T, P0x P1x, P0y P1y, s0 s1, r0 r1, kind, tide, end
  .dw 880, 860,  56, 56,  40, 40,  256, 480,  0, 4,  0, WorldTide_0_1 & $FFFF, 330
  .dw 870, 200,  56, 56,  -24 & $FFFF, -24 & $FFFF,  256, 420,  0, 4,  0, WorldTide_1_1 & $FFFF, 330
  .dw 440, 950,  0, 0,  70, 72,  256, 400,  0, 4,  0, WorldTide_2_2 & $FFFF, 330
  .dw 600, 300,  0, 0,  0, -10 & $FFFF,  256, 600,  0, 4,  0, WorldTide_3_1 & $FFFF, 330
  .dw 380,  70,  0, 0,  0, -80 & $FFFF,  256, 480,  0, 4,  0, WorldTide_4_1 & $FFFF, 330
- .dw 380,  70,  0, (380 - VS_FIVE_X) * 256 / VS_FIVE_S & $FFFF,  0, (70 - VS_FIVE_Y) * 256 / VS_FIVE_S & $FFFF,  256, VS_FIVE_S,  0, 0,  1, WorldTide_4_1 & $FFFF, 540
+ .dw 380,  70,  0, (380 - VS_FIVE_X) * 256 / VS_FIVE_S & $FFFF,  -42 & $FFFF, (70 - VS_FIVE_Y) * 256 / VS_FIVE_S & $FFFF,  256, VS_FIVE_S,  0, 0,  1, WorldTide_4_1 & $FFFF, 540
 ; the finale's towers on screen at its last frame (the lamp): the Rime first, then the four answering
+; (`five` starts 42 px south of the Rime so the plane's top edge is not on screen: review r5 black strip)
 VistaFive:
  .dw 128 + (380 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (70 - VS_FIVE_Y) * 256 / VS_FIVE_S
  .dw 128 + (880 - VS_FIVE_X) * 256 / VS_FIVE_S, 112 + (860 - VS_FIVE_Y) * 256 / VS_FIVE_S

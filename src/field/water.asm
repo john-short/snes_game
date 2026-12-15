@@ -28,6 +28,7 @@ RiseTick:
  dec rise_t
  bne @done
  lda rise_rate
+ and #$007F              ; (bit 7: rises under a script too, ScriptFrame)
  sta rise_t
  lda water_y
  cmp rise_tgt

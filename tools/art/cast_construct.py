@@ -631,6 +631,12 @@ CAST = {
                     ['#1e3e3c', '#3c7470', '#64a29a'], '#e0c070', deep='#2a1a14'),
         face=HH.Face(jaw=1.2, chin=1.05, nose=1.05, length=0.96, width=1.08, crown=0.9, cheek=1.0, nose_w=1.2, jaw_drop=0.8, square=1.0), hair='cap_under', hat='knit',
         eye=DEEP, mouth='grin', mouth_w=1, body=dict(neck=(16.5, 30.5)), view=dict(yaw=22, top=4.0)),
+    'imogen': dict(                   # Corvane's daughter (epilogue roof): hand map, colours from field palette 47
+        speakers=('Imogen',),
+        pal=palette(['#8a5a48', '#c09078', '#dcac8c', '#f2ccae'], ['#1c161c', '#3c3038', '#6e6070'],
+                    ['#16141c', '#2a2632', '#484456'], '#7c8498', deep='#0c0a10'),
+        face=HH.Face(jaw=0.9, chin=0.95, nose=0.9, length=0.96, width=0.98, crown=1.0, cheek=0.96, nose_w=0.9), hair='long',
+        eye=12, mouth='neutral', body=dict(neck=(17.5, 29.5)), view=dict(yaw=22)),
     'wren': dict(
         speakers=('Sister Wren',),
         pal=palette(['#7a4a3a', '#b8805e', '#e0aa86', '#f8d0b0'], ['#8a8a96', '#c4c4cc', '#f0f0f4'],
@@ -749,7 +755,7 @@ BACKDROP = {
     'mira': '#2e4a52', 'orla': '#5a4460', 'orme': '#7a6440', 'pell': '#34406a',
     'rhee': '#3a5a5e', 'sallow': '#6a7a5a', 'solenne': '#4a3a52', 'tamsin': '#6e4e56',
     'tidewife': '#6a5040', 'tobiah': '#2e3a5a', 'vash': '#7a5a40', 'wick': '#5e6040',
-    'wren': '#4a3c56',
+    'wren': '#4a3c56', 'imogen': '#4a5878',
 }
 for _k, _c in BACKDROP.items():
     CAST[_k]['pal'][1] = _c

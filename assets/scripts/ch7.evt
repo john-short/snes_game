@@ -352,7 +352,7 @@ fresh:
 deck:
   if C7_DECK -> done
   setflag C7_DECK
-  party tamsin 0 25 20 up
+  party tamsin 0 24 19 up
   party osk 0 23 22 up
   party pell 0 26 22 up
   fadein
@@ -379,6 +379,7 @@ gone:
 
 script c7_m_lt
   cast tamsin
+  move tamsin left face_up
   emote tamsin question 40
   text "Brask: Hale. You came down the stair. I told the Admiral you'd come down the stair, and he said, 'Then she'll come up the gangway, and you will let her.'"
   text "Tamsin: And will you?"
