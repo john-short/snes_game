@@ -26,7 +26,7 @@ Map file format (sections start with 'name:' lines):
       <x> <y> <item> [count]       or   <x> <y> gold <amount>
     init: <script>
 
-dir: down up left right ; move: still wander pace_h pace_v face (+watch: a guard with a sight cone, field/sight.asm)
+dir: down up left right ; move: still wander pace_h pace_v face swing (a Deep Clock pendulum, field/clockfx.asm) (+watch: a guard with a sight cone, field/sight.asm)
 Legend names refer to metatiles of the tileset (build/gfx/ts_<tileset>.json).
 Legend entries may also be 'auto:<group>' (resolved by autotile rules).
 """
@@ -41,7 +41,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
-MOVES = {'still': 0, 'wander': 1, 'pace_h': 2, 'pace_v': 3, 'face': 4, 'chest': 5}
+MOVES = {'still': 0, 'wander': 1, 'pace_h': 2, 'pace_v': 3, 'face': 4, 'chest': 5, 'swing': 6}
 
 
 class MapError(Exception):
