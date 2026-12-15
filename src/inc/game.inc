@@ -3,6 +3,8 @@
 ; ---------------------------------------------------------------------------
 NUM_ACTORS = 16
 
+MT_SLOTS = 8                       ; DrawMetatileNow ring (twice MT_PER_FRAME: a slot is reused 2 frames later)
+MT_PER_FRAME = 4                   ; 4 DMA entries a cell: 16 of DMAQ_MAX 24
 .virtual $0800
 ; ---- map ----
 map_id:        .res 2
@@ -47,8 +49,9 @@ actor_cond:    .res NUM_ACTORS*2   ; spawn condition (for re-checking)
 ; ---- buffers for streaming ----
 col_buf:       .res 4*64           ; 4 columns of 32 words (bg2 L, bg2 R, bg1 L, bg1 R)
 row_buf:       .res 4*128          ; 4 rows of 64 words (bg2 T, bg2 B, bg1 T, bg1 B)
-mt_buf:        .res 16
-mt_frame:      .res 2              ; frame_count + 1 when mt_buf was last queued (0 = free)
+mt_frame:      .res 2              ; frame_count + 1 when mt_cnt was last reset
+mt_cnt:        .res 2              ; cells queued this frame (at most MT_PER_FRAME)
+mt_off:        .res 2              ; byte offset of the next ring slot
 stream_col:    .res 2              ; pending column (-1 none)
 stream_row:    .res 2
 ; ---- tileset animation (field/anim.asm) ----
@@ -180,6 +183,7 @@ ch_x1:         .res 2     ; ... to these over 128 frames of the phase
 ch_y1:         .res 2
 ch_s1:         .res 2
 dbg_eart:      .res 2     ; test hook (fx_shots --enemy-art): nonzero = every enemy uses Art dbg_eart-1
+mt_buf:        .res 16*MT_SLOTS    ; DrawMetatileNow ring (field/map.asm): 8 words a cell (BG2 2x2, BG1 2x2)
 hw_ram_end:
 .endv
 .assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"
