@@ -54,14 +54,18 @@ def main():
     o += ['SwellTab:', db(sw), '']
     # aurora: the curtain's colour by fold phase: green with violet hems (COLDATA bytes:
     # first $40|g (green), then $A0|rb (red and blue together: violet when strong))
+    # 8 fade levels x AUR_N phases: AurBuild picks the level by screen line, so the
+    # curtains are full in the top band and gone by line 104 (sky only, not the snow)
     g1, g2 = [], []
-    for i in range(AUR_N):
-        t = i / AUR_N
-        s = 0.5 + 0.5 * math.sin(2 * math.pi * t)
-        g = round(2 + 9 * s ** 1.5)
-        v = round(1 + 5 * (1 - s) ** 2)
-        g1.append(0x40 | g)
-        g2.append(0xA0 | v)
+    for lev in range(8):
+        k = lev / 7
+        for i in range(AUR_N):
+            t = i / AUR_N
+            s = 0.5 + 0.5 * math.sin(2 * math.pi * t)
+            g = round((2 + 9 * s ** 1.5) * k)
+            v = round((1 + 5 * (1 - s) ** 2) * k)
+            g1.append(0x40 | g)
+            g2.append(0xA0 | v)
     o += ['AurG:', db(g1), '', 'AurV:', db(g2), '']
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     open(OUT, 'w').write('\n'.join(o) + '\n')

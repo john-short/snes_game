@@ -613,10 +613,15 @@ def rooms():
     R['gate_sluice'] = dict(
         w=36, h=34, seed=707, kind='bog', wall='seapane',
         floor=[('rrect', C(1.5), C(9), C(34.5), C(33), 72), ('rect', C(17), C(32), C(19), C(34))],
-        land=[('ell', C(18), C(30.5), C(5), C(2.2)), ('rect', C(17), C(31), C(19), C(34)),
-              ('ell', C(6.5), C(21), C(3.4), C(2.6)),            # the west island (lever 2)
-              ('ell', C(29.5), C(16.5), C(3.4), C(2.6)),         # the east island (lever 3)
-              ('ell', C(18), C(11.6), C(4.4), C(2)), ('rect', C(17), C(9), C(19), C(12))],
+        # (Ch7 art r2) lock platforms, not oval pads: dressed rectangles on the 16 px grid with a ledge face
+        land=[('rect', C(13), C(28.5), C(23), C(32.5)), ('rect', C(17), C(31), C(19), C(34)),
+              ('rect', C(3), C(18.5), C(10), C(23.5)),           # the west island (lever 2)
+              ('rect', C(26), C(14), C(33), C(19)),               # the east island (lever 3)
+              ('rect', C(14), C(10), C(22), C(13.5)), ('rect', C(17), C(9), C(19), C(12))],
+        ledge=True,
+        chains=[((20, 29), (34.4, 26)), ((5, 19), (2, 9.6)), ((31, 15), (33.6, 9.6))],
+        sunk=[(C(10), C(13), 40, 16), (C(24), C(24), 48, 16), (C(27), C(29), 32, 16)],
+        weed=[(C(3), C(10)), (C(12), C(31)), (C(33), C(24)), (C(24), C(10)), (C(2), C(28))],
         boards=[],
         sluice={'w': [(B((14.4, 29.4), (9, 26.2), (7, 23.8)), BW)],               # west basin full
                 'e': [(B((9.6, 19.6), (18, 19.6), (26.4, 17.2)), BW)],            # east basin full
@@ -718,7 +723,7 @@ def rooms():
 
 
 # ---------------------------------------------------------------------------
-CUSTOM = {'sluice', 'levers', 'hull', 'clock', 'ship', 'gaps', 'hullmask', 'hearth', 'ledge', 'bulwark', 'ports', 'hullside', 'mast', 'shrouds', 'taffrail', 'ladders'}
+CUSTOM = {'sluice', 'levers', 'hull', 'clock', 'ship', 'gaps', 'hullmask', 'hearth', 'ledge', 'bulwark', 'ports', 'hullside', 'mast', 'shrouds', 'taffrail', 'ladders', 'chains', 'sunk', 'weed'}
 
 
 def paint_gate(spec, risen=()):
@@ -888,6 +893,30 @@ def paint_gate(spec, risen=()):
         side = L & (~np.roll(L, 1, 1) | ~np.roll(L, -1, 1))
         col[side & ~lip] = STONE[3]
         special |= face | lip | side
+    # (Ch7 art r2) the sluice's water: lever chains running to the wall, slabs sunk under the surface, weed
+    water = (col == P(1, 11))
+    for (x0, y0, w, h) in spec.get('sunk', ()):
+        m = water & (xs >= x0) & (xs < x0 + w) & (ys >= y0) & (ys < y0 + h)
+        col[m] = P(1, 14)
+        col[m & ((xs == x0) | (ys == y0))] = P(1, 13)
+        col[m & ((xs - x0) % 16 == 0) & (ys > y0)] = P(1, 13)
+        special |= m
+    for (a_, b_) in spec.get('chains', ()):
+        (ax, ay), (bx, by) = (C(a_[0]) + 8, C(a_[1]) + 8), (int(C(b_[0])), int(C(b_[1])))
+        n = int(max(abs(bx - ax), abs(by - ay)))
+        for t in range(n + 1):
+            x = ax + (bx - ax) * t // n; y = ay + (by - ay) * t // n
+            if 0 <= y < Hh and 0 <= x < W and (col[y, x] // 16) == 1 and not walk[y, x]:
+                col[y, x] = G_OUT if (t // 2) % 2 else STONE[2]
+                special[y, x] = True
+    rw = random.Random(spec['seed'])
+    for (wx, wy) in spec.get('weed', ()):
+        for _ in range(26):
+            x = wx + rw.randrange(-10, 11); y = wy + rw.randrange(-6, 7)
+            for k in range(rw.randrange(2, 5)):
+                if 0 <= y - k < Hh and 0 <= x < W and col[y - k, x] in (P(1, 11), P(1, 12), P(1, 14)):
+                    col[y - k, x] = VERD[0] if k else P(1, 8)
+                    special[y - k, x] = True
     # (towers r1 / Ch7 art r2) a hearth: every 8x8 tile in the rect that holds palette-5 pixels (the fire,
     # its logs and stones) is redrawn wholly in palette 5, nearest colour, so it never mixes palettes
     # (a mixed tile falls into the unify palette, built from floor and water, and the flames went grey)

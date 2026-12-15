@@ -369,10 +369,6 @@ FieldFrame:
  jsl AnimTick
  jsl WaitFrame
  A16
- inc play_frames
- bne +
- inc play_frames+2
-+
  plp
  rtl
 

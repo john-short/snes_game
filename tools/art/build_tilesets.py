@@ -19,6 +19,7 @@ import ts_halvard  # noqa: E402
 import ts_abbey  # noqa: E402
 import ts_veil  # noqa: E402,F401  (its palettes and helpers serve the Archive)
 import ts_veil_city  # noqa: E402
+import ts_gallow_town  # noqa: E402
 import ts_archive  # noqa: E402
 import ts_fort  # noqa: E402
 import ts_tower  # noqa: E402
@@ -71,7 +72,9 @@ TILESETS = [
     ('veil_quay', lambda out: ts_veil_city.build_veil(out, 'veil_quay')),   # Veil south of the canal
 ] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS
 # Chapter 8: the Deep Clock (ts_clock.ROOM_SETS)
-] + [(nm, (lambda out, nm=nm: ts_clock.build_clock(nm, out))) for nm in ts_clock.ROOM_SETS]
+] + [(nm, (lambda out, nm=nm: ts_clock.build_clock(nm, out))) for nm in ts_clock.ROOM_SETS] + [
+    ('gallow', lambda out: ts_gallow_town.build_gallow(out)),   # Port Gallow's town, painted whole (Dec 15)
+]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
