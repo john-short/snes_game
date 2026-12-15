@@ -59,13 +59,37 @@ def road(m, pts, t='path', width=2):
     m.path(pts, t, width)
 
 
+def lane(m, pts, t='path', width=2.0, keep=(), on=None):
+    """A road that bends: a Catmull-Rom curve through pts (cell centres), stamped as a disc of
+    `width` cells at small steps, so it runs at 2:1, 1:2 and between instead of straight legs and
+    right angles (early-art r2). Cells named in keep are left alone."""
+    P = [pts[0]] + list(pts) + [pts[-1]]
+    r = width / 2.0
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        n = int(max(abs(p2[0] - p1[0]), abs(p2[1] - p1[1])) * 4) + 1
+        for k in range(n + 1):
+            u = k / n
+            u2, u3 = u * u, u * u * u
+            x = 0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2
+                       + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3)
+            y = 0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2
+                       + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3)
+            for yy in range(int(y - r) - 1, int(y + r) + 2):
+                for xx in range(int(x - r) - 1, int(x + r) + 2):
+                    if (xx + 0.5 - (x + 0.5)) ** 2 + (yy + 0.5 - (y + 0.5)) ** 2 <= r * r and \
+                            0 <= xx < m.w and 0 <= yy < m.h and m.get(xx, yy) not in keep and \
+                            (on is None or m.get(xx, yy) in on):
+                        m.set(xx, yy, t)
+
+
 # ---------------------------------------------------------------------------
 # Brindle
 # ---------------------------------------------------------------------------
 def brindle():
     rnd = random.Random(11)
     m = Map('brindle', 'village', 48, 40, 'grass', music='SONG_VILLAGE', title='Brindle',
-            flags='save', encounters='brindle')    # fights only on the drained seabed (ENCOUNT tiles)
+            flags='save clouds', encounters='brindle')    # fights only on the drained seabed (ENCOUNT tiles)
     grass_field(m, 7)
     isgrass = GRASSES + ('tuft_a', 'tuft_b')
 
@@ -80,8 +104,11 @@ def brindle():
     m.rect(0, 0, 33, 2, 'forest'); m.rect(0, 0, 2, 22, 'forest')
 
     # ---- headland: raised plateau with a two-tile cliff, lighthouse on top ----
-    m.rect(34, 0, 14, 11, 'hill')
-    m.rect(34, 9, 2, 2, 'grass')            # stepped west shoulder
+    for y in range(0, 11):                  # a rounded headland, not a box: the cliff swings out and back
+        for x in range(34, 48):
+            edge = 10.6 - 2.6 * max(0, (37.5 - x) / 3.5) ** 1.6 - 1.4 * max(0, (x - 43.5) / 4.5) ** 1.3
+            if y < edge:
+                m.set(x, y, 'hill')
     m.rect(34, 0, 1, 3, 'forest')
     for (x, y) in ((36, 2), (45, 4), (46, 8), (44, 2)):
         m.set(x, y, 'hill_b')
@@ -116,23 +143,20 @@ def brindle():
     net_door = door_of(m, 'h_net', 35, 15)
 
     # ---- roads: a bent main street, the cobbled square, lanes to each door ----
-    road(m, [(2, 11), (15, 11)])
-    road(m, [(24, 11), (33, 11)])
-    road(m, [(33, 11), (33, 12), (44, 12)], width=1)
-    m.hline(33, 13, 12, 'path')
-    road(m, [(37, 11), (37, 11)])
-    m.rect(38, 11, 1, 2, 'path')            # foot of the steps
-    for y in range(7, 15):                  # the square: a round plaza around the well
-        for x in range(14, 27):
-            if ((x - 20) / 4.4) ** 2 + ((y - 11) / 2.9) ** 2 < 1:
+    ground = isgrass + ('grass_sh', 'path', 'hill')
+    lane(m, [(1, 12.5), (6, 11.6), (11, 11.0), (16, 11.2)], on=ground)          # west road into the square
+    lane(m, [(25, 11.0), (30, 11.8), (35, 12.4), (40, 12.6), (46, 13.4)], on=ground)   # east, under the cliff
+    lane(m, [(37.5, 10.5), (38, 12)], width=1.6, on=ground + ('pave',))         # foot of the steps
+    for y in range(6, 16):                  # the square: a round plaza around the well
+        for x in range(13, 28):
+            if ((x + 0.5 - 20.5) / 5.2) ** 2 + ((y + 0.5 - 11) / 3.4) ** 2 < 1 and m.get(x, y) in ground:
                 m.set(x, y, 'cobble')
-    m.rect(15, 8, 2, 1, 'cobble'); m.set(15, 7, 'cobble')
     for dest in ('tolle_1f', 'inn'):
         dx, dy = DOORS[dest]
         m.vline(dx, dy + 1, 11 - dy - 1, 'path')
-    road(m, [(19, 15), (19, 21)])           # lane down to the harbour
-    road(m, [(4, 19), (44, 19)], width=1)
-    m.hline(9, 20, 12, 'path')
+    lane(m, [(19.5, 14), (18.6, 17), (19.4, 19.5), (20.5, 21.5)], on=ground)   # lane down to the harbour
+    lane(m, [(3, 19.8), (9, 19.2), (15, 19.8), (21, 19.4), (28, 18.8), (35, 19.4), (44, 19.6)],
+         width=1.4, on=ground)              # the lower lane, house to house
     for dest in ('house_a', 'house_b', 'shop'):
         dx, dy = DOORS[dest]
         m.vline(dx, dy + 1, 19 - dy - 1, 'path')
@@ -361,7 +385,7 @@ def small_interiors():
     m.write()
     # chapel: cool stone, stained glass, pews either side of the runner
     m, dx = interior('chapel', 15, 14, 'Chapel of the Tides', exit_to=out('chapel'), door_x=7,
-                     wall='swall', floor='tile', music='SONG_HOME')
+                     wall='swall', floor='stone', music='SONG_HOME')   # flagstones (r2), shaft in shafts.py
     pic(m, 'arch', 4, 1); pic(m, 'arch', 10, 1)
     m.set(7, 2, 'banner'); m.set(3, 2, 'swin'); m.set(11, 3, 'jars')
     pic(m, 'altar', 6, 4)
