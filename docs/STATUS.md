@@ -480,6 +480,13 @@ What changed and why: docs/ECONOMY.md.
   from the wall rings, gulls (853 tiles). Rooms: each room's door light differs (inn short and soft, shop broad
   and bright, office slanting, cabin a crack), the cabin floor is calmer, the office has a compass rose in the
   flags and a chart table instead of cargo, and the corners no longer share one crate/barrel/wheel set.
+- Gallow r5 fixes (Dec 15, early-art r5: town 6.5, harbour 7, rooms 7.5): the town is one sett paving (the
+  street's cobble patches went, so no cobble/sett seams), 30% calmer setts, a granite ring round the pump and a
+  gutter through the square (both on the mid layer, so the setts under them stay periodic), granite soldier
+  courses on the square's sides, kerbs between the street and the yards, granite fleck on the quay slabs
+  (town 1020/1024 tiles: no room for stains). Harbour: rows 0-3 are one wall face under a coping, a wider wet
+  band by the channel, rills draining to it, keel ruts to the rowing boat (1020/1024). Gristle: boards 8 px
+  (6 px boards on a 64-px texture left a dark band), a step lighter.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 

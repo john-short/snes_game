@@ -304,7 +304,7 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
   (anchors in its docstring); map code `ch2.gallow_town()`. About 1006 tiles: little to spare. Prop shadows
   are one flat colour per ground kind (not shade of the pixel under them), so a repeated prop costs nothing.
   The harbour below the wall is its own scene (`tools/art/ts_gallow_harbour.py`, 48x16, ~850 tiles): a Gallow
-  scene resized, rows 0-3 copied from the painted town, the rest painted there; the launch's three tile
+  scene resized, rows 0-3 the wall face from below, the rest the harbour floor; the launch's three tile
   animations go in with `add_anim` and lose their priority bit after `to_tileset` (it sits under the actors).
 - Painted rooms from kit plans (Gallow's rooms, `tools/art/ts_gallow_rooms.py`, Dec 15): the plan is an
   ordinary kit-built interior (`ch2.gallow_room_maps`, interior_port names, never written as is); the painter

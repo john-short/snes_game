@@ -138,24 +138,28 @@ def flags_tex_w(seed, ramp='gran', lo=4, hi=5, w=64, h=64, pits=1.0, **kw):
 def wsetts_tex(seed, w=32, h=32):
     """The market square's setts (early-art r4: not a brick bond): small squarish stones in staggered
     courses of 4 px, each its own tone, lit top-left, dark bottom edge, joints dark; warm granite."""
+    # early-art r5: about 30% less contrast (tones 3-4 only, a one-step lit corner, a shade edge on
+    # every other stone, joints a step lighter), so the square reads as one surface, not a busy tile
     rnd = random.Random(seed)
-    idx = np.full((h, w), 1, np.int32)
+    idx = np.full((h, w), 2, np.int32)
     for r in range(h // 4):
         x = rnd.randrange(5) if r % 2 else 0
         x0 = x
+        n = 0
         while x < x0 + w:
             sw = rnd.choice((4, 5, 5, 6))
             if x0 + w - (x + sw) < 4:
                 sw = x0 + w - x
-            tone = rnd.choice((3, 3, 4, 4, 5, 2))
+            tone = rnd.choice((3, 3, 4, 4, 4))
             for yy in range(r * 4, r * 4 + 3):
                 for k in range(sw - 1):
                     idx[yy, (x + k) % w] = tone
-            idx[r * 4, x % w] = min(6, tone + 2)
-            idx[r * 4, (x + 1) % w] = min(6, tone + 1)
-            for k in range(1, sw - 1):
-                idx[r * 4 + 2, (x + k) % w] = tone - 1
+            idx[r * 4, x % w] = tone + 1
+            if n % 2:
+                for k in range(1, sw - 1):
+                    idx[r * 4 + 2, (x + k) % w] = tone - 1
             x += sw
+            n += 1
     return tex_from_idx('wset', idx)
 
 
@@ -185,6 +189,9 @@ def slabs_tex(seed, w=32, h=32, lo=3):
             idx[y % h, (x + xx) % w] = tone + 1
         for _ in range(sw * sh // 90):
             idx[(y + rnd.randrange(1, max(2, sh - 2))) % h, (x + rnd.randrange(1, max(2, sw - 2))) % w] = tone - 1
+        for _ in range(sw * sh // 22):                 # granite fleck (early-art r5: the slabs read flat)
+            idx[(y + rnd.randrange(1, max(2, sh - 2))) % h, (x + rnd.randrange(1, max(2, sw - 2))) % w] = \
+                tone + 2 if rnd.random() < 0.45 else tone - 1
     return tex_from_idx('qgr', idx)
 
 
@@ -300,7 +307,7 @@ class Gallow(TV.Veil):
         Scene.__init__(self, CW, CH)
         self.rnd = random.Random(1815)
         self.tex = {
-            'street': cobble_tex(3), 'setts': wsetts_tex(5),
+            'street': wsetts_tex(5), 'setts': wsetts_tex(5),     # r5: one sett paving, no cobble patches
             'setts_lit': setts_tex(7, lo=5),
             'setts_dk': setts_tex(9, lo=3),
             'flags': slabs_tex(11),
