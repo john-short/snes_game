@@ -21,6 +21,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playkit import Play, GameOver, save_state  # noqa: E402
+import playkit  # noqa: E402
 
 p = Play.from_state('build/ch3_end.state', 'build/ch3_end.rom', 'tools/emu/play_ch3.py')
 d, n, S = p.d, p.n, p.S
@@ -46,6 +47,8 @@ def home_at(x, y):
 
 
 def grind(a, b, lamp, target, limit=600):
+    if playkit.NOGRIND:
+        return
     t0 = time.time()
     while min(lv(m) for m in party()) < target and time.time() - t0 < limit:
         if not (go(*a, careful=True) and go(*b, careful=True)) or low(55):

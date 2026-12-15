@@ -395,7 +395,8 @@ What changed and why: docs/ECONOMY.md.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
-  the door). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
+  the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
+  (ts_interior style 'veil': ashlar wall tops, lit inner lip; Dec 15). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
   light spill fanning in from the door.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
@@ -827,6 +828,10 @@ What changed and why: docs/ECONOMY.md.
   `LARGE_RIGHT`), so Hermit King, Bilge Queen, Bellwraith, Mire Mother, Index Engine, Hoarfrost and the Warden's
   song phase keep 28 px clear of the party column. Ch7-8 pass: Light Eater raises a mouthed pseudopod, the
   Pendulum has a gridiron rod and a woken clock face on its bob.
+- r6 (Ch8 art r2): the Warden pictures are 116x137 (`painted_ch8._warden_picture`, the chair re-painted at 1.1)
+  with a case pendulum below the chair that swings (bt_motion pendulum mode, ~10 px at the bob). Orla's song phase
+  has its own picture, `warden_boss:song` (wrists clamped, cables from the dial into her, kept lights crowding);
+  `warden_boss:clock` (the Warden, eyes open) is built but unused until a formation takes it (Ch8 builder).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
