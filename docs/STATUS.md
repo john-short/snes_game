@@ -391,6 +391,10 @@ What changed and why: docs/ECONOMY.md.
   burn red (colours 26-28, slot 0); the face phase's gears sit on drive shafts, the chains hang from a beam, the floor
   has receding plate seams (plates transparent so the ring shows). Won: lamps 3/3, turn 3/3, caption 3/3, face 3/3.
   Arms socket collars/conduits tied 1/1/1 (not shipped). Heart alt cells: 58 of 64.
+- Art r11 P2s (blind A/B): the wells' void shows the works below (`pit_deep` + `pit_lift`, `pit_stagger`: each 128 px
+  band shifted and every other one mirrored, so the repeat doesn't line up), won 3/3 twice; the stone ramp (palette 4
+  of `conduit`) is cooler and lighter so the Hall's statues read off the floor, won 2/3 twice. The stagger lost 1/3 in
+  the gear pit, so only the wells use it. Open: plate-grid floors, frieze glyph repeat, sung (battle FX).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked

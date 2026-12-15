@@ -103,7 +103,7 @@ DRESS = {
          '#3c3630', '#4c443a', '#5e5446', '#0e4048', '#1a7078', '#50e0d8', '#1a7078'),
         ('#0c0a14', '#16141c', '#222026', '#302c2e', '#423c3a', '#4e3414', '#6c4c1c', '#906828',
          '#b08838', '#d0ac5c', '#ecd8a0', '#d0ac5c', '#906828', '#222026', '#0c0a14'),
-        ('#121016', '#2a282e', '#3c3a40', '#504e54', '#68666a', '#848082', '#a29e9c', '#302418',
+        ('#121016', '#262c3a', '#3a4254', '#525c70', '#6e7a8c', '#929eae', '#bcc6d0', '#302418',   # art r11: stone cooler + lighter (statues read off the floor)
          '#5a4226', '#86683e', '#f89838', '#f8d070', '#fff4c0', '#1a1618', '#3e8676'),   # 15: verdigris (r8)
         LAMP,
         ('#0c0810', '#2a1018', '#3e161e', '#561e24', '#70282c', '#94702e', '#c8a050', '#202028',
@@ -424,7 +424,7 @@ def gear_px(R, teeth, spokes=6, hub=None, rim=None, depth=0, cycling=False, dim=
     return out, mask
 
 
-def pit_mass(H_, W_, seed, lights=()):
+def pit_mass(H_, W_, seed, lights=(), stagger=False):
     """The dark under the machine: big gears and shafts falling away into ink,
     a cool glint here and there. Periodic in 128 px so it costs few tiles.
     lights: (x, y, r) of conduit glow seen far below."""
@@ -469,7 +469,18 @@ def pit_mass(H_, W_, seed, lights=()):
     # a few far glints
     for _ in range(6):
         tile[r.randrange(P_), r.randrange(P_)] = MI[2]
-    out = np.tile(tile, (H_ // P_ + 2, W_ // P_ + 2))[:H_, :W_]
+    # art r11 (the wheels tiled in an obvious grid, 2/3): each 128 px band of rows is shifted sideways by a
+    # different multiple of 8 px and every other band mirrored, so the repeat no longer lines up (same 8x8 tiles,
+    # flips included)
+    if not stagger:                    # (the gear pit kept the plain repeat: it lost the blind A/B 1/3)
+        return np.tile(tile, (H_ // P_ + 2, W_ // P_ + 2))[:H_, :W_]
+    wide = np.tile(tile, (1, W_ // P_ + 3))
+    out = np.zeros((H_, W_), int)
+    for b in range(H_ // P_ + 1):
+        band = wide[:, ::-1] if b % 2 else wide
+        sh = (b * 40 + (seed % 5) * 16) % P_
+        y0 = b * P_
+        out[y0:y0 + P_] = band[:min(P_, H_ - y0), sh:sh + W_]
     return out
 
 
@@ -2233,7 +2244,7 @@ def _post(spec, r):
     # 2. the pit: machinery below in every mass cell (or plain ink)
     mass = cls == 0
     if spec.get('mass') == 'pit_deep':
-        pm = pit_mass(H_, W_, spec.get('seed', 1) + 11)
+        pm = pit_mass(H_, W_, spec.get('seed', 1) + 11, stagger=spec.get('pit_stagger', False))
         if spec.get('pit_lift'):
             # art r8 (the Hall's top 40% read as flat black): the far works a step up, so the gears show
             lift = {MI[0]: MI[1], MI[1]: MI[2], MI[2]: MI[3], MI[3]: MB[1]}
@@ -2522,7 +2533,7 @@ def rooms():
     wdec = [(C(x) - 16, C(y) - 16, well_decal(lit=(k != 'w'), kind=wkind[k])) for k, (x, y) in wells.items()]
     wblk = [(C(x) - 6, C(y) - 6, C(x) + 22, C(y) + 20) for (x, y) in wells.values()]
     R['clock_wells'] = dict(
-        w=32, h=34, seed=851, kind='plate', wall='shaft', mass='pit', void_mass='pit', drop=(16, 'machine'),
+        w=32, h=34, seed=851, kind='plate', wall='shaft', mass='pit_deep', void_mass='pit_deep', pit_lift=True, pit_stagger=True, drop=(16, 'machine'),   # art r11: machinery in the void (was flat ink)
         floor=[('ell', C(16), C(20), C(6.5), C(6.5)),
                ('rect', C(14), C(9), C(18), C(14)), ('rect', C(14), C(26), C(18), C(31)),
                ('rect', C(3), C(18), C(10), C(22)), ('rect', C(22), C(18), C(29), C(22)),
