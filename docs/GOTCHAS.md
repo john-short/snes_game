@@ -751,3 +751,5 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
+  row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
