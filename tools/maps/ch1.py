@@ -756,9 +756,9 @@ def prologue():
     # the spur: grass narrowing south of the tower, a sand rim, the sea round three sides
     for y in range(14):
         for x in range(16):
-            half = 9.5 - max(0, y - 2) * 0.62
-            d = abs(x + 0.5 - 8.0)
-            if d > half + 1.0 or y >= 12:
+            half = 99 if y < 7 else 7.0 - (y - 7)   # the spur's sides fall at exactly 45 degrees, so the shore
+            d = abs(x + 0.5 - 8.0)                  # uses the sea's diagonal pieces (early-art r3: cell-stepped
+            if d > half or y >= 12:                 # violet-rimmed boxes in both lower corners)
                 m.set(x, y, 'sea')       # grass to surf: a one-cell shingle ring stacked into dark boxes (r2)
     pic(m, 'lhn', 6, 0)
     m.hline(6, 8, 3, 'pave')

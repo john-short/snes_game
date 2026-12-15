@@ -56,6 +56,7 @@ ARMOUR = [
     # economy r1: tier 5 (Veil outfitter after Interlude A) and tier 6 (Ch7 gate camp)
     ('Reefplate',     3800, 36, 18, 3), ('Tidesilk Robe', 3600, 24, 36, 4), ('Signal Coat',  3600, 30, 22, 8),
     ('Abyssal Mail',  6800, 41, 22, 3),
+    ('Gunner Coat', 6400, 37, 26, 8),   # boss round 2: Tamsin's tier 6 (her weapon is Corvane's gift)
 ]
 # charms: name, price, effect, value
 CHARMS = [
@@ -200,7 +201,7 @@ SHOPS = {
     'veil_late': ['Reefplate', 'Tidesilk Robe', 'Signal Coat', 'Leviathan Tine', 'Coral Mail', 'Gale Charm',
                   'Steady Hand', 'Lucky Coin'],
     # Ch7: the gate camp sutler (gate_mouth)
-    'gate_camp': ['Lantern Edge', 'Deepwater Fork', 'Sea Carbine', 'Abyssal Mail', 'Deep Tonic', 'Sea Salve',
+    'gate_camp': ['Lantern Edge', 'Deepwater Fork', 'Abyssal Mail', 'Gunner Coat', 'Deep Tonic', 'Sea Salve',
                   'Oil Cask', 'Tide Draught', 'Starwater', 'Smelling Salts'],
 }
 
