@@ -117,6 +117,71 @@ haul_gain = slide_c0     ; added a frame while A is held
 haul_kick = slide_cw     ; taken back each time the engine jerks the lever (every 32 held frames)
 .assert script_ram_end <= $1000, "script RAM overflows into save RAM"
 
+.virtual $1700                  ; above the save block (save_end ~$1294; asserted below)
+; field hardware effects (field/hwfx.asm): NMI and WaitFrame read hw_live
+hw_live:       .res 2     ; nonzero: our channels run (NMI points ch5-7 at hw_p5-7, WaitFrame -> HwBuild)
+hw_en:         .res 2     ; HDMAEN bits we own now ($02 swell, $60 glow/aurora, $80 letterbox)
+hw_mode:       .res 2     ; colour math: 0 none, 1 glow, 2 aurora
+hw_glow:       .res 2     ; glow kind: 0 off, 1 warm, 2 cold, 3 dying
+hw_gkind:      .res 2     ; the kind a dying glow had
+hw_gx:         .res 2     ; glow centre (map px)
+hw_gy:         .res 2
+hw_gr:         .res 2     ; glow radius (px)
+hw_gcur:       .res 2     ; dying glow radius (8.8)
+hw_t:          .res 2     ; frame counter
+hw_buf:        .res 2     ; table buffer 0 / 1
+hw_swell:      .res 2     ; swell amplitude (0 off)
+hw_stop:       .res 2     ; first sea row (map px)
+hw_lb:         .res 2     ; letterbox bar height wanted ...
+hw_lbh:        .res 2     ; ... and now
+hw_aur:        .res 2     ; nonzero: the aurora by script (the map flag also turns it on)
+hw_chart:      .res 2     ; nonzero: the Codex chart is up (hwchart.asm)
+hw_p5:         .res 2     ; ch5 / ch6 / ch7 table pointers (bank $7E) for the NMI
+hw_p6:         .res 2
+hw_p7:         .res 2
+hw_o5:         .res 2     ; HwBuild scratch (runs inside WaitFrame: no t0-t7)
+hw_o6:         .res 2
+hw_cx:         .res 2
+hw_cy:         .res 2
+hw_r:          .res 2
+hw_lv:         .res 2
+hw_crg:        .res 2
+hw_cb:         .res 2
+hw_y:          .res 2
+hw_l:          .res 2
+hw_n:          .res 2
+hw_d:          .res 2
+hw_e:          .res 2
+hw_w:          .res 2
+hw_a:          .res 2
+hw_b:          .res 2
+hw_k:          .res 2
+hw_al:         .res 2     ; aurora: next line to build (the table is built over four frames)
+hw_at:         .res 2     ; ... time frozen for this table
+hw_ax:         .res 2     ; ... ch5 / ch6 write offsets carried between the frames
+hw_ay:         .res 2
+hw_ab:         .res 2     ; ... buffer being built (0/1)
+hw_afull:      .res 2     ; nonzero: build the whole table now (HwRestore's first frame)
+bd_half:       .res 2     ; battle backdrop parallax (bt_backdrop.asm): 0 = next build is lines 0-111, 1 = 112-223
+bd_sway:       .res 2     ; ... this table's camera sway (M7A operand)
+bt_on:         .res 2     ; nonzero from StartBattle to its return: the NMI's world-map ch1/ch2 bank write stays off
+bd_x:          .res 2     ; ... table write offset carried to the second half
+ch_t:          .res 2     ; the Codex chart (hwchart.asm): frame, phase, frames in the phase
+ch_ph:         .res 2
+ch_pt:         .res 2
+ch_x:          .res 2     ; camera now: centre (plane px), scale (8.8) ...
+ch_y:          .res 2
+ch_s:          .res 2
+ch_x0:         .res 2     ; ... eased from these ...
+ch_y0:         .res 2
+ch_s0:         .res 2
+ch_x1:         .res 2     ; ... to these over 128 frames of the phase
+ch_y1:         .res 2
+ch_s1:         .res 2
+hw_ram_end:
+.endv
+.assert hw_ram_end <= $1800, "hw vars overflow into battle RAM"
+
 ; cutscene staging (field/stage.asm, script op `stage`); NMI and WaitFrame read vista_on / st_lb_on
 .virtual $0F00
 vista_on:      .res 2      ; nonzero: the stage vista (Mode 7 sea): NMI writes the m7_* matrix and centre
@@ -183,6 +248,7 @@ st_sky_t:      .res 2
 st_sky_tm:     .res 2      ; saved tm / hdmaen / beam while the sky shows
 st_sky_hd:     .res 2
 st_sky_lb:     .res 2
+cast_slot:     .res 8      ; per party member: actor * 2 of its `cast` sprite (0 = none); script actor $E0+member
 dbg_script:    .res 2      ; test hook: FieldMain runs script n - 1 (tools/emu/stage_test.py); never set by the game
 ; ---- the Deep Clock's field effects (field/clockfx.asm) ----
 clk_upl:       .res 2      ; pendulum tiles uploaded since the last ClockRestore
@@ -224,7 +290,7 @@ save_dir:      .res 2
 chars:         .res 4*64   ; character records (see CHR_* offsets)
 save_end:
 .endv
-.assert save_end <= $1800, "save RAM too large"
+.assert save_end <= $1700, "save RAM too large (hw vars from $1700, game.inc)"
 CHECKPOINT = $7E3800              ; copy of save_start..save_end taken on each map entry (Try Again)
 .assert save_end - save_start <= $800, "checkpoint buffer too small"
 

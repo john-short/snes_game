@@ -64,6 +64,8 @@ FX_BANK = $FE
 .include "field/clockfx.asm"
 .include "gfx/clockfx.asm"
 .include "gfx/m7_clock.asm"          ; the Mode 7 clock face (tools/art/m7_clock.py)
+.org $DF8000                ; the Codex chart (tools/art/hwchart.py): Mode 7 chars, map, sprites
+.include "gfx/hwchart.asm"
 
 .org $868000
 .include "field/world.asm"

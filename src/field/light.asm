@@ -60,6 +60,7 @@ LightRestore:
  jsl StormRestore        ; rain and lightning (storm.asm)
  jsl ClockRestore        ; the Deep Clock's tick and Mira's dark (clockfx.asm)
  jsl StageLight          ; a cutscene's lighthouse beam or tint on top (stage.asm)
+ jsl HwRestore           ; glow, aurora, swell, letterbox (hwfx.asm)
  rtl
 
 LightRestoreCore:

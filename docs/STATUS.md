@@ -550,6 +550,21 @@ What changed and why: docs/ECONOMY.md.
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
 
+## Hardware showcase r1 (presentation review r1, part 3; milestones/hw-showcase-r1/, Dec 14)
+- Field hardware-effects engine on free HDMA ch5-7 (field/hwfx.asm): lamp flare (window star + per-line colour
+  add, breathing), sea swell (BG2 H-scroll per line), letterbox (TM per line, text still shows), aurora curtains
+  (two window ribbons, per-line colour), flashback filter (mosaic + sepia).
+- Prologue: rain and lightning now run through the scene, the storm sea heaves under the headland, the lamp's warm
+  flare turns cold blue and dies when the lamp goes out.
+- Ch4 finale: the Codex reading plays over the book's Mode 7 sea chart (field/hwchart.asm): it turns as the
+  passages are read, the five towers light, a chain of lamps runs to the Clock under Brindle, then all go dark
+  and the chart reddens as the camera closes on the Clock. Text stays readable via a BGMODE split.
+- Ch6 finale: aurora over the Rime isle, letterbox on the arrival, Liss's log read as a sepia flashback.
+- Battle re-review r2 fixes: Lighthouse/Radiance/Prism/Glare light shapes visible on pale backdrops, Hermit King
+  sink keeps its colours, hue-true whitening, Riptide wash capped, damage numbers 40 frames.
+- Open: the flare is a flat-coloured star (no radial falloff across a line); aurora only on rime_isle; Mire fog
+  banks thinning floor by floor not yet done; letterbox used only at the Rime arrival so far.
+
 ## Battle FX r1 (presentation review r1, battle part; milestones/battle-fx-r1/, Dec 14)
 - Every Art has its own effect (27 party Arts, enemy Arts, items): HDMA window shapes (Glimmer column, Radiance rays,
   Lighthouse beam), colour-math tints with ramps, mosaic, per-line wave, quake, palette cycling, 61 particle
@@ -1397,8 +1412,20 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   shock ring, the treble and middle bells ring smaller), the Shoals capture (a searchlight finds the party, white-out).
 - Brindle morning (Interlude B) heals the party (Mira slept round the clock); the chain bot met a sea fight on the way
   to the Rime with Tamsin at 74 HP and lost.
-- Open: Ch1-5 talk scenes still mostly text (Halvard hold, Durrow's office, the Abbess, Codex reveal, Hob after Argus,
-  Skerry names, Lantern square); Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora.
+- Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
+  FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r2 (Ch1-6 + Interludes A/B, shots milestones/staging-r2, Dec 14)
+- `cast`/`uncast` (scriptc sugar over `party M 0 near player`): the members who speak appear on free cells beside Mira
+  and are hidden again before the scene ends; `osk`/`pell`/`tamsin` are run-time actor names for move/face/emote/pose.
+- Every Ch2-6 and interlude scene where Osk, Pell or Tamsin speak now has them on screen (auto pass, then hand
+  checks), with emote bubbles on questions, shouts and silences. Hand-staged: Ch1 (wake, Rhee, lamp, crates, Gull
+  boss, journal), Ch2 Wreck shrine/capstan/Osk/gossip, the Tern standoff (pan, party steps up, stood-down poses),
+  Hask elders, Tamsin's bunk (sit/lie/zzz), Hob's bedside, the Rime seal (party round Mira, she steps through alone),
+  Solenne's study (party in from the start, Hob's letter read in sepia).
+- `calm` (sub-op 12) stops random fights for the rest of a scene's map (Mira alone after the Rime seal).
+- Open: Ch1 prologue and Ch2 quay remain light; heavy talk scenes still worth hand polish (Veil inn, Corvane cells,
+  oubliette, Lantern ambry, tide call, Brindle Teo). Ch7+ staged as it lands.
 
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).

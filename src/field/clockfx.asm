@@ -33,16 +33,19 @@ CLK_JOLT_LEN    = 16           ; frames a wave takes to run down the screen
 ClockRestore:
  php
  AI16
- stz clk_upl
- stz clk_jt
- stz clk_jolt
- stz clk_dimrm
- stz clk_dim
+ lda clk_jt                 ; a wave was running: ch7 is ours to switch off (else it may be hwfx's letterbox)
+ beq +
  A8
  lda hdmaen_shadow
  and #$7F
  sta hdmaen_shadow
  A16
++
+ stz clk_upl
+ stz clk_jt
+ stz clk_jolt
+ stz clk_dimrm
+ stz clk_dim
  lda map_id
  cmp #MAP_CLOCK_ESCAPEMENT
  beq @jolt
@@ -61,16 +64,6 @@ ClockRestore:
 @jolt:
  lda #1
  sta clk_jolt
- A8
- lda #$03                ; mode 3: BG2HOFS x2, BG2VOFS x2
- sta $4370
- lda #<BG2HOFS
- sta $4371
- lda #$7E
- sta $4374
- A16
- lda #clk_tbl
- sta $4372
  plp
  rtl
 @dim:
@@ -155,6 +148,13 @@ ClockFrame:
  AI16
  phx
  phy
+ ldx #14                    ; keep t0-t7: ScriptFrame's callers (waiting script ops) count in them
+-
+ lda t0,x
+ pha
+ dex
+ dex
+ bpl -
  lda clk_jolt
  beq +
  jsr JoltTick
@@ -178,6 +178,14 @@ ClockFrame:
  inx
  cpx #NUM_ACTORS*2
  bne @loop
+ ldx #0
+-
+ pla
+ sta t0,x
+ inx
+ inx
+ cpx #16
+ bne -
  ply
  plx
  plp
@@ -380,6 +388,12 @@ PendPut16:
 ; The tick: a shudder that runs down the screen every CLK_JOLT_PERIOD+1 frames.
 JoltTick:
  .ai16
+ lda hw_lb                  ; hwfx's letterbox owns ch7 (cutscenes): no tick while it is up
+ ora hw_lbh
+ beq +
+ stz clk_jt
+ rts
++
  lda clk_jt
  bne @run
  lda frame_count
@@ -387,6 +401,16 @@ JoltTick:
  beq +
  rts
 +
+ A8                         ; set ch7 up at each wave (hwfx may have used it since)
+ lda #$03                   ; mode 3: BG2HOFS x2, BG2VOFS x2
+ sta $4370
+ lda #<BG2HOFS
+ sta $4371
+ lda #$7E
+ sta $4374
+ A16
+ lda #clk_tbl
+ sta $4372
  lda #1
  sta clk_jt
 @run:
