@@ -96,7 +96,8 @@ MnShopScreen:
  MPRINT MStrShopLeave, 15, 6
  MWIN 21, 5, 10, 4
  jsr MnShopGold
- MWIN 1, 8, 30, 19
+ MWIN 1, 8, 30, 14              ; list rows 9-20 (the list clears vis * pitch rows)
+ MWIN 1, 21, 30, 6              ; panel: who gains from the highlighted gear (UI r4 P1-3)
  LPTR MStrWelcome, ptr0
  jsr MnDescPrint
  rts
@@ -138,7 +139,7 @@ MnShopList:
  sta m_ly
  lda #28
  sta m_lw
- lda #8                  ; rows 9-24: the frame's bottom is row 26
+ lda #6                  ; rows 9-20: the panel under it starts at row 21
  sta m_vis
  lda #2
  sta m_pitch
@@ -267,6 +268,7 @@ MnBuyRow:
 ; Show description plus how many are owned / equipped by whom.
 MnShopMoved:
  .ai16
+ jsr MnShopPanelClear
  lda m_count
  bne +
  jsr MnDescClear
@@ -279,15 +281,17 @@ MnShopMoved:
  sta m_tmp+10
  jsr MnItemDescPtr
  jsr MnDescPrint
- ; "Owned n" on row 3: the bag plus the copies the party wears (UI review r3 P2-7)
+ ; "Owned n" on row 4, a row under the description: the bag plus the copies the
+ ; party wears (UI review r3 P2-7; r4 P1-3: it was the 2nd of three 8 px lines)
  lda #3
  sta t0
+ lda #4
  sta t1
  MATTR PAL_GOLD
  LPTR MStrOwned, ptr0
  jsl PrintStr
  MATTR PAL_WHITE
- inc t0                  ; "Owned 15" (UI review r1 P2 #15)
+ inc t0
  ldx m_tmp+10
  lda inventory,x
  and #$00FF
@@ -322,10 +326,10 @@ MnShopMoved:
  jsl PrintNum
  ldx #0
  jsr MnCapEnd
- ; equipment, row 4: each joined member who can use it, "Mira +6" (the change in the
- ; sum of all six stats if they wore it): gold when it rises, grey when it falls,
- ; white "=" when the same or already worn; packed left to right in party order
- ; (UI review r3 P2-7: names alone did not say by how much)
+ ; equipment: the panel under the list (rows 22-25) shows, for each joined member
+ ; who can use it, the stat that changes most if they wore it: "Mira Atk +14"
+ ; (gold up, grey down), "Mira same", or "Mira worn" (UI review r4 P1-3: one
+ ; sum-of-six number read as nothing). Two a row, at 16 px pitch.
  lda m_tmp+10
  jsr MnItemOff
  lda.l ItemTable+IT_TYPE,x
@@ -341,8 +345,7 @@ MnShopMoved:
  and #$000F
  sta m_tmp+12
  stz m_tmp+8             ; party slot
- lda #3
- sta m_tmp               ; next tag's column
+ stz m_tmp               ; tags shown
 @who:
  ldx m_tmp+8
  lda party,x
@@ -356,28 +359,26 @@ MnShopMoved:
  beq @next
  tya
  sta m_tmp+4             ; char id
- jsr MnShopGain
- sta m_tmp+2             ; signed change
- jsr MnShopTag           ; "Name +n" in MW_BUF
- MATTR PAL_WHITE
- lda m_tmp+2
- beq ++
- bmi +
- MATTR PAL_GOLD
- bra ++
+ jsr MnShopGain          ; m_stat2 = change per stat, A = index of the largest
+ sta m_tmp+2
+ jsr MnShopTag           ; MW_BUF, attribute in text_attr
+ lda m_tmp               ; col 3 / 17, row 22 / 24
+ and #1
+ beq +
+ lda #14
 +
- MATTR PAL_GREY
-++
- lda m_tmp               ; tags packed left to right, a cell apart
+ clc
+ adc #3
  sta t0
- lda #4
+ lda m_tmp
+ and #2
+ clc
+ adc #22
  sta t1
  LPTR MW_BUF, ptr0
  jsl PrintStr
- lda t0
- inc a
- sta m_tmp
  MATTR PAL_WHITE
+ inc m_tmp
 @next:
  inc m_tmp+8
  lda m_tmp+8
@@ -385,9 +386,25 @@ MnShopMoved:
  bne @who
  rts
 
-; MW_BUF = name of char m_tmp+4, a space, then m_tmp+2 as "+n", "-n" or "=".
+; Clear the panel under the shop list (interior rows 22-25).
+MnShopPanelClear:
+ .ai16
+ lda #2
+ sta t0
+ lda #22
+ sta t1
+ lda #28
+ sta t2
+ lda #4
+ sta t3
+ jsl Bg3FillRect
+ rts
+
+; MW_BUF = "Name Atk +n" for char m_tmp+4, stat m_tmp+2 of m_stat2 (or "Name same",
+; "Name worn"); sets text_attr for it.
 MnShopTag:
  .ai16
+ MATTR PAL_WHITE
  lda m_tmp+4
  and #$0003
  asl a
@@ -413,15 +430,76 @@ MnShopTag:
  sta.l MW_BUF,x
  inx
  A16
- lda m_tmp+2
+ stx t6
+ ; worn already?
+ lda m_tmp+4
+ jsl CharOffset
+ txa
+ clc
+ adc m_tmp+6
+ tax
+ lda chars+CHR_WEAPON,x
+ and #$00FF
+ cmp m_tmp+10
  bne +
- A8
- lda #'='
- sta.l MW_BUF,x
- inx
- bra @end
+ LPTR MStrShopWorn, ptr0
+ bra @word
 +
- .a16
+ lda m_tmp+2
+ asl a
+ tax
+ lda m_stat2,x
+ bne +
+ LPTR MStrShopSame, ptr0
+@word:
+ ldx t6
+ ldy #0
+ A8
+-
+ lda [ptr0],y
+ sta.l MW_BUF,x
+ beq ++
+ inx
+ iny
+ bra -
+++
+ A16
+ rts
++
+ bmi +
+ MATTR PAL_GOLD
+ bra ++
++
+ MATTR PAL_GREY
+++
+ ; stat name: MStrStatNames holds "Atk", $0A, $0A, "Def", ... (5 bytes a name)
+ lda m_tmp+2
+ asl a
+ asl a
+ clc
+ adc m_tmp+2
+ tax
+ lda.l MStrStatNames,x
+ sta t4
+ lda.l MStrStatNames+2,x
+ sta t5
+ ldx t6
+ lda t4
+ sta.l MW_BUF,x
+ A8
+ lda t5
+ sta.l MW_BUF+2,x
+ lda #' '
+ sta.l MW_BUF+3,x
+ A16
+ txa
+ clc
+ adc #4
+ tax
+ lda m_tmp+2
+ asl a
+ tay
+ lda m_stat2,y
  bpl +
  eor #$FFFF
  inc a
@@ -446,7 +524,11 @@ MnShopTag:
  inc t7                  ; ones digit always
  ldy #1
  jsr @digit
- bra @end
+ A8
+ lda #0
+ sta.l MW_BUF,x
+ A16
+ rts
 ; A = value, Y = place: emit floor(A/Y) unless it is a leading zero; A = remainder
 @digit:
  .a16
@@ -474,21 +556,20 @@ MnShopTag:
 +
  pla
  rts
-@end:
- .a8
- A8
- lda #0
- sta.l MW_BUF,x
- A16
- rts
 
-; A = char id: (sum of stats wearing item m_tmp+10 in slot m_tmp+6) - (sum now), signed
+; A = char id: m_stat2 = (stats wearing item m_tmp+10 in slot m_tmp+6) - (stats now),
+; returns A = index (0-5) of the stat whose change is largest in size (first on ties)
 MnShopGain:
  .ai16
  pha
  jsr MnCalcStatsBase
- jsr MnStatSum
- sta m_tmp+2
+ ldx #10
+-
+ lda m_stat,x
+ sta m_stat2,x
+ dex
+ dex
+ bpl -
  lda m_tmp+6
  sta m_ovs
  lda m_tmp+10
@@ -497,23 +578,31 @@ MnShopGain:
  jsr MnCalcStats
  lda #$FFFF
  sta m_ovs
- jsr MnStatSum
- sec
- sbc m_tmp+2
- rts
-
-; A = sum of m_stat (6 words)
-MnStatSum:
- .ai16
+ stz t4                  ; best index
+ stz t5                  ; best size
  ldx #0
- lda #0
 -
- clc
- adc m_stat,x
+ lda m_stat,x
+ sec
+ sbc m_stat2,x
+ sta m_stat2,x
+ bpl +
+ eor #$FFFF
+ inc a
++
+ cmp t5
+ beq +
+ bcc +
+ sta t5
+ txa
+ lsr a
+ sta t4
++
  inx
  inx
  cpx #12
  bne -
+ lda t4
  rts
 
 MnShopSell:
@@ -904,6 +993,8 @@ MStrShopSell: .db "Sell", 0
 MStrShopLeave: .db "Leave", 0
 MStrWelcome: .db "Welcome! Take a look.", 0
 MStrOwned: .db "Owned", 0
+MStrShopSame: .db "same", 0
+MStrShopWorn: .db "worn", 0
 MStrQty: .db "Quantity", 0
 MStrTotal: .db "Cost", 0
 MStrInn1: .db "A night's rest: ", 0

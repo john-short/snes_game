@@ -1695,7 +1695,7 @@ MnEquipScreen:
  jsr MnPrintCharName
  MATTR PAL_WHITE
  MATTR PAL_GOLD
- MPRINT MStrStatNames, 19, 5
+ MPRINT MStrStatNames, 18, 5       ; col 18: the 3-digit values (cols 21-23) cut "Mag" / "Res" at 19 (UI r4 P2-6)
  MATTR PAL_WHITE
  jsr MnEquipSlots
  rts
@@ -2209,8 +2209,31 @@ MnOrder:
 +
  lda m_member
  sta m_tmp+10
- ; mark the first choice
+ ; mark the first choice: a gold cursor stays on it, and the white one starts on
+ ; the next member (UI review r4 P1-1: the frame did not change after the pick)
+ lda #PAL_GOLD
+ sta m_curattr
+ lda m_pcol
+ clc
+ adc #7
+ sta t0
+ lda m_member
+ asl a
+ jsr MnSlotRow
+ sta t1
+ jsr MnCursor
  jsr MnCursorKeep
+ lda #PAL_WHITE
+ sta m_curattr
+-
+ lda m_member
+ inc a
+ and #3
+ sta m_member
+ asl a
+ jsr MnSlotChar
+ cmp #$00FF
+ beq -
  jsr MnPickMember
  bcc +
  jsr MnDrawMain

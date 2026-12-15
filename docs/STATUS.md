@@ -884,6 +884,15 @@ What changed and why: docs/ECONOMY.md.
   left-aligned); counts are "x13" in every list; the menu cursor is filled like the title/battle one; the main
   menu clock moves while the menu is open (MnClockTick). Open (BG3 8 px grid limits): picker faces touch and
   the location wrap has no leading; ailment icons untinted; row-152 hero shadow (battle party thread).
+  UI review r4 (7.0/10, milestones/ui-r4) fixes (Dec 15): Order marks the first pick with a gold cursor and starts
+  the white one on the next member; the game-over menu is a VWF canvas like the title menu (tiles 100-149); the
+  shop has a panel under the list (rows 21-26, list 6 rows) with the stat that changes most per member ("Mira Atk
+  +14", gold up, grey down, "same", "worn") and "Owned n" a row under the description; Try Again no longer
+  replays an arrival scene (the map-entry checkpoint is taken again after the init script unless it warps);
+  overwrite starts on No; equip stat labels at col 18 (3-digit values cut "Mag"/"Res"); list scroll markers are
+  triangles (font list_up/list_down, $74/$75) in menus and battle; battle HP slash flush; "Exp" in the victory
+  panel. Open from r4: field menu opens in stages, victory label colour / 8 px rows, battle list 9 px rows,
+  file list row 3 against the frame, picker spacing, P3s.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,

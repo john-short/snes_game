@@ -349,7 +349,8 @@ MnConfirmOverwrite:
  MPRINT MStrYes, 22, 2
  MPRINT MStrNo, 27, 2
  jsr MnCursorKeep        ; leave the file's cursor drawn
- stz m_tmp
+ lda #1                  ; start on No (UI review r4 P2-10)
+ sta m_tmp
 @loop:
  lda m_tmp
  asl a
