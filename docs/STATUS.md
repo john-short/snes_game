@@ -1205,7 +1205,7 @@ What changed and why: docs/ECONOMY.md.
 - P2-6: Corvane's battle picture has grey hair like his portrait.
 - P2-6: Fenwick's field sprite wears a flat dark cap (`flatcap`) and spectacles (`specs`). Durrow's field sheet
   already has the portrait's grey beard and black cap (checked).
-- P2-7: damage numbers sit over each hero's own head (heroes 2 and 4 no longer a row lower).
+- P2-7: damage numbers sit over each hero's own head (battle FX r6 made the same change and its version is the one kept).
 - P2-9: a soft 16 px gutter left of `datac.PARTY_ZONE` in the packing score (gutter pixels 21k -> 5k over all
   formations), lone large bosses right edge 15 tiles, Warden arms a tile further left (`WARDEN_ARM_TX`).
 - Open: lie emote (Mira/Tamsin/Pell: a 16x24 cell is too short for a lying body; tries read worse), party slot
