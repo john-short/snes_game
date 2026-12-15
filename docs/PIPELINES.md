@@ -309,7 +309,7 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
   (anchors in its docstring); map code `ch2.gallow_town()`. About 1006 tiles: little to spare. Prop shadows
   are one flat colour per ground kind (not shade of the pixel under them), so a repeated prop costs nothing.
   The harbour below the wall is its own scene (`tools/art/ts_gallow_harbour.py`, 48x16, ~850 tiles): a Gallow
-  scene resized, rows 0-3 copied from the painted town, the rest painted there; the launch's three tile
+  scene resized, rows 0-3 the wall face from below, the rest the harbour floor; the launch's three tile
   animations go in with `add_anim` and lose their priority bit after `to_tileset` (it sits under the actors).
 - Painted rooms from kit plans (Gallow's rooms, `tools/art/ts_gallow_rooms.py`, Dec 15): the plan is an
   ordinary kit-built interior (`ch2.gallow_room_maps`, interior_port names, never written as is); the painter
@@ -518,8 +518,10 @@ Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the wea
 `w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
 from weapon angle `W` to the weapon's angle now; r6b: a solid unlined crescent swept by the tip, joined to
 the blade, 5 px there with a light outer edge, tapering to 1 px; a filled 9 px wedge read as an axe head and a 1 px
-dashed arc as a mistake). Victory beat 2 (pose 13) is lifted 3 px off its shadow in `battle_rig.frames()` (`HOP`), a hop, `streak=N` (speed lines
-beside a thrust), `smoke` (powder puff off the muzzle). Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
+dashed arc as a mistake)., `streak=N` (speed lines
+beside a thrust), `smoke` (powder puff off the muzzle). Victory beat 2 (pose 13) is lifted 3 px off its shadow in
+`battle_rig.frames()` (`HOP`), a hop; any frame reaching past centre+15 (`SAFE_R`: hurt/KO lean-backs) slides left so
+the x 238 slot plus the hurt shake stays on screen. Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
 pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx, dy)` lays the weapon on the ground
 away from the hand (KO). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
 follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in `$A5`/`$AB` (`BattlePartyPtr`), 11-13
@@ -529,15 +531,15 @@ victory alternates 7 and 13 every 16 frames (`BtMemberPose`). Each hero's victor
 harpoon, Tamsin holds a smoking pistol by the shoulder). Give every pose its own silhouette: reviewers judge
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
-Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in one staggered line, x 172/194/216/238 = Mira, Pell,
+Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in one staggered line, x 166/190/214/238 = Mira, Pell,
 Osk, Tamsin, feet 134/138 for the back pair (Mira, Osk) and 150/152 for the front pair (r6, Dec 15). The band is fixed
 by the windows: heads must stay below y ~95 (the Arts/Item list and its help strip end at y 96, the victory panel at
 y 88) and feet at or above y 152 (the status window's top edge, `BTS_WROW`). 40-px figures can't take two rows in that
 56-px band, so they stagger sideways instead of stacking (the old 182/228 columns put feet on heads). Check over all
 backdrops with `FEET=a,b,c,d POSX=a,b,c,d python3 tools/art/party_backdrop_check.py OUTDIR [pose]`: feet on the
 floor (rows 106 and up are floor everywhere except gate_cave) and no figure crossing another's head.
-Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
-at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
+Scale: the heroes are the yardstick. People and person-sized enemies stand about 1.2x a hero (48 px; knights 50),
+named human bosses 1.35x (54 px) and only Corvane 1.5x (60 px; sprite review r3: 52-54 px foes read as 1.4-2x). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
 picture smaller through `painted_ch1.PAINT_SCALE` (positions and radii scale, eyes and 1 px details stay 1 px), so
 compose a new human at any size and add its key there. Weapons are 2 px wide (a shaded edge).
 

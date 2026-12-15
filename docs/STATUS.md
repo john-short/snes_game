@@ -10,6 +10,19 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Ch7 play + script review r2 fixes (main build share, Dec 15; milestones/ch7-play-r2/ch7-play-r2.md)
+- Corvane has a second phase: formation flag `lamp` (FORMATS FormationTable). At half HP he lights the stern lamp
+  (two message lines, once): weak to light from then on, +25% attack. Bot win rate 75% (20 seeds, L43); the economy
+  thread owns the numbers. The battle FX thread can add a flare on the lamp message (`RULE_LIT` bit in `bt_rule`).
+- Hold: the marines are Mattock and Varley, formation `drowned_watch` (own E() entries at the end of ENEMIES, the
+  drowned marine art), they stand at the rim of the lantern light from the ladder's foot, and Tamsin/Osk/Pell are cast.
+- Sluice: Pell's line that explained the last lever step is cut; the slabs "lift, and settle" show it.
+- Staging: the party no longer stands in one column at the duel, the gun deck arrival or the mouth arrival
+  (explicit cells); the sutler is hidden during the mouth arrival.
+- After the camp, the steps back south to the dark Meridian say "The ladder's gone" and step you back (c7_ladder_gone).
+- Dialogue and shrine items went to the story thread; the cold hearth, inboard guns and the Meridian pan to the art and
+  staging threads.
+
 ## Whole-game play review r1 fixes (main build share, Dec 15; milestones/whole-game-play-r1/report.md)
 - First play measured at about 13.1 h (10.3-15.0): the length criterion is met (docs/RC_CHECKLIST.md).
 - Gale Rock has a shrine inside: a signal lantern on the gallery (gale_gallery 28,11, q6_gallery_lamp: heal + save) before the Roc.
@@ -495,6 +508,13 @@ What changed and why: docs/ECONOMY.md.
   from the wall rings, gulls (853 tiles). Rooms: each room's door light differs (inn short and soft, shop broad
   and bright, office slanting, cabin a crack), the cabin floor is calmer, the office has a compass rose in the
   flags and a chart table instead of cargo, and the corners no longer share one crate/barrel/wheel set.
+- Gallow r5 fixes (Dec 15, early-art r5: town 6.5, harbour 7, rooms 7.5): the town is one sett paving (the
+  street's cobble patches went, so no cobble/sett seams), 30% calmer setts, a granite ring round the pump and a
+  gutter through the square (both on the mid layer, so the setts under them stay periodic), granite soldier
+  courses on the square's sides, kerbs between the street and the yards, granite fleck on the quay slabs
+  (town 1020/1024 tiles: no room for stains). Harbour: rows 0-3 are one wall face under a coping, a wider wet
+  band by the channel, rills draining to it, keel ruts to the rowing boat (1020/1024). Gristle: boards 8 px
+  (6 px boards on a 64-px texture left a dark band), a step lighter.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
@@ -924,6 +944,8 @@ What changed and why: docs/ECONOMY.md.
 - Battle party r6b (blind r6 6/6.5/6): solid tapered crescent smears, victory beat 2 hops 3 px, Pell's cast = wand
   raised high, Tamsin's cast = open palm with a light (pistol lowered), a 7 px pistol with a grip, Tamsin's brow and
   eyes in slate, Osk's victory harpoon behind his head.
+- Battle party r6c (sprite review r3 P1-3): slots 24 px apart (x 166-238); hurt/KO frames kept within centre+15 so
+  the rightmost hero no longer recoils off screen. Damage-number anchoring and the hurt flash went to the battle FX thread.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
