@@ -1235,6 +1235,7 @@ What changed and why: docs/ECONOMY.md.
   bottom). Orla's sung form has a face (brows, closed lashed eyes, open singing mouth) and a dark outline, and warms
   from icy blue toward lamp-lit cream over the four Sing turns (`enemy_gfx.VERSE_PALS`: 4 extra palettes after hers,
   `BtEnemyPalPtr` adds `bt_verse*32` for `EGFX_ORLA_SONG`; `BtActSing` reloads the palette after each verse).
+- Ch8 art r16 P1: the arms' body is dark aged bronze (readers saw steel blue), the tools a brighter gold on top.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
