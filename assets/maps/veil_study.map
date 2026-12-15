@@ -20,7 +20,7 @@ legend:
   / jars
   \ fws20
   | fws30+shelf_bot
-  - fws00+shelf_bot
+  - shelf_bot
   _ fws10
   ~ fws30
   ^ fw10+shelf_bot
@@ -29,26 +29,26 @@ legend:
   ( wstairs_up
   ) fw21
   [ fw31
-  ] fw01
+  ] rug
   { fw11
-  } fw20
-  0 fw30+dresser
-  1 fw00
+  } fw01
+  0 fw20
+  1 dresser
   2 candles
   3 desk
   4 chair
   5 fw10
   6 fw20+chair
   7 fw30
-  8 rug
+  8 fw00
   9 table_l
   a fw21+table
   b fw31+table_r
-  c plant
+  c fw30+plant
   d fw20+stool
   e fw00+trunk
   f fw31+basket
-  g mat
+  g fw31+mat
   h fw01+crate
   i wall_bot_l
   j wall_bot
@@ -60,11 +60,11 @@ map:
   .,!=!+!*!%!&!;.
   .,@$$@?/$$$@@;.
   .,\|-_\~-^<>(;.
-  .,)[]{)[]{)[];.
-  .,}0123415671;.
-  .,)[888889ab];.
-  .,}c888885d7e;.
-  .,)f]{)g]{)[h;.
+  .,)[]]]]]{)[};.
+  .,01]234]5678;.
+  .,)[]]]]]9ab};.
+  .,0c850785d7e;.
+  .,)f}{)g}{)[h;.
   .ijjjjjkjjjjjl.
   ...............
   ...............

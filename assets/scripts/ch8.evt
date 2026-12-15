@@ -1138,7 +1138,7 @@ script h8_start
   face osk up
   face pell up
   face tamsin up
-  text "Two of the great arms hang broken over the face. The other two fold back behind the chair, slowly, like a hand drawn back from a fire."
+  text "Three of the great arms hang broken over the face. The last one folds back behind the chair, slowly, like a hand drawn back from a fire."
   text "Orla: I kept it. I kept all of it. Why is it never enough?"
   revive
   shake 40
