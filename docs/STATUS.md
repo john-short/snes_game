@@ -713,6 +713,13 @@ What changed and why: docs/ECONOMY.md.
 - Test: play_ch7.py runs `play_meridian` after the sluice halls and saves build/ch7.state (for play_ch8);
   `LS_CH7_M2=1 python3 tools/emu/play_ch7.py` runs milestone 2 alone from a New Game fixture at L40 (play_ch8's set-up).
   Standalone: 5 fights, battery and Corvane won, party leaves at L41; ~12 min with reading.
+- Play review r1 fixes (milestones/ch7-play-r1/, Dec 15): the sluice halls and the gun deck are `encrare` (half the
+  fights: the chain met Corvane at L44, now near L41); the gun deck goes `calm` once Brask stands the crew down
+  (G7_DECK, also on re-entry); the battery (Long Gun 1.7x HP, Gun Captain 2.1x) and Corvane (3.5x HP, 1.35x
+  strength) are harder, measured with boss_balance over 12 seeds; the sluice's north walk now runs from the west
+  island and rises only with Lock shut and Turn back (G7_SN = L3 and not L2), so 1-2-3 in order leaves the party on
+  the east island and they must cross back and undo Turn. The halls are padded by 5 rows (ch7.py SLUICE_PAD); two
+  drowned columns and the scum patch went to fit the extra slab tiles in gate_hi's 1,024.
 - Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now); a deck
   backdrop (the Meridian fights use `seabed`); Corvane's half-HP lamp phase; the optional reliquary; the deck isn't
   listing; play_ch8 should chain from ch7.state (it still starts standalone).
