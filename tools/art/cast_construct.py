@@ -601,7 +601,7 @@ CAST = {
         mouth='grin', freckles=True, body=dict(neck=(18, 29)), view=dict(yaw=16)),
     'tamsin': dict(
         speakers=('Tamsin',),
-        pal=palette(['#7a4a34', '#b67c58', '#dca680', '#f2caa4'], ['#1e1c28', '#3a3848', '#686286'],
+        pal=palette(['#7a4a34', '#b67c58', '#dca680', '#f2caa4'], ['#1e1c28', '#3a3848', '#8e8ab0'],
                     ['#121626', '#2c3550', '#5a6684'], '#d8b048', deep='#0c0a12'),   # darker naval navy than Mira (ART_STYLE 2)
         face=HH.Face(jaw=0.94, chin=1.08, nose=1.0, length=0.98, width=0.98, crown=0.96, cheek=1.1, brow=0.3, jaw_drop=-0.4, square=0.5), hair='bun', eye=9, mouth='stern', brow_thick=True,
         body=dict(neck=(17.5, 29.5), open_v=False), white_collar=True, view=dict(yaw=24), epaulettes=True),
@@ -740,6 +740,19 @@ CAST = {
         veil_ramp=(H0, H1, H2), veil_rim=ACC, age=1, eye=DEEP, mouth='smile', mood='happy',
         body=dict(neck=(17.5, 29.5)), view=dict(yaw=14)),
 }
+
+# Per-face portrait backdrop (r17): slot 1 tinted to stand off each costume (navy coats sank into the shared
+# slate). Each won its blind A/B; Osk, Brannock and Teo lost theirs and keep the slate NAVY.
+BACKDROP = {
+    'ama': '#6a5a44', 'ambry': '#3e5a5c', 'corvane': '#7a6a50', 'durrow': '#6a4a3a',
+    'fenwick': '#5a6648', 'hannah': '#6a4a4a', 'hob': '#3e5a60', 'ilse': '#3a4058',
+    'mira': '#2e4a52', 'orla': '#5a4460', 'orme': '#7a6440', 'pell': '#34406a',
+    'rhee': '#3a5a5e', 'sallow': '#6a7a5a', 'solenne': '#4a3a52', 'tamsin': '#6e4e56',
+    'tidewife': '#6a5040', 'tobiah': '#2e3a5a', 'vash': '#7a5a40', 'wick': '#5e6040',
+    'wren': '#4a3c56',
+}
+for _k, _c in BACKDROP.items():
+    CAST[_k]['pal'][1] = _c
 
 EXPR_CAST = ('mira', 'pell', 'tamsin', 'hob', 'solenne', 'sallow', 'corvane')     # the party (Osk's are hand maps in osk_portrait.py)
 EXPRESSIONS = ('happy', 'sad', 'angry', 'surprised')

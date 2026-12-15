@@ -406,6 +406,12 @@ LightRestoreCore:
  ; 'caustic' (the Drowned Stair): the same drifting shapes are the sun coming
  ; down through the held sea, so they ADD a sea-green light, and CloudBuild
  ; wobbles each row's edges so they shake like light through moving water
+ A16                     ; (Ch7 art r2) its own shapes: small ripples, not the cloud plates
+ lda #CausticSet
+ sta light_set
+ lda #CausticLen
+ sta light_len
+ A8
  lda #$33                ; add: BG1 BG2 OBJ backdrop
  sta cgadsub_shadow
  lda #$20 | CAUSTIC_R
@@ -1022,6 +1028,8 @@ CloudBuild:
  lda.l ShapeSets+4,x
  sta light_fl
  lda light_set
+ beq @drift
+ cmp #CausticSet               ; the caustic ripples drift like the clouds
  beq @drift
  lda.l ShapeSets,x             ; a light shaft: fixed in the map, no wrap
  sec
