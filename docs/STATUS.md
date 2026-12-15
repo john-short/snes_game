@@ -983,7 +983,8 @@ What changed and why: docs/ECONOMY.md.
   KO (Pell sat down hard, Tamsin flat on her back); solid battle ground shadows.
   Distinct builds and faces (battle_rig.human_head kind: Mira long face/pointed chin, Pell round head and 2 px
   shorter, Tamsin square jaw, 1 px taller, broader shoulders); victory beat 2 tucks the knees in the hop; Osk's
-  victory howls with the harpoon planted behind him.
+  victory raises a fist with the harpoon planted behind him. r8c: Pell's and Tamsin's own KOs reverted (blind r8:
+  Pell's sit read as resting, Tamsin's back-lying KO as a heap); Osk's cast pose 4 restored (a comment had swallowed it).
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
