@@ -73,7 +73,7 @@ TILESETS = [
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
-            + list(range(0xD0, 0xE0)) + list(range(0xE7, 0xEB)) + [0xF8]  # $ED portraits (FaceTiles2), $EC script spill (Ch8 ending), $EB script spill (the Veil maps fill $B0-$BF); after the world map ($E1-E6) and backdrops ($F0-F5, $EE-EF); $F9-FB and $FD are script spill, $FE battle FX
+            + list(range(0xD0, 0xE0)) + list(range(0xE8, 0xEC)) + [0xF8]  # $ED portraits (FaceTiles2), $EC script spill (Ch8 ending), $E7 script spill (the Veil maps fill $B0-$BF); after the world map ($E1-E6) and backdrops ($F0-F5, $EE-EF); $F9-FB and $FD are script spill, $FE battle FX
             + [0x87])                                                     # then the free $87 ($F6 sprite sheets, $F7 portraits)
 
 
