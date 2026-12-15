@@ -276,6 +276,8 @@ fx_wbuf:     .res 2      ; window table buffer offset (0 / $400)
 fx_wva:      .res 2      ; wave amplitude (8.8), frames left, phase
 fx_wvn:      .res 2
 fx_wvp:      .res 2
+fx_racc:     .res 2      ; rays: the x offset at line 76 for the second half's build
+fx_wvt:      .res 2      ; amplitude FX_WAVET was built for ($FFFF: none)
 fx_snk:      .res 2      ; sink: current px (8.8), step, frames
 fx_snkd:     .res 2
 fx_snkn:     .res 2
