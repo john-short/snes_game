@@ -314,7 +314,7 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 - **sky N MODE**: looking up through a glass. TM = BG3 + OBJ, black outside the eyepiece circle (CGWSEL clip
   outside the colour window), sky gradient on colour 0, the Net's first N stars as 8x8 OBJ (tiles 104/105).
   DrawActors draws nothing while `st_sky` is set; a lightbeam is parked and comes back with `sky off`.
-- **boxtop on|off**: `text_top`; `TextRowY` gives the dialogue box row for every text path (choice boxes too).
+- **boxtop on|off|auto**: `text_mode` (0 auto, 1 top, 2 bottom; reset when a script ends). `TextOpen` resolves it into `text_top` via `TextPlace`: auto counts the actors on screen the bottom box would cover (screen y 112-215, Mira twice) and the ones the top box would (y < 64; tp_low/tp_high) and puts the box at the top when more would be hidden at the bottom. `TextRowY` gives the box row for every text path (choice boxes, faces too).
   Reset when a script ends.
 - **calm**: `enc_table` = 0 until the next map load (Mira's solo walk from the Rime seal).
 - `StageReset` (FieldEnterMap) clears beam, emotes, camera lock, tint, white and sky.

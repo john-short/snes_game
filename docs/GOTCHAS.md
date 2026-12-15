@@ -655,7 +655,11 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **A party change doesn't change the map's fights.** rime_2 rolls full `frost` packs even after the seal leaves
   Mira alone; use `calm` (or a solo encounter group) whenever a scene ends with a smaller party on a fight map.
 - **Party actors under the box.** A spawned actor standing in the bottom 64 px of the screen is behind the dialogue
-  box: stand them higher, `pan` up, or use `boxtop on`.
+  box: stand them higher, `pan` up, or use `boxtop on`. Since staging r3 the box does this itself (`boxtop auto`,
+  TextPlace in script.asm): it counts every actor on screen under each box position. A first version counted only Mira and the scene actors and moved the box over the Tern's picket; count everyone.
+- **cast + spawn into the same slots crosses names.** `cast` used to take the highest idle slots (15, 14, 13) and a
+  later `spawn 13 ...` in the scene overwrote them, so `emote pell` landed on Osk and Hask's cast sprites flickered
+  through other graphics. Cast now takes idle slots 1-9; still never spawn a member and cast them in one scene.
 
 ## Song loudness (Dec 14)
 - Song loudness is set per song with `#gain` (dB) against the bands in tools/audio/loudness.py, measured over 90 s
@@ -767,6 +771,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- `pose` on an actor whose sheet has no pose frames does nothing (it stands): before staging r3 Orla, Vash, Liss,
+  the Hask elders, the Proctor, Pike and Brannock all ignored their poses. Add the sheet to `NPC_POSE_SHEETS`
+  (tools/art/emotes.py), or check a new pose in stage_test.
 - Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
   every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
   together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).

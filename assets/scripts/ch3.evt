@@ -38,7 +38,6 @@ script c_init
   text "Sister Wren: I'll walk you to the gate. Go with the tide, Mira."
   text "The Tidewives bind their cuts and fill their packs before they go."
   heal
-  uncast
   fadeout
   uncast
   warp pilgrim_road 17 69 up
@@ -110,7 +109,6 @@ road:
   text "Sister Wren: The pilgrim road to Veil is clear, if you mean to go back. I'll walk you to the sea-gate."
   ask "Take the pilgrim road to Veil?"
   choice -> stay
-  uncast
   fadeout
   uncast
   warp pilgrim_road 17 69 up
@@ -215,6 +213,7 @@ script cl_journal
   text "\"By morning there were marines on the rock, and they chained my doors.\""
   text "\"The keeper of Brindle has come. He says the bells were never for prayer: they keep time with the Clock below the sea. I believe him. I will take him down.\""
   text "\"Ilse, Abbess.\""
+  emote player dots 40
   text "Mira[sad]: She signed for them... and then she tried to undo it."
   end
 again:
@@ -235,9 +234,7 @@ no:
 script ch_writ
   text "Pinned to the desk: a writ on heavy paper, with a red wax seal."
   text "\"By the Admiralty of the Lantern Sea: stores to be held under seal in the crypt of the Abbey of the Rock. Not to be opened. By order, Admiral Corvane.\""
-  cast osk
   text "Osk[angry]: Corvane. Our sad friend from Durrow's office."
-  uncast
   end
 
 # ===========================================================================
@@ -531,6 +528,7 @@ script k_snuffers
   text "Osk[sad]: I pulled an oar on one of those boats. I thought it was powder, or a tax dodge. I never looked inside."
   text "Mira[sad]: You didn't know."
   text "Osk[sad]: I didn't ask. That's not the same thing."
+  emote osk anger 40
   text "Osk[angry]: My elders took that coin. And then they packed up the boats and went inland. I want to know what else they took."
   uncast
   end
@@ -595,6 +593,7 @@ script k_abbess
   text "Abbess Ilse: Your father... a good man, and a stubborn one. I sent him out through the sea-gate before I let the water up behind him, to keep them from following."
   text "Abbess Ilse: He took the bell scores. The music the Clock was tuned to. Only half of it is here. The Academy at Veil keeps the other half."
   text "Abbess Ilse: I gave them my key, keeper's girl. I didn't look. Tell your father... I'm sorry."
+  emote player dots 40
   text "Mira[sad]: I'll tell him. I promise."
   text "Abbess Ilse: The song I sang them... your father's song. Every keeper knows it. Did he teach you?"
   text "Mira: He said I'd learn it when the lamp was mine."
