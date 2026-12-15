@@ -274,18 +274,31 @@ script a6_safe
   setflag IA_DONE
   clrflag IA_RACE
   flood 14
-  spawn 10 sallow 12 8 down
-  spawn 11 wren 14 8 down
-  spawn 12 tidewife 10 9 down
-  spawn 13 tidewife 17 9 down
-  spawn 14 child 15 7 down
-  spawn 15 tidewife 19 8 left
+  # the procession (review r6: they had been standing in place): Mira at the top of the steps to one side, the
+  # Tidewives come up out of the nave past her in ones and twos and sit where they stop
+  fadeout
+  setpos player 16 10
+  face player down
+  spawn 10 sallow 12 12 up
+  spawn 11 wren 14 12 up
+  spawn 12 tidewife 10 12 up
+  spawn 13 tidewife 17 12 up
+  spawn 14 child 15 12 up
+  spawn 15 tidewife 19 12 up
+  music abbey
+  fadein
+  move 14 up5 face_down
+  move 11 up4 face_down
+  move 13 up3 face_down
+  move 10 up4 face_down
+  move 12 up3 face_down
+  move 15 up4 face_left
+  face player up
   pose 10 sit
   pose 11 sit
   pose 12 sit
   pose 13 sit
   pose 15 sit
-  music abbey
   text "The chancel. The Tidewives come up the steps behind Mira in ones and twos, wet to the knee, carrying children and pots and a goat, and sit down on the cold stone where the altar was."
   text "Below them the water comes up the nave, pew by pew, and stops two steps short of the top, as if somebody had told it where to."
   text "Nobody says anything for a while. Somewhere in the dark the old bells hum, very faintly, the way a glass sings when you run a wet finger round it."

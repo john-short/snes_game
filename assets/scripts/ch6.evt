@@ -1338,6 +1338,7 @@ done:
 script q6_relight
   face player up
   move player up3
+  boxtop off                # the lens and the beam are the subject: the box at the bottom (review r6)
   text "Mira sets the shard in the lens. Her hands are wet and shaking with cold, and it still goes in the first time, as if it knows the way."
   move 11 up3 left2 face_up
   text "There's no fish oil here. There's Admiralty lamp oil in a locked store, and Brannock's keys open it."
@@ -1359,6 +1360,7 @@ script q6_relight
   pose player none
   move 10 down2 face_down
   text "Below, on the gallery, three marines have come out into the rain to look. Pike is waving his hat."
+  boxtop auto
   call q6_corvane
   end
 

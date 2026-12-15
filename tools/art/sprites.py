@@ -421,6 +421,53 @@ def extra_sheets():
         "................",
     ], chars.SLOT)
     sheets.append(('lantern', 0, [glow] * 9))
+    # the keeper's coat hook by the stair head (epilogue ep_hook): a brass-armed peg post; '_m' has the small
+    # red mitten hanging from its right arm (Mira's palette: hair reds, white cuff). Review r6: the mitten
+    # was only narrated.
+    post = [
+        "................",
+        "................",
+        ".......oo.......",
+        "......oaAo......",
+        ".......oo.......",
+        "....oaaobaao....",
+        "....oo.ob.oo....",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        ".......ob.......",
+        "......obbo......",
+        ".....obbbbo.....",
+        "....oobbbboo....",
+        "....oooooooo....",
+        "................",
+    ]
+    mit = [list(r) for r in post]
+    for y, row in enumerate([
+            "..........oo....",
+            ".........ohho...",
+            "........ohhgho..",
+            "........ohhhho..",
+            "........oHhhHo..",
+            ".........ohhHo..",
+            ".........owwwo..",
+            ".........ooooo..",
+    ]):
+        for x, c in enumerate(row):
+            if c != '.':
+                mit[6 + y][x] = c
+    hook = Canvas.from_text(post, chars.SLOT)
+    hook_m = Canvas.from_text([''.join(r) for r in mit], chars.SLOT)
+    sheets.append(('coathook', 0, [hook] * 9))
+    sheets.append(('coathook_m', 0, [hook_m] * 9))
     # the great lamp burning, seen from outside (prologue): drawn over the
     # lamp room of the 'lhn' lighthouse picture; gold (pal 0) or blue (pal 7)
     lamp = Canvas.from_text([

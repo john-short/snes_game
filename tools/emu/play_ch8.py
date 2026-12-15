@@ -410,7 +410,7 @@ def heart(p, walk, snap):
 
 def epilogue_walk(p, name):
     """ep_brindle: out of the house to the memorial stone (sign at 37,7), then the lighthouse door
-    (trigger 41,7); ep_hook: the coat hook beside the stair head (signs on the wall row 6-8,10, faced from 7,9)."""
+    (trigger 41,7); ep_hook: the coat hook post left of the stair head (an NPC at 6,9, talked to from 7,9)."""
     d, n = p.d, p.n
     if name == 'ep_brindle':
         if not flag(p, 'EP_STONE'):
@@ -421,7 +421,7 @@ def epilogue_walk(p, name):
         d.step('up')                             # the door trigger: ending()'s A taps carry the text on
     else:
         p.go(7, 9)
-        n.talk('down', 1, 50)                    # the hook: ending() taps on, and must see ep_dusk itself
+        n.talk('left', 1, 50)                    # the hook: ending() taps on, and must see ep_dusk itself
 
 
 def ending(p, snap):

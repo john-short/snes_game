@@ -479,7 +479,11 @@ script e8_ep_hook
 # the hook by the door, where the keeper hangs a coat going up and takes it off coming down
 script e8_ep_mitten
   boxtop on
+  face player left
   pose player armsup
+  wait 20
+  hide 1
+  spawn 10 coathook_m 6 9 down
   text "On the hook by the stair head, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
   pose player none
   text "It's much too small for anyone. It stays there."

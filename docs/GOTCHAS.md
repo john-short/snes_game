@@ -1011,3 +1011,4 @@ merge, since an edit to the same line by two threads keeps both versions.
 - The stage `ring` (BG1/BG2 HOFS shear) reads as screen tearing on a big flat dial (Ch8 art r11, 3/3): use it on busy
   scenes only. The Mode 7 face plane is at 250/256 chars: a shaft/seam crossing the face's tiles or straddling two tile
   rows costs a tile per crossing; keep new wall pieces off the face's columns and inside one 8 px row.
+- MOSAIC sizes over ~6 px read as garbage tiles in a cutscene, not as a blur (review r6): the flashback `memory` ramp stops at size 5 (`MEM_MOS`, hwfx.asm).

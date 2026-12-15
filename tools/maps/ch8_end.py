@@ -53,7 +53,7 @@ DROP = ('npcs', 'warps', 'triggers', 'signs', 'chests', 'init')
 EXTRA = {
     'ep_brindle': ['signs:', '  37 7 e8_ep_stone',               # the memorial stone (brindle's b_marker cell)
                    'triggers:', '  41 7 e8_ep_up'],              # the lighthouse door
-    'ep_hook': ['signs:', '  6 10 e8_ep_mitten', '  7 10 e8_ep_mitten', '  8 10 e8_ep_mitten'],   # the coat hook: the wall under the stair head (a sign on open floor can't be faced)
+    'ep_hook': ['npcs:', '  6 9 coathook down still e8_ep_mitten'],   # the coat hook: a peg post left of the stair head (review r6: the mitten was never seen)
 }
 
 
