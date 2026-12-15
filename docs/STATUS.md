@@ -395,7 +395,8 @@ What changed and why: docs/ECONOMY.md.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
-  the door). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
+  the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
+  (ts_interior style 'veil': ashlar wall tops, lit inner lip; Dec 15). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
   light spill fanning in from the door.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).

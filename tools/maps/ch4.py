@@ -185,8 +185,8 @@ def study():
     for x in (3, 4, 8, 9, 10):
         m.set(x, 3, 'shelf_top'); m.set(x, 4, 'shelf_bot')
     m.set(STUDY_STAIR[0], STUDY_STAIR[1], 'wstairs_up')
+    m.rect(4, 5, 5, 3, 'rug')
     m.set(6, 6, 'desk'); m.set(7, 6, 'chair'); m.set(5, 6, 'candles')
-    m.rect(4, 7, 5, 2, 'rug')
     m.block(9, 7, [['table_l', 'table', 'table_r']])
     m.set(10, 6, 'chair'); m.set(10, 8, 'stool')
     m.set(3, 6, 'dresser'); m.set(3, 8, 'plant'); m.set(3, 9, 'basket')
