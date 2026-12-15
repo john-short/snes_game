@@ -287,7 +287,17 @@ clk_fx:        .res 2
 clk_sy:        .res 2
 clk_py:        .res 2      ; the pivot's screen y
 clk_n:         .res 2
-clk_ha:        .res 2      ; the finale's sprite minute hand: its lean left of XII in degrees (HandFrame)
+clk_ha:        .res 2      ; the heart's minute hand: its lean left of XII in degrees, signed (HandFrame)
+clk_hh:        .res 2      ; the hour hand's lean
+clk_bt:        .res 2      ; frame of the running beat (0 = at rest)
+clk_m0:        .res 2      ; the beat's minute from / to, hour from / to
+clk_m1:        .res 2
+clk_h0:        .res 2
+clk_h1:        .res 2
+clk_gl:        .res 2      ; glint frames left at the minute tip
+clk_kick:      .res 2      ; start a tick wave now (a beat landed)
+clk_rn:        .res 2      ; CK_RUN: frame in the minute, minutes run
+clk_rb:        .res 2
 clk_tbl:       .res 32     ; the wave's HDMA table (ch7 reads it from bank $7E)
 stage_ram_end:
 .endv

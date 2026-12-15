@@ -416,6 +416,15 @@ What changed and why: docs/ECONOMY.md.
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r15 fixes (review 6.9, milestones/ch8-art-r15/; shots milestones/ch8-art-fix-r15/): both heart clock hands
+  are sprites all the time (clockfx `HandFrame`; the dial is painted without hands), one style throughout. Tick and
+  Tock are two beats (a 9-frame move with overshoot and settle, a glint at the tip, then a hold), the hour hand moves
+  on the same beats, and on "And the Deep Clock turns" (`CK_RUN`) the hands keep going a minute at a time. At XII:
+  a broad dark-bronze hour wedge with an open loop, visible on both sides of a thin bright-gold minute hand that
+  stops inside the chapter ring. The Crown has four cold lamp stands round the medallion. A/B: finale 2/3, hands
+  at XII 3/3, Crown 3/3; warm Wells stone lost 0/3 and the tick wave on each beat read as a glitch (both dropped).
+  Arms and Orla's sung form: sprite thread. Open: entry black hold, face-phase arena/wrecks, gear tiling, rod,
+  ordinary-fight backdrop variant, heart corridor, Wells props.
 - Art r14 fixes (review 7.0, milestones/ch8-art-r14/): the turn is seen. The minute hand is a sprite (clockfx
   `HandFrame`, flags CK_HAND/CK_TICK/CK_TOCK) that sweeps XI -> half way on Tick -> XII on Tock, 30 frames a beat,
   landing on the bell; no white-outs (so no dark dip, no unflashed Tamsin). At XII: the hour hand a short thick
