@@ -271,6 +271,20 @@ What changed and why: docs/ECONOMY.md.
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
 
+## Deep Clock art fix r1 (Dec 14, ch8 art review r1 4/10; shots milestones/ch8-art-fix-r1/)
+- The Clock's own kit (ts_clock.py, PIPELINES.md): riveted plate floors with treads, runner and cast shadows;
+  machine/pipes/works walls; the machinery seen down the pit; gears with depth and turning teeth; 14 distinct
+  keeper statues in the Hall; Mira's well drawn dark; palettes that darken and desaturate room by room; cycled
+  conduit pulse, gear teeth and flames.
+- Showcase (clockfx.asm, bank $EB, ARCHITECTURE.md "The Deep Clock"): real swinging pendulums (move `swing`: a
+  32x32 bob on a rod to the top of the screen, +-36 degrees), the tick shudder (HDMA ch7), Mira's lantern draining
+  the light from the wells/crown/heart (colour math, fades live), Mode 7 clock face data (m7_clock.py, lit + dark).
+- Battle backdrops painted: `clock` (escapement, gear train), `clock_conduit` (pendulum shaft, used by the
+  pendulum, Hall and wells groups), `heart` (the face in perspective, group `heart_quiet` for the heart map).
+- Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
+  timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
+  use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
+
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
   into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.

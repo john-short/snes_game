@@ -679,3 +679,19 @@ merge, since an edit to the same line by two threads keeps both versions.
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+
+## The Deep Clock (art fix r1, Dec 14)
+- A painted room is cut into 16x16 metatiles, and a map can hold only 512 unique ones (mapc MAX_MT, RAM
+  `$7E4000`). Varied floors (plates, wear, shadows) eat that fast: align repeated textures to 16 px (the plate
+  floor is 32x32 on the room grid) and keep tone variants few, or the map won't compile.
+- The assembler tracks the M flag: macros such as QVRAM do `php`/A8/`plp`, so after them the assembler thinks
+  A is 8-bit. Put `.ai16` after a QVRAM block, or the next `lda #imm16` fails with "does not fit in 1 byte".
+- ts_clock replaces the floor pixels, so ch8.py can't find a room's top floor row by colour any more: it reads
+  `<room>:top` from build/gfx/clock_rooms.json.
+- Banks: every bank of the 4 MB ROM is assigned. The tileset packer leaves the tail of TS_BANKS empty, so new
+  banks come from there (ask the main build thread, which owns the map).
+- Hooks called from LightRestore or every frame (ClockRestore, ClockFrame) must not clobber the `t0-t7`
+  scratch: their callers keep loop counters there. TestFlag uses `t7`, so clockfx's DimWant saves it (entering
+  the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
+  the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
+  (DimApply trashed low RAM).
