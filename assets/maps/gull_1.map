@@ -3,7 +3,7 @@ tileset: cave_tide
 music: SONG_CAVE
 encounters: gullcave1
 name: Gull Cave: Tide Pools
-flags: encall early
+flags: encall early encrare
 legend:
   . rock
   , fb011

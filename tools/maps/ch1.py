@@ -130,7 +130,7 @@ def brindle():
     m.write()
 
     b = Map('brindle_bay', 'brindle_bay', 48, TB.WINDOWS['brindle_bay'][1] - dy, 'void', music='SONG_VILLAGE',
-            title='Brindle', flags='save', encounters='brindle')   # fights on the seabed's ENCOUNT cells
+            title='Brindle', flags='save encrare', encounters='brindle')   # fights on the seabed's ENCOUNT cells
     city(b, 'brindle_bay')
     for x in TB.STAIRS:                       # up the sea wall into the village
         b.warp(x, TB.WALL_ROW - dy, 'brindle', x, TB.WALL_ROW - 1, 'up')
@@ -473,7 +473,7 @@ def cave_dress(m, rnd, props):
 def gull_cave():
     rnd = random.Random(5)
     # 1: entrance from the lighthouse crack, tide pools
-    m = Map('gull_1', 'cave_tide', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave1', flags='encall early',
+    m = Map('gull_1', 'cave_tide', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave1', flags='encall early encrare',
             title='Gull Cave: Tide Pools')
     blob(m, rnd, 5, 5, 3, 2)
     carve(m, rnd, [(4, 6), (10, 10)], width=3)    # wide enough for the oilcan and props
@@ -513,7 +513,7 @@ def gull_cave():
     floor_blocks(m, 1)
     m.write()
     # 2: the gull roost: a long chamber with a bridge over the pool
-    m = Map('gull_2', 'cave', 44, 32, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark dim early',
+    m = Map('gull_2', 'cave', 44, 32, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark dim early encrare',
             title='Gull Cave: Flooded Hall')
     blob(m, rnd, 5, 4, 3, 2)
     carve(m, rnd, [(4, 5), (6, 12), (14, 14)])
@@ -553,7 +553,7 @@ def gull_cave():
     floor_blocks(m, 2)
     m.write()
     # 3: approach to the Hermit King's den
-    m = Map('gull_3', 'cave_deep', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark dim early',
+    m = Map('gull_3', 'cave_deep', 40, 30, 'rock', music='SONG_CAVE', encounters='gullcave', flags='encall dark dim early encrare',
             title='Gull Cave: The Depths')
     blob(m, rnd, 20, 3, 3, 2)
     carve(m, rnd, [(20, 4), (12, 10), (10, 18), (18, 22), (28, 20), (30, 12), (24, 8)])
