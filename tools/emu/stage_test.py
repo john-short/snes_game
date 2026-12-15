@@ -11,6 +11,11 @@ flags and position in place, run one event script and record it.
     --max N             stop after N frames (default 6000)
     --text N            frames between A presses while a text box is open (default 40)
     --scale S           screenshot scale (default 1)
+    --after A,B,...     flags to clear after the arrival (the map's init has run), before the script
+    --lint              report sprites that overlap while a text box is up (see below)
+The lint looks at every frame with a text box open and reports each pair of visible on-screen actors whose
+16x16 footprints are under 16 px apart across and 24 px apart up/down (a field sprite is ~24 px tall, so one
+straight below another hides its head). Actors mid-step (off the 16 px grid) are skipped: walks pass by. With --lint, exit 3 when any pair overlaps.
 It uses the FieldMain test hook `dbg_script` (stage RAM, field/stage.asm docs).
 Writes OUTDIR/fNNNNN.png and prints a line per kept frame with the script's state.
 Exit 0 when the script ran to its end.
@@ -44,7 +49,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('out'); ap.add_argument('map'); ap.add_argument('x', type=int); ap.add_argument('y', type=int)
     ap.add_argument('script')
-    ap.add_argument('--flags', default=''); ap.add_argument('--clear', default='')
+    ap.add_argument('--flags', default=''); ap.add_argument('--clear', default=''); ap.add_argument('--after', default='')
+    ap.add_argument('--lint', action='store_true')
     ap.add_argument('--party', default='mira,osk,pell,tamsin')
     ap.add_argument('--dir', default='up')
     ap.add_argument('--every', type=int, default=6); ap.add_argument('--max', type=int, default=6000)
@@ -88,7 +94,39 @@ def main():
             break
         d.tap('a', after=20)
     d.wait(20)
+    for f in [x for x in a.after.split(',') if x]:
+        n = sc['F_' + f]
+        w[sym['flags'] + (n >> 3)] &= ~(1 << (n & 7)) & 0xFF
     poke16('dbg_script', sc['SCR_' + a.script] + 1)
+    spr = {v: k for k, v in consts('build/gfx/sprites.asm', 'SPR_').items()}
+    overlaps = {}
+
+    def lint(frame):
+        cx, cy = d.r16('cam_x'), d.r16('cam_y')
+        vis = []
+        for i in range(16):
+            fl = d.r16('actor_flags', i * 2)
+            if fl & 3 != 3:
+                continue
+            x, y = d.r16('actor_x', i * 2), d.r16('actor_y', i * 2)
+            if -16 < x - cx < 256 and -16 < y - cy < 224:
+                vis.append((i, x, y, spr.get(d.r16('actor_gfx', i * 2), '?')))
+        for j in range(len(vis)):
+            for k in range(j + 1, len(vis)):
+                (i1, x1, y1, g1), (i2, x2, y2, g2) = vis[j], vis[k]
+                if (x1 | y1 | x2 | y2) & 15:
+                    continue                 # one of them is mid-step: a walk passing by, not a formation
+                if abs(x1 - x2) < 16 and abs(y1 - y2) < 24:
+                    overlaps.setdefault((i1, i2), (frame, g1, x1, y1, g2, x2, y2))
+
+    def report():
+        if not a.lint:
+            return 0
+        for (i1, i2), (fr, g1, x1, y1, g2, x2, y2) in sorted(overlaps.items(), key=lambda kv: kv[1]):
+            print(f'OVERLAP (first at f{fr:05d}): actor {i1} {g1} ({x1 // 16},{y1 // 16}+{x1 % 16},{y1 % 16})'
+                  f' and actor {i2} {g2} ({x2 // 16},{y2 // 16}+{x2 % 16},{y2 % 16})')
+        print(f'lint: {len(overlaps)} overlapping pair(s) of actors')
+        return 3 if overlaps else 0
     last = None
     kept = 0
     started = False
@@ -100,8 +138,10 @@ def main():
         elif started:
             print(f'script ended at frame {f}')
             d.e.screenshot(os.path.join(a.out, f'f{f:05d}.png'), a.scale)
-            return 0
+            return report()
         if d.r16('text_open') & 0xFF:
+            if a.lint:
+                lint(f)
             since_a += 1
             if since_a >= a.text:
                 d.e.set_buttons('a'); d.e.run(2); d.e.set_buttons(); since_a = 0
@@ -117,6 +157,7 @@ def main():
                 img.resize((img.width * a.scale, img.height * a.scale), 0).save(os.path.join(a.out, f'f{f:05d}.png'))
                 kept += 1
     print('script did not end')
+    report()
     return 1
 
 

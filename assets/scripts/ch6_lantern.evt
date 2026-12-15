@@ -300,12 +300,15 @@ lit:
 
 script l6_top
   if VEIL_LIT -> done
+  # Mira (on the trigger, 9 or 10,25) steps up; the others come off the stair behind her and fan out across the
+  # room, a tile between each: Osk 3 left, Pell 3 right, Tamsin a step right of the stair head
   party osk 9 here up
-  move 9 down left face_up
   party pell 10 here up
-  move 10 down right face_up
   party tamsin 11 here up
-  move 11 down2 face_up
+  move player up2
+  move 9 up left3 face_up
+  move 10 up right3 face_up
+  move 11 right face_up
   text "The lantern room. The great lens stands in its brass cage at the top of the dome, cold. And the cables are here: dozens of them, coming up through the floor and into the cage, into the lens itself."
   text "In the empty socket where the shard should sit, a second lens is turning. Smaller. Faceted like a fly's eye. Every face of it holds a little piece of light, and keeps it."
   text "Pell: That's the Engine's master lens. The Prime Lens. It read the Lantern's light the way the Engine read the books. Shelved it."
@@ -329,7 +332,7 @@ done:
 script l6_relight
   setflag L6_SOLENNE_UP
   spawn 12 solenne 9 28 up
-  move 12 up2
+  move 12 up2 left2 face_up
   face player down
   text "Solenne comes up the last of the stair, out of breath, with a leather case of tools under her arm."
   text "Solenne: The shelling's stopped. They've put boats down. Whatever you're going to do, do it before they reach the square."
@@ -364,7 +367,7 @@ script l6_relight
   text "Solenne: A lantern mast for the Gristle. A light of her own. Where the sun doesn't come, up on the Rime Shelf, you'll need it."
   setflag LANTERN_MAST
   text "The Gristle can now sail in the polar dark."
-  move 11 down4 face_down
+  move 11 down2 face_down
   emote 11 excl 40
   text "Tamsin: The boats are at the quay. Marines, and something on a sledge. A bombard."
   face 9 down

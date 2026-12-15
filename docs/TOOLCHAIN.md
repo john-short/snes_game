@@ -170,5 +170,8 @@ Multi-pass assembler for the 65C816 and the SPC-700 (`.cpu`).
 ## Emulator harness: tools/emu/
 `stage_test.py OUT MAP X Y SCRIPT [--flags A,B] [--party mira,osk] [--every N] [--max F]` boots a new game, warps to
 MAP, sets flags/party and runs one script through the `dbg_script` hook, saving deduped frames to OUT (exit 0 = the
-script ended): the fast way to look at a staged scene.
+script ended): the fast way to look at a staged scene. `--after A,B` clears flags once the map's init has run (to
+replay an init script on its own map). `--lint` checks every frame with a text box up for visible on-screen actors
+standing on top of each other (under 16 px apart across and 24 px up/down, both on the 16 px grid: a walk passing by
+is not counted), prints one `OVERLAP` line per pair and exits 3. Run it on every scene you restage (staging r6).
 See WORKFLOW.md. `emu.py` drives libretro cores (snes9x or bsnes, built in `/home/user/ext`) headless from Python.

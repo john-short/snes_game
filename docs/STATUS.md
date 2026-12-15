@@ -2020,6 +2020,19 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r6 (review r6 5.5/10 strict pack fixes, milestones/cutscene-r6, Dec 15)
+- `stage_test --lint` reports actors standing on each other while text is up; every scene below lints clean.
+- Formations: barracks camp3 (four seated in a spaced row, Osk asleep sitting beside Pell, no lie on bare floor), Hask
+  (elders in one row at row 23, party a row 25 below, a tile between each, elders seated), Brask (Mira beside him,
+  Tamsin below), clock heart (arc 12/14/16/20 with Pell beyond the VI lamp stand, also after the fight), Lantern top
+  (party fans out from the stair, Solenne comes up to one side), Rime isle (spread V on the landing above the
+  letterbox; the walk-and-talk spreads out beside Mira), Veil study (Pell and Osk either side of Mira).
+- Speakers on screen: the Kestrel cabin (Osk and Pell come up the hatch for the nest and the log), ep_gallow (Durrow,
+  Teo and Bessa spawned, Teo walks, emotes).
+- ep_morning: Mira kneels, gets up and goes to Hob; the others fan out on arrival. ep_roof: Tamsin beside Imogen.
+- Still open: box over the Gale lens/Rime cage, ep_hook mitten, Tidewives' procession, mosaic transitions, save prompts
+  inside scenes, Bessa's net and Hob's stick props, ships not in the ep_gallow shot.
+
 ## Cutscene staging r5 (review r5 6.5/10 fixes, milestones/cutscene-r5, Dec 15)
 - Hask: Osk's palette no longer cycles with the faces (SprPalSlot moves a palette out of slot 7 when matched).
 - Real formations with a tile gap at the Gale telescope talk (Mira walks to the telescope), the Hask elders, the

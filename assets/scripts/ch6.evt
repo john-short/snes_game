@@ -254,18 +254,27 @@ done:
 script h6_elder_a
   if ELDERS_DONE -> after
   setflag ELDERS_DONE
-  text "Three elders sit on a bench outside the round house, wrapped in blankets despite the heat off the coral. The one in the middle has a white muzzle and a necklace of ship's nails."
-  text "Elder Maro: Oskar Varr. Eleven years, and you come back on a boat with legs."
-  # four of the village crowd (three off screen, the diver) go home, so the cast gets its own palettes (8 OBJ palettes;
-  # they're back next visit: the cast takes their slots, so no `show`)
+  # the elders in one row (Maro 6, Ash 7, Senn 8), the party in a row two tiles below them, a tile between each
+  fadeout
   hide 1
   hide 2
   hide 3
   hide 4
-  cast osk pell tamsin
-  move osk up
-  face osk up
-  move tamsin right2 face_up
+  setpos 8 20 23
+  setpos 7 22 23
+  face 6 down
+  face 7 down
+  face 8 down
+  setpos player 19 25
+  face player up
+  party osk 0 17 25 up
+  party pell 0 21 25 up
+  party tamsin 0 23 25 up
+  fadein
+  text "Three elders sit on a bench outside the round house, wrapped in blankets despite the heat off the coral. The one in the middle has a white muzzle and a necklace of ship's nails."
+  text "Elder Maro: Oskar Varr. Eleven years, and you come back on a boat with legs."
+  # four of the village crowd (three off screen, the diver) go home, so the cast gets its own palettes (8 OBJ palettes;
+  # they're back next visit: the cast takes their slots, so no `show`)
   text "Osk: Elder Maro. Elder Senn. Elder Ash."
   text "Elder Senn: He remembers our names. He forgot the way home, but he remembers our names."
   text "Osk[angry]: I didn't come home. I came to ask you something, and you're going to answer it in front of my friends."
@@ -277,7 +286,8 @@ script h6_elder_a
   pose osk sit
   pose pell sit
   pose tamsin sit
-  pose self sit
+  pose 6 sit
+  pose 8 sit
   text "Osk[angry]: On the Mawline cairn there was a keeper's chalk. Hob Tolle's lantern, on the Varrin stones, the night the sea went. He crossed by our road. He had one of our charts. Charts like that don't get lost at cards."
   text "Osk[angry]: And in the abbey crypt, a hold full of Admiralty crates. Iron snuffers, every one. Somebody rowed them out to that rock before the sea went. Varrin boats. Varrin hands. Somebody took the Admiralty's coin."
   emote osk excl 40
