@@ -837,7 +837,7 @@ def lamp_decal(kind='coral', seed=0):
     return great_lamp({'mire': 'reed'}.get(kind, kind), seed)
 
 
-def tower_shaft(cx, cy, rx, ry, fh, top=0, bands=True, windows=()):
+def tower_shaft(cx, cy, rx, ry, fh, top=0, bands=True, windows=(), style='plain'):
     """A lighthouse's round shaft rising out of the top of the map: the
     drum's masonry continued straight up from the top of its wall face to the
     map's top edge (a flat dark drum top read as a pit). Lit on the west,
@@ -845,6 +845,11 @@ def tower_shaft(cx, cy, rx, ry, fh, top=0, bands=True, windows=()):
     course, repeating every 16 px down, so the tall shaft costs a column of
     tiles per cell across, not per cell. bands: a fire-coral (brick slots)
     course every 16 px. windows: (x offset from cx, y) slit windows.
+    style: 'plain'; 'ember' (Skerry: dark basalt in long low courses, the slits
+    glowing ember with a warm spill on the stone below them); 'rime' (Rime: a
+    frost crust on every course's top, icicles under each band of 16 px, the
+    shaded east side rimed paler). Ch5-6 field art r1 asked the two isle towers
+    not to be one cylinder recoloured.
     Returns (x0, y0, canvas) for the room's decals."""
     x0 = int(cx - rx)
     w = int(rx * 2) + 1
@@ -854,11 +859,14 @@ def tower_shaft(cx, cy, rx, ry, fh, top=0, bands=True, windows=()):
     for i in range(w):
         u = (x0 + i - cx) / rx                               # -1 west .. 1 east
         shade = 4 if u < -0.55 else 3 if u < 0.05 else 2 if u < 0.6 else 1
+        if style == 'ember':
+            shade = max(0, shade - 1)                        # basalt: a step darker all round
         for y in range(top, yb[i]):
             yy = y % 16
             course = yy // 8
             off = 0 if course else 5
-            joint = (x0 + i + off) % 11 == 0
+            jm = 17 if style == 'ember' else 11              # basalt: long blocks
+            joint = (x0 + i + off) % jm == 0
             if yy % 8 == 7:
                 c = TF.W_OUT
             elif joint:
@@ -867,11 +875,33 @@ def tower_shaft(cx, cy, rx, ry, fh, top=0, bands=True, windows=()):
                 c = TF.BRICK[max(0, min(4, shade))]
             else:
                 c = TF.GRAN[shade + (1 if yy % 8 == 0 else 0)]
+            if style == 'rime':
+                k16 = yy % 16
+                ln = 2 + ((x0 + i) * 7) % 5                  # this column's icicle length (2-6)
+                ic = (x0 + i) % 3 == 0
+                if yy % 8 == 0 and (x0 + i * 3 + course) % 5:
+                    c = TF.GRAN[5]                           # the frost crust on each course
+                elif k16 in (7, 8):
+                    c = TF.GRAN[5]                           # a snow ledge every 16 px
+                elif 9 <= k16 < 9 + ln and ic:
+                    c = TF.GRAN[5] if k16 < 9 + ln - 1 else TF.GRAN[4]   # an icicle, its tip a step down
+                elif 9 <= k16 < 9 + ln and (x0 + i - 1) % 3 == 0 and 2 + ((x0 + i - 1) * 7) % 5 > k16 - 9:
+                    c = TF.GRAN[0]                           # its shadow on the stone
+                elif u > 0.6 and (i + y) % 3 == 0:
+                    c = TF.GRAN[2]                           # rime greys the shaded side
             if i < 1 or i >= w - 1:
                 c = TF.W_OUT
             cv.set(i, y - top, c)
     for (dx, wy) in windows:
         wx = int(rx + dx)
+        if style == 'ember':
+            for yy in range(wy + 6, wy + 14):                # the glow spilling down the stone
+                for xx in range(wx - 3 + (yy - wy - 6) // 3, wx + 4 - (yy - wy - 6) // 3):
+                    if 0 <= xx < w and (xx + yy) % 2 == 0 and cv.get(xx, yy - top) not in (0, TF.W_OUT):
+                        cv.set(xx, yy - top, TF.BRICK[2])
+            cv.rect(wx - 2, wy - 6, 5, 12, TF.W_OUT); cv.rect(wx - 1, wy - 5, 3, 10, TF.BRICK[3])
+            cv.rect(wx, wy - 3, 1, 6, TF.BRICK[4])
+            continue
         cv.rect(wx - 2, wy - 6, 5, 12, TF.W_OUT); cv.rect(wx - 1, wy - 5, 3, 10, TF.GRAN[0])
         cv.set(wx - 1, wy - 5, TF.GRAN[2])
     return x0, top, cv
@@ -1002,7 +1032,7 @@ def rooms():
         features=[(C(17), 'door', C(11.5)), (C(13.5), 'slit', C(11.0)), (C(21.5), 'slit', C(11.0))],
         # the Skerry Light's shaft rising out of the map (a flat drum top read as a pit)
         decals=[(x, y, vent_decal(k + 3)) for k, (x, y) in enumerate(VENTS)] +
-               [tower_shaft(C(18), C(7.4), C(6.5) + 2, C(3.6) + 2, 32, windows=((-30, 40), (26, 24)))],
+               [tower_shaft(C(18), C(7.4), C(6.5) + 2, C(3.6) + 2, 32, windows=((-30, 40), (26, 24)), style='ember')],
         block=[(x + 4, y + 20, x + 16, y + 26) for (x, y) in VENTS],
         doors=[(17, 10), (18, 10)],
         # art (Ch6): fire coral at the crags' feet, the keepers' boat drawn up on the black sand, slag

@@ -98,7 +98,8 @@ def pose_of(name, i):
         ik[s + '_shin'] = (tgt, _bend(sk, base, s + '_thigh', s + '_shin', tgt, knee))
     if w is None and 'weapon' in sk.bones:
         pass
-    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail', 'smear', 'streak', 'smoke')
+    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail', 'smear', 'streak', 'smoke',
+                               'brow', 'drop')
             if k in p}
     pose = Pose(pel, abs=ab, ik=ik, tilt=p['tilt'], w=w, pose_i=i, **misc)
     if i == 6:                          # lying: feet point along the body, not level
@@ -223,6 +224,9 @@ def weapon_post(f, kind):
     else:
         u = (-1.0, 0.0)
     hand = J['f_fore']
+    if f.pose.get('drop'):                       # KO: the weapon lies on the ground a little way from the hand
+        dx, dy = f.pose.get('drop')
+        hand = (hand[0] + dx, hand[1] + dy)
     if f.pose.get('wb'):                         # cast: the weapon in the back hand, raised out of the way
         hand = J['b_fore']
         a = math.radians(180 + f.pose.get('w', 80))
@@ -309,8 +313,21 @@ def human_head(f):
 def face_post(f, brow, iris):
     st = f.pose.get('eyes')
     st = st if st != 'open' else None
-    hset(f, -4.6, -1.2, brow)
-    hset(f, -1.6, -1.4, brow); hset(f, -0.6, -1.4, brow)
+    # expression at battle scale (r4): the near brow's two pixels carry it. 'angry' slopes down to the nose
+    # (inner pixel low), 'pain' lifts the inner end (worry), 'happy' arches both up a pixel
+    bw = f.pose.get('brow')
+    if bw == 'angry':
+        hset(f, -4.6, -0.8, brow)
+        hset(f, -1.6, -0.6, brow); hset(f, -0.6, -1.6, brow)
+    elif bw == 'pain':
+        hset(f, -4.6, -1.8, brow)
+        hset(f, -1.6, -2.0, brow); hset(f, -0.6, -1.0, brow)
+    elif bw == 'happy':
+        hset(f, -4.6, -1.8, brow)
+        hset(f, -1.6, -2.0, brow); hset(f, -0.6, -2.0, brow)
+    else:
+        hset(f, -4.6, -1.2, brow)
+        hset(f, -1.6, -1.4, brow); hset(f, -0.6, -1.4, brow)
     if st:
         hset(f, -4.3, 1, O)
     else:
@@ -320,6 +337,10 @@ def face_post(f, brow, iris):
     m = f.pose.get('mouth')
     if m == 'open':
         hset(f, -4.4, 4.2, O); hset(f, -3.4, 4.2, O); hset(f, -4.0, 5.0, SK[0])
+    elif m == 'grit':                            # clenched: a light tooth line between two dark lips
+        hset(f, -4.6, 4.2, O); hset(f, -3.6, 4.2, LT); hset(f, -2.6, 4.2, O)
+    elif m == 'shout':                           # wide open, a dark 2x2 mouth
+        hset(f, -4.4, 4.0, O); hset(f, -3.4, 4.0, O); hset(f, -4.4, 5.0, O); hset(f, -3.4, 5.0, SK[0])
     elif m == 'smile':
         hset(f, -4.8, 3.8, SK[0]); hset(f, -3.8, 4.3, O); hset(f, -2.8, 4.0, SK[0])
     else:
@@ -522,9 +543,14 @@ def draw_tamsin(f):
     J, hi = f.J, f.hi
     arm(f, 'b', CO, SK, cuff=[LT, LT, LT])
     leg(f, 'b', [TR[0], TR[0], TR[1]], [HR[0], HR[0], HR[1]])
-    coat_skirt(f, CO, 6, 1.2, front=False, hem=AC[0], edge=CO[0])
+    # r4 (navy mass): the coat's front edge shows its pale lining, and the hem is brass
+    coat_skirt(f, CO, 6, 1.2, front=False, hem=AC[1], edge=TR[0])
     leg(f, 'f', [TR[0], TR[1], TR[1]], [HR[0], HR[1], HR[2]])
     torso(f, CO, 4.0, 3.4)
+    # lapel facings: a lighter navy band down the coat front beside the white placket
+    for k in range(0, 7):
+        q = f.along(J['spine'], -1.5 - k, -1.4)
+        f.post.append(lambda fr, q=q: cleanup.put(fr, *q, CO[2]))
     for k in range(0, 9):
         q = f.along(J['spine'], -1.5 - k, -2.6)
         f.post.append(lambda fr, q=q, c=(TR[1] if k < 7 else TR[0]): cleanup.put(fr, *q, c))

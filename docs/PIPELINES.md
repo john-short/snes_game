@@ -109,7 +109,7 @@ and Vash 1-2 (forehead creases and a heavy brow carry his anger); both keep thei
 (Ama, Ambry, Corvane, Durrow, Hannah, Hob, Orla, Pell, Tamsin, Teo, Tidewife, Wick, Wren) won only the Tidewife
 (3-0); the hand-cleaned maps beat it 3-0 or 2-1 everywhere else (readers: "hard split lighting, blotchy pale
 patches"). Full-cast blind read after r15 (same strict prompt as r14): OVERALL 6 from all three readers, mean of
-per-face medians 6.2 (r14: 5.85); readers still name one shared human template and flat value range. Costume pass (r16, `tools/art/costume.py`): accents drawn over the coat pixels of a finished map (`python3 tools/art/costume.py KEY` prints the edited map to paste into `MAPS`; run it once, the map is the source) and a wider coat ramp (C0 about 25% darker, C2 about 25% lighter, set in `CAST` pal). Won 3-0 each: Brannock red sash, Durrow gold piping and brass buttons, Wick gold piping, Vash gold commodore's sash, Fenwick's grey coat to plum (readers: the grey-blue coat sank into the slate background). Widening alone on Tamsin and Corvane read as no change (tie-break votes), so they were left as they were. `Scaled(p, k)` enlarges a head about
+per-face medians 6.2 (r14: 5.85); readers still name one shared human template and flat value range. Costume pass (r16, `tools/art/costume.py`): accents drawn over the coat pixels of a finished map (`python3 tools/art/costume.py KEY` prints the edited map to paste into `MAPS`; run it once, the map is the source) and a wider coat ramp (C0 about 25% darker, C2 about 25% lighter, set in `CAST` pal). Won 3-0 each: Brannock red sash, Durrow gold piping and brass buttons, Wick gold piping, Vash gold commodore's sash, Fenwick's grey coat to plum (readers: the grey-blue coat sank into the slate background). Widening alone on Tamsin and Corvane read as no change (tie-break votes), so they were left as they were. Backdrop tint (r17, `cast_construct.BACKDROP`, and the MARO/SENN/ASH lists in osk_portrait.py): palette slot 1 per face, chosen to stand off the costume (warm behind navy/grey coats, complementary elsewhere); 24 of 27 won their blind A/B (navy coats had sunk into the shared slate). Osk, Brannock and Teo lost and keep the slate `NAVY`. A rim light (hair and coat one or two steps lighter inside an outline with backdrop beyond, top and back edges) lost or tied on nearly every face and was not shipped. Sallow (r17) is now a hand map (an oval, frontal-lit face, grey fringe, hollow cheeks, one-line mouth) that beat the skull face 3-0; its expressions stamp from `repaint.SALLOW_HAND`. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
@@ -180,7 +180,7 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
    `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
    only for sets whose PROP_SETS / ts_tower.PROPS name them (also `boulder`, `boulder2`). Maps place them on plain
-   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
+   floor cells only (ch6.py `place_props` skips and reports any other cell). `style='ember'|'rime'` gives the Skerry/Rime shafts their own masonry. Floor kind `worn` (ts_fort) is a quiet, flattened cobble for the middle of roads and yards. `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
    conical slate roof. Edge pieces may have cell variants `<piece>@1..`: mapc's pick_piece uses them for terrain
    cases, mapkit.slope_run for slope pieces.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
@@ -483,7 +483,9 @@ Keep raised hands and weapons off the face: a wind-up goes behind the head, a ca
 Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the weapon drawn from the back hand at angle
 `w`), `flash` (pistol muzzle flash), `trail` (wand arc, old), and the r3 motion accents `smear=W` (a crescent swept
 from weapon angle `W` to the weapon's angle now, light at the blade, checker at its tail), `streak=N` (speed lines
-beside a thrust), `smoke` (powder puff off the muzzle). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
+beside a thrust), `smoke` (powder puff off the muzzle). Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
+pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx, dy)` lays the weapon on the ground
+away from the hand (KO). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
 follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in `$A5`/`$AB` (`BattlePartyPtr`), 11-13
 of all four in `$F1` (`BattlePartyPtr2`; `PARTY_BANKS`). The attack (`BtAttackAnim`) runs wind-up (pull back 3 px, hold
 5 frames), smear (3 frames, 12 px), strike (2 frames, 4 px, hit), hold 6, follow-through (8 frames easing back), idle;

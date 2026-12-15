@@ -178,7 +178,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   `base='<terrain>'` and must draw in ONE sub-palette per 8x8 tile; outline
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
 
-- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`).
+- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`). Since staging r3, a palette nobody visible wears is reused first (`SprPalReclaim`, never slot 7, which the portrait face borrows), so a cast scene on a busy map can `hide` off-screen crowd NPCs to make room; `show` re-picks the shown actor's palette. In a scene with portraits keep the visible palettes to 7: the 8th is OBJ palette 3 and changes colour while a face is up (the Tern picket's Pell, Hask's cast).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
 
 - A night map whose palettes are baked (`ts.night`) must keep any colour that has to glow (fire, the lens) in a
@@ -571,6 +571,17 @@ merge, since an edit to the same line by two threads keeps both versions.
   sprites; and WaitFrame skips BdBuild's quarter when it starts after line 150 (it waits a frame instead of missing
   vblank). Now 3-21% during the heaviest Arts. Measure with source probes (scanline stamps) rather than NOP tests:
   no single routine is "the" cost, they add up. Per-line work costs ~0.4-0.6 scanline a line; per sprite ~0.7.
+- **Round 4 (Dec 15) took the last big Arts under 5%** (Radiance 2%, Gust 3%, Riptide 4%, Lighthouse 0-1%):
+  FxWave builds a 128-entry `sin*amp` table (`FX_WAVET` `$7E8E00`) only when the amplitude changes and looks lines
+  up from it; the ray builder draws both rays in one mirrored pass (ray 2 = `2*mid` minus ray 1), split in two
+  halves on alternate frames (`fx_racc` carries the accumulator). FxShRays' scratch must stay clear of `fx_s+26`
+  (FxWindows' dissolve count) and `fx_s+30` (no-publish flag).
+- **`flashslot` on a boss makes a flat white silhouette**, and heal motes read as green "healing" on an enemy:
+  song verses and Orla's release use glimmer sparks and a mild screen `flash` instead.
+- **The party hurt flash tints the hero's own palette in place** (FxHurtTint, called from BtDrawMember): while
+  `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/4, green and blue halved), then
+  restored. The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
+  Anything that rewrites hero palettes mid-battle must happen while no hero is flashing, or it is undone on restore.
 
 ## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
 - **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with
@@ -796,6 +807,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
+- ts_fort.paint_room: a decal (roof, tower) laid over the mass used to leave those pixels classed as mass, so
+  room_cells gave any cell wholly inside the decal the shared mass/void piece: the fort yard roofs showed a black
+  slot in-game while the room preview looked right. Decal pixels now set cls 2. Check build/maps_png, not the preview.
+- The room preview (build/room_<room>.png) is the day canvas: night-baked sets (NIGHT_SETS) only show their real
+  colours in build/maps_png or in game. Measure saturation in game (warp-poke capture), not in the preview.
 - **Battle RAM is full** (`bt_ram_end` $1DF0 of $1E00, Dec 15). The pendulum's per-slot word reuses `b_upl` (party-only)
   for enemy slots, and EmSMul's scratch is em_h/em_v. Look for a party-only or enemy-only array to share before
   adding one.
@@ -823,6 +839,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Painted rooms: a large solid area of new colours on 8x8 tiles that also hold another palette's pixels (a cast
   shadow over a statue) can push that palette's colours out of Tileset.unify's palette 7 (15 kept, by count):
   the stone came out gold. Keep such tiles' pixel mix as it was, or check maps_png after the change.
+- Battle rig head `tilt`: positive rolls the face UP, so a KO head with positive tilt stares at the sky and reads as
+  alive. A hung head needs a negative tilt (-0.9 to -1.1).
 - **A script that rewrites a tools/art module and re-imports it within the same second can load the stale .pyc.**
   Python checks a cached module by source mtime (whole seconds) and size; a same-length text edit (a map row recoloured)
   keeps both, so cast_construct built the old map. Delete `tools/art/__pycache__` after scripted map edits.

@@ -1076,7 +1076,7 @@ script n8_door
 # ===========================================================================
 script h8_init
   if WARDEN_BEATEN -> done
-  spawn 10 orla 16 19 down
+  spawn 10 orla 16 18 down
   pose 10 sit
   if H8_SEEN -> done
   setflag H8_SEEN
@@ -1159,5 +1159,6 @@ script h8_start
   cast osk pell tamsin
   call e8_after
 done:
+  pan player 2
   uncast
   end
