@@ -854,6 +854,9 @@ What changed and why: docs/ECONOMY.md.
   Osk's harpoon dark red with an amber edge, warm dark trousers, tail shorter and curling up; smears are wedges
   from the hand; per-hero victory beat 2 and per-hero cast poses; Tamsin's wind-up cocked by the shoulder, a 7 px
   muzzle flash.
+- Battle party r6 (milestones/battle-party-r6): party slots re-laid as one staggered line (x 172-238, feet
+  134-152) so no feet sit on heads and no hero hides under the Arts list or victory panel (battle FX review r3 P1s
+  6-7); smears are thin unlined crescents traced by the weapon tip.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
