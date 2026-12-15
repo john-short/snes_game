@@ -10,6 +10,19 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Ch7 play + script review r2 fixes (main build share, Dec 15; milestones/ch7-play-r2/ch7-play-r2.md)
+- Corvane has a second phase: formation flag `lamp` (FORMATS FormationTable). At half HP he lights the stern lamp
+  (two message lines, once): weak to light from then on, +25% attack. Bot win rate 75% (20 seeds, L43); the economy
+  thread owns the numbers. The battle FX thread can add a flare on the lamp message (`RULE_LIT` bit in `bt_rule`).
+- Hold: the marines are Mattock and Varley, formation `drowned_watch` (own E() entries at the end of ENEMIES, the
+  drowned marine art), they stand at the rim of the lantern light from the ladder's foot, and Tamsin/Osk/Pell are cast.
+- Sluice: Pell's line that explained the last lever step is cut; the slabs "lift, and settle" show it.
+- Staging: the party no longer stands in one column at the duel, the gun deck arrival or the mouth arrival
+  (explicit cells); the sutler is hidden during the mouth arrival.
+- After the camp, the steps back south to the dark Meridian say "The ladder's gone" and step you back (c7_ladder_gone).
+- Dialogue and shrine items went to the story thread; the cold hearth, inboard guns and the Meridian pan to the art and
+  staging threads.
+
 ## Whole-game play review r1 fixes (main build share, Dec 15; milestones/whole-game-play-r1/report.md)
 - First play measured at about 13.1 h (10.3-15.0): the length criterion is met (docs/RC_CHECKLIST.md).
 - Gale Rock has a shrine inside: a signal lantern on the gallery (gale_gallery 28,11, q6_gallery_lamp: heal + save) before the Roc.
@@ -384,8 +397,15 @@ What changed and why: docs/ECONOMY.md.
   its own ground (ts_seabed ROAD_RECOLOUR: grey-olive packed earth, the crack network faded to seams, kelp ramps
   as heather), heath props instead of coral, one continuous causeway (sunk stretches break one lane only),
   stumps in short runs. Gull 2-3 use the new map flag `dim` (ambient light past the lantern, walls read).
-  `clouds` dropped from Brindle and the road (blobs read as dirt). Open: Brindle plaza/lamps/tree wall, rooms,
-  Gull 1 wall chunks, gull_4 discs, prologue lighthouse edge; Halvard holds could take `dim` too.
+  `clouds` dropped from Brindle and the road (blobs read as dirt). Second batch: Brindle square lamps on the
+  kerb at the lane mouths + a fish seller's cart and baskets (village 1015/1024 tiles), Fisher/Weaver house
+  tables on rugs mid-room, chapel shaft from the stained window, gull_4 shelves lobed, prologue spur tip runs
+  off the screen. Open: Brindle tree wall (no tile budget), Gull 1 wall chunks; Halvard holds could take `dim`.
+- Early-art r5 fixes (Dec 15, milestones/early-art-r5/): Brindle bay mud warm brown-grey (silt ramp) with worm
+  casts, grit and sheen, ripples only on the low-water band, `pool` ramp for muddy puddles with a thin soft rim,
+  hulls seated by `mudlip()` (bay 920/1024 tiles); square lamps halved; lh_base and house_b furnished mid-room.
+  Gull: `dim` maps get a 50% line-dither ring between the circles; cave_deep on the sea ramp (no violet floor);
+  gull_1 `no_face_stubs` opens one-cell wall faces. Open: pilgrim road heath material, Brindle grass variety.
 - Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
   village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
   ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
@@ -447,6 +467,11 @@ What changed and why: docs/ECONOMY.md.
   ochre house lost a window box), quays 1022. Not done for lack of tiles: plaza variety, lower-left fill.
   Rooms: the inn's second bed is on the lower floor with a nightstand, wardrobe, trunk and Pell's cider
   barrel (Pell stands at 9,8); the study rug is 3x3 at 5,5 with no shelf, dresser, table or mat beside it.
+  Early-art r5 notes (r5: north 7.5, quay 7, rooms 7.5): the sea laps the sea-wall foot (wet dark stone
+  below the high-water mark, no weed band or silt bank), the canal water fills its bed wall to wall, the fish
+  quay is its own 32x16 granite in stretcher bond (`quay_tex`; the shared 16 px block texture read as
+  stripes), the pier's sides show in the water, the Sea Lane washing hangs on a dark rope. Quays 1006 tiles.
+  North untouched (full): plaza flags still one 32 px pattern.
 - The Halvard (Ch2, six decks) painted whole with the town kit (Dec 15, tools/art/ts_halvard.py, plans in
   halvard_plan.py; early-art r3 rated it 6): world-periodic planks with one tone per board length (no
   blotches), two-cell bulkheads with beam lip, strakes, ribs every 32 px, trenails and a tar line (weed and
@@ -454,6 +479,11 @@ What changed and why: docs/ECONOMY.md.
   without stripes, organic sand drifts and bilge pools, ragged holes with splintered rims, a continuous
   dithered daylight band, round brass portholes and square lit gun ports. Props are the ts_wreck pictures.
   Budget: wreck 349, wreck_tar 273, wreck_wet 667 tiles. The boom puzzle still copies the spar cell 14,18.
+  Early-art r5 (Halvard 6): wreck_2, wreck_flood and wreck_hold take the `dim` flag (walls read past the
+  lantern); pool waterlines are one soft colour (a dotted shimmer ring showed outside the light); the gun
+  deck's cargo lies in four tapering heaps with strays instead of one row along the wall; its deck is warm
+  again (its ramp was called 'tar', and ts_brindle's later `add_ramps` 'tar' greyed it: now 'htar').
+  Budget: wreck 353, wreck_tar 281, wreck_wet 528.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, one bed in the east corner and one on the lower
@@ -483,6 +513,13 @@ What changed and why: docs/ECONOMY.md.
   from the wall rings, gulls (853 tiles). Rooms: each room's door light differs (inn short and soft, shop broad
   and bright, office slanting, cabin a crack), the cabin floor is calmer, the office has a compass rose in the
   flags and a chart table instead of cargo, and the corners no longer share one crate/barrel/wheel set.
+- Gallow r5 fixes (Dec 15, early-art r5: town 6.5, harbour 7, rooms 7.5): the town is one sett paving (the
+  street's cobble patches went, so no cobble/sett seams), 30% calmer setts, a granite ring round the pump and a
+  gutter through the square (both on the mid layer, so the setts under them stay periodic), granite soldier
+  courses on the square's sides, kerbs between the street and the yards, granite fleck on the quay slabs
+  (town 1020/1024 tiles: no room for stains). Harbour: rows 0-3 are one wall face under a coping, a wider wet
+  band by the channel, rills draining to it, keel ruts to the rowing boat (1020/1024). Gristle: boards 8 px
+  (6 px boards on a 64-px texture left a dark band), a step lighter.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
@@ -912,6 +949,11 @@ What changed and why: docs/ECONOMY.md.
 - Battle party r6b (blind r6 6/6.5/6): solid tapered crescent smears, victory beat 2 hops 3 px, Pell's cast = wand
   raised high, Tamsin's cast = open palm with a light (pistol lowered), a 7 px pistol with a grip, Tamsin's brow and
   eyes in slate, Osk's victory harpoon behind his head.
+- Battle party r6c (sprite review r3 P1-3): slots 24 px apart (x 166-238); hurt/KO frames kept within centre+15 so
+  the rightmost hero no longer recoils off screen. Damage-number anchoring and the hurt flash went to the battle FX thread.
+- Battle party r7 (coordinator): Tamsin's coat mid #364268 + rim light on both edges; slots 26 px apart (x 160-238);
+  Osk's thrust frame lunges with one tapered wake (the two speed lines read as a fork); Tamsin's wind-up crouches
+  back with the pistol by her ear and the off hand sighting.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.

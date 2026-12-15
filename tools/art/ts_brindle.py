@@ -53,7 +53,8 @@ EXTRA = {
     'wetm': ['#2e2624', '#3e3430', '#52463e', '#685a4c'],
     'sky': ['#5a7088', '#7e98ac', '#a8bcc8', '#d0dce0'],
     'thrift': ['#8c5a66', '#c08294', '#e0b4bc'],
-    'silt': ['#2c3434', '#3c4644', '#4e5853', '#626b63', '#7a8279', '#98a097'],   # wet seabed: blue-grey olive, not the Flats' dry tan
+    'silt': ['#352e27', '#4a4236', '#5f5646', '#766c59', '#8e846e', '#a89d86'],   # wet seabed: warm brown-grey mud (r5: blue-grey read as sea)
+    'pool': ['#4a5250', '#5f6a66', '#7c8780', '#a2aaa0'],   # puddle water: sky in a muddy film, not hard blue
 }
 for _k, _v in EXTRA.items():
     RGB[_k] = [q15(hx(c)) for c in _v]
@@ -149,25 +150,32 @@ def flags_worn_tex(seed=31, w=32, h=32):
 
 
 def bay_tex():
-    """The drained bay's ground: wet tidal silt with ripple marks (64 px, world-periodic). Crests catch
-    the light (upper-left), troughs hold a film of water that shines with the sky. Early-art r4: the
-    old Flats crack block greyed read as reused desert."""
-    a = np.zeros((64, 64, 3), np.uint8)
-    yy, xx = np.indices((64, 64))
-    # ripple phase: long crests running east-west that wander (all terms 64-periodic)
-    ph = (yy / 10.667 + 0.22 * np.sin(TAU * xx / 32) + 0.08 * np.sin(TAU * (xx + yy) / 32 + 0.4)) % 1.0   # 32-periodic
-    v = np.full((64, 64), 2, np.int32)
-    # the ripple lines fade in and out along their length, so the flat is not a wallpaper of waves
-    keep = (np.sin(TAU * xx / 32 + 1.2 * np.sin(TAU * yy / 32)) + 0.6 * np.sin(TAU * (xx - yy) / 32 + 0.5)) > -0.35
-    v[(ph < 0.07) & keep] = 3                           # crest lip, lit from the upper left
-    v[(ph >= 0.62) & (ph < 0.70) & keep] = 1            # trough
-    for y in range(64):
-        for x in range(64):
+    """The drained bay's ground: wet brown-grey mud (32 px, world-periodic), mottled in two tones,
+    with worm casts, shell grit and a few wet sheen streaks. Ripple marks are kept to the low-water
+    band (damp()). Early-art r4: the Flats crack block greyed read as desert; r5: blue-grey ripples
+    everywhere read as open sea."""
+    a = np.zeros((32, 32, 3), np.uint8)
+    yy, xx = np.indices((32, 32))
+    mot = (np.sin(TAU * xx / 32 + 0.9 * np.sin(TAU * yy / 32)) * np.sin(TAU * yy / 32 + 0.8 * np.sin(TAU * xx / 32))
+           )
+    v = np.full((32, 32), 2, np.int32)
+    v[mot > 0.95] = 3                                   # a few soft raised patches, no stripes
+    v[mot < -0.95] = 1
+    for y in range(32):
+        for x in range(32):
             a[y, x] = col('silt', int(v[y, x]))
-    # water held in a few troughs: short sky-lit streaks, a pixel or two tall
-    film = (ph >= 0.62) & (ph < 0.70) & keep & (np.sin(TAU * xx / 32 + 2.1 * np.sin(TAU * yy / 32)) > 0.55)
-    a[film] = col('sky', 0)
-    a[film & (((xx + yy) % 5) == 0)] = col('sky', 1)
+    # worm casts: little coils, a pale top and a dark hole beside them
+    for (cx, cy) in ((6, 5), (21, 20)):
+        for (dx, dy, k) in ((0, 0, 4), (1, 0, 4), (2, 1, 3), (1, 1, 3), (0, 1, 3), (-1, 1, 3)):
+            a[(cy + dy) % 32, (cx + dx) % 32] = col('silt', k)
+        a[(cy + 2) % 32, (cx + 3) % 32] = col('silt', 0)
+    # shell grit: pale specks
+    for (x, y) in ((15, 3), (9, 19), (24, 22)):
+        a[y, x] = col('sand', 4)
+    # wet sheen: short pale streaks along the light
+    for (x, y, n) in ((17, 8, 3),):
+        for k in range(n):
+            a[y, (x + k) % 32] = col('silt', 4)
     return a
 
 
@@ -992,11 +1000,33 @@ def contact_shadow(b, cx, cy, rx, ry):
     b.base[m] = col('silt', 0)
 
 
+def mudlip(b, x0, x1, y, depth=3):
+    """Seat a hull in the mud: after it is drawn, the bottom `depth` rows across x0..x1 are mud again
+    (wet line on top), so the keel sinks into the silt instead of floating over its shadow (r5)."""
+    b._pending.append(('mudlip', x0, x1, y, depth))
+
+
+def _draw_mudlip(b, x0, x1, y, depth):
+    """y: roughly the hull's foot; each column's lowest hull pixel within 14 px of it is found and the
+    bottom `depth` rows of hull there become mud (a wet line on top)."""
+    for x in range(max(0, x0), min(b.w, x1)):
+        col_m = b.midm[max(0, y - 14):min(b.h, y + 14), x]
+        if not col_m.any():
+            continue
+        foot = max(0, y - 14) + int(np.nonzero(col_m)[0].max())
+        d = depth + int(1.2 * math.sin(x * 0.45))
+        for k in range(d):
+            yy = foot - k
+            if b.midm[yy, x]:
+                b.px(x, yy, col('silt', 0) if k == d - 1 else col('silt', 1 if k > d - 3 else 2))
+
+
 def hull_side(b, cx, cy):
     """A fishing smack lying on her side in the mud, mast down along the seabed (3x2 cells, solid)."""
     b._pending.append(('smack', cx, cy))
     x, y = P(cx), P(cy)
-    contact_shadow(b, x + 28, y + 27, 22, 5)
+    contact_shadow(b, x + 27, y + 23, 23, 4)
+    mudlip(b, x + 2, x + 48, y + 22, 5)
     b.cells_attr(cx, cy, 3, 2, SOLID)
 
 
@@ -1030,6 +1060,7 @@ def keel_up(b, cx, cy):
     b._pending.append(('keelup', cx, cy))
     x, y = P(cx), P(cy)
     contact_shadow(b, x + 26, y + 14, 22, 3)
+    mudlip(b, x + 3, x + 46, y + 11, 3)
     b.cells_attr(cx, cy, 3, 1, SOLID)
 
 
@@ -1111,9 +1142,10 @@ def puddles(b):
     wet silt round each one (early-art r4: one hard-outlined oval repeated)."""
     rnd = random.Random(33)
     # (cx, cy, rx, ry, lobes, tilt)
-    spots = [(3.4, 28.7, 2.3, 0.8, 3, 0.25), (11.4, 33.3, 3.2, 1.0, 3, -0.15), (16.6, 28.3, 1.1, 0.55, 2, 0.6),
-             (24.6, 30.5, 2.0, 0.65, 2, -0.4), (35.4, 33.2, 2.7, 0.95, 3, 0.1), (43.6, 29.1, 1.5, 0.9, 2, 0.9),
-             (33.0, 27.7, 0.8, 0.4, 1, 0.0), (46.3, 34.0, 1.6, 0.55, 2, -0.3), (20.8, 34.2, 0.9, 0.35, 2, 0.3)]
+    spots = [(3.4, 28.7, 2.6, 0.7, 3, 0.25), (11.4, 33.3, 3.4, 0.9, 3, -0.15), (16.6, 28.3, 0.7, 0.4, 1, 0.6),
+             (24.2, 30.6, 1.4, 0.45, 2, -0.6), (35.4, 33.2, 2.2, 1.1, 2, 0.1), (43.6, 29.1, 0.9, 1.0, 2, 1.2),
+             (33.0, 27.7, 0.5, 0.3, 1, 0.0), (46.3, 34.0, 1.8, 0.4, 2, -0.3), (20.8, 34.2, 0.6, 0.3, 1, 0.3),
+             (7.6, 31.0, 0.45, 0.28, 1, 0.0), (39.4, 27.4, 1.2, 0.35, 2, 0.8)]
     m = np.zeros((b.h, b.w), bool)
     for (cx, cy, rx, ry, lobes, tilt) in spots:
         for k in range(lobes):
@@ -1130,28 +1162,25 @@ def puddles(b):
     m &= b.yy >= P(26.5)
     m &= ~b.solid_px if hasattr(b, 'solid_px') else m
     b.pool = m
-    # the wet rim: 3 px of dark silt round the shore, 2 more px a step lighter, ragged on the outside
+    # a soft wet rim: 1 px of dark mud at the shore, 2 px a step darker than the ground, ragged outside
     near = m.copy()
-    rings = []
-    for k in range(5):
+    for k in range(3):
         g = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
-        rings.append(g & ~near)
-        near = g
-    for k, r in enumerate(rings):
-        if k < 2:
+        r = g & ~near
+        if k == 0:
             b.base[r] = col('silt', 0)
-        elif k < 4:
+        elif k == 1:
             b.base[r] = col('silt', 1)
         else:
             b.base[r & ((b.xx * 3 + b.yy * 5) % 7 < 3)] = col('silt', 1)
-    b.base[m] = col('sky', 0)
-    streak = m & (((b.yy // 2) % 3) == 0) & (((b.xx + b.yy * 2) % 13) < 6)
-    b.base[streak] = col('sky', 1)
+        near = g
+    b.base[m] = col('pool', 1)
+    streak = m & (((b.yy // 2) % 3) == 0) & (((b.xx + b.yy * 2) % 13) < 5)
+    b.base[streak] = col('pool', 2)
     top = m & ~np.roll(m, 1, 0)
-    b.base[top] = col('silt', 0)                         # the near bank's shade on the water
+    b.base[top] = col('pool', 0)                         # the near bank's shade on the water
     bot = m & ~np.roll(m, -1, 0)
-    b.base[bot] = col('sky', 2)                          # the far shore's wet sheen
-    b.base[bot & ((b.xx % 5) == 0)] = col('sky', 3)
+    b.base[bot & ((b.xx % 4) != 0)] = col('pool', 3)     # the far shore's wet sheen, broken
 
 
 def damp(b):
@@ -1167,8 +1196,11 @@ def damp(b):
     chk = (b.xx + b.yy) % 2 == 0
     e = edge_of(m)
     inner = m & ~e
-    for y, x in zip(*np.nonzero(inner)):
-        b.base[y, x] = shade(tuple(int(v) for v in b.base[y, x]), 1)
+    # the low-water band: darker, wetter mud with the ripple marks the ebb left
+    ph = (b.yy / 10.667 + 0.22 * np.sin(TAU * b.xx / 32) + 0.08 * np.sin(TAU * (b.xx + b.yy) / 32 + 0.4)) % 1.0
+    b.base[inner] = col('silt', 1)
+    b.base[inner & (ph < 0.08)] = col('silt', 2)
+    b.base[inner & (ph >= 0.6) & (ph < 0.7)] = col('silt', 0)
     b.base[e] = col('silt', 0)
     b.base[np.roll(e, -1, 0) & m & chk] = col('silt', 0)
     # standing water: a few long, low sheets lying along the old channel
@@ -1180,9 +1212,9 @@ def damp(b):
         sheet |= (((xx - cx * C) / (rx * C)) ** 2 + ((yy - cy * C) / (ry * C)) ** 2
                   <= 1 + 0.18 * np.sin(ang * 4 + cx) + 0.08 * np.sin(ang * 7 + cy))
     sheet &= deep & (yy >= P(35.3))
-    b.base[sheet] = col('sky', 0)
+    b.base[sheet] = col('pool', 1)
     b.base[sheet & ~np.roll(sheet, 1, 0)] = col('silt', 0)
-    b.base[sheet & ~np.roll(sheet, -1, 0)] = col('sky', 1)
+    b.base[sheet & ~np.roll(sheet, -1, 0)] = col('pool', 2)
     b.deep = deep
 
 
@@ -1198,6 +1230,8 @@ def seabed(b):
     VL.boat(b, P(26) + 10, P(33) + 4, w=28, heel=0, colour='red')
     contact_shadow(b, P(13) + 4 + 20, P(31) + 2 + 13, 18, 3)
     contact_shadow(b, P(26) + 10 + 16, P(33) + 4 + 13, 14, 3)
+    mudlip(b, P(13) + 4, P(13) + 4 + 44, P(31) + 2 + 10, 3)
+    mudlip(b, P(26) + 10, P(26) + 10 + 36, P(33) + 4 + 10, 3)
     b.attr[31, 13:16] |= SOLID
     b.attr[33, 27:29] |= SOLID
     anchor(b, P(26), P(32))
@@ -1225,7 +1259,7 @@ def seabed(b):
 def layout(b):
     for fn in ('well', 'bench', 'bollard', 'planter', 'pots', 'basket', 'cart', 'boat', 'nets'):
         setattr(type(b), '_draw_' + fn, (lambda f: (lambda self, *a: f(self, *a)))(getattr(VL, '_draw_' + fn)))
-    for fn in ('pine', 'bush', 'bellpost', 'hbell', 'lpot', 'smack', 'keelup', 'smackup', 'anchor', 'sbollard'):
+    for fn in ('pine', 'bush', 'bellpost', 'hbell', 'lpot', 'smack', 'keelup', 'smackup', 'anchor', 'sbollard', 'mudlip'):
         setattr(type(b), '_draw_' + fn, (lambda f: (lambda self, *a: f(self, *a)))(globals()['_draw_' + fn]))
     ground(b)
     headland(b)
@@ -1246,8 +1280,15 @@ def layout(b):
     VL.well(b, 20, 10)
     bellpost(b, 17, 13)
     VL.bench(b, P(23), P(14))
-    for (x, y) in ((11, 9), (27, 9), (17, 16), (26, 16)):
+    # lamps on the square's kerb where the lanes come in, not spread over the grass (early-art r4)
+    for (x, y) in ((15, 10), (25, 10)):        # r5: half as many lamp posts
         b.lamppost(x, y)
+    # a fish seller's corner by the inn: a handcart, baskets of the catch (r4: the square was plain)
+    VL.cart(b, P(22), P(8), load='fish')
+    for (x, y) in ((P(24), P(9)), (P(24), P(10))):
+        VL.basket(b, x, y, goods='fish')
+    b.cells_attr(22, 8, 2, 1, SOLID)
+    b.cells_attr(24, 9, 1, 2, SOLID)
     # ---- Tolle garden: fence with its gate at x 7, flowers ----
     fence(b, 4, 12, P(9) + 2, gaps=(7,))
     for fx in (P(4) + 8, P(8) + 8):                       # two identical beds (shared tiles)

@@ -16,48 +16,52 @@ legend:
   & loom_0_0
   @ loom_1_0
   $ fws10
-  ? fws30
-  / fws00
-  \ fws10+bed_top
-  | fw20+bedr_top
-  - fw21
-  _ loom_0_1
-  ~ loom_1_1
-  ^ fw11+basket
-  < fw31
-  > fw01
-  ( fw11+bed_bot
-  ) fw21+bedr_bot
-  [ fw20
-  ] fw30
-  { fw00
-  } fw10
-  0 fw11
-  1 fw30+wheel
-  2 fw10+table_l
-  3 fw20+table_r
-  4 fw20+plant
-  5 fw21+basket
-  6 fw20+mat
-  7 wall_bot_l
-  8 wall_bot
-  9 doorway
-  a wall_bot_r
+  ? fws20+dresser
+  / fws30
+  \ fws00
+  | fws10+bed_top
+  - fw20+bedr_top
+  _ fw21
+  ~ loom_0_1
+  ^ loom_1_1
+  < fw11+basket
+  > fw31
+  ( fw01
+  ) fw11+bed_bot
+  [ fw21+bedr_bot
+  ] fw20
+  { fw30
+  } fw00
+  0 fw10
+  1 rug_b
+  2 table_l
+  3 table_r
+  4 fw11
+  5 fw30+wheel
+  6 stool
+  7 fw20+plant
+  8 fw01+basket
+  9 fw21+basket
+  a fw20+mat
+  b wall_bot_l
+  c wall_bot
+  d doorway
+  e wall_bot_r
 map:
   .............
   .,:::::::::;.
   .,!!=!=!!+!;.
   .,*********;.
-  .,%&@$%?/\|;.
-  .,-_~^-<>();.
-  .,[]{}[]{}[;.
-  .,-<>0-<>0-;.
-  .,[1{23]{}4;.
-  .,-<>0-<>05;.
-  .,[]{}6]{}[;.
-  .7888898888a.
+  .,%&@$?/\|-;.
+  .,_~^<_>()[;.
+  .,]{}0]{}0];.
+  .,_>(123(4_;.
+  .,]5}111607;.
+  .,_>84_>(49;.
+  .,]{}0a{}0];.
+  .bccccdcccce.
 npcs:
-  6 7 villager_f3 down wander b_weaver
+  5 8 villager_f3 down wander b_weaver
   8 9 child up still b_weaver_kid
 warps:
   6 11 brindle 14 18 down

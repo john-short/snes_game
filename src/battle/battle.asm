@@ -485,17 +485,17 @@ BtSetupEnemy:
 ; X = slot*2: upload the enemy's picture (shared if already loaded) and
 ; write it into the BG1 shadow map with palette (slot-2).
 ; party slot positions: centre x and feet y. r6 (Dec 15): one staggered line,
-; x 172/194/216/238 left to right = Mira, Pell, Osk, Tamsin, with the back pair
+; x 160/186/212/238 left to right = Mira, Pell, Osk, Tamsin (r7: 26 px apart), with the back pair
 ; (Mira, Osk) at feet 134/138 and the front pair (Pell, Tamsin) at 150/152 (the
 ; last on the status window's top edge, bt_draw BTS_WROW). Why: the old two
 ; columns (182/228, feet 106-152) put feet on heads, and the top row hid behind
 ; the Arts/Item list (rows 1-11, to y 96) and the victory panel (to y 88).
 ; Every hero now stands with its head below y 95 and its feet on the floor of
 ; all 32 backdrops (tools/art/party_backdrop_check.py; FEET= / POSX= to try).
-; Mira's 13 px step forward (BtAttackAnim) ends at x 135, clear of a lone large
-; enemy (datac LARGE_RIGHT 136).
+; Mira's weapon tip rests at x 136 and her 13 px step forward reaches x 123;
+; datac.PARTY_ZONE (enemy packing) must match these frames.
 PartyPosX:
- .dw 172, 216, 194, 238
+ .dw 160, 212, 186, 238
 PartyPosFeet:
  .dw 134, 138, 150, 152     ; feet rows (slot order Mira, Osk, Pell, Tamsin)
 
@@ -1101,6 +1101,46 @@ BtCheckEnd:
  lda bt_result
  cmp #2
  beq @yes
+ ; the lamp phase (Corvane's duel, RULE_LAMP): once, at half HP, he lights the stern lamp
+ lda bt_rule
+ and #RULE_LAMP
+ beq @nolamp
+ lda bt_rule
+ and #RULE_LIT
+ bne @nolamp
+ lda b_flags+SLOT_ENEMY*2
+ and #BF_ALIVE
+ beq @nolamp
+ lda b_mhp+SLOT_ENEMY*2
+ lsr a
+ cmp b_hp+SLOT_ENEMY*2
+ bcc @nolamp             ; hp > mhp/2
+ lda bt_rule
+ ora #RULE_LIT
+ sta bt_rule
+ lda b_weak+SLOT_ENEMY*2 ; in the lamp's light: weak to light (Mira's Arts)
+ ora #$0001
+ sta b_weak+SLOT_ENEMY*2
+ lda b_atk+SLOT_ENEMY*2  ; and he fights harder: +25%
+ lsr a
+ lsr a
+ clc
+ adc b_atk+SLOT_ENEMY*2
+ sta b_atk+SLOT_ENEMY*2
+ jsr MsgClear
+ LPTR StrLamp1, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #80
+ jsr BtWait
+ jsr MsgClear
+ LPTR StrLamp2, ptr0
+ jsr MsgStr
+ jsr MsgShow
+ lda #80
+ jsr BtWait
+ jsr MsgHide
+@nolamp:
  ; the formation's own end rules (the Warden's phases)
  lda bt_rule
  and #RULE_STOP
@@ -1187,6 +1227,8 @@ BtCheckEnd:
 @party:
  clc
  rts
+StrLamp1: .db "Corvane lights the stern lamp!", 0
+StrLamp2: .db "In its glare, light strikes him hard.", 0
 
 ; Enemies choose actions.
 BtEnemyPhase:

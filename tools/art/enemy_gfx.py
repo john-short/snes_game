@@ -91,8 +91,9 @@ def convert(art):
     if art in painted_ch8.PENDULUM:               # a swinging part (bt_motion): pivot line in the tile grid
         pv, k = painted_ch8.PENDULUM[art]
         pend = (pv - oy, k)
+    opaque = [(x, y) for y in range(h) for x in range(w) if grid[y][x]]   # datac.layout keeps these off the party
     return dict(tiles=b''.join(tiles), map=entries, w=w // 8, h=h // 8,
-                pal=gfx.palette_bytes(pal), ntiles=len(tiles), pend=pend)
+                pal=gfx.palette_bytes(pal), ntiles=len(tiles), pend=pend, opaque=opaque)
 
 
 def db(data, per=32):

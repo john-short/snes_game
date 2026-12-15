@@ -32,9 +32,10 @@ import halvard_plan as HP  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), '..', '..'))
 
+# own names: add_ramps is global and later modules (ts_brindle 'tar') overwrite a shared name
 add_ramps({
     'plk': ['#120c08', '#2a1c12', '#3e2a1a', '#583c24', '#74522e', '#906a3c', '#ac864e'],
-    'tar': ['#0e0a08', '#201610', '#32221a', '#463222', '#5e442e', '#78583a', '#94704c'],
+    'htar': ['#0e0a08', '#201610', '#32221a', '#463222', '#5e442e', '#78583a', '#94704c'],
     'wet': ['#100808', '#201810', '#302418', '#403020', '#504028', '#605034', '#786444'],   # 5-bit safe browns
     'hul': ['#0a0606', '#1a100a', '#2a1a10', '#3c2616', '#52361e', '#6c4a2a', '#8a6236', '#a87e48'],
     'snd': ['#6e5a40', '#8a7452', '#ae966a', '#ccb688', '#e4d4a8'],
@@ -46,7 +47,7 @@ add_ramps({
     'brs': ['#6a4a3a', '#a07a44', '#d0a860'],
 })
 
-DECK = {'wreck': 'plk', 'wreck_tar': 'tar', 'wreck_wet': 'wet'}
+DECK = {'wreck': 'plk', 'wreck_tar': 'htar', 'wreck_wet': 'wet'}
 MASS = col('hul', 0)
 FLOOR_KINDS = None            # every plan name but 'hull' is at floor level
 
@@ -244,8 +245,9 @@ def paint_plan(v, plan, oy, pal, canv, oldts):
     pool = erode(dilate(pool, 1, diag=True), 1, diag=True) & erode(bil, 1)
     v.fill_tex(0, 0, v.w, v.h, v.water, pool)
     edge = pool & ~erode(pool, 1)
-    v.base[edge] = col('bil', 4)
-    v.base[edge & ((xx_full(v) * 3 + yy_full(v)) % 5 == 0)] = col('shm', 1)
+    # a soft waterline, no shimmer dots on it (early-art r5: under `dim` a dotted cyan ring round every pool
+    # outside the lantern read as a render bug)
+    v.base[edge] = col('bil', 3)
     wetring = dilate(pool, 2, diag=True) & ~pool & floor_px
     v.add_shadow(wetring, 1)
 

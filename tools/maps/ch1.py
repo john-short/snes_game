@@ -276,10 +276,12 @@ def small_interiors():
     m, dx = interior('house_a', 13, 12, 'Fisher House', exit_to=out('house_a'), door_x=6, wall='wallw')
     m.set(3, 2, 'nets'); m.set(5, 2, 'rods'); m.set(9, 2, 'win'); m.set(7, 3, 'jars')
     m.set(3, 4, 'bed_top'); m.set(3, 5, 'bed_bot')
-    m.block(7, 5, [['table_l', 'table_r']]); m.set(9, 5, 'chair')
-    m.set(10, 4, 'barrel'); m.set(10, 8, 'crate'); m.set(3, 8, 'lobster_pot'); m.set(3, 9, 'fishbox')
+    # the table out in the room on a rug, chairs either side (early-art r4: props lined on the walls)
+    m.rect(5, 6, 4, 2, 'rug_b')
+    m.block(6, 6, [['table_l', 'table_r']]); m.set(5, 6, 'chair'); m.set(8, 6, 'chair')
+    m.set(10, 4, 'bucket'); m.set(3, 8, 'lobster_pot'); m.set(3, 9, 'fishbox')
     m.set(10, 9, 'rope')
-    m.npc(8, 7, 'fishwife', 'left', 'still', 'a_fisher_wife')
+    m.npc(9, 7, 'fishwife', 'left', 'still', 'a_fisher_wife')
     m.chest(4, 4, 'lamp_oil', 1)
     m.write()
     # the weaver's house: loom, wheel, yarn, a tapestry
@@ -288,9 +290,11 @@ def small_interiors():
     m.set(9, 4, 'bed_top'); m.set(9, 5, 'bed_bot'); m.set(10, 4, 'bedr_top'); m.set(10, 5, 'bedr_bot')
     pic(m, 'loom', 3, 4)
     m.set(5, 5, 'basket'); m.set(3, 8, 'wheel')
-    m.block(5, 8, [['table_l', 'table_r']])
+    m.rect(5, 7, 3, 2, 'rug_b')
+    m.block(6, 7, [['table_l', 'table_r']])
     m.set(10, 8, 'plant'); m.set(10, 9, 'basket')
-    m.npc(6, 7, 'villager_f3', 'down', 'wander', 'b_weaver')
+    m.set(6, 4, 'dresser'); m.set(8, 8, 'stool'); m.set(4, 9, 'basket')   # r5: the room was half empty
+    m.npc(5, 8, 'villager_f3', 'down', 'wander', 'b_weaver')
     m.npc(8, 9, 'child', 'up', 'still', 'b_weaver_kid')
     m.write()
 
@@ -303,6 +307,8 @@ def lighthouse_maps():
     m.set(11, 4, 'stairs_up')
     m.set(3, 5, 'barrel'); m.set(4, 4, 'barrel'); m.set(3, 6, 'crate')
     m.set(9, 4, 'sacks'); m.set(10, 4, 'oilcans'); m.set(11, 9, 'lamp'); m.set(4, 10, 'rope')
+    # r5: the keeper's corner out in the room (desk, stool, sea chest, oil bucket) instead of an empty floor
+    m.set(6, 6, 'desk'); m.set(6, 7, 'stool'); m.set(8, 6, 'trunk'); m.set(5, 10, 'bucket')
     m.set(3, 8, 'stairs_down')                # hidden until the floor gives way
     m.warp(11, 4, 'lh_stair', 7, 8, 'up')
     m.warp(3, 8, 'gull_1', 4, 4, 'down')
@@ -395,6 +401,25 @@ def blob(m, rnd, cx, cy, rx, ry, t='floor'):
                 m.set(x, y, t)
 
 
+def no_face_stubs(m, keep=()):
+    """Early-art r5: a wall face only one cell wide (a step in a near-vertical wall) drew as a lone
+    chunk with its own shadow, detached from the wall line. Such rock cells open to floor, so the
+    wall there is a side rim and the faces left are runs of 2+ cells. Repeats with tidy_rock."""
+    def rock(x, y):
+        return not (0 <= x < m.w and 0 <= y < m.h) or m.get(x, y) == 'rock'
+    def face(x, y):
+        return rock(x, y) and not rock(x, y + 1)
+    for _ in range(4):
+        hit = [(x, y) for y in range(1, m.h - 1) for x in range(1, m.w - 1)
+               if (x, y) not in keep and face(x, y) and not face(x - 1, y) and not face(x + 1, y)
+               and rock(x, y - 1)]
+        if not hit:
+            break
+        for (x, y) in hit:
+            m.set(x, y, 'floor')
+        tidy_rock(m, keep)
+
+
 def tidy_rock(m, keep=()):
     """Open rock slivers left by carving (art review r3 G5): a rock cell with
     open floor on both sides, or above and below, would draw as a lone fence
@@ -484,6 +509,7 @@ def gull_cave():
     carve(m, rnd, [(18, 11), (14, 18), (8, 22)])       # side passage to a chest
     blob(m, rnd, 8, 22, 3, 2)
     tidy_rock(m)
+    no_face_stubs(m, keep={(4, 3)})
     pic(m, 'pools_a', 17, 10)                     # painted tide pools (ts_cave stamps)
     m.hline(15, 9, 8, 'floor')                    # keep the pool's north shore walkable
     pic(m, 'pools_b', 29, 13)
@@ -619,7 +645,8 @@ def prologue():
         for x in range(16):
             half = 99 if y < 7 else 7.0 - (y - 7)   # the spur's sides fall at exactly 45 degrees, so the shore
             d = abs(x + 0.5 - 8.0)                  # uses the sea's diagonal pieces (early-art r3: cell-stepped
-            if d > half or y >= 12:                 # violet-rimmed boxes in both lower corners)
+            if d > half:                            # violet-rimmed boxes in both lower corners; r4: the tip runs off the
+                                                    # screen's foot, no flat end with stepped corners)
                 m.set(x, y, 'sea')       # grass to surf: a one-cell shingle ring stacked into dark boxes (r2)
     pic(m, 'lhn', 6, 0)
     m.hline(6, 8, 3, 'pave')
