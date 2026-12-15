@@ -570,9 +570,9 @@ def build_village(outdir=None, name='village'):
         ts.add(nm, g0, upper=f, upper_pri=False, base='grass')
 
     dirt = dirt_tex(4)
-    ts.add_terrain('path', K.soft_quadrants(dirt, g0, depth=2, radius=4, soft=2.5, edge=D_DK, seed=1, variants=1))
+    ts.add_terrain('path', K.soft_quadrants(dirt, g0, depth=2, radius=7, soft=2.5, edge=D_DK, seed=1, variants=1))
     cob = cobble_tex(2)
-    ts.add_terrain('cobble', K.soft_quadrants(cob, dirt, depth=1, radius=3, soft=1.5, seed=2, variants=1))
+    ts.add_terrain('cobble', K.soft_quadrants(cob, dirt, depth=1, radius=7, soft=1.5, seed=2, variants=1))   # round corners (r2)
     JOIN_NOTE = None  # noqa: F841  (path and cobble join in mapc.JOINS)
     sand = sand_tex(2)
     ts.add_terrain('sand', K.soft_quadrants(sand, g0, depth=2, radius=4, soft=3, edge=S_DK, seed=3, variants=1))

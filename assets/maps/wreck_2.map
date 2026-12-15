@@ -2,7 +2,7 @@
 # reach: open 13 10
 # reach: open 14 10
 # reach: open 15 10
-tileset: wreck
+tileset: wreck_wet
 music: SONG_WRECK
 encounters: wreck
 name: The Halvard

@@ -299,6 +299,18 @@ What changed and why: docs/ECONOMY.md.
   window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
   Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
   stores (oil cans, wick rope, a spare lens wheel).
+- Early-art r2 follow-up (Dec 14, the 5-6 areas): room exits are a doorway with jambs, a worn sill and
+  the lane outside in daylight (was a flat pale panel); Brindle boards warmer; stone floors are a painted
+  flagstone field (`flag_field`, cells `fs..`, mapkit.floor_field); Brindle's roads curve (ch1.lane,
+  Catmull-Rom through waypoints), the plaza is a larger ellipse with rounder cobble corners, the headland
+  cliff swings round instead of a box, `clouds` on Brindle; the chapel has flagstones and a morning shaft,
+  the lighthouse rooms slit-window shafts (shafts.py); Gallow's paving is one tone (wear is moss only, no
+  two-tone patches) and buildings drop a shadow on the street below (`quay_sht`, `cobble_sht`); the
+  Halvard's decks differ (`wreck_tar`: gun deck and cabin, tarred planks fore-and-aft; `wreck_wet`: the
+  flooded decks and hold, grey-green sodden planks); the lantern ring's edge wobbles in 2-3 line runs
+  instead of per-line jags (read as scanlines); the pilgrim causeway is a smooth curve and its props sit
+  in clusters. Open: Gull Cave wet/dry floor and taller north faces; Brindle house shadows still cell
+  rectangles (the village tileset is at 1013/1024 tiles); the plaza edge still steps at cell corners.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
