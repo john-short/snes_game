@@ -472,17 +472,17 @@ BtSetupEnemy:
 ; X = slot*2: upload the enemy's picture (shared if already loaded) and
 ; write it into the BG1 shadow map with palette (slot-2).
 ; party slot positions: centre x and feet y. r6 (Dec 15): one staggered line,
-; x 172/194/216/238 left to right = Mira, Pell, Osk, Tamsin, with the back pair
+; x 166/190/214/238 left to right = Mira, Pell, Osk, Tamsin (r6c: 24 px apart), with the back pair
 ; (Mira, Osk) at feet 134/138 and the front pair (Pell, Tamsin) at 150/152 (the
 ; last on the status window's top edge, bt_draw BTS_WROW). Why: the old two
 ; columns (182/228, feet 106-152) put feet on heads, and the top row hid behind
 ; the Arts/Item list (rows 1-11, to y 96) and the victory panel (to y 88).
 ; Every hero now stands with its head below y 95 and its feet on the floor of
 ; all 32 backdrops (tools/art/party_backdrop_check.py; FEET= / POSX= to try).
-; Mira's 13 px step forward (BtAttackAnim) ends at x 135, clear of a lone large
-; enemy (datac LARGE_RIGHT 136).
+; Mira's weapon tip rests at x 142 and her 13 px step forward reaches x 129:
+; enemy formations should keep their right edge at or left of x 140.
 PartyPosX:
- .dw 172, 216, 194, 238
+ .dw 166, 214, 190, 238
 PartyPosFeet:
  .dw 134, 138, 150, 152     ; feet rows (slot order Mira, Osk, Pell, Tamsin)
 
