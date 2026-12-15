@@ -1030,3 +1030,6 @@ merge, since an edit to the same line by two threads keeps both versions.
   scenes only. The Mode 7 face plane is at 250/256 chars: a shaft/seam crossing the face's tiles or straddling two tile
   rows costs a tile per crossing; keep new wall pieces off the face's columns and inside one 8 px row.
 - MOSAIC sizes over ~6 px read as garbage tiles in a cutscene, not as a blur (review r6): the flashback `memory` ramp stops at size 5 (`MEM_MOS`, hwfx.asm).
+- An HDMA channel that writes INIDISP (the Deep Clock tick) lifts forced blank on every line it touches: left running
+  into a map load, VRAM DMA lands during display and is dropped (garbled tiles, timing dependent: the review's bisect
+  blamed unrelated PRs). Stop such channels before any fade or load (`ClockTickOff`; FieldEnterMap `stz HDMAEN`).

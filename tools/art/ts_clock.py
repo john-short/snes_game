@@ -2005,7 +2005,7 @@ HOURS = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', '
 ROMAN = {w: _roman(w) for w in HOURS}
 
 
-def face_decal(r=128, minute=210):
+def face_decal(r=128, minute=210, hour=-100):
     """The clock face the Warden fights on: a brass bezel, a black ground with
     a gold chapter ring with all twelve Roman numerals, an hour bar inside
     the ring at each hour, minute ticks, the two hands stopped at a quarter to
@@ -2088,10 +2088,10 @@ def face_decal(r=128, minute=210):
         m = (along > -10) & (along < length) & (across < wid)
         out[m] = col
         out[m & (across > wid - 1)] = colk
-    hand(-100, r - 50, 7.5, GOLD[1], GOLD[0])     # art r7: heavier hands (they read as needles)
+    hand(hour, r - 50, 7.5, GOLD[1], GOLD[0])     # art r7: heavier hands (they read as needles)
     hand(minute, r - 28, 5, GOLD[1], GOLD[0])    # art r9: ten to twelve (the minute hand left IX for its stand);
     # art r11: minute=-90 is the finale's 'turned' state (both hands at twelve)
-    for (ang_deg, L_) in ((-100, r - 50), (minute, r - 28)):          # a dark spine down each
+    for (ang_deg, L_) in (((hour, r - 50),) if hour == minute else ((hour, r - 50), (minute, r - 28))):   # a dark spine (one when they lie together)
         t = math.radians(ang_deg)
         along = dx * math.cos(t) + dy * math.sin(t)
         across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
@@ -2602,7 +2602,7 @@ def rooms():
                                 | {(x // 16, y // 16) for x in range(fx - 24, fx + 24) for y in range(fy - 8, fy + 12)}))
     # art r11 ("And the Deep Clock turns" changed nothing on screen): the minute hand jumps from X to XII, so both
     # hands stand at twelve. The alt repaints only the cells where the two faces differ, with every lamp lit
-    turned = face_decal(128, minute=-90)
+    turned = face_decal(128, minute=-90, hour=-90)      # art r12: both hands at XII, one clean hand (was a striped double)
     fa, fb = np.array(face.px), np.array(turned.px)
     ox, oy = C(16.5) - 128, C(18.5) - 128
     ys, xs = np.nonzero(fa != fb)
