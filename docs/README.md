@@ -13,6 +13,7 @@ the code wins: fix the doc.
 | [PIPELINES.md](PIPELINES.md) | You add content: a map, an event or dialogue, a tileset, a sprite, an enemy, a song or SFX, items or arts |
 | [FORMATS.md](FORMATS.md) | You need exact byte layouts: ROM tables, save block, map, script, song and sample formats |
 | [GOTCHAS.md](GOTCHAS.md) | Before writing 65816 code or content. These are the conventions and the traps we hit |
+| [RC_CHECKLIST.md](RC_CHECKLIST.md) | You want each area's latest review score against the release bar, and which reviews to run next |
 | [STATUS.md](STATUS.md) | You want to know what works, what's left, and which fixes came from which review |
 | [DESIGN.md](DESIGN.md) | Story, characters, world, systems design, credits rule |
 | [PLAN_CH5-8.md](PLAN_CH5-8.md) | You build Chapters 5-8, side content or the Ch1-4 depth pass: story canon decisions, character arcs, maps, puzzles, encounters, bosses, the world map, the hours and words budget, build order |

@@ -349,7 +349,7 @@ map:
   丵东万且万且丅丆乍乎丅丆万且丅丆乍乎乍乎乍乎乍乎丅丆丵东万且万且万且万且万且丵东丵东丅丆丅丆乍乎
 npcs:
   28 13 soldier down still g_marine
-  25 13 tamsin up still g_lieut
+  25 13 tamsin up still g_lieut unless TAMSIN_JOINED
   13 14 fishwife up still g_fishwife
   23 22 villager_m2 down pace_h g_dockhand
   29 16 sailor down still g_elder
