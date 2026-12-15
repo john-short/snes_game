@@ -42,6 +42,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
 from pixel import Canvas, hexcol  # noqa: E402
+from tileset import grey_night_colour
 from tileset import Tileset, SOLID, DOOR, COUNTER  # noqa: E402
 import artkit as K  # noqa: E402
 from ts_archive import grid, shift_from, height_above, dist_to, bayer_grid, tiled, _arr  # noqa: E402
@@ -212,7 +213,32 @@ def cobble_tex(seed, worn=0.0):
     return c
 
 
-def flags_tex(seed):
+def worn_tex(seed):
+    """Cobbles worn flat by boots and cart wheels: the quiet middle of a road or a drill ground
+    (style 5: the centre is the quietest). Larger, lower stones in one or two tones, thin mortar,
+    no moss; laid in a zone over 'cobble' it reads as the same paving, smoothed."""
+    r = random.Random(seed)
+    c = Canvas(16, 16, COB[1])
+    for row in range(3):
+        y0 = [0, 6, 11][row]
+        h = [6, 5, 5][row]
+        x = r.randrange(16)
+        left = 16
+        while left > 0:
+            w = min(left, r.choice((5, 6, 8)))
+            if left - w < 4:
+                w = left
+            tone = r.choice((2, 2, 3))
+            for yy in range(h - 1):
+                for xx in range(w - 1):
+                    k = tone + (1 if yy == 0 and xx < w - 2 else 0)
+                    c.set((x + xx) % 16, y0 + yy, COB[min(4, k)])
+            x += w
+            left -= w
+    return c
+
+
+def flags_tex(seed, quiet=False):
     """Dark flagstones in running courses (rows 6, 5 and 5 px); stones wrap
     across the cell edge so the 16-px grid doesn't show as joints."""
     r = random.Random(seed)
@@ -229,12 +255,13 @@ def flags_tex(seed):
             widths.append(w)
             left -= w
         for w in widths:
-            tone = r.choice((0, 1, 1, 2))
+            tone = r.choice((1, 1, 1, 2) if quiet else (0, 1, 1, 2))
             for yy in range(h):
                 for xx in range(w):
                     k = tone + (1 if yy == 1 and 0 < xx < w - 1 else 0) - (1 if yy == h - 1 or xx == w - 1 else 0)
                     c.set((x + xx) % 16, y + yy, FLAG[max(0, min(2, k))] if k >= 0 else F_OUT)
-            c.set((x + r.randrange(1, max(2, w - 1))) % 16, y + r.randrange(2, max(3, h - 1)), COB[0])
+            if not quiet:
+                c.set((x + r.randrange(1, max(2, w - 1))) % 16, y + r.randrange(2, max(3, h - 1)), COB[0])
             x += w
         y += h
     return c
@@ -294,7 +321,8 @@ def deck_tex(seed):
 
 
 FLOORS = {'cobble': lambda s: cobble_tex(s), 'flags': flags_tex, 'planks': planks_tex, 'deck': deck_tex,
-          'rock': rock_tex, 'mud': mud_tex}
+          'rock': rock_tex, 'mud': mud_tex, 'worn': worn_tex,
+          'flagsworn': lambda s: flags_tex(s, quiet=True)}
 
 
 def mass_tex():
@@ -1198,16 +1226,22 @@ def paint_room(spec):
     if spec.get('dress'):
         _dress(spec['dress'], col, walk, special, F)
 
+    painted = np.zeros((Hh, W), bool)
     for (x0, y0, cv) in spec.get('decals', ()):
         a = _arr(cv)
         sub = col[y0:y0 + a.shape[0], x0:x0 + a.shape[1]]
         m = (a % 16) != 0
         sub[m] = a[m]
         special[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] |= m
+        painted[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] |= m
     for (x0, y0, x1, y1) in spec.get('block', ()):    # painted-in things you can't walk through
         walk[y0:y1, x0:x1] = False
 
     cls = np.where(F, 1, np.where(mass, 0, 2))
+    # a decal over the mass (a roof, a tower) is not mass: room_cells would give a cell wholly
+    # inside it the shared mass piece and lose the painting (ch5-6 field art r1: the yard roofs'
+    # black slot was the void showing through the middle row of each roof)
+    cls[painted & (cls == 0)] = 2
     plain_floor = F & ~special
     mir = spec.get('mirror')
     if mir:
@@ -1461,7 +1495,9 @@ def rooms():
              ('ell', C(35), C(10.5), C(5.6), C(3.6))],
         # (ch5 r2: the two big mud ellipses read as pits at night: puddles by the road only now)
         zones=[(('path', [(C(20), C(10)), (C(20.4), C(15)), (C(19.2), C(19)), (C(17), C(24)), (C(16.2), C(30))],
-                 C(4.4)), 'cobble', 5)],
+                 C(4.4)), 'cobble', 5),
+               (('path', [(C(20), C(12)), (C(20.3), C(15)), (C(19.2), C(19)), (C(17.2), C(24)), (C(16.4), C(30))],
+                 C(2.2)), 'worn', 6)],
         inlays=[('puddle', C(11), C(25.5), 12, 4), ('puddle', C(23.5), C(27.2), 14, 4), ('puddle', C(25), C(21), 10, 4),
                 ('rocks', ('rect', 0, C(14), C(12), C(22)), 4, 4, 12, 21),
                 ('rocks', ('rect', C(26), C(14), C(40), C(22)), 4, 4, 12, 23)],
@@ -1489,7 +1525,7 @@ def rooms():
              ('ell', C(39.5), C(9.6), C(4.6), C(3.4))],            # the signal tower's foot
         zones=[(('ell', C(24), C(25), C(7), C(5)), 'flags', 13),   # the parade square
                (('path', [(C(24), C(29)), (C(24), C(36))], C(3.4)), 'flags', 13)],
-        inlays=[('ring', C(24), C(25), 18), ('puddle', C(12), C(28), 14, 5), ('puddle', C(38), C(30), 10, 4),
+        inlays=[('ring', C(24), C(25), 18), ('puddle', C(12), C(28), 14, 5),
                 ('ring', C(30), C(12), 7)],
         features=[(C(7), 'door', C(9)), (C(4), 'window_lit', C(9)), (C(10), 'window', C(9)), (C(13), 'banner', C(9)),
                   (C(17), 'board', C(9)), (C(23), 'gate', C(9)), (C(20), 'window_lit', C(9)),
@@ -1790,7 +1826,7 @@ ROOM_SETS = {
 # tilesets of the rooms seen only at night: the night is baked into their
 # palettes (tileset.night_colour), all but the fire palette (5), so colour math
 # stays free for the yard searchlight and the lamp pools (field/light.asm)
-NIGHT_SETS = {'fort_out', 'fort_yard', 'fort_sea'}
+NIGHT_SETS = {'fort_out', 'fort_yard', 'fort_sea', 'fort_kestrel'}
 FLOOR_NAMES = {'deck': 'deck', 'flags': 'flags', 'cobble': 'cobble', 'planks': 'planks', 'rock': 'rock', 'mud': 'mud'}
 
 
@@ -1802,7 +1838,7 @@ def build_fort(name, outdir=None):
     for i, pal in enumerate(PALS, 1):
         ts.palette(i, pal)
     ts.cycle(5, 6, 3, 7)          # flames
-    ts.night = name in NIGHT_SETS
+    ts.night = name in NIGHT_SETS and grey_night_colour
     ts.night_keep = {5}
     specs = rooms()
     ts.add('void', MASSES[specs[ROOM_SETS[name][0]].get('void_mass', 'void')](), attr=SOLID)

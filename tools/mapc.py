@@ -36,6 +36,10 @@ import json
 import os
 import sys
 
+# the field maps' banks, packed first-fit biggest first (bank map: docs/ARCHITECTURE.md, owned by the
+# main build thread). $FC was given to the maps on Dec 15 when $B0-$BF filled.
+MAP_BANKS = list(range(0xB0, 0xC0)) + [0xFC]
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
@@ -667,7 +671,7 @@ def main():
         for i, n in enumerate(ids):
             f.write(f'MAP_{n.upper()} = {i}\n')
         f.write(f'MAP_COUNT = {len(ids)}\n')
-    bank = 0xB0
+    bank = MAP_BANKS[0]
     with open(os.path.join(outdir, 'maps.asm'), 'w') as f:
         f.write(f'.org ${bank:02X}8000\nMapTable:\n')
         for n in ids:
@@ -684,6 +688,9 @@ def main():
         for k in sorted(range(len(bodies)), key=lambda k: -sizes[k]):
             b = next((i for i, fr in enumerate(free) if fr >= sizes[k]), None)
             if b is None:
+                if len(free) == len(MAP_BANKS):
+                    raise SystemExit(f'mapc: the maps need more than {len(MAP_BANKS)} banks (MAP_BANKS): '
+                                     'ask the main build thread for a bank, or LZ-pack the map bodies')
                 free.append(0x8000)
                 placed.append([])
                 b = len(free) - 1
@@ -691,13 +698,13 @@ def main():
             placed[b].append(k)
         for i, ks in enumerate(placed):
             if i:
-                f.write(f'.org ${0xB0 + i:02X}8000\n')
+                f.write(f'.org ${MAP_BANKS[i]:02X}8000\n')
             for k in sorted(ks):
                 f.write(bodies[k])
-        bank = 0xB0 + len(placed) - 1
+        bank = MAP_BANKS[len(placed) - 1]     # past $BF scriptc starts in its first spill bank
     with open(os.path.join(outdir, 'last_bank'), 'w') as f:     # scriptc starts in the next bank
         f.write(str(bank))
-    print(f'maps: {len(ids)} compiled (banks $B0-${bank:02X})')
+    print(f'maps: {len(ids)} compiled (banks ' + ', '.join(f'${b:02X}' for b in MAP_BANKS[:len(placed)]) + ')')
 
 
 if __name__ == '__main__':

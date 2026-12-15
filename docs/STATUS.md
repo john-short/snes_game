@@ -762,8 +762,13 @@ What changed and why: docs/ECONOMY.md.
   command box redraws on the next frame (was 8 blank frames).
   UI review r2 P2s (Dec 15): Blind/Silence icons and two ailments shown (white: no free BG3 palette to tint);
   battle Item list scroll arrows; Mode 7 Arts description strip; one hero picture (the 48x48 faces) on the main
-  menu, pickers, Arts and Status; menu numbers, gold, time and the battle HP/LP header in the VWF. Open: overscan
-  (text is 8 px from every edge, frames sit at the edge; moving them needs every screen re-laid out).
+  menu, pickers, Arts and Status; menu numbers, gold, time and the battle HP/LP header in the VWF.
+  Overscan (P2-17, Dec 15): every window frame is inside cols 1-30 / rows 1-26 on every screen (field menus,
+  shop, file screen, Options, battle message/list/victory/command/status; ARCHITECTURE "TV-safe layout"). The
+  battle status rows are 10 px apart and the command rows 9 px (the bottom frame row moved up). The shop
+  Quantity box no longer erases the list frame. Play time now counts in battles (NMI clock). The "ab attacks!"
+  report was a cropped review sheet, not a game bug: every enemy name prints whole (longest + " attacks!" fits
+  the 224 px bar). Ailment icons stay white (an OBJ overlay needs OBJ tiles and a palette the FX thread uses).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -800,6 +805,10 @@ What changed and why: docs/ECONOMY.md.
   steel pistol; Tamsin's hair and coat light up a step; dark backdrops lift the outline (`scene_palette`). The
   engine's ground shadows (`BtDrawShadows`) were already there; offline sheets now draw them. Open: KO poses share
   one template; hurt still reads small to reviewers.
+- Battle party r4 acting pass (milestones/battle-party-r4): hurt throws both arms back (the forward arm read as an
+  attack); KO collapses onto the forearms with the head hung and the weapon dropped (was a flat slab); brows and
+  mouths per pose (angry / pain / happy, grit / shout / smile); Tamsin's coat shows a pale lining, brass hem and
+  lighter lapels; Osk's KO lies lower (propped, he read as a resting dog).
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
@@ -843,6 +852,9 @@ What changed and why: docs/ECONOMY.md.
   with a case pendulum below the chair that swings (bt_motion pendulum mode, ~10 px at the bob). Orla's song phase
   has its own picture, `warden_boss:song` (wrists clamped, cables from the dial into her, kept lights crowding);
   `warden_boss:clock` (the Warden, eyes open) is built but unused until a formation takes it (Ch8 builder).
+- r7 (Ch7 art r2 P2-6): the Long Gun is `navalgun:long` (a four-truck naval carriage; the Ch6 Bombard keeps the
+  sledge), the Gun Captain is drawn at 54 px (1.35x; `captain:marine`), Corvane keeps the 60 px human-boss
+  allowance, and `meridian_guns` places the Captain between the two guns (pos override) instead of on gun 2.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -1085,6 +1097,15 @@ What changed and why: docs/ECONOMY.md.
   freed the tiles: skerry_out 907, rime_out 968. The Rime mirror floor's remembered runner is narrower and set on
   the hall's own ice blue, so it reads as a carpet under the ice rather than a pipe. Checked in game and fine:
   Hask, Gale isle and interiors, shelf_edge, rime_top. World-map edge fixed earlier; Mire fog is the main build's.
+- Round 4 (Ch5-6 field art review r1, milestones/ch56-field-art-r1/): fort night palettes use
+  `tileset.grey_night_colour` (a third of the saturation, less blue): in-game S 0.43-0.49 -> 0.26-0.28. A 'worn'
+  cobble floor (ts_fort.worn_tex) runs down the gate road's middle. The yard roofs' black slot was a paint_room bug
+  (decal cells wholly over the mass fell back to the void piece; fixed for every painted room). The Kestrel cabin is
+  `night` with a shafts lamp pool instead of `dark` (luma 0.06 -> 0.21). Lamp pools have a ragged 2-line rim.
+  Isle shafts have styles: Skerry 'ember' (darker basalt, long blocks, glowing slits with a spill) plus two warm
+  lamp pools on its ground; Rime 'rime' (frost crust, snow ledge and icicles every 16 px). Aurora windowing is the
+  battle FX thread's (hwfx). The fort exterior goes to the Veil thread next (vc_kit painted-town method). World map ice (m7world): a ragged
+  edge at two scales with floes, ice kit chars by var (pressure ridge, crack, drift) and drift fields as tone 2.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
@@ -1750,7 +1771,8 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 The ~18-23 min figure for Ch1-4 is bot field time only: the play clock stops
 in battles and the bots skip every text box. A rough human estimate is ~3 h.
 To replace the guess with a measurement:
-- Make the play-time counter tick in battles and menus (all but title, pause, game over).
+- Make the play-time counter tick in battles and menus (all but title, pause, game over). DONE Dec 15: the NMI
+  counts every vblank, so chain "play time" figures from then on include battles (not comparable with older runs).
 - Add `tools/emu/hours.py`: per chapter, from the play_chN.py runs, report field
   frames, battle frames, fight count, text characters shown, words of dialogue,
   and the estimate `2.0 x field + 1.3 x battle + chars / 15 s + 60 s per puzzle`.
