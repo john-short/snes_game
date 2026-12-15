@@ -843,6 +843,9 @@ What changed and why: docs/ECONOMY.md.
   with a case pendulum below the chair that swings (bt_motion pendulum mode, ~10 px at the bob). Orla's song phase
   has its own picture, `warden_boss:song` (wrists clamped, cables from the dial into her, kept lights crowding);
   `warden_boss:clock` (the Warden, eyes open) is built but unused until a formation takes it (Ch8 builder).
+- r7 (Ch7 art r2 P2-6): the Long Gun is `navalgun:long` (a four-truck naval carriage; the Ch6 Bombard keeps the
+  sledge), the Gun Captain is drawn at 54 px (1.35x; `captain:marine`), Corvane keeps the 60 px human-boss
+  allowance, and `meridian_guns` places the Captain between the two guns (pos override) instead of on gun 2.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
