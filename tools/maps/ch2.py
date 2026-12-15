@@ -3,13 +3,14 @@
 
 Run: python3 tools/maps/ch2.py   (writes assets/maps/*.map; build.py runs it)
 """
+import json
 import math
 import os
 import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, pic, door_of, tileset_data, slope_run, bank_cols, river  # noqa: E402
+from mapkit import Map, pic, door_of, tileset_data, slope_run, bank_cols, river, ROOT  # noqa: E402
 from ch1 import interior, window_light  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art'))
@@ -670,7 +671,7 @@ def flats():
         if m.get(79, y) not in ('isle', 'trench'):
             m.trigger(79, y, 'f_east')
     m.warp(cx, cy - 1, 'gull_boss', 10, 22, 'up')
-    m.warp(gx, gy - 2, 'gallow', 24, 36, 'up')
+    m.warp(gx, gy - 2, 'gallow_harbour', GALLOW_FROM_FLATS[0], GALLOW_FROM_FLATS[1], 'up')
     m.warp(wx, wy - 1, 'wreck_1', 10, 26, 'up')
     m.warp(wx + 1, wy - 1, 'wreck_1', 10, 26, 'up')
     m.init = 'f_init'
@@ -679,18 +680,27 @@ def flats():
     m.write()
 
 
-GALLOW_FROM_FLATS = (24, 36)
-DOORS = {}          # Gallow interior -> door cell on the Gallow map (exit lands one below)
+# Port Gallow is two maps (Gallow redraw, Dec 15): `gallow`, the town above the harbour wall, painted
+# whole (tools/art/ts_gallow_town.py, plan in gallow_layout.py; 48x26), and `gallow_harbour`, the dry
+# harbour floor below it on the old `port` tileset (48x16 = rows 22-37 of the old one-map Gallow, so
+# harbour y = old y - HARBOUR_DY). The harbour stairs (8 and 24) and the iron ladder (14) join them.
+HARBOUR_DY = 22
+GALLOW_FROM_FLATS = (24, 36 - HARBOUR_DY)          # on gallow_harbour
+GALLOW_STAIRS = (8, 24)
+DOORS = {}          # Gallow interior -> (map, door x, door y) (the exit lands one below)
 
 
 def gout(name):
-    x, y = DOORS[name]
-    return ('gallow', x, y + 1)
+    mp, x, y = DOORS[name]
+    return (mp, x, y + 1)
 
 
-def gallow():
+def gallow_source():
+    """The old one-map Gallow (48x38, port tileset). Only its harbour rows are used now: gallow_harbour
+    crops rows HARBOUR_DY.. of it, so the launch, the Merrow, the Gristle and the Corvane scene keep their
+    cells and their tile animation."""
     rnd = random.Random(31)
-    m = Map('gallow', 'port', 48, 38, 'quay', music='SONG_PORT', encounters='gallow_quiet', title='Port Gallow', flags='save')
+    m = Map('gallow_src', 'port', 48, 38, 'quay', music='SONG_PORT', encounters='gallow_quiet', title='Port Gallow', flags='save')
     nz = value_noise(m.w, m.h, 4, seed=5, wrap=False)
     for y in range(m.h):                                  # worn and mossy paving in patches
         for x in range(m.w):
@@ -734,87 +744,17 @@ def gallow():
         y = 33 + int(round(1.2 * math.sin(x * 0.45))) - (1 if 16 <= x <= 19 else 0)
         if m.get(x, y) in ('mud', 'mud_b'):
             m.set(x, y, f'wrack{i % 3 + 1}')
-    DOORS['gristle'] = door_of(m, 'gristle', 2, 29)
+    gx_, gy_ = door_of(m, 'gristle', 2, 29)
+    DOORS['gristle'] = ('gallow_harbour', gx_, gy_ - HARBOUR_DY)
     for (x, y, t) in ((12, 30, 'wreckage'), (22, 32, 'lobsterpot'), (19, 34, 'anchor'), (41, 33, 'anchor'), (12, 34, 'wreckage'),
                       (27, 34, 'lobsterpot'), (45, 28, 'wreckage'), (1, 35, 'anchor'), (38, 35, 'lobsterpot')):
         m.set(x, y, t)
 
-    def shade(nm, x, y, w, h):
-        for yy in range(y + 1, y + h):                   # shade on the east side
-            if m.get(x + w, yy) in ('quay', 'quay_b', 'quay_c'):
-                m.set(x + w, yy, 'quay_sh')
-        shadows.append((x, y, w, h))
-
-    shadows = []
-
-    def drop_shadows():                                  # and below, shifted one cell right (light upper left)
-        for (x, y, w, h) in shadows:
-            for xx in range(x + 1, x + w + 1):
-                t = m.get(xx, y + h)
-                if t in ('quay', 'quay_b', 'quay_c'):
-                    m.set(xx, y + h, 'quay_sht')
-                elif t == 'cobble':
-                    m.set(xx, y + h, 'cobble_sht')
-
-    # ---- the high street: buildings along the top ----
-    places = (('wh', 'wh_a', 0, 1), ('gallow_inn', 'h_inn', 7, 2), ('gallow_shop', 'h_shop', 13, 3),
-              ('gallow_office', 'tower', 19, 0), ('ha', 'h_a', 24, 3), ('hb', 'h_b', 28, 2),
-              ('wh2', 'wh_b', 33, 1), ('hc', 'h_a', 39, 3), ('hd', 'h_b', 43, 2))
-    for dest, nm, x, y in places:
-        w, h = pic(m, nm, x, y)
-        DOORS[dest] = door_of(m, nm, x, y)
-        shade(nm, x, y, w, h)
-    m.rect(0, 7, 48, 2, 'cobble')                        # the street
-    # ---- west and east blocks round the square ----
-    for nm, x, y in (('wh_b', 0, 10), ('h_a', 6, 12), ('h_b', 33, 10), ('wh_a', 38, 10)):
-        w, h = pic(m, nm, x, y)
-        shade(nm, x, y, w, h)
-    # ---- market square ----
-    m.rect(10, 9, 22, 9, 'cobble')
-    drop_shadows()
-    pic(m, 'stall_fish', 12, 11)
-    pic(m, 'stall_fruit', 16, 11)
-    pic(m, 'stall_rope', 20, 11)
-    pic(m, 'notice', 26, 10)
-    m.set(11, 15, 'barrel'); m.set(15, 15, 'fishbox'); m.set(19, 15, 'crates'); m.set(23, 14, 'planter')
-    m.set(29, 15, 'bench'); m.set(30, 15, 'bench')
-    # ---- the quay edge: bollards, lamps, the crane, cargo ----
+    # ---- the quay edge (row 23 is the harbour map's row 1; the town above is gallow_town) ----
     for x in range(2, 47, 5):
         if m.get(x, 23) in ('quay', 'quay_b', 'quay_c'):
             m.set(x, 23, 'bollard')
     pic(m, 'slipway', 9, 23)                             # breaks the straight wall; ahead of the launch
-    for x in (6, 17, 27, 36, 45):
-        pic(m, 'lamp', x, 21)
-    for x in (10, 23, 31):
-        pic(m, 'lamp', x, 16)
-    pic(m, 'crane', 21, 19)
-    for (x, y, t) in ((1, 19, 'crates'), (2, 19, 'crate'), (1, 20, 'barrel'), (11, 20, 'coil'), (12, 21, 'nets'),
-                      (32, 19, 'crates'), (33, 19, 'crate'), (34, 20, 'coil'), (40, 19, 'barrel'),
-                      (41, 19, 'barrel'), (43, 21, 'nets'), (5, 17, 'cannon'), (37, 17, 'cannon'),
-                      (16, 19, 'fishbox'), (29, 19, 'crate'), (26, 6, 'planter'), (12, 6, 'barrel')):
-        m.set(x, y, t)
-    # ---- people (conditional ones last: actor numbers stay put) ----
-    m.npc(28, 13, 'soldier', 'down', 'still', 'g_marine')          # 1
-    m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut')              # 2 the young lieutenant (unnamed)
-    m.npc(13, 14, 'fishwife', 'up', 'still', 'g_fishwife')         # 3
-    # Sprite palettes: the engine has 8 OBJ palette slots per map. Corvane's
-    # scene adds Corvane (19) and Osk (1) to Mira, marines/Durrow and Tamsin,
-    # so the townsfolk use only three palettes (12, 5, 13). Don't add a fourth.
-    m.npc(23, 22, 'villager_m2', 'down', 'pace_h', 'g_dockhand')   # 4
-    m.npc(29, 16, 'sailor', 'down', 'still', 'g_elder')            # 5 an old salt
-    m.npc(17, 17, 'child', 'down', 'wander', 'g_kid')              # 6
-    m.npc(8, 9, 'villager_f2', 'right', 'still', 'g_gossip')       # 7
-    m.npc(31, 23, 'sailor', 'down', 'still', 'g_sailor')           # 8 the brig's mate
-    m.npc(21, 14, 'villager_m2', 'up', 'still', 'g_ropeseller')    # 9
-    m.npc(8, 31, 'osk', 'left', 'still', 'g_osk', 'unless OSK_JOINED')   # 10
-    m.npc(6, 33, 'varrin', 'right', 'still', 'g6_shipwright', 'if S6_TOLD')   # Ch6: Kell by the Gristle's mooring
-    m.sign(26, 11, 'g_notice'); m.sign(27, 11, 'g_notice')
-    m.chest(46, 35, 'kelp_wrap')
-    m.chest(0, 21, 'gold', 80)
-    # ---- ways in and out ----
-    for x in range(18, 31):
-        m.warp(x, 37, 'flats', FLATS_FROM_GALLOW[0], FLATS_FROM_GALLOW[1], 'down')
-    m.init = 'g_init'
     # harbour mud: 2x2-cell blocks of ts_port's 32-px mud, each block one of
     # its four flips by noise (no 16-px lattice, no period). Local, because
     # mud_pattern() follows the seabed tileset's 64-px layout.
@@ -829,7 +769,61 @@ def gallow():
     return m
 
 
-def gallow_interiors(gm):
+def gallow_town():
+    """The town, painted whole: the high street (the Salt & Lantern, the chandlery, the harbourmaster's
+    tower), the market square with its pump, the net yard west, the boatyard terrace east, the quay and
+    the top of the harbour wall (tools/art/gallow_layout.py has the plan and its anchors)."""
+    m = Map('gallow', 'gallow', 48, 26, 'void', music='SONG_PORT', encounters='gallow_quiet', title='Port Gallow',
+            flags='save')
+    grid = json.load(open(os.path.join(ROOT, 'build', 'gfx', 'gallow_city.json')))['grid']
+    for y, row in enumerate(grid):
+        for x, nm in enumerate(row):
+            m.set(x, y, nm)
+    DOORS['gallow_inn'] = ('gallow', 8, 5)
+    DOORS['gallow_shop'] = ('gallow', 15, 5)
+    DOORS['gallow_office'] = ('gallow', 20, 5)
+    # people: nine (the town's three sprite palettes 12, 5, 13; don't add a fourth)
+    m.npc(28, 13, 'soldier', 'down', 'still', 'g_marine')          # 1
+    m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut')              # 2 the young lieutenant (unnamed)
+    m.npc(12, 10, 'fishwife', 'down', 'still', 'g_fishwife')       # 3 behind the fish stall
+    m.npc(23, 21, 'villager_m2', 'down', 'pace_h', 'g_dockhand')   # 4
+    m.npc(29, 16, 'sailor', 'down', 'still', 'g_elder')            # 5 an old salt
+    m.npc(17, 16, 'child', 'down', 'wander', 'g_kid')              # 6
+    m.npc(8, 9, 'villager_f2', 'right', 'still', 'g_gossip')       # 7 Bessa, in the net yard
+    m.npc(32, 22, 'sailor', 'down', 'still', 'g_sailor')           # 8 the Merrow's mate, over her
+    m.npc(24, 11, 'villager_m2', 'down', 'still', 'g_ropeseller')  # 9 by his coils
+    m.sign(26, 11, 'g_notice')
+    m.chest(2, 16, 'gold', 80)
+    for x in GALLOW_STAIRS:                            # down the harbour stairs to the harbour floor
+        for y in (24, 25):
+            m.warp(x, y, 'gallow_harbour', x, 26 - HARBOUR_DY, 'down')
+    return m
+
+
+def gallow_harbour(src):
+    """The dry harbour below the wall: rows HARBOUR_DY-37 of the old map, on the port tileset."""
+    dy = HARBOUR_DY
+    m = Map('gallow_harbour', 'port', 48, 38 - dy, 'quay', music='SONG_PORT', encounters='gallow_quiet',
+            title='Port Gallow', flags='save')
+    for y in range(m.h):
+        for x in range(m.w):
+            t = src.get(x, y + dy)
+            if y == 0 and t.startswith('lamp_'):       # the lamps stand on the town map now
+                t = 'quay'
+            m.set(x, y, t)
+    m.npc(8, 31 - dy, 'osk', 'left', 'still', 'g_osk', 'unless OSK_JOINED')   # 1
+    m.npc(6, 33 - dy, 'varrin', 'right', 'still', 'g6_shipwright', 'if S6_TOLD')   # Ch6: Kell by the Gristle's mooring
+    m.chest(46, 35 - dy, 'kelp_wrap')
+    for x in range(18, 31):
+        m.warp(x, 37 - dy, 'flats', FLATS_FROM_GALLOW[0], FLATS_FROM_GALLOW[1], 'down')
+    for x in GALLOW_STAIRS + (14,):                    # up the stairs (and the ladder) to the quay
+        for y in (24 - dy, 25 - dy):
+            m.warp(x, y, 'gallow', x, 23, 'up')
+    m.init = 'g_init'
+    return m
+
+
+def gallow_interiors(maps):
     targets = {}
     # The Salt & Lantern: a long tarry taproom. One long bar down the west half of the back wall,
     # the hearth in the east corner, and trestle tables with benches where the crews drink
@@ -887,10 +881,9 @@ def gallow_interiors(gm):
     m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_SAVED')      # laid up after the Halvard
     m.write()
     # point the Gallow doors at the rooms (one step inside the doorway)
-    gm.warps = [w for w in gm.warps if w.split()[2] not in targets]
     for dest, (x, y) in targets.items():
-        dxx, dyy = DOORS[dest]
-        gm.warp(dxx, dyy, dest, x, y, 'up')
+        mp, dxx, dyy = DOORS[dest]
+        maps[mp].warp(dxx, dyy, dest, x, y, 'up')
 
 
 def deck_floor(m, seed):
@@ -1076,9 +1069,10 @@ def wreck_maps():
 
 def main():
     flats()
-    gm = gallow()
-    gallow_interiors(gm)
-    gm.write()
+    town, harbour = gallow_town(), gallow_harbour(gallow_source())
+    gallow_interiors({'gallow': town, 'gallow_harbour': harbour})
+    town.write()
+    harbour.write()
     wreck_maps()
 
 
