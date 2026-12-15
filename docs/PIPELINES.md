@@ -151,7 +151,7 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
    `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
    only for sets whose PROP_SETS / ts_tower.PROPS name them (also `boulder`, `boulder2`). Maps place them on plain
-   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.spire_roof` is a turret's
+   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
    conical slate roof. Edge pieces may have cell variants `<piece>@1..`: mapc's pick_piece uses them for terrain
    cases, mapkit.slope_run for slope pieces.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
@@ -177,6 +177,8 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    the `pit_deep` machinery in the void above their walls, the crown uses `ember_low` (`_desat(ember, 0.4)`),
    and `keep_cycles` (end of `_post`) pulls every 8x8 tile holding cycled slots into that palette, so
    Tileset.unify can't move it to palette 7 (where the gear teeth never turned).
+   Wall features `governor` (flyball governor) and `gauge` (pressure gauge) break the escapement's works
+   wall (now a 384 px train); the heart's face decal carries all twelve numerals (`HOURS`, `_roman`).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
    room per tileset (seven sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
    same cells, so a script can go from any state to any other (`tw_<room>_<alt>`, written by tools/maps/ch8.py).
@@ -393,6 +395,8 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`
    (sprites.asm) maps sheet*8 + pose to the frame ($FF none) for the script's `pose` op; ids are `POSE_*` in
    build/gfx/poses.inc. Each posed sheet costs 1536 more bytes of the sprite banks.
+   NPCs that cutscenes pose go in `NPC_POSE_SHEETS` instead, with only the poses their scenes use (192 bytes a
+   pose): the sprite banks have about 10 KB left (Dec 15). A pose a sheet lacks is `$FF`: the actor stands.
 
 Heroes from the rig (`tools/art/field_rig.py`): the same tool as the battle frames (PIPELINES "Rig tool") draws the
 four heroes in 3 views at 8x with flat base colours (fieldcast's `lightpass` does the shading), majority reduction,

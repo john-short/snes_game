@@ -426,8 +426,8 @@ class Compiler:
                     b(0); b(0)
                 else:
                     b(int(a[0])); b({'steady': 0, 'fade': 1, 'flicker': 2}[a[1] if len(a) > 1 else 'steady'])
-            elif c == 'boxtop':                    # boxtop on|off
-                b({'on': 1, 'off': 0}[a[0]])
+            elif c == 'boxtop':                    # boxtop on|off|auto (auto: top when Mira is low on screen)
+                b({'on': 1, 'off': 2, 'auto': 0}[a[0]])
             elif c == 'glow':                      # glow X Y R KIND (X, Y map px / 4) | glow off | glow die
                 if a[0] in ('off', 'die'):
                     b(0); b(0); b(0); b(GLOWS[a[0]])
