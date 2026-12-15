@@ -16,9 +16,12 @@ script r6_isle_init
   if R6_ARRIVED -> done
   setflag R6_ARRIVED
   letterbox 16
-  party osk 0 19 32 up
-  party tamsin 0 21 32 up
-  party pell 0 20 33 up
+  # a spread V on the landing, two rows up from the dock cell so the letterbox clears their feet
+  setpos player 20 30
+  face player up
+  party osk 0 18 29 up
+  party pell 0 22 29 up
+  party tamsin 0 24 30 up
   fadein
   wait 40
   text "The Rime Light, after three nights over the ice by the lantern mast. It stands on a knuckle of granite in the frozen sea, taller than the Skerry and plainer than Gale Rock, rimed white to the top."
@@ -36,7 +39,14 @@ done:
 script r6_isle_talk
   if R6_TALKED -> done
   setflag R6_TALKED
-  cast osk tamsin pell
+  # they catch her up from behind and spread out beside her, a tile between each
+  party osk 0 here up
+  party pell 0 here up
+  party tamsin 0 here up
+  move player up2
+  move osk left3 face_up
+  move pell right2 face_up
+  move tamsin left down face_up
   emote osk dots 40
   text "Osk[sad]: ...This was hers."
   text "Mira[sad]: She kept it twelve years. I was here with her, the last winter. I don't remember it. I remember being cold, and somebody singing."

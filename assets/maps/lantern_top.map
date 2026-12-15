@@ -164,104 +164,100 @@ legend:
   Ú lantern_top_1_22
   Û lantern_top_3_22
   Ü lantern_top_5_22
-  Ý lantern_top_6_22
-  Α lantern_top_7_22
-  Β lantern_top_9_22
-  Γ lantern_top_11_22
-  Δ lantern_top_12_22
-  Ε lantern_top_13_22
-  Ζ lantern_top_14_22
-  Η lantern_top_15_22
-  Θ lantern_top_17_22
-  Ι lantern_top_18_22
-  Κ lantern_top_1_23
-  Λ lantern_top_2_23
-  Μ lantern_top_3_23
-  Ν lantern_top_4_23
-  Ξ lantern_top_5_23
-  Ο lantern_top_6_23
-  Π lantern_top_7_23
-  Ρ lantern_top_8_23
-  Σ lantern_top_9_23
-  Τ lantern_top_10_23
-  Υ lantern_top_11_23
-  Φ lantern_top_12_23
-  Χ lantern_top_13_23
-  Ψ lantern_top_14_23
-  Ω lantern_top_15_23
-  α lantern_top_16_23
-  β lantern_top_17_23
-  γ lantern_top_18_23
-  δ lantern_top_1_24
-  ε lantern_top_2_24
-  ζ lantern_top_3_24
-  η lantern_top_4_24
-  θ lantern_top_5_24
-  ι lantern_top_7_24
-  κ lantern_top_9_24
-  λ lantern_top_11_24
-  μ lantern_top_13_24
-  ν lantern_top_15_24
-  ξ lantern_top_16_24
-  ο lantern_top_17_24
-  π lantern_top_18_24
-  ρ lantern_top_1_25
-  ς lantern_top_2_25
-  σ lantern_top_3_25
-  τ lantern_top_4_25
-  υ lantern_top_5_25
-  φ lantern_top_6_25
-  χ lantern_top_7_25
-  ψ lantern_top_8_25
-  ω lantern_top_9_25
-  一 lantern_top_10_25
-  丁 lantern_top_11_25
-  丂 lantern_top_12_25
-  七 lantern_top_13_25
-  丄 lantern_top_14_25
-  丅 lantern_top_15_25
-  丆 lantern_top_16_25
-  万 lantern_top_17_25
-  丈 lantern_top_18_25
-  三 lantern_top_2_26
-  上 lantern_top_3_26
-  下 lantern_top_4_26
-  丌 lantern_top_5_26
-  不 lantern_top_7_26
-  与 lantern_top_9_26
-  丏 lantern_top_11_26
-  丐 lantern_top_12_26
-  丑 lantern_top_13_26
-  丒 lantern_top_15_26
-  专 lantern_top_16_26
-  且 lantern_top_17_26
-  丕 lantern_top_3_27
-  世 lantern_top_4_27
-  丗 lantern_top_5_27
-  丘 lantern_top_6_27
-  丙 lantern_top_7_27
-  业 lantern_top_8_27
-  丛 lantern_top_9_27
-  东 lantern_top_10_27
-  丝 lantern_top_11_27
-  丞 lantern_top_12_27
-  丟 lantern_top_13_27
-  丠 lantern_top_14_27
-  両 lantern_top_15_27
-  丢 lantern_top_16_27
-  丣 lantern_top_5_28
-  两 lantern_top_6_28
-  严 lantern_top_7_28
-  並 lantern_top_8_28
-  丧 lantern_top_9_28
-  丨 lantern_top_11_28
-  丩 lantern_top_12_28
-  个 lantern_top_13_28
-  丫 lantern_top_14_28
-  丬 lantern_top_8_29
-  中 lantern_top_9_29
-  丮 lantern_top_10_29
-  丯 lantern_top_11_29
+  Ý lantern_top_7_22
+  Α lantern_top_9_22
+  Β lantern_top_11_22
+  Γ lantern_top_13_22
+  Δ lantern_top_15_22
+  Ε lantern_top_17_22
+  Ζ lantern_top_18_22
+  Η lantern_top_1_23
+  Θ lantern_top_2_23
+  Ι lantern_top_3_23
+  Κ lantern_top_4_23
+  Λ lantern_top_5_23
+  Μ lantern_top_6_23
+  Ν lantern_top_7_23
+  Ξ lantern_top_8_23
+  Ο lantern_top_9_23
+  Π lantern_top_10_23
+  Ρ lantern_top_11_23
+  Σ lantern_top_12_23
+  Τ lantern_top_13_23
+  Υ lantern_top_14_23
+  Φ lantern_top_15_23
+  Χ lantern_top_16_23
+  Ψ lantern_top_17_23
+  Ω lantern_top_18_23
+  α lantern_top_1_24
+  β lantern_top_2_24
+  γ lantern_top_3_24
+  δ lantern_top_4_24
+  ε lantern_top_5_24
+  ζ lantern_top_7_24
+  η lantern_top_9_24
+  θ lantern_top_11_24
+  ι lantern_top_13_24
+  κ lantern_top_15_24
+  λ lantern_top_17_24
+  μ lantern_top_18_24
+  ν lantern_top_1_25
+  ξ lantern_top_2_25
+  ο lantern_top_3_25
+  π lantern_top_4_25
+  ρ lantern_top_5_25
+  ς lantern_top_6_25
+  σ lantern_top_7_25
+  τ lantern_top_8_25
+  υ lantern_top_9_25
+  φ lantern_top_10_25
+  χ lantern_top_11_25
+  ψ lantern_top_12_25
+  ω lantern_top_13_25
+  一 lantern_top_14_25
+  丁 lantern_top_15_25
+  丂 lantern_top_16_25
+  七 lantern_top_17_25
+  丄 lantern_top_18_25
+  丅 lantern_top_2_26
+  丆 lantern_top_3_26
+  万 lantern_top_4_26
+  丈 lantern_top_5_26
+  三 lantern_top_7_26
+  上 lantern_top_9_26
+  下 lantern_top_11_26
+  丌 lantern_top_12_26
+  不 lantern_top_13_26
+  与 lantern_top_15_26
+  丏 lantern_top_16_26
+  丐 lantern_top_17_26
+  丑 lantern_top_3_27
+  丒 lantern_top_4_27
+  专 lantern_top_5_27
+  且 lantern_top_6_27
+  丕 lantern_top_7_27
+  世 lantern_top_8_27
+  丗 lantern_top_9_27
+  丘 lantern_top_10_27
+  丙 lantern_top_11_27
+  业 lantern_top_12_27
+  丛 lantern_top_13_27
+  东 lantern_top_14_27
+  丝 lantern_top_15_27
+  丞 lantern_top_16_27
+  丟 lantern_top_5_28
+  丠 lantern_top_6_28
+  両 lantern_top_7_28
+  丢 lantern_top_8_28
+  丣 lantern_top_9_28
+  两 lantern_top_11_28
+  严 lantern_top_12_28
+  並 lantern_top_13_28
+  丧 lantern_top_14_28
+  丨 lantern_top_8_29
+  丩 lantern_top_9_29
+  个 lantern_top_10_29
+  丫 lantern_top_11_29
 map:
   .,:;!=+*%&@$?/\|-_~^
   <>((((((((((((((((((
@@ -285,14 +281,14 @@ map:
   (¨©ª«¬®¯°±²³´µ¶·¸¹º(
   (»¼½W¾W¿ÀÁÂÃWÄYÅWÆÇ(
   (ÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙ(
-  (ÚWÛYÜÝΑWΒYΓΔΕΖΗWΘΙ(
-  (ΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβγ(
-  (δεζηθWιYκWλYμYνξοπ(
-  (ρςστυφχψω一丁丂七丄丅丆万丈(
-  ((三上下丌W不W与W丏丐丑Y丒专且((
-  (((丕世丗丘丙业丛东丝丞丟丠両丢(((
-  (((((丣两严並丧W丨丩个丫(((((
-  ((((((((丬中丮丯((((((((
+  (ÚWÛYÜWÝYΑWΒWΓYΔWΕΖ(
+  (ΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ(
+  (αβγδεYζYηWθWιWκYλμ(
+  (νξοπρςστυφχψω一丁丂七丄(
+  ((丅丆万丈W三W上W下丌不W与丏丐((
+  (((丑丒专且丕世丗丘丙业丛东丝丞(((
+  (((((丟丠両丢丣W两严並丧(((((
+  ((((((((丨丩个丫((((((((
 npcs:
   8 25 solenne up still l6_solenne_top if L6_SOLENNE_UP
 warps:

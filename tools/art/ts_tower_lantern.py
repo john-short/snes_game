@@ -395,7 +395,6 @@ def rooms():
         src=(3, 25, 'r'), mirrors={'m1': (20, 25, 1), 'm2': (20, 16, 0)}, prisms=[], receivers={'r1': (8, 16)},
         block=[]),
         columns=[(6, 20), (24, 20), (11, 28), (18, 28)],
-        cables=[[(C(26.5), C(29)), (C(26.5), C(18)), (C(27.4), C(12.6))]],
         inlays=[('rug', C(15), C(21), C(1.2), C(5), 'rect', 'stripe')],
         glass=[(C(10), C(22)), (C(22), C(13.4))],
         wfeat=[(C(5), 'banner'), (C(9), 'window_moon'), (C(19), 'window_moon'), (C(24), 'banner')])
@@ -405,7 +404,6 @@ def rooms():
         src=(26, 26, 'l'), mirrors={'m1': (4, 18, 0), 'm2': (18, 18, 1), 'm3': (8, 26, 0), 'm4': (18, 13, 0)}, prisms=[(8, 18)],
         receivers={'r1': (22, 13), 'r2': (4, 13)}, block=[(4, 19)]),
         columns=[(4, 19), (12, 22), (18, 22), (26, 21)],
-        cables=[[(C(2.6), C(29)), (C(2.6), C(22)), (C(1.8), C(13))], [(C(27.4), C(29)), (C(27.6), C(16))]],
         inlays=[('compass', C(15), C(21), 22)],
         glass=[(C(16), C(14)), (C(6), C(24)), (C(23), C(23))],
         wfeat=[(C(6), 'window_moon'), (C(10), 'banner'), (C(19), 'banner'), (C(23), 'window_moon')])
@@ -414,7 +412,6 @@ def rooms():
         src=(3, 24, 'r'), mirrors={'m1': (9, 24, 1), 'm2': (20, 14, 1), 'm3': (4, 18, 1)},
         prisms=[(9, 18), (20, 18)], receivers={'r1': (4, 13), 'r2': (25, 14)}, block=[(14, 14), (4, 19)]),
         columns=[(14, 14), (4, 19), (25, 22)],
-        cables=[[(C(27.2), C(27)), (C(27.2), C(17)), (C(23), C(12.8))]],
         inlays=[('rug', C(15), C(21), C(5), C(1.2), 'rect', 'stripe')],
         glass=[(C(12), C(16)), (C(17), C(23))],
         wfeat=[(C(7), 'window_moon'), (C(11), 'banner'), (C(21), 'banner'), (C(24), 'window_moon')])
@@ -429,7 +426,6 @@ def rooms():
         receivers={'ra': (4, 13), 'rb': (24, 15), 'rc': (12, 19), 'rd': (12, 24)},
         block=[(6, 14), (22, 14), (11, 21), (17, 21)]),
         columns=[(6, 14), (22, 14), (11, 21), (17, 21)],
-        cables=[[(C(1.8), C(28)), (C(2.4), C(16)), (C(5), C(12.6))], [(C(26.2), C(28)), (C(25.6), C(16)), (C(23), C(12.6))]],
         glass=[(C(8), C(25)), (C(19), C(18))],
         wfeat=[(C(4), 'window_moon'), (C(13), 'banner'), (C(17), 'window_moon'), (C(22), 'banner')])
     # The lantern room: the great lens in its cage, the Engine's cables coming up through the floor
@@ -440,7 +436,6 @@ def rooms():
         features=[(C(3.5), 'window_moon'), (C(7.5), 'window_moon'), (C(12), 'window_moon'), (C(15.5), 'window_moon')],
         decals=[(C(10) - 22, C(19.6) - 18, TT.dais_decal())],
         block=[(C(9), C(19), C(11), C(20.6))],
-        cables=[[(C(3), C(25)), (C(7), C(22)), (C(9.4), C(21))], [(C(17), C(25)), (C(13), C(22)), (C(10.6), C(21))]],
         glass=[(C(5), C(24)), (C(13), C(26))],
         lens=(C(10), C(20.4)),
     )

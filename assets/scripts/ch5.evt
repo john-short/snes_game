@@ -99,11 +99,20 @@ done:
 # (KESTREL_LOG: Tamsin's bunk pays it off; the crew quest, PLAN_CH5-8)
 # ---------------------------------------------------------------------------
 script s5_k_nest
+  # Osk and Pell come up through the hatch behind Mira and fan out either side of the table (5,9 and 9,9)
+  party osk 0 7 10 up
+  party pell 0 8 10 up
+  move osk up left2 face_up
+  move pell up right face_up
+  emote player question 40
   text "Something clicks in the dark under the table. Then something else answers it from behind the barrels."
+  emote osk excl 30
   text "Osk: The sea went out and left its lodgers. Mind your ankles."
+  uncast
   battle sh2
   setflag K_NEST
-  cast osk pell
+  party osk 0 5 9 up
+  party pell 0 9 9 up
   emote pell question 40
   uncast
   end
@@ -133,8 +142,11 @@ script s5_k_log
   text "Six names follow, each with a port: Wick Aldous, bosun, of Gallow. Jenna Marr of Veil. Old Pim, who signs with a fish, of the abbey rock. Dace Fell, who never says a word, of Hask. Ness Corley of Gale Rock. And Hannah Rook, cook, of the Rime Shelf."
   emote player dots 40
   text "Mira[sad]: Whoever T. Hale is, she wrote down where her crew lived, so she could undo it."
+  party pell 0 8 10 up
+  move pell up2 right face_up
   text "Pell copies the list into the back of his notebook in his smallest hand."
   setflag KESTREL_LOG
+  uncast
   end
 again:
   text "The Kestrel's log. Six names and six ports, copied into the back of Pell's notebook."
@@ -672,12 +684,20 @@ camp3:
   if CAMP3 -> rest
   ifnot SIG_SEEN -> rest
   setflag CAMP3
-  text "Osk falls asleep sitting up, then sideways, then on Pell, who goes on writing underneath him."
-  text "Mira: What was it like? Brindle. The night you came."
-  cast tamsin osk pell
-  pose osk lie
-  emote osk zzz 90
+  fadeout
+  setpos player 25 10
+  face player left
+  party tamsin 0 23 10 right
+  party pell 0 27 10 down
+  party osk 0 28 10 down
+  pose player sit
   pose tamsin sit
+  pose pell sit
+  pose osk sit
+  fadein
+  text "Osk falls asleep sitting up, then sideways, then on Pell, who goes on writing underneath him."
+  emote osk zzz 90
+  text "Mira: What was it like? Brindle. The night you came."
   text "Tamsin[sad]: Your father made me tea. He knew what I was there for, and he showed me the wick the way you'd show someone a sleeping baby."
   text "Tamsin[sad]: He asked my name. Nobody on the whole circuit asked my name. He said, the lamp will remember you, lieutenant. I thought it was a threat."
   text "Mira[happy]: It wasn't. That's just how he talks about lamps."
