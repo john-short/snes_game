@@ -55,6 +55,7 @@ MPYL     = $2134
 MPYM     = $2135
 MPYH     = $2136
 SLHV     = $2137
+OPVCT    = $213D       ; vertical counter latched by SLHV: read twice (low, then bit 8)
 RDVRAML  = $2139
 RDVRAMH  = $213A
 STAT77   = $213E

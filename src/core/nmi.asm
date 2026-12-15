@@ -44,6 +44,20 @@ Nmi:
  sta MDMAEN
 
  ; ---- palette ----
+ ; colours only inside vblank: HDMA ch4 (the window gradient) writes CGADD on every picture line, forced blank
+ ; or not, so a palette sent from an NMI that began late (a long DMA in the main loop holds it off, as map loads
+ ; do) went partly to the wrong colours and stayed (cutscene review r9). Late: next NMI (pal_dirty stays).
+ lda SLHV                ; latch the counters
+ lda STAT78              ; (resets the OPVCT read order)
+ lda OPVCT
+ xba
+ lda OPVCT
+ and #$01
+ bne @vbl                ; line 256+
+ xba
+ cmp #225
+ bcc @cglate
+@vbl:
  lda pal_dirty
  beq @nopal
  stz pal_dirty
@@ -60,12 +74,29 @@ Nmi:
  lda #$01
  sta MDMAEN
 @nopal:
+ jsr DmaQueueFlushCg     ; queued colours too, before the big VRAM uploads (below)
+@cglate:
 
  ; ---- BG3 tilemap shadow ----
- ldx #160                ; VWF tiles this NMI (VwfNmiUpload): 2.5 KB (a whole battle list), or 768 bytes
- stx nmi_ptr+2           ; when the 2 KB map goes up too (never more than map + 48 tiles, the old worst case)
+ ldx #168                ; VWF tiles this NMI (VwfNmiUpload): 2.6 KB (a whole dialogue page or battle list), or
+ stx nmi_ptr+2           ; 768 bytes when the 2 KB map goes up too (never more than map + 48 tiles)
  lda bg3_dirty
  beq @nobg3
+ ; more than 48 canvas tiles waiting: they go up first, whole, and the map waits a frame. A box opening or a
+ ; page clear went up 48 tiles a frame beside the map, so for a frame the box showed the old text with its
+ ; first 48 tiles blank ("the half-line at the box top", cutscene review r9)
+ ldx vwf_lo
+ cpx vwf_hi
+ beq +
+ bcs +
+ A16
+ lda vwf_hi
+ sec
+ sbc vwf_lo
+ cmp #48
+ A8
+ bcs @nobg3
++
  ldx #48
  stx nmi_ptr+2
  stz bg3_dirty
@@ -268,6 +299,8 @@ DmaQueueFlush:
  lda dmaq+7,x
  cmp #$01
  beq @cgram
+ cmp #$FF                  ; a colour entry DmaQueueFlushCg already sent
+ beq @next
  lsr a                     ; flag 2 -> 1 (increment 32), flag 0 -> 0
  ora #$80
  sta VMAIN
@@ -294,6 +327,7 @@ DmaQueueFlush:
  sty DAS0L
  lda #$01
  sta MDMAEN
+@next:
  A16
  txa
  clc
@@ -306,6 +340,49 @@ DmaQueueFlush:
  A16
  stz dmaq_bytes
  A8
+ rts
+
+; The queue's colour (CGRAM) entries, sent right after the palette while the NMI is surely still in vblank;
+; DmaQueueFlush then skips them (flag $FF). HDMA ch4 (the window gradient) writes CGADD on every line: a
+; colour upload that ran past vblank behind the VRAM ones went to the wrong colours (cutscene review r9:
+; the Veil study's yellow backdrop and red floor after a page with a face, ep_veil green after the flood).
+DmaQueueFlushCg:
+ .a8
+ .i16
+ lda dmaq_count
+ beq @done
+ sta nmi_t0
+ ldx #$0000
+@loop:
+ lda dmaq+7,x
+ cmp #$01
+ bne @next
+ lda #$FF
+ sta dmaq+7,x
+ lda #$02
+ sta DMAP0
+ lda #<CGDATA
+ sta BBAD0
+ lda dmaq+0,x
+ sta CGADD
+ ldy dmaq+2,x
+ sty A1T0L
+ lda dmaq+4,x
+ sta A1B0
+ ldy dmaq+5,x
+ sty DAS0L
+ lda #$01
+ sta MDMAEN
+@next:
+ A16
+ txa
+ clc
+ adc #8
+ tax
+ A8
+ dec nmi_t0
+ bne @loop
+@done:
  rts
 
 ; Queue VRAM upload. Args in dmaq_arg_vaddr, dmaq_arg_src (24-bit), dmaq_arg_len.

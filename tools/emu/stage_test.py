@@ -19,7 +19,8 @@ The lint looks at every frame of the scene at the actors on screen and reports O
 across and 24 px up/down: one hides the other) and TOUCH (side by side with no gap, or one a tile straight
 below another). Actors that stood still 8+ frames count at once; a pair where one is walking counts after 6
 frames in a row too close ('walk': walk-ups and arrivals). Mira and anyone beside her when the script starts
-(she talked to them from there) are skipped until one of them moves. SOLID: a party member standing still on a solid
+(she talked to them from there) are skipped until one of them moves, except for OVERLAP once a box is up (a talk
+tile that hides a head, review r9). SOLID: a party member standing still on a solid
 metatile (desk, bed, fire ring). With --lint, exit 3 when anything is found.
 It uses the FieldMain test hook `dbg_script` (stage RAM, field/stage.asm docs).
 Writes OUTDIR/fNNNNN.png and prints a line per kept frame with the script's state.
@@ -109,6 +110,7 @@ def main():
     moved = {}                               # actor -> (x, y, frame its position last changed)
     near = {}                                # (i1, i2) -> consecutive frames a walking pair has been too close
     lint_from = [None]                       # the first frame the lint looked at
+    text_seen = [False]                      # a box has opened: talk positions count for OVERLAP from here
     talk = set()                             # Mira and whoever she was talking to, where the script found them
     PARTY_GFX = (0, 1, 2, 3)                 # mira, osk, pell, tamsin: never stand on furniture
 
@@ -129,6 +131,8 @@ def main():
         SOLID: a party member standing still on a solid metatile (a desk, a bed, a fire ring)."""
         if lint_from[0] is None:
             lint_from[0] = frame
+        if d.r16('text_open') & 0xFF:
+            text_seen[0] = True
         cx, cy = d.r16('cam_x'), d.r16('cam_y')
         vis = []
         for i in range(16):
@@ -164,8 +168,8 @@ def main():
                     continue
                 if frame == lint_from[0] and i1 == 0:
                     talk.add((i1, i2, x1, y1, x2, y2))   # Mira talked to them from here: not staging
-                if (i1, i2, x1, y1, x2, y2) in talk:
-                    continue
+                if (i1, i2, x1, y1, x2, y2) in talk and (kind != 'OVERLAP' or not text_seen[0]):
+                    continue   # once a box is up, a talk position that hides a head counts (review r9)
                 if not (s1 and s2):
                     seen.add((i1, i2))
                     near[(i1, i2)] = near.get((i1, i2), 0) + 1

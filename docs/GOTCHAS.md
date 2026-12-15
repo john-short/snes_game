@@ -119,6 +119,15 @@ merge, since an edit to the same line by two threads keeps both versions.
   the stats too. The play bots tap A through victory, so battle-end messages last ~10 frames in their screenshots.
 
 ## Graphics traps
+- CGRAM writes must finish inside vblank. HDMA ch4 (the window gradient) writes CGADD on every picture line, even
+  under forced blank, so a palette or queued colour upload that runs past line 224 (an NMI held off by a long
+  main-loop DMA, or a heavy upload frame) lands on the wrong colours and stays until the next whole upload (r9:
+  ep_veil green after the flood, the Veil study's yellow backdrop). The NMI now skips colours when late and sends
+  queued colours before VRAM; FadeIn re-sends the palette. The gate's `--full` palette check catches new leaks.
+- A big VWF clear beside a BG3 map upload: only 48 tiles a frame went up, so the box showed the old page with its
+  first 48 tiles blank for a frame (read as "a half-line at the box top"). The NMI now sends the canvas first.
+- Colour math (the white of `fadewhite`, tints) never reaches OBJ palettes 0-3 (hardware). `fadewhite`/`whitein`
+  brighten sprite slots 4-7 in pal_buf themselves (stage.asm `StObjWhite`); new full-screen colour effects must too.
 - Colours collapse at 5 bits a channel (vc_kit.q15 keeps the top 5 bits): `#2e281e` and `#28281c` both become
   (41, 41, 24), an olive. A dark brown ramp needs R, G and B at least 8 apart per step or it turns grey-green on
   the SNES (the Halvard's wet planks did). Check `q15(hx(c))` of a new ramp before painting with it.
