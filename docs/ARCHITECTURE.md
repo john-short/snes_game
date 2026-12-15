@@ -43,6 +43,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
 | `$87` | one more tileset bank (TS_BANKS `+ [0x87]`, 53 tilesets: the Veil Lantern's `lantern_lamp`) |
+| `$DF` | the Codex chart (tools/art/hwchart.py -> build/gfx/hwchart.asm): Mode 7 chars, map, colours, sprites (taken out of `TS_BANKS`) |
 | `$FE` | battle effects code + data (bt_fx.asm, build/gfx/battle_fx.asm; `FX_BANK`) (scriptc SPILL_BANKS skips it) |
 | `$FF` | dialogue spill (see the script row above) |
 
@@ -61,6 +62,7 @@ that overflows is reported by the assembler.
 | `$0600-$07FF` | palette shadow (uploaded when `pal_dirty`) |
 | `$0800-$0DFF` | field: map state, 16 actors (parallel word arrays, index = actor*2), stream buffers, tile animation |
 | `$0E00-$0EFF` | script VM state, warp request, sprite palette slots (`script_ram_end` asserted <= `$0F00`) |
+| `$1700-$17FF` | field hardware effects, Codex chart, backdrop parallax quarters, `bt_on` (`hw_*`, `ch_*`, `bd_half`...; game.inc; save block asserted below `$1700`) |
 | `$0F00-$0FFF` | cutscene staging (`stage.asm`): beam, vista, emotes, camera lock, sky, `text_top`, test hook `dbg_script` (game.inc, `stage_ram_end` asserted <= `$1000`) |
 | `$1000-$17FF` | **save block** `save_start..save_end`: flags (1024), gold, play time, party, inventory, position, 4 x 64-byte char records |
 | `$1800-` | battle RAM, **shared with menu RAM** (menus never run during battles) |
@@ -68,7 +70,7 @@ that overflows is reported by the assembler.
 | `$7E2000` | BG3 tilemap shadow (2 KB) |
 | `$7E2800-$2FFF` | cloud-shadow HDMA tables (double-buffered at `$2800` and `$2C00`, 899 bytes each) |
 | `$7E3400-$37FF` | fog-bank HDMA tables (ch2, double-buffered at `$3400` and `$3600`; the lantern table moved to `$7E2800`) |
-| `$7E8000-$8FFF` | battle FX: ch6 window tables `$8000`/`$8400`, particles `$8800`, wave tables `$8C00`/`$8D00` |
+| `$7E8000-$8FFF` | battle FX: ch6 window tables `$8000`/`$8400`, particles `$8800`, wave tables `$8C00`/`$8D00`. In the field: hwfx.asm tables (ch5 `$8000`/`$8400`, ch6 `$8800`/`$8A00`, ch7 `$8C00`/`$8C20`, ch1 swell `$8D00`/`$8F00`) |
 | `$7E9000-$97FF` | battle: enemy-motion HDMA ch3 tables (`EM_TBL`, double-buffered at `$9000` and `$9400`) |
 | `$7E3800` | CHECKPOINT: copy of the save block taken on every map entry (game over "Try Again") |
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
@@ -166,7 +168,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | Ch | Use |
 |---|---|
 | 0 | general DMA (NMI uploads) |
-| 1 | field: flood ripple (mode 3 at `$0D`: BG1HOFS x2 + BG1VOFS x2, so only BG1 ripples; water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood); the fort yard's searchlight (WH0/WH1 per line, mode 1 to `$26`, beam.asm, same buffers; never on a flood map). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt each frame at `$7E6200`); in a Mode 7 battle, BGMODE per line instead (1 on lines 0-31 for the top message window, 0-63 while a list is up; 7 down to line 159; 1 below; bt_mode7.asm) |
+| 1 | field: flood ripple (mode 3 at `$0D`: BG1HOFS x2 + BG1VOFS x2, so only BG1 ripples; water.asm); the `slide` script op (BG1HOFS band, OpSlide in script.asm, shares the flood's buffers, so never during a flood); the fort yard's searchlight (WH0/WH1 per line, mode 1 to `$26`, beam.asm, same buffers; never on a flood map). Battle: backdrop parallax, BG2HOFS per line (bt_backdrop.asm, table rebuilt every four frames, a quarter a frame, at `$7E6200`); in a Mode 7 battle, BGMODE per line instead (1 on lines 0-31 for the top message window, 0-63 while a list is up; 7 down to line 159; 1 below; bt_mode7.asm) |
 | 2 | field: flood tint and surface line (mode 4 at `$30`: CGWSEL, CGADSUB, COLDATA, SETINI=0 per entry; the surface is one line adding the sub screen (BG1 is put on TS while flooded) and one faint fixed-colour line, clipped to the lantern disc on dark maps; tables `$7E6700`/`$7E6780`); fog banks on `fog` maps (mode 2 to COLDATA: green, then red + blue at 3/4, every 2 lines from `FogProfile` + `FogLift` per thickness, scrolled by cam_y + frame/4, tables `$7E3400`/`$7E3600` paired with the light buffer; FogBands in light.asm, pointer via `water_cptr`, so never on a flooded map). LightRestoreCore turns ch2 off first; @fog or WaterRestore turn it back on. Battle: backdrop sky gradient, CGRAM colour 0 per line (mode 3 to CGADD/CGDATA, table in ROM) |
 | 3 | lantern light on dark maps: WH0-WH3 every line (DMAP `$04` to `$26`), double-buffered table in CLOUD_TBL (`$7E2800/$2C00`; dark maps never have clouds). Window 1 = outer circle (`LIGHT_RO`), window 2 = inner circle (`LIGHT_RI`), each edge jittered 0-2 px per line (`LightRim`). BG1/BG2/OBJ are masked outside window 1 (W12SEL `$33`, WOBJSEL `$83`, TMW via `tmw_shadow` = `$13`): black. Colour math (subtract `LIGHT_DARK`) is prevented inside the colour window = window 2: full light inside, a dim ring between. NMI writes TMW from `tmw_shadow` only while HDMA ch3 is on, so battle, menus and lit maps are never masked. On lit maps with the `clouds` flag: cloud shadows, WH0-WH3 per line (DMAP `$04` to `$26`), table in `$7E2800/$2C00`, colour window = W1 OR W2, CGWSEL `$10`. Lit maps listed in `ShaftMaps` (build/shafts.inc from tools/art/shafts.py) get light shafts instead: the same per-line windows from static, map-anchored shapes (`ShapeSets` set N, `light_set` = N*32; set 0 is the clouds) and a warm colour-math ADD on BG1/BG2/OBJ (CGADSUB `$13`, `SUN_R/G/B`; map flag `caustic` turns the clouds into an ADD of `CAUSTIC_R/G/B` with per-row wobble, `light_rx`; the abbey nave's map flag `shaft` is a separate single band, ShaftBuild). **Beams** (the Veil Lantern): `BeamMaps` rows (map, state-0 offset, bytes per state, up to 4 mirror flags, `$FFFF` = none) pick a set by mirror state (bit n = flag n set): `light_set` = base + state * stride, `light_len` = stride (32 on other maps); CloudBuild walks `light_set .. light_set + light_len`; `@put` merges a span into one already on that line in the same window (min left, max right). RAM `light_len`/`light_mg` after `storm_f` |
 | 3 (battle) | Mode 7 battle only: the turret under the Argus lens, WH0-WH3 per line from the static ROM table `M7TurretHdma` (m7_argus.py `turret_lines`), colour window = W1 OR W2 (WOBJSEL `$A0`), CGWSEL `$10`, CGADSUB `$E0` (subtract + half, backdrop only, COLDATA `$E3`): the sky is darkened into a silhouette and the lens (BG1) covers its middle. While a light art tints the screen `BtM7Tick` swaps in `M7WedgeHdma` (a 22-degree cone from the lens to the party) and keeps the tint inside it; other elements tint the whole screen as usual |
@@ -174,8 +176,9 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | 3 (battle) | Mode 1 battles: enemy motion (battle/bt_motion.asm). Mode 3 at `$0D`: BG1HOFS x2 + BG1VOFS x2 per line, run-length table rebuilt by `EmBuild` (segment by segment from the band edges and breathing thresholds, not line by line; skipped when a hash of every band, offset and threshold plus the BG1 scroll equals last frame's (`em_sig`/`em_ok`) and no FX wave runs, since frame overruns drop the bots' taps) (WaitFrame, while `em_on`) into `EM_TBL` (`$7E9000/$9400`); while a battle FX wave or sink runs (`fx_wvn`...) it writes one entry per line adding `FX_WAVEH`/`FX_WAVEV`; the NMI writes `light_ptr` to the channel. Each enemy's band of lines gets the base scroll (`bg1_hofs`/`bg1_vofs`) plus: breathing (lines above `em_th1`/`em_th2` from the feet rise 1/2 px on a 128-frame cycle, per-slot phase) or a +-2 px hover bob (`b_fly`), the attack lunge (HOFS = -`b_offx`, BtAttackAnim moves an attacker 10 px) and a hit shake (`b_shk,x` frames of +-2 px; BtDealDamage sets 12). A line belongs to the first slot whose band covers it. `EmOn` (after BtM7Init, skipped when `m7_on`) / `EmOff`; `em_on` lives in low RAM after `w_mast` because WaitFrame reads it |
 | 4 | window colour gradient: one channel (mode 3 to CGADD/CGDATA), one 1-line entry per scanline rotating through the four text palettes' colour 3 (CGRAM 3/7/11/15), so each changes every 4 lines; one table per window theme (`WinGradPtrs`, tools/art/wingrad.py). It used four channels (4-7) until battle FX r1 |
 | 5 (battle) | battle FX (bt_fx.asm): the boss entry tear (BG1HOFS per line, mode 2) only |
+| 5-7, 1 (field) | field hardware effects (hwfx.asm, see "Field hardware effects"): ch5 window 1 (glow, mode 1 to `$26`) or windows 1+2 (aurora, mode 4), ch6 COLDATA (mode 2), ch7 TM (letterbox, mode 0), ch1 BG2HOFS (swell, mode 2, via `water_ptr`, only when no flood/beam has ch1). The Codex chart uses ch5 for BGMODE and ch7 for TM (static ROM tables) |
 | 6 (battle) | battle FX (bt_fx.asm, `fx_h6on`): WH0-WH3 per line (mode 4 to `$26`, double-buffered tables at `$7E8000`/`$8400`, 899 bytes, `$F0` headers at 0 and 449) for Art shapes (column, beam, rays, letterbox, cone/circle) and death dissolves; the NMI writes `fx_h6ptr`, `fx_w12` (W12SEL), `fx_wobj` (WOBJSEL) while `fx_h6on`. Also the entry iris, and BG2HOFS per line during the boss tear. Off in Mode 7 battles (ch1/ch3 belong to the lens) |
-| 7 | free |
+| 7 (battle) | free |
 
 ## Lighting (field/light.asm)
 - Map flag `dark` (4): window 1 cuts a ragged, flickering circle (radius 60) around the player, and
@@ -280,6 +283,41 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 - **calm**: `enc_table` = 0 until the next map load (Mira's solo walk from the Rime seal).
 - `StageReset` (FieldEnterMap) clears beam, emotes, camera lock, tint, white and sky.
 
+## Field hardware effects (field/hwfx.asm + hwchart.asm, bank $86; stage sub-ops 13-18)
+Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swell). Script commands (scriptc
+`STAGE`): `glow X Y R warm|cold|die|off` (X, Y in map px / 4), `swell ROW AMP|off` (ROW map px / 4),
+`letterbox H|off`, `aurora on|off`, `memory on|off`, `chart in|towers|chain|dark|out`.
+- **glow**: a lamp's flare. Colour window 1 per line is a four-point star round a small disc (`GlowW`, radius 0-63,
+  tools/art/hwfx.py) and colour math ADDS (CGWSEL `$10`, CGADSUB `$13`: not the backdrop) a colour ch6 writes per line
+  (COLDATA twice: red+green, then blue) at the row's level (`GlowL`). It breathes (radius +-2, level 9-16); `die`
+  shrinks it 0.75 px a frame. Prologue: the warm lamp, then the cold blue one, then out.
+- **swell**: BG2 (the ground layer, so the sea) H-scroll per line below a map row; the swell grows 1 px every 10
+  lines to AMP (`SwellTab`: a swell plus a chop) and rolls toward the shore. BG1 pieces (cliff lips) stay put.
+- **letterbox**: ch7 writes TM per line: the bars show only BG3, so the dialogue box still draws over them. Bars
+  slide 2 px a frame.
+- **aurora** (also map flag `aurora` 1024: rime_isle): two ribbons (windows 1 and 2, every 2 lines) drift and
+  breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`); anchored to half the camera.
+- **memory**: the flashback filter: mosaic up (BG1/BG2, not the text), the stage tint 1 (sepia) on or off, mosaic
+  down. Liss's log on rime_top.
+- **chart** (the Ch4 Codex reading, x_ledger): the Mode 7 plane holds the Codex's chart (tools/art/hwchart.py ->
+  build/gfx/hwchart.asm, bank `$DF`: 255 chars, colours 32-127 so BG3's 0-31 still draw text). ch5 BGMODE per line:
+  Mode 7 on lines 0-147, Mode 1 below (the text band; ch7 TM: BG1+OBJ above, BG3 only below); ch4 (the window
+  gradient) stays on. `vista_on` is held so the NMI writes the matrix; ChartTick (WaitFrame) eases the camera,
+  turns the chart, builds the matrix and writes the tower / Clock / chain-lamp sprites (OBJ palette 7, tiles 448+)
+  straight into the OAM shadow, placed with the inverse matrix (1/s from the hardware divider). AnimTick skips while
+  `hw_chart`. `out` leaves through the vista's VistaLeave. Phases: in (Clock gold), towers (light one by one), chain
+  (lamps run from each tower to the Clock under Brindle), dark (lamps and towers go out, the Clock turns red, the
+  chart is dimmed brown by subtraction and the camera closes on the Clock).
+- Life cycle: LightRestore's tail `HwRestore` switches on what's set (glow and aurora only where the map's colour
+  math is free: not dark, night, clouds, shaft, beam, fog, caustic, a tint, white-out, searchlight or sky; glow wins
+  over aurora); `HwPause` turns our channels off before a battle (StartBattle), a menu (MnBegin), a script `flash`
+  (ScreenFlash), `fadewhite`, and the chart; `HwReset` (StageReset, a new map) clears everything. StormTick turns
+  the glow's channels off for a lightning flash and back after (`HwCmRegsL`). The NMI points ch5/6/7 at
+  `hw_p5/6/7` while `hw_live`; HwBuild (WaitFrame) rebuilds the double-buffered tables at `$7E8000-$8FFF`
+  (battle FX RAM, free in the field). RAM: `hw_*`/`ch_*` at `$1700` above the save block (game.inc).
+- ScriptFrame now runs StormTick, so rain falls and lightning strikes during cutscenes on storm maps (not while
+  a stage lighthouse beam is up).
+
 ## Field engine (bank $81)
 - Maps are made of 16x16 metatiles (up to 512 per map), each with a lower layer (BG2), an upper layer (BG1),
   and an attribute (`MT_SOLID 1, MT_WATER 2, MT_COUNTER 4, MT_ENCOUNT 8, MT_DOOR 16, MT_ICE 32`). An `MT_ICE` cell carries the player
@@ -317,7 +355,8 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
   a drift class (clouds, swell) and an optional wobble (heat haze, water). The data keeps every line from 100 down
   (where battlers stand) at depth 0 with no drift or wobble, and interiors at depth 0 everywhere, so the floor
   never slides under the sprites; outdoor far layers sway at 4-5 px (bdkit.finish). `BdBuild` rebuilds the table inside
-  WaitFrame while `bd_on` is set. The field's flood effect owns ch1/ch2 outside battle: battle parks `water_on`
+  WaitFrame while `bd_on` is set, a quarter (56 lines) a frame into the back buffer, swapped in when complete
+  (`bd_half` = next quarter, `bd_sway`/`bd_x` carried; tick += 4 so the speed is unchanged; `BdOn` builds all four). The field's flood effect owns ch1/ch2 outside battle: battle parks `water_on`
   in `bd_wsave`, points `water_ptr`/`water_cptr` (which the NMI writes to the channels) at its own tables, and
   `BdOff` restores colour 0 and the flood when the battle ends.
 - Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`): after the normal setup `BtM7Init`
@@ -381,7 +420,7 @@ Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy a
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
   match `soundbank.py`: driver `$0400-$10FF`, channel arrays `$0200` and `$1100`, sample directory `$1200`,
-  instrument table `$1300`, SFX table `$1480`, samples `$1500-$CFFF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D000`
+  instrument table `$1300` (56), SFX table `$1450` (48), samples `$14B0-$CFFF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D000`
   (field songs, 2 KB), slot B `$D800` (battle songs, 2 KB), echo buffer `$E000-$FFFF` (EDL at most 4; 5 until Dec 14, when the flute's key zones needed the room).
 - **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
   slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into

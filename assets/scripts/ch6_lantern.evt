@@ -63,7 +63,9 @@ script l6_quay_init
   sfx cannon
   shake 16
   text "A flat bang rolls in off the dry sea, and a moment later a chimney on the south terrace folds up and slides into the street."
+  cast tamsin pell osk
   text "Tamsin: That's a long eighteen. Frigate's gun. She's lying off the quay, out of sight in the haze."
+  emote pell question 40
   text "Pell[angry]: They're shelling Veil. They're shelling the Academy. Who shells an Academy?"
   text "Tamsin: Somebody with an order that says no great lamp is lit again. The Meridian left her escort behind to keep it."
   text "Mira[surprised]: Then they know we're coming here."
@@ -76,6 +78,7 @@ siege:
   sfx cannon
   shake 8
 done:
+  uncast
   ret
 
 # street fires and fallen masonry while the frigate shells the town (actors 13-15;
@@ -151,14 +154,17 @@ script l6_f1_enter
   setflag L6_F1
   text "The first floor of the dome is a long gallery of white marble. Brass cables, thick as a man's arm, climb its walls and vanish into the ceiling: the Index Engine's, running up to the Lantern."
   text "From an oculus in the vault a single shaft of daylight drops onto a brass dish and is thrown sideways across the floor, a bar of light at knee height."
+  cast pell
   text "Pell[surprised]: The Lantern's own light. Caught and sent down through every floor. The whole dome is an instrument."
   text "A Proctor is sitting against the wall in a coat gone stiff with old ink, polishing a hand mirror. He gets up when he sees Pell, and doesn't salute."
 done:
+  uncast
   end
 
 script l6_proctor
   if L6_PROCTOR_UP -> done
   text "Proctor: Quine. They said you'd come back. I'm Fenwick. You pulled me out of a drawer in the Index. Filed under Q, for Quarrelsome."
+  cast pell
   text "Pell[surprised]: Oh. Oh, it's you. You were very cross."
   text "Proctor Fenwick: I was cross-referenced. You'd be cross. ...I'm not, now. I've had a month to think about it."
   text "Proctor Fenwick: When you're inside the Engine you see everything it ever catalogued. Every mirror in this dome is in its index. I know how they're meant to stand."
@@ -169,6 +175,7 @@ script l6_proctor
   setflag L6_PROCTOR_UP
   hide 1
 done:
+  uncast
   end
 
 script l6_proctor2
@@ -232,6 +239,7 @@ script l6_ambry
   face 12 down
   text "Proctor-General Ambry is standing on the stair in his good coat with his hands behind his back, as if he were waiting for a lecture to begin."
   text "Ambry: Quine."
+  cast pell tamsin
   text "Pell: Proctor-General."
   sfx cannon
   shake 8
@@ -250,6 +258,7 @@ script l6_ambry
   text "He steps aside. As Pell passes he says, without looking at him: The left mirror on the upper landing. It has always stuck. Kick it."
   hide 12
 done:
+  uncast
   end
 
 script l6_ambry_talk
@@ -266,8 +275,10 @@ script l6_f4_init
   fadein
   text "The top floor under the lantern room. The oculus is directly overhead here, and the dome's light comes straight down onto a prism that throws it both ways along the floor."
   text "Four crystals, four corners. Pell turns slowly round in the middle of the room, counting under his breath."
+  cast pell
   text "Pell[happy]: Four at once. One beam, three prisms, four mirrors. It's a proof. It's a beautiful proof."
 done:
+  uncast
   end
 
 # ===========================================================================

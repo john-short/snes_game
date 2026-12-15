@@ -232,6 +232,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   which is fine for code (symbols) but invalidates saved states and old saves' map ids.
 
 ## Testing traps
+- **Lag frames eat presses.** The pad is read once per game loop (end of WaitFrame). If the loop's work runs past
+  vblank, the game runs at 30 fps or less and a 1-2 frame tap (drive.tap) can fall between reads. Dec 14: battles ran
+  at 15-30 fps (BdBuild about a scanline per line, plus EmBuild, FX and sprites), and Rime isle ran at 30 (aurora build).
+  The bots lost "easy" fights and missed the Rime shrine. Measure before blaming balance: count `bt_frame` (or `hw_t`)
+  per 60 NMIs, or patch `lda #1 / sta nmi_ready` in WaitFrame with a jsl to a hook that latches `$2137` and stores
+  `OPVCT` (`$213D`) to WRAM (end-of-work scanline; 225+ or a wrap = over budget). Any per-line table build
+  (224 lines) must be split over several frames into a back buffer.
 - Enemy names become `ENEMY_*` symbols; datac.py turns anything that isn't a letter, digit or `_` into `_` (`Proctor-General` -> `ENEMY_PROCTOR_GENERAL`).
 - A scripted fight takes its backdrop from the map's encounter group. A boss room with no encounters still needs a quiet group with the right backdrop (`archive_quiet`), or the fight is on the beach.
 - Don't tap A blindly during battle rounds in a scripted player: a stray A picks a command the instant the menu opens. Wait for `bt_mcur` (nonzero = a menu is waiting for input).
@@ -245,6 +252,7 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Map RNG changes move scattered props: a scripted waypoint can become solid. If a chapter script suddenly loops (inn, retreat), check its waypoints against `n.grid(map)`.
 - A silenced hero can't open Arts (the battle shows "Silenced" and returns to the menu). A bot that keeps choosing Arts loops forever: check `b_status` bit `$0008`.
 - `enemy_gfx.py` tile totals vary by a few tiles between runs (set/dict order in the converter): don't treat a small change in that number as an art change.
+- Items are spent when the action runs, not when it's chosen: a bot that checks the bag per member queues the last Tonic for several members ("None left!" x3, a lost turn each). playkit counts the Tonics queued this round.
 - A scripted player that presses A too fast re-triggers NPCs and shrines. Wait until the dialogue isn't `busy()`.
 - **Looks use `RandFx`, game logic uses `Rand`.** Battle FX particles, NPC wander, storm flashes and title embers call
   `RandFx`/`RandRangeFx` (the second state word, rng_state+2). Anything that decides an outcome (encounters, hit and
@@ -514,6 +522,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
   fight per backdrop from a hask boot, pairs.py the numbers). Target |dL| and |dS| <= 0.12.
 
 ## Battle effects (battle FX r1, Dec 14)
+- **`world_on` stays set during a fight from the world map** (scripts and the bots read it as "on the world"),
+  so world-only NMI work must check `bt_on` too (set by StartBattle after the transition, cleared before WorldReenter): the NMI wrote `w_bank` into ch1/ch2's source bank, and the
+  battle's parallax read garbage and its sky gradient scribbled CGRAM (garbled party, magenta horizon; the Rime
+  bot's first sea fight). BtInit also resets OBSEL (the world uses 16x16/32x32 sprites),
+  BG12NBA/BG34NBA/BG3SC and M7SEL to the field's values.
 - **The CPU multiplier's operands are 8-bit.** `$4202`/`$4203` take 0-255; 256 is written as 0 and the product is 0.
   FxGrow returned 256 at full size and every letterbox/column vanished after 8 frames. Cap scale factors at 255.
 - **bt_fx.asm scratch `fx_s`:** the particle spawner owns `fx_s+0..+14` (`s_x`, `s_y`, `s_n` = +4/+6/+12); window
@@ -529,6 +542,30 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - **The sink is per line only** (FX_WAVEV via bt_motion's EmBuild); FxQuake must not also subtract it from
   bg1_vofs or the boss sinks twice as far.
 - **Clear `coldata2/3_shadow` before an entry wipe**: a map's own tint channels otherwise colour the white burn.
+- **An added tint vanishes on pale backdrops** (archive, crypt, belfry: colours near 31 saturate). Light shapes
+  (Lighthouse, Radiance, Prism, Glare) now SUBTRACT outside the window (`CW_OUT` = CGWSEL `$20`) so the shape keeps
+  the backdrop's own light against a dimmed stage.
+- **Whitening must be proportional** (`BtLighten`: each component moves k/32 of the way to 31). Adding the same
+  amount to R, G and B saturates them at different times: the enemy passed through mint and salmon bands.
+- **A full `paltint` flattens a picture** to one colour: the Hermit King's sink left a hard brown silhouette. Use it
+  only with a shatter/erase right after, or not at all.
+
+## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
+- **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with
+  `.virtual x + 2`). A new block placed after `fog_was` silently overlapped `world_on`: the prologue read as the
+  world map and the NMI wrote `w_bank` into ch1's bank. The hw vars live at `$1700`, above the save block (game.inc; script RAM grew into the old spot).
+- **Code changes in banks `$80`/`$81` invalidate every saved state** (the PC in WaitFrame's `wai` moves): rerun
+  the chain before using fx_shots; a stale state shows a black screen and "no fight". stage_test.py boots fresh.
+- **StormTick writes the colour math every flash frame**: anything else using colour math on a storm map must be
+  paused during the flash (StormTick turns the glow's ch5/6 off and calls `HwCmRegsL` after).
+- **Mode 7 with text**: the plane must stay in colours 32+ and chars only (VRAM `$0000-$3FFF`); BG3 (tiles `$4000`,
+  map `$4C00`) and colours 0-31 are untouched, so a per-line BGMODE split gives a working dialogue box under it.
+  AnimTick must not run (it DMAs tile frames into the plane's chars).
+- **The aurora table (112 entries, two ribbons) costs more than a frame**: AurBuild builds it a quarter a frame
+  (`hw_al` next line, `hw_at` frozen time, `hw_ax`/`hw_ay` offsets, `hw_ab` buffer); HwRestore sets `hw_afull`
+  for one whole build.
+- **Keep the backdrop out of an add tint that shares the screen with the letterbox** (CGADSUB `$13`, not `$33`):
+  the bars are backdrop colour and showed the aurora's green.
 
 ## Menus and text canvases (UI review r1 fixes, Dec 14)
 - Saving and restoring the VWF pen state around a second canvas: never restore `vwf_lo`/`vwf_hi`. They are the
@@ -624,6 +661,11 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- **The village tileset is full (1013/1024 tiles).** Brindle can't take new painted pieces (plaza edge,
+  shaped house shadows) without dropping something; prefer map-level fixes there (curves, existing cells).
+- **A per-map look for a shared kit = a tileset variant.** The Halvard decks are `wreck`, `wreck_tar` and
+  `wreck_wet` (ts_wreck.build_wreck(name): deck palette and plank direction differ, everything else is the
+  same art), so hull edges and props always sit on the right deck.
 - Painted rooms (ts_tower_mire / ts_tower_gate): the walk mask `paint_*()['walk']` is per pixel, but the game's
   collision comes from the built metatiles and is coarser at the edges (a ship's rail ring loses a whole cell at the
   ends). Place warps and triggers by the nav grid (`Nav.grid(map)`, which reads the built tileset), not by the
@@ -636,5 +678,13 @@ Add an entry the moment a trap costs you time. Keep each entry to one line: what
 - Portraits outgrew bank `$F7` at about 35 faces (Dec 14). The packer spills whole faces into `$ED` (taken out of
   `TS_BANKS`); `$FC`, then `$EF`, looked free in TS_BANKS but the backdrop packer claimed each on dev the same hour. Before taking a
   bank, grep every packer's BANKS list on the latest dev, not just the one you are editing.
+- A bot "stuck" at a gated passage usually means the gate's talk never ran, not a map change: on gull_2 the bot reached
+  the sluice (40,4) facing right, the turn-up tap was dropped, and the cut stayed flooded ("warp -> gull_2 (30,20)
+  (expected gull_3)" loops). play_ch1 now checks F_DRAINED and retries the talk; check the gate flag in any new bot step.
+
+- Sound memory is full to the byte (samples end about $CFD9 of $CFFF). A new SFX costs its bytes there too; repeat an
+  existing SFX from the script (`sfx cannon`, `wait 14`, `sfx cannon`) rather than writing a long new one. Lowering a
+  sustained zone's storage rate does not always shrink it (the loop must hold whole periods in 16-sample blocks) and can
+  add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).

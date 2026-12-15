@@ -18,7 +18,7 @@ playthrough script, then update STATUS.md (and CONTENT.md if the plan changed).
 3. Flags are created on first use. The build warns about a flag that's tested but never set. List a chapter's flags in the header comment of its .evt.
 4. Write for the box: about 3 short lines. Use `Name: ` to give a box a speaker header, and break pages with `\p`. The build rejects stranded fragments.
 5. Puzzle state that changes tiles (`copytile`) must be re-applied by the map's init script when the player comes back.
-6. Stage it: whoever speaks should be on screen. `party osk 10 9 20 up` + `move 10 up3` walks a member in; `emote`,
+6. Stage it: whoever speaks should be on screen. `cast osk pell` puts members beside Mira in one line; `party osk 10 9 20 up` + `move 10 up3` walks a member in; `emote`,
    `pose`, `pan`, `fadewhite`/`whitein` and `boxtop on` (when the speakers stand low on the screen) do the rest
    (TOOLCHAIN.md). Hide spawned party actors before the scene ends. Look at it with tools/emu/stage_test.py.
 
@@ -51,7 +51,8 @@ writes in place of the generated face. Expression variants take the generated ex
 wherever that expression left the generated face unchanged, so brows, eyes and mouths still move. To finish a face:
 run `cast_construct.py OUTDIR`, copy `OUTDIR/<key>.txt` into `MAPS`, then redraw hair silhouette and clusters by
 hand (light upper-left: `c` lit clusters, `b` mid, `a` partings and the shadow edge, `k` on the bottom/right
-silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob. A hand map does not follow later
+silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, ilse, ambry, wick, teo, rhee, wren, ama, tobiah.
+`cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
 ridge), `nose_w`, `jaw_drop` (the jaw angle's height) and `square` (0 tapered, 1 broad square jaw, negative pointed).

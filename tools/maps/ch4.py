@@ -346,13 +346,22 @@ def pilgrim_road():
             if f < 1:
                 m.set(x, y, 'isle')
     tidy(m, 'isle', passes=4)
-    # the causeway: three slabs wide, straight and 45-degree legs; sunk in places
-    pts = [(17, 71), (17, 63), (11, 57), (11, 46), (18, 39), (18, 29), (13, 24), (13, 12), (18, 7), (18, 0)]
+    # the causeway: three slabs wide, a smooth curve between the old waypoints (early-art r2: it was
+    # straight and 45-degree legs, a stair-step); sunk in places
+    pts = [(17, 71), (17, 64), (13, 57), (11.5, 50), (13, 44), (17.5, 38), (18, 30), (14.5, 24), (13, 16),
+           (15, 10), (18, 5), (18, 0)]
+    P = [pts[0]] + pts + [pts[-1]]
     cells = []
-    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
-        n = max(abs(bx - ax), abs(by - ay))
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        n = int(max(abs(p2[0] - p1[0]), abs(p2[1] - p1[1])) * 4) + 1
         for k in range(n + 1):
-            cells.append((round(ax + (bx - ax) * k / n), round(ay + (by - ay) * k / n)))
+            u = k / n
+            c = [0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * u + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * u * u
+                        + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * u ** 3) for j in (0, 1)]
+            cell = (int(round(c[0])), int(round(c[1])))
+            if not cells or cells[-1] != cell:
+                cells.append(cell)
     sunk = set()
     for (y0, y1) in ((65, 67), (48, 51), (31, 34), (16, 18)):
         sunk.update(range(y0, y1 + 1))
@@ -375,7 +384,14 @@ def pilgrim_road():
                        ('wetp_a', (22, 55))):
         pic(m, nm, al4(x), al4(y))                     # 4-cell grid: the 64-px ground lines up
     # dressing off the road
-    scatter(m, rnd, ('kelp', 'kelp', 'coral', 'staghorn', 'seafan', 'anemone', 'shells', 'fishbones'), 70, 4, 2, 27, 68)
+    # in clusters, not sprinkled evenly (early-art r2): reef patches and wrack lines
+    for (cx, cy) in ((6, 8), (24, 7), (21, 19), (6, 30), (25, 27), (8, 44), (23, 46), (26, 58), (7, 56), (21, 66)):
+        for t in rnd.sample(('kelp', 'kelp', 'coral', 'staghorn', 'seafan', 'anemone', 'shells', 'fishbones'), 6):
+            for _ in range(6):
+                x, y = cx + rnd.randint(-3, 3), cy + rnd.randint(-2, 2)
+                if 1 <= x < 35 and 1 <= y < 71 and m.get(x, y) in MUDS:
+                    m.set(x, y, t)
+                    break
     scatter(m, rnd, ('boulder', 'spire'), 12, 5, 4, 25, 64, clear=2)
     # the pilgrims' shelter, halfway: a ring of stones, the lamp, an old pilgrim
     for (x, y) in ((23, 31), (26, 31), (22, 34), (27, 34), (24, 36)):

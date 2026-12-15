@@ -166,8 +166,8 @@ def board_field(seed, cols=None, w=64, h=32, board=4):
         joints.sort()
         for i, j0 in enumerate(joints):
             j1 = joints[(i + 1) % len(joints)] + (w if i + 1 == len(joints) else 0)
-            tone = r.choice((lt, md, md, md, dk))
-            top = lt if tone != lt else md
+            tone = r.choice((lt, md, md, md, dk, dk))
+            top = lt if tone == md else md
             for xx in range(j0, j1):
                 xw = xx % w
                 for yy in range(y0, y0 + board - 1):
@@ -185,6 +185,45 @@ def board_field(seed, cols=None, w=64, h=32, board=4):
                     kx = r.randrange(j0 + 4, j1 - 4) % w
                     c.set(kx, y0 + 1, gap); c.set((kx + 1) % w, y0 + 1, dk); c.set(kx, y0 + 2, dk)
         c.hline(0, y0 + board - 1, w, gap)
+    return c
+
+
+def flag_field(seed, cols=None, w=64, h=32):
+    """A painted w x h field of irregular flagstones (tiles seamlessly): courses of uneven height,
+    stones of uneven length, a lit top-left edge and a dark joint on each, a few cracked or
+    worn stones, so a stone floor doesn't repeat every 16 px (early-art r2)."""
+    jt, dk, md, lt = cols or FS
+    r = random.Random(seed)
+    c = Canvas(w, h, md)
+    y0 = 0
+    rows = []
+    while y0 < h:
+        hh = r.choice((7, 8, 9)) if h - y0 > 10 else h - y0
+        rows.append((y0, hh)); y0 += hh
+    for (y0, hh) in rows:
+        x = r.randrange(w)
+        start = x
+        while x < start + w:
+            ln = r.choice((9, 11, 12, 14, 16, 18))
+            ln = min(ln, start + w - x)
+            tone = r.choice((md, md, md, dk, lt))
+            for yy in range(y0, y0 + hh):
+                for xx in range(x, x + ln):
+                    c.px[yy % h][xx % w] = tone
+            for xx in range(x, x + ln):                       # lit top edge, joint at the bottom
+                c.px[y0 % h][xx % w] = lt if tone != lt else md
+                c.px[(y0 + hh - 1) % h][xx % w] = jt
+            for yy in range(y0, y0 + hh):                     # joint at the right end, lit left edge
+                c.px[yy % h][(x + ln - 1) % w] = jt
+                if yy > y0 and yy < y0 + hh - 1:
+                    c.px[yy % h][x % w] = lt if tone != lt else md
+            if ln > 10 and hh > 4 and r.random() < 0.25:      # a crack
+                cx, cy = x + r.randrange(3, ln - 3), y0 + 2
+                for k in range(hh - 3):
+                    c.px[(cy + k) % h][(cx + (k // 2) * r.choice((-1, 1))) % w] = jt
+            elif ln > 5 and hh > 4 and r.random() < 0.3:      # grit
+                c.px[(y0 + r.randrange(2, hh - 2)) % h][(x + r.randrange(2, ln - 2)) % w] = dk
+            x += ln
     return c
 
 
@@ -236,7 +275,7 @@ def lit(base, col):
 STYLE = {'interior': 'brindle', 'interior_port': 'gallow', 'interior_veil': 'veil'}
 TOWN_FLOOR = {
     # whitewashed fisher cottage: pale scrubbed boards, an indigo rag rug
-    'brindle': H('#1a1014', '#4a3624', '#74583c', '#94744e', '#b49464',
+    'brindle': H('#1a1014', '#4a3220', '#6c4c30', '#8a6842', '#a48256',     # warmer, a step darker (r2)
                  '#3a3a48', '#545664', '#6e707c', '#8a8a94',
                  '#1e3048', '#2e4c6c', '#4a7092', '#d8c8a0', '#2a1e1a', '#cbb084'),
     # port tavern: tarred dark boards, a green and ochre runner
@@ -299,15 +338,18 @@ def build_interior(outdir=None, name='interior'):
     ts.add('floor_lit', lit(wood, PL_HI))
     # the painted board fields: cells '<pre><bx><by>' laid by map cell (mapkit.floor_field), plus the
     # top-row shade and window-light versions, and every floor prop as a combo over each cell
-    FIELD = {'fw': ('floor', board_field(21)), 'fd': ('floord', board_field(23, [F_DEEP, PL[0], PL[1], PL[2]]))}
+    FIELD = {'fw': ('floor', board_field(21)), 'fd': ('floord', board_field(23, [F_DEEP, PL[0], PL[1], PL[2]])),
+             'fs': ('stone', flag_field(25))}
     for pre, (base_nm, fld) in FIELD.items():
         for by in range(2):
             for bx in range(4):
                 cell = fld.sub(bx * 16, by * 16, 16, 16)
                 ts.add(f'{pre}{bx}{by}', cell)
-                ts.add(f'{pre}s{bx}{by}', shade_top(cell, F_DEEP))
+                ts.add(f'{pre}s{bx}{by}', shade_top(cell, F_DEEP if pre != 'fs' else FS[0]))
                 if pre == 'fw':
                     ts.add(f'{pre}l{bx}{by}', lit(cell, PL_HI))
+                if pre == 'fs':
+                    ts.add(f'{pre}l{bx}{by}', lit(cell, STN[3]))
     ts.add('stone_lit', lit(floors['stone'], STN[3]))
 
     rug = Canvas(16, 16, RUG[1])
@@ -689,25 +731,28 @@ def build_interior(outdir=None, name='interior'):
             cv.vline(x, 10, 3, RUG_GOLD)
     m = Canvas(16, 16); mat_draw(m)
     ts.add('mat', wood, upper=m, attr=DOOR, upper_pri=False, base='floor')
-    for pre, top, out, pave, sill in (('', WTOP, W_OUT, [WTOP[0], WTOP[1], PLAS[0]], TRIM), ('s', STOP, S_OUT, STN[1:], [STN[2], STN[3]])):
-        # the open doorway, looked down into: a worn sill, the door leaf swung back against the
-        # west jamb, and beyond it the sunlit street paving (no more flat pale fill)
+    for pre, top, out, day in (('', WTOP, W_OUT, GLASS[1]), ('s', STOP, S_OUT, S_LIGHT)):
+        # the way out: jambs, a worn sill, and the lane outside in daylight (packed earth, lit toward the
+        # bottom, a doorway shadow at the top) instead of a flat pale panel (early-art r2)
+        earth = (TIMB[1], TIMB[2], PLAS[0]) if not pre else (STN[1], STN[2], STN[3])
         dw = Canvas(16, 16, top[0])
         dw.rect(2, 0, 12, 16, out)
-        for y in range(4, 16):                                # outside: lit paving, joints every 6 px
+        for y in range(2, 13):
             for x in range(3, 13):
-                joint = (y - 4) % 6 == 5 or (x + ((y - 4) // 6) * 3) % 7 == 0
-                c = pave[0] if joint else (pave[2] if y > 6 else pave[1])
-                if y in (4, 5) and K.cheq(x, y) < 0.5:        # the jamb's shadow breaks up into light
-                    c = pave[0]
+                if y < 5:
+                    c = earth[0] if y < 4 or (x + y) & 1 else earth[1]      # the door's shadow on the lane
+                elif y < 9:
+                    c = earth[1]
+                else:
+                    c = earth[2] if y > 9 or (x + y) & 1 else earth[1]      # daylight
                 dw.px[y][x] = c
-        dw.rect(2, 0, 12, 4, sill[0]); dw.hline(2, 0, 12, sill[1])   # the sill step, lit edge on top
-        dw.hline(2, 3, 12, out)
-        for y in range(4, 15):                                # the door leaf, open against the west jamb
-            dw.hline(3, y, 2, top[1] if y % 4 else out)
-        dw.vline(5, 4, 11, out)
-        dw.px[9][4] = W_BRASS if pre == '' else STN[3]
+        for (x, y) in ((5, 7), (9, 6), (7, 10), (11, 9), (4, 11)):         # grit
+            dw.set(x, y, earth[0])
+        dw.rect(2, 0, 12, 2, out)                                          # lintel shadow
+        dw.rect(1, 12, 14, 4, top[1]); dw.hline(1, 12, 14, out)             # sill
+        dw.hline(2, 13, 12, top[0]); dw.hline(4, 14, 8, top[0])            # worn dip
         dw.vline(1, 0, 16, out); dw.vline(14, 0, 16, out)
+        dw.vline(2, 2, 10, top[1]); dw.vline(13, 2, 10, top[0])            # jambs, lit from the left
         dw.hline(0, 0, 2, out); dw.hline(14, 0, 2, out)
         ts.add(pre + 'doorway', dw, attr=DOOR)
 

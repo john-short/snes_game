@@ -296,16 +296,18 @@ try:
     def ready():                            # what a careful player wants before a long walk
         return not low(75) and d.r16('chars', 10) >= 10
     hub_heal()
-    fd = S['F_DRAINED']
-    for _ in range(6):                      # the sluice wheel: a fight that starts on the step can eat the talk
+    def drained():
+        f = S['F_DRAINED']
+        return bool(d.r8('flags', f // 8) & (1 << (f % 8)))
+    for _ in range(4):                      # a fight on the wheel's cell can eat the talk
         while not go(40, 4, careful=True):
             hub_heal()
         n.talk('up', 1, 50); n.finish()
-        if d.r8('spc_song') in FIGHT_SONGS:
-            battle()
-        if d.r8('flags', fd // 8) & (1 << (fd % 8)):
+        if drained():
             break
-        print('  (sluice not turned; again)')
+        print('  sluice talk eaten, retrying')
+    if not drained():
+        raise GameOver('sluice not turned')
     if not ready():
         hub_heal()
     while not go(30, 20, careful=True):

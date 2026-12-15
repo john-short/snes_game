@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, '..'))
 sys.path.insert(0, os.path.join(HERE, '..', 'maps'))
-from playkit import GameOver, Play, save_state  # noqa: E402
+from playkit import Detour, GameOver, Play, save_state  # noqa: E402
 from drive import Driver  # noqa: E402
 from nav import Nav  # noqa: E402
 from nav import ROOT  # noqa: E402
@@ -234,7 +234,10 @@ def play_meridian(p):
     # the stern battery, across the ladder foot (30, 14-15)
     for _ in range(4):                          # a random fight on the way can eat the step
         go(28, 15)
-        d.step('right')
+        try:
+            d.step('right')
+        except Detour:                          # (or send the bot home first)
+            continue
         d.wait(40)
         scene(400)
         if flag('C7_GUNS'):

@@ -265,6 +265,9 @@ What changed and why: docs/ECONOMY.md.
   never-shops run (was 30k with nothing to buy). Boss replays from saved states (10-30 RNG seeds each, party HP
   lost): Index Engine 17%, Vash 26%, Argus 29%, Matron 23-40%, Roc 31-42%, Mire Mother 23-39%, Prime Lens 19-31%
   (before: Matron, Mire Mother and Prime Lens left the party fuller).
+- Boss pass (Dec 15): more HP for the Index Engine, Vash, Argus, Roc, Mire Mother, Prime Lens and Orme; every boss
+  wins 100% over 20 seeds (`boss_balance.py`), median HP left 55-86%. Raising boss attack only added random wipes
+  with the healing bot, so fights got longer rather than spikier. Table in docs/ECONOMY.md "Boss tuning".
 - Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
@@ -297,6 +300,18 @@ What changed and why: docs/ECONOMY.md.
   window light `fwl..`, props as combos `fw..+<prop>`), laid automatically by mapkit.floor_field in
   Map.write; props on rugs stay overlays (mapc puts the rug under them). Tolle House keeps a keeper's
   stores (oil cans, wick rope, a spare lens wheel).
+- Early-art r2 follow-up (Dec 14, the 5-6 areas): room exits are a doorway with jambs, a worn sill and
+  the lane outside in daylight (was a flat pale panel); Brindle boards warmer; stone floors are a painted
+  flagstone field (`flag_field`, cells `fs..`, mapkit.floor_field); Brindle's roads curve (ch1.lane,
+  Catmull-Rom through waypoints), the plaza is a larger ellipse with rounder cobble corners, the headland
+  cliff swings round instead of a box, `clouds` on Brindle; the chapel has flagstones and a morning shaft,
+  the lighthouse rooms slit-window shafts (shafts.py); Gallow's paving is one tone (wear is moss only, no
+  two-tone patches) and buildings drop a shadow on the street below (`quay_sht`, `cobble_sht`); the
+  Halvard's decks differ (`wreck_tar`: gun deck and cabin, tarred planks fore-and-aft; `wreck_wet`: the
+  flooded decks and hold, grey-green sodden planks); the lantern ring's edge wobbles in 2-3 line runs
+  instead of per-line jags (read as scanlines); the pilgrim causeway is a smooth curve and its props sit
+  in clusters. Open: Gull Cave wet/dry floor and taller north faces; Brindle house shadows still cell
+  rectangles (the village tileset is at 1013/1024 tiles); the plaza edge still steps at cell corners.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -553,6 +568,21 @@ What changed and why: docs/ECONOMY.md.
 - Open: the precinct water is a straight horizontal line (the flood effect), no splash or wade sound; the race has no
   on-screen timer; the court's south gate still warps to the Ch2 flats; roused sisters show again if you go back
   down to the court during the race. Length: the precinct now takes ~4-6 min (was ~2).
+
+## Hardware showcase r1 (presentation review r1, part 3; milestones/hw-showcase-r1/, Dec 14)
+- Field hardware-effects engine on free HDMA ch5-7 (field/hwfx.asm): lamp flare (window star + per-line colour
+  add, breathing), sea swell (BG2 H-scroll per line), letterbox (TM per line, text still shows), aurora curtains
+  (two window ribbons, per-line colour), flashback filter (mosaic + sepia).
+- Prologue: rain and lightning now run through the scene, the storm sea heaves under the headland, the lamp's warm
+  flare turns cold blue and dies when the lamp goes out.
+- Ch4 finale: the Codex reading plays over the book's Mode 7 sea chart (field/hwchart.asm): it turns as the
+  passages are read, the five towers light, a chain of lamps runs to the Clock under Brindle, then all go dark
+  and the chart reddens as the camera closes on the Clock. Text stays readable via a BGMODE split.
+- Ch6 finale: aurora over the Rime isle, letterbox on the arrival, Liss's log read as a sepia flashback.
+- Battle re-review r2 fixes: Lighthouse/Radiance/Prism/Glare light shapes visible on pale backdrops, Hermit King
+  sink keeps its colours, hue-true whitening, Riptide wash capped, damage numbers 40 frames.
+- Open: the flare is a flat-coloured star (no radial falloff across a line); aurora only on rime_isle; Mire fog
+  banks thinning floor by floor not yet done; letterbox used only at the Rime arrival so far.
 
 ## Battle FX r1 (presentation review r1, battle part; milestones/battle-fx-r1/, Dec 14)
 - Every Art has its own effect (27 party Arts, enemy Arts, items): HDMA window shapes (Glimmer column, Radiance rays,
@@ -1026,6 +1056,12 @@ Fix order steps 1-6 done (re-review requested):
   attack 64 ms, cello 40 ms, choir 64 ms; tools/audio/vibcheck.py limits V on winds, bowed and voice (flute at most
   V22,6,30: +-9 c at 4.7 Hz after 150 ms) and softened 42 settings. ARAM: the echo buffer is now $E000-$FFFF (EDL at
   most 4; the eight songs at #echo 5 moved to 4), song slots $D000/$D800, samples up to $CFFF.
+- Ch7 M2 and Ch8 finale audio check (Dec 14): a song-change log through the whole play_ch8 run shows the clock maps,
+  the Regulator, the Warden's arms and face on `warden`, keeper_v1-v4 one per Sing, the ending on ep_night after a
+  silence, the epilogue towns (port, varrin, abbey, road, veil, tamsin, home), keeper at dusk, then `credits` (about
+  150 s of pages, then The End waits) and the title. New SFX: `swing` (a pendulum bob passing, before each p8_bob
+  catch), `clash` (steel before the Corvane duel); the Meridian battery fires `cannon` twice. Room for them: the
+  instrument table holds 56 and the SFX table 48 (driver.asm map; soundbank.py stops past either).
 - Fight-song brightness and SFX levels (Dec 14, renders milestones/sfx-r1): regulator (pizz up an octave,
   woodblock o5, marimba tick, lighter bass and timpani) centroid 534 -> 674 Hz, meridian_guns (horn pad up an
   octave, hats up, kick, bass and timpani down) 503 -> 644 Hz; both in the boss band. SFX levelled on the A-weighted
@@ -1401,8 +1437,20 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   shock ring, the treble and middle bells ring smaller), the Shoals capture (a searchlight finds the party, white-out).
 - Brindle morning (Interlude B) heals the party (Mira slept round the clock); the chain bot met a sea fight on the way
   to the Rime with Tamsin at 74 HP and lost.
-- Open: Ch1-5 talk scenes still mostly text (Halvard hold, Durrow's office, the Abbess, Codex reveal, Hob after Argus,
-  Skerry names, Lantern square); Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora.
+- Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
+  FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r2 (Ch1-6 + Interludes A/B, shots milestones/staging-r2, Dec 14)
+- `cast`/`uncast` (scriptc sugar over `party M 0 near player`): the members who speak appear on free cells beside Mira
+  and are hidden again before the scene ends; `osk`/`pell`/`tamsin` are run-time actor names for move/face/emote/pose.
+- Every Ch2-6 and interlude scene where Osk, Pell or Tamsin speak now has them on screen (auto pass, then hand
+  checks), with emote bubbles on questions, shouts and silences. Hand-staged: Ch1 (wake, Rhee, lamp, crates, Gull
+  boss, journal), Ch2 Wreck shrine/capstan/Osk/gossip, the Tern standoff (pan, party steps up, stood-down poses),
+  Hask elders, Tamsin's bunk (sit/lie/zzz), Hob's bedside, the Rime seal (party round Mira, she steps through alone),
+  Solenne's study (party in from the start, Hob's letter read in sepia).
+- `calm` (sub-op 12) stops random fights for the rest of a scene's map (Mira alone after the Rime seal).
+- Open: Ch1 prologue and Ch2 quay remain light; heavy talk scenes still worth hand polish (Veil inn, Corvane cells,
+  oubliette, Lantern ambry, tide call, Brindle Teo). Ch7+ staged as it lands.
 
 ## Hardware showcase (DESIGN.md 6c)
 - Done: dark-room spotlight (HDMA window), battle window gradient, battle mosaic, battle backdrop HDMA sky gradients (CGRAM colour 0 per line) and per-line parallax (camera sway, drifting clouds and swell, heat and water wobble), #5 the Argus searchlight over the fort yard (HDMA window wedge, Ch5), #7 the Mode 7 lens boss (the Argus, Ch5: Mode 7 over a mid-screen mode split).
