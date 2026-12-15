@@ -161,13 +161,18 @@ def inn():
     m.rect(6, 5, 4, 3, 'rug_c')
     m.block(6, 6, [['table_l', 'table', 'table_r']])
     m.set(7, 5, 'candles'); m.set(9, 5, 'chair')
-    for by in (4, 7):
-        m.set(12, by, 'bedr_top'); m.set(12, by + 1, 'bedr_bot')
-    m.set(12, 6, 'lamp'); m.set(11, 9, 'trunk')
+    # one bed in the east corner by its nightstand, the second down on the lower floor with a
+    # wardrobe and a trunk at its foot, the cider barrels Pell hides in beside it (early-art r4:
+    # the lower floor was empty and the beds stood in one row down the east wall)
+    m.set(12, 4, 'bedr_top'); m.set(12, 5, 'bedr_bot'); m.set(11, 4, 'night')
+    m.set(12, 6, 'lamp')
+    m.set(10, 8, 'bed_top'); m.set(10, 9, 'bed_bot'); m.set(11, 8, 'night_t')
+    m.set(12, 8, 'wardrobe_top'); m.set(12, 9, 'wardrobe_bot'); m.set(11, 9, 'trunk')
+    m.set(9, 9, 'barrel'); m.set(8, 9, 'stool')
     m.block(3, 8, [['counter_l', 'counter_taps', 'counter_r']])
     m.set(3, 7, 'keg'); m.set(3, 6, 'books'); m.set(3, 9, 'plant')
     m.npc(4, 7, 'villager_m2', 'down', 'still', 'vi_keeper')           # 1: Corran the innkeep
-    m.npc(10, 8, 'pell', 'down', 'still', 'vi_pell', 'unless PELL_JOINED')   # 2
+    m.npc(9, 8, 'pell', 'down', 'still', 'vi_pell', 'unless PELL_JOINED')   # 2
     m.init = 'vi_init'
     window_light(m)
     m.write()
@@ -185,7 +190,8 @@ def study():
     for x in (3, 4, 8, 9, 10):
         m.set(x, 3, 'shelf_top'); m.set(x, 4, 'shelf_bot')
     m.set(STUDY_STAIR[0], STUDY_STAIR[1], 'wstairs_up')
-    m.rect(4, 5, 5, 3, 'rug')
+    m.rect(5, 5, 3, 3, 'rug')            # clear of the shelves', dresser's, table's and mat's cells (an overlay
+                                         # beside a rug can take the rug as its ground and open its border)
     m.set(6, 6, 'desk'); m.set(7, 6, 'chair'); m.set(5, 6, 'candles')
     m.block(9, 7, [['table_l', 'table', 'table_r']])
     m.set(10, 6, 'chair'); m.set(10, 8, 'stool')

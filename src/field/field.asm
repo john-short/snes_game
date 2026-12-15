@@ -313,9 +313,17 @@ CameraFollow:
  phy
  lda actor_x
  ldy cam_lock            ; a scripted pan (stage op pan) holds the camera on cam_cx/cam_cy
- beq +
+ beq @free
  lda cam_cx
-+
+ bra @cx
+@free:
+ ldy map_id              ; the pendulum shaft: the camera sits halfway between the party and the pendulums'
+ cpy #MAP_CLOCK_PENDULUM ; line, so a bob's whole arc stays on screen at every ledge (Ch8 art r4)
+ bne @cx
+ clc
+ adc #PEND_CAM_X
+ lsr a
+@cx:
  sec
  sbc #120
  bpl +

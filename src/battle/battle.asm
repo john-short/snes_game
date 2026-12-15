@@ -230,6 +230,7 @@ BtInit:
  sta bt_active
  jsr BtStatusReset       ; the status canvas starts blank: draw every row
  jsr BtDrawStatus
+ jsr BtHideCommandBox    ; the empty command window from the start (no hole beside the status)
  jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)
  jsr EmOn                ; enemy motion (not in Mode 7)
  jsr BtDrawSprites
@@ -470,19 +471,20 @@ BtSetupEnemy:
 
 ; X = slot*2: upload the enemy's picture (shared if already loaded) and
 ; write it into the BG1 shadow map with palette (slot-2).
-; party slot positions: centre x and feet y (slot 0 at the top). A checker of
-; two columns 46 px apart, feet rows 106-152 (the last on the status window's top
-; edge). Dec 15: the top row was at y 92, which is the wall, shelves or horizon in
-; about 20 of the 32 backdrops (Mira looked like she floated); every backdrop's
-; floor starts above y 106 except gate_cave (party_backdrop_check.py FEET=... to
-; try rows). Same-column members are 32 px apart, so the front member's head
-; overlaps the feet of the one behind (drawn in front, the usual SNES stagger);
-; the wider columns keep the right column's weapons off the left column's heads,
-; and a right-column member's 13 px step forward (BtAttackAnim) stays clear.
+; party slot positions: centre x and feet y. r6 (Dec 15): one staggered line,
+; x 172/194/216/238 left to right = Mira, Pell, Osk, Tamsin, with the back pair
+; (Mira, Osk) at feet 134/138 and the front pair (Pell, Tamsin) at 150/152 (the
+; last on the status window's top edge, bt_draw BTS_WROW). Why: the old two
+; columns (182/228, feet 106-152) put feet on heads, and the top row hid behind
+; the Arts/Item list (rows 1-11, to y 96) and the victory panel (to y 88).
+; Every hero now stands with its head below y 95 and its feet on the floor of
+; all 32 backdrops (tools/art/party_backdrop_check.py; FEET= / POSX= to try).
+; Mira's 13 px step forward (BtAttackAnim) ends at x 135, clear of a lone large
+; enemy (datac LARGE_RIGHT 136).
 PartyPosX:
- .dw 182, 228, 182, 228
+ .dw 172, 216, 194, 238
 PartyPosFeet:
- .dw 106, 121, 138, 152     ; feet rows; the last one sits on the status window top (bt_draw BTS_WROW)
+ .dw 134, 138, 150, 152     ; feet rows (slot order Mira, Osk, Pell, Tamsin)
 
 BtPlaceEnemyGfx:
  .ai16

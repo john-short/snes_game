@@ -312,6 +312,8 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r4 fixes: shaft camera keeps each bob's arc on screen, bob floor shadows, wheel spokes turn with the rim,
+  Warden glow ~0.22 luma at the floor line and `M7ClockRingHdma` gold floor ring (build thread wires ch3).
 - Play r2 Hall/wells: each statue drawn to its plaque, a keeper's relic by every plinth (Edda's sou'wester, the
   Gale Rock anchor board, Tobiah's log, the Varrin oar, Liss's red mitten, the Veil books, Odile's basket, Maren's
   buoy, Pip's cap, the Colls' one lamp, Hob's fish basket, Bran's bundle, the mason's chisel at the empty plinth);
@@ -432,6 +434,16 @@ What changed and why: docs/ECONOMY.md.
   pier and quay stone (`ston` ramp on the parchment key), and a furnished Solenne's study (plaster and timber,
   five bookcases, desk under a wall lamp, chart table, rug). A kerb or cut corners on the apron cost 7-12
   tiles, so it is a plain cell-aligned square.
+  Early-art r4 notes (r4: north 7.5, quay 6.5, rooms 7; Dec 15): standing water (`cwat` ramp, 5-bit
+  safe) in a channel down the canal with wet silt either side (the boat floats; the plate-cracked mud read as
+  paving), in the fountain basin, and in the harbour past the quay (silt strip under the sea wall, the fish
+  quay runs on to its face as a pier); bollards on the sea-wall coping 11 cells apart (one phase of the
+  22 px block bond, so one cell each) with the two boats tied off to them; the hall-to-bridge processional
+  slabs are two staggered files (`axis_slabs`) instead of the slab texture cut mid-block. Waterline glints
+  repeat every 16 px (a `% 7` pattern cost 14 tiles a row). Budget: north 1023 + void = 1024 (full; the
+  ochre house lost a window box), quays 1022. Not done for lack of tiles: plaza variety, lower-left fill.
+  Rooms: the inn's second bed is on the lower floor with a nightstand, wardrobe, trunk and Pell's cider
+  barrel (Pell stands at 9,8); the study rug is 3x3 at 5,5 with no shelf, dresser, table or mat beside it.
 - The Halvard (Ch2, six decks) painted whole with the town kit (Dec 15, tools/art/ts_halvard.py, plans in
   halvard_plan.py; early-art r3 rated it 6): world-periodic planks with one tone per board length (no
   blotches), two-cell bulkheads with beam lip, strakes, ribs every 32 px, trenails and a tar line (weed and
@@ -441,8 +453,8 @@ What changed and why: docs/ECONOMY.md.
   Budget: wreck 349, wreck_tar 273, wreck_wet 667 tiles. The boom puzzle still copies the spar cell 14,18.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
-  with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
-  the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
+  with benches), Veil (bookcases on the back wall, reading table, one bed in the east corner and one on the lower
+  floor by the barrels, Corran's desk by the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
   (ts_interior style 'veil': ashlar wall tops, lit inner lip; Dec 15). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
   light spill fanning in from the door.
 - Gallow town redraw (Dec 15, thread "Redraw Gallow town to Veil's standard"; early-art r3 rated it 6): painted
@@ -526,6 +538,13 @@ What changed and why: docs/ECONOMY.md.
   racks. Quarterdeck: a 34 px wheel on its post, `taffrail`, a west `ladders` entry. Lamp pools have a ragged
   2-line edge (shafts.pool). Open from r2: broadside flash (battle FX thread), boss scale, Key Light direction,
   stair caustic, sluice props, the deck backdrops' repeated window wall.
+- Art review r3 fixes (Dec 15, milestones/ch7-towers-art-r3/): the Meridian's hold fights on its own `meridian_hold`
+  backdrop (group `hold_quiet`); Skerry lava channels are drawn wholly in palette 5 (core, ember, deep red, crust,
+  crust islands, warm dithered banks; a mixed tile went to the unify palette and read as a flat yellow ribbon);
+  Rime glaze zones are organic blobs off the walls, the seal an icicle curtain, the ice sheet's sheen soft noise (no
+  diagonal stripes); Lantern halls get a dark marble border band and an inlaid compass star (`compass_decal`);
+  backdrops: Gale's top is an open storm loggia, the Mire tower is broken off at the top, the Rime hung with
+  icicles and drifted with snow, so the four Ch6 drums no longer read as one recoloured room.
 - Ch7 art r2 leftovers (Dec 15): the stair's `caustic` draws its own 24 thin drifting ripples (shafts.CAUSTIC,
   `CausticSet` in light.asm) instead of the cloud plates; the sluice's pads are rectangular lock platforms on the
   16 px grid with a ledge face, lever chains to the walls, sunk slabs and weed (gate_hi 1019 -> 772 tiles); the deck
@@ -818,6 +837,13 @@ What changed and why: docs/ECONOMY.md.
   Quantity box no longer erases the list frame. Play time now counts in battles (NMI clock). The "ab attacks!"
   report was a cropped review sheet, not a game bug: every enemy name prints whole (longest + " attacks!" fits
   the 224 px bar). Ailment icons stay white (an OBJ overlay needs OBJ tiles and a palette the FX thread uses).
+  UI review r3 (7.5/10, milestones/ui-r3) fixes (Dec 15): P1 list latency: VwfPutChar rewritten (one pass, shift
+  table, same pixels), VwfClear by DMA, 160-tile NMI upload: Item list open 18 -> 8 frames, Arts 10 -> 6, scroll
+  15 -> 6 with no torn frame. P2: equip Lck row off the frame; empty command window during actions and at battle
+  start (no hole); save detail "Chapter n: title"; Options help on one line and a gap under each label; the list
+  window ends at y 71 and the description strip is cols 1-19, so the heroes (heads y 95+, x 148+ after the battle
+  party respacing) and their turn markers (y 82+, x 164+) stay visible (8 item/Art descriptions shortened to fit
+  136 px). Open: shop per-member change, P3 list.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -862,6 +888,9 @@ What changed and why: docs/ECONOMY.md.
   Osk's harpoon dark red with an amber edge, warm dark trousers, tail shorter and curling up; smears are wedges
   from the hand; per-hero victory beat 2 and per-hero cast poses; Tamsin's wind-up cocked by the shoulder, a 7 px
   muzzle flash.
+- Battle party r6 (milestones/battle-party-r6): party slots re-laid as one staggered line (x 172-238, feet
+  134-152) so no feet sit on heads and no hero hides under the Arts list or victory panel (battle FX review r3 P1s
+  6-7); smears are thin unlined crescents traced by the weapon tip.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
