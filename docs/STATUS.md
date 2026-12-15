@@ -683,6 +683,12 @@ What changed and why: docs/ECONOMY.md.
   pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
   overwrite prompt (No keeps, Yes writes), load after a reset.
+- Round 4 (Dec 15): battle menu stalls: the status window and command box are cached and repaint only what
+  changed (tap stall histogram 3-7 frame runs gone: 13x3, 3x5, 3x7 before, none after). Save files carry meta
+  (FORMATS.md): version, chapter, build stamp, location; saves from other builds show "Older save"/"Older build".
+  UI review r2 P1s: cancelling a battle list keeps the command cursor on Arts/Item; battle lists appear whole
+  (rows, cursor, description) on frame ~10 after A instead of in three steps up to frame ~17; B back to the
+  command box redraws on the next frame (was 8 blank frames).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
@@ -807,9 +813,15 @@ What changed and why: docs/ECONOMY.md.
   island and rises only with Lock shut and Turn back (G7_SN = L3 and not L2), so 1-2-3 in order leaves the party on
   the east island and they must cross back and undo Turn. The halls are padded by 5 rows (ch7.py SLUICE_PAD); two
   drowned columns and the scum patch went to fit the extra slab tiles in gate_hi's 1,024.
-- Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now); a deck
-  backdrop (the Meridian fights use `seabed`); Corvane's half-HP lamp phase; the optional reliquary; the deck isn't
-  listing; play_ch8 should chain from ch7.state (it still starts standalone).
+- The hold and more chests (play review r1 P2, Dec 15): the gun deck's grate (26-27,14, script c7_hatch, after Brask
+  stands the crew down) drops into the Meridian's hold (map gate_meridian_hold, painted room `gate_meridian_hold`,
+  tileset gate_hold, `dark`). Mattock and Varley, the two marines Ibbs names on the causeway (c7_marine now speaks as
+  Ibbs), stand drowned in the hold; talking to them is a gate3 fight, then the coats scene (G7_HOLD). Chapter chests
+  went from three to six: smelling salts x3 on the gun deck (13,17), Starwater in the hold (20,13), tide draught x2 on
+  the Lock island (28, 17+pad). The bot does not visit the hold.
+- Not done: the guns as showcase #10 (gun ports as sprite targets; the battery is the bombard picture for now);
+  Corvane's half-HP lamp phase; the optional reliquary; a listing deck. (The deck backdrops `meridian`
+  and `meridian_qd`, the hull redraw (bow and stern ends) and play_ch8 chaining from ch7.state are done.)
 
 ## Chapter 7: the Seabed Gate, milestone 1 (first pass, built Dec 14)
 - Opening: `c7_home` (assets/scripts/ch7.evt), called from s6_tolle_init after `b6_home` once CH6_END is set (the

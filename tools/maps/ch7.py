@@ -142,6 +142,7 @@ def gate():
         m.sign(lx, ly + PAD, f'c7_lever_{k}')
     m.npc(21, 30 + PAD, 'lantern', 'down', 'still', 'c7_shrine')   # by the gangway in: the halls fight hard
     m.npc(4, 21 + PAD, 'lantern', 'down', 'still', 'c7_shrine')    # the Turn lever's island (cut off once the west walk sinks)
+    m.chest(28, 17 + PAD, 'tide_draught', 2)                     # the Lock lever's island
     m.init = 'c7_sluice_init'
     m.write()
 
@@ -159,7 +160,21 @@ def meridian():
     m.npc(18, 19, 'marine', 'up', 'still', 'c7_m_down', 'unless G7_DECK')      # 2, 3: the marines who lay down arms
     m.npc(31, 18, 'marine', 'left', 'still', 'c7_m_down', 'unless G7_DECK')
     m.npc(28, 13, 'brask', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 4: Lieutenant Brask
+    for x in (26, 27):
+        m.sign(x, 14, 'c7_hatch')                   # the hatch coaming: down to the hold (optional)
+    m.chest(13, 17, 'smelling_salts', 3)
     m.init = 'c7_deck_init'
+    m.write()
+
+    # ---- the hold (optional): Mattock and Varley, the drowned marines the causeway sentry named ----
+    m = room_map('gate_meridian_hold', 8, encounters='gate_quiet', music='SONG_MERIDIAN', title="The Meridian's hold",
+                 flags='dark')
+    for x in (10, 11, 12, 13):
+        m.warp(x, 8, 'gate_meridian_1', 26 + (x > 11), 15, 'down')
+    m.npc(4, 13, 'marine', 'right', 'still', 'c7_drowned', 'unless G7_HOLD')    # 1, 2: Mattock and Varley
+    m.npc(5, 15, 'marine', 'right', 'still', 'c7_drowned', 'unless G7_HOLD')
+    m.chest(20, 13, 'starwater', 1)
+    m.init = 'c7_hold_init'
     m.write()
 
     # ---- the quarterdeck: the great lamp; Corvane ----
