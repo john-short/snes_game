@@ -8,98 +8,99 @@ expression did not change the generated face (so brows, eyes and mouth still mov
 """
 
 MAPS = {}
+# mira, pell and tamsin: from tools/art/repaint.py (own head painted at 8x), then hand-cleaned here.
 
 MAPS['mira'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-k.............................................kk
-k.................kaabbbbaak...................k
-k..............kabbccccbbbbak..................k
-k............kabcccccccbbbbbak.................k
-k...........kbccccbbcccbbbbbak.................k
-k..........kbcccbbbccccbbbbbbak................k
-k..........bcccbbbcccbbbbbabbbak...............k
-k.........kbccbbbccbbbbbaabbbbbak..............k
-k.........bccbbbccbbbbaalabbbbbaak.............k
-k.........bcbbbccbbbbaallllabbbaak.............k
-k.........bcbbcbbbbaallllllabbbaabk............k
-k.........bbbcbbbballhhllllllabaabk............k
-k.........bbccbbbalhhhhlllllllababk............k
-k........kbbcbbabaallllhlllllllcabk............k
-k........bbcbbaaaallllaaalllllaabak............k
-k........bbcbbaaalllkammmllllmmmbak............k
-k........bcbbbaallllmkkkkklllmkkkkk............k
-k.......kbcbbablllllkWykWllllmyykkk............k
-k.......bbcbaabllllllmssmllhllymabk............k
-k.......bbcbabbllllllllllllhmlllak.............k
-k.......bcbbabbllllllllllllhmlllak.............k
-k......kbcbbabbllllllllllllhmlllak.............k
-k......bbcbaabclllllllllllllmlllk..............k
-k......bcbbabcclllllllllllllmllkk..............k
-k.....kbcbbabccllllllllllsllmllk...............k
-k.....bbcbaabccllllllllllllmlllk...............k
-k.....bcbbabbccllllllllllllllllk...............k
-k.....bcbbabbcclllllllsllmlmllsk...............k
-k.....bcbaabbccclllllllmsssssmmk...............k
-k.....bbbabbbcccclllllllhhhhhlsk...............k
-k.....bbaabbbcccccslllllllllllsk...............k
-k.....kbabbbccccccsssllllllllskk...............k
-k.....kbabbbccccccsssssslllsssk................k
-k.....kkbabbccbzzzsssssssssssyyk...............k
-k......bbbzzzzzzzzsssssssssssxyyyyyyk..........k
-k......zzzzzzzzzysssssssssssyxyxyyyyyyyk.......k
-k...zzzzzzzzyyyyysssssssssssxyxxxxxxyyyyyyk....k
-k..zzzzzzyyyyyyyyyyymmmmmmsyxyxxxxxxxxxyyyyyyk.k
-kzzzzyyyyyyyyyyyyyyzmmmmmmsyyyxxxxxxxxxxxyyyyyyk
-kzzyyyyyyyyyyyyyyyyzmmmmmssxyyxxxxxxxxxxxxxxyyyk
-kzyyyyyyyyyyyyyyyyyyzmmmmsyxyyxxxxxxxxxxxxxxxxyk
-kyyyyyyyyyyyyyyyyyyyzmmmmsxyyyxxxxxxxxxxxxxxxxxk
-kyyyyyyyyyyyyyyyyyyyyzmmmsxyyyxxxxxxxxxxxxxxxxxk
-kyyyyyyyyyyyyyyyyyyyyzmmmxyyyyxxxxxxxxxxxxxxxxxk
-kyyyxxxyyyyyyyyyyyyyyyzmmxyyyyxxxxxxxxxxxxxxxxxk
+kk............................................kk
+k..............................................k
+k....................bbbbbbk...................k
+k................bbbbccccccbbak................k
+k...............bbcccccccbbbbabk...............k
+k..............bbcccccbbbbbbbbbbk..............k
+k..............bcccccbbbbbbbbbbbck.............k
+k...........aabcccccbbbbbbbbbkkbcbk............k
+k...........abbcccccbbbbbbbblk.kbbk............k
+k..........aabbccccbbbbbbbhlllk.kbk............k
+k..........aabbccccbbbbbhhhllllk.kk............k
+k..........aabbcccbbbhhhhlllllllk..............k
+k.........aaabccccbllllllllllllllk.............k
+k.........baabccccblaaaalllllaaallk............k
+k........abbbbcccbballllllllllmmllak...........k
+k........abbbbccbblmkkkkkkllmkkkkmak...........k
+k.......abbbbbccbblkWWWyWkllmWyykmak...........k
+k.......abbbbbccbblmWyykWlllmmkkmmak...........k
+k.......abbbbbccbllllmmmllllmmmmmaak...........k
+k.......abbbbbcbbllhhhhlllllmmmmmaaak..........k
+k......aabbbbbcbbllhhhhlllllmmmmmmaak..........k
+k......aabbbbbcbbllhhhhlllllmmmmmmaak..........k
+k......abbbbbbbbblllhllllllllmmmmaaak..........k
+k......abbbbbbbbbllllllllllmmmmmmaaak..........k
+k......abbbbbbbbbllllllllllllmmmmaaak..........k
+k......abbbbbbbbbllllllllllllmmmmaaak..........k
+k.....aabbbbbbbbkkmllllmlllllmmmaaaak..........k
+k.....aabbbbbbbbk.mmllllssssslmaaaaak..........k
+k.....aabbbbbbbbk.smlllllhhhllmaaaaak..........k
+k.....aabbbbabbbk.msmmllllllmssaaaakk..........k
+k.....aabbbbabbbk.msssmmmmmmsssaaaak...........k
+k.....aabbbbabbbk.mmsssssssssssaaaak...........k
+k.....aabbbbabbbk.mmmmssssmssssaaaak...........k
+k.....aabbbbabbbbzyyyyymyyyyyyyaaaak...........k
+k....aaabbbbabbbzzymmmmmmmssyxyyyaayk..........k
+k....aaabbbbabaayyzmmmmmmmssyxyxyyyyyyyk.......k
+k...zaaabbbbaaaayyzymmmmmmssxyxxxxxxyyyyyyk....k
+k..zzaaabbbaaaayyyyymmmmmmsyxyxxxxxxxxxyyyyyyk.k
+kzzzzaaaabbaaaayyyyzmmmmmmsyyyxxxxxxxxxxxyyyyyyk
+kzzyyaaaaabaaaayyyyzmmmmmssxyyxxxxxxxxxxxxxxyyyk
+kzyyyaaaaaaaaaayyyyyzmmmmsyxyyxxxxxxxxxxxxxxxxyk
+kyyyyyaaaaaaaaayyyyyzmmmmsxyyyxxxxxxxxxxxxxxxxxk
+kyyyyyyaaaaaaaayyyyyyzmmmsxyyyxxxxxxxxxxxxxxxxxk
+kyyyyyyyaaaaaayyyyyyyzmmmxyyyyxxxxxxxxxxxxxxxxxk
+kyyyxxxyyaayyyyyyyyyyyzmmxyyyyxxxxxxxxxxxxxxxxxk
 kkxxxxxxyyyyyyyyyyyyyyzmsyyyyyxxxxxxxxxxxxxxxxkk
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 """
 
 MAPS['pell'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-k.....................k.......................kk
-k...............k.....kck...k..................k
-k..............kck...kcbk.kck..................k
-k.............kccbk.kccbkkcbk..k...............k
-k...........k.kcccbkkccbbkccbkkck..............k
-k..........kckcccccbccccbbcccbbcbk.............k
-k..........kcccccccccccbbccccbbbbk.............k
-k.........kccccbbccccccbbcccbbbbbk.............k
-k.........kcccbbbccccbbbbccbbbbbak.............k
-k.........kbcbbaabbcbbbbbbbbbbbbak.............k
-k.........bbbbalabbbabbbbabbbabak..............k
-k.........bbbbalaallabhbballbaabk..............k
-k.........bbaaalllhhlabhhllllabkabk............k
-k.........baaaclalhhhhhlllllllllllk............k
-k.........aabbcaallllhhlllllllllllk............k
-k.........kbbbcaalllllllllllllllllk............k
-k..........bbblaalllmaaalllllmaallk............k
-k..........bbbballllkkkklllllmmmlkk............k
-k..........mmmaalllkWxxWkllllmkkkk.............k
-k..........mmmlllllkWxkWklhllmxkkk.............k
-k.........mmsmllllllmkkmllhmllxmkk.............k
-k.........kmssllllllllllllhmllllk..............k
-k..........msmllllllllllllhmllllk..............k
-k..........kmmllllllllllllhmllllk..............k
-k...........kklllllllmlllllmllllk..............k
-k...........k.lllllmllmllllmlllkk..............k
-k.............llllllllllsllmlllk...............k
-k.............llllllllllllsllllk...............k
-k.............lllllllslllllllslk...............k
-k.............kkklllllkWWWWWklkk...............k
-k................klllllssssslkk................k
-k.................sllllllllllk.................k
-k.................ssslllllllsk.................k
-k..............zzzssssssllssssyk...............k
-k.........zzzzzzzzssssssssssssyyyyyyk..........k
-k......zzzzzzzzzzysssssssssssyxxyyyyyyyk.......k
-k...zzzzzzzzzyyyyysssssssssssyxxxxxxyyyyyyk....k
-k..zzzzzzyyyyyyyyyssssssssssyyxxxxxxxxxyyyyyyk.k
+kk............................................kk
+k...................k.....k....................k
+k...................k.....bk...................k
+k..................cck...bbk...bk..............k
+k.............k....ccck.bbbbk.bbk..............k
+k.............cck..cccbbbbbbbbbbk..............k
+k.............cccccccbbbbbbbbbbbk..............k
+k.............ccccccbbbbbbbbbbbbbbbbk..........k
+k.............ccccccbbbbbbbbbbbbbbbkk..........k
+k..........cccccccbbbbbbbbbbbbbbbbbk...........k
+k..........bcccccbbbbbaaaaaaaaaaaabk...........k
+k..........bccccbaabbbbaaaabbaaaaaak...........k
+k..........bbcbbbaaaaaaaaaaaaaaaaakkk..........k
+k..........kbbbbbaaaaallaaalaaamaak............k
+k...........kbbbbalaalllaalllalmmak............k
+k............bbbblllaaaaallllaaammk............k
+k...........llbbllllkkkkkllllkkkkmk............k
+k...........lllllllkWWxxWklllWxxkmk............k
+k...........lmllllllWxkxklllllkkmmk............k
+k...........lmmllllllmmmllllllmmmmk............k
+k...........kmmlllhhhhhllllllmmmmmk............k
+k............llllhhhhllllllllhmmmmk............k
+k............kkllllllllllllllhmmmmk............k
+k..............kllllllllllllkmmmmkk............k
+k...............lllllllklllllklmmk.............k
+k...............llllllllkWhWkllmmk.............k
+k...............lllllllllkkklllmkk.............k
+k...............kllllllllllllllkk..............k
+k................klllllllhhhllkk...............k
+k.................llllllmmmmmkk................k
+k.................ssmmmmlllmmk.................k
+k.................sssssmmmmssk.................k
+k.................mmsssssssssk.................k
+k..............zzzyyymsssssssxyk...............k
+k.........zzzzzzzzzmmmmmmmssyxyyyyyyk..........k
+k......zzzzzzzzzzyzymmmmmmssxyxxyyyyyyyk.......k
+k...zzzzzzzzzyyyyyzymmmmmmsyxyxxxxxxyyyyyyk....k
+k..zzzzzzyyyyyyyyyyzmmmmmssyyyxxxxxxxxxyyyyyyk.k
 kzzzzyyyyyyyyyyyyyyzmmmmmssxyyxxxxxxxxxxxyyyyyyk
 kzzyyyyyyyyyyyyyyyyyzmmmmsyxyyxxxxxxxxxxxxxxyyyk
 kzyyyyyyyyyyyyyyyyyyzmmmmsyyyyxxxxxxxxxxxxxxxxyk
@@ -113,42 +114,42 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 
 MAPS['tamsin'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-k..........kaabbak............................kk
-k.........kabccbbak............................k
-k.........abccbbbak............................k
-k.........abcbbbbak............................k
-k.........kabbbbak.............................k
-k..........k@@@kkaabbbbak......................k
-k...........kabbbccccbbbbbak...................k
-k..........kabbcccbbbbbbbbbak..................k
-k..........abbccbbbbbbbbbbbbak.................k
-k..........abcbbbaaaaaaaaaabbbk................k
-k.........kabcbbaalhhhhhhlllabbkbk.............k
-k.........kabbbaallhhhhhhllllllaklk............k
-k.........kaabbalaalllhhllllllllklk............k
-k..........bbbclaalllllaaallllllllk............k
-k..........bbbclaalllllaaalllllaalk............k
-k..........bbbblaallllammmllllmmmlk............k
-k..........bbmbaallllkkkkkklllmkkkk............k
-k..........bmmbllllllmWbkWklllmbkk.............k
-k..........mmsmlllllllmsslllhmlbmk.............k
-k..........mssmlllllllllllllhmlllk.............k
-k..........kssmlllllllllllllhmlllk.............k
-k...........msmlllllllllllllhmlllk.............k
-k...........kkklllllllllllllhmlllk.............k
-k............k.llllllllllllhhmllkk.............k
-k..............lllllllllllsssmllk..............k
-k..............lllllllllllllllllk..............k
-k..............klllllllllllllllkk..............k
-k...............lllllllllllllllk...............k
-k...............klllllllskkkkslk...............k
-k................klllllslhllhllk...............k
-k.................llllllllllllkk...............k
-k.................slllllllllllk................k
-k.................sssslllllllsk................k
-k..............zzzsWsssssssssWyk...............k
-k.........@zzzzzzzWWWsssssssWWWyyyyyk..........k
-k......@@@@zzzzzysWWWWsssssWWWWxyyyy@@@k.......k
+kk..................ccccbbk...................kk
+k...................cccbbbbk...................k
+k...................ccbbbbbk...................k
+k.................bbbbbbbbbk...................k
+k................bcccbbbbbbbbbk................k
+k...............bcccbbbbbbbbbbbk...............k
+k..............bccbbbbbbbbbbbbbbk..............k
+k.............bcccbbbbbbbbbbbbbbk..............k
+k............bbccbbbbbbbbbbbbbbbbk.............k
+k............bbbbbbllllllhlllllbbk.............k
+k............bbbbllhhhhhhhllllllbk.............k
+k...........bbbbblllhhhhhhllllllkk.............k
+k...........bbbbllllllllllllllllk..............k
+k...........bbbblllaaaaalllllaaak..............k
+k...........bbbblllllllllllmmmllk..............k
+k...........bbbllllkkkkkkllhmkkkkk.............k
+k...........bbbllllmWWDWkllhmWDkkk.............k
+k...........kbbllllllmmmlllhmmmmk..............k
+k............bblsllhhhhllllhmmmmk..............k
+k............bblslhhhhhllllhmmmmk..............k
+k............kbkkllmlllllllhmmmmk..............k
+k.............kk.mmmlllllllhmmmmk..............k
+k..............k.kmmllllllllmmmmk..............k
+k.................mmlllllllmmmmkk..............k
+k.................mmlllllllmmmmk...............k
+k.................kllllllllllmkk...............k
+k..................lllllllllmmk................k
+k.................mlllllmlllmmm................k
+k.................mmlllllkkkkkk................k
+k.................mmslllllhhhsk................k
+k.................mmmsllllllssk................k
+k.................mmmmsllllsssk................k
+k.................mmmmssssssssk................k
+k..............zzzyWyyyyyyyyyWyk...............k
+k.........@zzzzzzzWWWyyyyyyyWWWyyyyyk..........k
+k......@@@@zzzzzyyWWWWyyyyyWWWWxyyyy@@@k.......k
 k...@@@@@@@xyyyyyyzWWWWyyyWWWWxxxxxx@@@@@@k....k
 k..@@@@@xxyyyyyyyyyWWWWWyWWWWyxxxxxxxxx@@@@yyk.k
 kzzz@xxyyyyyyyyyyyyzWWWyyyWWyyxxxxxxxxxxxyyyyyyk
@@ -431,26 +432,26 @@ k..........yzzzzyyyzzzyyxxxxzzyyyyk............k
 k.........yzzzzzyyzxxxWWWWWWWWWxxyk............k
 k.........yzzzzyyxzzzzzzzzzzzzzzzWk............k
 k........yyzzzzyxzWWWWWWWWWWWWWWWWxk...........k
-k........yyzzzzyxWxhhhhhhllllllllzxk...........k
-k.......yyzzzzlxWWxhhhahlllllllllzzyk..........k
-k.......yyzzzzlzWzxllaaalllllllllzlyk..........k
-k.......yyzzzzlzzWxllllaaallllllazlyk..........k
-k.......yyzzzzlzWWxllmmmaallllmamzlyk..........k
-k......yyzzzzzlzWWxlmkkkklllllkkkzmyk..........k
-k......yyzzzzllzWWxmmWykkmllllykkzmyyk.........k
-k......yyzzzzllzWzxlsmmsmllhllmmlzmyyk.........k
-k......yzzzxzlzWzWWxlllllllhmllllzlyyk.........k
-k.....yyzzzxzllzWWWxlllllllhmllllzlyyk.........k
-k.....yyzzzxzllzWWWxlllllllhmlllzzlyyk.........k
-k.....yyzzzxzllzWWzxllllllllmlllzlmyyyk........k
-k....yyzzzzxzllzWzWxllllllllmlllzlmyyyk........k
-k....yyzzzzxllmzzWWxllllslllmmllzlmyyyk........k
-k....yyzzzzxllmzWWWxllllllllslllzlmyyyk........k
-k....yyzzzzxlmmzWWWxlllmllllllllzlmyyyk........k
-k...yyzzzzzzmmmzWWzWxllmllllllllllmyyyyk.......k
-k...yyzzzzzzmmmzWzWWxllmsssssmlzllmyyyyk.......k
-k...yyzzzzzzsmmzzWWWxlsmlhhhlmlzllmyyyyk.......k
-k...yyzzzzxzzsslzWWWxllllllllllzllmyyyyk.......k
+k........yyzzzzWWWxhhhhhhllllllllzxk...........k
+k.......yyzzzzzWWWxhhhahlllllllllyyyk..........k
+k.......yyzzzzzWWWxllaaalllllllllyyyk..........k
+k.......yyzzzzzWWWxllllaaallllllayyyk..........k
+k.......yyzzzzzWWWxllmmmaallllmamyyyk..........k
+k......yyzzzzzzWWWxlmkkkklllllkkkyyyk..........k
+k......yyzzzzlzWWWxmmWykkmllllykkymyyk.........k
+k......yyzzzzlzWWWxlsmmsmllhllmmlyyyyk.........k
+k......yzzzxzlzzWWWxlllllllhmllllyyyyk.........k
+k.....yyzzzxzllzWWWxlllllllhmllllyyyyk.........k
+k.....yyzzzxzllzWWWxlllllllhmlllyyyyyk.........k
+k.....yyzzzxzllzWWWxllllllllmlllyyyyyyk........k
+k....yyzzzzxzllzWWWxllllllllmlllyyyyyyk........k
+k....yyzzzzxllmzWWWxllllslllmmllyyyyyyk........k
+k....yyzzzzxllmzWWWxllllllllslllyyyyyyk........k
+k....yyzzzzxlmmzWWWxlllmllllllllyyyyyyk........k
+k...yyzzzzzzmmmzzWWWxllmllllllllllmyyyyk.......k
+k...yyzzzzzzmmmzzWWWxllmsssssmllllmyyyyk.......k
+k...yyzzzzzzsmmzzWWWxlsmlhhhlmllllmyyyyk.......k
+k...yyzzzzxzzsslzWWWxlllllllllllllmyyyyk.......k
 k..yyyyyyyxzyyssllllxllllllllllllllyyyyk.......k
 k..yyyyyyyxzyyWWWWzzllllllllllllWyyyyyyyk......k
 k..yyyyyyyxzyyWWWzWWWWWWWzWWWzzWWyyyyyyyk......k
@@ -601,8 +602,8 @@ k...........klllllllllllllllmmllllk............k
 k............llllllllllllslllmllllk............k
 k............lllllllllllllllslllllk............k
 k............lllllllllllllllllllllk............k
-k...........lllllllllslllllllkssllk............k
-k...........llllllllllkWWWWWWlllllk............k
+k...........lllllllllslmmmmmlkssllk............k
+k...........llllllllllsWWhWWslllllk............k
 k...........kllllllllllsssssslllllk............k
 k............kslllllllllllllllllllk............k
 k.............ssslllllllllllllllllk............k
@@ -1146,26 +1147,26 @@ k...........bccbbbcccccccccccbbbk..............k
 k..........bcbcbbbccbbaaa@aacbbbbk.............k
 k..........bcccbbcaa@@@@llll@@@abk.............k
 k.........bbbcbba@@hhhhhllllllll@@k............k
-k.........bbccballhhhhhhlllllllllbk............k
-k.........bbccballhhhhhlllllllllllbk...........k
-k........bbcclallhhhhhhllllllllllllk...........k
-k........bbbcllllllllaallllllallllmk...........k
-k........bbcclllllllallallllllalllmk...........k
-k........bbcclllllllmmmmllllmmmllmmk...........k
-k........bcccllllllmkkkkllllmkkkmmmk...........k
-k.......bbbccllllllmWDkkmlllmDkkmmmbk..........k
-k.......bbcacllllllsmmsmlllllmllmmbbk..........k
-k.......bbbcclllllllllllllmlllllmmbbk..........k
-k.......bcccclllllllllllllhmllllmmbbk..........k
-k......bbcccclllllllllllllhmllllmmbbk..........k
-k......bbcccccllllllllllllhmllllmmbbk..........k
-k......bbcccccmmllllllllllmmllllmmbbbk.........k
-k......bbcacccmmlllllllsllmmllllmbbbbk.........k
-k......bbbacbbmmllllllllllmlllllmbbbbk.........k
-k.....bbbbacbbmmmlllllmlllllllllmbbbbk.........k
-k.....bbbbacbbmmmllllsllmlmllslllbbbbk.........k
-k.....bbbbacbbmmmllllmmsssssmlllbbbbbk.........k
-k.....bbbbacbbammllllllhhhhhllllbbbbbk.........k
+k.........bbcccallhhhhhhlllllllllbk............k
+k.........bbcccallhhhhhlllllllllllbk...........k
+k........bccalallhhhhhhllllllllllllk...........k
+k........bccallllllllaallllllallllmk...........k
+k........bccalllllllallallllllalllmk...........k
+k........bccalllllllmmmmllllmmmllmmk...........k
+k........bccallllllmkkkkllllmkkkmmmk...........k
+k.......bbccallllllmWDkkmlllmDkkmmmbk..........k
+k.......bbccallllllsmmsmlllllmllmmbbk..........k
+k.......bbccalllllllllllllmlllllmmbbk..........k
+k.......bcccalllllllllllllhmllllmmbbk..........k
+k......bbcccalllllllllllllhmllllmmbbk..........k
+k......bbccccallllllllllllhmllllmmbbk..........k
+k......bbccccammllllllllllmmllllmmbbbk.........k
+k......bbcaccammlllllllsllmmllllmbbbbk.........k
+k......bbbaccammllllllllllmlllllmbbbbk.........k
+k.....bbbbaccammmlllllmlllllllllmbbbbk.........k
+k.....bbbbaccammmllllsllmlmllslllbbbbk.........k
+k.....bbbbaccammmllllmmsssssmlllbbbbbk.........k
+k.....bbbbacccammllllllhhhhhllllbbbbbk.........k
 k....bbcababbbbmmlllllllllllllllbbbbbbk........k
 k....bbcababcabbmlllllllllllllllcabbbbk........k
 k....bbcabcbcabbbblllllllllllllbcabbcak........k
@@ -1193,4 +1194,47 @@ def pixels(key):
     img = [[EDIT_CHARS.index(ch) for ch in r] for r in rows]
     for x, y in ((1, 1), (46, 1), (1, 46), (46, 46)):     # the frame's rounded corners
         img[y][x] = EDIT_CHARS.index('k')
+    return img
+
+
+# Hero eyes: larger, hand-drawn per expression (6 wide, 4 tall around the near lid, 3x2 far eye),
+# stamped on the neutral face and on every expression variant so the set stays consistent.
+# key: (near lid x, y), (far lid x, y), iris char. Rows start at (x-1, y-1); '_' keeps, I iris,
+# M/S skin shadow tones.
+BIG_EYES = {
+    'orla': ((23, 16), (31, 16), 'y'),
+    'corvane': ((22, 21), (30, 21), 'y'),
+    'rhee': ((19, 16), (29, 16), 'D'),
+    'sallow': ((22, 19), (30, 19), 'D'),
+    'ilse': ((21, 16), (30, 16), 'y'),
+    'brannock': ((20, 16), (30, 16), 'D'),
+    'hannah': ((19, 16), (29, 16), 'D'),
+    'tidewife': ((20, 17), (29, 17), 'D'),
+}
+EYE_SHAPES = {
+    None:        (['_kkkk_', 'kWWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
+    'happy':     (['_kkkk_', 'kWWIWk', 'MkkkkM', '_M__M_'], ['kkk', 'kkk']),
+    'sad':       (['__kkkk', 'kkWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
+    'angry':     (['kk____', '_kkkkk', 'MWWIkk', '_MSSM_'], ['kkk', 'Ikk']),
+    'surprised': (['_kkkk_', 'kWWIWk', 'kWWIWk', '_kkkk_'], ['kkk', 'IWk']),
+}
+
+
+def stamp_eyes(img, key, expr=None):
+    from cast_construct import EDIT_CHARS
+    if key not in BIG_EYES:
+        return img
+    (nx, ny), (fx, fy), iris = BIG_EYES[key]
+    near, far = EYE_SHAPES.get(expr, EYE_SHAPES[None])
+    m = {'I': iris, 'M': 'm', 'S': 's'}
+    for rows, x0, y0 in ((near, nx - 1, ny - 1), (far, fx, fy)):
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != '_':
+                    img[y0 + j][x0 + i] = EDIT_CHARS.index(m.get(ch, ch))
+    # face planes: a lit cheekbone under the near eye, the plane under it turned into shadow
+    L, H, Mi = (EDIT_CHARS.index(c) for c in 'lhm')
+    for dx, dy, c in ((0, 3, H), (1, 3, H), (-1, 4, H), (0, 4, H), (-3, 6, Mi), (-2, 6, Mi), (-3, 7, Mi)):
+        if img[ny + dy][nx + dx] == L:
+            img[ny + dy][nx + dx] = c
     return img

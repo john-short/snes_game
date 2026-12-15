@@ -1,0 +1,288 @@
+#!/usr/bin/env python3
+"""Per-face repaints (the Osk method for humans): each character gets its own
+head drawn as flat planes in screen space at 8x (Paint from cast_construct),
+reduced to 48x48 and outlined; eyes, brows and mouth are then placed by hand.
+The result is a starting map: the shipped face is the hand-cleaned map in
+hand_faces.MAPS.
+
+    python3 tools/art/repaint.py KEY [OUTDIR]   -> OUTDIR/KEY.txt and KEY_8x.png
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import cast_construct as C  # noqa: E402
+from cast_construct import (INK, BG, DEEP, S0, S1, S2, S3, H0, H1, H2, C0, C1, C2, ACC, WHITE,  # noqa: E402,F401
+                            EDIT_CHARS)
+
+
+def put(img, x, y, ch):
+    if 0 <= x < 48 and 0 <= y < 48:
+        img[y][x] = EDIT_CHARS.index(ch)
+
+
+def stamp(img, x0, y0, rows):
+    """rows of chars from (x0, y0); '_' keeps."""
+    for j, r in enumerate(rows):
+        for i, ch in enumerate(r):
+            if ch != '_':
+                put(img, x0 + i, y0 + j, ch)
+
+
+def mira(p):
+    """Mira: young, oval face with a soft pointed chin, long red hair parted on the far side and falling
+    over the near cheek and shoulder, wide-set eyes, a small straight nose."""
+    # hair behind: down past the near shoulder, and behind the neck on the far side
+    p.fill([(13, 7), (8, 18), (6, 30), (5, 41), (9, 46), (15, 44), (16, 30), (17, 14)], H0, tag='hairback')
+    p.fill([(10, 14), (8, 26), (8, 38), (11, 42), (12, 30), (14, 16)], H1, clip='hairback')
+    p.fill([(31, 10), (36, 16), (37, 28), (35, 36), (31, 35), (32, 22)], H0, tag='hairback')
+    # face
+    face = [(16, 11), (23, 9), (30, 9.5), (33, 12), (34.2, 16), (33.4, 19), (33.6, 23), (32.6, 26.5), (30.6, 29.5),
+            (27.6, 31.8), (24.0, 32.4), (20.6, 31.0), (17.6, 28.0), (16.0, 23.0), (15.2, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(17.6, 28.0), (20.6, 31.0), (24.0, 32.4), (27.6, 31.8), (30.6, 29.5), (28.6, 32.6), (23.6, 34.2),
+            (19.6, 32.4)], S0, clip='neck')                                   # the jaw's shadow on the neck
+    p.fill([(29.6, 15.0), (34.2, 16), (33.4, 19), (33.6, 23), (32.6, 26.5), (30.6, 29.5), (29.4, 27.0), (30.4, 22.0)],
+           S1, clip='face')                                                  # far plane, turned from the light
+    p.fill([(18.0, 27.0), (21.0, 30.2), (24.0, 31.4), (27.6, 30.8), (30.6, 29.5), (27.6, 31.8), (24.0, 32.4),
+            (20.6, 31.0), (17.6, 28.0)], S1, clip='face')                    # under the jaw
+    p.fill([(18.5, 10.5), (26.0, 9.5), (27.0, 12.0), (20.0, 13.6)], S3, clip='face')   # forehead light
+    p.fill([(18.4, 20.6), (22.6, 20.2), (23.4, 22.6), (20.0, 24.0)], S3, clip='face')  # near cheekbone light
+    # nose: lit bridge, shaded far side, a soft tip and nostril shadow
+    p.fill([(28.0, 16.0), (29.4, 16.0), (30.6, 23.0), (29.6, 24.6), (28.4, 23.4)], S1, clip='face')
+    p.line([(27.8, 16.4), (28.2, 22.4)], S3, 0.7, clip='face')
+    p.fill([(26.6, 24.0), (30.4, 24.0), (30.0, 25.4), (27.0, 25.4)], S1, clip='face')
+    # eye sockets
+    p.fill([(19.0, 16.4), (25.6, 16.2), (25.4, 19.6), (19.4, 19.4)], S1, clip='face')
+    p.fill([(29.4, 16.4), (32.6, 16.6), (32.4, 19.0), (29.6, 19.0)], S1, clip='face')
+    # front hair: parted on the far side, swept over the forehead to the near side and down past the cheek
+    p.fill([(13.6, 9.0), (17.0, 4.6), (24.0, 2.6), (30.6, 4.0), (34.6, 8.4), (35.0, 12.6), (32.6, 11.0),
+            (30.0, 8.6), (26.0, 10.6), (21.0, 12.6), (18.0, 16.0), (17.0, 22.0), (17.4, 29.0), (16.6, 35.0),
+            (13.0, 37.0), (12.4, 28.0), (12.6, 18.0)], H1, tag='hair')
+    p.fill([(15.0, 9.0), (18.0, 5.4), (24.0, 3.6), (27.0, 4.6), (22.0, 6.6), (18.4, 10.4), (16.4, 16.0),
+            (14.6, 24.0), (14.0, 18.0)], H2, clip='hair')                    # the lit sweep
+    p.fill([(30.0, 8.6), (26.0, 10.6), (21.0, 12.6), (18.0, 16.0), (17.0, 22.0), (17.4, 29.0), (16.6, 35.0),
+            (18.4, 28.0), (18.6, 20.0), (21.0, 14.4), (26.0, 12.0)], H0, clip='hair')   # shade under the sweep
+    p.line([(29.6, 4.2), (30.2, 8.6)], H0, 0.8, clip='hair')                # the parting
+    for pts in ([(20.0, 4.6), (16.0, 10.0), (14.6, 20.0)], [(24.6, 4.0), (19.6, 9.0), (16.6, 16.0)]):
+        p.line(pts, H2, 0.6, clip='hair')
+    p.line([(31.4, 5.4), (33.6, 10.4)], H2, 0.6, clip='hair')
+
+
+def _clear(img, x0, y0, w, h, ch='l'):
+    for y in range(y0, y0 + h):
+        for x in range(x0, x0 + w):
+            put(img, x, y, ch)
+
+
+MIRA_EXPR = {   # near eye at (19, 16), far eye (29, 16), brows from (19, 13), mouth (23, 27)
+    None: (['_kkkkkk', 'kWWyyWk', '_WyykW_', '__mmm__'], ['kkkk', 'Wyyk', '_kk_'],
+           ['_______', '_aaaa__', 'a______'], ['aaa'], ['m_____m', '_sssss_', '__hhh__']),
+    'happy': (['_kkkkkk', 'kWyyyWk', '_kmmmk_', '_______'], ['kkkk', 'kyyk', '____'],
+              ['_aaaa__', 'a______', '_______'], ['aaa'], ['m_____m', '_kWWWk_', '__sss__']),
+    'sad': (['___kkkk', 'kkWyyWk', '_WyykW_', '__mmm__'], ['kkkk', 'Wyyk', '_kk_'],
+            ['____aa_', '__aa___', '_______'], ['a__'], ['_______', '_msssm_', 'm_____m']),
+    'angry': (['kk_____', '_kkkkkk', '_WyykW_', '__mmm__'], ['kkkk', 'Wykk', '_kk_'],
+              ['_______', 'aaa____', '___aaa_'], ['_aa'], ['_______', 'kkkkkkk', '_hhhhh_']),
+    'surprised': (['_kkkkkk', 'kWyyWWk', 'kWykWWk', '_kkkkk_'], ['kkkk', 'Wyyk', 'kkk_'],
+                  ['_aaaa__', 'a______', '_______'], ['aaa'], ['__kkk__', '_kDDDk_', '__kkk__']),
+}
+
+
+def mira_features(img, expr=None):
+    near, far, brow, fbrow, mouth = MIRA_EXPR[expr]
+    _clear(img, 19, 13, 7, 3)
+    _clear(img, 23, 27, 7, 3)
+    _clear(img, 29, 18, 4, 1)
+    stamp(img, 19, 16, near)
+    if expr is None:
+        put(img, 22, 17, 'W')
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 13, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 23, 27, mouth)
+    return img
+
+
+def pell(p):
+    """Pell: a boy of seventeen, broad round face, short soft jaw, snub nose, big grin, a shock of
+    spiky blond hair falling in points over the brow, ears that stick out a little."""
+    face = [(14.6, 11.0), (22.0, 8.6), (31.0, 9.4), (34.6, 13.6), (35.4, 19.0), (34.8, 24.4), (33.0, 28.6),
+            (29.8, 31.6), (25.0, 33.0), (20.0, 31.8), (16.6, 28.8), (15.0, 23.4), (14.2, 17.0)]
+    p.fill([(12.0, 17.6), (15.0, 16.8), (15.8, 24.0), (13.4, 23.6), (11.8, 20.6)], S2, tag='ear')       # near ear
+    p.fill([(12.8, 18.8), (14.4, 18.6), (14.8, 22.2), (13.6, 22.0)], S1, clip='ear')
+    p.fill(face, S2, tag='face')
+    p.fill([(16.6, 28.8), (20.0, 31.8), (25.0, 33.0), (29.8, 31.6), (29.0, 34.6), (23.6, 35.0), (18.6, 33.0)],
+           S0, clip='neck')
+    p.fill([(31.0, 13.0), (34.6, 13.6), (35.4, 19.0), (34.8, 24.4), (33.0, 28.6), (29.8, 31.6), (30.6, 26.6),
+            (31.6, 20.4)], S1, clip='face')                                                     # far plane
+    p.fill([(18.0, 29.0), (21.6, 31.0), (25.0, 31.8), (29.8, 30.8), (29.8, 31.6), (25.0, 33.0), (20.0, 31.8)],
+           S1, clip='face')                                                                     # under the jaw
+    p.fill([(16.6, 20.4), (23.8, 20.0), (25.0, 22.2), (21.6, 25.4), (17.4, 25.0)], S3, clip='face')  # cheek
+    p.fill([(28.6, 19.4), (30.0, 19.4), (30.8, 23.6), (28.6, 23.8)], S1, clip='face')                # snub nose
+    p.fill([(27.4, 23.6), (31.0, 23.2), (30.4, 24.8), (28.0, 24.8)], S1, clip='face')
+    # hair: one mass over the skull, spikes on top, a fringe of points over the brow
+    hair = [(11.6, 15.0), (10.4, 9.6), (14.2, 10.0), (13.6, 4.6), (18.6, 7.4), (20.2, 2.0), (23.8, 6.4),
+            (27.0, 1.8), (28.8, 6.4), (33.0, 3.2), (32.8, 8.4), (37.2, 7.6), (35.6, 11.8), (37.4, 14.4),
+            (34.4, 14.2), (33.4, 16.4), (31.6, 13.6), (29.6, 16.2), (27.4, 13.6), (25.0, 16.0), (22.8, 13.6),
+            (20.2, 16.4), (18.2, 14.0), (16.4, 17.4), (15.4, 18.6), (14.0, 17.0)]
+    p.fill(hair, H1, tag='hair')
+    p.fill([(10.4, 9.6), (14.2, 10.0), (13.6, 4.6), (18.6, 7.4), (20.2, 2.0), (22.6, 6.0), (19.6, 9.4),
+            (16.0, 12.6), (13.0, 14.0)], H2, clip='hair')                                        # lit top
+    p.fill([(37.4, 14.4), (34.4, 14.2), (33.4, 16.4), (31.6, 13.6), (29.6, 16.2), (27.4, 13.6), (25.0, 16.0),
+            (22.8, 13.6), (20.2, 16.4), (18.2, 14.0), (16.4, 17.4), (17.0, 12.4), (24.0, 11.0), (31.0, 10.6),
+            (35.6, 11.8)], H0, clip='hair')                                                     # fringe shade
+    p.fill([(18.4, 12.6), (24.0, 11.6), (22.0, 13.0)], H1, clip='hair')
+    p.fill([(25.6, 12.0), (30.4, 11.4), (28.0, 12.8)], H1, clip='hair')
+
+
+PELL_EXPR = {     # near eye (19, 17), far eye (29, 17), brow row 16, mouth (22, 25)
+    None: (['_kkkkk_', 'kWWxxWk', '_Wxkxk_', '__mmm__'], ['kkkk', 'Wxxk', '_kk_'], ['_aaaaa'], ['aaa'],
+           ['_k_____k_', '__kWhWk__', '___kkk___', '_________']),
+    'happy': (['_kkkkk_', 'k_____k', '_mmmmm_', '_______'], ['kkkk', 'k__k', '____'], ['_aaaaa'], ['aaa'],
+              ['k_______k', '_kWWhWWk_', '__kDDDk__', '___kkk___']),
+    'sad': (['___kkkk', '_kkxxWk', '_Wxkxk_', '__mmm__'], ['kkk_', 'Wxkk', '_kk_'], ['____aa'], ['a__'],
+            ['_________', '_________', '__mkkkm__', '_m_____m_']),
+    'angry': (['kk_____', '_kkkkkk', '_Wxkxk_', '__mmm__'], ['kkkk', 'Wxkk', '_kk_'], ['aaa_aa'], ['_aa'],
+              ['_________', '_kkkkkkk_', '_kWhWhWk_', '__kkkkk__']),
+    'surprised': (['_kkkkk_', 'kWWxxWk', 'kWxkxWk', '_kkkkk_'], ['kkkk', 'Wxxk', 'kkkk'], ['aaaaa_'], ['aaa'],
+                  ['_________', '___kkk___', '__kDDDk__', '___kkk___']),
+}
+
+
+def pell_clean(img):
+    """Hand cleanup of the reduced repaint: one cheekbone plane under the eye, a straight far-side shadow, a
+    snub nose with a lit tip, a chin plane, no stray shade pixels (readers read cheek dither and freckles as
+    dirt)."""
+    for y in range(17, 31):
+        for x in range(15, 31):
+            if img[y][x] in (EDIT_CHARS.index('m'), EDIT_CHARS.index('h')):
+                put(img, x, y, 'l')
+    stamp(img, 16, 21, ['__hhhhh', '_hhhh__'])                        # near cheekbone plane
+    for y in range(18, 29):
+        for x in range(31, 34):
+            if img[y][x] == EDIT_CHARS.index('l'):
+                put(img, x, y, 'm')
+    stamp(img, 29, 20, ['_m', 'mm', 'hm', 'hm'])                     # nose: shade on the far side, lit tip
+    stamp(img, 27, 24, ['_kmm'])                                       # nostril + under-nose
+    stamp(img, 24, 29, ['_hhh_', 'mmmmm'])                             # chin plane
+    return img
+
+
+def pell_features(img, expr=None):
+    pell_clean(img)
+    near, far, brow, fbrow, mouth = PELL_EXPR[expr]
+    _clear(img, 19, 16, 7, 4)
+    _clear(img, 22, 25, 9, 4)
+    _clear(img, 29, 18, 3, 1)
+    stamp(img, 19, 17, near)
+    if expr is None:
+        put(img, 21, 18, 'W')
+    stamp(img, 29, 17, far)
+    stamp(img, 19, 16, brow)
+    stamp(img, 29, 16, fbrow)
+    stamp(img, 22, 25, mouth)
+    return img
+
+
+def tamsin(p):
+    """Tamsin: thirties, long narrow face, high cheekbones, a long straight nose, pointed chin, black hair
+    scraped back into a high bun, a level stern mouth."""
+    face = [(17.0, 11.0), (24.0, 9.4), (30.0, 10.0), (33.0, 13.0), (33.6, 17.0), (33.0, 21.0), (32.4, 25.0),
+            (30.4, 29.0), (27.4, 32.4), (25.0, 33.2), (22.0, 32.0), (19.4, 29.0), (17.6, 25.0), (16.6, 19.0),
+            (16.4, 14.0)]
+    p.fill([(13.0, 9.0), (18.0, 4.6), (26.0, 3.6), (32.0, 6.0), (34.4, 10.6), (33.4, 13.6), (28.0, 10.4),
+            (22.0, 10.4), (18.0, 13.0), (17.0, 20.0), (15.6, 24.0), (13.0, 22.0), (12.0, 15.0)], H1, tag='hair')
+    p.fill([(20.0, 0.6), (26.6, 0.2), (28.4, 4.0), (25.0, 6.0), (20.6, 5.0)], H1, tag='hair')            # bun
+    p.fill([(20.0, 0.6), (24.0, 0.4), (22.6, 3.0), (20.6, 4.0)], H2, clip='hair')
+    p.fill([(15.0, 8.6), (18.0, 5.6), (22.0, 4.8), (18.4, 7.4), (16.0, 10.4)], H2, clip='hair')
+    p.fill([(15.0, 16.2), (17.0, 16.0), (17.4, 22.6), (15.4, 22.0)], S2, tag='ear')
+    p.fill([(15.6, 17.4), (16.6, 17.4), (16.8, 21.0), (15.8, 21.0)], S0, clip='ear')
+    p.fill(face, S2, tag='face')
+    p.fill([(19.4, 29.0), (22.0, 32.0), (25.0, 33.2), (27.4, 32.4), (30.4, 29.0), (28.0, 34.0), (23.0, 34.4)],
+           S0, clip='neck')
+    p.fill([(29.0, 15.0), (33.6, 17.0), (33.0, 21.0), (32.4, 25.0), (30.4, 29.0), (27.4, 32.4), (28.6, 27.0),
+            (29.6, 21.0)], S1, clip='face')
+    p.fill([(17.0, 22.0), (20.6, 21.4), (19.6, 26.6), (18.0, 26.0)], S1, clip='face')      # hollow under the cheekbone
+    p.fill([(18.6, 19.4), (23.4, 19.4), (22.6, 21.0), (18.4, 21.4)], S3, clip='face')      # high cheekbone light
+    p.fill([(19.0, 11.0), (26.0, 10.4), (26.4, 12.6), (20.0, 13.6)], S3, clip='face')
+    p.fill([(27.4, 15.0), (28.8, 15.0), (30.2, 24.0), (28.0, 24.6)], S1, clip='face')      # long nose
+    p.line([(27.2, 15.4), (27.6, 23.0)], S3, 0.6, clip='face')
+    p.fill([(26.4, 24.4), (30.2, 24.0), (29.6, 25.6), (26.8, 25.6)], S1, clip='face')
+    p.fill([(19.2, 15.6), (25.2, 15.4), (25.0, 18.4), (19.6, 18.4)], S1, clip='face')
+    p.fill([(29.0, 15.6), (32.4, 15.8), (32.2, 18.2), (29.2, 18.2)], S1, clip='face')
+
+
+TAMSIN_EXPR = {     # near eye (19, 16), far eye (29, 16), brows from (19, 13), mouth (24, 28)
+    None: (['kkkkkk', '_WDDWk', '__mmm_'], ['kkkk', 'WDk_'], ['_____', 'aaaaa'], ['aaa'],
+           ['m_____m', '_kkkkk_', '__hhh__']),
+    'happy': (['kkkkkk', '_WDDWk', '_kmmk_'], ['kkkk', 'kDk_'], ['_aaaa', 'a____'], ['aaa'],
+              ['m_____m', '_ksssk_', '__hhh__']),
+    'sad': (['__kkkk', 'kkDDWk', '__mmm_'], ['kkkk', 'WDk_'], ['___aa', '_aa__'], ['a__'],
+            ['_______', '_kkkkk_', 'm_____m']),
+    'angry': (['kk____', '_kkkkk', '_WDDk_'], ['kkkk', 'Dkk_'], ['_____', 'aaa__', '___aa'], ['_aa'],
+              ['_______', 'kkkkkkk', '_hhhhh_']),
+    'surprised': (['kkkkkk', 'kWDDWk', '_kkkk_'], ['kkkk', 'WDk_'], ['aaaaa', '_____'], ['aaa'],
+                  ['__kkk__', '_kDDDk_', '__kkk__']),
+}
+
+
+def tamsin_features(img, expr=None):
+    near, far, brow, fbrow, mouth = TAMSIN_EXPR[expr]
+    _clear(img, 19, 13, 6, 3)
+    _clear(img, 24, 28, 7, 3)
+    stamp(img, 19, 16, near)
+    if expr is None:
+        put(img, 21, 17, 'W')
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 13, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 24, 28, mouth)
+    return img
+
+
+# Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
+# on that map by the painter's features function, not merged from the shared generator.
+DONE = {'mira', 'pell', 'tamsin'}
+
+
+def express(key, base, expr):
+    img = [r[:] for r in base]
+    PAINTERS[key][1](img, expr)
+    return img
+
+
+PAINTERS = {'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+
+
+def build(key, expr=None):
+    """cast_construct.build_face with this face's own head painter in place of the shared head(),
+    so the body, collar and rank extras stay as specified in CAST."""
+    spec = C.CAST[key]
+    paint, feats = PAINTERS[key]
+    saved = C.head, C.stamp_features, C.backhair
+    try:
+        C.head = lambda v, p, s: paint(p)
+        C.stamp_features = lambda *a, **k: None
+        C.backhair = lambda *a, **k: None
+        img, v, p = C.build_face(key, spec, expr)
+    finally:
+        C.head, C.stamp_features, C.backhair = saved
+    feats(img, expr)
+    return C.frame(img), p
+
+
+if __name__ == '__main__':
+    key = sys.argv[1]
+    out = sys.argv[2] if len(sys.argv) > 2 else '/tmp/rp'
+    os.makedirs(out, exist_ok=True)
+    img, p = build(key)
+    pal = C.CAST[key]['pal']
+    C.to_rgb(C.rims(C.cloth_folds([r[:] for r in img])), pal, 8).save(os.path.join(out, key + '_8x.png'))
+    big = p.im.copy()
+    cols = [(0, 0, 0)] + [C.hexrgb(c) for c in pal]
+    big.putpalette([c for rgb in cols for c in rgb])
+    big.convert('RGB').save(os.path.join(out, key + '_hi.png'))
+    open(os.path.join(out, key + '.txt'), 'w').write(C.dump(img) + '\n')

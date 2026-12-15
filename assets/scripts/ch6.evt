@@ -381,7 +381,7 @@ script k6_isle_init
   ifnot SKERRY_ELDERS -> done
   if SKERRY_LIT -> done
   spawn 10 varrin_elder 16 25 up
-  spawn 11 varrin_elder2 19 25 up
+  spawn 11 senn 19 25 up
   if K6_ARRIVED -> done
   setflag K6_ARRIVED
   fadein
@@ -651,7 +651,7 @@ script k6_matron
   give skerry_shard
   text "Mira takes the Skerry Shard."
   spawn 13 varrin_elder 10 24 up
-  spawn 14 varrin_elder2 11 24 up
+  spawn 14 senn 11 24 up
   speed 13 1
   move 13 up4
   text "Footsteps on the stair. Elder Senn arrives first, wheezing, wrapped in his good blanket. Elder Maro behind him, slower, a clay jar of fish oil on her hip."
