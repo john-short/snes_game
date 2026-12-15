@@ -241,19 +241,19 @@ ENEMIES = [
     # the governor at the foot of the pendulum shaft (boss; storm fouls it)
     E('The Regulator', 43, 'engine_boss:governor', (4.2, 1.2, 1.3, 1.1, 1.2, 0.9), weak='storm', resist='dark', boss=True, xp=4, gold=4,
       ai=[(2, 'attack'), (1, 'Pendulum'), (1, 'Crush')], ai2=[(2, 'Pendulum'), (1, 'Tick'), (1, 'Rewind'), (1, 'Crush')], drop=('Starwater', 256)),
-    E('The Warden',   45, 'warden_boss:clock', (2.2, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
+    E('The Warden',   45, 'm7:face', (2.2, 0.95, 1.3, 0.75, 1.4, 1.0), weak='light', resist='dark', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Tick'), (1, 'Abyss Gaze'), (1, 'Pendulum')], ai2=[(3, 'Starve Light'), (3, 'Tick'), (2, 'Abyss Gaze'), (1, 'Rewind')]),
     # The Warden's phases (CH8_ENDING.md 7.2): 1 the four arms (any two broken ends it), 2 the face (The Warden
     # above, stopped at 25%), 3 the song (Orla: she doesn't act; Mira sings four verses). Each arm guards
     # against one hero's best damage: brass vs Osk's blows, frost vs Pell's elements, iron vs Tamsin's shot,
     # glass vs Mira's light.
-    E('Arm of Brass', 45, 'warden_arm:brass', (0.6, 0.6, 2.2, 0.6, 1.0, 0.8), weak='storm', resist='water', boss=True, xp=0, gold=0,
+    E('Arm of Brass', 45, 'warden_arm:brass', (0.6, 0.5, 2.2, 0.6, 1.0, 0.8), weak='storm', resist='water', boss=True, xp=0, gold=0,
       ai=[(3, 'attack'), (1, 'Crush')], last="Orla: The brass one. That one wound the\nsprings. I made it myself."),
-    E('Arm of Frost', 45, 'warden_arm:frost', (0.6, 0.6, 1.0, 0.9, 2.0, 0.9), weak='light', resist='fire frost storm', boss=True, xp=0, gold=0,
+    E('Arm of Frost', 45, 'warden_arm:frost', (0.6, 0.6, 1.0, 0.75, 2.0, 0.9), weak='light', resist='fire frost storm', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Icicle'), (1, 'Frost Breath')], last="Orla: The frost one. It kept the cold out\nof the gears for a thousand winters."),
-    E('Arm of Iron',  45, 'warden_arm:iron',  (0.6, 0.7, 2.0, 0.6, 1.2, 0.7), weak='water', resist='fire', boss=True, xp=0, gold=0,
+    E('Arm of Iron',  45, 'warden_arm:iron',  (0.6, 0.6, 2.0, 0.6, 1.2, 0.7), weak='water', resist='fire', boss=True, xp=0, gold=0,
       ai=[(3, 'attack'), (1, 'Pendulum')], last="Orla: The iron one. Nobody was ever\nmeant to get past the iron one."),
-    E('Arm of Glass', 45, 'warden_arm:glass', (0.6, 0.6, 0.9, 1.0, 1.6, 1.0), weak='storm', resist='light dark', boss=True, xp=0, gold=0,
+    E('Arm of Glass', 45, 'warden_arm:glass', (0.6, 0.6, 0.9, 0.85, 1.6, 1.0), weak='storm', resist='light dark', boss=True, xp=0, gold=0,
       ai=[(2, 'attack'), (2, 'Glare'), (1, 'Lens Flare')], last="Orla: Not the glass one. That one held\nthe light. That one was mine."),
     E('Orla',         45, 'warden_boss:clock', (9.0, 0.1, 9.0, 0.1, 9.0, 0.1), boss=True, xp=0, gold=0, ai=[(1, 'attack')]),
 ]
@@ -300,7 +300,8 @@ def stats(e):
 # ---------------------------------------------------------------------------
 def F(name, enemies, boss=False, song=None, pos=None, m7=False, win=0, stop=False, sing=False, quiet=False):
     """pos: [(x, y)] top-left tiles to override datac.layout; m7: a Mode 7
-    battle (battle/bt_mode7.asm, formation flag 2).
+    battle (battle/bt_mode7.asm, formation flag 2); m7='clock' uses the Warden's clock face
+    (flag 4) in place of the Argus lens.
     End rules (the Warden's phases, CH8_ENDING.md 7.2; formation byte 3):
     win=n: won once n enemies are down (the rest withdraw); stop: won when the
     first enemy drops to 25% HP (it doesn't die); sing: Mira's only command is
@@ -456,7 +457,7 @@ FORMATIONS = [
     F('clock_solo2', ['Stray Cog']),
     F('clock_solo3', ['Lost Keeper']),
     F('warden_arms', ['Arm of Brass', 'Arm of Frost', 'Arm of Iron', 'Arm of Glass'], boss=True, song='warden', win=2, quiet=True),
-    F('warden', ['The Warden'], boss=True, song='warden', stop=True, quiet=True),
+    F('warden', ['The Warden'], boss=True, song='warden', stop=True, quiet=True, m7='clock', pos=[(7, 8)]),   # the face on Mode 7
     F('warden_song', ['Orla'], boss=True, song='keeper_v1', sing=True, quiet=True),
 ]
 

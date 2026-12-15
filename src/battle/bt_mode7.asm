@@ -72,7 +72,10 @@ BtM7Init:
  ; the lens's 16 map rows at plane tiles (M7_PLANE_T0.., M7_PLANE_T0..)
  lda #$00                ; one register, incrementing source
  sta DMAP0
- lda #^M7ArgusMap
+ A16
+ jsr BtM7Pic             ; t2-t6, ptr0: the picture (formation flag 4: the Warden's face)
+ A8
+ lda t3
  sta A1B0
  A16
  ldx #0
@@ -91,7 +94,7 @@ BtM7Init:
  asl a
  asl a
  clc
- adc #M7ArgusMap & $FFFF
+ adc t2
  sta A1T0L
  lda #16
  sta DAS0L
@@ -108,20 +111,20 @@ BtM7Init:
  sta VMAIN
  lda #<VMDATAH
  sta BBAD0
- lda #^M7ArgusChr
+ lda t5
  sta A1B0
  A16
  stz VMADDL
- lda #M7ArgusChr & $FFFF
+ lda t4
  sta A1T0L
- lda #M7ARGUS_TILES * 64
+ lda t6
  sta DAS0L
  A8
  lda #$01
  sta MDMAEN
  A16
  ; colours 16-127
- LPTR M7ArgusPal, ptr0
+ jsr BtM7Pic             ; again: ptr0 is the colours (the DMA code above used t0-t6 only)
  lda #224
  sta t0
  lda #16
@@ -159,8 +162,7 @@ BtM7Init:
  ora #$08
  sta hdmaen_shadow
  A16
- lda #M7TurretHdma & $FFFF
- sta light_ptr
+ jsr BtM7Turret
  stz bd_on               ; no parallax rebuilds (ch1 is ours now)
  lda #M7ModeTable & $FFFF
  sta water_ptr
@@ -176,6 +178,60 @@ BtM7Init:
  lda #1
  sta m7_on
  jsl BtM7Tick
+ rts
+
+; The Mode 7 pictures: map (.dl), chars (.dl), chars size (.dw), colours 16-127 (.dl); 11 bytes each.
+M7Pics:
+ .dl M7ArgusMap, M7ArgusChr
+ .dw M7ARGUS_TILES * 64
+ .dl M7ArgusPal
+ .dl M7ClockMap, M7ClockChr
+ .dw M7CLOCK_TILES * 64
+ .dl M7ClockPal
+
+; This battle's picture (the Argus, or the clock face for formation flag 4) from M7Pics (DBR is $80,
+; so read it long): t2/t3 map address/bank, t4/t5 chars address/bank, t6 chars size, ptr0 colours.
+BtM7Pic:
+ .ai16
+ phx
+ ldx #0
+ lda bt_bflags
+ and #$0004
+ beq +
+ ldx #11
++
+ lda.l M7Pics,x
+ sta t2
+ lda.l M7Pics+2,x
+ and #$00FF
+ sta t3
+ lda.l M7Pics+3,x
+ sta t4
+ lda.l M7Pics+5,x
+ and #$00FF
+ sta t5
+ lda.l M7Pics+6,x
+ sta t6
+ lda.l M7Pics+8,x
+ sta ptr0
+ lda.l M7Pics+10,x
+ and #$00FF
+ sta ptr0+2
+ plx
+ rts
+
+; light_ptr = the picture's colour-window table: the Argus's turret, or nothing round the face.
+BtM7Turret:
+ .ai16
+ lda bt_bflags
+ and #$0004
+ beq +
+ lda #M7NoTurretHdma & $FFFF
+ sta light_ptr
+ rts
++
+ lda #M7TurretHdma & $FFFF
+ sta light_ptr
  rts
 
 ; HDMA ch1: BGMODE 1 (BG3 on top) on lines 0-31, 7 on 32-159, 1 from 160
@@ -281,8 +337,7 @@ BtM7Tick:
  lda #$E3                ; minus (3,3,3), then halved
  sta coldata_shadow
  A16
- lda #M7TurretHdma & $FFFF
- sta light_ptr
+ jsr BtM7Turret
  bra @mathdone16
 @mathdone:
  A16

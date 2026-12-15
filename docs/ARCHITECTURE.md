@@ -37,7 +37,8 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
 | `$DF` | the Codex Mode 7 chart (hwchart.py, Ch4 x_ledger set piece) |
 | `$E9` | battle backdrops: the Meridian's deck and quarterdeck (backdrops.BANKS) |
-| `$E7-E8`, `$EA-EB`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`); `$EA` (clock backdrops) and `$EB` (clockfx) leave it when the Deep Clock art lands |
+| `$E7-E8`, `$EA`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`); `$EA` (clock backdrops) leaves it when the Deep Clock art lands |
+| `$EB` | the Warden's Mode 7 clock face (build/gfx/m7_clock.asm: tools/art/m7_clock.py, or the placeholder m7_clock_ph.py until it lands); clockfx joins it |
 | `$FA-FB`, `$F9`, `$FD`, `$EC` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending) |
 | `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
@@ -359,7 +360,8 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   (`bd_half` = next quarter, `bd_sway`/`bd_x` carried; tick += 4 so the speed is unchanged; `BdOn` builds all four). The field's flood effect owns ch1/ch2 outside battle: battle parks `water_on`
   in `bd_wsave`, points `water_ptr`/`water_cptr` (which the NMI writes to the channels) at its own tables, and
   `BdOff` restores colour 0 and the flood when the battle ends.
-- Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`): after the normal setup `BtM7Init`
+- Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`; flag 4 picks the Warden's clock face
+  from `M7Pics` instead of the Argus, with `M7NoTurretHdma` for the turret window): after the normal setup `BtM7Init`
   writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
   tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
   writes BGMODE 1 for lines 0-31 (the top message window: battle start, art, action and target names), 7 for

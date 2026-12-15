@@ -402,6 +402,9 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
    segments of the Mode 7 picture (tools/art/m7_argus.py: the Argus lens is slot 0 = colours 17-31, the three
    shutters colours 33-79), so place them with `pos` over the parts of the picture they stand for. The picture has
    at most 255 unique 8x8 tiles (Mode 7 has 256 chars) and must not use colours 0-15 (the text layer's).
+   `m7='clock'` (formation flag 4) shows the Warden's clock face instead of the Argus (build/gfx/m7_clock.asm, bank
+   $EB: tools/art/m7_clock.py once the art thread's painted face exists, else the placeholder m7_clock_ph.py; the
+   same colour segments, enemy art `m7:face`, and no turret: `M7NoTurretHdma`).
    Enemies move by themselves (battle/bt_motion.asm, ARCHITECTURE "HDMA channels"): pictures breathe from the feet,
    `b_fly` ones bob, attackers lunge 10 px and the hit one shakes. Nothing to add per enemy; the band is the
    picture's rows, so keep two enemies' pictures from sharing many rows where you can (the first slot owns a shared line).

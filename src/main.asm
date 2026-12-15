@@ -108,6 +108,7 @@ LanternPal:
 .include "maps/maps.asm"
 .include "scripts/scripts.asm"
 .include "gfx/m7.asm"
+.include "gfx/m7_clock.asm"   ; the Warden's face (bank $EB)
 .include "gfx/world.asm"
 
 ; ---------------- header + vectors ----------------

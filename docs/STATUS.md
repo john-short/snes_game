@@ -509,7 +509,10 @@ What changed and why: docs/ECONOMY.md.
   copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
 - Chains from build/ch7.state (the gate_mouth north arch) when it matches the ROM; the full chain passes Ch1 to the
   credits (Dec 14). The pendulum shaft has half the random fights (map flag encrare).
-- Open: the Mode 7 face for phase 2 (art
+- The Warden's phase 2 is a Mode 7 battle on a clock face (formation flag 4; a placeholder face from
+  tools/art/m7_clock_ph.py until the art thread's painted m7_clock.py lands). The arms were softened ~15% (Dec 15)
+  after dev's battle changes made the bot lose them at L44.
+- Open: the dark-to-gold turn of the painted face for phase 2 (art
   thread); what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
   (milestones/ch8-play-r1).
 

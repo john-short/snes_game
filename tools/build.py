@@ -27,6 +27,9 @@ def main():
     run(PY, 'tools/art/portraits.py')
     run(PY, 'tools/art/enemy_gfx.py')
     run(PY, 'tools/art/m7_argus.py')
+    # the Warden's Mode 7 face (phase 2): the art thread's painted m7_clock.py, else the placeholder
+    run(PY, 'tools/art/m7_clock.py' if os.path.exists(os.path.join(ROOT, 'tools', 'art', 'm7_clock.py'))
+        else 'tools/art/m7_clock_ph.py')
     run(PY, 'tools/art/m7world.py')
     run(PY, 'tools/art/backdrops.py')
     run(PY, 'tools/art/title.py')
