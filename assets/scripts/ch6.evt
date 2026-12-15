@@ -581,8 +581,7 @@ drawn:
   if K6_A_TOLD -> done
   setflag K6_A_TOLD
   cast osk
-  text "Osk[surprised]: West's clear, but the stair's still steaming. And now we can't get to that other wheel."
-  text "Mira: Then we turn this one back, and go to the other wheel first."
+  text "Osk[surprised]: West's clear. But the stair's still steaming, and that other wheel's on the wrong side of the lava now."
   goto done
 spun:
   text "The wheel spins back. The eastern channel drains black and crusts over, and the western one fills again."
@@ -605,6 +604,20 @@ drawn:
   end
 spun:
   text "The wheel turns back. Across the hall the stair vent clears its throat and fires again."
+  end
+
+# the stair vent: stepping up to it (trigger, once) or pressing A on it
+script k6_stair_steam
+  if K6_B -> done
+  if K6_STEAM_TOLD -> done
+  setflag K6_STEAM_TOLD
+  sfx fire
+  shake 6
+  text "A blast of steam roars up the stairwell from a vent in the landing, so hot that Mira's sleeve smokes. Nobody is climbing through that."
+  cast pell
+  text "Pell: There's a pipe running from that vent along the wall. Up and east, toward the far side."
+  uncast
+done:
   end
 
 # Floor 3, the three jets (docs/DESIGN.md "Tower puzzles"). One pipe feeds each jet across the top step;
@@ -678,6 +691,7 @@ j30:
   ret
 
 # after a wheel: the seam flips, the floor redraws, and the party says what changed
+# after a wheel: the seam flips and the floor redraws (k6_f3_jet then shows the top step)
 script k6_f3_turned
   sfx rumble
   shake 16
@@ -690,16 +704,21 @@ drawn:
   call k6_f3_draw
   if K6_HOT -> hot
   text "The seam's glow sinks away. Its lava slows, darkens and crusts over, black and walkable again."
-  goto jets
+  ret
 hot:
   text "Under the floor something gives with a thump. Lava wells up through the crust of the seam, and in a breath it runs bright from wall to wall."
-jets:
+  ret
+
+# the camera goes up to the top step to show the jets, and comes back
+script k6_f3_jets
   ifnot K6_W -> some
   ifnot K6_M -> some
   ifnot K6_E -> some
   text "On the top step the last jet coughs, sputters and dies. The steam hangs in the air and settles on the names like dew."
+  pan player 4
   ret
 some:
+  pan player 4
   if K6_F3_TOLD -> told
   setflag K6_F3_TOLD
   cast tamsin
@@ -717,6 +736,14 @@ back:
   clrflag K6_W
 turn:
   call k6_f3_turned
+  pan 10 15 4
+  ifnot K6_W -> on
+  text "On the top step, the first jet, by the west cheek, chokes and dies."
+  goto shown
+on:
+  text "On the top step, the first jet roars back into life."
+shown:
+  call k6_f3_jets
   end
 
 script k6_wheel_m
@@ -728,6 +755,14 @@ back:
   clrflag K6_M
 turn:
   call k6_f3_turned
+  pan 12 15 4
+  ifnot K6_M -> on
+  text "Up on the top step, the middle jet, right in front of the stair, chokes and dies."
+  goto shown
+on:
+  text "Up on the top step, the middle jet roars back into life."
+shown:
+  call k6_f3_jets
   end
 
 script k6_wheel_e
@@ -739,6 +774,14 @@ back:
   clrflag K6_E
 turn:
   call k6_f3_turned
+  pan 14 15 4
+  ifnot K6_E -> on
+  text "Up on the top step, the third jet, by the east cheek, chokes and dies."
+  goto shown
+on:
+  text "Up on the top step, the third jet roars back into life."
+shown:
+  call k6_f3_jets
   end
 
 script k6_names
@@ -1014,7 +1057,7 @@ script q6_f1_init
   cast pell osk tamsin
   text "Pell: Clever. The whole station breathes. Each draught has its own vane, and the vanes are set by hand, to whichever way the wind wants to go."
   text "Osk: The stair's up in the far corner. Past both of them."
-  text "Tamsin: There's a lever by the east wall. And look, there's another, on that post out in the wind."
+  text "Tamsin: White-gripped lever by the east wall: that'll be the lower vane. And a blue one on that post out in the upper draught, the dark lane along the top, behind the gutter."
 done:
   uncast
   end
@@ -1352,7 +1395,7 @@ script q6_corvane
   sky off
   emote player excl 40
   face 12 left
-  text "Corvane: Six."
+  text "Corvane: Five."
   text "Mira takes her eye from the glass. Nobody says anything. The rain is very loud."
   text "Corvane: Every tower you light, keeper, the Warden takes a star to pay for it. It has been eating them for a hundred years: slowly, once, one a decade, and now a little faster every year. I capped the lamps because a dry sea can be crossed. A dark sky cannot be relit."
   text "Mira[angry]: You said that at the fort. Word for word."

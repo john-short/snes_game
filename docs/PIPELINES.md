@@ -231,6 +231,15 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    the plinth course and a toothed bronze wheel between each two niches; `statue_decal` plinths are bronze-bound
    with a bronze name plate; each relic sits on a `relic_slab` (iron, brass rim); `spindle_decal` (the
    Regulator at rest in the shaft) is a 64x80 flyball governor.
+   Art r7: `brass` TEETH slots are bright, dark, ink, dim trail (anim.asm rotates right, so the trail follows the
+   bright set), the TEETH cycle steps every 7 frames; `crown_pit_decal` (a crown wheel turning in a floor pit,
+   machine palette, blocks its cells) twice in the escapement; `bands` (spec key, `_post`): slanted bands of
+   LIGHT across the plates. m7_clock.py `wall()`/`compose()`: the works' wall round the Warden's face.
+   Art r7 P2: the heart's `face_decal` inner field is a sunburst band, a gold track, a 60-tick minute track and a
+   warm dithered halo round the chair (was even 6 px rings: "a vinyl record"), heavier hands with a dark spine;
+   the six o'clock lamp stand sits 16 px right so the VI shows. Statues lean (`LEAN`, a shear per keeper);
+   cast shadows on tiles a statue shares are solid `ST[0]` (the stone's own darkest, no checker). `gear_disc`
+   has an iron axle housing bolted over the hub.
    Art r4 P2: `plate_floor` adds plate variants (tread lozenges, brass inlay band, oil stain, crack) on one
    plate in five and fewer dark plates (r5 dropped the brass inlay: an orphan gold dash); `_post` darkens 3 px of floor along each wall's foot; the shaft uses
    dressing `conduit_q` (pipe light a step lower); the Hall's back row are `big` statues; the crown has a

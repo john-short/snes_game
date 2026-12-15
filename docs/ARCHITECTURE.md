@@ -316,10 +316,14 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   table (colour 0 per line) for the heart's floor glow behind the face in the Warden's Mode 7 phase.
   `M7ClockRingHdma` (ch3, WH0-WH3 like M7TurretHdma) is a gold ring on the floor round the face's foot: colour
   window XOR of two ellipses (WOBJLOG $08), colour math adds `M7_RING_R/G/B` on the backdrop. Above the ring the same two windows draw a
-  train of two gears behind the face (`GEARS`, art r6: window 1 the span of both discs, window 2 the middle of
-  whichever is open on that line). The ring sits in lines 135-152: the status window covers 152 down.
-  The Warden's face rests at `M7_INV_WARDEN` (0.85x) and its art punch is halved (`BtM7Base`, `BtM7Half`,
-  formation flag 4), so it never covers the front hero (art r6).
+  gear train (`GEARS`, empty since art r7). The ring sits in lines 135-152: the status window covers 152 down.
+  The Warden's face rests at `M7_INV_WARDEN` (0.85x), its art punch is a quarter (`BtM7Base`, `BtM7Half`,
+  formation flag 4) and it never turns, so it stays clear of the front hero (art r6/r7).
+  Art r7: a Mode 7 picture's map is `width x rows` tiles from a plane word (`M7Pics` entries end in
+  `.dw width, rows, word`): the Argus is 16 x 16 at `M7_PLANE_T0`; the clock is `M7CLOCK_MW x M7CLOCK_MH`
+  with the face `M7CLOCK_ML`/`M7CLOCK_MU` tiles in, so the plane round the face carries the works' wall
+  (iron panels, gears, colours 112-127; transparent below its foot, where the floor glow and ring show).
+  All 256 Mode 7 chars are shared by face and wall (243 used).
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as
