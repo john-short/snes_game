@@ -1433,6 +1433,22 @@ SOLENNE_HAND = {
 }
 
 
+# Pell r19: redrawn head (three-quarter, chin up, windswept hair, an open grin; won 3-0). Near eye rows 16-18
+# x 20-24, far x 29-31, brows row 15, grin rows 24-27 x 23-30 (cleared first where the mouth changes).
+_PELL_CLEAR = [(22, 24, ['llllllllll']), (22, 25, ['llllllllll']), (22, 26, ['llllllllll']), (22, 27, ['llllllllll'])]
+PELL_HAND = {
+    'happy': _PELL_CLEAR + [(21, 18, ['hhh']), (20, 14, ['aaaa']), (20, 15, ['llll']), (22, 24, ['kk______kk']),
+                            (23, 25, ['kWWWWWWk']), (24, 26, ['kDDDDk']), (25, 27, ['kkkk'])],
+    'sad': _PELL_CLEAR + [(23, 14, ['a']), (23, 15, ['l']), (29, 14, ['a']), (29, 15, ['l']), (25, 25, ['kkkk']),
+                          (24, 26, ['k____k'])],
+    'angry': _PELL_CLEAR + [(20, 14, ['aa']), (20, 15, ['llaa']), (29, 15, ['a']), (30, 14, ['aa']), (30, 15, ['l']),
+                            (24, 25, ['kDDDDk']), (24, 26, ['k____k'])],
+    'surprised': _PELL_CLEAR + [(20, 13, ['aaaa']), (20, 14, ['llll']), (20, 15, ['llll']), (29, 13, ['aaa']),
+                                (29, 14, ['lll']), (29, 15, ['lll']), (26, 24, ['kk']), (25, 25, ['kDDk']),
+                                (26, 26, ['kk'])],
+}
+
+
 # Tamsin r18: redrawn head (frontal, side-swept lock, high bun, a wry half-smile; won 3-0). Near eye rows 16-18
 # x 18-22, far x 26-30, brows rows 14-15, mouth row 26 x 21-24 with the lifted corner at (25, 25).
 TAMSIN_HAND = {
@@ -1457,6 +1473,7 @@ def _hand_features(table):
 
 sallow_hand_features = _hand_features(SALLOW_HAND)
 solenne_hand_features = _hand_features(SOLENNE_HAND)
+pell_hand_features = _hand_features(PELL_HAND)
 tamsin_hand_features = _hand_features(TAMSIN_HAND)
 
 PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow3d, sallow_hand_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
@@ -1498,6 +1515,7 @@ for _k in ('rhee', 'fenwick', 'brannock', 'orme', 'solenne', 'tidewife'):     # 
 # r18 hand-drawn heads: their expressions stamp from their own tables
 PAINTERS['tamsin'] = (PAINTERS['tamsin'][0], tamsin_hand_features)
 PAINTERS['solenne'] = (PAINTERS['solenne'][0], solenne_hand_features)
+PAINTERS['pell'] = (PAINTERS['pell'][0], pell_hand_features)
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
