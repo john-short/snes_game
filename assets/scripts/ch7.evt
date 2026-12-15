@@ -20,7 +20,8 @@
 # Turn undone afterwards). Pull a lever again to undo it.
 #
 # Flags: C7_HOME, C7_CRACK, C7_DEEP, C7_STAIR, C7_CAUSEWAY, G7_MARINE,
-# C7_SLUICE, G7_L1, G7_L2, G7_L3, G7_SW, G7_SE, G7_SN, C7_M1 (the way on).
+# C7_SLUICE, G7_L1, G7_L2, G7_L3, G7_SW, G7_SE, G7_SN, C7_M1 (the way on),
+# C7_HOLD (first visit to the Meridian's hold), G7_HOLD (the drowned marines laid to rest).
 #
 # Actor numbers: spawned actors use 10 and up.
 
@@ -36,6 +37,7 @@ script c7_home
   text "Then it went out again. Further than it has ever gone."
   text "Rhee: Durrow's boys were up on the headland at dawn. They say there's a hole in the sea where the deep channel was. They say the Meridian's gone down into it, stern lights and all."
   text "Hob: Not a hole. A basin. My mother called it the Gate. She said Brindle was built on its lid."
+  emote player dots 40
   text "Mira[sad]: The drowning hole. Corin said the Admiralty poured lead into it, a hundred years ago."
   emote pell sweat 40
   text "Pell[angry]: That's not the kind of thing you say to children."
@@ -43,6 +45,7 @@ script c7_home
   text "Mira[sad]: You're not coming."
   text "Hob: I'm keeping a lamp. Somebody has to, and I can do it sitting down. Go on. Rhee will feed me broth until you're back."
   text "Rhee: I will, and he'll complain about it."
+  emote tamsin dots 40
   text "Tamsin[sad]: If Corvane went down there with the Meridian, he's gone down to hold the lid on it. Whatever's under it, he means to starve it to death or die watching."
   text "Osk[angry]: Then we ask him."
   heal
@@ -67,8 +70,8 @@ open:
   text "Mira[happy]: Down, then."
 down:
   sfx door
-  uncast
   fadeout
+  uncast
   warp gull_4 17 10 down
   end
 
@@ -114,6 +117,7 @@ script c7_stair_init
   text "Pell: It's glass. Clockwright glass. It has held the whole Lantern Sea up off this stair for longer than there have been lighthouses."
   text "Osk[angry]: I didn't say it would break. I said I don't like it."
   text "Tamsin: The Admiralty charts mark a reef here. Just a reef. Forty fathoms, foul ground, keep off."
+  emote player anger 40
   text "Mira[angry]: They knew."
   text "Tamsin[sad]: Somebody did. Somebody always does."
 done:
@@ -140,35 +144,33 @@ done:
 
 script c7_hull
   text "The Meridian's side goes up like a cliff. Her gangway hangs from the gun deck, out of reach, and the water between is deep and black."
-  cast tamsin
   text "Tamsin: There's a sally port on the lock side. They'll have rigged a way across up there."
-  uncast
   end
 
 script c7_marine
+  pose 2 sit
   text "A marine sits on the slab with his musket across his knees, looking at the ship."
-  text "Marine: Lieutenant Hale. ...They said you'd be the one who came."
+  text "Ibbs: Lieutenant Hale. Ibbs, ma'am. Gun deck. ...They said you'd be the one who came."
   cast tamsin pell
   emote tamsin question 40
   text "Tamsin[surprised]: Who did?"
-  text "Marine: The Admiral. At muster, last night. He said: when Hale comes, let her pass. Anyone who can't do that goes below and stays there."
-  text "Marine: Half of us went below. Half of those came out again after dark, and they didn't come out right. Wet through. Quiet. Walking on the bottom."
+  text "Ibbs: The Admiral. At muster, last night. He said: when Hale comes, let her pass. Anyone who can't do that goes below and stays there."
+  text "Ibbs: Half of us went below. Half of those came out again after dark, and they didn't come out right. Wet through. Quiet. Walking on the bottom."
   text "Pell[sad]: The drowned ones. On the stair."
-  text "Marine: I was on watch with two of them. Mattock and Varley. I'd know their coats anywhere."
+  text "Ibbs: I was on watch with two of them. Mattock and Varley. I'd know their coats anywhere."
   ask "Tell him to go home?"
   choice -> stay
+  emote tamsin music 40
   text "Tamsin[happy]: Go up the stair, sailor. Follow the lamps. Brindle's at the top, and there's a woman there who makes broth whether you want it or not."
-  text "Marine: ...Aye, Lieutenant."
+  text "Ibbs: ...Aye, Lieutenant."
   setflag G7_MARINE
-  uncast
   fadeout
+  uncast
   hide 2
   fadein
   end
 stay:
-  cast tamsin pell
   text "Tamsin[sad]: Stay out of the water, then. And keep that lamp lit."
-  uncast
   end
 
 # ===========================================================================
@@ -438,6 +440,7 @@ script c7_duel
   text "He unbuckles his pistols, belt and all, and puts them into Tamsin's hands: old Admiralty steel, the locks bright from twenty years of cleaning."
   text "Corvane: And these. They've never missed anything I aimed at. I aimed at the wrong things."
   text "Corvane: Miss Tolle."
+  emote player dots 40
   text "Mira[sad]: Admiral."
   text "Corvane: Your mother would have done it sooner."
   text "Corvane: Get off my ship. All of you. Run."
@@ -483,7 +486,10 @@ camp:
   if C7_END -> done
   setflag C7_END
   music camp
-  move player up2 face_up
+  hide 2
+  setpos player 13 25
+  face player up
+  glow 54 94 14 warm
   party osk 10 11 23 right
   party pell 11 15 24 left
   party tamsin 12 14 22 down
@@ -494,12 +500,14 @@ camp:
   text "Pell[happy]: I'd like it noted that we are, as far as I know, the first people to light a fire inside the Seabed Gate."
   text "Osk[happy]: Noted. By who?"
   text "Pell[happy]: By me. I'm the one with the book."
+  pose 12 sit
   text "Tamsin sits a little away from the fire with a belt of old pistols across her knees and a folded letter in her hand. She doesn't open it. She knows what it says."
   text "Mira[sad]: You can tell her about the bit with the lamp. Imogen. That he opened it."
   text "Tamsin[sad]: I'll tell her all of it. The stars too. She ought to have the whole thing. He'd have hated that."
   text "Tamsin[happy]: ...He'd have hated it and he'd have checked my figures."
   text "Osk: My mother used to say a keeper is somebody who'd rather be cold than let the lamp be. I always thought it was a nice thing to say. I didn't know it was a description."
   text "Pell: Mira. Down there. Do you think it knows we're coming?"
+  emote player dots 40
   text "Mira[sad]: I think it's been listening for a long time. Longer than anybody's been talking."
   text "Mira: When we get to the bottom, I don't want to fight it. I'll fight it if I have to. I just don't want it to be the first thing I do."
   emote osk heart 40
@@ -511,9 +519,11 @@ camp:
   text "Pell[sad]: It's slow. It's so slow."
   text "Mira: Then we'll go and wind it."
   wait 30
+  glow off
   hide 10
   hide 11
   hide 12
+  show 2
   text "In the morning (if it is morning, this far down) the way through the north arch is waiting. The gun crew's quartermaster has set out his wares by the lamp."
 done:
   end
@@ -521,4 +531,51 @@ done:
 script c7_sutler
   text "Sutler: Gun crew's quartermaster, miss. I came down with the boats and I'm not going up again without selling something."
   shop gate_camp
+  end
+
+# ===========================================================================
+# The Meridian's hold (optional): Mattock and Varley. Flag G7_HOLD.
+# The causeway sentry named them (c7_marine); Brask said "mind the hold".
+# ===========================================================================
+script c7_hatch
+  ifnot G7_DECK -> shut
+  text "The main hatch. A ladder goes down into the dark, and the dark smells of bilge and cold salt."
+  ask "Climb down into the hold?"
+  choice -> no
+  warp gate_meridian_hold 12 10 down
+  end
+shut:
+  text "Brask: Leave the hatch be, Hale. Not with my lads watching it."
+no:
+  end
+
+script c7_hold_init
+  if G7_HOLD -> done
+  if C7_HOLD -> done
+  setflag C7_HOLD
+  fadein
+  text "The Meridian's hold. She lies on her side down here more than anywhere: the bilge has run aft and stands knee-deep against the hull, black and perfectly still."
+  text "Two marines stand in it with their backs to the ladder, facing the planking. Their coats are dark with water to the shoulders. They don't turn round."
+  text "Tamsin[sad]: ...That's Mattock's coat. The patched elbow. And Varley never did learn to stand straight."
+  text "Osk[sad]: They're not breathing, Tamsin."
+  text "Tamsin[sad]: I know."
+done:
+  end
+
+script c7_drowned
+  if G7_HOLD -> done
+  text "Mattock turns. Slowly, the way a man turns in deep water. His eyes are full of the sea."
+  text "Tamsin[sad]: Mattock. Ibbs kept your watch on the causeway. He said he'd know your coat anywhere."
+  text "The drowned marines raise their muskets, and water runs out of the barrels."
+  battle gate3
+  setflag G7_HOLD
+  fadeout
+  hide 1
+  hide 2
+  fadein
+  text "When it's done there is nothing in the bilge but two coats, floating, and the water closing over the place where they stood."
+  text "Tamsin fishes out the coats and wrings them, and folds them, and puts them on a barrel above the waterline."
+  text "Tamsin[sad]: Somebody should take these up. Ibbs, if he's still up there. If he isn't, they can stay with the ship. She's theirs as much as anyone's."
+  text "Pell[sad]: That's what the drowned ones on the stair were, then. Not monsters. Men who went down to the water because somebody told them it was safe to stand in."
+done:
   end

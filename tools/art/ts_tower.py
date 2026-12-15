@@ -837,6 +837,46 @@ def lamp_decal(kind='coral', seed=0):
     return great_lamp({'mire': 'reed'}.get(kind, kind), seed)
 
 
+def tower_shaft(cx, cy, rx, ry, fh, top=0, bands=True, windows=()):
+    """A lighthouse's round shaft rising out of the top of the map: the
+    drum's masonry continued straight up from the top of its wall face to the
+    map's top edge (a flat dark drum top read as a pit). Lit on the west,
+    shaded on the east as a cylinder; courses of blocks every 8 px, offset each
+    course, repeating every 16 px down, so the tall shaft costs a column of
+    tiles per cell across, not per cell. bands: a fire-coral (brick slots)
+    course every 16 px. windows: (x offset from cx, y) slit windows.
+    Returns (x0, y0, canvas) for the room's decals."""
+    x0 = int(cx - rx)
+    w = int(rx * 2) + 1
+    yb = [int(cy + ry * math.sqrt(max(0.0, 1 - ((x0 + i - cx) / rx) ** 2)) - fh + 3) for i in range(w)]
+    h = max(yb) - top + 1
+    cv = Canvas(w, h)
+    for i in range(w):
+        u = (x0 + i - cx) / rx                               # -1 west .. 1 east
+        shade = 4 if u < -0.55 else 3 if u < 0.05 else 2 if u < 0.6 else 1
+        for y in range(top, yb[i]):
+            yy = y % 16
+            course = yy // 8
+            off = 0 if course else 5
+            joint = (x0 + i + off) % 11 == 0
+            if yy % 8 == 7:
+                c = TF.W_OUT
+            elif joint:
+                c = TF.GRAN[max(0, shade - 2)]
+            elif bands and course == 1 and 2 <= yy % 8 <= 4:
+                c = TF.BRICK[max(0, min(4, shade))]
+            else:
+                c = TF.GRAN[shade + (1 if yy % 8 == 0 else 0)]
+            if i < 1 or i >= w - 1:
+                c = TF.W_OUT
+            cv.set(i, y - top, c)
+    for (dx, wy) in windows:
+        wx = int(rx + dx)
+        cv.rect(wx - 2, wy - 6, 5, 12, TF.W_OUT); cv.rect(wx - 1, wy - 5, 3, 10, TF.GRAN[0])
+        cv.set(wx - 1, wy - 5, TF.GRAN[2])
+    return x0, top, cv
+
+
 def spire_roof(w, h, seed=0):
     """A turret's conical slate roof seen from the south: a cone from a finial
     down to a curved eave, lit on the west, courses of slate in arcs."""
@@ -957,11 +997,12 @@ def rooms():
         zones=[(('ell', C(17.5), C(29.6), C(5.0), C(1.6)), 'sand', 71),
                (('path', [(C(17.5), C(11.6)), (C(17.0), C(15)), (C(18.6), C(19)), (C(19.0), C(23)),
                           (C(17.6), C(27)), (C(17.6), C(30))], C(2.4)), 'flags', 74)],
-        inlays=[('puddle', C(9), C(15.5), 18, 7), ('puddle', C(27.5), C(15), 14, 6), ('puddle', C(24.5), C(22.5), 10, 4),
-                ('rocks', ('poly', [(C(3), C(16)), (C(12), C(13)), (C(12), C(27)), (C(4), C(24))]), 6, 5, 12, 71),
-                ('rocks', ('poly', [(C(23), C(13)), (C(33), C(15)), (C(32), C(22)), (C(23), C(26))]), 6, 5, 12, 72)],
+        # (the painted boulders are props now, ch6.py skerry(): their tiles pay for the shaft)
+        inlays=[('puddle', C(9), C(15.5), 18, 7), ('puddle', C(27.5), C(15), 14, 6), ('puddle', C(24.5), C(22.5), 10, 4)],
         features=[(C(17), 'door', C(11.5)), (C(13.5), 'slit', C(11.0)), (C(21.5), 'slit', C(11.0))],
-        decals=[(x, y, vent_decal(k + 3)) for k, (x, y) in enumerate(VENTS)],
+        # the Skerry Light's shaft rising out of the map (a flat drum top read as a pit)
+        decals=[(x, y, vent_decal(k + 3)) for k, (x, y) in enumerate(VENTS)] +
+               [tower_shaft(C(18), C(7.4), C(6.5) + 2, C(3.6) + 2, 32, windows=((-30, 40), (26, 24)))],
         block=[(x + 4, y + 20, x + 16, y + 26) for (x, y) in VENTS],
         doors=[(17, 10), (18, 10)],
         # art (Ch6): fire coral at the crags' feet, the keepers' boat drawn up on the black sand, slag
@@ -1223,7 +1264,7 @@ DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry_tower',
             'gale_gal': 'gale'}
 PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench', 'brazier',
                   'fishrack', 'boat_up', 'netpoles', 'reefhead', 'pots', 'baskets'},
-         'skerry_out': {'brazier', 'crate'}, 'skerry_in': {'brazier', 'crate', 'keg'}, 'skerry_mid': {'brazier', 'crate', 'keg'},
+         'skerry_out': {'brazier', 'crate', 'boulder', 'boulder2'}, 'skerry_in': {'brazier', 'crate', 'keg'}, 'skerry_mid': {'brazier', 'crate', 'keg'},
          'skerry_hi': {'brazier'}, 'skerry_lamp': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg', 'boulder', 'boulder2'}, 'gale_in': {'crate'},
          'gale_mid': {'crate', 'crates', 'table', 'bench', 'keg'}, 'gale_top': set(), 'gale_gal': set()}
 

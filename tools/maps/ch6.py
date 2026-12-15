@@ -144,6 +144,9 @@ def skerry():
     m.npc(15, 14, 'lantern', 'down', 'still', 'k6_shrine')
     m.trigger(17, 11, 'k6_door_shut', 'unless ELDERS_DONE')
     m.trigger(18, 11, 'k6_door_shut', 'unless ELDERS_DONE')
+    place_props(m, 'skerry_isle', ((6, 17, 'boulder'), (9, 21, 'boulder2'), (5, 23, 'boulder'), (11, 15, 'boulder2'),
+                                   (25, 15, 'boulder'), (28, 20, 'boulder2'), (24, 23, 'boulder'), (30, 17, 'boulder2'),
+                                   (12, 25, 'boulder2')))
     m.init = 'k6_isle_init'
     m.write()
 
@@ -269,6 +272,7 @@ def rime():
     m.warp(18, 12, 'rime_1', 15, 24, 'up')
     m.sign(8, 13, 'r6_house')
     m.npc(23, 17, 'lantern', 'down', 'still', 'r6_shrine')
+    place_props(m, 'rime_isle', ((13, 15, 'keg'), (14, 16, 'keg'), (6, 15, 'crate'), (7, 15, 'crates')))
     m.init = 'r6_isle_init'
     m.write()
 

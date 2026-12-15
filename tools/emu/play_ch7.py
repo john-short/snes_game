@@ -173,7 +173,7 @@ def from_lantern(p):
         raise GameOver(f'docked at {n.map_name()}, not Brindle')
     # the Rime Light path wakes at home (c7_home heals); this one rests at the inn
     p.warp_to(25, 7, 'inn')
-    p.go(4, 6)
+    p.go(11, 8)                                       # Rhee, behind her bar
     p.talk_through('up', presses=60)
     p.warp_to(7, 12, 'brindle')
 
@@ -234,6 +234,28 @@ def play_meridian(p):
         if flag('G7_DECK'):
             break
     need('G7_DECK', 'Brask standing his marines down')
+    shrine_heal(15, 16)
+    # the hold: down the grate (26-27, 14), lay Mattock and Varley to rest, the Starwater chest
+    for _ in range(3):
+        if go(26, 15):
+            p.talk_through('up', presses=40)
+        if n.map_name() == 'gate_meridian_hold':
+            break
+    if n.map_name() != 'gate_meridian_hold':
+        raise GameOver(f'the grate did not open (at {n.map_name()} {d.pos()})')
+    scene()
+    for _ in range(3):
+        if go(5, 13):
+            p.talk_through('left', presses=120)
+        scene(400)
+        if flag('G7_HOLD'):
+            break
+    need('G7_HOLD', 'the drowned marines in the hold')
+    print(f'  hold: drowned marines laid to rest, lv {[p.lv(m) for m in p.party()]}')
+    if go(19, 13):
+        p.talk_through('right')
+    warp_to(12, 9, 'gate_meridian_1', then='up')
+    scene()
     shrine_heal(15, 16)
     # the stern battery, across the ladder foot (38, 14-15)
     for _ in range(4):                          # a random fight on the way can eat the step

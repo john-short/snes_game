@@ -28,16 +28,15 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
 | `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
-| `$B0+` | maps (mapc packs them first-fit, biggest first, from `$B0`; 118 maps fill `$B0-$BE` (Dec 14): scripts start in the bank after the maps and must start by `$BF`) |
+| `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
 | `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 30 backdrops fill `$C0-$CE` (about 73 KB left, `$CF` empty: room for the Meridian scenes and more); `$E9-EA`, `$F0-F5`, `$FC`, `$EE-EF` were freed |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$E7`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart) |
+| `$E7`, `$F8`, `$F0`, `$F2-F5`, `$FC`, `$EE-EF`, `$E9-EA`, `$A7` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart). The `$F0`.. run came back from the backdrops and enemy pictures when they were LZR-packed (Dec 15): 49 tileset banks, about 400 KB free. `$F1` went to the battle heroes' extra animation frames (battle party thread, Dec 15) |
 | `$FA-FB`, `$F9`, `$FD`, `$EC`, `$E8` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending; `$E8` since the painted Deep Clock rooms filled the maps to `$BF`, and then scripts start straight in the spill) |
-| `$E9`, `$EA`, `$F0-F5`, `$FC`, `$EE-EF` | **free** since Dec 15 (ask the main build thread): battle backdrops before LZR packing (`$E9` was reserved for the Meridian's deck and quarterdeck, `$EA` held clock_conduit and heart); every backdrop now packs into `$C0-CF` |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
 | `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`, `M7ClockSteps` = 8 x 224-byte palettes from dark to lit) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
@@ -315,7 +314,7 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 - **sky N MODE**: looking up through a glass. TM = BG3 + OBJ, black outside the eyepiece circle (CGWSEL clip
   outside the colour window), sky gradient on colour 0, the Net's first N stars as 8x8 OBJ (tiles 104/105).
   DrawActors draws nothing while `st_sky` is set; a lightbeam is parked and comes back with `sky off`.
-- **boxtop on|off**: `text_top`; `TextRowY` gives the dialogue box row for every text path (choice boxes too).
+- **boxtop on|off|auto**: `text_mode` (0 auto, 1 top, 2 bottom; reset when a script ends). `TextOpen` resolves it into `text_top` via `TextPlace`: auto counts the actors on screen the bottom box would cover (screen y 112-215, Mira twice) and the ones the top box would (y < 64; tp_low/tp_high) and puts the box at the top when more would be hidden at the bottom. `TextRowY` gives the box row for every text path (choice boxes, faces too).
   Reset when a script ends.
 - **calm**: `enc_table` = 0 until the next map load (Mira's solo walk from the Rime seal).
 - `StageReset` (FieldEnterMap) clears beam, emotes, camera lock, tint, white and sky.
@@ -397,7 +396,8 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   in `bd_wsave`, points `water_ptr`/`water_cptr` (which the NMI writes to the channels) at its own tables, and
   `BdOff` restores colour 0 and the flood when the battle ends.
 - Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`; flag 4 picks the Warden's clock face
-  from `M7Pics` instead of the Argus, with `M7NoTurretHdma` for the turret window): after the normal setup `BtM7Init`
+  from `M7Pics` instead of the Argus, with `M7NoTurretHdma` for the turret window; it loads `M7ClockPalDark` and
+  `BtM7Wake` steps colours 32-127 to gold through `M7ClockSteps`, one step every 16 frames from `m7_t` 60 to 188): after the normal setup `BtM7Init`
   writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
   tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
   writes BGMODE 1 for lines 0-31 (the top message window: battle start, art, action and target names), 7 for

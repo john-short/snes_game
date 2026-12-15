@@ -448,7 +448,8 @@ class Play:
         except Exception:
             self.form = -1
         idle, acted_at, f, waited = 0, -1000, 0, 0
-        queued, last_me = {}, 99
+        queued, last_me, items_used = {}, 99, 0
+        snapped = -1
         lost = False                 # bt_result 1 seen while the battle still runs (bt_on): a 'canlose' fight
         on = 'bt_on' in S            # (Argus) sends the party back with HP restored, so field HP can't tell
         while True:
@@ -464,7 +465,9 @@ class Play:
                 d.tap('a', after=8); f += 10
                 continue
             idle = 0
-            if os.environ.get('BATTLE_SNAPS') and f % 60 == 0:
+            every = int(os.environ.get('BATTLE_SNAPS_EVERY', '60'))   # frames between snaps
+            if os.environ.get('BATTLE_SNAPS') and f // every != snapped:
+                snapped = f // every
                 os.makedirs('/tmp/bt', exist_ok=True)
                 d.e.image().save(f'/tmp/bt/{self.stats["battles"]:03d}_{f:05d}.png')
             if song in self.FIGHT and d.r16('bt_mcur') and f - acted_at > 30:
@@ -472,8 +475,9 @@ class Play:
                     self.snap('boss fight')
                 me = d.r16('bt_member') // 2
                 size = len(self.party())
+                human = getattr(self, 'policy', 'bot') == 'human'   # boss_balance --human (docs/WORKFLOW.md)
                 hurt = [k for k in range(size) if d.r16('b_hp', 2 * k) and
-                        d.r16('b_hp', 2 * k) * 100 < d.r16('b_mhp', 2 * k) * 50]
+                        d.r16('b_hp', 2 * k) * 100 < d.r16('b_mhp', 2 * k) * (30 if human else 50)]
                 who = self.party()[me]
                 lp = d.r16('b_lp', 2 * me)
                 if d.r16('b_status', 2 * me) & 0x0008:          # silenced: no Arts
@@ -495,7 +499,8 @@ class Play:
                         d.tap('down', after=12)
                     d.tap('a', after=24)
                     self.stats['mend'] += 1
-                elif hurt and tonic and (who != 0 or lp < 4):
+                elif hurt and tonic and (who != 0 or lp < 4) and not (human and (
+                        items_used >= 2 or d.r16('b_hp', 2 * hurt[0]) * 100 >= d.r16('b_mhp', 2 * hurt[0]) * 20)):
                     self.command(2)                                                  # Item
                     self.pick_item(S[tonic])
                     d.tap('a', after=24)
@@ -503,6 +508,7 @@ class Play:
                         d.tap('down', after=12)
                     d.tap('a', after=24)
                     self.stats['tonics'] += 1
+                    items_used += 1
                     queued[tonic] = queued.get(tonic, 0) + 1
                 elif not boss and not tonic and (who != 0 or lp < 4) and any(
                         d.r16('b_hp', 2 * k) for k in range(size)) and all(

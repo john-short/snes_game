@@ -679,4 +679,9 @@ triggers:
   37 13 c7_guns
   37 14 c7_guns
   37 15 c7_guns
+signs:
+  26 14 c7_hatch
+  27 14 c7_hatch
+chests:
+  13 17 smelling_salts 3
 init: c7_deck_init

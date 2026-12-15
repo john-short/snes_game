@@ -311,7 +311,7 @@ def hatch_piece():
         cv.vline(x, 3, 11, WD[1])
     for y in range(5, 14, 3):
         cv.hline(3, y, 24, WD[1])
-    return D.Piece(cv, flat=True)
+    return D.Piece(cv, flat=True, block=(0, 0, 30, 18))   # solid: the grate is read like a sign, from beside it
 
 
 def wheel_piece():
@@ -667,6 +667,20 @@ def rooms():
         dress=_dressed([(C(13), C(9) + 8, 'lamp'), (C(12) - 10, C(12) + 2, 'wheel'), (C(7), C(17), 'coil'), (C(20), C(18), 'barrel'), (C(5), C(11) + 2, 'shotrack')]),
         doors=[],
     )
+    # ---- the Meridian's hold (optional): under the gun deck's hatch; the bilge flooded aft, two drowned marines ----
+    hold = ('ell', C(12), C(13), C(10.4), C(4.6))
+    R['gate_meridian_hold'] = dict(
+        w=24, h=20, seed=717, kind='bog', wall='tiderock', clock=False, ship=True,
+        floor=[('rrect', C(1.5), C(8), C(22.5), C(19), 56)],
+        land=[hold, ('rect', C(10), C(8), C(14), C(10))],              # the ladder well up to the hatch
+        hullmask=[hold],
+        gaps=[('rect', C(10), C(8), C(14), C(9.6))],
+        boards=[],
+        features=[],
+        dress=_dressed([(C(4), C(11), 'barrel'), (C(5) + 6, C(14), 'barrel'), (C(7), C(16), 'coil'),
+                        (C(16), C(10) + 6, 'shot'), (C(18), C(12), 'kit'), (C(9), C(15) + 4, 'kit')]),
+        doors=[],
+    )
     # ---- the Gate's mouth: the way down, opened; the last camp ----
     # (towers r1 / Ch7 art r2) the mouth is a throat now, not a fifth oval pad on water: a ragged rock
     # passage climbing north to the Clockwright arch, widening into a landing where they camp. The cells
@@ -957,6 +971,7 @@ ROOM_SETS = {
     'gate_ship': ('gate_meridian_1',),
     'gate_qd': ('gate_meridian_top',),          # (towers r1) split off: bow + stern ran gate_ship past 1024 tiles
     'gate_mouth': ('gate_mouth',),
+    'gate_hold': ('gate_meridian_hold',),
 }
 PROPS = {k: set() for k in ROOM_SETS}
 
@@ -965,7 +980,7 @@ def build_gate(name, outdir=None):
     """Build one Seabed Gate tileset with the fort kit under this file's rooms and dressing."""
     saved = (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells,
              TF.FLOORS.get('peat'))
-    TF.PALS = DRESS['gate_ship' if name == 'gate_qd' else name if name in ('gate_cave', 'gate_ship', 'gate_mouth') else 'gate']
+    TF.PALS = DRESS['gate_ship' if name in ('gate_qd', 'gate_hold') else name if name in ('gate_cave', 'gate_ship', 'gate_mouth') else 'gate']
     TF.DARK, TF.LIGHT = TF._shift_maps()
     saved_ws = TF.wall_strip
     TF.wall_strip = TT._wall_strip_z(M._ORIG_WS)
