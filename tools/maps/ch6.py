@@ -157,7 +157,7 @@ def skerry():
     m.warp(13, 11, 'skerry_2', 13, 28, 'up')
     m.sign(4, 22, 'k6_valve1')
     m.npc(8, 25, 'lantern', 'down', 'still', 'k6_shrine')
-    m.chest(21, 22, 'tonic', 3)
+    m.chest(21, 22, 'deep_tonic', 2)
     m.init = 'k6_f1_init'
     m.write()
 
@@ -168,7 +168,7 @@ def skerry():
     m.warp(4, 11, 'skerry_3', 12, 26, 'up')
     m.sign(13, 14, 'k6_valve2')
     m.npc(16, 24, 'lantern', 'down', 'still', 'k6_shrine')
-    m.chest(15, 23, 'strong_tonic', 2)
+    m.chest(15, 23, 'deep_tonic', 2)
     m.init = 'k6_f2_init'
     m.write()
 
@@ -222,7 +222,7 @@ def gale():
         for y in (15, 16, 17):
             m.trigger(x, y, 'q6_gust')
     m.sign(25, 20, 'q6_lever')
-    m.chest(2, 13, 'strong_tonic', 2)
+    m.chest(2, 13, 'deep_tonic', 2)
     m.init = 'q6_f1_init'
     m.write()
 
@@ -286,7 +286,7 @@ def rime():
     m.set(26, 15, 'brazier'); m.sign(26, 15, 'r6_brazier2')
     m.sign(22, 14, 'r6_icewall'); m.sign(23, 14, 'r6_icewall')
     m.npc(10, 23, 'lantern', 'down', 'still', 'r6_shrine')
-    m.chest(3, 20, 'strong_tonic', 2)
+    m.chest(3, 20, 'sea_salve', 1)
     m.init = 'r6_f1_init'
     m.write()
 

@@ -427,7 +427,7 @@ def pilgrim_road():
     m.npc(25, 33, 'lantern', 'down', 'still', 'a_shrine')              # 1
     m.npc(24, 34, 'elder', 'left', 'still', 'pr_pilgrim')              # 2
     m.chest(27, 53, 'kelp_wrap', 2)
-    m.chest(9, 25, 'whaler_spear')
+    m.chest(9, 25, 'oil_cask', 2)
     m.chest(25, 12, 'strong_tonic', 2)
     m.init = 'pr_init'
     mud_pattern(m, 0)
