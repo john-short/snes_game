@@ -540,37 +540,93 @@ _ARM_RAMPS = {
 }
 
 
+# Ch8 art r13 (the arms read as three tentacles with nothing joining them to the drum): the four arm pictures
+# stand side by side (tile columns WARDEN_ARM_TX, all ending on screen row 17) and each paints its own stretch of
+# one plated iron mantle, an arc across the front of the heart's drum, so together they make one body that the
+# limbs grow out of. A fallen arm takes its stretch with it. enemies.py warden_arms pos must match WARDEN_ARM_TX.
+WARDEN_ARM_TX = {'brass': 5, 'frost': 8, 'iron': 11, 'glass': 14}
+_ARM_BOTTOM = 136                       # screen y below the mantle (picture bottoms on tile row 17)
+_ARM_OFS = _ARM_BOTTOM - 88             # screen y = canvas y + _ARM_OFS (canvas 24 x 88)
+
+
+def _mantle_y(X):
+    """Screen y of the mantle's centre line at screen x: an arch, a back hunched highest in the middle."""
+    return 118 + 0.005 * (X - 88) ** 2
+
+
 def _warden_arm(kind):
-    """One of the Warden's four arms, rooted in a shoulder socket on her iron trunk (the heart backdrop's
-    drum, bdscenes_ch8.heart): all four are the trunk's dark iron with its red core glowing in the joints, so
-    they read as one creature (Ch8 art r11: four materials growing out of the floor read as four separate
-    things). Each rises from a red-lit collar in three jointed segments and curls over toward the party; the
-    tool at the end tells them apart: a toothed wheel, a three-spined claw, a riveted hook, a long blade.
-    24 px wide so the four stand side by side on the drum's four sockets (enemies.py warden_arms pos)."""
+    """One of the Warden's four arms: the trunk's dark iron with its red core glowing in the joints, growing from
+    a broad plated shoulder out of the shared mantle (see WARDEN_ARM_TX). It rises in three jointed segments and
+    curls over toward the party; the tool at the end tells them apart: a toothed wheel, a three-spined claw, a
+    riveted hook, a long blade."""
     r = _ARM_RAMPS['iron']
     pal = _pal([INK] + r + ['#3a0c08', '#801c0c', '#e04010', '#ff9050', '#ffe0b0'] + ['#0c0a10', '#d8e0e8'])
     M = [2, 3, 4, 5, 6, 7]
     RED = [8, 9, 10, 11, 12]
-    p = Paint(24, 72, [M, RED])
+    p = Paint(24, 88, [M, RED])
+    X0 = WARDEN_ARM_TX[kind] * 8
+    # the mantle: its stretch of the arc, plated, ribbed every 6 px, rivets on top, a red seam along it
+    for x in range(24):
+        X = X0 + x
+        yc = _mantle_y(X) - _ARM_OFS
+        half = 7.5
+        end = min(X - 40, 135 - X)                                  # rounded ends of the whole mantle
+        if end < 6:
+            half *= math.sqrt(max(0.0, 1 - ((6 - end) / 6.5) ** 2))
+        top, bot = int(round(yc - half)), min(87, int(round(yc + half)))
+        for y in range(top, bot + 1):
+            t = (y - top) / max(1, bot - top)
+            c = M[4] if t < 0.2 else M[3] if t < 0.45 else M[2] if t < 0.75 else M[1]
+            if X % 6 == 0:
+                c = M[0] if t > 0.15 else M[2]
+            elif X % 6 == 5 and t > 0.2:
+                c = M[4]
+            p.set(x, y, c)
+        if X % 6 == 3 and half > 3:
+            p.set(x, top + 1, M[5])
+        if half > 2:
+            ys = int(round(yc + 1))
+            p.set(x, ys, 11 if X % 6 == 2 else 10)
+            p.set(x, ys + 1, 9)
+    if kind in ('frost', 'iron'):                                   # the core's vent where the two inner pieces meet
+        vy = _mantle_y(88) - _ARM_OFS
+        for x in range(24):
+            for y in range(int(vy) - 5, int(vy) + 5):
+                d = ((X0 + x + 0.5 - 88) / 6.5) ** 2 + ((y - vy + 0.5) / 4.2) ** 2
+                if d < 1:
+                    p.set(x, y, 12 if d < 0.12 else 11 if d < 0.4 else 10 if d < 0.75 else 8)
     sx = 8
-    rise = {'brass': 0, 'frost': 6, 'iron': 6, 'glass': 0}[kind]   # the inner pair stand lower on the drum
-    # the collar: an iron ring round the socket, the core's red showing inside it
-    p.blob(sx, 66, 7, 4, M[:4], rim=4)
-    p.blob(sx, 65, 4.2, 2.0, [9, 10, 11])
+    yb = _mantle_y(X0 + sx) - _ARM_OFS                              # where this limb leaves the mantle
+    # roots: two iron roots under the shoulder, from the mantle down into the drum's foot (every picture reaches
+    # the bottom row, so its tile row lines up with the others and the mantle stays one piece)
+    for (dx0, dx1, w0) in ((-3, -6, 2.6), (3, 5, 2.2)):
+        x0, y0 = sx + dx0, _mantle_y(X0 + sx + dx0) - _ARM_OFS + 3
+        p.tube([(x0, y0), (sx + (dx0 + dx1) / 2, (y0 + 87) / 2), (sx + dx1, 87)], w0, 1.2, M, rim=4)
+        for y in range(int(y0) + 2, 86, 3):
+            t = (y - y0) / (87 - y0)
+            p.set(round(x0 + (dx1 - dx0) * t), y, 10 if y % 2 else 9)
+    # a broad plated shoulder where the limb leaves the mantle, the red seam running up into it
+    p.blob(sx - 1, yb - 5, 7.0, 5.0, M[1:6], rim=4)
+    p.line(sx - 6, yb - 7, sx + 4, yb - 9, 6)
+    p.line(sx - 5, yb - 4, sx + 4, yb - 5, 3)
+    for x in (sx - 4, sx + 2):
+        p.set(x, yb - 8, 7)
     # three segments, thick and plated, curling up and over toward the party (to the right)
-    j1, j2, j3 = (sx, 62), (sx - 3, 42 + rise), (sx + 4, 24 + rise)
-    p.tube([j1, (sx - 3, 52 + rise // 2), j2], 3.6, 3.0, M, rim=4)
-    p.tube([j2, (sx - 1, 32 + rise), j3], 3.0, 2.4, M, rim=4)
-    for (x, y) in ((sx - 2, 54), (sx - 3, 46 + rise), (sx - 1, 34 + rise)):     # plate seams
+    j1, j2, j3 = (sx, yb - 6), (sx - 3, yb - 25), (sx + 4, yb - 42)
+    p.tube([j1, (sx - 3, yb - 15), j2], 5.0, 3.0, M, rim=4)
+    p.tube([j2, (sx - 1, yb - 34), j3], 3.0, 2.4, M, rim=4)
+    for (x, y) in ((sx - 2, yb - 16), (sx - 3, yb - 22), (sx - 1, yb - 32)):     # plate seams
         p.line(x - 2, y, x + 2, y + 1, 2)
+    for y in range(int(yb - 14), int(yb)):                         # the seam running up into the limb
+        p.set(sx - 1 + (1 if y < yb - 8 else 0), y, 10 if y % 4 else 11)
     for (x, y) in (j2, j3):                                         # joints: the red core glowing through
         p.blob(x, y, 3.0, 3.0, M[1:4], rim=2)
         p.blob(x, y, 1.6, 1.6, [10, 11])
         p.set(x, y, 12)
     tx, ty = j3
     if kind == 'brass':                                             # a toothed wheel on the end
-        _gear(p, 17, 12 + rise, 5.5, 8, [2, 4, 5, 6, 7], [10, 11], rot=0.2)
-        p.tube([j3, (14, 15 + rise)], 2.0, 1.8, M)
+        _gear(p, 17, ty - 12, 5.5, 8, [2, 4, 5, 6, 7], [10, 11], rot=0.2)
+        p.tube([j3, (14, ty - 9)], 2.0, 1.8, M)
     elif kind == 'frost':                                           # a claw: three spines
         for (dx, dy, L) in ((0.5, -1.0, 13), (1.0, -0.35, 12), (1.0, 0.3, 9)):
             n = math.hypot(dx, dy)
@@ -586,7 +642,7 @@ def _warden_arm(kind):
         for (x, y) in ((13, ty - 10), (18, ty - 12)):
             p.set(x, y, 7)
     else:                                                           # a long blade like a clock hand
-        p.poly([(tx, ty - 2), (23, ty - 20), (23, ty - 17), (tx + 1, ty + 2)], lambda x, y: M[4] if x + y < 40 + rise else M[2])
+        p.poly([(tx, ty - 2), (23, ty - 20), (23, ty - 17), (tx + 1, ty + 2)], lambda x, y: M[4] if x - y > 0 else M[2])
         p.line(tx + 1, ty - 1, 22, ty - 18, M[5])
         p.blob(tx + 3, ty - 3, 1.6, 1.6, [10, 11]); p.set(tx + 3, ty - 3, 12)
     return p.finish(), pal
