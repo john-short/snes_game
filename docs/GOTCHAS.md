@@ -90,7 +90,14 @@ merge, since an edit to the same line by two threads keeps both versions.
   `top floor row - 7` (the camera shows 6.5 rows above the top floor row). A room needs `(top - 7) * w` cells at
   least as many as its alternate cells; mark cells a puzzle opens with `m.reach_open` so reach.py counts them.
   When a room has too few, pad it with void rows on top (tools/maps/ch7.py `room_map(pad=)`; the sluice halls
-  pad 4) and add the pad to every y in that map.
+  pad 4) and add the pad to every y in that map. tools/maps/ch6.py `room_map(pad=, undo=)` does the same for the
+  Chapter 6 towers (`PAD` dict, shared with play_ch6.py); every alternate listed in `undo` costs its cells twice.
+- An alternate state copied in over the room can only be taken back if its base cells were kept too: copytile
+  overwrites, and the map can't re-read a cell from ROM. List toggles in ch6.py `room_map(undo=(...))` for a
+  `tw_<room>_<alt>_undo` script. Don't let two alternates share a cell (the second copy wins and shows the
+  first one's other half wrong): give a lever its own state and leave its cells out of the draught's.
+- ts_tower `alts` mode `'walk'` strips every block inside the changed cells (a lever pillar inside a draught
+  turned walkable); `'solid'` blocks them all (a lever's neighbour cell). For a look-only change use `'same'`.
 - **Battle backdrop tiles/maps and enemy picture tiles are LZR-compressed** (tools/lzr.py, Dec 15). Never DMA
   `Bd<n>_c`/`Bd<n>_m`/`EGfx<n>_t` straight to VRAM or read them as tiles in a tool: decode with `lzr.decompress`.
   `LzrUpload` clobbers t0-t7 and ptr0 (BtPlaceEnemyGfx reloads its width into t4 afterwards).
@@ -851,6 +858,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   field HP after the fight sees a win. play_ch5 checks ARGUS_BROKEN and walks in again (3 tries).
 
 ## The Deep Clock (art fix r1, Dec 14)
+- An HDMA channel that writes INIDISP (the clock tick, ch7) turns the display on again every line. Left running
+  into a forced-blank load, every VRAM upload is silently lost: the Regulator fight showed the field's tiles and no
+  boss when it started mid-tick (ch8-art-r5). HwPause (called by StartBattle and the menu) now stops the tick; any new
+  INIDISP channel must be stopped there too. A played-in capture finds this; a forced fight from a saved state does not.
 - A painted room is cut into 16x16 metatiles, and a map can hold only 512 unique ones (mapc MAX_MT, RAM
   `$7E4000`). Varied floors (plates, wear, shadows) eat that fast: align repeated textures to 16 px (the plate
   floor is 32x32 on the room grid) and keep tone variants few, or the map won't compile.

@@ -24,6 +24,10 @@ import time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from playkit import Play, GameOver, save_state  # noqa: E402
 from play_ch6_mire import play_mire, leave_mire  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'maps'))
+import tower_puzzles  # noqa: E402
+from ch6 import PAD  # noqa: E402  (void rows over the puzzle rooms: map y = room y + PAD)
 
 p = Play.from_state('build/ch5_end.state', 'build/ch5_end.rom', 'tools/emu/play_ch5.py')
 p.auto_heal_pct = 40     # patch up from the menu after a fight (Gale jelly pairs and Mire packs wipe a worn party)
@@ -113,6 +117,50 @@ def sail(where):
     print(f'  ashore: {n.map_name()} {d.pos()}  lv {[lv(m) for m in party()]}')
 
 
+def wind_hall():
+    """Gale Rock's wind hall: re-plan with tools/data/tower_puzzles.WindHall from where Mira stands after
+    every step (a slide, a fight or a text box can't throw it off): first to the chest nook at the upper
+    draught's east end, then to the stair."""
+    hall, P = tower_puzzles.WindHall(), PAD['gale_1']
+    g = n.grid('gale_1')
+    for (x, y) in hall.floor:                                 # nav must not walk into a draught
+        if y in hall.HI + hall.LO:
+            g[y + P][x] = True
+    nook = (hall.CHEST[0], hall.CHEST[1] + 1)
+    got_chest = False
+    for _ in range(400):
+        if n.map_name() != 'gale_1':                         # up the stair: through
+            return
+        x, y = d.pos()
+        y -= P
+        hi, lo = flag('G6_HI_E'), flag('G6_LO_E')
+        if (x, y) in hall.GOAL:
+            return
+        if not got_chest and (x, y) == nook and hi:
+            p.talk_through('up')
+            got_chest = True
+            continue
+        goal = (lambda s: (s[0], s[1]) == nook and s[2]) if not got_chest else (lambda s: (s[0], s[1]) in hall.GOAL)
+        path = tower_puzzles.bfs((x, y, hi, lo), hall.succ, goal)[0]
+        if not path:
+            raise GameOver(f'wind hall: no way on from {x},{y} hi={hi} lo={lo}')
+        act, dirn = path[0]
+        if act == 'go':
+            d.step(dirn)
+        else:
+            p.talk_through(dirn)
+            snap(f'wind hall: {act} hi={flag("G6_HI_E")} lo={flag("G6_LO_E")}')
+        for _ in range(80):
+            if d.r8('spc_song') in p.FIGHT:
+                p.battle()
+                continue
+            if not n.busy():
+                break
+            d.tap('a', after=10)
+        n.finish()
+    raise GameOver(f'wind hall: lost at {d.pos()}')
+
+
 ok = True
 try:
     # ---- Brindle: Hob's bed ----
@@ -156,28 +204,53 @@ try:
     go(21, 23); p.talk_through('up')                          # chest
     shrine(8, 25)
     warp_to(12, 11, 'skerry_2', 'up')
-    go(13, 15); p.talk_through('up')
-    need('SK_V2', 'valve 2')
-    shrine(16, 24)
-    p.open_cells('skerry_2', [(x, y) for x in (6, 7) for y in range(11, 26)])  # row 26 is the rim
+    # floor 2, the switch-back (docs/DESIGN.md "Tower puzzles"): wheel B past the cold east channel
+    # first (the stair's steam), back across, then wheel A (the lava goes east, the west channel cools)
+    P2 = PAD['skerry_2']
+    shrine(16, 24 + P2)
+    go(22, 17 + P2); p.talk_through('up')                     # wheel B (22,16)
+    need('K6_B', 'wheel B')
+    snap('skerry 2: stair steam shut')
+    p.open_cells('skerry_2', [(3, 12 + P2), (4, 12 + P2)])    # the stair vent is shut
+    go(23, 22 + P2); p.talk_through('up')                     # chest (23,21)
+    go(13, 15 + P2); p.talk_through('up')                     # wheel A (13,14)
+    need('K6_A', 'wheel A')
+    snap('skerry 2: lava sent east')
+    p.open_cells('skerry_2', [(x, y + P2) for x in (6, 7) for y in range(11, 26)])  # row 26 is the rim
     g = n.grid('skerry_2')
     for y in range(11, 27):
         for x in (18, 19):
-            g[y][x] = True
-    warp_to(3, 11, 'skerry_3', 'up')
-    shrine(16, 22)
-    go(3, 19); p.talk_through('up')
-    go(20, 19); p.talk_through('up')
-    need('SK_V4', 'valves 3 and 4')
-    p.open_cells('skerry_3', [(x, y) for x in range(9, 15) for y in (11, 12)])
-    go(12, 15); scene(lambda: flag('SK_NAMES'), 120)
+            g[y + P2][x] = True
+    warp_to(3, 11 + P2, 'skerry_3', 'up')
+    # floor 3, the three jets: both south wheels (the seam goes hot, then cold), cross, the west wheel
+    P3 = PAD['skerry_3']
+    seam = [(x, y + P3) for x in range(1, 23) for y in (19, 20)]
+
+    def seam_hot(hot):
+        g = n.grid('skerry_3')
+        for (x, y) in seam:
+            g[y][x] = hot
+    go(6, 23 + P3); p.talk_through('left')                    # middle wheel (5,23)
+    need('K6_M', 'the middle wheel')
+    snap('skerry 3: seam hot')
+    seam_hot(True)
+    go(18, 23 + P3); p.talk_through('right')                  # east wheel (19,23)
+    need('K6_E', 'the east wheel')
+    seam_hot(False)
+    shrine(18, 17 + P3)                                       # the lamp north of the seam
+    go(3, 18 + P3); p.talk_through('up')                      # west wheel (3,17)
+    need('K6_W', 'the west wheel')
+    snap('skerry 3: jets shut, seam hot')
+    seam_hot(True)
+    p.open_cells('skerry_3', [(x, y + P3) for x in range(9, 15) for y in (11, 12)])
+    go(12, 15 + P3); scene(lambda: flag('SK_NAMES'), 120)
     for _ in range(4):                                        # heal, walk to the stair; a fight on the way: back
-        shrine(16, 22)
-        go(11, 12)
+        shrine(18, 17 + P3)
+        go(11, 12 + P3)
         if not low(80):
             break
     print(f'before the Matron: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]}')
-    warp_to(11, 11, 'skerry_top', 'up')
+    warp_to(11, 11 + PAD['skerry_3'], 'skerry_top', 'up')
     go(10, 20)
     d.step('up'); d.wait(30)
     scene(lambda: flag('SKERRY_LIT'), 600)
@@ -192,21 +265,14 @@ try:
     go(17, 13); p.talk_through('up', presses=80)
     scene(lambda: flag('G6_M1'), 200)
     need('G6_M1', 'the sentry')
+    if low(70):                                               # the stove is upstairs and the hall is one-way-ish
+        shrine(12, 13)
     warp_to(17, 10, 'gale_1', 'up')
     scene(lambda: flag('G6_F1'), 100)
-    go(25, 21); p.talk_through('up')
-    need('G6_VANE', 'the vane lever')
-    go(10, 18); d.step('up'); d.wait(60); n.finish()
-    g = n.grid('gale_1')
-    for y in (15, 16, 17):
-        for x in range(4, 28):
-            g[y][x] = True
-    go(2, 14); p.talk_through('up')                           # chest (2,13)
-    if low(70):                                               # the stove is upstairs: heal at the isle lamp first
-        warp_to(14, 25, 'gale_isle', 'down')                  # (fights drift with any timing change)
-        shrine(12, 13)
-        warp_to(17, 10, 'gale_1', 'up')
-    warp_to(4, 11, 'gale_2', 'up')
+    wind_hall()                                               # two draughts, two vane levers (DESIGN "Tower puzzles")
+    d.wait(30); n.finish()
+    if n.map_name() != 'gale_2':
+        raise GameOver(f'the wind hall did not end on gale_2 ({n.map_name()} {d.pos()})')
     scene(lambda: flag('G6_F2'), 100)
     shrine(8, 12)
     go(6, 11); p.talk_through('up')

@@ -10,6 +10,15 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Save/load works in bsnes (accuracy core) as well as snes9x.
 - Independent review rounds (play, art, music, story, balance, bugs) find only minor nits.
 
+## Main build, Dec 15 (coordinator asks)
+- The Regulator fight reached in play drew the field's tiles and no boss when it began during the Deep Clock's tick
+  (HDMA ch7 into INIDISP undid forced blank, so the battle's VRAM uploads were lost). HwPause now stops the tick
+  (GOTCHAS "The Deep Clock").
+- Veil Lantern floor 4 (the Four Lights) is a new layout: two crystals are lit on arrival, and the way to the last two
+  runs through the mirror that lights the north-west one. Turning it costs a light, the next mirror adds nothing, and
+  only the third lights the last two; the fourth mirror is already right. Flip-keep-or-undo fails in every order
+  (Ch6 play r2 P2-6).
+
 ## Ch7 play + script review r2 fixes (main build share, Dec 15; milestones/ch7-play-r2/ch7-play-r2.md)
 - Corvane has a second phase: formation flag `lamp` (FORMATS FormationTable). At half HP he lights the stern lamp
   (two message lines, once): weak to light from then on, +25% attack. Bot win rate 75% (20 seeds, L43); the economy
@@ -325,6 +334,12 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r6 fixes (review 6.9, milestones/ch8-art-r6/): `clock_well` backdrop repainted as the well itself (brass
+  dial rim, teal water, brass-banded wall, gears above); wheel spokes turn as four 15-degree sets with no dark
+  frame; kept lamps' pools 88x44 and the lantern-down dim is cold (per-channel subtract); bob lit as metal, 2 px
+  rods; floor grates, hatches and bob-path grooves in the escapement, shaft and wells corridor; the Warden's
+  Mode 7 face 0.85x with a halved Tick punch, and a two-gear train behind it. The r6 "overlapping wheels" were
+  two screenshots side by side on the sheet. Open P2s: Hall needs brass/iron, Regulator size and field prop.
 - Art r5 fixes (the Regulator-in-play bug, tick HDMA into battle, is the main build's fix): wells map group `well_quiet` so the
   solo fights show `clock_well` (now with the floor dial and light from above), Pell's key plate instead of chalk
   digits, a gear rim behind the Warden's face, lamp pools, Mira's well shaded. Open: heart reveal text boxes over
@@ -657,8 +672,12 @@ What changed and why: docs/ECONOMY.md.
   sail along). Song `SONG_VARRIN`. Outdoor redraw (Dec 14): stilt houses (plank fronts over stilts, thatched roofs
   from above) on dry coral, the reef bank behind the town an organic ridge of coral heads (PIPELINES outdoor kit).
   Open: boardwalks still straight, no tidepools or rocks (tile budget 1011/1024).
-- **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam closed by four
-  vent valves (room alternates copied in with `copytile`, re-applied by each floor's init), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
+- **The Skerry Light** (5 painted rooms, tools/art/ts_tower.py `skerry`): lava channels and steam jets worked by
+  valve wheels (room alternates copied in with `copytile`, re-applied by each floor's init). Puzzle redesign
+  (Dec 15, ch6-play-r2 "tier 1 one-press puzzles"): floor 1 teaches one wheel; floor 2 is a switch-back (wheel B past
+  the cold east channel shuts the stair's steam, then wheel A swaps the lava: order matters); floor 3 has three jets
+  and a heat seam every wheel flips hot/cold (the north wheel must be last). Every wheel turns back
+  (docs/DESIGN.md "4b. Tower puzzles"), the carved name steps, a Varrin shrine lamp (rest and save) on every floor,
   the Cinder Matron (L26) nesting in the lens, the relighting (`SONG_RELIT`, `SKERRY_LIT`; the reef tide rises).
   The isle (Dec 14): an organic basalt isle ringed by column crags (hexagonal heads from above), the tower's round
   fire-coral foot, five steam vents, a winding flagstone climb. Open: the isle floor is wide and plain (964/1024 tiles).
@@ -674,7 +693,8 @@ What changed and why: docs/ECONOMY.md.
 - **Gale Rock Station** (5 painted rooms, `gale` dressing): map flag `storm` (rain sprites + lightning flashes,
   field/storm.asm) on the isle and gallery; the sentry, the private and the sergeant can each be talked down
   (`G6_TALK1-3`, wrong choice = a fight; the sergeant needs the sealed order from the order book); a rest-and-save lamp by the barracks stove; the wind hall
-  (a draught across the hall carries you to the wall: triggers run `q6_gust`; the vane lever flips it); the
+  (redesigned Dec 15: two draughts, each with its own vane lever, one on a pillar in the wind; a step into a
+  draught slides you to the next cask or wall, `q6_gust_hi/lo`; 4 throws, solver-checked, DESIGN "4b. Tower puzzles"); the
   Tempest Roc (L28); Corvane arrives by launch and shows Mira a star going out through the station telescope.
 - Levels in code (Ch6 review fixes, Dec 14): Skerry trash L26-27 (Magma Crab, Salamander 26; Coral Golem 27), the
   Cinder Matron L28 (3.0x HP, ATK 1.1) with a Salamander; Gale trash L27-28 (Storm Gull, Volt Jelly 27; Gale Harpy, Station
@@ -983,7 +1003,18 @@ What changed and why: docs/ECONOMY.md.
   KO (Pell sat down hard, Tamsin flat on her back); solid battle ground shadows.
   Distinct builds and faces (battle_rig.human_head kind: Mira long face/pointed chin, Pell round head and 2 px
   shorter, Tamsin square jaw, 1 px taller, broader shoulders); victory beat 2 tucks the knees in the hop; Osk's
-  victory howls with the harpoon planted behind him.
+  victory raises a fist with the harpoon planted behind him. r8c: Pell's and Tamsin's own KOs reverted (blind r8:
+  Pell's sit read as resting, Tamsin's back-lying KO as a heap); Osk's cast pose 4 restored (a comment had swallowed it).
+- Battle party r9 (key frames): Osk's attack = harpoon drawn back level, lunging thrust, full-extension strike, tip-
+  dropping follow-through; Tamsin's = crouch with the pistol by the ear, sweep down with an arc, leaning shot with a
+  bigger flash, whole-body recoil with one connected smoke plume; Tamsin's hair raised and swept back so brow and
+  eyes show; cloth fold clusters (battle_rig.folds) on Mira, Pell and Tamsin; a knuckle highlight on front fists.
+  Blind r9 7/6/6 (milestones/battle-party-r9/review/r9.md).
+- Battle party r10 (r9 review fixes): Tamsin's smoke sits on the real muzzle (7 px, was 4 px past it and read as a
+  stray square) and drifts back, her recoil arm is clear of the face, victory 7 has no smoke; Osk's wind-up draws
+  the harpoon right back past the hip with the body coiled; his victory beat 2 hoists the harpoon high behind the
+  head (was a near copy of the planted beat; keep the frame top >= 3 px after HOP); Mira's follow-through carries
+  the blade on near level (pointing down read as sheathing).
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.

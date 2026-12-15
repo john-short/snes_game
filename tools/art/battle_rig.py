@@ -289,7 +289,8 @@ def weapon_post(f, kind):
                 for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (0, -1, LT), (-1, -1, LT), (1, 0, AC[1]), (0, 1, AC[1]),
                                   (-2, 0, AC[1]), (-1, 1, AC[1]), (-2, -1, AC[1]), (1, -1, AC[1]),
                                   (-3, 0, AC[1]), (-4, 0, AC[0]), (-5, 0, AC[0]), (0, -3, AC[1]), (0, 2, AC[1]),
-                                  (-3, -3, AC[0]), (-3, 2, AC[0]), (2, -2, AC[0]), (2, 1, AC[0]), (0, -4, AC[0])):
+                                  (-3, -3, AC[0]), (-3, 2, AC[0]), (2, -2, AC[0]), (2, 1, AC[0]), (0, -4, AC[0]),
+                                  (-6, 0, AC[0]), (-2, -2, AC[1]), (-2, 1, AC[1]), (0, 3, AC[0]), (-4, -2, AC[0]), (-4, 1, AC[0])):   # r9: a bigger flash
                     cleanup.put(fr, m[0] + dx, m[1] + dy, c)
     f.pre.append(go)
 
@@ -375,6 +376,41 @@ def hpoly(f, pts, col):
     f.hi.poly(f.hpts(pts), col)
 
 
+def folds(f, bp, ramp, pleats=((-1.6, 1, 5), (1.8, 2, 5)), lit=(-2.8, 1, 4)):
+    """r9 (reviews: flat 2-3 tone cloth): fold clusters below the belt, stamped only onto the cloth's own
+    pixels: dark pleat lines (side offset, first and last row down from the belt) and one lit fold edge."""
+    on = set(ramp)
+
+    def st(fr, bp=bp):
+        for sd, k0, k1 in pleats:
+            for k in range(k0, k1):
+                x, y = f.along(bp, -k, sd + 0.15 * k)
+                xi, yi = int(x), int(y)
+                if 0 <= xi < W and 0 <= yi < H and fr[yi][xi] in on and fr[yi][xi] != ramp[0]:
+                    fr[yi][xi] = ramp[0]
+        sd, k0, k1 = lit
+        for k in range(k0, k1):
+            x, y = f.along(bp, -k, sd - 0.1 * k)
+            xi, yi = int(x), int(y)
+            if 0 <= xi < W and 0 <= yi < H and fr[yi][xi] in on:
+                fr[yi][xi] = ramp[2]
+    f.post.append(st)
+
+
+def hand_post(f, skin):
+    """r9 (reviews: hands were 2x2 blobs): a lit knuckle pixel and a dark finger crease on the front fist."""
+    if f.i == 6:
+        return
+    x, y = f.J['f_fore']
+
+    def st(fr, x=x, y=y):
+        for dx, dy, c in ((-1, -1, skin[2]), (0, 0, skin[0])):
+            xi, yi = int(x + dx), int(y + dy)
+            if 0 <= xi < W and 0 <= yi < H and fr[yi][xi] in skin:
+                fr[yi][xi] = c
+    f.post.append(st)
+
+
 def belt(f, k, w_f, w_b, ramp, r=1.0):
     p = f.along(f.J.start['spine'], k)
     f.hi.tube([f.along(p, 0, -w_f), f.along(p, 0, w_b)], r, r, ramp)
@@ -393,6 +429,7 @@ def draw_mira(f):
     leg(f, 'f', TR, [TR[0], TR[1], TR[1]])
     torso(f, CO, 4.2, 3.6)
     b = belt(f, 1.5, 4, 3.5, [TR[0], TR[0], TR[1]])
+    folds(f, b, CO, pleats=((-1.4, 1, 6), (2.0, 2, 7)), lit=(-2.8, 1, 5))
     f.post.append(lambda fr, p=f.along(b, 0, -2.5): cleanup.put(fr, *p, AC[1]))
     for k in (4.5, 7.5):
         f.post.append(lambda fr, p=f.along(J.start['spine'], k, -2.6): cleanup.put(fr, *p, AC[1]))
@@ -408,6 +445,7 @@ def draw_mira(f):
     face_post(f, HR[0], CO[0])
     weapon_post(f, 'cutlass')
     arm(f, 'f', CO, SK, cuff=[AC[0], AC[1], AC[1]])
+    hand_post(f, SK)
     f.front_arm_last = True
 
 
@@ -543,7 +581,8 @@ def draw_pell(f):
     a = f.along(J['spine'], -1, 2.5)
     b = f.along(J.start['spine'], 2, -3)
     hi.line([a, b], AC[0], 1.0)
-    belt(f, 1.5, 3.5, 3.5, [AC[0], AC[1], AC[1]], 0.9)
+    pb = belt(f, 1.5, 3.5, 3.5, [AC[0], AC[1], AC[1]], 0.9)
+    folds(f, pb, CO, pleats=((-1.8, 1, 8), (1.0, 2, 8), (3.0, 1, 6)), lit=(-3.0, 1, 7))
     c = f.along(J['spine'], -0.3)
     hi.ellipse((c[0] - 0.3, c[1]), 3.0, 1.5, CO)
     human_head(f, 'pell')
@@ -556,6 +595,7 @@ def draw_pell(f):
     face_post(f, HR[0], CO[0])
     weapon_post(f, 'wand')
     arm(f, 'f', CO, SK, r0=2.3)
+    hand_post(f, SK)
 
 
 def draw_tamsin(f):
@@ -576,6 +616,7 @@ def draw_tamsin(f):
         if k in (2, 5):
             f.post.append(lambda fr, q=f.along(q, 0, 1): cleanup.put(fr, *q, AC[1]))
     bp = belt(f, 1.5, 3.8, 3.4, [TR[0], TR[1], TR[1]])
+    folds(f, bp, CO)
     # r8 sash: a 2 px crimson band on the belt line, its knot and a short tail at the back hip
     f.sash = [f.along(bp, k, sd) for k in (0.4, -0.6) for sd in (-3.6, -2.6, -1.6, -0.6, 0.4, 1.4, 2.4, 3.2)]
     f.sash += [f.along(bp, -1.6 - k, 3.0 + 0.25 * k) for k in range(4)] + [f.along(bp, -1.6 - k, 2.0 + 0.25 * k) for k in range(3)]
@@ -585,15 +626,19 @@ def draw_tamsin(f):
     c = f.along(J['spine'], -0.4)
     hi.ellipse((c[0] - 0.4, c[1]), 2.6, 1.4, [TR[0], TR[1], TR[1]])
     human_head(f, 'tamsin')
-    hblob(f, 0.8, -2.4, 5.3, 3.9, HR, rot=9)
-    hblob(f, 5.4, -3.6, 2.4, 2.0, HR)
-    hset(f, 4.8, -4.6, HR[2]); hset(f, 5.8, -4.6, HR[2])
-    hpoly(f, [(-5.2, -2.0), (-2, -5.6), (1.5, -5.8), (-0.5, -2.6), (-3.5, -1.2)], HR[1])
-    hpoly(f, [(-4.6, -2.6), (-2.0, -5.0), (0.5, -5.2), (-2.0, -4.0)], HR[2])
+    # r9 (reviews: her hair read as a helmet over the eyes): the mass sits higher and swept back, the brow
+    # and eyes clear, two light clumps and a forelock break the block
+    hblob(f, 1.4, -3.6, 5.0, 3.3, HR, rot=12)
+    hblob(f, 5.2, -3.2, 2.4, 2.2, HR)
+    hset(f, 4.8, -4.8, HR[2]); hset(f, 5.8, -4.4, HR[2])
+    hpoly(f, [(-5.0, -2.8), (-2, -6.4), (1.5, -6.6), (-0.6, -3.6), (-3.4, -2.2)], HR[1])
+    hpoly(f, [(-4.4, -3.4), (-2.0, -5.8), (0.5, -6.0), (-2.0, -4.8)], HR[2])
+    hpoly(f, [(1.6, -6.2), (4.0, -5.6), (2.8, -4.6)], HR[2])
     hpoly(f, [(1, -2.5), (4.5, -1), (3.5, 3.5), (1.6, 1)], HR[0])
     face_post(f, HR[1], HR[1])       # r6b: slate brow/iris (near-black ones read as a visor band)
     weapon_post(f, 'pistol')
     arm(f, 'f', CO, SK, cuff=[LT, LT, LT])
+    hand_post(f, SK)
 
 
 SMEAR_COL = {'mira': lambda: (LT, CO[2], CO[1]), 'osk': lambda: (LT, HR[2], HR[1]),
@@ -663,10 +708,11 @@ def motion_post(f):
                         fr[y][x] = mid if k < 0.4 else tail
         f.post.insert(0, wake)
     if f.pose.get('smoke'):
-        tip = (hand[0] + u[0] * (length + 1.5), hand[1] + u[1] * (length + 1.5))
+        tip = (hand[0] + u[0] * 7.0, hand[1] + u[1] * 7.0)     # r10: at the real muzzle (pistol 7 px), not past it
 
         def smoke(fr, tip=tip):
-            for cx, cy, rr, c in ((0, -1, 1.6, TR[0]), (1.5, -4, 2.0, TR[1] if False else TR[0]), (3.5, -7.5, 1.6, LT)):
+            # r9 (reviews: the top puff floated off as a stray square): one connected plume rising off the muzzle
+            for cx, cy, rr, c in ((0, -0.3, 1.3, TR[0]), (1.3, -1.8, 1.6, TR[0]), (2.8, -3.0, 1.3, TR[0]), (1.3, -1.9, 0.7, LT)):
                 for y in range(H):
                     for x in range(W):
                         if math.hypot(x + 0.5 - tip[0] - cx, y + 0.5 - tip[1] - cy) <= rr and fr[y][x] == 0:

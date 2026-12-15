@@ -278,8 +278,8 @@ npcs:
   12 14 soldier down still q6_m2 unless G6_M2
   21 12 brannock down still q6_stair unless G6_M3
 warps:
-  4 23 gale_1 4 12 down
-  5 23 gale_1 5 12 down
+  4 23 gale_1 4 19 down
+  5 23 gale_1 5 19 down
   21 10 gale_gallery 3 10 down
   22 10 gale_gallery 4 10 down
 triggers:

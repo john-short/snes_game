@@ -520,6 +520,20 @@ def steam_decal(w, h, seed):
     return _np_canvas(out)
 
 
+def vent_grate(w, h):
+    """A shut steam vent: a dark iron grate where a jet fired, a wisp of condensation (transparent
+    elsewhere, so the steps or flags show through)."""
+    out = np.zeros((h, w), int)
+    for x in range(1, w - 1, 6):                   # the vent mouths, shut: iron slats
+        out[h - 4:h - 1, x:x + 4] = TF.IRON[1]
+        out[h - 4, x:x + 4] = TF.IRON[3]
+        out[h - 1, x:x + 4] = TF.I_OUT
+    rng = random.Random(w * 7 + h)
+    for _ in range(w * h // 40):                   # a last breath of steam
+        out[rng.randrange(0, max(1, h - 5)), rng.randrange(w)] = P(1, 14)
+    return _np_canvas(out)
+
+
 def valve_decal(seed=0, turned=False):
     c = Canvas(16, 16)
     c.rect(7, 9, 2, 6, TF.IRON[1])                 # post
@@ -1116,9 +1130,14 @@ def rooms():
                                     (C(4), C(22), valve_decal(turned=True))]),
                [(x, y) for x in range(2, 24) for y in (17, 18)] + [(4, 22)], 'walk')],
     )
-    # ---- floor 2: west and east channels ----
+    # ---- floor 2: west and east channels (puzzle redesign, Dec 15: the switch-back) ----
+    # Wheel A (13,14) swaps the lava between the west channel (in front of the stair) and the east one;
+    # wheel B (22,16), out past the east channel, shuts the steam vent on the stair landing. B has to be
+    # turned while the east channel is still cold, then A: cross the east channel twice. Every state
+    # can be turned back (ch6.py undo).
     west = (C(6), C(11), C(2), C(16))
     east = (C(18), C(11), C(2), C(16))
+    svent = (C(3), C(12), C(2), C(1))                       # the stair landing's steam
     R['skerry_2'] = dict(
         w=26, h=30, seed=75, kind='basaltflags', wall='columns',
         floor=[('ell', C(13), C(19), C(11.5), C(8.5)), ('rect', C(12), C(27), C(14), C(30)),
@@ -1127,41 +1146,59 @@ def rooms():
         zones=[(('ell', C(7), C(19), C(2.6), C(9.5)), 'emberflags', 76)],
         decals=[(west[0], west[1], lava_decal(west[2], west[3], 3)),
                 (east[0], east[1], lava_decal(east[2], east[3], 5, cold=True)),
-                (C(13), C(14), valve_decal())],
-        block=[(west[0] + 2, west[1], west[0] + west[2] - 2, west[1] + west[3]), (C(13), C(14) + 6, C(14), C(15))],
+                (C(13), C(14), valve_decal()), (C(22), C(16), valve_decal(2)),
+                (svent[0], svent[1], steam_decal(svent[2], svent[3], 33))],
+        block=[(west[0] + 2, west[1], west[0] + west[2] - 2, west[1] + west[3]), (C(13), C(14) + 6, C(14), C(15)),
+               (C(22), C(16) + 6, C(23), C(17)), (svent[0], svent[1] + 2, svent[0] + svent[2], svent[1] + svent[3])],
         doors=[(3, 11), (4, 11)],
         inlays=[('glow', C(7), C(19), 34, C(9)), ('glow', C(19), C(19), 30, C(9))],
-        dress=[(C(9) + 6, C(11) + 8, fire_coral(11)), (C(22) + 2, C(13) + 6, fire_coral(12)),
-               (C(22), C(22), fire_coral(13, 18, 16)), (C(9) + 8, C(25) + 2, fire_coral(14, 18, 16)),
+        dress=[(C(9) + 6, C(11) + 8, fire_coral(11)), (C(22) + 4, C(12) + 6, fire_coral(12)),
+               (C(21) + 6, C(23), fire_coral(13, 18, 16)), (C(9) + 8, C(25) + 2, fire_coral(14, 18, 16)),
                (C(9), C(19) + 4, slag_heap(15)), (C(20) + 8, C(25) + 6, slag_heap(16, 20, 10)),
-               pipe_run([(C(13) + 8, C(14) + 8), (C(13) + 8, C(12) + 2), (C(11) + 2, C(12) + 2), (C(11) + 2, C(10) + 12)])],
+               pipe_run([(C(13) + 8, C(14) + 8), (C(13) + 8, C(12) + 2), (C(11) + 2, C(12) + 2), (C(11) + 2, C(10) + 12)]),
+               pipe_run([(C(22) + 8, C(16) + 8), (C(23) + 8, C(16) + 8), (C(23) + 8, C(14))])],
         alts=[('wcold', dict(decals=[(west[0], west[1], lava_decal(west[2], west[3], 3, cold=True))]),
                [(x, y) for x in (6, 7) for y in range(11, 27)], 'walk'),
               ('ehot', dict(decals=[(east[0], east[1], lava_decal(east[2], east[3], 5))]),
                [(x, y) for x in (18, 19) for y in range(11, 27)], 'solid'),
-              ('turned', dict(decals=[(C(13), C(14), valve_decal(turned=True))]), [(13, 14)], 'solid')],
+              ('turned', dict(decals=[(C(13), C(14), valve_decal(turned=True))]), [(13, 14)], 'same'),
+              ('bturned', dict(decals=[(C(22), C(16), valve_decal(2, turned=True))]), [(22, 16)], 'same'),
+              ('ventoff', dict(decals=[(svent[0], svent[1], vent_grate(svent[2], svent[3]))]),
+               [(3, 12), (4, 12)], 'walk')],
     )
-    # ---- floor 3: the name steps and the steam ----
+    # ---- floor 3: the name steps, three jets and the heat seam (puzzle redesign, Dec 15) ----
+    # Three steam jets fire across the top step, one pipe each; the stair opens when all three are shut.
+    # Each wheel shuts (or reopens) one jet AND sends its heat into the seam across the hall (rows 19-20),
+    # which runs hot or cold with every turn: west wheel J1, middle wheel J2 (south), east wheel J3
+    # (south). From the door: both south wheels (the seam goes hot, then cold), cross, then the west
+    # wheel last. Turned the other way round, you're stuck on one side until you turn a wheel back.
+    seam = (C(1), C(19), C(22), C(2))
+    JETS = ((9, 1), (11, 2), (13, 3))                       # jet: first column, number
+    WHEELS3 = {'w': (3, 17), 'm': (5, 23), 'e': (19, 23)}
     R['skerry_3'] = dict(
         w=24, h=28, seed=77, kind='basaltflags', wall='columns',
         floor=[('ell', C(12), C(18.5), C(10.5), C(7.5)), ('rect', C(11), C(26), C(13), C(28)),
                ('rect', C(11), C(9), C(13), C(12))],
         features=[(C(11), 'arch', C(12)), (C(5), 'ember_window'), (C(18), 'ember_window')],
-        # the heat seam under the floor between the two steam valves, and the windows' light
-        zones=[(('ell', C(12), C(19), C(8.5), C(1.8)), 'emberflags', 78)],
-        inlays=[('glow', C(5) + 8, C(14), 30, 14), ('glow', C(18) + 8, C(14), 30, 14)],
-        decals=[(C(7), C(12.5), names_decal(C(10), C(3), 7)), (C(9), C(11.5), steam_decal(C(6), C(1.5), 9)),
-                (C(3), C(18), valve_decal()), (C(20), C(18), valve_decal())],
-        block=[(C(9), C(11.5), C(15), C(13)), (C(3), C(18) + 6, C(4), C(19)), (C(20), C(18) + 6, C(21), C(19))],
+        inlays=[('glow', C(5) + 8, C(14), 30, 14), ('glow', C(18) + 8, C(14), 30, 14), ('glow', C(12), C(20), C(10), 22)],
+        decals=[(C(7), C(12.5), names_decal(C(10), C(3), 7)), (seam[0], seam[1], lava_decal(seam[2], seam[3], 8, cold=True))] +
+               [(C(x), C(11.5), steam_decal(C(2), C(1.5), 9 + n)) for (x, n) in JETS] +
+               [(C(x), C(y), valve_decal(k)) for k, (x, y) in enumerate(WHEELS3.values())],
+        block=[(C(9), C(11.5), C(15), C(13))] + [(C(x), C(y) + 6, C(x + 1), C(y + 1)) for (x, y) in WHEELS3.values()],
         doors=[(11, 11), (12, 11)],
         dress=[(C(4) + 2, C(14) + 6, fire_coral(21)), (C(18) + 6, C(14) + 4, fire_coral(22)),
-               (C(5), C(22) + 2, fire_coral(23, 18, 16)), (C(8) + 4, C(23) + 4, slag_heap(24, 20, 10)),
-               pipe_run([(C(3) + 8, C(18) + 8), (C(2) + 4, C(18) + 8), (C(2) + 4, C(16))]),
-               pipe_run([(C(20) + 8, C(18) + 8), (C(21) + 12, C(18) + 8), (C(21) + 12, C(16))])],
-        alts=[('clear', dict(decals=[(C(7), C(12.5), names_decal(C(10), C(3), 7))]),
-               [(x, 12) for x in range(9, 15)] + [(x, 11) for x in range(9, 15)], 'walk'),
-              ('v3', dict(decals=[(C(3), C(18), valve_decal(turned=True))]), [(3, 18)], 'solid'),
-              ('v4', dict(decals=[(C(20), C(18), valve_decal(turned=True))]), [(20, 18)], 'solid')],
+               (C(15), C(24) + 2, fire_coral(23, 18, 16)), (C(8) + 4, C(23) + 4, slag_heap(24, 20, 10)),
+               pipe_run([(C(3) + 8, C(17) + 8), (C(2) + 4, C(17) + 8), (C(2) + 4, C(15))]),
+               pipe_run([(C(5) + 8, C(23) + 8), (C(4) + 4, C(23) + 8), (C(4) + 4, C(22) + 4)]),
+               pipe_run([(C(19) + 8, C(23) + 8), (C(20) + 6, C(23) + 8), (C(20) + 6, C(22) + 4)])],
+        alts=[('hot', dict(decals=[(seam[0], seam[1], lava_decal(seam[2], seam[3], 8))]),
+               [(x, y) for x in range(1, 23) for y in (19, 20)], 'solid')] +
+             [(f'j{n}off', dict(decals=[(C(x), C(11.5), vent_grate(C(2), C(1.5)))]),
+               [(xx, y) for xx in (x, x + 1) for y in (11, 12)], 'same') for (x, n) in JETS] +
+             [('clear', dict(decals=[(C(x), C(11.5), vent_grate(C(2), C(1.5))) for (x, n) in JETS]),
+               [(x, y) for x in range(9, 15) for y in (11, 12)], 'walk')] +
+             [(f'{k}turned', dict(decals=[(C(x), C(y), valve_decal(i, turned=True))]), [(x, y)], 'same')
+              for i, (k, (x, y)) in enumerate(WHEELS3.items())],
     )
     # ---- the lamp room ----
     R['skerry_top'] = dict(
@@ -1212,28 +1249,43 @@ def rooms():
                (C(27) - 10, C(15) - 58, D.mast(2, 60)),
                (C(21) + 8, C(12) + 4, D.tarp_stack(3))],
     )
-    band = (C(4), C(15), C(24), C(3))                     # the draught across the wind hall (x, y, w, h)
+    # ---- floor 1: the wind hall (puzzle redesign, Dec 15) ----
+    # A square hall the gale is vented through in two draughts: the upper (rows 13-14) and the lower
+    # (rows 15-17), each blowing east or west as its own vane is set. Stepping into a draught slides you
+    # with it to the next lashed cask, the lever pillar or the wall (q6_gust_hi/lo); you climb by stepping
+    # from one draught into the next. The lower vane's lever is by the east wall (26,19), the upper
+    # vane's on an iron pillar in the upper draught (8,14). Both start blowing west. The puzzle
+    # (docs/DESIGN.md "Tower puzzles"): 4 throws, no dead ends (tools/data/wind_hall.py checks it).
+    hi_band = (C(4), C(13), C(23), C(2))                  # x, y, w, h
+    lo_band = (C(4), C(15), C(23), C(3))
+    GALE_CASKS = ((4, 13), (9, 13), (23, 14))
     R['gale_1'] = dict(
         w=30, h=26, seed=86, kind='flags', wall='brick',
-        floor=[('ell', C(15), C(17.5), C(13.5), C(7.5)), ('rect', C(14), C(24), C(16), C(26)),
-               ('rect', C(4), C(9), C(6), C(13)), ('rect', C(1), C(12), C(4), C(18))],
-        features=[(C(4), 'arch', C(12)), (C(9), 'slit'), (C(14), 'banner'), (C(20), 'slit')],
-        decals=[(band[0], band[1], wind_decal(band[2], band[3], 1, east=True)),
-                (C(22), C(11.5), vane_decal(C(6), C(3.5), 2)), (C(25), C(20) - 8, lever_decal())],
-        block=[(C(22), C(11.5), C(28), C(15)), (C(25), C(20) + 4, C(26), C(21))],
-        # art pass: kit kept off the draught (rows 15-17) and the lever: the weather desk and stores north,
-        # tarp, casks, sandbags and the fitter's bench south
-        dress=[(C(8), C(11) + 6, D.desk(40, 20, seed=11, things=[('openbook', 4, 2), ('ink', 18, 4), ('lamp', 30, -2)])),
-               (C(9) + 2, C(10) + 4, D.chair('s')), (C(17) + 4, C(11) + 8, D.crate(20, 20, seed=12)),
-               (C(19) + 2, C(12) + 4, D.oil_cask(13)), (C(13), C(12) + 6, D.Piece(TF._coil_cv(5), flat=True)),
-               (C(4) + 4, C(18) + 6, D.tarp_stack(14)), (C(7) + 8, C(19) + 6, D.oil_cask(15)), (C(8) + 10, C(20) + 4, D.oil_cask(16)),
-               (C(10) + 4, C(21) + 2, D.Piece(TF._coil_cv(4), flat=True)),
-               (C(17) + 8, C(18) + 8, D.workbench(40, seed=17, things=[('tools', 4, 6), ('rag', 22, 10)])),
-               (C(21) + 6, C(21) + 4, D.sacks(18, n=3)), (C(19) + 6, C(22) + 6, D.bucket(19))],
+        floor=[('rect', C(4), C(13), C(27), C(24)), ('rect', C(14), C(24), C(16), C(26)),
+               ('rect', C(4), C(9), C(6), C(13)), ('rect', C(26), C(11), C(27), C(13))],
+        features=[(C(4), 'arch', C(12)), (C(9), 'slit', C(13)), (C(14), 'banner', C(13)), (C(19), 'slit', C(13)),
+                  (C(23), 'slit', C(13))],
+        decals=[(hi_band[0], hi_band[1], wind_decal(hi_band[2], hi_band[3], 3, east=False)),
+                (lo_band[0], lo_band[1], wind_decal(lo_band[2], lo_band[3], 1, east=False)),
+                (C(26), C(19) - 8, lever_decal()), (C(8), C(14) - 8, lever_decal(5))],
+        block=[(C(26), C(19) + 4, C(27), C(20)), (C(8), C(14) + 2, C(9), C(15))] +
+              [(C(x), C(y) + 2, C(x + 1), C(y + 1)) for (x, y) in GALE_CASKS],
         doors=[(4, 11), (5, 11)],
-        alts=[('west', dict(decals=[(band[0], band[1], wind_decal(band[2], band[3], 1, east=False))]),
-               [(x, y) for x in range(4, 28) for y in (15, 16, 17)], 'walk'),
-              ('lever', dict(decals=[(C(25), C(20) - 8, lever_decal(thrown=True))]), [(25, 19), (25, 20)], 'solid')],
+        # kit: the casks lashed in the wind, the weather desk and stores along the south wall (rows 21-23),
+        # nothing else in the draughts or on the walk to the lever
+        dress=[(C(x), C(y) - 4, D.oil_cask(60 + k)) for k, (x, y) in enumerate(GALE_CASKS)] + [
+               (C(5), C(21) + 6, D.desk(40, 20, seed=11, things=[('openbook', 4, 2), ('ink', 18, 4), ('lamp', 30, -2)])),
+               (C(6) + 2, C(20) + 4, D.chair('s')), (C(9) + 4, C(22) + 2, D.tarp_stack(14)),
+               (C(11) + 4, C(22) + 4, D.oil_cask(15)), (C(12) + 8, C(22) + 6, D.oil_cask(16)),
+               (C(18), C(22) + 6, D.workbench(40, seed=17, things=[('tools', 4, 6), ('rag', 22, 10)])),
+               (C(21) + 6, C(22) + 4, D.sacks(18, n=3)), (C(24) + 2, C(22) + 6, D.bucket(19)),
+               (C(17) + 4, C(21) + 2, D.Piece(TF._coil_cv(4), flat=True))],
+        alts=[('hie', dict(decals=[(hi_band[0], hi_band[1], wind_decal(hi_band[2], hi_band[3], 3, east=True))]),
+               [(x, y) for x in range(4, 27) for y in (13, 14) if x != 8], 'same'),   # (the lever pillar keeps its own states)
+              ('loe', dict(decals=[(lo_band[0], lo_band[1], wind_decal(lo_band[2], lo_band[3], 1, east=True))]),
+               [(x, y) for x in range(4, 27) for y in (15, 16, 17)], 'same'),
+              ('lv1', dict(decals=[(C(26), C(19) - 8, lever_decal(thrown=True))]), [(26, 18), (26, 19)], 'same'),
+              ('lv2', dict(decals=[(C(8), C(14) - 8, lever_decal(5, thrown=True))]), [(8, 13), (8, 14)], 'same')],
     )
     R['gale_2'] = dict(
         w=28, h=24, seed=88, kind='flags', wall='brick',
@@ -1305,7 +1357,9 @@ def paint_alts(name, spec):
             if k == 'decals':
                 keep = [d for d in spec.get('decals', ()) if (d[0], d[1]) not in {(e[0], e[1]) for e in v}]
                 sp['decals'] = keep + list(v)
-        if mode == 'walk':
+        if mode == 'same':
+            sp['block'] = list(spec.get('block', ()))     # a look change only: what was solid stays solid
+        elif mode == 'walk':
             # the cells change state: blocks inside them come off
             sp['block'] = [b for b in spec.get('block', ())
                            if not any(b[0] <= cx * 16 + 8 < b[2] and b[1] <= cy * 16 + 8 < b[3] for (cx, cy) in cells)]
