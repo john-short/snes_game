@@ -250,7 +250,7 @@ def weapon_post(f, kind):
             ray(fr, guard, u, 1, 11, LT, rn, CO[2])
             cleanup.put(fr, *P(guard, 11.5), CO[2])
         elif kind == 'harpoon':
-            ray(fr, hand, u, -9, 11, TR[1], rp, HR[1])     # iron shaft, grey sheen: wood vanished on the brown oilskin (r3)
+            ray(fr, hand, u, -9, 11, AC[0], rp, AC[1])     # r5: dark red wood, amber edge: apart from the grey fur and brown coat: wood vanished on the brown oilskin (r3)
             tip = P(hand, 11)
             ray(fr, tip, u, 0.5, 5, LT, rn, HR[1])
             cleanup.put(fr, *P(P(tip, 2.5), 0, perp, 2), LT)
@@ -281,9 +281,11 @@ def weapon_post(f, kind):
             ray(fr, P(hand, 0, perp, 0.5), g, 0, 2.5, AC[0])
             if f.pose.get('flash'):                  # muzzle flash on the shot
                 m = P(P(hand, 11.0), 0, perp, 1)
-                for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (1, 0, AC[1]), (0, -1, AC[1]), (0, 1, AC[1]),
-                                  (-2, 0, AC[1]), (-1, -1, AC[0]), (-1, 1, AC[0]), (-3, 0, AC[0]),
-                                  (-2, -2, AC[1]), (-2, 2, AC[1])):
+                # r5: a 7 px star (the 3 px flash read as nothing)
+                for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (0, -1, LT), (-1, -1, LT), (1, 0, AC[1]), (0, 1, AC[1]),
+                                  (-2, 0, AC[1]), (-1, 1, AC[1]), (-2, -1, AC[1]), (1, -1, AC[1]),
+                                  (-3, 0, AC[1]), (-4, 0, AC[0]), (-5, 0, AC[0]), (0, -3, AC[1]), (0, 2, AC[1]),
+                                  (-3, -3, AC[0]), (-3, 2, AC[0]), (2, -2, AC[0]), (2, 1, AC[0]), (0, -4, AC[0])):
                     cleanup.put(fr, m[0] + dx, m[1] + dy, c)
     f.pre.append(go)
 
@@ -396,14 +398,14 @@ def draw_osk(f):
     J, hi = f.J, f.hi
     base = f.along(J.start['spine'], 0, 4)
     mode = f.pose.get('tail', 'rest')
-    if mode == 'lash':
-        path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 2), (base[0] + 10, base[1] - 1)]
+    if mode == 'lash':                       # r5: swept up and curling, not a level rod at the waist
+        path = [base, (base[0] + 3, base[1] - 2), (base[0] + 5, base[1] - 5), (base[0] + 5, base[1] - 8)]
     elif mode == 'tuck':
         path = [base, (base[0] + 3, base[1] + 4), (base[0] + 3, base[1] + 9)]
     elif mode == 'flat':
         path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 3)]
     else:
-        path = [base, (base[0] + 4, base[1] + 2), (base[0] + 7, base[1] + 5), (base[0] + 8, base[1] + 9)]
+        path = [base, (base[0] + 3, base[1] + 2), (base[0] + 5, base[1] + 5), (base[0] + 6, base[1] + 8)]   # r5 shorter
     hi.tube(path, 1.0, 1.6, [HR[0], HR[0], HR[1]])   # r3: shadow-side fur, tapering (the pale tail outshone the figure)
     hi.ellipse(path[-1], 1.0, 1.0, [HR[0], HR[1], HR[1]])
     arm(f, 'b', CO, HR, r0=2.6, fist=2.0, cuff=[HR[0], HR[0], HR[1]])
@@ -595,7 +597,7 @@ def motion_post(f):
     if sm is not None:
         a_from = 180 + sm
         span = (a_cur - a_from + 180) % 360 - 180           # signed sweep, the short way round
-        span *= 0.8                                        # the blur fades before the wind-up angle
+        span *= 0.65                                       # r5: a shorter blur that stays with the blade
 
         def arc(fr, hand=hand, a_cur=a_cur, span=span):
             for y in range(H):
@@ -607,7 +609,9 @@ def motion_post(f):
                     if not 0.0 < t <= 1.0:
                         continue
                     # a crescent traced by the outer part of the weapon: 4 px thick at the blade, 1 px at its tail
-                    thick = 4.4 - 3.0 * t
+                    # r5 (review: the crescent floated away from the hand): a wedge from 40% of the
+                    # weapon's length out to its tip at the blade, thinning to the outer edge at the tail
+                    thick = (length * 0.6) * (1 - t) + 1.2
                     if not length - thick <= r <= length + 0.7:
                         continue
                     if t > 0.85:                       # r3 review: a checker tail read as comb tines

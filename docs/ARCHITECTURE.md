@@ -21,7 +21,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$91-93`, then `$A6` | enemy pictures (`BANKS` in enemy_gfx.py; tiles LZR-packed since Dec 15, FORMATS.md "Battle art"; `$A7` freed) |
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
-| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
+| `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): brindle, brindle_bay (was village, Dec 15), interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
 |  | **Compressed (Dec 14, Ch7):** tiles are stored LZSS-packed (tools/lzss.py, 16 KB chunks; about 64% of raw), `LzTilesUpload` (field/map.asm) decodes each chunk into `$7FC000-$7FFFFF` and DMAs it to VRAM at map load; animation frames stay raw after them. 62 tilesets fit 33 banks (they needed 56 raw). `TS_BANKS` gained `$F6-F7`. |
 |  | **Packing (Dec 14):** build_tilesets.py places tilesets first-fit, biggest first, into `TS_BANKS`; small ones (lamp rooms, interiors) share a bank, and `TilesetTable`'s long pointer finds them. The build prints banks used and KB free. |
 | `$A0-A4` | audio: SPC image in `$A0-$A1`, songs packed from `$A2` (soundbank.py stops at `$A4`) |
@@ -323,7 +323,8 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 - **lightbeam**: the lighthouse wedge. `StageBuild` turns `phase` into a centre angle, looks up `RelCot` for both
   edges (+-`STAGE_HALF`) and writes WH0/WH1 per line into the `BEAM_TBL` double buffer; the colour window =
   window 1 and colour math adds the warm `LB_R/G/B` inside it (on a night map whose night is colour math, the math
-  is switched off inside instead, so the beam shows true colours). `above ROWS` hangs the source over the player
+  is switched off inside instead, so the beam shows true colours). Soft edge: on every other line (swapping each
+  frame, `frame_count`) `StSpan` pulls both edges in 1 px, so the border dithers instead of stepping hard. `above ROWS` hangs the source over the player
   (the Shoals searchlight).
 - **vista NAME**: the relighting set piece. Loads the Mode 7 world plane (`WorldLoadGfx`, `WorldTideApply` with
   `st_vista` so the field's map buffer is untouched), runs `vs_tend` frames of eased camera (`VistaCamera`: the

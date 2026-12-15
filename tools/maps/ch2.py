@@ -691,7 +691,9 @@ DOORS = {}          # Gallow interior -> (map, door x, door y) (the exit lands o
 
 
 def gout(name):
-    mp, x, y = DOORS[name]
+    # before gallow_town/gallow_source have run (ts_gallow_rooms reads the room plans at tileset build
+    # time) the exits are placeholders; main() builds the real maps after both have filled DOORS
+    mp, x, y = DOORS.get(name, ('gallow', 0, 0))
     return (mp, x, y + 1)
 
 
@@ -823,13 +825,16 @@ def gallow_harbour(src):
     return m
 
 
-def gallow_interiors(maps):
-    targets = {}
+def gallow_room_maps():
+    """The four Gallow rooms as plans on the interior_port kit (names only, never written as they are):
+    tools/art/ts_gallow_rooms.py paints them whole from these, and gallow_interiors lays its grids.
+    Returns {name: (map, (entry x, entry y))}."""
+    rooms = {}
     # The Salt & Lantern: a long tarry taproom. One long bar down the west half of the back wall,
     # the hearth in the east corner, and trestle tables with benches where the crews drink
     m, dx = interior('gallow_inn', 17, 13, 'The Salt & Lantern', exit_to=gout('gallow_inn'), door_x=8,
                      wall='wallp', floor='floord', music='SONG_INN', tileset='interior_port')
-    targets['gallow_inn'] = (dx, 11)
+    rooms['gallow_inn'] = (m, (dx, 11))
     m.set(3, 2, 'bottles'); m.set(4, 2, 'wlamp'); m.set(5, 2, 'chart'); m.set(6, 2, 'bottles')
     m.set(8, 2, 'win'); m.set(10, 2, 'pic'); m.set(11, 2, 'wlamp')
     pic(m, 'hearth', 12, 2)
@@ -846,43 +851,54 @@ def gallow_interiors(maps):
     m.npc(6, 8, 'sailor', 'left', 'still', 'gi_drinker')
     m.npc(13, 7, 'villager_m2', 'left', 'still', 'gi_varrin_talk')
     window_light(m)
-    m.write()
     # the chandlery: rope, lamps, oil, a diving helmet in the window
     m, dx = interior('gallow_shop', 13, 12, 'Chandlery', exit_to=gout('gallow_shop'), door_x=6, floor='floord',
                      music='SONG_PORT', tileset='interior_port')
-    targets['gallow_shop'] = (dx, 10)
+    rooms['gallow_shop'] = (m, (dx, 10))
     m.set(3, 3, 'goods'); m.set(4, 3, 'goods'); m.set(8, 3, 'goods')
     m.set(5, 2, 'rods'); m.set(6, 2, 'clock'); m.set(7, 2, 'nets'); m.set(9, 2, 'win'); m.set(10, 2, 'chart')
     m.block(3, 6, [['counter_l', 'counter_goods', 'counter_scale', 'counter_r']])
     m.set(9, 4, 'oilcans'); m.set(10, 4, 'rope'); m.set(10, 5, 'barrel')
     m.set(3, 9, 'lobster_pot'); m.set(10, 9, 'crate'); m.set(10, 8, 'sacks'); m.set(4, 9, 'bucket')
+    m.set(2, 4, 'keg'); m.set(8, 4, 'lamp'); m.set(10, 7, 'fishbox'); m.set(9, 9, 'wheel'); m.set(3, 8, 'basket')
     m.npc(5, 5, 'villager_m', 'down', 'still', 'gs_keeper')
-    m.write()
     # harbourmaster's office, the ground floor of the tower
     m, dx = interior('gallow_office', 13, 12, "Harbourmaster's Office", exit_to=gout('gallow_office'),
                      door_x=6, wall='swall', floor='stone', music='SONG_PORT', tileset='interior_port')
-    targets['gallow_office'] = (dx, 10)
+    rooms['gallow_office'] = (m, (dx, 10))
     m.set(3, 2, 'chart'); m.set(5, 2, 'clock'); m.set(7, 2, 'swin'); m.set(9, 2, 'chart'); m.set(10, 3, 'books')
     m.set(6, 5, 'desk'); m.set(6, 4, 'chair')
     m.set(3, 4, 'shelf_top'); m.set(3, 5, 'shelf_bot'); m.set(10, 5, 'trunk')
     m.set(3, 8, 'barrel'); m.set(10, 9, 'crate'); m.rect(5, 7, 3, 2, 'rug_c')
+    m.set(9, 4, 'lamp'); m.set(2, 9, 'rope'); m.set(9, 9, 'wheel')
     m.npc(8, 5, 'durrow', 'down', 'still', 'go_durrow')
     m.init = 'go_init'
-    m.write()
     # the Gristle's cabin: low, cluttered, everything lashed down
     m, dx = interior('gristle', 11, 10, 'The Gristle', exit_to=gout('gristle'), door_x=5, floor='floord',
                      music='SONG_PORT', tileset='interior_port')
-    targets['gristle'] = (dx, 8)
+    rooms['gristle'] = (m, (dx, 8))
     m.set(2, 2, 'nets'); m.set(4, 2, 'pegs'); m.set(6, 2, 'chart'); m.set(8, 2, 'rods')
     m.set(2, 4, 'bed_top'); m.set(2, 5, 'bed_bot')
     m.set(8, 4, 'trunk'); m.set(8, 5, 'rope'); m.set(6, 4, 'table'); m.set(8, 7, 'barrel')
     m.set(2, 7, 'lobster_pot')
+    m.set(3, 7, 'bucket'); m.set(8, 6, 'sacks')
     m.chest(7, 7, 'harpoon')
     m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_INN')        # laid up after the Halvard; gone to Brindle in Ch6
-    m.write()
-    # point the Gallow doors at the rooms (one step inside the doorway)
-    for dest, (x, y) in targets.items():
-        mp, dxx, dyy = DOORS[dest]
+    return rooms
+
+
+def gallow_interiors(maps):
+    """Lay the painted rooms (build/gfx/<room>_rooms.json from ts_gallow_rooms) over the plans, keep the
+    plans' people, chests, warps and scripts, and point the Gallow doors at them."""
+    for dest, (m, (x, y)) in gallow_room_maps().items():
+        js = json.load(open(os.path.join(ROOT, 'build', 'gfx', f'{dest}_rooms.json')))
+        grid = js['grid']
+        m.tileset = js['tileset']
+        for yy, row in enumerate(grid):
+            for xx, nm in enumerate(row):
+                m.set(xx, yy, nm)
+        m.write()
+        mp, dxx, dyy = DOORS[dest]          # one step inside the doorway
         maps[mp].warp(dxx, dyy, dest, x, y, 'up')
 
 
