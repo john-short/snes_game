@@ -758,6 +758,16 @@ merge, since an edit to the same line by two threads keeps both versions.
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+- **A legato line re-keys every note, and a KON on a voice still sounding is a click** (warden's trumpet was 3.5
+  clicks/min). Shortening the gate (q7) made it worse. Slur the phrase with `&` (driver `$F8`): only the phrase's
+  first note keys on. Not every repeated-note riff gains: slurring meridian_guns' riff ends raised its count.
+- **A one-shot drum cut by `maxlen` mid-decay clicks on every hit**: maxlen counts AFTER div, so the tom kept 4400
+  source samples and ended at a third of full level. Fade the tail to zero inside the kept length (synth.py tom).
+- `music fade` leaves no song playing (spc_song 0), so a following `music X` of the same song reloads it from the
+  top. keeper_v2/v3 stay in order.txt (append-only) but nothing plays them since the Sing verses unmute keeper_v1.
+- Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
+  every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
+  together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
 - A floor *region* drawn as an auto-tiled terrain (mapc terrain laid on many cells) shows its 16-px fill tile as
   a lattice, whatever the texture: paint regions as pictures (`add_picture`, BG1 over the floor) instead, like
   the cave's damp_*/dry_* patches. A picture cell next to a rock edge counts as non-floor for the rock's
@@ -796,6 +806,14 @@ merge, since an edit to the same line by two threads keeps both versions.
   until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
+- OamClear (src/core/util.asm) must reload A after the `txa/adc #32/tax` index step: when it didn't (Dec 15, the
+  battle-speed pass), every OAM entry past the first 8 was "hidden" at x = 32n, y = 0/1 with its old tile, so
+  sprite fragments showed along the top edge of every field and world screen.
+- Menu `PrintNum` is VWF now: digits are narrower than cells, so with width 0 the cursor (`t0`) advances by fewer
+  cells than there are digits. Give a width when later text must line up with a fixed column. Inside
+  `MnCapBegin`/`MnCapEnd` PrintChar prints nothing (it appends to `MV_CAPBUF`): always pair them.
+- Status icons cannot be tinted on BG3: battle BG3 palettes 0-3 are all used (white, grey, gold, window frame) and
+  4-7 overlap enemy BG palette 1; a 12 px status row also shares 8 px tile rows with its neighbours.
 
 - **A flat dress piece in another palette than the floor under it goes grey** (Ch7 camp fire, Dec 15): every 8x8 tile
   that mixes palettes is redrawn by `Tileset.unify` in palette 7, built from the room's most used mixed colours

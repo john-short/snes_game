@@ -1421,25 +1421,35 @@ BtDrawStatus:
  lda #9
  sta t3
  jsl DrawWindow
- ; gold column headers (fixed font, row above the canvas)
- lda #TEXT_ATTR | $0800
- sta text_attr
- lda #BTS_WROW + 1
- sta t1
- lda #19
- sta t0
- lda #'H'
- jsl PrintChar
- lda #'P'
- jsl PrintChar
- lda #25
- sta t0
- lda #'L'
- jsl PrintChar
- lda #'P'
- jsl PrintChar
- lda #TEXT_ATTR
- sta text_attr
+ ; gold column headers in the VWF (UI review r2 P2-5: the fixed "H P"): two
+ ; 2-tile canvases (VWF tiles 216-219) drawn once a battle, mapped every time
+ lda.l BTH_VALID
+ bne +
+ lda #1
+ sta.l BTH_VALID
+ lda #BTH_TILE
+ ldx #StrHdrHP & $FFFF
+ ldy #3
+ jsr BtHdrCanvas
+ lda #BTH_TILE + 2
+ ldx #StrHdrLP & $FFFF
+ ldy #5
+ jsr BtHdrCanvas
++
+ ldx #((BTS_WROW + 1) * 32 + 19) * 2
+ lda #(VWF_TILE0 + BTH_TILE) | TEXT_ATTR | $0800
+ sta bg3_buf,x
+ inc a
+ sta bg3_buf+2,x
+ inc a
+ ldx #((BTS_WROW + 1) * 32 + 25) * 2
+ sta bg3_buf,x
+ inc a
+ sta bg3_buf+2,x
+ A8
+ lda #1
+ sta bg3_dirty
+ A16
  jsr BtStatusCanvas
  ply
  plx
@@ -1472,7 +1482,37 @@ BtStatusReset:
  .ai16
  lda #0
  sta.l BTS_VALID
+ sta.l BTH_VALID
  sta.l BTC_KEY           ; and the command canvas (bt_draw BtCmdCanvas)
+ rts
+
+BTH_TILE = 216
+BTH_VALID = $7EA646           ; the header canvases hold "HP" / "LP" (BtStatusReset clears)
+StrHdrHP: .db "HP", 0
+StrHdrLP: .db "LP", 0
+
+; A 2-tile header canvas at VWF tile A: string X (this bank) at pixel Y.
+BtHdrCanvas:
+ .ai16
+ sta vwf_base
+ sty vwf_x
+ stx ptr0
+ lda #^StrHdrHP
+ sta ptr0+2
+ lda #2
+ sta vwf_w
+ asl a
+ asl a
+ asl a
+ asl a
+ sta vwf_rowoff
+ lda #1
+ sta vwf_h
+ stz vwf_mode
+ jsl VwfClear
+ stz vwf_y
+ jsl VwfPrintStr
+ stz vwf_base
  rts
 
 ; Redraw only what changed since the last call (a full row when its numbers,
@@ -1706,7 +1746,16 @@ BtsRow:
  lda bts_new+8
  and #$00FF
  beq @done
- ldx #156
+ ldx #151
+ stx vwf_x
+ jsl VwfPutChar
+ lda bts_new+8
+ xba
+ and #$0007
+ beq @done
+ clc
+ adc #$7F
+ ldx #160
  stx vwf_x
  jsl VwfPutChar
 @done:
@@ -1727,7 +1776,10 @@ BtsCursor:
 +
  rts
 
-; Ailment icon code ($80-$83, KO wins) of party slot X, 0 = none.
+; Ailment icons of party slot X: A = first icon code ($80-$85) | second << 8, where the
+; second is stored as code - $7F (1-6, so bit 15 stays free for the cursor flag); 0 = none.
+; Order: KO, swallowed, sleep, poison, blind, silence; at most two are shown
+; (UI review r2 P2-3: Blind/Silence had no icon and only one ailment showed).
 BtsIcon:
  .ai16
  lda b_flags,x
@@ -1736,24 +1788,39 @@ BtsIcon:
  lda #$83
  rts
 +
- lda b_status,x
- bit #ST_SWALLOW
- beq +
- lda #$82
+ stz t0                  ; first icon code, 0 = none yet
+ phx
+ phy
+ txy                     ; Y = slot, X = table index (tables are in this bank: long reads)
+ ldx #0
+@lp:
+ lda b_status,y
+ and.l BtsIconBits,x
+ beq @nx
+ lda t0
+ bne @second
+ lda.l BtsIconCode,x
+ sta t0
+ bra @nx
+@second:
+ lda.l BtsIconCode,x
+ sec
+ sbc #$7F
+ xba
+ ora t0
+ bra @out
+@nx:
+ inx
+ inx
+ cpx #10
+ bcc @lp
+ lda t0
+@out:
+ ply
+ plx
  rts
-+
- bit #ST_SLEEP
- beq +
- lda #$81
- rts
-+
- bit #ST_POISON
- beq +
- lda #$80
- rts
-+
- lda #0
- rts
+BtsIconBits: .dw ST_SWALLOW, ST_SLEEP, ST_POISON, ST_BLIND, ST_SILENCE
+BtsIconCode: .dw $82, $81, $80, $84, $85
 
 ; Clear (window background) the 12 pixel rows from canvas y A, tile columns X..Y.
 BtsBand:

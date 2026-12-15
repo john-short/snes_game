@@ -1,0 +1,40 @@
+#title The Seventh Star
+; Corvane's theme on a music box, for Imogen on the Admiralty House roof with his
+; last letter (ending, e8_ep_roof; audio Ch7 M2/ending review P3). The hymn's
+; first, third and last phrases, slow, with a soft string pad and a harp
+; answering under each phrase end; no horn, no bell: the Admiral is gone and
+; this is what is left of him, small and clear. E minor, 4/4, 60 bpm. ~48 s.
+#tempo 60
+#gain 3.5
+#echo 4 56 36 32 2
+#sfxvoices 8 7
+#def M1 o6 e2 b4 a4 | g4 f+4 e4 g4 | a2 > c4 < b4 | b2. r4 |
+#def M3 o6 g2 a4 b4 | > c2 < b4 a4 | b4 > d4 c4 < b4 | a2. r4 |
+#def M4 o6 b2 > c4 d4 | e2 d4 c4 | < b4 a4 g4 f+4 | e2. r4 |
+#ch 1
+; the tune, one octave above the hymn
+@musicbox v56 p11 l4 E1
+r1
+L
+{M1} {M3} {M4}
+#ch 2
+@strings q8 v30 p5 l1 E1
+r1
+L
+o4 g e e2 f+2 d+ | d e d f+ | g2 a2 g2 f+2 e2 d+2 e
+#ch 3
+@strings q8 v26 p15 l1 E1
+r1
+L
+o3 b g o4 c2 o3 a2 f+ | b g2 e2 b2 a2 a | e o4 c2 o3 a2 g2 f+2 b
+#ch 4
+; harp answers at the end of each phrase
+@harp v40 p8 l8 E1
+r1
+L
+[r1 r1 r1 r2 o4 e b > e < b]1 [r1 r1 r1 r2 o4 a > e a e]1 [r1 r1 r1 r2 o4 e b > e g]1
+#ch 5
+@cello q8 v40 p9 l1 E1
+r1
+L
+o2 e c a2 d2 o1 b | g o2 c2 o1 a2 g2 f+2 o2 d | e2 o1 a2 o2 c2 o1 f+2 g2 b2 o2 e

@@ -277,7 +277,7 @@ def main():
         drop_item, drop_rate = (G.item_id(e['drop'][0]), min(255, e['drop'][1])) if e['drop'] else (0, 0)
         if e['drop'] and e['drop'][1] >= 256:
             drop_rate = 255
-        flags = (1 if e['boss'] else 0) | (2 if e['undead'] else 0) | (4 if EN.is_beast(e) else 0)
+        flags = (1 if e['boss'] else 0) | (2 if e['undead'] else 0) | (4 if EN.is_beast(e) else 0) | (8 if EN.is_blade(e) else 0)
         weak = EN.emask(e['weak']) if e['weak'] else 0
         resist = EN.emask(e['resist']) if e['resist'] else 0
         gfx_id = arts_order.index(e['art'])

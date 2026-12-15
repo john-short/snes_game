@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import cast_construct as C  # noqa: E402
+import skull as SK  # noqa: E402
 from cast_construct import (INK, BG, DEEP, S0, S1, S2, S3, H0, H1, H2, C0, C1, C2, ACC, WHITE,  # noqa: E402,F401
                             EDIT_CHARS)
 
@@ -544,6 +545,57 @@ def sallow(p):
     p.line([(26.4, 26.0), (24.4, 30.4)], S1, 0.6, clip='face')                  # age line
     p.fill([(23.6, 31.6), (26.6, 31.4), (26.2, 33.0), (24.0, 33.0)], S3, clip='face')   # chin
     # grey wisps at the brow, under the hood's edge
+    p.fill([(17.0, 12.6), (21.6, 10.6), (24.0, 11.0), (19.6, 12.6), (17.8, 15.0)], H1, tag='wisp')
+    p.fill([(28.0, 10.6), (31.6, 11.2), (32.6, 13.6), (30.4, 12.4)], H0, tag='wisp')
+    p.line([(17.6, 12.8), (20.6, 11.0)], H2, 0.6, clip='wisp')
+
+
+SALLOW3D_VIEW = dict(yaw=14, pitch=9, roll=5, scale=1.24, at=(24.8, 17.6))
+
+
+def sallow3d_features(img, expr=None):
+    near, far, brow, fbrow, mouth = SALLOW_EXPR[expr]
+    P = SK.project(C.CAST['sallow']['face'], **SALLOW3D_VIEW)
+    ex, ey = round(P['eye_n'][0]) - 3, round(P['eye_n'][1]) - 1
+    fx, fy = round(P['eye_f'][0]) - 1, round(P['eye_f'][1]) - 1
+    mx, my = round((P['mouth_n'][0] + P['mouth_f'][0]) / 2) - 3, round(P['lip_up'][1])
+    _clear(img, mx, my, 6, 3)
+    if expr is not None:                  # the base map already carries the neutral eyes: sockets back to shade
+        _clear(img, ex, ey, 6, 3, 'm')
+        _clear(img, fx, fy, 4, 2, 'm')
+    stamp(img, ex, ey, near)
+    stamp(img, fx, fy, far)
+    stamp(img, ex - 1, ey - 1, brow)
+    stamp(img, fx, fy - 1, fbrow)
+    stamp(img, mx, my, mouth)
+    return img
+
+
+def sallow3d(p):
+    """Mother Sallow on the lit skull (skull.py): gaunt (sunken cheeks), long hooked nose, tipped down and to
+    one side under the deep mauve hood; grey wisps at the brow."""
+    hood = [(7.0, 30.0), (8.0, 16.0), (12.0, 6.6), (19.0, 2.0), (27.0, 1.6), (34.0, 4.6), (38.6, 11.0),
+            (40.0, 22.0), (38.6, 34.0), (36.0, 40.0), (30.0, 36.0), (14.0, 38.0), (9.0, 38.0)]
+    p.fill(hood, C1, tag='hood')
+    p.fill([(8.0, 16.0), (12.0, 6.6), (19.0, 2.0), (23.0, 2.0), (16.0, 6.4), (12.4, 14.0), (10.6, 26.0),
+            (9.6, 36.0), (7.0, 30.0)], C2, clip='hood')                          # lit near side
+    p.fill([(34.0, 4.6), (38.6, 11.0), (40.0, 22.0), (38.6, 34.0), (36.0, 40.0), (35.0, 30.0), (36.4, 18.0)],
+           C0, clip='hood')                                                     # far side
+    opening = [(16.0, 9.6), (24.0, 7.4), (31.0, 8.6), (35.0, 14.0), (35.6, 24.0), (34.0, 32.0), (28.0, 35.6),
+               (20.0, 35.0), (15.6, 28.0), (14.6, 18.0)]
+    p.fill(opening, C0, clip='hood')                                            # the hood's dark inside
+    SK.lit_head(p, C.CAST['sallow']['face'], tag='face', sunk=1.0, neck=0.8, limit=opening, clean=4, keep=2,
+                ramp=(S1, S1, S2, S3), cuts=(0.3, 0.6, 0.98), **SALLOW3D_VIEW)
+    # hooked nose: the tip overhangs a dark nostril; a lit bridge
+    P = SK.project(C.CAST['sallow']['face'], **SALLOW3D_VIEW)
+    tx, ty = P['nose_tip']
+    p.fill([(tx - 1.6, ty - 0.4), (tx + 0.6, ty - 1.0), (tx + 1.0, ty + 0.6), (tx - 0.4, ty + 1.2), (tx - 1.8, ty + 0.8)], S1, clip='face')
+    p.fill([(tx - 1.4, ty + 0.6), (tx + 0.4, ty + 0.8), (tx - 0.2, ty + 1.6), (tx - 1.6, ty + 1.4)], S0, clip='face')
+    bx, by = P['bridge']
+    p.line([(bx - 0.6, by), (tx - 1.4, ty - 0.8)], S3, 0.7, clip='face')
+    # the hood shades the top of the forehead
+    p.fill([(15.0, 8.0), (34.0, 8.0), (34.6, 14.2), (29.0, 12.6), (24.0, 12.4), (19.0, 13.0), (15.0, 15.0)], S1, clip='face')
+    p.line([(16.4, 11.0), (15.2, 20.0), (16.0, 28.0), (19.6, 34.6)], C0, 0.9)     # the hood's inner shadow edge
     p.fill([(17.0, 12.6), (21.6, 10.6), (24.0, 11.0), (19.6, 12.6), (17.8, 15.0)], H1, tag='wisp')
     p.fill([(28.0, 10.6), (31.6, 11.2), (32.6, 13.6), (30.4, 12.4)], H0, tag='wisp')
     p.line([(17.6, 12.8), (20.6, 11.0)], H2, 0.6, clip='wisp')
@@ -1356,7 +1408,38 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow3d, sallow3d_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+
+
+# Skull pass (r15): a face's own painter, then its skin re-shaded from the lit skull (skull.py) fitted to its
+# painted eyes, with mostly frontal light (one shadow plane; the darkest level only S1) and a hand nose: a lit
+# bridge stroke, a shaded underside and a dark nostril. Shipped where it won its blind A/B.
+SKULL_EYES = {'solenne': ((20, 17), (29, 17)), 'rhee': ((19, 15), (29, 15)), 'brannock': ((19, 15), (29, 15)),
+              'fenwick': ((20, 17), (29, 17)), 'vash': ((19, 15), (29, 15)), 'tobiah': ((19, 15), (29, 15)),
+              'orme': ((19, 16), (29, 16))}
+
+
+def skull_over(key, paint, yaw=16, pitch=6, cuts=(0.5, 0.72, 0.97), extra=None):
+    face = C.CAST[key]['face']
+    (nx, ny), (fx, fy) = SKULL_EYES[key]
+    v = SK.fit(face, (nx + 2, ny + 1), (fx + 1, fy + 1), yaw, pitch)
+
+    def painter(p):
+        paint(p)
+        SK.relight(p, face, tag='face', levels_to=(S1, S2, S2, S3), light=SK.FRONT, cuts=cuts, clean=3, **v)
+        P = SK.project(face, **v)
+        tx, ty = P['nose_tip']
+        bx, by = P['bridge']
+        p.line([(bx - 0.4, by + 0.6), (tx - 1.0, ty - 0.8)], S3, 0.7, clip='face')
+        p.fill([(tx - 1.6, ty + 0.2), (tx + 0.8, ty - 0.2), (tx + 0.6, ty + 1.2), (tx - 1.4, ty + 1.4)], S1, clip='face')
+        p.fill([(tx - 0.8, ty + 0.7), (tx + 0.2, ty + 0.6), (tx, ty + 1.4), (tx - 0.8, ty + 1.4)], S0, clip='face')
+        if extra:
+            extra(p)
+    return painter
+
+
+for _k in ('rhee', 'fenwick', 'brannock', 'orme', 'solenne'):      # won 3-0, 3-0, 2-1, 3-0, 3-0
+    PAINTERS[_k] = (skull_over(_k, PAINTERS[_k][0]), PAINTERS[_k][1])
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
