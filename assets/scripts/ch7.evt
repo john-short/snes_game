@@ -293,6 +293,11 @@ script c7_deck_init
   ifnot G7_DECK -> fresh
   calm
 fresh:
+  ifnot C7_GUNS -> deck
+  pose 2 sit
+  pose 3 sit
+  pose 4 sit
+deck:
   if C7_DECK -> done
   setflag C7_DECK
   party tamsin 0 25 20 up
@@ -341,9 +346,9 @@ down:
   text "Brask: Not all of them will go, Hale. The gun crews were his own. They've run out the stern battery and they'll fire on anyone who goes aft."
   text "Brask: And mind the hold. Some of the lads who went below last night came back up wet."
   fadeout
-  hide 2
-  hide 3
-  hide 4
+  hide 5
+  hide 6
+  hide 7
   fadein
   end
 
@@ -352,6 +357,10 @@ script c7_guns
   ifnot G7_DECK -> wait
   text "At the stern the deck rises toward the quarterdeck ladder, and across the foot of it the gun crews have hauled three long guns round to face inboard. Their own deck, their own guns."
   cast tamsin osk
+  face 2 right
+  face 3 right
+  face 4 right
+  emote 2 excl 30
   emote tamsin anger 40
   text "Gun Captain: That's far enough, Lieutenant! The Admiral said let you pass. He didn't say let you take him!"
   text "Tamsin[angry]: Then he shouldn't have parked his flagship on a door!"
@@ -365,7 +374,11 @@ script c7_guns
   battle meridian_guns
   setflag C7_GUNS
   cast tamsin osk
+  pose 3 sit
+  pose 4 sit
   text "The last gun slews off its trucks and settles against the rail with a groan. The gun crews sit down where they are, black-faced, and one of them starts to laugh and can't stop."
+  pose 2 sit
+  emote 4 music 50
   text "Gun Captain: ...Go on up, then. He's been waiting all night. He had us polish the lamp."
   heal
   uncast
@@ -479,8 +492,12 @@ script c7_mouth_init
   fadein
   text "They come to themselves on wet stone, under a cold arch, with the sound of the sea a long way overhead."
   text "Nobody remembers the ladder. Somebody had hold of somebody's collar the whole way down."
+  pan 13 26 2
+  lightbeam 13 30 north
   text "Behind them, back up the slope, the Meridian lies across the Gate's mouth, and every one of her ports is full of white light. She doesn't burn. She shines, the way a lamp shines, until there is nothing left to shine with."
   text "Then she's dark. And the Gate is open."
+  lightbeam off
+  pan player 2
   wait 40
   pose player none
   emote osk dots 50

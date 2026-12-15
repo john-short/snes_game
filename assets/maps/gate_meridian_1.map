@@ -664,12 +664,12 @@ map:
   ...侍侎侏侐侑侒侓侔侕侖侗侘侙侚供侜依侞侟侠価侢侣侤侥侦侧侨侩侪侫侬侭侮侯侰...
 npcs:
   15 16 lantern down still c7_shrine
-  18 19 marine up still c7_m_down unless G7_DECK
-  31 18 marine left still c7_m_down unless G7_DECK
-  28 13 brask down still c7_m_lt unless G7_DECK
   35 15 gun_captain left still c7_guns
   30 12 gunner down still c7_guns
   34 12 gunner down still c7_guns
+  18 19 marine up still c7_m_down unless G7_DECK
+  31 18 marine left still c7_m_down unless G7_DECK
+  28 13 brask down still c7_m_lt unless G7_DECK
 warps:
   23 23 gate_sluice 17 16 down
   24 23 gate_sluice 17 16 down

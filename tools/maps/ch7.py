@@ -158,14 +158,15 @@ def meridian():
         m.trigger(37, y, 'c7_guns')                 # the battery, across the stern ladder's foot
         m.warp(38, y, 'gate_meridian_top', 4, 15, 'right')
     m.npc(15, 16, 'lantern', 'down', 'still', 'c7_shrine')                      # actor 1
-    m.npc(18, 19, 'marine', 'up', 'still', 'c7_m_down', 'unless G7_DECK')      # 2, 3: the marines who lay down arms
-    m.npc(31, 18, 'marine', 'left', 'still', 'c7_m_down', 'unless G7_DECK')
-    m.npc(28, 13, 'brask', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 4: Lieutenant Brask
-    # 5-7: the gun crews at the starboard battery (for cutscene staging: the Gun Captain and his gunners stand by the guns;
-    # they sit down where they are once the battery is beaten, C7_GUNS)
+    # 2-4: the gun crews at the starboard battery: the Gun Captain and his gunners stand by the guns and sit down
+    # where they are once the battery is beaten (C7_GUNS: c7_guns, c7_deck_init). Before the conditional NPCs, so
+    # their numbers hold when the deck is reloaded after G7_DECK (an NPC whose condition fails takes no slot)
     m.npc(35, 15, 'gun_captain', 'left', 'still', 'c7_guns')
     m.npc(30, 12, 'gunner', 'down', 'still', 'c7_guns')
     m.npc(34, 12, 'gunner', 'down', 'still', 'c7_guns')
+    m.npc(18, 19, 'marine', 'up', 'still', 'c7_m_down', 'unless G7_DECK')      # 5, 6: the marines who lay down arms
+    m.npc(31, 18, 'marine', 'left', 'still', 'c7_m_down', 'unless G7_DECK')
+    m.npc(28, 13, 'brask', 'down', 'still', 'c7_m_lt', 'unless G7_DECK')     # 7: Lieutenant Brask
     for x in (26, 27):
         m.sign(x, 14, 'c7_hatch')                   # the hatch coaming: down to the hold (optional)
     m.chest(13, 17, 'smelling_salts', 3)
