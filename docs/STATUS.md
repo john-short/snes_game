@@ -334,8 +334,10 @@ What changed and why: docs/ECONOMY.md.
   floors (chapel, lighthouse) mostly one tone (dark slabs read as holes); the lighthouse's east shaft is short
   so its foot stays on the floor; Gallow paving has few light or dark slabs (they latticed at 16 px); Halvard
   decks lose the per-tile light ramp (16-px bands) and the flooded decks' planks run fore-and-aft, so the
-  lantern ring's dim band no longer reads as scanlines. Open: pilgrim causeway segments still step at cell
-  corners; Brindle plaza edge steps; Gull Cave north faces.
+  lantern ring's dim band no longer reads as scanlines. Then (Dec 15): the pilgrim causeway is straight and 1:2
+  runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
+  pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
+  neither steps at cell corners. Open: Gull Cave north faces.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -526,7 +528,7 @@ What changed and why: docs/ECONOMY.md.
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
-  shaft and the foot of its last ramp. A bob's catch is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. The Regulator (L43
+  shaft and the foot of its last ramp. The bobs swing (move `swing`, field/clockfx.asm); a catch (the party on the bob's ledge rows within 18 px) is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. play_ch8 hops niche to niche, timing each hop from one recorded swing (`pendulum()`). The Regulator (L43
   boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
   for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
