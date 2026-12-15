@@ -68,6 +68,9 @@ r11: Maro and Ash are no longer recolours of Osk's map: `osk_construct.py` CANDI
 live in `osk_portrait.py` MARO_MAP / ASH_MAP. Heroes (mira, pell, tamsin, orla, corvane) get larger hand eyes per
 expression from `hand_faces.BIG_EYES` / `EYE_SHAPES` (`stamp_eyes`, applied to the neutral face and to every
 expression variant) plus a lit cheekbone plane. A diagonal line of shadow pixels reads as a scar: use clusters.
+r12: BIG_EYES also covers rhee, sallow, ilse, brannock, hannah, tidewife; grins have a tooth split and an upper-lip
+shadow (a solid white bar reads as a sticker); Ilse's wimple is one clean white band each side; the Tidewife's veil
+has a lit front rim; Sallow's hood ramp is wider.
 `cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
