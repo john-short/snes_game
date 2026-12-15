@@ -643,6 +643,10 @@ def build():
         chars[[0, a]] = chars[[a, 0]]
         base_map = swap[base_map]
         tide = [(bi, step, cells, swap[labs], ccls) for bi, step, cells, labs, ccls in tide]
+    # ...and flat: the lines between HORIZON and SKY_LINES sample it with the sky matrix (A = C = 0), so
+    # each column repeats one texel down the band, and any glint in it drew a comb of 1-px vertical
+    # streaks in the haze (early-art r3)
+    chars[0] = np.bincount(chars[0], minlength=NCOL + 1).argmax()
     terr = cell_class(cls0)
     reg_cells = region.reshape(C, 8, C, 8)[:, 4, :, 4].reshape(-1)
     return dict(e=e, cls0=cls0, img0=img0, pal=pal, chars=chars, map=base_map, tide=tide,
