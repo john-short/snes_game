@@ -334,7 +334,7 @@ script r6_liss_log
   close
   memory off
   emote player dots 40
-  text "Mira[sad]: ...I've got the mitten, Mother. It's downstairs. I'll take it home."
+  text "Mira[sad]: ...Your mitten's still on the chair downstairs, Mother. I'll take it home."
   call r6_relight
   end
 again:
@@ -406,11 +406,11 @@ script r6_relight
   wait 30
   text "Through the frosted panes, the sky over the outer reefs. Mira counts. She doesn't want to."
   close
-  sky 4 flicker
+  sky 3 flicker
   wait 60
-  text "Low in the east, the Net. Three stars. A fourth flickers, and steadies, and flickers, like a lamp in a draught. It doesn't go out. Not yet."
-  text "Tamsin[sad]: Three. He'll have counted three tonight, on the Meridian. Over the Gate."
-  text "Mira[happy]: Four. There are four. Look. It's only faint."
+  text "Low in the east, the Net. Two stars. A third flickers, and steadies, and flickers, like a lamp in a draught. It doesn't go out. Not yet."
+  text "Tamsin[sad]: Two. He'll have counted two tonight, on the Meridian. Over the Gate."
+  text "Mira[happy]: Three. There are three. Look. It's only faint."
   close
   sky off
   emote player excl 40
