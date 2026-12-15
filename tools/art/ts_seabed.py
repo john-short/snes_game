@@ -216,6 +216,20 @@ def mud64_tex(seed):
     return c
 
 
+def silt_tex(seed):
+    """Settled silt: the cracked mud's colours, low contrast, tiling at 16 px; two hairline cracks
+    that break off, so open ground reads quiet next to the plates (Shoals, ch5-6 field art r1)."""
+    c = K.tex(16, 16, [MUD[1], MUD[2], MUD[2], MUD[2]], scale=5, seed=seed, contrast=0.45)
+    r = random.Random(seed)
+    for (x, y, dx, n) in ((2, 4, 1, 6), (9, 11, -1, 5)):
+        for k in range(n):
+            xx, yy = (x + k * dx) % 16, (y + (k // 2)) % 16
+            c.px[yy][xx] = MUD[0]
+    for _ in range(5):
+        c.px[r.randrange(16)][r.randrange(16)] = MUD[3]
+    return c
+
+
 def slope_pieces(inner, outer, soft=3.0, wobble=2.6, seed=8, prefix='trail', depth=0, edge=None, edge2=None,
                  rim=None, rim_w=3.0, rim_out=None):
     """Edge cells for shallow (2:1) and steep (1:2) runs of an auto-tiled
@@ -1021,6 +1035,12 @@ def build_seabed(outdir=None, name='seabed'):
                                              seed=8, variants=1))
     for nm, c in slope_pieces(grit_tex(5), mud, depth=2).items():   # 2:1 and 1:2 trail runs (mapkit.slope_run)
         ts.add(nm, c)
+    if shoals:
+        # ch5-6 field art r1: the crazy-paving cracks covered the whole Shoals; open middles get a
+        # quieter fill of silt the last tide laid down (soft mottle, a few hairline cracks), its edge
+        # dithered into the cracked mud. ch5.shoals lays it where a noise field is low.
+        ts.add_terrain('silt', K.soft_quadrants(silt_tex(6), mud, depth=0, radius=6, soft=4.0, wobble=3.0,
+                                                seed=9, variants=1), attr=ENCOUNT)
     MUD_NAMES = ['mud', 'mud_b', 'mud_c', 'mud_flat'] + [f'mud{v}{qx}{qy}' for v in range(4) for qx in range(2)
                                                          for qy in range(2) if (v, qx, qy) != (0, 0, 0)]
     ts.canon = {n: 'mud' for n in MUD_NAMES if n != 'mud'}
@@ -1171,7 +1191,7 @@ def build_seabed(outdir=None, name='seabed'):
         if not want(nm):
             continue
         if nm.startswith('bar'):
-            cv, mask = S.patch_stamp(cw, ch, lobes, sd, grit_tex(9), M, soft=3.0, edge=MUD[4])
+            cv, mask = S.patch_stamp(cw, ch, lobes, sd, grit_tex(9), M, soft=5.0)   # no pale rim: it read as ice (ch5-6 art r1)
         elif nm.startswith('wetp'):
             cv, mask = S.patch_stamp(cw, ch, lobes, sd, wet_tex(2), M, soft=5.0)
         else:
