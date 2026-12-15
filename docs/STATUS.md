@@ -334,8 +334,10 @@ What changed and why: docs/ECONOMY.md.
   floors (chapel, lighthouse) mostly one tone (dark slabs read as holes); the lighthouse's east shaft is short
   so its foot stays on the floor; Gallow paving has few light or dark slabs (they latticed at 16 px); Halvard
   decks lose the per-tile light ramp (16-px bands) and the flooded decks' planks run fore-and-aft, so the
-  lantern ring's dim band no longer reads as scanlines. Open: pilgrim causeway segments still step at cell
-  corners; Brindle plaza edge steps; Gull Cave north faces.
+  lantern ring's dim band no longer reads as scanlines. Then (Dec 15): the pilgrim causeway is straight and 1:2
+  runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
+  pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
+  neither steps at cell corners. Open: Gull Cave north faces.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -406,6 +408,9 @@ What changed and why: docs/ECONOMY.md.
 - Abbey crypt rechecked from a real Ch3 run (milestones/towers-r1/sweep/crypt_real_ch3.png): the green S 0.90 was
   the warp boot's flood state. In play the crypt's lantern circle is grey-green stone, L 0.34 S 0.19; the `crypt`
   backdrop (L 0.17) gets the same lantern lift in the middle of the stage (now 0.24, contrast kept).
+- Borderline backdrops graded (Dec 15): `backdrops.GRADE` scales luma/saturation and adds warmth per scene
+  (beach, abbey, fort and its dawn, shoals). In game, battle minus field is now within 0.10 in luma and saturation
+  for the abbey halls, Brindle/beach, fort cells/signal and the shoals. The Ch8 clock_escapement is left to the Ch8 art thread.
 
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
@@ -551,7 +556,7 @@ What changed and why: docs/ECONOMY.md.
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
-  shaft and the foot of its last ramp. A bob's catch is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. The Regulator (L43
+  shaft and the foot of its last ramp. The bobs swing (move `swing`, field/clockfx.asm); a catch (the party on the bob's ledge rows within 18 px) is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. play_ch8 hops niche to niche, timing each hop from one recorded swing (`pendulum()`). The Regulator (L43
   boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
   for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
@@ -732,6 +737,14 @@ What changed and why: docs/ECONOMY.md.
   the Tidewives a teal hood (portrait). Senn, Ash, Tobiah, Sergeant Brannock, Captain Orme and Hannah had shared
   `varrin_elder2`/`elder`/`officer`/`fishwife`; they now have their own sheets (palettes 36-41), and Durrow's
   Ch5 sea-gate spawn uses `durrow`. Open: generic villagers still share palettes 4-5.
+- r4 (sprite review r2, Dec 15): Osk and Pell are fieldcast in all four facings (the `field_rig` profiles mixed two
+  body systems) and get relit right frames; Osk's coat is the portrait's brown oilskin; Wick broad, grey and
+  bearded; Ash ash-brown in oxblood; Liss hair up and broader (an adult, not a Mira recolour); Nell (42) and the
+  village women (43) have their own palettes; the 'lie' pose squeezes the head so the body length reads.
+  Enemies: four Warden arms with their own tools (gear, icicle claw, hook, blade), Trench Crab domed with eye
+  stalks, Stray Cog one-armed, Lost Keeper a raised lit lantern and torn hem, Tempest Roc fingered primaries with
+  lit edges, Drowned Marine kelp and barnacles; enemy lunge 15 px (was 10). Open: hero hurt flash (battle party
+  thread), lone-boss clearance to the party column.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

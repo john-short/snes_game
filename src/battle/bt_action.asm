@@ -53,6 +53,10 @@ BtEnemyChoose:
  iny
  lda [ptr0],y
  and #$00FF
+ ldy dbg_eart            ; test hook (tools/emu/fx_shots.py --enemy-art): one Art for every enemy
+ beq +
+ tya
++
  plx
  cmp #0
  bne @art
@@ -560,7 +564,10 @@ BtActSing:
  sta bt_ntargets
  lda #SLOT_ENEMY*2
  sta bt_targets
- lda #FX_VICTORY
+ sta fx_slot               ; (Orla: the verse scripts tint her)
+ lda bt_verse              ; each verse's light is bigger than the last
+ clc
+ adc #FX_SING1 - 1
  jsl FxHitScript
  jsl FxStart
  jsr BtFxWait
@@ -768,11 +775,11 @@ BtAttackAnim:
 @enemy:
  lda #12
  sta b_flash,x
- ldy #5                  ; lunge at the party: 10 px over 5 frames (sprite review r1, P3-10)
+ ldy #5                  ; lunge at the party: 15 px over 5 frames (sprite review r1 P3-10, r2 P3: 10 px still read small)
 -
  lda b_offx,x
  clc
- adc #2
+ adc #3
  sta b_offx,x
  jsr BtFrame
  dey
@@ -807,7 +814,7 @@ BtAttackAnim:
 -
  lda b_offx,x
  sec
- sbc #2
+ sbc #3
  sta b_offx,x
  jsr BtFrame
  dey
@@ -827,6 +834,11 @@ BtCastAnim:
  cmp #CMD_ITEM
  beq @item
  lda b_arg,x
+ cpx #SLOT_ENEMY*2
+ bcc +
+ jsl FxEnemyArtScript    ; an enemy: its own version of the Art, if it has one
+ bra @run
++
  jsl FxArtScript
  bra @run
 @item:

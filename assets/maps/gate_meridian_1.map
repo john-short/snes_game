@@ -641,12 +641,12 @@ npcs:
   15 16 lantern down still c7_shrine
   18 19 marine up still c7_m_down unless G7_DECK
   31 18 marine left still c7_m_down unless G7_DECK
-  28 13 officer down still c7_m_lt unless G7_DECK
+  28 13 brask down still c7_m_lt unless G7_DECK
 warps:
-  23 23 gate_sluice 17 15 down
-  24 23 gate_sluice 17 15 down
-  25 23 gate_sluice 18 15 down
-  26 23 gate_sluice 18 15 down
+  23 23 gate_sluice 17 16 down
+  24 23 gate_sluice 17 16 down
+  25 23 gate_sluice 18 16 down
+  26 23 gate_sluice 18 16 down
   38 13 gate_meridian_top 4 15 right
   38 14 gate_meridian_top 4 15 right
   38 15 gate_meridian_top 4 15 right

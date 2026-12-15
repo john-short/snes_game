@@ -868,15 +868,50 @@ def legacy_scene(name):
     return s
 
 
+# Field/battle grade (towers r1 sweep): (luma x, saturation x, warmth) applied to a painted scene and its sky
+# table, so its backdrop sits within 0.10 of the field areas that fight on it (milestones/towers-r1/sweep).
+GRADE = {
+    'beach': (0.9, 1.2, 0.07),      # Brindle's bay: a warmer, slightly darker shore under the town's sun
+    'abbey': (0.88, 1.0, 0.0),      # the abbey's halls are dimmer than the painted nave
+    'fort': (1.0, 0.72, 0.0),       # the casemate cells and signal rooms are near-grey stone
+    'shoals': (1.2, 0.8, 0.0),      # the moonlit shoals read lighter and greyer in the field
+}
+
+
+def _grade_rgb(c, k):
+    lm, sm, wm = k
+    c = np.asarray(c, float)
+    g = c @ np.array([0.299, 0.587, 0.114])
+    c = g[..., None] + (c - g[..., None]) * sm
+    c = c * lm
+    c[..., 0] += wm * 255
+    c[..., 2] -= wm * 255
+    return np.clip(c, 0, 255)
+
+
+def grade(s, k):
+    s.rgb = _grade_rgb(s.rgb, k)
+    sky = []
+    for (y, col) in s.sky:
+        r, g, b = (int(col[i:i + 2], 16) for i in (1, 3, 5))
+        r, g, b = (int(round(v)) for v in _grade_rgb([r, g, b], k))
+        sky.append((y, f'#{r:02x}{g:02x}{b:02x}'))
+    s.sky = sky
+    return s
+
+
 def scene(name):
     if name in bdscenes.SCENES:
-        return bdkit.finish(bdscenes.SCENES[name]())
+        sc = bdscenes.SCENES[name]()
+        if name in GRADE:
+            grade(sc, GRADE[name])
+        return bdkit.finish(sc)
     return legacy_scene(name)
 
 
 # Dawn variants (Ch5 r2): a second palette and sky for the same tiles, used by
 # bt_backdrop.asm once F_SIGNAL_DONE is set (the fort's casemate: no stars).
-DAWN = {'fort': lambda: bdscenes.fort(dawn=True)}
+DAWN = {'fort': lambda: grade(bdscenes.fort(dawn=True), GRADE['fort'])}
 
 
 def dawn_record(name, cv, s_night):
