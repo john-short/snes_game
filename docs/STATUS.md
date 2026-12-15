@@ -1999,6 +1999,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r5 (review r5 6.5/10 fixes, milestones/cutscene-r5, Dec 15)
+- Hask: Osk's palette no longer cycles with the faces (SprPalSlot moves a palette out of slot 7 when matched).
+- Real formations with a tile gap at the Gale telescope talk (Mira walks to the telescope), the Hask elders, the
+  barracks bunk (four seated in a row), the Tern approach (a fan) and camp (a ring round the fire), the Meridian deck.
+- ep_roof is a copy of gale_gallery without storm: Imogen (own sheet) and Tamsin at the parapet at night; the sky
+  circle opens only for the counting. ep_night is Brindle's harbour (brindle_bay copy) tinted night, `vista five` now
+  fills the screen (no black top strip), and the tide rises at dawn under the closing lines (`rise` RATE + 128).
+- P2: Durrow's laugh gets an emote; the box stays clear of the ep_brindle stone, the ep_hook mitten (Mira holds it
+  up) and Hob in ep_morning; the Rime landing letterbox is 16 lines. Still open: Lantern-top Pell supporting
+  Solenne, Bessa's net, Hob's stick, flat line-ups in ep_veil/ep_morning, hard cuts at Skerry/shelf_edge/Kestrel,
+  Durrow's cyan flash (never reproduced).
+
 ## Cutscene staging r3 (re-review r2 6/10 fixes + Ch8/ending, Dec 15)
 - Fixed the re-review P1s: no scene spawns a member and casts them too (Rime seal/arrival, Tern); cast takes idle
   slots 1-9 so script spawns (10+) never overwrite a companion; Mira no longer stands inside Wick; Skerry relight marks.

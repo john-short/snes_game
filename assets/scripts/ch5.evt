@@ -633,12 +633,18 @@ camp2:
   if CAMP2 -> camp3
   ifnot PELL_FREED -> rest
   setflag CAMP2
-  text "They end up in a row on the bunk, knees drawn up, like children hiding from a storm under the stairs."
+  fadeout
+  setpos player 28 10
+  face player down
+  party tamsin 0 26 10 down
+  party osk 0 27 10 down
+  party pell 0 29 10 down
   pose player sit
-  cast tamsin osk pell
   pose osk sit
   pose pell sit
   pose tamsin sit
+  fadein
+  text "They end up in a row on the bunk, knees drawn up, like children hiding from a storm under the stairs."
   text "Pell: Three days Vash had me copying the same page. He kept saying I had the letters wrong."
   text "Tamsin: He can't read them, and it makes him angry that a boy can."
   text "Pell: It was a lamp table. Five lights, five towers, the hour each one is wound. And a sixth line that nobody has filled in."
@@ -652,7 +658,6 @@ camp2:
 klog:
   text "Mira[sad]: We went aboard the Kestrel."
   text "Tamsin goes very still. Pell opens his notebook at the back and holds it out."
-  cast tamsin osk pell
   text "Pell: Your crew. Wick Aldous, of Gallow. Jenna Marr, of Veil. Old Pim, who signs with a fish..."
   text "Tamsin[surprised]: You copied my log."
   text "Pell[happy]: I copy everything. It's a condition."
