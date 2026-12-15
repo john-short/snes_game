@@ -912,3 +912,4 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 - A camera jump of more than one tile (script `setpos` + `pan`, a warp-less teleport) used to leave stale rows on screen: `StreamMap` jumped straight to the target row and drew only that one. It now steps one row and one column a frame toward the camera; anything else that moves the camera far must let it catch up (a few frames) before a screenshot.
 - The stage `sky` circle covers the top of the screen: a top text box under it was cut to two or three words (Gale telescope, Rime relight). `TextPlace` now forces the bottom box while `st_sky` is set, whatever `boxtop` says.
+- A sign on an open floor cell can't be read: the tap that turns Mira toward it walks her onto it, and she then faces the next cell. Put signs on solid cells (walls, props), as every source map does (the epilogue's coat hook first sat on the lamp room floor).

@@ -393,7 +393,7 @@ What changed and why: docs/ECONOMY.md.
   different boats; 815 tiles). Three stairs through the wall (x 6, 19-20, 40, row 22) are the warps both
   ways. Every door cell is where it was, so interiors, scripts and bots keep their numbers; the bay's NPCs
   moved by -20 rows, the dock `brindle` lands on the pier (brindle_bay 20,12), the memorial stone is at
-  37,7 (ending: `warp ep_brindle 37 8`). Tileset `village` is no longer built (ts_village still makes
+  37,7 (ending: the stone is the `e8_ep_stone` sign on `ep_brindle`, which starts at the Tolle door 7,8). Tileset `village` is no longer built (ts_village still makes
   `headland`). Woods are cell-aligned masses whose straight edges carry leaf clumps in a 32-px rhythm;
   lanes are straight runs at 0, 1:2 and 90 degrees with a 16-px periodic wobble (budget: see GOTCHAS).
   Shots: project files milestones/early-art-fix-r1/brindle/ (before/, after/).

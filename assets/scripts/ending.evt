@@ -375,24 +375,56 @@ script e8_ep_home
   text "Rhee: It is good soup. It was good soup six weeks ago, too."
   text "Out past the window, the harbour is full. Old Ennis sits on the wall with the rod he lost in the mud, caught nothing at all, happier than anyone has ever seen him."
   fadeout
-  warp ep_brindle 37 8 up
+  warp ep_brindle 7 8 down
 
 script e8_ep_brindle
   spawn 10 hob 36 8 up
   music home
   flood 22
   fadein
-  text "Later, by the memorial stone at the top of the village."
+  text "Later. Father has gone up to the memorial stone at the top of the village, slowly, with his stick, and is waiting there for her."
+  end
+
+# played: the memorial stone (sign at the b_marker cell, maps/ch8_end.py EXTRA), then the lighthouse door
+script e8_ep_stone
+  if EP_STONE -> again
+  setflag EP_STONE
+  face 10 up
   text "LISS TOLLE, it says, the way it always has. Under it, cut new and deep, in a keeper's careful hand that took two days over it: KEEPER OF THE RIME LIGHT. SHE KEPT THE SONG."
+  face 10 right
   text "Hob: There's nobody under it. There never was. But I thought it ought to be right."
+  emote player dots 40
   text "Mira[sad]: It's right."
-  move player face_right
-  text "She goes back to the lighthouse alone, up the stair, into the lamp room. On the hook by the door, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
+  face 10 up
+  end
+again:
+  text "LISS TOLLE. KEEPER OF THE RIME LIGHT. SHE KEPT THE SONG."
+  end
+
+script e8_ep_up
+  ifnot EP_STONE -> stone
+  text "She goes back to the lighthouse alone, up the stair, into the lamp room."
+  fadeout
+  flood off
+  warp ep_hook 7 8 up
+stone:
+  face 10 right
+  text "Hob: The stone first, keeper. Come and look."
+  move player left
+  end
+
+script e8_ep_hook
+  fadein
+  text "The lamp room, in the middle of the afternoon, the lens still and cold. By the stair head, the keeper's coat hook."
+  end
+
+# the hook by the door, where the keeper hangs a coat going up and takes it off coming down
+script e8_ep_mitten
+  text "On the hook by the door, where the keeper hangs a coat going up and takes it off coming down, she hangs one small red mitten."
   text "It's much too small for anyone. It stays there."
   music fade
   wait 30
   fadeout
-  flood off
   warp ep_dusk 7 7 up
 
 # ===========================================================================
@@ -410,7 +442,7 @@ script e8_ep_dusk
   text "Mira[happy]: Keeper."
   text "Hob: I've got a question for you. Your mother's question. Every keeper gets asked it once, and then they're a keeper."
   text "Hob: Why does the light go round?"
-  text "Mira looks out at the sea: the Skerry, red, low in the south-east; the Gale, white; the far gold glow over Veil; and all the little lights on all the little islands, coming on one by one as the dark comes down."
+  text "Mira looks out at the sea: the Skerry, red, low in the east; the Gale, white; the far gold glow over Veil; and all the little lights on all the little islands, coming on one by one as the dark comes down."
   text "Mira[happy]: So everybody gets a turn."
   wait 90
   music fade
