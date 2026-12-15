@@ -242,108 +242,125 @@ legend:
   丣 fort_seagate_28_9
   两 fort_seagate_1_10
   严 fort_seagate_2_10
-  並 mud2
-  丧 mud
-  丨 fort_seagate_27_10
-  丩 fort_seagate_28_10
-  个 fort_seagate_1_11
-  丫 fort_seagate_2_11
-  丬 fort_seagate_26_11
-  中 fort_seagate_27_11
-  丮 fort_seagate_28_11
-  丯 fort_seagate_1_12
-  丰 fort_seagate_2_12
-  丱 fort_seagate_6_12
-  串 fort_seagate_7_12
-  丳 fort_seagate_8_12
-  临 fort_seagate_13_12
-  丵 fort_seagate_14_12
-  丶 fort_seagate_27_12
-  丷 fort_seagate_28_12
-  丸 fort_seagate_2_13
-  丹 fort_seagate_3_13
-  为 fort_seagate_6_13
-  主 fort_seagate_7_13
-  丼 fort_seagate_8_13
-  丽 fort_seagate_9_13
-  举 fort_seagate_10_13
-  丿 fort_seagate_11_13
-  乀 fort_seagate_15_13
-  乁 fort_seagate_16_13
-  乂 fort_seagate_20_13
-  乃 fort_seagate_21_13
-  乄 fort_seagate_22_13
-  久 fort_seagate_23_13
-  乆 fort_seagate_26_13
-  乇 fort_seagate_27_13
-  么 fort_seagate_2_14
-  义 fort_seagate_3_14
-  乊 fort_seagate_20_14
-  之 fort_seagate_21_14
-  乌 fort_seagate_22_14
-  乍 fort_seagate_23_14
-  乎 fort_seagate_25_14
-  乏 fort_seagate_26_14
-  乐 fort_seagate_2_15
-  乑 fort_seagate_3_15
-  乒 fort_seagate_24_15
-  乓 fort_seagate_25_15
-  乔 fort_seagate_26_15
-  乕 fort_seagate_3_16
-  乖 fort_seagate_4_16
-  乗 fort_seagate_9_16
-  乘 fort_seagate_10_16
-  乙 fort_seagate_11_16
-  乚 fort_seagate_12_16
-  乛 fort_seagate_13_16
-  乜 fort_seagate_24_16
-  九 fort_seagate_25_16
-  乞 fort_seagate_3_17
-  也 fort_seagate_4_17
-  习 fort_seagate_15_17
-  乡 fort_seagate_16_17
-  乢 fort_seagate_17_17
-  乣 fort_seagate_18_17
-  乤 fort_seagate_21_17
-  乥 fort_seagate_22_17
-  书 fort_seagate_23_17
-  乧 fort_seagate_24_17
-  乨 fort_seagate_4_18
-  乩 fort_seagate_5_18
-  乪 fort_seagate_6_18
-  乫 fort_seagate_7_18
-  乬 fort_seagate_8_18
-  乭 fort_seagate_9_18
-  乮 fort_seagate_10_18
-  乯 fort_seagate_11_18
-  买 fort_seagate_12_18
-  乱 fort_seagate_13_18
-  乲 fort_seagate_14_18
-  乳 fort_seagate_15_18
-  乴 fort_seagate_16_18
-  乵 fort_seagate_17_18
-  乶 fort_seagate_18_18
-  乷 fort_seagate_19_18
-  乸 fort_seagate_20_18
-  乹 fort_seagate_21_18
-  乺 fort_seagate_22_18
-  乻 fort_seagate_23_18
-  乼 fort_seagate_4_19
-  乽 fort_seagate_5_19
-  乾 fort_seagate_6_19
-  乿 fort_seagate_7_19
-  亀 fort_seagate_8_19
-  亁 fort_seagate_9_19
-  亂 fort_seagate_10_19
-  亃 fort_seagate_11_19
-  亄 fort_seagate_12_19
-  亅 fort_seagate_13_19
-  了 fort_seagate_14_19
-  亇 fort_seagate_15_19
-  予 fort_seagate_16_19
-  争 fort_seagate_17_19
-  亊 fort_seagate_18_19
-  事 fort_seagate_19_19
+  並 fort_seagate_3_10
+  丧 fort_seagate_4_10
+  丨 fort_seagate_5_10
+  丩 fort_seagate_6_10
+  个 fort_seagate_7_10
+  丫 mud2
+  丬 mud
+  中 fort_seagate_14_10
+  丮 fort_seagate_15_10
+  丯 fort_seagate_17_10
+  丰 fort_seagate_18_10
+  丱 fort_seagate_19_10
+  串 fort_seagate_22_10
+  丳 fort_seagate_23_10
+  临 fort_seagate_24_10
+  丵 fort_seagate_27_10
+  丶 fort_seagate_28_10
+  丷 fort_seagate_1_11
+  丸 fort_seagate_2_11
+  丹 fort_seagate_14_11
+  为 fort_seagate_15_11
+  主 fort_seagate_26_11
+  丼 fort_seagate_27_11
+  丽 fort_seagate_28_11
+  举 fort_seagate_1_12
+  丿 fort_seagate_2_12
+  乀 fort_seagate_6_12
+  乁 fort_seagate_7_12
+  乂 fort_seagate_8_12
+  乃 fort_seagate_13_12
+  乄 fort_seagate_14_12
+  久 fort_seagate_15_12
+  乆 fort_seagate_27_12
+  乇 fort_seagate_28_12
+  么 fort_seagate_2_13
+  义 fort_seagate_3_13
+  乊 fort_seagate_6_13
+  之 fort_seagate_7_13
+  乌 fort_seagate_8_13
+  乍 fort_seagate_9_13
+  乎 fort_seagate_10_13
+  乏 fort_seagate_11_13
+  乐 fort_seagate_14_13
+  乑 fort_seagate_15_13
+  乒 fort_seagate_16_13
+  乓 fort_seagate_20_13
+  乔 fort_seagate_21_13
+  乕 fort_seagate_22_13
+  乖 fort_seagate_23_13
+  乗 fort_seagate_26_13
+  乘 fort_seagate_27_13
+  乙 fort_seagate_2_14
+  乚 fort_seagate_3_14
+  乛 fort_seagate_20_14
+  乜 fort_seagate_21_14
+  九 fort_seagate_22_14
+  乞 fort_seagate_23_14
+  也 fort_seagate_25_14
+  习 fort_seagate_26_14
+  乡 fort_seagate_2_15
+  乢 fort_seagate_3_15
+  乣 fort_seagate_24_15
+  乤 fort_seagate_25_15
+  乥 fort_seagate_26_15
+  书 fort_seagate_3_16
+  乧 fort_seagate_4_16
+  乨 fort_seagate_9_16
+  乩 fort_seagate_10_16
+  乪 fort_seagate_11_16
+  乫 fort_seagate_12_16
+  乬 fort_seagate_13_16
+  乭 fort_seagate_24_16
+  乮 fort_seagate_25_16
+  乯 fort_seagate_3_17
+  买 fort_seagate_4_17
+  乱 fort_seagate_15_17
+  乲 fort_seagate_16_17
+  乳 fort_seagate_17_17
+  乴 fort_seagate_18_17
+  乵 fort_seagate_21_17
+  乶 fort_seagate_22_17
+  乷 fort_seagate_23_17
+  乸 fort_seagate_24_17
+  乹 fort_seagate_4_18
+  乺 fort_seagate_5_18
+  乻 fort_seagate_6_18
+  乼 fort_seagate_7_18
+  乽 fort_seagate_8_18
+  乾 fort_seagate_9_18
+  乿 fort_seagate_10_18
+  亀 fort_seagate_11_18
+  亁 fort_seagate_12_18
+  亂 fort_seagate_13_18
+  亃 fort_seagate_14_18
+  亄 fort_seagate_15_18
+  亅 fort_seagate_16_18
+  了 fort_seagate_17_18
+  亇 fort_seagate_18_18
+  予 fort_seagate_19_18
+  争 fort_seagate_20_18
+  亊 fort_seagate_21_18
+  事 fort_seagate_22_18
+  二 fort_seagate_23_18
+  亍 fort_seagate_4_19
+  于 fort_seagate_5_19
+  亏 fort_seagate_6_19
+  亐 fort_seagate_7_19
+  云 fort_seagate_8_19
+  互 fort_seagate_9_19
+  亓 fort_seagate_10_19
+  五 fort_seagate_11_19
+  井 fort_seagate_12_19
+  亖 fort_seagate_13_19
+  亗 fort_seagate_14_19
+  亘 fort_seagate_15_19
+  亙 fort_seagate_16_19
+  亚 fort_seagate_17_19
+  些 fort_seagate_18_19
+  亜 fort_seagate_19_19
 map:
   ..,:;!=.......................
   ..+*%&@.............$?/\|-_~..
@@ -355,16 +372,16 @@ map:
   .ΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩαβΗγδε.
   .ζηθικλμνξοπρςστυφχψω一丁丂七丄丅丆万.
   .丈三上下丌不与丏丐丑丒专且丕世丗丘丙业丛东丝丞丟丠両丢丣.
-  .两严並丧並丧並丧並丧並並丧丧並丧丧丧並並並丧並丧丧丧丨丩.
-  .个丫丧丧丧丧丧並丧丧並並丧並丧丧丧並丧並丧丧並丧丧丬中丮.
-  .丯丰丧丧並丱串丳丧丧丧丧临丵並丧丧丧並丧並丧丧丧並並丶丷.
-  ..丸丹丧丧为主丼丽举丿丧丧並乀乁並並丧乂乃乄久丧並乆乇..
-  ..么义並丧丧丧並丧丧並丧丧並丧丧丧丧丧乊之乌乍丧乎乏...
-  ..乐乑丧丧丧丧並丧丧並並並並丧丧丧丧丧丧丧並丧乒乓乔...
-  ...乕乖並丧丧丧乗乘乙乚乛丧並丧丧丧並並丧並丧乜九....
-  ...乞也丧並丧丧丧並丧丧並丧习乡乢乣並丧乤乥书乧.....
-  ....乨乩乪乫乬乭乮乯买乱乲乳乴乵乶乷乸乹乺乻......
-  ....乼乽乾乿亀亁亂亃亄亅了亇予争亊事..........
+  .两严並丧丨丩个丫丬丫丬丫丬中丮丫丯丰丱丬丫串丳临丫丬丵丶.
+  .丷丸丬丫丬丬丬丫丫丫丬丫丬丹为丬丬丬丬丬丬丬丫丬丬主丼丽.
+  .举丿丫丫丬乀乁乂丫丬丬丬乃乄久丫丬丫丬丬丫丬丬丬丬丫乆乇.
+  ..么义丬丬乊之乌乍乎乏丬丬乐乑乒丫丬丬乓乔乕乖丬丫乗乘..
+  ..乙乚丬丫丬丬丬丫丫丬丬丬丬丫丫丫丬丬乛乜九乞丫也习...
+  ..乡乢丫丬丬丬丫丬丬丫丬丬丫丬丬丬丬丬丬丬丬丬乣乤乥...
+  ...书乧丬丫丬丬乨乩乪乫乬丫丫丫丫丬丬丬丬丬丬乭乮....
+  ...乯买丬丫丬丫丬丬丬丬丫丬乱乲乳乴丬丬乵乶乷乸.....
+  ....乹乺乻乼乽乾乿亀亁亂亃亄亅了亇予争亊事二......
+  ....亍于亏亐云互亓五井亖亗亘亙亚些亜..........
 warps:
   3 1 fort_yard 45 13 left
   4 1 fort_yard 45 13 left
