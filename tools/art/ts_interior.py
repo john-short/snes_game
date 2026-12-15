@@ -206,7 +206,7 @@ def flag_field(seed, cols=None, w=64, h=32):
         while x < start + w:
             ln = r.choice((9, 11, 12, 14, 16, 18))
             ln = min(ln, start + w - x)
-            tone = r.choice((md, md, md, dk, lt))
+            tone = r.choice((md, md, md, md, md, lt, dk))   # mostly one tone: dark slabs read as holes (recheck r2)
             for yy in range(y0, y0 + hh):
                 for xx in range(x, x + ln):
                     c.px[yy % h][xx % w] = tone
