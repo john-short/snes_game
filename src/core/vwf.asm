@@ -24,6 +24,14 @@ VwfSync:
 
 ; Set up a canvas at BG3 (t0 = col, t1 = row), t2 = width, t3 = height (tiles),
 ; point those tilemap cells at the canvas tiles with attribute A, and clear it.
+; Only the tilemap half of VwfOpen (same t0-t3, vwf_base, A): map a canvas that was
+; filled before it is shown (battle lists: clear + print + one VwfSync, then map).
+VwfMap:
+ php
+ AI16
+ pha
+ bra VwfOpenTm
+
 VwfOpen:
  php
  AI16
@@ -42,6 +50,7 @@ VwfOpen:
  lda t3
  sta vwf_h
  ; tilemap
+VwfOpenTm:
  jsr Bg3Offset           ; X = offset of (t0, t1)
  lda #VWF_TILE0
  clc
