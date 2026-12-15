@@ -533,18 +533,28 @@ DrawMetatileNow:
  plp
  rtl
 +
- ; mt_buf is queued by address: a second cell in the same frame would overwrite the
- ; first one's words before NMI copies them (every copied cell came out as the last
- ; one: the Mire's sawtooth boards). Wait for the frame to go out first.
+ ; mt_buf is a ring of MT_SLOTS cells queued by address: up to MT_PER_FRAME cells go
+ ; out in one NMI (a lamp-face swap of 16 cells takes 4 frames, not 16), then wait a
+ ; frame. A slot is reused only after its frame's NMI has copied it (the Mire's
+ ; sawtooth boards came from two cells sharing one buffer in a frame).
  lda frame_count
  inc a
  cmp mt_frame
- bne +
+ beq @same
+ sta mt_frame
+ stz mt_cnt
+ bra @slot
+@same:
+ lda mt_cnt
+ cmp #MT_PER_FRAME
+ bcc @slot
  jsl WaitFrame
-+
  lda frame_count
  inc a
  sta mt_frame
+ stz mt_cnt
+@slot:
+ inc mt_cnt
  lda t0
  pha
  lda t1
@@ -560,8 +570,11 @@ DrawMetatileNow:
  sta t1
  pla
  sta t0
- ; build 8 words in mini buffer
- ldy #$0000
+ ; build 8 words in this ring slot
+ lda mt_off
+ and #16*MT_SLOTS-16
+ sta mt_off
+ tay
 -
  lda mt_tiles,x
  sta mt_buf,y
@@ -569,7 +582,8 @@ DrawMetatileNow:
  inx
  iny
  iny
- cpy #16
+ tya
+ and #15
  bne -
  ; vram address of (2*mx, 2*my) in BG2
  lda t0
@@ -582,13 +596,22 @@ DrawMetatileNow:
  lda #VRAM_BG2_MAP
  sta t4
  lda #mt_buf
+ clc
+ adc mt_off
  sta t5
  jsr QueueTile2x2
  lda #VRAM_BG1_MAP
  sta t4
  lda #mt_buf+8
+ clc
+ adc mt_off
  sta t5
  jsr QueueTile2x2
+ lda mt_off
+ clc
+ adc #16
+ and #16*MT_SLOTS-1
+ sta mt_off
  plp
  rtl
 
