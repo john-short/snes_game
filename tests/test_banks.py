@@ -14,7 +14,7 @@ FIXED = {
     0x86: 'world map / storm code', 0x98: 'tileset table', 0xE0: 'Mode 7 Argus',
     0xE1: 'Mode 7 world', 0xE2: 'Mode 7 world', 0xE3: 'Mode 7 world', 0xE4: 'Mode 7 world',
     0xE5: 'Mode 7 world', 0xE6: 'Mode 7 world', 0xED: 'portraits', 0xF7: 'portraits', 0xFE: 'battle FX',
-    0xDF: 'Codex Mode 7 chart', 0xE9: 'Meridian backdrops (reserved)',
+    0xDF: 'Codex Mode 7 chart', 0xEB: 'Deep Clock showcase (clockfx, Mode 7 clock)',
 }
 
 
@@ -34,7 +34,7 @@ class Banks(unittest.TestCase):
         owner = {}
         for name, banks in lists().items():
             for b in banks:
-                if b in FIXED and not (b == 0xE9 and name == 'backdrops.BANKS'):
+                if b in FIXED:
                     self.fail(f'${b:02X} is in {name} but holds {FIXED[b]}')
                 self.assertNotIn(b, owner, f'${b:02X} is in both {owner.get(b)} and {name}')
                 owner[b] = name

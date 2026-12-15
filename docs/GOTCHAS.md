@@ -91,6 +91,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   least as many as its alternate cells; mark cells a puzzle opens with `m.reach_open` so reach.py counts them.
   When a room has too few, pad it with void rows on top (tools/maps/ch7.py `room_map(pad=)`; the sluice halls
   pad 4) and add the pad to every y in that map.
+- **Battle backdrop tiles/maps and enemy picture tiles are LZR-compressed** (tools/lzr.py, Dec 15). Never DMA
+  `Bd<n>_c`/`Bd<n>_m`/`EGfx<n>_t` straight to VRAM or read them as tiles in a tool: decode with `lzr.decompress`.
+  `LzrUpload` clobbers t0-t7 and ptr0 (BtPlaceEnemyGfx reloads its width into t4 afterwards).
 - **Tileset tiles are LZSS-compressed** (tools/lzss.py). Never `.incbin` a `ts_*.chr` or DMA `TsChr_*` straight to
   VRAM: it is a chunk stream, decoded by `LzTilesUpload`. build_tilesets caches each `.lz` by the tiles' hash
   (`ts_<name>.lzkey`): the compressor is slow in Python (minutes for every tileset on a clean build).
