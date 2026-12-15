@@ -313,7 +313,7 @@ merge, since an edit to the same line by two threads keeps both versions.
 
 ## Content conventions
 - A formation's explicit `pos=` (enemies.py) is the picture's top-left tile, not its feet: resizing a picture
-  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred.
+  (e.g. `painted.HUMAN_HEIGHT`) moves its feet. Auto layout (`datac.layout`) is bottom-aligned and safe. A lone enemy at least `LARGE_W` tiles wide is placed left of centre (right edge `LARGE_RIGHT`), not centred. Two or more enemies are packed (sprite review r3) so no opaque pixel lands in `datac.PARTY_ZONE` (Mira's and Pell's frames; move it with PartyPosX/Feet); pictures may share tile columns where filled cells don't collide (BtSetupEnemy skips empty `$FFFF` cells). About 27 wide formations can't clear it and get the placement with the fewest pixels in the zone: `python3` over `datac.layout` + `_zone_hits` lists them.
 - Credits: AI-generated, Claude (Anthropic) first, CC0 instrument recordings credited by library, no human named
   (DESIGN.md 6b). Don't write "entirely AI-generated" any more: some instruments are CC0 recordings.
 - All assets are made here, by code in `tools/`. Generated files live in `build/` (git-ignored); `assets/maps/*.map` are generated but committed.
@@ -631,6 +631,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **`flashslot` on a boss makes a flat white silhouette**, and heal motes read as green "healing" on an enemy:
   song verses and Orla's release use glimmer sparks and a mild screen `flash` instead.
 - **The party hurt flash tints the hero's own palette in place** (FxHurtTint, called from BtDrawMember): while
+  `b_hit >= 13` (the first 4 of the hit's 16 frames) OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and colours 2-15 get a light
+  red cast (red + (31-red)/4, green and blue x 3/4; outline colour 1 untouched), then restored (sprite review r3: the old
+  9-frame cast with green/blue halved read as a whole-body red fill). The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
   `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/8, green and blue x3/4: halved after review r3), then
   restored. The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
   Anything that rewrites hero palettes mid-battle must happen while no hero is flashing, or it is undone on restore.
