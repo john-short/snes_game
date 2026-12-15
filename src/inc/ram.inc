@@ -350,3 +350,8 @@ fx_h6ptr:      .res 2     ; ch6 table address in bank $7E
 em_on:         .res 2     ; nonzero: EmBuild rebuilds HDMA ch3 (BG1 scroll per line) in WaitFrame
 .endv
 .assert em_on + 2 <= $0200, "em_on overflows into OAM shadow"
+; the world map: terrain class under the yacht this frame (world.asm: the ice counts double for fights)
+.virtual em_on + 2
+w_cls:         .res 2
+.endv
+.assert w_cls + 2 <= $0200, "w_cls overflows into OAM shadow"
