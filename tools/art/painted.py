@@ -254,18 +254,22 @@ PAINTED.update(PAINTED_CH8)
 
 # ---------------------------------------------------------------------------
 # Human scale (style review r1, S1; docs/ART_STYLE.md 4): people and
-# person-sized foes stand at most 1.35x the painted heroes (about 40 px, so
-# 54 px); human bosses may loom to 1.5x (60 px) but are drawn at the same
+# person-sized foes stand at about 1.2x the painted heroes (about 40 px, so
+# 48 px), named human bosses 1.35x (54 px); the final human boss may loom to 1.5x (60 px) but are drawn at the same
 # pixel density. The pictures are re-painted smaller through Paint's drawing
 # scale (painted_ch1.PAINT_SCALE), not resampled. Values: target height (px).
 HUMAN_HEIGHT = {
-    'robed:tide': 52, 'robed:proctor': 52,
-    'ghost:sea': 52, 'ghost:pilgrim': 52,
-    'knight:barnacle': 54, 'knight:reef': 54, 'knight:coral': 54,
-    'knight:mirror': 54, 'knight:ice': 54,
-    'soldier:navy': 54, 'soldier:red': 54, 'bosun:signal': 54,
-    'soldier_boss:gold': 60, 'robed:ambry': 60, 'captain:orme': 60, 'captain:marine': 54,
-    'admiral_boss:navy': 60,   # Ch7 art r2: the Gun Captain is rank and file (1.35x); Corvane keeps the 1.5x boss allowance
+    # sprite review r3 P1-5: at 52-54 px the rank and file still read as 1.4-2x the heroes (whose painted
+    # figures are about 40 px with the head); now ordinary people 48 (1.2x), armoured knights 50, the named
+    # human bosses 54 (1.35x) and only Corvane, the last chapter's boss, keeps 60
+    'robed:tide': 48, 'robed:proctor': 48,
+    'ghost:sea': 48, 'ghost:pilgrim': 48,
+    'knight:barnacle': 50, 'knight:reef': 50, 'knight:coral': 50,
+    'knight:mirror': 50, 'knight:ice': 50,
+    'soldier:navy': 48, 'soldier:red': 48, 'bosun:signal': 48, 'sailor:bosun': 48, 'soldier:drowned': 48,
+    'robed:hollow': 48, 'robed:lost': 48,
+    'soldier_boss:gold': 54, 'robed:ambry': 54, 'captain:orme': 54, 'captain:marine': 50,
+    'admiral_boss:navy': 60,   # Corvane keeps the 1.5x boss allowance (the Gun Captain is rank and file)
 }
 
 
