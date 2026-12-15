@@ -571,11 +571,13 @@ BtShowNumberOn:
  sta t1
  cpx #SLOT_ENEMY*2
  bcs +
+ ; a hero: centred on them, just over the head (the heroes stand 24 px apart
+ ; now, and the old x - 12 / feet-level number landed on the neighbour)
  lda b_x,x
- sec
- sbc #12
  sta t0
  lda b_y,x
+ sec
+ sbc #32                 ; (+4 below: the number's top at b_y - 28)
  sta t1
 +
  ; find a free popup
