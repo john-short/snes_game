@@ -227,7 +227,7 @@ ENEMIES = [
       ai=[(2, 'attack'), (1, 'Command'), (1, 'Rally Cry')], drop=('Deep Tonic', 256)),
     # boss 2: the duel on the quarterdeck (the Corvane Arms come from the scene after it)
     E('Admiral Corvane', 41, 'admiral_boss:navy', (4.38, 1.35, 1.15, 1.1, 1.15, 1.2), boss=True, xp=6, gold=6,
-      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(2, 'attack'), (2, 'Broadside'), (1, 'Rally Cry')], drop=('Tidewarden', 256)),
+      ai=[(3, 'attack'), (1, 'Volley'), (1, 'Command')], ai2=[(3, 'attack'), (1, 'Broadside'), (1, 'Rally Cry')], drop=('Tidewarden', 256)),
 
     # ---- chapter 8: the Deep Clock (lv 41-45; docs/CH8_ENDING.md 8). The party arrives ~L41 ----
     E('Gear Sentinel', 41, 'golem:gear',  (1.2, 1.15, 1.5, 0.8, 1.0, 0.6), weak='storm water', ai=[(3, 'attack'), (1, 'Crush')], drop=('Tide Draught', 8), xp=0.55),
