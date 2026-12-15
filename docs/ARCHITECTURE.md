@@ -337,7 +337,7 @@ stage.asm): bubble art, `RelCot`, `StageEase`, the sky tables, and the `PoseFram
 - **pan**: `cam_lock` + `cam_cx/cam_cy` replace the player as CameraFollow's target; `pan player` eases back and
   unlocks.
 - **fadewhite / whitein / tint**: fixed-colour ADD on everything (`st_white`), and two full-screen tints
-  (sepia = half add warm grey, night blue). `LightRestore` ends in `StageLight`, which re-applies beam/tint, so a
+  (sepia = half add warm grey, night blue; warm1-3 = full add of a small warm colour on BG1 BG2 and the backdrop, sprites and text untouched: the heart finale). `LightRestore` ends in `StageLight`, which re-applies beam/tint, so a
   map's own light and the stage's coexist.
 - **lightbeam**: the lighthouse wedge. `StageBuild` turns `phase` into a centre angle, looks up `RelCot` for both
   edges (+-`STAGE_HALF`) and writes WH0/WH1 per line into the `BEAM_TBL` double buffer; the colour window =

@@ -377,6 +377,13 @@ What changed and why: docs/ECONOMY.md.
 - Pendulums are live `swing` actors (build thread); ledge 1's bob is speed 1 (`speed 1 1` in p8_init: half rate, the
   teaching ledge; play_ch8 times it over 512 frames); BtM7Init points ch2 at `M7ClockGlowHdma` for flag 4. The Warden fight shows the painted Mode 7 face
   (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
+- Art r10 fixes (review 7.0; blind A/B each, all won): the face phase's plane is the dark of the works (near-black
+  in three value bands, two fluted iron pillars with brass bands, the face hung on two chains, a meshing gear train,
+  wider/brighter floor ring R18 G11 B3); the face is the heart's dark gold, cracked crystal with a glint, thick hands,
+  hub glow; the heart backdrop has the Warden's trunk (dark iron drum, red core, shoulder sockets) behind the arms;
+  the finale steps the dial warmer per lit lamp (`tint warm1/2/3`), a bell `ring` on "And the Deep Clock turns",
+  bottom box for Orla's lamp beat, Osk/Tamsin inside their lamps. Still open: the VI stand sits ~24 px right of VI
+  (column 16 rows 23-27 are the walk to the chair).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked

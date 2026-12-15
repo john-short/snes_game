@@ -1515,6 +1515,34 @@ StTintRegs:
  sta hdmaen_shadow
  stz tmw_shadow
  stz cgwsel_shadow
+ lda st_tint
+ cmp #3
+ bcc @half
+ ; 3-5 warm1-3 (art r10, the heart's lamps): a full add of a warm colour on BG1 BG2 and the backdrop,
+ ; one step per lit lamp (sprites and the text keep their colours)
+ lda #$23
+ sta cgadsub_shadow
+ phx
+ A16
+ lda st_tint
+ sec
+ sbc #3
+ tax
+ A8
+ lda.l TintWarmR,x
+ ora #$20
+ sta coldata_shadow
+ lda.l TintWarmG,x
+ ora #$40
+ sta coldata2_shadow
+ lda.l TintWarmB,x
+ ora #$80
+ sta coldata3_shadow
+ plx
+ A16
+ rts
+@half:
+ .a8                     ; (line-order width tracking: the warm path above ends in A16)
  lda #$73                ; half add: BG1 BG2 OBJ backdrop
  sta cgadsub_shadow
  lda st_tint
@@ -1538,6 +1566,10 @@ StTintRegs:
  sta coldata3_shadow
  A16
  rts
+
+TintWarmR: .db 3, 4, 6
+TintWarmG: .db 1, 2, 3
+TintWarmB: .db 0, 0, 0
 
 ; ---------------------------------------------------------------------------
 ; The vista: the Mode 7 sea from above. The camera eases from (x0, y0) at

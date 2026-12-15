@@ -45,8 +45,9 @@ WI, WB = 112, 119          # art r7: the works' wall round the face, iron (7) an
 BRASS = [(30, 18, 8), (58, 36, 14), (92, 60, 22), (128, 90, 34), (166, 124, 50), (204, 162, 78),
          (234, 200, 118), (252, 234, 172), (255, 250, 220)]
 IRON = [(10, 10, 14), (22, 22, 30), (38, 38, 48), (58, 58, 70), (84, 84, 98), (116, 116, 130), (156, 156, 168)]
-ENAMEL_LIT = [(60, 44, 26), (96, 72, 40), (138, 106, 60), (178, 142, 86), (210, 178, 116), (232, 206, 148),
-              (246, 228, 184), (252, 244, 214)]
+# art r10 (the face read as a cream pocket watch): the heart's dark gold, not cream enamel
+ENAMEL_LIT = [(30, 18, 8), (54, 34, 14), (84, 54, 22), (116, 78, 30), (148, 104, 40), (178, 130, 54),
+              (206, 160, 76), (236, 200, 120)]
 ENAMEL_DARK = [(6, 8, 14), (10, 12, 22), (14, 18, 30), (20, 24, 40), (26, 30, 50), (32, 38, 60),
                (40, 46, 70), (50, 56, 82)]
 INK_LIT = [(20, 12, 6), (44, 28, 12), (84, 56, 22), (140, 100, 40), (200, 160, 80), (250, 226, 150)]
@@ -181,8 +182,11 @@ def draw():
         img[m] = H0 + np.clip(np.round(hs[m]), 2, 7).astype(int)
         edge = m & (np.abs(across) > np.maximum(w, 0) - 0.7) & ~cw
         img[edge] = H0 + 1
-    hand(90 + 9, 30, 8, 1.6, 3.6)          # hour
-    hand(90 + 4, 44, 11, 1.1, 2.6)         # minute
+    # art r10: heavy hands with claw tips (1-2 px read as needles), a glow round the hub
+    glow = dial & (r >= 4.5) & (r < 11)
+    img[glow] = D0 + np.clip(np.round(7.4 - (r[glow] - 4.5) * 0.45), 0, 7).astype(int)
+    hand(90 + 9, 30, 8, 2.8, 5.6)          # hour
+    hand(90 + 4, 44, 11, 2.1, 4.4)         # minute
     boss = r < 4.5
     img[boss] = H0 + np.clip(np.round(5 + light[boss] * 2 - r[boss] * 0.3), 1, 8).astype(int)
     img[r < 1.5] = H0 + 0
@@ -195,6 +199,22 @@ def draw():
         img[(np.hypot(xx - px, yy - py) < 0.7) & dial] = D0 + 0
         rad += 1.0
         ang += rng.uniform(-3, 3.5)
+    # art r10: the crystal cracked from a blow at about two o'clock, a star of cracks across the face (a dark
+    # line with a bright glass edge beside it), and a long glint on the glass, upper left
+    ix, iy = c + 22, c - 20
+    for k, (ang0, ln) in enumerate(((200, 46), (250, 34), (160, 40), (300, 18), (100, 22), (25, 14))):
+        a_, rad_ = float(ang0), 0.0
+        rng2 = np.random.RandomState(30 + k)
+        while rad_ < ln:
+            ar = math.radians(a_)
+            px, py = ix + rad_ * math.cos(ar), iy - rad_ * math.sin(ar)
+            d_ = np.hypot(xx - px, yy - py)
+            img[(d_ < 0.65) & dial] = D0 + 0
+            img[(np.hypot(xx - px - 0.9, yy - py - 0.9) < 0.5) & dial & (img != D0 + 0)] = D0 + 7
+            rad_ += 1.0
+            a_ += rng2.uniform(-6, 6)
+    gl = dial & (r > 41) & (r < 44.5) & (th > 112) & (th < 158)
+    img[gl] = D0 + 7
     return img
 
 
@@ -208,7 +228,9 @@ MW, MH = 40, 26            # the map: 40 x 26 tiles (the face at ML, MU)
 WALL_ROWS = 22             # wall rows; the plane is transparent below (screen line ~124 at rest)
 # art r8 (a regular square grid, gears only at the edges): odd panel rows stagger by half a panel, and a gear
 # train runs over the face's head as well as down the sides
-GEAR_CELLS = [(7, 2), (8, 2), (8, 3), (9, 1), (0, 3), (2, 0), (3, 0), (5, 1)]   # 32 px cells holding a gear
+GEAR_CELLS = [(6, 2), (7, 2), (7, 3), (1, 2)]   # art r10: a meshing train right, one left, on the plain dark so tiles repeat
+PILLARS = [24, 264]              # art r10: x of the two pillars (px)
+CHAINS = [ML * 8 + 24, ML * 8 + 96]   # x of the two chains down to the face's rim
 # (col, row): side by side neighbours mesh (32 px apart, 15 px radius with teeth), so they read as trains
 
 
@@ -241,28 +263,40 @@ def _gear_cell(big=False):
 
 
 def wall():
+    """Art r10 (a flat brick wall with stamped gears read as a placeholder, 3/3): the dark of the works round
+    the face. Near-black, lighter in three bands toward the floor, two fluted iron pillars with brass bands,
+    the chains the face hangs from (down to its rim), two dim gears turning in the dark, the floor's lip.
+    Tile-cheap (the face takes 217 of the 256 chars): every element repeats on an 8 px grid."""
     W_, H_ = MW * 8, MH * 8
     img = np.zeros((H_, W_), dtype=np.int32)
     yy, xx = np.mgrid[0:H_, 0:W_]
-    fx, fy = (xx + 16 * ((yy // 32) % 2)) % 32, yy % 32
     wall_m = yy < WALL_ROWS * 8
-    img[wall_m] = WI + 2
-    img[wall_m & ((fx == 0) | (fy == 0))] = WI + 0                        # seams
-    img[wall_m & ((fx == 1) | (fy == 1)) & (fx != 0) & (fy != 0)] = WI + 4   # lit bevel
-    img[wall_m & ((fx == 31) | (fy == 31))] = WI + 1
-    rv = wall_m & ((fx == 4) | (fx == 27)) & ((fy == 4) | (fy == 27))
-    img[rv] = WI + 5
-    # gears let into the wall
+    band = np.clip((yy - (WALL_ROWS * 8 - 72)) // 24, 0, 2)          # three steps of value toward the floor
+    img[wall_m] = WI + band[wall_m]
+    # dim gears far back (one 32 px cell, two places)
     gc, disc = _gear_cell()
     for (cx, cy) in GEAR_CELLS:
         x0, y0 = cx * 32, cy * 32
         sub = img[y0:y0 + 32, x0:x0 + 32]
         hh, ww = sub.shape
-        sh = np.roll(np.roll(disc, 2, 0), 2, 1) & ~disc
-        m = (sub != 0) & sh[:hh, :ww]
-        sub[m] = WI + 0
         m = disc[:hh, :ww] & (sub != 0)
-        sub[m] = gc[:hh, :ww][m]
+        g = gc[:hh, :ww]
+        sub[m] = np.where(g[m] >= WB + 4, WB + 3, np.where(g[m] >= WB + 2, WB + 2, np.where(g[m] >= WB, WB + 0, WI + 2)))   # set back: dim brass, the web dark
+    # fluted pillars with brass bands every 32 px
+    for px0 in PILLARS:
+        pm = wall_m & (xx >= px0) & (xx < px0 + 16)
+        fx = xx - px0
+        img[pm] = WI + np.array([1, 3, 5, 4, 3, 2, 4, 5, 4, 3, 2, 3, 2, 1, 1, 0])[fx[pm]]
+        bm = pm & ((yy % 32) < 3)
+        img[bm] = WB + np.array([2, 4, 3])[(yy[bm] % 32)]
+    # the chains the face hangs from: links 8 px long, alternately face-on and edge-on
+    for cx in CHAINS:
+        ly = yy % 8
+        face_on = (ly < 5) & ((np.abs(xx - cx - 3.5) - 1.5).astype(int) == 0) | ((ly == 0) | (ly == 4)) & (np.abs(xx - cx - 3.5) < 2)
+        edge_on = (ly >= 4) & (np.abs(xx - cx - 3.5) < 0.6)
+        cm = wall_m & (yy < MU * 8 + 40) & (face_on | edge_on) & (xx >= cx) & (xx < cx + 8)
+        img[cm] = WB + 3
+        img[cm & (xx < cx + 3.5)] = WB + 5
     # the foot of the wall: a dark plinth, a brass line on top (where the face's floor begins)
     fm = (yy >= WALL_ROWS * 8 - 8) & wall_m
     img[fm] = WI + 1
@@ -357,7 +391,7 @@ def glow_table():
 # review r4: a warm gold ring on the floor round the face's foot (the heart's dial seen low), as an HDMA ch3
 # colour window: window 1 = the outer ellipse, window 2 = the inner one, combined XOR (WOBJLOG colour bits = 2),
 # with colour math adding gold on the backdrop only. The face (BG1) hides the ring's far half.
-RING = dict(cx=88, cy=144, rxo=98, ryo=9, rxi=82, ryi=5)    # inside lines 135-152 (status window below)
+RING = dict(cx=88, cy=143, rxo=104, ryo=12, rxi=80, ryi=6)   # art r10: wider, bolder (was 98x9 / 82x5)    # inside lines 135-152 (status window below)
 
 
 # review r5: the stage still read as a bare gradient. Above the ring the two windows draw a great gear's
@@ -438,8 +472,8 @@ def main():
          'M7ClockSteps:', db(b''.join(gfx.palette_bytes(blend(k)[16:128]) for k in range(8))),
          'M7ClockGlowHdma:', db(glow_table()),
          '; the gold floor ring: ch3 WH0-WH3, WOBJSEL $A0, WOBJLOG $08 (colour XOR), CGWSEL $10, CGADSUB $20 (add,',
-         '; backdrop), COLDATA R 12 G 7 B 2 (M7_RING_R/G/B); above the ring, two gear silhouettes',
-         'M7_RING_R = 12', 'M7_RING_G = 7', 'M7_RING_B = 2',
+         '; backdrop), COLDATA R 18 G 11 B 3 (M7_RING_R/G/B); above the ring, two gear silhouettes',
+         'M7_RING_R = 18', 'M7_RING_G = 11', 'M7_RING_B = 3',
          'M7ClockRingHdma:', db(hdma4(ring_lines()))]
     open(os.path.join(out, 'm7_clock.asm'), 'w').write('\n'.join(L) + '\n')
     preview(img, os.path.join(out, 'm7_clock.png'))
