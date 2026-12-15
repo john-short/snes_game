@@ -366,6 +366,20 @@ What changed and why: docs/ECONOMY.md.
   runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
   pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
   neither steps at cell corners. Open: Gull Cave north faces.
+- Brindle redraw (Dec 15, early-art r3: Brindle top 6, chapel 6; "split and paint whole like Veil"): the
+  village and its bay are painted at pixel level on one 48x40-cell scene (tools/art/ts_brindle.py, subclass of
+  ts_veil_city.Veil with the vc_kit cutter) and cut at a new sea wall into two maps with a tileset each:
+  `brindle` (48x23: woods, the headland with a rock face and its stair, the lighthouse, the cottages round a
+  rounded-rectangle square of setts with a kerb, earth lanes; 1001 tiles, 449 cells) and `brindle_bay` (48x17,
+  y = village y - 20: the wall's granite face, the beach with its wrack line, the stone jetty with bollards
+  and the harbour bell, the pier, wet silt (the old bay64 crack block recoloured), scattered pools, four
+  different boats; 815 tiles). Three stairs through the wall (x 6, 19-20, 40, row 22) are the warps both
+  ways. Every door cell is where it was, so interiors, scripts and bots keep their numbers; the bay's NPCs
+  moved by -20 rows, the dock `brindle` lands on the pier (brindle_bay 20,12), the memorial stone is at
+  37,7 (ending: `warp ep_brindle 37 8`). Tileset `village` is no longer built (ts_village still makes
+  `headland`). Woods are cell-aligned masses whose straight edges carry leaf clumps in a 32-px rhythm;
+  lanes are straight runs at 0, 1:2 and 90 degrees with a 16-px periodic wobble (budget: see GOTCHAS).
+  Shots: project files milestones/early-art-fix-r1/brindle/ (before/, after/).
 - Early-art r3 P1 (Dec 15): lightning peaks at +7 of 31 (+56 on the top screen; storm.asm StormFlash, script
   `flash`), and the script flash adds to BG1/BG2/OBJ/backdrop only, so the dialogue box (BG3) never washes
   out; the prologue spur's shore falls at 45 degrees (sea diagonal pieces), not in cell-stepped boxes.
@@ -382,7 +396,9 @@ What changed and why: docs/ECONOMY.md.
   sea band at 40-48) and is strong enough that deep sea + fog meets the sky's last line (HAZE), no glints
   on deep water (grain far off). Veil city and the inns' furniture plans moved to the "Redraw Veil city"
   thread.
-- Gallow (`interior_port`: inn, chandlery, office, Gristle) and Veil (`interior_veil`: inn, study) rooms
+- Gallow's rooms are painted whole since Dec 15 (tools/art/ts_gallow_rooms.py, tilesets `gallow_rooms`: inn and
+  chandlery, `gallow_rooms_b`: office and the Gristle; the plans stay in ch2.gallow_room_maps on the
+  `interior_port` kit, whose furniture is stamped on the upper layer). Veil (`interior_veil`: inn, study) rooms
   have their own tilesets, rugs and window light.
 - Veil city redraw (Dec 14, thread "Redraw Veil city"; early-art r2 rated it 5): the whole city is painted
   at pixel level (tools/art/vc_kit.py kit, tools/art/ts_veil_city.py textures and building parts,
@@ -421,7 +437,12 @@ What changed and why: docs/ECONOMY.md.
   with the pump, two stalls and the notice board; the net yard with its shed, net frame and tree; the boatyard
   terrace with a hull on trestles behind a retaining wall; the quay with the crane, bollards, lamps and a wet
   band; the top of the harbour wall) and `gallow_harbour` (48x16, the old map's harbour rows on the port
-  tileset, which lost its town pictures). Stairs x 8 and 24 join them. Not yet reviewed.
+  tileset, which lost its town pictures). Stairs x 8 and 24 join them. Quay r2 (Dec 15): two hauled-out
+  rowing boats (one on a timber slipway down to the ladder), crates, barrels, a net heap, lobster pots, coils,
+  an irregular tide line with wrack; the bollard gull went to pay for the tiles (1006 of 1024). The rooms
+  are painted too: the inn's tarred wainscot and smoky plaster under oak posts, the chandlery's limewash
+  over brick, the office's ashlar over oak panels, the Gristle's planking; window pools, hearth glow, lamp
+  haloes, a coir mat in the door's daylight, woven rugs, contact shadows. Not yet reviewed.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
@@ -1097,6 +1118,9 @@ What changed and why: docs/ECONOMY.md.
   bastions' feet, a cart at the gate, a tarp stack, a barrel.
 - Seagate: a quay over the mud where the sea was (`quay_kerb` decal with steps down, floor kind `mud`), bollards, a
   boat on its side in the mud, a heaped net, the tide's last puddles.
+  Dec 15 (ch5-6 field art r1 #16): a timber slipway down from the steps sinking into the mud, tide and wrack
+  lines in short runs below the quay (inlays `slip`, `tide`), rust-dark mooring rings on the quay face. fort_sea
+  is at 976/1024 tiles: every marked mud cell is unique, so keep basin detail in short runs.
 - The Kestrel's cabin is painted (`ts_fort` room `kestrel`, tileset `fort_kestrel`): hull frames and strakes
   (wall kind `hull`), three brass ports, Tamsin's table and log, the sea chest, the cot, cargo shifted when she
   heeled, the nest in the straw, the moon down the hatch. Signs and triggers kept; the chest moved to (13, 8).
