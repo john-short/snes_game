@@ -228,6 +228,10 @@ merge, since an edit to the same line by two threads keeps both versions.
   assets/maps/ep_*.map. Adding maps whose names sort early shifts every map id after them (ids are alphabetical),
   which is fine for code (symbols) but invalidates saved states and old saves' map ids.
 
+- A swinging bob's catch (clockfx.asm ClockCheck) measures its reach from the bob's home row, not its risen
+  `actor_y`: at the ends of a swing the risen reach covered the wall niches and the stair column under the top kept
+  lamp, and the catch script's own niche was in reach, so the party was caught again and again.
+
 ## Testing traps
 - **Lag frames eat presses.** The pad is read once per game loop (end of WaitFrame). If the loop's work runs past
   vblank, the game runs at 30 fps or less and a 1-2 frame tap (drive.tap) can fall between reads. Dec 14: battles ran
@@ -733,6 +737,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   add loop wobble: fiddle_hi at k25/k27 wobbled 9-12 c; k22 is the one that holds.
 - A speaker name longer than 14 characters is not a speaker: `Admiral Corvane: ...` prints as plain text with no
   header and no portrait (scriptc `_SPEAKER_RE`, `len <= 14`). Use the short name (`Corvane:`).
+- Growing a painted room on the west (or north) shifts every cell: the room's ch7.py-style warps, triggers and NPCs,
+  every warp INTO it from other maps, and the play bot's hard-coded cells (play_chN.py, standalone set-ups) all move
+  together. Grow east/south when the art allows it (the Meridian's quarterdeck did; its gun deck could not).
 - A floor *region* drawn as an auto-tiled terrain (mapc terrain laid on many cells) shows its 16-px fill tile as
   a lattice, whatever the texture: paint regions as pictures (`add_picture`, BG1 over the floor) instead, like
   the cave's damp_*/dry_* patches. A picture cell next to a rock edge counts as non-floor for the rock's
@@ -755,3 +762,5 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
+  row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
