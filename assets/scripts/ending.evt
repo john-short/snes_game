@@ -183,7 +183,7 @@ script e8_ep_gallow
   spawn 11 teo 19 22 left
   spawn 12 fishwife 12 23 right
   music port
-  flood 26
+  flood 25
   fadein
   text "The first spring tide comes a fortnight later, higher than anyone in Brindle can remember. It comes up over the harbour steps and into Rhee's cellar, and nobody minds at all."
   text "Port Gallow."

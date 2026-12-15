@@ -148,47 +148,52 @@ POSES = [
     P(),
     # 1 ready: lean in, weapon forward
     P(pel=(24, 33), nk=(22, 22), hd=(20, 16), fe=(17, 25), fh=(12, 24), be=(27, 28), bh=(25, 31),
-      fk=(18, 39), ff=(14, 46), bk=(29, 40), bf=(34, 46)),
+      fk=(18, 39), ff=(14, 46), bk=(29, 40), bf=(34, 46), brow='angry'),
     # 2 wind-up: weapon raised behind the head, body coiled back
     P(pel=(26, 31), nk=(27, 20), hd=(26, 14), tilt=-0.1, fe=(28, 20), fh=(33, 15), be=(31, 26), bh=(33, 29),
-      fk=(22, 38), ff=(19, 46), bk=(29, 39), bf=(32, 46), w=125),
+      fk=(22, 38), ff=(19, 46), bk=(29, 39), bf=(32, 46), w=125, brow='angry', mouth='grit'),
     # 3 strike: lunge, weapon swept forward and down
     P(pel=(22, 32), nk=(18, 22), hd=(16, 16), tilt=0.15, fe=(13, 25), fh=(8, 28), be=(23, 27), bh=(27, 31),
-      fk=(15, 38), ff=(10, 46), bk=(28, 40), bf=(34, 46), w=-25, tail='lash', mouth='open'),
+      fk=(15, 38), ff=(10, 46), bk=(28, 40), bf=(34, 46), w=-25, tail='lash', mouth='shout', brow='angry'),
     # 4 cast: both hands raised forward, chin up
     # (r2: the free hand thrust forward, palm open, a glow at it; the weapon held low behind)
     P(pel=(26, 31), nk=(25, 20), hd=(24, 14), tilt=-0.12, fe=(19, 25), fh=(13, 25), be=(30, 23), bh=(33, 18),
-      w=80, mouth='open', glow=True, wb=True),
+      w=80, mouth='open', glow=True, wb=True, brow='angry'),
     # 5 hurt: knocked back, arms flung, eyes shut
     # (r2: real recoil: whole body thrown back to the right, head back, arms open)
     # (r2c: sold by the silhouette, not the red flash: torso thrown back, head snapped back, back arm flung up
     #  behind, weapon hand dropped low with the blade trailing down, the front foot off the ground.  The front
     #  arm stays below the chin: at chest height it crosses the 3/4 face)
-    P(pel=(27, 32), nk=(31, 22), hd=(34, 15), tilt=-0.25, fe=(26, 31), fh=(20, 34), be=(38, 26), bh=(43, 23),
-      fk=(23, 37), ff=(19, 42), bk=(31, 39), bf=(34, 46), eyes='shut', tail='lash', w=215, mouth='open'),
-    # 6 KO: lying on the ground, head toward the enemy
-    P(pel=(29, 42), nk=(18, 42), hd=(12, 40), tilt=0.45, fe=(16, 45), fh=(12, 46), be=(23, 43), bh=(28, 44),
-      fk=(35, 42), ff=(42, 45), bk=(36, 43), bf=(43, 46), eyes='shut', tail='flat', w=183),
+    # (r4, acting pass: both arms flung back behind the body so nothing reaches toward the enemy (the forward arm
+    #  read as an attack), head snapped back, front foot kicked up)
+    P(pel=(28, 33), nk=(33, 23), hd=(37, 17), tilt=-0.45, fe=(31, 28), fh=(36, 32), be=(39, 24), bh=(44, 20),
+      fk=(22, 36), ff=(17, 40), bk=(31, 39), bf=(34, 46), eyes='shut', tail='lash', w=200, mouth='grit',
+      brow='pain'),
+    # 6 KO: collapsed toward the enemy (r4 acting pass: the flat side-lying slab read as a lump with no head):
+    #    propped on the forearms, head hung with the eyes shut, legs out behind, the weapon fallen from the hand
+    P(pel=(27, 42), nk=(21, 33), hd=(17, 30), tilt=-0.9, fe=(17, 40), fh=(13, 45), be=(25, 38), bh=(27, 45),
+      fk=(33, 40), ff=(40, 45), bk=(31, 44), bf=(39, 46), eyes='shut', tail='flat', w=178, drop=(-4, 1),
+      brow='pain'),
     # 7 victory: weapon thrust up
     P(nk=(25, 20), hd=(24, 14), tilt=-0.08, fe=(19, 18), fh=(15, 13), be=(29, 25), bh=(31, 29), w=72,
-      fk=(22, 38), ff=(20, 46), bk=(28, 38), bf=(31, 46), tail='lash', mouth='smile'),
+      fk=(22, 38), ff=(20, 46), bk=(28, 38), bf=(31, 46), tail='lash', mouth='smile', brow='happy'),
     # 8 guard: crouched, forearm across the body, weapon up as a bar
     # (r2: lower, knees bent, the weapon held crosswise in front of the chest with both hands)
     P(pel=(25, 35), nk=(23, 25), hd=(21, 19), tilt=0.15, fe=(20, 31), fh=(17, 27), be=(26, 30), bh=(21, 30),
-      fk=(18, 40), ff=(16, 46), bk=(31, 41), bf=(34, 46), w=45),
+      fk=(18, 40), ff=(16, 46), bk=(31, 41), bf=(34, 46), w=45, brow='angry', mouth='grit'),
     # 9 weak: down on one knee, head bowed, eyes heavy
     P(pel=(26, 37), nk=(23, 27), hd=(21, 21), tilt=-0.22, fe=(20, 33), fh=(17, 38), be=(28, 32), bh=(27, 38),
-      fk=(19, 38), ff=(18, 46), bk=(29, 45), bf=(37, 46), eyes='tired', tail='tuck', w=-70),
+      fk=(19, 38), ff=(18, 46), bk=(29, 45), bf=(37, 46), eyes='tired', tail='tuck', w=-70, brow='pain'),
     # 10 breath: built from IDLE in pose_for
     P(),
     # 11 smear (battle party r3): mid-swing between wind-up and strike, the weapon level with the
     #    shoulder and a blur arcing back over the head to where the wind-up held it (smear = that angle).
     #    Frames 11-13 live in bank $F1 (BattlePartyPtr2), the rest in $A5/$AB.
     P(pel=(24, 32), nk=(21, 21), hd=(19, 15), tilt=0.1, fe=(16, 23), fh=(10, 21), be=(27, 26), bh=(29, 30),
-      fk=(18, 38), ff=(14, 46), bk=(29, 40), bf=(33, 46), w=5, smear=125, tail='lash', mouth='open'),
+      fk=(18, 38), ff=(14, 46), bk=(29, 40), bf=(33, 46), w=5, smear=125, tail='lash', mouth='shout', brow='angry'),
     # 12 follow-through: the swing carried past the target, weapon low in front, weight over the front foot
     P(pel=(21, 33), nk=(16, 24), hd=(13, 19), tilt=0.3, fe=(13, 30), fh=(10, 36), be=(22, 28), bh=(26, 32),
-      fk=(14, 39), ff=(9, 46), bk=(29, 41), bf=(35, 46), w=-75, tail='lash'),
+      fk=(14, 39), ff=(9, 46), bk=(29, 41), bf=(35, 46), w=-75, tail='lash', brow='angry'),
     # 13 victory, second beat: built from 7 in pose_for (the weapon pumped down, body dipped, eyes shut)
     P(),
 ]
@@ -229,7 +234,9 @@ POSE_EXTRA = {
             2: dict(fe=(28, 22), fh=(32, 18)),
             # victory: the harpoon planted upright at his side, muzzle raised (r3: each hero their own)
             7: dict(fe=(19, 27), fh=(15, 25), w=90, tilt=-0.3, mouth='open'), 4: dict(wb=False, w=215),
-            6: dict(tilt=0.15, hd=(11, 40)), 9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
+            6: dict(pel=(28, 42), nk=(20, 36), hd=(15, 36), fe=(16, 42), fh=(11, 46), be=(25, 40), bh=(28, 46),
+                    fk=(34, 41), ff=(41, 45), bk=(32, 44), bf=(40, 46), tilt=-1.1),   # lower: propped he read as a resting dog
+            9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
 }
 
 
