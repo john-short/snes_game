@@ -352,6 +352,14 @@ What changed and why: docs/ECONOMY.md.
   A painted hull side under the south rail was tried and dropped (gate_ship 987 -> 1139 tiles; stepped, it read as
   stairs). Still open from the review: hull shape with bow/stern (needs room in the map), the HDMA list, a lamp glow
   pool in the field (colour math), battery showcase #10 (engine), the camp's warm glow on actors.
+- Meridian round 2: the quarterdeck lamp throws a warm pool on the deck (shafts.py `lamp()` entry for
+  MAP_GATE_MERIDIAN_TOP, BRIGHT 2). Showcase #10: the `cannon` FX (Long Guns, fort guns) is now a broadside: warm
+  cone-window add, a per-line BG1 shock ripple (`wave`), quake, a short white flash, smoke (battle_fx.py, data only).
+  The HDMA list was not done: the only free field channel (7) can shear BG1 alone (write-twice HOFS), which would
+  tear the deck's BG2 props and drift sprites off the walk grid; the battle backdrops show the list instead.
+- Abbey crypt rechecked from a real Ch3 run (milestones/towers-r1/sweep/crypt_real_ch3.png): the green S 0.90 was
+  the warp boot's flood state. In play the crypt's lantern circle is grey-green stone, L 0.34 S 0.19; the `crypt`
+  backdrop (L 0.17) gets the same lantern lift in the middle of the stage (now 0.24, contrast kept).
 
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two

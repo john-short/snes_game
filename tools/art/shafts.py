@@ -62,7 +62,8 @@ BRIGHT = {'MAP_ABBEY_SCRIPTORIUM': 4, 'MAP_ABBEY_NAVE': 4,
           # Ch5 night maps (palettes baked dark): light.asm @bpool adds NPOOL_R/G + this
           'MAP_FORT_GATE': 1, 'MAP_FORT_SEAGATE': 1, 'MAP_SHOALS': 1,
           # the Veil Lantern's light beams (tools/maps/ch6_lantern.py): bright on pale marble
-          'MAP_LANTERN_1': 3, 'MAP_LANTERN_2': 3, 'MAP_LANTERN_3': 3, 'MAP_LANTERN_4': 3}
+          'MAP_LANTERN_1': 3, 'MAP_LANTERN_2': 3, 'MAP_LANTERN_3': 3, 'MAP_LANTERN_4': 3,
+          'MAP_GATE_MERIDIAN_TOP': 2}
 
 # map: list of (x, y, window, rows); x = the top centre in map pixels
 SHAFTS = {
@@ -87,6 +88,9 @@ SHAFTS = {
     # the Shoals: the halfway shrine's lantern (44, 32) and a lamp left burning on the Kestrel's hull
     'MAP_SHOALS': [lamp(712, 522, 0, 44, 30), lamp(200, 292, 0, 30, 20)],
     'MAP_FORT_SEAGATE': [lamp(88, 118, 0, 38, 26), lamp(408, 118, 2, 38, 26)],
+    # the Meridian's quarterdeck: the great lamp in its cage (towers r1, Ch7 art review) throws a warm pool
+    # on the deck round the wheel and Corvane's place, so the Key Light has a lamp that is visibly lit
+    'MAP_GATE_MERIDIAN_TOP': [lamp(232, 222, 0, 84, 46)],
     'MAP_ARCHIVE_3': [(214, 0, 0, beam(26, 54, 214, 30, end=22)),
                       (268, 0, 2, beam(8, 18, 206, 0, end=16))],
 }
