@@ -795,7 +795,7 @@ def gallow():
         m.set(x, y, t)
     # ---- people (conditional ones last: actor numbers stay put) ----
     m.npc(28, 13, 'soldier', 'down', 'still', 'g_marine')          # 1
-    m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut')              # 2 the young lieutenant (unnamed)
+    m.npc(25, 13, 'tamsin', 'up', 'still', 'g_lieut', 'unless TAMSIN_JOINED')            # 2 the young lieutenant (unnamed)
     m.npc(13, 14, 'fishwife', 'up', 'still', 'g_fishwife')         # 3
     # Sprite palettes: the engine has 8 OBJ palette slots per map. Corvane's
     # scene adds Corvane (19) and Osk (1) to Mira, marines/Durrow and Tamsin,

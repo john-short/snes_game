@@ -130,13 +130,12 @@ def pendulum():
     m.warp(4, 6, 'clock_gears', 35, 19, 'left')
     m.warp(0, 36, 'clock_keepers', 2, 14, 'right')
     m.warp(0, 37, 'clock_keepers', 2, 15, 'right')
-    # the bob sweeps each ledge (a sight cone: seen = a Pendulum fight, then it swings on)
-    # a catch is a fight, then p8_bobN puts the party in that ledge's niche ((9,8), (10,17), (15,26)), out of the sweep
-    # (move 'swing', field/clockfx.asm, is the real pendulum: the Ch8 build thread switches these
-    # to m.npc(13, y, 'bob', dir, 'swing', 'p8_bobN') together with the bot's timing)
-    m.npc(12, 11, 'bob', 'right', 'pace_h+watch', 'p8_bob1')
-    m.npc(12, 20, 'bob', 'left', 'pace_h+watch', 'p8_bob2')
-    m.npc(12, 29, 'bob', 'right', 'pace_h+watch', 'p8_bob3')
+    # the pendulums (move 'swing', field/clockfx.asm): one 256-frame swing, +-141 px round x 13; ClockCheck runs the
+    # catch when the bob reaches the player (one per pass): a fight, then p8_bobN puts the party in that ledge's
+    # niche ((9,8), (10,17), (15,26)), out of the sweep
+    m.npc(13, 11, 'bob', 'right', 'swing', 'p8_bob1')
+    m.npc(13, 20, 'bob', 'left', 'swing', 'p8_bob2')
+    m.npc(13, 29, 'bob', 'right', 'swing', 'p8_bob3')
     m.npc(4, 7, 'lantern', 'down', 'still', 'p8_shrine')        # kept lamps: at the top, out of the bobs' sight,
     m.npc(22, 33, 'lantern', 'down', 'still', 'p8_shrine')      # and at the foot of the last ramp, before the Regulator
     for y in range(34, 39):
