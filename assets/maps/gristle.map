@@ -49,7 +49,7 @@ map:
   .,()[0()[;.
   .122232224.
 npcs:
-  3 6 teo up still gr_teo if TEO_SAVED
+  3 6 teo up still gr_teo if TEO_INN
 warps:
   5 9 gallow_harbour 3 10 down
 chests:
