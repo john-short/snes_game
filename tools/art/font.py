@@ -271,6 +271,11 @@ def build_vwf():
     # $80-$83: battle status icons (poison, sleep, swallow, KO) for the battle
     # status canvas; same pictures as the fixed-font UI tiles, '1' = body
     for name in VWF_ICONS:
+        if name in VWF_BADGE:
+            bits = badge_bits(VWF_BADGE[name])
+            out.append(9)
+            out += bytes(bits)
+            continue
         rows = UI.get(name) or VWF_ONLY[name]
         bits = [sum(0x80 >> x for x, c in enumerate(r) if c == '1') for r in rows]
         out.append(9)
@@ -286,6 +291,29 @@ VWF_ONLY = {
     'ic_silence': ['31111133', '13333313', '13131313', '13313313',   # a speech bubble with an X
                    '13131313', '31111133', '31333333', '13333333'],
 }
+
+# Ailments in the battle status window are tags: a solid 7x7 block with the letter cut
+# out (the VWF shadow paints the cut dark), so they read as status badges and not as
+# stray glyphs (battle FX r5 and r8: 3 of 3 readers read the small pictures as garbage).
+# P poison, Z sleep, B blind, S silence; KO keeps its skull and swallow its jaws.
+VWF_BADGE = {
+    'ic_poison': ['##.', '#.#', '##.', '#..', '#..'],
+    'ic_sleep': ['###', '..#', '.#.', '#..', '###'],
+    'ic_blind': ['##.', '#.#', '##.', '#.#', '##.'],
+    'ic_silence': ['.##', '#..', '.#.', '..#', '##.'],
+}
+
+
+def badge_bits(letter):
+    rows = []
+    for y in range(7):
+        b = 0x80 | 0x40 | 0x20 | 0x10 | 0x08 | 0x04 | 0x02     # 7 px block
+        if 1 <= y <= 5:
+            for x, c in enumerate(letter[y - 1]):
+                if c == '#':
+                    b &= ~(0x80 >> (x + 2))
+        rows.append(b)
+    return rows + [0]
 
 
 def preview(path):
