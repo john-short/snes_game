@@ -473,7 +473,7 @@ FORMATIONS = [
     F('clock_solo1', ['Stray Wisp']),                         # the light wells: one hero alone
     F('clock_solo2', ['Stray Cog']),
     F('clock_solo3', ['Lost Keeper']),
-    F('warden_arms', ['Arm of Brass', 'Arm of Frost', 'Arm of Iron', 'Arm of Glass'], boss=True, song='warden', win=3, quiet=True),   # three of four (was two: too short to threaten); 5-tile arms so datac.layout packs all four off the party (sprite review r3 P1-1)
+    F('warden_arms', ['Arm of Brass', 'Arm of Frost', 'Arm of Iron', 'Arm of Glass'], boss=True, song='warden', win=3, quiet=True, pos=[(5, 7), (8, 10), (11, 10), (14, 7)]),   # three of four (was two: too short to threaten); iron arms placed so each collar sits on a drum socket of the heart backdrop (bdscenes_ch8.heart: (50,125) (70,133) (98,133) (118,125); Ch8 art r11)
     F('warden', ['The Warden'], boss=True, song='warden', stop=True, quiet=True, m7='clock', pos=[(7, 8)]),   # the face on Mode 7
     F('warden_song', ['Orla'], boss=True, song='keeper_v1', sing=True, quiet=True),
 ]

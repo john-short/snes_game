@@ -541,58 +541,54 @@ _ARM_RAMPS = {
 
 
 def _warden_arm(kind):
-    """A folded Clock arm of `kind`, unfolded to strike: three jointed segments
-    like a beetle's leg, rising from a brass socket, ending in a clock-hand
-    blade pointed at the party; ice spurs, rivets or facets by material."""
-    r = _ARM_RAMPS[kind]
-    pal = _pal([INK] + r + BRASS + ['#80e0f0', '#e0f8f8', '#100c18', '#f8f0d0'])
+    """One of the Warden's four arms, rooted in a shoulder socket on her iron trunk (the heart backdrop's
+    drum, bdscenes_ch8.heart): all four are the trunk's dark iron with its red core glowing in the joints, so
+    they read as one creature (Ch8 art r11: four materials growing out of the floor read as four separate
+    things). Each rises from a red-lit collar in three jointed segments and curls over toward the party; the
+    tool at the end tells them apart: a toothed wheel, a three-spined claw, a riveted hook, a long blade.
+    24 px wide so the four stand side by side on the drum's four sockets (enemies.py warden_arms pos)."""
+    r = _ARM_RAMPS['iron']
+    pal = _pal([INK] + r + ['#3a0c08', '#801c0c', '#e04010', '#ff9050', '#ffe0b0'] + ['#0c0a10', '#d8e0e8'])
     M = [2, 3, 4, 5, 6, 7]
-    BR = [8, 9, 10, 11, 12]
-    p = Paint(36, 64, [M, BR])   # 5 tiles wide: four fit left of the party (sprite review r3 P1-1)
-    # socket at the bottom left (where it meets the chair)
-    p.blob(10, 56, 7, 5, BR, rim=9)
-    p.blob(10, 56, 2.4, 2.0, [15, 15])
-    # three segments: up, bent forward, then the tool; each material has its own build and its own tool
-    # (sprite review r2: four recolours of one crescent read as tusks)
-    th = {'brass': (3.6, 2.8), 'frost': (3.0, 2.2), 'iron': (4.4, 3.4), 'glass': (2.6, 1.8)}[kind]
-    j1, j2, j3 = (10, 54), (5, 34), (17, 19)
-    p.tube([j1, (6, 44), j2], th[0], th[0] - 0.8, M, rim=3)
-    p.tube([j2, (10, 25), j3], th[1], th[1] - 0.4, M, rim=3)
-    for (x, y) in ((4, 44), (9, 27)):                             # spurs at the knuckles, beetle-like
-        p.line(x, y, x - 3, y + 3, M[1])
-    for (x, y) in (j2, j3):
-        p.blob(x, y, 3.2, 3.2, BR, rim=9)
-        p.set(x, y, 15)
-    if kind == 'brass':                                           # a gear-arm: a toothed wheel and a stamp
-        for (x, y) in ((9, 44), (8, 38), (15, 23)):
-            p.set(x, y, 12)
-        _gear(p, 26, 12, 7, 9, [M[0], M[2], M[3], M[4], M[5]], [8, 9], rot=0.3)
-        p.blob(26, 12, 2.2, 2.2, [15, 15])
-        p.tube([j3, (21, 15)], 2.6, 2.4, M)
-        p.poly([(29, 20), (35, 22), (33, 28), (27, 26)], lambda x, y: M[4] if y < 24 else M[2])
-    elif kind == 'frost':                                         # an icicle claw: three long spikes
-        for (dx, dy, L) in ((1.0, -0.55, 17), (1.0, -0.05, 17), (0.85, 0.45, 13)):
+    RED = [8, 9, 10, 11, 12]
+    p = Paint(24, 72, [M, RED])
+    sx = 8
+    rise = {'brass': 0, 'frost': 6, 'iron': 6, 'glass': 0}[kind]   # the inner pair stand lower on the drum
+    # the collar: an iron ring round the socket, the core's red showing inside it
+    p.blob(sx, 66, 7, 4, M[:4], rim=4)
+    p.blob(sx, 65, 4.2, 2.0, [9, 10, 11])
+    # three segments, thick and plated, curling up and over toward the party (to the right)
+    j1, j2, j3 = (sx, 62), (sx - 3, 42 + rise), (sx + 4, 24 + rise)
+    p.tube([j1, (sx - 3, 52 + rise // 2), j2], 3.6, 3.0, M, rim=4)
+    p.tube([j2, (sx - 1, 32 + rise), j3], 3.0, 2.4, M, rim=4)
+    for (x, y) in ((sx - 2, 54), (sx - 3, 46 + rise), (sx - 1, 34 + rise)):     # plate seams
+        p.line(x - 2, y, x + 2, y + 1, 2)
+    for (x, y) in (j2, j3):                                         # joints: the red core glowing through
+        p.blob(x, y, 3.0, 3.0, M[1:4], rim=2)
+        p.blob(x, y, 1.6, 1.6, [10, 11])
+        p.set(x, y, 12)
+    tx, ty = j3
+    if kind == 'brass':                                             # a toothed wheel on the end
+        _gear(p, 17, 12 + rise, 5.5, 8, [2, 4, 5, 6, 7], [10, 11], rot=0.2)
+        p.tube([j3, (14, 15 + rise)], 2.0, 1.8, M)
+    elif kind == 'frost':                                           # a claw: three spines
+        for (dx, dy, L) in ((0.5, -1.0, 13), (1.0, -0.35, 12), (1.0, 0.3, 9)):
             n = math.hypot(dx, dy)
-            ex, ey = j3[0] + dx / n * L, j3[1] + dy / n * L
-            p.poly([(j3[0], j3[1] - 2), (ex, ey), (j3[0], j3[1] + 2)], lambda x, y: M[4] if y < j3[1] else M[2])
-            p.line(j3[0] + 2, j3[1], round(ex), round(ey), M[5])
-        for (x, y, L) in ((6, 46, 4), (5, 36, 3), (13, 26, 3)):
-            p.line(x, y, x - 1, y + L, 7)
-    elif kind == 'iron':                                          # a heavy hook, riveted, point turned back
-        cx, cy, r = 26, 15, 7
-        for k in range(15):
-            a = math.pi * (1.05 - k * 0.1)
-            p.blob(cx + math.cos(a) * r, cy - math.sin(a) * r, 2.8 - k * 0.11, 2.8 - k * 0.11, M[1:5])
-        p.poly([(32, 20), (28, 19), (30, 25)], M[4])
-        for (x, y) in ((10, 48), (9, 42), (8, 36), (12, 26), (20, 9), (25, 8)):
-            p.set(x, y, 7); p.set(x + 1, y + 1, 1)
-    else:                                                         # glass: one long thin clock-hand blade
-        p.poly([(17, 17), (35, 4), (35, 6), (17, 21)], lambda x, y: M[4] if y < 12 else M[2])
-        p.line(18, 18, 34, 5, M[5])
-        p.blob(23, 13, 2.6, 2.6, [M[1], M[3]]); p.set(23, 13, 13)   # a lens set in the hand
-        for (a, b) in (((7, 50), (11, 40)), ((8, 36), (12, 30)), ((12, 26), (17, 19))):
-            p.line(a[0], a[1], b[0], b[1], 7)
-        p.set(9, 44, 13); p.set(16, 22, 14)
+            ex, ey = tx + dx / n * L, ty + dy / n * L
+            p.poly([(tx, ty - 1.5), (ex, ey), (tx, ty + 1.5)], lambda x, y: M[4] if y < ty else M[2])
+            p.line(tx + 1, ty, round(ex), round(ey), M[5])
+    elif kind == 'iron':                                            # a heavy riveted hook, point turned back
+        cx, cy, rr = 17, ty - 6, 5.5
+        for k in range(13):
+            a = math.pi * (1.1 - k * 0.11)
+            p.blob(cx + math.cos(a) * rr, cy - math.sin(a) * rr, 2.4 - k * 0.1, 2.4 - k * 0.1, M[1:5])
+        p.poly([(22, ty - 2), (19, ty - 3), (21, ty + 2)], M[4])
+        for (x, y) in ((13, ty - 10), (18, ty - 12)):
+            p.set(x, y, 7)
+    else:                                                           # a long blade like a clock hand
+        p.poly([(tx, ty - 2), (23, ty - 20), (23, ty - 17), (tx + 1, ty + 2)], lambda x, y: M[4] if x + y < 40 + rise else M[2])
+        p.line(tx + 1, ty - 1, 22, ty - 18, M[5])
+        p.blob(tx + 3, ty - 3, 1.6, 1.6, [10, 11]); p.set(tx + 3, ty - 3, 12)
     return p.finish(), pal
 
 
