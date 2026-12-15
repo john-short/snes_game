@@ -13,6 +13,9 @@ after the walk bob), so it keeps the sheet's palette, outline and costume:
   bow       down view, the head dipped 3 px showing its crown (the up frame's head)
   surprise  down view, a 2 px hop with the arms flung out
 
+Osk (WOLF_SHEETS) kneels and bows in profile and lies in a hand-drawn frame (WOLF_LIE): his big head and
+long coat made the front-view versions read as a head on a lump (cutscene review r6).
+
 The frames are appended after a sheet's 9 walk frames (frames 9-16), so the field
 engine's `sheet base + frame*192` reaches them unchanged. `PoseFrame` (written into
 build/gfx/sprites.asm by sprites.py) is one byte per sheet and pose,
@@ -226,6 +229,70 @@ def surprise(down, side, up):
 BUILDERS = [kneel, sit, lie, armsup, lookup, hurt, bow, surprise]
 
 
+# ---- wolf-folk (Osk): his head is half his height and his coat a long slab, so the front-view kneel and bow
+# read as "a floating head on a lump" (cutscene review r6 P1-3). His kneel, bow and lie use the profile, where
+# the snout, the coat's line and the legs all show.
+def wolf_kneel(down, side, up):
+    out = _blank()
+    for y in range(19):                                 # head and coat, 3 px lower
+        if y + 3 < H:
+            out[y + 3] = side[y][:]
+    boot, trouser = 11, 8
+    for x in range(1, 6):                               # the front foot planted ahead of him
+        out[22][x] = boot
+    for (x, y) in ((4, 21), (5, 21), (5, 20), (6, 20)):  # the raised knee and shin
+        out[y][x] = trouser
+    for x in range(8, 12):                              # the back knee on the ground
+        out[22][x] = boot if x > 9 else trouser
+    return _outline(out)
+
+
+def wolf_bow(down, side, up):
+    out = _blank()
+    for y in range(HEAD_ROWS, H):
+        out[y] = side[y][:]
+    for y in range(HEAD_ROWS):                          # the head bent forward and down over the chest
+        for x in range(W):
+            v = side[y][x]
+            if v and 0 <= x - 2 < W and y + 3 < H:
+                out[y + 3][x - 2] = v
+    return _outline(out)
+
+
+# Osk on his back, drawn by hand (the turned profile read as a box with a head): body along the floor to the left,
+# boots at the far left, the wolf head at the right with the snout up and the ears laid back, a tail tip under him.
+WOLF_LIE = [
+    "..........oo....",
+    ".........ogho...",
+    ".........oghho..",
+    "...ooooooghhhooo",
+    "..occccccohehhho",
+    "oooccCccchhhHHo.",
+    "obpccccccohHhhho",
+    "obpcCCCCCoHHHHo.",
+    "ooocCCCCCCooHo..",
+    "..oooHhhooo.oo..",
+    "....ooooo.......",
+]
+
+
+def wolf_lie(down, side, up):
+    out = _blank()
+    y0 = H - 2 - len(WOLF_LIE)
+    for i, row in enumerate(WOLF_LIE):
+        for x, ch in enumerate(row):
+            if ch != '.':
+                out[y0 + i][x] = fieldcast.SLOT[ch]
+    for x in range(2, 14):                              # a ground shadow
+        if not out[H - 2][x]:
+            out[H - 2][x] = INK
+    return out
+
+
+WOLF_SHEETS = ('osk',)
+WOLF_BUILDERS = {'kneel': wolf_kneel, 'bow': wolf_bow, 'lie': wolf_lie}
+
+
 def pose_frames(name, frames):
     """frames: the sheet's 9 shipped frames (down 0-2, up 3-5, left 6-8).
     Returns 8 Canvas frames, or [] if the sheet has no poses."""
@@ -233,6 +300,8 @@ def pose_frames(name, frames):
         return []
     down, up, side = frames[0].px, frames[3].px, frames[6].px
     builders = BUILDERS if name in POSE_SHEETS else [BUILDERS[i] for i in _npc_poses(name)]
+    if name in WOLF_SHEETS:
+        builders = [WOLF_BUILDERS.get(b.__name__, b) for b in builders]
     return [_canvas(b(down, side, up)) for b in builders]
 
 
