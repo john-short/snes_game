@@ -341,7 +341,8 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
 - **letterbox**: ch7 writes TM per line: the bars show only BG3, so the dialogue box still draws over them. Bars
   slide 2 px a frame.
 - **aurora** (also map flag `aurora` 1024: rime_isle): two ribbons (windows 1 and 2, every 2 lines) drift and
-  breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`); anchored to half the camera.
+  breathe, ch6 colours them green with violet hems by fold phase (`AurG`/`AurV`, 8 fade levels x 64 phases: full above screen line 48, gone from line 104, so only the
+  sky band glows and the snow and tower brick below stay untinted); anchored to half the camera.
 - **memory**: the flashback filter: mosaic up (BG1/BG2, not the text), the stage tint 1 (sepia) on or off, mosaic
   down. Liss's log on rime_top.
 - **chart** (the Ch4 Codex reading, x_ledger): the Mode 7 plane holds the Codex's chart (tools/art/hwchart.py ->
