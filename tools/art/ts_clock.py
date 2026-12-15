@@ -946,10 +946,19 @@ def gear_disc(r_cells=2.5, spoke='ns'):
     out[bm & (np.abs(across) > 6.5)] = MB[1]
     out[bm & (across < -6.5) & (across > -7.5)] = MB[4]
     out[bm & (np.abs(across) > 7.5)] = M_INK
-    hub = d <= 7
+    # art r7 (the walkway ran through the hub with nothing holding the wheel): an iron axle housing bolted
+    # over the hub, the bridge's plates meeting it, the axle's brass end in the middle
+    cap = d <= 9.5
+    out[cap] = np.where(lit[cap] > 0.5, MI[3], MI[2])
+    out[cap & (d > 8.4)] = MI[0]
+    out[(d <= 8.4) & (d > 7.4) & (dx + dy < 0)] = MI[3]
+    for k in range(6):
+        bx, by = 6.6 * math.cos(k * math.pi / 3 + 0.5), 6.6 * math.sin(k * math.pi / 3 + 0.5)
+        out[np.hypot(dx - bx, dy - by) < 1.0] = MB[4]
+    hub = d <= 4.2
     out[hub] = np.where(lit[hub] > 0.5, MB[4], MB[2])
-    out[d <= 3.5] = MB[0]
-    out[(d <= 2.2) & (dx < 0) & (dy < 0)] = MB[5]
+    out[d <= 1.8] = MB[0]
+    out[(d <= 3.2) & (d > 1.8) & (dx < 0) & (dy < 0)] = MB[5]
     return _np_canvas(out)
 
 
@@ -1083,6 +1092,12 @@ STATUE_KINDS = {
     'sisters': dict(flare=2, hood=False, hat=None, arm='lamp_high', extra='shawl', tall=0.95, twin=True),
     'bran':    dict(flare=3, hood=False, hat=None, arm='lamp', extra=None, tall=1.0, baby=True),
 }
+
+
+# art r7: how each keeper stands (shear of the figure, px per row up from the plinth; |shift| <= ~4 px)
+LEAN = {'edda': -0.06, 'gale': 0.05, 'tobiah': 0.08, 'varrin': -0.05, 'liss': 0.06, 'mire': 0.08,
+        'ilse': -0.07, 'hob': -0.08, 'k1': 0.05, 'k2': 0.07, 'k3': -0.06, 'maren': 0.07, 'pip': -0.08,
+        'bran': 0.05}
 
 
 def statue_decal(kind='k1', big=False, empty=False, lamp=False):
@@ -1233,6 +1248,20 @@ def statue_decal(kind='k1', big=False, empty=False, lamp=False):
         cv[py - 9:py, W // 2 - 3:W // 2 + 3] = BZ[1]
         cv[py - 8:py - 3, W // 2 - 2:W // 2 + 2] = FLM[1]
         cv[py - 7, W // 2 - 1] = FLM[2]
+    if not empty and not k.get('twin') and LEAN.get(kind):
+        # art r7 (statues read near identical): each keeper stands their own way, a lean of the whole figure
+        # (rows above the plinth shifted toward the top), so the row of silhouettes varies
+        fig = cv[:py].copy()
+        out = np.zeros_like(fig)
+        for y in range(py):
+            sx = int(round(LEAN[kind] * (py - y)))
+            if sx > 0:
+                out[y, sx:] = fig[y, :W - sx]
+            elif sx < 0:
+                out[y, :W + sx] = fig[y, -sx:]
+            else:
+                out[y] = fig[y]
+        cv[:py] = out
     if not empty and k.get('twin'):
         # the Sisters Coll: two keepers back to back, one facing each way (the figure and its mirror)
         fig = cv[:py].copy()
@@ -1734,10 +1763,26 @@ def face_decal(r=128):
         bar = (along > r - 32) & (along < r - 24) & (across < 2.6)
         out[bar] = GOLD[1]
         out[bar & (across > 1.6)] = GOLD[0]
-    # inner field: a faint engine-turned pattern of rings
+    # inner field. Art r7: even rings every 6 px read as a vinyl record / a target. Now a dark field with a
+    # sunburst engraved in its outer band (a line every 6 degrees), one gold track, a seconds-style minute
+    # track of 60 ticks round the inner field, and the middle plain, lit warm round the chair (below)
     inner = d <= r - 24
-    out[inner] = np.where(((d[inner].astype(int) // 6) % 2) == 0, FACE[0], FACE[2])
+    out[inner] = FACE[0]
+    ang = np.arctan2(dy, dx)
+    burst = inner & (d > r - 44) & (d < r - 26) & \
+        (np.abs(((ang + math.pi) / (2 * math.pi) * 60 + 0.5) % 1 - 0.5) * 2 * math.pi * d / 60 < 0.55)
+    out[burst] = FACE[2]
     out[(d <= r - 44) & (d > r - 46)] = GOLD[0]
+    mt = (d <= r - 48) & (d > r - 53) & \
+        (np.abs(((ang + math.pi) / (2 * math.pi) * 60 + 0.5) % 1 - 0.5) * 2 * math.pi * d / 60 < 0.6)
+    out[mt] = FACE[3]
+    out[mt & (np.abs(((ang + math.pi) / (2 * math.pi) * 12 + 0.5) % 1 - 0.5) * 2 * math.pi * d / 12 < 1.1)] = GOLD[1]
+    out[(d <= r - 54) & (d > r - 55)] = FACE[2]
+    # the chair's light: a warm halo on the dark field round the boss (dithered toward the field's lighter greys)
+    halo = inner & (d > 22) & (d < 46) & ~burst & ~mt & (out == FACE[0])
+    bay8 = ((xs.astype(int) * 3 + ys.astype(int) * 5) % 8) / 8.0
+    out[halo & (bay8 < np.clip((46 - d) / 24 * 0.9, 0, 1))] = FACE[2]
+    out[halo & (d < 32) & (bay8 < np.clip((32 - d) / 10 * 0.8, 0, 1))] = FACE[3]
     # numerals (not mirrored)
     def stamp(word, cx, cy, sc=2):
         rows = ROMAN[word]
@@ -1760,8 +1805,13 @@ def face_decal(r=128):
         m = (along > -10) & (along < length) & (across < wid)
         out[m] = col
         out[m & (across > wid - 1)] = colk
-    hand(-100, r - 50, 5, GOLD[1], GOLD[0])
-    hand(180, r - 28, 3.5, GOLD[1], GOLD[0])
+    hand(-100, r - 50, 7.5, GOLD[1], GOLD[0])     # art r7: heavier hands (they read as needles)
+    hand(180, r - 28, 5, GOLD[1], GOLD[0])
+    for (ang_deg, L_) in ((-100, r - 50), (180, r - 28)):          # a dark spine down each
+        t = math.radians(ang_deg)
+        along = dx * math.cos(t) + dy * math.sin(t)
+        across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
+        out[(along > 24) & (along < L_ - 14) & (across < 0.7)] = GOLD[0]
     # the centre boss
     out[d <= 22] = GOLD[0]
     out[(d <= 20) & (lit > 0.5)] = GOLD[1]
@@ -1925,7 +1975,15 @@ def _post(spec, r):
         else:
             nf = (~F | ((col // 16) != 1) & ((col % 16) != 0)).reshape(H_ // 8, 8, W_ // 8, 8).any(axis=(1, 3))
             mixed = np.repeat(np.repeat(nf, 8, 0), 8, 1)
+            # art r7: the dithered shadow on those tiles read as leftover checker patches by each statue. On a
+            # tile the stone shares, the shadow is painted in the stone's own darkest grey (ST[0], close to the
+            # plates' shadow tone), which adds no colour for Tileset.unify to count against the stone
+            stone = ((col // 16) == 4).reshape(H_ // 8, 8, W_ // 8, 8).any(axis=(1, 3))
+            stone = np.repeat(np.repeat(stone, 8, 0), 8, 1)
+            st_sh = sh & mixed & stone & F & ((col // 16) == 1)
             sh &= ~mixed | (_bay(H_, W_) < strength)
+            sh &= ~st_sh
+            col[st_sh] = ST[0]
         sh &= (F | mass)
         col[sh & F] = DK[col[sh & F]]
         col[sh & mass] = M_INK
@@ -2209,7 +2267,8 @@ def rooms():
         floor=[('ell', C(16.5), C(18.5), C(9), C(9)), ('rect', C(15), C(27), C(18), C(34))],
         features=[(C(9), 'gearwall'), (C(21), 'gearwall'), (C(15), 'conduit'), (C(17) + 4, 'conduit')],
         decals=[(C(16.5) - 128, C(18.5) - 128, face), (C(16) + 5, C(18) - 12, chair_decal())]
-               + [(C(x) + 1, C(y) - 18, lampstand_decal()) for (x, y) in stands],
+               # art r7: the six o'clock stand a little right of its cell, so it no longer hides the VI
+               + [(C(x) + (17 if (x, y) == (16, 26) else 1), C(y) - 18, lampstand_decal()) for (x, y) in stands],
         block=[(C(16) + 6, C(18), C(17) + 10, C(19) + 8)] + [(C(x), C(y), C(x + 1), C(y + 1)) for (x, y) in stands],
         treads=[('rect', C(15), C(27), C(18), C(34))],
     )
