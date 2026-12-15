@@ -93,13 +93,17 @@ script e8_night
   text "It's not like sleep. Mira wonders, afterwards, how to say what it's like, and she never finds the words, and in the end she stops trying."
   text "It's like being the light."
   text "She goes up the chain. All of it at once. Every lamp on the Lantern Sea, the five great towers and every little keeper's light, burning on every island at once, and she's in each of them."
+  fadeout
+  vista five               # every lamp on the sea, lighting in turn (the Rime finale set piece, from above)
   text "Red on the Skerry, where the Varrin are singing on the lamp-room steps. White over the Gale, where a sergeant is touching a board of names. Green in the Mire. Gold in the Lantern dome, where an old woman has fallen asleep over a book."
   text "White on the Rime, over the cracking ice. And small, and steady, the light on Brindle, where an old man with a stick has climbed a stair he couldn't climb, one step at a time, and is sitting up with a lamp that lit itself at midnight."
+  sky 12 flicker           # the kept lights going up past her
   text "And past her, out of the Clock, out of the Hall of Keepers, going up, the kept lights."
   text "Hundreds of them. Thousands. Every light the Warden held and couldn't let go of, going home. They go up the chain past her like sparks up a chimney, and out over the sea, and up into the dark over the outer reefs, and stay there."
   text "One of them goes past very close."
   text "It's warm. It smells of lamp oil and woodsmoke. It doesn't stop. It doesn't need to."
   text "And last of all, as the sky over the outer reefs begins to grey, a light that's been down there longest of anyone. It stops first, to set a lamp back on its stand, trimmed, the way it promised. Then it goes up past her, and out over the sea, and finds a place low in the east, beside the others, and is very faint."
+  sky off
   text "Under the Lantern Sea, the Deep Clock turns, and the tide turns with it."
   text "It comes home from the Gate outward, over the flats and the Shoals and the reefs, over the pilgrim road and the abbey rock and the dry harbours. All night. All at once. The whole sea breathing in."
   setflag SEA_HOME
@@ -335,6 +339,7 @@ out:
 script e8_ep_roof
   hide player
   music corvane_box
+  sky 6 steady             # the clear sky over the roof from the first line: six stars of the Net
   fadein
   text "Gallow. The roof of the Admiralty House, late, under a clear sky."
   text "A girl about Mira's age, in a black dress, stands at the parapet with a folded letter in both hands. She's read it four times. Tamsin waits beside her."
