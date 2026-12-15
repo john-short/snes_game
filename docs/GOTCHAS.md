@@ -801,6 +801,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   adding one.
 - **bt_motion's per-line offsets move the whole BG1 line**: a pendulum (or any shear) must sit on scanlines no other
   part of the picture uses, so draw it on its own strip below the body (painted_ch8 `_warden_picture`).
+- OamClear (src/core/util.asm) must reload A after the `txa/adc #32/tax` index step: when it didn't (Dec 15, the
+  battle-speed pass), every OAM entry past the first 8 was "hidden" at x = 32n, y = 0/1 with its old tile, so
+  sprite fragments showed along the top edge of every field and world screen.
 - Menu `PrintNum` is VWF now: digits are narrower than cells, so with width 0 the cursor (`t0`) advances by fewer
   cells than there are digits. Give a width when later text must line up with a fixed column. Inside
   `MnCapBegin`/`MnCapEnd` PrintChar prints nothing (it appends to `MV_CAPBUF`): always pair them.
