@@ -894,9 +894,59 @@ def fenwick_features(img, expr=None):
     return img
 
 
+def teo(p):
+    """Teo: a teenage deckhand, a square jaw, a broad short nose, a lopsided grin, a red knit cap pulled low with
+    a folded brim and dark hair poking out over the ear."""
+    p.fill([(13.0, 16.8), (16.0, 16.0), (16.6, 23.6), (14.0, 23.2), (12.8, 20.4)], S2, tag='ear')
+    p.fill([(13.6, 18.0), (15.2, 17.8), (15.4, 22.0), (14.2, 21.8)], S0, clip='ear')
+    p.fill([(14.4, 13.0), (17.6, 12.6), (17.0, 17.4), (15.0, 18.0)], DEEP, tag='tuft')       # hair over the ear
+    face = [(16.0, 12.0), (24.0, 10.0), (31.0, 10.6), (34.4, 14.0), (35.0, 19.0), (34.6, 24.0), (33.4, 28.4),
+            (30.0, 32.0), (24.6, 33.4), (20.0, 32.0), (17.4, 28.6), (16.2, 22.0), (15.8, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(17.4, 28.6), (20.0, 32.0), (24.6, 33.4), (30.0, 32.0), (29.4, 35.6), (20.0, 35.6)], S0, clip='neck')
+    p.fill([(31.0, 13.0), (34.4, 14.0), (35.0, 19.0), (34.6, 24.0), (33.4, 28.4), (30.0, 32.0), (31.4, 25.0),
+            (31.8, 18.0)], S1, clip='face')
+    p.fill([(18.6, 30.0), (21.0, 31.6), (24.6, 32.4), (29.6, 31.0), (30.0, 32.0), (24.6, 33.4), (20.0, 32.0)],
+           S1, clip='face')
+    p.fill([(19.0, 15.4), (25.0, 15.2), (24.8, 18.6), (19.4, 18.4)], S1, clip='face')
+    p.fill([(29.4, 15.4), (33.0, 15.6), (32.8, 18.4), (29.6, 18.4)], S1, clip='face')
+    p.fill([(26.8, 15.8), (28.4, 15.8), (30.4, 22.0), (30.6, 24.0), (26.0, 24.2), (26.4, 21.6)], S2, clip='face')
+    p.fill([(28.4, 15.8), (29.2, 16.2), (31.0, 22.0), (30.8, 24.0), (29.2, 24.0)], S1, clip='face')
+    p.fill([(25.6, 23.8), (30.8, 23.8), (30.2, 25.2), (26.2, 25.2)], S1, clip='face')
+    # red knit cap: ribbed brim folded up, a rounded crown, lit on the near side
+    cap = [(14.2, 14.6), (14.0, 8.6), (17.0, 4.6), (23.0, 2.4), (30.0, 2.8), (34.6, 6.0), (36.0, 11.0),
+           (35.8, 14.0), (26.0, 12.6), (18.0, 13.6)]
+    p.fill(cap, H1, tag='cap')
+    p.fill([(14.4, 9.6), (17.0, 5.4), (22.6, 3.2), (25.0, 3.6), (19.6, 6.4), (16.4, 10.6)], H2, clip='cap')
+    p.fill([(14.2, 11.0), (36.0, 10.0), (35.8, 14.0), (26.0, 12.6), (18.0, 13.6), (14.2, 14.6)], H0, clip='cap')
+    for x in (17.0, 20.0, 23.0, 26.0, 29.0, 32.0):                              # ribs on the folded brim
+        p.line([(x, 11.4), (x + 0.2, 13.4)], DEEP, 0.5, clip='cap')
+
+
+TEO_EXPR = {     # near eye (19, 16), far eye (29, 16), brows row 15, mouth (22, 26)
+    None: (['_kkkk_', 'kWDDWk', '_mmmm_'], ['kkkk', 'WDDk', '_mm_'], ['DDDD__'], ['DDD'],
+           ['k______m', '_kWWhWk_', '__kkkk__']),
+}
+
+
+def teo_features(img, expr=None):
+    near, far, brow, fbrow, mouth = TEO_EXPR[expr]
+    for x in range(16, 36, 2):                                          # knit ribs on the folded brim
+        for y in range(9, 14):
+            if img[y][x] == EDIT_CHARS.index('a'):
+                put(img, x, y, 'b')
+    _clear(img, 22, 26, 8, 3)
+    stamp(img, 19, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 15, brow)
+    stamp(img, 29, 15, fbrow)
+    stamp(img, 22, 26, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'tidewife'}
+DONE = {'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife'}
 
 
 def express(key, base, expr):
@@ -905,7 +955,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
