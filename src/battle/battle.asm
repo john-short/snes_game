@@ -1083,6 +1083,21 @@ BtCheckEnd:
  lsr a
  cmp b_hp+SLOT_ENEMY*2
  bcc @nostop             ; hp > mhp/4
+ lda bt_rule             ; once: the clock stops (battle_fx.py 'stop'), then it's won
+ and #RULE_STOPPED
+ bne @won
+ lda bt_rule
+ ora #RULE_STOPPED
+ sta bt_rule
+ lda #1
+ sta bt_ntargets
+ lda #SLOT_ENEMY*2
+ sta bt_targets
+ sta fx_slot
+ lda #FX_STOP
+ jsl FxHitScript
+ jsl FxStart
+ jsr BtFxWait
  bra @won
 @nostop:
  lda bt_rule

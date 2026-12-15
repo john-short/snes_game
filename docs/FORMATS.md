@@ -143,8 +143,16 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
   (0 random, 1 top down, 2 bottom up, 3 sinking), `sink px frames`, `erase`, `shake`.
 - Particle templates `T(...)`: OBJ tile, size (8/16/32), frames and rate, origin (target, caster, rect, screen...), x/y spread,
   velocity, gravity, life, count, flags (`F_ONCE` play frames once over the life, `F_BLINK`, `F_SMALL`, `F_FLIPR`, `F_BACK`).
-- `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/generic).
-  New art without an entry falls back to the element's generic script; the build prints counts.
+- `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/
+  generic/yield/release/arm). New art without an entry falls back to the element's generic script; the build prints counts.
+- `ENEMY_ART_FX` ((enemy, Art) -> script) -> `EnemyArtFxTable`: 3 words a row (enemy id, ArtTable index, script),
+  `$FFFF` ends it. `FxEnemyArtScript` (BtCastAnim, enemy casters) checks it before `ArtFxTable`, so a boss gets its own
+  version of a shared Art (Corvane's Broadside is not Tamsin's; the Long Gun's Cannon is not the fort's).
+- `HitFxTable` order = the `FX_*` constants in battle.inc: hit sparks 0-5, crit 6, item 7, boss intro/outro 8-9,
+  victory 10, the song's verses `FX_SING1`-4 (11-14, BtActSing: bigger each verse) and `FX_STOP` 15 (RULE_STOP: played
+  once in BtCheckEnd before the fight is won, `RULE_STOPPED` marks it; fx_slot = the first enemy).
+- Test hook `dbg_eart` (game.inc): nonzero makes every enemy use Art `dbg_eart - 1` (BtEnemyChoose);
+  `tools/emu/fx_shots.py --enemy-art NAME` pokes it.
 
 ## Songs (tools/audio/mml.py)
 Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset

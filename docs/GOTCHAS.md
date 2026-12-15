@@ -548,6 +548,15 @@ merge, since an edit to the same line by two threads keeps both versions.
   amount to R, G and B saturates them at different times: the enemy passed through mint and salmon bands.
 - **A full `paltint` flattens a picture** to one colour: the Hermit King's sink left a hard brown silhouette. Use it
   only with a shatter/erase right after, or not at all.
+- **A battle frame has ~255 lines of CPU after the NMI, and the idle loop already spends ~160** (Dec 15
+  profile: sprites ~95, BdBuild 48-70, EmBuild 5, NMI ~10). Big spells ran at 30 fps (48-67% lag frames) until:
+  rays build one ray a frame at 2-line steps and clear each buffer once; the other shapes stop rebuilding after
+  frame 10 (static by then) and columns fill with `FxSpanRun` instead of a `FxSpan` call per line; FxWave computes
+  64 lines and copies (its sine repeats every 64 lines); EmBuild's wave loop writes 4-line entries; the hit flash
+  fills white / copies the ROM palette instead of per-colour maths; OamPut skips the high table for small on-screen
+  sprites; and WaitFrame skips BdBuild's quarter when it starts after line 150 (it waits a frame instead of missing
+  vblank). Now 3-21% during the heaviest Arts. Measure with source probes (scanline stamps) rather than NOP tests:
+  no single routine is "the" cost, they add up. Per-line work costs ~0.4-0.6 scanline a line; per sprite ~0.7.
 
 ## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
 - **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with
