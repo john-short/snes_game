@@ -196,6 +196,9 @@ def skerry():
     m.warp(4, 11 + P, 'skerry_3', 12, 26 + PAD['skerry_3'], 'up')
     m.sign(13, 14 + P, 'k6_valve2')
     m.sign(22, 16 + P, 'k6_valve2b')
+    for x in (3, 4):                                     # at the foot of the stair: the steam in your face
+        m.trigger(x, 13 + P, 'k6_stair_steam', 'unless K6_B')
+        m.sign(x, 12 + P, 'k6_stair_steam')
     m.npc(16, 24 + P, 'lantern', 'down', 'still', 'k6_shrine')
     m.chest(23, 21 + P, 'deep_tonic', 2)                 # out past the east channel, by wheel B
     m.init = 'k6_f2_init'
