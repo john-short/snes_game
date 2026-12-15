@@ -326,10 +326,8 @@ done:
   end
 
 script vi_pell
-  cast pell
-  emote pell excl 40
+  emote self excl 40
   text "Pell[surprised]: Shh! I'm a barrel. Barrels don't talk."
-  uncast
   end
 
 script vi_keeper

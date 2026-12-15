@@ -1076,6 +1076,7 @@ script n8_door
 script h8_init
   if WARDEN_BEATEN -> done
   spawn 10 orla 16 19 down
+  pose 10 sit
   if H8_SEEN -> done
   setflag H8_SEEN
   music none

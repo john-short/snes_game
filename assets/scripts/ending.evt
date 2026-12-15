@@ -13,6 +13,7 @@
 script e8_after
   music keeper
   text "The four arms of the Clock fold down, slowly, and lie still on the face. The gold spreads out to the rim and stops."
+  pose 10 sit
   text "In the middle of the face, Orla is sitting in the chair again. She's small now. The light in her is thin, like a lamp at the very end of its wick."
   text "Orla: I didn't know how to stop."
   text "Orla: Nobody came, so I held on. And then I couldn't let go. Every time I tried, I thought, if I let this go, it's gone forever. The tide. The stars. Your mother."
@@ -201,6 +202,8 @@ script e8_ep_hask
   fadein
   text "Hask."
   text "The stilt-town stands in the sea again, the way it was built to, with water moving green between the stilts and the children diving off the walkways the moment the tide is high enough."
+  pose 10 sit
+  pose 11 sit
   text "On the elders' platform, three figures sit with their feet over the edge and lines in the water: Elder Maro, Elder Senn, and Osk Varr, fishing, badly."
   text "Elder Senn: You're holding it wrong."
   text "Osk[angry]: I'm holding it fine."
@@ -277,6 +280,7 @@ script e8_ep_veil
   text "Pell[sad]: I've lost my place."
   text "Student: You were on the escapement, Master Quine. It lets the time out one tooth at a time. You said that's what a keeper does, too. Lets the light out a bit at a time, so it lasts."
   text "Pell[happy]: Did I? That's rather good. Write that down. ...I'll write that down."
+  pose 14 sit
   text "At the back of the square, Archivist Solenne is sitting on the steps with a letter on her knee, reading it for the third time."
   text "Solenne: From Hob Tolle. Forty years I've waited for that man to write me one civil word. 'Dear Solenne, you were right about the Codex. You were wrong about the footnotes. Hob.'"
   text "Solenne: I'll write back tonight. It'll take me a week to be sufficiently rude."

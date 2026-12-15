@@ -348,6 +348,7 @@ done:
 # ===========================================================================
 script f5_kennels_init
   if OSK_FREED -> done
+  pose 1 sit
   if KENNEL_SEEN -> done
   setflag KENNEL_SEEN
   fadein
@@ -362,26 +363,31 @@ script f5_hound
   end
 
 script f5_osk
-  cast osk tamsin
+  cast tamsin
   text "Osk[surprised]: Mira."
   text "His ears come up. Then he sees who is behind her, and they go flat again."
-  emote osk dots 40
+  emote 1 dots 40
   text "Osk: ..."
   text "Tamsin: The hounds first. Talk after."
   uncast
   battle kennel
+  cast tamsin
   hide 2
   hide 3
   hide 4
+  pose tamsin kneel
   text "Tamsin finds the key on her ring and kneels to open Osk's shackles. He watches her hands the whole time and says nothing at all."
+  pose tamsin none
   hide 1
   join osk
   sfx keyitem
   text "Osk rejoined the party!"
   setflag OSK_FREED
+  cast osk
   text "Mira[happy]: Osk, this is Tamsin. She got me out."
   text "Osk looks at Tamsin's coat, and then at her face, and says nothing at all."
   text "Tamsin[sad]: That's all right. I wouldn't talk to me either."
+  uncast
   end
 
 # ===========================================================================
@@ -389,20 +395,22 @@ script f5_osk
 # ===========================================================================
 script f5_pell
   if PELL_FREED -> done
+  pose 1 sit
   text "The chart room. Lamps, charts, a great table with the whole sea on it. Pell sits at a desk by the wall with ink to his elbows and a Clockwright page in front of him."
   text "Two marines stand over him. One has a captain's stripe and a pistol."
   face 1 down
-  cast pell tamsin
-  emote pell excl 40
+  cast tamsin
+  emote 1 excl 40
   text "Pell[surprised]: Mira! And... the lieutenant from the steps. Who is with Mira. Who is... I have so many questions."
   text "Captain: Stand where you are, ma'am. Scholar, finish the page."
   text "Captain: The Commodore wants the Gate passage in plain words by dawn. Finish it now, or the girl gets a musket ball. Your choice. Quick."
   text "Pell looks at the page, then at Mira, then at the candle on his desk."
-  emote pell dots 40
+  emote 1 dots 40
   text "Pell[sad]: It's about the Seabed Gate. Where it is. How you open it. I've read it twice. I don't think anyone should open it."
   text "Pell[sad]: I didn't stop them taking Hob. I stood on the steps and watched. I've been very good at watching, my whole life."
   flash
   sfx fire
+  pose 1 none
   text "He picks up the page and holds it in the candle flame. It goes up all at once, Clockwright ink burning blue, and he doesn't let go until it's ash in his fist."
   text "Pell[surprised]: Ow. Ow. That was the only copy. Ow."
   text "Captain: You idiot boy!"
@@ -430,10 +438,8 @@ done:
   end
 
 script f5_pell_talk
-  cast pell
-  emote pell excl 40
+  emote self excl 40
   text "Pell[surprised]: Mira! Careful, there's a man with a pistol, and he's in a mood."
-  uncast
   end
 
 script f5_codebook
@@ -828,10 +834,10 @@ script f5_vash
   text "Mira[angry]: Give it back."
   text "Vash: Come and take it. That is, after all, why I'm standing on a stair."
   battle vash
-  hide 10
   hide 11
   hide 12
   setflag VASH_BEATEN
+  pose 10 kneel
   text "Vash goes down on one knee on the stair, breathing hard. He unhooks the lantern and holds it out to Mira, handle first, the way a gentleman hands back a sword."
   text "Vash: Take it. And the key. The oubliette, under the cells. Your father's been singing down there for three nights. It's driving the men mad."
   give cell_key 1
@@ -840,6 +846,8 @@ script f5_vash
   text "Vash: I'd hurry, miss. The Admiral left orders about the Argus, too. It's to fire on anything that leaves this fort without my word."
   text "Tamsin: And you won't give it."
   text "Vash: I've been beaten, lieutenant, not converted."
+  pose 10 none
+  hide 10
 done:
   end
 
@@ -860,6 +868,7 @@ script f5_keep2_init
   text "A warm room. Star charts on every wall. A desk, a table with the sea on it, a stove. Two chairs face each other across the table."
   text "In one sits the Admiral. In the other, a lean grey man in a keeper's coat, his wrists in irons on the table, his beard grown wild."
   text "Mira[sad]: ...Father."
+  face 11 up
   text "Hob doesn't turn round. His shoulders go still, which is how she knows he heard."
   text "At the back of the room, by the door, stands a young lieutenant in a dark Admiralty coat. She doesn't look at Mira. She looks at the floor."
   text "Corvane: Miss Tolle. Forgive the irons; the Commodore has views about doors. Stand there, please. I won't keep you long. I want your father to say what he has to say with you in the room."
@@ -943,6 +952,7 @@ script f5_oubliette
   text "Mira: She taught me the verse too. Hold fast the light, and let it go."
   text "Hob: The sea comes home to those who know. She'd have liked that you had it."
   text "Mira: Father, upstairs. A picture. A woman in a keeper's coat with ice on her hem, wearing this pin. Next to Corvane. The Rime Light."
+  pose 10 sit
   text "Hob sits down on the edge of the pit. For a long time he looks at the candle in the cup."
   text "Hob: Your mother's name was Liss. Liss Tolle. She kept the Rime Light, the farthest north of the five great towers, on the ice at the top of the world."
   text "Hob: The Admiralty sent supply officers up every spring. Corvane was one of them, a long time ago. Before the grey. They were friends. She was friends with everyone."

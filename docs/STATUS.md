@@ -1476,6 +1476,17 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r3 (re-review r2 6/10 fixes + Ch8/ending, Dec 15)
+- Fixed the re-review P1s: no scene spawns a member and casts them too (Rime seal/arrival, Tern); cast takes idle
+  slots 1-9 so script spawns (10+) never overwrite a companion; Mira no longer stands inside Wick; Skerry relight marks.
+- The dialogue box places itself (`boxtop auto`): top when it would hide more people at the bottom of the screen.
+- Narrated actions staged (Hask sitting and standing, Hob's lens, the notebook, Tamsin pointing, Hannah's cutlass,
+  Tamsin at the fire and on the Rime dais); one-line cast pop-ins removed; uncast after fades; Gate camp fire glow;
+  Roc/Matron reveal flash; emotes in long static runs; the prologue opens with Hob walking up to his lamp.
+- Ch8 and the ending staged (handed over by the Ch8 builder): Hall memories with a pose per memory, party at the
+  heart through the Warden, wells and crown talks, Mira kneeling at Orla's chair.
+- Open: Rime finale group still tight; Ch8 p8_*/c8_* belong to the Ch8 builder.
+
 ## Cutscene staging r2 (Ch1-6 + Interludes A/B, shots milestones/staging-r2, Dec 14)
 - `cast`/`uncast` (scriptc sugar over `party M 0 near player`): the members who speak appear on free cells beside Mira
   and are hidden again before the scene ends; `osk`/`pell`/`tamsin` are run-time actor names for move/face/emote/pose.
