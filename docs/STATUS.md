@@ -20,6 +20,9 @@ that reviewers should look at. It is a work in progress, not a final report.
 - Fort Corvane's cells: the guards' brazier (fort_cells_1 20,13, f5_brazier) heals and saves, so the first fort save is no
   longer 30+ minutes in.
 - CONTENT.md has the measured chapter minutes and level bands.
+- Chapter 1 pacing (the review counted ~60 fights in the first hour): the six Chapter 1 enemies give twice the XP
+  (enemies.py xp=2.0) and the Brindle seabed and Gull Cave 1-3 are `encrare`. play_ch1 now fights 19 times (was 57),
+  meets the Hermit King at L5 and leaves at L6, with or without its levelling loops.
 
 ## Working (verified in snes9x via scripted runs; save/load also in bsnes)
 - Toolchain: 65816/SPC700 assembler (40 unit tests), BRR codec, graphics converters,
