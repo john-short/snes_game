@@ -543,17 +543,15 @@ FxTear:
  bne @l
  plx
  phx
- ; mosaic swells after the tear has opened (BG1 BG2), white creeps in over the last 10 frames
+ ; a fine mosaic grain after the tear has opened (BG1 BG2), white creeps in over the last 10 frames
  txa
  sec
- sbc #10
- bpl +
+ sbc #12                  ; a fine grain only (size 0-4 from frame 12): 16 px blocks
+ bpl +                    ; read as a crude pixelate (Hoarfrost entry, staging r6)
  lda #0
 +
- cmp #16
- bcc +
- lda #15
-+
+ lsr a
+ lsr a
  asl a
  asl a
  asl a
@@ -675,7 +673,7 @@ FxHurtTint:
  asl a
  tax                     ; x = hero * 2
  pla
- cmp #13
+ cmp #14                 ; the hit's first 3 frames
  bcc @off
  lda.l FX_HURTF,x
  bne @done
@@ -693,25 +691,10 @@ FxHurtTint:
  sta.l FX_HURT,x
  cpy #15
  bcs @keep               ; colours 0-1 (transparent, ink outline) stay
- sta.l FX_HURTT
- and #$001F              ; red + (31 - red) / 4
- sta.l FX_HURTT+2
- eor #$001F
- lsr a
- lsr a
- clc
- adc.l FX_HURTT+2
- sta.l FX_HURTT+2
- lda.l FX_HURTT          ; green and blue - a quarter of each: (c >> 2) & $1CE0 is g/4, b/4 in place
- lsr a
- lsr a
- and #$1CE0
- sta.l FX_HURTT+4
- lda.l FX_HURTT
- and #$7FE0
- sec
- sbc.l FX_HURTT+4
- ora.l FX_HURTT+2
+ lsr a                   ; half way to white, every channel ((c >> 1) + 15): a
+ and #$3DEF              ; hit reads as a bright impact on the hero's own shading
+ clc                     ; (the red casts read as a flat red silhouette: FX reviews
+ adc #$3DEF              ; r3, r4); the same flash the enemies get
  sta.l $7E0000 + pal_buf + 128 * 2,x
 @keep:
  inx
@@ -906,6 +889,7 @@ FxOps:
  .dw FxOpEnd, FxOpWait, FxOpSfx, FxOpPose, FxOpTint, FxOpUntint, FxOpSpawn, FxOpWin
  .dw FxOpWinOff, FxOpQuake, FxOpMosaic, FxOpWave, FxOpHitFlash, FxOpCycle, FxOpFlash, FxOpSub
  .dw FxOpBlend, FxOpPalTint, FxOpShred, FxOpErase, FxOpRect, FxOpFlashSlot, FxOpSink, FxOpShake
+ .dw FxOpM7Jolt
 
 FxOpEnd:
  .ai16
@@ -1068,6 +1052,42 @@ FxOpWin:
 FxOpWinOff:
  .ai16
  stz fx_wk
+ rts
+
+; Mode 7 jolt: zoom (signed byte, + = in), angle (signed byte), ease shift: added to
+; the face's offsets (bt_mode7.asm BtM7Tick), which ease back to rest. Repeated small
+; jolts with a slow ease make a push-in. Nothing outside Mode 7.
+FxOpM7Jolt:
+ .ai16
+ jsr FxArgB
+ jsr FxSext
+ sta fx_s+0
+ jsr FxArgB
+ jsr FxSext
+ sta fx_s+2
+ jsr FxArgB
+ ldx m7_on
+ beq +
+ sta m7_fd
+ lda fx_s+0
+ clc
+ adc m7_fz
+ sta m7_fz
+ lda fx_s+2
+ clc
+ adc m7_fa
+ sta m7_fa
++
+ rts
+
+; A = sign-extended byte A
+FxSext:
+ .ai16
+ and #$00FF
+ cmp #$0080
+ bcc +
+ ora #$FF00
++
  rts
 
 FxOpQuake:

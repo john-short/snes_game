@@ -2311,24 +2311,11 @@ MsgShow:
  phy
  lda #1
  sta m7_top               ; a Mode 7 battle gives lines 0-39 to the window (bt_mode7 BtM7Tick)
- lda #1                  ; window cols 1-30, rows 1-4: inside the TV-safe area
- sta t0
- sta t1
- lda #30
- sta t2
- lda #4
- sta t3
- jsl DrawWindow
- ; variable-width text on a canvas over the interior, centred
- lda #2
- sta t0
- sta t1
- lda #28
- sta t2
- lda #2
- sta t3
+ ; the text first, uploaded, then the window and the canvas map in one go: drawn
+ ; the other way round the box sat empty for 2-4 frames (FX review r4)
+ jsr @canvas
  lda #TEXT_ATTR
- jsl VwfOpen
+ jsl VwfPrep
  LPTR bt_msg, ptr0
  lda #$7E
  sta ptr0+2
@@ -2341,8 +2328,29 @@ MsgShow:
  lda #4
  sta vwf_y
  jsl VwfPrintStr
+ jsl VwfSync
+ lda #1                  ; window cols 1-30, rows 1-4: inside the TV-safe area
+ sta t0
+ sta t1
+ lda #30
+ sta t2
+ lda #4
+ sta t3
+ jsl DrawWindow
+ jsr @canvas
+ lda #TEXT_ATTR
+ jsl VwfMap
  ply
  plx
+ rts
+@canvas:                 ; variable-width text on a canvas over the interior, centred
+ lda #2
+ sta t0
+ sta t1
+ lda #28
+ sta t2
+ lda #2
+ sta t3
  rts
 
 ; A page of story in battle (the Warden's song, a boss's last line): [ptr0] in

@@ -1595,6 +1595,7 @@ BtVicPanel:
  jsr VpPartyRows
  jsl VwfSync              ; every row up before the count starts: VpCounts re-dirties
                           ; lines 0-1 each frame, so a trailing upload never got past them
+ jsr VpShow
  ; count up
  lda bt_xp_sum
  ldx bt_xp_sum+2
@@ -1754,14 +1755,11 @@ VpAnyLevel:
 
 VpOpen:
  .ai16
- lda #1                  ; cols 1-30, rows 1-9 (TV-safe)
- sta t0
- sta t1
- lda #30
- sta t2
- lda #VP_ROWS
- sta t3
- jsl DrawWindow
+ jsr VpCanvas
+ lda #TEXT_ATTR
+ jsl VwfPrep             ; filled unseen; VpShow puts up box and text at once
+ rts
+VpCanvas:
  lda #2
  sta t0
  lda #2
@@ -1770,8 +1768,22 @@ VpOpen:
  sta t2
  lda #VP_ROWS-2
  sta t3
+ rts
+
+; the panel's window and its (synced) canvas, in one BG3 map upload
+VpShow:
+ .ai16
+ lda #1                  ; cols 1-30, rows 1-9 (TV-safe)
+ sta t0
+ sta t1
+ lda #30
+ sta t2
+ lda #VP_ROWS
+ sta t3
+ jsl DrawWindow
+ jsr VpCanvas
  lda #TEXT_ATTR
- jsl VwfOpen
+ jsl VwfMap
  rts
 
 ; pen to the start of panel line A (0-5)

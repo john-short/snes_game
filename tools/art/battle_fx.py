@@ -624,6 +624,7 @@ OPS = {   # name: (code, argument kinds: b = byte, w = word, t = template label)
     'flashslot': (21, 'b'),       # flash fx_slot white n frames
     'sink': (22, 'bb'),           # px, frames: BG1 lines of fx_slot slide down (needs the motion hook)
     'shake': (23, 'b'),           # b_shk on every target (frames)
+    'm7jolt': (24, 'bbb'),        # Mode 7 only: zoom (+in), angle (signed), ease shift 0-7 (each frame loses 1/2^(n+1)); 8+ holds
 }
 # shapes for 'win'
 W_COLUMN, W_BEAM, W_RAYS, W_LETTER, W_IRIS, W_CONE = 1, 2, 3, 4, 5, 6
@@ -653,10 +654,10 @@ FX['glimmer'] = S(
     ('tint', ADD_STAGE, CW_IN, 10, 10, 6, 6), ('spawn', 'glim_up'), ('wait', 10),
     ('spawn', 'glim_spk'), ('hitflash', 8), ('wait', 10), ('untint', 8), ('wait', 8),
     ('winoff',), ('pose', 0), ('end',))
-FX['radiance'] = S(
-    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_RAYS, 2, 0, 0),
-    ('tint', SUB_STAGE, CW_OUT, 10, 10, 6, 8), ('spawn', 'rad_star'), ('wait', 12),
-    ('flash', 10, 4), ('spawn', 'glim_spk'), ('hitflash', 10), ('wait', 14),
+FX['radiance'] = S(   # a shaft of light drops on each foe (Lighthouse has the turning rays: FX review r4 P2-10)
+    ('pose', 4), ('sfx', 'SHIMMER'), ('win', 1, W_COLUMN, 16, 0, 0),
+    ('tint', ADD_STAGE, CW_IN, 12, 12, 8, 6), ('spawn', 'rad_star'), ('wait', 12),
+    ('spawn', 'glim_spk'), ('hitflash', 10), ('quake', 1, 10), ('wait', 14),
     ('untint', 10), ('wait', 10), ('winoff',), ('pose', 0), ('end',))
 FX['starfall'] = S(
     ('pose', 4), ('tint', SUB_STAGE, CW_ALL, 10, 10, 6, 12), ('wait', 10), ('sfx', 'SHIMMER'),
@@ -696,9 +697,11 @@ FX['debuff'] = S(
 FX['lull'] = S(
     ('pose', 4), ('sfx', 'MAGIC'), ('tint', SUB_STAGE, CW_ALL, 4, 4, 0, 10), ('spawn', 'zzz'),
     ('spawn', 'notes'), ('wait', 30), ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
-FX['smoke'] = S(
+FX['smoke'] = S(   # the shot, then a rolling bank of smoke and ink over the foe, the air hazes
     ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'), ('wait', 4), ('spawn', 'boomsmoke'),
-    ('spawn', 'ink'), ('wait', 22), ('pose', 0), ('end',))
+    ('tint', SUB_STAGE, CW_ALL, 6, 6, 4, 8), ('wave', 2, 30), ('spawn', 'ink'), ('wait', 6),
+    ('spawn', 'smokeup'), ('spawn', 'boomsmoke'), ('hitflash', 8), ('wait', 18), ('untint', 8), ('wait', 6),
+    ('pose', 0), ('end',))
 FX['spark'] = S(
     ('pose', 4), ('sfx', 'FIRE'), ('cycle', 1), ('spawn', 'fireball'), ('spawn', 'emberfly'),
     ('wait', 14), ('spawn', 'fireburst'), ('hitflash', 8), ('shake', 10), ('wait', 18), ('cycle', 0),
@@ -727,6 +730,17 @@ FX['thunder'] = S(
     ('spawn', 'bolt0'), ('spawn', 'bolt1'), ('spawn', 'bolt2'), ('spawn', 'bolt3'),
     ('flash', 24, 3), ('wait', 4), ('flash', 16, 3), ('spawn', 'zap'), ('hitflash', 12),
     ('shake', 16), ('quake', 2, 14), ('wait', 16), ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
+FX['tempest'] = S(   # a squall: the stage sways under rain and wind, three bolts one after another, no white
+    # flashes (Thunderhead has the two flashes: FX review r4 P2-10)
+    ('pose', 4), ('tint', SUB_STAGE, CW_ALL, 14, 12, 4, 10), ('sfx', 'STORM'), ('wave', 5, 50),
+    ('spawn', 'wind'), ('spawn', 'drops'), ('wait', 10), ('spawn', 'bolt0'), ('quake', 2, 4), ('wait', 6),
+    ('spawn', 'bolt2'), ('spawn', 'leaves'), ('quake', 2, 4), ('wait', 6), ('sfx', 'STORM'), ('spawn', 'bolt3'),
+    ('spawn', 'zap'), ('hitflash', 12), ('shake', 16), ('quake', 3, 14), ('wait', 16), ('untint', 10),
+    ('wait', 10), ('pose', 0), ('end',))
+FX['tidesong'] = S(   # the sea sings: the stage rolls like water, bubbles and notes rise, a sea-green glow
+    ('pose', 4), ('sfx', 'WATER'), ('tint', ADD_STAGE, CW_ALL, 0, 4, 5, 10), ('wave', 3, 50),
+    ('spawn', 'bubbles'), ('spawn', 'notes'), ('wait', 16), ('spawn', 'heal_up'), ('wait', 18),
+    ('untint', 10), ('wait', 10), ('pose', 0), ('end',))
 FX['bubble'] = S(
     ('sfx', 'WATER'), ('spawn', 'bubshot'), ('wait', 16), ('spawn', 'splash'), ('spawn', 'drops'),
     ('hitflash', 8), ('wait', 14), ('end',))
@@ -806,7 +820,8 @@ FX['aim'] = S(
     ('pose', 2), ('spawn', 'aim'), ('wait', 22), ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'),
     ('wait', 4), ('spawn', 'hit'), ('hitflash', 8), ('shake', 10), ('wait', 14), ('pose', 0), ('end',))
 FX['deadeye'] = S(
-    ('pose', 2), ('tint', SUB_STAGE, CW_ALL, 8, 8, 8, 8),   # the stage dims while she aims (no top bar)
+    # the world narrows to the mark while she aims (a closing spotlight), then one shot
+    ('pose', 2), ('win', 1, W_CONE, 22, 0, 0), ('tint', SUB_STAGE, 0x20, 14, 14, 12, 10),
     ('spawn', 'aim'), ('wait', 28), ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'), ('flash', 24, 3),
     ('wait', 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('hitflash', 14), ('shake', 20), ('quake', 3, 10),
     ('wait', 18), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
@@ -872,33 +887,48 @@ FX['corvane_rally'] = S(
     ('sfx', 'CLASH'), ('flash', 12, 3), ('tint', ADD_STAGE, CW_ALL, 12, 8, 2, 6), ('spawn', 'buff_up'),
     ('spawn', 'glim_up'), ('quake', 2, 12), ('wait', 20), ('untint', 8), ('wait', 6), ('end',))
 # ---- Ch8: the Warden (battle FX r3) ----
-FX['warden_tick'] = S(   # the Clock ticks: two brass beats, the picture skips (no purple: that is the Gaze)
-    ('sfx', 'SWING'), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('quake', 2, 4), ('wait', 4),
-    ('mosaic', 0, 4), ('untint', 4), ('wait', 6), ('sfx', 'SWING'), ('mosaic', 3, 2),
-    ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('hitflash', 10), ('shake', 10), ('quake', 2, 4), ('wait', 4),
-    ('mosaic', 0, 4), ('untint', 8), ('wait', 10), ('end',))
-FX['warden_pendulum'] = S(   # the great pendulum passes: the world sways, then the blow
-    ('sfx', 'SWING'), ('wave', 6, 34), ('quake', 2, 10), ('wait', 12), ('sfx', 'THUD'), ('spawn', 'hit2'),
-    ('flash', 12, 3), ('hitflash', 12), ('quake', 4, 14), ('shake', 14), ('wait', 18), ('end',))
-FX['warden_gaze'] = S(   # the face looks at you: the world goes dark around the one it sees
+# In the face phase (Mode 7) mosaic and additive tints do nothing (bt_fx.asm FxOpMosaic/FxOpTint): each Art
+# gets its own move of the face instead (m7jolt), so they stop sharing one look (FX review r4 P2-8). The
+# mosaic/tint ops stay for the Warden outside Mode 7.
+FX['warden_tick'] = S(   # the Clock ticks: two snaps of the face, a hand's twitch each way, the picture skips
+    ('sfx', 'SWING'), ('m7jolt', 30, 4, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2),
+    ('quake', 2, 4), ('wait', 4), ('mosaic', 0, 4), ('untint', 4), ('wait', 6), ('sfx', 'SWING'),
+    ('m7jolt', 40, -5, 0), ('mosaic', 3, 2), ('tint', ADD_STAGE, CW_ALL, 7, 6, 2, 2), ('hitflash', 10),
+    ('shake', 10), ('quake', 2, 4), ('wait', 4), ('mosaic', 0, 4), ('untint', 8), ('wait', 10), ('end',))
+FX['warden_pendulum'] = S(   # the great pendulum passes: the face sways with it, then the blow (no 'flash': Mode 7
+    # fights have no stage-only colour math, so a flash whitens the windows too)
+    ('sfx', 'SWING'), ('m7jolt', 0, 10, 3), ('wave', 6, 34), ('quake', 2, 10), ('wait', 8),
+    ('m7jolt', 0, -20, 3), ('wait', 4), ('sfx', 'THUD'), ('m7jolt', 24, 0, 1), ('spawn', 'hit2'),
+    ('hitflash', 12), ('quake', 4, 14), ('shake', 14), ('wait', 18), ('end',))
+FX['warden_gaze'] = S(   # the face leans in on the one it sees while the world goes dark round them
     ('sfx', 'DARK'), ('win', 1, W_CONE, 16, 0, 0), ('tint', SUB_STAGE, 0x20, 18, 18, 14, 14),
-    ('mosaic', 2, 14), ('wait', 10), ('spawn', 'wisps'), ('wave', 3, 30), ('wait', 12), ('hitflash', 12),
+    ('mosaic', 2, 14), ('m7jolt', 8, 0, 5), ('wait', 3), ('m7jolt', 8, 0, 5), ('wait', 3),
+    ('m7jolt', 8, 0, 5), ('wait', 3), ('m7jolt', 8, 0, 5), ('wait', 4), ('spawn', 'wisps'), ('wave', 3, 30),
+    ('wait', 8), ('m7jolt', -40, 0, 1), ('hitflash', 12),
     ('quake', 2, 16), ('wait', 16), ('mosaic', 0, 8), ('winoff',), ('untint', 12), ('wait', 10), ('end',))
-FX['warden_starve'] = S(   # it eats the light: everything dims but the victims, and their glow is drawn off
+FX['warden_starve'] = S(   # it eats the light: the face draws back as everything dims but the victims
     ('sfx', 'DARK'), ('win', 1, W_CONE, 30, 0, 0), ('tint', SUB_STAGE, 0x20, 22, 22, 18, 24),
-    ('spawn', 'ink'), ('wait', 12), ('hitflash', 12), ('spawn', 'wisp_in'), ('wait', 30), ('winoff',),
+    ('m7jolt', -12, 0, 6), ('spawn', 'ink'), ('wait', 4), ('m7jolt', -12, 0, 6), ('wait', 4),
+    ('m7jolt', -12, 0, 6), ('wait', 4), ('hitflash', 12), ('spawn', 'wisp_in'), ('wait', 30), ('winoff',),
     ('untint', 14), ('wait', 10), ('end',))
-FX['warden_rewind'] = S(   # it winds itself back: the picture blurs and runs backwards
-    ('sfx', 'SHIMMER'), ('mosaic', 8, 12), ('wave', 4, 40), ('spawn', 'heal_up'), ('flash', 12, 4),
-    ('wait', 18), ('mosaic', 0, 12), ('wait', 14), ('end',))
+FX['warden_rewind'] = S(   # it winds itself back: the face turns back and the picture blurs
+    ('sfx', 'SHIMMER'), ('m7jolt', 0, -24, 2), ('mosaic', 8, 12), ('wave', 4, 40), ('spawn', 'heal_up'),
+    ('wait', 10), ('m7jolt', 0, 8, 2), ('wait', 8), ('mosaic', 0, 12), ('wait', 14), ('end',))
+FX['warden_lastlight'] = S(   # every light goes out and the face falls away into the dark, then rushes in
+    ('sfx', 'DARK'), ('tint', SUB_STAGE, CW_ALL, 24, 24, 20, 20), ('m7jolt', -30, 0, 7), ('wait', 10),
+    ('m7jolt', -30, 0, 7), ('spawn', 'wisps'), ('wait', 14), ('sfx', 'THUD'), ('m7jolt', 80, 0, 2),
+    ('untint', 4), ('hitflash', 14), ('quake', 3, 20), ('shake', 14), ('wait', 18), ('end',))
 FX['arm_crush'] = S(   # a Clock arm comes down like a hammer
     ('sfx', 'SWING'), ('wait', 8), ('sfx', 'THUD'), ('spawn', 'hit2'), ('spawn', 'dust'), ('flash', 10, 2),
     ('quake', 4, 16), ('hitflash', 10), ('shake', 14), ('wait', 18), ('end',))
 # the stop (RULE_STOP, FX_STOP): the Warden at 25%: the hands jar, tick slower, and stand still
-FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, then stillness (no mosaic: review r3)
-    ('sfx', 'CLASH'), ('flashslot', 10), ('quake', 4, 12), ('wait', 10),
-    ('tint', SUB_STAGE, CW_ALL, 9, 9, 7, 30), ('sfx', 'SWING'), ('quake', 2, 3), ('wait', 12),
-    ('sfx', 'SWING'), ('quake', 2, 3), ('wait', 20), ('sfx', 'SWING'), ('quake', 1, 3), ('wait', 52),
+FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, stillness, then the face cracks
+    # and falls away into the dark (the face phase ended on a plain fade: FX review r4 P2-9). No mosaic (r3).
+    ('sfx', 'CLASH'), ('flashslot', 10), ('m7jolt', 30, 6, 1), ('quake', 4, 12), ('wait', 10),
+    ('tint', SUB_STAGE, CW_ALL, 9, 9, 7, 30), ('sfx', 'SWING'), ('m7jolt', 14, -4, 2), ('quake', 2, 3), ('wait', 12),
+    ('sfx', 'SWING'), ('m7jolt', 9, 3, 2), ('quake', 2, 3), ('wait', 20), ('sfx', 'SWING'), ('m7jolt', 5, -2, 2),
+    ('quake', 1, 3), ('wait', 40), ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'bshard', 12, 2), ('quake', 3, 10),
+    ('m7jolt', -40, 0, 8), ('wait', 8), ('m7jolt', -60, 0, 8), ('wait', 20),
     ('untint', 30), ('wait', 30), ('end',))
 # the song (FX_SING1-4, BtActSing): each verse a bigger kept light leaves Orla
 FX['sing1'] = S(
@@ -925,7 +955,7 @@ ART_FX = {   # party arts
     'Hailfall': 'hailfall', 'Thunderhead': 'thunder', 'Lull': 'lull', 'Starfall': 'starfall',
     'Aim': 'aim', 'Rally': 'buff', 'Hamstring': 'debuff', 'Smoke Shot': 'smoke',
     'Field Dressing': 'mend', 'Broadside': 'broadside', 'Deadeye': 'deadeye',
-    'Grapeshot': 'broadside', 'Leviathan': 'anchor', 'Tidesong': 'lighthouse', 'Tempest': 'thunder',   # L36-39 Arts
+    'Grapeshot': 'broadside', 'Leviathan': 'anchor', 'Tidesong': 'tidesong', 'Tempest': 'tempest',   # L36-39 Arts
 }
 ENEMY_FX = {
     'Pinch': 'bite', 'Peck': 'bite', 'Bubble Jet': 'bubble', 'Sting': 'sting', 'Screech': 'sleep_e',
@@ -946,7 +976,7 @@ ENEMY_ART_FX = {   # (enemy, Art) -> script: a boss's own version of a shared Ar
     ('Admiral Corvane', 'Command'): 'corvane_command', ('Admiral Corvane', 'Rally Cry'): 'corvane_rally',
     ('The Warden', 'Tick'): 'warden_tick', ('The Warden', 'Pendulum'): 'warden_pendulum',
     ('The Warden', 'Abyss Gaze'): 'warden_gaze', ('The Warden', 'Starve Light'): 'warden_starve',
-    ('The Warden', 'Rewind'): 'warden_rewind',
+    ('The Warden', 'Rewind'): 'warden_rewind', ('The Warden', 'Last Light'): 'warden_lastlight',
     ('Arm of Brass', 'Crush'): 'arm_crush', ('Arm of Iron', 'Pendulum'): 'warden_pendulum',
 }
 
@@ -1052,6 +1082,8 @@ def assemble_script(name, ops, tiles):
             if k == 'b':
                 if isinstance(v, str):
                     v = f'SFX_{v}'
+                elif v < 0:
+                    v &= 0xFF     # signed bytes (m7jolt)
                 b.append(str(v))
             elif k == 'w':
                 b = None
