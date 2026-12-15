@@ -1142,6 +1142,12 @@ def build_seabed(outdir=None, name='seabed'):
         for nm, c in slope_pieces(broken_slab_tex(imud), imud, soft=0.0, wobble=2.0, seed=71, prefix='causeway', depth=2,
                                   edge=I_OUT, rim=imud_dark(imud), rim_w=2.0).items():
             ts.add(nm, c, attr=0)
+        # cell variants of the slope pieces (other slabs; mapkit.slope_run picks <piece>@v by position), so
+        # the diagonal runs stop repeating every 16 px
+        for v in (1, 2):
+            for nm, c in slope_pieces(broken_slab_var(imud, v), imud, soft=0.0, wobble=2.0, seed=71, prefix='causeway',
+                                      depth=2, edge=I_OUT, rim=imud_dark(imud), rim_w=2.0).items():
+                ts.add(f'{nm}@{v}', c, attr=0)
     # tide pool stamps: whole painted ponds (stamps.py), name -> (cells w, h, lobes, seed)
     pond_cvs = {}
     for nm, (cw, ch, lobes, sd) in POND_STAMPS.items():

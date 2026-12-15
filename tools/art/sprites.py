@@ -31,20 +31,23 @@ PALETTES = [
     # 2 Pell: blond, academy green robe, satchel leather
     P('#eaa880', '#dcbc58', '#357048', '#2c2830', '#b48850', boots='#5c5048', skin_d='#a85c48',
       hair_d='#8c6424', hair_l='#f8eca8', clothes_d='#183428', accent_d='#6c4428'),
-    # 3 Tamsin: black hair, the lieutenant's bright admiralty blue, white breeches, gold
-    P('#e0a880', '#2c2840', '#3654a8', '#e8e8e0', '#e8c050', boots='#141020', skin_d='#a05c48',
-      hair_d='#141020', hair_l='#545070', clothes_d='#1a2660', pants_d='#9c9cb4', accent_d='#8c5c1c'),
+    # 3 Tamsin: black hair, a darker, greyer naval navy (Dec 15: separates from Mira's sea-blue in value
+    #   as well as hue; ART_STYLE 2 "Hero colour identities"), white breeches and collar, brass
+    P('#e0a880', '#2c2840', '#2c3550', '#e8e8e0', '#e8c050', boots='#141020', skin_d='#a05c48',
+      hair_d='#141020', hair_l='#686286', clothes_d='#121626', pants_d='#9c9cb4', accent_d='#8c5c1c'),
     # 4 villagers A: brown hair, moss green, tan
     P('#f0c49c', '#6c4428', '#6c8c3c', '#8c7458', '#c86c3c'),
     # 5 villagers B: straw hair, brick red, blue
     P('#e8b48c', '#c8b078', '#a43c3c', '#3c4c7c', '#e0d0a0'),
     # 6 Gallow harbour watch: brown hair, navy, a buff cap band
     P('#e4b088', '#3c2c24', '#34446c', '#2c2c3c', '#d4b048'),
-    # 7 Tidewives: storm-purple robes, pale veils, sea-green
-    P('#dcc0b0', '#e0e0e8', '#6c3c7c', '#4c2c5c', '#40c0b0'),
-    # 8 Hob (portrait): ginger beard, keeper's navy coat, brass buttons
-    P('#d89a76', '#c06c34', '#28406c', '#3a3a44', '#e8c050', boots='#2a1c18', hair_d='#8c4220',
-      clothes_d='#141e38'),
+    # 7 Tidewives (the tidewife portrait): weathered brown skin, a deep teal hood and robe, a brown
+    #   under-dress; the sea-green accent also lights the blue lamp glow (extra_sheets)
+    P('#a87050', '#e0e0e8', '#2e7470', '#4a3a2a', '#40c0b0', skin_d='#7e4a32', clothes_d='#1e4a48',
+      eyes='#1e1410'),
+    # 8 Hob (portrait, Dec 15): ginger beard, a brown leather keeper's coat, brass buttons
+    P('#d89a76', '#c06c34', '#5a3c26', '#3a3a44', '#e8c050', boots='#2a1c18', hair_d='#8c4220',
+      clothes_d='#2e1e16'),
     # 9 Rhee (portrait): grey bun, plum dress, cream apron, rust shawl
     P('#dca482', '#a6a0a0', '#7a3c5c', '#5a2c44', '#c8643c', hair_l='#d6d0cc', clothes_d='#4a1e38',
       accent_d='#6a2a18', white='#f4f0e6'),
@@ -58,9 +61,9 @@ PALETTES = [
       accent_d='#7a1e18'),
     # 13 children: bright yellow tunic, chestnut hair
     P('#f8d0ac', '#8c5430', '#e0b830', '#5c6c8c', '#d05c3c'),
-    # 14 Mother Sallow (portrait): blue-grey hood and robe, kelp-green shawl
-    P('#eec49c', '#e8e8e4', '#7486a0', '#465670', '#4c8c6c', boots='#283448', skin_d='#d4a07a',
-      clothes_d='#465670', accent_d='#24442e'),
+    # 14 Mother Sallow (portrait): a dusk-mauve hood and robe, kelp-green shawl
+    P('#eec49c', '#e8e8e4', '#8c7690', '#5e4a5c', '#4c8c6c', boots='#3a2a3a', skin_d='#d4a07a',
+      clothes_d='#5e4a5c', pants_d='#3a2a3a', accent_d='#24442e'),
     # 15 Proctors of Veil: black caps, slate-grey greatcoats, white bands, brass
     P('#e8b894', '#1c1c24', '#5c6474', '#2c303c', '#e8e4d8', boots='#18181c'),
     # 16 Archivist Solenne (portrait): white hair up, deep green scholar's robe, a gold chain
@@ -95,7 +98,9 @@ PALETTES = [
       outline='#142030'),
     # --- Chapter 8: the Deep Clock (docs/CH8_ENDING.md) ---
     # 28 Orla, the first keeper, as the memories show her: pale gold, a coat of a cut nobody wears now
-    P('#f8e4c4', '#f0d488', '#b89c5c', '#8c7448', '#c89838', boots='#6c5438', eyes='#4c3c2c', white='#fff8e0'),
+    #   (portrait): a deep sea-teal keeper's coat, gold braid and frogging
+    P('#eeb48a', '#f0d488', '#22686a', '#123a3c', '#dcb450', boots='#5a3a24', eyes='#4c3c2c', white='#fff8e0',
+      hair_d='#c8a040', clothes_d='#123a3c', skin_d='#c8865c'),
     # 29 Clockwrights: hooded brown robes; the memory keeps no faces (skin and eyes one shadow)
     P('#4c3828', '#2c2018', '#5c4430', '#3a2a1e', '#c09048', boots='#1c140e', eyes='#4c3828'),
     # 30 Hollow Keepers: an old long keeper's coat, empty; a thin grey light where the face was
@@ -113,6 +118,24 @@ PALETTES = [
       hair_d='#a6844c', clothes_d='#141c3a'),
     # 35 Lieutenant Brask (Ch7, the Meridian's deck): grizzled brown hair, the marines' navy, white breeches, gold
     P('#e0ac88', '#7a6656', '#2a3466', '#d8d4c8', '#e0b848', boots='#121016', skin_d='#b87c5c'),
+    # 36 Elder Senn (portrait): tawny fur, a cream muzzle, a rust-red elder's coat
+    P('#f4e8cc', '#c8a46c', '#7c2c26', '#4a3420', '#d07a48', boots='#2a1c14', eyes='#e8a428',
+      hair_d='#a6804e', hair_l='#e4c896', skin_d='#e4c896', clothes_d='#4a1a1a'),
+    # 37 Elder Ash (portrait): slate-grey fur, a pale muzzle, a dark navy coat
+    P('#c8c6c2', '#767684', '#2e3a4c', '#26262c', '#6a7e98', boots='#141418', eyes='#e8b030',
+      hair_d='#585864', hair_l='#9696a4', skin_d='#9696a4', clothes_d='#1c2430'),
+    # 38 Tobiah (portrait): bald, a white beard, a mustard coat, brown trousers
+    P('#cc9a80', '#f4f4f0', '#c8a048', '#5e4634', '#6c4434', boots='#3a2a20', skin_d='#a4705a',
+      hair_d='#c8c8cc', clothes_d='#8c6a2c'),
+    # 39 Sergeant Brannock (portrait): cropped grey hair, a slate-grey coat, red chevrons
+    P('#d09474', '#9c9ca2', '#4a525a', '#2a2e34', '#c83a2a', boots='#141418', skin_d='#a86a4e',
+      hair_d='#6a6a70', hair_l='#cfcfd2', clothes_d='#2a2e34'),
+    # 40 Captain Orme (portrait): dark hair, a black cap, the Lantern guard's dark teal, gold
+    P('#d69e78', '#3a2618', '#24474c', '#14282c', '#e0b848', boots='#0c0a14', skin_d='#ae7452',
+      hair_d='#1e140c', clothes_d='#14282c'),
+    # 41 Hannah (portrait): brown hair, a sea-blue shawl over a brown dress
+    P('#da9676', '#5e4236', '#4a7aa0', '#5a2a1a', '#7a3e30', boots='#2a1c14', skin_d='#b46a50',
+      hair_d='#3a2620', clothes_d='#2e5070'),
 ]
 
 # sheets: name -> (palette id, fieldcast spec)
@@ -163,6 +186,13 @@ SHEETS = [
     ('durrow', 33, dict(hair='cap', lower='tails', extras=('beard', 'epaulettes', 'buttons'))),   # Captain Durrow
     ('wick', 34, dict(hair='short', lower='tails', extras=('epaulettes', 'buttons'))),            # Wick Aldous
     ('brask', 35, dict(hair='crop', lower='tails', extras=('moustache', 'epaulettes', 'crossbelt'))),   # Lt Brask (Ch7)
+    # named NPCs that had shared a generic sheet; each now matches its portrait (field cast r3)
+    ('senn', 36, dict(head='wolf', lower='robe', body='stooped', extras=('shawl', 'cane', 'tail-wolf'))),
+    ('ash', 37, dict(head='wolf', lower='coat', extras=('buttons', 'tail-wolf'))),
+    ('tobiah', 38, dict(hair='bald', body='stooped', extras=('beard', 'cane'))),
+    ('brannock', 39, dict(hair='crop', lower='tails', extras=('buttons', 'crossbelt'))),
+    ('orme', 40, dict(hair='cap', lower='tails', extras=('epaulettes', 'buttons'))),
+    ('hannah', 41, dict(hair='long', lower='dress', extras=('shawl',))),
 ]
 
 FRAMES_PER_SHEET = 9
