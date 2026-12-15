@@ -222,19 +222,21 @@ def clock_conduit():
         gear(s, cx, cy, R, max(10, R), C_BRASS, spokes=5, depth=2, dark=dk, hint=0)
     s.shade(Y < FL, ('#06080c', 0.55 * smooth((Y - 30) / 80)))      # falling away into the dark
     # ---- the great pendulum crossing the shaft (its rod from far above, the bob mid-swing)
-    rod = line_mask([(96, -4), (176, 78)], 4, wrap=False)
+    # (far off and high, above the fight: review r2 had it right behind Mira's head)
+    BX, BY = 126, 30
+    rod = line_mask([(150, -4), (BX + 3, BY - 8)], 3, wrap=False)
     s.put(rod, C_BRASS[3], hint=1)
-    s.put(rod & line_mask([(95, -4), (175, 78)], 1, wrap=False), C_BRASS[5], hint=1)
-    bd = ell_d(182, 84, 20, 16)
+    s.put(rod & line_mask([(149, -4), (BX + 2, BY - 8)], 1, wrap=False), C_BRASS[5], hint=1)
+    bd = ell_d(BX, BY, 14, 11)
     bob = bd < 1
-    lit = np.clip(0.6 - 0.5 * wrapdx(X, 182) / 20 - 0.5 * (Y - 84) / 16, 0, 1)
-    s.put(bob, ramp(np.clip(0.2 + lit * 0.8, 0, 1), C_BRASS), dith=0.4, hint=1)
+    lit = np.clip(0.6 - 0.5 * wrapdx(X, BX) / 14 - 0.5 * (Y - BY) / 11, 0, 1)
+    s.put(bob, ramp(np.clip(0.15 + lit * 0.7, 0, 1), C_BRASS), dith=0.4, hint=1)
     s.put(bob & (bd > 0.86), C_BRASS[1], hint=1)
-    s.put(ell_d(176, 78, 4, 3) < 1, C_BRASS[6], hint=1)
-    s.shade(bob, ('#58d0c8', 0.18 * smooth((wrapdx(X, 182) + 10) / 30)))       # the pipes' light on its side
-    # motion: a faint smear behind the bob
-    smear = (ell_d(196, 82, 26, 14) < 1) & ~bob & (Y < FL)
-    s.shade(smear, ('#ecd8a0', 0.12))
+    s.put(ell_d(BX - 4, BY - 4, 3, 2) < 1, C_BRASS[5], hint=1)
+    s.shade(bob, ('#58d0c8', 0.18 * smooth((wrapdx(X, BX) + 8) / 22)))       # the pipes' light on its side
+    # motion: a faint smear behind the bob (it swings to the left)
+    smear = (ell_d(BX + 14, BY - 2, 20, 10) < 1) & ~bob & (Y < FL)
+    s.shade(smear, ('#ecd8a0', 0.08))
     # ---- the ledge's edge at the back of the floor: iron lip, then plate
     plate_floor(s, FL, C_PLATE, 832)
     s.put((Y >= FL) & (Y < FL + 3), C_IRON[4], hint=2)
@@ -244,6 +246,7 @@ def clock_conduit():
     s.shade(Y >= FL, ('#58d0c8', 0.14 * smooth(1 - ell_d(30, 124, 110, 34))))
     s.floor = FL
     stage_light(s, 0.14, '#c8f0e8')
+    s.shade(Y >= 0, ('#2c3032', 0.38))          # greyer, to match the shaft in the field (r2: dS 0.24)
     return s
 
 

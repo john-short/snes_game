@@ -78,7 +78,10 @@ from the CAST spec (it monkeypatches `head`/`stamp_features`/`backhair` around `
 `python3 tools/art/repaint.py KEY /tmp/rp`, hand-finish the `.txt`, paste it into `hand_faces.MAPS`, and add KEY to
 `repaint.DONE`: `cast_construct.main` then takes expressions from `repaint.express` instead of merging generated
 ones, and the face leaves BIG_EYES. Done: mira, pell, tamsin, corvane, orla, hob, solenne, sallow, rhee, ilse, tidewife, hannah, brannock, fenwick (each won its A/B, medians 6-7 vs 4-5).
-`repaint.OVERRIDES` drops CAST extras a repaint replaces (Hannah's shawl). A painter
+`repaint.OVERRIDES` drops CAST extras a repaint replaces (Hannah's shawl).
+Also done: teo, wren, ama, vash, wick. Painted but not shipped (lost or tied their A/B, old face kept): ambry,
+durrow, tobiah, orme; their painters stay in `PAINTERS` for another pass. `Scaled(p, k)` enlarges a head about
+(25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
 skin under it. Even so, a `k` line with a lit lip row under it reads open: closed mouths are one line, no lip light. A repaint merges only if it beats the old face on a 3-reader
@@ -148,7 +151,7 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
    `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
    only for sets whose PROP_SETS / ts_tower.PROPS name them (also `boulder`, `boulder2`). Maps place them on plain
-   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.spire_roof` is a turret's
+   floor cells only (ch6.py `place_props` skips and reports any other cell). `ts_tower.tower_shaft(cx, cy, rx, ry, fh, top, bands, windows)` paints a round tower rising off a map's top edge (y-periodic at 16 px, so the shaft shares tiles). `ts_tower.spire_roof` is a turret's
    conical slate roof. Edge pieces may have cell variants `<piece>@1..`: mapc's pick_piece uses them for terrain
    cases, mapkit.slope_run for slope pieces.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
@@ -170,6 +173,10 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    features gearwall/conduit/alcove/dialwall. Decals: gear discs with depth (rim, spokes, bridge, cycling teeth),
    winders, pawls, levers, 14 keeper statues (`STATUE_KINDS`: orla, edda, gale, tobiah, varrin, liss, veil, mire,
    ilse, hob, k1-k4; 28x58, big ones 40x84), the dark well (Mira's), the dial, the lift, the chair, the face.
+   Art fix r2: the Hall's wall is `niche` (ashlar with lit niches, flames cycle), the escapement and Hall show
+   the `pit_deep` machinery in the void above their walls, the crown uses `ember_low` (`_desat(ember, 0.4)`),
+   and `keep_cycles` (end of `_post`) pulls every 8x8 tile holding cycled slots into that palette, so
+   Tileset.unify can't move it to palette 7 (where the gear teeth never turned).
    Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
    room per tileset (seven sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
    same cells, so a script can go from any state to any other (`tw_<room>_<alt>`, written by tools/maps/ch8.py).

@@ -153,14 +153,18 @@ BtCommandMenu:
  beq @loop
  jsr BtSfxConfirm
  lda bt_cursor
+ pha                     ; the Arts/Item lists reuse bt_cursor: keep the command row
  asl a
  tax
  jsr (@cmds,x)
  bcc +
+ pla                     ; (pla keeps carry)
+ sta bt_cursor
  jsr BtDrawCommands      ; sub-menu cancelled: back to the command menu
  stz bt_mcur
  jmp @loop
 +
+ pla
  clc
  rts
 @cmds:
@@ -476,6 +480,7 @@ BtListMenu2:
  clc
  rts
 
+BTL_H = $7EA644             ; list tile rows in use (long WRAM, next to bt_draw's BTC_KEY)
 BTL_ROWS = 5                ; visible list rows (9-px pitch in the 48-px interior)
 BTL_CUR_TILE = 210          ; VWF canvas tiles for the list cursor column (210-215; the command box has 168-209)
 
@@ -484,7 +489,6 @@ BtListCursor:
  .ai16
  phx
  phy
- ldx bt_lcur
  sta bt_lcur
  lda #BTL_CUR_TILE
  sta vwf_base
@@ -494,18 +498,11 @@ BtListCursor:
  sta t2
  lda #6
  sta t3
- cpx #$FFFF
- bne +
- lda #TEXT_ATTR          ; first time after the window was drawn: map the column
- jsl VwfOpen
- bra ++
-+
  lda #1
  sta vwf_w
  lda #6
  sta vwf_h
- jsl VwfClear            ; just repaint (6 tiles, no wait)
-++
+ jsl VwfClear            ; just repaint (6 tiles, no wait; BtDrawList maps the column)
  lda bt_lcur
  bmi +
  sta t0
@@ -527,11 +524,12 @@ BtListCursor:
  rts
 
 ; Arts / items list in the top window, variable-width font, BTL_ROWS rows.
+; The canvases are filled before they are mapped (one upload, one VwfSync), so the
+; rows, cursor and description appear together instead of a blank-canvas upload, then
+; the rows, then the cursor (UI review r2 P1-2).
 BtDrawList:
  .ai16
  stz bt_mcur
- lda #$FFFF
- sta bt_lcur              ; the window redraw covers the cursor column
  stz t0
  stz t1
  lda #32
@@ -549,6 +547,73 @@ BtDrawList:
  lda #3
  sta t3
  jsl DrawWindow
+ jsl WaitFrame           ; the empty windows show at once
+ ; cursor column + description go up through the second range, so the main range
+ ; spans only the list rows (one 48-tile range from 0 to 255 took 6 frames)
+ lda vwf_lo
+ pha
+ lda vwf_hi
+ pha
+ lda #1
+ sta vwf_lo
+ stz vwf_hi
+ lda bt_cursor
+ sec
+ sbc bt_top
+ jsr BtListCursor
+ jsr BtDrawDesc
+ lda vwf_lo2
+ cmp vwf_hi2
+ beq +
+ bcs ++                  ; range 2 empty: take this one
++
+ lda vwf_lo2
+ cmp vwf_lo
+ bcs +
+ sta vwf_lo
++
+ lda vwf_hi2
+ cmp vwf_hi
+ bcc ++
+ sta vwf_hi
+++
+ lda vwf_lo
+ sta vwf_lo2
+ lda vwf_hi
+ sta vwf_hi2
+ pla
+ sta vwf_hi
+ pla
+ sta vwf_lo
+ ; only the tile rows that hold entries: the rest of the window stays blank
+ ; cells, so a 2-Art list uploads 84 tiles, not 168
+ lda bt_list_n
+ sec
+ sbc bt_top
+ cmp #BTL_ROWS
+ bcc +
+ lda #BTL_ROWS
++
+ sta.l BTL_H
+ asl a
+ asl a
+ asl a
+ clc
+ adc.l BTL_H
+ adc #9
+ lsr a
+ lsr a
+ lsr a
+ sta.l BTL_H             ; tile rows = (9n + 9) / 8
+ jsr BtDrawRowsH
+ jsl VwfSync
+-
+ lda vwf_hi2             ; and range 2 (cursor, description)
+ cmp vwf_lo2
+ bcc +
+ jsl WaitFrame
+ bra -
++
  lda #BTD_TILE
  sta vwf_base
  lda #2
@@ -560,23 +625,40 @@ BtDrawList:
  lda #1
  sta t3
  lda #TEXT_ATTR
- jsl VwfOpen
- stz vwf_base
+ jsl VwfMap
+ lda #BTL_CUR_TILE
+ sta vwf_base
+ lda #1
+ sta t0
+ lda #1
+ sta t1
+ lda #1
+ sta t2
+ lda #6
+ sta t3
+ lda #TEXT_ATTR
+ jsl VwfMap
+ lda #0
+ sta vwf_base
  lda #2
  sta t0
  lda #1
  sta t1
  lda #28
  sta t2
- lda #6
+ lda.l BTL_H
  sta t3
  lda #TEXT_ATTR
- jsl VwfOpen
- bra BtListRows
+ jsl VwfMap
+ stz vwf_base
+ rts
 
 ; Repaint the list rows on the open list canvas (a scroll): VwfClear + text, no wait.
 BtDrawRows:
  .ai16
+ lda #6
+ sta.l BTL_H
+BtDrawRowsH:             ; BTL_H = tile rows to clear and draw
  stz vwf_base
  lda #28
  sta vwf_w
@@ -585,7 +667,7 @@ BtDrawRows:
  asl a
  asl a
  sta vwf_rowoff
- lda #6
+ lda.l BTL_H
  sta vwf_h
  stz vwf_mode
  jsl VwfClear
