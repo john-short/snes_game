@@ -113,26 +113,6 @@ def sail(where):
     print(f'  ashore: {n.map_name()} {d.pos()}  lv {[lv(m) for m in party()]}')
 
 
-def grind_world(target, limit=900):
-    """Sail back and forth on the dry ground round Hask until everyone is at `target`.
-    (The old points were Skerries water and lava: unsailable before the tide and the float hull,
-    ch6-play-r2 P3-8; these are mud and sand, checked with m7world.classify at tide 0.)"""
-    t0 = time.time()
-    pts = [(700, 780), (800, 700), (740, 640), (680, 740)]
-    k = 0
-    while min(lv(m) for m in party()) < target and time.time() - t0 < limit:
-        try:
-            p.sail(*pts[k % len(pts)], dock=False)
-        except GameOver as e:
-            if 'no way' not in str(e):
-                raise
-            print('  (grind point not sailable:', e, ')')
-        k += 1
-        if k > 30:
-            break
-    print(f'  grind done: lv {[lv(m) for m in party()]}')
-
-
 ok = True
 try:
     # ---- Brindle: Hob's bed ----
@@ -164,7 +144,8 @@ try:
           'Sea Salve', 'Sea Salve')   # the Hask smith (shop hask)
     board(14, 22, 35)
     # ---- the Skerry Light ----
-    grind_world(27)
+    # (no world grind here: its points were never sailable, and sailing near Hask docks the yacht;
+    # the chain is balanced without it: ch6-play-r2 P3-8)
     sail('skerry')
     scene(lambda: flag('K6_ARRIVED'), 200)
     shrine(15, 14)
