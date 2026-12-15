@@ -906,6 +906,10 @@ def crypt():
     s.shade(silt, ('#4a5248', 0.25))
     # a toppled grave slab and bone scatter, foreground
     vignette(s, 0.45, cy=90)
+    # (towers r1 sweep) the field crypt is a lantern circle of grey-green stone at luma ~0.34: lift the middle
+    # of the stage the same way, the vault's corners stay black
+    lc = ell_d(128, 118, 170, 120)
+    s.shade(lc < 1, 1.0 + 1.1 * smooth(np.clip(1 - lc, 0, 1)))
     s.floor = FL
     stage_light(s, 0.3, '#d8b888')
     return s

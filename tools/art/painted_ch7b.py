@@ -99,11 +99,14 @@ def trench_crab():
     # legs splayed out to both sides (three each), jointed, tips on the floor
     for k in range(3):
         y = 28 + k * 3
-        p.tube([(20, y), (10 - k * 2, y - 4), (4 - k * 2, y + 10 + k * 2)], 2.4, 1.3, [13, 15, 2, 3])
-        p.tube([(42, y), (52 + k * 2, y - 4), (58 + k * 2, y + 10 + k * 2)], 2.6, 1.4, [15, 2, 3, 4])
+        p.tube([(20, y), (11 - k * 2, y - 2), (6 - k * 2, y + 10 + k * 2)], 3.0, 1.6, [13, 15, 2, 3])
+        p.tube([(42, y), (51 + k * 2, y - 2), (56 + k * 2, y + 10 + k * 2)], 3.2, 1.8, [15, 2, 3, 4])
     # shell: a wide oval, flattened, front edge serrated
-    p.blob(31, 26, 18, 10, SH, rim=7)
-    p.blob(31, 33, 15, 3.0, [13, 2], flat=0.9)
+    # a high domed carapace, lit on top, with a dark underside (sprite review r2: it read as a flat slab)
+    p.blob(31, 34, 17, 5.0, [13, 13, 1], flat=0.9)
+    p.blob(31, 25, 18, 12, SH, rim=7, gloss=0.25)
+    p.blob(26, 19, 8, 4, [4, 5, 6])                                 # top light on the dome
+    p.blob(31, 34, 15, 3.0, [13, 2], flat=0.9)
     for x in range(16, 47, 4):                                      # serrations on the front rim
         p.set(x, 35, 2); p.set(x + 1, 36, 1)
     for k in (-1, 1):                                               # carapace grooves
@@ -114,9 +117,9 @@ def trench_crab():
     for (x, y) in ((36, 21), (41, 24), (33, 28), (45, 28)):
         p.set(x, y, 11); p.set(x - 1, y - 1, 12)
     # eyes on stalks, front centre
-    for x in (28, 35):
-        p.line(x, 18, x, 13, 3)
-        p.blob(x, 12, 1.8, 1.8, [1, 14]); p.set(x - 1, 11, 7)
+    for x, t in ((27, -1), (36, 1)):                                # eyes on tall stalks, splayed
+        p.line(x, 18, x + t * 2, 8, 3); p.line(x + 1, 18, x + 1 + t * 2, 9, 4)
+        p.blob(x + t * 2, 7, 2.0, 2.0, [1, 14]); p.set(x + t * 2 - 1, 6, 7)
     # claws: arms up from the front corners, pincers open, the near (right) one big
     p.tube([(20, 30), (14, 22), (14, 14)], 2.8, 2.4, SH[:4])
     p.blob(14, 10, 5, 4, SH, rim=7)
@@ -227,6 +230,15 @@ def drowned_marine():
     p.blob(36, 27, 2.0, 2.0, F)
     p.line(37, 25, 43, 12, 15); p.line(38, 26, 44, 13, 14)
     p.set(36, 28, 14); p.set(37, 29, 1)
+    # sprite review r2 (too plain): kelp hanging off the shako and both arms, barnacles on the chest and
+    # cheek, a weed sash, water dripping from the coat hem
+    for (x0, y0, L, c) in ((18, 5, 9, 9), (19, 5, 7, 10), (13, 22, 8, 9), (31, 23, 6, 10), (28, 30, 7, 11)):
+        for k in range(L):
+            p.set(x0 + (1 if (k // 2) % 2 else 0), y0 + k, c if k % 3 else c + 1)
+    for (x, y) in ((19, 19), (24, 22), (20, 12), (26, 30)):
+        p.blob(x, y, 1.3, 1.1, [14, 15]); p.set(x, y, 1)
+    for (x, y) in ((15, 38), (23, 37), (28, 38)):
+        p.set(x, y, 13); p.set(x, y + 2, 6)
     return p.finish(), pal
 
 
