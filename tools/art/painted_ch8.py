@@ -564,13 +564,14 @@ def _mantle_y(X):
 
 
 def _warden_arm(kind):
-    """One of the Warden's four arms: the trunk's dark iron with its red core glowing in the joints, growing from
+    """One of the Warden's four arms: the trunk's dark bronze with its red core glowing in the joints, growing from
     a broad plated shoulder out of the shared mantle (see WARDEN_ARM_TX). It rises in three jointed segments and
     curls over toward the party; the tool at the end tells them apart: a toothed wheel, a three-spined claw, a
     riveted hook, a long blade."""
-    r = _ARM_RAMPS['iron']
-    # 8 and 13-14 brass (Ch8 art r15: the tools take brass accents so the arms belong to the brass works), 15 ice
-    pal = _pal([INK] + r + ['#6a4418', '#801c0c', '#e04010', '#ff9050', '#ffe0b0'] + ['#b07a2c', '#f0c860', '#c0e8ff'])
+    # Ch8 art r16 (all readers saw the body as steel blue, not the brass works): the body is dark aged bronze,
+    # the tools' brass (13-14) a brighter gold above it so they still pop; 8 brown, 15 ice
+    r = ['#1c120c', '#3a2416', '#62401e', '#8c6228', '#b48a3c', '#d8b868']
+    pal = _pal([INK] + r + ['#6a4418', '#801c0c', '#e04010', '#ff9050', '#ffe0b0'] + ['#d09a30', '#fff080', '#c0e8ff'])
     BR = [8, 13, 14]
     M = [2, 3, 4, 5, 6, 7]
     RED = [8, 9, 10, 11, 12]

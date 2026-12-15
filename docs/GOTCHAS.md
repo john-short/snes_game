@@ -126,6 +126,9 @@ merge, since an edit to the same line by two threads keeps both versions.
   queued colours before VRAM; FadeIn re-sends the palette. The gate's `--full` palette check catches new leaks.
 - A big VWF clear beside a BG3 map upload: only 48 tiles a frame went up, so the box showed the old page with its
   first 48 tiles blank for a frame (read as "a half-line at the box top"). The NMI now sends the canvas first.
+  Holding the map back for anything but a clear is wrong: a whole page drawn at once runs over several frames with
+  no upload, and the box kept the last face's hole over the new text (review r10). Map changes that matter to the
+  next page (FaceOff) get their own frame before the page is drawn.
 - Colour math (the white of `fadewhite`, tints) never reaches OBJ palettes 0-3 (hardware). `fadewhite`/`whitein`
   brighten sprite slots 4-7 in pal_buf themselves (stage.asm `StObjWhite`); new full-screen colour effects must too.
 - Colours collapse at 5 bits a channel (vc_kit.q15 keeps the top 5 bits): `#2e281e` and `#28281c` both become
@@ -1055,6 +1058,16 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Results level-up pages are drawn with no frame passing (the NMI uploads nothing while `nmi_ready` is 0), then
   `vwf_big` lets one NMI send the whole 196-tile panel canvas (cap 200, only when the map isn't going up too).
   There's no room for a second panel canvas; unmapping it meanwhile showed a blank panel (FX review r7).
+- The results count draws Exp, Gold and all four party rows every tick, then sets `vwf_big` so they go up in one
+  NMI. Alternating rows per tick made them change in pairs with Exp a frame later (FX review r9).
+- Level-up HP/LP gains are taken back off right after BtGainXp (`VpHoldGains`) and added again on each hero's own
+  card (`VpGainHpLp` + BtDrawStatus), so max HP doesn't change for everyone at the first card.
+- Popup numbers are clamped to y >= 40 for heroes and enemies: the tall Warden arms put them under the caption box.
+  The old clamp branch let y 30-35 through.
+- Sleep has its own look: `BtMemberPose` returns POSE_WEAK for ST_SLEEP (before the guard check) and BtDrawMember
+  adds a drifting 8x8 `FXT_ZED` above the head.
+- COLDATA writes of zero don't clear channels: a party Art's SUB tint over the Warden face met the ring's green and
+  blue and read red. In the face phase, party-side subtract tints are forced to half-strength grey (`$E0`).
 - HDMA ch7's per-line CGADSUB is indirect: it reads `cgadsub_hdma` (copied by the NMI), never `cgadsub_shadow`.
   Read live, a mid-frame tint/flash switch met the previous frame's COLDATA: Deadeye's one fully black frame.
 - The Warden's face phase must not use the Argus beam cone (`M7WedgeHdma`, light-element tint): it cut the stop's

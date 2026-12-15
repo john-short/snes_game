@@ -120,6 +120,7 @@ class Emulator:
         L.retro_unserialize.restype = C.c_bool
         self._palcheck = int(os.environ.get('LS_PALCHECK', '0') or 0)
         self._pleaks = 0
+        self._bstale = 0
         if self._palcheck:
             import json
             self._psym = {k: v & 0x1FFFF for k, v in json.load(open(os.path.splitext(rom)[0] + '.sym')).items()}
@@ -185,6 +186,32 @@ class Emulator:
                 self.palcheck()
             self.lib.retro_run()
             self.frames_run += 1
+            if self._palcheck:
+                self.boxcheck()
+
+    def boxcheck(self):
+        """Stale box map (runs with LS_PALCHECK, every frame): while a dialogue box is up in the field, the BG3 map
+        in VRAM should catch up with bg3_buf within a frame or two. Ten frames or more behind (a clear and the lag of drawing a whole page take ~5) means the box shows
+        an old map: review r10 found a face's hole in the box under a whole narration page (the NMI held the map
+        back while 48+ text tiles waited). Logged as BOXSTALE, like PALLEAK."""
+        y = self._psym
+        w = self.wram
+        if w is None or not (w[y['text_open']] and not w[y['bt_active']] and not w[y['bg3_alt']]):
+            self._bstale = 0
+            return
+        b = y['bg3_buf']
+        if bytes(w[b:b + 2048]) == bytes(self.mem('vram')[0x9800:0x9800 + 2048]):
+            self._bstale = 0
+            return
+        self._bstale += 1
+        if self._bstale == 10:
+            mid = w[y['map_id']] | w[y['map_id'] + 1] << 8
+            msg = f'BOXSTALE frame {self.frames_run} map {mid}: the box map in VRAM is 10 frames behind bg3_buf'
+            log = os.environ.get('LS_PALCHECK_LOG')
+            if log:
+                open(log, 'a').write(msg + '\n')
+            else:
+                sys.stderr.write(msg + '\n')
 
     def palcheck(self):
         """Palette-leak check (LS_PALCHECK=N: every N frames). CGRAM should equal pal_buf whenever the field is
