@@ -69,6 +69,9 @@ def main():
     if 'fx_h6on' in S:   # states saved by an older ROM can hold junk in the FX NMI bytes,
         w[S['fx_h6on']] = 0   # and the old four-channel window gradient on ch5-7 (poke
         w[S['hdmaen_shadow']] &= 0x1F   # before any frame runs: it scribbles CGRAM)
+    if 'hw_live' in S:   # the field hardware effects' RAM (hwfx.asm) may be junk in an older state
+        for adr in range(S['hw_live'], S['hw_ram_end']):
+            w[adr] = 0
     d.wait(5)
 
     def poke16(n, v, off=0):
