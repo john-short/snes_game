@@ -105,7 +105,11 @@ the `face` tag is re-shaded from the skull fitted to its painted eyes (`SKULL_EY
 `skull.FRONT` with levels mapped to S1, S2, S2, S3 (no S0 plane on the face), plus a hand nose (lit bridge stroke,
 shaded underside, dark nostril). Won: Rhee 3-0, Fenwick 3-0, Orme 3-0, Solenne 3-0, Brannock 2-1 (shipped;
 `PAINTERS` wraps their painters). Lost: Tobiah 0-3 (readers keep preferring the old map's beard and furrowed brow)
-and Vash 1-2 (forehead creases and a heavy brow carry his anger); both keep their old faces. `Scaled(p, k)` enlarges a head about
+and Vash 1-2 (forehead creases and a heavy brow carry his anger); both keep their old faces. The same pass over every other human face at 6 or below
+(Ama, Ambry, Corvane, Durrow, Hannah, Hob, Orla, Pell, Tamsin, Teo, Tidewife, Wick, Wren) won only the Tidewife
+(3-0); the hand-cleaned maps beat it 3-0 or 2-1 everywhere else (readers: "hard split lighting, blotchy pale
+patches"). Full-cast blind read after r15 (same strict prompt as r14): OVERALL 6 from all three readers, mean of
+per-face medians 6.2 (r14: 5.85); readers still name one shared human template and flat value range. `Scaled(p, k)` enlarges a head about
 (25, 20) without retyping its points (repaints came out smaller than the generator's heads). A painter
 with a hat, hood or spectacles paints them itself (`build` passes `spectacles=False`). Mouths read as open on every face
 until r13 because `rims()` darkened the skin pixel above any ink as if it were the jaw line; it now skips ink with
@@ -541,7 +545,7 @@ built at 8x on a skeleton and reduced, so proportions stay the same in every fra
    `m7='clock'` (formation flag 4) shows the Warden's clock face instead of the Argus (build/gfx/m7_clock.asm, bank
    $EB: tools/art/m7_clock.py, the Deep Clock art thread's painted face; the
    same colour segments, enemy art `m7:face`, and no turret: `M7NoTurretHdma`).
-   Enemies move by themselves (battle/bt_motion.asm, ARCHITECTURE "HDMA channels"): pictures breathe from the feet,
+   Enemies move by themselves (battle/bt_motion.asm, ARCHITECTURE "HDMA channels"): pictures breathe from the feet; a picture with a swinging part draws it on its own strip of scanlines at the bottom and registers (pivot line, k) in `painted_ch8.PENDULUM` (enemy_gfx writes EnemyGfxTable bytes 14-15);
    `b_fly` ones bob, attackers lunge 10 px and the hit one shakes. Nothing to add per enemy; the band is the
    picture's rows, so keep two enemies' pictures from sharing many rows where you can (the first slot owns a shared line).
    A boss fight in stages (the Warden) is several formations fought back to back by the script, each with a rule:
