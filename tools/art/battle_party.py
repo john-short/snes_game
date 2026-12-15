@@ -90,7 +90,7 @@ BATTLE_PAL = {
     'osk': ['#181018',
             '#7c7078', '#c4b8a8', '#ece4d0',           # pale muzzle, chest, throat
             '#3a3e58', '#848898', '#c8ccd8',           # grey fur, silvering (r2: bluer shadow, brighter silver)
-            '#583812', '#ac8430', '#e8c45c',           # oilskin (r2: a cleaner mustard)
+            '#3e2618', '#785030', '#b4885a',           # brown oilskin (r3: matches his portrait and field coat #785030)
             '#242434', '#48485c',                      # trousers
             '#6c3c1c', '#e8a428',                      # harpoon wood / amber eyes
             '#e8e8f0'],                                # silver muzzle, steel
@@ -210,7 +210,7 @@ IDLE = {
 # Per-hero tweaks for some shared poses (weapon angles that suit the weapon).
 POSE_EXTRA = {
     'mira': {1: dict(fe=(17, 25), fh=(12, 24), w=8)},
-    'tamsin': {11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=-45, tail=None),   # snap up to aim
+    'tamsin': {11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=None),   # snap up to aim (r3: a blur read as a glove)
                12: dict(pel=(26, 32), nk=(25, 21), hd=(24, 15), tilt=-0.15, fe=(19, 20), fh=(15, 14), w=40,
                         smoke=True, mouth=None),                                   # recoil: arm kicked up, smoke
                1: dict(fe=(17, 22), fh=(11, 20), w=0), 3: dict(fe=(15, 22), fh=(9, 22), w=0, flash=True),
@@ -222,7 +222,7 @@ POSE_EXTRA = {
              12: dict(fe=(14, 31), fh=(10, 35), w=-60), 1: dict(fe=(18, 24), fh=(13, 25), w=15),
              4: dict(fe=(18, 20), fh=(13, 16), w=45, be=(30, 23), bh=(33, 18), glow=False, wb=False),
              8: dict(fe=(21, 29), fh=(18, 26), be=(26, 29), bh=(23, 27), w=62),
-             7: dict(fe=(22, 16), fh=(21, 9), w=95)},
+             7: dict(fe=(27, 17), fh=(29, 10), w=95)},       # r3: wand raised behind the head, clear of the face
     'osk': {11: dict(fe=(20, 26), fh=(16, 27), w=-8, smear=None, streak=2),     # thrust: speed lines, no arc
             12: dict(pel=(22, 33), nk=(18, 23), hd=(15, 18), tilt=0.2, fe=(17, 28), fh=(13, 30), w=-20),
             3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
@@ -656,7 +656,8 @@ def pose_for(name, i):
         return p
     if i == 13:                # victory pump: the raised hand comes down 3 px, the body dips 1, eyes shut
         p = pose_for(name, 7)
-        for k, dy in (('fh', 3), ('fe', 2), ('hd', 1), ('nk', 1), ('pel', 1), ('fk', 0.5), ('bk', 0.5)):
+        # r3 review: 1-2 px read as jitter; a real dip (knees bend, 3 px) with the weapon pumped down 6
+        for k, dy in (('fh', 6), ('fe', 4), ('hd', 3), ('nk', 3), ('pel', 3), ('fk', 2), ('bk', 2), ('be', 3), ('bh', 3)):
             x, y = p[k]
             p[k] = (x, y + dy)
         p['eyes'] = 'shut'
@@ -725,18 +726,20 @@ def build():
 
 
 def hurt_palette():
-    """Every slot a red tone by brightness (ink stays dark); index roles match."""
-    lums = []
-    for i in range(16):
-        ls = []
-        for n in HEROES:
-            r, g, b = pal16(n)[i]
-            ls.append((r * 3 + g * 6 + b) / 10)
-        lums.append(sum(ls) / len(ls))
-    hurt = [(0, 0, 0)]
-    for i in range(1, 16):
-        lum = lums[i]
-        hurt.append((40, 0, 8) if i == O else (min(255, int(90 + lum * 0.75)), int(lum * 0.25), int(lum * 0.2)))
+    """The hit flash, one palette for all four (PAL_HURT): the ink outline stays and every material ramp keeps
+    its own dark / mid / light steps in red (r3, sprite review r2 P1: the old luma curve averaged the heroes and
+    clipped most slots to one bright red, a flat silhouette that read as missing graphics)."""
+    steps3 = [(104, 24, 36), (184, 52, 48), (240, 118, 96)]
+    steps2 = [(132, 32, 40), (214, 86, 70)]
+    hurt = [(0, 0, 0)] * 16
+    hurt[O] = pal16(HEROES[0])[O]
+    for grp in (SK, HR, CO):
+        for k, i in enumerate(grp):
+            hurt[i] = steps3[k]
+    for grp in (TR, AC):
+        for k, i in enumerate(grp):
+            hurt[i] = steps2[k]
+    hurt[LT] = (255, 214, 196)
     return hurt
 
 

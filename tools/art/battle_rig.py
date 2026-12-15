@@ -246,7 +246,7 @@ def weapon_post(f, kind):
             ray(fr, guard, u, 1, 11, LT, rn, CO[2])
             cleanup.put(fr, *P(guard, 11.5), CO[2])
         elif kind == 'harpoon':
-            ray(fr, hand, u, -9, 11, AC[0], rp, TR[1])     # dark wood, iron sheen: off the mustard oilskin (r3)
+            ray(fr, hand, u, -9, 11, TR[1], rp, HR[1])     # iron shaft, grey sheen: wood vanished on the brown oilskin (r3)
             tip = P(hand, 11)
             ray(fr, tip, u, 0.5, 5, LT, rn, HR[1])
             cleanup.put(fr, *P(P(tip, 2.5), 0, perp, 2), LT)
@@ -383,8 +383,8 @@ def draw_osk(f):
         path = [base, (base[0] + 4, base[1] - 1), (base[0] + 8, base[1] - 3)]
     else:
         path = [base, (base[0] + 4, base[1] + 2), (base[0] + 7, base[1] + 5), (base[0] + 8, base[1] + 9)]
-    hi.tube(path, 1.2, 1.6, HR)                  # r2: shorter, thinner, low and curved (read as a third leg)
-    hi.ellipse(path[-1], 1.4, 1.4, [HR[1], HR[2], LT])
+    hi.tube(path, 1.0, 1.6, [HR[0], HR[0], HR[1]])   # r3: shadow-side fur, tapering (the pale tail outshone the figure)
+    hi.ellipse(path[-1], 1.0, 1.0, [HR[0], HR[1], HR[1]])
     arm(f, 'b', CO, HR, r0=2.6, fist=2.0, cuff=[HR[0], HR[0], HR[1]])
     leg(f, 'b', TR, TR, r0=3.1, digi=True, paw=HR)
     coat_skirt(f, CO, 7, 1.0, hem=CO[0])
@@ -581,17 +581,17 @@ def motion_post(f):
                     if not 0.0 < t <= 1.0:
                         continue
                     # a crescent traced by the outer part of the weapon: 4 px thick at the blade, 1 px at its tail
-                    thick = 4.2 - 3.2 * t
+                    thick = 4.4 - 3.0 * t
                     if not length - thick <= r <= length + 0.7:
+                        continue
+                    if t > 0.85:                       # r3 review: a checker tail read as comb tines
                         continue
                     if t < 0.3:
                         c = core if r > length - 2.2 else mid
                     elif t < 0.6:
                         c = mid
-                    elif (x + y) % 2 == 0:
-                        c = tail
                     else:
-                        continue
+                        c = tail
                     if fr[y][x] == 0:
                         fr[y][x] = c
         f.pre.insert(0, arc)
@@ -641,6 +641,23 @@ KEEP = (O, LT)
 
 
 # ---------------------------------------------------------------------------
+def rim_light(c):
+    """Tamsin (r3 review: hair, coat and outline merged into one dark mass): her dark hair and coat pixels
+    just inside the outline on the lit upper-left side go up one ramp step, a 1 px rim of light."""
+    up = {HR[0]: HR[1], HR[1]: HR[2], CO[0]: CO[1], CO[1]: CO[2]}
+    out = cleanup.copy(c)
+    for y in range(1, H):
+        for x in range(1, W):
+            v = c[y][x]
+            if v not in up:
+                continue
+            for dx, dy in ((-1, 0), (0, -1)):
+                if c[y + dy][x + dx] == O and cleanup.get(c, x + 2 * dx, y + 2 * dy) == 0:
+                    out[y][x] = up[v]
+                    break
+    return out
+
+
 def render_frame(name, i):
     """-> (Fig, raw reduced, cleaned before stamps, auto frame before hand edits)"""
     f = Fig(name, i)
@@ -660,6 +677,8 @@ def render_frame(name, i):
         c[y][x] = raw[y][x]
     c = cleanup.outline(c, O, [SK, HR, CO, TR, AC])
     c = cleanup.lit_edge(c, SK[0], SK[1])
+    if name == 'tamsin':
+        c = rim_light(c)
     clean = cleanup.copy(c)
     for st in f.post:
         st(c)
