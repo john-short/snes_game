@@ -170,9 +170,14 @@ def draw():
     rsh = 4 + light * 2.2 + np.where(r > 61, -1.5, 0) + np.where(r < 56, -1.2, 0)
     rsh += 0.8 * np.cos(np.radians(th * 24)) * (r > 57) * (r < 60)
     img[rim] = R0 + np.clip(np.round(rsh[rim]), 0, 8).astype(int)
-    crown = (np.abs(dx) < 4) & (dy > 60) & (dy < 64)
-    img[crown] = R0 + 6
-    img[crown & (np.abs(dx) > 2.8)] = R0 + 2
+    # art r12 (still read as a pocket watch, 3/3): no winding crown; the rim is a great gear's toothed ring
+    # (the face is the Clock's own wheel), 30 teeth standing out from the brass, dark between them
+    tooth = (np.floor(th / 6.0) % 2) == 0
+    teeth = (r >= 60.5) & (r < 63.9) & tooth
+    gaps = (r >= 60.5) & (r < 62.5) & ~tooth
+    img[gaps] = 0
+    img[teeth] = R0 + np.clip(np.round(4 + light[teeth] * 2.5 - (r[teeth] - 60.5) * 0.6), 1, 8).astype(int)
+    img[teeth & (r >= 63)] = R0 + 1
 
     # hands: hour at a few minutes to XII, minute just short of it (the Clock
     # stopped at the last hour). Spade tips, counterweights, a centre boss.
