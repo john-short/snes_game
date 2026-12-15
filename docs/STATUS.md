@@ -927,6 +927,8 @@ What changed and why: docs/ECONOMY.md.
 - Battle party r6b (blind r6 6/6.5/6): solid tapered crescent smears, victory beat 2 hops 3 px, Pell's cast = wand
   raised high, Tamsin's cast = open palm with a light (pistol lowered), a 7 px pistol with a grip, Tamsin's brow and
   eyes in slate, Osk's victory harpoon behind his head.
+- Battle party r6c (sprite review r3 P1-3): slots 24 px apart (x 166-238); hurt/KO frames kept within centre+15 so
+  the rightmost hero no longer recoils off screen. Damage-number anchoring and the hurt flash went to the battle FX thread.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
