@@ -519,12 +519,44 @@ EmBuild:
  clc
  adc em_v
  sta em_rv
- plx
+ ; one entry for the run of lines with the same wave/sink bytes (a sink alone
+ ; is flat over the slot's band: an entry per line cost ~100 lines of CPU a
+ ; frame, and Corvane's yield ran at 30 fps, FX review r4)
+ A8
+ lda.l FX_WAVEH,x
+ sta em_s2
+ lda.l FX_WAVEV,x
+ sta em_s2+1
+ A16
  lda #1
  sta em_cnt
+-
+ inx
+ txa
+ cmp em_s1
+ bcs @plrun               ; the segment ends
+ lda em_cnt
+ cmp #127
+ bcs @plrun               ; (HDMA counts stop at 127)
+ A8
+ lda.l FX_WAVEH,x
+ cmp em_s2
+ bne +
+ lda.l FX_WAVEV,x
+ cmp em_s2+1
+ bne +
+ A16
+ inc em_cnt
+ bra -
++
+ A16
+@plrun:
+ plx
  jsr EmEmit
- inc em_y
  lda em_y
+ clc
+ adc em_cnt
+ sta em_y
  cmp em_s1
  bcc @pl
  jmp @seg

@@ -803,7 +803,7 @@ FX['aim'] = S(
     ('pose', 2), ('spawn', 'aim'), ('wait', 22), ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'),
     ('wait', 4), ('spawn', 'hit'), ('hitflash', 8), ('shake', 10), ('wait', 14), ('pose', 0), ('end',))
 FX['deadeye'] = S(
-    ('pose', 2), ('win', 1, W_LETTER, 28, 0, 0), ('tint', SUB_STAGE, 0x80, 6, 6, 6, 8),
+    ('pose', 2), ('tint', SUB_STAGE, CW_ALL, 8, 8, 8, 8),   # the stage dims while she aims (no top bar)
     ('spawn', 'aim'), ('wait', 28), ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'), ('flash', 24, 3),
     ('wait', 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('hitflash', 14), ('shake', 20), ('quake', 3, 10),
     ('wait', 18), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
@@ -961,9 +961,8 @@ FX['hit_gun'] = S(   # a gun's plain shot (GUN_ENEMIES): muzzle flash and smoke 
     ('wait', 2), ('untint', 4), ('end',))
 GUN_ENEMIES = ('Gun Drone', 'Bombard', 'Long Gun')   # plain attacks fire FX_HIT_GUN (EnemyGunTable)
 FX['item'] = S(('sfx', 'SHIMMER'), ('spawn', 'heal_up'), ('spawn', 'heal_glow'), ('wait', 24), ('end',))
-FX['boss_intro'] = S(
-    ('win', 1, W_LETTER, 40, 0, 0), ('tint', 0x20, 0x80, 0, 0, 0, 1), ('quake', 3, 30), ('wait', 30),
-    ('end',))
+FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top bar read as a missing
+    ('quake', 3, 30), ('wait', 30), ('end',))   # strip of backdrop, review r4 P1)
 FX['boss_outro'] = S(('winoff',), ('untint', 1), ('wait', 2), ('end',))
 FX['victory'] = S(('spawn', 'glim_up'), ('wait', 20), ('spawn', 'glim_spk'), ('wait', 20), ('end',))
 FX['crit'] = S(('flash', 18, 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('quake', 2, 8), ('end',))
@@ -974,11 +973,13 @@ def boss_common_end():
             ('mosaic', 0, 1), ('end',)]
 
 
-FX['bd_generic'] = S(   # machine / soldier: explosions, wave, mosaic, white-out
+FX['bd_generic'] = S(   # machine / soldier: explosions, it breaks up from the top, white-out
+    # (no mosaic or big wave: they act on all of BG1, so living enemies beside it broke into blocks
+    # on the gun deck; the white-out leaves BG3 alone so the windows don't wash: review r4 P1)
     ('flashslot', 40), ('sfx', 'CRIT'),
-    ('rect', 'bspark', 6, 5), ('rect', 'bexplode', 6, 6), ('quake', 2, 60), ('wave', 2, 30),
+    ('rect', 'bspark', 6, 5), ('rect', 'bexplode', 6, 6), ('quake', 2, 60),
     ('wait', 20), ('sfx', 'FIRE'), ('rect', 'bsmoke', 6, 5), ('wait', 20), ('sfx', 'DISSOLVE'),
-    ('mosaic', 12, 30), ('wave', 6, 40), ('tint', ADD_ALL, CW_ALL, 31, 31, 31, 30), ('wait', 30),
+    ('shred', 40, 1), ('rect', 'bexplode', 6, 6), ('tint', ADD_STAGE, CW_ALL, 31, 31, 31, 30), ('wait', 30),
     *boss_common_end())
 FX['bd_sink'] = S(      # crab / toad / isopod: shudders and sinks into sand or water
     ('flashslot', 30), ('sfx', 'CRIT'), ('rect', 'bspark', 5, 6), ('quake', 2, 30), ('wait', 24),
@@ -1001,9 +1002,13 @@ FX['bd_ghost'] = S(     # undead: fades to a pale ghost and unravels upward into
     ('rect', 'bwisp', 10, 5), ('wait', 20), ('sfx', 'DISSOLVE'), ('shred', 60, 1),
     ('tint', SUB_STAGE, CW_ALL, 6, 6, 2, 20), ('wait', 62), ('untint', 20), ('wait', 20), ('end',))
 FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he goes down on one knee
+    # (review r4: 12 px read as standing, and the fade to near black as a silhouette that vanished. Now
+    # he sinks 22 px - the legs fold under the band's bottom edge - holds there, dims only toward the deck's
+    # brown, and goes on a soft half flash)
     ('flashslot', 16), ('sfx', 'CLASH'), ('rect', 'bspark', 4, 3), ('quake', 2, 10), ('wait', 18),
-    ('sfx', 'THUD'), ('sink', 12, 24), ('wait', 30), ('paltint', 3, 3, 6, 48), ('rect', 'dustbig', 1, 10),
-    ('wait', 50), ('erase',), ('sink', 0, 1), ('wait', 12), ('end',))
+    ('sfx', 'THUD'), ('sink', 22, 20), ('rect', 'dustbig', 2, 8), ('quake', 1, 8), ('wait', 56),
+    ('paltint', 12, 9, 7, 40), ('wait', 40), ('flash', 10, 8), ('wait', 2), ('erase',), ('sink', 0, 1),
+    ('wait', 14), ('end',))
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
     ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
     ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 28, 20, 96), ('rect', 'glim_up', 6, 8),

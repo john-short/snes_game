@@ -636,6 +636,16 @@ merge, since an edit to the same line by two threads keeps both versions.
   - A hero's damage number is centred on b_x, top at b_y - 28 (over the head): with the heroes 24 px apart the old
     `b_x - 12` at foot level landed on the neighbour (sprite review r3).
   - The battle fades in over 8 frames (its own loop in StartBattle); the black before it is BtInit's load time.
+- **Battle FX review r4 fixes (Dec 15):**
+  - `mosaic` and `wave` act on all of BG1, i.e. every enemy: a boss death beside living enemies (gun deck) must
+    use slot-only ops (`shred`, `sink`, `paltint`, `flashslot`). bd_generic no longer mosaics.
+  - A white-out tint is ADD_STAGE (BG1 BG2 backdrop), never BG3: the windows washed white and popped back.
+  - No boss-intro letterbox: with the status box below, a lone top bar read as a missing strip of backdrop.
+  - BtDrawMember uploads one hero frame per video frame: BtInit now draws + flushes the queue NB_PARTY times so
+    every hero is in VRAM before the fade-in (boss entries showed shadows only for ~16 frames).
+  - EmBuild's wave/sink path wrote one HDMA entry per line (~100 lines of CPU): it now merges runs of equal
+    wave/sink bytes, so a sink alone costs a few entries. BtLerpEnemyPalL multiplies in hardware (the add
+    loop ran up to 32 times a component). Corvane's yield was at 30 fps from both.
 - **Mode 7 battles and FX colour/mosaic (Ch8 art r7):** BG1 is the Warden's (or Argus's) Mode 7 plane, so the
   `mosaic` op does nothing there (it broke the face into blocks). In the Warden's phase (formation flag 4) an
   additive `tint` is dropped: it replaced the ring's colour math, and BtM7Tick then added the ring gold over the

@@ -1295,15 +1295,15 @@ BtLerpEnemyPalL:
  inc a
 +
  sta t0
- lda #0
- ldy t5
- beq ++
--
- clc
- adc t0
- dey
- bne -
-++
+ A8                      ; |tgt - cur| * t5 (hardware multiply: the add loop ran up to 32
+ sta WRMPYA              ; times a component, ~45 per colour; Corvane's yield lagged)
+ lda t5
+ sta WRMPYB
+ A16
+ nop
+ nop
+ nop
+ lda RDMPYL
  lsr a
  lsr a
  lsr a

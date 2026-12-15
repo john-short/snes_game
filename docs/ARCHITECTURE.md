@@ -483,7 +483,7 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   generic per boss (battle_fx.py `BOSS_DEATH`). A dissolve waits while an Art's window shape is up (they share W1/W2).
 - Entry and intro: `BtTransition` calls `FxEntry`: an iris closing on the leader for normal fights, a torn
   sideways shear + mosaic + white burn for bosses (ch5/ch6 per-line HOFS); the world map and dark maps keep the
-  old mosaic fade (carry set). Boss intro: letterbox bars + quake while the name shows (FX_BOSS_IN/OUT).
+  old mosaic fade (carry set). Boss intro: a quake while the name shows (FX_BOSS_IN/OUT; no letterbox: a lone top bar read as a bug, review r4).
   Critical hits: burst sprite, white flash, a 6-frame freeze and gold damage digits (`pop_pal` = OBJ palette 4).
 
 ## Menus (bank $83)
