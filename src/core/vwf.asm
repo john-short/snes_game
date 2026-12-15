@@ -32,8 +32,8 @@ VwfMap:
  pha
  bra VwfOpenTm
 
-; VwfOpen without the tilemap: clear the canvas (same t0-t3) to print into while
-; nothing shows it; VwfSync, then DrawWindow + VwfMap show box and text at once
+; VwfOpen without the tilemap: clear the canvas (same t0-t3) to print into, with no wait (nothing
+; uploads until the caller's next frame, so a canvas on screen keeps its old text until then); VwfSync, then DrawWindow + VwfMap show box and text at once
 ; (battle captions and the results panel: FX review r4 blank windows).
 VwfPrep:
  php
@@ -52,8 +52,12 @@ VwfOpenC:
  sta vwf_w
  lda t3
  sta vwf_h
- jsl VwfClear            ; upload the blank canvas before showing it
+ jsl VwfClear            ; upload the blank canvas before showing it (VwfOpen; VwfPrep's canvas
+ lda 1,s                 ; may be on screen with old text: its blank goes up with the new text at the
+ lsr a                   ; caller's VwfSync, or a re-shown caption blanked for 1-2 frames: FX review r7 P1-2)
+ bcs +
  jsl VwfSync
++
  asl a
  asl a
  asl a

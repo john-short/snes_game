@@ -2045,6 +2045,11 @@ VpNexts:
  sta t0
  lda #21
  sta t1
+ lda 1,s
+ bne +
+ lda #28                  ; reached: "Level up!" now, not at the end (r7 P2-1: Next sat at 0)
+ sta t1
++
  lda vwf_y
  sta t2
  clc
@@ -2052,8 +2057,16 @@ VpNexts:
  sta t3
  jsr VpClearBox
  pla
+ pha
  ldx #160
  jsl VwfPrintNum
+ pla
+ bne +
+ lda #170
+ sta vwf_x
+ LPTR StrVpUp, ptr0
+ jsl VwfPrintStr
++
  plx
  rts
 
@@ -2171,16 +2184,10 @@ VpPartyRows:
 VpLevelPage:
  .ai16
  stx bt_cur
- ; the canvas off the map while the page is redrawn (it uploads over a few
- ; frames: the first showed the new header over the old rows, FX review r5)
- lda #1
- sta t0
- sta t1
- lda #30
- sta t2
- lda #VP_ROWS
- sta t3
- jsl DrawWindow
+ ; the old page stays up while the new one is drawn (no frame passes, so nothing uploads), then the
+ ; whole canvas goes up in one NMI (vwf_big). Uploaded over frames the first showed the new header over
+ ; the old rows (FX review r5); unmapped meanwhile, the panel showed blank for 1-2 frames (r7 P1-2).
+ jsl WaitFrame            ; any map upload out of the way first (it would cap that NMI's tiles at 48)
  lda #0
  sta t0
  lda #28
@@ -2305,8 +2312,12 @@ VpLevelPage:
  ldx #0
  jsl SpcSfx
 @wait:
+ A8
+ lda #1
+ sta vwf_big
+ A16
  jsl VwfSync
- jsr VpShow               ; box and the whole page in one map upload
+ jsr VpShow               ; (the same cells: box and page already up)
  lda #SFX_LEVELUP
  ldx #0
  jsl SpcSfx

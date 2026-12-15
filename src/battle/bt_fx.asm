@@ -684,9 +684,9 @@ FxScaleS:
 
 ; Battle end: hand ch6 and the windows back.
 ; Hurt flash for party member X (called from BtDrawMember every drawn frame).
-; For the first 4 frames of the 16-frame hit (b_hit >= 13) the hero's own OBJ palette
-; (0-3, BtLoadPal) is saved to FX_HURT and given a red cast in place (red + (31-red)/4,
-; green and blue x 3/4), skipping colours 0-1 so the ink outline and inner lines stay; the hero
+; For the first 6 frames of the 16-frame hit (b_hit >= 11) the hero's own OBJ palette
+; (0-3, BtLoadPal) is saved to FX_HURT and lit half-white for 2 frames, then given a mild red cast for 4
+; (red + (31-red)/4, green and blue x 3/4; FX_HURTF = 1 white, 2 red), skipping colours 0-1 so the ink outline and inner lines stay; the hero
 ; keeps their own colours and shading. Sprite review r3 P2-6 and battle FX r5: the old cast (green/blue / 2 for 9
 ; frames) turned every hero into one red silhouette. Then the saved palette goes back while the
 ; recoil pose plays on. Preserves X and Y.
@@ -701,11 +701,24 @@ FxHurtTint:
  asl a
  tax                     ; x = hero * 2
  pla
- cmp #14                 ; the hit's first 3 frames
- bcc @off
+ cmp #11                 ; the hit's first 6 frames (r7 P2-3: 3 frames were too short to register)
+ bcs +
+ jmp @off
++
+ ldy #1                  ; frames 1-2: half way to white (the impact)
+ cmp #15
+ bcs +
+ ldy #2                  ; frames 3-6: a warm red cast on the hero's own shading
++
+ tya
+ sta.l FX_HURTT+4
+ cmp.l FX_HURTF,x
+ bne +
+ jmp @done
++
  lda.l FX_HURTF,x
- bne @done
- lda #1
+ pha
+ lda.l FX_HURTT+4
  sta.l FX_HURTF,x
  txa
  asl a
@@ -713,18 +726,54 @@ FxHurtTint:
  asl a
  asl a
  tax                     ; x = hero * 32
+ pla
+ bne @from               ; already saved: start from the saved colours
  ldy #16
-@tint:
+-
  lda.l $7E0000 + pal_buf + 128 * 2,x
  sta.l FX_HURT,x
+ inx
+ inx
+ dey
+ bne -
+ txa
+ sec
+ sbc #32
+ tax
+@from:
+ ldy #16
+@tint:
+ lda.l FX_HURT,x
  cpy #15
- bcs @keep               ; colours 0-1 (transparent, ink outline) stay
+ bcs @put                ; colours 0-1 (transparent, ink outline) stay
+ sta.l FX_HURTT
+ lda.l FX_HURTT+4
+ cmp #2
+ beq @red
+ lda.l FX_HURTT
  lsr a                   ; half way to white, every channel ((c >> 1) + 15): a
  and #$3DEF              ; hit reads as a bright impact on the hero's own shading
  clc                     ; (the red casts read as a flat red silhouette: FX reviews
  adc #$3DEF              ; r3, r4); the same flash the enemies get
+ bra @put
+@red:
+ lda.l FX_HURTT          ; green and blue x 3/4, red + (31 - red) / 4: mild, so the shading holds
+ lsr a
+ lsr a
+ and #$1CE0
+ sta.l FX_HURTT+2
+ lda.l FX_HURTT
+ sec
+ sbc.l FX_HURTT+2
+ sta.l FX_HURTT
+ eor #$FFFF
+ and #$001F
+ lsr a
+ lsr a
+ clc
+ adc.l FX_HURTT
+@put:
  sta.l $7E0000 + pal_buf + 128 * 2,x
-@keep:
  inx
  inx
  dey
