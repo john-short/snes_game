@@ -10,6 +10,8 @@ Writes build/gfx/m7_clock.asm (included in bank $EF by src/main.asm):
   M7ClockMap        16x16 char numbers (place at plane tiles 40-55, like the Argus)
   M7ClockPal        colours 16-127 (224 bytes): the face lit gold (the ending turn)
   M7ClockPalDark    the same 112 colours, the face stopped and dark (phase 2 start)
+  M7ClockSteps      8 x 224 bytes: the dark-to-gold turn, step k = PalDark blended (k + 1) / 8 toward
+                    Pal (step 7 = M7ClockPal), for a DMA one step at a time (no CPU blending in battle)
 and build/gfx/m7_clock.png (preview: lit, dark, turned).
 
 Colour plan (same segments as the Argus, so the battle's per-palette hit flash
@@ -191,6 +193,12 @@ def to_tiles(img):
     return tiles, mp
 
 
+def blend(k):
+    """Step k of 8 from the dark face to the lit one ((k + 1) / 8 of the way; k = 7 is the lit palette)."""
+    t = (k + 1) / 8
+    return [tuple(int(round(a + (b - a) * t)) for a, b in zip(dk, lt)) for dk, lt in zip(palette(True), palette())]
+
+
 def placeholder(art):
     """An empty 8x8-cell enemy picture for 'm7:face' whose palette is colours 16-31 (the hands: slot 0),
     like m7_argus.placeholder, so the battle's hit flash and fade work on the face's hands."""
@@ -223,7 +231,8 @@ def main():
          f'M7CLOCK_TILES = {len(tiles)}',
          'M7ClockChr:', db(b''.join(tiles)), 'M7ClockMap:', db(bytes(mp)),
          'M7ClockPal:', db(gfx.palette_bytes(palette()[16:128])),
-         'M7ClockPalDark:', db(gfx.palette_bytes(palette(True)[16:128]))]
+         'M7ClockPalDark:', db(gfx.palette_bytes(palette(True)[16:128])),
+         'M7ClockSteps:', db(b''.join(gfx.palette_bytes(blend(k)[16:128]) for k in range(8)))]
     open(os.path.join(out, 'm7_clock.asm'), 'w').write('\n'.join(L) + '\n')
     preview(img, os.path.join(out, 'm7_clock.png'))
     print(f'm7 clock: {len(tiles)} tiles')

@@ -102,8 +102,8 @@ BATTLE_PAL = {
              '#e8fcf8'],                               # wand light
     'tamsin': ['#181018',
                '#a05c48', '#e0a880', '#f6d4b4',        # skin
-               '#141020', '#2c2840', '#545070',        # black hair, boots
-               '#1a2660', '#3654a8', '#7090d8',        # lieutenant's blue
+               '#141020', '#2c2840', '#686286',        # black hair, boots (r2: brighter sheen so the hair parts from the navy)
+               '#121626', '#2c3550', '#5a6684',        # naval navy: darker and greyer than Mira's sea-blue (ART_STYLE 2)
                '#9c9cb4', '#e8e8e0',                   # white breeches
                '#8c5c1c', '#e8c050',                   # gold
                '#fcfcf4'],
@@ -160,8 +160,11 @@ POSES = [
       w=80, mouth='open', glow=True, wb=True),
     # 5 hurt: knocked back, arms flung, eyes shut
     # (r2: real recoil: whole body thrown back to the right, head back, arms open)
-    P(pel=(28, 32), nk=(31, 22), hd=(33, 16), tilt=-0.45, fe=(25, 29), fh=(20, 31), be=(35, 28), bh=(39, 31),
-      fk=(24, 38), ff=(21, 43), bk=(31, 39), bf=(34, 46), eyes='shut', tail='tuck', w=150, mouth='open'),
+    # (r2c: sold by the silhouette, not the red flash: torso thrown back, head snapped back, back arm flung up
+    #  behind, weapon hand dropped low with the blade trailing down, the front foot off the ground.  The front
+    #  arm stays below the chin: at chest height it crosses the 3/4 face)
+    P(pel=(27, 32), nk=(31, 22), hd=(34, 15), tilt=-0.25, fe=(26, 31), fh=(20, 34), be=(38, 26), bh=(43, 23),
+      fk=(23, 37), ff=(19, 42), bk=(31, 39), bf=(34, 46), eyes='shut', tail='lash', w=215, mouth='open'),
     # 6 KO: lying on the ground, head toward the enemy
     P(pel=(29, 42), nk=(18, 42), hd=(12, 40), tilt=0.45, fe=(16, 45), fh=(12, 46), be=(23, 43), bh=(28, 44),
       fk=(35, 42), ff=(42, 45), bk=(36, 43), bf=(43, 46), eyes='shut', tail='flat', w=183),
@@ -201,7 +204,7 @@ POSE_EXTRA = {
              7: dict(fe=(22, 16), fh=(21, 9), w=95)},
     'osk': {3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
             2: dict(fe=(28, 22), fh=(32, 18)),
-            7: dict(fe=(20, 18), fh=(17, 11), w=80), 5: dict(w=110), 4: dict(wb=False, w=215),
+            7: dict(fe=(20, 18), fh=(17, 11), w=80), 4: dict(wb=False, w=215),
             6: dict(tilt=0.15, hd=(11, 40)), 9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
 }
 

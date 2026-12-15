@@ -23,7 +23,7 @@ can reuse the map with another PALETTE):
 
 CHARS = ' k.abcdewopqrYPH'
 
-PALETTE = ['#181018', '#203058',
+PALETTE = ['#181018', '#424c66',
            '#2a2a3c', '#4a4a5c', '#727484', '#9ea2ac', '#cacacc', '#ece6d6',
            '#3c2820', '#785030', '#a87848', '#d8b060', '#e0a020', '#9a6670', '#f8f0e0']
 
@@ -85,11 +85,6 @@ def pixels():
     return [[CHARS.index(ch) for ch in r] for r in rows]
 
 
-# Maro is told from Osk by more than colour: the near ear's tip folds over
-# (age), a long white chin tuft, no harness ring.
-MARO_EDITS = [(2, 13, '.....'), (3, 13, '.....'), (4, 13, '.cddk'), (5, 13, 'cdbadk'),
-              (34, 27, 'wwwwk'), (35, 27, 'ewwk'), (36, 28, 'wk')]
-
 
 # Expression variants for `Osk[expr]:` headers, as edits on the map above.
 # Near eye: rows 20-22, columns 20-23; far eye row 22, columns 31-32; brow
@@ -115,12 +110,118 @@ def pixels_expr(expr, img=None):
     return img
 
 
+# Maro and Ash have heads of their own, built like Osk's (osk_construct.py CANDIDATES 'MARO'/'ASH':
+# wolfhead.shape knobs): Maro old and heavy with a short blunt muzzle and low ears, Ash lean with a long
+# fine muzzle, tall ears and a notched one. The maps below are those reductions plus hand pixels.
+MARO_MAP = """
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kk............................................kk
+k..............................................k
+k..............................................k
+k............dk................................k
+k............dadk..............................k
+k............daadk....................ak.......k
+k............dPPadk..................akk.......k
+k............dPPPadk................abk........k
+k............dPPPPaadaaaak........aabbk........k
+k............dPPPPPaadccccaak....acbbbk........k
+k............aPPPPPPaddcceeccaaaacbbbkk........k
+k............aaPaaddeeeeeeedcccccbbbbk.........k
+k...........daadddddeeeeeeedddccccbbbk.........k
+k..........adddddddddeeeeeeedddccccbck.........k
+k..........acddddcccddeeeeeeddddcccbkk.........k
+k.........dddddddccccdddddddddddccckk..........k
+k........ddddddddccccccdddddddddccck...........k
+k.......ddddddddcccccccccddddddcccck...........k
+k......kddddddddccccckkkcccddddcccck...........k
+k.......dddddddcccccccYkkkccccdcccck...........k
+k......ddddddddccccccccYYkkwwwwdckkk...........k
+k....ddddddddddcccccccccckwwwwwwdYYk...........k
+k...kddddddddddeeccccccccwwwwwwwwddk...........k
+k....ddddddddddeeeecccccwwwwwwwwwwdk...........k
+k....ddddddddddeeeeeecccwwwwwwwwwwddk..........k
+k..kkddddddddddeeeeeeeewwwwwwwwwwwwddk.........k
+k....kdddddddddeeeeeeeewwwwwwwwwwkwwddk........k
+k.....dddddddddeeeeeeeewwwwwwwwwwkkHkck........k
+k.....kkkddddddeeeeeeeewwwwwwwwwwwkkkkk........k
+k........kkkkddcebbbbbekwwwwwwwwwcckkkk........k
+k............ddceeebbbbbkkwwwwwwccccckk........k
+k............acceeeddbbbbbkkkwwcccccck.........k
+k............acceeedddddbbbbcccckkckkk.........k
+k............acceeeddddddddddbccccbk...........k
+k...........rocceeddddddddddddbbbcok...........k
+k........rrrrroceeddddddddddddbbbboqok.........k
+k.....rrrrrrrqqoeedwwwwwwwwddddbboqqqqok.......k
+k..rrrrrrooqqqqqoddwwwwwwwdddddbbopppqqqook....k
+k.rrrrrqqooqqqqqqoddwwwwwwddddbboppppppqqqqook.k
+krrrqqqqqqoqqqqqqoddwwwwwdddkkboppppppppppqqqqok
+krrqqqqqqqooqqqqqqoddwwwwddkk.oppppppppppppppqqk
+kqqqqqqqqqqrrqqqqqoddwwwddkk.oppoppppppppppppppk
+kqqqqppppqrHorqqqqqoddwwddk.opppoppppppppppppppk
+kqpppppppqroorqqqqqoddwddkkopppooppppppppppppppk
+kpppppppppqrrrqqqqqqoddddk.oppoooppppppppppppppk
+kkppppppppqqqoqqqqqqoddddooppoooooppppppppppppkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+"""
+
+ASH_MAP = """
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+kk............................................kk
+k.........k....................................k
+k.........k....................................k
+k.........ak..........ak.......................k
+k.........ak..........ak.......................k
+k.........aak.........ak.......................k
+k.........kaak.......abk.......................k
+k..........aak.......abk.......................k
+k..........aPak......abk.......................k
+k........daPPak.....abbk.......................k
+k........dPPPPadaak.abbk.......................k
+k........dPPPPPdceeaccbk.......................k
+k.......adPPPPdeeeedccck.......................k
+k......acdPPadeeeeeeddck.......................k
+k.....accdaddddeeeeeeddck......................k
+k.....accaddccddeeeedddck......................k
+k....acccdccdcccddddddddck.....................k
+k....acccccddcccccPdddddck.....................k
+k....accccdddcccckcPcddddbk....................k
+k....kccccdddcccckkkkcccdkkk...................k
+k.....accddddcccccYYkkceeYYk...................k
+k.....kccddddcccccccYkwwekeek..................k
+k......acdddcccccccccPwwwweeeek................k
+k......kccddcccccccccwPwwwwweeedk..............k
+k.......adddeeccccccwwwwwwwwwweeek.............k
+k.......ddddeeeeecccwwwwwwwwwwwweeek...........k
+k.......kdddeeeeeeewwwwwwwwwwwwwwwkHk..........k
+k........dddeeeeeeeewwwwwwwwwwwwwwwkkk.........k
+k.......ddddeeeeeeeewwwwwwwwwwwwwwwckk.........k
+k.......kdddeeeeeeeeewwwwwwwwwwwwwcck..........k
+k........ddddeeeeeebbbbkkkkkkkkkkkkkk..........k
+k........dddkkkbbbbbbbbbbbbbccckkkk............k
+k........kkkk..abbbbbbbbbbbbbbbk...............k
+k..............accebbbddddddbbbk...............k
+k............rrocceeddddddddbbbbok.............k
+k.........rrrrrroceeddddddddbbbboqook..........k
+k.....rrrrrrrrrqqceewwwwwddddbboqqqqqook.......k
+k..rrrrrrooqqqqqqoddwwwwwddddbbopppqqqqqook....k
+k.rrrrrqqooqqqqqqqoddwwwwdddbboppppppppqqqqook.k
+krrrqqqqqqoqqqqqqqqodwwwddkkkoppppppppppppqqqqok
+krrqqqqqqqooqqqqqqqodwwwddk..opppppppppppppppqqk
+kqqqqqqqqqqrrqqqqqqoddwwdkk.oppopppppppppppppppk
+kqqqqppppqrHorqqqqqqodwddk.oppoopppppppppppppppk
+kqpppppppqroorqqqqqqodwddk.oppoooppppppppppppppk
+kpppppppppqrrrqqqqqqodddddoppooooppppppppppppppk
+kkppppppppqqqoqqqqqqqodddopppoooooppppppppppppkk
+kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
+"""
+
+
+def _map(m):
+    return [[CHARS.index(ch) for ch in r] for r in m.strip('\n').split('\n')]
+
+
 def pixels_maro():
-    img = pixels()
-    for y, x, s in MARO_EDITS:
-        for i, ch in enumerate(s):
-            img[y][x + i] = CHARS.index(ch)
-    return img
+    return _map(MARO_MAP)
 
 
 def image(palette=PALETTE, img=None):
@@ -132,24 +233,22 @@ def image(palette=PALETTE, img=None):
 
 
 # Elder Maro of the Varrin: Osk's build, fur gone white, a kelp-dyed shawl for the oilskin.
-MARO = ['#181018', '#203058',
+MARO = ['#181018', '#424c66',
         '#4a4850', '#76747c', '#a4a2a8', '#cecbcc', '#f0ece4', '#fcf8ec',
         '#1e3828', '#2e5a3e', '#4c8058', '#7aa87a', '#c88a2a', '#8a5a5a', '#fcf8ec']
 
 
 # Hask's other two elders. Senn: sandy fur, a heavy chin ruff and the good
 # blanket; Ash: charcoal fur, both ears up, a grey muzzle.
-SENN = ['#181018', '#203058',
+SENN = ['#181018', '#424c66',
         '#4a3420', '#7a5834', '#a6804e', '#c8a46c', '#e4c896', '#f4e8cc',
         '#4a1a1a', '#7c2c26', '#a84a34', '#d07a48', '#d89a30', '#9a6670', '#fcf4e0']
 SENN_EDITS = [(34, 26, 'wwwwwk'), (35, 26, 'ewwwk'), (36, 27, 'ewk'), (2, 13, '.....'), (3, 13, '.....'),
               (4, 13, '.cddk'), (5, 13, 'cdbadk')]
-ASH = ['#181018', '#203058',
-       '#26262c', '#3e3e48', '#585864', '#767684', '#9696a4', '#c8c6c2',
-       '#1c2430', '#2e3a4c', '#465870', '#6a7e98', '#e0a020', '#8a5a64', '#f0ece4']
+ASH = ['#181018', '#424c66',
+       '#2a2420', '#443a34', '#605248', '#7e6c5e', '#a08c7a', '#cabca8',   # grizzled ash-brown: not Osk's grey
+       '#2a1416', '#4a2224', '#6e3632', '#94523e', '#e0a020', '#8a5a64', '#f0ece4']   # oxblood coat: not Osk's brown or the slate
 
-ASH_EDITS = [(14, 21, 'ee'), (15, 20, 'eee'), (16, 21, 'ee'), (17, 21, 'e'), (19, 22, 'w'), (20, 22, 'w'),
-             (21, 23, 'w'), (22, 23, 'w'), (23, 24, 'e'), (9, 22, 'ee'), (10, 23, 'ee')]
 
 
 def shift_rows(img, rows, x0, dx):
@@ -184,10 +283,8 @@ def pixels_senn():
 
 
 def pixels_ash():
-    """Ash: lean, with a long narrow muzzle and a thin neck."""
-    img = shift_rows(pixels(), range(23, 35), 30, 3)
-    return pixels_edit(ASH_EDITS + [(23, 8, '..'), (24, 8, '..'), (26, 8, '..'), (27, 7, '...'),
-                                    (28, 8, '..'), (25, 9, '.')], img)
+    """Ash: lean, long narrow muzzle, tall ears (one notched), a scar through the near eye."""
+    return _map(ASH_MAP)
 
 
 if __name__ == '__main__':
