@@ -20,16 +20,17 @@
 #def QA k4{Q} k-3{Q} k-5{Q} k4{Q} k4{Q} k2{Q} k-5{Q} k-3{Q} k2{Q} k-5{Q} k2{Q} k2{Q} k4{Q} k-1{Q} k4{Q} k4{Q}
 #def QB k4{Q} k3{Q} k2{Q} k1{Q} k0{Q} k-1{Q} k0{Q} k-1{Q}
 #ch 1
-; the Keeper's Song inverted, on the trumpet (q8: short gates click on it)
+; the Keeper's Song inverted, on the trumpet (q8: short gates click on it; `&`
+; slurs each phrase so only its first note keys on: re-keys clicked, audio r1 P2)
 @brass q8 v84 p9 l4 E1 V20,7,40
 r2. r2.
 L
-o5 e4 o4 b4 g4 | a2 o5 c4 | o4 b4 g4 d4 | e2. |
-o5 e4 o4 b4 g4 | f+4 g4 a4 | b4 o5 d4 o4 a4 | o5 c2. |
-o5 d4 o4 a4 f+4 | g2 b4 | a4 f+4 c4 | d2. |
-o5 e4 o4 b4 g4 | f+4 e4 d+4 | e4 g4 b4 | e2. |
+o5 e4 & o4 b4 & g4 & | a2 & o5 c4 & | o4 b4 & g4 & d4 & | e2. |
+o5 e4 & o4 b4 & g4 & | f+4 & g4 & a4 & | b4 & o5 d4 & o4 a4 & | o5 c2. |
+o5 d4 & o4 a4 & f+4 & | g2 & b4 & | a4 & f+4 & c4 & | d2. |
+o5 e4 & o4 b4 & g4 & | f+4 & e4 & d+4 & | e4 & g4 & b4 & | e2. |
 @fiddle v56 V24,7,40
-o5 b2. a2. ^2. g2. ^2. f+2. g2. f+2. @brass v84 V20,7,40
+o5 b2. & a2. ^2. & g2. ^2. & f+2. & g2. & f+2. @brass v84 V20,7,40
 #ch 2
 @horn q8 v50 p13 l2. E1
 r r

@@ -178,13 +178,23 @@ done:
   end
 
 script b6_hannah
+  if RIME_LIT -> np0
   text "Hannah: Keep the tower on your bow and sail by night, keeper. The ice talks before it breaks. Your lantern mast will show you where it's thin."
   text "Hannah: I'll be here. Somebody has to cook for this lot, and they can't be trusted with a fire."
   end
+np0:
+  text "Hannah: You came back down off the ice. Good. Sit by the fire a minute, keeper, before your fingers fall off."
+  end
+
 
 script b6_wick
+  if RIME_LIT -> np0
   text "Wick: Tern's company, holding the Shelf edge. Not against you. Against whatever comes over the Gate after you. That's my own order, keeper. I wrote it myself."
   end
+np0:
+  text "Wick: I've logged the Rime Light as relit by the keeper, against orders. Then I crossed out 'against orders'. Then I wrote it back in. It's true either way."
+  end
+
 
 # ---------------------------------------------------------------------------
 # Brindle: the morning after (s6_tolle_init calls this when the bed scene is done)
@@ -253,13 +263,19 @@ script b6_home
   text "Downstairs, something hisses and smells of smoke, and Rhee says a word Mira didn't know she knew."
   text "Hob: There. Somebody's burned the porridge. Go on. Your crew's on the beach. Go and find Liss's tower."
   setflag S6_TOLD
+  clrflag TEO_INN
 out:
   ret
 
 script b6_crew
+  if RIME_LIT -> np0
   if IB_TALKED -> named
   text "Sailor: We held, keeper. Then we were beaten. Wick wrote it all down. He says it's the best page in the book."
   end
 named:
   text "Sailor: She read our names out. All six. Off the back of a schoolboy's notebook, in the snow. I'd have followed her off the ice cliff after that."
   end
+np0:
+  text "Sailor: Saw the Rime go up from here. The whole Shelf went blue for a breath. Wick had us stand to attention for it."
+  end
+

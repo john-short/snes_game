@@ -185,13 +185,13 @@ def study():
     for x in (3, 4, 8, 9, 10):
         m.set(x, 3, 'shelf_top'); m.set(x, 4, 'shelf_bot')
     m.set(STUDY_STAIR[0], STUDY_STAIR[1], 'wstairs_up')
+    m.rect(4, 5, 5, 3, 'rug')
     m.set(6, 6, 'desk'); m.set(7, 6, 'chair'); m.set(5, 6, 'candles')
-    m.rect(4, 7, 5, 2, 'rug')
     m.block(9, 7, [['table_l', 'table', 'table_r']])
     m.set(10, 6, 'chair'); m.set(10, 8, 'stool')
     m.set(3, 6, 'dresser'); m.set(3, 8, 'plant'); m.set(3, 9, 'basket')
     m.set(12, 8, 'trunk'); m.set(12, 9, 'crate'); m.set(11, 4, 'lamp')
-    m.npc(6, 5, 'solenne', 'down', 'still', 'vs_solenne')              # 1
+    m.npc(6, 5, 'solenne', 'down', 'still', 'vs_solenne', 'unless L6_SOLENNE_UP')  # 1
     m.sign(6, 6, 'vs_desk')
     m.trigger(STUDY_STAIR[0], STUDY_STAIR[1], 'vs_stair')
     m.init = 'vs_init'

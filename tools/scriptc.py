@@ -527,8 +527,11 @@ class Compiler:
                 out.append(self.target(a, 1, where))
             elif c == 'choice':
                 out.append(self.target(a, 0, where))
-            elif c == 'music':
-                sym8('SONG_' + a[0].upper())
+            elif c == 'music':                       # music SONG | none | fade (1.3 s fade out)
+                if a[0] == 'fade':
+                    b(255)
+                else:
+                    sym8('SONG_' + a[0].upper())
             elif c == 'sfx':
                 sym8('SFX_' + a[0].upper())
             elif c in ('wait', 'shake'):
