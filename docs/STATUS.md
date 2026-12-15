@@ -846,6 +846,10 @@ What changed and why: docs/ECONOMY.md.
 - r7 (Ch7 art r2 P2-6): the Long Gun is `navalgun:long` (a four-truck naval carriage; the Ch6 Bombard keeps the
   sledge), the Gun Captain is drawn at 54 px (1.35x; `captain:marine`), Corvane keeps the 60 px human-boss
   allowance, and `meridian_guns` places the Captain between the two guns (pos override) instead of on gun 2.
+- r8 (portrait costume pass, Dec 15): Proctor Fenwick has his own sheet (`fenwick`, palette 44 plum, spectacles;
+  lantern_1 and the ending), Brannock a red sash (`sash` is now 2 px wide), Tamsin's hair and skin one step lighter
+  to match battle. Vash keeps epaulettes and buttons: a gold sash between them read as a 'Z' at 16 px. Orla's song
+  picture: a four-value robe with folds, lit brass hair, a warm rim from the dial (Ch8 art r3).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

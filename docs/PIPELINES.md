@@ -444,7 +444,7 @@ light from the upper left. `chars.py` is the old kit, kept only for the old batt
    lower on the step frames). Always build frames through `sheet_frames` when you want what ships.
 6. No two named people share a sheet (sprite review r1): change the hair, extras or palette. The Hask Varrin use
    palettes 22-25, never Osk's palette 1. Palette 26 is Ambry's crimson coat (canon, the portrait matches), 32 Novice
-   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`), 35 Lieutenant Brask (`brask`, Ch7 deck). 36-41: Elder Senn, Elder Ash, Tobiah, Sergeant Brannock, Captain Orme, Hannah (own sheets, from their portraits). A speaker in faces.txt should have a sheet that matches its portrait: render both side by side before a palette change. `hound_frames` is the only
+   Ama, 33 Captain Durrow, 34 Wick Aldous (sheets `durrow`, `wick`; both were `officer`), 35 Lieutenant Brask (`brask`, Ch7 deck). 36-41: Elder Senn, Elder Ash, Tobiah, Sergeant Brannock, Captain Orme, Hannah (own sheets, from their portraits). 42 Nell, 43 village women, 44 Proctor Fenwick (`fenwick`). A diagonal belt or sash next to epaulettes and a belt can read as a letter ('Z', '12') at 16 px: check the down frame at 1x. A speaker in faces.txt should have a sheet that matches its portrait: render both side by side before a palette change. `hound_frames` is the only
    custom sheet left (`CUSTOM_FRAMES`).
 7. Cutscene poses: list the sheet in `POSE_SHEETS` (tools/art/emotes.py) and it gets 8 more frames (9-16: kneel,
    sit, lie, armsup, lookup, hurt, bow, surprise), derived from its own down, up and side frames. `PoseFrame`

@@ -285,7 +285,7 @@ script e8_ep_veil
   spawn 12 novice 23 19 up
   spawn 13 villager_f2 25 19 up
   spawn 14 solenne 27 17 left
-  spawn 15 proctor 17 19 right
+  spawn 15 fenwick 17 19 right
   music veil
   fadein
   text "Veil."
