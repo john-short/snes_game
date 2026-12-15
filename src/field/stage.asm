@@ -1518,7 +1518,7 @@ StTintRegs:
  lda st_tint
  cmp #3
  bcc @half
- ; 3-5 warm1-3 (art r10, the heart's lamps): a full add of a warm colour on BG1 BG2 and the backdrop,
+ ; 3-6 warm1-4 (art r10, the heart's lamps): a full add of a warm colour on BG1 BG2 and the backdrop,
  ; one step per lit lamp (sprites and the text keep their colours)
  lda #$23
  sta cgadsub_shadow
@@ -1567,9 +1567,9 @@ StTintRegs:
  A16
  rts
 
-TintWarmR: .db 3, 4, 6
-TintWarmG: .db 1, 2, 3
-TintWarmB: .db 0, 0, 0
+TintWarmR: .db 2, 3, 4, 5     ; art r11: one step per lamp, R:G 2, 1.5, 1.33, 1.25: orange toward lantern gold, XII the biggest
+TintWarmG: .db 1, 2, 3, 4
+TintWarmB: .db 0, 0, 0, 0
 
 ; ---------------------------------------------------------------------------
 ; The vista: the Mode 7 sea from above. The camera eases from (x0, y0) at

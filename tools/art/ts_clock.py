@@ -1994,7 +1994,7 @@ HOURS = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', '
 ROMAN = {w: _roman(w) for w in HOURS}
 
 
-def face_decal(r=128):
+def face_decal(r=128, minute=210):
     """The clock face the Warden fights on: a brass bezel, a black ground with
     a gold chapter ring with all twelve Roman numerals, an hour bar inside
     the ring at each hour, minute ticks, the two hands stopped at a quarter to
@@ -2078,8 +2078,9 @@ def face_decal(r=128):
         out[m] = col
         out[m & (across > wid - 1)] = colk
     hand(-100, r - 50, 7.5, GOLD[1], GOLD[0])     # art r7: heavier hands (they read as needles)
-    hand(210, r - 28, 5, GOLD[1], GOLD[0])       # art r9: ten to twelve (the minute hand left IX for its stand)
-    for (ang_deg, L_) in ((-100, r - 50), (210, r - 28)):          # a dark spine down each
+    hand(minute, r - 28, 5, GOLD[1], GOLD[0])    # art r9: ten to twelve (the minute hand left IX for its stand);
+    # art r11: minute=-90 is the finale's 'turned' state (both hands at twelve)
+    for (ang_deg, L_) in ((-100, r - 50), (minute, r - 28)):          # a dark spine down each
         t = math.radians(ang_deg)
         along = dx * math.cos(t) + dy * math.sin(t)
         across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
@@ -2562,7 +2563,7 @@ def rooms():
     face = face_decal(128)
     stands = STAND_CELLS                                          # twelve, three, six, nine
 
-    def stand_pool(fx, fy):
+    def stand_pool(fx, fy, face=face):
         # art r9 (the finale lamps never lit): a lit stand's warm pool on the dial, the face's own pixels two
         # or three steps up the cloth palette's warm greys (one, dithered, at the edge); same palette, so no mixed tiles
         pw, ph = 48, 20
@@ -2588,6 +2589,16 @@ def rooms():
         lit_dec.append([stand_pool(fx, fy), (fx - 10, fy - 47, lampstand_decal(lit=True))])   # the pool's only
         lit_cells.append(sorted({(x // 16, y // 16) for x in range(fx - 7, fx + 9) for y in range(fy - 46, fy - 33)}
                                 | {(x // 16, y // 16) for x in range(fx - 24, fx + 24) for y in range(fy - 8, fy + 12)}))
+    # art r11 ("And the Deep Clock turns" changed nothing on screen): the minute hand jumps from X to XII, so both
+    # hands stand at twelve. The alt repaints only the cells where the two faces differ, with every lamp lit
+    turned = face_decal(128, minute=-90)
+    fa, fb = np.array(face.px), np.array(turned.px)
+    ox, oy = C(16.5) - 128, C(18.5) - 128
+    ys, xs = np.nonzero(fa != fb)
+    turn_cells = sorted({((x + ox) // 16, (y + oy) // 16) for x, y in zip(xs.tolist(), ys.tolist())})
+    turn_dec = [(ox, oy, turned), (C(16) + 5, C(18) - 12, chair_decal())]
+    for (fx, fy) in STAND_FEET:
+        turn_dec += [stand_pool(fx, fy, turned), (fx - 10, fy - 47, lampstand_decal(lit=True))]
     R['clock_heart'] = dict(
         w=32, h=34, seed=871, kind='plate', wall='works', mass='pit', void_mass='pit',
         floor=[('ell', C(16.5), C(18.5), C(9), C(9)), ('rect', C(15), C(27), C(18), C(34))],
@@ -2600,8 +2611,12 @@ def rooms():
         block=[(C(16) + 6, C(18), C(17) + 10, C(19) + 8)] + [(C(x), C(y), C(x + 1), C(y + 1)) for (x, y) in stands],
         treads=[('rect', C(15), C(27), C(18), C(34))],
         # the finale (ending.evt e8_after): three lamps lit, then Orla's at twelve
-        alts=[('lit3', dict(decals=sum(lit_dec[1:], [])), sorted(set(sum(lit_cells[1:], []))), 'set'),
-              ('lit4', dict(decals=lit_dec[0]), lit_cells[0], 'set')],      # Orla's at twelve, after lit3
+        # art r11: one alt per lamp (III, VI, IX in the order the party reach them), then Orla's XII, then the turn
+        alts=[('lit_iii', dict(decals=lit_dec[1]), lit_cells[1], 'set'),
+              ('lit_vi', dict(decals=lit_dec[2]), lit_cells[2], 'set'),
+              ('lit_ix', dict(decals=lit_dec[3]), lit_cells[3], 'set'),
+              ('lit4', dict(decals=lit_dec[0]), lit_cells[0], 'set'),       # Orla's at twelve
+              ('turned', dict(decals=turn_dec), turn_cells, 'set')],
     )
     return R
 

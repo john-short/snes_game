@@ -53,7 +53,7 @@ EMOTES = {'excl': 0, 'question': 1, 'dots': 2, 'sweat': 3, 'anger': 4, 'music': 
 POSES = {'kneel': 0, 'sit': 1, 'lie': 2, 'armsup': 3, 'lookup': 4, 'hurt': 5, 'bow': 6, 'surprise': 7,
          'none': 255}    # PoseFrame order (tools/art/emotes.py, build/gfx/poses.inc)
 VISTAS = {'skerry': 0, 'gale': 1, 'mire': 2, 'lantern': 3, 'rime': 4, 'five': 5}
-TINTS = {'off': 0, 'sepia': 1, 'night': 2, 'warm1': 3, 'warm2': 4, 'warm3': 5}   # warm1-3: full add, BG only
+TINTS = {'off': 0, 'sepia': 1, 'night': 2, 'warm1': 3, 'warm2': 4, 'warm3': 5, 'warm4': 6}   # warm1-4: full add, BG only
 # Dialogue box text area (variable-width font, tools/art/font.py)
 LINE_PX = 206            # usable width in pixels
 LINES_PER_PAGE = 3
