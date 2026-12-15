@@ -119,6 +119,15 @@ merge, since an edit to the same line by two threads keeps both versions.
   the stats too. The play bots tap A through victory, so battle-end messages last ~10 frames in their screenshots.
 
 ## Graphics traps
+- CGRAM writes must finish inside vblank. HDMA ch4 (the window gradient) writes CGADD on every picture line, even
+  under forced blank, so a palette or queued colour upload that runs past line 224 (an NMI held off by a long
+  main-loop DMA, or a heavy upload frame) lands on the wrong colours and stays until the next whole upload (r9:
+  ep_veil green after the flood, the Veil study's yellow backdrop). The NMI now skips colours when late and sends
+  queued colours before VRAM; FadeIn re-sends the palette. The gate's `--full` palette check catches new leaks.
+- A big VWF clear beside a BG3 map upload: only 48 tiles a frame went up, so the box showed the old page with its
+  first 48 tiles blank for a frame (read as "a half-line at the box top"). The NMI now sends the canvas first.
+- Colour math (the white of `fadewhite`, tints) never reaches OBJ palettes 0-3 (hardware). `fadewhite`/`whitein`
+  brighten sprite slots 4-7 in pal_buf themselves (stage.asm `StObjWhite`); new full-screen colour effects must too.
 - Colours collapse at 5 bits a channel (vc_kit.q15 keeps the top 5 bits): `#2e281e` and `#28281c` both become
   (41, 41, 24), an olive. A dark brown ramp needs R, G and B at least 8 apart per step or it turns grey-green on
   the SNES (the Halvard's wet planks did). Check `q15(hx(c))` of a new ramp before painting with it.
@@ -1039,6 +1048,12 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Mode 7 battles (FX review r6): a Mode 1 band shows black wherever no window covers it (BG1/BG2 have nothing
   there). Switch a band in (`m7_top`, `bt_mcur`) only once its window and text are mapped, keep each band's lines
   fully covered by windows (the list's description box is full width in Mode 7), and leave lines 0-7 in Mode 7.
+- `VwfPrep` doesn't wait: its cleared canvas uploads with the new text at the caller's `VwfSync`. It used to sync
+  the blank, so a caption re-shown on screen (target names under the ally cursor) blanked for 1-2 frames (FX r7).
+  A pending BG3 map upload caps the next NMI at 48 tiles: MsgShow flushes it first so a caption goes up whole.
+- Results level-up pages are drawn with no frame passing (the NMI uploads nothing while `nmi_ready` is 0), then
+  `vwf_big` lets one NMI send the whole 196-tile panel canvas (cap 200, only when the map isn't going up too).
+  There's no room for a second panel canvas; unmapping it meanwhile showed a blank panel (FX review r7).
 - HDMA ch7's per-line CGADSUB is indirect: it reads `cgadsub_hdma` (copied by the NMI), never `cgadsub_shadow`.
   Read live, a mid-frame tint/flash switch met the previous frame's COLDATA: Deadeye's one fully black frame.
 - The Warden's face phase must not use the Argus beam cone (`M7WedgeHdma`, light-element tint): it cut the stop's

@@ -476,6 +476,8 @@ script e8_ep_stone
   boxtop off
   if EP_STONE -> again
   setflag EP_STONE
+  # a step aside so the stone shows between them: from the reading tile she stood in front of it (review r9)
+  move player aside_right face_up
   face 10 up
   text "LISS TOLLE, it says, the way it always has. Under it, cut new and deep, in square capitals that took Hob two days: KEEPER OF THE RIME LIGHT. SHE KEPT THE SONG."
   face 10 right

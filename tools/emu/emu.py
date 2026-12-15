@@ -118,6 +118,11 @@ class Emulator:
         L.retro_serialize_size.restype = C.c_size_t
         L.retro_serialize.restype = C.c_bool
         L.retro_unserialize.restype = C.c_bool
+        self._palcheck = int(os.environ.get('LS_PALCHECK', '0') or 0)
+        self._pleaks = 0
+        if self._palcheck:
+            import json
+            self._psym = {k: v & 0x1FFFF for k, v in json.load(open(os.path.splitext(rom)[0] + '.sym')).items()}
 
     # ---- callbacks ----
     def _env_cb(self, cmd, data):
@@ -176,8 +181,64 @@ class Emulator:
         if buttons is not None:
             self.set_buttons(*buttons)
         for _ in range(frames):
+            if self._palcheck and self.frames_run % self._palcheck == 0:
+                self.palcheck()
             self.lib.retro_run()
             self.frames_run += 1
+
+    def palcheck(self):
+        """Palette-leak check (LS_PALCHECK=N: every N frames). CGRAM should equal pal_buf whenever the field is
+        fully lit and no upload is pending. Run one frame as is, then the same frame from the same state with a
+        forced whole-palette upload (pal_dirty): any pixel that differs means a colour in CGRAM was not the one
+        in pal_buf (a stray CGRAM write, review r9: ep_veil green after the flood). Field only (battles and
+        vistas write CGRAM by design). Logged to LS_PALCHECK_LOG (default stderr) with both frames saved."""
+        y = self._psym
+        w = self.wram
+        if w is None or self.frame is None:
+            return
+        if (w[y['inidisp_shadow']] != 0x0F or w[y['pal_dirty']] or w[y['bt_active']] or w[y['vista_on']]
+                or not w[y['nmi_ready']]):
+            return
+        st = self.save_state()
+        frame, fr = self.frame, self.frames_run
+        self.lib.retro_run()
+        a = self.frame
+        self.load_state(st)
+        self.wram[y['pal_dirty']] = 1
+        self.lib.retro_run()
+        b = self.frame
+        self.load_state(st)
+        self.frame = frame
+        if a == b:
+            return
+        # rows the extra upload itself pushed past vblank come out black (forced blank) in b: not a leak
+        imgs = []
+        for data in (a, b):
+            self.frame = data
+            imgs.append(self.image().convert('RGB'))
+        self.frame = frame
+        ia, ib = imgs
+        W, H = ia.size
+        pa, pb = ia.tobytes(), ib.tobytes()
+        rb = W * 3
+        if not any(pa[r * rb:(r + 1) * rb] != pb[r * rb:(r + 1) * rb] and any(pb[r * rb:(r + 1) * rb])
+                   and any(pa[r * rb:(r + 1) * rb]) for r in range(H)):
+            return
+        mid = self.wram[y['map_id']] | self.wram[y['map_id'] + 1] << 8
+        out = os.environ.get('LS_PALCHECK_OUT', '/tmp/palcheck')
+        os.makedirs(out, exist_ok=True)
+        msg = f'PALLEAK frame {fr} map {mid}: CGRAM differs from pal_buf ({out}/leak_{fr}_a/b.png)'
+        log = os.environ.get('LS_PALCHECK_LOG')
+        if log:
+            open(log, 'a').write(msg + '\n')
+        else:
+            sys.stderr.write(msg + '\n')
+        if self._pleaks < 20:
+            for tag, data in (('a', a), ('b', b)):
+                self.frame = data
+                self.screenshot(f'{out}/leak_{fr}_{tag}.png')
+            self.frame = frame
+        self._pleaks += 1
 
     def press(self, *names, frames=2, release=2):
         """Hold buttons for `frames` frames, then release for `release` frames."""

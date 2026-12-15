@@ -295,13 +295,16 @@ FxTblInit:
 ; into a growing sine (BG1/BG2 HOFS per line on ch5/ch6), the mosaic swells and
 ; it burns out to white. On the world map (Mode 7, ch4-6 busy) and dark maps
 ; (the lantern owns the windows) the old mosaic fade is used instead (carry
-; set on return: the caller does it).
+; set on return: the caller does it). Night maps (map flag 8) too: their light owns the colour math.
 ; ---------------------------------------------------------------------------
 FxEntry:
  php
  AI16
  sta fx_s+30
  lda world_on
+ bne @old
+ lda map_flags            ; night maps (the Kestrel's lamp pool): giving the light's windows to the iris lit the
+ and #8                   ; whole room for a frame before it closed (cutscene review r9, third round)
  bne @old
  A8
  lda hdmaen_shadow
@@ -447,6 +450,10 @@ FxIris:
  jsl WaitFrame
  jmp FxWipeOff
 
+; FxTear's burn level per frame (0-20, COLDATA red; green and blue follow): flash, glow, burn
+FxTearBurn:
+ .db 20, 20, 18, 16, 13, 11, 9, 8, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 8, 10, 12, 14, 16, 18, 20, 20, 20, 20, 20
+
 ; boss tear: HOFS per line on ch5 (BG1) and ch6 (BG2), mode 2, from the camera
 FxTear:
  .ai16
@@ -554,19 +561,13 @@ FxTear:
  A8
  stz mosaic_shadow
  A16
+ ; the burn per frame (FxTearBurn): a flash first, so the shear reads as the fight starting and not as a broken
+ ; screen (cutscene review r9: Meridian stern 3/3, Lantern top 2/3), a low glow under the tear, then the burn.
+ ; Half-white at most: a full white dimmed to black passed through a flat mid-grey (review r8, Lantern top)
  lda 1,s
- sec
- sbc #20
- bpl +
- lda #0
-+
- asl a
- asl a
- asl a
- cmp #21                  ; half-white at most: a full white dimmed to black passed through a flat mid-grey
- bcc +                    ; frame that read as a glitch (cutscene review r8, Lantern top)
- lda #20
-+
+ tax
+ lda.l FxTearBurn,x
+ and #$00FF
  ; Ch8 art r13 (the heart's entry: a flat grey flash, 3/3 read it as a glitch): the burn is lantern gold,
  ; not white (red full, green 5/8, blue 1/4), so the dimming after it goes amber, not grey (Ch8 art r14: green
  ; 3/4 and blue 3/8 dimmed through a muddy olive, 2/3)
@@ -594,10 +595,10 @@ FxTear:
  A8
  sta coldata3_shadow
  A16
- ; ... and the sprites leave as the tear opens (frame 8): they stayed crisp over the shear, the mosaic and the
- ; burn, so the screen read as broken (Ch8 art r13, 3/3). Battle setup turns OBJ back on.
+ ; ... and the sprites leave under the opening flash (frame 2): they stayed crisp over the shear and the burn,
+ ; so the screen read as broken (Ch8 art r13, 3/3; r9: still crisp at frame 8). Battle setup turns OBJ back on.
  lda 1,s
- cmp #8
+ cmp #2
  bcc +
  A8
  lda tm_shadow
@@ -684,9 +685,9 @@ FxScaleS:
 
 ; Battle end: hand ch6 and the windows back.
 ; Hurt flash for party member X (called from BtDrawMember every drawn frame).
-; For the first 4 frames of the 16-frame hit (b_hit >= 13) the hero's own OBJ palette
-; (0-3, BtLoadPal) is saved to FX_HURT and given a red cast in place (red + (31-red)/4,
-; green and blue x 3/4), skipping colours 0-1 so the ink outline and inner lines stay; the hero
+; For the first 6 frames of the 16-frame hit (b_hit >= 11) the hero's own OBJ palette
+; (0-3, BtLoadPal) is saved to FX_HURT and lit half-white for 2 frames, then given a mild red cast for 4
+; (red + (31-red)/4, green and blue x 3/4; FX_HURTF = 1 white, 2 red), skipping colours 0-1 so the ink outline and inner lines stay; the hero
 ; keeps their own colours and shading. Sprite review r3 P2-6 and battle FX r5: the old cast (green/blue / 2 for 9
 ; frames) turned every hero into one red silhouette. Then the saved palette goes back while the
 ; recoil pose plays on. Preserves X and Y.
@@ -701,11 +702,24 @@ FxHurtTint:
  asl a
  tax                     ; x = hero * 2
  pla
- cmp #14                 ; the hit's first 3 frames
- bcc @off
+ cmp #11                 ; the hit's first 6 frames (r7 P2-3: 3 frames were too short to register)
+ bcs +
+ jmp @off
++
+ ldy #1                  ; frames 1-2: half way to white (the impact)
+ cmp #15
+ bcs +
+ ldy #2                  ; frames 3-6: a warm red cast on the hero's own shading
++
+ tya
+ sta.l FX_HURTT+4
+ cmp.l FX_HURTF,x
+ bne +
+ jmp @done
++
  lda.l FX_HURTF,x
- bne @done
- lda #1
+ pha
+ lda.l FX_HURTT+4
  sta.l FX_HURTF,x
  txa
  asl a
@@ -713,18 +727,54 @@ FxHurtTint:
  asl a
  asl a
  tax                     ; x = hero * 32
+ pla
+ bne @from               ; already saved: start from the saved colours
  ldy #16
-@tint:
+-
  lda.l $7E0000 + pal_buf + 128 * 2,x
  sta.l FX_HURT,x
+ inx
+ inx
+ dey
+ bne -
+ txa
+ sec
+ sbc #32
+ tax
+@from:
+ ldy #16
+@tint:
+ lda.l FX_HURT,x
  cpy #15
- bcs @keep               ; colours 0-1 (transparent, ink outline) stay
+ bcs @put                ; colours 0-1 (transparent, ink outline) stay
+ sta.l FX_HURTT
+ lda.l FX_HURTT+4
+ cmp #2
+ beq @red
+ lda.l FX_HURTT
  lsr a                   ; half way to white, every channel ((c >> 1) + 15): a
  and #$3DEF              ; hit reads as a bright impact on the hero's own shading
  clc                     ; (the red casts read as a flat red silhouette: FX reviews
  adc #$3DEF              ; r3, r4); the same flash the enemies get
+ bra @put
+@red:
+ lda.l FX_HURTT          ; green and blue x 3/4, red + (31 - red) / 4: mild, so the shading holds
+ lsr a
+ lsr a
+ and #$1CE0
+ sta.l FX_HURTT+2
+ lda.l FX_HURTT
+ sec
+ sbc.l FX_HURTT+2
+ sta.l FX_HURTT
+ eor #$FFFF
+ and #$001F
+ lsr a
+ lsr a
+ clc
+ adc.l FX_HURTT
+@put:
  sta.l $7E0000 + pal_buf + 128 * 2,x
-@keep:
  inx
  inx
  dey

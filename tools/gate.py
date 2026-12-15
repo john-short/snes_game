@@ -18,6 +18,8 @@ Exit 0 = pass. Prints one summary block; writes build/gate.txt (commit, result,
 each step's last line) so a push can quote it. A chain step counts as passed
 only with exit 0; retries (a lost fight replayed with the next seed) and lag
 lines are listed in the summary as warnings: read them, they're real signals.
+--full also runs the palette-leak check (tools/emu/emu.py palcheck, LS_PALCHECK=120): a PALLEAK warning means
+CGRAM held a colour that is not in pal_buf (a stray CGRAM write); the two frames are in build/gate/palcheck_*.
 See docs/WORKFLOW.md "Pre-push gate".
 """
 import argparse
@@ -30,6 +32,7 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 CHAIN = ['play_ch1', 'play_ch2', 'play_ch3', 'play_ch4', 'play_ch5', 'play_ch6', 'play_ch6_lantern',
          'play_ch6_rime', 'play_ch7', 'play_ch8']
 SMOKE = ['play_ch1', 'play_ch2']
+PALCHECK = [0]      # --full: every Nth frame of the chain, compare the screen with and without a forced palette upload
 
 
 def run(name, cmd, timeout):
@@ -39,13 +42,20 @@ def run(name, cmd, timeout):
     log = os.path.join(ROOT, 'build', 'gate', name + '.log')
     with open(log, 'w') as fh:
         try:
-            r = subprocess.run(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, timeout=timeout)
+            env = dict(os.environ)
+            if PALCHECK[0] and name.startswith('play_'):
+                env.setdefault('LS_PALCHECK', str(PALCHECK[0]))   # emu.py palcheck: CGRAM vs pal_buf
+                env.setdefault('LS_PALCHECK_OUT', os.path.join(ROOT, 'build', 'gate', 'palcheck_' + name))
+            r = subprocess.run(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, timeout=timeout, env=env)
             rc = r.returncode
         except subprocess.TimeoutExpired:
             rc = 'timeout'
     lines = open(log, errors='replace').read().splitlines()
     tail = next((ln for ln in reversed(lines) if ln.startswith(('result:', 'check:'))), lines[-1] if lines else '')
     warn = [ln for ln in lines if ln.startswith(('retried:', 'lag:'))]
+    leaks = [ln for ln in lines if ln.startswith('PALLEAK')]
+    if leaks:                   # one warning per chapter: the first leak and how many checks found one
+        warn.append(f'{leaks[0]} (+{len(leaks) - 1} more)')
     ok = rc == 0
     print(f'   {"ok" if ok else "FAILED (" + str(rc) + ")"} in {time.time() - t0:.0f}s: {tail[:200]}', flush=True)
     if not ok:
@@ -63,6 +73,7 @@ def main():
 
     if a.full:
         chain = CHAIN
+        PALCHECK[0] = 120
     elif a.start or a.end:
         i = CHAIN.index(a.start) if a.start else 0
         j = CHAIN.index(a.end) + 1 if a.end else len(CHAIN)

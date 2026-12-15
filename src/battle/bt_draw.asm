@@ -2380,6 +2380,13 @@ MsgShow:
  phy
  ; the text first, uploaded, then the window and the canvas map in one go: drawn
  ; the other way round the box sat empty for 2-4 frames (FX review r4)
+ A8
+ lda bg3_dirty            ; a pending map upload caps the next NMI at 48 tiles: the new text would
+ A16                      ; go up in two halves (r7: target names changing under the ally cursor)
+ and #$00FF
+ beq +
+ jsl WaitFrame
++
  jsr @canvas
  lda #TEXT_ATTR
  jsl VwfPrep

@@ -347,7 +347,9 @@ FadeIn:
  pha
  lda #2
  jsl WaitFrames
- pla
+ lda #1                  ; the whole palette again each step while it is still dark: on the first display frame
+ sta pal_dirty           ; after a map load something wrote stray CGRAM colours (ep_veil after the flooded ep_road
+ pla                     ; came up green for 300 frames, cutscene review r9), and nothing re-uploaded them
  inc a
  cmp #$10
  bne -
