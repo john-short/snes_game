@@ -122,6 +122,24 @@ DRESS = {
     ),
 }
 
+
+def _desat(pals, k, keep=(4,)):
+    """The dressing with every colour pulled k of the way to its grey (palettes in keep untouched)."""
+    out = []
+    for i, pal in enumerate(pals):
+        if i in keep:
+            out.append(pal)
+            continue
+        q = []
+        for c in pal:
+            l = 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]
+            q.append(tuple(int(round(l + (v - l) * (1 - k))) for v in c))
+        out.append(q)
+    return out
+
+
+DRESS['ember_low'] = _desat(DRESS['ember'], 0.4)     # the crown: sat 0.60 in review r2, budget 0.35-0.40
+
 # ground palette roles (index into palette 1)
 OUT, SEAM = P(1, 1), P(1, 2)
 PL = [P(1, 3), P(1, 4), P(1, 5), P(1, 6), P(1, 7)]       # plate, dark -> light (quiet)
@@ -498,8 +516,9 @@ def pipes_strip(w, seed, fh):
 
 def works_strip(w, seed, fh):
     """Exposed clockwork in the wall: a train of gears meshing behind an iron
-    frame, their teeth turning with the tick (TEETH cycle)."""
-    P_ = 128
+    frame, their teeth turning with the tick (TEETH cycle). 384 px before it
+    repeats (review r2: the 128 px train read as one strip)."""
+    P_ = 384
     r = random.Random(seed + 2)
     c = TT._wrap(P_, fh)
     for x in range(P_):
@@ -509,8 +528,8 @@ def works_strip(w, seed, fh):
     arr = np.zeros((fh, P_), int)
     x = 6
     while x < P_ - 6:
-        R = r.choice((7, 9, 11, 12))
-        g, m = gear_px(R, teeth=max(8, R), spokes=r.choice((4, 5, 6)), cycling=True, spoke_w=2)
+        R = r.choice((5, 7, 9, 11, 12, 12))
+        g, m = gear_px(R, teeth=max(8, R), spokes=r.choice((3, 4, 5, 6)), cycling=True, spoke_w=2)
         hh, ww = g.shape
         y0 = 4 + (fh - 8 - hh) // 2 + r.randrange(-2, 3)
         for yy in range(hh):
@@ -524,9 +543,69 @@ def works_strip(w, seed, fh):
                 c.set(x, y, int(arr[y, x]))
     for x in range(P_):
         c.set(x, fh - 4, IRONW[3]); c.set(x, fh - 3, IRONW[1]); c.set(x, fh - 2, IRONW[0]); c.set(x, fh - 1, W_OUT)
-    for x in range(0, P_, 32):
+    x = 0
+    while x < P_ - 2:                                           # frame posts at uneven spacing
         for y in range(4, fh - 4):
             c.set(x, y, IRONW[3]); c.set(x + 1, y, IRONW[1])
+        x += r.choice((24, 32, 40, 56))
+    return _tile_strip(c, w, fh, P_)
+
+
+def niche_strip(w, seed, fh):
+    """The Hall of Keepers' wall: dark ashlar in courses, an arched niche every 48 px with a
+    small lamp burning in it (flames cycle: FLM), soot above each flame, a plinth course at the foot."""
+    P_ = 96
+    r = random.Random(seed + 4)
+    c = TT._wrap(P_, fh)
+    for x in range(P_):
+        c.set(x, 0, ST[4]); c.set(x, 1, ST[3]); c.set(x, 2, ST[1]); c.set(x, 3, S_OUT)
+    y = 4
+    row = 0
+    while y < fh - 5:
+        bh = min(7, fh - 5 - y)
+        x = (row * 7) % 13
+        x = -x
+        while x < P_:
+            bw = r.choice((12, 14, 16, 18))
+            tone = r.choice((1, 2, 2, 3))
+            for yy in range(y, y + bh):
+                for xx in range(x, x + bw):
+                    if 0 <= xx < P_:
+                        lx, ly = xx - x, yy - y
+                        if lx == 0 or ly == bh - 1:
+                            col = ST[0]                                  # mortar
+                        elif ly == 0:
+                            col = ST[min(5, tone + 2)]                   # lit top edge
+                        else:
+                            col = ST[tone]
+                        c.set(xx, yy, col)
+            x += bw
+        y += bh
+        row += 1
+    for nx in range(24, P_, 48):                                         # the niches
+        top, bot = 6, fh - 7
+        for yy in range(top, bot):
+            for xx in range(nx - 8, nx + 8):
+                ax = abs(xx - nx + 0.5)
+                inside = (yy - top) >= 7 - math.sqrt(max(0.0, 49 - ax * ax)) if ax < 7 else False
+                rim = ax < 8.5 and not inside and (yy - top) >= 6 - math.sqrt(max(0.0, 64 - ax * ax))
+                if inside:
+                    c.set(xx, yy, S_OUT if ax > 4 or yy < top + 4 else ST[0])
+                elif rim:
+                    c.set(xx, yy, BZ[0] if xx < nx else ST[0])
+        for xx in range(nx - 7, nx + 7):                                 # the sill
+            c.set(xx, bot, BZ[1]); c.set(xx, bot - 1, BZ[2] if xx < nx else BZ[1])
+        for xx in range(nx - 3, nx + 3):                                 # the lamp bowl
+            c.set(xx, bot - 2, BZ[1]); c.set(xx, bot - 3, BZ[2])
+        for yy, half, col in ((bot - 4, 2, FLM[0]), (bot - 5, 2, FLM[1]), (bot - 6, 1, FLM[2]),
+                              (bot - 7, 1, FLM[1]), (bot - 8, 0, FLM[2]), (bot - 9, 0, FLM[0])):
+            for xx in range(nx - half - 1, nx + half):
+                c.set(xx, yy, col)
+        for yy in range(top + 2, bot - 10):                              # soot above the flame
+            if r.random() < 0.6:
+                c.set(nx - 1 + r.randrange(2), yy, SOOT)
+    for x in range(P_):
+        c.set(x, fh - 4, ST[3]); c.set(x, fh - 3, ST[2]); c.set(x, fh - 2, ST[1]); c.set(x, fh - 1, S_OUT)
     return _tile_strip(c, w, fh, P_)
 
 
@@ -555,6 +634,57 @@ def gearwall_face(seed):
         for x in range(g.shape[1]):
             if m[y, x] and 0 <= y + 1 < 32:
                 c.set(x + ox, y + 1, int(g[y, x]))
+    return c
+
+
+def governor_face(seed):
+    """A flyball governor on the wall: a brass spindle, two balls flung out on arms, the collar."""
+    c = Canvas(32, 32)
+    for y in range(32):
+        for x in range(32):
+            c.set(x, y, IRONW[0])
+    for y in range(2, 30):                                       # the spindle
+        c.set(15, y, MB[4]); c.set(16, y, MB[2]); c.set(17, y, MB[1])
+    for x in range(9, 24):                                       # the head and the collar
+        c.set(x, 3, MB[3]); c.set(x, 4, MB[1])
+    for x in range(12, 21):
+        c.set(x, 19, MB[4]); c.set(x, 20, MB[2])
+    for side in (-1, 1):                                         # the arms and the balls
+        for k in range(11):
+            ax, ay = 16 + side * (1 + k * 0.85), 5 + k * 1.1
+            c.set(int(ax), int(ay), MB[3])
+            bx, by = 16 + side * (1 + k * 0.6), 19 - k * 0.9
+            c.set(int(bx), int(by), MB[1])
+        bcx, bcy = 16 + side * 10, 16
+        for y in range(bcy - 4, bcy + 5):
+            for x in range(bcx - 4, bcx + 5):
+                d = math.hypot(x - bcx, y - bcy)
+                if d <= 4.2:
+                    lit = (bcx - x) * 0.18 + (bcy - y) * 0.18 + 2.6 - d * 0.25
+                    c.set(x, y, MB[max(0, min(5, int(round(lit))))])
+    for x in range(10, 23):                                      # the base
+        c.set(x, 29, IRONW[3]); c.set(x, 30, IRONW[1])
+    return c
+
+
+def gauge_face(seed):
+    """A pressure gauge in a brass bezel: pale dial, ticks, a needle in the red."""
+    c = Canvas(32, 32)
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x - 15.5, y - 14.5)
+            if d <= 12:
+                c.set(x, y, MB[1] if d > 11 else (MB[4] if (d > 10 and x + y < 30) else (MB[2] if d > 10 else PANEL[3])))
+    for k in range(9):                                           # ticks round 270 degrees
+        t = math.radians(225 - k * 33.75)
+        for rr in (8.2, 9.2):
+            c.set(int(round(15.5 + rr * math.cos(t))), int(round(14.5 - rr * math.sin(t))), IRONW[0])
+    t = math.radians(-20)
+    for rr in range(0, 9):
+        c.set(int(round(15.5 + rr * math.cos(t))), int(round(14.5 - rr * math.sin(t))), M_INK)
+    c.set(15, 14, MB[4]); c.set(16, 14, MB[2])
+    for y in range(26, 31):                                      # the pipe it hangs on
+        c.set(15, y, IRONW[3]); c.set(16, y, IRONW[1])
     return c
 
 
@@ -608,6 +738,8 @@ def dialwall_face(seed):
 
 
 TF.FEATURES['gearwall'] = gearwall_face
+TF.FEATURES['governor'] = governor_face
+TF.FEATURES['gauge'] = gauge_face
 TF.FEATURES['conduit'] = conduit_face
 TF.FEATURES['alcove'] = alcove_face
 TF.FEATURES['dialwall'] = dialwall_face
@@ -1037,18 +1169,22 @@ def lampstand_decal(lit=False):
     return c
 
 
-ROMAN = {
-    'XII': ['X..X.XXX.XXX', '.XX...X...X.', '.XX...X...X.', 'X..X.XXX.XXX'],
-    'III': ['XXX.XXX.XXX', '.X...X...X.', '.X...X...X.', 'XXX.XXX.XXX'],
-    'VI': ['X...X.XXX', 'X...X..X.', '.X.X...X.', '..X...XXX'],
-    'IX': ['XXX.X..X', '.X...XX.', '.X...XX.', 'XXX.X..X'],
-}
+_LETTER = {'I': ['XXX', '.X.', '.X.', 'XXX'], 'V': ['X...X', 'X...X', '.X.X.', '..X..'],
+           'X': ['X..X', '.XX.', '.XX.', 'X..X']}
+
+
+def _roman(word):
+    return ['.'.join(_LETTER[ch][j] for ch in word) for j in range(4)]
+
+
+HOURS = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
+ROMAN = {w: _roman(w) for w in HOURS}
 
 
 def face_decal(r=128):
     """The clock face the Warden fights on: a brass bezel, a black ground with
-    a gold chapter ring, Roman numerals at XII, III, VI and IX, bar marks at
-    the other hours, minute ticks, the two hands stopped at a quarter to
+    a gold chapter ring with all twelve Roman numerals, an hour bar inside
+    the ring at each hour, minute ticks, the two hands stopped at a quarter to
     twelve, the centre boss the chair stands on. Mostly symmetric so the
     quarters share tiles."""
     w = h = 2 * r
@@ -1070,12 +1206,12 @@ def face_decal(r=128):
     tk = ring & (d > r - 13) & (d < r - 10) & ((np.floor(a / (math.pi / 2) * 15 + 0.5) % 1) == 0) & \
         (np.abs((a / (math.pi / 2) * 15) - np.round(a / (math.pi / 2) * 15)) < 0.12 * 15 / np.maximum(d, 1) * 3)
     out[tk] = GOLD[1]
-    # hour bars at 30 and 60 degrees in each quadrant
-    for deg in (30, 60):
+    # hour bars inside the chapter ring at every hour (review r2: only III/IX read)
+    for deg in range(0, 360, 30):
         t = math.radians(deg)
-        along = adx * math.cos(t) + ady * math.sin(t)
-        across = np.abs(-adx * math.sin(t) + ady * math.cos(t))
-        bar = (along > r - 20) & (along < r - 13) & (across < 2.6)
+        along = dx * math.cos(t) + dy * math.sin(t)
+        across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
+        bar = (along > r - 32) & (along < r - 24) & (across < 2.6)
         out[bar] = GOLD[1]
         out[bar & (across > 1.6)] = GOLD[0]
     # inner field: a faint engine-turned pattern of rings
@@ -1092,7 +1228,9 @@ def face_decal(r=128):
                 if ch == 'X':
                     out[y0 + j * sc:y0 + (j + 1) * sc, x0 + i * sc:x0 + (i + 1) * sc] = GOLD[1]
                     out[y0 + (j + 1) * sc - 1, x0 + i * sc:x0 + (i + 1) * sc] = GOLD[0]
-    stamp('XII', r, 15 + 2); stamp('VI', r, h - 17); stamp('IX', 17, r); stamp('III', w - 17, r)
+    for k, word in enumerate(HOURS):                     # all twelve, upright, in the chapter ring
+        t = math.radians(k * 30 - 90)
+        stamp(word, r + (r - 15) * math.cos(t), r + (r - 15) * math.sin(t))
     # hands: hour hand to XII-ish, minute hand to IX (a quarter to twelve)
     def hand(ang_deg, length, width, col, colk):
         t = math.radians(ang_deg)
@@ -1183,8 +1321,43 @@ def _post(spec, r):
         sh &= (F | mass)
         col[sh & F] = DK[col[sh & F]]
         col[sh & mass] = M_INK
+    keep_cycles(col)
     r['plain'][:] = False
     return r
+
+
+CYCLED = {3: range(12, 16), 2: range(12, 16), 4: range(11, 14), 5: range(6, 9)}   # CYCLES' slots
+
+
+def keep_cycles(col):
+    """A tile that mixes palettes is redrawn in palette 7 (Tileset.unify), which does not cycle,
+    so gear teeth on the floor's edge never turned (review r2). Every 8x8 tile holding cycled slots
+    is pulled into that palette: its other pixels take the nearest still colour of the palette."""
+    pals = TF.PALS
+    rgb = np.zeros((128, 3))
+    for v in range(16, 112):
+        if v % 16:
+            rgb[v] = pals[v // 16 - 1][v % 16]
+    H_, W_ = col.shape
+    for ty in range(0, H_ - 7, 8):
+        for tx in range(0, W_ - 7, 8):
+            t = col[ty:ty + 8, tx:tx + 8]
+            nz = (t % 16) != 0
+            best, bn = None, 0
+            for pal, slots in CYCLED.items():
+                n = int((((t // 16) == pal) & np.isin(t % 16, list(slots))).sum())
+                if n > bn:
+                    best, bn = pal, n
+            if best is None:
+                continue
+            other = nz & ((t // 16) != best)
+            if not other.any():
+                continue
+            still = [best * 16 + k for k in range(1, 16) if k not in CYCLED[best]]
+            sr = rgb[still]
+            for v in np.unique(t[other]):
+                c = rgb[v]
+                t[other & (t == v)] = still[int(np.argmin(((sr - c) ** 2).sum(1)))]
 
 
 def _paint_room_clock(orig):
@@ -1229,11 +1402,12 @@ def rooms():
     door_cells = [(gx, y) for gx in gates.values() for y in (16, 17)] + [(13, 12), (14, 12)]
     winders = [(5, 14), (15, 19), (22, 14)]
     R['clock_escapement'] = dict(
-        w=36, h=26, seed=811, kind='plate', wall='machine', mass='pit', void_mass='pit',
+        w=36, h=26, seed=811, kind='plate', wall='machine', mass='pit_deep', void_mass='pit_deep',
         floor=[('rect', C(1), C(13), C(32), C(24)), ('rect', C(12), C(9), C(16), C(13)),
                ('rect', C(32), C(16), C(36), C(18)), ('rect', C(2), C(10), C(5), C(13))],
         wall_zones=[(('rect', C(10), 0, C(26), C(13)), 'works')],
         features=[(C(2), 'arch', C(13)), (C(6), 'gearwall'), (C(27), 'gearwall'),
+                  (C(17) + 8, 'governor', C(13)), (C(22), 'gauge', C(13)),
                   (C(8), 'conduit'), (C(30), 'conduit'), (C(12) + 8, 'conduit', C(9)), (C(32) + 4, 'dialwall')],
         # the alcove's mouth is the K2 door only: posts at (12,12) and (15,12) close its sides (Ch8 M2 leak)
         decals=partitions + tick_dec + [(C(x) - 4, C(y) - 12, winder_decal()) for (x, y) in winders]
@@ -1342,10 +1516,10 @@ def rooms():
     door_shut = [(C(37), C(14), shutter_decal(16, 32, open_=False))]
     door_open = [(C(37), C(14), shutter_decal(16, 32, open_=True))]
     R['clock_keepers'] = dict(
-        w=40, h=26, seed=841, kind='plate', wall='pipes', mass='pit', void_mass='pit',
+        w=40, h=26, seed=841, kind='plate', wall='niche', mass='pit_deep', void_mass='pit_deep',
         floor=[('rect', C(1), C(10), C(38), C(23)), ('rect', C(0), C(14), C(1), C(16)),
                ('rect', C(38), C(14), C(40), C(16))],
-        features=[(C(x) - 4, 'conduit') for x in range(6, 36, 4)],
+        features=[(C(2), 'conduit'), (C(37) + 8, 'conduit')],      # review r2: a hall wall, not the pipe grille
         decals=statues + door_shut,
         block=sblock + [(C(37), C(14), C(38), C(16))],
         inlays=[('glow', C(4), C(15), 44, 26)] + [('glow', C(x) + 8, C(y) + 14, 22, 10) for (x, y) in top_row + bot_row],
@@ -1406,6 +1580,7 @@ TF.MASSES['pit_deep'] = pit_tex
 TT.WALLS['machine'] = machine_strip
 TT.WALLS['pipes'] = pipes_strip
 TT.WALLS['works'] = works_strip
+TT.WALLS['niche'] = niche_strip
 
 
 ALTS = {}
@@ -1445,7 +1620,7 @@ ROOM_SETS = {
     'clock_face': ('clock_heart',),
 }
 DRESSING = {'clock_esc': 'brass', 'clock_gear': 'brass', 'clock_pend': 'conduit', 'clock_hall': 'conduit',
-            'clock_well': 'conduit', 'clock_top': 'ember', 'clock_face': 'ember'}
+            'clock_well': 'conduit', 'clock_top': 'ember_low', 'clock_face': 'ember'}
 PROPS = {k: set() for k in ROOM_SETS}
 
 

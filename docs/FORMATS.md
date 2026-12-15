@@ -39,10 +39,10 @@ The generator named in each heading is the source of truth: change it and the 65
   Unused since strings are pair-compressed (they end in `$BD` now).
 - `stage SUB args`: opcode `stage` + sub-op byte + byte arguments (src/field/stage.asm `StageOps`):
   0 party member slot x y dir (x 255 = the player's cell, x 253 = the first free cell around her; slot 0 = the
-  highest idle slot; dir 4 = face the player), 1 emote actor kind frames, 2 pose actor kind (255 none),
+  member's cast slot if still up, else the first idle slot among 1-9, else the highest idle slot; dir 4 = face the player), 1 emote actor kind frames, 2 pose actor kind (255 none),
   3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed
   (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
-  8 tint 0/1/2, 9 boxtop 0/1, 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
+  8 tint 0/1/2, 9 boxtop 0 auto / 1 top / 2 bottom (`text_mode`), 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
   hwfx.asm: 13 glow x y r kind (x, y map px / 4; kind 0 off, 1 warm, 2 cold, 3 die), 14 swell row amp (row map px / 4;
   amp 0 off), 15 letterbox h (0 off), 16 aurora 0/1, 17 memory 0/1, 18 chart cmd (0 out, 1 in, 2 towers, 3 chain, 4 dark).
 - Actor operands `$E0-$E3`: party member 0-3's `cast` sprite (`cast_slot`, ScrActor).
@@ -78,6 +78,10 @@ The generator named in each heading is the source of truth: change it and the 65
 
 ## Save files (src/menu/menu_save.asm)
 - SRAM `$70:0000`, 3 files x `$800` bytes. Each file is `"LNSA"`, checksum (word), ~checksum (word), then a copy of `save_start..save_end`.
+  At `$7C0` in each file (outside the checksum, written on every save, read only by the file screen): `"LV"`, format
+  version (byte, 1), chapter (byte, 1-8), `SAVE_STAMP` (word: crc of the flag numbers and map ids, from scriptc),
+  then the location name (zero-terminated, at most 31 bytes). A file without it is shown as "Older save" with this
+  build's name for its map id; a stamp that differs shows "Older build" (its flags and map ids may mean other things).
 - Options at `$70:1800` (menu/menu_opts.asm `CFG_SRAM`; not in any file, so they hold for every file and the title):
   `"LSCF"`, the `cfg_msg..cfg_end` bytes (ram.inc `$0128`: message speed 0-3, battle speed 0-2, sound 0 stereo /
   1 mono, window colour = wingrad.py `THEMES` index), then (sum of those bytes) ^ `$A5`. A bad magic, checksum or

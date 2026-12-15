@@ -29,6 +29,7 @@ script m6_isle_init
   text "The Mire Light stands in the middle of it, a stump of a tower wrapped in reed matting and strung with shells. No light. No sound but the bog breathing."
   text "Sister Wren is waiting at the end of the jetty with a reed lantern, her skirts black to the knee."
   text "Sister Wren: Mira! I came ahead on the reed boats. Mother Sallow went up before dawn. She took the long pole and the snuffer cap."
+  emote player anger 40
   text "Mira[angry]: To stop us."
   text "Sister Wren: To stop the lamp. She thinks if it burns, the thing in the bog wakes hungry. She thinks a great many things. So did I, once."
   cast osk
@@ -294,6 +295,7 @@ script m6_baskets
   text "Sister Wren comes up the stair behind them, out of breath, and stops when she sees the baskets."
   text "Sister Wren: We all did. Every new moon a sister carries a basket up and tips it in. Mother Sallow taught us. Her mother taught her."
   text "Sister Wren: We said we were feeding the sea. Keeping it resting. Something down there ate what we gave it, and it grew."
+  emote pell anger 40
   text "Pell[angry]: Something has been fattened on purpose in the foundations of a lighthouse. Wonderful."
   text "Sister Wren: Not on purpose. Out of fear. I think that's worse."
   text "Osk: When did it start? The baskets."
@@ -339,6 +341,7 @@ script m6_sallow
   text "Sister Wren: I walked them up here. The sea isn't resting. It's being drunk. You heard the Abbess's bells. You heard what the keeper said."
   text "Sister Wren: And I saw the baskets. A lifetime of baskets, Mother."
   text "Mother Sallow: And if the lamp burns and that thing wakes? It has eaten since my mother's time. What does it eat when we stop?"
+  emote player music 40
   text "Mira[happy]: Us, probably. So we'll be ready for it."
   text "For a long moment Sallow says nothing. The fog moves between them."
   text "Mother Sallow: ...Then be ready."
