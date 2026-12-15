@@ -311,6 +311,11 @@ What changed and why: docs/ECONOMY.md.
   instead of per-line jags (read as scanlines); the pilgrim causeway is a smooth curve and its props sit
   in clusters. Open: Gull Cave wet/dry floor and taller north faces; Brindle house shadows still cell
   rectangles (the village tileset is at 1013/1024 tiles); the plaza edge still steps at cell corners.
+- Gull Cave floor and colours (Dec 15): floor 1 (`cave_tide`) is sea-lit teal stone, not mossy olive, so it
+  sits with its `cave` battle backdrop (render warmth now equal to floors 2-3, which match it); driftwood,
+  shells and bone keep their own hues. Floors 1-3 get wet and dry ground (ch1.floor_zones): painted damp
+  hollows within 4 cells of water, painted dry shelves (`dry_a/b/c`, ts_cave) away from it, each with a
+  one-cell floor margin so wall shapes don't change. Open: taller north faces (would cost a walkable row).
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
