@@ -312,6 +312,9 @@ What changed and why: docs/ECONOMY.md.
   0.20-0.22), great floor wheels turn, `M7ClockGlowHdma` (floor glow behind the Warden's face; the build thread
   points HDMA ch2 at it), speed-1 pendulums swing at half rate, pivot girder, crown dims one level less, tick
   band 12/10/12, solid statue shadows, wells wall `shaft`. Open: Orla's song picture (sprite thread's redraw).
+- Art r4 P2s: plate variants, wall-foot shadows, quieter shaft grilles, tall back-row statues, crown medallion,
+  third regular backdrop `clock_well` (wells' solo fights), bolder Mode 7 numerals, grey `clock` wall band. The
+  kept lamps stay lit when Mira's lantern is down (they are Orla's; OBJ palettes 0-3 take no colour math anyway).
 - Art r4 fixes: shaft camera keeps each bob's arc on screen, bob floor shadows, wheel spokes turn with the rim,
   Warden glow ~0.22 luma at the floor line and `M7ClockRingHdma` gold floor ring (build thread wires ch3).
 - Play r2 Hall/wells: each statue drawn to its plaque, a keeper's relic by every plinth (Edda's sou'wester, the
@@ -463,13 +466,23 @@ What changed and why: docs/ECONOMY.md.
   tarred board and ashlar with plinths, eaves and cast shadows; Ropewalk Lane's steps; the sett market square
   with the pump, two stalls and the notice board; the net yard with its shed, net frame and tree; the boatyard
   terrace with a hull on trestles behind a retaining wall; the quay with the crane, bollards, lamps and a wet
-  band; the top of the harbour wall) and `gallow_harbour` (48x16, the old map's harbour rows on the port
-  tileset, which lost its town pictures). Stairs x 8 and 24 join them. Quay r2 (Dec 15): two hauled-out
+  band; the top of the harbour wall) and `gallow_harbour` (48x16, painted too since early-art r4:
+  tools/art/ts_gallow_harbour.py, tileset `gallow_harbour`, which replaced the old `port` tileset). Stairs x 8 and 24 join them. Quay r2 (Dec 15): two hauled-out
   rowing boats (one on a timber slipway down to the ladder), crates, barrels, a net heap, lobster pots, coils,
   an irregular tide line with wrack; the bollard gull went to pay for the tiles (1006 of 1024). The rooms
   are painted too: the inn's tarred wainscot and smoky plaster under oak posts, the chandlery's limewash
   over brick, the office's ashlar over oak panels, the Gristle's planking; window pools, hearth glow, lamp
   haloes, a coir mat in the door's daylight, woven rugs, contact shadows. Not yet reviewed.
+- Gallow r4 fixes (Dec 15, early-art r4: town 6.5, harbour 6, rooms 7): no boats on the dry upper quay; warm `wset`
+  setts fill the square up to the shopfronts, the quay is cool `qgr` slabs; wet setts and a drain round the pump (no
+  pasted ellipse); kerbed straight-edged yards; creels on the east terrace. The harbour is painted whole: its top
+  four rows are the town's quay and wall copied, then 64-px tidal mud with ripple marks, a tide channel in from the
+  south edge into a pool with wet sheen and weed along its banks, the brig Merrow redrawn side-on and clear of
+  the wall, a bigger Gristle (6x4, a hatch a person fits through), the launch with slim marines at hero scale,
+  a rowing boat, a boat keel-up, a wreck's ribs, the capsized smack, nets/pots/coils in clusters, chains slack
+  from the wall rings, gulls (853 tiles). Rooms: each room's door light differs (inn short and soft, shop broad
+  and bright, office slanting, cabin a crack), the cabin floor is calmer, the office has a compass rose in the
+  flags and a chart table instead of cargo, and the corners no longer share one crate/barrel/wheel set.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
 
@@ -693,7 +706,7 @@ What changed and why: docs/ECONOMY.md.
   the Regulator), the Hall of Keepers (memories in order with `tint sepia`: Orla, Tobiah, Liss, Hob and verse 1, then
   the empty plinth opens the shutter: alt `open`), the light wells (the dial sends one hero alone to their well, one
   fight on the way, then `w8_rejoin` puts the party back in order: Mira, Osk, Pell, Tamsin; alt `lift`), the crown
-  (shrine, last talk), the heart (Orla in the chair, `battle warden`; h8_start puts the box at the bottom,
+  (shrine, last talk, the keepers' cache: wall cupboard at (14-15,9), `n8_cache`, shop `clock_cache` from economy r2), the heart (Orla in the chair, `battle warden`; h8_start puts the box at the bottom,
   pans to row 21 and stages the party behind Mira so Orla stays on screen while she speaks: play review r2 P1).
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
@@ -896,6 +909,9 @@ What changed and why: docs/ECONOMY.md.
 - Battle party r6 (milestones/battle-party-r6): party slots re-laid as one staggered line (x 172-238, feet
   134-152) so no feet sit on heads and no hero hides under the Arts list or victory panel (battle FX review r3 P1s
   6-7); smears are thin unlined crescents traced by the weapon tip.
+- Battle party r6b (blind r6 6/6.5/6): solid tapered crescent smears, victory beat 2 hops 3 px, Pell's cast = wand
+  raised high, Tamsin's cast = open palm with a light (pistol lowered), a 7 px pistol with a grip, Tamsin's brow and
+  eyes in slate, Osk's victory harpoon behind his head.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
@@ -1211,6 +1227,7 @@ What changed and why: docs/ECONOMY.md.
   more puddles (gale_out 978); the shelf's night is baked (ts_fort.NIGHT_FNS['rime_shelf'] = polar_night), so its
   snow matches the Rime isle; rime_glass ice laid as offset 32 px panes (pane_joints); the frozen lamp's frost in
   clusters with clear facets; world map reef edge wanders (rim noise), fewer ember specks, sand ramp desaturated.
+- Ch6 play r2 P1-3: b6_tern heals the party first (the Lantern chain could reach the Tern crew fight with Pell KO'd).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
@@ -1290,7 +1307,7 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   Hob's letter and says what she thinks of it.
 - M3: Fort Corvane is named once in Ch4 (the dispatch); Ambry says "the Admiral's guest"; Osk no longer repeats
   "The Admiral himself".
-- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (`launch` picture, ts_port). Restaged in art r3 (see "Art review r3: the Corvane quay scene").
+- M4 Corvane on screen: after Teo's rescue Durrow takes the party down to the dry harbour (gallow's init, flag CORVANE_MET): the Admiralty launch piled with collected lamps (painted in ts_gallow_harbour from ts_port.launch_scene). Restaged in art r3 (see "Art review r3: the Corvane quay scene").
 - M5 Osk: answers Bessa ("Don't like not knowing"); "My elders took that coin" in the crypt; Wren's Varrin ferry.
 - Minors: m2 "forty years" trimmed; m3 who calls Mira what; m4 "Father" only; m5 style sheet in CONTENT.md; m6 the
   filed Proctors climb out of the Engine; m7 the pilgrim sailed over the road; m8 the journal says Mawline; m9 Corin

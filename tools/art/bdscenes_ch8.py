@@ -51,6 +51,7 @@ def grey(cols, k):
 
 # review r3: the field's plate floors went grey (ts_clock._grey_plates); the backdrop floor follows
 GREY_PLATE = grey(BRASS_PLATE, 0.55)
+PANEL_G = grey(PANEL, 0.6)          # review r4: the wall band was warm tan against the field's grey walls
 
 
 def gear(s, cx, cy, R, teeth, cols, spokes=6, depth=0, hint=1, rim=None, hub=None, dark=1.0, spoke_w=None, tilt=1.0):
@@ -194,14 +195,14 @@ def clock():
         s.put((np.abs(wrapdx(X, x) + 1) < 0.6) & (Y < 64), IRON[5], hint=0)
     s.shade(Y < 64, ('#0c0a10', 0.25 * smooth((64 - Y) / 64)))
     # ---- the wall: brass panels in iron frames, the conduit pipes
-    panel_wall(s, 62, FL, IRON, PANEL, 811)
+    panel_wall(s, 62, FL, IRON, PANEL_G, 811)
     for x in (24, 102, 168, 236):
         pipe(s, x, 58, FL, 5, IRON, PIPE, hint=0, a=0.3)
     # the wall's lip and the shadow at its foot
     s.put((Y >= 58) & (Y < 62), IRON[4], hint=1)
     s.put((Y >= 58) & (Y < 59), IRON[6], hint=1)
     # warm light from the upper left: the room's lamp
-    s.shade((Y < FL), ('#ffcf88', 0.22 * smooth(1 - ell_d(54, 70, 150, 70))))
+    s.shade((Y < FL), ('#ffcf88', 0.12 * smooth(1 - ell_d(54, 70, 150, 70))))
     # ---- the floor: riveted plate, a brass inlay track, worn paths
     plate_floor(s, FL, GREY_PLATE, 812)
     p = persp(Y, FL)
@@ -261,6 +262,63 @@ def clock_conduit():
     s.floor = FL
     stage_light(s, 0.14, '#c8f0e8')
     s.shade(Y >= 0, ('#2c3032', 0.38))          # greyer, to match the shaft in the field (r2: dS 0.24)
+    return s
+
+
+# =====================================================================
+# clock_well: the light wells (review r4 P2: a third regular backdrop; the wells' solo fights)
+# =====================================================================
+W_STONE = ['#121016', '#2a282e', '#3c3a40', '#504e54', '#68666a', '#848082', '#a29e9c']   # the field's ST ramp
+
+
+def clock_well():
+    s = Scene('clock_well')
+    FL = 104
+    s.sky = [(0, '#0a0a0e'), (FL - 1, '#16151a'), (FL, '#18171c'), (223, '#0e0e12')]
+    # ---- the wall: ashlar in courses, dark at the top where the shaft goes up out of sight
+    wall = Y < FL
+    course = (Y // 9).astype(int)
+    bw = 22 + (course % 3) * 5
+    bx = ((X + course * 13) % bw)
+    tone = (hash01(course * 31 + ((X + course * 13) // bw).astype(int), 7) * 3).astype(int)
+    s.put(wall, ramp(0.25 + tone * 0.1, W_STONE), hint=0)
+    s.put(wall & ((Y % 9) == 0), W_STONE[0], hint=0)
+    s.put(wall & (bx == 0), W_STONE[0], hint=0)
+    s.put(wall & ((Y % 9) == 1) & (bx > 0), W_STONE[4], hint=0)
+    # ---- two leaded lancets of pale glass, light falling from them across the floor
+    for (lx, w2) in ((62, 10), (196, 10)):
+        top, bot = 22, 86
+        ax = np.abs(X - lx)
+        inside = (ax <= w2) & (Y < bot) & (Y >= top + w2 - np.sqrt(np.maximum(0, w2 * w2 - ax * ax)))
+        rim = (ax <= w2 + 3) & (Y < bot + 3) & (Y >= top - 3 + w2 - np.sqrt(np.maximum(0, (w2 + 3) ** 2 - ax * ax))) & ~inside
+        s.put(rim, W_STONE[1], hint=0)
+        glass = ramp(np.clip(0.95 - (Y - top) / 90, 0.4, 1), ['#4a5a64', '#7a8c96', '#aebcc4', '#d8e4ea'])
+        s.put(inside, glass, hint=0)
+        s.put(inside & ((np.abs(X - lx) < 0.6) | ((Y - top) % 8 == 0)), '#2c343a', hint=0)
+        s.put((ax <= w2 + 4) & (Y >= bot) & (Y < bot + 3), W_STONE[5], hint=0)       # the sill
+        light_cone(s, lx, bot, lx - 30, lx + 26, 200, '#d8e4ea', strength=0.22, seed=lx)
+    s.shade(Y < 40, ('#0a0a0e', 0.5 * smooth((40 - Y) / 40)))
+    # a chain down out of the dark into the well
+    for (cx, ln) in ((112, 120),):
+        ch = (np.abs(X - cx) < 1.5) & (Y < FL + 6)
+        s.put(ch & ((Y // 3) % 2 == 0), '#5a5048', hint=1)
+        s.put(ch & ((Y // 3) % 2 == 1), '#2e2a2e', hint=1)
+    # ---- the floor: grey plate, the well's brass collar at the back, its light rising
+    plate_floor(s, FL, C_PLATE, 851)
+    s.put((Y >= FL) & (Y < FL + 3), W_STONE[2], hint=2)
+    s.shade((Y >= FL + 3) & (Y < FL + 8), 0.7)
+    WX, WY = 112, FL + 9                 # against the wall, behind the fight line
+    d = ell_d(WX, WY, 38, 7)
+    s.put(d < 1, C_BRASS[2], hint=2)
+    s.put((d < 1) & (Y < WY - 4), C_BRASS[4], hint=2)
+    s.put(d < 0.86, C_IRON[1], hint=2)
+    s.put(d < 0.74, '#0a2c30', hint=2)
+    s.put(d < 0.45, '#145a60', hint=2)
+    s.put(ell_d(WX - 10, WY - 1, 6, 1.5) < 1, '#48a8a2', hint=2)
+    s.shade((Y < WY) & (np.abs(X - WX) < 34) & (Y > 20), ('#48a8a2', 0.1 * smooth((Y - 20) / (WY - 20))))
+    s.floor = FL
+    stage_light(s, 0.14, '#d8e4ea')
+    s.shade(Y >= 0, ('#2c3032', 0.25))
     return s
 
 
@@ -342,3 +400,4 @@ def heart():
 SCENES['clock'] = clock
 SCENES['clock_conduit'] = clock_conduit
 SCENES['heart'] = heart
+SCENES['clock_well'] = clock_well

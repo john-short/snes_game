@@ -217,7 +217,7 @@ POSE_EXTRA = {
     'mira': {4: dict(fe=(20, 25), fh=(16, 23), w=88, wb=False, glow=True),     # r5 cast: blade held upright before her
              13: dict(fe=(22, 24), fh=(26, 21), w=150, eyes='shut', mouth='smile', brow='happy', tilt=0.05),   # sword to the shoulder
              1: dict(fe=(17, 25), fh=(12, 24), w=8)},
-    'tamsin': {4: dict(fe=(27, 18), fh=(28, 10), w=95, wb=False, glow=False, flash=True),   # r5 cast: a flare shot skyward
+    'tamsin': {4: dict(fe=(19, 22), fh=(13, 20), w=-70, wb=True, glow=True, flash=False, tilt=0.1),   # r6b cast: pistol lowered, open palm out with a light
              13: dict(fe=(21, 21), fh=(21, 16), wb=True, w=-70, be=(29, 26), bh=(30, 32), eyes='open', mouth='smile', smoke=False),  # a salute
              11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=None),   # snap up to aim (r3: a blur read as a glove)
                12: dict(pel=(26, 32), nk=(25, 21), hd=(24, 15), tilt=-0.15, fe=(19, 20), fh=(15, 14), w=40,
@@ -230,10 +230,10 @@ POSE_EXTRA = {
              3: dict(pel=(22, 32), nk=(21, 21), hd=(19, 15), tilt=0.0, fe=(16, 23), fh=(10, 22), w=20, smear=75),
              11: dict(smear=150),
              12: dict(fe=(14, 31), fh=(10, 35), w=-60), 1: dict(fe=(18, 24), fh=(13, 25), w=15),
-             4: dict(fe=(17, 22), fh=(11, 20), w=25, be=(23, 24), bh=(16, 23), glow=False, wb=False),   # r5 cast: both hands drive the wand forward
+             4: dict(fe=(21, 17), fh=(20, 9), w=92, be=(28, 18), bh=(26, 11), glow=True, wb=False, tilt=0.3, mouth='open'),   # r6b cast: wand raised high, both arms up, chin up
              8: dict(fe=(21, 29), fh=(18, 26), be=(26, 29), bh=(23, 27), w=62),
              7: dict(fe=(27, 17), fh=(29, 10), w=95)},       # r3: wand raised behind the head, clear of the face
-    'osk': {13: dict(fe=(26, 18), fh=(28, 10), w=82, tilt=-0.45, mouth='open'),                                 # harpoon thrust high, a howl
+    'osk': {13: dict(fe=(31, 22), fh=(33, 19), w=120, tilt=-0.45, mouth='open'),   # r6b: shaft up behind the head, off the muzzle;                                 # harpoon thrust high, a howl
              11: dict(fe=(20, 26), fh=(16, 27), w=-8, smear=None, streak=2),     # thrust: speed lines, no arc
             12: dict(pel=(22, 33), nk=(18, 23), hd=(15, 18), tilt=0.2, fe=(17, 28), fh=(13, 30), w=-20),
             3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
