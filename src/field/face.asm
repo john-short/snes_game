@@ -189,6 +189,17 @@ FaceOff:
  A16
  lda #0
  jsr FaceCells
+ A8                      ; the frame's OAM was built with the face in entries 0-8: hide them now, or the
+ lda #$F0                ; next NMI shows it one frame with the field's palette and no box (seen at every
+ ldx #8*4                ; dialogue close)
+-
+ sta oam_buf+1,x
+ dex
+ dex
+ dex
+ dex
+ bpl -
+ A16
 @done:
  plp
  rtl
