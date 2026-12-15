@@ -1395,7 +1395,7 @@ script q6_corvane
   sky off
   emote player excl 40
   face 12 left
-  text "Corvane: Six."
+  text "Corvane: Five."
   text "Mira takes her eye from the glass. Nobody says anything. The rain is very loud."
   text "Corvane: Every tower you light, keeper, the Warden takes a star to pay for it. It has been eating them for a hundred years: slowly, once, one a decade, and now a little faster every year. I capped the lamps because a dry sea can be crossed. A dark sky cannot be relit."
   text "Mira[angry]: You said that at the fort. Word for word."
