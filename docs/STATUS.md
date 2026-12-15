@@ -1218,6 +1218,12 @@ What changed and why: docs/ECONOMY.md.
   formations), lone large bosses right edge 15 tiles, Warden arms a tile further left (`WARDEN_ARM_TX`).
 - Open: lie emote (Mira/Tamsin/Pell: a 16x24 cell is too short for a lying body; tries read worse), party slot
   spread (3 px moved 19 more formations into the party zone: reverted), lone 16-tile bosses touch the gutter.
+- Ch8 art r15 P1s: each Warden arm carries the tool it is named for, big enough to read at the tip (Wheel = spoked
+  brass wheel, Claw = three rimed talons, Hook = brass J hook, Blade = long blade with a brass guard), brass collars
+  at the joints and its own posture; collars still sit on the heart drum sockets (Blade Arm pos (13,6): taller, same
+  bottom). Orla's sung form has a face (brows, closed lashed eyes, open singing mouth) and a dark outline, and warms
+  from icy blue toward lamp-lit cream over the four Sing turns (`enemy_gfx.VERSE_PALS`: 4 extra palettes after hers,
+  `BtEnemyPalPtr` adds `bt_verse*32` for `EGFX_ORLA_SONG`; `BtActSing` reloads the palette after each verse).
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,

@@ -385,6 +385,12 @@ def the_warden(variant='warden'):
     p.tube([(cx - 9, 46), (cx - 18, 56), (30, 64)], 2.8, 2.4, L)
     p.tube([(cx + 9, 46), (cx + 18, 56), (74, 64)], 2.8, 2.4, L)
     # head: a calm face of light, hair of brass wire swept back
+    if variant == 'song':                                           # Ch8 art r15: a dark edge so she reads off the cream dial
+        p.blob(cx + 1, 32, 7.6, 9.2, [8, 8])
+        for y in range(57, 86):
+            xl = 40 - (y - 56) * 6 / 30.0
+            xr = 64 + (y - 56) * 6 / 30.0
+            p.set(xl - 1, y, 8); p.set(xr + 1, y, 8)
     p.blob(cx + 1, 32, 6.5, 8, [14, 12, 13], rim=6)
     p.poly([(cx - 7, 32), (cx - 5, 24), (cx + 4, 23), (cx + 8, 27), (cx + 1, 26), (cx - 3, 34)], 5)
     for k in range(4):                                              # brass-wire hair falling behind, lit strands
@@ -393,11 +399,14 @@ def the_warden(variant='warden'):
     if variant == 'warden':                                         # the Warden: eyes open, cold
         p.line(cx + 1, 30, cx + 3, 30, 1); p.line(cx + 5, 30, cx + 7, 30, 1)
         p.set(cx + 2, 31, 11); p.set(cx + 6, 31, 11); p.set(cx + 3, 31, 13); p.set(cx + 7, 31, 13)
-    else:
-        p.line(cx + 2, 31, cx + 3, 31, 14); p.line(cx + 5, 31, cx + 6, 31, 14)   # closed eyes, lashes down
-        p.set(cx + 2, 32, 9); p.set(cx + 6, 32, 9)
+    else:                                                           # sung (Ch8 art r15: a blank face): eyes shut
+        p.line(cx + 1, 30, cx + 3, 30, 8); p.line(cx + 5, 30, cx + 7, 30, 8)   # brows
+        p.line(cx + 1, 31, cx + 3, 32, 1); p.line(cx + 5, 32, cx + 7, 31, 1)   # closed eyes, dark lashes
     p.set(cx + 5, 34, 14)                                           # nose shade
-    p.line(cx + 3, 37, cx + 5, 37, 10)
+    if variant == 'song':                                           # singing: the mouth open
+        p.blob(cx + 4, 37, 1.6, 1.4, [1, 1]); p.set(cx + 4, 36, 9)
+    else:
+        p.line(cx + 3, 37, cx + 5, 37, 10)
     p.blob(cx + 1, 18, 3.4, 2.0, BR)                                # a keeper's lamp-crown
     p.set(cx + 1, 16, 13)
     if variant == 'song':

@@ -101,6 +101,24 @@ def convert(art):
                 pal=gfx.palette_bytes(pal), ntiles=len(tiles), pend=pend, opaque=opaque)
 
 
+def VERSE_PALS(art):
+    """Orla sung (Ch8 art r15 P1-2: no visible progress across the Sing turns): 4 palettes after her own,
+    one per verse sung (bt_draw BtEnemyPalPtr adds bt_verse * 32): her cold light warms toward skin and
+    the brass of her hair brightens, a quarter of the way per verse."""
+    import painted
+    from pixel import hexcol
+    c, pal = painted.PAINTED[art]()
+    pal = [tuple(v) for v in pal] + [(0, 0, 0)] * (16 - len(pal))
+    warm = {12: hexcol('#f4d2b4'), 13: hexcol('#fff4e4'), 14: hexcol('#d09a80')}
+    out = b''
+    for k in range(1, 5):
+        t = k / 4
+        q = [tuple(round(a + (b - a) * t) for a, b in zip(pal[i], warm[i])) if i in warm else pal[i]
+             for i in range(16)]
+        out += gfx.palette_bytes(q)
+    return out
+
+
 def db(data, per=32):
     return '\n'.join(' .db ' + ', '.join(f'${b:02X}' for b in data[i:i + per])
                      for i in range(0, len(data), per))
@@ -123,7 +141,8 @@ def main():
     for cv in conv:
         cv['lz'] = lzr.pack(cv['tiles'])      # LZR chunks (tools/lzr.py): BtPlaceEnemyGfx decodes them (LzrUpload)
     for i, cv in enumerate(conv):
-        size = len(cv['lz']) + 32 + 2 * len(cv['map'])
+        extra = VERSE_PALS(arts[i]) if arts[i] == 'warden_boss:song' else b''
+        size = len(cv['lz']) + 32 + len(extra) + 2 * len(cv['map'])
         if used + size > 0x8000:
             if bank == BANKS[-1]:
                 raise SystemExit('enemy graphics overflow')
@@ -135,6 +154,8 @@ def main():
         L.append(db(cv['lz']))
         L.append(f'EGfx{i}_p:')
         L.append(db(cv['pal']))
+        if extra:
+            L.append(db(extra))
         L.append(f'EGfx{i}_m:')
         L.append(db(gfx.words_bytes(cv['map'])))
     open(os.path.join(out, 'enemies.asm'), 'w').write('\n'.join(L) + '\n')
