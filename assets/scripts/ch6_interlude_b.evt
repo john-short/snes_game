@@ -185,13 +185,24 @@ script b6_leave
   if IB_DONE -> out
   ifnot IB_HANNAH -> hail
 leave:
+  boxtop on
+  cast osk tamsin pell
+  move player down2
+  move osk down2
+  move tamsin down2
+  move pell down1
+  emote osk dots 30
   fadeout
   text "The Gristle runs south through the dark on a falling wind. Mira falls asleep at the tiller sometime after midnight, and Osk takes it without waking her."
   warp tolle_2f 3 6 right
 out:
   end
 hail:
+  boxtop on
+  emote 2 excl 30
   text "Hannah: Keeper! A word before you go."
+  move 2 down5 face_left
+  face player up
   call b6_hannah_talk
   goto leave
 

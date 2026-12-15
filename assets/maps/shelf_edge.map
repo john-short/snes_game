@@ -368,14 +368,25 @@ triggers:
   18 23 w6_sail_shelf
   19 23 w6_sail_shelf
   11 20 b6_tern unless IB_STOOD
+  11 21 b6_leave if IB_STOOD
   12 20 b6_tern unless IB_STOOD
+  12 21 b6_leave if IB_STOOD
   13 20 b6_tern unless IB_STOOD
+  13 21 b6_leave if IB_STOOD
   14 20 b6_tern unless IB_STOOD
+  14 21 b6_leave if IB_STOOD
   15 20 b6_tern unless IB_STOOD
+  15 21 b6_leave if IB_STOOD
   16 20 b6_tern unless IB_STOOD
+  16 21 b6_leave if IB_STOOD
   17 20 b6_tern unless IB_STOOD
+  17 21 b6_leave if IB_STOOD
   18 20 b6_tern unless IB_STOOD
+  18 21 b6_leave if IB_STOOD
   19 20 b6_tern unless IB_STOOD
+  19 21 b6_leave if IB_STOOD
   20 20 b6_tern unless IB_STOOD
+  20 21 b6_leave if IB_STOOD
   21 20 b6_tern unless IB_STOOD
+  21 21 b6_leave if IB_STOOD
 init: b6_shelf_init

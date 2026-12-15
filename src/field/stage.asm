@@ -1363,6 +1363,21 @@ StSkyOff:
  rts
 +
  stz st_sky
+ ldx #0                  ; this frame's OAM already holds the stars: park them, or they show for a frame
+@park:                   ; over the scene once the window and colour 0 come back
+ lda oam_buf+2,x
+ and #$01FE
+ cmp #SKY_TILE & $01FE
+ bne +
+ lda #$F000
+ sta oam_buf,x
++
+ inx
+ inx
+ inx
+ inx
+ cpx #512
+ bcc @park
  A8
  lda st_sky_tm
  sta tm_shadow

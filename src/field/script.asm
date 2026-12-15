@@ -1269,6 +1269,8 @@ TextArrowX:              ; X = bg3_buf offset of the box's bottom-right inner ce
 TEXT_AUTO_Y = 112
 TextPlace:
  .ai16
+ lda st_sky              ; the eyepiece circle (stage sky) fills the top: its box is always the bottom one
+ bne @bottom
  lda text_mode
  beq @auto
  cmp #1
