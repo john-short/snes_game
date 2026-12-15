@@ -1235,7 +1235,8 @@ BtEraseEnemyL:
  plp
  rtl
 
-; Enemy X's palette moved t5/32 of the way to colour t6 (BGR555), per component.
+; Enemy X's palette moved t5/32 of the way to colour t6 (BGR555), per component; colours
+; fx_s+26/2 to fx_s+28/2 - 1 only (FxPalTint, its one caller, lerps half a palette a frame).
 BtLerpEnemyPalL:
  php
  AI16
@@ -1243,7 +1244,7 @@ BtLerpEnemyPalL:
  phy
  jsr BtEnemyPalPtr
  sty t7
- ldy #2
+ ldy fx_s+26              ; colours fx_s+26/2 .. fx_s+28/2 - 1 (FxPalTint does half a frame)
 @c:
  lda [ptr0],y
  sta t4                  ; source colour
@@ -1269,8 +1270,8 @@ BtLerpEnemyPalL:
  ply
  iny
  iny
- cpy #32
- bne @c
+ cpy fx_s+28
+ bcc @c
  A8
  lda #1
  sta pal_dirty

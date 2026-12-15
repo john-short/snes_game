@@ -2312,23 +2312,38 @@ FxPalTint:
  bne +
  rts
 +
- ; every other frame, two steps (the 16-colour lerp is ~30 lines of CPU)
+ ; every 4th frame four steps, the lerp split over two frames (colours 1-7,
+ ; then 8-15): one 15-colour lerp plus the palette upload still made one lag
+ ; frame per step through Corvane's dim (FX review r4)
  lda bt_frame
- lsr a
- bcc +
+ and #$0003
+ beq @first
+ cmp #1
+ beq +
  rts
 +
+ lda #16                  ; second half: colours 8-15 at the same amount
+ sta fx_s+26
+ lda #32
+ sta fx_s+28
+ bra @amt
+@first:
  lda fx_pk
- inc a
- inc a
+ clc
+ adc #4
  cmp fx_pn
  bcc +
  lda fx_pn
 +
  sta fx_pk
+ lda #2                   ; first half: colours 1-7
+ sta fx_s+26
+ lda #16
+ sta fx_s+28
+@amt:
  ldx fx_slot
  lda b_flash,x
- bne +
+ bne @chk
  ; amount 0-32
  lda fx_pk
  asl a
@@ -2354,9 +2369,13 @@ FxPalTint:
  lda fx_pcol
  sta t6
  jsl BtLerpEnemyPalL
- lda fx_pk                ; at the end: the palette stays as it is, stop
- cmp fx_pn                ; (it used to recompute the full tint every frame
- bcc +                    ; for the rest of the fight: 50% lag after a death)
+@chk:
+ lda bt_frame             ; after the second half of the last step: the palette
+ and #$0003               ; stays as it is, stop (it used to recompute the full
+ beq +                    ; tint every frame for the rest of the fight)
+ lda fx_pk
+ cmp fx_pn
+ bcc +
  stz fx_pn
 +
  rts

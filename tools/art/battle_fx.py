@@ -965,7 +965,10 @@ FX['boss_intro'] = S(   # (no letterbox: with the status box below, a lone top b
     ('quake', 3, 30), ('wait', 30), ('end',))   # strip of backdrop, review r4 P1)
 FX['boss_outro'] = S(('winoff',), ('untint', 1), ('wait', 2), ('end',))
 FX['victory'] = S(('spawn', 'glim_up'), ('wait', 20), ('spawn', 'glim_spk'), ('wait', 20), ('end',))
-FX['crit'] = S(('flash', 18, 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('quake', 2, 8), ('end',))
+FX['crit'] = S(   # a warm stage add, not a white flash over everything: an enemy's Cannon criticals on the
+    # party washed the screen near-white and strobed per target (Ch7 tower art r4, photosensitivity)
+    ('tint', ADD_STAGE, CW_ALL, 12, 7, 1, 1), ('spawn', 'crit'), ('spawn', 'critspk'), ('quake', 2, 8),
+    ('wait', 1), ('untint', 3), ('wait', 3), ('end',))   # (done inside BtDealDamage's 6-frame freeze)
 
 # boss deaths run with fx_slot = the boss; each ends erased
 def boss_common_end():
@@ -979,7 +982,7 @@ FX['bd_generic'] = S(   # machine / soldier: explosions, it breaks up from the t
     ('flashslot', 40), ('sfx', 'CRIT'),
     ('rect', 'bspark', 6, 5), ('rect', 'bexplode', 6, 6), ('quake', 2, 60),
     ('wait', 20), ('sfx', 'FIRE'), ('rect', 'bsmoke', 6, 5), ('wait', 20), ('sfx', 'DISSOLVE'),
-    ('shred', 40, 1), ('rect', 'bexplode', 6, 6), ('tint', ADD_STAGE, CW_ALL, 31, 31, 31, 30), ('wait', 30),
+    ('shred', 40, 1), ('rect', 'bexplode', 6, 6), ('tint', ADD_STAGE, CW_ALL, 22, 21, 18, 30), ('wait', 30),
     *boss_common_end())
 FX['bd_sink'] = S(      # crab / toad / isopod: shudders and sinks into sand or water
     ('flashslot', 30), ('sfx', 'CRIT'), ('rect', 'bspark', 5, 6), ('quake', 2, 30), ('wait', 24),

@@ -645,7 +645,11 @@ merge, since an edit to the same line by two threads keeps both versions.
     every hero is in VRAM before the fade-in (boss entries showed shadows only for ~16 frames).
   - EmBuild's wave/sink path wrote one HDMA entry per line (~100 lines of CPU): it now merges runs of equal
     wave/sink bytes, so a sink alone costs a few entries. BtLerpEnemyPalL multiplies in hardware (the add
-    loop ran up to 32 times a component). Corvane's yield was at 30 fps from both.
+    loop ran up to 32 times a component). Corvane's yield was at 30 fps from both. FxPalTint also steps every
+    4th frame and lerps half the palette a frame (colours 1-7, then 8-15: BtLerpEnemyPalL's range is
+    fx_s+26..fx_s+28); a whole lerp + upload in one frame still lagged once a step.
+  - Critical hits use a 1-frame warm ADD_STAGE tint, not `flash`: an enemy's all-target Cannon crits washed the
+    screen near-white once per target (two strobes 8 frames apart; Ch7 tower art r4, photosensitivity).
 - **Mode 7 battles and FX colour/mosaic (Ch8 art r7):** BG1 is the Warden's (or Argus's) Mode 7 plane, so the
   `mosaic` op does nothing there (it broke the face into blocks). In the Warden's phase (formation flag 4) an
   additive `tint` is dropped: it replaced the ring's colour math, and BtM7Tick then added the ring gold over the
