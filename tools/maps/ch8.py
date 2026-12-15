@@ -62,9 +62,9 @@ def room_map(room, music=M_CLOCK, encounters='ENC_NONE', title=T, flags='', seed
                 m.set(x, y, f'{room}_{x}_{y}')
     alts = data.get(room + ':alts', {})
     if alts:
-        top = min(y for y, row in enumerate(rows) if 'f' in row or 'g' in row or 'p' in row and y > 0
-                  and any(c != 'm' for c in row))
-        top = min(y for y, row in enumerate(rows) if 'f' in row or 'g' in row)
+        top = data.get(room + ':top')
+        if top is None:
+            top = min(y for y, row in enumerate(rows) if 'f' in row or 'g' in row)
         hidden = top - 7                       # the camera shows from 6.5 rows above the top floor row
         slots = [(x, y) for y in range(max(0, hidden)) for x in range(m.w)]
         need = sum(len(v) for v in alts.values())
@@ -125,13 +125,15 @@ def gears():
 
 
 def pendulum():
-    m = room_map('clock_pendulum', encounters='clock', flags='encrare')   # the bobs are the hazard here: half the random fights
+    m = room_map('clock_pendulum', encounters='clock_shaft', flags='encrare')   # the bobs are the hazard here: half the random fights
     m.warp(3, 6, 'clock_gears', 35, 19, 'left')
     m.warp(4, 6, 'clock_gears', 35, 19, 'left')
     m.warp(0, 36, 'clock_keepers', 2, 14, 'right')
     m.warp(0, 37, 'clock_keepers', 2, 15, 'right')
     # the bob sweeps each ledge (a sight cone: seen = a Pendulum fight, then it swings on)
     # a catch is a fight, then p8_bobN puts the party in that ledge's niche ((9,8), (10,17), (15,26)), out of the sweep
+    # (move 'swing', field/clockfx.asm, is the real pendulum: the Ch8 build thread switches these
+    # to m.npc(13, y, 'bob', dir, 'swing', 'p8_bobN') together with the bot's timing)
     m.npc(12, 11, 'bob', 'right', 'pace_h+watch', 'p8_bob1')
     m.npc(12, 20, 'bob', 'left', 'pace_h+watch', 'p8_bob2')
     m.npc(12, 29, 'bob', 'right', 'pace_h+watch', 'p8_bob3')
@@ -205,7 +207,7 @@ def crown():
 
 
 def heart():
-    m = room_map('clock_heart', music=M_HALL, encounters='clock_quiet')
+    m = room_map('clock_heart', music=M_HALL, encounters='heart_quiet')
     for x in (15, 16, 17):
         m.warp(x, 33, 'clock_crown', 10, 9, 'down')
     for x in (15, 16, 17):

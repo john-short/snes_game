@@ -51,7 +51,10 @@ writes in place of the generated face. Expression variants take the generated ex
 wherever that expression left the generated face unchanged, so brows, eyes and mouths still move. To finish a face:
 run `cast_construct.py OUTDIR`, copy `OUTDIR/<key>.txt` into `MAPS`, then redraw hair silhouette and clusters by
 hand (light upper-left: `c` lit clusters, `b` mid, `a` partings and the shadow edge, `k` on the bottom/right
-silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, ilse, ambry, wick, teo, rhee, wren, ama, tobiah.
+silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, ilse, ambry, wick, teo, rhee, wren, ama, tobiah, vash, durrow, brannock, hannah,
+fenwick, orme, tidewife (every human speaker). Eyes on finished faces are three rows: a `k` lid, white-iris-white
+(`WDW`, `WyW`...) and a lower row with the pupil. Wick follows Interlude B ("broad and grey-bearded"); Tamsin's
+coat is the darker naval navy of docs/ART_STYLE.md section 2, so she separates from Mira's sea blue.
 `cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
@@ -105,6 +108,16 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    floor and one palette (unify then builds palette 7 per tileset, which is why dressed rooms have a tileset each).
    `glow` inlays lighten the floor round a fire. Big wall features: `portrait_*` (32 px), `starchart_big/_wide`,
    `fireplace_big` (48 px). Keep script objects (signs, chests, NPC spots, triggers) on free or matching cells.
+   Roofs: `ts_fort.gable_roof(w, h, 'slate'|'thatch', ridge=px or fraction, chimneys, ox)` is a decal laid over a
+   building's mass (short lit north slope, ridge, coursed south slope, barge boards, eave over the face); it is
+   x-periodic at 16 px of absolute x (`ox` = the decal's x), so give every roof in a room the same top phase and
+   ridge in px and they share tiles. `ts_tower.cone_roof` thatches a round house. Wall kind `hull` (`hull_strip`)
+   is a ship's side from inside (frames, strakes); feature `porthole`; spec `rim='wood'` swaps the granite kerb for
+   planking. `quay_kerb(w, gap)` is a quay edge with steps down. More fort_dress pieces: `handcart`, `dummy`,
+   `sandbags`, `bollard`, `rope_coil`, `net_heap`, `nest`.
+   Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
+   `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
+   only for sets whose PROP_SETS / ts_tower.PROPS name them. Maps place them on plain floor cells only.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
    texture of the map's shared `void` metatile; a cell becomes `m` only if it matches it, so roofs over a sea map
    stay painted), `face_in` (faces only inside these shapes: a building on an islet; the coast gets none),
@@ -114,11 +127,18 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    (one dressing per tower people), and it adds floors (`sand`, `basalt`), hazard decals (lava with wavy banks,
    steam, wind streaks: periodic so they cost few tiles), props (valve, lever, vane, dais, name steps, telescope)
    and `alts` with a mode (`walk`: blocks inside come off; `solid`: the cells block).
-   Chapter 8's Deep Clock is tools/art/ts_clock.py on the same kit: dressings `brass` (escapement, gears),
-   `conduit` (pendulum, Hall, wells) and `ember` (crown, heart); floor `plate` (diamond tread), mass `pit`, wall
-   `machine`, and painted decals for the clock's parts (gear discs with a spoke N-S or E-W, winders, pawls,
-   shutters, statues on plinths, wells, the dial, the lift, the chair, the face). One room per tileset (seven
-   sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
+   Chapter 8's Deep Clock is tools/art/ts_clock.py on the same kit, with its own look (art fix r1, Dec 14):
+   dressings `brass` (escapement, gears), `conduit` (pendulum, Hall, wells) and `ember` (crown, heart), each six
+   palettes that get darker and less saturated the deeper the room (`DRESS`); palette cycles (`CYCLES`, installed
+   over `Tileset.cycle` in build_clock): the conduit pipe pulse, turning gear teeth, plinth and lamp flames. A
+   `_post` pass (the `paint_room` wrapper) repaints the floor after the kit: 32x32 riveted plates (`plate_floor`,
+   spec `wear`), tread strips (`treads`), a carpet runner (`runner`), cast shadows (`cast`) and the 128-px periodic
+   machinery seen down the pit (mass `pit_deep`, only where the cell is OUT). Walls `machine`, `pipes`, `works`;
+   features gearwall/conduit/alcove/dialwall. Decals: gear discs with depth (rim, spokes, bridge, cycling teeth),
+   winders, pawls, levers, 14 keeper statues (`STATUE_KINDS`: orla, edda, gale, tobiah, varrin, liss, veil, mire,
+   ilse, hob, k1-k4; 28x58, big ones 40x84), the dark well (Mira's), the dial, the lift, the chair, the face.
+   Each room writes `<room>:top` (its first floor row) to clock_rooms.json, which ch8.py uses to place alts. One
+   room per tileset (seven sets). Its own `paint_alts` mode `set`: a state replaces the decals at the same place, and every state lists the
    same cells, so a script can go from any state to any other (`tw_<room>_<alt>`, written by tools/maps/ch8.py).
    Preview: `python3 tools/art/ts_clock.py [rooms]` writes build/room_<room>.png.
    **Outdoor kit** (ts_tower, Hask and the Skerry isle): `wall_zones=[(shape, kind)]` paints the faces inside a

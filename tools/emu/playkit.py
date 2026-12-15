@@ -448,10 +448,13 @@ class Play:
         except Exception:
             self.form = -1
         idle, acted_at, f, waited = 0, -1000, 0, 0
-        wiped = False
         queued, last_me = {}, 99
+        lost = False                 # bt_result 1 seen while the battle still runs (bt_on): a 'canlose' fight
+        on = 'bt_on' in S            # (Argus) sends the party back with HP restored, so field HP can't tell
         while True:
             song = d.r8('spc_song')
+            if on and d.r16('bt_on') and d.r16('bt_result') == 1:
+                lost = True
             if song == S['SONG_GAMEOVER']:
                 raise GameOver(f'game over song (hp {[d.r16("b_hp", 2 * k) for k in range(4)]})')
             if song not in self.FIGHT and song != S['SONG_VICTORY']:
@@ -461,9 +464,6 @@ class Play:
                 d.tap('a', after=8); f += 10
                 continue
             idle = 0
-            if song in self.FIGHT and not wiped:           # a wipe, seen while the battle RAM is still live
-                size = len(self.party())
-                wiped = size > 0 and all(d.r16('b_hp', 2 * k) == 0 and d.r16('b_mhp', 2 * k) for k in range(size))
             if os.environ.get('BATTLE_SNAPS') and f % 60 == 0:
                 os.makedirs('/tmp/bt', exist_ok=True)
                 d.e.image().save(f'/tmp/bt/{self.stats["battles"]:03d}_{f:05d}.png')
@@ -537,10 +537,8 @@ class Play:
             d.tap('a', after=8); f += 10
         # the fight is over: read the party's field records, not b_hp (battle RAM is .virtual $1800 and the
         # field reuses it, so b_hp after a fight is whatever the map put there)
-        # a boss wipe can hand back a restored party (the field records are full again), so a wipe
-        # seen during the fight counts as a loss too
-        if wiped or all(self.hp(m)[0] == 0 for m in self.party()) or d.r8('spc_song') == S['SONG_GAMEOVER']:
-            raise GameOver(f'party down after battle (hp {[self.hp(m) for m in self.party()]}, '
+        if lost or all(self.hp(m)[0] == 0 for m in self.party()) or d.r8('spc_song') == S['SONG_GAMEOVER']:
+            raise GameOver(f'party down after battle ({"lost a canlose fight; " if lost else ""}hp {[self.hp(m) for m in self.party()]}, '
                            f'song {d.r8("spc_song")}, formation {self.form_name()})')
         self.stats['won'] += 1
         print(f'  battle {self.stats["battles"]} ({self.form_name()}) won on {self.n.map_name()} {d.pos()}: '

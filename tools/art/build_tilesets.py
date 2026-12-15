@@ -16,8 +16,7 @@ import ts_seabed  # noqa: E402
 import ts_port  # noqa: E402
 import ts_wreck  # noqa: E402
 import ts_abbey  # noqa: E402
-import ts_veil  # noqa: E402,F401  (its palettes and helpers serve the Archive)
-import ts_veil_city  # noqa: E402
+import ts_veil  # noqa: E402
 import ts_archive  # noqa: E402
 import ts_fort  # noqa: E402
 import ts_tower  # noqa: E402
@@ -43,7 +42,7 @@ TILESETS = [
     ('abbey_in', lambda out: ts_abbey.build_abbey(out, 'abbey_in')),
     ('abbey_dk', lambda out: ts_abbey.build_abbey(out, 'abbey_dk')),
     ('abbey_up', lambda out: ts_abbey.build_abbey(out, 'abbey_up')),
-    ('veil', lambda out: ts_veil_city.build_veil(out, 'veil')),    # Veil painted whole, cut at the canal
+    ('veil', ts_veil.build_veil),
     ('seabed_road', lambda out: ts_seabed.build_seabed(out, 'seabed_road')),
     ('seabed_shoals', lambda out: ts_seabed.build_seabed(out, 'seabed_shoals')),
     # the Archive Tower's rooms, painted whole (ts_archive.ROOM_SETS)
@@ -69,13 +68,11 @@ TILESETS = [
     ('interior_veil', lambda out: ts_interior.build_interior(out, 'interior_veil')),   # Veil (early-art r1)   # the prologue's storm night (early-art r1)
 ] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS
 # Chapter 8: the Deep Clock (ts_clock.ROOM_SETS)
-] + [(nm, (lambda out, nm=nm: ts_clock.build_clock(nm, out))) for nm in ts_clock.ROOM_SETS] + [
-    ('veil_quay', lambda out: ts_veil_city.build_veil(out, 'veil_quay')),   # Veil south of the canal
-]
+] + [(nm, (lambda out, nm=nm: ts_clock.build_clock(nm, out))) for nm in ts_clock.ROOM_SETS]
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
-            + list(range(0xD0, 0xDF)) + [0xE8, 0xEA, 0xEB] + [0xF8]  # $DF Codex chart (hwchart.py), $ED portraits (FaceTiles2), $EC script spill (Ch8 ending), $E7 script spill (the Veil maps fill $B0-$BF); after the world map ($E1-E6) and backdrops ($F0-F5, $EE-EF); $F9-FB and $FD are script spill, $FE battle FX
+            + list(range(0xD0, 0xDF)) + [0xE7, 0xF8]  # $DF Codex Mode 7 chart; $E8, $EC dialogue spill; $E9 Meridian, $EA clock backdrops; $EB Deep Clock showcase (clockfx.asm, m7_clock.py); $ED portraits; backdrops $F0-F5, $EE-EF; $F9-FB, $FD script spill, $FE battle FX
             )                                                             # ($87 went to the sprite sheets, field cast r2; $F6 sprite sheets, $F7 portraits)
 
 
