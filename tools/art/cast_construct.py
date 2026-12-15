@@ -30,7 +30,7 @@ S0, S1, S2, S3 = 4, 5, 6, 7
 H0, H1, H2 = 8, 9, 10
 C0, C1, C2 = 11, 12, 13
 ACC, WHITE = 14, 15
-NAVY = '#203058'
+NAVY = '#424c66'                    # portrait backdrop: slate, so navy coats stand off it (was the box navy #203058)
 
 
 def hexrgb(h):
@@ -551,6 +551,25 @@ def cloth_folds(img):
     return img
 
 
+def rims(img):
+    """Edge light: the shoulder line under the outline one cloth tone lighter, and the
+    back edge of the face (skin against the outline) lifted to the mid skin tone."""
+    up = {C0: C1, C1: C2}
+    for y in range(30, N - 1):
+        for x in range(1, N - 1):
+            if img[y][x] in up and img[y - 1][x] == INK and img[y - 2][x] == BG:
+                img[y][x] = up[img[y][x]]
+    for y in range(6, 36):
+        for x in range(2, N - 2):
+            if img[y][x] in (S0, S1) and img[y][x - 1] == INK and img[y][x - 2] == BG and img[y][x + 1] in (S0, S1, S2):
+                img[y][x] = S2
+    for y in range(18, 36):                  # form shadow on the underside of the jaw and chin
+        for x in range(2, N - 2):
+            if img[y][x] == S2 and img[y + 1][x] == INK and img[y - 1][x] in (S2, S3):
+                img[y][x] = S1
+    return img
+
+
 def edit(img, edits):
     """Hand edits: (y, x, string) with characters from EDIT_CHARS ('_' keeps)."""
     for y, x, s in edits:
@@ -581,8 +600,8 @@ CAST = {
         mouth='grin', freckles=True, body=dict(neck=(18, 29)), view=dict(yaw=16)),
     'tamsin': dict(
         speakers=('Tamsin',),
-        pal=palette(['#7a4a34', '#b67c58', '#dca680', '#f2caa4'], ['#1e1c28', '#3a3848', '#625e72'],
-                    ['#1c2c64', '#3a56a8', '#6a88d0'], '#d8b048', deep='#0c0a12'),
+        pal=palette(['#7a4a34', '#b67c58', '#dca680', '#f2caa4'], ['#1e1c28', '#3a3848', '#686286'],
+                    ['#121626', '#2c3550', '#5a6684'], '#d8b048', deep='#0c0a12'),   # darker naval navy than Mira (ART_STYLE 2)
         face=HH.Face(jaw=0.94, chin=1.08, nose=1.0, length=0.98, width=0.98, crown=0.96, cheek=1.1, brow=0.3, jaw_drop=-0.4, square=0.5), hair='bun', eye=9, mouth='stern', brow_thick=True,
         body=dict(neck=(17.5, 29.5), open_v=False), white_collar=True, view=dict(yaw=24), epaulettes=True),
     'hob': dict(
@@ -620,7 +639,7 @@ CAST = {
     'sallow': dict(
         speakers=('Mother Sallow',),
         pal=palette(['#6a4430', '#a87454', '#d4a07a', '#eec49c'], ['#9a9aa0', '#d0d0d4', '#f4f4f0'],
-                    ['#3a2a3a', '#5e4a5c', '#8c7690'], '#4c8c6c', deep='#24442e'),
+                    ['#2a1c2c', '#5e4660', '#a084a4'], '#4c8c6c', deep='#24442e'),
         face=HH.Face(jaw=0.84, chin=1.12, nose=1.35, length=1.14, width=0.86, crown=1.06, cheek=1.12, brow=0.4, nose_w=1.0, jaw_drop=-0.8), hair='hood', veil_rim=H2, drape=11.0,
         age=3, eye=DEEP, mouth='pursed', mood='sad', mouth_dy=1, body=dict(neck=(17.5, 29.5)), view=dict(yaw=26, pitch=9, roll=5), shawl=True),
     'solenne': dict(
@@ -653,7 +672,7 @@ CAST = {
         view=dict(yaw=22, top=4.0), bands=True, tabs=True),
     'vash': dict(
         speakers=('Vash',),
-        pal=palette(['#5c3428', '#94604a', '#bc866a', '#dcac90'], ['#141018', '#342e3a', '#5e5468'],
+        pal=palette(['#5c3428', '#94604a', '#bc866a', '#dcac90'], ['#18120e', '#3c302a', '#6c5c52'],
                     ['#0e1430', '#222c5c', '#3e4a86'], '#f0c848'),
         face=HH.Face(jaw=1.25, chin=1.0, nose=1.15, length=1.02, width=1.14, crown=1.12, cheek=1.08, brow=0.8, nose_w=1.3, jaw_drop=0.6), hair='bald', beard='spade',
         age=1, eye=DEEP, mouth='grimace', mood='angry', body=dict(neck=(16, 31), open_v=False, wide=1.5),
@@ -665,15 +684,13 @@ CAST = {
         face=HH.Face(jaw=1.1, chin=1.0, nose=1.1, length=1.0, width=1.06, crown=0.96, cheek=1.04, brow=0.3, nose_w=1.15, square=0.6), hair='short', beard='short',
         hat='peaked', hat_ramp=(INK, DEEP, C0), hat_top=WHITE, badge=True, age=2, eye=DEEP, mouth='neutral', mood='sad',
         body=dict(neck=(17, 30)), view=dict(yaw=14, top=4.0, roll=2)),
-    'wick': dict(
+    'wick': dict(                     # Interlude B: "broad and grey-bearded", a lieutenant's coat too tight
         speakers=('Wick',),
-        pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#6e5430', '#a6844c', '#d4b47a'],
+        pal=palette(['#74442e', '#ae7652', '#d8a07a', '#f2c6a0'], ['#2e2826', '#5a504a', '#8a8078'],
                     ['#141c3a', '#2a3a6c', '#4a5c94'], '#c8a048', deep='#0c1024'),
-        face=HH.Face(jaw=0.95, chin=0.98, nose=1.2, length=1.0, width=0.97, crown=1.0, cheek=0.92, nose_w=0.95, jaw_drop=-0.3, square=-0.5), hair='short', eye=DEEP, hair_vol=1.4,
-        mouth='smirk', stubble=True, neckerchief=True, body=dict(neck=(17.5, 29.5), wide=2.0), view=dict(yaw=22),
-        fringe=[(-7.0, -2.0, 3.6), (-6.0, -5.6, 6.0), (-4.0, -4.4, 7.6), (-2.6, -6.0, 8.4), (-0.4, -4.8, 8.8),
-                (2.0, -6.2, 8.4), (4.4, -4.6, 7.0), (7.0, -2.6, 3.6), (7.2, -8.4, 3.0), (0.0, -11.0, 4.6),
-                (-7.2, -8.4, 3.0)]),
+        face=HH.Face(jaw=1.15, chin=1.0, nose=1.2, length=1.0, width=1.12, crown=1.0, cheek=1.04, brow=0.5, nose_w=1.15, jaw_drop=0.5, square=0.6),
+        hair='short', beard='short', age=2, eye=DEEP, hair_vol=0.8, mouth='smirk', neckerchief=True,
+        body=dict(neck=(16.5, 30.5), wide=2.6, open_v=False), view=dict(yaw=22)),
     # --- Ch6 to Ch8 speakers -------------------------------------------------
     'orla': dict(
         speakers=('Orla',),
@@ -696,14 +713,14 @@ CAST = {
         body=dict(neck=(16, 31), open_v=False, wide=1.5), chevrons=True, high_collar=True, view=dict(yaw=20), epaulettes=False),
     'hannah': dict(
         speakers=('Hannah',),
-        pal=palette(['#7a3e30', '#b46a50', '#da9676', '#f2bc9a'], ['#1e1414', '#3a2620', '#5e4236'],
-                    ['#3a3044', '#5e5068', '#8a7a94'], '#4a7aa0', deep='#5a2a1a'),
+        pal=palette(['#7a3e30', '#b46a50', '#da9676', '#f2bc9a'], ['#4a2616', '#7a4628', '#a86e3e'],   # chestnut: not Tamsin's black
+                    ['#2a4866', '#4a7aa0', '#7ca6c8'], '#5e5068', deep='#5a2a1a'),   # blue cape on the cloth ramp, dress in the accent
         face=HH.Face(jaw=1.08, chin=0.95, nose=1.0, length=0.96, width=1.1, crown=0.94, cheek=1.12, nose_w=1.15, square=0.7), hair='bun', bun_at=(0.0, -11.6, -4.4),
         age=2, eye=DEEP, mouth='smile', shawl=True, body=dict(neck=(17.5, 29.5)), view=dict(yaw=18)),
     'fenwick': dict(
         speakers=('Proctor Fenwick', 'Fenwick'),
-        pal=palette(['#7a4a38', '#b47c60', '#dca686', '#f4caaa'], ['#5a3e2a', '#8a6444', '#b48e66'],
-                    ['#2a2e3a', '#4a5264', '#727c90'], '#d0a848', deep='#141018'),
+        pal=palette(['#7a4a38', '#b47c60', '#dca686', '#f4caaa'], ['#2a2a30', '#5a5a62', '#9a9aa2'],
+                    ['#2a2e3a', '#4a5264', '#727c90'], '#d0a848', deep='#141018'),   # iron-grey hair: not Orme
         face=HH.Face(jaw=0.86, chin=1.1, nose=1.2, length=1.12, width=0.9, crown=1.16, cheek=0.92, nose_w=0.9, jaw_drop=-0.6, square=-0.6), hair='short', hat='proctor',
         hat_ramp=(INK, C0, C1), age=1, eye=DEEP, spectacles=True, mouth='pursed', mood='sad',
         body=dict(neck=(18, 29), open_v=False), view=dict(yaw=24), bands=True),
@@ -820,15 +837,15 @@ def main(argv):
         gen = img
         if key in HF.MAPS:              # hand-finished: the map replaces the generated face
             img = HF.pixels(key)
-        base = img
-        img = cloth_folds([r[:] for r in base])
+        base = HF.stamp_eyes(img, key)
+        img = rims(cloth_folds([r[:] for r in base]))
         im = to_rgb(img, spec['pal'])
         im.save(os.path.join(root, 'assets', 'portraits', key + '.png'))
         for expr in EXPRESSIONS if key in EXPR_CAST else ():
             ei, _, _ = build_face(key, spec, expr)
             if key in HF.MAPS:          # keep the hand pixels wherever the expression left the face alone
                 ei = [[h if e == g else e for h, e, g in zip(hr, er, gr)] for hr, er, gr in zip(base, ei, gen)]
-            ei = cloth_folds(ei)
+            ei = rims(cloth_folds(HF.stamp_eyes(ei, key, expr)))
             eim = to_rgb(ei, spec['pal'])
             eim.save(os.path.join(root, 'assets', 'portraits', '%s_%s.png' % (key, expr)))
             if out:

@@ -14,6 +14,12 @@ FieldSetupPPU:
  sta BG2SC
  lda #(VRAM_BG3_MAP >> 8) & $FC
  sta BG3SC
+ stz bg3_alt             ; the BG3 map back at $4C00 (battle moved it)
+ A16
+ lda #1
+ sta vwf_lo2             ; and no battle status tiles left to upload over it
+ stz vwf_hi2
+ A8
  lda #(VRAM_BG12_TILES >> 12) | ((VRAM_BG12_TILES >> 12) << 4)
  sta BG12NBA
  lda #VRAM_BG3_TILES >> 12
@@ -357,6 +363,7 @@ FieldFrame:
  jsl FaceDraw            ; dialogue portrait first in OAM (face.asm)
  jsl StageDraw           ; emote bubbles (stage.asm)
  jsl DrawActors
+ jsl ClockFrame          ; the Deep Clock's pendulums and tick (clockfx.asm)
  jsl StormTick           ; rain sprites and lightning (storm.asm)
  jsl RiseTick            ; a rising flood (water.asm, script op rise)
  jsl AnimTick
@@ -385,6 +392,7 @@ FieldMain:
  jsl FieldFrame
  jsl BeamCheck           ; the yard searchlight (beam.asm)
  jsl SightCheck          ; guards who watch (sight.asm)
+ jsl ClockCheck          ; a pendulum reaching the player (clockfx.asm)
  lda warp_pending
  beq @loop
  stz warp_pending

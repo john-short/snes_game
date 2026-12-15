@@ -271,6 +271,20 @@ What changed and why: docs/ECONOMY.md.
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
 
+## Deep Clock art fix r1 (Dec 14, ch8 art review r1 4/10; shots milestones/ch8-art-fix-r1/)
+- The Clock's own kit (ts_clock.py, PIPELINES.md): riveted plate floors with treads, runner and cast shadows;
+  machine/pipes/works walls; the machinery seen down the pit; gears with depth and turning teeth; 14 distinct
+  keeper statues in the Hall; Mira's well drawn dark; palettes that darken and desaturate room by room; cycled
+  conduit pulse, gear teeth and flames.
+- Showcase (clockfx.asm, bank $EB, ARCHITECTURE.md "The Deep Clock"): real swinging pendulums (move `swing`: a
+  32x32 bob on a rod to the top of the screen, +-36 degrees), the tick shudder (HDMA ch7), Mira's lantern draining
+  the light from the wells/crown/heart (colour math, fades live), Mode 7 clock face data (m7_clock.py, lit + dark).
+- Battle backdrops painted: `clock` (escapement, gear train), `clock_conduit` (pendulum shaft, used by the
+  pendulum, Hall and wells groups), `heart` (the face in perspective, group `heart_quiet` for the heart map).
+- Open: ch8.py's pendulum NPCs still `pace_h+watch` until the Ch8 build thread flips them to `swing` with the bot's
+  timing; the Warden's Mode 7 phase (build thread, BtM7Init variant using M7Clock*). The Hall's four memories now
+  use the hw `memory` flashback (mosaic + sepia) instead of `tint sepia`.
+
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
   into the palettes), map flag `storm` (rain and lightning), a grass spur over open sea; the pale hill box is gone.
@@ -311,6 +325,11 @@ What changed and why: docs/ECONOMY.md.
   instead of per-line jags (read as scanlines); the pilgrim causeway is a smooth curve and its props sit
   in clusters. Open: Gull Cave wet/dry floor and taller north faces; Brindle house shadows still cell
   rectangles (the village tileset is at 1013/1024 tiles); the plaza edge still steps at cell corners.
+- Gull Cave floor and colours (Dec 15): floor 1 (`cave_tide`) is sea-lit teal stone, not mossy olive, so it
+  sits with its `cave` battle backdrop (render warmth now equal to floors 2-3, which match it); driftwood,
+  shells and bone keep their own hues. Floors 1-3 get wet and dry ground (ch1.floor_zones): painted damp
+  hollows within 4 cells of water, painted dry shelves (`dry_a/b/c`, ts_cave) away from it, each with a
+  one-cell floor margin so wall shapes don't change. Open: taller north faces (would cost a walkable row).
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -605,11 +624,19 @@ What changed and why: docs/ECONOMY.md.
   (cols 14-31), item and Art names stay visible. P2-16: the battle Arts/Item lists show the description of the
   entry under the cursor in a strip under the list. P3-20: the battle status shows icons for poison, sleep,
   swallowed and KO. The inn's "HP and LP fully restored" box is VWF (P3-19).
-- Open: 16 px rows in the battle status box (no BG3 tiles or screen rows to spare: the status box is 6 interior
-  rows for a header + 4 members; needs a BG3 VRAM relayout in battle or dropping the header); overscan (P2-17):
+- Open: overscan (P2-17):
   windows still start at row 0, but no text sits on row 0 or row 27, only window frames, so all text is inside
   the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18): stacked windows
   now share one border row/column (shop, description windows) instead of doubled frames.
+- Round 3 (Dec 14): battle VRAM relayout: the BG3 map moves to `$5400` in battle, freeing 128 BG3 tiles; the
+  status window is rows 19-27 (top edge y 152) with a gold HP/LP header and the members 12 px apart on one VWF
+  canvas (cursor for the active member, ailment icons as VWF glyphs); the command box grows to 6x7 with 11 px
+  rows. Party feet 92/113/134/152 (the last on the window edge), the Argus Mode 7 band ends at line 151 and
+  `FX_STAGE_BOT` is 152. Main menu: Fallen / Poison show in place of the level (the line under the name touched
+  the name and HP). Title: a dusk gradient (HDMA COLDATA subtract, halved on the credit band) so the menu and
+  credits read over the sea and the moon's reflection. File screen: a 3-line list (File n, Chapter n, time) and a
+  detail panel for the selected file: chapter title, the four party faces (dialogue portraits), names and levels,
+  location, time and gold. The chapter comes from story flags (`FsChapFlags`: arrival or the previous end).
 - Round 2 tests: chain Ch1 to Rime exit 0 on the branch merged with dev 0fb9653 (levels 6/11/16/23/28/36/38/40);
   pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
@@ -638,7 +665,12 @@ What changed and why: docs/ECONOMY.md.
   off the ground; guard = weapon crosswise, lower; ready lower and wider than idle; Tamsin's pistol is an L
   (7 px barrel, grip) with a muzzle flash on the shot (`flash`); Pell's wand 3x3 crystal and a strike trail;
   Osk's tail shorter and low, his oilskin mustard, fur shadow bluer. Fresh-eyes reads 6 -> 6.5 against "the
-  best of the era". Open: Mira's and Tamsin's blues are close; hurt still leans on the red flash; no hand edits.
+  best of the era".
+- Battle party r2d: Tamsin's coat is a darker, greyer naval navy (`#121626 #2c3550 #5a6684`, white collar, brass
+  buttons) against Mira's sea-blue, decided for battle, field and portrait together (ART_STYLE.md section 2 "Hero
+  colour identities"; field palette 3 and the portrait are owned by the sprite and portrait threads, told Dec 15).
+  Hurt reads by silhouette: torso and head thrown back, back arm flung up behind, weapon hand dropped with the
+  blade trailing down, front arm below the chin (at chest height it crossed the 3/4 face). Open: no hand edits.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
@@ -660,7 +692,12 @@ What changed and why: docs/ECONOMY.md.
   faces beyond hair, hats and beards.
 - r2: right-facing frames are relit, not mirrored (`RightFrame`, 3 frames a sheet in bank `$87`); Lieutenant Brask
   has his own sheet (palette 35: grizzled, crossbelt, moustache; was `officer`); Orla carries a lit hand lamp
-  (`lamp` extra) in a darker gold coat so she reads against her hair.
+  (`lamp` extra).
+- r3 (Dec 15, portrait sweep: every faces.txt speaker next to its field sheet): Hob's brown leather coat; Tamsin's
+  darker, greyer navy (ART_STYLE 2, so she separates from Mira); Sallow a mauve hood, Orla a teal keeper's coat,
+  the Tidewives a teal hood (portrait). Senn, Ash, Tobiah, Sergeant Brannock, Captain Orme and Hannah had shared
+  `varrin_elder2`/`elder`/`officer`/`fishwife`; they now have their own sheets (palettes 36-41), and Durrow's
+  Ch5 sea-gate spawn uses `durrow`. Open: generic villagers still share palettes 4-5.
 
 ## Sprite review r1 fixes (milestones/sprites-r1, fixes in milestones/sprites-fix-r1, Dec 14)
 - P1-1: the 12 Ch6 tower enemies that were sculpt placeholders (Magma Crab, Salamander, Coral Golem, Storm Gull,
@@ -668,7 +705,7 @@ What changed and why: docs/ECONOMY.md.
   are painted in `tools/art/painted_ch6b.py`, and so is the Rime frost trio (Ice Wisp and Rime Walker are rimed
   recolours of the Prism Wisp and Mirror Knight, the Rime Seal is new). Still sculpt and not reachable: seabed and
   clock groups, Admiral Corvane, the Warden (Ch7-8 builders).
-- P1-2: battle party in a 2-column checker (`PartyPosX` 186/224, feet 104-158 every 18 px); step-forward 14 px.
+- P1-2: battle party in a 2-column checker (`PartyPosX` 186/224, feet 92/113/134/152 since the UI round 3 relayout); step-forward 14 px.
 - P1-3: skirts and coats walk on 3 frames (`chars._hem_step`), all grown-ups bob 1 px (`chars.bob`).
 - P1-4: Teo has a diver's mask and his own build (not Pell's sheet), Wren a white veil (not Sallow's hood), Ada and
   Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
@@ -864,6 +901,33 @@ What changed and why: docs/ECONOMY.md.
 
   Battles come on top (a human fight is roughly 30-60 s, so 200 fights add ~1.5-3 h). Ch5 is ~54 min plus 26
   fights (~15-25 min) against the plan's 75 min. Reading varies by a few minutes between runs (catches, retreats).
+
+## Chapter 5 field art and the Ch6 shore maps (Ch5 r2 open art, Dec 14; shots milestones/ch5-field-art)
+- Fort yard: pitched slate roofs on the barracks and armoury blocks (`ts_fort.gable_roof` decal; the flat roof read
+  as an empty tray), a drill ground of straw men, a hand cart, stores under a tarp, the musket rack, a trough,
+  sandbags. The parade square, the marines' beats (x14, x41, y16) and the gate lanes stay open.
+- Fort gate: the two big mud ellipses (read as pits at night) are gone; puddles by the road, sandbagged posts at the
+  bastions' feet, a cart at the gate, a tarp stack, a barrel.
+- Seagate: a quay over the mud where the sea was (`quay_kerb` decal with steps down, floor kind `mud`), bollards, a
+  boat on its side in the mud, a heaped net, the tide's last puddles.
+- The Kestrel's cabin is painted (`ts_fort` room `kestrel`, tileset `fort_kestrel`): hull frames and strakes
+  (wall kind `hull`), three brass ports, Tamsin's table and log, the sea chest, the cot, cargo shifted when she
+  heeled, the nest in the straw, the moon down the hatch. Signs and triggers kept; the chest moved to (13, 8).
+- The Shoals: the causeway's interior cells vary (`full@1..3`, `ts_seabed.broken_slab_var`), so straight runs no
+  longer repeat every 16 px (the 2:1 slope pieces still use the one texture).
+- Hask: square-cornered longhouses with gable thatch (x-periodic, so roofs share tiles), the round house under a
+  thatch cone (`ts_tower.cone_roof`), tide pools, and shore props (`fishrack`, `netpoles`, `boat_up`, `reefhead`,
+  `pots`, `baskets`; `SHORE_PROPS` in ts_fort, only in sets that name them).
+- Skerry isle: fire coral at the crags' feet, the keepers' boat on the black sand, slag, a rope coil.
+- Round 2 (Dec 15): Gale Rock's boulders and small stores became props (`boulder`, `boulder2`, `crate`, `keg`;
+  ch6.py `place_props`), which freed ~50 tiles for slate gables on the wings and gatehouse and conical spires on the
+  two turrets (`ts_tower.spire_roof`); gale_out 956 tiles. The Shoals causeway's 2:1 / 1:2 slope pieces have two
+  slab variants each (`causeway_s2a@1`..), picked per cell by mapkit.slope_run; seabed_shoals 979 tiles. The keep
+  hall's ladder-like runner was already replaced by the interiors pass (rug, long table).
+- Not changed in round 1: Gale Rock (then at 1002 of 1024 tiles),
+  the dressed fort interiors (archive thread), Corvane's quarters/barracks (already dressed).
+- Tile budgets after this pass: fort_yard 993, fort_out 906, fort_sea 904, fort_kestrel 451, hask 1003,
+  skerry_out 1008 (limit 1024).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white

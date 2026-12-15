@@ -42,6 +42,11 @@ linked from docs/PIPELINES.md.
   abbey grey-green stone; Veil/Archive warm parchment and brass; fort night navy and lamp orange;
   Shoals cold blue-grey; Skerry ember orange on basalt; Gale storm slate and signal flags; Hask straw and
   hide; Mire moss green and bog black; Veil Lantern glass indigo and white light; Rime ice blue and snow.
+- **Hero colour identities** (the same in battle, field sprite, portrait and menu bust): Mira sea-blue coat
+  (battle `#1c2850 #3464ac #78a8d8`); Tamsin a darker, greyer naval navy (battle `#121626 #2c3550
+  #5a6684`) with her white collar and brass buttons, so the two blues separate in value as well as hue (put
+  them side by side in greyscale: Tamsin's mid must sit at least a ramp step below Mira's); Pell green robe;
+  Osk ochre oilskin over grey fur. Decided Dec 15; a new hero palette checks against these four.
 - **Field and battle are the same place**: a backdrop is a view inside its own field room or area: same
   floor material, same key colour, same time of day. Mean luma and saturation within 0.12 of the field.
 

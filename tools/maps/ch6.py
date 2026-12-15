@@ -22,7 +22,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from mapkit import Map, ROOT  # noqa: E402
+from mapkit import Map, pic, ROOT  # noqa: E402
 
 ROOMS_JSON = os.path.join(ROOT, 'build', 'gfx', 'tower_rooms.json')
 GEN = os.path.join(ROOT, 'build', 'scripts', 'gen_ch6.evt')
@@ -86,6 +86,22 @@ def room_map(room, music='SONG_FLATS', encounters='ENC_NONE', title=None, flags=
     return m
 
 
+def place_props(m, room, items):
+    """Stamp props/pictures on a painted room, only on its plain floor cells (a prop would cut a
+    hole in a painted cell): items = (x, y, name)."""
+    rows = json.load(open(tileset_of(room)[1]))[room]
+    sizes = {'fishrack': (2, 2), 'netpoles': (2, 2), 'boat_up': (3, 1), 'crates': (1, 2)}
+    for (x, y, nm) in items:
+        w, h = sizes.get(nm, (1, 1))
+        if any(rows[y + dy][x + dx] not in 'fg' for dy in range(h) for dx in range(w)):
+            print(f'  {room}: {nm} at {x},{y} is not on plain floor: skipped')
+            continue
+        if (w, h) == (1, 1):
+            m.set(x, y, nm)
+        else:
+            pic(m, nm, x, y)
+
+
 def sail_row(m, x0, x1, y, script):
     for x in range(x0, x1 + 1):
         m.trigger(x, y, script)
@@ -108,8 +124,14 @@ def hask():
     m.npc(12, 25, 'varrin_elder2', 'right', 'still', 'h6_oldwife')
     # the elders in front of the round house (the scene in h6_init talks to them)
     m.npc(18, 23, 'varrin_elder', 'down', 'still', 'h6_elder_a', 'unless ELDERS_AWAY')   # Maro
-    m.npc(21, 23, 'varrin_elder2', 'down', 'still', 'h6_elder_b')   # Ash: minds the town
+    m.npc(21, 23, 'ash', 'down', 'still', 'h6_elder_b')   # Ash: minds the town
     m.npc(20, 24, 'varrin_elder', 'down', 'still', 'h6_elder_c', 'unless ELDERS_AWAY')   # Senn
+    # the shore at work (art, Ch6): racks of split fish, nets on poles, boats turned over, pots and
+    # baskets, bleached coral heads; only on plain coral (a prop would cut a hole in a painted cell)
+    place_props(m, 'hask', ((25, 19, 'fishrack'), (2, 23, 'fishrack'), (9, 27, 'netpoles'), (8, 32, 'boat_up'),
+                            (37, 30, 'boat_up'), (2, 17, 'reefhead'), (16, 27, 'reefhead'), (41, 20, 'reefhead'),
+                            (42, 32, 'reefhead'), (31, 34, 'reefhead'), (23, 33, 'reefhead'), (5, 15, 'reefhead'),
+                            (36, 24, 'pots'), (8, 23, 'pots'), (28, 16, 'baskets'), (3, 26, 'baskets')))
     m.init = 'h6_init'
     m.write()
 
@@ -180,6 +202,11 @@ def gale():
     m.trigger(18, 11, 'q6_door', 'unless G6_M1')
     m.npc(12, 13, 'lantern', 'down', 'still', 'q6_shrine')
     m.npc(17, 12, 'soldier', 'down', 'still', 'q6_sentry', 'unless G6_M1')     # actor 2 (q6_sentry hides it)
+    # stores on the forecourt and boulders on the rock (props: cheap tiles, ts_tower PROPS['gale_out'])
+    place_props(m, 'gale_isle', ((4, 12, 'crate'), (5, 13, 'crates'), (6, 13, 'keg'), (30, 12, 'keg'), (31, 13, 'keg'),
+                                 (30, 14, 'crate'), (3, 18, 'boulder'), (7, 20, 'boulder2'), (10, 23, 'boulder'),
+                                 (11, 18, 'boulder2'), (27, 19, 'boulder'), (31, 21, 'boulder2'), (32, 16, 'boulder'),
+                                 (24, 23, 'boulder2')))
     m.init = 'q6_isle_init'
     m.write()
 
@@ -203,7 +230,7 @@ def gale():
     m.warp(22, 10, 'gale_gallery', 4, 10, 'down')
     m.npc(8, 12, 'lantern', 'down', 'still', 'q6_stove')                    # actor 1: the barracks stove lamp
     m.npc(12, 14, 'soldier', 'down', 'still', 'q6_m2', 'unless G6_M2')
-    m.npc(21, 12, 'officer', 'down', 'still', 'q6_stair', 'unless G6_M3')
+    m.npc(21, 12, 'brannock', 'down', 'still', 'q6_stair', 'unless G6_M3')
     for x in (21, 22):
         m.trigger(x, 11, 'q6_stair', 'unless G6_M3')
     m.sign(12, 10, 'q6_board')
@@ -322,7 +349,7 @@ def shelf():
         m.trigger(x, 20, 'b6_tern', 'unless IB_STOOD')        # the picket hails them
     m.set(13, 11, 'brazier')                                   # the picket's fire
     m.npc(15, 9, 'wick', 'down', 'still', 'b6_wick', 'if IB_STOOD')       # Wick Aldous, acting captain
-    m.npc(20, 12, 'fishwife', 'left', 'still', 'b6_hannah', 'if IB_STOOD')   # Hannah Rook, cook
+    m.npc(20, 12, 'hannah', 'left', 'still', 'b6_hannah', 'if IB_STOOD')   # Hannah Rook, cook
     m.npc(12, 11, 'sailor', 'right', 'still', 'b6_crew', 'if IB_STOOD')
     m.init = 'b6_shelf_init'
     m.write()

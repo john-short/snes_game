@@ -18,7 +18,7 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$84-85` | title art: tiles in `$84`, maps, palettes and logo in `$85` |
 | `$88+` | game database (build/data/gamedata.asm) |
 | `$90` | fixed font, VWF glyphs, battle effect sprites |
-| `$91-93`, then `$A6-A7` | enemy pictures (`BANKS` in enemy_gfx.py) |
+| `$91-93`, then `$A6` | enemy pictures (`BANKS` in enemy_gfx.py; tiles LZR-packed since Dec 15, FORMATS.md "Battle art"; `$A7` freed) |
 | `$94-97` | tilesets (next in `TS_BANKS` after `$8F`): the first four Fort Corvane tilesets (battle backdrops moved to `$C0+`) |
 | `$98` | TilesetTable, tileset palettes and animation headers |
 | `$99-9F`, then `$AC-AF`, `$8A-8F` | one tileset's tiles per bank, in `TILESETS` order (`TS_BANKS` in build_tilesets.py): village, interior, cave, cave_tide, cave_deep, seabed, port, wreck, abbey, veil, seabed_road, seabed_shoals, then archive, archive_read, archive_hi, archive_top, archive_pulp, archive_lost ($8A-$8F), then `$94-97` |
@@ -28,19 +28,18 @@ Owned by the main build thread: ask it before taking a bank. tests/test_banks.py
 | `$A5` | battle party frames for Mira and Osk (48x48, 11 poses), `BattlePartyTint` (hero palettes per backdrop), `BattlePartyMenuChr` (menu busts) |
 | `$A8-AA`, `$F6`, `$87` | field sprite sheets (sprites.py `SPRITE_BANKS`, a sheet never straddles banks; `PoseFrame` and `RightFrame` follow `SpriteSheetTable` in `$A8`; `$87` from TS_BANKS for the right-facing frames, field cast r2) |
 | `$AB` | battle party frames for Pell and Tamsin, `BattleHurtPal`, `BattlePartyMask`, `BattlePartyPtr`, then the lantern sprite |
-| `$B0+` | maps (mapc packs them from `$B0`; 74 maps fill `$B0-$B8`) |
+| `$B0+` | maps (mapc packs them first-fit, biggest first, from `$B0`; 118 maps fill `$B0-$BE` (Dec 14): scripts start in the bank after the maps and must start by `$BF`) |
 | after the maps, to `$BF` | event scripts, then dialogue strings: scriptc starts in the bank after the last map (mapc writes `build/maps/last_bank`); strings are pair-compressed (FORMATS.md); past `$BF` they continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FB`, `$FA`) |
-| `$C0-CF` | battle backdrops (backdrops.py `BANKS`: packs from `$C0`, continues at `$F0`, then `$FC`, `$EF`, `$EE`; packed first-fit largest first, not in ORDER; `$EE-EF` given from TS_BANKS Dec 14 for gate_cave and archive_read) |
+| `$C0-CF` | battle backdrops (backdrops.py `BANKS`; packed first-fit largest first, not in ORDER). Tiles and maps are LZR-packed since Dec 15 (FORMATS.md "Battle art"): 30 backdrops fill `$C0-$CE` (about 73 KB left, `$CF` empty: room for the Meridian scenes and more); `$E9-EA`, `$F0-F5`, `$FC`, `$EE-EF` were freed |
 | `$D0-DE` | more tilesets (`TS_BANKS` continues here after `$94-97`): the other Fort Corvane tilesets (ts_fort.py; to `$DC` since the interiors got a tileset each) |
 | `$E0` | Mode 7 data (tools/art/m7_argus.py, build/gfx/m7.asm): the Argus lens chars, map and colours, `M7Sin`, `BeamCot` |
 | `$86` | the sand-yacht world map (field/world.asm) and rain/lightning (field/storm.asm) |
 | `$E1-E6` | Mode 7 world map (tools/art/m7world.py, build/gfx/world.asm): `$E1` chars + terrain, `$E2` plane map, palettes, sky/haze tables, docks, landmarks, region groups, `$E3` sprite sheet and tide lists, `$E4-E6` per-heading perspective HDMA tables (23 headings a bank) |
-| `$DF` | the Codex Mode 7 chart (hwchart.py, Ch4 x_ledger set piece) |
-| `$E9` | battle backdrops: the Meridian's deck and quarterdeck (backdrops.BANKS) |
-| `$E7-E8`, `$EA-EB`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`); `$EA` (clock backdrops) and `$EB` (clockfx) leave it when the Deep Clock art lands |
-| `$FA-FB`, `$F9`, `$FD`, `$EC` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending) |
-| `$F0-F5`, `$FC`, `$EE-EF` | more battle backdrops (after `$CF`; `$F8` is a tileset bank) |
+| `$E7`, `$F8` | more tilesets (`TS_BANKS` continues here after `$DE`; `$DF` is the Codex Mode 7 chart) |
+| `$FA-FB`, `$F9`, `$FD`, `$EC`, `$E8` | dialogue spill after `$FF`, in that order (scriptc SPILL_BANKS; freed from TS_BANKS by LZSS tiles, Dec 14; `$EC` for the Ch8 ending; `$E8` since the painted Deep Clock rooms filled the maps to `$BF`, and then scripts start straight in the spill) |
+| `$E9`, `$EA`, `$F0-F5`, `$FC`, `$EE-EF` | **free** since Dec 15 (ask the main build thread): battle backdrops before LZR packing (`$E9` was reserved for the Meridian's deck and quarterdeck, `$EA` held clock_conduit and heart); every backdrop now packs into `$C0-CF` |
 | `$F6` | the last field sprite sheets (sprites.py `SPRITE_BANKS`) |
+| `$EB` | the Deep Clock showcase (Chapter 8): src/field/clockfx.asm (pendulums, tick HDMA, lantern dim) with build/gfx/clockfx.asm (clockfx_art.py: `PendTab`, `PendChr`) and build/gfx/m7_clock.asm (m7_clock.py: `M7ClockChr`, `M7ClockMap`, `M7ClockPal`, `M7ClockPalDark`, `M7ClockSteps` = 8 x 224-byte palettes from dark to lit) |
 | `$F7` | dialogue portraits (tools/art/portraits.py, build/gfx/faces.asm): FacePals, FaceTable, FaceTiles; `$ED`: FaceTiles2, the tiles of faces past `$F7`'s 32 KB |
 | `$87` | field sprite sheets since field cast r2 (was the last TS_BANKS entry; taken with the main build thread's OK) |
 | `$DF` | the Codex chart (tools/art/hwchart.py -> build/gfx/hwchart.asm): Mode 7 chars, map, colours, sprites (taken out of `TS_BANKS`) |
@@ -76,10 +75,11 @@ that overflows is reported by the assembler.
 | `$7E4000` | metatile attributes (512) + metatile tile entries (512 x 8 words) |
 | `$7E6800` | battle: BG1 tilemap shadow (2 KB; must stay clear of `mt_tiles`, which ends at `$7E6200`) |
 | `$7E6200-$7E647F` | stage beam / bell-ring HDMA tables (`BEAM_TBL`, two buffers of `$140`; field only, battle reuses `$7E6200`) |
-| `$7E7000` | VWF canvas buffer (256 tiles x 16 bytes) |
+| `$7EB000-$C7FF` | VWF canvas buffer (`VWF_MAX_TILES` 384 tiles x 16 bytes; was `$7E7000`, 256 tiles) |
+| `$7EA500-$A57F` | file screen: OBJ palettes 4-7 saved while the party faces borrow them (`FS_PALSAVE`) |
 | `$7EA000` | menu text pool: `MV_CELL` (1 KB, pool tile + 1 per BG3 cell), `MV_USED` (`$7EA400`, 256 bytes) |
 | `$7F0000` / `$7F8000` | decoded map, low and high bytes of each metatile index |
-| `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads |
+| `$7FC000-$7FFFFF` | LzTilesUpload's buffer: one 16 KB chunk of a tileset's tiles while it loads; in battle LzrUpload's (chunks up to `$7FFFEF`, its MVN stub at `$7FFFF0`) |
 
 Character record offsets (`CHR_*`, src/game/party.asm): level 0, xp 2 (4 bytes), hp 6, mhp 8, lp 10, mlp 12,
 str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28, status 29, arts bitmask 30 (4 bytes).
@@ -87,6 +87,13 @@ str 14, def 16, mag 18, res 20, agi 22, luck 24, weapon 26, armour 27, charm 28,
 ## VRAM (src/inc/vram.inc, word addresses)
 `$0000` BG1/BG2 4bpp tiles (1024) · `$4000` BG3 2bpp tiles · `$4C00` BG3 map 32x32 ·
 `$5000` BG1 map 64x32 · `$5800` BG2 map 64x32 · `$6000` OBJ tiles (512).
+In battle BG1/BG2 maps are 32x32, so `BtInit` moves the BG3 map to `$5400` (`VRAM_BG3_MAP_BT`, flag `bg3_alt`: the
+NMI uploads `bg3_buf` there) and BG3 tiles 384-511 (`$4C00-$4FFF`) become VWF canvas tiles 256-383 for the
+status window. `FieldSetupPPU`, the title and game over clear `bg3_alt`. Outside battle the pool (`MvAlloc`) stops
+at `VWF_FIELD_TILES` (256), because tiles 384+ are the BG3 map there.
+The file screen shows the selected file's four party faces (the 48x48 dialogue portraits, `MnFaceLoad`) on OBJ
+tiles 256-447 (two 6x6 blocks per 16-tile row) with OBJ palettes 4-7 (saved to `FS_PALSAVE` and restored by
+`MnFileExit`); `MnDrawPortraits` ends in `MnDrawFaces`. It calls `FaceOff` first, so a dialogue face is put back.
 Dialogue portraits (src/field/face.asm) use OBJ tiles 256+ (the second name table, 36 tiles, uploaded by DMA queue
 when a page with a face opens) and borrow OBJ palette 3 (saved to `face_psave` and restored by `FaceOff`, which
 `TextClose` calls). `FaceDraw` puts nine 16x16 sprites at the box's left (called right after `OamClear` in
@@ -102,12 +109,15 @@ with its own tile range set by `vwf_base` before `VwfOpen`/`VwfClear`/drawing (r
 |---|---|
 | 0-167 | field dialogue; battle message bar (30x2); battle arts/item list (28x6). Only one at a time |
 | 0-195 | battle victory panel (28x7, `BtVicPanel`) |
-| 168-203 | battle command box (6x6); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
-| 204-209 | battle list cursor column (1x6) |
-| 210-233 | battle status names (6x4, `BtDrawNames`) |
-| 234-255 | battle list description strip (22x1, `BtDrawDesc`, rows 8-10 under the list). BG3 is now full in battle |
+| 168-209 | battle command box (6x7, 11 px rows, window rows 19-27); title "Press Start" (16x2), title menu (10x5, 168-217) and game-over lines (24x3) use 168+ too; field Yes/No box (6x4, `ChoiceYesNo`) |
+| 210-215 | battle list cursor column (1x6) |
+| 234-255 | battle list description strip (22x1, `BtDrawDesc`, rows 8-10 under the list) |
+| 256-381 (battle only) | battle status window (21x6 over cols 9-29, rows 21-26, `BtStatusCanvas`): 12 px rows with cursor, name, HP, LP and ailment icon (VWF codes `$80-$83`); BG3 tiles 384-509, free only while `bg3_alt` moves the map |
 | 1-255 in menus | menu text pool (`MvPrintStr`, below): field menus, shops, file screen, Options, the inn box |
 | 0-59 on the title | title credits (20x3, `TitleCredits`); the title prints no fixed-font clear-copy text any more |
+
+The battle status canvas has a second dirty range (`vwf_lo2/hi2`): `VwfNmiUpload` sends it only when the main
+range is empty (and `bg3_alt` is set), and `VwfSync` never waits for it.
 
 A routine that draws on its own canvas while another is open (Yes/No over the dialogue, the battle names) pushes the
 pen vars `vwf_x..vwf_base` and pops them after, **except `vwf_lo`/`vwf_hi`**: those hold the pending upload range,
@@ -178,6 +188,7 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 | 5 (battle) | battle FX (bt_fx.asm): the boss entry tear (BG1HOFS per line, mode 2) only |
 | 5-7, 1 (field) | field hardware effects (hwfx.asm, see "Field hardware effects"): ch5 window 1 (glow, mode 1 to `$26`) or windows 1+2 (aurora, mode 4), ch6 COLDATA (mode 2), ch7 TM (letterbox, mode 0), ch1 BG2HOFS (swell, mode 2, via `water_ptr`, only when no flood/beam has ch1). The Codex chart uses ch5 for BGMODE and ch7 for TM (static ROM tables) |
 | 6 (battle) | battle FX (bt_fx.asm, `fx_h6on`): WH0-WH3 per line (mode 4 to `$26`, double-buffered tables at `$7E8000`/`$8400`, 899 bytes, `$F0` headers at 0 and 449) for Art shapes (column, beam, rays, letterbox, cone/circle) and death dissolves; the NMI writes `fx_h6ptr`, `fx_w12` (W12SEL), `fx_wobj` (WOBJSEL) while `fx_h6on`. Also the entry iris, and BG2HOFS per line during the boss tear. Off in Mode 7 battles (ch1/ch3 belong to the lens) |
+| 7 | field, Deep Clock only (clockfx.asm `JoltTick`): the tick, a 10-line band run down the screen every 128 frames, mode 3 to BG2HOFS/BG2VOFS from `clk_tbl` (bank `$7E`, game.inc); on only while the band runs (escapement, gears, pendulum maps). It shares ch7 with hwfx's letterbox: JoltTick sets ch7 up at each wave, starts none while `hw_lb`/`hw_lbh` is up, and only ClockRestore after its own wave switches ch7 off. ClockFrame saves `t0-t7` (ScriptFrame callers count in them) |
 | 7 (battle) | free |
 
 ## Lighting (field/light.asm)
@@ -247,6 +258,23 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
   seed table and the camera (no per-drop RAM), and lightning every 3-8 s: a double flash of fixed-colour ADD on
   BG1, BG2, OBJ and backdrop (`cgadsub_shadow $33`, COLDATA white decaying, `StormFlash`) with `SFX_STORM`.
   Storm maps must not use `night`, `dark`, `clouds` or `beam` (they share the colour-math shadows).
+
+## The Deep Clock (field/clockfx.asm, bank $EB; Chapter 8)
+- Pendulums: NPCs with move `swing` (mapc MOVES 6). The home cell is the bottom of the arc. `ClockFrame` (after
+  `DrawActors` in FieldFrame and ScriptFrame) moves each one along `PendTab` (clockfx_art.py: 256 phases, pivot
+  240 px up, +-36 degrees; phase = frame_count + home y) and draws a 32x32 brass bob (OBJ tiles 160-163,
+  176-179, 192-195, 208-211) on a rod of 8x8 segments (OBJ tiles 224-236, one per slope) to the top of the
+  screen, in the actor's sprite palette. `NpcThink` and `DrawOneActor` skip swing actors; the actor is not solid.
+  `ClockCheck` (FieldMain, after SightCheck) runs the actor's script once per pass when the bob reaches the
+  player (|dx| < 18, dy -40..24; re-armed at |dx| >= 40).
+- Tick: HDMA ch7 (see the channel table) on the escapement, gears and pendulum maps.
+- Mira's lantern: on the wells, crown and heart, from `WL_MIRA` until `CL_CROWN`, a fixed-colour subtract
+  (`CLK_DIM`) on BG1/BG2/OBJ/backdrop. `DimTick` re-reads the flags every 8 frames and steps one level, so the
+  light drains while the scene that sets `WL_MIRA` plays, and comes back at `CL_CROWN`, with no script op.
+- `ClockRestore` (end of `LightRestore`) resets all of it per map. RAM `clk_*` in the staging block (game.inc).
+- Mode 7 clock face (m7_clock.py): laid out like the Argus (plane tiles 40-55, colours 16-127 in the same five
+  segments: 17-31 hands, 33-47 numerals, 49-63 track, 65-79 enamel, 81-95 bezel, 97-111 rim), a lit palette and
+  a dark one; for the Warden's second phase through a BtM7Init variant (the Ch8 build thread).
 
 ## Cutscene staging (field/stage.asm, bank $86; script op `stage`)
 One script opcode, `stage SUB args...`, dispatched by `StageOp` (`StageOps` table). scriptc spells each sub-op as
@@ -328,7 +356,7 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   Each sprite palette id gets an OBJ palette slot per map (`SprPalSlot`, 8 slots). Logical slot n lives in OBJ
   palette n XOR 4, so the first four (the leader and early NPCs) are in palettes 4-7, which colour math affects:
   cloud shadows, night and darkness shade them like the ground.
-  NPC movement types: still, wander, pace_h, pace_v, face; `+watch` (bit 7 of the move byte, `AF_WATCH`) gives
+  NPC movement types: still, wander, pace_h, pace_v, face, swing (6, `MT_SWING`: a Deep Clock pendulum, see below); `+watch` (bit 7 of the move byte, `AF_WATCH`) gives
   any of them a sight cone (field/sight.asm `SightCheck`, main loop after `BeamCheck`): up to 4 cells ahead,
   |sideways| x 2 <= ahead, and every cell on the line between must be open (solid metatiles hide the player).
   Spotted, the guard's own script runs as if spoken to (`scr_actor` = the guard), then 180 frames' grace.

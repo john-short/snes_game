@@ -837,6 +837,67 @@ def lamp_decal(kind='coral', seed=0):
     return great_lamp({'mire': 'reed'}.get(kind, kind), seed)
 
 
+def spire_roof(w, h, seed=0):
+    """A turret's conical slate roof seen from the south: a cone from a finial
+    down to a curved eave, lit on the west, courses of slate in arcs."""
+    cv = Canvas(w, h)
+    cx = (w - 1) / 2
+    base = h - 5                                         # the eave's lowest point (the arc's middle)
+    for y in range(h):
+        for x in range(w):
+            t_ = y / base if base else 1
+            half = (w / 2 - 1) * min(1.0, t_)
+            if abs(x - cx) > half:
+                continue
+            arc = base + 4 * (1 - ((x - cx) / (w / 2)) ** 2)  # the eave curves towards us in the middle
+            if y > arc:
+                continue
+            u = (x - cx) / max(1.0, half)                 # -1 west .. 1 east
+            t = 4 if u < -0.45 else 3 if u < 0.1 else 2 if u < 0.6 else 1
+            if (y + int(abs(x - cx) * 0.4)) % 4 == 3:
+                t -= 1                                    # the slate courses, arcing down at the sides
+            if y >= arc - 1:
+                t = 0
+            cv.set(x, y, TF.IRON[max(0, min(5, t))])
+    cv.vline(int(cx), 0, 4, TF.IRON[5]); cv.set(int(cx) - 1, 3, TF.IRON[4]); cv.set(int(cx) + 1, 3, TF.IRON[2])
+    cv.outline(TF.I_OUT)
+    return cv
+
+
+def cone_roof(rx, ry, below, seed=0):
+    """The round house's roof: a cone of thatch seen from the south and above,
+    reed running down from the apex, courses in rings, the light on the upper
+    left, a bound finial at the top. The canvas is the ellipse's upper part
+    down to `below` px under its centre (the eave over the wall face)."""
+    r = random.Random(seed)
+    w, h = int(rx * 2) + 1, int(ry + below) + 1
+    cx, cy = rx, ry
+    ax, ay = cx, cy - ry * 0.35                     # the apex, above the middle
+    cv = Canvas(w, h)
+    ramp = [TF.WOOD[1], TF.WOOD[2], TF.CANVAS[0], TF.CANVAS[1], TF.CANVAS[2], TF.LINEN]
+    jit = [r.choice((0, 0, 1, -1)) for _ in range(64)]
+    for y in range(h):
+        for x in range(w):
+            e = math.hypot((x - cx) / rx, (y - cy) / ry)
+            if e > 1:
+                continue
+            ang = math.atan2(y - ay, x - ax)
+            dist = math.hypot((x - ax) / rx, (y - ay) / ry)
+            lit = -math.cos(ang - math.radians(-135))       # facing upper left = 1
+            t = 3 + (1 if lit > 0.35 else -1 if lit < -0.45 else 0)
+            if jit[int((ang + math.pi) / (2 * math.pi) * 64) % 64] < 0 and dist > 0.25:
+                t -= 1                                       # reed bundles, running down from the apex
+            if int(dist * 9) % 3 == 2 and (x + y) % 2:
+                t -= 1                                       # the ring courses, soft
+            if e > 0.93:
+                t = 0 if y > cy else 1                       # the eave's edge
+            cv.set(x, y, ramp[max(0, min(5, t))])
+    for k in range(4):                                       # the finial: a bound top knot
+        cv.hline(int(ax) - 2 + k // 2, int(ay) - 3 + k, 5 - k, ramp[5 - k])
+    cv.outline(TF.D_OUT)
+    return cv
+
+
 def rooms():
     import fort_dress as D
     R = {}
@@ -844,10 +905,14 @@ def rooms():
     # outdoor kit: stilt longhouses (plank fronts over their stilts, thatched
     # roofs from above) on dry coral; the reef bank behind the town is a ridge
     # of coral heads with an organic edge, not a straight wall
-    houses = [('rrect', C(3), C(5), C(11), C(10.5), 22), ('rrect', C(14), C(4), C(24), C(9.5), 24),
-              ('rrect', C(27), C(5), C(34), C(10.5), 22), ('rrect', C(36), C(8), C(42), C(13), 18),
-              ('rrect', C(4), C(17), C(10), C(21.5), 18), ('rrect', C(30), C(18), C(37), C(22.5), 20),
-              ('ell', C(20), C(18), C(4.5), C(3.2))]
+    # (art: the round-cornered houses read as tubs; square-cornered longhouses with gable thatch now)
+    longs = [(C(3), C(5), C(11), C(10.5)), (C(14), C(4), C(24), C(9.5)), (C(27), C(5), C(34), C(10.5)),
+             (C(36), C(8), C(42), C(13)), (C(4), C(17), C(10), C(21.5)), (C(30), C(18), C(37), C(22.5))]
+    houses = [('rrect', x0, y0, x1, y1, 5) for (x0, y0, x1, y1) in longs] + [('ell', C(20), C(18), C(4.5), C(3.2))]
+    roofs = [(x0 - 3, y0 - 3, TF.gable_roof(x1 - x0 + 6, int(y1 - 32 - y0 + 6), 'thatch', 61, ridge=17,
+                                             ox=x0 - 3))
+             for k, (x0, y0, x1, y1) in enumerate(longs)]
+    roofs.append((C(20) - C(4.5) - 3, C(18) - C(3.2) - 3, cone_roof(C(4.5) + 3, C(3.2) + 3, C(3.2) + 3 - 32 + 3, 67)))
     bank = smooth_outline([(-1, 7.2), (3.5, 6.4), (7.0, 6.0), (11.6, 6.6), (13.2, 5.4), (17.0, 5.0), (24.6, 5.6),
                            (26.2, 6.6), (30.0, 6.2), (34.8, 7.0), (36.2, 8.4), (39.5, 8.6), (42.5, 9.6), (45, 9.0),
                            (45, 37), (-1, 37)], 11, wob=4.0, closed=True)
@@ -857,6 +922,9 @@ def rooms():
         cut=houses,
         wall_zones=[(h, 'stilts') for h in houses],
         mass_zones=[(h, 'thatch') for h in houses],
+        decals=roofs,
+        # tide pools the sea left in the coral flats when it went
+        inlays=[('puddle', C(6), C(30), 26, 7), ('puddle', C(27), C(30.5), 20, 6), ('puddle', C(40), C(27), 16, 5)],
         # (tile budget: the organic bank, stilts and thatch cost ~300 tiles over the old
         # rectangles, so the boardwalks stay straight and the coral flats carry no inlays)
         zones=[(('path', [(C(2), C(13)), (C(20), C(12.5)), (C(42), C(15))], C(2.4)), 'planks', 3),
@@ -896,6 +964,12 @@ def rooms():
         decals=[(x, y, vent_decal(k + 3)) for k, (x, y) in enumerate(VENTS)],
         block=[(x + 4, y + 20, x + 16, y + 26) for (x, y) in VENTS],
         doors=[(17, 10), (18, 10)],
+        # art (Ch6): fire coral at the crags' feet, the keepers' boat drawn up on the black sand, slag
+        # raked out of the tower, a coil of rope by the door
+        dress=[(C(6) + 4, C(13) + 6, fire_coral(81)), (C(29), C(13) + 2, fire_coral(82)),
+               (C(27), C(22), fire_coral(83, 18, 16)), (C(8), C(25), fire_coral(84, 18, 16)),
+               (C(13) - 2, C(26) + 2, D.rowboat(9, w=40)), (C(22), C(12) + 4, slag_heap(85)),
+               (C(14) + 4, C(11) + 6, D.rope_coil(5))],
     )
     # ---- floor 1: the lava ring ----
     lava1 = (C(2), C(17), C(22), C(2))       # x, y, w, h: the channel across the hall
@@ -996,18 +1070,22 @@ def rooms():
         mass_zones=[(sh, 'roof') for sh in station],
         zones=[(('ell', C(18), C(12.4), C(10.5), C(3)), 'flags', 83),            # the paved forecourt
                (('path', [(C(18), C(11)), (C(18.3), C(16)), (C(17.4), C(21)), (C(17.5), C(28))], C(2.8)), 'cobble', 85)],
-        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5),
-                ('rocks', ('rect', C(2), C(16), C(12), C(25)), 4, 5, 12, 81),
-                ('rocks', ('rect', C(24), C(16), C(34), C(24)), 3, 5, 12, 82)],
+        # (tiles: the painted boulders and the small crates/casks are props now (ch6.py gale(): one set
+        # of tiles however often they're placed), which pays for the roofs)
+        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5)],
+        # slate gables on the wings and the gatehouse, conical spires on the two turrets
+        decals=[(C(9.5) - 3, C(4) - 3, TF.gable_roof(C(17) + 6, C(5.5) - 48 + 6, 'slate', 81, ridge=14,
+                                                     chimneys=(C(3), C(13.5)), ox=C(9.5) - 3)),
+                (C(14) - 3, C(4) - 6, TF.gable_roof(C(8) + 6, C(7) - 48 + 9, 'slate', 82, ridge=14, ox=C(14) - 3)),
+                (C(12) - 17, C(9.4) - C(1.6) - 40, spire_roof(34, 52, 1)),
+                (C(24) - 17, C(9.4) - C(1.6) - 40, spire_roof(34, 52, 2))],
         features=[(C(17), 'gate', C(11)), (C(15), 'window_lit', C(11)), (C(20.5), 'board', C(11)),
                   (C(10.2), 'window', C(9.5)), (C(14.2), 'banner', C(9.5)), (C(21.6), 'banner', C(9.5)),
                   (C(25.2), 'window', C(9.5)), (C(11.5), 'slit', C(11)), (C(23.5), 'slit', C(11))],
         doors=[(17, 10), (18, 10)],
         dress=[(C(4), C(21) + 4, D.rowboat(1, 44)), (C(8) + 4, C(23) + 6, D.Piece(TF._coil_cv(5), flat=True)),
                (C(27) - 10, C(15) - 58, D.mast(2, 60)),
-               (C(21) + 8, C(12) + 4, D.tarp_stack(3)), (C(24) + 6, C(13) + 6, D.oil_cask(4)),
-               (C(25) + 8, C(12) + 10, D.oil_cask(5)), (C(7) + 6, C(12) + 4, D.crate(20, 20, seed=6)),
-               (C(9) + 2, C(12) + 10, D.crate(18, 18, seed=7, stencil=TF.RED[1])), (C(8) + 2, C(14) + 6, D.oil_cask(6))],
+               (C(21) + 8, C(12) + 4, D.tarp_stack(3))],
     )
     band = (C(4), C(15), C(24), C(3))                     # the draught across the wind hall (x, y, w, h)
     R['gale_1'] = dict(
@@ -1143,9 +1221,10 @@ DRESSING = {'hask': 'hask', 'skerry_out': 'skerry', 'skerry_in': 'skerry_tower',
             'skerry_hi': 'skerry_tower', 'skerry_lamp': 'skerry_tower',
             'gale_out': 'gale', 'gale_in': 'gale', 'gale_mid': 'gale', 'gale_top': 'gale',
             'gale_gal': 'gale'}
-PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench', 'brazier'},
+PROPS = {'hask': {'crate', 'crates', 'keg', 'sacks', 'bucket', 'table', 'bench', 'brazier',
+                  'fishrack', 'boat_up', 'netpoles', 'reefhead', 'pots', 'baskets'},
          'skerry_out': {'brazier', 'crate'}, 'skerry_in': {'brazier', 'crate', 'keg'}, 'skerry_mid': {'brazier', 'crate', 'keg'},
-         'skerry_hi': {'brazier'}, 'skerry_lamp': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg'}, 'gale_in': {'crate'},
+         'skerry_hi': {'brazier'}, 'skerry_lamp': {'brazier'}, 'gale_out': {'crate', 'crates', 'keg', 'boulder', 'boulder2'}, 'gale_in': {'crate'},
          'gale_mid': {'crate', 'crates', 'table', 'bench', 'keg'}, 'gale_top': set(), 'gale_gal': set()}
 
 

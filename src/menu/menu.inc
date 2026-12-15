@@ -42,6 +42,7 @@ m_pt_x:      .res 2*NUM_PORTRAITS
 m_pt_y:      .res 2*NUM_PORTRAITS
 m_pt_upl:    .res 2*NUM_PORTRAITS
 m_pt_pose:   .res 2*NUM_PORTRAITS
+m_faces:     .res 2      ; file screen: bit n = party face n shown (MnDrawFaces)
 m_list:      .res 2*128
 menu_ram_end:
 .endv

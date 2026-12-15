@@ -129,7 +129,7 @@ script e8_morning
   text "Hob looks at her for a long time, the way he looked at her in the oubliette, as if he's checking she's all there."
   text "Hob: You were the light for a night. Like the old keepers. Like the rite. Your mother said they used to do that, the old keepers, once in a long winter. I thought it was a story."
   text "Mira[happy]: It isn't a story. It's a rite. And somebody'll have to go down again, some winter. It doesn't have to be me every time. That's the point. It goes round."
-  text "Hob just looks at her, for a long moment, and doesn't say anything at all."
+  text "Hob opens his mouth, and shuts it again, and doesn't say anything at all."
   text "He bends, carefully, and picks up his stick, and puts it across his knees. He doesn't get up."
   text "Hob: It's yours. The lamp. I'm not giving it to you. It was always going to be yours. I was only keeping it warm."
   text "Mira[happy]: You'll still have to help. Your knees are terrible, but your hands are good."
@@ -190,7 +190,7 @@ out:
 script e8_ep_hask
   hide player
   spawn 10 varrin_elder 18 23 right
-  spawn 11 varrin_elder2 22 23 left
+  spawn 11 senn 22 23 left
   spawn 12 osk 20 24 down
   pose 12 sit
   music varrin

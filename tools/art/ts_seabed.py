@@ -895,6 +895,48 @@ def broken_slab_tex(ground):
     return c
 
 
+def broken_slab_var(ground, v):
+    """Other cells of the Shoals' causeway (art: the one 16-px slab cell read
+    as a lattice): self-contained cells whose joints meet at the cell edges, so
+    mapc's per-cell variants (terrain case 'full@v') sit side by side in any
+    order. Each its own slab widths, tilts, cracks and lost corners."""
+    r = random.Random(300 + v)
+    c = Canvas(16, 16)
+    rows = [(0, 6), (6, 5), (11, 5)] if v % 2 else [(0, 8), (8, 8)]
+    for (y0, hh) in rows:
+        x0 = 0
+        while x0 < 16:
+            wd = r.choice((5, 6, 7, 8, 10))
+            if 16 - x0 - wd < 4:
+                wd = 16 - x0
+            t = r.choice((2, 3, 3, 4))
+            how = r.choice(('lift', 'lift', 'sunk', 'flat'))
+            for ly in range(hh):
+                for lx in range(wd):
+                    if lx == 0 or ly == 0:
+                        col = ST[0]
+                    elif how == 'sunk':
+                        col = ST[1] if ly == 1 else ST[t - 1] if (lx + ly) % 4 == 0 else ST[max(1, t - 1)]
+                    elif how == 'lift':
+                        col = ST[4] if ly == 1 and lx < wd - 1 else ST[1] if ly == hh - 1 else ST[t] if (lx * 3 + ly) % 7 else ST[t - 1]
+                    else:
+                        col = ST[t] if (lx + ly * 2) % 6 else ST[t - 1]
+                    c.set(x0 + lx, y0 + ly, col)
+            if r.random() < 0.35 and wd > 5:                 # a crack across it
+                yy = y0 + hh // 2
+                for lx in range(1, wd):
+                    c.set(x0 + lx, yy, ST[0])
+                    if r.random() < 0.4:
+                        yy = max(y0 + 1, min(y0 + hh - 2, yy + r.choice((-1, 1))))
+            x0 += wd
+    for _ in range(r.randrange(2, 5)):                       # a broken corner, mud in the joint
+        x, y = r.randrange(16), r.choice([y0 for y0, _ in rows])
+        for (dx, dy) in ((0, 0), (1, 0), (0, 1)):
+            if 0 <= x + dx < 16 and 0 <= y + dy < 16:
+                c.set(x + dx, y + dy, ground.px[y + dy][x + dx])
+    return c
+
+
 def imud_dark(imud):
     d = imud.copy()
     for y in range(16):
@@ -1086,9 +1128,12 @@ def build_seabed(outdir=None, name='seabed'):
     tsl = {k: v for k, v in slope_pieces(deep_tex(), mud, soft=0.8, wobble=1.6, seed=9, prefix='trench', depth=4,
                                           edge=W_OUT, edge2=W_RIM, rim=wmud, rim_w=4.0).items() if '_s1' in k}
     if road:
-        ts.add_terrain('causeway', K.soft_quadrants(broken_slab_tex(imud) if shoals else slab_tex(), imud, depth=2, radius=3, soft=0.0, edge=I_OUT,
-                                                    seed=71, wobble=2.0, variants=3, rim=imud_dark(imud),
-                                                    rim_w=2.0), attr=0)
+        cq = K.soft_quadrants(broken_slab_tex(imud) if shoals else slab_tex(), imud, depth=2, radius=3, soft=0.0, edge=I_OUT,
+                              seed=71, wobble=2.0, variants=3, rim=imud_dark(imud), rim_w=2.0)
+        if shoals:                       # interior cells vary by position (mapc pick_piece 'full@v')
+            for v in range(1, 4):
+                cq[f'full@{v}'] = broken_slab_var(imud, v)
+        ts.add_terrain('causeway', cq, attr=0)
         for k in range(3):
             ts.add('slab' + ('_' + str(k) if k else ''), imud, upper=sunk_slab(k), attr=0, upper_pri=False,
                    base='mud')
@@ -1097,6 +1142,12 @@ def build_seabed(outdir=None, name='seabed'):
         for nm, c in slope_pieces(broken_slab_tex(imud), imud, soft=0.0, wobble=2.0, seed=71, prefix='causeway', depth=2,
                                   edge=I_OUT, rim=imud_dark(imud), rim_w=2.0).items():
             ts.add(nm, c, attr=0)
+        # cell variants of the slope pieces (other slabs; mapkit.slope_run picks <piece>@v by position), so
+        # the diagonal runs stop repeating every 16 px
+        for v in (1, 2):
+            for nm, c in slope_pieces(broken_slab_var(imud, v), imud, soft=0.0, wobble=2.0, seed=71, prefix='causeway',
+                                      depth=2, edge=I_OUT, rim=imud_dark(imud), rim_w=2.0).items():
+                ts.add(f'{nm}@{v}', c, attr=0)
     # tide pool stamps: whole painted ponds (stamps.py), name -> (cells w, h, lobes, seed)
     pond_cvs = {}
     for nm, (cw, ch, lobes, sd) in POND_STAMPS.items():

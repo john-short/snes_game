@@ -303,11 +303,57 @@ def mass_tex():
 
 # ---------------------------------------------------------------------------
 # wall strips (32 px tall, any width; bottom row = just above the floor)
+def hull_strip(w, seed, fh=FH):
+    """A ship's side from inside: a deck beam overhead, the frames (ribs)
+    standing every 24 px and lit on their west faces, the strakes between them
+    in courses with tarred seams, the waterway plank and its shadow at the foot."""
+    P_ = 72
+    r = random.Random(seed)
+    c = _Wrap(P_, fh)
+    for x in range(P_):
+        c.set(x, 0, WOOD[4]); c.set(x, 1, WOOD[3]); c.set(x, 2, WOOD[2]); c.set(x, 3, D_OUT)   # the beam
+        for y in range(4, fh - 4):
+            k = (y - 4) % 5
+            t = 3 if k == 0 else 1 if k == 4 else 2
+            c.set(x, y, WOOD[t])
+        c.set(x, fh - 4, D_OUT); c.set(x, fh - 3, WOOD[4]); c.set(x, fh - 2, WOOD[2]); c.set(x, fh - 1, D_OUT)
+    for y in range(4, fh - 4):                           # seams: butt joints, tarred, staggered per strake
+        if (y - 4) % 5 == 2:
+            for _ in range(2):
+                c.set(r.randrange(P_), y, TAR[0])
+    for fx in range(4, P_, 24):                          # the frames
+        for y in range(3, fh - 3):
+            c.set(fx, y, D_OUT); c.set(fx + 1, y, WOOD[5]); c.set(fx + 2, y, WOOD[4]); c.set(fx + 3, y, WOOD[3])
+            c.set(fx + 4, y, WOOD[2]); c.set(fx + 5, y, D_OUT)
+        c.set(fx + 2, 6, IRON[3]); c.set(fx + 2, fh - 8, IRON[3])    # treenails
+    out = Canvas(w, fh)
+    for y in range(fh):
+        for x in range(w):
+            out.px[y][x] = c.px[y][x % P_]
+    return out
+
+
+def porthole_face(seed):
+    """A brass-rimmed port in the hull, moonlight on the glass."""
+    c = Canvas(16, FH)
+    c.ellipse(8, 13, 6, 6, BRASS[1]); c.ellipse(8, 13, 5, 5, BRASS[2])
+    c.ellipse(8, 13, 4, 4, IRON[0])
+    for y in range(10, 17):
+        for x in range(5, 12):
+            if (x - 8) ** 2 + (y - 13) ** 2 <= 12:
+                c.set(x, y, IWATER[1] if y > 13 else IWATER[2])
+    c.set(6, 11, IWATER[3]); c.set(7, 11, IWATER[3]); c.set(6, 12, IWATER[3])
+    c.set(3, 9, BRASS[3]); c.set(4, 8, BRASS[3])
+    return c
+
+
 def wall_strip(w, seed, kind='brick', period=None, fh=FH):
     """A continuous wall face: a granite coping, brick courses (or granite
     ashlar), a granite plinth, a moss line at the foot. Bonds and joints are
     random within one period (96 px brick, 64 px granite) that wraps
     seamlessly, so long straight walls share tiles but never repeat at 16 px."""
+    if kind == 'hull':
+        return hull_strip(w, seed, fh)
     P_ = period or (96 if kind == 'brick' else 64)
     r = random.Random(seed)
     c = _Wrap(P_, fh)
@@ -707,7 +753,7 @@ def fireplace_big(seed):
 
 
 FEATURES = {
-    'fireplace_big': fireplace_big,
+    'fireplace_big': fireplace_big, 'porthole': porthole_face,
     'portrait_burning': lambda s: portrait_big(s, 'burning'), 'portrait_telescope': lambda s: portrait_big(s, 'telescope'),
     'portrait_dog': lambda s: portrait_big(s, 'dog'), 'portrait_keeper_big': lambda s: portrait_big(s, 'keeper'),
     'portrait_corvane': lambda s: portrait_big(s, 'corvane'), 'starchart_big': lambda s: starchart_big(s),
@@ -749,6 +795,104 @@ def sea_tex(seed=3):
     (ground palette: puddle blues, pale foam)."""
     n = K.tex(16, 16, [F_SH, F_SH, PUD[0], PUD[0], F_SH], scale=5, seed=seed, contrast=0.35)
     return n
+
+
+def gable_roof(w, h, kind='slate', seed=0, ridge=0.36, chimneys=(), ox=0, periodic=True):
+    """A pitched roof seen from the south and above, as a decal laid over a
+    building's mass: a short north slope in the light, the ridge cap, the long
+    south slope in courses, barge boards at the gable ends, the eave's dark
+    drip edge overhanging the wall face. kind 'slate' (iron palette) or
+    'thatch' (reed: canvas and wood). chimneys: x positions of stone stacks.
+    periodic: the courses repeat every 16 px of absolute x (ox = the decal's x
+    in the room), so a long roof costs a few tiles a row, not a tile a cell."""
+    r = random.Random(seed)
+    cv = Canvas(w, h)
+    if kind == 'thatch':
+        ramp = [WOOD[1], WOOD[2], CANVAS[0], CANVAS[1], CANVAS[2], LINEN]
+        out = D_OUT
+    else:
+        ramp = IRON[:]
+        out = I_OUT
+    ry = int(ridge) if ridge >= 1 else max(4, int(h * ridge))      # ridge: px from the top, or a fraction
+    streak16 = [r.choice((0, 0, 0, 1, -1)) for _ in range(16)]
+    streak = [streak16[(x + ox) % 16] for x in range(w + 16)] if periodic else \
+        [r.choice((0, 0, 0, 1, -1)) for _ in range(w + 16)]
+    for y in range(h):
+        for x in range(w):
+            ax = (x + ox) % 16 if periodic else x
+            if y < ry:                                   # north slope: lit, foreshortened
+                t = 4
+                if (y % 3) == 2:
+                    t -= 1
+                if kind == 'thatch':
+                    t += streak[x] if y % 3 != 2 else 0
+            elif y < ry + 2:                             # the ridge cap
+                t = 5 if y == ry else 3
+                if kind == 'thatch' and (x % 9) in (0, 1):
+                    t = 1                                # the ridge bundle's ties
+            else:                                        # south slope, in courses
+                yy = y - ry - 2
+                cr = 4 if kind == 'slate' else 5
+                t = 3
+                if yy % cr == cr - 1:
+                    t = 1 if kind == 'thatch' else 2
+                elif kind == 'slate' and (ax + (yy // cr) * 4) % 8 == 0:
+                    t = 2                                # slate joints, staggered
+                elif kind == 'thatch':
+                    t += streak[(x + (yy // cr) * 5) % len(streak)]
+                    if yy % cr == 0:
+                        t += 1                           # the lit butt ends of each course
+                # the light is upper left: the slope darkens a step towards the east end
+                if not periodic and x > w * 0.72 and K.bayer(x, y) < (x - w * 0.72) / (w * 0.28) * 0.5:
+                    t -= 1
+            if x < 2:
+                t = 4 if y >= ry else 5                  # barge board, lit
+            elif x >= w - 2:
+                t = 1
+            if y >= h - 3:
+                t = 1 if y == h - 3 else 0               # the eave's drip edge
+            cv.set(x, y, ramp[max(0, min(len(ramp) - 1, t))])
+    for cx in chimneys:                                  # stone stacks astride the ridge
+        top = max(0, ry - 10)
+        for y in range(top, ry + 7):
+            for x in range(cx, cx + 10):
+                t = 4 if x <= cx + 1 else 1 if x >= cx + 8 else 3 if (y + (x // 4)) % 4 else 2
+                cv.set(x, y, IRON[t] if kind == 'slate' else WOOD[t])
+        cv.rect(cx - 1, top, 12, 2, IRON[5] if kind == 'slate' else WOOD[4])
+        cv.rect(cx + 2, top + 2, 6, 2, IRON[0] if kind == 'slate' else WOOD[0])
+        for x in range(cx + 10, cx + 14):                # its shadow on the slope
+            for y in range(ry + 2, ry + 8):
+                if cv.get(x, y):
+                    cv.set(x, y, ramp[1])
+    cv.outline(out, only_transparent=True)
+    for x in range(w):
+        cv.set(x, 0, out); cv.set(x, h - 1, out)
+    for y in range(h):
+        cv.set(0, y, out); cv.set(w - 1, y, out)
+    return cv
+
+
+def quay_kerb(w, gap=None):
+    """A quay's edge seen from above: the lit kerbstones, the short stone face
+    under them, the mud's shadow at its foot; gap = (x0, x1) for the steps down."""
+    cv = Canvas(w, 12)
+    for x in range(w):
+        if gap and gap[0] <= x < gap[1]:
+            for k in range(3):                               # steps: lit treads, dark risers
+                cv.set(x, 2 + k * 3, GRAN[5]); cv.set(x, 3 + k * 3, GRAN[3]); cv.set(x, 4 + k * 3, GRAN[1])
+            continue
+        stone = (x // 11) % 2
+        cv.set(x, 0, W_OUT); cv.set(x, 1, GRAN[5]); cv.set(x, 2, GRAN[4 - stone])
+        cv.set(x, 3, GRAN[3])
+        for y in range(4, 9):
+            cv.set(x, y, GRAN[2] if (x + y) % 9 else GRAN[1])
+        if x % 11 == 0:
+            for y in range(1, 9):
+                cv.set(x, y, W_OUT)
+        cv.set(x, 9, W_OUT); cv.set(x, 10, F_SH)
+        if K.bayer(x, 11) < 0.5:
+            cv.set(x, 11, F_SH)
+    return cv
 
 
 MASSES = {'void': mass_tex, 'rampart': rampart_tex, 'roof': roof_tex, 'sea': sea_tex}
@@ -997,6 +1141,8 @@ def paint_room(spec):
     drim = dist_to(solid_all, RIM + 1)
     rim = (drim > 0) & ~solid_all
     rim_cols = {1: W_OUT, 2: GRAN[3], 3: GRAN[5], 4: GRAN[4], 5: GRAN[3], 6: GRAN[2], 7: W_OUT}
+    if spec.get('rim') == 'wood':             # a ship's inside: the planking's edge, not a granite kerb
+        rim_cols = {1: D_OUT, 2: WOOD[2], 3: WOOD[4], 4: WOOD[3], 5: WOOD[2], 6: WOOD[1], 7: D_OUT}
     for k, c in rim_cols.items():
         col[rim & (drim == k)] = c
     if spec.get('coast'):                     # an islet's edge: a rock lip and surf, not a granite kerb
@@ -1310,15 +1456,20 @@ def rooms():
                ('ell', C(20), C(11), C(4.5), C(1.2))],           # the gate passage bites into the wall
         cut=[('ell', C(5), C(10.5), C(5.6), C(3.6)),            # the two round bastions
              ('ell', C(35), C(10.5), C(5.6), C(3.6))],
-        zones=[(('ell', C(7), C(25), C(7), C(3.6)), 'mud', 7), (('ell', C(32), C(26), C(8), C(3.4)), 'mud', 9),
-               (('path', [(C(20), C(10)), (C(20.4), C(15)), (C(19.2), C(19)), (C(17), C(24)), (C(16.2), C(30))],
+        # (ch5 r2: the two big mud ellipses read as pits at night: puddles by the road only now)
+        zones=[(('path', [(C(20), C(10)), (C(20.4), C(15)), (C(19.2), C(19)), (C(17), C(24)), (C(16.2), C(30))],
                  C(4.4)), 'cobble', 5)],
-        inlays=[('puddle', C(9), C(25), 22, 9), ('puddle', C(30), C(27.4), 30, 7), ('puddle', C(25), C(21), 10, 5),
+        inlays=[('puddle', C(11), C(25.5), 12, 4), ('puddle', C(23.5), C(27.2), 14, 4), ('puddle', C(25), C(21), 10, 4),
                 ('rocks', ('rect', 0, C(14), C(12), C(22)), 4, 4, 12, 21),
                 ('rocks', ('rect', C(26), C(14), C(40), C(22)), 4, 4, 12, 23)],
         features=[(C(19), 'gate', C(10)), (C(11), 'window_lit', C(11)), (C(13), 'banner', C(11)),
                   (C(26), 'banner', C(11)), (C(28), 'window_lit', C(11)),
                   (C(3), 'slit', C(14)), (C(7), 'slit', C(14)), (C(33), 'slit', C(14)), (C(37), 'slit', C(14))],
+        # the approach under the guns: sandbagged posts at the bastions' feet, a cart left at the gate,
+        # stores under a tarp, a coil of rope (the capture line y15 and the causeway lane stay open)
+        dress=[(C(8), C(15) + 2, D.sandbags(52, 3, 5)), (C(26) + 4, C(15) + 2, D.sandbags(52, 3, 6)),
+               (C(23) + 8, C(11) + 10, D.handcart(3)), (C(4), C(18) + 6, D.tarp_stack(2)),
+               (C(34) + 4, C(19), D.rope_coil(5)), (C(12) + 4, C(11) + 8, D.barrel(11))],
     )
     # ---- the parade yard under the Argus tower ----
     R['fort_yard'] = dict(
@@ -1344,7 +1495,18 @@ def rooms():
                   (C(37), 'door', C(22)), (C(34), 'rack', C(22)), (C(40), 'slit', C(22)),
                   (C(39), 'door', C(13)), (C(43), 'window_lit', C(9))],
         doors=[(7, 8), (10, 21), (37, 21), (39, 12)],
-        decals=[(344, 40, argus_tower())],                        # the Argus on the north wall over the keep gate
+        decals=[(344, 40, argus_tower()),                         # the Argus on the north wall over the keep gate
+                # pitched slate roofs on the barracks and armoury blocks (a flat roof read as an empty tray)
+                (C(6) - 2, C(16) - 4, gable_roof(C(10) + 4, 55, 'slate', 1, chimneys=(C(3),), ox=C(6) - 2)),
+                (C(32) - 2, C(16) - 4, gable_roof(C(10) + 4, 55, 'slate', 1, chimneys=(C(7),), ox=C(32) - 2))],
+        # the yard at work (ch5 r2: centres bare): a drill ground of straw men in the south-east, a cart
+        # by the armoury, stores under a tarp, the musket rack and a trough; the parade square, the
+        # marines' beats (x14, x41, y16) and the gate lanes stay open
+        dress=[(C(33) + 4, C(29), D.dummy(1)), (C(35) + 8, C(29) + 4, D.dummy(2, hit=True)),
+               (C(38) + 2, C(29), D.dummy(3)), (C(43), C(22) + 6, D.handcart(1)),
+               (C(2) + 6, C(13) + 4, D.tarp_stack(1)), (C(20), C(11) + 2, D.rack(4, muskets=4)),
+               (C(3) + 4, C(30) + 4, D.trough(40, seed=2)), (C(27) + 4, C(13) + 4, D.rope_coil(6)),
+               (C(17) + 4, C(25), D.sandbags(30, 2, 3)), (C(6), C(31) + 2, D.handcart(2, load='kegs'))],
         alts=[('open', [(C(23), 'gate_open', C(9))], [(23, 7), (24, 7), (23, 8), (24, 8)], [(23, 8), (24, 8)])],
     )
     # ---- the upper cell block ----
@@ -1563,15 +1725,44 @@ def rooms():
                (C(4) + 2, C(11) + 2, D.candle_stand()), (C(15), C(11) + 10, D.chart_rolls(3)),
                (C(6) + 4, C(12), D.table(36, 16, seed=13, things=[('book', 3, 3, NAVY[2]), ('book', 11, 2), ('papers', 25, 4, 2)]))],
     )
+    # ---- the Kestrel's cabin (the Shoals side area): Tamsin's first command, beached ----
+    # (ch5 r2: the kit-tile cabin was the last Ch5 room off the painted style) a narrowing stern cabin under
+    # the deck beams: frames and strakes, three brass ports, the companion ladder down from the hatch with
+    # the moon through its grating; her table and log, the sea chest, the cot, a lamp someone keeps lit,
+    # cargo shifted when she heeled, and a nest of shoal things in the straw in the middle of the floor
+    R['kestrel'] = dict(
+        w=16, h=12, seed=41, kind='planks', wall='hull', rim='wood',
+        floor=[('poly', [(C(1.5), C(4)), (C(14.5), C(4)), (C(14.5), C(8.6)), (C(12.6), C(10)), (C(3.4), C(10)),
+                         (C(1.5), C(8.6))]),
+               ('rect', C(7), C(10), C(9), C(12))],
+        features=[(C(3), 'porthole', C(4)), (C(9.5), 'porthole', C(4)), (C(12.5), 'porthole', C(4))],
+        inlays=[('moon', C(8), C(10.6), 18, 12), ('straw', C(8), C(7.4), 40, 11, 41),
+                ('glow', C(5.5), C(5.5), 30, 20), ('puddle', C(13), C(9.2), 10, 4)],
+        dress=[(C(6) + 4, C(4) + 4, D.desk(40, seed=41, things=[('book', 14, 3), ('papers', 26, 4, 2), ('lamp', 4, -2)])),
+               (C(6) + 8, C(5) + 10, D.chair('n')), (C(11) + 10, C(4) + 6, D.sea_chest(4, open_=True)),
+               (C(2) + 2, C(7) + 2, D.cot(1, blanket=OLIVE, made=False)),
+               (C(10), C(8) + 6, D.barrel(13, lying=True)), (C(11) + 6, C(6) + 8, D.crate(18, 16, seed=5, lid_off=True)),
+               (C(4) + 6, C(9), D.rope_coil(5)), (C(2) + 4, C(5) + 4, D.kitbag(2)), (C(6) + 6, C(6) + 14, D.nest(3))],
+    )
     R['fort_seagate'] = dict(
-        w=30, h=20, seed=29, kind='rock', wall='granite',
+        w=30, h=20, seed=29, kind='mud', wall='granite',
         floor=[('poly', [(C(3), C(5)), (C(27), C(4.2)), (C(28), C(12)), (C(23), C(18.5)), (C(5), C(19)), (C(1.8), C(11))]),
                ('rect', C(3), C(1), C(6), C(5))],
         zones=[(('poly', [(C(3), C(5)), (C(27), C(4.2)), (C(27.4), C(8.5)), (C(2.6), C(9.4))]), 'cobble', 31),
-               (('ell', C(15), C(16), C(10), C(3)), 'mud', 33)],
-        inlays=[('puddle', C(14), C(16), 50, 10), ('puddle', C(22), C(14), 16, 5), ('ring', C(10), C(9), 6),
-                ('rocks', ('rect', C(2), C(10), C(28), C(19)), 4, 4, 10, 35)],
+               (('rect', C(3), 0, C(6), C(5)), 'rock', 30)],
+        # ch5 r2: the quay reads as a quay over the mud where the sea was: a kerb with a short face and
+        # steps down in the middle, bollards along it, a boat left on its side in the mud, a heaped net,
+        # the tide's last puddles running out to the south (Durrow's lanterns come up from there)
+        inlays=[('puddle', C(11), C(16.5), 30, 6), ('puddle', C(17), C(17.6), 26, 5), ('puddle', C(23), C(14), 14, 4),
+                ('puddle', C(8), C(13.6), 16, 4), ('puddle', C(14), C(12.4), 12, 3), ('puddle', C(22.5), C(17.8), 12, 3),
+                ('ring', C(10), C(9), 6),
+                ('rocks', ('rect', C(2), C(12), C(28), C(19)), 3, 4, 8, 35)],
         features=[(C(9), 'arch'), (C(13), 'window_lit'), (C(19), 'arch'), (C(23), 'slit')],
+        decals=[(C(2) + 10, C(9) - 2, quay_kerb(C(25), (C(12) - 10, C(13) + 6)))],
+        dress=[(C(5), C(8) + 2, D.bollard(1)), (C(9) + 4, C(8) + 2, D.bollard(2)), (C(19) + 8, C(8) + 2, D.bollard(3)),
+               (C(24), C(8) + 2, D.bollard(4)), (C(20) + 4, C(13), D.rowboat(5, w=44)),
+               (C(6), C(12) + 6, D.net_heap(3)), (C(16) + 6, C(6) + 6, D.rope_coil(6)),
+               (C(26), C(11), D.barrel(12, lying=True))],
     )
     return R
 
@@ -1591,6 +1782,7 @@ ROOM_SETS = {
     'fort_keep': ('fort_keep_1',),
     'fort_admiral': ('fort_keep_2',),
     'fort_sea': ('fort_seagate',),
+    'fort_kestrel': ('kestrel',),
 }
 # tilesets of the rooms seen only at night: the night is baked into their
 # palettes (tileset.night_colour), all but the fire palette (5), so colour math
@@ -1650,6 +1842,9 @@ def build_fort(name, outdir=None):
 PROP_SETS = {'fort_out': {'crate', 'crates', 'keg', 'brazier', 'cannon', 'shot', 'sacks', 'portc', 'portc_up', 'bucket'}}
 
 
+SHORE_PROPS = {'fishrack', 'boat_up', 'netpoles', 'reefhead', 'pots', 'baskets', 'boulder', 'boulder2'}
+
+
 def add_props(ts, grounds, only=None):
     """Free-standing things, drawn over the floor (overlays on 'flags' etc.).
     Every prop is added once per floor kind the tileset has, as <name> on the
@@ -1658,6 +1853,8 @@ def add_props(ts, grounds, only=None):
 
     def prop(nm, draw, attr=SOLID, out=D_OUT, shadow=True, prefer=None, w=16, h=16, pri=None):
         if only is not None and nm not in only:
+            return
+        if only is None and nm in SHORE_PROPS:        # the Varrin shore's things: only where a set asks
             return
         cv = Canvas(w, h)
         draw(cv)
@@ -1878,6 +2075,73 @@ def add_props(ts, grounds, only=None):
                 cv.set(x, 15, IRON[5])
     prop('portc', lambda cv: portcullis(cv), out=I_OUT, shadow=False)
     prop('portc_up', lambda cv: portcullis(cv, up=True), attr=0, out=I_OUT, shadow=False)
+
+    # ---- the Varrin shore (Hask, Ch6 art): fish racks, boats turned over, nets on poles, coral, pots ----
+    def fishrack(cv):                                # a drying rack: two A-frames, a pole, split fish
+        for x in (3, 27):
+            cv.line(x, 30, x + 2, 6, WOOD[2]); cv.line(x + 4, 30, x + 2, 6, WOOD[3])
+        cv.hline(2, 7, 29, WOOD[4]); cv.hline(2, 8, 29, WOOD[1])
+        cv.hline(2, 17, 29, WOOD[3]); cv.hline(2, 18, 29, WOOD[1])
+        for row, y0 in ((0, 9), (1, 19)):
+            for k in range(6):
+                x = 6 + k * 4 + row * 2
+                cv.vline(x, y0, 6, CANVAS[1]); cv.vline(x + 1, y0, 5, LINEN); cv.set(x, y0 + 6, CANVAS[0])
+                cv.set(x + 1, y0 + 6, CANVAS[0]); cv.set(x, y0, WOOD[1])
+    prop('fishrack', fishrack, w=32, h=32, attr=['..', '##'], pri=['11', '00'], prefer=4)
+
+    def boat_up(cv):                                 # a boat turned keel-up on the sand, tarred
+        for y in range(2, 15):
+            half = 22 * math.sqrt(max(0.0, 1 - ((y - 8) / 6.8) ** 2))
+            for x in range(int(24 - half), int(24 + half)):
+                lit = y < 6
+                k = (x // 4) % 2
+                cv.set(x, y, WOOD[4] if lit and k else WOOD[3] if lit else WOOD[2] if k else WOOD[1])
+        cv.hline(3, 8, 42, TAR[0]); cv.hline(4, 7, 40, TAR[1])
+        cv.ellipse(36, 11, 3, 1.4, WOOD[0])
+    prop('boat_up', boat_up, w=48, h=16, attr=['###'], prefer=4)
+
+    def netpoles(cv):                                # a net hung to dry between two poles
+        cv.vline(3, 2, 28, WOOD[3]); cv.vline(4, 2, 28, WOOD[1])
+        cv.vline(27, 4, 26, WOOD[3]); cv.vline(28, 4, 26, WOOD[1])
+        for y in range(5, 22):
+            sag = int(3 * math.sin((y - 5) / 17 * math.pi))
+            for x in range(5, 27):
+                if (x + y) % 3 == 0 or (x - y) % 3 == 0:
+                    cv.set(x, y + (sag if 8 < x < 24 else 0), CANVAS[0] if y % 2 else CANVAS[1])
+        for x in range(6, 27, 4):
+            cv.rect(x, 4 + (1 if 8 < x < 24 else 0), 2, 2, CANVAS[2])
+        cv.ellipse(4, 30, 2, 1, WOOD[0]); cv.ellipse(28, 30, 2, 1, WOOD[0])
+    prop('netpoles', netpoles, w=32, h=32, attr=['..', '#.'], pri=['11', '00'], prefer=4)
+
+    def coral(cv):                                   # a bleached coral head left high and dry
+        K.lit_ellipse(cv, 8, 10, 6, 5, [GRAN[1], GRAN[2], GRAN[3], GRAN[4], GRAN[5]])
+        for (x, y) in ((5, 8), (8, 6), (11, 9), (7, 11), (10, 12)):
+            cv.set(x, y, GRAN[1]); cv.set(x + 1, y, GRAN[2])
+        cv.set(4, 4, GRAN[4]); cv.set(5, 5, GRAN[3]); cv.set(12, 4, GRAN[4]); cv.set(12, 5, GRAN[3])
+    prop('reefhead', coral, out=W_OUT, prefer=2)
+
+    def boulder(cv, big=False):                      # a wet boulder on the rock, lit upper left
+        if big:
+            K.lit_ellipse(cv, 8, 9, 7, 5.5, [COB[0], COB[1], COB[2], COB[3], COB[4]])
+            cv.set(5, 6, COB[4]); cv.set(10, 11, COB[0])
+        else:
+            K.lit_ellipse(cv, 6, 10, 4.5, 3.5, [COB[0], COB[1], COB[2], COB[3]])
+            K.lit_ellipse(cv, 12, 12, 2.5, 2, [COB[0], COB[1], COB[2]])
+    prop('boulder', lambda cv: boulder(cv, True), out=F_OUT, prefer=1)
+    prop('boulder2', boulder, attr=0, out=F_OUT, prefer=1)
+
+    def pots(cv):                                    # wicker pots stacked, a rope through them
+        for (x, y) in ((5, 10), (11, 11), (8, 5)):
+            K.lit_ellipse(cv, x, y, 4, 4, [WOOD[1], WOOD[2], WOOD[3], WOOD[4]])
+            cv.ellipse(x, y, 1.5, 1.5, WOOD[0])
+            cv.set(x - 2, y - 1, WOOD[1]); cv.set(x + 2, y + 1, WOOD[1])
+    prop('pots', pots, prefer=4)
+
+    def baskets(cv):                                 # fish baskets, the catch under weed
+        for (x, y) in ((5, 9), (11, 10)):
+            K.lit_ellipse(cv, x, y, 4, 4, [WOOD[1], WOOD[2], WOOD[3], WOOD[4]])
+            cv.ellipse(x, y - 1, 2.5, 1.8, LINEN); cv.set(x - 1, y - 2, CANVAS[0]); cv.set(x + 1, y - 1, OLIVE[0])
+    prop('baskets', baskets, prefer=4)
 
 
 def _cage_open(seed):

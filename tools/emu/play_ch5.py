@@ -103,7 +103,7 @@ try:
     go(8, 6)                                             # crosses the nest trigger (row 7): a fight
     n.finish()
     go(8, 6); p.talk_through('up')                       # the log on the captain's table
-    go(13, 10); p.talk_through('up')                     # the chest
+    go(12, 8); p.talk_through('right')                   # the chest by the hull
     if not flag('KESTREL_LOG'):
         print('  (the Kestrel log was not read)')
     warp_to(7, 10, 'shoals', 'down')
@@ -206,18 +206,27 @@ try:
     need('GRATE_OPEN', 'the grate')
     p.open_cells('fort_cells_1', [(31, 17)])
     warp_to(31, 17, 'fort_cells_2', 'down')
-    go(16, 10)
-    d.step('down'); d.wait(30)
-    scene(lambda: flag('HOB_FREED'))
+    for _ in range(3):                                    # a fight on (16, 10) can eat the step down
+        go(16, 10)
+        d.step('down'); d.wait(30)
+        scene(lambda: flag('HOB_FREED'))
+        if flag('HOB_FREED'):
+            break
     need('HOB_FREED', 'the Hob scene')
     snap('hob')
     warp_to(4, 1, 'fort_cells_1', 'up')
     warp_to(34, 12, 'fort_yard', 'right')
     # ---- the Argus ----
     print(f'before the Argus: lv {[lv(m) for m in party()]} hp {[p.hp(m) for m in party()]}')
-    go(2, 18)
-    d.step('right'); d.wait(30)
-    scene(lambda: flag('ARGUS_BROKEN'))
+    for attempt in range(3):
+        # a lost Argus fight puts the party back in the passage mouth, healed (the fight can be lost);
+        # the bot's loss check reads the field HP, which the retry has already restored, so look at the flag
+        go(2, 18)
+        d.step('right'); d.wait(30)
+        scene(lambda: flag('ARGUS_BROKEN'))
+        if flag('ARGUS_BROKEN'):
+            break
+        print(f'  ** the Argus fight was lost (attempt {attempt + 1}/3): walking in again')
     need('ARGUS_BROKEN', 'the Argus fight')
     snap('argus broken')
     # the broken beam still sweeps: up the west wall (out of its reach), then
