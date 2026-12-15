@@ -31,9 +31,11 @@ script m6_isle_init
   text "Sister Wren: Mira! I came ahead on the reed boats. Mother Sallow went up before dawn. She took the long pole and the snuffer cap."
   text "Mira[angry]: To stop us."
   text "Sister Wren: To stop the lamp. She thinks if it burns, the thing in the bog wakes hungry. She thinks a great many things. So did I, once."
+  cast osk
   text "Osk: The thing in the bog."
   text "Sister Wren: We'll come to it. Stay on the boards. In there the fog is so thick you'll see the planks only where your lantern falls."
 done:
+  uncast
   end
 
 script m6_wren_jetty
@@ -72,12 +74,15 @@ script m6_lamp_1a
   call m6_lamp_light
   call tw_mire_1_a
   text "Under the black water something pale stirs, and a run of old planks rises, streaming, to meet the light."
+  cast pell
   text "Pell[surprised]: The boards float up to a lit lamp. Of course they do. Why wouldn't they."
   text "Sister Wren's voice, behind them in the fog: They were built to. The sisters sank them, so nobody would climb without a light."
 no:
+  uncast
   end
 lit:
   call m6_lamp_lit
+  uncast
   end
 
 script m6_lamp_1b
@@ -102,12 +107,15 @@ script m6_lamp_1c
   call m6_lamp_light
   call tw_mire_1_c
   text "The last of the fog in the hall burns off like breath from a window. North of the middle island a short flight of boards rises to the stair."
+  cast osk
   text "Osk[happy]: Look back. You can see the whole way we came. Every lamp still burning."
   text "Mira[happy]: That's all a keeper does, really. Leaves a light for the next one."
 no:
+  uncast
   end
 lit:
   call m6_lamp_lit
+  uncast
   end
 
 script m6_lamp_2a
@@ -225,8 +233,10 @@ script m6_bog_ambush
   setflag M6_AMBUSH1
   text "The boards end in open water. The bog-light winks out, and the black water heaves."
   battle mire3
+  cast pell
   text "Pell: The lights lead you to the end of the boards and something waits there. That isn't a legend. That's a hunting strategy."
 done:
+  uncast
   end
 
 # ===========================================================================
@@ -247,9 +257,11 @@ c:
   fadein
   text "Inside, the tower is drowned to the knee. The ground floor is a hall of black water, and the fog lies on it so thick that Mira's lantern makes a little room of light and nothing else."
   text "Planks run out from the door into the murk. A few steps on, they stop."
+  cast tamsin
   text "Tamsin: Boardwalks to nowhere. Someone's lifted the planks."
   text "Mira: Sunk them. There. A post, with a lamp cage on it. Let's see what the bog gives back."
 done:
+  uncast
   end
 
 # ===========================================================================
@@ -277,6 +289,7 @@ script m6_baskets
   if M6_FEED -> again
   setflag M6_FEED
   text "Reed baskets around the well, full of fish heads and shellfish and rice cakes wrapped in kelp. Two have been tipped in. The rest are waiting."
+  cast tamsin pell osk
   text "Tamsin[surprised]: These are fresh. Somebody's been coming up here every day with food."
   text "Sister Wren comes up the stair behind them, out of breath, and stops when she sees the baskets."
   text "Sister Wren: We all did. Every new moon a sister carries a basket up and tips it in. Mother Sallow taught us. Her mother taught her."
@@ -285,9 +298,11 @@ script m6_baskets
   text "Sister Wren: Not on purpose. Out of fear. I think that's worse."
   text "Osk: When did it start? The baskets."
   text "Sister Wren: Since before I took the veil. When the Mire Light went out the first time, and the Admiralty didn't come to mend it, and the sisters were frightened of the dark."
+  uncast
   end
 again:
   text "Baskets of fish heads and kelp, waiting by the well. Nobody touches them."
+  uncast
   end
 
 # ===========================================================================

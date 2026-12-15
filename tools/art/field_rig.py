@@ -42,7 +42,7 @@ DIRS = ('down', 'up', 'left')
 # one set of proportions per hero (output px); x centre 8
 FIELD = {
     'mira':   dict(hw=4.5, hh=4.5, sh=3.1, waist=2.7, hip=1.6, leg_r=1.15, arm_r=1.0),
-    'osk':    dict(hw=4.7, hh=4.6, sh=3.9, waist=3.4, hip=1.9, leg_r=1.35, arm_r=1.2),
+    'osk':    dict(hw=4.7, hh=4.6, sh=3.9, waist=3.4, hip=1.9, leg_r=1.5, arm_r=1.35, depth=3.4),
     'pell':   dict(hw=4.6, hh=4.5, sh=2.9, waist=2.6, hip=1.5, leg_r=1.1, arm_r=0.95),
     'tamsin': dict(hw=4.4, hh=4.5, sh=3.0, waist=2.5, hip=1.5, leg_r=1.1, arm_r=0.95),
 }
@@ -95,7 +95,8 @@ def legs(f, pants=(p, P), boot=b, coat=False):
 def torso(f, cloth=(c, C)):
     pr = f.pr
     if f.d == 'left':
-        f.hi.tube([(8.3, SH_Y + 0.4), (8.4, WAIST_Y + 0.6)], 2.4, 2.2, R2(*cloth))
+        dp = f.pr.get('depth', 2.4)                  # chest depth in profile (Osk: as bulky as his front)
+        f.hi.tube([(8.3, SH_Y + 0.4 + (dp - 2.4) * 0.3), (8.4, WAIST_Y + 0.6)], dp, dp - 0.3, R2(*cloth))
         return
     top, bot = pr['sh'], pr['waist']
     f.hi.poly([(8 - top, SH_Y), (8 + top, SH_Y), (8 + bot + 0.2, WAIST_Y + 1), (8 - bot - 0.2, WAIST_Y + 1)], cloth[0])
@@ -291,7 +292,7 @@ def wolf_head(f):
     for sd in ('n', 'f'):                     # ears read 1.3x at this size too
         x, y, z = Lm['ear_tip_' + sd]
         Lm['ear_tip_' + sd] = (x * 1.08, -6.4 + (y + 6.4) * 1.35, z)
-    v = head3d.View(Lm, v.yaw, v.pitch, 0.0, v.s, at=v.at)
+    v = head3d.View(Lm, v.yaw, v.pitch, 0.0, v.s, at=v.at, sx=1.0 if f.d == 'left' else 1.25)   # front/back: as wide as the coat
     hi.poly(v.pts(['ear_f0_' + far, 'ear_tip_' + far, 'ear_b0_' + far]), Hh)
     hi.poly(v.ell((0, -1.6, -1.0), (6.6, 5.6, 7.4)), h)
     hi.poly(v.pts(['temple_' + near, 'cheek_' + near, 'ruff_' + near, 'ruff_lo_' + near, 'jaw_' + near]), h)
@@ -322,8 +323,8 @@ def draw_osk(f):
     legs(f, boot=Hh)
     # oilskin coat to the knee
     if f.d == 'left':
-        f.hi.poly([(5.8, WAIST_Y - 1), (10.8, WAIST_Y - 1), (11.6 + f.swing * 0.4, 19.6), (5.4, 19.6)], c)
-        f.hi.poly([(8.8, WAIST_Y - 1), (10.8, WAIST_Y - 1), (11.6 + f.swing * 0.4, 19.6), (9.0, 19.6)], C)
+        f.hi.poly([(4.8, WAIST_Y - 1), (11.8, WAIST_Y - 1), (12.6 + f.swing * 0.4, 19.6), (4.2, 19.6)], c)
+        f.hi.poly([(9.4, WAIST_Y - 1), (11.8, WAIST_Y - 1), (12.6 + f.swing * 0.4, 19.6), (9.8, 19.6)], C)
     else:
         f.hi.poly([(4.0, WAIST_Y - 1), (12.0, WAIST_Y - 1), (12.6, 19.6), (3.4, 19.6)], c)
         f.hi.poly([(8.6, WAIST_Y - 1), (12.0, WAIST_Y - 1), (12.6, 19.6), (9.0, 19.6)], C)

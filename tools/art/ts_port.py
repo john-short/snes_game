@@ -128,7 +128,8 @@ def flags_tex(seed, worn=0.0):
         if xs[-1] < 16:
             xs.append(xs[-1] + 8)
         for a, b in zip(xs, xs[1:]):
-            tone = FLAG[0] if r.random() < worn * 0.5 else FLAG[2] if r.random() < 0.2 else FLAG[1]
+            tone = FLAG[0] if r.random() < 0.12 else FLAG[2] if r.random() < 0.2 else FLAG[1]   # wear shows as moss
+                                                                                           # only: no two-tone patches (r2)
             for y in range(y0, y0 + 8):
                 for x in range(a, b):
                     c.set(x % 16, y, tone)
@@ -1061,6 +1062,20 @@ def build_port(outdir=None):
                 qsh.px[y][x] = FLAG[0] if v != MORTAR else G_OUT
     ts.add('quay_sh', qsh)
     ts.canon['quay_sh'] = 'quay'
+
+    # the shadow a building drops on the ground below it (light from the upper left: the band under the
+    # wall, a checker step, then ground), for the street and the square (early-art r2: houses floated)
+    def top_shadow(base, dark, keep):
+        c = base.copy()
+        for y in range(16):
+            for x in range(16):
+                if y < 4 or (y < 6 and (x + y) & 1):
+                    v = c.px[y][x]
+                    c.px[y][x] = dark if v not in keep else G_OUT
+        return c
+    ts.add('quay_sht', top_shadow(q, FLAG[0], (MORTAR,)))
+    ts.canon['quay_sht'] = 'quay'
+    ts.add('cobble_sht', top_shadow(cobble_tex(3), FLAG[0], (MORTAR,)))
     # steps down the quay face to the mud (two cells: top, foot)
     st = Canvas(16, 32, GR[2])
     for k in range(8):

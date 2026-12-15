@@ -20,37 +20,47 @@ legend:
   / sdg_r2
   \ sdg_l3
   | fw30+bedr_top
-  - fws00+trunk
-  _ stone_sh
-  ~ stairs_up
-  ^ sdg_r3
-  < stone
-  > fw31+bedr_bot
-  ( fw10+stool
-  ) fw20+desk
-  [ fw30+candles
-  ] fw31+bucket
-  { fw01+crate
-  } stairs_down
-  0 sdg_bl
-  1 sdg_br
-  2 swall_bot_l
-  3 swall_bot
-  4 swall_bot_r
+  - fss00+trunk
+  _ fss10
+  ~ fss20
+  ^ fss30
+  < fss00
+  > stairs_up
+  ( sdg_r3
+  ) fs21
+  [ fs31+bedr_bot
+  ] fs01
+  { fs11
+  } fs31
+  0 fs20
+  1 fs30
+  2 fs00
+  3 fs10
+  4 fs10+stool
+  5 fs20+desk
+  6 fs30+candles
+  7 fs31+bucket
+  8 fs01+crate
+  9 stairs_down
+  a sdg_bl
+  b sdg_br
+  c swall_bot_l
+  d swall_bot
+  e swall_bot_r
 map:
   ...............
   .,:;;;;;;;;;!=.
   .,+*%***&*%*@=.
   .,$?????????/=.
-  .,\|-______~^=.
-  .,<><<<<<<<<<=.
-  .,<<<<<<<()[<=.
-  .,<<<<<<<<<<<=.
-  .,<<<<<<<<<<<=.
-  .,<]{<<}<<<<<=.
-  .,<<<<<<<<<<<=.
-  .,0<<<<<<<<<1=.
-  .2333333333334.
+  .,\|-_~^<_~>(=.
+  .,)[]{)}]{)}]=.
+  .,01230124562=.
+  .,)}]{)}]{)}]=.
+  .,01230123012=.
+  .,)78{)9]{)}]=.
+  .,01230123012=.
+  .,a}]{)}]{)}b=.
+  .cddddddddddde.
 warps:
   7 9 lh_base 11 5 down
   11 4 lh_lamp 7 8 up

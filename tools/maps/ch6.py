@@ -252,7 +252,7 @@ def rime():
     alone (the ice seal on rime_2's stair lets a keeper's lamp through and closes behind her)."""
     T = 'The Rime Light'
     M = 'SONG_TOWER_RIME'
-    m = room_map('rime_isle', music=M, title=T, encounters='rime_quiet')
+    m = room_map('rime_isle', music=M, title=T, encounters='rime_quiet', flags='aurora')   # polar light (hwfx.asm)
     sail_row(m, 17, 24, 33, 'w6_sail_rime')
     m.warp(17, 12, 'rime_1', 14, 24, 'up')
     m.warp(18, 12, 'rime_1', 15, 24, 'up')

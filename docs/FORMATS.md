@@ -9,7 +9,7 @@ The generator named in each heading is the source of truth: change it and the 65
 +6 RLE data ptr  +9 NPC list ptr  +12 warp list ptr  +15 trigger list ptr  +18 sign list ptr
 +21 init script id (word)  +23 metatile table ptr  +26 attribute table ptr  +29 metatile count (word)  +31 flags high byte
 ```
-- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, now unused: the nave shaft moved to tools/art/shafts.py), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard), `fog 128` (the Mire Light: Mira's lantern circles with rolling fog banks around them, thick/thin/clear by the map's unlit marker lamps in `FOG` of tools/art/fog.py; field/light.asm @fog), `storm 256` (rain sprites and lightning flashes, field/storm.asm; Gale Rock), `caustic 512` (with `clouds`: the drifting shapes ADD a sea-green light, `CAUSTIC_R/G/B`, and CloudBuild wobbles each 2-line row -4..+3 px with a moving triangle wave; the Drowned Stair), `encrare 2048` (half as many random fights: EncResetCounter doubles the step count; the Deep Clock gears). Flags 256 and up live in the header's high flags byte at +31; the loader puts it in the high byte of `map_flags`.
+- Flags: `encall 1` (encounters on every tile), `save 2` (menu save allowed), `dark 4`, `night 8`, `clouds 16` (drifting cloud shadows on a lit map, field/light.asm), `shaft 32` (a static light shaft on a lit map: window 1 per line from HDMA ch3, colour-math add; constants SHAFT_* in field/light.asm, now unused: the nave shaft moved to tools/art/shafts.py), `beam 64` (the sweeping searchlight, field/beam.asm, HDMA ch1 window; off once `ARGUS_BEATEN`; the fort yard), `fog 128` (the Mire Light: Mira's lantern circles with rolling fog banks around them, thick/thin/clear by the map's unlit marker lamps in `FOG` of tools/art/fog.py; field/light.asm @fog), `storm 256` (rain sprites and lightning flashes, field/storm.asm; Gale Rock), `aurora 1024` (polar light curtains, field/hwfx.asm; rime_isle), `caustic 512` (with `clouds`: the drifting shapes ADD a sea-green light, `CAUSTIC_R/G/B`, and CloudBuild wobbles each 2-line row -4..+3 px with a moving triangle wave; the Drowned Stair), `encrare 2048` (half as many random fights: EncResetCounter doubles the step count; the Deep Clock gears). Flags 256 and up live in the header's high flags byte at +31; the loader puts it in the high byte of `map_flags`.
 - RLE (`RleDecodeMap`): a byte b < `$80` copies the next b+1 bytes; b >= `$80` repeats the next byte b-`$80`+3 times.
   The stream decodes to w*h low bytes (to `MAP_BUF`), then w*h high bytes (to `MAP_HI`) of each cell's metatile index.
 - Metatile table: 8 words per metatile (BG2 TL TR BL BR, then BG1 TL TR BL BR, as tilemap entries), plus 1 attribute byte per metatile.
@@ -38,10 +38,14 @@ The generator named in each heading is the source of truth: change it and the 65
 - Spill banks: past `$BF`, scripts and strings continue in `SPILL_BANKS` (`$89`, `$FF`, then `$FE`; scriptc `nxt()`).
   Unused since strings are pair-compressed (they end in `$BD` now).
 - `stage SUB args`: opcode `stage` + sub-op byte + byte arguments (src/field/stage.asm `StageOps`):
-  0 party member slot x y dir (x 255 = the player's cell), 1 emote actor kind frames, 2 pose actor kind (255 none),
+  0 party member slot x y dir (x 255 = the player's cell, x 253 = the first free cell around her; slot 0 = the
+  highest idle slot; dir 4 = face the player), 1 emote actor kind frames, 2 pose actor kind (255 none),
   3 pan x y speed (x 255 = back to the player), 4 fadewhite frames, 5 whitein frames, 6 lightbeam x y speed
   (x 255 off, x 254 = above the player: rows, speed), 7 vista id (skerry gale mire lantern rime five),
-  8 tint 0/1/2, 9 boxtop 0/1, 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`).
+  8 tint 0/1/2, 9 boxtop 0/1, 10 ring x y amp, 11 sky count mode (count 0 = off; mode 0 steady, 1 fade, 2 flicker), 12 calm (no args: clears `enc_table`);
+  hwfx.asm: 13 glow x y r kind (x, y map px / 4; kind 0 off, 1 warm, 2 cold, 3 die), 14 swell row amp (row map px / 4;
+  amp 0 off), 15 letterbox h (0 off), 16 aurora 0/1, 17 memory 0/1, 18 chart cmd (0 out, 1 in, 2 towers, 3 chain, 4 dark).
+- Actor operands `$E0-$E3`: party member 0-3's `cast` sprite (`cast_slot`, ScrActor).
 - `warp world X Y dir`: sail away on the Mode 7 world map from plane cell (X, Y) (map id `MAP_WORLD` = `$00FF`).
 - `rise ROW RATE` (after `flood ROW0`): the flood surface rises in the background to map row ROW, one pixel every
   RATE frames (`RiseTick`, water.asm, from FieldFrame); the map gets no random fights while it rises (enc_table
@@ -52,8 +56,11 @@ The generator named in each heading is the source of truth: change it and the 65
   `TextGetc` copy the byte after `$0E` unchanged. Never read it as a character.
 - Field sprite sheets (sprites.asm): `SpriteSheetTable` has 4 bytes a sheet (24-bit address of frame 0, palette
   id); a frame is 192 bytes (16x24, 3 rows of 2 4bpp tiles) at `base + frame*192`. Frames 0-8 are down, up and left
-  (idle, step 1, step 2); posed sheets add frames 9-16 (emotes.py `POSES`). `PoseFrame` follows the table: 8 bytes a
-  sheet, the frame for each pose or `$FF`.
+  (idle, step 1, step 2); posed sheets add frames 9-16 (emotes.py `POSES`); then fieldcast sheets add 3 relit
+  right-facing frames (idle, step 1, step 2). `PoseFrame` follows the table: 8 bytes a sheet, the frame for each pose
+  or `$FF`; then `RightFrame`: 1 byte a sheet, the first right-facing frame, or `$FF` = mirror the left frames
+  (custom sheets: the hound, props). Actors facing right use it (ActorSetFrame) and are drawn without H-flip;
+  a held pose is still mirrored.
 - Portraits (bank `$F7`, tools/art/portraits.py): `FacePals` (32 bytes per distinct palette), then `FaceTable`: per
   face `FACE_REC` = 74 bytes, one word palette offset and 36 words of absolute tile addresses (6 rows of 6 tiles,
   row-major) into `FaceTiles`, a deduped pool of 4bpp tiles. Faces that no longer fit `$F7` keep their tiles in
@@ -87,7 +94,8 @@ The generator named in each heading is the source of truth: change it and the 65
 The codes for kinds, targets, elements and statuses are listed in datac.py's docstring.
 
 ## Field sprites (tools/art/sprites.py)
-- A sheet is 9 frames of 16x24 4bpp (192 bytes each): 0-2 down, 3-5 up, 6-8 left (right = left flipped).
+- A sheet is 9 frames of 16x24 4bpp (192 bytes each): 0-2 down, 3-5 up, 6-8 left, then poses (9-16, if any) and
+  3 relit right-facing frames (`RightFrame`; sheets without them are mirrored from the left frames).
 - `SpriteSheetTable` and `SPR_<NAME>` ids. Sprite palettes: 17 ids (sprites.py PALETTES). Ids 0-3 are the heroes (Mira, Osk, Pell, Tamsin).
 - Pixel slots: 1 outline, 2 skin, 3 skin shade, 4 hair, 5 hair shade, 6 clothes, 7 clothes shade, 8 pants, 9 pants shade,
   10 eye, 11 boots, 12 white, 13 accent, 14 accent shade, 15 hair highlight. Battle frames use the same slots.
