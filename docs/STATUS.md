@@ -338,6 +338,9 @@ What changed and why: docs/ECONOMY.md.
   runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
   pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
   neither steps at cell corners. Open: Gull Cave north faces.
+- Early-art r3 P1 (Dec 15): lightning peaks at +7 of 31 (+56 on the top screen; storm.asm StormFlash, script
+  `flash`), and the script flash adds to BG1/BG2/OBJ/backdrop only, so the dialogue box (BG3) never washes
+  out; the prologue spur's shore falls at 45 degrees (sea diagonal pieces), not in cell-stepped boxes.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
