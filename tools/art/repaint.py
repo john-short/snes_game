@@ -1427,14 +1427,29 @@ SALLOW_HAND = {   # expr: list of (x, y, rows)
 # Solenne r18: redrawn head (looking down over low spectacles, a wry smile; won 2-1). Eyes behind the lenses on
 # row 18 (near x 20-23, far x 28-30), brows row 14, mouth row 26 x 24-27 with the lifted corner at (28, 25).
 SOLENNE_HAND = {
-    'happy': [(20, 18, ['lkkl']), (28, 18, ['lkk']), (23, 25, ['k____k']), (24, 26, ['kWWk']), (25, 27, ['kk'])],
-    'sad': [(23, 13, ['a']), (22, 14, ['_l']), (29, 13, ['a']), (29, 14, ['l']), (28, 25, ['l']),
-            (24, 26, ['kkkk']), (23, 27, ['k____k'])],
-    'angry': [(22, 15, ['aa']), (29, 15, ['a']), (20, 18, ['kDDk']), (28, 18, ['DDk']), (28, 25, ['l']),
-              (23, 26, ['kkkkk'])],
+    'happy': [(20, 18, ['lkkl']), (28, 18, ['lkk']), (20, 19, ['hh']), (29, 19, ['h']), (23, 25, ['k____k']),
+              (24, 26, ['WWWW']), (24, 27, ['kkkk'])],
+    'sad': [(20, 14, ['aall']), (22, 13, ['aa']), (29, 13, ['aa']), (29, 14, ['lla']), (28, 25, ['l']),
+            (24, 26, ['lkkl']), (23, 27, ['_k__k'])],
+    'angry': [(20, 14, ['aa']), (20, 15, ['__aa']), (29, 14, ['lla']), (29, 15, ['aa']), (20, 18, ['kDDk']),
+              (28, 18, ['DDk']), (28, 25, ['l']), (23, 26, ['kDDDDk']), (23, 27, ['k____k'])],
     'surprised': [(20, 13, ['aaaa']), (20, 14, ['llll']), (29, 13, ['aaa']), (29, 14, ['lll']),
                   (20, 18, ['kDWk']), (28, 18, ['DWk']), (28, 25, ['l']), (24, 26, ['lkkl']), (24, 27, ['kDDk']),
                   (25, 28, ['kk'])],
+}
+
+
+# Tamsin r18: redrawn head (frontal, side-swept lock, high bun, a wry half-smile; won 3-0). Near eye rows 16-18
+# x 18-22, far x 26-30, brows rows 14-15, mouth row 26 x 21-24 with the lifted corner at (25, 25).
+TAMSIN_HAND = {
+    'happy': [(19, 18, ['hhh']), (27, 18, ['hh']), (20, 24, ['k____k']), (20, 25, ['k____k']), (21, 26, ['kkkk']),
+              (22, 27, ['ll'])],
+    'sad': [(18, 15, ['aall']), (20, 14, ['aa']), (26, 13, ['aa']), (26, 14, ['llaa']), (25, 25, ['l']), (21, 26, ['lkkl']), (20, 27, ['_k__k'])],
+    'angry': [(18, 14, ['aa']), (18, 15, ['__aa']), (21, 16, ['k']), (26, 14, ['llaa']), (26, 15, ['aa']),
+              (26, 16, ['k']), (25, 25, ['l']), (20, 26, ['kDDDDk']), (20, 27, ['k____k'])],
+    'surprised': [(18, 13, ['aaaa']), (18, 14, ['llll']), (18, 15, ['llll']), (26, 12, ['aaaa']), (26, 13, ['llll']),
+                  (26, 14, ['llll']), (26, 15, ['ll']), (18, 18, ['_kkk']), (26, 18, ['kkk']), (25, 25, ['l']),
+                  (21, 25, ['_kk_']), (21, 26, ['kDDk']), (21, 27, ['_kk_'])],
 }
 
 
@@ -1448,6 +1463,7 @@ def _hand_features(table):
 
 sallow_hand_features = _hand_features(SALLOW_HAND)
 solenne_hand_features = _hand_features(SOLENNE_HAND)
+tamsin_hand_features = _hand_features(TAMSIN_HAND)
 
 PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow3d, sallow_hand_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
@@ -1485,6 +1501,9 @@ def skull_over(key, paint, yaw=16, pitch=6, cuts=(0.5, 0.72, 0.97), extra=None):
 
 for _k in ('rhee', 'fenwick', 'brannock', 'orme', 'solenne', 'tidewife'):     # won 3-0, 3-0, 2-1, 3-0, 3-0, 3-0
     PAINTERS[_k] = (skull_over(_k, PAINTERS[_k][0]), PAINTERS[_k][1])
+# r18 hand-drawn heads: their expressions stamp from their own tables
+PAINTERS['solenne'] = (PAINTERS['solenne'][0], solenne_hand_features)
+PAINTERS['tamsin'] = (PAINTERS['tamsin'][0], tamsin_hand_features)
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
