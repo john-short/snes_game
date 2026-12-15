@@ -838,6 +838,13 @@ CheckEncounter:
  AI16
  lda enc_table
  beq @no
+ lda map_flags           ; map flag 'early' (4096): no random fights once Chapter 6 is over
+ and #$1000              ; (Ch7 walks back through Gull Cave at L40, review whole-game r1)
+ beq +
+ lda #F_CH6_END
+ jsl TestFlag
+ bne @no
++
  lda map_flags
  and #$0001
  bne @count

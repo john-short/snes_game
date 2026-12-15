@@ -33,6 +33,7 @@ from cast_construct import N, S, S0, S1, S2, S3  # noqa: E402
 
 LIGHT = np.array([-0.55, -0.62, 0.56])          # screen space, toward the light (upper left, in front)
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
+FRONT = (-0.22, -0.38, 0.9)                       # mostly frontal: one shadow plane on the far side
 
 
 # --- signed distance primitives (vectorised over (..., 3) arrays) ------------------------------------------------
@@ -201,10 +202,18 @@ def render(sk, yaw, pitch, roll, scale, at, size=N * S, sub=S, blur=0.85):
 
 
 def levels(face, yaw=28.0, pitch=6.0, roll=0.0, scale=1.3, at=(25.0, 19.0), cuts=(0.42, 0.64, 0.93), skull=None,
-           clean=2, keep=1, **kw):
-    """48x48 skin levels 0..3 (and the hit mask) of the lit skull, cleaned of lone pixels."""
+           clean=2, keep=1, light=None, **kw):
+    """48x48 skin levels 0..3 (and the hit mask) of the lit skull, cleaned of lone pixels.
+    light: direction toward the light in screen space (default LIGHT, upper left; FRONT for portraits)."""
+    global LIGHT
     sk = skull or Skull(face, **kw)
-    hit, shade, _ = render(sk, yaw, pitch, roll, scale, at)
+    saved = LIGHT
+    if light is not None:
+        LIGHT = np.asarray(light, float) / np.linalg.norm(light)
+    try:
+        hit, shade, _ = render(sk, yaw, pitch, roll, scale, at)
+    finally:
+        LIGHT = saved
     # light per output pixel: the mean over its 8x8 block, so planes reduce to clean runs, not mode noise
     h8 = hit.reshape(N, S, N, S).mean(axis=(1, 3))
     s8 = (shade * hit).reshape(N, S, N, S).sum(axis=(1, 3)) / np.maximum(hit.reshape(N, S, N, S).sum(axis=(1, 3)), 1)
@@ -241,7 +250,7 @@ def lit_head(p, face, tag='face', ramp=(S0, S1, S2, S3), limit=None, **view):
     p.masks[tag] = IC.lighter(p.mask(tag), m)
 
 
-def relight(p, face, tag='face', ramp=(S0, S1, S2, S3), **view):
+def relight(p, face, tag='face', ramp=(S0, S1, S2, S3), levels_to=None, under=(), **view):
     """Re-shade a painted head from the lit skull: every skin pixel inside `tag` that the skull covers takes
     the skull's level; hair, hats, beards and lines painted in other colours stay as they are."""
     hb, lb, _ = levels(face, **view)
@@ -249,8 +258,10 @@ def relight(p, face, tag='face', ramp=(S0, S1, S2, S3), **view):
     lev = np.repeat(np.repeat(lb, S, 0), S, 1)
     cur = np.array(p.im)
     inside = np.array(p.mask(tag)) > 127
+    for t in under:
+        inside &= ~(np.array(p.mask(t)) > 127)
     skin = np.isin(cur, ramp) & inside & hit
-    new = np.array(ramp, np.uint8)[lev.clip(0, 3)]
+    new = np.array(levels_to or ramp, np.uint8)[lev.clip(0, 3)]
     cur = np.where(skin, new, cur).astype(np.uint8)
     p.im = Image.frombytes('P', (cur.shape[1], cur.shape[0]), cur.tobytes())
 
@@ -258,14 +269,7 @@ def relight(p, face, tag='face', ramp=(S0, S1, S2, S3), **view):
 def relight_map(img, face, ramp=(S0, S1, S2, S3), protect=(), levels_to=None, light=None, **view):
     """relight() for a finished 48x48 map (a hand_faces.MAPS face): skin pixels the skull covers take its
     level, except inside protect boxes (x, y, w, h), e.g. where the features are restamped after."""
-    global LIGHT
-    saved = LIGHT
-    if light is not None:
-        LIGHT = np.array(light) / np.linalg.norm(light)
-    try:
-        hb, lb, _ = levels(face, **view)
-    finally:
-        LIGHT = saved
+    hb, lb, _ = levels(face, light=light, **view)
     out = [r[:] for r in img]
     for y in range(N):
         for x in range(N):

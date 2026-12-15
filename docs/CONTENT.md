@@ -24,7 +24,7 @@ argus. Written for Chapter 6: yacht, varrin, the shared tower tune in five
 arrangements (tower_skerry, tower_gale, tower_mire, tower_lantern, tower_rime),
 relit, tidal, frigate, tower_boss, hoarfrost, siege (the Veil under fire), flood (Interlude A's
 precinct). Ch7: gate, meridian, meridian_guns, corvane_duel. Ch8: clock, regulator, warden
-(final boss, phases 1-2), keeper_v1..v4 (phase 3, one per verse), ending, credits.
+(final boss, phases 1-2), keeper_v1 (phase 3, a layer per verse), ending, credits, corvane_box (Imogen's roof).
 
 **The tower tune** (Chapter 6) is one original melody whose first bar is the Keeper's
 Song's head (`c f a`), so every tower carries the song. Each arrangement holds three
@@ -96,7 +96,9 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | clock | A minor | 4/4 tick (pizz 1 and 3, woodblock 2 and 4) | organ chords, oboe in B; the Warden's motif (falling fourths) in the cello | Ch8: the Deep Clock's maps |
 | regulator | A minor | 4/4 | trumpet stamping the falling-fourths motif; horn in B (battle slot) | Ch8: the Regulator |
 | warden | E minor | 3/4, 160 | trumpet: the Keeper's Song inverted; violin and choir in B (battle slot) | Ch8: the Warden, phases 1-2 |
-| keeper_v1..v4 | B-flat major | 3/4, 72 | music box on the Keeper's Song, a layer per verse (strings, choir, band) (battle slot) | Ch8: the Warden, phase 3 (Sing switches to the next) |
+| keeper_v1 | B-flat major | 3/4, 72 | music box on the Keeper's Song; `#mute` layers: each Sing unmutes the next (strings, choir, band) (battle slot) | Ch8: the Warden, phase 3 (one song for all four verses, no restart) |
+| keeper_v4 | B-flat major | 3/4, 72 | the full arrangement (v2, v3 are unused, kept for song ids) | the ending, after the Warden |
+| corvane_box | E minor | 4/4, 60 | music box on Corvane's hymn, string pad, harp | the ending: Imogen on the Admiralty House roof |
 | ending | D major | 3/4, 80 | horn, then violin with the band | Ch8: the flood and the Brindle morning |
 | credits | F, A, F minor, A-flat, B-flat | medley | flute, violin, accordion, horn, then the band | the credits |
 
@@ -153,7 +155,11 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
 - Town chatter follows the story. Towns the party revisits (Brindle, Gallow, Hask) branch each NPC on the latest
   milestone first: Brindle `C7_HOME` > `GALE_LIT` > `CH5_END`; Gallow `GALE_LIT`/`SKERRY_LIT` > `S6_TOLD`; Hask adds
   `VEIL_LIT` (water under the stilts). Labels `np0..` in the NPC script. An NPC who leaves in the story gets a map
-  condition (Wren `unless S6_TOLD`, the Gallow lieutenant `unless TAMSIN_JOINED`). Gallow stays dry until the ending.
+  condition (Wren `unless JOURNAL`: she leaves for the abbey on Ch1's day; the Gallow lieutenant `unless TAMSIN_JOINED`;
+  Teo `if TEO_INN`, set at the rescue and cleared when he sails the Gristle to Brindle; Solenne's study `unless
+  L6_SOLENNE_UP`, cleared after the square). Map conditions take one flag, so a stay that ends needs its own flag.
+  Veil: `C7_HOME` > `L6_FRIGATE` (siege over) > the Ch3/4 lines; the Tern camp adds `RIME_LIT`. Gallow stays dry
+  until the ending. No named character may stand on two maps under the same flags (sweep the map NPC lists by sprite).
 - The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
   three and a flickering fourth after the Rime.
 - Ch8 canon seeded in Ch1-4 (keep these consistent): Edda named in the prologue and by Rhee (the Skerry); Old Ennis's
@@ -177,6 +183,11 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   in the chain that carries their light down to it. One dark lamp weakens the chain; all dark at once cuts it.
 - The Keeper's Song: Hob sings it to the lamp; Mira knows only the tune until the Abbess teaches her a verse
   ("Hold fast the light, and let it go; the sea comes home to those who know.").
+
+Measured lengths (whole-game play review r1, dev c3dccee, project files milestones/whole-game-play-r1/report.md):
+first play about 13.1 h (10.3-15.0): Ch1 56 min, Ch2 54, Ch3 70, Ch4 71, Ch5 104, Ch6 towers + Interlude A 173,
+Veil Lantern 45, Interlude B + Rime 48, Ch7 58, Ch8 + ending 106. Chain levels at each chapter's end:
+7 / 11 / 14 / 22 / 27 / 37 / 39 / 41 / 44 / 45. The headings below give the plan bands where nothing newer is known.
 
 ## Chapter 1 — Brindle Isle (Lv 1-6, ~60 min)
 Maps: brindle (village), tolle_house (Mira's home, 2 floors), lighthouse (3 floors:
@@ -344,15 +355,15 @@ Events (assets/scripts/ch5.evt, prefixes `s5_` and `f5_`):
 Signal codes: KESTREL, ANCHOR, DAWN (halyards 4, 1, 2); after a wrong hoist MERIDIAN, STORM, KESTREL (3, 0, 4).
 Flags: listed in the ch5.evt header.
 
-## Chapter 6 — The Five Towers (Lv 21-31, ~150 min)
+## Chapter 6 — The Five Towers (Lv 27-41 in play; ~4 h 30 for a first play: towers + Interlude A ~2 h 55, Veil Lantern ~45 min, Interlude B + Rime ~50 min)
 Maps per tower: <t>_1, <t>_2, <t>_top (ember, frost, gale, mire, glass).
 Each relit tower restores a little tide and opens new paths on the world map.
 Bosses: Cinder Matron, Hoarfrost Colossus, Tempest Roc, Mire Mother, The Faceted.
 
-## Chapter 7 — The Seabed Gate (Lv 31-35, ~60 min)
+## Chapter 7 — The Seabed Gate (Lv 41-44 in play, ~60 min)
 Maps: gate_1..3, gate_flagship (Corvane's beached flagship on the gate).
 Events: Corvane battle; he understands; sacrifices the flagship's light.
 
-## Chapter 8 — The Deep Clock (Lv 35-40, ~80 min)
+## Chapter 8 — The Deep Clock (Lv 44-45 in play, ~1 h 45 with the ending and credits)
 Maps: clock_1..4, clock_heart. The Warden. Ending and epilogue across towns,
 credits.

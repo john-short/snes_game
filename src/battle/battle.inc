@@ -15,6 +15,7 @@ BF_BOSS    = $0008
 BF_UNDEAD  = $0010
 BF_GONE    = $0020      ; enemy picture erased
 BF_BEAST   = $0040      ; claws or beak: its attack plays SFX_CLAW, not SFX_THUD
+BF_BLADE   = $0080      ; sword or cutlass: its attack plays SFX_SLASH (enemy data flag 8)
 
 ; b_status
 ST_POISON  = $0001
@@ -169,6 +170,9 @@ b_fly:     .res 16       ; enemy: picture hovers (small shadow drawn below)
 b_fdur:    .res 16       ; enemy: frames of its scanline dissolve (bt_fx.asm FxShred; 0 = none)
 b_fmode:   .res 16       ; enemy: dissolve order (0 random, 1 top down, 2 bottom up); FM_BOSS = boss death pending
 b_end:
+; enemy slots reuse b_upl (party-only: the member's frame in VRAM): a swinging part below line lo (px from
+; the picture top), shear k = hi (bt_motion pendulum; battle RAM is full to $1DF0)
+b_pend = b_upl
 
 bt_form:     .res 2
 bt_round_x:  .res 2     ; BtEndRound's loop index
@@ -300,7 +304,7 @@ em_th1:      .res 16     ; breathing: lines more than th1 / th2 above the bottom
 em_th2:      .res 16
 em_hv:       .res 16     ; BG1HOFS delta (lunge, shake)
 em_fv:       .res 16     ; hover bob (BG1VOFS delta) for flyers
-em_mode:     .res 16     ; 0 breathe, 1 hover
+em_mode:     .res 16     ; 0 breathe, 1 hover, 2 pendulum (th1 = pivot line, fv = signed k * swing)
 em_t:        .res 2
 em_buf:      .res 2
 em_y:        .res 2
