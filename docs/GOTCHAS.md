@@ -605,6 +605,10 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Battle menu taps used to stall 3-7 frames because every step re-rendered the whole command box and status
   window through VWF. Cache what was drawn and repaint only changed rows (bt_draw `BtsRow`, `BtCmdCanvas`). To
   find a stall, sample `nmi_ready` once per emulated frame: runs of 0 are lag frames (one run per tap = its cost).
+- The VWF dirty range is one span (`vwf_lo..vwf_hi`, 48 tiles a frame): drawing into two far-apart canvases
+  uploads everything between them (list 0-167 plus description 234-255 = 256 tiles, 6 frames). Put a second
+  canvas through range 2 or keep canvases adjacent. Battle lists fill their canvases before mapping them
+  (`VwfMap`) and only clear the tile rows that hold entries.
 - Menu RAM (`$1800+`, menu.inc) is shared with battle RAM, so after a fight every menu var holds battle data. A
   var that a per-frame routine reads (like `m_faces` in `MnDrawPortraits`) must be cleared in `MnBegin`: a stale
   `m_faces` drew junk faces and clobbered t4-t6 under other menus' loops.

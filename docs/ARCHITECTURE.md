@@ -122,7 +122,9 @@ Both battle canvases are cached so a menu step does not repaint them: the status
 image per slot at `BTS_CACHE` ($7EA600; `BTS_VALID` $7EA640) and `BtsRow` repaints only rows whose name, HP,
 LP or icon changed (cursor-only changes touch column 0). The command box keys on its string pointer
 (`BTC_KEY` $7EA642): same text means remap cells and move the cursor glyph (`BtCmdCursorMove`). `BtStatusReset`
-in battle init invalidates both. Measured stalls on a menu tap: 3-7 frame runs gone (profile in GOTCHAS).
+in battle init invalidates both. Battle lists (`BtDrawList`) fill the rows, cursor column and description
+before mapping them with `VwfMap` (the tilemap half of `VwfOpen`): cursor and description go through range 2,
+only the entry rows are cleared, then one wait; the list appears whole on frame ~10, not ~15-17. Measured stalls on a menu tap: 3-7 frame runs gone (profile in GOTCHAS).
 
 A routine that draws on its own canvas while another is open (Yes/No over the dialogue, the battle names) pushes the
 pen vars `vwf_x..vwf_base` and pops them after, **except `vwf_lo`/`vwf_hi`**: those hold the pending upload range,

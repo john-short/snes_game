@@ -653,6 +653,9 @@ What changed and why: docs/ECONOMY.md.
 - Round 4 (Dec 15): battle menu stalls: the status window and command box are cached and repaint only what
   changed (tap stall histogram 3-7 frame runs gone: 13x3, 3x5, 3x7 before, none after). Save files carry meta
   (FORMATS.md): version, chapter, build stamp, location; saves from other builds show "Older save"/"Older build".
+  UI review r2 P1s: cancelling a battle list keeps the command cursor on Arts/Item; battle lists appear whole
+  (rows, cursor, description) on frame ~10 after A instead of in three steps up to frame ~17; B back to the
+  command box redraws on the next frame (was 8 blank frames).
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,
