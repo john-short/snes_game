@@ -360,7 +360,12 @@ What changed and why: docs/ECONOMY.md.
   (new: the bookseller, the lamplighter), six south (new: the net-mender, the child under the washing).
   The arrival scene and the Ch6 siege arrival now play on the quays (`vq_init` -> `l6_quay_init`); each map
   has its own siege props (`l6_siege_props` north, `l6_quay_props` south); the yacht docks at veil_quay
-  23,21. Budget: north 1008 tiles / 427 cells, quays 980 / 427 (+12 animated cells each).
+  23,21. Budget: north 1019 tiles / 428 cells, quays 990 / 427 (+12 animated cells each).
+  Early-art r3 notes (r3 scored the redraw 7.5): a setts apron round the fountain with the processional
+  slabs stopping at it (gate to apron, apron to bridge), rounder tree canopies (a ring of clumps), warm grey
+  pier and quay stone (`ston` ramp on the parchment key), and a furnished Solenne's study (plaster and timber,
+  five bookcases, desk under a wall lamp, chart table, rug). A kerb or cut corners on the apron cost 7-12
+  tiles, so it is a plain cell-aligned square.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
