@@ -310,9 +310,9 @@ script r6_hoarfrost
   text "Mira[surprised]: (Father's verse. Give the lamp what light you keep... It doesn't want my light taken. It wants it kept. It can't hold light that's given.)"
   text "(Tip: light given burns it. Radiance reaches it, and Mend can be cast on a foe: on the ally cursor, press Left.)"
   battle hoarfrost
+  music sorrow
   setflag HOARFROST_BEATEN
   hide 10
-  music sorrow
   text "Mira pours the last of her light into it, the way you'd pour water into sand, and the Hoarfrost holds it, and holds it, and can't hold it, and comes apart."
   text "It doesn't shatter. It thaws, and runs off the chair in a sheet of meltwater, out under the door, and is gone."
   text "In the empty chair lies a small brass case with a broken seal, and in it, cold as a stone in a stream, the Rime Light's shard."

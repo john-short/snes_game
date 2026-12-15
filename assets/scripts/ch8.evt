@@ -1038,6 +1038,19 @@ script n8_heart
   wait 30
   warp clock_heart 16 32 up
 
+script n8_cache
+  ifnot N8_CACHE -> first
+  text "The keepers' cupboard. The honesty box still takes coin."
+  shop clock_cache
+  end
+first:
+  setflag N8_CACHE
+  text "Set into the wall, a cupboard with a brass latch and KEEPERS painted on the door, the way every lamp room has one."
+  text "Inside: oil, salts, tonics in stoppered jars, all of it kept perfectly. A tin box with a slot in the lid says PAY WHAT IT'S WORTH."
+  text "Pell[happy]: A keepers' cache. Somebody stocked this for the next keeper down the stair."
+  shop clock_cache
+  end
+
 script n8_door
   text "The far door. Past it, the gold light, and a sound under everything like a great slow breath, in, and out."
   text "And a ticking. Not one tick a long way apart, now. Ticking, slow and steady, like a heart that has remembered how."

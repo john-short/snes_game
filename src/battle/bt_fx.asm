@@ -602,7 +602,7 @@ FxScaleS:
 ; Battle end: hand ch6 and the windows back.
 ; Hurt flash for party member X (called from BtDrawMember every drawn frame).
 ; While b_hit >= 8 the hero's own OBJ palette (0-3, BtLoadPal) is saved to
-; FX_HURT and given a red cast in place (red + (31-red)/4, green/blue / 2), so the hero
+; FX_HURT and given a red cast in place (red + (31-red)/8, green/blue x3/4), so the hero
 ; keeps their own colours and shading (the old shared PAL_HURT made a flat red shape).
 ; When b_hit drops below 8 the saved palette goes back. Preserves X and Y.
 FxHurtTint:
@@ -633,17 +633,24 @@ FxHurtTint:
  lda.l $7E0000 + pal_buf + 128 * 2,x
  sta.l FX_HURT,x
  sta.l FX_HURTT
- and #$001F              ; red + (31 - red) / 4
+ and #$001F              ; red + (31 - red) / 8
  sta.l FX_HURTT+2
  eor #$001F
+ lsr a
  lsr a
  lsr a
  clc
  adc.l FX_HURTT+2
  sta.l FX_HURTT+2
+ lda.l FX_HURTT          ; green and blue x3/4
+ lsr a
+ lsr a
+ and #$1CE0
+ sta.l FX_HURTT+4
  lda.l FX_HURTT
- lsr a                   ; green and blue / 2
- and #$3DE0
+ and #$7FE0
+ sec
+ sbc.l FX_HURTT+4
  ora.l FX_HURTT+2
  sta.l $7E0000 + pal_buf + 128 * 2,x
  inx
@@ -2256,11 +2263,20 @@ FxPalTint:
  bne +
  rts
 +
- lda fx_pk
- cmp fx_pn
- bcs +
- inc fx_pk
+ ; every other frame, two steps (the 16-colour lerp is ~30 lines of CPU)
+ lda bt_frame
+ lsr a
+ bcc +
+ rts
 +
+ lda fx_pk
+ inc a
+ inc a
+ cmp fx_pn
+ bcc +
+ lda fx_pn
++
+ sta fx_pk
  ldx fx_slot
  lda b_flash,x
  bne +
@@ -2289,6 +2305,10 @@ FxPalTint:
  lda fx_pcol
  sta t6
  jsl BtLerpEnemyPalL
+ lda fx_pk                ; at the end: the palette stays as it is, stop
+ cmp fx_pn                ; (it used to recompute the full tint every frame
+ bcc +                    ; for the rest of the fight: 50% lag after a death)
+ stz fx_pn
 +
  rts
 
@@ -2674,7 +2694,8 @@ FxShColumn:
  iny
  bra @t
 
-; letterbox: bars p1 lines high under the message window and over the status box
+; letterbox: a bar p1 lines high from the top of the screen down (the status box
+; is the bottom bar: a bar over the stage cut the party's feet, FX review r3)
 FxShLetter:
  .ai16
  jsr FxGrow
@@ -2693,33 +2714,14 @@ FxShLetter:
  stz s_x
  lda #255
  sta s_y
- lda #32
+ lda #0
 -
- pha
- sec
- sbc #32
  cmp fx_s+8
- pla
  bcs +
  pha
  jsr FxSpan
  pla
  inc a
- bra -
-+
- lda #FX_STAGE_BOT - 1
--
- pha
- eor #$FFFF
- sec
- adc #FX_STAGE_BOT - 1
- cmp fx_s+8
- pla
- bcs +
- pha
- jsr FxSpan
- pla
- dec a
  bra -
 +
  rts
@@ -2999,7 +3001,9 @@ FxTargetsMid:
 +
  sta s_n
  lda s_x
- jmp FxDivS
+ jsr FxDivS               ; (the quotient comes back in A: it used to be left
+ sta s_x                  ; there, so rays and cones sat at the SUM of the x's)
+ rts
 
 ; cone: a circle of radius p1*2 on the targets' middle; the tint is kept out of
 ; it (script CGWSEL $20), so the world darkens around the victims

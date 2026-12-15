@@ -76,7 +76,6 @@ legend:
   F gr69
   G gr70
   H gr71
-  I gr72
 map:
   .............
   .,:::::::::;.
@@ -87,9 +86,9 @@ map:
   .,23456789a;.
   .,bcdefghij;.
   .,klmnopmqr;.
-  .,st)uvw)xy;.
-  .,zABCDEBFG;.
-  .HHHHHIHHHHH.
+  .,>s)tuv)wx;.
+  .,yzABCDAEF;.
+  .GGGGGHGGGGG.
 npcs:
   8 5 durrow down still go_durrow
 warps:

@@ -667,5 +667,5 @@ signs:
   20 16 l6_mir_lantern_1_m2
   8 16 l6_rec_lantern_1_r1
 chests:
-  25 27 remedy 3
+  25 27 sea_salve 2
 init: l6_f1_init
