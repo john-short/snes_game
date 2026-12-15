@@ -384,7 +384,10 @@ script r6_relight
   move 12 up4
   face player down
   emote 10 excl 40
+  # the box up top for his line: at the bottom it hid him at the head of the stair (review r10)
+  boxtop on
   text "Osk[surprised]: The seal went, all at once... Mira. Are you hurt?"
+  boxtop auto
   move player down2 left3
   face player left
   face 10 right

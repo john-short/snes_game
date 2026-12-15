@@ -2104,6 +2104,14 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r10 (review r10 7.0/10 fixes, milestones/cutscene-r10, Dec 15)
+- Portrait slot garbage (r9 regression): the NMI holds the map back only for a whole-canvas clear; a page that drops a
+  face waits a frame for the hole to close. New BOXSTALE check (gate --full, with the palette check).
+- Meridian: Osk and Tamsin stay on until the battle flash takes them. Rime top: box up top for Osk's line. ep_morning:
+  Mira walks to Hob's chair while she sings and kneels beside him.
+- Open: the clock heart emote vanish (not reproduced outside the chain), box over the tower-top lamps, ep_gallow /
+  Kestrel narrated actions, static holds, conversation distance at the Gale top.
+
 ## Cutscene staging r9 (review r9 6.7/10 fixes, milestones/cutscene-r9, Dec 15)
 - Palette leaks: colours only in vblank and before VRAM (HDMA ch4 redirected late ones), FadeIn re-sends the palette:
   ep_veil after the flooded ep_road is clean. The Veil study yellow/red didn't reproduce in a Ch1-4 chain; the new

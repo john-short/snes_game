@@ -42,7 +42,9 @@ About 17 threads merge into `dev`; one red push stalls all of them. Before **eve
    120 frames of lit field it replays the frame with a forced whole-palette upload, and any pixel that differs (rows
    blacked by the extra upload aside) means CGRAM held a colour pal_buf doesn't. Each chapter with leaks gets one
    warning line ("first leak (+N more)"), frames in build/gate/palcheck_<script>/. Run it by hand with
-   `LS_PALCHECK=N LS_PALCHECK_OUT=DIR python3 tools/emu/play_chN.py`.
+   `LS_PALCHECK=N LS_PALCHECK_OUT=DIR python3 tools/emu/play_chN.py`. The same switch runs `boxcheck` every frame:
+   BOXSTALE = while a field text box is up, the BG3 map in VRAM stayed 10+ frames behind bg3_buf (review r10: a
+   face's hole left in the box under a whole narration page).
 3. Push only on `gate PASS`. Quote the summary from `build/gate.txt` in your report or merge commit body.
    **Dev moved during your gate?** Fetch and merge again. If that merge is clean (no conflicts) and the new dev
    commits touch none of your files, push right away without a second gate, quoting the gate you ran. Don't loop
