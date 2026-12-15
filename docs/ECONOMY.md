@@ -91,7 +91,7 @@ Log a run with `milestones/economy-r1/scripts/runner.py` around each play script
 tower boss costs 30-50% party HP, Vash stays the Ch5 peak, gold left at the Rime
 under ~5k for a buyer, no wipes in normal order.
 
-## Boss tuning (Dec 14, `tools/emu/boss_balance.py -n 20`, chain bot party)
+## Boss tuning (Dec 14-15, gate PASS on 209717b, full chain 0 retries; `tools/emu/boss_balance.py -n 20`, chain bot party)
 Second pass after the re-level: boss HP up where fights were short, attack/magic only where it kept 100% wins.
 Win rate first (≥95%, ideally 100%), then HP left. What we learned: with the chain bot (it heals whenever
 someone drops below ~40%) the median HP left barely moves when a boss gets stronger; raising attack mostly adds
@@ -102,13 +102,13 @@ is boss HP (longer fights, more resources spent), not burst damage.
 |---|---|---|---|
 | Bellwraith (L14 pair) | none | 100 | 77/60 |
 | Ambry | none | 100 | 86/70 |
-| Index Engine | HP 3.9 -> 5.07 | (re-measure) | 75/39 at +20% atk too (95%) |
+| Index Engine | HP 3.9 -> 5.07 | 100 | 80/39 |
 | Commodore Vash | HP 4.4 -> 5.06 | 100 | 74/67 |
 | The Argus | HP 2.9 -> 3.33 | 100 | 68/56 |
-| Cinder Matron | none (HP +15% gave 95%) | | |
+| Cinder Matron | none (HP +15% gave 95%) | 100 | 74/51 |
 | Tempest Roc | 4.5/1.2/0.85 -> 5.85/1.44/1.02 | 100 | 66/55 |
 | Mire Mother | 5.5/1.38/1.15 -> 6.88/1.66/1.38 | 100 | 67/41 |
-| The Prime Lens | HP 3.5 -> 3.92 (original: 100, 71/60) | | |
+| The Prime Lens | HP 3.5 -> 3.92 | 100 | 73/26 |
 | Captain Orme (frigate) | 2.2/1.1/1.0 -> 2.75/1.32/1.2 | 100 | 71/49 |
 | The Hoarfrost (solo) | HP 900 | 100 | 56/53 |
 | Corvane, Meridian guns (Ch7) | none | 100 | 67/43, 89/64 |
