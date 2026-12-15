@@ -690,6 +690,12 @@ merge, since an edit to the same line by two threads keeps both versions.
   sampler only shows where a late frame ended (OamPut), not what made it late.
 - **Div16 uses the hardware divider** when the divisor is < 256 (damage digits divide by 10); the shift loop is
   kept for bigger divisors. The victory count-up redraws its numbers every other frame.
+- **Clearing popups doesn't clear OAM**: only BtDrawSprites rebuilds it, and nothing ran a battle frame between
+  BtActionEnd and the next caption, so numbers hung into the next action (FX review r4). BtActionEnd now clears the
+  popups, hides the caption and runs one BtFrame. Hero numbers 2 and 4 sit 14 px lower (party-wide heals).
+- **Enemy hit flash**: the first 2 frames go 3/4 of the way to white per channel (`31 - (31-c)/4`, one
+  eor/lsr/and/eor per colour: `t5 = 33` in BtWhitenEnemyPal), then the half-white frames; the half flash alone
+  read as translucent ghosting on bosses.
 
 ## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
 - **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with
