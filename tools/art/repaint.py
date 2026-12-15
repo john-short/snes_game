@@ -14,6 +14,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import cast_construct as C  # noqa: E402
+import skull as SK  # noqa: E402
 from cast_construct import (INK, BG, DEEP, S0, S1, S2, S3, H0, H1, H2, C0, C1, C2, ACC, WHITE,  # noqa: E402,F401
                             EDIT_CHARS)
 
@@ -218,12 +219,12 @@ def tamsin(p):
 TAMSIN_EXPR = {     # near eye (19, 16), far eye (29, 16), brows from (19, 13), mouth (24, 28)
     None: (['kkkkkk', '_WDDWk', '__mmm_'], ['kkkk', 'WDk_'], ['_____', 'aaaaa'], ['aaa'],
            ['m_____m', '_kkkkk_', '__hhh__']),
-    'happy': (['kkkkkk', '_WDDWk', '_kmmk_'], ['kkkk', 'kDk_'], ['_aaaa', 'a____'], ['aaa'],
-              ['m_____m', '_ksssk_', '__hhh__']),
-    'sad': (['__kkkk', 'kkDDWk', '__mmm_'], ['kkkk', 'WDk_'], ['___aa', '_aa__'], ['a__'],
-            ['_______', '_kkkkk_', 'm_____m']),
-    'angry': (['kk____', '_kkkkk', '_WDDk_'], ['kkkk', 'Dkk_'], ['_____', 'aaa__', '___aa'], ['_aa'],
-              ['_______', 'kkkkkkk', '_hhhhh_']),
+    'happy': (['_kkkk_', 'k____k', '_mmmm_'], ['_kk_', 'k__k'], ['_aaaa', 'a____'], ['aaa'],
+              ['k_____k', '_kWWWk_', '__kkk__']),
+    'sad': (['___kkk', '_kkDDk', '__mmm_'], ['kkkk', 'WDk_'], ['___aa', '_aa__'], ['a__'],
+            ['__kkk__', '_k___k_', 'k_____k']),
+    'angry': (['k_____', '_kkkkk', '_WDDk_'], ['kkkk', 'WDk_'], ['kk___', '__kkk', '_____'], ['kk_'],
+              ['_______', '_kkkkk_', 'k_____k']),
     'surprised': (['kkkkkk', 'kWDDWk', '_kkkk_'], ['kkkk', 'WDk_'], ['aaaaa', '_____'], ['aaa'],
                   ['__kkk__', '_kDDDk_', '__kkk__']),
 }
@@ -549,13 +550,64 @@ def sallow(p):
     p.line([(17.6, 12.8), (20.6, 11.0)], H2, 0.6, clip='wisp')
 
 
+SALLOW3D_VIEW = dict(yaw=14, pitch=9, roll=5, scale=1.24, at=(24.8, 17.6))
+
+
+def sallow3d_features(img, expr=None):
+    near, far, brow, fbrow, mouth = SALLOW_EXPR[expr]
+    P = SK.project(C.CAST['sallow']['face'], **SALLOW3D_VIEW)
+    ex, ey = round(P['eye_n'][0]) - 3, round(P['eye_n'][1]) - 1
+    fx, fy = round(P['eye_f'][0]) - 1, round(P['eye_f'][1]) - 1
+    mx, my = round((P['mouth_n'][0] + P['mouth_f'][0]) / 2) - 3, round(P['lip_up'][1])
+    _clear(img, mx, my, 6, 3)
+    if expr is not None:                  # the base map already carries the neutral eyes: sockets back to shade
+        _clear(img, ex, ey, 6, 3, 'm')
+        _clear(img, fx, fy, 4, 2, 'm')
+    stamp(img, ex, ey, near)
+    stamp(img, fx, fy, far)
+    stamp(img, ex - 1, ey - 1, brow)
+    stamp(img, fx, fy - 1, fbrow)
+    stamp(img, mx, my, mouth)
+    return img
+
+
+def sallow3d(p):
+    """Mother Sallow on the lit skull (skull.py): gaunt (sunken cheeks), long hooked nose, tipped down and to
+    one side under the deep mauve hood; grey wisps at the brow."""
+    hood = [(7.0, 30.0), (8.0, 16.0), (12.0, 6.6), (19.0, 2.0), (27.0, 1.6), (34.0, 4.6), (38.6, 11.0),
+            (40.0, 22.0), (38.6, 34.0), (36.0, 40.0), (30.0, 36.0), (14.0, 38.0), (9.0, 38.0)]
+    p.fill(hood, C1, tag='hood')
+    p.fill([(8.0, 16.0), (12.0, 6.6), (19.0, 2.0), (23.0, 2.0), (16.0, 6.4), (12.4, 14.0), (10.6, 26.0),
+            (9.6, 36.0), (7.0, 30.0)], C2, clip='hood')                          # lit near side
+    p.fill([(34.0, 4.6), (38.6, 11.0), (40.0, 22.0), (38.6, 34.0), (36.0, 40.0), (35.0, 30.0), (36.4, 18.0)],
+           C0, clip='hood')                                                     # far side
+    opening = [(16.0, 9.6), (24.0, 7.4), (31.0, 8.6), (35.0, 14.0), (35.6, 24.0), (34.0, 32.0), (28.0, 35.6),
+               (20.0, 35.0), (15.6, 28.0), (14.6, 18.0)]
+    p.fill(opening, C0, clip='hood')                                            # the hood's dark inside
+    SK.lit_head(p, C.CAST['sallow']['face'], tag='face', sunk=1.0, neck=0.8, limit=opening, clean=4, keep=2,
+                ramp=(S1, S1, S2, S3), cuts=(0.3, 0.6, 0.98), **SALLOW3D_VIEW)
+    # hooked nose: the tip overhangs a dark nostril; a lit bridge
+    P = SK.project(C.CAST['sallow']['face'], **SALLOW3D_VIEW)
+    tx, ty = P['nose_tip']
+    p.fill([(tx - 1.6, ty - 0.4), (tx + 0.6, ty - 1.0), (tx + 1.0, ty + 0.6), (tx - 0.4, ty + 1.2), (tx - 1.8, ty + 0.8)], S1, clip='face')
+    p.fill([(tx - 1.4, ty + 0.6), (tx + 0.4, ty + 0.8), (tx - 0.2, ty + 1.6), (tx - 1.6, ty + 1.4)], S0, clip='face')
+    bx, by = P['bridge']
+    p.line([(bx - 0.6, by), (tx - 1.4, ty - 0.8)], S3, 0.7, clip='face')
+    # the hood shades the top of the forehead
+    p.fill([(15.0, 8.0), (34.0, 8.0), (34.6, 14.2), (29.0, 12.6), (24.0, 12.4), (19.0, 13.0), (15.0, 15.0)], S1, clip='face')
+    p.line([(16.4, 11.0), (15.2, 20.0), (16.0, 28.0), (19.6, 34.6)], C0, 0.9)     # the hood's inner shadow edge
+    p.fill([(17.0, 12.6), (21.6, 10.6), (24.0, 11.0), (19.6, 12.6), (17.8, 15.0)], H1, tag='wisp')
+    p.fill([(28.0, 10.6), (31.6, 11.2), (32.6, 13.6), (30.4, 12.4)], H0, tag='wisp')
+    p.line([(17.6, 12.8), (20.6, 11.0)], H2, 0.6, clip='wisp')
+
+
 SALLOW_EXPR = {     # near eye (20, 17), far eye (29, 17), brows from (19, 15), mouth (23, 29)
     None: (['__kkkk', '_kWDDk', 'k_mmm_'], ['kkk', 'WDk'], ['___aaa'], ['aa_'],
            ['__kkk_', '_s___s']),
     'happy': (['_kkkk_', 'k____k', '_mmmm_'], ['kkk', 'k_k'], ['_aaaa_'], ['aaa'],
-              ['m____m', '_ssss_']),
-    'sad': (['___kkk', '_kkDDk', 'k_mmm_'], ['kkk', 'WDk'], ['____aa'], ['a__'],
-            ['__kk__', '_m__m_']),
+              ['k____k', '_kWWk_', '__kk__']),
+    'sad': (['___kkk', '_kkkkk', 'k_WDk_'], ['kkk', 'kDk'], ['____aa'], ['a__'],
+            ['__kk__', '_k__k_', 'k____k']),
     'angry': (['k_____', '_kkkkk', '_WDDk_'], ['kkk', 'Dkk'], ['aa____'], ['_aa'],
               ['_kkkk_', '______']),
     'surprised': (['_kkkk_', 'kWDDWk', '_kkkk_'], ['kkk', 'WDk'], ['_aaaa_'], ['aaa'],
@@ -1048,7 +1100,7 @@ class Scaled:
 def ambry(p):
     """Proctor Ambry: thirties, ambitious and cold, a strong square jaw, a straight nose, narrowed eyes, a thin
     one-sided smirk, black hair cut short at the temple, a black proctor's cap set square."""
-    p = Scaled(p, 1.1)
+    p = Scaled(p, 1.17, 25.0, 19.0)
     p.fill([(14.4, 13.0), (17.8, 12.6), (17.6, 19.0), (15.2, 19.6), (14.0, 16.0)], H1, tag='hair')
     p.fill([(13.8, 16.6), (16.8, 16.0), (17.4, 23.6), (14.8, 23.2), (13.6, 20.0)], S2, tag='ear')
     p.fill([(14.4, 17.8), (16.0, 17.6), (16.2, 21.8), (15.0, 21.6)], S0, clip='ear')
@@ -1138,7 +1190,7 @@ def vash_features(img, expr=None):
 def durrow(p):
     """Harbourmaster Durrow: fifties, tired and decent, a broad face with heavy cheeks, a large nose, sad
     drooping eyes, a short grey beard, a white-topped peaked cap with a black band, a gold badge and a peak."""
-    p = Scaled(p, 1.05)
+    p = Scaled(p, 1.15, 25.0, 19.0)
     p.fill([(13.4, 16.6), (16.4, 16.0), (17.0, 23.6), (14.4, 23.2), (13.2, 20.0)], S2, tag='ear')
     p.fill([(14.0, 17.8), (15.6, 17.6), (15.8, 21.8), (14.6, 21.6)], S0, clip='ear')
     p.fill([(14.4, 13.0), (17.6, 12.6), (17.0, 18.0), (15.0, 18.6)], H1, tag='temple')
@@ -1258,6 +1310,8 @@ def tobiah(p):
     p.fill([(19.6, 6.6), (25.0, 5.0), (28.6, 5.6), (24.4, 7.6), (20.6, 9.0)], S3, clip='face')   # crown shine
     p.fill([(17.0, 11.0), (19.0, 10.6), (19.2, 15.0), (17.4, 15.4)], S1, clip='face')           # hollow temple
     p.line([(20.0, 10.0), (26.0, 9.4)], S1, 0.5, clip='face')                    # brow furrow
+    p.fill([(18.4, 19.6), (21.0, 20.6), (25.0, 22.6), (24.0, 23.6), (19.6, 22.4), (17.8, 21.0)], S1, clip='face')
+    p.fill([(19.6, 17.4), (24.6, 17.6), (24.0, 18.6), (20.0, 18.4)], S1, clip='face')       # eye bags
     p.fill([(19.0, 14.4), (25.0, 14.2), (24.8, 17.8), (19.4, 17.6)], S1, clip='face')
     p.fill([(29.4, 14.4), (33.0, 14.6), (32.8, 17.4), (29.6, 17.4)], S1, clip='face')
     p.fill([(26.6, 15.0), (28.4, 15.0), (31.2, 22.4), (30.6, 25.0), (28.0, 25.4), (27.4, 22.0)], S2, clip='face')
@@ -1275,10 +1329,13 @@ def tobiah(p):
     p.fill([(17.4, 23.0), (19.4, 26.0), (22.0, 27.4), (22.0, 31.6), (21.0, 33.0), (18.0, 29.0)], H2, clip='beard')
     p.fill([(32.6, 26.0), (34.4, 23.0), (34.0, 27.0), (31.6, 31.6), (26.0, 34.6), (29.0, 30.0)], H0, clip='beard')
     p.fill([(22.0, 26.4), (26.0, 25.8), (30.4, 26.0), (31.2, 27.4), (26.4, 27.0), (22.6, 27.6)], H1, tag='tache')
+    p.fill([(23.6, 29.6), (28.4, 29.4), (27.0, 33.0), (25.0, 33.6)], H0, clip='beard')            # under-lip shade
+    for x0 in (20.4, 30.4):                                                                      # beard strands
+        p.line([(x0, 28.0), (x0 + 1.4, 32.0)], H0 if x0 > 25 else H1, 0.5, clip='beard')
 
 
 TOBIAH_EXPR = {     # near eye (19, 15), far eye (29, 15), brows row 13, mouth (23, 28)
-    None: (['___kkk', '_kkDWk', '__mmm_'], ['kkk_', 'WDkk'], ['____aa', '_aaa__'], ['a__'], ['_skkks_', '_______']),
+    None: (['___kkk', '_kkDWk', '__mmm_'], ['kkk_', 'WDkk'], ['____aa', '_aaa__'], ['a__'], ['__kkk__', '_k___k_']),
 }
 
 
@@ -1296,7 +1353,7 @@ def tobiah_features(img, expr=None):
 def orme(p):
     """Captain Orme: thirties, a lean hard face, a long straight jaw shadowed with stubble, a scar across the far
     cheek, a straight nose, a cold smirk, dark brown hair under a peaked officer's cap with a gold badge."""
-    p = Scaled(p, 1.06)
+    p = Scaled(p, 1.16, 25.0, 19.0)
     p.fill([(13.8, 16.6), (16.8, 16.0), (17.4, 23.6), (14.8, 23.2), (13.6, 20.0)], S2, tag='ear')
     p.fill([(14.4, 17.8), (16.0, 17.6), (16.2, 21.8), (15.0, 21.6)], S0, clip='ear')
     p.fill([(14.6, 12.6), (17.8, 12.0), (17.6, 17.6), (15.4, 18.0)], H1, tag='temple')
@@ -1342,7 +1399,7 @@ def orme_features(img, expr=None):
 
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'ama', 'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife', 'vash', 'wick', 'wren'}
+DONE = {'ama', 'ambry', 'brannock', 'corvane', 'durrow', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'orme', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife', 'vash', 'wick', 'wren'}
 
 
 def express(key, base, expr):
@@ -1351,7 +1408,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'orme': (orme, orme_features), 'tobiah': (tobiah, tobiah_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow3d, sallow3d_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops

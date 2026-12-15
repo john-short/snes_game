@@ -47,6 +47,9 @@ def pool(rx, ry):
     for i in range(0, 2 * ry, 2):
         t = (i + 1 - ry) / ry
         hw = rx * math.sqrt(max(0.0, 1 - t * t))
+        # (Ch7 art r2) a ragged edge: alternate 2-line rows reach 3 px further out or 3 px less, so the
+        # rim dithers like the style guide's checker band instead of stepping in 8 px stairs
+        hw += 3 if (i // 2) % 2 else -3
         if hw >= 1:
             # a ragged rim (ch5-6 field art r1: the pools were hard ochre discs): each 2-line row steps
             # 0-3 px in or out, so the edge reads as a dithered band rather than a drawn ellipse
@@ -105,6 +108,8 @@ SHAFTS = {
     # the Meridian's quarterdeck: the great lamp in its cage (towers r1, Ch7 art review) throws a warm pool
     # on the deck round the wheel and Corvane's place, so the Key Light has a lamp that is visibly lit
     'MAP_GATE_MERIDIAN_TOP': [lamp(232, 222, 0, 84, 46)],
+    # the camp at the Gate's mouth (Ch7 art r2): the fire throws a warm pool on the landing
+    'MAP_GATE_MOUTH': [lamp(208, 374, 0, 50, 28)],
     'MAP_ARCHIVE_3': [(214, 0, 0, beam(26, 54, 214, 30, end=22)),
                       (268, 0, 2, beam(8, 18, 206, 0, end=16))],
 }
