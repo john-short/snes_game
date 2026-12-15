@@ -799,11 +799,11 @@ BtAttackAnim:
 @enemy:
  lda #12
  sta b_flash,x
- ldy #5                  ; lunge at the party: 10 px over 5 frames (sprite review r1, P3-10)
+ ldy #5                  ; lunge at the party: 15 px over 5 frames (sprite review r1 P3-10, r2 P3: 10 px still read small)
 -
  lda b_offx,x
  clc
- adc #2
+ adc #3
  sta b_offx,x
  jsr BtFrame
  dey
@@ -838,7 +838,7 @@ BtAttackAnim:
 -
  lda b_offx,x
  sec
- sbc #2
+ sbc #3
  sta b_offx,x
  jsr BtFrame
  dey
