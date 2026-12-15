@@ -700,6 +700,14 @@ merge, since an edit to the same line by two threads keeps both versions.
   move of the face with `m7jolt` (Tick snaps, Gaze leans in, Starve draws back, Last Light falls away and rushes in,
   Pendulum sways, Rewind turns back); the face phase ends (FX 'stop') with shards and the face held far away (ease 8).
   Don't turn the face for long or by much: the numerals jag (art r7).
+- **A results page redraw goes off the map first** (VpLevelPage: DrawWindow, draw, VwfSync, VpShow): the canvas
+  uploads over a few frames, and the first level-up frame showed the new header over the old rows (review r5).
+- **Damage numbers that would cover a live one drop 14 px** (BtShowNumberOn, up to 3 rows): enemies standing close
+  printed "763763". A heal on a hero redraws the status row when its number pops (it waited ~40 frames).
+- **BtActionEnd closes the caption before BtBossDeaths**: it stayed up through a boss's whole exit.
+- **The Warden's face phase ends dark**: FX 'stop' keeps its SUB tint into the fade-out (untinting brought the full
+  gold face back for a second), and ch8.evt sets `tint night` before `battle warden` (off again before the song) so
+  the field comes back dark too.
 - **Captions and the results panel are filled unseen** (VwfPrep, VwfSync), then DrawWindow + VwfMap put box and text up
   in one BG3 map upload: drawing the box first showed it empty for 2-4 frames (FX review r4).
 - **The hero hurt flash is half-white for 3 frames** (`(c >> 1) + 15` per channel, FxHurtTint), the same as the

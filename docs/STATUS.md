@@ -674,6 +674,8 @@ What changed and why: docs/ECONOMY.md.
   pillow and kit bag; Rime's `rimeflags` are big rectangular flags (32 px period, rime joints, frost cracks), not
   Voronoi cobble; the Drowned Stair's landings and the Rime keeper's study (rime_2) are squared rooms (gate_lo
   1013 -> 707 tiles); sluice chains end in ring-bolts; the quarterdeck wheel is darker; the cracked pane is teal.
+- Meridian backdrops (battle FX r5 P2-5, Dec 15): the cracked pane's impact sits low in the pane (y 47, 20 px
+  strands), below the battle caption box (screen rows 1-4), which used to hide it every turn.
 - Mire sunken boards (art r4, Dec 15): the drowned runs are dark planks a shade of deep water with a few edge
   glints, not dithered glint dots (under the fog they read as square dither patches, a render bug).
 - Art r4 P2 (Dec 15, milestones/ch7-towers-art-r4/): Gale barracks and lamp room on planks, the wind hall on worn
@@ -1018,6 +1020,10 @@ What changed and why: docs/ECONOMY.md.
   panel. Open from r4: overwrite still starts on Yes (the chain bots save to File 1 with A taps),
   field menu opens in stages, victory label colour / 8 px rows, battle list 9 px rows,
   file list row 3 against the frame, picker spacing, P3s.
+  Battle FX r5 UI items (Dec 15): battle lists hold their windows back (bg3_dirty cleared after DrawWindow) until
+  the text is uploaded, so frame and text appear together (Arts whole on f7, nothing empty before); the Blind
+  icon is a shut eye (the struck eye read as a stray glyph); the Deep Clock floor clock drops numerals that sit
+  under the battle windows ("IX" peeked out below them as "1x"), and the Mode 7 face spaces unlike letters 2 px.
 
 ## Battle party redraw: painted heroes (style review r1 S1, milestones/battle-party-r1, Dec 14)
 - The four heroes are painted to the style guide (lit volumes, 3-tone hue-shifted ramps, light upper left, rim,

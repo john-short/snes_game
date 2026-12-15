@@ -412,6 +412,8 @@ def heart():
         nx = cx + 0.845 * rx * math.sin(t)
         ny = cy - 0.845 * ry * math.cos(t)
         sy = 1.0 + 0.6 * (ny - FL) / (2 * ry)                       # nearer is taller
+        if ny - 2 * sy >= 152:          # under the battle windows: only its foot showed, as "1x" (battle FX r5)
+            continue
         ww = len(rows[0])
         m = np.zeros_like(fl)
         for j, row in enumerate(rows):
