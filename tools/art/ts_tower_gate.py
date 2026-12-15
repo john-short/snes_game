@@ -82,6 +82,13 @@ DRESS['gate_ship'] = list(DRESS['gate'])
 DRESS['gate_ship'][3] = H('#0c0806', '#2a1c14', '#3e2c20', '#5a4230', '#765a40', '#927454', '#ae9070', '#6e665a',
                           '#9a9080', '#c4bca8', '#241e1a', '#4a3424', '#2a3a2a', '#4a6a44', '#e4e8e0')
 
+# the hold (art r4: its wall showed the Gate's fish-scale stone): palette 2 is the ship's own timber here,
+# a dark oak ramp for the strakes and frames, tar, iron bolts and a little damp
+DRESS['gate_hold'] = list(DRESS['gate_ship'])
+DRESS['gate_hold'][1] = H('#070504', '#1a120c', '#2a1e14', '#3a2a1c', '#4e3a28', '#644c34', '#7c6244', '#0c0a08',
+                          '#2a2826', '#4a4642', '#6e6860', '#8a8478', '#101210', '#2a3a2a', '#4a6a44')
+
+
 # the camp at the Gate's mouth (towers r1 / Ch7 art r2): darker, warmer stone so the fire is the light;
 # palette 5's powder/red/teal slots carry that stone, so the tiles round the fire stay in palette 5 (see
 # paint_gate 'hearth') instead of falling into the unify palette, which greyed the flames
@@ -291,6 +298,46 @@ def tiderock_strip(w, seed, fh):
     return out
 
 
+def hullribs_strip(w, seed, fh):
+    """(art r4) the inside of the Meridian's hull for the hold: oak strakes 6 px deep with tarred seams,
+    a heavy frame (rib) every 32 px lit on its west edge, a knee at its foot, iron bolts down the rib,
+    damp darkening the lowest strakes. Wall palette only (palette 2, timber under DRESS['gate_hold'])."""
+    P_ = 32
+    r = random.Random(seed + 41)
+    c = TF._Wrap(P_, fh)
+    G = TF.GRAN
+    tones = [r.choice((1, 2, 2, 3)) for _ in range(fh // 6 + 2)]
+    for x in range(P_):
+        for y in range(fh):
+            k = y // 6
+            col = G[tones[k]]
+            if y % 6 == 0:
+                col = TF.W_OUT                                    # tarred seam
+            elif y % 6 == 1:
+                col = G[min(5, tones[k] + 1)]                     # the strake's lit upper edge
+            if (x * 5 + k * 11) % 23 == 0 and y % 6 == 3:
+                col = G[0]                                        # a treenail
+            if y > fh - 9 and (x + y) % 3 == 0:
+                col = G[0]                                        # damp low down
+            rx = x % P_
+            if 12 <= rx < 19:                                     # the frame
+                col = G[4] if rx == 12 else G[1] if rx == 18 else G[3]
+                if y % 9 == 4 and rx in (14, 16):
+                    col = TF.BRICK[2]                             # iron bolts
+                if y > fh - 7 and rx < 19:
+                    col = G[2]
+            if fh - 7 <= y and 19 <= rx < 19 + (y - (fh - 7)):     # the knee at the foot
+                col = G[2] if (rx + y) % 2 else G[3]
+            c.set(x, y, col)
+        c.set(x, 0, G[4]); c.set(x, 1, G[3]); c.set(x, fh - 1, TF.W_OUT)
+    out = Canvas(w, fh)
+    for y in range(fh):
+        for x in range(w):
+            out.px[y][x] = c.px[y][x % P_] or G[2]
+    return out
+
+
+TT.WALLS['hullribs'] = hullribs_strip
 TT.WALLS['seapane'] = seapane_strip
 TT.WALLS['tiderock'] = tiderock_strip
 
@@ -430,31 +477,73 @@ def campfire_piece(seed=0):
     the only flame. Palette 5 only; the room's 'hearth' rect keeps its tiles in palette 5 (the ring
     stones and the ash are HEARTH_STONE, the room's stone)."""
     import fort_dress as D
-    W, Hh = 32, 30
+    W, Hh = 46, 34                                                    # (art r4: the ring read tiny on the field)
     cv = Canvas(W, Hh)
     r = random.Random(seed)
-    cx, cy = 16, 23                                                   # the bed's centre
+    cx, cy = 23, 24                                                   # the bed's centre
     for y in range(Hh):                                               # ash bed: grey ash on a black char
         for x in range(W):
-            d = ((x - cx) / 11.5) ** 2 + ((y - cy) / 5.5) ** 2
+            d = ((x - cx) / 16.5) ** 2 + ((y - cy) / 7.5) ** 2
             if d < 1:
                 c = P(5, 1) if d > 0.75 and r.random() < 0.6 else HEARTH_STONE[3] if d < 0.45 else HEARTH_STONE[2]
                 if r.random() < 0.22:
                     c = HEARTH_STONE[0] if d < 0.6 else P(5, 1)
                 cv.set(x, y, c)
-    for k, a in enumerate(range(0, 360, 26)):                       # the ring of stones, lit from the north-west
-        x = cx + 13 * math.cos(math.radians(a)); y = cy + 6.2 * math.sin(math.radians(a))
+    for k, a in enumerate(range(0, 360, 20)):                       # the ring of stones, lit from the north-west
+        x = cx + 19 * math.cos(math.radians(a)); y = cy + 8.4 * math.sin(math.radians(a))
         x0, y0 = int(round(x)) - 2, int(round(y)) - 1
         cv.rect(x0 - 1, y0 - 1, 6, 5, P(5, 1))                     # soot-dark joints so the ring reads on the granite
         cv.rect(x0, y0, 4, 3, HEARTH_STONE[2])
         cv.hline(x0, y0, 3, HEARTH_STONE[3])
         cv.hline(x0, y0 + 2, 4, HEARTH_STONE[0])
-    for (x0, y0, x1, y1) in ((7, 26, 25, 20), (8, 20, 25, 26)):      # two crossed logs, charred at the middle
+    for (x0, y0, x1, y1) in ((10, 28, 36, 20), (11, 20, 36, 28), (14, 24, 33, 23)):   # crossed logs, charred at the middle
         n = max(abs(x1 - x0), abs(y1 - y0))
         for t in range(n + 1):
             x = x0 + (x1 - x0) * t // n; y = y0 + (y1 - y0) * t // n
             mid = abs(t - n / 2) < n * 0.22
             cv.set(x, y, P(5, 1) if mid else TF.BRASS[1]); cv.set(x, y - 1, HEARTH_STONE[0] if mid else TF.BRASS[2])
+    return D.Piece(cv, flat=True)
+
+
+def pack_piece(seed=0):
+    """(art r4: the kit bags read as grey plates) a sailcloth knapsack standing up: a rounded body, a navy
+    flap with a buckle, two straps and a rolled blanket on top, a contact shadow at the foot. Palette 6."""
+    import fort_dress as D
+    r = random.Random(seed)
+    cv = Canvas(18, 22)
+    NV = TF.NAVY
+    S11, S12, S13 = TF.P(6, 11), TF.P(6, 12), TF.P(6, 13)
+    cv.ellipse(9, 20, 8, 1.6, NV[0])                               # shadow
+    cv.rect(3, 7, 12, 13, S12); cv.vline(3, 8, 11, S13); cv.vline(14, 8, 11, S11); cv.hline(4, 19, 10, S11)
+    cv.rect(4, 6, 10, 6, NV[2]); cv.hline(4, 6, 10, NV[3]); cv.hline(4, 11, 10, NV[1])     # the flap
+    cv.rect(8, 10, 2, 2, TF.GOLD[0] if hasattr(TF, 'GOLD') else NV[3])                    # buckle
+    for x in (5, 12):
+        cv.vline(x, 12, 7, NV[1])                                                         # straps
+    roll = TF.RED if r.random() < 0.5 else NV
+    cv.rect(3, 2, 12, 4, roll[1]); cv.hline(3, 2, 12, roll[2]); cv.hline(3, 5, 12, roll[0])
+    cv.vline(6, 2, 4, NV[0]); cv.vline(11, 2, 4, NV[0])
+    return D.Piece(cv, flat=True)
+
+
+def scree_piece(seed=0, w=56, h=30):
+    """(art r4: the camp read as a big flat grey field) a patch of the throat's floor: wet darker rock
+    in an organic blob, loose pebbles lit on the north-west and a rim of grit, all in the ground's own
+    stone slots (palette 1), flat."""
+    import fort_dress as D
+    r = random.Random(seed)
+    cv = Canvas(w, h)
+    blobs = [(w * r.uniform(0.3, 0.7), h * r.uniform(0.35, 0.65), w * r.uniform(0.22, 0.38), h * r.uniform(0.25, 0.4))
+             for _ in range(4)]
+    for y in range(h):
+        for x in range(w):
+            d = min(((x - bx) / bw) ** 2 + ((y - by) / bh) ** 2 for (bx, by, bw, bh) in blobs)
+            if d < 1:
+                cv.set(x, y, STONE[1] if d < 0.6 or (x + y) % 2 else STONE[2])
+            elif d < 1.35 and r.random() < 0.35:
+                cv.set(x, y, STONE[3] if r.random() < 0.5 else STONE[1])
+    for _ in range(w * h // 70):                                    # pebbles
+        x, y = r.randrange(2, w - 3), r.randrange(2, h - 2)
+        cv.rect(x, y, 2, 2, STONE[2]); cv.set(x, y, STONE[4]); cv.set(x + 1, y + 1, STONE[0])
     return D.Piece(cv, flat=True)
 
 
@@ -583,12 +672,16 @@ def _piece(name, seed=0):
         return campfire_piece(seed)
     if name == 'boulder':
         return boulder_piece(seed, *((30, 22) if seed % 3 else (22, 16)))
+    if name == 'scree':
+        return scree_piece(seed, *((56, 30) if seed % 2 else (40, 24)))
+    if name == 'tarp':
+        return D.tarp_stack(seed)
     if name in ('pot', 'wood'):
         return camp_gear_piece(name, seed)
     if name == 'bedroll':
         return bedroll_piece(seed)
     if name == 'kit':
-        return D.kitbag(seed)
+        return pack_piece(seed)
     if name == 'lamp':
         return TT.lamp_decal('mire')
     raise KeyError(name)
@@ -730,7 +823,7 @@ def rooms():
     # ---- the Meridian's hold (optional): under the gun deck's hatch; the bilge flooded aft, two drowned marines ----
     hold = ('ell', C(12), C(13), C(10.4), C(4.6))
     R['gate_meridian_hold'] = dict(
-        w=24, h=20, seed=717, kind='bog', wall='tiderock', clock=False, ship=True,
+        w=24, h=20, seed=717, kind='bog', wall='hullribs', clock=False, ship=True,
         floor=[('rrect', C(1.5), C(8), C(22.5), C(19), 56)],
         land=[hold, ('rect', C(10), C(8), C(14), C(10))],              # the ladder well up to the hatch
         hullmask=[hold],
@@ -765,8 +858,11 @@ def rooms():
         floor=[('rrect', C(1.5), C(8), C(24.5), C(29), 72), ('rect', C(11), C(28), C(15), C(30))],
         land=[throat, ('rect', C(11), C(8), C(15), C(11)), ('rect', C(11), C(26), C(15), C(30))],
         boards=[],
-        hearth=[(C(10.5), C(21.5), C(15.5), C(24.5))], ledge=True,
-        dress=_dressed([(C(12), C(22) - 1, 'fire'), (C(10.5) + 2, C(22) + 4, 'pot'), (C(14) + 2, C(22) + 12, 'wood'), (C(7), C(21) + 4, 'kit'), (C(19), C(22), 'kit'),
+        hearth=[(C(10.5), C(21.5), C(16.5), C(24.5))], ledge=True,
+        dress=_dressed([(C(9), C(15), 'scree'), (C(15) + 4, C(12) + 6, 'scree'), (C(6) + 6, C(20), 'scree'),
+                        (C(17), C(19) + 4, 'scree'), (C(9) + 8, C(26), 'scree'), (C(12), C(17), 'scree'),
+                        (C(3) + 8, C(23) + 8, 'scree'), (C(18) + 8, C(23) + 4, 'scree'),
+                        (C(11.5) + 1, C(22) - 2, 'fire'), (C(17) + 8, C(21) + 4, 'tarp'), (C(8), C(24) + 6, 'kit'), (C(10.5) + 2, C(22) + 4, 'pot'), (C(14) + 12, C(22) + 12, 'wood'), (C(7), C(21) + 4, 'kit'), (C(19), C(22), 'kit'),
                         (C(4) + 8, C(23) + 2, 'bedroll'), (C(16) + 6, C(25), 'bedroll'), (C(5) + 6, C(19) + 6, 'bedroll'),
                         (C(4), C(21), 'boulder'), (C(20.5), C(20), 'boulder'), (C(8.2), C(14.2), 'boulder'),
                         (C(16.6), C(13), 'boulder'), (C(4.2), C(25.2), 'boulder'), (C(21), C(25), 'boulder'),
@@ -1069,7 +1165,7 @@ def build_gate(name, outdir=None):
     """Build one Seabed Gate tileset with the fort kit under this file's rooms and dressing."""
     saved = (TF.PALS, TF.DARK, TF.LIGHT, TF.rooms, TF.ROOM_SETS, TF.ROOMS_JSON, TF.room_cells,
              TF.FLOORS.get('peat'))
-    TF.PALS = DRESS['gate_ship' if name in ('gate_qd', 'gate_hold') else name if name in ('gate_cave', 'gate_ship', 'gate_mouth') else 'gate']
+    TF.PALS = DRESS['gate_ship' if name == 'gate_qd' else name if name in ('gate_cave', 'gate_ship', 'gate_mouth', 'gate_hold') else 'gate']
     TF.DARK, TF.LIGHT = TF._shift_maps()
     saved_ws = TF.wall_strip
     TF.wall_strip = TT._wall_strip_z(M._ORIG_WS)
@@ -1105,7 +1201,7 @@ if __name__ == '__main__':
     TF.wall_strip = TT._wall_strip_z(M._ORIG_WS)
     specs = rooms()
     for rn in (sys.argv[1:] or list(specs)):
-        TF.PALS = DRESS['gate_cave' if rn == 'gull_4' else 'gate_ship' if rn.startswith('gate_meridian') else 'gate_mouth' if rn == 'gate_mouth' else 'gate']
+        TF.PALS = DRESS['gate_cave' if rn == 'gull_4' else 'gate_hold' if rn == 'gate_meridian_hold' else 'gate_ship' if rn.startswith('gate_meridian') else 'gate_mouth' if rn == 'gate_mouth' else 'gate']
         TF.DARK, TF.LIGHT = TF._shift_maps()
         peat = TF.FLOORS['peat']
         if rn != 'gull_4':

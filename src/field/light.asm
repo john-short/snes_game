@@ -13,9 +13,9 @@ CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
 CLOUD_R    = 4             ; colour subtracted inside a cloud shadow (cool: more red off)
 CLOUD_G    = 3
 CLOUD_B    = 2
-CAUSTIC_R  = 2             ; colour added inside the caustic light (map flag 'caustic')
-CAUSTIC_G  = 7
-CAUSTIC_B  = 6
+CAUSTIC_R  = 1             ; colour added inside the caustic light (map flag 'caustic'; art r4: fainter, it also lies on the stone landings)
+CAUSTIC_G  = 5
+CAUSTIC_B  = 4
 ; light shaft (map flag 'shaft' = 32, the nave): a band of light leaning down
 ; to the left from the breach, colour-math ADD inside window 1
 SHAFT_X0   = 456           ; world x of the band's left edge at world y 0
