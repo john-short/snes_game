@@ -528,7 +528,8 @@ the blade, 5 px there with a light outer edge, tapering to 1 px; a filled 9 px w
 dashed arc as a mistake)., `streak=N` (r7: one tapered wake round the shaft
 behind the head; two speed lines read as a fork), `smoke` (powder puff off the muzzle). Victory beat 2 (pose 13) is lifted 3 px off its shadow in
 `battle_rig.frames()` (`HOP`), a hop; any frame reaching past centre+15 (`SAFE_R`: hurt/KO lean-backs) slides left so
-the x 238 slot plus the hurt shake stays on screen. Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
+the x 238 slot plus the hurt shake stays on screen. Cloth folds: `folds(f, belt_point, ramp, pleats, lit)` stamps dark pleat lines
+and one lit fold edge below the belt, only onto that cloth's own pixels; `hand_post` adds a knuckle highlight. Acting pass (r4): `brow=` angry / pain / happy (the near brow's two
 pixels carry it), `mouth=` grit / shout / open / smile, set per pose; `drop=(dx, dy)` lays the weapon on the ground
 away from the hand (KO). 14 poses: 0-10 as before, 11 smear (mid-swing), 12
 follow-through, 13 victory pump (built from 7 in `pose_for`). Poses 0-10 live in `$A5`/`$AB` (`BattlePartyPtr`), 11-13
