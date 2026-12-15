@@ -625,6 +625,18 @@ merge, since an edit to the same line by two threads keeps both versions.
   - A hero's damage number is centred on b_x, top at b_y - 28 (over the head): with the heroes 24 px apart the old
     `b_x - 12` at foot level landed on the neighbour (sprite review r3).
   - The battle fades in over 8 frames (its own loop in StartBattle); the black before it is BtInit's load time.
+- **Battle entry and results panel timing (Dec 15, round 6):**
+  - The entry iris's per-line divide + multiply took ~1.1 frames at big radii, so it ran at 30 fps (47 frames for
+    24 steps). `FxIrisRows` now keeps the half-width with adds only (D = r^2 - d^2 - hw^2) and writes its own
+    mode-1 table of 112 two-line WH0/WH1 entries: ~130 lines a frame, 60 fps. Even one entry per line cost ~220
+    lines (one loop pass is ~1 scanline on this CPU): halve the rows before tuning instructions.
+  - BtInit's black (~19 frames normal, ~23 boss) is mostly the backdrop LZR unpack (~7), the song upload (~4,
+    SpcPlaySong), the status draw (2) and the 2 settle frames. Don't start the song earlier: the bots detect a
+    fight by `spc_song` and seed it there.
+  - The boss tear dims its full white to black (inidisp 15 - 2 a frame) instead of holding white and cutting.
+  - The results panel's count-up rewrites lines 0-1 every frame, and the VWF upload is a single lo..hi range from
+    the lowest dirty tile, capped at 48 tiles when the BG3 map goes up too: lines below never got their turn until
+    the count stopped (half-drawn rows). Sync (`VwfSync`) after drawing the rows, before any per-frame redraw.
 - **`flash` is a white wash of the whole screen**: keep it for magic. Guns use a warm capped add instead
   (`tint ADD_STAGE CW_ALL 12 6 0`, 1 frame) with a muzzle flash at the caster (`emuzzle`/`MUZZLER` faces right
   for enemies; `muzzle` faces left for the party) and drifting smoke (`esmoke`): FX['cannon'] (Ch7 art review r2).
