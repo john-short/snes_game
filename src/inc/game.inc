@@ -4,7 +4,7 @@
 NUM_ACTORS = 16
 
 MT_SLOTS = 8                       ; DrawMetatileNow ring (twice MT_PER_FRAME: a slot is reused 2 frames later)
-MT_PER_FRAME = 4                   ; 4 DMA entries a cell: 16 of DMAQ_MAX 24
+MT_PER_FRAME = 2                   ; 4 DMA entries a cell. 4 cells overran vblank in the gears room (backdrop went green): keep 2
 .virtual $0800
 ; ---- map ----
 map_id:        .res 2
