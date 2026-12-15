@@ -1645,7 +1645,11 @@ BtVicPanel:
  lda bt_gold_sum
  sta bt_vgold
 +
+ lda bt_frame             ; the numbers redraw every other frame (clear + two
+ lsr a                    ; VWF numbers + upload went over the frame: lag in
+ bcc +                    ; every short fight's results, FX review r4)
  jsr VpCounts
++
  lda bt_frame
  and #$0003
  bne +
@@ -1660,6 +1664,7 @@ BtVicPanel:
  lda bt_vgold
  cmp bt_gold_sum
  bne @count
+ jsr VpCounts             ; (the totals, whichever frame the count ended on)
  lda #20
  jsr BtWait
  ; experience for living members (no text: BtGainXp fills bt_vgain/bt_varts)

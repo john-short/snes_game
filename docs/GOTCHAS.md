@@ -678,6 +678,18 @@ merge, since an edit to the same line by two threads keeps both versions.
   `b_hit >= 8` OBJ palette 0-3 is saved to `$7E8F00 + hero*32` and given a red cast (red + (31-red)/8, green and blue x3/4: halved after review r3), then
   restored. The old shared PAL_HURT averaged all heroes' colours per index, so a hit hero became one flat red shape.
   Anything that rewrites hero palettes mid-battle must happen while no hero is flashing, or it is undone on restore.
+- **Screen tints and flashes stop at the stage (FX review r4 "window wash").** HDMA ch7 writes CGADSUB per line
+  (FxMathHdma: `cgadsub_shadow` down to FX_STAGE_BOT = 152, then 0), so colour math never reaches the status
+  windows; FxOff clears ch6 and ch7 (`and #$3F`). Mode 7 fights don't use it (their ch1/ch3).
+- **Every normal enemy death ran at 30 fps** (Archive fights 11% lag): the dissolve cleared 224 window lines and
+  ran FxSpan (~1.5 scanlines) per picture line, and BtLighten re-whitened 15 colours (~80 scanlines) in the same
+  frame. Now, once a dissolve-only table is up, odd `bt_frame`s clear the back buffer (not shown) and re-whiten,
+  even ones shred and show it; FxShredLines walks an 8.8 position (no divide per line), skips the lines it keeps
+  for sure (position >= p*4/3), gathers hidden lines into FxSpanRun runs and stops testing once a line is hidden
+  for sure (bottom up). Measure with per-part scanline probes over a chain fight, not the NMI PC sampler: the
+  sampler only shows where a late frame ended (OamPut), not what made it late.
+- **Div16 uses the hardware divider** when the divisor is < 256 (damage digits divide by 10); the shift loop is
+  kept for bigger divisors. The victory count-up redraws its numbers every other frame.
 
 ## Field hardware effects (hwfx.asm / hwchart.asm, Dec 14)
 - **The `$0100-$01FF` low-RAM block is full** (world, storm, beam, fx, em vars chain after `fog_was` with

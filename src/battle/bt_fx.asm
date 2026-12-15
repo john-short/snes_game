@@ -235,12 +235,41 @@ FxInit:
  sta $4361
  lda #$7E
  sta $4364
+ ; ch7: CGADSUB per line, indirect: the stage lines read cgadsub_shadow, the
+ ; status window's lines a zero (flashes and tints washed the gaps around the
+ ; windows, FX review r4). Not in Mode 7 battles (their own colour math).
+ lda #$40                 ; indirect, one register
+ sta $4370
+ lda #<CGADSUB
+ sta $4371
+ lda #<FxMathHdma
+ sta $4372
+ lda #>FxMathHdma
+ sta $4373
+ lda #^FxMathHdma
+ sta $4374
+ lda #$80                 ; indirect data bank: low RAM / bank $80
+ sta $4377
+ lda hdmaen_shadow
+ ora #$80
+ sta hdmaen_shadow
 +
  A16
  lda #FX_WTBL & $FFFF
  sta fx_h6ptr
  plp
  rtl
+
+; CGADSUB per line (ch7, indirect): colour math on the stage, none over the
+; status window (lines FX_STAGE_BOT-223).
+FxMathHdma:
+ .db 127
+ .dw cgadsub_shadow
+ .db FX_STAGE_BOT - 127
+ .dw cgadsub_shadow
+ .db 224 - FX_STAGE_BOT
+ .dw ZeroByte & $FFFF
+ .db 0
 
 ; window table headers: two runs of 112 lines in each buffer
 FxTblInit:
@@ -725,7 +754,7 @@ FxOff:
  A8
  stz fx_h6on
  lda hdmaen_shadow
- and #$BF
+ and #$3F                 ; ch6 (shapes) and ch7 (math per line) off
  sta hdmaen_shadow
  stz fx_w12
  stz fx_wobj
@@ -2636,7 +2665,31 @@ FxWindows:
  lda fx_wt                ; the same, so the last one stays up (columns over four
  cmp #10                  ; targets cost ~4 frames' worth of FxSpan a frame)
  bcs @hold
+ bra @build
 +
+ ; dissolves alone, once one is up: a new table every other frame, cleared on
+ ; one frame (not shown) and shredded on the next (clearing 224 lines and
+ ; every dying enemy's lines in one frame ran ~130 scanlines over: Archive and
+ ; Mire fights dropped to 30 fps for each death, FX review r4)
+ A8
+ lda hdmaen_shadow
+ A16
+ and #$0040
+ beq @build
+ lda bt_frame
+ lsr a
+ bcc @shred
+ lda fx_wbuf
+ eor #$0400
+ sta fx_wbuf
+ jsr FxClearLines
+ inc fx_s+30
+ bra @sel
+@shred:
+ inc fx_wt
+ jsr FxShredLines
+ bra @sel
+@build:
  lda fx_wbuf
  eor #$0400
  sta fx_wbuf
@@ -3308,7 +3361,119 @@ FxShredLines:
 +
  sta fx_s+20               ; line
  sta fx_s+16                 ; top
+ lda #$FFFF
+ sta fx_shrun              ; no run of hidden lines open
+ ; 0-256 down the picture, kept by adding a step a line (a divide per line per
+ ; dissolving enemy put three dissolves at 30 fps: Archive fights, FX review r4)
+ lda #$FFFF
+ sta $4204
+ A8
+ lda fx_s+22               ; lines (<= 255)
+ sta $4206
+ A16
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ nop
+ lda $4214
+ sta fx_shstp
+ stz fx_shacc
+ lda fx_s+8
+ cmp #2
+ bne @l
+ ; bottom up: count down from 256, starting at the first line that can be
+ ; hidden (3/4 of its position < p: position < p*4/3); the lines above it stay
+ lda fx_s+18
+ cmp #255
+ bcs ++
+ A8
+ sta $4202
+ lda #85                   ; p/3 = p*85/256
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF
+ clc
+ adc fx_s+18
+ cmp #255
+ bcc +
+++
+ lda #255
++
+ sta fx_s+12               ; k: positions >= k are kept for sure
+ xba
+ ora #$00FF
+ sta fx_shacc
+ lda #255
+ sec
+ sbc fx_s+12
+ beq @l                    ; nothing to skip
+ A8
+ sta $4202
+ lda fx_s+22
+ sta $4203
+ A16
+ nop
+ nop
+ nop
+ lda $4216
+ xba
+ and #$00FF                ; lines above k
+ cmp fx_s+10
+ bcc +
+ jmp @done                 ; (rounding: never all of them)
++
+ sta fx_s+12
+ clc
+ adc fx_s+20
+ sta fx_s+20
+ lda fx_s+10
+ sec
+ sbc fx_s+12
+ sta fx_s+10
 @l:
+ ; hidden lines are gathered into runs for FxSpanRun (FxSpan a line cost
+ ; ~1.5 scanlines: a big enemy's dissolve took 150 a frame, FX review r4);
+ ; a line is hidden when 3/4 of its position + a 0-63 ragged edge < p, so
+ ; only the band within 63 of p needs the hash
+ ldy fx_s+8
+ beq @rag
+ lda fx_shacc
+ xba
+ and #$00FF               ; 0-255 down the picture (up, bottom-up)
+ lsr a
+ sta fx_s+12
+ lsr a
+ clc
+ adc fx_s+12              ; * 3/4
+ cmp fx_s+18
+ bcs @keep                ; past p even with no edge
+ sta fx_s+14
+ adc #63
+ cmp fx_s+18
+ bcs @rag
+ ; under p even with the full edge: bottom up, every line below is too
+ cpy #2
+ bne @hide
+ lda fx_shrun
+ bpl +
+ lda fx_s+20
+ sta fx_shrun
++
+ lda fx_s+20
+ clc
+ adc fx_s+10
+ sta fx_s+20
+ bra @done
+@rag:
  lda fx_s+20
  clc
  adc 1,s                  ; mix in the slot
@@ -3320,46 +3485,43 @@ FxShredLines:
  beq @cmp
  lsr a
  lsr a
- sta fx_s+14              ; 0-63 ragged edge
- lda fx_s+20
- sec
- sbc fx_s+16                 ; line - top
- cpy #1
- beq +
- eor #$FFFF
- sec
- adc fx_s+22               ; bottom up: lines - (line - top)
-+
- xba
- sta $4204
- A8
- lda fx_s+22
- sta $4206
- A16
- nop
- nop
- nop
- nop
- nop
- nop
- nop
- nop
- lda $4214                ; 0-256 down the picture
- lsr a
- sta fx_s+12
- lsr a
  clc
- adc fx_s+12              ; * 3/4
- adc fx_s+14
+ adc fx_s+14              ; 0-63 ragged edge on top
 @cmp:
  cmp fx_s+18
  bcs @keep
+@hide:
+ lda fx_shrun
+ bpl @step                ; a run is open
  lda fx_s+20
- jsr FxSpan
+ sta fx_shrun
+ bra @step
 @keep:
+ jsr @flush
+@step:
+ lda fx_s+8                ; the position, a line on
+ cmp #2
+ beq +
+ lda fx_shacc
+ clc
+ adc fx_shstp
+ bcc ++
+ lda #$FFFF
+ bra ++
++
+ lda fx_shacc
+ sec
+ sbc fx_shstp
+ bcs ++
+ lda #0
+++
+ sta fx_shacc
  inc fx_s+20
  dec fx_s+10
- bne @l
+ beq @done
+ jmp @l
+@done:
+ jsr @flush
  plx
 @next:
  inx
@@ -3367,5 +3529,21 @@ FxShredLines:
  cpx #NB*2
  beq +
  jmp @e
++
+ rts
+; the open run of hidden lines (fx_shrun ..) ends before line fx_s+20 (or fx_lim)
+@flush:
+ lda fx_shrun
+ bmi +
+ lda fx_s+20
+ cmp fx_lim
+ bcc ++
+ lda fx_lim
+++
+ sta fx_s+12
+ lda fx_shrun
+ jsr FxSpanRun
+ lda #$FFFF
+ sta fx_shrun
 +
  rts

@@ -291,6 +291,9 @@ fx_vb1:      .res 2      ; BG1/BG2 VOFS before the quake
 fx_vb2:      .res 2
 fx_lim:      .res 2      ; window lines drawn (160 in battle, 224 for the entry wipe)
 fx_s:        .res 32     ; FX scratch (FxTick runs inside BtFrame: t0-t7 belong to callers)
+fx_shacc:    .res 2      ; FxShredLines: line position down the picture (8.8 of 0-256)
+fx_shstp:    .res 2      ; and its step per line (65535 / lines)
+fx_shrun:    .res 2      ; and the open run of hidden lines (its first line, $FFFF none)
 bt_vexp:     .res 2      ; victory panel (BtVicPanel): EXP and gold shown while counting up
 bt_vgold:    .res 2
 bt_vxt:      .res 2      ; EXP to show (bt_xp_sum capped at 65535)

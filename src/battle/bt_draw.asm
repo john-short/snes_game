@@ -900,7 +900,18 @@ BtUpdateEnemyPals:
  sta b_fmode,x
  jsl FxDust
  lda b_fade,x
+ bra ++
 +
+ ; the fade steps every other frame: lighten on the frames the dissolve only
+ ; clears its table (odd bt_frame, bt_fx.asm FxWindows). 15 colours through
+ ; BtLighten cost ~80 scanlines, which put every death at 30 fps (FX review r4)
+ pha
+ lda bt_frame
+ lsr a
+ pla
+ bcs ++
+ jmp @next
+++
  ; fade the white back to a pale ghost of itself
  lsr a
  clc
