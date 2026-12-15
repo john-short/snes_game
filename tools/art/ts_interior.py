@@ -189,41 +189,50 @@ def board_field(seed, cols=None, w=64, h=32, board=4):
 
 
 def flag_field(seed, cols=None, w=64, h=32):
-    """A painted w x h field of irregular flagstones (tiles seamlessly): courses of uneven height,
-    stones of uneven length, a lit top-left edge and a dark joint on each, a few cracked or
-    worn stones, so a stone floor doesn't repeat every 16 px (early-art r2)."""
+    """A painted w x h field of irregular flagstones in ashlar (tiles seamlessly): stones of mixed widths
+    AND heights packed on a 4-px grid (some span two courses), a lit top-left edge and a dark joint on
+    each, a few cracked or worn stones, so a stone floor reads as laid stone, not brick wallpaper
+    (early-art r2/r3)."""
     jt, dk, md, lt = cols or FS
     r = random.Random(seed)
     c = Canvas(w, h, md)
-    y0 = 0
-    rows = []
-    while y0 < h:
-        hh = r.choice((7, 8, 9)) if h - y0 > 10 else h - y0
-        rows.append((y0, hh)); y0 += hh
-    for (y0, hh) in rows:
-        x = r.randrange(w)
-        start = x
-        while x < start + w:
-            ln = r.choice((9, 11, 12, 14, 16, 18))
-            ln = min(ln, start + w - x)
-            tone = r.choice((md, md, md, md, md, lt, dk))   # mostly one tone: dark slabs read as holes (recheck r2)
-            for yy in range(y0, y0 + hh):
-                for xx in range(x, x + ln):
-                    c.px[yy % h][xx % w] = tone
-            for xx in range(x, x + ln):                       # lit top edge, joint at the bottom
-                c.px[y0 % h][xx % w] = lt if tone != lt else md
-                c.px[(y0 + hh - 1) % h][xx % w] = jt
-            for yy in range(y0, y0 + hh):                     # joint at the right end, lit left edge
-                c.px[yy % h][(x + ln - 1) % w] = jt
-                if yy > y0 and yy < y0 + hh - 1:
-                    c.px[yy % h][x % w] = lt if tone != lt else md
-            if ln > 10 and hh > 4 and r.random() < 0.25:      # a crack
-                cx, cy = x + r.randrange(3, ln - 3), y0 + 2
-                for k in range(hh - 3):
-                    c.px[(cy + k) % h][(cx + (k // 2) * r.choice((-1, 1))) % w] = jt
-            elif ln > 5 and hh > 4 and r.random() < 0.3:      # grit
-                c.px[(y0 + r.randrange(2, hh - 2)) % h][(x + r.randrange(2, ln - 2)) % w] = dk
-            x += ln
+    gw, gh = w // 4, h // 4
+    occ = [[False] * gw for _ in range(gh)]
+    sizes = [(3, 2), (4, 2), (5, 2), (6, 2), (3, 3), (4, 3), (5, 3), (2, 2), (4, 4), (3, 2)]
+    stones = []
+    for gy in range(gh):
+        for gx in range(gw):
+            if occ[gy][gx]:
+                continue
+            r.shuffle(sizes)
+            for (sw, sh) in sizes + [(1, 1)]:
+                if all(not occ[(gy + j) % gh][(gx + i) % gw] for i in range(sw) for j in range(sh)):
+                    break
+            # shrink to what is free along the row (keeps the pack tight)
+            for j in range(sh):
+                for i in range(sw):
+                    occ[(gy + j) % gh][(gx + i) % gw] = True
+            stones.append((gx * 4, gy * 4, sw * 4, sh * 4))
+    for (x0, y0, sw, sh) in stones:
+        if sw < 8 or sh < 8:                                  # a 4-px filler: plain mortar-free stone, no joints
+            continue
+        tone = r.choice((md, md, md, md, md, md, lt))       # one tone mostly: dark stones read as holes
+        for yy in range(sh):
+            for xx in range(sw):
+                c.px[(y0 + yy) % h][(x0 + xx) % w] = tone
+        for xx in range(sw):                                  # lit top edge, joint at the bottom
+            c.px[y0 % h][(x0 + xx) % w] = lt if tone != lt else md
+            c.px[(y0 + sh - 1) % h][(x0 + xx) % w] = jt
+        for yy in range(sh):                                  # joint at the right end, lit left edge
+            c.px[(y0 + yy) % h][(x0 + sw - 1) % w] = jt
+            if 0 < yy < sh - 1:
+                c.px[(y0 + yy) % h][x0 % w] = lt if tone != lt else md
+        if sw >= 12 and sh >= 8 and r.random() < 0.3:          # a crack
+            cx = x0 + r.randrange(3, sw - 3)
+            for k in range(sh - 3):
+                c.px[(y0 + 2 + k) % h][(cx + (k // 2) * r.choice((-1, 1))) % w] = jt
+        elif sw >= 8 and sh >= 8 and r.random() < 0.3:        # grit
+            c.px[(y0 + r.randrange(2, sh - 2)) % h][(x0 + r.randrange(2, sw - 2)) % w] = dk
     return c
 
 
@@ -717,9 +726,20 @@ def build_interior(outdir=None, name='interior'):
 
     # ---- doors and stairs ----
     def mat_draw(cv):
-        cv.rect(2, 5, 12, 9, RUG[0]); cv.rect(3, 6, 10, 7, RUG[1])
-        for x in range(4, 12, 2):
-            cv.vline(x, 7, 5, RUG_GOLD)
+        # a worn coir mat in the floor's own tones (early-art r3: the blue mat with gold bars read as a UI
+        # marker): rounded corners, a woven diagonal, a frayed edge, a soft shadow below
+        cv.rect(2, 5, 12, 9, F_OUT)
+        cv.rect(3, 4, 10, 11, F_OUT)
+        cv.rect(3, 5, 10, 9, PL[2])
+        for y in range(5, 14):
+            for x in range(3, 13):
+                if (x + y) % 3 == 0:
+                    cv.set(x, y, PL[3])
+                elif (x - y) % 4 == 0:
+                    cv.set(x, y, PL[1])
+        for x in (4, 7, 11):
+            cv.set(x, 14, PL[2])                      # fraying
+        cv.hline(3, 15, 10, F_DEEP)
     m = Canvas(16, 16); mat_draw(m)
     ts.add('mat', wood, upper=m, attr=DOOR, upper_pri=False, base='floor')
     for pre, top, out, day in (('', WTOP, W_OUT, GLASS[1]), ('s', STOP, S_OUT, S_LIGHT)):
