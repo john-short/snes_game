@@ -1135,9 +1135,118 @@ def vash_features(img, expr=None):
     return img
 
 
+def durrow(p):
+    """Harbourmaster Durrow: fifties, tired and decent, a broad face with heavy cheeks, a large nose, sad
+    drooping eyes, a short grey beard, a white-topped peaked cap with a black band, a gold badge and a peak."""
+    p = Scaled(p, 1.05)
+    p.fill([(13.4, 16.6), (16.4, 16.0), (17.0, 23.6), (14.4, 23.2), (13.2, 20.0)], S2, tag='ear')
+    p.fill([(14.0, 17.8), (15.6, 17.6), (15.8, 21.8), (14.6, 21.6)], S0, clip='ear')
+    p.fill([(14.4, 13.0), (17.6, 12.6), (17.0, 18.0), (15.0, 18.6)], H1, tag='temple')
+    face = [(16.4, 12.0), (24.0, 10.4), (31.0, 10.8), (34.4, 14.0), (35.0, 19.0), (34.6, 24.0), (33.4, 28.4),
+            (30.0, 32.0), (24.6, 33.4), (20.0, 32.0), (17.4, 28.6), (16.4, 22.0), (16.0, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(31.0, 13.0), (34.4, 14.0), (35.0, 19.0), (34.6, 24.0), (33.4, 28.4), (31.6, 24.0), (32.0, 18.0)],
+           S1, clip='face')
+    p.fill([(18.8, 15.4), (25.0, 15.2), (24.8, 18.6), (19.2, 18.4)], S1, clip='face')
+    p.fill([(29.4, 15.4), (33.0, 15.6), (32.8, 18.4), (29.6, 18.4)], S1, clip='face')
+    p.fill([(19.0, 19.0), (24.0, 19.0), (23.0, 20.0), (19.6, 20.0)], S1, clip='face')       # tired bags
+    p.fill([(26.4, 15.6), (28.4, 15.6), (30.8, 21.8), (31.2, 24.0), (25.6, 24.2), (26.0, 21.4)], S2, clip='face')
+    p.fill([(28.4, 15.6), (29.2, 16.0), (31.6, 21.8), (31.6, 24.0), (29.8, 24.0)], S1, clip='face')
+    p.fill([(26.8, 21.0), (28.6, 20.8), (28.6, 22.4), (26.8, 22.4)], S3, clip='face')
+    p.fill([(25.2, 23.6), (27.0, 23.4), (27.0, 24.6), (25.4, 24.6)], S0, clip='face')
+    p.fill([(29.6, 23.6), (31.4, 23.6), (31.2, 24.6), (29.8, 24.6)], S0, clip='face')
+    # short grey beard over the jaw, a moustache
+    beard = [(16.4, 22.0), (18.4, 25.0), (21.0, 26.4), (24.0, 25.6), (29.0, 25.6), (32.4, 25.6), (34.6, 22.6),
+             (34.6, 25.0), (33.4, 29.0), (30.0, 33.0), (24.6, 35.0), (19.6, 33.4), (17.0, 29.0)]
+    p.fill(beard, H1, tag='beard')
+    p.fill([(16.4, 22.0), (18.4, 25.0), (21.0, 26.4), (21.4, 31.0), (19.6, 33.4), (17.0, 29.0)], H2, clip='beard')
+    p.fill([(32.4, 25.6), (34.6, 22.6), (34.6, 25.0), (33.4, 29.0), (30.0, 33.0), (24.6, 35.0), (28.0, 31.0)],
+           H0, clip='beard')
+    p.fill([(21.0, 25.0), (25.0, 24.4), (30.0, 24.6), (31.0, 26.0), (26.0, 25.6), (21.6, 26.4)], H1, tag='tache')
+    # peaked cap: white crown, black band, gold badge, a dark peak over the brow
+    p.fill([(14.4, 9.0), (16.0, 4.6), (22.0, 2.0), (30.0, 2.0), (35.6, 4.6), (36.6, 8.6), (25.0, 8.0)], C0,
+           tag='crown')
+    p.fill([(16.4, 5.0), (22.0, 2.6), (28.0, 2.6), (22.6, 4.4), (17.4, 7.0)], C1, clip='crown')
+    p.fill([(14.6, 8.6), (36.6, 8.0), (36.6, 11.0), (15.0, 12.6)], INK, tag='band')
+    p.fill([(23.4, 8.4), (26.0, 8.2), (26.0, 10.6), (23.6, 10.8)], ACC, clip='band')
+    p.fill([(17.0, 12.0), (36.6, 10.6), (39.6, 12.6), (34.0, 14.0), (22.0, 14.2)], DEEP, tag='peak')
+
+
+DURROW_EXPR = {     # near eye (19, 16), far eye (29, 16), brows row 14, mouth (23, 27)
+    None: (['___kkk', '_kkDWk', '__mmm_'], ['kkk_', 'WDkk'], ['____aa', '_aaa__'], ['a__'], ['__kkkk_', '_k____k']),
+}
+
+
+def durrow_features(img, expr=None):
+    near, far, brow, fbrow, mouth = DURROW_EXPR[expr]
+    _clear(img, 22, 27, 8, 2, 'b')
+    stamp(img, 19, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 23, 27, mouth)
+    return img
+
+
+def wick(p):
+    """Wick: a broad, weathered sailmaker in his fifties, a wide face, a big rounded nose, deep-set crinkled
+    eyes, a full short grey-brown beard and moustache, thick dark-grey hair swept back, a knowing smirk."""
+    p = Scaled(p, 1.05)
+    p.fill([(13.0, 16.6), (16.0, 16.0), (16.6, 23.6), (14.0, 23.2), (12.8, 20.0)], S2, tag='ear')
+    p.fill([(13.6, 17.8), (15.2, 17.6), (15.4, 21.8), (14.2, 21.6)], S0, clip='ear')
+    face = [(15.8, 12.0), (24.0, 9.6), (31.4, 10.2), (35.0, 13.6), (35.8, 19.0), (35.2, 24.0), (33.8, 28.4),
+            (30.4, 32.0), (24.6, 33.4), (19.6, 32.0), (16.8, 28.6), (15.8, 22.0), (15.4, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(31.6, 12.6), (35.0, 13.6), (35.8, 19.0), (35.2, 24.0), (33.8, 28.4), (32.0, 24.0), (32.4, 18.0)],
+           S1, clip='face')
+    p.fill([(18.4, 11.4), (26.0, 10.4), (26.4, 12.4), (19.0, 13.4)], S3, clip='face')
+    p.fill([(18.6, 15.2), (25.0, 15.0), (24.8, 18.4), (19.0, 18.2)], S1, clip='face')
+    p.fill([(29.4, 15.2), (33.4, 15.4), (33.2, 18.2), (29.6, 18.2)], S1, clip='face')
+    p.fill([(26.0, 16.0), (28.4, 16.0), (31.0, 21.0), (31.6, 23.6), (28.6, 24.6), (25.4, 23.6), (25.8, 21.0)],
+           S2, clip='face')                                                     # big rounded nose
+    p.fill([(28.4, 16.0), (29.2, 16.4), (31.8, 21.0), (32.0, 23.6), (30.0, 24.4)], S1, clip='face')
+    p.fill([(26.4, 20.8), (28.6, 20.6), (28.8, 22.4), (26.6, 22.6)], S3, clip='face')
+    # beard and moustache: grey-brown, lit on the near cheek, strands in the darker tone
+    beard = [(15.8, 21.0), (18.0, 24.4), (21.0, 26.0), (24.0, 25.6), (29.0, 25.6), (32.6, 25.6), (35.2, 22.0),
+             (35.2, 25.0), (34.0, 29.0), (30.4, 33.4), (24.6, 35.6), (19.4, 34.0), (16.6, 29.0)]
+    p.fill(beard, H1, tag='beard')
+    p.fill([(15.8, 21.0), (18.0, 24.4), (21.0, 26.0), (21.4, 31.0), (19.4, 34.0), (16.6, 29.0)], H2, clip='beard')
+    p.fill([(32.6, 25.6), (35.2, 22.0), (35.2, 25.0), (34.0, 29.0), (30.4, 33.4), (24.6, 35.6), (28.6, 31.4)],
+           H0, clip='beard')
+    for pts in ([(19.0, 27.0), (20.0, 32.0)], [(23.0, 29.6), (23.4, 34.0)], [(27.4, 29.6), (27.0, 34.0)]):
+        p.line(pts, H0, 0.5, clip='beard')
+    p.fill([(20.6, 25.0), (25.0, 24.2), (30.4, 24.4), (31.6, 26.4), (26.0, 25.8), (21.4, 26.6)], H1, tag='tache')
+    p.fill([(20.6, 25.0), (25.0, 24.2), (24.4, 25.4), (21.0, 25.8)], H2, clip='tache')
+    # thick hair swept back
+    hair = [(14.2, 13.6), (15.6, 7.0), (21.0, 3.4), (28.0, 3.0), (34.0, 5.6), (36.4, 11.0), (35.4, 13.4),
+            (31.4, 9.8), (25.0, 9.0), (19.0, 10.6), (16.4, 13.0), (15.6, 18.4)]
+    p.fill(hair, H1, tag='hair')
+    p.fill([(15.0, 11.0), (17.0, 6.6), (22.0, 4.0), (26.0, 4.0), (20.6, 6.6), (16.6, 11.0)], H2, clip='hair')
+    p.fill([(31.4, 9.8), (25.0, 9.0), (19.0, 10.6), (21.0, 8.0), (28.0, 7.0), (35.4, 10.0)], H0, clip='hair')
+    for pts in ([(18.0, 8.4), (25.0, 5.4), (31.0, 5.8)], [(17.0, 11.0), (22.0, 8.0)]):
+        p.line(pts, H0, 0.5, clip='hair')
+
+
+WICK_EXPR = {     # near eye (19, 16), far eye (29, 16), brows row 14, mouth (22, 27)
+    None: (['_kkkkk', 'kWDDWk', '_mmmm_'], ['kkkk', 'WDDk', '_mm_'], ['aaaaaa'], ['aaaa'], ['_______k', '_kkkkkk_']),
+}
+
+
+def wick_features(img, expr=None):
+    near, far, brow, fbrow, mouth = WICK_EXPR[expr]
+    _clear(img, 22, 27, 9, 2, 'b')
+    stamp(img, 19, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 22, 26, mouth)
+    put(img, 18, 17, 'm')                                               # crow's foot
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'ama', 'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife', 'vash', 'wren'}
+DONE = {'ama', 'brannock', 'corvane', 'fenwick', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'teo', 'tidewife', 'vash', 'wick', 'wren'}
 
 
 def express(key, base, expr):
@@ -1146,7 +1255,7 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'wick': (wick, wick_features), 'durrow': (durrow, durrow_features), 'vash': (vash, vash_features), 'ambry': (ambry, ambry_features), 'ama': (ama, ama_features), 'wren': (wren, wren_features), 'teo': (teo, teo_features), 'fenwick': (fenwick, fenwick_features), 'brannock': (brannock, brannock_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
 
 
 OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
