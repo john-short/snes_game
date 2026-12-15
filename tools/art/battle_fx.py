@@ -1005,7 +1005,7 @@ FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he g
     ('wait', 50), ('erase',), ('sink', 0, 1), ('wait', 12), ('end',))
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
     ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
-    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 31, 30, 24, 60), ('rect', 'glim_up', 6, 8),
+    ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 28, 20, 96), ('rect', 'glim_up', 6, 8),
     ('wait', 62), ('erase',), ('flash', 8, 8), ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
