@@ -167,41 +167,41 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 ASH_MAP = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 kk............................................kk
-k................k.............................k
-k...............dk.............k...............k
-k...............dk.............k...............k
-k...............aak...........ak...............k
-k..............kkak...........ak...............k
-k................aak.........abk...............k
-k...............aPak........abbk...............k
-k..............aPPak........abkk...............k
-k.............daPPPak......abbk................k
-k.............dPPPPadaak...abbk................k
-k.............aPPPPPadceaaacbbk................k
-k............aaPPPPdeeeedccbbbk................k
-k...........adaadddeeeeedcccbbk................k
-k..........acdddcddeeeeeddcccbk................k
-k..........acddcdcddeeeeeddccck................k
-k..........acccddccddeeeedddcck................k
-k..........accddccccddddddddcck................k
-k..........accddccccPdddddddcck................k
-k..........acdddcccckPccddddcck................k
-k..........adddccccckkkkcdddcck................k
-k..........kcddccccccYYkkccckkk................k
-k...........addcccccccYkweeeYYk................k
-k..........dddeccccccccwPweekdk................k
-k..........dddeeccccccwwwPweeedk...............k
-k..........dddeeeeccccwwwwwweeedk..............k
-k..........dddeeeeeccwwwwwwwweeek..............k
-k.........ddddeeeeeewwwwwwwwwweeek.............k
-k.........kdddeeeeeewwwwwwwwwwweedk............k
-k..........dddeeeeeeewwwwwwwwwwweedk...........k
-k..........kkdeeeeeeewwwwwwwwwwwwkHk...........k
-k............kdcbbbbbbkwwwwwwwwwwkkk...........k
-k.............kcccbbbbbbkkwwwwwwcckk...........k
-k..............acceebbbbbbccckkccckk...........k
-k............rrocceeddddbbbbbcccckk............k
-k.........rrrrrroceeddddddddbbbbbqqok..........k
+k.........k....................................k
+k.........k....................................k
+k.........ak..........ak.......................k
+k.........ak..........ak.......................k
+k.........aak.........ak.......................k
+k.........kaak.......abk.......................k
+k..........aak.......abk.......................k
+k..........aPak......abk.......................k
+k........daPPak.....abbk.......................k
+k........dPPPPadaak.abbk.......................k
+k........dPPPPPdceeaccbk.......................k
+k.......adPPPPdeeeedccck.......................k
+k......acdPPadeeeeeeddck.......................k
+k.....accdaddddeeeeeeddck......................k
+k.....accaddccddeeeedddck......................k
+k....acccdccdcccddddddddck.....................k
+k....acccccddcccccPdddddck.....................k
+k....accccdddcccckcPcddddbk....................k
+k....kccccdddcccckkkkcccdkkk...................k
+k.....accddddcccccYYkkceeYYk...................k
+k.....kccddddcccccccYkwwekeek..................k
+k......acdddcccccccccPwwwweeeek................k
+k......kccddcccccccccwPwwwwweeedk..............k
+k.......adddeeccccccwwwwwwwwwweeek.............k
+k.......ddddeeeeecccwwwwwwwwwwwweeek...........k
+k.......kdddeeeeeeewwwwwwwwwwwwwwwkHk..........k
+k........dddeeeeeeeewwwwwwwwwwwwwwwkkk.........k
+k.......ddddeeeeeeeewwwwwwwwwwwwwwwckk.........k
+k.......kdddeeeeeeeeewwwwwwwwwwwwwcck..........k
+k........ddddeeeeeebbbbkkkkkkkkkkkkkk..........k
+k........dddkkkbbbbbbbbbbbbbccckkkk............k
+k........kkkk..abbbbbbbbbbbbbbbk...............k
+k..............accebbbddddddbbbk...............k
+k............rrocceeddddddddbbbbok.............k
+k.........rrrrrroceeddddddddbbbboqook..........k
 k.....rrrrrrrrrqqceewwwwwddddbboqqqqqook.......k
 k..rrrrrrooqqqqqqoddwwwwwddddbbopppqqqqqook....k
 k.rrrrrqqooqqqqqqqoddwwwwdddbboppppppppqqqqook.k
@@ -246,7 +246,7 @@ SENN = ['#181018', '#424c66',
 SENN_EDITS = [(34, 26, 'wwwwwk'), (35, 26, 'ewwwk'), (36, 27, 'ewk'), (2, 13, '.....'), (3, 13, '.....'),
               (4, 13, '.cddk'), (5, 13, 'cdbadk')]
 ASH = ['#181018', '#424c66',
-       '#26262c', '#3e3e48', '#585864', '#767684', '#9696a4', '#c8c6c2',
+       '#2a2420', '#443a34', '#605248', '#7e6c5e', '#a08c7a', '#cabca8',   # grizzled ash-brown: not Osk's grey
        '#2a1416', '#4a2224', '#6e3632', '#94523e', '#e0a020', '#8a5a64', '#f0ece4']   # oxblood coat: not Osk's brown or the slate
 
 

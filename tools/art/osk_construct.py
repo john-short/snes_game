@@ -329,7 +329,7 @@ CANDIDATES = {
                   head=dict(muzzle=0.82, mw=1.2, mdepth=1.2, skull_w=1.12, ear=0.78, ear_spread=1.15)),
              dict(silver_bridge=True, neck=(15.0, 32.5), ruff=1.2, shoulder=36.5)),
     # Elder Ash: lean and long: narrow skull, long fine muzzle, tall close ears, a notched ear
-    'ASH': (dict(yaw=33, pitch=13, roll=6, scale=1.58, sx=1.0, cx=22.0, top=1.0,
+    'ASH': (dict(yaw=44, pitch=10, roll=-3, scale=1.58, sx=1.0, cx=22.0, top=1.0,      # turned further, head level
                  head=dict(muzzle=1.18, mw=0.85, mdepth=0.88, skull_w=0.9, ear=1.22, ear_spread=0.9)),
             dict(silver_bridge=False, neck=(16.5, 30.5), ruff=0.75, shoulder=36.5, notch=True)),
     'G': (dict(yaw=33, pitch=13, roll=6, scale=1.44, cx=22.0, top=3.0), dict(silver_bridge=False, neck=(16.5, 31), ruff=0.8)),
