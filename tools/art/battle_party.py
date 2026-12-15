@@ -63,7 +63,8 @@ class Paint(_Paint):
         return c
 
 W = H = 48
-NPOSES = 11
+NPOSES = 14
+PARTY_BANKS = [0xA5, 0xAB, 0xF1]   # $A5 Mira+Osk poses 0-10, tint, busts; $AB Pell+Tamsin 0-10; $F1 poses 11-13 of all four
 FRAME_TILES = 6
 FRAME_SIZE = FRAME_TILES * FRAME_TILES * 32
 
@@ -102,8 +103,8 @@ BATTLE_PAL = {
              '#e8fcf8'],                               # wand light
     'tamsin': ['#181018',
                '#a05c48', '#e0a880', '#f6d4b4',        # skin
-               '#141020', '#2c2840', '#686286',        # black hair, boots (r2: brighter sheen so the hair parts from the navy)
-               '#121626', '#2c3550', '#5a6684',        # naval navy: darker and greyer than Mira's sea-blue (ART_STYLE 2)
+               '#141020', '#3a3452', '#7c76a0',        # black hair, boots (r3: lighter mid and sheen so the head parts from the coat)
+               '#121626', '#2c3550', '#66738f',        # naval navy: darker and greyer than Mira's sea-blue (ART_STYLE 2); r3 lit plane up a step
                '#9c9cb4', '#e8e8e0',                   # white breeches
                '#8c5c1c', '#e8c050',                   # gold
                '#fcfcf4'],
@@ -178,7 +179,20 @@ POSES = [
     # 9 weak: down on one knee, head bowed, eyes heavy
     P(pel=(26, 37), nk=(23, 27), hd=(21, 21), tilt=-0.22, fe=(20, 33), fh=(17, 38), be=(28, 32), bh=(27, 38),
       fk=(19, 38), ff=(18, 46), bk=(29, 45), bf=(37, 46), eyes='tired', tail='tuck', w=-70),
+    # 10 breath: built from IDLE in pose_for
+    P(),
+    # 11 smear (battle party r3): mid-swing between wind-up and strike, the weapon level with the
+    #    shoulder and a blur arcing back over the head to where the wind-up held it (smear = that angle).
+    #    Frames 11-13 live in bank $F1 (BattlePartyPtr2), the rest in $A5/$AB.
+    P(pel=(24, 32), nk=(21, 21), hd=(19, 15), tilt=0.1, fe=(16, 23), fh=(10, 21), be=(27, 26), bh=(29, 30),
+      fk=(18, 38), ff=(14, 46), bk=(29, 40), bf=(33, 46), w=5, smear=125, tail='lash', mouth='open'),
+    # 12 follow-through: the swing carried past the target, weapon low in front, weight over the front foot
+    P(pel=(21, 33), nk=(16, 24), hd=(13, 19), tilt=0.3, fe=(13, 30), fh=(10, 36), be=(22, 28), bh=(26, 32),
+      fk=(14, 39), ff=(9, 46), bk=(29, 41), bf=(35, 46), w=-75, tail='lash'),
+    # 13 victory, second beat: built from 7 in pose_for (the weapon pumped down, body dipped, eyes shut)
+    P(),
 ]
+NPOSES_MAIN = 11      # poses 0-10 in $A5/$AB; 11-13 in $F1
 
 
 # Each hero's own stance for idle (merged over pose 0 and the breath frame).
@@ -196,15 +210,25 @@ IDLE = {
 # Per-hero tweaks for some shared poses (weapon angles that suit the weapon).
 POSE_EXTRA = {
     'mira': {1: dict(fe=(17, 25), fh=(12, 24), w=8)},
-    'tamsin': {1: dict(fe=(17, 22), fh=(11, 20), w=0), 3: dict(fe=(15, 22), fh=(9, 22), w=0, flash=True),
-               2: dict(fe=(24, 29), fh=(27, 31), w=10), 7: dict(fe=(20, 21), fh=(16, 15), w=100)},
-    'pell': {3: dict(pel=(22, 32), nk=(21, 21), hd=(19, 15), tilt=0.0, fe=(16, 23), fh=(10, 22), w=20, trail=True), 1: dict(fe=(18, 24), fh=(13, 25), w=15),
+    'tamsin': {11: dict(fe=(17, 23), fh=(11, 22), w=0, smear=-45, tail=None),   # snap up to aim
+               12: dict(pel=(26, 32), nk=(25, 21), hd=(24, 15), tilt=-0.15, fe=(19, 20), fh=(15, 14), w=40,
+                        smoke=True, mouth=None),                                   # recoil: arm kicked up, smoke
+               1: dict(fe=(17, 22), fh=(11, 20), w=0), 3: dict(fe=(15, 22), fh=(9, 22), w=0, flash=True),
+               2: dict(fe=(24, 29), fh=(27, 31), w=10),
+               # victory: pistol up by the shoulder, smoke curling off it, clear of the face (r3)
+               7: dict(fe=(29, 21), fh=(30, 14), w=95, be=(29, 26), bh=(28, 31), smoke=True)},
+    'pell': {3: dict(pel=(22, 32), nk=(21, 21), hd=(19, 15), tilt=0.0, fe=(16, 23), fh=(10, 22), w=20, smear=75),
+             11: dict(smear=150),
+             12: dict(fe=(14, 31), fh=(10, 35), w=-60), 1: dict(fe=(18, 24), fh=(13, 25), w=15),
              4: dict(fe=(18, 20), fh=(13, 16), w=45, be=(30, 23), bh=(33, 18), glow=False, wb=False),
              8: dict(fe=(21, 29), fh=(18, 26), be=(26, 29), bh=(23, 27), w=62),
              7: dict(fe=(22, 16), fh=(21, 9), w=95)},
-    'osk': {3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
+    'osk': {11: dict(fe=(20, 26), fh=(16, 27), w=-8, smear=None, streak=2),     # thrust: speed lines, no arc
+            12: dict(pel=(22, 33), nk=(18, 23), hd=(15, 18), tilt=0.2, fe=(17, 28), fh=(13, 30), w=-20),
+            3: dict(fe=(16, 26), fh=(12, 28), w=-15), 1: dict(fe=(18, 25), fh=(13, 27), w=10),
             2: dict(fe=(28, 22), fh=(32, 18)),
-            7: dict(fe=(20, 18), fh=(17, 11), w=80), 4: dict(wb=False, w=215),
+            # victory: the harpoon planted upright at his side, muzzle raised (r3: each hero their own)
+            7: dict(fe=(19, 27), fh=(15, 25), w=90, tilt=-0.3, mouth='open'), 4: dict(wb=False, w=215),
             6: dict(tilt=0.15, hd=(11, 40)), 9: dict(fe=(20, 31), fh=(17, 30), w=95), 8: dict(fe=(21, 28), fh=(18, 25), be=(26, 28), bh=(24, 26), w=60)},
 }
 
@@ -630,6 +654,14 @@ def pose_for(name, i):
                 x, y = p[k]
                 p[k] = (x, y + 1)
         return p
+    if i == 13:                # victory pump: the raised hand comes down 3 px, the body dips 1, eyes shut
+        p = pose_for(name, 7)
+        for k, dy in (('fh', 3), ('fe', 2), ('hd', 1), ('nk', 1), ('pel', 1), ('fk', 0.5), ('bk', 0.5)):
+            x, y = p[k]
+            p[k] = (x, y + dy)
+        p['eyes'] = 'shut'
+        p.pop('smoke', None)
+        return p
     p = dict(POSES[i])
     p.update(POSE_EXTRA.get(name, {}).get(i, {}))
     return p
@@ -653,7 +685,7 @@ def skeleton_points(name, i):
         for k in ('hd', 'nk', 'fe', 'be'):
             x, y = p[k]
             p[k] = (x, y - 1)
-    if i in (1, 3):                        # forward poses: keep the reaching weapon inside the frame
+    if i in (1, 3, 11, 12):                # forward poses: keep the reaching weapon inside the frame
         p = shifted(p, 4, 0)
     return p
 
@@ -759,6 +791,25 @@ def key_light(key):
     return tuple(min(255, int(v * f)) for v in (r, g, b))
 
 
+INK_LIFT = 42        # outline luma on dark backdrops (r3): the ink outline vanished into the dark
+
+
+def scene_palette(name, key):
+    """The palette the game loads for this hero on a backdrop whose mean colour is key: blended toward the
+    scene light (style guide 7) and a touch lower in dark scenes.  On dark backdrops (key luma < 70) the
+    outline lifts to a dark tone of the scene's own hue instead of near-black, so the figure keeps an edge
+    against the dark (party_backdrop_check.py measures it; r3 review: Tamsin vanished on dark stages)."""
+    kl = key_light(key)
+    lum = (key[0] * 3 + key[1] * 6 + key[2]) / 10
+    dark = 0.04 if lum < 60 else 0.02 if lum < 90 else 0.0   # r3: was 0.12 / 0.06, which sank the dark heroes
+    pal = tinted(name, kl, TINT, dark)
+    if lum < 70:
+        r, g, b = kl
+        f = INK_LIFT / max(1.0, (r * 3 + g * 6 + b) / 10)
+        pal[O] = tuple(min(255, int(c * f)) for c in (r, g, b))
+    return pal
+
+
 def cell_mask(c):
     """Bit per 16x16 cell (row-major) that has any pixel."""
     m = 0
@@ -804,17 +855,19 @@ def main():
     out = os.path.join(HERE, '..', '..', 'build')
     os.makedirs(os.path.join(out, 'gfx'), exist_ok=True)
     g = os.path.join(out, 'gfx')
-    datas = [b''.join(frame_bytes(f) for f in fr) for fr in frames]
+    datas = [b''.join(frame_bytes(f) for f in fr[:NPOSES_MAIN]) for fr in frames]
     for n, d in zip(HEROES, datas):
         open(os.path.join(g, f'battle_party_{n}.chr'), 'wb').write(d)
+    # attack smear, follow-through and the victory pump (r3) for all four, in $F1
+    extra = [b''.join(frame_bytes(f) for f in fr[NPOSES_MAIN:]) for fr in frames]
+    for n, d in zip(HEROES, extra):
+        open(os.path.join(g, f'battle_party_{n}_x.chr'), 'wb').write(d)
+    datas += extra
     open(os.path.join(g, 'battle_hurt.pal'), 'wb').write(gfx.palette_bytes(hurt_palette()))
     keys = scene_keys(out)
     tint = b''
     for k in keys:
-        kl = key_light(k)
-        lum = (k[0] * 3 + k[1] * 6 + k[2]) / 10
-        dark = 0.12 if lum < 60 else 0.06 if lum < 90 else 0.0   # night and dark scenes: a step lower (guide 7)
-        tint += b''.join(gfx.palette_bytes(tinted(n, kl, TINT, dark)) for n in HEROES)
+        tint += b''.join(gfx.palette_bytes(scene_palette(n, k)) for n in HEROES)
     open(os.path.join(g, 'battle_party_tint.pal'), 'wb').write(tint)
     open(os.path.join(g, 'battle_party_menu.chr'), 'wb').write(
         b''.join(menu_bust(n, fr[0]) for n, fr in zip(HEROES, frames)))
@@ -822,7 +875,8 @@ def main():
     open(os.path.join(g, 'battle_party_mask.bin'), 'wb').write(mask)
     with open(os.path.join(g, 'battle_party.asm'), 'w') as f:
         f.write('; generated by tools/art/battle_party.py\n')
-        f.write(f'BP_FRAME_SIZE = {FRAME_SIZE}\nBP_CHAR_SIZE = {FRAME_SIZE * NPOSES}\nBP_NPOSES = {NPOSES}\n')
+        f.write(f'BP_FRAME_SIZE = {FRAME_SIZE}\nBP_CHAR_SIZE = {FRAME_SIZE * NPOSES_MAIN}\n'
+                f'BP_NPOSES = {NPOSES}\nBP_NMAIN = {NPOSES_MAIN}\n')
         f.write('.org $A58000\n')
         for n in HEROES[:2]:
             f.write(f'BattleParty_{n}:\n.incbin "gfx/battle_party_{n}.chr"\n')
@@ -839,6 +893,13 @@ def main():
         f.write('; long pointers to each hero\'s frames (4 bytes per hero id)\nBattlePartyPtr:\n')
         for n in HEROES:
             f.write(f' .dl BattleParty_{n}\n .db 0\n')
+        f.write('; poses BP_NMAIN.. (smear, follow-through, victory pump) of each hero, 4 bytes per hero id\n'
+                'BattlePartyPtr2:\n')
+        for n in HEROES:
+            f.write(f' .dl BattlePartyX_{n}\n .db 0\n')
+        f.write('.org $F18000\n')
+        for n in HEROES:
+            f.write(f'BattlePartyX_{n}:\n.incbin "gfx/battle_party_{n}_x.chr"\n')
     try:
         preview(frames, os.path.join(out, 'battle_party_preview.png'))
     except ImportError:

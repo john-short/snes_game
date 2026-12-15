@@ -98,7 +98,8 @@ def pose_of(name, i):
         ik[s + '_shin'] = (tgt, _bend(sk, base, s + '_thigh', s + '_shin', tgt, knee))
     if w is None and 'weapon' in sk.bones:
         pass
-    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail') if k in p}
+    misc = {k: p[k] for k in ('eyes', 'mouth', 'tail', 'glow', 'flash', 'wb', 'trail', 'smear', 'streak', 'smoke')
+            if k in p}
     pose = Pose(pel, abs=ab, ik=ik, tilt=p['tilt'], w=w, pose_i=i, **misc)
     if i == 6:                          # lying: feet point along the body, not level
         pose.abs['f_foot'] = pose.abs['b_foot'] = -60
@@ -229,7 +230,9 @@ def weapon_post(f, kind):
     perp = (u[1], -u[0])
     if perp[1] > 0:
         perp = (-perp[0], -perp[1])
-    rp = (round(perp[0]), round(perp[1]))
+    # the second line of a 2 px weapon sits one pixel off along the axis nearest the perpendicular:
+    # a diagonal offset left a gap every other pixel and read as a ladder (review r3)
+    rp = (0, -1) if abs(perp[1]) >= abs(perp[0]) else ((1 if perp[0] > 0 else -1), 0)
     rn = (-rp[0], -rp[1])
 
     def go(fr):
@@ -243,7 +246,7 @@ def weapon_post(f, kind):
             ray(fr, guard, u, 1, 11, LT, rn, CO[2])
             cleanup.put(fr, *P(guard, 11.5), CO[2])
         elif kind == 'harpoon':
-            ray(fr, hand, u, -9, 11, AC[0], rp, AC[1])
+            ray(fr, hand, u, -9, 11, AC[0], rp, TR[1])     # dark wood, iron sheen: off the mustard oilskin (r3)
             tip = P(hand, 11)
             ray(fr, tip, u, 0.5, 5, LT, rn, HR[1])
             cleanup.put(fr, *P(P(tip, 2.5), 0, perp, 2), LT)
@@ -267,13 +270,13 @@ def weapon_post(f, kind):
             cleanup.put(fr, tip[0] - 2, tip[1] - 2, LT); cleanup.put(fr, tip[0] + 2, tip[1] - 2, CO[2])
         elif kind == 'pistol':
             # an L: steel barrel forward, brass lock on top, a wooden grip angled down and back
-            ray(fr, P(hand, 0, perp, 1), u, 0, 7.5, CO[2], rp, HR[2])
-            cleanup.put(fr, *P(P(hand, 8.0), 0, perp, 1), O)
+            ray(fr, P(hand, 0, perp, 1), u, 0, 9, LT, rp, TR[0])   # bright steel: the navy barrel was a stub (r3)
+            cleanup.put(fr, *P(P(hand, 9.5), 0, perp, 1), O)
             cleanup.put(fr, *P(P(hand, 0.5), 0, perp, 2.4), AC[1])
             g = (-u[0] * 0.5 - perp[0] * 0.85, -u[1] * 0.5 - perp[1] * 0.85)
             ray(fr, P(hand, 0, perp, 0.5), g, 0, 2.5, AC[0])
             if f.pose.get('flash'):                  # muzzle flash on the shot
-                m = P(P(hand, 9.5), 0, perp, 1)
+                m = P(P(hand, 11.0), 0, perp, 1)
                 for dx, dy, c in ((0, 0, LT), (-1, 0, LT), (1, 0, AC[1]), (0, -1, AC[1]), (0, 1, AC[1]),
                                   (-2, 0, AC[1]), (-1, -1, AC[0]), (-1, 1, AC[0]), (-3, 0, AC[0]),
                                   (-2, -2, AC[1]), (-2, 2, AC[1])):
@@ -545,6 +548,80 @@ def draw_tamsin(f):
     arm(f, 'f', CO, SK, cuff=[LT, LT, LT])
 
 
+SMEAR_COL = {'mira': lambda: (LT, CO[2], CO[1]), 'osk': lambda: (LT, HR[2], HR[1]),
+             'pell': lambda: (LT, CO[2], CO[1]), 'tamsin': lambda: (LT, TR[0], TR[0])}
+
+
+def motion_post(f):
+    """Motion accents of the attack frames (battle party r3), stamped before the weapon so it sits on top:
+      smear=W   a filled arc swept from the weapon angle W (pose units: screen angle 180+W) to the
+                weapon's angle now, brightest at the blade and breaking into a checker at its tail
+      streak=N  thrust: N speed lines trailing behind the weapon tip along the shaft
+      smoke=1   a powder puff drifting up from the muzzle (pistol follow-through)"""
+    if 'weapon' not in f.J:
+        return
+    hand = f.J['f_fore']
+    a_cur = f.J.angle('weapon')
+    u = (math.cos(math.radians(a_cur)), math.sin(math.radians(a_cur)))
+    core, mid, tail = SMEAR_COL[f.name]()
+    length = {'mira': 13.0, 'osk': 20.0, 'pell': 11.5, 'tamsin': 9.5}[f.name]
+    sm = f.pose.get('smear')
+    if sm is not None:
+        a_from = 180 + sm
+        span = (a_cur - a_from + 180) % 360 - 180           # signed sweep, the short way round
+        span *= 0.8                                        # the blur fades before the wind-up angle
+
+        def arc(fr, hand=hand, a_cur=a_cur, span=span):
+            for y in range(H):
+                for x in range(W):
+                    dx, dy = x + 0.5 - hand[0], y + 0.5 - hand[1]
+                    r = math.hypot(dx, dy)
+                    d = (a_cur - math.degrees(math.atan2(dy, dx)) + 180) % 360 - 180   # behind the blade
+                    t = d / span if span else 9
+                    if not 0.0 < t <= 1.0:
+                        continue
+                    # a crescent traced by the outer part of the weapon: 4 px thick at the blade, 1 px at its tail
+                    thick = 4.2 - 3.2 * t
+                    if not length - thick <= r <= length + 0.7:
+                        continue
+                    if t < 0.3:
+                        c = core if r > length - 2.2 else mid
+                    elif t < 0.6:
+                        c = mid
+                    elif (x + y) % 2 == 0:
+                        c = tail
+                    else:
+                        continue
+                    if fr[y][x] == 0:
+                        fr[y][x] = c
+        f.pre.insert(0, arc)
+    n = f.pose.get('streak')
+    if n:
+        perp = (-u[1], u[0])
+
+        def streaks(fr, hand=hand, u=u, perp=perp):
+            # lines beside the shaft from near the head back past the hand (a = from the tip, b = length)
+            for j, (off, a, b) in enumerate(((-4.5, 7, 8), (4.0, 10, 6), (-7.0, 12, 5))[:n]):
+                for k in range(0, int(b * 2)):
+                    d = length - a - k / 2
+                    x = hand[0] + u[0] * d + perp[0] * off
+                    y = hand[1] + u[1] * d + perp[1] * off
+                    xi, yi = int(x), int(y)
+                    if 0 <= xi < W and 0 <= yi < H and fr[yi][xi] == 0 and (k < b or (xi + yi) % 2):
+                        fr[yi][xi] = mid if k < b else tail
+        f.pre.insert(0, streaks)
+    if f.pose.get('smoke'):
+        tip = (hand[0] + u[0] * (length + 1.5), hand[1] + u[1] * (length + 1.5))
+
+        def smoke(fr, tip=tip):
+            for cx, cy, rr, c in ((0, -1, 1.6, TR[0]), (1.5, -4, 2.0, TR[1] if False else TR[0]), (3.5, -7.5, 1.6, LT)):
+                for y in range(H):
+                    for x in range(W):
+                        if math.hypot(x + 0.5 - tip[0] - cx, y + 0.5 - tip[1] - cy) <= rr and fr[y][x] == 0:
+                            fr[y][x] = c
+        f.post.append(smoke)
+
+
 def glow_post(f):
     """Cast: a light gathered in the open free hand (3x3, white core)."""
     if not f.pose.get('glow'):
@@ -569,6 +646,7 @@ def render_frame(name, i):
     f = Fig(name, i)
     DRAW[name](f)
     glow_post(f)
+    motion_post(f)
     pal = BP.pal16(name)
     raw = reduce.average(f.hi, pal, GROUPS, keep=KEEP, bg_rgb=pal[O])
     c = cleanup.orphans(raw, protect=KEEP)
