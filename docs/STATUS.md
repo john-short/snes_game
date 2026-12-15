@@ -267,6 +267,9 @@ What changed and why: docs/ECONOMY.md.
 - Boss pass (Dec 15): more HP for the Index Engine, Vash, Argus, Roc, Mire Mother, Prime Lens and Orme; every boss
   wins 100% over 20 seeds (`boss_balance.py`), median HP left 55-86%. Raising boss attack only added random wipes
   with the healing bot, so fights got longer rather than spikier. Table in docs/ECONOMY.md "Boss tuning".
+- Boss round 2 (Dec 15): `boss_balance.py --human` (heals late, few items) is the tuning policy; Bilge Queen,
+  Proctor-General, Argus buffed, Warden face HP +20%; every boss 100% over 20 seeds, most leave 38-66% HP. Gate camp
+  sells a Gunner Coat for Tamsin instead of the Sea Carbine (weaker than Corvane's gift). docs/ECONOMY.md round 2.
 - Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
