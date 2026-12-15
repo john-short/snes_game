@@ -51,7 +51,18 @@ writes in place of the generated face. Expression variants take the generated ex
 wherever that expression left the generated face unchanged, so brows, eyes and mouths still move. To finish a face:
 run `cast_construct.py OUTDIR`, copy `OUTDIR/<key>.txt` into `MAPS`, then redraw hair silhouette and clusters by
 hand (light upper-left: `c` lit clusters, `b` mid, `a` partings and the shadow edge, `k` on the bottom/right
-silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, ilse, ambry, wick, teo, rhee, wren, ama, tobiah.
+silhouette). Finished: mira, pell, tamsin, orla, solenne, sallow, corvane, hob, ilse, ambry, wick, teo, rhee, wren, ama, tobiah, vash, durrow, brannock, hannah,
+fenwick, orme, tidewife (every human speaker). Eyes on finished faces are three rows: a `k` lid, white-iris-white
+(`WDW`, `WyW`...) and a lower row with the pupil. Wick follows Interlude B ("broad and grey-bearded"); Tamsin's
+coat is the darker naval navy of docs/ART_STYLE.md section 2, so she separates from Mira's sea blue.
+r9: every finished face has its own eye style and mouth (applied once to the maps: almond, round, level,
+hooded, narrow, old, spectacles); the portrait backdrop is slate `#424c66` (`NAVY` in cast_construct, the wolves'
+palettes too), not the box navy, so navy coats stand off it; `rims()` lifts the shoulder line under the outline one
+cloth tone, the back edge of the face one skin tone, and shades the underside of the jaw.
+r10: look-alike pairs split by structure and colour: per-face interior noses (straight, snub, broken, long, hook,
+button), brow weight, jutting chin (Brannock), freckles and chestnut hair (Hannah), hollow cheek (Tobiah), darker
+pepper hair (Wick); Ash has a torn ear, a scar through the eye and an oxblood coat (osk_portrait ASH/ASH_EDITS).
+Pushing the nose past the far cheek silhouette at this yaw reads as a growth, not a nose: keep noses interior.
 `cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow
@@ -105,6 +116,16 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    floor and one palette (unify then builds palette 7 per tileset, which is why dressed rooms have a tileset each).
    `glow` inlays lighten the floor round a fire. Big wall features: `portrait_*` (32 px), `starchart_big/_wide`,
    `fireplace_big` (48 px). Keep script objects (signs, chests, NPC spots, triggers) on free or matching cells.
+   Roofs: `ts_fort.gable_roof(w, h, 'slate'|'thatch', ridge=px or fraction, chimneys, ox)` is a decal laid over a
+   building's mass (short lit north slope, ridge, coursed south slope, barge boards, eave over the face); it is
+   x-periodic at 16 px of absolute x (`ox` = the decal's x), so give every roof in a room the same top phase and
+   ridge in px and they share tiles. `ts_tower.cone_roof` thatches a round house. Wall kind `hull` (`hull_strip`)
+   is a ship's side from inside (frames, strakes); feature `porthole`; spec `rim='wood'` swaps the granite kerb for
+   planking. `quay_kerb(w, gap)` is a quay edge with steps down. More fort_dress pieces: `handcart`, `dummy`,
+   `sandbags`, `bollard`, `rope_coil`, `net_heap`, `nest`.
+   Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
+   `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
+   only for sets whose PROP_SETS / ts_tower.PROPS name them. Maps place them on plain floor cells only.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
    texture of the map's shared `void` metatile; a cell becomes `m` only if it matches it, so roofs over a sea map
    stay painted), `face_in` (faces only inside these shapes: a building on an islet; the coast gets none),
@@ -364,7 +385,7 @@ Pose flags read by battle_rig: `glow` (a light in the front hand), `wb` (the wea
 idle/ready, guard/weak and cast/wind-up at 1x, and the red hurt flash alone doesn't sell a hit.
 `battle_party.draw(name, pose)` is the older direct 1x painter, kept for before/after sheets.
 Slots: `PartyPosX`/`PartyPosFeet` (battle.asm) put the four in a checker of two columns 38 px apart and rows about 21 px
-apart (42-44 px within a column, a figure plus ears), feet on the backdrop floor (y 94-158). Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
+apart (42-44 px within a column, a figure plus ears), feet rows 92, 113, 134, 152: the last stands on the status window's top edge (y 152, `BTS_WROW` in bt_draw.asm), so keep every foot row at or above it. Keep the column gap at least the step-forward (`BtAttackAnim`, 14 px)
 plus half a figure, or a back-column striker walks through a neighbour.
 Scale: the heroes are the yardstick. People and person-sized enemies stand at most 1.35x a hero (54 px); human bosses
 at most 1.5x (60 px). `painted.HUMAN_HEIGHT` sets the target height per art key and `painted.scaled` re-paints the
@@ -460,6 +481,8 @@ Add a `#sfx name` section to `assets/audio/sfx.mml`. SFX play at a fixed tempo (
 ## Text and font
 The font is drawn in `tools/art/font.py`: an 8x8 fixed font for menus, plus variable-width glyphs for dialogue (9 bytes per char: advance + 8 rows).
 Only ASCII `$20-$7F` exists, so keep text to plain ASCII (no smart quotes or dashes).
+The VWF font also has codes `$80-$83` (`VWF_ICONS`: poison, sleep, swallowed, KO icons, drawn from the UI tiles) for
+the battle status canvas; strings never contain them.
 
 - Tileset ground `patterns` may set `'mirror': True`: mapc lays hash-chosen block columns mirrored left-right
   ('<cell>~h', no new tiles). Seamless because a mirrored block meets its neighbours edge to matching edge, and the

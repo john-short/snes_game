@@ -304,6 +304,25 @@ MnDrawMember:
  sta t0
  lda m_tmp+6
  sta t1
+ ; a fallen or poisoned member shows that in place of the level (on its own
+ ; row under the name it touched the name and the HP line: VWF rows are full)
+ ldx m_tmp+2
+ lda chars+CHR_HP,x
+ bne +
+ MATTR PAL_GREY
+ LPTR MStrKO, ptr0
+ bra @stword
++
+ lda chars+CHR_STATUS,x
+ and #ST_POISON
+ beq @lv
+ MATTR PAL_BLUE
+ LPTR MStrPoison, ptr0
+@stword:
+ jsl PrintStr
+ MATTR PAL_WHITE
+ bra @lvdone
+@lv:
  MATTR PAL_GOLD
  LPTR MStrLv, ptr0
  jsl PrintStr
@@ -313,6 +332,7 @@ MnDrawMember:
  lda chars+CHR_LEVEL,x
  ldx #2
  jsl PrintNum
+@lvdone:
  ; HP / LP lines
  lda m_tmp+6
  inc a
@@ -340,31 +360,6 @@ MnDrawMember:
  lda chars+CHR_MLP,x
  sta m_tmp+14
  jsr MnPrintGauge
- ; status (under the name)
- lda m_pcol
- clc
- adc #8
- sta t0
- lda m_tmp+6
- inc a
- sta t1
- ldx m_tmp+2
- lda chars+CHR_HP,x
- bne +
- MATTR PAL_GREY
- LPTR MStrKO, ptr0
- jsl PrintStr
- MATTR PAL_WHITE
- rts
-+
- lda chars+CHR_STATUS,x
- and #ST_POISON
- beq +
- MATTR PAL_BLUE
- LPTR MStrPoison, ptr0
- jsl PrintStr
- MATTR PAL_WHITE
-+
  rts
 
 ; "HP cur/max" at col m_pcol+8, row t1 (values from col m_pcol+11, 4 digits

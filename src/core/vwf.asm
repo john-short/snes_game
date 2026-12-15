@@ -552,10 +552,33 @@ VwfNmiUpload:
  .i16
  ldx vwf_lo
  cpx vwf_hi
+ beq @one
+ bcc @one
+ ; nothing in the main range: the battle status canvas's own range
+ lda bg3_alt
+ beq @none
+ ldx vwf_lo2
+ cpx vwf_hi2
  beq +
- bcc +
- rts
+ bcs @none
 +
+ A16
+ lda vwf_lo2
+ sta vwf_lo
+ lda vwf_hi2
+ sta vwf_hi
+ A8
+ jsr @one
+ A16
+ lda vwf_lo
+ sta vwf_lo2
+ lda #1
+ sta vwf_lo
+ stz vwf_hi
+ A8
+@none:
+ rts
+@one:
  A16
  lda vwf_hi
  sec

@@ -622,11 +622,19 @@ What changed and why: docs/ECONOMY.md.
   (cols 14-31), item and Art names stay visible. P2-16: the battle Arts/Item lists show the description of the
   entry under the cursor in a strip under the list. P3-20: the battle status shows icons for poison, sleep,
   swallowed and KO. The inn's "HP and LP fully restored" box is VWF (P3-19).
-- Open: 16 px rows in the battle status box (no BG3 tiles or screen rows to spare: the status box is 6 interior
-  rows for a header + 4 members; needs a BG3 VRAM relayout in battle or dropping the header); overscan (P2-17):
+- Open: overscan (P2-17):
   windows still start at row 0, but no text sits on row 0 or row 27, only window frames, so all text is inside
   the 8 px safe margin; one portrait source (P2-11, portraits thread); the shop window join (P3-18): stacked windows
   now share one border row/column (shop, description windows) instead of doubled frames.
+- Round 3 (Dec 14): battle VRAM relayout: the BG3 map moves to `$5400` in battle, freeing 128 BG3 tiles; the
+  status window is rows 19-27 (top edge y 152) with a gold HP/LP header and the members 12 px apart on one VWF
+  canvas (cursor for the active member, ailment icons as VWF glyphs); the command box grows to 6x7 with 11 px
+  rows. Party feet 92/113/134/152 (the last on the window edge), the Argus Mode 7 band ends at line 151 and
+  `FX_STAGE_BOT` is 152. Main menu: Fallen / Poison show in place of the level (the line under the name touched
+  the name and HP). Title: a dusk gradient (HDMA COLDATA subtract, halved on the credit band) so the menu and
+  credits read over the sea and the moon's reflection. File screen: a 3-line list (File n, Chapter n, time) and a
+  detail panel for the selected file: chapter title, the four party faces (dialogue portraits), names and levels,
+  location, time and gold. The chapter comes from story flags (`FsChapFlags`: arrival or the previous end).
 - Round 2 tests: chain Ch1 to Rime exit 0 on the branch merged with dev 0fb9653 (levels 6/11/16/23/28/36/38/40);
   pytest 44 passed; bsnes shows the VWF menus correctly.
 - Tests: chain Ch1-6 exit 0 on the merged ROM; bsnes: options persist over a reset, save to an empty file, the
@@ -685,7 +693,7 @@ What changed and why: docs/ECONOMY.md.
   are painted in `tools/art/painted_ch6b.py`, and so is the Rime frost trio (Ice Wisp and Rime Walker are rimed
   recolours of the Prism Wisp and Mirror Knight, the Rime Seal is new). Still sculpt and not reachable: seabed and
   clock groups, Admiral Corvane, the Warden (Ch7-8 builders).
-- P1-2: battle party in a 2-column checker (`PartyPosX` 186/224, feet 104-158 every 18 px); step-forward 14 px.
+- P1-2: battle party in a 2-column checker (`PartyPosX` 186/224, feet 92/113/134/152 since the UI round 3 relayout); step-forward 14 px.
 - P1-3: skirts and coats walk on 3 frames (`chars._hem_step`), all grown-ups bob 1 px (`chars.bob`).
 - P1-4: Teo has a diver's mask and his own build (not Pell's sheet), Wren a white veil (not Sallow's hood), Ada and
   Nell no longer clone villagers, Hask's Varrin wear brown/silver/dark/grizzled fur and their own clothes.
@@ -881,6 +889,28 @@ What changed and why: docs/ECONOMY.md.
 
   Battles come on top (a human fight is roughly 30-60 s, so 200 fights add ~1.5-3 h). Ch5 is ~54 min plus 26
   fights (~15-25 min) against the plan's 75 min. Reading varies by a few minutes between runs (catches, retreats).
+
+## Chapter 5 field art and the Ch6 shore maps (Ch5 r2 open art, Dec 14; shots milestones/ch5-field-art)
+- Fort yard: pitched slate roofs on the barracks and armoury blocks (`ts_fort.gable_roof` decal; the flat roof read
+  as an empty tray), a drill ground of straw men, a hand cart, stores under a tarp, the musket rack, a trough,
+  sandbags. The parade square, the marines' beats (x14, x41, y16) and the gate lanes stay open.
+- Fort gate: the two big mud ellipses (read as pits at night) are gone; puddles by the road, sandbagged posts at the
+  bastions' feet, a cart at the gate, a tarp stack, a barrel.
+- Seagate: a quay over the mud where the sea was (`quay_kerb` decal with steps down, floor kind `mud`), bollards, a
+  boat on its side in the mud, a heaped net, the tide's last puddles.
+- The Kestrel's cabin is painted (`ts_fort` room `kestrel`, tileset `fort_kestrel`): hull frames and strakes
+  (wall kind `hull`), three brass ports, Tamsin's table and log, the sea chest, the cot, cargo shifted when she
+  heeled, the nest in the straw, the moon down the hatch. Signs and triggers kept; the chest moved to (13, 8).
+- The Shoals: the causeway's interior cells vary (`full@1..3`, `ts_seabed.broken_slab_var`), so straight runs no
+  longer repeat every 16 px (the 2:1 slope pieces still use the one texture).
+- Hask: square-cornered longhouses with gable thatch (x-periodic, so roofs share tiles), the round house under a
+  thatch cone (`ts_tower.cone_roof`), tide pools, and shore props (`fishrack`, `netpoles`, `boat_up`, `reefhead`,
+  `pots`, `baskets`; `SHORE_PROPS` in ts_fort, only in sets that name them).
+- Skerry isle: fire coral at the crags' feet, the keepers' boat on the black sand, slag, a rope coil.
+- Not changed: Gale Rock (its tileset is at 1002 of 1024 tiles; the turrets want cone roofs once tiles are freed),
+  the dressed fort interiors (archive thread), Corvane's quarters/barracks (already dressed).
+- Tile budgets after this pass: fort_yard 993, fort_out 906, fort_sea 904, fort_kestrel 451, hask 1003,
+  skerry_out 1008 (limit 1024).
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
