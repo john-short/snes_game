@@ -6,7 +6,7 @@ after the walk bob), so it keeps the sheet's palette, outline and costume:
 
   kneel     down view, 4 px lower: the legs fold under (head and torso kept)
   sit       side view (facing left), lowered, the thighs out in front
-  lie       on the back, face up: the side frame shortened to 16 rows and turned
+  lie       on the back, seen from above: the front frame squeezed to 16 rows and turned
   armsup    down view, both arms raised beside the head
   lookup    down view, eyes raised a pixel
   hurt      down view, head knocked a pixel aside and down, eyes squeezed shut
@@ -128,18 +128,27 @@ def sit(down, side, up):
 
 
 def lie(down, side, up):
-    # the side view laid down, face up, head to the right: a squeezed head (6 of its 10 rows) so the body and
-    # boots keep their length (sprite review r2: the old 10-row head made a blob at 1x), and a ground shadow
-    keep = [0, 2, 4, 5, 7, 9][:HEAD_ROWS] + [HEAD_ROWS + i for i in (1, 2, 3, 4)] + [WAIST + i for i in (0, 2, 4, 5, 6)]
-    rows = [side[y] for y in keep]
-    n = len(rows)
-    x0 = (W - n) // 2
+    # the front view laid down on its back, head to the right, seen from above: the whole width of the body
+    # (face, both arms, both legs) runs along the cell (sprite review r3 P2-8: the turned side view was only
+    # ~9 px deep, so at 1x it read as a block with a hair wedge). 24 rows squeeze to 16 columns: 7 head rows,
+    # 5 of the torso, 4 of the legs and feet; a ground shadow under it.
+    feet = _feet_row(down)
+    legs = list(range(WAIST + 1, feet))
+    keep = [0, 2, 3, 5, 6, 7, 9][:HEAD_ROWS] + [HEAD_ROWS + i for i in (0, 1, 3, 4)] + [WAIST] + \
+        [legs[i] for i in (1, len(legs) // 2, len(legs) - 2, len(legs) - 1)]
+    rows = [down[y] for y in keep]
+    n = len(rows)                                        # 16
+    xs = [x for x in range(W) if any(r[x] for r in rows)]
+    lo, hi = (min(xs), max(xs)) if xs else (0, W - 1)
+    depth = hi - lo + 1
+    top = max(4, H - 3 - depth)                          # lie on the floor: the body's far side at the top
     out = _blank()
-    for x in range(n):                                   # rows[i] becomes column x0 + n - 1 - i
-        for y in range(W):
-            v = rows[n - 1 - x][y]
-            if v and 8 + y < H - 1:
-                out[8 + y][x0 + x] = v
+    for x in range(n):                                   # rows[i] becomes column n - 1 - i (head at the right)
+        r = rows[n - 1 - x]
+        for k in range(depth):
+            v = r[lo + k]
+            if v and top + k < H - 1:
+                out[top + k][x] = v
     out = _outline(out)
     bottom = max((y for y in range(H) if any(out[y])), default=H - 2)
     if bottom + 1 < H:                                   # a 1-row shadow under the body
