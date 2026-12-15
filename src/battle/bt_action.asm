@@ -671,11 +671,11 @@ BtActionEnd:
  .ai16
  lda #36
  jsr BtWait
- jsr BtBossDeaths
  jsr BtClearPopups
  jsr MsgHide
  jsr BtFrame               ; the numbers leave OAM with the caption (no frame ran
                           ; until the next caption: FX review r4 lingering numbers)
+ jsr BtBossDeaths          ; after the caption: it stayed up through a boss's whole exit (review r5)
  jsr BtDrawStatus
  rts
 

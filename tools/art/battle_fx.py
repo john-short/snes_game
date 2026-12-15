@@ -821,7 +821,7 @@ FX['aim'] = S(
     ('wait', 4), ('spawn', 'hit'), ('hitflash', 8), ('shake', 10), ('wait', 14), ('pose', 0), ('end',))
 FX['deadeye'] = S(
     # the world narrows to the mark while she aims (a closing spotlight), then one shot
-    ('pose', 2), ('win', 1, W_CONE, 22, 0, 0), ('tint', SUB_STAGE, 0x20, 14, 14, 12, 10),
+    ('pose', 2), ('win', 1, W_CONE, 26, 0, 0), ('tint', SUB_STAGE, 0x20, 10, 10, 8, 10),   # (lighter: r5 P2-10)
     ('spawn', 'aim'), ('wait', 28), ('pose', 3), ('sfx', 'MUSKET'), ('spawn', 'muzzle'), ('flash', 24, 3),
     ('wait', 3), ('spawn', 'crit'), ('spawn', 'critspk'), ('hitflash', 14), ('shake', 20), ('quake', 3, 10),
     ('wait', 18), ('untint', 8), ('wait', 8), ('winoff',), ('pose', 0), ('end',))
@@ -928,8 +928,9 @@ FX['stop'] = S(   # the hands jar, the stage greys, three ticks each slower, sti
     ('tint', SUB_STAGE, CW_ALL, 9, 9, 7, 30), ('sfx', 'SWING'), ('m7jolt', 14, -4, 2), ('quake', 2, 3), ('wait', 12),
     ('sfx', 'SWING'), ('m7jolt', 9, 3, 2), ('quake', 2, 3), ('wait', 20), ('sfx', 'SWING'), ('m7jolt', 5, -2, 2),
     ('quake', 1, 3), ('wait', 40), ('sfx', 'CLASH'), ('flashslot', 6), ('rect', 'bshard', 12, 2), ('quake', 3, 10),
-    ('m7jolt', -40, 0, 8), ('wait', 8), ('m7jolt', -60, 0, 8), ('wait', 20),
-    ('untint', 30), ('wait', 30), ('end',))
+    ('rect', 'bspark', 8, 3), ('m7jolt', -40, 0, 8), ('wait', 8), ('m7jolt', -60, 0, 8), ('wait', 20),
+    # and it stays dark into the fade-out: untinting brought the whole gold face back for a second (review r5 P1-3)
+    ('tint', SUB_STAGE, CW_ALL, 18, 18, 16, 40), ('wait', 40), ('end',))
 # the song (FX_SING1-4, BtActSing): each verse a bigger kept light leaves Orla
 FX['sing1'] = S(
     ('spawn', 'glim_up'), ('tint', ADD_STAGE, CW_ALL, 4, 3, 1, 12), ('wait', 24), ('spawn', 'glim_spk'),
@@ -1005,7 +1006,9 @@ FX['crit'] = S(   # a warm stage add, not a white flash over everything: an enem
 
 # boss deaths run with fx_slot = the boss; each ends erased
 def boss_common_end():
-    return [('flash', 31, 1), ('wait', 1), ('erase',), ('flash', 31, 14), ('untint', 24), ('wait', 26),
+    # the white-out peaks for a frame, then a warm 2/3 white for 6 (14 frames of pure white over a blank
+    # stage read as harsh: review r5 P2-7)
+    return [('flash', 31, 1), ('wait', 1), ('erase',), ('flash', 20, 6), ('untint', 24), ('wait', 26),
             ('mosaic', 0, 1), ('end',)]
 
 
@@ -1037,18 +1040,19 @@ FX['bd_ghost'] = S(     # undead: fades to a pale ghost and unravels upward into
     ('flashslot', 20), ('sfx', 'DARK'), ('paltint', 20, 22, 31, 30), ('wave', 3, 70),
     ('rect', 'bwisp', 10, 5), ('wait', 20), ('sfx', 'DISSOLVE'), ('shred', 60, 1),
     ('tint', SUB_STAGE, CW_ALL, 6, 6, 2, 20), ('wait', 62), ('untint', 20), ('wait', 20), ('end',))
-FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he goes down on one knee
-    # (review r4: 12 px read as standing, and the fade to near black as a silhouette that vanished. Now
-    # he sinks 22 px - the legs fold under the band's bottom edge - holds there, dims only toward the deck's
-    # brown, and goes on a soft half flash)
-    ('flashslot', 16), ('sfx', 'CLASH'), ('rect', 'bspark', 4, 3), ('quake', 2, 10), ('wait', 18),
-    ('sfx', 'THUD'), ('sink', 22, 20), ('rect', 'dustbig', 2, 8), ('quake', 1, 8), ('wait', 56),
-    ('paltint', 12, 9, 7, 40), ('wait', 40), ('flash', 10, 8), ('wait', 2), ('erase',), ('sink', 0, 1),
-    ('wait', 14), ('end',))
+FX['bd_yield'] = S(     # a duel lost, not a death: the blade knocked away, he sags and is gone
+    # (review r5: the 22 px sink read as half-buried, the big dust as a checker dither, and the flash came after
+    # he'd gone; ~80 idle frames after the number. Now a small drop, light dust, then a soft bottom-up fade
+    # with the flash while he's half there; no palette dim: it read as a silhouette again)
+    ('flashslot', 16), ('sfx', 'CLASH'), ('rect', 'bspark', 4, 3), ('quake', 2, 10), ('wait', 12),
+    ('sfx', 'THUD'), ('sink', 6, 10), ('rect', 'dust', 2, 6), ('quake', 1, 8), ('wait', 24),
+    ('shred', 26, 2), ('wait', 10), ('flash', 10, 6), ('wait', 18),
+    ('erase',), ('sink', 0, 1), ('wait', 10), ('end',))
 FX['bd_release'] = S(   # Orla gives the kept lights back: they rise out of her and she goes, gently
     ('sfx', 'REVIVE'), ('tint', ADD_STAGE, CW_ALL, 10, 9, 6, 40), ('rect', 'glim_spk', 12, 4),
     ('wait', 30), ('sfx', 'SHIMMER'), ('rect', 'glim_spk', 8, 6), ('paltint', 30, 28, 20, 96), ('rect', 'glim_up', 6, 8),
-    ('wait', 62), ('erase',), ('flash', 8, 8), ('untint', 30), ('wait', 30), ('end',))
+    # (no flash on the erase: a flat lift of the whole stage read as a hard rectangle, review r5 P2-8)
+    ('wait', 62), ('erase',), ('untint', 30), ('wait', 30), ('end',))
 FX['bd_arm'] = S(       # a Clock arm: sparks, it jars, and falls away out of the picture
     ('flashslot', 20), ('sfx', 'CLASH'), ('rect', 'bspark', 6, 3), ('quake', 3, 16), ('wait', 12),
     ('sfx', 'THUD'), ('shred', 36, 1), ('rect', 'dustbig', 2, 8), ('wait', 38), ('end',))
