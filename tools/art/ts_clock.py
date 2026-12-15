@@ -567,10 +567,17 @@ def works_strip(w, seed, fh):
     return _tile_strip(c, w, fh, P_)
 
 
-def niche_strip(w, seed, fh):
+def shaft_strip(w, seed, fh):
+    """The light wells' wall (review r3: they had the shaft's teal grille): the same ashlar as the Hall,
+    with a tall lancet of pale glass every 64 px where the light comes down the wells."""
+    return niche_strip(w, seed, fh, glass=True)
+
+
+def niche_strip(w, seed, fh, glass=False):
     """The Hall of Keepers' wall: dark ashlar in courses, an arched niche every 48 px with a
-    small lamp burning in it (flames cycle: FLM), soot above each flame, a plinth course at the foot."""
-    P_ = 96
+    small lamp burning in it (flames cycle: FLM), soot above each flame, a plinth course at the foot.
+    glass=True: the wells' wall, a leaded lancet of pale glass in each niche instead of the lamp."""
+    P_ = 128 if glass else 96
     r = random.Random(seed + 4)
     c = TT._wrap(P_, fh)
     for x in range(P_):
@@ -598,19 +605,27 @@ def niche_strip(w, seed, fh):
             x += bw
         y += bh
         row += 1
-    for nx in range(24, P_, 48):                                         # the niches
-        top, bot = 6, fh - 7
+    for nx in range(24, P_, 64 if glass else 48):                        # the niches
+        top, bot = (4, fh - 6) if glass else (6, fh - 7)
         for yy in range(top, bot):
             for xx in range(nx - 8, nx + 8):
                 ax = abs(xx - nx + 0.5)
                 inside = (yy - top) >= 7 - math.sqrt(max(0.0, 49 - ax * ax)) if ax < 7 else False
                 rim = ax < 8.5 and not inside and (yy - top) >= 6 - math.sqrt(max(0.0, 64 - ax * ax))
-                if inside:
+                if inside and glass:
+                    # leaded glass: a mullion down the middle, a lead every 5 lines, bright at the top
+                    lead = abs(xx - nx + 0.5) < 1 or (yy - top) % 5 == 0 or ax > 5.5
+                    c.set(xx, yy, ST[1] if lead else (ST[5] if yy < top + (bot - top) // 2 else ST[4]))
+                elif inside:
                     c.set(xx, yy, S_OUT if ax > 4 or yy < top + 4 else ST[0])
                 elif rim:
                     c.set(xx, yy, BZ[0] if xx < nx else ST[0])
         for xx in range(nx - 7, nx + 7):                                 # the sill
             c.set(xx, bot, BZ[1]); c.set(xx, bot - 1, BZ[2] if xx < nx else BZ[1])
+        if glass:
+            for xx in range(nx - 6, nx + 6):                             # the glass's light on the sill
+                c.set(xx, bot - 1, ST[5])
+            continue
         for xx in range(nx - 3, nx + 3):                                 # the lamp bowl
             c.set(xx, bot - 2, BZ[1]); c.set(xx, bot - 3, BZ[2])
         for yy, half, col in ((bot - 4, 2, FLM[0]), (bot - 5, 2, FLM[1]), (bot - 6, 1, FLM[2]),
@@ -832,6 +847,12 @@ def gear_disc(r_cells=2.5, spoke='ns'):
     tz = (d > R - 3) & (d <= R) & tooth
     out[tz] = np.where(lit[tz] > 0.5, MB[3], MB[1])
     out[(d > R - 3) & (d <= R) & ~tooth] = 0
+    # review r3: the great wheels never moved. Their teeth take the TEETH cycle (a quarter tooth a step, like
+    # the racks), so the rim turns; the bridge stays still on top
+    k4 = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 4) % 4).astype(int)
+    tc = np.array(TEETH)[k4]
+    tz = (d > R - 3.2) & (d <= R)
+    out[tz] = tc[tz]
     # spokes (5 decorative, the 6th is the bridge)
     inner = d <= rim_in
     bridge_t = math.pi / 2 if spoke == 'ns' else 0.0
@@ -857,7 +878,6 @@ def gear_disc(r_cells=2.5, spoke='ns'):
     out[hub] = np.where(lit[hub] > 0.5, MB[4], MB[2])
     out[d <= 3.5] = MB[0]
     out[(d <= 2.2) & (dx < 0) & (dy < 0)] = MB[5]
-    out[(d > R - 0.9) & (d <= R) & tooth] = M_INK
     return _np_canvas(out)
 
 
@@ -1266,6 +1286,25 @@ def face_decal(r=128):
     return _np_canvas(out)
 
 
+def beam_decal(w=168, post=(12, 156), drop=12):
+    """An iron girder across the shaft, the top pendulum's bracket hung under it (review r3: it floated
+    in the ink), on two short posts down onto the niche towers."""
+    h = 10 + drop
+    c = Canvas(w, h)
+    c.rect(0, 0, w, 10, M_INK)
+    c.rect(1, 1, w - 2, 8, MI[1])
+    c.rect(1, 1, w - 2, 1, MI[3])
+    c.rect(1, 4, w - 2, 2, MI[2])
+    c.rect(1, 8, w - 2, 1, MI[0])
+    for x in range(6, w - 4, 12):
+        c.set(x, 2, MB[3]); c.set(x, 7, MB[1])
+    for x0 in post:
+        c.rect(x0 - 1, 9, 8, drop + 1, M_INK)
+        c.rect(x0, 9, 6, drop, MI[1])
+        c.rect(x0, 9, 1, drop, MI[3])
+    return c
+
+
 def spindle_decal():
     """The Regulator at rest (field): a brass spindle with two balls hanging slack."""
     c = Canvas(40, 48)
@@ -1333,7 +1372,15 @@ def _post(spec, r):
     for (x0, y0, w, h, strength) in spec.get('cast', ()):
         # a cast shadow (down-right), only on floor and pit
         sh = (xs >= x0 + 3) & (xs < x0 + w + 3) & (ys >= y0 + 3) & (ys < y0 + h + 3)
-        sh &= (_bay(H_, W_) < strength)
+        # review r3: a dithered shadow read as a speckle halo by the plinths; solid, one step darker, on every
+        # 8x8 tile of plain floor. Tiles the statue shares stay dithered: solid there, the shadow's colours
+        # outvote the statue's own in Tileset.unify's palette 7 and the stone turns gold
+        if strength < 0.4:
+            sh &= (_bay(H_, W_) < strength)
+        else:
+            nf = (~F | ((col // 16) != 1) & ((col % 16) != 0)).reshape(H_ // 8, 8, W_ // 8, 8).any(axis=(1, 3))
+            mixed = np.repeat(np.repeat(nf, 8, 0), 8, 1)
+            sh &= ~mixed | (_bay(H_, W_) < strength)
         sh &= (F | mass)
         col[sh & F] = DK[col[sh & F]]
         col[sh & mass] = M_INK
@@ -1505,7 +1552,7 @@ def rooms():
                ('rect', C(9), C(16), C(11), C(18)), ('rect', C(14), C(25), C(16), C(27)),
                ('rect', C(3), C(6), C(5), C(9))],
         features=[(C(12), 'conduit'), (C(20), 'conduit'), (C(3) + 4, 'arch', C(6))],
-        decals=[(C(14) - 4, C(34) - 20, spindle_decal())],
+        decals=[(C(14) - 4, C(34) - 20, spindle_decal()), (C(8), C(4) - 8, beam_decal())],
         block=[(C(14) - 4 + 12, C(34) + 12, C(14) - 4 + 28, C(34) + 28)],
         inlays=[('glow', C(14), C(36), 40, 20)] + [('glow', (a[0] + a[2]) // 2, (a[1] + a[3]) // 2 + 4, 18, 10)
                                                    for a in alc],
@@ -1550,7 +1597,7 @@ def rooms():
     wdec = [(C(x) - 8, C(y) - 8, well_decal(lit=(k != 'w'))) for k, (x, y) in wells.items()]
     wblk = [(C(x) - 6, C(y) - 6, C(x) + 22, C(y) + 20) for (x, y) in wells.values()]
     R['clock_wells'] = dict(
-        w=32, h=34, seed=851, kind='plate', wall='pipes', mass='pit', void_mass='pit', drop=(16, 'machine'),
+        w=32, h=34, seed=851, kind='plate', wall='shaft', mass='pit', void_mass='pit', drop=(16, 'machine'),
         floor=[('ell', C(16), C(20), C(6.5), C(6.5)),
                ('rect', C(14), C(9), C(18), C(14)), ('rect', C(14), C(26), C(18), C(31)),
                ('rect', C(3), C(18), C(10), C(22)), ('rect', C(22), C(18), C(29), C(22)),
@@ -1597,6 +1644,7 @@ TT.WALLS['machine'] = machine_strip
 TT.WALLS['pipes'] = pipes_strip
 TT.WALLS['works'] = works_strip
 TT.WALLS['niche'] = niche_strip
+TT.WALLS['shaft'] = shaft_strip
 
 
 ALTS = {}

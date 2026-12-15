@@ -158,14 +158,14 @@ MnSlotWord:
 ; File screen. m_mode: 0 save, 1 load. Returns carry clear when a file
 ; was saved / loaded, carry set when cancelled.
 ;
-; Layout (UI re-review pass): header rows 0-3; the file list rows 4-10, one
+; Layout (TV-safe: frames inside cols 1-30, rows 1-26): header rows 1-4; the file list rows 4-10, one
 ; line a file at rows 5, 7, 9 ("File n", "Chapter n", play time); the
-; selected file's details rows 11-27: its chapter title, the four party
+; selected file's details rows 10-26: its chapter title, the four party
 ; faces (the 48x48 dialogue portraits, OBJ tiles 256-447, OBJ palettes 4-7,
 ; saved and put back), name and level under each, location, time and gold.
 ; ---------------------------------------------------------------------------
 FS_ROW0 = 5                 ; first list row (a file every 2 rows)
-FS_DROW = 11                ; detail window top row
+FS_DROW = 10                ; detail window top row
 FS_FACE_Y = (FS_DROW + 4) * 8
 FS_PALSAVE = $7EA500        ; OBJ palettes 4-7 while the faces borrow them (menu pool area, ui-fix)
 FS_PALBUF = pal_buf + (128 + 4 * 16) * 2
@@ -184,9 +184,9 @@ MnFileScreen:
  dex
  dex
  bpl -
- MWIN 0, 0, 32, 4
+ MWIN 1, 1, 30, 4                ; TV-safe: frames inside cols 1-30, rows 1-26
  jsr MnFileHeader
- MWIN 0, 4, 32, 7
+ MWIN 1, 4, 30, 7
  stz m_slot
 -
  jsr MnDrawFileLine
@@ -198,7 +198,7 @@ MnFileScreen:
  stz m_slot
  jsr MnDrawDetail
 @loop:
- lda #1
+ lda #2
  sta t0
  lda m_slot
  jsr MnFileRow
@@ -260,16 +260,16 @@ MnFileScreen:
  jsr MnSfx
  jsr MnDrawFileLine
  jsr MnDrawDetail
- lda #1
+ lda #2
  sta t0
- lda #1
+ lda #2
  sta t1
- lda #30
+ lda #28
  sta t2
  lda #2
  sta t3
  jsl Bg3FillRect
- MPRINT MStrSaved, 2, 1
+ MPRINT MStrSaved, 3, 2
  lda #50
  jsr MnWait
  jsr MnFileExit
@@ -310,35 +310,35 @@ MnFileExit:
 ; The header line: "Save to which file?" / "Continue which journey?"
 MnFileHeader:
  .ai16
- lda #1
+ lda #2
  sta t0
  sta t1
- lda #30
+ lda #28
  sta t2
  lda #2
  sta t3
  jsl Bg3FillRect
  lda m_mode
  bne +
- MPRINT MStrSaveWhich, 2, 1
+ MPRINT MStrSaveWhich, 3, 2
  rts
 +
- MPRINT MStrLoadWhich, 2, 1
+ MPRINT MStrLoadWhich, 3, 2
  rts
 
 ; "Overwrite File n?  Yes  No" in the header. Carry clear = Yes.
 ; The file's own cursor stays where it is (the header cursor is separate).
 MnConfirmOverwrite:
  .ai16
- lda #1
+ lda #2
  sta t0
  sta t1
- lda #30
+ lda #28
  sta t2
  lda #2
  sta t3
  jsl Bg3FillRect
- MPRINT MStrOverwrite, 2, 1
+ MPRINT MStrOverwrite, 3, 2
  lda m_slot
  inc a
  clc
@@ -346,8 +346,8 @@ MnConfirmOverwrite:
  jsl PrintChar
  lda #'?'
  jsl PrintChar
- MPRINT MStrYes, 23, 1
- MPRINT MStrNo, 28, 1
+ MPRINT MStrYes, 22, 2
+ MPRINT MStrNo, 27, 2
  jsr MnCursorKeep        ; leave the file's cursor drawn
  stz m_tmp
 @loop:
@@ -357,9 +357,9 @@ MnConfirmOverwrite:
  clc
  adc m_tmp
  clc
- adc #22                 ; col 22 (Yes) or 27 (No): a blank column after the cursor
+ adc #20                 ; col 20 (Yes) or 25 (No): a blank column after the cursor
  sta t0
- lda #1
+ lda #2
  sta t1
  jsr MnCursor
  jsr MnFrame
@@ -386,7 +386,7 @@ MnConfirmOverwrite:
  jsr MnSfxCancel
  jsr MnCursorOff
  ; put the file cursor back for the caller's loop
- lda #1
+ lda #2
  sta t0
  lda m_slot
  jsr MnFileRow
@@ -414,13 +414,13 @@ MnDrawFileLine:
  sta t1
  lda m_tmp+6
  sta t1
- lda #28
+ lda #27
  sta t2
  lda #1
  sta t3
  jsl Bg3FillRect
  MATTR PAL_GOLD
- lda #3
+ lda #4
  sta t0
  lda m_tmp+6
  sta t1
@@ -432,7 +432,7 @@ MnDrawFileLine:
  adc #'0'
  jsl PrintChar
  MATTR PAL_WHITE
- lda #11
+ lda #12
  sta t0
  lda m_tmp+6
  sta t1
@@ -661,7 +661,7 @@ MnDrawDetail:
  .ai16
  stz m_faces
  jsl OamClear            ; the old faces go while the new tiles upload
- MWIN 0, FS_DROW, 32, 17
+ MWIN 1, FS_DROW, 30, 17
  lda m_slot
  jsr MnSlotValid
  bcc +
@@ -677,11 +677,11 @@ MnDrawDetail:
  MATTR PAL_GREY
  lda #FS_DROW + 2
  sta t1
- lda #23
+ lda #22
  sta t0
  jsr MnMetaChapter
  bcc ++
- lda #2                  ; no chapter to show: the note takes its place
+ lda #3                  ; no chapter to show: the note takes its place
  sta t0
 ++
  LPTR MStrOlderBuild, ptr0
@@ -698,7 +698,7 @@ MnDrawDetail:
  lda #^FsChapNames
  sta ptr0+2
  MATTR PAL_GOLD
- lda #2
+ lda #3
  sta t0
  lda #FS_DROW + 2
  sta t1
@@ -731,7 +731,7 @@ MnDrawDetail:
  jmp @ptnext
 +
  sta m_tmp+6             ; char id
- lda m_tmp+4             ; x = 16 + 56i
+ lda m_tmp+4             ; x = 24 + 56i
  asl a
  asl a
  asl a
@@ -741,7 +741,7 @@ MnDrawDetail:
  asl a
  asl a
  clc
- adc #16
+ adc #24
  sta t0
  lda #FS_FACE_Y
  sta t1
@@ -751,7 +751,7 @@ MnDrawDetail:
  lda m_tmp+6
  ldx m_tmp+4
  jsr MnFaceShow
- ; name (col 2 + 7i, under the face)
+ ; name (col 3 + 7i, under the face)
  lda m_tmp+4
  asl a
  asl a
@@ -759,7 +759,7 @@ MnDrawDetail:
  sec
  sbc m_tmp+4
  clc
- adc #2
+ adc #3
  sta t0
  sta m_tmp+8
  lda #FS_DROW + 10
@@ -799,13 +799,13 @@ MnDrawDetail:
 +
  ; location
  MATTR PAL_GOLD
- MPRINT MStrLocation, 2, FS_DROW + 13
- MPRINT MStrTime, 2, FS_DROW + 15
+ MPRINT MStrLocation, 3, FS_DROW + 13
+ MPRINT MStrTime, 3, FS_DROW + 15
  MPRINT MStrGold, 17, FS_DROW + 15
  MATTR PAL_WHITE
  jsr MnMetaName          ; ptr0 = the saved location name (or this build's, or none)
  bcs +
- lda #9
+ lda #10
  sta t0
  lda #FS_DROW + 13
  sta t1
@@ -818,7 +818,7 @@ MnDrawDetail:
  ldy #play_frames - save_start + 2
  jsr MnSlotWord
  sta m_total+2
- lda #6
+ lda #7
  sta t0
  lda #FS_DROW + 15
  sta t1

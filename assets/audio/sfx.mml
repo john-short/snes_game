@@ -13,8 +13,6 @@
 @square v80 o6 l32 q8 e g > c
 #sfx cancel
 @square v70 o5 l32 q8 g e c
-#sfx step
-@hihat v40 o4 l32 c
 ; ---- battle (originals) ----
 #sfx hit
 ; the snare is stored at half rate: o5 is its pitch (o4 was a dull thud, -34 dB A-weighted)
@@ -35,7 +33,9 @@
 @bell v120 o4 l8 c < c > c4
 ; ---- battle: hits and deaths ----
 #sfx slash
-@square v80 q8 l64 n31 c n30 c n28 c n26 c n99 @snare v105 o5 l16 c
+; a blade's edge: bright noise at the top clocks (the 3-6 kHz edge), then the snare's body
+; (audio r2 P2-4: it was ~7 dB under corvane_duel)
+@square v127 q8 l64 n31 c c n30 c n29 c n28 c n99 @snare v127 o5 l16 c
 #sfx claw
 @square v68 q6 l64 n31 c c r n30 c c r n28 c c r
 #sfx crit
@@ -97,10 +97,13 @@
 ; the long eighteen: a bright crack, a boom (kick and tom an octave under their
 ; pitch) and a noise roll falling off the dry sea. kick, tom and snare are stored at
 ; half rate (native o5): under o4 they are sub-bass a speaker can't play (review r2 P2).
-@square v127 q8 l64 n31 c n29 c @kick v127 o4 l16 c @tom v120 o4 l16 c @square v110 q8 l16 n22 c n19 c n17 c8 n15 c8 n13 c4
+@square v127 q8 l64 n31 c n29 c @kick v127 o4 l16 c @tom v127 o4 l16 c @square v127 q8 l16 n22 c n19 c n17 c8 n15 c8 n13 c4
 #sfx swing
 ; a pendulum bob as big as a cottage goes by: a rising then falling rush of air
 @square v60 q8 l16 n12 c v90 n15 c v116 n18 c v127 n20 c8 v110 n18 c v84 n15 c v60 n12 c8 n99
 #sfx clash
 ; steel on steel (the Corvane duel): a bright crack and a ringing high bell
 @square v127 q8 l64 n31 c n30 c n29 c n99 @bell v127 o6 l8 e
+#sfx musket
+; a flintlock: the crack, then the report (Aim, Deadeye, Smoke Shot)
+@square v127 q8 l64 n31 c c n30 c n99 @snare v120 o5 l16 c
