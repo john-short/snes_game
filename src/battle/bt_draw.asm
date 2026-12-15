@@ -1402,7 +1402,8 @@ BtKillEnemy:
  rts
 
 ; ---------------------------------------------------------------------------
-; status window (rows 20-27, cols 8-31) and command box (cols 0-7)
+; status window (rows 19-26, cols 8-30) and command box (cols 1-7): inside the
+; TV-safe area (no frame on row 27 or col 31)
 ; ---------------------------------------------------------------------------
 BtDrawStatus:
  .ai16
@@ -1412,9 +1413,9 @@ BtDrawStatus:
  sta t0
  lda #BTS_WROW
  sta t1
- lda #24
+ lda #23
  sta t2
- lda #9
+ lda #8
  sta t3
  jsl DrawWindow
  ; gold column headers in the VWF (UI review r2 P2-5: the fixed "H P"): two
@@ -1452,21 +1453,21 @@ BtDrawStatus:
  rts
 
 ; Party rows of the status window, all in the variable-width font on one
-; canvas (VWF tiles 256-381, only free in battle: bg3_alt moves the BG3 map
-; off them): 21x6 tiles over cols 9-29, rows 21-26, a member every 12 px
-; (UI review r1 P2: row spacing). Per row: cursor glyph for the active
+; canvas (VWF tiles 256-360, only free in battle: bg3_alt moves the BG3 map
+; off them): 21x5 tiles over cols 9-29, rows 21-25, a member every 10 px
+; (12 px until the TV-safe pass took the window's bottom row). Per row: cursor glyph for the active
 ; member, name, HP cur/max, LP, ailment icon (VWF codes $80-$83). Rows are
 ; 12 px apart, so they share tile rows: no per-row palette; the active member
 ; has the cursor, a fallen one the KO icon. DrawWindow just covered the cells,
 ; so they are mapped again here. The pen state of other canvases is saved and
-; put back; the canvas goes up in three NMIs (126 tiles).
+; put back; the canvas goes up in three NMIs (105 tiles).
 BTS_TILE = 256
 BTS_W = 21
-BTS_H = 6
+BTS_H = 5
 BTS_COL = 9
-BTS_WROW = 19                ; window rows 19-27 (top edge y = 152)
-BTS_ROW = BTS_WROW + 2       ; canvas rows 21-26 (header on row 20)
-BTS_PITCH = 12
+BTS_WROW = 19                ; window rows 19-26 (top edge y = 152, bottom frame row 26)
+BTS_ROW = BTS_WROW + 2       ; canvas rows 21-25 (header on row 20)
+BTS_PITCH = 10               ; BtsRow and BtsBand assume it
 .assert BTS_TILE + BTS_W * BTS_H <= VWF_MAX_TILES, "battle status canvas past the VWF tiles"
 BTS_CACHE = $7EA600           ; per slot 16 bytes: id|absent, hp, mhp, lp, icon|active<<15 (menu pool area)
 BTS_VALID = $7EA640           ; 0: the canvas must be cleared and every row drawn (BtStatusReset)
@@ -1626,14 +1627,12 @@ BtsRow:
  asl a
  asl a
  sta bts_coff            ; cache offset: slot * 16
- txa                     ; y of the band: slot * 12
- lsr a
+ txa                     ; y of the band: slot * 10 (X = slot * 2)
  sta t5
+ asl a
  asl a
  clc
  adc t5
- asl a
- asl a
  sta bts_y
  ; current values -> bts_new (6 words)
  lda b_flags,x
@@ -1818,13 +1817,13 @@ BtsIcon:
 BtsIconBits: .dw ST_SWALLOW, ST_SLEEP, ST_POISON, ST_BLIND, ST_SILENCE
 BtsIconCode: .dw $82, $81, $80, $84, $85
 
-; Clear (window background) the 12 pixel rows from canvas y A, tile columns X..Y.
+; Clear (window background) the BTS_PITCH pixel rows from canvas y A, tile columns X..Y.
 BtsBand:
  .ai16
  sta t0                  ; y
  stx t1                  ; first column
  sty t2                  ; last column
- lda #12
+ lda #BTS_PITCH
  sta t3                  ; rows left
 @y:
  lda t0
@@ -1895,24 +1894,26 @@ CharNames:
 ; Clear the command box area (outside command input).
 BtHideCommandBox:
  .ai16
- stz t0
+ lda #1
+ sta t0
  lda #BTS_WROW
  sta t1
- lda #8
+ lda #7
  sta t2
- lda #9
+ lda #8
  sta t3
  jsl Bg3ClearRect
  rts
 
 BtDrawCommandBox:
  .ai16
- stz t0
+ lda #1                  ; cols 1-7, rows 19-26 (TV-safe)
+ sta t0
  lda #BTS_WROW
  sta t1
- lda #8
+ lda #7
  sta t2
- lda #9
+ lda #8
  sta t3
  jsl DrawWindow
  rts
@@ -1924,12 +1925,13 @@ BtDrawCommands:
  lda #$FFFF
  jmp BtCmdCanvas
 
-; Command list in the variable-width font on its own canvas (tiles 168-209,
-; 6x7 over rows 20-26, so the message bar keeps its canvas): 11-px rows, cursor glyph ($7F) at row A
-; ($FFFF = none).
+; Command list in the variable-width font on its own canvas (tiles 168-197,
+; 5x6 over cols 2-6, rows 20-25, so the message bar keeps its canvas): 9-px rows,
+; cursor glyph ($7F) at row A ($FFFF = none).
 BTCMD_TILE = 168
-BTCMD_H = 7
-BTCMD_PITCH = 11
+BTCMD_W = 5
+BTCMD_H = 6
+BTCMD_PITCH = 9              ; BtCmdGlyph assumes it
 BTC_KEY = $7EA642             ; text drawn in the command canvas (string address; 0 = canvas not valid)
 BtCmdCanvas:
  .ai16
@@ -1942,7 +1944,7 @@ BtCmdCanvas:
  bne @full
  ; the list is already in the canvas (only the cursor column ever changes):
  ; map the cells again and move the cursor, no clear, no VwfSync, no glyphs
- lda #(BTS_WROW + 1) * 32 + 1
+ lda #(BTS_WROW + 1) * 32 + 2
  asl a
  tax
  lda #(VWF_TILE0 + BTCMD_TILE) | TEXT_ATTR
@@ -1951,7 +1953,7 @@ BtCmdCanvas:
  sta t6
 @mr:
  phx
- ldy #6
+ ldy #BTCMD_W
  lda t4
 -
  sta bg3_buf,x
@@ -1983,11 +1985,11 @@ BtCmdCanvas:
  sta bt_ccur
  lda #BTCMD_TILE
  sta vwf_base
- lda #1
+ lda #2
  sta t0
  lda #BTS_WROW + 1
  sta t1
- lda #6
+ lda #BTCMD_W
  sta t2
  lda #BTCMD_H
  sta t3
@@ -2022,7 +2024,7 @@ BtCmdText:
 
 ; Move the command cursor to row A ($FFFF none). Only the cursor column (tile
 ; column 0, x 0-7: the names start at x 10) is cleared and redrawn: one glyph
-; and 7 tiles to upload, so no input is lost and no frame is skipped.
+; and 6 tiles to upload, so no input is lost and no frame is skipped.
 BtCmdCursorTo:
  .ai16
  phx
@@ -2039,7 +2041,7 @@ BtCmdCursorMove:
  rts
 +
  sta bt_ccur
- ; clear column 0 of the 7 tile rows
+ ; clear column 0 of the BTCMD_H tile rows
  ldx #BTCMD_TILE * 16
  ldy #BTCMD_H
 -
@@ -2054,18 +2056,18 @@ BtCmdCursorMove:
  bne --
  txa
  clc
- adc #5 * 16             ; to column 0 of the next row
+ adc #(BTCMD_W - 1) * 16 ; to column 0 of the next row
  tax
  ply
  dey
  bne -
- ; dirty range: tiles 168 .. 168 + 6*6 (merged with what is pending)
+ ; dirty range: column 0 of each row (merged with what is pending)
  lda vwf_hi
  cmp vwf_lo
  bcs +
  lda #BTCMD_TILE
  sta vwf_lo
- lda #BTCMD_TILE + 6 * (BTCMD_H - 1)
+ lda #BTCMD_TILE + BTCMD_W * (BTCMD_H - 1)
  sta vwf_hi
  bra ++
 +
@@ -2074,14 +2076,14 @@ BtCmdCursorMove:
  bcs +
  sta vwf_lo
 +
- lda #BTCMD_TILE + 6 * (BTCMD_H - 1)
+ lda #BTCMD_TILE + BTCMD_W * (BTCMD_H - 1)
  cmp vwf_hi
  bcc ++
  sta vwf_hi
 ++
  lda #BTCMD_TILE
  sta vwf_base
- lda #6
+ lda #BTCMD_W
  sta vwf_w
  lda #BTCMD_H
  sta vwf_h
@@ -2100,9 +2102,7 @@ BtCmdGlyph:
  asl a
  asl a
  clc
- adc t0
- adc t0
- adc t0                  ; row * 11
+ adc t0                  ; row * 9
  adc #2
  sta vwf_y
  lda #2
@@ -2116,7 +2116,7 @@ StrCommands: .db "Fight", $0A, "Arts", $0A, "Item", $0A, "Guard", $0A, "Run", 0
 StrSingCmd:  .db "Sing", 0
 
 ; ---------------------------------------------------------------------------
-; message line (top window rows 0-3)
+; message line (top window cols 1-30, rows 1-4)
 ; ---------------------------------------------------------------------------
 MsgClear:
  .ai16
@@ -2243,18 +2243,19 @@ MsgShow:
  .ai16
  phx
  phy
- stz t0
- stz t1
- lda #32
+ lda #1                  ; window cols 1-30, rows 1-4: inside the TV-safe area
+ sta t0
+ sta t1
+ lda #30
  sta t2
  lda #4
  sta t3
  jsl DrawWindow
  ; variable-width text on a canvas over the interior, centred
- lda #1
+ lda #2
  sta t0
  sta t1
- lda #30
+ lda #28
  sta t2
  lda #2
  sta t3
@@ -2266,7 +2267,7 @@ MsgShow:
  jsl VwfStrWidth
  eor #$FFFF
  sec
- adc #240                ; canvas width - text width
+ adc #224                ; canvas width - text width
  lsr a
  sta vwf_x
  lda #4
@@ -2287,17 +2288,18 @@ BtSay:
  pha
  lda ptr0+2
  pha
- stz t0
- stz t1
- lda #32
- sta t2
- lda #6
- sta t3
- jsl DrawWindow
  lda #1
  sta t0
  sta t1
  lda #30
+ sta t2
+ lda #6
+ sta t3
+ jsl DrawWindow
+ lda #2
+ sta t0
+ sta t1
+ lda #28
  sta t2
  lda #4
  sta t3
@@ -2323,9 +2325,10 @@ BtSay:
  bit #PAD_A
  beq -
  jsr BtSfxCursor
- stz t0
- stz t1
- lda #32
+ lda #1
+ sta t0
+ sta t1
+ lda #30
  sta t2
  lda #6
  sta t3
@@ -2338,9 +2341,10 @@ MsgHide:
  .ai16
  phx
  phy
- stz t0
- stz t1
- lda #32
+ lda #1
+ sta t0
+ sta t1
+ lda #30
  sta t2
  lda #4
  sta t3

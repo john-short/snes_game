@@ -4,7 +4,8 @@
 ; accordion over its drone), the tower tune (A-flat, horn), then the Keeper's
 ; Song whole in B-flat (title.mml's first pass at k5) with the band: violin and
 ; horn on the tune, music box above, choir, harp, cello and timpani, ending on a
-; held tonic before it starts again. 8 + 8 + 8 + 8 + 18 bars, ~2 min 20 s.
+; held tonic that fades under The End and the clear save: it plays once, no loop
+; (audio review ch7m2-ending r2 P2-1). 8 + 8 + 8 + 8 + 18 + 7 bars, ~2 min 20 s.
 #tempo 84
 #gain -0.8            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
 #echo 4 50 34 30 1
@@ -19,7 +20,6 @@
 #def GD < d a > d f+ d < a >
 #def GE < e b > e g+ e < b >
 #ch 1
-L
 t84 @flute v84 p9 o5 l4 E1 V20,6,32 k0
 c f a | g2 e | f a > d < | c2. | c f a | b- a g | f d g | e2. |
 t132 @fiddle v78 V24,7,40 o5 l8
@@ -32,44 +32,37 @@ t76 @fiddle q8 v64 V24,7,40 o4 l4 k5
 c f a | g2 e | f a > d < | c2. | c f a | b- a g | f d g | e2. | d f a | > c2 < a | b- a g | a2 f | g b- > d < | c < b- g | a2 g | f2. | f2. ^2. k0
 #ch 2
 @harp v58 p15 o4 l8 E1
-L
 {AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC}
 {GA} {GD} {GA} {GE} {GA} {GD} {GE} {GE}
 [r1]8 [r1]8
 k5 {AF} {AC} {AD} {AB} {AF} {AC} {AB} {AC} {AD} {AA} {AB} {AF} {AG} {AC} {AF} {AF} {AF} {AF} k0
 #ch 3
 @strings q8 v40 p4 o4 E1
-L
 l2. a g f d a g d e
 c+ f+ c+ g+ c+ f+ g+ g+
 l1 c c c c c c c c
 k3 a e b- a a e e a k0
-l2. k5 f e d f f e f g a a f a b- g a ^ a ^ k0
+l2. k5 f e d f f e f g a a f a b- g a ^ a ^ ^2. w34,144 ^2. w26,144 ^2. w18,144 ^2. w10,144 ^2. w4,144 ^2. w1,144 ^2. k0
 #ch 4
 @cello q8 v56 p8 o2 E1
-L
 l2. f c d o1 b- o2 f c o1 b- o2 c
 o2 a d a e a d e e
 l1 f f f f f f f f
 k3 f c o1 g o2 f f c c f k0
-l2. k5 f c d o1 b- o2 f c o1 b- o2 c d o1 a b- o2 f o1 g o2 c f ^ f ^ k0
+l2. k5 f c d o1 b- o2 f c o1 b- o2 c d o1 a b- o2 f o1 g o2 c f ^ f ^ ^2. w34,144 ^2. w26,144 ^2. w18,144 ^2. w10,144 ^2. w4,144 ^2. w1,144 ^2. k0
 #ch 5
 @horn q8 v0 p13 o4 l4 E1 V20,7,40
-L
 [r2.]8 [r2.]8 [r1]8 [r1]8
 v70 k-7 c f a | g2 e | f a > d < | c2. | c f a | b- a g | f d g | e2. | d f a | > c2 < a | b- a g | a2 f | g b- > d < | c < b- g | a2 g | f2. | f2. ^2. k0 v0
 #ch 6
 @timpani v0 p8 o3 l4
-L
 [r2.]8 [r2.]8 [r1]8 [r1]8
 v60 k5 f r r c r r d r r o2 b- r r o3 f r r c r r o2 b- r r o3 c r r d r r o2 a r r b- r r o3 f r r o2 g r r o3 c r r f r r f r r [f32]8 r2 [f32]8 r2 k0 v0
 #ch 7
 @choir q8 v0 p16 o4 l2. E1
-L
 [r2.]8 [r2.]8 [r1]8 [r1]8
-v42 k5 c c a b- c c d c a c d c b- g c ^ c ^ k0 v0
+v42 k5 c c a b- c c d c a c d c b- g c ^ c ^ ^2. w34,144 ^2. w26,144 ^2. w18,144 ^2. w10,144 ^2. w4,144 ^2. w1,144 ^2. k0 v0
 #ch 8
 @musicbox v0 p17 o5 l4 E1
-L
 [r2.]8 [r2.]8 [r1]8 [r1]8
 v48 k5 c f a | g2 e | f a > d < | c2. | c f a | b- a g | f d g | e2. | d f a | > c2 < a | b- a g | a2 f | g b- > d < | c < b- g | a2 g | f2. | f2. ^2. k0 v0

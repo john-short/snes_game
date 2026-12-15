@@ -30,7 +30,24 @@ FIGHT_SONGS, stats = p.FIGHT, p.stats
 
 
 def to_inn():
-    go(62, 13); warp_to(62, 11, 'gallow', 'up'); gallow_inn(); warp_to(24, 37, 'flats', 'down')
+    go(62, 13); warp_to(62, 11, 'gallow_harbour', 'up'); gallow_inn(); to_flats()
+
+
+# Port Gallow is two maps since the Gallow redraw: `gallow` (the town, painted) and `gallow_harbour`
+# (the harbour floor below the wall, y = old y - 22); the stairs at x 8 and 24 join them.
+def to_town():
+    if n.map_name() == 'gallow_harbour':
+        warp_to(24, 4, 'gallow', 'up')
+
+
+def to_harbour():
+    if n.map_name() == 'gallow':
+        warp_to(24, 23, 'gallow_harbour', 'down')
+
+
+def to_flats():
+    to_harbour()
+    warp_to(24, 15, 'flats', 'down')
 
 
 def open_cells(name, cells):
@@ -42,6 +59,7 @@ def open_cells(name, cells):
 def gallow_inn():
     """From anywhere in Port Gallow: the Salt & Lantern, rest, back out."""
     stats['inn'] += 1
+    to_town()
     warp_to(8, 6, 'gallow_inn', 'up')
     go(5, 6); n.talk('up', 1, 50)           # across the long bar
     for _ in range(30):                      # greeting, price, Yes
@@ -97,7 +115,9 @@ try:
     # ---- the shell trail to Port Gallow (no fights on the trail) ----
     go(9, 16); n.finish()
     follow_trail((62, 13))                   # keep to the trail, as the text suggests (no fights on it)
-    warp_to(62, 11, 'gallow', 'up')
+    warp_to(62, 11, 'gallow_harbour', 'up')
+    snap('port gallow harbour')
+    to_town()
     snap('port gallow')
     go(20, 11); snap('the market square')
     # ---- the harbourmaster ----
@@ -105,7 +125,8 @@ try:
     go(8, 6); n.talk('up', 1, 50); n.finish()
     warp_to(6, 10, 'gallow', 'down')
     # ---- Osk at the moorings ----
-    go(9, 31); n.talk('left', 1, 50); n.finish()
+    to_harbour()
+    go(9, 9); n.talk('left', 1, 50); n.finish()
     snap('osk joins')
     print('party', party())
     if 1 not in party():
@@ -113,7 +134,7 @@ try:
     p.buy('Cutlass', 'Padded Vest', 'Padded Vest', 'Strong Tonic', 'Strong Tonic', 'Gull Feather', 'Oilskin')   # a buyer (Brindle + Gallow stock)
     gallow_inn()
     # ---- out to Wreck Hollow (no grinding: the fights on the way are enough) ----
-    warp_to(24, 37, 'flats', 'down')
+    to_flats()
     print(f'flats: lv {[lv(m) for m in party()]} after {stats["battles"]} battles')
     if low(90):
         to_inn()
@@ -246,13 +267,13 @@ try:
     go(8, 6); n.talk('up', 1, 50); n.finish()
     for _ in range(6):                       # Durrow, then Corvane on the quay (gallow's init)
         d.wait(60); n.finish()
-    if n.map_name() != 'gallow':
-        raise GameOver('Durrow scene did not move to the quay')
-    if n.busy() or d.pos() != (16, 31):         # g_init stages the party on the mud by the launch
-        raise GameOver(f'Corvane scene: Mira should end at (16, 31) on the mud, is at {d.pos()}')
+    if n.map_name() != 'gallow_harbour':
+        raise GameOver('Durrow scene did not move to the harbour')
+    if n.busy() or d.pos() != (16, 9):          # g_init stages the party on the mud by the launch
+        raise GameOver(f'Corvane scene: Mira should end at (16, 9) on the mud, is at {d.pos()}')
     snap('corvane on the quay')
     # ---- the Mawline ----
-    warp_to(24, 37, 'flats', 'down')
+    warp_to(24, 15, 'flats', 'down')
     go(69, 30); n.finish(); d.wait(30); n.finish()
     open_cells('flats', [(70, 30), (71, 30), (72, 30), (73, 30)])
     snap('the mawline')

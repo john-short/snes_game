@@ -120,9 +120,9 @@ MnOptions:
  stz m_mcur
  jsr MnPortraitsClear
  jsr MnDescWin
- MWIN 0, 4, 32, 23
+ MWIN 1, 4, 30, 23              ; TV-safe: cols 1-30, rows 4-26
  MATTR PAL_GOLD
- MPRINT MStrOptions, 2, 5
+ MPRINT MStrOptions, 3, 5
  MATTR PAL_WHITE
  ldx #0
 -
@@ -143,7 +143,7 @@ MnOptions:
  sta ptr0+2
  jsr MnDescPrint
 @loop:
- lda #1
+ lda #2
  sta t0
  lda m_cur
  asl a
@@ -246,7 +246,7 @@ MnOptDraw:
  clc
  adc #OPT_ROW0
  sta m_tmp+2             ; label row
- lda #3
+ lda #4
  sta t0
  lda m_tmp+2
  sta t1
@@ -260,7 +260,7 @@ MnOptDraw:
  MATTR PAL_GOLD
  jsl PrintStr
  ; choices on the next row
- lda #4
+ lda #5
  sta t0
  inc m_tmp+2
  lda m_tmp
