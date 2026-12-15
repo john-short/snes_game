@@ -355,3 +355,9 @@ em_on:         .res 2     ; nonzero: EmBuild rebuilds HDMA ch3 (BG1 scroll per l
 w_cls:         .res 2
 .endv
 .assert w_cls + 2 <= $0200, "w_cls overflows into OAM shadow"
+; the battle's top message window is up (bt_draw MsgShow/MsgHide): a Mode 7 battle keeps lines 0-39 in Mode 1
+; for it, and shows the plane there while it is down (art r9: a black band over the Warden's face)
+.virtual w_cls + 2
+m7_top:        .res 2
+.endv
+.assert m7_top + 2 <= $0200, "m7_top overflows into OAM shadow"

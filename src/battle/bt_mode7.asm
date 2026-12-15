@@ -321,6 +321,9 @@ BtM7Wake:
 ; 7 on 40-151, 1 from 152 (the status window's top edge, bt_draw BTS_WROW)
 M7ModeTable:
  .db $28, $09, $70, $07, $01, $09, $00
+; no message window up (m7_top = 0): Mode 7 on lines 0-151
+M7ModeFull:
+ .db $40, $07, $58, $07, $01, $09, $00
 ; the same while a list is up: Mode 1 on lines 0-95, the list window (rows 1-8) and
 ; its description strip (rows 9-11; UI review r2 P2-7: Mode 7 hid it)
 M7ModeList:
@@ -415,6 +418,10 @@ BtM7Tick:
  phx
  phy
  lda #M7ModeTable & $FFFF ; the top band: 40 lines, 96 while a list is up
+ ldy m7_top               ; art r9: no message up, so the plane runs from line 0 (no black band)
+ bne +
+ lda #M7ModeFull & $FFFF
++
  ldx bt_mcur
  cpx #$FFFE
  bne +
