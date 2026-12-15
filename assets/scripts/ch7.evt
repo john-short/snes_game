@@ -414,8 +414,8 @@ script c7_guns
   if C7_GUNS -> done
   ifnot G7_DECK -> wait
   # the gun captain backs off a step to his gun before the others come up (review r8: a line of five, edge to
-  # edge; Mira has the guns' trucks behind her)
-  move 2 aside_right face_left
+  # edge; Mira has the guns' trucks behind her). Away from her, left: r9 found him stepping right, shoulder to shoulder
+  move 2 aside_left face_right
   text "At the stern the deck rises toward the quarterdeck ladder, and across the foot of it the gun crews have hauled three long guns round to face inboard. Their own deck, their own guns."
   cast tamsin osk
   face 2 right

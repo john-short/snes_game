@@ -2086,6 +2086,20 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
 
+## Cutscene staging r9 (review r9 6.7/10 fixes, milestones/cutscene-r9, Dec 15)
+- Palette leaks: colours only in vblank and before VRAM (HDMA ch4 redirected late ones), FadeIn re-sends the palette:
+  ep_veil after the flooded ep_road is clean. The Veil study yellow/red didn't reproduce in a Ch1-4 chain; the new
+  `--full` gate palette check (WORKFLOW "Pre-push gate") watches the whole chain for it.
+- The box "half-line": a page clear went up 48 tiles a frame beside the map; now the canvas goes up whole first.
+- Gallow office: Mira steps back before Durrow's first talk; the lint counts talk-tile OVERLAPs once a box is up.
+- Boss/scripted battle entry: a gold flash leads (sprites leave under it), a low glow under the wave, then the burn.
+  Night maps (Kestrel) use the mosaic fade, so the lamp pool doesn't drop out before the fight.
+- Meridian gun captain steps away from Mira; ep_brindle Mira steps aside from the stone; Kestrel log: Pell walks up
+  during the reading and kneels to copy; barracks: Osk sits before the narration; Gallow office narration matches.
+- `fadewhite` now whitens sprites in OBJ palettes 0-3 too (Tamsin stayed in colour; Deep Clock art thread).
+- Open: more narrated beats (Hob's stick, Bessa's net, Gale top eye to the glass), static holds (Hask rows, nave,
+  shelf_edge), Brask/gun captain readability, barracks camera past the map edge, Rime isle letterbox drop.
+
 ## Cutscene staging r8 (review r8 5.5/10 fixes, milestones/cutscene-r8, Dec 15)
 - Turn-to-speaker: on every speaker header, the party and the last speaker turn to face whoever talks
   (ARCHITECTURE "Turn-to-speaker"; `autoface off` opts a script out).

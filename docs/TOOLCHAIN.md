@@ -175,7 +175,8 @@ replay an init script on its own map). `--lint` checks every frame of the scene 
 OVERLAP (under 16 px across and 24 px up/down) or TOUCH (side by side with no gap, or one a tile straight below
 another; `--strict` adds diagonal neighbours). Pairs that stood still 8+ frames count at once; a pair where one is
 walking counts after 6 frames in a row ('walk': walk-ups, arrivals; `--nowalk` skips them). Mira and whoever is
-beside her when the script starts (she talked to them from there) are skipped until one moves. SOLID: a party
+beside her when the script starts (she talked to them from there) are skipped until one moves, except that an
+OVERLAP between them counts once a box is up (a talk tile that hides a head: Durrow over Mira, review r9). SOLID: a party
 member standing still on a solid metatile (desk, bed, fire ring; read from MAP_BUF/MAP_HI and `mt_attr`). It
 prints one line per finding and exits 3. Run it on every scene you restage (staging r6; every frame and TOUCH in
 r7; walks and SOLID in r8).

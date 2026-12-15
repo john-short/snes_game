@@ -295,13 +295,16 @@ FxTblInit:
 ; into a growing sine (BG1/BG2 HOFS per line on ch5/ch6), the mosaic swells and
 ; it burns out to white. On the world map (Mode 7, ch4-6 busy) and dark maps
 ; (the lantern owns the windows) the old mosaic fade is used instead (carry
-; set on return: the caller does it).
+; set on return: the caller does it). Night maps (map flag 8) too: their light owns the colour math.
 ; ---------------------------------------------------------------------------
 FxEntry:
  php
  AI16
  sta fx_s+30
  lda world_on
+ bne @old
+ lda map_flags            ; night maps (the Kestrel's lamp pool): giving the light's windows to the iris lit the
+ and #8                   ; whole room for a frame before it closed (cutscene review r9, third round)
  bne @old
  A8
  lda hdmaen_shadow
@@ -447,6 +450,10 @@ FxIris:
  jsl WaitFrame
  jmp FxWipeOff
 
+; FxTear's burn level per frame (0-20, COLDATA red; green and blue follow): flash, glow, burn
+FxTearBurn:
+ .db 20, 20, 18, 16, 13, 11, 9, 8, 7, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 8, 10, 12, 14, 16, 18, 20, 20, 20, 20, 20
+
 ; boss tear: HOFS per line on ch5 (BG1) and ch6 (BG2), mode 2, from the camera
 FxTear:
  .ai16
@@ -554,19 +561,13 @@ FxTear:
  A8
  stz mosaic_shadow
  A16
+ ; the burn per frame (FxTearBurn): a flash first, so the shear reads as the fight starting and not as a broken
+ ; screen (cutscene review r9: Meridian stern 3/3, Lantern top 2/3), a low glow under the tear, then the burn.
+ ; Half-white at most: a full white dimmed to black passed through a flat mid-grey (review r8, Lantern top)
  lda 1,s
- sec
- sbc #20
- bpl +
- lda #0
-+
- asl a
- asl a
- asl a
- cmp #21                  ; half-white at most: a full white dimmed to black passed through a flat mid-grey
- bcc +                    ; frame that read as a glitch (cutscene review r8, Lantern top)
- lda #20
-+
+ tax
+ lda.l FxTearBurn,x
+ and #$00FF
  ; Ch8 art r13 (the heart's entry: a flat grey flash, 3/3 read it as a glitch): the burn is lantern gold,
  ; not white (red full, green 5/8, blue 1/4), so the dimming after it goes amber, not grey (Ch8 art r14: green
  ; 3/4 and blue 3/8 dimmed through a muddy olive, 2/3)
@@ -594,10 +595,10 @@ FxTear:
  A8
  sta coldata3_shadow
  A16
- ; ... and the sprites leave as the tear opens (frame 8): they stayed crisp over the shear, the mosaic and the
- ; burn, so the screen read as broken (Ch8 art r13, 3/3). Battle setup turns OBJ back on.
+ ; ... and the sprites leave under the opening flash (frame 2): they stayed crisp over the shear and the burn,
+ ; so the screen read as broken (Ch8 art r13, 3/3; r9: still crisp at frame 8). Battle setup turns OBJ back on.
  lda 1,s
- cmp #8
+ cmp #2
  bcc +
  A8
  lda tm_shadow

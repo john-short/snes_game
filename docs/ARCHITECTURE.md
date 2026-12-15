@@ -195,9 +195,16 @@ Each mode owns the screen while it runs and calls `WaitFrame` once a frame:
 ## Frame and NMI (core/nmi.asm)
 - The main code fills shadows and queues DMA, then `WaitFrame` sets `nmi_ready` and waits.
   NMI does uploads only when `nmi_ready` is set, so a lag frame never shows a half-built frame.
-- NMI order: force blank, OAM (544 bytes), palette (if `pal_dirty`), BG3 map (if `bg3_dirty`), dirty VWF tiles,
-  the DMA queue, then scroll and display registers from shadows (TM, TS, CGWSEL, CGADSUB, COLDATA x3,
+- NMI order: force blank, OAM (544 bytes), palette (if `pal_dirty`), the queue's colour entries
+  (`DmaQueueFlushCg`), BG3 map (if `bg3_dirty`), dirty VWF tiles, the rest of the DMA queue, then scroll and display registers from shadows (TM, TS, CGWSEL, CGADSUB, COLDATA x3,
   HDMA ch3 table pointer, HDMAEN, MOSAIC, INIDISP).
+- Colours go up only inside vblank: the palette and the queued colours are skipped (pal_dirty stays) when the NMI
+  began late (V counter 0-224 after a long main-loop DMA), because HDMA ch4 (the window gradient) writes CGADD on
+  every picture line, forced blank or not, and sends a late colour upload to the wrong entries (cutscene review r9:
+  ep_veil green, the Veil study's yellow backdrop). `FadeIn` also re-sends the whole palette each step.
+- BG3: when more than 48 VWF canvas tiles wait, they go up (up to 168, a whole dialogue page) and the BG3 map waits a
+  frame, so a box never shows the old page with its first 48 tiles blank (the r9 "half-line"). An empty dirty range
+  (lo > hi) restarts at the next drawn tile (it used to keep the last page's hi: ~127 tiles every typing frame).
 - DMA queue: `DmaQueueVram`, `DmaQueueVramCol`, `DmaQueueCgram`. Entry = vaddr.w, src.l, len.w, flags.
   Use `FlushQueueNow` during forced blank.
 - After NMI, `WaitFrame` reads the joypad: `pad_held`, `pad_pressed` (new this frame), and `pad_repeat`
