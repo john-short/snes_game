@@ -152,6 +152,10 @@ Decided in story revision 1 (PLAN_CH5-8.md 3.1). Each .evt file carries the part
   Corvane never says he wrote Liss's "lost on the ice" report (ch8 k8_liss shows the "careful hand", unnamed) and never
   learns why the Admiralty sealed the Gate (the Key Light is his own midshipman's reading, not Admiralty intent). Pell asks
   what "a Warden unwound" means in Ch7; ch8 k8_tobiah answers it. Corvane has counted the stars **nineteen** years.
+- Town chatter follows the story. Towns the party revisits (Brindle, Gallow, Hask) branch each NPC on the latest
+  milestone first: Brindle `C7_HOME` > `GALE_LIT` > `CH5_END`; Gallow `GALE_LIT`/`SKERRY_LIT` > `S6_TOLD`; Hask adds
+  `VEIL_LIT` (water under the stilts). Labels `np0..` in the NPC script. An NPC who leaves in the story gets a map
+  condition (Wren `unless S6_TOLD`, the Gallow lieutenant `unless TAMSIN_JOINED`). Gallow stays dry until the ending.
 - The Net: seven stars when Corvane taught it; six at Gale Rock; four after the Mire and the Lantern (Corvane's letter);
   three and a flickering fourth after the Rime.
 - Ch8 canon seeded in Ch1-4 (keep these consistent): Edda named in the prologue and by Rhee (the Skerry); Old Ennis's

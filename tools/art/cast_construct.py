@@ -530,24 +530,24 @@ def frame(img):
     return img
 
 
-FOLDS = [((5, 40), (11, 47)), ((9, 39), (16, 47)), ((13, 41), (17, 47)), ((35, 39), (31, 47)), ((38, 41), (35, 47)),
-         ((41, 40), (38, 47)), ((2, 43), (6, 47))]
+# Coat folds: two broad wedge-shaped creases (one tone darker), not single-pixel hatching, which read as
+# dither noise at 1x.
+FOLD_WEDGES = [((9.0, 39.0), (4.0, 48.0), (10.5, 48.0)), ((38.0, 39.5), (34.0, 48.0), (39.5, 48.0))]
 
 
 def cloth_folds(img):
-    """Creases in the coat, so the bust is not one flat block: each fold line
-    steps the cloth one tone darker, with a lit pixel on its upper-left side."""
+    """Creases in the coat, so the bust is not one flat block: each wedge steps the cloth one tone darker."""
+    from PIL import Image as _I, ImageDraw as _D
     dark = {C1: C0, C2: C1}
-    lit = {C1: C2, C0: C1}
-    for (x0, y0), (x1, y1) in FOLDS:
-        n = max(abs(x1 - x0), abs(y1 - y0))
-        for i in range(n + 1):
-            x = round(x0 + (x1 - x0) * i / n)
-            y = round(y0 + (y1 - y0) * i / n)
-            if 0 < x < N - 1 and 0 < y < N - 1 and img[y][x] in dark:
+    m = _I.new('L', (N, N), 0)
+    d = _D.Draw(m)
+    for tri in FOLD_WEDGES:
+        d.polygon(tri, fill=255)
+    px = m.load()
+    for y in range(N):
+        for x in range(N):
+            if px[x, y] and img[y][x] in dark and y > 36:
                 img[y][x] = dark[img[y][x]]
-                if img[y][x - 1] in lit:
-                    img[y][x - 1] = lit[img[y][x - 1]]
     return img
 
 
@@ -565,7 +565,8 @@ def rims(img):
                 img[y][x] = S2
     for y in range(18, 36):                  # form shadow on the underside of the jaw and chin
         for x in range(2, N - 2):
-            if img[y][x] == S2 and img[y + 1][x] == INK and img[y - 1][x] in (S2, S3):
+            if img[y][x] == S2 and img[y + 1][x] == INK and img[y - 1][x] in (S2, S3) \
+                    and img[y + 2][x] not in (S0, S1, S2, S3):    # ink with skin under it is a mouth, not the jaw
                 img[y][x] = S1
     return img
 
@@ -829,6 +830,7 @@ def dump(img):
 
 
 def main(argv):
+    import repaint as RP     # repainted faces (imports this module, so not at the top)
     out = argv[1] if len(argv) > 1 else None
     root = os.path.normpath(os.path.join(HERE, '..', '..'))
     shots = []
@@ -843,7 +845,9 @@ def main(argv):
         im.save(os.path.join(root, 'assets', 'portraits', key + '.png'))
         for expr in EXPRESSIONS if key in EXPR_CAST else ():
             ei, _, _ = build_face(key, spec, expr)
-            if key in HF.MAPS:          # keep the hand pixels wherever the expression left the face alone
+            if key in RP.DONE:          # repainted face: its own expression stamps on its own map
+                ei = RP.express(key, base, expr)
+            elif key in HF.MAPS:        # keep the hand pixels wherever the expression left the face alone
                 ei = [[h if e == g else e for h, e, g in zip(hr, er, gr)] for hr, er, gr in zip(base, ei, gen)]
             ei = rims(cloth_folds(HF.stamp_eyes(ei, key, expr)))
             eim = to_rgb(ei, spec['pal'])

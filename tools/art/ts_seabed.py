@@ -1137,6 +1137,11 @@ def build_seabed(outdir=None, name='seabed'):
         for k in range(3):
             ts.add('slab' + ('_' + str(k) if k else ''), imud, upper=sunk_slab(k), attr=0, upper_pri=False,
                    base='mud')
+    if road and not shoals:
+        # the pilgrim causeway runs at 1:2 too (mapkit.slope_run, ch4.pilgrim_road), not in cell stairs
+        for nm, c in slope_pieces(slab_tex(), imud, soft=0.0, wobble=2.0, seed=71, prefix='causeway', depth=2,
+                                  edge=I_OUT, rim=imud_dark(imud), rim_w=2.0).items():
+            ts.add(nm, c, attr=0)
     if shoals:
         # the Shoals' causeway runs at 2:1 and 1:2 (mapkit.slope_run t='causeway'), not in 16-px stairs
         for nm, c in slope_pieces(broken_slab_tex(imud), imud, soft=0.0, wobble=2.0, seed=71, prefix='causeway', depth=2,

@@ -330,6 +330,14 @@ What changed and why: docs/ECONOMY.md.
   shells and bone keep their own hues. Floors 1-3 get wet and dry ground (ch1.floor_zones): painted damp
   hollows within 4 cells of water, painted dry shelves (`dry_a/b/c`, ts_cave) away from it, each with a
   one-cell floor margin so wall shapes don't change. Open: taller north faces (would cost a walkable row).
+- Early-art re-check (Dec 15, in-game shots in project files milestones/early-art-fix-r1/recheck/): flagstone
+  floors (chapel, lighthouse) mostly one tone (dark slabs read as holes); the lighthouse's east shaft is short
+  so its foot stays on the floor; Gallow paving has few light or dark slabs (they latticed at 16 px); Halvard
+  decks lose the per-tile light ramp (16-px bands) and the flooded decks' planks run fore-and-aft, so the
+  lantern ring's dim band no longer reads as scanlines. Then (Dec 15): the pilgrim causeway is straight and 1:2
+  runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
+  pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
+  neither steps at cell corners. Open: Gull Cave north faces.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -375,6 +383,34 @@ What changed and why: docs/ECONOMY.md.
   `cave`, dS +0.19, early-art thread); abbey_crypt measured S 0.90 green in a hask-boot warp (flood state wrong; recheck
   from a real Ch3 save); fort_cells_2/fort_kennels can't be warp-captured (an entry scene plays). Borderline 0.11-0.13:
   ossuary, scriptorium, brindle, fort_signal, shoals, clock_escapement.
+- Meridian (Ch7 M2 art pass, review milestones/ch7-m2-art-r1): `meridian` battle backdrop (bdscenes_ch7.meridian:
+  oak deck strakes, a listing bulwark with guns run out, mainmast and shrouds, the Gate's sea-glass hall behind,
+  caustics, warm lamp glow upper left) for group `meridian`; `meridian_qd` (quarter=True: the great lamp in its
+  brass cage above the wheel, strong warm glow) for `meridian_quiet` = gate_meridian_top (battery, Corvane's duel).
+  Field: gate_ship wood to the style guide's warm-wood ramp (sat ~0.35), `deck_tex` (4 px strakes, darker-wood seams,
+  no ink nail dots), a hatch coaming for the round grate, the wheel by the lamp (flat pieces: walk grid unchanged),
+  no moon windows. gate_mouth: `campfire_piece` (palette 5, flames cycle), three bedrolls, `clock_gate` wall
+  feature (48 px Clockwright arch with a geared keystone and the Gate's green light) for the way into the Deep Clock.
+  A painted hull side under the south rail was tried and dropped (gate_ship 987 -> 1139 tiles; stepped, it read as
+  stairs). Still open from the review: hull shape with bow/stern (needs room in the map), the HDMA list, a lamp glow
+  pool in the field (colour math), battery showcase #10 (engine), the camp's warm glow on actors.
+- Meridian round 2: the quarterdeck lamp throws a warm pool on the deck (shafts.py `lamp()` entry for
+  MAP_GATE_MERIDIAN_TOP, BRIGHT 2). Showcase #10: the `cannon` FX (Long Guns, fort guns) is now a broadside: warm
+  cone-window add, a per-line BG1 shock ripple (`wave`), quake, a short white flash, smoke (battle_fx.py, data only).
+  The HDMA list was not done: the only free field channel (7) can shear BG1 alone (write-twice HOFS), which would
+  tear the deck's BG2 props and drift sprites off the walk grid; the battle backdrops show the list instead.
+- Meridian hull (towers r1, agreed with the main build): gate_meridian_1 grew 8 cells west for an ogive bow
+  (every x in its ch7.py entries, the sluice warp into it, the quarterdeck's warp back and play_ch7's gun-deck
+  cells moved +8); gate_meridian_top grew 8 cells east for a square stern (no shift). Hull outlines are pixel
+  polygons (`_hull`, spec key `hullmask`) and the rail follows them; the old ellipse cells are a subset (walkable
+  as before, the bow/stern add deck). gate_ship is split: `gate_qd` holds the quarterdeck (one room each, so both
+  stay under 1024 tiles).
+- Abbey crypt rechecked from a real Ch3 run (milestones/towers-r1/sweep/crypt_real_ch3.png): the green S 0.90 was
+  the warp boot's flood state. In play the crypt's lantern circle is grey-green stone, L 0.34 S 0.19; the `crypt`
+  backdrop (L 0.17) gets the same lantern lift in the middle of the stage (now 0.24, contrast kept).
+- Borderline backdrops graded (Dec 15): `backdrops.GRADE` scales luma/saturation and adds warmth per scene
+  (beach, abbey, fort and its dawn, shoals). In game, battle minus field is now within 0.10 in luma and saturation
+  for the abbey halls, Brindle/beach, fort cells/signal and the shoals. The Ch8 clock_escapement is left to the Ch8 art thread.
 
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
@@ -520,7 +556,7 @@ What changed and why: docs/ECONOMY.md.
 - **Encounters** (enemies.py, tuned in the emulator): Gear Sentinel, Clock Wisp 41; Pendulum, Hollow Keeper 42; Light
   Eater 43 (xp 0.55; magic mults ~0.9 and no Dirge: at the old mults one Starve Light did ~390 to everyone and the
   first fight wiped a L41 party). Kept lamps (shrines) at the escapement stair, the gears' west island, the top of the
-  shaft and the foot of its last ramp. A bob's catch is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. The Regulator (L43
+  shaft and the foot of its last ramp. The bobs swing (move `swing`, field/clockfx.asm); a catch (the party on the bob's ledge rows within 18 px) is a Pendulum fight, then `p8_bobN` puts the party in that ledge's wall niche, out of the sweep. play_ch8 hops niche to niche, timing each hop from one recorded swing (`pendulum()`). The Regulator (L43
   boss, `engine_boss:governor`, weak storm). The wells' strays (Stray Wisp, Stray Cog, Lost Keeper, L40) are made
   for one hero.
   Painted art for all of them: tools/art/painted_ch8.py (sprite thread). Groups `clock`, `clock_solo`, `clock_quiet`.
@@ -543,7 +579,10 @@ What changed and why: docs/ECONOMY.md.
   copytiled doors, spokes and pawls are seen, and saves build/ch8.state at the crown.
 - Chains from build/ch7.state (the gate_mouth north arch) when it matches the ROM; the full chain passes Ch1 to the
   credits (Dec 14). The pendulum shaft has half the random fights (map flag encrare).
-- Open: the Mode 7 face for phase 2 (art
+- The Warden's phase 2 is a Mode 7 battle on a clock face (formation flag 4; the painted face from
+  tools/art/m7_clock.py). The arms were softened ~15% (Dec 15)
+  after dev's battle changes made the bot lose them at L44.
+- Open: the dark-to-gold turn of the painted face for phase 2 (art
   thread); what a cleared file offers beyond replaying the Warden; the playthrough review r1 fixes
   (milestones/ch8-play-r1).
 

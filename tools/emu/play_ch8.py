@@ -234,9 +234,8 @@ def play_clock(p, start=None):
         else:
             use(4, 7, 'up')
     p.home = pend_home
-    # ledge by ledge (each ledge's far end, then the next), so a trip home doesn't undo the whole shaft
-    for wx, wy in ((21, 14), (5, 23), (21, 32)):
-        walk(wx, wy)
+    # ledge by ledge, niche to niche, each hop timed against that ledge's bob (pendulum())
+    pendulum(p, walk)
     use(22, 33, 'right')                                      # the kept lamp before the Regulator
     walk(12, 36)
     walk(8, 36)                                               # x9: the Regulator
@@ -287,6 +286,93 @@ def play_clock(p, start=None):
     leave_by(10, 9, 'up', 'clock_heart')
 
     heart(p, walk, snap)
+
+
+# The pendulum ledges: the bob's home row, then safe stops (off the ledge rows the bob reaches) in the order walked.
+# A hop between two stops crosses the ledge; it waits for a moment when the bob stays clear of the path.
+PEND_LEDGES = [(11, [(4, 8), (9, 8), (16, 8), (20, 13)]),       # (9,8), (10,17), (15,26): where p8_bobN puts a caught party
+               (20, [(20, 17), (10, 17), (4, 22)]),
+               (29, [(4, 26), (15, 26), (20, 31)])]
+PEND_CLEAR = 30          # px between the bob's x and ours (the catch is under 18)
+
+
+def bob_actor(p, row):
+    d, S = p.d, p.S
+    for i in range(1, 32):
+        try:
+            mt = d.r16('actor_mtype', 2 * i) & 0x7F
+            hy = d.r16('actor_home_y', 2 * i)
+        except Exception:
+            break
+        if mt == 6 and hy == row * 16:
+            return i
+    return None
+
+
+def pendulum(p, walk):
+    """Cross the three ledges, hopping niche to niche when the swing allows (field/clockfx.asm: one swing is 256
+    frames, phase frame_count + home_y). A catch is a fight and then a niche; the hops just carry on from there."""
+    d = p.d
+    home, p.home = p.home, None            # a trip home mid-shaft would cross the ledges untimed: heal in place
+    speed = [1.75]                         # px a frame while walking (a step is about 9 frames), measured on each hop
+
+    def hop(i, a, b):
+        rec = {}
+        for _ in range(256):               # one whole swing, keyed by the frame counter
+            rec[d.r16('frame_count') & 255] = d.r16('actor_x', 2 * i)
+            d.wait(1)
+        dist = abs(b[0] - a[0]) * 16 + 32  # along the ledge, plus down onto it and up off it
+        T = int(dist / speed[0]) + 20
+        x0, x1 = a[0] * 16, b[0] * 16
+        now = d.r16('frame_count')
+        best = None
+        for clear in (PEND_CLEAR, 24):
+            for k in range(256):
+                if all(abs(rec.get((now + k + t) & 255, 9999) - (x0 + (x1 - x0) * t / T)) >= clear
+                       for t in range(T)):
+                    best = k
+                    break
+            if best is not None:
+                break
+        if best is None:
+            print(f'  pendulum: no clear moment {a} -> {b} (T {T})')
+            best = 0
+        k = best
+        late = (d.r16('frame_count') - now) & 0xFFFF
+        d.wait(max(0, k - late))
+        b0 = p.stats['battles']
+        p.go(*b, tries=1)                  # one timed go: after a fight on the way, the loop re-times from where we are
+        if d.pos() != b and p.stats['battles'] == b0:
+            walk(*b)
+
+    path = [(row, st) for row, stops in PEND_LEDGES for st in stops]
+    for _ in range(40):
+        if 0 in p.party() and not p.hp(0)[0]:      # Mira down: field_heal's revives need her, so salts on her first
+            p._field_revive(p.party().index(0), 0)
+        p.field_heal(60)
+        pos = d.pos()
+        k = next((j for j, (_, st) in enumerate(path) if st == pos), None)
+        if k is None:                      # off the route (a fight on a hop, a trip home): to the nearest stop, timed
+            j = min(range(len(path)), key=lambda j: abs(path[j][1][0] - pos[0]) + abs(path[j][1][1] - pos[1]))
+            row, st = path[j]
+            i = bob_actor(p, row)
+            if i and abs(pos[1] * 16 - row * 16) <= 48:
+                hop(i, pos, st)
+            else:
+                walk(*st)
+            continue
+        if k == len(path) - 1:
+            break
+        (row, a), (row2, b) = path[k], path[k + 1]
+        i = bob_actor(p, row) if row == row2 else None    # between two ledges: the safe column, no bob
+        if i:
+            hop(i, a, b)
+        else:
+            walk(*b)
+    else:
+        raise GameOver(f'the pendulum ledges: no way across (at {d.pos()})')
+    p.home = home
+    walk(21, 32)
 
 
 def heart(p, walk, snap):

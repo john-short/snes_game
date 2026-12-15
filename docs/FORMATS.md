@@ -90,7 +90,7 @@ The generator named in each heading is the source of truth: change it and the 65
 `CharInitTable`, `CharStatTable` ([char][level] 8 words), `XpTable`, `ItemTable` (256 x 8), `ItemNames` (16 bytes each),
 `ArtTable` (8 bytes), `ArtNames`, `EnemyTable` (32 bytes, offsets `ENEMY_*` in battle.inc), `EnemyNames`,
 `EnemyTable` flags byte (+23): 1 boss, 2 undead (a heal burns it; on the ally cursor Left jumps to the foes while a living undead one is out, bt_menu.asm `BtUndeadFoe`), 4 beast (attack plays SFX_CLAW; `BEAST_ARTS` in enemies.py), 8 blade (attack plays SFX_SLASH, else THUD; `BLADE_ARTS`).
-`FormationTable` (16 bytes: count, flags (1 = boss), song (0 = battle or boss by the flag, else a SONG_* id from `F(..., song=)`), rule, 4 x enemy/x/y; rule bits from `F(win=, stop=, sing=, quiet=)`: 0-2 win when that many enemies are down, 8 stop (won when the first enemy is at a quarter HP), 16 sing (Mira's only command is Sing, won at verse 4; the enemies don't act), 32 quiet (no victory screen); battle.inc `RULE_*`), `EnemyLastLine` (a word pointer per enemy, 0 = none: the line BtSay shows when a boss dies, from `E(..., last=)`, two lines of up to 42 characters), `EncGroupTable`.
+`FormationTable` (16 bytes: count, flags (1 = boss, 2 = Mode 7, 4 = the Mode 7 picture is the Warden's clock face, not the Argus), song (0 = battle or boss by the flag, else a SONG_* id from `F(..., song=)`), rule, 4 x enemy/x/y; rule bits from `F(win=, stop=, sing=, quiet=)`: 0-2 win when that many enemies are down, 8 stop (won when the first enemy is at a quarter HP), 16 sing (Mira's only command is Sing, won at verse 4; the enemies don't act), 32 quiet (no victory screen); battle.inc `RULE_*`), `EnemyLastLine` (a word pointer per enemy, 0 = none: the line BtSay shows when a boss dies, from `E(..., last=)`, two lines of up to 42 characters), `EncGroupTable`.
 The codes for kinds, targets, elements and statuses are listed in datac.py's docstring.
 
 ## Field sprites (tools/art/sprites.py)
@@ -139,8 +139,16 @@ palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
   (0 random, 1 top down, 2 bottom up, 3 sinking), `sink px frames`, `erase`, `shake`.
 - Particle templates `T(...)`: OBJ tile, size (8/16/32), frames and rate, origin (target, caster, rect, screen...), x/y spread,
   velocity, gravity, life, count, flags (`F_ONCE` play frames once over the life, `F_BLINK`, `F_SMALL`, `F_FLIPR`, `F_BACK`).
-- `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/generic).
-  New art without an entry falls back to the element's generic script; the build prints counts.
+- `ART_FX` (art name -> script), `ENEMY_FX` (enemy art -> script), `BOSS_DEATH` (enemy name -> sink/burn/shatter/ghost/blown/
+  generic/yield/release/arm). New art without an entry falls back to the element's generic script; the build prints counts.
+- `ENEMY_ART_FX` ((enemy, Art) -> script) -> `EnemyArtFxTable`: 3 words a row (enemy id, ArtTable index, script),
+  `$FFFF` ends it. `FxEnemyArtScript` (BtCastAnim, enemy casters) checks it before `ArtFxTable`, so a boss gets its own
+  version of a shared Art (Corvane's Broadside is not Tamsin's; the Long Gun's Cannon is not the fort's).
+- `HitFxTable` order = the `FX_*` constants in battle.inc: hit sparks 0-5, crit 6, item 7, boss intro/outro 8-9,
+  victory 10, the song's verses `FX_SING1`-4 (11-14, BtActSing: bigger each verse) and `FX_STOP` 15 (RULE_STOP: played
+  once in BtCheckEnd before the fight is won, `RULE_STOPPED` marks it; fx_slot = the first enemy).
+- Test hook `dbg_eart` (game.inc): nonzero makes every enemy use Art `dbg_eart - 1` (BtEnemyChoose);
+  `tools/emu/fx_shots.py --enemy-art NAME` pokes it.
 
 ## Songs (tools/audio/mml.py)
 Header (24 bytes): +0 tempo byte, +1 echo delay (EDL, 0-6), +2 feedback, +3 echo volume L, +4 echo FIR preset
