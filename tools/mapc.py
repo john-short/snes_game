@@ -26,7 +26,7 @@ Map file format (sections start with 'name:' lines):
       <x> <y> <item> [count]       or   <x> <y> gold <amount>
     init: <script>
 
-dir: down up left right ; move: still wander pace_h pace_v face (+watch: a guard with a sight cone, field/sight.asm)
+dir: down up left right ; move: still wander pace_h pace_v face swing (a Deep Clock pendulum, field/clockfx.asm) (+watch: a guard with a sight cone, field/sight.asm)
 Legend names refer to metatiles of the tileset (build/gfx/ts_<tileset>.json).
 Legend entries may also be 'auto:<group>' (resolved by autotile rules).
 """
@@ -41,7 +41,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
 DIRS = {'down': 0, 'up': 1, 'left': 2, 'right': 3}
-MOVES = {'still': 0, 'wander': 1, 'pace_h': 2, 'pace_v': 3, 'face': 4, 'chest': 5}
+MOVES = {'still': 0, 'wander': 1, 'pace_h': 2, 'pace_v': 3, 'face': 4, 'chest': 5, 'swing': 6}
 
 
 class MapError(Exception):
@@ -676,14 +676,24 @@ def main():
             f.write(f' .dw MapName_{n} & $FFFF\n')
         for n, nm in zip(ids, names):
             f.write(f'MapName_{n}:\n .db "{nm}", 0\n')
-        used = 3 * len(ids) + sum(len(x) + 3 for x in names)
-        for body, size in zip(bodies, sizes):
-            if used + size > 0x8000:
-                bank += 1
-                used = 0
-                f.write(f'.org ${bank:02X}8000\n')
-            f.write(body)
-            used += size
+        # first-fit, biggest first: in file order a map that just misses the room left in a bank
+        # opened a new bank and wasted the rest (the maps crept into $BF, where scripts start)
+        free = [0x8000 - (3 * len(ids) + sum(len(x) + 3 for x in names))]
+        placed = [[]]
+        for k in sorted(range(len(bodies)), key=lambda k: -sizes[k]):
+            b = next((i for i, fr in enumerate(free) if fr >= sizes[k]), None)
+            if b is None:
+                free.append(0x8000)
+                placed.append([])
+                b = len(free) - 1
+            free[b] -= sizes[k]
+            placed[b].append(k)
+        for i, ks in enumerate(placed):
+            if i:
+                f.write(f'.org ${0xB0 + i:02X}8000\n')
+            for k in sorted(ks):
+                f.write(bodies[k])
+        bank = 0xB0 + len(placed) - 1
     with open(os.path.join(outdir, 'last_bank'), 'w') as f:     # scriptc starts in the next bank
         f.write(str(bank))
     print(f'maps: {len(ids)} compiled (banks $B0-${bank:02X})')

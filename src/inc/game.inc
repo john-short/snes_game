@@ -250,6 +250,24 @@ st_sky_hd:     .res 2
 st_sky_lb:     .res 2
 cast_slot:     .res 8      ; per party member: actor * 2 of its `cast` sprite (0 = none); script actor $E0+member
 dbg_script:    .res 2      ; test hook: FieldMain runs script n - 1 (tools/emu/stage_test.py); never set by the game
+; ---- the Deep Clock's field effects (field/clockfx.asm) ----
+clk_upl:       .res 2      ; pendulum tiles uploaded since the last ClockRestore
+clk_latch:     .res 2      ; bit per actor: its bob has caught the player this pass
+clk_jolt:      .res 2      ; this map ticks (HDMA ch7 wave)
+clk_jt:        .res 2      ; frame of the running wave (0 = none)
+clk_dimrm:     .res 2      ; this map dims while Mira's lantern is down the well
+clk_dim:       .res 2      ; current dim level (0..CLK_DIM), stepped by DimTick
+clk_dx:        .res 2
+clk_rise:      .res 2
+clk_rod:       .res 2
+clk_step:      .res 2
+clk_cx:        .res 2
+clk_cy:        .res 2
+clk_attr:      .res 2
+clk_fx:        .res 2
+clk_sy:        .res 2
+clk_n:         .res 2
+clk_tbl:       .res 32     ; the wave's HDMA table (ch7 reads it from bank $7E)
 stage_ram_end:
 .endv
 .assert script_ram_end <= $0F00, "script RAM overflows into stage RAM"

@@ -1,0 +1,315 @@
+"""Painted battle backdrops for Chapter 8 (the Deep Clock). Registered into
+bdscenes.SCENES on import (backdrops.py imports this file). Each is a view
+inside its own field rooms (tools/art/ts_clock.py), same materials, same key
+colours, same light (STYLE_GUIDE 2), and they step down in value as the party
+goes down:
+
+clock          the escapement and the gear pit (brass dressing): a wall of
+               brass panels in iron frames, a train of great gears turning in
+               the dark behind it, conduit pipes, riveted plate underfoot,
+               warm light from the upper left.
+clock_conduit  the pendulum shaft, the Hall, the wells (conduit dressing): a
+               ledge over the shaft, the far wall of pipes carrying the
+               blue-green light, machinery falling away into the dark, the great
+               pendulum's rod and bob crossing the shaft. The Regulator fights
+               here.
+heart          the heart (ember dressing): the clock face itself as the floor,
+               gold numerals and chapter ring in perspective, the hands, two of
+               the four lamp stands burning low, the works of the Clock all
+               round in near-black and gold. The Warden fights here.
+"""
+import math
+
+import numpy as np
+
+from bdkit import *  # noqa: F401,F403
+from bdscenes import SCENES, light_cone  # noqa: F401
+
+# the field palettes (ts_clock.DRESS), as ramps for painting
+BRASS_PLATE = ['#2a221e', '#3e352e', '#51463b', '#65594a', '#7b6d5a', '#93836c', '#a49478']
+BRASS = ['#3a2410', '#70481c', '#9a6a26', '#b0802e', '#cc9a3e', '#e4be66', '#f8e4a4']
+IRON = ['#0c0a10', '#1a1820', '#2a2730', '#3c3840', '#524c52', '#6a6266', '#847a7a']
+PANEL = ['#3a2e20', '#4a3a26', '#5e4a30', '#76603e', '#92784e']
+PIPE = ['#0e3c42', '#164c52', '#24808a', '#58d0c8', '#b8f0e8']
+C_PLATE = ['#1c1a1c', '#2a2726', '#373230', '#46403b', '#57504a', '#6a625a', '#7e7464']
+C_BRASS = ['#2e2010', '#5e3e18', '#7c5820', '#987028', '#b08838', '#cca856', '#ecd8a0']
+C_IRON = ['#08080e', '#121218', '#1c1c24', '#282830', '#36363e', '#46464e', '#585860']
+E_PLATE = ['#120c0c', '#1a1210', '#251a16', '#30221c', '#3e2c22', '#4e382a', '#604632']
+E_GOLD = ['#3a1e08', '#6a3a10', '#a86a20', '#d0903a', '#f0b848', '#fff0b0']
+E_FACE = ['#0a0608', '#140c0c', '#201416', '#2c1c1c']
+
+
+def gear(s, cx, cy, R, teeth, cols, spokes=6, depth=0, hint=1, rim=None, hub=None, dark=1.0, spoke_w=None, tilt=1.0):
+    """A gear seen face on (tilt < 1 squashes it into an ellipse, a gear lying
+    flat): toothed rim lit upper left, spokes, a hub; depth px of its
+    thickness showing below. cols: a ramp dark -> light. Returns its mask."""
+    rim = rim or max(3, R * 0.16)
+    hub = hub or max(3, R * 0.2)
+    spoke_w = spoke_w or max(1.5, R * 0.07)
+    dx = wrapdx(X, cx)
+    dy = (Y - cy) / tilt
+    d = np.hypot(dx, dy)
+    a = np.arctan2(dy, dx)
+    tooth = (np.floor((a + math.pi) / (2 * math.pi) * teeth * 2) % 2) == 0
+    outer = (d <= R) | ((d <= R + max(2, R * 0.09)) & tooth)
+    if depth:
+        side = np.zeros((H, W), bool)
+        for k in range(1, depth + 1):
+            dyk = (Y - k - cy) / tilt
+            dk = np.hypot(dx, dyk)
+            ak = np.arctan2(dyk, dx)
+            tk = (np.floor((ak + math.pi) / (2 * math.pi) * teeth * 2) % 2) == 0
+            side |= (dk <= R) | ((dk <= R + max(2, R * 0.09)) & tk)
+        side &= ~outer
+        s.put(side, ramp(0.12 * dark, cols), hint=hint)
+    lit = np.clip(0.55 - 0.45 * dx / R - 0.45 * dy / R, 0, 1)
+    ringm = outer & (d > R - rim)
+    s.put(ringm, ramp(np.clip((0.25 + lit * 0.75) * dark, 0, 1), cols), dith=0.4, hint=hint)
+    s.put(ringm & (np.abs(d - (R - rim)) < 1.0), ramp(0.15 * dark, cols), hint=hint)
+    inner = d <= R - rim
+    sp = np.zeros((H, W), bool)
+    for k in range(spokes):
+        t = k * 2 * math.pi / spokes + 0.25
+        across = np.abs(-dx * math.sin(t) + dy * math.cos(t))
+        along = dx * math.cos(t) + dy * math.sin(t)
+        sp |= inner & (across < spoke_w) & (along > 0)
+    s.put(sp, ramp(np.clip((0.2 + lit * 0.6) * dark, 0, 1), cols), dith=0.3, hint=hint)
+    hm = d <= hub
+    s.put(hm, ramp(np.clip((0.35 + lit * 0.65) * dark, 0, 1), cols), dith=0.3, hint=hint)
+    s.put(d <= hub * 0.4, ramp(0.05, cols), hint=hint)
+    return outer
+
+
+def plate_floor(s, FL, cols, seed, pw=34, hint=2, rivet=True, quiet=0.5):
+    """Riveted plates in perspective: rows get deeper toward the viewer, the
+    vertical seams run to a vanishing point above the middle."""
+    fl = Y >= FL
+    p = persp(Y, FL)
+    # rows: equal steps in 1/z
+    z = 1.0 / np.maximum(0.06, p + 0.08)
+    rowf = z * 1.6
+    row = np.floor(rowf)
+    fy = rowf - row
+    xv = (X - 128) * z * 0.11 + 128
+    colf = (xv + (row % 2) * 0.5 * pw * 0.11 * 0 + 1000) / (pw * 0.11 * 1.0)
+    colf = (xv + 1000) / 3.4
+    col = np.floor(colf)
+    fx = colf - col
+    sid = (row * 131 + col).astype(int)
+    tone = 0.42 + (hash01(sid, seed) - 0.5) * 0.18 + (vnoise((48, 16), seed + 1, 2) - 0.5) * 0.12
+    tone = tone + 0.18 * p                      # nearer is lighter (the light falls on the battlers)
+    s.put(fl, ramp(np.clip(tone, 0, 1), cols), dith=0.35, hint=hint)
+    seam_h = fl & ((fy < 0.06 + 0.05 * (1 - p)))
+    seam_v = fl & ((fx < 0.03 + 0.03 * (1 - p)))
+    s.put(seam_h | seam_v, cols[0], hint=hint)
+    bevel = fl & (fy > 0.06) & (fy < 0.12 + 0.05 * (1 - p)) & ~seam_v
+    s.shade(bevel, (cols[-1], 0.25))
+    if rivet:
+        rv = fl & (np.abs(fy - 0.2) < 0.05 + 0.03 * (1 - p)) & ((np.abs(fx - 0.1) < 0.02 + 0.01 * (1 - p)) |
+                                                               (np.abs(fx - 0.9) < 0.02 + 0.01 * (1 - p)))
+        s.put(rv, cols[-1], hint=hint)
+    return fl
+
+
+def panel_wall(s, y0, y1, frame, panel, seed, hint=1, pw=(26, 40)):
+    """Brass panels in iron frames across the back wall (periodic in x)."""
+    rng = np.random.default_rng(seed)
+    wall = (Y >= y0) & (Y < y1)
+    s.put(wall, frame[2], hint=hint)
+    edges = [0]
+    while edges[-1] < 256:
+        edges.append(edges[-1] + int(rng.integers(pw[0], pw[1])))
+    edges[-1] = 256
+    rows = [y0, y0 + (y1 - y0) * 0.45, y1]
+    for i in range(len(edges) - 1):
+        xa, xb = edges[i], edges[i + 1]
+        for j in range(len(rows) - 1):
+            ya, yb = rows[j] + 3, rows[j + 1] - 2
+            m = (X >= xa + 3) & (X < xb - 2) & (Y >= ya) & (Y < yb)
+            t = 0.45 + (1 - (Y - ya) / max(1, yb - ya)) * 0.35 - (X - xa) / max(1, xb - xa) * 0.1
+            s.put(m, ramp(np.clip(t, 0, 1), panel), dith=0.3, hint=hint)
+            s.put(m & (Y < ya + 1), panel[-1], hint=hint)
+            s.put(m & (X >= xb - 3), panel[0], hint=hint)
+            # rivets along the frame
+            rv = (np.abs(X - (xa + 1.5)) < 0.8) & (((Y - ya) % 6) < 1) & (Y >= ya) & (Y < yb)
+            s.put(rv, frame[5], hint=hint)
+            if rng.random() < 0.3 and xb - xa > 28 and j == 0:
+                gx, gy = (xa + xb) / 2, (ya + yb) / 2
+                g = ell_d(gx, gy, 6, 6)
+                s.put(g < 1, frame[1], hint=hint)
+                s.put(g < 0.8, panel[-1], hint=hint)
+                s.put(line_mask([(gx, gy), (gx + 3, gy - 3)], 1), frame[0], hint=hint)
+    s.put(wall & (Y < y0 + 2), frame[5], hint=hint)
+    s.put(wall & (Y >= y1 - 3), frame[1], hint=hint)
+    return wall
+
+
+def pipe(s, x, y0, y1, w, cols, glow, hint=0, a=0.35, pulse=0):
+    """A glass conduit pipe with light in it, iron clamps, a glow on the wall."""
+    m = (np.abs(wrapdx(X, x)) <= w / 2) & (Y >= y0) & (Y < y1)
+    t = 1 - np.abs(wrapdx(X, x)) / (w / 2)
+    s.shade((np.abs(wrapdx(X, x)) <= w * 2.5) & (Y >= y0) & (Y < y1) & ~m,
+            (glow[3], a * smooth(1 - np.abs(wrapdx(X, x)) / (w * 2.5))))
+    s.put(m, ramp(np.clip(t * 0.9 + 0.1 * np.sin(Y / 5 + pulse), 0, 1), glow), dith=0.3, hint=hint)
+    for cy in range(int(y0) + 6, int(y1), 22):
+        cm = (np.abs(wrapdx(X, x)) <= w / 2 + 2) & (np.abs(Y - cy) < 2)
+        s.put(cm, cols[4], hint=hint)
+        s.put(cm & (Y > cy), cols[2], hint=hint)
+    return m
+
+
+# =====================================================================
+# clock: the escapement and the gear pit
+# =====================================================================
+def clock():
+    s = Scene('clock')
+    FL = 102
+    s.sky = [(0, '#0c0a10'), (40, '#120e10'), (FL - 1, '#1a1410'), (FL, '#1a1410'), (223, '#100c0c')]
+    # ---- far: the gear train turning in the dark above the wall
+    for (cx, cy, R, t, sp, dk) in ((60, 26, 46, 30, 6, 0.55), (150, 8, 34, 22, 5, 0.45), (206, 38, 28, 18, 6, 0.6),
+                                   (118, 52, 16, 12, 4, 0.5), (246, 4, 22, 14, 4, 0.4)):
+        gear(s, cx, cy, R, t, BRASS, spokes=sp, depth=4, dark=dk, hint=0)
+    # an escapement wheel (the anchor rocking on it) at the top middle
+    gear(s, 128, 30, 20, 15, BRASS, spokes=4, depth=2, dark=0.85, hint=0)
+    anchor = line_mask([(108, 6), (128, 16), (148, 6)], 3) | line_mask([(128, 0), (128, 18)], 3)
+    s.put(anchor, BRASS[4], hint=0)
+    s.put(anchor & (Y < 8), BRASS[5], hint=0)
+    # shafts and chains down into the wall
+    for x in (34, 92, 178, 232):
+        s.put((np.abs(wrapdx(X, x)) < 1.5) & (Y < 64), IRON[3], hint=0)
+        s.put((np.abs(wrapdx(X, x) + 1) < 0.6) & (Y < 64), IRON[5], hint=0)
+    s.shade(Y < 64, ('#0c0a10', 0.25 * smooth((64 - Y) / 64)))
+    # ---- the wall: brass panels in iron frames, the conduit pipes
+    panel_wall(s, 62, FL, IRON, PANEL, 811)
+    for x in (24, 102, 168, 236):
+        pipe(s, x, 58, FL, 5, IRON, PIPE, hint=0, a=0.3)
+    # the wall's lip and the shadow at its foot
+    s.put((Y >= 58) & (Y < 62), IRON[4], hint=1)
+    s.put((Y >= 58) & (Y < 59), IRON[6], hint=1)
+    # warm light from the upper left: the room's lamp
+    s.shade((Y < FL), ('#ffcf88', 0.22 * smooth(1 - ell_d(54, 70, 150, 70))))
+    # ---- the floor: riveted plate, a brass inlay track, worn paths
+    plate_floor(s, FL, BRASS_PLATE, 812)
+    p = persp(Y, FL)
+    track = (Y >= FL) & (np.abs((X - 128) / (0.3 + p * 1.7) - 26) < 1.2 + p)
+    s.put(track, BRASS[3], hint=2)
+    s.shade((Y >= FL) & (Y < FL + 6), 0.6)
+    s.shade(Y >= FL, ('#ffcf88', 0.18 * smooth(1 - ell_d(60, 130, 140, 40))))
+    s.floor = FL
+    stage_light(s, 0.16, '#ffe0a8')
+    return s
+
+
+# =====================================================================
+# clock_conduit: the pendulum shaft (the Regulator), the Hall, the wells
+# =====================================================================
+def clock_conduit():
+    s = Scene('clock_conduit')
+    FL = 106
+    s.sky = [(0, '#06080c'), (50, '#0a0e14'), (FL - 1, '#0c1418'), (FL, '#101418'), (223, '#0c1014')]
+    # ---- far: the other side of the shaft, ledges zigzagging down, pipes of light, going dark
+    for k, (y0, x0, x1) in enumerate(((14, -10, 150), (44, 90, 270), (74, -20, 120))):
+        led = (Y >= y0) & (Y < y0 + 5) & (X >= x0 % 256 if x0 >= 0 else (X < x1)) & (X < x1)
+        dk = 1 - k * 0.22
+        s.put(led, ramp(0.5 * dk, C_PLATE), hint=0)
+        s.put(led & (Y < y0 + 1), C_PLATE[-1], hint=0)
+        s.put((Y >= y0 + 5) & (Y < y0 + 9) & (X >= max(0, x0)) & (X < x1), C_IRON[2], hint=0)
+    for i, x in enumerate((16, 58, 70, 140, 198, 210, 250)):
+        y1 = 100 - (i % 3) * 6
+        pipe(s, x, 0, y1, 3 + (i % 2), C_IRON, PIPE, hint=0, a=0.22)
+    # machinery deep in the shaft, smaller and darker the further down
+    for (cx, cy, R, dk) in ((30, 60, 22, 0.45), (226, 72, 18, 0.4), (110, 92, 14, 0.32), (176, 96, 10, 0.28)):
+        gear(s, cx, cy, R, max(10, R), C_BRASS, spokes=5, depth=2, dark=dk, hint=0)
+    s.shade(Y < FL, ('#06080c', 0.55 * smooth((Y - 30) / 80)))      # falling away into the dark
+    # ---- the great pendulum crossing the shaft (its rod from far above, the bob mid-swing)
+    rod = line_mask([(96, -4), (176, 78)], 4, wrap=False)
+    s.put(rod, C_BRASS[3], hint=1)
+    s.put(rod & line_mask([(95, -4), (175, 78)], 1, wrap=False), C_BRASS[5], hint=1)
+    bd = ell_d(182, 84, 20, 16)
+    bob = bd < 1
+    lit = np.clip(0.6 - 0.5 * wrapdx(X, 182) / 20 - 0.5 * (Y - 84) / 16, 0, 1)
+    s.put(bob, ramp(np.clip(0.2 + lit * 0.8, 0, 1), C_BRASS), dith=0.4, hint=1)
+    s.put(bob & (bd > 0.86), C_BRASS[1], hint=1)
+    s.put(ell_d(176, 78, 4, 3) < 1, C_BRASS[6], hint=1)
+    s.shade(bob, ('#58d0c8', 0.18 * smooth((wrapdx(X, 182) + 10) / 30)))       # the pipes' light on its side
+    # motion: a faint smear behind the bob
+    smear = (ell_d(196, 82, 26, 14) < 1) & ~bob & (Y < FL)
+    s.shade(smear, ('#ecd8a0', 0.12))
+    # ---- the ledge's edge at the back of the floor: iron lip, then plate
+    plate_floor(s, FL, C_PLATE, 832)
+    s.put((Y >= FL) & (Y < FL + 3), C_IRON[4], hint=2)
+    s.put((Y >= FL) & (Y < FL + 1), C_IRON[6], hint=2)
+    s.shade((Y >= FL + 3) & (Y < FL + 9), 0.65)
+    # the pipes' light on the floor, cold, from the left
+    s.shade(Y >= FL, ('#58d0c8', 0.14 * smooth(1 - ell_d(30, 124, 110, 34))))
+    s.floor = FL
+    stage_light(s, 0.14, '#c8f0e8')
+    return s
+
+
+# =====================================================================
+# heart: the clock face (the Warden)
+# =====================================================================
+def heart():
+    s = Scene('heart')
+    FL = 92
+    s.sky = [(0, '#060406'), (50, '#0a0606'), (FL - 1, '#120a08'), (FL, '#140c0a'), (223, '#0a0606')]
+    # ---- the works all round, near-black with gold catching the light
+    for (cx, cy, R, t, dk) in ((40, 40, 40, 26, 0.5), (110, 18, 26, 18, 0.42), (196, 30, 44, 28, 0.5),
+                               (250, 70, 20, 14, 0.4), (150, 62, 16, 12, 0.38)):
+        gear(s, cx, cy, R, t, E_GOLD, spokes=6, depth=3, dark=dk, hint=0)
+    s.shade(Y < FL, ('#060406', 0.4 * smooth((Y - 20) / 70)))
+    # the rim of the heart: a ring wall at the back, gold-lipped
+    rimm = (Y >= FL - 14) & (Y < FL)
+    s.put(rimm, ramp(np.clip(0.25 + (FL - Y) / 30, 0, 1), E_PLATE), dith=0.3, hint=1)
+    s.put((Y >= FL - 14) & (Y < FL - 12), E_GOLD[2], hint=1)
+    # two of the four lamp stands (IX and III), burning low
+    for lx in (34, 222):
+        post = (np.abs(wrapdx(X, lx)) < 1.6) & (Y >= 46) & (Y < FL + 6)
+        s.put(post, '#2a1c18', hint=1)
+        lamp = ell_d(lx, 44, 5, 7) < 1
+        s.put(lamp, E_GOLD[3], hint=1)
+        s.put(ell_d(lx, 45, 2.5, 4) < 1, E_GOLD[5], hint=1)
+        s.shade(ell_d(lx, 46, 40, 34) < 1, ('#f0a040', 0.22 * smooth(1 - ell_d(lx, 46, 40, 34))))
+    # ---- the face as the floor: a huge disc in perspective
+    cx, cy, rx, ry = 128, FL + 70, 210, 74
+    e = ell_d(cx, cy, rx, ry)
+    fl = Y >= FL
+    s.put(fl, E_FACE[1], hint=2)
+    face = fl & (e < 1)
+    ang = np.arctan2((Y - cy) * rx / ry, wrapdx(X, cx))            # 0 = III, -pi/2 = XII (the far side)
+    s.put(face, ramp(np.clip(0.3 + 0.25 * (np.floor(e * 14) % 2), 0, 1), E_FACE), hint=2)
+    ring = face & (e > 0.78) & (e < 0.96)
+    s.put(ring, E_FACE[3], hint=2)
+    s.put(face & (np.abs(e - 0.78) < 0.012), E_GOLD[2], hint=2)
+    s.put(face & (np.abs(e - 0.96) < 0.014), E_GOLD[3], hint=2)
+    # minute ticks and hour bars in the ring
+    mins = ring & (e > 0.9) & (np.abs(((ang / (2 * math.pi) * 60) % 1) - 0.5) > 0.42)
+    s.put(mins, E_GOLD[3], hint=2)
+    hrs = ring & (e > 0.82) & (e < 0.92) & (np.abs(((ang / (2 * math.pi) * 12) % 1) - 0.5) > 0.46)
+    s.put(hrs, E_GOLD[4], hint=2)
+    # the bezel beyond the ring
+    s.put(fl & (e >= 1) & (e < 1.05), E_GOLD[2], hint=2)
+    s.put(fl & (e >= 1.05) & (e < 1.08), E_GOLD[1], hint=2)
+    # the numeral at XII on the far side (squashed), the hands from the centre
+    xii = poly_mask([(118, FL + 4), (138, FL + 4), (138, FL + 7), (118, FL + 7)], wrap=False)
+    for k in range(3):
+        bx = 120 + k * 7
+        xii &= ~((X > bx + 2) & (X < bx + 4))
+    s.put(xii, E_GOLD[4], hint=2)
+    hand1 = line_mask([(cx, cy), (cx - 6, FL + 14)], 4, wrap=False) & fl
+    hand2 = line_mask([(cx, cy), (cx - 150, cy - 22)], 3, wrap=False) & fl
+    s.put(hand1 | hand2, E_GOLD[3], hint=2)
+    s.put((hand1 | hand2) & ((Y + X) % 3 == 0), E_GOLD[4], hint=2)
+    s.put(ell_d(cx, cy, 14, 6) < 1, E_GOLD[2], hint=2)
+    # warm light falling on the face from the lamps, the centre dark
+    s.shade(fl, ('#f0a040', 0.12 * smooth(1 - ell_d(34, FL + 20, 90, 30))))
+    s.shade(fl, ('#f0a040', 0.12 * smooth(1 - ell_d(222, FL + 20, 90, 30))))
+    s.floor = FL
+    stage_light(s, 0.12, '#ffd890')
+    return s
+
+
+SCENES['clock'] = clock
+SCENES['clock_conduit'] = clock_conduit
+SCENES['heart'] = heart
