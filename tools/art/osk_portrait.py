@@ -23,7 +23,7 @@ can reuse the map with another PALETTE):
 
 CHARS = ' k.abcdewopqrYPH'
 
-PALETTE = ['#181018', '#203058',
+PALETTE = ['#181018', '#424c66',
            '#2a2a3c', '#4a4a5c', '#727484', '#9ea2ac', '#cacacc', '#ece6d6',
            '#3c2820', '#785030', '#a87848', '#d8b060', '#e0a020', '#9a6670', '#f8f0e0']
 
@@ -132,19 +132,19 @@ def image(palette=PALETTE, img=None):
 
 
 # Elder Maro of the Varrin: Osk's build, fur gone white, a kelp-dyed shawl for the oilskin.
-MARO = ['#181018', '#203058',
+MARO = ['#181018', '#424c66',
         '#4a4850', '#76747c', '#a4a2a8', '#cecbcc', '#f0ece4', '#fcf8ec',
         '#1e3828', '#2e5a3e', '#4c8058', '#7aa87a', '#c88a2a', '#8a5a5a', '#fcf8ec']
 
 
 # Hask's other two elders. Senn: sandy fur, a heavy chin ruff and the good
 # blanket; Ash: charcoal fur, both ears up, a grey muzzle.
-SENN = ['#181018', '#203058',
+SENN = ['#181018', '#424c66',
         '#4a3420', '#7a5834', '#a6804e', '#c8a46c', '#e4c896', '#f4e8cc',
         '#4a1a1a', '#7c2c26', '#a84a34', '#d07a48', '#d89a30', '#9a6670', '#fcf4e0']
 SENN_EDITS = [(34, 26, 'wwwwwk'), (35, 26, 'ewwwk'), (36, 27, 'ewk'), (2, 13, '.....'), (3, 13, '.....'),
               (4, 13, '.cddk'), (5, 13, 'cdbadk')]
-ASH = ['#181018', '#203058',
+ASH = ['#181018', '#424c66',
        '#26262c', '#3e3e48', '#585864', '#767684', '#9696a4', '#c8c6c2',
        '#1c2430', '#2e3a4c', '#465870', '#6a7e98', '#e0a020', '#8a5a64', '#f0ece4']
 
