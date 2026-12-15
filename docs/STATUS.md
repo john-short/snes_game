@@ -1071,7 +1071,8 @@ What changed and why: docs/ECONOMY.md.
   `night` with a shafts lamp pool instead of `dark` (luma 0.06 -> 0.21). Lamp pools have a ragged 2-line rim.
   Isle shafts have styles: Skerry 'ember' (darker basalt, long blocks, glowing slits with a spill) plus two warm
   lamp pools on its ground; Rime 'rime' (frost crust, snow ledge and icicles every 16 px). Aurora windowing is the
-  battle FX thread's (hwfx). The fort exterior goes to the Veil thread next (vc_kit painted-town method).
+  battle FX thread's (hwfx). The fort exterior goes to the Veil thread next (vc_kit painted-town method). World map ice (m7world): a ragged
+  edge at two scales with floes, ice kit chars by var (pressure ridge, crack, drift) and drift fields as tone 2.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
