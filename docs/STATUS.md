@@ -638,7 +638,12 @@ What changed and why: docs/ECONOMY.md.
   off the ground; guard = weapon crosswise, lower; ready lower and wider than idle; Tamsin's pistol is an L
   (7 px barrel, grip) with a muzzle flash on the shot (`flash`); Pell's wand 3x3 crystal and a strike trail;
   Osk's tail shorter and low, his oilskin mustard, fur shadow bluer. Fresh-eyes reads 6 -> 6.5 against "the
-  best of the era". Open: Mira's and Tamsin's blues are close; hurt still leans on the red flash; no hand edits.
+  best of the era".
+- Battle party r2d: Tamsin's coat is a darker, greyer naval navy (`#121626 #2c3550 #5a6684`, white collar, brass
+  buttons) against Mira's sea-blue, decided for battle, field and portrait together (ART_STYLE.md section 2 "Hero
+  colour identities"; field palette 3 and the portrait are owned by the sprite and portrait threads, told Dec 15).
+  Hurt reads by silhouette: torso and head thrown back, back arm flung up behind, weapon hand dropped with the
+  blade trailing down, front arm below the chin (at chest height it crossed the 3/4 face). Open: no hand edits.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
