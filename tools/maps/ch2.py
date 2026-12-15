@@ -880,7 +880,7 @@ def gallow_interiors(gm):
     m.set(8, 4, 'trunk'); m.set(8, 5, 'rope'); m.set(6, 4, 'table'); m.set(8, 7, 'barrel')
     m.set(2, 7, 'lobster_pot')
     m.chest(7, 7, 'harpoon')
-    m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_SAVED')      # laid up after the Halvard
+    m.npc(3, 6, 'teo', 'up', 'still', 'gr_teo', 'if TEO_INN')        # laid up after the Halvard; gone to Brindle in Ch6
     m.write()
     # point the Gallow doors at the rooms (one step inside the doorway)
     gm.warps = [w for w in gm.warps if w.split()[2] not in targets]
@@ -1063,7 +1063,7 @@ def wreck_maps():
                       (16, 7, 'crate_anchor'), (16, 8, 'crates'), (4, 6, 'barrel_side'), (7, 14, 'chain'),
                       (13, 14, 'crate_tipped'), (14, 14, 'crate_tipped'), (18, 11, 'sacks')):
         m.set(x, y, t)
-    m.npc(14, 13, 'teo', 'up', 'still', 'w_teo')                     # actor 1
+    m.npc(14, 13, 'teo', 'up', 'still', 'w_teo', 'unless TEO_SAVED')  # actor 1
     for x in range(3, 19):
         m.trigger(x, 7, 'w_queen', 'unless QUEEN_DEAD')
     m.init = 'w_hold_init'

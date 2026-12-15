@@ -184,6 +184,8 @@ script v_canal
   end
 
 script v_scholar
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
   if L6_SIEGE -> l6
   text "Old scholar: Thirty-one years I measured the tides of this island. Thirty-one years! And now there's nothing to measure. I may have to take up a hobby."
   if CODEX_READ -> after
@@ -195,8 +197,17 @@ after:
 l6:
   call l6_scholar
   end
+np0:
+  text "Old scholar: Thirty-one years of tide tables, and the new tides won't match a single page. I shall have to start all over again. I can hardly wait."
+  end
+np1:
+  text "Old scholar: Did you see it? The Lantern, from the street? I've lived under that dome thirty-one years and never once seen it lit."
+  end
+
 
 script v_student
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
   if L6_SIEGE -> l6
   if PELL_JOINED -> joined
   text "Student: Have you seen a boy, about this tall, never stops talking? He's not a thief. He's just... Pell."
@@ -212,15 +223,45 @@ l6:
   call l6_scholar
   uncast
   end
+np0:
+  text "Student: First tide table in six weeks, and they gave it to me to copy out. I've never been so happy to do homework."
+  end
+np1:
+  text "Student: Pell lit the Veil Lantern. Pell! Natural Philosophy owes me eleven crowns. I'm going to frame one."
+  end
+
 
 script v_student2
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
+  if CODEX_READ -> np2
   text "Student: Exams are cancelled. The Archive's closed. The tide's gone. Honestly, this is the best week of my life, and I feel awful about it."
   end
+np0:
+  text "Student: The tide's back, the Archive's back, exams are back. I'm back to feeling awful for ordinary reasons."
+  end
+np1:
+  text "Student: A frigate shelled my dormitory and I slept through the first three rounds. My tutor says it's the most attentive I've ever been."
+  end
+np2:
+  text "Student: The Archive's open again and Solenne's reading the Codex aloud in the quad. Somebody said exams are back on. I'm going to be sick."
+  end
+
 
 script v_vendor
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
   text "Apothecary: Tonics, oils, salts. Brewed from the last of the island's spring water, so don't waste them."
+npshop:
   shop veil
   end
+np0:
+  text "Apothecary: The springs are running again. I can brew a tonic without counting the drops."
+  goto npshop
+np1:
+  text "Apothecary: Burn salve, splint oil, something for the nerves. Everybody wants the same three things this week."
+  goto npshop
+
 
 script v_outfitter
   if IA_DONE -> late
@@ -233,6 +274,8 @@ late:
   end
 
 script v_proctor
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
   if L6_SIEGE -> l6
   if CODEX_READ -> after
   text "Proctor: Keep moving. No loitering. No reading in the street."
@@ -243,8 +286,17 @@ after:
 l6:
   call l6_barricade
   end
+np0:
+  text "Proctor: Back on the doors. Nobody's stopped from going in, mind. Only from running in the Archive. I like it better this way."
+  end
+np1:
+  text "Proctor: We held the square. Me! With a ledger! I've asked for a different coat. One with a medal on it."
+  end
+
 
 script v_canalman
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
   if L6_SIEGE -> l6
   text "Canalman: I've worked the locks on this canal for thirty years. Now I sit and watch the mud dry. It's a slow sort of show."
   text "Canalman: Marines came through two nights ago with a man in irons. Big fellow, grey beard. Marched him down to the old quay."
@@ -256,15 +308,40 @@ done:
 l6:
   call l6_fireline
   end
-
-script v_child
-  text "Child: The fountain used to be the sea's! When the tide came in it filled right up. Now it's just a puddle with a frog."
+np0:
+  text "Canalman: Water in the canal. Real water. I opened the first lock this morning, and the whole street came out to watch."
+  end
+np1:
+  text "Canalman: Bucket line's stood down. Thirty years on these locks, and I've never been so glad to see them empty."
   end
 
+
+script v_child
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
+  text "Child: The fountain used to be the sea's! When the tide came in it filled right up. Now it's just a puddle with a frog."
+  end
+np0:
+  text "Child: The fountain's filling up again! The frog is very upset about it."
+  end
+np1:
+  text "Child: A cannonball went right through the bakery and out the other side! I've got a piece of it. You can hold it, but not for long."
+  end
+
+
 script v_quay
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
   text "Fishwife: You walked the pilgrim road from the abbey? On foot? Lady of the Tides. My granny drowned out there."
   text "Fishwife: The marines' ships are all on their sides in the mud, like ours. But they march now. North, to the fort on the Shoals."
   end
+np0:
+  text "Fishwife: Water's under the quay again. Real water, with fish in it. I stood in it to my knees this morning and cried like a baby."
+  end
+np1:
+  text "Fishwife: They put boats down off that frigate and marched them up to the square, and you sent them back down again. I watched it all from the steps. Best day I've had since the tide went."
+  end
+
 
 script v_garden
   ifnot PELL_JOINED -> locked
@@ -336,9 +413,19 @@ script vi_pell
   end
 
 script vi_keeper
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
   text "Innkeep: The Lamplighter's Rest. We used to keep the harbour lamps. Now we keep the beds. Same price as ever."
+npshop:
   inn 30
   end
+np0:
+  text "Innkeep: If the sea keeps coming, we'll be lighting the harbour lamps again by summer. Beds till then. Same price as ever."
+  goto npshop
+np1:
+  text "Innkeep: Half my roof came in on the second night of the shelling. The beds at the back are dry, though. Same price as ever."
+  goto npshop
+
 
 # ===========================================================================
 # Archivist Solenne
@@ -399,6 +486,9 @@ done:
   end
 
 script vs_solenne
+  if C7_HOME -> np0
+  if L6_FRIGATE -> np1
+  if CH5_END -> np2
   if CODEX_READ -> after
   if GOT_PASS -> again
   text "An old woman sits among towers of paper, reading with her nose almost on the page. Her fingers are black with ink to the second knuckle."
@@ -437,6 +527,16 @@ after:
 stay:
   uncast
   end
+np0:
+  text "Solenne: I've started a new volume of the Codex. It is mostly about you, Mira, and it is badly behind. Go on. What is read is kept."
+  end
+np1:
+  text "Solenne: The Lantern burns, and my tools are back on their hooks. Go and light the rest of them. I'll keep the Codex safe. What is read is kept."
+  end
+np2:
+  text "Solenne: Every quarter hour, a shell. I've stopped counting them and started counting the lenses I'll have to regrind. Go up, Mira. I'll follow with the tools."
+  end
+
 
 script vs_desk
   text "Solenne's desk. Under a paperweight shaped like a tortoise: a letter from Hob Tolle, dated last spring. 'The bells are out of tune with the tide, Ann. Something is winding down.'"
