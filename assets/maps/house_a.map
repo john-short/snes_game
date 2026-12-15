@@ -19,21 +19,21 @@ legend:
   ? fws00
   / fws10
   \ fws30
-  | fws20+barrel
+  | fws20+bucket
   - fw21
   _ fw31+bed_bot
   ~ fw01
   ^ fw11
-  < fw31+table_l
-  > fw01+table_r
-  ( fw11+chair
-  ) fw20
-  [ fw30
-  ] fw00
-  { fw10
-  } fw31
-  0 fw30+lobster_pot
-  1 fw20+crate
+  < fw31
+  > fw20
+  ( fw30
+  ) fw00
+  [ chair
+  ] table_l
+  { table_r
+  } fw10
+  0 rug_b
+  1 fw30+lobster_pot
   2 fw31+fishbox
   3 fw21+rope
   4 fw20+mat
@@ -47,15 +47,15 @@ map:
   .,!=!+!!!*!;.
   .,%%%%%&%%%;.
   .,@$?/@\?/|;.
-  .,-_~^-<>(-;.
-  .,)[]{)[]{);.
-  .,-}~^-}~^-;.
-  .,)0]{)[]{1;.
-  .,-2~^-}~^3;.
-  .,)[]{4[]{);.
+  .,-_~^-<~^-;.
+  .,>()[]{[}>;.
+  .,-<~0000^-;.
+  .,>1)}>()}>;.
+  .,-2~^-<~^3;.
+  .,>()}4()}>;.
   .56666766668.
 npcs:
-  8 7 fishwife left still a_fisher_wife
+  9 7 fishwife left still a_fisher_wife
 warps:
   6 11 brindle 5 17 down
 chests:

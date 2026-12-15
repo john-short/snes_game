@@ -326,8 +326,8 @@ map:
   .乊之乌乍°XX°X°°XXX°XXX乎乏乐乑.
   ...乒乓乔乕乖乗乘乙乚乛乜九乞也习乡乢乣...
 npcs:
-  4 13 marine right still c7_drowned unless G7_HOLD
-  5 15 marine right still c7_drowned unless G7_HOLD
+  8 12 marine down still c7_drowned unless G7_HOLD
+  9 14 marine down still c7_drowned unless G7_HOLD
 warps:
   10 8 gate_meridian_1 26 15 down
   11 8 gate_meridian_1 26 15 down

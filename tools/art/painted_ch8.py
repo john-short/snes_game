@@ -493,9 +493,35 @@ def stray_wisp():
 
 
 def stray_cog():
-    """A small works guard of blued steel and copper."""
-    return _recolour(lambda: gear_sentinel(stray=True), {2: '#141828', 3: '#1e2a44', 4: '#2e4466', 5: '#4a6890', 6: '#7898b8',
-                                     7: '#401c18', 8: '#703020', 9: '#a04c30', 10: '#c87448', 11: '#e0a878'})
+    """A works wheel that broke loose and walks on its own (sprite review r3 P2-9: the torn-arm Gear Sentinel
+    recolour kept its silhouette): one great blued-steel cog, upright, a cracked copper hub with a lamp eye,
+    walking on three spindly copper spoke-legs, a broken spoke trailing."""
+    pal = _pal([INK,
+                '#141828', '#1e2a44', '#2e4466', '#4a6890', '#7898b8',   # 2-6 blued steel
+                '#401c18', '#703020', '#a04c30', '#c87448', '#e0a878',   # 7-11 copper
+                '#a0f0b0', '#e8fff0',                                  # 12-13 lamp eye (green: a stray)
+                '#0c0e18',                                             # 14 the open dark
+                '#b8d0e0'])                                            # 15 glints
+    ST = [2, 3, 4, 5, 6]
+    CU = [7, 8, 9, 10, 11]
+    p = Paint(48, 50, [ST, CU])
+    # spoke legs: three thin copper rods splayed out under the wheel
+    for (x0, y0, x1, y1, x2, y2) in ((16, 30, 9, 40, 6, 48), (24, 34, 25, 42, 23, 48), (32, 30, 39, 39, 43, 47)):
+        p.tube([(x0, y0), (x1, y1), (x2, y2)], 1.8, 1.4, CU[:4])
+        p.blob(x2, y2, 2.6, 1.2, [1, 7, 8])
+    # the wheel: big, many teeth, rim lit upper left
+    _gear(p, 24, 22, 15, 14, [2, 4, 5, 6, 15], [8, 9], rot=0.15, spokes=5)
+    # a crack through the rim and a missing tooth gap
+    p.line(33, 10, 29, 17, 1); p.line(29, 17, 31, 20, 1)
+    # the cracked copper hub with one lamp eye
+    p.blob(24, 22, 5, 5, CU, rim=6)
+    p.blob(24, 22, 2.2, 2.0, [12, 13]); p.set(25, 21, 13)
+    p.line(21, 25, 27, 19, 7)
+    # a broken spoke trailing a loose cable
+    p.line(39, 26, 45, 31, 4); p.line(45, 31, 46, 36, 2)
+    for (x, y) in ((8, 12), (10, 9), (41, 16)):
+        p.set(x, y, 15)
+    return p.finish(), pal
 
 
 def lost_keeper():
@@ -524,16 +550,16 @@ def _warden_arm(kind):
     pal = _pal([INK] + r + BRASS + ['#80e0f0', '#e0f8f8', '#100c18', '#f8f0d0'])
     M = [2, 3, 4, 5, 6, 7]
     BR = [8, 9, 10, 11, 12]
-    p = Paint(44, 64, [M, BR])
+    p = Paint(36, 64, [M, BR])   # 5 tiles wide: four fit left of the party (sprite review r3 P1-1)
     # socket at the bottom left (where it meets the chair)
     p.blob(10, 56, 7, 5, BR, rim=9)
     p.blob(10, 56, 2.4, 2.0, [15, 15])
     # three segments: up, bent forward, then the tool; each material has its own build and its own tool
     # (sprite review r2: four recolours of one crescent read as tusks)
     th = {'brass': (3.6, 2.8), 'frost': (3.0, 2.2), 'iron': (4.4, 3.4), 'glass': (2.6, 1.8)}[kind]
-    j1, j2, j3 = (10, 54), (5, 34), (20, 18)
+    j1, j2, j3 = (10, 54), (5, 34), (17, 19)
     p.tube([j1, (6, 44), j2], th[0], th[0] - 0.8, M, rim=3)
-    p.tube([j2, (11, 24), j3], th[1], th[1] - 0.4, M, rim=3)
+    p.tube([j2, (10, 25), j3], th[1], th[1] - 0.4, M, rim=3)
     for (x, y) in ((4, 44), (9, 27)):                             # spurs at the knuckles, beetle-like
         p.line(x, y, x - 3, y + 3, M[1])
     for (x, y) in (j2, j3):
@@ -542,12 +568,12 @@ def _warden_arm(kind):
     if kind == 'brass':                                           # a gear-arm: a toothed wheel and a stamp
         for (x, y) in ((9, 44), (8, 38), (15, 23)):
             p.set(x, y, 12)
-        _gear(p, 31, 13, 8, 10, [M[0], M[2], M[3], M[4], M[5]], [8, 9], rot=0.3)
-        p.blob(31, 13, 2.2, 2.2, [15, 15])
-        p.tube([j3, (25, 15)], 2.6, 2.4, M)
-        p.poly([(37, 20), (43, 22), (41, 28), (35, 26)], lambda x, y: M[4] if y < 24 else M[2])
+        _gear(p, 26, 12, 7, 9, [M[0], M[2], M[3], M[4], M[5]], [8, 9], rot=0.3)
+        p.blob(26, 12, 2.2, 2.2, [15, 15])
+        p.tube([j3, (21, 15)], 2.6, 2.4, M)
+        p.poly([(29, 20), (35, 22), (33, 28), (27, 26)], lambda x, y: M[4] if y < 24 else M[2])
     elif kind == 'frost':                                         # an icicle claw: three long spikes
-        for (dx, dy, L) in ((1.0, -0.55, 21), (1.0, -0.05, 19), (0.85, 0.45, 15)):
+        for (dx, dy, L) in ((1.0, -0.55, 17), (1.0, -0.05, 17), (0.85, 0.45, 13)):
             n = math.hypot(dx, dy)
             ex, ey = j3[0] + dx / n * L, j3[1] + dy / n * L
             p.poly([(j3[0], j3[1] - 2), (ex, ey), (j3[0], j3[1] + 2)], lambda x, y: M[4] if y < j3[1] else M[2])
@@ -555,18 +581,18 @@ def _warden_arm(kind):
         for (x, y, L) in ((6, 46, 4), (5, 36, 3), (13, 26, 3)):
             p.line(x, y, x - 1, y + L, 7)
     elif kind == 'iron':                                          # a heavy hook, riveted, point turned back
-        cx, cy, r = 30, 16, 9
+        cx, cy, r = 26, 15, 7
         for k in range(15):
             a = math.pi * (1.05 - k * 0.1)
-            p.blob(cx + math.cos(a) * r, cy - math.sin(a) * r, 3.0 - k * 0.12, 3.0 - k * 0.12, M[1:5])
-        p.poly([(37, 22), (33, 21), (35, 27)], M[4])
-        for (x, y) in ((10, 48), (9, 42), (8, 36), (12, 26), (22, 9), (29, 6)):
+            p.blob(cx + math.cos(a) * r, cy - math.sin(a) * r, 2.8 - k * 0.11, 2.8 - k * 0.11, M[1:5])
+        p.poly([(32, 20), (28, 19), (30, 25)], M[4])
+        for (x, y) in ((10, 48), (9, 42), (8, 36), (12, 26), (20, 9), (25, 8)):
             p.set(x, y, 7); p.set(x + 1, y + 1, 1)
     else:                                                         # glass: one long thin clock-hand blade
-        p.poly([(20, 16), (43, 5), (44, 7), (20, 20)], lambda x, y: M[4] if y < 12 else M[2])
-        p.line(21, 17, 42, 6, M[5])
-        p.blob(27, 13, 2.6, 2.6, [M[1], M[3]]); p.set(27, 13, 13)   # a lens set in the hand
-        for (a, b) in (((7, 50), (11, 40)), ((8, 36), (12, 30)), ((12, 26), (20, 18))):
+        p.poly([(17, 17), (35, 4), (35, 6), (17, 21)], lambda x, y: M[4] if y < 12 else M[2])
+        p.line(18, 18, 34, 5, M[5])
+        p.blob(23, 13, 2.6, 2.6, [M[1], M[3]]); p.set(23, 13, 13)   # a lens set in the hand
+        for (a, b) in (((7, 50), (11, 40)), ((8, 36), (12, 30)), ((12, 26), (17, 19))):
             p.line(a[0], a[1], b[0], b[1], 7)
         p.set(9, 44, 13); p.set(16, 22, 14)
     return p.finish(), pal

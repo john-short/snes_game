@@ -16,7 +16,7 @@ Frames: 0-2 down (stand, step 1, step 2), 3-5 up, 6-8 left (the engine
 mirrors left for right).
 
 A character is a spec dict:
-  hair    short long bun topknot spiky cap bald hood bicorne knit veil wimple
+  hair    short long bun topknot spiky cap bald hood frosthood bicorne knit veil wimple
           shako crop mane swept capback
   body    adult broad slim child stooped
   lower   trousers dress robe coat tails
@@ -288,16 +288,17 @@ HAIR['cap'] = {
         "..........o.....",
     ],
 }
-HAIR['capback'] = {   # a cap pushed back on the head, hair showing under the band (Ambry, portrait r9)
-    'down': MR("......oo", "....oopp", "...opppp", "..oaaaaa", "..ohhhhh", "..oh...."),
-    'up': MR("......oo", "....oopp", "...opppp", "..oaaaaa", "..ohhhhh", "..ohhhhh", "...ohhhh",
+HAIR['capback'] = {   # Ambry's black bowler with its red band (portrait r9; sprite review r3 P2-10: the old gold
+    # accent band read as a headband), the brim over his grey hair
+    'down': MR("......oo", "....oopp", "...opppp", "..occccc", ".opppppp", "..oh...."),
+    'up': MR("......oo", "....oopp", "...opppp", "..occccc", ".opppppp", "..ohhhhh", "...ohhhh",
              "....oooo"),
     'left': [
         ".......oooo.....",
         ".....oopppppo...",
         "....oppppppppo..",
-        "...oaaaaaaaaao..",
-        "...ohhhhhhhhho..",
+        "...occcccccccco.",
+        "..opppppppppppo.",
         "........hhhho...",
         ".........hho....",
         "..........o.....",
@@ -370,6 +371,8 @@ HAIR['hood'] = {   # a hood in the cloth colours framing the face
         ".........ooooo..",
     ],
 }
+# the Hoarfrost: the hood in the frost-light hair ramp over a darker coat (sprite review r3 P1-2)
+HAIR['frosthood'] = {k: [row.replace('c', 'h') for row in v] for k, v in HAIR['hood'].items()}
 HAIR['veil'] = {   # a white veil (the hair slots) with a coloured band at the brow (accent)
     'down': MR(".....ooo", "....oohh", "...ohhhh", "..ohaaaa", "..oho...", "..oho...", "..oho...",
                "..ohho..", "..ohho..", "..ohhho.", "..ohhho.", "...ooo.."),
@@ -1056,13 +1059,13 @@ def wolf_tail(d, step=0):
     if d == 'down':
         c.line(12, 15, 14, 18 + sway, h); c.line(13, 15, 15, 18 + sway, H)
         c.set(14, 19 + sway, g); c.set(15, 19 + sway, g)
-    elif d == 'up':
-        for y in range(14, 21):
-            x = 6 + (sway if y > 17 else 0)
-            wdt = 2 if y < 16 else 3
-            c.hline(x + (1 if wdt == 2 else 0), y, wdt, h)
-            c.set(x + 2, y, H)
-        c.hline(6 + sway, 21, 3, g)
+    elif d == 'up':                       # curves out to his left side (sprite review r3 P2-13: hanging
+        # straight down between the feet it read as a third leg in the back walk)
+        rows = [(14, 7, 2), (15, 7, 3), (16, 8, 3), (17, 8, 4), (18, 9 + sway, 4), (19, 10 + sway, 4), (20, 11 + sway, 3)]
+        for (y, x, w) in rows:                           # a bushy brush, widening toward the tip
+            c.hline(x, y, w, h)
+            c.set(x + w - 1, y, H)
+        c.hline(12 + sway, 20, 2, g); c.set(13 + sway, 19, g)
     else:
         pts = [(10, 15), (12, 16), (14, 17 + sway)]
         for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
