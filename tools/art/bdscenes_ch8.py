@@ -455,6 +455,35 @@ def heart():
     s.put(rib, IRON[3], hint=1)
     s.put(back & (np.abs(ell_d(hcx, hcy, hrx + 2, 30) - 0.96) < 0.035), E_GOLD[3], hint=1)
     s.put(back & (np.abs(ell_d(hcx, hcy, hrx - 10, 22) - 1.03) < 0.04), E_GOLD[1], hint=1)
+    # art r10 (the arms still read as no body, 2/3): the Warden's trunk. A great dark iron drum rising out of the
+    # collar behind the arms: near-black so the gold arms read against it, ribbed, a gold band and rivets at its
+    # crown, four shoulder sockets where the arms join, and the red core glowing through a slot in its front
+    dcx, dcy, drx, dry = hcx, hcy - 34, 46, 40
+    drum = (ell_d(dcx, dcy, drx, dry) < 1) & (Y < hcy)
+    s.put(drum, E_FACE[0], hint=1)
+    side = drum & (wrapdx(X, dcx) > drx * 0.55)
+    s.put(side & ((X % 4) == 0), IRON[1], hint=1)
+    lit = drum & (wrapdx(X, dcx) < -drx * 0.45) & (wrapdx(X, dcx) > -drx * 0.8)
+    s.put(lit, IRON[2], hint=1)
+    s.put(lit & (wrapdx(X, dcx) > -drx * 0.62), IRON[3], hint=1)
+    for ry_ in (0.35, 0.7):                                          # iron hoops round the drum
+        s.put(drum & (np.abs(Y - (dcy - dry + 2 * dry * ry_)) < 1.2), IRON[3], hint=1)
+    band = drum & (Y < dcy - dry * 0.62) & (Y >= dcy - dry * 0.78)
+    s.put(band, E_GOLD[2], hint=1)
+    s.put(band & (Y < dcy - dry * 0.72), E_GOLD[4], hint=1)
+    s.put(drum & (np.abs(ell_d(dcx, dcy, drx, dry) - 0.97) < 0.035), E_GOLD[1], hint=1)
+    for k in range(9):                                               # rivets on the band
+        rx_ = dcx - drx * 0.8 + k * drx * 0.2
+        s.put(ell_d(rx_, dcy - dry * 0.7, 1.0, 0.9) < 1, E_GOLD[5], hint=1)
+    core = ell_d(dcx, dcy + 2, 9, 13) < 1                            # the red core, behind a slot
+    s.put(core, E_GOLD[1], hint=1)
+    s.shade(drum, ('#e04010', 0.65 * smooth(1 - ell_d(dcx, dcy + 2, 22, 26))))
+    s.put(ell_d(dcx, dcy + 2, 5, 10) < 1, E_GOLD[3], hint=1)
+    s.put(ell_d(dcx, dcy + 2, 2.2, 6) < 1, E_GOLD[5], hint=1)
+    for (sx, sy) in ((dcx - 34, dcy + 18), (dcx - 14, dcy + 26), (dcx + 14, dcy + 26), (dcx + 34, dcy + 18)):
+        s.put(ell_d(sx, sy, 7, 5) < 1, E_GOLD[2], hint=1)               # shoulder sockets
+        s.put(ell_d(sx, sy, 5, 3.4) < 1, E_FACE[0], hint=1)
+        s.put(ell_d(sx, sy - 1.5, 5, 1.6) < 1, E_GOLD[0], hint=1)
     # the opening: dark down into the works, a red-gold glow coming up from them
     hole = eh < 0.86
     s.put(hole, E_FACE[0], hint=2)

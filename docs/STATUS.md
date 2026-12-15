@@ -377,6 +377,13 @@ What changed and why: docs/ECONOMY.md.
 - Pendulums are live `swing` actors (build thread); ledge 1's bob is speed 1 (`speed 1 1` in p8_init: half rate, the
   teaching ledge; play_ch8 times it over 512 frames); BtM7Init points ch2 at `M7ClockGlowHdma` for flag 4. The Warden fight shows the painted Mode 7 face
   (`F('warden', m7='clock')`). The Hall's four memories use the hw `memory` flashback (mosaic + sepia).
+- Art r10 fixes (review 7.0; blind A/B each, all won): the face phase's plane is the dark of the works (near-black
+  in three value bands, two fluted iron pillars with brass bands, the face hung on two chains, a meshing gear train,
+  wider/brighter floor ring R18 G11 B3); the face is the heart's dark gold, cracked crystal with a glint, thick hands,
+  hub glow; the heart backdrop has the Warden's trunk (dark iron drum, red core, shoulder sockets) behind the arms;
+  the finale steps the dial warmer per lit lamp (`tint warm1/2/3`), a bell `ring` on "And the Deep Clock turns",
+  bottom box for Orla's lamp beat, Osk/Tamsin inside their lamps. Still open: the VI stand sits ~24 px right of VI
+  (column 16 rows 23-27 are the walk to the chair).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked
@@ -1998,6 +2005,18 @@ Review: project files reviews/graphics-r2/ (about 4.5/10; root cause: everything
   to the Rime with Tamsin at 74 HP and lost.
 - Open after r1: Mire fog parting, Codex chart (Mode 7), flashback filter use, letterbox, aurora (taken by the battle
   FX / HW showcase thread as stage sub-ops 13+).
+
+## Cutscene staging r5 (review r5 6.5/10 fixes, milestones/cutscene-r5, Dec 15)
+- Hask: Osk's palette no longer cycles with the faces (SprPalSlot moves a palette out of slot 7 when matched).
+- Real formations with a tile gap at the Gale telescope talk (Mira walks to the telescope), the Hask elders, the
+  barracks bunk (four seated in a row), the Tern approach (a fan) and camp (a ring round the fire), the Meridian deck.
+- ep_roof is a copy of gale_gallery without storm: Imogen (own sheet) and Tamsin at the parapet at night; the sky
+  circle opens only for the counting. ep_night is Brindle's harbour (brindle_bay copy) tinted night, `vista five` now
+  fills the screen (no black top strip), and the tide rises at dawn under the closing lines (`rise` RATE + 128).
+- P2: Durrow's laugh gets an emote; the box stays clear of the ep_brindle stone, the ep_hook mitten (Mira holds it
+  up) and Hob in ep_morning; the Rime landing letterbox is 16 lines. Still open: Lantern-top Pell supporting
+  Solenne, Bessa's net, Hob's stick, flat line-ups in ep_veil/ep_morning, hard cuts at Skerry/shelf_edge/Kestrel,
+  Durrow's cyan flash (never reproduced).
 
 ## Cutscene staging r3 (re-review r2 6/10 fixes + Ch8/ending, Dec 15)
 - Fixed the re-review P1s: no scene spawns a member and casts them too (Rime seal/arrival, Tern); cast takes idle

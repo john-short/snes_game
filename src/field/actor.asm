@@ -112,10 +112,20 @@ SprPalSlot:
  bcs @new
  lda spr_pal_ids,x
  cmp spr_pal_tmp
- beq @found
+ beq @match
  inx
  inx
  bra -
+@match:                  ; already loaded: in slot 7 (the portrait face's OBJ palette 3) move it to a
+ cpx #14                 ; slot nobody visible wears if there is one (Hask, review r5: the arrival
+ bne @found              ; scene left Osk's palette in slot 7 and the elders' scene reused it)
+ lda map_flags
+ and #256
+ bne @found              ; (storm maps: slot 7 is the rain's anyway)
+ jsr SprPalReclaim
+ bcc @reuse
+ ldx #14
+ bra @found
 @new:
  lda map_flags
  and #256                ; storm maps keep the last slot (OBJ palette 3) for the rain

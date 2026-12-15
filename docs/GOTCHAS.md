@@ -186,7 +186,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   colour counts (thrift uses F_OUT, not I_OUT, because its flowers are palette 4).
 
 - A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow_town()`).
-- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`). Since staging r3, a palette nobody visible wears is reused first (`SprPalReclaim`, never slot 7, which the portrait face borrows), so a cast scene on a busy map can `hide` off-screen crowd NPCs to make room; `show` re-picks the shown actor's palette. Reclaim is tried before slot 7 is handed out, too. In a scene with portraits keep the visible palettes to 7: the 8th is OBJ palette 3 and changes colour while a face is up (the Tern picket's Pell, Hask's cast).
+- A map gets 8 OBJ palette slots (`SprPalSlot`). A 9th palette id silently shares slot 7, so that actor wears another sheet's colours (Corvane wore a villager's red coat in Gallow). Count every palette on the map, including a scene's `spawn`s; Gallow's townsfolk are held to three palettes for this (comment in ch2.py `gallow()`). Since staging r3, a palette nobody visible wears is reused first (`SprPalReclaim`, never slot 7, which the portrait face borrows), so a cast scene on a busy map can `hide` off-screen crowd NPCs to make room; `show` re-picks the shown actor's palette. Reclaim is tried before slot 7 is handed out, too. A palette that is already sitting in slot 7 (left there by an earlier cast) is moved to a free slot when matched, never reused in place: Osk's colours cycled with every face in the Hask elders' scene because h6_init's cast had parked his palette in slot 7 (staging r5). In a scene with portraits keep the visible palettes to 7: the 8th is OBJ palette 3 and changes colour while a face is up (the Tern picket's Pell, Hask's cast).
 - Field OBJ palette slots are handed out per map in spawn order, but the battle and menu draw heroes with their palette id (0-3) as the slot. Both must load hero palettes 0-3 into OBJ slots 0-3 first (BtLoadObj, menu_core), or a hero takes on an NPC's colours in some areas.
 
 - A night map whose palettes are baked (`ts.night`) must keep any colour that has to glow (fire, the lens) in a
@@ -636,6 +636,20 @@ merge, since an edit to the same line by two threads keeps both versions.
   - A hero's damage number is centred on b_x, top at b_y - 28 (over the head): with the heroes 24 px apart the old
     `b_x - 12` at foot level landed on the neighbour (sprite review r3).
   - The battle fades in over 8 frames (its own loop in StartBattle); the black before it is BtInit's load time.
+- **Battle FX review r4 fixes (Dec 15):**
+  - `mosaic` and `wave` act on all of BG1, i.e. every enemy: a boss death beside living enemies (gun deck) must
+    use slot-only ops (`shred`, `sink`, `paltint`, `flashslot`). bd_generic no longer mosaics.
+  - A white-out tint is ADD_STAGE (BG1 BG2 backdrop), never BG3: the windows washed white and popped back.
+  - No boss-intro letterbox: with the status box below, a lone top bar read as a missing strip of backdrop.
+  - BtDrawMember uploads one hero frame per video frame: BtInit now draws + flushes the queue NB_PARTY times so
+    every hero is in VRAM before the fade-in (boss entries showed shadows only for ~16 frames).
+  - EmBuild's wave/sink path wrote one HDMA entry per line (~100 lines of CPU): it now merges runs of equal
+    wave/sink bytes, so a sink alone costs a few entries. BtLerpEnemyPalL multiplies in hardware (the add
+    loop ran up to 32 times a component). Corvane's yield was at 30 fps from both. FxPalTint also steps every
+    4th frame and lerps half the palette a frame (colours 1-7, then 8-15: BtLerpEnemyPalL's range is
+    fx_s+26..fx_s+28); a whole lerp + upload in one frame still lagged once a step.
+  - Critical hits use a 1-frame warm ADD_STAGE tint, not `flash`: an enemy's all-target Cannon crits washed the
+    screen near-white once per target (two strobes 8 frames apart; Ch7 tower art r4, photosensitivity).
 - **Mode 7 battles and FX colour/mosaic (Ch8 art r7):** BG1 is the Warden's (or Argus's) Mode 7 plane, so the
   `mosaic` op does nothing there (it broke the face into blocks). In the Warden's phase (formation flag 4) an
   additive `tint` is dropped: it replaced the ring's colour math, and BtM7Tick then added the ring gold over the
@@ -988,3 +1002,7 @@ merge, since an edit to the same line by two threads keeps both versions.
   later metatile shifted. render.py draws from the cell words, so the PNG stayed clean. Now Tileset.add refuses
   a metatile that isn't 16x16, tests/test_metatiles.py checks the built tilesets, and ts_fort registers a wide
   texture's first cell only ('f' cells are the ones in phase with it; the rest are painted cells).
+- The field `glow` (hwfx.asm) adds R and G equally: over a gold/brown scene it reads as a yellow-green lens band and
+  tints sprites (tried for the heart's lamps, art r10). For a warm scene step use `tint warm1-3` (BG only).
+- A `rise` normally ticks only in FieldFrame, so a tide set rising inside a cutscene freezes until the script ends. Use RATE + 128 (`rise 6 130`) to tick it from ScriptFrame too (ep_night, staging r5).
+- `boxtop auto` cannot see a sign or a prop: on scenes about an object (ep_brindle's stone, ep_hook's hook, Hob at the bench in ep_morning) set `boxtop off`/`on` by hand so the box does not cover it.

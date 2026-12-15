@@ -246,7 +246,17 @@ BtInit:
  jsr BtHideCommandBox    ; the empty command window from the start (no hole beside the status)
  jsr BtM7Init            ; the Argus: Mode 7 (formation flag 2)
  jsr EmOn                ; enemy motion (not in Mode 7)
+ ; every hero's first frame into VRAM now (screen off): BtDrawMember uploads one
+ ; hero a frame, so the others showed only their shadows for the first frames
+ ; after the fade-in (FX review r4)
+ lda #NB_PARTY
+-
+ pha
  jsr BtDrawSprites
+ jsl FlushQueueNow
+ pla
+ dec a
+ bne -
  ; music: the formation's own song, else boss/battle by the boss flag
  lda bt_form
  asl a

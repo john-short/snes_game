@@ -15,7 +15,7 @@
 script r6_isle_init
   if R6_ARRIVED -> done
   setflag R6_ARRIVED
-  letterbox 24
+  letterbox 16
   party osk 0 19 32 up
   party tamsin 0 21 32 up
   party pell 0 20 33 up
