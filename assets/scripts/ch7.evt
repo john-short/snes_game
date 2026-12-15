@@ -15,7 +15,9 @@
 # west basin; lever 2 turns that water east; lever 3 shuts the lock, which
 # floods the north channel. A run of slabs stands above the water when its
 # basin is full: west (G7_SW) = L1 and not L2, east (G7_SE) = L1 and L2,
-# north (G7_SN) = L3. Pull a lever again to undo it.
+# north (G7_SN) = L3 and not L2 (the lock holds only what the west basin sends;
+# its walk runs from the west island, so Lock is pulled on the east island and
+# Turn undone afterwards). Pull a lever again to undo it.
 #
 # Flags: C7_HOME, C7_CRACK, C7_DEEP, C7_STAIR, C7_CAUSEWAY, G7_MARINE,
 # C7_SLUICE, G7_L1, G7_L2, G7_L3, G7_SW, G7_SE, G7_SN, C7_M1 (the way on).
@@ -199,6 +201,7 @@ east:
   setflag G7_SE
 north:
   ifnot G7_L3 -> sync
+  if G7_L2 -> sync
   setflag G7_SN
 sync:
   sfx rumble
@@ -236,7 +239,9 @@ script c7_lever_2
 off:
   clrflag G7_L2
   call c7_sluice
-  text "The gate under the floor swings back."
+  text "The gate under the floor swings back. The east walk goes down, and the west basin fills again."
+  ifnot G7_SN -> no
+  text "With the lock shut, the water climbs on into the north channel, and a walk of slabs rises from the west island to the gate."
 no:
   end
 
@@ -248,7 +253,13 @@ script c7_lever_3
   if G7_L3 -> off
   setflag G7_L3
   call c7_sluice
-  text "The lock gate shuts with a sound like a door in a church. The channel to the north fills, and its slabs rise to the gate."
+  text "The lock gate shuts with a sound like a door in a church."
+  if G7_SN -> risen
+  text "Water runs into the north channel, and straight out of it again: east, under the floor, through the Turn gate. The channel's slabs lift, and settle, and lie still."
+  text "Pell: It's draining through the Turn. The lock can only hold what the west basin sends it."
+  end
+risen:
+  text "The channel to the north fills from the west basin, and its slabs rise, a walk from the west island to the gate."
   end
 off:
   clrflag G7_L3
@@ -278,6 +289,9 @@ done:
 # too late, that starving the thing under it made it hungrier.
 # ===========================================================================
 script c7_deck_init
+  ifnot G7_DECK -> fresh
+  calm
+fresh:
   if C7_DECK -> done
   setflag C7_DECK
   cast osk tamsin pell
@@ -318,6 +332,7 @@ hard:
 down:
   setflag G7_DECK
   uncast
+  calm
   text "Brask: Not all of them will go, Hale. The gun crews were his own. They've run out the stern battery and they'll fire on anyone who goes aft."
   text "Brask: And mind the hold. Some of the lads who went below last night came back up wet."
   fadeout
@@ -338,6 +353,8 @@ script c7_guns
   emote osk excl 30
   text "Osk[angry]: Down, everyone, they're going to fire!"
   uncast
+  sfx cannon
+  wait 14
   sfx cannon
   shake 16
   battle meridian_guns
@@ -392,6 +409,8 @@ script c7_duel
   text "Tamsin[sad]: I'm sorry, sir."
   text "Corvane: Don't be sorry. Be quick. ...All of you, then. I'd expect nothing less of a keeper's crew."
   music none
+  sfx clash
+  wait 20
   battle corvane
   setflag C7_DUEL
   music meridian
