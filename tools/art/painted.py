@@ -429,3 +429,49 @@ DETAILS = {
 }
 for _k, _v in DETAILS.items():
     PAINTED[_k] = with_detail(PAINTED[_k], _v)
+
+# ---------------------------------------------------------------------------
+# 1x clarity (sprite review r3 P3-16: Pilgrim Shade, Book Moth, Hollow Keeper, Rot Heron and Clock Wisp turned
+# to mush at 1x): a despeckle that folds lone dither pixels into the colour around them, so the forms read as
+# clean value bands, and a lift of the dark ramp steps so dark-on-dark pictures separate from the backdrops.
+def _despeckle(c, passes=2):
+    for _ in range(passes):
+        src = [r[:] for r in c.px]
+        for y in range(1, c.h - 1):
+            for x in range(1, c.w - 1):
+                v = src[y][x]
+                if v in (0, 1):
+                    continue
+                n = [src[y - 1][x], src[y + 1][x], src[y][x - 1], src[y][x + 1]]
+                for u in set(n):
+                    if u not in (0, 1, v) and n.count(u) == 4:
+                        c.px[y][x] = u
+                        break
+
+
+def _lift(pal, amount):
+    out = list(pal)
+    for i in range(2, len(pal)):
+        r, g, b = pal[i]
+        k = amount * (1 - _luma(pal[i]) / 2550.0)
+        out[i] = (int(r + (255 - r) * k), int(g + (255 - g) * k), int(b + (255 - b) * k))
+    return out
+
+
+def clarified(fn, lift=0.0, passes=2):
+    def run():
+        c, pal = fn()
+        pal = [tuple(v) for v in pal]
+        _despeckle(c, passes)
+        if lift:
+            pal = _lift(pal, lift)
+        return c, pal
+    run.__name__ = getattr(fn, '__name__', 'clarified')
+    return run
+
+
+CLARIFY = {   # art: value lift of the dark steps (0 = despeckle only); the others were repainted at the source
+    'robed:hollow': 0.1,
+}
+for _k, _v in CLARIFY.items():
+    PAINTED[_k] = clarified(PAINTED[_k], _v)
