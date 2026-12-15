@@ -57,6 +57,8 @@ coldata_shadow: .res 1
 coldata2_shadow: .res 1   ; extra COLDATA writes (per-channel tints), 0 = none
 coldata3_shadow: .res 1
 mosaic_shadow: .res 1
+cgadsub_hdma:  .res 1     ; CGADSUB as the NMI wrote it: battle HDMA ch7 reads this per line, not the shadow, so a
+                          ; change mid-frame can't meet the previous frame's COLDATA (Deadeye's black frame, FX review r6)
 hdmaen_shadow: .res 1     ; HDMA channels enabled each frame (window gradient)
 bg3_dirty:     .res 1     ; nonzero -> upload BG3 tilemap buffer in NMI
 pal_dirty:     .res 1     ; nonzero -> upload palette buffer in NMI

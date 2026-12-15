@@ -572,11 +572,16 @@ BtShowNumberOn:
  tax
  lda b_x,x
  sta t0
+ lda t3
+ pha
+ lda #14                  ; overlap step: enemies' numbers move down a row, heroes' up
+ sta t3
  lda b_y,x
  sec
- sbc #6
+ sbc #16                  ; FX review r6 P2-3: at b_y - 6 a boss's number sat on its face for 30 frames
+ cmp #40                  ; (under the caption box)
  bpl +
- lda #2
+ lda #40
 +
  sta t1
  cpx #SLOT_ENEMY*2
@@ -589,16 +594,11 @@ BtShowNumberOn:
  sec
  sbc #32                 ; (+4 below: the number's top at b_y - 28)
  sta t1
- txa                      ; heroes 2 and 4 a row lower: party-wide heals put
- and #$0002               ; four 3-digit numbers 24 px apart edge to edge
- beq +                    ; (FX review r4)
- lda t1
- clc
- adc #14
- sta t1
-+
- ; below any live number it would cover: multi-target hits on enemies standing
- ; close printed "763763" (FX review r5); up to 3 rows down
+ lda #$FFF2               ; the heroes stand in a staggered line: a number that would cover a neighbour's
+ sta t3                  ; goes up a row, over the heads (r4's fixed row down for heroes 2 and 4, and r5's
++                        ; overlap rows down, put MISS and heals on Pell's face: FX review r6 P2-3)
+ ; past any live number it would cover: multi-target hits on enemies standing
+ ; close printed "763763" (FX review r5); up to 3 rows
  phy
  ldy #3
 @ov:
@@ -626,9 +626,9 @@ BtShowNumberOn:
 +
  cmp #14
  bcs @onext
- lda t1                   ; overlaps: a row lower, and check again
+ lda t1                   ; overlaps: a row further, and check again
  clc
- adc #14
+ adc t3
  sta t1
  dey
  bne @ov
@@ -640,6 +640,8 @@ BtShowNumberOn:
  bne @o
 @odone:
  ply
+ pla
+ sta t3
  ; find a free popup
  ldx #0
 -
@@ -2362,8 +2364,6 @@ MsgShow:
  .ai16
  phx
  phy
- lda #1
- sta m7_top               ; a Mode 7 battle gives lines 0-39 to the window (bt_mode7 BtM7Tick)
  ; the text first, uploaded, then the window and the canvas map in one go: drawn
  ; the other way round the box sat empty for 2-4 frames (FX review r4)
  jsr @canvas
@@ -2393,6 +2393,8 @@ MsgShow:
  jsr @canvas
  lda #TEXT_ATTR
  jsl VwfMap
+ lda #1                  ; only now does a Mode 7 battle give lines 8-39 to the window (bt_mode7 BtM7Tick):
+ sta m7_top              ; set before the fill, the band showed black for 2-4 frames (FX review r6 P1-1)
  ply
  plx
  rts
@@ -2420,25 +2422,11 @@ BtSay:
  pha
  lda ptr0+2
  pha
- lda #1
- sta t0
- lda #BTS_WROW
- sta t1
- lda #30
- sta t2
- lda #8
- sta t3
- jsl DrawWindow
- lda #2
- sta t0
- lda #BTS_WROW + 2
- sta t1
- lda #28
- sta t2
- lda #4
- sta t3
+ ; the page filled unseen, then box and text in one map upload (an empty box sat between verses for a
+ ; few frames: FX review r6 P2-5)
+ jsr @canvas
  lda #TEXT_ATTR
- jsl VwfOpen
+ jsl VwfPrep
  lda #8
  sta vwf_x0
  sta vwf_x
@@ -2451,6 +2439,19 @@ BtSay:
  pla
  sta ptr0
  jsl VwfPrintStr
+ jsl VwfSync
+ lda #1
+ sta t0
+ lda #BTS_WROW
+ sta t1
+ lda #30
+ sta t2
+ lda #8
+ sta t3
+ jsl DrawWindow
+ jsr @canvas
+ lda #TEXT_ATTR
+ jsl VwfMap
  lda #20
  jsr BtWait
 -
@@ -2472,6 +2473,16 @@ BtSay:
  jsr BtHideCommandBox
  ply
  plx
+ rts
+@canvas:
+ lda #2
+ sta t0
+ lda #BTS_WROW + 2
+ sta t1
+ lda #28
+ sta t2
+ lda #4
+ sta t3
  rts
 
 MsgHide:
