@@ -112,6 +112,16 @@ cheek a step darker than the muzzle or the face's direction gets lost.
    floor and one palette (unify then builds palette 7 per tileset, which is why dressed rooms have a tileset each).
    `glow` inlays lighten the floor round a fire. Big wall features: `portrait_*` (32 px), `starchart_big/_wide`,
    `fireplace_big` (48 px). Keep script objects (signs, chests, NPC spots, triggers) on free or matching cells.
+   Roofs: `ts_fort.gable_roof(w, h, 'slate'|'thatch', ridge=px or fraction, chimneys, ox)` is a decal laid over a
+   building's mass (short lit north slope, ridge, coursed south slope, barge boards, eave over the face); it is
+   x-periodic at 16 px of absolute x (`ox` = the decal's x), so give every roof in a room the same top phase and
+   ridge in px and they share tiles. `ts_tower.cone_roof` thatches a round house. Wall kind `hull` (`hull_strip`)
+   is a ship's side from inside (frames, strakes); feature `porthole`; spec `rim='wood'` swaps the granite kerb for
+   planking. `quay_kerb(w, gap)` is a quay edge with steps down. More fort_dress pieces: `handcart`, `dummy`,
+   `sandbags`, `bollard`, `rope_coil`, `net_heap`, `nest`.
+   Outdoor props that repeat (cheap: one set of tiles however many times a map places them) go in
+   `add_props`; the Varrin shore's (`SHORE_PROPS`: fishrack, netpoles, boat_up, reefhead, pots, baskets) are made
+   only for sets whose PROP_SETS / ts_tower.PROPS name them. Maps place them on plain floor cells only.
    Outdoor keys (Gale Rock): `mass='sea'` (storm sea, surf foam painted near any rock or wall), `void_mass` (the
    texture of the map's shared `void` metatile; a cell becomes `m` only if it matches it, so roofs over a sea map
    stay painted), `face_in` (faces only inside these shapes: a building on an islet; the coast gets none),
