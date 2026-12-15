@@ -353,124 +353,139 @@ legend:
   互 gale_isle_0_19
   亓 gale_isle_1_19
   五 gale_isle_2_19
-  井 gale_isle_16_19
-  亖 gale_isle_17_19
-  亗 gale_isle_18_19
-  亘 gale_isle_19_19
-  亙 gale_isle_34_19
-  亚 gale_isle_35_19
-  些 gale_isle_1_20
-  亜 gale_isle_2_20
-  亝 gale_isle_15_20
-  亞 gale_isle_16_20
-  亟 gale_isle_17_20
-  亠 gale_isle_18_20
-  亡 gale_isle_19_20
-  亢 gale_isle_33_20
-  亣 gale_isle_34_20
-  交 gale_isle_35_20
-  亥 gale_isle_1_21
-  亦 gale_isle_2_21
-  产 gale_isle_4_21
-  亨 gale_isle_5_21
-  亩 gale_isle_6_21
-  亪 gale_isle_15_21
-  享 gale_isle_16_21
-  京 gale_isle_17_21
-  亭 gale_isle_18_21
-  亮 gale_isle_32_21
-  亯 gale_isle_33_21
-  亰 gale_isle_34_21
-  亱 gale_isle_1_22
-  亲 gale_isle_2_22
-  亳 gale_isle_3_22
-  亴 gale_isle_4_22
-  亵 gale_isle_5_22
-  亶 gale_isle_6_22
-  亷 gale_isle_15_22
-  亸 gale_isle_16_22
-  亹 gale_isle_17_22
-  人 gale_isle_18_22
-  亻 gale_isle_31_22
-  亼 gale_isle_32_22
-  亽 gale_isle_33_22
-  亾 gale_isle_34_22
-  亿 gale_isle_2_23
-  什 gale_isle_3_23
-  仁 gale_isle_4_23
-  仂 gale_isle_8_23
-  仃 gale_isle_9_23
-  仄 gale_isle_15_23
-  仅 gale_isle_16_23
-  仆 gale_isle_17_23
-  仇 gale_isle_18_23
-  仈 gale_isle_20_23
-  仉 gale_isle_21_23
-  今 gale_isle_31_23
-  介 gale_isle_32_23
-  仌 gale_isle_3_24
-  仍 gale_isle_4_24
-  从 gale_isle_5_24
-  仏 gale_isle_8_24
-  仐 gale_isle_15_24
-  仑 gale_isle_16_24
-  仒 gale_isle_17_24
-  仓 gale_isle_18_24
-  仔 gale_isle_20_24
-  仕 gale_isle_21_24
-  他 gale_isle_29_24
-  仗 gale_isle_30_24
-  付 gale_isle_31_24
-  仙 gale_isle_32_24
-  仚 gale_isle_4_25
-  仛 gale_isle_5_25
-  仜 gale_isle_6_25
-  仝 gale_isle_15_25
-  仞 gale_isle_16_25
-  仟 gale_isle_17_25
-  仠 gale_isle_18_25
-  仡 gale_isle_27_25
-  仢 gale_isle_28_25
-  代 gale_isle_29_25
-  令 gale_isle_30_25
-  以 gale_isle_31_25
-  仦 gale_isle_5_26
-  仧 gale_isle_6_26
-  仨 gale_isle_7_26
-  仩 gale_isle_8_26
-  仪 gale_isle_9_26
-  仫 gale_isle_10_26
-  们 gale_isle_11_26
-  仭 gale_isle_12_26
-  仮 gale_isle_15_26
-  仯 gale_isle_16_26
-  仰 gale_isle_17_26
-  仱 gale_isle_18_26
-  仲 gale_isle_23_26
-  仳 gale_isle_24_26
-  仴 gale_isle_25_26
-  仵 gale_isle_26_26
-  件 gale_isle_27_26
-  价 gale_isle_28_26
-  仸 gale_isle_29_26
-  仹 gale_isle_30_26
-  仺 gale_isle_6_27
-  任 gale_isle_7_27
-  仼 gale_isle_8_27
-  份 gale_isle_9_27
-  仾 gale_isle_10_27
-  仿 gale_isle_11_27
-  伀 gale_isle_12_27
-  企 gale_isle_13_27
-  伂 gale_isle_16_27
-  伃 gale_isle_17_27
-  伄 gale_isle_18_27
-  伅 gale_isle_22_27
-  伆 gale_isle_23_27
-  伇 gale_isle_24_27
-  伈 gale_isle_25_27
-  伉 gale_isle_26_27
-  伊 gale_isle_27_27
+  井 gale_isle_4_19
+  亖 gale_isle_5_19
+  亗 gale_isle_6_19
+  亘 gale_isle_7_19
+  亙 gale_isle_16_19
+  亚 gale_isle_17_19
+  些 gale_isle_18_19
+  亜 gale_isle_19_19
+  亝 gale_isle_28_19
+  亞 gale_isle_29_19
+  亟 gale_isle_30_19
+  亠 gale_isle_31_19
+  亡 gale_isle_34_19
+  亢 gale_isle_35_19
+  亣 gale_isle_1_20
+  交 gale_isle_2_20
+  亥 gale_isle_4_20
+  亦 gale_isle_5_20
+  产 gale_isle_6_20
+  亨 gale_isle_15_20
+  亩 gale_isle_16_20
+  亪 gale_isle_17_20
+  享 gale_isle_18_20
+  京 gale_isle_19_20
+  亭 gale_isle_28_20
+  亮 gale_isle_29_20
+  亯 gale_isle_30_20
+  亰 gale_isle_31_20
+  亱 gale_isle_33_20
+  亲 gale_isle_34_20
+  亳 gale_isle_35_20
+  亴 gale_isle_1_21
+  亵 gale_isle_2_21
+  亶 gale_isle_4_21
+  亷 gale_isle_5_21
+  亸 gale_isle_6_21
+  亹 gale_isle_15_21
+  人 gale_isle_16_21
+  亻 gale_isle_17_21
+  亼 gale_isle_18_21
+  亽 gale_isle_32_21
+  亾 gale_isle_33_21
+  亿 gale_isle_34_21
+  什 gale_isle_1_22
+  仁 gale_isle_2_22
+  仂 gale_isle_3_22
+  仃 gale_isle_4_22
+  仄 gale_isle_5_22
+  仅 gale_isle_6_22
+  仆 gale_isle_15_22
+  仇 gale_isle_16_22
+  仈 gale_isle_17_22
+  仉 gale_isle_18_22
+  今 gale_isle_31_22
+  介 gale_isle_32_22
+  仌 gale_isle_33_22
+  仍 gale_isle_34_22
+  从 gale_isle_2_23
+  仏 gale_isle_3_23
+  仐 gale_isle_4_23
+  仑 gale_isle_8_23
+  仒 gale_isle_9_23
+  仓 gale_isle_15_23
+  仔 gale_isle_16_23
+  仕 gale_isle_17_23
+  他 gale_isle_18_23
+  仗 gale_isle_20_23
+  付 gale_isle_21_23
+  仙 gale_isle_31_23
+  仚 gale_isle_32_23
+  仛 gale_isle_3_24
+  仜 gale_isle_4_24
+  仝 gale_isle_5_24
+  仞 gale_isle_8_24
+  仟 gale_isle_15_24
+  仠 gale_isle_16_24
+  仡 gale_isle_17_24
+  仢 gale_isle_18_24
+  代 gale_isle_20_24
+  令 gale_isle_21_24
+  以 gale_isle_29_24
+  仦 gale_isle_30_24
+  仧 gale_isle_31_24
+  仨 gale_isle_32_24
+  仩 gale_isle_4_25
+  仪 gale_isle_5_25
+  仫 gale_isle_6_25
+  们 gale_isle_15_25
+  仭 gale_isle_16_25
+  仮 gale_isle_17_25
+  仯 gale_isle_18_25
+  仰 gale_isle_27_25
+  仱 gale_isle_28_25
+  仲 gale_isle_29_25
+  仳 gale_isle_30_25
+  仴 gale_isle_31_25
+  仵 gale_isle_5_26
+  件 gale_isle_6_26
+  价 gale_isle_7_26
+  仸 gale_isle_8_26
+  仹 gale_isle_9_26
+  仺 gale_isle_10_26
+  任 gale_isle_11_26
+  仼 gale_isle_12_26
+  份 gale_isle_15_26
+  仾 gale_isle_16_26
+  仿 gale_isle_17_26
+  伀 gale_isle_18_26
+  企 gale_isle_23_26
+  伂 gale_isle_24_26
+  伃 gale_isle_25_26
+  伄 gale_isle_26_26
+  伅 gale_isle_27_26
+  伆 gale_isle_28_26
+  伇 gale_isle_29_26
+  伈 gale_isle_30_26
+  伉 gale_isle_6_27
+  伊 gale_isle_7_27
+  伋 gale_isle_8_27
+  伌 gale_isle_9_27
+  伍 gale_isle_10_27
+  伎 gale_isle_11_27
+  伏 gale_isle_12_27
+  伐 gale_isle_13_27
+  休 gale_isle_16_27
+  伒 gale_isle_17_27
+  伓 gale_isle_18_27
+  伔 gale_isle_22_27
+  伕 gale_isle_23_27
+  伖 gale_isle_24_27
+  众 gale_isle_25_27
+  优 gale_isle_26_27
+  伙 gale_isle_27_27
 map:
   ....................................
   ....................................
@@ -491,15 +506,15 @@ map:
   乹乺ÅÅÅÎÅÅÅÎÅÅÅÅÎÅ乻乼乽乾ÅÅÅÅÎÎÅÅÅÅÎÎ乿Î亀.
   亁亂ÅÅÎÅÅÅÅÎÅÎÎÎÎÎ亃亄亅了ÅÅÅÅÎÅÅÅÅÅÅÅÅÅ亇予
   争亊Å乿ÅÅÅÎÎÎÎ事ÎÅÅÅ二亍于亏ÅÎÅÅÅÅÅÅÅÅÅÎÅÅ亐云
-  互亓五ÅÅÅÅÅÅÎÅÅÅÎÅÅ井亖亗亘ÅÎÅÎÅÅÅ乿ÎÅÅÅÅÅ亙亚
-  .些亜ÅÅÅÅ事ÎÅÎÅÎÎÅ亝亞亟亠亡ÅÅÎÅÎÎÅÅÎÎÎÅÅ亢亣交
-  .亥亦Å产亨亩ÅÅÅÅÅÅÅÅ亪享京亭ÅÎÎÅÅÅÎÎÅÅÅÎ事亮亯亰.
-  .亱亲亳亴亵亶ÅÎÅÅÎÅÎÅ亷亸亹人ÅÎÅÎÅÎÅÅÅÎÅÎ亻亼亽亾.
-  ..亿什仁ÎÅÅ仂仃乿ÅÅÎÎ仄仅仆仇Î仈仉ÅÅ事ÅÅÅÅÅÎ今介...
-  ...仌仍从ÅÎ仏ÅÅÎÎÅÅ仐仑仒仓Å仔仕ÅÎÅÅÎÅÅ他仗付仙...
-  ....仚仛仜ÅÅÎÅÎÅÎÎ仝仞仟仠ÅÅÅÅÅÅÅÎ仡仢代令以....
-  .....仦仧仨仩仪仫们仭ÅÅ仮仯仰仱ÅÅÅÎ仲仳仴仵件价仸仹.....
-  ......仺任仼份仾仿伀企ÎÎ伂伃伄ÅÅÅ伅伆伇伈伉伊........
+  互亓五Å井亖亗亘ÅÅÅÅÅÎÅÅ亙亚些亜ÅÎÅÅÅÎÅ乿亝亞亟亠ÅÅ亡亢
+  .亣交Å亥亦产事ÎÅÅÅÅÅÅ亨亩亪享京ÅÅÅÎÎÅÎÅ亭亮亯亰Î亱亲亳
+  .亴亵Î亶亷亸ÅÅÅÎÅÎÎÅ亹人亻亼ÅÎÎÎÅÅÅÅÅÅÅÅ事亽亾亿.
+  .什仁仂仃仄仅ÅÅÅÎÎÅÅÅ仆仇仈仉ÎÎÅÅÅÎÎÅÎÅÅÎ今介仌仍.
+  ..从仏仐ÅÎÅ仑仒乿ÎÅÎÅ仓仔仕他Î仗付ÅÅ事ÎÅÎÎÅÅ仙仚...
+  ...仛仜仝ÅÅ仞ÅÎÎÎÅÅ仟仠仡仢Î代令ÅÅÅÅÅÎÅ以仦仧仨...
+  ....仩仪仫ÎÅÅÎÎÅÅÅ们仭仮仯ÅÎÅÅÎÅÅÅ仰仱仲仳仴....
+  .....仵件价仸仹仺任仼ÅÎ份仾仿伀ÅÎÅÎ企伂伃伄伅伆伇伈.....
+  ......伉伊伋伌伍伎伏伐ÎÅ休伒伓ÅÅÅ伔伕伖众优伙........
 npcs:
   12 13 lantern down still q6_shrine
   17 12 soldier down still q6_sentry unless G6_M1

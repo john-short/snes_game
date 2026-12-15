@@ -1826,6 +1826,8 @@ ROOM_SETS = {
 # tilesets of the rooms seen only at night: the night is baked into their
 # palettes (tileset.night_colour), all but the fire palette (5), so colour math
 # stays free for the yard searchlight and the lamp pools (field/light.asm)
+# other painted sets that bake their own night (a colour function by tileset name, e.g. ts_tower_rime)
+NIGHT_FNS = {}
 NIGHT_SETS = {'fort_out', 'fort_yard', 'fort_sea', 'fort_kestrel'}
 FLOOR_NAMES = {'deck': 'deck', 'flags': 'flags', 'cobble': 'cobble', 'planks': 'planks', 'rock': 'rock', 'mud': 'mud'}
 
@@ -1838,7 +1840,7 @@ def build_fort(name, outdir=None):
     for i, pal in enumerate(PALS, 1):
         ts.palette(i, pal)
     ts.cycle(5, 6, 3, 7)          # flames
-    ts.night = name in NIGHT_SETS and grey_night_colour
+    ts.night = NIGHT_FNS.get(name) or (name in NIGHT_SETS and grey_night_colour)
     ts.night_keep = {5}
     specs = rooms()
     ts.add('void', MASSES[specs[ROOM_SETS[name][0]].get('void_mass', 'void')](), attr=SOLID)

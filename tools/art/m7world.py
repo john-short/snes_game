@@ -158,7 +158,8 @@ def fields():
     e += 0.05 * (fbm(22, 3, 16) - 0.5)
     # the world's rim: a ring of high reef so the plane has an edge you can't sail off
     rim = np.minimum(np.minimum(XX, N - 1 - XX), np.minimum(YY, N - 1 - YY))
-    e += 0.5 * smooth((40 - rim) / 30)
+    rimw = rim + 36 * (fbm(57, 3, 24) - 0.5)       # a wandering reef, not a square (ch5-6 field art r1)
+    e += 0.5 * smooth((40 - rimw) / 30)
     moist = fbm(31, 5, 6)
     region = np.array([BASINS[b][1] for b in range(len(BASINS))], np.int8)[basin]
     return e, moist, basin, region, rim
@@ -271,7 +272,7 @@ def paint(e, moist, cls, rim):
 # exact 8x8 blocks (most repeat exactly), merged by weighted k-means with a per-pixel MODE (not a
 # mean) only when there are more than NCHR, so nothing is ever averaged into a blur.
 RAMPS = {
-    SAND: [(146, 120, 82), (176, 148, 102), (202, 176, 126), (226, 204, 156)],
+    SAND: [(141, 121, 91), (171, 149, 113), (197, 177, 138), (221, 204, 167)],   # (desaturated 22%: ch5-6 field art r1, sand at S 0.41-0.54)
     MUD: [(70, 54, 40), (94, 74, 54), (118, 94, 68), (144, 118, 86)],
     SALT: [(170, 162, 146), (204, 198, 182), (228, 224, 210), (246, 244, 234)],
     WET: [(84, 70, 52), (108, 90, 66), (132, 112, 82), (156, 134, 98)],
@@ -526,7 +527,7 @@ def _base_char(k, tone, var):
                 c[y, x] = GLINT_C
             if k == SALT and var % 2 and (x == (y * 2 + 3) % 8):
                 c[y, x] = RAMPS[SALT][0]
-            if k == LAVA and (x * 3 + y * 5 + var * 7) % 17 == 0:
+            if k == LAVA and var % 2 and (x * 3 + y * 5 + var * 7) % 29 == 0:   # fewer embers: they read as noise
                 c[y, x] = LAVA_GLOW[0]
                 if (x + var) % 3 == 0:
                     c[y, x] = LAVA_GLOW[1]
@@ -580,7 +581,10 @@ def kit_cells(e, cls, rim):
     vy = np.clip(np.arange(C + 1) * 8, 0, N - 1)
     vc = cls[vy][:, vy].astype(np.int32)                    # (C+1, C+1) vertex classes
     rimv = rim[vy][:, vy]
-    vc[rimv < 26] = DEEP          # the rim is open sea: Mode 7 repeats it past the edge (no void, r2)
+    # the rim is open sea: Mode 7 repeats it past the edge (no void, r2); its line wanders 14-40 px in
+    # from the edge, so the coast doesn't meet it in ruler-straight lines (ch5-6 field art r1)
+    wob = fbm(56, 3, 24)[vy][:, vy]
+    vc[rimv < np.clip(26 + 70 * (wob - 0.5), 10, 44)] = DEEP
     pri = np.zeros(12, np.int32)
     for i, k in enumerate(KIT_PRI):
         pri[k] = i

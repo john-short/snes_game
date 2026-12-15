@@ -934,6 +934,32 @@ def spire_roof(w, h, seed=0):
     return cv
 
 
+def thatch_patch(w, h, seed=0):
+    """New reed sewn into an old thatch roof: a paler, fresher block with its
+    courses out of step with the roof round it and a dark stitched border, so
+    the longhouses don't all read as one stamp (ch5-6 field art r1)."""
+    r = random.Random(seed)
+    cv = Canvas(w, h)
+    ramp = [TF.WOOD[1], TF.WOOD[2], TF.CANVAS[0], TF.CANVAS[1], TF.CANVAS[2], TF.LINEN]
+    for y in range(h):
+        for x in range(w):
+            t = 4 if (y + 1) % 3 else 3
+            if r.random() < 0.15:
+                t -= 1
+            if x in (0, w - 1) or y in (0, h - 1):
+                t = 1 if (x + y) % 2 else 2              # the stitching
+            cv.set(x, y, ramp[t])
+    return cv
+
+
+def smoke_hole(seed=0):
+    """A smoke hole cut by the ridge: a dark vent under a little reed hood."""
+    cv = Canvas(8, 6)
+    cv.hline(1, 0, 6, TF.CANVAS[1]); cv.hline(0, 1, 8, TF.CANVAS[0])
+    cv.rect(2, 2, 4, 3, TF.WOOD[0]); cv.hline(2, 5, 4, TF.WOOD[1])
+    return cv
+
+
 def cone_roof(rx, ry, below, seed=0):
     """The round house's roof: a cone of thatch seen from the south and above,
     reed running down from the apex, courses in rings, the light on the upper
@@ -982,6 +1008,9 @@ def rooms():
     roofs = [(x0 - 3, y0 - 3, TF.gable_roof(x1 - x0 + 6, int(y1 - 32 - y0 + 6), 'thatch', 61, ridge=17,
                                              ox=x0 - 3))
              for k, (x0, y0, x1, y1) in enumerate(longs)]
+    # the roofs' own histories: patched in new reed on two, a smoke hole by the ridge on two
+    roofs += [(C(5) + 3, C(5) + 18, thatch_patch(20, 10, 71)), (C(31) + 4, C(18) + 17, thatch_patch(16, 9, 72)),
+              (C(19) + 5, C(4) + 13, smoke_hole()), (C(29) + 9, C(5) + 13, smoke_hole())]
     roofs.append((C(20) - C(4.5) - 3, C(18) - C(3.2) - 3, cone_roof(C(4.5) + 3, C(3.2) + 3, C(3.2) + 3 - 32 + 3, 67)))
     bank = smooth_outline([(-1, 7.2), (3.5, 6.4), (7.0, 6.0), (11.6, 6.6), (13.2, 5.4), (17.0, 5.0), (24.6, 5.6),
                            (26.2, 6.6), (30.0, 6.2), (34.8, 7.0), (36.2, 8.4), (39.5, 8.6), (42.5, 9.6), (45, 9.0),
@@ -1143,7 +1172,9 @@ def rooms():
                (('path', [(C(18), C(11)), (C(18.3), C(16)), (C(17.4), C(21)), (C(17.5), C(28))], C(2.8)), 'cobble', 85)],
         # (tiles: the painted boulders and the small crates/casks are props now (ch6.py gale(): one set
         # of tiles however often they're placed), which pays for the roofs)
-        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5)],
+        inlays=[('puddle', C(9), C(15), 26, 8), ('puddle', C(27), C(15), 20, 6), ('puddle', C(21), C(24), 14, 5),
+                # (ch5-6 art r1: more rain standing in the hollows, so the ground isn't one grey value)
+                ('puddle', C(6), C(20), 18, 5), ('puddle', C(30), C(20), 16, 5)],
         # slate gables on the wings and the gatehouse, conical spires on the two turrets
         decals=[(C(9.5) - 3, C(4) - 3, TF.gable_roof(C(17) + 6, C(5.5) - 48 + 6, 'slate', 81, ridge=14,
                                                      chimneys=(C(3), C(13.5)), ox=C(9.5) - 3)),
