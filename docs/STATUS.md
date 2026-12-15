@@ -330,6 +330,12 @@ What changed and why: docs/ECONOMY.md.
   shells and bone keep their own hues. Floors 1-3 get wet and dry ground (ch1.floor_zones): painted damp
   hollows within 4 cells of water, painted dry shelves (`dry_a/b/c`, ts_cave) away from it, each with a
   one-cell floor margin so wall shapes don't change. Open: taller north faces (would cost a walkable row).
+- Early-art re-check (Dec 15, in-game shots in project files milestones/early-art-fix-r1/recheck/): flagstone
+  floors (chapel, lighthouse) mostly one tone (dark slabs read as holes); the lighthouse's east shaft is short
+  so its foot stays on the floor; Gallow paving has few light or dark slabs (they latticed at 16 px); Halvard
+  decks lose the per-tile light ramp (16-px bands) and the flooded decks' planks run fore-and-aft, so the
+  lantern ring's dim band no longer reads as scanlines. Open: pilgrim causeway segments still step at cell
+  corners; Brindle plaza edge steps; Gull Cave north faces.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
