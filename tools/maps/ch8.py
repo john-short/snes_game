@@ -125,7 +125,7 @@ def gears():
 
 
 def pendulum():
-    m = room_map('clock_pendulum', encounters='clock')
+    m = room_map('clock_pendulum', encounters='clock', flags='encrare')   # the bobs are the hazard here: half the random fights
     m.warp(3, 6, 'clock_gears', 35, 19, 'left')
     m.warp(4, 6, 'clock_gears', 35, 19, 'left')
     m.warp(0, 36, 'clock_keepers', 2, 14, 'right')

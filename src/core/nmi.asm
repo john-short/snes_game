@@ -146,6 +146,8 @@ Nmi:
  sta M7Y
  lda world_on            ; world map: this heading's perspective tables' bank
  beq +
+ lda bt_on               ; (not in a fight from the world map: the battle's own ch1/ch2
+ bne +                   ; tables are in $7E; w_bank there garbled backdrop and party)
  lda w_bank
  sta $4314
  sta $4324
@@ -194,6 +196,21 @@ Nmi:
  sta WOBJSEL
  stz WBGLOG
  stz WOBJLOG
++
+ lda hw_live             ; field hardware effects (hwfx.asm): ch5-7 tables
+ beq +
+ lda hw_p5
+ sta $4352
+ lda hw_p5+1
+ sta $4353
+ lda hw_p6
+ sta $4362
+ lda hw_p6+1
+ sta $4363
+ lda hw_p7
+ sta $4372
+ lda hw_p7+1
+ sta $4373
 +
  lda hdmaen_shadow
  sta HDMAEN
@@ -392,6 +409,16 @@ WaitFrame:
  lda st_lb_on
  beq +
  jsl StageBuild          ; a cutscene's lighthouse beam (stage.asm)
+ A8
++
+ lda hw_live
+ beq +
+ jsl HwBuild             ; field hardware effects (hwfx.asm)
+ A8
++
+ lda hw_chart
+ beq +
+ jsl ChartTick           ; the Codex's Mode 7 chart (hwchart.asm)
  A8
 +
  lda #$01
