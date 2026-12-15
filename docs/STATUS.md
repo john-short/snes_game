@@ -1033,6 +1033,11 @@ What changed and why: docs/ECONOMY.md.
   arc, thick = 0.6 x weapon length at the blade); overshooting follow-throughs; hurt = thrown back, chin up, face
   clear; weak = one knee down, head hung, weapon planted; Mira's cast = palm out with the light, blade held back.
   The pose overrides live in battle_party.R11 by ask (R11_ON lists the shipped ones), so a loser drops whole.
+- Battle party r12 (same method, milestones/battle-party-r12/review/r12.md). Shipped:
+  - Osk's wake 6.5 px wide with a light core, and Tamsin's speed lines (`lines` flag on pose 11): 3-0.
+  - Pain faces in hurt (tilt 0.15) and Tamsin's flung arm: 2-1.
+  - Tamsin's weak frame with her face clear: 3-0.
+  - A cast light with a 3x3 core, a ring and 5 px rays (glow_post): 3-0, clearly.
 - Argus/Glass `lag:` warnings are not the party: Argus lag 20 normal, 16 with party uploads off, 20 with no party
   drawn (boss_balance A/B, ROM patched in place); passed to the battle FX thread.
 - Osk's field profile is as deep as his front is broad (`FIELD['osk']['depth']`), his back-view head as wide.
