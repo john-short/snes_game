@@ -59,6 +59,15 @@ r9: every finished face has its own eye style and mouth (applied once to the map
 hooded, narrow, old, spectacles); the portrait backdrop is slate `#424c66` (`NAVY` in cast_construct, the wolves'
 palettes too), not the box navy, so navy coats stand off it; `rims()` lifts the shoulder line under the outline one
 cloth tone, the back edge of the face one skin tone, and shades the underside of the jaw.
+r10: look-alike pairs split by structure and colour: per-face interior noses (straight, snub, broken, long, hook,
+button), brow weight, jutting chin (Brannock), freckles and chestnut hair (Hannah), hollow cheek (Tobiah), darker
+pepper hair (Wick); Ash has a torn ear, a scar through the eye and an oxblood coat (osk_portrait ASH/ASH_EDITS).
+Pushing the nose past the far cheek silhouette at this yaw reads as a growth, not a nose: keep noses interior.
+r11: Maro and Ash are no longer recolours of Osk's map: `osk_construct.py` CANDIDATES 'MARO' and 'ASH' pass
+`head=` knobs to `wolfhead.shape` (muzzle length/width/depth, skull width, ear height/spread), and the reductions
+live in `osk_portrait.py` MARO_MAP / ASH_MAP. Heroes (mira, pell, tamsin, orla, corvane) get larger hand eyes per
+expression from `hand_faces.BIG_EYES` / `EYE_SHAPES` (`stamp_eyes`, applied to the neutral face and to every
+expression variant) plus a lit cheekbone plane. A diagonal line of shadow pixels reads as a scar: use clusters.
 `cloth_folds` then adds coat creases (`FOLDS`) to every face, hand-finished or not; `.txt` dumps are pre-fold. A hand map does not follow later
 generator changes for that face (palette changes do apply).
 Vary the skull, not just the hair: `Face` also takes `crown` (skull height), `cheek` (cheekbone width), `brow` (brow

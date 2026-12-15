@@ -122,10 +122,11 @@ Text. `#` starts a comment. `[key]` starts a frame (battle party: `<hero> <pose>
 `px x y slot` sets one pixel. Applied in file order after every automatic pass.
 
 ## Battle backdrops (tools/art/backdrops.py, src/battle/bt_backdrop.asm)
-`BackdropTable` (bank `$C0`), 20 bytes per backdrop in `ORDER`: chr ptr (3), chr bytes (2), map ptr (3),
+`BackdropTable` (bank `$C0`), 20 bytes per backdrop in `ORDER`: chr ptr (3, LZR), raw chr bytes (2), map ptr (3, LZR),
 palette ptr (3), sky ptr (3), parallax ptr (3), dawn ptr (3; 0 = none).
 - dawn (only scenes in backdrops.py `DAWN`, the fort casemate): 96 palette bytes (the night palette refitted to the
   dawn painting, `dawn_record`) then a sky table; bt_backdrop.asm loads them instead when `F_SIGNAL_DONE` is set.
+- chr and map are LZR chunk lists ("Battle art (LZR)" below), decoded by `LzrUpload` at battle load.
 - chr: 4bpp tiles uploaded from BG tile 1 (at most 639). map: 32x28 words for BG2 rows 0-27 (palettes 5-7,
   flips). palette: 3 x 16 colours (colour 0 of each unused).
 - sky: HDMA table for mode 3 to CGADD/CGDATA: entries `count, 0, 0, lo, hi` (non-repeat), then `0`. Colour
@@ -181,6 +182,16 @@ the sample's looped tail fades under the ADSR sustain rate). SFX pointer table a
 decoded length (0 = end) and an LZSS stream: a control byte, then 8 tokens, bit n set = token n is a match.
 Literal = 1 byte. Match = `lo`, `hi`: offset `(lo | (hi >> 4) << 8) + 1` (1-4096), length `(hi & 15) + 3` (3-18).
 Back-references stay inside a chunk. `LzTilesUpload` (field/map.asm) decodes into `$7FC000` and uploads.
+
+## Battle art (LZR, tools/lzr.py)
+Battle backdrop tiles and maps (`Bd<n>_c`, `Bd<n>_m`) and enemy picture tiles (`EGfx<n>_t`; `EnemyGfxTable`'s
+word is the raw byte count) are LZ4-style chunk lists, decoded by `LzrUpload` (battle/bt_backdrop.asm) with MVN
+block moves, about 2.5x faster than the LZSS above for about 3% more bytes (Dec 15; battle load +7 frames on
+average, measured on all 144 formations). Each chunk: decoded length word (0 = end, at most `lzr.CHUNK` = 16368 so
+the MVN stub at `$7FFFF0` survives), then sequences: token (high nibble literal count, low nibble match length - 4;
+a nibble of 15 adds the following bytes, 255 = another follows), the literals, then (unless the chunk is complete)
+an offset word (1-65535 back) and the match. A chunk ends right after a sequence's literals; one that ends on a
+match gets a closing token 0. lzr.pack caches by content hash in build/lzr_cache/.
 
 ### Key zones (multi-sampled instruments)
 
