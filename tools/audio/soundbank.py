@@ -4,7 +4,7 @@
 Outputs (in build/audio/):
   spc_image.bin   bytes to upload to ARAM $0400 (driver padded to DIR_ADDR, then
                   tables and samples). Over 32 KB it continues in the next ROM bank.
-  song_<name>.bin compiled songs (relocated to their slot: A $D000 field, B $D800 battle)
+  song_<name>.bin compiled songs (relocated to their slot: A $D800 field, B $E000 battle)
   audio.inc       65816 constants (SONG_*, SFX_*) and data includes
 """
 
@@ -28,7 +28,7 @@ INST_TABLE = 0x1300
 SFX_TABLE = 0x1450         # instruments: at most 56 (6 bytes each)
 SAMPLE_BASE = 0x14B0       # SFX: at most 48 (2 bytes each)
 MAX_INST, MAX_SFX = 56, 48
-SAMPLE_LIMIT = 0xD000      # song slot A starts here
+SAMPLE_LIMIT = 0xD800      # song slot A starts here (echo capped at EDL 3 for the room, Dec 15)
 
 
 def sfx_demo_song(text, names, outdir):

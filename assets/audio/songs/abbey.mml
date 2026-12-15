@@ -5,7 +5,7 @@
 ; answers the choir), C 8 (the drowned town: low choir, flute descant). ~100 s loop.
 #tempo 58
 #gain -1.1            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 4 70 44 40 2
+#echo 3 70 44 40 2
 #ch 1
 @choir q8 v62 p10 o4 l4 E1
 r2. r2.

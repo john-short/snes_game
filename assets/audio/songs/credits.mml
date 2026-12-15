@@ -8,7 +8,7 @@
 ; (audio review ch7m2-ending r2 P2-1). 8 + 8 + 8 + 8 + 18 + 7 bars, ~2 min 20 s.
 #tempo 84
 #gain -0.8            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 4 50 34 30 1
+#echo 3 50 34 30 1
 #sfxvoices 8 6
 #def AF < f16 a16 > c16 f16 a4 f4
 #def AC < e16 g16 > c16 e16 g4 e4

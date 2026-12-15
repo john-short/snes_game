@@ -492,8 +492,9 @@ Items, Arts, Equip with stat preview, Status, Order, Options, Save, shops (buy a
 ## Sound (src/audio)
 - SPC-700 driver (driver.asm, assembled raw at ARAM `$0400`). The ARAM map is in its header and must
   match `soundbank.py`: driver `$0400-$10FF`, channel arrays `$0200` and `$1100`, sample directory `$1200`,
-  instrument table `$1300` (56), SFX table `$1450` (48), samples `$14B0-$CFFF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D000`
-  (field songs, 2 KB), slot B `$D800` (battle songs, 2 KB), echo buffer `$E000-$FFFF` (EDL at most 4; 5 until Dec 14, when the flute's key zones needed the room).
+  instrument table `$1300` (56), SFX table `$1450` (48), samples `$14B0-$D7FF` (from `$1800` until the violin's dark top zone needed 768 bytes), song slot A `$D800`
+  (field songs, 2 KB), slot B `$E000` (battle songs, 2 KB), echo buffer `$E800-$FFFF` (EDL at most 3; 5 until Dec 14,
+  when the flute's key zones needed the room, 4 until Dec 15, when the sound bank was full: 2 KB of sample headroom).
 - **Two resident songs.** Logical channels 0-7 play slot A, 10-17 slot B, 8-9 are the SFX channels. Only one
   slot plays; the other stays frozen. Battle, boss, Bellwraith, victory and game over (`#slot battle`) load into
   B, so after a fight the field song resumes where it stopped, with a short fade-in (audio review M7).

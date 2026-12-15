@@ -8,7 +8,7 @@
 ; B 8 (D E C#m F#m | D E C# C#). A sea rumble under it all (noise). ~80 s.
 #tempo 76
 #gain -1.2            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 4 56 36 32 2
+#echo 3 56 36 32 2
 #sfxvoices 8 7
 #dyn 144 0:0.8 8:0.95,144 16:1.1,144 22:0.85,144
 #def HFM o4 f+ o5 c+ f+ a f+ c+

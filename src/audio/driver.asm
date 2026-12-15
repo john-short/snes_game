@@ -6,8 +6,8 @@
 ;    $0200-$03FF  channel arrays, part 1     $0400-$10FF driver code + tables
 ;    $1100-$11FF  channel arrays, part 2     $1200-$12FF sample directory (DIR=$12)
 ;    $1300-$144F  instrument table (6 x 56)  $1450-$14AF sfx pointer table (48)
-;    $14B0-$CFFF  samples + sfx data         $D000-$D7FF song slot A (field songs, 2 KB)
-;    $D800-$DFFF  song slot B (battle songs, 2 KB)     $E000-$FFFF echo (EDL <= 4)
+;    $14B0-$D7FF  samples + sfx data         $D800-$DFFF song slot A (field songs, 2 KB)
+;    $E000-$E7FF  song slot B (battle songs, 2 KB)     $E800-$FFFF echo (EDL <= 3)
 ;
 ;  Two songs can be resident. Logical channels 0-7 play slot A, 10-17 slot B,
 ;  8-9 are the two sound-effect channels. Only one slot plays at a time; the
@@ -40,9 +40,9 @@ ARRAYS2    = $1100
 DIR_ADDR   = $1200
 INST_TABLE = $1300
 SFX_TABLE  = $1450
-SONG_A     = $D000
-SONG_B     = $D800
-ECHO_BASE  = $E0          ; ESA page
+SONG_A     = $D800
+SONG_B     = $E000
+ECHO_BASE  = $E8          ; ESA page
 NCH        = 18           ; 0-7 slot A, 8-9 sfx, 10-17 slot B
 SFX_TEMPO  = 160
 
@@ -107,6 +107,7 @@ owned:     .res 1      ; nonzero when channel may write its voice
 set_base:  .res 1      ; 0 = slot A playing, 10 = slot B
 mono:      .res 1      ; nonzero: WriteVolume ignores pan (cmd $07)
 mute_mask: .res 1      ; music voices that don't key on (header +23, cmd $08)
+duck:      .res 1      ; music level under sound effects ($FF = full; DuckTick)
 set_end:   .res 1
 load_set:  .res 1
 wflag:     .res 1
@@ -218,6 +219,7 @@ Start:
  mov $f2,#KOFF
  mov $f3,#0
  mov master,#$ff
+ mov duck,#$ff
  mov steal_mask,#$c0
  mov sfx_voice,#6
  mov sfx_voice+1,#7
@@ -261,6 +263,7 @@ MainLoop:
  call FxTick
  call EchoClearTick
  call FadeTick
+ call DuckTick
  call FlushKeys
  dec ticks
  bne @tick
@@ -820,6 +823,51 @@ FadeTick:
 @stop:
  mov fade_spd,#0
  call StopMusic
+ ret
+
+; Duck the music while a sound effect owns a voice, so a hit or a cannon is heard over a
+; loud fight song (audio Ch7 M2 review r2 P2-4): down to DUCK_LO (-4 dB) in ~60 ms, back
+; up in ~0.25 s (+2 a tick). The volumes are rewritten each tick the level moves.
+DUCK_LO = 160
+DuckTick:
+ mov a,sfx_on
+ beq @up
+ mov a,duck
+ cmp a,#DUCK_LO + 1
+ bcc @r                ; at (or under) the ducked level
+ setc
+ sbc a,#8
+ cmp a,#DUCK_LO
+ bcs +
+ mov a,#DUCK_LO
++
+ mov duck,a
+ bra @refresh
+@up:
+ mov a,duck
+ cmp a,#$ff
+ beq @r
+ clrc
+ adc a,#2
+ bcc +
+ mov a,#$ff
++
+ mov duck,a
+@refresh:
+ mov x,set_base
+-
+ mov a,ch_flags+x
+ and a,#F_ACTIVE
+ beq +
+ call SetChannelVoice
+ mov a,owned
+ beq +
+ call WriteVolume
++
+ inc x
+ cmp x,set_end
+ bne -
+@r:
  ret
 
 ; KOFF is written once, without the bits being keyed on this tick: writing them and
@@ -1594,6 +1642,9 @@ WriteVolume:
 @music:
  mov a,!ch_vol+x
  mov y,master
+ mul ya
+ mov a,y
+ mov y,duck            ; ducked under a sound effect
  mul ya
  mov a,y
  bra @pan
