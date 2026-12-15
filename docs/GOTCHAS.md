@@ -767,6 +767,11 @@ merge, since an edit to the same line by two threads keeps both versions.
   the wells hung on a black screen until it did). And after `A8 / beq @x / ... A16 / rts`, put `.a8` at `@x`:
   the assembler tracks widths in line order, so `lda #imm` there assembled 16-bit and the CPU ran garbage
   (DimApply trashed low RAM).
+- A 2 px weapon line whose second pixel sits on a diagonal offset (perpendicular rounded to (1,-1)) leaves a gap every
+  other pixel: at 1x it reads as a ladder or a fork. Offset along the axis nearest the perpendicular (battle_rig
+  `weapon_post`, battle party r3).
+- Offline review sheets that paste sprites over a backdrop must also draw what the engine adds (the party's ground
+  shadows from `BtDrawShadows`), or blind reviewers report "no shadow, the heroes float" (battle party r3 review).
 - `pose` on an actor whose sheet has no pose frames does nothing (it stands): before staging r3 Orla, Vash, Liss,
   the Hask elders, the Proctor, Pike and Brannock all ignored their poses. Add the sheet to `NPC_POSE_SHEETS`
   (tools/art/emotes.py), or check a new pose in stage_test.
