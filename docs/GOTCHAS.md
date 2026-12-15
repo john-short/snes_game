@@ -769,6 +769,9 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Backdrop banks ($C0-CF, $F0-F5, `backdrops.BANKS`): backdrops.py packs first-fit decreasing (largest first, each
   into the first bank with room), not in ORDER. In ORDER, every small scene wasted the rest of a bank, so one
   repaint from 157 to 616 tiles overflowed with 200 KB still free. The build prints banks used and KB free.
+- Backdrop banks again (Dec 15): with LZR packing the 16 banks run within ~20 KB of full, so first-fit can fail
+  with 28 KB free in scraps (a one-colour pane change did it). backdrops.py then runs an exact depth-first bin
+  packing; the overflow message names the scene, its size and the largest free scraps. Next stop is a 17th bank.
 - Painted-room tile budget (1024 per tileset): an organic `zones` entry (4th value, noise threshold) or a big
   dithered ellipse makes every cell it touches unique (fort_out went 1002 -> 1236 with two noisy mud patches).
   Prefer a different base floor `kind` (tiled, dedupes) and small inlays; count with

@@ -556,6 +556,9 @@ What changed and why: docs/ECONOMY.md.
   pillow and kit bag; Rime's `rimeflags` are big rectangular flags (32 px period, rime joints, frost cracks), not
   Voronoi cobble; the Drowned Stair's landings and the Rime keeper's study (rime_2) are squared rooms (gate_lo
   1013 -> 707 tiles); sluice chains end in ring-bolts; the quarterdeck wheel is darker; the cracked pane is teal.
+- Ch7 play r2 P2-4/P2-5 art (Dec 15): the camp hearth is laid cold (stone ring, grey ash, charred logs, no steam on
+  the pot, no lamp pool), so the scripted `fire` actor is the only flame; three long guns (`cannon_w`, muzzle west)
+  stand inboard at the stern ladder's foot on the gun deck, south of rows 13-15 so the lane to the battery stays open.
 - Art review r3 fixes (Dec 15, milestones/ch7-towers-art-r3/): the Meridian's hold fights on its own `meridian_hold`
   backdrop (group `hold_quiet`); Skerry lava channels are drawn wholly in palette 5 (core, ember, deep red, crust,
   crust islands, warm dithered banks; a mixed tile went to the unify palette and read as a flat yellow ribbon);

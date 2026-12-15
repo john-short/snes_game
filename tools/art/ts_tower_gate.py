@@ -424,46 +424,37 @@ TF.FEATURES['clock_gate'] = clock_gate_face
 
 
 def campfire_piece(seed=0):
-    """The camp's fire at the Gate's mouth (Ch7 art r2): a ring of the Gate's own stones round a bed of
-    ash and embers, two crossed driftwood logs, and a tall flame in palette 5's cycled slots, laid in
-    bands so the cycle reads as fire licking upward. Palette 5 only; the room's 'hearth' rect keeps
-    its tiles in palette 5 (the ring stones are HEARTH_STONE, the room's stone)."""
+    """The camp's hearth at the Gate's mouth, laid cold (Ch7 play r2 P2-4): a ring of the Gate's own
+    stones round a bed of grey ash and two crossed driftwood logs, charred at the middle. No flame:
+    the camp scene spawns the fire (actor `fire` at 13,23) when Osk lights it, so the scripted fire is
+    the only flame. Palette 5 only; the room's 'hearth' rect keeps its tiles in palette 5 (the ring
+    stones and the ash are HEARTH_STONE, the room's stone)."""
     import fort_dress as D
     W, Hh = 32, 30
     cv = Canvas(W, Hh)
     r = random.Random(seed)
     cx, cy = 16, 23                                                   # the bed's centre
-    for y in range(Hh):                                               # ash bed: warm black, ember-flecked
+    for y in range(Hh):                                               # ash bed: grey ash on a black char
         for x in range(W):
             d = ((x - cx) / 11.5) ** 2 + ((y - cy) / 5.5) ** 2
             if d < 1:
-                cv.set(x, y, TF.BRASS[0] if d > 0.55 and r.random() < 0.5 else P(5, 1))
-                if d < 0.5 and r.random() < 0.18:
-                    cv.set(x, y, TF.EMBER)
-    for k, a in enumerate(range(0, 360, 26)):                       # the ring of stones, lit on the fire side
+                c = P(5, 1) if d > 0.75 and r.random() < 0.6 else HEARTH_STONE[3] if d < 0.45 else HEARTH_STONE[2]
+                if r.random() < 0.22:
+                    c = HEARTH_STONE[0] if d < 0.6 else P(5, 1)
+                cv.set(x, y, c)
+    for k, a in enumerate(range(0, 360, 26)):                       # the ring of stones, lit from the north-west
         x = cx + 13 * math.cos(math.radians(a)); y = cy + 6.2 * math.sin(math.radians(a))
         x0, y0 = int(round(x)) - 2, int(round(y)) - 1
-        lit = y < cy
-        cv.rect(x0, y0, 4, 3, HEARTH_STONE[2] if lit else HEARTH_STONE[1])
-        cv.hline(x0 + 1, y0, 2, HEARTH_STONE[3] if not lit else HEARTH_STONE[2])
+        cv.rect(x0 - 1, y0 - 1, 6, 5, P(5, 1))                     # soot-dark joints so the ring reads on the granite
+        cv.rect(x0, y0, 4, 3, HEARTH_STONE[2])
+        cv.hline(x0, y0, 3, HEARTH_STONE[3])
         cv.hline(x0, y0 + 2, 4, HEARTH_STONE[0])
     for (x0, y0, x1, y1) in ((7, 26, 25, 20), (8, 20, 25, 26)):      # two crossed logs, charred at the middle
         n = max(abs(x1 - x0), abs(y1 - y0))
         for t in range(n + 1):
             x = x0 + (x1 - x0) * t // n; y = y0 + (y1 - y0) * t // n
             mid = abs(t - n / 2) < n * 0.22
-            cv.set(x, y, P(5, 1) if mid else TF.BRASS[1]); cv.set(x, y - 1, TF.EMBER if mid else TF.BRASS[2])
-    for y in range(2, 24):                                            # the flame: a teardrop, three cycled bands
-        t = (y - 2) / 21.0
-        hw = 6.5 * math.sin(math.pi * min(1.0, t * 1.15)) ** 0.8 * (0.55 + 0.45 * t)
-        sway = 1.5 * math.sin(y * 0.55 + seed)
-        for x in range(W):
-            dx = x - (cx + sway * (1 - t))
-            if abs(dx) <= hw and r.random() < (0.75 if t < 0.25 else 0.97):
-                band = (y // 2 + (1 if abs(dx) > hw * 0.6 else 0)) % 3
-                cv.set(x, y, TF.FLAME[band])
-    for (x, y) in ((9, 14), (23, 11), (12, 6), (20, 4), (15, 1)):   # sparks going up
-        cv.set(x, y, TF.EMBER)
+            cv.set(x, y, P(5, 1) if mid else TF.BRASS[1]); cv.set(x, y - 1, HEARTH_STONE[0] if mid else TF.BRASS[2])
     return D.Piece(cv, flat=True)
 
 
@@ -545,8 +536,6 @@ def camp_gear_piece(kind, seed=0):
         cv.ellipse(8, 7, 5, 1.6, TF.POWDER[1] if hasattr(TF, 'POWDER') else P(5, 10))
         cv.ellipse(8, 7, 4, 1.0, P(5, 1))
         cv.set(6, 9, HEARTH_STONE[3]); cv.set(5, 10, HEARTH_STONE[2])
-        for y in range(1, 5):                                         # a wisp of steam
-            cv.set(8 + (y % 2), y, P(5, 15))
         return D.Piece(cv, flat=True)
     cv = Canvas(22, 14)
     for k, (yy, x0, x1) in enumerate(((10, 1, 20), (7, 2, 19), (4, 4, 17))):
@@ -569,6 +558,13 @@ def _piece(name, seed=0):
             for x in range(pc.cv.w):
                 t.set(x, pc.cv.h - 1 - y, pc.cv.get(x, y))
         return D.Piece(t, block=(2, 1, 20, 24), sh=3, outline=False)
+    if name == 'cannon_w':                      # hauled round inboard at the stern ladder (play r2 P2-5): muzzle west
+        pc = D.cannon('e', seed)
+        t = Canvas(pc.cv.w, pc.cv.h)
+        for y in range(pc.cv.h):
+            for x in range(pc.cv.w):
+                t.set(pc.cv.w - 1 - x, y, pc.cv.get(x, y))
+        return D.Piece(t, block=(2, 6, 32, 21), sh=3, outline=False)
     if name == 'shot':
         return D.shot_pile(4, seed)
     if name == 'shotrack':
@@ -700,8 +696,11 @@ def rooms():
         boards=[],
         dress=_dressed([(C(14), C(11) + 4, 'cannon_n'), (C(18), C(11) - 2, 'cannon_n'), (C(22), C(10) + 6, 'cannon_n'),
                (C(28), C(10) + 6, 'cannon_n'), (C(32), C(11) - 2, 'cannon_n'), (C(36), C(11) + 4, 'cannon_n'),
-               (C(16), C(16) + 4, 'shotrack'), (C(30), C(17), 'shotrack'), (C(20), C(17) + 4, 'barrel'),
-               (C(34), C(16) + 4, 'coil'), (C(26), C(14), 'grating')]),
+               (C(16), C(16) + 4, 'shotrack'), (C(23), C(17) + 2, 'shotrack'), (C(20), C(17) + 4, 'barrel'),
+               (C(26) + 4, C(16) + 10, 'coil'), (C(26), C(14), 'grating'),
+               # three long guns hauled round to face inboard at the stern ladder's foot (the battery text,
+               # Ch7 play r2 P2-5): south of the lane, so rows 13-15 to the ladder stay clear
+               (C(29) + 4, C(15) + 12, 'cannon_w'), (C(31) + 12, C(16) + 6, 'cannon_w'), (C(34) + 4, C(15) + 12, 'cannon_w')]),
         doors=[],
     )
     # ---- the quarterdeck: the stern, the great lamp, Corvane ----

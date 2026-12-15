@@ -134,7 +134,6 @@ SHAFTS = {
     # on the deck round the wheel and Corvane's place, so the Key Light has a lamp that is visibly lit
     'MAP_GATE_MERIDIAN_TOP': [lamp(232, 222, 0, 84, 46)],
     # the camp at the Gate's mouth (Ch7 art r2): the fire throws a warm pool on the landing
-    'MAP_GATE_MOUTH': [lamp(208, 374, 0, 50, 28)],
     'MAP_ARCHIVE_3': [(214, 0, 0, beam(26, 54, 214, 30, end=22)),
                       (268, 0, 2, beam(8, 18, 206, 0, end=16))],
 }
