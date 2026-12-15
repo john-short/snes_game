@@ -182,7 +182,8 @@ class Map:
 _TS = {}
 
 
-FIELD_OF = {'floor': 'fw', 'floor_sh': 'fws', 'floor_lit': 'fwl', 'floord': 'fd', 'floord_sh': 'fds'}
+FIELD_OF = {'floor': 'fw', 'floor_sh': 'fws', 'floor_lit': 'fwl', 'floord': 'fd', 'floord_sh': 'fds',
+            'stone': 'fs', 'stone_sh': 'fss', 'stone_lit': 'fsl'}
 
 
 def floor_field(m):
@@ -215,7 +216,8 @@ def floor_field(m):
                 nb = near(x, y)
                 if any(n in terr for n in nb):
                     continue                    # on a rug: mapc's overlay ground (the rug) is right
-                pre = 'fd' if any(n.startswith('floord') for n in nb) else 'fw'
+                pre = 'fd' if any(n.startswith('floord') for n in nb) else \
+                    'fs' if any(n.startswith('stone') for n in nb) else 'fw'
                 sfx = 's' if any(n.endswith('_sh') for n in (orig[y][x - 1] if x else '', orig[y][x + 1] if x + 1 < m.w else '')
                                  if isinstance(n, str)) else ''
                 c = f'{pre}{sfx}{pos}+{t}'

@@ -98,3 +98,9 @@
 ; pitch) and a noise roll falling off the dry sea. kick, tom and snare are stored at
 ; half rate (native o5): under o4 they are sub-bass a speaker can't play (review r2 P2).
 @square v127 q8 l64 n31 c n29 c @kick v127 o4 l16 c @tom v120 o4 l16 c @square v110 q8 l16 n22 c n19 c n17 c8 n15 c8 n13 c4
+#sfx swing
+; a pendulum bob as big as a cottage goes by: a rising then falling rush of air
+@square v90 q8 l16 n16 c n19 c n21 c n18 c n15 c n99
+#sfx clash
+; steel on steel (the Corvane duel): a bright crack and a ringing high bell
+@square v127 q8 l64 n31 c n30 c n29 c n99 @bell v127 o6 l8 e

@@ -62,6 +62,8 @@ TILESETS = [
 ] + [(nm, (lambda out, nm=nm: ts_tower_lantern.build_lantern(nm, out))) for nm in ts_tower_lantern.ROOM_SETS
 ] + [(nm, (lambda out, nm=nm: ts_tower_rime.build_rime(nm, out))) for nm in ts_tower_rime.ROOM_SETS] + [
     ('headland', lambda out: ts_village.build_village(out, 'headland')),
+    ('wreck_tar', lambda out: ts_wreck.build_wreck(out, 'wreck_tar')),   # the Halvard's gun deck + cabin (early-art r2)
+    ('wreck_wet', lambda out: ts_wreck.build_wreck(out, 'wreck_wet')),   # her flooded decks (early-art r2)
     ('interior_port', lambda out: ts_interior.build_interior(out, 'interior_port')),   # Gallow (early-art r1)
     ('interior_veil', lambda out: ts_interior.build_interior(out, 'interior_veil')),   # Veil (early-art r1)   # the prologue's storm night (early-art r1)
 ] + [(nm, (lambda out, nm=nm: ts_tower_gate.build_gate(nm, out))) for nm in ts_tower_gate.ROOM_SETS
@@ -70,7 +72,7 @@ TILESETS = [
 FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
-            + list(range(0xD0, 0xDF)) + [0xE7, 0xE8, 0xEA, 0xEB] + [0xF8]  # $ED portraits (FaceTiles2), $EC script spill (Ch8 ending); after the world map ($E1-E6) and backdrops ($F0-F5, $EE-EF); $F9-FB and $FD are script spill, $FE battle FX
+            + list(range(0xD0, 0xDF)) + [0xE7, 0xE8, 0xEA, 0xEB] + [0xF8]  # $DF Codex chart (hwchart.py), $ED portraits (FaceTiles2), $EC script spill (Ch8 ending); after the world map ($E1-E6) and backdrops ($F0-F5, $EE-EF); $F9-FB and $FD are script spill, $FE battle FX
             + [0x87])                                                     # then the free $87 ($F6 sprite sheets, $F7 portraits)
 
 

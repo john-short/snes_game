@@ -139,14 +139,14 @@ JOINS = {
     'sea': {'sea', 'water', 'dock', 'dock_h', 'dock_post', 'water_plain', 'bridge_v', 'bridge_h',
             'pier', 'pier_h'},
     'path': {'path', 'door', 'porch', 'stairs', 'cobble', 'sand', 'pave', 'steps'},
-    'cobble': {'cobble', 'path', 'pave'},
+    'cobble': {'cobble', 'path', 'pave', 'cobble_sht'},
     'sand': {'sand', 'tideline', 'wet', 'wet_b', 'wet_c', 'pave', 'pier', 'pier_h', 'path'},
     'hill': {'hill', 'hill_b', 'steps', 'steps2', 'pave'},
     'mud': {'mud', 'mud2', 'mud3', 'pier', 'pier_h'},
     # seabed: island plateaus; explicit stairs and the cave mouth sit in the face rows
     'isle': {'isle', 'isle_b', 'steps', 'steps2', 'cave_mouth', 'cave_mouth2'},
     # port: quay paving variants, and face pieces placed by hand (ladders, rings)
-    'quay': {'quay', 'quay_b', 'quay_c', 'quay_sh', 'cobble', 'steps', 'steps2', 'ladder', 'ladder2',
+    'quay': {'quay', 'quay_b', 'quay_c', 'quay_sh', 'quay_sht', 'cobble', 'cobble_sht', 'steps', 'steps2', 'ladder', 'ladder2',
              'ring_face', 'quay_face', 'quay_face2'},
     # wreck: bulkhead features placed by hand in the face rows
     'wall': {'wall', 'window', 'window2', 'window_r', 'window_r2', 'window_g', 'window_g2', 'arch', 'arch2',
@@ -558,7 +558,7 @@ def compile_map(path, autotile=None):
     a.append(f'{lab}:')
     fl = 0
     for f in ' '.join(s.get('flags', [''])).split():
-        fl |= {'encall': 1, 'save': 2, 'dark': 4, 'night': 8, 'clouds': 16, 'shaft': 32, 'beam': 64, 'fog': 128, 'storm': 256, 'caustic': 512, 'encrare': 2048}[f]
+        fl |= {'encall': 1, 'save': 2, 'dark': 4, 'night': 8, 'clouds': 16, 'shaft': 32, 'beam': 64, 'fog': 128, 'storm': 256, 'caustic': 512, 'aurora': 1024, 'encrare': 2048}[f]
     a.append(f' .db {w}, {h}, TS_{ts.upper()}, {s.get("music", ["0"])[0]}, {enc_sym(s.get("encounters", ["0"])[0])}, {fl & 255}')
     a.append(f' .dl {lab}_rle, {lab}_npcs, {lab}_warps, {lab}_trigs, {lab}_signs')
     init = s.get('init', [None])[0]
