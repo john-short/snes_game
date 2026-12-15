@@ -518,6 +518,11 @@ BtPlaceEnemyGfx:
  tax
  pla
  sta b_fly,x
+ phx                     ; bytes 14-15: a swinging part (pivot line from the top, shear k; 0 = none)
+ tyx
+ lda.l EnemyGfxTable+14,x
+ plx
+ sta b_pend,x
  lda t4
  sta b_w,x
  lda t5

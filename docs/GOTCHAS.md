@@ -778,3 +778,8 @@ merge, since an edit to the same line by two threads keeps both versions.
   until ts_clock.keep_cycles pulled those tiles into the cycling palette (Deep Clock art r2).
 - Portraits: `cast_construct.rims()` shades the skin above ink as a jaw underside; a mouth line is ink too, so it got a dark
   row above it and every closed mouth read as open. The rule now requires non-skin two rows down (r13).
+- **Battle RAM is full** (`bt_ram_end` $1DF0 of $1E00, Dec 15). The pendulum's per-slot word reuses `b_upl` (party-only)
+  for enemy slots, and EmSMul's scratch is em_h/em_v. Look for a party-only or enemy-only array to share before
+  adding one.
+- **bt_motion's per-line offsets move the whole BG1 line**: a pendulum (or any shear) must sit on scanlines no other
+  part of the picture uses, so draw it on its own strip below the body (painted_ch8 `_warden_picture`).
