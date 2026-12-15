@@ -25,7 +25,7 @@ from nav import Nav  # noqa: E402
 from nav import ROOT  # noqa: E402
 
 BRINDLE_DOCK = (268, 924)
-PAD = 4                     # tools/maps/ch7.py pads the sluice halls by 4 rows
+PAD = 5                     # tools/maps/ch7.py SLUICE_PAD
 
 
 def play_gate(p):
@@ -143,8 +143,12 @@ def play_gate(p):
     need('G7_SE', 'the east walk rising')
     sunk('w')                                    # Turn: the west walk goes under as the east one rises
     opened('e')
-    use(*lev['3'])
+    use(*lev['3'])                               # Lock: the water runs off east through Turn
+    need('G7_L3', 'the lock shutting')
+    use(*lev['2'])                               # back over the east walk: undo Turn
     need('G7_SN', 'the north walk rising')
+    sunk('e')
+    opened('w')
     opened('n')
     go(17, 11 + PAD)
     scene()
@@ -220,7 +224,7 @@ def play_meridian(p):
                 return
 
     if n.map_name() == 'gate_sluice':
-        warp_to(17, 15, 'gate_meridian_1', then='up')
+        warp_to(17, 11 + PAD, 'gate_meridian_1', then='up')
     scene()
     print(f'  gun deck: {d.pos()}')
     # Brask on the quarterdeck ladder (20, 13): talk from below

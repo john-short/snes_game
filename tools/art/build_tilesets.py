@@ -76,7 +76,7 @@ FIRST_BANK = 0x98            # TilesetTable, palettes, animation headers
 # one bank per tileset's tiles; $99-$9F first, then other free banks (see docs/ARCHITECTURE.md)
 TS_BANKS = (list(range(0x99, 0xA0)) + list(range(0xAC, 0xB0)) + list(range(0x8A, 0x90)) + list(range(0x94, 0x98))
             + list(range(0xD0, 0xDF)) + [0xE8, 0xEA, 0xEB] + [0xF8]  # $DF Codex chart (hwchart.py), $ED portraits (FaceTiles2), $EC script spill (Ch8 ending), $E7 script spill (the Veil maps fill $B0-$BF); after the world map ($E1-E6) and backdrops ($F0-F5, $EE-EF); $F9-FB and $FD are script spill, $FE battle FX
-            + [0x87])                                                     # then the free $87 ($F6 sprite sheets, $F7 portraits)
+            )                                                             # ($87 went to the sprite sheets, field cast r2; $F6 sprite sheets, $F7 portraits)
 
 
 def main():
