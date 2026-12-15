@@ -9,7 +9,7 @@ tileset: cave
 music: SONG_CAVE
 encounters: gullcave
 name: Gull Cave: Flooded Hall
-flags: encall dark early encrare
+flags: encall dark dim early encrare
 legend:
   . rock
   , fb300

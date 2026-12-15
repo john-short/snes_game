@@ -8,7 +8,7 @@
 ; neighbourhood), A' 8 (the horn answers itself). ~76 s loop.
 #tempo 76
 #gain -2.1            ; loudness plan (tools/audio/loudness.py, song_report.py --loud)
-#echo 4 60 36 -24 1
+#echo 3 60 36 -24 1
 #ch 1
 @horn v84 p8 o4 l4 E1 q8 V24,7,40
 r1 r1

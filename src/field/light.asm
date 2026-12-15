@@ -8,6 +8,7 @@
 LIGHT_RO   = 84            ; outer circle: dim ring out to here, black beyond
 LIGHT_RI   = 56            ; inner circle: full light
 LIGHT_DARK = 8             ; fixed colour subtracted outside the light
+LIGHT_DIM  = 7             ; 'dim' maps: subtracted outside the inner circle, walls still read
 CLOUD_TBL  = $7E2800       ; cloud shadows: two $400-byte buffers ($2800, $2C00)
 CLOUD_R    = 4             ; colour subtracted inside a cloud shadow (cool: more red off)
 CLOUD_G    = 3
@@ -160,6 +161,13 @@ LightRestoreCore:
  sta cgadsub_shadow
  lda #$E0 | LIGHT_DARK
  sta coldata_shadow
+ lda map_flags+1         ; map flag 'dim' (8192): ambient light instead of black past the
+ and #$20                ; lantern (Gull Cave 2-3, early-art r4): no mask, a softer subtract
+ beq +
+ stz tmw_shadow
+ lda #$E0 | LIGHT_DIM
+ sta coldata_shadow
++
  lda #1
  jsl LightVoid           ; the void goes black (see LightVoid)
  jsl LightBuild

@@ -294,6 +294,8 @@ def play_meridian(p):
     scene(400)
     need('C7_END', 'the camp at the Gate\'s mouth')
     print(f'  camp: {n.map_name()} {d.pos()} lv {[p.lv(m) for m in p.party()]}')
+    p.buy('Deepwater Fork', 'Lantern Edge', 'Gunner Coat', 'Abyssal Mail', 'Sea Salve', 'Sea Salve',
+          'Deep Tonic', 'Deep Tonic')                                          # the sutler (gate_camp)
 
 
 def _door(src, dest):

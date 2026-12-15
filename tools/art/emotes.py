@@ -31,6 +31,7 @@ NPC_POSE_SHEETS = {
     'vash': ('kneel',), 'orla': ('sit', 'armsup'), 'liss': ('sit', 'armsup'), 'robed': ('bow',),
     'tobiah': ('sit',), 'varrin_elder': ('sit',), 'senn': ('sit',), 'proctor': ('sit',), 'soldier': ('sit',),
     'marine': ('sit',), 'elder': ('sit',), 'varrin_dark': ('sit',), 'tidewife': ('sit',), 'brannock': ('kneel',), 'wick': ('kneel',), 'hannah': ('kneel',),
+    'hoarfrost': ('sit', 'kneel', 'armsup', 'hurt'), 'gun_captain': ('sit',), 'gunner': ('sit',),
 }
 
 

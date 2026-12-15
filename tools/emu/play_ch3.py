@@ -84,7 +84,7 @@ try:
     go(20, 26); p.talk_through('up')
     snap('mother sallow')
     go(14, 32); p.talk_through('up')                     # Sister Wren
-    p.buy('Reef Sabre', 'Whaler Spear', 'Scale Jerkin', 'Strong Tonic', 'Strong Tonic', 'Clean Locket')   # the abbey trader
+    p.buy('Reef Sabre', 'Whaler Spear', 'Scale Jerkin', 'Scale Jerkin', 'Strong Tonic', 'Strong Tonic', 'Clean Locket')   # the abbey trader
     court_rest()
     # ---- the cloister, the chapter house, the scriptorium ----
     warp_to(35, 12, 'abbey_cloister', 'up')
