@@ -577,10 +577,44 @@ FxTear:
  bcc +
  lda #31
 +
- ora #$E0
+ ; Ch8 art r13 (the heart's entry: a flat grey flash, 3/3 read it as a glitch): the burn is lantern gold,
+ ; not white (red full, green 3/4, blue 3/8), so the dimming after it goes amber, not grey
+ sta fx_s+16
+ ora #$20
  A8
  sta coldata_shadow
  A16
+ lda fx_s+16
+ lsr a
+ lsr a
+ sta fx_s+18
+ lda fx_s+16
+ sec
+ sbc fx_s+18
+ ora #$40
+ A8
+ sta coldata2_shadow
+ A16
+ lda fx_s+18
+ clc
+ adc fx_s+16
+ lsr a
+ lsr a
+ ora #$80
+ A8
+ sta coldata3_shadow
+ A16
+ ; ... and the sprites leave as the tear opens (frame 8): they stayed crisp over the shear, the mosaic and the
+ ; burn, so the screen read as broken (Ch8 art r13, 3/3). Battle setup turns OBJ back on.
+ lda 1,s
+ cmp #8
+ bcc +
+ A8
+ lda tm_shadow
+ and #$EF
+ sta tm_shadow
+ A16
++
  ; full white from frame 24: dim it toward black (15 - 2 a frame) instead of
  ; holding white and cutting to black (FX review r3)
  lda 1,s

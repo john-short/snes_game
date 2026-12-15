@@ -258,7 +258,7 @@ def tread_tex(seed):
     return c
 
 
-def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None):
+def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None, stagger=False, mottle=False):
     """A whole room's floor: riveted plates pw x ph in staggered rows, seams one
     step darker than the plate, rivets at the corners (lit dot over a dark
     dot), a bevel (top and left edges one step lighter, bottom and right one
@@ -269,7 +269,7 @@ def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None):
     bay = _bay(H_, W_)
     out = np.full((H_, W_), PL[2], int)
     row = (ys // ph).astype(int)
-    off = np.where(row % 2 == 1, 0, 0)
+    off = np.where(row % 2 == 1, pw // 2 if stagger else 0, 0)
     lx = ((xs + off) % pw).astype(int)
     ly = (ys % ph).astype(int)
     col = ((xs + off) // pw).astype(int)
@@ -279,6 +279,8 @@ def plate_floor(H_, W_, seed, pw=32, ph=32, wear_pts=(), quiet=None):
         for cc in range(W_ // pw + 3):
             t = r.random()
             tones[(rr, cc)] = 1 if t < 0.04 else (3 if t < 0.12 else 2)     # review r4: fewer dark squares
+            if mottle:                  # Ch8 art r13 (escapement/gears a wide plain grid, 3/3): long staggered plates
+                tones[(rr, cc)] = 1 if t < 0.22 else (3 if t < 0.40 else 2)   # in a worn patchwork of three tones
     tone = np.vectorize(lambda a, b: tones.get((a, b), 2))(row, col)
     base = np.array(PL)[tone]
     lighter = np.array(PL)[np.minimum(tone + 1, 4)]
@@ -2188,8 +2190,9 @@ def _post(spec, r):
     xs, ys = _grid(H_, W_)
     # 1. the floor: replace the base texture by riveted plates, keeping each
     #    pixel's light (floor shadow = DARK, light pools = LIGHT)
+    pk = spec.get('plates', {})
     big = plate_floor(H_, W_, spec.get('seed', 1) + 5, wear_pts=spec.get('wear', ()),
-                      quiet=None)
+                      quiet=None, **pk)
     for z in spec.get('treads', ()):
         m = TF.shape_mask(z, xs, ys)
         tt = TF.tiled(tread_tex(0), H_, W_)
@@ -2376,6 +2379,7 @@ def rooms():
     door_cells = [(gx, y) for gx in gates.values() for y in (16, 17)] + [(13, 12), (14, 12)]
     winders = [(5, 14), (15, 19), (22, 14)]
     R['clock_escapement'] = dict(
+        plates=dict(pw=64, ph=32, stagger=True, mottle=True),   # Ch8 art r13: long staggered patchwork plates
         w=36, h=26, seed=811, kind='plate', wall='machine', mass='pit_deep', void_mass='pit_deep',
         floor=[('rect', C(1), C(13), C(32), C(24)), ('rect', C(12), C(9), C(16), C(13)),
                ('rect', C(32), C(16), C(36), C(18)), ('rect', C(2), C(10), C(5), C(13))],
@@ -2441,6 +2445,7 @@ def rooms():
             alts.append((f'{nm}_{"down" if down else "up"}', dict(decals=[(C(x), C(y) - 4, pawl_decal(down))]),
                          [(x, y - 1), (x, y)], 'set'))
     R['clock_gears'] = dict(
+        plates=dict(pw=64, ph=32, stagger=True, mottle=True),   # Ch8 art r13: long staggered patchwork plates
         w=37, h=34, seed=821, kind='plate', wall='machine', mass='pit_deep', void_mass='pit_deep', drop=(24, 'works'),
         face_in=[('rect', C(25), C(11), C(30), C(13.5))],
         pools=[(C(1) + 8, C(21) + 14)],         # the kept lamp at the pit's edge (art r5, r6)

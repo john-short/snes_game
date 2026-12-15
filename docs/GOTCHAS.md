@@ -475,7 +475,8 @@ merge, since an edit to the same line by two threads keeps both versions.
 - **`DrawMetatileNow` (MapSet, script `copytile`) queues `mt_buf` by address.** Two cells in one frame used to
   both upload the second cell's words (the Mire's sawtooth boards, wrong mirror tiles). It now waits a frame when
   `mt_buf` is still queued. It is now a ring of `MT_SLOTS` (8) cells at $1680, at most `MT_PER_FRAME`
-  (4) a frame (16 of the 24 DMA queue entries), so N copied cells take N/4 frames: still keep big swaps behind a
+  (2) a frame, so N copied cells take N/2 frames. 4 a frame (16 queue entries) overran vblank on entering the gear
+  pit (its init copies many cells while its colour cycles queue CGRAM): the backdrop colour went bright green: still keep big swaps behind a
   short fade or white glint, or the redraw shows as rows changing.
 - **Script `shake` (OpShake) scrolls the BG layers only.** Sprites stay put, so actors seem to slide over a shaking
   floor. Use it where no one is standing still on screen, or leave it out.

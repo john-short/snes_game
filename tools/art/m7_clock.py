@@ -338,7 +338,7 @@ def wall():
     # transparent, so the floor glow and the gold ring show through plate by plate (seams wider apart toward the viewer)
     fy0 = WALL_ROWS * 8
     for sy, sh in ((fy0 + 6, 1), (fy0 + 15, 1), (fy0 + 27, 2)):          # receding plate seams (no verticals: they read as brick)
-        img[(yy >= sy) & (yy < sy + sh) & ((xx < ML * 8) | (xx >= ML * 8 + 128))] = WI + 1
+        img[(yy >= sy) & (yy < sy + sh)] = WI + 1   # r13: full width (the face covers its own; cut ends read as torn rows)
     # the foot of the wall: a dark plinth, a brass line on top (where the face's floor begins)
     fm = (yy >= WALL_ROWS * 8 - 8) & wall_m
     img[fm] = WI + 1

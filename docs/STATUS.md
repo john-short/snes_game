@@ -411,11 +411,17 @@ What changed and why: docs/ECONOMY.md.
   rim is a gear's toothed ring, no winding crown. A/B: Tick 3/3, turned 2/3, caption 2/3, rim 3/3.
 - Art r13 fixes (review 7.4, milestones/ch8-art-r13/): the turn moves first, the caption after. Two bell beats, each a
   short white glint (`fadewhite 2`/`whitein 10`) over the swap: alt `tick` (minute hand jumps to XI), then `turned`
-  (one full-length hand at XII drawn over the XII lamp's post). DrawMetatileNow now sends 4 cells a frame (ring
-  `mt_buf`), so a 16-cell swap takes 4 frames, all under the glint. Orla stands at 17,15, off the XII line; the
+  (one full-length hand at XII drawn over the XII lamp's post). DrawMetatileNow now sends 2 cells a frame (ring
+  `mt_buf`; 4 overran vblank in the gear pit), so a 16-cell swap takes 8 frames, all under the glint. Orla stands at 17,15, off the XII line; the
   shake is gone (it moved the floor but not the sprites). The Warden face has a red slit-pupil eye in the hub. Orla's
   arm lines name the arms' tools (wheel, claw, hook, blade). Stand pools are 34x12. A/B: face 3/3, turned 3/3,
   turn sequence 3/3 (white glint shortened after a 1/3 loss); caption 1/3 (by design: the hands have already moved).
+- Art r13 P2s: boss battle entries (FxTear) burn lantern gold instead of white (no grey screen) and hide the
+  sprites from frame 8; the dark-map mosaic entry hides them from frame 4 (A/B 3/3). Escapement and gear pit floors
+  use long staggered 64x32 plates in a three-tone patchwork (`plates` spec key; A/B 3/3 and 2/3). The Warden face's
+  floor seams run full width (cut ends read as torn rows). Fixed a PR 148 bug: copying 4 cells a frame overran vblank
+  in the gear pit and turned the backdrop green; now 2. Open: the pendulum rod over the lower wall (stopping the rod
+  at the first wall left the bobs floating on stubs: the walls stand one cell above the bobs).
 
 ## Early-game art r1 fixes (Dec 14, milestones/early-art-fix-r1/)
 - Prologue: its own tileset `headland` (ts_village.build_village(name='headland'): no houses, the night baked

@@ -110,6 +110,16 @@ BtTransition:
  A8
  sta mosaic_shadow
  A16
+ ; the sprites go as the blocks grow (Ch8 art r13: crisp sprites over the mosaic read as a glitch, 3/3);
+ ; battle setup turns OBJ back on
+ cpx #4
+ bcc +
+ A8
+ lda tm_shadow
+ and #$EF
+ sta tm_shadow
+ A16
++
  txa
  cmp #8
  bcc +

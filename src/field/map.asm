@@ -534,7 +534,7 @@ DrawMetatileNow:
  rtl
 +
  ; mt_buf is a ring of MT_SLOTS cells queued by address: up to MT_PER_FRAME cells go
- ; out in one NMI (a lamp-face swap of 16 cells takes 4 frames, not 16), then wait a
+ ; out in one NMI (a lamp-face swap of 16 cells takes 8 frames, not 16), then wait a
  ; frame. A slot is reused only after its frame's NMI has copied it (the Mire's
  ; sawtooth boards came from two cells sharing one buffer in a frame).
  lda frame_count
