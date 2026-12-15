@@ -353,6 +353,8 @@ What changed and why: docs/ECONOMY.md.
   Room exits get a worn coir mat in the floor's own tones (the blue mat with gold bars read as a UI marker);
   flagstone floors (`flag_field`: chapel, lighthouse) are ashlar, stones of mixed widths and heights on a
   4-px grid, not brick courses.
+  World map: Mode 7's off-plane character 0 is one flat colour, so the haze band between HORIZON and
+  SKY_LINES (sampled with the sky matrix, one texel per column) no longer draws a comb of 1-px streaks.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
