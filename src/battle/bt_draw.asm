@@ -1014,6 +1014,7 @@ BtEnemyPalPtr:
  .ai16
  phx
  lda b_gfx,x
+ pha
  asl a
  asl a
  asl a
@@ -1024,6 +1025,19 @@ BtEnemyPalPtr:
  lda.l EnemyGfxTable+9,x
  and #$00FF
  sta ptr0+2
+ pla
+ cmp #EGFX_ORLA_SONG     ; Orla sung: the palette of the verses sung so far follows hers
+ bne +                   ; (enemy_gfx VERSE_PALS; Ch8 art r15: progress across the Sing turns)
+ lda bt_verse
+ asl a
+ asl a
+ asl a
+ asl a
+ asl a
+ clc
+ adc ptr0
+ sta ptr0
++
  plx
  txa
  lsr a

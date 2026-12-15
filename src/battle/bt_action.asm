@@ -581,6 +581,9 @@ BtActSing:
  jsl FxHitScript
  jsl FxStart
  jsr BtFxWait
+ ldx #SLOT_ENEMY*2       ; her colour comes back a step (BtEnemyPalPtr picks the verse's palette)
+ stz t5
+ jsr BtFadeEnemyPal
  ldx bt_cur
  stz b_pose,x
  lda bt_verse
