@@ -386,6 +386,34 @@ What changed and why: docs/ECONOMY.md.
   `cave`, dS +0.19, early-art thread); abbey_crypt measured S 0.90 green in a hask-boot warp (flood state wrong; recheck
   from a real Ch3 save); fort_cells_2/fort_kennels can't be warp-captured (an entry scene plays). Borderline 0.11-0.13:
   ossuary, scriptorium, brindle, fort_signal, shoals, clock_escapement.
+- Meridian (Ch7 M2 art pass, review milestones/ch7-m2-art-r1): `meridian` battle backdrop (bdscenes_ch7.meridian:
+  oak deck strakes, a listing bulwark with guns run out, mainmast and shrouds, the Gate's sea-glass hall behind,
+  caustics, warm lamp glow upper left) for group `meridian`; `meridian_qd` (quarter=True: the great lamp in its
+  brass cage above the wheel, strong warm glow) for `meridian_quiet` = gate_meridian_top (battery, Corvane's duel).
+  Field: gate_ship wood to the style guide's warm-wood ramp (sat ~0.35), `deck_tex` (4 px strakes, darker-wood seams,
+  no ink nail dots), a hatch coaming for the round grate, the wheel by the lamp (flat pieces: walk grid unchanged),
+  no moon windows. gate_mouth: `campfire_piece` (palette 5, flames cycle), three bedrolls, `clock_gate` wall
+  feature (48 px Clockwright arch with a geared keystone and the Gate's green light) for the way into the Deep Clock.
+  A painted hull side under the south rail was tried and dropped (gate_ship 987 -> 1139 tiles; stepped, it read as
+  stairs). Still open from the review: hull shape with bow/stern (needs room in the map), the HDMA list, a lamp glow
+  pool in the field (colour math), battery showcase #10 (engine), the camp's warm glow on actors.
+- Meridian round 2: the quarterdeck lamp throws a warm pool on the deck (shafts.py `lamp()` entry for
+  MAP_GATE_MERIDIAN_TOP, BRIGHT 2). Showcase #10: the `cannon` FX (Long Guns, fort guns) is now a broadside: warm
+  cone-window add, a per-line BG1 shock ripple (`wave`), quake, a short white flash, smoke (battle_fx.py, data only).
+  The HDMA list was not done: the only free field channel (7) can shear BG1 alone (write-twice HOFS), which would
+  tear the deck's BG2 props and drift sprites off the walk grid; the battle backdrops show the list instead.
+- Meridian hull (towers r1, agreed with the main build): gate_meridian_1 grew 8 cells west for an ogive bow
+  (every x in its ch7.py entries, the sluice warp into it, the quarterdeck's warp back and play_ch7's gun-deck
+  cells moved +8); gate_meridian_top grew 8 cells east for a square stern (no shift). Hull outlines are pixel
+  polygons (`_hull`, spec key `hullmask`) and the rail follows them; the old ellipse cells are a subset (walkable
+  as before, the bow/stern add deck). gate_ship is split: `gate_qd` holds the quarterdeck (one room each, so both
+  stay under 1024 tiles).
+- Abbey crypt rechecked from a real Ch3 run (milestones/towers-r1/sweep/crypt_real_ch3.png): the green S 0.90 was
+  the warp boot's flood state. In play the crypt's lantern circle is grey-green stone, L 0.34 S 0.19; the `crypt`
+  backdrop (L 0.17) gets the same lantern lift in the middle of the stage (now 0.24, contrast kept).
+- Borderline backdrops graded (Dec 15): `backdrops.GRADE` scales luma/saturation and adds warmth per scene
+  (beach, abbey, fort and its dawn, shoals). In game, battle minus field is now within 0.10 in luma and saturation
+  for the abbey halls, Brindle/beach, fort cells/signal and the shoals. The Ch8 clock_escapement is left to the Ch8 art thread.
 
 ## Gale Rock art pass (Dec 14)
 - `gale_isle`: the station is a block on a basalt islet in the storm sea (gatehouse front, wings set back, two
