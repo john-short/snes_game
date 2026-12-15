@@ -737,9 +737,61 @@ def tidewife_features(img, expr=None):
     return img
 
 
+def hannah(p):
+    """Hannah: forties, kind and practical, a broad face with a rounded jaw, a straight short nose, a closed
+    warm smile, chestnut hair parted on the near side and gathered in a bun high at the back."""
+    p.fill([(11.6, 4.0), (17.6, 1.4), (22.4, 4.6), (20.4, 9.6), (14.0, 10.0), (11.0, 7.6)], H1, tag='bun')
+    p.fill([(12.4, 4.0), (16.6, 2.2), (17.6, 4.6), (13.6, 6.4)], H2, clip='bun')
+    p.line([(13.0, 9.0), (21.6, 5.6)], H0, 0.6, clip='bun')
+    p.fill([(14.2, 14.0), (16.0, 13.0), (16.4, 20.0), (15.0, 26.0), (14.0, 22.0)], H1, tag='lock')   # a loose lock
+    p.line([(15.4, 14.0), (15.2, 22.0)], H2, 0.5, clip='lock')
+    p.fill([(13.6, 16.6), (16.6, 16.0), (17.2, 23.4), (14.6, 23.0), (13.4, 20.0)], S2, tag='ear')
+    p.fill([(14.2, 17.8), (15.8, 17.6), (16.0, 21.8), (14.8, 21.6)], S0, clip='ear')
+    face = [(16.6, 11.6), (23.0, 9.4), (30.0, 9.8), (33.8, 13.0), (34.8, 17.6), (34.4, 22.4), (33.0, 27.0),
+            (30.2, 30.8), (25.6, 32.6), (21.0, 31.4), (17.8, 28.0), (16.4, 22.4), (16.0, 17.0)]
+    p.fill(face, S2, tag='face')
+    p.fill([(17.8, 28.0), (21.0, 31.4), (25.6, 32.6), (30.2, 30.8), (29.4, 34.6), (21.0, 34.6)], S0, clip='neck')
+    p.fill([(30.6, 12.6), (33.8, 13.0), (34.8, 17.6), (34.4, 22.4), (33.0, 27.0), (30.2, 30.8), (31.0, 24.0),
+            (31.4, 17.0)], S1, clip='face')
+    p.fill([(19.4, 29.4), (21.8, 31.0), (25.6, 31.8), (29.6, 30.4), (30.2, 30.8), (25.6, 32.6), (21.0, 31.4)],
+           S1, clip='face')
+    p.fill([(18.4, 20.4), (23.0, 20.0), (23.6, 22.4), (19.6, 23.6)], S3, clip='face')
+    p.fill([(19.4, 11.4), (27.0, 10.4), (27.4, 12.4), (20.4, 13.4)], S3, clip='face')
+    p.fill([(19.0, 15.2), (25.4, 15.0), (25.2, 18.4), (19.4, 18.4)], S1, clip='face')
+    p.fill([(29.0, 15.2), (32.8, 15.4), (32.6, 18.2), (29.2, 18.2)], S1, clip='face')
+    p.fill([(27.4, 15.6), (29.0, 15.6), (30.2, 21.6), (29.6, 23.2), (28.0, 22.2)], S1, clip='face')
+    p.line([(27.2, 16.0), (27.6, 21.0)], S3, 0.6, clip='face')
+    p.fill([(26.4, 22.8), (30.2, 22.8), (29.8, 24.2), (26.8, 24.2)], S1, clip='face')
+    # chestnut hair: parted near, the near side swept across the brow, the rest smoothed back to the bun
+    hair = [(14.6, 13.0), (16.0, 7.0), (21.0, 3.6), (28.0, 3.4), (33.6, 6.6), (35.6, 12.0), (35.0, 15.0),
+            (32.0, 11.0), (27.0, 9.4), (22.6, 11.0), (18.6, 13.0), (17.2, 18.0), (15.4, 19.0)]
+    p.fill(hair, H1, tag='hair')
+    p.fill([(15.4, 11.0), (17.0, 7.0), (21.0, 4.6), (24.0, 4.4), (20.0, 7.4), (17.0, 12.0)], H2, clip='hair')
+    p.fill([(32.0, 11.0), (27.0, 9.4), (22.6, 11.0), (18.6, 13.0), (21.0, 9.0), (27.0, 7.4), (34.6, 10.0)], H0,
+           clip='hair')
+    p.line([(20.6, 4.0), (19.6, 8.0)], H0, 0.6, clip='hair')                    # the parting
+
+
+HANNAH_EXPR = {     # near eye (19, 16), far eye (29, 16), brows row 14, mouth (22, 27)
+    None: (['_kkkkk', 'kWDDWk', '_mmmm_'], ['kkkk', 'WDDk', '_mm_'], ['_aaaa_'], ['aaa'],
+           ['k_____k', '_kkkkk_', '_______']),
+}
+
+
+def hannah_features(img, expr=None):
+    near, far, brow, fbrow, mouth = HANNAH_EXPR[expr]
+    _clear(img, 22, 27, 7, 3)
+    stamp(img, 19, 16, near)
+    stamp(img, 29, 16, far)
+    stamp(img, 19, 14, brow)
+    stamp(img, 29, 14, fbrow)
+    stamp(img, 22, 26, mouth)
+    return img
+
+
 # Faces whose shipped map (hand_faces.MAPS) comes from a repaint here: their expressions are re-stamped
 # on that map by the painter's features function, not merged from the shared generator.
-DONE = {'corvane', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'tidewife'}
+DONE = {'corvane', 'hannah', 'hob', 'ilse', 'mira', 'orla', 'pell', 'rhee', 'sallow', 'solenne', 'tamsin', 'tidewife'}
 
 
 def express(key, base, expr):
@@ -748,7 +800,10 @@ def express(key, base, expr):
     return img
 
 
-PAINTERS = {'corvane': (corvane, corvane_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+PAINTERS = {'corvane': (corvane, corvane_features), 'hannah': (hannah, hannah_features), 'tidewife': (tidewife, tidewife_features), 'ilse': (ilse, ilse_features), 'rhee': (rhee, rhee_features), 'sallow': (sallow, sallow_features), 'solenne': (solenne, solenne_features), 'hob': (hob, hob_features), 'orla': (orla, orla_features), 'mira': (mira, mira_features), 'pell': (pell, pell_features), 'tamsin': (tamsin, tamsin_features)}
+
+
+OVERRIDES = {'hannah': dict(shawl=False)}     # CAST extras a repaint replaces or drops
 
 
 def build(key, expr=None):
@@ -761,7 +816,7 @@ def build(key, expr=None):
         C.head = lambda v, p, s: paint(p)
         C.stamp_features = lambda *a, **k: None
         C.backhair = lambda *a, **k: None
-        img, v, p = C.build_face(key, dict(spec, spectacles=False), expr)    # painters draw their own
+        img, v, p = C.build_face(key, dict(spec, spectacles=False, **OVERRIDES.get(key, {})), expr)   # painters draw their own
     finally:
         C.head, C.stamp_features, C.backhair = saved
     feats(img, expr)

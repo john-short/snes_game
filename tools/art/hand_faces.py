@@ -984,52 +984,52 @@ kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 
 MAPS['hannah'] = """
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
-kk..............bccccccbbbk...................kk
-k...............bccaccabcbk....................k
-k...............bbccccbbbcak...................k
-k..............bbbbbbcbabcbbak.................k
-k.............bccbbbbccacccbbbk................k
-k............bccbbaccccaccccbabk...............k
-k...........bbcbbbcccccccccccabbk..............k
-k...........bccbbbcbbcbbabbccbabbk.............k
-k..........bbcccbbcbbbbbaaalcabbbk.............k
-k..........bbcccbaahhhhhhllllllbblk............k
-k.........bbbcclbalhhhhhllllllllalk............k
-k.........bbbllllahhhhhhlllllllllllk...........k
-k.........bbblllallllhhhlllllllllllk...........k
-k.........bbbllaallllaaallllllaalllk...........k
-k.........bbbllaalllammmllllllmmllmk...........k
-k.........bbbllaalkkkkkklllllkkkkmmk...........k
-k.........bmmllallmWDkWklllllDkkmmmk...........k
-k.........mmmllllllmsssmlllllmDmlmkk...........k
-k.........mmsllllmlllllllllmlllllmk............k
-k.........kmsllllllllllllllhmllllmk............k
-k..........msllllllllllllllhmlllllk............k
-k..........kmlmlllllllllmlmhmmllllk............k
-k...........mlmllllhhllllsmsllllllk............k
-k...........klmmlllhhhllllllllllllk............k
-k............lmmmllllllllllllllllkk............k
-k............mmmlmlllllmlllllllllk.............k
-k............mmmlmlllsllmllmllsllk.............k
-k............mmmllllllmssssssmlllk.............k
-k............kmmlllllllhhhhhhllllk.............k
-k.............kmllllllllllllllllkk.............k
-k..............kmmmmmmmmmmmmmmmlk..............k
-k...............kkllllllllllllkkk..............k
-k.................ssssllllllssk................k
-k...........yyyyyyssssssssssssyyyyyk...........k
-k......yyyyyyyyyyysssssssssssyyyyyyyyyyyk......k
-k....yyyyyyyyyyyysssssssssssyyyyyyyyyyyyyyyk...k
-k.yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyk.k
-kyyyyyyyyyyyyzxyyyyyyyyyyyyyyyyyyyyyzxyyyyyyyyyk
-kyyyyyyyyyyyzxyyyyyyyyyyyyyyyyyyyyyyyzxyyyyyyyyk
-kyyyyyyyzxyzxyyyyyzxyyyDyyyyyyzxyyyyyzxyyyyyyyyk
-kyyyyyyzxyzxyyyyyzxyyDDmmyyyyyyzxyyyyyzxyyyyyyyk
-kyyyyyzxyzxyyyyyyzxDDDmmmsDyyyyzxyyyyyyzxyyyyyyk
-kyyyzxyyzxyyyyyyzxDD@@mmms@@Dyyzxyyyyyyzxyyyyyyk
-kyyzxyyzxyyyyyyyDD@@@@mmm@@@@@yyzxyyyyyyzxyyyyyk
-kyzxyyzxyyyyyyDDD@@@@@@mm@@@@@@@yzxyyyyyzxyyyyyk
-kkyyyzxyyyyyDDD@@@@@@@@ms@@@@@@@@Dxyyyyyyzxyyykk
+kk...............k............................kk
+k..............bcbk............................k
+k............bcccbbbbbbbbbbk...................k
+k..........bbccccbbbaccbbbbbbk.................k
+k..........bbcccbbbccccbbbbbbbbk...............k
+k..........bbbbbbbcccbbbbbbbbbbbk..............k
+k..........kbbbbbcccbbbbbbbbbbbbbk.............k
+k...........kbabcccbbbbaaaaaaabbbk.............k
+k............kkbcccbbaaaaaaaaaaaabk............k
+k..............bccbbaaaallhlllaaabk............k
+k..............bccbaaahhhhhlllllbbk............k
+k..............bbbbahhhhhhhllllllbkk...........k
+k..............bbbbllllllllllllmmkk............k
+k.............bbbbllaaaalllllaaamk.............k
+k.............bbbblmmmmmmllllmmmmk.............k
+k.............lbbblmkkkkkllhmkkkkmk............k
+k............llbbllkWDDWkllhmWDDkmk............k
+k............lsbllllmmmmlllhmmmmmmk............k
+k............ksslllllllllllhmmlmmmk............k
+k.............lslllhhhhllllhmmlmmmk............k
+k.............lslllhhhhlllllmmlmmkk............k
+k.............lllllhhhhlllllmmlmmk.............k
+k.............kkkllllllllllmmmlmmk.............k
+k................llllllllllllllmmk.............k
+k................llllllllllllllmkk.............k
+k................kllllklllllkllmk..............k
+k.................lllllkkkkklllkk..............k
+k.................llllllllllllkk...............k
+k.................slllllllllllk................k
+k.................msmllllllllmk................k
+k.................mmsmmmllmmssk................k
+k.................mmsssssmssssk................k
+k.................mmmsssssssssk................k
+k..............zzzyyyssssssssyyk...............k
+k.........zzzzzzzzymmmmmmmssyxyyyyyyk..........k
+k......zzzzzzzzzyyzmmmmmmmssyxyxyyyyyyyk.......k
+k...zzzzzzzzyyyyyyzymmmmmmssxyxxxxxxyyyyyyk....k
+k..zzzzzzyyyyyyyyyyymmmmmmsyxyxxxxxxxxxyyyyyyk.k
+kzzzzyyyyyyyyyyyyyyzmmmmmmsyyyxxxxxxxxxxxyyyyyyk
+kzzyyyyyyyyyyyyyyyyzmmmmmssxyyxxxxxxxxxxxxxxyyyk
+kzyyyyyyyyyyyyyyyyyyzmmmmsyxyyxxxxxxxxxxxxxxxxyk
+kyyyyyyyyyyyyyyyyyyyzmmmmsxyyyxxxxxxxxxxxxxxxxxk
+kyyyyyyyyyyyyyyyyyyyyzmmmsxyyyxxxxxxxxxxxxxxxxxk
+kyyyyyyyyyyyyyyyyyyyyzmmmxyyyyxxxxxxxxxxxxxxxxxk
+kyyyxxxyyyyyyyyyyyyyyyzmmxyyyyxxxxxxxxxxxxxxxxxk
+kkxxxxxxyyyyyyyyyyyyyyzmsyyyyyxxxxxxxxxxxxxxxxkk
 kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk
 """
 
@@ -1203,7 +1203,6 @@ def pixels(key):
 # M/S skin shadow tones.
 BIG_EYES = {
     'brannock': ((20, 16), (30, 16), 'D'),
-    'hannah': ((19, 16), (29, 16), 'D'),
 }
 EYE_SHAPES = {
     None:        (['_kkkk_', 'kWWIWk', 'MWWIkM', '_MSSM_'], ['kkk', 'IWk']),
