@@ -52,7 +52,7 @@ fort yard to 25). STATUS.md ("Economy fix pass") has the rest of the numbers.
 | `kestrel` | Tamsin's sea chest, fort barracks (sign 28,8, from the east; after TAMSIN_JOINED), Ch5 | Deep Tonic, Tide Draught, Storm Jar, salts |
 | `hask` | the Hask smith (net-house sign 33,22), Ch6 from the start | tier 5 weapons, Deep Tonic, Sea Salve |
 | `veil_late` | Veil outfitter after IA_DONE, Ch6 tier 2 | tier 5 armour, Gale Charm, Steady Hand |
-| `gate_camp` | Ch7 gate camp sutler (the main builder places the NPC) | tier 6 gear, Starwater |
+| `gate_camp` | Ch7 gate camp sutler, after Corvane's duel | tier 6 gear (no Tamsin weapon: she already has Corvane Arms 60), Gunner Coat, Starwater |
 
 Append new shops at the end of `SHOPS` (scripts compile `shop NAME` to its index).
 Item names must be 14 characters or fewer (the shop list prints the price at column 22).
@@ -64,7 +64,7 @@ Item names must be 14 characters or fewer (the shop list prints the price at col
 | 4 (Ch4) | Keeper Blade 40 (chest) | Leviathan Tine 46 | Archivist Rod 24 (chest) | Naval Pistol 28 (chest) | Coral Mail 32, Lumen Robe 20/30 |
 | Ch6 Gale | | | | Rifled Pistol 42 (Roc) | |
 | 5 (Ch6) | Squall Sabre 48 | Narwhal Pike 52 | Lamplight Rod 28 | Long Musket 48 | Reefplate 36/18, Tidesilk Robe 24/36, Signal Coat 30/22 |
-| 6 (Ch7) | Lantern Edge 54 | Deepwater Fork 58 | Aurora Staff 31 (Prime Lens) | Sea Carbine 55 | Abyssal Mail 41/22 |
+| 6 (Ch7) | Lantern Edge 54 | Deepwater Fork 58 | Aurora Staff 31 (Prime Lens) | Corvane Arms 60 (gift; Sea Carbine 55 is in the table but unsold) | Abyssal Mail 41/22, Gunner Coat 37/26 (Tamsin) |
 | end | Dawnsteel 58 | Abyss Trident 64 | Starglass 34 | Corvane Arms 60 | Tidewarden 46/40 |
 
 Boss drops are unique: Matron Cinder Scale (def +10), Mire Mother Reed Ring (str +10),
@@ -113,3 +113,33 @@ is boss HP (longer fights, more resources spent), not burst damage.
 | The Hoarfrost (solo) | HP 900 | 100 | 56/53 |
 | Corvane, Meridian guns (Ch7) | none | 100 | 67/43, 89/64 |
 | Regulator, Warden (Ch8) | none (Ch8 builder handed them over) | 100 | 63/56, 55/22 |
+
+### Round 2: the human-like policy (Dec 15, `boss_balance.py --human -n 20`, chain party, dev 9cf071b + this pass)
+`--human` heals at 30% HP (not 50%), uses a tonic only on someone under 20%, and at most two a fight. Bosses are
+tuned against it: target 30-60% party HP left, 100% wins over 20 seeds. Buffed this round: Bilge Queen (2.3/0.95/0.9
+-> 2.99/1.38/1.3), Proctor-General (2.9/1.0/1.1 -> 4.2/1.4/1.54; the Proctor is Archive trash too, so left alone),
+the Argus (3.33/1.0/1.1 -> 4.0/1.15/1.26), the Warden's face HP 2.2 -> 2.64.
+
+| Boss (party level) | win% | HP left med/p10 (human) |
+|---|---|---|
+| Hermit King (7) | 100 | 50/31 |
+| Bilge Queen (10) | 100 | 56/21 |
+| Bellwraith (14) | 100 | 58/12 |
+| Ambry (16) | 100 | 66/34 |
+| Index Engine (22) | 100 | 73/25 (burst fight: more attack only adds near-wipes) |
+| Commodore Vash (25) | 100 | 48/17 |
+| The Argus (26) | 100 | 50/13 |
+| Cinder Matron (28) | 100 | 55/35 |
+| Tempest Roc (31) | 100 | 60/25 |
+| Mire Mother (36) | 100 | 47/0 |
+| The Prime Lens (38) | 100 | 52/0 |
+| Frigate (38) | 100 | 53/26 |
+| The Hoarfrost (40, solo) | 100 | 53/36 |
+| Meridian battery (42) | 100 | 54/33 |
+| Corvane (43) | 100 | 38/0 |
+| Regulator (44) | 100 | 60/46 |
+| Warden arms, face (45) | 100 | lowest HP 73% / 67-81% (no jingle between phases, so read `low`) |
+
+The Warden is bimodal: at +33% attack, 6 of 20 seeds dropped the party under 11% while the rest stayed near 80%, so
+it got HP, not damage; the arms keep the Ch8 builder's softening (Frost Breath to all with three arms acting wiped
+the party at L44). The chain reaches the Clock at L43 and the Warden at L45 after the Ch7 encounter fix.

@@ -267,6 +267,9 @@ What changed and why: docs/ECONOMY.md.
 - Boss pass (Dec 15): more HP for the Index Engine, Vash, Argus, Roc, Mire Mother, Prime Lens and Orme; every boss
   wins 100% over 20 seeds (`boss_balance.py`), median HP left 55-86%. Raising boss attack only added random wipes
   with the healing bot, so fights got longer rather than spikier. Table in docs/ECONOMY.md "Boss tuning".
+- Boss round 2 (Dec 15): `boss_balance.py --human` (heals late, few items) is the tuning policy; Bilge Queen,
+  Proctor-General, Argus buffed, Warden face HP +20%; every boss 100% over 20 seeds, most leave 38-66% HP. Gate camp
+  sells a Gunner Coat for Tamsin instead of the Sea Carbine (weaker than Corvane's gift). docs/ECONOMY.md round 2.
 - Open: one Rime trash fight cost the buyer 68% HP (the Rime thread owns those formations); new Arts for L36-44,
   a Rime shrine, Ch8 enemy levels 43-47, Ch7 boss gear (suggested Keeper Ring and Tidewarden), shop-screen stat
   change (UI thread).
@@ -341,6 +344,9 @@ What changed and why: docs/ECONOMY.md.
   runs of a 2-cell road with slanted edge pieces (mapkit.slope_run; seabed_road now has the causeway slope
   pieces), and Brindle's plaza is an octagon (clean 45-degree corners) with a one-cell worn earth rim, so
   neither steps at cell corners. Open: Gull Cave north faces.
+- Early-art r3 P1 (Dec 15): lightning peaks at +7 of 31 (+56 on the top screen; storm.asm StormFlash, script
+  `flash`), and the script flash adds to BG1/BG2/OBJ/backdrop only, so the dialogue box (BG3) never washes
+  out; the prologue spur's shore falls at 45 degrees (sea diagonal pieces), not in cell-stepped boxes.
 - Early-art r2 P1 fixes (Dec 14): rain and lightning keep running while a script holds the field
   (ScriptFrame calls StormTick); the script `flash` is half white (COLDATA 16, was 31); the prologue's
   storm night keeps half the saturation (tower red, pine green) over a sea-green sea, with grass running
@@ -990,6 +996,12 @@ What changed and why: docs/ECONOMY.md.
   the dressed fort interiors (archive thread), Corvane's quarters/barracks (already dressed).
 - Tile budgets after this pass: fort_yard 993, fort_out 906, fort_sea 904, fort_kestrel 451, hask 1003,
   skerry_out 1008 (limit 1024).
+- Round 3 (Ch6 re-check after art review r1): the Skerry and Rime isles' tower tops read as pits, so each now has
+  a round shaft rising off the top of the map (`ts_tower.tower_shaft`, y-periodic, banded on Skerry, plain ice on
+  Rime). Their rock inlays and small stores moved to props (boulder/boulder2/crate/keg via `place_props`), which
+  freed the tiles: skerry_out 907, rime_out 968. The Rime mirror floor's remembered runner is narrower and set on
+  the hall's own ice blue, so it reads as a carpet under the ice rather than a pipe. Checked in game and fine:
+  Hask, Gale isle and interiors, shelf_edge, rime_top. World-map edge fixed earlier; Mire fog is the main build's.
 
 ## Chapter 5 art: enemies and backdrops (branch ch5-art)
 - Enemies hand-composed (tools/art/painted_ch5.py): Marine (navy coat, white
