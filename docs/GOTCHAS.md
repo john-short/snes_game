@@ -195,6 +195,18 @@ merge, since an edit to the same line by two threads keeps both versions.
   outside (the pilgrim road, the yacht dock, first-arrival scenes) lands on `veil_quay`; the Academy, the inn,
   the garden door and the frigate scene are on `veil`. Bots cross with `play_ch6_lantern.cross_canal`. The
   north map holds at most nine NPCs: the Ch6 scenes use party slots 10-11 and spawn 12-15.
+- Brindle is two maps cut at the sea wall (`brindle` village, `brindle_bay` = village y - 20, Dec 15).
+  Everything from the sea (the Gristle's dock) lands on the bay's pier; the stairs at x 6, 19-20 and 40 in
+  row 22 are the warps. Bots: `play_ch1.to_village()/to_bay()`, or `warp_to(20, 22, 'brindle_bay')` and
+  `warp_to(20, 2, 'brindle')`.
+- In a painted map every curved edge costs its own tiles. Brindle's first painting (Catmull-Rom lanes,
+  noise-wobbled woods, a sine cliff) cut to 2456 tiles and 804 cells; it fitted (1001, 449) only when grass and
+  earth went to a 16-px period, edges to straight runs whose wobble is world-periodic, woods to cell-aligned
+  masses with a 32-px clump rhythm, and every random decoration (window boxes, flower beds, thrift) to a fixed
+  pattern. `/tmp`-style heat map: count each 8x8 tile (flips folded) over the window and paint singletons red.
+- `early-art-r2/scripts/cap.py` from `build/ch2_end.state` shows a row of stray sprites along the top 8 lines on
+  every map (leftover OAM at y 0). It is the capture, not the map.
+- **Map data spilling into `$C0` ("overlapping output at C08000").** Painted towns cost ~9 KB of map data each (453 metatiles x 17 bytes), and the ep_* ending copies doubled that. mapc now shares identical metatile tables between maps; if maps overflow again, look at per-map `compile_map` sizes before asking for a bank.
 - Gallow is two maps too (`gallow` town, `gallow_harbour` below the wall, Dec 15): harbour y = old y - 22
   (`ch2.HARBOUR_DY`). Anything arriving from outside (the Flats, the world-map dock, the Corvane scene,
   Durrow's `go_durrow`) lands on `gallow_harbour`; the inn, chandlery and office doors are on `gallow`.

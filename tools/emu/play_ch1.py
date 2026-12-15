@@ -199,12 +199,30 @@ def warp_to(x, y, expect):
     return ok
 
 
+STAIR_UP, STAIR_DOWN = (20, 2), (20, 22)   # the harbour stair through the sea wall (ts_brindle.STAIRS)
+
+
+def to_village():
+    """Brindle is two maps cut at the sea wall: from the bay, up the harbour stair."""
+    if n.map_name() == 'brindle_bay':
+        warp_to(*STAIR_UP, 'brindle')
+
+
+def to_bay():
+    if n.map_name() == 'brindle':
+        warp_to(*STAIR_DOWN, 'brindle_bay')
+
+
 def rest_at_inn():
-    """From anywhere in Brindle: Rhee's inn (free), back out."""
+    """From anywhere in Brindle (village or bay): Rhee's inn (free), back out to where we were."""
     stats['inn'] += 1
+    bay = n.map_name() == 'brindle_bay'
+    to_village()
     go(*INN_DOOR); d.wait(80); n.finish()
     go(11, 8); n.talk('up', 1, 50); n.finish()   # Rhee behind her bar
     go(7, 12); d.wait(80); n.finish()
+    if bay:
+        to_bay()
 
 
 def shrine(face='up'):
@@ -242,9 +260,10 @@ go(11, 8); n.talk('up', 1, 50); n.finish()
 print('tonics', d.r8('inventory', S['ITEM_TONIC']))
 warp_to(7, 12, 'brindle')
 
-# ---- level up on the seabed ----
-g = n.grid('brindle')
-lane = [(x, 28) for x in range(22, 31) if not g[28][x]]
+# ---- level up on the seabed (the bay map: y = village y - 20) ----
+to_bay()
+g = n.grid('brindle_bay')
+lane = [(x, 8) for x in range(22, 31) if not g[8][x]]
 a, b = lane[0], lane[-1]
 print('grinding between', a, b)
 t0 = time.time()
@@ -259,6 +278,7 @@ if h < mh:
     rest_at_inn()
 
 # ---- lighthouse ----
+to_village()
 warp_to(41, 7, 'lh_base')
 warp_to(11, 4, 'lh_stair')
 go(10, 7); n.talk('up', 1, 50); n.finish()

@@ -19,6 +19,7 @@ import ts_halvard  # noqa: E402
 import ts_abbey  # noqa: E402
 import ts_veil  # noqa: E402,F401  (its palettes and helpers serve the Archive)
 import ts_veil_city  # noqa: E402
+import ts_brindle  # noqa: E402
 import ts_gallow_town  # noqa: E402
 import ts_gallow_rooms  # noqa: E402
 import ts_archive  # noqa: E402
@@ -33,7 +34,8 @@ import ts_tower_rime  # noqa: E402
 import ts_clock  # noqa: E402   (Chapter 8)
 
 TILESETS = [
-    ('village', ts_village.build_village),
+    ('brindle', lambda out: ts_brindle.build_brindle(out, 'brindle')),           # Brindle painted whole, cut at the sea wall
+    ('brindle_bay', lambda out: ts_brindle.build_brindle(out, 'brindle_bay')),
     ('interior', ts_interior.build_interior),
     ('cave', lambda out: ts_cave.build_cave('cave', 'sea', out)),
     ('cave_tide', lambda out: ts_cave.build_cave('cave_tide', 'tide', out)),

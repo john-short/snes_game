@@ -308,6 +308,12 @@ For a town that must not look tiled, paint it whole and let the cutter find the 
   of the same names. Register extra ramps with `vc_kit.add_ramps`; pick colours that stay distinct at
   5 bits per channel (see GOTCHAS).
 
+Brindle (tools/art/ts_brindle.py, Dec 15) reuses the kit for a rural village: `Brindle(Veil)` adds ramps
+(sand, thatch, tar, leaf, silt, sky, thrift) to `vc_kit.RGB` at import, `woods()` (canopy masses + edge clumps),
+`headland()` (rock face in two block courses), `seg_mask` lanes, `cottage()` (deep roof over a low face),
+`chapel()`, `inn()`, `lighthouse()`, and the bay (`sea_front`, `jetty`, `seabed`). `WINDOWS` cuts it into
+`brindle` and `brindle_bay`; `python3 tools/art/ts_brindle.py` writes `build/room_brindle_city.png` and `_dbg.png`.
+
 ## Organic shapes (don't let anything follow the 16-px grid)
 The grid is storage, not a drawing constraint (graphics review round 2). Four tools, cheapest first:
 1. **45-degree auto-tiling.** `mapc.auto_cases` turns a one-cell staircase of a terrain into a slanted boundary
