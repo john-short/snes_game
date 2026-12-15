@@ -31,7 +31,7 @@ c+ ^
 L
 c+ ^ c c+ d ^ c+ c c+ ^ c c+ d ^ c ^
 #ch 5
-@bell v48 p18 o5 l2 E1
+@bell v66 p18 o5 l2 E1
 r1 r1
 L
 c r r1 r1 f+ r | r1 r1 c r r1 | r1 c r r1 f+ r | r1 r1 c r r1 |
@@ -41,13 +41,13 @@ r1 r1
 L
 [ f+ r r r | r1 | r1 | r2 r8 f+8 f+8 f+8 ]4
 #ch 7
-@cello q8 v40 p10 o2 l1
+@cello q8 v32 p10 o2 l1
 f+ ^
 L
 f+ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^ ^
 #ch 8
 ; glockenspiel pings a tritone apart, high and far (bright layer, r3 M1)
-@musicbox v64 p15 o6 l8 E1
+@musicbox v84 p15 o6 l8 E1
 r1 r1
 L
 [ r1 | r2 c r r4 | r1 | r4. f+ r2 | r1 | r1 | r2. r8 g | r1 ]2

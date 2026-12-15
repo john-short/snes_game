@@ -1359,6 +1359,16 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
 - Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
   when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. The Index Engine lost once at full L20 after the audio merge (RNG drift), so it is softened to HP 3.9x, atk 1.0, and its phase 2 attacks more and Prism-Rays less; it now wins with 191/257, 355/355, 144/182 left. Last run Ch4 L16 -> L20, 30 fights, Index Engine at L20. balance.py rates the Engine far harder (20%) than the emulator does; trust the emulator.
 
+## Whole-game audio review r4 fixes (Dec 15; milestones/audio-r4, 7.8/10)
+- Song changes fade: `music X` to a different song fades the old one over 16 script frames (driver fade speed
+  $FE, ~0.26 s); map and world-map loads use SpcSwitchSong (fades during the dark screen); the victory fanfare
+  fades (SpcQuickOut) before the field song resumes.
+- Menu SFX (cursor, confirm, cancel = SFX 0-2) don't duck the music; the duck is -6 dB. heal, magic, shimmer,
+  revive, dark, encounter, hit raised to v127, coin redone (two pings).
+- Brighter: title, mystery, osk, port, lighthouse, siege (bright layers up, basses trimmed).
+- battle2.mml "Battle on the Drained Sea" (G minor, ~74 s): random battles once CH5_END is set (battle.asm).
+- Open: bass balance across songs, fight songs near mono, regulator's 25 s loop, village guitar steps.
+
 ## Ch7 M2 / Warden / ending audio review r1 fixes (Dec 15; reviews/audio-ch7m2-ending-r1)
 - Sing verses: keeper_v1 starts with only verse 1's voices; each Sing unmutes the next layer (SPC cmd `$08`,
   `#mute`), so no restart and no silence. Warden plays on between phases (`music warden` after `battle warden_arms`).

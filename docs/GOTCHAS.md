@@ -937,3 +937,6 @@ merge, since an edit to the same line by two threads keeps both versions.
 - Smears read as motion only when thin and unlined: an outlined filled wedge reads as a new prop (axe head, leaf).
 - The battle-to-field hand-over only sees a `music` op right after `battle` (setflag/clrflag may come between):
   a staging line (`hide`, `cast`, `pose`) in front of it brings the map song back for ~0.5 s. Keep `music` first.
+- `#dyn` writes every `[ ]` loop out in full: in a song near the 2 KB slot it can add 600 bytes. Use per-section
+  `w` slides instead (battle2.mml). MML has no subroutines: a `#def` is pasted in full at each use.
+- Script `music X` now waits 16 frames while the old song fades: a bot that counts frames after a cue sees them.

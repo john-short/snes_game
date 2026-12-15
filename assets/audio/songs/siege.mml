@@ -74,7 +74,7 @@ f e d f d c d c+ f f d c+ d d c+ d
 f e d e f f d e f e e f d e f e
 #ch 8
 ; fiddle doubling ch1 +12 semitones for the bright band (r3 M1)
-@fiddle v36 p12 o4 l4 E1 V24,7,40 k12
+@fiddle v48 p12 o4 l4 E1 V24,7,40 k12
 r2.
 L
 a > d f | e2 d | < b- > d g | f2. |

@@ -263,6 +263,12 @@ BtInit:
  lda #SONG_BOSS
  bra ++
 +
+ lda #F_CH5_END          ; from Chapter 6 on, the late random-battle theme (audio r4 P2-5)
+ jsl TestFlag
+ beq +
+ lda #SONG_BATTLE2
+ bra ++
++
  lda #SONG_BATTLE
 ++
  jsl SpcPlaySong

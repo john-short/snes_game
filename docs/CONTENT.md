@@ -98,6 +98,7 @@ victory (reed waltz) and keeper (B-flat, the whole tune: the Keeper's Song); the
 | warden | E minor | 3/4, 160 | trumpet: the Keeper's Song inverted; violin and choir in B (battle slot) | Ch8: the Warden, phases 1-2 |
 | keeper_v1 | B-flat major | 3/4, 72 | music box on the Keeper's Song; `#mute` layers: each Sing unmutes the next (strings, choir, band) (battle slot) | Ch8: the Warden, phase 3 (one song for all four verses, no restart) |
 | keeper_v4 | B-flat major | 3/4, 72 | the full arrangement (v2, v3 are unused, kept for song ids) | the ending, after the Warden |
+| battle2 | G minor | 4/4, 156 | trumpet, horn in the Eb lift, choir in a half-time bridge (battle slot) | random battles from Chapter 6 on |
 | corvane_box | E minor | 4/4, 60 | music box on Corvane's hymn, string pad, harp | the ending: Imogen on the Admiralty House roof |
 | ending | D major | 3/4, 80 | horn, then violin with the band | Ch8: the flood and the Brindle morning |
 | credits | F, A, F minor, A-flat, B-flat | medley | flute, violin, accordion, horn, then the band | the credits |

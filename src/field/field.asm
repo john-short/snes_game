@@ -90,7 +90,7 @@ FieldEnterMap:
  ; music
  lda map_music
  beq +
- jsl SpcPlaySong
+ jsl SpcSwitchSong       ; a different song fades out first (the screen is dark)
 +
  jsr EncResetCounter
  ; init script
@@ -805,6 +805,7 @@ BattleExitToField:
  jsl DrawFullScreen
  jsl OamClear
  jsl DrawActors
+ jsl SpcQuickOut         ; the victory fanfare fades, not chopped (audio r4 P1-2)
  lda #0
  sta spc_song            ; force the map song to restart
  lda after_song          ; a scripted battle's next song (script.asm OpBattle)

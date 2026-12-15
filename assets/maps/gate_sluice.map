@@ -979,8 +979,8 @@ map:
   両両倸倹债倻亨产亨产产亨值倽倾倿偀偁偂偃偄偅偆假亨亨亨亨产产偈偉偊偋両両
   両両両偌偍偎偏偐偑偒偓偔偕偖偗偘偙做偛停偝偞偟偠偡偢偣偤健偦偧偨偩両両両
 npcs:
-  21 35 lantern down still c7_shrine
-  4 26 lantern down still c7_shrine
+  21 35 lantern down still c7_sh_sluice
+  4 26 lantern down still c7_sh_sluice
 warps:
   17 38 gate_causeway 8 10 down
   17 15 gate_meridian_1 24 21 up

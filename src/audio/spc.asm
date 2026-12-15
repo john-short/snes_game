@@ -215,6 +215,36 @@ SpcFade:
  plp
  rtl
 
+; Fade the playing song out quickly (~0.26 s, driver fade speed $FE) and wait for it
+; (16 frames): before a song change, so no cue swaps songs at full level (audio r4 P1).
+SpcQuickOut:
+ php
+ AI16
+ pha
+ lda spc_song
+ beq +
+ lda #$00FE
+ jsl SpcFade
+ lda #16
+ jsl WaitFrames
++
+ pla
+ plp
+ rtl
+
+; Play song A, fading out a different song first (SpcQuickOut). Map and script changes.
+SpcSwitchSong:
+ php
+ AI16
+ and #$00FF
+ cmp spc_song
+ beq +
+ jsl SpcQuickOut
++
+ jsl SpcPlaySong
+ plp
+ rtl
+
 ; Mute music voices: A = mask (bit v = MML channel v+1). Muted voices keep their
 ; place in the song but don't key on (driver cmd $08; the Sing verses).
 SpcMute:

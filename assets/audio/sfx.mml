@@ -6,7 +6,7 @@
 ; `python3 tools/audio/song_report.py --sfx --spec build/spec`.
 ; Ids are by order (SFX_<NAME>): add new effects at the end.
 
-; ---- menus ----
+; ---- menus ---- (keep these three first: the driver doesn't duck the music for SFX 0-2)
 #sfx cursor
 @square v70 o6 l32 q8 c g
 #sfx confirm
@@ -16,17 +16,17 @@
 ; ---- battle (originals) ----
 #sfx hit
 ; the snare is stored at half rate: o5 is its pitch (o4 was a dull thud, -34 dB A-weighted)
-@square v100 q8 l64 n27 c n25 c n23 c n21 c n99 @kick v100 o5 l32 c
+@square v127 q8 l64 n27 c n25 c n23 c n21 c n99 @kick v127 o5 l32 c
 #sfx miss
 @square v60 q8 l64 n31 c n29 c n27 c n25 c
 #sfx heal
-@bell v80 o5 l32 c e g > c e g
+@bell v127 o5 l32 c e g > c e g
 #sfx door
 @woodblock v127 o5 l32 c @tom v120 o6 l16 c @square v70 q8 l64 n24 c n22 c n20 c n99
 #sfx chest
 @marimba v90 o5 l32 c e g > c4
 #sfx magic
-@bell v90 o6 l32 c < a f d c < a f
+@bell v127 o6 l32 c < a f d c < a f
 #sfx rumble
 @square v110 q8 l16 n17 c n15 c n18 c n16 c n17 c n15 c8 n14 c8 @tom v110 o6 l16 c
 #sfx bell
@@ -46,7 +46,7 @@
 @square v68 q8 l64 n22 c n23 c n24 c n25 c n26 c n27 c n28 c n29 c v52 n30 c v41 c v30 n31 c v19 c
 ; ---- battle: arts by element (none = magic) ----
 #sfx shimmer
-@musicbox v80 o5 l64 c e g > c e g > c
+@musicbox v127 o5 l64 c e g > c e g > c
 #sfx fire
 @square v100 q4 l64 n20 c r n24 c n18 c r n22 c r n19 c n25 c r r n21 c v70 n23 c v50 n20 c
 #sfx frost
@@ -56,7 +56,7 @@
 #sfx water
 @whistle v90 q6 s4,7 l64 o5 c r e r d r g r f r > c
 #sfx dark
-@organ v100 o3 l16 s24,-12 c+ c s0 @square n12 v100 q8 l16 c
+@organ v127 o3 l16 s24,-12 c+ c s0 @square n12 v127 q8 l16 c
 #sfx buff
 @horn v90 o4 l32 q8 c e g > c8
 #sfx debuff
@@ -65,18 +65,19 @@
 ; poison, sleep, a curse landing: a sour wobble (r3 M7: was 10 dB low)
 @fiddle v127 o5 q8 l32 s12,3 c c+ c c+ c
 #sfx revive
-@bell v100 o5 l32 c g > c e g > c4
+@bell v127 o5 l32 c g > c e g > c4
 ; ---- moments ----
 #sfx levelup
 @brass v100 o5 l16 q7 c e g > c8. < a16 > c4
 #sfx learn
 @musicbox v100 o5 l32 g > c e g > c4
 #sfx encounter
-@square v110 q8 l32 n31 c n28 c n24 c n20 c n16 c n12 c n99 @timpani v110 o2 l8 c
+@square v127 q8 l32 n31 c n28 c n24 c n20 c n16 c n12 c n99 @timpani v127 o2 l8 c
 #sfx flee
 @square v60 q8 l64 n31 c n29 c n27 c n25 c n23 c n21 c
 #sfx coin
-@bell v120 o6 l64 a > c+ e a8
+; two bright pings over the victory fanfare (r4 P2-3: it sat 5 dB under it)
+@musicbox v127 o6 l32 b > e16 @bell v127 o6 l64 a > c+ e a8 e a8
 #sfx save
 @musicbox v100 o5 l16 e g > c < b > e4
 #sfx inn

@@ -241,7 +241,7 @@ WorldSetup:
  bmi +
  lda #SONG_TIDAL         ; Interlude A: the tide race
 +
- jsl SpcPlaySong
+ jsl SpcSwitchSong       ; the old song fades first (audio r4 P1-1)
  rts
 
 ; Plane map + chars (VRAM $0000-$3FFF), the sprite sheet and every colour
