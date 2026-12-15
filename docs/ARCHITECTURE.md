@@ -396,7 +396,8 @@ Set pieces on the HDMA channels the field leaves free (5, 6, 7; ch1 for the swel
   in `bd_wsave`, points `water_ptr`/`water_cptr` (which the NMI writes to the channels) at its own tables, and
   `BdOff` restores colour 0 and the flood when the battle ends.
 - Mode 7 battles (battle/bt_mode7.asm; formation flag 2, `F(..., m7=True)`; flag 4 picks the Warden's clock face
-  from `M7Pics` instead of the Argus, with `M7NoTurretHdma` for the turret window): after the normal setup `BtM7Init`
+  from `M7Pics` instead of the Argus, with `M7NoTurretHdma` for the turret window; it loads `M7ClockPalDark` and
+  `BtM7Wake` steps colours 32-127 to gold through `M7ClockSteps`, one step every 16 frames from `m7_t` 60 to 188): after the normal setup `BtM7Init`
   writes the Mode 7 plane over VRAM `$0000-$3FFF` (the BG1/BG2 tile area): map in the low bytes (picture at plane
   tiles 40-55, row 0 empty), chars in the high bytes (char 0 blank), colours 16-127. BG2 is off (TM `$15`); HDMA ch1
   writes BGMODE 1 for lines 0-31 (the top message window: battle start, art, action and target names), 7 for

@@ -43,7 +43,7 @@ def gallow_inn():
     """From anywhere in Port Gallow: the Salt & Lantern, rest, back out."""
     stats['inn'] += 1
     warp_to(8, 6, 'gallow_inn', 'up')
-    go(11, 6); n.talk('up', 1, 50)
+    go(5, 6); n.talk('up', 1, 50)           # across the long bar
     for _ in range(30):                      # greeting, price, Yes
         if not n.busy():
             break
