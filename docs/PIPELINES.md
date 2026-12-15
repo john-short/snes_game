@@ -516,7 +516,7 @@ cel tones, reduced, cleaned, then 1 px details are stamped (eyes, brows, buttons
 portraits' wolf armature (`rig/armature/wolfhead.py`) turned three-quarters left (`OSK_VIEW`, ears 1.3x for 1x
 readability). About 40 px tall in a 48x48 frame. Palettes are `BATTLE_PAL` (hue-shifted ramps, same slot layout for
 all four so `PAL_HURT` works). Per backdrop the game loads `scene_palette` (tint toward the scene's key colour; on
-backdrops darker than luma 70 the outline lifts to a dark tone of the scene's hue, `INK_LIFT`). Check the party over
+backdrops darker than luma 70 the outline lifts to a dark tone of the scene's hue, `INK_LIFT`, and the body colours lift on a gamma curve, `DARK_GAMMA`). Check the party over
 every backdrop with `python3 tools/art/party_backdrop_check.py OUTDIR [pose]` (full screens, 3x crops, contrast per
 hero). Check `build/battle_party_preview.png` (all 4 x 14 frames), or
 `python3 tools/art/battle_rig.py OUTDIR` for process sheets (8x render, raw reduction, cleaned, stamped, final).

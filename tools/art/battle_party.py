@@ -845,6 +845,7 @@ def key_light(key):
     return tuple(min(255, int(v * f)) for v in (r, g, b))
 
 
+DARK_GAMMA = 0.8     # body colour lift on dark backdrops (r10)
 INK_LIFT = 42        # outline luma on dark backdrops (r3): the ink outline vanished into the dark
 
 
@@ -858,6 +859,11 @@ def scene_palette(name, key):
     dark = 0.04 if lum < 60 else 0.02 if lum < 90 else 0.0   # r3: was 0.12 / 0.06, which sank the dark heroes
     pal = tinted(name, kl, TINT, dark)
     if lum < 70:
+        # r10 (blind r9: Tamsin's navy and Osk's grey-brown sank on den, gate_cave, rimeshelf...): on dark
+        # stages lift every body colour on a gamma curve, darks most, so the ramps keep their steps
+        for i in range(1, len(pal)):
+            if i != O and pal[i] is not None:
+                pal[i] = tuple(min(255, int(255 * (c / 255) ** DARK_GAMMA)) for c in pal[i])
         r, g, b = kl
         f = INK_LIFT / max(1.0, (r * 3 + g * 6 + b) / 10)
         pal[O] = tuple(min(255, int(c * f)) for c in (r, g, b))
