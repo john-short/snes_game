@@ -395,7 +395,8 @@ What changed and why: docs/ECONOMY.md.
 - The three inns have their own plans: Brindle (hearth with fireside chairs mid-wall, beds along the west
   wall, Rhee's bar in the east corner), Gallow (one long bar on the west half, hearth east, two trestles
   with benches), Veil (bookcases on the back wall, reading table, beds down the east wall, Corran's desk by
-  the door). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
+  the door). Veil's two rooms (inn, study) have a dressed-stone wall frame instead of the dark void box
+  (ts_interior style 'veil': ashlar wall tops, lit inner lip; Dec 15). Doorways show a sill, the open door leaf and the lit street paving; the mat cell carries a
   light spill fanning in from the door.
 - Open: wall depth in rooms,
   Brindle scale (style r1 S16).
@@ -1156,6 +1157,16 @@ All in `assets/scripts/ch1-4.evt` plus the title line; canon follows PLAN_CH5-8.
   the review's longer split boxes in old text (m13).
 - Chain after this pass (merged with dev 12ec22a): play_ch1-4 all pass. play_ch2 now goes back to the breach lantern
   when a fight on the stair leaves someone under half HP. Balance after the merge: Ambry's formation is now Ambry plus one Proctor, with Ambry sturdier (HP 2.9x, atk 1.0, Glare less often); the sim gives 96% at L16, and play_ch4 wins it at L16 with no grind (the L18 grind is gone). The Bellwraith is softened to HP 2.8x (sim 98%) and the Pilgrim Shade on road3 hits less. The Index Engine lost once at full L20 after the audio merge (RNG drift), so it is softened to HP 3.9x, atk 1.0, and its phase 2 attacks more and Prism-Rays less; it now wins with 191/257, 355/355, 144/182 left. Last run Ch4 L16 -> L20, 30 fights, Index Engine at L20. balance.py rates the Engine far harder (20%) than the emulator does; trust the emulator.
+
+## Ch7 M2 / Warden / ending audio review r1 fixes (Dec 15; reviews/audio-ch7m2-ending-r1)
+- Sing verses: keeper_v1 starts with only verse 1's voices; each Sing unmutes the next layer (SPC cmd `$08`,
+  `#mute`), so no restart and no silence. Warden plays on between phases (`music warden` after `battle warden_arms`).
+- `music fade` (1.3 s) before every scene change between songs in the ending, and the credits fade before the title.
+- Zones: down-only hysteresis, so the violin's G#5-A5 reach the dark zone; mml.TOP checks the resolved zone.
+- Slur `&` (driver `$F8`): warden clicks 3.5/min to 0. The tom sample's cut tail clicked every hit (meridian_guns'
+  big clicks): faded. SFX: CANNON for broadside/cannon FX, SWING for the pendulum, SLASH for bladed enemies
+  (BF_BLADE), longer swing, clash with a bell ring.
+- Scenes: corvane after the duel, clash wait 40, new corvane_box for Imogen's roof; the gate song brighter.
 
 ## Audio revision round 1 (docs/reviews/audio-r1.md), in progress
 Fix order steps 1-6 done (re-review requested):

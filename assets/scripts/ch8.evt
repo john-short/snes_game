@@ -1130,6 +1130,7 @@ script h8_start
   # the Warden in three phases (CH8_ENDING.md 7.2; enemies.py warden_arms / warden / warden_song)
   uncast
   battle warden_arms
+  music warden              # the fight's song plays on through the face's rise (no keeper, no restart)
   cast osk pell tamsin
   setpos osk 15 24
   setpos pell 17 24
